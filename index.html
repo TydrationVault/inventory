@@ -398,6 +398,7 @@ const CDN = [
 const ICON_DIRS = ["icons/", "Website%20Part%201/icons/", "Website%20Part%202/icons/"];
 let CDN_FIRST = 0;                                         // remember which picture server answered
 try { CDN_FIRST = +localStorage.getItem("tyd_cdn") || 0; } catch (e) {}
+// realistic pictures go in the real/ folder; it is tried first for every prize
 function iconUrls(name) {
   const urls = [], meta = ITEMS[name];
   if (name !== CUP && meta) {
@@ -408,7 +409,7 @@ function iconUrls(name) {
     }
   }
   for (const d of ICON_DIRS) urls.push({ u: d + slug(name) + ".png", ci: -1 });
-  return urls;
+  return [{ u: "real/" + slug(name) + ".png", ci: -2 }].concat(urls);
 }
 function setIcon(im, name) {
   const list = iconUrls(name); let i = 0;
@@ -416,7 +417,7 @@ function setIcon(im, name) {
   im.className = meta && meta[1] ? (meta[1][0] === "h" ? "" : "tint-" + meta[1]) : "";
   im.style.filter = meta && meta[1] && meta[1][0] === "h" ? "hue-rotate(" + meta[1].slice(1) + "deg) saturate(1.15)" : "";
   im.onload = function () { const ci = list[i] && list[i].ci;
-    if (ci === -1) { im.className = ""; im.style.filter = ""; }      // old drawings already have their own colours if (ci >= 0 && ci !== CDN_FIRST) { CDN_FIRST = ci; try { localStorage.setItem("tyd_cdn", ci); } catch (e) {} } };
+    if (ci < 0) { im.className = ""; im.style.filter = ""; }      /* old drawings already have their own colours */ if (ci >= 0 && ci !== CDN_FIRST) { CDN_FIRST = ci; try { localStorage.setItem("tyd_cdn", ci); } catch (e) {} } };
   im.onerror = function () { i++; if (i < list.length) { im.src = list[i].u; } else { im.onerror = null; im.style.visibility = "hidden"; } };
   im.style.visibility = "";
   im.referrerPolicy = "no-referrer";
@@ -431,6 +432,7 @@ function fxSpan(cls, css) {
 }
 // where each animal's or vehicle's mouth / exhaust is, as a % of the picture
 const BREATH = { def: [8, 28, -330, 140] };
+const BREATH_REAL = { "Dragon": [68, 15, 240, 80], "Golden Dragon": [72, 9, 240, 80] };
 function makeArt(name, tier, animate) {
   const a = document.createElement("span");
   const meta = ITEMS[name] || ["", "", ""];
@@ -457,7 +459,7 @@ function makeArt(name, tier, animate) {
     case "breath": {
       const ice = meta[1] === "h170";
       aura(ice ? "rgba(90,190,255,.45)" : "rgba(255,110,20,.4)");
-      const b = BREATH[name] || BREATH.def;
+      const b = BREATH_REAL[name] || BREATH[name] || BREATH.def;
       for (let i = 0; i < 9; i++) add("brt" + (ice ? " ice" : ""), { left: b[0] + "%", top: b[1] + "%", "--bx": (b[2] + rnd(-60, 60)).toFixed(0) + "%", "--by": (b[3] + rnd(-70, 70)).toFixed(0) + "%", animationDelay: (i * .17).toFixed(2) + "s" });
       break;
     }
