@@ -363,7 +363,8 @@
     <div class="findbox">
       <h2>Find a vault</h2>
       <form class="search" id="f" autocomplete="off">
-        <input id="q" type="search" placeholder="Type a TikTok name" aria-label="TikTok name" enterkeyhint="search" autocapitalize="none" spellcheck="false">
+        <input id="q" type="search" placeholder="Type a TikTok name" aria-label="TikTok name" enterkeyhint="search" autocapitalize="none" spellcheck="false" list="names">
+        <datalist id="names"></datalist>
         <button class="btn-gold" type="submit">Find</button>
       </form>
       <div class="hint" id="hint"></div>
@@ -466,6 +467,7 @@
       <div class="sub" id="vsub">Vault</div>
       <div class="rule"></div>
     </div>
+    <div class="sugg" id="dym"></div>
     <div class="chips" id="chips"></div>
     <div class="collect" id="collect"></div>
     <div class="filtnote" id="filtnote"></div>
@@ -732,7 +734,17 @@ function buildRecent() {
 }
 
 /* ---------- vault ---------- */
-function openVault(p, push) {
+function openVault(p, push, similar) {
+  const dym = $("dym"); dym.innerHTML = "";
+  if (similar && similar.length) {
+    const t = document.createElement("div"); t.className = "hint"; t.style.width = "100%"; t.textContent = "Did you mean one of these?";
+    dym.appendChild(t);
+    for (const s2 of similar) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "@" + s2.name;
+      b.onclick = () => openVault(s2, true);
+      dym.appendChild(b);
+    }
+  }
   const { items, cnt, total } = statsOf(p);
   const r = RANKED.findIndex(x => x.p === p);
   $("rankbadge").textContent = r >= 0 ? "Rank #" + (r + 1) : "";
@@ -768,7 +780,8 @@ function openVault(p, push) {
     g.appendChild(d);
   }
   setFilter(null);
-  if (!items.length) g.innerHTML = '<div class="empty" style="grid-column:1/-1">Nothing here yet. Send a present to get your first item!</div>';
+  if (!items.length) g.innerHTML = '<div class="empty" style="grid-column:1/-1">This vault is empty for now.<br>Send a <b>Penguin Snowpal</b> on Tydration\u2019s live to open your first vault!' +
+    (p.empty ? '<br><small>Gifts show up here under your exact TikTok name.</small>' : "") + "</div>";
   $("home").classList.add("hidden"); $("catalog").classList.add("hidden"); $("howto").classList.add("hidden"); $("result").classList.remove("hidden");
   try { localStorage.setItem("tyd_name", p.name); } catch (e) {}
   if (push) history.pushState({ u: p.name }, "", "?u=" + encodeURIComponent(p.name));
@@ -878,28 +891,59 @@ $("modal").addEventListener("click", e => { if (e.target === $("modal")) closeIt
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeItem(); });
 
 /* ---------- search ---------- */
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 3) return 9;
+  const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = t;
+    }
+  }
+  return d[b.length];
+}
 function find(q) {
   const k = norm(q); if (!k) return { exact: null, list: [] };
   const all = Object.entries(DATA.players);
   const exact = all.find(([key, p]) => norm(p.name) === k || norm(key) === k);
-  const list = all.filter(([key, p]) => norm(p.name).includes(k)).slice(0, 8);
-  return { exact: exact ? exact[1] : null, list: list.map(x => x[1]) };
+  // close matches: one name contains the other (blue lightning / blue lightninggg) or only 1-2 letters differ
+  const scored = [];
+  for (const [key, p] of all) {
+    const n = norm(p.name);
+    let sc = 99;
+    if (n.startsWith(k) || k.startsWith(n)) sc = Math.abs(n.length - k.length) * 0.5;
+    else if (n.includes(k) && k.length >= 3) sc = 2 + (n.length - k.length) * 0.3;
+    else {
+      const sq = x => x.replace(/(.)\1+/g, "$1");          // "lightninggg" and "lightnig" both become close to "lightning"
+      const L = Math.min(lev(n, k), lev(sq(n), sq(k)) + 0.5);
+      if (L <= (k.length > 7 ? 2.5 : 1)) sc = L;
+    }
+    if (sc < 99) scored.push([sc, p]);
+  }
+  scored.sort((a, b) => a[0] - b[0]);
+  return { exact: exact ? exact[1] : null, list: scored.slice(0, 8).map(x => x[1]), scored };
 }
 function search(q) {
   $("sugg").innerHTML = ""; $("hint").textContent = "";
   q = (q || "").trim(); if (!q) return;
-  const { exact, list } = find(q);
+  const { exact, list, scored } = find(q);
   if (exact) { openVault(exact, true); return; }
+  // one clear close match (or a clearly best one): just open it
+  if (scored.length === 1 || (scored.length > 1 && scored[0][0] <= 1 && scored[0][0] + 1.5 <= scored[1][0])) {
+    $("q").value = scored[0][1].name; openVault(scored[0][1], true); return;
+  }
   if (list.length) {
     $("hint").textContent = "Did you mean one of these?";
     for (const p of list) {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = p.name;
-      b.onclick = () => { $("q").value = p.name; search(p.name); };
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "@" + p.name;
+      b.onclick = () => { $("q").value = p.name; openVault(p, true); };
       $("sugg").appendChild(b);
     }
-  } else {
-    $("hint").textContent = "No vault found for \u201c" + q + "\u201d. Use the name shown in the stream chat.";
+    return;
   }
+  openVault({ name: q.replace(/^@/, ""), items: [], empty: true }, true);
 }
 $("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
 $("back").onclick = () => goHome(true);
@@ -909,8 +953,10 @@ function route() {
   if (new URLSearchParams(location.search).get("how")) { openHow(false); return; }
   const u = new URLSearchParams(location.search).get("u");
   if (u) {
-    const { exact } = find(u);
+    const { exact, list } = find(u);
     if (exact) { openVault(exact, false); return; }
+    openVault({ name: u.replace(/^@/, ""), items: [], empty: true }, false, list);
+    return;
   }
   goHome(false);
 }
@@ -919,6 +965,8 @@ window.addEventListener("popstate", route);
 (async () => {
   await load();
   rank(); buildPodium();
+  $("names").innerHTML = Object.values(DATA.players).map(p => p.name).sort((a, b) => a.localeCompare(b))
+    .map(n => '<option value="' + n.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;") + '"></option>').join("");
   try { const saved = localStorage.getItem("tyd_name"); if (saved) $("q").value = saved; } catch (e) {}
   route();
 })();
