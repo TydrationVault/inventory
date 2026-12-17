@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tydration Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #050b1f; --bg2: #0b1d4a; --bg3: #11307a;
+    --gold: #f6c453; --gold2: #ffe9a6; --goldd: #b8860b;
+    --text: #e8eefc; --muted: #8fa3cf;
+    --card: rgba(14, 30, 72, .72); --line: rgba(120, 160, 255, .22);
+    --legendary: #f6c453; --rare: #b57bff; --common: #5db7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text);
+    background: radial-gradient(1200px 700px at 50% -10%, var(--bg3) 0%, var(--bg2) 38%, var(--bg1) 100%) fixed;
+    padding: 28px 16px 60px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .brand { text-align: center; font-family: Cinzel, Georgia, serif; letter-spacing: .28em; color: var(--muted); font-size: 12px; text-transform: uppercase; margin-bottom: 18px; }
+  .search { display: flex; gap: 8px; max-width: 520px; margin: 0 auto; }
+  .search input {
+    flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--text);
+    background: rgba(5, 12, 36, .75); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; outline: none;
+  }
+  .search input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(246, 196, 83, .18); }
+  .search button {
+    font: inherit; font-weight: 700; color: #1a1200; border: 0; border-radius: 12px; padding: 0 18px; cursor: pointer;
+    background: linear-gradient(180deg, var(--gold2), var(--gold) 55%, var(--goldd));
+  }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 0; min-height: 18px; }
+  .sugg { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 0; }
+  .sugg button { font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .sugg button:hover { border-color: var(--gold); }
+
+  .head { text-align: center; margin: 34px 0 6px; }
+  .name {
+    font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: clamp(26px, 6.2vw, 46px); line-height: 1.12; margin: 0;
+    background: linear-gradient(180deg, #fff3c4 0%, var(--gold) 45%, #b8860b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; word-break: break-word;
+    filter: drop-shadow(0 2px 10px rgba(246, 196, 83, .25));
+  }
+  .sub { font-family: Cinzel, Georgia, serif; letter-spacing: .32em; text-transform: uppercase; color: var(--gold2); font-size: clamp(12px, 3.2vw, 16px); margin-top: 8px; opacity: .9; }
+  .rule { height: 1px; width: min(420px, 80%); margin: 16px auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .7; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 22px 0 6px; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+  .chip b { font-weight: 800; }
+  .chip.l b { color: var(--legendary); } .chip.r b { color: var(--rare); } .chip.c b { color: var(--common); }
+  .chip.v { border-color: rgba(246, 196, 83, .45); } .chip.v b { color: var(--gold); }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+  @media (min-width: 820px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  .card {
+    position: relative; text-align: center; padding: 16px 10px 14px; border-radius: 16px; background: var(--card);
+    border: 1px solid var(--line); overflow: hidden; backdrop-filter: blur(2px);
+  }
+  .card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120px 90px at 50% 28%, var(--glow, transparent), transparent 70%); opacity: .55; pointer-events: none; }
+  .card.legendary { --glow: rgba(246, 196, 83, .55); border-color: rgba(246, 196, 83, .55); }
+  .card.rare { --glow: rgba(181, 123, 255, .5); border-color: rgba(181, 123, 255, .5); }
+  .card.common { --glow: rgba(93, 183, 255, .38); border-color: rgba(93, 183, 255, .38); }
+  .card img { position: relative; width: 78%; max-width: 150px; aspect-ratio: 1; object-fit: contain; display: block; margin: 0 auto 8px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
+  .iname { position: relative; font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .legendary .iname { color: var(--legendary); } .rare .iname { color: var(--rare); } .common .iname { color: var(--common); }
+  .price { position: relative; margin-top: 5px; font-size: 13px; color: var(--gold2); opacity: .92; }
+  .price small { color: var(--muted); font-size: 11px; display: block; letter-spacing: .04em; }
+  .qty { position: absolute; top: 9px; right: 9px; z-index: 2; font-weight: 800; font-size: 13px; color: #1a1200; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-radius: 999px; padding: 3px 9px; }
+
+  .empty { text-align: center; color: var(--muted); margin-top: 34px; line-height: 1.55; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 36px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Tydration &middot; Loot Vault</div>
+
+  <form class="search" id="f" autocomplete="off">
+    <input id="q" type="search" placeholder="Type your TikTok name" aria-label="Your TikTok name" enterkeyhint="search" autocapitalize="none" spellcheck="false">
+    <button type="submit">Find</button>
+  </form>
+  <div class="hint" id="hint"></div>
+  <div class="sugg" id="sugg"></div>
+
+  <div id="result" class="hidden">
+    <div class="head">
+      <h1 class="name" id="pname"></h1>
+      <div class="sub">Your Inventory</div>
+      <div class="rule"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="empty" id="empty">Search your name to see everything you own,<br>with its sell price in Tydrators.</div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const PRICE = { common: 10000, rare: 75000, legendary: 250000 };
+const CUP = "Tydration Cup", CUP_PRICE = 10000000;
+const ORDER = { legendary: 0, rare: 1, common: 2 };
+const TIER_LABEL = { legendary: "Legendary", rare: "Epic", common: "Common" };
+const fmt = n => n.toLocaleString("en-US");
+const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const norm = s => (s || "").toLowerCase().replace(/^@/, "").replace(/[^a-z0-9]+/g, "");
+const priceOf = (n, t) => n === CUP ? CUP_PRICE : (PRICE[t] || 0);
+const $ = id => document.getElementById(id);
+
+let DATA = { updated: 0, players: {} };
+
+function dataUrls() {
+  const urls = [];
+  // when hosted on GitHub Pages (owner.github.io/repo/), also try the raw file so updates show up faster
+  const host = location.hostname, parts = location.pathname.split("/").filter(Boolean);
+  if (/\.github\.io$/.test(host) && parts.length) {
+    urls.push("https://raw.githubusercontent.com/" + host.split(".")[0] + "/" + parts[0] + "/main/data.json?t=" + Date.now());
+  }
+  urls.push("data.json?t=" + Date.now());
+  return urls;
+}
+async function load() {
+  for (const u of dataUrls()) {
+    try {
+      const r = await fetch(u, { cache: "no-store" });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && j.players) { DATA = j; break; }
+    } catch (e) {}
+  }
+  const t = DATA.updated ? new Date(DATA.updated * 1000) : null;
+  $("foot").textContent = t ? "Updated " + t.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + " \u00b7 refreshes while the stream is live" : "";
+}
+
+function find(q) {
+  const k = norm(q); if (!k) return { exact: null, list: [] };
+  const all = Object.entries(DATA.players);
+  let exact = all.find(([key, p]) => norm(p.name) === k || norm(key) === k);
+  const list = all.filter(([key, p]) => norm(p.name).includes(k)).slice(0, 8);
+  return { exact: exact ? exact[1] : null, list: list.map(x => x[1]) };
+}
+
+function show(p) {
+  const rows = {};
+  for (const [n, t, c] of p.items) {
+    const key = t + "|" + n;
+    rows[key] = rows[key] || { n, t, c: 0 };
+    rows[key].c += (c || 1);
+  }
+  const items = Object.values(rows).sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n));
+  const cnt = { legendary: 0, rare: 0, common: 0 }; let total = 0;
+  for (const it of items) { cnt[it.t] += it.c; total += priceOf(it.n, it.t) * it.c; }
+  $("pname").textContent = "@" + p.name;
+  $("chips").innerHTML =
+    '<div class="chip l"><b>' + cnt.legendary + "</b> Legendary</div>" +
+    '<div class="chip r"><b>' + cnt.rare + "</b> Epic</div>" +
+    '<div class="chip c"><b>' + cnt.common + "</b> Common</div>" +
+    '<div class="chip v">Total value <b>' + fmt(total) + "</b> Tydrators</div>";
+  const g = $("grid"); g.innerHTML = "";
+  for (const it of items) {
+    const d = document.createElement("div"); d.className = "card " + it.t;
+    const price = priceOf(it.n, it.t);
+    d.innerHTML = (it.c > 1 ? '<div class="qty">x' + it.c + "</div>" : "") +
+      '<img loading="lazy" alt="" src="icons/' + slug(it.n) + '.png">' +
+      '<div class="iname"></div>' +
+      '<div class="price">Sells for ' + fmt(price) + ' Tydrators' + (it.c > 1 ? "<small>" + fmt(price * it.c) + " for all " + it.c + "</small>" : "") + "</div>";
+    d.querySelector(".iname").textContent = it.n;
+    d.querySelector("img").onerror = function () { this.style.visibility = "hidden"; };
+    g.appendChild(d);
+  }
+  $("result").classList.remove("hidden"); $("empty").classList.add("hidden");
+  if (!items.length) { g.innerHTML = '<div class="empty" style="grid-column:1/-1">Nothing here yet. Send a present to get your first item!</div>'; }
+}
+
+function search(q, fromUrl) {
+  $("sugg").innerHTML = ""; $("hint").textContent = "";
+  q = (q || "").trim(); if (!q) return;
+  const { exact, list } = find(q);
+  if (exact) {
+    show(exact);
+    try { localStorage.setItem("tyd_name", exact.name); } catch (e) {}
+    if (!fromUrl) history.replaceState(null, "", "?u=" + encodeURIComponent(exact.name));
+    return;
+  }
+  $("result").classList.add("hidden"); $("empty").classList.remove("hidden");
+  if (list.length) {
+    $("hint").textContent = "Did you mean one of these?";
+    for (const p of list) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = p.name;
+      b.onclick = () => { $("q").value = p.name; search(p.name); };
+      $("sugg").appendChild(b);
+    }
+  } else {
+    $("hint").textContent = "No inventory found for \u201c" + q + "\u201d. Use the name shown in the stream chat.";
+  }
+}
+
+$("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value); $("q").blur(); });
+(async () => {
+  await load();
+  const u = new URLSearchParams(location.search).get("u");
+  let start = u; if (!start) { try { start = localStorage.getItem("tyd_name"); } catch (e) {} }
+  if (start) { $("q").value = start; search(start, true); }
+})();
+</script>
+</body>
+</html>
