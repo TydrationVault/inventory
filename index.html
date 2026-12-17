@@ -145,6 +145,35 @@
   .price small { color: var(--muted); font-size: 11px; display: block; letter-spacing: .04em; }
   .qty { position: absolute; top: 9px; right: 9px; z-index: 2; font-weight: 800; font-size: 13px; color: #1a1200; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-radius: 999px; padding: 3px 9px; }
 
+  .allbtn-wrap { text-align: center; margin-top: 16px; }
+  .allbtn { font: inherit; font-weight: 800; font-size: 15px; color: #1a1200; border: 0; border-radius: 999px; padding: 11px 20px; cursor: pointer;
+    background: linear-gradient(180deg, var(--gold2), var(--gold) 55%, var(--goldd)); box-shadow: 0 6px 18px rgba(246,196,83,.25); }
+  .allbtn:active { transform: scale(.97); }
+  .allbtn-wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .allbtn.ghost { background: var(--card); color: var(--gold2); border: 1px solid rgba(246,196,83,.5); box-shadow: none; }
+  .how { max-width: 640px; margin: 22px auto 0; display: grid; gap: 12px; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px; }
+  .step .num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 20px; color: #1a1200; background: linear-gradient(180deg, var(--gold2), var(--gold) 55%, var(--goldd)); }
+  .step h3 { margin: 2px 0 6px; font-size: 17px; color: var(--gold2); }
+  .step p { margin: 0 0 6px; line-height: 1.5; font-size: 15px; }
+  .step code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 7px; padding: 1px 7px; color: #fff; white-space: nowrap; }
+  .cmds { display: grid; gap: 6px; margin-top: 6px; }
+  .cmds div { font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .cmds div code { margin-right: 4px; }
+  .soon { position: relative; border-radius: 18px; padding: 18px 16px 14px; border: 1px solid rgba(246,196,83,.65);
+    background: radial-gradient(400px 160px at 50% 0%, rgba(246,196,83,.18), transparent 70%), linear-gradient(180deg, #14275e, #0a1534);
+    box-shadow: 0 0 28px rgba(246,196,83,.18); }
+  .soon-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #1a1200;
+    background: linear-gradient(180deg, var(--gold2), var(--gold)); border-radius: 999px; padding: 4px 10px; animation: soonpulse 2.2s ease-in-out infinite; }
+  @keyframes soonpulse { 50% { box-shadow: 0 0 14px rgba(246,196,83,.7); } }
+  .soon h3 { font-family: Cinzel, Georgia, serif; font-size: 20px; margin: 10px 0 6px; color: var(--gold2); }
+  .soon p { margin: 0 0 8px; line-height: 1.5; font-size: 15px; }
+  .soon-steps { margin: 4px 0 8px; padding-left: 20px; display: grid; gap: 7px; font-size: 15px; line-height: 1.45; }
+  .soon-steps li::marker { color: var(--gold); font-weight: 800; }
+  .soon-note { color: var(--muted); font-size: 13px !important; margin: 4px 0 0 !important; }
+  .odds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .odds span { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; border: 1px solid var(--line); background: rgba(0,0,0,.25); }
+  .chip small { font-weight: 600; color: var(--muted); margin-left: 4px; }
   .top10 { max-width: 620px; margin: 40px auto 0; }
   .top10 h2 { font-family: Cinzel, Georgia, serif; font-size: 18px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold2); margin: 0 0 12px; font-weight: 700; text-align: center; }
   .tlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -258,34 +287,7 @@
   .empty { text-align: center; color: var(--muted); margin-top: 34px; line-height: 1.55; }
   .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 36px; }
 
-  let CUR = null, FILTER = null;
-const meName = () => { try { return localStorage.getItem("tyd_me") || ""; } catch (e) { return ""; } };
-function setVaultTitle() {
-  if (!CUR) return;
-  const mine = meName() && norm(meName()) === norm(CUR.name);
-  const n = CUR.name;
-  $("vsub").textContent = mine ? "Your Vault" : n + (/s$/i.test(n) ? "\u2019" : "\u2019s") + " Vault";
-  $("mebtn").textContent = mine ? "\u2605 This is your vault (tap to undo)" : "\u2606 This is me";
-  $("mebtn").classList.toggle("me", !!mine);
-}
-$("mebtn").onclick = () => {
-  if (!CUR) return;
-  const mine = meName() && norm(meName()) === norm(CUR.name);
-  try { if (mine) localStorage.removeItem("tyd_me"); else localStorage.setItem("tyd_me", CUR.name); } catch (e) {}
-  setVaultTitle();
-};
-function setFilter(t) {
-  FILTER = t;
-  $("chips").classList.toggle("filtering", !!t);
-  $("chips").querySelectorAll("button.chip").forEach(b => { b.classList.toggle("on", b.dataset.t === t); b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); });
-  let shown = 0;
-  $("grid").querySelectorAll(".card").forEach(c => { const on = !t || c.dataset.t === t; c.classList.toggle("hidden", !on); if (on) shown++; });
-  const old = $("grid").querySelector(".nofilt"); if (old) old.remove();
-  if (t && !shown) { const e = document.createElement("div"); e.className = "empty nofilt"; e.style.gridColumn = "1/-1"; e.textContent = "No " + TIER_LABEL[t] + " items yet."; $("grid").appendChild(e); }
-  $("filtnote").textContent = t ? "Showing " + TIER_LABEL[t] + " only \u00b7 tap it again to show everything" : "Tap a category to show only those items";
-}
-
-/* ---------- item popup ---------- */
+  /* ---------- item popup ---------- */
   .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px; background: rgba(2, 6, 20, .72); backdrop-filter: blur(5px); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
   .modal.open { opacity: 1; pointer-events: auto; }
   .mbox {
@@ -320,6 +322,10 @@ function setFilter(t) {
       <div class="lb-sub">Richest Tydrators</div>
       <div class="rule"></div>
     </div>
+    <div class="allbtn-wrap">
+      <button class="allbtn" id="allbtn" type="button">&#127873; All Vault Gifts</button>
+      <button class="allbtn ghost" id="howbtn" type="button">&#10067; How it works</button>
+    </div>
     <div class="podium" id="podium"></div>
     <div class="stage"></div>
     <div class="tap-hint" id="taphint">Tap a name to open their vault</div>
@@ -341,6 +347,92 @@ function setFilter(t) {
   </section>
 
   <!-- one viewer's vault -->
+  <section id="catalog" class="hidden">
+    <button class="back" id="cback" type="button">&larr; Leaderboard</button>
+    <div class="head">
+      <h1 class="name goldtext">All Vault Gifts</h1>
+      <div class="sub">Everything you could pull</div>
+      <div class="rule"></div>
+    </div>
+    <div class="chips" id="cchips"></div>
+    <div class="filtnote" id="cnote"></div>
+    <div class="grid" id="cgrid"></div>
+    <div class="tap-hint">Tap any gift to inspect it</div>
+  </section>
+
+  <section id="howto" class="hidden">
+    <button class="back" id="hback" type="button">&larr; Leaderboard</button>
+    <div class="head">
+      <h1 class="name goldtext">How It Works</h1>
+      <div class="sub">Win gifts on Tydration's live</div>
+      <div class="rule"></div>
+    </div>
+    <div class="how">
+      <div class="soon">
+        <div class="soon-badge">Coming soon</div>
+        <h3>Trade from your phone, anytime</h3>
+        <p>Soon you'll be able to trade right here on the site, even when Tydration isn't live.</p>
+        <ol class="soon-steps">
+          <li><b>Link your vault.</b> Tap Sign in and the site gives you a short code. Type it in Tydration's live chat once, and the site knows it's really you.</li>
+          <li><b>Make an offer.</b> Open anyone's vault, tap <b>Trade this Tydrator</b>, pick what you give and what you want.</li>
+          <li><b>Choose how long it lasts:</b> 1 hour, 6 hours or 24 hours.</li>
+          <li><b>Check your inbox.</b> Offers sent to you land in your inbox. Tap Accept or Decline, and the gifts swap automatically.</li>
+        </ol>
+        <p class="soon-note">Until then, trade in the live chat with the commands below.</p>
+      </div>
+      <div class="step"><div class="num">1</div><div>
+        <h3>Send a Penguin Snowpal</h3>
+        <p>During Tydration's TikTok LIVE, send the <b>Penguin Snowpal</b> gift. A present drops on stream with your name on it and opens to reveal a vault gift.</p>
+        <p>Every Penguin Snowpal is one present. Send more, open more.</p>
+      </div></div>
+      <div class="step"><div class="num">2</div><div>
+        <h3>Hope for a rare color</h3>
+        <p>Every gift has a color. The rarer the color, the more it's worth.</p>
+        <div class="odds">
+          <span style="color:var(--common)">Common 45%</span><span style="color:var(--uncommon)">Uncommon 27%</span>
+          <span style="color:var(--rare)">Rare 15%</span><span style="color:var(--epic)">Epic 8.5%</span>
+          <span style="color:var(--legendary)">Legendary 4%</span><span style="color:var(--mythic);background:#050507">Mythic 0.5%</span>
+        </div>
+        <p style="margin-top:8px">Mythic is only the <b>Tydration Cup</b>, worth 10,000,000 Tydrators. You won't get a double until you own every gift of that color.</p>
+      </div></div>
+      <div class="step"><div class="num">3</div><div>
+        <h3>It goes into your vault</h3>
+        <p>Your gift is saved to your vault right away. Find your name on this site, or type <code>!inventory</code> in the live chat to show it on stream.</p>
+        <div class="cmds"><div><code>!inv</code> and <code>!items</code> work too. It shows for 10 seconds, and you can use it every 30 seconds.</div></div>
+      </div></div>
+      <div class="step"><div class="num">4</div><div>
+        <h3>Trade with other viewers</h3>
+        <div class="cmds">
+          <div><code>!trade Dragon</code> opens a trade anyone can join by typing <code>!trade</code> plus one of their gifts.</div>
+          <div><code>!trade @name Dragon</code> offers it to one person only.</div>
+          <div>Both people type <code>!accept</code> (or <code>!yes</code>) to swap. <code>!cancel</code> (or <code>!no</code>) stops it.</div>
+          <div>If nobody joins or answers, the trade closes by itself after 30 seconds.</div>
+        </div>
+      </div></div>
+      <div class="step"><div class="num">5</div><div>
+        <h3>Give a gift away</h3>
+        <div class="cmds"><div><code>!gift Dragon @name</code> sends one of your gifts to a friend. They type <code>!accept</code>.</div></div>
+      </div></div>
+      <div class="step"><div class="num">6</div><div>
+        <h3>Redeem for Tydrators</h3>
+        <div class="cmds">
+          <div><code>!sell Hot Dog</code> sells one for Tydrators.</div>
+          <div><code>!sell Hot Dog 3</code> sells three.</div>
+        </div>
+        <p style="margin-top:8px">The number at the end is how many to sell, and you have to own that many. Each gift's value is on its card. Check <b>All Vault Gifts</b> to see what everything is worth. Every sale is announced in chat.</p>
+      </div></div>
+      <div class="step"><div class="num">?</div><div>
+        <h3>Typing tips</h3>
+        <p>Capitals don't matter, and small typos are fine: <code>!trade flip flops</code> finds Pair of Flip-Flops. If a trade picks the wrong gift, just <code>!cancel</code> and try again with the full name from <b>All Vault Gifts</b>.</p>
+        <p>Selling happens right away and can't be undone, so double-check the name before you <code>!sell</code>.</p>
+      </div></div>
+      <div class="step"><div class="num">&#9733;</div><div>
+        <h3>Climb the leaderboard</h3>
+        <p>The top vaults are ranked by total value. Pull a Legendary or the Tydration Cup and you might land on the podium.</p>
+      </div></div>
+    </div>
+  </section>
+
   <section id="result" class="hidden">
     <button class="back" id="back" type="button">&larr; Leaderboard</button>
     <div class="head">
@@ -409,7 +501,7 @@ function iconUrls(name) {
     }
   }
   for (const d of ICON_DIRS) urls.push({ u: d + slug(name) + ".png", ci: -1 });
-  return [{ u: "real/" + slug(name) + ".png", ci: -2 }].concat(urls);
+  return [{ u: "real/" + slug(name) + ".webp", ci: -2 }].concat(urls);
 }
 function setIcon(im, name) {
   const list = iconUrls(name); let i = 0;
@@ -420,6 +512,7 @@ function setIcon(im, name) {
     if (ci < 0) { im.className = ""; im.style.filter = ""; }      /* old drawings already have their own colours */ if (ci >= 0 && ci !== CDN_FIRST) { CDN_FIRST = ci; try { localStorage.setItem("tyd_cdn", ci); } catch (e) {} } };
   im.onerror = function () { i++; if (i < list.length) { im.src = list[i].u; } else { im.onerror = null; im.style.visibility = "hidden"; } };
   im.style.visibility = "";
+  im.loading = "lazy";
   im.referrerPolicy = "no-referrer";
   im.src = list[0].u;
 }
@@ -618,13 +711,59 @@ function openVault(p, push) {
   }
   setFilter(null);
   if (!items.length) g.innerHTML = '<div class="empty" style="grid-column:1/-1">Nothing here yet. Send a present to get your first item!</div>';
-  $("home").classList.add("hidden"); $("result").classList.remove("hidden");
+  $("home").classList.add("hidden"); $("catalog").classList.add("hidden"); $("howto").classList.add("hidden"); $("result").classList.remove("hidden");
   try { localStorage.setItem("tyd_name", p.name); } catch (e) {}
   if (push) history.pushState({ u: p.name }, "", "?u=" + encodeURIComponent(p.name));
   window.scrollTo(0, 0);
 }
+const ODDS = { mythic: "0.5%", legendary: "4%", epic: "8.5%", rare: "15%", uncommon: "27%", common: "45%" };
+let CAT_BUILT = false, CFILTER = null;
+function buildCatalog() {
+  const all = Object.keys(ITEMS).concat([CUP]).map(n => ({ n, t: tierOf(n), c: 1 }))
+    .sort((a, b) => ORDER[a.t] - ORDER[b.t] || priceOf(b.n) - priceOf(a.n) || a.n.localeCompare(b.n));
+  const cnt = {}; TIER_KEYS.forEach(k => cnt[k] = 0); all.forEach(it => cnt[it.t]++);
+  $("cchips").innerHTML = TIER_KEYS.map(k => '<button type="button" class="chip ' + k + '" data-t="' + k + '"><b>' + cnt[k] + "</b> " + TIER_LABEL[k] + "<small>" + ODDS[k] + "</small></button>").join("");
+  $("cchips").querySelectorAll("button.chip").forEach(b => { b.onclick = () => setCFilter(CFILTER === b.dataset.t ? null : b.dataset.t); });
+  const g = $("cgrid"); g.innerHTML = "";
+  for (const it of all) {
+    const d = document.createElement("button"); d.type = "button"; d.className = "card " + it.t; d.dataset.t = it.t;
+    d.innerHTML = '<span class="artslot"></span><div class="iname"></div><div class="price">Worth ' + fmt(priceOf(it.n)) + " Tydrators</div>";
+    d.querySelector(".iname").textContent = it.n;
+    d.querySelector(".artslot").replaceWith(makeArt(it.n, it.t, false));
+    d.onclick = () => openItem(it);
+    g.appendChild(d);
+  }
+  CAT_BUILT = true;
+}
+function setCFilter(t) {
+  CFILTER = t;
+  $("cchips").classList.toggle("filtering", !!t);
+  $("cchips").querySelectorAll("button.chip").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $("cgrid").querySelectorAll(".card").forEach(c => c.classList.toggle("hidden", !!t && c.dataset.t !== t));
+  $("cnote").textContent = t ? "Showing " + TIER_LABEL[t] + " only \u00b7 tap it again to show everything" : "The % is the chance of that color from one present. Tap a color to filter.";
+}
+function openCatalog(push) {
+  closeItem();
+  if (!CAT_BUILT) buildCatalog();
+  setCFilter(null);
+  $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("howto").classList.add("hidden"); $("catalog").classList.remove("hidden");
+  if (push) history.pushState({ all: 1 }, "", "?all=1");
+  window.scrollTo(0, 0);
+}
+$("allbtn").onclick = () => openCatalog(true);
+function openHow(push) {
+  closeItem();
+  $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("catalog").classList.add("hidden"); $("howto").classList.remove("hidden");
+  if (push) history.pushState({ how: 1 }, "", "?how=1");
+  window.scrollTo(0, 0);
+}
+$("howbtn").onclick = () => openHow(true);
+$("hback").onclick = () => goHome(true);
+$("cback").onclick = () => goHome(true);
+
 function goHome(push) {
   closeItem();
+  $("catalog").classList.add("hidden"); $("howto").classList.add("hidden");
   $("result").classList.add("hidden"); $("home").classList.remove("hidden");
   if (push) history.pushState({}, "", location.pathname);
   window.scrollTo(0, 0);
@@ -708,6 +847,8 @@ $("f").addEventListener("submit", e => { e.preventDefault(); search($("q").value
 $("back").onclick = () => goHome(true);
 
 function route() {
+  if (new URLSearchParams(location.search).get("all")) { openCatalog(false); return; }
+  if (new URLSearchParams(location.search).get("how")) { openHow(false); return; }
   const u = new URLSearchParams(location.search).get("u");
   if (u) {
     const { exact } = find(u);
