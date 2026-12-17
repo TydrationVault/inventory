@@ -113,6 +113,8 @@ const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g
 const norm = s => (s || "").toLowerCase().replace(/^@/, "").replace(/[^a-z0-9]+/g, "");
 const priceOf = (n, t) => n === CUP ? CUP_PRICE : (PRICE[t] || 0);
 const $ = id => document.getElementById(id);
+// the pictures may sit in icons/ or in the two upload folders; try each place
+const ICON_DIRS = ["icons/", "Website%20Part%201/icons/", "Website%20Part%202/icons/"];
 
 let DATA = { updated: 0, players: {} };
 
@@ -168,11 +170,13 @@ function show(p) {
     const d = document.createElement("div"); d.className = "card " + it.t;
     const price = priceOf(it.n, it.t);
     d.innerHTML = (it.c > 1 ? '<div class="qty">x' + it.c + "</div>" : "") +
-      '<img loading="lazy" alt="" src="icons/' + slug(it.n) + '.png">' +
+      '<img loading="lazy" alt="">' +
       '<div class="iname"></div>' +
       '<div class="price">Sells for ' + fmt(price) + ' Tydrators' + (it.c > 1 ? "<small>" + fmt(price * it.c) + " for all " + it.c + "</small>" : "") + "</div>";
     d.querySelector(".iname").textContent = it.n;
-    d.querySelector("img").onerror = function () { this.style.visibility = "hidden"; };
+    const im = d.querySelector("img"), file = slug(it.n) + ".png"; let tries = 0;
+    im.onerror = function () { tries++; if (tries < ICON_DIRS.length) { im.src = ICON_DIRS[tries] + file; } else { im.style.visibility = "hidden"; } };
+    im.src = ICON_DIRS[0] + file;
     g.appendChild(d);
   }
   $("result").classList.remove("hidden"); $("empty").classList.add("hidden");
