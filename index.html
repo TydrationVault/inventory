@@ -3340,7 +3340,12 @@ async function buy(qty, pack) {
   toast("Opening the secure checkout...");
   try { localStorage.setItem("tyd_return", RETURN_TO || ""); localStorage.setItem("tyd_bought", String(qty)); } catch (e) {}
   const { data, error } = await sb.functions.invoke("create-checkout", { body: { qty, pack, site: location.origin + location.pathname } });
-  if (error || !data || !data.url) { toast("The store isn't switched on yet - check back soon!", true); return; }
+  if (error || !data || !data.url) {
+    let why = data && data.error;
+    try { if (!why && error && error.context && error.context.json) why = (await error.context.json()).error; } catch (e) {}
+    console.warn("Checkout failed:", why || error);
+    toast(why ? "Checkout didn't open: " + why : "Checkout didn't open - please try again in a minute.", true); return;
+  }
   location.href = data.url;
 }
 
