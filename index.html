@@ -1430,6 +1430,28 @@
   .vglow { width: 80%; height: 80%; background: radial-gradient(circle, var(--glow) 0%, transparent 58%); filter: blur(14px); }
   .vprize { filter: drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 28px var(--glow)) drop-shadow(0 0 60px color-mix(in srgb, var(--glow) 70%, transparent)); }
 
+  /* ================= TRADE UP: 5 in, arrow, 1 out ================= */
+  .tuslots { grid-template-columns: repeat(5, 1fr) 36px 1fr; align-items: center; }
+  .tuarrow { font-size: 34px; line-height: 1; text-align: center; color: rgba(255, 255, 255, .25); transition: color .3s, text-shadow .3s, transform .3s; }
+  .tuarrow.ready { color: #fff; text-shadow: 0 0 10px #ffb347, 0 0 24px #ff8c1a, 0 0 46px #ff6a00; animation: tupulse 1.2s ease-in-out infinite; }
+  .tuarrow.fire { animation: tufire .7s ease-out 1; color: #fff3c4; }
+  @keyframes tupulse { 50% { transform: translateX(4px) scale(1.12); text-shadow: 0 0 14px #ffd27a, 0 0 34px #ff9a2e, 0 0 70px #ff6a00; } }
+  @keyframes tufire { 0% { transform: translateX(-8px); } 60% { transform: translateX(14px) scale(1.3); } 100% { transform: none; } }
+  .tuout { border-style: solid; border-color: var(--tcol, #ffd24a); background: color-mix(in srgb, var(--tcol, #ffd24a) 10%, rgba(0, 0, 0, .25)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tcol, #ffd24a) 40%, transparent) inset; }
+  .tuout i { font: 900 34px Cinzel, Georgia, serif; font-style: normal; color: var(--tcol, #ffd24a); opacity: .8; }
+  .tuout span { color: var(--tcol, #ffd24a); font-weight: 700; }
+  .tuout.got { animation: tupop .6s cubic-bezier(.2, 1.5, .4, 1) both; box-shadow: 0 0 24px var(--glow), 0 0 60px color-mix(in srgb, var(--glow) 60%, transparent); background: color-mix(in srgb, var(--glow) 18%, rgba(0, 0, 0, .3)); }
+  .tuout.got img { width: 70%; height: 70%; filter: drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 22px var(--glow)); }
+  .tuout.got span { color: #fff; }
+  @keyframes tupop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .tuslot.spent { opacity: .35; filter: grayscale(1); transition: opacity .5s, filter .5s; }
+  .tugot { text-align: center; font: 800 20px Inter, sans-serif; color: #fff; margin-top: 6px; }
+  .tuacts { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+  .tutab span.t-uncommon { color: var(--uncommon); } .tutab span.t-rare { color: var(--rare); } .tutab span.t-epic { color: var(--epic); } .tutab span.t-legendary { color: var(--legendary); }
+  .tutab b { font-size: 15px; }
+  @media (max-width: 560px) { .tuslots { grid-template-columns: repeat(5, 1fr); } .tuarrow { grid-column: 1 / -1; transform: rotate(90deg); font-size: 28px; margin: -2px 0; }
+    .tuarrow.ready { animation: none; } .tuout { grid-column: 2 / 5; aspect-ratio: auto; min-height: 90px; } }
+
 </style>
 </head>
 <body>
@@ -4765,9 +4787,10 @@ function openTradeUp() {
     const list = mine.filter(r => r.t === tier).sort((a, b) => priceOf(b.n) - priceOf(a.n));
     box.innerHTML = '<button type="button" class="mclose" aria-label="Close">&times;</button>' +
       '<h3>&#11014;&#65039; Trade up</h3><p class="tuhelp">Put in <b>5 items of the same rarity</b> and get <b>1 random item of the next rarity</b>. The more your 5 are worth, the better your odds.</p>' +
-      '<div class="tutabs">' + tiers.map(t => { const own = mine.filter(r => r.t === t).reduce((a, r) => a + r.c, 0);
-        return '<button type="button" class="tutab t-' + t + (t === tier ? " on" : "") + '" data-t="' + t + '"><b>5 ' + TIER_LABEL[t] + '</b><span>&rarr; 1 ' + TIER_LABEL[TU_NEXT[t]] + "</span><small>you have " + own + "</small></button>"; }).join("") + "</div>" +
-      '<div class="tuslots">' + slots.map(nm => nm ? '<button type="button" class="tuslot full t-' + tier + '" data-n="' + esc(nm) + '" title="Take out"><img alt="" data-n="' + esc(nm) + '"><span>' + esc(nm) + "</span></button>" : '<div class="tuslot"></div>').join("") + "</div>" +
+      '<div class="tutabs">' + tiers.map(t => { const own = mine.filter(r => r.t === t).reduce((a, r) => a + r.c, 0), can = Math.floor(own / 5);
+        return '<button type="button" class="tutab t-' + t + (t === tier ? " on" : "") + '" data-t="' + t + '"><b>' + TIER_LABEL[t] + '</b><span class="t-' + TU_NEXT[t] + '">&rarr; ' + TIER_LABEL[TU_NEXT[t]] + "</span><small>" + (can ? can + " possible" : "need " + (5 - own) + " more") + "</small></button>"; }).join("") + "</div>" +
+      '<div class="tuslots">' + slots.map(nm => nm ? '<button type="button" class="tuslot full t-' + tier + '" data-n="' + esc(nm) + '" title="Take out"><img alt="" data-n="' + esc(nm) + '"><span>' + esc(nm) + "</span></button>" : '<div class="tuslot"></div>').join("") +
+        '<div class="tuarrow' + (n === 5 ? " ready" : "") + '">&#10140;</div><div class="tuslot tuout t-' + TU_NEXT[tier] + '" id="tuout"><i>?</i><span>1 ' + TIER_LABEL[TU_NEXT[tier]] + "</span></div></div>" +
       (odds ? '<div class="tuodds"><div class="tuval">Your 5 are worth <b>' + fmt(odds.val) + "</b> Tydraters</div>" +
         (n === 5 ? '<div class="tumeter"><i style="width:' + Math.round(8 + odds.x * 92) + '%"></i></div><div class="turows">' +
           '<div><span>Most likely</span>' + odds.rows.slice().sort((a, b) => b.p - a.p).slice(0, 3).map(r => '<em class="t-' + odds.tout + '">' + esc(r.n) + " " + (r.p * 100).toFixed(1) + "%</em>").join("") + "</div>" +
@@ -4788,7 +4811,38 @@ function openTradeUp() {
       const ok = await askBox({ title: "Trade up these 5?", html: "Your " + items.map(([nm, c]) => (c > 1 ? c + " \u00d7 " : "") + esc(nm)).join(", ") +
         " will be used up for 1 random <b>" + TIER_LABEL[TU_NEXT[tier]] + "</b> item.<br><small>This can't be undone.</small>", yes: "Trade up", no: "Cancel" });
       if (!ok) return;
-      close(); openSiteVault("tradeup", items);
+      box.querySelectorAll("button").forEach(b => b.disabled = true);
+      const go = box.querySelector(".tugo"); go.textContent = "Trading up…";
+      const { data, error } = await sb.rpc("trade_up", { p_items: items });
+      if (error || !data || !data.ok) { toast(error ? nice(error) : (data && data.reason) || "That didn't work", true); draw(); return; }
+      const t = data.tier === "cup" ? "mythic" : data.tier, col = TIER_GLOW[t] || "#fff";
+      // the 5 are gone, the new one is in (the database already did it)
+      const pl = DATA.players[ME.tiktok_key];
+      if (pl) for (const [nm, c] of items) { let left = c;
+        pl.items = (pl.items || []).map(r => { if (left > 0 && r[0] === nm) { const k = Math.min(left, r[2] || 1); left -= k; return [r[0], r[1], (r[2] || 1) - k]; } return r; }).filter(r => r[2] === undefined || r[2] > 0); }
+      addPending(ME.tiktok_key, ME.tiktok_name || ME.username, data.item, t);
+      setTimeout(() => { if (typeof refresh === "function") refresh(); }, 1500);
+      mine.length = 0; rowsOf(DATA.players[ME.tiktok_key] || { items: [] }).forEach(r => mine.push(r));
+      Object.keys(have).forEach(k => delete have[k]); mine.forEach(r => have[r.n] = r.c); TU_ROWS = {}; mine.forEach(r => TU_ROWS[r.n] = r);
+      picks = {};
+      box.querySelectorAll(".tuslot.full").forEach(s => s.classList.add("spent"));
+      box.querySelector(".tuarrow").classList.add("fire");
+      const out = box.querySelector("#tuout");
+      setTimeout(() => {
+        out.className = "tuslot tuout got t-" + t; out.style.setProperty("--glow", col);
+        out.innerHTML = '<img alt="" data-n="' + esc(data.item) + '"><span>' + esc(data.item) + "</span>";
+        setIcon(out.querySelector("img"), data.item);
+        if (typeof heroSound === "function") try { heroSound("win"); } catch (e) {}
+        const line = document.createElement("div"); line.className = "tugot t-" + t;
+        line.innerHTML = "You got <b style=\"color:" + col + '">' + (/^[aeiou]/i.test(TIER_LABEL[t]) ? "an " : "a ") + TIER_LABEL[t] + " " + esc(data.item) + "</b>!";
+        go.replaceWith(line);
+        const acts = document.createElement("div"); acts.className = "tuacts";
+        acts.innerHTML = '<button type="button" class="btn-gold" id="tumore">&#11014;&#65039; Trade more</button><button type="button" class="btn-ghost" id="tudone">Close</button>';
+        line.after(acts);
+        acts.querySelector("#tumore").onclick = () => draw();
+        acts.querySelector("#tudone").onclick = close;
+        box.querySelector(".mclose").disabled = false; box.querySelector(".mclose").onclick = close;
+      }, 700);
     };
   };
   draw();
