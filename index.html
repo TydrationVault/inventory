@@ -3307,7 +3307,11 @@ function refreshDailyCards() { if (CUR && !$("result").classList.contains("hidde
 function addPending(key, name, item, tier) {                     // shows right away; the vault program makes it permanent
   const p = DATA.players[key] = DATA.players[key] || { name, items: [] };
   p.items = (p.items || []).concat([[item, tier, 1]]);
+  delete p.empty;
   rank();
+  if (!$("result").classList.contains("hidden") && CUR && (CUR === p || (ME && ME.tiktok_key === key && acctIsMine(CUR)) || norm(CUR.name) === norm(name))) {
+    const y = window.scrollY; openVault(p, false); window.scrollTo(0, y);     // your new prize shows in your vault straight away
+  } else if (!$("home").classList.contains("hidden")) buildPodium();
 }
 
 /* ---------- store: buy vault openings ---------- */
