@@ -1451,6 +1451,28 @@
   @media (max-width: 560px) { .tuslots { grid-template-columns: repeat(5, 1fr); } .tuarrow { grid-column: 1 / -1; transform: rotate(90deg); font-size: 28px; margin: -2px 0; }
     .tuarrow.ready { animation: none; } .tuout { grid-column: 2 / 5; aspect-ratio: auto; min-height: 90px; } }
 
+  /* ================= WELCOME / HOW TO START ================= */
+  .wbox { border-color: rgba(246, 196, 83, .55) !important; }
+  .wtop { text-align: center; margin-bottom: 14px; } .wtop h3 { font: 900 clamp(22px, 5vw, 28px) Cinzel, Georgia, serif; color: var(--gold2); margin: 4px 0 6px; } .wtop p { color: var(--muted); margin: 0; font-size: 15px; line-height: 1.45; }
+  .wlogo { font-size: 44px; filter: drop-shadow(0 0 12px rgba(246, 196, 83, .7)); }
+  .wpick { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px; margin-top: 10px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: #fff; font: inherit; cursor: pointer; transition: transform .15s, border-color .15s; }
+  .wpick:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .wpick.gold { background: linear-gradient(180deg, #ffe08a, #f6b93b); color: #2a1a00; border: 0; }
+  .wpick > span { font-size: 32px; flex: none; } .wpick b { display: block; font-size: 18px; } .wpick small { font-size: 13.5px; opacity: .85; }
+  .wsteps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+  .wsteps li { display: grid; grid-template-columns: 30px 34px 1fr; align-items: center; gap: 10px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; }
+  .wsteps li > i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 900 14px Inter, sans-serif; font-style: normal; color: #2a1a00; background: linear-gradient(180deg, #ffe08a, #f6b93b); }
+  .wsteps .wi { font-size: 24px; text-align: center; } .wsteps b { display: block; font-size: 15.5px; color: #fff; } .wsteps small { color: var(--muted); font-size: 13.5px; line-height: 1.4; } .wsteps small b { display: inline; color: var(--gold2); font-size: inherit; }
+  .wfoot { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .wbox .btn-gold.wide, .tubox .tugo { padding: 14px 16px; font-size: 17px; border-radius: 14px; width: 100%; }
+
+  .vo-act.red { background: linear-gradient(180deg, #ff6b5e, #d63a2f); color: #fff; box-shadow: 0 6px 18px rgba(230, 70, 60, .35); }
+  .vo-act.aqua { background: linear-gradient(180deg, #2fd0c0, #14968c); color: #04201d; box-shadow: 0 6px 18px rgba(40, 200, 185, .3); }
+  .vo-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vo-mini { display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: #fff; font: 700 14.5px Inter, sans-serif; cursor: pointer; transition: transform .15s, border-color .15s; }
+  .vo-mini:hover { transform: translateY(-2px); border-color: var(--gold); color: var(--gold2); }
+  .vo-mini span { font-size: 19px; }
+
 </style>
 </head>
 <body>
@@ -1483,6 +1505,7 @@
       <div class="ndrop" id="ddsupport">
         <button class="nbtn ddbtn" id="navsupport" type="button" aria-haspopup="true"><span class="ni">&#128172;</span><span class="nl">Support</span><span class="car">&#9662;</span></button>
         <div class="ddmenu" role="menu">
+          <button type="button" data-go="start"><span>&#128640;</span><b>How to get started</b><small>Make an account and link your TikTok, step by step</small></button>
           <button type="button" data-go="support"><span>&#128172;</span><b>Contact support</b><small>Send Tydration a message about a problem</small></button>
           <button type="button" data-go="pwemail"><span>&#128231;</span><b>Password reset email</b><small>So you can get back in if you forget it</small></button>
           <button type="button" data-go="relink"><span>&#128279;</span><b>Link or re-link TikTok</b><small>Change which TikTok your vault follows</small></button>
@@ -1510,9 +1533,9 @@
         <button type="button" data-go="myvault"><span>&#128274;</span>My vault</button>
         <button type="button" data-go="inbox"><span>&#9993;&#65039;</span>Inbox</button>
         <div class="usec">Hero Battles <i class="newtag">NEW</i></div>
-        <button type="button" data-go="hmine"><span>&#9876;&#65039;</span>My heroes</button>
+        <button type="button" data-go="battle"><span>&#9876;&#65039;</span>Battles</button>
+        <button type="button" data-go="hmine"><span>&#129464;</span>My heroes</button>
         <button type="button" data-go="hshop"><span>&#128305;</span>Hero Shop</button>
-        <button type="button" data-go="htrain"><span>&#127958;&#65039;</span>Training Grounds</button>
         <div class="usec">Settings</div>
         <button type="button" data-go="avatar"><span>&#127912;</span>Edit avatar</button>
         <button type="button" data-go="link"><span>&#128279;</span>Link TikTok</button>
@@ -3832,14 +3855,22 @@ function renderMeActs() {
     (left > 0 ? actBtn("mefree", "dark", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")
               : actBtn("mefree", "gold", "&#127873;", "Claim your free vault", "It's ready! One every 8 hours")) +
     (CREDITS > 0 ? actBtn("meopenv", "gold", "&#128275;", "Open now", CREDITS + " bought vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
-                 : actBtn("meget", "blue", "&#128176;", "Get vaults", "Bonus vault chance on every order")) +
+                 : actBtn("meget", "blue", "&#128176;", "Vault Shop", "Bonus vault chance on every order")) +
     actBtn("metu", "purple", "&#11014;&#65039;", "Trade up", "Turn 5 items into 1 better one") +
-    actBtn("mevault", "ghost", "&#128274;", "My vault", "Everything you've pulled");
+    actBtn("mevault", "ghost", "&#128274;", "My vault", "Your prizes and unopened vaults") +
+    actBtn("mebattle", "red", "&#9876;&#65039;", "Battles", "Training, friendly and wager fights") +
+    actBtn("meheroes", "aqua", "&#129464;", "My heroes", "Level up and spend points") +
+    actBtn("mehshop", "ghost", "&#128305;", "Hero Shop", "53 ocean heroes to collect") +
+    (CREDITS > 0 ? actBtn("meget", "ghost", "&#128176;", "Vault Shop", "Buy more vaults") : actBtn("mehow", "ghost", "&#128640;", "How it works", "Vaults, Tydraters and heroes"));
   $("mefree").onclick = () => left > 0 ? toast("Your next free vault is in " + countdown(LAST_CLAIM + FREE_MS - Date.now())) : openSiteVault("daily");
   if ($("meopenv")) $("meopenv").onclick = () => openPaidPrompt();
   if ($("meget")) $("meget").onclick = () => openStore(true);
+  if ($("mehow")) $("mehow").onclick = () => siteGo("start");
   $("metu").onclick = () => openTradeUp();
   $("mevault").onclick = () => openMyVault(true);
+  $("mebattle").onclick = () => siteGo("battle");
+  $("meheroes").onclick = () => siteGo("hmine");
+  $("mehshop").onclick = () => siteGo("hshop");
   if (left > 0) meTick = setInterval(() => { const l = LAST_CLAIM + FREE_MS - Date.now(); const t = $("mefreet");
     if (!t || $("mine").classList.contains("hidden")) { clearInterval(meTick); meTick = null; return; }
     if (l <= 0) { clearInterval(meTick); meTick = null; renderMeActs(); } else t.textContent = countdown(l); }, 1000);
@@ -4069,11 +4100,14 @@ function renderOwner(p) {
           ? actBtn("voopenv", "gold", "&#127873;", "Open now", CREDITS + " vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
           : actBtn("voget", "gold", "&#127873;", "Get vaults", "Buy vaults to open right here"))
         + actBtn("votu", "purple", "&#11014;&#65039;", "Trade up", "Turn 5 items into 1 better one")
+        + '<div class="vo-minis"><button type="button" class="vo-mini" id="vobattle"><span>&#9876;&#65039;</span>Battles</button><button type="button" class="vo-mini" id="voheroes"><span>&#129464;</span>My heroes</button>' +
+          '<button type="button" class="vo-mini" id="vohshop"><span>&#128305;</span>Hero Shop</button><button type="button" class="vo-mini" id="vovshop"><span>&#128176;</span>Vault Shop</button></div>'
       : actBtn("vomsg", "gold", "&#9993;&#65039;", "Message", "Send " + esc(owner.username) + " a message")
         + actBtn("votrade", "purple", "&#8644;", "Trade", "Offer a trade for their items")) + "</div></div>";
   bindTurns(box);
   if (mine) renderEarned(); else if ($("meearn")) $("meearn").classList.add("hidden");
-  if (mine) { $("voedit").onclick = () => openAvatar(true); $("votu").onclick = () => openTradeUp(); if ($("voopenv")) $("voopenv").onclick = () => openPaidPrompt(); if ($("voget")) $("voget").onclick = () => openStore(true); }
+  if (mine) { $("vobattle").onclick = () => siteGo("battle"); $("voheroes").onclick = () => siteGo("hmine"); $("vohshop").onclick = () => siteGo("hshop"); $("vovshop").onclick = () => openStore(true);
+    $("voedit").onclick = () => openAvatar(true); $("votu").onclick = () => openTradeUp(); if ($("voopenv")) $("voopenv").onclick = () => openPaidPrompt(); if ($("voget")) $("voget").onclick = () => openStore(true); }
   else {
     $("vomsg").onclick = () => ME ? openThread(owner.id, true) : needSignIn("Sign in to send messages");
     $("votrade").onclick = () => ME ? openTrade(owner) : needSignIn("Sign in to trade");
@@ -5658,12 +5692,13 @@ function siteGo(g) {
   if (g === "hmine") return openHeroes(true, "mine");
   if (g === "htrain") return openHeroes(true, "train");
   if (g === "support") return openSupport(true);
+  if (g === "start") return openWelcome();
   if (g === "pwemail") return ME ? openMine(true, true) : needSignIn("Sign in to set your password reset email");
   if (g === "relink") return ME ? openLink(true) : needSignIn("Sign in to link your TikTok");
   if (g === "terms") return typeof openTerms === "function" ? openTerms(true) : siteGo("how");
 }
 document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("click", () => { if (b.dataset.go === "store") { closeNav(); return; } siteGo(b.dataset.go); }));
-["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "support"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
+["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "battle", "support"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
 // Support is a dropdown now: tap opens the menu on touch, hover opens it on desktop (same as Vaults and Battle)
 $("navtradeup").onclick = () => siteGo("tradeup");
 $("navbrand").onclick = () => { closeNav(); goHome(true); };
@@ -5716,6 +5751,48 @@ $("supform").onsubmit = async e => {
   $("supform").classList.add("hidden"); $("supok").classList.remove("hidden"); $("supsubj").value = ""; $("supbody").value = "";
 };
 $("supagain").onclick = () => openSupport(false);
+
+
+/* ---------- first visit: a clear "how to get started" walk-through ---------- */
+function welcomeSteps(kind) {
+  const S = kind === "old" ? [
+    ["&#128100;", "Make a free account", "Pick a username and a password. It takes 10 seconds."],
+    ["&#128279;", "Type your TikTok @username", "The exact name with the @ on your TikTok profile. That's how we find the prizes you already won."],
+    ["&#128172;", "Type your code in Tydration's LIVE chat", "The site gives you a short code like <b>!link 1234</b>. Type it in his TikTok chat while he's live. That proves the vault is really yours."],
+    ["&#127873;", "Your prizes show up", "Everything you won on stream is in your vault, and you get a free vault every 8 hours."]
+  ] : [
+    ["&#128100;", "Make a free account", "Pick a username and a password. It takes 10 seconds."],
+    ["&#127873;", "Start playing right away", "Open a free vault every 8 hours, sell prizes for Tydraters and buy heroes. Tydration doesn't need to be live for any of that."],
+    ["&#128279;", "Link your TikTok @username", "The exact name with the @ on your TikTok profile. This matters when you send the <b>vault gift</b> on Tydration's live: the prize from that vault lands in your vault here."],
+    ["&#128172;", "Type your code in his LIVE chat", "The site gives you a short code like <b>!link 1234</b>. Next time he's live, type it in his TikTok chat once, so your TikTok is locked to your account."]
+  ];
+  return '<ol class="wsteps">' + S.map((s, i) => '<li><i>' + (i + 1) + '</i><span class="wi">' + s[0] + "</span><div><b>" + s[1] + "</b><small>" + s[2] + "</small></div></li>").join("") + "</ol>";
+}
+function openWelcome(kind) {
+  try { localStorage.setItem("tyd_welcomed", "1"); } catch (e) {}
+  if (!kind) {
+    const w = heroModal('<div class="wtop"><span class="wlogo">&#128305;</span><h3>Welcome to Tydration Vault</h3><p>Win prizes on Tydration\'s TikTok live, keep them in your vault, and battle with heroes. Which one are you?</p></div>' +
+      '<button type="button" class="wpick gold" id="wold"><span>&#127942;</span><div><b>I\'ve won prizes on his live</b><small>I already have items and want to see my vault</small></div></button>' +
+      '<button type="button" class="wpick" id="wnew"><span>&#10024;</span><div><b>I\'m brand new</b><small>I want to start collecting</small></div></button>' +
+      '<div class="wfoot"><button type="button" class="linkbtn" id="wsign">I already have an account</button><button type="button" class="linkbtn" id="wlook">Just looking</button></div>', "wbox");
+    w.querySelector("#wold").onclick = () => openWelcome("old");
+    w.querySelector("#wnew").onclick = () => openWelcome("new");
+    w.querySelector("#wsign").onclick = () => { closeHeroModal(); openLogin(true, "in"); };
+    w.querySelector("#wlook").onclick = closeHeroModal;
+    return;
+  }
+  const w = heroModal('<div class="wtop"><h3>' + (kind === "old" ? "Get the prizes you already won" : "How to get started") + "</h3><p>" + (kind === "old" ? "Four quick steps and your stream prizes are yours on the site." : "You can use the site any time, even when Tydration is offline.") + "</p></div>" +
+    welcomeSteps(kind) + '<button type="button" class="btn-gold wide" id="wgo">' + (ME ? (ME.tiktok_key ? "Open my vault" : "Link my TikTok") : "Create my account") + '</button>' +
+    '<div class="wfoot"><button type="button" class="linkbtn" id="wback">&larr; Back</button>' + (ME ? "" : '<button type="button" class="linkbtn" id="wsign">I already have an account</button>') + "</div>", "wbox");
+  w.querySelector("#wgo").onclick = () => { closeHeroModal(); if (!ME) openLogin(true, "up"); else if (!ME.tiktok_key) openLink(true); else openMyVault(true); };
+  w.querySelector("#wback").onclick = () => openWelcome();
+  if (w.querySelector("#wsign")) w.querySelector("#wsign").onclick = () => { closeHeroModal(); openLogin(true, "in"); };
+}
+setTimeout(() => {                                             // only for someone who has never been here, isn't signed in, and landed on the home page
+  let seen = false; try { seen = !!localStorage.getItem("tyd_welcomed"); } catch (e) { seen = true; }
+  if (seen || ME || $("home").classList.contains("hidden") || document.querySelector(".modal.open, .askwrap.open, .hdwrap")) return;
+  openWelcome();
+}, 2500);
 
 </script>
 </body>
