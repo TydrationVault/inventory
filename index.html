@@ -427,8 +427,10 @@
   .vowner .stand { flex: none; }
   .vo-side { flex: 1 1 300px; max-width: 380px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; padding: 18px;
     border-radius: 20px; background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid rgba(246, 196, 83, .28); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
-  .vo-name { display: flex; align-items: center; gap: 10px; font-size: 20px; } .vo-name b { font-size: 21px; }
-  .vo-st { color: var(--muted); font-size: 14px; margin-top: -4px; }
+  .vo-left { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+  .vo-who { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: -6px; }
+  .vo-name { display: flex; align-items: center; gap: 8px; font-size: 17px; } .vo-name b { font-size: 18px; }
+  .vo-st { color: var(--muted); font-size: 13px; }
   .vo-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
   .vo-act { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 12px 16px; border-radius: 16px; cursor: pointer; text-align: left; font: inherit;
     border: 0; transition: transform .15s ease, filter .15s ease, box-shadow .15s ease; }
@@ -438,7 +440,8 @@
   .vo-act b { font-size: 19px; font-weight: 800; } .vo-act small { font-size: 13px; opacity: .85; }
   .vo-act.gold { background: linear-gradient(180deg, #ffe08a, #f6b93b); color: #2a1a00; box-shadow: 0 6px 18px rgba(246,185,59,.35); }
   .vo-act.purple { background: linear-gradient(180deg, #8b6cff, #5b3fd6); color: #fff; box-shadow: 0 6px 18px rgba(110,80,255,.35); }
-  .vo-edit { align-self: center; font-size: 13.5px; margin-top: 2px; }
+  .vo-edit { font-size: 13.5px; margin-top: 2px; }
+  .vo-side { align-self: center; }
   @media (max-width: 640px) { .vowner { gap: 10px; } .vo-side { max-width: none; flex-basis: 100%; } }
 
   /* daily free vault card */
@@ -781,9 +784,18 @@
   .tutab.t-rare, .tuslot.t-rare, .tuitem.t-rare { --tcol: var(--rare); } .tutab.t-epic, .tuslot.t-epic, .tuitem.t-epic { --tcol: var(--epic); }
   @media (max-width: 520px) { .tutab span { display: none; } .tuslot span { display: none; } .turows span { min-width: 0; width: 100%; } }
   .vacts { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
-  .vacts.on { opacity: 1; transform: none; } .vacts:empty { display: none; }
+  .vacts.on { opacity: 1; transform: none; }
+  /* the vault window keeps ONE size the whole time: room for the text and buttons is always saved */
+  .vtext { min-height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .vacts { min-height: 48px; }
+  .vbox { width: min(100%, calc(100dvh - 330px)); margin: 0 auto; min-width: 220px; }
   .vacts button { min-width: 130px; min-height: 46px; font-size: 16px; }
   #vaultmodal { background: rgba(2, 6, 20, .9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .vbox.vidle { animation: vbob 2.4s ease-in-out infinite; }
+  @keyframes vbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .vbox.vshake { animation: vshake .65s cubic-bezier(.36, .07, .19, .97) both; }
+  @keyframes vshake { 10%, 90% { transform: translate(-2px, 0) rotate(-.6deg); } 20%, 80% { transform: translate(4px, 0) rotate(.9deg); }
+    30%, 50%, 70% { transform: translate(-7px, 0) rotate(-1.4deg); } 40%, 60% { transform: translate(7px, 0) rotate(1.4deg); } }
 
 </style>
 </head>
@@ -3140,17 +3152,17 @@ function renderOwner(p) {
   const mine = ME && ME.id === owner.id;
   vaultBadge(owner.verified);
   box.className = "vowner";
-  box.innerHTML = '<div class="stand">' + standHTML(owner) + "</div>" +
-    '<div class="vo-side"><div class="vo-name">' + picHTML(owner, "sm") + " <b>" + esc(owner.username) + "</b>" + (owner.verified ? ' <span class="vf" title="Verified on stream">&#10004;</span>' : "") + "</div>" +
-    '<div class="vo-st" data-st="' + esc(owner.id) + '">' + (ONLINE.has(owner.id) ? '<span class="dot"></span>Online now' : "Offline") + "</div>" +
-    '<div class="vo-acts">' + (mine
+  box.innerHTML = '<div class="vo-left"><div class="stand">' + standHTML(owner) + "</div>" +
+    '<div class="vo-who"><div class="vo-name">' + picHTML(owner, "sm") + " <b>" + esc(owner.username) + "</b>" + (owner.verified ? ' <span class="vf" title="Verified on stream">&#10004;</span>' : "") +
+    '</div><div class="vo-st" data-st="' + esc(owner.id) + '">' + (ONLINE.has(owner.id) ? '<span class="dot"></span>Online now' : "Offline") + "</div></div>" +
+    (mine ? '<button class="linkbtn vo-edit" id="voedit" type="button">&#9998;&#65039; Edit avatar</button>' : "") + "</div>" +
+    '<div class="vo-side"><div class="vo-acts">' + (mine
       ? (CREDITS > 0
           ? actBtn("voopenv", "gold", "&#127873;", "Open now", CREDITS + " vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
           : actBtn("voget", "gold", "&#127873;", "Get vaults", "Buy vaults to open right here"))
         + actBtn("votu", "purple", "&#11014;&#65039;", "Trade up", "Turn 5 items into 1 better one")
-        + '</div><button class="linkbtn vo-edit" id="voedit" type="button">&#9998;&#65039; Edit avatar</button>'
       : actBtn("vomsg", "gold", "&#9993;&#65039;", "Message", "Send " + esc(owner.username) + " a message")
-        + actBtn("votrade", "purple", "&#8644;", "Trade", "Offer a trade for their items") + "</div>") + "</div>";
+        + actBtn("votrade", "purple", "&#8644;", "Trade", "Offer a trade for their items")) + "</div></div>";
   bindTurns(box);
   if (mine) renderEarned(); else if ($("meearn")) $("meearn").classList.add("hidden");
   if (mine) { $("voedit").onclick = () => openAvatar(true); $("votu").onclick = () => openTradeUp(); if ($("voopenv")) $("voopenv").onclick = () => openPaidPrompt(); if ($("voget")) $("voget").onclick = () => openStore(true); }
@@ -3678,16 +3690,32 @@ function resetVaultStage() {
   els.forEach(e => e.style.transition = "none");
   $("vprize").className = "vprize"; $("vglow").className = "vglow"; $("vtext").className = "vtext"; $("vvideo").classList.remove("gone");
   $("vprize").innerHTML = ""; $("vtext").innerHTML = ""; $("vacts").innerHTML = ""; $("vacts").classList.remove("on");
+  $("vvideo").parentElement.classList.remove("vidle", "vshake");
   try { $("vvideo").pause(); $("vvideo").currentTime = 0; } catch (e) {}
   void $("vglow").offsetWidth;                                  // apply it now
   els.forEach(e => e.style.transition = "");
 }
 function closeVaultModal() { if (VAULT_APPLY) VAULT_APPLY(); const m = $("vaultmodal"); m.classList.remove("open"); try { $("vvideo").pause(); } catch (e) {} vaultActs([]); }
+// the closed safe sitting still (after its fall in the clip, before it opens)
+const VAULT_SIT = 2.2;
+// load the vault clip once into memory so it can jump straight to any moment (instant, on every phone and browser)
+(async () => { try { const v = $("vvideo"); if (!v || /^blob:/.test(v.src)) return;
+  const r = await fetch(v.getAttribute("src")); if (!r.ok) return; const u = URL.createObjectURL(await r.blob()); v.src = u; v.load(); } catch (e) {} })();
+function vaultSit() {
+  const v = $("vvideo"); v.classList.remove("gone"); v.muted = false;
+  const seek = () => { try { v.pause(); v.currentTime = VAULT_SIT; } catch (e) {} };
+  if (v.readyState >= 1) seek(); else { v.addEventListener("loadedmetadata", seek, { once: true }); try { v.load(); } catch (e) {} }
+  $("vvideo").parentElement.classList.add("vidle");
+}
+function vaultShake() {
+  const b = $("vvideo").parentElement; b.classList.remove("vidle"); b.classList.remove("vshake"); void b.offsetWidth; b.classList.add("vshake");
+  return new Promise(r => setTimeout(() => { b.classList.remove("vshake"); r(); }, 650));
+}
 function openPaidPrompt() {
   if (!ME || !ME.tiktok_key) { openMine(true); return; }
   if (CREDITS < 1) { toast("You have no vaults to open - buy some in the store"); openStore(true); return; }
   const m = $("vaultmodal"), txt = $("vtext");
-  resetVaultStage();
+  resetVaultStage(); vaultSit();
   txt.className = "vtext on"; txt.innerHTML = '<div class="vt2">You have <span style="color:#ffd24a">' + CREDITS + "</span> vault" + (CREDITS === 1 ? "" : "s") + "</div><div>Ready to open one?</div>";
   m.classList.add("open");
   vaultActs([["Open", "btn-gold", () => openSiteVault("paid")], ["Close", "btn-ghost", closeVaultModal]]);
@@ -3696,8 +3724,11 @@ async function openSiteVault(kind, tuItems) {
   if (!ME || !ME.tiktok_key) { openMine(true); return; }
   const m = $("vaultmodal"), v = $("vvideo"), prize = $("vprize"), glow = $("vglow"), txt = $("vtext");
   resetVaultStage();
+  if (kind === "paid") vaultSit();
   m.classList.add("open");
-  const { data, error } = kind === "tradeup" ? await sb.rpc("trade_up", { p_items: tuItems }) : await sb.rpc(kind === "daily" ? "claim_daily" : "open_paid_vault");
+  const rpcP = kind === "tradeup" ? sb.rpc("trade_up", { p_items: tuItems }) : sb.rpc(kind === "daily" ? "claim_daily" : "open_paid_vault");
+  if (kind === "paid") await vaultShake();     // bought vaults: the safe is already sitting there, it shakes, then opens
+  const { data, error } = await rpcP;
   if (error || !data || !data.ok) {
     m.classList.remove("open");
     if (kind === "daily" && data && data.next) LAST_CLAIM = Date.parse(data.next) - 864e5;     // show the real countdown
@@ -3709,13 +3740,14 @@ async function openSiteVault(kind, tuItems) {
   const art = makeArt(data.item, tier, true);
   const txtHTML = picHTML(ME, "md") + '<div><b>' + esc(ME.username) + "</b> " + (kind === "tradeup" ? "traded up and got" : "has acquired") + "</div><div class=\"vt2\">" + (/^[aeiou]/i.test(TIER_LABEL[tier]) ? "an " : "a ") +
     '<span style="color:' + col + '">' + TIER_LABEL[tier] + "</span> " + esc(data.item) + (kind === "tradeup" ? "!" : " from the vault!") + "</div>";
-  v.currentTime = 0;
+  const from = kind === "paid" ? VAULT_SIT : 0;
+  if (kind !== "paid") v.currentTime = 0;
   try { await v.play(); } catch (e) { v.muted = true; try { await v.play(); } catch (e2) {} }
   const t0 = performance.now();
   let shown = false;
   const step = () => {
     if (!m.classList.contains("open")) return;
-    const t = v.currentTime || (performance.now() - t0) / 1000;
+    const t = v.currentTime || from + (performance.now() - t0) / 1000;
     if (t > 4.2 && !shown) { shown = true; m.style.setProperty("--glow", col); prize.appendChild(art); txt.innerHTML = txtHTML; }
     if (t > 5.6 && VAULT_APPLY) VAULT_APPLY();
     if (t > 4.3) glow.classList.add("on");
@@ -3738,7 +3770,7 @@ async function openSiteVault(kind, tuItems) {
     const pl = DATA.players[ME.tiktok_key];
     if (pl) for (const [n, c] of tuItems) {
       let left = c;
-      pl.items = (pl.items || []).map(r => { if (left > 0 && r[0] === n) { const k = Math.min(left, r[2] || 1); left -= k; return [r[0], r[1], (r[2] || 1) - k]; } return r; }).filter(r => (r[2] || 1) > 0);
+      pl.items = (pl.items || []).map(r => { if (left > 0 && r[0] === n) { const k = Math.min(left, r[2] || 1); left -= k; return [r[0], r[1], (r[2] || 1) - k]; } return r; }).filter(r => r[2] === undefined || r[2] > 0);
     }
   }
   // the prize goes into the page behind only once it's been revealed (or the window is closed)
@@ -3891,7 +3923,7 @@ openItem = function (it) {
     toast("Sold! +" + fmt(data.value) + " Tydrators owed to you");
     const p = DATA.players[ME.tiktok_key];                // take it out right away; the vault program confirms it
     let left = q;
-    p.items = (p.items || []).map(r => { if (r[0] === it.n && left > 0) { const take = Math.min(left, r[2] || 1); left -= take; return [r[0], r[1], (r[2] || 1) - take]; } return r; }).filter(r => (r[2] || 1) > 0);
+    p.items = (p.items || []).map(r => { if (r[0] === it.n && left > 0) { const take = Math.min(left, r[2] || 1); left -= take; return [r[0], r[1], (r[2] || 1) - take]; } return r; }).filter(r => r[2] === undefined || r[2] > 0);
     rank(); closeItem();
     const y = window.scrollY; openVault(p, false); window.scrollTo(0, y);
   };
