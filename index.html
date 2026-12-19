@@ -918,7 +918,7 @@
       </div>
       <form id="authform" autocomplete="on" novalidate>
         <label class="fl">Username
-          <input id="au" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required placeholder="3-20 letters, numbers, _ or .">
+          <input id="au" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required placeholder="3-30 letters, numbers, spaces, _ or .">
           <small class="fhint hidden" id="auhint">Choose any username. This is the name people see on the site.</small>
         </label>
         <label class="fl hidden" id="atkwrap">Your TikTok name
@@ -950,7 +950,7 @@
       <h2 class="ah">Forgot your password?</h2>
       <p class="anote">Type your username. If you saved an email on your account, we'll send you a link to choose a new password.</p>
       <form id="forgotform" autocomplete="on">
-        <label class="fl">Username<input id="fu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
+        <label class="fl">Username<input id="fu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required></label>
         <div class="aerr" id="ferr" role="alert"></div>
         <button class="btn-gold wide" id="fsubmit" type="submit">Send reset link</button>
         <button class="linkbtn forgotbtn" id="fback" type="button">&larr; Back to sign in</button>
@@ -2560,6 +2560,8 @@ function avatarTurnBind(el, startAngle) {
 
 /* ================= ACCOUNTS, AVATARS, INBOX, TRADES, FREE + BOUGHT VAULTS ================= */
 const EMAIL_DOMAIN = "players.tydrationvault.com";      // usernames become username@this (no email is ever sent)
+const USER_OK = u => /^[A-Za-z0-9_.](?:[A-Za-z0-9_. ]{1,28})[A-Za-z0-9_.]$/.test(u) && !/ {2}/.test(u);   // 3-30, spaces allowed
+const userEmail = u => u.toLowerCase().replace(/ /g, "_") + "@" + EMAIL_DOMAIN;
 const STORE = { unit: 1.99, packs: [[5, 8.99], [10, 16.99], [15, 24.99], [25, 39.99]], max: 100 };
 const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 let ME = null;               // { id, username, avatar, tiktok_key, tiktok_name }
@@ -2773,9 +2775,9 @@ function openLogin(push, mode) {
 }
 $("authform").addEventListener("submit", async e => {
   e.preventDefault();
-  const u = $("au").value.trim().replace(/^@/, ""), p = $("ap").value;
+  const u = $("au").value.trim().replace(/^@/, "").replace(/\s+/g, " "), p = $("ap").value;
   $("aerr").textContent = "";
-  if (!/^[A-Za-z0-9_.]{3,20}$/.test(u)) { $("aerr").textContent = "Usernames are 3-20 letters, numbers, _ or ."; return; }
+  if (!USER_OK(u)) { $("aerr").textContent = "Usernames are 3-30 letters, numbers, spaces, _ or ."; return; }
   if (p.length < 6) { $("aerr").textContent = "Your password needs at least 6 characters."; return; }
   if (MODE === "up" && p !== $("ap2").value) { $("aerr").textContent = "The two passwords don't match."; return; }
   const tk = $("atk").value.trim().replace(/^@/, "");
@@ -2783,7 +2785,7 @@ $("authform").addEventListener("submit", async e => {
   if (MODE === "up" && $("aem").value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("aem").value.trim())) { $("aerr").textContent = "That email doesn't look right (or leave it empty)."; return; }
   const btn = $("asubmit"); btn.disabled = true; const old = btn.textContent; btn.textContent = "One moment...";
   try {
-    const email = u.toLowerCase() + "@" + EMAIL_DOMAIN;
+    const email = userEmail(u);
     if (MODE === "up") {
       const { data: taken } = await sb.from("profiles").select("id").ilike("username", u).limit(1);
       if (taken && taken.length) throw new Error("already exists");
@@ -2821,9 +2823,9 @@ $("forgotbtn").onclick = () => { show("forgot"); go({ forgot: 1 }); $("fu").valu
 $("fback").onclick = () => openLogin(true);
 $("forgotform").addEventListener("submit", async e => {
   e.preventDefault();
-  const u = $("fu").value.trim().replace(/^@/, "");
+  const u = $("fu").value.trim().replace(/^@/, "").replace(/\s+/g, " ");
   $("ferr").textContent = "";
-  if (!/^[A-Za-z0-9_.]{3,20}$/.test(u)) { $("ferr").textContent = "Type the username you signed up with."; return; }
+  if (!USER_OK(u)) { $("ferr").textContent = "Type the username you signed up with."; return; }
   const b = $("fsubmit"); b.disabled = true;
   const { error } = await sb.functions.invoke("forgot-password", { body: { username: u } });
   b.disabled = false;
