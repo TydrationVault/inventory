@@ -1302,6 +1302,7 @@ async function refresh() {
     await load();
     if (JSON.stringify([DATA.players, DATA.recent]) === before) return;
     rank(); fillNames();
+    if (typeof CUR_CHAT !== "undefined" && CUR_CHAT && !$("thread").classList.contains("hidden")) renderThread();   // trades re-check who still owns what
     if (!$("home").classList.contains("hidden")) buildPodium();
     else if (!$("result").classList.contains("hidden") && CUR && !$("modal").classList.contains("open")) {
       const f = find(CUR.name).exact;
@@ -2588,6 +2589,8 @@ function nice(err) {
   let cd = /trade_cooldown:(\d+)/.exec(m);
   if (cd) return "They just declined your last offer. You can send them another trade in " + cd[1] + " seconds.";
   if (/trade_expired/.test(m)) return "That trade offer has run out of time.";
+  let gone = /trade_items_gone:(.*)/.exec(m);
+  if (gone) return "That trade can't happen: " + gone[1].trim() + " isn't in the vault anymore (it may be in another trade).";
   if (/Failed to fetch|NetworkError/i.test(m)) return "Can't reach the server. Check your connection.";
   return m;
 }
@@ -3137,7 +3140,7 @@ async function tradeNews(t, ev) {
   else if (!mine && ev === "UPDATE" && t.status === "cancelled") tradeBanner("cancelled", o + " cancelled their trade offer", "", other);
   else if (mine && t.status === "declined") tradeBanner("declined", "Trade declined by " + o, o + " said no to your trade offer.", other);
   else if (mine && t.status === "accepted") tradeBanner("accepted", "Trade accepted by " + o + "!", "The items swap in a moment.", other);
-  else if (t.status === "done") tradeBanner("done", "Trade complete!", "Your trade with " + o + " went through. Check your vault.", other);
+  else if (t.status === "done" && (mine || ev !== "UPDATE" || !t.swapped || Date.now() - new Date(t.updated_at || 0).getTime() > 8000)) tradeBanner("done", mine ? "Trade accepted by " + o + "!" : "Trade complete!", "Your trade with " + o + " went through. The items are in your vault now.", other);
   else if (t.status === "failed") tradeBanner("failed", "Trade with " + o + " couldn't complete", esc(t.result || "Someone didn't have the items anymore."), other);
 }
 async function missedTradeNews() {                       // answers to your offers that came in while you were away
@@ -3332,6 +3335,15 @@ setInterval(() => document.querySelectorAll("[data-exp]").forEach(el => {
   if (l > 0) { el.querySelector("b").textContent = timeLeft(l); el.classList.toggle("soon", l < 60000); }
   else if (!el.dataset.done) { el.dataset.done = 1; if (CUR_CHAT) renderThread(); countUnread(); }
 }), 1000);
+// does each side still own what they'd give? (uses the live vault data)
+function ownCount(key, n) { const p = key && DATA.players[key]; if (!p) return 0; let c = 0; for (const [m, t, k] of p.items || []) if (m === n) c += (k || 1); return c; }
+function tradeMissing(x) {
+  const fromP = PROF[x.from_user] || {}, toP = PROF[x.to_user] || {};
+  if (!fromP.tiktok_key || !toP.tiktok_key || !DATA.players) return null;
+  for (const [n, c] of x.offer || []) if (ownCount(fromP.tiktok_key, n) < c) return { who: x.from_user, n };
+  for (const [n, c] of x.want || []) if (ownCount(toP.tiktok_key, n) < c) return { who: x.to_user, n };
+  return null;
+}
 function tradeCard(x) {
   if (tradeExpired(x)) x = Object.assign({}, x, { status: "expired" });
   const mineOffer = x.from_user === ME.id;
@@ -3357,17 +3369,23 @@ function tradeCard(x) {
     '<div class="tcols"><div><small>' + (mineOffer ? "You give" : "They give") + '</small>' + itemsLine(x.offer) + '</div><div class="tarrow">\u21c4</div>' +
     '<div><small>' + (mineOffer ? "You get" : "You give") + '</small>' + itemsLine(x.want) + "</div></div>" +
     '<div class="tst">' + label + (x.status === "failed" && x.result ? ": " + esc(x.result) : "") + "</div>";
+  const miss = x.status === "pending" ? tradeMissing(x) : null;
+  if (miss) {
+    d.classList.add("st-failed");
+    const st = d.querySelector(".tst");
+    st.textContent = "\u26a0\ufe0f This trade can't happen anymore: " + (miss.who === ME.id ? "you don't" : ((PROF[miss.who] || {}).username || "they") + " doesn't") + " have " + miss.n + " anymore." + (mineOffer ? " Cancel it and send a new one." : " Decline it to clear it.");
+  }
   if (x.status === "pending") {
     const row = document.createElement("div"); row.className = "tbtns";
     const btn = (txt, cls, st) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt;
       b.onclick = async () => { b.disabled = true; const { error } = await sb.from("trades").update({ status: st, updated_at: new Date().toISOString() }).eq("id", x.id);
         if (error) toast(nice(error), true);
         else { const o = esc((PROF[mineOffer ? x.to_user : x.from_user] || {}).username || "them");
-          tradeBanner(st, st === "accepted" ? "Trade accepted!" : st === "declined" ? "Trade declined" : "Offer cancelled",
-            st === "accepted" ? "You accepted " + o + "'s trade. The items swap in a moment." : st === "declined" ? "You declined " + o + "'s trade. They've been told." : "Your offer to " + o + " was cancelled.", null); }
-        renderThread(); countUnread(); }; row.appendChild(b); };
+          tradeBanner(st, st === "accepted" ? "Trade complete!" : st === "declined" ? "Trade declined" : "Offer cancelled",
+            st === "accepted" ? "You traded with " + o + ". The items are in both vaults now." : st === "declined" ? "You declined " + o + "'s trade. They've been told." : "Your offer to " + o + " was cancelled.", null); }
+        renderThread(); countUnread(); if (!error && st === "accepted" && typeof refresh === "function") refresh(); }; row.appendChild(b); };
     if (mineOffer) btn("Cancel offer", "btn-ghost sm", "cancelled");
-    else { btn("Accept", "btn-gold sm", "accepted"); btn("Decline", "btn-ghost sm", "declined"); }
+    else { if (!miss) btn("Accept", "btn-gold sm", "accepted"); btn("Decline", "btn-ghost sm", "declined"); }
     d.appendChild(row);
   }
   return d;
