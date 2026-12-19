@@ -253,8 +253,13 @@
   @keyframes mglow { 50% { filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,210,74,.8)); } }
   @keyframes float { 50% { transform: translateY(-6%) rotate(1.5deg); } }
   @keyframes lglow { 50% { filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(255,140,40,.6)); } }
-  .art.epic.k-spin img, .art.legendary.k-spin img { animation: spinY 3.4s linear infinite; }
-  @keyframes spinY { to { transform: rotateY(360deg); } }
+  /* "spin" items float and tilt in 3D instead of a flat full turn (a flat picture turned side-on looks paper-thin) */
+  .art.epic.k-spin img, .art.legendary.k-spin img { animation: tilt3d 4.6s ease-in-out infinite; transform-origin: 50% 60%; }
+  @keyframes tilt3d {
+    0%, 100% { transform: perspective(700px) translateY(0) rotateY(-16deg) rotateX(3deg) scale(1); filter: brightness(1); }
+    25% { transform: perspective(700px) translateY(-4%) rotateY(0deg) rotateX(-1deg) scale(1.03); filter: brightness(1.1); }
+    50% { transform: perspective(700px) translateY(-6%) rotateY(16deg) rotateX(-3deg) scale(1.02); filter: brightness(1); }
+    75% { transform: perspective(700px) translateY(-2%) rotateY(0deg) rotateX(1deg) scale(1.03); filter: brightness(1.1); } }
   .art.k-speed img { animation: rumble .5s ease-in-out infinite alternate; }
   @keyframes rumble { from { transform: translate(0, 0) rotate(-.6deg); } to { transform: translate(-2%, -1%) rotate(.6deg); } }
   .art.k-storm img { animation: storm 2.4s steps(1) infinite; }
@@ -2574,7 +2579,7 @@ const AV_TURN_CSS = `
 .avturn:active { cursor: grabbing; }
 .avturn .avt-f, .avturn .avt-b { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
 .avturn .avt-f svg, .avturn .avt-b svg { width: 100%; height: 100%; display: block; }
-.avturn .avt-b { visibility: hidden; }
+.avturn .avt-b { opacity: 0; }
 .avturn .avt-hint { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font: 700 11px Inter, system-ui, sans-serif; color: rgba(255,255,255,.75);
   background: rgba(0,0,0,.35); padding: 3px 9px; border-radius: 999px; pointer-events: none; white-space: nowrap; transition: opacity .4s; }
 .avturn.spun .avt-hint { opacity: 0; }
@@ -2588,11 +2593,16 @@ function avatarTurnBind(el, startAngle) {
   const f = el.querySelector(".avt-f"), b = el.querySelector(".avt-b");
   let a = +startAngle || 0, v = 0, drag = null, raf = 0, lastT = 0;
   const draw = () => {
-    const r = ((a % 360) + 360) % 360, cs = Math.cos(r * Math.PI / 180), front = cs >= 0;
-    const sx = 0.06 + 0.94 * Math.abs(cs);                    // squash through the side view, like turning round
-    f.style.visibility = front ? "visible" : "hidden"; b.style.visibility = front ? "hidden" : "visible";
-    const t = "scaleX(" + sx.toFixed(3) + ")";
-    f.style.transform = f.style.webkitTransform = t; b.style.transform = b.style.webkitTransform = t;
+    // no paper-thin squash: it tilts in 3D a little, then blends front <-> back as you keep dragging
+    const r = ((a % 360) + 360) % 360, cs = Math.cos(r * Math.PI / 180);
+    const devF = ((r + 180) % 360) - 180, devB = r - 180;                 // degrees away from facing front / back
+    const tf = Math.max(-28, Math.min(28, devF * 0.45)), tb = Math.max(-28, Math.min(28, devB * 0.45));
+    const fo = Math.max(0, Math.min(1, 0.5 + cs * 1.7));
+    f.style.opacity = fo.toFixed(3); b.style.opacity = (1 - fo).toFixed(3);
+    f.style.visibility = fo > 0.01 ? "visible" : "hidden"; b.style.visibility = fo < 0.99 ? "visible" : "hidden";
+    const sc = (1 - 0.03 * Math.abs(Math.sin(r * Math.PI / 180))).toFixed(3);
+    f.style.transform = f.style.webkitTransform = "perspective(900px) rotateY(" + tf.toFixed(2) + "deg) scale(" + sc + ")";
+    b.style.transform = b.style.webkitTransform = "perspective(900px) rotateY(" + tb.toFixed(2) + "deg) scale(" + sc + ")";
     el.dataset.a = Math.round(r); el._angle = r;
   };
   const settle = () => {                                       // glide, then come to rest facing front or back
