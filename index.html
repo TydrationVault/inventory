@@ -497,7 +497,15 @@
   .tcols small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
   .tarrow { align-self: center; color: var(--gold); font-size: 20px; }
   .ti { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 4px; }
-  .ti img { width: 26px; height: 26px; object-fit: contain; }
+  .ti img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+  .ti { align-items: flex-start; margin-bottom: 8px; }
+  .tin { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .tin b { font-weight: 600; font-size: 14px; }
+  .tin .tr { font-style: normal; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--tcol, var(--common)); }
+  .tin i { font-style: normal; font-size: 12px; color: var(--muted); }
+  .ttot { font-size: 12px; color: var(--muted); margin-top: 2px; } .ttot b { color: #ffd24a; }
+  .tr.t-mythic { color: var(--mythic); } .tr.t-legendary { color: var(--legendary); } .tr.t-epic { color: var(--epic); }
+  .tr.t-rare { color: var(--rare); } .tr.t-uncommon { color: var(--uncommon); } .tr.t-common { color: var(--common); }
   .tst { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
   .tcard.st-done { border-color: rgba(46, 230, 107, .5); } .tcard.st-declined, .tcard.st-cancelled, .tcard.st-failed { opacity: .7; border-color: var(--line); }
   .tbtns { display: flex; gap: 8px; margin-top: 10px; }
@@ -668,6 +676,16 @@
     border: 1px solid rgba(29, 155, 240, .55); color: #8fd0ff; font: 800 13px Inter, sans-serif; letter-spacing: .02em; }
   .vbtick { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #1d9bf0; color: #fff; font-size: 11px; }
   .vf { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #1d9bf0; color: #fff; font-size: 10px; vertical-align: middle; }
+
+  .ttimer { display: flex; align-items: center; gap: 6px; margin: -2px 0 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,210,74,.12); color: #ffd24a; font-size: 13px; font-weight: 600; }
+  .ttimer b { font-variant-numeric: tabular-nums; font-size: 15px; }
+  .ttimer.soon { background: rgba(255,90,90,.15); color: #ff7a7a; }
+  .tcard.st-expired { opacity: .7; }
+  .tbdur { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-size: 14px; color: var(--muted); }
+  .tbdur select { font-size: 16px; padding: 8px 10px; border-radius: 10px; background: #0d1530; color: #fff; border: 1px solid rgba(255,255,255,.15); }
+  .tbsend:disabled { opacity: .55; cursor: not-allowed; }
+  .tbrow { cursor: pointer; } .tbrow.on { background: rgba(255,210,74,.12); outline: 1px solid rgba(255,210,74,.55); }
+  .tbhint { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
 
 </style>
 </head>
@@ -1040,9 +1058,12 @@
   <div class="mbox tbox" role="dialog" aria-modal="true">
     <button class="mclose" id="tbclose" type="button" aria-label="Close">&times;</button>
     <h2 class="tbtitle"></h2>
-    <p class="anote">Pick what you give and what you want. They can accept or decline. The swap happens when Tydration's vault program syncs (it checks every few seconds while it's on).</p>
+    <p class="anote"><b>Tap as many items as you want on both sides</b> (use + and − for more than one of the same item). They can accept or decline. The swap happens when Tydration's vault program syncs (it checks every few seconds while it's on).</p>
     <div class="tbbody"></div>
     <div class="tbsum"></div>
+    <label class="tbdur">Offer lasts
+      <select id="tbdur"><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option>
+        <option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option><option value="4320">3 days</option></select></label>
     <button class="btn-gold wide tbsend" type="button">Send trade offer</button>
   </div>
 </div>
@@ -2529,6 +2550,9 @@ function nice(err) {
   if (/rate limit|too many/i.test(m)) return "Too many tries. Wait a minute and try again.";
   if (/Slow down/i.test(m)) return "Slow down a little - too many messages in a minute.";
   if (/row-level security|violates/i.test(m)) return "That isn't allowed (they may have blocked you).";
+  let cd = /trade_cooldown:(\d+)/.exec(m);
+  if (cd) return "They just declined your last offer. You can send them another trade in " + cd[1] + " seconds.";
+  if (/trade_expired/.test(m)) return "That trade offer has run out of time.";
   if (/Failed to fetch|NetworkError/i.test(m)) return "Can't reach the server. Check your connection.";
   return m;
 }
@@ -3062,8 +3086,8 @@ async function countUnread() {
   if (!ME) return;
   const [m, t] = await Promise.all([
     sb.from("messages").select("id").eq("recipient", ME.id).is("read_at", null).limit(100),
-    sb.from("trades").select("id").eq("to_user", ME.id).eq("status", "pending").limit(100)]);
-  setBadge(((m.data || []).length) + ((t.data || []).length));
+    sb.from("trades").select("id,expires_at").eq("to_user", ME.id).eq("status", "pending").limit(100)]);
+  setBadge(((m.data || []).length) + ((t.data || []).filter(x => !tradeExpired(x)).length));
 }
 function setBadge(n) { UNREAD = n; $("inboxbadge").textContent = n > 99 ? "99+" : n; $("inboxbadge").classList.toggle("hidden", !n); }
 function openInbox(push) {
@@ -3167,7 +3191,12 @@ function renderThreadStatus() {
   $("tstatus").innerHTML = ONLINE.has(CUR_CHAT) ? '<span class="dot"></span>Online now' : "Offline";
 }
 function itemsLine(list) {
-  return (list || []).map(([n, c]) => '<span class="ti">' + '<img alt="" data-n="' + esc(n) + '">' + esc(n) + (c > 1 ? " &times;" + c : "") + "</span>").join("");
+  const L = list || [];
+  const rows = L.map(([n, c]) => { const t = tierOf(n);
+    return '<span class="ti"><img alt="" data-n="' + esc(n) + '"><span class="tin"><b>' + esc(n) + (c > 1 ? " &times;" + c : "") + '</b>' +
+      '<em class="tr t-' + t + '">' + TIER_LABEL[t] + '</em><i>' + fmt(priceOf(n) * (c || 1)) + ' Tydrators</i></span></span>'; }).join("");
+  const tot = L.reduce((s, [n, c]) => s + priceOf(n) * (c || 1), 0);
+  return rows + (L.length > 1 ? '<div class="ttot">Total <b>' + fmt(tot) + '</b> Tydrators</div>' : "");
 }
 async function renderThread() {
   const o = CUR_CHAT, box = $("msgs");
@@ -3190,13 +3219,27 @@ async function renderThread() {
   const unread = (m.data || []).filter(x => x.recipient === ME.id && !x.read_at).map(x => x.id);
   if (unread.length) { await sb.from("messages").update({ read_at: new Date().toISOString() }).in("id", unread); countUnread(); }
 }
+const tradeExpired = x => x.status === "pending" && x.expires_at && new Date(x.expires_at).getTime() <= Date.now();
+function timeLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mn = Math.floor(s % 3600 / 60), sc = s % 60;
+  if (h >= 24) return Math.floor(h / 24) + "d " + (h % 24) + "h";
+  return (h ? h + ":" + String(mn).padStart(2, "0") : mn) + ":" + String(sc).padStart(2, "0");
+}
+setInterval(() => document.querySelectorAll("[data-exp]").forEach(el => {
+  const l = +el.dataset.exp - Date.now();
+  if (l > 0) { el.querySelector("b").textContent = timeLeft(l); el.classList.toggle("soon", l < 60000); }
+  else if (!el.dataset.done) { el.dataset.done = 1; if (CUR_CHAT) renderThread(); countUnread(); }
+}), 1000);
 function tradeCard(x) {
+  if (tradeExpired(x)) x = Object.assign({}, x, { status: "expired" });
   const mineOffer = x.from_user === ME.id;
   const d = document.createElement("div"); d.className = "tcard st-" + x.status + (mineOffer ? " me" : "");
   const who = mineOffer ? "You offered" : esc((PROF[x.from_user] || {}).username || "They") + " offered";
   const label = { pending: "Waiting for an answer", accepted: "Accepted - swapping on the next sync", declined: "Declined", cancelled: "Cancelled",
-    done: "\u2705 Trade complete", failed: "\u26a0\ufe0f Couldn't complete" }[x.status] || x.status;
-  d.innerHTML = '<div class="th">\u21c4 ' + who + ' a trade</div>' +
+    done: "\u2705 Trade complete", failed: "\u26a0\ufe0f Couldn't complete", expired: "\u231b Offer ran out of time" }[x.status] || x.status;
+  const timer = x.status === "pending" && x.expires_at ? '<div class="ttimer" data-exp="' + new Date(x.expires_at).getTime() + '">\u23f3 ' +
+    (mineOffer ? "Your offer ends in " : "Offer ends in ") + '<b>' + timeLeft(new Date(x.expires_at).getTime() - Date.now()) + '</b></div>' : "";
+  d.innerHTML = timer + '<div class="th">\u21c4 ' + who + ' a trade</div>' +
     '<div class="tcols"><div><small>' + (mineOffer ? "You give" : "They give") + '</small>' + itemsLine(x.offer) + '</div><div class="tarrow">\u21c4</div>' +
     '<div><small>' + (mineOffer ? "You get" : "You give") + '</small>' + itemsLine(x.want) + "</div></div>" +
     '<div class="tst">' + label + (x.status === "failed" && x.result ? ": " + esc(x.result) : "") + "</div>";
@@ -3247,25 +3290,41 @@ function openTrade(other) {
   const give = {}, get = {};
   const m = $("trademodal");
   const col = (list, pick, title) => '<div class="tbcol"><h4>' + title + "</h4>" + (list.length ? list.map(it =>
-    '<div class="tbrow t-' + it.t + '" data-n="' + esc(it.n) + '"><img alt="" data-i="' + esc(it.n) + '"><span>' + esc(it.n) + '<small>' + TIER_LABEL[it.t] + " \u00b7 owns " + it.c + '</small></span>' +
+    '<div class="tbrow t-' + it.t + '" data-n="' + esc(it.n) + '"><img alt="" data-i="' + esc(it.n) + '"><span>' + esc(it.n) + '<small>' + TIER_LABEL[it.t] + " \u00b7 " + fmt(priceOf(it.n)) + " Tydrators \u00b7 owns " + it.c + '</small></span>' +
     '<button type="button" data-d="-1" aria-label="less">\u2212</button><b>' + (pick[it.n] || 0) + '</b><button type="button" data-d="1" aria-label="more">+</button></div>').join("") : '<div class="empty">Empty vault</div>') + "</div>";
   const draw = () => {
     m.querySelector(".tbbody").innerHTML = col(mine, give, "You give") + col(theirs, get, esc(other.username) + " gives");
     m.querySelectorAll("img[data-i]").forEach(im => setIcon(im, im.dataset.i));
-    m.querySelectorAll(".tbcol").forEach((c, ci) => c.querySelectorAll(".tbrow").forEach(r => r.querySelectorAll("button").forEach(b => b.onclick = () => {
+    m.querySelectorAll(".tbcol").forEach((c, ci) => c.querySelectorAll(".tbrow").forEach(r => {
       const n = r.dataset.n, pick = ci ? get : give, list = ci ? theirs : mine, have = list.find(x => x.n === n).c;
-      pick[n] = Math.max(0, Math.min(have, (pick[n] || 0) + +b.dataset.d)); if (!pick[n]) delete pick[n]; draw();
-    })));
+      const add = d => { pick[n] = Math.max(0, Math.min(have, (pick[n] || 0) + d)); if (!pick[n]) delete pick[n]; draw(); };
+      r.classList.toggle("on", !!pick[n]);
+      r.querySelectorAll("button").forEach(b => b.onclick = e => { e.stopPropagation(); add(+b.dataset.d); });
+      r.onclick = () => pick[n] ? (pick[n] >= have ? (delete pick[n], draw()) : add(1)) : add(1);   // tap an item to pick it
+    }));
     const val = o => Object.entries(o).reduce((s, [n, c]) => s + priceOf(n) * c, 0);
-    m.querySelector(".tbsum").innerHTML = "You give <b>" + fmt(val(give)) + "</b> \u00b7 you get <b>" + fmt(val(get)) + "</b> Tydrators";
+    const cnt = o => Object.values(o).reduce((a, b) => a + b, 0);
+    m.querySelector(".tbsum").innerHTML = "You give <b>" + cnt(give) + " item" + (cnt(give) === 1 ? "" : "s") + " (" + fmt(val(give)) + ")</b> \u00b7 you get <b>" + cnt(get) + " item" + (cnt(get) === 1 ? "" : "s") + " (" + fmt(val(get)) + ")</b> Tydrators";
   };
   m.querySelector(".tbtitle").textContent = "Trade with " + other.username;
   draw();
   m.classList.add("open");
+  const sendBtn = m.querySelector(".tbsend"), durSel = $("tbdur");
+  sendBtn.disabled = false; sendBtn.textContent = "Send trade offer";
+  clearInterval(m._cool);
+  (async () => {                                                     // 1 minute wait after they declined your last offer
+    const { data } = await sb.from("trades").select("updated_at").eq("from_user", ME.id).eq("to_user", other.id).eq("status", "declined").order("updated_at", { ascending: false }).limit(1);
+    const until = data && data[0] ? new Date(data[0].updated_at).getTime() + 60000 : 0;
+    const t = () => { const l = until - Date.now();
+      if (l > 0) { sendBtn.disabled = true; sendBtn.textContent = "They declined - wait " + Math.ceil(l / 1000) + "s to offer again"; }
+      else { sendBtn.disabled = false; sendBtn.textContent = "Send trade offer"; clearInterval(m._cool); } };
+    if (until > Date.now()) { t(); m._cool = setInterval(t, 1000); }
+  })();
   m.querySelector(".tbsend").onclick = async () => {
     const offer = Object.entries(give), want = Object.entries(get);
     if (!offer.length && !want.length) { toast("Pick at least one item", true); return; }
-    const { error } = await sb.from("trades").insert({ to_user: other.id, offer, want });
+    const mins = +(durSel && durSel.value) || 60;
+    const { error } = await sb.from("trades").insert({ to_user: other.id, offer, want, expires_at: new Date(Date.now() + mins * 60000).toISOString() });
     if (error) { toast(nice(error), true); return; }
     m.classList.remove("open"); toast("Trade offer sent!");
     openThread(other.id, true);
