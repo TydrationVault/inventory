@@ -320,7 +320,7 @@
   .wng.l { left: -6%; transform-origin: 100% 60%; } .wng.r { right: -6%; transform-origin: 0 60%; animation-direction: reverse; }
   @keyframes flap { 0%, 100% { transform: rotate(-14deg) scaleY(1); } 50% { transform: rotate(14deg) scaleY(.75); } }
 
-  @media (prefers-reduced-motion: reduce) { .art *, .art { animation: none !important; } .art .fx { display: none; } }
+  /* item effects (beams, floating, sparkles) now play for everyone, even if the computer has "reduce animations" turned on */
 
   .empty { text-align: center; color: var(--muted); margin-top: 34px; line-height: 1.55; }
   .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 36px; }
