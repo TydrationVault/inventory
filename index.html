@@ -796,6 +796,11 @@
   .vbox.vshake { animation: vshake .65s cubic-bezier(.36, .07, .19, .97) both; }
   @keyframes vshake { 10%, 90% { transform: translate(-2px, 0) rotate(-.6deg); } 20%, 80% { transform: translate(4px, 0) rotate(.9deg); }
     30%, 50%, 70% { transform: translate(-7px, 0) rotate(-1.4deg); } 40%, 60% { transform: translate(7px, 0) rotate(1.4deg); } }
+  .vmeta { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .vmeta .vbadge { margin: 0; }
+  .vvalue { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: #e9dcb4;
+    background: rgba(246, 196, 83, .1); border: 1px solid rgba(246, 196, 83, .35); cursor: default; user-select: none; }
+  .vvalue b { color: #ffd24a; } .vvalue:empty { display: none; }
 
 </style>
 </head>
@@ -961,6 +966,7 @@
       <div class="rankbadge hidden" id="rankbadge"></div>
       <h1 class="name goldtext" id="pname"></h1>
       <div class="sub" id="vsub">Vault</div>
+      <div class="vmeta" id="vmeta"><span class="vvalue" id="vvalue"></span></div>
       <div class="rule"></div>
     </div>
     <div class="sugg" id="dym"></div>
@@ -1537,8 +1543,8 @@ function openVault(p, push, similar) {
   CUR = p; FILTER = null;
   setVaultTitle();
   $("chips").innerHTML =
-    TIER_KEYS.filter(k => k !== "mythic" || cnt.mythic).map(k => '<button type="button" class="chip ' + k + '" data-t="' + k + '"><b>' + cnt[k] + "</b> " + TIER_LABEL[k] + "</button>").join("") +
-    '<div class="chip v">Total value <b>' + fmt(total) + "</b> Tydrators</div>";
+    TIER_KEYS.filter(k => k !== "mythic" || cnt.mythic).map(k => '<button type="button" class="chip ' + k + '" data-t="' + k + '"><b>' + cnt[k] + "</b> " + TIER_LABEL[k] + "</button>").join("");
+  $("vvalue").innerHTML = "Worth <b>" + fmt(total) + "</b> Tydrators";      // the vault's total value sits under the title
   $("chips").querySelectorAll("button.chip").forEach(b => { b.onclick = () => setFilter(FILTER === b.dataset.t ? null : b.dataset.t); });
   const allN = {}; TIER_KEYS.forEach(k => allN[k] = 0);
   Object.keys(ITEMS).concat([CUP]).forEach(n => allN[tierOf(n)]++);
@@ -3125,7 +3131,7 @@ $("avsave").onclick = async () => {
 const OWNER_MISS = {};
 function vaultBadge(on) {                                // a verified tick under the vault's name once they linked on stream
   let b = $("vbadge");
-  if (!b) { b = document.createElement("div"); b.id = "vbadge"; b.className = "vbadge"; $("vsub").after(b); }
+  if (!b) { b = document.createElement("span"); b.id = "vbadge"; b.className = "vbadge"; ($("vmeta") || $("vsub")).prepend(b); }
   b.innerHTML = on ? '<span class="vbtick">&#10004;</span> Verified TikTok' : "";
   b.classList.toggle("hidden", !on);
   b.title = on ? "This person linked their account by typing their code in Tydration's live chat" : "";
@@ -3748,9 +3754,9 @@ async function openSiteVault(kind, tuItems) {
   const step = () => {
     if (!m.classList.contains("open")) return;
     const t = v.currentTime || from + (performance.now() - t0) / 1000;
-    if (t > 4.2 && !shown) { shown = true; m.style.setProperty("--glow", col); prize.appendChild(art); txt.innerHTML = txtHTML; }
+    if (t > 4.95 && !shown) { shown = true; m.style.setProperty("--glow", col); prize.appendChild(art); txt.innerHTML = txtHTML; }   // only once the door is wide open
     if (t > 5.6 && VAULT_APPLY) VAULT_APPLY();
-    if (t > 4.3) glow.classList.add("on");
+    if (t > 5.0) glow.classList.add("on");
     if (t > 5.2) prize.classList.add("out");
     if (t > 5.25) v.classList.add("gone");
     if (t > 5.6) txt.classList.add("on");
