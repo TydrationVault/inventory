@@ -1323,6 +1323,11 @@
   .umenu .uout { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: #ff9b9b; }
   .umenu .uout:hover { color: #ffb3b3; background: rgba(255, 90, 90, .1); }
   @media (max-width: 560px) { .umenu { position: fixed; left: 10px; right: 10px; top: 64px; min-width: 0; } }
+  .nbtn .nl { white-space: nowrap; }
+  @media (min-width: 901px) and (max-width: 1240px) { .nbtn { padding: 11px 10px; font-size: 15px; gap: 6px; } .nfind { flex-basis: 170px; } }
+
+  @media (min-width: 901px) and (max-width: 1420px) { .tb-t { display: none; } .tn-brand { margin-right: 0; } }
+  @media (min-width: 901px) and (max-width: 1140px) { .nbtn { padding: 10px 8px; font-size: 14.5px; } .nbtn .ni { font-size: 19px; } .nfind { flex-basis: 150px; min-width: 140px; } .avbtn { max-width: 150px; } }
 
 </style>
 </head>
@@ -1336,14 +1341,13 @@
       <div class="ndrop" id="ddvaults">
         <button class="nbtn ddbtn" id="navvaults" type="button" aria-haspopup="true"><span class="ni">&#127873;</span><span class="nl">Vaults</span><span class="car">&#9662;</span></button>
         <div class="ddmenu" role="menu">
-          <button type="button" data-go="openvault"><span>&#127873;</span><b>Open a vault</b><small>Your free daily vault and the ones you bought</small></button>
+          <button type="button" data-go="myvault"><span>&#128274;</span><b>My vault</b><small>Your prizes and unopened vaults</small></button>
           <button type="button" data-go="store" id="navstore"><span>&#128176;</span><b>Buy vaults</b><small>Bonus vault chance on every order</small></button>
-          <button type="button" data-go="myvault"><span>&#128274;</span><b>My vault</b><small>Everything you've pulled</small></button>
-          <button type="button" data-go="tradeup"><span>&#11014;&#65039;</span><b>Trade up</b><small>Turn 5 items into 1 better one</small></button>
           <button type="button" data-go="gifts"><span>&#128142;</span><b>All vault gifts</b><small>Every prize, its value and odds</small></button>
           <button type="button" data-go="how"><span>&#10067;</span><b>How vaults work</b></button>
         </div>
       </div>
+      <button class="nbtn" id="navtradeup" type="button"><span class="ni">&#11014;&#65039;</span><span class="nl">Trade Up</span></button>
       <div class="ndrop" id="ddbattle">
         <button class="nbtn ddbtn hot" id="navheroes" type="button" aria-haspopup="true"><span class="ni">&#9876;&#65039;</span><span class="nl">Battle</span><i class="newtag">NEW</i><span class="car">&#9662;</span></button>
         <div class="ddmenu" role="menu">
@@ -5318,6 +5322,7 @@ markNav = function (id) {
   $("navheroes").classList.toggle("on", id === "heroes" || id === "battle");
   $("navvaults").classList.toggle("on", ["store", "catalog", "howto", "mine"].includes(id) || (id === "result" && CUR && typeof acctIsMine === "function" && acctIsMine(CUR)));
   $("navsupport").classList.toggle("on", id === "support");
+  $("navtradeup").classList.toggle("on", id === "tradeup");
 };
 
 const _routeH = route;
@@ -5360,6 +5365,7 @@ function siteGo(g) {
 document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("click", () => { if (b.dataset.go === "store") { closeNav(); return; } siteGo(b.dataset.go); }));
 ["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "support"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
 $("navsupport").onclick = () => siteGo("support");
+$("navtradeup").onclick = () => siteGo("tradeup");
 $("navbrand").onclick = () => { closeNav(); goHome(true); };
 ["navhome", "navinbox", "navstore"].forEach(id => $(id).addEventListener("click", closeNav));
 $("ctabattle").onclick = () => openBattle(true);
