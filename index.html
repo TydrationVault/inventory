@@ -1329,45 +1329,93 @@
   @media (min-width: 901px) and (max-width: 1420px) { .tb-t { display: none; } .tn-brand { margin-right: 0; } }
   @media (min-width: 901px) and (max-width: 1140px) { .nbtn { padding: 10px 8px; font-size: 14.5px; } .nbtn .ni { font-size: 19px; } .nfind { flex-basis: 150px; min-width: 140px; } .avbtn { max-width: 150px; } }
 
-  /* ================= FLASHIER VAULT OPENING ================= */
-  .vstage { background: radial-gradient(120% 90% at 50% 0%, #152a6e 0%, #0b1636 55%, #070f28 100%); border-color: rgba(246, 196, 83, .6); box-shadow: 0 30px 90px rgba(0, 0, 0, .7), 0 0 60px rgba(246, 196, 83, .18); }
+  /* ================= VAULT OPENING: soft rarity glow behind the safe, gold dust in front ================= */
   .vtitle { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 2px 0 8px; transition: opacity .4s, max-height .4s; max-height: 80px; overflow: hidden; }
   .vtitle small { font: 800 11px Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
   .vtitle b { font: 900 clamp(20px, 5vw, 26px) Cinzel, Georgia, serif; letter-spacing: .06em; background: linear-gradient(90deg, #b8860b, #fff3c4 40%, #f6c453 50%, #fff3c4 60%, #b8860b); background-size: 220% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: vshimmer 2.2s linear infinite; }
   @keyframes vshimmer { to { background-position: -220% 0; } }
   .vtitle.off { opacity: 0; max-height: 0; margin: 0; }
-  .vbox { background: radial-gradient(circle at 50% 58%, #1b2f74 0%, #0d1a40 45%, #070f28 100%); box-shadow: inset 0 0 60px rgba(0, 0, 0, .6); }
-  .vbox video { position: relative; z-index: 1; transform: translate(5.6%, 4%) scale(1.18); }
-  .vaura, .vrays, .vsparks, .vring { z-index: 2; mix-blend-mode: screen; }
-  .vglow, .vprize { z-index: 3; }
-  .vbox video.gone { transform: translate(5.6%, 4%) scale(.55); }
-  .vrays { position: absolute; left: 50%; top: 57%; width: 180%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; opacity: .4;
-    -webkit-mask: radial-gradient(circle, #000 10%, transparent 62%); mask: radial-gradient(circle, #000 10%, transparent 62%); animation: vspin 16s linear infinite; }
-  @keyframes vspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-  /* the glow breathes through every rarity colour while the safe is still shut: "ooh, what's it going to be?" */
   @keyframes vcycle { 0% { --cyc: #c3c8d2; } 16% { --cyc: #5fdc7d; } 33% { --cyc: #5aaeff; } 50% { --cyc: #c084ff; } 66% { --cyc: #ff9a2e; } 83% { --cyc: #ffd24a; } 100% { --cyc: #c3c8d2; } }
   @property --cyc { syntax: "<color>"; inherits: true; initial-value: #f6c453; }
   .vbox { --cyc: #f6c453; animation: vcycle 9s linear infinite; }
-  .vaura { position: absolute; left: 50%; top: 57%; width: 95%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-    background: radial-gradient(circle, var(--cyc) 0%, transparent 62%); opacity: .5; mix-blend-mode: screen; animation: vbreathe 2.4s ease-in-out infinite; }
-  @keyframes vbreathe { 50% { transform: translate(-50%, -50%) scale(1.12); opacity: .85; } }
-  .vring { position: absolute; left: 50%; top: 57%; width: 72%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-    border: 2px solid var(--cyc); box-shadow: 0 0 30px var(--cyc), inset 0 0 40px color-mix(in srgb, var(--cyc) 30%, transparent); opacity: .55; animation: vpulse 2.4s ease-in-out infinite; }
-  @keyframes vpulse { 50% { transform: translate(-50%, -50%) scale(1.07); opacity: 1; box-shadow: 0 0 70px var(--cyc), inset 0 0 50px color-mix(in srgb, var(--cyc) 45%, transparent); } }
-  .vrays { background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--cyc) 35%, transparent) 0deg 7deg, transparent 7deg 20deg); }
-  .vstage { border-color: var(--cyc); }
-  .vglow.on ~ .vaura, .vglow.on ~ .vring, .vprize.out ~ .vaura, .vprize.out ~ .vring { animation: none; opacity: 0; transition: opacity .6s; }
-  .vsparks, .vsparks::before, .vsparks::after { position: absolute; inset: 0; pointer-events: none; content: ""; }
-  .vsparks::before, .vsparks::after { background-image: radial-gradient(circle, #fff3c4 0 1.5px, transparent 2.5px), radial-gradient(circle, #f6c453 0 1px, transparent 2px), radial-gradient(circle, #ffffff 0 1px, transparent 2px);
-    background-size: 140px 140px, 90px 90px, 210px 210px; background-position: 10px 20px, 50px 70px, 100px 40px; opacity: .8; animation: vfloat 9s linear infinite; }
-  .vsparks::after { background-size: 170px 170px, 110px 110px, 260px 260px; background-position: 70px 90px, 20px 10px, 150px 120px; opacity: .5; animation-duration: 14s; animation-direction: reverse; }
-  @keyframes vfloat { to { background-position: 10px -120px, 50px -20px, 100px -170px; } }
-  .vglow.on ~ .vrays, .vprize.out ~ .vrays { opacity: .9; }
-  @media (prefers-reduced-motion: reduce) { .vrays, .vring, .vsparks::before, .vsparks::after, .vtitle b { animation: none; } }
-
+  .vbox video { position: relative; z-index: 1; transform: translate(5.6%, 4%) scale(1.18); }
+  .vbox video.gone { transform: translate(5.6%, 4%) scale(.55); }
+  /* the light sits behind the safe: a soft halo that fades out towards the middle, so the safe stays solid and front-and-centre */
+  .vaura { position: absolute; left: 50%; top: 56.8%; width: 120%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 2; mix-blend-mode: screen;
+    background: radial-gradient(circle, color-mix(in srgb, var(--cyc) 70%, transparent) 0%, color-mix(in srgb, var(--cyc) 35%, transparent) 28%, transparent 58%);
+    filter: blur(8px); opacity: .5; animation: vbreathe 3.2s ease-in-out infinite; }
+  @keyframes vbreathe { 50% { transform: translate(-50%, -50%) scale(1.1); opacity: .8; } }
+  .vrays, .vring { display: none; }
+  /* gold dust drifting up in front, like the prize reveal */
+  .vsparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; mix-blend-mode: screen; overflow: hidden; border-radius: inherit; }
+  .vsparks::before, .vsparks::after { content: ""; position: absolute; inset: -40% 0 0 0;
+    background-image: radial-gradient(circle, #fff3c4 0 1.4px, transparent 2.6px), radial-gradient(circle, #f6c453 0 1px, transparent 2px), radial-gradient(circle, #ffffff 0 .8px, transparent 1.8px);
+    background-size: 150px 150px, 95px 95px, 230px 230px; background-position: 10px 20px, 50px 70px, 100px 40px; opacity: .75; animation: vfloat 11s linear infinite; }
+  .vsparks::after { background-size: 180px 180px, 120px 120px, 270px 270px; background-position: 70px 90px, 20px 10px, 150px 120px; opacity: .45; animation-duration: 17s; animation-direction: reverse; }
+  @keyframes vfloat { to { background-position: 10px -130px, 50px -25px, 100px -190px; } }
+  .vglow, .vprize { z-index: 3; }
+  .vglow.on ~ .vaura, .vprize.out ~ .vaura { animation: none; opacity: 0; transition: opacity .6s; }
+  @media (prefers-reduced-motion: reduce) { .vaura, .vsparks::before, .vsparks::after, .vtitle b { animation: none; } }
   /* keep the whole top bar centred under the page content */
   @media (min-width: 901px) { .tn-in { max-width: 1480px; justify-content: center; } .nfind { margin-left: 6px; } .tn-brand { margin-right: 2px; } }
+
+  /* ================= HOME HERO CARD (tap Winston / Poseidon / Bruce) ================= */
+  .trio .tr { cursor: pointer; }
+  .trio .tr:hover img, .trio .tr:focus-visible img { transform: translateY(-8px) scale(1.04); }
+  .trio .tr::after { content: "Tap to view"; position: absolute; left: 50%; bottom: -8px; transform: translate(-50%, 0); font: 800 10px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--gold2); background: rgba(0, 0, 0, .55); border: 1px solid rgba(246, 196, 83, .4); border-radius: 999px; padding: 3px 9px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  .trio .tr:hover::after { opacity: 1; }
+  @media (hover: none) { .trio .tr::after { opacity: .85; } }
+  .hdnav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+  .hdarrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(246, 196, 83, .5); background: rgba(246, 196, 83, .1); color: var(--gold2); font-size: 16px; cursor: pointer; transition: transform .15s, background .15s; }
+  .hdarrow:hover { background: rgba(246, 196, 83, .25); transform: scale(1.08); }
+  .hddots { display: flex; gap: 7px; }
+  .hddots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .25); }
+  .hddots i.on { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  .hdmore { display: block; width: 100%; margin-top: 12px; background: none; border: 1px dashed rgba(246, 196, 83, .45); border-radius: 12px; color: var(--gold2); font: 700 14px Inter, sans-serif; padding: 11px; cursor: pointer; }
+  .hdmore:hover { background: rgba(246, 196, 83, .1); }
+
+  /* ================= MY ACCOUNT, FLASHIER ================= */
+  .mecard { background: radial-gradient(120% 100% at 0% 0%, rgba(246, 196, 83, .14), transparent 55%), radial-gradient(100% 100% at 100% 100%, rgba(120, 80, 255, .18), transparent 55%), var(--card); border-color: rgba(246, 196, 83, .35); }
+  .mehero { display: flex; gap: 26px; align-items: flex-start; }
+  .me-left { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .me-right { flex: 1; min-width: 0; }
+  .me-kick { font: 800 11px Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .me-title { margin: 2px 0 6px; font: 900 clamp(28px, 5vw, 44px) Cinzel, Georgia, serif; letter-spacing: .04em; line-height: 1.05; overflow-wrap: anywhere;
+    background: linear-gradient(180deg, #fff3c4, var(--gold) 55%, #b8860b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 14px rgba(246, 196, 83, .25)); }
+  .me-sub { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .me-sub b { color: var(--text); }
+  .me-on { display: inline-flex; align-items: center; gap: 5px; color: #2ee66b; font-weight: 700; } .me-on .dot { width: 8px; height: 8px; border-radius: 50%; background: #2ee66b; box-shadow: 0 0 8px #2ee66b; display: inline-block; }
+  .me-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+  .me-tile { background: rgba(0, 0, 0, .28); border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .me-tile .mt-i { font-size: 18px; line-height: 1.2; }
+  .me-tile b { font: 800 18px Inter, sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .me-tile b i { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .me-tile small { color: var(--muted); font-size: 11.5px; letter-spacing: .02em; }
+  .me-tile.gold { border-color: rgba(246, 196, 83, .5); background: linear-gradient(180deg, rgba(246, 196, 83, .16), rgba(0, 0, 0, .28)); } .me-tile.gold b { color: var(--gold2); }
+  .me-tile.blue { border-color: rgba(79, 210, 255, .45); } .me-tile.blue b { color: #7fe0ff; }
+  .me-tile.purple { border-color: rgba(192, 132, 255, .45); } .me-tile.purple b { color: #d3a8ff; }
+  .me-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vo-act.dark { background: linear-gradient(180deg, #1a2a5e, #101c44); color: #fff; border: 1px solid rgba(246, 196, 83, .35); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+  .vo-act.dark small { color: var(--gold2); font-variant-numeric: tabular-nums; }
+  .vo-act.blue { background: linear-gradient(180deg, #43b4ff, #1f7fe0); color: #fff; box-shadow: 0 6px 18px rgba(60, 150, 255, .35); }
+  .vo-act.ghost { background: rgba(255, 255, 255, .06); color: #fff; border: 1px solid var(--line); }
+  .mesettings { margin-top: 12px; padding: 0; overflow: hidden; }
+  .mes-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: 800 15px Inter, sans-serif; padding: 14px 16px; cursor: pointer; }
+  .mes-head small { color: var(--muted); font-weight: 500; flex: 1; }
+  .mes-head i { font-style: normal; font-size: 11px; color: var(--muted); transition: transform .2s; } .mes-head.open i { transform: rotate(180deg); }
+  .mes-head:hover { background: rgba(255, 255, 255, .04); }
+  .mes-body { padding: 0 16px 16px; border-top: 1px solid var(--line); }
+  @media (max-width: 760px) {
+    .mehero { flex-direction: column; align-items: center; }
+    .me-right { width: 100%; text-align: center; }
+    .me-sub { justify-content: center; }
+    .me-stats { grid-template-columns: repeat(2, 1fr); }
+    .me-acts { grid-template-columns: 1fr; }
+    .mes-head { flex-wrap: wrap; } .mes-head small { flex-basis: 100%; }
+  }
+  .vbox.vshake { animation: none; }   /* no shaking before a bought vault opens */
 
 </style>
 </head>
@@ -1398,7 +1446,15 @@
         </div>
       </div>
       <button class="nbtn" id="navinbox" type="button"><span class="ni">&#9993;&#65039;</span><span class="nl">Inbox</span><b class="nbadge hidden" id="inboxbadge"></b></button>
-      <button class="nbtn" id="navsupport" type="button"><span class="ni">&#128172;</span><span class="nl">Support</span></button>
+      <div class="ndrop" id="ddsupport">
+        <button class="nbtn ddbtn" id="navsupport" type="button" aria-haspopup="true"><span class="ni">&#128172;</span><span class="nl">Support</span><span class="car">&#9662;</span></button>
+        <div class="ddmenu" role="menu">
+          <button type="button" data-go="support"><span>&#128172;</span><b>Contact support</b><small>Send Tydration a message about a problem</small></button>
+          <button type="button" data-go="pwemail"><span>&#128231;</span><b>Password reset email</b><small>So you can get back in if you forget it</small></button>
+          <button type="button" data-go="relink"><span>&#128279;</span><b>Link or re-link TikTok</b><small>Change which TikTok your vault follows</small></button>
+          <button type="button" data-go="terms"><span>&#128220;</span><b>Terms of Use</b></button>
+        </div>
+      </div>
     </div>
     <div class="nfind" id="nfind">
       <span class="nfi" aria-hidden="true">&#128269;</span>
@@ -1654,20 +1710,28 @@
   </section>
 
   <section id="mine" class="hidden acct">
-    <div class="acard">
-      <div class="mehead">
-        <div class="stand" id="mestand"></div>
-        <div class="meinfo">
-          <div class="mename" id="mename"></div>
-          <div class="melink" id="melink"></div>
-          <div class="mebtns">
-            <button class="btn-gold" id="meopen" type="button">Open my vault</button>
-            <button class="btn-ghost" id="meedit" type="button">Edit avatar</button>
-            <button class="btn-ghost" id="melinkbtn" type="button">Link TikTok</button>
-          </div>
-          <div id="medaily"></div>
-          <div class="memail" id="memail"></div>
+    <div class="acard mecard">
+      <div class="mehero">
+        <div class="me-left">
+          <div class="stand" id="mestand"></div>
+          <button class="linkbtn" id="meedit" type="button">&#9998;&#65039; Edit avatar</button>
         </div>
+        <div class="me-right">
+          <div class="me-kick">&#128081; Tydrater profile</div>
+          <h1 class="me-title" id="mename"></h1>
+          <div class="me-sub" id="melink"></div>
+          <div class="me-stats" id="mestats"></div>
+          <div class="vo-acts me-acts" id="meacts"></div>
+        </div>
+      </div>
+    </div>
+    <div class="acard mesettings" id="mesettings">
+      <button type="button" class="mes-head" id="meshead" aria-expanded="false"><span>&#9881;&#65039; Account settings</span><small>password reset email &middot; TikTok link</small><i>&#9660;</i></button>
+      <div class="mes-body hidden" id="mesbody">
+        <div class="memail" id="memail"></div>
+        <h4 class="lh">TikTok link</h4>
+        <p class="anote" id="melinknote"></p>
+        <button class="btn-ghost" id="melinkbtn" type="button">Link TikTok</button>
       </div>
     </div>
   </section>
@@ -3685,16 +3749,66 @@ async function renderEmailRow() {
 }
 
 /* ---------- my page ---------- */
-function openMine(push) {
+function openMine(push, settings) {
   if (!ME) { openLogin(push); return; }
   show("mine"); if (push) go({ me: 1 });
   $("mestand").innerHTML = standHTML(ME); bindTurns($("mestand"));
-  $("mename").innerHTML = picHTML(ME, "sm") + " @" + esc(ME.username);
-  $("melink").innerHTML = ME.tiktok_key ? "&#9989; Linked to TikTok <b>" + esc(ME.tiktok_name || ME.tiktok_key) + "</b>" : "&#9888;&#65039; Not linked to TikTok yet";
-  $("meopen").classList.toggle("hidden", !ME.tiktok_key);
+  $("mename").textContent = "@" + ME.username;
+  $("melink").innerHTML = (ME.tiktok_key ? "&#9989; Linked to TikTok <b>" + esc(ME.tiktok_name || ME.tiktok_key) + "</b>" : "&#9888;&#65039; Not linked to TikTok yet") +
+    ' <span class="me-on"><span class="dot"></span>Online now</span>';
+  $("melinknote").textContent = ME.tiktok_key ? "Linked to @" + (ME.tiktok_name || ME.tiktok_key) + ". Change it if you stream-gift from a different TikTok." : "Link your TikTok so the gifts you send on Tydration's live and everything on this site share one vault.";
   $("melinkbtn").textContent = ME.tiktok_key ? "Re-link TikTok" : "Link TikTok";
-  renderDailyCard($("medaily"));
+  renderMeStats(); renderMeActs();
   renderEmailRow();
+  setSettings(!!settings);
+  if (settings) setTimeout(() => $("mesettings").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+function setSettings(open) { $("mesbody").classList.toggle("hidden", !open); $("meshead").setAttribute("aria-expanded", open ? "true" : "false"); $("meshead").classList.toggle("open", open); }
+$("meshead").onclick = () => setSettings($("mesbody").classList.contains("hidden"));
+function meTile(icon, val, label, cls) { return '<div class="me-tile ' + (cls || "") + '"><span class="mt-i">' + icon + '</span><b>' + val + "</b><small>" + label + "</small></div>"; }
+function renderMeStats() {
+  const box = $("mestats"); if (!box) return;
+  const p = ME.tiktok_key ? DATA.players[ME.tiktok_key] : null;
+  const s = p ? statsOf(p) : { items: [], cnt: {}, total: 0 };
+  const pos = p ? RANKED.findIndex(x => x.p === p) : -1;
+  const found = s.items.length, all = Object.keys(ITEMS).length + 1;
+  const nItems = s.items.reduce((a, it) => a + it.c, 0);
+  const best = s.items[0];
+  box.innerHTML =
+    meTile("&#128176;", fmt(s.total), "vault worth", "gold") +
+    meTile("&#127942;", pos >= 0 ? "#" + (pos + 1) : "&ndash;", pos >= 0 ? "of " + RANKED.length + " vaults" : "not ranked yet") +
+    meTile("&#127873;", nItems, "items in vault") +
+    meTile("&#128142;", found + "<i>/" + all + "</i>", "gifts found") +
+    meTile("&#128167;", typeof HWAL === "number" ? fmt(HWAL) : "&ndash;", "Tydraters wallet", "blue") +
+    meTile("&#9876;&#65039;", typeof MYH !== "undefined" ? MYH.length : 0, "heroes", "purple") +
+    meTile("&#129351;", typeof MYH !== "undefined" ? MYH.reduce((a, u) => a + (u.wins || 0), 0) + "<i>W</i> " + MYH.reduce((a, u) => a + (u.losses || 0), 0) + "<i>L</i>" : "&ndash;", "battle record") +
+    meTile("&#11088;", best ? '<span class="t-' + best.t + '" style="color:var(--tcol)">' + esc(best.n) + "</span>" : "&ndash;", "best item");
+  if (typeof heroLoad === "function" && typeof HLOADED !== "undefined" && !HLOADED) heroLoad().then(() => { if (!$("mine").classList.contains("hidden")) renderMeStats(); });
+}
+let meTick = null;
+function renderMeActs() {
+  const box = $("meacts"); if (!box) return;
+  if (meTick) { clearInterval(meTick); meTick = null; }
+  if (!ME.tiktok_key) {
+    box.innerHTML = actBtn("mealink", "gold", "&#128279;", "Link your TikTok", "Then your free vault, your items and your heroes all show up here");
+    $("mealink").onclick = () => openLink(true); return;
+  }
+  const left = LAST_CLAIM ? LAST_CLAIM + FREE_MS - Date.now() : 0;
+  box.innerHTML =
+    (left > 0 ? actBtn("mefree", "dark", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")
+              : actBtn("mefree", "gold", "&#127873;", "Claim your free vault", "It's ready! One every 8 hours")) +
+    (CREDITS > 0 ? actBtn("meopenv", "gold", "&#128275;", "Open now", CREDITS + " bought vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
+                 : actBtn("meget", "blue", "&#128176;", "Get vaults", "Bonus vault chance on every order")) +
+    actBtn("metu", "purple", "&#11014;&#65039;", "Trade up", "Turn 5 items into 1 better one") +
+    actBtn("mevault", "ghost", "&#128274;", "My vault", "Everything you've pulled");
+  $("mefree").onclick = () => left > 0 ? toast("Your next free vault is in " + countdown(LAST_CLAIM + FREE_MS - Date.now())) : openSiteVault("daily");
+  if ($("meopenv")) $("meopenv").onclick = () => openPaidPrompt();
+  if ($("meget")) $("meget").onclick = () => openStore(true);
+  $("metu").onclick = () => openTradeUp();
+  $("mevault").onclick = () => openMyVault(true);
+  if (left > 0) meTick = setInterval(() => { const l = LAST_CLAIM + FREE_MS - Date.now(); const t = $("mefreet");
+    if (!t || $("mine").classList.contains("hidden")) { clearInterval(meTick); meTick = null; return; }
+    if (l <= 0) { clearInterval(meTick); meTick = null; renderMeActs(); } else t.textContent = countdown(l); }, 1000);
 }
 async function renderEarned() {                         // on your own vault page: what you've sold on the website
   let box = $("meearn");
@@ -3711,7 +3825,6 @@ async function renderEarned() {                         // on your own vault pag
     '<div class="el">' + list.slice(0, 5).map(x => "<span>" + esc(x.item) + (x.qty > 1 ? " &times;" + x.qty : "") + " &middot; " + fmt(+x.value) +
       (x.status === "pending" ? " <em>(on the way)</em>" : "") + "</span>").join("") + "</div>";
 }
-$("meopen").onclick = () => openMyVault(true);
 $("meedit").onclick = () => openAvatar(true);
 $("melinkbtn").onclick = () => openLink(true);
 function openMyVault(push) {
@@ -4499,7 +4612,7 @@ async function openSiteVault(kind, tuItems) {
   const vt = $("vtitle"); if (vt) { vt.classList.remove("off"); vt.querySelector("b").innerHTML = kind === "tradeup" ? "Trading up&hellip;" : kind === "daily" ? "Your free vault&hellip;" : "Cracking it open&hellip;"; }
   m.classList.add("open");
   const rpcP = kind === "tradeup" ? sb.rpc("trade_up", { p_items: tuItems }) : sb.rpc(kind === "daily" ? "claim_daily" : "open_paid_vault");
-  if (kind === "paid") await vaultShake();     // bought vaults: the safe is already sitting there, it shakes, then opens
+  // (no shake before it opens: the glow does the build-up)
   const { data, error } = await rpcP;
   if (error || !data || !data.ok) {
     m.classList.remove("open");
@@ -4642,7 +4755,7 @@ function openTradeUp() {
   requestAnimationFrame(() => w.classList.add("open"));
 }
 $("vclose").onclick = closeVaultModal;
-function refreshDailyCards() { if (CUR && !$("result").classList.contains("hidden")) renderOwner(CUR); if (!$("home").classList.contains("hidden")) renderDailyHome(); if (!$("mine").classList.contains("hidden")) renderDailyCard($("medaily")); if (!$("store").classList.contains("hidden")) renderStore(); }
+function refreshDailyCards() { if (CUR && !$("result").classList.contains("hidden")) renderOwner(CUR); if (!$("home").classList.contains("hidden")) renderDailyHome(); if (!$("mine").classList.contains("hidden")) renderMeActs(); if (!$("store").classList.contains("hidden")) renderStore(); }
 function addPending(key, name, item, tier) {                     // shows right away; the vault program makes it permanent
   const p = DATA.players[key] = DATA.players[key] || { name, items: [] };
   p.items = (p.items || []).concat([[item, tier, 1]]);
@@ -4979,6 +5092,32 @@ function renderMine() {
 
 /* ---------- one hero, up close (spend points here) ---------- */
 let HD = null;
+/* ---------- home page: tap a mythic to see their card, flip through the three, then on to the shop ---------- */
+const HOME_TRIO = ["winston-god-of-the-four-winds", "poseidon-sovereign-of-the-endless-sea", "bruce-god-of-the-abyss"];
+async function homePeek(idx) {
+  if (!HEROES.length) { await heroLoad(); }
+  const ids = HOME_TRIO.filter(id => HMAP[id]); if (!ids.length) return openHeroes(true, "shop");
+  idx = ((idx % ids.length) + ids.length) % ids.length;
+  const h = HMAP[ids[idx]], s = heroStats(h, {}), cap = H_CAP[h.rarity], pr = heroPrice(h), own = MYH.find(x => x.hero_id === h.id);
+  const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) + "</div><p>" + esc(h.style || "") +
+    '<br>Special move: <b style="color:var(--foam)">' + esc(h.move || "") + "</b><br>Levels up to <b style=\"color:#fff\">" + cap + "</b> (" + (cap - 1) + " upgrade points)</p></div></div>" +
+    '<p class="hdesc">' + esc(heroAbout(h)) + "</p>" + heroCaps(h) +
+    elDetail(h.element) + '<div class="hdmid"><div>' + statRows(h, null, false) + '</div><div>' + radar(s) + "</div></div>" +
+    '<div class="hdacts">' + (own ? '<button class="btn-ghost" id="hpmine" type="button">&#9876;&#65039; You own this hero</button>' : '<button class="btn-gold" id="hpbuy" type="button">&#128167; Buy for ' + hNum(pr.p) + "</button>") + "</div>" +
+    '<div class="hdnav"><button type="button" class="hdarrow" id="hdprev" aria-label="Previous hero">&#9664;</button><span class="hddots">' + ids.map((_, i) => '<i class="' + (i === idx ? "on" : "") + '"></i>').join("") + '</span><button type="button" class="hdarrow" id="hdnext" aria-label="Next hero">&#9654;</button></div>' +
+    '<button type="button" class="hdmore" id="hdmore">See all 53 heroes in the Hero Shop &rarr;</button>', "r-" + h.rarity + " hdhome");
+  if (w.querySelector("#hpbuy")) w.querySelector("#hpbuy").onclick = () => buyHero(h);
+  if (w.querySelector("#hpmine")) w.querySelector("#hpmine").onclick = () => { closeHeroModal(); openHeroes(true, "mine"); };
+  w.querySelector("#hdprev").onclick = () => homePeek(idx - 1);
+  w.querySelector("#hdnext").onclick = () => homePeek(idx + 1);
+  w.querySelector("#hdmore").onclick = () => { closeHeroModal(); openHeroes(true, "shop"); };
+  const key = e => { if (!HD) return document.removeEventListener("keydown", key); if (e.key === "ArrowLeft") homePeek(idx - 1); if (e.key === "ArrowRight") homePeek(idx + 1); };
+  document.addEventListener("keydown", key);
+  let x0 = null; w.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  w.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (dx < -50) homePeek(idx + 1); else if (dx > 50) homePeek(idx - 1); });
+}
+document.querySelectorAll("#introtrio .tr").forEach((el, i) => { el.setAttribute("role", "button"); el.tabIndex = 0; el.title = "Tap to see this hero"; el.onclick = () => homePeek(i); el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); homePeek(i); } }; });
+
 function heroModal(html, cls) {
   closeHeroModal();
   const w = document.createElement("div"); w.className = "hdwrap"; w.innerHTML = '<div class="hdbox ' + (cls || "") + '" role="dialog" aria-modal="true"><button class="hdx" type="button" aria-label="Close">&times;</button>' + html + "</div>";
@@ -5404,10 +5543,13 @@ function siteGo(g) {
   if (g === "hmine") return openHeroes(true, "mine");
   if (g === "htrain") return openHeroes(true, "train");
   if (g === "support") return openSupport(true);
+  if (g === "pwemail") return ME ? openMine(true, true) : needSignIn("Sign in to set your password reset email");
+  if (g === "relink") return ME ? openLink(true) : needSignIn("Sign in to link your TikTok");
+  if (g === "terms") return typeof openTerms === "function" ? openTerms(true) : siteGo("how");
 }
 document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("click", () => { if (b.dataset.go === "store") { closeNav(); return; } siteGo(b.dataset.go); }));
 ["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "support"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
-$("navsupport").onclick = () => siteGo("support");
+// Support is a dropdown now: tap opens the menu on touch, hover opens it on desktop (same as Vaults and Battle)
 $("navtradeup").onclick = () => siteGo("tradeup");
 $("navbrand").onclick = () => { closeNav(); goHome(true); };
 ["navhome", "navinbox", "navstore"].forEach(id => $(id).addEventListener("click", closeNav));
