@@ -304,6 +304,12 @@
   @keyframes beam { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
 
   /* speed streaks */
+  /* speed lines trail out from the back of the vehicle and fade away behind it */
+  .spd2 { height: 2.6%; width: 34%; border-radius: 3px; z-index: 0; opacity: 0; transform-origin: 0 50%;
+    background: linear-gradient(90deg, rgba(255,255,255,.9), rgba(255,255,255,0)); animation: trail .85s linear infinite; }
+  .spd2.l { transform-origin: 100% 50%; background: linear-gradient(270deg, rgba(255,255,255,.9), rgba(255,255,255,0)); animation-name: trailL; }
+  @keyframes trail { 0% { opacity: 0; transform: rotate(var(--rot)) translateX(-6%) scaleX(.2); } 20% { opacity: .9; } 100% { opacity: 0; transform: rotate(var(--rot)) translateX(45%) scaleX(1); } }
+  @keyframes trailL { 0% { opacity: 0; transform: rotate(var(--rot)) translateX(6%) scaleX(.2); } 20% { opacity: .9; } 100% { opacity: 0; transform: rotate(var(--rot)) translateX(-45%) scaleX(1); } }
   .spd { height: 3%; width: 30%; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85)); z-index: 1; opacity: 0; animation: streak .9s linear infinite; }
   @keyframes streak { 0% { opacity: 0; transform: translateX(60%); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateX(-60%); } }
 
@@ -1272,7 +1278,15 @@ function fxSpan(cls, css) {
 }
 // where each animal's or vehicle's mouth / exhaust is, as a % of the picture
 const BREATH = { def: [8, 28, -330, 140] };
-const BREATH_REAL = { "Dragon": [68, 15, 240, 80], "Golden Dragon": [72, 9, 240, 80] };
+// where the fire starts (left/top of the flame puff, so its centre sits on the open MOUTH) and which way it shoots
+const BREATH_REAL = { "Dragon": [76, 25, 240, 60], "Golden Dragon": [78, 30, 240, 70], "Ice Dragon": [62, 45, 220, 130] };
+// speed lines come off the BACK of each vehicle: [x of the back %, top %, bottom %, which way they trail: 1 = right, -1 = left, tilt]
+const SPEED_REAL = {
+  "Private Jet": [94, 32, 55, 1], "Sports Car": [95, 37, 58, 1], "Monster Off-Road Truck": [95, 36, 66, 1], "Jet Ski": [95, 43, 60, 1],
+  "Speedboat": [95, 31, 52, 1], "Race Car": [95, 33, 55, 1], "Motorcycle": [95, 42, 70, 1], "Jumbo Jet": [95, 41, 57, 1],
+  "Bullet Train": [96, 35, 51, 1], "Motorhome": [96, 34, 67, 1], "Bulldozer": [95, 36, 67, 1], "Limousine": [96, 35, 52, 1],
+  "Pickup Truck": [96, 35, 60, 1], "Skis": [16, 76, 92, -1, -45], "Golden Taxi": [96, 41, 62, 1], "Monorail": [96, 31, 46, 1],
+  "Semi Truck": [96, 37, 66, 1], "Rhino": [5, 35, 66, -1] };
 function makeArt(name, tier, animate) {
   const a = document.createElement("span");
   const meta = ITEMS[name] || ["", "", ""];
@@ -1305,7 +1319,15 @@ function makeArt(name, tier, animate) {
     }
     case "rocket": for (let i = 0; i < 8; i++) add("brt", { left: "8%", top: "70%", "--bx": rnd(-260, -150).toFixed(0) + "%", "--by": rnd(150, 260).toFixed(0) + "%", animationDelay: (i * .12).toFixed(2) + "s", animationDuration: ".9s", width: "18%" }); break;
     case "beam": add("beam", {}); sparkles(3, ""); break;
-    case "speed": for (let i = 0; i < 4; i++) add("spd", { right: "-12%", top: rnd(30, 72) + "%", animationDelay: (i * .22).toFixed(2) + "s" }); break;
+    case "speed": {
+      const sp = SPEED_REAL[name] || [92, 30, 70, 1];
+      for (let i = 0; i < 4; i++) {
+        const y = sp[1] + (sp[2] - sp[1]) * (i + .5) / 4 + rnd(-3, 3);
+        add("spd2" + (sp[3] < 0 ? " l" : ""), Object.assign({ top: y.toFixed(1) + "%", animationDelay: (i * .2 + rnd(0, .15)).toFixed(2) + "s", "--rot": (sp[4] || 0) + "deg" },
+          sp[3] < 0 ? { right: (100 - sp[0]).toFixed(0) + "%" } : { left: sp[0] + "%" }));
+      }
+      break;
+    }
     case "siren": add("sir", {}); break;
     case "storm": aura("rgba(170,200,255,.5)"); sparkles(3, ""); break;
     case "wings": add("wng l", {}); add("wng r", {}); aura("rgba(220,235,255,.45)"); break;
