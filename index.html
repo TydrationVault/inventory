@@ -718,6 +718,9 @@
   .tbtns .sm { min-height: 44px; font-size: 16px; padding: 10px 20px; }
   .rtick { letter-spacing: -2px; margin-left: 4px; } .rtick.seen { color: #0b5cd6; font-weight: 800; }
   .rseen { align-self: flex-end; font-size: 12px; color: var(--muted); margin: -2px 6px 4px 0; } .rseen.on { color: #6fb2ff; font-weight: 700; }
+  .tcard.tmini { padding: 8px 14px; font-size: 13px; color: #9fe8b8; border-width: 1px; width: auto; max-width: 96%; }
+  @media (min-width: 700px) { .tcard.tmini { padding: 9px 16px; font-size: 14px; border-width: 1px; } }
+  .tcard { transition: opacity .6s ease, transform .6s ease; } .tcard.fading { opacity: 0 !important; transform: scale(.96); }
 
 </style>
 </head>
@@ -3273,7 +3276,7 @@ async function renderThread() {
   const [m, t] = await Promise.all([
     sb.from("messages").select("id,sender,recipient,body,created_at,read_at").in("sender", [ME.id, o]).in("recipient", [ME.id, o]).order("created_at", { ascending: true }).limit(300),
     sb.from("trades").select("*").in("from_user", [ME.id, o]).in("to_user", [ME.id, o]).order("created_at", { ascending: true }).limit(100)]);
-  const rows = (m.data || []).map(x => ({ k: "m", at: x.created_at, x })).concat((t.data || []).map(x => ({ k: "t", at: x.created_at, x }))).sort((a, b) => a.at < b.at ? -1 : 1);
+  const rows = (m.data || []).map(x => ({ k: "m", at: x.created_at, x })).concat((t.data || []).filter(x => !tradeGone(x)).map(x => ({ k: "t", at: x.created_at, x }))).sort((a, b) => a.at < b.at ? -1 : 1);
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   box.innerHTML = rows.length ? "" : '<div class="empty">Say hi to ' + esc(PROF[o].username) + "!</div>";
   const lastMine = rows.filter(r => r.k === "m" && r.x.sender === ME.id).pop();
@@ -3297,6 +3300,28 @@ async function renderThread() {
   if (unread.length) { await sb.from("messages").update({ read_at: new Date().toISOString() }).in("id", unread); countUnread(); }
 }
 const tradeExpired = x => x.status === "pending" && x.expires_at && new Date(x.expires_at).getTime() <= Date.now();
+// declined / cancelled / ran-out / failed trades fade away 5 seconds after YOU first see them; finished trades shrink to one line
+const TRADE_GONE_MS = 5000;
+function tradeEnd(x) {
+  return (tradeExpired(x) || ["declined", "cancelled", "failed", "done", "expired"].includes(x.status)) ? 1 : 0;
+}
+function tradeSeen(x, mark) {                      // when this person first saw the finished trade (kept per browser)
+  const k = "tyd_tsc_" + (ME && ME.id);
+  let m = {}; try { m = JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) {}
+  if (!m[x.id] && mark) {
+    m[x.id] = Date.now();
+    const ids = Object.keys(m); if (ids.length > 400) ids.sort((a, b) => m[a] - m[b]).slice(0, ids.length - 400).forEach(i => delete m[i]);
+    try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) {}
+  }
+  return m[x.id] || 0;
+}
+const tradeGone = x => { if (!tradeEnd(x) || x.status === "done") return false; const t = tradeSeen(x); return t && Date.now() - t > TRADE_GONE_MS; };
+setInterval(() => {
+  const due = [...document.querySelectorAll("#msgs .tcard[data-gone]")].filter(c => Date.now() > +c.dataset.gone && !c.classList.contains("fading"));
+  if (!due.length) return;
+  due.forEach(c => c.classList.add("fading"));
+  setTimeout(() => { if (CUR_CHAT) renderThread(); }, 700);
+}, 500);
 function timeLeft(ms) {
   const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mn = Math.floor(s % 3600 / 60), sc = s % 60;
   if (h >= 24) return Math.floor(h / 24) + "d " + (h % 24) + "h";
@@ -3311,6 +3336,14 @@ function tradeCard(x) {
   if (tradeExpired(x)) x = Object.assign({}, x, { status: "expired" });
   const mineOffer = x.from_user === ME.id;
   const d = document.createElement("div"); d.className = "tcard st-" + x.status + (mineOffer ? " me" : "");
+  const seenAt = tradeEnd(x) ? tradeSeen(x, true) : 0;
+  if (seenAt) d.dataset.gone = seenAt + TRADE_GONE_MS;
+  if (x.status === "done" && seenAt && Date.now() - seenAt > TRADE_GONE_MS) {
+    const nm = l => (l || []).map(([n, c]) => esc(n) + (c > 1 ? " \u00d7" + c : "")).join(", ") || "nothing";
+    d.className = "tcard tmini st-done";
+    d.innerHTML = "\u2705 Trade complete: " + (mineOffer ? "you gave " : "you got ") + nm(x.offer) + (mineOffer ? " for " : " for your ") + nm(x.want);
+    return d;
+  }
   const who = mineOffer ? "You offered" : esc((PROF[x.from_user] || {}).username || "They") + " offered";
   const oth = esc((PROF[mineOffer ? x.to_user : x.from_user] || {}).username || "them");
   const label = { pending: "\u23f3 Waiting for an answer",
