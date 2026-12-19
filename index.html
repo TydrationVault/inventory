@@ -1341,11 +1341,16 @@
   .vbox { --cyc: #f6c453; animation: vcycle 9s linear infinite; }
   .vbox video { position: relative; z-index: 1; transform: translate(5.6%, 4%) scale(1.18); }
   .vbox video.gone { transform: translate(5.6%, 4%) scale(.55); }
-  /* the light sits behind the safe: a soft halo that fades out towards the middle, so the safe stays solid and front-and-centre */
-  .vaura { position: absolute; left: 50%; top: 56.8%; width: 120%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 2; mix-blend-mode: screen;
-    background: radial-gradient(circle, color-mix(in srgb, var(--cyc) 70%, transparent) 0%, color-mix(in srgb, var(--cyc) 35%, transparent) 28%, transparent 58%);
-    filter: blur(8px); opacity: .5; animation: vbreathe 3.2s ease-in-out infinite; }
-  @keyframes vbreathe { 50% { transform: translate(-50%, -50%) scale(1.1); opacity: .8; } }
+  /* the safe is cut out of its video (the flat navy background is keyed out on a canvas), so the glow can sit BEHIND it */
+  .vbox video { position: absolute; inset: 0; opacity: 0 !important; pointer-events: none; }
+  .vbox canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; transform: translate(5.6%, 4%) scale(1.18); transition: opacity 1.1s ease, transform 1.1s cubic-bezier(.5, -0.4, .7, 1); }
+  .vbox canvas.gone { opacity: 0; transform: translate(5.6%, 4%) scale(.55); }
+  .vbox.vkeyoff video { opacity: 1 !important; position: relative; } .vbox.vkeyoff canvas { display: none; }
+  /* before the door opens: a big soft glow behind the safe, shaped like the safe, breathing fast through every rarity colour */
+  .vbox { animation-duration: 3.6s; }
+  .vaura { position: absolute; left: 50%; top: 58%; width: 56%; height: 48%; transform: translate(-50%, -50%); border-radius: 16%; pointer-events: none; z-index: 0;
+    background: var(--cyc); box-shadow: 0 0 40px 18px var(--cyc), 0 0 110px 40px color-mix(in srgb, var(--cyc) 45%, transparent); filter: blur(14px); opacity: .9; animation: vbreathe 1.8s ease-in-out infinite; }
+  @keyframes vbreathe { 50% { transform: translate(-50%, -50%) scale(1.08); opacity: .55; } }
   .vrays, .vring { display: none; }
   /* gold dust drifting up in front, like the prize reveal */
   .vsparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; mix-blend-mode: screen; overflow: hidden; border-radius: inherit; }
@@ -1355,7 +1360,7 @@
   .vsparks::after { background-size: 180px 180px, 120px 120px, 270px 270px; background-position: 70px 90px, 20px 10px, 150px 120px; opacity: .45; animation-duration: 17s; animation-direction: reverse; }
   @keyframes vfloat { to { background-position: 10px -130px, 50px -25px, 100px -190px; } }
   .vglow, .vprize { z-index: 3; }
-  .vglow.on ~ .vaura, .vprize.out ~ .vaura { animation: none; opacity: 0; transition: opacity .6s; }
+  .vaura.off { animation: none; opacity: 0; transition: opacity .6s; }
   @media (prefers-reduced-motion: reduce) { .vaura, .vsparks::before, .vsparks::after, .vtitle b { animation: none; } }
   /* keep the whole top bar centred under the page content */
   @media (min-width: 901px) { .tn-in { max-width: 1480px; justify-content: center; } .nfind { margin-left: 6px; } .tn-brand { margin-right: 2px; } }
@@ -1416,6 +1421,11 @@
     .mes-head { flex-wrap: wrap; } .mes-head small { flex-basis: 100%; }
   }
   .vbox.vshake { animation: none; }   /* no shaking before a bought vault opens */
+
+  /* the prize's glow hugs the shape of the prize instead of sitting in a big circle */
+  .vglow.on { opacity: .4; }
+  .vglow { width: 80%; height: 80%; background: radial-gradient(circle, var(--glow) 0%, transparent 58%); filter: blur(14px); }
+  .vprize { filter: drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 28px var(--glow)) drop-shadow(0 0 60px color-mix(in srgb, var(--glow) 70%, transparent)); }
 
 </style>
 </head>
@@ -1931,8 +1941,8 @@
     <button class="mclose" id="vclose" type="button" aria-label="Close">&times;</button>
     <div class="vtitle" id="vtitle"><small>&#128274; Tydration Vault</small><b>Cracking it open&hellip;</b></div>
     <div class="vbox">
-      <div class="vaura"></div><div class="vrays"></div><div class="vsparks"></div><div class="vring"></div>
-      <video id="vvideo" src="vault/vault.mp4" playsinline preload="auto"></video>
+      <div class="vaura" id="vaura"></div><div class="vrays"></div><div class="vsparks"></div><div class="vring"></div>
+      <video id="vvideo" src="vault/vault.mp4" playsinline preload="auto"></video><canvas id="vcanvas" width="540" height="540" aria-hidden="true"></canvas>
       <div class="vglow" id="vglow"></div>
       <div class="vprize" id="vprize"></div>
     </div>
@@ -4572,7 +4582,9 @@ function vaultActs(btns) {
 function resetVaultStage() {
   const els = [$("vvideo"), $("vprize"), $("vglow"), $("vtext"), $("vacts")];
   els.forEach(e => e.style.transition = "none");
-  $("vprize").className = "vprize"; $("vglow").className = "vglow"; $("vtext").className = "vtext"; $("vvideo").classList.remove("gone");
+  $("vprize").className = "vprize"; $("vglow").className = "vglow"; $("vtext").className = "vtext"; $("vvideo").classList.remove("gone"); $("vcanvas").classList.remove("gone");
+  if ($("vaura")) $("vaura").classList.remove("off");
+  keyStart();
   $("vprize").innerHTML = ""; $("vtext").innerHTML = ""; $("vacts").innerHTML = ""; $("vacts").classList.remove("on");
   $("vvideo").parentElement.classList.remove("vidle", "vshake");
   try { $("vvideo").pause(); $("vvideo").currentTime = 0; } catch (e) {}
@@ -4585,8 +4597,32 @@ const VAULT_SIT = 2.2;
 // load the vault clip once into memory so it can jump straight to any moment (instant, on every phone and browser)
 (async () => { try { const v = $("vvideo"); if (!v || /^blob:/.test(v.src)) return;
   const r = await fetch(v.getAttribute("src")); if (!r.ok) return; const u = URL.createObjectURL(await r.blob()); v.src = u; v.load(); } catch (e) {} })();
+/* ---------- cut the safe out of its video so the glow sits behind it ---------- */
+let KEY_RAF = null, KEY_OK = true;
+function keyFrame() {
+  const v = $("vvideo"), cv = $("vcanvas"); if (!v || !cv) return;
+  if (v.readyState < 2) return;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  try {
+    ctx.drawImage(v, 0, 0, cv.width, cv.height);
+    const im = ctx.getImageData(0, 0, cv.width, cv.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {                 // the clip's background is one flat navy: rgb(10, 20, 54)
+      const dist = Math.abs(d[i] - 10) + Math.abs(d[i + 1] - 20) + Math.abs(d[i + 2] - 54);
+      if (dist < 10) d[i + 3] = 0; else if (dist < 28) d[i + 3] = Math.round((dist - 10) / 18 * 255);
+    }
+    ctx.putImageData(im, 0, 0);
+  } catch (e) { KEY_OK = false; v.parentElement.classList.add("vkeyoff"); }
+}
+function keyStart() {
+  if (KEY_RAF) cancelAnimationFrame(KEY_RAF);
+  let wasOpen = false;
+  const loop = () => { const open = $("vaultmodal").classList.contains("open"); wasOpen = wasOpen || open;
+    if (wasOpen && !open) { KEY_RAF = null; return; } if (KEY_OK) keyFrame(); KEY_RAF = requestAnimationFrame(loop); };
+  loop();
+  const v = $("vvideo"); if (v.readyState < 2) v.addEventListener("loadeddata", keyFrame, { once: true });
+}
 function vaultSit() {
-  const v = $("vvideo"); v.classList.remove("gone"); v.muted = false;
+  const v = $("vvideo"); v.classList.remove("gone"); $("vcanvas").classList.remove("gone"); v.muted = false;
   const seek = () => { try { v.pause(); v.currentTime = VAULT_SIT; } catch (e) {} };
   if (v.readyState >= 1) seek(); else { v.addEventListener("loadedmetadata", seek, { once: true }); try { v.load(); } catch (e) {} }
   $("vvideo").parentElement.classList.add("vidle");
@@ -4638,7 +4674,8 @@ async function openSiteVault(kind, tuItems) {
     if (t > 5.6 && VAULT_APPLY) VAULT_APPLY();
     if (t > 5.0) glow.classList.add("on");
     if (t > 5.2) prize.classList.add("out");
-    if (t > 5.25) v.classList.add("gone");
+    if (t > 5.25) { v.classList.add("gone"); $("vcanvas").classList.add("gone"); }
+    if (t > 4.95 && $("vaura")) $("vaura").classList.add("off");
     if (t > 5.6) txt.classList.add("on");
     if (t > 6 && !step.acts) {
       step.acts = true;
