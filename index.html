@@ -3352,7 +3352,7 @@ function tradeCard(x) {
   if (seenAt) d.dataset.gone = seenAt + TRADE_GONE_MS;
   if (x.status === "done" && seenAt && Date.now() - seenAt > TRADE_GONE_MS) {
     const nm = l => (l || []).map(([n, c]) => esc(n) + (c > 1 ? " \u00d7" + c : "")).join(", ") || "nothing";
-    d.className = "tcard tmini st-done";
+    d.className = "tcard tmini st-done"; delete d.dataset.gone;          // the short line stays put (no fade loop)
     d.innerHTML = "\u2705 Trade complete: " + (mineOffer ? "you gave " : "you got ") + nm(x.offer) + (mineOffer ? " for " : " for your ") + nm(x.want);
     return d;
   }
