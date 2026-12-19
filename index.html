@@ -176,7 +176,7 @@
   .boards { max-width: 1080px; margin: 34px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; padding: 0 12px; }
   @media (max-width: 860px) { .boards { grid-template-columns: 1fr; gap: 34px; } }
   .recent { min-width: 0; }
-  .rscroll { max-height: 352px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+  .rscroll { max-height: 60vh; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
   .more-btn { display: block; margin: 10px auto 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--gold2); background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
   .more-btn:hover { border-color: var(--gold); }
   .more-btn i { display: inline-block; font-style: normal; margin-left: 6px; transition: transform .2s; }
@@ -1310,6 +1310,20 @@
   body { background: #061233 url(vault-bg.webp) center top / cover no-repeat fixed; }
   @media (max-width: 700px) { body { background-attachment: scroll; background-size: auto 100vh; background-position: 70% top; } }
 
+  /* ================= ACCOUNT MENU ================= */
+  .umenu { min-width: 250px; padding: 8px; border-radius: 18px; background: linear-gradient(180deg, #11214f, #0b1738); border-color: rgba(246, 196, 83, .35); box-shadow: 0 22px 60px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .04) inset; }
+  .umenu .uhead { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .umenu .uhead b { display: block; font: 800 15px Inter, sans-serif; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .umenu .uhead small { color: var(--muted); font-size: 12px; }
+  .umenu .usec { display: flex; align-items: center; gap: 6px; padding: 9px 10px 3px; font: 800 10.5px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gold2); opacity: .9; }
+  .umenu .usec .newtag { font-size: 8.5px; padding: 1px 5px; }
+  .umenu button { display: flex; align-items: center; gap: 10px; font-size: 14.5px; padding: 9px 10px; }
+  .umenu button > span { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 16px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .06); flex: none; }
+  .umenu button:hover > span { background: rgba(246, 196, 83, .18); border-color: rgba(246, 196, 83, .4); }
+  .umenu .uout { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: #ff9b9b; }
+  .umenu .uout:hover { color: #ffb3b3; background: rgba(255, 90, 90, .1); }
+  @media (max-width: 560px) { .umenu { position: fixed; left: 10px; right: 10px; top: 64px; min-width: 0; } }
+
 </style>
 </head>
 <body>
@@ -1355,16 +1369,22 @@
         <button type="button" data-go="terms">&#128220; Terms of Use</button>
       </div>
       <button class="avbtn hidden" id="navavatar" type="button" aria-haspopup="menu"><span class="avpic sm" id="navpic"></span><span id="navname"></span><span class="car">&#9662;</span></button>
-      <div class="menu hidden" id="navmenu" role="menu">
-        <button type="button" data-go="me">&#128100; My account</button>
-        <button type="button" data-go="myvault">&#128274; My vault</button>
-        <button type="button" data-go="hmine">&#128305; My heroes</button>
-        <button type="button" data-go="avatar">&#127912; Edit avatar</button>
-        <button type="button" data-go="link">&#128279; Link TikTok</button>
-        <button type="button" data-go="inbox">&#9993;&#65039; Inbox</button>
-        <button type="button" data-go="support">&#128172; Support</button>
-        <button type="button" data-go="terms">&#128220; Terms of Use</button>
-        <button type="button" data-go="signout">&#128682; Sign out</button>
+      <div class="menu umenu hidden" id="navmenu" role="menu">
+        <div class="uhead"><span class="avpic sm" id="menupic"></span><div><b id="menuname"></b><small>Signed in</small></div></div>
+        <div class="usec">Me</div>
+        <button type="button" data-go="me"><span>&#128100;</span>My account</button>
+        <button type="button" data-go="myvault"><span>&#128274;</span>My vault</button>
+        <button type="button" data-go="inbox"><span>&#9993;&#65039;</span>Inbox</button>
+        <div class="usec">Hero Battles <i class="newtag">NEW</i></div>
+        <button type="button" data-go="hmine"><span>&#9876;&#65039;</span>My heroes</button>
+        <button type="button" data-go="hshop"><span>&#128305;</span>Hero Shop</button>
+        <button type="button" data-go="htrain"><span>&#127958;&#65039;</span>Training Grounds</button>
+        <div class="usec">Settings</div>
+        <button type="button" data-go="avatar"><span>&#127912;</span>Edit avatar</button>
+        <button type="button" data-go="link"><span>&#128279;</span>Link TikTok</button>
+        <button type="button" data-go="support"><span>&#128172;</span>Support</button>
+        <button type="button" data-go="terms"><span>&#128220;</span>Terms of Use</button>
+        <button type="button" class="uout" data-go="signout"><span>&#128682;</span>Sign out</button>
       </div>
     </div>
   </div>
@@ -1385,7 +1405,7 @@
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
       <div class="bigsteps">
-        <div class="bstep"><i>1</i><div class="bi">&#127873;</div><b>Open vaults</b><span>Get a free vault every day, win them on Tydration's live, or buy more. Every vault has a prize inside.</span></div>
+        <div class="bstep"><i>1</i><div class="bi">&#127873;</div><b>Open vaults</b><span>Get a free vault every 8 hours, win them on Tydration's live, or buy more. Every vault has a prize inside.</span></div>
         <div class="bstep"><i>2</i><div class="bi">&#128167;</div><b>Collect or sell</b><span>Keep your prizes, trade them with other people, or sell them for Tydraters.</span></div>
         <div class="bstep"><i>3</i><div class="bi">&#128305;</div><b>Get heroes</b><span>Spend Tydraters in the Hero Shop. 53 ocean heroes, from Common to Mythic.</span></div>
         <div class="bstep"><i>4</i><div class="bi">&#9876;&#65039;</div><b>Battle</b><span>Train your heroes, level them up, then battle friends or put Tydraters on the line.</span></div>
@@ -1460,7 +1480,7 @@
       </div></details>
 
       <details class="hx"><summary><span class="num">2</span>Ways to open a vault</summary><div class="hxb">
-        <p><b>Free every day.</b> Signed in, you get one free vault every 24 hours. Open it right here on the site.</p>
+        <p><b>Free every 8 hours.</b> Signed in, you get a free vault three times a day. Open it right here on the site.</p>
         <p><b>On the live.</b> During Tydration's TikTok LIVE, send the vault gift shown on stream. A vault drops with your name on it, cracks open, and your prize flies out. One gift, one vault.</p>
         <p><b>Buy vaults.</b> Tap <b>Buy vaults</b> to get one, a pack, or any amount you type in. Bigger packs cost less per vault. Open them here whenever you like.</p>
       </div></details>
@@ -1695,8 +1715,8 @@
       <p>Vault openings, virtual items and Tydraters (the stream's points) are not money, have no cash value, are not your property and can't be cashed out, refunded for money or exchanged for anything of real value. What you get is a limited, personal, non-transferable licence to use them on the site and on Tydration's streams, which we may end if you break these terms or if the site closes. Selling or trading items on the site only moves virtual items or Tydraters. Selling or trading items, vaults or accounts for real money or anything outside the site is not allowed.</p>
       <h4>6. Payments and refunds</h4>
       <p>Payments are handled by Stripe; we never see or store your card details. Prices are in US dollars, and any taxes are added at checkout. A purchase is complete as soon as the vault openings are added to your account. All purchases are final and non-refundable, except where the law where you live says otherwise. If a purchase fails or you were charged by mistake, contact us and we will put it right.</p>
-      <h4>7. Free daily vault</h4>
-      <p>One free vault per account every 24 hours. No purchase is needed for it, and buying vaults doesn't change your free vault odds.</p>
+      <h4>7. Free vault</h4>
+      <p>One free vault per account every 8 hours. No purchase is needed for it, and buying vaults doesn't change your free vault odds.</p>
       <h4>8. Changes</h4>
       <p>We may change items, their values, prices, odds, features or these terms, or pause or close the site. New odds and prices are always shown before you buy, and changes never undo openings that already happened. If you keep using the site after a change, the new terms apply.</p>
       <h4>9. Be decent</h4>
@@ -2145,10 +2165,18 @@ function buildPodium() {
   $("taphint").classList.toggle("hidden", !RANKED.length);
   buildTop();
   buildRecent();
+  syncBoards();
 }
 let TOP_N = 5, RECENT_OPEN = false;
-function toggleTop() { TOP_N = TOP_N === 5 ? 10 : TOP_N === 10 ? 20 : 5; buildTop(); }
-function toggleRecent() { RECENT_OPEN = !RECENT_OPEN; buildRecent(); }
+function toggleTop() { TOP_N = TOP_N === 5 ? 10 : TOP_N === 10 ? 20 : 5; buildTop(); syncBoards(); }
+function toggleRecent() { RECENT_OPEN = !RECENT_OPEN; buildRecent(); syncBoards(); }
+// when the recent list is opened, let it grow as tall as the Top list next to it (on phones they stack, so use the screen height instead)
+function syncBoards() {
+  const box = $("recent"); if (!box) return;
+  const side = window.innerWidth > 860 && $("top10wrap") && !$("top10wrap").classList.contains("hidden");
+  box.style.maxHeight = RECENT_OPEN ? (side ? Math.max(300, $("top10").offsetHeight) + "px" : "60vh") : "";
+}
+window.addEventListener("resize", syncBoards);
 function buildTop() {
   const ol = $("top10"); ol.innerHTML = "";
   $("toptitle").textContent = "Top " + TOP_N;
@@ -3421,7 +3449,8 @@ function renderNav() {
   $("navsignin").classList.toggle("hidden", !!ME);
   $("navavatar").classList.toggle("hidden", !ME);
   $("navmore").classList.toggle("hidden", !!ME);
-  if (ME) { $("navpic").outerHTML = picHTML(ME, "sm").replace('class="avpic', 'id="navpic" class="avpic'); $("navname").textContent = ME.username; }
+  if (ME) { $("navpic").outerHTML = picHTML(ME, "sm").replace('class="avpic', 'id="navpic" class="avpic'); $("navname").textContent = ME.username;
+    if ($("menupic")) { $("menupic").outerHTML = picHTML(ME, "sm").replace('class="avpic', 'id="menupic" class="avpic'); $("menuname").textContent = ME.username; } }
   if (!sb) $("navsignin").title = "Accounts are not available right now";
 }
 $("navhome").onclick = () => goHome(true);
@@ -4314,10 +4343,11 @@ async function loadClaimState() {
   CREDITS = (b.data && b.data.credits) || 0;
 }
 function countdown(ms) { const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return h + "h " + String(m).padStart(2, "0") + "m " + String(s).padStart(2, "0") + "s"; }
+const FREE_MS = 8 * 3600e3;   // a free vault every 8 hours (the server has the same rule)
 function renderDailyCard(box) {
   if (!box) return;
   const card = document.createElement("div"); card.className = "daily";
-  let html = '<div class="dg">&#127873;</div><div class="dt"><b>Free vault every 24 hours</b><span class="dsub"></span></div><div class="db"></div>';
+  let html = '<div class="dg">&#127873;</div><div class="dt"><b>Free vault every 8 hours</b><span class="dsub"></span></div><div class="db"></div>';
   card.innerHTML = html;
   const sub = card.querySelector(".dsub"), db = card.querySelector(".db");
   const btn = (txt, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls || "btn-gold"; b.textContent = txt; b.onclick = fn; db.appendChild(b); };
@@ -4325,10 +4355,10 @@ function renderDailyCard(box) {
   else if (!ME) { sub.textContent = "Sign in to claim yours"; btn("Sign in", () => openLogin(true)); }
   else if (!ME.tiktok_key) { sub.textContent = "Link your TikTok so it lands in your vault"; btn("Link TikTok", () => openLink(true)); }
   else {
-    const left = LAST_CLAIM ? LAST_CLAIM + 864e5 - Date.now() : 0;
+    const left = LAST_CLAIM ? LAST_CLAIM + FREE_MS - Date.now() : 0;
     if (left > 0) {
       sub.textContent = "Next free vault in " + countdown(left);
-      const tick = setInterval(() => { if (!card.isConnected) return clearInterval(tick); const l = LAST_CLAIM + 864e5 - Date.now();
+      const tick = setInterval(() => { if (!card.isConnected) return clearInterval(tick); const l = LAST_CLAIM + FREE_MS - Date.now();
         if (l <= 0) { clearInterval(tick); box.innerHTML = ""; renderDailyCard(box); } else sub.textContent = "Next free vault in " + countdown(l); }, 1000);
     } else { sub.textContent = "Ready! Open it now"; btn("Claim free vault", () => openSiteVault("daily")); }
     if (CREDITS > 0) { const b2 = document.createElement("div"); b2.className = "dcred"; b2.innerHTML = "You have <b>" + CREDITS + "</b> bought vault" + (CREDITS > 1 ? "s" : "");
@@ -4426,7 +4456,7 @@ async function openSiteVault(kind, tuItems) {
   const { data, error } = await rpcP;
   if (error || !data || !data.ok) {
     m.classList.remove("open");
-    if (kind === "daily" && data && data.next) LAST_CLAIM = Date.parse(data.next) - 864e5;     // show the real countdown
+    if (kind === "daily" && data && data.next) LAST_CLAIM = Date.parse(data.next) - FREE_MS;     // show the real countdown
     toast(error ? nice(error) : (data && data.reason) || "Not ready yet", true);
     await loadClaimState(); refreshDailyCards(); return;
   }
@@ -5328,7 +5358,7 @@ function siteGo(g) {
   if (g === "support") return openSupport(true);
 }
 document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("click", () => { if (b.dataset.go === "store") { closeNav(); return; } siteGo(b.dataset.go); }));
-["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "support"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
+["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "support"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
 $("navsupport").onclick = () => siteGo("support");
 $("navbrand").onclick = () => { closeNav(); goHome(true); };
 ["navhome", "navinbox", "navstore"].forEach(id => $(id).addEventListener("click", closeNav));
