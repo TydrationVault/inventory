@@ -884,9 +884,9 @@
       <details class="hx"><summary><span class="num">3</span>Rarity and odds</summary><div class="hxb">
         <p>Every prize has a rarity colour. The rarer it is, the more it's worth. These odds are the same for every vault, free, live or bought:</p>
         <div class="odds">
-          <span style="color:var(--common)">Common 45%</span><span style="color:var(--uncommon)">Uncommon 27%</span>
-          <span style="color:var(--rare)">Rare 15%</span><span style="color:var(--epic)">Epic 8.5%</span>
-          <span style="color:var(--legendary)">Legendary 4%</span><span style="color:var(--mythic);background:#050507">Mythic 0.5%</span>
+          <span style="color:var(--common)">Common 48%</span><span style="color:var(--uncommon)">Uncommon 28%</span>
+          <span style="color:var(--rare)">Rare 14%</span><span style="color:var(--epic)">Epic 7%</span>
+          <span style="color:var(--legendary)">Legendary 2.7%</span><span style="color:var(--mythic);background:#050507">Mythic 0.3%</span>
         </div>
         <p style="margin-top:8px">Mythic is only the <b>Tydration Cup</b>. You won't get a double until you own every prize of that colour. See every prize and its value in <b>All Vault Gifts</b>.</p>
       </div></details>
@@ -1544,7 +1544,7 @@ function openVault(p, push, similar) {
   if (push) history.pushState({ u: p.name }, "", "?u=" + encodeURIComponent(p.name));
   window.scrollTo(0, 0);
 }
-const ODDS = { mythic: "0.5%", legendary: "4%", epic: "8.5%", rare: "15%", uncommon: "27%", common: "45%" };
+const ODDS = { mythic: "0.3%", legendary: "2.7%", epic: "7%", rare: "14%", uncommon: "28%", common: "48%" };
 let CAT_BUILT = false, CFILTER = null;
 function buildCatalog() {
   const all = Object.keys(ITEMS).concat([CUP]).map(n => ({ n, t: tierOf(n), c: 1 }))
@@ -3768,7 +3768,7 @@ function renderStore() {
     '<div class="custom"><h4>Custom amount</h4><div class="buyqty"><button type="button" id="qm">\u2212</button><input id="qn" type="number" min="1" max="' + STORE.max + '" value="3" inputmode="numeric" aria-label="How many vaults"><button type="button" id="qp">+</button></div>' +
     '<small class="fhint">Tap the number and type how many you want (1 to ' + STORE.max + ').</small><div class="ctot" id="ctot"></div><button class="btn-gold wide" id="cbuy" type="button">Buy</button></div>' +
     '<div class="odds"><h4>What\'s inside</h4>' + ["common", "uncommon", "rare", "epic", "legendary", "mythic"].map(t => '<span class="t-' + t + '">' + TIER_LABEL[t] + " " +
-      { common: "45%", uncommon: "27%", rare: "15%", epic: "8.5%", legendary: "4%", mythic: "0.5%" }[t] + "</span>").join("") +
+      { common: "48%", uncommon: "28%", rare: "14%", epic: "7%", legendary: "2.7%", mythic: "0.3%" }[t] + "</span>").join("") +
     '<p>Every opening gives one random prize from the vault, straight into your vault. The odds above are the same for every opening; you are paying for the opening, not for any particular item. Vault openings, items and Tydrators are virtual, have no cash value and can\'t be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian\'s permission. By buying you agree to the <button type="button" class="linkbtn" onclick="openTerms(true)">Terms of Use</button>. Not affiliated with TikTok.</p></div>' +
     (ME && CREDITS ? '<div class="anote center">You have <b>' + CREDITS + "</b> unopened vault" + (CREDITS > 1 ? "s" : "") + ' \u00b7 <button type="button" class="linkbtn" id="sopen">open one now</button></div>' : "");
   const upd = () => { let q = Math.max(1, Math.min(STORE.max, parseInt($("qn").value) || 1)); $("ctot").innerHTML = q + " \u00d7 " + money(STORE.unit) + " = <b>" + money(q * STORE.unit) + "</b>"; return q; };
