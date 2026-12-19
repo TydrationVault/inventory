@@ -721,6 +721,24 @@
   .tcard.tmini { padding: 8px 14px; font-size: 13px; color: #9fe8b8; border-width: 1px; width: auto; max-width: 96%; }
   @media (min-width: 700px) { .tcard.tmini { padding: 9px 16px; font-size: 14px; border-width: 1px; } }
   .tcard { transition: opacity .6s ease, transform .6s ease; } .tcard.fading { opacity: 0 !important; transform: scale(.96); }
+  .tcard.tmini { font-size: 15px !important; padding: 11px 18px !important; font-weight: 600; }
+  @media (min-width: 700px) { .tcard.tmini { font-size: 17px !important; padding: 12px 20px !important; } }
+  .hsum { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .hlist { max-height: min(60vh, 520px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .hrow { display: flex; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border-left: 4px solid var(--line); }
+  .hrow.h-done, .hrow.h-accepted { border-left-color: #3fd07a; } .hrow.h-declined, .hrow.h-cancelled { border-left-color: #ff5a5a; }
+  .hrow.h-failed, .hrow.h-expired { border-left-color: #ffaa3c; } .hrow.h-pending { border-left-color: #ffd24a; }
+  .hst { flex: none; width: 118px; font-weight: 700; font-size: 13.5px; } .hst small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .hit { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.45; } .hit b { color: var(--muted); font-weight: 600; } .hit small { color: var(--muted); font-size: 11.5px; }
+  .hit .t-common { color: var(--common); } .hit .t-uncommon { color: var(--uncommon); } .hit .t-rare { color: var(--rare); } .hit .t-epic { color: var(--epic); } .hit .t-legendary { color: var(--legendary); } .hit .t-mythic { color: var(--mythic); }
+  .askbox:has(.hlist) { width: min(560px, 94vw); }
+  .offerbox { width: min(680px, 94vw); max-height: 92vh; overflow-y: auto; position: relative; padding-top: 18px; }
+  .offerbox h3 { padding-right: 30px; font-size: 20px; }
+  .offerbox .tcard { width: 100% !important; margin: 10px 0 4px; }
+  .offerbox .mclose { position: absolute; top: 10px; right: 12px; }
+  .offerfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+  .offerwrap .askbox { transform: scale(.92); transition: transform .3s cubic-bezier(.2, 1.2, .4, 1); } .offerwrap.open .askbox { transform: none; }
+  .offerbox .tcard { text-align: left; } .offerbox .tcard .th { display: none; }
 
 </style>
 </head>
@@ -1019,6 +1037,7 @@
         <button class="btn-gold sm" id="ttrade" type="button">&#8644; Trade</button>
         <button class="tmore" id="tmore" type="button" aria-label="More">&#8942;</button>
         <div class="menu hidden" id="tmenu">
+          <button type="button" id="thist">Trade history</button>
           <button type="button" id="tvault">Open their vault</button>
           <button type="button" id="tblock">Block</button>
           <button type="button" id="treport">Report</button>
@@ -2559,6 +2578,7 @@ function askBox(o) {                                    // the site's own yes/no
     w.querySelector("h3").textContent = o.title || "Are you sure?";
     w.querySelector(".asktxt").innerHTML = o.html || "";
     w.querySelector(".askno").textContent = o.no || "No";
+    if (o.no === null) w.querySelector(".askno").remove();
     w.querySelector(".askyes").textContent = o.yes || "Yes";
     if (o.danger) w.querySelector(".askyes").classList.add("danger");
     document.body.appendChild(w);
@@ -2566,7 +2586,7 @@ function askBox(o) {                                    // the site's own yes/no
     const done = v => { w.classList.remove("open"); document.removeEventListener("keydown", key); setTimeout(() => w.remove(), 200); res(v); };
     const key = e => { if (e.key === "Escape") done(false); };
     document.addEventListener("keydown", key);
-    w.querySelector(".askno").onclick = () => done(false);
+    if (w.querySelector(".askno")) w.querySelector(".askno").onclick = () => done(false);
     w.querySelector(".askyes").onclick = () => done(o.input ? w.querySelector("textarea").value.trim() : true);
     w.onclick = e => { if (e.target === w) done(false); };
     setTimeout(() => (o.input ? w.querySelector("textarea") : w.querySelector(".askyes")).focus(), 60);
@@ -3117,7 +3137,32 @@ function startInbox() {
   missedTradeNews();
 }
 /* ---------- big banner at the top: trade accepted / declined / new offer ---------- */
+// pop-ups wait until this tab is the one you're looking at
+const WAIT_VISIBLE = [];
+function whenVisible(fn) { if (!document.hidden) fn(); else WAIT_VISIBLE.push(fn); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => WAIT_VISIBLE.splice(0).forEach(f => { try { f(); } catch (e) {} }), 350); });
+// a new trade offer: the whole offer in the middle of the screen, with Accept / Decline right there
+function offerPopup(t) {
+  const old = document.querySelector('.offerwrap[data-id="' + t.id + '"]'); if (old) return;
+  if (t.status !== "pending" || tradeExpired(t)) return;
+  const w = document.createElement("div"); w.className = "askwrap offerwrap"; w.dataset.id = t.id;
+  const box = document.createElement("div"); box.className = "askbox offerbox"; box.setAttribute("role", "alertdialog");
+  const p = PROF[t.from_user] || {};
+  box.innerHTML = '<button type="button" class="mclose" aria-label="Close">&times;</button><h3>\u21c4 ' + esc(p.username || "Someone") + " sent you a trade offer</h3>";
+  const card = tradeCard(t); box.appendChild(card);
+  const foot = document.createElement("div"); foot.className = "offerfoot";
+  foot.innerHTML = '<button type="button" class="btn-ghost sm ochat">Open chat</button><button type="button" class="linkbtn olater">Decide later</button>';
+  box.appendChild(foot); w.appendChild(box); document.body.appendChild(w);
+  box.querySelectorAll("img[data-n]").forEach(im => setIcon(im, im.dataset.n));
+  const close = () => { w.classList.remove("open"); setTimeout(() => w.remove(), 250); };
+  w._close = close;
+  box.querySelector(".mclose").onclick = close; foot.querySelector(".olater").onclick = close;
+  foot.querySelector(".ochat").onclick = () => { close(); openThread(t.from_user, true); };
+  w.onclick = e => { if (e.target === w) close(); };
+  requestAnimationFrame(() => w.classList.add("open"));
+}
 function tradeBanner(kind, title, sub, other) {
+  if (document.hidden) { whenVisible(() => tradeBanner(kind, title, sub, other)); return; }
   let w = $("tradebanner");
   if (!w) { w = document.createElement("div"); w.id = "tradebanner"; document.body.appendChild(w); }
   const icon = { accepted: "\u2705", done: "\u2705", declined: "\u274c", cancelled: "\u274c", failed: "\u26a0\ufe0f", offer: "\u21c4", expired: "\u231b" }[kind] || "\u21c4";
@@ -3129,14 +3174,14 @@ function tradeBanner(kind, title, sub, other) {
   w.querySelector(".tbx").onclick = close;
   const v = w.querySelector(".tbview"); if (v) v.onclick = () => { close(); openThread(other, true); };
   requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add("open")));
-  clearTimeout(w._t); w._t = setTimeout(close, 9000);
+  clearTimeout(w._t); w._t = setTimeout(close, 5000);
   try { localStorage.setItem("tyd_tseen_" + ME.id, new Date().toISOString()); } catch (e) {}
 }
 async function tradeNews(t, ev) {
   if (!t || !ME) return;
   const mine = t.from_user === ME.id, other = mine ? t.to_user : t.from_user;
   await loadProfiles([other]); const o = esc((PROF[other] || {}).username || "Someone");
-  if (!mine && ev === "INSERT" && t.status === "pending") tradeBanner("offer", o + " sent you a trade offer", "Open it to see what they're offering.", other);
+  if (!mine && ev === "INSERT" && t.status === "pending") whenVisible(() => offerPopup(t));
   else if (!mine && ev === "UPDATE" && t.status === "cancelled") tradeBanner("cancelled", o + " cancelled their trade offer", "", other);
   else if (mine && t.status === "declined") tradeBanner("declined", "Trade declined by " + o, o + " said no to your trade offer.", other);
   else if (mine && t.status === "accepted") tradeBanner("accepted", "Trade accepted by " + o + "!", "The items swap in a moment.", other);
@@ -3254,7 +3299,7 @@ async function openThread(uid, push) {
   if (!ME) { needSignIn(); return; }
   await loadProfiles([uid]);
   const p = PROF[uid]; if (!p) { toast("Couldn't find that person", true); return; }
-  CUR_CHAT = uid; show("thread"); if (push) go({ chat: p.username });
+  CUR_CHAT = uid; THREAD_OPENED_AT = Date.now(); show("thread"); if (push) go({ chat: p.username });
   $("tpic").outerHTML = picHTML(p, "md").replace('class="avpic', 'id="tpic" class="avpic');
   $("tname").textContent = p.username;
   renderThreadStatus();
@@ -3279,6 +3324,7 @@ async function renderThread() {
   const [m, t] = await Promise.all([
     sb.from("messages").select("id,sender,recipient,body,created_at,read_at").in("sender", [ME.id, o]).in("recipient", [ME.id, o]).order("created_at", { ascending: true }).limit(300),
     sb.from("trades").select("*").in("from_user", [ME.id, o]).in("to_user", [ME.id, o]).order("created_at", { ascending: true }).limit(100)]);
+  const doneL = (t.data || []).filter(x => x.status === "done"); LATEST_DONE = doneL.length ? doneL[doneL.length - 1].id : null;
   const rows = (m.data || []).map(x => ({ k: "m", at: x.created_at, x })).concat((t.data || []).filter(x => !tradeGone(x)).map(x => ({ k: "t", at: x.created_at, x }))).sort((a, b) => a.at < b.at ? -1 : 1);
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   box.innerHTML = rows.length ? "" : '<div class="empty">Say hi to ' + esc(PROF[o].username) + "!</div>";
@@ -3318,7 +3364,9 @@ function tradeSeen(x, mark) {                      // when this person first saw
   }
   return m[x.id] || 0;
 }
-const tradeGone = x => { if (!tradeEnd(x) || x.status === "done") return false; const t = tradeSeen(x); return t && Date.now() - t > TRADE_GONE_MS; };
+let THREAD_OPENED_AT = 0, LATEST_DONE = null;          // the last finished trade shows for 5 s each time you open the chat, as a reminder
+const reminderOn = x => x.status === "done" && x.id === LATEST_DONE && Date.now() - THREAD_OPENED_AT < TRADE_GONE_MS;
+const tradeGone = x => { if (!tradeEnd(x)) return false; const t = tradeSeen(x); return t && Date.now() - t > TRADE_GONE_MS && !reminderOn(x); };
 setInterval(() => {
   const due = [...document.querySelectorAll("#msgs .tcard[data-gone]")].filter(c => Date.now() > +c.dataset.gone && !c.classList.contains("fading"));
   if (!due.length) return;
@@ -3352,7 +3400,7 @@ function tradeCard(x) {
   if (seenAt) d.dataset.gone = seenAt + TRADE_GONE_MS;
   if (x.status === "done" && seenAt && Date.now() - seenAt > TRADE_GONE_MS) {
     const nm = l => (l || []).map(([n, c]) => esc(n) + (c > 1 ? " \u00d7" + c : "")).join(", ") || "nothing";
-    d.className = "tcard tmini st-done"; delete d.dataset.gone;          // the short line stays put (no fade loop)
+    d.className = "tcard tmini st-done"; d.dataset.gone = THREAD_OPENED_AT + TRADE_GONE_MS;
     d.innerHTML = "\u2705 Trade complete: " + (mineOffer ? "you gave " : "you got ") + nm(x.offer) + (mineOffer ? " for " : " for your ") + nm(x.want);
     return d;
   }
@@ -3383,7 +3431,9 @@ function tradeCard(x) {
         else { const o = esc((PROF[mineOffer ? x.to_user : x.from_user] || {}).username || "them");
           tradeBanner(st, st === "accepted" ? "Trade complete!" : st === "declined" ? "Trade declined" : "Offer cancelled",
             st === "accepted" ? "You traded with " + o + ". The items are in both vaults now." : st === "declined" ? "You declined " + o + "'s trade. They've been told." : "Your offer to " + o + " was cancelled.", null); }
-        renderThread(); countUnread(); if (!error && st === "accepted" && typeof refresh === "function") refresh(); }; row.appendChild(b); };
+        if (CUR_CHAT && !$("thread").classList.contains("hidden")) renderThread(); else if (!$("inbox").classList.contains("hidden")) renderInbox();
+        countUnread(); if (!error && st === "accepted" && typeof refresh === "function") refresh();
+        const pop = b.closest(".offerwrap"); if (pop) pop._close(); }; row.appendChild(b); };
     if (mineOffer) btn("Cancel offer", "btn-ghost sm", "cancelled");
     else { if (!miss) btn("Accept", "btn-gold sm", "accepted"); btn("Decline", "btn-ghost sm", "declined"); }
     d.appendChild(row);
@@ -3401,6 +3451,25 @@ $("compose").addEventListener("submit", async e => {
 $("tback").onclick = () => openInbox(true);
 $("ttrade").onclick = () => openTrade(PROF[CUR_CHAT]);
 $("tmore").onclick = e => { e.stopPropagation(); $("tmenu").classList.toggle("hidden"); };
+$("thist").onclick = async () => {
+  closeMenus(); const p = PROF[CUR_CHAT]; if (!p) return;
+  const { data, error } = await sb.from("trades").select("*").in("from_user", [ME.id, p.id]).in("to_user", [ME.id, p.id]).order("created_at", { ascending: false }).limit(200);
+  if (error) { toast(nice(error), true); return; }
+  const nm = l => (l || []).map(([n, c]) => '<span class="t-' + tierOf(n) + '">' + esc(n) + (c > 1 ? " \u00d7" + c : "") + "</span>").join(", ") || "<i>nothing</i>";
+  const st = { done: ["\u2705", "Traded"], declined: ["\u274c", "Declined"], cancelled: ["\u2716", "Cancelled"], failed: ["\u26a0\ufe0f", "Didn't go through"],
+    pending: ["\u23f3", "Waiting"], accepted: ["\u2705", "Accepted"] };
+  const rowsH = (data || []).map(x => {
+    const mine = x.from_user === ME.id, s_ = tradeExpired(x) ? ["\u231b", "Ran out of time"] : (st[x.status] || ["", x.status]);
+    const when = new Date(x.updated_at || x.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const gave = mine ? x.offer : x.want, got = mine ? x.want : x.offer;
+    return '<div class="hrow h-' + (tradeExpired(x) ? "expired" : x.status) + '"><div class="hst">' + s_[0] + " " + s_[1] + "<small>" + when + "</small></div>" +
+      '<div class="hit"><div><b>You give</b> ' + nm(gave) + "</div><div><b>You get</b> " + nm(got) + "</div>" +
+      "<small>" + (mine ? "You offered" : esc(p.username) + " offered") + "</small></div></div>";
+  }).join("");
+  const done = (data || []).filter(x => x.status === "done").length;
+  askBox({ title: "Trade history with " + p.username, html: '<div class="hsum">' + done + " completed trade" + (done === 1 ? "" : "s") + " \u00b7 " + (data || []).length + " offers in total</div>" +
+    '<div class="hlist">' + (rowsH || '<div class="empty">No trades with ' + esc(p.username) + " yet.</div>") + "</div>", yes: "Close", no: null });
+};
 $("tvault").onclick = () => { const p = PROF[CUR_CHAT]; const v = p && DATA.players[p.tiktok_key]; if (v) openVault(v, true); };
 $("tblock").onclick = async () => {
   const p = PROF[CUR_CHAT]; closeMenus();
