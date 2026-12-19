@@ -173,7 +173,14 @@
   .odds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .odds span { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; border: 1px solid var(--line); background: rgba(0,0,0,.25); }
   .chip small { font-weight: 600; color: var(--muted); margin-left: 4px; }
-  .recent { max-width: 620px; margin: 34px auto 0; }
+  .boards { max-width: 1080px; margin: 34px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; padding: 0 12px; }
+  @media (max-width: 860px) { .boards { grid-template-columns: 1fr; gap: 34px; } }
+  .recent { min-width: 0; }
+  .rscroll { max-height: 352px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+  .more-btn { display: block; margin: 10px auto 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--gold2); background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+  .more-btn:hover { border-color: var(--gold); }
+  .more-btn i { display: inline-block; font-style: normal; margin-left: 6px; transition: transform .2s; }
+  .more-btn.open i { transform: rotate(180deg); }
   .recent h2 { font-family: Cinzel, Georgia, serif; font-size: 18px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold2); margin: 0 0 12px; font-weight: 700; text-align: center; }
   .rlist { display: grid; gap: 7px; }
   .rrow { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--text);
@@ -193,7 +200,7 @@
   .crow .cn { text-align: right; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
   .t-mythic { --tcol: var(--mythic); } .t-legendary { --tcol: var(--legendary); } .t-epic { --tcol: var(--epic); }
   .t-rare { --tcol: var(--rare); } .t-uncommon { --tcol: var(--uncommon); } .t-common { --tcol: var(--common); }
-  .top10 { max-width: 620px; margin: 40px auto 0; }
+  .top10 { min-width: 0; }
   .top10 h2 { font-family: Cinzel, Georgia, serif; font-size: 18px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold2); margin: 0 0 12px; font-weight: 700; text-align: center; }
   .tlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .trow { display: grid; grid-template-columns: 34px 44px 1fr auto; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--text);
@@ -1261,6 +1268,44 @@
   .support .fl textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(246, 196, 83, .18); }
   .supok { text-align: center; padding: 10px 0; } .supok .big { font-size: 46px; }
 
+  /* ================= BIGGER TOP BAR ================= */
+  @media (min-width: 901px) {
+    .topnav { padding-top: 14px; padding-bottom: 14px; }
+    .tn-in { gap: 8px; }
+    .tb-ic { font-size: 32px; }
+    .tb-t { font-size: 19px; }
+    .nbtn { font-size: 17px; padding: 12px 18px; border-radius: 14px; gap: 9px; }
+    .nbtn .ni { font-size: 22px; }
+    .nbtn .car { font-size: 12px; }
+    .newtag { font-size: 10px; padding: 3px 6px; }
+    .nfind { flex: 0 1 280px; }
+    .nfind input { height: 46px; font-size: 16px; padding-left: 40px; border-radius: 999px; }
+    .nfind .nfi { font-size: 18px; }
+    .avbtn { font-size: 16px; padding: 4px 16px 4px 4px; max-width: 230px; }
+    .avbtn .stand, .avbtn img, .avbtn .avpic { width: 40px; height: 40px; }
+    .nburger { width: 46px; height: 44px; }
+    .nres { top: 60px; }
+  }
+
+  /* ================= FREE VAULT, BIG AT THE TOP ================= */
+  .dailytop { max-width: 1080px; margin: 0 auto 18px; padding: 0 12px; }
+  .dailytop .daily { max-width: none; margin: 0; padding: 20px 24px; gap: 18px; border-radius: 22px; border-width: 2px;
+    box-shadow: 0 0 34px rgba(246, 196, 83, .22), inset 0 0 40px rgba(246, 196, 83, .06); animation: dailyglow 3s ease-in-out infinite; }
+  @keyframes dailyglow { 50% { box-shadow: 0 0 48px rgba(246, 196, 83, .4), inset 0 0 40px rgba(246, 196, 83, .08); } }
+  .dailytop .daily .dg { font-size: 52px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+  .dailytop .daily .dt b { font: 900 24px Cinzel, Georgia, serif; letter-spacing: .04em; }
+  .dailytop .daily .dsub { font-size: 16px; color: var(--text); margin-top: 3px; }
+  .dailytop .daily .db .btn-gold { font-size: 18px; padding: 14px 26px; border-radius: 14px; }
+  .dailytop .daily .dcred { font-size: 15px; }
+  @media (max-width: 560px) { .dailytop .daily { padding: 16px; gap: 12px; } .dailytop .daily .dg { font-size: 40px; } .dailytop .daily .dt b { font-size: 19px; } .dailytop .daily .db .btn-gold { font-size: 16px; padding: 12px 18px; } }
+  @media (min-width: 901px) {
+    .tn-in { max-width: 1280px; }
+    .nfind { flex: 1 1 200px; min-width: 170px; max-width: 300px; }
+    .nme, .nme .btn-gold, #navsignin { white-space: nowrap; }
+    .nbtn { padding: 12px 14px; }
+  }
+  @media (min-width: 901px) and (max-width: 1180px) { .nbtn { font-size: 15.5px; padding: 11px 11px; } .tb-t { font-size: 16px; } }
+
 </style>
 </head>
 <body>
@@ -1355,14 +1400,18 @@
     <div class="stage"></div>
     <div class="tap-hint" id="taphint">Tap a name to open their vault</div>
 
+    <div class="boards">
     <div class="recent hidden" id="recentwrap">
       <h2>Recent Pulls</h2>
       <div class="rlist" id="recent"></div>
+      <button type="button" class="more-btn hidden" id="recentmore" onclick="toggleRecent()">Show more<i>&#9660;</i></button>
     </div>
 
     <div class="top10" id="top10wrap">
-      <h2>Top 10</h2>
+      <h2 id="toptitle">Top 5</h2>
       <ol class="tlist" id="top10"></ol>
+      <button type="button" class="more-btn hidden" id="topmore" onclick="toggleTop()">Show top 10<i>&#9660;</i></button>
+    </div>
     </div>
 
     <div class="findbox">
@@ -1940,7 +1989,7 @@ async function loadDB() {
     if (part.length < 1000) break;
   }
   let pulls = [];
-  try { pulls = await sbGet("pulls?select=name,item,tier,pulled_at&order=pulled_at.desc&limit=20"); } catch (e) {}
+  try { pulls = await sbGet("pulls?select=name,item,tier,pulled_at&order=pulled_at.desc&limit=40"); } catch (e) {}
   const players = {}; let upd = 0;
   for (const v of vaults) {
     players[v.key] = { name: v.name, items: Array.isArray(v.items) ? v.items : [], handle: v.handle || null };
@@ -2090,8 +2139,19 @@ function buildPodium() {
     pod.appendChild(spot);
   }
   $("taphint").classList.toggle("hidden", !RANKED.length);
+  buildTop();
+  buildRecent();
+}
+let TOP_N = 5, RECENT_OPEN = false;
+function toggleTop() { TOP_N = TOP_N === 5 ? 10 : TOP_N === 10 ? 20 : 5; buildTop(); }
+function toggleRecent() { RECENT_OPEN = !RECENT_OPEN; buildRecent(); }
+function buildTop() {
   const ol = $("top10"); ol.innerHTML = "";
-  RANKED.slice(0, 10).forEach((x, i) => {
+  $("toptitle").textContent = "Top " + TOP_N;
+  const mb = $("topmore"); mb.classList.toggle("hidden", RANKED.length <= 5);
+  mb.classList.toggle("open", TOP_N === 20);
+  mb.innerHTML = (TOP_N === 5 ? "Show top 10" : TOP_N === 10 ? "Show top 20" : "Show top 5") + "<i>&#9660;</i>";
+  RANKED.slice(0, TOP_N).forEach((x, i) => {
     const li = document.createElement("li");
     const b = document.createElement("button"); b.type = "button"; b.className = "trow r" + (i + 1);
     b.innerHTML = '<span class="rk">' + (i + 1) + '</span><img alt=""><span class="tn"></span><span class="tv"><b>' + fmt(x.s.total) + "</b> Tydraters</span>";
@@ -2101,7 +2161,6 @@ function buildPodium() {
     li.appendChild(b); ol.appendChild(li);
   });
   $("top10wrap").classList.toggle("hidden", !RANKED.length);
-  buildRecent();
 }
 function ago(t) {
   const s = Math.max(0, Date.now() / 1000 - t);
@@ -2111,8 +2170,13 @@ function ago(t) {
   return Math.round(s / 86400) + "d ago";
 }
 function buildRecent() {
-  const list = (DATA.recent || []).slice(0, 8);
+  const all = DATA.recent || [];
+  const list = RECENT_OPEN ? all : all.slice(0, 5);
   const box = $("recent"); box.innerHTML = "";
+  box.classList.toggle("rscroll", RECENT_OPEN);
+  const mb = $("recentmore"); mb.classList.toggle("hidden", all.length <= 5);
+  mb.classList.toggle("open", RECENT_OPEN);
+  mb.innerHTML = (RECENT_OPEN ? "Show less" : "Show more") + "<i>&#9660;</i>";
   for (const r of list) {
     const t = tierOf(r.item);
     const b = document.createElement("button"); b.type = "button"; b.className = "rrow t-" + t;
@@ -4270,7 +4334,7 @@ function renderDailyCard(box) {
 }
 function renderDailyHome() {
   let w = $("dailyhome");
-  if (!w) { w = document.createElement("div"); w.id = "dailyhome"; $("home").querySelector(".allbtn-wrap").after(w); }
+  if (!w) { w = document.createElement("div"); w.id = "dailyhome"; w.className = "dailytop"; $("home").prepend(w); }
   renderDailyCard(w);
 }
 const VAULT_INSIDE = { x: 240 / 540, y: 285 / 540 };
@@ -4889,9 +4953,9 @@ function heroCaps(h) {
 function battleRow(r) {
   const o = HMAP[(r.opponent || {}).hero] || { name: "a hero", rarity: "common" }, won = r.winner === 0;
   return '<div class="hrow2 r-' + o.rarity + '"><span class="hres ' + (won ? "w" : "l") + '">' + (won ? "W" : "L") + "</span>" + heroArt(o) + '<span class="grow">vs ' + esc(o.name) +
-    " <small>Lv " + ((r.opponent || {}).level || "?") + "</small></span><small>+" + (r.xp || 0) + " XP &middot; " + ago(r.created_at) + "</small></div>";
+    " <small>Lv " + ((r.opponent || {}).level || "?") + "</small></span><small>+" + (r.xp || 0) + " XP &middot; " + agoISO(r.created_at) + "</small></div>";
 }
-function ago(t) { const s = (Date.now() - Date.parse(t)) / 1000; return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d"; }
+function agoISO(t) { const s = (Date.now() - Date.parse(t)) / 1000; return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d"; }
 
 /* ---------- Hero Shop ---------- */
 function renderShop() {
