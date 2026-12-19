@@ -506,8 +506,11 @@
   .ttot { font-size: 12px; color: var(--muted); margin-top: 2px; } .ttot b { color: #ffd24a; }
   .tr.t-mythic { color: var(--mythic); } .tr.t-legendary { color: var(--legendary); } .tr.t-epic { color: var(--epic); }
   .tr.t-rare { color: var(--rare); } .tr.t-uncommon { color: var(--uncommon); } .tr.t-common { color: var(--common); }
-  .tst { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
-  .tcard.st-done { border-color: rgba(46, 230, 107, .5); } .tcard.st-declined, .tcard.st-cancelled, .tcard.st-failed { opacity: .7; border-color: var(--line); }
+  .tst { color: var(--muted); font-size: 14px; font-weight: 700; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.05); }
+  .st-declined .tst, .st-cancelled .tst { color: #ff8080; background: rgba(255,80,80,.14); }
+  .st-accepted .tst, .st-done .tst { color: #5fe08a; background: rgba(60,200,110,.14); }
+  .st-failed .tst { color: #ffb84a; background: rgba(255,170,60,.14); }
+  .tcard.st-done { border-color: rgba(46, 230, 107, .5); } .tcard.st-declined, .tcard.st-cancelled { border-color: rgba(255, 90, 90, .55); } .tcard.st-failed { border-color: rgba(255, 170, 60, .5); } .tcard.st-accepted { border-color: rgba(46, 230, 107, .5); }
   .tbtns { display: flex; gap: 8px; margin-top: 10px; }
   .tbox { max-width: 760px; width: 96%; max-height: 90vh; overflow: auto; text-align: left; }
   .tbtitle { font-family: Cinzel, Georgia, serif; color: var(--gold2); margin: 0 0 4px; }
@@ -686,6 +689,35 @@
   .tbsend:disabled { opacity: .55; cursor: not-allowed; }
   .tbrow { cursor: pointer; } .tbrow.on { background: rgba(255,210,74,.12); outline: 1px solid rgba(255,210,74,.55); }
   .tbhint { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  #tradebanner { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); z-index: 9999; width: min(560px, calc(100vw - 24px));
+    transform: translate(-50%, -160%); transition: transform .45s cubic-bezier(.2, 1.2, .4, 1); display: flex; align-items: center; gap: 12px;
+    padding: 14px 14px 14px 16px; border-radius: 16px; background: #101a3a; border: 2px solid #ffd24a; box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+  #tradebanner.open { transform: translate(-50%, 0); }
+  #tradebanner.k-declined, #tradebanner.k-cancelled { border-color: #ff5a5a; background: #2a1020; }
+  #tradebanner.k-accepted, #tradebanner.k-done { border-color: #3fd07a; background: #0e2a22; }
+  #tradebanner.k-failed { border-color: #ffaa3c; }
+  .tbi { font-size: 30px; line-height: 1; }
+  .tbt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .tbt b { font-size: 19px; color: #fff; } .tbt span { font-size: 14px; color: #c8d0e6; }
+  .tbx { background: none; border: 0; color: #c8d0e6; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  /* bigger trade cards + chat on computers */
+  @media (min-width: 700px) {
+    .tcard { width: min(640px, 96%); padding: 18px 20px; border-width: 2px; }
+    .tcard .th { font-size: 18px; margin-bottom: 12px; }
+    .tcols small { font-size: 12.5px; }
+    .ti img { width: 42px; height: 42px; }
+    .tin b { font-size: 17px; } .tin .tr { font-size: 12.5px; } .tin i { font-size: 14px; }
+    .tarrow { font-size: 28px; }
+    .ttimer { font-size: 15px; } .ttimer b { font-size: 18px; }
+    .tst { font-size: 17px; padding: 10px 14px; }
+    .tbtns .sm { font-size: 17px; padding: 12px 26px; border-radius: 12px; }
+    .thead { padding: 14px 16px; }
+    .thead b, .thead .tname { font-size: 20px; }
+    .mbub { font-size: 16px; }
+  }
+  .tbtns .sm { min-height: 44px; font-size: 16px; padding: 10px 20px; }
+  .rtick { letter-spacing: -2px; margin-left: 4px; } .rtick.seen { color: #0b5cd6; font-weight: 800; }
+  .rseen { align-self: flex-end; font-size: 12px; color: var(--muted); margin: -2px 6px 4px 0; } .rseen.on { color: #6fb2ff; font-weight: 700; }
 
 </style>
 </head>
@@ -868,9 +900,9 @@
           <input id="au" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required placeholder="3-20 letters, numbers, _ or .">
           <small class="fhint hidden" id="auhint">Choose any username. This is the name people see on the site.</small>
         </label>
-        <label class="fl hidden" id="atkwrap">Your TikTok @username
-          <input id="atk" autocapitalize="none" spellcheck="false" maxlength="25" placeholder="e.g. tydration">
-          <small class="fhint">&#11088; Not sure? Open TikTok, tap <b>Profile</b>, and it's the name with the <b>@</b> at the top. This links your vault to you.</small>
+        <label class="fl hidden" id="atkwrap">Your TikTok name
+          <input id="atk" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="e.g. tydration or Poseidon of the Tydal Wave">
+          <small class="fhint">&#11088; Your TikTok <b>@username</b> or the name people see in chat. Spaces are fine. This links your vault to you.</small>
         </label>
         <label class="fl hidden" id="aemwrap">Email <span class="opt">(optional)</span>
           <input id="aem" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="you@example.com">
@@ -2721,7 +2753,7 @@ $("authform").addEventListener("submit", async e => {
   if (p.length < 6) { $("aerr").textContent = "Your password needs at least 6 characters."; return; }
   if (MODE === "up" && p !== $("ap2").value) { $("aerr").textContent = "The two passwords don't match."; return; }
   const tk = $("atk").value.trim().replace(/^@/, "");
-  if (MODE === "up" && !/^[A-Za-z0-9_.]{2,24}$/.test(tk)) { $("aerr").textContent = "Type your TikTok @username (the one after the @ on your profile)."; return; }
+  if (MODE === "up" && (tk.length < 2 || tk.length > 32)) { $("aerr").textContent = "Type your TikTok name (your @username or the name people see in chat)."; return; }
   if (MODE === "up" && $("aem").value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("aem").value.trim())) { $("aerr").textContent = "That email doesn't look right (or leave it empty)."; return; }
   const btn = $("asubmit"); btn.disabled = true; const old = btn.textContent; btn.textContent = "One moment...";
   try {
@@ -2877,7 +2909,7 @@ async function openLink(push, change) {
   }
   box.innerHTML =
     (LINK_NOTE ? '<p class="aerr">' + esc(LINK_NOTE) + "</p>" : "") +
-    '<form class="tkf" id="tkf"><input id="tkh" placeholder="your TikTok @username" autocapitalize="none" spellcheck="false" maxlength="25" aria-label="TikTok username">' +
+    '<form class="tkf" id="tkf"><input id="tkh" placeholder="TikTok @username or name (spaces OK)" autocapitalize="none" spellcheck="false" maxlength="32" aria-label="TikTok username">' +
     '<button class="btn-gold" type="submit">Link</button></form>' +
     '<small class="fhint">\u2b50 Open TikTok, tap <b>Profile</b>, and it\'s the name with the <b>@</b> at the top.</small>';
   $("tkf").onsubmit = async e => {
@@ -3070,16 +3102,54 @@ function startInbox() {
   if (!ME) { setBadge(0); return; }
   inboxCh = sb.channel("inbox-" + ME.id)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "recipient=eq." + ME.id }, pl => onLive(pl.new && pl.new.sender))
-    .on("postgres_changes", { event: "*", schema: "public", table: "trades", filter: "to_user=eq." + ME.id }, pl => onLive(pl.new && pl.new.from_user))
-    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "trades", filter: "from_user=eq." + ME.id }, pl => onLive(pl.new && pl.new.to_user))
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: "sender=eq." + ME.id }, pl => {   // they read your message
+      const o = pl.new && pl.new.recipient; if (CUR_CHAT && o === CUR_CHAT && !$("thread").classList.contains("hidden")) renderThread(); })
+    .on("postgres_changes", { event: "*", schema: "public", table: "trades", filter: "to_user=eq." + ME.id }, pl => { onLive(pl.new && pl.new.from_user, true); tradeNews(pl.new, pl.eventType); })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "trades", filter: "from_user=eq." + ME.id }, pl => { onLive(pl.new && pl.new.to_user, true); tradeNews(pl.new, "UPDATE"); })
     .subscribe();
   countUnread();
+  missedTradeNews();
 }
-function onLive(other) {
+/* ---------- big banner at the top: trade accepted / declined / new offer ---------- */
+function tradeBanner(kind, title, sub, other) {
+  let w = $("tradebanner");
+  if (!w) { w = document.createElement("div"); w.id = "tradebanner"; document.body.appendChild(w); }
+  const icon = { accepted: "\u2705", done: "\u2705", declined: "\u274c", cancelled: "\u274c", failed: "\u26a0\ufe0f", offer: "\u21c4", expired: "\u231b" }[kind] || "\u21c4";
+  w.className = "tbanner k-" + kind;
+  w.innerHTML = '<div class="tbi">' + icon + '</div><div class="tbt"><b>' + title + '</b><span>' + sub + '</span></div>' +
+    (other && !(CUR_CHAT === other && !$("thread").classList.contains("hidden")) ? '<button type="button" class="btn-gold sm tbview">View</button>' : "") +
+    '<button type="button" class="tbx" aria-label="Close">&times;</button>';
+  const close = () => w.classList.remove("open");
+  w.querySelector(".tbx").onclick = close;
+  const v = w.querySelector(".tbview"); if (v) v.onclick = () => { close(); openThread(other, true); };
+  requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add("open")));
+  clearTimeout(w._t); w._t = setTimeout(close, 9000);
+  try { localStorage.setItem("tyd_tseen_" + ME.id, new Date().toISOString()); } catch (e) {}
+}
+async function tradeNews(t, ev) {
+  if (!t || !ME) return;
+  const mine = t.from_user === ME.id, other = mine ? t.to_user : t.from_user;
+  await loadProfiles([other]); const o = esc((PROF[other] || {}).username || "Someone");
+  if (!mine && ev === "INSERT" && t.status === "pending") tradeBanner("offer", o + " sent you a trade offer", "Open it to see what they're offering.", other);
+  else if (!mine && ev === "UPDATE" && t.status === "cancelled") tradeBanner("cancelled", o + " cancelled their trade offer", "", other);
+  else if (mine && t.status === "declined") tradeBanner("declined", "Trade declined by " + o, o + " said no to your trade offer.", other);
+  else if (mine && t.status === "accepted") tradeBanner("accepted", "Trade accepted by " + o + "!", "The items swap in a moment.", other);
+  else if (t.status === "done") tradeBanner("done", "Trade complete!", "Your trade with " + o + " went through. Check your vault.", other);
+  else if (t.status === "failed") tradeBanner("failed", "Trade with " + o + " couldn't complete", esc(t.result || "Someone didn't have the items anymore."), other);
+}
+async function missedTradeNews() {                       // answers to your offers that came in while you were away
+  let since = null; try { since = localStorage.getItem("tyd_tseen_" + ME.id); } catch (e) {}
+  if (!since) { try { localStorage.setItem("tyd_tseen_" + ME.id, new Date().toISOString()); } catch (e) {} return; }
+  const { data } = await sb.from("trades").select("*").eq("from_user", ME.id).in("status", ["declined", "accepted", "done", "failed"]).gt("updated_at", since).order("updated_at", { ascending: false }).limit(10);
+  if (!data || !data.length) return;
+  if (data.length === 1) tradeNews(data[0], "UPDATE");
+  else tradeBanner("offer", data.length + " of your trade offers got answers", "Open your Inbox to see them.", null);
+}
+function onLive(other, quiet) {
   countUnread();
   if (CUR_CHAT && other === CUR_CHAT && !$("thread").classList.contains("hidden")) renderThread();
   else if (!$("inbox").classList.contains("hidden")) renderInbox();
-  else if (other) loadProfiles([other]).then(() => toast("New message from " + ((PROF[other] || {}).username || "someone")));
+  else if (other && !quiet) loadProfiles([other]).then(() => toast("New message from " + ((PROF[other] || {}).username || "someone")));
 }
 setInterval(() => { if (ME) countUnread(); }, 30000);
 async function countUnread() {
@@ -3206,12 +3276,19 @@ async function renderThread() {
   const rows = (m.data || []).map(x => ({ k: "m", at: x.created_at, x })).concat((t.data || []).map(x => ({ k: "t", at: x.created_at, x }))).sort((a, b) => a.at < b.at ? -1 : 1);
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   box.innerHTML = rows.length ? "" : '<div class="empty">Say hi to ' + esc(PROF[o].username) + "!</div>";
+  const lastMine = rows.filter(r => r.k === "m" && r.x.sender === ME.id).pop();
   for (const r of rows) {
     if (r.k === "m") {
-      const d = document.createElement("div"); d.className = "mbub " + (r.x.sender === ME.id ? "me" : "them");
+      const mineM = r.x.sender === ME.id;
+      const d = document.createElement("div"); d.className = "mbub " + (mineM ? "me" : "them");
       d.textContent = r.x.body;
-      const s = document.createElement("small"); s.textContent = new Date(r.x.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); d.appendChild(s);
+      const s = document.createElement("small"); s.textContent = new Date(r.x.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      if (mineM) { const tk = document.createElement("span"); tk.className = "rtick" + (r.x.read_at ? " seen" : ""); tk.textContent = r.x.read_at ? " \u2713\u2713" : " \u2713"; s.appendChild(tk); }
+      d.appendChild(s);
       box.appendChild(d);
+      if (r === lastMine) { const rs = document.createElement("div"); rs.className = "rseen" + (r.x.read_at ? " on" : "");
+        rs.textContent = r.x.read_at ? "Seen " + new Date(r.x.read_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Sent";
+        box.appendChild(rs); }
     } else box.appendChild(tradeCard(r.x));
   }
   box.querySelectorAll("img[data-n]").forEach(im => setIcon(im, im.dataset.n));
@@ -3235,7 +3312,11 @@ function tradeCard(x) {
   const mineOffer = x.from_user === ME.id;
   const d = document.createElement("div"); d.className = "tcard st-" + x.status + (mineOffer ? " me" : "");
   const who = mineOffer ? "You offered" : esc((PROF[x.from_user] || {}).username || "They") + " offered";
-  const label = { pending: "Waiting for an answer", accepted: "Accepted - swapping on the next sync", declined: "Declined", cancelled: "Cancelled",
+  const oth = esc((PROF[mineOffer ? x.to_user : x.from_user] || {}).username || "them");
+  const label = { pending: "\u23f3 Waiting for an answer",
+    accepted: mineOffer ? "\u2705 Accepted by " + oth + " - swapping now" : "\u2705 You accepted - swapping now",
+    declined: mineOffer ? "\u274c Trade declined by " + oth : "\u274c You declined this trade",
+    cancelled: mineOffer ? "You cancelled this offer" : "\u274c Cancelled by " + oth,
     done: "\u2705 Trade complete", failed: "\u26a0\ufe0f Couldn't complete", expired: "\u231b Offer ran out of time" }[x.status] || x.status;
   const timer = x.status === "pending" && x.expires_at ? '<div class="ttimer" data-exp="' + new Date(x.expires_at).getTime() + '">\u23f3 ' +
     (mineOffer ? "Your offer ends in " : "Offer ends in ") + '<b>' + timeLeft(new Date(x.expires_at).getTime() - Date.now()) + '</b></div>' : "";
@@ -3247,7 +3328,11 @@ function tradeCard(x) {
     const row = document.createElement("div"); row.className = "tbtns";
     const btn = (txt, cls, st) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt;
       b.onclick = async () => { b.disabled = true; const { error } = await sb.from("trades").update({ status: st, updated_at: new Date().toISOString() }).eq("id", x.id);
-        if (error) toast(nice(error), true); else toast(st === "accepted" ? "Accepted! The items swap in a moment." : "Done"); renderThread(); countUnread(); }; row.appendChild(b); };
+        if (error) toast(nice(error), true);
+        else { const o = esc((PROF[mineOffer ? x.to_user : x.from_user] || {}).username || "them");
+          tradeBanner(st, st === "accepted" ? "Trade accepted!" : st === "declined" ? "Trade declined" : "Offer cancelled",
+            st === "accepted" ? "You accepted " + o + "'s trade. The items swap in a moment." : st === "declined" ? "You declined " + o + "'s trade. They've been told." : "Your offer to " + o + " was cancelled.", null); }
+        renderThread(); countUnread(); }; row.appendChild(b); };
     if (mineOffer) btn("Cancel offer", "btn-ghost sm", "cancelled");
     else { btn("Accept", "btn-gold sm", "accepted"); btn("Decline", "btn-ghost sm", "declined"); }
     d.appendChild(row);
