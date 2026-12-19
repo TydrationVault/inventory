@@ -2973,6 +2973,15 @@ function startPresence() {
 
 /* ---------- inbox ---------- */
 let inboxCh = null, CUR_CHAT = null, UNREAD = 0;
+let liveDataCh = null, liveT = null;
+function startLiveData() {                               // Top 10, Recent Pulls and vaults update the moment anything changes
+  if (!sb || liveDataCh) return;
+  const kick = () => { clearTimeout(liveT); liveT = setTimeout(() => { try { refresh(); } catch (e) {} }, 400); };
+  liveDataCh = sb.channel("livedata")
+    .on("postgres_changes", { event: "*", schema: "public", table: "vaults" }, kick)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "pulls" }, kick)
+    .subscribe();
+}
 function startInbox() {
   if (!sb) return;
   if (inboxCh) { try { sb.removeChannel(inboxCh); } catch (e) {} inboxCh = null; }
@@ -3398,19 +3407,7 @@ goHome = function (push) { _goHome(push); show("home"); renderDailyHome(); };
 openVault = function (p, push, similar) { _openVault(p, push, similar); ACCT_IDS.forEach(k => $(k).classList.add("hidden")); markNav("result"); renderOwner(p); };
 openCatalog = function (push) { ACCT_IDS.forEach(k => $(k).classList.add("hidden")); _openCatalog(push); markNav("catalog"); };
 openHow = function (push) { ACCT_IDS.forEach(k => $(k).classList.add("hidden")); _openHow(push); markNav("howto"); };
-loadDB = async function () {
-  const d = await _loadDB();
-  if (sb) {
-    try {                                                // prizes from the site the vault program hasn't picked up yet
-      const r = await fetch(SB_URL + "/rest/v1/site_pulls?select=tiktok_key,tiktok_name,item,tier&applied=eq.false&limit=500", { headers: { apikey: SB_KEY }, cache: "no-store" });
-      if (r.ok) for (const x of await r.json()) {
-        const p = d.players[x.tiktok_key] = d.players[x.tiktok_key] || { name: x.tiktok_name || x.tiktok_key, items: [] };
-        p.items = p.items.concat([[x.item, x.tier, 1]]);
-      }
-    } catch (e) {}
-  }
-  return d;
-};
+loadDB = async function () { return await _loadDB(); };   // website prizes are put straight into the vaults by the database
 route = function () {
   const q = new URLSearchParams(location.search);
   if (q.get("paid")) { history.replaceState({}, "", location.pathname); afterPaid(); return; }
@@ -3444,7 +3441,7 @@ const NEEDS_ACCT = ["login", "forgot", "terms", "me", "myvault", "avatar", "link
   });
   await Promise.all([refreshMe(), loadLinkedProfiles()]);
   await loadClaimState();
-  renderNav(); startPresence(); startInbox();
+  renderNav(); startPresence(); startInbox(); startLiveData();
   const q = new URLSearchParams(location.search);
   if (RECOVERY && ME) openReset();
   else if (NEEDS_ACCT.some(k => q.get(k))) route();                // these pages needed to know who you are
