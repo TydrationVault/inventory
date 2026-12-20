@@ -2062,6 +2062,130 @@
   .supsafe { font-size: 13px; color: #ffe1bd; background: rgba(255, 154, 46, .1); border: 1px solid rgba(255, 154, 46, .35); padding: 8px 12px; border-radius: 10px; margin: 4px 0 10px; } #supcat { width: 100%; height: 44px; border-radius: 12px; background: #0d1a40; color: #fff; border: 1px solid var(--line); padding: 0 10px; font-size: 15px; }
   #vmeta, #vvalue { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; } .vpill { max-width: 100%; flex-wrap: wrap; justify-content: center; text-align: center; } @media (max-width: 560px) { .vpill { font-size: 13px; padding: 6px 12px; } }
   @media (max-width: 900px) { #topnav .tn-in .nfind { flex: 1 1 0; min-width: 0; max-width: none; } #topnav .nme .avbtn #navname { display: none; } }
+  .cfull { color: var(--muted); font-size: .8em; } .cbest { color: #7dffb8; }
+  /* hero shop: wishlist and savings, other versions */
+  .hcard .hwish { position: absolute; top: 8px; right: 8px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .2); background: rgba(8, 16, 42, .7); font-size: 18px; cursor: pointer; }
+  .hcard .hwish.on { border-color: #ff6b8a; background: rgba(255, 107, 138, .18); }
+  .hsave { width: 100%; } .hsave i { display: block; height: 7px; border-radius: 99px; background: linear-gradient(90deg, #3fc4ff, #7dffb8); max-width: 100%; }
+  .hsave { position: relative; height: auto; background: none; } .hsave::before { content: ""; display: block; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .1); margin-bottom: -7px; }
+  .hsave small { display: block; margin-top: 4px; color: #bfe9ff; font-size: 11.5px; }
+  .hvers { margin-top: 14px; } .hvers > b { display: block; margin-bottom: 8px; color: var(--gold2, #ffe7a3); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  .hvers > div { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .hver { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 84px; padding: 6px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); color: #fff; cursor: pointer; }
+  .hver .hart { width: 64px; --hs: 64px; } .hver.on { border-color: var(--gold, #f6c453); background: rgba(246, 196, 83, .14); } .hver small { font-size: 11px; }
+  .hdealp { text-align: center; color: #7dffb8; font-size: 14px; margin: 8px 0 0; }
+  .lkwhy { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: rgba(63, 196, 255, .1); border: 1px solid rgba(63, 196, 255, .35); margin: 0 0 14px; font-size: 14px; }
+  .lkwhy b { color: #bfe9ff; } .lkbtns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 12px 0; } .lkbtns a.btn-ghost { text-decoration: none; display: inline-flex; align-items: center; }
+  /* landing page (signed out) */
+  .landing { display: none; text-align: center; padding: clamp(18px, 4vh, 44px) 12px 10px; }
+  body.signedout .landing { display: block; } body.signedout #intro, body.signedout #dailyhome, body:not(.signedout) .landing { display: none !important; }
+  .ld-kick { font: 800 13px Inter, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #7cecff; }
+  .ld-title { margin: 8px 0 6px; font: 900 clamp(40px, 8.5vw, 86px)/1.02 Cinzel, Georgia, serif; color: #fff; text-shadow: 0 4px 0 rgba(0, 0, 0, .35), 0 0 30px rgba(246, 196, 83, .25); }
+  .ld-title span { background: linear-gradient(180deg, #fff2b8, #ffd24a 50%, #e09a17); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ld-sub { max-width: 560px; margin: 0 auto 18px; font: 500 clamp(16px, 2.2vw, 20px)/1.4 Inter, sans-serif; color: #dfe6ff; }
+  .ld-cta { min-width: min(88vw, 360px); min-height: 60px; font-size: clamp(18px, 2.6vw, 22px) !important; font-weight: 900; letter-spacing: .06em; border-radius: 16px; box-shadow: 0 10px 30px rgba(246, 196, 83, .35); }
+  .ld-links { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; font-size: 15px; } .ld-links .linkbtn { color: #c9d4f5; } .ld-links b { color: var(--gold2, #ffe7a3); }
+  .ld-art { display: flex; justify-content: center; align-items: flex-end; margin-top: 10px; } .ld-art img { width: min(30vw, 230px); height: auto; margin: 0 -2.5vw; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .5)); }
+  .ld-art img.mid { width: min(36vw, 280px); position: relative; z-index: 1; }
+  #atkwrap.hl { outline: 2px solid var(--gold, #f6c453); outline-offset: 6px; border-radius: 10px; }
+  /* returning players' dashboard */
+  .dash:empty { display: none; } .dash { max-width: 1100px; margin: 6px auto 18px; padding: 0 12px; }
+  .dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .dcard { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px; background: linear-gradient(90deg, rgba(246, 196, 83, .16), rgba(255, 255, 255, .03)); }
+  .dcard > b { font-size: 16px; } .dcard > span { color: #c9d4f5; font-size: 13.5px; } .dcard .btn-gold, .dcard .btn-ghost { align-self: flex-start; }
+  .dhero { --rc: var(--common); display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; background: linear-gradient(90deg, color-mix(in srgb, var(--rc) 32%, transparent), rgba(255, 255, 255, .03)); }
+  .dhero.r-uncommon { --rc: var(--uncommon); } .dhero.r-rare { --rc: var(--rare); } .dhero.r-epic { --rc: var(--epic); } .dhero.r-legendary { --rc: var(--legendary); } .dhero.r-mythic { --rc: var(--mythic); }
+  .dhero .dart .hart { width: 72px; --hs: 72px; } .dhero small { color: var(--muted); font-size: 11.5px; display: block; } .dhero b { display: block; } .dhero span { font-size: 13px; color: #dfe6ff; } .dhero .btn-gold { grid-column: 1 / 3; margin-top: 6px; }
+  .dsetup { background: linear-gradient(90deg, rgba(125, 255, 184, .2), rgba(255, 255, 255, .03)); } .dbtns { display: flex; gap: 12px; align-items: center; }
+  /* website tour */
+  .tdim { position: fixed; inset: 0; z-index: 300; }
+  .tspot { position: fixed; z-index: 301; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(3, 8, 24, .72), 0 0 0 3px #ffd24a, 0 0 24px #ffd24a; pointer-events: none; transition: all .25s; }
+  .tcard { position: fixed; z-index: 302; width: min(360px, calc(100vw - 20px)); padding: 16px; border-radius: 18px; background: linear-gradient(180deg, #14245a, #0a1433); border: 1px solid rgba(246, 196, 83, .6); box-shadow: 0 20px 50px rgba(0, 0, 0, .6); }
+  .tcard h4 { margin: 6px 0 4px; font: 900 20px Cinzel, Georgia, serif; color: #ffe9a6; } .tcard p { margin: 0 0 12px; font-size: 14.5px; color: #dfe6ff; }
+  .tprog { display: flex; gap: 4px; } .tprog i { flex: 1; height: 4px; border-radius: 9px; background: rgba(255, 255, 255, .15); } .tprog i.on { background: #ffd24a; }
+  .tbtns { display: flex; align-items: center; gap: 8px; } .tbtns span { flex: 1; } .tcard small { display: block; text-align: right; color: var(--muted); margin-top: 6px; font-size: 11.5px; }
+  .touring .topnav.tn-hide { transform: none !important; opacity: 1 !important; pointer-events: auto !important; }
+  /* iPhone: long menus scroll instead of running off the screen */
+  #navmenu, #moremenu { max-height: calc(100dvh - 90px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  @media (max-width: 900px) { .tn-links .ndrop .ddmenu { max-height: calc(100dvh - 190px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } }
+
+  /* ===== Update 19: landing order + How it works, bigger idle heroes on phones (signed out only) ===== */
+  .ld-tt { font-size: 14px !important; opacity: .9; } .ld-tt small { color: #9fb0d8; }
+  .ld-art img { animation: ldidle 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  .ld-art img:nth-child(1) { animation-delay: -1.3s; } .ld-art img:nth-child(3) { animation-delay: -2.6s; }
+  @keyframes ldidle { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.012); } }
+  @media (prefers-reduced-motion: reduce) { .ld-art img { animation: none; } }
+  .ld-howh { margin: 26px 0 16px; }
+  .ld-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; max-width: 900px; margin: 0 auto 8px; text-align: left; }
+  .ldh { position: relative; padding: 18px 14px 14px; border-radius: 16px; background: linear-gradient(180deg, rgba(246, 196, 83, .13), rgba(255, 255, 255, .03)); }
+  .ldh i { position: absolute; top: -12px; left: 14px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 900 13px Inter, sans-serif; font-style: normal; color: #1a1300; background: linear-gradient(180deg, #ffe08a, #e0a52b); }
+  .ldh .bi { font-size: 28px; } .ldh b { display: block; margin: 4px 0 3px; font: 900 15px Inter, sans-serif; letter-spacing: .06em; color: #ffe7a3; } .ldh span { font-size: 13.5px; color: #c9d4f5; line-height: 1.45; }
+  @media (max-width: 700px) {
+    body.signedout .ld-art { overflow: hidden; padding-top: 8px; margin-left: -12px; margin-right: -12px; }
+    body.signedout .ld-art img { width: 39vw; margin: 0 -8.5vw; }
+    body.signedout .ld-art img.mid { width: 47vw; }
+    .ld-how { grid-template-columns: 1fr; gap: 20px; max-width: 460px; }
+  }
+  /* free vaults that stack up */
+  .daily.fvs .fvcount { display: block; margin-top: 4px; font-size: 15px; color: #dfe6ff; } .daily.fvs .fvcount b { font: 900 18px Inter, sans-serif; color: #ffd24a; }
+  .fvbar { height: 8px; margin: 6px 0 4px; border-radius: 6px; background: rgba(255, 255, 255, .1); overflow: hidden; max-width: 340px; }
+  .fvbar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #e0a52b, #ffe08a); }
+  .daily.fvs.full .dsub { color: #ffd24a !important; } .daily.fvs.full .fvbar i { background: linear-gradient(90deg, #ff9a2e, #ffd24a); }
+  .fvclaim { font-weight: 900 !important; letter-spacing: .04em; white-space: nowrap; }
+  .daily.fvs .dsub { font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .dailytop .daily.fvs { flex-wrap: wrap; } .dailytop .daily.fvs .db { flex: 1 1 100%; } .dailytop .daily.fvs .fvclaim { width: 100%; } }
+  .dcard.dfull { background: linear-gradient(90deg, rgba(255, 154, 46, .25), rgba(255, 255, 255, .03)); }
+  /* tour: extra tips */
+  .tprog i.adv { opacity: .55; } .tprog i.adv.on { opacity: 1; }
+  .tadv { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 99px; font: 800 11px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #1a1300; background: #7cecff; }
+  .tcard small .linkbtn { font-size: 12.5px; color: #ffe7a3; }
+  .dailytop .daily.fvs .dsub b { font: inherit; font-weight: 800; letter-spacing: 0; }
+  .daily.fvs .dcred { flex-wrap: wrap; align-items: center; gap: 8px 12px; } .daily.fvs .dcred span { white-space: nowrap; }
+
+  /* ===== Redeem Code (Account settings) ===== */
+  .acard.redeem { margin-top: 16px; transition: box-shadow .4s; } .acard.redeem.hl { box-shadow: 0 0 0 3px rgba(246, 196, 83, .7), 0 0 40px rgba(246, 196, 83, .35); }
+  .rch { margin: 0 0 4px; font: 900 22px Cinzel, Georgia, serif; color: #ffe7a3; }
+  .rcform { display: flex; gap: 10px; margin: 10px 0 6px; }
+  .rcform input { flex: 1 1 auto; min-width: 0; padding: 14px 16px; border-radius: 14px; border: 2px solid rgba(246, 196, 83, .45); background: rgba(5, 12, 34, .7); color: #fff;
+    font: 800 18px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .rcform input:focus { outline: none; border-color: #ffd24a; box-shadow: 0 0 0 3px rgba(246, 196, 83, .25); }
+  .rcform input::placeholder { color: #6f7da6; letter-spacing: .12em; }
+  .rcform .btn-gold { flex: 0 0 auto; padding: 0 26px; font-size: 17px; font-weight: 900; border-radius: 14px; min-height: 52px; }
+  .rcmsg { min-height: 20px; font-size: 15px; font-weight: 600; color: #c9d4f5; } .rcmsg.bad { color: #ff8f8f; } .rcmsg.good { color: #7dfaa0; }
+  .rchist { display: flex; flex-direction: column; gap: 6px; }
+  .rcrow { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); font-size: 14px; }
+  .rcrow b { color: #ffe7a3; letter-spacing: .06em; } .rcrow span { color: #dfe6ff; } .rcrow small { color: #8e9cc4; white-space: nowrap; }
+  .rcnone { color: #8e9cc4; font-size: 14px; padding: 6px 0; }
+  .rchero { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 8px; text-align: center; } .rchero b { font: 900 22px Cinzel, Georgia, serif; color: #fff; }
+  .rchero.r-rare b { color: #8cc8ff; } .rchero small { color: #c9d4f5; } .rctag { padding: 2px 10px; border-radius: 99px; background: #5aaeff; color: #04122e; font-weight: 800; font-size: 12px; }
+  .rcother { margin-top: 6px; color: #dfe6ff; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 560px) { .rcform { flex-direction: column; } .rcform .btn-gold { width: 100%; } .rcrow { grid-template-columns: 1fr auto; } .rcrow span { grid-column: 1 / -1; grid-row: 2; } }
+
+  /* ===== admin: promo codes ===== */
+  .pmwrap { max-width: 900px; margin: 0 auto; }
+  .pmtop { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .pmform { margin: 0 0 18px; padding: 16px; border-radius: 16px; background: rgba(246, 196, 83, .08); border: 1px solid rgba(246, 196, 83, .3); }
+  .pmform h3 { margin: 0 0 10px; color: #ffe7a3; }
+  .pmform input, .pmform select { width: 100%; box-sizing: border-box; }
+  .pmform .fl small { display: block; color: #8e9cc4; font-size: 12px; margin-top: 2px; }
+  .pmgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+  .pmrow { display: grid; grid-template-columns: minmax(0, 1.2fr) 90px minmax(0, 1.6fr) 34px; gap: 8px; align-items: center; margin: 6px 0; }
+  .pmrow .pmh, .pmrow .pmr, .pmrow .pmi { grid-column: 3; grid-row: 1; } .pmrow .pmdel { grid-column: 4; grid-row: 1; font-size: 18px; }
+  .pmbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .pmlist { display: flex; flex-direction: column; gap: 12px; }
+  .pmcard { padding: 14px 16px; border-radius: 16px; background: linear-gradient(90deg, rgba(246, 196, 83, .12), rgba(255, 255, 255, .03)); border-left: 4px solid #6f7da6; }
+  .pmcard.st-on { border-left-color: #5fdc7d; } .pmcard.st-full, .pmcard.st-exp { border-left-color: #ff8f8f; } .pmcard.st-soon { border-left-color: #5aaeff; }
+  .pmhead { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pmcode { font: 900 22px Inter, sans-serif; letter-spacing: .1em; color: #ffe7a3; }
+  .pmst { padding: 3px 10px; border-radius: 99px; font: 800 12px Inter, sans-serif; letter-spacing: .08em; background: #39425f; color: #dfe6ff; }
+  .st-on .pmst { background: #5fdc7d; color: #052012; } .st-full .pmst, .st-exp .pmst { background: #ff8f8f; color: #2a0505; } .st-soon .pmst { background: #5aaeff; color: #04122e; }
+  .pmtitle { color: #c9d4f5; font-size: 14px; margin-top: 2px; } .pmrw { margin: 6px 0; font-weight: 700; color: #fff; }
+  .pmmeta, .pmnums { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: #9fb0d8; } .pmnums { margin-top: 4px; color: #dfe6ff; } .pmnums b { color: #ffd24a; }
+  .pmhist { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; } .pmhist h5 { margin: 8px 0 2px; color: #ffe7a3; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  @media (max-width: 640px) { .pmgrid { grid-template-columns: 1fr; } .pmrow { grid-template-columns: minmax(0, 1fr) 80px 30px; } .pmrow .pmh, .pmrow .pmr, .pmrow .pmi { grid-column: 1 / 3; grid-row: 2; } .pmrow .pmdel { grid-column: 3; } }
+  .pmform select, .pmform input[type=number] { min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(246, 196, 83, .35); background: rgba(5, 12, 34, .75); color: #fff; font: 600 15px Inter, sans-serif; }
+  .pmform select option { background: #0b1636; color: #fff; }
 
 </style>
 </head>
@@ -2119,6 +2243,7 @@
       <button class="avbtn morebtn hidden" id="navmore" type="button" aria-haspopup="menu" aria-label="More">&#8942;</button>
       <div class="menu hidden" id="moremenu" role="menu">
         <button type="button" data-go="login">&#128273; Sign in / Create account</button>
+        <button type="button" data-go="tour"><span>&#129517;</span>Website tour</button>
         <button type="button" data-go="start">&#128640; How to get started</button>
         <button type="button" data-go="support">&#128172; Contact support</button>
         <button type="button" data-go="terms">&#128220; Terms of Use</button>
@@ -2136,6 +2261,8 @@
         <button type="button" data-go="hshop"><span>&#128305;</span>Hero Shop</button>
         <div class="usec">Settings</div>
         <button type="button" data-go="avatar"><span>&#127912;</span>Edit avatar</button>
+        <button type="button" data-go="redeem"><span>&#127903;&#65039;</span>Redeem code</button>
+        <button type="button" data-go="promos" id="navpromos" class="hidden"><span>&#128737;&#65039;</span>Promo codes (admin)</button>
         <button type="button" data-go="terms"><span>&#128220;</span>Terms of Use</button>
         <div class="usec">Support</div>
         <button type="button" data-go="start"><span>&#128640;</span>How to get started</button>
@@ -2155,6 +2282,27 @@
 
   <!-- landing: leaderboard -->
   <section id="home">
+    <div class="landing" id="landing">
+      <div class="ld-kick">&#128305; TYdration Vault</div>
+      <h1 class="ld-title">Collect. Battle. <span>Ascend.</span></h1>
+      <p class="ld-sub">Claim your free hero, open your first vault, and enter the arena. Your adventure starts here.</p>
+      <button class="btn-gold ld-cta" id="ldstart" type="button">START PLAYING FREE</button>
+      <div class="ld-links">
+        <button class="linkbtn ld-tt" id="ldclaim" type="button">&#127909; Won something on TikTok LIVE? <b>Claim your prizes</b> <small>(optional)</small></button>
+      </div>
+      <div class="ld-art">
+        <img src="heropics/winston-god-of-the-four-winds.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp'}" alt="Bruce">
+      </div>
+      <h2 class="sechead ld-howh">How it works</h2>
+      <div class="ld-how">
+        <div class="ldh"><i>1</i><div class="bi">&#129464;</div><b>CLAIM YOUR HERO</b><span>Make a free account and a hero is yours to train and battle with.</span></div>
+        <div class="ldh"><i>2</i><div class="bi">&#127873;</div><b>OPEN YOUR VAULT</b><span>New accounts get a free vault, plus a free vault every 8 hours that stacks up while you're away.</span></div>
+        <div class="ldh"><i>3</i><div class="bi">&#9876;&#65039;</div><b>ENTER THE ARENA</b><span>Learn the moves in the Training Grounds, then battle for XP and level your hero up.</span></div>
+      </div>
+    </div>
+    <div class="dash" id="dash"></div>
     <div class="intro" id="intro">
       <div class="in-kick">&#10024; New on Tydration Vault &#10024;</div>
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
@@ -2326,9 +2474,9 @@
           <input id="au" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required placeholder="3-30 letters, numbers, spaces, _ or .">
           <small class="fhint hidden" id="auhint">Choose any username. This is the name people see on the site.</small>
         </label>
-        <label class="fl hidden" id="atkwrap">Your TikTok name
+        <label class="fl hidden" id="atkwrap">Your TikTok @username <small>(optional)</small>
           <input id="atk" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="e.g. tydration or Poseidon of the Tydal Wave">
-          <small class="fhint">&#11088; Your TikTok <b>@username</b> or the name people see in chat. Spaces are fine. This links your vault to you.</small>
+          <small class="fhint">&#11088; Only if you've won prizes on Tydration's TikTok LIVE or plan to. Use the name with the <b>@</b> on your TikTok profile. You can skip this and link it later.</small>
         </label>
         <label class="fl hidden" id="aemwrap">Email <span class="opt">(optional)</span>
           <input id="aem" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="you@example.com">
@@ -2392,13 +2540,38 @@
       </div>
     </div>
     <div class="acard mesettings" id="mesettings">
-      <button type="button" class="mes-head" id="meshead" aria-expanded="false"><span>&#9881;&#65039; Account settings</span><small>password reset email &middot; TikTok link</small><i>&#9660;</i></button>
+      <button type="button" class="mes-head" id="meshead" aria-expanded="false"><span>&#9881;&#65039; Account settings</span><small>password reset email &middot; TikTok link &middot; tutorial</small><i>&#9660;</i></button>
       <div class="mes-body hidden" id="mesbody">
         <div class="memail" id="memail"></div>
         <h4 class="lh">TikTok link</h4>
         <p class="anote" id="melinknote"></p>
         <button class="btn-ghost" id="melinkbtn" type="button">Link TikTok</button>
+        <h4 class="lh">Tutorial</h4>
+        <p class="anote">Take the website tour again any time. It doesn't change anything you own.</p>
+        <button class="btn-ghost" id="mereplay" type="button">&#129517; Replay Tutorial</button>
       </div>
+    </div>
+    <div class="acard redeem" id="redeemcard">
+      <h3 class="rch">&#127903;&#65039; Redeem Code</h3>
+      <p class="anote">Got a code from Tydration's Discord or LIVE? Type it here. Capitals don't matter.</p>
+      <form class="rcform" id="rcform" autocomplete="off" novalidate>
+        <label class="sr" for="rcode">Code</label>
+        <input id="rcode" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ENTER CODE" enterkeyhint="go">
+        <button class="btn-gold" id="rcbtn" type="submit">Redeem</button>
+      </form>
+      <div class="rcmsg" id="rcmsg" role="status" aria-live="polite"></div>
+      <h4 class="lh">Your redeemed codes</h4>
+      <div class="rchist" id="rchist"></div>
+    </div>
+  </section>
+
+  <section id="promos" class="hidden acct">
+    <div class="acard pmwrap">
+      <h2 class="ah">&#127903;&#65039; Promo codes</h2>
+      <p class="anote">Only you can see this page. New codes start <b>off</b>. Switch one on with <b>Activate now</b>.</p>
+      <div class="pmtop"><button class="btn-gold" id="pmnew" type="button">&#10133; New code</button><button class="btn-ghost" id="pmreload" type="button">&#8635; Refresh</button></div>
+      <form class="pmform hidden" id="pmform" novalidate></form>
+      <div class="pmlist" id="pmlist"></div>
     </div>
   </section>
 
@@ -4143,6 +4316,18 @@ const EMAIL_DOMAIN = "players.tydrationvault.com";      // usernames become user
 const USER_OK = u => /^[A-Za-z0-9_.](?:[A-Za-z0-9_. ]{1,28})[A-Za-z0-9_.]$/.test(u) && !/ {2}/.test(u);   // 3-30, spaces allowed
 const userEmail = u => u.toLowerCase().replace(/ /g, "_") + "@" + EMAIL_DOMAIN;
 const STORE = { unit: 1.99, packs: [[5, 8.99], [10, 16.99], [15, 24.99], [25, 39.99], [50, 74.99]], max: 100 };
+// the best price for any number of vaults: the cheapest mix of single vaults and packs (the checkout uses the same math)
+function bestVaultPrice(q) {
+  const P = [[1, Math.round(STORE.unit * 100)]].concat(STORE.packs.map(([n, p]) => [n, Math.round(p * 100)])), best = [{ c: 0, mix: {} }];
+  for (let n = 1; n <= q; n++) { let b = null;
+    for (const [s, c] of P) if (s <= n) { const t = best[n - s].c + c; if (!b || t < b.c) { const mix = Object.assign({}, best[n - s].mix); mix[s] = (mix[s] || 0) + 1; b = { c: t, mix }; } }
+    best[n] = b; }
+  let r = Object.assign({ n: q }, best[q]);
+  for (let n = q + 1; n <= STORE.max; n++) { let b = null;                          // never charge more for fewer vaults
+    for (const [s, c] of P) if (s <= n) { const t = best[n - s].c + c; if (!b || t < b.c) { const mix = Object.assign({}, best[n - s].mix); mix[s] = (mix[s] || 0) + 1; b = { c: t, mix }; } }
+    best[n] = b; if (b.c < r.c) r = { c: b.c, mix: r.mix, n: q, cheaperAt: n }; }
+  return r;
+}
 const PACK_TIERS = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];   // each price card glows like a prize rarity
 let STORE_MODE = "vault";
 const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
@@ -4367,7 +4552,7 @@ $("authform").addEventListener("submit", async e => {
   if (p.length < 6) { $("aerr").textContent = "Your password needs at least 6 characters."; return; }
   if (MODE === "up" && p !== $("ap2").value) { $("aerr").textContent = "The two passwords don't match."; return; }
   const tk = $("atk").value.trim().replace(/^@/, "");
-  if (MODE === "up" && (tk.length < 2 || tk.length > 32)) { $("aerr").textContent = "Type your TikTok name (your @username or the name people see in chat)."; return; }
+  if (MODE === "up" && tk && (tk.length < 2 || tk.length > 32)) { $("aerr").textContent = "That TikTok name looks too short or too long (or leave it empty and link it later)."; return; }
   if (MODE === "up" && $("aem").value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("aem").value.trim())) { $("aerr").textContent = "That email doesn't look right (or leave it empty)."; return; }
   const btn = $("asubmit"); btn.disabled = true; const old = btn.textContent; btn.textContent = "One moment...";
   try {
@@ -4381,11 +4566,11 @@ $("authform").addEventListener("submit", async e => {
       await refreshMe(); renderNav(); startPresence(); startInbox();
       const em = $("aem").value.trim();
       if (em) await saveRecoveryEmail(em, true);
-      const r = await claimTikTok(tk);
-      toast(r.ok ? "Welcome, " + u + "! Your vault is linked. Now make your avatar." : r.verify ? "Welcome, " + u + "! Make your avatar, then we'll link your vault." : "Welcome, " + u + "! Make your avatar.");
+      const r = tk ? await claimTikTok(tk) : { ok: false };          // TikTok is optional: you can link it any time
       if (r.verify) LINK_HANDLE = tk.replace(/^@/, "");
-      else if (!r.ok && r.reason) LINK_NOTE = r.reason;
-      openAvatar(true);
+      else if (tk && !r.ok && r.reason) LINK_NOTE = r.reason;
+      toast("Welcome, " + u + "!");
+      if (typeof onbStart === "function") onbStart(true); else openAvatar(true);
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password: p });
       if (error) throw error;
@@ -4485,15 +4670,17 @@ let meTick = null;
 function renderMeActs() {
   const box = $("meacts"); if (!box) return;
   if (meTick) { clearInterval(meTick); meTick = null; }
-  if (!ME.tiktok_key) {
+  if (!ME.tiktok_key && !FV) {
     box.innerHTML = actBtn("mealink", "gold", "&#128279;", "Link your TikTok", "Then your free vault, your items and your heroes all show up here");
     $("mealink").onclick = () => openLink(true); return;
   }
-  const left = LAST_CLAIM ? LAST_CLAIM + FREE_MS - Date.now() : 0;
-  box.innerHTML =
-    (left > 0 ? actBtn("mefree", "k-gold wait", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")
+  const left = FV ? (FV.ready > 0 ? 0 : FV.nextAt - Date.now()) : LAST_CLAIM ? LAST_CLAIM + FREE_MS - Date.now() : 0;
+  box.innerHTML = (FV ? (FV.ready > 0 ? actBtn("mefree", "k-gold ready", "&#127873;", "Claim all " + FV.ready + " free vault" + (FV.ready === 1 ? "" : "s"), FV.full ? "Storage full! Claim them to keep earning" : fvLine(FV.ready))
+                       : actBtn("mefree", "k-gold wait", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")) :
+    left > 0 ? actBtn("mefree", "k-gold wait", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")
               : actBtn("mefree", "k-gold ready", "&#127873;", "Claim your free vault", "It's ready! One every 8 hours")) +
-    (CREDITS > 0 ? actBtn("meopenv", "k-gold ready", "&#128275;", "Open now", CREDITS + " bought vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
+    (!ME.tiktok_key ? actBtn("mealink", "k-gold", "&#128279;", "Link your TikTok", "To open your vaults and get your LIVE prizes") : "") +
+    (CREDITS > 0 && ME.tiktok_key ? actBtn("meopenv", "k-gold ready", "&#128275;", "Open now", CREDITS + " vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
                  : actBtn("meget", "k-blue", "&#128176;", "Vault Shop", "Bonus vault chance on every order")) +
     actBtn("metu", "k-purple", "&#128142;", "Item Trade Up", "Turn 5 prizes into 1 better one") +
     actBtn("mehtu", "k-pink", "&#129464;", "Hero Trade Up", "Turn 5 heroes into 1 better one") +
@@ -4502,7 +4689,8 @@ function renderMeActs() {
     actBtn("meheroes", "k-aqua", "&#128305;", "My heroes", "Level up and spend points") +
     actBtn("mehshop", "k-orange", "&#128722;", "Hero Shop", "53 ocean heroes to collect") +
     (CREDITS > 0 ? actBtn("meget", "k-blue", "&#128176;", "Vault Shop", "Buy more vaults") : actBtn("mehow", "k-slate", "&#10067;", "How it works", "Vaults, Tydraters and heroes"));
-  $("mefree").onclick = () => left > 0 ? toast("Your next free vault is in " + countdown(LAST_CLAIM + FREE_MS - Date.now())) : openSiteVault("daily");
+  $("mefree").onclick = () => left > 0 ? toast("Your next free vault is in " + countdown(LAST_CLAIM + FREE_MS - Date.now())) : FV ? fvClaimAll() : openSiteVault("daily");
+  if ($("mealink")) $("mealink").onclick = () => openLink(true);
   if ($("meopenv")) $("meopenv").onclick = () => openPaidPrompt();
   if ($("meget")) $("meget").onclick = () => openStore(true);
   if ($("mehow")) $("mehow").onclick = () => siteGo("start");
@@ -4580,10 +4768,15 @@ async function openLink(push, change) {
     return;
   }
   box.innerHTML =
+    '<div class="lkwhy"><b>&#127873; Why connect TikTok?</b><span>So the prizes you win on Tydration\'s TikTok LIVE land in your vault here, and so you can open vaults on the website. ' +
+    'Everything else (heroes, battles, the shops) works without it. You can do this any time.</span></div>' +
     (LINK_NOTE ? '<p class="aerr">' + esc(LINK_NOTE) + "</p>" : "") +
-    '<form class="tkf" id="tkf"><input id="tkh" placeholder="TikTok @username or name (spaces OK)" autocapitalize="none" spellcheck="false" maxlength="32" aria-label="TikTok username">' +
-    '<button class="btn-gold" type="submit">Link</button></form>' +
-    '<small class="fhint">\u2b50 Open TikTok, tap <b>Profile</b>, and it\'s the name with the <b>@</b> at the top.</small>';
+    '<form class="tkf" id="tkf"><input id="tkh" placeholder="Your TikTok @username" autocapitalize="none" spellcheck="false" maxlength="32" aria-label="TikTok username">' +
+    '<button class="btn-gold" type="submit">Connect TikTok</button></form>' +
+    '<small class="fhint">\u2b50 Open TikTok, tap <b>Profile</b>: it\'s the name with the <b>@</b> under your picture (not your display name). ' +
+    'If your vault already has prizes, you\'ll prove it\'s you by typing a code in the LIVE chat. Nobody can take a vault just by typing its name.</small>' +
+    '<div class="lkbtns"><button type="button" class="btn-ghost" id="lklater">Maybe later</button></div>';
+  $("lklater").onclick = () => { if (typeof onbNext === "function" && ONB && ONB.active) onbNext("link_later"); else history.length > 1 ? history.back() : goHome(true); };
   $("tkf").onsubmit = async e => {
     e.preventDefault();
     const h = $("tkh").value.trim().replace(/^@/, "");
@@ -4602,7 +4795,7 @@ async function showLinkCode(handle, popup) {
   const code = await makeLinkCode(); if (!code) return;
   const intro = handle ? "<b>@" + esc(handle) + "</b> already has prizes saved in the vault, so one last step to prove it\'s really you:" : "One last step to prove the vault is yours:";
   box.innerHTML = '<p class="anote">' + intro + '</p><p class="anote">When Tydration is <b>LIVE</b> on TikTok, type this in the chat:</p>' + codeBoxHTML(code) +
-    '<button class="btn-ghost" id="cpy" type="button">Copy</button>' +
+    '<div class="lkbtns"><button class="btn-gold" id="cpy" type="button">&#128203; Copy code</button><a class="btn-ghost" href="https://www.tiktok.com/@tydration/live" target="_blank" rel="noopener">&#127909; Open TikTok LIVE</a></div>' +
     '<p class="anote" id="linkwait">Not live right now? Just do it next time he is. This page updates by itself once you\'ve typed it, and your prizes stay safe until then.</p>';
   $("cpy").onclick = () => { try { navigator.clipboard.writeText("!link " + code); toast("Copied"); } catch (e) {} };
   if (popup) linkPopup("One more step", '<p>' + intro + '</p><p>When Tydration is <b>LIVE</b>, type this in his chat. Not live right now? Do it next time he is.</p>', code);
@@ -4612,7 +4805,7 @@ async function showLinkCode(handle, popup) {
     const { data } = await sb.from("profiles").select("tiktok_key,tiktok_name,verified").eq("id", ME.id).maybeSingle();
     if (data && data.tiktok_key && (data.tiktok_key !== before || (data.verified && !beforeV))) {
       ME.tiktok_key = data.tiktok_key; ME.tiktok_name = data.tiktok_name; ME.verified = !!data.verified; PROF_BY_KEY[ME.tiktok_key] = ME;
-      await loadClaimState(); toast("Linked!"); openLink(false);
+      await loadClaimState(); buyBanner("\u2705 TikTok linked!", "@" + esc(ME.tiktok_name || ME.tiktok_key) + " \u00b7 your LIVE prizes now land in your vault"); openLink(false);
       return;
     }
     setTimeout(poll, 4000);
@@ -5223,11 +5416,32 @@ async function loadClaimState() {
   const t1 = a.data && a.data[0] ? Date.parse(a.data[0].claimed_at) : 0, t2 = c.data && c.data[0] ? Date.parse(c.data[0].claimed_at) : 0;
   LAST_CLAIM = Math.max(t1, t2) || null;
   CREDITS = (b.data && b.data.credits) || 0;
+  try {                                                  // Website Update 19: free vaults stack up (counted on the server)
+    const { data, error } = await sb.rpc("free_vault_status");
+    if (!error && data && data.ok) {
+      FV = { ready: data.ready, cap: data.cap, hours: data.hours, full: !!data.full, nextAt: data.next_in == null ? null : Date.now() + data.next_in * 1000 };
+      CREDITS = data.credits != null ? data.credits : CREDITS;
+      FREE_MS = (data.hours || 8) * 3600e3;
+      LAST_CLAIM = FV.ready > 0 ? null : FV.nextAt - FREE_MS;       // the older countdowns still read this
+    } else FV = null;
+  } catch (e) { FV = null; }
 }
+let FV = null;
+// the free vaults you've saved up go into your account as unopened vaults (open them any time)
+async function fvClaimAll() {
+  if (!ME || !sb) return openLogin(true);
+  const { data, error } = await sb.rpc("free_vault_claim_all");
+  if (error || !data || !data.ok) { toast(error ? nice(error) : (data && data.reason) || "Not ready yet", true); await loadClaimState(); refreshDailyCards(); return; }
+  CREDITS = data.credits;
+  buyBanner("\uD83C\uDF81 " + data.claimed + " free vault" + (data.claimed === 1 ? "" : "s") + " claimed!", ME.tiktok_key ? "They're in your account, unopened. Open them whenever you like." : "They're saved in your account. Connect your TikTok to open them.");
+  await loadClaimState(); refreshDailyCards(); if (typeof dashPaint === "function") dashPaint();
+}
+function fvLine(n) { return n + "/" + FV.cap + " free vaults accumulated"; }
 function countdown(ms) { const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return h + "h " + String(m).padStart(2, "0") + "m " + String(s).padStart(2, "0") + "s"; }
-const FREE_MS = 8 * 3600e3;   // a free vault every 8 hours (the server has the same rule)
+let FREE_MS = 8 * 3600e3;   // a free vault every 8 hours (the server has the same rule)
 function renderDailyCard(box) {
   if (!box) return;
+  if (FV && ME && sb) return renderStackCard(box);
   const card = document.createElement("div"); card.className = "daily";
   let html = '<div class="dg">&#127873;</div><div class="dt"><b>Free vault every 8 hours</b><span class="dsub"></span></div><div class="db"></div>';
   card.innerHTML = html;
@@ -5248,6 +5462,28 @@ function renderDailyCard(box) {
   }
   box.innerHTML = ""; box.appendChild(card);
 }
+// FREE VAULT EVERY 8 HOURS: they pile up while you're away (up to 21), claim them all at once
+function renderStackCard(box) {
+  const card = document.createElement("div"); card.className = "daily fvs" + (FV.full ? " full" : FV.ready ? " ready" : "");
+  const n = FV.ready;
+  card.innerHTML = '<div class="dg">&#127873;</div><div class="dt"><b>Free vault every 8 hours</b>' +
+    '<span class="fvcount"><b>' + n + "</b>/" + FV.cap + " free vaults accumulated</span>" +
+    '<div class="fvbar"><i style="width:' + Math.round(100 * n / FV.cap) + '%"></i></div>' +
+    '<span class="dsub"></span></div><div class="db"></div>';
+  const sub = card.querySelector(".dsub"), db = card.querySelector(".db");
+  if (FV.full) sub.innerHTML = "<b>Your free vault storage is full!</b> Claim your " + FV.cap + " vaults to start earning more.";
+  const tickTxt = () => { const l = FV.nextAt - Date.now(); return "Next vault in " + clock(l); };
+  if (!FV.full && FV.nextAt) {
+    sub.textContent = tickTxt();
+    const tick = setInterval(() => { if (!card.isConnected) return clearInterval(tick);
+      if (FV.nextAt - Date.now() <= 0) { clearInterval(tick); loadClaimState().then(() => { box.innerHTML = ""; renderDailyCard(box); }); } else sub.textContent = tickTxt(); }, 1000);
+  }
+  if (n > 0) { const b = document.createElement("button"); b.type = "button"; b.className = "btn-gold fvclaim"; b.textContent = "CLAIM ALL " + n + " VAULT" + (n === 1 ? "" : "S"); b.onclick = () => { b.disabled = true; fvClaimAll(); }; db.appendChild(b); }
+  if (CREDITS > 0) { const b2 = document.createElement("div"); b2.className = "dcred"; b2.innerHTML = "<span>You have <b>" + CREDITS + "</b> unopened vault" + (CREDITS > 1 ? "s" : "") + "</span>";
+    const ob = document.createElement("button"); ob.type = "button"; ob.className = "btn-ghost sm"; ob.textContent = ME.tiktok_key ? "Open now" : "Connect TikTok to open"; ob.onclick = () => ME.tiktok_key ? openPaidPrompt() : openLink(true); b2.appendChild(ob); card.appendChild(b2); }
+  box.innerHTML = ""; box.appendChild(card);
+}
+function clock(ms) { ms = Math.max(0, ms); const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); }
 function renderDailyHome() {
   let w = $("dailyhome");
   if (!w) { w = document.createElement("div"); w.id = "dailyhome"; w.className = "dailytop"; $("home").prepend(w); }
@@ -5599,7 +5835,11 @@ function renderStore() {
     (ME && CREDITS ? '<div class="anote center">You have <b>' + CREDITS + "</b> unopened vault" + (CREDITS > 1 ? "s" : "") + ' \u00b7 <button type="button" class="linkbtn" id="sopen">open one now</button></div>' : "") +
     '<p class="sfine">Every opening gives one random prize from the vault, straight into your vault. Bonus vaults are rolled by the server when your payment goes through and are added to your vaults automatically. The odds above are the same for every opening; you are paying for the opening, not for any particular item. Vault openings, items and Tydraters are virtual, have no cash value and can\'t be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian\'s permission. By buying you agree to the <button type="button" class="linkbtn" onclick="openTerms(true)">Terms of Use</button>. Not affiliated with TikTok.</p>';
   const bonusTxt = q => q === 1 ? "50% chance of 1 free bonus vault" : "75% chance of " + Math.min(50, Math.max(1, Math.floor(q / 4 + 0.5))) + " free bonus vault" + (Math.max(1, Math.floor(q / 4 + 0.5)) > 1 ? "s" : "");
-  const upd = () => { let q = Math.max(1, Math.min(STORE.max, parseInt($("qn").value) || 1)); $("ctot").innerHTML = q + " \u00d7 " + money(STORE.unit) + " = <b>" + money(q * STORE.unit) + "</b><br><small>\ud83c\udf40 " + bonusTxt(q) + "</small>"; return q; };
+  const upd = () => { let q = Math.max(1, Math.min(STORE.max, parseInt($("qn").value) || 1)); const bp = bestVaultPrice(q), full = Math.round(q * STORE.unit * 100);
+    const parts = Object.keys(bp.mix).map(Number).sort((x, y) => y - x).map(s => s === 1 ? bp.mix[s] + " single" + (bp.mix[s] > 1 ? "s" : "") : bp.mix[s] + " \u00d7 " + s + "-pack");
+    $("ctot").innerHTML = q + " vault" + (q > 1 ? "s" : "") + " = <b>" + money(bp.c / 100) + "</b>" + (bp.c < full ? ' <s class="cfull">' + money(full / 100) + "</s>" + (bp.cheaperAt ? "" : '<br><small class="cbest">Best price: ' + parts.join(" + ") + "</small>") : "") +
+      (bp.cheaperAt ? '<br><small class="cbest">Same price as ' + bp.cheaperAt + ' vaults. <button type="button" class="linkbtn" id="cup">Get ' + bp.cheaperAt + " instead</button></small>" : "") +
+      "<br><small>\ud83c\udf40 " + bonusTxt(q) + "</small>"; if ($("cup")) $("cup").onclick = () => { $("qn").value = bp.cheaperAt; upd(); }; return q; };
   $("qm").onclick = () => { $("qn").value = Math.max(1, (parseInt($("qn").value) || 1) - 1); upd(); };
   $("qp").onclick = () => { $("qn").value = Math.min(STORE.max, (parseInt($("qn").value) || 1) + 1); upd(); };
   $("qn").oninput = upd; $("qn").onblur = () => { $("qn").value = upd(); }; $("qn").onfocus = () => $("qn").select(); upd();
@@ -6476,10 +6716,11 @@ const H_XPM = { common: 1, uncommon: .8, rare: .65, epic: .5, legendary: .4, myt
 // training matchmaking (same as the server): 65% your own rarity, 25% one up, 10% two up
 function hMatch(r) { const i = H_RAR.indexOf(r), o = {}; [[0, 65], [1, 25], [2, 10]].forEach(([d, p]) => { const k = H_RAR[Math.min(H_RAR.length - 1, i + d)]; o[k] = (o[k] || 0) + p; }); return Object.entries(o); }
 const H_STEP = { common: 500, uncommon: 1000, rare: 5000, epic: 10000, legendary: 50000, mythic: 250000 };
+let STARTER_HID = null, WISH = new Set();
 function heroPrice(h) {                              // same rule as the server: +3% per copy owned on the site (max +60%), first hero half price if it's a Common
   const st = H_STEP[h.rarity] || 500, n = HOWN[h.id] || 0;
   let p = Math.round(h.price * (1 + Math.min(.6, .03 * n)) / st) * st;
-  const starter = h.rarity === "common" && ME && HLOADED && !MYH.length;
+  const starter = h.rarity === "common" && ME && HLOADED && !MYH.some(u => u.hero_id !== STARTER_HID);   // the free starter hero doesn't count
   if (starter) p = Math.round(p / 2 / st) * st;
   return { p, n, starter, pct: Math.round(Math.min(.6, .03 * n) * 100) };
 }                                    // "uh|rarity|level|points" -> win chance
@@ -6575,6 +6816,8 @@ async function heroLoad(force) {
       sb.from("user_heroes").select("*").eq("user_id", ME.id),
       sb.from("wallets").select("tydrators").eq("user_id", ME.id).maybeSingle()]);
     MYH = (mine.data || []).filter(u => HMAP[u.hero_id]);
+    try { const [st, wl] = await Promise.all([sb.rpc("my_starter"), sb.from("hero_wishlist").select("hero_id").eq("user_id", ME.id)]);
+      STARTER_HID = st && st.data ? st.data : null; WISH = new Set(((wl && wl.data) || []).map(r => r.hero_id)); } catch (e) {}
     const was = HWAL; HWAL = Number((wal.data || {}).tydrators || 0);
     if (HLOADED && HWAL > was) { $("hwallet").classList.remove("bump"); void $("hwallet").offsetWidth; $("hwallet").classList.add("bump"); }
   } else { MYH = []; HWAL = 0; }
@@ -6728,6 +6971,8 @@ function renderShop() {
       (h.signature ? '<span class="hsig" title="Signature hero: one of the faces of Tydration">&#11088; Signature</span>' : "") +
       "<h4>" + esc(h.name) + '</h4><div class="hmeta">' + rarTag(h.rarity) + elTag(h.element) + "</div>" +
       (pr.starter || pr.n ? '<div class="hmkt">' + (pr.starter ? '<span class="hdeal">&#127881; Starter deal: half price</span>' : "") + (pr.n ? '<span class="hhot" title="' + pr.n + ' owned on the site">&#128293; ' + pr.n + " owned &middot; +" + pr.pct + "%</span>" : "") + "</div>" : "") +
+      (!own && ME ? '<button type="button" class="hwish' + (WISH.has(h.id) ? " on" : "") + '" data-wish="' + esc(h.id) + '" aria-label="Wishlist">' + (WISH.has(h.id) ? "&#10084;&#65039;" : "&#129293;") + "</button>" +
+        (WISH.has(h.id) ? '<div class="hsave"><i style="width:' + Math.min(100, Math.round(100 * HWAL / pr.p)) + '%"></i><small>' + (HWAL >= pr.p ? "You can buy it now!" : hNum(HWAL) + " / " + hNum(pr.p) + " saved") + "</small></div>" : "") : "") +
       (own ? '<button class="btn-ghost sm hbuy" type="button" data-see="1">See my ' + esc(h.name) + "</button>"
         : '<button class="btn-gold sm hbuy" type="button"' + (ME && short > 0 ? " disabled" : "") + ">&#128167; " + (pr.p !== h.price ? "<s>" + hNum(h.price) + "</s> " : "") + hNum(pr.p) + "</button>" + (ME && short > 0 ? '<div class="hneed">Need ' + hNum(short) + " more</div>" : "")) + "</div>"; };
   let html = '<details class="hgetinfo fold"><summary>&#128167; How prices work, and where Tydraters come from</summary><div><b>How prices work:</b> stronger fighters cost a little more, and &#11088; Signature heroes (Winston, Bruce and Poseidon) cost extra. ' +
@@ -6751,16 +6996,27 @@ function renderShop() {
     const h = HMAP[c.dataset.h], btn = c.querySelector(".hbuy");
     btn.onclick = e => { e.stopPropagation(); if (btn.dataset.see) { const u = MYH.find(x => x.hero_id === h.id); if (u) openHeroCard(u.id); } else buyHero(h); };
     c.onclick = () => shopPeek(h);
+    const wb = c.querySelector(".hwish");
+    if (wb) wb.onclick = async e => { e.stopPropagation(); const on = WISH.has(h.id);
+      const { error } = on ? await sb.from("hero_wishlist").delete().eq("user_id", ME.id).eq("hero_id", h.id) : await sb.from("hero_wishlist").insert({ user_id: ME.id, hero_id: h.id });
+      if (error) { toast(nice(error), true); return; }
+      if (on) WISH.delete(h.id); else WISH.add(h.id); toast(on ? "Removed from your wishlist" : "\u2764\uFE0F Added to your wishlist. You'll see how close you are to buying it."); renderShop(); };
   });
 }
+function heroVersions(h) {                             // Winston, Bruce and Poseidon come in several rarities: show them all
+  const ln = typeof heroLine === "function" ? heroLine(h.id) : null; if (!ln) return "";
+  const vs = HEROES.filter(x => heroLine(x.id) === ln).sort((a, b) => H_RAR.indexOf(a.rarity) - H_RAR.indexOf(b.rarity)); if (vs.length < 2) return "";
+  return '<div class="hvers"><b>Other versions of ' + ln + '</b><div>' + vs.map(x => '<button type="button" class="hver r-' + x.rarity + (x.id === h.id ? " on" : "") + '" data-hv="' + esc(x.id) + '">' + heroArt(x) + "<small>" + H_RLAB[x.rarity] + "</small></button>").join("") + "</div></div>";
+}
+function bindVersions(w) { w.querySelectorAll(".hver").forEach(b => b.onclick = () => { const x = HMAP[b.dataset.hv]; if (!x || b.classList.contains("on")) return; closeHeroModal(); setTimeout(() => shopPeek(x), 60); }); }
 function shopPeek(h) {                                 // a closer look at a hero before buying
   const own = MYH.find(x => x.hero_id === h.id); if (own) return openHeroCard(own.id);
   const s = heroStats(h, {}), cap = H_CAP[h.rarity], pr = heroPrice(h);
   const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) + "</div><p>Levels up to <b style=\"color:#fff\">" + cap + "</b> (" + (cap - 1) + " upgrade points)</p></div></div>" +
     heroCaps(h) +
     elDetail(h.element) + '<div class="hdmid"><div>' + statRows(h, null, false) + '</div><div>' + radar(s) + "</div></div>" +
-    '<div class="hdacts"><button class="btn-gold" id="hpbuy" type="button">&#128167; Buy for ' + hNum(pr.p) + "</button></div>", "r-" + h.rarity);
-  w.querySelector("#hpbuy").onclick = () => buyHero(h);
+    '<div class="hdacts"><button class="btn-gold" id="hpbuy" type="button">&#128167; Buy for ' + hNum(pr.p) + "</button></div>" + (pr.starter ? '<p class="hdealp">&#127881; Your first Common hero you buy is <b>half price</b>.</p>' : "") + heroVersions(h), "r-" + h.rarity);
+  w.querySelector("#hpbuy").onclick = () => buyHero(h); bindVersions(w);
 }
 async function buyHero(h) {
   if (!ME) return needSignIn("Sign in to buy heroes");
@@ -7123,7 +7379,7 @@ function siteGo(g) {
   if (g === "terms") return typeof openTerms === "function" ? openTerms(true) : siteGo("how");
 }
 document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("click", () => { if (b.id === "navstore") { closeNav(); return; } siteGo(b.dataset.go); }));
-["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "battle", "support", "start", "pwemail", "relink", "skips", "hpractice", "herotu", "bfriendly", "bwager"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
+["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "battle", "support", "start", "pwemail", "relink", "skips", "hpractice", "herotu", "bfriendly", "bwager", "tour"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
 // Support is a dropdown now: tap opens the menu on touch, hover opens it on desktop (same as Vaults and Battle)
 $("navbrand").onclick = () => { closeNav(); goHome(true); };
 ["navhome", "navinbox", "navstore"].forEach(id => { if ($(id)) $(id).addEventListener("click", closeNav); });
@@ -7840,6 +8096,7 @@ let XPNEXT = null;                                     // what to show when you 
     if (!x || !(x.xp > 0) || !x.before) return;
     await heroLoad();                                  // the server's numbers, not ours
     const u = (x.uh && myHero(x.uh)) || MYH.find(m => m.hero_id === x.hero); if (!u) return;
+    if ($("store") && !$("store").classList.contains("hidden")) return;   // they went to buy skips: don't pop up over the shop (the result screen already showed the XP)
     if (x.mode && x.mode !== "train" && typeof bstatLoad === "function") await bstatLoad(true);
     xpPopup(u, x);
   };
@@ -8402,7 +8659,7 @@ function pvpGone(run, sec) {
 
 /* ================= TRAINING COOLDOWN: 5 fights, then a 5-minute cooldown. Skips (bought in the store) end it right away ================= */
 const TRAIN = { s: null, at: 0, timer: 0 };
-const TRAIN_PACKS = [{ id: 4, n: 3, cents: 149 }, { id: 5, n: 8, cents: 299 }, { id: 1, n: 15, cents: 599 }, { id: 2, n: 40, cents: 1299, tag: "Popular" }, { id: 3, n: 100, cents: 2499 }, { id: 6, n: 250, cents: 4999, tag: "Best value" }];   // same as the checkout
+const TRAIN_PACKS = [{ id: 4, n: 3, cents: 149 }, { id: 5, n: 8, cents: 299 }, { id: 1, n: 18, cents: 599 }, { id: 2, n: 40, cents: 1299, tag: "Popular" }, { id: 3, n: 100, cents: 2499 }, { id: 6, n: 250, cents: 4999, tag: "Best value" }];   // same as the checkout
 const SKIP_COST = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 8 };                                                                 // same as the server
 function trainSet(d) { if (!d || d.free == null) return; if (d.skip_cost == null) d.skip_cost = null; TRAIN.s = d; TRAIN.at = Date.now(); trainPaint(); }
 function trainWait() { const s = TRAIN.s; return s && s.wait ? Math.max(0, s.wait - (Date.now() - TRAIN.at) / 1000) : 0; }
@@ -8912,6 +9169,396 @@ function vaultSort(p) {
 }
 (function () { const _ov = openVault; openVault = function (p) { const r = _ov.apply(this, arguments); try { vaultExtras(p); } catch (e) {} return r; }; })();
 (function () { ["openVault", "openCatalog", "openHow"].forEach(n => { const f = window[n]; if (typeof f !== "function") return; window[n] = function () { const r = f.apply(this, arguments); setTimeout(docTitle, 0); return r; }; }); })();
+
+/* ================= NEW PLAYERS: landing page, guided first steps, website tour; RETURNING PLAYERS: dashboard ================= */
+// signed out: the landing page; signed in: the dashboard
+(function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments);
+  document.body.classList.toggle("signedout", !ME); if (ME) { dashPaint(); onbLoad();
+    if (FV_FOR !== ME.id) { FV_FOR = ME.id; loadClaimState().then(() => { refreshDailyCards(); dashPaint(); }).catch(() => {}); } }
+  else { FV_FOR = null; FV = null; ONB.done = null; ONB.active = false; } return r; }; })();
+let FV_FOR = null;
+(function () {                                       // the what's-new tour, once, before your next battle (never in the middle of one)
+  const _ob = openBattle; openBattle = async function () { const a = arguments; if (wnNeeded()) { if (!(await wnGate())) return goHome(true); } return _ob.apply(this, a); };
+  const _st = startTraining; startTraining = async function () { if (wnNeeded() && !(await wnGate())) return; return _st.apply(this, arguments); };
+})();
+$("ldstart").onclick = () => openLogin(true, "up");
+$("ldclaim").onclick = () => { CLAIM_INTENT = true; openLogin(true, "up"); setTimeout(() => { const w = $("atkwrap"); if (w) { w.classList.add("hl"); $("atk").focus(); } }, 120); };
+let CLAIM_INTENT = false;
+
+// ---------- the guided first steps (saved to the account, so they resume on any device) ----------
+const ONB = { active: false, step: null, done: null };
+const ONB_STEPS = ["hero", "vault", "training", "tour", "done"];
+async function onbLoad() {
+  if (!ME || ONB.done != null) return;
+  try { const { data } = await sb.rpc("onboarding_get"); if (!data || !data.ok) return;
+    ONB.done = data.new ? true : !!data.done; ONB.step = data.step; ONB.tour = !!data.tour_done;   // accounts from before this update count as done
+    ONB.ver = data.version || 0; ONB.cur = data.current || 0; ONB.tstep = data.tour_step || 0;
+    dashPaint(); wnMaybe();
+  } catch (e) {}
+}
+// the tutorial has a version number: when it goes up, everyone who has played before sees what's new once
+function wnNeeded() { return !!(ME && ONB.done === true && ONB.cur && ONB.ver < ONB.cur && !ONB.active); }
+let WN_SHOWN = false;
+function wnMaybe() {                                   // once per visit, on the home page, never during a fight or a purchase
+  if (WN_SHOWN || !wnNeeded()) return;
+  setTimeout(() => {
+    if (WN_SHOWN || !wnNeeded() || /paid=|store=|checkout/.test(location.search) || $("home").classList.contains("hidden")) return;
+    if (document.querySelector(".arena.open, #vaultmodal.open, .modal.open, .touring")) return;
+    WN_SHOWN = true; whatsNew(false);
+  }, 1400);
+}
+async function whatsNew(required) {
+  const ok = await askBox({ top: true, title: "\uD83D\uDC4B WELCOME BACK, TYDRATER!", yes: "SHOW ME WHAT'S NEW", no: required ? null : "Later",
+    html: "The Vault has evolved! There are new heroes, battles, free vaults that stack up and more. Take a quick look." + (required ? "<br><small>A quick look is needed once before your next battle. Nothing you own is touched.</small>" : "") });
+  if (!ok && !required) return false;
+  await tourRun({ from: ONB.ver < ONB.cur && ONB.tstep > 0 && ONB.tstep < TOUR.length ? ONB.tstep : 0, save: true, required });
+  return true;
+}
+async function wnGate() { if (!wnNeeded()) return true; await whatsNew(true); return !wnNeeded(); }
+
+async function onbSave(step, done) { ONB.step = step; if (done != null) ONB.done = done; try { await sb.rpc("onboarding_set", { p_step: step, p_done: done == null ? null : done }); } catch (e) {} dashPaint(); }
+async function onbStart(fresh) {
+  if (!ME) return; ONB.active = true; ONB.done = false; goHome(true);
+  if (fresh) await onbSave("hero", false);
+  onbRun(ONB.step && ONB_STEPS.includes(ONB.step) ? ONB.step : "hero");
+}
+function onbNext(from) {
+  const i = ONB_STEPS.indexOf(from === "link_later" ? "vault" : from), nx = ONB_STEPS[Math.min(ONB_STEPS.length - 1, i + 1)];
+  onbSave(nx, nx === "done" ? true : null).then(() => onbRun(nx));
+}
+async function tourMark(step, fin) { try { const { data } = await sb.rpc("onboarding_tour", { p_step: step, p_finished: !!fin }); if (fin && data && data.version) ONB.ver = data.version; else if (fin) ONB.ver = ONB.cur; } catch (e) { if (fin) ONB.ver = ONB.cur; } ONB.tstep = step; }
+async function onbSkip() { ONB.active = false; await onbSave("done", true); tourMark(0, true); toast("Setup skipped. You can replay the tour from your menu any time."); goHome(true); }
+async function onbRun(step) {
+  ONB.active = step !== "done"; ONB.step = step;
+  if (step === "hero") {                                          // 1) a free Common hero (the server gives it once per account)
+    let data = null; try { data = (await sb.rpc("claim_starter_hero")).data; } catch (e) {}
+    try { localStorage.setItem("tyd_starter_" + ME.id, "1"); localStorage.setItem("tyd_starter_seen_" + ME.id, "1"); } catch (e) {}
+    await heroLoad(true); const h = data && data.hero ? HMAP[data.hero] : null; if (data && data.id) HTRAIN.uh = data.id;
+    const ok = await askBox({ top: true, title: "\uD83C\uDF81 Step 1 of 4: your first hero", yes: "Next \u2192", no: "Skip setup",
+      html: (h ? '<div class="starterpic">' + heroArt(h) + "</div><b>" + esc(h.name) + "</b> is yours, free. " : "Your free hero is in My Heroes. ") +
+        "Every hero levels up as you fight. You'll try the moves in a minute." });
+    if (!ok) return onbSkip(); return onbNext("hero");
+  }
+  if (step === "vault") {                                         // 2) the free signup vault (once per new account, given by the server)
+    let got = null; try { got = (await sb.rpc("claim_signup_vault")).data; } catch (e) {}
+    await loadClaimState(); refreshDailyCards();
+    const have = CREDITS > 0;
+    if (!ME.tiktok_key) {
+      const ok = await askBox({ top: true, title: "\uD83C\uDF81 Step 2 of 4: your free vault", yes: "\uD83D\uDD17 Connect TikTok", no: "Maybe later",
+        html: (have ? "Your free signup vault is saved in your account. " : "Your free vaults are waiting. ") + "Vault prizes go into your TikTok-linked vault, so connect your TikTok to open it." +
+          "<br><small>Totally optional: heroes and battles work without it. Your vault stays saved until you're ready.</small>" });
+      if (ok) { openLink(true); return; }
+      return onbNext("vault");
+    }
+    if (have) {
+      const go = await askBox({ top: true, title: "\uD83C\uDF81 Step 2 of 4: open your free vault", yes: "\uD83D\uDD13 Open it", no: "Skip",
+        html: (got && got.ok ? "Here's your free signup vault! " : "") + "One random prize, straight into your vault. You also get a free vault every 8 hours, and they stack up while you're away." });
+      if (go) { await openSiteVault("paid"); await onbWaitVault(); }
+    } else if (FV && FV.ready > 0) {
+      const go = await askBox({ top: true, title: "\uD83C\uDF81 Step 2 of 4: your free vault", yes: "Claim it", no: "Skip",
+        html: "You get a free vault every 8 hours, and they stack up while you're away (up to " + FV.cap + "). Claim yours now." });
+      if (go) { await fvClaimAll(); if (CREDITS > 0) { await openSiteVault("paid"); await onbWaitVault(); } }
+    }
+    await askBox({ top: true, title: "\uD83D\uDC8E What can you do with a prize?", yes: "Got it \u2192", no: null,
+      html: "<b>Keep it</b> to grow your collection.<br><b>Sell it</b> for Tydraters, which buy heroes in the Hero Shop.<br><b>Trade up</b>: 5 prizes of the same rarity become 1 of the next rarity.<br><small>Nothing is ever sold or traded unless you choose to.</small>" });
+    return onbNext("vault");
+  }
+  if (step === "training") {                                      // 3) the Training Grounds tutorial with your own hero
+    const ok = await askBox({ top: true, title: "\uD83C\uDFAF Step 3 of 4: learn the moves", yes: "Start the tutorial", no: "Skip setup",
+      html: "A quick practice fight with your hero. Walk, jump, attack, defend and use your Ultimate. It unlocks every battle." });
+    if (!ok) return onbSkip();
+    BMODE = "practice"; openPractice(HTRAIN.uh, true); return;          // tutFinish moves on to the tour
+  }
+  if (step === "tour") {                                          // 4) an optional tour of the website
+    const ok = await askBox({ top: true, title: "\uD83E\uDDED Step 4 of 4: a quick tour?", yes: "Show me around", no: "No thanks",
+      html: "30 seconds: where your vault is, how Tydraters and Trade Up work, the Hero Shop, the Battle Arena and TikTok linking." });
+    if (ok) { await tourRun({ save: true }); try { await sb.rpc("onboarding_set", { p_step: "done", p_done: true, p_tour: true }); } catch (e) {} }
+    return onbFinish();
+  }
+  if (step === "done") return onbFinish();
+}
+async function onbFinish() { ONB.active = false; await onbSave("done", true); tourMark(0, true); buyBanner("\uD83C\uDF89 You're all set!", "Welcome to TYdration Vault. Have fun!"); goHome(true); }
+function onbWaitVault() { return new Promise(res => { const t0 = Date.now(); const k = setInterval(() => { const m = $("vaultmodal"); if ((!m || !m.classList.contains("open")) && Date.now() - t0 > 1500 || Date.now() - t0 > 120000) { clearInterval(k); res(); } }, 400); }); }
+// after the tutorial, carry on with the setup
+(function () { const _tf = tutFinish; tutFinish = async function (run) {
+  if (!ONB.active) return _tf.apply(this, arguments);
+  run.tut.done = true; $("tutbox").className = "tutbox"; try { await sb.rpc("tutorial_finish"); } catch (e) {} TUT.done = true;
+  run.over = true; closeArena(); toast("\uD83C\uDF89 Tutorial complete! Every battle is open now."); onbNext("training"); }; })();
+// linking TikTok during setup comes back to the setup
+(function () { const _ol = openLink; openLink = async function () { const r = await _ol.apply(this, arguments);
+  if (ONB.active && ONB.step === "vault" && ME && ME.tiktok_key) { const b = $("linkbody"); if (b && !b.querySelector("#onbback")) b.insertAdjacentHTML("beforeend", '<div class="lkbtns"><button type="button" class="btn-gold" id="onbback">Continue setup \u2192</button></div>'); const x = $("onbback"); if (x) x.onclick = () => onbRun("vault"); }
+  return r; }; })();
+
+// ---------- the website tour: dims the page and spotlights each part ----------
+const TOUR = [   // [element to point at, title, text, advanced?]  The basics come first; the advanced part can be skipped.
+  ["navvaults", "&#128274; My Vault", "Your collectibles live in your vault. Open <b>Vaults</b> \u2192 <b>My vault</b> to see them, sort them and check what they're worth."],
+  ["dailyhome", "&#127873; Free vaults that stack up", "You get a free vault every 8 hours. They pile up while you're away (up to 21, about a week). Press <b>Claim all</b> and they wait in your account, unopened."],
+  ["navstore", "&#128176; Vault Shop", "Want more? The Vault Shop sells vaults. Every vault holds one random prize."],
+  ["navheroesdd", "&#129464; Your heroes", "<b>Heroes</b> \u2192 <b>My Heroes</b>: your fighters. Heroes level up as they fight and get upgrade points."],
+  ["navheroes", "&#9876;&#65039; Battle Arena", "Start in the <b>Training Grounds</b> to learn the moves. Then fight the computer in <b>Tide Trials</b> for XP."],
+  ["navavatar", "&#128279; TikTok linking", "Optional: from your menu, <b>Link TikTok</b> so prizes you win on Tydration's LIVE land in your vault, and you can open your vaults."],
+  ["navvaults", "&#128167; Tydraters", "Sell prizes you don't want and you get <b>Tydraters</b>. Nothing is ever sold unless you choose to.", 1],
+  ["navvaults", "&#11014;&#65039; Trade Up", "<b>Vaults</b> \u2192 <b>Item Trade Up</b>: 5 prizes of the same rarity become 1 of the next rarity.", 1],
+  ["navheroesdd", "&#128722; Hero Shop", "<b>Heroes</b> \u2192 <b>Hero Shop</b>: unlock new heroes with Tydraters. Tap the heart to wishlist one.", 1],
+  ["navheroes", "&#9889; Training skips", "In Tide Trials, a few fights in a row are free, then your hero rests for a few minutes. Wait for free, or use a skip to keep going.", 1],
+  ["navheroes", "&#129309; Player battles", "<b>Friendly Battles</b> are for fun (5 wins = a free vault). <b>Wager Battles</b> put Tydraters on the line.", 1],
+  ["navheroesdd", "&#11088; Ascend", "At the top level, a hero can <b>Ascend</b> to the next rarity.", 1],
+  ["navavatar", "&#10067; Help any time", "Your menu has <b>Website tour</b> to replay this, and <b>Support</b> if something goes wrong.", 1]];
+const TOUR_BASIC = TOUR.filter(t => !t[3]).length;
+// the tour: dims the page and spotlights each part. opts.from = where to start, opts.save = remember progress, opts.required = no skipping the basics
+function tourRun(opts) {
+  opts = opts || {};
+  return new Promise(done => {
+    document.body.classList.add("touring"); let i = Math.max(0, Math.min(TOUR.length - 1, opts.from || 0));
+    const sp = document.createElement("div"); sp.className = "tspot"; const card = document.createElement("div"); card.className = "tcard"; card.setAttribute("role", "dialog"); card.setAttribute("aria-live", "polite");
+    const dim = document.createElement("div"); dim.className = "tdim"; document.body.append(dim, sp, card);
+    const save = (fin) => { if (opts.save && ME && typeof tourMark === "function") tourMark(fin ? 0 : i, fin); };
+    const end = (fin) => { sp.remove(); card.remove(); dim.remove(); document.body.classList.remove("touring"); removeEventListener("resize", place); removeEventListener("keydown", key); save(fin); done(fin); };
+    const key = (e) => { if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); card.querySelector("#tournext").click(); } else if (e.key === "ArrowLeft" && i) { i--; place(); } else if (e.key === "Escape" && !(opts.required && i < TOUR_BASIC)) end(i >= TOUR_BASIC); };
+    const place = () => {
+      const [id, title, text, adv] = TOUR[i], el = $(id), tn = $("topnav"); if (tn) tn.classList.remove("tn-hide");
+      let r = el && el.getBoundingClientRect(); if (r && r.width > 0 && (r.bottom < 0 || r.top > innerHeight)) { el.scrollIntoView({ block: "center" }); r = el.getBoundingClientRect(); }
+      const ok = r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+      if (ok) Object.assign(sp.style, { display: "block", left: (r.left - 6) + "px", top: (r.top - 6) + "px", width: (r.width + 12) + "px", height: (r.height + 12) + "px" }); else sp.style.display = "none";
+      const last = i === TOUR.length - 1, lockSkip = opts.required && i < TOUR_BASIC;
+      card.innerHTML = '<div class="tprog">' + TOUR.map((t, k) => '<i class="' + (k <= i ? "on" : "") + (t[3] ? " adv" : "") + '"></i>').join("") + "</div>" +
+        (adv ? '<div class="tadv">Extra tips</div>' : "") + "<h4>" + title + "</h4><p>" + text + "</p>" +
+        '<div class="tbtns">' + (lockSkip ? "" : '<button type="button" class="linkbtn" id="tourskip">' + (i >= TOUR_BASIC ? "Skip the rest" : "Skip tour") + "</button>") + "<span></span>" +
+        (i ? '<button type="button" class="btn-ghost sm" id="tourback">Back</button>' : "") +
+        '<button type="button" class="btn-gold sm" id="tournext">' + (last ? "Finish" : i === TOUR_BASIC - 1 ? "Next: extra tips" : "Next") + "</button></div>" +
+        "<small>" + (i + 1) + " of " + TOUR.length + (i === TOUR_BASIC - 1 ? ' \u00b7 <button type="button" class="linkbtn" id="tourdone">I\'m done, skip the extra tips</button>' : "") + "</small>";
+      const top = ok ? (r.bottom + 230 < innerHeight ? r.bottom + 14 : Math.max(10, r.top - 240)) : innerHeight / 2 - 110;
+      Object.assign(card.style, { top: Math.max(10, Math.min(innerHeight - 230, top)) + "px", left: Math.max(10, Math.min(innerWidth - Math.min(360, innerWidth - 20) - 10, (ok ? r.left + r.width / 2 : innerWidth / 2) - 180)) + "px" });
+      if (card.querySelector("#tourskip")) card.querySelector("#tourskip").onclick = () => end(i >= TOUR_BASIC || !opts.required);
+      card.querySelector("#tournext").onclick = () => { if (last) return end(true); i++; save(false); place(); };
+      if (card.querySelector("#tourback")) card.querySelector("#tourback").onclick = () => { i--; place(); };
+      if (card.querySelector("#tourdone")) card.querySelector("#tourdone").onclick = () => end(true);
+      card.querySelector("#tournext").focus({ preventScroll: true });
+    };
+    addEventListener("resize", place); addEventListener("keydown", key); window.scrollTo(0, 0); setTimeout(place, 80);
+  });
+}
+
+// ---------- returning players: the dashboard at the top of the home page ----------
+function dashPaint() {
+  const d = $("dash"); if (!d) return;
+  if (!ME) { d.innerHTML = ""; return; }
+  const list = (typeof MYH !== "undefined" ? MYH : []).slice().sort((a, b) => b.level - a.level);
+  const u = (typeof myHero === "function" && myHero(HTRAIN.uh)) || list[0], h = u && HMAP[u.hero_id];
+  const freeLeft = typeof LAST_CLAIM !== "undefined" && LAST_CLAIM ? LAST_CLAIM + FREE_MS - Date.now() : 0;
+  const fv = typeof FV !== "undefined" ? FV : null;
+  const s = typeof TRAIN !== "undefined" ? TRAIN.s : null, fr = s && typeof trainFree === "function" ? trainFree() : null;
+  let last = null; try { last = JSON.parse(localStorage.getItem("tyd_last_" + ME.id) || "null"); } catch (e) {}
+  d.innerHTML = '<div class="dgrid">' +
+    (ONB.done === false ? '<div class="dcard dsetup"><b>&#129517; Finish setting up</b><span>Step ' + Math.max(1, ONB_STEPS.indexOf(ONB.step) + 1) + " of 4</span>" +
+      '<div class="dbtns"><button type="button" class="btn-gold sm" id="dresume">Continue</button><button type="button" class="linkbtn" id="dskip">Skip</button></div></div>' : "") +
+    (h ? '<div class="dcard dhero r-' + h.rarity + '"><div class="dart">' + heroArt(h) + '</div><div><small>Your hero</small><b>' + esc(h.name) + "</b><span>Level " + u.level + "</span>" +
+      '<div class="hxp"><i style="width:' + (u.level >= (H_CAP[h.rarity] || 15) ? 100 : Math.round(100 * u.xp / hXpNeed(u.level))) + '%"></i></div></div><button type="button" class="btn-gold sm" id="dbattle">&#9876;&#65039; Battle</button></div>'
+      : '<div class="dcard"><b>&#129464; Get your first hero</b><button type="button" class="btn-gold sm" id="dbattle">&#9876;&#65039; Go to Battle</button></div>') +
+    (fv ? '<div class="dcard' + (fv.full ? " dfull" : "") + '"><b>&#127873; Free vaults</b><span>' + fv.ready + "/" + fv.cap + " saved up" + (fv.full ? " \u00b7 storage full!" : fv.nextAt ? " \u00b7 next in " + countdown(fv.nextAt - Date.now()) : "") + "</span>" +
+      (fv.ready ? '<button type="button" class="btn-gold sm" id="dfvall">Claim all ' + fv.ready + "</button>" : CREDITS > 0 && ME.tiktok_key ? '<button type="button" class="btn-ghost sm" id="dfvopen">Open ' + CREDITS + " vault" + (CREDITS > 1 ? "s" : "") + "</button>" : "") + "</div>" +
+      (ME.tiktok_key ? "" : '<div class="dcard"><b>&#128279; Link TikTok</b><span>To open your vaults and get your LIVE prizes</span><button type="button" class="btn-ghost sm" id="dlink">Connect</button></div>') :
+    ME.tiktok_key ? '<div class="dcard"><b>&#127873; Free vault</b><span>' + (freeLeft > 0 ? "Next one in " + countdown(freeLeft) : "Ready now!") + '</span><button type="button" class="btn-' + (freeLeft > 0 ? "ghost" : "gold") + ' sm" id="dfree">' + (freeLeft > 0 ? "My vault" : "Open it") + "</button></div>"
+      : '<div class="dcard"><b>&#128279; Link TikTok</b><span>To open vaults and get your LIVE prizes</span><button type="button" class="btn-ghost sm" id="dlink">Connect</button></div>') +
+    (fr != null ? '<div class="dcard"><b>&#9876;&#65039; Battles</b><span>' + (fr > 0 ? fr + " fight" + (fr > 1 ? "s" : "") + " before a rest" : "Resting " + trainClock(trainWait())) + "</span></div>" : "") +
+    (last && last.url && last.t ? '<div class="dcard"><b>&#8617;&#65039; Pick up where you left off</b><button type="button" class="btn-ghost sm" id="dlast">' + esc(last.t) + "</button></div>" : "") + "</div>";
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on("dresume", () => onbStart(false)); on("dskip", onbSkip); on("dbattle", () => siteGo("battle"));
+  on("dfree", () => freeLeft > 0 ? openMyVault(true) : openSiteVault("daily")); on("dlink", () => openLink(true));
+  on("dfvall", () => fvClaimAll()); on("dfvopen", () => openPaidPrompt());
+  on("dlast", () => { history.pushState({}, "", last.url); route(); });
+}
+// remember the last place you were (for "pick up where you left off")
+(function () { const _dt = docTitle; docTitle = function () { _dt.apply(this, arguments);
+  try { const t = document.title.split(" | ")[0]; if (ME && location.search && t && t !== "TYdration Vault") localStorage.setItem("tyd_last_" + ME.id, JSON.stringify({ t, url: location.search })); } catch (e) {} }; })();
+(function () { const _gh = goHome; goHome = function () { const r = _gh.apply(this, arguments); if (ME) { dashPaint(); if (typeof trainLoad === "function") trainLoad().then(dashPaint).catch(() => {}); heroLoad().then(dashPaint).catch(() => {}); } setTimeout(docTitle, 0); return r; }; })();
+
+(function () { const _sg = siteGo; siteGo = function (g) { if (g === "tour") { try { closeNav(); closeMenus(); } catch (e) {} goHome(true); setTimeout(() => tourRun({ save: !!ME }).then(() => { if (ME) sb.rpc("onboarding_set", { p_step: null, p_tour: true }).then(() => {}, () => {}); }), 350); return; } return _sg.apply(this, arguments); }; })();
+
+$("mereplay").onclick = () => siteGo("tour");
+
+/* ================= PROMO CODES: Redeem Code (Account settings) + the admin page for making codes =================
+   The page only sends the code. The server decides everything: who can use it, what you get, and how many are left. */
+const PROMO_TYPES = { vaults: "Free vaults", tydraters: "Tydraters", skips: "Training skips", hero: "A specific hero", hero_random: "Random hero by rarity", item: "Vault item" };
+const PROMO_RAR = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];
+const rarName = r => (typeof TIER_LABEL !== "undefined" && TIER_LABEL[r]) || (r ? r[0].toUpperCase() + r.slice(1) : "");
+function promoGivenText(g) {
+  return (g || []).map(x => x.type === "hero" ? esc(x.name) + " (" + rarName(x.rarity) + " hero)"
+    : x.type === "tydraters" ? fmt(x.qty) + " Tydraters" + (x.instead_of ? " (you already had every " + esc(x.instead_of) + ")" : "")
+    : x.type === "vaults" ? x.qty + " free vault" + (x.qty === 1 ? "" : "s")
+    : x.type === "skips" ? x.qty + " training skip" + (x.qty === 1 ? "" : "s")
+    : x.type === "item" ? (x.qty > 1 ? x.qty + "\u00d7 " : "") + esc(x.item) + " (" + rarName(x.tier) + ")" : "").filter(Boolean).join(", ");
+}
+function promoRewardText(r) {
+  return r.type === "hero" ? (r.qty > 1 ? r.qty + "\u00d7 " : "") + esc((typeof HMAP !== "undefined" && HMAP[r.hero] && HMAP[r.hero].name) || r.hero)
+    : r.type === "hero_random" ? r.qty + " random " + rarName(r.rarity) + " hero" + (r.qty > 1 ? "es" : "")
+    : r.type === "item" ? r.qty + "\u00d7 " + esc(r.item) : fmt(r.qty) + " " + (PROMO_TYPES[r.type] || r.type).toLowerCase();
+}
+
+// ---------- players: Redeem Code ----------
+async function rcHistory() {
+  const box = $("rchist"); if (!box || !ME || !sb) return;
+  let rows = []; try { const { data, error } = await sb.rpc("my_redemptions"); if (!error && Array.isArray(data)) rows = data; } catch (e) {}
+  box.innerHTML = rows.length ? rows.map(r => '<div class="rcrow"><b>' + esc(r.code) + "</b><span>" + promoGivenText(r.given) + "</span><small>" + new Date(r.at).toLocaleDateString() + "</small></div>").join("")
+    : '<div class="rcnone">No codes redeemed yet.</div>';
+}
+let RC_BUSY = false;
+async function rcRedeem(e) {
+  if (e) e.preventDefault();
+  if (!ME || !sb) return needSignIn("Sign in to redeem a code");
+  const inp = $("rcode"), msg = $("rcmsg"), code = inp.value.replace(/\s+/g, "").toUpperCase();
+  if (!code) { msg.className = "rcmsg bad"; msg.textContent = "Type a code first."; inp.focus(); return; }
+  if (RC_BUSY) return; RC_BUSY = true; $("rcbtn").disabled = true; msg.className = "rcmsg"; msg.textContent = "Checking\u2026";
+  let data = null, error = null;
+  try { ({ data, error } = await sb.rpc("redeem_code", { p_code: code })); } catch (x) { error = x; }
+  RC_BUSY = false; $("rcbtn").disabled = false;
+  if (error || !data) { msg.className = "rcmsg bad"; msg.textContent = "Something went wrong. Please try again."; return; }
+  if (!data.ok) { msg.className = "rcmsg bad"; msg.textContent = data.reason || "That code didn't work."; return; }
+  inp.value = ""; msg.className = "rcmsg good"; msg.textContent = "\u2705 Code redeemed: " + promoGivenText(data.given).replace(/&amp;/g, "&");
+  // everything goes straight into your account (any device): reload what changed
+  try { if (typeof heroLoad === "function") await heroLoad(true); } catch (x) {}
+  try { await loadClaimState(); refreshDailyCards(); } catch (x) {}
+  try { if (typeof trainLoad === "function") trainLoad(); } catch (x) {}
+  if (typeof renderMeActs === "function" && !$("mine").classList.contains("hidden")) { try { renderMeActs(); } catch (x) {} }
+  rcHistory();
+  const heroes = (data.given || []).filter(x => x.type === "hero"), other = (data.given || []).filter(x => x.type !== "hero");
+  const art = h => { const r = typeof HMAP !== "undefined" && HMAP[h.hero]; return r && typeof heroArt === "function" ? heroArt(r) : '<img src="' + esc(h.image || "") + '" alt="">'; };
+  await askBox({ top: true, title: "\uD83C\uDF89 Code redeemed!", yes: heroes.length ? "\u2694\uFE0F See my hero" : "Awesome!", no: heroes.length ? "Close" : null,
+    html: heroes.map(h => '<div class="rchero r-' + esc(h.rarity) + '"><div class="starterpic">' + art(h) + "</div><b>" + esc(h.name) + "</b>" +
+        (typeof rarTag === "function" ? rarTag(h.rarity) : '<span class="rctag">' + rarName(h.rarity) + "</span>") + "<small>It's in My Heroes now.</small></div>").join("") +
+      (other.length ? '<div class="rcother">You got: <b>' + promoGivenText(other) + "</b></div>" : "") }).then(go => { if (go && heroes.length) siteGo("hmine"); });
+}
+$("rcform").addEventListener("submit", rcRedeem);
+$("rcode").addEventListener("input", () => { const m = $("rcmsg"); if (m.classList.contains("bad")) { m.className = "rcmsg"; m.textContent = ""; } });
+(function () { const _om = openMine; openMine = function () { const r = _om.apply(this, arguments); rcHistory(); return r; }; })();
+function openRedeem(push) {
+  if (!ME) return needSignIn("Sign in to redeem a code");
+  openMine(false); if (push) go({ redeem: 1 });
+  setTimeout(() => { const c = $("redeemcard"); if (c) { c.scrollIntoView({ block: "center", behavior: "smooth" }); c.classList.add("hl"); setTimeout(() => c.classList.remove("hl"), 1600); $("rcode").focus({ preventScroll: true }); } }, 250);
+}
+
+// ---------- admin: make and manage codes ----------
+ACCT_IDS.push("promos"); NEEDS_ACCT.push("promos", "redeem");
+let PM = { list: [], items: null, admin: null };
+async function promoAdminCheck() {
+  if (!ME || !sb) { PM.admin = false; } else { try { const { data } = await sb.rpc("is_promo_admin"); PM.admin = data === true; } catch (e) { PM.admin = false; } }
+  const b = $("navpromos"); if (b) b.classList.toggle("hidden", !PM.admin);
+  return PM.admin;
+}
+async function openPromos(push) {
+  if (!ME) return needSignIn("Sign in first");
+  if (!(await promoAdminCheck())) { toast("Only Tydration can open that page", true); return goHome(true); }
+  show("promos"); if (push) go({ promos: 1 }); document.title = "Promo codes | TYdration Vault";
+  $("pmform").classList.add("hidden"); pmLoad();
+}
+const pmWhen = t => t ? new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+function pmStatus(c, now) {
+  const full = c.max_total != null && (c.limit_mode === "signups" && c.audience === "new" ? c.reserved : c.redeemed) >= c.max_total;
+  if (!c.enabled) return ["off", "OFF"];
+  if (c.ends_at && Date.parse(c.ends_at) <= now) return ["exp", "EXPIRED"];
+  if (c.starts_at && Date.parse(c.starts_at) > now) return ["soon", "STARTS " + pmWhen(c.starts_at)];
+  if (full) return ["full", "FULLY CLAIMED"];
+  return ["on", "ON"];
+}
+async function pmLoad() {
+  const box = $("pmlist"); box.innerHTML = '<div class="rcnone">Loading\u2026</div>';
+  const { data, error } = await sb.rpc("promo_admin_list");
+  if (error || !data || !data.ok) { box.innerHTML = '<div class="rcnone">' + esc((data && data.reason) || "Couldn't load the codes. Has Website Update 19 been run?") + "</div>"; return; }
+  PM.list = data.campaigns || []; const now = Date.parse(data.now) || Date.now();
+  if (!PM.list.length) { box.innerHTML = '<div class="rcnone">No codes yet.</div>'; return; }
+  box.innerHTML = PM.list.map(c => {
+    const [cls, st] = pmStatus(c, now), signups = c.limit_mode === "signups" && c.audience === "new";
+    const left = c.max_total == null ? "No limit" : Math.max(0, c.max_total - (signups ? c.reserved : c.redeemed)) + " of " + c.max_total + " left";
+    return '<div class="pmcard st-' + cls + '" data-id="' + c.id + '"><div class="pmhead"><b class="pmcode">' + esc(c.code) + '</b><span class="pmst">' + st + "</span></div>" +
+      (c.title ? '<div class="pmtitle">' + esc(c.title) + "</div>" : "") +
+      '<div class="pmrw">\uD83C\uDF81 ' + (c.rewards || []).map(promoRewardText).join(" + ") + "</div>" +
+      '<div class="pmmeta"><span>' + (c.audience === "new" ? "New accounts only" : "All accounts") + "</span><span>" + (signups ? "First " + (c.max_total || "\u221e") + " sign-ups" : "First come, first served") + "</span>" +
+      "<span>" + c.max_per_account + " per account</span>" + (c.starts_at ? "<span>From " + pmWhen(c.starts_at) + "</span>" : "") + (c.ends_at ? "<span>Ends " + pmWhen(c.ends_at) + "</span>" : "") + "</div>" +
+      '<div class="pmnums"><span><b>' + c.redeemed + "</b> redeemed</span>" + (signups ? "<span><b>" + c.reserved + "</b> spots reserved</span>" : "") + "<span><b>" + left + "</b></span></div>" +
+      '<div class="pmbtns">' + (c.enabled ? '<button type="button" class="btn-ghost sm" data-a="disable">Switch off</button>' : '<button type="button" class="btn-gold sm" data-a="activate">\u26A1 Activate now</button>') +
+      '<button type="button" class="btn-ghost sm" data-a="edit">Edit</button><button type="button" class="btn-ghost sm" data-a="hist">History</button>' +
+      (c.redeemed ? "" : '<button type="button" class="linkbtn" data-a="delete">Delete</button>') + '</div><div class="pmhist hidden"></div></div>';
+  }).join("");
+  box.querySelectorAll(".pmcard button[data-a]").forEach(b => b.onclick = () => pmAct(+b.closest(".pmcard").dataset.id, b.dataset.a, b));
+}
+async function pmAct(id, a, btn) {
+  const c = PM.list.find(x => x.id === id); if (!c) return;
+  if (a === "edit") return pmForm(c);
+  if (a === "hist") return pmHistory(c, btn.closest(".pmcard").querySelector(".pmhist"));
+  const ask = { activate: ["Switch on " + c.code + " right now?", c.audience === "new" ? "Only accounts made from this moment on can use it." : "Anyone can redeem it from now on.", "\u26A1 Activate now"],
+    disable: ["Switch off " + c.code + "?", "Nobody can redeem it until you switch it back on. Rewards already given stay.", "Switch off"],
+    delete: ["Delete " + c.code + "?", "Nobody has redeemed it, so it can be deleted.", "Delete"] }[a];
+  if (ask && !(await askBox({ title: ask[0], html: ask[1], yes: ask[2], no: "Cancel" }))) return;
+  const { data, error } = await sb.rpc("promo_admin_set", { p_id: id, p_action: a });
+  if (error || !data || !data.ok) return toast(error ? nice(error) : (data && data.reason) || "That didn't work", true);
+  toast(a === "activate" ? "\u2705 " + c.code + " is ON" : a === "disable" ? c.code + " is off" : c.code + " deleted"); pmLoad();
+}
+async function pmHistory(c, box) {
+  if (!box.classList.contains("hidden")) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden"); box.innerHTML = "Loading\u2026";
+  const { data } = await sb.rpc("promo_admin_history", { p_id: c.id });
+  if (!data || !data.ok) { box.textContent = (data && data.reason) || "Couldn't load it"; return; }
+  box.innerHTML = (data.reserved.length ? "<h5>Reserved spots</h5>" + data.reserved.map(r => '<div class="rcrow"><b>#' + r.slot + " " + esc(r.user) + "</b><span>" + (r.redeemed ? "\u2705 redeemed" : "not redeemed yet") + "</span><small>" + pmWhen(r.at) + "</small></div>").join("") : "") +
+    "<h5>Redemptions</h5>" + (data.redemptions.length ? data.redemptions.map(r => '<div class="rcrow"><b>' + esc(r.user) + "</b><span>" + promoGivenText(r.given) + "</span><small>" + pmWhen(r.at) + "</small></div>").join("") : '<div class="rcnone">None yet</div>') +
+    (data.audit.length ? "<h5>Changes</h5>" + data.audit.map(r => '<div class="rcrow"><b>' + esc(r.action) + "</b><span>" + esc(r.by || "") + "</span><small>" + pmWhen(r.at) + "</small></div>").join("") : "");
+}
+const pmLocal = t => { if (!t) return ""; const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+async function pmForm(c) {
+  const f = $("pmform"); c = c || null;
+  if (!PM.items) { try { const { data } = await sb.from("items").select("name,tier").order("name"); PM.items = data || []; } catch (e) { PM.items = []; } }
+  try { if (typeof heroLoad === "function" && !(typeof HROSTER !== "undefined" && HROSTER.length)) await heroLoad(); } catch (e) {}
+  const heroes = typeof HMAP !== "undefined" ? Object.values(HMAP).sort((a, b) => PROMO_RAR.indexOf(a.rarity) - PROMO_RAR.indexOf(b.rarity) || a.name.localeCompare(b.name)) : [];
+  const opt = (v, t, on) => '<option value="' + esc(v) + '"' + (on ? " selected" : "") + ">" + esc(t) + "</option>";
+  const rewardRow = r => '<div class="pmrow"><select class="pmt" aria-label="Reward type">' + Object.entries(PROMO_TYPES).map(([k, t]) => opt(k, t, r.type === k)).join("") + "</select>" +
+    '<input class="pmq" type="number" min="1" inputmode="numeric" aria-label="How many" value="' + (r.qty || 1) + '">' +
+    '<select class="pmh" aria-label="Hero">' + heroes.map(h => opt(h.id, h.name + " (" + rarName(h.rarity) + ")", r.hero === h.id)).join("") + "</select>" +
+    '<select class="pmr" aria-label="Rarity">' + PROMO_RAR.map(x => opt(x, rarName(x), r.rarity === x)).join("") + "</select>" +
+    '<select class="pmi" aria-label="Item">' + PM.items.map(i => opt(i.name, i.name + " (" + rarName(i.tier) + ")", r.item === i.name)).join("") + "</select>" +
+    '<button type="button" class="linkbtn pmdel" aria-label="Remove reward">\u2715</button></div>';
+  f.innerHTML = "<h3>" + (c ? "Edit " + esc(c.code) : "New code") + "</h3>" +
+    '<label class="fl">Code<input id="pmcode" maxlength="32" autocapitalize="characters" spellcheck="false" placeholder="SUMMER25" value="' + esc(c ? c.code : "") + '"></label>' +
+    '<label class="fl">Note (only you see it)<input id="pmtitle" maxlength="120" value="' + esc(c ? c.title : "") + '"></label>' +
+    '<div class="fl">Rewards<div id="pmrows">' + (c ? c.rewards : [{ type: "vaults", qty: 1 }]).map(rewardRow).join("") + '</div><button type="button" class="btn-ghost sm" id="pmadd">\u2795 Add a reward</button></div>' +
+    '<div class="pmgrid"><label class="fl">Starts (optional)<input id="pmstart" type="datetime-local" value="' + pmLocal(c && c.starts_at) + '"><small>Empty = when you press Activate now</small></label>' +
+    '<label class="fl">Ends (optional)<input id="pmend" type="datetime-local" value="' + pmLocal(c && c.ends_at) + '"><small>Empty = never</small></label>' +
+    '<label class="fl">Max redemptions in total<input id="pmmax" type="number" min="1" inputmode="numeric" placeholder="No limit" value="' + (c && c.max_total != null ? c.max_total : "") + '"></label>' +
+    '<label class="fl">Max per account<input id="pmper" type="number" min="1" inputmode="numeric" value="' + (c ? c.max_per_account : 1) + '"></label>' +
+    '<label class="fl">Who can use it<select id="pmaud">' + opt("all", "All accounts", !c || c.audience === "all") + opt("new", "New accounts only (made after it starts)", c && c.audience === "new") + "</select></label>" +
+    '<label class="fl">Who gets it first<select id="pmmode">' + opt("redemptions", "First people to redeem it", !c || c.limit_mode === "redemptions") + opt("signups", "First new accounts to sign up (spot saved when they sign up)", c && c.limit_mode === "signups") + "</select></label></div>" +
+    '<div class="aerr" id="pmerr" role="alert"></div><div class="pmbtns"><button type="submit" class="btn-gold">' + (c ? "Save changes" : "Create code (starts off)") + '</button><button type="button" class="btn-ghost" id="pmcancel">Cancel</button></div>';
+  f.classList.remove("hidden"); f.dataset.id = c ? c.id : "";
+  const sync = () => f.querySelectorAll(".pmrow").forEach(r => { const t = r.querySelector(".pmt").value;
+    r.querySelector(".pmh").style.display = t === "hero" ? "" : "none"; r.querySelector(".pmr").style.display = t === "hero_random" ? "" : "none"; r.querySelector(".pmi").style.display = t === "item" ? "" : "none";
+    r.querySelector(".pmdel").onclick = () => { if (f.querySelectorAll(".pmrow").length > 1) { r.remove(); } }; r.querySelector(".pmt").onchange = () => { const t2 = r.querySelector(".pmt").value; r.querySelector(".pmq").value = t2 === "tydraters" ? 1000 : 1; sync(); }; });
+  sync();
+  $("pmadd").onclick = () => { $("pmrows").insertAdjacentHTML("beforeend", rewardRow({ type: "tydraters", qty: 1000 })); sync(); };
+  $("pmcancel").onclick = () => f.classList.add("hidden");
+  f.onsubmit = async e => {
+    e.preventDefault(); const err = $("pmerr"); err.textContent = "";
+    const iso = v => v ? new Date(v).toISOString() : "";
+    if ($("pmmode").value === "signups" && $("pmaud").value !== "new") { err.textContent = "\"First new accounts to sign up\" only works with \"New accounts only\"."; return; }
+    if ($("pmmode").value === "signups" && !$("pmmax").value) { err.textContent = "Say how many sign-ups get it."; return; }
+    const p = { id: f.dataset.id, code: $("pmcode").value, title: $("pmtitle").value, starts_at: iso($("pmstart").value), ends_at: iso($("pmend").value), max_total: $("pmmax").value,
+      max_per_account: $("pmper").value || "1", audience: $("pmaud").value, limit_mode: $("pmmode").value,
+      rewards: [...f.querySelectorAll(".pmrow")].map(r => { const t = r.querySelector(".pmt").value, o = { type: t, qty: +r.querySelector(".pmq").value || 0 };
+        if (t === "hero") o.hero = r.querySelector(".pmh").value; if (t === "hero_random") o.rarity = r.querySelector(".pmr").value; if (t === "item") o.item = r.querySelector(".pmi").value; return o; }) };
+    const { data, error } = await sb.rpc("promo_admin_save", { p });
+    if (error || !data || !data.ok) { err.textContent = error ? nice(error) : (data && data.reason) || "That didn't save"; return; }
+    f.classList.add("hidden"); toast(c ? "Saved" : "\u2705 Code created. It's OFF until you press Activate now."); pmLoad();
+  };
+  f.scrollIntoView({ block: "start", behavior: "smooth" }); $("pmcode").focus({ preventScroll: true });
+}
+$("pmnew").onclick = () => pmForm(null);
+$("pmreload").onclick = () => pmLoad();
+
+// menus, links and the address bar
+(function () { const _sg = siteGo; siteGo = function (g) { if (g === "redeem") { try { closeNav(); closeMenus(); } catch (e) {} return openRedeem(true); }
+  if (g === "promos") { try { closeNav(); closeMenus(); } catch (e) {} return openPromos(true); } return _sg.apply(this, arguments); }; })();
+["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && (b.dataset.go === "redeem" || b.dataset.go === "promos")) siteGo(b.dataset.go); }));
+(function () { const _r = route; route = function () { const sp = new URLSearchParams(location.search);
+  if (sp.get("promos")) return openPromos(false); if (sp.get("redeem")) return openRedeem(false); return _r.apply(this, arguments); }; })();
+(function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); if (ME) { if (PM.forId !== ME.id) { PM.forId = ME.id; promoAdminCheck(); } } else { PM.forId = null; PM.admin = false; const b = $("navpromos"); if (b) b.classList.add("hidden"); } return r; }; })();
+(function () { const _dt = docTitle; docTitle = function () { _dt.apply(this, arguments); const e = $("promos"); if (e && !e.classList.contains("hidden")) document.title = "Promo codes | TYdration Vault"; }; })();
 
 </script>
 </body>
