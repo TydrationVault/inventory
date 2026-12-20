@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>try{var u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TYdration Vault</title>
@@ -2797,6 +2798,313 @@
   .anote, .sfine, .hxpt { line-height: 1.45; } .anote { color: #c9d4f5; }
   .arena { touch-action: manipulation; overscroll-behavior: contain; }   /* no double-tap zoom or rubber-band scrolling in a fight (iPhone) */
 
+/* ===================== Update 26 ===================== */
+/* INTRODUCING AUTO MODE (once per account, ~2 s, during "Entering the arena") */
+#aintro { position: absolute; inset: 0; z-index: 46; pointer-events: none; display: grid; place-items: center; }
+#aintro .ait { position: absolute; left: 0; right: 0; top: 18%; text-align: center; padding: 0 16px; opacity: 0; transform: translateY(12px) scale(.96);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.2, 1.4, .4, 1); }
+#aintro .ait small { display: block; font: 800 clamp(12px, 1.6vw, 17px)/1 system-ui, sans-serif; letter-spacing: .32em; color: #bfe0ff; margin-bottom: .45em; }
+#aintro .ait b { display: block; font: 900 clamp(30px, 6.4vw, 66px)/1 system-ui, sans-serif; letter-spacing: .05em; color: #ffe7a3;
+  text-shadow: 0 3px 0 #8a5a00, 0 0 28px rgba(255, 196, 64, .55); }
+#aintro .ait em { display: block; margin-top: .7em; font: 600 clamp(13px, 1.7vw, 17px)/1.3 system-ui, sans-serif; font-style: normal; color: #e9f2ff; opacity: .92; }
+#aintro.in .ait { opacity: 1; transform: none; }
+#aintro.out .ait { opacity: 0; transform: translateY(-8px); transition: opacity .35s ease .25s, transform .4s ease .2s; }
+#aintro .aib { position: relative; top: 9%; display: grid; place-items: center; width: clamp(150px, 26vw, 230px); height: clamp(58px, 9vw, 84px); border-radius: 14px;
+  background: linear-gradient(180deg, #1d3f86, #102457); border: 2px solid #ffd25a; color: #ffe7a3; box-shadow: 0 10px 34px rgba(0, 0, 0, .45);
+  transform: scale(.3); opacity: 0; transition: transform .38s cubic-bezier(.2, 1.5, .4, 1), opacity .2s ease; }
+#aintro .aibi { font: 900 clamp(24px, 4.4vw, 40px)/1 system-ui, sans-serif; letter-spacing: .12em; }
+#aintro .aibr { position: absolute; inset: -9px; border-radius: 20px; border: 3px solid #ffd25a; opacity: 0; }
+#aintro.in .aib { transform: none; opacity: 1; }
+#aintro.in .aibr { animation: aibring 0.8s ease-out .2s 2; }
+@keyframes aibring { 0% { opacity: .95; transform: scale(.94); box-shadow: 0 0 0 0 rgba(255, 210, 90, .55); } 100% { opacity: 0; transform: scale(1.16); box-shadow: 0 0 0 14px rgba(255, 210, 90, 0); } }
+#aintro .aib.fly { transition: transform .62s cubic-bezier(.55, 0, .25, 1), opacity .25s ease .5s; transform: translate(var(--fx), var(--fy)) scale(var(--fs)); opacity: 0; }
+#aintro .aib.gone { opacity: 0; transform: scale(.6); }
+.aauto.aintro-land { animation: ailand .9s ease-out 1; }
+@keyframes ailand { 0% { box-shadow: 0 0 0 0 rgba(255, 210, 90, .9); } 100% { box-shadow: 0 0 0 16px rgba(255, 210, 90, 0); } }
+@media (prefers-reduced-motion: reduce) { #aintro .ait, #aintro .aib { transition-duration: .01s; } #aintro.in .aibr { animation: none; } }
+
+/* ===================== Update 26: one design system for the whole site ===================== */
+:root { --ds-r: 14px; --ds-r-sm: 10px; --ds-gap: 12px; --ds-line: rgba(140, 175, 255, .2); --ds-panel: rgba(13, 28, 68, .78); --ds-panel2: rgba(255, 255, 255, .045);
+  --ds-focus: 0 0 0 3px rgba(246, 196, 83, .45); --ds-ok: #5fd47a; --ds-bad: #ff6b6b; --ds-h: 44px; --ds-fs-s: 12.5px; }
+/* focus you can see (keyboard and controller), disabled you can tell apart */
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: none; box-shadow: var(--ds-focus); border-radius: var(--ds-r-sm); }
+:where(.btn-gold, .btn-ghost, .apb, .nbtn, .gact):disabled, :where(.btn-gold, .btn-ghost)[aria-disabled="true"] { opacity: .5; cursor: not-allowed; filter: saturate(.6); box-shadow: none; }
+/* headings: one page title, one section title */
+.dsh1, .slh { font: 800 clamp(24px, 3.2vw, 32px)/1.15 Cinzel, Georgia, serif; color: #ffe7a3; margin: 6px 0 16px; letter-spacing: .01em; }
+/* inputs, selects and search boxes all look and size the same */
+.dsbar select, .setwrap select, .hfilters select, .dssearch input { height: var(--ds-h); border-radius: var(--ds-r-sm); border: 1px solid var(--ds-line); background: rgba(5, 12, 32, .7); color: var(--text);
+  font: 600 14px Inter, system-ui, sans-serif; padding: 0 12px; }
+.dsbar select:focus, .hfilters select:focus, .dssearch input:focus { border-color: var(--gold); box-shadow: var(--ds-focus); outline: none; }
+.dssearch { position: relative; display: flex; align-items: center; flex: 1 1 220px; min-width: 0; }
+.dssearch > span { position: absolute; left: 12px; opacity: .7; pointer-events: none; }
+.dssearch input { width: 100%; padding-left: 36px; }
+.dsbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 10px; border-radius: var(--ds-r); background: var(--ds-panel); border: 1px solid var(--ds-line); }
+.dsbar select { flex: 0 1 auto; min-width: 0; }
+.dscount { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+/* calmer cards: one border, one shadow; strong glow is kept for primary actions, rare rewards and big combat moments */
+.acard, .setcard, .mesec { border-color: var(--ds-line); }
+.empty { color: var(--muted); padding: 18px; text-align: center; }
+small, .anote { line-height: 1.45; }
+
+/* top bar: seven clear places; on narrower computers Leaderboards and How It Works show as icons */
+.topnav #navboard .ni, .topnav #navhow .ni { margin-right: 0; }
+@media (min-width: 861px) and (max-width: 1320px) { .topnav #navboard .nl, .topnav #navhow .nl { display: none; } .topnav #navboard, .topnav #navhow { padding-left: 10px; padding-right: 10px; } }
+@media (max-width: 860px) { .tn-links.open { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; } .tn-links.open > .nbtn, .tn-links.open > .ndrop { min-height: 48px; } .tn-links.open > .ndrop { grid-column: 1 / -1; } }
+
+/* the home page never scrolls sideways on a phone (the leaderboard's soft shadow used to stick out 24px) */
+#home { overflow-x: clip; }
+#home .lb-head::before { inset: -30px -8px; }
+
+/* My Heroes */
+.mhbar select { flex: 1 1 140px; }
+@media (max-width: 560px) { .mhbar .dssearch { flex-basis: 100%; } .mhbar select { flex: 1 1 calc(50% - 4px); } .dscount { width: 100%; text-align: right; } }
+.hcard .hcstat { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: var(--ds-fs-s); font-weight: 700; color: #d7e3ff; margin: 6px 0 2px; }
+.hcard .hcstat span { white-space: nowrap; }
+.hcard .hcrest { position: absolute; left: 10px; bottom: 10px; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.hcard .hcrest.ok { background: rgba(95, 212, 122, .16); color: #9ff0b4; border: 1px solid rgba(95, 212, 122, .4); }
+.hcard .hcrest.rest { background: rgba(255, 180, 70, .14); color: #ffd18a; border: 1px solid rgba(255, 180, 70, .4); }
+.hcard[hidden], .hband[hidden], .hgrid[hidden] { display: none !important; }
+.hccopy { text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; margin: -2px 0 6px; }
+.hcsell { display: block; margin: 10px auto 0; }
+
+/* Hero Shop */
+.hswal { position: sticky; top: 8px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; padding: 10px 14px; border-radius: var(--ds-r);
+  background: rgba(8, 20, 52, .92); border: 1px solid rgba(74, 163, 255, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hswb { font-size: 17px; color: #bfe0ff; } .hswb b { color: #fff; } .hswc { color: var(--muted); font-size: 13.5px; } .hswc b { color: var(--ds-ok); }
+.hfilters .hsq { flex: 1 1 100%; margin-bottom: 4px; }
+.hcard.cant .hart, .hcard.cant .h3c, .hcard.cant img { filter: saturate(.55) brightness(.82); }
+.hcard.can { box-shadow: inset 0 0 0 1px rgba(95, 212, 122, .35); }
+.hcard .hsown { position: absolute; left: 10px; top: 36px; font-size: 11.5px; font-weight: 800; color: #c9f5d5; background: rgba(95, 212, 122, .14); padding: 2px 7px; border-radius: 999px; }
+body.hbuying .hbuy, body.hbuying #hpbuy { pointer-events: none; opacity: .6; }
+
+/* Trade Up */
+.tucount { text-align: center; margin: 8px 0 2px; font-size: 14px; color: #dbe6ff; }
+.tucount b { color: #ffe7a3; } .tucount span { color: var(--muted); }
+
+/* Profile */
+.me-stats { display: block !important; }
+.mesec { margin: 0 0 14px; } .mesec h3 { font: 800 15px Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #bcd0ff; margin: 0 0 8px; }
+.mesecg { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.meacct { display: grid; gap: 8px; grid-column: 1 / -1; } .meacct > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: var(--ds-r-sm); background: var(--ds-panel2); }
+.meacct span { color: var(--muted); } .meacct b { text-align: right; overflow-wrap: anywhere; } .meacct .meacctb { justify-content: flex-start; flex-wrap: wrap; background: none; padding: 0; }
+.mequick { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 4px; }
+.mequick button { flex: 1 1 140px; min-height: 44px; border-radius: var(--ds-r-sm); border: 1px solid var(--ds-line); background: var(--ds-panel2); color: var(--text); font: 700 14px Inter, sans-serif; cursor: pointer; }
+.mequick button:hover { border-color: rgba(246, 196, 83, .55); }
+
+/* Settings */
+.setwrap { max-width: 860px; margin: 0 auto; }
+.setnav { position: sticky; top: 6px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px; margin: 0 0 14px; border-radius: var(--ds-r); background: rgba(8, 20, 52, .92); border: 1px solid var(--ds-line); scrollbar-width: none; }
+.setnav::-webkit-scrollbar { display: none; }
+.setnav a { flex: 0 0 auto; padding: 9px 14px; border-radius: 999px; color: #cfdcff; font-weight: 700; font-size: 14px; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+.setnav a:hover, .setnav a.on { background: rgba(246, 196, 83, .16); color: #ffe7a3; }
+.setcard { scroll-margin-top: 80px; background: var(--ds-panel); border: 1px solid var(--ds-line); border-radius: var(--ds-r); padding: 16px 18px; margin: 0 0 14px; }
+.setcard h2 { font: 800 18px Inter, sans-serif; margin: 0 0 12px; color: #fff; }
+.setp { color: #cfdcff; margin: 0 0 10px; font-size: 14.5px; }
+.setrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.settgl { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.settgl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.settgl .sw { flex: 0 0 46px; height: 26px; border-radius: 999px; background: #2a3658; position: relative; transition: background .2s; border: 1px solid rgba(255, 255, 255, .15); }
+.settgl .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #cfd8ee; transition: transform .2s; }
+.settgl input:checked + .sw { background: #2f8f5a; border-color: #8fe0ae; } .settgl input:checked + .sw::after { transform: translateX(20px); background: #fff; }
+.settgl input:focus-visible + .sw { box-shadow: var(--ds-focus); }
+.settgl .stl { display: flex; flex-direction: column; font-weight: 700; } .settgl .stl small { font-weight: 500; color: var(--muted); font-size: 13px; }
+.setsl { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 2fr) 48px; align-items: center; gap: 10px; padding: 10px 0; font-weight: 700; }
+.setsl small { font-weight: 500; color: var(--muted); } .setsl input { width: 100%; accent-color: var(--gold); } .setsl em { font-style: normal; text-align: right; color: #ffe7a3; }
+@media (max-width: 560px) { .setsl { grid-template-columns: 1fr 48px; } .setsl input { grid-column: 1 / -1; grid-row: 2; } }
+.setcard .pftgl { display: flex; gap: 10px; align-items: center; padding: 8px 0; } .setcard .memail { margin: 0 0 6px; }
+.setfold { margin-top: 12px; } .setfold summary { cursor: pointer; font-weight: 700; color: #cfe3ff; min-height: 40px; display: flex; align-items: center; }
+.setlist { margin: 6px 0 0; padding-left: 20px; color: #d9e4ff; line-height: 1.7; }
+
+/* the tour offer after the tutorial */
+.touroffer { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 80; transform: translate(-50%, 20px); opacity: 0; transition: opacity .25s, transform .25s;
+  width: min(460px, calc(100vw - 24px)); display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: #0d1d4a; border: 1px solid rgba(246, 196, 83, .5); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
+.touroffer.open { opacity: 1; transform: translate(-50%, 0); } .touroffer span { color: #cfdcff; font-size: 14px; } .touroffer div { display: flex; gap: 8px; flex-wrap: wrap; }
+#mesettings { display: none !important; }                       /* everything from the old fold lives on the Settings page now */
+.setcard .pftgl input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: 0 0 46px; width: 46px; height: 26px; margin: 0; border-radius: 999px; background: #2a3658; border: 1px solid rgba(255, 255, 255, .15); position: relative; cursor: pointer; transition: background .2s; }
+.setcard .pftgl input[type="checkbox"]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #cfd8ee; transition: transform .2s; }
+.setcard .pftgl input[type="checkbox"]:checked { background: #2f8f5a; border-color: #8fe0ae; } .setcard .pftgl input[type="checkbox"]:checked::after { transform: translateX(20px); background: #fff; }
+.setcard .pftgl { font-weight: 700; border-bottom: 1px solid rgba(255, 255, 255, .05); padding: 10px 0; }
+.setrow .btn-gold, .setrow .btn-ghost { min-height: 44px; padding: 10px 16px; line-height: 1.2; }
+
+/* ===================== Update 26 follow-up: the combat HUD ===================== */
+/* AUTO and the sound button live in the Menu now */
+.arena #aauto, .arena #asound { display: none !important; }
+.aautochip { position: absolute; z-index: 31; pointer-events: none; padding: 5px 10px; border-radius: 999px; font: 800 12.5px Inter, sans-serif; letter-spacing: .06em;
+  background: linear-gradient(180deg, #2f8f5a, #17613a); color: #fff; border: 1px solid #c8ffd9; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.aautochip.armed { background: linear-gradient(180deg, #3a5fb3, #1d3a7e); border-color: #bcd3ff; }
+.arena.over .aautochip, .arena.ending .aautochip { display: none; }
+.apause .apauto { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.apause .apauto small { font-weight: 600; opacity: .75; font-size: 12.5px; }
+.apause .apauto .apsw { min-width: 64px; text-align: center; padding: 3px 10px; border-radius: 999px; background: #2a3658; color: #cfd8ee; font-size: 13px; }
+.apause .apauto .apsw.on { background: #2f8f5a; color: #fff; }
+/* the intros sit over the "Entering the arena" moment (its words step aside) */
+.arena.aintro.loading::after { content: ""; }
+
+/* the top HUD: two mirrored panels, the clock in the middle */
+.arena.rt.play .abar { background: linear-gradient(180deg, rgba(6, 14, 38, .72), rgba(6, 14, 38, .38)); border: 1px solid rgba(160, 190, 255, .18); border-radius: 14px; padding: 8px 12px 10px; position: relative; }
+.arena.rt.play .ameters { gap: 5px; }
+.arena.rt.play .astm, .arena.rt.play .ault { width: 100%; }
+.arena.rt.play .ault { height: clamp(9px, 1.1vw, 12px); }
+.arena.rt.play .abar small { font-size: 12px; opacity: .85; }
+.arena.rt .avs { min-width: clamp(92px, 12vw, 140px); font-size: clamp(44px, 7vw, 78px); padding: 6px 10px 8px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, rgba(10, 22, 58, .78), rgba(10, 22, 58, .35) 70%, transparent); }
+.arena.rt .avs small { font-size: clamp(11px, 1.4vw, 14px); letter-spacing: .3em; }
+.arena.rt .avs small::before { content: "\23F1\FE0E  "; letter-spacing: 0; font-size: 1.15em; }
+@media (max-aspect-ratio: 3/4) { .arena.rt.play .abar { padding: 6px 8px 8px; border-radius: 12px; } .arena.rt .avs { font-size: 44px; min-width: 76px; padding: 4px 6px; } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .arena.rt .avs { font-size: 38px; } .arena.rt.play .abar { padding: 5px 8px 6px; } }
+
+/* ULTIMATE READY: gold, impossible to miss (yours); a smaller tag on the opponent's side */
+.aultrdy { display: none; margin-top: 6px; width: max-content; padding: 4px 12px; border-radius: 999px; font: 900 clamp(11px, 1.3vw, 14px) Inter, sans-serif; letter-spacing: .12em;
+  color: #3a2400; background: linear-gradient(180deg, #fff2b0, #ffc93c 55%, #e09a10); border: 1px solid #fff1b8; box-shadow: 0 0 14px rgba(255, 196, 60, .85), 0 0 28px rgba(255, 170, 40, .5); }
+.abar.r .aultrdy { margin-left: auto; }
+.aultrdy.opp { font-size: 10.5px; padding: 2px 8px; letter-spacing: .08em; box-shadow: 0 0 8px rgba(255, 196, 60, .55); }
+.arena.ultready .abar.l .aultrdy:not(.opp) { display: block; animation: aurdy 1s ease-in-out infinite alternate; }
+.arena.oultready .abar.r .aultrdy.opp { display: block; }
+.aultrdy.pop { animation: aurdypop .45s cubic-bezier(.2, 1.6, .4, 1), aurdy 1s ease-in-out .45s infinite alternate !important; }
+@keyframes aurdy { from { box-shadow: 0 0 10px rgba(255, 196, 60, .7), 0 0 20px rgba(255, 170, 40, .35); } to { box-shadow: 0 0 18px rgba(255, 210, 90, 1), 0 0 38px rgba(255, 170, 40, .7); } }
+@keyframes aurdypop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.arena.ultready .abar.l .ault { box-shadow: 0 0 10px #ffd25a, 0 0 22px rgba(255, 190, 50, .8); border-color: #fff1b8; }
+.arena.ultready .abar.l .ault i { background: linear-gradient(180deg, #fff6c8, #ffc93c) !important; }
+.arena.ultready #pbult { color: #3a2400; background: radial-gradient(circle at 50% 35%, #fff2b0, #ffc93c 60%, #d98e0c) !important; box-shadow: 0 0 0 3px #fff1b8, 0 0 22px rgba(255, 196, 60, .95), 0 0 44px rgba(255, 170, 40, .6) !important; animation: aurdybtn 1s ease-in-out infinite alternate; }
+@keyframes aurdybtn { to { transform: scale(1.07); } }
+.arena.ultready #khult { border-color: #ffd25a !important; background: linear-gradient(180deg, rgba(255, 210, 90, .38), rgba(255, 160, 30, .22)) !important; box-shadow: 0 0 16px rgba(255, 196, 60, .8); }
+/* cooldowns: the Ultimate button and key fill up like a clock; the seconds sit in the middle */
+#pbult:not(.ready) { background-image: conic-gradient(rgba(255, 210, 90, .55) calc(var(--p, 0) * 360deg), rgba(255, 255, 255, .06) 0) !important; }
+#khult:not(.ready) { background-image: linear-gradient(90deg, rgba(255, 210, 90, .3) calc(var(--p, 0) * 100%), transparent 0) !important; }
+
+/* controller pictures */
+.khud kbd.kpg { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-width: 0 !important; }
+.pg { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; font: 900 13px/1 Inter, sans-serif; color: #fff; background: #2a3658; border: 1px solid rgba(255, 255, 255, .3); }
+.pg.face { width: 26px; padding: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .75); }
+.pg.pga { background: #3f9a4b; } .pg.pgb { background: #c8413e; } .pg.pgx { background: #3a72c4; } .pg.pgy { background: #c9a21e; color: #1c1400; }
+.pg.bump { border-radius: 8px 8px 4px 4px; min-width: 34px; background: #33405f; } .pg.trig { border-radius: 4px 4px 10px 10px; min-width: 34px; background: #33405f; }
+.pg.stick { gap: 3px; grid-auto-flow: column; padding: 0 8px 0 4px; background: #22304f; } .pg.stick svg { width: 18px; height: 18px; color: #9fc2ff; }
+.pg.dpad { width: 26px; padding: 0; background: #22304f; } .pg.dpad svg { width: 18px; height: 18px; color: #9fc2ff; }
+
+/* YOU CAN ALSO PLAY WITH A CONTROLLER! */
+#cintro { position: absolute; inset: 0; z-index: 46; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: none; text-align: center; padding: 0 16px;
+  opacity: 0; transform: scale(.94); transition: opacity .3s ease, transform .45s cubic-bezier(.2, 1.4, .4, 1); }
+#cintro.in { opacity: 1; transform: none; } #cintro.out { opacity: 0; transform: scale(1.03); transition: opacity .3s ease, transform .3s ease; }
+#cintro .cipad { width: clamp(180px, 34vw, 320px); height: auto; filter: drop-shadow(0 12px 28px rgba(0, 0, 0, .5)) drop-shadow(0 0 22px rgba(255, 210, 90, .35)); }
+#cintro b { font: 900 clamp(20px, 4vw, 42px)/1.1 system-ui, sans-serif; letter-spacing: .04em; color: #ffe7a3; text-shadow: 0 3px 0 #8a5a00, 0 0 24px rgba(255, 196, 64, .5); }
+#cintro small { font: 600 clamp(12px, 1.6vw, 16px) system-ui, sans-serif; color: #cfe0ff; }
+
+/* the pointer hides while a controller is in use */
+html.padcursor, html.padcursor * { cursor: none !important; }
+
+/* ===================== the top bar, master prompt: premium glass, one dropdown design everywhere ===================== */
+.topnav { background: linear-gradient(180deg, rgba(10, 20, 52, .82), rgba(5, 11, 31, .74)); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid rgba(246, 196, 83, .22); box-shadow: 0 8px 28px rgba(0, 0, 0, .38), inset 0 -1px 0 rgba(90, 170, 255, .12); }
+.topnav .nbtn { position: relative; transition: background .2s ease, color .2s ease, transform .15s ease, box-shadow .2s ease; letter-spacing: .01em; }
+.topnav .nbtn .ni { display: inline-block; transition: transform .25s cubic-bezier(.2, 1.4, .4, 1); }
+@media (hover: hover) { .topnav .nbtn:hover { background: rgba(255, 255, 255, .06); transform: translateY(-1px); } .topnav .nbtn:hover .ni { transform: translateY(-2px) scale(1.08); } }
+.topnav .nbtn:active { transform: translateY(0) scale(.98); }
+/* the page you are on: a gold underline that glides in */
+.topnav .nbtn::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 3px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #ffd25a, transparent);
+  transform: scaleX(0); transition: transform .25s ease; }
+.topnav .nbtn.on::after { transform: scaleX(1); }
+.topnav .nbtn.on { color: #ffe7a3; background: rgba(246, 196, 83, .1); box-shadow: inset 0 0 0 1px rgba(246, 196, 83, .28); }
+/* Shop: a slow, gentle gold shimmer (off with reduced motion) */
+.topnav .nshop { background-image: linear-gradient(110deg, transparent 40%, rgba(255, 220, 120, .16) 50%, transparent 60%); background-size: 250% 100%; animation: nshim 6s ease-in-out infinite; }
+@keyframes nshim { 0%, 60% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+.topnav .car { display: inline-block; margin-left: 2px; font-size: .75em; opacity: .8; transition: transform .2s ease; vertical-align: middle; }
+.ndrop.open .car, .ndrop:focus-within .car { transform: rotate(180deg); }
+@media (hover: hover) and (min-width: 901px) { .ndrop:hover .car { transform: rotate(180deg); } }
+
+/* every dropdown row: fixed icon column, centred icon and text, the whole row reacts */
+.ddmenu { width: 260px; padding: 6px; border-radius: 14px; background: linear-gradient(180deg, rgba(17, 33, 79, .97), rgba(11, 23, 56, .97)); border: 1px solid rgba(246, 196, 83, .28);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55); transition: opacity .18s ease, transform .2s ease, visibility .18s; }
+.ddmenu button, .umenu button, #moremenu button { display: grid !important; grid-template-columns: 32px 1fr auto; grid-template-rows: none !important; align-items: center; column-gap: 10px; width: 100%;
+  min-height: 46px; padding: 7px 10px !important; border-radius: 10px; text-align: left; font: 650 14.5px/1.2 Inter, system-ui, sans-serif; color: #e8eefc; background: none; border: 0; cursor: pointer;
+  transition: background .15s ease, color .15s ease; }
+.ddmenu button > .di, .umenu button > .di, #moremenu button > .di, .ddmenu button > span:first-child { grid-row: auto !important; width: 32px; height: 32px; display: grid; place-items: center; font-size: 17px; line-height: 1;
+  border-radius: 9px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .07); transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+.ddmenu button b { font: 700 14.5px/1.2 Inter, system-ui, sans-serif; }
+.ddmenu button .dds { justify-self: end; font: 700 12px Inter, sans-serif; color: var(--muted); white-space: nowrap; }
+.ddmenu button:hover, .ddmenu button:focus-visible, .umenu button:hover, .umenu button:focus-visible, #moremenu button:hover { background: rgba(246, 196, 83, .12); color: #fff3c9; }
+.ddmenu button:hover > .di, .umenu button:hover > .di, .ddmenu button:focus-visible > .di { background: rgba(246, 196, 83, .2); border-color: rgba(246, 196, 83, .45); transform: scale(1.06); }
+#ddfree.ready > .di { background: radial-gradient(circle, #fff2b0, #ffc93c 60%, #d98e0c); border-color: #fff1b8; box-shadow: 0 0 12px rgba(255, 196, 60, .8); animation: ddglow 1.6s ease-in-out infinite alternate; }
+#ddfree.ready .dds { color: #ffe08a; }
+@keyframes ddglow { to { box-shadow: 0 0 18px rgba(255, 210, 90, 1); } }
+.umenu button .nbadge, .umenu .uopt { justify-self: end; }
+.umenu .uout { margin-top: 8px !important; padding-top: 10px !important; border-top: 1px solid var(--line) !important; border-radius: 0 0 10px 10px; color: #ff9b9b; }
+/* the profile menu always fits the screen and scrolls on its own (iPhone included) */
+.umenu, #moremenu { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+@media (max-width: 560px) { .umenu { top: calc(60px + env(safe-area-inset-top)); max-height: calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .topnav .nshop, #ddfree.ready > .di { animation: none; } .topnav .nbtn, .topnav .nbtn .ni, .ddmenu { transition: none; } }
+
+/* ===================== My Account (master prompt) ===================== */
+#meacts.me26 { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+#meacts.me26 .mefreebig { width: 100%; min-height: 76px; justify-content: center; }
+#meacts.me26 .mefreebig .vt b { font-size: clamp(17px, 2.2vw, 21px); }
+#meacts.me26 .mefreebig.wait { filter: saturate(.75); box-shadow: none; }
+.megrid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.megrid .vo-act { min-height: 60px; justify-content: center; }
+.megrid .vo-act .vt small { display: none; }
+.megrid .mebig { min-height: 72px; } .megrid .mebig .vt b { font-size: 18px; }
+.meshop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(260px, 100%); padding: 6px; border-radius: 14px; background: #0f1f4b; border: 1px solid rgba(246, 196, 83, .35); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
+.meshop button { display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 7px 10px; border: 0; border-radius: 10px; background: none; color: #e8eefc; font: 650 14.5px Inter, sans-serif; text-align: left; cursor: pointer; }
+.meshop button:hover { background: rgba(246, 196, 83, .12); } .meshop .di { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: rgba(255, 255, 255, .06); }
+.melinksm { align-self: flex-start; }
+.mefold > .rch { display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin: 0; min-height: 40px; }
+.mefold .mefoldi { font-style: normal; transition: transform .2s; opacity: .8; } .mefold.shut .mefoldi { transform: rotate(-90deg); }
+.mefold.shut > :not(.rch) { display: none !important; }
+.meset { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* ===================== My Vault (master prompt) ===================== */
+#result.mine26 .head { padding-top: 4px; }
+#result.mine26 .head .name { font-size: clamp(28px, 4.4vw, 46px); margin-bottom: 0; }
+#result.mine26 .head .sub { margin-top: 2px; }
+#result.mine26 .vmeta { margin-top: 10px; }
+.vbal { display: inline-flex; flex-direction: column; align-items: center; min-width: min(240px, 44vw); padding: 10px 16px; margin: 4px; border-radius: 14px; background: rgba(10, 22, 58, .78); border: 1px solid rgba(246, 196, 83, .35); }
+.vbal.sp { border-color: rgba(74, 163, 255, .5); }
+.vbal small { font: 800 12px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #bcd0ff; }
+.vbal b { font: 900 clamp(20px, 3vw, 28px)/1.15 Inter, sans-serif; color: #ffe7a3; margin: 2px 0; } .vbal.sp b { color: #bfe0ff; }
+.vbal em { font-style: normal; font-size: 12.5px; color: var(--muted); }
+#vowner.v26acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 720px; margin: 12px auto 16px; }
+#vowner.v26acts .vo-act { min-height: 64px; justify-content: center; }
+.vctx { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px auto 12px; }
+.vctx .btn-ghost { min-height: 44px; }
+.vhtools { justify-content: center; max-width: 520px; margin: 0 auto 12px; }
+.vhcard[hidden] { display: none !important; }
+.vsales { max-width: 860px; margin: 18px auto 8px; border-radius: 14px; background: var(--ds-panel); border: 1px solid var(--ds-line); }
+.vsales > summary { cursor: pointer; list-style: none; padding: 14px 18px; font: 900 16px Inter, sans-serif; letter-spacing: .1em; color: #ffe7a3; display: flex; justify-content: space-between; }
+.vsales > summary::after { content: "\25BE"; transition: transform .2s; } .vsales[open] > summary::after { transform: rotate(180deg); }
+.vsales .earn { margin: 0 14px 14px; }
+#collect .ctitle b { font-weight: 900; letter-spacing: .04em; }
+@media (min-width: 1240px) { #result.mine26 .grid { max-width: 1180px; margin-left: auto; margin-right: auto; } }
+@media (max-width: 560px) { #vowner.v26acts { grid-template-columns: 1fr 1fr; gap: 8px; } #vowner.v26acts .vo-act .vt small { display: none; } .vbal { min-width: 0; flex: 1 1 140px; padding: 8px 10px; } #vvalue { display: flex; flex-wrap: wrap; } }
+/* the screen shake (an Ultimate that lands): short, never stacked, off with reduced motion */
+.arena.shake { animation-duration: .32s !important; }
+@media (prefers-reduced-motion: reduce) { .arena.shake, .arena.koshake { animation: none !important; } }
+#result.mine26 .vvalue { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex; flex-wrap: wrap; justify-content: center; }
+/* new-player journey */
+.onbcard { display: grid; gap: 6px; margin: 0 0 12px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(180deg, rgba(246, 196, 83, .16), rgba(246, 196, 83, .05)); border: 1px solid rgba(246, 196, 83, .5); }
+.onbcard b { font: 800 18px Inter, sans-serif; color: #ffe7a3; } .onbcard span { color: #dbe6ff; font-size: 14.5px; }
+.onbstep { font: 800 11.5px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #bcd0ff; }
+.onbbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.onbcoach { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 85; width: min(460px, calc(100vw - 24px)); display: grid; gap: 8px; padding: 14px 16px;
+  border-radius: 16px; background: #0d1d4a; border: 1px solid rgba(246, 196, 83, .55); box-shadow: 0 16px 40px rgba(0, 0, 0, .55); }
+.onbcoach span { color: #e2ebff; font-size: 14.5px; line-height: 1.45; }
+.onblit { position: relative; z-index: 2; outline: 3px solid #ffd25a !important; outline-offset: 4px; border-radius: 14px; box-shadow: 0 0 0 8px rgba(255, 210, 90, .18), 0 0 28px rgba(255, 196, 60, .55) !important; animation: onblit 1.2s ease-in-out infinite alternate; }
+@keyframes onblit { to { outline-color: #fff1b8; } }
+@media (prefers-reduced-motion: reduce) { .onblit { animation: none; } }
+.onbres { width: 100%; text-align: center; color: #cfe0ff; margin: 6px 0; font-size: 14px; }
+.aperks { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(246, 196, 83, .12); border: 1px solid rgba(246, 196, 83, .45); }
+.aperks b { width: 100%; text-align: center; color: #ffe7a3; font: 800 14px Inter, sans-serif; letter-spacing: .04em; } .aperks span { color: #e8eefc; font-weight: 700; font-size: 14px; }
+/* phones: no tiny tap targets or text under 11px in the common places (mobile audit) */
+.foot .linkbtn, #termsbtn { min-height: 36px; padding: 8px 6px; display: inline-flex; align-items: center; }
+#hwq { min-width: 32px; min-height: 32px; } #topmore { min-height: 36px; }
+#home .showname, #home .worth, #home .worth b { font-size: 11.5px !important; }
+.bmode .mtag, .hrar { font-size: 11px !important; }
+/* the countdown number always sits under the names (the HUD panels are taller now) */
+.arena .acount { top: max(40%, calc(var(--hudb, 120px) + 110px)); }
+@media (max-aspect-ratio: 3/4) { .arena .acount { top: max(46%, calc(var(--hudb, 120px) + 70px)); } }
+/* ULTIMATE READY sits inside the health panel (bottom row, opposite the health numbers): the panel never grows, so it can never reach MENU */
+.arena .abar .aultrdy { position: absolute; top: var(--ulty, auto); bottom: auto; left: 50%; right: auto; translate: -50% calc(-50% - 2px); margin: 0; z-index: 2; line-height: 1.15;
+  font-size: clamp(9px, 1.1vw, 12px); padding: 2px 9px; letter-spacing: .07em; white-space: nowrap; max-width: calc(100% - 10px); overflow: hidden; text-overflow: ellipsis; }
+.arena .abar.r .aultrdy { left: 50%; right: auto; margin: 0; }
+@media (max-aspect-ratio: 3/4) { .arena .abar .aultrdy { font-size: 9.5px; padding: 1px 7px; letter-spacing: .05em; } }
+
 </style>
 </head>
 <body>
@@ -2805,34 +3113,42 @@
     <button class="tn-brand" id="navbrand" type="button" aria-label="TYdration Vault home"><span class="tb-ic">&#128305;</span><span class="tb-t">TYDRATION<b>VAULT</b></span></button>
     <button class="nburger" id="navburger" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
     <div class="tn-links" id="tnlinks">
-      <button class="nbtn" id="navhome" type="button"><span class="ni">&#127968;</span><span class="nl">Home</span></button>
+      <button class="nbtn" id="navhome" type="button"><span class="ni" aria-hidden="true">&#127968;</span><span class="nl">Home</span></button>
       <div class="ndrop" id="ddvaults">
-        <button class="nbtn ddbtn" id="navvaults" type="button" aria-haspopup="true"><span class="ni">&#127873;</span><span class="nl">Vaults</span><span class="car">&#9662;</span></button>
+        <button class="nbtn ddbtn" id="navvaults" type="button" aria-haspopup="true" aria-expanded="false"><span class="ni" aria-hidden="true">&#128274;</span><span class="nl">Vaults</span><span class="car" aria-hidden="true">&#9662;</span></button>
         <div class="ddmenu" role="menu">
-          <button type="button" data-go="myvault"><span>&#128274;</span><b>My Vault</b></button>
-          <button type="button" data-go="tradeup"><span>&#11014;&#65039;</span><b>Item Trade Up</b></button>
-          <button type="button" data-go="gifts"><span>&#128220;</span><b>Prizes &amp; odds</b></button>
-          <button type="button" data-go="how"><span>&#10067;</span><b>How vaults work</b></button>
+          <button type="button" role="menuitem" data-go="myvault"><span class="di" aria-hidden="true">&#128274;</span><b>My Vault</b></button>
+          <button type="button" role="menuitem" data-go="freevault" id="ddfree"><span class="di" aria-hidden="true">&#127873;</span><b>Free Vault</b><small class="dds" id="ddfrees"></small></button>
+          <button type="button" role="menuitem" data-go="gifts"><span class="di" aria-hidden="true">&#128220;</span><b>Prizes &amp; Odds</b></button>
         </div>
       </div>
       <div class="ndrop" id="ddheroes">
-        <button class="nbtn ddbtn" id="navheroesdd" type="button" aria-haspopup="true"><span class="ni">&#129464;</span><span class="nl">Heroes</span><span class="car">&#9662;</span></button>
+        <button class="nbtn ddbtn" id="navheroesdd" type="button" aria-haspopup="true" aria-expanded="false"><span class="ni" aria-hidden="true">&#128305;</span><span class="nl">Heroes</span><span class="car" aria-hidden="true">&#9662;</span></button>
         <div class="ddmenu" role="menu">
-          <button type="button" data-go="hmine"><span>&#128305;</span><b>My Heroes</b></button>
-          <button type="button" data-go="sellheroes"><span>&#127991;&#65039;</span><b>Sell Heroes</b></button>
-          <button type="button" data-go="herotu"><span>&#129464;</span><b>Hero Trade Up</b></button>
+          <button type="button" role="menuitem" data-go="hmine"><span class="di" aria-hidden="true">&#128305;</span><b>My Heroes</b></button>
+          <button type="button" role="menuitem" data-go="sellheroes"><span class="di" aria-hidden="true">&#127991;&#65039;</span><b>Sell Heroes</b></button>
+          <button type="button" role="menuitem" data-go="herotu"><span class="di" aria-hidden="true">&#11014;&#65039;</span><b>Hero Trade Up</b></button>
         </div>
       </div>
-      <button class="nbtn hot" id="navheroes" type="button"><span class="ni">&#9876;&#65039;</span><span class="nl">Battle</span></button>
+      <div class="ndrop" id="ddbattle">
+        <button class="nbtn ddbtn hot" id="navheroes" type="button" aria-haspopup="true" aria-expanded="false"><span class="ni" aria-hidden="true">&#9876;&#65039;</span><span class="nl">Battles</span><span class="car" aria-hidden="true">&#9662;</span></button>
+        <div class="ddmenu" role="menu">
+          <button type="button" role="menuitem" data-go="battle"><span class="di" aria-hidden="true">&#127967;&#65039;</span><b>Battle Arena</b></button>
+          <button type="button" role="menuitem" data-go="hpractice"><span class="di" aria-hidden="true">&#127919;</span><b>Training Grounds</b></button>
+          <button type="button" role="menuitem" data-go="btrain"><span class="di" aria-hidden="true">&#127754;</span><b>Tyde Trials</b></button>
+          <button type="button" role="menuitem" data-go="bfriendly"><span class="di" aria-hidden="true">&#129309;</span><b>Friendly Battle</b></button>
+          <button type="button" role="menuitem" data-go="bwager"><span class="di" aria-hidden="true">&#128176;</span><b>Wager Battle</b></button>
+        </div>
+      </div>
       <div class="ndrop" id="ddshop">
-        <button class="nbtn ddbtn" id="navshop" type="button" aria-haspopup="true"><span class="ni">&#128722;</span><span class="nl">Shop</span><span class="car">&#9662;</span></button>
+        <button class="nbtn ddbtn nshop" id="navshop" type="button" aria-haspopup="true" aria-expanded="false"><span class="ni" aria-hidden="true">&#128722;</span><span class="nl">Shop</span><span class="car" aria-hidden="true">&#9662;</span></button>
         <div class="ddmenu" role="menu">
-          <button type="button" data-go="store" id="navstore"><span>&#127873;</span><b>Buy Vaults</b></button>
-          <button type="button" data-go="hshop"><span>&#129464;</span><b>Hero Shop</b></button>
-          <button type="button" data-go="skips"><span>&#9193;</span><b>Training Skips</b></button>
+          <button type="button" role="menuitem" data-go="store" id="navstore"><span class="di" aria-hidden="true">&#127873;</span><b>Buy Vaults</b></button>
+          <button type="button" role="menuitem" data-go="hshop"><span class="di" aria-hidden="true">&#129464;</span><b>Hero Shop</b></button>
+          <button type="button" role="menuitem" data-go="skips"><span class="di" aria-hidden="true">&#9889;</span><b>Training Skips</b></button>
         </div>
       </div>
-      <button class="nbtn nsell" id="navsell" type="button"><span class="ni">&#127991;&#65039;</span><span class="nl">Sell</span></button>
+      <button class="nbtn nsell" id="navsell" type="button"><span class="ni" aria-hidden="true">&#127991;&#65039;</span><span class="nl">Sell</span></button>
     </div>
     <div class="nfind" id="nfind">
       <span class="nfi" aria-hidden="true">&#128269;</span>
@@ -2844,22 +3160,23 @@
       <button class="avbtn morebtn hidden" id="navmore" type="button" aria-haspopup="menu" aria-label="More">&#8942;</button>
       <div class="menu hidden" id="moremenu" role="menu">
         <button type="button" data-go="login">&#128273; Sign in / Create account</button>
-        <button type="button" data-go="help"><span>&#10067;</span>Help &amp; website tour</button>
+        <button type="button" data-go="how"><span class="di" aria-hidden="true">&#128214;</span>How It Works</button>
+        <button type="button" data-go="help"><span class="di" aria-hidden="true">&#10067;</span>Help &amp; Support</button>
         <button type="button" data-go="terms">&#128220; Terms of Use</button>
       </div>
       <button class="avbtn hidden" id="navavatar" type="button" aria-haspopup="menu"><span class="avpic sm" id="navpic"></span><span id="navname"></span><b class="nbadge hidden" id="inboxbadge" title="New messages"></b><span class="car">&#9662;</span></button>
       <div class="menu umenu hidden" id="navmenu" role="menu">
         <div class="uhead"><span class="avpic sm" id="menupic"></span><div><b id="menuname"></b><small>Signed in</small></div></div>
-        <button type="button" data-go="me"><span>&#128100;</span>My account</button>
-        <button type="button" data-go="myvault"><span>&#128274;</span>My Vault</button>
-        <button type="button" data-go="inbox"><span>&#9993;&#65039;</span>Inbox <b class="nbadge hidden" id="inboxbadge2"></b></button>
-        <button type="button" data-go="avatar"><span>&#127912;</span>Edit avatar</button>
-        <button type="button" data-go="redeem"><span>&#127903;&#65039;</span>Redeem code</button>
-        <button type="button" data-go="settings"><span>&#9881;&#65039;</span>Settings</button>
-        <button type="button" data-go="relink"><span>&#128279;</span>Link TikTok <small class="uopt">optional</small></button>
-        <button type="button" data-go="promos" id="navpromos" class="hidden"><span>&#128737;&#65039;</span>Promo codes (admin)</button>
-        <button type="button" data-go="help"><span>&#10067;</span>Help &amp; support</button>
-        <button type="button" class="uout" data-go="signout"><span>&#128682;</span>Sign out</button>
+        <button type="button" data-go="myvault"><span class="di" aria-hidden="true">&#128274;</span>My Vault</button>
+        <button type="button" data-go="inbox"><span class="di" aria-hidden="true">&#9993;&#65039;</span>Inbox <b class="nbadge hidden" id="inboxbadge2"></b></button>
+        <button type="button" data-go="me"><span class="di" aria-hidden="true">&#128100;</span>My Account</button>
+        <button type="button" data-go="redeem"><span class="di" aria-hidden="true">&#127903;&#65039;</span>Redeem Code</button>
+        <button type="button" data-go="settings" id="navset"><span class="di" aria-hidden="true">&#9881;&#65039;</span>Settings</button>
+        <button type="button" data-go="relink"><span class="di" aria-hidden="true">&#128279;</span>Link TikTok <small class="uopt">optional</small></button>
+        <button type="button" data-go="promos" id="navpromos" class="hidden"><span class="di" aria-hidden="true">&#128737;&#65039;</span>Promo Codes (admin)</button>
+        <button type="button" data-go="how"><span class="di" aria-hidden="true">&#128214;</span>How It Works</button>
+        <button type="button" data-go="help"><span class="di" aria-hidden="true">&#10067;</span>Help &amp; Support</button>
+        <button type="button" class="uout" data-go="signout"><span class="di" aria-hidden="true">&#128682;</span>Sign Out</button>
       </div>
     </div>
   </div>
@@ -7830,7 +8147,7 @@ async function playBattle(res, before, u) {
     if (st.t === "dodge") { replay(fo, "dodge"); aPop(o, "MISS", "miss"); heroSound("whoosh"); }
     else {
       replay(fo, "hurt"); setHP(0, st.hp[0], max[0]); setHP(1, st.hp[1], max[1]);
-      if (st.t === "crit") { aPop(o, "CRIT -" + st.d, "crit"); aSplash(o, 10); heroSound("crit"); replay(A, "shake"); }
+      if (st.t === "crit") { aPop(o, "CRIT -" + st.d, "crit"); aSplash(o, 10); heroSound("crit"); }
       else if (st.t === "special") { aPop(o, "-" + st.d, "spec"); aSplash(o, 22); heroSound("crit"); replay(A, "shake"); }
       else { const ad = hAdv(sides[a].el, sides[o].el); aPop(o, "-" + st.d + (ad > 1 ? " \u25B2" : ad < 1 ? " \u25BC" : ""), ad > 1 ? "eff" : ad < 1 ? "weak" : ""); aSplash(o, 5); heroSound("hit"); }
     }
@@ -8367,13 +8684,13 @@ function fightFrame(run, now) {
 }
 function fightDraw(run, dt) {
   const A = $("arena"), cv = $("a3d"), port = A.clientWidth / Math.max(1, A.clientHeight) < 1;
-  // a steady camera: it only moves or zooms when a hero would get too close to the edge, so walking doesn't make the other hero look like it moves
-  const dist = Math.abs(run.exs - run.px), shortL = !port && A.clientHeight < 480, mg = port ? 0.5 : shortL ? 0.75 : 0.9, need = dist + 2 * mg, minW = port ? 3.1 : shortL ? 4.6 : 5.6, pm = port ? 0.4 : 0.55;   // Update 25: phones frame the fighters closer (portrait was 4.0 wide: heroes about 29% bigger now when close)
-  let wantW = Math.max(minW, need); if (wantW < run.camW && need > run.camW * 0.72) wantW = run.camW;
-  if (run.winCam) wantW = port ? 1.9 : 2.3;                                             // Update 24: after the fight the camera closes in on the winner
-  run.camW += (wantW - run.camW) * Math.min(1, dt * (run.winCam ? 2.2 : wantW > run.camW ? 6 : 1.2));
-  { const lo = Math.min(run.px, run.exs), hi = Math.max(run.px, run.exs), hw = Math.max(0, run.camW / 2 - pm); let tx = run.camX;
-    if (lo < tx - hw) tx = lo + hw; if (hi > tx + hw) tx = hi - hw; if (run.winCam) tx = run.winCam.x + (run.winCam.dx || 0) * run.camW; run.camX += (tx - run.camX) * Math.min(1, dt * (run.winCam ? 2.2 : 6)); }
+  // Update 26: one fixed, wide camera for the whole fight, the same on a computer and a phone. It always shows the whole arena (both
+  // walls, with a little room), never zooms and never follows anyone: the heroes walk across the sand and the sand stays put.
+  // (After the fight the winner shot still closes in on the winner, as before.)
+  const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 1.5 : 0.9), PSIZE = FO && FO.s ? FO.s : port ? 2.3 : 1;   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
+  if (run.winCam) { const wantW = port ? 1.9 : 2.3; run.camW += (wantW - run.camW) * Math.min(1, dt * 2.2);
+    const tx = run.winCam.x + (run.winCam.dx || 0) * run.camW; run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
+  else { run.camW = FIXW; run.camX = 0; }
   let visW = run.camW;
   if (run.cam) { const c = run.cam, asp = cv.clientWidth / Math.max(1, cv.clientHeight); c.spanW = run.camW; c.target[0] = run.camX;
     if (!run.hudF || run.hudAt !== A.clientHeight) { const h = A.querySelector(".ahud"), r = cv.getBoundingClientRect(); run.hudAt = A.clientHeight; run.hudF = h && r.height ? Math.max(0, Math.min(0.6, (h.getBoundingClientRect().bottom - r.top) / r.height)) : 0.2; }
@@ -8386,6 +8703,7 @@ function fightDraw(run, dt) {
   const x0 = run.px + lunge(0), x1 = run.exs - lunge(1), bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
   const hop = i => { const h = run.winHop; if (!h || h.i !== i) return 0; const t = (performance.now() - h.t0) / 1000 - 0.15; if (t < 0 || t > 1.65) return 0; const k = t % 0.55 / 0.55; return Math.sin(Math.PI * k) * 0.16 * (1 - Math.floor(t / 0.55) * 0.22); };   // Update 25: three victory hops for heroes without a usable victory clip
+  if (run.act[0] && !run.winCam) run.act[0].size = F_SIZE * PSIZE; if (run.act[1] && !run.winCam) run.act[1].size = F_SIZE * PSIZE;
   if (run.act[0]) { run.act[0].x = x0; run.act[0].y = run.jy + bob + br + hop(0); } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = -br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1); }
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
   run.visW = visW; fightPrints(run, x0, x1, pct);
@@ -8580,8 +8898,8 @@ function fightLanded(run, e) {
     return;
   }
   if (e.hp[o] > 0 && !(o === 0 && run.blk)) fightAnim(run, o, "hit", { max: 0.45 });
-  if (ult) { aPop(o, "-" + e.d, "spec"); aSplash(o, 22); fightSfx("ulthit", "crit"); replay(A, "shake"); }
-  else if (e.r === "crit") { aPop(o, "CRIT -" + e.d, "crit"); aSplash(o, 10); fightSfx("crit", "crit"); replay(A, "shake"); }
+  if (ult) { aPop(o, "-" + e.d, "spec"); aSplash(o, 22); fightSfx("ulthit", "crit"); replay(A, "shake"); run.ultHitAt = performance.now(); }   // the one shake: an Ultimate that lands
+  else if (e.r === "crit") { aPop(o, "CRIT -" + e.d, "crit"); aSplash(o, 10); fightSfx("crit", "crit"); }   // Update 26: no shake (only an Ultimate that lands shakes the screen)
   else { const ad = hAdv(sides[a].el, sides[o].el); aPop(o, "-" + e.d + (ad > 1 ? " \u25B2" : ad < 1 ? " \u25BC" : ""), ad > 1 ? "eff" : ad < 1 ? "weak" : ""); aSplash(o, 5); fightSfx("hit", "hit"); }
 }
 function fightAct(kind) {
@@ -8647,7 +8965,8 @@ function finishFight(run, d) {
 function koStamp(run, small) {
   const A = $("arena"); koStampOut(); const k = document.createElement("div"); k.className = "kostamp" + (small ? " sm" : ""); k.id = "kostamp"; k.setAttribute("role", "status");
   k.innerHTML = '<i class="kowave"></i><b class="kotxt" aria-label="Knockout">K.O.</b>'; A.appendChild(k);
-  A.classList.remove("koshake"); void A.offsetWidth; A.classList.add("koshake"); setTimeout(() => A.classList.remove("koshake"), 600);
+  const byUlt = ARENA && ARENA.ultHitAt && performance.now() - ARENA.ultHitAt < 1500;   // Update 26: the K.O. shakes only when an Ultimate finished it
+  if (byUlt && !small) { A.classList.remove("koshake"); void A.offsetWidth; A.classList.add("koshake"); setTimeout(() => A.classList.remove("koshake"), 600); }
   if (small) setTimeout(() => { if (k.isConnected) { k.classList.add("out"); setTimeout(() => k.remove(), 400); } }, 900);
 }
 function koStampOut() { const k = $("kostamp"); if (k) { k.id = ""; k.classList.add("out"); setTimeout(() => k.remove(), 400); } }
@@ -10458,9 +10777,9 @@ const TOUR = [
     text: () => (typeof FV !== "undefined" && FV ? "You get a free vault every 8 hours. They pile up while you're away (up to " + FV.cap + "). " + (FV.ready ? "Tap <b>Open Vaults</b> to claim them. They wait in your account, unopened." : "This button always shows when your next one is ready.") :
       "You get a free vault every 8 hours. <b>Open Vaults</b> on your home page shows when the next one is ready."),
     alt: "#ldstart", altText: "Make a free account to collect a free vault every 8 hours. They stack up while you're away." }] },
-  { t: "&#128176; Vault Shop", parts: [{
-    prep: async () => { tCloseAll(); if (typeof openStore === "function" && sb) openStore(true); }, target: ['#store .vpacks .pack[data-q="10"]', "#store .vpacks .pack", "#store .packs"], extra: "#store .vpacks", tap: true,
-    text: "Want more vaults? Pick a pack here and you'll go to a secure checkout. Every vault holds one random prize.<br><small>Just looking: nothing is bought during this tour.</small>" }] },
+  { t: "&#128722; Shop", parts: [{
+    prep: () => { tCloseAll(); window.scrollTo(0, 0); tDrop("ddshop"); }, target: "#ddshop .ddmenu", extra: "#navshop",
+    text: "<b>Shop</b> holds the three things you can buy: <b>vaults</b>, <b>heroes</b> (with Tydraters) and <b>training skips</b>.<br><small>Just looking: nothing is bought during this tour.</small>" }] },
   { t: "&#129464; Your heroes", parts: [{
     needMe: true, prep: () => { tCloseAll(); siteGo("hmine"); }, target: [tFirstHero, "#hgoshop"], tap: () => !!tFirstHero(),
     text: () => tFirstHero() ? "These are your fighters. Tap a hero to see its stats, spend upgrade points and battle. Heroes level up as they fight." : "Your heroes show up here. Get your first one in the Hero Shop.",
@@ -10481,10 +10800,11 @@ const TOUR = [
     text: () => tFind("#grid .card") ? "Tap any prize in your vault, then choose <b>Sell</b>. You get <b>Tydraters</b> for it. Nothing is ever sold unless you choose to." : "When you have prizes, open My Vault, tap a prize and choose <b>Sell</b> to get Tydraters.",
     alt: "#navvaults", altText: "Sell prizes you don't want and you get <b>Tydraters</b>, the site's currency." },
     { needMe: true, prep: () => { tCloseAll(); siteGo("hmine"); }, target: "#hwallet",
-      text: "Your <b>Tydraters balance</b> is always shown here at the top of the Heroes pages. Spend them in the Hero Shop.", alt: "#navheroesdd", altText: "Your Tydraters balance shows on the Heroes pages." }] },
+      text: "Your <b>Tydraters balance</b> is always shown here at the top of the Heroes pages, and on My Vault as <b>Available Tydraters</b>.", alt: "#navheroesdd", altText: "Your Tydraters balance shows on the Heroes pages and My Vault." }] },
   { t: "&#11014;&#65039; Trade Up", adv: 1, parts: [{
-    prep: () => { tCloseAll(); window.scrollTo(0, 0); tDrop("ddvaults"); }, target: '#ddvaults button[data-go="tradeup"]', tap: true, go: true,
-    text: "<b>Vaults</b> \u2192 <b>Item Trade Up</b>: put in 5 prizes of the same rarity and get 1 random prize of the next rarity.<br><small>Tap it to see the Trade Up screen.</small>" },
+    needMe: true, prep: async () => { tCloseAll(); openMyVault(true); await tSleep(700); }, target: ["#vctx [data-q=tradeup]", "#vswitch"], tap: () => !!tFind("#vctx [data-q=tradeup]"),
+    text: "In <b>My Vault</b>, <b>Item Trade Up</b> turns 5 prizes of the same rarity into 1 random prize of the next rarity. (Heroes have their own Trade Up when you pick Heroes.)",
+    alt: "#navvaults", altText: "<b>Vaults</b> \u2192 <b>My Vault</b>: Item Trade Up lives there, next to your prizes." },
     { needMe: true, needLink: true, prep: async () => { tCloseAll(); openTradeUp(); await tSleep(350); }, target: ".tuwrap .tuslots", extra: ".tuwrap .tutabs", keep: true,
       cleanup: () => document.querySelectorAll(".tuwrap").forEach(w => w.remove()),
       text: "Pick the rarity on top, then tap 5 of your prizes to fill these slots. The better your 5, the better your odds. Nothing is traded until you press the Trade up button yourself." }] },
@@ -12357,6 +12677,1001 @@ function saleNotice(title, sub) {
   n.innerHTML = '<b>' + title + "</b><span>" + esc(sub || "") + "</span>";
   document.body.appendChild(n); requestAnimationFrame(() => n.classList.add("show"));
   const out = () => { n.classList.remove("show"); setTimeout(() => n.remove(), 300); }; n.onclick = out; setTimeout(out, 3600);
+}
+
+/* =====================================================================================
+   TYdration Vault | Update 26
+   Ty's own voice in the arena (countdown, punches, jumps, Ultimate, K.O., You Win / You Lose), the AUTO introduction,
+   automatic website updates, and the finished website redesign.
+   ===================================================================================== */
+
+/* ---------- Ty's recordings ----------
+   Ten small files in arena/voice/ (made from the seven recordings: the countdown is cut into THREE, TWO, ONE and FIGHT).
+   All of them are loaded and decoded once, before the first fight starts, and then played straight from memory through Web Audio:
+   nothing is fetched while you fight, and nothing waits on a timer.
+   Huss and the jump are combat sounds (Sound effects volume); the countdown, Ultimate, K.O. and the result are the announcer
+   (Announcer volume). Every jump says the jump sound; a punch that lands has a 50% chance of an extra "Huss!" on top of the normal
+   punch and hit sounds. Each one gets its own short copy of the sound (never one recording restarting); a few may overlap, quieter as
+   more join in, and a soft limiter keeps the total from clipping.
+   A sound that can't start right now (the browser's sound is asleep) is dropped, never played late. */
+const V26 = { dir: "arena/voice/", buf: {}, st: {}, loading: null, live: [], last: {}, bus: null, cdAt: 0, log: [],
+  files: { huss: "huss.wav", jump: "jump.wav", three: "cd3.wav", two: "cd2.wav", one: "cd1.wav", fight: "cdfight.wav", ultimate: "ult.wav", ko: "ko.wav", victory: "win.wav", defeat: "lose.wav" },
+  combat: { huss: { gain: 0.9, cap: 3, gap: 90 }, jump: { gain: 0.75, cap: 2, gap: 120 } } };
+window.__V26LOG = V26.log;
+// the announcer now speaks only these lines, all in Ty's voice (nothing else is added: no Get Ready, no rounds, no time-out calls)
+ANN_LINES.length = 0;
+ANN_LINES.push(["three", "THREE!", "countdown 3", 60], ["two", "TWO!", "countdown 2", 60], ["one", "ONE!", "countdown 1", 60], ["fight", "FIGHT!", "the moment the fight starts", 65],
+  ["ultimate", "UNLEASH ULTIMATE!", "either hero uses their Ultimate", 40], ["ko", "K.O.!", "a knockout, with the gold K.O.", 100],
+  ["victory", "YOU WIN!", "you win", 90], ["defeat", "YOU LOSE!", "you lose", 90]);
+ANN.probed = true; ANN.have = true; ANN.none = false;
+function v26Bus() {
+  const c = ac(); if (!c) return null;
+  if (!V26.bus || V26.bus.context !== c) {
+    const g = c.createGain(), lim = c.createDynamicsCompressor();                       // a soft limiter on the combat voices only
+    lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 10; lim.attack.value = 0.002; lim.release.value = 0.12;
+    g.connect(lim); lim.connect(c.destination); V26.bus = g;
+  }
+  return V26.bus;
+}
+annLoad = function () {
+  if (V26.loading) return V26.loading;
+  const c = typeof ac === "function" ? ac() : null; if (!c) return Promise.resolve();
+  V26.loading = ANN.loading = Promise.all(Object.entries(V26.files).map(async ([k, f]) => {
+    try {
+      const r = await fetch(V26.dir + f); if (!r.ok) throw new Error("missing");
+      const ab = await r.arrayBuffer();
+      const b = await new Promise((ok, no) => { const p = c.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
+      V26.buf[k] = b; V26.st[k] = "ok"; if (k in V26.combat) return; ANN.buf[k] = b; ANN.st[k] = "ok";
+    } catch (e) { V26.st[k] = "missing"; ANN.st[k] = "missing"; }
+  })).then(() => { if (Object.values(V26.st).includes("missing")) V26.loading = ANN.loading = null; });   // a file that failed is tried again next fight
+  return V26.loading;
+};
+annIntroHold = function () { return 700; };                                                 // the Update 25 opening, unchanged
+annStop = function () {
+  ANN.next = null;                                                                          // nothing queued from the last fight can play in the next one
+  if (ANN.src) { try { ANN.src.onended = null; ANN.src.stop(); } catch (e) {} ANN.src = null; ANN.cur = null; ANN.pri = 0; v26Duck(false); }
+};
+function v26Duck(on) {                                                                     // combat voices dip a little under the announcer (not muted)
+  const b = V26.bus; if (!b) return; const c = b.context; try { b.gain.cancelScheduledValues(c.currentTime); b.gain.setTargetAtTime(on ? 0.7 : 1, c.currentTime, on ? 0.03 : 0.12); } catch (e) {}
+}
+// one announcer line at a time; a more important line replaces a less important one, never two voices on top of each other
+ann = function (k, o) {
+  o = o || {}; const line = ANN_LINES.find(x => x[0] === k); if (!line) return false;
+  if ((typeof AMUTE !== "undefined" && AMUTE) || ANN.mute || ANN.vol <= 0) return false;
+  const b = ANN.buf[k]; if (!b) { annLoad(); return false; }
+  const c = ac(); if (!c || c.state !== "running") return false;                           // asleep: dropped, never played late
+  const now = performance.now() / 1000, pri = line[3];
+  if (k === "ultimate" && (ANN.cur === "ultimate" || now - (ANN.last.ultimate || 0) < 1.0)) return false;   // two Ultimates together: one announcement
+  if (ANN.cur === k && now - (ANN.last[k] || 0) < 0.3) return false;                        // the same moment reported twice
+  if (ANN.src && ANN.cur && pri < ANN.pri) { if (o.after) ANN.next = k; return false; }       // something more important is talking
+  if (ANN.src && ANN.cur && pri === ANN.pri && o.after) { ANN.next = k; return false; }
+  const nx = ANN.next; annStop(); ANN.next = nx === k ? null : nx; ANN.last[k] = now;
+  const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = ANN.vol; src.connect(g); g.connect(c.destination);
+  ANN.src = src; ANN.cur = k; ANN.pri = pri; annDuck(true); if (pri >= 40) v26Duck(true);
+  src.onended = () => { if (ANN.src !== src) return; ANN.src = null; ANN.cur = null; ANN.pri = 0; const n2 = ANN.next; ANN.next = null;
+    if (n2 && n2 !== k) { if (!ann(n2)) { annDuck(false); v26Duck(false); } } else { annDuck(false); v26Duck(false); } };
+  try { src.start(); } catch (e) { ANN.src = null; ANN.cur = null; ANN.pri = 0; return false; }
+  if (k === "three" || k === "two" || k === "one" || k === "fight") V26.cdAt = performance.now();
+  (window.__ANNLOG = window.__ANNLOG || []).push([k, Math.round(performance.now())]);
+  return true;
+};
+// the result, after the K.O. has finished (never on top of it, never both): You Win or You Lose, from the server's result
+annResult = function (run, d) {
+  if (!d || d.draw) return;
+  ann(d.won ? "victory" : "defeat", { after: true });
+};
+// a punch or a jump: its own short copy of the sound, started right now
+function v26Play(k, side, t0) {
+  const cfg = V26.combat[k]; if (!cfg) return false;
+  if ((typeof AMUTE !== "undefined" && AMUTE) || !(SFXVOL > 0)) return false;
+  const b = V26.buf[k]; if (!b) { annLoad(); return false; }
+  const c = ac(); if (!c || c.state !== "running") return false;                           // never queued: a sound that can't start now is dropped
+  const t = performance.now(), key = k + side;
+  if (t - (V26.last[key] || 0) < cfg.gap) return false;                                    // the same punch or jump reported twice
+  V26.last[key] = t;
+  const now = c.currentTime, bus = v26Bus(); if (!bus) return false;
+  V26.live = V26.live.filter(x => x.end > now + 0.01);
+  const fadeOut = x => { try { x.g.gain.cancelScheduledValues(now); x.g.gain.setTargetAtTime(0, now, 0.012); x.src.stop(now + 0.07); } catch (e) {} x.end = now + 0.07; };
+  const same = V26.live.filter(x => x.k === k && x.end > now + 0.07);
+  if (same.length >= cfg.cap) fadeOut(same[0]);                                              // too many at once: the oldest fades out quickly (no hard cut)
+  const all = V26.live.filter(x => x.end > now + 0.07); if (all.length >= 5) fadeOut(all[0]);
+  const n = V26.live.filter(x => x.end > now + 0.07).length;
+  const src = c.createBufferSource(), g = c.createGain(); src.buffer = b;
+  g.gain.value = cfg.gain * SFXVOL * (side ? 0.85 : 1) * (n === 0 ? 1 : n === 1 ? 0.8 : 0.66);   // more voices at once: each a little quieter
+  src.connect(g);
+  if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = side ? 0.2 : -0.2; g.connect(p); p.connect(bus); } else g.connect(bus);
+  try { src.start(now); } catch (e) { return false; }
+  const rec = { k, side, src, g, end: now + b.duration }; V26.live.push(rec);
+  V26.log.push([k, side, +(performance.now() - (t0 || t)).toFixed(2), Math.round(t)]); if (V26.log.length > 400) V26.log.splice(0, 200);
+  return true;
+}
+function v26StopAll() {
+  const c = V26.bus && V26.bus.context; if (!c) { V26.live = []; return; } const now = c.currentTime;
+  V26.live.forEach(x => { try { x.g.gain.cancelScheduledValues(now); x.g.gain.setTargetAtTime(0, now, 0.01); x.src.stop(now + 0.05); } catch (e) {} }); V26.live = [];
+}
+(function () {
+  // your punches, jumps and Ultimates (keyboard, touch, controller and AUTO all come through here): only when the game accepted them
+  const _fx = fightAct; fightAct = function (kind) {
+    const t0 = performance.now(), run = ARENA, jt0 = run ? run.jt : 0;
+    const r = _fx.apply(this, arguments);
+    if (run && ARENA === run) {
+      if (kind === "jump" && jt0 <= 0 && run.jt >= 0.49) v26Play("jump", 0, t0);
+    }
+    return r;
+  };
+  // Huss (Update 26 follow-up): an extra on top of the normal punch and hit sounds, on a punch that LANDS (a hit or a critical, either
+  // fighter, any input or AUTO), each with its own 50% chance. Never on a miss, a dodge, a block or an Ultimate; never over a hero's quip.
+  const _fl = fightLanded; fightLanded = function (run, e) {
+    const t0 = performance.now(), r = _fl.apply(this, arguments);
+    if (run && e && e.t === "attack" && (e.r === "hit" || e.r === "crit") && (e.a === 0 || e.a === 1) && ARENA === run) {
+      const talking = typeof VOX !== "undefined" && VOX.cur && typeof AC !== "undefined" && AC && AC.currentTime < VOX.cur.end;
+      const roll = V26.rnd ? V26.rnd() : Math.random(); V26.rolls = (V26.rolls || 0) + 1;
+      if (roll < 0.5 && !talking) { if (v26Play("huss", e.a, t0)) V26.husses = (V26.husses || 0) + 1; }
+    }
+    return r;
+  };
+  // the other player's jumps
+  const _fa = fightApply; fightApply = function (run, d) {
+    const t0 = performance.now(), oj = run ? run.ojt : 0, r = _fa.apply(this, arguments);
+    if (run && run.pvp && oj <= 0 && run.ojt >= 0.49 && !run.over) v26Play("jump", 1, t0);
+    return r;
+  };
+  // the old stand-in sounds give way to the recordings (the element swing and Ultimate sounds and every hit sound stay)
+  const _sx = fightSfx; fightSfx = function (group, fallback, el) {
+    const annOn = !((typeof AMUTE !== "undefined" && AMUTE) || ANN.mute || ANN.vol <= 0);
+    if (group === "jump" && V26.buf.jump) return;                                             // the jump is now Ty's jump sound
+    if ((group === "count" || group === "fight") && performance.now() - V26.cdAt < 60) return;    // the beep under "THREE" ... "FIGHT"
+    if ((group === "win" || group === "lose") && annOn && ANN.buf[group === "win" ? "victory" : "defeat"]) return;   // You Win / You Lose instead of the jingle
+    return _sx.apply(this, arguments);
+  };
+  // the heroes' own Ultimate lines wait for "Unleash Ultimate!" to finish (their attack quips stay as they were)
+  const _vs = voxSay; voxSay = function (side, who, move) {
+    if (move === "ultimate" && ANN.cur === "ultimate" && ANN.src && ANN.src.buffer) {
+      const run = ARENA, c = ac(), left = c ? Math.max(0, (ANN.last.ultimate + ANN.src.buffer.duration) - performance.now() / 1000) : 0;
+      if (run) run.later(Math.round(left * 1000) + 60, () => { if (ARENA === run && !run.over) _vs(side, who, move); });
+      return false;
+    }
+    return _vs.apply(this, arguments);
+  };
+  // a new fight, Fight again, or leaving: nothing from the last fight keeps talking
+  const _of = openFight; openFight = function () { annStop(); v26StopAll(); V26.last = {}; const r = _of.apply(this, arguments); annLoad(); return r; };
+  const _ca = closeArena; closeArena = async function () { annStop(); v26StopAll(); return _ca.apply(this, arguments); };
+  const _ff = finishFight; finishFight = function (run, d) { if (ANN.cur === "ultimate") annStop(); return _ff.apply(this, arguments); };
+  // the Battle page loads and decodes the recordings ahead of the first fight
+  const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { annLoad(); } catch (e) {} return r; };
+  // coming back to the page (another app, a locked phone): wake the sound up again; nothing from before plays late
+  const wake = () => { if (document.visibilityState !== "visible") return; try { const c = AC; if (c && c.state !== "running" && c.state !== "closed") c.resume(); } catch (e) {} };
+  document.addEventListener("visibilitychange", wake); window.addEventListener("pageshow", wake); window.addEventListener("focus", wake);
+})();
+
+/* ---------- INTRODUCING AUTO MODE: once per account, in the first fight where AUTO can be used ----------
+   About two seconds, during the "Entering the arena" moment (so the fight starts no later than before): the title, a big AUTO button
+   with a gold ring, then the button shrinks and flies into its place beside MENU. Nothing to tap, and AUTO is NOT switched on.
+   Never in the tutorial, never in player battles (Wager Battles above all; there the server runs the countdown and nothing may wait).
+   Remembered on the account (the server), so it never shows twice, on any device. */
+const AINTRO = { uid: null, seen: null, ask: null };
+function aintroLocal(uid) { try { return localStorage.getItem("tyd_aintro_" + uid) === "1"; } catch (e) { return false; } }
+function aintroFetch() {
+  if (!ME) return Promise.resolve(true);
+  if (AINTRO.uid === ME.id && AINTRO.seen != null) return Promise.resolve(AINTRO.seen);
+  if (AINTRO.uid === ME.id && AINTRO.ask) return AINTRO.ask;
+  AINTRO.uid = ME.id; AINTRO.seen = null; if (aintroLocal(ME.id)) { AINTRO.seen = true; return Promise.resolve(true); }
+  const uid = ME.id;
+  AINTRO.ask = (async () => { try { const { data, error } = await sb.rpc("my_prefs"); if (AINTRO.uid !== uid) return true;
+      if (error || !data || data.auto_intro_seen === undefined) { AINTRO.seen = true; return true; }   // (the database update isn't in yet: show nothing)
+      AINTRO.seen = !!data.auto_intro_seen; if (AINTRO.seen) try { localStorage.setItem("tyd_aintro_" + uid, "1"); } catch (e) {}
+      return AINTRO.seen; } catch (e) { AINTRO.seen = null; AINTRO.ask = null; return true; } })();
+  return AINTRO.ask;
+}
+function aintroMark() {
+  if (!ME) return; const uid = ME.id; AINTRO.seen = true; try { localStorage.setItem("tyd_aintro_" + uid, "1"); } catch (e) {}
+  try { sb.rpc("auto_intro_done").then(() => {}, () => {}); } catch (e) {}
+}
+function aintroEligible(run) { return !!(ME && run && !run.pvp && !run.tut && typeof autoAllowed === "function" && autoAllowed(run)); }
+function aintroPlay(run) {
+  return new Promise(done => {
+    const A = $("arena"); if (!A || run.stop) return done();
+    try { if (typeof autoPlace === "function") autoPlace(); if (typeof autoPaint === "function") autoPaint(); } catch (e) {}
+    const real = $("amenu"), ar = A.getBoundingClientRect();   // (Update 26 follow-up) AUTO lives in the Menu now, so the button flies into MENU
+    const w = document.createElement("div"); w.id = "aintro"; w.setAttribute("role", "status"); w.setAttribute("aria-label", "Introducing AUTO Mode");
+    w.innerHTML = '<div class="ait"><small>INTRODUCING</small><b>AUTO MODE</b><em>Let your hero fight for you. Find it in the MENU, any time.</em></div>';
+    const btn = document.createElement("div"); btn.className = "aib"; btn.innerHTML = '<span class="aibi">AUTO</span><i class="aibr"></i>'; w.appendChild(btn); A.appendChild(w);
+    const quick = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, T = quick ? { pop: 0, fly: 700, end: 1200 } : { pop: 0, fly: 1050, end: 1950 };
+    const finish = () => { w.remove(); if (real) { real.classList.add("aintro-land"); setTimeout(() => real.classList.remove("aintro-land"), 900); } done(); };
+    A.classList.add("aintro");
+    const at = (ms, f) => { const id = setTimeout(() => { if (run.stop || ARENA !== run || !w.isConnected) { w.remove(); return done(); } f(); }, ms); run.timers.push(id); };
+    requestAnimationFrame(() => w.classList.add("in"));
+    at(T.fly, () => {
+      const r = real ? real.getBoundingClientRect() : null, b = btn.getBoundingClientRect();
+      w.dataset.why = r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(b.width)].join(",") : "no button";
+      if (!r || !r.width) { btn.classList.add("gone"); return; }
+      const dx = (r.left + r.width / 2) - (b.left + b.width / 2), dy = (r.top + r.height / 2) - (b.top + b.height / 2), s = Math.max(0.2, r.height / b.height);
+      btn.style.setProperty("--fx", dx + "px"); btn.style.setProperty("--fy", dy + "px"); btn.style.setProperty("--fs", s.toFixed(3)); btn.classList.add("fly");
+      w.classList.add("out");
+    });
+    at(T.end, finish);
+    run.timers.push(setTimeout(() => { if (w.isConnected) { w.remove(); done(); } }, T.end + 600));   // never holds the fight up
+  }).then(() => { const A = $("arena"); if (A) A.classList.remove("aintro"); });
+}
+/* ---------- YOU CAN ALSO PLAY WITH A CONTROLLER! (Update 26 follow-up): right after the AUTO introduction, once per account ----------
+   A big controller and the line, about two seconds, then it fades and the countdown starts. Shown whether or not a controller is plugged in.
+   Saved on the account separately from the AUTO introduction, so a player who has seen one still gets the other once. */
+const CINTRO = { uid: null, seen: null };
+function cintroFetch() {
+  if (!ME) return Promise.resolve(true);
+  if (CINTRO.uid === ME.id && CINTRO.seen != null) return Promise.resolve(CINTRO.seen);
+  try { if (localStorage.getItem("tyd_cintro_" + ME.id) === "1") { CINTRO.uid = ME.id; CINTRO.seen = true; return Promise.resolve(true); } } catch (e) {}
+  const uid = ME.id; CINTRO.uid = uid;
+  return (async () => { try { const { data, error } = await sb.rpc("my_prefs"); if (CINTRO.uid !== uid) return true;
+    if (error || !data || data.controller_intro_seen === undefined) { CINTRO.seen = true; return true; }
+    CINTRO.seen = !!data.controller_intro_seen; if (CINTRO.seen) try { localStorage.setItem("tyd_cintro_" + uid, "1"); } catch (e) {}
+    return CINTRO.seen; } catch (e) { return true; } })();
+}
+function cintroMark() { if (!ME) return; CINTRO.seen = true; try { localStorage.setItem("tyd_cintro_" + ME.id, "1"); } catch (e) {} try { sb.rpc("controller_intro_done").then(() => {}, () => {}); } catch (e) {} }
+const PAD_SVG = '<svg class="cipad" viewBox="0 0 240 150" aria-hidden="true"><defs><linearGradient id="cig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4f9e"/><stop offset="1" stop-color="#14275c"/></linearGradient></defs>' +
+  '<path d="M60 22h120c26 0 42 18 50 48l8 34c5 22-14 40-32 28l-26-20c-6-5-13-7-21-7H81c-8 0-15 2-21 7l-26 20c-18 12-37-6-32-28l8-34c8-30 24-48 50-48z" fill="url(#cig)" stroke="#ffd25a" stroke-width="4"/>' +
+  '<g fill="#0b1636" stroke="#9fc2ff" stroke-width="2"><rect x="46" y="54" width="14" height="40" rx="3"/><rect x="33" y="67" width="40" height="14" rx="3"/></g>' +
+  '<circle cx="92" cy="98" r="15" fill="#0b1636" stroke="#9fc2ff" stroke-width="3"/><circle cx="92" cy="98" r="7" fill="#9fc2ff"/><circle cx="150" cy="98" r="15" fill="#0b1636" stroke="#9fc2ff" stroke-width="3"/><circle cx="150" cy="98" r="7" fill="#9fc2ff"/>' +
+  '<circle cx="186" cy="56" r="10" fill="#e9c43b"/><circle cx="204" cy="74" r="10" fill="#e0524f"/><circle cx="168" cy="74" r="10" fill="#4a8fe8"/><circle cx="186" cy="92" r="10" fill="#5cc26a"/>' +
+  '<rect x="108" y="50" width="10" height="6" rx="3" fill="#9fc2ff"/><rect x="124" y="50" width="10" height="6" rx="3" fill="#9fc2ff"/></svg>';
+function cintroPlay(run) {
+  return new Promise(done => {
+    const A = $("arena"); if (!A || run.stop) return done();
+    const w = document.createElement("div"); w.id = "cintro"; w.setAttribute("role", "status"); w.setAttribute("aria-label", "You can also play with a controller");
+    w.innerHTML = PAD_SVG + '<b>YOU CAN ALSO PLAY WITH A CONTROLLER!</b><small>Xbox, PlayStation and most USB or Bluetooth controllers</small>';
+    A.appendChild(w); A.classList.add("aintro");
+    const end = () => { w.remove(); A.classList.remove("aintro"); done(); };
+    requestAnimationFrame(() => w.classList.add("in"));
+    run.timers.push(setTimeout(() => w.classList.add("out"), 1700));
+    run.timers.push(setTimeout(end, 2050));
+  });
+}
+(function () {
+  const _ar = arenaReady; arenaReady = function (run) {
+    const p = _ar.apply(this, arguments);
+    if (!aintroEligible(run)) return p;
+    const both = Promise.race([Promise.all([aintroFetch(), cintroFetch()]), new Promise(r => setTimeout(() => r([true, true]), 900))]).then(async ([seenA, seenC]) => {
+      if (run.stop || ARENA !== run || !aintroEligible(run)) return;
+      if (!seenA) { aintroMark(); run.aintro = true; await aintroPlay(run); }
+      if (run.stop || ARENA !== run) return;
+      if (!seenC) { cintroMark(); run.cintro = true; await cintroPlay(run); } });
+    return Promise.all([p, both]);
+  };
+  const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
+})();
+
+/* ---------- automatic website updates ----------
+   The site carries its build number (TYD_BUILD). version.json, uploaded next to index.html, holds the newest one.
+   When you come back to the tab (another app, a locked phone, the back button, another window) the site asks for version.json, at most
+   once a minute, plus every 15 minutes while you look at it. If a newer build is up, the page reloads itself, but only when it's safe:
+   never during a fight or its results, a player battle, a vault opening, a purchase, a sale, a Trade Up, an upgrade, while a server
+   request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
+   The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
+   browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
+const TYD_BUILD = "202612202342";
+const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
+window.__VCHK = VCHK;
+(function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
+  const f0 = window.fetch; if (!f0 || f0.__vc) return;
+  const f = function (u) { const s = String(u && u.url || u || ""), watch = /supabase\.co\/(rest|functions|auth)\//.test(s) || /\/rest\/v1\/rpc\//.test(s);
+    if (!watch) return f0.apply(this, arguments); VCHK.inflight++; const p = f0.apply(this, arguments); const dn = () => { VCHK.inflight = Math.max(0, VCHK.inflight - 1); }; p.then(dn, dn); return p; };
+  f.__vc = true; window.fetch = f;
+})();
+function vBusy() {
+  if (typeof ARENA !== "undefined" && ARENA) return "fight";
+  if (document.querySelector(".arena.open, .modal.open, .touring, #vaultmodal.open, #aintro, [aria-busy=\"true\"]")) return "window";
+  if (VCHK.inflight > 0) return "request";
+  if (typeof PVP !== "undefined" && PVP && (PVP.box || PVP.busy)) return "battle";             // a challenge waiting for an answer
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return "typing";
+  return "";
+}
+async function vCheck(force) {
+  if (TYD_BUILD.indexOf("TYD_BUILD") >= 0) return;                                          // a local copy without a build number
+  if (navigator.onLine === false || document.visibilityState === "hidden") return;
+  const t = Date.now(); if (!force && t - VCHK.last < 60000) return; VCHK.last = t;
+  let v = null; try { const r = await fetch("version.json?t=" + t, { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); v = j && String(j.v || ""); } catch (e) { return; }
+  VCHK.log.push([t, v]);
+  if (!v || !/^\d{10,14}$/.test(v) || !(v > TYD_BUILD)) return;                            // only ever forward (an old version.json does nothing)
+  try { if (sessionStorage.getItem("tyd_vtry") === v) return; } catch (e) {}                 // already reloaded for this one: never loop
+  VCHK.pending = v; vTry();
+}
+function vTry() {
+  clearTimeout(VCHK.timer); if (!VCHK.pending) return;
+  if (document.visibilityState === "hidden") return;                                          // tried again when you come back
+  const why = vBusy(); if (why) { VCHK.wait = why; VCHK.timer = setTimeout(vTry, 4000); return; }
+  const v = VCHK.pending; VCHK.pending = null; try { sessionStorage.setItem("tyd_vtry", v); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set("v", v); VCHK.went = u.toString();
+  if (window.__VCHK_NOGO) return;                                                             // (tests)
+  location.replace(u.toString());
+}
+(function () {
+  const back = () => { if (document.visibilityState !== "visible") return; if (VCHK.pending) vTry(); vCheck(false); };
+  document.addEventListener("visibilitychange", back);
+  window.addEventListener("pageshow", e => { if (e.persisted) VCHK.last = 0; back(); });            // a page restored from the back/forward cache always asks
+  window.addEventListener("focus", back); window.addEventListener("online", back);
+  setInterval(() => { if (document.visibilityState === "visible") vCheck(true); }, 15 * 60000);
+})();
+
+/* =====================================================================================
+   THE WEBSITE (Update 26): navigation, My Heroes, Hero Shop, Trade Up, Profile, Settings, the tour offer
+   ===================================================================================== */
+/* ---------- the top bar: menus say whether they are open; arrow keys move through them ---------- */
+(function () {
+  const _mn = markNav; markNav = function (id) { _mn.apply(this, arguments); if (id === "mine" || id === "setp") { const v = $("navvaults"); if (v) v.classList.remove("on"); } };
+  // the menus say whether they are open (screen readers), and the arrow keys move through them
+  document.querySelectorAll(".ndrop").forEach(d => { const b = d.querySelector(".ddbtn"); if (!b) return;
+    new MutationObserver(() => b.setAttribute("aria-expanded", d.classList.contains("open") ? "true" : "false")).observe(d, { attributes: true, attributeFilter: ["class"] }); });
+  window.addEventListener("keydown", e => {
+    const d = e.target && e.target.closest ? e.target.closest(".ndrop") : null; if (!d) return;
+    const items = [...d.querySelectorAll(".ddmenu button")], i = items.indexOf(e.target); if (!items.length) return;
+    const focus = k => { const m = d.querySelector(".ddmenu"); d.classList.add("open"); d.classList.remove("shut");
+      if (m) { m.style.transition = "none"; void m.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { m.style.transition = ""; })); }   // visible at once, so the item can take focus straight away
+      const el = items[(k + items.length) % items.length]; el.focus(); [40, 120, 300].forEach(t => setTimeout(() => { if (d.classList.contains("open") && document.activeElement !== el && !d.contains(document.activeElement) || document.activeElement === d.querySelector(".ddbtn")) el.focus(); }, t)); };
+    if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); focus(i + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); focus(i < 0 ? items.length - 1 : i - 1); }
+    else if (e.key === "Home" && i >= 0) { e.preventDefault(); e.stopPropagation(); focus(0); }
+    else if (e.key === "End" && i >= 0) { e.preventDefault(); e.stopPropagation(); focus(items.length - 1); }
+  }, true);
+})();
+
+/* ---------- My Heroes: search, filters, sorting; every card shows level, XP, element, rest and its combat numbers ---------- */
+const MHF = { q: "", rar: "all", el: "all", st: "all", sort: "rar" };
+try { Object.assign(MHF, JSON.parse(sessionStorage.getItem("tyd_mhf") || "{}")); } catch (e) {}
+function mhfSave() { try { sessionStorage.setItem("tyd_mhf", JSON.stringify(MHF)); } catch (e) {} }
+function mhRest(u) { const r = typeof heroRestOf === "function" ? heroRestOf(u.id) : null; if (!r) return null; const left = Math.max(0, (r.wait || 0) - (Date.now() - r.at) / 1000);
+  return r.free > 0 || left <= 0 ? { ready: true, free: r.free > 0 ? r.free : null } : { ready: false, left }; }
+function mhUpgradable(u) { const h = HMAP[u.hero_id]; return freePts(u) > 0 || !!(h && typeof ASC_NEXT !== "undefined" && ASC_NEXT[h.rarity] && u.level >= H_CAP[h.rarity]); }
+(function () {
+  const _rm = renderMine;
+  renderMine = function () {
+    const r = _rm.apply(this, arguments), b = $("hbody"), grid = b && b.querySelector(".hgrid");
+    if (!grid || !ME || !MYH.length) return r;
+    const els = [...new Set(MYH.map(u => HMAP[u.hero_id] && HMAP[u.hero_id].element).filter(Boolean))].sort();
+    const rars = H_RAR.filter(x => MYH.some(u => HMAP[u.hero_id] && HMAP[u.hero_id].rarity === x));
+    const had = document.activeElement && document.activeElement.id === "mhq", caret = had ? document.activeElement.selectionStart : 0;
+    const bar = document.createElement("div"); bar.className = "dsbar mhbar"; bar.setAttribute("role", "search");
+    bar.innerHTML = '<label class="dssearch"><span aria-hidden="true">&#128269;</span><input id="mhq" type="search" placeholder="Search your heroes" aria-label="Search your heroes by name" autocomplete="off" value="' + esc(MHF.q) + '"></label>' +
+      '<select id="mhrar" aria-label="Rarity"><option value="all">All rarities</option>' + rars.map(x => '<option value="' + x + '">' + H_RLAB[x] + "</option>").join("") + "</select>" +
+      '<select id="mhel" aria-label="Element"><option value="all">All elements</option>' + els.map(x => '<option value="' + x + '">' + (H_EL[x] ? H_EL[x][1] : x) + "</option>").join("") + "</select>" +
+      '<select id="mhst" aria-label="Status"><option value="all">Any status</option><option value="ready">Ready to battle</option><option value="resting">Resting</option><option value="upgrade">Upgrade available</option></select>' +
+      '<select id="mhsort" aria-label="Sort"><option value="rar">Highest rarity</option><option value="level">Highest level</option><option value="recent">Recently acquired</option><option value="name">A to Z</option><option value="ready">Ready to battle first</option></select>' +
+      '<span class="dscount" id="mhcount" aria-live="polite"></span>';
+    grid.before(bar);
+    const set = (id, k) => { const e = $(id); if (![...e.options].some(o => o.value === MHF[k])) MHF[k] = "all"; e.value = MHF[k]; e.onchange = () => { MHF[k] = e.value; mhfSave(); apply(); }; };
+    set("mhrar", "rar"); set("mhel", "el"); set("mhst", "st"); $("mhsort").value = MHF.sort; $("mhsort").onchange = () => { MHF.sort = $("mhsort").value; mhfSave(); apply(); };
+    let qt = 0; $("mhq").oninput = e => { clearTimeout(qt); qt = setTimeout(() => { MHF.q = e.target.value; mhfSave(); apply(); }, 120); };
+    if (had) { const q = $("mhq"); q.focus(); try { q.setSelectionRange(caret, caret); } catch (e) {} }
+    // richer cards: rest status, combat numbers, the copy's own number
+    grid.querySelectorAll(".hcard[data-uh]").forEach(c => { const u = myHero(+c.dataset.uh), h = u && HMAP[u.hero_id]; if (!h) return;
+      const s = heroStats(h, u), rs = mhRest(u), st = document.createElement("div"); st.className = "hcstat";
+      st.innerHTML = "<span title=\"Health\">&#10084;&#65039; " + Math.round(s.hp) + "</span><span title=\"Power\">&#128165; " + s.pow.toFixed(1) + "</span><span title=\"Speed\">&#128168; " + s.spd.toFixed(1) + "</span><span title=\"Defence\">&#128737;&#65039; " + s.def.toFixed(1) + "</span>";
+      const rec = c.querySelector(".hrec"); (rec || c).before(st);
+      if (rs) { const p = document.createElement("span"); p.className = "hcrest " + (rs.ready ? "ok" : "rest");
+        if (rs.ready) p.textContent = rs.free ? "Ready \u00b7 " + rs.free + " fight" + (rs.free > 1 ? "s" : "") : "Ready"; else { p.dataset.restEnd = String(Date.now() + rs.left * 1000); p.textContent = "Resting " + trainClock(rs.left); }
+        c.appendChild(p); }
+      c.setAttribute("aria-label", h.name + ", " + H_RLAB[h.rarity] + ", level " + u.level + (c.querySelector(".hcopy") ? ", " + c.querySelector(".hcopy").textContent : "")); });
+    function apply() {
+      const q = MHF.q.trim().toLowerCase(), cards = [...grid.querySelectorAll(".hcard[data-uh]")];
+      const key = c => { const u = myHero(+c.dataset.uh), h = HMAP[u.hero_id], rs = mhRest(u);
+        return { u, h, rar: H_RAR.indexOf(h.rarity), ready: rs ? (rs.ready ? 1 : 0) : 1 }; };
+      const ks = new Map(cards.map(c => [c, key(c)]));
+      cards.sort((a, b) => { const x = ks.get(a), y = ks.get(b);
+        if (MHF.sort === "level") return y.u.level - x.u.level || y.rar - x.rar;
+        if (MHF.sort === "recent") return y.u.id - x.u.id;
+        if (MHF.sort === "name") return x.h.name.localeCompare(y.h.name) || x.u.id - y.u.id;
+        if (MHF.sort === "ready") return y.ready - x.ready || y.u.level - x.u.level;
+        return y.rar - x.rar || y.u.level - x.u.level; });
+      let n = 0;
+      cards.forEach(c => { const k = ks.get(c), rs = mhRest(k.u);
+        const ok = (!q || k.h.name.toLowerCase().includes(q)) && (MHF.rar === "all" || k.h.rarity === MHF.rar) && (MHF.el === "all" || k.h.element === MHF.el) &&
+          (MHF.st === "all" || (MHF.st === "ready" && (!rs || rs.ready)) || (MHF.st === "resting" && rs && !rs.ready) || (MHF.st === "upgrade" && mhUpgradable(k.u)));
+        c.hidden = !ok; if (ok) n++; grid.appendChild(c); });
+      $("mhcount").textContent = n === cards.length ? cards.length + " hero" + (cards.length > 1 ? "es" : "") : n + " of " + cards.length;
+      let e = b.querySelector(".mhempty"); if (!n) { if (!e) { e = document.createElement("div"); e.className = "empty mhempty"; grid.after(e); } e.innerHTML = 'No heroes match. <button type="button" class="linkbtn" id="mhclear">Clear filters</button>'; $("mhclear").onclick = () => { Object.assign(MHF, { q: "", rar: "all", el: "all", st: "all" }); mhfSave(); renderMine(); }; } else if (e) e.remove();
+    }
+    apply();
+    return r;
+  };
+  setInterval(() => document.querySelectorAll(".hcrest[data-rest-end]").forEach(p => { const left = (+p.dataset.restEnd - Date.now()) / 1000; p.textContent = left > 0 ? "Resting " + trainClock(left) : "Ready"; if (left <= 0) { p.className = "hcrest ok"; delete p.dataset.restEnd; } }), 1000);
+})();
+// the hero card: which copy this is, and Sell for this exact copy (it is the only one picked on the Sell page)
+(function () {
+  const _oc = openHeroCard; openHeroCard = async function (uhId, readOnly, row) {
+    const p = _oc.apply(this, arguments), u = row || myHero(uhId), mine = !readOnly && ME && u && u.user_id === ME.id;
+    if (mine && HD) { const cp = typeof heroCopy === "function" ? heroCopy(u) : null, nm = HD.querySelector(".hcname");
+      if (cp && nm && !HD.querySelector(".hccopy")) { const t = document.createElement("div"); t.className = "hccopy"; t.textContent = "Copy " + cp.n + " of " + cp.of + " \u00b7 hero #" + u.id; nm.after(t); }
+      const acts = HD.querySelector(".hcacts"); if (acts && !HD.querySelector("#hcsell")) { const s = document.createElement("button"); s.type = "button"; s.id = "hcsell"; s.className = "hcsell linkbtn";
+        s.innerHTML = "&#127991;&#65039; Sell this copy" + (cp ? " (copy " + cp.n + ")" : "");
+        s.onclick = () => { closeHeroModal(); SELL.hpick = new Set([u.id]); SELL.tab = "heroes"; openSell(true, "heroes"); };
+        const parent = acts.parentElement; (HD.querySelector("#hdasc") || acts).after(s); } }
+    return p;
+  };
+})();
+
+/* ---------- Hero Shop: search, your balance always in view, what you can afford at a glance, numbers to compare, one purchase at a time ---------- */
+const HSQ = { q: "" };
+(function () {
+  const _rs = renderShop;
+  renderShop = function () {
+    const r = _rs.apply(this, arguments), b = $("hbody"), f = b && b.querySelector(".hfilters"); if (!f) return r;
+    const had = document.activeElement && document.activeElement.id === "hsq";
+    const s = document.createElement("label"); s.className = "dssearch hsq"; s.innerHTML = '<span aria-hidden="true">&#128269;</span><input id="hsq" type="search" placeholder="Search heroes" aria-label="Search the Hero Shop by name" autocomplete="off" value="' + esc(HSQ.q) + '">';
+    f.prepend(s);
+    if (ME) { const can = HEROES.filter(h => !ownsHero(h.id) && heroPrice(h).p <= HWAL).length, w = document.createElement("div"); w.className = "hswal";
+      w.innerHTML = '<span class="hswb">&#128167; <b>' + hNum(HWAL) + "</b> Tydraters</span><span class=\"hswc\">" + (can ? "You can afford <b>" + can + "</b> hero" + (can > 1 ? "es" : "") + " you don't own" : "Sell prizes or win battles to earn more Tydraters") + "</span>";
+      f.before(w); }
+    b.querySelectorAll(".hcard[data-h]").forEach(c => { const h = HMAP[c.dataset.h]; if (!h) return; const st = heroStats(h, {}), pr = heroPrice(h);
+      const line = document.createElement("div"); line.className = "hcstat"; line.innerHTML = "<span title=\"Power\">&#9876;&#65039; " + hNum(heroPower(st)) + "</span><span title=\"Health\">&#10084;&#65039; " + Math.round(st.hp) + "</span><span title=\"Power\">&#128165; " + st.pow.toFixed(1) + "</span><span title=\"Speed\">&#128168; " + st.spd.toFixed(1) + "</span>";
+      const m = c.querySelector(".hmeta"); if (m) m.after(line);
+      const own = MYH.filter(u => u.hero_id === h.id).length; if (own > 1) { const o = document.createElement("span"); o.className = "hsown"; o.textContent = "You own " + own; c.appendChild(o); }
+      if (ME && !ownsHero(h.id)) c.classList.add(pr.p <= HWAL ? "can" : "cant"); });
+    const filt = () => { const q = HSQ.q.trim().toLowerCase(); let n = 0;
+      b.querySelectorAll(".hcard[data-h]").forEach(c => { const h = HMAP[c.dataset.h], ok = !q || h.name.toLowerCase().includes(q); c.hidden = !ok; if (ok) n++; });
+      b.querySelectorAll(".hband").forEach(band => { const g = band.nextElementSibling; const any = g && [...g.querySelectorAll(".hcard")].some(c => !c.hidden); band.hidden = g ? !any : false; if (g) g.hidden = !any; });
+      let e = b.querySelector(".hsempty"); if (!n && q) { if (!e) { e = document.createElement("div"); e.className = "empty hsempty"; b.appendChild(e); } e.textContent = "No hero called \u201C" + HSQ.q + "\u201D here."; } else if (e) e.remove(); };
+    let qt = 0; $("hsq").oninput = e => { clearTimeout(qt); qt = setTimeout(() => { HSQ.q = e.target.value; filt(); }, 120); };
+    if (had) $("hsq").focus();
+    filt();
+    return r;
+  };
+  // one purchase at a time: a second tap (or a slow connection) can't start another
+  let busy = false; const _bh = buyHero;
+  buyHero = async function (h) { if (busy) return; busy = true; document.body.classList.add("hbuying");
+    try { return await _bh.apply(this, arguments); } finally { busy = false; document.body.classList.remove("hbuying"); } };
+})();
+
+/* ---------- Trade Up (items and heroes): how many are picked, and that the reward is random ---------- */
+(function () {
+  const mark = box => { const sl = box.querySelector(".tuslots"); if (!sl) return; const n = box.querySelectorAll(".tuslots .tuslot.full").length, got = box.querySelector(".tugot");
+    let c = box.querySelector(".tucount"); if (!c) { c = document.createElement("div"); c.className = "tucount"; c.setAttribute("aria-live", "polite"); sl.after(c); }
+    const txt = got ? "Traded. Your new prize is on the right." : "<b>" + n + " / 5</b> picked \u00b7 " + (n === 5 ? "ready to trade (you'll confirm first)" : "tap " + (5 - n) + " more below") + " \u00b7 <span>the reward is random, of the next rarity</span>";
+    if (c.dataset.t !== txt) { c.dataset.t = txt; c.innerHTML = txt; } };
+  new MutationObserver(ms => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1) { const box = nd.closest ? nd.closest(".tubox") : null; if (box) mark(box); else if (nd.querySelector) nd.querySelectorAll(".tubox").forEach(mark); } })
+    .observe(document.body, { childList: true, subtree: true });
+})();
+
+/* ---------- Profile: who you are, then your battles, your heroes and your vault, in sections ---------- */
+(function () {
+  const sec = (t, tiles) => '<section class="mesec"><h3>' + t + '</h3><div class="mesecg">' + tiles + "</div></section>";
+  renderMeStats = function () {
+    const box = $("mestats"); if (!box || !ME) return;
+    const p = ME.tiktok_key ? DATA.players[ME.tiktok_key] : null, s = p ? statsOf(p) : { items: [], cnt: {}, total: 0 };
+    const pos = p ? RANKED.findIndex(x => x.p === p || x.p.name === p.name) : -1, found = s.items.length, all = Object.keys(ITEMS).length + 1, nItems = s.items.reduce((a, it) => a + it.c, 0), best = s.items[0];
+    const H = typeof MYH !== "undefined" ? MYH : [], w = H.reduce((a, u) => a + (u.wins || 0), 0), l = H.reduce((a, u) => a + (u.losses || 0), 0);
+    const uniq = new Set(H.map(u => u.hero_id)).size, top = H.length ? Math.max(...H.map(u => u.level)) : 0;
+    const rarest = H.slice().sort((a, b) => H_RAR.indexOf((HMAP[b.hero_id] || {}).rarity) - H_RAR.indexOf((HMAP[a.hero_id] || {}).rarity) || b.level - a.level)[0];
+    const bestPow = H.reduce((a, u) => HMAP[u.hero_id] ? Math.max(a, heroPower(heroStats(HMAP[u.hero_id], u))) : a, 0);
+    box.innerHTML =
+      sec("&#9876;&#65039; Battles", meTile("&#129351;", w + "<i>W</i> " + l + "<i>L</i>", "battle record") + meTile("&#128200;", w + l ? Math.round(100 * w / (w + l)) + "%" : "&ndash;", "win rate") + meTile("&#11088;", top || "&ndash;", "top hero level")) +
+      sec("&#129464; Heroes", meTile("&#128305;", uniq + "<i>/" + HEROES.length + "</i>", "heroes collected", "purple") + meTile("&#128101;", H.length, "hero copies") + meTile("&#9889;", bestPow ? hNum(bestPow) : "&ndash;", "best hero power") +
+        meTile("&#128142;", rarest && HMAP[rarest.hero_id] ? '<span class="t-' + HMAP[rarest.hero_id].rarity + '">' + esc(HMAP[rarest.hero_id].name.split(",")[0]) + "</span>" : "&ndash;", "rarest hero")) +
+      sec("&#127873; Vault", meTile("&#128176;", fmt(s.total), "vault worth", "gold") + meTile("&#127942;", pos >= 0 ? "#" + (pos + 1) : "&ndash;", pos >= 0 ? "of " + RANKED.length + " vaults" : "not ranked yet") +
+        meTile("&#127873;", nItems, "items in vault") + meTile("&#128142;", found + "<i>/" + all + "</i>", "gifts found") + meTile("&#11088;", best ? '<span class="t-' + best.t + '" style="color:var(--tcol)">' + esc(best.n) + "</span>" : "&ndash;", "best item") +
+        meTile("&#128167;", typeof HWAL === "number" ? fmt(HWAL) : "&ndash;", "Tydraters", "blue")) +
+      sec("&#128100; Account", '<div class="meacct"><div><span>Username</span><b>@' + esc(ME.username) + "</b></div><div><span>TikTok</span><b>" + (ME.linked ? esc(ME.tiktok_name || ME.tiktok_key) : "Not linked (optional)") + "</b></div>" +
+        (ME.created_at ? "<div><span>Member since</span><b>" + new Date(ME.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) + "</b></div>" : "") +
+        "</div>");
+    if (typeof heroLoad === "function" && typeof HLOADED !== "undefined" && !HLOADED) heroLoad().then(() => { if (!$("mine").classList.contains("hidden")) renderMeStats(); });
+  };
+  // My Account (master prompt): one big FREE VAULT banner, then four buttons: My Vault and Battles (strongest), My Heroes and Shop
+  const _ra = renderMeActs; renderMeActs = function () {
+    const r = _ra.apply(this, arguments), box = $("meacts"); if (!box) return r;
+    const free = $("mefree"), link = $("mealink");
+    box.innerHTML = ""; box.classList.add("me26");
+    if (free) { free.classList.add("mefreebig"); box.appendChild(free); }
+    const g = document.createElement("div"); g.className = "megrid";
+    g.innerHTML = '<button type="button" class="vo-act k-teal mebig" data-q="myvault"><span class="vi">&#128274;</span><span class="vt"><b>My Vault</b></span></button>' +
+      '<button type="button" class="vo-act k-red mebig" data-q="battle"><span class="vi">&#9876;&#65039;</span><span class="vt"><b>Battles</b></span></button>' +
+      '<button type="button" class="vo-act k-aqua" data-q="hmine"><span class="vi">&#128305;</span><span class="vt"><b>My Heroes</b></span></button>' +
+      '<button type="button" class="vo-act k-orange" data-q="shop" aria-haspopup="true" aria-expanded="false"><span class="vi">&#128722;</span><span class="vt"><b>Shop</b></span></button>' +
+      '<div class="meshop" hidden role="menu"><button type="button" role="menuitem" data-q="store"><span class="di">&#127873;</span>Buy Vaults</button><button type="button" role="menuitem" data-q="hshop"><span class="di">&#129464;</span>Hero Shop</button><button type="button" role="menuitem" data-q="skips"><span class="di">&#9889;</span>Training Skips</button></div>';
+    box.appendChild(g);
+    if (link) { const l = document.createElement("button"); l.type = "button"; l.className = "linkbtn melinksm"; l.innerHTML = "&#128279; Link your TikTok <small>(optional)</small>"; l.onclick = () => openLink(true); box.appendChild(l); }
+    const pop = g.querySelector(".meshop"), sb_ = g.querySelector('[data-q="shop"]');
+    g.querySelectorAll("button[data-q]").forEach(x => x.onclick = e => { const q = x.dataset.q; if (q === "shop") { e.stopPropagation(); pop.hidden = !pop.hidden; sb_.setAttribute("aria-expanded", String(!pop.hidden)); return; } pop.hidden = true; siteGo(q); });
+    document.addEventListener("click", e => { if (!e.target.closest(".megrid")) { pop.hidden = true; sb_.setAttribute("aria-expanded", "false"); } }, { once: true });
+    return r;
+  };
+  // Account Settings and Redeem Code: folded away under the profile (open them with one tap)
+  const _om = openMine; openMine = function () {
+    const r = _om.apply(this, arguments);
+    const rc = $("redeemcard"); if (rc && !rc.dataset.fold) { rc.dataset.fold = "1"; const h = rc.querySelector(".rch"); if (h) { h.setAttribute("role", "button"); h.tabIndex = 0; h.insertAdjacentHTML("beforeend", '<i class="mefoldi" aria-hidden="true">&#9662;</i>'); rc.classList.add("mefold", "shut");
+      const t = () => rc.classList.toggle("shut"); h.onclick = t; h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } }; } }
+    if (!$("meacctset")) { const c = document.createElement("div"); c.className = "acard mefold shut"; c.id = "meacctset";
+      c.innerHTML = '<h3 class="rch" role="button" tabindex="0">&#9881;&#65039; Account settings<i class="mefoldi" aria-hidden="true">&#9662;</i></h3><div class="mefoldb"><p class="anote">Your settings live on one page. Jump straight to a part:</p><div class="meset">' +
+        [["account", "&#128100; Account &amp; password email"], ["audio", "&#128266; Audio"], ["controls", "&#127918; Controls"], ["gameplay", "&#9876;&#65039; Gameplay"], ["notifications", "&#128276; Notifications"], ["tiktok", "&#128279; TikTok"], ["help", "&#10067; Help &amp; tour"]]
+          .map(([k, t]) => '<button type="button" class="btn-ghost sm" data-k="' + k + '">' + t + "</button>").join("") + "</div></div>";
+      (rc || $("mesettings")).before(c); const h = c.querySelector(".rch"), t = () => c.classList.toggle("shut"); h.onclick = t; h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } };
+      c.querySelectorAll("[data-k]").forEach(b => b.onclick = () => openSettings(true, b.dataset.k)); }
+    return r;
+  };
+  // "Redeem code" from the profile menu opens that fold
+  document.addEventListener("click", e => { const b = e.target.closest('#navmenu button[data-go="redeem"]'); if (b) setTimeout(() => { const rc = $("redeemcard"); if (rc) { rc.classList.remove("shut"); rc.scrollIntoView({ behavior: "smooth", block: "center" }); } }, 350); });
+})();
+
+/* ---------- Settings: one page, in sections. Everything here already existed somewhere; now it is all in one place ---------- */
+ACCT_IDS.push("setp"); NEEDS_ACCT.push("settings");
+(function () {
+  const s = document.createElement("section"); s.id = "setp"; s.className = "hidden acct";
+  s.innerHTML = '<div class="setwrap"><h1 class="dsh1">&#9881;&#65039; Settings</h1><nav class="setnav" aria-label="Settings sections">' +
+    [["account", "Account"], ["audio", "Audio"], ["controls", "Controls"], ["gameplay", "Gameplay"], ["appearance", "Appearance"], ["notifications", "Notifications"], ["tiktok", "TikTok"], ["help", "Help"]]
+      .map(([k, t]) => '<a href="#set-' + k + '" data-k="' + k + '">' + t + "</a>").join("") + '</nav><div class="setbody" id="setbody"></div></div>';
+  const mine = $("mine"); mine.after(s);
+})();
+function setCard(k, title, html) { return '<section class="setcard" id="set-' + k + '"><h2>' + title + "</h2>" + html + "</section>"; }
+function setTgl(id, label, on, note) { return '<label class="settgl"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + '><span class="sw" aria-hidden="true"></span><span class="stl">' + label + (note ? "<small>" + note + "</small>" : "") + "</span></label>"; }
+function setSlider(id, label, v) { return '<label class="setsl"><span>' + label + '</span><input type="range" min="0" max="100" step="5" id="' + id + '" value="' + v + '"><em id="' + id + 'n">' + v + "%</em></label>"; }
+function openSettings(push, part) {
+  if (!ME) return needSignIn("Sign in to change your settings");
+  try { closeNav(); closeMenus(); } catch (e) {}
+  show("setp"); if (push) go({ settings: part || 1 }); document.title = "Settings | TYdration Vault"; markNav("setp");
+  // bring the existing pieces over once (their own handlers come with them)
+  const body = $("setbody");
+  if (!body.dataset.built) {
+    body.dataset.built = "1";
+    body.innerHTML =
+      setCard("account", "&#128100; Account", '<div id="setacct"></div><div class="setrow"><button type="button" class="btn-ghost" id="setout">&#128682; Sign out</button></div>') +
+      setCard("audio", "&#128266; Audio", setTgl("setmute", "Sound on", !AMUTE, "Turns every sound on this site off or on") + setSlider("setmv", "Music", Math.round(FMUSIC.vol / 0.42 * 100)) + setSlider("setsv", "Sound effects <small>(punches, hits, jumps, Huss)</small>", Math.round(SFXVOL * 100)) +
+        setSlider("setav", "Announcer <small>(countdown, Ultimate, K.O., You Win / You Lose)</small>", Math.round(ANN.vol * 100)) + setTgl("setann", "Announcer on", !ANN.mute) + '<div class="setrow"><button type="button" class="btn-ghost" id="settest">&#9654;&#65039; Play the announcer\'s lines</button></div><div class="annlist" id="setannlist"></div>') +
+      setCard("controls", "&#127918; Controls", '<p class="setp">Keyboard, mouse and controller buttons can all be changed. Pick an action, then press the key or button you want for it.</p><div class="setrow"><button type="button" class="btn-gold" id="setkeys">&#127918; Change keys and controller buttons</button></div>' +
+        '<details class="setfold"><summary>Controller: how to get around</summary><ul class="setlist"><li><b>D-pad or left stick</b>: move between buttons on any page or menu</li><li><b>A / &#10005;</b>: pick</li><li><b>B / &#9675;</b>: back</li><li><b>Start / Options</b>: the fight Menu (with AUTO, Sound and Controls inside)</li><li>Default fight buttons: <b>A / &#10005;</b> jump, <b>X / &#9633;</b> attack, <b>B / &#9675;</b> defend, <b>Y / &#9651;</b> Ultimate</li></ul></details>') +
+      setCard("gameplay", "&#9876;&#65039; Gameplay", '<div id="setgame"></div>' + setTgl("setskip", "Auto-skip resting", typeof trainAuto === "function" && trainAuto(), "When your hero is resting, Fight again uses training skips without asking (you still see the count)")) +
+      setCard("appearance", "&#127912; Appearance", '<p class="setp">Your avatar shows on your profile, in battles and next to your name.</p><div class="setrow"><button type="button" class="btn-ghost" id="setav2">&#127912; Edit avatar</button></div>') +
+      setCard("notifications", "&#128276; Notifications", '<div id="setnote"></div>') +
+      setCard("tiktok", "&#128279; TikTok connection", '<div id="settik"></div>') +
+      setCard("help", "&#10067; Help and onboarding", '<div id="sethelp"></div><div class="setrow"><button type="button" class="btn-ghost" id="sethow">&#128214; How It Works</button><button type="button" class="btn-ghost" id="setsup">&#128172; Contact support</button></div>');
+    const mv = (sel, to) => { const e = typeof sel === "string" ? document.querySelector(sel) : sel; if (e && to) to.appendChild(e); return e; };
+    mv("#memail", $("setacct"));
+    const tik = $("settik"); [$("melinknote"), $("melinkbtn")].forEach(e => mv(e, tik));
+    const hp = $("sethelp"); const rp = mv("#mereplay", hp); if (rp) rp.innerHTML = "&#129517; Replay the website tour";
+    const gm = $("setgame"); const pw = $("prefwarn"); if (pw) mv(pw.closest("label"), gm); mv("#mewarn", gm);
+    const nt = $("setnote"); ["prefmine", "prefothers"].forEach(id => { const e = $(id); if (e) mv(e.closest("label"), nt); }); mv("#prefnote", nt);
+    const mc = $("mesettings"); if (mc) mc.hidden = true;                                   // the old fold on the profile is empty now
+    const on = (id, ev, f) => { const e = $(id); if (e) e[ev] = f; };
+    on("setmute", "onchange", e => { const want = e.target.checked; if (AMUTE === want) { try { $("asound").click(); } catch (x) { AMUTE = !want; try { localStorage.setItem("hmute", AMUTE ? "1" : "0"); } catch (y) {} } } });
+    const sl = (id, f) => on(id, "oninput", e => { const v = +e.target.value; $(id + "n").textContent = v + "%"; f(v); });
+    sl("setmv", v => { FMUSIC.vol = 0.42 * v / 100; if (FMUSIC.a) FMUSIC.a.volume = FMUSIC.vol; try { localStorage.setItem("tyd_mvol", String(v / 100)); } catch (e) {} });
+    sl("setsv", v => { SFXVOL = v / 100; try { localStorage.setItem("tyd_svol", String(SFXVOL)); } catch (e) {} });
+    sl("setav", v => annSetVol(v));
+    on("setann", "onchange", e => annSetMute(!e.target.checked));
+    on("settest", "onclick", async () => { try { const c = ac(); if (c && c.state !== "running") await c.resume(); } catch (e) {} await annLoad(); const L = $("setannlist");
+      L.innerHTML = ANN_LINES.map(([k, t, when]) => '<button type="button" class="annrow ' + (ANN.st[k] === "ok" ? "ok" : "miss") + '" data-k="' + k + '"><b>' + t + "</b><small>" + esc(when) + "</small><em>" + (ANN.st[k] === "ok" ? "&#9654; Play" : "Not loaded") + "</em></button>").join("");
+      L.querySelectorAll(".annrow.ok").forEach(b => b.onclick = () => { annStop(); ann(b.dataset.k); }); });
+    on("setkeys", "onclick", () => openKeys());
+    on("setskip", "onchange", e => { try { localStorage.setItem("tyd_autoskip", e.target.checked ? "1" : "0"); } catch (x) {} try { if (typeof trainPaint === "function") trainPaint(); } catch (x) {} });
+    on("setav2", "onclick", () => siteGo("avatar")); on("sethow", "onclick", () => siteGo("how")); on("setsup", "onclick", () => siteGo("support"));
+    on("setout", "onclick", () => { const b = document.querySelector('#navmenu button[data-go="signout"]'); if (b) b.click(); });
+    s26nav();
+  }
+  // current values each time the page opens
+  const sv = (id, v) => { const e = $(id); if (e) { e.value = v; const n = $(id + "n"); if (n) n.textContent = v + "%"; } };
+  sv("setmv", Math.round(FMUSIC.vol / 0.42 * 100)); sv("setsv", Math.round(SFXVOL * 100)); sv("setav", Math.round(ANN.vol * 100));
+  const ck = (id, v) => { const e = $(id); if (e) e.checked = v; }; ck("setmute", !AMUTE); ck("setann", !ANN.mute); ck("setskip", typeof trainAuto === "function" && trainAuto());
+  try { renderEmailRow(); } catch (e) {}
+  if ($("melinkbtn")) $("melinkbtn").textContent = ME.linked ? "Re-link TikTok" : "Link TikTok";
+  if ($("melinknote")) $("melinknote").textContent = ME.linked ? "Linked to @" + (ME.tiktok_name || ME.tiktok_key) + ". Linking is optional: change it if you stream-gift from a different TikTok." : "Optional. Link your TikTok so the gifts you send on Tydration's LIVE and everything on this site share one vault.";
+  try { if (typeof liveWarnLoad === "function") liveWarnLoad(); } catch (e) {}
+  if (part && part !== 1 && part !== "1") setTimeout(() => { const e = $("set-" + part); if (e) e.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+}
+function s26nav() {
+  const nav = document.querySelector(".setnav"); if (!nav) return;
+  nav.querySelectorAll("a").forEach(a => a.onclick = e => { e.preventDefault(); const t = $("set-" + a.dataset.k); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); nav.querySelectorAll("a").forEach(x => x.classList.toggle("on", x === a)); });
+}
+(function () {
+  const _sg = siteGo; siteGo = function (g) { if (g === "settings") return openSettings(true); if (g === "pwemail") return openSettings(true, "account"); return _sg.apply(this, arguments); };
+  const _om = openMine; openMine = function (push, settings) { if (settings) return openSettings(push, "account"); return _om.apply(this, arguments); };
+  const _rt = route; route = function () { const q = new URLSearchParams(location.search).get("settings"); if (q && ME) return openSettings(false, q); return _rt.apply(this, arguments); };
+  document.addEventListener("click", e => { const b = e.target.closest('#navmenu button[data-go="settings"]'); if (b) { e.stopImmediatePropagation(); siteGo("settings"); } }, true);
+})();
+
+/* ---------- after the Training Grounds tutorial: an optional 30-second tour, offered once (never forced) ---------- */
+(function () {
+  const _of = onbFinish; onbFinish = async function () {
+    const r = await _of.apply(this, arguments);
+    try { const k = "tyd_touroffer_" + (ME && ME.id); if (!ME || localStorage.getItem(k)) return r; localStorage.setItem(k, "1"); } catch (e) { return r; }
+    setTimeout(() => {
+      if (document.querySelector(".arena.open, .touring, .askwrap.open")) return;
+      const c = document.createElement("div"); c.className = "touroffer"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Website tour");
+      c.innerHTML = '<b>&#129517; Want a 30-second tour?</b><span>Where your vault is, Tydraters, Trade Up, the Hero Shop and the Battle Arena. You can replay it any time from Settings.</span><div><button type="button" class="btn-gold sm" id="toyes">Show me around</button><button type="button" class="btn-ghost sm" id="tono">No thanks</button></div>';
+      document.body.appendChild(c); requestAnimationFrame(() => c.classList.add("open"));
+      const shut = () => { c.classList.remove("open"); setTimeout(() => c.remove(), 250); };
+      c.querySelector("#tono").onclick = shut; c.querySelector("#toyes").onclick = () => { shut(); tourRun({ save: true }); };
+      setTimeout(() => { if (c.isConnected) shut(); }, 20000);
+    }, 2600);
+    return r;
+  };
+})();
+
+/* =====================================================================================
+   THE COMBAT HUD (Update 26 follow-up)
+   ===================================================================================== */
+/* ---------- AUTO and Sound live in the Menu; a small status chip shows when AUTO is on ----------
+   The AUTO and sound buttons are gone from the screen (the elements stay hidden, so the T key, the controller and the Menu still use them).
+   AUTO can be switched on or off from the Menu before FIGHT and during eligible fights; Wager Battles still refuse it (on the server too). */
+(function () {
+  const chip = document.createElement("div"); chip.id = "aautochip"; chip.className = "aautochip"; chip.setAttribute("aria-live", "polite"); chip.hidden = true;
+  $("arena").appendChild(chip);
+  const _ap = autoPaint; autoPaint = function () { const r = _ap.apply(this, arguments); const run = ARENA, on = !!(run && run.auto && !run.over);
+    chip.hidden = !on; chip.className = "aautochip" + (on && !run.live ? " armed" : ""); chip.innerHTML = on ? "&#129302; AUTO " + (run.live ? "ON" : "READY") : "";
+    try { const m = $("amenu"); if (m && on) { chip.style.top = (m.offsetTop + m.offsetHeight + 6) + "px"; chip.style.left = m.offsetLeft + "px"; } } catch (e) {}
+    if (PZ.open && PZ.view === "main") pausePaint(); return r; };
+  const _pp = pausePaint; pausePaint = function () {
+    const r = _pp.apply(this, arguments), p = pauseEl();
+    p.querySelectorAll(".aphint").forEach(e => e.remove());                               // the controller help line is in Settings > Controls now
+    if (PZ.view === "main") { const res = p.querySelector('[data-p="resume"]'), run = ARENA; if (res && !p.querySelector('[data-p="auto"]')) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "apb apauto"; b.dataset.p = "auto";
+      const wager = run && autoWager(run), tut = run && run.tut, on = !!(run && run.auto);
+      b.disabled = !!(wager || tut); b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.innerHTML = wager ? "&#129302; AUTO <small>not allowed in Wager Battles</small>" : tut ? "&#129302; AUTO <small>after the tutorial</small>" : "&#129302; AUTO <b class=\"apsw " + (on ? "on" : "") + "\">" + (on ? (run.live ? "ON" : "READY") : "OFF") + "</b>";
+      b.onclick = () => { if (b.disabled) return; autoToggle(); pausePaint(); }; res.after(b); } }
+    return r; };
+  const _pd = pauseDo; pauseDo = function (a) { if (a === "auto") { const run = ARENA; if (run && !autoWager(run) && !run.tut) autoToggle(); return pausePaint(); } return _pd.apply(this, arguments); };
+})();
+
+/* ---------- Ultimate ready: a gold glow and ULTIMATE READY; cooldowns as rings that fill up ---------- */
+(function () {
+  const A = $("arena"), bar = A.querySelector(".abar.l"), barR = A.querySelector(".abar.r");
+  const tag = document.createElement("div"); tag.id = "aultrdy"; tag.className = "aultrdy"; tag.innerHTML = "&#11088; ULTIMATE READY"; if (bar) bar.appendChild(tag);
+  const tagR = document.createElement("div"); tagR.className = "aultrdy opp"; tagR.textContent = "ULTIMATE READY"; if (barR) barR.appendChild(tagR);
+  const _sm = setMeters; setMeters = function (run) {
+    const r = _sm.apply(this, arguments);
+    const ready = run.ul[0] <= 0 && run.live && !run.over && !run.tutLock, oready = run.ul[1] <= 0 && run.live && !run.over && !run.practice;
+    if (A.classList.contains("ultready") !== ready) { A.classList.toggle("ultready", ready); if (ready) { tag.classList.remove("pop"); void tag.offsetWidth; tag.classList.add("pop"); } }
+    A.classList.toggle("oultready", !!oready);
+    const vk = innerWidth + "x" + innerHeight;
+    if ((ready || oready) && A.dataset.uyk !== vk) [[bar, 0], [barR, 1]].forEach(([b, i]) => { const m = $("aulb" + i); if (b && m && m.offsetHeight) { A.dataset.uyk = vk; const y = m.getBoundingClientRect(), by = b.getBoundingClientRect(); b.style.setProperty("--ulty", Math.round(y.top - by.top + y.height / 2) + "px"); } });   // the tag sits on the (full) Ultimate bar itself: nothing is hidden and it stays inside its own panel
+    const p = 1 - Math.min(1, run.ul[0] / F_ULT); ["pbult", "khult"].forEach(id => { const e = $(id); if (e) e.style.setProperty("--p", p.toFixed(3)); });
+    return r;
+  };
+  const _of = openFight; openFight = function () { A.classList.remove("ultready", "oultready"); return _of.apply(this, arguments); };
+})();
+
+/* ---------- controller pictures: clean face buttons, bumpers and sticks instead of the old text badges ---------- */
+function padGlyph(name) {
+  const xb = { A: ["A", "pga"], B: ["B", "pgb"], X: ["X", "pgx"], Y: ["Y", "pgy"] }, ps = { "\u2715": ["\u2715", "pga"], "\u25CB": ["\u25CB", "pgb"], "\u25A1": ["\u25A1", "pgx"], "\u25B3": ["\u25B3", "pgy"] };
+  const f = xb[name] || ps[name]; if (f) return '<span class="pg face ' + f[1] + '">' + f[0] + "</span>";
+  if (/^(LB|RB|L1|R1)$/.test(name)) return '<span class="pg bump">' + name + "</span>";
+  if (/^(LT|RT|L2|R2)$/.test(name)) return '<span class="pg trig">' + name + "</span>";
+  if (/stick/i.test(name)) return '<span class="pg stick" title="' + esc(name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>' + (/^R/.test(name) ? "R" : "L") + "</span>";
+  if (/D-pad/i.test(name)) return '<span class="pg dpad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="currentColor"/></svg></span>';
+  return '<span class="pg">' + esc(name) + "</span>";
+}
+(function () {
+  const _ph = paintHints; paintHints = function () {
+    const r = _ph.apply(this, arguments), box = $("khud"); if (!box) return r;
+    const gear = $("khkeys"); if (gear) gear.remove();                                    // Controls live in the Menu and in Settings
+    const note = box.querySelector(".khnote"); if (note) note.remove();
+    if (FIN.mode === "pad") box.querySelectorAll("kbd").forEach(k => { const t = k.textContent.trim(); k.innerHTML = padGlyph(t); k.classList.add("kpg"); });
+    return r;
+  };
+  try { paintHints(); } catch (e) {}
+})();
+
+/* ---------- the mouse pointer hides while you use a controller, and comes back the moment you move or click the mouse ----------
+   Only a real press or a firm push of a stick counts (a stick that drifts a little, or a trigger that rests half-pressed, doesn't). */
+const PADCUR = { on: false, prev: {}, timer: 0, mx: 0, my: 0, moved: 0 };
+function padCursor(on) { if (PADCUR.on === on) return; PADCUR.on = on; document.documentElement.classList.toggle("padcursor", on); PADCUR.moved = 0; }
+function padCursorPoll() {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; if (!pads.length) { clearInterval(PADCUR.timer); PADCUR.timer = 0; return; }
+  let hit = false;
+  for (const g of pads) { const pv = PADCUR.prev[g.index] || { b: [], a: [] };
+    g.buttons.forEach((b, i) => { const down = b.pressed || b.value > 0.6; if (down && !pv.b[i]) hit = true; pv.b[i] = down; });
+    g.axes.slice(0, 4).forEach((v, i) => { const was = pv.a[i] || 0, firm = Math.abs(v) > 0.6, rest = Math.abs(was) < 0.35; if (firm && rest) hit = true; if (Math.abs(v) < 0.35 || firm) pv.a[i] = v; });
+    PADCUR.prev[g.index] = pv; }
+  if (hit) padCursor(true);
+}
+function padCursorStart() { if (!PADCUR.timer) PADCUR.timer = setInterval(padCursorPoll, 80); }
+window.addEventListener("gamepadconnected", padCursorStart);
+if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) padCursorStart();
+document.addEventListener("mousemove", e => { if (!PADCUR.on) return; PADCUR.moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (PADCUR.moved > 6) padCursor(false); }, { passive: true });
+document.addEventListener("mousedown", () => padCursor(false), true);
+document.addEventListener("wheel", () => padCursor(false), { passive: true });
+
+/* =====================================================================================
+   OPENING A VAULT: fast and never stuck (master prompt, part 1)
+   What was wrong (found by testing): the reveal was tied to the vault video. The page waited for the video to start playing
+   (await play()) and then timed everything from the video's clock. When the video was slow to arrive (an iPhone doesn't load a
+   video until it is played; a slow phone connection), the vault sat there with its rarity glow cycling and the prize never came
+   until the video caught up, sometimes never. Home's "Open Vaults" also waited for three server calls in a row before it showed
+   anything. The 4-second vault_pull calls come from the vault program on Ty's PC syncing server-kept vaults: a read with no
+   locks, not part of opening a vault on the website.
+   Now: the video is fetched once in the background and kept in memory; the opening starts the moment you tap; the reveal follows
+   the real clock (the video follows along when it can, but never holds the prize back); the server call has a request number,
+   so a retry after a dropped connection gets the SAME prize, never a second one; a slow server shows "still opening" instead of
+   freezing; and if the page is closed mid-reveal, the prize is shown when you come back (it was already in your vault).
+   The look is unchanged: the same vault, the same glowing OPEN NOW button, the same colours, sounds and timings.
+   ===================================================================================== */
+const VOPEN = { url: null, priming: null, log: [] };
+window.__VOPEN = VOPEN;
+function vaultVidPrime() {
+  if (VOPEN.url || VOPEN.priming) return VOPEN.priming;
+  const v = $("vvideo"); if (!v || !window.fetch || !window.URL || !URL.createObjectURL) return null;
+  const src = (v.getAttribute("src") || "vault/vault2.mp4").split("?")[0];
+  VOPEN.priming = fetch(src).then(r => r.ok ? r.blob() : Promise.reject(new Error("video " + r.status))).then(b => {
+    VOPEN.url = URL.createObjectURL(b);
+    const m = $("vaultmodal"); if (m && m.classList.contains("open")) return;             // never swapped in the middle of an opening
+    v.src = VOPEN.url; v.preload = "auto"; try { v.load(); } catch (e) {}
+  }).catch(() => { VOPEN.priming = null; });
+  return VOPEN.priming;
+}
+(function () {   // fetched a moment after the page settles, and right away when you go where vaults are opened
+  const go = () => setTimeout(vaultVidPrime, 1500);
+  if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+  ["openMyVault", "openMine"].forEach(n => { const f = window[n]; if (typeof f === "function") window[n] = function () { try { vaultVidPrime(); } catch (e) {} return f.apply(this, arguments); }; });
+})();
+function vReqId() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} const h = () => Math.floor(Math.random() * 65536).toString(16).padStart(4, "0"); return h() + h() + "-" + h() + "-4" + h().slice(1) + "-a" + h().slice(1) + "-" + h() + h() + h(); }
+const vSleep = ms => new Promise(r => setTimeout(r, ms));
+// one opening on the server, with its request number; a dropped connection is retried with the same number (same prize, no second vault)
+async function vOpenCall(kind, req) {
+  const fn = kind === "daily" ? "claim_daily_req" : "open_paid_vault_req", old = kind === "daily" ? "claim_daily" : "open_paid_vault";
+  for (let i = 0; i < 3; i++) {
+    let r; try { r = await sb.rpc(fn, { p_req: req }); } catch (e) { r = { data: null, error: e }; }
+    const err = r.error, msg = err ? String(err.message || err.code || err) : "";
+    if (err && (err.code === "PGRST202" || /Could not find the function|does not exist|404/.test(msg))) { VOPEN.old = true; return sb.rpc(old); }   // (database update not installed yet)
+    if (!err || !/Failed to fetch|NetworkError|network|timeout|502|503|504/i.test(msg)) return r;
+    VOPEN.log.push(["retry", i + 1, Math.round(performance.now())]); await vSleep(700 * (i + 1));
+  }
+  return { data: null, error: { message: "Can't reach the server" } };
+}
+const vOpenLegacy = openSiteVault;                                                        // the old code path, for Trade Up (unchanged)
+openSiteVault = async function (kind, tuItems) {
+  if (kind !== "paid" && kind !== "daily") return vOpenLegacy.apply(this, arguments);
+  if (!ME || (!ME.tiktok_key && kind !== "paid")) { openMine(true); return; }
+  if (VOPEN.busy) return; VOPEN.busy = true;
+  const T = { tap: performance.now() }; VOPEN.last = T;
+  try {
+    const m = $("vaultmodal"), v = $("vvideo"), prize = $("vprize"), glow = $("vglow"), txt = $("vtext");
+    if (VOPEN.url && v.src !== VOPEN.url && !m.classList.contains("open")) { v.src = VOPEN.url; try { v.load(); } catch (e) {} }
+    resetVaultStage();
+    if (kind === "paid") vaultSit();
+    const vt = $("vtitle"); if (vt) { vt.classList.remove("off"); vt.querySelector("b").innerHTML = kind === "daily" ? "Your free vault&hellip;" : "Cracking it open&hellip;"; }
+    m.classList.add("open"); T.open = performance.now();
+    vaultVidPrime();
+    const req = vReqId(); try { localStorage.setItem("tyd_vopen", JSON.stringify({ req, kind, t: Date.now(), uid: ME.id })); } catch (e) {}
+    const slow = setTimeout(() => { if (vt && m.classList.contains("open")) vt.querySelector("b").innerHTML = "Still opening&hellip; <small>your vault is safe</small>"; }, 6000);
+    const { data, error } = await vOpenCall(kind, req); clearTimeout(slow); T.server = performance.now();
+    if (error || !data || !data.ok) {
+      m.classList.remove("open");
+      if (kind === "daily" && data && data.next) LAST_CLAIM = Date.parse(data.next) - FREE_MS;
+      const net = error && /reach|fetch|network/i.test(String(error.message || ""));
+      if (!net) try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
+      toast(net ? "Couldn't reach the server. Nothing is lost: if a vault was used, its prize is in your vault and shows when you're back online." : error ? nice(error) : (data && data.reason) || "Not ready yet", true);
+      loadClaimState().then(refreshDailyCards, () => {}); return;
+    }
+    const tier = data.tier === "cup" ? "mythic" : data.tier, col = TIER_GLOW[tier] || "#fff";
+    const myP = DATA.players[ME.tiktok_key], dupHave = !myP ? 0 : (myP.items || []).filter(r => r[0] === data.item).reduce((s, r) => s + (r[2] || 1), 0);
+    const art = makeArt(data.item, tier, true);
+    const txtHTML = picHTML(ME, "md") + "<div><b>" + esc(ME.username) + "</b> has acquired</div><div class=\"vt2\">" + (/^[aeiou]/i.test(TIER_LABEL[tier]) ? "an " : "a ") +
+      '<span style="color:' + col + '">' + TIER_LABEL[tier] + "</span> " + esc(data.item) + " from the vault!</div>";
+    if (vt) vt.querySelector("b").innerHTML = kind === "daily" ? "Your free vault&hellip;" : "Cracking it open&hellip;";
+    const from = kind === "paid" ? VAULT_SIT : 0;
+    if (kind !== "paid") try { v.currentTime = 0; } catch (e) {}
+    const p1 = (async () => { try { await v.play(); } catch (e) { v.muted = true; try { await v.play(); } catch (e2) {} } })();
+    await Promise.race([p1, vSleep(900)]); T.play = performance.now();                       // the video joins in when it can; it never holds the opening up
+    const t0 = performance.now(); let shown = false;
+    const step = () => {
+      if (!m.classList.contains("open")) return;
+      const clock = from + (performance.now() - t0) / 1000, vid = v.readyState >= 2 && !v.paused ? v.currentTime : 0;
+      const t = Math.max(vid, clock - 0.25);                                                    // the real clock, with the video when it keeps up
+      if (t > 4.95 && !shown) { shown = true; T.prize = performance.now(); m.style.setProperty("--glow", col); prize.appendChild(art); txt.innerHTML = txtHTML; if (vt) vt.classList.add("off"); }
+      if (t > 5.6 && VAULT_APPLY) VAULT_APPLY();
+      if (t > 5.0) glow.classList.add("on");
+      if (t > 5.2) prize.classList.add("out");
+      if (t > 5.25) { v.classList.add("gone"); $("vcanvas").classList.add("gone"); }
+      if (t > 4.95 && $("vaura")) $("vaura").classList.add("off");
+      if (t > 5.6) txt.classList.add("on");
+      if (t > 6 && !step.acts) {
+        step.acts = true; VOPEN.log.push(["timing", Math.round(T.open - T.tap), Math.round(T.server - T.tap), Math.round(T.prize - T.tap)]);
+        const nextActs = () => { if (kind === "paid") vaultActs(CREDITS > 0
+          ? [["Open another (" + CREDITS + " left)", "btn-gold", () => openSiteVault("paid")], ["Close", "btn-ghost", closeVaultModal]]
+          : [["Get more vaults", "btn-gold", () => { closeVaultModal(); openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]);
+          else vaultActs([["Close", "btn-ghost", closeVaultModal]]); };
+        if (dupHave > 0) dupPrompt(data.item, tier, dupHave, nextActs); else nextActs();
+      }
+      if (t < 7) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    LAST_CLAIM = kind === "daily" ? Date.now() : LAST_CLAIM;
+    if (kind === "paid") CREDITS = typeof data.left === "number" ? data.left : Math.max(0, CREDITS - 1);
+    VAULT_APPLY = () => { VAULT_APPLY = null; try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
+      if (data.held || !ME.tiktok_key) { HELD.push([data.item, tier, 1]); toast("\uD83C\uDF81 " + data.item + " is saved on your account. Link TikTok any time to add it to your vault."); return; }
+      addPending(ME.tiktok_key, ME.tiktok_name || ME.username, data.item, tier); };
+    refreshDailyCards();
+  } finally { VOPEN.busy = false; }
+};
+// closed mid-reveal: the prize was already in your vault; show what it was when you come back (never a second prize)
+async function vOpenRecover() {
+  let s = null; try { s = JSON.parse(localStorage.getItem("tyd_vopen") || "null"); } catch (e) {}
+  if (!s || !ME || s.uid !== ME.id) return; if (Date.now() - s.t > 30 * 60000) { try { localStorage.removeItem("tyd_vopen"); } catch (e) {} return; }
+  try { const { data, error } = await sb.rpc("vault_open_result", { p_req: s.req }); if (error) return;
+    try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
+    if (data && data.found && data.item) { const tier = data.tier === "cup" ? "mythic" : data.tier;
+      buyBanner("\uD83C\uDF81 Your vault opened: " + (TIER_LABEL[tier] || "") + " " + data.item, "It's safe in your vault (the page closed before the reveal)."); } } catch (e) {}
+}
+(function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); if (ME && !VOPEN.recovered) { VOPEN.recovered = true; setTimeout(vOpenRecover, 1500); } if (!ME) VOPEN.recovered = false; return r; }; })();
+// Home's "Open Vaults" with free vaults waiting: the vault is on screen at once; the claim and the opening run behind it
+(function () {
+  const _gp = gatePaint; gatePaint = function () {
+    const r = _gp.apply(this, arguments), b = $("gavault"); if (!b) return r;
+    b.onclick = async () => { const a = gateStatus().act;
+      if (a === "claim") { if (VOPEN.claiming) return; VOPEN.claiming = true;
+        const m = $("vaultmodal"); resetVaultStage(); vaultSit(); const vt = $("vtitle"); if (vt) { vt.classList.remove("off"); vt.querySelector("b").innerHTML = "Cracking it open&hellip;"; } m.classList.add("open");
+        try { const { data, error } = await sb.rpc("free_vault_claim_all");
+          if (error || !data || !data.ok) { m.classList.remove("open"); toast(error ? nice(error) : (data && data.reason) || "Not ready yet", true); loadClaimState().then(refreshDailyCards, () => {}); return; }
+          CREDITS = data.credits; loadClaimState().then(() => { refreshDailyCards(); try { dashPaint(); } catch (e) {} }, () => {});
+          if (CREDITS > 0) { m.classList.remove("open"); return openSiteVault("paid"); } m.classList.remove("open");
+        } finally { VOPEN.claiming = false; } return; }
+      if (a === "open") return openSiteVault("paid"); if (a === "daily") return openSiteVault("daily"); return siteGo("myvault"); };
+    return r;
+  };
+  dashPaint = gatePaint; try { gatePaint(); } catch (e) {}
+})();
+
+/* ---------- the top bar (master prompt): Home · Vaults · Heroes · Battles · Shop · Sell · search · profile ----------
+   Vaults: My Vault, Free Vault (with its live status), Prizes & Odds. Battles: the arena, or straight into a mode.
+   Shop: only the three things you can buy. The profile menu in the order Ty asked for. */
+function freeVaultGo() {
+  if (!ME) return needSignIn("Sign in to collect a free vault every 8 hours");
+  const st = typeof gateStatus === "function" ? gateStatus() : { act: "vault" };
+  if (st.act === "claim" || st.act === "daily" || st.act === "open") { goHome(true); setTimeout(() => { const b = $("gavault"); if (b) b.click(); }, 80); return; }
+  goHome(true); toast(st.t || "Your next free vault is on its way");
+}
+(function () {
+  const _sg = siteGo; siteGo = function (g) {
+    if (g === "btrain") { try { closeNav(); closeMenus(); } catch (e) {} if (typeof tutGate === "function" && tutGate()) return; BMODE = "train"; BHOME = false; return openBattle(true, true); }
+    if (g === "freevault") { try { closeNav(); closeMenus(); } catch (e) {} return freeVaultGo(); }
+    return _sg.apply(this, arguments);
+  };
+  const s = $("ddfrees"), item = $("ddfree");
+  const paint = () => { if (!s) return; if (!ME) { s.textContent = "every 8 hours"; item.classList.remove("ready"); return; }
+    const st = typeof gateStatus === "function" ? gateStatus() : null; if (!st) return; const ready = st.act === "claim" || st.act === "daily";
+    const t = ready ? "Ready!" : st.act === "open" ? "Open now" : (st.t || "").replace(/^Next free vault in /, "in "); if (s.textContent !== t) s.textContent = t; item.classList.toggle("ready", ready || st.act === "open"); };
+  paint(); setInterval(paint, 1000);
+  // the Battles button: a click goes to the arena; on a computer, hovering shows the modes
+  const _mn = markNav; markNav = function (id) { _mn.apply(this, arguments);
+    const sh = $("navshop"); if (sh) sh.classList.toggle("on", id === "store" || (id === "heroes" && HTAB === "shop"));
+    const hd = $("navheroesdd"); if (hd) hd.classList.toggle("on", (id === "heroes" && HTAB === "mine"));
+    const v = $("navvaults"); if (v) v.classList.toggle("on", id === "result" && typeof CUR !== "undefined" && CUR && typeof acctIsMine === "function" && acctIsMine(CUR)); };
+})();
+
+/* ---------- My Vault (master prompt): what you own first ----------
+   Your own vault page drops the avatar and the big menu of buttons. Under the title: your two numbers (what your prizes would sell for,
+   and the Tydraters you can actually spend), then OPEN NOW (or Get Vaults) and Battles, then the two big cards, Vault Items and
+   Heroes, with only the actions for the one you picked. Collection and Sales History fold away underneath. Other players' vaults
+   look the same as before (Message, Trade, Battle). */
+(function () {
+  const _ro = renderOwner; renderOwner = function (p) {
+    const r = _ro.apply(this, arguments), R = $("result"), mine = !!(ME && p && (p.held || (ME.tiktok_key && typeof vaultKey === "function" && vaultKey(p) === ME.tiktok_key) || (typeof acctIsMine === "function" && acctIsMine(p) === true)));
+    R.classList.toggle("mine26", mine); const old = $("vctx"); if (old && !mine) old.remove(); if (!mine) return r;
+    let box = $("vowner"); if (!box) { box = document.createElement("div"); box.id = "vowner"; R.querySelector(".head").after(box); }
+    box.className = "v26acts";
+    box.innerHTML = (CREDITS > 0 ? actBtn("voopenv", "gold", "&#127873;", "Open now", CREDITS + " vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
+                                 : actBtn("voget", "gold", "&#127873;", "Get Vaults", "Buy vaults to open right here")) +
+      actBtn("vobat", "red", "&#9876;&#65039;", "Battles", "Fight with your heroes");
+    if ($("voopenv")) $("voopenv").onclick = () => openPaidPrompt(); if ($("voget")) $("voget").onclick = () => openStore(true); $("vobat").onclick = () => siteGo("battle");
+    let ctx = $("vctx"); if (!ctx) { ctx = document.createElement("div"); ctx.id = "vctx"; ctx.className = "vctx"; }
+    const sw = $("vswitch"); if (sw) sw.after(ctx);
+    const paint = () => { const heroes = R.classList.contains("vh");
+      ctx.innerHTML = heroes
+        ? '<button type="button" class="btn-ghost sm" data-q="hmine">&#128305; Manage Heroes</button><button type="button" class="btn-ghost sm" data-q="herotu">&#11014;&#65039; Hero Trade Up</button><button type="button" class="btn-ghost sm" data-q="sellheroes">&#127991;&#65039; Sell Heroes</button>'
+        : '<button type="button" class="btn-ghost sm" data-q="tradeup">&#11014;&#65039; Item Trade Up</button><button type="button" class="btn-ghost sm" data-q="sellitems">&#127991;&#65039; Sell Items</button>';
+      ctx.querySelectorAll("[data-q]").forEach(b => b.onclick = () => siteGo(b.dataset.q)); };
+    paint();
+    if (!R.dataset.vobs) { R.dataset.vobs = "1"; new MutationObserver(() => { if ($("vctx") && R.classList.contains("mine26")) { const h = R.classList.contains("vh"); if ($("vctx").dataset.h !== String(h)) { $("vctx").dataset.h = String(h); paint26ctx(); } } }).observe(R, { attributes: true, attributeFilter: ["class"] }); }
+    window.paint26ctx = paint;
+    // heroes: rarity filter and sorting, once the list has loaded
+    const vh = $("vheroes"); if (vh && !vh.dataset.obs) { vh.dataset.obs = "1"; new MutationObserver(() => vhTools(vh)).observe(vh, { childList: true }); vhTools(vh); }
+    return r;
+  };
+  function vhTools(vh) {
+    const grid = vh.querySelector(".vhgrid"); if (!grid || vh.querySelector(".vhtools")) return;
+    const t = document.createElement("div"); t.className = "vhtools dsbar";
+    t.innerHTML = '<select aria-label="Rarity" class="vhr"><option value="all">All rarities</option>' + H_RAR.map(x => '<option value="' + x + '">' + H_RLAB[x] + "</option>").join("") + '</select><select aria-label="Sort" class="vhs"><option value="rar">Highest rarity</option><option value="level">Highest level</option><option value="name">A to Z</option></select>';
+    grid.before(t);
+    const apply = () => { const rv = t.querySelector(".vhr").value, sv = t.querySelector(".vhs").value, cards = [...grid.querySelectorAll(".vhcard")];
+      const k = c => { const u = c.dataset.uh, lv = +((c.querySelector("small") || {}).textContent || "").replace(/\D+/g, " ").trim().split(" ")[0] || 0, rar = H_RAR.findIndex(x => c.classList.contains("r-" + x)); return { lv, rar, name: (c.querySelector("b") || {}).textContent || "" }; };
+      cards.sort((a, b) => { const x = k(a), y = k(b); return sv === "level" ? y.lv - x.lv || y.rar - x.rar : sv === "name" ? x.name.localeCompare(y.name) : y.rar - x.rar || y.lv - x.lv; });
+      cards.forEach(c => { c.hidden = rv !== "all" && !c.classList.contains("r-" + rv); grid.appendChild(c); }); };
+    t.querySelectorAll("select").forEach(s => s.onchange = apply);
+  }
+  // the two numbers, side by side, and the collection heading
+  const _ve = vaultExtras; vaultExtras = function (p) {
+    const r = _ve.apply(this, arguments); const mine = !!(ME && p && (p.held || (ME.tiktok_key && typeof vaultKey === "function" && vaultKey(p) === ME.tiktok_key) || (typeof acctIsMine === "function" && acctIsMine(p) === true))); if (!mine || !$("vvalue")) return r;
+    const { total } = statsOf(p);
+    $("vvalue").innerHTML = '<span class="vbal"><small>Inventory Value</small><b>&#128142; ' + fmt(total) + '</b><em>if you sold your prizes</em></span><span class="vbal sp"><small>Available Tydraters</small><b>&#128167; <span id="vspend">' + hNum(typeof HWAL !== "undefined" ? HWAL : 0) + "</span></b><em>yours to spend now</em></span>";
+    if (typeof heroLoad === "function") heroLoad().then(() => { const s = $("vspend"); if (s) s.textContent = hNum(HWAL); }).catch(() => {});
+    const cb = document.querySelector("#collect .ctitle b"); if (cb) cb.textContent = cb.textContent.replace(/^Collection\s+/i, "COLLECTION \u2014 ");
+    return r;
+  };
+  // Sales history: folded, under your items (a record of what you sold, not your balance)
+  const _re = renderEarned; renderEarned = async function () {
+    const r = await _re.apply(this, arguments), box = $("meearn"); if (!box) return r;
+    let d = $("vsales"); if (!d) { d = document.createElement("details"); d.id = "vsales"; d.className = "vsales"; d.innerHTML = "<summary>SALES HISTORY</summary>"; }
+    const after = $("vheroes") || $("grid"); if (after && d.previousElementSibling !== after) after.after(d);
+    d.appendChild(box); d.hidden = box.classList.contains("hidden");
+    const et = box.querySelector(".et"); if (et) et.textContent = "Lifetime Tydraters from items you sold";
+    const es = box.querySelector(".es"); if (es) es.textContent = "A record of past sales. Your spendable balance is Available Tydraters at the top.";
+    return r;
+  };
+})();
+
+/* =====================================================================================
+   NEW-PLAYER JOURNEY (master prompt): Create account -> free vault -> open it -> free hero -> your hero's page -> learn the moves
+   (Training Grounds) -> first real battle (Tyde Trials: results, XP, level bar) -> My Vault -> optional tour.
+   Every step is saved on the server (onboarding_set), so a refresh or another device carries on from the same step. The rewards
+   come from the same server functions as before (claim_signup_vault, claim_starter_hero): each gives once per account, so going
+   through a step again never gives anything twice. Existing players who finished setup never see any of this.
+   ===================================================================================== */
+ONB_STEPS.splice(0, ONB_STEPS.length, "vault", "hero", "heropage", "training", "firstfight", "myvault", "done");
+const ONB_OLD = { start: "vault", tour: "done", link_later: "hero" };
+(function () {
+  const _os = onbStart; onbStart = async function (fresh) {
+    if (!ME) return; ONB.active = true; ONB.done = false; goHome(true);
+    if (fresh) await onbSave("vault", false);
+    const st = ONB_OLD[ONB.step] || ONB.step; onbRun(st && ONB_STEPS.includes(st) ? st : "vault");
+  };
+  const _or = onbRun; onbRun = async function (step) {
+    step = ONB_OLD[step] || step;
+    if (step === "heropage") { ONB.active = true; ONB.step = step;
+      await heroLoad(); const u = myHero(HTRAIN.uh) || MYH[0]; if (u) setActiveHero(u.id);
+      siteGo("hmine"); await vSleep(450); if (!u) return onbNext("heropage");
+      await openHeroCard(u.id); await vSleep(150); if (!HD) return;
+      const h = HMAP[u.hero_id], c = document.createElement("div"); c.className = "onbcard";
+      c.innerHTML = '<div class="onbstep">Step 3 of 6 &middot; Your hero</div><b>Meet ' + esc(h.name) + "</b><span>" + H_RLAB[h.rarity] + " &middot; level " + u.level + " &middot; " + u.xp + " / " + hXpNeed(u.level) + " XP. Battles give XP; XP levels your hero up.</span>" +
+        '<div class="onbbtns"><button type="button" class="btn-gold" id="onbfight">&#9876;&#65039; Learn to fight</button><button type="button" class="linkbtn" id="onbskip">Skip setup</button></div>';
+      const box = HD.querySelector(".hcright") || HD.querySelector(".askbox, .hbox") || HD; box.prepend(c);
+      c.querySelector("#onbfight").onclick = () => { closeHeroModal(); onbNext("heropage"); };
+      c.querySelector("#onbskip").onclick = () => { closeHeroModal(); onbSkip(); };
+      return; }
+    if (step === "firstfight") { ONB.active = true; ONB.step = step;
+      await heroLoad(); const u = myHero(HTRAIN.uh) || MYH[0]; if (!u) return onbNext("firstfight");
+      setActiveHero(u.id); HTRAIN.uh = u.id; BMODE = "train"; BHOME = false; openBattle(true, true);
+      toast("\u2694\uFE0F Your first real battle: Tyde Trials. Win or lose, your hero earns XP.");
+      await vSleep(900); if (!ARENA) startTraining(); return; }
+    if (step === "myvault") { ONB.active = true; ONB.step = step;
+      try { if (ARENA) await closeArena(); } catch (e) {}
+      openMyVault(true); await vSleep(900); return onbVaultCoach(); }
+    return _or.apply(this, arguments);
+  };
+  // the first battle's results: one clear way on, to My Vault
+  const _sr = showResult; showResult = function (run) {
+    const r = _sr.apply(this, arguments);
+    if (ONB.active && ONB.step === "firstfight" && run && !run.practice && !run.pvp) {
+      const e = $("aend"); if (e && !$("onbcont")) { const b = document.createElement("button"); b.type = "button"; b.className = "btn-gold"; b.id = "onbcont"; b.innerHTML = "Continue &rarr; My Vault";
+        const row = e.querySelector(".abtns") || e; row.prepend(b); b.onclick = async () => { b.disabled = true; try { await closeArena(); } catch (x) {} onbNext("firstfight"); };
+        const note = document.createElement("p"); note.className = "onbres"; note.innerHTML = "Every battle earns XP. Level up to make your hero stronger."; row.before(note); } }
+    return r;
+  };
+  // after the Training Grounds tutorial (in setup): straight on to the first real battle
+  const _tf = tutFinish; tutFinish = async function (run) {
+    if (!ONB.active) return _tf.apply(this, arguments);
+    run.tut.done = true; $("tutbox").className = "tutbox"; $("arena").classList.remove("tutpause"); try { await sb.rpc("tutorial_finish"); } catch (e) {} TUT.done = true;
+    try { sb.rpc("set_live_warn", { p_off: null, p_learned: true }); } catch (e) {} LIVEW.learned = true;
+    run.over = true; await closeArena(); toast("\uD83C\uDF89 You know the moves! Now a real battle."); await vSleep(500); onbNext("training");
+  };
+  // "Step n of 6" on the home page while setting up
+  const _gp = gatePaint; gatePaint = function () { const r = _gp.apply(this, arguments); const s = document.querySelector(".gate-setup span"); if (s && ONB.step) s.textContent = "Step " + Math.max(1, ONB_STEPS.indexOf(ONB_OLD[ONB.step] || ONB.step) + 1) + " of 6"; return r; };
+  dashPaint = gatePaint;
+  // welcome: what a new account gets, right where you make one
+  const up = $("tabup"), f = $("authform");
+  if (up && f && !$("aperks")) { const p = document.createElement("div"); p.id = "aperks"; p.className = "aperks hidden";
+    p.innerHTML = '<b>Free for new players</b><span>&#127873; a vault to open</span><span>&#129464; a Common hero to battle with</span>'; f.before(p);
+    const paint = () => p.classList.toggle("hidden", !up.classList.contains("on")); new MutationObserver(paint).observe(up, { attributes: true, attributeFilter: ["class"] }); paint(); }
+})();
+// My Vault in setup: four short pointers, one at a time (Next / Done); nothing to buy, nothing to learn by heart
+async function onbVaultCoach() {
+  const steps = [["#vswitch .vsi", "<b>Vault Items</b>: the prize from your free vault is here, with everything you collect later."],
+    ["#vswitch .vsh", "<b>Heroes</b>: your hero lives here too. Tap to see them."],
+    ["#vvalue .vbal:not(.sp)", "<b>Inventory Value</b>: what your prizes would sell for. It is not money you can spend yet."],
+    ["#vvalue .vbal.sp", "<b>Available Tydraters</b>: what you can spend, for example on heroes."]];
+  document.querySelectorAll(".onbcoach").forEach(x => x.remove());
+  const c = document.createElement("div"); c.className = "onbcoach"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Your vault"); document.body.appendChild(c);
+  let i = 0; const lit = () => document.querySelectorAll(".onblit").forEach(x => x.classList.remove("onblit"));
+  const show = () => { lit(); const [sel, txt] = steps[i], el = document.querySelector(sel); if (el) { el.classList.add("onblit"); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    c.innerHTML = '<div class="onbstep">Step 6 of 6 &middot; Your vault ' + (i + 1) + "/" + steps.length + "</div><span>" + txt + '</span><div class="onbbtns"><button type="button" class="btn-gold sm" id="onbnx">' + (i < steps.length - 1 ? "Next" : "Done") + "</button>" + (i < steps.length - 1 ? '<button type="button" class="linkbtn" id="onbdone">Skip</button>' : "") + "</div>";
+    c.querySelector("#onbnx").onclick = () => { if (i < steps.length - 1) { i++; show(); } else end(); }; const s = c.querySelector("#onbdone"); if (s) s.onclick = end; };
+  const end = () => { lit(); c.remove(); onbNext("myvault"); };
+  show();
 }
 
 </script>
