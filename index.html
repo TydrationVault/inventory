@@ -2626,6 +2626,8 @@
   .wrap > #foot { margin-top: auto; }
   /* a question that opens while the XP window is up comes in front of it (the XP window waits underneath) */
   body:has(.xpwrap) .askwrap { z-index: 130; }
+  /* Update 23: the thank-you / welcome banner across the top never blocks taps on the menu under it */
+  .buybanner { pointer-events: none; }
 
 </style>
 </head>
@@ -5903,11 +5905,12 @@ async function loadClaimState() {
 }
 let FV = null;
 // the free vaults you've saved up go into your account as unopened vaults (open them any time)
-async function fvClaimAll() {
+async function fvClaimAll(quiet) {
   if (!ME || !sb) return openLogin(true);
   const { data, error } = await sb.rpc("free_vault_claim_all");
   if (error || !data || !data.ok) { toast(error ? nice(error) : (data && data.reason) || "Not ready yet", true); await loadClaimState(); refreshDailyCards(); return; }
   CREDITS = data.credits;
+  if (quiet) { await loadClaimState(); refreshDailyCards(); if (typeof dashPaint === "function") dashPaint(); return true; }   // Update 23: Home's Open Vaults button opens one straight away instead
   buyBanner("\uD83C\uDF81 " + data.claimed + " free vault" + (data.claimed === 1 ? "" : "s") + " claimed!", "They're in your account, unopened. Open them whenever you like.");
   await loadClaimState(); refreshDailyCards(); if (typeof dashPaint === "function") dashPaint();
 }
@@ -5972,6 +5975,9 @@ function buyBanner(title, sub) {
   b = document.createElement("div"); b.id = "buybanner"; b.className = "buybanner"; b.setAttribute("role", "status");
   b.innerHTML = '<div class="bbin"><div class="bbt">' + title + '</div><div class="bbs">' + sub + '</div></div><div class="bbn" id="bbn">5</div><i class="bbbar"></i>';
   document.body.appendChild(b); requestAnimationFrame(() => b.classList.add("show"));
+  // Update 23: the banner never blocks the page under it (taps go straight through to the menu and buttons) and any tap sends it away early
+  const gone = () => { clearInterval(t); b.classList.remove("show"); setTimeout(() => b.remove(), 600); document.removeEventListener("pointerdown", gone, true); };
+  setTimeout(() => document.addEventListener("pointerdown", gone, true), 0);
   let n = 5; const t = setInterval(() => { n--; const c = document.getElementById("bbn"); if (c) { c.textContent = n; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
     if (n <= 0) { clearInterval(t); b.classList.remove("show"); setTimeout(() => b.remove(), 600); } }, 1000);
   b.onclick = () => { clearInterval(t); b.classList.remove("show"); setTimeout(() => b.remove(), 600); };
@@ -7571,6 +7577,7 @@ async function loadTrainLists() {
 async function startTraining() {
   const u = myHero(HTRAIN.uh); if (!u || HBUSY || Date.now() < HNEXT) return;
   HBUSY = true; if ($("hfight")) $("hfight").disabled = true;
+  if (typeof musicUnlock === "function") musicUnlock();     // this tap starts a fight: keep its permission to play the fight music
   heroAudioStart();
   const before = { level: u.level, xp: u.xp };
   const { data, error } = await sb.rpc("fight_start", { p_uh: u.id, p_rarity: HTRAIN.rar });
@@ -7979,6 +7986,8 @@ setTimeout(() => {                                             // only for someo
    Your hero moves the moment you press. A few times a second the website tells the server where you are standing and
    which button you pressed; the server decides everything that counts (reach, damage, stamina, the ultimate clock,
    the computer's moves, who wins, the XP) and this file shows it. Stop sending and the fight simply waits. */
+// heroes whose victory clip falls over, rolls on the floor or loops a short twitch: they stand in their normal pose when they win (checked frame by frame for all 53)
+const WIN_STAND = ["hester-hull", "quartermaster-bruce", "gravespar", "winston-god-of-the-four-winds", "vesper-bell", "velra-volt"];
 const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 15, F_COST = 25, F_STM = 105;   // same numbers as the server
 const fWalk = st => st.walk ? +st.walk : 2.1 * Math.min(1.5, Math.max(0.8, st.spd / 12));   // the server sends each hero's walking speed
 const KEY_DEF = { left: "KeyA", right: "KeyD", jump: "Space", attack: "KeyE", defend: "KeyQ", ultimate: "KeyF" };
@@ -8165,9 +8174,16 @@ function fightFrame(run, now) {
     fightPump(run);
   } else if (run.pvp && !run.live && !run.over) fightPump(run);
   if (run.ojt > 0) run.ojt = Math.max(0, run.ojt - dt);
-  const de = run.ex - run.exs; run.exs += Math.sign(de) * Math.min(Math.abs(de), (Math.abs(de) > 0.6 ? 9 : 3.4) * dt);
-  { const a1 = run.act[1]; if (a1 && run.v && a1.A.clips.walk && !run.over) { const mv = Math.abs(de) > 0.03;
-      const ws = 1.25 * fWalk(run.opp.stats) / 2.3 * (de > 0 ? -0.8 : 1);
+  // the opponent's shown position: follows its real position at the speed it is actually walking (measured from the updates),
+  // so it glides instead of dashing to each update and stopping (which looked like it was skipping forward); big pushes still snap fast
+  const tn2 = performance.now() / 1000;
+  if (run.ex !== run.exL) { if (run.exT != null) run.exV = Math.min(3.4, Math.abs(run.ex - run.exL) / Math.max(0.05, tn2 - run.exT)); run.exL = run.ex; run.exT = tn2; }
+  else if (run.exT != null && tn2 - run.exT > 0.4) run.exV = 0;
+  const de = run.ex - run.exs, ade = Math.abs(de), esp = ade > 0.6 ? 9 : Math.min(3.4, Math.max(run.exV || 0, ade * 4.5, 0.4));
+  const estep = Math.sign(de) * Math.min(ade, esp * dt); run.exs += estep;
+  if (dt > 0 && Math.abs(estep) / dt > 0.15) { run.exMv = tn2; run.exDir = Math.sign(estep); }
+  { const a1 = run.act[1]; if (a1 && run.v && a1.A.clips.walk && !run.over) { const mv = tn2 - (run.exMv || 0) < 0.15;   // keeps walking through tiny gaps (no restarting the walk every update)
+      const ws = 1.25 * fWalk(run.opp.stats) / 2.3 * ((run.exDir || -1) > 0 ? -0.8 : 1);
       if (mv && (a1.name === "idle" || a1.name === "rest")) H3D.play(a1, "walk", { loop: true, speed: ws }); else if (!mv && a1.name === "walk") H3D.play(a1, "idle", { loop: true });
       if (mv && a1.name === "walk") a1.speed = ws; } }
   run.lg[0] = Math.max(0, run.lg[0] - dt); run.lg[1] = Math.max(0, run.lg[1] - dt);
@@ -8343,7 +8359,8 @@ function finishFight(run, d) {
   run.over = true; run.live = false; $("arena").classList.add("over"); HNEXT = 0; run.blk = false; run.jy = 0; run.jt = 0;
   const u = run.u; if (u) Object.assign(u, { level: d.level, xp: d.xp_now, wins: u.wins + (d.won ? 1 : 0), losses: u.losses + (d.won ? 0 : 1) });
   const win = d.won ? 0 : 1, lose = 1 - win;
-  run.endPose = () => { if (!run.v || d.draw) return; H3D.play(run.act[lose], d.ko ? "ko" : "hit", { max: 1.6 }); H3D.play(run.act[win], "victory", { loop: true }); };
+  run.endPose = () => { if (!run.v || d.draw) return; H3D.play(run.act[lose], d.ko ? "ko" : "hit", { max: 1.6 }); { const wa = run.act[win], wid = win === 0 ? run.me.hero : run.opp.hero;   // Update 23: the win plays once, then the hero stands; heroes whose win clip is broken just stand
+    if (WIN_STAND.includes(wid)) H3D.play(wa, "idle", { loop: true }); else H3D.play(wa, "victory", { onEnd: () => { if (wa.name === "victory") H3D.play(wa, "idle", { loop: true }); } }); } };
   run.endPose();
   if (!d.draw) { $("fit" + lose).className = "fighter f" + lose + (d.ko ? " ko" : ""); $("fit" + win).className = "fighter f" + win + " win"; }
   aBanner(d.draw ? "DRAW" : d.ko ? "K.O.!" : d.why ? (d.won ? "YOU WIN" : "YOU LOSE") : "TIME!", d.draw ? (d.why || "") : d.ko ? "" : d.why || "most health left wins", true); if (d.ko) fightSfx("ko", "crit"); if (!d.draw) fightSfx(d.won ? "win" : "lose", d.won ? "win" : "lose");
@@ -8478,8 +8495,8 @@ function hero3D(el, id, o) {
     const v = H3D.view(c, { spanW: 1.25, spanH: 1.32, target: [0, 0.54, 0], pitch: 0.08, fov: 28 }); if (!v) { c.remove(); el._h3 = null; return; }
     const a = v.add(A, { yaw: 0.35, shadow: 0.22 }); giveWeapon(a, id);
     el._h3 = { want: true, v, a, c }; el.classList.add("has3d");
-    const seq = ["ultimate", "attack", "attack2", "block", "victory"]; let k = 0;
-    const once = name => H3D.play(a, name, { max: name === "victory" ? 2.4 : 1.8, onEnd: () => { if (o.loopMove) once(o.loopMove); else H3D.play(a, "idle", { loop: true }); } });
+    const seq = ["ultimate", "attack", "attack2", "block"].concat(WIN_STAND.includes(id) ? [] : ["victory"]); let k = 0;   // the victory plays at its real speed (no squeezing long ones)
+    const once = name => H3D.play(a, name, { max: name === "victory" ? 0 : 1.8, onEnd: () => { if (o.loopMove) once(o.loopMove); else H3D.play(a, "idle", { loop: true }); } });
     if (o.loopMove) once(o.loopMove);
     if (o.card) { el.classList.add("tap3d"); el.title = "Tap to see their moves"; el.onclick = () => once(seq[k++ % seq.length]); }
   }).catch(() => { el._h3 = null; });
@@ -8833,7 +8850,9 @@ function musicResume() {
   if (!(ARENA && ARENA.id && !ARENA.over && A.classList.contains("open") && A.classList.contains("rt"))) return;
   if (!FMUSIC.a || FMUSIC.a.paused) musicStart();
 }
-["pointerdown", "keydown", "touchend"].forEach(ev => document.addEventListener(ev, () => { musicUnlock(); musicResume(); }, { capture: true, passive: true }));
+// Update 23: an ordinary tap on the site no longer touches the music at all (it used to start it muted to "unlock" it, which some phones played out loud);
+// the music is only unlocked by the buttons that start a fight, and any tap during a fight still brings it back if the phone blocked it
+["pointerdown", "keydown", "touchend"].forEach(ev => document.addEventListener(ev, () => { musicResume(); }, { capture: true, passive: true }));
 function musicFade(ms) {
   const a = FMUSIC.a; if (!a || a.paused) return; clearInterval(FMUSIC.fade);
   const v0 = a.volume, t0 = performance.now(); ms = ms || 500;
@@ -9527,9 +9546,11 @@ const _fightPumpP = fightPump;
 fightPump = function (run) {
   if (!run.practice) return _fightPumpP(run);
   const act = run.q.length ? run.q.shift() : null;
-  if (!act && !run.dirty && performance.now() - run.sent < 170) return;
+  const full = act || run.dirty || performance.now() - run.sent >= 170;
+  const d = pracTick(run, act);                                     // Update 23: the practice opponent moves every frame (smooth walking, no skipping)
+  if (!full && !d.events.length) { run.ex = +d.ex; return; }
   run.dirty = false; run.sent = performance.now();
-  const d = pracTick(run, act); run.left = Infinity; fightApply(run, d); run.left = Infinity;
+  run.left = Infinity; fightApply(run, d); run.left = Infinity;
   const info = $("aminfo"); if (info && run.live && run.pr.hits && !run.tut) info.textContent = "\uD83C\uDFAF Practice \u00B7 " + run.pr.hits + " hits \u00B7 best " + Math.round(run.pr.best) + " \u00B7 total " + Math.round(run.pr.total);
 };
 const _closeArenaP = closeArena;
@@ -10926,7 +10947,9 @@ function gatePaint() {
     '<div class="gate-more"><button type="button" class="linkbtn" id="gasell">&#127991;&#65039; Sell</button><button type="button" class="linkbtn" id="gatu">&#11014;&#65039; Trade up</button><button type="button" class="linkbtn" id="gashop">&#128722; Shop</button><button type="button" class="linkbtn" id="gahow">&#10067; How it works</button></div></div></div>';
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   on("dresume", () => onbStart(false)); on("dskip", onbSkip);
-  on("gavault", () => { const a = gateStatus().act; if (a === "claim") return fvClaimAll(); if (a === "open") return openPaidPrompt(); if (a === "daily") return openSiteVault("daily"); return siteGo("myvault"); });
+  on("gavault", async () => { const a = gateStatus().act;   // Update 23: a ready free vault or an unopened vault opens straight away (no extra banner or "Ready to open one?" step)
+    if (a === "claim") { const ok = await fvClaimAll(true); if (ok && CREDITS > 0) return openSiteVault("paid"); return; }
+    if (a === "open") return openSiteVault("paid"); if (a === "daily") return openSiteVault("daily"); return siteGo("myvault"); });
   on("gahero", () => siteGo(n ? "hmine" : "hshop")); on("gabattle", () => siteGo("battle"));
   on("gasell", () => siteGo("sell")); on("gatu", () => siteGo("tradeup")); on("gashop", () => siteGo("store")); on("gahow", () => siteGo("help"));
 }
