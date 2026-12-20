@@ -1775,6 +1775,8 @@
   @media (max-width: 760px) { .bigsteps.six { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 420px) { .bigsteps.six { grid-template-columns: 1fr; } }
   @media (max-width: 600px) { .tutbox { top: 34%; } }
+  .footlinks { margin-bottom: 8px; font-size: 13px; line-height: 2; } .footlinks .linkbtn { font-weight: 700; }
+  #navavatar { position: relative; } #navavatar .nbadge { position: absolute; top: -4px; left: 22px; }
 
 </style>
 </head>
@@ -1791,35 +1793,32 @@
           <button type="button" data-go="myvault"><span>&#128274;</span><b>My vault</b><small>Your prizes and unopened vaults</small></button>
           <button type="button" data-go="store" id="navstore"><span>&#128176;</span><b>Buy vaults</b><small>Bonus vault chance on every order</small></button>
           <button type="button" data-go="gifts"><span>&#128142;</span><b>All vault gifts</b><small>Every prize, its value and odds</small></button>
+          <button type="button" data-go="tradeup"><span>&#11014;&#65039;</span><b>Item Trade Up</b><small>5 prizes of one rarity become 1 better prize</small></button>
           <button type="button" data-go="how"><span>&#10067;</span><b>How vaults work</b></button>
         </div>
       </div>
-      <div class="ndrop" id="ddtrade">
-        <button class="nbtn ddbtn" id="navtradeup" type="button" aria-haspopup="true"><span class="ni">&#11014;&#65039;</span><span class="nl">Trade Up</span><span class="car">&#9662;</span></button>
+      <div class="ndrop" id="ddheroes">
+        <button class="nbtn ddbtn" id="navheroesdd" type="button" aria-haspopup="true"><span class="ni">&#129464;</span><span class="nl">Heroes</span><span class="car">&#9662;</span></button>
         <div class="ddmenu" role="menu">
-          <button type="button" data-go="tradeup"><span>&#128142;</span><b>Item Trade Up</b><small>5 prizes of one rarity become 1 better prize</small></button>
+          <button type="button" data-go="hmine"><span>&#128305;</span><b>My Heroes</b><small>Level up, spend points, ascend</small></button>
+          <button type="button" data-go="hshop"><span>&#128722;</span><b>Hero Shop</b><small>53 ocean heroes to collect</small></button>
           <button type="button" data-go="herotu"><span>&#129464;</span><b>Hero Trade Up</b><small>5 heroes of one rarity become 1 better hero</small></button>
         </div>
       </div>
       <div class="ndrop" id="ddbattle">
         <button class="nbtn ddbtn hot" id="navheroes" type="button" aria-haspopup="true"><span class="ni">&#9876;&#65039;</span><span class="nl">Battle</span><i class="newtag">NEW</i><span class="car">&#9662;</span></button>
         <div class="ddmenu" role="menu">
-          <button type="button" data-go="battle"><span>&#9876;&#65039;</span><b>Hero Battles</b><small>How it works and the battle modes</small></button>
-          <button type="button" data-go="hshop"><span>&#128722;</span><b>Hero Shop</b><small>53 ocean heroes to collect</small></button>
-          <button type="button" data-go="hmine"><span>&#128305;</span><b>My Heroes</b><small>Level up and spend points</small></button>
+          <button type="button" data-go="battle"><span>&#9876;&#65039;</span><b>Hero Battles</b><small>How it works and all the battle modes</small></button>
+          <button type="button" data-go="hpractice"><span>&#127919;</span><b>Training Grounds</b><small>Tutorial and practice, no timer</small></button>
           <button type="button" data-go="htrain"><span>&#127958;&#65039;</span><b>Tide Trials</b><small>Fight the computer for XP</small></button>
-          <button type="button" data-go="hpractice"><span>&#127919;</span><b>Training Grounds</b><small>Practice, no timer</small></button>
         </div>
       </div>
-      <button class="nbtn" id="navinbox" type="button"><span class="ni">&#9993;&#65039;</span><span class="nl">Inbox</span><b class="nbadge hidden" id="inboxbadge"></b></button>
-      <div class="ndrop" id="ddsupport">
-        <button class="nbtn ddbtn" id="navsupport" type="button" aria-haspopup="true"><span class="ni">&#128172;</span><span class="nl">Support</span><span class="car">&#9662;</span></button>
+      <div class="ndrop" id="ddshop">
+        <button class="nbtn ddbtn" id="navshop" type="button" aria-haspopup="true"><span class="ni">&#128176;</span><span class="nl">Shop</span><span class="car">&#9662;</span></button>
         <div class="ddmenu" role="menu">
-          <button type="button" data-go="start"><span>&#128640;</span><b>How to get started</b><small>Make an account and link your TikTok, step by step</small></button>
-          <button type="button" data-go="support"><span>&#128172;</span><b>Contact support</b><small>Send Tydration a message about a problem</small></button>
-          <button type="button" data-go="pwemail"><span>&#128231;</span><b>Password reset email</b><small>So you can get back in if you forget it</small></button>
-          <button type="button" data-go="relink"><span>&#128279;</span><b>Link or re-link TikTok</b><small>Change which TikTok your vault follows</small></button>
-          <button type="button" data-go="terms"><span>&#128220;</span><b>Terms of Use</b></button>
+          <button type="button" data-go="store"><span>&#127873;</span><b>Vault Shop</b><small>Buy vaults, bonus vault chance on every order</small></button>
+          <button type="button" data-go="hshop"><span>&#128722;</span><b>Hero Shop</b><small>Spend Tydraters on heroes</small></button>
+          <button type="button" data-go="skips"><span>&#9193;</span><b>Training Skips</b><small>Skip the rest after 5 fights</small></button>
         </div>
       </div>
     </div>
@@ -1835,13 +1834,13 @@
         <button type="button" data-go="login">&#128273; Sign in / Create account</button>
         <button type="button" data-go="terms">&#128220; Terms of Use</button>
       </div>
-      <button class="avbtn hidden" id="navavatar" type="button" aria-haspopup="menu"><span class="avpic sm" id="navpic"></span><span id="navname"></span><span class="car">&#9662;</span></button>
+      <button class="avbtn hidden" id="navavatar" type="button" aria-haspopup="menu"><span class="avpic sm" id="navpic"></span><span id="navname"></span><b class="nbadge hidden" id="inboxbadge" title="New messages"></b><span class="car">&#9662;</span></button>
       <div class="menu umenu hidden" id="navmenu" role="menu">
         <div class="uhead"><span class="avpic sm" id="menupic"></span><div><b id="menuname"></b><small>Signed in</small></div></div>
         <div class="usec">Me</div>
         <button type="button" data-go="me"><span>&#128100;</span>My account</button>
         <button type="button" data-go="myvault"><span>&#128274;</span>My vault</button>
-        <button type="button" data-go="inbox"><span>&#9993;&#65039;</span>Inbox</button>
+        <button type="button" data-go="inbox"><span>&#9993;&#65039;</span>Inbox <b class="nbadge hidden" id="inboxbadge2"></b></button>
         <div class="usec">Hero Battles <i class="newtag">NEW</i></div>
         <button type="button" data-go="battle"><span>&#9876;&#65039;</span>Battles</button>
         <button type="button" data-go="hmine"><span>&#129464;</span>My heroes</button>
@@ -3927,7 +3926,7 @@ function go(params, push) {
 }
 function markNav(id) {
   $("navhome").classList.toggle("on", id === "home");
-  $("navinbox").classList.toggle("on", id === "inbox" || id === "thread");
+  if ($("navinbox")) $("navinbox").classList.toggle("on", id === "inbox" || id === "thread");
   $("navstore").classList.toggle("on", id === "store");
 }
 function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.classList.add("hidden")); }
@@ -3979,7 +3978,7 @@ function renderNav() {
 }
 $("navhome").onclick = () => goHome(true);
 $("navsignin").onclick = () => openLogin(true);
-$("navinbox").onclick = () => ME ? openInbox(true) : needSignIn("Sign in to see your inbox");
+if ($("navinbox")) $("navinbox").onclick = () => ME ? openInbox(true) : needSignIn("Sign in to see your inbox");
 $("navstore").onclick = () => openStore(true);
 $("navavatar").onclick = e => { e.stopPropagation(); const h = $("navmenu").classList.contains("hidden"); closeMenus(); $("navmenu").classList.toggle("hidden", !h); };
 $("navmore").onclick = e => { e.stopPropagation(); const h = $("moremenu").classList.contains("hidden"); closeMenus(); $("moremenu").classList.toggle("hidden", !h); };
@@ -4013,8 +4012,10 @@ function acctIsMine(p) { return !!(ME && ME.tiktok_key && p && ME.tiktok_key ===
 function openTerms(push) { show("terms"); if (push) go({ terms: 1 }); }
 (function legalFoot() {
   const f = document.createElement("div"); f.className = "legalfoot";
-  f.innerHTML = '&copy; 2026 Tydration Vault&trade;. All rights reserved. &middot; <button type="button" class="linkbtn" id="termsbtn">Terms of Use</button><br>Not affiliated with or endorsed by TikTok. Virtual items have no cash value.';
+  f.innerHTML = '<div class="footlinks"><button type="button" class="linkbtn" id="fsupport">&#128172; Contact support</button> &middot; <button type="button" class="linkbtn" id="fstart">&#128640; How to get started</button> &middot; <button type="button" class="linkbtn" id="fpw">&#128231; Password reset email</button> &middot; <button type="button" class="linkbtn" id="frelink">&#128279; Link or re-link TikTok</button></div>' +
+    '&copy; 2026 Tydration Vault&trade;. All rights reserved. &middot; <button type="button" class="linkbtn" id="termsbtn">Terms of Use</button><br>Not affiliated with or endorsed by TikTok. Virtual items have no cash value.';
   $("foot").after(f); $("termsbtn").onclick = () => openTerms(true);
+  [["fsupport", "support"], ["fstart", "start"], ["fpw", "pwemail"], ["frelink", "relink"]].forEach(([id, g]) => { $(id).onclick = () => siteGo(g); });
 })();
 
 /* ---------- find a vault (search box in the top bar) ---------- */
@@ -4588,7 +4589,7 @@ async function countUnread() {
     sb.from("trades").select("id,expires_at").eq("to_user", ME.id).eq("status", "pending").limit(100)]);
   setBadge(((m.data || []).length) + ((t.data || []).filter(x => !tradeExpired(x)).length));
 }
-function setBadge(n) { UNREAD = n; $("inboxbadge").textContent = n > 99 ? "99+" : n; $("inboxbadge").classList.toggle("hidden", !n); }
+function setBadge(n) { UNREAD = n; for (const id of ["inboxbadge", "inboxbadge2"]) { const b = $(id); if (b) { b.textContent = n > 99 ? "99+" : n; b.classList.toggle("hidden", !n); } } }
 function openInbox(push) {
   if (!ME) { needSignIn("Sign in to see your inbox"); return; }
   show("inbox"); if (push) go({ inbox: 1 });
@@ -6742,10 +6743,10 @@ ACCT_IDS.push("heroes", "battle", "support"); NEEDS_ACCT.push("heroes", "battle"
 const _markNavH = markNav;
 markNav = function (id) {
   _markNavH(id);
-  $("navheroes").classList.toggle("on", id === "heroes" || id === "battle");
-  $("navvaults").classList.toggle("on", ["store", "catalog", "howto", "mine"].includes(id) || (id === "result" && CUR && typeof acctIsMine === "function" && acctIsMine(CUR)));
-  $("navsupport").classList.toggle("on", id === "support");
-  $("navtradeup").classList.toggle("on", id === "tradeup");
+  $("navheroes").classList.toggle("on", id === "battle" || (id === "heroes" && HTAB === "train"));
+  $("navvaults").classList.toggle("on", ["catalog", "howto", "mine", "tradeup"].includes(id) || (id === "result" && CUR && typeof acctIsMine === "function" && acctIsMine(CUR)));
+  if ($("navheroesdd")) $("navheroesdd").classList.toggle("on", id === "heroes" && HTAB !== "train");
+  if ($("navshop")) $("navshop").classList.toggle("on", id === "store");
 };
 
 const _routeH = route;
@@ -6793,7 +6794,7 @@ document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("cli
 ["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "battle", "support"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
 // Support is a dropdown now: tap opens the menu on touch, hover opens it on desktop (same as Vaults and Battle)
 $("navbrand").onclick = () => { closeNav(); goHome(true); };
-["navhome", "navinbox", "navstore"].forEach(id => $(id).addEventListener("click", closeNav));
+["navhome", "navinbox", "navstore"].forEach(id => { if ($(id)) $(id).addEventListener("click", closeNav); });
 $("ctabattle").onclick = () => openBattle(true);
 $("ctavault").onclick = () => siteGo("openvault");
 
@@ -7990,7 +7991,8 @@ renderBMode = function () {
   go.onclick = () => openPractice($("pracuh") ? +$("pracuh").value : null);
 };
 const _siteGoP = siteGo;
-siteGo = function (g) { if (g === "hpractice") { try { closeNav(); closeMenus(); } catch (e) {} BMODE = "practice"; return openBattle(true); } return _siteGoP(g); };
+siteGo = function (g) { if (g === "skips") { try { closeNav(); closeMenus(); } catch (e) {} return trainShop(); }
+  if (g === "hpractice") { try { closeNav(); closeMenus(); } catch (e) {} BMODE = "practice"; return openBattle(true); } return _siteGoP(g); };
 
 /* ---------- the battle tutorial: everyone does it once; until then the other battles stay locked ---------- */
 const TUT = { done: null };
