@@ -1814,6 +1814,27 @@
   @media (min-width: 820px) { .vhgrid { grid-template-columns: repeat(4, 1fr); } }
   .vswitch { max-width: none; }
   @media (min-width: 820px) { .vswitch { grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; } }
+  /* bigger Exit button in every fight */
+  .arena .aclose { min-width: 104px; height: 50px; padding: 0 18px; font-size: 18px; font-weight: 900; border-radius: 14px; background: rgba(150, 20, 30, .78); border: 2px solid rgba(255, 140, 140, .85); }
+  .arena .aclose:hover { background: rgba(190, 30, 40, .9); }
+  @media (max-width: 600px) { .arena .aclose { min-width: 88px; height: 46px; font-size: 16px; } }
+  /* a shield while defending (for every hero) */
+  .fighter.guarding::after { content: ""; position: absolute; left: 50%; bottom: 8%; width: 70%; aspect-ratio: .75; transform: translateX(calc(-50% + 18% * var(--face, 1)));
+    border-radius: 50% 50% 46% 46%; border: 3px solid rgba(140, 210, 255, .9); background: radial-gradient(ellipse at 50% 40%, rgba(160, 220, 255, .28), rgba(60, 140, 255, .12) 60%, transparent 72%);
+    box-shadow: 0 0 22px rgba(120, 200, 255, .6), inset 0 0 18px rgba(160, 220, 255, .35); pointer-events: none; animation: shieldin .18s ease-out both; }
+  @keyframes shieldin { from { opacity: 0; transform: translateX(-50%) scale(.6); } }
+  .fighter.f1.guarding::after { --face: -1; }
+  #heroes .htabs { display: none; }
+  .qlinks .qtop { display: none; } @media (min-width: 1500px) { .qlinks .qtop { display: flex; } }
+  /* the top bar slides away when you stop scrolling */
+  .topnav { transition: transform .35s ease, opacity .35s ease; } .topnav.tn-hide { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+  #qlinks { display: none !important; }
+  .hdmore { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .hdm { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .05);
+    color: #fff; font: 800 13.5px Inter, sans-serif; cursor: pointer; text-align: center; transition: transform .15s, border-color .15s; }
+  .hdm:hover { transform: translateY(-2px); border-color: var(--gold, #f6c453); } .hdm span { font-size: 22px; } .hdm small { font: 600 11px Inter, sans-serif; color: #b9c6ea; }
+  @media (max-width: 460px) { .hdmore { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #result #back { display: none !important; }
 
 </style>
 </head>
@@ -1900,20 +1921,7 @@
 <div class="wrap">
 <div class="pagebar hidden" id="pagebar">
   <button type="button" class="pbback" id="pbback" aria-label="Go back to the page before">&#8592; Back</button>
-  <nav class="qlinks" id="qlinks" aria-label="Quick links">
-    <span class="qlt">Go to</span>
-    <button type="button" data-q="home" data-pg="home"><i>&#127968;</i>Home</button>
-    <button type="button" data-q="myvault" data-pg="result"><i>&#128274;</i>My vault</button>
-    <button type="button" data-q="store" data-pg="store"><i>&#128176;</i>Buy vaults</button>
-    <button type="button" data-q="tradeup"><i>&#128142;</i>Item Trade Up</button>
-    <button type="button" data-q="herotu"><i>&#129464;</i>Hero Trade Up</button>
-    <button type="button" data-q="battle" data-pg="battle"><i>&#9876;&#65039;</i>Battles</button>
-    <button type="button" data-q="hmine" data-pg="heroes:mine"><i>&#128305;</i>My heroes</button>
-    <button type="button" data-q="hshop" data-pg="heroes:shop"><i>&#128722;</i>Hero Shop</button>
-    <button type="button" data-q="htrain" data-pg="heroes:train"><i>&#127958;&#65039;</i>Tide Trials</button>
-    <button type="button" data-q="inbox" data-pg="inbox"><i>&#9993;&#65039;</i>Inbox</button>
-    <button type="button" data-q="me" data-pg="mine"><i>&#128100;</i>My account</button>
-  </nav>
+  <nav class="qlinks hidden" id="qlinks" aria-hidden="true"></nav>
 </div>
 
   <!-- landing: leaderboard -->
@@ -2272,7 +2280,7 @@
 
   <section id="heroes" class="hidden acct">
     <div class="hero-top">
-      <h2 class="ah">&#9876;&#65039; Heroes</h2>
+      <h2 class="ah" id="htitle">&#9876;&#65039; Heroes</h2>
       <div class="hwallet" id="hwallet">&#128167; <b id="hwal">0</b> Tydraters <button type="button" class="hwq" id="hwq" aria-label="How do I get Tydraters?">?</button></div>
     </div>
     <div class="htabs" role="tablist">
@@ -4530,7 +4538,7 @@ function startPresence() {
     const st = presenceCh.presenceState(); ONLINE = new Set();
     for (const k in st) for (const m of st[k]) if (m.uid) ONLINE.add(m.uid);
     paintDots();
-    document.querySelectorAll("[data-st]").forEach(e => e.innerHTML = ONLINE.has(e.dataset.st) ? '<span class="dot"></span>Online now' : "Offline");
+    document.querySelectorAll(".vo-st[data-st]").forEach(e => e.innerHTML = ONLINE.has(e.dataset.st) ? '<span class="dot"></span>Online now' : "Offline");
   }).subscribe(async status => { if (status === "SUBSCRIBED" && ME) await presenceCh.track({ uid: ME.id }); });
 }
 
@@ -6333,10 +6341,13 @@ function openHeroes(push, tab) {
   $("hbody").innerHTML = '<div class="empty">Loading heroes&hellip;</div>';
   heroLoad().then(heroRender).catch(e => { $("hbody").innerHTML = '<div class="empty">Heroes are not ready yet. ' + esc(nice(e)) + "</div>"; });
 }
-function heroTabs() { document.querySelectorAll(".htab").forEach(b => b.classList.toggle("on", b.dataset.ht === HTAB)); }
+function heroTabs() {                                // each part (My Heroes, Hero Shop, Tide Trials) is its own page now, reached from the top bar
+  document.querySelectorAll(".htab").forEach(b => b.classList.toggle("on", b.dataset.ht === HTAB));
+  const t = $("htitle"); if (t) t.innerHTML = { mine: "&#128305; My Heroes", shop: "&#128722; Hero Shop", train: "&#127958;&#65039; Tide Trials" }[HTAB] || "&#9876;&#65039; Heroes";
+}
 document.querySelectorAll(".htab").forEach(b => b.onclick = () => { HTAB = b.dataset.ht; history.replaceState({ heroes: HTAB }, "", "?heroes=" + HTAB); heroTabs(); heroRender(); });
 $("hwq").onclick = () => askBox({ title: "Getting Tydraters", no: null, yes: "Got it",
-  html: "Tydraters on the website are for heroes. Tydration gives them out live on stream, so hang out in the live and be part of it.<br><br>Your vault items don't get spent on heroes." });
+  html: "Tydraters buy heroes. Get them by opening vaults and selling the prizes you don't want (from your vault page), and Tydration gives them out live on stream too.<br><br>Prizes you keep stay in your vault." });
 function heroRender() {
   if (!HEROES.length) { $("hbody").innerHTML = '<div class="empty">The hero list isn\'t set up yet. Check back soon!</div>'; return; }
   if (HTAB === "shop") return renderShop();
@@ -6416,12 +6427,12 @@ async function openHeroCard(uhId, readOnly, row) {
   const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div class="hmeta" style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) +
     '</div><p><b style="color:#fff">Level ' + u.level + "</b> of " + cap + " &middot; " + u.wins + " wins, " + u.losses + " losses<br>" + esc(h.style || "") + " &middot; Ultimate: <b style=\"color:var(--foam)\">" + esc(h.move || "Special") + "</b></p>" +
     '<div class="hxp" style="margin-top:8px"><i style="width:' + (maxed ? 100 : Math.round(100 * u.xp / hXpNeed(u.level))) + '%"></i></div><div class="hcapline">' + (maxed ? "Max level reached" : u.xp + " / " + hXpNeed(u.level) + " XP to level " + (u.level + 1)) + "</div></div></div>" +
-    '<p class="hdesc">' + esc(heroAbout(h)) + "</p>" + elDetail(h.element) + '<div class="hdmid"><div>' + (mine ? '<div class="hfree" id="hfree">' + (f ? "<b>" + f + "</b> upgrade point" + (f > 1 ? "s" : "") + " to spend. Tap + to add one." : "Win or lose in Training to earn XP. Every level gives 1 upgrade point.") + "</div>" : "") +
+    '<p class="hdesc">' + esc(heroAbout(h)) + "</p>" + elDetail(h.element) + '<div class="hdmid"><div>' + (mine ? '<div class="hfree" id="hfree">' + (f ? "<b>" + f + "</b> upgrade point" + (f > 1 ? "s" : "") + " to spend. Tap + to add one." : "Win or lose in Tide Trials to earn XP. Every level gives 1 upgrade point.") + "</div>" : "") +
     '<div id="hstats">' + statRows(h, u, mine) + '</div></div><div id="hrad">' + radar(heroStats(h, u), heroStats(h, {})) + "</div></div>" +
     '<div class="hcapline">Dashed line = where ' + esc(h.name) + ' started. Hero power: <b style="color:#fff" id="hpw">' + hNum(heroPower(heroStats(h, u))) + "</b></div>" +
     (mine ? '<div class="hdacts"><button class="btn-gold" id="hdtrain" type="button">&#9876;&#65039; Train ' + esc(h.name) + '</button></div><div class="hlist" style="margin-top:14px"><h4>Recent battles</h4><div id="hdhist"><div class="empty">Loading&hellip;</div></div></div>' : ""), "r-" + h.rarity);
   if (!mine) return;
-  w.querySelector("#hdtrain").onclick = () => { closeHeroModal(); HTRAIN.uh = u.id; HTAB = "train"; history.replaceState({ heroes: "train" }, "", "?heroes=train"); heroTabs(); heroRender(); };
+  w.querySelector("#hdtrain").onclick = () => { closeHeroModal(); HTRAIN.uh = u.id; openHeroes(true, "train"); };
   const bindPlus = () => w.querySelectorAll(".hplus").forEach(btn => btn.onclick = async () => {
     if (btn.disabled || HBUSY) return; HBUSY = true; w.querySelectorAll(".hplus").forEach(x => x.disabled = true);
     const st = btn.dataset.st, { data, error } = await sb.rpc("hero_upgrade", { p_uh: u.id, p_stat: st, p_n: 1 }); HBUSY = false;
@@ -6839,6 +6850,11 @@ function siteGo(g) {
     return openMine(true);                               // your free daily vault lives there
   }
   if (g === "myvault") return openMyVault(true);
+  if (g === "store") return sb ? openStore(true) : toast("Buying vaults isn't available right now", true);
+  if (g === "inbox") return ME ? openInbox(true) : needSignIn("Sign in to see your inbox");
+  if (g === "me") return ME ? openMine(true) : needSignIn("Sign in to see your account");
+  if (g === "avatar") return ME ? openAvatar(true) : needSignIn("Sign in to edit your avatar");
+  if (g === "link") return ME ? openLink(true) : needSignIn("Sign in to link your TikTok");
   if (g === "tradeup") return openTradeUp();
   if (g === "gifts") return $("allbtn").click();
   if (g === "how") return $("howbtn").click();
@@ -6852,8 +6868,8 @@ function siteGo(g) {
   if (g === "relink") return ME ? openLink(true) : needSignIn("Sign in to link your TikTok");
   if (g === "terms") return typeof openTerms === "function" ? openTerms(true) : siteGo("how");
 }
-document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("click", () => { if (b.dataset.go === "store") { closeNav(); return; } siteGo(b.dataset.go); }));
-["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "battle", "support"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
+document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("click", () => { if (b.id === "navstore") { closeNav(); return; } siteGo(b.dataset.go); }));
+["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && ["hmine", "hshop", "htrain", "battle", "support", "start", "pwemail", "relink", "skips", "hpractice", "herotu"].includes(b.dataset.go)) siteGo(b.dataset.go); }));
 // Support is a dropdown now: tap opens the menu on touch, hover opens it on desktop (same as Vaults and Battle)
 $("navbrand").onclick = () => { closeNav(); goHome(true); };
 ["navhome", "navinbox", "navstore"].forEach(id => { if ($(id)) $(id).addEventListener("click", closeNav); });
@@ -6995,8 +7011,11 @@ function setMeters(run) {
   const tired = run.stm[0] < F_COST; for (const b of ["pbatk"]) $(b).classList.toggle("tired", tired);
   const ka = document.querySelector("#khud .kh.atk"); if (ka) ka.classList.toggle("tired", tired);
 }
+const BLOCK_SPIN = new Set(["bosun-winston", "mara-mopwater", "orival-nightwing", "velra-volt", "winston-god-of-the-four-winds", "winston-the-storm-gull"]);
 function fightAnim(run, i, name, o) {
   o = o || {}; const A = $("arena");
+  if (name === "block") { const f0 = $("fit" + i); if (f0) f0.classList.add("guarding"); if (BLOCK_SPIN.has((i ? run.opp : run.me).hero)) name = "idle"; }
+  else if (name !== "hit") { const f0 = $("fit" + i); if (f0) f0.classList.remove("guarding"); }
   if (run.v && A.classList.contains("is3d") && run.act[i]) {
     const back = () => { if (run.over || run.stop) return; H3D.play(run.act[i], i === 0 && run.blk ? "block" : "idle", { loop: true }); };
     if (name === "idle" || name === "block") return H3D.play(run.act[i], name, { loop: true });
@@ -7092,16 +7111,19 @@ function fightFrame(run, now) {
 }
 function fightDraw(run, dt) {
   const A = $("arena"), cv = $("a3d"), port = A.clientWidth / Math.max(1, A.clientHeight) < 1;
-  const dist = run.exs - run.px, want = Math.max(port ? 2.8 : 3.8, dist + (port ? 1.45 : 2.8));
-  run.camW += (want - run.camW) * Math.min(1, dt * 5); run.camX += ((run.exs + run.px) / 2 - run.camX) * Math.min(1, dt * 6);
+  // a steady camera: it only moves or zooms when a hero would get too close to the edge, so walking doesn't make the other hero look like it moves
+  const dist = Math.abs(run.exs - run.px), mg = port ? 0.55 : 0.9, need = dist + 2 * mg, minW = port ? 4.0 : 5.6, pm = port ? 0.4 : 0.55;
+  let wantW = Math.max(minW, need); if (wantW < run.camW && need > run.camW * 0.72) wantW = run.camW;
+  run.camW += (wantW - run.camW) * Math.min(1, dt * (wantW > run.camW ? 6 : 1.2));
+  { const lo = Math.min(run.px, run.exs), hi = Math.max(run.px, run.exs), hw = Math.max(0, run.camW / 2 - pm); let tx = run.camX;
+    if (lo < tx - hw) tx = lo + hw; if (hi > tx + hw) tx = hi - hw; run.camX += (tx - run.camX) * Math.min(1, dt * 6); }
   let visW = run.camW;
   if (run.cam) { const c = run.cam, asp = cv.clientWidth / Math.max(1, cv.clientHeight); c.spanW = run.camW; c.target[0] = run.camX;
     const vh = Math.max(c.spanH, c.spanW / asp); c.target[1] = vh * 0.5 - vh * 0.07; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * asp); }
   const lunge = i => { const t = run.lg[i]; return t > 0 ? Math.sin(Math.PI * (1 - t / 0.36)) * 0.2 : 0; };
   const x0 = run.px + lunge(0), x1 = run.exs - lunge(1), bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
-  const own = a => a && a.A.clips.jump && a.name === "jump";                     // a real jump move lifts the hero itself
-  if (run.act[0]) { run.act[0].x = x0; run.act[0].y = (own(run.act[0]) ? 0 : run.jy) + bob + br; } if (run.act[1]) { run.act[1].x = x1; const p = run.ojt > 0 ? 1 - run.ojt / 0.62 : 0; run.act[1].y = -br + (run.ojt > 0 ? 0.55 * 4 * p * (1 - p) : 0); }
+  if (run.act[0]) { run.act[0].x = x0; run.act[0].y = run.jy + bob + br; } if (run.act[1]) { run.act[1].x = x1; const p = run.ojt > 0 ? 1 - run.ojt / 0.62 : 0; run.act[1].y = -br + (run.ojt > 0 ? 0.55 * 4 * p * (1 - p) : 0); }
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
   run.visW = visW; fightPrints(run, x0, x1, pct);
   const f0 = $("fit0"), f1 = $("fit1"); f0.style.setProperty("--fx", pct(x0)); f1.style.setProperty("--fx", pct(x1));
@@ -7169,7 +7191,7 @@ function fightApply(run, d) {
     if (!run.live) { run.live = true; run.dirty = true; if (run.pvp.count !== 0) { run.pvp.count = 0; fightCount("FIGHT!", true); fightSfx("fight", "bell"); run.later(900, () => { const c = $("acount"); if (c) c.className = "acount"; }); } }
     if (!!d.oblk !== run.oblk) { run.oblk = !!d.oblk; if (!run.over) fightAnim(run, 1, run.oblk ? "block" : "idle"); }
     if (d.ogone != null && typeof pvpGone === "function") pvpGone(run, +d.ogone);
-    if (d.oair && run.ojt <= 0) { run.ojt = 0.62; if (run.v && run.act[1] && run.act[1].A.clips.jump) fightAnim(run, 1, "jump", { max: 0.62 }); }
+    if (d.oair && run.ojt <= 0) { run.ojt = 0.62; if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } }
   }
   run.stm = d.st.map(Number); run.ul = d.ul.map(Number); if (!run.kbE) run.ex = +d.ex; run.left = +d.left;
   if (d.hp && !(d.events || []).some(e => e.hp)) { setHP(0, +d.hp[0], run.max[0]); setHP(1, +d.hp[1], run.max[1]); }
@@ -7218,7 +7240,7 @@ function fightLanded(run, e) {
 function fightAct(kind) {
   const run = ARENA; if (!run || !run.id || !run.live || run.over || fightPaused(run)) return;
   if (kind === "jump" && performance.now() < (run.lock || 0)) return;
-  if (kind === "jump") { if (run.jt > 0 || run.jcd > 0 || run.blk) return; run.jt = 0.62; run.jcd = 0.9; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) fightAnim(run, 0, "jump", { max: 0.85 }); return; }
+  if (kind === "jump") { if (run.jt > 0 || run.jcd > 0 || run.blk) return; run.jt = 0.62; run.jcd = 0.9; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) { fightAnim(run, 0, "jump", { max: 0.95 }); const a = run.act[0]; if (a.clip) a.t = a.clip.dur * 0.34; } return; }   // skip the crouch: straight into the air
   if (run.blk || run.cd > 0) return;
   const now = performance.now();
   if (now < (run.lock || 0)) { aPop(0, "STUNNED", "miss"); return; }
@@ -7389,6 +7411,7 @@ document.querySelectorAll(".trio").forEach(trioSetup);
   $("pbback").onclick = () => { if (depth > 0) history.back(); else goHome(true); };
   $("qlinks").addEventListener("click", e => {
     const b = e.target.closest("[data-q]"); if (!b) return; const q = b.dataset.q;
+    if (q === "top") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (q === "home") return goHome(true);
     if (q === "store") { if (sb) openStore(true); else toast("Buying vaults isn't available right now", true); return; }
     if (q === "inbox") return openInbox(true);
@@ -7564,6 +7587,20 @@ function voxStop() {
   const _open = openFight; openFight = function (d) { voxStop(); const r = _open.apply(this, arguments); if (d && d.me && d.opp) voxPreload([d.me, d.opp]); return r; };
   const _fin = finishFight; finishFight = function () { setTimeout(voxStop, 700); return _fin.apply(this, arguments); };
   const _stop = heroAudioStop; heroAudioStop = function () { voxStop(); return _stop.apply(this, arguments); };
+})();
+
+/* ================= the top bar hides itself: it shows while you scroll, then slides away a moment after you stop (always there at the top of the page) ================= */
+(function () {
+  const nav = $("topnav"); if (!nav) return;
+  let timer = 0, overNav = false;
+  const busy = () => overNav || $("tnlinks").classList.contains("open") || !!document.querySelector(".ndrop.open") || !$("navmenu").classList.contains("hidden") ||
+    !$("moremenu").classList.contains("hidden") || nav.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
+  const show = () => nav.classList.remove("tn-hide");
+  const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (scrollY > 90 && !busy()) nav.classList.add("tn-hide"); else if (scrollY > 90) later(); }, 1400); };
+  addEventListener("scroll", () => { show(); if (scrollY > 90) later(); else clearTimeout(timer); }, { passive: true });
+  addEventListener("mousemove", e => { if (e.clientY < 70) { show(); later(); } }, { passive: true });
+  nav.addEventListener("mouseenter", () => { overNav = true; show(); }); nav.addEventListener("mouseleave", () => { overNav = false; later(); });
+  nav.addEventListener("focusin", show);
 })();
 
 
@@ -7930,6 +7967,21 @@ openHeroCard = async function (uhId, readOnly, row) {
   const u = row || myHero(uhId); if (!u || readOnly || !ME || u.user_id !== ME.id || !HD) return;
   const h = HMAP[u.hero_id], acts = HD.querySelector(".hdacts"); if (!h || !acts || !ASC_NEXT[h.rarity]) return;
   acts.insertAdjacentHTML("beforeend", ascendBtnHTML(u, h));
+  // everything you can do with this hero, in one place
+  const tr = HD.querySelector("#hdtrain"); if (tr) tr.innerHTML = "&#127958;&#65039; Tide Trials";
+  acts.insertAdjacentHTML("afterend", '<div class="hdmore">' +
+    '<button type="button" class="hdm" data-a="practice"><span>&#127919;</span>Training Grounds<small>Practice, no timer</small></button>' +
+    '<button type="button" class="hdm" data-a="friendly"><span>&#129309;</span>Friendly Battle<small>Fight another player</small></button>' +
+    '<button type="button" class="hdm" data-a="wager"><span>&#128176;</span>Wager Battle<small>Bet and fight a player</small></button>' +
+    '<button type="button" class="hdm" data-a="herotu"><span>&#129464;</span>Hero Trade Up<small>5 of a rarity become 1 better</small></button>' +
+    '<button type="button" class="hdm" data-a="shop"><span>&#128722;</span>Hero Shop<small>Get more heroes</small></button>' +
+    '<button type="button" class="hdm" data-a="skips"><span>&#9193;</span>Training Skips<small>Skip the rest after 5 fights</small></button></div>');
+  HD.querySelectorAll(".hdm").forEach(b => b.onclick = () => { const a = b.dataset.a; HTRAIN.uh = u.id; closeHeroModal();
+    if (a === "practice") return openPractice(u.id, typeof TUT !== "undefined" && TUT.done === false);
+    if (a === "friendly" || a === "wager") { if (typeof tutGate === "function" && tutGate()) return; BMODE = a; openBattle(true); setTimeout(() => { const s = document.querySelector("#bminfo select"); if (s && [...s.options].some(o => +o.value === u.id)) { s.value = u.id; s.dispatchEvent(new Event("change", { bubbles: true })); } }, 300); return; }
+    if (a === "herotu") return siteGo("herotu");
+    if (a === "shop") return openHeroes(true, "shop");
+    if (a === "skips") return trainShop(); });
   HD.querySelector("#hdasc").onclick = () => {
     if (u.level < H_CAP[h.rarity]) { askBox({ title: "\u2B06\uFE0F Ascend " + h.name, no: null, yes: "Got it",
       html: "Train " + esc(h.name) + " to <b>level " + H_CAP[h.rarity] + "</b> (now level " + u.level + ") and you can ascend to " + (/^[AEIOU]/.test(H_RLAB[ASC_NEXT[h.rarity]]) ? "an" : "a") + " <b>" + H_RLAB[ASC_NEXT[h.rarity]] + "</b>" + " hero." +
@@ -8089,7 +8141,7 @@ function tutStart(run) {
     if (run.live && !s.wait) {
       if (!s.shown) { s.shown = true; paint(); }
       const st = TUT_STEPS[s.i];
-      if (st.ult && run.pr.ul[0] > 900) { run.pr.ul[0] = 0; run.ul[0] = 0; }
+      if (st.ult && !s.ultOn) { s.ultOn = true; run.pr.ul[0] = 0; run.ul[0] = 0; }
       s.blk = run.blk ? s.blk + dt : 0;
       if (st.ok(run, s)) {
         s.wait = true; try { heroSound("up"); } catch (e) {} paint(true);
