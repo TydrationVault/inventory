@@ -2098,12 +2098,6 @@
   .dhero .dart .hart { width: 72px; --hs: 72px; } .dhero small { color: var(--muted); font-size: 11.5px; display: block; } .dhero b { display: block; } .dhero span { font-size: 13px; color: #dfe6ff; } .dhero .btn-gold { grid-column: 1 / 3; margin-top: 6px; }
   .dsetup { background: linear-gradient(90deg, rgba(125, 255, 184, .2), rgba(255, 255, 255, .03)); } .dbtns { display: flex; gap: 12px; align-items: center; }
   /* website tour */
-  .tdim { position: fixed; inset: 0; z-index: 300; }
-  .tspot { position: fixed; z-index: 301; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(3, 8, 24, .72), 0 0 0 3px #ffd24a, 0 0 24px #ffd24a; pointer-events: none; transition: all .25s; }
-  .tcard { position: fixed; z-index: 302; width: min(360px, calc(100vw - 20px)); padding: 16px; border-radius: 18px; background: linear-gradient(180deg, #14245a, #0a1433); border: 1px solid rgba(246, 196, 83, .6); box-shadow: 0 20px 50px rgba(0, 0, 0, .6); }
-  .tcard h4 { margin: 6px 0 4px; font: 900 20px Cinzel, Georgia, serif; color: #ffe9a6; } .tcard p { margin: 0 0 12px; font-size: 14.5px; color: #dfe6ff; }
-  .tprog { display: flex; gap: 4px; } .tprog i { flex: 1; height: 4px; border-radius: 9px; background: rgba(255, 255, 255, .15); } .tprog i.on { background: #ffd24a; }
-  .tbtns { display: flex; align-items: center; gap: 8px; } .tbtns span { flex: 1; } .tcard small { display: block; text-align: right; color: var(--muted); margin-top: 6px; font-size: 11.5px; }
   .touring .topnav.tn-hide { transform: none !important; opacity: 1 !important; pointer-events: auto !important; }
   /* iPhone: long menus scroll instead of running off the screen */
   #navmenu, #moremenu { max-height: calc(100dvh - 90px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
@@ -2136,9 +2130,6 @@
   @media (max-width: 560px) { .dailytop .daily.fvs { flex-wrap: wrap; } .dailytop .daily.fvs .db { flex: 1 1 100%; } .dailytop .daily.fvs .fvclaim { width: 100%; } }
   .dcard.dfull { background: linear-gradient(90deg, rgba(255, 154, 46, .25), rgba(255, 255, 255, .03)); }
   /* tour: extra tips */
-  .tprog i.adv { opacity: .55; } .tprog i.adv.on { opacity: 1; }
-  .tadv { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 99px; font: 800 11px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #1a1300; background: #7cecff; }
-  .tcard small .linkbtn { font-size: 12.5px; color: #ffe7a3; }
   .dailytop .daily.fvs .dsub b { font: inherit; font-weight: 800; letter-spacing: 0; }
   .daily.fvs .dcred { flex-wrap: wrap; align-items: center; gap: 8px 12px; } .daily.fvs .dcred span { white-space: nowrap; }
 
@@ -2186,6 +2177,89 @@
   @media (max-width: 640px) { .pmgrid { grid-template-columns: 1fr; } .pmrow { grid-template-columns: minmax(0, 1fr) 80px 30px; } .pmrow .pmh, .pmrow .pmr, .pmrow .pmi { grid-column: 1 / 3; grid-row: 2; } .pmrow .pmdel { grid-column: 3; } }
   .pmform select, .pmform input[type=number] { min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(246, 196, 83, .35); background: rgba(5, 12, 34, .75); color: #fff; font: 600 15px Inter, sans-serif; }
   .pmform select option { background: #0b1636; color: #fff; }
+
+  /* ===== the website tour (v3): spotlight, arrow, tap pulse, card ===== */
+  .trroot { position: fixed; inset: 0; z-index: 2000; pointer-events: none; }
+  .trdim { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+  .trblk, .trcatch { position: fixed; pointer-events: auto; background: transparent; }
+  .trroot.interact .trcatch { display: none; }
+  .trring { position: fixed; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 3px #ffd24a, 0 0 22px 4px rgba(255, 210, 74, .75); animation: trglow 1.6s ease-in-out infinite; transition: left .25s, top .25s, width .25s, height .25s; }
+  .trrings i { position: fixed; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 2px rgba(255, 210, 74, .75); border: 1px dashed rgba(255, 231, 163, .6); }
+  @keyframes trglow { 0%, 100% { box-shadow: 0 0 0 3px #ffd24a, 0 0 16px 2px rgba(255, 210, 74, .55); } 50% { box-shadow: 0 0 0 4px #ffe7a3, 0 0 30px 8px rgba(255, 210, 74, .9); } }
+  .trarrow { position: fixed; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6)) drop-shadow(0 0 10px rgba(255, 210, 74, .7)); }
+  .trarrow svg { width: 100%; height: 100%; } .trarrow path { fill: #ffd24a; stroke: #7a4b00; stroke-width: 2.5; stroke-linejoin: round; }
+  .trarrow[data-d=down] svg { animation: trbob 0.9s ease-in-out infinite; }
+  .trarrow[data-d=up] svg { transform: rotate(180deg); animation: trbobu 0.9s ease-in-out infinite; }
+  .trarrow[data-d=right] svg { transform: rotate(-90deg); animation: trbobr 0.9s ease-in-out infinite; }
+  .trarrow[data-d=left] svg { transform: rotate(90deg); animation: trbobl 0.9s ease-in-out infinite; }
+  @keyframes trbob { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(4px); } }
+  @keyframes trbobu { 0%, 100% { transform: rotate(180deg) translateY(-6px); } 50% { transform: rotate(180deg) translateY(4px); } }
+  @keyframes trbobr { 0%, 100% { transform: rotate(-90deg) translateY(-6px); } 50% { transform: rotate(-90deg) translateY(4px); } }
+  @keyframes trbobl { 0%, 100% { transform: rotate(90deg) translateY(-6px); } 50% { transform: rotate(90deg) translateY(4px); } }
+  .trtap { position: fixed; width: 0; height: 0; pointer-events: none; }
+  .trtap i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #ffd24a; animation: trripple 1.6s ease-out infinite; }
+  .trtap i:nth-child(2) { animation-delay: .8s; }
+  .trtap span { position: absolute; left: -4px; top: 2px; font-size: 30px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); animation: trpress 1.6s ease-in-out infinite; }
+  @keyframes trripple { 0% { transform: scale(.35); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+  @keyframes trpress { 0%, 100% { transform: translate(10px, 14px) scale(1); } 35% { transform: translate(0, 0) scale(.86); } 55% { transform: translate(0, 0) scale(.86); } }
+  .trcard { position: fixed; pointer-events: auto; padding: 16px 16px 12px; border-radius: 18px; background: linear-gradient(180deg, #14245a, #0a1433); border: 2px solid rgba(246, 196, 83, .75);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .6), 0 0 30px rgba(246, 196, 83, .25); color: #fff; transition: left .25s, top .25s; animation: trin .3s ease; box-sizing: border-box; }
+  @keyframes trin { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+  .trcard h4 { margin: 8px 0 4px; font: 900 20px Cinzel, Georgia, serif; color: #ffe9a6; } .trpart { font: 800 12px Inter, sans-serif; color: #9fb0d8; margin-left: 6px; }
+  .trcard p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: #dfe6ff; } .trcard p small { color: #9fb0d8; }
+  .trprog { display: flex; gap: 4px; } .trprog i { flex: 1; height: 5px; border-radius: 9px; background: rgba(255, 255, 255, .15); } .trprog i.on { background: #ffd24a; } .trprog i.now { box-shadow: 0 0 8px #ffd24a; }
+  .trprog i.adv { opacity: .6; } .trprog i.adv.on { opacity: 1; }
+  .tradv { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 99px; font: 800 11px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #1a1300; background: #7cecff; }
+  .trbtns { display: flex; align-items: center; gap: 8px; } .trbtns span { flex: 1; } .trbtns .btn-gold, .trbtns .btn-ghost { min-height: 40px; }
+  .trcard > small { display: block; text-align: right; color: #8e9cc4; margin-top: 6px; font-size: 11.5px; } .trcard > small .linkbtn { font-size: 12.5px; color: #ffe7a3; }
+  .trroot.loading .trcard p { opacity: .7; }
+  .trcard.tight { padding: 12px 12px 10px; } .trcard.tight h4 { font-size: 17px; } .trcard.tight p { font-size: 13.5px; margin-bottom: 8px; }
+  @media (prefers-reduced-motion: reduce) { .trring, .trarrow svg, .trtap i, .trtap span, .trcard { animation: none !important; } }
+  .trcard.tight { padding: 10px 12px 8px; } .trcard.tight h4 { font-size: 16px; margin: 5px 0 2px; } .trcard.tight p { font-size: 13px; line-height: 1.35; margin-bottom: 6px; }
+  .trcard.tight .trbtns .btn-gold, .trcard.tight .trbtns .btn-ghost { min-height: 34px; padding-top: 6px; padding-bottom: 6px; } .trcard.tight > small:not(:has(.linkbtn)) { display: none; }
+  .trcard.tight .tradv { margin-top: 5px; }
+
+  /* ===== live purchase announcements ===== */
+  .pabox { --rc: #ffd24a; position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 9000; width: min(620px, calc(100vw - 20px)); box-sizing: border-box;
+    display: flex; align-items: center; gap: 14px; padding: 14px 44px 16px 14px; border-radius: 20px; pointer-events: none; overflow: hidden;
+    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--rc) 28%, transparent), transparent 60%), linear-gradient(180deg, #16286a, #0a1433);
+    border: 3px solid #ffd24a; box-shadow: 0 0 0 1px rgba(255, 231, 163, .5) inset, 0 16px 44px rgba(0, 0, 0, .55), 0 0 34px rgba(255, 210, 74, .55), 0 0 60px color-mix(in srgb, var(--rc) 40%, transparent);
+    transform: translate(-50%, -140%) scale(.92); opacity: 0; transition: transform .5s cubic-bezier(.2, 1.4, .4, 1), opacity .35s ease; }
+  .pabox.in { transform: translate(-50%, 0) scale(1); opacity: 1; animation: paglow 1.4s ease-in-out .5s infinite; }
+  .pabox.out { transform: translate(-50%, -140%) scale(.95); opacity: 0; transition: transform .4s ease-in, opacity .35s ease-in; animation: none; }
+  @keyframes paglow { 0%, 100% { box-shadow: 0 0 0 1px rgba(255, 231, 163, .5) inset, 0 16px 44px rgba(0, 0, 0, .55), 0 0 26px rgba(255, 210, 74, .45); } 50% { box-shadow: 0 0 0 1px rgba(255, 231, 163, .7) inset, 0 16px 44px rgba(0, 0, 0, .55), 0 0 48px rgba(255, 210, 74, .85); } }
+  .pabox::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%); transform: translateX(-100%); animation: pashine 2.2s ease .4s 2; pointer-events: none; }
+  @keyframes pashine { to { transform: translateX(100%); } }
+  .pabox.r-common { --rc: #c3c8d2; } .pabox.r-uncommon { --rc: #5fdc7d; } .pabox.r-rare { --rc: #5aaeff; } .pabox.r-epic { --rc: #c084ff; } .pabox.r-legendary { --rc: #ff9a2e; } .pabox.r-mythic { --rc: #ffd24a; }
+  .paic { position: relative; flex: none; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 16px; background: radial-gradient(circle, color-mix(in srgb, var(--rc) 45%, transparent), transparent 70%); }
+  .paic .hart, .paic img { width: 76px; height: 76px; --hs: 76px; object-fit: contain; }
+  .paemo { font-size: 46px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); animation: pabounce .9s ease .3s 2; }
+  @keyframes pabounce { 0%, 100% { transform: none; } 40% { transform: translateY(-8px) scale(1.1) rotate(-6deg); } }
+  .paqty { position: absolute; right: -6px; bottom: -4px; padding: 2px 8px; border-radius: 99px; background: #ffd24a; color: #1a1300; font: 900 14px Inter, sans-serif; }
+  .patx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .patx small { font: 800 12px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--rc); }
+  .patx b { font: 900 clamp(17px, 2.6vw, 22px)/1.2 Cinzel, Georgia, serif; text-transform: uppercase; color: #fff; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0, 0, 0, .4), 0 0 18px rgba(255, 210, 74, .4); overflow-wrap: anywhere; }
+  .pasub { font: 700 14px Inter, sans-serif; color: var(--rc); }
+  .pax { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; font-size: 20px; line-height: 1; pointer-events: auto; cursor: pointer; }
+  .pabar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, #ffd24a, var(--rc)); transform-origin: left; animation: pabar var(--pad, 5s) linear forwards; }
+  @keyframes pabar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  @media (max-width: 560px) { .pabox { gap: 10px; padding: 10px 40px 12px 10px; border-radius: 16px; } .paic, .paic .hart, .paic img { width: 58px; height: 58px; --hs: 58px; } .paemo { font-size: 36px; } }
+  @media (prefers-reduced-motion: reduce) { .pabox, .pabox.in, .pabox.out { transition: opacity .2s; animation: none; } .pabox::before, .paemo { animation: none; } }
+  /* settings switches */
+  .pftgl { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 15px; color: #dfe6ff; cursor: pointer; }
+  .pftgl input { width: 22px; height: 22px; accent-color: #ffd24a; flex: none; }
+  /* admin extras */
+  .pmside { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+  .pmsecs { display: inline-flex; align-items: center; gap: 8px; color: #c9d4f5; font-size: 14px; }
+  .pmsecs select { min-height: 38px; padding: 4px 10px; border-radius: 10px; border: 1px solid rgba(246, 196, 83, .35); background: rgba(5, 12, 34, .75); color: #fff; }
+  .pmann.st-on { border-left-color: #5fdc7d; } .pmann.st-on .pmst { background: #5fdc7d; color: #052012; }
+  .pmlookr { display: flex; flex-direction: column; gap: 10px; }
+  .pmplayer { padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, .05); }
+  .pmplayer .pmhead b { color: #ffe7a3; font-size: 17px; } .pmplayer .pmhead span { color: #9fb0d8; font-size: 13px; }
+  .pmplayer h5 { margin: 10px 0 4px; color: #ffe7a3; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .pmheroes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pmh { padding: 5px 10px; border-radius: 10px; background: rgba(255, 255, 255, .07); border-left: 3px solid #c3c8d2; font-weight: 700; font-size: 13.5px; }
+  .pmh small { color: #9fb0d8; font-weight: 600; } .pmh.r-uncommon { border-left-color: #5fdc7d; } .pmh.r-rare { border-left-color: #5aaeff; } .pmh.r-epic { border-left-color: #c084ff; } .pmh.r-legendary { border-left-color: #ff9a2e; } .pmh.r-mythic { border-left-color: #ffd24a; }
 
 </style>
 </head>
@@ -2265,6 +2339,7 @@
         <button type="button" data-go="promos" id="navpromos" class="hidden"><span>&#128737;&#65039;</span>Promo codes (admin)</button>
         <button type="button" data-go="terms"><span>&#128220;</span>Terms of Use</button>
         <div class="usec">Support</div>
+        <button type="button" data-go="tour"><span>&#129517;</span>Website tour</button>
         <button type="button" data-go="start"><span>&#128640;</span>How to get started</button>
         <button type="button" data-go="support"><span>&#128172;</span>Contact support</button>
         <button type="button" data-go="pwemail"><span>&#128231;</span>Password reset email</button>
@@ -2540,7 +2615,7 @@
       </div>
     </div>
     <div class="acard mesettings" id="mesettings">
-      <button type="button" class="mes-head" id="meshead" aria-expanded="false"><span>&#9881;&#65039; Account settings</span><small>password reset email &middot; TikTok link &middot; tutorial</small><i>&#9660;</i></button>
+      <button type="button" class="mes-head" id="meshead" aria-expanded="false"><span>&#9881;&#65039; Account settings</span><small>password reset email &middot; TikTok link &middot; tutorial &middot; announcements</small><i>&#9660;</i></button>
       <div class="mes-body hidden" id="mesbody">
         <div class="memail" id="memail"></div>
         <h4 class="lh">TikTok link</h4>
@@ -2549,6 +2624,10 @@
         <h4 class="lh">Tutorial</h4>
         <p class="anote">Take the website tour again any time. It doesn't change anything you own.</p>
         <button class="btn-ghost" id="mereplay" type="button">&#129517; Replay Tutorial</button>
+        <h4 class="lh">Purchase announcements</h4>
+        <label class="pftgl"><input type="checkbox" id="prefmine" checked> <span>Announce my purchases to everyone online</span></label>
+        <label class="pftgl"><input type="checkbox" id="prefothers" checked> <span>Show me other players' purchases</span></label>
+        <p class="anote" id="prefnote"></p>
       </div>
     </div>
     <div class="acard redeem" id="redeemcard">
@@ -2571,6 +2650,16 @@
       <p class="anote">Only you can see this page. New codes start <b>off</b>. Switch one on with <b>Activate now</b>.</p>
       <div class="pmtop"><button class="btn-gold" id="pmnew" type="button">&#10133; New code</button><button class="btn-ghost" id="pmreload" type="button">&#8635; Refresh</button></div>
       <form class="pmform hidden" id="pmform" novalidate></form>
+      <div class="pmside">
+        <div class="pmcard pmann" id="pmann"><div class="pmhead"><b class="pmcode">&#128227; Purchase announcements</b><span class="pmst" id="pmannst">&hellip;</span></div>
+          <div class="pmmeta"><span>Big gold banner for everyone online when someone's purchase goes through.</span></div>
+          <div class="pmbtns"><button type="button" class="btn-gold sm" id="pmannon">Switch on</button>
+            <label class="pmsecs">Show for <select id="pmannsecs"><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="12">12 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option></select></label></div></div>
+        <div class="pmcard pmlook"><div class="pmhead"><b class="pmcode">&#128269; Player lookup</b></div>
+          <div class="pmmeta"><span>Any player's full hero collection, waiting gifts and balances. Type a website username or TikTok @.</span></div>
+          <form class="rcform" id="pmlookf" autocomplete="off"><input id="pmlookq" type="text" maxlength="40" placeholder="Username or @tiktok" autocapitalize="none" spellcheck="false"><button class="btn-gold" type="submit">Look up</button></form>
+          <div class="pmlookr" id="pmlookr"></div></div>
+      </div>
       <div class="pmlist" id="pmlist"></div>
     </div>
   </section>
@@ -2991,7 +3080,7 @@ async function loadDB() {
   try { pulls = await sbGet("pulls?select=name,item,tier,pulled_at&order=pulled_at.desc&limit=40"); } catch (e) {}
   const players = {}; let upd = 0;
   for (const v of vaults) {
-    players[v.key] = { name: v.name, items: Array.isArray(v.items) ? v.items : [], handle: v.handle || null };
+    players[v.key] = { key: v.key, name: v.name, items: Array.isArray(v.items) ? v.items : [], handle: v.handle || null };
     upd = Math.max(upd, (Date.parse(v.updated_at) || 0) / 1000);
   }
   const recent = pulls.map(r => ({ name: r.name, item: r.item, t: Math.floor((Date.parse(r.pulled_at) || 0) / 1000) }));
@@ -3010,7 +3099,7 @@ async function load() {
         const r = await fetch(u, { cache: "no-store" });
         if (!r.ok) continue;
         const j = await r.json();
-        if (j && j.players) { DATA = j; SOURCE = "file"; break; }
+        if (j && j.players) { for (const k in j.players) if (j.players[k]) j.players[k].key = k; DATA = j; SOURCE = "file"; break; }
       } catch (e) {}
     }
   }
@@ -4423,6 +4512,7 @@ async function loadLinkedProfiles() {
   if (!sb) return;
   const { data } = await sb.from("profiles").select("id,username,avatar,tiktok_key,tiktok_name,verified").not("tiktok_key", "is", null).limit(2000);
   (data || []).forEach(p => { PROF[p.id] = p; PROF_BY_KEY[p.tiktok_key] = p; });
+  try { const r2 = await sb.from("profiles").select("id,username,avatar").is("tiktok_key", null).limit(2000); (r2.data || []).forEach(p => { if (!PROF[p.id]) PROF[p.id] = p; }); } catch (e) {}
 }
 async function refreshMe() {
   if (!sb) return;
@@ -4473,7 +4563,20 @@ $("navmenu").addEventListener("click", async e => {
 });
 
 function acctGo(g) { if (g === "store") { if (sb) openStore(true); else toast("Buying vaults isn't available right now", true); } }
-function acctIsMine(p) { return !!(ME && ME.tiktok_key && p && ME.tiktok_key === (p.name || "").trim().toLowerCase()); }
+// a vault's website key is fixed when it's first made, but the TikTok display name can change later:
+// always find the vault's owner by its key, never by its (changeable) name
+function vaultKey(p) {
+  if (!p) return "";
+  if (p.key) return p.key;
+  for (const k in (DATA && DATA.players) || {}) if (DATA.players[k] === p) { p.key = k; return k; }
+  return (p.name || "").trim().toLowerCase();
+}
+function vaultOwner(p) {
+  if (!p) return null;
+  if (p.uid && PROF[p.uid]) return PROF[p.uid];
+  return PROF_BY_KEY[vaultKey(p)] || PROF_BY_KEY[(p.name || "").trim().toLowerCase()] || null;
+}
+function acctIsMine(p) { return !!(ME && p && ((p.uid && p.uid === ME.id) || (ME.tiktok_key && (ME.tiktok_key === vaultKey(p) || ME.tiktok_key === (p.name || "").trim().toLowerCase())))); }
 
 function openTerms(push) { show("terms"); if (push) go({ terms: 1 }); }
 (function legalFoot() {
@@ -4494,6 +4597,15 @@ function navMatches(q) {
     if (i1 < 0 && i2 < 0) continue;
     out.push([(i1 === 0 || i2 === 0 ? 0 : 1) + n.length / 1000, p]);
   }
+  const seen = new Set(out.map(x => x[1]));
+  for (const pr of Object.values(PROF)) {                 // a website username finds that player's vault (or their account) too
+    if (!pr || !pr.username) continue;
+    const u = norm(pr.username), iu = u.indexOf(k); if (iu < 0) continue;
+    const v = pr.tiktok_key && DATA.players && DATA.players[pr.tiktok_key];
+    const p = v || { name: pr.username, items: [], uid: pr.id, key: pr.tiktok_key || null, acct: true };
+    if (v) { if (!v.key) v.key = pr.tiktok_key; } if (seen.has(p)) continue; seen.add(p);
+    out.push([(iu === 0 ? 0 : 1) + u.length / 1000 + .0005, p]);
+  }
   return out.sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
 }
 function navFindRender() {
@@ -4501,7 +4613,7 @@ function navFindRender() {
   if (q.replace(/^@/, "").length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
   const list = navMatches(q);
   box.innerHTML = list.length ? list.map((p, i) => {
-    const prof = PROF_BY_KEY[(p.name || "").trim().toLowerCase()];
+    const prof = vaultOwner(p);
     return '<button type="button" role="option" data-i="' + i + '">' + (prof ? picHTML(prof, "sm") : '<span class="nri">' + esc(p.name.slice(0, 1).toUpperCase()) + "</span>") +
       '<span class="nrn"><b>' + esc(p.name) + "</b>" + (p.handle ? "<small>@" + esc(p.handle) + "</small>" : "") + "</span></button>";
   }).join("") : '<div class="nrnone">No vault found for "' + esc(q) + '"</div>';
@@ -4908,8 +5020,8 @@ function actBtn(id, kind, icon, title, sub) {
 function renderOwner(p) {
   let box = $("vowner");
   if (!box) { box = document.createElement("div"); box.id = "vowner"; $("result").querySelector(".head").after(box); }
-  const key = (p.name || "").trim().toLowerCase();
-  const owner = PROF_BY_KEY[key];
+  const key = vaultKey(p);
+  const owner = vaultOwner(p);
   if (!owner) {
     vaultBadge(false);
     box.innerHTML = ""; box.className = "";
@@ -5808,7 +5920,7 @@ function openTradeUp() {
 $("vclose").onclick = closeVaultModal;
 function refreshDailyCards() { if (CUR && !$("result").classList.contains("hidden")) renderOwner(CUR); if (!$("home").classList.contains("hidden")) renderDailyHome(); if (!$("mine").classList.contains("hidden")) renderMeActs(); if (!$("store").classList.contains("hidden")) renderStore(); }
 function addPending(key, name, item, tier) {                     // shows right away; the vault program makes it permanent
-  const p = DATA.players[key] = DATA.players[key] || { name, items: [] };
+  const p = DATA.players[key] = DATA.players[key] || { key, name, items: [] };
   p.items = (p.items || []).concat([[item, tier, 1]]);
   delete p.empty;
   rank();
@@ -7291,7 +7403,7 @@ renderOwner = function (p) {
   _renderOwnerH(p);
   for (const id of ["vheroes", "vswitch"]) { const o = $(id); if (o) o.remove(); }
   const R = $("result"); R.classList.remove("vh");
-  const owner = PROF_BY_KEY[(p.name || "").trim().toLowerCase()];
+  const owner = vaultOwner(p);
   const nItems = statsOf(p).items.reduce((a, it) => a + (it.c || 1), 0);
   const sw = document.createElement("div"); sw.id = "vswitch"; sw.className = "vswitch";
   sw.innerHTML = '<button type="button" class="vsw vsi on" data-v="items"><span class="vsart"><span class="vsafe">&#128274;</span></span><b>Vault items</b><small>' + fmt(nItems) + " item" + (nItems === 1 ? "" : "s") + "</small></button>" +
@@ -9290,54 +9402,7 @@ function onbWaitVault() { return new Promise(res => { const t0 = Date.now(); con
   return r; }; })();
 
 // ---------- the website tour: dims the page and spotlights each part ----------
-const TOUR = [   // [element to point at, title, text, advanced?]  The basics come first; the advanced part can be skipped.
-  ["navvaults", "&#128274; My Vault", "Your collectibles live in your vault. Open <b>Vaults</b> \u2192 <b>My vault</b> to see them, sort them and check what they're worth."],
-  ["dailyhome", "&#127873; Free vaults that stack up", "You get a free vault every 8 hours. They pile up while you're away (up to 21, about a week). Press <b>Claim all</b> and they wait in your account, unopened."],
-  ["navstore", "&#128176; Vault Shop", "Want more? The Vault Shop sells vaults. Every vault holds one random prize."],
-  ["navheroesdd", "&#129464; Your heroes", "<b>Heroes</b> \u2192 <b>My Heroes</b>: your fighters. Heroes level up as they fight and get upgrade points."],
-  ["navheroes", "&#9876;&#65039; Battle Arena", "Start in the <b>Training Grounds</b> to learn the moves. Then fight the computer in <b>Tide Trials</b> for XP."],
-  ["navavatar", "&#128279; TikTok linking", "Optional: from your menu, <b>Link TikTok</b> so prizes you win on Tydration's LIVE land in your vault, and you can open your vaults."],
-  ["navvaults", "&#128167; Tydraters", "Sell prizes you don't want and you get <b>Tydraters</b>. Nothing is ever sold unless you choose to.", 1],
-  ["navvaults", "&#11014;&#65039; Trade Up", "<b>Vaults</b> \u2192 <b>Item Trade Up</b>: 5 prizes of the same rarity become 1 of the next rarity.", 1],
-  ["navheroesdd", "&#128722; Hero Shop", "<b>Heroes</b> \u2192 <b>Hero Shop</b>: unlock new heroes with Tydraters. Tap the heart to wishlist one.", 1],
-  ["navheroes", "&#9889; Training skips", "In Tide Trials, a few fights in a row are free, then your hero rests for a few minutes. Wait for free, or use a skip to keep going.", 1],
-  ["navheroes", "&#129309; Player battles", "<b>Friendly Battles</b> are for fun (5 wins = a free vault). <b>Wager Battles</b> put Tydraters on the line.", 1],
-  ["navheroesdd", "&#11088; Ascend", "At the top level, a hero can <b>Ascend</b> to the next rarity.", 1],
-  ["navavatar", "&#10067; Help any time", "Your menu has <b>Website tour</b> to replay this, and <b>Support</b> if something goes wrong.", 1]];
-const TOUR_BASIC = TOUR.filter(t => !t[3]).length;
-// the tour: dims the page and spotlights each part. opts.from = where to start, opts.save = remember progress, opts.required = no skipping the basics
-function tourRun(opts) {
-  opts = opts || {};
-  return new Promise(done => {
-    document.body.classList.add("touring"); let i = Math.max(0, Math.min(TOUR.length - 1, opts.from || 0));
-    const sp = document.createElement("div"); sp.className = "tspot"; const card = document.createElement("div"); card.className = "tcard"; card.setAttribute("role", "dialog"); card.setAttribute("aria-live", "polite");
-    const dim = document.createElement("div"); dim.className = "tdim"; document.body.append(dim, sp, card);
-    const save = (fin) => { if (opts.save && ME && typeof tourMark === "function") tourMark(fin ? 0 : i, fin); };
-    const end = (fin) => { sp.remove(); card.remove(); dim.remove(); document.body.classList.remove("touring"); removeEventListener("resize", place); removeEventListener("keydown", key); save(fin); done(fin); };
-    const key = (e) => { if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); card.querySelector("#tournext").click(); } else if (e.key === "ArrowLeft" && i) { i--; place(); } else if (e.key === "Escape" && !(opts.required && i < TOUR_BASIC)) end(i >= TOUR_BASIC); };
-    const place = () => {
-      const [id, title, text, adv] = TOUR[i], el = $(id), tn = $("topnav"); if (tn) tn.classList.remove("tn-hide");
-      let r = el && el.getBoundingClientRect(); if (r && r.width > 0 && (r.bottom < 0 || r.top > innerHeight)) { el.scrollIntoView({ block: "center" }); r = el.getBoundingClientRect(); }
-      const ok = r && r.width > 0 && r.bottom > 0 && r.top < innerHeight;
-      if (ok) Object.assign(sp.style, { display: "block", left: (r.left - 6) + "px", top: (r.top - 6) + "px", width: (r.width + 12) + "px", height: (r.height + 12) + "px" }); else sp.style.display = "none";
-      const last = i === TOUR.length - 1, lockSkip = opts.required && i < TOUR_BASIC;
-      card.innerHTML = '<div class="tprog">' + TOUR.map((t, k) => '<i class="' + (k <= i ? "on" : "") + (t[3] ? " adv" : "") + '"></i>').join("") + "</div>" +
-        (adv ? '<div class="tadv">Extra tips</div>' : "") + "<h4>" + title + "</h4><p>" + text + "</p>" +
-        '<div class="tbtns">' + (lockSkip ? "" : '<button type="button" class="linkbtn" id="tourskip">' + (i >= TOUR_BASIC ? "Skip the rest" : "Skip tour") + "</button>") + "<span></span>" +
-        (i ? '<button type="button" class="btn-ghost sm" id="tourback">Back</button>' : "") +
-        '<button type="button" class="btn-gold sm" id="tournext">' + (last ? "Finish" : i === TOUR_BASIC - 1 ? "Next: extra tips" : "Next") + "</button></div>" +
-        "<small>" + (i + 1) + " of " + TOUR.length + (i === TOUR_BASIC - 1 ? ' \u00b7 <button type="button" class="linkbtn" id="tourdone">I\'m done, skip the extra tips</button>' : "") + "</small>";
-      const top = ok ? (r.bottom + 230 < innerHeight ? r.bottom + 14 : Math.max(10, r.top - 240)) : innerHeight / 2 - 110;
-      Object.assign(card.style, { top: Math.max(10, Math.min(innerHeight - 230, top)) + "px", left: Math.max(10, Math.min(innerWidth - Math.min(360, innerWidth - 20) - 10, (ok ? r.left + r.width / 2 : innerWidth / 2) - 180)) + "px" });
-      if (card.querySelector("#tourskip")) card.querySelector("#tourskip").onclick = () => end(i >= TOUR_BASIC || !opts.required);
-      card.querySelector("#tournext").onclick = () => { if (last) return end(true); i++; save(false); place(); };
-      if (card.querySelector("#tourback")) card.querySelector("#tourback").onclick = () => { i--; place(); };
-      if (card.querySelector("#tourdone")) card.querySelector("#tourdone").onclick = () => end(true);
-      card.querySelector("#tournext").focus({ preventScroll: true });
-    };
-    addEventListener("resize", place); addEventListener("keydown", key); window.scrollTo(0, 0); setTimeout(place, 80);
-  });
-}
+// the website tour lives in tour.js
 
 // ---------- returning players: the dashboard at the top of the home page ----------
 function dashPaint() {
@@ -9559,6 +9624,365 @@ $("pmreload").onclick = () => pmLoad();
   if (sp.get("promos")) return openPromos(false); if (sp.get("redeem")) return openRedeem(false); return _r.apply(this, arguments); }; })();
 (function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); if (ME) { if (PM.forId !== ME.id) { PM.forId = ME.id; promoAdminCheck(); } } else { PM.forId = null; PM.admin = false; const b = $("navpromos"); if (b) b.classList.add("hidden"); } return r; }; })();
 (function () { const _dt = docTitle; docTitle = function () { _dt.apply(this, arguments); const e = $("promos"); if (e && !e.classList.contains("hidden")) document.title = "Promo codes | TYdration Vault"; }; })();
+
+/* ================= THE WEBSITE TOUR: goes to each page, opens the right menu, and points at the real button =================
+   Every step: get the page ready (prep), wait until the element is really on screen, dim everything else, put a gold ring on it,
+   an animated arrow pointing at it and (where it helps) a "tap here" pulse. The card is placed so it never covers what it talks about.
+   Nothing in the tour buys, sells, spends or uses anything up. */
+const tSleep = ms => new Promise(r => setTimeout(r, ms));
+function tVis(el) {
+  if (!el || !el.isConnected) return false;
+  const r = el.getBoundingClientRect(); if (r.width < 6 || r.height < 6) return false;
+  for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < .05) return false; if (e.classList.contains("hidden")) return false; }
+  return true;
+}
+function tFind(sels) { for (const s of [].concat(sels || [])) { const e = typeof s === "function" ? s() : document.querySelector(s); if (e && tVis(e)) return e; } return null; }
+async function tWait(sels, ms) { const t0 = Date.now(); while (Date.now() - t0 < (ms || 5000)) { const e = tFind(sels); if (e) return e; await tSleep(120); } return null; }
+function tCloseAll() {
+  try { closeNav(); closeMenus(); } catch (e) {}
+  document.querySelectorAll(".tuwrap").forEach(w => w.remove());
+  try { if (typeof HD !== "undefined" && HD) closeHeroModal(); } catch (e) {}
+}
+function tDrop(id) {                                   // open one top-bar menu (Vaults, Heroes, Battle, Shop) the same way a tap does
+  try { closeMenus(); } catch (e) {}
+  document.querySelectorAll(".ndrop.open").forEach(d => { if (d.id !== id) d.classList.remove("open"); });
+  const bg = $("navburger"); if (bg && getComputedStyle(bg).display !== "none") { $("tnlinks").classList.add("open"); bg.classList.add("on"); }
+  $(id).classList.add("open");
+}
+function tAcct() {                                     // open the menu under your name (or the ⋮ menu when signed out)
+  try { closeNav(); closeMenus(); } catch (e) {}
+  if (ME) $("navmenu").classList.remove("hidden"); else $("moremenu").classList.remove("hidden");
+}
+const tMenuBtn = (g) => () => document.querySelector((ME ? "#navmenu" : "#moremenu") + ' button[data-go="' + g + '"]');
+const tFirstHero = () => { const c = document.querySelector("#hbody .hgrid .hcard[data-uh]"); return c; };
+
+// The tour. Each step has one or more parts. A part: prep (gets the page ready), target (what to point at, first match wins),
+// extra (also lit up), tap (where the "tap here" pulse goes), text, and alt/altText if the player can't see the real thing yet.
+const TOUR = [
+  { t: "&#128274; My Vault", parts: [{
+    prep: () => tDrop("ddvaults"), target: '#ddvaults button[data-go="myvault"]', tap: true, go: true,
+    text: "Your collectibles live in your vault. Tap <b>Vaults</b>, then <b>My vault</b>, to see your prizes, sort them and check what they're worth.<br><small>Try it: tap My vault.</small>" }] },
+  { t: "&#127873; Free vaults that stack up", parts: [{
+    needMe: true, prep: async () => { tCloseAll(); goHome(true); try { await loadClaimState(); refreshDailyCards(); } catch (e) {} },
+    target: ["#dailyhome .fvclaim", "#dailyhome .daily"], extra: "#dailyhome .daily", tap: () => !!tFind("#dailyhome .fvclaim"),
+    text: () => (typeof FV !== "undefined" && FV ? "You get a free vault every 8 hours. They pile up while you're away (up to " + FV.cap + "). " + (FV.ready ? "Press <b>Claim all</b> and they wait in your account, unopened." : "When one is ready, a <b>Claim all</b> button shows up right here.") :
+      "You get a free vault every 8 hours. Claim it right here on your home page."),
+    alt: "#ldstart", altText: "Make a free account to collect a free vault every 8 hours. They stack up while you're away." }] },
+  { t: "&#128176; Vault Shop", parts: [{
+    prep: async () => { tCloseAll(); if (typeof openStore === "function" && sb) openStore(true); }, target: ['#store .vpacks .pack[data-q="10"]', "#store .vpacks .pack", "#store .packs"], extra: "#store .vpacks", tap: true,
+    text: "Want more vaults? Pick a pack here and you'll go to a secure checkout. Every vault holds one random prize.<br><small>Just looking: nothing is bought during this tour.</small>" }] },
+  { t: "&#129464; Your heroes", parts: [{
+    needMe: true, prep: () => { tCloseAll(); siteGo("hmine"); }, target: [tFirstHero, "#hgoshop"], tap: () => !!tFirstHero(),
+    text: () => tFirstHero() ? "These are your fighters. Tap a hero to see its stats, spend upgrade points and battle. Heroes level up as they fight." : "Your heroes show up here. Get your first one in the Hero Shop.",
+    alt: "#navheroesdd", altText: "<b>Heroes</b> holds your fighters and the Hero Shop. Sign in to collect them." }] },
+  { t: "&#9876;&#65039; Battle Arena", parts: [{
+    prep: () => { tCloseAll(); siteGo("battle"); }, target: ".bmode.bm-practice", extra: ".bmode.bm-train", tap: true,
+    text: "Start in the <b>Training Grounds</b> to learn the moves (no timer). Then fight the computer in <b>Tide Trials</b> for XP and level up." }] },
+  { t: "&#128279; TikTok linking", parts: [{
+    prep: () => { tCloseAll(); window.scrollTo(0, 0); tAcct(); }, target: [tMenuBtn("relink"), "#navsignin"], tap: true,
+    text: () => ME ? "Optional: tap <b>Link or re-link TikTok</b> so prizes you win on Tydration's LIVE land in your vault. Linking also lets you open your vaults here." :
+      "Sign in first. Then you can link your TikTok so prizes you win on Tydration's LIVE land in your vault." }] },
+  // ---- extra tips (can be skipped) ----
+  { t: "&#128167; Tydraters", adv: 1, parts: [{
+    needMe: true, prep: () => { tCloseAll(); if (ME && ME.tiktok_key) openMyVault(true); else siteGo("hmine"); },
+    target: ["#grid .card", "#hwallet"], tap: () => !!tFind("#grid .card"),
+    text: () => tFind("#grid .card") ? "Tap any prize in your vault, then choose <b>Sell</b>. You get <b>Tydraters</b> for it. Nothing is ever sold unless you choose to." : "When you have prizes, open My vault, tap a prize and choose <b>Sell</b> to get Tydraters.",
+    alt: "#navvaults", altText: "Sell prizes you don't want and you get <b>Tydraters</b>, the site's currency." },
+    { needMe: true, prep: () => { tCloseAll(); siteGo("hmine"); }, target: "#hwallet",
+      text: "Your <b>Tydraters balance</b> is always shown here at the top of the Heroes pages. Spend them in the Hero Shop.", alt: "#navheroesdd", altText: "Your Tydraters balance shows on the Heroes pages." }] },
+  { t: "&#11014;&#65039; Trade Up", adv: 1, parts: [{
+    prep: () => { tCloseAll(); window.scrollTo(0, 0); tDrop("ddvaults"); }, target: '#ddvaults button[data-go="tradeup"]', tap: true, go: true,
+    text: "<b>Vaults</b> \u2192 <b>Item Trade Up</b>: put in 5 prizes of the same rarity and get 1 random prize of the next rarity.<br><small>Tap it to see the Trade Up screen.</small>" },
+    { needMe: true, needLink: true, prep: async () => { tCloseAll(); openTradeUp(); await tSleep(350); }, target: ".tuwrap .tuslots", extra: ".tuwrap .tutabs", keep: true,
+      cleanup: () => document.querySelectorAll(".tuwrap").forEach(w => w.remove()),
+      text: "Pick the rarity on top, then tap 5 of your prizes to fill these slots. The better your 5, the better your odds. Nothing is traded until you press the Trade up button yourself." }] },
+  { t: "&#128722; Hero Shop", adv: 1, parts: [{
+    prep: () => { tCloseAll(); siteGo("hshop"); }, target: ["#hbody .hcard .hwish", "#hbody .hcard"], extra: ["#hbody .hcard", "#hwallet"], tap: () => !!tFind("#hbody .hcard .hwish"),
+    text: () => tFind("#hbody .hcard .hwish") ? "Unlock new heroes with Tydraters. Your balance is at the top. Tap the <b>heart</b> to wishlist a hero you're saving up for." : "Unlock new heroes with Tydraters you get from selling prizes. Tap a hero to see it up close.",
+    alt: "#navheroesdd", altText: "<b>Heroes</b> \u2192 <b>Hero Shop</b>: unlock new heroes with Tydraters." }] },
+  { t: "&#9889; Training skips", adv: 1, parts: [{
+    needMe: true, prep: () => { tCloseAll(); siteGo("htrain"); }, target: "#tgetsk", extra: "#tses", tap: true,
+    text: "In Tide Trials a few fights in a row are free, then your hero rests for a few minutes. This shows how many you have left. Wait for free, or tap <b>Get skips</b> to keep going.",
+    alt: "#navheroes", altText: "In Tide Trials, a few fights in a row are free, then your hero rests. Wait for free or use a training skip." }] },
+  { t: "&#129309; Player battles", adv: 1, parts: [{
+    prep: () => { tCloseAll(); siteGo("battle"); }, target: ".bmode.bm-friendly", extra: ".bmode.bm-wager", tap: true,
+    text: "<b>Friendly Battles</b> are for fun and XP (5 wins = a free vault). <b>Wager Battles</b> put Tydraters, prizes or heroes on the line. Winner takes both." }] },
+  { t: "&#11014;&#65039; Ascend", adv: 1, parts: [{
+    needMe: true, prep: () => { tCloseAll(); siteGo("hmine"); }, target: [tFirstHero, "#hgoshop"], tap: () => !!tFirstHero(),
+    text: () => tFirstHero() ? "Ascending happens on a hero's card. Tap a hero to open it." : "Once you have a hero, its card is where you ascend it.",
+    alt: "#navheroesdd", altText: "Heroes can <b>Ascend</b> to the next rarity once they reach the top level." },
+    { needMe: true, needHero: true, prep: async () => { const c = tFirstHero(); if (c) { await openHeroCard(+c.dataset.uh); await tSleep(300); } },
+      target: ["#hdasc", ".hdm[data-a=ascend]"], keep: true, cleanup: () => { try { closeHeroModal(); } catch (e) {} },
+      text: () => { const b = tFind("#hdasc"); const ready = b && b.classList.contains("ready");
+        return (ready ? "This hero is ready! " : "") + "Every hero tops out at <b>level 15</b>. Then this gold button lets it <b>Ascend</b> to the next rarity (Mythic is the top). You'll see the Tydrater fee before you confirm, and nothing happens until you do."; } }] },
+  { t: "&#10067; Help any time", adv: 1, parts: [{
+    prep: () => { tCloseAll(); window.scrollTo(0, 0); tAcct(); }, target: tMenuBtn("tour"), extra: tMenuBtn("support"),
+    text: () => "Open the menu " + (ME ? "under your name" : "(\u22EE)") + " any time: <b>Website tour</b> replays this, and <b>Contact support</b> gets you help if something goes wrong." }] }];
+const TOUR_BASIC = TOUR.filter(t => !t.adv).length;
+
+function tourRun(opts) {
+  opts = opts || {};
+  return new Promise(done => {
+    let i = Math.max(0, Math.min(TOUR.length - 1, opts.from || 0)), part = 0, cur = null, token = 0, raf = 0, closed = false;
+    document.body.classList.add("touring");
+    const root = document.createElement("div"); root.className = "trroot";
+    root.innerHTML = '<svg class="trdim" aria-hidden="true"><defs><mask id="trmask"><rect x="0" y="0" width="100%" height="100%" fill="white"/><g class="trholes"></g></mask></defs>' +
+      '<rect x="0" y="0" width="100%" height="100%" fill="rgba(3,8,24,.74)" mask="url(#trmask)"/></svg>' +
+      '<div class="trblk" data-b="t"></div><div class="trblk" data-b="b"></div><div class="trblk" data-b="l"></div><div class="trblk" data-b="r"></div><div class="trcatch"></div>' +
+      '<div class="trring"></div><div class="trrings"></div><div class="trarrow"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 60 L10 32 H24 V4 H40 V32 H54 Z"/></svg></div>' +
+      '<div class="trtap"><i></i><i></i><span>&#128070;</span></div><div class="trcard" role="dialog" aria-live="polite"></div>';
+    document.body.appendChild(root);
+    ["click", "mousedown", "pointerdown", "touchstart"].forEach(ev => root.addEventListener(ev, e => e.stopPropagation()));   // keeps the menus we opened open
+    const q = s => root.querySelector(s), card = q(".trcard");
+    const save = fin => { if (opts.save && ME && typeof tourMark === "function") tourMark(fin ? 0 : i, fin); };
+    const finish = fin => {
+      if (closed) return; closed = true; cancelAnimationFrame(raf);
+      try { const P = TOUR[i].parts[part]; if (P && P.cleanup) P.cleanup(); } catch (e) {}
+      root.remove(); document.body.classList.remove("touring"); removeEventListener("keydown", key, true);
+      tCloseAll(); save(fin); try { goHome(true); } catch (e) {} done(fin);
+    };
+    const key = e => {
+      if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); next(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); back(); }
+      else if (e.key === "Escape" && !(opts.required && i < TOUR_BASIC)) { e.preventDefault(); e.stopPropagation(); finish(i >= TOUR_BASIC); }
+    };
+    addEventListener("keydown", key, true);
+    const usable = P => !(P.needMe && !ME) && !(P.needLink && !(ME && ME.tiktok_key)) && !(P.needHero && !tFirstHero());
+    const partsOf = k => TOUR[k].parts.filter((P, n) => n === 0 || usable(P));
+    function next() { if (cur && cur.loading) return; const ps = partsOf(i); if (part < ps.length - 1) { part++; return show(); } if (i === TOUR.length - 1) return finish(true); i++; part = 0; save(false); show(); }
+    function back() { if (cur && cur.loading) return; if (part > 0) { part--; return show(); } if (i === 0) return; i--; part = partsOf(i).length - 1; show(); }
+    async function show() {
+      const my = ++token;
+      if (cur && cur.P && cur.P.cleanup && !(cur.P.keep && false)) { try { cur.P.cleanup(); } catch (e) {} }
+      const S = TOUR[i], ps = partsOf(i), P = ps[Math.min(part, ps.length - 1)];
+      const signedOutAlt = P.needMe && !ME && P.alt;
+      cur = { P, loading: true, el: null, extra: [], tapEl: null, S }; card.classList.remove("tight");
+      root.classList.add("loading"); paintCard(S, P, ps, "Loading\u2026"); placeAll();
+      try { if (!signedOutAlt && P.prep) await P.prep(); else if (signedOutAlt) { tCloseAll(); window.scrollTo(0, 0); if (/^#nav|#ldstart/.test(P.alt)) goHome(true); } } catch (e) {}
+      if (my !== token) return;
+      let el = await tWait(signedOutAlt ? P.alt : P.target, 4000);
+      if (!el && P.alt) { el = await tWait(P.alt, 1500); cur.usedAlt = true; }
+      if (my !== token) return;
+      if (signedOutAlt) cur.usedAlt = true;
+      cur.el = el; cur.loading = false; root.classList.remove("loading");
+      cur.extra = [].concat(P.extra || []).map(s => tFind(s)).filter(e => e && e !== el);
+      const wantTap = typeof P.tap === "function" ? P.tap() : !!P.tap;
+      cur.tapEl = el && wantTap && !cur.usedAlt ? (P.tapAt ? tFind(P.tapAt) || el : el) : null;
+      if (el && P.go && !cur.usedAlt) { root.classList.add("interact"); el.addEventListener("click", cur.onGo = () => { if (my === token) setTimeout(() => { if (my === token) next(); }, 450); }, { once: true }); }
+      else root.classList.remove("interact");
+      const txt = cur.usedAlt && P.altText ? P.altText : typeof P.text === "function" ? P.text() : P.text;
+      paintCard(S, P, ps, el ? txt : txt + "<br><small>(This part of the site isn't showing right now.)</small>");
+      if (el) { await tFrame(el); if (my !== token) return; }
+      placeAll(true);
+      const nb = card.querySelector("#tournext"); if (nb) nb.focus({ preventScroll: true });
+    }
+    // scroll so the element sits just under the top bar with room for the arrow above it and the card below it
+    async function tFrame(el) {
+      const vw = innerWidth, AS = vw < 600 ? 46 : 58; card.style.width = Math.min(vw < 600 ? vw - 20 : 380, vw - 20) + "px";
+      const ch = card.offsetHeight || 220, r = el.getBoundingClientRect();
+      const box = el.closest(".menu, .ddmenu, .askbox, .hdbox, .hdmodal .hdin");
+      if (box && box.scrollHeight > box.clientHeight + 4) {
+        const b = box.getBoundingClientRect(), want = b.top + Math.min(AS + 12, Math.max(4, b.height - r.height - 4));
+        if (Math.abs(r.top - want) > 6) { box.scrollTop += r.top - want; await tSleep(140); }
+        return;
+      }
+      if (el.closest(".topnav, .menu, .askwrap, .hdmodal, [style*=fixed]")) return;
+      const tn = $("topnav"), nb = tn ? Math.max(0, tn.getBoundingClientRect().bottom) : 0, avail = innerHeight - nb;
+      const want = r.height + AS + 16 + ch + 24 <= avail ? nb + AS + 14 : r.height + 16 <= avail - ch ? nb + 8 : nb + 8;
+      const dy = r.top - want, maxY = document.documentElement.scrollHeight - innerHeight;
+      if (Math.abs(dy) > 6 && (dy < 0 ? scrollY > 0 : scrollY < maxY)) { window.scrollTo(0, Math.max(0, Math.min(maxY, scrollY + dy))); await tSleep(160); }
+    }
+    function paintCard(S, P, ps, text) {
+      const last = i === TOUR.length - 1 && part >= ps.length - 1, lockSkip = opts.required && i < TOUR_BASIC;
+      card.innerHTML = '<div class="trprog">' + TOUR.map((t, k) => '<i class="' + (k < i ? "on" : k === i ? "on now" : "") + (t.adv ? " adv" : "") + '"></i>').join("") + "</div>" +
+        (S.adv ? '<div class="tradv">Extra tips</div>' : "") + "<h4>" + S.t + (ps.length > 1 ? ' <span class="trpart">' + (part + 1) + "/" + ps.length + "</span>" : "") + "</h4><p>" + text + "</p>" +
+        '<div class="trbtns">' + (lockSkip ? "" : '<button type="button" class="linkbtn" id="tourskip">' + (i >= TOUR_BASIC ? "Skip the rest" : "Skip tour") + "</button>") + "<span></span>" +
+        (i || part ? '<button type="button" class="btn-ghost sm" id="tourback">Back</button>' : "") +
+        '<button type="button" class="btn-gold sm" id="tournext">' + (last ? "Finish" : i === TOUR_BASIC - 1 && part >= ps.length - 1 ? "Next: extra tips" : "Next") + "</button></div>" +
+        "<small>Step " + (i + 1) + " of " + TOUR.length + (i === TOUR_BASIC - 1 && part >= ps.length - 1 ? ' \u00b7 <button type="button" class="linkbtn" id="tourdone">I\'m done, skip the extra tips</button>' : "") + "</small>";
+      card.querySelector("#tournext").onclick = next;
+      if (card.querySelector("#tourback")) card.querySelector("#tourback").onclick = back;
+      if (card.querySelector("#tourskip")) card.querySelector("#tourskip").onclick = () => finish(i >= TOUR_BASIC || !opts.required);
+      if (card.querySelector("#tourdone")) card.querySelector("#tourdone").onclick = () => finish(true);
+    }
+    // ---------- positions: ring, dim holes, click blockers, arrow, tap pulse and the card ----------
+    let lastSig = "";
+    function placeAll(force) {
+      const tn = $("topnav"); if (tn) tn.classList.remove("tn-hide");
+      const el = cur && cur.el && tVis(cur.el) ? cur.el : null, vw = innerWidth, vh = innerHeight, pad = 6;
+      const r = el ? el.getBoundingClientRect() : null;
+      const ex = (cur && cur.extra || []).filter(tVis).map(e => e.getBoundingClientRect());
+      const tp = cur && cur.tapEl && tVis(cur.tapEl) ? cur.tapEl.getBoundingClientRect() : null;
+      const sig = [r, ...ex, tp].map(x => x ? [x.left, x.top, x.width, x.height].map(Math.round).join(",") : "-").join("|") + vw + "x" + vh + card.offsetHeight + (cur && cur.loading);
+      if (!force && sig === lastSig) return; lastSig = sig;
+      const H = r ? { x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 } : null;
+      q(".trholes").innerHTML = [H].concat(ex.map(e => ({ x: e.left - 4, y: e.top - 4, w: e.width + 8, h: e.height + 8 }))).filter(Boolean)
+        .map(o => '<rect x="' + o.x + '" y="' + o.y + '" width="' + o.w + '" height="' + o.h + '" rx="14" fill="black"/>').join("");
+      const ring = q(".trring"); ring.style.display = H ? "block" : "none";
+      if (H) Object.assign(ring.style, { left: H.x + "px", top: H.y + "px", width: H.w + "px", height: H.h + "px" });
+      q(".trrings").innerHTML = ex.map(e => '<i style="left:' + (e.left - 4) + "px;top:" + (e.top - 4) + "px;width:" + (e.width + 8) + "px;height:" + (e.height + 8) + 'px"></i>').join("");
+      // click blockers around the lit-up element (and over it, unless the player may tap it)
+      const B = H || { x: vw / 2, y: vh / 2, w: 0, h: 0 }, bl = root.querySelectorAll(".trblk");
+      Object.assign(bl[0].style, { left: 0, top: 0, width: vw + "px", height: Math.max(0, B.y) + "px" });
+      Object.assign(bl[1].style, { left: 0, top: (B.y + B.h) + "px", width: vw + "px", height: Math.max(0, vh - B.y - B.h) + "px" });
+      Object.assign(bl[2].style, { left: 0, top: B.y + "px", width: Math.max(0, B.x) + "px", height: B.h + "px" });
+      Object.assign(bl[3].style, { left: (B.x + B.w) + "px", top: B.y + "px", width: Math.max(0, vw - B.x - B.w) + "px", height: B.h + "px" });
+      Object.assign(q(".trcatch").style, { left: B.x + "px", top: B.y + "px", width: B.w + "px", height: B.h + "px" });
+      // the arrow: above the element pointing down if there's room, otherwise below pointing up, otherwise from the side
+      const ar = q(".trarrow"), AS = vw < 600 ? 46 : 58; let A = null;
+      if (H) {
+        const cx = Math.max(AS / 2 + 4, Math.min(vw - AS / 2 - 4, H.x + H.w / 2)), cy = H.y + H.h / 2;
+        if (H.y > AS + 16) A = { x: cx - AS / 2, y: H.y - AS - 8, d: "down" };
+        else if (vh - (H.y + H.h) > AS + 16) A = { x: cx - AS / 2, y: H.y + H.h + 8, d: "up" };
+        else if (H.x > AS + 16) A = { x: H.x - AS - 8, y: cy - AS / 2, d: "right" };
+        else A = { x: Math.min(vw - AS - 4, H.x + H.w + 8), y: cy - AS / 2, d: "left" };
+        Object.assign(ar.style, { display: "block", left: A.x + "px", top: A.y + "px", width: AS + "px", height: AS + "px" }); ar.dataset.d = A.d;
+      } else ar.style.display = "none";
+      const tap = q(".trtap");
+      if (tp) Object.assign(tap.style, { display: "block", left: (tp.left + tp.width / 2) + "px", top: (tp.top + tp.height / 2) + "px" }); else tap.style.display = "none";
+      // the card: never on top of the element or the arrow
+      const cw = Math.min(vw < 600 ? vw - 20 : 380, vw - 20), ch = card.offsetHeight || 200; card.style.width = cw + "px";
+      const avoid = H ? { l: Math.min(H.x, A ? A.x : H.x) - 8, t: Math.min(H.y, A ? A.y : H.y) - 8, r: Math.max(H.x + H.w, A ? A.x + AS : 0) + 8, b: Math.max(H.y + H.h, A ? A.y + AS : 0) + 8 } : null;
+      const fits = (x, y) => x >= 6 && y >= 6 && x + cw <= vw - 6 && y + ch <= vh - 6 && (!avoid || x + cw < avoid.l || x > avoid.r || y + ch < avoid.t || y > avoid.b);
+      const midX = H ? Math.max(10, Math.min(vw - cw - 10, H.x + H.w / 2 - cw / 2)) : (vw - cw) / 2;
+      const cands = H ? [[midX, avoid.b + 6], [midX, avoid.t - ch - 6], [avoid.r + 10, Math.max(10, Math.min(vh - ch - 10, H.y))], [avoid.l - cw - 10, Math.max(10, Math.min(vh - ch - 10, H.y))],
+        [(vw - cw) / 2, vh - ch - 10], [(vw - cw) / 2, 10], [10, vh - ch - 10], [vw - cw - 10, vh - ch - 10], [10, 10], [vw - cw - 10, 10]] : [[(vw - cw) / 2, (vh - ch) / 2]];
+      let pos = cands.find(([x, y]) => fits(x, y));
+      if (!pos) {                                     // tiny screen: a smaller card, at whichever end of the screen is farther from the element
+        const topGap = H ? H.y : 0, botGap = H ? vh - (H.y + H.h) : 0;
+        pos = [(vw - cw) / 2, botGap >= topGap ? vh - ch - 8 : 8]; if (cur && !cur.tight) { cur.tight = true; card.classList.add("tight"); }
+      }
+      Object.assign(card.style, { left: Math.round(pos[0]) + "px", top: Math.round(pos[1]) + "px" });
+      // a second lit-up area that the card would cover is left out (the main one never is)
+      const C = { l: pos[0], t: pos[1], r: pos[0] + cw, b: pos[1] + ch };
+      const keep = ex.filter(e => e.right < C.l || e.left > C.r || e.bottom < C.t || e.top > C.b);
+      if (keep.length !== ex.length) {
+        q(".trholes").innerHTML = [H].concat(keep.map(e => ({ x: e.left - 4, y: e.top - 4, w: e.width + 8, h: e.height + 8 }))).filter(Boolean)
+          .map(o => '<rect x="' + o.x + '" y="' + o.y + '" width="' + o.w + '" height="' + o.h + '" rx="14" fill="black"/>').join("");
+        q(".trrings").innerHTML = keep.map(e => '<i style="left:' + (e.left - 4) + "px;top:" + (e.top - 4) + "px;width:" + (e.width + 8) + "px;height:" + (e.height + 8) + 'px"></i>').join("");
+      }
+    }
+    const loop = () => { if (closed) return; try { placeAll(false); } catch (e) {} raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    window.scrollTo(0, 0); show();
+  });
+}
+
+/* ================= LIVE PURCHASE ANNOUNCEMENTS =================
+   The database writes one line per confirmed purchase (paid Stripe checkouts and Hero Shop buys only: never free vaults,
+   codes or gifts). Every open page hears it live and shows a big gold banner, one at a time, never during a battle. */
+const PA = { on: true, secs: 5, others: true, mine: true, last: 0, q: [], busy: false, seen: new Set(), dead: false, started: false };
+const PA_TIER = { vaults: [[50, "mythic"], [25, "legendary"], [15, "epic"], [10, "rare"], [5, "uncommon"], [0, "common"]], skips: [[250, "mythic"], [100, "legendary"], [40, "epic"], [18, "rare"], [8, "uncommon"], [0, "common"]] };
+const paTier = r => r.kind === "hero" ? (r.rarity || "common") : (PA_TIER[r.kind] || PA_TIER.vaults).find(([n]) => r.qty >= n)[1];
+async function paSettings() {
+  try { const { data, error } = await sb.rpc("announce_settings"); if (!error && data) { PA.on = !!data.on; PA.secs = +data.secs || 5; } } catch (e) {}
+}
+async function paInit() {
+  if (!sb || PA.started) return; PA.started = true;
+  try { PA.others = localStorage.getItem("tyd_pa_others") !== "0"; } catch (e) {}
+  await paSettings();
+  try {
+    const { data, error } = await sb.from("purchase_feed").select("id").order("id", { ascending: false }).limit(1);
+    if (error) { PA.dead = true; return; }                  // Website Update 20 not run yet
+    PA.last = data && data[0] ? data[0].id : 0;            // only purchases from now on
+  } catch (e) { PA.dead = true; return; }
+  try { sb.channel("purchasefeed").on("postgres_changes", { event: "INSERT", schema: "public", table: "purchase_feed" }, pl => paGot(pl.new)).subscribe(); } catch (e) {}
+  setInterval(paPoll, 20000);                               // a back-up in case the live connection drops
+  setInterval(paSettings, 120000);
+}
+async function paPoll() {
+  if (PA.dead || document.visibilityState !== "visible") return;
+  try { const { data } = await sb.from("purchase_feed").select("id,kind,qty,username,hero_id,rarity,created_at").gt("id", PA.last).order("id").limit(10);
+    (data || []).forEach(paGot); } catch (e) {}
+}
+function paGot(r) {
+  if (!r || !r.id || PA.seen.has(r.id)) return;
+  PA.seen.add(r.id); PA.last = Math.max(PA.last, r.id); r._at = Date.now();
+  // wait a moment and check the purchase is still there (if adding the vaults failed, the server takes the line back out)
+  setTimeout(async () => {
+    try { const { data } = await sb.from("purchase_feed").select("id").eq("id", r.id).limit(1); if (!data || !data.length) return; } catch (e) {}
+    PA.q.push(r); paPump();
+  }, 2500);
+}
+function paBlocked() {                                       // never during a battle, the tour, or while a page is paying
+  return !!(document.querySelector(".arena.open") || document.body.classList.contains("touring") || $("buybanner"));
+}
+function paPump() {
+  if (PA.busy || !PA.q.length) return;
+  if (paBlocked()) { setTimeout(paPump, 1000); return; }
+  const r = PA.q.shift();
+  if (!PA.on || !PA.others || Date.now() - r._at > 120000 || (ME && r.username && ME.username && r.username.toLowerCase() === ME.username.toLowerCase())) return paPump();
+  PA.busy = true; paShow(r, () => { PA.busy = false; setTimeout(paPump, 500); });
+}
+function paShow(r, done) {
+  const tier = paTier(r), h = r.kind === "hero" && typeof HMAP !== "undefined" ? HMAP[r.hero_id] : null;
+  const rl = (typeof TIER_LABEL !== "undefined" && TIER_LABEL[tier]) || tier;
+  const what = r.kind === "hero" ? (/^[aeiou]/i.test(rl) ? "an " : "a ") + rl + " hero"
+    : r.kind === "skips" ? r.qty + " training skip" + (r.qty === 1 ? "" : "s") : r.qty + " vault" + (r.qty === 1 ? "" : "s");
+  const lead = r.kind === "hero" ? "\uD83D\uDD31" : r.kind === "skips" ? "\u26A1" : "\uD83C\uDF89";
+  const art = r.kind === "hero" ? (h && typeof heroArt === "function" ? heroArt(h) : '<img alt="" src="heroes/' + encodeURIComponent(r.hero_id || "") + '.webp">')
+    : '<span class="paemo">' + (r.kind === "skips" ? "\u26A1" : "\uD83C\uDF81") + "</span>" + (r.qty > 1 ? '<b class="paqty">\u00d7' + r.qty + "</b>" : "");
+  const box = document.createElement("div"); box.className = "pabox r-" + tier; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
+  box.style.setProperty("--pad", PA.secs + "s");
+  box.innerHTML = '<div class="paic">' + art + '</div><div class="patx"><small>' + lead + " Live purchase</small><b>" + esc(r.username) + " just purchased " + what + "!</b>" +
+    (h ? '<span class="pasub">' + esc(h.name) + "</span>" : "") + '</div><button type="button" class="pax" aria-label="Close">&times;</button><i class="pabar"></i>';
+  document.body.appendChild(box);
+  let gone = false; const end = () => { if (gone) return; gone = true; box.classList.add("out"); setTimeout(() => { box.remove(); done(); }, 450); };
+  box.querySelector(".pax").onclick = end;
+  requestAnimationFrame(() => box.classList.add("in"));
+  setTimeout(end, PA.secs * 1000);
+  const watch = setInterval(() => { if (gone) return clearInterval(watch); if (document.querySelector(".arena.open")) { clearInterval(watch); end(); } }, 300);   // a battle started: get out of the way
+}
+
+// ---------- the two switches in Account settings ----------
+async function paPrefsLoad() {
+  if (!ME || !sb) return;
+  try { const { data, error } = await sb.rpc("my_prefs"); if (!error && data) { PA.mine = data.announce_mine !== false; PA.others = data.announce_others !== false; } } catch (e) {}
+  $("prefmine").checked = PA.mine; $("prefothers").checked = PA.others;
+}
+async function paPrefsSave() {
+  PA.mine = $("prefmine").checked; PA.others = $("prefothers").checked;
+  try { localStorage.setItem("tyd_pa_others", PA.others ? "1" : "0"); } catch (e) {}
+  const n = $("prefnote");
+  try { const { data, error } = await sb.rpc("set_my_prefs", { p_mine: PA.mine, p_others: PA.others }); n.textContent = !error && data && data.ok ? "Saved." : "Couldn't save that. Try again."; }
+  catch (e) { n.textContent = "Couldn't save that. Try again."; }
+  setTimeout(() => { if (n.textContent === "Saved.") n.textContent = ""; }, 2000);
+}
+$("prefmine").onchange = paPrefsSave; $("prefothers").onchange = paPrefsSave;
+(function () { const _om = openMine; openMine = function () { const r = _om.apply(this, arguments); paPrefsLoad(); return r; }; })();
+(function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); if (sb && !PA.started) setTimeout(paInit, 1500); if (ME && PA.prefFor !== ME.id) { PA.prefFor = ME.id; paPrefsLoad(); } return r; }; })();
+
+// ---------- admin: on/off and how long (Promo codes page) ----------
+async function pmAnnPaint() {
+  await paSettings();
+  $("pmannst").textContent = PA.on ? "ON" : "OFF"; $("pmann").classList.toggle("st-on", PA.on); $("pmann").classList.toggle("st-off", !PA.on);
+  $("pmannon").textContent = PA.on ? "Switch off" : "Switch on"; $("pmannon").className = PA.on ? "btn-ghost sm" : "btn-gold sm";
+  const sel = $("pmannsecs"); if (![...sel.options].some(o => +o.value === PA.secs)) sel.insertAdjacentHTML("beforeend", '<option value="' + PA.secs + '">' + PA.secs + " seconds</option>"); sel.value = String(PA.secs);
+}
+async function pmAnnSet(on, secs) {
+  const { data, error } = await sb.rpc("promo_admin_announce", { p_on: on, p_secs: secs });
+  if (error || !data || data.ok === false) return toast(error ? nice(error) : (data && data.reason) || "That didn't save", true);
+  toast(on === false ? "Purchase announcements are off" : on === true ? "Purchase announcements are on" : "Saved: " + secs + " seconds"); pmAnnPaint();
+}
+$("pmannon").onclick = () => pmAnnSet(!PA.on, null);
+$("pmannsecs").onchange = () => pmAnnSet(null, +$("pmannsecs").value);
+
+// ---------- admin: Player lookup ----------
+$("pmlookf").addEventListener("submit", async e => {
+  e.preventDefault(); const box = $("pmlookr"), q = $("pmlookq").value.trim();
+  if (q.replace(/^@/, "").length < 2) { box.innerHTML = '<div class="rcnone">Type at least 2 letters.</div>'; return; }
+  box.innerHTML = '<div class="rcnone">Looking\u2026</div>';
+  const { data, error } = await sb.rpc("admin_player_lookup", { p_q: q });
+  if (error || !data || !data.ok) { box.innerHTML = '<div class="rcnone">' + esc(error ? nice(error) : (data && data.reason) || "Couldn't look that up. Has Website Update 20 been run?") + "</div>"; return; }
+  if (!data.players.length) { box.innerHTML = '<div class="rcnone">Nobody found for "' + esc(q) + '".</div>'; return; }
+  box.innerHTML = data.players.map(p => '<div class="pmplayer"><div class="pmhead"><b>' + esc(p.username) + "</b><span>" + (p.tiktok_key ? "TikTok @" + esc(p.tiktok_key) : "No TikTok linked") + "</span></div>" +
+    '<div class="pmnums"><span><b>' + p.heroes.length + "</b> heroes</span><span><b>" + fmt(p.tydraters) + "</b> Tydraters</span><span><b>" + p.vaults + "</b> unopened vaults</span><span><b>" + p.skips + "</b> skips</span></div>" +
+    '<div class="pmheroes">' + (p.heroes.length ? p.heroes.map(u => '<span class="pmh r-' + esc(u.rarity) + '">' + esc(u.name) + " <small>" + rarName(u.rarity) + " \u00b7 Lv " + u.level + (u.starter ? " \u00b7 free starter" : "") + "</small></span>").join("") : '<span class="rcnone">No heroes</span>') + "</div>" +
+    (p.gifts.length ? "<h5>Hero gifts</h5>" + p.gifts.map(g => '<div class="rcrow"><b>' + esc((HMAP[g.hero] && HMAP[g.hero].name) || g.hero) + "</b><span>for @" + esc(g.tiktok) + (g.claimed ? " \u00b7 collected" : " \u00b7 waiting for them to link") + "</span><small>" + pmWhen(g.at) + "</small></div>").join("") : "") +
+    (p.gift_log.length ? "<h5>Gifts you sent</h5>" + p.gift_log.map(g => '<div class="rcrow"><b>' + esc((HMAP[g.hero] && HMAP[g.hero].name) || g.hero) + "</b><span>" + (g.result && g.result.already ? "they already had it" : "given") + "</span><small>" + pmWhen(g.at) + "</small></div>").join("") : "") +
+    "</div>").join("");
+});
+(function () { const _op = openPromos; openPromos = async function () { const r = await _op.apply(this, arguments); if (PM.admin) { pmAnnPaint(); } return r; }; })();
 
 </script>
 </body>
