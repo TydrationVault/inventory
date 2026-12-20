@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tydration Inventory</title>
+<title>TYdration Vault</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2000,6 +2000,68 @@
   .tbchip.on { background: var(--gold, #f6c453); color: #2a1a00; border-color: transparent; }
   .tbcol h4 small { font-weight: 600; color: var(--muted); font-size: 12px; }
   .tbbody .tbcol { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; } .tbbody .tbcol h4 { position: sticky; top: 0; z-index: 1; background: #0d1a40; padding: 6px 0; margin: 0; }
+  /* after-battle XP window */
+  .xpwrap { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(3, 8, 24, .6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); opacity: 0; transition: opacity .25s; }
+  .xpwrap.open { opacity: 1; }
+  .xpcard { --rc: var(--common); position: relative; width: min(94vw, 420px); padding: 22px 22px 16px; border-radius: 24px; text-align: center; overflow: hidden;
+    background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--rc) 26%, transparent), transparent 65%), linear-gradient(180deg, #14245a, #0a1433);
+    border: 1px solid rgba(246, 196, 83, .55); box-shadow: 0 30px 70px rgba(0, 0, 0, .6), 0 0 40px color-mix(in srgb, var(--rc) 25%, transparent); transform: translateY(14px) scale(.96); transition: transform .3s cubic-bezier(.2, 1.3, .4, 1); }
+  .xpwrap.open .xpcard { transform: none; }
+  .xpcard.r-uncommon { --rc: var(--uncommon); } .xpcard.r-rare { --rc: var(--rare); } .xpcard.r-epic { --rc: var(--epic); } .xpcard.r-legendary { --rc: var(--legendary); } .xpcard.r-mythic { --rc: var(--mythic); }
+  .xpart { display: flex; justify-content: center; } .xpart .hart { width: 190px; --hs: 190px; }
+  @media (max-width: 420px) { .xpart .hart { width: 150px; --hs: 150px; } }
+  .xpname { font: 900 26px/1.1 Cinzel, Georgia, serif; color: #fff; margin-top: 4px; }
+  .xprar { margin: 6px 0 2px; } .xprar span { display: inline-block; padding: 2px 12px; border-radius: 999px; font: 900 12px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; background: var(--rc); color: #10131f; }
+  .xpgain { font: 900 30px Inter, sans-serif; color: #7dffb8; text-shadow: 0 0 16px rgba(125, 255, 184, .45); margin: 6px 0 0; } .xpgain small { font-size: 13px; color: var(--muted); text-shadow: none; }
+  .xplv { font: 800 15px Inter, sans-serif; color: #ffe9a6; margin: 4px 0 8px; } .xplv b { font-size: 20px; }
+  .xpbar { position: relative; height: 18px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4); }
+  .xpbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: linear-gradient(90deg, #f0a51c, #ffd24a 70%, #fff2b8); }
+  .xpbar i em { position: absolute; right: -2px; top: -4px; bottom: -4px; width: 14px; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(255, 230, 150, .8), transparent); filter: blur(1px); }
+  .xpnum { margin-top: 6px; font: 700 14px Inter, sans-serif; color: #dfe6ff; font-variant-numeric: tabular-nums; } .xpnum b { color: #fff; }
+  .xplu { min-height: 26px; margin-top: 8px; font: 900 19px Inter, sans-serif; color: #ffd24a; text-shadow: 0 0 14px rgba(255, 210, 74, .6); }
+  .xplu.pop { animation: xplupop .5s cubic-bezier(.2, 1.6, .4, 1); } @keyframes xplupop { from { transform: scale(1.6); opacity: 0; } }
+  .xppts { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: #5dffb0; color: #06281a; font-size: 13px; }
+  .xpbtns { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; } .xpbtns .btn-gold { min-width: 150px; }
+  .xpskip { display: block; margin-top: 8px; color: var(--muted); font: 600 11.5px Inter, sans-serif; }
+  .xpburst { position: absolute; left: 50%; top: 58%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+  .xpburst i { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #fff6c8, #ffd24a 60%, #f0a51c); box-shadow: 0 0 10px #ffd24a;
+    animation: xpb .8s ease-out forwards; } @keyframes xpb { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .xpcard, .xpwrap { transition: none; } .xplu.pop { animation: none; } }
+  .xpbtns button { min-height: 50px; padding: 0 22px; font-size: 17px; border-radius: 14px; }
+  .tbal { text-align: center; font: 800 18px Inter, sans-serif; margin: 6px 0; } .tbal b { color: var(--gold2, #ffe7a3); font-size: 22px; }
+  .trests { display: block; margin-top: 3px; color: #7dffb8 !important; font-weight: 800 !important; }
+  .tfree { color: #c9d4f5; }
+  /* battle progress: rewards, daily limits, rests */
+  .bstat { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+  .bsr { display: grid; grid-template-columns: 26px 1fr auto; grid-template-rows: auto 6px; column-gap: 8px; row-gap: 4px; align-items: center; font-size: 13.5px; }
+  .bsr .bsi { grid-row: 1 / 3; font-size: 18px; } .bsr b { color: #fff; font-variant-numeric: tabular-nums; }
+  .bsr i { grid-column: 2 / 4; display: block; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; } .bsr i em { display: block; height: 100%; background: var(--mc, #ffd24a); border-radius: 99px; }
+  .bsn { color: var(--muted); font-size: 11.5px; }
+  .bswarn { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 154, 46, .12); border: 1px solid rgba(255, 154, 46, .45); color: #ffe1bd; font-size: 13.5px; }
+  .xpstat { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; font: 600 13px Inter, sans-serif; color: #c9d4f5; }
+  /* Battle Arena header: your hero first */
+  .bahead { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 6px; } .bahead h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); }
+  .beq { --rc: var(--common); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--rc) 30%, transparent), rgba(255, 255, 255, .03) 60%); }
+  .beq.r-uncommon { --rc: var(--uncommon); } .beq.r-rare { --rc: var(--rare); } .beq.r-epic { --rc: var(--epic); } .beq.r-legendary { --rc: var(--legendary); } .beq.r-mythic { --rc: var(--mythic); }
+  .beqart .hart { width: 96px; --hs: 96px; } .beqtxt { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .beqtxt > small { color: var(--muted); font-size: 12px; } .beqtxt b { font-size: 20px; }
+  .beqmeta { font-size: 13px; color: #dfe6ff; } .beqpts { color: #5dffb0; font-weight: 800; } .beqtxt .hxp { margin-top: 4px; max-width: 320px; }
+  .beqbtns { display: flex; flex-direction: column; gap: 8px; } .beqbtns select { height: 38px; border-radius: 10px; background: #0d1a40; color: #fff; border: 1px solid var(--line); padding: 0 8px; max-width: 220px; }
+  .beq.none { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, .05); }
+  @media (max-width: 560px) { .beq { grid-template-columns: auto 1fr; } .beqbtns { grid-column: 1 / 3; flex-direction: row; } .beqbtns select { flex: 1; max-width: none; } .beqart .hart { width: 76px; --hs: 76px; } }
+  .bhow { margin: 22px 0 6px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); padding: 12px 16px; }
+  .bhow summary { cursor: pointer; font: 800 16px Inter, sans-serif; color: var(--gold2, #ffe7a3); list-style: none; } .bhow .bigsteps { margin-top: 12px; }
+  /* vault page extras */
+  .vpill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .07); font-size: 14px; margin: 2px; }
+  .vpill small { color: var(--muted); } .vpill.sp { background: rgba(63, 196, 255, .16); border: 1px solid rgba(63, 196, 255, .5); } .vpill b { color: #fff; }
+  .ctitle.cbig b { font-size: 18px; } .ctitle em { font-style: normal; color: #9fb0e0; }
+  .cpct { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; margin: 6px 0 10px; } .cpct i { display: block; height: 100%; background: linear-gradient(90deg, #f0a51c, #ffd24a); border-radius: 99px; }
+  .cundis { display: block; margin: 4px 0 6px; font-size: 13px; }
+  .vsortl { display: inline-flex; align-items: center; gap: 8px; font: 700 14px Inter, sans-serif; margin-top: 8px; } .vsortl select { height: 36px; border-radius: 10px; background: #0d1a40; color: #fff; border: 1px solid var(--line); padding: 0 8px; }
+  .card .qty.dup { top: 8px; right: 8px; padding: 3px 10px; border-radius: 999px; background: linear-gradient(180deg, #ffe08a, #f0a51c); color: #2a1a00; font: 900 15px Inter, sans-serif; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); }
+  .supsafe { font-size: 13px; color: #ffe1bd; background: rgba(255, 154, 46, .1); border: 1px solid rgba(255, 154, 46, .35); padding: 8px 12px; border-radius: 10px; margin: 4px 0 10px; } #supcat { width: 100%; height: 44px; border-radius: 12px; background: #0d1a40; color: #fff; border: 1px solid var(--line); padding: 0 10px; font-size: 15px; }
+  #vmeta, #vvalue { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; } .vpill { max-width: 100%; flex-wrap: wrap; justify-content: center; text-align: center; } @media (max-width: 560px) { .vpill { font-size: 13px; padding: 6px 12px; } }
+  @media (max-width: 900px) { #topnav .tn-in .nfind { flex: 1 1 0; min-width: 0; max-width: none; } #topnav .nme .avbtn #navname { display: none; } }
 
 </style>
 </head>
@@ -2458,23 +2520,7 @@
   </section>
 
   <section id="battle" class="hidden acct">
-    <div class="intro">
-      <div class="in-kick">&#9876;&#65039; The beach arena &#9876;&#65039;</div>
-      <h1 class="in-title"><small>Welcome to</small>Hero Battles</h1>
-      <p class="in-sub">Pick your hero, read the matchup, and take them to the beach. Every fight is worked out on the server, so it's always fair.</p>
-      <div class="trio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
-      </div>
-    </div>
-    <h2 class="sechead">How it works</h2>
-    <div class="bigsteps">
-      <div class="bstep"><i>1</i><div class="bi">&#128722;</div><b>Get a hero</b><span>Sell vault prizes for Tydraters, then buy a hero in the Hero Shop.</span></div>
-      <div class="bstep"><i>2</i><div class="bi">&#11088;</div><b>Level up</b><span>Every fight gives XP. Each level gives 1 upgrade point. Level 15 is the max.</span></div>
-      <div class="bstep"><i>3</i><div class="bi">&#127919;</div><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. It unlocks every battle.</span></div>
-      <div class="bstep"><i>4</i><div class="bi">&#127942;</div><b>Battle</b><span>Fight the computer in Tide Trials, or other players in Friendly and Wager Battles.</span></div>
-    </div>
+    <div class="bahead"><h1 class="ah">&#9876;&#65039; Battle Arena</h1><div class="bequip" id="bequip"></div></div>
     <h2 class="sechead">Pick a battle mode</h2>
     <div class="bmodes">
       <div class="bmlist" id="bmlist">
@@ -2485,6 +2531,14 @@
       </div>
       <div class="bminfo" id="bminfo"></div>
     </div>
+    <details class="bhow"><summary>&#10067; How to play</summary>
+    <div class="bigsteps">
+      <div class="bstep"><i>1</i><div class="bi">&#128722;</div><b>Get a hero</b><span>Sell vault prizes for Tydraters, then buy a hero in the Hero Shop.</span></div>
+      <div class="bstep"><i>2</i><div class="bi">&#11088;</div><b>Level up</b><span>Every fight gives XP. Each level gives 1 upgrade point. Level 15 is the max.</span></div>
+      <div class="bstep"><i>3</i><div class="bi">&#127919;</div><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. It unlocks every battle.</span></div>
+      <div class="bstep"><i>4</i><div class="bi">&#127942;</div><b>Battle</b><span>Fight the computer in Tide Trials, or other players in Friendly and Wager Battles.</span></div>
+    </div>
+    </details>
   </section>
 
   <section id="support" class="hidden acct support">
@@ -2493,8 +2547,15 @@
       <p class="anote">Something wrong with your vault, a purchase, a trade or your heroes? Tell us here and Tydration will get back to you by email.</p>
       <form id="supform" novalidate>
         <label class="fl">Your email<input id="supemail" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" required></label>
-        <label class="fl">Subject<input id="supsubj" maxlength="120" placeholder="e.g. My vault didn't open" required></label>
-        <label class="fl">What happened?<textarea id="supbody" maxlength="4000" placeholder="Tell us what happened, and your TikTok name if it's about your vault." required></textarea></label>
+        <label class="fl">What is it about?<select id="supcat">
+          <option value="Purchases">&#128176; A purchase (vaults or skips)</option><option value="Missing rewards">&#127873; Missing rewards or prizes</option>
+          <option value="Account access">&#128272; Signing in or my account</option><option value="Trading">&#8644; A trade</option>
+          <option value="Battle issues">&#9876;&#65039; Battles and heroes</option><option value="Technical bug">&#128027; Something is broken</option><option value="Other">&#128172; Something else</option></select></label>
+        <label class="fl">Your website username <small>(so we can find your account)</small><input id="supuser" maxlength="60" autocomplete="username" placeholder="e.g. Tyler_T"></label>
+        <label class="fl">Order or receipt number <small>(optional, from your Stripe receipt email)</small><input id="supref" maxlength="80" placeholder="e.g. 1234-5678"></label>
+        <p class="supsafe">&#128274; Never send card numbers, bank details or passwords. We will never ask for them.</p>
+        <label class="fl">Subject<input id="supsubj" maxlength="100" placeholder="e.g. My vault didn't open" required></label>
+        <label class="fl">What happened?<textarea id="supbody" maxlength="3800" placeholder="Tell us what happened, and your TikTok name if it's about your vault." required></textarea></label>
         <div class="aerr" id="superr" role="alert"></div>
         <button class="btn-gold wide" id="supsend" type="submit">Send</button>
       </form>
@@ -6579,9 +6640,8 @@ async function homePeek(idx, list) {
   const ids = (list || HOME_TRIO).filter(id => HMAP[id]); if (!ids.length) return openHeroes(true, "shop");
   idx = ((idx % ids.length) + ids.length) % ids.length;
   const h = HMAP[ids[idx]], s = heroStats(h, {}), cap = H_CAP[h.rarity], pr = heroPrice(h), own = MYH.find(x => x.hero_id === h.id);
-  const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) + "</div><p>" + esc(h.style || "") +
-    '<br>Ultimate: <b style="color:var(--foam)">' + esc(h.move || "") + "</b>" + (typeof fxDescribe === "function" && fxDescribe(h.id) ? " <small>(" + esc(fxDescribe(h.id)) + ")</small>" : "") + "<br>Levels up to <b style=\"color:#fff\">" + cap + "</b> (" + (cap - 1) + " upgrade points)</p></div></div>" +
-    '<p class="hdesc">' + esc(heroAbout(h)) + "</p>" + heroCaps(h) +
+  const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) + "</div><p>Levels up to <b style=\"color:#fff\">" + cap + "</b> (" + (cap - 1) + " upgrade points)</p></div></div>" +
+    heroCaps(h) +
     elDetail(h.element) + '<div class="hdmid"><div>' + statRows(h, null, false) + '</div><div>' + radar(s) + "</div></div>" +
     '<div class="hdacts">' + (own ? '<button class="btn-ghost" id="hpmine" type="button">&#9876;&#65039; You own this hero</button>' : '<button class="btn-gold" id="hpbuy" type="button">&#128167; Buy for ' + hNum(pr.p) + "</button>") + "</div>" +
     '<div class="hdnav"><button type="button" class="hdarrow" id="hdprev" aria-label="Previous hero">&#9664;</button><span class="hddots">' + ids.map((_, i) => '<i class="' + (i === idx ? "on" : "") + '"></i>').join("") + '</span><button type="button" class="hdarrow" id="hdnext" aria-label="Next hero">&#9654;</button></div>' +
@@ -6618,9 +6678,9 @@ async function openHeroCard(uhId, readOnly, row) {
   const u = row || myHero(uhId); if (!u) return; const h = HMAP[u.hero_id]; if (!h) return;
   const mine = !readOnly && ME && u.user_id === ME.id, cap = H_CAP[h.rarity], f = freePts(u), maxed = u.level >= cap;
   const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div class="hmeta" style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) +
-    '</div><p><b style="color:#fff">Level ' + u.level + "</b> of " + cap + " &middot; " + u.wins + " wins, " + u.losses + " losses<br>" + esc(h.style || "") + " &middot; Ultimate: <b style=\"color:var(--foam)\">" + esc(h.move || "Special") + "</b></p>" +
+    '</div><p><b style="color:#fff">Level ' + u.level + "</b> of " + cap + " &middot; " + u.wins + " wins, " + u.losses + " losses</p>" +
     '<div class="hxp" style="margin-top:8px"><i style="width:' + (maxed ? 100 : Math.round(100 * u.xp / hXpNeed(u.level))) + '%"></i></div><div class="hcapline">' + (maxed ? "Max level reached" : u.xp + " / " + hXpNeed(u.level) + " XP to level " + (u.level + 1)) + "</div></div></div>" +
-    '<p class="hdesc">' + esc(heroAbout(h)) + "</p>" + elDetail(h.element) + '<div class="hdmid"><div>' + (mine ? '<div class="hfree" id="hfree">' + (f ? "<b>" + f + "</b> upgrade point" + (f > 1 ? "s" : "") + " to spend. Tap + to add one." : "Win or lose in Tide Trials to earn XP. Every level gives 1 upgrade point.") + "</div>" : "") +
+    heroCaps(h) + elDetail(h.element) + '<div class="hdmid"><div>' + (mine ? '<div class="hfree" id="hfree">' + (f ? "<b>" + f + "</b> upgrade point" + (f > 1 ? "s" : "") + " to spend. Tap + to add one." : "Win or lose in Tide Trials to earn XP. Every level gives 1 upgrade point.") + "</div>" : "") +
     '<div id="hstats">' + statRows(h, u, mine) + '</div></div><div id="hrad">' + radar(heroStats(h, u), heroStats(h, {})) + "</div></div>" +
     '<div class="hcapline">Dashed line = where ' + esc(h.name) + ' started. Hero power: <b style="color:#fff" id="hpw">' + hNum(heroPower(heroStats(h, u))) + "</b></div>" +
     (mine ? '<div class="hdacts"><button class="btn-gold" id="hdtrain" type="button">&#9876;&#65039; Train ' + esc(h.name) + '</button></div><div class="hlist" style="margin-top:14px"><h4>Recent battles</h4><div id="hdhist"><div class="empty">Loading&hellip;</div></div></div>' : ""), "r-" + h.rarity);
@@ -6696,9 +6756,8 @@ function renderShop() {
 function shopPeek(h) {                                 // a closer look at a hero before buying
   const own = MYH.find(x => x.hero_id === h.id); if (own) return openHeroCard(own.id);
   const s = heroStats(h, {}), cap = H_CAP[h.rarity], pr = heroPrice(h);
-  const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) + "</div><p>" + esc(h.style || "") +
-    '<br>Ultimate: <b style="color:var(--foam)">' + esc(h.move || "") + "</b>" + (typeof fxDescribe === "function" && fxDescribe(h.id) ? " <small>(" + esc(fxDescribe(h.id)) + ")</small>" : "") + "<br>Levels up to <b style=\"color:#fff\">" + cap + "</b> (" + (cap - 1) + " upgrade points)</p></div></div>" +
-    '<p class="hdesc">' + esc(heroAbout(h)) + "</p>" + heroCaps(h) +
+  const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) + "</div><p>Levels up to <b style=\"color:#fff\">" + cap + "</b> (" + (cap - 1) + " upgrade points)</p></div></div>" +
+    heroCaps(h) +
     elDetail(h.element) + '<div class="hdmid"><div>' + statRows(h, null, false) + '</div><div>' + radar(s) + "</div></div>" +
     '<div class="hdacts"><button class="btn-gold" id="hpbuy" type="button">&#128167; Buy for ' + hNum(pr.p) + "</button></div>", "r-" + h.rarity);
   w.querySelector("#hpbuy").onclick = () => buyHero(h);
@@ -6903,7 +6962,7 @@ async function closeArena() {
     ARENA.asking = true; const run = ARENA;
     const ok = await askBox({ title: "Leave the fight?", html: "It counts as a <b>loss</b>, but you keep the XP for the time you fought. It still counts as one of your 5 fights.", yes: "Leave", no: "Keep fighting" });
     run.asking = false; if (!ok || ARENA !== run) return;
-    if (!run.practice) try { const { data } = await sb.rpc("fight_leave", { p_id: run.id }); if (data && data.xp) toast("You left the fight: +" + data.xp + " XP"); } catch (e) {}
+    if (!run.practice) try { const { data } = await sb.rpc("fight_leave", { p_id: run.id }); if (data && data.xp) XPNEXT = { uh: run.u && run.u.id, hero: run.me.hero, before: run.before, xp: +data.xp, left: true }; } catch (e) {}
   }
   if (typeof PZ !== "undefined" && PZ.open) pauseToggle(false);
   if (ARENA) { ARENA.stop = true; ARENA.timers.forEach(clearTimeout); if (ARENA.v) ARENA.v.destroy(); ARENA = null; }
@@ -7020,7 +7079,7 @@ route = function () {
   const q = new URLSearchParams(location.search).get("heroes");
   if (q) return openHeroes(false, ["shop", "train", "mine"].includes(q) ? q : "mine");
   const sp = new URLSearchParams(location.search);
-  if (sp.get("battle")) return openBattle(false);
+  if (sp.get("battle")) { const v = sp.get("battle"); if (BMODES[v]) { BMODE = v; BHOME = false; } else BHOME = true; return openBattle(false, !BHOME); }
   if (sp.get("support")) return openSupport(false);
   return _routeH();
 };
@@ -7053,7 +7112,7 @@ function siteGo(g) {
   if (g === "tradeup") return openTradeUp();
   if (g === "gifts") return $("allbtn").click();
   if (g === "how") return $("howbtn").click();
-  if (g === "battle") { BMODE = typeof TUT !== "undefined" && TUT.done === false ? "practice" : "train"; openBattle(true); window.scrollTo(0, 0); return; }   // Battle home always starts fresh
+  if (g === "battle") { BMODE = typeof TUT !== "undefined" && TUT.done === false ? "practice" : "train"; BHOME = true; openBattle(true); window.scrollTo(0, 0); return; }   // Battle home always starts fresh
   if (g === "hshop") return openHeroes(true, "shop");
   if (g === "hmine") return openHeroes(true, "mine");
   if (g === "htrain") return openHeroes(true, "train");
@@ -7101,27 +7160,33 @@ function renderBMode() {
   box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
   if ($("bmgo")) $("bmgo").onclick = () => openHeroes(true, m.btn[1]);
 }
-document.querySelectorAll(".bmode").forEach(b => b.onclick = () => { BMODE = b.dataset.m; renderBMode(); if (innerWidth < 760) $("bminfo").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
-function openBattle(push) { show("battle"); if (push) go({ battle: 1 }); renderBMode(); }
+document.querySelectorAll(".bmode").forEach(b => b.onclick = () => { BMODE = b.dataset.m; BHOME = false; go({ battle: BMODE }); renderBMode(); if (innerWidth < 760) $("bminfo").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+// every battle mode has its own link: ?battle=practice / train / friendly / wager (refresh keeps it, and you can share it)
+let BHOME = true;
+function openBattle(push, focus) { show("battle"); if (push) go({ battle: BHOME ? "home" : BMODE }); renderBMode(); docTitle();
+  if (focus) setTimeout(() => { const t = document.querySelector(".bmodes") || $("bminfo"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120); }
 
 /* ================= SUPPORT ================= */
 function openSupport(push) {
   show("support"); if (push) go({ support: 1 });
   $("supform").classList.remove("hidden"); $("supok").classList.add("hidden"); $("superr").textContent = "";
   if (ME && ME.email && !$("supemail").value) $("supemail").value = ME.email;
+  if (ME && ME.username && !$("supuser").value) $("supuser").value = ME.username;
 }
 $("supform").onsubmit = async e => {
   e.preventDefault();
-  const em = $("supemail").value.trim(), su = $("supsubj").value.trim(), bo = $("supbody").value.trim();
+  const em = $("supemail").value.trim(), su0 = $("supsubj").value.trim(), bo0 = $("supbody").value.trim(), cat = $("supcat").value, usr = $("supuser").value.trim(), ref = $("supref").value.trim();
+  if (/(?:\d[ -]?){13,19}/.test(ref + " " + bo0)) { $("superr").textContent = "That looks like a card number. Please remove it: we never need card details."; return; }
+  const su = ("[" + cat + "] " + su0).slice(0, 120), bo = bo0 + "\n\n---\nUsername: " + (usr || (ME && ME.username) || "(not given)") + (ref ? "\nReceipt / order reference: " + ref : "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { $("superr").textContent = "Please type a real email so we can reply."; return; }
-  if (su.length < 3) { $("superr").textContent = "Please add a short subject."; return; }
-  if (bo.length < 10) { $("superr").textContent = "Please tell us a bit more about what happened."; return; }
+  if (su0.length < 3) { $("superr").textContent = "Please add a short subject."; return; }
+  if (bo0.length < 10) { $("superr").textContent = "Please tell us a bit more about what happened."; return; }
   if (!sb) { $("superr").textContent = "Support isn't available right now. Please try again later."; return; }
   $("supsend").disabled = true; $("superr").textContent = "";
   const { data, error } = await sb.rpc("submit_support", { p_email: em, p_subject: su, p_body: bo });
   $("supsend").disabled = false;
   if (error || !data || !data.ok) { $("superr").textContent = error ? nice(error) : (data && data.reason) || "Couldn't send that. Please try again."; return; }
-  $("supform").classList.add("hidden"); $("supok").classList.remove("hidden"); $("supsubj").value = ""; $("supbody").value = "";
+  $("supform").classList.add("hidden"); $("supok").classList.remove("hidden"); $("supsubj").value = ""; $("supbody").value = ""; $("supref").value = "";
 };
 $("supagain").onclick = () => openSupport(false);
 
@@ -7172,7 +7237,7 @@ setTimeout(() => {                                             // only for someo
    Your hero moves the moment you press. A few times a second the website tells the server where you are standing and
    which button you pressed; the server decides everything that counts (reach, damage, stamina, the ultimate clock,
    the computer's moves, who wins, the XP) and this file shows it. Stop sending and the fight simply waits. */
-const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 16, F_COST = 26;
+const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 15, F_COST = 25, F_STM = 105;   // same numbers as the server
 const fWalk = st => st.walk ? +st.walk : 2.1 * Math.min(1.5, Math.max(0.8, st.spd / 12));   // the server sends each hero's walking speed
 const KEY_DEF = { left: "KeyA", right: "KeyD", jump: "Space", attack: "KeyE", defend: "KeyQ", ultimate: "KeyF" };
 const KEY_ACTS = [["left", "Move left"], ["right", "Move right"], ["jump", "Jump"], ["attack", "Attack"], ["defend", "Defend (hold)"], ["ultimate", "Ultimate"]];
@@ -7206,7 +7271,7 @@ function paintHints() {
 function fightSep() { return 1.6; }
 function setMeters(run) {
   for (let i = 0; i < 2; i++) {
-    $("ast" + i).style.width = Math.max(0, Math.min(100, run.stm[i])) + "%";
+    $("ast" + i).style.width = Math.max(0, Math.min(100, run.stm[i] / F_STM * 100)) + "%";
     const p = 1 - Math.min(1, run.ul[i] / F_ULT); $("aul" + i).style.width = (p * 100) + "%"; $("aulb" + i).classList.toggle("full", run.ul[i] <= 0);
   }
   const ready = run.ul[0] <= 0, secs = Math.ceil(run.ul[0]), p = 1 - Math.min(1, run.ul[0] / F_ULT);
@@ -7236,7 +7301,7 @@ function openFight(d, before, u) {
   const A = $("arena"); if (ARENA) { ARENA.stop = true; ARENA.timers.forEach(clearTimeout); if (ARENA.v) ARENA.v.destroy(); }
   const s0 = d.state || {};
   const run = ARENA = { stop: false, timers: [], id: d.id, me: d.me, opp: d.opp, st: { round: 0 }, max: [d.me.stats.hp, d.opp.stats.hp], before, u, over: false, live: false, paused: false, v: null, act: [null, null], n: [0, 0],
-    px: s0.px != null ? +s0.px : -1.1, ex: s0.ex != null ? +s0.ex : 1.1, exs: s0.ex != null ? +s0.ex : 1.1, stm: [100, 100], ul: (s0.ul || [12, 14]).map(Number), left: 90,
+    px: s0.px != null ? +s0.px : -1.1, ex: s0.ex != null ? +s0.ex : 1.1, exs: s0.ex != null ? +s0.ex : 1.1, stm: [F_STM, F_STM], ul: (s0.ul || [12, 14]).map(Number), left: 90,
     blk: false, cd: 0, jt: 0, jy: 0, jcd: 0, lg: [0, 0], q: [], inflight: false, dirty: false, sent: 0, errs: 0, hitAt: 0, last: 0, camW: 3.2, camX: 0, bob: 0, cam: null, prints: [], stepAcc: [0, 0], lastX: [null, null], foot: [1, 1], wasAir: false, visW: 3.2, pvp: d.pvp ? Object.assign({ seq: 0, say: null, count: null }, d.pvp) : null, oblk: false, ojt: 0 };
   const fw = ms => new Promise(r => run.timers.push(setTimeout(r, ms)));
   run.wait = fw; run.later = (ms, f) => run.timers.push(setTimeout(() => { if (!run.stop && ARENA === run) f(); }, ms));
@@ -7306,8 +7371,8 @@ function fightFrame(run, now) {
     if (run.jt > 0) { run.jt -= dt; const p = Math.min(1, Math.max(0, 1 - run.jt / 0.5)); run.jy = run.jt > 0 ? 0.55 * 4 * p * (1 - p) : 0; }
     run.jcd = Math.max(0, run.jcd - dt); run.cd = Math.max(0, run.cd - dt); run.left = Math.max(0, run.left - dt);
     run.ul[0] = Math.max(0, run.ul[0] - dt); run.ul[1] = Math.max(0, run.ul[1] - dt);
-    if (!blk) run.stm[0] = Math.min(100, run.stm[0] + (+run.me.stats.regen || 15) * dt);
-    run.stm[1] = Math.min(100, run.stm[1] + ((+run.opp.stats.regen || 15) - (run.pvp ? 0 : 1)) * dt);
+    if (!blk) run.stm[0] = Math.min(F_STM, run.stm[0] + (+run.me.stats.regen || 15) * dt);
+    run.stm[1] = Math.min(F_STM, run.stm[1] + ((+run.opp.stats.regen || 15) - (run.pvp ? 0 : 1)) * dt);
     fightPump(run);
   } else if (run.pvp && !run.live && !run.over) fightPump(run);
   if (run.ojt > 0) run.ojt = Math.max(0, run.ojt - dt);
@@ -7758,6 +7823,88 @@ function hudPress() {
     document.querySelectorAll(a === "move" ? "#khud .kmove" : '#khud [data-act="' + a + '"]').forEach(e => e.classList.toggle("press", on[a])); }
 }
 
+/* ================= after a battle: the hero's XP fills up in a big window (Tide Trials, Friendly, Wager; not Training Grounds) ================= */
+let XPNEXT = null;                                     // what to show when you leave the finished fight
+(function () {
+  const _of = openFight; openFight = function () { XPNEXT = null; return _of.apply(this, arguments); };
+  const _sr = showResult; showResult = function (run) {
+    _sr.apply(this, arguments);
+    const r = run.res; if (!r || run.practice || run.stop) return;
+    XPNEXT = { uh: run.u && run.u.id, hero: r.me && r.me.hero, before: run.before, xp: +r.xp || 0, after: { level: r.level, xp: r.xp_now }, leveled: +r.leveled || 0, cap: r.cap, mode: run.pvp ? run.pvp.mode : "train" };
+  };
+  const _ca = closeArena; closeArena = async function () {
+    const was = ARENA; await _ca.apply(this, arguments);
+    if (ARENA === was && was) return;                  // they chose to keep fighting
+    $("arena").classList.remove("shcool");
+    const x = XPNEXT; XPNEXT = null;
+    if (!x || !(x.xp > 0) || !x.before) return;
+    await heroLoad();                                  // the server's numbers, not ours
+    const u = (x.uh && myHero(x.uh)) || MYH.find(m => m.hero_id === x.hero); if (!u) return;
+    if (x.mode && x.mode !== "train" && typeof bstatLoad === "function") await bstatLoad(true);
+    xpPopup(u, x);
+  };
+})();
+function xpPopup(u, x) {
+  const h = HMAP[u.hero_id]; if (!h) return;
+  const cap = H_CAP[h.rarity] || 15, b = { level: +x.before.level || 1, xp: +x.before.xp || 0 }, a = { level: u.level, xp: u.xp };
+  const quiet = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ups = Math.max(0, a.level - b.level);
+  const w = document.createElement("div"); w.className = "xpwrap"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "XP earned");
+  w.innerHTML = '<div class="xpcard r-' + h.rarity + '"><div class="xpburst" id="xpburst"></div>' +
+    '<div class="xpart">' + heroArt(h) + "</div>" +
+    '<div class="xpname">' + esc(h.name) + '</div><div class="xprar"><span class="t-' + h.rarity + '">' + esc(H_RLAB[h.rarity]) + "</span></div>" +
+    '<div class="xpgain">+' + x.xp + " XP" + (x.left ? ' <small>(left early)</small>' : "") + "</div>" +
+    '<div class="xplv">Level <b id="xplv">' + b.level + "</b></div>" +
+    '<div class="xpbar"><i id="xpfill"><em></em></i></div><div class="xpnum" id="xpnum"></div>' +
+    '<div class="xplu" id="xplu"></div>' + xpStatLines(x.mode) +
+    '<div class="xpbtns">' + (ups ? '<button type="button" class="btn-ghost" id="xpspend">&#11088; Spend points</button>' : "") +
+    (a.level >= cap && typeof ASC_NEXT !== "undefined" && ASC_NEXT[h.rarity] ? '<button type="button" class="btn-ghost" id="xpasc">&#11014;&#65039; Ascend</button>' : "") +
+    '<button type="button" class="btn-gold" id="xpgo">Continue</button></div><small class="xpskip" id="xpskip">Tap to skip</small></div>';
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add("open"));
+  const fill = w.querySelector("#xpfill"), num = w.querySelector("#xpnum"), lv = w.querySelector("#xplv"), lu = w.querySelector("#xplu");
+  const paint = (L, v) => { const need = hXpNeed(L); const max = L >= cap;
+    fill.style.width = (max ? 100 : Math.min(100, 100 * v / need)) + "%"; num.innerHTML = max ? "<b>MAX LEVEL</b>" : "<b>" + Math.round(v) + "</b> / " + need + " XP"; lv.textContent = L; };
+  const showUp = (L, n) => { lu.innerHTML = "&#11088; LEVEL UP! &middot; Level " + L + (n ? ' <span class="xppts">+' + n + " upgrade point" + (n > 1 ? "s" : "") + "</span>" : ""); lu.classList.remove("pop"); void lu.offsetWidth; lu.classList.add("pop"); };
+  const burst = () => { const z = w.querySelector("#xpburst"); if (quiet || !z) return; z.innerHTML = ""; for (let i = 0; i < 26; i++) { const s = document.createElement("i"), ang = Math.random() * 6.283, d = 60 + Math.random() * 110;
+      s.style.setProperty("--dx", (Math.cos(ang) * d).toFixed(0) + "px"); s.style.setProperty("--dy", (Math.sin(ang) * d).toFixed(0) + "px"); s.style.animationDelay = (Math.random() * .12).toFixed(2) + "s"; z.appendChild(s); } };
+  // the path the bar takes: fill to the top of every level you passed, then the rest of the new level
+  const segs = []; for (let L = b.level; L < a.level && L < cap; L++) segs.push({ L, from: L === b.level ? b.xp : 0, to: hXpNeed(L), up: true });
+  if (a.level < cap) segs.push({ L: a.level, from: a.level === b.level ? b.xp : 0, to: a.xp, up: false }); else if (!segs.length) segs.push({ L: cap, from: 0, to: 0, up: false, max: true });
+  const total = segs.reduce((s, g) => s + Math.max(0, g.to - g.from), 0) || 1;
+  let done = false, raf = 0, timer = 0, blip = 0;
+  const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(timer); paint(a.level, a.xp); if (ups) showUp(a.level, ups); w.querySelector("#xpskip").style.visibility = "hidden"; };
+  const tick = pitch => { if (AMUTE || quiet) return; const c = ac(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = "triangle"; o.frequency.value = 620 + pitch * 520; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * (typeof SFXVOL !== "undefined" ? SFXVOL : 1) + 0.0001, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + .09);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .1); };
+  const run = (i, gained) => {
+    if (done) return; if (i >= segs.length) return finish();
+    const g = segs[i], len = Math.max(0, g.to - g.from), ms = Math.max(220, 1500 * len / total), t0 = performance.now();
+    const step = now => { if (done) return; const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 2), v = g.from + len * e; paint(g.L, v);
+      if (now - blip > 85 && k < 1) { blip = now; tick((gained + len * e) / total); }
+      if (k < 1) { raf = requestAnimationFrame(step); return; }
+      if (g.up) { paint(g.L, g.to); burst(); heroSound("level"); showUp(g.L + 1, 1); timer = setTimeout(() => { paint(g.L + 1, 0); run(i + 1, gained + len); }, 750); }
+      else run(i + 1, gained + len); };
+    raf = requestAnimationFrame(step); };
+  paint(b.level, b.xp);
+  if (quiet) finish(); else timer = setTimeout(() => run(0, 0), 350);
+  const close = () => { finish(); w.classList.remove("open"); setTimeout(() => w.remove(), 250); document.removeEventListener("keydown", key, true); };
+  const key = e => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); if (!done) finish(); else close(); } };
+  document.addEventListener("keydown", key, true);
+  w.addEventListener("click", e => { if (e.target.closest("button")) return; if (!done) finish(); });
+  w.querySelector("#xpgo").onclick = close;
+  if (w.querySelector("#xpspend")) w.querySelector("#xpspend").onclick = () => { close(); openHeroCard(u.id); };
+  if (w.querySelector("#xpasc")) w.querySelector("#xpasc").onclick = () => { close(); openAscend(u.id); };
+}
+
+// under the XP bar: where you stand on the daily rewards and rests (real numbers from the server)
+function xpStatLines(mode) {
+  const L = [], b = typeof BSTAT !== "undefined" ? BSTAT : null, s = typeof TRAIN !== "undefined" ? TRAIN.s : null;
+  if (mode === "friendly" && b) L.push("&#127873; " + b.friendly_wins + " / 5 friendly wins toward a free vault" + (b.friendly_vaults >= b.friendly_vaults_max ? " (daily free vaults used up)" : ""));
+  if ((mode === "friendly" || mode === "wager") && b) L.push("&#11088; " + Math.max(0, b.xp_battles_max - b.xp_battles) + " player battles left today that give XP");
+  if (s && typeof trainFree === "function") { const fr = trainFree(); L.push(fr > 0 ? "&#9876;&#65039; " + fr + " fight" + (fr === 1 ? "" : "s") + " before a rest" : "&#9203; Your heroes are resting now"); }
+  return L.length ? '<div class="xpstat">' + L.map(t => "<div>" + t + "</div>").join("") + "</div>" : "";
+}
+
 
 /* ================= a Back button and quick links on every page (except Home) ================= */
 (function () {
@@ -7986,20 +8133,43 @@ function voxStop() {
 /* a free random Common hero the first time you open Hero Battles (the server makes sure it's once per account) */
 async function starterHero() {
   if (!ME || !sb) return; const k = "tyd_starter_" + ME.id;
-  try { if (localStorage.getItem(k)) return; } catch (e) {}
+  try { if (localStorage.getItem(k) && localStorage.getItem("tyd_starter_seen_" + ME.id)) return; } catch (e) {}
   try {
     const { data } = await sb.rpc("claim_starter_hero"); if (!data) return;
     if (data.ok || data.already) { try { localStorage.setItem(k, "1"); } catch (e) {} }
-    if (!data.ok) return;
-    await heroLoad(); const h = HMAP[data.hero]; if (data.id) HTRAIN.uh = data.id;
+    if (!data.ok && !(data.already && data.hero)) return;
+    // the server decides once per account; each device shows the news once (so your PC also hears about the hero your phone got)
+    const seen = "tyd_starter_seen_" + ME.id; try { if (localStorage.getItem(seen)) return; localStorage.setItem(seen, "1"); } catch (e) {}
+    await heroLoad(true); const h = HMAP[data.hero]; if (data.id) HTRAIN.uh = data.id;
+    if (!$("heroes").classList.contains("hidden")) heroRender();
     if (typeof renderBMode === "function" && !$("battle").classList.contains("hidden")) renderBMode();
     const ok = await askBox({ top: true, title: "\uD83C\uDF81 You received a free hero!", yes: "\uD83C\uDFAF Start training", no: "Later",
       html: (h ? '<div class="starterpic">' + heroArt(h) + "</div>" : "") + "<b>" + esc(data.name || "A new hero") + "</b> is yours to train with." +
-        "<br><small>Every new fighter gets one random Common hero.</small>" });
+        "<br><small>" + (data.ok ? "Every new fighter gets one random Common hero." : "It's saved to your account, so it's in My Heroes on every device you sign in on.") + "</small>" });
     if (ok) { const t = typeof TUT !== "undefined" && TUT.done === false; BMODE = "practice"; openPractice(data.id, t); }
   } catch (e) {}
 }
 (function () { const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); starterHero(); return r; }; })();
+
+/* coming back to the site (another tab, your phone woke up, the PC after a while): reload your heroes from the server so every device matches */
+(function () { let last = 0;
+  const fresh = () => { if (!ME || document.hidden || Date.now() - last < 15000 || (typeof ARENA !== "undefined" && ARENA && !ARENA.over)) return; last = Date.now();
+    heroLoad().then(() => { if (!$("heroes").classList.contains("hidden")) heroRender(); if (CUR && !$("result").classList.contains("hidden") && typeof acctIsMine === "function" && acctIsMine(CUR)) renderOwner(CUR); }).catch(() => {}); };
+  document.addEventListener("visibilitychange", fresh); window.addEventListener("focus", fresh); })();
+/* the browser tab says where you are: "Hero Shop | TYdration Vault" */
+function docTitle() {
+  const vis = id => { const e = $(id); return e && !e.classList.contains("hidden"); };
+  let t = "";
+  if (vis("heroes")) t = HTAB === "shop" ? "Hero Shop" : HTAB === "train" ? "Tide Trials" : "My Heroes";
+  else if (vis("battle")) t = BHOME ? "Battle Arena" : (BMODES[BMODE] || {}).t || "Battle Arena";
+  else if (vis("store")) t = typeof STORE_MODE !== "undefined" && STORE_MODE === "skips" ? "Training Skips" : "Vault Shop";
+  else if (vis("result")) t = CUR && typeof acctIsMine === "function" && acctIsMine(CUR) ? "My Collection" : CUR ? (CUR.name || "Vault") + "'s Vault" : "Vault";
+  else if (vis("catalog")) t = "All Vault Gifts"; else if (vis("howto")) t = "How Vaults Work"; else if (vis("mine")) t = "My Account"; else if (vis("inbox") || vis("thread")) t = "Messages";
+  else if (vis("support")) t = "Support"; else if (vis("terms")) t = "Terms of Use"; else if (vis("avatared")) t = "Edit Avatar";
+  document.title = (t ? t + " | " : "") + "TYdration Vault";
+}
+(function () { const _sh = show; show = function () { const r = _sh.apply(this, arguments); setTimeout(docTitle, 0); return r; };
+  const _oh = openHeroes; openHeroes = function () { const r = _oh.apply(this, arguments); setTimeout(docTitle, 0); return r; }; })();
 
 
 /* ================= PLAYER AGAINST PLAYER: Friendly and Wager battles =================
@@ -8232,13 +8402,13 @@ function pvpGone(run, sec) {
 
 /* ================= TRAINING COOLDOWN: 5 fights, then a 5-minute cooldown. Skips (bought in the store) end it right away ================= */
 const TRAIN = { s: null, at: 0, timer: 0 };
-const TRAIN_PACKS = [{ id: 4, n: 3, cents: 149 }, { id: 5, n: 7, cents: 299 }, { id: 1, n: 15, cents: 599 }, { id: 2, n: 40, cents: 1299, tag: "Popular" }, { id: 3, n: 100, cents: 2499 }, { id: 6, n: 250, cents: 4999, tag: "Best value" }];   // same as the checkout
+const TRAIN_PACKS = [{ id: 4, n: 3, cents: 149 }, { id: 5, n: 8, cents: 299 }, { id: 1, n: 15, cents: 599 }, { id: 2, n: 40, cents: 1299, tag: "Popular" }, { id: 3, n: 100, cents: 2499 }, { id: 6, n: 250, cents: 4999, tag: "Best value" }];   // same as the checkout
 const SKIP_COST = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 8 };                                                                 // same as the server
 function trainSet(d) { if (!d || d.free == null) return; if (d.skip_cost == null) d.skip_cost = null; TRAIN.s = d; TRAIN.at = Date.now(); trainPaint(); }
 function trainWait() { const s = TRAIN.s; return s && s.wait ? Math.max(0, s.wait - (Date.now() - TRAIN.at) / 1000) : 0; }
 function trainFree() { const s = TRAIN.s; if (!s) return 0; return s.free > 0 ? s.free : (s.wait && trainWait() <= 0 ? s.max : 0); }
 function trainOut() { const s = TRAIN.s; return !!s && trainFree() <= 0; }
-function trainHero() { const u = typeof myHero === "function" ? myHero(HTRAIN.uh) : null; return u ? HMAP[u.hero_id] : null; }
+function trainHero() { const u = typeof myHero === "function" ? (myHero(HTRAIN.uh) || (typeof MYH !== "undefined" && MYH.slice().sort((a, b) => b.level - a.level)[0])) : null; return u ? HMAP[u.hero_id] : null; }
 function trainCost() { if (TRAIN.s && TRAIN.s.skip_cost != null) return TRAIN.s.skip_cost; const h = trainHero(); return SKIP_COST[(h && h.rarity) || "common"] || 1; }   // the server says how many (less if you only need to top up a skip)
 function trainAuto() { try { return localStorage.getItem("tyd_autoskip") === "1"; } catch (e) { return false; } }
 function trainClock(sec) { sec = Math.ceil(sec); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
@@ -8306,9 +8476,12 @@ function trainShopHTML() {
   const s = TRAIN.s;
   return '<div class="acard tshop" id="trainshop"><h2 class="ah center">&#9193; Training Skips</h2>' +
     '<p class="anote center">After every 5 Tide Trials fights your heroes rest for 5 minutes. A skip ends the rest right away. Common heroes need 1 skip, Uncommon 2, Rare 3, Epic 4, Legendary 5, Mythic 8. Skips never expire.</p>' +
-    (s ? '<div class="anote center">You have <b>' + (s.bought || 0) + "</b> skip" + (s.bought === 1 ? "" : "s") + "</div>" : "") +
+    (s ? '<div class="tbal">&#9193; You have <b>' + (s.bought || 0) + "</b> skip" + (s.bought === 1 ? "" : "s") + "</div>" : "") +
+    (trainHero() ? '<div class="anote center">For <b>' + esc(trainHero().name) + "</b> (" + H_RLAB[trainHero().rarity] + "), one rest takes <b>" + trainCost() + "</b> skip" + (trainCost() > 1 ? "s" : "") + ".</div>" : "") +
+    '<p class="anote center tfree">&#9203; Don\'t want to pay? Every rest also ends by itself after <b>5 minutes</b>, for free.</p>' +
     '<div class="packs tpacks">' + TRAIN_PACKS.map((k, i) => '<button type="button" class="pack tpack pk-' + PACK_TIERS[i] + '" data-tp="' + k.id + '">' + (k.tag ? '<span class="ttag">' + k.tag + "</span>" : "") +
-      "<b>" + k.n + ' skips</b><span class="pp">' + money(k.cents / 100) + "</span><small>" + Math.round(k.cents / k.n) + "&cent; a skip</small></button>").join("") + "</div>" +
+      "<b>" + k.n + ' skips</b><span class="pp">' + money(k.cents / 100) + "</span><small>" + Math.round(k.cents / k.n) + "&cent; a skip</small>" +
+      (trainHero() ? '<small class="trests">= ' + Math.floor(k.n / trainCost()) + " rest" + (Math.floor(k.n / trainCost()) === 1 ? "" : "s") + " skipped</small>" : "") + "</button>").join("") + "</div>" +
     '<p class="sfine">Skips are added to your account when your payment goes through. They work for every hero you own and never expire. Skips are virtual, have no cash value and can\'t be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian\'s permission. By buying you agree to the <button type="button" class="linkbtn" onclick="siteGo(\'terms\')">Terms of Use</button>. Not affiliated with TikTok.</p></div>';
 }
 function trainShopWire() {
@@ -8385,7 +8558,7 @@ openHeroCard = async function (uhId, readOnly, row) {
     HTRAIN.uh = u.id; closeHeroModal();
     if (a === "trials") return openHeroes(true, "train");
     if (a === "practice") return openPractice(u.id, typeof TUT !== "undefined" && TUT.done === false);
-    if (a === "friendly" || a === "wager") { if (typeof tutGate === "function" && tutGate()) return; BMODE = a; openBattle(true); setTimeout(() => { const s = document.querySelector("#bminfo select"); if (s && [...s.options].some(o => +o.value === u.id)) { s.value = u.id; s.dispatchEvent(new Event("change", { bubbles: true })); } }, 300); return; }
+    if (a === "friendly" || a === "wager") { if (typeof tutGate === "function" && tutGate()) return; BMODE = a; BHOME = false; openBattle(true, true); setTimeout(() => { const s = document.querySelector("#bminfo select"); if (s && [...s.options].some(o => +o.value === u.id)) { s.value = u.id; s.dispatchEvent(new Event("change", { bubbles: true })); } }, 300); return; }
     if (a === "herotu") return siteGo("herotu");
     if (a === "skips") return trainShop(); });
   function ascClick() {
@@ -8461,7 +8634,7 @@ async function openPractice(uhId, tut) {
   heroAudioStart();
   openFight({ id: "practice", me: pracSide(h, u), opp: pracSide(oh, null), state: { px: -1.1, ex: 1.1, ul: [0, 99] } }, { level: u.level, xp: u.xp }, null);
   const run = ARENA; run.practice = true; run.left = Infinity; run.ul = [0, 99];
-  run.pr = { hp: [run.max[0], run.max[1]], st: [100, 100], ul: [tut ? 999 : 0, 99], t: performance.now() / 1000, pn: 0, ex: 1.1, hits: 0, best: 0, total: 0, atk: 0, ult: 0 };
+  run.pr = { hp: [run.max[0], run.max[1]], st: [F_STM, F_STM], ul: [tut ? 999 : 0, 99], t: performance.now() / 1000, pn: 0, ex: 1.1, hits: 0, best: 0, total: 0, atk: 0, ult: 0 };
   if (tut) tutStart(run);
 }
 // Training Grounds difficulty (pause menu): Easy = it never fights back, Normal = it fights back gently, Hard = it fights back hard
@@ -8493,17 +8666,17 @@ function pracAI(run, P, now, dt, lvl, ev) {
     if (now >= ai.en && now >= ai.ao && dist <= 1.25) {
       ai.k = hard && P.ul[1] <= 0 && Math.random() < .5 ? "ultimate" : "attack";
       ai.sw = now + (ai.k === "ultimate" ? .85 : hard ? .45 : .65);
-      if (ai.k === "ultimate") P.ul[1] = 16;
+      if (ai.k === "ultimate") P.ul[1] = F_ULT;
       ai.en = ai.sw + (hard ? .5 + Math.random() * .5 : 1.1 + Math.random() * .9);
       ev.push({ a: 1, t: "windup", k: ai.k, in: Math.round((ai.sw - now) * 100) / 100 });
     }
   }
-  P.ul[1] = Math.max(0, (P.ul[1] === 99 ? 16 : P.ul[1]) - dt);
+  P.ul[1] = Math.max(0, (P.ul[1] === 99 ? F_ULT : P.ul[1]) - dt);
 }
 // the "server" for practice: everything happens right here, nothing is saved, nothing can be won
 function pracTick(run, act) {
   const P = run.pr, now = performance.now() / 1000, dt = Math.min(.6, Math.max(0, now - P.t)); P.t = now;
-  P.st[0] = Math.min(100, P.st[0] + (run.blk ? 0 : run.me.stats.regen) * dt); P.ul[0] = Math.max(0, P.ul[0] - dt);
+  P.st[0] = Math.min(F_STM, P.st[0] + (run.blk ? 0 : run.me.stats.regen) * dt); P.ul[0] = Math.max(0, P.ul[0] - dt);
   const ev = [], A = run.me.stats, B = run.opp.stats, dist = Math.abs(run.px - P.ex);
   if (act === "attack" || act === "ultimate") {
     if (now < P.pn) ev.push({ a: 0, t: "no", why: "cooldown" });
@@ -8524,7 +8697,7 @@ function pracTick(run, act) {
   const lvl = run.tut ? "easy" : pracDiff();
   if (lvl === "easy") { if (Math.abs(P.ex - 1.1) > .01 && now > P.pn + 1.2) P.ex += Math.sign(1.1 - P.ex) * Math.min(Math.abs(1.1 - P.ex), 1.2 * dt); }  // drifts back to its spot
   else pracAI(run, P, now, dt, lvl, ev);
-  return { ok: true, events: ev, done: false, hp: [P.hp[0], P.hp[1]], st: [Math.round(P.st[0] * 10) / 10, 100], ul: [P.ul[0], 99], ex: P.ex, px: run.px, left: 9999, stun: [0, 0], slow: [0, 0], dot: [0, 0] };
+  return { ok: true, events: ev, done: false, hp: [P.hp[0], P.hp[1]], st: [Math.round(P.st[0] * 10) / 10, F_STM], ul: [P.ul[0], 99], ex: P.ex, px: run.px, left: 9999, stun: [0, 0], slow: [0, 0], dot: [0, 0] };
 }
 const _fightPumpP = fightPump;
 fightPump = function (run) {
@@ -8551,8 +8724,8 @@ renderBMode = function () {
 };
 const _siteGoP = siteGo;
 siteGo = function (g) { if (g === "skips") { try { closeNav(); closeMenus(); } catch (e) {} return trainShop(); }
-  if (g === "hpractice") { try { closeNav(); closeMenus(); } catch (e) {} BMODE = "practice"; return openBattle(true); }
-  if (g === "bfriendly" || g === "bwager") { try { closeNav(); closeMenus(); } catch (e) {} BMODE = g === "bfriendly" ? "friendly" : "wager"; return openBattle(true); }
+  if (g === "hpractice") { try { closeNav(); closeMenus(); } catch (e) {} BMODE = "practice"; BHOME = false; return openBattle(true, true); }
+  if (g === "bfriendly" || g === "bwager") { try { closeNav(); closeMenus(); } catch (e) {} BMODE = g === "bfriendly" ? "friendly" : "wager"; BHOME = false; return openBattle(true, true); }
   return _siteGoP(g); };
 
 /* ---------- the battle tutorial: everyone does it once; until then the other battles stay locked ---------- */
@@ -8645,6 +8818,100 @@ $("ctabattle").onclick = async () => {
   openBattle(true);
   setTimeout(() => { const m = document.querySelector("#battle .bmodes"); if (m) m.scrollIntoView({ behavior: "smooth", block: "start" }); }, 250);
 };
+
+/* ---------- your real progress on the battle pages (from the server): rewards, daily limits and rests ---------- */
+let BSTAT = null, BSTAT_AT = 0;
+async function bstatLoad(force) {
+  if (!ME || !sb) { BSTAT = null; return null; }
+  if (!force && BSTAT && Date.now() - BSTAT_AT < 20000) return BSTAT;
+  try { const { data } = await sb.rpc("battle_status"); if (data && data.ok) { BSTAT = data; BSTAT_AT = Date.now(); } } catch (e) {}
+  return BSTAT;
+}
+function inTime(iso) { if (!iso) return ""; const s = Math.max(0, (Date.parse(iso) - Date.now()) / 1000); const h = Math.floor(s / 3600), m = Math.ceil((s % 3600) / 60); return h ? h + "h " + m + "m" : m + "m"; }
+function bstatHTML(mode) {
+  const b = BSTAT; if (!b) return "";
+  const rows = [], warn = [];
+  const s = typeof TRAIN !== "undefined" ? TRAIN.s : null, free = s && typeof trainFree === "function" ? trainFree() : null, wait = s && typeof trainWait === "function" ? trainWait() : 0;
+  if (mode === "friendly") {
+    rows.push(["&#127873;", "Wins toward a free vault", b.friendly_wins + " / 5", Math.min(1, b.friendly_wins / 5)]);
+    rows.push(["&#128197;", "Free vaults from wins today", b.friendly_vaults + " / " + b.friendly_vaults_max, b.friendly_vaults / b.friendly_vaults_max]);
+    if (b.friendly_vaults >= b.friendly_vaults_max) warn.push("You've earned all " + b.friendly_vaults_max + " free vaults from friendly wins today. Wins still give XP. The next one unlocks in <b>" + inTime(b.friendly_vaults_free_at) + "</b>.");
+  }
+  if (mode === "wager") {
+    rows.push(["&#127873;", "Free vaults from wagers today", b.wager_vaults + " / " + b.wager_vaults_max, b.wager_vaults / b.wager_vaults_max]);
+    if (b.wager_vaults >= b.wager_vaults_max) warn.push("You've earned all " + b.wager_vaults_max + " free vaults from wagers today. The next one unlocks in <b>" + inTime(b.wager_vaults_free_at) + "</b>.");
+  }
+  const xl = Math.max(0, b.xp_battles_max - b.xp_battles);
+  rows.push(["&#11088;", "Battles that still give XP today", xl + " / " + b.xp_battles_max, xl / b.xp_battles_max]);
+  if (!xl) warn.push("Player battles won't give XP right now (" + b.xp_battles_max + " a day). XP comes back in <b>" + inTime(b.xp_free_at) + "</b>. Tide Trials still give XP.");
+  if (free != null) rows.push(["&#9876;&#65039;", "Fights before a rest", free > 0 ? free + " / " + s.max : "Resting " + trainClock(wait), free > 0 ? free / s.max : 0]);
+  if (free === 0 && wait > 0) warn.push("Your heroes are resting for <b>" + trainClock(wait) + "</b>. Use a skip, or wait for free.");
+  return '<div class="bstat">' + rows.map(r => '<div class="bsr"><span class="bsi">' + r[0] + '</span><span class="bsl">' + r[1] + '</span><b>' + r[2] + '</b><i><em style="width:' + Math.round(100 * Math.max(0, Math.min(1, r[3]))) + '%"></em></i></div>').join("") +
+    '<small class="bsn">Daily limits count the last 24 hours, so each one frees up 24 hours after it was used. Same player: ' + b.wins_per_opponent + " wins and " + b.xp_per_opponent + " XP battles a day.</small></div>" +
+    warn.map(w => '<div class="bswarn">&#9888;&#65039; ' + w + "</div>").join("");
+}
+(function () {
+  const _rb = renderBMode; renderBMode = function () {
+    const r = _rb.apply(this, arguments); const m = BMODES[BMODE];
+    if (ME && m && (m.pvp || BMODE === "train")) {
+      const paint = () => { const box = $("bminfo"); if (!box || !BSTAT) return; const old = box.querySelector(".bstatwrap"); if (old) old.remove();
+        const p = box.querySelector("p"); const w = document.createElement("div"); w.className = "bstatwrap"; w.innerHTML = bstatHTML(BMODE); if (p) p.after(w); else box.prepend(w); };
+      if (BSTAT) paint(); bstatLoad().then(paint);
+      if (typeof trainLoad === "function" && typeof TRAIN !== "undefined" && !TRAIN.s) trainLoad().then(paint);
+    }
+    return r; };
+})();
+/* the Battle Arena shows the hero you're fighting with: level, XP, and quick actions */
+function bequipPaint() {
+  const box = $("bequip"); if (!box) return;
+  if (!ME) { box.innerHTML = '<button type="button" class="btn-gold" onclick="needSignIn(\'Sign in to battle\')">Sign in to battle</button>'; return; }
+  const list = (typeof MYH !== "undefined" ? MYH : []).slice().sort((a, b) => b.level - a.level);
+  if (!list.length) { box.innerHTML = '<div class="beq none"><span>You don\'t have a hero yet.</span><button type="button" class="btn-gold sm" onclick="siteGo(\'hshop\')">&#128722; Hero Shop</button></div>'; return; }
+  const u = myHero(HTRAIN.uh) || list[0], h = HMAP[u.hero_id]; if (!h) return; HTRAIN.uh = u.id;
+  const cap = H_CAP[h.rarity] || 15, max = u.level >= cap, need = hXpNeed(u.level), pts = typeof freePts === "function" ? freePts(u) : 0;
+  box.innerHTML = '<div class="beq r-' + h.rarity + '"><div class="beqart">' + heroArt(h) + '</div><div class="beqtxt"><small>Fighting with</small><b>' + esc(h.name) + "</b>" +
+    '<span class="beqmeta">' + rarTag(h.rarity) + " Level " + u.level + (max ? " &middot; MAX" : "") + (pts ? ' &middot; <span class="beqpts">+' + pts + " point" + (pts > 1 ? "s" : "") + "</span>" : "") + "</span>" +
+    '<div class="hxp"><i style="width:' + (max ? 100 : Math.round(100 * u.xp / need)) + '%"></i></div><small>' + (max ? "Max level" : u.xp + " / " + need + " XP") + "</small></div>" +
+    '<div class="beqbtns">' + (list.length > 1 ? '<select id="beqpick" aria-label="Pick your hero">' + list.map(x => '<option value="' + x.id + '"' + (x.id === u.id ? " selected" : "") + ">" + esc((HMAP[x.hero_id] || {}).name || "") + " &middot; Lv " + x.level + "</option>").join("") + "</select>" : "") +
+    '<button type="button" class="btn-ghost sm" id="beqcard">Hero details</button></div></div>';
+  if ($("beqpick")) $("beqpick").onchange = e => { HTRAIN.uh = +e.target.value; bequipPaint(); renderBMode(); };
+  $("beqcard").onclick = () => openHeroCard(u.id);
+}
+(function () { const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); bequipPaint(); if (ME) heroLoad().then(bequipPaint); return r; }; })();
+
+/* ---------- vault page: value vs spendable Tydraters, collection %, clearer duplicates, and sorting ---------- */
+let VSORT = "rar";
+function vaultExtras(p) {
+  if (!p || !$("grid")) return;
+  const { items, total } = statsOf(p), mine = typeof acctIsMine === "function" && acctIsMine(p);
+  // what the prizes are worth vs what you can spend
+  $("vvalue").innerHTML = '<span class="vpill">&#128142; Prizes worth <b>' + fmt(total) + "</b> Tydraters <small>if sold</small></span>" +
+    (mine ? ' <span class="vpill sp">&#128167; <b id="vspend">' + hNum(typeof HWAL !== "undefined" ? HWAL : 0) + "</b> Tydraters to spend</span>" : "");
+  if (mine && typeof heroLoad === "function") heroLoad().then(() => { const s = $("vspend"); if (s) s.textContent = hNum(HWAL); }).catch(() => {});
+  // collection: how much of everything you've found
+  const all = Object.keys(ITEMS).length + 1, found = items.length, pct = Math.round(100 * found / all);
+  const c = $("collect"); const t = c.querySelector(".ctitle");
+  if (t) t.outerHTML = '<div class="ctitle cbig"><b>Collection ' + pct + '%</b><span>' + found + " of " + all + " found &middot; <em>" + (all - found) + ' undiscovered</em></span></div><div class="cpct"><i style="width:' + pct + '%"></i></div>' +
+    '<button type="button" class="linkbtn cundis" onclick="openCatalog(true)">See every gift, found and undiscovered &rarr;</button>';
+  // sorting
+  let s = $("vsort");
+  if (!s) { s = document.createElement("label"); s.className = "vsortl"; s.innerHTML = 'Sort <select id="vsortsel"><option value="rar">Rarity</option><option value="val">Value</option><option value="qty">Quantity</option><option value="new">Recently found</option></select>'; s.id = "vsort"; $("vtools").appendChild(s);
+    $("vsortsel").onchange = e => { VSORT = e.target.value; vaultSort(CUR); }; }
+  $("vsortsel").value = VSORT;
+  vaultSort(p);
+}
+function vaultSort(p) {
+  const g = $("grid"); if (!g || !p) return;
+  const { items } = statsOf(p), by = {}; items.forEach(it => by[it.n] = it);
+  const last = {}; (p.items || []).forEach((r, i) => { const n = Array.isArray(r) ? r[0] : (r && r.n); if (n) last[n] = i; });
+  const cards = [...g.querySelectorAll(".card")];
+  cards.forEach(cd => { const n = cd.querySelector(".iname").textContent, it = by[n]; if (it) { cd.dataset.n = n; cd.dataset.c = it.c; cd.dataset.v = sellValueOf(it, 1); cd.dataset.r = ORDER[it.t]; cd.dataset.i = last[n] != null ? last[n] : -1; }
+    const q = cd.querySelector(".qty"); if (q && !q.classList.contains("dup")) { q.classList.add("dup"); q.textContent = "\u00d7" + (it ? it.c : q.textContent.replace(/\D/g, "")); } });
+  const f = { rar: (a, b) => a.dataset.r - b.dataset.r || b.dataset.v - a.dataset.v, val: (a, b) => b.dataset.v - a.dataset.v, qty: (a, b) => b.dataset.c - a.dataset.c || b.dataset.v - a.dataset.v, new: (a, b) => b.dataset.i - a.dataset.i }[VSORT];
+  cards.sort(f).forEach(cd => g.appendChild(cd));
+}
+(function () { const _ov = openVault; openVault = function (p) { const r = _ov.apply(this, arguments); try { vaultExtras(p); } catch (e) {} return r; }; })();
+(function () { ["openVault", "openCatalog", "openHow"].forEach(n => { const f = window[n]; if (typeof f !== "function") return; window[n] = function () { const r = f.apply(this, arguments); setTimeout(docTitle, 0); return r; }; }); })();
 
 </script>
 </body>
