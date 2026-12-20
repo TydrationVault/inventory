@@ -2375,6 +2375,111 @@
   #mimgwrap { overflow: clip; overflow-clip-margin: 0; }
   .hcname { margin-top: 26px !important; }
 
+  /* ================= UPDATE 22 ================= */
+  /* any drop-down list that is left: dark, readable, in every state */
+  select { color-scheme: dark; background-color: #0c1836; color: #eaf2ff; border: 1px solid rgba(120, 160, 255, .35); border-radius: 10px; }
+  select option, select optgroup { background: #0c1836; color: #eaf2ff; }
+  select option:checked { background: #1d3a7a; color: #fff; }
+  select:focus-visible { outline: 2px solid var(--gold, #ffd24a); outline-offset: 1px; }
+  .uopt { margin-left: 6px; font-size: 10.5px; opacity: .6; text-transform: uppercase; letter-spacing: .05em; }
+  /* --- the Battle Arena: hero carousel + four modes --- */
+  #battle .bahead { display: block; text-align: center; }
+  #battle .bahead .ah { margin-bottom: 4px; }
+  #battle .bequip { display: block; max-width: 640px; margin: 0 auto; }
+  .bcar { --rc: var(--common); position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; align-items: center; gap: 6px; padding: 10px 8px 14px; border-radius: 22px;
+    background: radial-gradient(90% 70% at 50% 100%, color-mix(in srgb, var(--rc) 26%, transparent), transparent 70%), linear-gradient(180deg, #0f1f4a, #081433); border: 1px solid color-mix(in srgb, var(--rc) 55%, transparent); }
+  .bcar.r-uncommon { --rc: var(--uncommon); } .bcar.r-rare { --rc: var(--rare); } .bcar.r-epic { --rc: var(--epic); } .bcar.r-legendary { --rc: var(--legendary); } .bcar.r-mythic { --rc: var(--mythic); }
+  .bcar.none { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px; } .bcempty { font-size: 54px; }
+  .bcstage { display: flex; flex-direction: column; align-items: center; min-width: 0; touch-action: pan-y; }
+  .bcart { all: unset; cursor: pointer; display: block; width: min(40vw, 168px); }
+  .bcart .hart { width: 100%; --hs: 200px; animation: bcbob 3.6s ease-in-out infinite; }
+  .bcart .hart.pic { aspect-ratio: 1 / 1; }
+  @keyframes bcbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @media (prefers-reduced-motion: reduce) { .bcart .hart { animation: none; } }
+  .bctxt { text-align: center; width: 100%; max-width: 360px; margin-top: 4px; }
+  .bcname { display: block; font-size: clamp(19px, 4.6vw, 26px); line-height: 1.15; font-weight: 900; letter-spacing: .01em; }
+  .bctxt .beqmeta { display: block; margin: 4px 0 6px; font-size: 13.5px; }
+  .bccopy { color: #ffd98a; font-weight: 700; }
+  .bctxt .hxp { height: 6px; }
+  .bctxt .beqfights { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 7px; font-size: 13px; }
+  .bcarrow { width: 50px; height: 64px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .07); color: #fff; font-size: 34px; line-height: 1; cursor: pointer; font-family: inherit; }
+  .bcarrow:hover, .bcarrow:focus-visible { background: rgba(255, 210, 74, .2); border-color: var(--gold, #ffd24a); }
+  .bcdots { grid-column: 1 / -1; display: flex; justify-content: center; gap: 7px; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+  .bcdots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .22); cursor: pointer; } .bcdots i.on { background: var(--gold, #ffd24a); transform: scale(1.25); }
+  #battle .sechead { text-align: center; margin: 10px 0 6px; font-size: 20px; }
+  #battle .bahead .ah { font-size: 26px; margin: 0 0 4px; }
+  #battle > .backbtn, #battle > .back { margin-bottom: 0; }
+  #battle .bmodes { display: block; }
+  #battle .bmlist { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  #battle .bmode { flex-direction: column; text-align: center; gap: 6px; padding: 14px 8px; min-height: 108px; justify-content: center; }
+  #battle .bmode .mi { font-size: 34px; line-height: 1; } #battle .bmode b { font-size: 15.5px; line-height: 1.15; } #battle .bmode .mtag { position: static; margin: 0; font-size: 10px; }
+  #battle .bminfo { position: static; margin-top: 12px; }
+  #battle.bhome .bminfo { display: none; }
+  @media (max-width: 760px) { #battle .bmlist { grid-template-columns: repeat(2, minmax(0, 1fr)); } #battle .bmode { min-height: 92px; padding: 10px 6px; } #battle .bmode .mi { font-size: 28px; }
+    .bcar { grid-template-columns: 44px minmax(0, 1fr) 44px; padding: 8px 4px 12px; } .bcarrow { width: 42px; height: 58px; font-size: 30px; } .bcart { width: min(38vw, 150px); } #battle .bahead .ah { font-size: 20px; } #battle .sechead { font-size: 17px; margin: 8px 0 4px; } body.onbattle #pagebar { display: none; } #battle .bmode { min-height: 84px; } }
+  .ttgo { margin: 10px 0 4px; } .ttgo .hfight { width: 100%; margin-top: 8px; } .ttlists { margin-top: 12px; }
+  .bmbig { width: 100%; font-size: 17px; padding: 14px; }
+  .wgrev { display: grid; gap: 6px; margin: 4px 0 10px; text-align: left; } .wgrev div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .06); }
+  .wgrev span { color: var(--muted); flex: none; } .wgrev b { text-align: right; }
+  .wgrules { text-align: left; margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: #cfdcff; }
+  /* --- Help --- */
+  .helpbox { display: grid; gap: 7px; text-align: left; }
+  .helprow { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+  .helprow span { grid-row: span 2; font-size: 22px; } .helprow small { color: var(--muted); grid-column: 2; } .helprow:hover { border-color: var(--gold, #ffd24a); }
+  /* --- My Heroes --- */
+  .hquick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 6px; }
+  .hquick button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 8px; border-radius: 14px; border: 1px solid rgba(255, 210, 74, .45); background: linear-gradient(180deg, #14275a, #0b1840); color: var(--text); font: inherit; cursor: pointer; }
+  .hquick button span { font-size: 20px; } .hquick button:hover { border-color: var(--gold, #ffd24a); box-shadow: 0 0 18px rgba(255, 210, 74, .25); }
+  @media (max-width: 700px) { .hquick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .hcopy { display: inline-block; margin: 5px auto 0; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255, 210, 74, .18); color: #ffd98a; border: 1px solid rgba(255, 210, 74, .5); }
+  /* --- home: the way in --- */
+  #intro { display: none !important; }
+  body:not(.signedout) #home > #dailyhome { display: none; }
+  .gate { position: relative; overflow: hidden; border-radius: 26px; margin: 6px 0 22px; min-height: 380px; display: flex; align-items: flex-end; justify-content: center;
+    background: radial-gradient(70% 60% at 50% 0%, rgba(255, 210, 74, .22), transparent 70%), linear-gradient(180deg, rgba(6, 14, 40, .35), rgba(4, 10, 30, .96) 78%), url(vault-bg.webp) center / cover, linear-gradient(180deg, #10255c, #050b22);
+    border: 1px solid rgba(255, 210, 74, .4); box-shadow: 0 20px 60px rgba(0, 0, 0, .45), inset 0 0 80px rgba(0, 0, 0, .35); }
+  .gate-art { position: absolute; inset: 0 0 34% 0; display: flex; justify-content: center; align-items: flex-end; gap: 2%; pointer-events: none; }
+  .gate-art img { height: 78%; max-width: 30%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .6)); animation: bcbob 4.4s ease-in-out infinite; opacity: .92; }
+  .gate-art img:nth-child(2) { height: 100%; animation-delay: -1.4s; opacity: 1; } .gate-art img:nth-child(3) { animation-delay: -2.6s; }
+  @media (prefers-reduced-motion: reduce) { .gate-art img { animation: none; } }
+  .gate-in { position: relative; z-index: 1; width: 100%; padding: 150px 18px 16px; text-align: center; background: linear-gradient(180deg, transparent, rgba(4, 10, 30, .88) 38%); }
+  .gate-kick { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #ffd98a; }
+  .gate-title { margin: 2px 0 0; font-size: clamp(30px, 7vw, 54px); line-height: 1; letter-spacing: .04em; font-weight: 900; color: #fff; text-shadow: 0 4px 22px rgba(0, 0, 0, .7); }
+  .gate-title b { background: linear-gradient(180deg, #fff3c4, #ffc93c 55%, #b9791a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gate-sub { margin: 6px 0 14px; font-size: clamp(14px, 3.4vw, 18px); color: #dbe7ff; }
+  .gate-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 820px; margin: 0 auto; }
+  .gact { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; text-align: left; padding: 16px; border-radius: 18px; cursor: pointer; font: inherit; color: #fff;
+    border: 1px solid rgba(255, 210, 74, .55); background: linear-gradient(180deg, rgba(30, 56, 120, .92), rgba(10, 22, 60, .95)); box-shadow: 0 8px 24px rgba(0, 0, 0, .4); transition: transform .15s, box-shadow .2s; }
+  .gact i { grid-row: span 2; font-style: normal; font-size: 36px; line-height: 1; } .gact b { font-size: 18px; letter-spacing: .02em; } .gact small { color: #c9d8ff; font-size: 12.5px; }
+  .gact:hover, .gact:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255, 210, 74, .28); }
+  .gact.ga-battle { background: linear-gradient(180deg, #ffd766, #f0a81e); color: #1a1203; border-color: #fff0b8; } .gact.ga-battle small { color: #4a3505; }
+  .gact.hot { box-shadow: 0 0 0 2px #7dffb8, 0 0 26px rgba(125, 255, 184, .45); } .gact.hot small { color: #a6ffd0; font-weight: 700; }
+  .gate-more { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
+  .gate-setup { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 auto 12px; padding: 8px 12px; max-width: 560px; border-radius: 14px; background: rgba(255, 210, 74, .14); border: 1px solid rgba(255, 210, 74, .5); }
+  @media (max-width: 700px) { .gate { min-height: 0; border-radius: 20px; } .gate-in { padding: 118px 10px 12px; } .gate-art { inset: 0 0 58% 0; }
+    .gate-acts { grid-template-columns: 1fr; gap: 8px; } .gact { padding: 11px 14px; } .gact i { font-size: 28px; } .gact b { font-size: 16.5px; } }
+  /* --- the trade window: both sides, picks and Send always in view --- */
+  #trademodal .tbox { display: flex; flex-direction: column; max-height: 92vh; height: 92vh; overflow: hidden !important; padding-bottom: 10px; }
+  #trademodal .tbtitle { margin: 0 34px 4px 0; font-size: 19px; }
+  #trademodal .tbhelp { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; } #trademodal .tbhelp summary { cursor: pointer; } #trademodal .tbhelp p { margin: 6px 0 0; }
+  #trademodal .tbfilter { flex: none; } #trademodal .tbchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #trademodal .tbtabs { display: none; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+  #trademodal .tbtabs button { padding: 9px 6px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .05); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+  #trademodal .tbtabs button.on { border-color: var(--gold, #ffd24a); background: rgba(255, 210, 74, .16); }
+  #trademodal .tbbody { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow: hidden; }
+  #trademodal .tbcol { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  #trademodal .tbcol h4 { position: sticky; top: 0; z-index: 1; margin: 0 0 4px; padding: 4px 0; background: #0b1636; }
+  #trademodal .tbrow { padding: 5px 6px; min-height: 42px; } #trademodal .tbrow img { width: 30px; height: 30px; }
+  #trademodal .tbfoot { flex: none; border-top: 1px solid rgba(255, 255, 255, .14); margin-top: 8px; padding-top: 8px; }
+  #trademodal .tbpicked { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; max-height: 74px; overflow-y: auto; margin-bottom: 6px; }
+  #trademodal .tbpicked b { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  #trademodal .tbpicked span { display: inline-block; margin: 2px 4px 0 0; padding: 2px 7px; border-radius: 999px; background: rgba(255, 210, 74, .14); border: 1px solid rgba(255, 210, 74, .4); }
+  #trademodal .tbpicked em { font-style: normal; opacity: .6; }
+  #trademodal .tbsum { margin: 0 0 6px; font-size: 13px; }
+  #trademodal .tbsendrow { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } #trademodal .tbdur { margin: 0; font-size: 12.5px; white-space: nowrap; } #trademodal .tbsend { margin: 0; }
+  @media (max-width: 640px) { #trademodal .tbtabs { display: grid; } #trademodal .tbbody { grid-template-columns: 1fr; } #trademodal .tbbody .tbcol { display: none; }
+    #trademodal[data-side="0"] .tbbody .tbcol:nth-child(1), #trademodal[data-side="1"] .tbbody .tbcol:nth-child(2) { display: block; } #trademodal .tbox { width: 100%; height: 94vh; max-height: 94vh; } #trademodal .tbsend { white-space: nowrap; padding: 11px 8px; font-size: 15px; } #trademodal #tbdur { max-width: 104px; } }
+
 </style>
 </head>
 <body>
@@ -2389,6 +2494,8 @@
         <div class="ddmenu" role="menu">
           <button type="button" data-go="myvault"><span>&#128274;</span><b>My vault</b></button>
           <button type="button" data-go="tradeup"><span>&#11014;&#65039;</span><b>Item Trade Up</b></button>
+          <button type="button" data-go="gifts"><span>&#128220;</span><b>Prizes &amp; odds</b></button>
+          <button type="button" data-go="how"><span>&#10067;</span><b>How vaults work</b></button>
         </div>
       </div>
       <div class="ndrop" id="ddheroes">
@@ -2399,16 +2506,7 @@
           <button type="button" data-go="herotu"><span>&#129464;</span><b>Hero Trade Up</b></button>
         </div>
       </div>
-      <div class="ndrop" id="ddbattle">
-        <button class="nbtn ddbtn hot" id="navheroes" type="button" aria-haspopup="true"><span class="ni">&#9876;&#65039;</span><span class="nl">Battle</span><span class="car">&#9662;</span></button>
-        <div class="ddmenu" role="menu">
-          <button type="button" data-go="battle"><span>&#127968;</span><b>Battle home</b></button>
-          <button type="button" data-go="hpractice"><span>&#127919;</span><b>Training Grounds</b></button>
-          <button type="button" data-go="htrain"><span>&#127958;&#65039;</span><b>Tide Trials</b></button>
-          <button type="button" data-go="bfriendly"><span>&#129309;</span><b>Friendly Battle</b></button>
-          <button type="button" data-go="bwager"><span>&#128176;</span><b>Wager Battle</b></button>
-        </div>
-      </div>
+      <button class="nbtn hot" id="navheroes" type="button"><span class="ni">&#9876;&#65039;</span><span class="nl">Battle</span></button>
       <div class="ndrop" id="ddshop">
         <button class="nbtn ddbtn" id="navshop" type="button" aria-haspopup="true"><span class="ni">&#128722;</span><span class="nl">Shop</span><span class="car">&#9662;</span></button>
         <div class="ddmenu" role="menu">
@@ -2429,33 +2527,21 @@
       <button class="avbtn morebtn hidden" id="navmore" type="button" aria-haspopup="menu" aria-label="More">&#8942;</button>
       <div class="menu hidden" id="moremenu" role="menu">
         <button type="button" data-go="login">&#128273; Sign in / Create account</button>
-        <button type="button" data-go="tour"><span>&#129517;</span>Website tour</button>
-        <button type="button" data-go="start">&#128640; How to get started</button>
-        <button type="button" data-go="support">&#128172; Contact support</button>
+        <button type="button" data-go="help"><span>&#10067;</span>Help &amp; website tour</button>
         <button type="button" data-go="terms">&#128220; Terms of Use</button>
       </div>
       <button class="avbtn hidden" id="navavatar" type="button" aria-haspopup="menu"><span class="avpic sm" id="navpic"></span><span id="navname"></span><b class="nbadge hidden" id="inboxbadge" title="New messages"></b><span class="car">&#9662;</span></button>
       <div class="menu umenu hidden" id="navmenu" role="menu">
         <div class="uhead"><span class="avpic sm" id="menupic"></span><div><b id="menuname"></b><small>Signed in</small></div></div>
-        <div class="usec">Me</div>
         <button type="button" data-go="me"><span>&#128100;</span>My account</button>
         <button type="button" data-go="myvault"><span>&#128274;</span>My vault</button>
         <button type="button" data-go="inbox"><span>&#9993;&#65039;</span>Inbox <b class="nbadge hidden" id="inboxbadge2"></b></button>
-        <div class="usec">Hero Battles <i class="newtag">NEW</i></div>
-        <button type="button" data-go="battle"><span>&#9876;&#65039;</span>Battles</button>
-        <button type="button" data-go="hmine"><span>&#129464;</span>My heroes</button>
-        <button type="button" data-go="hshop"><span>&#128305;</span>Hero Shop</button>
-        <div class="usec">Settings</div>
         <button type="button" data-go="avatar"><span>&#127912;</span>Edit avatar</button>
         <button type="button" data-go="redeem"><span>&#127903;&#65039;</span>Redeem code</button>
+        <button type="button" data-go="settings"><span>&#9881;&#65039;</span>Settings</button>
+        <button type="button" data-go="relink"><span>&#128279;</span>Link TikTok <small class="uopt">optional</small></button>
         <button type="button" data-go="promos" id="navpromos" class="hidden"><span>&#128737;&#65039;</span>Promo codes (admin)</button>
-        <button type="button" data-go="terms"><span>&#128220;</span>Terms of Use</button>
-        <div class="usec">Support</div>
-        <button type="button" data-go="tour"><span>&#129517;</span>Website tour</button>
-        <button type="button" data-go="start"><span>&#128640;</span>How to get started</button>
-        <button type="button" data-go="support"><span>&#128172;</span>Contact support</button>
-        <button type="button" data-go="pwemail"><span>&#128231;</span>Password reset email</button>
-        <button type="button" data-go="relink"><span>&#128279;</span>Link or re-link TikTok</button>
+        <button type="button" data-go="help"><span>&#10067;</span>Help &amp; support</button>
         <button type="button" class="uout" data-go="signout"><span>&#128682;</span>Sign out</button>
       </div>
     </div>
@@ -4645,6 +4731,8 @@ async function refreshMe() {
   if (!session) { ME = null; return; }
   const { data } = await sb.from("profiles").select("id,username,avatar,tiktok_key,tiktok_name,verified").eq("id", session.user.id).maybeSingle();
   ME = data || { id: session.user.id, username: (session.user.user_metadata || {}).username || "me", avatar: {} };
+  ME.linked = !!ME.tiktok_key;                           // linked = a real TikTok vault. Without one the account has its own website vault (site_key)
+  if (!ME.linked) { try { const r = await sb.from("profiles").select("site_key").eq("id", ME.id).maybeSingle(); if (r.data && r.data.site_key) { ME.site_key = r.data.site_key; ME.tiktok_key = r.data.site_key; } } catch (e) {} }
   PROF[ME.id] = ME; if (ME.tiktok_key) PROF_BY_KEY[ME.tiktok_key] = ME;
 }
 
@@ -4872,10 +4960,10 @@ function openMine(push, settings) {
   show("mine"); if (push) go({ me: 1 });
   $("mestand").innerHTML = standHTML(ME); bindTurns($("mestand"));
   $("mename").textContent = "@" + ME.username;
-  $("melink").innerHTML = (ME.tiktok_key ? "&#9989; Linked to TikTok <b>" + esc(ME.tiktok_name || ME.tiktok_key) + "</b>" : "&#9888;&#65039; Not linked to TikTok yet") +
+  $("melink").innerHTML = (ME.linked ? "&#9989; Linked to TikTok <b>" + esc(ME.tiktok_name || ME.tiktok_key) + "</b>" : "&#9888;&#65039; Not linked to TikTok yet") +
     ' <span class="me-on"><span class="dot"></span>Online now</span>';
-  $("melinknote").textContent = ME.tiktok_key ? "Linked to @" + (ME.tiktok_name || ME.tiktok_key) + ". Change it if you stream-gift from a different TikTok." : "Link your TikTok so the gifts you send on Tydration's live and everything on this site share one vault.";
-  $("melinkbtn").textContent = ME.tiktok_key ? "Re-link TikTok" : "Link TikTok";
+  $("melinknote").textContent = ME.linked ? "Linked to @" + (ME.tiktok_name || ME.tiktok_key) + ". Change it if you stream-gift from a different TikTok." : "Link your TikTok so the gifts you send on Tydration's live and everything on this site share one vault.";
+  $("melinkbtn").textContent = ME.linked ? "Re-link TikTok" : "Link TikTok";
   renderMeStats(); renderMeActs();
   renderEmailRow();
   setSettings(!!settings);
@@ -4916,7 +5004,7 @@ function renderMeActs() {
                        : actBtn("mefree", "k-gold wait", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")) :
     left > 0 ? actBtn("mefree", "k-gold wait", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")
               : actBtn("mefree", "k-gold ready", "&#127873;", "Claim your free vault", "It's ready! One every 8 hours")) +
-    (!ME.tiktok_key ? actBtn("mealink", "k-gold", "&#128279;", "Link your TikTok", "To open your vaults and get your LIVE prizes") : "") +
+    (!ME.linked ? actBtn("mealink", "k-gold", "&#128279;", "Link your TikTok", "To open your vaults and get your LIVE prizes") : "") +
     (CREDITS > 0 ? actBtn("meopenv", "k-gold ready", "&#128275;", "Open now", CREDITS + " vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
                  : actBtn("meget", "k-blue", "&#128176;", "Vault Shop", "Bonus vault chance on every order")) +
     actBtn("metu", "k-purple", "&#128142;", "Item Trade Up", "Turn 5 prizes into 1 better one") +
@@ -4969,7 +5057,7 @@ let LINK_NOTE = "", LINK_HANDLE = "";                    // LINK_HANDLE: their v
 async function claimTikTok(handle) {
   const { data, error } = await sb.rpc("claim_tiktok", { p_handle: handle });
   if (error) return { ok: false, reason: nice(error) };
-  if (data && data.ok) { ME.tiktok_key = data.key; ME.tiktok_name = data.name; ME.verified = false; PROF[ME.id] = ME; PROF_BY_KEY[data.key] = ME; LINK_NOTE = ""; await loadClaimState(); }
+  if (data && data.ok) { ME.tiktok_key = data.key; ME.linked = true; ME.tiktok_name = data.name; ME.verified = false; PROF[ME.id] = ME; PROF_BY_KEY[data.key] = ME; LINK_NOTE = ""; await loadClaimState(); }
   return data || { ok: false };
 }
 async function makeLinkCode() {                         // a short code they type as "!link CODE" in Tydration's live chat
@@ -4993,7 +5081,7 @@ async function openLink(push, change) {
   show("linkp"); if (push) go({ link: 1 });
   const box = $("linkbody");
   if (LINK_HANDLE && !change) { const h = LINK_HANDLE; LINK_HANDLE = ""; showLinkCode(h, true); return; }
-  if (ME.tiktok_key && !change) {                         // already linked: say so plainly
+  if (ME.linked && !change) {                         // already linked: say so plainly
     box.innerHTML = '<div class="code ok">&#9989; Linked</div><p class="anote">Your account is linked to the TikTok vault <b>' + esc(ME.tiktok_name || ME.tiktok_key) + "</b>" +
       (ME.verified ? " (verified on stream)" : "") + '.</p><button class="btn-gold" id="lgo" type="button">Open my vault</button>' +
       (ME.verified ? "" : '<div class="lwarn">* Already won prizes on Tydration\'s live? Come back to this page while he\'s <b>LIVE</b> and tap <b>Get my link code</b>, so your stream prizes and this account match up. *</div>' +
@@ -5036,12 +5124,12 @@ async function showLinkCode(handle, popup) {
     '<p class="anote" id="linkwait">Not live right now? Just do it next time he is. This page updates by itself once you\'ve typed it, and your prizes stay safe until then.</p>';
   $("cpy").onclick = () => { try { navigator.clipboard.writeText("!link " + code); toast("Copied"); } catch (e) {} };
   if (popup) linkPopup("One more step", '<p>' + intro + '</p><p>When Tydration is <b>LIVE</b>, type this in his chat. Not live right now? Do it next time he is.</p>', code);
-  const before = ME.tiktok_key, beforeV = ME.verified, t0 = Date.now();
+  const before = ME.linked ? ME.tiktok_key : null, beforeV = ME.verified, t0 = Date.now();
   const poll = async () => {
     if ($("linkp").classList.contains("hidden") || Date.now() - t0 > 30 * 60 * 1000) return;
     const { data } = await sb.from("profiles").select("tiktok_key,tiktok_name,verified").eq("id", ME.id).maybeSingle();
     if (data && data.tiktok_key && (data.tiktok_key !== before || (data.verified && !beforeV))) {
-      ME.tiktok_key = data.tiktok_key; ME.tiktok_name = data.tiktok_name; ME.verified = !!data.verified; PROF_BY_KEY[ME.tiktok_key] = ME;
+      ME.tiktok_key = data.tiktok_key; ME.linked = true; ME.tiktok_name = data.tiktok_name; ME.verified = !!data.verified; PROF_BY_KEY[ME.tiktok_key] = ME;
       await loadClaimState(); buyBanner("\u2705 TikTok linked!", "@" + esc(ME.tiktok_name || ME.tiktok_key) + " \u00b7 your LIVE prizes now land in your vault"); openLink(false);
       return;
     }
@@ -5579,7 +5667,7 @@ $("treport").onclick = async () => {
 function openTrade(other) {
   if (!ME) { needSignIn("Sign in to trade"); return; }
   if (!other) return;
-  if (!ME.tiktok_key) { toast("Link your TikTok first so we know which vault is yours"); openLink(true); return; }
+  if (!ME.linked) { toast("Link your TikTok first so we know which vault is yours"); openLink(true); return; }
   if (!other.tiktok_key) { toast(other.username + " hasn't linked their TikTok yet, so they have no vault to trade from", true); return; }
   const mine = rowsOf(DATA.players[ME.tiktok_key] || { items: [] }), theirs = rowsOf(DATA.players[other.tiktok_key] || { items: [] });
   const give = {}, get = {};
@@ -5632,7 +5720,9 @@ function openTrade(other) {
     const offer = Object.entries(give), want = Object.entries(get);
     if (!offer.length && !want.length) { toast("Pick at least one item", true); return; }
     const mins = +(durSel && durSel.value) || 60;
+    if (sendBtn.dataset.busy) return; sendBtn.dataset.busy = "1"; sendBtn.disabled = true;      // one offer per press, however fast it is tapped
     const { error } = await sb.from("trades").insert({ to_user: other.id, offer, want, expires_at: new Date(Date.now() + mins * 60000).toISOString() });
+    delete sendBtn.dataset.busy; sendBtn.disabled = false;
     if (error) { toast(nice(error), true); return; }
     m.classList.remove("open"); toast("Trade offer sent!");
     openThread(other.id, true);
@@ -5938,12 +6028,12 @@ function dupPrompt(item, tier, have, done) {
   keep.onclick = () => { toast("Kept! You now have " + (have + 1) + " \u00d7 " + item); done(); };
   sell.onclick = async () => {
     keep.disabled = sell.disabled = true;
-    const { data, error } = await sb.rpc("sell_item", { p_item: item, p_qty: 1 });
+    const { data, error } = await sb.rpc("sell_item", { p_item: item, p_qty: 1 }); if (data && data.instant && typeof data.wallet === "number") { HWAL = data.wallet; try { $("hwal").textContent = hNum(HWAL); } catch (e) {} }
     if (error || !data || !data.ok) { toast(error ? nice(error) : (data && data.reason) || "Couldn't sell that", true); done(); return; }
     const p = DATA.players[ME.tiktok_key]; let left = 1;              // take one out of the page right away; the vault program confirms it
     if (p) { p.items = (p.items || []).map(r => { if (r[0] === item && left > 0) { const k = Math.min(left, r[2] || 1); left -= k; return [r[0], r[1], (r[2] || 1) - k]; } return r; }).filter(r => r[2] === undefined || r[2] > 0); rank(); }
     await askBox({ top: true, title: "Sold! +" + fmt(data.value) + " Tydraters", no: null, yes: CREDITS > 0 ? "Keep opening" : "OK",
-      html: '<div class="vsold">&#128167; <b>' + fmt(data.value) + "</b> Tydraters</div>They land in your <b>Heroes</b> wallet in a moment, ready to spend on heroes.<br><small>You still have " + have + " \u00d7 " + esc(item) + " in your vault.</small>" });
+      html: '<div class="vsold">&#128167; <b>' + fmt(data.value) + "</b> Tydraters</div>" + (data.instant ? "They are in your wallet now, ready to spend on heroes." : "They land in your <b>Heroes</b> wallet in a moment, ready to spend on heroes.") + "<br><small>You still have " + have + " \u00d7 " + esc(item) + " in your vault.</small>" });
     done();
   };
 }
@@ -6127,9 +6217,9 @@ openItem = function (it) {
     const ok = await askBox({ title: "Are you sure you want to sell?", html: "Sell <b>" + (q > 1 ? q + " \u00d7 " : "") + esc(it.n) + "</b> for <b>" + fmt(sellValueOf(it, q)) + "</b> Tydraters?<br><small>This can't be undone.</small>", yes: "Yes, sell", no: "No" });
     if (!ok) return;
     $("sqgo").disabled = true;
-    const { data, error } = await sb.rpc("sell_item", { p_item: it.n, p_qty: q });
+    const { data, error } = await sb.rpc("sell_item", { p_item: it.n, p_qty: q }); if (data && data.instant && typeof data.wallet === "number") { HWAL = data.wallet; try { $("hwal").textContent = hNum(HWAL); } catch (e) {} }
     if (error || !data || !data.ok) { toast(error ? nice(error) : (data && data.reason) || "Couldn't sell that", true); $("sqgo").disabled = false; return; }
-    toast("Sold! +" + fmt(data.value) + " Tydraters for heroes (lands in your Heroes wallet shortly)");
+    toast("Sold! +" + fmt(data.value) + " Tydraters" + (data.instant ? "" : " for heroes (lands in your Heroes wallet shortly)"));
     const p = DATA.players[ME.tiktok_key];                // take it out right away; the vault program confirms it
     let left = q;
     p.items = (p.items || []).map(r => { if (r[0] === it.n && left > 0) { const take = Math.min(left, r[2] || 1); left -= take; return [r[0], r[1], (r[2] || 1) - take]; } return r; }).filter(r => r[2] === undefined || r[2] > 0);
@@ -7589,7 +7679,6 @@ function closeNav() { document.querySelectorAll(".ndrop.open").forEach(d => d.cl
 $("navburger").onclick = e => { e.stopPropagation(); const on = !$("tnlinks").classList.contains("open"); closeMenus(); $("tnlinks").classList.toggle("open", on); $("navburger").classList.toggle("on", on); $("navburger").setAttribute("aria-expanded", on ? "true" : "false"); };
 document.querySelectorAll(".ddbtn").forEach(b => b.onclick = e => { e.stopPropagation(); const d = b.closest(".ndrop"), on = !d.classList.contains("open");
   // on a computer the menu opens on hover, so clicking "Battle" itself goes to the battle home page
-  if (b.id === "navheroes" && window.matchMedia && matchMedia("(hover: hover) and (min-width: 901px)").matches) { d.classList.remove("open"); closeMenus(); return siteGo("battle"); }
   document.querySelectorAll(".ndrop.open").forEach(x => x !== d && x.classList.remove("open")); d.classList.toggle("open", on); closeMenus(); });
 document.addEventListener("click", e => { if (!e.target.closest(".ndrop") && !e.target.closest("#navburger") && !e.target.closest("#tnlinks")) closeNav(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeNav(); });
@@ -7718,9 +7807,9 @@ function openWelcome(kind) {
     return;
   }
   const w = heroModal('<div class="wtop"><h3>' + (kind === "old" ? "Get the prizes you already won" : "How to get started") + "</h3><p>" + (kind === "old" ? "Four quick steps and your stream prizes are yours on the site." : "You can use the site any time, even when Tydration is offline.") + "</p></div>" +
-    welcomeSteps(kind) + '<button type="button" class="btn-gold wide" id="wgo">' + (ME ? (ME.tiktok_key ? "Open my vault" : "Link my TikTok") : "Create my account") + '</button>' +
+    welcomeSteps(kind) + '<button type="button" class="btn-gold wide" id="wgo">' + (ME ? "Open my vault" : "Create my account") + '</button>' +
     '<div class="wfoot"><button type="button" class="linkbtn" id="wback">&larr; Back</button>' + (ME ? "" : '<button type="button" class="linkbtn" id="wsign">I already have an account</button>') + "</div>", "wbox");
-  w.querySelector("#wgo").onclick = () => { closeHeroModal(); if (!ME) openLogin(true, "up"); else if (!ME.tiktok_key) openLink(true); else openMyVault(true); };
+  w.querySelector("#wgo").onclick = () => { closeHeroModal(); if (!ME) openLogin(true, "up"); else openMyVault(true); };
   w.querySelector("#wback").onclick = () => openWelcome();
   if (w.querySelector("#wsign")) w.querySelector("#wsign").onclick = () => { closeHeroModal(); openLogin(true, "in"); };
 }
@@ -8698,7 +8787,7 @@ function pvpHeroOpts(sel) {
 }
 // the "what are you putting up" part of a wager
 function pvpStakeForm(id) {
-  const mine = ME && ME.tiktok_key && typeof rowsOf === "function" && DATA.players[ME.tiktok_key] ? rowsOf(DATA.players[ME.tiktok_key]).sort((a, b) => priceOf(b.n) - priceOf(a.n)) : [];
+  const mine = ME && ME.linked && typeof rowsOf === "function" && DATA.players[ME.tiktok_key] ? rowsOf(DATA.players[ME.tiktok_key]).sort((a, b) => priceOf(b.n) - priceOf(a.n)) : [];
   return '<div class="pvstake" id="' + id + '">' +
     '<label class="fl">Tydraters <small>(you have ' + pvpFmt(HWAL) + ')</small><input type="number" class="pvtyd" min="0" step="100" inputmode="numeric" placeholder="0"></label>' +
     (MYH.length > 1 ? '<details class="pvmore"><summary>Add a hero to the wager</summary><div class="pvlist">' + MYH.map(u => '<label class="pvrow pvh" data-uh="' + u.id + '"><input type="checkbox" value="' + u.id + '"><span>' + esc(HMAP[u.hero_id].name) + " <small>" + H_RLAB[HMAP[u.hero_id].rarity] + " \u00B7 Lv " + u.level + "</small></span></label>").join("") + "</div></details>" : "") +
@@ -8736,7 +8825,7 @@ renderBMode = function () {
   else if (!MYH.length) form = '<p class="anote">You need a hero first.</p><button class="btn-gold" type="button" id="pvshop">Open the Hero Shop</button>';
   else form = '<div class="pvform">' +
       (m.pvp === "friendly" ? '<div class="pvprog"><b>' + PVP.fw + ' / 5</b> friendly wins towards your next free vault<i><em style="width:' + (PVP.fw * 20) + '%"></em></i></div>' : "") +
-      '<label class="fl">Your hero<select id="pvhero">' + pvpHeroOpts(HTRAIN.uh) + "</select></label>" +
+      '<input type="hidden" id="pvhero" value="' + HTRAIN.uh + '">' +
       '<label class="fl">Who do you want to fight? <small>(their website name)</small><input id="pvto" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. Poseidon"></label>' +
       (m.pvp === "wager" ? '<div class="pvhead">What you put up</div>' + pvpStakeForm("pvmystake") : "") +
       '<div class="aerr" id="pverr" role="alert"></div>' +
@@ -8750,6 +8839,7 @@ renderBMode = function () {
     const to = $("pvto").value.trim(), hero = +$("pvhero").value; $("pverr").textContent = "";
     if (!to) { $("pverr").textContent = "Type the website name of the player you want to fight."; return; }
     const stake = m.pvp === "wager" ? pvpReadStake("pvmystake", hero) : {};
+    if (m.pvp === "wager" && !(await wagerReview(to, hero, stake))) return;   // read it back and confirm before anything is sent
     if (!(await liveWarnGate())) return;                              // the warning comes first; it never sends or commits anything
     $("pvsend").disabled = true;
     const { data, error } = await sb.rpc("pvp_challenge", { p_to: to, p_mode: m.pvp, p_hero: hero, p_stake: stake });
@@ -8762,7 +8852,7 @@ renderBMode = function () {
 };
 const _openBattlePvp = openBattle;
 openBattle = function (push) { _openBattlePvp(push); if (ME && sb) heroLoad().then(() => { if (!$("battle").classList.contains("hidden")) renderBMode(); pvpPoll(); }); };
-function openChallenge(name, mode) { BMODE = mode || "friendly"; openBattle(true); setTimeout(() => { const i = $("pvto"); if (i) { i.value = name || ""; i.scrollIntoView({ behavior: "smooth", block: "center" }); } }, 500); }
+function openChallenge(name, mode) { BMODE = mode || "friendly"; BHOME = false; openBattle(true); setTimeout(() => { const i = $("pvto"); if (i) { i.value = name || ""; i.scrollIntoView({ behavior: "smooth", block: "center" }); } }, 500); }
 
 /* ---------- one pop-up for whatever the challenge needs from you right now ---------- */
 function pvpBox(key, html, wire) {
@@ -9455,7 +9545,7 @@ async function onbLoad() {
   } catch (e) {}
 }
 // the tutorial has a version number: when it goes up, everyone who has played before sees what's new once
-function wnNeeded() { return !!(ME && ONB.done === true && ONB.cur && ONB.ver < ONB.cur && !ONB.active); }
+function wnNeeded() { return !!(ME && ONB.done === true && ONB.cur && ONB.ver < ONB.cur && !ONB.active && !(typeof TOUR_ACTIVE !== "undefined" && TOUR_ACTIVE)); }   // never while the tour itself is moving around the site
 let WN_SHOWN = false;
 function wnMaybe() {                                   // once per visit, on the home page, never during a fight or a purchase
   if (WN_SHOWN || !wnNeeded()) return;
@@ -9484,7 +9574,8 @@ function onbNext(from) {
   const i = ONB_STEPS.indexOf(from === "link_later" ? "vault" : from), nx = ONB_STEPS[Math.min(ONB_STEPS.length - 1, i + 1)];
   onbSave(nx, nx === "done" ? true : null).then(() => onbRun(nx));
 }
-async function tourMark(step, fin) { try { const { data } = await sb.rpc("onboarding_tour", { p_step: step, p_finished: !!fin }); if (fin && data && data.version) ONB.ver = data.version; else if (fin) ONB.ver = ONB.cur; } catch (e) { if (fin) ONB.ver = ONB.cur; } ONB.tstep = step; }
+async function tourMark(step, fin) { if (fin) ONB.ver = ONB.cur || ONB.ver;   // counted as seen straight away (the save below can take a moment), so nothing asks for the tour again
+  try { const { data } = await sb.rpc("onboarding_tour", { p_step: step, p_finished: !!fin }); if (fin && data && data.version) ONB.ver = data.version; else if (fin) ONB.ver = ONB.cur; } catch (e) { if (fin) ONB.ver = ONB.cur; } ONB.tstep = step; }
 async function onbSkip() { ONB.active = false; await onbSave("done", true); tourMark(0, true); toast("Setup skipped. You can replay the tour from your menu any time."); goHome(true); }
 async function onbRun(step) {
   ONB.active = step !== "done"; ONB.step = step;
@@ -9796,9 +9887,9 @@ const TOUR = [
     text: "Your collectibles live in your vault. Tap <b>Vaults</b>, then <b>My vault</b>, to see your prizes, sort them and check what they're worth.<br><small>Try it: tap My vault.</small>" }] },
   { t: "&#127873; Free vaults that stack up", parts: [{
     needMe: true, prep: async () => { tCloseAll(); goHome(true); try { await loadClaimState(); refreshDailyCards(); } catch (e) {} },
-    target: ["#dailyhome .fvclaim", "#dailyhome .daily"], extra: "#dailyhome .daily", tap: () => !!tFind("#dailyhome .fvclaim"),
-    text: () => (typeof FV !== "undefined" && FV ? "You get a free vault every 8 hours. They pile up while you're away (up to " + FV.cap + "). " + (FV.ready ? "Press <b>Claim all</b> and they wait in your account, unopened." : "When one is ready, a <b>Claim all</b> button shows up right here.") :
-      "You get a free vault every 8 hours. Claim it right here on your home page."),
+    target: "#gavault", tap: true,
+    text: () => (typeof FV !== "undefined" && FV ? "You get a free vault every 8 hours. They pile up while you're away (up to " + FV.cap + "). " + (FV.ready ? "Tap <b>Open Vaults</b> to claim them. They wait in your account, unopened." : "This button always shows when your next one is ready.") :
+      "You get a free vault every 8 hours. <b>Open Vaults</b> on your home page shows when the next one is ready."),
     alt: "#ldstart", altText: "Make a free account to collect a free vault every 8 hours. They stack up while you're away." }] },
   { t: "&#128176; Vault Shop", parts: [{
     prep: async () => { tCloseAll(); if (typeof openStore === "function" && sb) openStore(true); }, target: ['#store .vpacks .pack[data-q="10"]', "#store .vpacks .pack", "#store .packs"], extra: "#store .vpacks", tap: true,
@@ -9808,11 +9899,13 @@ const TOUR = [
     text: () => tFirstHero() ? "These are your fighters. Tap a hero to see its stats, spend upgrade points and battle. Heroes level up as they fight." : "Your heroes show up here. Get your first one in the Hero Shop.",
     alt: "#navheroesdd", altText: "<b>Heroes</b> holds your fighters and the Hero Shop. Sign in to collect them." }] },
   { t: "&#9876;&#65039; Battle Arena", parts: [{
-    prep: () => { tCloseAll(); siteGo("battle"); }, target: ".bmode.bm-practice", extra: ".bmode.bm-train", tap: true,
-    text: "Start in the <b>Training Grounds</b> to learn the moves (no timer). Then fight the computer in <b>Tide Trials</b> for XP and level up." }] },
+    prep: () => { tCloseAll(); siteGo("battle"); window.scrollTo(0, 0); }, target: ["#bequip .bcar", ".bmode.bm-practice"],
+    text: "One <b>Battle</b> button, one arena. Pick your hero here with the arrows (or swipe)." },
+    { prep: () => { tCloseAll(); if ($("battle").classList.contains("hidden")) siteGo("battle"); }, target: ".bmode.bm-practice", extra: ".bmode.bm-train", tap: true,
+    text: "Then pick a mode. Start in the <b>Training Grounds</b> to learn the moves (free, no timer). Fight the computer in <b>Tide Trials</b> for XP." }] },
   { t: "&#128279; TikTok linking", parts: [{
     prep: () => { tCloseAll(); window.scrollTo(0, 0); tAcct(); }, target: [tMenuBtn("relink"), "#navsignin"], tap: true,
-    text: () => ME ? "Optional: tap <b>Link or re-link TikTok</b> so prizes you win on Tydration's LIVE land in your vault. Linking also lets you open your vaults here." :
+    text: () => ME ? "Optional: <b>Link TikTok</b> so prizes you win on Tydration's LIVE land in your vault. Everything on the website works without it." :
       "Sign in first. Then you can link your TikTok so prizes you win on Tydration's LIVE land in your vault." }] },
   // ---- extra tips (can be skipped) ----
   { t: "&#128167; Tydraters", adv: 1, parts: [{
@@ -9831,7 +9924,7 @@ const TOUR = [
   { t: "&#128722; Hero Shop", adv: 1, parts: [{
     prep: () => { tCloseAll(); siteGo("hshop"); }, target: ["#hbody .hcard .hwish", "#hbody .hcard"], extra: ["#hbody .hcard", "#hwallet"], tap: () => !!tFind("#hbody .hcard .hwish"),
     text: () => tFind("#hbody .hcard .hwish") ? "Unlock new heroes with Tydraters. Your balance is at the top. Tap the <b>heart</b> to wishlist a hero you're saving up for." : "Unlock new heroes with Tydraters you get from selling prizes. Tap a hero to see it up close.",
-    alt: "#navheroesdd", altText: "<b>Heroes</b> \u2192 <b>Hero Shop</b>: unlock new heroes with Tydraters." }] },
+    alt: "#navshop", altText: "<b>Shop</b> \u2192 <b>Hero Shop</b>: unlock new heroes with Tydraters." }] },
   { t: "&#9889; Training skips", adv: 1, parts: [{
     needMe: true, prep: () => { tCloseAll(); siteGo("htrain"); }, target: "#tgetsk", extra: "#tses", tap: true,
     text: "In Tide Trials a few fights in a row are free, then your hero rests for a few minutes. This shows how many you have left. Wait for free, or tap <b>Get skips</b> to keep going.",
@@ -9848,13 +9941,25 @@ const TOUR = [
       text: () => { const b = tFind("#hdasc"); const ready = b && b.classList.contains("ready");
         return (ready ? "This hero is ready! " : "") + "Every hero tops out at <b>level 15</b>. Then this gold button lets it <b>Ascend</b> to the next rarity (Mythic is the top). You'll see the Tydrater fee before you confirm, and nothing happens until you do."; } }] },
   { t: "&#10067; Help any time", adv: 1, parts: [{
-    prep: () => { tCloseAll(); window.scrollTo(0, 0); tAcct(); }, target: tMenuBtn("tour"), extra: tMenuBtn("support"),
-    text: () => "Open the menu " + (ME ? "under your name" : "(\u22EE)") + " any time: <b>Website tour</b> replays this, and <b>Contact support</b> gets you help if something goes wrong." }] }];
+    prep: () => { tCloseAll(); window.scrollTo(0, 0); tAcct(); }, target: tMenuBtn("help"),
+    text: () => "Open the menu " + (ME ? "under your name" : "(\u22EE)") + " any time and tap <b>Help</b>: it replays this tour, shows how to get started, and has <b>Contact support</b> if something goes wrong." }] }];
 const TOUR_BASIC = TOUR.filter(t => !t.adv).length;
 
+let TOUR_ACTIVE = null;                                // one tour at a time: a second start joins the one already running
+function tObscured(el) {                               // true when something other than the tour itself sits on top of the element's middle
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;      // off screen is a scrolling matter, not a cover
+  const st = document.elementsFromPoint(x, y).filter(e => !e.closest(".trroot"));
+  return !!st[0] && !(st[0] === el || el.contains(st[0]) || st[0].contains(el));
+}
 function tourRun(opts) {
   opts = opts || {};
-  return new Promise(done => {
+  if (TOUR_ACTIVE) return TOUR_ACTIVE;
+  document.querySelectorAll(".trroot").forEach(x => x.remove());
+  document.querySelectorAll(".askwrap.open .askno, .askwrap.open .askyes").forEach(b => { try { if (/WELCOME BACK/i.test(b.closest(".askwrap").textContent)) b.closest(".askwrap").classList.remove("open"); } catch (e) {} });
+  try { if (typeof HD !== "undefined" && HD) closeHeroModal(); } catch (e) {}
+  return TOUR_ACTIVE = new Promise(done0 => {
+    const done = v => { TOUR_ACTIVE = null; done0(v); };
     let i = Math.max(0, Math.min(TOUR.length - 1, opts.from || 0)), part = 0, cur = null, token = 0, raf = 0, closed = false;
     document.body.classList.add("touring");
     const root = document.createElement("div"); root.className = "trroot";
@@ -9868,7 +9973,7 @@ function tourRun(opts) {
     const q = s => root.querySelector(s), card = q(".trcard");
     const save = fin => { if (opts.save && ME && typeof tourMark === "function") tourMark(fin ? 0 : i, fin); };
     const finish = fin => {
-      if (closed) return; closed = true; cancelAnimationFrame(raf);
+      if (closed) return; closed = true; token++; cancelAnimationFrame(raf); clearInterval(wd);
       try { const P = TOUR[i].parts[part]; if (P && P.cleanup) P.cleanup(); } catch (e) {}
       root.remove(); document.body.classList.remove("touring"); removeEventListener("keydown", key, true);
       tCloseAll(); save(fin); try { goHome(true); } catch (e) {} done(fin);
@@ -9881,33 +9986,61 @@ function tourRun(opts) {
     addEventListener("keydown", key, true);
     const usable = P => !(P.needMe && !ME) && !(P.needLink && !(ME && ME.tiktok_key)) && !(P.needHero && !tFirstHero());
     const partsOf = k => TOUR[k].parts.filter((P, n) => n === 0 || usable(P));
-    function next() { if (cur && cur.loading) return; const ps = partsOf(i); if (part < ps.length - 1) { part++; return show(); } if (i === TOUR.length - 1) return finish(true); i++; part = 0; save(false); show(); }
-    function back() { if (cur && cur.loading) return; if (part > 0) { part--; return show(); } if (i === 0) return; i--; part = partsOf(i).length - 1; show(); }
+    function next() { const ps = partsOf(i); if (part < ps.length - 1) { part++; return show(); } if (i === TOUR.length - 1) return finish(true); i++; part = 0; save(false); show(); }
+    function back() { if (part > 0) { part--; return show(); } if (i === 0) return; i--; part = partsOf(i).length - 1; show(); }
+    const sameBox = (a, b) => a && b && Math.abs(a.left - b.left) < 2 && Math.abs(a.top - b.top) < 2 && Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2;
+    // wait until the real element is on screen, has stopped moving and nothing covers it
+    async function tSettle(sels, ms, my) {
+      const t0 = Date.now(); let last = null, lastEl = null;
+      while (Date.now() - t0 < ms) {
+        if (my !== token) return null;
+        const e = tFind(sels);
+        if (e) { const r = e.getBoundingClientRect(); if (e === lastEl && sameBox(r, last) && !tObscured(e)) return e; last = r; lastEl = e; } else { last = null; lastEl = null; }
+        await tSleep(90);
+      }
+      return lastEl && tVis(lastEl) && !tObscured(lastEl) ? lastEl : null;
+    }
     async function show() {
       const my = ++token;
-      if (cur && cur.P && cur.P.cleanup && !(cur.P.keep && false)) { try { cur.P.cleanup(); } catch (e) {} }
+      if (cur && cur.P && cur.P.cleanup) { try { cur.P.cleanup(); } catch (e) {} }
+      if (cur && cur.el && cur.onGo) { try { cur.el.removeEventListener("click", cur.onGo); } catch (e) {} }
       const S = TOUR[i], ps = partsOf(i), P = ps[Math.min(part, ps.length - 1)];
       const signedOutAlt = P.needMe && !ME && P.alt;
-      cur = { P, loading: true, el: null, extra: [], tapEl: null, S }; card.classList.remove("tight");
-      root.classList.add("loading"); paintCard(S, P, ps, "Loading\u2026"); placeAll();
-      try { if (!signedOutAlt && P.prep) await P.prep(); else if (signedOutAlt) { tCloseAll(); window.scrollTo(0, 0); if (/^#nav|#ldstart/.test(P.alt)) goHome(true); } } catch (e) {}
-      if (my !== token) return;
-      let el = await tWait(signedOutAlt ? P.alt : P.target, 9000);
-      if (!el && P.alt) { el = await tWait(P.alt, 1500); cur.usedAlt = true; }
-      if (my !== token) return;
+      cur = { P, loading: true, el: null, extra: [], tapEl: null, S, sels: null, miss: 0, reprep: 0 }; card.classList.remove("tight");
+      root.classList.add("loading"); root.classList.remove("interact"); paintCard(S, P, ps, "Loading\u2026"); placeAll(true);
+      const prep = async () => { try { if (!signedOutAlt && P.prep) await P.prep(); else if (signedOutAlt) { tCloseAll(); window.scrollTo(0, 0); if (/^#nav|#ldstart/.test(P.alt)) goHome(true); } } catch (e) {} };
+      await prep(); if (my !== token) return;
+      let sels = signedOutAlt ? P.alt : P.target, el = await tSettle(sels, 3500, my); if (my !== token) return;
+      if (!el) { await prep(); if (my !== token) return; el = await tSettle(sels, 3500, my); if (my !== token) return; }   // one more try: the page may have re-drawn itself
+      if (!el && P.alt && !signedOutAlt) { sels = P.alt; el = await tSettle(sels, 1500, my); if (my !== token) return; cur.usedAlt = !!el; }
       if (signedOutAlt) cur.usedAlt = true;
-      cur.el = el; cur.loading = false; root.classList.remove("loading");
+      cur.el = el; cur.sels = sels; cur.prep = prep; cur.loading = false; root.classList.remove("loading");
       cur.extra = [].concat(P.extra || []).map(s => tFind(s)).filter(e => e && e !== el);
       const wantTap = typeof P.tap === "function" ? P.tap() : !!P.tap;
       cur.tapEl = el && wantTap && !cur.usedAlt ? (P.tapAt ? tFind(P.tapAt) || el : el) : null;
       if (el && P.go && !cur.usedAlt) { root.classList.add("interact"); el.addEventListener("click", cur.onGo = () => { if (my === token) setTimeout(() => { if (my === token) next(); }, 450); }, { once: true }); }
-      else root.classList.remove("interact");
       const txt = cur.usedAlt && P.altText ? P.altText : typeof P.text === "function" ? P.text() : P.text;
-      paintCard(S, P, ps, el ? txt : txt + "<br><small>(This part of the site isn't showing right now.)</small>");
+      paintCard(S, P, ps, el ? txt : (P.altText || txt) + "<br><small>(This part of the site isn't showing right now.)</small>");
       if (el) { await tFrame(el); if (my !== token) return; }
       placeAll(true);
       const nb = card.querySelector("#tournext"); if (nb) nb.focus({ preventScroll: true });
     }
+    // while a step is showing: if its element goes away or gets covered (the page re-drew, a menu closed), find it again,
+    // re-open what the step needs once or twice, and otherwise take the ring off. The ring is never left on an empty spot.
+    let wdBusy = false;
+    async function watchdog() {
+      if (closed || wdBusy || !cur || cur.loading || !cur.sels) return;
+      const my = token, ok = cur.el && tVis(cur.el) && !tObscured(cur.el);
+      if (ok) { cur.miss = 0; return; }
+      if (++cur.miss < 2) return;
+      wdBusy = true;
+      try {
+        let e = tFind(cur.sels); if (e && tObscured(e)) e = null;
+        if (!e && cur.reprep < 2) { cur.reprep++; await cur.prep(); if (my !== token) return; e = await tSettle(cur.sels, 2500, my); if (my !== token) return; }
+        if (e !== cur.el) { cur.el = e; cur.tapEl = e && cur.tapEl ? e : null; if (e) { cur.miss = 0; await tFrame(e); if (my !== token) return; } placeAll(true); }
+      } finally { wdBusy = false; }
+    }
+    const wd = setInterval(watchdog, 350);
     // scroll so the element sits just under the top bar with room for the arrow above it and the card below it
     async function tFrame(el) {
       const vw = innerWidth, AS = vw < 600 ? 46 : 58; card.style.width = Math.min(vw < 600 ? vw - 20 : 380, vw - 20) + "px";
@@ -9941,7 +10074,7 @@ function tourRun(opts) {
     let lastSig = "";
     function placeAll(force) {
       const tn = $("topnav"); if (tn) tn.classList.remove("tn-hide");
-      const el = cur && cur.el && tVis(cur.el) ? cur.el : null, vw = innerWidth, vh = innerHeight, pad = 6;
+      const el = cur && !cur.loading && cur.el && tVis(cur.el) && !tObscured(cur.el) ? cur.el : null, vw = innerWidth, vh = innerHeight, pad = 6;
       const r = el ? el.getBoundingClientRect() : null;
       const ex = (cur && cur.extra || []).filter(tVis).map(e => e.getBoundingClientRect());
       const tp = cur && cur.tapEl && tVis(cur.tapEl) ? cur.tapEl.getBoundingClientRect() : null;
@@ -10140,11 +10273,11 @@ function setActiveHero(uh) {
 }
 function heroRepaint() {
   try { if (typeof bequipPaint === "function") bequipPaint(); } catch (e) {}
-  try { if (!$("battle").classList.contains("hidden")) renderBMode(); } catch (e) {}
+  try { if (!$("battle").classList.contains("hidden")) { if ($("pvhero") && BMODES[BMODE] && BMODES[BMODE].pvp) { $("pvhero").value = HTRAIN.uh; pvpSyncFighter("pvmystake", HTRAIN.uh); } else renderBMode(); } } catch (e) {}   // a half-typed challenge is kept
   try { if (!$("heroes").classList.contains("hidden") && HTAB === "train") renderTrain(); } catch (e) {}
   try { if (typeof trainPaint === "function") trainPaint(); } catch (e) {}
   try { if (typeof dashPaint === "function") dashPaint(); } catch (e) {}
-  document.querySelectorAll("#pvhero, .pvmyhero").forEach(s => { if ([...s.options].some(o => +o.value === HTRAIN.uh)) s.value = String(HTRAIN.uh); });
+  document.querySelectorAll("#pvhero, .pvmyhero").forEach(s => { if (!s.options) { s.value = String(HTRAIN.uh); return; } if ([...s.options].some(o => +o.value === HTRAIN.uh)) s.value = String(HTRAIN.uh); });
 }
 // the fights-left number always belongs to the chosen hero; an answer about another hero is ignored
 trainLoad = async function () {
@@ -10386,6 +10519,7 @@ async function sellConfirm() {
       const { data, error } = await sb.rpc("sell_item", { p_item: n, p_qty: qty });
       if (error || !data || !data.ok) { msgs.push(n + ": " + (error ? nice(error) : (data && data.reason) || "couldn't sell")); continue; }
       paid += data.value; delete SELL.pick[n];
+      if (data && data.instant && typeof data.wallet === "number") { HWAL = data.wallet; try { $("hwal").textContent = hNum(HWAL); } catch (e) {} }
       const p = DATA.players[ME.tiktok_key]; let left = qty;                // out of the vault right away; the vault program confirms it
       p.items = (p.items || []).map(x => { if (x[0] === n && left > 0) { const take = Math.min(left, x[2] || 1); left -= take; return [x[0], x[1], (x[2] || 1) - take]; } return x; }).filter(x => x[2] === undefined || x[2] > 0);
     }
@@ -10414,6 +10548,200 @@ $("navsell").onclick = () => siteGo("sell");
   try { let n = $("vheld"); if (p && p.held) { if (!n) { n = document.createElement("div"); n.id = "vheld"; n.className = "vheld"; } n.innerHTML = '&#127873; Prizes you opened are saved on your account. <button type="button" class="btn-gold sm" id="vheldlink">Link TikTok</button> to add them to your vault, sell or trade them.';
       const a = $("vlinks") || $("vswitch") || $("chips"); if (a) a.before(n); $("vheldlink").onclick = () => openLink(true); } else if (n) n.remove(); } catch (e) {}
   return r; }; })();
+
+/* ================= UPDATE 22: one Battle Arena, the hero carousel, the home page, Help, and website-only vaults ================= */
+
+/* ---------- Battle is one button ---------- */
+$("navheroes").onclick = e => { e.stopPropagation(); siteGo("battle"); };
+
+/* ---------- the hero carousel: the one place a fighter is chosen, for every mode ---------- */
+function bcList() { return (typeof MYH !== "undefined" ? MYH : []).filter(u => HMAP[u.hero_id]).slice().sort((a, b) => b.level - a.level || H_RAR.indexOf(HMAP[b.hero_id].rarity) - H_RAR.indexOf(HMAP[a.hero_id].rarity) || a.id - b.id); }
+// "Copy 2 of 3" when a player owns the same hero more than once
+function heroCopy(u) { const same = MYH.filter(x => x.hero_id === u.hero_id).sort((a, b) => a.id - b.id); return same.length > 1 ? { n: same.findIndex(x => x.id === u.id) + 1, of: same.length } : null; }
+function bcStep(d) { const l = bcList(); if (l.length < 2) return; const i = Math.max(0, l.findIndex(u => u.id === HTRAIN.uh)); setActiveHero(l[(i + d + l.length) % l.length].id); }
+bequipPaint = function () {
+  const box = $("bequip"); if (!box) return;
+  if (!ME) { box.innerHTML = '<div class="bcar none"><div class="bcempty">&#9876;&#65039;</div><button type="button" class="btn-gold" onclick="needSignIn(\'Sign in to battle\')">Sign in to battle</button></div>'; return; }
+  const list = bcList();
+  if (!list.length) { box.innerHTML = '<div class="bcar none"><div class="bcempty">&#129464;</div><b>You need a hero to battle</b><button type="button" class="btn-gold" onclick="siteGo(\'hshop\')">&#128722; Get a hero</button></div>'; return; }
+  const u = myHero(HTRAIN.uh) || list[0], h = HMAP[u.hero_id]; if (!h) return; HTRAIN.uh = u.id;
+  const cap = H_CAP[h.rarity] || 15, max = u.level >= cap, need = hXpNeed(u.level), pts = typeof freePts === "function" ? freePts(u) : 0, cp = heroCopy(u), i = list.findIndex(x => x.id === u.id), many = list.length > 1;
+  box.innerHTML = '<div class="bcar r-' + h.rarity + '" data-uh="' + u.id + '">' +
+    (many ? '<button type="button" class="bcarrow" id="bcprev" aria-label="Previous hero">&#8249;</button>' : "<span></span>") +
+    '<div class="bcstage" id="bcstage"><button type="button" class="bcart" id="beqcard" aria-label="Hero details">' + heroArt(h) + '</button>' +
+      '<div class="beqtxt bctxt"><b class="bcname">' + esc(h.name) + "</b>" +
+      '<span class="beqmeta">' + rarTag(h.rarity) + " <b>Lv " + u.level + "</b>" + (max ? " &middot; MAX" : "") + (cp ? ' &middot; <span class="bccopy">Copy ' + cp.n + " of " + cp.of + "</span>" : "") +
+        (pts ? ' &middot; <span class="beqpts">+' + pts + " point" + (pts > 1 ? "s" : "") + "</span>" : "") + "</span>" +
+      '<div class="hxp"><i style="width:' + (max ? 100 : Math.round(100 * u.xp / need)) + '%"></i></div></div></div>' +
+    (many ? '<button type="button" class="bcarrow" id="bcnext" aria-label="Next hero">&#8250;</button>' : "<span></span>") +
+    (many ? '<div class="bcdots" aria-hidden="true">' + (list.length <= 12 ? list.map(x => '<i class="' + (x.id === u.id ? "on" : "") + '" data-uh="' + x.id + '"></i>').join("") : "<span>" + (i + 1) + " / " + list.length + "</span>") + "</div>" : "") + "</div>";
+  if ($("bcprev")) { $("bcprev").onclick = () => bcStep(-1); $("bcnext").onclick = () => bcStep(1); }
+  box.querySelectorAll(".bcdots i").forEach(d => d.onclick = () => setActiveHero(+d.dataset.uh));
+  $("beqcard").onclick = () => openHeroCard(u.id);
+  const st = $("bcstage"); let x0 = null, y0 = 0;                       // swipe left / right on a phone
+  st.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  st.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) { e.preventDefault(); bcStep(dx < 0 ? 1 : -1); } });
+  if (typeof beqFights === "function") beqFights();
+};
+document.addEventListener("keydown", e => {              // arrow keys turn the carousel when nothing else wants them
+  if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || $("battle").classList.contains("hidden") || document.querySelector(".arena.open, .askwrap.open, .trroot, .hdwrap, #keysbox.open")) return;
+  if (/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+  bcStep(e.key === "ArrowRight" ? 1 : -1);
+});
+
+/* ---------- the arena: pick a hero, pick a mode; a mode's own controls show only after it is picked ---------- */
+(function () {
+  const _rb = renderBMode;
+  renderBMode = function () {
+    if (ME && typeof TUT !== "undefined" && TUT.done === false) BHOME = false;    // a new player sees the Start Tutorial button straight away
+    const r = _rb.apply(this, arguments), sec = $("battle"), box = $("bminfo");
+    sec.classList.toggle("bhome", !!BHOME);
+    if (BHOME) document.querySelectorAll(".bmode").forEach(b => b.classList.remove("on"));
+    if (BMODE === "train" && box && ME && MYH.length && $("bmgo")) {      // Tide Trials starts right here (it used to be a second page)
+      const go = $("bmgo"), w = document.createElement("div"); w.className = "ttgo";
+      w.innerHTML = '<div class="tses" id="tses"></div><button type="button" class="hfight" id="hfight">&#9876;&#65039; Find a match<span class="cool" id="hcool"></span></button>';
+      const h3 = box.querySelector("h3"); go.remove(); if (h3) h3.after(w); else box.prepend(w);     // the start button comes first, the rules after it
+      const more = document.createElement("details"); more.className = "bmmore ttlists";
+      more.innerHTML = '<summary>Recent battles and champions</summary><div class="hlists"><div class="hlist"><h4>&#128220; Your recent battles</h4><div id="hhist"><div class="empty">Loading&hellip;</div></div></div>' +
+        '<div class="hlist"><h4>&#127942; Hall of Champions</h4><div id="hhall"><div class="empty">Loading&hellip;</div></div></div></div>';
+      box.appendChild(more); more.addEventListener("toggle", () => { if (more.open) loadTrainLists(); });
+      const u = myHero(HTRAIN.uh), h = u && HMAP[u.hero_id]; if (h && !HTRAIN.rar) HTRAIN.rar = h.rarity;
+      $("hfight").onclick = () => startTraining();
+      trainPaint(); if (!TRAIN.s || TRAIN.s.uh !== HTRAIN.uh) trainLoad(); coolTick();
+    }
+    if (BMODE === "practice" && $("bmgo")) $("bmgo").classList.add("bmbig");
+    return r;
+  };
+  // the old Tide Trials page is this arena now: every old link and shortcut lands on the right mode
+  renderTrain = function () { $("hbody").innerHTML = ""; HTAB = "mine"; BMODE = "train"; BHOME = false; openBattle(false); history.replaceState({}, "", "?battle=train"); };
+  const _oh = openHeroes; openHeroes = function (push, tab) { if (tab === "train") { BMODE = "train"; BHOME = false; openBattle(push, true); window.scrollTo(0, 0); return; } return _oh.apply(this, arguments); };
+  const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); $("battle").classList.toggle("bhome", !!BHOME); return r; };
+  // phones: the Back bar is hidden on the arena so the hero and all four modes fit on the first screen (Home is one tap away in the top bar)
+  new MutationObserver(() => document.body.classList.toggle("onbattle", !$("battle").classList.contains("hidden"))).observe($("battle"), { attributes: true, attributeFilter: ["class"] });
+  document.querySelectorAll(".bmode").forEach(b => b.addEventListener("click", () => $("battle").classList.remove("bhome")));
+})();
+
+/* ---------- a wager is read back and confirmed before it is sent ---------- */
+async function wagerReview(to, hero, stake) {
+  const u = myHero(hero), h = u && HMAP[u.hero_id], empty = !(stake.tyd > 0) && !(stake.items || []).length && !(stake.heroes || []).length;
+  if (empty) { toast("Add something to your wager first, or use a Friendly Battle", true); return false; }
+  return askBox({ title: "\uD83D\uDCB0 Check your wager", yes: "Yes, send the challenge", no: "Go back",
+    html: '<div class="wgrev"><div><span>Opponent</span><b>' + esc(to) + "</b></div><div><span>Your fighter</span><b>" + esc(h ? h.name + " (Lv " + u.level + ")" : "your hero") + "</b></div>" +
+      "<div><span>You put up</span><b>" + pvpStakeText(stake) + "</b></div></div>" +
+      '<ul class="wgrules"><li>The winner takes <b>both</b> wagers. A draw gives everything back.</li><li>They choose their own wager, and you both see and accept the two wagers before the fight starts.</li>' +
+      "<li>Leaving a fight that has started is a forfeit: <b>you lose your wager</b>.</li><li>Live battles do not pause.</li></ul>" });
+}
+
+/* ---------- Help: the tour, getting started and support in one place ---------- */
+function openHelp() {
+  try { closeNav(); closeMenus(); } catch (e) {}
+  const p = askBox({ title: "\u2753 Help", yes: "Close", no: null,
+    html: '<div class="helpbox"><button type="button" class="helprow" data-h="tour"><span>&#129517;</span><b>Take the website tour</b><small>A quick walk around the site</small></button>' +
+      '<button type="button" class="helprow" data-h="start"><span>&#128640;</span><b>How to get started</b><small>The short version</small></button>' +
+      '<button type="button" class="helprow" data-h="how"><span>&#127873;</span><b>How vaults work</b><small>Free vaults, prizes and selling</small></button>' +
+      '<button type="button" class="helprow" data-h="support"><span>&#128172;</span><b>Contact support</b><small>Something not working? Tell us</small></button>' +
+      (ME ? '<button type="button" class="helprow" data-h="pwemail"><span>&#128231;</span><b>Password reset email</b><small>So you can always get back in</small></button>' : "") +
+      '<button type="button" class="helprow" data-h="terms"><span>&#128220;</span><b>Terms of Use</b></button></div>' });
+  setTimeout(() => { const w = document.querySelector(".askwrap.open"); if (!w) return;
+    w.querySelectorAll(".helprow").forEach(b => b.onclick = () => { const g = b.dataset.h, y = w.querySelector(".askyes"); if (y) y.click(); setTimeout(() => siteGo(g), 120); }); }, 30);
+  return p;
+}
+(function () {
+  const _sg = siteGo;
+  siteGo = function (g) {
+    if (g === "help") return openHelp();
+    if (g === "settings") { try { closeNav(); closeMenus(); } catch (e) {} if (!ME) return needSignIn("Sign in to change your settings"); openMine(true); setTimeout(() => { const e = $("prefwarn"); if (e) (e.closest(".acard") || e).scrollIntoView({ behavior: "smooth", block: "center" }); }, 500); return; }
+    if (g === "login") return _sg.apply(this, arguments);
+    return _sg.apply(this, arguments);
+  };
+  ["navmenu", "moremenu"].forEach(m => $(m).addEventListener("click", e => { const b = e.target.closest("button"); if (b && (b.dataset.go === "help" || b.dataset.go === "settings")) siteGo(b.dataset.go); }));
+})();
+
+/* ---------- My Heroes: what you can do next, right under your heroes ---------- */
+(function () {
+  const _rm = renderMine;
+  renderMine = function () {
+    const r = _rm.apply(this, arguments), b = $("hbody"), grid = b && b.querySelector(".hgrid");
+    if (!grid || !ME || !MYH.length) return r;
+    grid.querySelectorAll(".hcard[data-uh]").forEach(c => { const u = myHero(+c.dataset.uh), cp = u && heroCopy(u); if (cp && !c.querySelector(".hcopy")) { const t = document.createElement("span"); t.className = "hcopy"; t.textContent = "Copy " + cp.n + " of " + cp.of; c.appendChild(t); } });
+    const q = document.createElement("div"); q.className = "hquick";
+    q.innerHTML = '<button type="button" data-q="sellheroes"><span>&#127991;&#65039;</span><b>Sell Heroes</b></button><button type="button" data-q="herotu"><span>&#11014;&#65039;</span><b>Hero Trade Up</b></button>' +
+      '<button type="button" data-q="htrain"><span>&#9876;&#65039;</span><b>Train Heroes</b></button><button type="button" data-q="hshop"><span>&#128722;</span><b>Browse All Heroes</b></button>';
+    grid.after(q); q.querySelectorAll("button").forEach(x => x.onclick = () => siteGo(x.dataset.q));
+    return r;
+  };
+})();
+
+/* ---------- the home page: the way in to the whole game ---------- */
+function gateStatus() {
+  const fv = typeof FV !== "undefined" ? FV : null, cr = typeof CREDITS !== "undefined" ? CREDITS : 0;
+  const left = typeof LAST_CLAIM !== "undefined" && LAST_CLAIM ? LAST_CLAIM + FREE_MS - Date.now() : 0;
+  if (fv && fv.ready > 0) return { t: fv.ready + " free vault" + (fv.ready > 1 ? "s" : "") + " ready" + (fv.full ? " \u00b7 storage full" : ""), hot: true, act: "claim" };
+  if (cr > 0) return { t: cr + " vault" + (cr > 1 ? "s" : "") + " to open", hot: true, act: "open" };
+  if (fv && fv.nextAt) return { t: "Next free vault in " + countdown(Math.max(0, fv.nextAt - Date.now())), act: "vault" };
+  if (!fv && left <= 0 && typeof LAST_CLAIM !== "undefined" && LAST_CLAIM !== null) return { t: "Free vault ready", hot: true, act: "daily" };
+  if (!fv && left > 0) return { t: "Next free vault in " + countdown(left), act: "vault" };
+  return { t: "Free vault every 8 hours", act: "vault" };
+}
+function gatePaint() {
+  const d = $("dash"); if (!d) return;
+  if (!ME) { d.innerHTML = ""; return; }
+  const st = gateStatus(), n = typeof MYH !== "undefined" ? MYH.length : 0, s = typeof TRAIN !== "undefined" ? TRAIN.s : null, fr = s && typeof trainFree === "function" ? trainFree() : null;
+  const pic = id => '<img src="heropics/' + id + '.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'heroes/' + id + '.webp\'}" alt="">';
+  d.innerHTML = '<div class="gate"><div class="gate-art" aria-hidden="true">' + pic("winston-god-of-the-four-winds") + pic("poseidon-sovereign-of-the-endless-sea") + pic("bruce-god-of-the-abyss") + "</div>" +
+    '<div class="gate-in"><div class="gate-kick">&#128305; Welcome back, ' + esc(ME.username) + '</div><h1 class="gate-title">TYDRATION <b>VAULT</b></h1><p class="gate-sub">Open vaults. Collect heroes. Battle.</p>' +
+    (ONB.done === false ? '<div class="gate-setup"><b>&#129517; Finish setting up</b><span>Step ' + Math.max(1, ONB_STEPS.indexOf(ONB.step) + 1) + ' of 3</span><button type="button" class="btn-gold sm" id="dresume">Continue</button><button type="button" class="linkbtn" id="dskip">Skip</button></div>' : "") +
+    '<div class="gate-acts"><button type="button" class="gact ga-vault' + (st.hot ? " hot" : "") + '" id="gavault"><i>&#127873;</i><b>Open Vaults</b><small id="gavs">' + st.t + "</small></button>" +
+      '<button type="button" class="gact ga-hero" id="gahero"><i>&#129464;</i><b>Collect Heroes</b><small>' + (n ? n + " hero" + (n > 1 ? "es" : "") + " \u00b7 &#128167; " + hNum(typeof HWAL !== "undefined" ? HWAL : 0) : "Get your first hero") + "</small></button>" +
+      '<button type="button" class="gact ga-battle" id="gabattle"><i>&#9876;&#65039;</i><b>Battle</b><small>' + (fr == null ? "Train, earn XP, challenge players" : fr > 0 ? fr + " fight" + (fr > 1 ? "s" : "") + " ready" : "Resting " + trainClock(trainWait())) + "</small></button></div>" +
+    '<div class="gate-more"><button type="button" class="linkbtn" id="gasell">&#127991;&#65039; Sell</button><button type="button" class="linkbtn" id="gatu">&#11014;&#65039; Trade up</button><button type="button" class="linkbtn" id="gashop">&#128722; Shop</button><button type="button" class="linkbtn" id="gahow">&#10067; How it works</button></div></div></div>';
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on("dresume", () => onbStart(false)); on("dskip", onbSkip);
+  on("gavault", () => { const a = gateStatus().act; if (a === "claim") return fvClaimAll(); if (a === "open") return openPaidPrompt(); if (a === "daily") return openSiteVault("daily"); return siteGo("myvault"); });
+  on("gahero", () => siteGo(n ? "hmine" : "hshop")); on("gabattle", () => siteGo("battle"));
+  on("gasell", () => siteGo("sell")); on("gatu", () => siteGo("tradeup")); on("gashop", () => siteGo("store")); on("gahow", () => siteGo("help"));
+}
+dashPaint = gatePaint;
+setInterval(() => { const e = $("gavs"); if (e && ME && !$("home").classList.contains("hidden")) { const st = gateStatus(); if (e.textContent !== st.t) { e.textContent = st.t; e.closest(".gact").classList.toggle("hot", !!st.hot); } } }, 1000);
+(function () { const _rd = typeof refreshDailyCards === "function" ? refreshDailyCards : null; if (_rd) refreshDailyCards = function () { const r = _rd.apply(this, arguments); try { gatePaint(); } catch (e) {} return r; }; })();
+try { gatePaint(); } catch (e) {}
+
+/* ---------- the trade window: compact. Both sides, what is picked, and Send stay on screen; long vaults scroll inside their own column ---------- */
+(function () {
+  const _ot = openTrade;
+  openTrade = function (other) {
+    const r = _ot.apply(this, arguments), m = $("trademodal"); if (!m || !m.classList.contains("open")) return r;
+    const box = m.querySelector(".tbox"), body = m.querySelector(".tbbody");
+    const note = box.querySelector(":scope > p.anote");                 // the long explanation folds away
+    if (note) { const d = document.createElement("details"); d.className = "tbhelp"; d.innerHTML = "<summary>How trading works</summary>"; const p = document.createElement("p");
+      p.innerHTML = "Tap items on both sides (use + and \u2212 for more than one). They can accept or decline. Nothing moves until they accept, and the swap happens when Tydration's vault program syncs."; d.appendChild(p); note.replaceWith(d); }
+    if (!box.querySelector(".tbtabs")) { const t = document.createElement("div"); t.className = "tbtabs"; t.innerHTML = '<button type="button" data-s="0"></button><button type="button" data-s="1"></button>'; body.before(t);
+      t.querySelectorAll("button").forEach(b => b.onclick = () => { m.dataset.side = b.dataset.s; paint(); }); }
+    if (!box.querySelector(".tbfoot")) { const f = document.createElement("div"); f.className = "tbfoot"; const pk = document.createElement("div"); pk.className = "tbpicked"; const row = document.createElement("div"); row.className = "tbsendrow";
+      body.after(f); f.appendChild(pk); f.appendChild(box.querySelector(".tbsum")); row.appendChild(box.querySelector(".tbdur")); row.appendChild(box.querySelector(".tbsend")); f.appendChild(row); }
+    m.dataset.side = "0";
+    function paint() {
+      const cols = body.querySelectorAll(".tbcol"), side = c => c ? [...c.querySelectorAll(".tbrow")].map(x => [x.dataset.n, +(x.querySelector("b") || {}).textContent || 0]).filter(x => x[1] > 0) : [];
+      const picked = m._tbPicked = m._tbPicked || [{}, {}];             // what is picked, even when a filter hides the row
+      cols.forEach((c, i) => { c.querySelectorAll(".tbrow").forEach(x => { const n = +(x.querySelector("b") || {}).textContent || 0; if (n > 0) picked[i][x.dataset.n] = n; else delete picked[i][x.dataset.n]; }); });
+      const chips = o => Object.keys(o).length ? Object.entries(o).map(([n, c]) => "<span>" + (c > 1 ? c + "\u00d7 " : "") + esc(n) + "</span>").join("") : "<em>nothing yet</em>";
+      const cnt = o => Object.values(o).reduce((a, b) => a + b, 0), tb = box.querySelectorAll(".tbtabs button");
+      box.querySelector(".tbpicked").innerHTML = "<div><b>You give</b>" + chips(picked[0]) + "</div><div><b>You get</b>" + chips(picked[1]) + "</div>";
+      if (tb[0]) { tb[0].textContent = "You give (" + cnt(picked[0]) + ")"; tb[1].textContent = other.username + " gives (" + cnt(picked[1]) + ")"; tb.forEach((b, i) => b.classList.toggle("on", String(i) === m.dataset.side)); }
+    }
+    m._tbPicked = [{}, {}];
+    if (m._tbObs) m._tbObs.disconnect();
+    m._tbObs = new MutationObserver(paint); m._tbObs.observe(body, { childList: true }); paint();
+    return r;
+  };
+})();
+
+/* ---------- back from a fight: the arena is drawn fresh (this hero's fights, XP and a start button that works again) ---------- */
+(function () { const _ca = closeArena; closeArena = async function () { const r = await _ca.apply(this, arguments);
+  try { if (!$("battle").classList.contains("hidden")) heroLoad().then(() => { if (!$("battle").classList.contains("hidden") && !ARENA) { bequipPaint(); renderBMode(); } }); } catch (e) {} return r; }; })();
+// the start button wakes up again by itself: while a fight is still being wrapped up it stays off, then it is checked again (it used to wait for a page redraw)
+(function () { const _ct = coolTick; let again = 0; coolTick = function () { const r = _ct.apply(this, arguments); const b = $("hfight");
+  if (b && b.disabled && HNEXT - Date.now() <= 0) { clearTimeout(again); again = setTimeout(coolTick, 300); } return r; }; })();
 
 </script>
 </body>
