@@ -1962,6 +1962,44 @@
   .hmeet summary::after { content: none !important; } .hmeet summary::before { content: "\25B8  "; } .hmeet[open] summary::before { content: "\25BE  "; }
   .hgetinfo.fold { padding: 0; } .hgetinfo.fold summary { cursor: pointer; padding: 10px 14px; font-weight: 800; list-style: none; } .hgetinfo.fold summary::-webkit-details-marker { display: none; }
   .hgetinfo.fold summary::before { content: "\25B8  "; } .hgetinfo.fold[open] summary::before { content: "\25BE  "; } .hgetinfo.fold > div { padding: 0 14px 12px; }
+  /* big "Matched with" in the middle of the fight */
+  .amatch { --rc: var(--common); position: absolute; left: 50%; top: 34%; z-index: 30; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; text-align: center;
+    padding: 18px 34px 20px; border-radius: 22px; background: radial-gradient(ellipse at 50% 40%, rgba(8, 16, 42, .92), rgba(8, 16, 42, .75)); border: 2px solid var(--rc);
+    box-shadow: 0 0 40px color-mix(in srgb, var(--rc) 55%, transparent), 0 18px 50px rgba(0, 0, 0, .55); transition: transform .35s cubic-bezier(.2, 1.4, .4, 1), opacity .3s; min-width: min(80vw, 420px); }
+  .amatch.show { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  .amatch small { display: block; font: 800 clamp(13px, 2vw, 17px) Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #ffe9a6; }
+  .amatch .amr { display: inline-block; margin: 8px 0 4px; padding: 3px 14px; border-radius: 999px; background: var(--rc); color: #10131f; font: 900 clamp(12px, 1.8vw, 15px) Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .amatch b { display: block; font: 900 clamp(28px, 5.4vw, 56px)/1.05 Cinzel, Georgia, serif; color: #fff; text-shadow: 0 3px 0 #000, 0 0 22px color-mix(in srgb, var(--rc) 70%, transparent); }
+  .amatch.r-common { --rc: var(--common); } .amatch.r-uncommon { --rc: var(--uncommon); } .amatch.r-rare { --rc: var(--rare); } .amatch.r-epic { --rc: var(--epic); } .amatch.r-legendary { --rc: var(--legendary); } .amatch.r-mythic { --rc: var(--mythic); }
+  /* pause menu */
+  .apause { position: absolute; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(3, 8, 24, .62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .apause.open { display: grid; }
+  .apcard { width: min(92vw, 380px); padding: 22px 20px 16px; border-radius: 22px; background: linear-gradient(180deg, #13214f, #0b1534); border: 1px solid rgba(246, 196, 83, .45); box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+    display: flex; flex-direction: column; gap: 10px; }
+  .apcard h3 { margin: 0 0 6px; text-align: center; font: 900 28px Cinzel, Georgia, serif; color: #ffe9a6; }
+  .apnote { margin: -4px 0 4px; text-align: center; font: 700 13px Inter, sans-serif; color: #ff9a8a; }
+  .apb { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .06); color: #fff; font: 800 17px Inter, sans-serif; cursor: pointer; outline: none; transition: transform .12s, border-color .12s, background .12s; }
+  .apb:hover, .apb.sel { border-color: #ffe08a; background: rgba(246, 196, 83, .16); transform: scale(1.02); }
+  .apb.gold { background: linear-gradient(180deg, #ffe08a, #f0a51c); color: #2a1a00; border-color: transparent; } .apb.gold.sel, .apb.gold:hover { border-color: #fff; }
+  .apb.red { background: rgba(190, 30, 40, .55); border-color: rgba(255, 140, 140, .6); } .apb.red.sel, .apb.red:hover { background: rgba(210, 40, 50, .8); border-color: #fff; }
+  .apsl { justify-content: space-between; cursor: default; font-size: 15px; } .apsl input { flex: 1; accent-color: #ffd24a; } .apsl em { font-style: normal; min-width: 44px; text-align: right; color: #ffe9a6; }
+  .aphint { text-align: center; color: var(--muted); font: 600 11.5px Inter, sans-serif; margin-top: 2px; }
+  /* hint buttons light up while pressed */
+  #khud .kh { transition: transform .08s, box-shadow .08s, filter .08s; }
+  #khud .kh.press { transform: translateY(2px) scale(.96); filter: brightness(1.35); box-shadow: 0 0 0 2px #fff, 0 0 18px rgba(255, 255, 255, .55); }
+  #khud .kh.press kbd { background: #fff; color: #10131f; }
+  /* trade: a bigger Trade button in messages, and filters in the trade window */
+  #ttrade { font-size: 17px; padding: 11px 22px; border-radius: 14px; min-height: 46px; box-shadow: 0 4px 16px rgba(246, 196, 83, .35); }
+  @media (max-width: 560px) { #ttrade { font-size: 15px; padding: 9px 16px; } }
+  .tbfilter { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; }
+  .tbfilter .tbq { width: 100%; height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .07); color: var(--text); font: 600 15px Inter, sans-serif; }
+  .tbfilter .tbq:focus { outline: none; border-color: var(--gold); }
+  .tbchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tbchip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--text); font: 700 13px Inter, sans-serif; cursor: pointer; }
+  .tbchip.on { background: var(--gold, #f6c453); color: #2a1a00; border-color: transparent; }
+  .tbcol h4 small { font-weight: 600; color: var(--muted); font-size: 12px; }
+  .tbbody .tbcol { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; } .tbbody .tbcol h4 { position: sticky; top: 0; z-index: 1; background: #0d1a40; padding: 6px 0; margin: 0; }
 
 </style>
 </head>
@@ -5055,9 +5093,22 @@ function openTrade(other) {
   const mine = rowsOf(DATA.players[ME.tiktok_key] || { items: [] }), theirs = rowsOf(DATA.players[other.tiktok_key] || { items: [] });
   const give = {}, get = {};
   const m = $("trademodal");
-  const col = (list, pick, title) => '<div class="tbcol"><h4>' + title + "</h4>" + (list.length ? list.map(it =>
+  // filter both vaults: search by name and pick a rarity
+  const F = { q: "", t: "all", picked: false };
+  let fb = m.querySelector(".tbfilter");
+  if (!fb) { fb = document.createElement("div"); fb.className = "tbfilter"; m.querySelector(".tbbody").before(fb); }
+  fb.innerHTML = '<input type="search" class="tbq" placeholder="&#128269; Search items" autocomplete="off" aria-label="Search items">' +
+    '<div class="tbchips">' + ["all", "common", "uncommon", "rare", "epic", "legendary", "mythic"].map(t => '<button type="button" class="tbchip' + (t === "all" ? " on" : " t-" + t) + '" data-t="' + t + '">' + (t === "all" ? "All" : TIER_LABEL[t]) + "</button>").join("") +
+    '<button type="button" class="tbchip pk" data-t="picked">&#10003; Picked</button></div>';
+  fb.querySelector(".tbq").oninput = e => { F.q = e.target.value.trim().toLowerCase(); draw(); };
+  fb.querySelectorAll(".tbchip").forEach(b => b.onclick = () => {
+    if (b.dataset.t === "picked") { F.picked = !F.picked; b.classList.toggle("on", F.picked); }
+    else { F.t = b.dataset.t; fb.querySelectorAll(".tbchip:not(.pk)").forEach(x => x.classList.toggle("on", x === b)); }
+    draw(); });
+  const shown = (list, pick) => list.filter(it => (F.t === "all" || it.t === F.t) && (!F.q || it.n.toLowerCase().includes(F.q)) && (!F.picked || pick[it.n]));
+  const col = (all, pick, title) => { const list = shown(all, pick); return '<div class="tbcol"><h4>' + title + ' <small>' + list.length + " of " + all.length + "</small></h4>" + (list.length ? list.map(it =>
     '<div class="tbrow t-' + it.t + '" data-n="' + esc(it.n) + '"><img alt="" data-i="' + esc(it.n) + '"><span>' + esc(it.n) + '<small>' + TIER_LABEL[it.t] + " \u00b7 " + fmt(it.w ? sellValueOf(it, 1) : priceOf(it.n)) + " Tydraters \u00b7 owns " + it.c + ((it.w || []).length ? " (" + it.w.length + " traded)" : "") + '</small></span>' +
-    '<button type="button" data-d="-1" aria-label="less">\u2212</button><b>' + (pick[it.n] || 0) + '</b><button type="button" data-d="1" aria-label="more">+</button></div>').join("") : '<div class="empty">Empty vault</div>') + "</div>";
+    '<button type="button" data-d="-1" aria-label="less">\u2212</button><b>' + (pick[it.n] || 0) + '</b><button type="button" data-d="1" aria-label="more">+</button></div>').join("") : '<div class="empty">' + (all.length ? "Nothing matches" : "Empty vault") + "</div>") + "</div>"; };
   const draw = () => {
     m.querySelector(".tbbody").innerHTML = col(mine, give, "You give") + col(theirs, get, esc(other.username) + " gives");
     m.querySelectorAll("img[data-i]").forEach(im => setIcon(im, im.dataset.i));
@@ -6733,9 +6784,9 @@ async function startTraining() {
   if (error || !data || !data.ok) { toast(error ? nice(error) : (data && data.reason) || "Couldn't start the fight", true); if (data && /breath/.test(data.reason || "")) HNEXT = Date.now() + 1200; coolTick(); return; }
   HSCOUT = {};
   const ln = id => /winston/.test(id) ? 1 : /bruce/.test(id) ? 2 : /^poseidon/.test(id) ? 3 : 0;
-  if (data.opp && data.me && data.opp.rarity !== data.me.rarity && ln(data.opp.hero) && ln(data.opp.hero) === ln(data.me.hero)) toast("\uD83D\uDE2E An upgraded version of you! " + data.opp.name + " (" + H_RLAB[data.opp.rarity] + ")");
-  else if (data.opp && data.opp.rarity) toast("\u2694\uFE0F Matched with " + (/^[AEIOU]/.test(H_RLAB[data.opp.rarity]) ? "an " : "a ") + H_RLAB[data.opp.rarity] + " hero: " + data.opp.name + "!");
+  const upg = data.opp && data.me && data.opp.rarity !== data.me.rarity && ln(data.opp.hero) && ln(data.opp.hero) === ln(data.me.hero);
   openFight(data, before, u);
+  if (data.opp && data.opp.rarity) matchSplash(upg ? "\uD83D\uDE2E An upgraded version of you!" : "Matched with", data.opp);
 }
 
 /* ================= THE BEACH ARENA (replays the server's fight move by move) ================= */
@@ -6854,6 +6905,7 @@ async function closeArena() {
     run.asking = false; if (!ok || ARENA !== run) return;
     if (!run.practice) try { const { data } = await sb.rpc("fight_leave", { p_id: run.id }); if (data && data.xp) toast("You left the fight: +" + data.xp + " XP"); } catch (e) {}
   }
+  if (typeof PZ !== "undefined" && PZ.open) pauseToggle(false);
   if (ARENA) { ARENA.stop = true; ARENA.timers.forEach(clearTimeout); if (ARENA.v) ARENA.v.destroy(); ARENA = null; }
   const A = $("arena"); A.classList.remove("open", "play", "is3d", "over", "rt"); A.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; if (typeof closeKeys === "function") closeKeys(); $("avs").textContent = "VS"; $("avs").classList.remove("low"); { const fp = $("fprints"); if (fp) fp.innerHTML = ""; } { const ac = $("acount"); if (ac) ac.className = "acount"; }
   heroAudioStop();
@@ -6862,7 +6914,7 @@ async function closeArena() {
 $("aclose").onclick = closeArena;
 $("askip").onclick = () => { if (ARENA) { ARENA.skip = true; } };
 $("aspeed").onclick = () => { ASPD = A_SPEEDS[(A_SPEEDS.indexOf(ASPD) + 1) % A_SPEEDS.length]; $("aspeed").textContent = ASPD + "x"; try { localStorage.setItem("hspd", ASPD); } catch (e) {} };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("arena").classList.contains("open")) closeArena(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape" || !$("arena").classList.contains("open") || FIN.capture) return; if ($("keysbox").classList.contains("open")) return closeKeys(); if (pauseCan()) { e.preventDefault(); return pauseToggle(); } closeArena(); });
 
 /* ---------- sound: waves, seagulls and hits, all made in the browser (no files to download) ---------- */
 let AC = null, AMUTE = false, AWAVE = null, AGULLS = null;
@@ -7001,7 +7053,7 @@ function siteGo(g) {
   if (g === "tradeup") return openTradeUp();
   if (g === "gifts") return $("allbtn").click();
   if (g === "how") return $("howbtn").click();
-  if (g === "battle") return openBattle(true);
+  if (g === "battle") { BMODE = typeof TUT !== "undefined" && TUT.done === false ? "practice" : "train"; openBattle(true); window.scrollTo(0, 0); return; }   // Battle home always starts fresh
   if (g === "hshop") return openHeroes(true, "shop");
   if (g === "hmine") return openHeroes(true, "mine");
   if (g === "htrain") return openHeroes(true, "train");
@@ -7120,7 +7172,7 @@ setTimeout(() => {                                             // only for someo
    Your hero moves the moment you press. A few times a second the website tells the server where you are standing and
    which button you pressed; the server decides everything that counts (reach, damage, stamina, the ultimate clock,
    the computer's moves, who wins, the XP) and this file shows it. Stop sending and the fight simply waits. */
-const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 16, F_COST = 24;
+const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 16, F_COST = 26;
 const fWalk = st => st.walk ? +st.walk : 2.1 * Math.min(1.5, Math.max(0.8, st.spd / 12));   // the server sends each hero's walking speed
 const KEY_DEF = { left: "KeyA", right: "KeyD", jump: "Space", attack: "KeyE", defend: "KeyQ", ultimate: "KeyF" };
 const KEY_ACTS = [["left", "Move left"], ["right", "Move right"], ["jump", "Jump"], ["attack", "Attack"], ["defend", "Defend (hold)"], ["ultimate", "Ultimate"]];
@@ -7139,7 +7191,7 @@ const PAD_GLYPH = { ps: { jump: "\u2715", attack: "\u25A1", defend: "\u25CB", ul
 const FIN = { held: {}, mode: (window.matchMedia && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) ? "touch" : "keys", joy: 0, padAxis: 0, padBlk: false, touchBlk: false, clickBlk: false, padPrev: {}, padKind: "xbox", capture: null };
 function setCtlMode(m) { if (FIN.mode === m && $("arena").dataset.ctl === m) return; FIN.mode = m; $("arena").dataset.ctl = m; paintHints(); }
 function paintHints() {
-  const box = $("khud"); if (!box) return;
+  const box = $("khud"); if (!box) return; if (typeof HUDP !== "undefined") for (const a in HUDP) delete HUDP[a];
   const pad = FIN.mode === "pad", g = PAD_GLYPH[FIN.padKind], cls = pad ? " gp " + FIN.padKind : "";
   const kb = a => "<kbd class=\"k-" + a + "\">" + esc(pad ? g[a] : keyName(KEYS[a])) + "</kbd>";
   box.className = "khud" + cls;
@@ -7227,12 +7279,12 @@ function fightCount(txt, word) {
   c.textContent = txt; c.className = "acount"; void c.offsetWidth; c.className = "acount show" + (word ? " word" : "");
 }
 function fightWantBlock() { return !!(FIN.held[KEYS.defend] || FIN.touchBlk || FIN.clickBlk || FIN.padBlk); }
-function fightPaused(run) { if (run.pvp) return false; return run.paused || run.asking || document.hidden || !!document.querySelector(".askwrap.open") || $("keysbox").classList.contains("open"); }
+function fightPaused(run) { if (run.pvp) return !!PZ.open; return run.paused || PZ.open || run.asking || document.hidden || !!document.querySelector(".askwrap.open") || $("keysbox").classList.contains("open"); }
 function fightFrame(run, now) {
   if (run.stop || ARENA !== run) return;
   requestAnimationFrame(t => fightFrame(run, t));
   const dt = Math.max(0, Math.min(0.05, (now - run.last) / 1000 || 0)); run.last = now;
-  padPoll();
+  padPoll(); hudPress();
   if (run.live && !run.over && !fightPaused(run)) {
     const k = FIN.held, locked = performance.now() < (run.lock || 0), slowed = performance.now() < (run.slowUntil || 0);
     const axis = locked ? 0 : Math.max(-1, Math.min(1, ((k[KEYS.left] || k.ArrowLeft) ? -1 : 0) + ((k[KEYS.right] || k.ArrowRight) ? 1 : 0) + FIN.joy + FIN.padAxis));
@@ -7251,7 +7303,7 @@ function fightFrame(run, now) {
     if (hasWalk && run.v) { const ws = 1.25 * fWalk(run.me.stats) / 2.3 * (axis < 0 ? -0.8 : 1);       // stride matches the speed; stepping back walks backwards
       if (moving && (a0.name === "idle" || a0.name === "rest")) H3D.play(a0, "walk", { loop: true, speed: ws }); else if (!moving && a0.name === "walk") H3D.play(a0, "idle", { loop: true });
       if (moving && a0.name === "walk") a0.speed = ws; }
-    if (run.jt > 0) { run.jt -= dt; const p = Math.min(1, Math.max(0, 1 - run.jt / 0.62)); run.jy = run.jt > 0 ? 0.55 * 4 * p * (1 - p) : 0; }
+    if (run.jt > 0) { run.jt -= dt; const p = Math.min(1, Math.max(0, 1 - run.jt / 0.5)); run.jy = run.jt > 0 ? 0.55 * 4 * p * (1 - p) : 0; }
     run.jcd = Math.max(0, run.jcd - dt); run.cd = Math.max(0, run.cd - dt); run.left = Math.max(0, run.left - dt);
     run.ul[0] = Math.max(0, run.ul[0] - dt); run.ul[1] = Math.max(0, run.ul[1] - dt);
     if (!blk) run.stm[0] = Math.min(100, run.stm[0] + (+run.me.stats.regen || 15) * dt);
@@ -7281,7 +7333,7 @@ function fightDraw(run, dt) {
   const lunge = i => { const t = run.lg[i]; return t > 0 ? Math.sin(Math.PI * (1 - t / 0.36)) * 0.2 : 0; };
   const x0 = run.px + lunge(0), x1 = run.exs - lunge(1), bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
-  if (run.act[0]) { run.act[0].x = x0; run.act[0].y = run.jy + bob + br; } if (run.act[1]) { run.act[1].x = x1; const p = run.ojt > 0 ? 1 - run.ojt / 0.62 : 0; run.act[1].y = -br + (run.ojt > 0 ? 0.55 * 4 * p * (1 - p) : 0); }
+  if (run.act[0]) { run.act[0].x = x0; run.act[0].y = run.jy + bob + br; } if (run.act[1]) { run.act[1].x = x1; const p = run.ojt > 0 ? 1 - run.ojt / 0.5 : 0; run.act[1].y = -br + (run.ojt > 0 ? 0.55 * 4 * p * (1 - p) : 0); }
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
   run.visW = visW; fightPrints(run, x0, x1, pct);
   const f0 = $("fit0"), f1 = $("fit1"); f0.style.setProperty("--fx", pct(x0)); f1.style.setProperty("--fx", pct(x1));
@@ -7358,7 +7410,7 @@ function fightApply(run, d) {
     if (!run.live) { run.live = true; run.dirty = true; if (run.pvp.count !== 0) { run.pvp.count = 0; fightCount("FIGHT!", true); fightSfx("fight", "bell"); run.later(900, () => { const c = $("acount"); if (c) c.className = "acount"; }); } }
     if (!!d.oblk !== run.oblk) { run.oblk = !!d.oblk; if (!run.over) fightAnim(run, 1, run.oblk ? "block" : "idle"); }
     if (d.ogone != null && typeof pvpGone === "function") pvpGone(run, +d.ogone);
-    if (d.oair && run.ojt <= 0) { run.ojt = 0.62; if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } }
+    if (d.oair && run.ojt <= 0) { run.ojt = 0.5; if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } }
   }
   run.stm = d.st.map(Number); run.ul = d.ul.map(Number); if (!run.kbE) run.ex = +d.ex; run.left = +d.left;
   if (d.hp && !(d.events || []).some(e => e.hp)) { setHP(0, +d.hp[0], run.max[0]); setHP(1, +d.hp[1], run.max[1]); }
@@ -7407,7 +7459,7 @@ function fightLanded(run, e) {
 function fightAct(kind) {
   const run = ARENA; if (!run || !run.id || !run.live || run.over || fightPaused(run)) return;
   if (kind === "jump" && performance.now() < (run.lock || 0)) return;
-  if (kind === "jump") { if (run.jt > 0 || run.jcd > 0 || run.blk) return; run.jt = 0.62; run.jcd = 0.9; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) { fightAnim(run, 0, "jump", { max: 0.95 }); const a = run.act[0]; if (a.clip) a.t = a.clip.dur * 0.34; } return; }   // skip the crouch: straight into the air
+  if (kind === "jump") { if (run.jt > 0 || run.jcd > 0 || run.blk) return; run.jt = 0.5; run.jcd = 0.55; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) { fightAnim(run, 0, "jump", { max: 0.95 }); const a = run.act[0]; if (a.clip) a.t = a.clip.dur * 0.34; } return; }   // skip the crouch: straight into the air
   if (run.blk || run.cd > 0) return;
   const now = performance.now();
   if (now < (run.lock || 0)) { aPop(0, "STUNNED", "miss"); return; }
@@ -7418,7 +7470,7 @@ function fightAct(kind) {
     ufxUltimate(0, run.me.hero, run.me.el, (run.hitAt - now) / 1000);
   } else {
     if (run.stm[0] < F_COST) { replay($("ast0").parentNode, "nope"); return; }
-    run.stm[0] -= F_COST; run.cd = 0.5; run.lg[0] = 0.36; run.hitAt = now + (run.pvp ? 380 : 200);
+    run.stm[0] -= F_COST; run.cd = 0.3; run.lg[0] = 0.3; run.hitAt = now + (run.pvp ? 300 : 200);
     fightAnim(run, 0, run.n[0]++ % 2 ? "attack2" : "attack", { max: 0.6 }); fightSfx("swing", "whoosh", run.me.el); voxSay(run.me, 0, "attack");
     ufxAttack(0, run.me.hero, (run.hitAt - now) / 1000);
   }
@@ -7491,6 +7543,7 @@ window.addEventListener("blur", () => { FIN.held = {}; FIN.clickBlk = FIN.touchB
 function padPoll() {
   let gp = null; try { const gs = navigator.getGamepads ? navigator.getGamepads() : []; for (const g of gs) if (g && g.connected && g.buttons && g.buttons.length) { gp = g; break; } } catch (e) {}
   if (!gp) { FIN.padAxis = 0; FIN.padBlk = false; return; }
+  if (pausePad(gp)) { FIN.padAxis = 0; FIN.padBlk = false; return; }
   const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
   let ax = gp.axes && gp.axes.length ? gp.axes[0] : 0; if (Math.abs(ax) < 0.3) ax = 0; if (b(14)) ax = -1; if (b(15)) ax = 1;
   const now = { jump: b(0) || b(12), attack: b(2) || b(7) || b(5), defend: b(1) || b(6) || b(4), ultimate: b(3) };
@@ -7603,6 +7656,108 @@ function trioSetup(box) {
 }
 document.querySelectorAll(".trio").forEach(trioSetup);
 
+/* ---------- a big "Matched with" in the middle of the screen when a fight starts ---------- */
+function matchSplash(top, opp) {
+  const A = $("arena"); let m = $("amatch"); if (m) m.remove();
+  m = document.createElement("div"); m.id = "amatch"; m.className = "amatch r-" + opp.rarity;
+  m.innerHTML = "<small>" + esc(top) + '</small><span class="amr">' + esc(H_RLAB[opp.rarity] || "") + "</span><b>" + esc(opp.name) + "</b>";
+  A.appendChild(m); requestAnimationFrame(() => m.classList.add("show"));
+  setTimeout(() => { m.classList.remove("show"); setTimeout(() => m.remove(), 500); }, 2600);
+}
+
+/* ---------- pause menu: Esc, or Start / Options on a controller ---------- */
+const PZ = { open: false, view: "main", i: 0, prev: {} };
+function pauseCan() { const A = $("arena"); return !!(ARENA && ARENA.id && !ARENA.over && A.classList.contains("open") && A.classList.contains("rt")); }
+function pauseEl() {
+  let p = $("apause"); if (p) return p;
+  p = document.createElement("div"); p.id = "apause"; p.className = "apause"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Paused");
+  $("arena").appendChild(p); return p;
+}
+function pausePaint() {
+  const p = pauseEl(), mv = Math.round(FMUSIC.vol / 0.42 * 100), sv = Math.round(SFXVOL * 100), pvp = !!(ARENA && ARENA.pvp);
+  p.innerHTML = PZ.view === "main"
+    ? '<div class="apcard"><h3>&#9208;&#65039; Paused</h3>' + (pvp ? '<p class="apnote">The battle keeps going while this is open!</p>' : "") +
+      '<button type="button" class="apb gold" data-p="resume">&#9654;&#65039; Resume</button>' +
+      (ARENA && ARENA.practice && !ARENA.tut ? '<button type="button" class="apb apdiff" data-p="diff">&#127919; Difficulty: <b>&#9664; ' + PRAC_DIFF[pracDiff()] + ' &#9654;</b></button>' : "") +
+      '<button type="button" class="apb" data-p="settings">&#128266; Sound settings</button>' +
+      '<button type="button" class="apb" data-p="keys">&#9881;&#65039; Change keys</button>' +
+      '<button type="button" class="apb red" data-p="quit">&#10005; Quit fight</button>' +
+      '<small class="aphint">Controller: D-pad to move, &#9398; / &#10005; to pick, &#9399; / &#9675; to go back</small></div>'
+    : '<div class="apcard"><h3>&#128266; Sound</h3>' +
+      '<label class="apb apsl" data-p="music">Music <input type="range" min="0" max="100" step="5" value="' + mv + '" id="apmv"><em id="apmvn">' + mv + "%</em></label>" +
+      '<label class="apb apsl" data-p="sfx">Sound effects <input type="range" min="0" max="100" step="5" value="' + sv + '" id="apsv"><em id="apsvn">' + sv + "%</em></label>" +
+      '<button type="button" class="apb" data-p="mute">' + (AMUTE ? "&#128263; Sound is off - turn on" : "&#128266; Sound is on - turn off") + "</button>" +
+      '<button type="button" class="apb gold" data-p="back">&#8592; Back</button>' +
+      '<small class="aphint">D-pad left / right changes a slider</small></div>';
+  p.querySelector("#apmv") && (p.querySelector("#apmv").oninput = e => pauseVol("music", +e.target.value));
+  p.querySelector("#apsv") && (p.querySelector("#apsv").oninput = e => pauseVol("sfx", +e.target.value));
+  p.querySelectorAll("button.apb").forEach(b => b.onclick = () => pauseDo(b.dataset.p));
+  pauseFocus();
+}
+function pauseItems() { return [...pauseEl().querySelectorAll(".apb")]; }
+function pauseFocus() { const it = pauseItems(); PZ.i = Math.max(0, Math.min(it.length - 1, PZ.i)); it.forEach((b, k) => b.classList.toggle("sel", k === PZ.i)); const b = it[PZ.i]; if (b) { const f = b.matches("label") ? b.querySelector("input") : b; try { f.focus({ preventScroll: true }); } catch (e) {} } }
+function pauseVol(which, v) {
+  v = Math.max(0, Math.min(100, v));
+  if (which === "music") { FMUSIC.vol = 0.42 * v / 100; if (FMUSIC.a) FMUSIC.a.volume = FMUSIC.vol; try { localStorage.setItem("tyd_mvol", String(v / 100)); } catch (e) {} const n = $("apmvn"); if (n) n.textContent = v + "%"; const r = $("apmv"); if (r) r.value = v; }
+  else { SFXVOL = v / 100; try { localStorage.setItem("tyd_svol", String(SFXVOL)); } catch (e) {} const n = $("apsvn"); if (n) n.textContent = v + "%"; const r = $("apsv"); if (r) r.value = v; fightSfx("hit", null); }
+}
+function pauseDo(a) {
+  if (a === "resume") return pauseToggle(false);
+  if (a === "settings") { PZ.view = "settings"; PZ.i = 0; return pausePaint(); }
+  if (a === "diff" || a === "diff-" ) { const L = ["easy", "normal", "hard"], k = L.indexOf(pracDiff()); pracSetDiff(L[(k + (a === "diff-" ? 2 : 1)) % 3]); toast("Training Grounds: " + PRAC_DIFF[pracDiff()]); return pausePaint(); }
+  if (a === "back") { PZ.view = "main"; PZ.i = 1; return pausePaint(); }
+  if (a === "mute") { $("asound").click(); return pausePaint(); }
+  if (a === "keys") { pauseToggle(false); return openKeys(); }
+  if (a === "quit") { pauseToggle(false); return $("aclose").click(); }
+}
+function pauseToggle(on) {
+  if (on === undefined) on = !PZ.open;
+  if (on && !pauseCan()) return;
+  PZ.open = on; PZ.view = "main"; PZ.i = 0;
+  if (ARENA && !ARENA.pvp) { ARENA.paused = on; ARENA.dirty = true; }
+  FIN.held = {}; FIN.clickBlk = FIN.touchBlk = false;
+  const p = pauseEl(); p.classList.toggle("open", on);
+  if (on) { pausePaint(); if (FMUSIC.a && !FMUSIC.a.paused && !(ARENA && ARENA.pvp)) FMUSIC.a.volume = FMUSIC.vol * 0.35; }
+  else { p.innerHTML = ""; if (FMUSIC.a) FMUSIC.a.volume = FMUSIC.vol; }
+}
+// keyboard inside the menu
+document.addEventListener("keydown", e => {
+  if (!PZ.open) return;
+  if (e.key === "Escape") return;                                  // handled by the Esc listener (toggles)
+  const it = pauseItems(), cur = it[PZ.i];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); PZ.i += e.key === "ArrowDown" ? 1 : -1; if (PZ.i < 0) PZ.i = it.length - 1; if (PZ.i >= it.length) PZ.i = 0; pauseFocus(); }
+  else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && cur && cur.dataset.p === "diff") { e.preventDefault(); e.stopPropagation(); pauseDo(e.key === "ArrowLeft" ? "diff-" : "diff"); }
+  else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && cur && cur.matches("label")) { e.preventDefault(); e.stopPropagation(); const r = cur.querySelector("input"); pauseVol(cur.dataset.p, +r.value + (e.key === "ArrowRight" ? 5 : -5)); }
+  else if (e.key === "Enter" || e.key === " ") { if (cur && cur.matches("button")) { e.preventDefault(); e.stopPropagation(); cur.click(); } }
+  else e.stopPropagation();                                       // no fighting while paused
+}, true);
+// controller: Start / Options opens it; D-pad moves; A / Cross picks; B / Circle goes back
+function pausePad(gp) {
+  const b = i => !!(gp && gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
+  const now = { start: b(9), up: b(12), down: b(13), left: b(14), right: b(15), a: b(0), back: b(1) }, was = PZ.prev, edge = k => now[k] && !was[k];
+  PZ.prev = now;
+  if (edge("start")) { if (PZ.open || pauseCan()) { pauseToggle(); FIN.padPrev = { jump: true, attack: true, defend: false, ultimate: true }; } return true; }
+  if (!PZ.open) return false;
+  const it = pauseItems(), cur = it[PZ.i];
+  if (edge("down") || edge("up")) { PZ.i += edge("down") ? 1 : -1; if (PZ.i < 0) PZ.i = it.length - 1; if (PZ.i >= it.length) PZ.i = 0; pauseFocus(); }
+  if ((edge("left") || edge("right")) && cur && cur.dataset.p === "diff") pauseDo(edge("left") ? "diff-" : "diff");
+  else if ((edge("left") || edge("right")) && cur && cur.matches("label")) pauseVol(cur.dataset.p, +cur.querySelector("input").value + (edge("right") ? 10 : -10));
+  if (edge("a") && cur && cur.matches("button")) cur.click();
+  if (edge("back")) { if (PZ.view === "settings") pauseDo("back"); else pauseToggle(false); }
+  FIN.padPrev = { jump: true, attack: true, defend: false, ultimate: true };   // don't fire a move when the menu closes
+  return true;
+}
+
+/* the button hints at the bottom light up while you press them (keys, mouse or controller) */
+const HUDP = {};
+function hudPress() {
+  const k = FIN.held, p = FIN.mode === "pad" ? (FIN.padPrev || {}) : {}, m0 = !Object.values(KEYS).includes("Mouse0") && k.Mouse0;
+  const on = { jump: !!(k[KEYS.jump] || k.ArrowUp || p.jump), attack: !!(k[KEYS.attack] || m0 || p.attack), defend: fightWantBlock(), ultimate: !!(k[KEYS.ultimate] || p.ultimate),
+    move: !!(k[KEYS.left] || k[KEYS.right] || k.ArrowLeft || k.ArrowRight || Math.abs(FIN.padAxis) > 0.3 || Math.abs(FIN.joy) > 0.2) };
+  for (const a in on) if (HUDP[a] !== on[a]) { HUDP[a] = on[a];
+    document.querySelectorAll(a === "move" ? "#khud .kmove" : '#khud [data-act="' + a + '"]').forEach(e => e.classList.toggle("press", on[a])); }
+}
+
 
 /* ================= a Back button and quick links on every page (except Home) ================= */
 (function () {
@@ -7707,6 +7862,8 @@ async function openHeroTradeUp() {
 
 /* ================= fight music (only plays if arena/tide-rush.mp3 is on the site): loops during the fight, fades out when it ends ================= */
 const FMUSIC = { a: null, bad: false, fade: 0, vol: 0.42 };
+let SFXVOL = 1;                                                   // the pause menu's volume sliders (0 to 1), remembered on this device
+try { const mv = localStorage.getItem("tyd_mvol"), sv = localStorage.getItem("tyd_svol"); if (mv !== null) FMUSIC.vol = 0.42 * Math.max(0, Math.min(1, +mv)); if (sv !== null) SFXVOL = Math.max(0, Math.min(1, +sv)); } catch (e) {}
 function musicStart() {
   if (FMUSIC.bad || AMUTE) return; FMUSIC.ok = true;
   if (!FMUSIC.a) { const a = new Audio(); a.loop = true; a.preload = "auto"; a.addEventListener("error", () => { FMUSIC.bad = true; }); a.src = "arena/tide-rush.mp3"; FMUSIC.a = a; }
@@ -7754,9 +7911,9 @@ function sfxProbe() {
 }
 function fightSfx(group, fallback, el) {
   const own = el && (group === "swing" || group === "ult") ? SFX.el[(group === "swing" ? "attack-" : "ultimate-") + el] : null;     // each element has its own attack and ultimate sound
-  if (own) { if (AMUTE) return; const a = own.cloneNode(); a.volume = 0.8; SFX.live.push(a); a.addEventListener("ended", () => { SFX.live = SFX.live.filter(x => x !== a); }); const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
+  if (own) { if (AMUTE) return; const a = own.cloneNode(); a.volume = 0.8 * SFXVOL; SFX.live.push(a); a.addEventListener("ended", () => { SFX.live = SFX.live.filter(x => x !== a); }); const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
   const list = SFX.have[group];
-  if (list && list.length) { if (AMUTE) return; const i = SFX.turn[group] = ((SFX.turn[group] || 0) + 1) % list.length, a = list[i].cloneNode(); a.volume = 0.85; const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
+  if (list && list.length) { if (AMUTE) return; const i = SFX.turn[group] = ((SFX.turn[group] || 0) + 1) % list.length, a = list[i].cloneNode(); a.volume = 0.85 * SFXVOL; const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
   if (fallback) heroSound(fallback);
 }
 (function () { const _open = openFight; openFight = function () { sfxProbe(); return _open.apply(this, arguments); }; })();
@@ -7789,7 +7946,7 @@ function voxSay(side, who, move) {
   if (VOX.cur && now < VOX.cur.end) return false;                                                    // somebody is still talking
   if (move === "attack" && (performance.now() - VOX.lastAt < 3200 || Math.random() > 0.22)) return false;
   const seg = VOX_IDX[key][move][voxPick(key + ":" + move)]; if (!seg) return false;
-  try { const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = 1; src.connect(g); g.connect(c.destination);
+  try { const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = SFXVOL; src.connect(g); g.connect(c.destination);
     const off = Math.max(0, seg[0] - 0.03), dur = Math.min(buf.duration - off, seg[1] + 0.1); src.start(now, off, dur);
     VOX.cur = { src, end: now + dur, text: seg[2] }; VOX.lastAt = performance.now(); (VOX.log = VOX.log || []).push(key + ":" + move + ":" + seg[2]);
   } catch (e) { return false; }
@@ -8101,10 +8258,10 @@ function trainPaint() {
     (free > 0 ? "<b>" + free + "</b> of " + s.max + " fights before a rest" : "Resting &middot; ready in <b>" + trainClock(w) + "</b>") +
     '</span><button type="button" class="tinfo" id="tinfo" aria-label="How training rests work">i</button></div>' +
     '<div class="trow2"><span class="tskn">&#9193; <b>' + (s.bought || 0) + "</b> skip" + (s.bought === 1 ? "" : "s") + " left</span>" +
-    '<button type="button" class="tgetsk" id="tmore">Get skips</button>' +
+    '<button type="button" class="tgetsk" id="tgetsk">Get skips</button>' +
     '<label class="tauto" title="Use skips automatically every time your heroes need a rest"><input type="checkbox" id="tauto"' + (trainAuto() ? " checked" : "") + "> Auto-skip</label></div>";
   $("tinfo").onclick = () => askBox({ title: "Training rests and skips", html: TRAIN_INFO, no: null, yes: "Got it" });
-  $("tmore").onclick = () => trainShop();
+  $("tgetsk").onclick = () => trainShop();
   $("tauto").onchange = e => { try { localStorage.setItem("tyd_autoskip", e.target.checked ? "1" : "0"); } catch (x) {} if (e.target.checked) toast("Auto-skip on: your skips are used automatically whenever your heroes need a rest"); };
   const fb = $("hfight"); if (fb && !fb.disabled) fb.classList.toggle("tout", trainOut());
   if (free <= 0 && w > 0) TRAIN.timer = setTimeout(trainPaint, 1000);
@@ -8307,6 +8464,42 @@ async function openPractice(uhId, tut) {
   run.pr = { hp: [run.max[0], run.max[1]], st: [100, 100], ul: [tut ? 999 : 0, 99], t: performance.now() / 1000, pn: 0, ex: 1.1, hits: 0, best: 0, total: 0, atk: 0, ult: 0 };
   if (tut) tutStart(run);
 }
+// Training Grounds difficulty (pause menu): Easy = it never fights back, Normal = it fights back gently, Hard = it fights back hard
+const PRAC_DIFF = { easy: "Easy", normal: "Normal", hard: "Hard" };
+function pracDiff() { try { const d = localStorage.getItem("tyd_pdiff"); return PRAC_DIFF[d] ? d : "easy"; } catch (e) { return "easy"; } }
+function pracSetDiff(d) { try { localStorage.setItem("tyd_pdiff", d); } catch (e) {} const r = ARENA; if (r && r.pr) r.pr.ai = null; }
+// the practice opponent on Normal and Hard: walks in, winds up a swing you can see coming, then backs off (like Tide Trials)
+function pracAI(run, P, now, dt, lvl, ev) {
+  const hard = lvl === "hard", A = run.me.stats, B = run.opp.stats, ai = P.ai || (P.ai = { sw: 0, k: null, en: now + 1.2, ao: 0 });
+  const walk = (B.walk || 2.2) * (hard ? .95 : .75);
+  let dist = Math.abs(run.px - P.ex);
+  if (ai.sw && now >= ai.sw) {                                     // its swing lands
+    let d = B.pow * (hard ? 1.25 : .75) * (100 / (100 + A.def * 4)) * (.8 + Math.random() * .4) * hAdv(B.el, A.el) * (ai.k === "ultimate" ? 2.2 : 1), r = "hit";
+    if (dist > (ai.k === "ultimate" ? 1.9 : 1.25) + .2) { d = 0; r = "miss"; }
+    else if (ai.k !== "ultimate" && run.jt > 0) { d = 0; r = "dodge"; }
+    else if (run.blk) { d *= ai.k === "ultimate" ? .5 : .3; r = "block"; }
+    d = Math.min(d, run.max[0] * (ai.k === "ultimate" ? .38 : .22));
+    P.hp[0] = Math.max(0, P.hp[0] - d);
+    ev.push({ a: 1, t: ai.k, r, d: Math.round(d), hp: [Math.round(P.hp[0] * 10) / 10, Math.round(P.hp[1] * 10) / 10] });
+    if (P.hp[0] <= 0) run.later(900, () => { P.hp[0] = run.max[0]; setHP(0, run.max[0], run.max[0]); aPop(0, "RESET", "miss"); });   // you get back up too
+    ai.sw = 0; ai.k = null; ai.ao = now + .6 + Math.random() * .5;   // hit, then back off
+  }
+  if (!ai.sw) {
+    const dir = run.px >= P.ex ? 1 : -1;
+    if (now < ai.ao) { if (dist < 2.1) P.ex -= dir * Math.min(2.1 - dist, walk * dt); }
+    else if (dist > 1.05) P.ex += dir * Math.min(dist - 1.0, walk * dt);
+    P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, Math.max(run.px + .7, P.ex)));
+    dist = Math.abs(run.px - P.ex);
+    if (now >= ai.en && now >= ai.ao && dist <= 1.25) {
+      ai.k = hard && P.ul[1] <= 0 && Math.random() < .5 ? "ultimate" : "attack";
+      ai.sw = now + (ai.k === "ultimate" ? .85 : hard ? .45 : .65);
+      if (ai.k === "ultimate") P.ul[1] = 16;
+      ai.en = ai.sw + (hard ? .5 + Math.random() * .5 : 1.1 + Math.random() * .9);
+      ev.push({ a: 1, t: "windup", k: ai.k, in: Math.round((ai.sw - now) * 100) / 100 });
+    }
+  }
+  P.ul[1] = Math.max(0, (P.ul[1] === 99 ? 16 : P.ul[1]) - dt);
+}
 // the "server" for practice: everything happens right here, nothing is saved, nothing can be won
 function pracTick(run, act) {
   const P = run.pr, now = performance.now() / 1000, dt = Math.min(.6, Math.max(0, now - P.t)); P.t = now;
@@ -8315,10 +8508,10 @@ function pracTick(run, act) {
   if (act === "attack" || act === "ultimate") {
     if (now < P.pn) ev.push({ a: 0, t: "no", why: "cooldown" });
     else if (act === "ultimate" && P.ul[0] > 0) ev.push({ a: 0, t: "no", why: "ultimate" });
-    else if (act === "attack" && P.st[0] < 24) ev.push({ a: 0, t: "no", why: "stamina" });
+    else if (act === "attack" && P.st[0] < F_COST) ev.push({ a: 0, t: "no", why: "stamina" });
     else {
       const ult = act === "ultimate"; let d = A.pow * .92 * (100 / (100 + B.def * 4)) * (.8 + Math.random() * .4) * hAdv(A.el, B.el) * (ult ? 2.2 : 1), r = "hit";
-      if (ult) { P.ul[0] = F_ULT; P.pn = now + .9; } else { P.st[0] -= F_COST; P.pn = now + .5; }
+      if (ult) { P.ul[0] = F_ULT; P.pn = now + .9; } else { P.st[0] -= F_COST; P.pn = now + .3; }
       if (dist > (ult ? 1.9 : 1.25) + .2) { d = 0; r = "miss"; } else if (!ult && Math.random() < .12) { d *= 1.5; r = "crit"; }
       d = Math.min(d, run.max[1] * (ult ? .38 : .22));
       P.hp[1] = Math.max(0, P.hp[1] - d); if (d > 0 && !ult) P.ul[0] = Math.max(0, P.ul[0] - 1.2);
@@ -8328,7 +8521,9 @@ function pracTick(run, act) {
       if (P.hp[1] <= 0) run.later(900, () => { P.hp[1] = run.max[1]; setHP(1, run.max[1], run.max[1]); aPop(1, "RESET", "miss"); });   // the dummy gets back up
     }
   }
-  if (Math.abs(P.ex - 1.1) > .01 && now > P.pn + 1.2) P.ex += Math.sign(1.1 - P.ex) * Math.min(Math.abs(1.1 - P.ex), 1.2 * dt);  // drifts back to its spot
+  const lvl = run.tut ? "easy" : pracDiff();
+  if (lvl === "easy") { if (Math.abs(P.ex - 1.1) > .01 && now > P.pn + 1.2) P.ex += Math.sign(1.1 - P.ex) * Math.min(Math.abs(1.1 - P.ex), 1.2 * dt); }  // drifts back to its spot
+  else pracAI(run, P, now, dt, lvl, ev);
   return { ok: true, events: ev, done: false, hp: [P.hp[0], P.hp[1]], st: [Math.round(P.st[0] * 10) / 10, 100], ul: [P.ul[0], 99], ex: P.ex, px: run.px, left: 9999, stun: [0, 0], slow: [0, 0], dot: [0, 0] };
 }
 const _fightPumpP = fightPump;
@@ -8343,8 +8538,8 @@ fightPump = function (run) {
 const _closeArenaP = closeArena;
 closeArena = function () { if (ARENA && ARENA.practice) ARENA.over = true; return _closeArenaP.apply(this, arguments); };
 // the Training Grounds card on the Battles page
-BMODES.practice = { t: "Training Grounds", c: "#c9a7ff", p: "Practice your moves on a random hero. It never fights back, and there's no timer.",
-  li: ["Free and unlimited: no rest, no skips needed", "Try your Ultimate, your shield and your dodges", "No XP, nothing to win or lose"], btn: ["\uD83C\uDFAF Start practice", "practice", false] };
+BMODES.practice = { t: "Training Grounds", c: "#c9a7ff", p: "Practice your moves on a random hero. No timer, nothing to lose.",
+  li: ["Free and unlimited: no rest, no skips needed", "Pick <b>Easy</b> (it never fights back), <b>Normal</b> or <b>Hard</b> in the pause menu (Esc or Start)", "No XP, nothing to win or lose"], btn: ["\uD83C\uDFAF Start practice", "practice", false] };
 const _renderBModeP = renderBMode;
 renderBMode = function () {
   _renderBModeP.apply(this, arguments);
