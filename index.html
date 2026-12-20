@@ -1777,6 +1777,43 @@
   @media (max-width: 600px) { .tutbox { top: 34%; } }
   .footlinks { margin-bottom: 8px; font-size: 13px; line-height: 2; } .footlinks .linkbtn { font-weight: 700; }
   #navavatar { position: relative; } #navavatar .nbadge { position: absolute; top: -4px; left: 22px; }
+  /* ---- vault page: "Vault items" and "Heroes" switches ---- */
+  .vswitch { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 620px; margin: 14px auto 16px; }
+  .vsw { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px 12px; border-radius: 20px; cursor: pointer; color: #fff; font: inherit;
+    background: linear-gradient(180deg, rgba(30, 48, 100, .75), rgba(10, 18, 46, .85)); border: 2px solid rgba(255, 255, 255, .14); transition: transform .15s, border-color .15s, box-shadow .15s; }
+  .vsw:hover { transform: translateY(-2px); } .vsw.on { border-color: var(--gold, #f6c453); box-shadow: 0 0 22px rgba(246, 196, 83, .35); }
+  .vsw b { font: 900 clamp(17px, 2.4vw, 22px) Cinzel, serif; color: var(--gold2, #ffe08a); } .vsw small { color: #c9d4f5; font-weight: 600; font-size: 13px; text-align: center; }
+  .vsart { width: clamp(90px, 18vw, 130px); aspect-ratio: 1; display: grid; place-items: center; }
+  .vsart .hart { width: 100%; --hs: 130px; }
+  .vsafe { font-size: clamp(54px, 11vw, 80px); width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, #3a5a9c, #0a1d44 70%); box-shadow: 0 0 0 3px rgba(246, 196, 83, .75), 0 0 22px rgba(246, 196, 83, .3); }
+  .vsart.none .hart { filter: grayscale(1) brightness(.6); opacity: .7; }
+  #result.vh #chips, #result.vh #collect, #result.vh #filtnote, #result.vh #grid, #result.vh #tapitem { display: none !important; }
+  #result:not(.vh) #vheroes { display: none; }
+  .vheroes { margin: 6px 0 20px; }
+  .vhgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+  .vhcard { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px 14px; border-radius: 18px; cursor: pointer; color: #fff; font: inherit;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 18%, #13204a), #0a1434); border: 2px solid color-mix(in srgb, var(--rc) 70%, transparent); transition: transform .15s; }
+  .vhcard:hover { transform: translateY(-3px); } .vhcard .hart { width: 78%; --hs: 150px; } .vhcard b { font-size: 16px; text-align: center; } .vhcard small { color: #c9d4f5; }
+  .vhmeta { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  @media (max-width: 520px) { .vhgrid { grid-template-columns: 1fr 1fr; gap: 10px; } .vhcard b { font-size: 14px; } }
+  /* rarity buttons on the vault page: coloured all the time, not only when picked */
+  #chips button.chip { background: color-mix(in srgb, var(--tcol) 16%, var(--card)); border-color: color-mix(in srgb, var(--tcol) 60%, transparent); }
+  #chips button.chip.on { background: color-mix(in srgb, var(--tcol) 34%, transparent); }
+  /* ---- vault page: tidy order (who + actions, then Vault items / Heroes, then the filters, then the items) ---- */
+  .vowner { align-items: stretch; } .vo-left { justify-content: center; } .vo-side { align-self: stretch; justify-content: center; }
+  .vtools { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 4px 0 0; }
+  .vtools .chips { justify-content: center; }
+  .vtools .collect { width: 100%; max-width: 620px; margin: 0 auto; padding: 8px 14px; }
+  .collect .ctitle { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 8px; }
+  .collect .cfold { font-style: normal; margin-left: auto; transition: transform .2s; opacity: .8; }
+  .collect.fold .crow { display: none; } .collect.fold .ctitle { margin: 0; } .collect.fold .cfold { transform: rotate(-90deg); }
+  #result.vh .vtools { display: none !important; }
+  .vhgrid { grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 6px; }
+  @media (min-width: 560px) { .vhgrid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+  @media (min-width: 820px) { .vhgrid { grid-template-columns: repeat(4, 1fr); } }
+  .vswitch { max-width: none; }
+  @media (min-width: 820px) { .vswitch { grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; } }
 
 </style>
 </head>
@@ -1832,6 +1869,8 @@
       <button class="avbtn morebtn hidden" id="navmore" type="button" aria-haspopup="menu" aria-label="More">&#8942;</button>
       <div class="menu hidden" id="moremenu" role="menu">
         <button type="button" data-go="login">&#128273; Sign in / Create account</button>
+        <button type="button" data-go="start">&#128640; How to get started</button>
+        <button type="button" data-go="support">&#128172; Contact support</button>
         <button type="button" data-go="terms">&#128220; Terms of Use</button>
       </div>
       <button class="avbtn hidden" id="navavatar" type="button" aria-haspopup="menu"><span class="avpic sm" id="navpic"></span><span id="navname"></span><b class="nbadge hidden" id="inboxbadge" title="New messages"></b><span class="car">&#9662;</span></button>
@@ -1847,9 +1886,12 @@
         <button type="button" data-go="hshop"><span>&#128305;</span>Hero Shop</button>
         <div class="usec">Settings</div>
         <button type="button" data-go="avatar"><span>&#127912;</span>Edit avatar</button>
-        <button type="button" data-go="link"><span>&#128279;</span>Link TikTok</button>
-        <button type="button" data-go="support"><span>&#128172;</span>Support</button>
         <button type="button" data-go="terms"><span>&#128220;</span>Terms of Use</button>
+        <div class="usec">Support</div>
+        <button type="button" data-go="start"><span>&#128640;</span>How to get started</button>
+        <button type="button" data-go="support"><span>&#128172;</span>Contact support</button>
+        <button type="button" data-go="pwemail"><span>&#128231;</span>Password reset email</button>
+        <button type="button" data-go="relink"><span>&#128279;</span>Link or re-link TikTok</button>
         <button type="button" class="uout" data-go="signout"><span>&#128682;</span>Sign out</button>
       </div>
     </div>
@@ -2025,9 +2067,11 @@
       <div class="rule"></div>
     </div>
     <div class="sugg" id="dym"></div>
-    <div class="chips" id="chips"></div>
-    <div class="collect" id="collect"></div>
-    <div class="filtnote" id="filtnote"></div>
+    <div class="vtools" id="vtools">
+      <div class="chips" id="chips"></div>
+      <div class="collect" id="collect"></div>
+      <div class="filtnote" id="filtnote"></div>
+    </div>
     <div class="grid" id="grid"></div>
     <div class="tap-hint" id="tapitem">Tap any item to inspect it</div>
     <div class="mewrap hidden"><button class="mebtn" id="mebtn" type="button"></button></div>
@@ -6721,21 +6765,39 @@ function heroSound(kind) {
   else if (kind === "buy") [659, 880, 1319].forEach((f, i) => tone(c, "triangle", f, f, t + i * .1, .3, .15));
 }
 
-/* ---------- the vault page: show this player's heroes under their avatar ---------- */
+/* ---------- the vault page: two big switches, "Vault items" and "Heroes" ---------- */
+let VVIEW = "items";
 const _renderOwnerH = renderOwner;
 renderOwner = function (p) {
   _renderOwnerH(p);
-  const old = $("vheroes"); if (old) old.remove();
-  const owner = PROF_BY_KEY[(p.name || "").trim().toLowerCase()]; if (!owner || !sb) return;
-  const box = document.createElement("div"); box.id = "vheroes"; box.className = "vheroes"; $("vowner").after(box);
+  for (const id of ["vheroes", "vswitch"]) { const o = $(id); if (o) o.remove(); }
+  const R = $("result"); R.classList.remove("vh");
+  const owner = PROF_BY_KEY[(p.name || "").trim().toLowerCase()];
+  const nItems = statsOf(p).items.reduce((a, it) => a + (it.c || 1), 0);
+  const sw = document.createElement("div"); sw.id = "vswitch"; sw.className = "vswitch";
+  sw.innerHTML = '<button type="button" class="vsw vsi on" data-v="items"><span class="vsart"><span class="vsafe">&#128274;</span></span><b>Vault items</b><small>' + fmt(nItems) + " item" + (nItems === 1 ? "" : "s") + "</small></button>" +
+    '<button type="button" class="vsw vsh" data-v="heroes"><span class="vsart" id="vshart">' + heroArt(HMAP.winston || { id: "winston", name: "Winston", rarity: "common" }) + '</span><b>Heroes</b><small id="vshn">Loading&hellip;</small></button>';
+  ($("vtools") || $("chips")).before(sw);
+  const col = $("collect"); if (col && !col.dataset.wired) { col.dataset.wired = 1; col.addEventListener("click", e => { if (e.target.closest(".ctitle")) col.classList.toggle("fold"); }); }
+  if (col) { col.classList.add("fold"); const ct = col.querySelector(".ctitle"); if (ct && !ct.querySelector(".cfold")) ct.insertAdjacentHTML("beforeend", '<i class="cfold">\u25BE</i>'); }
+  const box = document.createElement("div"); box.id = "vheroes"; box.className = "vheroes"; $("grid").after(box);
+  const setView = v => { VVIEW = v; R.classList.toggle("vh", v === "heroes"); sw.querySelectorAll(".vsw").forEach(b => b.classList.toggle("on", b.dataset.v === v)); };
+  sw.querySelectorAll(".vsw").forEach(b => b.onclick = () => setView(b.dataset.v));
+  setView(VVIEW);
+  const empty = () => { $("vshart").classList.add("none"); $("vshn").textContent = "No heroes yet";
+    box.innerHTML = '<div class="empty bigempty"><div class="et1">No heroes yet</div><div class="et2">' + (owner && ME && owner.id === ME.id ? 'Sell vault prizes for Tydraters, then pick a hero in the Hero Shop. <button type="button" class="linkbtn" id="vhshop">Go to the Hero Shop</button>' : "This player hasn't got a hero yet.") + "</div></div>";
+    const s = $("vhshop"); if (s) s.onclick = () => openHeroes(true, "shop"); };
+  if (!owner || !sb) { empty(); return; }
   heroLoad().then(() => sb.from("user_heroes").select("*").eq("user_id", owner.id)).then(({ data }) => {
     if (!box.isConnected) return;
     const rows = (data || []).filter(r => HMAP[r.hero_id]).sort((a, b) => H_RAR.indexOf(HMAP[b.hero_id].rarity) - H_RAR.indexOf(HMAP[a.hero_id].rarity) || b.level - a.level);
-    if (!rows.length) { box.remove(); return; }
-    box.innerHTML = "<h4>&#9876;&#65039; " + esc(owner.username) + "'s heroes (" + rows.length + ")</h4><div class=\"hpick\">" + rows.map(r => { const h = HMAP[r.hero_id];
-      return '<button type="button" class="r-' + h.rarity + '" data-uh="' + r.id + '">' + heroArt(h) + "<span>" + esc(h.name) + "</span><small>Lv " + r.level + " &middot; " + r.wins + "W</small></button>"; }).join("") + "</div>";
-    box.querySelectorAll("button").forEach(b => b.onclick = () => { const r = rows.find(x => x.id === +b.dataset.uh); openHeroCard(r.id, !(ME && ME.id === r.user_id), r); });
-  }).catch(() => box.remove());
+    if (!rows.length) { empty(); return; }
+    const top = HMAP[rows[0].hero_id];
+    $("vshart").innerHTML = heroArt(top); $("vshn").textContent = rows.length + " hero" + (rows.length === 1 ? "" : "es") + " \u00b7 best: " + top.name;
+    box.innerHTML = '<div class="vhgrid">' + rows.map(r => { const hh = HMAP[r.hero_id];
+      return '<button type="button" class="vhcard r-' + hh.rarity + '" data-uh="' + r.id + '">' + heroArt(hh) + "<b>" + esc(hh.name) + '</b><span class="vhmeta">' + rarTag(hh.rarity) + " " + elTag(hh.element) + "</span><small>Level " + r.level + " &middot; " + r.wins + " wins</small></button>"; }).join("") + "</div>";
+    box.querySelectorAll(".vhcard").forEach(b => b.onclick = () => { const r = rows.find(x => x.id === +b.dataset.uh); openHeroCard(r.id, !(ME && ME.id === r.user_id), r); });
+  }).catch(() => empty());
 };
 
 /* ---------- hooking Heroes into the menus and the address bar ---------- */
@@ -8077,6 +8139,13 @@ const _startTrainingT = startTraining;
 startTraining = async function () { if (TUT.done == null) await tutLoad(); if (tutGate()) return; return _startTrainingT.apply(this, arguments); };
 const _openChallengeT = openChallenge;
 openChallenge = function () { if (tutGate()) return; return _openChallengeT.apply(this, arguments); };
+// "Enter Hero Battles" on the home page: go straight down to the battle modes (the tutorial first, if it isn't done)
+$("ctabattle").onclick = async () => {
+  if (ME && TUT.done == null) await tutLoad();
+  BMODE = ME && TUT.done === false ? "practice" : (BMODE || "practice");
+  openBattle(true);
+  setTimeout(() => { const m = document.querySelector("#battle .bmodes"); if (m) m.scrollIntoView({ behavior: "smooth", block: "start" }); }, 250);
+};
 
 </script>
 </body>
