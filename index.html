@@ -1907,9 +1907,16 @@
   .fighter.guard-low::after { animation: shieldflick .12s steps(2) infinite; }
   @keyframes shieldflick { 50% { opacity: .35; } }
   /* defend button shows its cooldown */
-  [data-act="defend"][data-cd]:not([data-cd=""]) { position: relative; opacity: .55; filter: grayscale(.6); }
-  [data-act="defend"][data-cd]:not([data-cd=""])::after { content: attr(data-cd); position: absolute; inset: 0; display: grid; place-items: center; font: 900 18px Inter, sans-serif; color: #fff;
-    text-shadow: 0 1px 4px #000; background: rgba(0, 0, 0, .35); border-radius: inherit; }
+  /* Update 24: the defend button keeps its place and its icon in every state (the old cooldown style moved the phone button out of place and covered the icon) */
+  [data-act="defend"][data-sh="cool"] svg, [data-act="defend"][data-sh="cool"] b { opacity: .7; }
+  .kh[data-act="defend"][data-sh="cool"]::after, .pb[data-act="defend"][data-sh="cool"]::after { content: attr(data-cd); position: absolute; right: -6px; top: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px;
+    display: grid; place-items: center; font: 900 12px Inter, sans-serif; color: #fff; background: #26324f; border: 2px solid #7fb8ff; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); pointer-events: none; }
+  .kh[data-act="defend"] { position: relative; }
+  .pb[data-act="defend"][data-sh="cool"] { background: conic-gradient(rgba(120, 190, 255, .55) calc(var(--shp, 1) * 360deg), rgba(8, 14, 38, .55) 0); border-color: rgba(120, 190, 255, .55); }
+  .kh[data-act="defend"][data-sh="cool"] { background: linear-gradient(90deg, rgba(92, 184, 255, .28) calc(var(--shp, 1) * 100%), rgba(255, 255, 255, .04) 0); }
+  [data-act="defend"][data-sh="on"] { border-color: #bfe6ff !important; box-shadow: 0 0 0 3px rgba(120, 200, 255, .45), 0 0 22px rgba(90, 180, 255, .9); color: #fff; }
+  .pb[data-act="defend"][data-sh="on"] { background: conic-gradient(rgba(150, 215, 255, .85) calc(var(--shp, 1) * 360deg), rgba(30, 70, 140, .6) 0); }
+  [data-act="defend"][data-sh="ready"] { border-color: rgba(140, 205, 255, .95); }
   .avswrap { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .arena .avswrap .aclose, .arena.rt .avswrap .aclose, .arena.play .avswrap .aclose { position: static; top: auto; right: auto; transform: none; width: auto; min-width: 0; height: 36px;
     padding: 0 16px; font-size: 15px; font-weight: 900; border-radius: 999px; z-index: 9; }
@@ -2629,6 +2636,84 @@
   /* Update 23: the thank-you / welcome banner across the top never blocks taps on the menu under it */
   .buybanner { pointer-events: none; }
 
+  /* ================= Update 24 ================= */
+  canvas.fprints { width: 100%; height: 100%; }
+  /* the joystick: a clean analog stick (no arrows), the knob springs back to the middle */
+  .joy { background: radial-gradient(circle at 50% 45%, rgba(10, 18, 44, .28) 0 52%, rgba(255, 255, 255, .10) 53% 100%); border: 2px solid rgba(255, 255, 255, .32);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25), 0 6px 18px rgba(0, 0, 0, .25); backdrop-filter: blur(2px); }
+  .joy::before { inset: 30%; border: 1.5px solid rgba(255, 255, 255, .14); }
+  .joy .ja { display: none; }
+  .joy b { background: radial-gradient(circle at 38% 32%, #ffffff, #e7ecf8 38%, #b9c4dc 100%); border: 2px solid rgba(255, 255, 255, .95); box-shadow: 0 6px 16px rgba(0, 0, 0, .45), inset 0 -3px 6px rgba(0, 0, 0, .18);
+    transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); }
+  .joy.on b { transition: none; }
+  .joy.on { border-color: rgba(255, 210, 74, .75); }
+  /* AUTO */
+  .aauto { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 160px; z-index: 12; display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 14px;
+    border-radius: 14px; border: 2px solid rgba(255, 255, 255, .55); background: linear-gradient(180deg, #2b3556, #141b33); color: #dfe6ff; font: 900 15px Inter, sans-serif; letter-spacing: .04em; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+  .aauto i { font-style: normal; font-size: 18px; filter: grayscale(.6); } .aauto .aak { font-size: 12px; font-weight: 800; opacity: .85; } .aauto .aak:empty { display: none; }
+  .aauto.on { background: linear-gradient(180deg, #34d27a, #12924a); border-color: #c8ffd9; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); animation: autoglow 1.4s ease-in-out infinite alternate; }
+  .aauto.on i { filter: none; }
+  @keyframes autoglow { to { box-shadow: 0 0 0 3px rgba(80, 230, 140, .35), 0 0 24px rgba(60, 220, 120, .8); } }
+  .aauto:disabled { opacity: .45; cursor: not-allowed; }
+  .aauto:hover:not(:disabled), .aauto:focus-visible { filter: brightness(1.12); outline: 3px solid #ffd24a; outline-offset: 2px; }
+  .arena:not(.open) .aauto, .arena.over .aauto { display: none; }
+  .aoauto { display: inline-block; margin: 0 6px; padding: 2px 8px; border-radius: 999px; background: #12924a; color: #fff; font: 900 11px Inter, sans-serif; letter-spacing: .04em; vertical-align: middle; }
+  .aoauto.hidden { display: none; }
+  /* the knockout: the stamp, the shockwave and the shake */
+  .kostamp { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; }
+  .kostamp .kotxt { font: 900 clamp(84px, 22vw, 230px)/1 Cinzel, Georgia, serif; letter-spacing: .02em; color: #ffd24a;
+    background: linear-gradient(180deg, #fff7cf 0%, #ffd24a 38%, #f08a12 70%, #b8420c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 3px #3b1402; filter: drop-shadow(0 6px 0 #3b1402) drop-shadow(0 0 30px rgba(255, 140, 30, .85)); animation: koslam .42s cubic-bezier(.2, 1.6, .4, 1) both; }
+  .kostamp.sm .kotxt { font-size: clamp(56px, 12vw, 120px); }
+  .kostamp .kowave { position: absolute; left: 50%; top: 50%; width: 40vmin; height: 40vmin; margin: -20vmin 0 0 -20vmin; border-radius: 50%; border: 6px solid rgba(255, 230, 160, .9);
+    box-shadow: 0 0 40px rgba(255, 190, 80, .8), inset 0 0 40px rgba(255, 190, 80, .6); animation: kowave .7s ease-out both; }
+  .kostamp::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 245, 210, .75), rgba(255, 245, 210, 0) 60%); animation: koflash .35s ease-out both; }
+  .kostamp.out { animation: koout .35s ease-in both; }
+  @keyframes koslam { 0% { transform: scale(3.2) rotate(-6deg); opacity: 0; filter: blur(8px); } 60% { transform: scale(.92) rotate(1deg); opacity: 1; } 100% { transform: scale(1) rotate(-2deg); } }
+  @keyframes kowave { from { transform: scale(.2); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+  @keyframes koflash { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes koout { to { opacity: 0; transform: scale(1.15); } }
+  .arena.koshake { animation: koshake .5s cubic-bezier(.36, .07, .19, .97) both; }
+  @keyframes koshake { 10%, 90% { translate: -2px 1px; } 20%, 80% { translate: 4px -2px; } 30%, 50%, 70% { translate: -7px 2px; } 40%, 60% { translate: 7px -1px; } }
+  @media (prefers-reduced-motion: reduce) { .arena.koshake { animation: none; } .kostamp .kotxt { animation-duration: .01s; } }
+  .arena.ending .pad, .arena.ending .amoves { opacity: 0; pointer-events: none; transition: opacity .3s; }
+  /* the Battle Reward */
+  .brpill { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; padding: 12px 16px; border-radius: 16px; background: linear-gradient(180deg, rgba(23, 34, 78, .9), rgba(12, 18, 46, .9)); border: 1px solid rgba(255, 210, 74, .45); color: #fff; }
+  .brpill.hidden { display: none; }
+  .brpill .brpi { font-size: 30px; line-height: 1; } .brpill .brpt { display: grid; gap: 4px; } .brpill b { font: 900 16px Inter, sans-serif; color: #ffe7a3; } .brpill small { color: #c9d8ff; font-size: 12.5px; }
+  .brpips { display: inline-flex; gap: 6px; } .brpips i { width: 26px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); } .brpips i.on { background: linear-gradient(90deg, #ffe27a, #f0a81e); box-shadow: 0 0 8px rgba(255, 200, 60, .6); }
+  .brbox { margin: 10px auto 4px; display: grid; justify-items: center; gap: 6px; }
+  .brbox .brh { font: 900 15px Inter, sans-serif; color: #ffe7a3; } .brbox .brh.dim { color: #c9d0e6; } .brbox .brwhy { color: #c9d8ff; font-size: 12.5px; text-align: center; max-width: 34em; }
+  .brwin { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(3, 6, 20, .72); padding: 16px; }
+  .brcard { position: relative; max-width: 440px; width: 100%; text-align: center; padding: 26px 22px 20px; border-radius: 22px; background: linear-gradient(180deg, #1b2a66, #0c1337); border: 2px solid #ffd24a;
+    box-shadow: 0 0 0 4px rgba(255, 210, 74, .18), 0 20px 60px rgba(0, 0, 0, .6); color: #fff; animation: brpop .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+  .brcard h3 { margin: 6px 0 8px; font: 900 clamp(22px, 5.4vw, 30px)/1.1 Cinzel, Georgia, serif; color: #ffe27a; text-shadow: 0 2px 0 #3b2205; }
+  .brcard p { margin: 0 0 14px; color: #dbe4ff; }
+  .brgift { font-size: 64px; line-height: 1; animation: brbounce 1s ease-in-out infinite alternate; }
+  @keyframes brpop { from { transform: scale(.6); opacity: 0; } }
+  @keyframes brbounce { to { transform: translateY(-8px) rotate(-6deg); } }
+  .brconf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .brconf i { position: absolute; top: -12px; left: var(--x); width: 9px; height: 14px; background: hsl(var(--h), 90%, 60%); border-radius: 2px; animation: brfall 2.4s linear var(--d) infinite; }
+  @keyframes brfall { to { transform: translateY(110vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .brconf, .brgift { animation: none; display: none; } .brcard { animation: none; } }
+  /* Home: four small quick links in a 2x2 grid (they replace the big More menu) */
+  .gate-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 14px auto 0; }
+  .gate-quick .gq { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(180deg, rgba(27, 40, 92, .92), rgba(12, 19, 52, .92)); border: 1px solid rgba(255, 210, 74, .42); color: #ffe7a3; font: 800 14px Inter, sans-serif; letter-spacing: .01em;
+    transition: transform .12s, border-color .12s, box-shadow .12s; }
+  .gate-quick .gq i { font-style: normal; font-size: 17px; line-height: 1; }
+  .gate-quick .gq:hover, .gate-quick .gq:focus-visible { transform: translateY(-1px); border-color: #ffd24a; box-shadow: 0 6px 18px rgba(255, 210, 74, .22); outline: none; }
+  .gate-quick .gq:focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
+  /* the winner shot: their name sits low, so it never covers the hero */
+  .arena.wincam .abanner { top: auto; bottom: 9%; } .arena.wincam .abanner span { font-size: clamp(22px, 4.6vw, 50px); }
+  /* the announcer settings */
+  #meann .annvol { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-weight: 700; } #meann .annvol input { flex: 1; max-width: 260px; }
+  .annlist { display: grid; gap: 6px; margin-top: 10px; }
+  .annrow { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: 2px 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: #fff; font: inherit; cursor: pointer; }
+  .annrow small { grid-column: 1; color: #c9d8ff; font-size: 12px; } .annrow em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-weight: 800; color: #ffe27a; }
+  .annrow.miss { cursor: default; opacity: .7; } .annrow.miss em { color: #9aa6c6; }
+
 </style>
 </head>
 <body>
@@ -3260,7 +3345,7 @@
   </div>
   <div class="pad" id="pad">
     <div class="joyzone" id="joyzone" aria-hidden="true"></div>
-    <div class="joy" id="joy" aria-label="Move your hero"><i class="ja l">&#9664;</i><i class="ja r">&#9654;</i><i class="ja u">&#9650;</i><b id="joyk"></b></div>
+    <div class="joy" id="joy" aria-label="Move your hero"><b id="joyk"></b></div>
     <div class="pbs">
       <button type="button" class="pb ult" id="pbult" data-act="ultimate" aria-label="Ultimate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.2L21 9l-5 4.4L17.6 20 12 16.6 6.4 20 8 13.4 3 9l6.6-.8z"/></svg><em id="pbultn"></em></button>
       <button type="button" class="pb jmp" id="pbjmp" data-act="jump" aria-label="Jump"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -6734,13 +6819,13 @@ const H3D = (() => {
     }
   }
   function frame(now) {
-    raf = 0; const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
+    raf = 0; const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016); last = now;   // Update 24: was 0.05 (animations ran slow on slow phones)
     for (const v of views) {
       const cv = v.canvas;
       if (!cv.isConnected) { if (v.wasIn) { v.destroy(); continue; } } else v.wasIn = true;
       const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
       if (!gl || w < 8 || h < 8 || document.hidden) continue;
-      for (const a of v.actors) step(a, dt * (v.speed || 1));
+      for (const a of v.actors) step(a, dt * (v.speed || 1) * (v.timeScale == null ? 1 : v.timeScale));   // timeScale: 0 = freeze (the K.O. hit-stop), 0.3 = slow motion
       if (v.onFrame) v.onFrame(dt);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       if (glc.width !== w || glc.height !== h) { glc.width = w; glc.height = h; }
@@ -8072,7 +8157,7 @@ function openFight(d, before, u) {
   const s0 = d.state || {};
   const run = ARENA = { stop: false, timers: [], id: d.id, me: d.me, opp: d.opp, st: { round: 0 }, max: [d.me.stats.hp, d.opp.stats.hp], before, u, over: false, live: false, paused: false, v: null, act: [null, null], n: [0, 0],
     px: s0.px != null ? +s0.px : -1.1, ex: s0.ex != null ? +s0.ex : 1.1, exs: s0.ex != null ? +s0.ex : 1.1, stm: [F_STM, F_STM], ul: (s0.ul || [12, 14]).map(Number), left: 90,
-    blk: false, cd: 0, jt: 0, jy: 0, jcd: 0, lg: [0, 0], q: [], inflight: false, dirty: false, sent: 0, errs: 0, hitAt: 0, last: 0, camW: 3.2, camX: 0, bob: 0, cam: null, prints: [], stepAcc: [0, 0], lastX: [null, null], foot: [1, 1], wasAir: false, visW: 3.2, pvp: d.pvp ? Object.assign({ seq: 0, say: null, count: null }, d.pvp) : null, oblk: false, ojt: 0 };
+    blk: false, cd: 0, jt: 0, jy: 0, jcd: 0, lg: [0, 0], q: [], inflight: false, dirty: false, sent: 0, errs: 0, hitAt: 0, last: 0, camW: 3.2, camX: 0, bob: 0, cam: null, prints: [], sand: [], stepAcc: [0, 0], lastX: [null, null], foot: [1, 1], wasAir: false, visW: 3.2, pvp: d.pvp ? Object.assign({ seq: 0, say: null, count: null }, d.pvp) : null, oblk: false, ojt: 0 };
   const fw = ms => new Promise(r => run.timers.push(setTimeout(r, ms)));
   run.wait = fw; run.later = (ms, f) => run.timers.push(setTimeout(() => { if (!run.stop && ARENA === run) f(); }, ms));
   arenaFighter(0, d.me); arenaFighter(1, d.opp); setHP(0, run.max[0], run.max[0], true); setHP(1, run.max[1], run.max[1], true);
@@ -8086,7 +8171,7 @@ function openFight(d, before, u) {
     if (run.stop || ARENA !== run) return;
     const cam = run.cam = { spanW: 3.2, spanH: 1.95, pitch: 0.1, fov: 28, target: [0, 0.8, 0] };
     const v = H3D.view($("a3d"), cam); if (!v) return;
-    run.act = [v.add(a, { x: run.px, yaw: 1.12 }), v.add(b, { x: run.exs, yaw: -1.12 })];
+    run.act = [v.add(a, { x: run.px, yaw: 1.12, size: F_SIZE }), v.add(b, { x: run.exs, yaw: -1.12, size: F_SIZE })];
     giveWeapon(run.act[0], d.me.hero); giveWeapon(run.act[1], d.opp.hero);
     v.fail = () => A.classList.remove("is3d");
     run.v = v; A.classList.add("is3d");
@@ -8138,13 +8223,13 @@ function fightPaused(run) { if (run.pvp) return false; return run.paused || PZ.o
 function fightFrame(run, now) {
   if (run.stop || ARENA !== run) return;
   requestAnimationFrame(t => fightFrame(run, t));
-  const raw = Math.max(0, (now - run.last) / 1000 || 0), dt = Math.min(0.05, raw); run.last = now;
-  if (!run.pvp) { if (fightPaused(run)) run.pauseAcc = (run.pauseAcc || 0) + raw; else if (raw > 0.25) run.pauseAcc = (run.pauseAcc || 0) + raw - 0.05; }   // paused time never counts
+  const raw = Math.max(0, (now - run.last) / 1000 || 0), dt = Math.min(0.1, raw); run.last = now;   // Update 24: was 0.05 (slow phones moved slower than fast ones)
+  if (!run.pvp) { if (fightPaused(run)) run.pauseAcc = (run.pauseAcc || 0) + raw; else if (raw > 0.25) run.pauseAcc = (run.pauseAcc || 0) + raw - 0.1; }   // paused time never counts
   padPoll(); hudPress();
   if (run.live && !run.over && !fightPaused(run)) {
     const k = FIN.held, locked = performance.now() < (run.lock || 0), slowed = performance.now() < (run.slowUntil || 0);
     const menu = run.pvp && PZ.open;
-    const axis = locked || menu ? 0 : Math.max(-1, Math.min(1, ((k[KEYS.left] || k.ArrowLeft) ? -1 : 0) + ((k[KEYS.right] || k.ArrowRight) ? 1 : 0) + FIN.joy + FIN.padAxis));
+    const axis = locked || menu ? 0 : run.auto ? Math.max(-1, Math.min(1, FIN.autoAxis || 0)) : Math.max(-1, Math.min(1, ((k[KEYS.left] || k.ArrowLeft) ? -1 : 0) + ((k[KEYS.right] || k.ArrowRight) ? 1 : 0) + FIN.joy + FIN.padAxis));   // Update 24: AUTO moves the hero while it's on
     // the shield lasts up to 3 seconds (F_SHIELD), then needs 4 seconds to come back (the server checks the same rule); let go to raise it again
     const want = fightWantBlock() && run.jt <= 0 && !locked && !menu, tnow = performance.now() / 1000;
     if (!want) run.brel = false;
@@ -8157,7 +8242,7 @@ function fightFrame(run, now) {
     else { const want = axis * (run.pvp && performance.now() < (run.hitAt || 0) ? 0 : fWalk(run.me.stats)) * (blk ? 0.35 : 1) * (slowed ? 0.5 : 1);
       // Update 23: speed builds up over ~0.08 s and eases off over ~0.05 s (no more instant start/stop); in the air you keep your speed a little longer
       if (want && Math.abs(run.vx || 0) < 0.05 * Math.abs(want)) run.vx = want * 0.5;   // from standing still: half speed at once, then smoothly up (quick taps still move you)
-      const k = run.jt > 0 ? 8 : Math.abs(want) > Math.abs(run.vx || 0) ? 12 : 30; run.vx = (run.vx || 0) + (want - (run.vx || 0)) * Math.min(1, dt * k);
+      const k = run.jt > 0 ? 8 : Math.abs(want) > Math.abs(run.vx || 0) ? 12 : 30; run.vx = (run.vx || 0) + (want - (run.vx || 0)) * (1 - Math.exp(-dt * k));   // same feel at 30, 60 or 120 fps
       if (Math.abs(run.vx) < 0.01 && want === 0) run.vx = 0;
       const nx = Math.max(-F_ARENA, Math.min(run.exs - F_MIN, run.px + run.vx * dt)); if (nx === run.px && run.vx !== 0) run.vx = 0; run.px = nx; }
     const moving = Math.abs(axis) > 0.1 && run.jt <= 0 && !blk, a0 = run.act[0], hasWalk = !!(a0 && a0.A.clips.walk);
@@ -8194,15 +8279,16 @@ function fightDraw(run, dt) {
   // a steady camera: it only moves or zooms when a hero would get too close to the edge, so walking doesn't make the other hero look like it moves
   const dist = Math.abs(run.exs - run.px), mg = port ? 0.55 : 0.9, need = dist + 2 * mg, minW = port ? 4.0 : 5.6, pm = port ? 0.4 : 0.55;
   let wantW = Math.max(minW, need); if (wantW < run.camW && need > run.camW * 0.72) wantW = run.camW;
-  run.camW += (wantW - run.camW) * Math.min(1, dt * (wantW > run.camW ? 6 : 1.2));
+  if (run.winCam) wantW = port ? 1.9 : 2.6;                                             // Update 24: after the fight the camera closes in on the winner
+  run.camW += (wantW - run.camW) * Math.min(1, dt * (run.winCam ? 2.2 : wantW > run.camW ? 6 : 1.2));
   { const lo = Math.min(run.px, run.exs), hi = Math.max(run.px, run.exs), hw = Math.max(0, run.camW / 2 - pm); let tx = run.camX;
-    if (lo < tx - hw) tx = lo + hw; if (hi > tx + hw) tx = hi - hw; run.camX += (tx - run.camX) * Math.min(1, dt * 6); }
+    if (lo < tx - hw) tx = lo + hw; if (hi > tx + hw) tx = hi - hw; if (run.winCam) tx = run.winCam.x; run.camX += (tx - run.camX) * Math.min(1, dt * (run.winCam ? 2.2 : 6)); }
   let visW = run.camW;
   if (run.cam) { const c = run.cam, asp = cv.clientWidth / Math.max(1, cv.clientHeight); c.spanW = run.camW; c.target[0] = run.camX;
     if (!run.hudF || run.hudAt !== A.clientHeight) { const h = A.querySelector(".ahud"), r = cv.getBoundingClientRect(); run.hudAt = A.clientHeight; run.hudF = h && r.height ? Math.max(0, Math.min(0.6, (h.getBoundingClientRect().bottom - r.top) / r.height)) : 0.2; }
     // everything up to F_HEAD world units (head at the top of a jump, plus room) must sit below the health bars
     const gpad = asp > 1.3 && cv.clientHeight < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
-    const need = F_HEAD / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(c.spanH, need, c.spanW / asp);
+    const need = run.winCam ? (F_SIZE + 0.5) / Math.max(0.3, 1 - gpad - 0.16) : F_HEAD / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
     if (vh * asp > c.spanW + 1e-3) { c.spanW = Math.max(c.spanW, vh * asp * 0.999); }
     c.target[1] = vh * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * asp); }
   const lunge = i => { const t = run.lg[i]; return t > 0 ? Math.sin(Math.PI * (1 - t / 0.36)) * 0.2 : 0; };
@@ -8220,35 +8306,102 @@ function fightDraw(run, dt) {
     const txt = fightPaused(run) ? "\u23F8 Paused" : lk > 0 ? "You can't move! " + (lk / 1000).toFixed(1) + "s" : warn ? "Their Ultimate is ready - get ready to defend!" : run.practice && !run.tut && !(run.pr && run.pr.hits) ? "\uD83C\uDFAF Practice \u00B7 No XP earned" : "";
     if (run.infoTxt !== txt) { run.infoTxt = txt; $("aminfo").textContent = txt; $("aminfo").classList.toggle("warn", warn); } }
 }
-/* footprints and little puffs of sand: they stay where the foot landed (not where the camera is) and fade away */
+/* Update 24: footprints pressed into the sand. Each one is a real impression (a dark hollow, a lit inner edge and a little rim of pushed-up sand),
+   shaped like that hero's feet (boots, bare feet, webbed bird feet, broad shark and turtle feet, crab leg tips, walrus flippers), left and right in turn,
+   pointing the way the hero walks, deeper when landing from a jump, fading slowly. Sand grains kick up with each step. One canvas, a fixed number of
+   prints and grains, so a long fight never gets slower. Heroes in the air (and any hero that floats) leave nothing. */
+const FOOT_KIND = (() => { const m = {}, set = (k, ids) => ids.forEach(id => m[id] = k);
+  set("webbed", ["winston", "bosun-winston", "captain-winston", "winston-admiral-of-the-dawn", "winston-god-of-the-four-winds", "winston-the-storm-gull", "skillet-sid", "riff-razorbill", "solvyr-the-sunbreaker", "pudge-puff"]);
+  set("paw", ["bruce", "bruce-god-of-the-abyss", "bruce-the-gilded-maw", "bruce-the-trenchbreaker", "ironjaw-bruce", "quartermaster-bruce", "raska-frostfin", "halden-spout", "mossback-marn", "kraken-the-fleetbreaker", "leviathan-the-living-horizon", "vorruk-blackvent", "orival-nightwing"]);
+  set("point", ["pailback-percy", "rimeclasp", "crackle-kip", "rivet-rocco"]);
+  set("flipper", ["wobble-wally"]);
+  set("bare", ["coralie-drift", "flipfin-flo", "vesper-bell", "vero-kelp", "velra-volt", "poseidon-king-of-the-seven-seas", "poseidon-sovereign-of-the-endless-sea", "poseidon-warden-of-the-reef", "triton-herald-of-the-deep", "serrin-skiff"]);
+  return m; })();
+const FOOT_NONE = new Set();                                                                // heroes that float (none of the current heroes do)
+const FOOT_SPR = {};
+function footSprite(kind) {                                                                // drawn once per kind, seen from above, toes pointing right
+  if (FOOT_SPR[kind]) return FOOT_SPR[kind];
+  const W = 128, H = 72, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const shape = (ctx, ox, oy) => { ctx.beginPath(); const E = (x, y, rx, ry, r) => { ctx.moveTo(ox + x + rx, oy + y); ctx.ellipse(ox + x, oy + y, rx, ry, r || 0, 0, Math.PI * 2); };
+    if (kind === "boot") { E(34, 36, 20, 16); E(78, 36, 30, 20); ctx.rect(ox + 34, oy + 22, 44, 28); }
+    else if (kind === "bare") { E(30, 38, 15, 13); E(70, 34, 20, 17); ctx.moveTo(ox + 30, oy + 26); ctx.quadraticCurveTo(ox + 50, oy + 30, ox + 60, oy + 20); ctx.lineTo(ox + 62, oy + 50); ctx.quadraticCurveTo(ox + 48, oy + 52, ox + 30, oy + 51); ctx.closePath();
+      [[95, 22, 7], [99, 32, 6], [99, 41, 5.5], [96, 49, 5], [91, 56, 4.5]].forEach(t => E(t[0], t[1], t[2], t[2] * 0.85)); }
+    else if (kind === "webbed") { ctx.moveTo(ox + 30, oy + 36); ctx.lineTo(ox + 104, oy + 12); ctx.lineTo(ox + 112, oy + 36); ctx.lineTo(ox + 104, oy + 60); ctx.closePath(); E(30, 36, 9, 8); }
+    else if (kind === "paw") { E(46, 36, 26, 22); E(88, 18, 12, 10, -0.4); E(96, 36, 13, 11); E(88, 54, 12, 10, 0.4); }
+    else if (kind === "point") { E(40, 30, 8, 7); E(66, 44, 8, 7); E(92, 30, 8, 7); }
+    else if (kind === "flipper") { ctx.moveTo(ox + 26, oy + 30); ctx.quadraticCurveTo(ox + 70, oy + 6, ox + 114, oy + 10); ctx.quadraticCurveTo(ox + 122, oy + 36, ox + 114, oy + 62); ctx.quadraticCurveTo(ox + 70, oy + 66, ox + 26, oy + 42); ctx.closePath(); }
+  };
+  // the rim of sand pushed up around the hollow
+  g.save(); g.filter = "blur(2.5px)"; shape(g, 0, 0); g.lineWidth = 7; g.strokeStyle = "rgba(255, 236, 196, .42)"; g.stroke(); g.restore();
+  // the hollow
+  g.save(); shape(g, 0, 0); g.fillStyle = "rgba(92, 62, 30, .62)"; g.fill(); g.clip();
+  g.filter = "blur(3px)"; shape(g, -5, -5); g.lineWidth = 9; g.strokeStyle = "rgba(40, 24, 8, .55)"; g.stroke();          // the wall in shadow (far side)
+  shape(g, 6, 6); g.lineWidth = 8; g.strokeStyle = "rgba(255, 232, 190, .45)"; g.stroke(); g.filter = "none";              // the wall the sun lights (near side)
+  if (kind === "boot") { g.strokeStyle = "rgba(40, 24, 8, .35)"; g.lineWidth = 2.5; for (let x = 22; x < 104; x += 9) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x + 4, 54); g.stroke(); } }
+  if (kind === "webbed") { g.fillStyle = "rgba(255, 232, 190, .18)"; g.beginPath(); g.moveTo(40, 36); g.lineTo(100, 20); g.lineTo(100, 52); g.closePath(); g.fill(); }
+  for (let n = 0; n < 90; n++) { g.fillStyle = Math.random() < 0.5 ? "rgba(40, 24, 8, .25)" : "rgba(255, 240, 210, .22)"; g.fillRect(Math.random() * W, Math.random() * H, 1.6, 1.6); }   // grain
+  g.restore();
+  return FOOT_SPR[kind] = c;
+}
 function fightGround() {
   const A = $("arena"), a = A.getBoundingClientRect();
   if (A.classList.contains("is3d")) { const c = $("a3d").getBoundingClientRect(); return a.bottom - c.bottom + c.height * 0.075; }
   const f = $("fit0").parentNode.getBoundingClientRect(); return a.bottom - f.bottom + 4;
 }
-function fightMark(run, x, kind) {
-  let L = $("fprints"); if (!L) { L = document.createElement("div"); L.id = "fprints"; L.className = "fprints"; $("arena").insertBefore(L, $("a3d")); }
-  const e = document.createElement("i"); e.className = kind === "puff" ? "fpuff" : "fprint";
-  const unit = $("arena").clientWidth / Math.max(1, run.visW), w = kind === "puff" ? unit * 0.3 : unit * 0.14;
-  e.style.width = w.toFixed(1) + "px"; e.style.height = (kind === "puff" ? w * 0.7 : w * 0.42).toFixed(1) + "px";
-  e.style.bottom = (fightGround() - (kind === "puff" ? 0 : 3 + Math.random() * 5)).toFixed(1) + "px";
-  L.appendChild(e); run.prints.push({ e, x, t: performance.now(), life: kind === "puff" ? 600 : 1900 });
-  if (run.prints.length > 40) { const old = run.prints.shift(); old.e.remove(); }
+function footLayer(run) {
+  let L = $("fprints"); if (L && L.tagName !== "CANVAS") { L.remove(); L = null; }
+  if (!L) { L = document.createElement("canvas"); L.id = "fprints"; L.className = "fprints"; L.setAttribute("aria-hidden", "true"); $("arena").insertBefore(L, $("a3d")); }
+  return L;
+}
+function fightMark(run, x, kind, o) {                                                       // kind: "print" (o = { i, side, dir, land }) or "puff" (a burst of sand)
+  o = o || {}; const now = performance.now();
+  if (kind === "puff") { const n = o.n || 10; for (let k = 0; k < n; k++) run.sand.push({ x: x + (Math.random() - 0.5) * 0.12, y: 0, vx: (Math.random() - 0.5) * (o.spread || 1.2), vy: 0.6 + Math.random() * 1.4, t: now, life: 500 + Math.random() * 400 }); }
+  else { const id = o.i === 1 ? run.opp.hero : run.me.hero; if (FOOT_NONE.has(id)) return;
+    run.prints.push({ x, side: o.side || 1, dir: o.dir || 1, kind: FOOT_KIND[id] || "boot", t: now, life: o.land ? 5200 : 4600, deep: o.land ? 1.25 : 1 });
+    const back = -(o.dir || 1); for (let k = 0; k < (o.land ? 0 : 4); k++) run.sand.push({ x, y: 0, vx: back * (0.3 + Math.random() * 0.7), vy: 0.25 + Math.random() * 0.6, t: now, life: 350 + Math.random() * 250 }); }
+  while (run.prints.length > 48) run.prints.shift();
+  while (run.sand.length > 90) run.sand.shift();
 }
 function fightPrints(run, x0, x1, pct) {
-  const xs = [x0, x1], now = performance.now();
+  const xs = [x0, x1], now = performance.now(), A = $("arena"), stride = 0.3 * F_SIZE;
+  run.sand = run.sand || [];
   if (!run.over) for (let i = 0; i < 2; i++) {
     if (run.lastX[i] === null) run.lastX[i] = xs[i];
-    const air = i === 0 && run.jy > 0.03;
-    if (!air) run.stepAcc[i] += Math.abs(xs[i] - run.lastX[i]);
+    const air = i === 0 ? run.jy > 0.03 : run.ojt > 0, dx = xs[i] - run.lastX[i];
+    if (Math.abs(dx) > 1e-4) run.mdir = run.mdir || [1, -1], run.mdir[i] = Math.sign(dx);
+    if (!air && Math.abs(dx) < 0.3) run.stepAcc[i] += Math.abs(dx);                        // (a knock-back jump of the picture doesn't leave a trail)
     run.lastX[i] = xs[i];
-    if (run.stepAcc[i] >= 0.27) { run.stepAcc[i] = 0; run.foot[i] = -run.foot[i]; fightMark(run, xs[i] + run.foot[i] * 0.06, "print"); if (Math.random() < 0.5) fightMark(run, xs[i], "puff"); }
+    if (run.stepAcc[i] >= stride) { run.stepAcc[i] = 0; run.foot[i] = -run.foot[i]; const dir = (run.mdir || [1, -1])[i]; fightMark(run, xs[i] + dir * 0.05, "print", { i, side: run.foot[i], dir }); }
   }
-  const airNow = run.jy > 0.03; if (run.wasAir && !airNow) { fightMark(run, x0 - 0.07, "print"); fightMark(run, x0 + 0.07, "print"); fightMark(run, x0, "puff"); } run.wasAir = airNow;
-  run.prints = run.prints.filter(p => { if (now - p.t > p.life || run.stop) { p.e.remove(); return false; } p.e.style.left = pct(p.x); return true; });
+  const airNow = run.jy > 0.03;
+  if (run.wasAir && !airNow) { const dir = (run.mdir || [1])[0]; fightMark(run, x0, "print", { i: 0, side: 1, dir, land: true }); fightMark(run, x0 + 0.02, "print", { i: 0, side: -1, dir, land: true }); fightMark(run, x0, "puff", { n: 14, spread: 1.6 }); }
+  run.wasAir = airNow;
+  if (run.ojt > 0) run.oAir = true; else if (run.oAir) { run.oAir = false; const dir = (run.mdir || [1, -1])[1]; fightMark(run, x1, "print", { i: 1, side: 1, dir, land: true }); fightMark(run, x1 + 0.02, "print", { i: 1, side: -1, dir, land: true }); fightMark(run, x1, "puff", { n: 14, spread: 1.6 }); }
+  // draw
+  const L = footLayer(run), dpr = Math.min(2, window.devicePixelRatio || 1), W = A.clientWidth, H = A.clientHeight;
+  if (L.width !== Math.round(W * dpr) || L.height !== Math.round(H * dpr)) { L.width = Math.round(W * dpr); L.height = Math.round(H * dpr); }
+  const g = L.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (run.stop) { run.prints.length = 0; run.sand.length = 0; return; }
+  const unit = W / Math.max(1, run.visW), gy = H - fightGround(), toX = x => (parseFloat(pct(x)) / 100) * W;
+  run.prints = run.prints.filter(p => now - p.t < p.life);
+  for (const p of run.prints) {
+    const age = (now - p.t) / p.life, a = (age < 0.55 ? 1 : 1 - (age - 0.55) / 0.45) * Math.min(1, p.deep), spr = footSprite(p.kind);
+    const len = unit * 0.17 * F_SIZE * (p.kind === "flipper" ? 1.25 : p.kind === "point" ? 0.8 : 1), ht = len * 0.56 * 0.42;   // seen from the side: squashed by the low camera
+    const cx = toX(p.x), cy = gy + p.side * ht * 0.35 + 2;
+    g.save(); g.globalAlpha = Math.max(0, a) * 0.95; g.translate(cx, cy); g.scale(p.dir, p.side); g.drawImage(spr, -len / 2, -ht / 2, len, ht); g.restore();
+  }
+  run.sand = run.sand.filter(q => now - q.t < q.life);
+  for (const q of run.sand) {
+    const t = (now - q.t) / 1000, k = (now - q.t) / q.life, y = Math.max(0, q.vy * t - 4.5 * t * t);
+    g.globalAlpha = Math.max(0, 1 - k) * 0.85; g.fillStyle = k < 0.5 ? "#f1dcb0" : "#d9bf8c";
+    const sz = Math.max(1.2, unit * 0.012); g.fillRect(toX(q.x + q.vx * t * 0.35) - sz / 2, gy - y * unit - sz, sz, sz);
+  }
+  g.globalAlpha = 1;
 }
 const F_SHIELD = 3;
-const F_JUMPH = 0.55, F_HEAD = 1 + F_JUMPH + 0.06;   // every hero is 1 unit tall; jump height; headroom kept clear above a jumping hero
+// Update 24: heroes are drawn 6% bigger (only the picture: reach and hits are measured by the server exactly as before)
+const F_SIZE = 1.06, F_JUMP_COST = 12, F_JUMP_GAP = 0.85;   // a jump costs 12 stamina and needs 0.85 s before the next one (the server: public.jump_cost(), public.jump_gap())
+const F_JUMPH = 0.55, F_HEAD = F_SIZE + F_JUMPH + 0.06;   // every hero is 1 unit tall; jump height; headroom kept clear above a jumping hero
 // the jump: a quick take-off, a short hang at the top, a slightly faster fall (same 0.5 s and height the server expects)
 function jumpY(p) { p = Math.max(0, Math.min(1, p)); const up = 0.54; return F_JUMPH * (p < up ? 1 - Math.pow(1 - p / up, 2) : 1 - Math.pow((p - up) / (1 - up), 2)); }                                   // seconds a shield lasts (Update 23: was 2). The server uses public.shield_secs()
 function fightPump(run) {
@@ -8272,10 +8425,14 @@ function fightPump(run) {
 }
 function shieldPaint(run, tnow) {
   const A = $("arena"), cd = Math.max(0, (run.bcdEnd || 0) - tnow), left = run.blk ? Math.max(0, F_SHIELD - (tnow - run.bt)) : 0;
-  const k = cd > 0 ? Math.round(cd * 10) : -1; if (k === run.cdShown && run.blk === run.blkShown && (left < 0.5) === run.lowShown) return;
+  const k = cd > 0 ? Math.round(cd * 10) : -1, st = run.blk ? "on" : cd > 0 ? "cool" : "ready", btns = document.querySelectorAll('#khud [data-act="defend"], #pad .pb[data-act="defend"]');
+  const fresh = [...btns].some(b => b.dataset.sh !== st);                                 // a redrawn button (new controls, new layout) gets its state straight back
+  if (!fresh && k === run.cdShown && run.blk === run.blkShown && (left < 0.5) === run.lowShown) return;
   run.cdShown = k; run.blkShown = run.blk; run.lowShown = left < 0.5;
   A.classList.toggle("shcool", cd > 0); A.style.setProperty("--shcd", (cd / 4.1).toFixed(3));
-  document.querySelectorAll('#khud [data-act="defend"], #pad .pb[data-act="defend"]').forEach(b => b.dataset.cd = cd > 0 ? Math.ceil(cd) : "");
+  // Update 24: the shield button never moves or hides; it shows Ready, Up (with the time left) or a cooling-down ring with the seconds
+  btns.forEach(b => { b.dataset.sh = st; b.dataset.cd = cd > 0 ? Math.ceil(cd) : ""; b.style.setProperty("--shp", cd > 0 ? (1 - cd / 4.1).toFixed(3) : run.blk ? (left / F_SHIELD).toFixed(3) : "1");
+    b.setAttribute("aria-label", st === "on" ? "Defend: shield up" : st === "cool" ? "Defend: ready in " + Math.ceil(cd) + " seconds" : "Defend: ready"); });
   const f0 = $("fit0"); if (f0) f0.classList.toggle("guard-low", !!run.blk && left < 0.5);
 }
 function fightApply(run, d) {
@@ -8297,7 +8454,7 @@ function fightApply(run, d) {
   if (d.slow && +d.slow[0] > 0) run.slowUntil = Math.max(run.slowUntil || 0, performance.now() + d.slow[0] * 1000 - 60);
   if (Math.abs(+d.px - run.px) > 0.5 && !run.kb && !(d.events || []).some(e => e.fx)) run.px = +d.px;   // the server says we could not have got that far
   for (const e of d.events || []) fightEvent(run, e);
-  if (d.done) { run.live = false; run.over = true; run.later(520, () => finishFight(run, d)); }
+  if (d.done) { run.live = false; run.over = true; run.later(Math.max(140, Math.min(520, run.hitAt - performance.now() + 80)), () => finishFight(run, d)); }   // Update 24: the K.O. lands right after the last hit shows
 }
 function fightEvent(run, e) {
   if (e.t === "no") return;
@@ -8338,7 +8495,9 @@ function fightLanded(run, e) {
 function fightAct(kind) {
   const run = ARENA; if (!run || !run.id || !run.live || run.over || fightPaused(run) || (run.pvp && PZ.open)) return;
   if (kind === "jump" && performance.now() < (run.lock || 0)) return;
-  if (kind === "jump") { if (run.jt > 0 || run.jcd > 0 || run.blk) { if (!run.blk && Math.max(run.jt, run.jcd) <= 0.16) run.jbuf = true; return; } run.jbuf = false; run.jt = 0.5; run.jcd = 0.55; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) { fightAnim(run, 0, "jump", { max: 0.95 }); const a = run.act[0]; if (a.clip) a.t = a.clip.dur * 0.34; } return; }   // skip the crouch: straight into the air
+  if (kind === "jump") { if (run.jt > 0 || run.jcd > 0 || run.blk) { if (!run.blk && Math.max(run.jt, run.jcd) <= 0.16) run.jbuf = true; return; }
+    if (run.stm[0] < F_JUMP_COST) { run.jbuf = false; replay($("ast0").parentNode, "nope"); return; }   // Update 24: jumping costs stamina (no endless jump-dodging)
+    run.jbuf = false; run.jt = 0.5; run.jcd = F_JUMP_GAP; run.stm[0] -= F_JUMP_COST; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) { fightAnim(run, 0, "jump", { max: 0.95 }); const a = run.act[0]; if (a.clip) a.t = a.clip.dur * 0.34; } return; }   // skip the crouch: straight into the air
   if (run.blk || run.cd > 0) return;
   const now = performance.now();
   if (now < (run.lock || 0)) { aPop(0, "STUNNED", "miss"); return; }
@@ -8357,16 +8516,57 @@ function fightAct(kind) {
 }
 function finishFight(run, d) {
   run.over = true; run.live = false; $("arena").classList.add("over"); HNEXT = 0; run.blk = false; run.jy = 0; run.jt = 0;
+  if (run.auto) { run.auto = false; if (typeof autoPaint === "function") autoPaint(); }
   const u = run.u; if (u) Object.assign(u, { level: d.level, xp: d.xp_now, wins: u.wins + (d.won ? 1 : 0), losses: u.losses + (d.won ? 0 : 1) });
-  const win = d.won ? 0 : 1, lose = 1 - win;
-  run.endPose = () => { if (!run.v || d.draw) return; H3D.play(run.act[lose], d.ko ? "ko" : "hit", { max: 1.6 }); { const wa = run.act[win], wid = win === 0 ? run.me.hero : run.opp.hero;   // Update 23: the win plays once, then the hero stands; heroes whose win clip is broken just stand
-    if (WIN_STAND.includes(wid)) H3D.play(wa, "idle", { loop: true }); else H3D.play(wa, "victory", { onEnd: () => { if (wa.name === "victory") H3D.play(wa, "idle", { loop: true }); } }); } };
-  run.endPose();
-  if (!d.draw) { $("fit" + lose).className = "fighter f" + lose + (d.ko ? " ko" : ""); $("fit" + win).className = "fighter f" + win + " win"; }
-  aBanner(d.draw ? "DRAW" : d.ko ? "K.O.!" : d.why ? (d.won ? "YOU WIN" : "YOU LOSE") : "TIME!", d.draw ? (d.why || "") : d.ko ? "" : d.why || "most health left wins", true); if (d.ko) fightSfx("ko", "crit"); if (!d.draw) fightSfx(d.won ? "win" : "lose", d.won ? "win" : "lose");
+  const win = d.won ? 0 : 1, lose = 1 - win, ko = !!d.ko && !d.draw, A = $("arena");
+  const sides = [run.me, run.opp], wname = sides[win].name || (win === 0 ? "You" : "Opponent");
+  const loserPose = () => { if (run.v && !d.draw) H3D.play(run.act[lose], ko ? "ko" : "hit", { max: 1.6 }); };
+  const winnerPose = () => { if (!run.v || d.draw) return; const wa = run.act[win], wid = sides[win].hero;   // the win plays once, then the hero stands (heroes whose win clip is broken just stand)
+    if (WIN_STAND.includes(wid)) H3D.play(wa, "idle", { loop: true }); else H3D.play(wa, "victory", { onEnd: () => { if (wa.name === "victory") H3D.play(wa, "idle", { loop: true }); } }); };
+  run.endPose = () => { loserPose(); winnerPose(); };                                       // (used if the 3D heroes finish loading after the end)
+  if (!d.draw) { $("fit" + lose).className = "fighter f" + lose + (ko ? " ko" : ""); $("fit" + win).className = "fighter f" + win + " win"; }
   run.res = Object.assign({}, d, { me: run.me, opp: run.opp });
-  run.timers.push(setTimeout(() => showResult(run), 1700));
+  // Update 24: A) a knockout freezes on the last hit, the loser falls in slow motion, the K.O. stamp lands and the announcer calls it;
+  //            B) the camera glides to the winner, their name comes up and they celebrate; C) the results (tap anywhere to skip ahead)
+  A.classList.add("ending"); let tWin = 0, tRes = 1700;
+  if (ko) {
+    if (run.v) run.v.timeScale = 0;                                                        // hit-stop: the final impact holds for a moment
+    koStamp(run); koVoice(); fightSfx("ko", "crit");
+    run.later(200, () => { if (run.v) run.v.timeScale = 0.3; loserPose(); });             // then the fall, slowed down
+    run.later(1000, () => { if (run.v) run.v.timeScale = 1; });
+    tWin = 1250; tRes = 3300;
+  } else {
+    loserPose();
+    aBanner(d.draw ? "DRAW" : d.why ? (d.won ? "YOU WIN" : "YOU LOSE") : "TIME!", d.draw ? (d.why || "") : d.why || "most health left wins", true);
+    tWin = d.draw ? 0 : 1000; tRes = d.draw ? 1700 : 2900;
+  }
+  if (!d.draw) run.later(tWin, () => {
+    koStampOut(); run.winCam = { x: win === 0 ? run.px : run.exs }; A.classList.add("wincam"); winnerPose();
+    aBanner(esc(wname).toUpperCase() + " WINS!", ko ? "Knockout" : d.why ? esc(d.why) : "Most health left", true);
+    fightSfx(d.won ? "win" : "lose", d.won ? "win" : "lose");
+    if (typeof annResult === "function") annResult(run, d);                              // the announcer: PERFECT / VICTORY / DEFEAT
+  });
+  let shown = false; const go = () => { if (shown || run.stop) return; shown = true; A.removeEventListener("pointerdown", skip, true); koStampOut(); if (run.v) run.v.timeScale = 1; showResult(run); };
+  const skip = e => { if (e.target.closest("#amenu, #aauto, .aend, button")) return; if (performance.now() - t0 > 600) go(); };
+  const t0 = performance.now(); A.addEventListener("pointerdown", skip, true);
+  run.timers.push(setTimeout(go, tRes));
 }
+// the K.O. stamp: a big gold K.O. that slams in with a flash and a shockwave, and the screen shakes
+function koStamp(run, small) {
+  const A = $("arena"); koStampOut(); const k = document.createElement("div"); k.className = "kostamp" + (small ? " sm" : ""); k.id = "kostamp"; k.setAttribute("role", "status");
+  k.innerHTML = '<i class="kowave"></i><b class="kotxt" aria-label="Knockout">K.O.</b>'; A.appendChild(k);
+  A.classList.remove("koshake"); void A.offsetWidth; A.classList.add("koshake"); setTimeout(() => A.classList.remove("koshake"), 600);
+  if (small) setTimeout(() => { if (k.isConnected) { k.classList.add("out"); setTimeout(() => k.remove(), 400); } }, 900);
+}
+function koStampOut() { const k = $("kostamp"); if (k) { k.id = ""; k.classList.add("out"); setTimeout(() => k.remove(), 400); } }
+// the announcer: a deep "Knockout!" (arena/ko.mp3), at the sound-effects volume
+const KO_VOICE = { a: null, bad: false };
+function koVoice() {
+  if (typeof AMUTE !== "undefined" && AMUTE) return; if (KO_VOICE.bad) return;
+  try { if (!KO_VOICE.a) { KO_VOICE.a = new Audio("arena/ko.mp3"); KO_VOICE.a.preload = "auto"; KO_VOICE.a.addEventListener("error", () => { KO_VOICE.bad = true; }); }
+    const a = KO_VOICE.a.cloneNode(); a.volume = Math.max(0, Math.min(1, (typeof SFXVOL !== "undefined" ? SFXVOL : 1))); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function koVoiceLoad() { if (!KO_VOICE.a && !KO_VOICE.bad) try { KO_VOICE.a = new Audio("arena/ko.mp3"); KO_VOICE.a.preload = "auto"; KO_VOICE.a.addEventListener("error", () => { KO_VOICE.bad = true; }); } catch (e) {} }
 
 /* ---------- controls: keyboard (rebindable), controller, and touch ---------- */
 function fightOn() { const A = $("arena"); return A.classList.contains("rt") && A.classList.contains("open"); }
@@ -8447,7 +8647,7 @@ $("khud").addEventListener("click", e => { if (e.target.closest("#khkeys")) open
   const joy = $("joy"), knob = $("joyk"); let pid = null, upLatch = false;
   const set = e => { const r = joy.getBoundingClientRect(), R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / (R * 0.62));
     const ux = dx / m * k, uy = dy / m * k; knob.style.transform = "translate(" + (ux * R * 0.62).toFixed(1) + "px," + (uy * R * 0.62).toFixed(1) + "px)";
-    FIN.joy = Math.abs(ux) < 0.22 ? 0 : ux; if (uy < -0.72 && !upLatch) { upLatch = true; fightAct("jump"); } else if (uy > -0.4) upLatch = false; };
+    FIN.joy = Math.abs(ux) < 0.16 ? 0 : Math.sign(ux) * Math.min(1, (Math.abs(ux) - 0.16) / 0.74); /* Update 24: smooth analog (it used to jump from nothing to 22%) */ if (uy < -0.72 && !upLatch) { upLatch = true; fightAct("jump"); } else if (uy > -0.4) upLatch = false; };
   const end = e => { if (e.pointerId !== pid) return; pid = null; FIN.joy = 0; upLatch = false; knob.style.transform = ""; joy.classList.remove("on"); joy.style.left = joy.style.top = joy.style.bottom = ""; };
   joy.addEventListener("pointerdown", e => { e.preventDefault(); setCtlMode("touch"); pid = e.pointerId; try { joy.setPointerCapture(pid); } catch (x) {} joy.classList.add("on"); set(e); });
   joy.addEventListener("pointermove", e => { if (e.pointerId === pid) set(e); });
@@ -9497,7 +9697,7 @@ function pracAI(run, P, now, dt, lvl, ev) {
     d = Math.min(d, run.max[0] * (tut ? .05 : easy ? .06 : ai.k === "ultimate" ? .45 : .22));   // Update 23: tutorial at most 5% a hit, Training Grounds 6% (was 8%)
     P.hp[0] = Math.max(0, P.hp[0] - d);
     ev.push({ a: 1, t: ai.k, r, d: Math.round(d), hp: [Math.round(P.hp[0] * 10) / 10, Math.round(P.hp[1] * 10) / 10] });
-    if (P.hp[0] <= 0) run.later(900, () => { P.hp[0] = run.max[0]; setHP(0, run.max[0], run.max[0]); aPop(0, "RESET", "miss"); });   // you get back up too
+    if (P.hp[0] <= 0) { koStamp(run, true); koVoice(); run.later(900, () => { P.hp[0] = run.max[0]; setHP(0, run.max[0], run.max[0]); aPop(0, "RESET", "miss"); }); }   // you get back up too
     ai.sw = 0; ai.k = null; ai.ao = now + (easy ? 1.6 + Math.random() * .8 : .6 + Math.random() * .5);   // hit, then back off
   }
   if (!ai.sw) {
@@ -9506,8 +9706,8 @@ function pracAI(run, P, now, dt, lvl, ev) {
     else if (dist > 1.05) P.ex += dir * Math.min(dist - 1.0, walk * dt);
     P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, Math.max(run.px + .7, P.ex)));
     dist = Math.abs(run.px - P.ex);
-    if (now >= ai.en && now >= ai.ao && dist <= 1.25) {
-      ai.k = hard && P.ul[1] <= 0 && Math.random() < .5 ? "ultimate" : "attack";
+    if (now >= ai.en && now >= ai.ao && dist <= 1.25 && (P.st[1] >= F_COST || (hard && P.ul[1] <= 0))) {   // Update 24: it needs stamina for a swing, like you
+      ai.k = hard && P.ul[1] <= 0 && Math.random() < .5 ? "ultimate" : "attack"; if (ai.k === "attack") P.st[1] -= F_COST;
       ai.sw = now + (ai.k === "ultimate" ? .85 : hard ? .45 : tut ? 1.4 : easy ? 1.1 : .65);
       if (ai.k === "ultimate") P.ul[1] = F_ULT;
       ai.en = ai.sw + (hard ? .5 + Math.random() * .5 : tut ? 2.8 + Math.random() * .8 : easy ? 2.4 + Math.random() * 1.2 : 1.1 + Math.random() * .9);
@@ -9520,6 +9720,8 @@ function pracAI(run, P, now, dt, lvl, ev) {
 function pracTick(run, act) {
   const P = run.pr, now = fightNow(run), dt = Math.min(.6, Math.max(0, now - P.t)); P.t = now;
   P.st[0] = Math.min(F_STM, P.st[0] + (run.blk ? 0 : run.me.stats.regen) * dt); P.ul[0] = Math.max(0, P.ul[0] - dt);
+  P.st[1] = Math.min(F_STM, P.st[1] + ((+run.opp.stats.regen || 15) - 1) * dt);                              // the computer's stamina comes back a little slower than yours (as in Tyde Trials)
+  if (act === "jump") { if (P.st[0] >= F_JUMP_COST) P.st[0] -= F_JUMP_COST; act = null; }                     // Update 24: a jump costs stamina here too
   const ev = [], A = run.me.stats, B = run.opp.stats, dist = Math.abs(run.px - P.ex);
   if (act === "attack" || act === "ultimate") {
     if (now < P.pn) ev.push({ a: 0, t: "no", why: "cooldown" });
@@ -9534,13 +9736,13 @@ function pracTick(run, act) {
       const e = { a: 0, t: act, r, d: Math.round(d), hp: [Math.round(P.hp[0]), Math.round(P.hp[1] * 10) / 10] };
       if (ult && r === "hit" && typeof HERO_ULT_FX !== "undefined" && HERO_ULT_FX[run.me.hero]) { e.fx = Object.assign({}, HERO_ULT_FX[run.me.hero]); if (e.fx.p) P.ex = Math.min(F_ARENA, Math.max(run.px + .8, P.ex + e.fx.p)); e.ex = P.ex; }
       ev.push(e); if (d > 0) { P.hits++; P.total += d; P.best = Math.max(P.best, d); if (ult) P.ult++; else P.atk++; }
-      if (P.hp[1] <= 0) run.later(900, () => { P.hp[1] = run.max[1]; setHP(1, run.max[1], run.max[1]); aPop(1, "RESET", "miss"); });   // the dummy gets back up
+      if (P.hp[1] <= 0) { koStamp(run, true); koVoice(); run.later(900, () => { P.hp[1] = run.max[1]; setHP(1, run.max[1], run.max[1]); aPop(1, "RESET", "miss"); }); }   // the dummy gets back up (Update 24: with a small K.O.)
     }
   }
   // Easy Mode AI: in the tutorial it stands still until the Defend step, then it attacks gently (slow, easy-to-see swings, small hits)
   if (run.tut && !run.tut.done && run.tut.i !== 4) { if (P.ai) { P.ai.sw = 0; P.ai.k = null; } if (Math.abs(P.ex - 1.1) > .01 && now > P.pn + 1.2) P.ex += Math.sign(1.1 - P.ex) * Math.min(Math.abs(1.1 - P.ex), 1.2 * dt); }
   else pracAI(run, P, now, dt, run.tut && !run.tut.done ? "tut" : "easy", ev);
-  return { ok: true, events: ev, done: false, hp: [P.hp[0], P.hp[1]], st: [Math.round(P.st[0] * 10) / 10, F_STM], ul: [P.ul[0], 99], ex: P.ex, px: run.px, left: 9999, stun: [0, 0], slow: [0, 0], dot: [0, 0] };
+  return { ok: true, events: ev, done: false, hp: [P.hp[0], P.hp[1]], st: [Math.round(P.st[0] * 10) / 10, Math.round(P.st[1] * 10) / 10], ul: [P.ul[0], 99], ex: P.ex, px: run.px, left: 9999, stun: [0, 0], slow: [0, 0], dot: [0, 0] };
 }
 const _fightPumpP = fightPump;
 fightPump = function (run) {
@@ -11450,6 +11652,350 @@ document.addEventListener("click", e => { const n = e.target.closest(".ldprev [d
 })();
 // the seagulls are part of the beach background: they follow the Music volume (they ignored both sliders before)
 (function () { const _hs = heroSound; heroSound = function (kind) { if (kind === "gull" && typeof FMUSIC !== "undefined" && SFX_GAIN >= 0.999) { SFX_GAIN = Math.max(0, Math.min(1, FMUSIC.vol / 0.42)); try { return _hs.apply(this, arguments); } finally { SFX_GAIN = 1; } } return _hs.apply(this, arguments); }; })();
+
+/* =====================================================================================
+   TYdration Vault | Update 24
+   AUTO battles, the Battle Reward (a free vault every 5 qualifying fights), the Home quick links,
+   a cleaner joystick, the K.O. voice loading, and the small fixes found in the combat review.
+   ===================================================================================== */
+
+/* ---------- AUTO: the computer plays your hero by exactly the same rules as you ----------
+   It presses the same buttons you would (move, attack, jump, defend, Ultimate) through the same checks, so it gets no extra
+   damage, speed, stamina or cooldowns. It reacts like a person: it needs a moment to see a swing coming and sometimes guesses wrong.
+   It never starts another fight, never answers a challenge and never accepts a wager: when the fight ends, AUTO switches off.
+   In Friendly and Wager battles the other player is told (a badge next to your name while it's on, and a note on the results). */
+FIN.autoAxis = 0; FIN.autoBlk = false;
+function autoAllowed(run) { return !!(run && run.id && !run.tut); }
+function autoPaint() {
+  const b = $("aauto"), run = ARENA; if (!b) return;
+  const on = !!(run && run.auto), ok = autoAllowed(run);
+  b.classList.toggle("on", on); b.disabled = !ok; b.setAttribute("aria-pressed", String(on));
+  b.title = !ok ? "Finish the tutorial to use AUTO" : on ? "AUTO is on: your hero fights by itself (press T, the Back / Select button, or tap to take over)" : "Let your hero fight by itself (T)";
+  b.querySelector("b").textContent = on ? "AUTO ON" : "AUTO";
+  const k = b.querySelector(".aak"); if (k) k.textContent = FIN.mode === "pad" ? "Back \u00B7" : FIN.mode === "touch" ? "" : "T \u00B7";
+  $("arena").classList.toggle("autoon", on);
+}
+function autoToggle(force) {
+  const run = ARENA; if (!run || !run.live || run.over || !autoAllowed(run)) { autoPaint(); return; }
+  const on = force == null ? !run.auto : !!force; if (on === !!run.auto) return;
+  run.auto = on; FIN.autoAxis = 0; FIN.autoBlk = false; run.autoNext = 0; run.ow = null;
+  if (run.pvp) { try { sb.rpc("pvp_auto", { p_id: run.id, p_on: on }); } catch (e) {} }   // the other player is told
+  if (on) aPop(0, "AUTO", "warnp");
+  autoPaint();
+}
+(function () {
+  const b = document.createElement("button"); b.type = "button"; b.id = "aauto"; b.className = "aauto"; b.setAttribute("aria-pressed", "false");
+  b.innerHTML = '<span class="aak"></span><i aria-hidden="true">&#129302;</i><b>AUTO</b>';
+  b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("mousedown", e => e.stopPropagation(), true);
+  b.onclick = e => { e.stopPropagation(); e.preventDefault(); autoToggle(); };
+  $("arena").appendChild(b);
+  // the badge that tells you the other player is using AUTO
+  const o = document.createElement("span"); o.id = "aoauto"; o.className = "aoauto hidden"; o.textContent = "\uD83E\uDD16 AUTO"; o.title = "The other player is using AUTO";
+  const n1 = $("aname1"); if (n1) n1.after(o);
+})();
+// T on the keyboard, the Back / Select / View button on a controller
+document.addEventListener("keydown", e => { if (e.code !== "KeyT" || e.repeat || !fightOn() || e.target.closest("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return; if (FIN.capture) return; e.preventDefault(); autoToggle(); });
+(function () { let prev = false; setInterval(() => { if (!fightOn() || !navigator.getGamepads) { prev = false; return; } let down = false;
+  for (const p of navigator.getGamepads()) if (p && p.buttons && p.buttons[8] && p.buttons[8].pressed) down = true;
+  if (down && !prev && !(typeof PZ !== "undefined" && PZ.open)) { setCtlMode("pad"); autoToggle(); } prev = down; }, 50); })();
+// the hero only listens to AUTO while it's on, and to you again the moment it's off
+(function () {
+  const _wb = fightWantBlock; fightWantBlock = function () { if (ARENA && ARENA.auto && ARENA.live) return FIN.autoBlk; return _wb.apply(this, arguments); };
+})();
+// what the other hero is winding up (AUTO watches for it, like you would)
+(function () {
+  const _fe = fightEvent; fightEvent = function (run, e) {
+    if (e && e.a === 1 && e.t === "windup") run.ow = { k: e.k, at: performance.now() / 1000 + (+e.in || 0.5), seen: performance.now() / 1000, done: false };
+    return _fe.apply(this, arguments);
+  };
+})();
+function autoThink(run) {
+  if (!run.auto || !run.live || run.over || fightPaused(run)) { FIN.autoAxis = 0; FIN.autoBlk = false; return; }
+  const t = performance.now() / 1000, me = run.px, op = run.exs, dist = Math.abs(op - me), dir = op >= me ? 1 : -1;
+  const stm = run.stm[0], ultReady = run.ul[0] <= 0.05, locked = performance.now() < (run.lock || 0);
+  const shieldOk = !run.blk && t >= (run.bcdEnd || 0) && !run.brel, jumpOk = run.jt <= 0 && run.jcd <= 0 && stm >= F_JUMP_COST && !run.blk;
+  if (locked) { FIN.autoAxis = 0; return; }
+  // 1) defending: react to a swing after a human moment (about a quarter of a second), and sometimes not at all
+  const ow = run.ow;
+  if (ow && !ow.done && t >= ow.seen + (ow.react || (ow.react = 0.2 + Math.random() * 0.18))) {
+    ow.done = true; const left = ow.at - t, inReach = dist <= (ow.k === "ultimate" ? 1.9 : 1.25) + 0.25;
+    if (inReach && Math.random() > 0.15) {
+      if (ow.k === "ultimate") { if (shieldOk) run.autoBlkUntil = ow.at + 0.25; else run.autoBackUntil = ow.at + 0.2; }
+      else if (jumpOk && left > 0.1 && Math.random() < 0.5) fightAct("jump");
+      else if (shieldOk) run.autoBlkUntil = ow.at + 0.18;
+      else run.autoBackUntil = ow.at + 0.15;
+    }
+  }
+  FIN.autoBlk = t < (run.autoBlkUntil || 0);
+  // in a player battle, a raised shield means: don't swing into it, wait
+  const theyBlock = !!(run.pvp && run.oblk);
+  // 2) moving: close in when it can attack, step back to get stamina back
+  let axis = 0;
+  if (t < (run.autoBackUntil || 0)) axis = -dir;
+  else if (!FIN.autoBlk) {
+    const ready = stm >= F_COST + 6 || ultReady;
+    if (ready && dist > 1.05) axis = dir; else if (!ready && stm < F_COST + 2 && dist < 1.9) axis = -dir; else if (dist < 0.85) axis = -dir * 0.6;
+  }
+  FIN.autoAxis = axis;
+  // 3) attacking: not every frame (a person needs a moment between presses), never into a raised shield, never while defending
+  if (FIN.autoBlk || run.blk || run.cd > 0 || t < (run.autoNext || 0)) return;
+  if (ultReady && dist <= 1.75 && !theyBlock && !(ow && ow.k === "ultimate" && ow.at > t)) { fightAct("ultimate"); run.autoNext = t + 0.6 + Math.random() * 0.4; return; }
+  if (dist <= 1.2 && stm >= F_COST && !theyBlock) { fightAct("attack"); run.autoNext = t + 0.32 + Math.random() * 0.38; }
+}
+(function () {
+  const _ff = fightFrame; fightFrame = function (run, now) { try { autoThink(run); } catch (e) {} return _ff.apply(this, arguments); };
+})();
+// the movement axis: AUTO's while it's on (patched into the frame through FIN.autoAxis), yours otherwise
+(function () {
+  const _of = openFight; openFight = function () { $("arena").classList.remove("ending", "wincam"); const r = _of.apply(this, arguments); const run = ARENA; if (run) { run.auto = false; run.ow = null; } FIN.autoAxis = 0; FIN.autoBlk = false;
+    const o = $("aoauto"); if (o) o.classList.add("hidden"); autoPaint(); koVoiceLoad(); requestAnimationFrame(autoPlace); setTimeout(autoPlace, 400); return r; };
+  const _ca = closeArena; closeArena = async function () { const r = await _ca.apply(this, arguments); if (!ARENA) { FIN.autoAxis = 0; FIN.autoBlk = false; $("arena").classList.remove("autoon", "ending", "wincam"); } return r; };
+  const _fa = fightApply; fightApply = function (run, d) {
+    const r = _fa.apply(this, arguments);
+    if (run.pvp && d) { const o = $("aoauto"); if (o && d.oauto != null) o.classList.toggle("hidden", !d.oauto); if (d.oauto_used) run.oautoUsed = true; }
+    return r;
+  };
+})();
+function autoPlace() {
+  const A = $("arena"), m = $("amenu"), b = $("aauto"); if (!m || !b || !A.classList.contains("open")) return;
+  b.style.top = m.style.top || (m.offsetTop + "px");
+}
+addEventListener("resize", () => { if (ARENA) autoPlace(); });
+(function () { const _mp = menuPlace; menuPlace = function () { const r = _mp.apply(this, arguments); autoPlace(); return r; }; })();
+(function () { const _s = setCtlMode; setCtlMode = function () { const r = _s.apply(this, arguments); autoPaint(); return r; }; })();
+
+/* ---------- the Battle Reward: a free vault for every 5 qualifying fights ----------
+   Counted and paid out by the server only. Tyde Trials fights that end by knockout or the clock, and Friendly / Wager battles that both players
+   really fought (up to 3 a day against the same player, 10 a day in all) count, wins and losses alike. Training Grounds and the tutorial
+   never count (they run in your browser, so they can't be checked), and leaving a fight early never counts. */
+const BR = { s: null, at: 0 };
+async function brLoad(force) {
+  if (!ME || !sb) return null;
+  if (!force && BR.s && Date.now() - BR.at < 20000) return BR.s;
+  try { const { data, error } = await sb.rpc("battle_reward_status"); if (!error && data && data.ok) { BR.s = data; BR.at = Date.now(); } } catch (e) {}
+  return BR.s;
+}
+function brPips(n, of) { let h = ""; for (let i = 0; i < of; i++) h += '<i class="' + (i < n ? "on" : "") + '"></i>'; return '<span class="brpips" aria-hidden="true">' + h + "</span>"; }
+function brText(n, of) { return "Battle Reward: " + n + "/" + of + " fights completed"; }
+async function brPaint() {
+  const sec = $("battle"); if (!sec || sec.classList.contains("hidden")) return;
+  let p = $("brpill"); if (!p) { p = document.createElement("div"); p.id = "brpill"; p.className = "brpill"; const h = sec.querySelector(".bmodes") || sec.querySelector(".bahead"); if (h) h.after(p); else sec.append(p); }   // under the four modes, so they all stay on the first screen of a phone
+  if (!ME) { p.classList.add("hidden"); return; }
+  const s = await brLoad(); if (!s) { p.classList.add("hidden"); return; }
+  p.classList.remove("hidden");
+  p.innerHTML = '<span class="brpi" aria-hidden="true">&#127873;</span><span class="brpt"><b>' + brText(s.progress, s.of) + "</b>" + brPips(s.progress, s.of) +
+    "<small>Every 5 finished Tyde Trials, Friendly or Wager battles (wins or losses) earn a free vault. Training Grounds doesn't count.</small></span>";
+}
+(function () {
+  const _rb = renderBMode; renderBMode = function () { const r = _rb.apply(this, arguments); brPaint(); return r; };
+  const _sr = showResult; showResult = function (run) {
+    const r = _sr.apply(this, arguments);
+    try { brResult(run); } catch (e) {}
+    try { upgradeBtn(run); } catch (e) {}
+    return r;
+  };
+})();
+function brResult(run) {
+  const E = $("aend"); if (!E || run.stop) return;
+  const res = run.res || {}, br = res.br;
+  let box = E.querySelector(".brbox"); if (box) box.remove();
+  box = document.createElement("div"); box.className = "brbox";
+  if (br && typeof br === "object") {
+    if (br.counted) box.innerHTML = '<div class="brh"><span aria-hidden="true">&#127873;</span> ' + (br.earned ? "Battle Reward complete!" : brText(br.progress, br.of || 5)) + "</div>" + brPips(br.earned ? (br.of || 5) : br.progress, br.of || 5);
+    else box.innerHTML = '<div class="brh dim"><span aria-hidden="true">&#127873;</span> ' + brText(br.progress || 0, br.of || 5) + "</div>" + brPips(br.progress || 0, br.of || 5) + '<small class="brwhy">This battle didn\'t count' + (br.why ? ": " + esc(br.why) : "") + ".</small>";
+    BR.s = Object.assign({}, BR.s || {}, { ok: true, progress: br.progress, of: br.of || 5 }); BR.at = Date.now();
+  } else return;
+  if (run.oautoUsed || res.oauto_used) box.innerHTML += '<small class="brwhy">\uD83E\uDD16 Your opponent used AUTO in this battle.</small>';
+  const btns = E.querySelector(".abtns"); if (btns) btns.before(box); else E.appendChild(box);
+  if (br.earned) brCelebrate(run);
+}
+function brCelebrate(run) {
+  const A = $("arena"); if (!A || $("brwin")) return;
+  const w = document.createElement("div"); w.id = "brwin"; w.className = "brwin"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "brwint");
+  let conf = ""; for (let i = 0; i < 26; i++) conf += '<i style="--x:' + (Math.random() * 100).toFixed(1) + "%;--d:" + (Math.random() * 0.8).toFixed(2) + "s;--h:" + Math.floor(Math.random() * 360) + '"></i>';
+  w.innerHTML = '<div class="brconf" aria-hidden="true">' + conf + '</div><div class="brcard"><div class="brgift" aria-hidden="true">&#127873;</div><h3 id="brwint">YOU\'VE EARNED A FREE VAULT!</h3>' +
+    "<p>5 battles done. The vault is in your account, unopened. Your Battle Reward starts again at 0/5.</p>" +
+    '<div class="abtns"><button type="button" class="btn-ghost" id="brlater">Later</button><button type="button" class="btn-gold" id="bropen">&#128275; Open it now</button></div></div>';
+  A.appendChild(w); try { heroSound("level"); } catch (e) {}
+  const close = () => { w.remove(); const f = $("aeagain") || $("aearena") || $("aeback"); if (f) f.focus(); };
+  $("brlater").onclick = close;
+  $("bropen").onclick = async () => { w.remove(); await closeArena(); if (!ARENA && typeof openSiteVault === "function") { CREDITS = Math.max(1, (CREDITS || 0)); openSiteVault("paid"); } };
+  setTimeout(() => { const b = $("bropen"); if (b) b.focus(); }, 60);
+}
+// the XP window waits while the celebration is up
+(function () { if (typeof xpBlocked !== "function") return; const _xb = xpBlocked; xpBlocked = function () { return !!$("brwin") || _xb.apply(this, arguments); }; })();
+
+/* ---------- Home: four small quick links under the three big buttons (instead of the big More menu) ---------- */
+(function () {
+  const _gp = gatePaint;
+  gatePaint = function () {
+    const r = _gp.apply(this, arguments), d = $("dash"); if (!d) return r;
+    const old = d.querySelector(".gate-moreb"); if (!old) return r;
+    const q = document.createElement("nav"); q.className = "gate-quick"; q.setAttribute("aria-label", "More");
+    const it = [["sell", "&#127991;&#65039;", "Sell"], ["tradeup", "&#11014;&#65039;", "Trade Up"], ["store", "&#128722;", "Shop"], ["help", "&#10067;", "How It Works"]];
+    q.innerHTML = it.map(x => '<button type="button" class="gq" data-go="' + x[0] + '"><i aria-hidden="true">' + x[1] + "</i><span>" + x[2] + "</span></button>").join("");
+    q.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) siteGo(b.dataset.go); });
+    old.replaceWith(q);
+    return r;
+  };
+  dashPaint = gatePaint;
+  try { gatePaint(); } catch (e) {}
+})();
+
+/* ---------- the joystick: smooth analog control, springs back to the middle, never sticks ---------- */
+(function () {
+  const reset = () => { FIN.joy = 0; FIN.touchBlk = false; FIN.clickBlk = false; const k = $("joyk"); if (k) k.style.transform = ""; const j = $("joy"); if (j) j.classList.remove("on"); };
+  addEventListener("blur", reset); document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
+  addEventListener("pointercancel", e => { if (e.pointerType === "touch") { const j = $("joy"); if (j && !j.classList.contains("on")) FIN.joy = 0; } }, true);
+})();
+
+/* ---------- the shield button: shows its state from the start of every fight ---------- */
+(function () { const _of = openFight; openFight = function () { const r = _of.apply(this, arguments); const run = ARENA; if (run) { run.cdShown = undefined; try { shieldPaint(run, performance.now() / 1000); } catch (e) {} } return r; }; })();
+(function () { const _ph = paintHints; paintHints = function () { const r = _ph.apply(this, arguments); if (ARENA) { ARENA.cdShown = undefined; try { shieldPaint(ARENA, performance.now() / 1000); } catch (e) {} } return r; }; })();
+
+/* ---------- controller: the "free vault" celebration can be answered with the D-pad and A / B ---------- */
+(function () {
+  if (typeof padNavScope !== "function") return;
+  const _sc = padNavScope; padNavScope = function () { const w = $("brwin"); if (w && !(typeof PZ !== "undefined" && PZ.open)) return w; return _sc.apply(this, arguments); };
+  const _pb = padBack; padBack = function (scope) { if (scope && scope.id === "brwin") { const b = $("brlater"); if (b) b.click(); return; } return _pb.apply(this, arguments); };
+})();
+
+/* ---------- results: "Upgrade Hero" whenever your hero has points to spend (not only right after a level up) ---------- */
+function upgradeBtn(run) {
+  const E = $("aend"), u = run.u; if (!E || !u || run.practice) return;
+  const box = E.querySelector(".abtns"); if (!box) return;
+  let up = $("aeup"); const pts = typeof freePts === "function" ? freePts(u) : 0;
+  if (!up && pts > 0) { up = document.createElement("button"); up.type = "button"; up.id = "aeup"; up.className = "btn-ghost"; up.onclick = () => { closeArena(); openHeroCard(u.id); };
+    const again = $("aeagain"); if (again) box.insertBefore(up, again); else box.appendChild(up); }
+  if (up) up.innerHTML = "&#11014;&#65039; Upgrade Hero" + (pts > 0 ? ' <small class="aeupn">' + pts + "</small>" : "");
+}
+// the tutorial is known only once the practice fight has set it up: repaint AUTO then
+(function () { const _op = openPractice; openPractice = async function () { const r = await _op.apply(this, arguments); autoPaint(); setTimeout(autoPaint, 300); return r; }; })();
+
+/* ---------- the battle announcer ----------
+   Plays recorded voice lines from arena/announcer/<name>.mp3 (see ANN_LINES). No computer voices: any line whose file isn't on the site
+   simply stays silent. The files are loaded into memory when a fight opens (no delay when they play), and played through Web Audio,
+   which works the same on desktop, iPhone, Android and the TikTok in-app browser once the fight's first tap has woken the sound up.
+   One line at a time: a more important line (K.O., the result) cuts in over a less important one; a less important one waits or is dropped.
+   Critical hits and Ultimates have cool-downs so they never get repetitive. The music dips while the announcer speaks.
+   Its own volume and mute are in the fight Menu (Sound) and in Account settings. */
+const ANN_LINES = [
+  ["get_ready", "GET READY!", "before the 3-2-1 countdown", 55], ["three", "THREE!", "countdown 3", 60], ["two", "TWO!", "countdown 2", 60], ["one", "ONE!", "countdown 1", 60],
+  ["fight", "FIGHT!", "the moment the fight starts", 65], ["critical", "CRITICAL HIT!", "a critical hit lands (at most every 6 s, 3 a fight)", 30],
+  ["ultimate", "ULTIMATE!", "an Ultimate is used (at most every 4 s, 4 a fight)", 40], ["ko", "K.O.!", "a knockout, with the K.O. stamp", 100],
+  ["perfect", "PERFECT!", "you win without losing any health", 92], ["victory", "VICTORY!", "you win, with the winner shot", 90], ["defeat", "DEFEAT!", "you lose", 90],
+  ["level_up", "LEVEL UP!", "your hero levels up (results screen)", 80], ["rematch", "REMATCH!", "you press Fight again", 70]];
+const ANN = { vol: 0.9, mute: false, buf: {}, st: {}, loading: null, src: null, gain: null, pri: 0, cur: null, last: {}, count: {}, duckT: 0 };
+try { const v = localStorage.getItem("tyd_avol"); if (v !== null) ANN.vol = Math.max(0, Math.min(1, +v)); ANN.mute = localStorage.getItem("tyd_amute") === "1"; } catch (e) {}
+function annLoad() {
+  if (ANN.loading) return ANN.loading;
+  const c = typeof ac === "function" ? ac() : null; if (!c) return Promise.resolve();
+  ANN.loading = Promise.all(ANN_LINES.map(async ([k]) => {
+    try { const r = await fetch("arena/announcer/" + k + ".mp3", { cache: "force-cache" }); if (!r.ok) { ANN.st[k] = "missing"; return; }
+      const ab = await r.arrayBuffer(); ANN.buf[k] = await new Promise((res, rej) => c.decodeAudioData(ab, res, rej)); ANN.st[k] = "ok"; }
+    catch (e) { ANN.st[k] = "missing"; }
+  }));
+  return ANN.loading;
+}
+function annDur(k) { const b = ANN.buf[k]; return b ? b.duration : 0; }
+function annMusicBase() { return typeof FMUSIC === "undefined" ? 0 : FMUSIC.vol * (typeof PZ !== "undefined" && PZ.open && !(ARENA && ARENA.pvp) ? 0.35 : 1); }
+function annDuck(on) {
+  if (typeof FMUSIC === "undefined" || !FMUSIC.a || FMUSIC.a.paused || FMUSIC.fade) return;
+  clearInterval(ANN.duckT); const a = FMUSIC.a, from = a.volume, t0 = performance.now(), ms = on ? 140 : 450;
+  ANN.duckT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms), to = annMusicBase() * (on ? 0.3 : 1); try { a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); } catch (e) {} if (k >= 1) clearInterval(ANN.duckT); }, 30);
+}
+function annStop() { if (ANN.src) { try { ANN.src.onended = null; ANN.src.stop(); } catch (e) {} ANN.src = null; ANN.cur = null; ANN.pri = 0; } }
+// say a line. o.after: wait for the current line to finish instead of being dropped
+function ann(k, o) {
+  o = o || {}; const line = ANN_LINES.find(x => x[0] === k); if (!line) return false;
+  if ((typeof AMUTE !== "undefined" && AMUTE) || ANN.mute || ANN.vol <= 0) return false;
+  const b = ANN.buf[k]; if (!b) { if (!ANN.loading) annLoad(); return false; }
+  const c = ac(); if (!c) return false;
+  const now = performance.now() / 1000, run = ARENA, fid = run ? run.id + ":" + (run.st ? run.st.t0 || "" : "") : "";
+  if (k === "critical" || k === "ultimate") {                                                 // never repetitive
+    const gap = k === "critical" ? 6 : 4, cap = k === "critical" ? 3 : 4, key = k + "@" + (run ? run.annId || (run.annId = Math.random()) : 0);
+    if (now - (ANN.last[k] || 0) < gap || (ANN.count[key] || 0) >= cap) return false;
+    ANN.count[key] = (ANN.count[key] || 0) + 1;
+  }
+  const pri = line[3];
+  if (ANN.src && ANN.cur && pri < ANN.pri) { if (o.after) ANN.next = k; return false; }       // something more important is talking
+  if (ANN.src && ANN.cur && pri === ANN.pri && o.after) { ANN.next = k; return false; }
+  annStop(); ANN.last[k] = now;
+  const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = ANN.vol; src.connect(g); g.connect(c.destination);
+  ANN.src = src; ANN.cur = k; ANN.pri = pri; annDuck(true);
+  src.onended = () => { if (ANN.src !== src) return; ANN.src = null; ANN.cur = null; ANN.pri = 0; const nx = ANN.next; ANN.next = null; if (nx && nx !== k) { if (!ann(nx)) annDuck(false); } else annDuck(false); };
+  try { src.start(); } catch (e) { ANN.src = null; ANN.cur = null; ANN.pri = 0; return false; }
+  (window.__ANNLOG = window.__ANNLOG || []).push([k, Math.round(performance.now())]);
+  return true;
+}
+// the K.O. call now comes from the announcer (it used to load arena/ko.mp3)
+koVoice = function () { ann("ko"); };
+koVoiceLoad = function () { annLoad(); };
+// GET READY before the countdown, then 3, 2, 1, FIGHT! exactly with the numbers on screen
+(function () {
+  const _ic = introCard; introCard = function (run, d) {
+    const edge = _ic.apply(this, arguments);
+    if (run && !run.pvp) { annLoad().then(() => { const dur = annDur("get_ready"); if (!dur) return; const at = Math.max(150, (edge ? 2300 : 1800) + 450 - dur * 1000 - 120);
+      run.later(at, () => { if (!run.live) ann("get_ready"); }); }); }
+    return edge;
+  };
+  const _fc = fightCount; fightCount = function (txt) { const r = _fc.apply(this, arguments); const m = { "3": "three", "2": "two", "1": "one", "FIGHT!": "fight" }[txt]; if (m) ann(m); return r; };
+  const _fa = fightApply; fightApply = function (run, d) {                                  // player battles: the server runs the countdown
+    if (run && run.pvp && d && d.pre && !run.annReady) { const dur = annDur("get_ready"); if (dur && +d.start_in <= 3 + dur + 0.35 && +d.start_in > 3.05) { run.annReady = true; ann("get_ready"); } }
+    return _fa.apply(this, arguments);
+  };
+  const _fl = fightLanded; fightLanded = function (run, e) { const r = _fl.apply(this, arguments); if (e && e.r === "crit" && !run.over) ann("critical"); return r; };
+  const _fx = fightAct; fightAct = function (kind) { const run = ARENA, u0 = run ? run.ul[0] : 0; const r = _fx.apply(this, arguments);
+    if (kind === "ultimate" && run && run.ul[0] > u0 + 1) ann("ultimate"); return r; };
+  const _fe = fightEvent; fightEvent = function (run, e) { const r = _fe.apply(this, arguments); if (e && e.a === 1 && e.t === "windup" && e.k === "ultimate" && !run.over) ann("ultimate"); return r; };
+  document.addEventListener("click", e => { if (e.target.closest("#aeagain") && !e.target.closest("#aeagain").disabled) ann("rematch"); }, true);
+})();
+// the result: PERFECT (no health lost), then VICTORY, or DEFEAT, with the winner shot; LEVEL UP with the XP bar
+function annResult(run, d) {
+  if (!d || d.draw) return;
+  if (d.won) { const hp = d.hp && d.hp.length ? +d.hp[0] : null, perfect = hp != null && run.max && hp >= run.max[0] - 0.05;
+    if (perfect) { ann("perfect"); ANN.next = "victory"; } else ann("victory", { after: true }); }
+  else ann("defeat", { after: true });
+}
+(function () {
+  const _sr = showResult; showResult = function (run) { const r = _sr.apply(this, arguments); try { if (run && run.res && run.res.leveled) run.later(650, () => ann("level_up", { after: true })); } catch (e) {} return r; };
+  const _of = openFight; openFight = function () { annStop(); const r = _of.apply(this, arguments); annLoad(); return r; };
+  const _ca = closeArena; closeArena = async function () { const r = await _ca.apply(this, arguments); if (!ARENA) { annStop(); annDuck(false); } return r; };
+})();
+function annSetVol(v) { ANN.vol = Math.max(0, Math.min(1, v / 100)); if (ANN.gain) ANN.gain.gain.value = ANN.vol; try { localStorage.setItem("tyd_avol", String(ANN.vol)); } catch (e) {} }
+function annSetMute(m) { ANN.mute = !!m; if (m) annStop(); try { localStorage.setItem("tyd_amute", m ? "1" : "0"); } catch (e) {} }
+// the fight Menu > Sound: an Announcer slider and its own on / off
+(function () {
+  const _pp = pausePaint; pausePaint = function () {
+    const r = _pp.apply(this, arguments); if (PZ.view !== "settings") return r;
+    const p = pauseEl(), sfx = p.querySelector('[data-p="sfx"]'); if (!sfx) return r; const av = Math.round(ANN.vol * 100);
+    sfx.insertAdjacentHTML("afterend", '<label class="apb apsl" data-p="ann">Announcer <input type="range" min="0" max="100" step="5" value="' + av + '" id="apav"><em id="apavn">' + av + "%</em></label>" +
+      '<button type="button" class="apb" data-p="annmute">' + (ANN.mute ? "&#128263; Announcer is off - turn on" : "&#127897;&#65039; Announcer is on - turn off") + "</button>");
+    p.querySelector("#apav").oninput = e => pauseVol("ann", +e.target.value);
+    p.querySelector('[data-p="annmute"]').onclick = () => pauseDo("annmute");
+    pauseFocus(); return r;
+  };
+  const _pv = pauseVol; pauseVol = function (which, v) {
+    if (which !== "ann") return _pv.apply(this, arguments);
+    v = Math.max(0, Math.min(100, v)); annSetVol(v); const n = $("apavn"); if (n) n.textContent = v + "%"; const rr = $("apav"); if (rr) rr.value = v; ann("fight");
+  };
+  const _pd = pauseDo; pauseDo = function (a) { if (a === "annmute") { annSetMute(!ANN.mute); return pausePaint(); } return _pd.apply(this, arguments); };
+})();
+// Account settings: the same announcer controls, plus a test button for every line
+function annSettings() {
+  const body = $("mesbody"); if (!body || $("meann")) return;
+  const warn = $("mewarn"); const box = document.createElement("div"); box.id = "meann";
+  box.innerHTML = '<h4 class="lh">Battle announcer</h4><label class="annvol">Volume <input type="range" min="0" max="100" step="5" id="meannv"><em id="meannvn"></em></label>' +
+    '<label class="pftgl"><input type="checkbox" id="meannon"> <span>Announcer on</span></label><button class="btn-ghost" id="meanntest" type="button">&#127897;&#65039; Test the announcer</button><div class="annlist" id="meannlist"></div>';
+  if (warn) warn.after(box); else body.appendChild(box);
+  const v = $("meannv"), n = $("meannvn"), on = $("meannon"); v.value = Math.round(ANN.vol * 100); n.textContent = v.value + "%"; on.checked = !ANN.mute;
+  v.oninput = () => { annSetVol(+v.value); n.textContent = v.value + "%"; }; on.onchange = () => annSetMute(!on.checked);
+  $("meanntest").onclick = async () => { try { if (typeof ac === "function") { const c = ac(); if (c && c.state === "suspended") await c.resume(); } } catch (e) {}
+    await annLoad(); const L = $("meannlist");
+    L.innerHTML = ANN_LINES.map(([k, t, when]) => '<button type="button" class="annrow ' + (ANN.st[k] === "ok" ? "ok" : "miss") + '" data-k="' + k + '"><b>' + t + "</b><small>" + esc(when) + "</small><em>" + (ANN.st[k] === "ok" ? "&#9654; Play" : "No recording yet") + "</em></button>").join("");
+    L.querySelectorAll(".annrow.ok").forEach(b => b.onclick = () => { annStop(); ann(b.dataset.k); }); };
+}
+(function () { const _om = openMine; openMine = function () { const r = _om.apply(this, arguments); setTimeout(annSettings, 0); return r; }; })();
 
 </script>
 </body>
