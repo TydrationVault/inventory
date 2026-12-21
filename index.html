@@ -3427,6 +3427,189 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
 .tl282.tlshort .tltitle { display: inline; font-size: 15.5px; margin: 0 6px 0 0; } .tl282.tlshort .tltitle::after { content: " \00B7"; color: rgba(255, 255, 255, .5); }
 .tl282.tlshort .tltxt { display: inline; } .tl282.tlshort .tlok { margin: 0 0 0 8px; padding: 3px 12px; font-size: 13.5px; vertical-align: 1px; }
 
+/* ===== Update 28.3 - Phase 1: website structure ===== */
+/* the top bar: five main buttons, evenly spread */
+@media (min-width: 901px) { .tn-links { flex: 1 1 auto; justify-content: space-evenly; gap: 6px; } .tn-links > .nbtn, .tn-links > .ndrop { flex: 0 1 auto; } }
+.topnav .nbtn.nvault .ni { filter: drop-shadow(0 0 6px rgba(255, 210, 74, .35)); }
+.ddmenu .ddinfo { border-top: 1px solid rgba(255, 255, 255, .08); margin-top: 4px; padding-top: 10px; }
+.ddmenu .ddinfo .dds { display: block; font-size: 12px; color: #9fb0d6; font-weight: 500; }
+@media (max-width: 860px) { .tn-links.open { grid-template-columns: 1fr 1fr !important; } }
+
+/* Home: Recent Pulls and Top 5 are gone (the live pull banners replace them) */
+#home .boards { display: none !important; }
+
+/* My Vault: tick items to sell or trade */
+.grid.vsel .card { position: relative; }
+.grid.vsel .card .isel { position: absolute; top: 8px; right: 8px; z-index: 3; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; cursor: pointer;
+  background: rgba(6, 12, 34, .82); border: 2px solid rgba(255, 255, 255, .55); color: transparent; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); transition: background .15s, border-color .15s, transform .12s; }
+.grid.vsel .card .isel svg { width: 18px; height: 18px; }
+.grid.vsel .card .isel:hover { border-color: #ffd24a; transform: scale(1.06); }
+.grid.vsel .card .isel:focus-visible { outline: 3px solid #ffd24a; outline-offset: 2px; }
+.grid.vsel .card .isel[aria-checked="true"] { background: linear-gradient(180deg, #ffe58a, #f2b02f); border-color: #fff3c4; color: #2b1a00; }
+.grid.vsel .card.picked { box-shadow: 0 0 0 3px #ffd24a, 0 0 22px rgba(255, 196, 60, .45); }
+.grid.vsel .card .qty { right: auto; left: 8px; }                                               /* the "x3" moves left: the checkbox has the top-right corner */
+.grid.vsel .card .iselq { position: relative; z-index: 3; display: inline-flex; align-items: center; gap: 10px; margin: 8px auto 2px; padding: 4px 6px; border-radius: 999px; background: rgba(6, 12, 34, .85); border: 1px solid rgba(255, 210, 74, .55); font-size: 13px; font-weight: 700; color: #ffe8a8; }
+.grid.vsel .card .iselq b { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; font-size: 17px; line-height: 1; }
+.grid.vsel .card .iselq b:hover, .grid.vsel .card .iselq b:focus-visible { background: #ffd24a; color: #2b1a00; outline: none; }
+.vselhint { font-size: 13px; color: #b9c6e8; padding: 8px 4px; }
+/* the selection bar: its own strip at the bottom of the screen; the page gets room for it so nothing hides under it */
+.vselbar { position: fixed; z-index: 900; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translate(-50%, 140%); width: min(760px, calc(100vw - 20px)); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 18px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 36, 84, .98), rgba(10, 17, 46, .98)); border: 2px solid #f2c35a; box-shadow: 0 14px 40px rgba(0, 0, 0, .6), 0 0 24px rgba(255, 196, 80, .2);
+  opacity: 0; pointer-events: none; transition: transform .28s cubic-bezier(.2, .8, .3, 1), opacity .2s; }
+.vselbar.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.vselbar .vsbsum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; color: #fff; font-size: 16px; } .vselbar .vsbsum span { color: #ffe08a; font-weight: 700; }
+.vselbar .vsbbtns { display: flex; align-items: center; gap: 8px; flex: none; }
+.vselbar .vsbbtns button { min-height: 42px; padding: 0 16px; font-weight: 800; }
+body.vselon { padding-bottom: 96px; }
+@media (max-width: 600px) { .vselbar { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; } .vselbar .vsbsum { justify-content: center; font-size: 15px; }
+  .vselbar .vsbbtns { display: grid; grid-template-columns: 1fr 1fr auto; } .vselbar .vsbbtns button { padding: 0 10px; font-size: 14px; } body.vselon { padding-bottom: 136px; } }
+/* who to trade with */
+.vtpick .askbox { max-width: 440px; } .vtpick .vtpsub { margin: 4px 0 10px; color: #c9d4f2; }
+.vtpick .vtpq { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); color: #fff; font-size: 16px; }
+.vtpick .vtplist { display: grid; gap: 6px; margin-top: 10px; max-height: 300px; overflow: auto; }
+.vtpick .vtplist button { text-align: left; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); color: #fff; font: 700 15px Inter, sans-serif; cursor: pointer; }
+.vtpick .vtplist button:hover, .vtpick .vtplist button:focus-visible { border-color: #ffd24a; background: rgba(255, 210, 74, .12); outline: none; }
+.vtpick .vtpnote { color: #9fb0d6; font-size: 14px; padding: 6px 2px; }
+
+/* Collection: a clear fold arrow; the % stays visible when folded */
+#collect .ctitle.col283 { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 2px 0; }
+#collect .ctitle.col283 b { font: 900 16px/1.2 Cinzel, Georgia, serif; letter-spacing: .06em; color: #ffe08a; }
+#collect .ctitle.col283 .cpct283 { font: 900 15px Inter, sans-serif; color: #fff; background: rgba(255, 210, 74, .16); border: 1px solid rgba(255, 210, 74, .45); padding: 2px 9px; border-radius: 999px; }
+#collect .ctitle.col283 .cn283 { margin-left: auto; font-size: 13px; color: #b9c6e8; }
+#collect .ctitle.col283 .cfold { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #ffd24a; transition: transform .25s ease; flex: none; }
+#collect .ctitle.col283 .cfold svg { width: 20px; height: 20px; }
+#collect:not(.fold) .ctitle.col283 .cfold { transform: rotate(180deg); } #collect.fold .ctitle.col283 .cfold { transform: none; opacity: 1; }
+#collect .ctitle.col283:focus-visible { outline: 3px solid #ffd24a; outline-offset: 4px; border-radius: 10px; }
+#collect .cbody { display: grid; gap: 6px; margin-top: 10px; max-height: 400px; overflow: hidden; transition: max-height .3s ease, margin-top .3s ease, opacity .25s; }
+#collect.fold .cbody { max-height: 0; margin-top: 0; opacity: 0; }
+#collect.fold .crow { display: grid !important; }                                                   /* (the rows are inside the folding body now) */
+@media (max-width: 480px) { #collect .ctitle.col283 .cn283 { display: none; } }
+
+/* rarity filters: the rarity colour on every chip, a clear selected state, and "All" */
+.chips .chip, #cchips .chip, .rchips283 .chip, .hfilters .hchip, .tbchips .tbchip { --rc: #c9d4f2; border: 1.5px solid color-mix(in srgb, var(--rc) 55%, transparent) !important; background: color-mix(in srgb, var(--rc) 9%, rgba(10, 18, 44, .9)) !important;
+  color: #eef2ff; border-radius: 999px; transition: background .15s, box-shadow .15s, transform .12s, opacity .15s; }
+.chip.common, .hchip.common, .tbchip.t-common { --rc: var(--common, #b9bfca); } .chip.uncommon, .hchip.uncommon, .tbchip.t-uncommon { --rc: var(--uncommon, #5fd47a); }
+.chip.rare, .hchip.rare, .tbchip.t-rare { --rc: var(--rare, #4aa3ff); } .chip.epic, .hchip.epic, .tbchip.t-epic { --rc: var(--epic, #b57bff); }
+.chip.legendary, .hchip.legendary, .tbchip.t-legendary { --rc: var(--legendary, #ff9a2e); } .chip.mythic, .hchip.mythic, .tbchip.t-mythic { --rc: var(--mythic, #ffd24a); }
+.chip.allr, .hchip.all, .tbchip[data-t="all"] { --rc: #ffffff; font-weight: 800; }
+.chips .chip.on, #cchips .chip.on, .rchips283 .chip.on, .hfilters .hchip.on, .tbchips .tbchip.on { background: color-mix(in srgb, var(--rc) 30%, rgba(10, 18, 44, .95)) !important; border-color: var(--rc) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rc) 45%, transparent), 0 0 16px color-mix(in srgb, var(--rc) 45%, transparent); color: #fff; }
+.chips .chip.on::before, #cchips .chip.on::before, .rchips283 .chip.on::before { content: "\2713"; margin-right: 6px; font-weight: 900; color: var(--rc); }
+.chips.filtering .chip:not(.on), #cchips.filtering .chip:not(.on) { opacity: .62; }
+.chips .chip:focus-visible, #cchips .chip:focus-visible, .rchips283 .chip:focus-visible, .hfilters .hchip:focus-visible { outline: 3px solid #ffd24a; outline-offset: 2px; }
+.rchips283 { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .rchips283 .chip { padding: 7px 13px; font: 700 13.5px Inter, sans-serif; cursor: pointer; }
+select.rsel283 { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }   /* the drop-down still filters, the chips drive it */
+#collect .cbody .cpct { margin: 2px 0 6px; } #collect .cbody .cundis { justify-self: start; margin-top: 4px; }
+
+/* ===== Phase 2 ===== */
+/* the free vault panel in My Vault */
+.fv283 { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; max-width: 760px; margin: 14px auto 6px; padding: 14px 18px; border-radius: 18px; box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(24, 36, 84, .92), rgba(10, 17, 46, .92)); border: 1.5px solid rgba(255, 210, 74, .35); }
+.fv283 .fvl { display: grid; gap: 4px; } .fv283 .fvl span { color: #c9d4f2; font-size: 15px; } .fv283 .fvl .fvclock { color: #fff; font-variant-numeric: tabular-nums; font-size: 17px; letter-spacing: .02em; }
+.fv283 .fvbig { font: 900 19px/1.2 Inter, sans-serif; color: #fff; } .fv283 .fvbig em { font-style: normal; color: #ffd24a; }
+.fv283 .fvopen { min-height: 48px; padding: 0 22px; font: 900 16px Inter, sans-serif; letter-spacing: .02em; }
+.fv283.ready { border-color: #f2c35a; box-shadow: 0 0 0 1px rgba(255, 223, 140, .3) inset, 0 0 28px rgba(255, 196, 60, .35); animation: fvglow 2.2s ease-in-out infinite; }
+.fv283.ready .fvopen { box-shadow: 0 0 18px rgba(255, 196, 60, .55); }
+.fv283.full .fvbig { color: #ffd24a; }
+@keyframes fvglow { 50% { box-shadow: 0 0 0 1px rgba(255, 223, 140, .45) inset, 0 0 40px rgba(255, 196, 60, .55); } }
+@media (max-width: 600px) { .fv283 { margin: 12px 10px 4px; } .fv283 .fvopen { width: 100%; } .fv283 .fvbig { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .fv283.ready { animation: none; } }
+/* live pull banners: their own spot just under the top bar; nothing moves when they come and go */
+.pf283 { position: fixed; left: 50%; transform: translateX(-50%); z-index: 950; width: min(440px, calc(100vw - 20px)); pointer-events: none; }
+.pfbox { --tc: var(--common, #b9bfca); display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 14px; pointer-events: auto;
+  background: linear-gradient(180deg, rgba(20, 30, 70, .97), rgba(9, 15, 40, .97)); border: 1.5px solid var(--tc); color: #eef2ff; font: 600 14.5px/1.3 Inter, sans-serif;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .5), 0 0 18px color-mix(in srgb, var(--tc) 45%, transparent); opacity: 0; transform: translateY(-12px) scale(.98); transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .3, 1); }
+.pfbox.in { opacity: 1; transform: none; } .pfbox.out { opacity: 0; transform: translateY(-10px); }
+.pfbox .pfic { width: 38px; height: 38px; flex: none; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--tc) 18%, rgba(0, 0, 0, .3)); }
+.pfbox .pfic img { width: 32px; height: 32px; object-fit: contain; }
+.pfbox .pftx b { color: #fff; } .pfbox .pftx em { font-style: normal; font-weight: 900; color: var(--tc); text-shadow: 0 0 10px color-mix(in srgb, var(--tc) 50%, transparent); }
+.pfbox.t-uncommon { --tc: var(--uncommon, #5fd47a); } .pfbox.t-rare { --tc: var(--rare, #4aa3ff); } .pfbox.t-epic { --tc: var(--epic, #b57bff); }
+.pfbox.t-legendary { --tc: var(--legendary, #ff9a2e); } .pfbox.t-mythic { --tc: var(--mythic, #ffd24a); background: linear-gradient(180deg, #121008, #050507); }
+@media (prefers-reduced-motion: reduce) { .pfbox { transition: opacity .2s; transform: none !important; } }
+
+/* ===== Phase 3 ===== */
+/* the names leave before the 3 - 2 - 1 (one thing on screen at a time) */
+.avsi.out { opacity: 0 !important; transition: opacity .3s ease; }
+/* phones held upright: the hero name gets the whole first row (two lines if needed), the level moves next to the health numbers */
+@media (max-aspect-ratio: 3/4) {
+  .arena.rt .abar .an .ann { -webkit-line-clamp: 2 !important; white-space: normal !important; display: -webkit-box !important; overflow: hidden; line-height: 1.12; }
+  .arena.rt .abar .an .annf { display: inline !important; } .arena.rt .abar .an .anns { display: none !important; }
+  .arena.rt .abar .an .ann.useshort .annf { display: none !important; } .arena.rt .abar .an .ann.useshort .anns { display: inline !important; }
+  .arena.rt .abar .an > small:not(.aun) { display: none !important; }
+  .arena.rt .abar > small[id^="ahpt"][data-lv]::before { content: attr(data-lv) "  \00B7  "; color: #ffe08a; font-weight: 800; }
+}
+
+/* ===== Phase 4: the tutorial on the final website ===== */
+/* the demonstration pointer (a picture: it can never be clicked) */
+.gcur { position: fixed; left: 0; top: 0; z-index: 9700; pointer-events: none; transform: translate(var(--x, 50vw), var(--y, 70vh)); transition: transform .75s cubic-bezier(.45, 0, .2, 1), opacity .2s; opacity: 0; }
+.gcur.on { opacity: 1; }
+#gcblock { position: fixed; inset: 0; z-index: 9690; background: transparent; }
+.gcur .gcp { position: absolute; left: 0; top: 0; display: block; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55)) drop-shadow(0 0 12px rgba(255, 196, 60, .75)); transition: transform .12s; }
+.gcur.mouse .gcp { width: 38px; height: 47px; transform: translate(-4px, -3px); } .gcur.touch .gcp { width: 46px; height: 55px; transform: translate(-17px, -4px); }
+.gcur .gcp svg { width: 100%; height: 100%; display: block; }
+.gcur.click .gcp { transform: translate(-4px, -3px) scale(.86); } .gcur.touch.click .gcp { transform: translate(-17px, -1px) scale(.9); }
+.gcur .gcrip { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 3px solid #ffd24a; opacity: 0; transform: scale(.3); }
+.gcur.click .gcrip { animation: gcrip .55s ease-out forwards; }
+@keyframes gcrip { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.5); box-shadow: 0 0 24px rgba(255, 196, 60, .8); } }
+.gcur.pad .gcf { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); border-radius: 14px; border: 4px solid #ffd24a; box-shadow: 0 0 0 3px rgba(0, 0, 0, .35), 0 0 26px rgba(255, 196, 60, .8); transition: width .5s, height .5s; }
+.gcur.pad .gcg { position: absolute; left: 0; top: 0; transform: translate(18px, 14px); display: grid; place-items: center; width: 40px; height: 40px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
+.gcur.pad .gcg .pg8 svg { width: 40px; height: 40px; } .gcur.pad.click .gcg { transform: translate(18px, 16px) scale(.88); }
+@media (prefers-reduced-motion: reduce) { .gcur { transition: opacity .2s; } .gcur.click .gcrip { animation-duration: .3s; } }
+/* bigger guidance arrows (website tour and fight lessons) */
+#g28 .g28arrow { width: 60px; height: 60px; margin: -30px 0 0 -30px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .65)) drop-shadow(0 0 14px #ffc93c); animation: tlbob .7s ease-in-out infinite alternate, garrowglow 1.4s ease-in-out infinite; }
+.tlarrow { width: 54px; height: 54px; margin: -27px 0 0 -27px; animation: tlbob .7s ease-in-out infinite alternate, garrowglow 1.4s ease-in-out infinite; }
+@keyframes garrowglow { 50% { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .65)) drop-shadow(0 0 22px #ffd24a); } }
+/* condensed tour cards */
+#g28 .g28card { width: min(420px, calc(100vw - 16px)); padding: 14px 16px 10px; }
+#g28 .g28card .g28list { margin: 4px 0 8px; padding-left: 18px; } #g28 .g28card .g28list li { margin: 3px 0; }
+#g28 .g28card .g28small { font-size: 13px; color: #b9c6e8; margin: 0 0 8px; }
+/* highlights that fit what they show: the example heroes and items sit together in the middle, and the ring hugs them */
+#vheroes .g28hgrid { width: fit-content; max-width: 100%; margin-inline: auto; grid-template-columns: repeat(4, minmax(0, 220px)) !important; justify-content: center; }
+#result.g28demo #grid { width: fit-content; max-width: calc(100% - 16px); margin-inline: auto; grid-template-columns: repeat(4, minmax(150px, 220px)) !important; justify-content: center; }
+@media (max-width: 700px) { #vheroes .g28hgrid { grid-template-columns: repeat(2, minmax(0, 170px)) !important; } #result.g28demo #grid { grid-template-columns: repeat(2, minmax(0, 170px)) !important; } }
+/* the tutorial's Sell / Trade bar is shown above the dimming, lit, but only says "nothing is sold" */
+body.g28barlift .vselbar { z-index: 9601; box-shadow: 0 0 0 3px #ffd24a, 0 0 30px rgba(255, 196, 60, .7); }
+/* during the tour the page gets room to scroll a highlighted part up, so its card can sit under it instead of on top of it */
+html.g28on body { padding-bottom: 75vh; }
+/* phones: the 4 tutorial examples in one compact row, so the lit row and its card both fit on the screen (no card on top of the examples) */
+@media (max-width: 700px), (max-height: 500px) {
+  #result.g28demo #grid, #vheroes .g28hgrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100%; max-width: 440px; }
+  #result.g28demo #grid .card { padding: 6px 4px 6px !important; min-height: 0 !important; font-size: 11px; }
+  #result.g28demo #grid .card .art { height: 58px !important; min-height: 0 !important; margin: 4px auto !important; }
+  #result.g28demo #grid .card .art img { max-height: 56px !important; width: auto !important; }
+  #result.g28demo #grid .card .fx { display: none !important; }
+  #result.g28demo #grid .card .price { font-size: 10px !important; padding: 2px 3px !important; min-height: 0 !important; line-height: 1.2; }
+  #result.g28demo #grid .card .isel { width: 20px !important; height: 20px !important; top: 4px !important; right: 4px !important; }
+  #vheroes .g28hgrid .hcard { padding: 4px 3px 6px !important; min-height: 0 !important; font-size: 11px; }
+  #vheroes .g28hgrid .hcard .hart { height: 68px !important; min-height: 0 !important; }
+  #vheroes .g28hgrid .hcard .hart img { max-height: 68px !important; width: auto !important; }
+  #vheroes .g28hgrid .hcard .chip, #vheroes .g28hgrid .hcard [class*="tag"] { font-size: 9px !important; padding: 1px 4px !important; }
+}
+/* short screens (a phone held sideways): the card gets its own column on the right; what it points at keeps to the left */
+@media (max-height: 500px) {
+  html.g28on #g28 .g28card { width: min(300px, 40vw); max-height: calc(100vh - 16px); overflow-y: auto; font-size: 13px; padding: 10px 12px 8px; }
+  html.g28on #g28 .g28card h3 { font-size: 17px; margin: 2px 0 4px; }
+  html.g28on #result.g28demo #grid, html.g28on #vheroes .g28hgrid { margin-left: 8px !important; margin-right: auto !important; max-width: min(440px, calc(100vw - min(300px, 40vw) - 60px)); }
+  html.g28on #fv283, html.g28on #collect { max-width: min(480px, calc(100vw - min(300px, 40vw) - 60px)); margin-left: 8px !important; margin-right: auto !important; }
+  html.g28on .ndrop.open .ddmenu { max-width: min(420px, calc(100vw - min(300px, 40vw) - 60px)); left: 8px !important; right: auto !important; }
+}
+/* small phones held upright (e.g. 375x667): the open Battles / Shop menu and the tour card both fit, one under the other */
+@media (max-height: 700px) and (max-width: 700px) {
+  html.g28on .ndrop.open .ddmenu { padding: 4px 6px; }
+  html.g28on .ndrop.open .ddmenu button { padding-top: 5px !important; padding-bottom: 5px !important; min-height: 0 !important; }
+  html.g28on #g28 .g28card { padding: 10px 12px 8px; font-size: 13.5px; }
+  html.g28on #g28 .g28card h3 { font-size: 17px; margin: 2px 0 3px; }
+  html.g28on #g28 .g28card .g28list { margin: 2px 0 6px; } html.g28on #g28 .g28card .g28list li { margin: 1px 0; }
+  html.g28on #g28 .g28card p { margin: 2px 0 6px; }
+}
+@media (max-height: 700px) and (max-width: 700px) {
+  html.g28on .ndrop.open .ddmenu button { padding-top: 3px !important; padding-bottom: 3px !important; row-gap: 0 !important; line-height: 1.15; }
+  html.g28on .ndrop.open .ddmenu button > span { font-size: 16px !important; }
+  html.g28on .ndrop.open .ddmenu button b { font-size: 13.5px !important; }
+  html.g28on .ndrop.open .ddmenu button small { display: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -3436,14 +3619,7 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
     <button class="nburger" id="navburger" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
     <div class="tn-links" id="tnlinks">
       <button class="nbtn" id="navhome" type="button"><span class="ni" aria-hidden="true">&#127968;</span><span class="nl">Home</span></button>
-      <div class="ndrop" id="ddvaults">
-        <button class="nbtn ddbtn" id="navvaults" type="button" aria-haspopup="true" aria-expanded="false"><span class="ni" aria-hidden="true">&#128274;</span><span class="nl">Vaults</span><span class="car" aria-hidden="true">&#9662;</span></button>
-        <div class="ddmenu" role="menu">
-          <button type="button" role="menuitem" data-go="myvault"><span class="di" aria-hidden="true">&#128274;</span><b>My Vault</b></button>
-          <button type="button" role="menuitem" data-go="freevault" id="ddfree"><span class="di" aria-hidden="true">&#127873;</span><b>Free Vault</b><small class="dds" id="ddfrees"></small></button>
-          <button type="button" role="menuitem" data-go="gifts"><span class="di" aria-hidden="true">&#128220;</span><b>Prizes &amp; Odds</b></button>
-        </div>
-      </div>
+      <button class="nbtn nvault" id="navvaults" type="button" data-go="myvault"><span class="ni" aria-hidden="true">&#128274;</span><span class="nl">My Vault</span></button>
       <div class="ndrop" id="ddheroes">
         <button class="nbtn ddbtn" id="navheroesdd" type="button" aria-haspopup="true" aria-expanded="false"><span class="ni" aria-hidden="true">&#128305;</span><span class="nl">Heroes</span><span class="car" aria-hidden="true">&#9662;</span></button>
         <div class="ddmenu" role="menu">
@@ -3468,9 +3644,9 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
           <button type="button" role="menuitem" data-go="store" id="navstore"><span class="di" aria-hidden="true">&#127873;</span><b>Buy Vaults</b></button>
           <button type="button" role="menuitem" data-go="hshop"><span class="di" aria-hidden="true">&#129464;</span><b>Hero Shop</b></button>
           <button type="button" role="menuitem" data-go="skips"><span class="di" aria-hidden="true">&#9889;</span><b>Training Skips</b></button>
+          <button type="button" role="menuitem" data-go="gifts" class="ddinfo"><span class="di" aria-hidden="true">&#128220;</span><b>Prizes &amp; Odds</b><small class="dds">What every vault can give</small></button>
         </div>
       </div>
-      <button class="nbtn nsell" id="navsell" type="button"><span class="ni" aria-hidden="true">&#127991;&#65039;</span><span class="nl">Sell</span></button>
     </div>
     <div class="nfind" id="nfind">
       <span class="nfi" aria-hidden="true">&#128269;</span>
@@ -3514,7 +3690,7 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
     <div class="landing" id="landing">
       <div class="ld-kick">&#128305; TYdration Vault</div>
       <h1 class="ld-title">Collect. Battle. <span>Ascend.</span></h1>
-      <p class="ld-sub">Sign up free and get a <b>free Common hero</b> and a <b>free vault</b> to open. Then learn the moves and battle on the beach. No TikTok needed.</p>
+      <p class="ld-sub">Sign up free and get a <b>free Common hero</b> and <b>5 free vaults</b>, plus a free vault every 2 hours. Then learn the moves and battle on the beach. No TikTok needed.</p>
       <button class="btn-gold ld-cta" id="ldstart" type="button">START PLAYING FREE</button>
       <div class="ld-links">
         <button class="linkbtn ld-tt" id="ldclaim" type="button">&#127909; Won something on TikTok LIVE? <b>Claim your prizes</b> <small>(optional)</small></button>
@@ -3527,7 +3703,7 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
         <button type="button" class="ldh" data-ld="signup"><i>1</i><div class="bi">&#129464;</div><b>CLAIM YOUR HERO</b><span>Make a free account and a free Common hero is yours to train and battle with.</span><em>Opens: free sign-up &rarr;</em></button>
-        <button type="button" class="ldh" data-ld="vaults"><i>2</i><div class="bi">&#127873;</div><b>OPEN YOUR VAULT</b><span>New accounts get a free vault, plus a free vault every 8 hours that stacks up while you're away.</span><em>Opens: how vaults work &rarr;</em></button>
+        <button type="button" class="ldh" data-ld="vaults"><i>2</i><div class="bi">&#127873;</div><b>OPEN YOUR VAULT</b><span>New accounts get 5 free vaults, plus a free vault every 2 hours (up to 36 waiting).</span><em>Opens: how vaults work &rarr;</em></button>
         <button type="button" class="ldh" data-ld="heroes"><i>3</i><div class="bi">&#9876;&#65039;</div><b>ENTER THE ARENA</b><span>Learn the moves in the Training Grounds, then fight in Tyde Battle for XP and level your hero up.</span><em>Opens: all heroes &rarr;</em></button>
       </div>
     </div>
@@ -3544,12 +3720,12 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
       <div class="bigsteps six">
-        <div class="bstep"><i>1</i><div class="bi">&#127873;</div><b>Open vaults</b><span>A free vault every 8 hours, win them on Tydration's live, or buy more. Every vault has a prize.</span></div>
-        <div class="bstep"><i>2</i><div class="bi">&#128142;</div><b>Keep, trade up or sell</b><span>Keep your prize, trade it with people, trade 5 up for a rarer one, or sell it for Tydraters.</span></div>
+        <div class="bstep"><i>1</i><div class="bi">&#127873;</div><b>Open vaults</b><span>A free vault every 2 hours (up to 36 wait for you), win them on Tydration's live, or buy more. Every vault has a prize.</span></div>
+        <div class="bstep"><i>2</i><div class="bi">&#128142;</div><b>Keep, trade up or sell</b><span>Keep it, tick it in My Vault to sell it for Tydraters or trade it, or trade 5 up for a rarer one.</span></div>
         <div class="bstep"><i>3</i><div class="bi">&#128305;</div><b>Buy heroes</b><span>Spend Tydraters in the Hero Shop. 53 ocean heroes, from Common to Mythic.</span></div>
         <div class="bstep"><i>4</i><div class="bi">&#127919;</div><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. Practice there any time, free.</span></div>
         <div class="bstep"><i>5</i><div class="bi">&#11088;</div><b>Level up</b><span>Fight in Tyde Battle for XP. At level 15, ascend your hero to the next rarity.</span></div>
-        <div class="bstep"><i>6</i><div class="bi">&#9876;&#65039;</div><b>Battle players</b><span>Friendly Battles for fun (5 wins = a free vault), or Wager Battles for Tydraters, prizes or heroes.</span></div>
+        <div class="bstep"><i>6</i><div class="bi">&#9876;&#65039;</div><b>Battle players</b><span>Friendly Battles give 30% more XP; Wager Battles give the most XP, with Tydraters, prizes or heroes at stake.</span></div>
       </div>
     </div>
     <div class="lb-head">
@@ -3616,12 +3792,12 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
       <p class="howintro">Every vault holds one random prize. Tap a section to open it.</p>
 
       <details class="hx"><summary><span class="num">1</span>Make your account</summary><div class="hxb">
-        <p>Tap <b>Sign in</b>, then <b>Create account</b>. Pick a username and password. That's it: you get a free hero and a free vault.</p>
+        <p>Tap <b>Sign in</b>, then <b>Create account</b>. Pick a username and password. That's it: you get a free Common hero and 5 free vaults.</p>
         <p>Linking your TikTok is optional. Link it to get the prizes you win on Tydration's LIVE in the same vault. If your vault already has prizes, the site gives you a short code to type in the live chat (<code>!link CODE</code>).</p>
       </div></details>
 
       <details class="hx"><summary><span class="num">2</span>Ways to open a vault</summary><div class="hxb">
-        <p><b>Free every 8 hours.</b> Free vaults stack up while you're away (up to 21) and never expire. Press <b>Claim all</b>, then open them whenever you like.</p>
+        <p><b>Free every 2 hours.</b> Free vaults stack up while you're away (up to 36) and never expire. Open them from <b>My Vault</b> whenever you like.</p>
         <p><b>On the live.</b> During Tydration's TikTok LIVE, send the vault gift shown on stream. A vault drops with your name on it, cracks open, and your prize flies out. One gift, one vault.</p>
         <p><b>Buy vaults.</b> Open <b>Shop</b> &rarr; <b>Buy Vaults</b> to get one, a pack, or any amount you type in. Bigger packs cost less per vault. Open them here whenever you like.</p>
       </div></details>
@@ -3652,7 +3828,7 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
       </div></details>
 
       <details class="hx"><summary><span class="num">6</span>Sell for Tydraters</summary><div class="hxb">
-        <p>Tydraters are the stream's points. On the site, tap any prize in your vault and choose <b>Sell</b>. On the live, type <code>!sell Hot Dog</code>, or <code>!sell Hot Dog 3</code> to sell three.</p>
+        <p>Tydraters are the stream's points. On the site, open <b>My Vault</b>, tick the prizes you want to sell and press <b>Sell selected</b>. On the live, type <code>!sell Hot Dog</code>, or <code>!sell Hot Dog 3</code> to sell three.</p>
         <p>Selling can't be undone. Prizes and Tydraters are just for fun and have no cash value.</p>
       </div></details>
 
@@ -3782,8 +3958,8 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
         <label class="pftgl"><input type="checkbox" id="prefwarn" checked> <span>Warn me before Friendly and Wager battles</span></label>
         <button class="btn-ghost" id="mewarn" type="button">&#9888;&#65039; Live battle pause tips</button>
         <h4 class="lh">Purchase announcements</h4>
-        <label class="pftgl"><input type="checkbox" id="prefmine" checked> <span>Announce my purchases to everyone online</span></label>
-        <label class="pftgl"><input type="checkbox" id="prefothers" checked> <span>Show me other players' purchases</span></label>
+        <label class="pftgl" hidden><input type="checkbox" id="prefmine" checked> <span>Announce my purchases to everyone online</span></label>
+        <label class="pftgl"><input type="checkbox" id="prefothers" checked> <span>Show live banners when other players pull prizes from vaults</span></label>
         <p class="anote" id="prefnote"></p>
       </div>
     </div>
@@ -3918,7 +4094,7 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
       <h4>6. Payments and refunds</h4>
       <p>Payments are handled by Stripe; we never see or store your card details. Prices are in US dollars, and any taxes are added at checkout. A purchase is complete as soon as the vault openings are added to your account. All purchases are final and non-refundable, except where the law where you live says otherwise. If a purchase fails or you were charged by mistake, contact us and we will put it right.</p>
       <h4>7. Free vault</h4>
-      <p>One free vault per account every 8 hours. No purchase is needed for it, and buying vaults doesn't change your free vault odds.</p>
+      <p>One free vault per account every 2 hours (up to 36 can wait for you). No purchase is needed for it, and buying vaults doesn't change your free vault odds.</p>
       <h4>8. Changes</h4>
       <p>We may change items, their values, prices, odds, features or these terms, or pause or close the site. New odds and prices are always shown before you buy, and changes never undo openings that already happened. If you keep using the site after a change, the new terms apply.</p>
       <h4>9. Be decent</h4>
@@ -5957,10 +6133,10 @@ function renderMeActs() {
     $("mealink").onclick = () => openLink(true); return;
   }
   const left = FV ? (FV.ready > 0 ? 0 : FV.nextAt - Date.now()) : LAST_CLAIM ? LAST_CLAIM + FREE_MS - Date.now() : 0;
-  box.innerHTML = (FV ? (FV.ready > 0 ? actBtn("mefree", "k-gold ready", "&#127873;", "Claim all " + FV.ready + " free vault" + (FV.ready === 1 ? "" : "s"), FV.full ? "Storage full! Claim them to keep earning" : fvLine(FV.ready))
+  box.innerHTML = (FV ? (FV.ready > 0 ? actBtn("mefree", "k-gold ready", "&#127873;", "Open a free vault", FV.full ? FV.ready + "/" + FV.cap + " waiting: max capacity" : fvLine(FV.ready))
                        : actBtn("mefree", "k-gold wait", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")) :
     left > 0 ? actBtn("mefree", "k-gold wait", "&#9203;", "Free vault", "Next one in <span id=\"mefreet\">" + countdown(left) + "</span>")
-              : actBtn("mefree", "k-gold ready", "&#127873;", "Claim your free vault", "It's ready! One every 8 hours")) +
+              : actBtn("mefree", "k-gold ready", "&#127873;", "Claim your free vault", "It's ready! One every 2 hours")) +
     (!ME.linked ? actBtn("mealink", "k-gold", "&#128279;", "Link your TikTok", "To open your vaults and get your LIVE prizes") : "") +
     (CREDITS > 0 ? actBtn("meopenv", "k-gold ready", "&#128275;", "Open now", CREDITS + " vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
                  : actBtn("meget", "k-blue", "&#128176;", "Vault Shop", "Bonus vault chance on every order")) +
@@ -5971,7 +6147,7 @@ function renderMeActs() {
     actBtn("meheroes", "k-aqua", "&#128305;", "My heroes", "Level up and spend points") +
     actBtn("mehshop", "k-orange", "&#128722;", "Hero Shop", "53 ocean heroes to collect") +
     (CREDITS > 0 ? actBtn("meget", "k-blue", "&#128176;", "Vault Shop", "Buy more vaults") : actBtn("mehow", "k-slate", "&#10067;", "How it works", "Vaults, Tydraters and heroes"));
-  $("mefree").onclick = () => left > 0 ? toast("Your next free vault is in " + countdown(LAST_CLAIM + FREE_MS - Date.now())) : FV ? fvClaimAll() : openSiteVault("daily");
+  $("mefree").onclick = () => FV && FV.ready > 0 ? openSiteVault("daily") : left > 0 ? toast("Your next free vault is in " + countdown(LAST_CLAIM + FREE_MS - Date.now())) : FV ? toast("Your next free vault is on its way") : openSiteVault("daily");   // (28.3: one at a time)
   if ($("mealink")) $("mealink").onclick = () => openLink(true);
   if ($("meopenv")) $("meopenv").onclick = () => openPaidPrompt();
   if ($("meget")) $("meget").onclick = () => openStore(true);
@@ -6621,13 +6797,14 @@ $("treport").onclick = async () => {
 };
 
 /* ---------- trade builder ---------- */
-function openTrade(other) {
+function openTrade(other, pre) {   // (28.3: pre = items already picked in My Vault, { name: count })
   if (!ME) { needSignIn("Sign in to trade"); return; }
   if (!other) return;
   if (!ME.linked) { toast("Link your TikTok first so we know which vault is yours"); openLink(true); return; }
   if (!other.tiktok_key) { toast(other.username + " hasn't linked their TikTok yet, so they have no vault to trade from", true); return; }
   const mine = rowsOf(DATA.players[ME.tiktok_key] || { items: [] }), theirs = rowsOf(DATA.players[other.tiktok_key] || { items: [] });
   const give = {}, get = {};
+  for (const [n, c] of Object.entries(pre || {})) { const it = mine.find(x => x.n === n); if (it && c > 0) give[n] = Math.min(c, it.c); }
   const m = $("trademodal");
   // filter both vaults: search by name and pick a rarity
   const F = { q: "", t: "all", picked: false };
@@ -6721,14 +6898,14 @@ async function fvClaimAll(quiet) {
   buyBanner("\uD83C\uDF81 " + data.claimed + " free vault" + (data.claimed === 1 ? "" : "s") + " claimed!", "They're in your account, unopened. Open them whenever you like.");
   await loadClaimState(); refreshDailyCards(); if (typeof dashPaint === "function") dashPaint();
 }
-function fvLine(n) { return n + "/" + FV.cap + " free vaults accumulated"; }
+function fvLine(n) { return n + "/" + FV.cap + " free vaults waiting"; }
 function countdown(ms) { const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return h + "h " + String(m).padStart(2, "0") + "m " + String(s).padStart(2, "0") + "s"; }
 let FREE_MS = 8 * 3600e3;   // a free vault every 8 hours (the server has the same rule)
 function renderDailyCard(box) {
   if (!box) return;
   if (FV && ME && sb) return renderStackCard(box);
   const card = document.createElement("div"); card.className = "daily";
-  let html = '<div class="dg">&#127873;</div><div class="dt"><b>Free vault every 8 hours</b><span class="dsub"></span></div><div class="db"></div>';
+  let html = '<div class="dg">&#127873;</div><div class="dt"><b>Free vault every 2 hours</b><span class="dsub"></span></div><div class="db"></div>';
   card.innerHTML = html;
   const sub = card.querySelector(".dsub"), db = card.querySelector(".db");
   const btn = (txt, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls || "btn-gold"; b.textContent = txt; b.onclick = fn; db.appendChild(b); };
@@ -6751,7 +6928,7 @@ function renderDailyCard(box) {
 function renderStackCard(box) {
   const card = document.createElement("div"); card.className = "daily fvs" + (FV.full ? " full" : FV.ready ? " ready" : "");
   const n = FV.ready;
-  card.innerHTML = '<div class="dg">&#127873;</div><div class="dt"><b>Free vault every 8 hours</b>' +
+  card.innerHTML = '<div class="dg">&#127873;</div><div class="dt"><b>Free vault every 2 hours</b>' +
     '<span class="fvcount"><b>' + n + "</b>/" + FV.cap + " free vaults accumulated</span>" +
     '<div class="fvbar"><i style="width:' + Math.round(100 * n / FV.cap) + '%"></i></div>' +
     '<span class="dsub"></span></div><div class="db"></div>';
@@ -8766,7 +8943,7 @@ const BMODES = {
   train: { t: "Tyde Battle", c: "#3fc4ff", p: "Fight the computer on the beach to earn XP and level up.",
     li: ["Every fight earns XP. A win earns more", "5 fights, then a 5-minute rest (or use a skip)", "Level 15 is the max. Then you can <b>Ascend</b> to the next rarity"],
     more: ["Rarer heroes learn slower: Uncommon gets 80% of the XP, Rare 65%, Epic 50%, Legendary 40%", "Every level gives 1 upgrade point", "Jump over normal attacks, or step back out of reach (that even dodges an Ultimate)",
-      "Your shield lasts 3 seconds, then needs 4 seconds to come back", "No one-shots: one hit takes at most 22% of your health, an Ultimate at most 45%",
+      "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front", "Jump over the computer and strike before it turns round: hits from behind can't be blocked", "No one-shots: one hit takes at most 22% of your health, an Ultimate at most 45%",
       "Half your opponents are your own rarity and half are one rarity up (a Mythic always meets a Mythic), at about your level", "Leaving early counts as a loss, but you keep the XP for the time you fought"],
     btn: ["\u2694\ufe0f Go to Tyde Battle", "train", false] } };
 let BMODE = "train";
@@ -8822,10 +8999,10 @@ function welcomeSteps(kind) {
     ["&#128100;", "Make a free account", "Pick a username and a password. It takes 10 seconds."],
     ["&#128279;", "Type your TikTok @username", "The exact name with the @ on your TikTok profile. That's how we find the prizes you already won."],
     ["&#128172;", "Type your code in Tydration's LIVE chat", "The site gives you a short code like <b>!link 1234</b>. Type it in his TikTok chat while he's live. That proves the vault is really yours."],
-    ["&#127873;", "Your prizes show up", "Everything you won on stream is in your vault, and you get a free vault every 8 hours."]
+    ["&#127873;", "Your prizes show up", "Everything you won on stream is in your vault, and you get a free vault every 2 hours."]
   ] : [
-    ["&#128100;", "Make a free account", "Pick a username and a password. You get a free Common hero and a free vault to open."],
-    ["&#127873;", "Open your vault", "Every vault has a prize. You get another free vault every 8 hours (they stack up while you're away). Sell prizes for Tydraters."],
+    ["&#128100;", "Make a free account", "Pick a username and a password. You get a free Common hero and 5 free vaults to open."],
+    ["&#127873;", "Open your vault", "Every vault has a prize. You get another free vault every 2 hours (up to 36 stack up while you're away). Sell prizes for Tydraters."],
     ["&#127919;", "Learn the moves, then earn XP", "Do the short lesson in the Training Grounds, then fight in Tyde Battle to level your hero up. TikTok is not needed for any of this."]
   ];
   // TikTok is optional: linking only matters if you win vaults on Tydration's LIVE, so it sits outside the numbered steps
@@ -9042,7 +9219,7 @@ function fightFrame(run, now) {
     const axis = locked || menu ? 0 : run.auto ? Math.max(-1, Math.min(1, FIN.autoAxis || 0)) : Math.max(-1, Math.min(1, ((k[KEYS.left] || k.ArrowLeft) ? -1 : 0) + ((k[KEYS.right] || k.ArrowRight) ? 1 : 0) + FIN.joy + FIN.padAxis));   // Update 24: AUTO moves the hero while it's on
     // Update 28: the shield is press-and-hold with a meter (the server runs the same rule). Holding drains it (up to F_SHIELD = 4 s),
     // a tap costs F_SH_TAP, letting go lowers it at once, an empty meter lowers it (let go to raise it again), and it refills in F_SH_FULL.
-    if (!locked && Math.abs(axis) > 0.1) { const f = axis > 0 ? 1 : -1; if (run.face[0] !== f) { run.face[0] = f; run.dirty = true; } }   // Update 28.2: you face the way you push, on the ground and in the air
+    if (!locked && Math.abs(axis) > 0.1) { const f = axis > 0 ? 1 : -1; if (run.face[0] !== f) { run.face[0] = f; run.faceT = fightNow(run); run.dirty = true; } }   // Update 28.2: you face the way you push, on the ground and in the air (28.3: and when you turned)
     const want = fightWantBlock() && run.jt <= 0 && !locked && !menu, tnow = performance.now() / 1000;
     if (!want) run.brel = false;
     if (run.sm == null) run.sm = F_SHIELD;
@@ -9104,7 +9281,7 @@ function fightDraw(run, dt) {
   // Update 26: one fixed, wide camera for the whole fight, the same on a computer and a phone. It always shows the whole arena (both
   // walls, with a little room), never zooms and never follows anyone: the heroes walk across the sand and the sand stays put.
   // (After the fight the winner shot still closes in on the winner, as before.)
-  const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 0.9 : 0.9), PSIZE = FO && FO.s ? FO.s : port ? 1.65 : 1; run.psize = PSIZE;   // Update 28.2: was 2.3x with jumps / steps drawn at 1x (they looked 2.3x slower and crowded)   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
+  const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 0.9 : 0.65), PSIZE = FO && FO.s ? FO.s : port ? 1.65 : A.clientHeight >= 560 ? 1.2 : 1.1; run.psize = PSIZE;   // (28.3: bigger heroes on computers too; game numbers unchanged)   // Update 28.2: was 2.3x with jumps / steps drawn at 1x (they looked 2.3x slower and crowded)   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
   if (run.winCam) { const wantW = port ? 1.9 : 2.3; run.camW += (wantW - run.camW) * Math.min(1, dt * 2.2);
     const w = run.winCam, tx = w.fx != null && run.cam ? (run.px + run.exs) / 2 - (w.fx - 0.5) * Math.max(run.cam.spanW || 0, run.camW)   // 28.2: both fighters centered in the free part of the screen (short landscape: left of the results card)
       : w.x + (w.dx || 0) * run.camW; run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
@@ -9115,7 +9292,7 @@ function fightDraw(run, dt) {
     // everything up to F_HEAD world units (head at the top of a jump, plus room) must sit below the health bars
     let gpad = run.winCam && run.winCam.pad != null ? run.winCam.pad : asp > 1.3 && cv.clientHeight < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
     if (port && !run.winCam) { if (run.ctlAt !== A.clientHeight + "x" + A.clientWidth) { run.ctlAt = A.clientHeight + "x" + A.clientWidth; run.ctlPad = portCtlPad(A, cv); } gpad = Math.max(gpad, run.ctlPad || 0); }   // 28.2: phones upright: the heroes stand above the controls, never on them
-    const need = run.winCam ? (Math.max(F_SIZE, (run.act[0] ? run.act[0].size : 0), (run.act[1] ? run.act[1].size : 0)) * 1.08 + 0.4) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
+    const need = run.winCam ? (Math.max(F_SIZE, (run.act[0] ? run.act[0].size : 0), (run.act[1] ? run.act[1].size : 0)) * 1.08 + 0.4) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD * PSIZE / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
     if (vh * asp > c.spanW + 1e-3) { c.spanW = Math.max(c.spanW, vh * asp * 0.999); }
     c.target[1] = vh * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * asp);
     // Update 28.1: on a phone held upright the results lift the ground line above the results card; the beach picture (and the
@@ -9130,7 +9307,7 @@ function fightDraw(run, dt) {
   const gnd = a => { if (!a || !a.A) return 0; const nm = a.name; return ["walk", "idle", "rest", "block", "hit", "ko", "victory"].includes(nm) ? H3D.lift(a.A, nm) * a.size : 0; };   // (28.1: the end poses too, so nobody floats on the results)
   run.gl = run.gl || [0, 0]; for (let i = 0; i < 2; i++) run.gl[i] += (gnd(run.act[i]) - run.gl[i]) * Math.min(1, dt * 10);
   // Update 28.2: each hero turns to face its own way (yours: your input; the computer: you; another player: what their page says)
-  if (!run.pvp && !run.over) { const f1 = Math.sign(run.px - run.exs); if (f1) run.face[1] = f1; }
+  if (!run.pvp && !run.over && run.practice && run.pr && run.pr.ef) run.face[1] = run.pr.ef;   // Update 28.3: the computer turns round after a moment (Tyde: the server says, below)
   for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a) continue; const want = 1.12 * run.face[i], dy = want - (a.yaw || 0); if (Math.abs(dy) > 0.001) a.yaw = (a.yaw || 0) + dy * Math.min(1, (dt || 0.016) * 18); }
   if (run.act[0]) { run.act[0].x = x0; run.act[0].y = (run.jy + bob + br + hop(0)) * PSIZE - run.gl[0]; } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = (-br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1)) * PSIZE - run.gl[1]; }   // (28.2: heights scale with the hero)
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
@@ -9141,7 +9318,7 @@ function fightDraw(run, dt) {
   const s = Math.ceil(run.left), clock = run.practice ? "\u221E" : String(s);
   if (run.clockTxt !== clock) { run.clockTxt = clock; const c = $("avs"); c.innerHTML = "<small>TIME</small>" + clock; c.classList.toggle("low", s <= 10 && run.live); }
   if (run.live && !run.over) { const warn = run.ul[1] <= 0, lk = (run.lock || 0) - performance.now();
-    const txt = fightPaused(run) ? "\u23F8 Paused" : lk > 0 ? "You can't move! " + (lk / 1000).toFixed(1) + "s" : warn ? "Their Ultimate is ready - get ready to defend!" : run.practice && !run.tut && !(run.pr && run.pr.hits) ? "\uD83C\uDFAF Practice \u00B7 No XP earned" : "";
+    const txt = fightPaused(run) ? "\u23F8 Paused" : lk > 0 ? "You can't move! " + (lk / 1000).toFixed(1) + "s" : warn ? "Their Ultimate is ready - get ready to defend!" : run.guest ? "Tutorial " + run.guest.n + " of 2" : run.practice && !run.tut && !(run.pr && run.pr.hits) ? "\uD83C\uDFAF Practice \u00B7 No XP earned" : "";   // (28.3: the tutorial says so)
     if (run.infoTxt !== txt) { run.infoTxt = txt; $("aminfo").textContent = txt; $("aminfo").classList.toggle("warn", warn); } }
 }
 /* Update 24: footprints pressed into the sand. Each one is a real impression (a dark hollow, a lit inner edge and a little rim of pushed-up sand),
@@ -9309,6 +9486,7 @@ function fightApply(run, d) {
     if (d.oair && run.ojt <= 0) { run.ojt = 0.5; if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } }
   }
   run.stm = d.st.map(Number); run.ul = d.ul.map(Number); if (!run.kbE) run.ex = +d.ex; run.left = +d.left;
+  if (!run.pvp && !run.practice && (d.oface === 1 || d.oface === -1)) run.face[1] = d.oface;   // Update 28.3: which way the computer faces (the server decides; it turns round after a moment)
   if (d.hp && !(d.events || []).some(e => e.hp)) { setHP(0, +d.hp[0], run.max[0]); setHP(1, +d.hp[1], run.max[1]); }
   if (d.stun && +d.stun[0] > 0) run.lock = Math.max(run.lock || 0, performance.now() + d.stun[0] * 1000 - 60);
   if (d.slow && +d.slow[0] > 0) run.slowUntil = Math.max(run.slowUntil || 0, performance.now() + d.slow[0] * 1000 - 60);
@@ -9347,10 +9525,11 @@ function fightLanded(run, e) {
     if (o === 1 && e.hp[1] > 0) fightAnim(run, 1, "block", {}), run.later(420, () => { if (!run.over) fightAnim(run, 1, "idle"); });
     return;
   }
-  if (e.hp[o] > 0 && !(o === 0 && run.blk)) fightAnim(run, o, "hit", { max: 0.45 });
-  if (ult) { aPop(o, "-" + e.d, "spec"); aSplash(o, 22); fightSfx("ulthit", "crit"); replay(A, "shake"); run.ultHitAt = performance.now(); }   // the one shake: an Ultimate that lands
-  else if (e.r === "crit") { aPop(o, "CRIT -" + e.d, "crit"); aSplash(o, 10); fightSfx("crit", "crit"); }   // Update 26: no shake (only an Ultimate that lands shakes the screen)
-  else { const ad = hAdv(sides[a].el, sides[o].el); aPop(o, "-" + e.d + (ad > 1 ? " \u25B2" : ad < 1 ? " \u25BC" : ""), ad > 1 ? "eff" : ad < 1 ? "weak" : ""); aSplash(o, 5); fightSfx("hit", "hit"); }
+  if (e.hp[o] > 0 && (!(o === 0 && run.blk) || e.bk)) fightAnim(run, o, "hit", { max: 0.45 });
+  const bk = e.bk ? "BEHIND! " : "";                                                        // Update 28.3: from behind: the shield only covers the front
+  if (ult) { aPop(o, bk + "-" + e.d, "spec"); aSplash(o, 22); fightSfx("ulthit", "crit"); replay(A, "shake"); run.ultHitAt = performance.now(); }   // the one shake: an Ultimate that lands
+  else if (e.r === "crit") { aPop(o, bk + "CRIT -" + e.d, "crit"); aSplash(o, 10); fightSfx("crit", "crit"); }   // Update 26: no shake (only an Ultimate that lands shakes the screen)
+  else { const ad = hAdv(sides[a].el, sides[o].el); aPop(o, bk + "-" + e.d + (ad > 1 ? " \u25B2" : ad < 1 ? " \u25BC" : ""), e.bk ? "crit" : ad > 1 ? "eff" : ad < 1 ? "weak" : ""); aSplash(o, 5); fightSfx("hit", "hit"); }
 }
 function fightAct(kind) {
   const run = ARENA; if (!run || !run.id || !run.live || run.over || fightPaused(run) || (run.pvp && PZ.open)) return;
@@ -10138,11 +10317,11 @@ BMODES.wager = { t: "Wager Battle", c: "#ffb347", p: "Fight another player with 
   li: ["You both see the wagers and accept before it starts", "Winner takes both, <b>plus a free vault</b> when both wagers are worth at least 50,000 Tydraters", "A draw gives everything back"],
   more: ["The server holds the Tydraters during the fight, so nobody can back out", "Free vaults from wagers: up to 3 a day, one a day against the same player",
     "Quitting a fight that has started (Menu, then Quit) is a forfeit: you lose your wager (you keep the XP)", "If someone loses connection, they get 30 seconds to come back before they lose",
-    "Your shield lasts 3 seconds, then needs 4 seconds to come back", "Battles count towards your 5 fights before a rest"], pvp: "wager" };
+    "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front: a hit from behind does full damage", "Battles count towards your 5 fights before a rest", "Wager Battles give the most XP: 60% more than Tyde Battle"], pvp: "wager" };
 BMODES.friendly = { t: "Friendly Battle", c: "#7dffb8", p: "Fight another player just for fun. Nothing is bet, and both heroes earn XP.",
-  li: ["<b>Win 5 friendly battles and get a free vault</b>", "Win: 50 XP. Lose: still 30 XP", "They have 60 seconds to accept"],
-  more: ["Free vaults: up to 2 a day, and only 3 wins a day against the same player count", "A win gets 15 more XP for every rarity above your hero. Rarer heroes get less XP", "Battle XP counts for 10 battles a day",
-    "Quitting a started battle is a forfeit. If someone loses connection, they get 30 seconds to come back", "Your shield lasts 3 seconds, then needs 4 seconds to come back", "Battles count towards your 5 fights before a rest",
+  li: ["<b>Win 5 friendly battles and get a free vault</b>", "30% more XP than Tyde Battle, win or lose", "They have 60 seconds to accept"],
+  more: ["Free vaults: up to 2 a day; up to 10 wins a day against the same player count", "A win gets 15 more XP for every rarity above your hero. Rarer heroes get less XP", "Battle XP counts for 30 battles a day (10 against the same player)",
+    "Quitting a started battle is a forfeit. If someone loses connection, they get 30 seconds to come back", "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front: a hit from behind does full damage", "Battles count towards your 5 fights before a rest",
     "Rarer heroes are a little stronger, but a Common can still win: jump or step back to dodge, and no single hit takes more than 22% of your health (45% for an Ultimate)"], pvp: "friendly" };
 const _renderBModePvp = renderBMode;
 renderBMode = function () {
@@ -10597,11 +10776,11 @@ function pracAI(run, P, now, dt, lvl, ev) {
     if (ai.d && dist > .25 && Math.sign(run.px - P.ex) !== ai.d) { d = 0; r = "miss"; }       // Update 28.2: you jumped over its swing
     else if (dist > (ai.k === "ultimate" ? 1.9 : 1.25) + .2) { d = 0; r = "miss"; }
     else if (ai.k !== "ultimate" && run.jt > 0) { d = 0; r = "dodge"; }
-    else if (run.blk) { d *= ai.k === "ultimate" ? 1 : .3; r = "block"; }
+    else if (run.blk && !(dist > .001 && run.face[0] !== Math.sign(P.ex - run.px)) && (run.faceT == null || run.faceT <= ai.sw + .15)) { d *= ai.k === "ultimate" ? 1 : .3; r = "block"; }   // Update 28.3: only a shield that faces it
     d = Math.min(d, run.max[0] * (tut ? .05 : easy ? .06 : ai.k === "ultimate" ? .45 : .22));   // Update 23: tutorial at most 5% a hit, Training Grounds 6% (was 8%)
     if (r === "block" && ai.k === "ultimate") d *= .5;                                           // Update 28.2: a shield always halves an Ultimate (after the cap, like the server)
     P.hp[0] = Math.max(0, P.hp[0] - d);
-    ev.push({ a: 1, t: ai.k, r, d: Math.round(d), hp: [Math.round(P.hp[0] * 10) / 10, Math.round(P.hp[1] * 10) / 10] });
+    ev.push(Object.assign({ a: 1, t: ai.k, r, d: Math.round(d), hp: [Math.round(P.hp[0] * 10) / 10, Math.round(P.hp[1] * 10) / 10] }, r === "hit" && dist > .001 && run.face[0] !== Math.sign(P.ex - run.px) ? { bk: true } : {}));
     if (P.hp[0] <= 0 && run.guest) { gtEnd(run, false); return; }                                 // Update 28: the new-player tutorial fights end with a K.O.
     if (P.hp[0] <= 0) { koStamp(run, true); koVoice(); run.later(900, () => { P.hp[0] = run.max[0]; setHP(0, run.max[0], run.max[0]); aPop(0, "RESET", "miss"); }); }   // you get back up too
     ai.sw = 0; ai.k = null; ai.ao = now + (easy ? 1.6 + Math.random() * .8 : .6 + Math.random() * .5);   // hit, then back off
@@ -10613,8 +10792,8 @@ function pracAI(run, P, now, dt, lvl, ev) {
     P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex));
     if (run.jt <= 0 && Math.abs(P.ex - run.px) < .7) { const sd = Math.sign(P.ex - run.px) || 1; P.ex = run.px + sd * .7; if (Math.abs(P.ex) > F_ARENA) { P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex)); } }   // Update 28.2: whichever side it is on
     dist = Math.abs(run.px - P.ex);
-    if (now >= ai.en && now >= ai.ao && dist <= 1.25 && (P.st[1] >= F_COST || (hard && P.ul[1] <= 0))) {   // Update 24: it needs stamina for a swing, like you
-      ai.k = hard && P.ul[1] <= 0 && Math.random() < .5 ? "ultimate" : "attack"; if (ai.k === "attack") P.st[1] -= F_COST; ai.d = Math.sign(run.px - P.ex) || -1;
+    if (now >= ai.en && now >= ai.ao && dist <= 1.25 && (dist <= .001 || P.ef === Math.sign(run.px - P.ex)) && (P.st[1] >= F_COST || (hard && P.ul[1] <= 0))) {   // Update 24: it needs stamina for a swing, like you (28.3: and to face you)
+      ai.k = hard && P.ul[1] <= 0 && Math.random() < .5 ? "ultimate" : "attack"; if (ai.k === "attack") P.st[1] -= F_COST; ai.d = P.ef || -1;
       ai.sw = now + (ai.k === "ultimate" ? .85 : hard ? .45 : tut ? 1.4 : easy ? 1.1 : .65);
       if (ai.k === "ultimate") P.ul[1] = F_ULT;
       ai.en = ai.sw + (hard ? .5 + Math.random() * .5 : tut ? 2.8 + Math.random() * .8 : easy ? 2.4 + Math.random() * 1.2 : 1.1 + Math.random() * .9);
@@ -10630,6 +10809,10 @@ function pracTick(run, act) {
   P.st[1] = Math.min(F_STM, P.st[1] + ((+run.opp.stats.regen || 15) - 1) * dt);                              // the computer's stamina comes back a little slower than yours (as in Tyde Battle)
   if (act === "jump") { if (P.st[0] >= F_JUMP_COST) P.st[0] -= F_JUMP_COST; act = null; }                     // Update 24: a jump costs stamina here too
   const ev = [], A = run.me.stats, B = run.opp.stats, dist = Math.abs(run.px - P.ex);
+  {                                                                                             // Update 28.3: the computer turns round to face you after 0.45 s (never mid-swing), as in Tyde Battle
+    if (!P.ef) P.ef = run.px >= P.ex ? 1 : -1; const want = dist > .001 ? Math.sign(run.px - P.ex) : P.ef;
+    if (want !== P.ef) { if (P.efSw == null) P.efSw = now; if (now - P.efSw >= .45 && !(P.ai && P.ai.sw)) { P.ef = want; P.efSw = null; } } else P.efSw = null;
+  }
   if (act === "attack" || act === "ultimate") {
     if (now < P.pn) ev.push({ a: 0, t: "no", why: "cooldown" });
     else if (act === "ultimate" && P.ul[0] > 0) ev.push({ a: 0, t: "no", why: "ultimate" });
@@ -10639,9 +10822,10 @@ function pracTick(run, act) {
       if (ult) { P.ul[0] = F_ULT; P.pn = now + .9; } else { P.st[0] -= F_COST; P.pn = now + .3; }
       if (dist > .25 && Math.sign(P.ex - run.px) !== run.face[0]) { d = 0; r = "miss"; }        // Update 28.2: you hit what is in front of you
       else if (dist > (ult ? 1.9 : 1.25) + .2) { d = 0; r = "miss"; } else if (!ult && Math.random() < .12) { d *= 1.5; r = "crit"; }
+      const bk = r !== "miss" && dist > .001 && P.ef !== Math.sign(run.px - P.ex);                // Update 28.3: its back is turned
       d = Math.min(d, run.max[1] * (ult ? .45 : .22));
       P.hp[1] = Math.max(0, P.hp[1] - d); if (d > 0 && !ult) P.ul[0] = Math.max(0, P.ul[0] - 1.2);
-      const e = { a: 0, t: act, r, d: Math.round(d), hp: [Math.round(P.hp[0]), Math.round(P.hp[1] * 10) / 10] };
+      const e = Object.assign({ a: 0, t: act, r, d: Math.round(d), hp: [Math.round(P.hp[0]), Math.round(P.hp[1] * 10) / 10] }, bk && d > 0 ? { bk: true } : {});
       if (ult && r === "hit" && typeof HERO_ULT_FX !== "undefined" && HERO_ULT_FX[run.me.hero]) { e.fx = Object.assign({}, HERO_ULT_FX[run.me.hero]); if (e.fx.p) { const dr = Math.sign(P.ex - run.px) || 1; P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex + dr * e.fx.p)); if (Math.abs(P.ex - run.px) < .8) P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, run.px + dr * .8)); } e.ex = P.ex; }
       ev.push(e); if (d > 0) { P.hits++; P.total += d; P.best = Math.max(P.best, d); if (ult) P.ult++; else P.atk++; }
       if (P.hp[1] <= 0 && run.guest) gtEnd(run, true);
@@ -10662,13 +10846,13 @@ fightPump = function (run) {
   if (!full && !d.events.length) { run.ex = +d.ex; return; }
   run.dirty = false; run.sent = performance.now();
   run.left = Infinity; fightApply(run, d); run.left = Infinity;
-  const info = $("aminfo"); if (info && run.live && run.pr.hits && !run.tut) info.textContent = "\uD83C\uDFAF Practice \u00B7 " + run.pr.hits + " hits \u00B7 best " + Math.round(run.pr.best) + " \u00B7 total " + Math.round(run.pr.total);
+  const info = $("aminfo"); if (info && run.live && run.pr.hits && !run.tut && !run.guest) info.textContent = "\uD83C\uDFAF Practice \u00B7 " + run.pr.hits + " hits \u00B7 best " + Math.round(run.pr.best) + " \u00B7 total " + Math.round(run.pr.total);
 };
 const _closeArenaP = closeArena;
 closeArena = function () { if (ARENA && ARENA.practice) ARENA.over = true; return _closeArenaP.apply(this, arguments); };
 // the Training Grounds card on the Battles page
 BMODES.practice = { t: "Training Grounds", c: "#c9a7ff", p: "Practice your moves on a random hero. No timer, nothing to lose.",
-  li: ["Free and unlimited", "Easy opponent: slow, gentle swings", "Open the Menu any time to change keys and sound"], btn: ["\uD83C\uDFAF Start practice", "practice", false] };
+  li: ["Free and unlimited, with an easy opponent (slow, gentle swings)", "Your shield only blocks hits from the front: face your opponent", "Open the Menu any time to change keys and sound"], btn: ["\uD83C\uDFAF Start practice", "practice", false] };
 const _renderBModeP = renderBMode;
 renderBMode = function () {
   _renderBModeP.apply(this, arguments);
@@ -11000,7 +11184,7 @@ function dashPaint() {
       '<div class="hxp"><i style="width:' + (u.level >= (H_CAP[h.rarity] || 15) ? 100 : Math.round(100 * u.xp / hXpNeed(u.level))) + '%"></i></div></div><button type="button" class="btn-gold sm" id="dbattle">&#9876;&#65039; Battle</button></div>'
       : '<div class="dcard"><b>&#129464; Get your first hero</b><button type="button" class="btn-gold sm" id="dbattle">&#9876;&#65039; Go to Battle</button></div>') +
     (fv ? '<div class="dcard' + (fv.full ? " dfull" : "") + '"><b>&#127873; Free vaults</b><span>' + fv.ready + "/" + fv.cap + " saved up" + (fv.full ? " \u00b7 storage full!" : fv.nextAt ? " \u00b7 next in " + countdown(fv.nextAt - Date.now()) : "") + "</span>" +
-      (fv.ready ? '<button type="button" class="btn-gold sm" id="dfvall">Claim all ' + fv.ready + "</button>" : CREDITS > 0 ? '<button type="button" class="btn-ghost sm" id="dfvopen">Open ' + CREDITS + " vault" + (CREDITS > 1 ? "s" : "") + "</button>" : "") + "</div>" +
+      (fv.ready ? '<button type="button" class="btn-gold sm" id="dfvall">Open a free vault (' + fv.ready + " waiting)</button>" : CREDITS > 0 ? '<button type="button" class="btn-ghost sm" id="dfvopen">Open ' + CREDITS + " vault" + (CREDITS > 1 ? "s" : "") + "</button>" : "") + "</div>" +
       (ME.tiktok_key ? "" : '<div class="dcard"><b>&#128279; Link TikTok</b><span>To open your vaults and get your LIVE prizes</span><button type="button" class="btn-ghost sm" id="dlink">Connect</button></div>') :
     ME.tiktok_key ? '<div class="dcard"><b>&#127873; Free vault</b><span>' + (freeLeft > 0 ? "Next one in " + countdown(freeLeft) : "Ready now!") + '</span><button type="button" class="btn-' + (freeLeft > 0 ? "ghost" : "gold") + ' sm" id="dfree">' + (freeLeft > 0 ? "My Vault" : "Open it") + "</button></div>"
       : '<div class="dcard"><b>&#128279; Link TikTok</b><span>To open vaults and get your LIVE prizes</span><button type="button" class="btn-ghost sm" id="dlink">Connect</button></div>') +
@@ -11009,7 +11193,7 @@ function dashPaint() {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   on("dresume", () => onbStart(false)); on("dskip", onbSkip); on("dbattle", () => siteGo("battle"));
   on("dfree", () => freeLeft > 0 ? openMyVault(true) : openSiteVault("daily")); on("dlink", () => openLink(true));
-  on("dfvall", () => fvClaimAll()); on("dfvopen", () => openPaidPrompt());
+  on("dfvall", () => openSiteVault("daily"));   // (28.3: one at a time) on("dfvopen", () => openPaidPrompt());
   on("dlast", () => { history.pushState({}, "", last.url); route(); });
 }
 // remember the last place you were (for "pick up where you left off")
@@ -11239,14 +11423,14 @@ const tFirstHero = () => { const c = document.querySelector("#hbody .hgrid .hcar
 // extra (also lit up), tap (where the "tap here" pulse goes), text, and alt/altText if the player can't see the real thing yet.
 const TOUR = [
   { t: "&#128274; My Vault", parts: [{
-    prep: () => tDrop("ddvaults"), target: '#ddvaults button[data-go="myvault"]', tap: true, go: true,
-    text: "Your collectibles live in your vault. Tap <b>Vaults</b>, then <b>My Vault</b>, to see your prizes, sort them and check what they're worth.<br><small>Try it: tap My Vault.</small>" }] },
+    prep: () => { tCloseAll(); window.scrollTo(0, 0); }, target: "#navvaults", tap: true, go: true,
+    text: "Your collectibles live in <b>My Vault</b>, one tap from the top bar: your prizes, your free vaults, selling and trading.<br><small>Try it: tap My Vault.</small>" }] },
   { t: "&#127873; Free vaults that stack up", parts: [{
     needMe: true, prep: async () => { tCloseAll(); goHome(true); try { await loadClaimState(); refreshDailyCards(); } catch (e) {} },
     target: "#gavault", tap: true,
-    text: () => (typeof FV !== "undefined" && FV ? "You get a free vault every 8 hours. They pile up while you're away (up to " + FV.cap + "). " + (FV.ready ? "Tap <b>Open Vaults</b> to claim them. They wait in your account, unopened." : "This button always shows when your next one is ready.") :
-      "You get a free vault every 8 hours. <b>Open Vaults</b> on your home page shows when the next one is ready."),
-    alt: "#ldstart", altText: "Make a free account to collect a free vault every 8 hours. They stack up while you're away." }] },
+    text: () => (typeof FV !== "undefined" && FV ? "You get a free vault every 2 hours. They pile up while you're away (up to " + FV.cap + "). " + (FV.ready ? "Open them one at a time from <b>My Vault</b> or <b>Open Vaults</b> here." : "This button always shows when your next one is ready.") :
+      "You get a free vault every 2 hours (up to 36 wait for you). <b>My Vault</b> shows when the next one is ready."),
+    alt: "#ldstart", altText: "Make a free account to collect a free vault every 2 hours. Up to 36 stack up while you're away." }] },
   { t: "&#128722; Shop", parts: [{
     prep: () => { tCloseAll(); window.scrollTo(0, 0); tDrop("ddshop"); }, target: "#ddshop .ddmenu", extra: "#navshop",
     text: "<b>Shop</b> holds the three things you can buy: <b>vaults</b>, <b>heroes</b> (with Tydraters) and <b>training skips</b>.<br><small>Just looking: nothing is bought during this tour.</small>" }] },
@@ -11267,14 +11451,14 @@ const TOUR = [
   { t: "&#128167; Tydraters", adv: 1, parts: [{
     needMe: true, prep: () => { tCloseAll(); if (ME && ME.tiktok_key) openMyVault(true); else siteGo("hmine"); },
     target: ["#grid .card", "#hwallet"], tap: () => !!tFind("#grid .card"),
-    text: () => tFind("#grid .card") ? "Tap any prize in your vault, then choose <b>Sell</b>. You get <b>Tydraters</b> for it. Nothing is ever sold unless you choose to." : "When you have prizes, open My Vault, tap a prize and choose <b>Sell</b> to get Tydraters.",
+    text: () => tFind("#grid .card") ? "In My Vault, tick the prizes you want to sell and press <b>Sell selected</b>. You get <b>Tydraters</b> for them. Nothing is ever sold unless you choose to." : "When you have prizes, open My Vault, tap a prize and choose <b>Sell</b> to get Tydraters.",
     alt: "#navvaults", altText: "Sell prizes you don't want and you get <b>Tydraters</b>, the site's currency." },
     { needMe: true, prep: () => { tCloseAll(); siteGo("hmine"); }, target: "#hwallet",
       text: "Your <b>Tydraters balance</b> is always shown here at the top of the Heroes pages, and on My Vault as <b>Available Tydraters</b>.", alt: "#navheroesdd", altText: "Your Tydraters balance shows on the Heroes pages and My Vault." }] },
   { t: "&#11014;&#65039; Trade Up", adv: 1, parts: [{
     needMe: true, prep: async () => { tCloseAll(); openMyVault(true); await tSleep(700); }, target: ["#vctx [data-q=tradeup]", "#vswitch"], tap: () => !!tFind("#vctx [data-q=tradeup]"),
     text: "In <b>My Vault</b>, <b>Item Trade Up</b> turns 5 prizes of the same rarity into 1 random prize of the next rarity. (Heroes have their own Trade Up when you pick Heroes.)",
-    alt: "#navvaults", altText: "<b>Vaults</b> \u2192 <b>My Vault</b>: Item Trade Up lives there, next to your prizes." },
+    alt: "#navvaults", altText: "<b>My Vault</b>: Item Trade Up lives there, next to your prizes." },
     { needMe: true, needLink: true, prep: async () => { tCloseAll(); openTradeUp(); await tSleep(350); }, target: ".tuwrap .tuslots", extra: ".tuwrap .tutabs", keep: true,
       cleanup: () => document.querySelectorAll(".tuwrap").forEach(w => w.remove()),
       text: "Pick the rarity on top, then tap 5 of your prizes to fill these slots. The better your 5, the better your odds. Nothing is traded until you press the Trade up button yourself." }] },
@@ -11288,7 +11472,7 @@ const TOUR = [
     alt: "#navheroes", altText: "In Tyde Battle, a few fights in a row are free, then your hero rests. Wait for free or use a training skip." }] },
   { t: "&#129309; Player battles", adv: 1, parts: [{
     prep: () => { tCloseAll(); siteGo("battle"); }, target: ".bmode.bm-friendly", extra: ".bmode.bm-wager", tap: true,
-    text: "<b>Friendly Battles</b> are for fun and XP (5 wins = a free vault). <b>Wager Battles</b> put Tydraters, prizes or heroes on the line. Winner takes both." }] },
+    text: "<b>Friendly Battles</b> give 30% more XP than Tyde Battle. <b>Wager Battles</b> give the most XP and put Tydraters, prizes or heroes on the line. Winner takes both." }] },
   { t: "&#11014;&#65039; Ascend", adv: 1, parts: [{
     needMe: true, prep: () => { tCloseAll(); siteGo("hmine"); }, target: [tFirstHero, "#hgoshop"], tap: () => !!tFirstHero(),
     text: () => tFirstHero() ? "Ascending happens on a hero's card. Tap a hero to open it." : "Once you have a hero, its card is where you ascend it.",
@@ -11898,7 +12082,7 @@ $("slall").onclick = () => { if (SELL.tab === "items") sellItems().forEach(r => 
 (function () { const _sg = siteGo; siteGo = function (g) { if (g === "sell" || g === "sellheroes" || g === "sellitems") { try { closeNav(); closeMenus(); } catch (e) {} return openSell(true, g === "sellheroes" ? "heroes" : g === "sellitems" ? "items" : null); } return _sg.apply(this, arguments); }; })();
 (function () { const _r = route; route = function () { const sp = new URLSearchParams(location.search); if (sp.get("sell")) return openSell(false, sp.get("sell")); return _r.apply(this, arguments); }; })();
 (function () { const _mn = markNav; markNav = function (id) { _mn.apply(this, arguments); const s = $("navsell"); if (s) s.classList.toggle("on", id === "sellp"); }; })();
-$("navsell").onclick = () => siteGo("sell");
+if ($("navsell")) $("navsell").onclick = () => siteGo("sell");   // (28.3: the Sell button left the top bar; selling lives in My Vault)
 (function () { const _dt = docTitle; docTitle = function () { _dt.apply(this, arguments); const e = $("sellp"); if (e && !e.classList.contains("hidden")) document.title = "Sell | TYdration Vault"; }; })();
 // prize list and rules live with the vault now (they left the menu): two small links on every vault page
 (function () { const _ov = openVault; openVault = function () { const r = _ov.apply(this, arguments);
@@ -12045,7 +12229,7 @@ function gateStatus() {
   if (fv && fv.nextAt) return { t: "Next free vault in " + countdown(Math.max(0, fv.nextAt - Date.now())), act: "vault" };
   if (!fv && left <= 0 && typeof LAST_CLAIM !== "undefined" && LAST_CLAIM !== null) return { t: "Free vault ready", hot: true, act: "daily" };
   if (!fv && left > 0) return { t: "Next free vault in " + countdown(left), act: "vault" };
-  return { t: "Free vault every 8 hours", act: "vault" };
+  return { t: "Free vault every 2 hours", act: "vault" };
 }
 function gatePaint() {
   const d = $("dash"); if (!d) return;
@@ -12058,14 +12242,14 @@ function gatePaint() {
     '<div class="gate-acts"><button type="button" class="gact ga-vault' + (st.hot ? " hot" : "") + '" id="gavault"><i>&#127873;</i><b>Open Vaults</b><small id="gavs">' + st.t + "</small></button>" +
       '<button type="button" class="gact ga-hero" id="gahero"><i>&#129464;</i><b>Collect Heroes</b><small>' + (n ? n + " hero" + (n > 1 ? "es" : "") + " \u00b7 &#128167; " + hNum(typeof HWAL !== "undefined" ? HWAL : 0) : "Get your first hero") + "</small></button>" +
       '<button type="button" class="gact ga-battle" id="gabattle"><i>&#9876;&#65039;</i><b>Battle</b><small>' + (fr == null ? "Train, earn XP, challenge players" : fr > 0 ? fr + " fight" + (fr > 1 ? "s" : "") + " ready" : "Resting " + '<span data-restclock>' + trainClock(trainWait()) + "</span>") + "</small></button></div>" +
-    '<div class="gate-more"><button type="button" class="linkbtn" id="gasell">&#127991;&#65039; Sell</button><button type="button" class="linkbtn" id="gatu">&#11014;&#65039; Trade up</button><button type="button" class="linkbtn" id="gashop">&#128722; Shop</button><button type="button" class="linkbtn" id="gahow">&#10067; How it works</button></div></div></div>';
+    '<div class="gate-more"><button type="button" class="linkbtn" id="gasell">&#128274; My Vault</button><button type="button" class="linkbtn" id="gatu">&#11014;&#65039; Trade up</button><button type="button" class="linkbtn" id="gashop">&#128722; Shop</button><button type="button" class="linkbtn" id="gahow">&#10067; How it works</button></div></div></div>';
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   on("dresume", () => onbStart(false)); on("dskip", onbSkip);
   on("gavault", async () => { const a = gateStatus().act;   // Update 23: a ready free vault or an unopened vault opens straight away (no extra banner or "Ready to open one?" step)
     if (a === "claim") { const ok = await fvClaimAll(true); if (ok && CREDITS > 0) return openSiteVault("paid"); return; }
     if (a === "open") return openSiteVault("paid"); if (a === "daily") return openSiteVault("daily"); return siteGo("myvault"); });
   on("gahero", () => siteGo(n ? "hmine" : "hshop")); on("gabattle", () => siteGo("battle"));
-  on("gasell", () => siteGo("sell")); on("gatu", () => siteGo("tradeup")); on("gashop", () => siteGo("store")); on("gahow", () => siteGo("help"));
+  on("gasell", () => siteGo("myvault"));   /* 28.3: selling lives in My Vault */ on("gatu", () => siteGo("tradeup")); on("gashop", () => siteGo("store")); on("gahow", () => siteGo("help"));
 }
 dashPaint = gatePaint;
 setInterval(() => { const e = $("gavs"); if (e && ME && !$("home").classList.contains("hidden")) { const st = gateStatus(); if (e.textContent !== st.t) { e.textContent = st.t; e.closest(".gact").classList.toggle("hot", !!st.hot); } } }, 1000);
@@ -12750,7 +12934,7 @@ function brCelebrate(run) {
     const r = _gp.apply(this, arguments), d = $("dash"); if (!d) return r;
     const old = d.querySelector(".gate-moreb"); if (!old) return r;
     const q = document.createElement("nav"); q.className = "gate-quick"; q.setAttribute("aria-label", "More");
-    const it = [["sell", "&#127991;&#65039;", "Sell"], ["tradeup", "&#11014;&#65039;", "Trade Up"], ["store", "&#128722;", "Shop"], ["help", "&#10067;", "How It Works"]];
+    const it = [["myvault", "&#128274;", "My Vault"], ["tradeup", "&#11014;&#65039;", "Trade Up"], ["store", "&#128722;", "Shop"], ["help", "&#10067;", "How It Works"]];
     q.innerHTML = it.map(x => '<button type="button" class="gq" data-go="' + x[0] + '"><i aria-hidden="true">' + x[1] + "</i><span>" + x[2] + "</span></button>").join("");
     q.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) siteGo(b.dataset.go); });
     old.replaceWith(q);
@@ -13421,7 +13605,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612210546";
+const TYD_BUILD = "202612210849";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -13984,7 +14168,7 @@ async function vOpenRecover() {
    Vaults: My Vault, Free Vault (with its live status), Prizes & Odds. Battles: the arena, or straight into a mode.
    Shop: only the three things you can buy. The profile menu in the order Ty asked for. */
 function freeVaultGo() {
-  if (!ME) return needSignIn("Sign in to collect a free vault every 8 hours");
+  if (!ME) return needSignIn("Sign in to collect a free vault every 2 hours");
   const st = typeof gateStatus === "function" ? gateStatus() : { act: "vault" };
   if (st.act === "claim" || st.act === "daily" || st.act === "open") { goHome(true); setTimeout(() => { const b = $("gavault"); if (b) b.click(); }, 80); return; }
   goHome(true); toast(st.t || "Your next free vault is on its way");
@@ -13996,7 +14180,7 @@ function freeVaultGo() {
     return _sg.apply(this, arguments);
   };
   const s = $("ddfrees"), item = $("ddfree");
-  const paint = () => { if (!s) return; if (!ME) { s.textContent = "every 8 hours"; item.classList.remove("ready"); return; }
+  const paint = () => { if (!s) return; if (!ME) { s.textContent = "every 2 hours"; item.classList.remove("ready"); return; }
     const st = typeof gateStatus === "function" ? gateStatus() : null; if (!st) return; const ready = st.act === "claim" || st.act === "daily";
     const t = ready ? "Ready!" : st.act === "open" ? "Open now" : (st.t || "").replace(/^Next free vault in /, "in "); if (s.textContent !== t) s.textContent = t; item.classList.toggle("ready", ready || st.act === "open"); };
   paint(); setInterval(paint, 1000);
@@ -14423,7 +14607,7 @@ function spotOn(sel, o) {
   const nx = root.querySelector(".g28next"); if (nx) { nx.onclick = () => { if (o.onNext) o.onNext(); }; setTimeout(() => { try { nx.focus({ preventScroll: true }); } catch (e) {} }, 60); }
   const sb2 = root.querySelector(".g28sub"); if (sb2) sb2.onclick = () => { if (o.onSub) o.onSub(); };
   const ex = root.querySelector(".g28exit"); if (ex) ex.onclick = () => gtExit();
-  let scrolled = false;
+  let scrolled = false, fitted = 0;
   const frame = () => {
     if (!SPOT.on || !root.isConnected) return;
     if (o.keep) { const k = typeof o.keep === "function" ? o.keep() : o.keep; if (k && !k.classList.contains("open")) { k.classList.add("open"); k.classList.remove("shut"); } }   // keep a menu open while it is explained
@@ -14434,10 +14618,18 @@ function spotOn(sel, o) {
       blk.style.clipPath = "polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, " + x1 + "px " + y1 + "px, " + x1 + "px " + y2 + "px, " + x2 + "px " + y2 + "px, " + x2 + "px " + y1 + "px, " + x1 + "px " + y1 + "px)";
       if (o.block) blk.style.clipPath = "";                                                   // look-only spot: the highlighted part can't be clicked either
       ring.style.cssText = "display:block;left:" + x1 + "px;top:" + y1 + "px;width:" + (x2 - x1) + "px;height:" + (y2 - y1) + "px";
-      const cw = card.offsetWidth, ch = card.offsetHeight, gp = 52, below = y2 + gp + ch <= innerHeight - 8, above = y1 - gp - ch >= 8;   // (28.2: room for the arrow)
-      const cx = Math.max(8, Math.min(innerWidth - cw - 8, (x1 + x2) / 2 - cw / 2));
-      const cy = below ? y2 + gp : above ? y1 - gp - ch : Math.max(8, innerHeight - ch - 8);
-      card.style.cssText = "left:" + cx + "px;top:" + cy + "px"; card.classList.toggle("float", !below && !above); }
+      const cw = card.offsetWidth, ch = card.offsetHeight, gp = innerHeight < 700 ? 40 : 52;   // (28.2: room for the arrow; 28.3: a little less on small phones)
+      const bar = document.body.classList.contains("g28barlift") && $("vselbar") && $("vselbar").classList.contains("on") ? $("vselbar") : null;
+      const vb = (bar ? bar.getBoundingClientRect().top : innerHeight) - 8;                  // 28.3: the lit Sell / Trade bar is the bottom edge
+      const nb = $("topnav") ? Math.max(0, $("topnav").getBoundingClientRect().bottom) : 0;
+      let below = y2 + gp + ch <= vb, above = y1 - gp - ch >= Math.max(8, nb + 4);
+      if (!below && !above && fitted < 6 && !o.noScroll && (y2 - y1) + gp + ch <= vb - nb - 8) {   // 28.3: no room either way: move the lit part up so the card fits under it (never on top of it)
+        fitted++; if (Math.abs(y1 - nb - 10) > 2) { const sm = el.style.scrollMarginTop; el.style.scrollMarginTop = (nb + 10 + (o.pad == null ? 8 : o.pad)) + "px";   // (page scrolling is locked during the tour; scrollIntoView still moves it)
+          try { el.scrollIntoView({ block: "start", behavior: "instant" }); } catch (e) {} el.style.scrollMarginTop = sm; SPOT.raf = requestAnimationFrame(frame); return; } }
+      const right = !below && !above && x2 + 24 + cw <= innerWidth - 8, left = !below && !above && !right && x1 - 24 - cw >= 8;
+      const cx = right ? x2 + 24 : left ? x1 - 24 - cw : Math.max(8, Math.min(innerWidth - cw - 8, (x1 + x2) / 2 - cw / 2));
+      const cy = below ? y2 + gp : above ? y1 - gp - ch : right || left ? Math.max(8, Math.min(vb - ch, Math.max(nb + 8, (y1 + y2) / 2 - ch / 2))) : Math.max(8, vb - ch);
+      card.style.cssText = "left:" + cx + "px;top:" + cy + "px"; card.classList.toggle("float", !below && !above && !right && !left); }
     else { blk.style.clipPath = ""; ring.style.display = "none"; card.style.cssText = "left:" + Math.max(8, (innerWidth - card.offsetWidth) / 2) + "px;top:" + Math.max(8, (innerHeight - card.offsetHeight) / 2) + "px"; }
     SPOT.raf = requestAnimationFrame(frame);
   };
@@ -14649,7 +14841,7 @@ function vfreePaint() {
   // (the same clock as the rest of the site: FV.nextAt from the server, or the 8-hour timer for older vault pages)
   const fv = typeof FV !== "undefined" ? FV : null, ready = (fv && fv.ready > 0) || st.act === "daily";
   let left = null; if (!ready) { if (fv && fv.nextAt) left = fv.nextAt - Date.now(); else if (typeof LAST_CLAIM !== "undefined" && LAST_CLAIM) left = LAST_CLAIM + FREE_MS - Date.now(); }
-  const big = ready ? "FREE VAULT" : "Free Vault", small = ready ? "Ready to claim!" : left != null ? "Next in " + countdown(Math.max(0, left)) : "Every 8 hours";
+  const big = ready ? "FREE VAULT" : "Free Vault", small = ready ? "Ready to claim!" : left != null ? "Next in " + countdown(Math.max(0, left)) : "Every 2 hours";
   b.classList.toggle("ready", !!ready); b.classList.toggle("wait", !ready); b.disabled = false;
   const bb = b.querySelector("b"), ss = b.querySelector("small"); if (bb && bb.textContent !== big) bb.textContent = big; if (ss && ss.textContent !== small) ss.textContent = small;
   b.setAttribute("aria-label", big + ": " + small);
@@ -14657,7 +14849,7 @@ function vfreePaint() {
 (function () {
   const _ro = renderOwner; renderOwner = function (p) {
     const r = _ro.apply(this, arguments), box = $("vowner"); if (!box || !$("result").classList.contains("mine26") || $("result").classList.contains("g28demo")) return r;
-    const get = $("voget"); const html = actBtn("vofree", "free", "&#127873;", "Free Vault", "every 8 hours");
+    const get = $("voget"); const html = actBtn("vofree", "free", "&#127873;", "Free Vault", "every 2 hours");
     if (get) get.outerHTML = html; else if (!$("vofree")) { const bat = $("vobat"); if (bat) bat.insertAdjacentHTML("beforebegin", html); }
     const f = $("vofree"); if (f) f.onclick = () => { const st = gateStatus(); if (st.act === "claim" || st.act === "daily" || st.act === "open") freeVaultGo(); else toast(st.t || "Your next free vault is on its way"); };
     vfreePaint(); return r;
@@ -14821,6 +15013,8 @@ function autoWagerAsk() {
       setTimeout(() => { e._keep28 = false; e.remove(); }, 1500); return r; }
     const L = live[side].filter(x => x.isConnected); while (L.length >= 3) { const o = L.shift(); o.classList.add("apgone"); setTimeout(() => o.remove(), 180); }
     e.style.setProperty("--apy", (-L.length * 34) + "px"); e.classList.add("ap28"); L.push(e); live[side] = L;
+    { const ar = A.getBoundingClientRect(), hb = Math.max(0, ...[...A.querySelectorAll(".ahud .abar")].map(b => b.getBoundingClientRect().bottom - ar.top));   // 28.3: never over the health panels
+      const min = hb + 24 + L.length * 34 - 34; if (hb > 0 && (parseFloat(e.style.top) || 0) < min) e.style.top = min + "px"; }
     return r;
   };
 })();
@@ -15010,6 +15204,7 @@ function tlKey(a) {                                                             
 }
 const tlw = (c, w) => '<b class="tk" style="--tk:' + TLC[c] + '">' + w + "</b>";
 function tlReady() { return [document.querySelector("#arena .ault28"), document.querySelector(".abar.l .aultrdy"), document.querySelector("#arena .aultrdy:not(.opp)")].find(e => tlVis(e) && e.getBoundingClientRect().width < innerWidth * 0.8) || null; }
+function tlBackTo(r) { const d = (r.exs != null ? r.exs : r.ex) - r.px; return Math.abs(d) > 0.05 && Math.sign(d) !== r.face[0]; }   // Update 28.3: your back is to the opponent
 const TL_LESSONS = [
   { k: "hp", title: "Health", info: 8, focus: () => [$("ahpb0")],
     t: () => "This is your " + tlw("hp", "Health") + ". Every hit lowers it. At <b>zero</b> you're knocked out and lose the fight." },
@@ -15028,8 +15223,9 @@ const TL_LESSONS = [
     t: () => "Attacks and jumps use " + tlw("stm", "Stamina") + ", the <b style=\"color:" + TLC.stm + "\">green bar</b>. Use it up, then pause: it refills by itself.",
     ok: (r, s) => s.low && r.stm[0] >= 90 },
   { k: "sh", title: "Shield", focus: () => [tlCtl("defend")],
-    t: () => "<b>Hold</b> " + tlKey("defend") + " for a second to raise your " + tlw("sh", "Shield") + ". Holding drains it; letting go recharges it.",
-    ok: (r, s) => s.blk >= 0.8 },
+    t: (r) => r.blk && tlBackTo(r) ? "<b>Turn around!</b> Your " + tlw("sh", "Shield") + " only covers your <b>front</b>. Push toward your opponent to face them."   // Update 28.3: directional shields
+      : "<b>Hold</b> " + tlKey("defend") + " to raise your " + tlw("sh", "Shield") + ". It only blocks hits from the <b>front</b>, so face your opponent. Holding drains it.",
+    ok: (r, s) => s.blk >= 0.8 && !tlBackTo(r) },
   { k: "menu", title: "Menu", focus: (r, s) => [s.pz ? document.querySelector('#apause [data-p="resume"]') : $("amenu")], menu: true,
     t: (r, s) => s.pz ? "This is the " + tlw("menu", "Menu") + ": Sound settings and Controls are here. Press " + tlw("menu", "Resume") + " to get back to the fight."
       : (tlTouch() ? "Tap " + tlKey("menu") : "Press " + tlKey("menu")) + " to open the " + tlw("menu", "Menu") + ". The fight waits while it's open.",
@@ -15060,7 +15256,7 @@ function tlObstacles(run, A, focus) {
   const cv = $("a3d"); if (run && run.v && H3D.project && cv) { const cr = tlRect(cv, A);
     for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a) continue; const ps = run.psize || 1, x = i ? run.exs : run.px, top = (a.size || 1) + (F_JUMPH * ps) * 0.5 + 0.08;   // the head, plus half a jump of room
       const g = H3D.project(run.v, x, 0, 0), h = H3D.project(run.v, x, top, 0), s = H3D.project(run.v, x + (a.size || 1) * 0.42, 0, 0); if (!g || !h || !s) continue;
-      const hw = Math.abs(s.x - g.x) + 10; out.push({ l: cr.l + g.x - hw, r: cr.l + g.x + hw, t: cr.t + h.y - 8, b: cr.t + g.y + 2, fighter: true }); } }
+      const hw = Math.abs(s.x - g.x) + 10; out.push({ l: cr.l + g.x - hw, r: cr.l + g.x + hw, t: cr.t + h.y - 8, b: cr.t + g.y + 8, fighter: true }); } }
   return out;
 }
 function tlPlace(run, card, focus) {
@@ -15071,13 +15267,18 @@ function tlPlace(run, card, focus) {
     for (const o of obs) { const m = o.fighter ? 4 : 8, a = tlArea(p, { l: o.l - m, t: o.t - m, r: o.r + m, b: o.b + m }); if (a > 0) { bad += a * (o.fighter ? 1 : 3); if (o.must) must = true; } }
     return must ? bad + 1e9 : bad; };
   let best = null;
-  const tryAt = (cols) => { for (const w of widths) { card.style.width = w + "px"; const h = card.offsetHeight;
+  const ftop = Math.min(H, ...obs.filter(o => o.fighter).map(o => o.t));                          // the top of the fighters' space (heads + jump room)
+  const tryAt = (cols, above) => { for (const w of widths) { card.style.width = w + "px"; const h = card.offsetHeight;
       for (const col of cols) { const l = col === "c" ? (W - w) / 2 : col === "l" ? 12 : W - w - 12;
-        for (let t = 8; t + h <= H - 6; t += 10) { const bad = test(l, t, w, h); if (!best || bad < best.bad || (bad === best.bad && false)) best = { l, t, w, h, bad }; if (bad === 0) return true; } } }
+        for (let t = 8; t + h <= H - 6; t += 10) { if (above && t + h > ftop) break; const bad = test(l, t, w, h); if (!best || bad < best.bad) best = { l, t, w, h, bad, short: card.classList.contains("tlshort") }; if (bad === 0) return true; } } }
     return false; };
-  if (!tryAt(["c"])) tryAt(["l", "r"]);                                                          // the top middle (widest that fits) first, then a side
-  if (best && best.bad > 0 && !card.classList.contains("tlshort")) { const full = best; card.classList.add("tlshort"); best = null;   // no clean spot for the full card: the compact one
-    if (!tryAt(["c"])) tryAt(["l", "r"]); if (!best || best.bad >= full.bad) { card.classList.remove("tlshort"); best = full; } }
+  // 28.3: one place whenever possible: above the fighters in the middle (full card, then the compact one), only then anywhere else
+  const short0 = card.classList.contains("tlshort");
+  let ok = tryAt(["c"], true);
+  if (!ok && !short0) { card.classList.add("tlshort"); ok = tryAt(["c"], true); if (!ok) card.classList.remove("tlshort"); }
+  if (!ok) ok = tryAt(["c"]) || tryAt(["l", "r"]);
+  if (!ok && !short0) { card.classList.add("tlshort"); ok = tryAt(["c"]) || tryAt(["l", "r"]); }
+  if (best) card.classList.toggle("tlshort", !!best.short);
   if (!best) return;
   card.style.width = best.w + "px";
   const prev = card._at; if (!prev || Math.abs(prev.l - best.l) > 3 || Math.abs(prev.t - best.t) > 3 || prev.w !== best.w) { card.style.left = best.l + "px"; card.style.top = best.t + "px"; card._at = best; }
@@ -15092,11 +15293,13 @@ function tlRings(run, rings, card, focus, col) {
   const ar = rings.querySelector(".tlarrow"); if (!ar || !list.length) return;
   const t = tlRect(list[0], A), c = card._at && !A.classList.contains("tlmenu") ? { l: card._at.l, t: card._at.t, r: card._at.l + card._at.w, b: card._at.t + card._at.h } : null;
   const tx = (t.l + t.r) / 2, ty = (t.t + t.b) / 2, W = A.clientWidth, H = A.clientHeight;
-  const sides = { down: [0, tx, t.t - 30], up: [180, tx, t.b + 30], right: [-90, t.l - 30, ty], left: [90, t.r + 30, ty] };   // [angle, x, y]: "down" = arrow above the target pointing down
+  const pan = list[0].closest && list[0].closest(".ahud .abar"), P = pan && pan !== list[0] ? tlRect(pan, A) : t;   // 28.3: a bar inside a HUD panel: the arrow stays outside the panel (never on its names or numbers)
+  const sides = { down: [0, tx, P.t - 36], up: [180, tx, P.b + 36], right: [-90, P.l - 36, ty], left: [90, P.r + 36, ty] };   // (28.3: the bigger arrow)   // [angle, x, y]: "down" = arrow above the target pointing down
   let pref = c ? (c.b <= t.t ? ["down", "right", "left", "up"] : c.t >= t.b ? ["up", "right", "left", "down"] : c.r <= t.l ? ["right", "down", "up", "left"] : ["left", "down", "up", "right"]) : (t.t > H / 2 ? ["down", "right", "left", "up"] : ["up", "right", "left", "down"]);
-  const obs = [...A.querySelectorAll(".ahud .abar, #avs, #amenu, #khud .kh, #pad .pb, #joy, .ault28, #apause.open .apcard")].filter(tlVis).filter(e => !list.some(t => e === t || e.contains(t) || t.contains(e))).map(e => tlRect(e, A));   // (its own panel does not count)
+  const obs = [...A.querySelectorAll(".ahud .abar, #avs, #amenu, #khud .kh, #pad .pb, #joy, .ault28, #apause.open .apcard")].filter(tlVis).filter(e => !list.some(t => e === t || e.contains(t) || t.contains(e))).map(e => tlRect(e, A));
+  if (pan && pan !== list[0]) obs.push(P);                                                     // (and never back inside that panel)   // (its own panel does not count)
   if (c) obs.push(c);
-  const clear = k => { const [, x, y] = sides[k], b = { l: x - 20, t: y - 20, r: x + 20, b: y + 20 }; return x > 18 && x < W - 18 && y > 18 && y < H - 18 && !obs.some(o => tlHit(b, o, 2)); };
+  const clear = k => { const [, x, y] = sides[k], b = { l: x - 27, t: y - 27, r: x + 27, b: y + 27 }; return x > 26 && x < W - 26 && y > 26 && y < H - 26 && !obs.some(o => tlHit(b, o, 2)); };
   const pick = pref.find(clear); ar.style.display = pick ? "" : "none"; if (!pick) return;       // nowhere clear (e.g. a tight cluster of buttons): the pulsing ring alone marks it
   let [ang, ax, ay] = sides[pick];
   ar.style.left = ax + "px"; ar.style.top = ay + "px"; ar.style.setProperty("--ang", ang + "deg");
@@ -15135,7 +15338,7 @@ function tlStart(run, o) {
     if (run.live && !s.wait && s.i < L.length) {
       if (st.ult && !s.ultOn) { s.ultOn = true; run.pr.ul[0] = 4; run.ul[0] = 4; }              // the meter visibly charges for a few seconds, then it's ready
       if (!st.info && st.help && !s.helpOn && (s.el || 0) > st.help) s.helpOn = true;
-      if (!paused) { s.blk = run.blk ? s.blk + dt : 0; if (run.stm[0] < 50) s.low = true;
+      if (!paused) { s.blk = run.blk && !tlBackTo(run) ? s.blk + dt : 0; if (run.stm[0] < 50) s.low = true;
         const jt = run.jt > 0; if (jt && !s.jt) s.jumps++; s.jt = jt;
         const side = Math.sign(run.px - run.exs); if (side && s.side0 && side !== s.side0) s.sideSwap = true; if (side) s.side0 = s.side0 || side; }
       if (menuLesson && PZ.open) s.pz = true;
@@ -15233,6 +15436,565 @@ spotOn = (function (_so) { return function (sel, o) {
     requestAnimationFrame(step); };
   step();
 }; })(spotOn);
+
+/* =====================================================================================
+   UPDATE 28.3 - PHASE 1: WEBSITE STRUCTURE
+   Top bar: HOME | MY VAULT | HEROES | BATTLES | SHOP (My Vault is one direct button; Sell left the bar; Prizes & Odds is in Shop).
+   Home: Recent Pulls and Top 5 are gone (the live pull banners replace them).
+   My Vault: a checkbox on every item card, a selection bar (count, value, Sell / Trade / Clear), quantities for copies, the page
+   updates in place after a sale (no reload, no 3D reload), a Collection section that folds and remembers, clearer rarity filters.
+   ===================================================================================== */
+
+/* ---------- 1. the top bar ---------- */
+(function () {
+  const v = $("navvaults");
+  if (v) v.onclick = () => { try { closeNav(); closeMenus(); } catch (e) {} siteGo("myvault"); };
+  const _mn = markNav; markNav = function (id) {
+    _mn.apply(this, arguments);
+    const b = $("navvaults"); if (!b) return;
+    const mine = id === "result" && typeof CUR !== "undefined" && CUR && typeof acctIsMine === "function" && acctIsMine(CUR);
+    b.classList.toggle("on", !!(mine || id === "tradeup"));   // your own vault (and Item Trade Up, which belongs to it; "mine" is the Profile page); the prize list is under Shop now
+    const sh = $("navshop"); if (sh && id === "catalog") sh.classList.add("on");
+  };
+})();
+
+/* ---------- 2. Home: no Recent Pulls, no Top 5 (CSS hides the boards); the quick "Sell" link goes to My Vault, where selling is now ---------- */
+(function () { const _gp = gatePaint; gatePaint = function () { const r = _gp.apply(this, arguments); const s = $("gasell");
+  if (s) { s.innerHTML = "&#128274; My Vault"; s.onclick = () => siteGo("myvault"); } return r; }; dashPaint = gatePaint; try { gatePaint(); } catch (e) {} })();
+
+/* ---------- 3-4. My Vault: pick items, then sell or trade them ---------- */
+const VSEL = { pick: {}, busy: false };
+function vselMine() { const R = $("result"); return !!(ME && typeof CUR !== "undefined" && CUR && R && !R.classList.contains("hidden") && R.classList.contains("mine26")); }
+function vselRows() { return typeof CUR !== "undefined" && CUR ? rowsOf(CUR) : []; }
+function vselTotals() {
+  const rows = vselRows(); let n = 0, v = 0;
+  for (const [name, q] of Object.entries(VSEL.pick)) { const r = rows.find(x => x.n === name); if (!r || q < 1) continue; const k = Math.min(q, r.c); n += k; v += sellValueOf(r, k); }
+  return { n, v, kinds: Object.keys(VSEL.pick).length };
+}
+function vselClean() {                                                                       // picks that are no longer in the vault (sold, traded) go away
+  const rows = vselRows();
+  for (const n of Object.keys(VSEL.pick)) { const r = rows.find(x => x.n === n); if (!r) delete VSEL.pick[n]; else VSEL.pick[n] = Math.max(1, Math.min(r.c, VSEL.pick[n])); }
+}
+function vselToggle(n) { if (VSEL.busy) return; if (VSEL.pick[n]) delete VSEL.pick[n]; else VSEL.pick[n] = 1; vselDecorate(); }
+function vselQty(n, d) { if (VSEL.busy) return; const r = vselRows().find(x => x.n === n); if (!r) return; VSEL.pick[n] = Math.max(1, Math.min(r.c, (VSEL.pick[n] || 1) + d)); vselDecorate(); }
+function vselDecorate() {
+  const g = $("grid"); if (!g) return;
+  const mine = vselMine(); g.classList.toggle("vsel", mine);
+  if (mine) vselClean(); else VSEL.pick = {};
+  const rows = vselRows();
+  g.querySelectorAll(".card").forEach(c => {
+    const nm = c.querySelector(".iname"), n = nm ? nm.textContent : ""; if (!n) return; c.dataset.n = n;
+    let box = c.querySelector(".isel"), st = c.querySelector(".iselq");
+    const r = rows.find(x => x.n === n);
+    if (!mine || !r) { if (box) box.remove(); if (st) st.remove(); c.classList.remove("picked"); return; }
+    if (!box) {
+      box = document.createElement("span"); box.className = "isel"; box.setAttribute("role", "checkbox"); box.tabIndex = 0; box.setAttribute("aria-label", "Select " + n);
+      box.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6L15.5 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const hit = e => { e.stopPropagation(); e.preventDefault(); vselToggle(n); };
+      box.addEventListener("click", hit);
+      box.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") hit(e); });
+      c.prepend(box);
+    }
+    const q = VSEL.pick[n] || 0;
+    box.setAttribute("aria-checked", q ? "true" : "false"); c.classList.toggle("picked", !!q);
+    if (q && r.c > 1) {
+      if (!st) { st = document.createElement("span"); st.className = "iselq";
+        st.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); const d = e.target.closest("[data-d]"); if (d) vselQty(n, +d.dataset.d); });
+        st.addEventListener("keydown", e => { const d = e.target.closest("[data-d]"); if (d && (e.key === "Enter" || e.key === " ")) { e.stopPropagation(); e.preventDefault(); vselQty(n, +d.dataset.d); } });
+        c.appendChild(st); }
+      st.innerHTML = '<b data-d="-1" role="button" tabindex="0" aria-label="One fewer ' + esc(n) + '">&minus;</b><span>' + q + " of " + r.c + '</span><b data-d="1" role="button" tabindex="0" aria-label="One more ' + esc(n) + '">+</b>';
+    } else if (st) st.remove();
+  });
+  vselBar();
+}
+function vselBar() {
+  let bar = $("vselbar");
+  const t = vselTotals(), show = vselMine() && t.n > 0 && !$("result").classList.contains("vh");
+  if (!bar) { bar = document.createElement("div"); bar.id = "vselbar"; bar.className = "vselbar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Selected items"); document.body.appendChild(bar); }
+  document.body.classList.toggle("vselon", show);
+  bar.classList.toggle("on", show);
+  if (!show) return;
+  const key = t.n + "|" + t.v + "|" + VSEL.busy; if (bar.dataset.k === key) return; bar.dataset.k = key;
+  bar.innerHTML = '<div class="vsbsum"><b>' + t.n + " item" + (t.n === 1 ? "" : "s") + ' selected</b><span>&middot; &#128167; ' + fmt(t.v) + " Tydraters</span></div>" +
+    '<div class="vsbbtns"><button type="button" class="btn-gold vsbsell"' + (VSEL.busy ? " disabled" : "") + '>Sell selected</button>' +
+    '<button type="button" class="btn-ghost vsbtrade"' + (VSEL.busy ? " disabled" : "") + '>&#8644; Trade selected</button>' +
+    '<button type="button" class="linkbtn vsbclear"' + (VSEL.busy ? " disabled" : "") + ">Clear</button></div>";
+  bar.querySelector(".vsbsell").onclick = vselSell;
+  bar.querySelector(".vsbtrade").onclick = vselTrade;
+  bar.querySelector(".vsbclear").onclick = () => { VSEL.pick = {}; vselDecorate(); };
+}
+// after a sale: the page changes in place (cards, counts, value, collection, chips) without reloading anything
+function vselPatch() {
+  if (typeof CUR === "undefined" || !CUR) return;
+  const { items, cnt, total } = statsOf(CUR), g = $("grid");
+  if (g) g.querySelectorAll(".card").forEach(c => {
+    const n = c.dataset.n; if (!n) return; const r = items.find(x => x.n === n);
+    if (!r) { c.remove(); return; }
+    let q = c.querySelector(".qty"); if (r.c > 1) { if (!q) { q = document.createElement("div"); q.className = "qty"; c.insertBefore(q, c.querySelector(".isel") ? c.querySelector(".isel").nextSibling : c.firstChild); } q.textContent = "x" + r.c; } else if (q) q.remove();
+    const pr = c.querySelector(".price"); if (pr) { const worn = (r.w || []).length;
+      pr.innerHTML = "Sells for " + fmt(sellValueOf(r, 1)) + " Tydraters" + (r.c > 1 ? "<small>" + fmt(rowValue(r)) + " for all " + r.c + "</small>" : "") +
+        (worn ? '<small class="worn">\ud83d\udd01 ' + (worn === r.c ? (r.c > 1 ? "All traded" : "Traded") : worn + " traded") + " \u00b7 worth less</small>" : ""); }
+  });
+  $("chips").querySelectorAll("button.chip[data-t]").forEach(b => { const k = b.dataset.t, x = b.querySelector("b"); if (x && k in cnt) x.textContent = cnt[k]; });
+  const nItems = items.reduce((a, it) => a + (it.c || 1), 0), sm = document.querySelector("#vswitch .vsi small"); if (sm) sm.textContent = fmt(nItems) + " item" + (nItems === 1 ? "" : "s");
+  const iv = document.querySelector("#vvalue .vbal:not(.sp) b"); if (iv) iv.innerHTML = "&#128142; " + fmt(total);
+  const sp = $("vspend"); if (sp && typeof HWAL !== "undefined") sp.textContent = hNum(HWAL);
+  try { colPaint(CUR); } catch (e) {}
+  if (g && !items.length) { try { openVault(CUR, false); } catch (e) {} return; }              // the last item went: the normal "empty vault" page
+  if (typeof FILTER !== "undefined") try { setFilter(FILTER); } catch (e) {}
+  try { rank(); } catch (e) {}
+  vselDecorate();
+}
+async function vselSell() {
+  if (VSEL.busy || !vselMine()) return;
+  vselClean(); const rows = vselRows(), list = Object.entries(VSEL.pick).map(([n, q]) => ({ n, q, r: rows.find(x => x.n === n) })).filter(x => x.r && x.q > 0);
+  if (!list.length) return;
+  const t = vselTotals();
+  const ok = await askBox({ title: "Sell for \uD83D\uDCA7 " + fmt(t.v) + "?", yes: "Yes, sell", no: "Cancel",
+    html: '<ul class="sllist">' + list.map(x => "<li>" + (x.q > 1 ? x.q + " \u00d7 " : "") + esc(x.n) + "<span>" + fmt(sellValueOf(x.r, Math.min(x.q, x.r.c))) + "</span></li>").join("") +
+      '</ul><div class="sltotal">Total <b>\uD83D\uDCA7 ' + fmt(t.v) + " Tydraters</b></div><small>This can't be undone.</small>" });
+  if (!ok) return;
+  VSEL.busy = true; vselBar();
+  let paid = 0, pending = 0; const msgs = [];
+  try {
+    for (const x of list) {
+      const qty = Math.min(x.q, x.r.c);
+      let data = null, error = null;
+      try { ({ data, error } = await sb.rpc("sell_item", { p_item: x.n, p_qty: qty })); } catch (e) { error = e; }
+      if (error || !data || !data.ok) { msgs.push(x.n + ": " + (error ? nice(error) : (data && data.reason) || "couldn't sell")); continue; }   // the item stays
+      // the server has the sale: it leaves the vault on this page now
+      let left = qty; CUR.items = (CUR.items || []).map(e => { if (e[0] === x.n && left > 0) { const take = Math.min(left, e[2] || 1); left -= take; return [e[0], e[1], (e[2] || 1) - take, e[3]].slice(0, e.length); } return e; }).filter(e => e[2] === undefined || e[2] > 0);
+      delete VSEL.pick[x.n];
+      if (data.instant && typeof data.wallet === "number") { HWAL = data.wallet; paid += data.value; } else pending += data.value;
+      try { const h = $("hwal"); if (h) h.textContent = hNum(HWAL); } catch (e) {}
+      vselPatch();
+    }
+  } finally { VSEL.busy = false; vselBar(); vselDecorate(); }
+  if (pending) {                                                                            // a vault the vault program keeps: it pays within a few seconds
+    let tries = 0; const chk = async () => { tries++; try { await heroLoad(true); } catch (e) {} const sp = $("vspend"); if (sp) sp.textContent = hNum(HWAL); if (tries < 4) setTimeout(chk, 5000); };
+    setTimeout(chk, 4000);
+  }
+  if (paid || pending) (typeof saleNotice === "function" ? saleNotice : buyBanner)("\uD83D\uDCA7 +" + fmt(paid + pending) + " Tydraters",
+    msgs.length ? "Some couldn't be sold: " + msgs.join("; ") : pending && !paid ? "Sold. The Tydraters arrive in a few seconds." : "Sold. They're in your balance.");
+  else if (msgs.length) toast(msgs.join("; "), true);
+}
+// Trade selected: pick who to trade with (any vault on the site), then the usual trade window opens with these items already in "You give"
+function vselTrade() {
+  if (VSEL.busy || !vselMine()) return;
+  if (!ME.linked && !ME.tiktok_key) { toast("Link your TikTok first so we know which vault is yours"); return openLink(true); }
+  const pre = Object.assign({}, VSEL.pick);
+  const w = document.createElement("div"); w.className = "askwrap open vtpick"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Trade with");
+  w.innerHTML = '<div class="askbox"><button type="button" class="mclose" aria-label="Close">&times;</button><h3>&#8644; Trade with&hellip;</h3>' +
+    '<p class="vtpsub">' + vselTotals().n + " item" + (vselTotals().n === 1 ? "" : "s") + " ready to offer. Who do you want to trade with?</p>" +
+    '<input type="search" class="vtpq" placeholder="&#128269; Type a player or TikTok name" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Player name">' +
+    '<div class="vtplist" role="listbox"></div></div>';
+  document.body.appendChild(w);
+  const q = w.querySelector(".vtpq"), L = w.querySelector(".vtplist"), close = () => w.remove();
+  w.querySelector(".mclose").onclick = close; w.addEventListener("click", e => { if (e.target === w) close(); });
+  const draw = () => {
+    const list = navMatches(q.value).filter(p => !acctIsMine(p));
+    L.innerHTML = q.value.trim().replace(/^@/, "").length < 2 ? '<div class="vtpnote">Type at least 2 letters</div>' : list.length ? list.map((p, i) => '<button type="button" role="option" data-i="' + i + '">@' + esc(p.name) + "</button>").join("") : '<div class="vtpnote">No one found by that name</div>';
+    L.querySelectorAll("button").forEach(b => b.onclick = () => { const p = list[+b.dataset.i], o = vaultOwner(p);
+      if (!o) return toast("@" + p.name + " doesn't have a website account yet, so they can't trade", true);
+      close(); openTrade(o, pre); });
+  };
+  q.oninput = draw; draw(); setTimeout(() => { try { q.focus(); } catch (e) {} }, 50);
+  q.onkeydown = e => { if (e.key === "Escape") close(); if (e.key === "Enter") { const b = L.querySelector("button"); if (b) b.click(); } };
+}
+// every time My Vault is drawn (or the items / heroes view changes), the checkboxes and the bar follow
+(function () {
+  const _ov = openVault; openVault = function () { const r = _ov.apply(this, arguments); setTimeout(vselDecorate, 0); setTimeout(vselDecorate, 400); return r; };
+  const R = $("result"); if (R) new MutationObserver(() => vselBar()).observe(R, { attributes: true, attributeFilter: ["class"] });
+  const _mn = markNav; markNav = function (id) { const r = _mn.apply(this, arguments); setTimeout(vselBar, 0); return r; };
+})();
+// the Sell Items button under Vault Items goes: selling starts from the checkboxes now (Item Trade Up stays)
+(function () { const tidy = () => { const c = $("vctx"); if (!c) return; const s = c.querySelector('[data-q="sellitems"]');
+  if (s) s.outerHTML = '<span class="vselhint">&#9745;&#65039; Tick items to sell or trade them</span>'; };
+  const R = $("result"); if (R) new MutationObserver(tidy).observe(R, { childList: true, subtree: true }); tidy(); })();
+
+/* ---------- 5. Collection: folds away, remembers, shows the % when folded ---------- */
+function colPaint(p) {
+  const col = $("collect"); if (!col || !p) return;
+  const items = rowsOf(p), allN = {}, have = {}; TIER_KEYS.forEach(k => { allN[k] = 0; have[k] = 0; });
+  Object.keys(ITEMS).concat([CUP]).forEach(n => allN[tierOf(n)]++); items.forEach(it => have[it.t]++);
+  const tot = TIER_KEYS.reduce((a, k) => a + have[k], 0), totAll = TIER_KEYS.reduce((a, k) => a + allN[k], 0), pct = totAll ? Math.round(100 * tot / totAll) : 0;
+  col.innerHTML = '<button type="button" class="ctitle col283" aria-expanded="' + (!col.classList.contains("fold")) + '"><b>COLLECTION</b><span class="cpct283">' + pct + '%</span><span class="cn283">' + tot + " of " + totAll + " gifts found</span>" +
+    '<i class="cfold" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>' +
+    '<div class="cbody"><div class="cpct"><i style="width:' + pct + '%"></i></div>' + TIER_KEYS.map(k => '<div class="crow t-' + k + '"><span class="cl">' + TIER_LABEL[k] + '</span><span class="cbar"><i style="width:' + (allN[k] ? Math.round(100 * have[k] / allN[k]) : 0) + '%"></i></span><span class="cn">' + have[k] + " / " + allN[k] + "</span></div>").join("") + '<button type="button" class="linkbtn cundis" onclick="openCatalog(true)">See every gift, found and undiscovered &rarr;</button></div>';
+}
+function colFolded() { try { return localStorage.getItem("tyd_colfold") !== "0"; } catch (e) { return true; } }    // folded unless you opened it
+(function () {
+  const col = $("collect"); if (!col) return;
+  col.addEventListener("click", e => { if (!e.target.closest(".ctitle")) return;
+    setTimeout(() => { const f = col.classList.contains("fold"); try { localStorage.setItem("tyd_colfold", f ? "1" : "0"); } catch (er) {} const b = col.querySelector(".ctitle"); if (b) b.setAttribute("aria-expanded", String(!f)); }, 0); });
+  const _ov = openVault; openVault = function (p) { const r = _ov.apply(this, arguments);
+    try { col.classList.toggle("fold", colFolded()); colPaint(p); } catch (e) {} return r; };
+})();
+
+/* ---------- 6. rarity filters: one look everywhere, with an obvious "All" ---------- */
+// My Vault and the prize list: an "All" chip first
+(function () {
+  const addAll = (box, isOn, pick) => { if (!box || box.querySelector(".chip.allr")) return; const b = document.createElement("button"); b.type = "button"; b.className = "chip allr"; b.innerHTML = "All";
+    b.onclick = () => pick(); box.prepend(b); };
+  const _sf = setFilter; setFilter = function (t) { const r = _sf.apply(this, arguments); const c = $("chips"); addAll(c, null, () => setFilter(null)); const a = c && c.querySelector(".chip.allr"); if (a) { a.classList.toggle("on", !t); a.setAttribute("aria-pressed", String(!t)); } return r; };
+  const _sc = setCFilter; setCFilter = function (t) { const r = _sc.apply(this, arguments); const c = $("cchips"); addAll(c, null, () => setCFilter(null)); const a = c && c.querySelector(".chip.allr"); if (a) { a.classList.toggle("on", !t); a.setAttribute("aria-pressed", String(!t)); } return r; };
+})();
+// pages that use a drop-down for rarity get the same chip row (the drop-down still does the filtering underneath)
+const RCH = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];
+function rarChips(sel) {
+  if (!sel || sel.dataset.chips) return; sel.dataset.chips = "1";
+  const row = document.createElement("div"); row.className = "rchips283"; row.setAttribute("role", "group"); row.setAttribute("aria-label", "Rarity");
+  const paint = () => { row.innerHTML = [...sel.options].map(o => '<button type="button" class="chip ' + (o.value === "all" ? "allr" : o.value) + (sel.value === o.value ? " on" : "") + '" data-v="' + o.value + '" aria-pressed="' + (sel.value === o.value) + '">' + (o.value === "all" ? "All" : esc(o.textContent)) + "</button>").join("");
+    row.querySelectorAll("button").forEach(b => b.onclick = () => { sel.value = b.dataset.v; sel.dispatchEvent(new Event("change", { bubbles: true })); paint(); }); };
+  sel.addEventListener("change", paint); paint();
+  sel.classList.add("rsel283"); sel.before(row);
+}
+(function () {
+  const scan = () => { if (document.querySelector(".arena.open")) return; document.querySelectorAll("#mhrar, select.vhr").forEach(rarChips); };   // (never during a fight)
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); scan();
+})();
+
+/* =====================================================================================
+   UPDATE 28.3 - PHASE 2: FREE VAULTS EVERY 2 HOURS (UP TO 36) AND LIVE PULL BANNERS
+   ===================================================================================== */
+/* ---------- 7. the free vault panel in My Vault ---------- */
+FREE_MS = 2 * 3600e3;                                                                        // (the server is the clock; this is only the page's fallback)
+function hms(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); }
+function fvState() {
+  const fv = typeof FV !== "undefined" ? FV : null; if (!fv) return null;
+  const left = fv.nextAt ? fv.nextAt - Date.now() : null;
+  return { ready: fv.ready || 0, cap: fv.cap || 36, full: !!fv.full || (fv.ready || 0) >= (fv.cap || 36), left };
+}
+function fvPanel() {
+  const R = $("result"); if (!R || !R.classList.contains("mine26")) return;
+  let box = $("fv283");
+  if (!box) { box = document.createElement("section"); box.id = "fv283"; box.className = "fv283"; box.setAttribute("aria-label", "Free vaults"); const after = $("vvalue"); if (after) after.after(box); else return; }
+  const st = fvState();
+  if (!st) { box.innerHTML = '<div class="fvl"><b>Free vaults</b><span>One every 2 hours, up to 36 waiting</span></div>'; box.className = "fv283"; return; }
+  const key = [st.ready, st.cap, st.full, st.left == null ? "x" : hms(st.left)].join("|"); if (box.dataset.k === key) return; box.dataset.k = key;
+  box.className = "fv283" + (st.ready > 0 ? " ready" : "") + (st.full ? " full" : "");
+  box.innerHTML = st.full
+    ? '<div class="fvl"><b class="fvbig">' + st.ready + "/" + st.cap + ' FREE VAULTS &mdash; MAX CAPACITY</b><span>Open a free vault to restart your timer.</span></div>'
+    : '<div class="fvl"><b class="fvbig">Available Free Vaults: <em>' + st.ready + "/" + st.cap + "</em></b><span>Next Free Vault In: <b class=\"fvclock\">" + (st.left == null ? "--:--:--" : hms(st.left)) + "</b></span></div>";
+  box.innerHTML += '<button type="button" class="fvopen' + (st.ready > 0 ? " btn-gold" : " btn-ghost") + '"' + (st.ready > 0 ? "" : " disabled") + ">&#127873; OPEN FREE VAULT</button>";
+  const b = box.querySelector(".fvopen"); b.onclick = () => fvOpenOne(b);
+}
+async function fvOpenOne(btn) {
+  const st = fvState(); if (!st || st.ready < 1) return toast("Your next free vault is on its way");
+  if (btn) btn.disabled = true;
+  try { await openSiteVault("daily"); } finally { if (btn) btn.disabled = false; }           // one free vault, opened right here (the server counts it down)
+}
+// the old "Free Vault" button at the top of My Vault becomes this panel; bought vaults keep their own "Open now" button
+(function () {
+  const tidy = () => { const f = $("vofree"); if (f) f.remove(); fvPanel(); };
+  const _ro = renderOwner; renderOwner = function () { const r = _ro.apply(this, arguments); setTimeout(tidy, 0); return r; };
+  const R = $("result"); if (R) new MutationObserver(() => { if ($("vofree")) tidy(); }).observe(R, { childList: true, subtree: true });
+  setInterval(() => { if ($("fv283") && !$("result").classList.contains("hidden")) fvPanel(); }, 1000);
+  // after any opening, the numbers come straight from the server again
+  const _os = openSiteVault; openSiteVault = async function () { const r = await _os.apply(this, arguments); try { await loadClaimState(); refreshDailyCards(); fvPanel(); } catch (e) {} return r; };
+})();
+// Home's Open Vaults and the Free Vault links open ONE free vault at a time too (they used to claim the whole stack first)
+(function () {
+  const _gp = gatePaint; gatePaint = function () { const r = _gp.apply(this, arguments), b = $("gavault"); if (!b) return r;
+    const old = b.onclick; b.onclick = e => { const st = fvState(); if (st && st.ready > 0) return openSiteVault("daily"); return old && old.call(b, e); }; return r; };
+  dashPaint = gatePaint; try { gatePaint(); } catch (e) {}
+  freeVaultGo = function () { if (!ME) return needSignIn("Sign in to collect a free vault every 2 hours"); siteGo("myvault"); };
+  const _gs = gateStatus; gateStatus = function () { const r = _gs.apply(this, arguments); if (r && r.t === "Free vault every 8 hours") r.t = "Free vault every 2 hours"; return r; };
+})();
+
+/* ---------- 8. live pull banners (purchases are no longer announced) ---------- */
+paInit = async function () { PA.started = true; };                                          // the old "just purchased" banners: off for good
+PA.on = false; PA.started = true;
+const PF = { last: 0, q: [], busy: false, seen: new Set(), started: false, dead: false };
+async function pfInit() {
+  if (!sb || PF.started) return; PF.started = true;
+  try { const { data, error } = await sb.from("pull_feed").select("id").order("id", { ascending: false }).limit(1);
+    if (error) { PF.dead = true; return; } PF.last = data && data[0] ? data[0].id : 0; } catch (e) { PF.dead = true; return; }   // (the 28.3 database part isn't installed yet)
+  try { sb.channel("pullfeed").on("postgres_changes", { event: "INSERT", schema: "public", table: "pull_feed" }, pl => pfGot(pl.new)).subscribe(); } catch (e) {}
+  setInterval(pfPoll, 45000);                                                                 // a light back-up if the live connection drops (only while the tab is open)
+}
+async function pfPoll() {
+  if (PF.dead || document.visibilityState !== "visible") return;
+  try { const { data } = await sb.from("pull_feed").select("id,username,item,tier,source,created_at").gt("id", PF.last).order("id").limit(5); (data || []).forEach(pfGot); } catch (e) {}
+}
+function pfGot(r) {
+  if (!r || !r.id || PF.seen.has(r.id)) return;                                               // never the same pull twice (live + back-up)
+  PF.seen.add(r.id); if (PF.seen.size > 400) PF.seen = new Set([...PF.seen].slice(-200)); PF.last = Math.max(PF.last, r.id);
+  if (r.source !== "site") return;                                                             // website vault openings only: nothing from TikTok LIVE or the vault program
+  if (ME && r.username && [ME.username, ME.tiktok_name, ME.tiktok_key].some(n => n && String(n).toLowerCase() === String(r.username).toLowerCase())) return;   // your own pull has its own reveal
+  r._at = Date.now(); PF.q.push(r); while (PF.q.length > 4) PF.q.shift();                    // a burst never builds a long backlog: the newest few
+  pfPump();
+}
+function pfBlocked() {                                                                         // never over a battle, the tutorial, a menu, a pop-up or your own vault opening
+  return !!(document.querySelector(".arena.open, #g28, .askwrap.open, #vaultmodal.open, .modal.open, .ndrop.open, .tn-links.open, .menu:not(.hidden), .xpwrap.open")
+    || document.documentElement.classList.contains("g28on") || document.body.classList.contains("touring") || $("buybanner"));
+}
+function pfPump() {
+  if (PF.busy || !PF.q.length) return;
+  if (pfBlocked()) { clearTimeout(PF.t); PF.t = setTimeout(pfPump, 800); return; }
+  const r = PF.q.shift(); if (Date.now() - r._at > 60000) return pfPump();                    // too old to be "live" any more
+  let off = false; try { off = localStorage.getItem("tyd_pa_others") === "0"; } catch (e) {} if (off) return pfPump();
+  PF.busy = true; pfShow(r, () => { PF.busy = false; setTimeout(pfPump, 250); });
+}
+function pfShow(r, done) {
+  const tier = r.tier === "cup" ? "mythic" : (TIER_LABEL[r.tier] ? r.tier : "common"), rl = TIER_LABEL[tier] || tier;
+  let area = $("pf283"); if (!area) { area = document.createElement("div"); area.id = "pf283"; area.className = "pf283"; area.setAttribute("aria-live", "polite"); document.body.appendChild(area); }
+  const nav = $("topnav"); area.style.top = ((nav && nav.getBoundingClientRect().bottom) || 60) + 8 + "px";
+  const box = document.createElement("div"); box.className = "pfbox t-" + tier; box.setAttribute("role", "status");
+  box.innerHTML = '<span class="pfic"><img alt=""></span><span class="pftx"><b>' + esc(r.username) + "</b> pulled " + (/^[aeiou]/i.test(rl) ? "an " : "a ") + '<em>' + esc(rl.toUpperCase()) + "</em> " + esc(r.item) + "!</span>";
+  try { setIcon(box.querySelector("img"), r.item); } catch (e) {}
+  area.appendChild(box); requestAnimationFrame(() => box.classList.add("in"));
+  setTimeout(() => { box.classList.remove("in"); box.classList.add("out"); setTimeout(() => { box.remove(); done(); }, 380); }, 3000);
+}
+(function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); if (sb && !PF.started) setTimeout(pfInit, 1200); return r; }; setTimeout(() => { if (sb && !PF.started) pfInit(); }, 2500); })();
+
+/* =====================================================================================
+   UPDATE 28.3 - PHASE 3: COMBAT TRANSITIONS AND VISUALS
+   ===================================================================================== */
+/* ---------- 12. a new fight starts on a clean screen (every mode: tutorial, Training Grounds, Tyde, Friendly, Wager, Fight Again, rematch)
+   Root cause of the K.O. over the second tutorial fight: the second fight opened in the same arena 2.3 s after the K.O., and opening a fight
+   reset the results card, banner and clock but never removed the K.O. stamp (nor the WINNER badge, combat text, effects, voice lines or the
+   results layout). Now everything that belongs to the previous fight is removed, and its sounds are stopped, before the new one is built. */
+function fightResetAll() {
+  const A = $("arena"); if (!A) return;
+  A.querySelectorAll(".kostamp, #g28ban, .apop, .apops > *, .asplash, #awin28, #avsi, #amatch, #tl282, .tlrings, .ault28.on").forEach(e => { if (e.classList.contains("ault28")) e.classList.remove("on"); else e.remove(); });
+  const c = $("acount"); if (c) { c.className = "acount"; c.textContent = ""; }
+  const b = $("abanner"); if (b) { b.className = "abanner"; b.innerHTML = ""; }
+  A.classList.remove("over", "wincam", "ultready", "res28", "rescenter", "resside", "resport", "shake", "tutpause", "tlhide", "tlmenu", "tlon");
+  ["fit0", "fit1"].forEach(id => { const f = $(id); if (f) { f.classList.remove("guarding", "guard-low", "stunned", "slowed", "burning", "guard"); f.style.removeProperty("--face"); } });
+  try { if (typeof ufxClear === "function") ufxClear(); } catch (e) {}
+  try { if (typeof annStop === "function") annStop(); } catch (e) {}                           // no voice line from the last fight carries into this one
+  try { if (typeof voxStop === "function") voxStop(); } catch (e) {}
+  try { if (PZ.open) pauseToggle(false); } catch (e) {}
+}
+(function () { const _of = openFight; openFight = function () { fightResetAll(); return _of.apply(this, arguments); }; })();
+// a K.O. can only be shown by the fight that is actually over
+(function () { const _ks = koStamp; koStamp = function (run) { if (run && (run.stop || ARENA !== run)) return; return _ks.apply(this, arguments); }; })();
+
+/* ---------- 11. one thing at a time between fights: the opening waits for any announcement first ----------
+   K.O. -> (clear) -> LAST FIGHT OF THE TUTORIAL (alone, long enough to read) -> fade -> the names and VS -> (clear) -> 3 - 2 - 1 -> FIGHT! */
+let FIGHT_PRE = null;                                                                          // an announcement for the next fight to show before its opening
+(function () { const _of = openFight; openFight = function () { const pre = FIGHT_PRE; FIGHT_PRE = null; const r = _of.apply(this, arguments); if (ARENA) ARENA.pre = pre; return r; }; })();
+fightIntro = async function (run, d) {
+  const fw = run.wait, A = $("arena"); heroSound("gull");
+  $("aname0").innerHTML += elTag(d.me.el); $("aname1").innerHTML += elTag(d.opp.el);
+  if (run.pvp) $("aname1").innerHTML += " <small class=\"aun\">" + esc(run.pvp.oppName) + "</small>";
+  A.classList.add("loading"); const t0 = performance.now();
+  await arenaReady(run); if (run.stop) return;
+  A.classList.remove("loading"); run.loadMs = Math.round(performance.now() - t0);
+  try { hudNames(); } catch (e) {}
+  if (run.pre) { await run.pre(run); if (run.stop || ARENA !== run) return; }                // the announcement owns the screen; the opening waits for it
+  introCard(run, d);
+  if (run.pvp) return;
+  await fw(typeof annIntroHold === "function" ? annIntroHold() : 700); if (run.stop) return;
+  { const c = $("avsi"); if (c) { c.classList.add("out"); await fw(340); if (run.stop) return; c.remove(); } }   // the names are fully gone before the numbers arrive
+  for (const n of ["3", "2", "1"]) { fightCount(n); fightSfx("count", "up"); await fw(1000); if (run.stop) return; }
+  introClear();
+  fightCount("FIGHT!", true); fightSfx("fight", "bell");
+  run.live = true; run.dirty = true;
+  run.later(700, () => { const k = $("acount"); if (k) k.className = "acount"; });
+};
+// the tutorial's second fight: the announcement is part of the sequence (no longer a banner on top of the opening)
+function lastFightAnnounce() {
+  return run => new Promise(res => {
+    const A = $("arena"); let b = $("g28ban"); if (b) b.remove();
+    b = document.createElement("div"); b.id = "g28ban"; b.className = "g28ban big"; b.innerHTML = "<b>LAST FIGHT OF THE TUTORIAL!</b><span>You're Epic Bruce. Take on a Legendary Poseidon!</span>";
+    A.appendChild(b); void b.offsetWidth; b.classList.add("show"); try { heroSound("up"); } catch (e) {}
+    run.later(2800, () => { b.classList.remove("show"); run.later(380, () => { b.remove(); res(); }); });
+    setTimeout(() => { if (run.stop || ARENA !== run) res(); }, 4000);
+  });
+}
+(function () {
+  const _gb = gtBanner; gtBanner = function (t) { if (/^LAST FIGHT/.test(t)) return; return _gb.apply(this, arguments); };   // (shown in the sequence instead)
+  const _gf = gtFight; gtFight = async function (n) { if (n === 2) FIGHT_PRE = lastFightAnnounce(); return _gf.apply(this, arguments); };
+  // the end of tutorial fight 1: the K.O. plays out and leaves before anything about fight 2 appears
+  gtEnd = function (run, won) {
+    if (!run || run.over) return; run.over = true; run.live = false; const n = run.guest.n;
+    try { tlClear(); } catch (e) {}
+    try { koStamp(run, false); } catch (e) {} try { ann("ko"); } catch (e) {}
+    setTimeout(() => { if (ARENA === run) try { annResult(run, { won, hp: [run.pr.hp[0]] }); } catch (e) {} }, 1100);
+    setTimeout(() => { if (ARENA === run) koStampOut(); }, 1900);
+    setTimeout(async () => {
+      if (ARENA !== run) return;
+      if (!won) {
+        const again = await askBox({ title: "So close!", html: "Want another go? You can also skip ahead.", yes: "Try again", no: "Skip ahead" });
+        if (again) return gtFight(n);
+        if (n === 1) { gtSave("f2"); return gtFight(2); } run.over = true; closeArena(); return gtXP();
+      }
+      if (n === 1) { gtSave("f2"); return gtFight(2); }
+      closeArena(); gtXP();
+    }, 2400);
+  };
+})();
+
+/* ---------- 13. the shield always faces the way the hero faces (also mid-air and right after a jump-over; the other player's view too) ---------- */
+(function () { const _ff = fightFrame; fightFrame = function (run) { const r = _ff.apply(this, arguments);
+  if (run && !run.stop && ARENA === run) for (let i = 0; i < 2; i++) { const f = run.face && run.face[i]; if (f && run._sf !== undefined && run._sf[i] === f) continue; run._sf = run._sf || []; run._sf[i] = f; const e = $("fit" + i); if (e && f) e.style.setProperty("--face", f); }
+  return r; }; })();
+
+/* ---------- 10. readable names on phones: two lines, the level next to the health numbers; the short name only when the full one can't fit ---------- */
+function hudNames() {
+  const A = $("arena"); if (!A) return;
+  for (let i = 0; i < 2; i++) { const an = $("aname" + i), ann = an && an.querySelector(".ann"), sm = an && an.querySelector(":scope > small:not(.aun)"), hpt = $("ahpt" + i);
+    if (!ann) continue; ann.classList.remove("useshort");
+    if (sm && hpt) hpt.dataset.lv = sm.textContent;
+    if (ann.scrollHeight > ann.clientHeight + 2 || ann.scrollWidth > ann.clientWidth + 2) ann.classList.add("useshort"); }
+}
+addEventListener("resize", () => { if (ARENA && !ARENA.stop) setTimeout(() => { try { hudNames(); } catch (e) {} }, 150); });
+
+/* =====================================================================================
+   UPDATE 28.3 - PHASE 4: THE TUTORIAL ON THE FINAL WEBSITE
+   ===================================================================================== */
+/* ---------- 17. the demonstration pointer: a gold mouse pointer on computers, a gold fingertip on touch screens, a gold focus frame with the
+   controller's confirm button when a controller is in use. It never touches your own pointer, finger or controller (it is a picture that
+   cannot be clicked), it never buys, sells, trades or wagers anything, and it fades out before the explanation appears. ---------- */
+const GC = { el: null, x: null, y: null };
+function gcMode() { try { if (typeof FIN !== "undefined" && FIN.mode === "pad") return "pad"; if (matchMedia("(hover: none), (pointer: coarse)").matches) return "touch"; } catch (e) {} return "mouse"; }
+const gcSleep = ms => new Promise(r => setTimeout(r, ms));
+async function gcDemo(target, act) {
+  const find = () => typeof target === "function" ? target() : typeof target === "string" ? document.querySelector(target) : target;
+  let el = find(); for (let k = 0; !el && k < 15; k++) { await gcSleep(100); el = find(); }      // (the example cards can still be drawing)
+  if (!el) { if (act) await act(); return; }
+  let r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 20) { try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); } await gcSleep(60); r = el.getBoundingClientRect(); }
+  const mode = gcMode(), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let c = GC.el; if (!c || !c.isConnected) { c = document.createElement("div"); c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); GC.el = c; }
+  const glyph = () => { try { return padGlyph(FIN.padKind === "ps" ? "\u2715" : "A"); } catch (e) { return "<b>A</b>"; } };
+  c.className = "gcur " + mode;
+  let blk = $("gcblock"); if (!blk) { blk = document.createElement("div"); blk.id = "gcblock"; blk.setAttribute("aria-hidden", "true"); document.body.appendChild(blk); } blk.hidden = false;   // nothing else can be clicked while it shows the way
+  c.innerHTML = (mode === "mouse" ? '<span class="gcp"><svg viewBox="0 0 32 40"><path d="M3 2l24 22-11 1.6 6.6 12.4-5 2.6-6.6-12.6L3 35z" fill="#ffd24a" stroke="#3b2700" stroke-width="2.2" stroke-linejoin="round"/></svg></span>'
+    : mode === "touch" ? '<span class="gcp"><svg viewBox="0 0 40 48"><path d="M15 4c2.2 0 4 1.8 4 4v13l9.5 1.6c3 .5 5 3.2 4.6 6.2L31.4 40c-.4 2.8-2.8 4.9-5.6 4.9H17c-1.9 0-3.6-.9-4.7-2.4L4.6 31.8c-1.4-1.9-1-4.6.9-6 1.8-1.3 4.3-1.1 5.8.5L11 26V8c0-2.2 1.8-4 4-4z" fill="#ffd24a" stroke="#3b2700" stroke-width="2.2" stroke-linejoin="round"/></svg></span>'
+    : '<span class="gcf"></span><span class="gcg">' + glyph() + "</span>") + '<span class="gcrip"></span>';
+  const sx = GC.x == null ? innerWidth / 2 : GC.x, sy = GC.y == null ? innerHeight * 0.72 : GC.y, tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+  c.style.transition = "none"; c.style.setProperty("--x", sx + "px"); c.style.setProperty("--y", sy + "px");
+  if (mode === "pad") { const f = c.querySelector(".gcf"); f.style.width = r.width + 12 + "px"; f.style.height = r.height + 12 + "px"; }
+  void c.offsetWidth; c.style.transition = ""; c.classList.add("on");
+  await gcSleep(40); c.style.setProperty("--x", tx + "px"); c.style.setProperty("--y", ty + "px");
+  await gcSleep(reduce ? 120 : 760);
+  c.classList.add("click"); await gcSleep(260);                                               // the click / tap / button press, with a golden ripple
+  if (act) await act();
+  await gcSleep(380); c.classList.remove("on", "click"); GC.x = tx; GC.y = ty;
+  await gcSleep(220); blk.hidden = true;
+}
+
+/* ---------- the tutorial vault: example items, example free vaults, checkboxes that select but never sell ---------- */
+(function () {
+  const _vm = vselMine; vselMine = function () { const R = $("result"); return _vm.apply(this, arguments) || !!(R && !R.classList.contains("hidden") && R.classList.contains("g28demo")); };
+  const _vs = vselSell; vselSell = function () { if ($("result").classList.contains("g28demo")) return toast("Tutorial example: nothing is sold in the tutorial."); return _vs.apply(this, arguments); };
+  const _vt = vselTrade; vselTrade = function () { if ($("result").classList.contains("g28demo")) return toast("Tutorial example: nothing is traded in the tutorial."); return _vt.apply(this, arguments); };
+  const _fp = fvPanel; fvPanel = function () {
+    const R = $("result"); if (!R || !R.classList.contains("g28demo")) return _fp.apply(this, arguments);
+    let box = $("fv283"); if (!box) { box = document.createElement("section"); box.id = "fv283"; box.setAttribute("aria-label", "Free vaults (tutorial example)"); const after = $("vvalue"); if (!after) return; after.after(box); }
+    const left = Math.max(0, (FVDEMO.t0 + 6156e3) - Date.now());
+    box.className = "fv283 ready"; box.innerHTML = '<div class="fvl"><b class="fvbig">Available Free Vaults: <em>3/36</em></b><span>Next Free Vault In: <b class="fvclock">' + hms(left) + "</b></span></div>" +
+      '<button type="button" class="fvopen btn-gold" tabindex="-1">&#127873; OPEN FREE VAULT</button>';
+  };
+})();
+const FVDEMO = { t0: Date.now() };
+(function () { const _gd = gtDemoVault; gtDemoVault = function () { const p = _gd.apply(this, arguments); FVDEMO.t0 = Date.now(); setTimeout(() => { fvPanel(); vselDecorate(); }, 30); return p; };
+  const _gc = gtCleanVault; gtCleanVault = function () { const r = _gc.apply(this, arguments); VSEL.pick = {}; const f = $("fv283"); if (f && $("result").classList.contains("hidden")) f.remove(); document.body.classList.remove("g28barlift"); try { vselBar(); } catch (e) {} return r; }; })();
+
+/* ---------- 14-16. the website tour, on the real top bar and the real My Vault (steps 5 to 11 of 11) ---------- */
+const GT_N = { vault: 5, items: 6, collection: 7, heroes: 8, battles: 9, shop: 10, signup: 11 }, GT_OF = 11;
+const gtTag = s => "Step " + GT_N[s] + " of " + GT_OF;
+gtTour = async function (step) {
+  try { await heroLoad(); } catch (e) {}
+  gtSave(step); spotOff(); document.body.classList.remove("g28barlift");
+  const R = $("result"), demo = () => R && !R.classList.contains("hidden") && R.classList.contains("g28demo");
+  if (step === "vault") {
+    gtCleanVault(); goHome(true); window.scrollTo(0, 0); await gcSleep(250);
+    await gcDemo("#navvaults", () => { gtCleanVault(); gtDemoVault(); });                      // My Vault is one button now: the pointer clicks it and the vault opens
+    await gcSleep(350);
+    return spotOn("#fv283", { tag: gtTag("vault") + " \u00b7 Tutorial example", title: "My Vault", block: true, pad: 8,
+      text: "Your items, heroes and free vaults live here. You get a <b>free vault every 2 hours</b>, and up to <b>36</b> wait for you.", next: "Next", onNext: () => gtTour("items") });
+  }
+  if (!demo()) { gtCleanVault(); gtDemoVault(); await gcSleep(400); }
+  if (step === "items") {
+    const vs = document.querySelector("#vswitch .vsi"); if (vs) vs.click(); VSEL.pick = {}; vselDecorate(); await gcSleep(150);
+    const first = () => document.querySelector("#grid .card .isel");
+    await gcDemo(first, () => { const c = first(); if (c) c.click(); });                         // ticks one example item: the Sell / Trade bar appears (nothing is sold)
+    document.body.classList.add("g28barlift");
+    return spotOn("#grid", { tag: gtTag("items") + " \u00b7 Tutorial example", title: "Vault Items", block: true, pad: 8,
+      text: "Open vaults to collect items. Tick items to <b>sell</b> them for Tydraters, then buy new heroes, or <b>trade</b> them.",
+      extra: '<p class="g28small">The bar at the bottom appears when you tick items. Nothing is sold in the tutorial.</p>', next: "Next", onNext: () => gtTour("collection") });
+  }
+  if (step === "collection") {
+    VSEL.pick = {}; vselDecorate();
+    const col = $("collect"); if (col) col.classList.add("fold");
+    await gcDemo("#collect .ctitle", () => { const t = document.querySelector("#collect .ctitle"); if (t) t.click(); });
+    return spotOn("#collect", { tag: gtTag("collection") + " \u00b7 Tutorial example", title: "Collection", block: true, pad: 8,
+      text: "See how many items of each rarity you've found. Tap it to open or close.", next: "Next", onNext: () => gtTour("heroes") });
+  }
+  if (step === "heroes") {
+    const col = $("collect"); if (col) col.classList.add("fold");
+    await gcDemo("#vswitch .vsh", () => { const vh = document.querySelector("#vswitch .vsh"); if (vh) vh.click(); gtDemoHeroes(); });
+    setTimeout(gtDemoHeroes, 300); await gcSleep(350);
+    return spotOn(() => document.querySelector("#vheroes .g28hgrid"), { tag: gtTag("heroes") + " \u00b7 Tutorial example", title: "Your Heroes", block: true, pad: 8,
+      text: "Collect heroes, battle with them and level them up to make them stronger.", next: "Next", onNext: () => gtTour("battles") });
+  }
+  if (step === "battles" || step === "shop") {
+    gtCleanVault(); goHome(true); window.scrollTo(0, 0); await gcSleep(250);
+    const bt = step === "battles" ? "#navheroes" : "#navshop", d = $(step === "battles" ? "ddbattle" : "ddshop") && $(step === "battles" ? "ddbattle" : "ddshop").closest(".ndrop");
+    await gcDemo(bt, () => { document.querySelectorAll(".ndrop.open").forEach(x => x.classList.remove("open")); if (d) { d.classList.add("open"); d.classList.remove("shut"); } });   // opens the real menu (no page change)
+    const menu = () => { const m = d && d.querySelector(".ddmenu"); return m && m.getBoundingClientRect().height > 4 ? m : d; };
+    if (step === "battles") return spotOn(menu, { tag: gtTag("battles"), title: "Battles", block: true, pad: 6, noScroll: true, keep: d, text: "Four ways to fight:",
+      extra: '<ul class="g28list"><li><b>Training Grounds:</b> practice your moves.</li><li><b>Tyde Battle:</b> fight AI opponents for XP.</li><li><b>Friendly Battle:</b> challenge friends for 30% more XP.</li><li><b>Wager Battle:</b> risk Tydraters for the highest XP rewards.</li></ul>',
+      next: "Next", onNext: () => { if (d) d.classList.remove("open"); gtTour("shop"); } });
+    return spotOn(menu, { tag: gtTag("shop"), title: "Shop", block: true, pad: 6, noScroll: true, keep: d, text: "Three things you can get:",
+      extra: '<ul class="g28list"><li><b>Buy Vaults:</b> more vaults to open.</li><li><b>Hero Shop:</b> new heroes for Tydraters.</li><li><b>Training Skips:</b> back into battle faster.</li></ul>',
+      next: "Next", onNext: () => { if (d) d.classList.remove("open"); gtTour("signup"); } });
+  }
+  if (step === "signup") {
+    gtCleanVault(); goHome(true);
+    return spotOn(null, { tag: gtTag("signup"), title: "Your adventure starts here!", text: "Create your free account and get <b>5 FREE VAULTS</b> and your <b>first hero</b>!",
+      extra: '<p class="g28small">The tutorial\u2019s heroes, items and XP were examples. Your own collection starts now.</p>',
+      next: "&#10024; Create my free account", sub: "I already have an account", onNext: () => { spotOff(); openLogin(true, "up"); gtGlowSignup(); }, onSub: () => { spotOff(); openLogin(true, "in"); } });
+  }
+};
+(function () { const _gr = gtResume; gtResume = function () { if (GT.step === "collection") return gtTour("collection"); return _gr.apply(this, arguments); }; })();
+// the XP step says "Step 3 of 11" style numbers too (it used to count to 10)
+(function () { const _gx = gtXP; gtXP = function () { const r = _gx.apply(this, arguments); document.querySelectorAll(".g28xp .g28tag").forEach(t => { t.textContent = "Step 4 of " + GT_OF + " \u00b7 Tutorial example"; }); return r; }; })();
+
+/* ---------- 19. the one-time battle refresher for players who battled before the new lessons ---------- */
+const REF = { need: null, for: null, running: false, cont: null };
+async function refLoad() {
+  if (!ME || !sb) return; REF.for = ME.id;
+  try { const { data, error } = await sb.rpc("battle_refresher_status"); REF.need = !error && data && data.ok ? !!data.need : false; } catch (e) { REF.need = false; }   // (until the 28.3 database part is in: never asks)
+}
+function refGate(cont) {
+  if (!ME || REF.running || REF.need !== true || REF.for !== ME.id) return false;
+  (async () => {
+    const ok = await askBox({ title: "\u2694\uFE0F Battle controls have been updated!", html: "Let's take a quick look at how everything works. <b>New:</b> your shield only blocks hits from the front, so face your opponent. It takes about a minute, earns no XP and uses none of your fights.", yes: "Let's go", no: "Not now" });
+    if (ok) refRun(cont);
+  })();
+  return true;
+}
+async function refRun(cont) {
+  REF.running = true; REF.cont = cont || null;
+  try { if (ARENA) { ARENA.over = true; await closeArena(); } } catch (e) {}
+  const tw = TUT.done; TUT.done = true;                                                      // (the Training Grounds' own first-time tutorial stays out of the way)
+  try { await openPractice(HTRAIN.uh || null, false); } catch (e) {}
+  const run = ARENA; if (!run || !run.practice) { REF.running = false; TUT.done = tw; return; }
+  run.refresher = true; run.pr.ul[0] = 999;
+  tlStart(run, { onDone: r => refDone(r) });
+}
+async function refDone(run) {
+  try { run.tut.done = true; } catch (e) {}
+  try { await sb.rpc("battle_refresher_done"); } catch (e) {}                                 // saved on the account: never asked again, on any device
+  REF.need = false; TUT.done = true;
+  try { heroSound("level"); } catch (e) {}
+  toast("\u2705 You're all set! Back to your battle.");
+  setTimeout(async () => { try { run.over = true; await closeArena(); } catch (e) {} REF.running = false; const c = REF.cont; REF.cont = null; if (c) try { c(); } catch (e) {} }, 1300);
+}
+(function () {
+  const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); if (ME && REF.for !== ME.id) refLoad(); if (!ME) { REF.need = null; REF.for = null; } return r; };
+  // every way into a battle: the Battle Arena page, Tyde Battle, the Training Grounds (the refresher's own practice fight is let through)
+  const _ob = openBattle; openBattle = function () { const a = arguments, r = _ob.apply(this, a); if (!REF.asked) { if (refGate(() => _ob.apply(this, a))) REF.asked = true; } return r; };   // the Battles page still opens; it asks once here, and every fight start below asks until it is done
+  const _st = startTraining; startTraining = function () { const a = arguments; if (refGate(() => _st.apply(this, a))) return; return _st.apply(this, arguments); };
+  const _op = openPractice; openPractice = function () { const a = arguments; if (!REF.running && refGate(() => _op.apply(this, a))) return; return _op.apply(this, arguments); };
+  // a Friendly / Wager challenge (sending or accepting) waits until the refresher is done: no match or wager starts before it
+  const _lw = liveWarnGate; liveWarnGate = async function () { if (refGate(() => { try { openBattle(true); } catch (e) {} })) return false; return _lw.apply(this, arguments); };   // afterwards: back on the Battles page in the same mode
+  const _tg = tutGate; tutGate = function () { if (REF.need === true && ME && REF.for === ME.id) return false; return _tg.apply(this, arguments); };   // the refresher replaces "Tutorial first" for these players
+})();
 
 </script>
 </body>
