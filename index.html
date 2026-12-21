@@ -6447,7 +6447,7 @@ document.querySelectorAll("#ownerp .owntabs button").forEach(b => b.onclick = ()
    while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612212318";
+const TYD_BUILD = "202612212319";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups ...)
@@ -6492,7 +6492,7 @@ function vTry() {
 /* ================= THE VOYAGE: the transition announcement =================
    Shown once to everybody (signed in or not) on their next visit. It only appears when the artwork below has really loaded, so an unfinished
    announcement can never go live. A new announcement gets a new version name and shows once again. */
-const VANN = { version: "voyage-1", art: "", returned: "" === "yes" };   // returned: the note about returned Tydraters, only after the refunds are confirmed; art: the picture's file name in home/ (empty = nothing is shown)
+const VANN = { version: "voyage-1", art: "voyage.webp", returned: "yes" === "yes" };   // returned: the note about returned Tydraters, only after the refunds are confirmed; art: the picture's file name in home/ (empty = nothing is shown)
 function vannSeen() { let s = null; try { s = localStorage.getItem("tyd_announce"); } catch (e) {} return VANN.seen || s === VANN.version; }
 function vannDone() {                                                              // remembered on this device, and on the account when signed in
   VANN.seen = true; try { localStorage.setItem("tyd_announce", VANN.version); } catch (e) {} vannAccount(true);
