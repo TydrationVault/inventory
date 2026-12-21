@@ -3370,6 +3370,57 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
 @keyframes ap28s { 0% { transform: translate(-50%, 6px) scale(.7); opacity: 0; } 12% { transform: translate(-50%, -8px) scale(1.04); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -70px) scale(.97); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .apop.say.ap28s { animation: ap28f 1.4s linear forwards !important; } }
 
+  /* ===== Update 28.4: no TikTok on the site, the Owner Panel ===== */
+  #melink, #melinknote, #melinkbtn, .melinksm, #mealink, #frelink, #ldclaim, #vbadge, .vbadge, #atkwrap, [data-go="relink"], [data-go="link"] { display: none !important; }
+  .ownwrap { max-width: 980px; margin: 0 auto; padding: 0 2px 40px; }
+  .ownsub { color: #9fb0d8; font-size: 14px; margin: -4px 0 14px; }
+  .owntabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .owntabs button, .ownrf button, .ownact button { font: 700 14px Inter, sans-serif; color: #dfe6ff; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer; min-height: 40px; }
+  .owntabs button.on, .ownrf button.on, .ownact button.on { background: linear-gradient(180deg, #ffe08a, #f6c453); color: #1a1405; border-color: transparent; }
+  .ownact button.take.on { background: linear-gradient(180deg, #ff8a8a, #e04848); color: #fff; }
+  .ownfind { display: flex; gap: 8px; margin-bottom: 10px; } .ownfind input { flex: 1; min-width: 0; }
+  .ownfind input, .ownform input, .ownform select { font: 500 16px Inter, sans-serif; color: #fff; background: rgba(5, 12, 32, .7); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; width: 100%; box-sizing: border-box; }
+  .ownlist { display: grid; gap: 8px; margin-bottom: 14px; }
+  .ownpl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: #fff; cursor: pointer; }
+  .ownpl b { font-size: 16px; } .ownpl small { color: #8e9cc4; grid-column: 1; } .ownpl span { grid-row: 1 / 3; grid-column: 2; align-self: center; color: #ffe7a3; font-size: 13.5px; }
+  .ownhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1px solid rgba(246, 196, 83, .3); }
+  .ownhead b { font: 800 20px Inter, sans-serif; display: block; } .ownhead small { color: #8e9cc4; font-size: 12.5px; word-break: break-all; }
+  .owntiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 10px 0 4px; }
+  .owntiles div { padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
+  .owntiles b { display: block; font: 800 19px Inter, sans-serif; color: #ffe7a3; } .owntiles span { color: #9fb0d8; font-size: 12.5px; }
+  .ownh { font: 800 15px Inter, sans-serif; color: var(--gold); letter-spacing: .04em; margin: 18px 0 8px; }
+  .ownform { padding: 4px 14px 14px; border-radius: 16px; background: rgba(246, 196, 83, .06); border: 1px solid rgba(246, 196, 83, .28); margin-top: 12px; }
+  .ownrow { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
+  .ownrow label { display: grid; gap: 4px; font: 700 13px Inter, sans-serif; color: #c9d4f2; flex: 0 1 200px; } .ownrow label.grow { flex: 1 1 240px; } .ownrow small { color: #8e9cc4; font-weight: 500; }
+  .ownact { display: flex; gap: 6px; }
+  .ownpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px; margin-bottom: 10px; }
+  .ownpick button { display: grid; grid-template-columns: 36px 1fr; gap: 0 8px; align-items: center; text-align: left; padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); color: #fff; cursor: pointer; min-height: 48px; }
+  .ownpick button.on { border-color: var(--gold); background: rgba(246, 196, 83, .16); box-shadow: 0 0 0 1px var(--gold) inset; }
+  .ownpick img { width: 36px; height: 36px; object-fit: contain; grid-row: 1 / 3; } .ownpick b { font-size: 13px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ownpick small { color: #8e9cc4; font-size: 11px; }
+  .ownprev { padding: 10px 12px; border-radius: 12px; background: rgba(5, 12, 32, .55); color: #dfe6ff; font-size: 14.5px; line-height: 1.45; margin-bottom: 10px; } .ownprev .bad { color: #ff8a8a; }
+  .ownrf { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; } .ownrf button { padding: 6px 12px; min-height: 34px; font-size: 13px; }
+  .owngrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .ownit { position: relative; display: grid; justify-items: center; gap: 2px; text-align: center; padding: 10px 8px 8px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
+  .ownit img { width: 54px; height: 54px; object-fit: contain; } .ownit b { font-size: 13px; line-height: 1.2; } .ownit small { color: #8e9cc4; font-size: 11.5px; }
+  .ownit i { position: absolute; top: 6px; right: 8px; font: 800 13px Inter, sans-serif; font-style: normal; color: #ffe7a3; } .ownit .linkbtn { font-size: 12.5px; color: #ff9d9d; min-height: 32px; }
+  .ownheroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .ownhr { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
+  .ownhr img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; } .ownhr small { display: block; color: #8e9cc4; font-size: 12px; } .ownhr .linkbtn { min-height: 36px; }
+  .ownlog { display: grid; gap: 6px; }
+  .ownlr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); font-size: 13.5px; }
+  .ownlr b { color: #ffe7a3; } .ownlr span { color: #dfe6ff; } .ownlr em { grid-column: 1 / 3; color: #c9d4f2; } .ownlr small { grid-column: 1 / 3; color: #8e9cc4; } .ownlr.bad b { color: #ff9d9d; } .rcrow.bad b { color: #ff9d9d; }
+  @media (max-width: 560px) {
+    .ownpick, .owngrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ownheroes { grid-template-columns: 1fr; }
+    .ownrow label, .ownrow label.grow { flex: 1 1 100%; }
+    .ownact { width: 100%; } .ownact button { flex: 1; }
+    .ownrf { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; } .ownrf button { flex: 0 0 auto; }
+  }
+  /* a hidden menu item really is hidden (the "Promo Codes (admin)" item was showing for every player since Update 26) */
+  .umenu button.hidden, .ddmenu button.hidden, #moremenu button.hidden { display: none !important; }
+  /* the vault-opening card fits a phone screen (it was ~30px wider than the screen and hung off the right edge) */
+  #vaultmodal .vstage { box-sizing: border-box; width: min(560px, 100%); max-width: 100%; }
+
 /* ===== Update 28.2: interactive fight lessons ===== */
 .tl282 { position: absolute; z-index: 70; left: 50%; top: 120px; width: min(600px, calc(100% - 24px)); box-sizing: border-box; padding: 14px 18px 16px; border-radius: 18px;
   background: linear-gradient(180deg, rgba(24, 36, 84, .97), rgba(10, 17, 46, .97)); border: 2px solid #f2c35a; color: #fff; font: 600 17px/1.4 Inter, sans-serif;
@@ -3650,7 +3701,7 @@ html.g28on body { padding-bottom: 75vh; }
     </div>
     <div class="nfind" id="nfind">
       <span class="nfi" aria-hidden="true">&#128269;</span>
-      <input id="nq" type="search" placeholder="Find a vault" aria-label="Find a vault by website or TikTok name" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+      <input id="nq" type="search" placeholder="Find a vault" aria-label="Find a player's vault" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
       <div class="nres hidden" id="nres" role="listbox"></div>
     </div>
     <div class="nme">
@@ -3670,7 +3721,6 @@ html.g28on body { padding-bottom: 75vh; }
         <button type="button" data-go="me"><span class="di" aria-hidden="true">&#128100;</span>My Account</button>
         <button type="button" data-go="redeem"><span class="di" aria-hidden="true">&#127903;&#65039;</span>Redeem Code</button>
         <button type="button" data-go="settings" id="navset"><span class="di" aria-hidden="true">&#9881;&#65039;</span>Settings</button>
-        <button type="button" data-go="relink"><span class="di" aria-hidden="true">&#128279;</span>Link TikTok <small class="uopt">optional</small></button>
         <button type="button" data-go="promos" id="navpromos" class="hidden"><span class="di" aria-hidden="true">&#128737;&#65039;</span>Promo Codes (admin)</button>
         <button type="button" data-go="how"><span class="di" aria-hidden="true">&#128214;</span>How It Works</button>
         <button type="button" data-go="help"><span class="di" aria-hidden="true">&#10067;</span>Help &amp; Support</button>
@@ -3690,10 +3740,9 @@ html.g28on body { padding-bottom: 75vh; }
     <div class="landing" id="landing">
       <div class="ld-kick">&#128305; TYdration Vault</div>
       <h1 class="ld-title">Collect. Battle. <span>Ascend.</span></h1>
-      <p class="ld-sub">Sign up free and get a <b>free Common hero</b> and <b>5 free vaults</b>, plus a free vault every 2 hours. Then learn the moves and battle on the beach. No TikTok needed.</p>
+      <p class="ld-sub">Sign up free and get a <b>free Common hero</b> and <b>5 free vaults</b>, plus a free vault every 2 hours. Then learn the moves and battle on the beach.</p>
       <button class="btn-gold ld-cta" id="ldstart" type="button">START PLAYING FREE</button>
       <div class="ld-links">
-        <button class="linkbtn ld-tt" id="ldclaim" type="button">&#127909; Won something on TikTok LIVE? <b>Claim your prizes</b> <small>(optional)</small></button>
       </div>
       <div class="ld-art">
         <img src="heropics/winston-god-of-the-four-winds.webp" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp'}" alt="Winston">
@@ -3758,7 +3807,7 @@ html.g28on body { padding-bottom: 75vh; }
     <div class="findbox">
       <h2>Find a vault</h2>
       <form class="search" id="f" autocomplete="off">
-        <input id="q" type="search" placeholder="Type a TikTok name" aria-label="TikTok name" enterkeyhint="search" autocapitalize="none" spellcheck="false">
+        <input id="q" type="search" placeholder="Type a player's name" aria-label="Player name" enterkeyhint="search" autocapitalize="none" spellcheck="false">
         <datalist id="names"></datalist>
         <button class="btn-gold" type="submit">Find</button>
       </form>
@@ -3793,12 +3842,10 @@ html.g28on body { padding-bottom: 75vh; }
 
       <details class="hx"><summary><span class="num">1</span>Make your account</summary><div class="hxb">
         <p>Tap <b>Sign in</b>, then <b>Create account</b>. Pick a username and password. That's it: you get a free Common hero and 5 free vaults.</p>
-        <p>Linking your TikTok is optional. Link it to get the prizes you win on Tydration's LIVE in the same vault. If your vault already has prizes, the site gives you a short code to type in the live chat (<code>!link CODE</code>).</p>
       </div></details>
 
       <details class="hx"><summary><span class="num">2</span>Ways to open a vault</summary><div class="hxb">
         <p><b>Free every 2 hours.</b> Free vaults stack up while you're away (up to 36) and never expire. Open them from <b>My Vault</b> whenever you like.</p>
-        <p><b>On the live.</b> During Tydration's TikTok LIVE, send the vault gift shown on stream. A vault drops with your name on it, cracks open, and your prize flies out. One gift, one vault.</p>
         <p><b>Buy vaults.</b> Open <b>Shop</b> &rarr; <b>Buy Vaults</b> to get one, a pack, or any amount you type in. Bigger packs cost less per vault. Open them here whenever you like.</p>
       </div></details>
 
@@ -3945,12 +3992,10 @@ html.g28on body { padding-bottom: 75vh; }
       </div>
     </div>
     <div class="acard mesettings" id="mesettings">
-      <button type="button" class="mes-head" id="meshead" aria-expanded="false"><span>&#9881;&#65039; Account settings</span><small>password reset email &middot; TikTok link &middot; tutorial &middot; announcements</small><i>&#9660;</i></button>
+      <button type="button" class="mes-head" id="meshead" aria-expanded="false"><span>&#9881;&#65039; Account settings</span><small>password reset email &middot; tutorial &middot; announcements</small><i>&#9660;</i></button>
       <div class="mes-body hidden" id="mesbody">
         <div class="memail" id="memail"></div>
-        <h4 class="lh">TikTok link</h4>
-        <p class="anote" id="melinknote"></p>
-        <button class="btn-ghost" id="melinkbtn" type="button">Link TikTok</button>
+        <div class="hidden" aria-hidden="true"><p id="melinknote"></p><button id="melinkbtn" type="button"></button></div>
         <h4 class="lh">Tutorial</h4>
         <p class="anote">Take the website tour again any time. It doesn't change anything you own.</p>
         <button class="btn-ghost" id="mereplay" type="button">&#129517; Replay Tutorial</button>
@@ -3999,8 +4044,8 @@ html.g28on body { padding-bottom: 75vh; }
           <div class="pmbtns"><button type="button" class="btn-gold sm" id="pmannon">Switch on</button>
             <label class="pmsecs">Show for <select id="pmannsecs"><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="12">12 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option></select></label></div></div>
         <div class="pmcard pmlook"><div class="pmhead"><b class="pmcode">&#128269; Player lookup</b></div>
-          <div class="pmmeta"><span>Any player's full hero collection, waiting gifts and balances. Type a website username or TikTok @.</span></div>
-          <form class="rcform" id="pmlookf" autocomplete="off"><input id="pmlookq" type="text" maxlength="40" placeholder="Username or @tiktok" autocapitalize="none" spellcheck="false"><button class="btn-gold" type="submit">Look up</button></form>
+          <div class="pmmeta"><span>Any player's full hero collection, waiting gifts and balances. Type a username.</span></div>
+          <form class="rcform" id="pmlookf" autocomplete="off"><input id="pmlookq" type="text" maxlength="40" placeholder="Username" autocapitalize="none" spellcheck="false"><button class="btn-gold" type="submit">Look up</button></form>
           <div class="pmlookr" id="pmlookr"></div></div>
       </div>
       <div class="pmlist" id="pmlist"></div>
@@ -4082,11 +4127,11 @@ html.g28on body { padding-bottom: 75vh; }
       <p class="lupd">Last updated December 18, 2026</p>
       <p>These terms are an agreement between you and Tydration, who runs tydrationvault.com (&ldquo;the site&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;). By making an account, opening a vault or buying anything on the site, you agree to them. If you don't agree, please don't use the site.</p>
       <h4>1. Not TikTok</h4>
-      <p>The site is an independent fan project. It is not made, endorsed, sponsored or run by TikTok, ByteDance or any of their companies. TikTok is a trademark of its owner. Gifts, names and pictures from TikTok LIVE are shown only to tell you what happened on stream.</p>
+      <p>The site is an independent fan project. It is not made, endorsed, sponsored or run by TikTok, ByteDance or any of their companies. TikTok is a trademark of its owner.</p>
       <h4>2. Who can use the site</h4>
       <p>You must be 18 or older, or be 13 to 17 and have a parent or legal guardian who has read these terms, agrees to them for you, and makes or approves every purchase. The site is not for anyone under 13. If you buy something, you confirm you are allowed to use the payment method.</p>
       <h4>3. Your account</h4>
-      <p>Keep your password private; you are responsible for what happens on your account. Linking a TikTok @username that isn't yours, using several accounts to collect extra free vaults, cheating, exploiting bugs, fraud or chargebacks can get your account, items and unopened vaults removed without a refund.</p>
+      <p>Keep your password private; you are responsible for what happens on your account. Using several accounts to collect extra free vaults, cheating, exploiting bugs, fraud or chargebacks can get your account, items and unopened vaults removed without a refund.</p>
       <h4>4. Vault openings are random</h4>
       <p>Every vault opening, free or paid, gives you one virtual item picked at random. The chance of each rarity is shown on the store page and is the same for every opening. Results are not guaranteed: you may get the same item more than once, and you may never get a particular item or rarity. Past results don't change future odds. You pay for the opening itself, not for any particular item.</p>
       <h4>5. Virtual items have no real-world value</h4>
@@ -4100,13 +4145,13 @@ html.g28on body { padding-bottom: 75vh; }
       <h4>9. Be decent</h4>
       <p>No harassment, hate, threats, spam, scams, impersonation or sharing other people's private information in messages or usernames. We may remove messages, block trades or close accounts that break this.</p>
       <h4>10. Your information</h4>
-      <p>We keep your username, your TikTok @username, your avatar, your items, your messages and trades, and your email only if you add one for password resets. We use them only to run the site, never sell them, and you can ask us to delete your account.</p>
+      <p>We keep your username, your avatar, your items, your messages and trades, and your email only if you add one for password resets. We use them only to run the site, never sell them, and you can ask us to delete your account.</p>
       <h4>11. No promises and limits</h4>
       <p>The site is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. We don't promise it will always work, be error-free or keep any item or feature forever. As far as the law allows, we are not responsible for indirect losses, and the most we owe you for any claim is the amount you paid us in the 6 months before it. Nothing here takes away rights you have by law that can't be taken away.</p>
       <h4>12. Where it's allowed</h4>
       <p>Don't buy vault openings if paid random rewards are not allowed where you live. We may limit buying in some places.</p>
       <h4>13. Contact</h4>
-      <p>Questions, problems or account deletion: message Tydration on TikTok (@tydration).</p>
+      <p>Questions, problems or account deletion: use <b>Help &amp; Support</b> in the menu.</p>
       <p class="lcopy">&copy; 2026 Tydration Vault&trade;. All rights reserved. Tydration&trade;, Tydration Vault&trade; and Tydraters&trade; are trademarks of Tydration.</p>
     </div>
   </section>
@@ -4160,7 +4205,7 @@ html.g28on body { padding-bottom: 75vh; }
         <label class="fl">Order or receipt number <small>(optional, from your Stripe receipt email)</small><input id="supref" maxlength="80" placeholder="e.g. 1234-5678"></label>
         <p class="supsafe">&#128274; Never send card numbers, bank details or passwords. We will never ask for them.</p>
         <label class="fl">Subject<input id="supsubj" maxlength="100" placeholder="e.g. My Vault didn't open" required></label>
-        <label class="fl">What happened?<textarea id="supbody" maxlength="3800" placeholder="Tell us what happened, and your TikTok name if it's about your vault." required></textarea></label>
+        <label class="fl">What happened?<textarea id="supbody" maxlength="3800" placeholder="Tell us what happened If it's about your vault, say which prize." required></textarea></label>
         <div class="aerr" id="superr" role="alert"></div>
         <button class="btn-gold wide" id="supsend" type="submit">Send</button>
       </form>
@@ -4430,21 +4475,19 @@ async function loadDB() {
   if (recent[0]) upd = Math.max(upd, recent[0].t);
   return { updated: Math.floor(upd), players, recent };
 }
+// Update 28.4: vaults come ONLY from the live database. The old data.json snapshot (published by the retired PC program) is never
+// used any more: a failed read keeps what is on screen and tries again, instead of showing an old copy.
+// A read that started before one of your own changes (a vault opening, a sale) is done again, so it can't put an older list back.
+let LOCAL_SEQ = 0;
 async function load() {
-  let got = false;
-  try {
-    const d = await loadDB();
-    if (d && Object.keys(d.players).length) { DATA = d; SOURCE = "db"; got = true; }
-  } catch (e) {}
-  if (!got) {
-    for (const u of dataUrls()) {
-      try {
-        const r = await fetch(u, { cache: "no-store" });
-        if (!r.ok) continue;
-        const j = await r.json();
-        if (j && j.players) { for (const k in j.players) if (j.players[k]) j.players[k].key = k; DATA = j; SOURCE = "file"; break; }
-      } catch (e) {}
-    }
+  for (let tries = 0; tries < 3; tries++) {
+    const seq = LOCAL_SEQ;
+    try {
+      const d = await loadDB();
+      if (seq !== LOCAL_SEQ) continue;                           // something of yours changed while it was reading: read again
+      if (d && Object.keys(d.players).length) { DATA = d; SOURCE = "db"; }
+      break;
+    } catch (e) { await new Promise(r => setTimeout(r, 1500)); }
   }
   showFoot();
 }
@@ -5863,8 +5906,8 @@ async function refreshMe() {
   if (!session) { ME = null; return; }
   const { data } = await sb.from("profiles").select("id,username,avatar,tiktok_key,tiktok_name,verified").eq("id", session.user.id).maybeSingle();
   ME = data || { id: session.user.id, username: (session.user.user_metadata || {}).username || "me", avatar: {} };
-  ME.linked = !!ME.tiktok_key;                           // linked = a real TikTok vault. Without one the account has its own website vault (site_key)
-  if (!ME.linked) { const me_ = ME; try { const r = await sb.from("profiles").select("site_key").eq("id", ME.id).maybeSingle(); if (r.data && r.data.site_key) { me_.site_key = r.data.site_key; me_.tiktok_key = r.data.site_key; } } catch (e) {} if (me_.site_key === undefined) me_.site_key = null; }   // null = looked, none (so pages stop waiting)
+  ME.linked = !!ME.tiktok_key;                           // (Update 28.4) every account has its vault: an old TikTok-named one, or its website vault (site_key)
+  if (!ME.linked) { const me_ = ME; try { const r = await sb.from("profiles").select("site_key").eq("id", ME.id).maybeSingle(); if (r.data && r.data.site_key) { me_.site_key = r.data.site_key; me_.tiktok_key = r.data.site_key; me_.linked = true; me_.tiktok_name = me_.username; } } catch (e) {} if (me_.site_key === undefined) me_.site_key = null; }   // null = looked, none (so pages stop waiting)
   PROF[ME.id] = ME; if (ME.tiktok_key) PROF_BY_KEY[ME.tiktok_key] = ME;
 }
 
@@ -5926,10 +5969,10 @@ function acctIsMine(p) { return !!(ME && p && ((p.uid && p.uid === ME.id) || (ME
 function openTerms(push) { show("terms"); if (push) go({ terms: 1 }); }
 (function legalFoot() {
   const f = document.createElement("div"); f.className = "legalfoot";
-  f.innerHTML = '<div class="footlinks"><button type="button" class="linkbtn" id="fsupport">&#128172; Contact support</button> &middot; <button type="button" class="linkbtn" id="fstart">&#128640; How to get started</button> &middot; <button type="button" class="linkbtn" id="fpw">&#128231; Password reset email</button> &middot; <button type="button" class="linkbtn" id="frelink">&#128279; Link or re-link TikTok</button></div>' +
-    '&copy; 2026 Tydration Vault&trade;. All rights reserved. &middot; <button type="button" class="linkbtn" id="termsbtn">Terms of Use</button><br>Not affiliated with or endorsed by TikTok. Virtual items have no cash value.';
+  f.innerHTML = '<div class="footlinks"><button type="button" class="linkbtn" id="fsupport">&#128172; Contact support</button> &middot; <button type="button" class="linkbtn" id="fstart">&#128640; How to get started</button> &middot; <button type="button" class="linkbtn" id="fpw">&#128231; Password reset email</button> </div>' +
+    '&copy; 2026 Tydration Vault&trade;. All rights reserved. &middot; <button type="button" class="linkbtn" id="termsbtn">Terms of Use</button><br>Virtual items have no cash value.';
   $("foot").after(f); $("termsbtn").onclick = () => openTerms(true);
-  [["fsupport", "support"], ["fstart", "start"], ["fpw", "pwemail"], ["frelink", "relink"]].forEach(([id, g]) => { $(id).onclick = () => siteGo(g); });
+  [["fsupport", "support"], ["fstart", "start"], ["fpw", "pwemail"]].forEach(([id, g]) => { $(id).onclick = () => siteGo(g); });
 })();
 
 /* ---------- find a vault (search box in the top bar) ---------- */
@@ -6579,7 +6622,7 @@ $("ibq").oninput = () => {
       seen.add(p.id); PROF[p.id] = p; if (p.tiktok_key) PROF_BY_KEY[p.tiktok_key] = p;
       const b = document.createElement("button"); b.type = "button"; b.className = "conv";
       b.innerHTML = picHTML(p, "md") + '<div class="cv"><b></b><span></span></div>';
-      b.querySelector("b").textContent = p.username; b.querySelector(".cv span").textContent = p.tiktok_name ? "TikTok: " + p.tiktok_name : "";
+      b.querySelector("b").textContent = p.username; b.querySelector(".cv span").textContent = "";
       b.onclick = () => openThread(p.id, true);
       $("ibres").appendChild(b);
     }
@@ -7303,7 +7346,7 @@ function renderStore() {
       { common: "48%", uncommon: "28%", rare: "14%", epic: "7%", legendary: "2.7%", mythic: "0.3%" }[t] + "</span>").join("") +
     '</div>' +
     (ME && CREDITS ? '<div class="anote center">You have <b>' + CREDITS + "</b> unopened vault" + (CREDITS > 1 ? "s" : "") + ' \u00b7 <button type="button" class="linkbtn" id="sopen">open one now</button></div>' : "") +
-    '<p class="sfine">Every opening gives one random prize from the vault, straight into your vault. Bonus vaults are rolled by the server when your payment goes through and are added to your vaults automatically. The odds above are the same for every opening; you are paying for the opening, not for any particular item. Vault openings, items and Tydraters are virtual, have no cash value and can\'t be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian\'s permission. By buying you agree to the <button type="button" class="linkbtn" onclick="openTerms(true)">Terms of Use</button>. Not affiliated with TikTok.</p>';
+    '<p class="sfine">Every opening gives one random prize from the vault, straight into your vault. Bonus vaults are rolled by the server when your payment goes through and are added to your vaults automatically. The odds above are the same for every opening; you are paying for the opening, not for any particular item. Vault openings, items and Tydraters are virtual, have no cash value and can\'t be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian\'s permission. By buying you agree to the <button type="button" class="linkbtn" onclick="openTerms(true)">Terms of Use</button>.</p>';
   const bonusTxt = q => q === 1 ? "50% chance of 1 free bonus vault" : "75% chance of " + Math.min(50, Math.max(1, Math.floor(q / 4 + 0.5))) + " free bonus vault" + (Math.max(1, Math.floor(q / 4 + 0.5)) > 1 ? "s" : "");
   const upd = () => { let q = Math.max(1, Math.min(STORE.max, parseInt($("qn").value) || 1)); const bp = bestVaultPrice(q), full = Math.round(q * STORE.unit * 100);
     const parts = Object.keys(bp.mix).map(Number).sort((x, y) => y - x).map(s => s === 1 ? bp.mix[s] + " single" + (bp.mix[s] > 1 ? "s" : "") : bp.mix[s] + " \u00d7 " + s + "-pack");
@@ -8910,7 +8953,7 @@ function siteGo(g) {
   if (g === "inbox") return ME ? openInbox(true) : needSignIn("Sign in to see your inbox");
   if (g === "me") return ME ? openMine(true) : needSignIn("Sign in to see your account");
   if (g === "avatar") return ME ? openAvatar(true) : needSignIn("Sign in to edit your avatar");
-  if (g === "link") return ME ? openLink(true) : needSignIn("Sign in to link your TikTok");
+  if (g === "link") return ME ? openLink(true) : needSignIn("Sign in to see your vault");
   if (g === "tradeup") return openTradeUp();
   if (g === "gifts") return $("allbtn").click();
   if (g === "how") return $("howbtn").click();
@@ -8921,7 +8964,7 @@ function siteGo(g) {
   if (g === "support") return openSupport(true);
   if (g === "start") return openWelcome();
   if (g === "pwemail") return ME ? openMine(true, true) : needSignIn("Sign in to set your password reset email");
-  if (g === "relink") return ME ? openLink(true) : needSignIn("Sign in to link your TikTok");
+  if (g === "relink") return ME ? openLink(true) : needSignIn("Sign in to see your vault");
   if (g === "terms") return typeof openTerms === "function" ? openTerms(true) : siteGo("how");
 }
 document.querySelectorAll(".ddmenu button").forEach(b => b.addEventListener("click", () => { if (b.id === "navstore") { closeNav(); return; } siteGo(b.dataset.go); }));
@@ -8995,38 +9038,22 @@ $("supagain").onclick = () => openSupport(false);
 
 /* ---------- first visit: a clear "how to get started" walk-through ---------- */
 function welcomeSteps(kind) {
-  const S = kind === "old" ? [
-    ["&#128100;", "Make a free account", "Pick a username and a password. It takes 10 seconds."],
-    ["&#128279;", "Type your TikTok @username", "The exact name with the @ on your TikTok profile. That's how we find the prizes you already won."],
-    ["&#128172;", "Type your code in Tydration's LIVE chat", "The site gives you a short code like <b>!link 1234</b>. Type it in his TikTok chat while he's live. That proves the vault is really yours."],
-    ["&#127873;", "Your prizes show up", "Everything you won on stream is in your vault, and you get a free vault every 2 hours."]
-  ] : [
+  const S = [
     ["&#128100;", "Make a free account", "Pick a username and a password. You get a free Common hero and 5 free vaults to open."],
     ["&#127873;", "Open your vault", "Every vault has a prize. You get another free vault every 2 hours (up to 36 stack up while you're away). Sell prizes for Tydraters."],
-    ["&#127919;", "Learn the moves, then earn XP", "Do the short lesson in the Training Grounds, then fight in Tyde Battle to level your hero up. TikTok is not needed for any of this."]
+    ["&#127919;", "Learn the moves, then earn XP", "Do the short lesson in the Training Grounds, then fight in Tyde Battle to level your hero up."]
   ];
-  // TikTok is optional: linking only matters if you win vaults on Tydration's LIVE, so it sits outside the numbered steps
-  const opt = kind === "old" ? "" : '<div class="wopt"><b>&#127909; Optional: TikTok</b><small>If you send the vault gift on Tydration\'s TikTok LIVE, link your TikTok @username (Menu &rarr; Link TikTok) and type the short code the site gives you (like <b>!link 1234</b>) in his LIVE chat once. Then those prizes land in your vault here.</small></div>';
+  const opt = "";
   return '<ol class="wsteps">' + S.map((s, i) => '<li><i>' + (i + 1) + '</i><span class="wi">' + s[0] + "</span><div><b>" + s[1] + "</b><small>" + s[2] + "</small></div></li>").join("") + "</ol>" + opt;
 }
 function openWelcome(kind) {
   try { localStorage.setItem("tyd_welcomed", "1"); } catch (e) {}
-  if (!kind) {
-    const w = heroModal('<div class="wtop"><span class="wlogo">&#128305;</span><h3>Welcome to TYdration Vault</h3><p>Win prizes on Tydration\'s TikTok live, keep them in your vault, and battle with heroes. Which one are you?</p></div>' +
-      '<button type="button" class="wpick gold" id="wold"><span>&#127942;</span><div><b>I\'ve won prizes on his live</b><small>I already have items and want to see my vault</small></div></button>' +
-      '<button type="button" class="wpick" id="wnew"><span>&#10024;</span><div><b>I\'m brand new</b><small>I want to start collecting</small></div></button>' +
-      '<div class="wfoot"><button type="button" class="linkbtn" id="wsign">I already have an account</button><button type="button" class="linkbtn" id="wlook">Just looking</button></div>', "wbox");
-    w.querySelector("#wold").onclick = () => openWelcome("old");
-    w.querySelector("#wnew").onclick = () => openWelcome("new");
-    w.querySelector("#wsign").onclick = () => { closeHeroModal(); openLogin(true, "in"); };
-    w.querySelector("#wlook").onclick = closeHeroModal;
-    return;
-  }
-  const w = heroModal('<div class="wtop"><h3>' + (kind === "old" ? "Get the prizes you already won" : "How to get started") + "</h3><p>" + (kind === "old" ? "Four quick steps and your stream prizes are yours on the site." : "You can use the site any time, even when Tydration is offline.") + "</p></div>" +
+  kind = "new";                                                  // Update 28.4: one simple start for everybody
+  const w = heroModal('<div class="wtop"><h3>' + "How to get started" + "</h3><p>" + "Everything happens right here on the website." + "</p></div>" +
     welcomeSteps(kind) + '<button type="button" class="btn-gold wide" id="wgo">' + (ME ? "Open my vault" : "Create my account") + '</button>' +
-    '<div class="wfoot"><button type="button" class="linkbtn" id="wback">&larr; Back</button>' + (ME ? "" : '<button type="button" class="linkbtn" id="wsign">I already have an account</button>') + "</div>", "wbox");
+    '<div class="wfoot"><button type="button" class="linkbtn" id="wback">Close</button>' + (ME ? "" : '<button type="button" class="linkbtn" id="wsign">I already have an account</button>') + "</div>", "wbox");
   w.querySelector("#wgo").onclick = () => { closeHeroModal(); if (!ME) openLogin(true, "up"); else openMyVault(true); };
-  w.querySelector("#wback").onclick = () => openWelcome();
+  w.querySelector("#wback").onclick = closeHeroModal;
   if (w.querySelector("#wsign")) w.querySelector("#wsign").onclick = () => { closeHeroModal(); openLogin(true, "in"); };
 }
 setTimeout(() => {                                             // only for someone who has never been here, isn't signed in, and landed on the home page
@@ -9242,6 +9269,7 @@ function fightFrame(run, now) {
         const sd = Math.abs(nx - run.exs) > 0.001 ? Math.sign(nx - run.exs) : (Math.sign(run.px - run.exs) || -run.face[0] || -1);
         nx = Math.max(-F_ARENA, Math.min(F_ARENA, run.exs + sd * F_MIN)); }
       if (nx === run.px && run.vx !== 0) run.vx = 0; run.px = nx; }
+    if (run.corr) { const c = run.corr * Math.min(1, dt * 14); run.px = Math.max(-F_ARENA, Math.min(F_ARENA, run.px + c)); run.corr -= c; if (Math.abs(run.corr) < 0.004) run.corr = 0; }   // Update 28.4: a server correction slides in
     const moving = Math.abs(axis) > 0.1 && Math.abs(run.vx || 0) > 0.05 && run.jt <= 0 && !blk, a0 = run.act[0], hasWalk = !!(a0 && a0.A.clips.walk);
     run.bob = moving && !hasWalk ? run.bob + dt * 13 : 0;
     if (hasWalk && run.v) { const g0 = H3D.gait(a0), sv = Math.max(-WALKMAX, Math.min(WALKMAX, (run.vx || 0) / Math.max(0.05, (g0 ? g0.v : 1) * a0.size / (run.psize || 1))));   // (28.2: same pace on a phone)
@@ -9446,6 +9474,7 @@ function fightPump(run) {
   if (act) run.q.shift();
   run.inflight = true; run.dirty = false; run.sent = now;
   const say = run.pvp ? run.pvp.say : null; if (run.pvp) run.pvp.say = null;
+  const sx = +run.px.toFixed(3);                                // Update 28.4: where we were when this message left (the reply is checked against this, not where we are now)
   const call = run.pvp ? sb.rpc("pvp_tick", { p_id: run.id, p_x: +run.px.toFixed(3), p_act: run.live ? act : null, p_block: run.live && run.blk, p_seq: run.pvp.seq, p_say: say, p_face: run.face[0] })
                        : sb.rpc("fight_tick", { p_id: run.id, p_x: +run.px.toFixed(3), p_act: act, p_block: run.blk, p_face: run.face[0] });
   call.then(({ data, error }) => {
@@ -9455,7 +9484,7 @@ function fightPump(run) {
       if (++run.errs === 6) { toast(error ? nice(error) : (data && data.reason) || "Lost the connection to the fight. Trying again...", true); }
       if (act) run.q.unshift(act); run.sent = performance.now() + 400; return;
     }
-    run.errs = 0; fightApply(run, data);
+    run.errs = 0; data.__sx = sx; fightApply(run, data);
   }, () => { run.inflight = false; run.errs++; run.sent = performance.now() + 400; });
 }
 function shieldPaint(run, tnow) {
@@ -9490,7 +9519,9 @@ function fightApply(run, d) {
   if (d.hp && !(d.events || []).some(e => e.hp)) { setHP(0, +d.hp[0], run.max[0]); setHP(1, +d.hp[1], run.max[1]); }
   if (d.stun && +d.stun[0] > 0) run.lock = Math.max(run.lock || 0, performance.now() + d.stun[0] * 1000 - 60);
   if (d.slow && +d.slow[0] > 0) run.slowUntil = Math.max(run.slowUntil || 0, performance.now() + d.slow[0] * 1000 - 60);
-  if (Math.abs(+d.px - run.px) > 0.5 && !run.kb && !(d.events || []).some(e => e.fx)) run.px = +d.px;   // the server says we could not have got that far
+  // Update 28.4 (no more rubber-banding on phones): the reply is about the position we SENT, so it is compared with that one. A phone's slower
+  // connection used to make every reply look "behind" while you kept walking, and you were snapped back. A real correction now slides in smoothly.
+  if (d.px != null && !run.kb && !(d.events || []).some(e => e.fx)) { const off = +d.px - (d.__sx != null ? d.__sx : run.px); if (Math.abs(off) > 0.3) run.corr = Math.max(-2, Math.min(2, off)); }
   for (const e of d.events || []) fightEvent(run, e);
   if (d.done) { run.live = false; run.over = true; run.later(Math.max(140, Math.min(520, run.hitAt - performance.now() + 80)), () => finishFight(run, d)); }   // Update 24: the K.O. lands right after the last hit shows
 }
@@ -9690,7 +9721,7 @@ $("khud").addEventListener("click", e => { if (e.target.closest("#khkeys")) open
   const joy = $("joy"), knob = $("joyk"); let pid = null, upLatch = false;
   const set = e => { const r = joy.getBoundingClientRect(), R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / (R * 0.62));
     const ux = dx / m * k, uy = dy / m * k; knob.style.transform = "translate(" + (ux * R * 0.62).toFixed(1) + "px," + (uy * R * 0.62).toFixed(1) + "px)";
-    FIN.joy = stickAxis(ux); /* Update 28.2: full speed from a half push (it needed ~90% sideways before, so phones walked at 50-75% speed) */ if (uy < -0.72 && !upLatch) { upLatch = true; fightAct("jump"); } else if (uy > -0.4) upLatch = false; };
+    FIN.joy = stickAxis(ux); /* Update 28.2: full speed from a half push (it needed ~90% sideways before, so phones walked at 50-75% speed) */ /* Update 28.4: pushing the stick up no longer jumps (only the Jump button does) */ };
   const end = e => { if (e.pointerId !== pid) return; pid = null; FIN.joy = 0; upLatch = false; knob.style.transform = ""; joy.classList.remove("on"); joy.style.left = joy.style.top = joy.style.bottom = ""; };
   joy.addEventListener("pointerdown", e => { e.preventDefault(); setCtlMode("touch"); pid = e.pointerId; try { joy.setPointerCapture(pid); } catch (x) {} joy.classList.add("on"); set(e); });
   joy.addEventListener("pointermove", e => { if (e.pointerId === pid) set(e); });
@@ -10596,7 +10627,7 @@ function trainShopHTML() {
     '<div class="packs tpacks">' + TRAIN_PACKS.map((k, i) => '<button type="button" class="pack tpack pk-' + PACK_TIERS[i] + '" data-tp="' + k.id + '">' + (k.tag ? '<span class="ttag">' + k.tag + "</span>" : "") +
       "<b>" + k.n + ' skips</b><span class="pp">' + money(k.cents / 100) + "</span><small>" + Math.round(k.cents / k.n) + "&cent; a skip</small>" +
       (trainHero() ? '<small class="trests">= ' + Math.floor(k.n / trainCost()) + " rest" + (Math.floor(k.n / trainCost()) === 1 ? "" : "s") + " skipped</small>" : "") + "</button>").join("") + "</div>" +
-    '<p class="sfine">Skips are added to your account when your payment goes through. They work for every hero you own and never expire. Skips are virtual, have no cash value and can\'t be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian\'s permission. By buying you agree to the <button type="button" class="linkbtn" onclick="siteGo(\'terms\')">Terms of Use</button>. Not affiliated with TikTok.</p></div>';
+    '<p class="sfine">Skips are added to your account when your payment goes through. They work for every hero you own and never expire. Skips are virtual, have no cash value and can\'t be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian\'s permission. By buying you agree to the <button type="button" class="linkbtn" onclick="siteGo(\'terms\')">Terms of Use</button>.</p></div>';
 }
 function trainShopWire() {
   document.querySelectorAll(".tpack").forEach(b => b.onclick = async () => {
@@ -11070,7 +11101,7 @@ let FV_FOR = null;
   const _st = startTraining; startTraining = async function () { if (wnNeeded() && !(await wnGate())) return; return _st.apply(this, arguments); };
 })();
 $("ldstart").onclick = () => openLogin(true, "up");
-$("ldclaim").onclick = () => { CLAIM_INTENT = true; openLogin(true, "up"); setTimeout(() => { const w = $("atkwrap"); if (w) { w.classList.add("hl"); $("atk").focus(); } }, 120); };
+if ($("ldclaim")) $("ldclaim").onclick = () => { CLAIM_INTENT = true; openLogin(true, "up"); setTimeout(() => { const w = $("atkwrap"); if (w) { w.classList.add("hl"); $("atk").focus(); } }, 120); };
 let CLAIM_INTENT = false;
 
 // ---------- the guided first steps (saved to the account, so they resume on any device) ----------
@@ -11144,7 +11175,7 @@ async function onbRun(step) {
   if (step === "tour") return onbFinish();                        // (older saved step) the tour is in the menu now
   if (false) {
     const ok = await askBox({ top: true, title: "\uD83E\uDDED Step 4 of 4: a quick tour?", yes: "Show me around", no: "No thanks",
-      html: "30 seconds: where your vault is, how Tydraters and Trade Up work, the Hero Shop, the Battle Arena and TikTok linking." });
+      html: "30 seconds: where your vault is, how Tydraters and Trade Up work, the Hero Shop and the Battle Arena." });
     if (ok) { await tourRun({ save: true }); try { await sb.rpc("onboarding_set", { p_step: "done", p_done: true, p_tour: true }); } catch (e) {} }
     return onbFinish();
   }
@@ -11159,7 +11190,7 @@ function onbWaitVault() { return new Promise(res => { const t0 = Date.now(); con
   try { sb.rpc("set_live_warn", { p_off: null, p_learned: true }); } catch (e) {} LIVEW.learned = true;
   await liveWarn(true);
   run.over = true; closeArena(); toast("\uD83C\uDF89 Tutorial complete! Every battle is open now."); onbNext("training"); }; })();
-// linking TikTok during setup comes back to the setup
+// (old) a vault link during setup comes back to the setup
 (function () { const _ol = openLink; openLink = async function () { const r = await _ol.apply(this, arguments);
   if (ONB.active && ONB.step === "vault" && ME && ME.tiktok_key) { const b = $("linkbody"); if (b && !b.querySelector("#onbback")) b.insertAdjacentHTML("beforeend", '<div class="lkbtns"><button type="button" class="btn-gold" id="onbback">Continue setup \u2192</button></div>'); const x = $("onbback"); if (x) x.onclick = () => onbRun("vault"); }
   return r; }; })();
@@ -11185,9 +11216,9 @@ function dashPaint() {
       : '<div class="dcard"><b>&#129464; Get your first hero</b><button type="button" class="btn-gold sm" id="dbattle">&#9876;&#65039; Go to Battle</button></div>') +
     (fv ? '<div class="dcard' + (fv.full ? " dfull" : "") + '"><b>&#127873; Free vaults</b><span>' + fv.ready + "/" + fv.cap + " saved up" + (fv.full ? " \u00b7 storage full!" : fv.nextAt ? " \u00b7 next in " + countdown(fv.nextAt - Date.now()) : "") + "</span>" +
       (fv.ready ? '<button type="button" class="btn-gold sm" id="dfvall">Open a free vault (' + fv.ready + " waiting)</button>" : CREDITS > 0 ? '<button type="button" class="btn-ghost sm" id="dfvopen">Open ' + CREDITS + " vault" + (CREDITS > 1 ? "s" : "") + "</button>" : "") + "</div>" +
-      (ME.tiktok_key ? "" : '<div class="dcard"><b>&#128279; Link TikTok</b><span>To open your vaults and get your LIVE prizes</span><button type="button" class="btn-ghost sm" id="dlink">Connect</button></div>') :
+      "" :
     ME.tiktok_key ? '<div class="dcard"><b>&#127873; Free vault</b><span>' + (freeLeft > 0 ? "Next one in " + countdown(freeLeft) : "Ready now!") + '</span><button type="button" class="btn-' + (freeLeft > 0 ? "ghost" : "gold") + ' sm" id="dfree">' + (freeLeft > 0 ? "My Vault" : "Open it") + "</button></div>"
-      : '<div class="dcard"><b>&#128279; Link TikTok</b><span>To open vaults and get your LIVE prizes</span><button type="button" class="btn-ghost sm" id="dlink">Connect</button></div>') +
+      : "") +
     (fr != null ? '<div class="dcard"><b>&#9876;&#65039; Battles</b><span>' + (fr > 0 ? fr + " fight" + (fr > 1 ? "s" : "") + " before a rest" : "Resting " + '<span data-restclock>' + trainClock(trainWait()) + "</span>") + "</span></div>" : "") +
     (last && last.url && last.t ? '<div class="dcard"><b>&#8617;&#65039; Pick up where you left off</b><button type="button" class="btn-ghost sm" id="dlast">' + esc(last.t) + "</button></div>" : "") + "</div>";
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
@@ -11443,10 +11474,6 @@ const TOUR = [
     text: "One <b>Battle</b> button, one arena. Pick your hero here with the arrows (or swipe)." },
     { prep: () => { tCloseAll(); if ($("battle").classList.contains("hidden")) siteGo("battle"); }, target: ".bmode.bm-practice", extra: ".bmode.bm-train", tap: true,
     text: "Then pick a mode. Start in the <b>Training Grounds</b> to learn the moves (free, no timer). Fight the computer in <b>Tyde Battle</b> for XP." }] },
-  { t: "&#128279; TikTok linking", parts: [{
-    prep: () => { tCloseAll(); window.scrollTo(0, 0); tAcct(); }, target: [tMenuBtn("relink"), "#navsignin"], tap: true,
-    text: () => ME ? "Optional: <b>Link TikTok</b> so prizes you win on Tydration's LIVE land in your vault. Everything on the website works without it." :
-      "Sign in first. Then you can link your TikTok so prizes you win on Tydration's LIVE land in your vault." }] },
   // ---- extra tips (can be skipped) ----
   { t: "&#128167; Tydraters", adv: 1, parts: [{
     needMe: true, prep: () => { tCloseAll(); if (ME && ME.tiktok_key) openMyVault(true); else siteGo("hmine"); },
@@ -11786,10 +11813,10 @@ $("pmlookf").addEventListener("submit", async e => {
   const { data, error } = await sb.rpc("admin_player_lookup", { p_q: q });
   if (error || !data || !data.ok) { box.innerHTML = '<div class="rcnone">' + esc(error ? nice(error) : (data && data.reason) || "Couldn't look that up. Has Website Update 20 been run?") + "</div>"; return; }
   if (!data.players.length) { box.innerHTML = '<div class="rcnone">Nobody found for "' + esc(q) + '".</div>'; return; }
-  box.innerHTML = data.players.map(p => '<div class="pmplayer"><div class="pmhead"><b>' + esc(p.username) + "</b><span>" + (p.tiktok_key ? "TikTok @" + esc(p.tiktok_key) : "No TikTok linked") + "</span></div>" +
+  box.innerHTML = data.players.map(p => '<div class="pmplayer"><div class="pmhead"><b>' + esc(p.username) + "</b><span>" + esc(String(p.id || "").slice(0, 8)) + "</span></div>" +
     '<div class="pmnums"><span><b>' + p.heroes.length + "</b> heroes</span><span><b>" + fmt(p.tydraters) + "</b> Tydraters</span><span><b>" + p.vaults + "</b> unopened vaults</span><span><b>" + p.skips + "</b> skips</span></div>" +
     '<div class="pmheroes">' + (p.heroes.length ? p.heroes.map(u => '<span class="pmh r-' + esc(u.rarity) + '">' + esc(u.name) + " <small>" + rarName(u.rarity) + " \u00b7 Lv " + u.level + (u.starter ? " \u00b7 free starter" : "") + "</small></span>").join("") : '<span class="rcnone">No heroes</span>') + "</div>" +
-    (p.gifts.length ? "<h5>Hero gifts</h5>" + p.gifts.map(g => '<div class="rcrow"><b>' + esc((HMAP[g.hero] && HMAP[g.hero].name) || g.hero) + "</b><span>for @" + esc(g.tiktok) + (g.claimed ? " \u00b7 collected" : " \u00b7 waiting for them to link") + "</span><small>" + pmWhen(g.at) + "</small></div>").join("") : "") +
+    (p.gifts.length ? "<h5>Hero gifts</h5>" + p.gifts.map(g => '<div class="rcrow"><b>' + esc((HMAP[g.hero] && HMAP[g.hero].name) || g.hero) + "</b><span>" + (g.claimed ? "collected" : "waiting") + "</span><small>" + pmWhen(g.at) + "</small></div>").join("") : "") +
     (p.gift_log.length ? "<h5>Gifts you sent</h5>" + p.gift_log.map(g => '<div class="rcrow"><b>' + esc((HMAP[g.hero] && HMAP[g.hero].name) || g.hero) + "</b><span>" + (g.result && g.result.already ? "they already had it" : "given") + "</span><small>" + pmWhen(g.at) + "</small></div>").join("") : "") +
     "</div>").join("");
 });
@@ -12009,7 +12036,7 @@ function sellPaint() {
   document.querySelectorAll("#selltabs button").forEach(b => b.classList.toggle("on", b.dataset.t === SELL.tab));
   if (SELL.tab === "items") {
     const items = sellItems();
-    if (!ME.tiktok_key) box.innerHTML = '<div class="slempty"><div class="sle">&#128279;</div><b>Link your TikTok to sell vault prizes</b><button type="button" class="btn-gold" id="sllink">Link TikTok</button></div>';
+    if (!ME.tiktok_key) box.innerHTML = '<div class="slempty"><div class="sle">&#128279;</div><b>Sign in again to sell vault prizes</b><button type="button" class="btn-gold" id="sllink">My Vault</button></div>';
     else if (!items.length) box.innerHTML = '<div class="slempty"><div class="sle">&#127873;</div><b>No prizes to sell yet</b><button type="button" class="btn-gold" id="slopen">Open a vault</button></div>';
     else box.innerHTML = '<div class="slgrid">' + items.map(r => { const q = SELL.pick[r.n] || 0;
       return '<div class="slcard ' + r.t + (q ? " on" : "") + '" data-n="' + esc(r.n) + '" role="button" tabindex="0" aria-pressed="' + (q ? "true" : "false") + '">' +
@@ -12093,7 +12120,7 @@ if ($("navsell")) $("navsell").onclick = () => siteGo("sell");   // (28.3: the S
   return r; }; })();
 // a vault opened before linking TikTok: one line that says where the prizes go
 (function () { const _ov = openVault; openVault = function (p) { const r = _ov.apply(this, arguments);
-  try { let n = $("vheld"); if (p && p.held) { if (!n) { n = document.createElement("div"); n.id = "vheld"; n.className = "vheld"; } n.innerHTML = '&#127873; Prizes you opened are saved on your account. <button type="button" class="btn-gold sm" id="vheldlink">Link TikTok</button> to add them to your vault, sell or trade them.';
+  try { let n = $("vheld"); if (p && p.held) { if (!n) { n = document.createElement("div"); n.id = "vheld"; n.className = "vheld"; } n.innerHTML = '&#127873; Prizes you opened are saved on your account. <button type="button" class="btn-gold sm" id="vheldlink">Open My Vault</button>';
       const a = $("vlinks") || $("vswitch") || $("chips"); if (a) a.before(n); $("vheldlink").onclick = () => openLink(true); } else if (n) n.remove(); } catch (e) {}
   return r; }; })();
 
@@ -13605,7 +13632,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612210849";
+const TYD_BUILD = "202612211138";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -13805,7 +13832,7 @@ const HSQ = { q: "" };
       sec("&#127873; Vault", meTile("&#128176;", fmt(s.total), "vault worth", "gold") + meTile("&#127942;", pos >= 0 ? "#" + (pos + 1) : "&ndash;", pos >= 0 ? "of " + RANKED.length + " vaults" : "not ranked yet") +
         meTile("&#127873;", nItems, "items in vault") + meTile("&#128142;", found + "<i>/" + all + "</i>", "gifts found") + meTile("&#11088;", best ? '<span class="t-' + best.t + '" style="color:var(--tcol)">' + esc(best.n) + "</span>" : "&ndash;", "best item") +
         meTile("&#128167;", typeof HWAL === "number" ? fmt(HWAL) : "&ndash;", "Tydraters", "blue")) +
-      sec("&#128100; Account", '<div class="meacct"><div><span>Username</span><b>@' + esc(ME.username) + "</b></div><div><span>TikTok</span><b>" + (ME.linked ? esc(ME.tiktok_name || ME.tiktok_key) : "Not linked (optional)") + "</b></div>" +
+      sec("&#128100; Account", '<div class="meacct"><div><span>Username</span><b>@' + esc(ME.username) + "</b></div>" +
         (ME.created_at ? "<div><span>Member since</span><b>" + new Date(ME.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) + "</b></div>" : "") +
         "</div>");
     if (typeof heroLoad === "function" && typeof HLOADED !== "undefined" && !HLOADED) heroLoad().then(() => { if (!$("mine").classList.contains("hidden")) renderMeStats(); });
@@ -13836,7 +13863,7 @@ const HSQ = { q: "" };
       const t = () => rc.classList.toggle("shut"); h.onclick = t; h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } }; } }
     if (!$("meacctset")) { const c = document.createElement("div"); c.className = "acard mefold shut"; c.id = "meacctset";
       c.innerHTML = '<h3 class="rch" role="button" tabindex="0">&#9881;&#65039; Account settings<i class="mefoldi" aria-hidden="true">&#9662;</i></h3><div class="mefoldb"><p class="anote">Your settings live on one page. Jump straight to a part:</p><div class="meset">' +
-        [["account", "&#128100; Account &amp; password email"], ["audio", "&#128266; Audio"], ["controls", "&#127918; Controls"], ["gameplay", "&#9876;&#65039; Gameplay"], ["notifications", "&#128276; Notifications"], ["tiktok", "&#128279; TikTok"], ["help", "&#10067; Help &amp; tour"]]
+        [["account", "&#128100; Account &amp; password email"], ["audio", "&#128266; Audio"], ["controls", "&#127918; Controls"], ["gameplay", "&#9876;&#65039; Gameplay"], ["notifications", "&#128276; Notifications"], ["help", "&#10067; Help &amp; tour"]]
           .map(([k, t]) => '<button type="button" class="btn-ghost sm" data-k="' + k + '">' + t + "</button>").join("") + "</div></div>";
       (rc || $("mesettings")).before(c); const h = c.querySelector(".rch"), t = () => c.classList.toggle("shut"); h.onclick = t; h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } };
       c.querySelectorAll("[data-k]").forEach(b => b.onclick = () => openSettings(true, b.dataset.k)); }
@@ -13851,7 +13878,7 @@ ACCT_IDS.push("setp"); NEEDS_ACCT.push("settings");
 (function () {
   const s = document.createElement("section"); s.id = "setp"; s.className = "hidden acct";
   s.innerHTML = '<div class="setwrap"><h1 class="dsh1">&#9881;&#65039; Settings</h1><nav class="setnav" aria-label="Settings sections">' +
-    [["account", "Account"], ["audio", "Audio"], ["controls", "Controls"], ["gameplay", "Gameplay"], ["appearance", "Appearance"], ["notifications", "Notifications"], ["tiktok", "TikTok"], ["help", "Help"]]
+    [["account", "Account"], ["audio", "Audio"], ["controls", "Controls"], ["gameplay", "Gameplay"], ["appearance", "Appearance"], ["notifications", "Notifications"], ["help", "Help"]]
       .map(([k, t]) => '<a href="#set-' + k + '" data-k="' + k + '">' + t + "</a>").join("") + '</nav><div class="setbody" id="setbody"></div></div>';
   const mine = $("mine"); mine.after(s);
 })();
@@ -13875,7 +13902,7 @@ function openSettings(push, part) {
       setCard("gameplay", "&#9876;&#65039; Gameplay", '<div id="setgame"></div>' + setTgl("setskip", "Auto-skip resting", typeof trainAuto === "function" && trainAuto(), "When your hero is resting, Fight again uses training skips without asking (you still see the count)")) +
       setCard("appearance", "&#127912; Appearance", '<p class="setp">Your avatar shows on your profile, in battles and next to your name.</p><div class="setrow"><button type="button" class="btn-ghost" id="setav2">&#127912; Edit avatar</button></div>') +
       setCard("notifications", "&#128276; Notifications", '<div id="setnote"></div>') +
-      setCard("tiktok", "&#128279; TikTok connection", '<div id="settik"></div>') +
+      '<div id="settik" hidden></div>' +
       setCard("help", "&#10067; Help and onboarding", '<div id="sethelp"></div><div class="setrow"><button type="button" class="btn-ghost" id="sethow">&#128214; How It Works</button><button type="button" class="btn-ghost" id="setsup">&#128172; Contact support</button></div>');
     const mv = (sel, to) => { const e = typeof sel === "string" ? document.querySelector(sel) : sel; if (e && to) to.appendChild(e); return e; };
     mv("#memail", $("setacct"));
@@ -14296,7 +14323,7 @@ const ONB_OLD = { start: "vault", tour: "done", link_later: "hero" };
     if (ONB.active && ONB.step === "firstfight" && run && !run.practice && !run.pvp) {
       const e = $("aend"); if (e && !$("onbcont")) { const b = document.createElement("button"); b.type = "button"; b.className = "btn-gold"; b.id = "onbcont"; b.innerHTML = "Continue &rarr; My Vault";
         const row = e.querySelector(".abtns") || e; row.prepend(b); b.onclick = async () => { b.disabled = true; try { await closeArena(); } catch (x) {} onbNext("firstfight"); };
-        const note = document.createElement("p"); note.className = "onbres"; note.innerHTML = "Every battle earns XP. Level up to make your hero stronger."; row.before(note); } }
+        const note = document.createElement("p"); note.className = "onbres"; note.innerHTML = "Tyde, Friendly and Wager battles earn XP (Training Grounds is practice, no XP). Level up to make your hero stronger."; row.before(note); } }
     return r;
   };
   // after the Training Grounds tutorial (in setup): straight on to the first real battle
@@ -14742,8 +14769,8 @@ function gtXP() {
   xpPopup({ id: 0, hero_id: id, level: a.level, xp: a.xp }, { before: b, xp: gain, mode: "tutorial" });
   const w = document.querySelector(".xpwrap:last-of-type"), c = w && w.querySelector(".xpcard"); if (!c) return gtTour("vault");
   c.classList.add("g28xp"); c.insertAdjacentHTML("afterbegin", '<div class="g28tag">Tutorial example</div>');
-  c.querySelector(".xpbtns").insertAdjacentHTML("beforebegin", '<div class="g28xpnote"><b>Every battle earns your hero XP!</b> Level up your heroes by fighting and progressing through battles.' +
-    '<small>XP comes from Tyde Battle, Friendly Battles and Wager Battles. Training Grounds is practice: no XP. This XP was an example and isn\u2019t saved.</small></div>');
+  c.querySelector(".xpbtns").insertAdjacentHTML("beforebegin", '<div class="g28xpnote"><b>Battles earn your hero XP!</b> Level up your heroes by fighting in Tyde Battle, Friendly Battles and Wager Battles.' +
+    '<small>Training Grounds is practice, so it gives no XP. This XP was an example and isn\u2019t saved.</small></div>');
   c.querySelectorAll("#xpspend, #xpasc").forEach(x => x.remove());
   const go = c.querySelector("#xpgo"); go.textContent = "Continue"; const old = go.onclick; go.onclick = () => { old && old(); setTimeout(() => gtTour("vault"), 260); };
 }
@@ -15010,11 +15037,13 @@ function autoWagerAsk() {
       const o = says[side]; if (o && o.isConnected) { o.classList.add("apgone"); setTimeout(() => o.remove(), 180); }
       e.remove = function () { if (!this._keep28) Element.prototype.remove.call(this); };   // the base 1.1 s timer would cut it short
       e._keep28 = true; e.classList.add("ap28s"); says[side] = e;
+      { const ar = A.getBoundingClientRect(), hb = Math.max(0, ...[...A.querySelectorAll(".ahud .abar")].map(b => b.getBoundingClientRect().bottom - ar.top));   // 28.4: a saying never covers the health panels either (sideways phones)
+        if (hb > 0 && (parseFloat(e.style.top) || 0) < hb + 62) e.style.top = (hb + 62) + "px"; }   /* (it is drawn 46 px above its spot and floats up) */
       setTimeout(() => { e._keep28 = false; e.remove(); }, 1500); return r; }
     const L = live[side].filter(x => x.isConnected); while (L.length >= 3) { const o = L.shift(); o.classList.add("apgone"); setTimeout(() => o.remove(), 180); }
     e.style.setProperty("--apy", (-L.length * 34) + "px"); e.classList.add("ap28"); L.push(e); live[side] = L;
     { const ar = A.getBoundingClientRect(), hb = Math.max(0, ...[...A.querySelectorAll(".ahud .abar")].map(b => b.getBoundingClientRect().bottom - ar.top));   // 28.3: never over the health panels
-      const min = hb + 24 + L.length * 34 - 34; if (hb > 0 && (parseFloat(e.style.top) || 0) < min) e.style.top = min + "px"; }
+      const min = hb + 30 + L.length * 34 - 34; /* 28.4: 6 px more room (sideways phones) */ if (hb > 0 && (parseFloat(e.style.top) || 0) < min) e.style.top = min + "px"; }
     return r;
   };
 })();
@@ -15220,7 +15249,7 @@ const TL_LESSONS = [
     t: () => "Get close, face them and press " + tlKey("attack") + " twice to " + tlw("atk", "Attack") + ". Hits only land up close.",
     ok: (r, s) => r.pr.atk >= s.atk0 + 2 },
   { k: "stm", title: "Stamina", focus: () => [document.querySelector(".abar.l .astm")], help: 9,
-    t: () => "Attacks and jumps use " + tlw("stm", "Stamina") + ", the <b style=\"color:" + TLC.stm + "\">green bar</b>. Use it up, then pause: it refills by itself.",
+    t: () => "Attacks and jumps use " + tlw("stm", "Stamina") + ", the <b style=\"color:" + TLC.stm + "\">green bar</b>. Use it up, then <b>stop attacking</b> for a moment: it refills.",
     ok: (r, s) => s.low && r.stm[0] >= 90 },
   { k: "sh", title: "Shield", focus: () => [tlCtl("defend")],
     t: (r) => r.blk && tlBackTo(r) ? "<b>Turn around!</b> Your " + tlw("sh", "Shield") + " only covers your <b>front</b>. Push toward your opponent to face them."   // Update 28.3: directional shields
@@ -15586,7 +15615,7 @@ function vselTrade() {
   const w = document.createElement("div"); w.className = "askwrap open vtpick"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Trade with");
   w.innerHTML = '<div class="askbox"><button type="button" class="mclose" aria-label="Close">&times;</button><h3>&#8644; Trade with&hellip;</h3>' +
     '<p class="vtpsub">' + vselTotals().n + " item" + (vselTotals().n === 1 ? "" : "s") + " ready to offer. Who do you want to trade with?</p>" +
-    '<input type="search" class="vtpq" placeholder="&#128269; Type a player or TikTok name" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Player name">' +
+    '<input type="search" class="vtpq" placeholder="&#128269; Type a player\'s name" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Player name">' +
     '<div class="vtplist" role="listbox"></div></div>';
   document.body.appendChild(w);
   const q = w.querySelector(".vtpq"), L = w.querySelector(".vtplist"), close = () => w.remove();
@@ -15995,6 +16024,230 @@ async function refDone(run) {
   const _lw = liveWarnGate; liveWarnGate = async function () { if (refGate(() => { try { openBattle(true); } catch (e) {} })) return false; return _lw.apply(this, arguments); };   // afterwards: back on the Battles page in the same mode
   const _tg = tutGate; tutGate = function () { if (REF.need === true && ME && REF.for === ME.id) return false; return _tg.apply(this, arguments); };   // the refresher replaces "Tutorial first" for these players
 })();
+
+/* ===== Website Update 28.4: The Vault on its own (no TikTok anywhere), the Owner Panel, the profile menu on iPhone ===== */
+
+// ---------- 1. TikTok is gone from the website. Every account simply has its own vault. ----------
+openLink = async function () { try { closeNav(); closeMenus(); } catch (e) {} return ME ? openMyVault(true) : needSignIn("Sign in to see your vault"); };
+vaultBadge = function () { const b = $("vbadge"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } };
+(function () {
+  const _sg = siteGo; siteGo = function (g) {
+    if (g === "link" || g === "relink") { try { closeNav(); closeMenus(); } catch (e) {} return ME ? openMyVault(true) : needSignIn("Sign in to see your vault"); }
+    if (g === "owner") { try { closeNav(); closeMenus(); } catch (e) {} return openOwner(true); }
+    return _sg.apply(this, arguments);
+  };
+  // an old link like ?link=1 or ?relink=1 just opens My Vault
+  const _rt = route; route = function () {
+    const q = new URLSearchParams(location.search);
+    if (q.get("owner") && ME) return openOwner(false);
+    if ((q.has("link") || q.has("relink")) && ME) return openMyVault(false);
+    return _rt.apply(this, arguments);
+  };
+})();
+
+// ---------- 2. My Vault never jumps back to an older list ----------
+// A vault opening shows its prize at once. A database read that had already started before the opening (or a sale) is read again,
+// so it can't put the older list back on screen (the "6 items, then 5" Squirt Gun case).
+(function () { const _ap = addPending; addPending = function () { LOCAL_SEQ++; return _ap.apply(this, arguments); }; })();
+
+// ---------- 3. the profile menu on iPhone: always scrolls down to Sign Out (and the Owner Panel) ----------
+(function () {
+  const fit = () => { const m = $("navmenu"); if (!m || m.classList.contains("hidden")) return;
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight, top = Math.max(0, m.getBoundingClientRect().top);
+    m.style.maxHeight = Math.max(200, Math.floor(vh - top - 12)) + "px"; };
+  const av = $("navavatar"); if (av) av.addEventListener("click", () => setTimeout(fit, 0));
+  window.addEventListener("resize", fit); if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
+  const m = $("navmenu"); if (m) { new MutationObserver(fit).observe(m, { attributes: true, attributeFilter: ["class"] });
+    m.addEventListener("touchmove", e => e.stopPropagation(), { passive: true }); }      // a page-level touch handler never steals the menu's scroll
+})();
+
+// ---------- 4. the Owner Panel (only for the owner's account; the server checks it on every request) ----------
+const OWN = { is: false, checked: null, player: null, data: null, tab: "players", rf: "", token: null, busy: false };
+ACCT_IDS.push("ownerp");
+(function () {
+  const s = document.createElement("section"); s.id = "ownerp"; s.className = "hidden acct";
+  s.innerHTML = '<div class="ownwrap"><h1 class="dsh1">&#128081; Owner Panel</h1><p class="ownsub">Only your account can open this. Every change is checked by the server, can\'t run twice, and is saved in the owner log.</p>' +
+    '<nav class="owntabs" role="tablist"><button type="button" data-t="players" class="on">Players</button><button type="button" data-t="log">Owner log</button><button type="button" data-t="activity">Activity</button></nav>' +
+    '<div id="ownbody"></div></div>';
+  $("mine").after(s);
+  s.querySelectorAll(".owntabs button").forEach(b => b.onclick = () => { OWN.tab = b.dataset.t; ownRender(); });
+  // the menu item (hidden for everybody else)
+  const so = document.querySelector('#navmenu .uout');
+  if (so) { const b = document.createElement("button"); b.type = "button"; b.dataset.go = "owner"; b.id = "navowner"; b.className = "hidden";
+    b.innerHTML = '<span class="di" aria-hidden="true">&#128081;</span>Owner Panel'; b.onclick = () => siteGo("owner"); so.before(b); }
+})();
+async function ownCheck() {
+  if (!ME || !sb) { OWN.is = false; OWN.checked = null; } else if (OWN.checked !== ME.id) {
+    OWN.checked = ME.id; try { const { data } = await sb.rpc("owner_is"); OWN.is = data === true; } catch (e) { OWN.is = false; }
+  }
+  const b = $("navowner"); if (b) b.classList.toggle("hidden", !OWN.is);
+  return OWN.is;
+}
+(function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); ownCheck(); return r; }; })();
+
+async function openOwner(push) {
+  if (!ME) return needSignIn("Sign in first");
+  if (!(await ownCheck())) { toast("That page is only for the site owner", true); return openMyVault(true); }
+  show("ownerp"); if (push) go({ owner: 1 }); document.title = "Owner Panel | TYdration Vault"; markNav("ownerp"); window.scrollTo(0, 0);
+  ownRender();
+}
+const ownTok = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+const ownWhen = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); };
+const ownErr = (e, d) => esc(e ? (typeof nice === "function" ? nice(e) : e.message) : (d && d.reason) || "Something went wrong");
+function ownRender() {
+  document.querySelectorAll("#ownerp .owntabs button").forEach(b => b.classList.toggle("on", b.dataset.t === OWN.tab));
+  if (OWN.tab === "log") return ownLog();
+  if (OWN.tab === "activity") return ownActivity();
+  const box = $("ownbody");
+  box.innerHTML = '<form class="ownfind" id="ownfind" autocomplete="off"><input id="ownq" type="search" placeholder="Username or account id" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player">' +
+    '<button class="btn-gold" type="submit">Find</button></form><div id="ownres"></div><div id="ownplayer"></div>';
+  $("ownfind").onsubmit = e => { e.preventDefault(); ownFind($("ownq").value.trim()); };
+  if (OWN.player) ownLoadPlayer(OWN.player);
+}
+async function ownFind(q) {
+  const box = $("ownres"); if (!q) return; box.innerHTML = '<div class="rcnone">Looking\u2026</div>';
+  const { data, error } = await sb.rpc("owner_find", { p_q: q });
+  if (error || !data || !data.ok) { box.innerHTML = '<div class="rcnone">' + ownErr(error, data) + "</div>"; return; }
+  if (!data.players.length) { box.innerHTML = '<div class="rcnone">Nobody found for "' + esc(q) + '".</div>'; return; }
+  box.innerHTML = '<div class="ownlist">' + data.players.map(p => '<button type="button" class="ownpl" data-id="' + esc(p.id) + '"><b>' + esc(p.username) + '</b><small>' + esc(p.id.slice(0, 8)) +
+    "</small><span>&#128167; " + fmt(+p.tydraters || 0) + " &middot; &#127873; " + fmt(+p.vaults || 0) + " vaults</span></button>").join("") + "</div>";
+  box.querySelectorAll(".ownpl").forEach(b => b.onclick = () => { box.innerHTML = ""; ownLoadPlayer(b.dataset.id); });
+}
+async function ownLoadPlayer(id) {
+  OWN.player = id; const box = $("ownplayer"); if (!box) return;
+  if (!OWN.data || OWN.data.id !== id) box.innerHTML = '<div class="rcnone">Loading\u2026</div>';
+  if (typeof heroLoad === "function" && typeof HLOADED !== "undefined" && !HLOADED) { try { await heroLoad(); } catch (e) {} }
+  const { data, error } = await sb.rpc("owner_player", { p_user: id });
+  if (error || !data || !data.ok) { box.innerHTML = '<div class="rcnone">' + ownErr(error, data) + "</div>"; return; }
+  OWN.data = data; ownPlayerHTML();
+}
+const OWN_KINDS = [["tydraters", "&#128167; Tydraters"], ["vaults", "&#127873; Unopened vaults"], ["skips", "&#9193;&#65039; Training skips"], ["item", "&#127942; Prize"], ["hero", "&#128305; Hero"], ["xp", "&#11088; Hero XP"]];
+function ownHave(kind, ref) {
+  const d = OWN.data; if (!d) return 0;
+  if (kind === "tydraters") return +d.tydraters || 0; if (kind === "vaults") return +d.vaults || 0; if (kind === "skips") return +d.skips || 0;
+  if (kind === "item") return (d.items || []).filter(r => r[0] === ref).reduce((s, r) => s + (+r[2] || 1), 0);
+  if (kind === "hero") return (d.heroes || []).filter(u => u.hero === ref).length;
+  return 0;
+}
+function ownPlayerHTML() {
+  const d = OWN.data, box = $("ownplayer"); if (!box || !d) return;
+  const items = (d.items || []).map(r => ({ n: r[0], t: r[1] === "cup" ? "mythic" : (r[1] || tierOf(r[0])), q: +r[2] || 1 }))
+    .sort((a, b) => (ORDER[a.t] - ORDER[b.t]) || priceOf(b.n) - priceOf(a.n) || a.n.localeCompare(b.n));
+  const worth = items.reduce((s, r) => s + priceOf(r.n) * r.q, 0), shown = items.filter(r => !OWN.rf || r.t === OWN.rf);
+  const fv = d.free_vaults || {};
+  box.innerHTML = '<div class="ownhead"><div><b>' + esc(d.username) + '</b><small>Account id ' + esc(d.id) + (d.created_at ? " &middot; joined " + esc(new Date(d.created_at).toLocaleDateString()) : "") + "</small></div>" +
+      '<button type="button" class="btn-ghost sm" id="ownrel">&#8635; Refresh</button></div>' +
+    '<div class="owntiles"><div><b>' + fmt(+d.tydraters || 0) + "</b><span>Tydraters</span></div><div><b>" + fmt(+d.vaults || 0) + "</b><span>Unopened vaults</span></div>" +
+      "<div><b>" + fmt(+d.skips || 0) + "</b><span>Training skips</span></div><div><b>" + fmt(items.reduce((s, r) => s + r.q, 0)) + "</b><span>Prizes &middot; " + fmt(worth) + "</span></div>" +
+      "<div><b>" + (d.heroes || []).length + "</b><span>Heroes</span></div>" + (fv.ready != null ? "<div><b>" + esc(fv.ready) + "</b><span>Free vaults waiting</span></div>" : "") + "</div>" +
+    '<div class="ownform" id="ownform"></div>' +
+    '<h3 class="ownh">Prizes</h3><div class="ownrf">' + ["", ...TIER_KEYS].map(t => '<button type="button" data-r="' + t + '" class="' + (OWN.rf === t ? "on" : "") + (t ? " t-" + t : "") + '">' + (t ? TIER_LABEL[t] : "All") + "</button>").join("") + "</div>" +
+    '<div class="owngrid">' + (shown.length ? shown.map(r => '<div class="ownit t-' + r.t + '"><img alt="" data-n="' + esc(r.n) + '"><b>' + esc(r.n) + "</b><small>" + TIER_LABEL[r.t] + " &middot; " + fmt(priceOf(r.n)) +
+      '</small><i>&times;' + r.q + '</i><button type="button" class="linkbtn" data-take="' + esc(r.n) + '">Remove</button></div>').join("") : '<div class="rcnone">No prizes' + (OWN.rf ? " of this rarity" : "") + ".</div>") + "</div>" +
+    '<h3 class="ownh">Heroes</h3><div class="ownheroes">' + ((d.heroes || []).length ? d.heroes.map(u => '<div class="ownhr r-' + esc(u.rarity) + '"><img alt="" loading="lazy" src="heropics/' + esc(u.hero) + '.webp"><div><b>' + esc(u.name || u.hero) +
+      "</b><small>" + rarName(u.rarity) + " &middot; Lv " + u.level + " &middot; " + u.xp + " XP &middot; " + u.wins + "W " + u.losses + 'L</small></div><button type="button" class="linkbtn" data-xp="' + u.id + '">+ XP</button></div>').join("") : '<div class="rcnone">No heroes.</div>') + "</div>" +
+    '<h3 class="ownh">Changes for this player</h3><div class="ownlog">' + ownLogRows(d.log || []) + "</div>" +
+    '<h3 class="ownh">Recent vault openings</h3><div class="ownlog">' + ((d.pulls || []).map(p => '<div class="rcrow"><b>' + esc(p.item) + "</b><span>" + esc(p.kind) + "</span><small>" + ownWhen(p.claimed_at) + "</small></div>").join("") || '<div class="rcnone">None yet.</div>') + "</div>";
+  box.querySelectorAll("img[data-n]").forEach(im => setIcon(im, im.dataset.n));
+  box.querySelectorAll(".ownrf button").forEach(b => b.onclick = () => { OWN.rf = b.dataset.r; ownPlayerHTML(); });
+  box.querySelectorAll("[data-take]").forEach(b => b.onclick = () => ownForm("item", b.dataset.take, "take"));
+  box.querySelectorAll("[data-xp]").forEach(b => b.onclick = () => ownForm("xp", b.dataset.xp, "give"));
+  $("ownrel").onclick = () => ownLoadPlayer(d.id);
+  ownForm(OWN.form ? OWN.form.kind : "tydraters", OWN.form ? OWN.form.ref : "", OWN.form ? OWN.form.action : "give", true);
+}
+function ownCatalog(kind) {
+  if (kind === "item") return Object.keys(ITEMS).concat(typeof ITEMS[CUP] === "undefined" ? [CUP] : []).map(n => ({ v: n, l: n, t: tierOf(n), p: priceOf(n) }))
+    .sort((a, b) => (ORDER[a.t] - ORDER[b.t]) || b.p - a.p || a.l.localeCompare(b.l));
+  if (kind === "hero") return (typeof HEROES !== "undefined" ? HEROES : []).map(h => ({ v: h.id, l: h.name, t: h.rarity, p: 0 }))
+    .sort((a, b) => H_RAR.indexOf(b.t) - H_RAR.indexOf(a.t) || a.l.localeCompare(b.l));
+  if (kind === "xp") return (OWN.data && OWN.data.heroes || []).map(u => ({ v: String(u.id), l: (u.name || u.hero) + " \u00b7 Lv " + u.level + " (#" + u.id + ")", t: u.rarity, p: 0 }));
+  return [];
+}
+function ownForm(kind, ref, action, keep) {
+  const f = $("ownform"); if (!f || !OWN.data) return;
+  OWN.form = { kind, ref: ref || "", action: kind === "xp" ? "give" : action || "give" }; if (!keep) OWN.token = null;
+  const cat = ownCatalog(kind), needRef = kind === "item" || kind === "hero" || kind === "xp";
+  if (needRef && !OWN.form.ref && cat[0]) OWN.form.ref = cat[0].v;
+  f.innerHTML = '<h3 class="ownh">Give or take</h3><div class="ownrow"><label>What<select id="ownkind">' + OWN_KINDS.map(([k, l]) => '<option value="' + k + '"' + (k === kind ? " selected" : "") + ">" + l.replace(/&#\d+;|&#65039;/g, "").trim() + "</option>").join("") + "</select></label>" +
+      (kind === "xp" ? "" : '<div class="ownact" role="radiogroup"><button type="button" data-a="give" class="' + (OWN.form.action === "give" ? "on" : "") + '">Give</button><button type="button" data-a="take" class="take ' + (OWN.form.action === "take" ? "on" : "") + '">Take away</button></div>') + "</div>" +
+    (needRef ? '<div class="ownrow"><label class="grow">' + (kind === "item" ? "Prize" : "Hero") + '<input id="ownpickq" type="search" placeholder="Type to filter" autocomplete="off"></label></div><div class="ownpick" id="ownpick" role="listbox"></div>' : "") +
+    '<div class="ownrow"><label>' + (kind === "xp" ? "XP" : "How many") + '<input id="ownqty" type="number" inputmode="numeric" min="1" step="1" value="' + (kind === "tydraters" ? 1000 : kind === "xp" ? 100 : 1) + '"></label>' +
+      '<label class="grow">Reason <small>(saved in the log)</small><input id="ownwhy" type="text" maxlength="300" placeholder="e.g. refund for a lost prize"></label></div>' +
+    '<div class="ownprev" id="ownprev" aria-live="polite"></div><button type="button" class="btn-gold wide" id="owngo">Review change</button>';
+  const pick = $("ownpick");
+  const drawPick = () => { if (!pick) return; const q = norm($("ownpickq").value);
+    const list = cat.filter(c => !q || norm(c.l).includes(q)).slice(0, 80);
+    pick.innerHTML = list.map(c => '<button type="button" role="option" class="t-' + esc(c.t) + (c.v === OWN.form.ref ? " on" : "") + '" data-v="' + esc(c.v) + '">' +
+      (kind === "item" ? '<img alt="" data-n="' + esc(c.v) + '">' : '<img alt="" loading="lazy" src="heropics/' + esc(kind === "xp" ? ((OWN.data.heroes.find(u => String(u.id) === c.v) || {}).hero || "") : c.v) + '.webp">') +
+      "<b>" + esc(c.l) + "</b><small>" + rarName(c.t) + (c.p ? " &middot; " + fmt(c.p) : "") + (kind !== "xp" ? " &middot; has " + ownHave(kind, c.v) : "") + "</small></button>").join("") || '<div class="rcnone">Nothing matches.</div>';
+    pick.querySelectorAll("img[data-n]").forEach(im => setIcon(im, im.dataset.n));
+    pick.querySelectorAll("button").forEach(b => b.onclick = () => { OWN.form.ref = b.dataset.v; OWN.token = null; drawPick(); prev(); }); };
+  const prev = () => { const q = Math.floor(+$("ownqty").value || 0), c = cat.find(x => x.v === OWN.form.ref), act = OWN.form.action;
+    const name = kind === "tydraters" ? "Tydraters" : kind === "vaults" ? "unopened vault" + (q === 1 ? "" : "s") : kind === "skips" ? "training skip" + (q === 1 ? "" : "s") : c ? c.l : "?";
+    let txt;
+    if (kind === "xp") txt = "Give <b>" + fmt(q) + " XP</b> to <b>" + esc(name) + "</b> (levels up the same way battles do, never past the top level).";
+    else { const have = ownHave(kind, OWN.form.ref), after = act === "take" ? have - q : have + q;
+      txt = (act === "take" ? "Take away " : "Give ") + "<b>" + fmt(q) + (kind === "item" || kind === "hero" ? " \u00d7 " : " ") + esc(name) + "</b> " + (act === "take" ? "from " : "to ") + "<b>" + esc(OWN.data.username) + "</b>. " +
+        "Now: " + fmt(have) + " &rarr; after: <b" + (after < 0 ? ' class="bad"' : "") + ">" + (after < 0 ? "not enough to take" : fmt(after)) + "</b>" + (kind === "item" && c ? " &middot; value " + fmt(c.p * q) : ""); }
+    $("ownprev").innerHTML = q > 0 ? txt : "Type an amount of 1 or more."; };
+  if (pick) { $("ownpickq").oninput = drawPick; drawPick(); }
+  $("ownkind").onchange = e => ownForm(e.target.value, "", "give");   // a new kind always starts on Give (taking away is always picked on purpose)
+  f.querySelectorAll(".ownact button").forEach(b => b.onclick = () => { OWN.form.action = b.dataset.a; OWN.token = null; f.querySelectorAll(".ownact button").forEach(x => x.classList.toggle("on", x === b)); prev(); });
+  $("ownqty").oninput = () => { OWN.token = null; prev(); }; prev();
+  $("owngo").onclick = ownSubmit;
+}
+async function ownSubmit() {
+  if (OWN.busy || !OWN.data) return;
+  const kind = OWN.form.kind, act = OWN.form.action, q = Math.floor(+$("ownqty").value || 0), why = $("ownwhy").value.trim();
+  if (!(q > 0)) return toast("Type an amount of 1 or more", true);
+  const c = ownCatalog(kind).find(x => x.v === OWN.form.ref);
+  if ((kind === "item" || kind === "hero" || kind === "xp") && !c) return toast("Pick one from the list first", true);
+  if (act === "take" && q > ownHave(kind, OWN.form.ref)) return toast(OWN.data.username + " doesn't have that many", true);
+  const big = kind === "tydraters" ? q >= 100000 : kind === "item" ? q >= 10 || (c && c.p * q >= 1000000) : kind === "vaults" ? q >= 50 : kind === "skips" ? q >= 100 : kind === "hero" ? q >= 5 : q >= 5000;
+  if ((act === "take" || big) && !why) return toast("Add a reason for removals and big changes (it goes in the log)", true);
+  const ok = await askBox({ title: act === "take" ? "Take this away?" : "Make this change?", html: $("ownprev").innerHTML + (why ? "<br><small>Reason: " + esc(why) + "</small>" : ""),
+    yes: act === "take" ? "Yes, take it away" : "Yes, do it", no: "Cancel", danger: act === "take" });
+  if (!ok) return;
+  if (act === "take" || big) {
+    const typed = await askBox({ title: "One more check", html: "This is a " + (act === "take" ? "removal" : "big change") + ". Type the player's username <b>" + esc(OWN.data.username) + "</b> to confirm.", input: true, yes: "Confirm", no: "Cancel", danger: act === "take" });
+    if (!typed || typed.trim().toLowerCase() !== String(OWN.data.username).toLowerCase()) { if (typed !== false) toast("The username didn't match, nothing changed", true); return; }
+  }
+  if (!OWN.token) OWN.token = ownTok();                     // the same request id if this exact change is retried, so it can only happen once
+  OWN.busy = true; $("owngo").disabled = true; $("owngo").textContent = "Saving\u2026";
+  try {
+    const r = kind === "xp" ? await sb.rpc("owner_hero_xp", { p_token: OWN.token, p_user: OWN.data.id, p_uh: +OWN.form.ref, p_xp: q, p_reason: why || null })
+      : await sb.rpc("owner_apply", { p_token: OWN.token, p_action: act, p_user: OWN.data.id, p_asset: kind, p_ref: kind === "item" || kind === "hero" ? OWN.form.ref : null, p_qty: q, p_reason: why || null });
+    if (r.error || !r.data || !r.data.ok) { toast(r.error ? (typeof nice === "function" ? nice(r.error) : r.error.message) : (r.data && r.data.reason) || "That didn't work", true); if (r.data && !r.data.ok) OWN.token = null; return; }
+    toast("\u2705 Saved: " + (r.data.before != null ? r.data.before + " \u2192 " + r.data.after : "done") + (r.data.repeat ? " (already done before)" : ""));
+    OWN.token = null; $("ownwhy").value = "";
+    if (OWN.data.id === (ME && ME.id)) { try { refreshMe && refreshMe(); } catch (e) {} }
+    await ownLoadPlayer(OWN.data.id);
+  } catch (e) { toast("No connection. Tap again: the same change can only be saved once.", true); }
+  finally { OWN.busy = false; const g = $("owngo"); if (g) { g.disabled = false; g.textContent = "Review change"; } }
+}
+function ownLogRows(rows) {
+  return rows.length ? rows.map(a => { const res = a.result || {}, before = a.before != null ? a.before : res.before, after = a.after != null ? a.after : res.after;
+    return '<div class="ownlr' + (a.ok ? "" : " bad") + '"><b>' + (a.action === "take" ? "&minus; " : "+ ") + fmt(+a.qty || 0) + " " + esc(a.asset) + (a.ref ? " &middot; " + esc((typeof HMAP !== "undefined" && HMAP[a.ref] && HMAP[a.ref].name) || a.ref) : "") + "</b>" +
+      (a.target_name ? "<span>" + esc(a.target_name) + "</span>" : "") + "<span>" + (a.ok ? esc(before != null ? before + " \u2192 " + after : "done") : "refused: " + esc(a.error || res.reason || "")) + "</span>" +
+      (a.reason ? "<em>" + esc(a.reason) + "</em>" : "") + "<small>" + ownWhen(a.created_at) + (a.admin ? " &middot; " + esc(a.admin) : "") + (a.id ? " &middot; #" + a.id : "") + "</small></div>"; }).join("")
+    : '<div class="rcnone">No changes yet.</div>';
+}
+async function ownLog() {
+  const box = $("ownbody"); box.innerHTML = '<div class="rcnone">Loading\u2026</div>';
+  const { data, error } = await sb.rpc("owner_log", { p_limit: 200 });
+  if (error || !data || !data.ok) { box.innerHTML = '<div class="rcnone">' + ownErr(error, data) + "</div>"; return; }
+  box.innerHTML = '<div class="ownlog">' + ownLogRows(data.log) + "</div>";
+}
+async function ownActivity() {
+  const box = $("ownbody"); box.innerHTML = '<div class="rcnone">Loading\u2026</div>';
+  const { data, error } = await sb.rpc("owner_activity");
+  if (error || !data || !data.ok) { box.innerHTML = '<div class="rcnone">' + ownErr(error, data) + "</div>"; return; }
+  const sec = (t, rows, f) => '<h3 class="ownh">' + t + '</h3><div class="ownlog">' + ((rows || []).map(f).join("") || '<div class="rcnone">Nothing yet.</div>') + "</div>";
+  box.innerHTML = sec("Vault openings", data.pulls, p => '<div class="rcrow"><b>' + esc(p.item) + "</b><span>" + esc(p.username || "?") + " &middot; " + esc(p.kind) + "</span><small>" + ownWhen(p.at) + "</small></div>") +
+    sec("Sales", data.sales, s => '<div class="rcrow"><b>' + esc(s.item) + " &times;" + s.qty + "</b><span>" + esc(s.username || "?") + " &middot; " + fmt(+s.value || 0) + " &middot; " + esc(s.status) + "</span><small>" + ownWhen(s.at) + "</small></div>") +
+    sec("Purchases", data.purchases, p => '<div class="rcrow"><b>' + esc(p.kind || "purchase") + " &times;" + esc(p.qty || 1) + (p.bonus ? " +" + esc(p.bonus) + " bonus" : "") + "</b><span>" + (p.amount_cents != null ? "$" + (p.amount_cents / 100).toFixed(2) : "") + "</span><small>" + ownWhen(p.created_at) + "</small></div>") +
+    sec("Blocked attempts to use the Owner Panel", data.denied, d => '<div class="rcrow bad"><b>' + esc(d.username || "?") + "</b><span>" + esc(d.what) + "</span><small>" + ownWhen(d.at) + "</small></div>");
+}
 
 </script>
 </body>
