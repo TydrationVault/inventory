@@ -3420,6 +3420,16 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
   .umenu button.hidden, .ddmenu button.hidden, #moremenu button.hidden { display: none !important; }
   /* the vault-opening card fits a phone screen (it was ~30px wider than the screen and hung off the right edge) */
   #vaultmodal .vstage { box-sizing: border-box; width: min(560px, 100%); max-width: 100%; }
+  .vf { display: none !important; }   /* 28.4: no "verified on stream" (TikTok) tick */
+  /* My Vault: Inventory Value and Available Tydraters are the same size, side by side (they used to size to their text) */
+  #vvalue:has(.vbal) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 560px; margin-left: auto; margin-right: auto; align-items: stretch; }
+  #vvalue .vbal { min-width: 0; margin: 0; box-sizing: border-box; justify-content: center; text-align: center; }
+  #vvalue .vbal small { line-height: 1.25; }
+  #vvalue .vbal b { font-size: clamp(18px, 5vw, 28px); white-space: nowrap; }
+  @media (max-width: 360px) { #vvalue:has(.vbal) { grid-template-columns: 1fr; } }
+  #vacts button.vdis, #vacts button:disabled { filter: grayscale(1) brightness(.75); opacity: .6; cursor: default; box-shadow: none; }
+  .slhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .slall284 { min-height: 40px; padding: 8px 16px; font-weight: 800; }
 
 /* ===== Update 28.2: interactive fight lessons ===== */
 .tl282 { position: absolute; z-index: 70; left: 50%; top: 120px; width: min(600px, calc(100% - 24px)); box-sizing: border-box; padding: 14px 18px 16px; border-radius: 18px;
@@ -9295,8 +9305,10 @@ function fightFrame(run, now) {
   const estep = Math.sign(de) * Math.min(ade, esp * dt); run.exs += estep;
   if (dt > 0 && Math.abs(estep) / dt > 0.15) { run.exMv = tn2; run.exDir = Math.sign(estep); }
   if (dt > 0) run.exSp = (run.exSp || 0) + (Math.abs(estep) / dt - (run.exSp || 0)) * Math.min(1, dt * 12);   // the opponent's real ground speed (smoothed)
-  { const a1 = run.act[1]; if (a1 && run.v && a1.A.clips.walk && !run.over) { const mv = tn2 - (run.exMv || 0) < 0.15;   // keeps walking through tiny gaps (no restarting the walk every update)
-      const g1 = H3D.gait(a1), sp1 = Math.max(0.3, Math.min(WALKMAX, (run.exSp || 0) / Math.max(0.05, (g1 ? g1.v : 1) * a1.size / (run.psize || 1))));
+  { const a1 = run.act[1]; if (a1 && run.v && a1.A.clips.walk && !run.over) { const mv = tn2 - (run.exMv || 0) < 0.15 && (run.exSp || 0) > 0.1;   /* 28.4: a creeping or stopped opponent doesn't march on the spot */   // keeps walking through tiny gaps (no restarting the walk every update)
+      /* 28.4: the legs follow how fast the computer/opponent is really DRAWN moving on screen (measured frame to frame), so its feet stay planted; the old estimate made them move ~2-3x too fast */
+      const nowD = performance.now(); if (!run.dv1) run.dv1 = { t: nowD, x: run.exs }; else if (nowD - run.dv1.t >= 80) { const v = Math.abs(run.exs - run.dv1.x) / ((nowD - run.dv1.t) / 1000); run.exDv = (run.exDv || 0) * 0.2 + Math.min(v, 6) * 0.8; run.dv1 = { t: nowD, x: run.exs }; }   // measured over ~0.1 s windows
+      const g1 = H3D.gait(a1), sp1 = Math.max(0.12, Math.min(WALKMAX, (run.exDv || 0) / Math.max(0.05, (g1 ? g1.v : 1) * a1.size)));
       const ofw = Math.sign(run.exDir || -1) === run.face[1] ? 1 : -1;                          // (28.2: forward when it walks the way it faces)
       const ws = g1 ? sp1 * ofw : 1.25 * fWalk(run.opp.stats) / 2.3 * (ofw < 0 ? -0.8 : 1);
       if (mv && (a1.name === "idle" || a1.name === "rest")) H3D.play(a1, "walk", { loop: true, speed: ws }); else if (!mv && a1.name === "walk") H3D.play(a1, "idle", { loop: true });
@@ -9309,7 +9321,7 @@ function fightDraw(run, dt) {
   // Update 26: one fixed, wide camera for the whole fight, the same on a computer and a phone. It always shows the whole arena (both
   // walls, with a little room), never zooms and never follows anyone: the heroes walk across the sand and the sand stays put.
   // (After the fight the winner shot still closes in on the winner, as before.)
-  const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 0.9 : 0.65), PSIZE = FO && FO.s ? FO.s : port ? 1.65 : A.clientHeight >= 560 ? 1.2 : 1.1; run.psize = PSIZE;   // (28.3: bigger heroes on computers too; game numbers unchanged)   // Update 28.2: was 2.3x with jumps / steps drawn at 1x (they looked 2.3x slower and crowded)   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
+  const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 0.9 : 0.65), PSIZE = FO && FO.s ? FO.s : port ? 1.8 : A.clientHeight >= 560 ? 1.3 : 1.1;   /* 28.4: heroes a bit bigger (were 1.65 / 1.2; short sideways screens stay 1.1 so the lesson cards keep clear of them) */ run.psize = PSIZE;   // (28.3: bigger heroes on computers too; game numbers unchanged)   // Update 28.2: was 2.3x with jumps / steps drawn at 1x (they looked 2.3x slower and crowded)   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
   if (run.winCam) { const wantW = port ? 1.9 : 2.3; run.camW += (wantW - run.camW) * Math.min(1, dt * 2.2);
     const w = run.winCam, tx = w.fx != null && run.cam ? (run.px + run.exs) / 2 - (w.fx - 0.5) * Math.max(run.cam.spanW || 0, run.camW)   // 28.2: both fighters centered in the free part of the screen (short landscape: left of the results card)
       : w.x + (w.dx || 0) * run.camW; run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
@@ -13632,7 +13644,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612211138";
+const TYD_BUILD = "202612211655";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -14149,7 +14161,7 @@ openSiteVault = async function (kind, tuItems) {
         const nextActs = () => { if (kind === "paid") vaultActs(CREDITS > 0
           ? [["Open another (" + CREDITS + " left)", "btn-gold", () => openSiteVault("paid")], ["Close", "btn-ghost", closeVaultModal]]
           : [["Get more vaults", "btn-gold", () => { closeVaultModal(); openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]);
-          else vaultActs([["Close", "btn-ghost", closeVaultModal]]); };
+          else freeNextActs(); };
         if (dupHave > 0) dupPrompt(data.item, tier, dupHave, nextActs); else nextActs();
       }
       if (t < 7) requestAnimationFrame(step);
@@ -14230,9 +14242,8 @@ function freeVaultGo() {
     let box = $("vowner"); if (!box) { box = document.createElement("div"); box.id = "vowner"; R.querySelector(".head").after(box); }
     box.className = "v26acts";
     box.innerHTML = (CREDITS > 0 ? actBtn("voopenv", "gold", "&#127873;", "Open now", CREDITS + " vault" + (CREDITS === 1 ? "" : "s") + " ready to open")
-                                 : actBtn("voget", "gold", "&#127873;", "Get Vaults", "Buy vaults to open right here")) +
-      actBtn("vobat", "red", "&#9876;&#65039;", "Battles", "Fight with your heroes");
-    if ($("voopenv")) $("voopenv").onclick = () => openPaidPrompt(); if ($("voget")) $("voget").onclick = () => openStore(true); $("vobat").onclick = () => siteGo("battle");
+                                 : actBtn("voget", "gold", "&#127873;", "Get Vaults", "Buy vaults to open right here"));   // (28.4: the red Battles button is gone; Battles is in the top menu)
+    if ($("voopenv")) $("voopenv").onclick = () => openPaidPrompt(); if ($("voget")) $("voget").onclick = () => openStore(true);
     let ctx = $("vctx"); if (!ctx) { ctx = document.createElement("div"); ctx.id = "vctx"; ctx.className = "vctx"; }
     const sw = $("vswitch"); if (sw) sw.after(ctx);
     const paint = () => { const heroes = R.classList.contains("vh");
@@ -14877,7 +14888,7 @@ function vfreePaint() {
   const _ro = renderOwner; renderOwner = function (p) {
     const r = _ro.apply(this, arguments), box = $("vowner"); if (!box || !$("result").classList.contains("mine26") || $("result").classList.contains("g28demo")) return r;
     const get = $("voget"); const html = actBtn("vofree", "free", "&#127873;", "Free Vault", "every 2 hours");
-    if (get) get.outerHTML = html; else if (!$("vofree")) { const bat = $("vobat"); if (bat) bat.insertAdjacentHTML("beforebegin", html); }
+    if (get) get.outerHTML = html; else if (!$("vofree")) box.insertAdjacentHTML("beforeend", html);   // (28.4: no red Battles button any more, so it goes at the end)
     const f = $("vofree"); if (f) f.onclick = () => { const st = gateStatus(); if (st.act === "claim" || st.act === "daily" || st.act === "open") freeVaultGo(); else toast(st.t || "Your next free vault is on its way"); };
     vfreePaint(); return r;
   };
@@ -16099,17 +16110,20 @@ function ownRender() {
   if (OWN.tab === "log") return ownLog();
   if (OWN.tab === "activity") return ownActivity();
   const box = $("ownbody");
-  box.innerHTML = '<form class="ownfind" id="ownfind" autocomplete="off"><input id="ownq" type="search" placeholder="Username or account id" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player">' +
+  box.innerHTML = '<form class="ownfind" id="ownfind" autocomplete="off"><input id="ownq" type="search" placeholder="Account name, vault name or id" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player">' +
     '<button class="btn-gold" type="submit">Find</button></form><div id="ownres"></div><div id="ownplayer"></div>';
   $("ownfind").onsubmit = e => { e.preventDefault(); ownFind($("ownq").value.trim()); };
+  let tq = null; $("ownq").oninput = () => { clearTimeout(tq); const v = $("ownq").value.trim(); if (!v) { OWN_FQ++; $("ownres").innerHTML = ""; return; } tq = setTimeout(() => ownFind(v), 150); };   // results while you type
   if (OWN.player) ownLoadPlayer(OWN.player);
 }
+let OWN_FQ = 0;
 async function ownFind(q) {
-  const box = $("ownres"); if (!q) return; box.innerHTML = '<div class="rcnone">Looking\u2026</div>';
+  const box = $("ownres"); if (!q) return; const my = ++OWN_FQ; if (!box.innerHTML) box.innerHTML = '<div class="rcnone">Looking\u2026</div>';
   const { data, error } = await sb.rpc("owner_find", { p_q: q });
+  if (my !== OWN_FQ) return;                                         // a newer search (you kept typing) wins
   if (error || !data || !data.ok) { box.innerHTML = '<div class="rcnone">' + ownErr(error, data) + "</div>"; return; }
   if (!data.players.length) { box.innerHTML = '<div class="rcnone">Nobody found for "' + esc(q) + '".</div>'; return; }
-  box.innerHTML = '<div class="ownlist">' + data.players.map(p => '<button type="button" class="ownpl" data-id="' + esc(p.id) + '"><b>' + esc(p.username) + '</b><small>' + esc(p.id.slice(0, 8)) +
+  box.innerHTML = '<div class="ownlist">' + data.players.map(p => '<button type="button" class="ownpl" data-id="' + esc(p.id) + '"><b>' + esc(p.username) + "</b><small>" + (p.vault_name && p.vault_name !== p.username ? "Vault: " + esc(p.vault_name) + " &middot; " : "") + esc(p.id.slice(0, 8)) +
     "</small><span>&#128167; " + fmt(+p.tydraters || 0) + " &middot; &#127873; " + fmt(+p.vaults || 0) + " vaults</span></button>").join("") + "</div>";
   box.querySelectorAll(".ownpl").forEach(b => b.onclick = () => { box.innerHTML = ""; ownLoadPlayer(b.dataset.id); });
 }
@@ -16248,6 +16262,31 @@ async function ownActivity() {
     sec("Purchases", data.purchases, p => '<div class="rcrow"><b>' + esc(p.kind || "purchase") + " &times;" + esc(p.qty || 1) + (p.bonus ? " +" + esc(p.bonus) + " bonus" : "") + "</b><span>" + (p.amount_cents != null ? "$" + (p.amount_cents / 100).toFixed(2) : "") + "</span><small>" + ownWhen(p.created_at) + "</small></div>") +
     sec("Blocked attempts to use the Owner Panel", data.denied, d => '<div class="rcrow bad"><b>' + esc(d.username || "?") + "</b><span>" + esc(d.what) + "</span><small>" + ownWhen(d.at) + "</small></div>");
 }
+
+// ---------- 5. after a FREE vault: a gold "Open next (N left)" right beside Close (greyed out when none are left) ----------
+// The count comes from the server (free_vault_status), so it is always right.
+async function freeNextActs() {
+  vaultActs([["Checking\u2026", "btn-gold vdis", null], ["Close", "btn-ghost", closeVaultModal]]);
+  try { await loadClaimState(); } catch (e) {}
+  if (!$("vaultmodal").classList.contains("open")) return;
+  const n = FV ? (FV.ready || 0) : 0;
+  vaultActs(n > 0 ? [["Open next (" + n + " left)", "btn-gold", () => openSiteVault("daily")], ["Close", "btn-ghost", closeVaultModal]]
+                  : [["No free vaults left", "btn-gold vdis", null], ["Close", "btn-ghost", closeVaultModal]]);
+}
+(function () { const _va = vaultActs; vaultActs = function (btns) { const r = _va.apply(this, arguments);
+  [...$("vacts").querySelectorAll("button")].forEach((b, i) => { if (btns[i] && !btns[i][2]) { b.disabled = true; b.setAttribute("aria-disabled", "true"); } }); return r; }; })();
+
+// ---------- 6. Sell: a clear "Select all" button (it was a small text link). Tap again to unselect all. ----------
+(function () {
+  const allOn = () => SELL.tab === "items" ? sellItems().every(r => (SELL.pick[r.n] || 0) >= r.c) && sellItems().length > 0
+                                           : SELL.hq.filter(q => !q.busy).every(q => SELL.hpick.has(q.uh)) && SELL.hq.some(q => !q.busy);
+  const _sp = sellPaint; sellPaint = function () { const r = _sp.apply(this, arguments); const sa = $("slall"); if (!sa) return r;
+    const items = SELL.tab === "items" ? sellItems() : SELL.hq.filter(q => !q.busy), n = SELL.tab === "items" ? items.reduce((s, x) => s + x.c, 0) : items.length;
+    sa.className = "btn-gold sm slall284"; sa.hidden = !items.length;
+    sa.innerHTML = allOn() ? "Unselect all" : "&#9989; Select all " + (SELL.tab === "items" ? "prizes" : "heroes") + " (" + n + ")"; return r; };
+  $("slall").onclick = () => { if (allOn()) { if (SELL.tab === "items") SELL.pick = {}; else SELL.hpick.clear(); sellPaint(); return; }
+    if (SELL.tab === "items") sellItems().forEach(r => SELL.pick[r.n] = r.c); else SELL.hq.filter(q => !q.busy).forEach(q => SELL.hpick.add(q.uh)); sellPaint(); };
+})();
 
 </script>
 </body>
