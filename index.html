@@ -3250,6 +3250,7 @@ html.g28on { overflow: hidden; }
 #vofree.wait small { font-size: 14px; font-weight: 800; }
 /* Update 28.1: results on a phone held upright: the beach rises with the ground line, so the heroes stay on the sand */
 .arena .abg, .arena #fprints { transform: translateY(calc(-1 * var(--wcy, 0px))); }
+.arena .abg { height: calc(100% + var(--wcy, 0px)); }   /* 28.2: the raised beach still reaches the bottom edge (no dark strip under the sand) */
 .arena.wincam { background-color: #c9a46a; }
 /* Update 28.1: the page behind an open battle doesn't lay out, paint or animate */
 html.inarena body > .wrap, html.inarena body > #topnav { content-visibility: hidden; visibility: hidden; }
@@ -3266,6 +3267,7 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
 .abar .an .anns { display: none; }
 /* upright phones (Tyler's layout): short names with the level beside them, health numbers on the health bar's line, the clock as a pill
    between the panels, ULTIMATE READY as a big gold tag just above the joystick */
+.ault28 { display: none; }   /* 28.2: the big ULTIMATE READY tag is for phones held upright only (on other screens the READY pill in the bar shows it) */
 @media (max-aspect-ratio: 3/4) {
   .arena.rt .ahud .aav { display: none !important; }
   .arena.rt .ahud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 8px; align-items: start; }
@@ -3289,6 +3291,8 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
   .arena.rt .abar.r .an .ann { text-align: left; }
   .arena.rt .abar .an .annf { display: none; } .arena.rt .abar .an .anns { display: inline; }
   .arena.rt .abar .an small { font-size: 12px; flex: none; color: #ffe08a; }
+  .arena.rt .abar .an:has(.aun) { flex-wrap: wrap; row-gap: 0; }               /* 28.2: the opponent's username gets its own line under the hero name */
+  .arena.rt .abar .an small.aun { flex: 1 0 100%; order: 9; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; line-height: 1.1; }
   .arena.rt .abar .an .hel { display: none; }                               /* the element shows in the hero's profile; the panel stays clean */
   .arena .abar .aultrdy:not(.opp) { display: none !important; }            /* yours moves down to the joystick (below) */
   .arena .abar .aultrdy.opp { position: static !important; translate: none !important; grid-column: 1 / -1; margin: 2px 0 0 auto !important; max-width: none !important; white-space: nowrap; }
@@ -3300,6 +3304,128 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
 /* the Ultimate button says READY clearly when it is */
 .arena.ultready .pbtn.pbult::after, .arena.ultready #pbult::after { font-size: 11px; }
 @media (max-aspect-ratio: 3/4) and (max-height: 720px) { .ault28 { font-size: 14px; padding: 7px 14px 7px 11px; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 140px); } }
+/* ===== Update 28.2 ===== */
+/* hero details: the four Battle Arena modes, each in its own color */
+.hdm.hdmode { border: 1.5px solid color-mix(in srgb, var(--mc, #f6c453) 70%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--mc, #f6c453) 26%, rgba(14, 22, 52, .9)), rgba(14, 22, 52, .9)); color: #fff; font: 800 13px/1.15 Inter, sans-serif; text-align: center; }
+.hdm.hdmode span { font-size: 22px; } .hdm.hdmode:hover { border-color: var(--mc, #f6c453); box-shadow: 0 0 14px color-mix(in srgb, var(--mc, #f6c453) 45%, transparent); }
+/* Battle Arena: a bigger, clearer heading */
+.bahead h1.ah, #battle .bahead h1.ah { font-size: clamp(30px, 6vw, 46px) !important; letter-spacing: .02em; text-shadow: 0 3px 0 #3a2400, 0 0 22px rgba(255, 196, 80, .45); }
+.bmode .mtag { white-space: nowrap; }
+/* combat text: one smooth rise and fade, stacked a little higher each time, never lingering */
+.apop.ap28 { animation: ap28 1s cubic-bezier(.2, .8, .3, 1) forwards !important; margin-top: var(--apy, 0px); will-change: transform, opacity; }
+@keyframes ap28 { 0% { transform: translate(-50%, 6px) scale(.55); opacity: 0; } 14% { transform: translate(-50%, -14px) scale(1.08); opacity: 1; } 55% { opacity: 1; } 100% { transform: translate(-50%, -96px) scale(.95); opacity: 0; } }
+.apop.apgone { opacity: 0 !important; transition: opacity .18s; }
+@media (prefers-reduced-motion: reduce) { .apop.ap28 { animation: ap28f .9s linear forwards !important; } @keyframes ap28f { 0%, 60% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } } }
+/* results card (28.2): centered, compact, rest clock right under the XP */
+.arena.rescenter .aend { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: max(14px, env(safe-area-inset-bottom)) !important; top: auto !important; width: min(560px, calc(100% - 28px)) !important; max-height: calc(100% - 28px); overflow: auto; }
+.arena.rescenter .ahud { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.aend.aend28 h3 { margin-bottom: 2px; } .aend.aend28 .anote { margin-bottom: 6px; }
+.aend.aend28 .axp { margin: 4px 0 2px; }
+.aerest.aerest28 { margin: 10px auto 4px; padding: 10px 14px; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 160, 60, .22), rgba(255, 120, 40, .1)); border: 1.5px solid rgba(255, 190, 90, .7); box-shadow: 0 0 16px rgba(255, 160, 60, .25); text-align: center; }
+.aerest28 .arr1 { font: 900 20px/1.2 Inter, sans-serif; color: #ffe1a0; } .aerest28 .arr1 b { font-variant-numeric: tabular-nums; color: #fff; }
+.aerest28 .arr2 { display: flex; justify-content: center; gap: 18px; margin-top: 4px; font: 700 14px Inter, sans-serif; color: #f3e2c0; } .aerest28 .arr2 b { color: #fff; font-size: 16px; }
+.aend.aend28 .brbox { margin-top: 8px; }
+/* ===== the end of a battle (28.2) ===== */
+.aend.r28on > :not(.r28) { display: none !important; }
+.aend.r28on { padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; width: min(520px, calc(100% - 24px)) !important; }
+.r28 { position: relative; padding: 14px 18px 16px; border-radius: 22px; text-align: center; color: #eaf3ff;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(40, 90, 160, .55), rgba(8, 20, 52, .96) 60%), #0a1636;
+  border: 2px solid #f2c15a; box-shadow: 0 0 0 3px rgba(242, 193, 90, .18), 0 14px 34px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .15); }
+.r28t { margin: 0 0 2px; font: 900 clamp(30px, 6vw, 44px)/1 Cinzel, Georgia, serif; letter-spacing: .04em; background: linear-gradient(180deg, #fff6c8, #f5c24a 55%, #c88a1c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #4a2a00); }
+.r28t.l { background: linear-gradient(180deg, #ffd0d0, #ff7a7a 60%, #b8313a); -webkit-background-clip: text; background-clip: text; } .r28t.d { background: linear-gradient(180deg, #fff, #b9c8ea); -webkit-background-clip: text; background-clip: text; }
+.r28sub { font: 700 15px Inter, sans-serif; color: #cfe0ff; margin: 6px 0 10px; }
+.r28xp { font: 900 clamp(28px, 5.4vw, 40px)/1.1 Inter, sans-serif; color: #5fe3ff; text-shadow: 0 0 14px rgba(80, 210, 255, .6), 0 2px 0 #062a44; margin: 2px 0 6px; }
+.r28xp small { font-size: 15px; font-weight: 800; color: #ffd98a; text-shadow: none; } .r28xp.zero { color: #9fd8ff; }
+.r28lv { display: flex; align-items: center; gap: 10px; font: 800 15px Inter, sans-serif; color: #fff; }
+.r28lv > span { flex: none; min-width: 42px; } .r28bar { flex: 1; } .r28bar .hxp { margin: 0 !important; height: 14px; border-radius: 999px; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .25); overflow: hidden; }
+.r28bar .hxp i { background: linear-gradient(90deg, #ffe27a, #f5b52a) !important; border-radius: 999px; }
+.r28xpt { font: 700 14px Inter, sans-serif; color: #dbe7ff; margin: 4px 0 10px; } .r28up { color: #ffe27a; }
+.r28row { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; padding: 9px 12px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16); font: 700 15px Inter, sans-serif; text-align: left; }
+.r28row .ic { font-size: 20px; flex: none; } .r28row b { color: #fff; font-variant-numeric: tabular-nums; }
+.r28row.rest { border-color: rgba(255, 190, 90, .75); background: linear-gradient(180deg, rgba(255, 170, 60, .18), rgba(255, 120, 40, .08)); } .r28row.rest .sk { margin-left: auto; color: #ffe1a0; }
+.r28row.wager.won { border-color: rgba(120, 255, 170, .6); color: #c9ffd9; } .r28row.wager.lost { border-color: rgba(255, 120, 120, .6); color: #ffd0d0; }
+.r28row.br .brl { flex: 1; display: flex; flex-direction: column; gap: 5px; } .r28row.br .brn { font-size: 18px; } .r28row.br.dim { opacity: .75; }
+.r28pips { display: flex; gap: 4px; } .r28pips i { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .18); } .r28pips i.on { background: linear-gradient(90deg, #ffe27a, #f5b52a); box-shadow: 0 0 6px rgba(255, 200, 70, .7); }
+.r28why { font: 600 12px Inter, sans-serif; color: #b9c6ea; margin-top: 4px; text-align: left; padding-left: 4px; }
+.r28btns { display: flex; gap: 10px; margin-top: 12px; } .r28btns button { flex: 1; min-height: 46px; border-radius: 14px; font: 900 16px Inter, sans-serif; cursor: pointer; }
+.r28go { color: #fff; background: linear-gradient(180deg, #3aa0ff, #1660d8); border: 2px solid #8fd0ff; box-shadow: 0 4px 14px rgba(30, 110, 230, .45); }
+.r28go:disabled { opacity: .55; cursor: default; }
+.r28back { color: #3a2400; background: linear-gradient(180deg, #ffe680, #f5b52a); border: 2px solid #fff2b8; box-shadow: 0 4px 14px rgba(245, 181, 42, .4); }
+@media (max-width: 480px) { .r28 { padding: 10px 12px 12px; } .r28row { padding: 7px 10px; font-size: 14px; } .r28btns button { min-height: 42px; font-size: 15px; } .r28xpt { margin-bottom: 6px; } }
+/* the WINNER badge over the winning hero */
+.awin28 { position: absolute; z-index: 9; transform: translateX(-50%) scale(.6); opacity: 0; transition: opacity .35s, transform .45s cubic-bezier(.2, 1.5, .4, 1); pointer-events: none; text-align: center; }
+.awin28.on { opacity: 1; transform: translateX(-50%) scale(1); }
+.aw28crown { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
+.aw28t { font: 900 clamp(26px, 5vw, 40px)/1 Cinzel, Georgia, serif; letter-spacing: .06em; background: linear-gradient(180deg, #fff6c8, #f5c24a 55%, #c88a1c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #4a2a00) drop-shadow(0 0 10px rgba(255, 200, 80, .6)); }
+.aw28n { display: inline-block; margin-top: 3px; padding: 4px 16px; border-radius: 999px; background: rgba(8, 20, 52, .92); border: 2px solid #f2c15a; font: 900 clamp(14px, 2.6vw, 19px) Inter, sans-serif; color: #fff; white-space: nowrap; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; }
+.aw28p { font: 800 12px Inter, sans-serif; color: #ffe1a0; margin-top: 2px; text-shadow: 0 1px 2px #000; }
+/* short landscape screens (phones turned sideways): the card on the right half, the winner and badge on the left, compact */
+.arena.resside .aend.r28on { width: min(46%, 400px) !important; left: auto !important; right: max(10px, env(safe-area-inset-right)) !important; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; transform: none !important; max-height: calc(100% - 16px); overflow: auto; }
+.arena.resside .ahud, .arena.resport .ahud { opacity: 0; pointer-events: none; transition: opacity .3s; }
+@media (max-height: 480px) { .r28 { padding: 8px 12px 10px; border-radius: 16px; } .r28t { font-size: 26px; } .r28xp { font-size: 24px; margin: 0 0 2px; } .r28xpt { margin: 2px 0 4px; font-size: 12px; }
+  .r28row { margin-top: 5px; padding: 5px 9px; font-size: 13px; } .r28row .ic { font-size: 16px; } .r28btns { margin-top: 7px; } .r28btns button { min-height: 36px; font-size: 14px; }
+  .aw28t { font-size: 24px; } .aw28crown { font-size: 22px; } .aw28n { font-size: 13px; padding: 3px 12px; } }
+/* 28.2: fighter sayings float up and fade like the rest of the combat text, a little higher so they never sit on the damage numbers */
+.apop.say.ap28s { animation: ap28s 1.5s cubic-bezier(.2, .8, .3, 1) forwards !important; margin-top: -46px; will-change: transform, opacity; max-width: min(70vw, 340px); white-space: normal; text-align: center; }
+@keyframes ap28s { 0% { transform: translate(-50%, 6px) scale(.7); opacity: 0; } 12% { transform: translate(-50%, -8px) scale(1.04); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -70px) scale(.97); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .apop.say.ap28s { animation: ap28f 1.4s linear forwards !important; } }
+
+/* ===== Update 28.2: interactive fight lessons ===== */
+.tl282 { position: absolute; z-index: 70; left: 50%; top: 120px; width: min(600px, calc(100% - 24px)); box-sizing: border-box; padding: 14px 18px 16px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 36, 84, .97), rgba(10, 17, 46, .97)); border: 2px solid #f2c35a; color: #fff; font: 600 17px/1.4 Inter, sans-serif;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 223, 140, .25) inset, 0 0 26px rgba(255, 196, 80, .18); pointer-events: auto; opacity: 0; transform: translateY(-6px); transition: opacity .25s, transform .25s, left .3s ease, top .3s ease; }
+.tl282.show { opacity: 1; transform: none; }
+.tl282::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 5px; border-radius: 0 4px 4px 0; background: var(--tlc, #ffd23f); box-shadow: 0 0 10px var(--tlc, #ffd23f); }
+.tl282 .tlhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.tl282 .tlstep { font: 800 12.5px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #ffd987; white-space: nowrap; }
+.tl282 .tlbar { display: flex; gap: 4px; flex: 0 1 190px; }
+.tl282 .tlbar i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
+.tl282 .tlbar i.on { background: linear-gradient(90deg, #ffe58a, #f2b02f); } .tl282 .tlbar i.cur { background: rgba(255, 216, 120, .55); animation: tlcur 1s ease-in-out infinite alternate; }
+@keyframes tlcur { to { background: rgba(255, 216, 120, .95); } }
+.tl282 .tltitle { margin: 2px 0 4px; font: 900 22px/1.15 Inter, sans-serif; color: var(--tlc, #ffd23f); text-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+.tl282 .tltxt { margin: 0; color: #eef2ff; }
+.tl282 .tk { color: var(--tk); font-weight: 900; text-shadow: 0 0 10px color-mix(in srgb, var(--tk) 45%, transparent); }
+.tl282 .tlkbd { display: inline-block; min-width: 1.6em; padding: 1px 7px; margin: 0 1px; border-radius: 7px; border: 1.5px solid rgba(255, 255, 255, .55); border-bottom-width: 3px; background: rgba(255, 255, 255, .1); font: 800 .92em/1.35 Inter, sans-serif; text-align: center; color: #fff; }
+.tl282 .tlchip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 999px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .35); font-weight: 800; white-space: nowrap; }
+.tl282 .tlchip.pad .pg8 svg { width: 1.3em; height: 1.3em; vertical-align: -.28em; }
+.tl282 .tlok { margin-top: 10px; padding: 8px 18px; border-radius: 999px; border: 0; background: linear-gradient(180deg, #ffe28a, #f2b02f); color: #2b1a00; font: 900 15px/1 Inter, sans-serif; cursor: pointer; }
+.tl282.nice { border-color: #3fe08a; } .tl282.nice .tlstep { color: #7dffb8; }
+.tl282.fin { border-color: #ff6b6b; box-shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 0 28px rgba(255, 93, 93, .35); animation: tlfin 1.6s ease-in-out infinite; }
+@keyframes tlfin { 50% { box-shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 0 40px rgba(255, 93, 93, .6); } }
+.tl282.tlcrowd { font-size: 15px; padding: 10px 14px 12px; } .tl282.tlcrowd .tltitle { font-size: 19px; }
+.tlrings { position: absolute; inset: 0; z-index: 71; pointer-events: none; }
+.tlring { position: absolute; border-radius: 14px; border: 3px solid var(--tlc); box-shadow: 0 0 0 3px rgba(0, 0, 0, .35), 0 0 18px var(--tlc), inset 0 0 12px color-mix(in srgb, var(--tlc) 40%, transparent); animation: tlpulse 1.1s ease-in-out infinite; transition: left .2s, top .2s, width .2s, height .2s; }
+@keyframes tlpulse { 50% { box-shadow: 0 0 0 3px rgba(0, 0, 0, .35), 0 0 34px var(--tlc), inset 0 0 18px color-mix(in srgb, var(--tlc) 55%, transparent); transform: scale(1.04); } }
+.tlarrow { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; color: var(--tlc); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) drop-shadow(0 0 8px var(--tlc)); transform: rotate(var(--ang, 0deg)); animation: tlbob .8s ease-in-out infinite alternate; }
+.tlarrow svg { width: 100%; height: 100%; display: block; }
+@keyframes tlbob { from { transform: rotate(var(--ang, 0deg)) translateY(-7px); } to { transform: rotate(var(--ang, 0deg)) translateY(3px); } }
+.arena.tlhide .tl282, .arena.tlhide .tlrings { opacity: 0 !important; pointer-events: none; }
+.arena.tlon #tutbox { display: none !important; }
+.g28ban.show.big { scale: 1.12; }
+@media (max-width: 520px) { .tl282 { font-size: 16px; padding: 12px 14px 14px; } .tl282 .tltitle { font-size: 20px; } .tl282 .tlbar { flex-basis: 120px; } }
+@media (prefers-reduced-motion: reduce) { .tlring, .tlarrow, .tl282.fin, .tl282 .tlbar i.cur { animation: none; } }
+.arena.tlmenu .tl282 { opacity: 0 !important; pointer-events: none; }
+.apause .aptut.tlnote { font-size: 16px; line-height: 1.4; padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(255, 107, 107, .6); background: rgba(255, 107, 107, .1); }
+.apause .aptut .tk { color: var(--tk); font-weight: 900; }
+/* the website tour, matched to the fight lessons */
+#g28 .g28card { width: min(440px, calc(100vw - 16px)); font-size: 16.5px; line-height: 1.45; border: 2px solid #f2c35a; box-shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 0 26px rgba(255, 196, 80, .2); }
+#g28 .g28card h3 { font-size: 22px; }
+#g28 .g28card p b, #g28 .g28card li b { color: #ffd24a; }
+#g28 .g28prog { display: flex; gap: 4px; margin: 8px 0 2px; } #g28 .g28prog i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
+#g28 .g28prog i.on { background: linear-gradient(90deg, #ffe58a, #f2b02f); } #g28 .g28prog i.cur { background: rgba(255, 216, 120, .75); }
+#g28 .g28arrow { position: fixed; z-index: 3; width: 40px; height: 40px; margin: -20px 0 0 -20px; color: #ffd24a; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) drop-shadow(0 0 8px #ffc93c);
+  transform: rotate(var(--ang, 0deg)); animation: tlbob .8s ease-in-out infinite alternate; }
+#g28 .g28arrow svg { width: 100%; height: 100%; display: block; }
+@media (prefers-reduced-motion: reduce) { #g28 .g28arrow { animation: none; } }
+#g28 .g28shield { position: absolute; inset: 0; pointer-events: auto; background: transparent; }
+/* the results: the fight HUD, the Menu and the controls step away, so the winner and the results card stand alone */
+.arena.res28 .ahud, .arena.res28 #amenu, .arena.res28 #asound, .arena.res28 #pad, .arena.res28 #khud, .arena.res28 #aminfo, .arena.res28 .ault28, .arena.res28 .aautob, .arena.res28 #aauto, .arena.res28 #abanner { opacity: 0 !important; pointer-events: none !important; transition: opacity .35s; }
+/* the 3-2-1 countdown owns the screen: the controls (nothing to press until FIGHT!) step away and come back with FIGHT! */
+.arena:has(#acount.show:not(.word)) #pad, .arena:has(#acount.show:not(.word)) #khud, .arena:has(#acount.show:not(.word)) .ault28 { opacity: 0; pointer-events: none; transition: opacity .2s; }
+.tl282.tlshort { padding: 13px 12px 8px; border-radius: 14px; font-size: 15px; line-height: 1.3; }
+.tl282.tlshort .tlhead { position: absolute; left: 12px; right: 12px; top: 5px; margin: 0; } .tl282.tlshort .tlstep { display: none; } .tl282.tlshort .tlbar { flex: 1 1 auto; } .tl282.tlshort .tlbar i { height: 4px; }
+.tl282.tlshort .tltitle { display: inline; font-size: 15.5px; margin: 0 6px 0 0; } .tl282.tlshort .tltitle::after { content: " \00B7"; color: rgba(255, 255, 255, .5); }
+.tl282.tlshort .tltxt { display: inline; } .tl282.tlshort .tlok { margin: 0 0 0 8px; padding: 3px 12px; font-size: 13.5px; vertical-align: 1px; }
 
 </style>
 </head>
@@ -3828,9 +3954,9 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
     <div class="bmodes">
       <div class="bmlist" id="bmlist">
         <button type="button" class="bmode bm-practice" data-m="practice"><span class="mi">&#127919;</span><span><b>Training Grounds</b><small>Practice combat.</small></span><span class="mtag">PRACTICE</span></button>
-        <button type="button" class="bmode bm-train on" data-m="train"><span class="mi">&#127958;&#65039;</span><span><b>Tyde Battle</b><small>Fight AI and earn XP.</small></span><span class="mtag">EARN XP</span></button>
-        <button type="button" class="bmode bm-friendly" data-m="friendly"><span class="mi">&#129309;</span><span><b>Friendly Battle</b><small>Challenge another player for fun.</small></span><span class="mtag">FOR FUN</span></button>
-        <button type="button" class="bmode bm-wager" data-m="wager"><span class="mi">&#128176;</span><span><b>Wager Battle</b><small>Competitive matches with stakes.</small></span><span class="mtag">HIGH STAKES</span></button>
+        <button type="button" class="bmode bm-train on" data-m="train"><span class="mi">&#127958;&#65039;</span><span><b>Tyde Battle</b><small>Fight an AI for XP.</small></span><span class="mtag">FIGHT AN AI FOR XP</span></button>
+        <button type="button" class="bmode bm-friendly" data-m="friendly"><span class="mi">&#129309;</span><span><b>Friendly Battle</b><small>Another player, +30% XP.</small></span><span class="mtag">+30% XP</span></button>
+        <button type="button" class="bmode bm-wager" data-m="wager"><span class="mi">&#128176;</span><span><b>Wager Battle</b><small>The most XP, with stakes.</small></span><span class="mtag">MOST XP &middot; STAKES</span></button>
       </div>
       <div class="bminfo" id="bminfo"></div>
     </div>
@@ -7364,7 +7490,7 @@ const H3D = (() => {
     const c = v.cam, asp = w / h, fov = (c.fov || 30) * Math.PI / 180, th = Math.tan(fov / 2);
     const dist = Math.max((c.spanH || 1.5) / 2 / th, (c.spanW || 1.2) / 2 / (th * asp)) * 1.04, pitch = c.pitch === undefined ? 0.1 : c.pitch, tg = c.target || [0, 0.52, 0];
     const eye = [tg[0], tg[1] + Math.sin(pitch) * dist, tg[2] + Math.cos(pitch) * dist], VP = new Float32Array(16);
-    mul(VP, 0, persp(fov, asp, 0.05, 60), 0, lookAt(eye, tg), 0);
+    mul(VP, 0, persp(fov, asp, 0.05, 60), 0, lookAt(eye, tg), 0); v._vp = VP;   // (28.2: kept so a page can find where a point is on screen)
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
     // soft shadows on the sand first
@@ -7451,9 +7577,9 @@ const H3D = (() => {
     out = out || {}; out.x = a.x + s * (cy * (bx + ox) + sy * (bz + oz)); out.y = a.y + s * (by + oy); return out; }
   function feet(a) { const l = footAt(a, 0), r = l && footAt(a, 1); return l && r ? [l, r] : null; }
   function gait(a) {                                // per model and facing: { v: ground speed of a planted foot at walk speed 1 (per unit size), lo/hi: foot heights }
-    const A = a.A, c = A.clips.walk; if (!c || !feetIdx(A) || !A.h0) return null; const key = "g" + Math.abs(a.yaw).toFixed(2);
+    const A = a.A, c = A.clips.walk; if (!c || !feetIdx(A) || !A.h0) return null; const qy = Math.round(Math.abs(a.yaw) * 4) / 4, key = "g" + qy;   // (28.2: quantized, so a hero turning around doesn't re-measure every frame)
     if (A[key] !== undefined) return A[key];
-    const t = makeActor(A); t.yaw = Math.abs(a.yaw); t.size = 1; const N = 64, X = [[], []], Y = [[], []];
+    const t = makeActor(A); t.yaw = qy; t.size = 1; const N = 64, X = [[], []], Y = [[], []];
     for (let k = 0; k <= N; k++) { pose(t, c, c.dur * k / N); for (let i = 0; i < 2; i++) { const p = footAt(t, i); X[i].push(p.x); Y[i].push(p.y); } }
     const lo = [Math.min(...Y[0]), Math.min(...Y[1])], hi = [Math.max(...Y[0]), Math.max(...Y[1])], sp = [];
     for (let i = 0; i < 2; i++) for (let k = 0; k < N; k++) if (Y[i][k] < lo[i] + 0.25 * (hi[i] - lo[i])) sp.push(Math.abs(X[i][k + 1] - X[i][k]) / (c.dur / N));
@@ -7475,7 +7601,10 @@ const H3D = (() => {
     if (!A.pos || !A.jidx || !A.wts) return A[key] = 0;
     const t = makeActor(A), v = [], N = c ? 8 : 1; for (let k = 0; k < N; k++) { pose(t, c, c ? c.dur * (k + 0.5) / N : 0); v.push((lowY(t) - A.minY) * A.scale); }
     v.sort((p, q) => p - q); const r = v[Math.floor(v.length / 2)]; return A[key] = isFinite(r) ? r : 0; }
-  return { ok, load, view, play, stance, loadWeapon, attach, feet, gait, lift };
+  // Update 28.2: where a point of the 3D stage is on the page (CSS pixels inside the canvas), e.g. above a hero's head
+  function project(v, x, y, z) { const m = v && v._vp; if (!m) return null; const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+    if (!(cw > 0)) return null; const W = v.canvas.clientWidth, H = v.canvas.clientHeight; return { x: (cx / cw + 1) / 2 * W, y: (1 - cy / cw) / 2 * H }; }
+  return { ok, load, view, play, stance, loadWeapon, attach, feet, gait, lift, project };
 })();
 
 
@@ -8821,7 +8950,7 @@ function openFight(d, before, u) {
   const s0 = d.state || {};
   const run = ARENA = { stop: false, timers: [], id: d.id, me: d.me, opp: d.opp, st: { round: 0 }, max: [d.me.stats.hp, d.opp.stats.hp], before, u, over: false, live: false, paused: false, v: null, act: [null, null], n: [0, 0],
     px: s0.px != null ? +s0.px : -1.1, ex: s0.ex != null ? +s0.ex : 1.1, exs: s0.ex != null ? +s0.ex : 1.1, stm: [F_STM, F_STM], ul: (s0.ul || [12, 14]).map(Number), left: 90,
-    blk: false, cd: 0, jt: 0, jy: 0, jcd: 0, lg: [0, 0], q: [], inflight: false, dirty: false, sent: 0, errs: 0, hitAt: 0, last: 0, camW: 3.2, camX: 0, bob: 0, cam: null, prints: [], sand: [], stepAcc: [0, 0], lastX: [null, null], foot: [1, 1], wasAir: false, visW: 3.2, pvp: d.pvp ? Object.assign({ seq: 0, say: null, count: null }, d.pvp) : null, oblk: false, ojt: 0 };
+    face: [1, -1], blk: false, cd: 0, jt: 0, jy: 0, jcd: 0, lg: [0, 0], q: [], inflight: false, dirty: false, sent: 0, errs: 0, hitAt: 0, last: 0, camW: 3.2, camX: 0, bob: 0, cam: null, prints: [], sand: [], stepAcc: [0, 0], lastX: [null, null], foot: [1, 1], wasAir: false, visW: 3.2, pvp: d.pvp ? Object.assign({ seq: 0, say: null, count: null }, d.pvp) : null, oblk: false, ojt: 0 };
   // Update 28: the countdown and every timed step follow the fight's own clock, which stops while a practice or Tyde Battle fight is paused
   // Update 28.1: one timer per wait (it only re-checks while paused, or if the clock is short), and the list of timers doesn't keep growing
   const pzWait = (ms, f) => { const due = fightNow(run) + ms / 1000; let id = 0;
@@ -8879,7 +9008,7 @@ function arenaReady(run) {
 async function fightIntro(run, d) {
   const fw = run.wait, A = $("arena"); heroSound("gull");
   $("aname0").innerHTML += elTag(d.me.el); $("aname1").innerHTML += elTag(d.opp.el);
-  if (run.pvp) $("aname1").innerHTML += " <small>" + esc(run.pvp.oppName) + "</small>";
+  if (run.pvp) $("aname1").innerHTML += " <small class=\"aun\">" + esc(run.pvp.oppName) + "</small>";   // (28.2: own line on phones so the hero name is not cut short)
   A.classList.add("loading"); const t0 = performance.now();
   await arenaReady(run); if (run.stop) return;
   A.classList.remove("loading"); run.loadMs = Math.round(performance.now() - t0);
@@ -8913,6 +9042,7 @@ function fightFrame(run, now) {
     const axis = locked || menu ? 0 : run.auto ? Math.max(-1, Math.min(1, FIN.autoAxis || 0)) : Math.max(-1, Math.min(1, ((k[KEYS.left] || k.ArrowLeft) ? -1 : 0) + ((k[KEYS.right] || k.ArrowRight) ? 1 : 0) + FIN.joy + FIN.padAxis));   // Update 24: AUTO moves the hero while it's on
     // Update 28: the shield is press-and-hold with a meter (the server runs the same rule). Holding drains it (up to F_SHIELD = 4 s),
     // a tap costs F_SH_TAP, letting go lowers it at once, an empty meter lowers it (let go to raise it again), and it refills in F_SH_FULL.
+    if (!locked && Math.abs(axis) > 0.1) { const f = axis > 0 ? 1 : -1; if (run.face[0] !== f) { run.face[0] = f; run.dirty = true; } }   // Update 28.2: you face the way you push, on the ground and in the air
     const want = fightWantBlock() && run.jt <= 0 && !locked && !menu, tnow = performance.now() / 1000;
     if (!want) run.brel = false;
     if (run.sm == null) run.sm = F_SHIELD;
@@ -8923,21 +9053,28 @@ function fightFrame(run, now) {
     shieldPaint(run, tnow);
     if (blk !== run.blk) { run.blk = blk; run.dirty = true; fightAnim(run, 0, blk ? "block" : "idle"); if (blk) fightSfx("guard", "whoosh"); }
     if (run.kb) { const q = Math.min(1, (performance.now() - run.kb.t0) / 260); run.px = run.kb.from + (run.kb.to - run.kb.from) * (1 - Math.pow(1 - q, 3)); if (q >= 1) run.kb = null; }
-    else { const want = axis * (run.pvp && performance.now() < (run.hitAt || 0) ? 0 : fWalk(run.me.stats)) * (blk ? 0.35 : 1) * (slowed ? 0.5 : 1);
+    else { const want = axis * (run.pvp && performance.now() < (run.hitAt || 0) ? 0 : fWalk(run.me.stats)) * (blk ? 0.35 : 1) * (slowed ? 0.5 : 1) * (run.jt > 0 ? 1.45 : 1);   // Update 28.2: a jump carries you further (over the other hero)
       // Update 23: speed builds up over ~0.08 s and eases off over ~0.05 s (no more instant start/stop); in the air you keep your speed a little longer
       if (want && Math.abs(run.vx || 0) < 0.05 * Math.abs(want)) run.vx = want * 0.5;   // from standing still: half speed at once, then smoothly up (quick taps still move you)
       const k = run.jt > 0 ? 8 : Math.abs(want) > Math.abs(run.vx || 0) ? 12 : 30; run.vx = (run.vx || 0) + (want - (run.vx || 0)) * (1 - Math.exp(-dt * k));   // same feel at 30, 60 or 120 fps
       if (Math.abs(run.vx) < 0.01 && want === 0) run.vx = 0;
-      const nx = Math.max(-F_ARENA, Math.min(run.exs - F_MIN, run.px + run.vx * dt)); if (nx === run.px && run.vx !== 0) run.vx = 0; run.px = nx; }
+      // Update 28.2: jump over. In the air you pass the other hero; on the ground you keep your distance on whichever side you are
+      // (past their middle = their other side). The server checks the same rule.
+      let nx = Math.max(-F_ARENA, Math.min(F_ARENA, run.px + run.vx * dt));
+      if (run.jt <= 0 && !(run.ojt > 0) && Math.abs(nx - run.exs) < F_MIN) {
+        const sd = Math.abs(nx - run.exs) > 0.001 ? Math.sign(nx - run.exs) : (Math.sign(run.px - run.exs) || -run.face[0] || -1);
+        nx = Math.max(-F_ARENA, Math.min(F_ARENA, run.exs + sd * F_MIN)); }
+      if (nx === run.px && run.vx !== 0) run.vx = 0; run.px = nx; }
     const moving = Math.abs(axis) > 0.1 && Math.abs(run.vx || 0) > 0.05 && run.jt <= 0 && !blk, a0 = run.act[0], hasWalk = !!(a0 && a0.A.clips.walk);
     run.bob = moving && !hasWalk ? run.bob + dt * 13 : 0;
-    if (hasWalk && run.v) { const g0 = H3D.gait(a0), sv = Math.max(-WALKMAX, Math.min(WALKMAX, (run.vx || 0) / Math.max(0.05, (g0 ? g0.v : 1) * a0.size)));
-      const ws = g0 ? (Math.abs(sv) < 0.12 ? 0.12 * Math.sign(sv || 1) : sv) : 1.25 * fWalk(run.me.stats) / 2.3 * (axis < 0 ? -0.8 : 1);   // Update 28: the walk plays exactly as fast as the hero really moves, so the feet stay planted
+    if (hasWalk && run.v) { const g0 = H3D.gait(a0), sv = Math.max(-WALKMAX, Math.min(WALKMAX, (run.vx || 0) / Math.max(0.05, (g0 ? g0.v : 1) * a0.size / (run.psize || 1))));   // (28.2: same pace on a phone)
+      const fw = Math.sign(run.vx || axis || 1) === run.face[0] ? 1 : -1;                     // (28.2: facing follows your input, so this is almost always forward)
+      const ws = g0 ? fw * Math.max(0.12, Math.abs(sv)) : 1.25 * fWalk(run.me.stats) / 2.3 * (fw < 0 ? -0.8 : 1);   // Update 28: the walk plays exactly as fast as the hero really moves, so the feet stay planted
       if (moving && (a0.name === "idle" || a0.name === "rest")) H3D.play(a0, "walk", { loop: true, speed: ws }); else if (!moving && a0.name === "walk") H3D.play(a0, "idle", { loop: true, blend: 0.22 });
       if (moving && a0.name === "walk") a0.speed = ws; }
-    if (run.jt > 0) { run.jt -= dt; run.jy = run.jt > 0 ? jumpY(1 - run.jt / 0.5) : 0; if (run.jt <= 0) run.land = performance.now(); }
+    if (run.jt > 0) { run.jt -= dt; if (run.jt < 1e-4) run.jt = 0; run.jy = run.jt > 0 ? jumpY(1 - run.jt / 0.5) : 0; if (run.jt <= 0) run.land = performance.now(); }
     if (run.jbuf && run.jt <= 0 && run.jcd <= 0) { run.jbuf = false; if (!run.blk && !locked) fightAct("jump"); }   // a jump pressed just before landing still happens
-    run.jcd = Math.max(0, run.jcd - dt); run.cd = Math.max(0, run.cd - dt); run.left = Math.max(0, run.left - dt);
+    run.jcd = Math.max(0, run.jcd - dt); run.cd = Math.max(0, run.cd - dt); if (run.cd < 1e-4) run.cd = 0; if (run.jcd < 1e-4) run.jcd = 0;   // (28.2: a 0.3 s cooldown is 0.3 s at 30 fps too) run.left = Math.max(0, run.left - dt);
     run.ul[0] = Math.max(0, run.ul[0] - dt); run.ul[1] = Math.max(0, run.ul[1] - dt);
     if (!blk) run.stm[0] = Math.min(F_STM, run.stm[0] + (+run.me.stats.regen || 15) * dt);
     run.stm[1] = Math.min(F_STM, run.stm[1] + ((+run.opp.stats.regen || 15) - (run.pvp ? 0 : 1)) * dt);
@@ -8954,8 +9091,9 @@ function fightFrame(run, now) {
   if (dt > 0 && Math.abs(estep) / dt > 0.15) { run.exMv = tn2; run.exDir = Math.sign(estep); }
   if (dt > 0) run.exSp = (run.exSp || 0) + (Math.abs(estep) / dt - (run.exSp || 0)) * Math.min(1, dt * 12);   // the opponent's real ground speed (smoothed)
   { const a1 = run.act[1]; if (a1 && run.v && a1.A.clips.walk && !run.over) { const mv = tn2 - (run.exMv || 0) < 0.15;   // keeps walking through tiny gaps (no restarting the walk every update)
-      const g1 = H3D.gait(a1), sp1 = Math.max(0.3, Math.min(WALKMAX, (run.exSp || 0) / Math.max(0.05, (g1 ? g1.v : 1) * a1.size)));
-      const ws = g1 ? sp1 * ((run.exDir || -1) > 0 ? -1 : 1) : 1.25 * fWalk(run.opp.stats) / 2.3 * ((run.exDir || -1) > 0 ? -0.8 : 1);
+      const g1 = H3D.gait(a1), sp1 = Math.max(0.3, Math.min(WALKMAX, (run.exSp || 0) / Math.max(0.05, (g1 ? g1.v : 1) * a1.size / (run.psize || 1))));
+      const ofw = Math.sign(run.exDir || -1) === run.face[1] ? 1 : -1;                          // (28.2: forward when it walks the way it faces)
+      const ws = g1 ? sp1 * ofw : 1.25 * fWalk(run.opp.stats) / 2.3 * (ofw < 0 ? -0.8 : 1);
       if (mv && (a1.name === "idle" || a1.name === "rest")) H3D.play(a1, "walk", { loop: true, speed: ws }); else if (!mv && a1.name === "walk") H3D.play(a1, "idle", { loop: true });
       if (mv && a1.name === "walk") a1.speed = ws; } }
   run.lg[0] = Math.max(0, run.lg[0] - dt); run.lg[1] = Math.max(0, run.lg[1] - dt);
@@ -8966,30 +9104,35 @@ function fightDraw(run, dt) {
   // Update 26: one fixed, wide camera for the whole fight, the same on a computer and a phone. It always shows the whole arena (both
   // walls, with a little room), never zooms and never follows anyone: the heroes walk across the sand and the sand stays put.
   // (After the fight the winner shot still closes in on the winner, as before.)
-  const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 1.5 : 0.9), PSIZE = FO && FO.s ? FO.s : port ? 2.3 : 1;   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
+  const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 0.9 : 0.9), PSIZE = FO && FO.s ? FO.s : port ? 1.65 : 1; run.psize = PSIZE;   // Update 28.2: was 2.3x with jumps / steps drawn at 1x (they looked 2.3x slower and crowded)   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
   if (run.winCam) { const wantW = port ? 1.9 : 2.3; run.camW += (wantW - run.camW) * Math.min(1, dt * 2.2);
-    const tx = run.winCam.x + (run.winCam.dx || 0) * run.camW; run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
+    const w = run.winCam, tx = w.fx != null && run.cam ? (run.px + run.exs) / 2 - (w.fx - 0.5) * Math.max(run.cam.spanW || 0, run.camW)   // 28.2: both fighters centered in the free part of the screen (short landscape: left of the results card)
+      : w.x + (w.dx || 0) * run.camW; run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
   else { run.camW = FIXW; run.camX = 0; }
   let visW = run.camW;
   if (run.cam) { const c = run.cam, asp = cv.clientWidth / Math.max(1, cv.clientHeight); c.spanW = run.camW; c.target[0] = run.camX;
     if (!run.hudF || run.hudAt !== A.clientHeight) { const h = A.querySelector(".ahud"), r = cv.getBoundingClientRect(); run.hudAt = A.clientHeight; run.hudF = h && r.height ? Math.max(0, Math.min(0.6, (h.getBoundingClientRect().bottom - r.top) / r.height)) : 0.2; }
     // everything up to F_HEAD world units (head at the top of a jump, plus room) must sit below the health bars
-    const gpad = run.winCam && run.winCam.pad != null ? run.winCam.pad : asp > 1.3 && cv.clientHeight < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
+    let gpad = run.winCam && run.winCam.pad != null ? run.winCam.pad : asp > 1.3 && cv.clientHeight < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
+    if (port && !run.winCam) { if (run.ctlAt !== A.clientHeight + "x" + A.clientWidth) { run.ctlAt = A.clientHeight + "x" + A.clientWidth; run.ctlPad = portCtlPad(A, cv); } gpad = Math.max(gpad, run.ctlPad || 0); }   // 28.2: phones upright: the heroes stand above the controls, never on them
     const need = run.winCam ? (Math.max(F_SIZE, (run.act[0] ? run.act[0].size : 0), (run.act[1] ? run.act[1].size : 0)) * 1.08 + 0.4) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
     if (vh * asp > c.spanW + 1e-3) { c.spanW = Math.max(c.spanW, vh * asp * 0.999); }
     c.target[1] = vh * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * asp);
     // Update 28.1: on a phone held upright the results lift the ground line above the results card; the beach picture (and the
     // footprints) rise with it, so the heroes stay standing on the sand instead of hanging over the sea
-    const lift = run.winCam && port ? Math.max(0, gpad - 0.07) * cv.clientHeight : 0, ls = Math.round(lift) + "px"; if (A.style.getPropertyValue("--wcy") !== ls) A.style.setProperty("--wcy", ls); }
+    const lift = port || (run.winCam && A.classList.contains("rescenter")) ? Math.max(0, gpad - 0.07) * cv.clientHeight : 0, ls = Math.round(lift) + "px"; if (A.style.getPropertyValue("--wcy") !== ls) A.style.setProperty("--wcy", ls); }
   const lunge = i => { const t = run.lg[i]; return t > 0 ? Math.sin(Math.PI * (1 - t / 0.36)) * 0.2 : 0; };
-  const x0 = run.px + lunge(0), x1 = run.exs - lunge(1), bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
+  const x0 = run.px + run.face[0] * lunge(0) * PSIZE, x1 = run.exs + run.face[1] * lunge(1) * PSIZE, bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
   const hop = i => { const h = run.winHop; if (!h || h.i !== i) return 0; const t = (performance.now() - h.t0) / 1000 - 0.15; if (t < 0 || t > 1.65) return 0; const k = t % 0.55 / 0.55; return Math.sin(Math.PI * k) * 0.16 * (1 - Math.floor(t / 0.55) * 0.22); };   // Update 25: three victory hops for heroes without a usable victory clip
   if (run.act[0] && !run.winCam) run.act[0].size = F_SIZE * PSIZE; if (run.act[1] && !run.winCam) run.act[1].size = F_SIZE * PSIZE;
   // Update 28: each move's own height over the sand is measured once, so feet touch the ground (no floating, no sinking), eased between moves
   const gnd = a => { if (!a || !a.A) return 0; const nm = a.name; return ["walk", "idle", "rest", "block", "hit", "ko", "victory"].includes(nm) ? H3D.lift(a.A, nm) * a.size : 0; };   // (28.1: the end poses too, so nobody floats on the results)
   run.gl = run.gl || [0, 0]; for (let i = 0; i < 2; i++) run.gl[i] += (gnd(run.act[i]) - run.gl[i]) * Math.min(1, dt * 10);
-  if (run.act[0]) { run.act[0].x = x0; run.act[0].y = run.jy + bob + br + hop(0) - run.gl[0]; } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = -br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1) - run.gl[1]; }
+  // Update 28.2: each hero turns to face its own way (yours: your input; the computer: you; another player: what their page says)
+  if (!run.pvp && !run.over) { const f1 = Math.sign(run.px - run.exs); if (f1) run.face[1] = f1; }
+  for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a) continue; const want = 1.12 * run.face[i], dy = want - (a.yaw || 0); if (Math.abs(dy) > 0.001) a.yaw = (a.yaw || 0) + dy * Math.min(1, (dt || 0.016) * 18); }
+  if (run.act[0]) { run.act[0].x = x0; run.act[0].y = (run.jy + bob + br + hop(0)) * PSIZE - run.gl[0]; } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = (-br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1)) * PSIZE - run.gl[1]; }   // (28.2: heights scale with the hero)
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
   run.visW = visW; fightPrints(run, x0, x1, pct);
   const f0 = $("fit0"), f1 = $("fit1"); f0.style.setProperty("--fx", pct(x0)); f1.style.setProperty("--fx", pct(x1));
@@ -9060,6 +9203,15 @@ function fightMark(run, x, kind, o) {                                           
 let FSTEP = [0, 0];
 let WALKMAX = 5;   // Update 28: how fast a walk may play to keep the feet planted (the heroes cover 3-5 body heights a second)
 function footstep(i, k) { const n = performance.now(), j = i * 2 + (k || 0); if (n - (FSTEP[j] || 0) < 60) return; FSTEP[j] = n; try { heroSound(i ? "step2" : "step"); } catch (e) {} }   // a soft step on the sand (Sound effects)
+/* Update 28.2: on a phone held upright, how high the sand line must be so the heroes' feet stay clear of the ULTIMATE READY tag,
+   the joystick and the buttons (a share of the picture's height, measured once per screen size) */
+function portCtlPad(A, cv) {
+  const cr = cv.getBoundingClientRect(); if (!cr.height) return 0; let top = cr.bottom;
+  const t = A.querySelector(".ault28"); if (t) { const s = t.style, d = s.display, v = s.visibility; if (getComputedStyle(t).display === "none") { s.visibility = "hidden"; s.display = "flex"; }
+    const r = t.getBoundingClientRect(); if (r.height) top = Math.min(top, r.top); s.display = d; s.visibility = v; }
+  for (const e of A.querySelectorAll("#pad .pb, #joy")) { const r = e.getBoundingClientRect(); if (r.height && getComputedStyle(e).display !== "none") top = Math.min(top, r.top); }
+  return top < cr.bottom ? Math.min(0.42, (cr.bottom - top + 12) / cr.height) : 0;
+}
 function fightPrints(run, x0, x1, pct) {
   const xs = [x0, x1], now = fxNow(), A = $("arena"), stride = 0.3 * F_SIZE;
   run.sand = run.sand || [];
@@ -9117,8 +9269,8 @@ function fightPump(run) {
   if (act) run.q.shift();
   run.inflight = true; run.dirty = false; run.sent = now;
   const say = run.pvp ? run.pvp.say : null; if (run.pvp) run.pvp.say = null;
-  const call = run.pvp ? sb.rpc("pvp_tick", { p_id: run.id, p_x: +run.px.toFixed(3), p_act: run.live ? act : null, p_block: run.live && run.blk, p_seq: run.pvp.seq, p_say: say })
-                       : sb.rpc("fight_tick", { p_id: run.id, p_x: +run.px.toFixed(3), p_act: act, p_block: run.blk });
+  const call = run.pvp ? sb.rpc("pvp_tick", { p_id: run.id, p_x: +run.px.toFixed(3), p_act: run.live ? act : null, p_block: run.live && run.blk, p_seq: run.pvp.seq, p_say: say, p_face: run.face[0] })
+                       : sb.rpc("fight_tick", { p_id: run.id, p_x: +run.px.toFixed(3), p_act: act, p_block: run.blk, p_face: run.face[0] });
   call.then(({ data, error }) => {
     run.inflight = false; if (run.stop || ARENA !== run) return;
     if (error || !data || !data.ok) {
@@ -9151,6 +9303,7 @@ function fightApply(run, d) {
       run.live = false; run.over = true; run.later(run.hitAt > performance.now() ? 520 : 150, () => finishFight(run, d)); return; }
     if (d.pre) { const n = Math.ceil(+d.start_in); run.ex = +d.ex; if (n <= 3 && n >= 1 && run.pvp.count !== n) { run.pvp.count = n; fightCount(String(n)); fightSfx("count", "up"); } return; }
     if (!run.live) { run.live = true; run.dirty = true; introClear(); if (run.pvp.count !== 0) { run.pvp.count = 0; fightCount("FIGHT!", true); fightSfx("fight", "bell"); run.later(900, () => { const c = $("acount"); if (c) c.className = "acount"; }); } }
+    if (d.oface === 1 || d.oface === -1) run.face[1] = d.oface;                              // Update 28.2: which way they face
     if (!!d.oblk !== run.oblk) { run.oblk = !!d.oblk; if (!run.over) fightAnim(run, 1, run.oblk ? "block" : "idle"); }
     if (d.ogone != null && typeof pvpGone === "function") pvpGone(run, +d.ogone);
     if (d.oair && run.ojt <= 0) { run.ojt = 0.5; if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } }
@@ -9330,13 +9483,16 @@ document.addEventListener("mouseup", e => { const c = mouseCode(e); delete FIN.h
 document.addEventListener("contextmenu", e => { if (FIN.capture || (fightOn() && e.target.closest("#arena") && onStage(e))) e.preventDefault(); }, true);
 document.addEventListener("auxclick", e => { if (fightOn() && e.target.closest("#arena")) e.preventDefault(); }, true);
 window.addEventListener("blur", () => { FIN.held = {}; FIN.clickBlk = FIN.touchBlk = false; });
+/* Update 28.2: the same walking speed for every input. A keyboard is always full speed, so a stick or the touch joystick reaches full
+   speed at a half push (past a small dead zone it rises over a short range, for fine steps), never needing the very edge. */
+function stickAxis(v, dz) { dz = dz == null ? 0.16 : dz; const a = Math.abs(+v || 0); return a < dz ? 0 : Math.sign(v) * Math.min(1, (a - dz) / Math.max(0.05, 0.5 - dz)); }
 function padPoll() {
   if (padNavBusy()) { FIN.padAxis = 0; FIN.padBlk = false; return; }   // a dialog, Keybinds or capture is open over the fight: no fighting from the controller
   let gp = null; try { const gs = navigator.getGamepads ? navigator.getGamepads() : []; for (const g of gs) if (g && g.connected && g.buttons && g.buttons.length) { gp = g; break; } } catch (e) {}
   if (!gp) { FIN.padAxis = 0; FIN.padBlk = false; return; }
   if (pausePad(gp)) { FIN.padAxis = 0; FIN.padBlk = false; return; }
   const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
-  let ax = gp.axes && gp.axes.length ? gp.axes[0] : 0; if (Math.abs(ax) < 0.3) ax = 0; if (b(14)) ax = -1; if (b(15)) ax = 1;
+  let ax = stickAxis(gp.axes && gp.axes.length ? gp.axes[0] : 0, 0.3); if (b(14)) ax = -1; if (b(15)) ax = 1;   // (28.2: same curve as the touch joystick)
   const any = a => PADMAP[a].some(i => b(i)), now = { jump: any("jump"), attack: any("attack"), defend: any("defend"), ultimate: any("ultimate") };
   if ((ax !== 0 || now.jump || now.attack || now.defend || now.ultimate) && fightOn()) {
     FIN.padKind = padKindOf(gp.id); setCtlMode("pad"); }
@@ -9355,7 +9511,7 @@ $("khud").addEventListener("click", e => { if (e.target.closest("#khkeys")) open
   const joy = $("joy"), knob = $("joyk"); let pid = null, upLatch = false;
   const set = e => { const r = joy.getBoundingClientRect(), R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R), m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / (R * 0.62));
     const ux = dx / m * k, uy = dy / m * k; knob.style.transform = "translate(" + (ux * R * 0.62).toFixed(1) + "px," + (uy * R * 0.62).toFixed(1) + "px)";
-    FIN.joy = Math.abs(ux) < 0.16 ? 0 : Math.sign(ux) * Math.min(1, (Math.abs(ux) - 0.16) / 0.74); /* Update 24: smooth analog (it used to jump from nothing to 22%) */ if (uy < -0.72 && !upLatch) { upLatch = true; fightAct("jump"); } else if (uy > -0.4) upLatch = false; };
+    FIN.joy = stickAxis(ux); /* Update 28.2: full speed from a half push (it needed ~90% sideways before, so phones walked at 50-75% speed) */ if (uy < -0.72 && !upLatch) { upLatch = true; fightAct("jump"); } else if (uy > -0.4) upLatch = false; };
   const end = e => { if (e.pointerId !== pid) return; pid = null; FIN.joy = 0; upLatch = false; knob.style.transform = ""; joy.classList.remove("on"); joy.style.left = joy.style.top = joy.style.bottom = ""; };
   joy.addEventListener("pointerdown", e => { e.preventDefault(); setCtlMode("touch"); pid = e.pointerId; try { joy.setPointerCapture(pid); } catch (x) {} joy.classList.add("on"); set(e); });
   joy.addEventListener("pointermove", e => { if (e.pointerId === pid) set(e); });
@@ -10014,7 +10170,8 @@ renderBMode = function () {
     if (!to) { $("pverr").textContent = "Type the website name of the player you want to fight."; return; }
     const stake = m.pvp === "wager" ? pvpReadStake("pvmystake", hero) : {};
     if (m.pvp === "wager" && !(await wagerReview(to, hero, stake))) return;   // read it back and confirm before anything is sent
-    if (!(await liveWarnGate())) return;                              // the warning comes first; it never sends or commits anything
+    if (!(await liveWarnGate())) return;                              // the warning comes first, then it goes on by itself (28.2)
+    if (m.pvp === "wager" && typeof autoWagerAsk === "function") await autoWagerAsk();   // AUTO on: told before the fight that the shield is manual
     $("pvsend").disabled = true;
     const { data, error } = await sb.rpc("pvp_challenge", { p_to: to, p_mode: m.pvp, p_hero: hero, p_stake: stake });
     if (data && data.rest) { await trainLoad(); HTRAIN.uh = hero; openTrainOut(); return; }
@@ -10046,6 +10203,11 @@ async function pvpPoll() {
   let data = null; try { const r = await sb.rpc("pvp_inbox"); data = r.data; } catch (e) {}
   PVP.busy = false;
   if (!data || !data.ok) return;
+  // Update 28.2: a challenge that was taken back (you were challenged) or declined (you challenged): said once, and its pop-up closes
+  for (const g of data.gone || []) { const k = "g" + g.id + g.kind; PVP.seen = PVP.seen || {}; if (PVP.seen[k]) continue; PVP.seen[k] = 1;
+    const what = g.mode === "wager" ? "wager" : "friendly challenge";
+    if (g.kind === "cancelled") { if (PVP.boxFor && PVP.boxFor.indexOf(String(g.id)) >= 0) pvpBoxClose(); toast("\u21A9\uFE0F " + esc(g.who || "They") + " took back their " + what + ".", true); }
+    else if (g.kind === "declined" && PVP.lastMine !== g.id + "declined") { PVP.lastMine = g.id + "declined"; pvpBoxClose(); toast("\u274C " + esc(g.who || "They") + " declined your " + what + ".", true); } }
   if (PVP.fw !== data.friendly_wins) { PVP.fw = data.friendly_wins || 0; if (!$("battle").classList.contains("hidden") && BMODES[BMODE].pvp === "friendly" && !document.activeElement.closest("#bminfo")) renderBMode(); }
   const mine = data.mine, inFight = $("arena").classList.contains("open");
   // a battle of mine has started: go to the beach
@@ -10072,7 +10234,7 @@ async function pvpPoll() {
     pvpLeft(w, mine.left); return;
   }
   if (mine && (mine.status === "declined" || mine.status === "expired") && mine.iam === "a" && PVP.lastMine !== mine.id + mine.status) {
-    PVP.lastMine = mine.id + mine.status; pvpBoxClose(); toast(mine.status === "declined" ? esc(mine.b_name) + " said no to the battle" : esc(mine.b_name) + " didn't answer in time", true); return;
+    PVP.lastMine = mine.id + mine.status; pvpBoxClose(); toast(mine.status === "declined" ? "\u274C " + esc(mine.b_name) + " declined your " + (mine.mode === "wager" ? "wager" : "friendly challenge") + "." : esc(mine.b_name) + " didn't answer in time", true); return;
   }
   // somebody is challenging me
   const inc = (data.incoming || [])[0];
@@ -10086,7 +10248,7 @@ async function pvpPoll() {
       '<div class="aerr pverr2" role="alert"></div><div class="askbtns"><button type="button" class="btn-ghost pvno">Decline</button>' + (MYH.length ? '<button type="button" class="btn-gold pvyes">Accept</button>' : "") + "</div>",
       el => { const sel = el.querySelector(".pvmyhero"); if (sel) sel.addEventListener("change", () => setActiveHero(+sel.value)); if (sel && wager) { const sync = () => pvpSyncFighter("pvinstake", +sel.value); sel.onchange = sync; sync(); }
         el.querySelector(".pvno").onclick = async () => { pvpBoxClose(); PVP.seenIn[inc.id] = 1; await sb.rpc("pvp_answer", { p_id: inc.id, p_accept: false }); };
-        const yes = el.querySelector(".pvyes"); if (yes) yes.onclick = async () => { const hero = +sel.value; if (!(await liveWarnGate())) return; yes.disabled = true;
+        const yes = el.querySelector(".pvyes"); if (yes) yes.onclick = async () => { const hero = +sel.value; if (!(await liveWarnGate())) return; if (wager && typeof autoWagerAsk === "function") await autoWagerAsk(); yes.disabled = true;
           const { data: d, error } = await sb.rpc("pvp_answer", { p_id: inc.id, p_accept: true, p_hero: hero, p_stake: wager ? pvpReadStake("pvinstake", hero) : {} });
           if (d && d.rest) { pvpBoxClose(); await trainLoad(); HTRAIN.uh = hero; openTrainOut(); return; }
           if (d && d.tutorial) { pvpBoxClose(); TUT.done = false; tutGate(); return; }
@@ -10432,10 +10594,12 @@ function pracAI(run, P, now, dt, lvl, ev) {
   let dist = Math.abs(run.px - P.ex);
   if (ai.sw && now >= ai.sw) {                                     // its swing lands
     let d = B.pow * (hard ? 1.25 : tut ? .2 : easy ? .3 : .75) * (100 / (100 + A.def * 4)) * (.8 + Math.random() * .4) * hAdv(B.el, A.el) * (ai.k === "ultimate" ? F_ULTX : 1), r = "hit";
-    if (dist > (ai.k === "ultimate" ? 1.9 : 1.25) + .2) { d = 0; r = "miss"; }
+    if (ai.d && dist > .25 && Math.sign(run.px - P.ex) !== ai.d) { d = 0; r = "miss"; }       // Update 28.2: you jumped over its swing
+    else if (dist > (ai.k === "ultimate" ? 1.9 : 1.25) + .2) { d = 0; r = "miss"; }
     else if (ai.k !== "ultimate" && run.jt > 0) { d = 0; r = "dodge"; }
-    else if (run.blk) { d *= ai.k === "ultimate" ? .5 : .3; r = "block"; }
+    else if (run.blk) { d *= ai.k === "ultimate" ? 1 : .3; r = "block"; }
     d = Math.min(d, run.max[0] * (tut ? .05 : easy ? .06 : ai.k === "ultimate" ? .45 : .22));   // Update 23: tutorial at most 5% a hit, Training Grounds 6% (was 8%)
+    if (r === "block" && ai.k === "ultimate") d *= .5;                                           // Update 28.2: a shield always halves an Ultimate (after the cap, like the server)
     P.hp[0] = Math.max(0, P.hp[0] - d);
     ev.push({ a: 1, t: ai.k, r, d: Math.round(d), hp: [Math.round(P.hp[0] * 10) / 10, Math.round(P.hp[1] * 10) / 10] });
     if (P.hp[0] <= 0 && run.guest) { gtEnd(run, false); return; }                                 // Update 28: the new-player tutorial fights end with a K.O.
@@ -10446,10 +10610,11 @@ function pracAI(run, P, now, dt, lvl, ev) {
     const dir = run.px >= P.ex ? 1 : -1;
     if (now < ai.ao) { if (dist < 2.1) P.ex -= dir * Math.min(2.1 - dist, walk * dt); }
     else if (dist > 1.05) P.ex += dir * Math.min(dist - 1.0, walk * dt);
-    P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, Math.max(run.px + .7, P.ex)));
+    P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex));
+    if (run.jt <= 0 && Math.abs(P.ex - run.px) < .7) { const sd = Math.sign(P.ex - run.px) || 1; P.ex = run.px + sd * .7; if (Math.abs(P.ex) > F_ARENA) { P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex)); } }   // Update 28.2: whichever side it is on
     dist = Math.abs(run.px - P.ex);
     if (now >= ai.en && now >= ai.ao && dist <= 1.25 && (P.st[1] >= F_COST || (hard && P.ul[1] <= 0))) {   // Update 24: it needs stamina for a swing, like you
-      ai.k = hard && P.ul[1] <= 0 && Math.random() < .5 ? "ultimate" : "attack"; if (ai.k === "attack") P.st[1] -= F_COST;
+      ai.k = hard && P.ul[1] <= 0 && Math.random() < .5 ? "ultimate" : "attack"; if (ai.k === "attack") P.st[1] -= F_COST; ai.d = Math.sign(run.px - P.ex) || -1;
       ai.sw = now + (ai.k === "ultimate" ? .85 : hard ? .45 : tut ? 1.4 : easy ? 1.1 : .65);
       if (ai.k === "ultimate") P.ul[1] = F_ULT;
       ai.en = ai.sw + (hard ? .5 + Math.random() * .5 : tut ? 2.8 + Math.random() * .8 : easy ? 2.4 + Math.random() * 1.2 : 1.1 + Math.random() * .9);
@@ -10472,18 +10637,19 @@ function pracTick(run, act) {
     else {
       const ult = act === "ultimate"; let d = A.pow * .92 * (100 / (100 + B.def * 4)) * (.8 + Math.random() * .4) * hAdv(A.el, B.el) * (ult ? F_ULTX : 1), r = "hit";
       if (ult) { P.ul[0] = F_ULT; P.pn = now + .9; } else { P.st[0] -= F_COST; P.pn = now + .3; }
-      if (dist > (ult ? 1.9 : 1.25) + .2) { d = 0; r = "miss"; } else if (!ult && Math.random() < .12) { d *= 1.5; r = "crit"; }
+      if (dist > .25 && Math.sign(P.ex - run.px) !== run.face[0]) { d = 0; r = "miss"; }        // Update 28.2: you hit what is in front of you
+      else if (dist > (ult ? 1.9 : 1.25) + .2) { d = 0; r = "miss"; } else if (!ult && Math.random() < .12) { d *= 1.5; r = "crit"; }
       d = Math.min(d, run.max[1] * (ult ? .45 : .22));
       P.hp[1] = Math.max(0, P.hp[1] - d); if (d > 0 && !ult) P.ul[0] = Math.max(0, P.ul[0] - 1.2);
       const e = { a: 0, t: act, r, d: Math.round(d), hp: [Math.round(P.hp[0]), Math.round(P.hp[1] * 10) / 10] };
-      if (ult && r === "hit" && typeof HERO_ULT_FX !== "undefined" && HERO_ULT_FX[run.me.hero]) { e.fx = Object.assign({}, HERO_ULT_FX[run.me.hero]); if (e.fx.p) P.ex = Math.min(F_ARENA, Math.max(run.px + .8, P.ex + e.fx.p)); e.ex = P.ex; }
+      if (ult && r === "hit" && typeof HERO_ULT_FX !== "undefined" && HERO_ULT_FX[run.me.hero]) { e.fx = Object.assign({}, HERO_ULT_FX[run.me.hero]); if (e.fx.p) { const dr = Math.sign(P.ex - run.px) || 1; P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex + dr * e.fx.p)); if (Math.abs(P.ex - run.px) < .8) P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, run.px + dr * .8)); } e.ex = P.ex; }
       ev.push(e); if (d > 0) { P.hits++; P.total += d; P.best = Math.max(P.best, d); if (ult) P.ult++; else P.atk++; }
       if (P.hp[1] <= 0 && run.guest) gtEnd(run, true);
       else if (P.hp[1] <= 0) { koStamp(run, true); koVoice(); run.later(900, () => { P.hp[1] = run.max[1]; setHP(1, run.max[1], run.max[1]); aPop(1, "RESET", "miss"); }); }   // the dummy gets back up (Update 24: with a small K.O.)
     }
   }
   // Easy Mode AI: in the tutorial it stands still until the Defend step, then it attacks gently (slow, easy-to-see swings, small hits)
-  if (run.tut && !run.tut.done && run.tut.i !== 4) { if (P.ai) { P.ai.sw = 0; P.ai.k = null; } if (Math.abs(P.ex - 1.1) > .01 && now > P.pn + 1.2) P.ex += Math.sign(1.1 - P.ex) * Math.min(Math.abs(1.1 - P.ex), 1.2 * dt); }
+  if (run.tut && !run.tut.done && (run.tut.lessons ? (run.tut.lessons[run.tut.i] || {}).k !== "sh" : run.tut.i !== 4)) { /* 28.2: by lesson name: it swings in the Shield lesson */ if (P.ai) { P.ai.sw = 0; P.ai.k = null; } if (Math.abs(P.ex - 1.1) > .01 && now > P.pn + 1.2) P.ex += Math.sign(1.1 - P.ex) * Math.min(Math.abs(1.1 - P.ex), 1.2 * dt); }
   else pracAI(run, P, now, dt, run.tut && !run.tut.done ? "tut" : "easy", ev);
   return { ok: true, events: ev, done: false, hp: [P.hp[0], P.hp[1]], st: [Math.round(P.st[0] * 10) / 10, Math.round(P.st[1] * 10) / 10], ul: [P.ul[0], 99], ex: P.ex, px: run.px, left: 9999, stun: [0, 0], slow: [0, 0], dot: [0, 0] };
 }
@@ -11539,12 +11705,12 @@ function liveWarn(fromTutorial) {
     setTimeout(() => w.querySelector("#lwok").focus(), 50);
   });
 }
-// before matchmaking or a wager: the warning is shown and the player presses Send / Accept again themselves
+// before matchmaking or a wager: the warning is shown, then the challenge / answer goes on by itself
 async function liveWarnGate() {
   if (!LIVEW.loaded) await liveWarnLoad();
   if (LIVEW.off || LIVEW.learned || LIVEW.session) return true;
-  await liveWarn(false); toast("Ready? Press it again to go on.");
-  return false;
+  await liveWarn(false);                                                                  // Update 28.2: Continue or Don't Show Again goes straight on (no second press)
+  return true;
 }
 $("mewarn").onclick = () => liveWarn(false);
 $("prefwarn").onchange = e => liveWarnSave(!e.target.checked);
@@ -11577,10 +11743,11 @@ async function openHeroCard(uhId, readOnly, row) {
       '<div class="hclv"><span class="hclvn">Lv <b>' + u.level + '</b></span><div class="hxp"><i style="width:' + (maxed ? 100 : Math.round(100 * u.xp / need)) + '%"></i></div>' +
       "<small>" + (maxed ? "MAX LEVEL" : u.xp + " / " + need + " XP") + "</small></div></div>" +
     '<div class="hcright"><div id="hcupg">' + hcUpgradeHTML(h, u, mine) + "</div>" +
-      (mine ? '<div class="hdgrid three hcacts">' +
-        '<button type="button" class="hdm gold" data-a="trials"><span>&#127958;&#65039;</span>Train</button>' +
-        '<button type="button" class="hdm gold" data-a="friendly"><span>&#129309;</span>Friendly</button>' +
-        '<button type="button" class="hdm gold" data-a="wager"><span>&#128176;</span>Wager</button></div>' +
+      (mine ? '<div class="hdgrid four hcacts hcmodes">' +                                  // Update 28.2: the four Battle Arena modes, in their own colors
+        '<button type="button" class="hdm hdmode bm-practice" data-a="practice"><span>&#127919;</span>Training Grounds</button>' +
+        '<button type="button" class="hdm hdmode bm-train" data-a="train"><span>&#127958;&#65039;</span>Tyde Battle</button>' +
+        '<button type="button" class="hdm hdmode bm-friendly" data-a="friendly"><span>&#129309;</span>Friendly Battle</button>' +
+        '<button type="button" class="hdm hdmode bm-wager" data-a="wager"><span>&#128176;</span>Wager Battle</button></div>' +
         (nr ? (ready ? '<div class="hdgrid one"><button type="button" class="hdm gold hcasc" data-a="ascend" id="hdasc"><span>&#11014;&#65039;</span>Ascend to ' + H_RLAB[nr] + "</button></div>"
                      : '<button type="button" class="hcascl" id="hdasc" data-a="ascend">&#11014;&#65039; Ascend at level ' + cap + ' <small>' + u.level + "/" + cap + "</small></button>") : "") : "") +
       '<details class="hcmore"><summary>More about this hero</summary>' + heroCaps(h) + elDetail(h.element) +
@@ -11612,8 +11779,9 @@ async function openHeroCard(uhId, readOnly, row) {
       return openAscend(u.id);
     }
     setActiveHero(u.id); closeHeroModal();
-    if (a === "trials") return openHeroes(true, "train");
-    if (a === "friendly" || a === "wager") { if (typeof tutGate === "function" && tutGate()) return; BMODE = a; BHOME = false; openBattle(true, true); }
+    if (a === "trials") a = "train";
+    if (a === "practice") { BMODE = "practice"; BHOME = false; HTRAIN.uh = u.id; return openBattle(true, true); }          // the chosen hero goes straight into that mode's setup
+    if (a === "train" || a === "friendly" || a === "wager") { if (a !== "train" && typeof tutGate === "function" && tutGate()) return; BMODE = a; BHOME = false; HTRAIN.uh = u.id; openBattle(true, true); }
   });
   const { data } = await sb.from("hero_battles").select("id,winner,xp,opponent,created_at,log,mode").eq("my_hero", u.id).order("created_at", { ascending: false }).limit(8);
   const hist = w.querySelector("#hdhist"); if (!hist) return;
@@ -13253,7 +13421,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612210333";
+const TYD_BUILD = "202612210546";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -14266,9 +14434,9 @@ function spotOn(sel, o) {
       blk.style.clipPath = "polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, " + x1 + "px " + y1 + "px, " + x1 + "px " + y2 + "px, " + x2 + "px " + y2 + "px, " + x2 + "px " + y1 + "px, " + x1 + "px " + y1 + "px)";
       if (o.block) blk.style.clipPath = "";                                                   // look-only spot: the highlighted part can't be clicked either
       ring.style.cssText = "display:block;left:" + x1 + "px;top:" + y1 + "px;width:" + (x2 - x1) + "px;height:" + (y2 - y1) + "px";
-      const cw = card.offsetWidth, ch = card.offsetHeight, below = y2 + 14 + ch <= innerHeight - 8, above = y1 - 14 - ch >= 8;
+      const cw = card.offsetWidth, ch = card.offsetHeight, gp = 52, below = y2 + gp + ch <= innerHeight - 8, above = y1 - gp - ch >= 8;   // (28.2: room for the arrow)
       const cx = Math.max(8, Math.min(innerWidth - cw - 8, (x1 + x2) / 2 - cw / 2));
-      const cy = below ? y2 + 14 : above ? y1 - 14 - ch : Math.max(8, innerHeight - ch - 8);
+      const cy = below ? y2 + gp : above ? y1 - gp - ch : Math.max(8, innerHeight - ch - 8);
       card.style.cssText = "left:" + cx + "px;top:" + cy + "px"; card.classList.toggle("float", !below && !above); }
     else { blk.style.clipPath = ""; ring.style.display = "none"; card.style.cssText = "left:" + Math.max(8, (innerWidth - card.offsetWidth) / 2) + "px;top:" + Math.max(8, (innerHeight - card.offsetHeight) / 2) + "px"; }
     SPOT.raf = requestAnimationFrame(frame);
@@ -14617,6 +14785,454 @@ try { AUTO_PREF = sessionStorage.getItem("tyd_auto") === "1"; } catch (e) {}
   const _of = openFight; openFight = function () { const r = _of.apply(this, arguments); const run = ARENA;
     if (run && AUTO_PREF && !run.tut && !run.guest) setTimeout(() => { try { if (ARENA === run && !run.over && !run.auto && !run.tut && !run.guest && !(run.practice && typeof TUT !== "undefined" && TUT.done === false) && autoAllowed(run)) _at(true); } catch (e) {} }, 60); return r; };
 })();
+/* ---------- Update 28.2: AUTO in Wager Battles ----------
+   Before a Wager Battle starts with AUTO on (sending or accepting), a clear notice; turning AUTO on in a Wager Battle shows the
+   in-fight notice (as before). In Wager only, AUTO is a little more patient between attacks, so skilled manual play wins out;
+   other modes are unchanged. It never raises the shield in Wager. */
+function autoWagerAsk() {
+  if (!AUTO_PREF) return Promise.resolve(true);
+  return askBox({ title: "\uD83E\uDD16 AUTO is enabled", yes: "Got it", no: null,
+    html: "<p><b>AUTO is enabled. You must activate your shield manually during Wager Battles.</b></p><p class=\"asksmall\">You can switch AUTO off from the Menu at any time.</p>" }).then(() => true);
+}
+(function () {
+  const _at = autoThink; autoThink = function (run) { const before = run && run.autoNext; const r = _at.apply(this, arguments);
+    if (run && run.auto && run.pvp && run.pvp.mode === "wager" && run.autoNext && run.autoNext !== before) run.autoNext += 0.22 + Math.random() * 0.28;   // ~60% more time between swings
+    if (run && run.pvp && run.pvp.mode === "wager") FIN.autoBlk = false;                 // never shields for you in Wager
+    return r; };
+})();
+/* ---------- Update 28.2: combat text floats up, fades and is gone ----------
+   Damage numbers, BLOCKED, MISSED and the rest: the same text on the same side within a quarter second shows once; at most three per
+   side at a time (the oldest leaves first); each new one starts a little higher than the one before, so they never pile on the fighters. */
+(function () {
+  const live = [[], []], last = [{}, {}], says = [null, null];
+  const _ap = aPop; aPop = function (i, text, cls) {
+    const side = i ? 1 : 0, k = String(text) + "|" + (cls || ""), now = performance.now();
+    if (cls !== "say" && last[side][k] && now - last[side][k] < 250) return; last[side][k] = now;
+    const A = $("arena"); if (!A) return; const before = new Set(A.querySelectorAll(":scope > .apop"));
+    const r = _ap.apply(this, arguments);
+    const e = [...A.querySelectorAll(":scope > .apop")].find(x => !before.has(x)); if (!e) return r;
+    { const run = ARENA, a = run && run.act && run.act[side], cv = $("a3d");                  // anchored just above the real hero's head (any screen, any hero size)
+      if (run && run.v && a && H3D.project && cv) { const p = H3D.project(run.v, a.x, (a.y || 0) + (a.size || 1) * 1.02, 0);
+        if (p) { const cr = cv.getBoundingClientRect(), ar = A.getBoundingClientRect(); e.style.left = (cr.left - ar.left + p.x + (cls === "say" ? 0 : Math.random() * 28 - 14)) + "px"; e.style.top = Math.max(4, cr.top - ar.top + p.y - 6) + "px"; } } }
+    if (cls === "say") {   // sayings: one per side (a new one replaces the old), above the damage numbers, readable for 1.5 s, then gone
+      const o = says[side]; if (o && o.isConnected) { o.classList.add("apgone"); setTimeout(() => o.remove(), 180); }
+      e.remove = function () { if (!this._keep28) Element.prototype.remove.call(this); };   // the base 1.1 s timer would cut it short
+      e._keep28 = true; e.classList.add("ap28s"); says[side] = e;
+      setTimeout(() => { e._keep28 = false; e.remove(); }, 1500); return r; }
+    const L = live[side].filter(x => x.isConnected); while (L.length >= 3) { const o = L.shift(); o.classList.add("apgone"); setTimeout(() => o.remove(), 180); }
+    e.style.setProperty("--apy", (-L.length * 34) + "px"); e.classList.add("ap28"); L.push(e); live[side] = L;
+    return r;
+  };
+})();
+/* ---------- Update 28.2: the results card, condensed and in the order that matters ----------
+   1 VICTORY / DEFEAT  2 XP earned  3 level + XP bar  4 the hero's rest (a countdown with the skips it needs and the skips you have)
+   5 Battle Reward progress  6 Wager won / lost  7 the buttons. Centered on wide screens and phones alike. */
+brText = function (n, of) { n = Math.max(0, Math.min(of, +n || 0)); const left = of - n;
+  return left <= 0 ? "Battle Reward earned! A free vault is in your account." : "Battle Reward: " + n + "/" + of + " &middot; " + left + " more qualifying battle" + (left === 1 ? "" : "s") + " for a free vault"; };
+resultsRest = function (run) {
+  const E = $("aend"); if (!E || run.practice || run.pvp) return;
+  const again = $("aeagain"); if (!again) return;
+  const paint = () => {
+    if (!again.isConnected) return; let box = E.querySelector(".aerest");
+    if (!trainOut()) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement("div"); box.className = "aerest aerest28"; E.appendChild(box); }
+    const s = TRAIN.s || {}, cost = trainCost(), have = s.bought || 0, can = have >= cost;
+    box.innerHTML = '<div class="arr1">&#9203; Resting <b data-restclock>' + trainClock(trainWait()) + "</b></div>" +
+      '<div class="arr2"><span>Skips needed <b>' + cost + "</b></span><span>You have <b>" + have + "</b></span></div>";
+    again.innerHTML = can ? "&#9193; Use " + cost + " skip" + (cost > 1 ? "s" : "") + " and fight" : "&#9193; Get skips"; again.disabled = false;
+    again.onclick = async () => { if (!trainOut()) return startTraining(); if (!can) return trainShop(); again.disabled = true; if (await trainSkip()) { HNEXT = 0; startTraining(); } else again.disabled = false; };
+    resOrder(E); resultsLayout(run);
+  };
+  setTimeout(paint, 60); run.later(1200, paint);
+};
+function resOrder(E) {
+  if (!E) return; const pick = s => [...E.querySelectorAll(":scope > " + s)];
+  const order = ["h3", ".anote", ".axp", ".hxp", ".hxpt", ".alvl", ".aerest", ".brbox", ".pvprog", ".pvwin", ".pvlose", ".pvnote", ".axpold", ".anote.axlim", ".abtns"];
+  const seen = new Set(); for (const s of order) for (const e of pick(s)) { if (seen.has(e)) continue; seen.add(e); E.appendChild(e); }
+  [...E.children].forEach(e => { if (!seen.has(e) && !e.classList.contains("abtns")) E.insertBefore(e, E.querySelector(":scope > .abtns")); });
+}
+(function () {
+  const _sr = showResult; showResult = function (run) { const r = _sr.apply(this, arguments); const E = $("aend");
+    if (E && !run.stop) { E.classList.add("aend28"); resOrder(E); setTimeout(() => resOrder(E), 120); setTimeout(() => { resOrder(E); try { resultsLayout(run); } catch (e) {} }, 700); }
+    return r; };
+  // wide screens: the card sits in the middle, under the winner (like phones), instead of on the right
+  const _rl = resultsLayout; resultsLayout = function (run) {
+    const A = $("arena"), E = $("aend"); if (!A || !E || !run || !run.winCam) return _rl.apply(this, arguments);
+    const port = A.clientWidth / Math.max(1, A.clientHeight) < 1, tall = A.clientHeight >= 560;
+    run.winCam.fx = null;
+    if (!port && !tall && E.classList.contains("r28on")) {                                // short landscape screens: the card on the right, both fighters centered in the space on its left
+      const r = _rl.apply(this, arguments), er = E.getBoundingClientRect(), ar = A.getBoundingClientRect();
+      if (er.width && ar.width) run.winCam.fx = Math.max(0.2, Math.min(0.5, (er.left - ar.left) / ar.width / 2)); return r; }
+    if (port || !tall) return _rl.apply(this, arguments);                                 // phones upright: as before
+    A.classList.remove("resside"); A.classList.add("rescenter", "resport");
+    const h = E.getBoundingClientRect().height, ch = $("a3d").clientHeight || A.clientHeight, w = run.winCam;
+    w.padT = Math.min(0.6, (h + 30) / Math.max(1, ch)); w.dxT = 0; w.top = 0.05;
+  };
+  const _of = openFight; openFight = function () { $("arena").classList.remove("rescenter", "res28"); return _of.apply(this, arguments); };
+})();
+/* ---------- Update 28.2: controller Back (B on Xbox / GameSir, Circle on PlayStation) everywhere on the site ----------
+   A pop-up: its cancel / close button (never the "yes" one), then focus goes back where it was. An open top-bar menu: closes it.
+   A page: the site's own Back (the same as the Back button in the page bar). Never during a fight (the fight uses B), never while a
+   vault is opening or a payment / trade window is busy, never in the new-player tutorial cards; one press = one step. */
+(function () {
+  let lastAt = 0, lastFocus = null;
+  document.addEventListener("focusin", e => { const t = e.target; if (t && !t.closest(".askwrap, .xpwrap, .keysbox, .pvbox, #g28, .modal.open")) lastFocus = t; });
+  const busy = () => !!document.querySelector(".modal.open .spinning, .vaultmodal.open.busy, #vaultmodal.open.rolling, .askwrap.open .busy, .paywait");
+  const _pb = padBack; padBack = function (scope) {
+    const now = performance.now(); if (now - lastAt < 350) return; lastAt = now;
+    if (ARENA && ARENA.live && !ARENA.over) return;                                       // fighting: B belongs to the fight
+    if (scope && scope.closest && scope.closest("#g28")) return;                          // tutorial cards: no accidental exit
+    if (busy()) return;
+    if (scope && scope !== document.body) {
+      const before = document.querySelectorAll(".askwrap.open, .xpwrap.open, .pvbox, .keysbox.open").length;
+      _pb.apply(this, arguments);
+      if (document.querySelectorAll(".askwrap.open, .xpwrap.open, .pvbox, .keysbox.open").length === before) {    // nothing closed: try its X / close
+        const x = scope.querySelector(".mclose, .askx, [aria-label='Close'], .close, .x"); if (x && padVisible(x)) x.click(); }
+      setTimeout(() => { if (lastFocus && lastFocus.isConnected && padVisible(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} document.querySelectorAll(".padfocus").forEach(f => f.classList.remove("padfocus")); lastFocus.classList.add("padfocus"); } }, 60);
+      return;
+    }
+    const m = document.querySelector(".modal.open"); if (m) { const c = m.querySelector(".mclose, .close, [aria-label='Close']"); if (c && padVisible(c)) c.click(); return; }
+    const dd = document.querySelector(".ndrop.open"); if (dd) { dd.classList.remove("open"); const b = dd.querySelector(".ddbtn"); if (b) b.focus(); return; }
+    const pb = $("pbback"); if (pb && padVisible(pb)) { pb.click(); return; }
+    if (document.querySelector("#home:not(.hidden)")) return;                              // already home
+    if (history.length > 1) history.back(); else goHome(true);
+  };
+})();
+/* ---------- Update 28.2: AUTO turns to face its opponent before it swings (facing now follows the moves, so it can't swing at thin air) ---------- */
+(function () { const _fa = fightAct; fightAct = function (kind) { const run = ARENA;
+  if (run && run.auto && (kind === "attack" || kind === "ultimate") && run.face) { const f = Math.sign(run.exs - run.px); if (f && run.face[0] !== f) { run.face[0] = f; run.dirty = true; } }
+  return _fa.apply(this, arguments); }; })();
+/* =====================================================================================
+   Update 28.2: the end of every battle (Tyler's design)
+   A gold WINNER badge rides above the winning hero (wherever they stand), with their name and their player (or "AI").
+   A compact card: VICTORY / DEFEAT / DRAW, the XP, "Lv 9 [bar] Lv 10", the rest clock with the skips (only when resting), the
+   wager result (Tydraters won or lost), the Battle Reward progress, and two buttons: Fight Again (only when another fight is possible;
+   while resting it becomes the skip option) and Back to Battles. Training Grounds shows no XP or rewards. The original card stays
+   underneath (hidden), so every existing button and rule keeps working: the new buttons press the old ones.
+   ===================================================================================== */
+function res28Name(run, i) { const side = i ? run.opp : run.me; return (side && side.name) || "Hero"; }
+function res28Who(run, i) { if (run.pvp) return i ? (run.pvp.oppName || "Opponent") : ((ME && (ME.username || ME.tiktok_name)) || "You"); return i ? "AI" : ((ME && ME.username) || "You"); }
+function res28Badge(run) {
+  const A = $("arena"); let b = $("awin28"); if (b) b.remove();
+  const res = run.res || {}; if (res.draw || run.practice) return;
+  const win = res.won ? 0 : 1;
+  b = document.createElement("div"); b.id = "awin28"; b.className = "awin28"; b.setAttribute("aria-hidden", "true");
+  b.innerHTML = '<div class="aw28crown">&#128081;</div><div class="aw28t">WINNER</div><div class="aw28n">' + esc(res28Name(run, win)) + '</div><div class="aw28p">' + esc(res28Who(run, win)) + "</div>";
+  A.appendChild(b);
+  const follow = () => {
+    if (!b.isConnected || ARENA !== run || !run.over) { b.remove(); return; }
+    const ar = A.getBoundingClientRect(), a = run.act && run.act[win]; let hx = null, hy = null;
+    if (run.v && a && H3D.project) { const p = H3D.project(run.v, a.x, (a.y || 0) + (a.size || 1) * 1.12, 0), cr = $("a3d").getBoundingClientRect();   // just above the head, from the 3D camera
+      if (p) { hx = cr.left - ar.left + p.x; hy = cr.top - ar.top + p.y; } }
+    if (hx == null) { const f = $("fit" + win); if (f) { const r = f.getBoundingClientRect(); hx = r.left - ar.left + r.width / 2; hy = r.top - ar.top; } }
+    if (hx != null) { const top = Math.max(6, hy - b.offsetHeight - 4), left = Math.max(b.offsetWidth / 2 + 6, Math.min(ar.width - b.offsetWidth / 2 - 6, hx));
+      b.style.left = left + "px"; b.style.top = top + "px"; b.classList.add("on"); }
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
+}
+function res28Build(run) {
+  const E = $("aend"); if (!E || run.stop || !E.classList.contains("show")) return;
+  const res = run.res || {}, practice = !!run.practice, pvp = run.pvp;
+  let card = E.querySelector(":scope > .r28"); if (!card) { card = document.createElement("div"); card.className = "r28"; E.prepend(card); }
+  E.classList.add("r28on"); $("arena").classList.add("res28");   // (28.2: the fight HUD and controls step away; the winner and this card are what matter now)
+  const title = res.draw ? "DRAW" : res.won ? "VICTORY!" : "DEFEAT", tc = res.draw ? "d" : res.won ? "w" : "l";
+  let h = '<h3 class="r28t ' + tc + '">' + title + "</h3>";
+  if (practice) h += '<div class="r28sub">&#127919; Practice &middot; No XP earned</div>';
+  else {
+    const lim = res.xp_limit ? (res.xp_limit_kind === "opponent" ? "Opponent limit reached" : "Daily limit reached") : res.level >= res.cap && !res.xp ? "Max level" : "";
+    h += '<div class="r28xp' + (res.xp ? "" : " zero") + '">+' + (+res.xp || 0) + " XP" + (lim ? ' <small>&middot; ' + lim + "</small>" : "") + "</div>";
+    const maxed = res.level >= res.cap;
+    h += '<div class="r28lv"><span>Lv ' + res.level + '</span><div class="r28bar"></div><span>' + (maxed ? "MAX" : "Lv " + (res.level + 1)) + "</span></div>" +
+      '<div class="r28xpt">' + (maxed ? "Max level" : (res.xp_now || 0) + " / " + (res.xp_need || 0) + " XP") + (res.leveled ? ' &middot; <b class="r28up">&#11088; Level up! +' + res.leveled + " point" + (res.leveled > 1 ? "s" : "") + "</b>" : "") + "</div>";
+    // the hero's rest (Tyde Battle), right under the XP
+    let resting = false; try { resting = !pvp && typeof trainOut === "function" && trainOut(); } catch (e) {}
+    if (resting) { const s = (typeof TRAIN !== "undefined" && TRAIN.s) || {}, need = trainCost(), have = s.bought || 0;
+      h += '<div class="r28row rest"><span class="ic">&#128164;</span><span>Resting: <b data-restclock>' + trainClock(trainWait()) + '</b></span><span class="sk">&#9193; Skips: <b>' + have + "/" + need + "</b></span></div>"; }
+    // the wager
+    if (pvp && pvp.mode === "wager" && !res.draw) {
+      const tyd = res.won ? +((res.got || {}).tyd || 0) : +((pvp.stakeMe || {}).tyd || 0), items = res.won ? ((res.got || {}).items || []).length : ((pvp.stakeMe || {}).items || []).length;
+      h += '<div class="r28row wager ' + (res.won ? "won" : "lost") + '"><span class="ic">&#128176;</span><span>' + (res.won ? "You won " : "You lost ") + "<b>" + (res.won ? "+" : "&minus;") + fmt(tyd) + " Tydraters</b>" + (items ? " + " + items + " item" + (items > 1 ? "s" : "") : "") + "</span></div>";
+    } else if (pvp && pvp.mode === "wager" && res.draw) h += '<div class="r28row wager"><span class="ic">&#128176;</span><span>A draw: both wagers went back</span></div>';
+    // the Battle Reward
+    const br = res.br;
+    if (br && typeof br === "object") { const of = br.of || 5, n = br.earned ? of : Math.max(0, Math.min(of, +br.progress || 0));
+      let pips = ""; for (let i = 0; i < of; i++) pips += '<i class="' + (i < n ? "on" : "") + '"></i>';
+      h += '<div class="r28row br' + (br.counted === false ? " dim" : "") + '"><span class="ic">&#127873;</span><span class="brl">' + (br.earned ? "Free vault earned!" : "Battle Reward") + '<span class="r28pips">' + pips + '</span></span><b class="brn">' + n + "/" + of + "</b></div>" +
+        (br.counted === false && br.why ? '<div class="r28why">Didn&rsquo;t count: ' + esc(String(br.why).replace(/\.$/, "")) + "</div>" : ""); }
+    if (res.vault && pvp) h += '<div class="r28row br"><span class="ic">&#127873;</span><span>A free vault is in your account</span></div>';
+  }
+  // the buttons: Fight Again (or the skip option) when it is possible, and Back to Battles
+  const again = $("aeagain"), back = $("aeback");
+  const primary = again && again.offsetParent !== undefined ? again : null;
+  h += '<div class="r28btns">' + (primary ? '<button type="button" class="r28go" id="r28go">' + primary.innerHTML + "</button>" : "") + '<button type="button" class="r28back" id="r28back">&#127968; Back to Battles</button></div>';
+  const keep = card.querySelector(".hxp") || E.querySelector(":scope > .hxp"); if (keep) E.appendChild(keep);   // the animated XP bar survives a redraw
+  card.innerHTML = h;
+  const bar = card.querySelector(".r28bar"); if (bar && keep) bar.appendChild(keep);
+  const go = card.querySelector("#r28go"); if (go) { go.disabled = !!primary.disabled; go.onclick = () => { if (!primary.disabled) primary.click(); }; }
+  card.querySelector("#r28back").onclick = () => { if (back) return back.click(); closeArena(); setTimeout(() => { BHOME = true; openBattle(true); }, 60); };
+  try { resultsLayout(run); } catch (e) {}
+}
+(function () {
+  const _sr = showResult; showResult = function (run) { const r = _sr.apply(this, arguments);
+    if (!run.stop) { res28Badge(run); [140, 700, 1350].forEach(ms => setTimeout(() => { if (ARENA === run) res28Build(run); }, ms)); }
+    return r; };
+  // keep the Fight Again button's words and state in step with the original (rest clock, skips)
+  setInterval(() => { const g = $("r28go"), a = $("aeagain"); if (g && a) { if (g.innerHTML !== a.innerHTML) g.innerHTML = a.innerHTML; g.disabled = !!a.disabled; } }, 400);
+  const _of = openFight; openFight = function () { const b = $("awin28"); if (b) b.remove(); const E = $("aend"); if (E) E.classList.remove("r28on"); return _of.apply(this, arguments); };
+  const _ca = closeArena; closeArena = async function () { const r = await _ca.apply(this, arguments); if (!ARENA) { const b = $("awin28"); if (b) b.remove(); } return r; };
+})();
+
+/* =====================================================================================
+   UPDATE 28.2: THE INTERACTIVE FIGHT LESSONS
+   One lesson at a time. Each lesson has a title, a short instruction with its key word in the colour of the thing it means, and a
+   pulsing focus ring + an arrow on the real part of the screen it talks about (the health bar, the joystick, the Jump key, the
+   green stamina bar...). The previous highlight always goes away before the next one appears, and only the current thing is lit.
+   The lesson card finds its own free space: never over the fighters, the health bars, the Menu, the joystick or the buttons.
+   Used by the new-player tutorial (fight 1) and by the account tutorial in Training Grounds.
+   ===================================================================================== */
+const TLC = { hp: "#ffd23f", move: "#eaf2ff", jump: "#8fd6ff", atk: "#ff9e7a", stm: "#3fe08a", sh: "#6fbcff", ult: "#c77dff", rdy: "#ffc93c", menu: "#ff6b6b", opp: "#ff5d5d" };
+function tlVis(e) { if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false; const cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && +cs.opacity > 0.05; }
+function tlTouch() { return FIN.mode === "touch"; }
+function tlCtl(act) {                                                                          // the control for an action, for the input in use right now
+  if (tlTouch()) return act === "move" ? $("joy") : $({ jump: "pbjmp", attack: "pbatk", defend: "pbdef", ultimate: "pbult" }[act]);
+  return document.querySelector(act === "move" ? "#khud .kmove" : '#khud [data-act="' + act + '"]');
+}
+function tlKey(a) {                                                                            // what to press, for the input in use right now
+  const m = FIN.mode;
+  if (m === "touch") return '<span class="tlchip">' + { move: "the joystick", left: "the joystick left", right: "the joystick right", jump: "&#8679; Jump", attack: "&#9876;&#65039; Attack", defend: "&#128737;&#65039; Shield", ultimate: "&#11088; Ultimate", menu: "Menu" }[a] + "</span>";
+  if (m === "pad") { if (a === "move" || a === "left" || a === "right") return '<span class="tlchip">left stick' + (a === "left" ? " &#8592;" : a === "right" ? " &#8594;" : "") + "</span>";
+    if (a === "menu") return '<span class="tlchip">Start</span>';
+    try { return '<span class="tlchip pad">' + padGlyph(padName(PADMAP[a][0])) + "</span>"; } catch (e) { return '<span class="tlchip">' + a + "</span>"; } }
+  if (a === "menu") return '<kbd class="tlkbd">Esc</kbd>';
+  if (a === "move") return '<kbd class="tlkbd">' + esc(keyName(KEYS.left)) + '</kbd> <kbd class="tlkbd">' + esc(keyName(KEYS.right)) + "</kbd>";
+  return '<kbd class="tlkbd">' + esc(keyName(KEYS[a])) + "</kbd>";
+}
+const tlw = (c, w) => '<b class="tk" style="--tk:' + TLC[c] + '">' + w + "</b>";
+function tlReady() { return [document.querySelector("#arena .ault28"), document.querySelector(".abar.l .aultrdy"), document.querySelector("#arena .aultrdy:not(.opp)")].find(e => tlVis(e) && e.getBoundingClientRect().width < innerWidth * 0.8) || null; }
+const TL_LESSONS = [
+  { k: "hp", title: "Health", info: 8, focus: () => [$("ahpb0")],
+    t: () => "This is your " + tlw("hp", "Health") + ". Every hit lowers it. At <b>zero</b> you're knocked out and lose the fight." },
+  { k: "move", title: "Moving", focus: () => [tlCtl("move")],
+    t: () => (tlTouch() ? "Drag " + tlKey("move") + " right to " + tlw("move", "walk") + " toward your opponent."
+      : FIN.mode === "pad" ? "Push the " + tlKey("move") + " right to " + tlw("move", "walk") + " toward your opponent."
+      : "Hold " + tlKey("right") + " to " + tlw("move", "walk") + " toward your opponent (" + tlKey("left") + " walks back)."),
+    ok: (r, s) => r.px > s.x0 + .4 || Math.abs(r.px - r.exs) <= F_MIN + .06 },
+  { k: "jump", title: "Jumping", focus: () => [tlCtl("jump")],
+    t: () => "Press " + tlKey("jump") + " to " + tlw("jump", "Jump") + ": dodge attacks, escape corners and leap <b>over</b> your opponent. Try it!",
+    ok: (r, s) => s.sideSwap || s.jumps >= 3 },
+  { k: "atk", title: "Attacking", focus: () => [tlCtl("attack")],
+    t: () => "Get close, face them and press " + tlKey("attack") + " twice to " + tlw("atk", "Attack") + ". Hits only land up close.",
+    ok: (r, s) => r.pr.atk >= s.atk0 + 2 },
+  { k: "stm", title: "Stamina", focus: () => [document.querySelector(".abar.l .astm")], help: 9,
+    t: () => "Attacks and jumps use " + tlw("stm", "Stamina") + ", the <b style=\"color:" + TLC.stm + "\">green bar</b>. Use it up, then pause: it refills by itself.",
+    ok: (r, s) => s.low && r.stm[0] >= 90 },
+  { k: "sh", title: "Shield", focus: () => [tlCtl("defend")],
+    t: () => "<b>Hold</b> " + tlKey("defend") + " for a second to raise your " + tlw("sh", "Shield") + ". Holding drains it; letting go recharges it.",
+    ok: (r, s) => s.blk >= 0.8 },
+  { k: "menu", title: "Menu", focus: (r, s) => [s.pz ? document.querySelector('#apause [data-p="resume"]') : $("amenu")], menu: true,
+    t: (r, s) => s.pz ? "This is the " + tlw("menu", "Menu") + ": Sound settings and Controls are here. Press " + tlw("menu", "Resume") + " to get back to the fight."
+      : (tlTouch() ? "Tap " + tlKey("menu") : "Press " + tlKey("menu")) + " to open the " + tlw("menu", "Menu") + ". The fight waits while it's open.",
+    ok: (r, s) => s.pz && !PZ.open && !($("keysbox") && $("keysbox").classList.contains("open")) },
+  { k: "ult", title: "Ultimate", ult: true,
+    focus: r => r.ul[0] > 0.05 ? [$("aulb0")] : [tlReady(), tlCtl("ultimate")].filter(Boolean),
+    color: r => r.ul[0] > 0.05 ? "ult" : "rdy",
+    t: r => r.ul[0] > 0.05 ? "Your " + tlw("ult", "Ultimate") + " meter, the <b style=\"color:" + TLC.ult + "\">purple bar</b>, fills up over time. Watch it charge&hellip;"
+      : tlw("rdy", "ULTIMATE READY!") + " Get close and press " + tlKey("ultimate") + " to unleash it.",
+    ok: r => r.pr.ult >= 1 }
+];
+const TL = { s: null };
+function tlEls() {
+  const A = $("arena"); let card = $("tl282"); if (!card) { card = document.createElement("div"); card.id = "tl282"; card.className = "tl282"; card.setAttribute("role", "status"); card.setAttribute("aria-live", "polite"); A.appendChild(card); }
+  let rings = A.querySelector(".tlrings"); if (!rings) { rings = document.createElement("div"); rings.className = "tlrings"; rings.setAttribute("aria-hidden", "true"); A.appendChild(rings); }
+  return { A, card, rings };
+}
+function tlClear() { const A = $("arena"); if (!A) return; const c = $("tl282"); if (c) c.remove(); const r = A.querySelector(".tlrings"); if (r) r.remove(); A.classList.remove("tlon"); }
+/* the lesson card's place: the first free spot (no fighters, bars, Menu, controls, or the thing being explained under it) */
+function tlRect(e, A) { const r = e.getBoundingClientRect(), a = A.getBoundingClientRect(), sx = A.scrollLeft || 0, sy = A.scrollTop || 0;   // (the arena's own scroll counts: a focus can scroll it)
+  return { l: r.left - a.left + sx, t: r.top - a.top + sy, r: r.right - a.left + sx, b: r.bottom - a.top + sy }; }
+function tlHit(p, q, m) { m = m || 0; return p.l < q.r + m && p.r > q.l - m && p.t < q.b + m && p.b > q.t - m; }
+function tlArea(p, q) { return Math.max(0, Math.min(p.r, q.r) - Math.max(p.l, q.l)) * Math.max(0, Math.min(p.b, q.b) - Math.max(p.t, q.t)); }
+function tlObstacles(run, A, focus) {
+  const out = [];
+  for (const e of A.querySelectorAll(".ahud .abar, #avs, #amenu, #asound, #aminfo, #khud, #pad .pb, #joy, .ault28, .aultrdy, #g28ban, .abanner, .aintro, .acount, #apause.open .apcard")) if (tlVis(e) && !(e.id === "aminfo" && !e.textContent.trim())) out.push(tlRect(e, A));
+  for (const f of focus) if (f && tlVis(f)) out.push(Object.assign(tlRect(f, A), { must: true }));
+  const cv = $("a3d"); if (run && run.v && H3D.project && cv) { const cr = tlRect(cv, A);
+    for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a) continue; const ps = run.psize || 1, x = i ? run.exs : run.px, top = (a.size || 1) + (F_JUMPH * ps) * 0.5 + 0.08;   // the head, plus half a jump of room
+      const g = H3D.project(run.v, x, 0, 0), h = H3D.project(run.v, x, top, 0), s = H3D.project(run.v, x + (a.size || 1) * 0.42, 0, 0); if (!g || !h || !s) continue;
+      const hw = Math.abs(s.x - g.x) + 10; out.push({ l: cr.l + g.x - hw, r: cr.l + g.x + hw, t: cr.t + h.y - 8, b: cr.t + g.y + 2, fighter: true }); } }
+  return out;
+}
+function tlPlace(run, card, focus) {
+  const A = $("arena"), W = A.clientWidth, H = A.clientHeight, obs = tlObstacles(run, A, focus);
+  card.classList.toggle("tlshort", H < 480);                                                  // short screens (phones turned sideways): a compact card, text still 15 px
+  const widths = [Math.min(600, W - 24), Math.min(500, W - 24), Math.min(420, W - 20), Math.min(360, W - 16), Math.min(320, W - 12)];
+  const test = (l, t, w, h) => { const p = { l, t, r: l + w, b: t + h }; let bad = 0, must = false;
+    for (const o of obs) { const m = o.fighter ? 4 : 8, a = tlArea(p, { l: o.l - m, t: o.t - m, r: o.r + m, b: o.b + m }); if (a > 0) { bad += a * (o.fighter ? 1 : 3); if (o.must) must = true; } }
+    return must ? bad + 1e9 : bad; };
+  let best = null;
+  const tryAt = (cols) => { for (const w of widths) { card.style.width = w + "px"; const h = card.offsetHeight;
+      for (const col of cols) { const l = col === "c" ? (W - w) / 2 : col === "l" ? 12 : W - w - 12;
+        for (let t = 8; t + h <= H - 6; t += 10) { const bad = test(l, t, w, h); if (!best || bad < best.bad || (bad === best.bad && false)) best = { l, t, w, h, bad }; if (bad === 0) return true; } } }
+    return false; };
+  if (!tryAt(["c"])) tryAt(["l", "r"]);                                                          // the top middle (widest that fits) first, then a side
+  if (best && best.bad > 0 && !card.classList.contains("tlshort")) { const full = best; card.classList.add("tlshort"); best = null;   // no clean spot for the full card: the compact one
+    if (!tryAt(["c"])) tryAt(["l", "r"]); if (!best || best.bad >= full.bad) { card.classList.remove("tlshort"); best = full; } }
+  if (!best) return;
+  card.style.width = best.w + "px";
+  const prev = card._at; if (!prev || Math.abs(prev.l - best.l) > 3 || Math.abs(prev.t - best.t) > 3 || prev.w !== best.w) { card.style.left = best.l + "px"; card.style.top = best.t + "px"; card._at = best; }
+  card.classList.toggle("tlcrowd", best.bad > 0);
+}
+/* the focus ring(s) and the arrow from the card to the first one */
+function tlRings(run, rings, card, focus, col) {
+  const A = $("arena"), list = focus.filter(tlVis), key = list.map(e => e.id || e.className).join("|") + col;
+  if (rings._key !== key) { rings._key = key; rings.innerHTML = list.map(() => '<i class="tlring"></i>').join("") + (list.length ? '<b class="tlarrow"><svg viewBox="0 0 40 40"><path d="M20 4v24M9 18l11 12 11-12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></b>' : ""); }
+  rings.style.setProperty("--tlc", TLC[col] || TLC.hp);
+  const rs = rings.querySelectorAll(".tlring"); list.forEach((e, i) => { const r = tlRect(e, A), p = 6; Object.assign(rs[i].style, { left: r.l - p + "px", top: r.t - p + "px", width: r.r - r.l + 2 * p + "px", height: r.b - r.t + 2 * p + "px" }); });
+  const ar = rings.querySelector(".tlarrow"); if (!ar || !list.length) return;
+  const t = tlRect(list[0], A), c = card._at && !A.classList.contains("tlmenu") ? { l: card._at.l, t: card._at.t, r: card._at.l + card._at.w, b: card._at.t + card._at.h } : null;
+  const tx = (t.l + t.r) / 2, ty = (t.t + t.b) / 2, W = A.clientWidth, H = A.clientHeight;
+  const sides = { down: [0, tx, t.t - 30], up: [180, tx, t.b + 30], right: [-90, t.l - 30, ty], left: [90, t.r + 30, ty] };   // [angle, x, y]: "down" = arrow above the target pointing down
+  let pref = c ? (c.b <= t.t ? ["down", "right", "left", "up"] : c.t >= t.b ? ["up", "right", "left", "down"] : c.r <= t.l ? ["right", "down", "up", "left"] : ["left", "down", "up", "right"]) : (t.t > H / 2 ? ["down", "right", "left", "up"] : ["up", "right", "left", "down"]);
+  const obs = [...A.querySelectorAll(".ahud .abar, #avs, #amenu, #khud .kh, #pad .pb, #joy, .ault28, #apause.open .apcard")].filter(tlVis).filter(e => !list.some(t => e === t || e.contains(t) || t.contains(e))).map(e => tlRect(e, A));   // (its own panel does not count)
+  if (c) obs.push(c);
+  const clear = k => { const [, x, y] = sides[k], b = { l: x - 20, t: y - 20, r: x + 20, b: y + 20 }; return x > 18 && x < W - 18 && y > 18 && y < H - 18 && !obs.some(o => tlHit(b, o, 2)); };
+  const pick = pref.find(clear); ar.style.display = pick ? "" : "none"; if (!pick) return;       // nowhere clear (e.g. a tight cluster of buttons): the pulsing ring alone marks it
+  let [ang, ax, ay] = sides[pick];
+  ar.style.left = ax + "px"; ar.style.top = ay + "px"; ar.style.setProperty("--ang", ang + "deg");
+}
+/* run the lessons. o.final: the persistent "now win" card after the last lesson (new players); o.onDone: called after the last lesson */
+function tlStart(run, o) {
+  o = o || {}; tlClear();
+  const s = run.tut = { i: 0, x0: run.px, blk: 0, last: performance.now(), done: false, jumps: 0, atk0: (run.pr && run.pr.atk) || 0, side0: Math.sign(run.px - run.exs), t0: performance.now(), lessons: o.lessons || TL_LESSONS };
+  TL.s = s; const L = s.lessons, { A, card, rings } = tlEls(); A.classList.add("tlon");
+  let shownKey = "";
+  const paint = (nice) => {
+    const st = L[s.i], fin = s.i >= L.length;
+    const col = fin ? "opp" : st.color ? st.color(run, s) : st.k;
+    const head = fin ? "Final step" : nice ? "&#9989; Nice!" : "Lesson " + (s.i + 1) + " of " + L.length;
+    const title = fin ? "Defeat your opponent" : st.title;
+    const body = fin ? "<b>Great job!</b> Now " + tlw("opp", "defeat your opponent") + " to continue!" : st.t(run, s);
+    const bar = L.map((_, k) => '<i class="' + (k < s.i || (nice && k === s.i) || fin ? "on" : k === s.i ? "cur" : "") + '"></i>').join("");
+    const key = [head, title, body, bar, FIN.mode, s.infoLeft > 0].join("~"); if (key === shownKey) return; shownKey = key;
+    card.style.setProperty("--tlc", TLC[col]);
+    card.className = "tl282 show" + (nice ? " nice" : "") + (fin ? " fin" : "");
+    card.innerHTML = '<div class="tlhead"><span class="tlstep">' + head + '</span><span class="tlbar">' + bar + "</span></div>" +
+      '<h4 class="tltitle">' + title + "</h4><p class=\"tltxt\">" + body + "</p>" +
+      (!fin && !nice && (st.info || (st.help && s.helpOn)) ? '<button type="button" class="tlok">Got it &#10003;</button>' : "");
+    const ok = card.querySelector(".tlok"); if (ok) ok.onclick = e => { e.stopPropagation(); s.gotIt = true; };
+  };
+  const focusOf = () => { const st = L[s.i]; return s.i >= L.length ? [$("ahpb1")] : st.focus(run, s).filter(Boolean); };
+  const colOf = () => { const st = L[s.i]; return s.i >= L.length ? "opp" : st.color ? st.color(run, s) : st.k; };
+  const tick = () => {
+    if (run.stop || ARENA !== run || run.over) { tlClear(); s.done = true; return; }
+    const now = performance.now(), dt = Math.min(0.25, (now - s.last) / 1000); s.last = now;
+    const st = L[s.i], paused = fightPaused(run) || PZ.open, keys = $("keysbox") && $("keysbox").classList.contains("open");
+    const menuLesson = st && st.menu;
+    A.classList.toggle("tlhide", ((paused || keys) && !menuLesson) || !run.live);              // the Menu over a lesson: the lesson waits under it; nothing before FIGHT!
+    if (run.live && !paused && !keys && !s.wait) s.el = (s.el || 0) + dt;                       // the lesson's own clock: only live, unpaused time counts (a slow intro or the Menu never eats it)
+    A.classList.toggle("tlmenu", !!(menuLesson && PZ.open));                                    // the Menu lesson with the Menu open: the words are in the Menu, the ring on Resume                              // the Menu over a lesson: the lesson waits under it, then comes straight back
+    if (run.live && !s.wait && s.i < L.length) {
+      if (st.ult && !s.ultOn) { s.ultOn = true; run.pr.ul[0] = 4; run.ul[0] = 4; }              // the meter visibly charges for a few seconds, then it's ready
+      if (!st.info && st.help && !s.helpOn && (s.el || 0) > st.help) s.helpOn = true;
+      if (!paused) { s.blk = run.blk ? s.blk + dt : 0; if (run.stm[0] < 50) s.low = true;
+        const jt = run.jt > 0; if (jt && !s.jt) s.jumps++; s.jt = jt;
+        const side = Math.sign(run.px - run.exs); if (side && s.side0 && side !== s.side0) s.sideSwap = true; if (side) s.side0 = s.side0 || side; }
+      if (menuLesson && PZ.open) s.pz = true;
+      if (st.info) s.infoLeft = st.info - (s.el || 0);
+      const done = st.info ? (s.gotIt || s.infoLeft <= 0) : (st.ok(run, s) || (st.help && s.gotIt));
+      if (done && !(paused && !menuLesson)) {
+        s.wait = true; try { heroSound("up"); } catch (e) {} paint(true);
+        setTimeout(() => { if (ARENA !== run) return; s.wait = false; s.i++; s.el = 0; s.blk = 0; s.gotIt = false; s.helpOn = false; s.t0 = performance.now(); s.atk0 = (run.pr && run.pr.atk) || 0; s.jumps = 0; s.sideSwap = false; s.side0 = Math.sign(run.px - run.exs); s.low = false; s.pz = false;
+          if (s.i >= L.length) { if (o.final) { paint(); } else { s.done = true; tlClear(); } if (o.onDone) o.onDone(run); } else paint(); }, 900);
+      }
+    }
+    if (!s.wait) paint();
+    if (s.i < L.length || o.final) { const f = focusOf(), pk = shownKey + "|" + A.clientWidth + "x" + A.clientHeight + "|" + PZ.open + "|" + Math.round(run.px * 3) + "|" + Math.round(run.exs * 3);
+      if (pk !== s.placeKey || now - (s.placeAt || 0) > 600) { s.placeKey = pk; s.placeAt = now; tlPlace(run, card, f); }   // (re-placed only when something moved: cheap on phones)
+      tlRings(run, rings, card, f, colOf()); }
+    if (!s.done || o.final) setTimeout(tick, 110);
+  };
+  paint(); tick();
+  return s;
+}
+// the new-player tutorial (fight 1) and the account tutorial both use the lessons now
+gtSteps = function (run) {
+  const s = tlStart(run, { final: true, onDone: r => { r.tut.done = true; } });   // after the Ultimate: "Great job! Now defeat your opponent to continue!" until the fight ends
+  return s;
+};
+tutStart = function (run) {
+  tlStart(run, { onDone: r => { try { tutFinish(r); } catch (e) {} } });
+};
+(function () { const _ca = closeArena; closeArena = function () { const run = ARENA, r = _ca.apply(this, arguments);   // (only once it really closed: a cancelled "Quit this fight?" keeps the lesson)
+  Promise.resolve(r).then(() => { if (ARENA !== run) { if (!ARENA) tlClear(); const A = $("arena"); if (A && !ARENA) A.classList.remove("res28"); } }); return r; }; })();
+
+/* ---------- the tutorial fights can't be left by accident ----------
+   The Menu still works (sound, controls), but Quit becomes "Leave tutorial" with a clear question; the lesson waits under the Menu and
+   carries on when it closes. A returning player can sign in from the Menu. Progress stays on this device (refresh or another tab: the
+   same step). */
+(function () {
+  const _pp = pausePaint; pausePaint = function () { const r = _pp.apply(this, arguments); const run = ARENA, p = $("apause");
+    const inTut = run && run.tut && !run.tut.done && run.tut.lessons;
+    if (run && p && PZ.view === "main" && (run.guest || inTut)) {
+      const q = p.querySelector('[data-p="quit"]');
+      const t = p.querySelector(".aptut"), mL = inTut && (run.tut.lessons[run.tut.i] || {}).menu;
+      const note = mL ? '<p class="aptut tlnote">This is the ' + tlw("menu", "Menu") + ": <b>Sound settings</b> and <b>Controls</b> are here. Press " + tlw("menu", "Resume") + " to get back to the fight.</p>"
+        : '<p class="aptut">&#127891; <b>Tutorial in progress.</b> Press <b>Resume</b> to go on with your lesson.</p>';
+      if (t) t.outerHTML = note; else { const h = p.querySelector("h3"); if (h) h.insertAdjacentHTML("afterend", note); }
+      if (run.guest) { if (q) q.innerHTML = "&#10005; Leave tutorial";
+        if (!p.querySelector('[data-p="signin"]') && q) { q.insertAdjacentHTML("beforebegin", '<button type="button" class="apb" data-p="signin">&#128273; I already have an account</button>'); p.querySelector('[data-p="signin"]').onclick = () => pauseDo("signin"); } }
+    }
+    return r; };
+  const _pd = pauseDo; pauseDo = async function (a) {
+    const run = ARENA;
+    if (run && run.guest && (a === "quit" || a === "signin")) {
+      if (a === "signin") { pauseToggle(false); run.over = true; tlClear(); await closeArena(); goHome(true); openLogin(true, "in"); return; }   // the tutorial step is kept on this device
+      const ok = await askBox({ title: "Leave the tutorial?", html: "You'll go back to the start page. Your progress is saved on this device: press <b>Continue the tutorial</b> any time to pick up where you left off.", yes: "Leave tutorial", no: "Keep playing" });
+      if (!ok || ARENA !== run) { if (ARENA === run && !PZ.open) pauseToggle(true); return; }
+      pauseToggle(false); run.over = true; tlClear(); await closeArena(); goHome(true); gtLanding(); return;
+    }
+    return _pd.apply(this, arguments);
+  };
+})();
+// the start page offers to carry on (instead of starting over) when a tutorial is part-way done on this device
+function gtLanding() {
+  const b = $("ldstart"); if (!b || ME) return;
+  if (gtActive()) { b.innerHTML = "&#9654;&#65039; CONTINUE THE TUTORIAL"; b.classList.add("g28glow"); }
+}
+$("ldstart").onclick = () => { if (ME) return siteGo("battle"); if (gtActive()) { spotOff(); return gtResume(); } gtStart(); };
+setTimeout(gtLanding, 1800);
+// the website tour's Exit asks first (one wrong tap used to throw a new player out of the tour)
+gtExit = (function (_ge) { return async function () {
+  const keep = SPOT.on ? { sel: SPOT.sel, o: SPOT.o } : null; spotOff();
+  const ok = await askBox({ title: "Exit the tutorial?", html: "The tutorial shows you everything in about two minutes and ends with <b>5 FREE VAULTS</b> and your first hero when you make an account.", yes: "Exit tutorial", no: "Keep going" });
+  if (ok) return _ge.apply(this, arguments);
+  if (keep) spotOn(keep.sel, keep.o);
+}; })(gtExit);
+// the last fight is announced clearly and the banner stays long enough to read
+(function () { const _gf = gtFight; gtFight = async function (n) { const r = await _gf.apply(this, arguments); if (n === 2) { const b = $("g28ban"); if (b) { clearTimeout(b._t); b.classList.add("show", "big"); b._t = setTimeout(() => b.classList.remove("show", "big"), 4200); } } return r; }; })();
+
+/* ---------- the website tour: the same visual language as the fight lessons ----------
+   A bigger card with a progress bar, key words in gold (the colour of the ring), and an arrow from the card to the lit part of the page. */
+spotOn = (function (_so) { return function (sel, o) {
+  const look = !!(o && o.block);                                                               // look-only: the spot stays bright (a clear hole in the dimming), clicks are stopped by a clear layer
+  _so.call(this, sel, look ? Object.assign({}, o, { block: false }) : o); if (look) SPOT.o = o;
+  const root = $("g28"); if (!root) return;
+  if (look) { const sh = document.createElement("div"); sh.className = "g28shield"; const c0 = root.querySelector(".g28card"); root.insertBefore(sh, c0); } const card = root.querySelector(".g28card"), ring = root.querySelector(".g28ring");
+  const tag = card && card.querySelector(".g28tag"), m = tag && /Step (\d+) of (\d+)/.exec(tag.textContent);
+  if (m) { const n = +m[1], of = +m[2]; let bar = ""; for (let k = 1; k <= of; k++) bar += '<i class="' + (k < n ? "on" : k === n ? "cur" : "") + '"></i>'; tag.insertAdjacentHTML("afterend", '<span class="g28prog" aria-hidden="true">' + bar + "</span>"); }
+  const ar = document.createElement("b"); ar.className = "g28arrow"; ar.setAttribute("aria-hidden", "true");
+  ar.innerHTML = '<svg viewBox="0 0 40 40"><path d="M20 4v24M9 18l11 12 11-12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; root.appendChild(ar);
+  const step = () => { if (!root.isConnected) return;
+    const rv = ring && ring.style.display !== "none" ? ring.getBoundingClientRect() : null, cv = card.getBoundingClientRect();
+    if (!rv || rv.width < 4) { ar.style.display = "none"; } else { ar.style.display = "block"; let ang, x, y; const cx = (rv.left + rv.right) / 2, cy = (rv.top + rv.bottom) / 2;
+      if (cv.top >= rv.bottom - 2) { ang = 180; x = cx; y = rv.bottom + 24; } else if (cv.bottom <= rv.top + 2) { ang = 0; x = cx; y = rv.top - 24; }
+      else if (cv.left >= rv.right - 2) { ang = 90; x = rv.right + 24; y = cy; } else { ang = -90; x = rv.left - 24; y = cy; }
+      const ov = x > cv.left - 22 && x < cv.right + 22 && y > cv.top - 22 && y < cv.bottom + 22; ar.style.visibility = ov ? "hidden" : "visible";   // never on top of the card
+      ar.style.left = x + "px"; ar.style.top = y + "px"; ar.style.setProperty("--ang", ang + "deg"); }
+    requestAnimationFrame(step); };
+  step();
+}; })(spotOn);
 
 </script>
 </body>
