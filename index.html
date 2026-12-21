@@ -3245,6 +3245,61 @@ html.g28on { overflow: hidden; }
 .tlicon { font-size: 34px; } .tlcard h3 { margin: 6px 0 8px; font: 900 22px/1.2 Cinzel, Georgia, serif; color: #ffd24a; }
 .tlcd { margin: 12px 0 6px; padding: 10px; border-radius: 12px; background: rgba(255, 210, 74, .12); font-weight: 700; } .tlcd b { color: #ffe08a; font-variant-numeric: tabular-nums; font-size: 18px; }
 .tlcard small { display: block; color: #b9c6e3; margin-bottom: 12px; } .tlcard .btn-gold { min-height: 44px; width: 100%; }
+/* Update 28.1: the counts under Vault items / Heroes read at a glance */
+.vsw small { font: 800 clamp(17px, 4.6vw, 21px)/1.15 system-ui, -apple-system, "Segoe UI", sans-serif !important; color: #ffe08a !important; letter-spacing: .2px; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+#vofree.wait small { font-size: 14px; font-weight: 800; }
+/* Update 28.1: results on a phone held upright: the beach rises with the ground line, so the heroes stay on the sand */
+.arena .abg, .arena #fprints { transform: translateY(calc(-1 * var(--wcy, 0px))); }
+.arena.wincam { background-color: #c9a46a; }
+/* Update 28.1: the page behind an open battle doesn't lay out, paint or animate */
+html.inarena body > .wrap, html.inarena body > #topnav { content-visibility: hidden; visibility: hidden; }
+html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-state: paused !important; }
+/* ===== Update 28.1: battle HUD readable on phones (names get room, nothing stacks) ===== */
+.abar .an .ann { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* names may use two lines instead of being cut to a few letters */
+.arena.rt .abar .an { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 1px; white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
+.arena.rt .abar.r .an { justify-content: flex-end; text-align: right; }
+.arena.rt .abar .an .ann { flex: 1 0 100%; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; overflow-wrap: anywhere; }
+.arena.rt .abar .an small, .arena.rt .abar .an .hel { margin-left: 0 !important; }
+/* the intro's names never sit on top of the Practice line: it waits until the intro is over */
+.arena:has(#avsi) #aminfo { visibility: hidden; }
+.abar .an .anns { display: none; }
+/* upright phones (Tyler's layout): short names with the level beside them, health numbers on the health bar's line, the clock as a pill
+   between the panels, ULTIMATE READY as a big gold tag just above the joystick */
+@media (max-aspect-ratio: 3/4) {
+  .arena.rt .ahud .aav { display: none !important; }
+  .arena.rt .ahud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 8px; align-items: start; }
+  .arena.rt .ahud > .abar.l { grid-column: 1; grid-row: 1; flex-basis: auto; min-width: 0; }
+  .arena.rt .ahud > .avswrap { grid-column: 2; grid-row: 1; align-self: center; margin-top: 0; }
+  .arena.rt .ahud > .abar.r { grid-column: 3; grid-row: 1; flex-basis: auto; min-width: 0; }
+  .arena.rt .avs { min-width: 0; display: flex; align-items: center; gap: 5px; font-size: 22px; line-height: 1; padding: 5px 10px; border-radius: 999px; }
+  .arena.rt .avs small { display: inline; font-size: 9px; letter-spacing: .16em; margin: 0; }
+  .arena.rt .avs small::before { content: none; }
+  .arena.rt.play .abar { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; row-gap: 5px; align-items: center; padding: 7px 9px 8px; }
+  .arena.rt .abar > .ahead { grid-column: 1 / -1; min-width: 0; }
+  .arena.rt .abar > .ahp { grid-column: 1; grid-row: 2; }
+  .arena.rt .abar > small[id^="ahpt"] { grid-column: 2; grid-row: 2; font-size: 12px; font-weight: 800; margin: 0; white-space: nowrap; }
+  .arena.rt .abar > .ameters { grid-column: 1 / -1; grid-row: 3; gap: 4px; margin: 0; }
+  .arena.rt.play .abar { background: linear-gradient(180deg, rgba(26, 36, 82, .94), rgba(12, 18, 46, .94)); border: 1.5px solid rgba(255, 214, 120, .55); border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .45), 0 0 14px rgba(255, 196, 80, .22), inset 0 1px 0 rgba(255, 255, 255, .12); }
+  .arena.rt.play .abar .ahp { height: 15px; margin: 0; }                    /* bigger bars, packed closer together */
+  .arena.rt.play .abar .astm, .arena.rt.play .abar .ault { height: 10px; }
+  .arena.rt .abar .an { flex-wrap: nowrap; justify-content: space-between !important; width: 100%; font-size: 17px !important; }
+  .arena.rt .abar .an .ann { flex: 1 1 auto; -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; display: block; font-size: 17px; }
+  .arena.rt .abar.r .an .ann { text-align: left; }
+  .arena.rt .abar .an .annf { display: none; } .arena.rt .abar .an .anns { display: inline; }
+  .arena.rt .abar .an small { font-size: 12px; flex: none; color: #ffe08a; }
+  .arena.rt .abar .an .hel { display: none; }                               /* the element shows in the hero's profile; the panel stays clean */
+  .arena .abar .aultrdy:not(.opp) { display: none !important; }            /* yours moves down to the joystick (below) */
+  .arena .abar .aultrdy.opp { position: static !important; translate: none !important; grid-column: 1 / -1; margin: 2px 0 0 auto !important; max-width: none !important; white-space: nowrap; }
+  .ault28 { position: absolute; z-index: 10; left: max(16px, env(safe-area-inset-left)); bottom: calc(max(26px, env(safe-area-inset-bottom)) + 150px); display: none; align-items: center; gap: 8px;
+    padding: 9px 20px 9px 14px; border-radius: 999px; font: 900 17px/1 Inter, sans-serif; letter-spacing: .04em; color: #3a2400;
+    background: linear-gradient(180deg, #ffe680, #f5b52a); border: 2px solid #fff2b8; box-shadow: 0 0 0 3px rgba(255, 200, 60, .35), 0 0 24px rgba(255, 190, 50, .8); pointer-events: none; }
+  .arena.rt.play.ultready:not(.over) .ault28 { display: inline-flex; animation: aurdy 1s ease-in-out infinite alternate; }
+}
+/* the Ultimate button says READY clearly when it is */
+.arena.ultready .pbtn.pbult::after, .arena.ultready #pbult::after { font-size: 11px; }
+@media (max-aspect-ratio: 3/4) and (max-height: 720px) { .ault28 { font-size: 14px; padding: 7px 14px 7px 11px; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 140px); } }
 
 </style>
 </head>
@@ -3276,7 +3331,7 @@ html.g28on { overflow: hidden; }
         <div class="ddmenu" role="menu">
           <button type="button" role="menuitem" data-go="battle"><span class="di" aria-hidden="true">&#127967;&#65039;</span><b>Battle Arena</b></button>
           <button type="button" role="menuitem" data-go="hpractice"><span class="di" aria-hidden="true">&#127919;</span><b>Training Grounds</b></button>
-          <button type="button" role="menuitem" data-go="btrain"><span class="di" aria-hidden="true">&#127754;</span><b>Tyde Trials</b></button>
+          <button type="button" role="menuitem" data-go="btrain"><span class="di" aria-hidden="true">&#127754;</span><b>Tyde Battle</b></button>
           <button type="button" role="menuitem" data-go="bfriendly"><span class="di" aria-hidden="true">&#129309;</span><b>Friendly Battle</b></button>
           <button type="button" role="menuitem" data-go="bwager"><span class="di" aria-hidden="true">&#128176;</span><b>Wager Battle</b></button>
         </div>
@@ -3347,7 +3402,7 @@ html.g28on { overflow: hidden; }
       <div class="ld-how">
         <button type="button" class="ldh" data-ld="signup"><i>1</i><div class="bi">&#129464;</div><b>CLAIM YOUR HERO</b><span>Make a free account and a free Common hero is yours to train and battle with.</span><em>Opens: free sign-up &rarr;</em></button>
         <button type="button" class="ldh" data-ld="vaults"><i>2</i><div class="bi">&#127873;</div><b>OPEN YOUR VAULT</b><span>New accounts get a free vault, plus a free vault every 8 hours that stacks up while you're away.</span><em>Opens: how vaults work &rarr;</em></button>
-        <button type="button" class="ldh" data-ld="heroes"><i>3</i><div class="bi">&#9876;&#65039;</div><b>ENTER THE ARENA</b><span>Learn the moves in the Training Grounds, then fight in Tyde Trials for XP and level your hero up.</span><em>Opens: all heroes &rarr;</em></button>
+        <button type="button" class="ldh" data-ld="heroes"><i>3</i><div class="bi">&#9876;&#65039;</div><b>ENTER THE ARENA</b><span>Learn the moves in the Training Grounds, then fight in Tyde Battle for XP and level your hero up.</span><em>Opens: all heroes &rarr;</em></button>
       </div>
     </div>
     <div class="dash" id="dash"></div>
@@ -3367,7 +3422,7 @@ html.g28on { overflow: hidden; }
         <div class="bstep"><i>2</i><div class="bi">&#128142;</div><b>Keep, trade up or sell</b><span>Keep your prize, trade it with people, trade 5 up for a rarer one, or sell it for Tydraters.</span></div>
         <div class="bstep"><i>3</i><div class="bi">&#128305;</div><b>Buy heroes</b><span>Spend Tydraters in the Hero Shop. 53 ocean heroes, from Common to Mythic.</span></div>
         <div class="bstep"><i>4</i><div class="bi">&#127919;</div><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. Practice there any time, free.</span></div>
-        <div class="bstep"><i>5</i><div class="bi">&#11088;</div><b>Level up</b><span>Fight in Tyde Trials for XP. At level 15, ascend your hero to the next rarity.</span></div>
+        <div class="bstep"><i>5</i><div class="bi">&#11088;</div><b>Level up</b><span>Fight in Tyde Battle for XP. At level 15, ascend your hero to the next rarity.</span></div>
         <div class="bstep"><i>6</i><div class="bi">&#9876;&#65039;</div><b>Battle players</b><span>Friendly Battles for fun (5 wins = a free vault), or Wager Battles for Tydraters, prizes or heroes.</span></div>
       </div>
     </div>
@@ -3762,7 +3817,7 @@ html.g28on { overflow: hidden; }
     <div class="htabs" role="tablist">
       <button type="button" class="htab on" data-ht="mine"><span class="hti">&#128305;</span><span>My Heroes</span><b class="hdot hidden" id="hptsdot"></b></button>
       <button type="button" class="htab" data-ht="shop"><span class="hti">&#128722;</span><span>Hero Shop</span></button>
-      <button type="button" class="htab" data-ht="train"><span class="hti">&#9876;&#65039;</span><span>Tyde Trials</span></button>
+      <button type="button" class="htab" data-ht="train"><span class="hti">&#9876;&#65039;</span><span>Tyde Battle</span></button>
     </div>
     <div id="hbody"></div>
   </section>
@@ -3773,7 +3828,7 @@ html.g28on { overflow: hidden; }
     <div class="bmodes">
       <div class="bmlist" id="bmlist">
         <button type="button" class="bmode bm-practice" data-m="practice"><span class="mi">&#127919;</span><span><b>Training Grounds</b><small>Practice combat.</small></span><span class="mtag">PRACTICE</span></button>
-        <button type="button" class="bmode bm-train on" data-m="train"><span class="mi">&#127958;&#65039;</span><span><b>Tyde Trials</b><small>Fight AI and earn XP.</small></span><span class="mtag">EARN XP</span></button>
+        <button type="button" class="bmode bm-train on" data-m="train"><span class="mi">&#127958;&#65039;</span><span><b>Tyde Battle</b><small>Fight AI and earn XP.</small></span><span class="mtag">EARN XP</span></button>
         <button type="button" class="bmode bm-friendly" data-m="friendly"><span class="mi">&#129309;</span><span><b>Friendly Battle</b><small>Challenge another player for fun.</small></span><span class="mtag">FOR FUN</span></button>
         <button type="button" class="bmode bm-wager" data-m="wager"><span class="mi">&#128176;</span><span><b>Wager Battle</b><small>Competitive matches with stakes.</small></span><span class="mtag">HIGH STAKES</span></button>
       </div>
@@ -3784,7 +3839,7 @@ html.g28on { overflow: hidden; }
       <div class="bstep"><i>1</i><div class="bi">&#128722;</div><b>Get a hero</b><span>Sell vault prizes for Tydraters, then buy a hero in the Hero Shop.</span></div>
       <div class="bstep"><i>2</i><div class="bi">&#11088;</div><b>Level up</b><span>Every fight gives XP. Each level gives 1 upgrade point. Level 15 is the max.</span></div>
       <div class="bstep"><i>3</i><div class="bi">&#127919;</div><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. It unlocks every battle.</span></div>
-      <div class="bstep"><i>4</i><div class="bi">&#127942;</div><b>Battle</b><span>Fight the computer in Tyde Trials, or other players in Friendly and Wager Battles.</span></div>
+      <div class="bstep"><i>4</i><div class="bi">&#127942;</div><b>Battle</b><span>Fight the computer in Tyde Battle, or other players in Friendly and Wager Battles.</span></div>
     </div>
     </details>
   </section>
@@ -7067,6 +7122,7 @@ const NEEDS_ACCT = ["login", "forgot", "terms", "me", "myvault", "avatar", "link
    Reads a hero's .glb file (heroes3d/<id>.glb), moves its skeleton through its 8 moves and draws it.
    One hidden WebGL canvas does all the drawing; every place a hero shows up is a normal 2D canvas that gets a copy.
    If the browser has no WebGL, or a hero's file is missing, everything falls back to the hero's picture. */
+var ARENA_ON = false;   // Update 28.1: true while the battle screen is open (set in update28.js)
 const H3D = (() => {
   let gl = null, glc = null, prog = null, sprog = null, dead = false, raf = 0, last = 0;
   const assets = {}, views = new Set();
@@ -7366,6 +7422,10 @@ const H3D = (() => {
       if (!cv.isConnected) { if (v.wasIn) { v.destroy(); continue; } } else v.wasIn = true;
       const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
       if (!gl || w < 8 || h < 8 || document.hidden) continue;
+      // Update 28.1: during a battle only the battle is drawn; pictures on the page behind it (hero cards, the vault) wait. Off-screen pictures wait too.
+      if (ARENA_ON && !(v.inArena != null ? v.inArena : (v.inArena = !!cv.closest("#arena")))) continue;
+      if (!ARENA_ON && (v.chk = (v.chk || 0) + 1) % 10 === 0) { const r = cv.getBoundingClientRect(); v.off = r.bottom < -40 || r.top > innerHeight + 40 || r.right < -40 || r.left > innerWidth + 40; }
+      if (!ARENA_ON && v.off) continue;
       for (const a of v.actors) step(a, dt * (v.speed || 1) * (v.timeScale == null ? 1 : v.timeScale));   // timeScale: 0 = freeze (the K.O. hit-stop), 0.3 = slow motion
       if (v.onFrame) v.onFrame(dt);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -7405,9 +7465,16 @@ const H3D = (() => {
     return A[key] = v > 0.02 ? { v, lo, hi, td, dur: c.dur } : null;
   }
   // how far the lowest point of the body sits above (+) or below (-) the ground in a clip, per unit size (median over the clip)
+  // Update 28.1: cheap on phones. Positions only, every 6th vertex, 8 moments of the clip (was every vertex x 24 moments, which could
+  // stall an iPhone for a second the first time a move played). Same answer to within a hair; computed once per model and move.
+  function lowY(t) { const A = t.A, P = A.pos, JI = A.jidx, W = A.wts, m = t.sk, nv = P.length / 3; let lo = Infinity;
+    for (let v = 0; v < nv; v += 6) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; let py = 0;
+      for (let k = 0; k < 4; k++) { const w = W[v * 4 + k]; if (!w) continue; const o = JI[v * 4 + k] * 16; py += w * (m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13]); }
+      if (py < lo) lo = py; } return lo; }
   function lift(A, name) { const key = "lift_" + name; if (A[key] !== undefined) return A[key]; const c = name === "rest" ? null : A.clips[name]; if (name !== "rest" && !c) return A[key] = 0;
-    const t = makeActor(A), v = [], N = c ? 24 : 1; for (let k = 0; k < N; k++) { pose(t, c, c ? c.dur * k / N : 0); skinCPU(t); let lo = Infinity; for (let i = 1; i < t.outP.length; i += 3) if (t.outP[i] < lo) lo = t.outP[i]; v.push((lo - A.minY) * A.scale); }
-    v.sort((p, q) => p - q); return A[key] = v[Math.floor(v.length / 2)]; }
+    if (!A.pos || !A.jidx || !A.wts) return A[key] = 0;
+    const t = makeActor(A), v = [], N = c ? 8 : 1; for (let k = 0; k < N; k++) { pose(t, c, c ? c.dur * (k + 0.5) / N : 0); v.push((lowY(t) - A.minY) * A.scale); }
+    v.sort((p, q) => p - q); const r = v[Math.floor(v.length / 2)]; return A[key] = isFinite(r) ? r : 0; }
   return { ok, load, view, play, stance, loadWeapon, attach, feet, gait, lift };
 })();
 
@@ -7978,9 +8045,9 @@ function openHeroes(push, tab) {
     $("hretry").onclick = () => { $("hbody").innerHTML = '<div class="slstate" role="status"><span class="slspin" aria-hidden="true"></span><b>Loading heroes\u2026</b></div>'; heroLoad(true).then(heroRender).catch(fail); }; };   // Update 23: an error says so, with Retry
   heroLoad().then(heroRender).catch(fail);
 }
-function heroTabs() {                                // each part (My Heroes, Hero Shop, Tyde Trials) is its own page now, reached from the top bar
+function heroTabs() {                                // each part (My Heroes, Hero Shop, Tyde Battle) is its own page now, reached from the top bar
   document.querySelectorAll(".htab").forEach(b => b.classList.toggle("on", b.dataset.ht === HTAB));
-  const t = $("htitle"); if (t) t.innerHTML = { mine: "&#128305; My Heroes", shop: "&#128722; Hero Shop", train: "&#127958;&#65039; Tyde Trials" }[HTAB] || "&#9876;&#65039; Heroes";
+  const t = $("htitle"); if (t) t.innerHTML = { mine: "&#128305; My Heroes", shop: "&#128722; Hero Shop", train: "&#127958;&#65039; Tyde Battle" }[HTAB] || "&#9876;&#65039; Heroes";
 }
 document.querySelectorAll(".htab").forEach(b => b.onclick = () => { HTAB = b.dataset.ht; history.replaceState({ heroes: HTAB }, "", "?heroes=" + HTAB); heroTabs(); heroRender(); });
 $("hwq").onclick = () => askBox({ title: "Getting Tydraters", no: null, yes: "Got it",
@@ -8063,7 +8130,7 @@ async function openHeroCard(uhId, readOnly, row) {
   const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div class="hmeta" style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) +
     '</div><p><b style="color:#fff">Level ' + u.level + "</b> of " + cap + " &middot; " + u.wins + " wins, " + u.losses + " losses</p>" +
     '<div class="hxp" style="margin-top:8px"><i style="width:' + (maxed ? 100 : Math.round(100 * u.xp / hXpNeed(u.level))) + '%"></i></div><div class="hcapline">' + (maxed ? "Max level reached" : u.xp + " / " + hXpNeed(u.level) + " XP to level " + (u.level + 1)) + "</div></div></div>" +
-    heroCaps(h) + elDetail(h.element) + '<div class="hdmid"><div>' + (mine ? '<div class="hfree" id="hfree">' + (f ? "<b>" + f + "</b> upgrade point" + (f > 1 ? "s" : "") + " to spend. Tap + to add one." : "Win or lose in Tyde Trials to earn XP. Every level gives 1 upgrade point.") + "</div>" : "") +
+    heroCaps(h) + elDetail(h.element) + '<div class="hdmid"><div>' + (mine ? '<div class="hfree" id="hfree">' + (f ? "<b>" + f + "</b> upgrade point" + (f > 1 ? "s" : "") + " to spend. Tap + to add one." : "Win or lose in Tyde Battle to earn XP. Every level gives 1 upgrade point.") + "</div>" : "") +
     '<div id="hstats">' + statRows(h, u, mine) + '</div></div><div id="hrad">' + radar(heroStats(h, u), heroStats(h, {})) + "</div></div>" +
     '<div class="hcapline">Dashed line = where ' + esc(h.name) + ' started. Hero power: <b style="color:#fff" id="hpw">' + hNum(heroPower(heroStats(h, u))) + "</b></div>" +
     (mine ? '<div class="hdacts"><button class="btn-gold" id="hdtrain" type="button">&#9876;&#65039; Train ' + esc(h.name) + '</button></div><div class="hlist" style="margin-top:14px"><h4>Recent battles</h4><div id="hdhist"><div class="empty">Loading&hellip;</div></div></div>' : ""), "r-" + h.rarity);
@@ -8179,7 +8246,7 @@ async function buyHero(h) {
   if (HTAB === "shop") renderShop();
 }
 
-/* ---------- Tyde Trials (Tyde Trials: fights against the computer for XP) ---------- */
+/* ---------- Tyde Battle (Tyde Battle: fights against the computer for XP) ---------- */
 function renderTrain() {
   const b = $("hbody");
   if (!ME) { b.innerHTML = '<div class="acard center"><p class="anote">Sign in to train your heroes.</p><button class="btn-gold" id="hsign" type="button">Sign in</button></div>'; $("hsign").onclick = () => openLogin(true); return; }
@@ -8253,7 +8320,7 @@ try { ASPD = +(localStorage.getItem("hspd") || 1) || 1; } catch (e) {}
 function arenaFighter(i, side) {
   const h = HMAP[side.hero] || { name: side.name, rarity: side.rarity };
   $("fbody" + i).innerHTML = heroArt(h);
-  $("aname" + i).innerHTML = esc(side.name) + "<small>Lv " + side.level + "</small>";
+  { const nm = side.name || "", sh = nm.split(",")[0].trim() || nm; $("aname" + i).innerHTML = '<span class="ann" title="' + esc(nm) + '"><span class="annf">' + esc(nm) + '</span><span class="anns">' + esc(sh) + "</span></span><small>Lv " + side.level + "</small>"; }   // (28.1: the name in its own span, so phones can give it a full line)
   $("fit" + i).className = "fighter f" + i;
 }
 function setHP(i, hp, max, instant) {
@@ -8377,7 +8444,7 @@ let AC = null, AMUTE = false, AWAVE = null, AGULLS = null;
 function paintMute() { $("asound").innerHTML = AMUTE ? "&#128263;" : "&#128266;"; }
 paintMute();
 $("asound").onclick = () => audSet({ on: !AUD.on });
-function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended") { let held = false; try { held = !!(ARENA && ARENA.pz28); } catch (e) {} if (!held) AC.resume(); } return AC; }   // (Update 28: a paused fight keeps it suspended)
+function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended" || AC.state === "interrupted") { try { AC.resume().catch(() => {}); } catch (e) {} } return AC; }   // (28.1: back to the Update 27 rule: never kept suspended; a paused fight mutes the master instead)
 /* Update 28: ONE audio state for the whole site. Four volumes (music, sound effects, background sound, announcer) and one master SOUND ON/OFF.
    Every sound goes through its own gain "bus" -> master -> speakers, so a slider only ever moves its own category and 0% is truly silent. */
 const AUD = (function () { const d = { on: true, music: 1, sfx: 1, bg: 1, ann: 1 };
@@ -8430,6 +8497,10 @@ function tone(c, type, f0, f1, t0, dur, vol, dest) {
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g); g.connect(dest || sfxOut(c)); o.start(t0); o.stop(t0 + dur + .05);
 }
+function stepTap(c, t, vol) {                               // ~70 ms: a soft crunch that starts at once (no fade-in), so it lands with the footprint
+  const s = c.createBufferSource(); s.buffer = noiseBuf(c, .3); const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 650 + Math.random() * 250; f.Q.value = 0.9;
+  const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .07); s.connect(f); f.connect(g); g.connect(sfxOut(c)); s.start(t, Math.random() * .2); s.stop(t + .09);
+}
 function thump(c, t, vol, cut) {
   const s = c.createBufferSource(); s.buffer = noiseBuf(c, .3); const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cut || 900;
   const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + .25); s.connect(f); f.connect(g); g.connect(sfxOut(c)); s.start(t); s.stop(t + .3);
@@ -8439,7 +8510,7 @@ function heroSound(kind) {
   if (kind === "gull") {                                  // "kee-ow kee-ow"
     const bg = audBus("bg") || c.destination, pan = c.createStereoPanner ? c.createStereoPanner() : null, d = pan || bg; if (pan) { pan.pan.value = Math.random() * 1.6 - .8; pan.connect(bg); }   // seagulls: Background sound
     for (let k = 0; k < 2 + Math.floor(Math.random() * 2); k++) { const s = t + k * .32; tone(c, "sawtooth", 1900, 1250, s, .26, .035, d); tone(c, "triangle", 2600, 1500, s, .22, .03, d); }
-  } else if (kind === "step" || kind === "step2") { thump(c, t, kind === "step" ? .16 : .1, 420 + Math.random() * 160); }   // Update 28: footsteps on the sand
+  } else if (kind === "step" || kind === "step2") { stepTap(c, t, kind === "step" ? .22 : .14); }   // Update 28.1: a short, crisp step on the sand, right on the footfall
   else if (kind === "hit") { thump(c, t, .5, 700); tone(c, "sine", 160, 60, t, .16, .35); }
   else if (kind === "crit") { thump(c, t, .8, 1600); tone(c, "square", 220, 55, t, .3, .22); tone(c, "sine", 90, 40, t, .4, .5); }
   else if (kind === "whoosh") { const s = c.createBufferSource(); s.buffer = noiseBuf(c, .4); const f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 2;
@@ -8509,7 +8580,7 @@ route = function () {
   if (sp.get("support")) return openSupport(false);
   return _routeH();
 };
-setInterval(() => { if (ME && sb && !$("heroes").classList.contains("hidden") && !$("arena").classList.contains("open") && !HD && document.visibilityState === "visible") heroLoad().then(() => { if (HTAB === "mine") renderMine(); }); }, 30000);
+setInterval(() => { if (ME && sb && !$("heroes").classList.contains("hidden") && !$("arena").classList.contains("open") && !HD && document.visibilityState === "visible") { const sg = () => JSON.stringify(MYH.map(h => [h.id, h.hero_id, h.level, h.xp, h.wins, h.losses])) + HWAL; const b4 = sg(); heroLoad().then(() => { if (HTAB === "mine" && sg() !== b4) renderMine(); }); } }, 30000);   // (28.1: redraw only when something changed)
 
 
 /* ================= the new top bar: dropdowns, the phone menu, and where every link goes ================= */
@@ -8563,12 +8634,12 @@ const BMODES = {
   friendly: { t: "Friendly Battle", c: "#7dffb8", p: "Challenge a friend, or anyone online, just for fun. Nothing to lose, and both heroes still earn XP.",
     li: ["Send a challenge from someone's vault page or your inbox", "Both heroes earn XP, winner gets more", "Live chat during the fight", "Great for testing a new hero or a new upgrade"],
     btn: ["Live battles are being built", "", true] },
-  train: { t: "Tyde Trials", c: "#3fc4ff", p: "Fight the computer on the beach to earn XP and level up.",
+  train: { t: "Tyde Battle", c: "#3fc4ff", p: "Fight the computer on the beach to earn XP and level up.",
     li: ["Every fight earns XP. A win earns more", "5 fights, then a 5-minute rest (or use a skip)", "Level 15 is the max. Then you can <b>Ascend</b> to the next rarity"],
     more: ["Rarer heroes learn slower: Uncommon gets 80% of the XP, Rare 65%, Epic 50%, Legendary 40%", "Every level gives 1 upgrade point", "Jump over normal attacks, or step back out of reach (that even dodges an Ultimate)",
       "Your shield lasts 3 seconds, then needs 4 seconds to come back", "No one-shots: one hit takes at most 22% of your health, an Ultimate at most 45%",
       "Half your opponents are your own rarity and half are one rarity up (a Mythic always meets a Mythic), at about your level", "Leaving early counts as a loss, but you keep the XP for the time you fought"],
-    btn: ["\u2694\ufe0f Go to Tyde Trials", "train", false] } };
+    btn: ["\u2694\ufe0f Go to Tyde Battle", "train", false] } };
 let BMODE = "train";
 // the 3 things you need to know, and the rest folded away
 function bmRules(m) {
@@ -8626,7 +8697,7 @@ function welcomeSteps(kind) {
   ] : [
     ["&#128100;", "Make a free account", "Pick a username and a password. You get a free Common hero and a free vault to open."],
     ["&#127873;", "Open your vault", "Every vault has a prize. You get another free vault every 8 hours (they stack up while you're away). Sell prizes for Tydraters."],
-    ["&#127919;", "Learn the moves, then earn XP", "Do the short lesson in the Training Grounds, then fight in Tyde Trials to level your hero up. TikTok is not needed for any of this."]
+    ["&#127919;", "Learn the moves, then earn XP", "Do the short lesson in the Training Grounds, then fight in Tyde Battle to level your hero up. TikTok is not needed for any of this."]
   ];
   // TikTok is optional: linking only matters if you win vaults on Tydration's LIVE, so it sits outside the numbered steps
   const opt = kind === "old" ? "" : '<div class="wopt"><b>&#127909; Optional: TikTok</b><small>If you send the vault gift on Tydration\'s TikTok LIVE, link your TikTok @username (Menu &rarr; Link TikTok) and type the short code the site gives you (like <b>!link 1234</b>) in his LIVE chat once. Then those prizes land in your vault here.</small></div>';
@@ -8751,11 +8822,14 @@ function openFight(d, before, u) {
   const run = ARENA = { stop: false, timers: [], id: d.id, me: d.me, opp: d.opp, st: { round: 0 }, max: [d.me.stats.hp, d.opp.stats.hp], before, u, over: false, live: false, paused: false, v: null, act: [null, null], n: [0, 0],
     px: s0.px != null ? +s0.px : -1.1, ex: s0.ex != null ? +s0.ex : 1.1, exs: s0.ex != null ? +s0.ex : 1.1, stm: [F_STM, F_STM], ul: (s0.ul || [12, 14]).map(Number), left: 90,
     blk: false, cd: 0, jt: 0, jy: 0, jcd: 0, lg: [0, 0], q: [], inflight: false, dirty: false, sent: 0, errs: 0, hitAt: 0, last: 0, camW: 3.2, camX: 0, bob: 0, cam: null, prints: [], sand: [], stepAcc: [0, 0], lastX: [null, null], foot: [1, 1], wasAir: false, visW: 3.2, pvp: d.pvp ? Object.assign({ seq: 0, say: null, count: null }, d.pvp) : null, oblk: false, ojt: 0 };
-  // Update 28: the countdown and every timed step follow the fight's own clock, which stops while a practice or Tyde Trials fight is paused
-  const pzWait = (ms, f) => { const due = fightNow(run) + ms / 1000;
-    const chk = () => { if (run.stop || ARENA !== run) return; if (!run.pvp && fightPaused(run)) { run.timers.push(setTimeout(chk, 40)); return; }
-      const left = due - fightNow(run); if (left > 0.003) run.timers.push(setTimeout(chk, Math.min(left * 1000, 40))); else f(); };
-    run.timers.push(setTimeout(chk, Math.min(ms, 40))); };
+  // Update 28: the countdown and every timed step follow the fight's own clock, which stops while a practice or Tyde Battle fight is paused
+  // Update 28.1: one timer per wait (it only re-checks while paused, or if the clock is short), and the list of timers doesn't keep growing
+  const pzWait = (ms, f) => { const due = fightNow(run) + ms / 1000; let id = 0;
+    const arm = d => { const i = run.timers.indexOf(id); if (i >= 0) run.timers.splice(i, 1); id = setTimeout(chk, d); run.timers.push(id); };
+    const chk = () => { const i = run.timers.indexOf(id); if (i >= 0) run.timers.splice(i, 1); if (run.stop || ARENA !== run) return;
+      if (!run.pvp && fightPaused(run)) { arm(120); return; }
+      const left = due - fightNow(run); if (left > 0.004) arm(Math.max(4, left * 1000)); else f(); };
+    arm(Math.max(0, ms)); };
   const fw = ms => new Promise(r => pzWait(ms, r));
   run.wait = fw; run.later = (ms, f) => pzWait(ms, () => { if (!run.stop && ARENA === run) f(); });
   arenaFighter(0, d.me); arenaFighter(1, d.opp); setHP(0, run.max[0], run.max[0], true); setHP(1, run.max[1], run.max[1], true);
@@ -8901,16 +8975,19 @@ function fightDraw(run, dt) {
     if (!run.hudF || run.hudAt !== A.clientHeight) { const h = A.querySelector(".ahud"), r = cv.getBoundingClientRect(); run.hudAt = A.clientHeight; run.hudF = h && r.height ? Math.max(0, Math.min(0.6, (h.getBoundingClientRect().bottom - r.top) / r.height)) : 0.2; }
     // everything up to F_HEAD world units (head at the top of a jump, plus room) must sit below the health bars
     const gpad = run.winCam && run.winCam.pad != null ? run.winCam.pad : asp > 1.3 && cv.clientHeight < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
-    const need = run.winCam ? (F_SIZE + 0.5) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
+    const need = run.winCam ? (Math.max(F_SIZE, (run.act[0] ? run.act[0].size : 0), (run.act[1] ? run.act[1].size : 0)) * 1.08 + 0.4) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
     if (vh * asp > c.spanW + 1e-3) { c.spanW = Math.max(c.spanW, vh * asp * 0.999); }
-    c.target[1] = vh * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * asp); }
+    c.target[1] = vh * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * asp);
+    // Update 28.1: on a phone held upright the results lift the ground line above the results card; the beach picture (and the
+    // footprints) rise with it, so the heroes stay standing on the sand instead of hanging over the sea
+    const lift = run.winCam && port ? Math.max(0, gpad - 0.07) * cv.clientHeight : 0, ls = Math.round(lift) + "px"; if (A.style.getPropertyValue("--wcy") !== ls) A.style.setProperty("--wcy", ls); }
   const lunge = i => { const t = run.lg[i]; return t > 0 ? Math.sin(Math.PI * (1 - t / 0.36)) * 0.2 : 0; };
   const x0 = run.px + lunge(0), x1 = run.exs - lunge(1), bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
   const hop = i => { const h = run.winHop; if (!h || h.i !== i) return 0; const t = (performance.now() - h.t0) / 1000 - 0.15; if (t < 0 || t > 1.65) return 0; const k = t % 0.55 / 0.55; return Math.sin(Math.PI * k) * 0.16 * (1 - Math.floor(t / 0.55) * 0.22); };   // Update 25: three victory hops for heroes without a usable victory clip
   if (run.act[0] && !run.winCam) run.act[0].size = F_SIZE * PSIZE; if (run.act[1] && !run.winCam) run.act[1].size = F_SIZE * PSIZE;
   // Update 28: each move's own height over the sand is measured once, so feet touch the ground (no floating, no sinking), eased between moves
-  const gnd = a => { if (!a || !a.A) return 0; const nm = a.name; return ["walk", "idle", "rest", "block"].includes(nm) ? H3D.lift(a.A, nm) * a.size : 0; };
+  const gnd = a => { if (!a || !a.A) return 0; const nm = a.name; return ["walk", "idle", "rest", "block", "hit", "ko", "victory"].includes(nm) ? H3D.lift(a.A, nm) * a.size : 0; };   // (28.1: the end poses too, so nobody floats on the results)
   run.gl = run.gl || [0, 0]; for (let i = 0; i < 2; i++) run.gl[i] += (gnd(run.act[i]) - run.gl[i]) * Math.min(1, dt * 10);
   if (run.act[0]) { run.act[0].x = x0; run.act[0].y = run.jy + bob + br + hop(0) - run.gl[0]; } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = -br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1) - run.gl[1]; }
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
@@ -8982,7 +9059,7 @@ function fightMark(run, x, kind, o) {                                           
 }
 let FSTEP = [0, 0];
 let WALKMAX = 5;   // Update 28: how fast a walk may play to keep the feet planted (the heroes cover 3-5 body heights a second)
-function footstep(i) { const n = performance.now(); if (n - FSTEP[i] < 110) return; FSTEP[i] = n; try { heroSound(i ? "step2" : "step"); } catch (e) {} }   // a soft step on the sand (Sound effects)
+function footstep(i, k) { const n = performance.now(), j = i * 2 + (k || 0); if (n - (FSTEP[j] || 0) < 60) return; FSTEP[j] = n; try { heroSound(i ? "step2" : "step"); } catch (e) {} }   // a soft step on the sand (Sound effects)
 function fightPrints(run, x0, x1, pct) {
   const xs = [x0, x1], now = fxNow(), A = $("arena"), stride = 0.3 * F_SIZE;
   run.sand = run.sand || [];
@@ -8997,10 +9074,10 @@ function fightPrints(run, x0, x1, pct) {
     if (ft && g.td) { run.ct = run.ct || [null, null]; run.stepAcc[i] = 0;
       const t1 = ac.t, t0 = run.ct[i] == null ? t1 : run.ct[i], fwd = (ac.speed || 1) >= 0; run.ct[i] = t1;
       const hit = p => fwd ? (t1 >= t0 ? p > t0 && p <= t1 : p > t0 || p <= t1) : (t1 <= t0 ? p < t0 && p >= t1 : p < t0 || p >= t1);
-      for (let k = 0; k < 2; k++) if (t1 !== t0 && g.td[k].some(hit)) { const dir = (run.mdir || [1, -1])[i]; fightMark(run, ft[k].x, "print", { i, side: k ? 1 : -1, dir }); footstep(i); }
+      for (let k = 0; k < 2; k++) if (t1 !== t0 && g.td[k].some(hit)) { const dir = (run.mdir || [1, -1])[i]; fightMark(run, ft[k].x, "print", { i, side: k ? 1 : -1, dir }); footstep(i, k); }
       continue; }
     if (run.ct) run.ct[i] = null;
-    if (run.stepAcc[i] >= stride) { run.stepAcc[i] = 0; run.foot[i] = -run.foot[i]; const dir = (run.mdir || [1, -1])[i]; fightMark(run, xs[i] + dir * 0.05, "print", { i, side: run.foot[i], dir }); footstep(i); }
+    if (run.stepAcc[i] >= stride) { run.stepAcc[i] = 0; run.foot[i] = -run.foot[i]; const dir = (run.mdir || [1, -1])[i]; fightMark(run, xs[i] + dir * 0.05, "print", { i, side: run.foot[i], dir }); footstep(i, run.foot[i] > 0 ? 1 : 0); }
   }
   const airNow = run.jy > 0.03;
   if (run.wasAir && !airNow) { const dir = (run.mdir || [1])[0]; fightMark(run, x0, "print", { i: 0, side: 1, dir, land: true }); fightMark(run, x0 + 0.02, "print", { i: 0, side: -1, dir, land: true }); fightMark(run, x0, "puff", { n: 14, spread: 1.6 }); }
@@ -9377,7 +9454,7 @@ document.querySelectorAll(".trio").forEach(trioSetup);
 
 /* ---------- a big "Matched with" in the middle of the screen when a fight starts ---------- */
 function matchSplash(top, opp) {                         // Update 23: no second card; it only changes the line at the top of the versus card
-  const mode = ARENA && ARENA.pvp ? (ARENA.pvp.mode === "wager" ? "Wager Battle" : "Friendly Battle") : "Tyde Trials";
+  const mode = ARENA && ARENA.pvp ? (ARENA.pvp.mode === "wager" ? "Wager Battle" : "Friendly Battle") : "Tyde Battle";
   if (ARENA) ARENA.introTop = mode + " \u00b7 " + top; const t = $("avsitop"); if (t) t.textContent = ARENA ? ARENA.introTop : top;
 }
 
@@ -9430,7 +9507,7 @@ function pauseToggle(on) {
   if (on && !pauseCan()) return;
   PZ.open = on; PZ.view = "main"; PZ.i = 0;
   if (ARENA && !ARENA.pvp) { ARENA.paused = on; ARENA.dirty = true;
-    if (!ARENA.practice && ARENA.id && sb) sb.rpc("fight_hold", { p_id: ARENA.id }).then(() => {}, () => {}); }   // Tyde Trials: the server's clock stops too
+    if (!ARENA.practice && ARENA.id && sb) sb.rpc("fight_hold", { p_id: ARENA.id }).then(() => {}, () => {}); }   // Tyde Battle: the server's clock stops too
   FIN.held = {}; FIN.clickBlk = FIN.touchBlk = false;
   const p = pauseEl(); p.classList.toggle("open", on);
   if (on) { pausePaint(); if (FMUSIC.a && !FMUSIC.a.paused && !(ARENA && ARENA.pvp)) FMUSIC.a.volume = FMUSIC.vol * 0.35; }
@@ -9474,7 +9551,7 @@ function hudPress() {
     document.querySelectorAll(a === "move" ? "#khud .kmove" : '#khud [data-act="' + a + '"]').forEach(e => e.classList.toggle("press", on[a])); }
 }
 
-/* ================= after a battle: the hero's XP fills up in a big window (Tyde Trials, Friendly, Wager; not Training Grounds) ================= */
+/* ================= after a battle: the hero's XP fills up in a big window (Tyde Battle, Friendly, Wager; not Training Grounds) ================= */
 let XPNEXT = null;                                     // what to show when you leave the finished fight
 (function () {
   const _of = openFight; openFight = function () { XPNEXT = null; return _of.apply(this, arguments); };
@@ -9819,7 +9896,7 @@ function voxStop() {
   const pb = document.createElement("button"); pb.type = "button"; pb.id = "apausebtn"; pb.className = "apausebtn"; pb.setAttribute("aria-label", "Pause menu"); pb.innerHTML = "<span>&#10074;&#10074;</span>";
   pb.onclick = e => { e.stopPropagation(); if (typeof pauseToggle === "function") pauseToggle(); };
   row.appendChild(pb); row.appendChild(x); w.appendChild(row); })();
-/* highlight the right top-bar menu once the heroes page knows which tab it's on (Tyde Trials lives under Battle) */
+/* highlight the right top-bar menu once the heroes page knows which tab it's on (Tyde Battle lives under Battle) */
 (function () { const _oh = openHeroes; openHeroes = function () { const r = _oh.apply(this, arguments); try { markNav("heroes"); } catch (e) {} return r; }; })();
 /* a free random Common hero the first time you open Hero Battles (the server makes sure it's once per account) */
 async function starterHero() {
@@ -9845,13 +9922,16 @@ async function starterHero() {
 /* coming back to the site (another tab, your phone woke up, the PC after a while): reload your heroes from the server so every device matches */
 (function () { let last = 0;
   const fresh = () => { if (!ME || document.hidden || Date.now() - last < 15000 || (typeof ARENA !== "undefined" && ARENA && !ARENA.over)) return; last = Date.now();
-    heroLoad().then(() => { if (!$("heroes").classList.contains("hidden")) heroRender(); if (CUR && !$("result").classList.contains("hidden") && typeof acctIsMine === "function" && acctIsMine(CUR)) renderOwner(CUR); }).catch(() => {}); };
+    // Update 28.1: redraw only if something about your heroes really changed (it used to rebuild the page, and reload the hero pictures, every time)
+    const sig = () => { try { return JSON.stringify((typeof MYH !== "undefined" ? MYH : []).map(h => [h.id, h.hero_id, h.level, h.xp, h.wins, h.losses, h.p_hp, h.p_pow, h.p_spd, h.p_def])) + "|" + (typeof HACTIVE !== "undefined" ? HACTIVE : ""); } catch (e) { return Math.random(); } };
+    const before = sig();
+    heroLoad().then(() => { if (sig() === before) return; if (!$("heroes").classList.contains("hidden")) heroRender(); if (CUR && !$("result").classList.contains("hidden") && typeof acctIsMine === "function" && acctIsMine(CUR)) renderOwner(CUR); }).catch(() => {}); };
   document.addEventListener("visibilitychange", fresh); window.addEventListener("focus", fresh); })();
 /* the browser tab says where you are: "Hero Shop | TYdration Vault" */
 function docTitle() {
   const vis = id => { const e = $(id); return e && !e.classList.contains("hidden"); };
   let t = "";
-  if (vis("heroes")) t = HTAB === "shop" ? "Hero Shop" : HTAB === "train" ? "Tyde Trials" : "My Heroes";
+  if (vis("heroes")) t = HTAB === "shop" ? "Hero Shop" : HTAB === "train" ? "Tyde Battle" : "My Heroes";
   else if (vis("battle")) t = BHOME ? "Battle Arena" : (BMODES[BMODE] || {}).t || "Battle Arena";
   else if (vis("store")) t = typeof STORE_MODE !== "undefined" && STORE_MODE === "skips" ? "Training Skips" : "Vault Shop";
   else if (vis("result")) t = CUR && typeof acctIsMine === "function" && acctIsMine(CUR) ? "My Collection" : CUR ? (CUR.name || "Vault") + "'s Vault" : "Vault";
@@ -10109,7 +10189,7 @@ async function trainLoad() {
   if (!ME) return;
   try { const { data } = await sb.rpc("training_status"); if (data && data.ok) trainSet(data); } catch (e) {}
 }
-let TRAIN_INFO = "You can fight <b>5 times</b> in Tyde Trials, then your heroes rest for <b>5 minutes</b>. The rest is for your whole account, so switching heroes doesn't skip it. " +
+let TRAIN_INFO = "You can fight <b>5 times</b> in Tyde Battle, then your heroes rest for <b>5 minutes</b>. The rest is for your whole account, so switching heroes doesn't skip it. " +
   "A <b>skip</b> ends the rest right away. Rarer heroes need more skips: Common 1, Uncommon 2, Rare 3, Epic 4, Legendary 5, Mythic 8. Skips never expire, stack up when you buy more, and work for any of your heroes. Turn on <b>Auto-skip</b> to use them automatically and keep fighting. Player battles never need a rest.";
 function trainPaint() {
   const el = $("tses"), s = TRAIN.s; if (!el) return;
@@ -10168,7 +10248,7 @@ async function openTrainOut() {
 function trainShopHTML() {
   const s = TRAIN.s;
   return '<div class="acard tshop" id="trainshop"><h2 class="ah center">&#9193; Training Skips</h2>' +
-    '<p class="anote center">After 5 Tyde Trials fights, that hero rests for 5 minutes. Your other heroes can keep fighting. A skip ends the rest right away. Common heroes need 1 skip, Uncommon 2, Rare 3, Epic 4, Legendary 5, Mythic 8. Skips never expire.</p>' +
+    '<p class="anote center">After 5 Tyde Battle fights, that hero rests for 5 minutes. Your other heroes can keep fighting. A skip ends the rest right away. Common heroes need 1 skip, Uncommon 2, Rare 3, Epic 4, Legendary 5, Mythic 8. Skips never expire.</p>' +
     (s ? '<div class="tbal">&#9193; You have <b>' + (s.bought || 0) + "</b> skip" + (s.bought === 1 ? "" : "s") + "</div>" : "") +
     (trainHero() ? '<div class="anote center">For <b>' + esc(trainHero().name) + "</b> (" + H_RLAB[trainHero().rarity] + "), one rest takes <b>" + trainCost() + "</b> skip" + (trainCost() > 1 ? "s" : "") + ".</div>" : "") +
     '<p class="anote center tfree">&#9203; Don\'t want to pay? Every rest also ends by itself after <b>5 minutes</b>, for free.</p>' +
@@ -10243,7 +10323,7 @@ openHeroCard = async function (uhId, readOnly, row) {
   const nr = ASC_NEXT[h.rarity], cap = H_CAP[h.rarity], ready = nr && u.level >= cap;
   const card = (a, ic, t, s, cls) => '<button type="button" class="hdm' + (cls ? " " + cls : "") + '" data-a="' + a + '"><span>' + ic + "</span>" + t + "<small>" + s + "</small></button>";
   acts.outerHTML = '<div class="hdgrid three">' +
-    card("trials", "&#127958;&#65039;", "Train", "Tyde Trials: fight and earn XP", "gold") +
+    card("trials", "&#127958;&#65039;", "Train", "Tyde Battle: fight and earn XP", "gold") +
     card("friendly", "&#129309;", "Friendly Battle", "Fight another player", "gold") +
     card("wager", "&#128176;", "Wager Battle", "Bet and fight a player", "gold") + "</div>" +
     (ready ? '<div class="hdgrid one">' + card("ascend", "&#11014;&#65039;", "Ascend to " + H_RLAB[nr], esc(h.name) + " hit level " + cap + "!", "gold") + "</div>" : "");
@@ -10324,7 +10404,7 @@ async function openPractice(uhId, tut) {
   const list = MYH.slice().sort((x, y) => y.level - x.level);
   if (!list.length) { toast("You need a hero first. Get one in the Hero Shop!", true); openHeroes(true, "shop"); return; }
   const u = myHero(uhId) || myHero(HTRAIN.uh) || list[0], h = HMAP[u.hero_id];
-  const oh = pracOpponent(h);                          // Update 23: same rarity or exactly one up, half and half (the same rule as Tyde Trials)
+  const oh = pracOpponent(h);                          // Update 23: same rarity or exactly one up, half and half (the same rule as Tyde Battle)
   heroAudioStart();
   openFight({ id: "practice", me: pracSide(h, u), opp: pracSide(oh, { level: Math.max(1, u.level - (Math.random() < .5 ? 1 : 0)) }), state: { px: -1.1, ex: 1.1, ul: [0, 99] } }, { level: u.level, xp: u.xp }, null);
   const run = ARENA; run.practice = true; run.left = Infinity; run.ul = [0, 99];
@@ -10345,7 +10425,7 @@ const PRAC_DIFF = { easy: "Easy", normal: "Normal", hard: "Hard" };
 function pracDiff() { return "easy"; }                      // Training Grounds and the tutorial are always Easy (older saved choices are ignored)
 function pracSetDiff() {}
 try { localStorage.removeItem("tyd_pdiff"); } catch (e) {}
-// the practice opponent on Normal and Hard: walks in, winds up a swing you can see coming, then backs off (like Tyde Trials)
+// the practice opponent on Normal and Hard: walks in, winds up a swing you can see coming, then backs off (like Tyde Battle)
 function pracAI(run, P, now, dt, lvl, ev) {
   const tut = lvl === "tut", hard = lvl === "hard", easy = lvl === "easy" || tut, A = run.me.stats, B = run.opp.stats, ai = P.ai || (P.ai = { sw: 0, k: null, en: now + (tut ? 1.2 : easy ? 3 : 1.2), ao: 0 });
   const walk = (B.walk || 2.2) * (hard ? .95 : easy ? .5 : .75);
@@ -10382,7 +10462,7 @@ function pracAI(run, P, now, dt, lvl, ev) {
 function pracTick(run, act) {
   const P = run.pr, now = fightNow(run), dt = Math.min(.6, Math.max(0, now - P.t)); P.t = now;
   P.st[0] = Math.min(F_STM, P.st[0] + (run.blk ? 0 : run.me.stats.regen) * dt); P.ul[0] = Math.max(0, P.ul[0] - dt);
-  P.st[1] = Math.min(F_STM, P.st[1] + ((+run.opp.stats.regen || 15) - 1) * dt);                              // the computer's stamina comes back a little slower than yours (as in Tyde Trials)
+  P.st[1] = Math.min(F_STM, P.st[1] + ((+run.opp.stats.regen || 15) - 1) * dt);                              // the computer's stamina comes back a little slower than yours (as in Tyde Battle)
   if (act === "jump") { if (P.st[0] >= F_JUMP_COST) P.st[0] -= F_JUMP_COST; act = null; }                     // Update 24: a jump costs stamina here too
   const ev = [], A = run.me.stats, B = run.opp.stats, dist = Math.abs(run.px - P.ex);
   if (act === "attack" || act === "ultimate") {
@@ -10471,7 +10551,7 @@ function tutStart(run) {
     if (run.stop || ARENA !== run || s.done) { box.className = "tutbox"; return; }
     const now = performance.now(), dt = (now - s.last) / 1000; s.last = now;
     if (run.live && !s.wait) {
-      if (!s.shown) { s.shown = true; paint(); }
+      if (!s.shown || s.mode !== FIN.mode) { s.shown = true; s.mode = FIN.mode; paint(); }   // (28.1: the words follow the controls you are using right now)
       const st = TUT_STEPS[s.i];
       if (st.ult && !s.ultOn) { s.ultOn = true; run.pr.ul[0] = 0; run.ul[0] = 0; }
       $("arena").classList.toggle("tutpause", !!st.pause && !PZ.open);
@@ -10493,7 +10573,7 @@ async function tutFinish(run) {
   try { sb.rpc("set_live_warn", { p_off: null, p_learned: true }); } catch (e) {} LIVEW.learned = true;
   await liveWarn(true);
   const stay = !(await askBox({ title: "\uD83C\uDF89 Tutorial complete!", yes: "Exit to Battles", no: "Keep practicing",
-    html: "You know all the moves. <b>Tyde Trials</b>, <b>Friendly Battles</b> and <b>Wager Battles</b> are now open.<br><small>You can come back to the Training Grounds any time to practice.</small>" }));
+    html: "You know all the moves. <b>Tyde Battle</b>, <b>Friendly Battles</b> and <b>Wager Battles</b> are now open.<br><small>You can come back to the Training Grounds any time to practice.</small>" }));
   if (stay) return;
   run.over = true; closeArena(); BMODE = "train"; openBattle(true);
 }
@@ -10510,7 +10590,7 @@ renderBMode = function () {
   if (BMODE === "practice" && locked) {
     const box = $("bminfo");
     box.innerHTML = "<h3>\uD83C\uDFAF Battle tutorial</h3><p>Before your first battle, learn the moves in the Training Grounds. It takes about a minute: walk, jump, attack, defend and your Ultimate.</p>" +
-      "<ul><li>Wager, Friendly and Tyde Trials open as soon as you finish</li><li>Practice on a random hero that doesn't fight back</li><li>No timer, nothing to lose</li></ul>" +
+      "<ul><li>Wager, Friendly and Tyde Battle open as soon as you finish</li><li>Practice on a random hero that doesn't fight back</li><li>No timer, nothing to lose</li></ul>" +
       '<button class="btn-gold" type="button" id="bmgo">\u25B6\uFE0F Start the tutorial</button>';
     $("bmgo").onclick = () => openPractice(null, true);
   }
@@ -10518,7 +10598,7 @@ renderBMode = function () {
 // other ways into a fight: send them to the tutorial first
 function tutGate() {
   if (!ME || TUT.done !== false) return false;
-  askBox({ title: "\uD83C\uDFAF Tutorial first", html: "Do the quick battle tutorial first (about a minute). It opens Tyde Trials, Friendly Battles and Wager Battles.", yes: "Start the tutorial", no: "Later" })
+  askBox({ title: "\uD83C\uDFAF Tutorial first", html: "Do the quick battle tutorial first (about a minute). It opens Tyde Battle, Friendly Battles and Wager Battles.", yes: "Start the tutorial", no: "Later" })
     .then(ok => { if (ok) { BMODE = "practice"; openBattle(true); setTimeout(() => openPractice(null, true), 300); } });
   return true;
 }
@@ -10558,9 +10638,9 @@ function bstatHTML(mode) {
   }
   const xl = Math.max(0, b.xp_battles_max - b.xp_battles);
   rows.push(["&#11088;", "Battles that still give XP today", xl + " / " + b.xp_battles_max, xl / b.xp_battles_max]);
-  if (!xl) warn.push("Player battles won't give XP right now (" + b.xp_battles_max + " a day). XP comes back in <b>" + inTime(b.xp_free_at) + "</b>. Tyde Trials still give XP.");
+  if (!xl) warn.push("Player battles won't give XP right now (" + b.xp_battles_max + " a day). XP comes back in <b>" + inTime(b.xp_free_at) + "</b>. Tyde Battle still give XP.");
   if (free != null && mode !== "train") rows.push(["&#9876;&#65039;", "Fights before a rest", free > 0 ? free + " / " + s.max : "Resting " + '<span data-restclock>' + trainClock(wait) + "</span>", free > 0 ? free / s.max : 0]);
-  if (free === 0 && wait > 0 && mode !== "train") warn.push("Your chosen hero is resting for <b>" + '<span data-restclock>' + trainClock(wait) + "</span>" + "</b> in Tyde Trials.");   // Update 25: one clock (it was a second, frozen copy)
+  if (free === 0 && wait > 0 && mode !== "train") warn.push("Your chosen hero is resting for <b>" + '<span data-restclock>' + trainClock(wait) + "</span>" + "</b> in Tyde Battle.");   // Update 25: one clock (it was a second, frozen copy)
   return '<div class="bstat">' + rows.map(r => '<div class="bsr"><span class="bsi">' + r[0] + '</span><span class="bsl">' + r[1] + '</span><b>' + r[2] + '</b><i><em style="width:' + Math.round(100 * Math.max(0, Math.min(1, r[3]))) + '%"></em></i></div>').join("") +
     '<small class="bsn">Daily limits count the last 24 hours, so each one frees up 24 hours after it was used. Same player: ' + b.wins_per_opponent + " wins and " + b.xp_per_opponent + " XP battles a day.</small></div>" +
     warn.map(w => '<div class="bswarn">&#9888;&#65039; ' + w + "</div>").join("");
@@ -11012,7 +11092,7 @@ const TOUR = [
     prep: () => { tCloseAll(); siteGo("battle"); window.scrollTo(0, 0); }, target: ["#bequip .bcar", ".bmode.bm-practice"],
     text: "One <b>Battle</b> button, one arena. Pick your hero here with the arrows (or swipe)." },
     { prep: () => { tCloseAll(); if ($("battle").classList.contains("hidden")) siteGo("battle"); }, target: ".bmode.bm-practice", extra: ".bmode.bm-train", tap: true,
-    text: "Then pick a mode. Start in the <b>Training Grounds</b> to learn the moves (free, no timer). Fight the computer in <b>Tyde Trials</b> for XP." }] },
+    text: "Then pick a mode. Start in the <b>Training Grounds</b> to learn the moves (free, no timer). Fight the computer in <b>Tyde Battle</b> for XP." }] },
   { t: "&#128279; TikTok linking", parts: [{
     prep: () => { tCloseAll(); window.scrollTo(0, 0); tAcct(); }, target: [tMenuBtn("relink"), "#navsignin"], tap: true,
     text: () => ME ? "Optional: <b>Link TikTok</b> so prizes you win on Tydration's LIVE land in your vault. Everything on the website works without it." :
@@ -11038,8 +11118,8 @@ const TOUR = [
     alt: "#navshop", altText: "<b>Shop</b> \u2192 <b>Hero Shop</b>: unlock new heroes with Tydraters." }] },
   { t: "&#9889; Training skips", adv: 1, parts: [{
     needMe: true, prep: () => { tCloseAll(); siteGo("htrain"); }, target: "#tgetsk", extra: "#tses", tap: true,
-    text: "In Tyde Trials a few fights in a row are free, then your hero rests for a few minutes. This shows how many you have left. Wait for free, or tap <b>Get skips</b> to keep going.",
-    alt: "#navheroes", altText: "In Tyde Trials, a few fights in a row are free, then your hero rests. Wait for free or use a training skip." }] },
+    text: "In Tyde Battle a few fights in a row are free, then your hero rests for a few minutes. This shows how many you have left. Wait for free, or tap <b>Get skips</b> to keep going.",
+    alt: "#navheroes", altText: "In Tyde Battle, a few fights in a row are free, then your hero rests. Wait for free or use a training skip." }] },
   { t: "&#129309; Player battles", adv: 1, parts: [{
     prep: () => { tCloseAll(); siteGo("battle"); }, target: ".bmode.bm-friendly", extra: ".bmode.bm-wager", tap: true,
     text: "<b>Friendly Battles</b> are for fun and XP (5 wins = a free vault). <b>Wager Battles</b> put Tydraters, prizes or heroes on the line. Winner takes both." }] },
@@ -11366,7 +11446,7 @@ $("pmlookf").addEventListener("submit", async e => {
 (function () { const _op = openPromos; openPromos = async function () { const r = await _op.apply(this, arguments); if (PM.admin) { pmAnnPaint(); } return r; }; })();
 
 /* ================= ONE ACTIVE HERO, EVERYWHERE =================
-   Every battle screen (Battle home, Training Grounds, Tyde Trials, Friendly, Wager) uses the same chosen hero: HTRAIN.uh,
+   Every battle screen (Battle home, Training Grounds, Tyde Battle, Friendly, Wager) uses the same chosen hero: HTRAIN.uh,
    the id of one hero you own. Each hero has its own fights and rest (the server keeps them), so switching heroes shows
    that hero's numbers straight away. Late answers for a hero you've already switched away from are thrown away. */
 const HSTATE = { tok: 0, loading: false };
@@ -11417,7 +11497,7 @@ function heroStartLock() {                                          // no "Find 
   return _st.apply(this, arguments); }; })();
 (function () { const _hl = heroLoad; heroLoad = async function () { const r = await _hl.apply(this, arguments); heroRestoreActive(); return r; }; })();
 (function () { const _ts = trainSet; trainSet = function (d) { if (d && d.uh != null && HTRAIN.uh && d.uh !== HTRAIN.uh) { if (TRAIN.s) TRAIN.s.heroes = d.heroes || TRAIN.s.heroes; return; } return _ts.apply(this, arguments); }; })();
-TRAIN_INFO = "Every hero has its own <b>5 fights</b> in Tyde Trials, then that hero rests for <b>5 minutes</b>. Your other heroes can keep fighting. " +
+TRAIN_INFO = "Every hero has its own <b>5 fights</b> in Tyde Battle, then that hero rests for <b>5 minutes</b>. Your other heroes can keep fighting. " +
   "A <b>skip</b> ends the chosen hero's rest right away (Common 1, Uncommon 2, Rare 3, Epic 4, Legendary 5, Mythic 8 skips). Skips never expire.";
 // the hero bar at the top of the Battle Arena: the chosen hero's own fights left, and every hero's count in the picker
 function beqFights() {
@@ -11713,7 +11793,7 @@ document.addEventListener("keydown", e => {              // arrow keys turn the 
     const r = _rb.apply(this, arguments), sec = $("battle"), box = $("bminfo");
     sec.classList.toggle("bhome", !!BHOME);
     if (BHOME) document.querySelectorAll(".bmode").forEach(b => b.classList.remove("on"));
-    if (BMODE === "train" && box && ME && MYH.length && $("bmgo")) {      // Tyde Trials starts right here (it used to be a second page)
+    if (BMODE === "train" && box && ME && MYH.length && $("bmgo")) {      // Tyde Battle starts right here (it used to be a second page)
       const go = $("bmgo"), w = document.createElement("div"); w.className = "ttgo";
       w.innerHTML = '<div class="tses" id="tses"></div><button type="button" class="hfight" id="hfight">&#9876;&#65039; Find a match<span class="cool" id="hcool"></span></button>';
       const h3 = box.querySelector("h3"); go.remove(); if (h3) h3.after(w); else box.prepend(w);     // the start button comes first, the rules after it
@@ -11728,7 +11808,7 @@ document.addEventListener("keydown", e => {              // arrow keys turn the 
     if (BMODE === "practice" && $("bmgo")) $("bmgo").classList.add("bmbig");
     return r;
   };
-  // the old Tyde Trials page is this arena now: every old link and shortcut lands on the right mode
+  // the old Tyde Battle page is this arena now: every old link and shortcut lands on the right mode
   renderTrain = function () { $("hbody").innerHTML = ""; HTAB = "mine"; BMODE = "train"; BHOME = false; openBattle(false); history.replaceState({}, "", "?battle=train"); };
   const _oh = openHeroes; openHeroes = function (push, tab) { if (tab === "train") { BMODE = "train"; BHOME = false; openBattle(push, true); window.scrollTo(0, 0); return; } return _oh.apply(this, arguments); };
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); $("battle").classList.toggle("bhome", !!BHOME); return r; };
@@ -12435,7 +12515,7 @@ addEventListener("resize", () => { if (ARENA) autoPlace(); });
 (function () { const _s = setCtlMode; setCtlMode = function () { const r = _s.apply(this, arguments); autoPaint(); return r; }; })();
 
 /* ---------- the Battle Reward: a free vault for every 5 qualifying fights ----------
-   Counted and paid out by the server only. Tyde Trials fights that end by knockout or the clock, and Friendly / Wager battles that both players
+   Counted and paid out by the server only. Tyde Battle fights that end by knockout or the clock, and Friendly / Wager battles that both players
    really fought (up to 3 a day against the same player, 10 a day in all) count, wins and losses alike. Training Grounds and the tutorial
    never count (they run in your browser, so they can't be checked), and leaving a fight early never counts. */
 const BR = { s: null, at: 0 };
@@ -12454,7 +12534,7 @@ async function brPaint() {
   const s = await brLoad(); if (!s) { p.classList.add("hidden"); return; }
   p.classList.remove("hidden");
   p.innerHTML = '<span class="brpi" aria-hidden="true">&#127873;</span><span class="brpt"><b>' + brText(s.progress, s.of) + "</b>" + brPips(s.progress, s.of) +
-    "<small>Every 5 finished Tyde Trials, Friendly or Wager battles (wins or losses) earn a free vault. Training Grounds doesn't count.</small></span>";
+    "<small>Every 5 finished Tyde Battle, Friendly or Wager battles (wins or losses) earn a free vault. Training Grounds doesn't count.</small></span>";
 }
 (function () {
   const _rb = renderBMode; renderBMode = function () { const r = _rb.apply(this, arguments); brPaint(); return r; };
@@ -12880,7 +12960,7 @@ brPaint = async function () {
   const s = await brLoad(); if (!s) { p.classList.add("hidden"); return; }
   p.classList.remove("hidden");
   p.innerHTML = '<span class="brpi" aria-hidden="true">&#127873;</span><span class="brpt"><b>Battle Reward</b><span class="brln"><strong>' + s.progress + " / " + s.of + "</strong> fights completed " + brPips(s.progress, s.of) + "</span>" +
-    "<small>" + brNext(s.progress, s.of) + " Tyde Trials, Friendly and Wager battles count, win or lose. Training Grounds doesn't.</small></span>";
+    "<small>" + brNext(s.progress, s.of) + " Tyde Battle, Friendly and Wager battles count, win or lose. Training Grounds doesn't.</small></span>";
 };
 
 /* ---------- controller: every battle screen works without the mouse ---------- */
@@ -13016,21 +13096,22 @@ function v26StopAll() {
 (function () {
   // your punches, jumps and Ultimates (keyboard, touch, controller and AUTO all come through here): only when the game accepted them
   const _fx = fightAct; fightAct = function (kind) {
-    const t0 = performance.now(), run = ARENA, jt0 = run ? run.jt : 0;
+    const t0 = performance.now(), run = ARENA, jt0 = run ? run.jt : 0, cd0 = run ? run.cd : 0;
     const r = _fx.apply(this, arguments);
     if (run && ARENA === run) {
       if (kind === "jump" && jt0 <= 0 && run.jt >= 0.49) v26Play("jump", 0, t0);
+
     }
     return r;
   };
-  // Huss (Update 26 follow-up): an extra on top of the normal punch and hit sounds, on a punch that LANDS (a hit or a critical, either
-  // fighter, any input or AUTO), each with its own 50% chance. Never on a miss, a dodge, a block or an Ultimate; never over a hero's quip.
+  // Huss (Update 28.1, Tyler's rule): 1 in 4 (25%) of YOUR punches that land (a hit or a critical, any input or AUTO). Never on a miss,
+  // a dodge, a block, a jump, walking or standing still, never for the opponent's punches, never over a hero's quip.
   const _fl = fightLanded; fightLanded = function (run, e) {
     const t0 = performance.now(), r = _fl.apply(this, arguments);
-    if (run && e && e.t === "attack" && (e.r === "hit" || e.r === "crit") && (e.a === 0 || e.a === 1) && ARENA === run) {
+    if (run && e && e.t === "attack" && (e.r === "hit" || e.r === "crit") && e.a === 0 && ARENA === run && !run.over) {
       const talking = typeof VOX !== "undefined" && VOX.cur && typeof AC !== "undefined" && AC && AC.currentTime < VOX.cur.end;
       const roll = V26.rnd ? V26.rnd() : Math.random(); V26.rolls = (V26.rolls || 0) + 1;
-      if (roll < 0.5 && !talking) { if (v26Play("huss", e.a, t0)) V26.husses = (V26.husses || 0) + 1; }
+      if (roll < 0.25 && !talking) { if (v26Play("huss", 0, t0)) V26.husses = (V26.husses || 0) + 1; }
     }
     return r;
   };
@@ -13172,7 +13253,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612210148";
+const TYD_BUILD = "202612210333";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -13821,7 +13902,7 @@ function freeVaultGo() {
 
 /* =====================================================================================
    NEW-PLAYER JOURNEY (master prompt): Create account -> free vault -> open it -> free hero -> your hero's page -> learn the moves
-   (Training Grounds) -> first real battle (Tyde Trials: results, XP, level bar) -> My Vault -> optional tour.
+   (Training Grounds) -> first real battle (Tyde Battle: results, XP, level bar) -> My Vault -> optional tour.
    Every step is saved on the server (onboarding_set), so a refresh or another device carries on from the same step. The rewards
    come from the same server functions as before (claim_signup_vault, claim_starter_hero): each gives once per account, so going
    through a step again never gives anything twice. Existing players who finished setup never see any of this.
@@ -13850,7 +13931,7 @@ const ONB_OLD = { start: "vault", tour: "done", link_later: "hero" };
     if (step === "firstfight") { ONB.active = true; ONB.step = step;
       await heroLoad(); const u = myHero(HTRAIN.uh) || MYH[0]; if (!u) return onbNext("firstfight");
       setActiveHero(u.id); HTRAIN.uh = u.id; BMODE = "train"; BHOME = false; openBattle(true, true);
-      toast("\u2694\uFE0F Your first real battle: Tyde Trials. Win or lose, your hero earns XP.");
+      toast("\u2694\uFE0F Your first real battle: Tyde Battle. Win or lose, your hero earns XP.");
       await vSleep(900); if (!ARENA) startTraining(); return; }
     if (step === "myvault") { ONB.active = true; ONB.step = step;
       try { if (ARENA) await closeArena(); } catch (e) {}
@@ -14045,9 +14126,47 @@ function autoWagerNote(run) {
   const _ar = arenaReady; arenaReady = function (run) { const r = _ar.apply(this, arguments); if (run && run.auto) autoWagerNote(run); return r; };
 })();
 
-/* ---------- a TRUE pause for Training Grounds, Tyde Trials and the tutorial fights (never Friendly or Wager) ----------
+/* ---------- a TRUE pause for Training Grounds, Tyde Battle and the tutorial fights (never Friendly or Wager) ----------
    The fight clock already stops (logic, AI, cooldowns, stamina, shield, Ultimate, countdown, effects all run on it).
    This also freezes the 3D animation, the beach video, the music and every other sound, and resumes them where they were. */
+/* ---------- Update 28.1: sound on iPhone ----------
+   Root causes found: (1) a paused fight suspended the AudioContext and Update 28 kept it suspended; iPhones often don't come back from
+   that, and the music (played through it) then stuttered or stopped; (2) when the music player stopped, every tap restarted the song
+   from the beginning (the "stuck repeating" loop); (3) sound that wasn't unlocked by a tap stayed silent until the page was hidden and
+   shown again. Now: the sound is unlocked inside the first tap (and woken by any tap), pausing only mutes, the song carries on from
+   where it was, and hiding the page quiets everything and brings it back once when you return. */
+let AHUSH = 0;
+function audHush(on) { AHUSH = on ? 1 : 0; if (!ABUS) return; try { const t = ABUS.c.currentTime; ABUS.master.gain.cancelScheduledValues(t); ABUS.master.gain.setValueAtTime(on ? 0 : (AUD.on ? 1 : 0), t); } catch (e) {} }
+(function () { const _g = audGains; audGains = function () { const r = _g.apply(this, arguments); if (AHUSH && ABUS) try { ABUS.master.gain.setValueAtTime(0, ABUS.c.currentTime); } catch (e) {} return r; }; })();
+(function () {
+  const kick = () => {                                                                     // every tap until the sound is really running: the classic iPhone unlock (a silent sample inside the tap)
+    try { if (AC && AC.state === "running") return; const c = ac(); if (!c) return; if (c.state !== "running") c.resume().catch(() => {});
+      const b = c.createBuffer(1, 1, c.sampleRate), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) {}
+  };
+  ["pointerdown", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, kick, { capture: true, passive: true }));
+  // the page hidden (another tab or app, a locked phone): quiet; back: sound and the song return once (never a second copy)
+  document.addEventListener("visibilitychange", () => {
+    const run = ARENA, live = run && run.id && !run.over && $("arena").classList.contains("open");
+    if (document.hidden) { if (live) { audHush(true); const m = FMUSIC.a; if (m && !m.paused) { try { m.pause(); } catch (e) {} run.bgMus = true; } } return; }
+    if (!(run && run.pz28)) audHush(false);
+    try { if (AC && AC.state !== "running" && AC.state !== "closed") AC.resume().catch(() => {}); } catch (e) {}
+    if (live && run.bgMus && !run.pz28 && AUD.on) { run.bgMus = false; const m = FMUSIC.a; if (m && m.paused) { const p = m.play(); if (p && p.catch) p.catch(() => {}); } }
+  });
+  // a stopped song comes back from where it was (only a brand-new fight starts it from the top), at most once a second
+  let lastTry = 0;
+  const _mr = musicResume; musicResume = function () {
+    const m = FMUSIC.a, run = ARENA; if (!m || !run || run.over || run.pz28 || document.hidden) return _mr.apply(this, arguments);
+    if (!m.paused) return; const n = performance.now(); if (n - lastTry < 1000) return; lastTry = n;
+    if (m.currentTime > 0.2 && m._fight === run.id) { if (AMUTE || FMUSIC.bad || FMUSIC.fade) return; const p = m.play(); if (p && p.catch) p.catch(() => {}); return; }
+    return _mr.apply(this, arguments);
+  };
+  const _ms = musicStart; musicStart = function () { const r = _ms.apply(this, arguments); if (FMUSIC.a && ARENA) FMUSIC.a._fight = ARENA.id; return r; };
+  // cached noise for footsteps and thumps (was a fresh buffer for every single step)
+  const NB = new Map(); const _nb = noiseBuf; noiseBuf = function (c, secs) { const k = secs; let L = NB.get(c); if (!L) { L = {}; NB.set(c, L); } const a = L[k] = L[k] || [];
+    if (a.length < 4) { const b = _nb(c, secs); a.push(b); return b; } return a[(a.i = ((a.i || 0) + 1) % 4)]; };
+  // a new fight: nothing left over from the last one
+  const _of = openFight; openFight = function () { audHush(false); const A = $("arena"); if (A) A.style.setProperty("--wcy", "0px"); return _of.apply(this, arguments); };
+})();
 function pz28Freeze(run) {
   if (!run || run.pvp || run.pz28) return;
   const v = $("abg"), m = FMUSIC.a;
@@ -14055,7 +14174,7 @@ function pz28Freeze(run) {
   if (run.v) run.v.timeScale = 0;
   if (v && !v.paused) try { v.pause(); } catch (e) {}
   if (m && !m.paused) try { m.pause(); } catch (e) {}
-  try { if (AC && AC.state === "running") AC.suspend(); } catch (e) {}                     // waves, gulls, effects, announcer: held exactly where they were
+  audHush(true);                                                                            // 28.1: everything else goes quiet (no AudioContext.suspend: iPhones don't always come back from it)
   $("arena").classList.add("pz28");
 }
 function pz28Thaw(run) {
@@ -14063,10 +14182,10 @@ function pz28Thaw(run) {
   if (run.v) run.v.timeScale = s.ts;
   const v = $("abg"), m = FMUSIC.a;
   if (s.vid && v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-  try { if (AC && AC.state === "suspended") AC.resume(); } catch (e) {}
+  audHush(false);
   if (s.mus && m && AUD.on && !run.over) { m.volume = FMUSIC.vol; const p = m.play(); if (p && p.catch) p.catch(() => {}); }   // carries on from the same spot
   $("arena").classList.remove("pz28");
-  if (!run.practice && run.id && sb && !run.guest) sb.rpc("fight_hold", { p_id: run.id }).then(() => {}, () => {});   // Tyde Trials: no jump forward on the server either
+  if (!run.practice && run.id && sb && !run.guest) sb.rpc("fight_hold", { p_id: run.id }).then(() => {}, () => {});   // Tyde Battle: no jump forward on the server either
 }
 (function () {
   const _pt = pauseToggle; pauseToggle = function (on) {
@@ -14075,7 +14194,7 @@ function pz28Thaw(run) {
     if (FMUSIC.a && run && !run.pvp && PZ.open) FMUSIC.a.volume = FMUSIC.vol;              // (the old version only turned the music down)
     return r;
   };
-  const _ca = closeArena; closeArena = function () { const run = ARENA; if (run && run.pz28) { run.pz28 = null; $("arena").classList.remove("pz28"); try { if (AC && AC.state === "suspended") AC.resume(); } catch (e) {} } return _ca.apply(this, arguments); };
+  const _ca = closeArena; closeArena = function () { const run = ARENA; if (run && run.pz28) { run.pz28 = null; $("arena").classList.remove("pz28"); } audHush(false); return _ca.apply(this, arguments); };
 })();
 // no sound samples while paused (they would wait and play on resume)
 (function () { const _t = audTaste; audTaste = function (k) { if (ARENA && ARENA.pz28) return; return _t.apply(this, arguments); }; })();
@@ -14226,7 +14345,7 @@ function gtSteps(run) {
     if (run.stop || ARENA !== run || s.done) { if (box && s.done) box.className = "tutbox"; return; }
     const now = performance.now(), dt = (now - s.last) / 1000; s.last = now;
     if (run.live && !s.wait && !fightPaused(run)) {
-      if (!s.shown) { s.shown = true; paint(); }
+      if (!s.shown || s.mode !== FIN.mode) { s.shown = true; s.mode = FIN.mode; paint(); }
       const st = GT_STEPS[s.i]; if (st.ult && !s.ultOn) { s.ultOn = true; run.pr.ul[0] = 0; run.ul[0] = 0; }
       s.blk = run.blk ? s.blk + dt : 0;
       if (st.ok(run, s)) { s.wait = true; try { heroSound("up"); } catch (e) {} paint(true);
@@ -14264,7 +14383,7 @@ function gtXP() {
   const w = document.querySelector(".xpwrap:last-of-type"), c = w && w.querySelector(".xpcard"); if (!c) return gtTour("vault");
   c.classList.add("g28xp"); c.insertAdjacentHTML("afterbegin", '<div class="g28tag">Tutorial example</div>');
   c.querySelector(".xpbtns").insertAdjacentHTML("beforebegin", '<div class="g28xpnote"><b>Every battle earns your hero XP!</b> Level up your heroes by fighting and progressing through battles.' +
-    '<small>XP comes from Tyde Trials, Friendly Battles and Wager Battles. Training Grounds is practice: no XP. This XP was an example and isn\u2019t saved.</small></div>');
+    '<small>XP comes from Tyde Battle, Friendly Battles and Wager Battles. Training Grounds is practice: no XP. This XP was an example and isn\u2019t saved.</small></div>');
   c.querySelectorAll("#xpspend, #xpasc").forEach(x => x.remove());
   const go = c.querySelector("#xpgo"); go.textContent = "Continue"; const old = go.onclick; go.onclick = () => { old && old(); setTimeout(() => gtTour("vault"), 260); };
 }
@@ -14307,7 +14426,7 @@ async function gtTour(step) {
     gtCleanVault(); goHome(true); window.scrollTo(0, 0);
     const d = $("ddbattle") && $("ddbattle").closest(".ndrop");
     return spotOn(() => { const m = d && d.querySelector(".ddmenu"); return m && m.getBoundingClientRect().height > 4 ? m : d; }, { tag: "Step 8 of 10", title: "Battles", block: true, pad: 6, noScroll: true, keep: d,
-      text: "Four ways to fight:", extra: '<ul class="g28list"><li><b>Training Grounds:</b> practice with your heroes and learn their abilities.</li><li><b>Tyde Trials:</b> battle computer-controlled opponents and progress your heroes.</li>' +
+      text: "Four ways to fight:", extra: '<ul class="g28list"><li><b>Training Grounds:</b> practice with your heroes and learn their abilities.</li><li><b>Tyde Battle:</b> battle computer-controlled opponents and progress your heroes.</li>' +
         '<li><b>Friendly Battle:</b> challenge other players without wagering.</li><li><b>Wager Battle:</b> compete against other players with something at stake.</li></ul>', next: "Next", onNext: () => { if (d) d.classList.remove("open"); gtTour("shop"); } });
   }
   if (step === "shop") {
@@ -14358,9 +14477,12 @@ async function gtRecover() {                                                    
 /* ---------- My Vault: the recurring Free Vault takes the place of Get Vaults (buy more in Shop -> Buy Vaults) ---------- */
 function vfreePaint() {
   const b = $("vofree"); if (!b) return; const st = typeof gateStatus === "function" ? gateStatus() : null; if (!st) return;
-  const ready = st.act === "claim" || st.act === "daily", open = st.act === "open";
-  const big = ready ? "FREE VAULT" : open ? "FREE VAULT" : "Free Vault", small = ready ? "Ready to claim!" : open ? "Claimed: open it now" : (st.t || "Next free vault soon").replace(/^Next free vault in /, "Next in ");
-  b.classList.toggle("ready", ready || open); b.classList.toggle("wait", !(ready || open)); b.disabled = false;
+  // Update 28.1: the button is about the FREE vault only: gold when one is ready to claim, otherwise a live countdown to the next one
+  // (the same clock as the rest of the site: FV.nextAt from the server, or the 8-hour timer for older vault pages)
+  const fv = typeof FV !== "undefined" ? FV : null, ready = (fv && fv.ready > 0) || st.act === "daily";
+  let left = null; if (!ready) { if (fv && fv.nextAt) left = fv.nextAt - Date.now(); else if (typeof LAST_CLAIM !== "undefined" && LAST_CLAIM) left = LAST_CLAIM + FREE_MS - Date.now(); }
+  const big = ready ? "FREE VAULT" : "Free Vault", small = ready ? "Ready to claim!" : left != null ? "Next in " + countdown(Math.max(0, left)) : "Every 8 hours";
+  b.classList.toggle("ready", !!ready); b.classList.toggle("wait", !ready); b.disabled = false;
   const bb = b.querySelector("b"), ss = b.querySelector("small"); if (bb && bb.textContent !== big) bb.textContent = big; if (ss && ss.textContent !== small) ss.textContent = small;
   b.setAttribute("aria-label", big + ": " + small);
 }
@@ -14405,6 +14527,96 @@ function tradeLockPopup(err) {
   $("tlok").onclick = close; w.addEventListener("click", e => { if (e.target === w) close(); }); setTimeout(() => { try { $("tlok").focus(); } catch (e) {} }, 50);
   return true;
 }
+
+/* ---------- Update 28.1: Tyde Battle puts Find a match first (the rules and explanations stay, under it) ---------- */
+(function () {
+  const _rb = renderBMode; renderBMode = function () { const r = _rb.apply(this, arguments);
+    try { const box = $("bminfo"); if (box && BMODE === "train" && !BHOME) { const go = box.querySelector(":scope > .ttgo"), h3 = box.querySelector(":scope > h3"); if (go && h3 && h3.nextElementSibling !== go) h3.after(go); } } catch (e) {}
+    return r; };
+})();
+/* ---------- Update 28.1: measure each hero's moves once, right after the models load (a little at a time), not mid-fight ---------- */
+(function () {
+  const _ff = fightFrame; fightFrame = function (run) {
+    if (run && run.v && !run.warm && run.act && run.act[0] && run.act[1]) { run.warm = true; const jobs = [];
+      for (const a of run.act) { jobs.push(() => H3D.gait(a)); for (const n of ["idle", "walk", "block", "hit", "ko", "victory"]) jobs.push(() => H3D.lift(a.A, n)); }
+      const step = () => { if (run.stop || ARENA !== run) return; const t = performance.now(); while (jobs.length && performance.now() - t < 6) { try { jobs.shift()(); } catch (e) {} } if (jobs.length) setTimeout(step, 30); };
+      setTimeout(step, 50); }
+    return _ff.apply(this, arguments);
+  };
+})();
+/* ---------- Update 28.1: while a battle is on screen, the page behind it rests ----------
+   The homepage, vault and hero pages kept animating, drawing their 3D heroes and repainting under the battle. Now they are hidden
+   from the browser (no layout, no painting, no animations, no 3D drawing) until the battle closes; only the battle and its sound run. */
+(function () {
+  const A = $("arena"); if (!A) return;
+  const sync = () => { const on = A.classList.contains("open"); if (on === ARENA_ON) return; ARENA_ON = on; document.documentElement.classList.toggle("inarena", on); };
+  new MutationObserver(sync).observe(A, { attributes: true, attributeFilter: ["class"] }); sync();
+  const _vp = vfreePaint; vfreePaint = function () { if (ARENA_ON || document.hidden) return; return _vp.apply(this, arguments); };
+})();
+/* ---------- Update 28.1: the battle Menu answers every tap on iPhone ----------
+   ROOT CAUSE (confirmed in code and by counting): every touch on the battle screen switches the controls to "touch" mode, which
+   repainted the AUTO button, which rebuilt the whole Menu (3 rebuilds per tap). iPhone Safari drops a tap when the button under the
+   finger is replaced between touch-down and touch-up, so the buttons lit up but did nothing. Now the Menu is only rebuilt when
+   something in it really changed (the page, AUTO, the sound settings, the tutorial note). */
+(function () {
+  let last = "";
+  const key = () => { const run = ARENA; return [PZ.view, !!(run && run.auto), !!(run && run.pvp), !!(run && run.tut && !run.tut.done), run && typeof autoAllowed === "function" ? autoAllowed(run) : "", JSON.stringify(AUD), AMUTE, ANN && ANN.mute].join("|"); };
+  const _pp = pausePaint; pausePaint = function () {
+    const p = $("apause"), k = key();
+    if (p && p.firstElementChild && k === last && PZ.open) { pauseFocus(); return; }
+    last = k; return _pp.apply(this, arguments);
+  };
+  const _pt = pauseToggle; pauseToggle = function (on) { if (on) last = ""; return _pt.apply(this, arguments); };   // opening always draws it fresh
+})();
+/* ---------- Update 28.1: the intro's names never cover the Menu button (short landscape phones) ---------- */
+(function () {
+  const ov = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+  const fixVs = () => { const v = $("avsi"), m = $("amenu"); if (!v || !m || !m.offsetHeight) return; v.style.marginTop = "";
+    const vr = [...v.querySelectorAll("b, .vs, span")].map(e => e.getBoundingClientRect()).filter(r => r.width), mr = m.getBoundingClientRect();
+    if (vr.some(r => ov(r, mr))) { const top = Math.min(...vr.map(r => r.top)); v.style.marginTop = Math.ceil(mr.bottom + 8 - top) + "px"; } };
+  const _fc = fightCount; fightCount = function () { fixVs(); return _fc.apply(this, arguments); };
+  const _ic = introCard; introCard = function () { const r = _ic.apply(this, arguments); requestAnimationFrame(fixVs); setTimeout(fixVs, 120); return r; };
+  addEventListener("resize", () => setTimeout(fixVs, 60), { passive: true });
+})();
+/* ---------- Update 28.1: phones held upright: a big ULTIMATE READY tag just above the joystick ---------- */
+(function () { const A = $("arena"); if (A && !A.querySelector(".ault28")) { const t = document.createElement("div"); t.className = "ault28"; t.setAttribute("aria-hidden", "true"); t.innerHTML = "&#11088; ULTIMATE READY"; A.appendChild(t); } })();
+/* ---------- Update 28.1: controllers ----------
+   Every part of the site takes "the first controller in the list". Some controllers (GameSir and other dual-mode pads) and some
+   systems list an idle or phantom device first, so the real one was never read. Now the list is ordered: the controller you
+   used most recently comes first (a standard layout before an unknown one), so whichever pad you press is the one that works.
+   Plugging in, unplugging and re-plugging are picked up on the next press. */
+(function () {
+  if (!navigator.getGamepads || navigator.__tyd28) return; navigator.__tyd28 = true;
+  const orig = navigator.getGamepads.bind(navigator);
+  const pressed = g => g.buttons && g.buttons.some(b => b && (b.pressed || b.value > 0.5)) || (g.axes && g.axes.some(a => Math.abs(a) > 0.5));
+  let lastId = null;
+  const order = () => { let L; try { L = [...orig()]; } catch (e) { return []; }
+    const live = L.filter(g => g && g.connected && g.buttons && g.buttons.length);
+    const act = live.find(pressed); if (act) lastId = act.id + "#" + act.index;
+    live.sort((a, b) => ((b.id + "#" + b.index) === lastId) - ((a.id + "#" + a.index) === lastId) || (b.mapping === "standard") - (a.mapping === "standard") || (b.timestamp || 0) - (a.timestamp || 0));
+    return live; };
+  try { Object.defineProperty(navigator, "getGamepads", { configurable: true, writable: true, value: order }); } catch (e) { try { navigator.getGamepads = order; } catch (x) {} }
+  addEventListener("gamepaddisconnected", () => { lastId = null; });
+})();
+/* the new-player tutorial's cards work with a controller: D-pad / stick to move, A (Cross) to press, the highlighted spot included */
+(function () {
+  const _sc = padNavScope; padNavScope = function () { const g = $("g28"); if (g && SPOT.on && !PZ.open) { const card = g.querySelector(".g28card");
+      // the main choice is already picked, so A always does the obvious next thing (D-pad moves to the others)
+      const cur = document.querySelector(".padfocus"); if (!cur || !(card.contains(cur) || cur === SPOT.el)) { if (cur) cur.classList.remove("padfocus"); const p = card.querySelector(".g28next") || (SPOT.o && SPOT.o.onClick && SPOT.el) || card.querySelector("button"); if (p) p.classList.add("padfocus"); }
+      return card; } return _sc.apply(this, arguments); };
+  const _pi = padItems; padItems = function (scope) { const L = _pi.apply(this, arguments); if (scope && scope.classList && scope.classList.contains("g28card") && SPOT.o && SPOT.o.onClick && SPOT.el) L.unshift(SPOT.el); return L; };
+})();
+/* ---------- Update 28.1: AUTO stays on from one fight to the next until you switch it off ----------
+   (It used to reset at every new fight.) Remembered for this visit; the tutorial fights never use it, and in Wager it still never shields. */
+let AUTO_PREF = false;
+try { AUTO_PREF = sessionStorage.getItem("tyd_auto") === "1"; } catch (e) {}
+(function () {
+  const save = v => { AUTO_PREF = !!v; try { sessionStorage.setItem("tyd_auto", v ? "1" : "0"); } catch (e) {} };
+  const _at = autoToggle; autoToggle = function (force) { const run = ARENA, was = !!(run && run.auto); const r = _at.apply(this, arguments);
+    if (run && ARENA === run && !run.over && !run.tut && !run.guest && !!run.auto !== was) save(run.auto); return r; };
+  const _of = openFight; openFight = function () { const r = _of.apply(this, arguments); const run = ARENA;
+    if (run && AUTO_PREF && !run.tut && !run.guest) setTimeout(() => { try { if (ARENA === run && !run.over && !run.auto && !run.tut && !run.guest && !(run.practice && typeof TUT !== "undefined" && TUT.done === false) && autoAllowed(run)) _at(true); } catch (e) {} }, 60); return r; };
+})();
 
 </script>
 </body>
