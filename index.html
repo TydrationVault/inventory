@@ -3105,6 +3105,55 @@ html.padcursor, html.padcursor * { cursor: none !important; }
 .arena .abar.r .aultrdy { left: 50%; right: auto; margin: 0; }
 @media (max-aspect-ratio: 3/4) { .arena .abar .aultrdy { font-size: 9.5px; padding: 1px 7px; letter-spacing: .05em; } }
 
+/* ===== Update 27: Hero Shop redesign ===== */
+#heroes.hs27 .hwallet { display: none; }                                   /* one balance: the sticky bar below */
+.hs27 .hswal { justify-content: space-between; }
+.hs27 .hswq { margin-left: auto; background: none; border: 1px solid rgba(255, 255, 255, .22); color: var(--text); border-radius: 999px; padding: 6px 12px; font: 700 12px Inter, sans-serif; cursor: pointer; min-height: 32px; }
+.hs27 .hswq:hover, .hs27 .hswq:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+.hs27help { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; align-items: start; }
+.hs27help > details { margin: 0 !important; }
+.hs27bar { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+.hs27bar .hsq { flex: 1 1 auto; margin: 0 !important; min-width: 0; }
+.hs27bar select#hsort { flex: none; margin: 0; background: rgba(0, 0, 0, .3); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; min-height: 44px; font: 600 13px Inter, sans-serif; }
+.hs27chips { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; margin-bottom: 10px !important; scroll-snap-type: x proximity; }
+.hs27chips::-webkit-scrollbar { display: none; }
+.hs27chips .hchip { flex: none; scroll-snap-align: start; white-space: nowrap; }
+.hs27chips .hs27hide { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin-left: auto; }
+.hs27chips .hs27hide input { accent-color: var(--gold); margin: 0; }
+.hs27spot { margin: 0 0 16px; padding: 12px 12px 10px; border-radius: 18px; background: linear-gradient(135deg, rgba(255, 210, 74, .14), rgba(255, 210, 74, .03)); border: 1px solid rgba(255, 210, 74, .35); }
+.hs27spot h3 { margin: 0 0 10px; font: 800 15px Inter, sans-serif; color: #ffe08a; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.hs27spot h3 small { font-weight: 600; font-size: 12px; color: var(--muted); }
+.hs27row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.hs27row::-webkit-scrollbar { display: none; }
+.hs27mini { flex: none; width: 128px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px 10px; border-radius: 14px; cursor: pointer;
+  background: rgba(8, 14, 38, .65); border: 1px solid rgba(255, 255, 255, .14); color: var(--text); font: 600 12px Inter, sans-serif; }
+.hs27mini .hart { width: 84px; --hs: 84px; }
+.hs27mini b { font-size: 12.5px; line-height: 1.2; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hs27mini .hs27p { font-weight: 800; color: #9fe0ff; }
+.hs27mini.can { border-color: rgba(255, 210, 74, .7); box-shadow: 0 0 14px rgba(255, 196, 60, .3); }
+.hs27mini:hover, .hs27mini:focus-visible { transform: translateY(-2px); border-color: var(--gold); outline: none; }
+.hs27 .hcard.can { border-color: rgba(255, 210, 74, .75) !important; box-shadow: 0 0 0 1px rgba(255, 210, 74, .35), 0 8px 26px rgba(255, 190, 50, .18); }
+.hs27 .hcard.cant .hbuy { filter: saturate(.6); }
+.hs27 .hcard .hbuy { margin-top: auto; width: 100%; min-height: 44px; }
+.hs27can { position: absolute; top: 12px; left: 50%; translate: -50% 0; padding: 2px 9px; border-radius: 999px; background: #ffd24a; color: #1a1300; font: 800 10.5px Inter, sans-serif; letter-spacing: .04em; pointer-events: none; z-index: 3; }
+.hs27 .hcard:has(.hsig) .hs27can { top: 38px; }
+.hs27 .hband { padding: 8px 14px; gap: 4px 14px; }
+#heroes.hs27 #hbody .hgrid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.hs27 .hcard .hart { width: 56%; --hs: 120px; }
+@media (max-width: 640px) {
+  #heroes.hs27 #hbody .hgrid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .hs27help { grid-template-columns: 1fr; gap: 8px; }
+  .hs27 .hswal { padding: 8px 12px; }
+  .hs27 .hswq { padding: 5px 10px; font-size: 11.5px; }
+  .hs27 .hcard { padding: 10px 8px 10px; gap: 4px; }
+  .hs27 .hcard .hart { width: 52%; --hs: 92px; }
+  .hs27 .hcard h4 { font-size: 14px; margin: 2px 0 0; }
+  .hs27 .hband { font-size: 12px; }
+  .hs27 .hband h3 { font-size: 16px; }
+  .hs27mini { width: 112px; }
+  .hs27mini .hart { width: 72px; --hs: 72px; }
+}
+
 </style>
 </head>
 <body>
@@ -12948,7 +12997,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612202342";
+const TYD_BUILD = "202612210017";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -13541,7 +13590,7 @@ function freeVaultGo() {
    look the same as before (Message, Trade, Battle). */
 (function () {
   const _ro = renderOwner; renderOwner = function (p) {
-    const r = _ro.apply(this, arguments), R = $("result"), mine = !!(ME && p && (p.held || (ME.tiktok_key && typeof vaultKey === "function" && vaultKey(p) === ME.tiktok_key) || (typeof acctIsMine === "function" && acctIsMine(p) === true)));
+    const r = _ro.apply(this, arguments), R = $("result"), mine = !!(ME && p && (p.held || (ME.tiktok_key && typeof vaultKey === "function" && vaultKey(p) === ME.tiktok_key) || (typeof acctIsMine === "function" && acctIsMine(p) === true) || (p.empty && !p.key && p.name === (ME.tiktok_name || ME.username))));
     R.classList.toggle("mine26", mine); const old = $("vctx"); if (old && !mine) old.remove(); if (!mine) return r;
     let box = $("vowner"); if (!box) { box = document.createElement("div"); box.id = "vowner"; R.querySelector(".head").after(box); }
     box.className = "v26acts";
@@ -13576,7 +13625,7 @@ function freeVaultGo() {
   }
   // the two numbers, side by side, and the collection heading
   const _ve = vaultExtras; vaultExtras = function (p) {
-    const r = _ve.apply(this, arguments); const mine = !!(ME && p && (p.held || (ME.tiktok_key && typeof vaultKey === "function" && vaultKey(p) === ME.tiktok_key) || (typeof acctIsMine === "function" && acctIsMine(p) === true))); if (!mine || !$("vvalue")) return r;
+    const r = _ve.apply(this, arguments); const mine = !!(ME && p && (p.held || (ME.tiktok_key && typeof vaultKey === "function" && vaultKey(p) === ME.tiktok_key) || (typeof acctIsMine === "function" && acctIsMine(p) === true) || (p.empty && !p.key && p.name === (ME.tiktok_name || ME.username)))); if (!mine || !$("vvalue")) return r;
     const { total } = statsOf(p);
     $("vvalue").innerHTML = '<span class="vbal"><small>Inventory Value</small><b>&#128142; ' + fmt(total) + '</b><em>if you sold your prizes</em></span><span class="vbal sp"><small>Available Tydraters</small><b>&#128167; <span id="vspend">' + hNum(typeof HWAL !== "undefined" ? HWAL : 0) + "</span></b><em>yours to spend now</em></span>";
     if (typeof heroLoad === "function") heroLoad().then(() => { const s = $("vspend"); if (s) s.textContent = hNum(HWAL); }).catch(() => {});
@@ -13673,6 +13722,49 @@ async function onbVaultCoach() {
   const end = () => { lit(); c.remove(); onbNext("myvault"); };
   show();
 }
+
+/* =====================================================================================
+   UPDATE 27: the Hero Shop redesign (prices, odds, rewards and the purchase itself are unchanged)
+   - one balance bar (the duplicate wallet pill is hidden on the shop) with the "How do I get Tydraters?" help
+   - one compact toolbar: search + sort, rarity chips on one row (swipe on phones), "Hide mine" as a chip
+   - the two info folds side by side (stacked on phones)
+   - a Signature heroes spotlight (Winston, Bruce, Poseidon forms you don't own yet), cheapest first
+   - compact cards with the price button at the bottom; affordable heroes glow gold
+   ===================================================================================== */
+(function () {
+  const _rs = renderShop;
+  renderShop = function () {
+    const r = _rs.apply(this, arguments), b = $("hbody"), f = b && b.querySelector(".hfilters"); if (!f) return r;
+    $("heroes").classList.add("hs27");
+    // 1. balance bar: one wallet, with the help button the pill used to carry
+    const w = b.querySelector(".hswal");
+    if (w && !w.querySelector(".hswq")) { const q = document.createElement("button"); q.type = "button"; q.className = "hswq"; q.textContent = "How do I get Tydraters?";
+      q.onclick = () => { const o = $("hwq"); if (o) o.click(); }; w.appendChild(q); }
+    // 2. the two folds side by side
+    const g1 = b.querySelector(".hgetinfo"), g2 = b.querySelector(".hguide");
+    if (g1 && g2 && !g1.parentElement.classList.contains("hs27help")) { const box = document.createElement("div"); box.className = "hs27help"; g1.before(box); box.append(g1, g2); }
+    // 3. toolbar: search + sort on top, chips (with Hide mine) underneath
+    const s = f.querySelector(".hsq"), sel = f.querySelector("#hsort"), hide = f.querySelector("#hhide");
+    const bar = document.createElement("div"); bar.className = "hs27bar"; if (s) bar.append(s); if (sel) bar.append(sel); f.before(bar);
+    f.classList.add("hs27chips");
+    if (hide) { const lab = hide.closest("label"); if (lab) { lab.classList.add("hchip", "hs27hide"); if (hide.checked) lab.classList.add("on"); hide.addEventListener("change", () => lab.classList.toggle("on", hide.checked)); } }
+    const on = f.querySelector(".hchip.on"); if (on && on.scrollIntoView && f.scrollWidth > f.clientWidth) f.scrollLeft = Math.max(0, on.offsetLeft - 16);
+    // 4. Signature spotlight (only on the full, unfiltered list)
+    if (HFILT === "all" && !HHIDE && !(HSQ.q || "").trim()) {
+      const sig = HEROES.filter(h => h.signature && !ownsHero(h.id)).sort((x, y) => heroPrice(x).p - heroPrice(y).p).slice(0, 8);
+      if (sig.length) { const sp = document.createElement("section"); sp.className = "hs27spot"; sp.setAttribute("aria-label", "Signature heroes");
+        sp.innerHTML = '<h3>&#11088; Signature heroes <small>the faces of Tydration</small></h3><div class="hs27row">' + sig.map(h => { const p = heroPrice(h).p, can = ME && p <= HWAL;
+          return '<button type="button" class="hs27mini r-' + h.rarity + (can ? " can" : "") + '" data-h="' + esc(h.id) + '">' + heroArt(h) + "<b>" + esc(h.name) + "</b>" + rarTag(h.rarity) +
+            '<span class="hs27p">&#128167; ' + hNum(p) + "</span></button>"; }).join("") + "</div>";
+        f.after(sp); sp.querySelectorAll(".hs27mini").forEach(m => m.onclick = () => { const h = HMAP[m.dataset.h]; if (h) shopPeek(h); }); }
+    }
+    // 5. cards: a "you can buy it" label on affordable heroes (the gold glow is in the CSS)
+    b.querySelectorAll(".hcard.can[data-h]").forEach(c => { if (!c.querySelector(".hs27can")) { const t = document.createElement("span"); t.className = "hs27can"; t.textContent = "You can buy"; c.appendChild(t); } });
+    return r;
+  };
+  // the shop look only on the shop tab
+  const _ht = heroTabs; heroTabs = function () { const r = _ht.apply(this, arguments); $("heroes").classList.toggle("hs27", HTAB === "shop"); return r; };
+})();
 
 </script>
 </body>
