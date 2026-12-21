@@ -3430,6 +3430,57 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
   #vacts button.vdis, #vacts button:disabled { filter: grayscale(1) brightness(.75); opacity: .6; cursor: default; box-shadow: none; }
   .slhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .slall284 { min-height: 40px; padding: 8px 16px; font-weight: 800; }
+  /* Update 28.5: the 3D picture reaches the top of the arena (nothing is cut off when a hero jumps); the beach video is placed by code */
+  .arena.is3d .a3d { top: 0; bottom: 19%; height: 81%; }
+  @media (max-aspect-ratio: 3/4) { .arena.is3d .a3d { top: 0; bottom: 20%; height: 80%; } }
+  .arena .abg { transform: none !important; }
+  .arena #fprints { transform: none !important; }
+  /* ===== Update 28.5: My Vault ===== */
+  /* compact Vault Items / Heroes switch */
+  #result.mine26 .vswitch { gap: 10px; margin: 8px auto 10px; }
+  #result.mine26 .vsw { display: grid; grid-template-columns: 46px auto; grid-template-rows: auto auto; justify-content: center; align-items: center; column-gap: 10px; row-gap: 0; padding: 10px 12px; border-radius: 16px; text-align: left; }
+  #result.mine26 .vsw .vsart { width: 46px; grid-row: 1 / 3; }
+  #result.mine26 .vsw b { align-self: end; } #result.mine26 .vsw small { align-self: start; }
+  #result.mine26 .vsw .vsafe { font-size: 26px; box-shadow: 0 0 0 2px rgba(246, 196, 83, .75); }
+  #result.mine26 .vsw .vsart .hart { --hs: 46px; }
+  #result.mine26 .vsw b { font-size: clamp(15px, 2vw, 19px); } #result.mine26 .vsw small { text-align: left; font-size: 12.5px; }
+  /* items view: the old small "Tick items" line and the Item Trade Up button up top give way to the big buttons above the items */
+  #result.mine26:not(.vh) #vctx { display: none; }
+  #result.mine26 .vtools { gap: 8px; }
+  #result.mine26 .tap-hint { display: none; }
+  .vact285 { margin: 12px auto 0; max-width: 1180px; }
+  .vact285 .va2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vact285 .vabig { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 10px 14px; border-radius: 16px; cursor: pointer;
+    font: 800 clamp(16px, 2.2vw, 19px) Inter, sans-serif; color: #fff; background: linear-gradient(180deg, rgba(40, 62, 120, .9), rgba(16, 28, 66, .95)); border: 2px solid rgba(246, 196, 83, .45); }
+  .vact285 .vabig span { font-size: 1.25em; line-height: 1; }
+  .vact285 .vabig:active { transform: scale(.98); }
+  .vact285 .vasel.on { background: linear-gradient(180deg, #ffe08a, #f6c453); color: #1a1405; border-color: transparent; }
+  .vact285 .vamode { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 8px 8px 8px 14px; border-radius: 14px;
+    background: rgba(246, 196, 83, .12); border: 1px dashed rgba(246, 196, 83, .6); color: #ffe7a3; font-size: 14px; }
+  .vact285 .vaall { flex: none; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; cursor: pointer; font: 800 15px Inter, sans-serif; color: #1a1405; background: linear-gradient(180deg, #ffe08a, #f6c453); }
+  #result.vselmode #grid .card { cursor: copy; }
+  #result.mine26 #grid { margin-top: 12px; }
+  /* phones: three items across, compact cards */
+  @media (max-width: 559px) {
+    #result #grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    #result #grid .card { padding: 8px 4px 7px; border-radius: 12px; }
+    #result #grid .card .art { width: 86%; margin-bottom: 4px; }
+    #result #grid .card .iname { font-size: 12.5px; overflow-wrap: anywhere; }
+    #result #grid .card .price { font-size: 10.5px; margin-top: 3px; line-height: 1.25; }
+    #result #grid .card .price small { font-size: 9.5px; }
+    #result #grid .card .qty { top: 5px; right: 5px; font-size: 11px; padding: 1px 6px; }
+    #result #grid.vsel .card .qty { right: auto; left: 5px; }
+    #result #grid.vsel .card .isel { top: 4px; right: 4px; width: 30px; height: 30px; }
+    #result #grid .card .iselq { font-size: 11px; }
+    .vact285 .vabig { min-height: 54px; font-size: 15.5px; gap: 7px; padding: 8px 8px; }
+  }
+  #result.mine26 .vsw .vsart { height: 46px; max-height: 46px; overflow: hidden; border-radius: 50%; }
+  #result.mine26 .vsw .vsart .hart, #result.mine26 .vsw .vsart .hart img { width: 46px !important; height: 46px !important; max-width: 46px; max-height: 46px; object-fit: contain; }
+  #result.mine26 .vsw .vsafe { width: 46px; height: 46px; }
+  #result.mine26 .vsw b { font: 900 clamp(15px, 2vw, 19px) Cinzel, serif; } #result.mine26 .vsw small { font-size: clamp(17px, 4.6vw, 20px) !important; white-space: nowrap; }   /* (28.1 rule: the count stays at least 17 px) */
+  #result.mine26 #filtnote { display: none; }
+  .vselbar .vsbclear { display: none; }   /* 28.5: Cancel leaves Selecting and clears the picks; Deselect all is above the items */
+  @media (max-width: 600px) { .vselbar .vsbbtns { grid-template-columns: 1fr 1fr auto; } .vselbar .vsbcancel { min-height: 42px; padding: 0 8px; } }
 
 /* ===== Update 28.2: interactive fight lessons ===== */
 .tl282 { position: absolute; z-index: 70; left: 50%; top: 120px; width: min(600px, calc(100% - 24px)); box-sizing: border-box; padding: 14px 18px 16px; border-radius: 18px;
@@ -7515,7 +7566,9 @@ const H3D = (() => {
       glc = document.createElement("canvas"); glc.width = glc.height = 4;
       gl = glc.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true }) || glc.getContext("experimental-webgl");
       if (!gl) throw new Error("no webgl");
-      glc.addEventListener("webglcontextlost", e => { e.preventDefault(); dead = true; gl = null; views.forEach(v => v.fail && v.fail()); });
+      glc.addEventListener("webglcontextlost", e => { e.preventDefault(); gl = null;   // Update 28.5: iPhones drop the 3D context under memory pressure; start a fresh one instead of
+        setTimeout(() => { if (gl) return; if ((H3D.lost = (H3D.lost || 0) + 1) > 4) { dead = true; views.forEach(v => v.fail && v.fail()); return; }   // falling back to flat pictures for good
+          if (!init()) { dead = true; views.forEach(v => v.fail && v.fail()); } else if (!raf && views.size) raf = requestAnimationFrame(frame); }, 200); });
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
       const pr = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p);
         if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
@@ -8912,7 +8965,7 @@ renderOwner = function (p) {
     const rows = (data || []).filter(r => HMAP[r.hero_id]).sort((a, b) => H_RAR.indexOf(HMAP[b.hero_id].rarity) - H_RAR.indexOf(HMAP[a.hero_id].rarity) || b.level - a.level);
     if (!rows.length) { empty(); return; }
     const top = HMAP[rows[0].hero_id];
-    $("vshart").innerHTML = heroArt(top); $("vshn").textContent = rows.length + " hero" + (rows.length === 1 ? "" : "es") + " \u00b7 best: " + top.name;
+    $("vshart").innerHTML = heroArt(top); $("vshn").textContent = rows.length + " hero" + (rows.length === 1 ? "" : "es");   // (28.5: short; the best hero is the picture)
     box.innerHTML = '<div class="vhgrid">' + rows.map(r => { const hh = HMAP[r.hero_id];
       return '<button type="button" class="vhcard r-' + hh.rarity + '" data-uh="' + r.id + '">' + heroArt(hh) + "<b>" + esc(hh.name) + '</b><span class="vhmeta">' + rarTag(hh.rarity) + " " + elTag(hh.element) + "</span><small>Level " + r.level + " &middot; " + r.wins + " wins</small></button>"; }).join("") + "</div>";
     box.querySelectorAll(".vhcard").forEach(b => b.onclick = () => { const r = rows.find(x => x.id === +b.dataset.uh); openHeroCard(r.id, !(ME && ME.id === r.user_id), r); });
@@ -9327,17 +9380,21 @@ function fightDraw(run, dt) {
       : w.x + (w.dx || 0) * run.camW; run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
   else { run.camW = FIXW; run.camX = 0; }
   let visW = run.camW;
-  if (run.cam) { const c = run.cam, asp = cv.clientWidth / Math.max(1, cv.clientHeight); c.spanW = run.camW; c.target[0] = run.camX;
-    if (!run.hudF || run.hudAt !== A.clientHeight) { const h = A.querySelector(".ahud"), r = cv.getBoundingClientRect(); run.hudAt = A.clientHeight; run.hudF = h && r.height ? Math.max(0, Math.min(0.6, (h.getBoundingClientRect().bottom - r.top) / r.height)) : 0.2; }
+  // Update 28.5: the 3D picture now reaches the very top of the arena (it used to start ~20% down, so a jumping hero's raised arm or head
+  // was cut off on computers). The heroes keep exactly the same size and place: the camera is worked out for the old picture area
+  // ("base", the lower part) and then simply shows more sky above it.
+  const fullH = Math.max(1, cv.clientHeight), baseH = a3dBaseH(), K = fullH / baseH;
+  if (run.cam) { const c = run.cam, asp = cv.clientWidth / baseH; c.spanW = run.camW; c.target[0] = run.camX;
+    if (!run.hudF || run.hudAt !== A.clientHeight + "x" + baseH) { const h = A.querySelector(".ahud"), r = cv.getBoundingClientRect(); run.hudAt = A.clientHeight + "x" + baseH; run.hudF = h && r.height ? Math.max(0, Math.min(0.6, (h.getBoundingClientRect().bottom - (r.bottom - baseH)) / baseH)) : 0.2; }
     // everything up to F_HEAD world units (head at the top of a jump, plus room) must sit below the health bars
-    let gpad = run.winCam && run.winCam.pad != null ? run.winCam.pad : asp > 1.3 && cv.clientHeight < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
-    if (port && !run.winCam) { if (run.ctlAt !== A.clientHeight + "x" + A.clientWidth) { run.ctlAt = A.clientHeight + "x" + A.clientWidth; run.ctlPad = portCtlPad(A, cv); } gpad = Math.max(gpad, run.ctlPad || 0); }   // 28.2: phones upright: the heroes stand above the controls, never on them
+    let gpad = run.winCam && run.winCam.pad != null ? run.winCam.pad : asp > 1.3 && baseH < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
+    if (port && !run.winCam) { if (run.ctlAt !== A.clientHeight + "x" + A.clientWidth) { run.ctlAt = A.clientHeight + "x" + A.clientWidth; run.ctlPad = portCtlPad(A, cv, baseH); } gpad = Math.max(gpad, run.ctlPad || 0); }   // 28.2: phones upright: the heroes stand above the controls, never on them
     const need = run.winCam ? (Math.max(F_SIZE, (run.act[0] ? run.act[0].size : 0), (run.act[1] ? run.act[1].size : 0)) * 1.08 + 0.4) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD * PSIZE / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
     if (vh * asp > c.spanW + 1e-3) { c.spanW = Math.max(c.spanW, vh * asp * 0.999); }
-    c.target[1] = vh * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * asp);
+    c.target[1] = vh * K * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * cv.clientWidth / fullH);   // (28.5: same ground line, more sky above)
     // Update 28.1: on a phone held upright the results lift the ground line above the results card; the beach picture (and the
     // footprints) rise with it, so the heroes stay standing on the sand instead of hanging over the sea
-    const lift = port || (run.winCam && A.classList.contains("rescenter")) ? Math.max(0, gpad - 0.07) * cv.clientHeight : 0, ls = Math.round(lift) + "px"; if (A.style.getPropertyValue("--wcy") !== ls) A.style.setProperty("--wcy", ls); }
+    beachFit(run, A, cv); }
   const lunge = i => { const t = run.lg[i]; return t > 0 ? Math.sin(Math.PI * (1 - t / 0.36)) * 0.2 : 0; };
   const x0 = run.px + run.face[0] * lunge(0) * PSIZE, x1 = run.exs + run.face[1] * lunge(1) * PSIZE, bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
@@ -9400,7 +9457,7 @@ function footSprite(kind) {                                                     
 }
 function fightGround() {
   const A = $("arena"), a = A.getBoundingClientRect();
-  if (A.classList.contains("is3d")) { const c = $("a3d").getBoundingClientRect(); return a.bottom - c.bottom + c.height * 0.075; }
+  if (A.classList.contains("is3d")) { const g = groundY(); if (g != null) return a.bottom - g; const c = $("a3d").getBoundingClientRect(); return a.bottom - c.bottom + c.height * 0.075; }   // 28.5: the real 3D sand line
   const f = $("fit0").parentNode.getBoundingClientRect(); return a.bottom - f.bottom + 4;
 }
 function footLayer(run) {
@@ -9422,12 +9479,12 @@ let WALKMAX = 5;   // Update 28: how fast a walk may play to keep the feet plant
 function footstep(i, k) { const n = performance.now(), j = i * 2 + (k || 0); if (n - (FSTEP[j] || 0) < 60) return; FSTEP[j] = n; try { heroSound(i ? "step2" : "step"); } catch (e) {} }   // a soft step on the sand (Sound effects)
 /* Update 28.2: on a phone held upright, how high the sand line must be so the heroes' feet stay clear of the ULTIMATE READY tag,
    the joystick and the buttons (a share of the picture's height, measured once per screen size) */
-function portCtlPad(A, cv) {
-  const cr = cv.getBoundingClientRect(); if (!cr.height) return 0; let top = cr.bottom;
+function portCtlPad(A, cv, baseH) {
+  const cr = cv.getBoundingClientRect(); if (!cr.height) return 0; let top = cr.bottom; const bh = baseH || cr.height;
   const t = A.querySelector(".ault28"); if (t) { const s = t.style, d = s.display, v = s.visibility; if (getComputedStyle(t).display === "none") { s.visibility = "hidden"; s.display = "flex"; }
     const r = t.getBoundingClientRect(); if (r.height) top = Math.min(top, r.top); s.display = d; s.visibility = v; }
   for (const e of A.querySelectorAll("#pad .pb, #joy")) { const r = e.getBoundingClientRect(); if (r.height && getComputedStyle(e).display !== "none") top = Math.min(top, r.top); }
-  return top < cr.bottom ? Math.min(0.42, (cr.bottom - top + 12) / cr.height) : 0;
+  return top < cr.bottom ? Math.min(0.42, (cr.bottom - top + 12) / bh) : 0;
 }
 function fightPrints(run, x0, x1, pct) {
   const xs = [x0, x1], now = fxNow(), A = $("arena"), stride = 0.3 * F_SIZE;
@@ -10011,6 +10068,27 @@ function xpStatLines(mode) {
   if (s && typeof trainFree === "function") { const fr = trainFree(); L.push(fr > 0 ? "&#9876;&#65039; " + fr + " fight" + (fr === 1 ? "" : "s") + " before a rest" : "&#9203; Your heroes are resting now"); }
   return L.length ? '<div class="xpstat">' + L.map(t => "<div>" + t + "</div>").join("") + "</div>" : "";
 }
+
+/* ---------- Update 28.5: ONE ground line for everything ----------
+   The sand line is where the 3D camera puts height 0 (where the heroes' feet and their shadows are). The beach video is now placed so
+   its dry sand sits exactly on that line (no more fixed "lift" guesses), and the footprints and sand puffs are drawn on it too. */
+const BEACH_SAND = 0.76;   // in the beach video (1920x1080) the dry sand starts at 76% of the height (sea 53-65%, foam 67-70%, wet sand 70-73%)
+function groundY() {       // the sand line, in page pixels (null when there is no 3D picture)
+  const run = ARENA, cv = $("a3d"); if (!run || !run.v || !H3D.project || !cv) return null; const p = H3D.project(run.v, 0, 0, 0); if (!p) return null;
+  return cv.getBoundingClientRect().top + p.y;
+}
+function beachFit(run, A, cv) {
+  const v = $("abg"); if (!v || !A.classList.contains("hasbg")) return; const W = A.clientWidth, H = A.clientHeight; if (!W || !H) return;
+  const c = run.cam; if (!c || !run.v || !run.v._vp) return; const g0 = groundY(); if (g0 == null) return; const g = g0 - A.getBoundingClientRect().top;
+  const vw = v.videoWidth || 1920, vh = v.videoHeight || 1080, f = BEACH_SAND;
+  const s = Math.max(W / vw, H / vh, g / (f * vh), (H - g) / ((1 - f) * vh));        // cover the whole arena, with the sand line on the ground
+  const top = g - f * vh * s, ox = matchMedia("(max-aspect-ratio: 3/4)").matches ? 0.62 : 0.5, left = (W - vw * s) * ox;
+  const key = [Math.round(left), Math.round(top), Math.round(vw * s), Math.round(vh * s)].join(","); if (v.dataset.fit === key) return; v.dataset.fit = key;
+  v.style.inset = "auto"; Object.assign(v.style, { left: left + "px", top: top + "px", width: vw * s + "px", height: vh * s + "px", objectFit: "fill" });
+  A.style.setProperty("--wcy", "0px");
+}
+
+function a3dBaseH() { const cv = $("a3d"), h = Math.max(1, cv ? cv.clientHeight : 1); return Math.min(h, h * (matchMedia("(max-aspect-ratio: 3/4)").matches ? 0.52 / 0.8 : 0.62 / 0.81)); }   // 28.5: the old 3D area the camera is solved for
 
 
 /* ================= a Back button and quick links on every page (except Home) ================= */
@@ -13216,7 +13294,7 @@ function resultsLayout(run) {
   const A = $("arena"), E = $("aend"); if (!A || !E || !run || !run.winCam) return;
   const port = A.clientWidth / Math.max(1, A.clientHeight) < 1, w = run.winCam;
   A.classList.toggle("resside", !port); A.classList.toggle("resport", port);                 // upright phones: the bars at the top fade out, so the winner has the whole space above the results
-  if (port) { const h = E.getBoundingClientRect().height, ch = $("a3d").clientHeight || A.clientHeight; w.padT = Math.min(0.62, (h + 26) / Math.max(1, ch)); w.dxT = 0; w.top = 0.05; }
+  if (port) { const h = E.getBoundingClientRect().height, ch = a3dBaseH() || A.clientHeight; w.padT = Math.min(0.62, (h + 26) / Math.max(1, ch)); w.dxT = 0; w.top = 0.05; }
   else { w.padT = w.pad == null ? 0.07 : w.pad; w.dxT = 0.23; }
 }
 addEventListener("resize", () => { if (ARENA && ARENA.resShown) resultsLayout(ARENA); });
@@ -13644,7 +13722,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612211655";
+const TYD_BUILD = "202612211836";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -15099,7 +15177,7 @@ function resOrder(E) {
       if (er.width && ar.width) run.winCam.fx = Math.max(0.2, Math.min(0.5, (er.left - ar.left) / ar.width / 2)); return r; }
     if (port || !tall) return _rl.apply(this, arguments);                                 // phones upright: as before
     A.classList.remove("resside"); A.classList.add("rescenter", "resport");
-    const h = E.getBoundingClientRect().height, ch = $("a3d").clientHeight || A.clientHeight, w = run.winCam;
+    const h = E.getBoundingClientRect().height, ch = a3dBaseH() || A.clientHeight, w = run.winCam;
     w.padT = Math.min(0.6, (h + 30) / Math.max(1, ch)); w.dxT = 0; w.top = 0.05;
   };
   const _of = openFight; openFight = function () { $("arena").classList.remove("rescenter", "res28"); return _of.apply(this, arguments); };
@@ -16286,6 +16364,48 @@ async function freeNextActs() {
     sa.innerHTML = allOn() ? "Unselect all" : "&#9989; Select all " + (SELL.tab === "items" ? "prizes" : "heroes") + " (" + n + ")"; return r; };
   $("slall").onclick = () => { if (allOn()) { if (SELL.tab === "items") SELL.pick = {}; else SELL.hpick.clear(); sellPaint(); return; }
     if (SELL.tab === "items") sellItems().forEach(r => SELL.pick[r.n] = r.c); else SELL.hq.filter(q => !q.busy).forEach(q => SELL.hpick.add(q.uh)); sellPaint(); };
+})();
+
+/* ===== Update 28.5: My Vault, simpler and tidier =====
+   Order on the items view: Vault Items / Heroes (compact) -> rarity filters -> Collection -> sort -> [Item Trade Up] [Select Items] -> the items.
+   Selection is a mode: nothing to tick until you tap Select Items. Then every card can be tapped, a bar shows how many and what they are
+   worth, with Sell Selected, Trade Selected and Cancel. All the old protections stay (the server sells, confirmations, one sale at a time). */
+VSEL.mode = false;
+function vselModeOn() { return VSEL.mode || ($("result") && $("result").classList.contains("g28demo")); }
+(function () {
+  const _vm = vselMine; vselMine = function () { return _vm.apply(this, arguments) && vselModeOn(); };
+  const bar = () => {
+    const R = $("result"), g = $("grid"); if (!R || !g) return;
+    let t = $("vact285"); const show = !!(ME && R.classList.contains("mine26") && !R.classList.contains("hidden") && !R.classList.contains("vh") && !R.classList.contains("g28demo") && typeof CUR !== "undefined" && CUR && rowsOf(CUR).length);
+    if (!show) { if (t) t.hidden = true; if (!R.classList.contains("g28demo")) VSEL.mode = false; return; }
+    if (!t) { t = document.createElement("div"); t.id = "vact285"; t.className = "vact285"; }
+    if (t.nextElementSibling !== g) g.before(t);
+    t.hidden = false;
+    const rows = rowsOf(CUR), allPicked = rows.length && rows.every(r => (VSEL.pick[r.n] || 0) >= r.c), key = VSEL.mode + "|" + allPicked;
+    if (t.dataset.k !== key) { t.dataset.k = key;
+      t.innerHTML = '<div class="va2"><button type="button" class="vabig vatu" data-a="tu"><span aria-hidden="true">&#11014;&#65039;</span>Item Trade Up</button>' +
+        '<button type="button" class="vabig vasel' + (VSEL.mode ? " on" : "") + '" data-a="sel" aria-pressed="' + VSEL.mode + '"><span aria-hidden="true">' + (VSEL.mode ? "&#10006;" : "&#9745;&#65039;") + "</span>" + (VSEL.mode ? "Cancel selecting" : "Select Items") + "</button></div>" +
+        (VSEL.mode ? '<div class="vamode" role="status"><span><b>Selecting</b> &middot; tap items to pick them</span><button type="button" class="vaall" data-a="all">' + (allPicked ? "Deselect all" : "Select all") + "</button></div>" : "");
+      t.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a;
+        if (a === "tu") return siteGo("tradeup");
+        if (a === "sel") { VSEL.mode = !VSEL.mode; if (!VSEL.mode) VSEL.pick = {}; }
+        if (a === "all") { if (allPicked) VSEL.pick = {}; else rowsOf(CUR).forEach(r => VSEL.pick[r.n] = r.c); }
+        vselDecorate(); paint(); }); }
+    R.classList.toggle("vselmode", !!VSEL.mode);
+  };
+  const paint = () => { try { bar(); } catch (e) {} };
+  window.vact285Paint = paint;
+  const _vd = vselDecorate; vselDecorate = function () { const r = _vd.apply(this, arguments); paint(); return r; };
+  // in Selecting mode a tap anywhere on a card picks it (instead of opening the item)
+  const g = $("grid"); if (g) g.addEventListener("click", e => { if (!VSEL.mode || !vselMine()) return; const c = e.target.closest(".card"); if (!c || e.target.closest(".iselq")) return;
+    const n = c.dataset.n || (c.querySelector(".iname") || {}).textContent; if (!n) return; e.stopPropagation(); e.preventDefault(); vselToggle(n); }, true);
+  // the bar at the bottom gets a Cancel too (leaves Selecting)
+  const _vb = vselBar; vselBar = function () { const r = _vb.apply(this, arguments); const b = $("vselbar"); if (b && b.classList.contains("on") && !b.querySelector(".vsbcancel")) {
+      const c = document.createElement("button"); c.type = "button"; c.className = "linkbtn vsbcancel"; c.textContent = "Cancel"; c.onclick = () => { VSEL.mode = false; VSEL.pick = {}; vselDecorate(); };
+      const cl = b.querySelector(".vsbclear"); if (cl) cl.after(c); }
+    return r; };
+  const R = $("result"); if (R) new MutationObserver(paint).observe(R, { attributes: true, attributeFilter: ["class"] });
+  const _ov = openVault; openVault = function (p) { const before = typeof CUR !== "undefined" ? CUR : null; const r = _ov.apply(this, arguments); if (p !== before) { VSEL.mode = false; } setTimeout(paint, 0); return r; };
 })();
 
 </script>
