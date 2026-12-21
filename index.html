@@ -3154,6 +3154,98 @@ html.padcursor, html.padcursor * { cursor: none !important; }
   .hs27mini .hart { width: 72px; --hs: 72px; }
 }
 
+/* ===== Update 28 ===== */
+/* audio panel: one SOUND ON / OFF + four sliders (fight Menu and Settings) */
+.aud28 { display: flex; flex-direction: column; gap: 8px; }
+.aud28on { min-height: 48px; border-radius: 14px; border: 2px solid; font: 900 15px Inter, sans-serif; letter-spacing: .08em; cursor: pointer; width: 100%; }
+.aud28on.on { background: linear-gradient(180deg, #2fd27a, #16a35a); border-color: #7cf0b0; color: #04210f; box-shadow: 0 0 16px rgba(47, 210, 122, .35); }
+.aud28on.off { background: linear-gradient(180deg, #ff5b5b, #c62828); border-color: #ffb0b0; color: #fff; box-shadow: 0 0 16px rgba(255, 80, 80, .35); }
+.aud28sl { display: grid; grid-template-columns: minmax(0, 1fr) 46%; grid-template-rows: auto auto; align-items: center; gap: 2px 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.aud28sl > span { display: flex; flex-direction: column; min-width: 0; grid-row: 1 / 3; }
+.aud28sl b { font: 800 14px Inter, sans-serif; color: var(--text, #fff); }
+.aud28sl small { font: 500 11.5px/1.3 Inter, sans-serif; color: var(--muted, #9fb0d0); }
+.aud28sl input { width: 100%; accent-color: #ffd24a; min-height: 28px; }
+.aud28sl em { font: 800 12px Inter, sans-serif; color: #ffe08a; font-style: normal; text-align: right; }
+.aud28.muted .aud28sl { opacity: .45; }
+.apause .aud28card { max-width: 440px; width: min(92vw, 440px); }
+.apause .aud28sl.apb { display: grid; text-align: left; }
+.aud28test { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 420px) { .aud28sl { grid-template-columns: 1fr; } .aud28sl > span { grid-row: auto; } .aud28sl em { text-align: left; } }
+/* true pause: every CSS animation in the arena holds still */
+.arena.pz28 .apop, .arena.pz28 .apops *, .arena.pz28 .asplash, .arena.pz28 .acount, .arena.pz28 .kostamp, .arena.pz28 .kostamp *, .arena.pz28 .fighter, .arena.pz28 .fighter *,
+.arena.pz28 .aultrdy, .arena.pz28 .gull, .arena.pz28 #aintro, .arena.pz28 #cintro, .arena.pz28 .a28note { animation-play-state: paused !important; }
+/* AUTO in Wager: the manual shield notice (once per battle) */
+.a28note { position: absolute; left: 50%; top: calc(var(--hudb, 120px) + 64px); translate: -50% -10px; z-index: 30; max-width: min(92vw, 460px); padding: 10px 14px; border-radius: 14px;
+  background: rgba(8, 14, 38, .92); border: 1px solid rgba(255, 210, 74, .7); color: #fff; font: 600 13px/1.35 Inter, sans-serif; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s, translate .25s; }
+.a28note b { display: block; color: #ffd24a; font-weight: 900; letter-spacing: .06em; margin-bottom: 2px; }
+.a28note.show { opacity: 1; translate: -50% 0; }
+/* controller hint bar (bottom of the fight): one size, clean glyphs, calm backgrounds */
+.khud.gp { gap: 10px; }
+.khud.gp .kh { height: 44px; padding: 0 16px 0 8px; gap: 10px; border-radius: 22px; background: rgba(8, 14, 38, .66) !important; border: 1px solid rgba(255, 255, 255, .16) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .28); align-items: center; overflow: hidden; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.khud.gp .kh b { font: 700 14px/1 Inter, sans-serif; letter-spacing: .02em; color: #fff; }
+.khud.gp kbd.kpg { display: inline-flex; align-items: center; }
+.pg8 { display: inline-flex; width: 28px; height: 28px; flex: none; }
+.pg8 svg { width: 100%; height: 100%; display: block; }
+.pg8.sh { width: 36px; height: 24px; }
+.pg8.txt { width: auto; min-width: 28px; padding: 0 8px; border-radius: 14px; background: #2a3556; color: #fff; font: 800 12px/28px Inter, sans-serif; justify-content: center; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.khud.gp .kh.ult::before { top: auto; height: 3px; bottom: 0; background: linear-gradient(90deg, #b45cff, #e28bff); }
+.khud.gp #khult:not(.ready) { background-image: none !important; }
+.khud.gp .kh.ult em { min-width: 0; margin-left: 2px; color: #d9c2ff; font-size: 12px; }
+.arena.ultready .khud.gp #khult { border-color: #ffd25a !important; background: linear-gradient(180deg, rgba(255, 210, 90, .32), rgba(255, 160, 30, .18)) !important; }
+.khud.gp .kh[data-act="defend"]::before { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--shp, 1) * 100%); background: linear-gradient(90deg, #4aa3ff, #9fd4ff); }
+.khud.gp .kh[data-act="defend"][data-sh="on"] { border-color: #bfe6ff !important; }
+.khud.gp .kh.press { transform: translateY(1px) scale(.97); }
+@media (max-width: 900px) { .khud.gp { gap: 6px; } .khud.gp .kh { height: 38px; padding: 0 12px 0 6px; gap: 7px; } .khud.gp .kh b { font-size: 12.5px; } .pg8 { width: 24px; height: 24px; } }
+#amenu .amk { display: inline-flex; align-items: center; margin-right: 6px; }
+#amenu .amk .pg8 { width: 26px; height: 26px; }
+#amenu .amkesc { font: 800 10.5px/1 Inter, sans-serif; letter-spacing: .06em; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .55); }
+/* My Vault: the Free Vault button */
+#vofree.ready { background: linear-gradient(180deg, #ffe27a, #f5b52a) !important; color: #2a1a00 !important; border-color: #fff2b8 !important; box-shadow: 0 0 0 2px rgba(255, 226, 122, .35), 0 0 26px rgba(255, 196, 60, .75) !important; animation: g28pulse 1.6s ease-in-out infinite; }
+#vofree.ready small { color: #4a3000 !important; }
+#vofree.wait { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .18) !important; color: var(--text, #fff) !important; box-shadow: none !important; }
+#vofree.wait small { color: #ffe08a !important; font-variant-numeric: tabular-nums; }
+@keyframes g28pulse { 50% { box-shadow: 0 0 0 4px rgba(255, 226, 122, .25), 0 0 36px rgba(255, 196, 60, .95); } }
+@media (prefers-reduced-motion: reduce) { #vofree.ready { animation: none; } }
+/* ===== new-player tutorial ===== */
+#g28 { position: fixed; inset: 0; z-index: 9500; pointer-events: none; }
+#g28 .g28blk { position: absolute; inset: 0; background: rgba(4, 8, 22, .78); pointer-events: auto; transition: clip-path .25s ease; -webkit-backdrop-filter: grayscale(.85) blur(1px); backdrop-filter: grayscale(.85) blur(1px); }
+#g28 .g28ring { position: absolute; display: none; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 3px #ffd24a, 0 0 28px 6px rgba(255, 196, 60, .75); animation: g28ring 1.4s ease-in-out infinite; transition: left .25s, top .25s, width .25s, height .25s; }
+@keyframes g28ring { 50% { box-shadow: 0 0 0 4px #ffe27a, 0 0 44px 10px rgba(255, 196, 60, .95); } }
+#g28 .g28card { position: absolute; pointer-events: auto; width: min(380px, calc(100vw - 16px)); padding: 16px 16px 12px; border-radius: 18px; background: linear-gradient(180deg, #16244a, #0d1630);
+  border: 1px solid rgba(255, 210, 74, .55); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); color: #fff; font: 500 14px/1.45 Inter, sans-serif; transition: left .25s, top .25s; }
+#g28 .g28card h3 { margin: 4px 0 6px; font: 900 19px/1.2 Inter, sans-serif; color: #ffe08a; }
+#g28 .g28card p { margin: 0 0 8px; }
+#g28 .g28tag, .g28xp .g28tag { display: inline-block; font: 800 10.5px Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #9fe0ff; background: rgba(80, 170, 255, .14); border: 1px solid rgba(80, 170, 255, .35); padding: 3px 8px; border-radius: 999px; }
+#g28 .g28btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+#g28 .g28btns .btn-gold, #g28 .g28btns .btn-ghost { min-height: 44px; flex: 1 1 auto; }
+#g28 .g28exit { display: block; margin: 10px 0 0 auto; background: none; border: 0; color: #8fa3c8; font: 600 12px Inter, sans-serif; text-decoration: underline; cursor: pointer; min-height: 32px; }
+#g28 .g28alt { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
+#g28 .g28alt .linkbtn { min-height: 36px; }
+#g28 .g28list { margin: 4px 0 6px; padding-left: 18px; } #g28 .g28list li { margin: 4px 0; }
+#g28 .g28flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 2px; font: 700 12px Inter, sans-serif; }
+#g28 .g28flow span { padding: 4px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); } #g28 .g28flow i { font-style: normal; color: #ffd24a; }
+#g28 .g28small { font-size: 12.5px; color: #b9c6e3; }
+html.g28on { overflow: hidden; }
+.g28glow { box-shadow: 0 0 0 3px rgba(255, 226, 122, .55), 0 0 34px rgba(255, 196, 60, .9) !important; animation: g28pulse 1.6s ease-in-out infinite; }
+.g28ban { position: absolute; left: 50%; top: 42%; translate: -50% -50%; z-index: 40; text-align: center; pointer-events: none; opacity: 0; scale: .7; transition: opacity .3s, scale .35s cubic-bezier(.2, 1.5, .4, 1); }
+.g28ban b { display: block; font: 900 clamp(26px, 6vw, 54px)/1.05 Inter, sans-serif; color: #ffd24a; text-shadow: 0 4px 0 #6a3b00, 0 0 30px rgba(255, 190, 60, .8); letter-spacing: .02em; }
+.g28ban span { display: block; margin-top: 8px; font: 700 clamp(13px, 2.4vw, 18px) Inter, sans-serif; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .8); }
+.g28ban.show { opacity: 1; scale: 1; }
+.g28demotag { margin: 8px auto 10px; width: max-content; max-width: 92%; padding: 6px 12px; border-radius: 999px; background: rgba(80, 170, 255, .16); border: 1px dashed rgba(120, 190, 255, .6); color: #cfe7ff; font: 800 11.5px Inter, sans-serif; letter-spacing: .08em; text-align: center; }
+.g28hgrid .hcard { position: relative; } .g28ex { position: absolute; top: 8px; left: 8px; z-index: 3; font: 800 10px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(80, 170, 255, .85); color: #001a33; }
+.g28xpnote { margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 210, 74, .14); border: 1px solid rgba(255, 210, 74, .55); font: 600 13.5px/1.4 Inter, sans-serif; color: #fff; text-align: left; }
+.g28xpnote b { color: #ffe08a; } .g28xpnote small { display: block; margin-top: 6px; color: #c9d4ee; font-weight: 500; font-size: 12px; }
+.g28welcome { font: 600 15px/1.45 Inter, sans-serif; text-align: center; } .g28welcome b { color: #ffe08a; }
+.g28you { font-size: 18px; }
+.tlwrap { position: fixed; inset: 0; z-index: 9600; display: grid; place-items: center; background: rgba(4, 8, 22, .72); opacity: 0; transition: opacity .2s; padding: 12px; }
+.tlwrap.open { opacity: 1; }
+.tlcard { width: min(420px, 100%); padding: 22px 20px 18px; border-radius: 20px; text-align: center; color: #fff; background: linear-gradient(180deg, #17264d, #0d1630); border: 1px solid rgba(255, 210, 74, .6); box-shadow: 0 0 30px rgba(255, 196, 60, .25), 0 20px 50px rgba(0, 0, 0, .55); font: 500 14px/1.45 Inter, sans-serif; }
+.tlicon { font-size: 34px; } .tlcard h3 { margin: 6px 0 8px; font: 900 22px/1.2 Cinzel, Georgia, serif; color: #ffd24a; }
+.tlcd { margin: 12px 0 6px; padding: 10px; border-radius: 12px; background: rgba(255, 210, 74, .12); font-weight: 700; } .tlcd b { color: #ffe08a; font-variant-numeric: tabular-nums; font-size: 18px; }
+.tlcard small { display: block; color: #b9c6e3; margin-bottom: 12px; } .tlcard .btn-gold { min-height: 44px; width: 100%; }
+
 </style>
 </head>
 <body>
@@ -6407,7 +6499,7 @@ function openTrade(other) {
     if (sendBtn.dataset.busy) return; sendBtn.dataset.busy = "1"; sendBtn.disabled = true;      // one offer per press, however fast it is tapped
     const { error } = await sb.from("trades").insert({ to_user: other.id, offer, want, expires_at: new Date(Date.now() + mins * 60000).toISOString() });
     delete sendBtn.dataset.busy; sendBtn.disabled = false;
-    if (error) { toast(nice(error), true); return; }
+    if (error) { if (typeof tradeLockPopup === "function" && tradeLockPopup(error)) return; toast(nice(error), true); return; }
     m.classList.remove("open"); toast("Trade offer sent!");
     openThread(other.id, true);
   };
@@ -7290,7 +7382,33 @@ const H3D = (() => {
     views.add(v); if (!raf) raf = requestAnimationFrame(frame);
     return v;
   }
-  return { ok, load, view, play, stance, loadWeapon, attach };
+  /* ---- Update 28: feet. Where each foot is on the stage, and how fast a planted foot travels in the walk (so the walk can match the ground) ---- */
+  function feetIdx(A) { if (A.feet !== undefined) return A.feet; const f = n => A.names.findIndex(x => new RegExp("(^|[^a-z])" + n + "$", "i").test(x || ""));
+    let L = f("LeftFoot"), R = f("RightFoot"); if (L < 0 || R < 0) { L = f("LeftToeBase"); R = f("RightToeBase"); } return A.feet = L >= 0 && R >= 0 ? [L, R] : null; }
+  function footAt(a, i, out) {                      // stage position of foot i (0 = left, 1 = right), the same transform the drawing uses
+    const A = a.A, fi = feetIdx(A); if (!fi || !A.h0) return null; const o = fi[i] * 16, bx = a.world[o + 12], by = a.world[o + 13], bz = a.world[o + 14];
+    const s = A.scale * a.size, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oy = -A.minY, oz = -(A.h0[1] + a.drift[1]);
+    out = out || {}; out.x = a.x + s * (cy * (bx + ox) + sy * (bz + oz)); out.y = a.y + s * (by + oy); return out; }
+  function feet(a) { const l = footAt(a, 0), r = l && footAt(a, 1); return l && r ? [l, r] : null; }
+  function gait(a) {                                // per model and facing: { v: ground speed of a planted foot at walk speed 1 (per unit size), lo/hi: foot heights }
+    const A = a.A, c = A.clips.walk; if (!c || !feetIdx(A) || !A.h0) return null; const key = "g" + Math.abs(a.yaw).toFixed(2);
+    if (A[key] !== undefined) return A[key];
+    const t = makeActor(A); t.yaw = Math.abs(a.yaw); t.size = 1; const N = 64, X = [[], []], Y = [[], []];
+    for (let k = 0; k <= N; k++) { pose(t, c, c.dur * k / N); for (let i = 0; i < 2; i++) { const p = footAt(t, i); X[i].push(p.x); Y[i].push(p.y); } }
+    const lo = [Math.min(...Y[0]), Math.min(...Y[1])], hi = [Math.max(...Y[0]), Math.max(...Y[1])], sp = [];
+    for (let i = 0; i < 2; i++) for (let k = 0; k < N; k++) if (Y[i][k] < lo[i] + 0.25 * (hi[i] - lo[i])) sp.push(Math.abs(X[i][k + 1] - X[i][k]) / (c.dur / N));
+    sp.sort((p, q) => p - q); const v = sp.length ? sp[Math.floor(sp.length / 2)] : 0;
+    // the moments in the walk when each foot lands (as clip times), so steps can be found at any frame rate
+    const td = [[], []]; for (let i = 0; i < 2; i++) { const thr = lo[i] + 0.25 * (hi[i] - lo[i]);
+      for (let k = 0; k < N; k++) { const y0 = Y[i][k], y1 = Y[i][(k + 1) % N]; if (y0 > thr && y1 <= thr) { const p = c.dur * (k + 1) / N % c.dur;
+        if (!td[i].some(q => { const d = Math.abs(q - p); return Math.min(d, c.dur - d) < 0.3 * c.dur; })) td[i].push(p); } } }   // one landing per foot per step (a little bounce isn't a second step)
+    return A[key] = v > 0.02 ? { v, lo, hi, td, dur: c.dur } : null;
+  }
+  // how far the lowest point of the body sits above (+) or below (-) the ground in a clip, per unit size (median over the clip)
+  function lift(A, name) { const key = "lift_" + name; if (A[key] !== undefined) return A[key]; const c = name === "rest" ? null : A.clips[name]; if (name !== "rest" && !c) return A[key] = 0;
+    const t = makeActor(A), v = [], N = c ? 24 : 1; for (let k = 0; k < N; k++) { pose(t, c, c ? c.dur * k / N : 0); skinCPU(t); let lo = Infinity; for (let i = 1; i < t.outP.length; i += 3) if (t.outP[i] < lo) lo = t.outP[i]; v.push((lo - A.minY) * A.scale); }
+    v.sort((p, q) => p - q); return A[key] = v[Math.floor(v.length / 2)]; }
+  return { ok, load, view, play, stance, loadWeapon, attach, feet, gait, lift };
 })();
 
 
@@ -7345,9 +7463,9 @@ function ufxEnv() {
   const hh = $("arena").classList.contains("is3d") ? u : Math.max(80, $("fit0").getBoundingClientRect().height * 0.85);
   return { W, H, u, gy, hh, sx, x: [run.px, run.exs], X: [sx(run.px), sx(run.exs)] };
 }
-function ufxAdd(dur, draw, delay) { UFX.list.push({ t0: performance.now() + (delay || 0) * 1000, dur: dur * 1000, draw, seed: Math.random() * 1000 }); if (!UFX.raf) UFX.raf = requestAnimationFrame(ufxFrame); }
-function ufxFrame(now) {
-  UFX.raf = 0; if (!ARENA || !$("arena").classList.contains("open")) { UFX.list = []; if (UFX.ctx) UFX.ctx.clearRect(0, 0, UFX.cv.width, UFX.cv.height); return; }
+function ufxAdd(dur, draw, delay) { UFX.list.push({ t0: fxNow() + (delay || 0) * 1000, dur: dur * 1000, draw, seed: Math.random() * 1000 }); if (!UFX.raf) UFX.raf = requestAnimationFrame(ufxFrame); }
+function ufxFrame() {
+  const now = fxNow(); UFX.raf = 0; if (!ARENA || !$("arena").classList.contains("open")) { UFX.list = []; if (UFX.ctx) UFX.ctx.clearRect(0, 0, UFX.cv.width, UFX.cv.height); return; }
   const c = ufxCanvas(), e = ufxEnv(); c.setTransform(UFX.dpr, 0, 0, UFX.dpr, 0, 0); c.clearRect(0, 0, UFX.W, UFX.H);
   UFX.list = UFX.list.filter(f => now < f.t0 + f.dur);
   for (const f of UFX.list) { if (now < f.t0) continue; const k = (now - f.t0) / f.dur; c.save(); try { f.draw(c, k, e, f.seed, (now - f.t0) / 1000); } catch (x) {} c.restore(); }
@@ -8256,11 +8374,36 @@ document.addEventListener("keydown", e => { if (e.key !== "Escape" || !$("arena"
 
 /* ---------- sound: waves, seagulls and hits, all made in the browser (no files to download) ---------- */
 let AC = null, AMUTE = false, AWAVE = null, AGULLS = null;
-try { AMUTE = localStorage.getItem("hmute") === "1"; } catch (e) {}
 function paintMute() { $("asound").innerHTML = AMUTE ? "&#128263;" : "&#128266;"; }
 paintMute();
-$("asound").onclick = () => { AMUTE = !AMUTE; try { localStorage.setItem("hmute", AMUTE ? "1" : "0"); } catch (e) {} paintMute(); if (AMUTE) heroAudioStop(); else heroAudioStart(); };
-function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended") AC.resume(); return AC; }
+$("asound").onclick = () => audSet({ on: !AUD.on });
+function ac() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended") { let held = false; try { held = !!(ARENA && ARENA.pz28); } catch (e) {} if (!held) AC.resume(); } return AC; }   // (Update 28: a paused fight keeps it suspended)
+/* Update 28: ONE audio state for the whole site. Four volumes (music, sound effects, background sound, announcer) and one master SOUND ON/OFF.
+   Every sound goes through its own gain "bus" -> master -> speakers, so a slider only ever moves its own category and 0% is truly silent. */
+const AUD = (function () { const d = { on: true, music: 1, sfx: 1, bg: 1, ann: 1 };
+  try { const j = JSON.parse(localStorage.getItem("tyd_audio") || "null");
+    if (j && typeof j === "object") { for (const k in d) if (k in j) d[k] = k === "on" ? !!j[k] : Math.max(0, Math.min(1, +j[k] || 0)); }
+    else { const n = k => { const v = localStorage.getItem(k); return v === null ? null : Math.max(0, Math.min(1, +v || 0)); };   // carry over the old Update 23-26 settings once
+      const mv = n("tyd_mvol"), sv = n("tyd_svol"), av = n("tyd_avol"); if (mv !== null) d.music = mv; if (sv !== null) d.sfx = sv; if (av !== null) d.ann = av;
+      if (localStorage.getItem("tyd_amute") === "1") d.ann = 0; if (localStorage.getItem("hmute") === "1") d.on = false; } } catch (e) {}
+  return d; })();
+let ABUS = null;
+function audBus(k) {
+  const c = ac(); if (!c) return null;
+  if (!ABUS || ABUS.c !== c) { const m = c.createGain(); m.connect(c.destination); ABUS = { c, master: m };
+    ["music", "sfx", "bg", "ann"].forEach(n => { const g = c.createGain(); g.connect(m); ABUS[n] = g; }); audGains(); }
+  return k ? ABUS[k] : ABUS.master;
+}
+function audGains() { if (!ABUS) return; const t = ABUS.c.currentTime, set = (g, v) => { try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(v, t); } catch (e) { g.gain.value = v; } };
+  set(ABUS.master, AUD.on ? 1 : 0); ["music", "sfx", "bg", "ann"].forEach(n => set(ABUS[n], AUD[n])); }
+function audVol(k) { return AUD.on ? AUD[k] : 0; }                                          // for the few plain <audio> players that can't use a bus
+let AMUTE_SYNC = null;                                                                        // set later: keeps the old variables (AMUTE, SFXVOL, ANN...) in step
+function audSet(patch, quiet) {
+  for (const k in patch) if (k in AUD) AUD[k] = k === "on" ? !!patch[k] : Math.max(0, Math.min(1, +patch[k] || 0));
+  try { localStorage.setItem("tyd_audio", JSON.stringify(AUD)); } catch (e) {}
+  audGains(); if (AMUTE_SYNC) AMUTE_SYNC(); document.dispatchEvent(new CustomEvent("tyd-audio", { detail: Object.assign({}, AUD) }));
+  if (!quiet && typeof audSaveRemote === "function") audSaveRemote();
+}
 function noiseBuf(c, secs) { const b = c.createBuffer(1, c.sampleRate * secs, c.sampleRate), d = b.getChannelData(0); let last = 0;
   for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } return b; }
 function heroAudioStart() {
@@ -8269,7 +8412,7 @@ function heroAudioStart() {
   const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 700;
   const g = c.createGain(); g.gain.value = 0;
   const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .13; lg.gain.value = .11; lfo.connect(lg); lg.connect(g.gain);
-  src.connect(f); f.connect(g); g.connect(c.destination); src.start(); lfo.start();
+  src.connect(f); f.connect(g); g.connect(audBus("bg") || c.destination); src.start(); lfo.start();   // the waves: Background sound
   g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(.14, c.currentTime + 1.5);
   AWAVE = { src, lfo, g };
   AGULLS = setInterval(() => { if (Math.random() < .45) heroSound("gull"); }, 4200);
@@ -8280,7 +8423,7 @@ function heroAudioStop() {
 }
 // Update 23: built-in sounds follow the "Sound effects" volume in fights (SFX_GAIN is set by fightSfx); everywhere else they play as before
 let SFX_GAIN = 1;
-function sfxOut(c) { if (SFX_GAIN >= 0.999) return c.destination; const g = c.createGain(); g.gain.value = Math.max(0, SFX_GAIN); g.connect(c.destination); return g; }
+function sfxOut(c) { const b = audBus("sfx") || c.destination; if (SFX_GAIN >= 0.999) return b; const g = c.createGain(); g.gain.value = Math.max(0, SFX_GAIN); g.connect(b); return g; }
 function tone(c, type, f0, f1, t0, dur, vol, dest) {
   const o = c.createOscillator(), g = c.createGain(); o.type = type;
   o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
@@ -8294,9 +8437,10 @@ function thump(c, t, vol, cut) {
 function heroSound(kind) {
   if (AMUTE) return; const c = ac(); if (!c) return; const t = c.currentTime;
   if (kind === "gull") {                                  // "kee-ow kee-ow"
-    const pan = c.createStereoPanner ? c.createStereoPanner() : null, d = pan || sfxOut(c); if (pan) { pan.pan.value = Math.random() * 1.6 - .8; pan.connect(sfxOut(c)); }
+    const bg = audBus("bg") || c.destination, pan = c.createStereoPanner ? c.createStereoPanner() : null, d = pan || bg; if (pan) { pan.pan.value = Math.random() * 1.6 - .8; pan.connect(bg); }   // seagulls: Background sound
     for (let k = 0; k < 2 + Math.floor(Math.random() * 2); k++) { const s = t + k * .32; tone(c, "sawtooth", 1900, 1250, s, .26, .035, d); tone(c, "triangle", 2600, 1500, s, .22, .03, d); }
-  } else if (kind === "hit") { thump(c, t, .5, 700); tone(c, "sine", 160, 60, t, .16, .35); }
+  } else if (kind === "step" || kind === "step2") { thump(c, t, kind === "step" ? .16 : .1, 420 + Math.random() * 160); }   // Update 28: footsteps on the sand
+  else if (kind === "hit") { thump(c, t, .5, 700); tone(c, "sine", 160, 60, t, .16, .35); }
   else if (kind === "crit") { thump(c, t, .8, 1600); tone(c, "square", 220, 55, t, .3, .22); tone(c, "sine", 90, 40, t, .4, .5); }
   else if (kind === "whoosh") { const s = c.createBufferSource(); s.buffer = noiseBuf(c, .4); const f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 2;
     f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(2400, t + .3); const g = c.createGain(); g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.0001, t + .35);
@@ -8522,7 +8666,7 @@ setTimeout(() => {                                             // only for someo
    the computer's moves, who wins, the XP) and this file shows it. Stop sending and the fight simply waits. */
 // heroes whose victory clip falls over, rolls on the floor or loops a short twitch: they stand in their normal pose when they win (checked frame by frame for all 53)
 const WIN_STAND = ["hester-hull", "quartermaster-bruce", "gravespar", "winston-god-of-the-four-winds", "vesper-bell", "velra-volt"];
-const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 15, F_COST = 25, F_STM = 105;   // same numbers as the server
+const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 15, F_COST = 22, F_STM = 105;   // Update 28: an attack costs 22 stamina (was 25)   // same numbers as the server
 const fWalk = st => st.walk ? +st.walk : 2.1 * Math.min(1.5, Math.max(0.8, st.spd / 12));   // the server sends each hero's walking speed
 const KEY_DEF = { left: "KeyA", right: "KeyD", jump: "Space", attack: "KeyE", defend: "KeyQ", ultimate: "KeyF" };
 const KEY_ACTS = [["left", "Move left"], ["right", "Move right"], ["jump", "Jump"], ["attack", "Attack"], ["defend", "Defend (hold)"], ["ultimate", "Ultimate"]];
@@ -8607,8 +8751,13 @@ function openFight(d, before, u) {
   const run = ARENA = { stop: false, timers: [], id: d.id, me: d.me, opp: d.opp, st: { round: 0 }, max: [d.me.stats.hp, d.opp.stats.hp], before, u, over: false, live: false, paused: false, v: null, act: [null, null], n: [0, 0],
     px: s0.px != null ? +s0.px : -1.1, ex: s0.ex != null ? +s0.ex : 1.1, exs: s0.ex != null ? +s0.ex : 1.1, stm: [F_STM, F_STM], ul: (s0.ul || [12, 14]).map(Number), left: 90,
     blk: false, cd: 0, jt: 0, jy: 0, jcd: 0, lg: [0, 0], q: [], inflight: false, dirty: false, sent: 0, errs: 0, hitAt: 0, last: 0, camW: 3.2, camX: 0, bob: 0, cam: null, prints: [], sand: [], stepAcc: [0, 0], lastX: [null, null], foot: [1, 1], wasAir: false, visW: 3.2, pvp: d.pvp ? Object.assign({ seq: 0, say: null, count: null }, d.pvp) : null, oblk: false, ojt: 0 };
-  const fw = ms => new Promise(r => run.timers.push(setTimeout(r, ms)));
-  run.wait = fw; run.later = (ms, f) => run.timers.push(setTimeout(() => { if (!run.stop && ARENA === run) f(); }, ms));
+  // Update 28: the countdown and every timed step follow the fight's own clock, which stops while a practice or Tyde Trials fight is paused
+  const pzWait = (ms, f) => { const due = fightNow(run) + ms / 1000;
+    const chk = () => { if (run.stop || ARENA !== run) return; if (!run.pvp && fightPaused(run)) { run.timers.push(setTimeout(chk, 40)); return; }
+      const left = due - fightNow(run); if (left > 0.003) run.timers.push(setTimeout(chk, Math.min(left * 1000, 40))); else f(); };
+    run.timers.push(setTimeout(chk, Math.min(ms, 40))); };
+  const fw = ms => new Promise(r => pzWait(ms, r));
+  run.wait = fw; run.later = (ms, f) => pzWait(ms, () => { if (!run.stop && ARENA === run) f(); });
   arenaFighter(0, d.me); arenaFighter(1, d.opp); setHP(0, run.max[0], run.max[0], true); setHP(1, run.max[1], run.max[1], true);
   $("aav0").innerHTML = picHTML(ME, "sm"); $("aav1").innerHTML = run.pvp ? '<span class="abot" title="' + esc(run.pvp.oppName) + '">' + esc((run.pvp.oppName || "?").slice(0, 1).toUpperCase()) + "</span>" : '<span class="abot" title="Computer">&#129302;</span>';
   A.classList.toggle("pvp", !!run.pvp);
@@ -8674,6 +8823,7 @@ function fightCount(txt, word) {
   c.textContent = txt; c.className = "acount"; void c.offsetWidth; c.className = "acount show" + (word ? " word" : "");
 }
 function fightWantBlock() { return !!(FIN.held[KEYS.defend] || FIN.touchBlk || FIN.clickBlk || FIN.padBlk); }
+function fxNow() { return performance.now() - ((ARENA && ARENA.pauseAcc) || 0) * 1000; }   // Update 28: effects stop while paused
 function fightNow(run) { return performance.now() / 1000 - ((run && run.pauseAcc) || 0); }
 // Friendly and Wager battles never pause: the menu opens, but the fight keeps going (and keeps talking to the server)
 function fightPaused(run) { if (run.pvp) return false; return run.paused || PZ.open || run.asking || document.hidden || !!document.querySelector(".askwrap.open") || $("keysbox").classList.contains("open"); }
@@ -8687,12 +8837,15 @@ function fightFrame(run, now) {
     const k = FIN.held, locked = performance.now() < (run.lock || 0), slowed = performance.now() < (run.slowUntil || 0);
     const menu = run.pvp && PZ.open;
     const axis = locked || menu ? 0 : run.auto ? Math.max(-1, Math.min(1, FIN.autoAxis || 0)) : Math.max(-1, Math.min(1, ((k[KEYS.left] || k.ArrowLeft) ? -1 : 0) + ((k[KEYS.right] || k.ArrowRight) ? 1 : 0) + FIN.joy + FIN.padAxis));   // Update 24: AUTO moves the hero while it's on
-    // the shield lasts up to 3 seconds (F_SHIELD), then needs 4 seconds to come back (the server checks the same rule); let go to raise it again
+    // Update 28: the shield is press-and-hold with a meter (the server runs the same rule). Holding drains it (up to F_SHIELD = 4 s),
+    // a tap costs F_SH_TAP, letting go lowers it at once, an empty meter lowers it (let go to raise it again), and it refills in F_SH_FULL.
     const want = fightWantBlock() && run.jt <= 0 && !locked && !menu, tnow = performance.now() / 1000;
     if (!want) run.brel = false;
+    if (run.sm == null) run.sm = F_SHIELD;
     let blk = run.blk;
-    if (blk) { if (!want || tnow - run.bt >= F_SHIELD) { blk = false; run.bcdEnd = tnow + 4.1; run.brel = want; } }
-    else if (want && !run.brel && tnow >= (run.bcdEnd || 0)) { blk = true; run.bt = tnow; }
+    if (blk) { run.sm -= dt; if (!want || run.sm <= 0) { blk = false; run.slo = tnow; run.brel = want && run.sm <= 0; run.sm = Math.max(0, run.sm); } }
+    else { if (tnow - (run.slo || 0) >= F_SH_DELAY) run.sm = Math.min(F_SHIELD, run.sm + F_SHIELD / F_SH_FULL * dt);
+      if (want && !run.brel && run.sm >= F_SH_MIN) { blk = true; run.bt = tnow; run.sm -= F_SH_TAP; } }
     shieldPaint(run, tnow);
     if (blk !== run.blk) { run.blk = blk; run.dirty = true; fightAnim(run, 0, blk ? "block" : "idle"); if (blk) fightSfx("guard", "whoosh"); }
     if (run.kb) { const q = Math.min(1, (performance.now() - run.kb.t0) / 260); run.px = run.kb.from + (run.kb.to - run.kb.from) * (1 - Math.pow(1 - q, 3)); if (q >= 1) run.kb = null; }
@@ -8702,10 +8855,11 @@ function fightFrame(run, now) {
       const k = run.jt > 0 ? 8 : Math.abs(want) > Math.abs(run.vx || 0) ? 12 : 30; run.vx = (run.vx || 0) + (want - (run.vx || 0)) * (1 - Math.exp(-dt * k));   // same feel at 30, 60 or 120 fps
       if (Math.abs(run.vx) < 0.01 && want === 0) run.vx = 0;
       const nx = Math.max(-F_ARENA, Math.min(run.exs - F_MIN, run.px + run.vx * dt)); if (nx === run.px && run.vx !== 0) run.vx = 0; run.px = nx; }
-    const moving = Math.abs(axis) > 0.1 && run.jt <= 0 && !blk, a0 = run.act[0], hasWalk = !!(a0 && a0.A.clips.walk);
+    const moving = Math.abs(axis) > 0.1 && Math.abs(run.vx || 0) > 0.05 && run.jt <= 0 && !blk, a0 = run.act[0], hasWalk = !!(a0 && a0.A.clips.walk);
     run.bob = moving && !hasWalk ? run.bob + dt * 13 : 0;
-    if (hasWalk && run.v) { const ws = 1.25 * fWalk(run.me.stats) / 2.3 * (axis < 0 ? -0.8 : 1);       // stride matches the speed; stepping back walks backwards
-      if (moving && (a0.name === "idle" || a0.name === "rest")) H3D.play(a0, "walk", { loop: true, speed: ws }); else if (!moving && a0.name === "walk") H3D.play(a0, "idle", { loop: true });
+    if (hasWalk && run.v) { const g0 = H3D.gait(a0), sv = Math.max(-WALKMAX, Math.min(WALKMAX, (run.vx || 0) / Math.max(0.05, (g0 ? g0.v : 1) * a0.size)));
+      const ws = g0 ? (Math.abs(sv) < 0.12 ? 0.12 * Math.sign(sv || 1) : sv) : 1.25 * fWalk(run.me.stats) / 2.3 * (axis < 0 ? -0.8 : 1);   // Update 28: the walk plays exactly as fast as the hero really moves, so the feet stay planted
+      if (moving && (a0.name === "idle" || a0.name === "rest")) H3D.play(a0, "walk", { loop: true, speed: ws }); else if (!moving && a0.name === "walk") H3D.play(a0, "idle", { loop: true, blend: 0.22 });
       if (moving && a0.name === "walk") a0.speed = ws; }
     if (run.jt > 0) { run.jt -= dt; run.jy = run.jt > 0 ? jumpY(1 - run.jt / 0.5) : 0; if (run.jt <= 0) run.land = performance.now(); }
     if (run.jbuf && run.jt <= 0 && run.jcd <= 0) { run.jbuf = false; if (!run.blk && !locked) fightAct("jump"); }   // a jump pressed just before landing still happens
@@ -8724,8 +8878,10 @@ function fightFrame(run, now) {
   const de = run.ex - run.exs, ade = Math.abs(de), esp = ade > 0.6 ? 9 : Math.min(3.4, Math.max(run.exV || 0, ade * 4.5, 0.4));
   const estep = Math.sign(de) * Math.min(ade, esp * dt); run.exs += estep;
   if (dt > 0 && Math.abs(estep) / dt > 0.15) { run.exMv = tn2; run.exDir = Math.sign(estep); }
+  if (dt > 0) run.exSp = (run.exSp || 0) + (Math.abs(estep) / dt - (run.exSp || 0)) * Math.min(1, dt * 12);   // the opponent's real ground speed (smoothed)
   { const a1 = run.act[1]; if (a1 && run.v && a1.A.clips.walk && !run.over) { const mv = tn2 - (run.exMv || 0) < 0.15;   // keeps walking through tiny gaps (no restarting the walk every update)
-      const ws = 1.25 * fWalk(run.opp.stats) / 2.3 * ((run.exDir || -1) > 0 ? -0.8 : 1);
+      const g1 = H3D.gait(a1), sp1 = Math.max(0.3, Math.min(WALKMAX, (run.exSp || 0) / Math.max(0.05, (g1 ? g1.v : 1) * a1.size)));
+      const ws = g1 ? sp1 * ((run.exDir || -1) > 0 ? -1 : 1) : 1.25 * fWalk(run.opp.stats) / 2.3 * ((run.exDir || -1) > 0 ? -0.8 : 1);
       if (mv && (a1.name === "idle" || a1.name === "rest")) H3D.play(a1, "walk", { loop: true, speed: ws }); else if (!mv && a1.name === "walk") H3D.play(a1, "idle", { loop: true });
       if (mv && a1.name === "walk") a1.speed = ws; } }
   run.lg[0] = Math.max(0, run.lg[0] - dt); run.lg[1] = Math.max(0, run.lg[1] - dt);
@@ -8753,7 +8909,10 @@ function fightDraw(run, dt) {
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
   const hop = i => { const h = run.winHop; if (!h || h.i !== i) return 0; const t = (performance.now() - h.t0) / 1000 - 0.15; if (t < 0 || t > 1.65) return 0; const k = t % 0.55 / 0.55; return Math.sin(Math.PI * k) * 0.16 * (1 - Math.floor(t / 0.55) * 0.22); };   // Update 25: three victory hops for heroes without a usable victory clip
   if (run.act[0] && !run.winCam) run.act[0].size = F_SIZE * PSIZE; if (run.act[1] && !run.winCam) run.act[1].size = F_SIZE * PSIZE;
-  if (run.act[0]) { run.act[0].x = x0; run.act[0].y = run.jy + bob + br + hop(0); } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = -br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1); }
+  // Update 28: each move's own height over the sand is measured once, so feet touch the ground (no floating, no sinking), eased between moves
+  const gnd = a => { if (!a || !a.A) return 0; const nm = a.name; return ["walk", "idle", "rest", "block"].includes(nm) ? H3D.lift(a.A, nm) * a.size : 0; };
+  run.gl = run.gl || [0, 0]; for (let i = 0; i < 2; i++) run.gl[i] += (gnd(run.act[i]) - run.gl[i]) * Math.min(1, dt * 10);
+  if (run.act[0]) { run.act[0].x = x0; run.act[0].y = run.jy + bob + br + hop(0) - run.gl[0]; } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = -br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1) - run.gl[1]; }
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
   run.visW = visW; fightPrints(run, x0, x1, pct);
   const f0 = $("fit0"), f1 = $("fit1"); f0.style.setProperty("--fx", pct(x0)); f1.style.setProperty("--fx", pct(x1));
@@ -8813,7 +8972,7 @@ function footLayer(run) {
   return L;
 }
 function fightMark(run, x, kind, o) {                                                       // kind: "print" (o = { i, side, dir, land }) or "puff" (a burst of sand)
-  o = o || {}; const now = performance.now();
+  o = o || {}; const now = fxNow();
   if (kind === "puff") { const n = o.n || 10; for (let k = 0; k < n; k++) run.sand.push({ x: x + (Math.random() - 0.5) * 0.12, y: 0, vx: (Math.random() - 0.5) * (o.spread || 1.2), vy: 0.6 + Math.random() * 1.4, t: now, life: 500 + Math.random() * 400 }); }
   else { const id = o.i === 1 ? run.opp.hero : run.me.hero; if (FOOT_NONE.has(id)) return;
     run.prints.push({ x, side: o.side || 1, dir: o.dir || 1, kind: FOOT_KIND[id] || "boot", t: now, life: o.land ? 5200 : 4600, deep: o.land ? 1.25 : 1 });
@@ -8821,8 +8980,11 @@ function fightMark(run, x, kind, o) {                                           
   while (run.prints.length > 48) run.prints.shift();
   while (run.sand.length > 90) run.sand.shift();
 }
+let FSTEP = [0, 0];
+let WALKMAX = 5;   // Update 28: how fast a walk may play to keep the feet planted (the heroes cover 3-5 body heights a second)
+function footstep(i) { const n = performance.now(); if (n - FSTEP[i] < 110) return; FSTEP[i] = n; try { heroSound(i ? "step2" : "step"); } catch (e) {} }   // a soft step on the sand (Sound effects)
 function fightPrints(run, x0, x1, pct) {
-  const xs = [x0, x1], now = performance.now(), A = $("arena"), stride = 0.3 * F_SIZE;
+  const xs = [x0, x1], now = fxNow(), A = $("arena"), stride = 0.3 * F_SIZE;
   run.sand = run.sand || [];
   if (!run.over) for (let i = 0; i < 2; i++) {
     if (run.lastX[i] === null) run.lastX[i] = xs[i];
@@ -8830,7 +8992,15 @@ function fightPrints(run, x0, x1, pct) {
     if (Math.abs(dx) > 1e-4) run.mdir = run.mdir || [1, -1], run.mdir[i] = Math.sign(dx);
     if (!air && Math.abs(dx) < 0.3) run.stepAcc[i] += Math.abs(dx);                        // (a knock-back jump of the picture doesn't leave a trail)
     run.lastX[i] = xs[i];
-    if (run.stepAcc[i] >= stride) { run.stepAcc[i] = 0; run.foot[i] = -run.foot[i]; const dir = (run.mdir || [1, -1])[i]; fightMark(run, xs[i] + dir * 0.05, "print", { i, side: run.foot[i], dir }); }
+    // Update 28: a footprint (and a footstep) the moment a foot really touches the sand, under that foot. Models without foot bones keep the old stride rule.
+    const ac = run.act[i], g = ac && run.v && ac.name === "walk" && !air ? H3D.gait(ac) : null, ft = g && H3D.feet(ac);
+    if (ft && g.td) { run.ct = run.ct || [null, null]; run.stepAcc[i] = 0;
+      const t1 = ac.t, t0 = run.ct[i] == null ? t1 : run.ct[i], fwd = (ac.speed || 1) >= 0; run.ct[i] = t1;
+      const hit = p => fwd ? (t1 >= t0 ? p > t0 && p <= t1 : p > t0 || p <= t1) : (t1 <= t0 ? p < t0 && p >= t1 : p < t0 || p >= t1);
+      for (let k = 0; k < 2; k++) if (t1 !== t0 && g.td[k].some(hit)) { const dir = (run.mdir || [1, -1])[i]; fightMark(run, ft[k].x, "print", { i, side: k ? 1 : -1, dir }); footstep(i); }
+      continue; }
+    if (run.ct) run.ct[i] = null;
+    if (run.stepAcc[i] >= stride) { run.stepAcc[i] = 0; run.foot[i] = -run.foot[i]; const dir = (run.mdir || [1, -1])[i]; fightMark(run, xs[i] + dir * 0.05, "print", { i, side: run.foot[i], dir }); footstep(i); }
   }
   const airNow = run.jy > 0.03;
   if (run.wasAir && !airNow) { const dir = (run.mdir || [1])[0]; fightMark(run, x0, "print", { i: 0, side: 1, dir, land: true }); fightMark(run, x0 + 0.02, "print", { i: 0, side: -1, dir, land: true }); fightMark(run, x0, "puff", { n: 14, spread: 1.6 }); }
@@ -8857,9 +9027,9 @@ function fightPrints(run, x0, x1, pct) {
   }
   g.globalAlpha = 1;
 }
-const F_SHIELD = 3;
+const F_SHIELD = 4, F_SH_TAP = 0.25, F_SH_MIN = 0.3, F_SH_FULL = 5.5, F_SH_DELAY = 0.4;   // Update 28: 4 s of shield (was 3), refills in 5.5 s (was a 4.1 s lock)
 // Update 24: heroes are drawn 6% bigger (only the picture: reach and hits are measured by the server exactly as before)
-const F_SIZE = 1.06, F_JUMP_COST = 12, F_JUMP_GAP = 0.85;   // a jump costs 12 stamina and needs 0.85 s before the next one (the server: public.jump_cost(), public.jump_gap())
+const F_SIZE = 1.06, F_JUMP_COST = 10, F_JUMP_GAP = 0.85;   // Update 28: a jump costs 10 (was 12)   // a jump costs 12 stamina and needs 0.85 s before the next one (the server: public.jump_cost(), public.jump_gap())
 const F_JUMPH = 0.55, F_HEAD = F_SIZE + F_JUMPH + 0.06;   // every hero is 1 unit tall; jump height; headroom kept clear above a jumping hero
 // the jump: a quick take-off, a short hang at the top, a slightly faster fall (same 0.5 s and height the server expects)
 function jumpY(p) { p = Math.max(0, Math.min(1, p)); const up = 0.54; return F_JUMPH * (p < up ? 1 - Math.pow(1 - p / up, 2) : 1 - Math.pow((p - up) / (1 - up), 2)); }                                   // seconds a shield lasts (Update 23: was 2). The server uses public.shield_secs()
@@ -8883,19 +9053,20 @@ function fightPump(run) {
   }, () => { run.inflight = false; run.errs++; run.sent = performance.now() + 400; });
 }
 function shieldPaint(run, tnow) {
-  const A = $("arena"), cd = Math.max(0, (run.bcdEnd || 0) - tnow), left = run.blk ? Math.max(0, F_SHIELD - (tnow - run.bt)) : 0;
+  const A = $("arena"), sm = run.sm == null ? F_SHIELD : run.sm, left = run.blk ? sm : 0,
+    cd = !run.blk && sm < F_SH_MIN ? (F_SH_MIN - sm) / (F_SHIELD / F_SH_FULL) + Math.max(0, F_SH_DELAY - (tnow - (run.slo || 0))) : 0;
   const k = cd > 0 ? Math.round(cd * 10) : -1, st = run.blk ? "on" : cd > 0 ? "cool" : "ready", btns = document.querySelectorAll('#khud [data-act="defend"], #pad .pb[data-act="defend"]');
   const fresh = [...btns].some(b => b.dataset.sh !== st);                                 // a redrawn button (new controls, new layout) gets its state straight back
-  if (!fresh && k === run.cdShown && run.blk === run.blkShown && (left < 0.5) === run.lowShown) return;
+  const mk = Math.round(sm * 20); if (!fresh && k === run.cdShown && run.blk === run.blkShown && (left < 0.5) === run.lowShown && mk === run.smShown) return; run.smShown = mk;
   run.cdShown = k; run.blkShown = run.blk; run.lowShown = left < 0.5;
-  A.classList.toggle("shcool", cd > 0); A.style.setProperty("--shcd", (cd / 4.1).toFixed(3));
+  A.classList.toggle("shcool", cd > 0); A.style.setProperty("--shcd", (1 - sm / F_SHIELD).toFixed(3));
   // Update 24: the shield button never moves or hides; it shows Ready, Up (with the time left) or a cooling-down ring with the seconds
-  btns.forEach(b => { b.dataset.sh = st; b.dataset.cd = cd > 0 ? Math.ceil(cd) : ""; b.style.setProperty("--shp", cd > 0 ? (1 - cd / 4.1).toFixed(3) : run.blk ? (left / F_SHIELD).toFixed(3) : "1");
+  btns.forEach(b => { b.dataset.sh = st; b.dataset.cd = cd > 0 ? Math.ceil(cd) : ""; b.style.setProperty("--shp", (sm / F_SHIELD).toFixed(3));
     b.setAttribute("aria-label", st === "on" ? "Defend: shield up" : st === "cool" ? "Defend: ready in " + Math.ceil(cd) + " seconds" : "Defend: ready"); });
   const f0 = $("fit0"); if (f0) f0.classList.toggle("guard-low", !!run.blk && left < 0.5);
 }
 function fightApply(run, d) {
-  if (d.bcd != null && +d.bcd > 0) { const tn = performance.now() / 1000; run.bcdEnd = Math.max(run.bcdEnd || 0, tn + +d.bcd); }
+  if (d.sm != null && run.sm != null && Math.abs(run.sm - +d.sm) > 0.6) run.sm = +d.sm;          // Update 28: the server's shield meter wins a real disagreement
   if (run.pvp) {
     if (d.seq != null) run.pvp.seq = d.seq;
     for (const c of d.chat || []) pvpChatLine(c.a, c.m, run.pvp.oppName);
@@ -9355,8 +9526,8 @@ function xpPopup(u, x) {
   let done = false, raf = 0, timer = 0, blip = 0;
   const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(timer); paint(a.level, a.xp); if (ups) showUp(a.level, ups); w.querySelector("#xpskip").style.visibility = "hidden"; };
   const tick = pitch => { if (AMUTE || quiet) return; const c = ac(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-    o.type = "triangle"; o.frequency.value = 620 + pitch * 520; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * (typeof SFXVOL !== "undefined" ? SFXVOL : 1) + 0.0001, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + .09);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .1); };
+    o.type = "triangle"; o.frequency.value = 620 + pitch * 520; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 + 0.0001, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + .09);
+    o.connect(g); g.connect(audBus("sfx") || c.destination); o.start(t); o.stop(t + .1); };
   const run = (i, gained) => {
     if (done) return; if (i >= segs.length) return finish();
     const g = segs[i], len = Math.max(0, g.to - g.from), ms = Math.max(220, 1500 * len / total), t0 = performance.now();
@@ -9508,7 +9679,7 @@ function musicStart() {
 // phones and Safari only let sound start from a tap, so unlock the music player on the very first tap anywhere
 function musicWire(a) {
   if (a._wired) return; a._wired = true;
-  try { const c = ac(); if (!c || !c.createMediaElementSource) return; const srcN = c.createMediaElementSource(a), g = c.createGain(); srcN.connect(g); g.connect(c.destination);
+  try { const c = ac(); if (!c || !c.createMediaElementSource) return; const srcN = c.createMediaElementSource(a), g = c.createGain(); srcN.connect(g); g.connect(audBus("music") || c.destination);
     let v = a.volume; g.gain.value = v; Object.getPrototypeOf(HTMLMediaElement.prototype); const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "volume");
     d.set.call(a, 1); Object.defineProperty(a, "volume", { configurable: true, get() { return v; }, set(x) { v = Math.max(0, Math.min(1, +x || 0)); g.gain.value = v; } }); a._gain = g;
   } catch (e) {}
@@ -9570,12 +9741,12 @@ function fightSfx(group, fallback, el) {
   if (wb) { if (AMUTE) return; const c = ac(); if (!c) return; const now = performance.now();
     if (now - (SFX.lastAt[ownKey] || 0) < 70) return; SFX.lastAt[ownKey] = now;                    // never the same recording twice on top of itself
     SFX.live = SFX.live.filter(x => !x.done); if (SFX.live.length >= 6) { const o = SFX.live.shift(); try { o.src.stop(); } catch (e) {} }
-    const src = c.createBufferSource(), g = c.createGain(), rec = { src, done: false }; src.buffer = wb; g.gain.value = 0.8 * SFXVOL; src.connect(g); g.connect(c.destination); src.onended = () => { rec.done = true; };
+    const src = c.createBufferSource(), g = c.createGain(), rec = { src, done: false }; src.buffer = wb; g.gain.value = 0.8; src.connect(g); g.connect(audBus("sfx") || c.destination); src.onended = () => { rec.done = true; };
     try { src.start(); SFX.live.push(rec); (window.__SFXLOG = window.__SFXLOG || []).push([ownKey, Math.round(now)]); } catch (e) {} return; }
   if (own && !SFX.buf[ownKey] && SFX.bufTried[ownKey] !== "ok") { if (AMUTE) return; const a = own.cloneNode(); a.volume = 0.8 * SFXVOL; const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
   const list = SFX.have[group];
   if (list && list.length) { if (AMUTE) return; const i = SFX.turn[group] = ((SFX.turn[group] || 0) + 1) % list.length, a = list[i].cloneNode(); a.volume = 0.85 * SFXVOL; const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
-  if (fallback) { SFX_GAIN = typeof SFXVOL === "number" ? SFXVOL : 1; try { heroSound(fallback); } finally { SFX_GAIN = 1; } }
+  if (fallback) heroSound(fallback);                                                        // Update 28: the Sound effects bus sets the volume
 }
 (function () { const _open = openFight; openFight = function () { sfxProbe(); return _open.apply(this, arguments); }; })();
 
@@ -9589,6 +9760,7 @@ const VOX = { buf: {}, bag: {}, last: {}, cur: null, lastAt: 0 };
 try { const h = JSON.parse(localStorage.getItem("tyd_vox") || "{}"); if (h && h.last) VOX.last = h.last; } catch (e) {}
 function voxKey(side) { const v = side && HERO_VOICE[side.hero]; return v && side.el && VOX_IDX[side.el + "_" + (v === "f" ? "female" : "male")] ? side.el + "_" + (v === "f" ? "female" : "male") : null; }
 function voxPreload(sides) {
+  return;                                                                                   // Update 28: the synthetic hero quips are off, so they are never downloaded
   const c = ac(); if (!c) return;
   for (const s of sides) { const key = voxKey(s); if (!key || key in VOX.buf) continue; VOX.buf[key] = null;
     fetch("arena/voice_" + key + ".mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error("missing"))).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { VOX.buf[key] = buf; }).catch(() => {}); }
@@ -9602,12 +9774,13 @@ function voxPick(id) {
   return n;
 }
 function voxSay(side, who, move) {
+  return false;                                                                             // Update 28: hero quips were synthetic voices; the owner wants only his own recordings
   if (AMUTE) return false; const key = voxKey(side), buf = key && VOX.buf[key]; if (!buf) return false;
   const c = ac(); if (!c) return false; const now = c.currentTime;
   if (VOX.cur && now < VOX.cur.end) return false;                                                    // somebody is still talking
   if (move === "attack" && (performance.now() - VOX.lastAt < 3200 || Math.random() > 0.22)) return false;
   const seg = VOX_IDX[key][move][voxPick(key + ":" + move)]; if (!seg) return false;
-  try { const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = SFXVOL; src.connect(g); g.connect(c.destination);
+  try { const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = 1; src.connect(g); g.connect(audBus("sfx") || c.destination);
     const off = Math.max(0, seg[0] - 0.03), dur = Math.min(buf.duration - off, seg[1] + 0.1); src.start(now, off, dur);
     VOX.cur = { src, end: now + dur, text: seg[2] }; VOX.lastAt = performance.now(); (VOX.log = VOX.log || []).push(key + ":" + move + ":" + seg[2]);
   } catch (e) { return false; }
@@ -10185,6 +10358,7 @@ function pracAI(run, P, now, dt, lvl, ev) {
     d = Math.min(d, run.max[0] * (tut ? .05 : easy ? .06 : ai.k === "ultimate" ? .45 : .22));   // Update 23: tutorial at most 5% a hit, Training Grounds 6% (was 8%)
     P.hp[0] = Math.max(0, P.hp[0] - d);
     ev.push({ a: 1, t: ai.k, r, d: Math.round(d), hp: [Math.round(P.hp[0] * 10) / 10, Math.round(P.hp[1] * 10) / 10] });
+    if (P.hp[0] <= 0 && run.guest) { gtEnd(run, false); return; }                                 // Update 28: the new-player tutorial fights end with a K.O.
     if (P.hp[0] <= 0) { koStamp(run, true); koVoice(); run.later(900, () => { P.hp[0] = run.max[0]; setHP(0, run.max[0], run.max[0]); aPop(0, "RESET", "miss"); }); }   // you get back up too
     ai.sw = 0; ai.k = null; ai.ao = now + (easy ? 1.6 + Math.random() * .8 : .6 + Math.random() * .5);   // hit, then back off
   }
@@ -10224,7 +10398,8 @@ function pracTick(run, act) {
       const e = { a: 0, t: act, r, d: Math.round(d), hp: [Math.round(P.hp[0]), Math.round(P.hp[1] * 10) / 10] };
       if (ult && r === "hit" && typeof HERO_ULT_FX !== "undefined" && HERO_ULT_FX[run.me.hero]) { e.fx = Object.assign({}, HERO_ULT_FX[run.me.hero]); if (e.fx.p) P.ex = Math.min(F_ARENA, Math.max(run.px + .8, P.ex + e.fx.p)); e.ex = P.ex; }
       ev.push(e); if (d > 0) { P.hits++; P.total += d; P.best = Math.max(P.best, d); if (ult) P.ult++; else P.atk++; }
-      if (P.hp[1] <= 0) { koStamp(run, true); koVoice(); run.later(900, () => { P.hp[1] = run.max[1]; setHP(1, run.max[1], run.max[1]); aPop(1, "RESET", "miss"); }); }   // the dummy gets back up (Update 24: with a small K.O.)
+      if (P.hp[1] <= 0 && run.guest) gtEnd(run, true);
+      else if (P.hp[1] <= 0) { koStamp(run, true); koVoice(); run.later(900, () => { P.hp[1] = run.max[1]; setHP(1, run.max[1], run.max[1]); aPop(1, "RESET", "miss"); }); }   // the dummy gets back up (Update 24: with a small K.O.)
     }
   }
   // Easy Mode AI: in the tutorial it stands still until the Defend step, then it attacks gently (slow, easy-to-see swings, small hits)
@@ -12206,7 +12381,7 @@ function autoThink(run) {
   if (!run.auto || !run.live || run.over || fightPaused(run)) { FIN.autoAxis = 0; FIN.autoBlk = false; return; }
   const t = performance.now() / 1000, me = run.px, op = run.exs, dist = Math.abs(op - me), dir = op >= me ? 1 : -1;
   const stm = run.stm[0], ultReady = run.ul[0] <= 0.05, locked = performance.now() < (run.lock || 0);
-  const shieldOk = !run.blk && t >= (run.bcdEnd || 0) && !run.brel, jumpOk = run.jt <= 0 && run.jcd <= 0 && stm >= F_JUMP_COST && !run.blk;
+  const shieldOk = !run.blk && (run.sm == null || run.sm >= F_SH_MIN + 0.2) && !run.brel, jumpOk = run.jt <= 0 && run.jcd <= 0 && stm >= F_JUMP_COST && !run.blk;
   if (locked) { FIN.autoAxis = 0; return; }
   // 1) defending: react to a swing after a human moment (about a quarter of a second), and sometimes not at all
   const ow = run.ow;
@@ -12421,7 +12596,7 @@ function ann(k, o) {
   if (ANN.src && ANN.cur && pri < ANN.pri) { if (o.after) ANN.next = k; return false; }       // something more important is talking
   if (ANN.src && ANN.cur && pri === ANN.pri && o.after) { ANN.next = k; return false; }
   annStop(); ANN.last[k] = now;
-  const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = ANN.vol; src.connect(g); g.connect(c.destination);
+  const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = 1; src.connect(g); g.connect(audBus("ann") || c.destination);
   ANN.src = src; ANN.cur = k; ANN.pri = pri; annDuck(true);
   src.onended = () => { if (ANN.src !== src) return; ANN.src = null; ANN.cur = null; ANN.pri = 0; const nx = ANN.next; ANN.next = null; if (nx && nx !== k) { if (!ann(nx)) annDuck(false); } else annDuck(false); };
   try { src.start(); } catch (e) { ANN.src = null; ANN.cur = null; ANN.pri = 0; return false; }
@@ -12758,7 +12933,7 @@ function v26Bus() {
   if (!V26.bus || V26.bus.context !== c) {
     const g = c.createGain(), lim = c.createDynamicsCompressor();                       // a soft limiter on the combat voices only
     lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 10; lim.attack.value = 0.002; lim.release.value = 0.12;
-    g.connect(lim); lim.connect(c.destination); V26.bus = g;
+    g.connect(lim); lim.connect(audBus("ann") || c.destination); V26.bus = g;   // Huss and the jump are Announcer recordings (Update 28)
   }
   return V26.bus;
 }
@@ -12795,7 +12970,7 @@ ann = function (k, o) {
   if (ANN.src && ANN.cur && pri < ANN.pri) { if (o.after) ANN.next = k; return false; }       // something more important is talking
   if (ANN.src && ANN.cur && pri === ANN.pri && o.after) { ANN.next = k; return false; }
   const nx = ANN.next; annStop(); ANN.next = nx === k ? null : nx; ANN.last[k] = now;
-  const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = ANN.vol; src.connect(g); g.connect(c.destination);
+  const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = 1; src.connect(g); g.connect(audBus("ann") || c.destination);
   ANN.src = src; ANN.cur = k; ANN.pri = pri; annDuck(true); if (pri >= 40) v26Duck(true);
   src.onended = () => { if (ANN.src !== src) return; ANN.src = null; ANN.cur = null; ANN.pri = 0; const n2 = ANN.next; ANN.next = null;
     if (n2 && n2 !== k) { if (!ann(n2)) { annDuck(false); v26Duck(false); } } else { annDuck(false); v26Duck(false); } };
@@ -12812,7 +12987,7 @@ annResult = function (run, d) {
 // a punch or a jump: its own short copy of the sound, started right now
 function v26Play(k, side, t0) {
   const cfg = V26.combat[k]; if (!cfg) return false;
-  if ((typeof AMUTE !== "undefined" && AMUTE) || !(SFXVOL > 0)) return false;
+  if (!AUD.on || !(AUD.ann > 0)) return false;
   const b = V26.buf[k]; if (!b) { annLoad(); return false; }
   const c = ac(); if (!c || c.state !== "running") return false;                           // never queued: a sound that can't start now is dropped
   const t = performance.now(), key = k + side;
@@ -12826,7 +13001,7 @@ function v26Play(k, side, t0) {
   const all = V26.live.filter(x => x.end > now + 0.07); if (all.length >= 5) fadeOut(all[0]);
   const n = V26.live.filter(x => x.end > now + 0.07).length;
   const src = c.createBufferSource(), g = c.createGain(); src.buffer = b;
-  g.gain.value = cfg.gain * SFXVOL * (side ? 0.85 : 1) * (n === 0 ? 1 : n === 1 ? 0.8 : 0.66);   // more voices at once: each a little quieter
+  g.gain.value = cfg.gain * (side ? 0.85 : 1) * (n === 0 ? 1 : n === 1 ? 0.8 : 0.66);   // more voices at once: each a little quieter
   src.connect(g);
   if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = side ? 0.2 : -0.2; g.connect(p); p.connect(bus); } else g.connect(bus);
   try { src.start(now); } catch (e) { return false; }
@@ -12997,7 +13172,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612210017";
+const TYD_BUILD = "202612210148";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -13055,7 +13230,7 @@ function vTry() {
     const items = [...d.querySelectorAll(".ddmenu button")], i = items.indexOf(e.target); if (!items.length) return;
     const focus = k => { const m = d.querySelector(".ddmenu"); d.classList.add("open"); d.classList.remove("shut");
       if (m) { m.style.transition = "none"; void m.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { m.style.transition = ""; })); }   // visible at once, so the item can take focus straight away
-      const el = items[(k + items.length) % items.length]; el.focus(); [40, 120, 300].forEach(t => setTimeout(() => { if (d.classList.contains("open") && document.activeElement !== el && !d.contains(document.activeElement) || document.activeElement === d.querySelector(".ddbtn")) el.focus(); }, t)); };
+      const el = items[(k + items.length) % items.length]; el.focus(); [40, 120, 300].forEach(t => setTimeout(() => { if (d.classList.contains("open") && document.activeElement !== el && (!d.contains(document.activeElement) || document.activeElement === d.querySelector(".ddbtn"))) el.focus(); }, t)); };
     if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); focus(i + 1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); focus(i < 0 ? items.length - 1 : i - 1); }
     else if (e.key === "Home" && i >= 0) { e.preventDefault(); e.stopPropagation(); focus(0); }
@@ -13350,11 +13525,11 @@ function s26nav() {
     if (PZ.view === "main") { const res = p.querySelector('[data-p="resume"]'), run = ARENA; if (res && !p.querySelector('[data-p="auto"]')) {
       const b = document.createElement("button"); b.type = "button"; b.className = "apb apauto"; b.dataset.p = "auto";
       const wager = run && autoWager(run), tut = run && run.tut, on = !!(run && run.auto);
-      b.disabled = !!(wager || tut); b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.innerHTML = wager ? "&#129302; AUTO <small>not allowed in Wager Battles</small>" : tut ? "&#129302; AUTO <small>after the tutorial</small>" : "&#129302; AUTO <b class=\"apsw " + (on ? "on" : "") + "\">" + (on ? (run.live ? "ON" : "READY") : "OFF") + "</b>";
+      b.disabled = !!tut; b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.innerHTML = tut ? "&#129302; AUTO <small>after the tutorial</small>" : "&#129302; AUTO <b class=\"apsw " + (on ? "on" : "") + "\">" + (on ? (run.live ? "ON" : "READY") : "OFF") + "</b>";
       b.onclick = () => { if (b.disabled) return; autoToggle(); pausePaint(); }; res.after(b); } }
     return r; };
-  const _pd = pauseDo; pauseDo = function (a) { if (a === "auto") { const run = ARENA; if (run && !autoWager(run) && !run.tut) autoToggle(); return pausePaint(); } return _pd.apply(this, arguments); };
+  const _pd = pauseDo; pauseDo = function (a) { if (a === "auto") { const run = ARENA; if (run && !run.tut) autoToggle(); return pausePaint(); } return _pd.apply(this, arguments); };
 })();
 
 /* ---------- Ultimate ready: a gold glow and ULTIMATE READY; cooldowns as rings that fill up ---------- */
@@ -13765,6 +13940,471 @@ async function onbVaultCoach() {
   // the shop look only on the shop tab
   const _ht = heroTabs; heroTabs = function () { const r = _ht.apply(this, arguments); $("heroes").classList.toggle("hs27", HTAB === "shop"); return r; };
 })();
+
+/* =====================================================================================
+   UPDATE 28
+   ===================================================================================== */
+
+/* ---------- AUDIO: one shared state, four volumes and one SOUND ON / OFF everywhere ----------
+   Root cause of "no countdown, wrong synthetic voice" (Update 26 live): the ten recordings were never uploaded to
+   arena/voice/, so every announcer line failed to load (404) and stayed silent, while the old synthetic hero quips
+   (arena/voice_<element>_<male|female>.mp3) still played. The quips are now off and the recordings ship with this update. */
+const AUD_CATS = [["music", "Music", "Background music in battles"], ["sfx", "Sound effects", "Attacks, hits, Ultimates, footsteps, shield, menus"],
+  ["bg", "Background sound", "Ocean waves, seagulls, beach ambience"], ["ann", "Announcer", "Your recordings: 3, 2, 1, FIGHT, Huss, jump, Ultimate, K.O., win / lose"]];
+AMUTE_SYNC = function () {
+  AMUTE = !AUD.on; SFXVOL = AUD.sfx; ANN.vol = 1; ANN.mute = !(AUD.ann > 0); FMUSIC.vol = 0.42;
+  if (FMUSIC.a) { if (FMUSIC.a._gain) FMUSIC.a.volume = 0.42; else FMUSIC.a.volume = 0.42 * audVol("music"); }
+  try { paintMute(); } catch (e) {}
+  if (!AUD.on) { try { heroAudioStop(); } catch (e) {} try { annStop(); } catch (e) {} try { v26StopAll(); } catch (e) {} }
+  else if (ARENA && ARENA.id && !ARENA.over && $("arena").classList.contains("open") && !PZ.open) { try { heroAudioStart(); } catch (e) {} }
+};
+AMUTE_SYNC();
+function koVoice() {}                                                                        // the old arena/ko.mp3 never existed (404); the K.O. line is the announcer's
+function audPanel(tag) {
+  const pct = k => Math.round(AUD[k] * 100);
+  return '<div class="aud28" data-audp="' + tag + '"><button type="button" class="aud28on ' + (AUD.on ? "on" : "off") + '" data-audon aria-pressed="' + AUD.on + '">' + (AUD.on ? "&#128266; SOUND ON" : "&#128263; SOUND OFF") + "</button>" +
+    AUD_CATS.map(([k, t, d]) => '<label class="aud28sl' + (tag === "pause" ? " apb apsl" : "") + '" data-p="' + k + '"><span><b>' + t + "</b><small>" + d + '</small></span><input type="range" min="0" max="100" step="5" value="' + pct(k) +
+      '" data-aud="' + k + '" aria-label="' + t + ' volume"><em>' + pct(k) + "%</em></label>").join("") + "</div>";
+}
+function audWire(root) {
+  root.querySelectorAll("[data-aud]").forEach(r => r.oninput = () => { audSet({ [r.dataset.aud]: +r.value / 100 }); audTaste(r.dataset.aud); });
+  root.querySelectorAll("[data-audon]").forEach(b => b.onclick = () => audSet({ on: !AUD.on }));
+}
+function audRepaint() {                                                                      // every open panel shows the same numbers
+  document.querySelectorAll(".aud28").forEach(p => {
+    const b = p.querySelector("[data-audon]"); if (b) { b.className = "aud28on " + (AUD.on ? "on" : "off"); b.setAttribute("aria-pressed", AUD.on); b.innerHTML = AUD.on ? "&#128266; SOUND ON" : "&#128263; SOUND OFF"; }
+    p.classList.toggle("muted", !AUD.on);
+    p.querySelectorAll("[data-aud]").forEach(r => { const v = Math.round(AUD[r.dataset.aud] * 100); if (+r.value !== v) r.value = v; const e = r.nextElementSibling; if (e) e.textContent = v + "%"; });
+  });
+}
+document.addEventListener("tyd-audio", audRepaint);
+let AUDT = 0;
+function audTaste(k) {                                                                        // a short sample of the category you just moved
+  clearTimeout(AUDT); AUDT = setTimeout(() => { if (!AUD.on || !(AUD[k] > 0)) return;
+    if (k === "sfx") heroSound("hit"); else if (k === "bg") heroSound("gull"); else if (k === "ann") { try { annLoad().then(() => { annStop(); ann("fight"); }); } catch (e) {} } }, 160);
+}
+// account sync: signed-in players keep their sound settings on every device (guests: this device only)
+let AUDREM = 0;
+function audSaveRemote() { if (!ME || !sb) return; clearTimeout(AUDREM); AUDREM = setTimeout(() => { sb.rpc("set_my_audio", { p_audio: Object.assign({}, AUD) }).then(() => {}, () => {}); }, 700); }
+async function audLoadRemote() {
+  if (!ME || !sb) return;
+  try { const { data, error } = await sb.rpc("my_prefs"); const a = !error && data && (Array.isArray(data) ? data[0] : data);
+    if (a && a.audio && typeof a.audio === "object") audSet(a.audio, true); } catch (e) {}
+}
+(function () { let last = null; setInterval(() => { const id = ME && ME.id; if (id && id !== last) { last = id; audLoadRemote(); } if (!id) last = null; }, 1500); })();
+// the fight Menu > Sound: the same panel (replaces the separate Sound and Announcer on/off buttons)
+(function () {
+  const _pp = pausePaint; pausePaint = function () {
+    const r = _pp.apply(this, arguments); if (PZ.view !== "settings") return r;
+    const p = pauseEl(); p.innerHTML = '<div class="apcard aud28card"><h3>&#128266; Sound</h3>' + audPanel("pause") + '<button type="button" class="apb gold" data-p="back">&#8592; Back</button><small class="aphint">D-pad left / right changes a slider</small></div>';
+    const on = p.querySelector("[data-audon]"); on.classList.add("apb"); on.dataset.p = "mute";
+    audWire(p); p.querySelectorAll("button.apb").forEach(b => b.onclick = () => pauseDo(b.dataset.p)); pauseFocus(); return r;
+  };
+  pauseVol = function (which, v) { v = Math.max(0, Math.min(100, v)); if (!(which in AUD)) return; audSet({ [which]: v / 100 }); audTaste(which); };
+  const _pd = pauseDo; pauseDo = function (a) { if (a === "mute") { audSet({ on: !AUD.on }); const i = PZ.i; pausePaint(); PZ.i = i; return pauseFocus(); } if (a === "annmute") return; return _pd.apply(this, arguments); };
+})();
+// Settings > Audio: the same panel, plus a test row for the manual checklist
+(function () {
+  const _os = openSettings; openSettings = function () {
+    const r = _os.apply(this, arguments), c = $("set-audio"); if (!c) return r;
+    if (!c.querySelector(".aud28")) {
+      c.innerHTML = "<h2>&#128266; Audio</h2>" + audPanel("settings") +
+        '<div class="setrow aud28test"><button type="button" class="btn-ghost" data-t="ann">&#9654;&#65039; Test announcer (3, 2, 1, FIGHT)</button><button type="button" class="btn-ghost" data-t="sfx">&#9654;&#65039; Test sound effects</button><button type="button" class="btn-ghost" data-t="bg">&#9654;&#65039; Test background sound</button></div>' +
+        '<div class="setrow"><button type="button" class="btn-ghost" id="settest">&#127897;&#65039; Check every announcer recording</button></div><div class="annlist" id="setannlist"></div>';
+      audWire(c);
+      c.querySelectorAll(".aud28test [data-t]").forEach(b => b.onclick = async () => { try { const x = ac(); if (x && x.state !== "running") await x.resume(); } catch (e) {} const t = b.dataset.t;
+        if (t === "ann") { await annLoad(); annStop(); ["three", "two", "one", "fight"].forEach((k, i) => setTimeout(() => ann(k), i * 1000)); }
+        else if (t === "sfx") { heroSound("whoosh"); setTimeout(() => heroSound("hit"), 250); setTimeout(() => heroSound("crit"), 600); }
+        else { heroSound("gull"); } });
+      $("settest").onclick = async () => { try { const x = ac(); if (x && x.state !== "running") await x.resume(); } catch (e) {} await annLoad(); const L = $("setannlist");
+        L.innerHTML = Object.keys(V26.files).map(k => '<button type="button" class="annrow ' + (V26.st[k] === "ok" ? "ok" : "miss") + '" data-k="' + k + '"><b>' + esc(V26.files[k]) + "</b><em>" + (V26.st[k] === "ok" ? "&#9654; Play" : "Missing: arena/voice/" + esc(V26.files[k])) + "</em></button>").join("");
+        L.querySelectorAll(".annrow.ok").forEach(b => b.onclick = () => audPlayRaw(b.dataset.k)); };
+    }
+    audRepaint(); return r;
+  };
+})();
+function audPlayRaw(k) {                                                                     // plays one recording exactly as uploaded (Announcer bus)
+  const c = ac(), b = V26.buf[k]; if (!c || !b || !AUD.on) return; const s = c.createBufferSource(); s.buffer = b; s.connect(audBus("ann")); s.start();
+}
+
+/* ---------- AUTO in Wager Battles: allowed, but it never raises your shield there (you hold it yourself) ---------- */
+autoAllowed = function (run) { return !!(run && run.id && !run.tut && !run.guest); };
+fightWantBlock = function () {                                                               // your own shield ALWAYS works, AUTO or not
+  const manual = !!(FIN.held[KEYS.defend] || FIN.touchBlk || FIN.clickBlk || FIN.padBlk);
+  if (ARENA && ARENA.auto && ARENA.live && !autoWager(ARENA)) return manual || FIN.autoBlk;
+  return manual;
+};
+function autoWagerNote(run) {
+  if (!run || !autoWager(run) || run.autoNote) return; run.autoNote = true;                // once per battle, never again mid-fight
+  let n = $("a28note"); if (!n) { n = document.createElement("div"); n.id = "a28note"; n.className = "a28note"; n.setAttribute("role", "status"); $("arena").appendChild(n); }
+  n.innerHTML = "<b>&#129302; AUTO MODE ENABLED</b><span>Automatic shielding is disabled in Wager Battles. You must activate your shield manually.</span>";
+  n.classList.remove("show"); void n.offsetWidth; n.classList.add("show"); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove("show"), 4200);
+}
+(function () {
+  const _at = autoToggle; autoToggle = function () { const r = _at.apply(this, arguments); const run = ARENA; if (run && run.auto) autoWagerNote(run); return r; };
+  const _ar = arenaReady; arenaReady = function (run) { const r = _ar.apply(this, arguments); if (run && run.auto) autoWagerNote(run); return r; };
+})();
+
+/* ---------- a TRUE pause for Training Grounds, Tyde Trials and the tutorial fights (never Friendly or Wager) ----------
+   The fight clock already stops (logic, AI, cooldowns, stamina, shield, Ultimate, countdown, effects all run on it).
+   This also freezes the 3D animation, the beach video, the music and every other sound, and resumes them where they were. */
+function pz28Freeze(run) {
+  if (!run || run.pvp || run.pz28) return;
+  const v = $("abg"), m = FMUSIC.a;
+  run.pz28 = { ts: run.v && run.v.timeScale != null ? run.v.timeScale : 1, vid: !!(v && !v.paused), mus: !!(m && !m.paused) };
+  if (run.v) run.v.timeScale = 0;
+  if (v && !v.paused) try { v.pause(); } catch (e) {}
+  if (m && !m.paused) try { m.pause(); } catch (e) {}
+  try { if (AC && AC.state === "running") AC.suspend(); } catch (e) {}                     // waves, gulls, effects, announcer: held exactly where they were
+  $("arena").classList.add("pz28");
+}
+function pz28Thaw(run) {
+  if (!run || !run.pz28) return; const s = run.pz28; run.pz28 = null;
+  if (run.v) run.v.timeScale = s.ts;
+  const v = $("abg"), m = FMUSIC.a;
+  if (s.vid && v) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  try { if (AC && AC.state === "suspended") AC.resume(); } catch (e) {}
+  if (s.mus && m && AUD.on && !run.over) { m.volume = FMUSIC.vol; const p = m.play(); if (p && p.catch) p.catch(() => {}); }   // carries on from the same spot
+  $("arena").classList.remove("pz28");
+  if (!run.practice && run.id && sb && !run.guest) sb.rpc("fight_hold", { p_id: run.id }).then(() => {}, () => {});   // Tyde Trials: no jump forward on the server either
+}
+(function () {
+  const _pt = pauseToggle; pauseToggle = function (on) {
+    const was = PZ.open, r = _pt.apply(this, arguments), run = ARENA;
+    if (run && !run.pvp && PZ.open !== was) { if (PZ.open) pz28Freeze(run); else pz28Thaw(run); }
+    if (FMUSIC.a && run && !run.pvp && PZ.open) FMUSIC.a.volume = FMUSIC.vol;              // (the old version only turned the music down)
+    return r;
+  };
+  const _ca = closeArena; closeArena = function () { const run = ARENA; if (run && run.pz28) { run.pz28 = null; $("arena").classList.remove("pz28"); try { if (AC && AC.state === "suspended") AC.resume(); } catch (e) {} } return _ca.apply(this, arguments); };
+})();
+// no sound samples while paused (they would wait and play on resume)
+(function () { const _t = audTaste; audTaste = function (k) { if (ARENA && ARENA.pz28) return; return _t.apply(this, arguments); }; })();
+(function () { const _mr = musicResume; musicResume = function () { if (ARENA && ARENA.pz28) return; return _mr.apply(this, arguments); }; })();
+
+/* ---------- controller button icons, redrawn: crisp vector glyphs in one size, Xbox or PlayStation colours ---------- */
+padGlyph = function (name) {
+  const svgC = (inner, cls) => '<span class="pg8 ' + cls + '"><svg viewBox="0 0 28 28" aria-hidden="true">' + inner + "</svg></span>";
+  const xb = { A: ["#2ea043", "#fff"], B: ["#da3633", "#fff"], X: ["#1f6feb", "#fff"], Y: ["#e3b341", "#1b1400"] };
+  if (xb[name]) { const [bg, fg] = xb[name]; return svgC('<circle cx="14" cy="14" r="13" fill="' + bg + '"/><circle cx="14" cy="14" r="12.2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>' +
+    '<text x="14" y="18.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="14" fill="' + fg + '">' + name + "</text>", "face xb") + '<span class="sr">' + name + "</span>"; }
+  const ps = { "\u2715": '<path d="M9 9l10 10M19 9L9 19" stroke="#6ea8ff" stroke-width="2.6" stroke-linecap="round"/>', "\u25CB": '<circle cx="14" cy="14" r="5.6" fill="none" stroke="#ff6b6b" stroke-width="2.4"/>',
+    "\u25A1": '<rect x="9" y="9" width="10" height="10" rx="1.2" fill="none" stroke="#ff8fd8" stroke-width="2.4"/>', "\u25B3": '<path d="M14 8.2l6.2 10.6H7.8z" fill="none" stroke="#4fe0a5" stroke-width="2.3" stroke-linejoin="round"/>' };
+  if (ps[name]) return svgC('<circle cx="14" cy="14" r="13" fill="#1d2440"/><circle cx="14" cy="14" r="12.2" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>' + ps[name], "face ps") + '<span class="sr">' + name + "</span>";
+  if (/^(LB|RB|L1|R1|LT|RT|L2|R2)$/.test(name)) { const trig = /T|2/.test(name.slice(1));
+    return '<span class="pg8 sh ' + (trig ? "trig" : "bump") + '"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="' + (trig ? "M6 3h24a3 3 0 013 3v8a8 8 0 01-8 8H11a8 8 0 01-8-8V6a3 3 0 013-3z" : "M8 4h20a7 7 0 017 7v6a3 3 0 01-3 3H4a3 3 0 01-3-3v-6a7 7 0 017-7z") +
+      '" fill="#2a3556" stroke="rgba(255,255,255,.35)"/><text x="18" y="16.2" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="10" fill="#fff">' + name + "</text></svg></span>"; }
+  if (/stick/i.test(name)) { const s = /^R/.test(name) ? "R" : "L";
+    return svgC('<circle cx="14" cy="14" r="13" fill="#1d2440" stroke="rgba(255,255,255,.3)"/><circle cx="14" cy="14" r="8.2" fill="#3a4a78" stroke="#9fc2ff" stroke-width="1.4"/>' +
+      '<path d="M3.6 14l2.6-2v4zM24.4 14l-2.6-2v4z" fill="#9fc2ff"/><text x="14" y="17.3" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="9" fill="#fff">' + s + "</text>", "stick") + '<span class="sr">' + esc(name) + "</span>"; }
+  if (/D-pad/i.test(name)) return svgC('<path d="M10.5 3h7v7.5H25v7h-7.5V25h-7v-7.5H3v-7h7.5z" fill="#2a3556" stroke="rgba(255,255,255,.35)"/><path d="M14 5.5l1.8 2.4h-3.6zM14 22.5l1.8-2.4h-3.6zM5.5 14l2.4-1.8v3.6zM22.5 14l-2.4-1.8v3.6z" fill="#9fc2ff"/>', "dpad");
+  return '<span class="pg8 txt">' + esc(name) + "</span>";
+};
+try { paintHints(); } catch (e) {}
+menuLabel = function () {
+  const k = document.querySelector("#amenu .amk"); if (!k) return; const want = FIN.mode === "pad" ? "pad" : FIN.mode === "touch" ? "" : "esc"; if (k.dataset.m === want) return; k.dataset.m = want;
+  k.innerHTML = want === "pad" ? '<span class="pg8 startg"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="7" width="22" height="14" rx="7" fill="#1d2440" stroke="rgba(255,255,255,.4)"/><path d="M9 11.5h10M9 14h10M9 16.5h10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>'
+    : want === "esc" ? '<span class="amkesc">ESC</span>' : "";
+};
+try { menuLabel(); } catch (e) {}
+
+/* =====================================================================================
+   NEW PLAYERS (Update 28): play first, make an account last.
+   Start Playing for Free -> tutorial fight 1 (Uncommon vs Common) -> LAST FIGHT (Epic Bruce vs Legendary Poseidon) -> XP ->
+   My Vault tour on example data (items, heroes) -> Battles menu -> Shop menu -> Create account -> 1 Common hero + 5 vaults -> My Vault.
+   Nothing in the tutorial is saved to an account: the fights run in the browser, the vault is example data, every click outside
+   the highlighted spot is blocked, and the steps are remembered only on this device (localStorage "tyd_gt").
+   ===================================================================================== */
+const GT = { step: null };
+try { GT.step = localStorage.getItem("tyd_gt"); } catch (e) {}
+function gtSave(s) { GT.step = s; try { if (s) localStorage.setItem("tyd_gt", s); else localStorage.removeItem("tyd_gt"); } catch (e) {} }
+const GT_ITEMS = [["Umbrella", "common", 1], ["Golden Key", "uncommon", 1], ["Blue Whale", "epic", 1], ["Luxury Yacht", "legendary", 1]];
+const GT_HEROES = ["pudge-puff", "quartermaster-bruce", "captain-winston", "poseidon-king-of-the-seven-seas"];
+const GT_F = { 1: { me: "bosun-winston", op: "pudge-puff", lv: [5, 2] }, 2: { me: "bruce-the-trenchbreaker", op: "poseidon-king-of-the-seven-seas", lv: [9, 8] } };
+function gtActive() { return !ME && !!GT.step && GT.step !== "done" && GT.step !== "off"; }
+
+/* ---- the spotlight: dims and blocks everything except one spot, with a short card next to it ---- */
+const SPOT = { on: false, raf: 0, el: null, o: null, sel: null };
+function spotOff() { SPOT.on = false; cancelAnimationFrame(SPOT.raf); const r = $("g28"); if (r) r.remove(); document.documentElement.classList.remove("g28on"); SPOT.el = null; }
+function spotOn(sel, o) {
+  spotOff(); o = o || {}; SPOT.on = true; SPOT.sel = sel; SPOT.o = o;
+  const root = document.createElement("div"); root.id = "g28"; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true");
+  root.innerHTML = '<div class="g28blk"></div><div class="g28ring"></div><div class="g28card">' + (o.tag ? '<div class="g28tag">' + o.tag + "</div>" : "") + (o.title ? "<h3>" + o.title + "</h3>" : "") +
+    (o.text ? "<p>" + o.text + "</p>" : "") + (o.extra || "") + '<div class="g28btns">' + (o.next ? '<button type="button" class="btn-gold g28next">' + o.next + "</button>" : "") +
+    (o.sub ? '<button type="button" class="btn-ghost g28sub">' + o.sub + "</button>" : "") + "</div>" + (o.noExit ? "" : '<button type="button" class="g28exit">Exit tutorial</button>') + "</div>";
+  document.body.appendChild(root); document.documentElement.classList.add("g28on");
+  const card = root.querySelector(".g28card"), ring = root.querySelector(".g28ring"), blk = root.querySelector(".g28blk");
+  const nx = root.querySelector(".g28next"); if (nx) { nx.onclick = () => { if (o.onNext) o.onNext(); }; setTimeout(() => { try { nx.focus({ preventScroll: true }); } catch (e) {} }, 60); }
+  const sb2 = root.querySelector(".g28sub"); if (sb2) sb2.onclick = () => { if (o.onSub) o.onSub(); };
+  const ex = root.querySelector(".g28exit"); if (ex) ex.onclick = () => gtExit();
+  let scrolled = false;
+  const frame = () => {
+    if (!SPOT.on || !root.isConnected) return;
+    if (o.keep) { const k = typeof o.keep === "function" ? o.keep() : o.keep; if (k && !k.classList.contains("open")) { k.classList.add("open"); k.classList.remove("shut"); } }   // keep a menu open while it is explained
+    const el = typeof sel === "function" ? sel() : sel ? document.querySelector(sel) : null; SPOT.el = el;
+    let r = el && el.getBoundingClientRect(); const vis = r && r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== "hidden";
+    if (vis && !scrolled && (r.top < 60 || r.bottom > innerHeight - 40) && !o.noScroll) { scrolled = true; try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); } r = el.getBoundingClientRect(); }
+    if (vis) { const p = o.pad == null ? 8 : o.pad, x1 = Math.max(0, r.left - p), y1 = Math.max(0, r.top - p), x2 = Math.min(innerWidth, r.right + p), y2 = Math.min(innerHeight, r.bottom + p);
+      blk.style.clipPath = "polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, " + x1 + "px " + y1 + "px, " + x1 + "px " + y2 + "px, " + x2 + "px " + y2 + "px, " + x2 + "px " + y1 + "px, " + x1 + "px " + y1 + "px)";
+      if (o.block) blk.style.clipPath = "";                                                   // look-only spot: the highlighted part can't be clicked either
+      ring.style.cssText = "display:block;left:" + x1 + "px;top:" + y1 + "px;width:" + (x2 - x1) + "px;height:" + (y2 - y1) + "px";
+      const cw = card.offsetWidth, ch = card.offsetHeight, below = y2 + 14 + ch <= innerHeight - 8, above = y1 - 14 - ch >= 8;
+      const cx = Math.max(8, Math.min(innerWidth - cw - 8, (x1 + x2) / 2 - cw / 2));
+      const cy = below ? y2 + 14 : above ? y1 - 14 - ch : Math.max(8, innerHeight - ch - 8);
+      card.style.cssText = "left:" + cx + "px;top:" + cy + "px"; card.classList.toggle("float", !below && !above); }
+    else { blk.style.clipPath = ""; ring.style.display = "none"; card.style.cssText = "left:" + Math.max(8, (innerWidth - card.offsetWidth) / 2) + "px;top:" + Math.max(8, (innerHeight - card.offsetHeight) / 2) + "px"; }
+    SPOT.raf = requestAnimationFrame(frame);
+  };
+  frame();
+  if (o.onClick) {                                                                            // the highlighted thing itself is the next step
+    const h = e => { const el = SPOT.el; if (!SPOT.on || !el || !(e.target === el || el.contains(e.target))) return; e.preventDefault(); e.stopPropagation(); document.removeEventListener("click", h, true); o.onClick(); };
+    document.addEventListener("click", h, true); SPOT.clickH = h;
+  }
+}
+// keyboard: Tab stays inside the card, Escape never silently leaves
+document.addEventListener("keydown", e => { if (!SPOT.on) return; if (e.key === "Escape") { e.preventDefault(); return; }
+  if (e.key === "Tab") { const f = [...document.querySelectorAll("#g28 button")].concat(SPOT.el && SPOT.o && SPOT.o.onClick ? [SPOT.el] : []); if (!f.length) return; const i = f.indexOf(document.activeElement); e.preventDefault(); (f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]).focus(); } }, true);
+function gtExit() { spotOff(); gtSave("off"); gtCleanVault(); if (ARENA && ARENA.guest) { ARENA.over = true; closeArena(); } goHome(true); toast("Tutorial closed. You can start it again from Start Playing for Free."); }
+addEventListener("resize", () => {}, { passive: true });
+
+/* ---- 1. the first visit: Start Playing for Free, nothing else ---- */
+function gtWelcome() {
+  if (ME || $("landing") && $("landing").classList.contains("hidden")) return;
+  const b = $("ldstart"); if (!b) return;
+  b.innerHTML = "&#9654;&#65039; START PLAYING FOR FREE"; b.classList.add("g28glow");
+  spotOn("#ldstart", { tag: "Welcome to TYdration's Vault", title: "Play a battle right now", text: "No account needed. Two quick fights, then a look around.", pad: 10, noExit: true,
+    extra: '<div class="g28alt"><button type="button" class="linkbtn" id="g28signin">Already have an account? Sign in</button> <button type="button" class="linkbtn" id="g28look">Just look around</button></div>',
+    onClick: () => gtStart() });
+  $("g28signin").onclick = () => { spotOff(); try { localStorage.setItem("tyd_visited", "1"); } catch (e) {} openLogin(true, "in"); };
+  $("g28look").onclick = () => { spotOff(); gtSave("off"); try { localStorage.setItem("tyd_visited", "1"); } catch (e) {} };
+}
+$("ldstart").onclick = () => { if (ME) return siteGo("battle"); gtStart(); };
+setTimeout(() => {                                                                            // only a brand-new visitor (never signed in here, never seen the tutorial)
+  let seen = false; try { seen = !!localStorage.getItem("tyd_visited") || !!localStorage.getItem("tyd_gt"); } catch (e) {}
+  const signedBefore = Object.keys(localStorage || {}).some(k => /^sb-.*-auth-token$/.test(k));
+  if (!ME && !seen && !signedBefore && !/[?&](v|u|settings|myvault|heroes|battle)=/.test(location.search)) gtWelcome();
+  else if (!ME && gtActive()) gtResume();
+}, 1600);
+function gtResume() {                                                                         // a refresh mid-tutorial carries on at the same step
+  const s = GT.step; if (s === "f1" || s === "f2") return gtFight(s === "f1" ? 1 : 2); if (s === "xp") return gtXP();
+  if (["vault", "items", "heroes", "battles", "shop", "signup"].includes(s)) return gtTour(s);
+}
+async function gtStart() { spotOff(); try { localStorage.setItem("tyd_visited", "1"); } catch (e) {} gtSave("f1"); await gtFight(1); }
+
+/* ---- 2-3. the two tutorial fights (Training Grounds engine: everything runs in this browser, nothing is saved) ---- */
+async function gtFight(n) {
+  spotOff(); try { musicUnlock(); } catch (e) {}
+  try { await heroLoad(); } catch (e) {}
+  const F = GT_F[n], me = HMAP[F.me], op = HMAP[F.op]; if (!me || !op) { toast("Couldn't load the heroes. Check your connection and try again.", true); return; }
+  gtSave("f" + n); heroAudioStart();
+  openFight({ id: "practice", me: pracSide(me, { level: F.lv[0] }), opp: pracSide(op, { level: F.lv[1] }), state: { px: -1.1, ex: 1.1, ul: [0, 99] } }, { level: F.lv[0], xp: 0 }, null);
+  const run = ARENA; run.practice = true; run.guest = { n }; run.left = Infinity; run.ul = [0, 99];
+  run.pr = { hp: [run.max[0], run.max[1]], st: [F_STM, F_STM], ul: [n === 1 ? 999 : 0, 99], t: performance.now() / 1000, pn: 0, ex: 1.1, hits: 0, best: 0, total: 0, atk: 0, ult: 0 };
+  $("arena").classList.add("g28fight"); $("aav0").innerHTML = '<span class="abot g28you" title="You">&#11088;</span>';
+  const tag = $("aminfo"); if (tag) tag.textContent = n === 1 ? "Tutorial 1 of 2" : "Tutorial 2 of 2";
+  if (n === 1) gtSteps(run);
+  else gtBanner("LAST FIGHT OF THE TUTORIAL!", "You're Epic Bruce. Take on a Legendary Poseidon!");
+}
+function gtBanner(t, s) {
+  let b = $("g28ban"); if (!b) { b = document.createElement("div"); b.id = "g28ban"; b.className = "g28ban"; $("arena").appendChild(b); }
+  b.innerHTML = "<b>" + t + "</b>" + (s ? "<span>" + s + "</span>" : ""); b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("show"), 2600);
+}
+// the short in-fight lessons (fight 1): move, jump, attack (stamina), hold the shield, Ultimate - then win the fight
+const GT_STEPS = [
+  { t: () => "Move: " + (FIN.mode === "keys" ? "hold " : "push ") + tutKey("right") + " to walk toward your opponent.", ok: (r, s) => r.px > s.x0 + .4 || r.px >= r.exs - F_MIN - .05 },
+  { t: () => "Jump: press " + tutKey("jump") + ". A jump dodges normal attacks.", ok: r => r.jt > 0 },
+  { t: () => "Attack: get close and press " + tutKey("attack") + " twice. Every attack uses <b>stamina</b>, the green bar.", ok: r => r.pr.atk >= 2 },
+  { t: () => "Shield: <b>hold</b> " + tutKey("defend") + " for a second when they swing. Let go to lower it.", ok: (r, s) => s.blk >= 0.8 },
+  { t: () => "Your <b>Ultimate</b> is ready! Get close and press " + tutKey("ultimate") + ".", ok: r => r.pr.ult >= 1, ult: true }
+];
+function gtSteps(run) {
+  const s = run.tut = { i: 0, x0: run.px, blk: 0, last: performance.now(), done: false, shown: false };
+  let box = $("tutbox"); if (!box) { box = document.createElement("div"); box.id = "tutbox"; box.className = "tutbox"; $("arena").appendChild(box); }
+  const paint = nice => { const st = GT_STEPS[s.i]; box.className = "tutbox show" + (nice ? " nice" : "");
+    box.innerHTML = '<div class="tutstep">' + (nice ? "\u2705 Nice!" : "Lesson " + (s.i + 1) + " of " + GT_STEPS.length) + '</div><div class="tuttxt">' + (st ? st.t() : "") + "</div>" +
+      '<div class="tutdots">' + GT_STEPS.map((_, k) => '<i class="' + (k < s.i ? "on" : k === s.i ? "cur" : "") + '"></i>').join("") + "</div>"; };
+  const tick = () => {
+    if (run.stop || ARENA !== run || s.done) { if (box && s.done) box.className = "tutbox"; return; }
+    const now = performance.now(), dt = (now - s.last) / 1000; s.last = now;
+    if (run.live && !s.wait && !fightPaused(run)) {
+      if (!s.shown) { s.shown = true; paint(); }
+      const st = GT_STEPS[s.i]; if (st.ult && !s.ultOn) { s.ultOn = true; run.pr.ul[0] = 0; run.ul[0] = 0; }
+      s.blk = run.blk ? s.blk + dt : 0;
+      if (st.ok(run, s)) { s.wait = true; try { heroSound("up"); } catch (e) {} paint(true);
+        setTimeout(() => { s.wait = false; s.i++; s.blk = 0; if (s.i >= GT_STEPS.length) { s.done = true; box.className = "tutbox"; gtBanner("Now win the fight!", "Knock them out to finish lesson one."); } else paint(); }, 900); }
+    }
+    setTimeout(tick, 110);
+  };
+  tick();
+}
+// practice.js calls this when a tutorial fighter is knocked out
+function gtEnd(run, won) {
+  if (!run || run.over) return; run.over = true; run.live = false; const n = run.guest.n;
+  try { koStamp(run, false); } catch (e) {} try { ann("ko"); } catch (e) {}
+  setTimeout(() => { try { annResult(run, { won, hp: [run.pr.hp[0]] }); } catch (e) {} }, 1100);
+  setTimeout(async () => {
+    if (ARENA !== run) return;
+    if (!won) {
+      const again = await askBox({ title: "So close!", html: "Want another go? You can also skip ahead.", yes: "Try again", no: "Skip ahead" });
+      if (again) return gtFight(n);
+      if (n === 1) { gtSave("f2"); return gtFight(2); } run.over = true; closeArena(); return gtXP();
+    }
+    if (n === 1) { gtSave("f2"); return gtFight(2); }
+    closeArena(); gtXP();
+  }, 2300);
+}
+// during the lessons the opponent can't be knocked out early (they'd miss the last lesson)
+(function () { const _pt = pracTick; pracTick = function (run) { const d = _pt.apply(this, arguments);
+  if (run.guest && run.tut && !run.tut.done && run.pr.hp[1] < run.max[1] * 0.3) { run.pr.hp[1] = run.max[1] * 0.3; d.hp = [run.pr.hp[0], run.pr.hp[1]]; } return d; }; })();
+
+/* ---- 4. XP: the real XP window with example numbers, and what XP is for ---- */
+function gtXP() {
+  gtSave("xp"); spotOff(); const id = GT_F[2].me, h = HMAP[id]; if (!h) return gtTour("vault");
+  const L = GT_F[2].lv[0], need = hXpNeed(L), b = { level: L, xp: Math.round(need * 0.55) }, gain = Math.round(need * 0.7), a = { level: L + 1, xp: b.xp + gain - need };
+  xpPopup({ id: 0, hero_id: id, level: a.level, xp: a.xp }, { before: b, xp: gain, mode: "tutorial" });
+  const w = document.querySelector(".xpwrap:last-of-type"), c = w && w.querySelector(".xpcard"); if (!c) return gtTour("vault");
+  c.classList.add("g28xp"); c.insertAdjacentHTML("afterbegin", '<div class="g28tag">Tutorial example</div>');
+  c.querySelector(".xpbtns").insertAdjacentHTML("beforebegin", '<div class="g28xpnote"><b>Every battle earns your hero XP!</b> Level up your heroes by fighting and progressing through battles.' +
+    '<small>XP comes from Tyde Trials, Friendly Battles and Wager Battles. Training Grounds is practice: no XP. This XP was an example and isn\u2019t saved.</small></div>');
+  c.querySelectorAll("#xpspend, #xpasc").forEach(x => x.remove());
+  const go = c.querySelector("#xpgo"); go.textContent = "Continue"; const old = go.onclick; go.onclick = () => { old && old(); setTimeout(() => gtTour("vault"), 260); };
+}
+
+/* ---- 5-12. the website tour on example data ---- */
+function gtDemoVault() {
+  const p = { name: "Your Vault", handle: "tutorial", items: GT_ITEMS.map(x => x.slice()), demo: true };
+  openVault(p, false); const R = $("result"); if (R) { R.classList.add("g28demo"); if (!$("g28demotag")) R.insertAdjacentHTML("afterbegin", '<div class="g28demotag" id="g28demotag">TUTORIAL EXAMPLE &middot; not a real vault</div>'); }
+  return p;
+}
+function gtDemoHeroes() {
+  const box = $("vheroes"); if (!box) return;
+  box.innerHTML = '<div class="hgrid g28hgrid">' + GT_HEROES.map(id => { const h = HMAP[id]; if (!h) return ""; return '<div class="hcard r-' + h.rarity + '"><span class="g28ex">Example</span>' + heroArt(h) + "<h4>" + esc(h.name) + '</h4><div class="hmeta">' + rarTag(h.rarity) + elTag(h.element) + "</div></div>"; }).join("") + "</div>";
+  const n = $("vshn"); if (n) n.textContent = "4 heroes (example)";
+}
+function gtCleanVault() { const R = $("result"); if (R) R.classList.remove("g28demo"); const t = $("g28demotag"); if (t) t.remove(); document.querySelectorAll(".ndrop.open").forEach(d => d.classList.remove("open")); }
+async function gtTour(step) {
+  try { await heroLoad(); } catch (e) {}
+  gtSave(step);
+  if (step === "vault") {
+    goHome(true); window.scrollTo(0, 0);
+    return spotOn("#navvaults", { tag: "Step 5 of 10", title: "Your Vault", text: "This is your Vault, where all your heroes and vault items are stored. Click <b>Vaults</b>.", onClick: () => {
+      const d = $("navvaults").closest(".ndrop"); if (d) { d.classList.add("open"); d.classList.remove("shut"); }
+      spotOn('#ddvaults button[data-go="myvault"]', { tag: "Step 5 of 10", title: "Your Vault", text: "Now click <b>My Vault</b>.", onClick: () => { gtCleanVault(); gtDemoVault(); setTimeout(() => gtTour("items"), 350); } }); } });
+  }
+  if (step === "items" || step === "heroes") { if (!$("g28demotag")) gtDemoVault(); }
+  if (step === "items") {
+    const vs = document.querySelector("#vswitch .vsi"); if (vs) vs.click();
+    return spotOn(() => document.querySelector("#grid") || document.querySelector("#vswitch .vsi"), { tag: "Step 6 of 10 \u00B7 Tutorial example", title: "Vault Items", block: true, pad: 6,
+      text: "These are your Vault Items! You can discover items by opening vaults and sell them for Tydraters, which can be used to purchase new heroes.",
+      extra: '<div class="g28flow"><span>&#128274; Open vaults</span><i>&#10140;</i><span>&#127873; Collect items</span><i>&#10140;</i><span>&#128167; Sell for Tydraters</span><i>&#10140;</i><span>&#129464; Buy heroes</span></div>',
+      next: "Next", onNext: () => gtTour("heroes") });
+  }
+  if (step === "heroes") {
+    const vh = document.querySelector("#vswitch .vsh"); if (vh) vh.click(); setTimeout(gtDemoHeroes, 30); setTimeout(gtDemoHeroes, 400);
+    return spotOn(() => document.querySelector("#vheroes .g28hgrid") || document.querySelector("#vswitch .vsh"), { tag: "Step 7 of 10 \u00B7 Tutorial example", title: "Your heroes", block: true, pad: 6,
+      text: "This is your hero collection! Collect different heroes, battle with them and level them up to become stronger.", next: "Next", onNext: () => gtTour("battles") });
+  }
+  if (step === "battles") {
+    gtCleanVault(); goHome(true); window.scrollTo(0, 0);
+    const d = $("ddbattle") && $("ddbattle").closest(".ndrop");
+    return spotOn(() => { const m = d && d.querySelector(".ddmenu"); return m && m.getBoundingClientRect().height > 4 ? m : d; }, { tag: "Step 8 of 10", title: "Battles", block: true, pad: 6, noScroll: true, keep: d,
+      text: "Four ways to fight:", extra: '<ul class="g28list"><li><b>Training Grounds:</b> practice with your heroes and learn their abilities.</li><li><b>Tyde Trials:</b> battle computer-controlled opponents and progress your heroes.</li>' +
+        '<li><b>Friendly Battle:</b> challenge other players without wagering.</li><li><b>Wager Battle:</b> compete against other players with something at stake.</li></ul>', next: "Next", onNext: () => { if (d) d.classList.remove("open"); gtTour("shop"); } });
+  }
+  if (step === "shop") {
+    const d = $("ddshop") && $("ddshop").closest(".ndrop");
+    return spotOn(() => { const m = d && d.querySelector(".ddmenu"); return m && m.getBoundingClientRect().height > 4 ? m : d; }, { tag: "Step 9 of 10", title: "Shop", block: true, pad: 6, noScroll: true, keep: d,
+      text: "Three things you can get:", extra: '<ul class="g28list"><li><b>Buy Vaults:</b> purchase vaults to discover new items.</li><li><b>Hero Shop:</b> spend your Tydraters to unlock new heroes.</li><li><b>Training Skips:</b> skip training cooldowns and get back into battle faster.</li></ul>',
+      next: "Next", onNext: () => { if (d) d.classList.remove("open"); gtTour("signup"); } });
+  }
+  if (step === "signup") {
+    gtCleanVault();
+    return spotOn(null, { tag: "Step 10 of 10", title: "Your adventure starts here!", noExit: false,
+      text: "Create your free account and receive <b>5 FREE VAULTS</b> and your <b>first hero</b>!",
+      extra: '<p class="g28small">The heroes, items and XP in the tutorial were examples. Your own collection starts now.</p>',
+      next: "&#10024; Create my free account", sub: "I already have an account", onNext: () => { spotOff(); openLogin(true, "up"); gtGlowSignup(); }, onSub: () => { spotOff(); openLogin(true, "in"); } });
+  }
+}
+function gtGlowSignup() { setTimeout(() => { const s = $("asubmit"); if (s) s.classList.add("g28glow"); const p = $("aperks"); if (p) p.innerHTML = "&#127873; Create your free account and receive <b>5 FREE VAULTS</b> and your <b>first hero</b>!"; }, 80); }
+// the sign-up form always says what a new player gets (U26 box, new numbers)
+(function () { const _ol = openLogin; openLogin = function (push, mode) { const r = _ol.apply(this, arguments); setTimeout(() => { const p = $("aperks"); if (p) p.innerHTML = "&#127873; New accounts get <b>5 FREE VAULTS</b> and their <b>first hero</b>."; }, 40); return r; }; })();
+
+/* ---- 13-14. the new account: 1 Common hero + 5 vaults, straight to My Vault ---- */
+async function gtNewAccount() {
+  ONB.active = false; spotOff(); gtSave("done");
+  try { await onbSave("done", true); } catch (e) {} try { await sb.rpc("tutorial_finish"); } catch (e) {} TUT.done = true;
+  let d = null; try { const r = await sb.rpc("claim_new_account_rewards"); d = r && r.data;
+    if (r && r.error && /claim_new_account_rewards|PGRST202|does not exist/i.test(r.error.message || r.error.code || "")) {   // the database part isn't installed yet: the old gifts
+      const v = (await sb.rpc("claim_signup_vault")).data, h = (await sb.rpc("claim_starter_hero")).data; d = { ok: true, new: !!((v && v.ok) || (h && h.ok)), vaults: v, hero: h }; } } catch (e) {}
+  try { await heroLoad(true); } catch (e) {} try { if (typeof loadClaimState === "function") await loadClaimState(); } catch (e) {}
+  openMyVault(true);
+  if (d && d.ok && d.new) gtWelcomeBox(d);
+  else if (d && d.ok === false && d.eligible === false) {}                                    // an older account: nothing new to give
+  else if (!d) setTimeout(gtRecover, 4000);                                                   // the connection dropped: try again shortly (the server never gives it twice)
+}
+function gtWelcomeBox(d) {
+  const h = d.hero && d.hero.name ? esc(d.hero.name) : "your first hero";
+  askBox({ title: "WELCOME TO TYDRATION'S VAULT!", yes: "Open my vaults", no: "Look around",
+    html: '<div class="g28welcome">&#127881; You\'ve received your first Common hero and <b>5 FREE VAULTS!</b><br><small>Your hero: <b>' + h + "</b></small></div>" }).then(ok => { if (ok) { try { openSiteVault("paid"); } catch (e) {} } });
+}
+async function gtRecover() {                                                                   // a sign-up that was cut off: hand out the gift once the connection is back
+  if (!ME || !sb) return; let d = null; try { const r = await sb.rpc("claim_new_account_rewards"); d = r && r.data; } catch (e) {}
+  if (d && d.ok && d.new) { try { await heroLoad(true); if (typeof loadClaimState === "function") await loadClaimState(); } catch (e) {} gtWelcomeBox(d); }
+}
+(function () {
+  const _os = onbStart; onbStart = function (fresh) { if (fresh) return gtNewAccount(); return _os.apply(this, arguments); };   // existing players mid-way through the old setup keep it
+  let checked = null; setInterval(() => { if (ME && ME.id !== checked) { checked = ME.id; if (!ONB.active) gtRecover(); } if (!ME) checked = null; }, 3000);   // once per sign-in: the server answers 'not eligible' for older accounts
+})();
+
+/* ---------- My Vault: the recurring Free Vault takes the place of Get Vaults (buy more in Shop -> Buy Vaults) ---------- */
+function vfreePaint() {
+  const b = $("vofree"); if (!b) return; const st = typeof gateStatus === "function" ? gateStatus() : null; if (!st) return;
+  const ready = st.act === "claim" || st.act === "daily", open = st.act === "open";
+  const big = ready ? "FREE VAULT" : open ? "FREE VAULT" : "Free Vault", small = ready ? "Ready to claim!" : open ? "Claimed: open it now" : (st.t || "Next free vault soon").replace(/^Next free vault in /, "Next in ");
+  b.classList.toggle("ready", ready || open); b.classList.toggle("wait", !(ready || open)); b.disabled = false;
+  const bb = b.querySelector("b"), ss = b.querySelector("small"); if (bb && bb.textContent !== big) bb.textContent = big; if (ss && ss.textContent !== small) ss.textContent = small;
+  b.setAttribute("aria-label", big + ": " + small);
+}
+(function () {
+  const _ro = renderOwner; renderOwner = function (p) {
+    const r = _ro.apply(this, arguments), box = $("vowner"); if (!box || !$("result").classList.contains("mine26") || $("result").classList.contains("g28demo")) return r;
+    const get = $("voget"); const html = actBtn("vofree", "free", "&#127873;", "Free Vault", "every 8 hours");
+    if (get) get.outerHTML = html; else if (!$("vofree")) { const bat = $("vobat"); if (bat) bat.insertAdjacentHTML("beforebegin", html); }
+    const f = $("vofree"); if (f) f.onclick = () => { const st = gateStatus(); if (st.act === "claim" || st.act === "daily" || st.act === "open") freeVaultGo(); else toast(st.t || "Your next free vault is on its way"); };
+    vfreePaint(); return r;
+  };
+  setInterval(vfreePaint, 1000);
+})();
+
+/* ---------- the 3-2-1 countdown never covers the fighters' names (any screen, any name length) ----------
+   Layout boxes only (offsetTop/Height), so the slam-in animation's scaling can't fool the measurement. */
+(function () {
+  const offY = (el, root) => { let y = 0, e = el; while (e && e !== root) { y += e.offsetTop; e = e.offsetParent; } return y; };
+  const fit = () => { const c = $("acount"), n = $("avsi"), A = $("arena"); if (!c || !c.classList.contains("show")) return;
+    c.style.top = ""; c.style.fontSize = ""; if (!n || !n.offsetHeight) return;
+    const nb = offY(n, A) + n.offsetHeight, kh = document.querySelector("#khud"), pad = $("pad");
+    const lim = (kh && kh.offsetHeight ? offY(kh, A) : pad && pad.offsetHeight ? offY(pad, A) : A.clientHeight) - 8;
+    let top = offY(c, A), h = c.offsetHeight;                                                 // the number is drawn centred on "top" (translateY -50%)
+    if (h > lim - nb - 12) { const fs = parseFloat(getComputedStyle(c).fontSize), k = Math.max(0.4, (lim - nb - 12) / h); c.style.fontSize = Math.round(fs * k) + "px"; h = c.offsetHeight; }
+    top = Math.max(top, nb + 10 + h / 2); top = Math.min(top, lim - h / 2);
+    c.style.top = Math.round(top) + "px"; };
+  const _fc = fightCount; fightCount = function () { const r = _fc.apply(this, arguments); fit(); return r; };
+})();
+
+/* ---------- new accounts: outgoing trades unlock 24 hours after the account was made (the server enforces it) ---------- */
+function tradeLockPopup(err) {
+  const m = /trade_new_account:(\d+)/.exec((err && (err.message || err.details || err.hint)) || ""); if (!m) return false;
+  const until = Date.now() + (+m[1]) * 1000; document.querySelectorAll(".tlwrap").forEach(x => x.remove());
+  const w = document.createElement("div"); w.className = "tlwrap"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "tlh");
+  w.innerHTML = '<div class="tlcard"><div class="tlicon">&#128274;</div><h3 id="tlh">Trading Unlocks Soon!</h3><p>To protect the TYdration\'s Vault community and maintain a fair economy, outgoing trades unlock 24 hours after account creation.</p>' +
+    '<div class="tlcd">Trading unlocks in: <b id="tlcd">--</b></div><small>You can still receive items, open vaults, sell, Trade Up and battle.</small><button type="button" class="btn-gold" id="tlok">Got it</button></div>';
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add("open"));
+  const tick = () => { if (!w.isConnected) return clearInterval(iv); const s = Math.max(0, Math.round((until - Date.now()) / 1000)); const h = Math.floor(s / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
+    $("tlcd").textContent = s ? (h ? h + "h " : "") + String(mi).padStart(h ? 2 : 1, "0") + "m " + String(se).padStart(2, "0") + "s" : "now! Try again."; };
+  const iv = setInterval(tick, 1000); tick();
+  const close = () => { clearInterval(iv); w.classList.remove("open"); setTimeout(() => w.remove(), 200); };
+  $("tlok").onclick = close; w.addEventListener("click", e => { if (e.target === w) close(); }); setTimeout(() => { try { $("tlok").focus(); } catch (e) {} }, 50);
+  return true;
+}
 
 </script>
 </body>
