@@ -1824,7 +1824,7 @@
     border-radius: 50% 50% 46% 46%; border: 3px solid rgba(140, 210, 255, .9); background: radial-gradient(ellipse at 50% 40%, rgba(160, 220, 255, .28), rgba(60, 140, 255, .12) 60%, transparent 72%);
     box-shadow: 0 0 22px rgba(120, 200, 255, .6), inset 0 0 18px rgba(160, 220, 255, .35); pointer-events: none; animation: shieldin .18s ease-out both; }
   @keyframes shieldin { from { opacity: 0; transform: translateX(-50%) scale(.6); } }
-  .fighter.f1.guarding::after { --face: -1; }
+  .fighter.f1 { --face: -1; }                                                     /* 29.1: on the hero itself, so the shield follows when he turns (it stayed behind his back once you were on his other side) */
   #heroes .htabs { display: none; }
   .qlinks .qtop { display: none; } @media (min-width: 1500px) { .qlinks .qtop { display: flex; } }
   /* the top bar slides away when you stop scrolling */
@@ -4273,6 +4273,127 @@ body:has(.xpwrap) .gtcover.out { z-index: 119; }
 @media (max-width: 559px) and (max-height: 700px) { .ascxb .ascb { --crest-size: 80px !important; } } @media (max-height: 620px) and (min-width: 560px) { .ascxb .ascb { --crest-size: 78px !important; } }
 @media (min-width: 641px) { .ascbox .ascgrid:has(.ascpick:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 200px)); justify-content: center; } }
 
+/* Update 29.1: combat */
+.jhit { position: absolute; z-index: 6; width: 150px; height: 150px; margin: -75px 0 0 -75px; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, transparent 52%, rgba(255, 236, 160, .95) 60%, rgba(255, 180, 60, .55) 72%, transparent 78%); animation: jhit .4s ease-out forwards; }
+@keyframes jhit { from { transform: scale(.25); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+
+/* ================= Update 29.1: the end of a battle ================= */
+.arena { --p1st: 0px; --p1sb: 0px; --p1sl: 0px; --p1sr: 0px; } @supports (top: env(safe-area-inset-top)) { .arena { --p1st: env(safe-area-inset-top, 0px); --p1sb: env(safe-area-inset-bottom, 0px); --p1sl: env(safe-area-inset-left, 0px); --p1sr: env(safe-area-inset-right, 0px); } }
+.arena.p1res .ahud, .arena.p1res #amenu, .arena.p1res .aultrdy { opacity: 0 !important; pointer-events: none !important; transition: opacity .35s; }
+.arena.p1res .aend { right: auto !important; bottom: auto !important; transform: none !important; overflow: auto !important; scrollbar-width: thin; border-radius: 22px; transition: opacity .35s !important; } .arena.p1res:not(.p1shown) .aend:not(.r28on) { opacity: 0 !important; }
+.arena.p1res .r28 { animation: p1in .42s cubic-bezier(.2, .9, .3, 1) both; } @keyframes p1in { from { opacity: 0; transform: translateY(14px); } }
+.arena.wincam .abanner { bottom: 6%; }
+.awin28 .aw28n { max-width: min(46vw, 420px); }
+/* the card */
+.r28row.br .brn small { font: 700 13px Inter, sans-serif; color: #dbe7ff; } .r28btns { flex-wrap: wrap; } .r28btns button { flex: 1 1 150px; padding: 6px 10px; }
+.p1upb, .p1vb { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 10px; border-radius: 14px; font: 900 16px Inter, sans-serif; cursor: pointer; color: #04260f; background: linear-gradient(180deg, #8dffb4, #2fc46b); border: 2px solid #d3ffe2; box-shadow: 0 0 14px rgba(70, 230, 130, .4); }
+.p1upb b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #06331a; color: #a8ffc8; font-size: 14px; } .p1vb { color: #3a2400; background: linear-gradient(180deg, #ffe680, #f5b52a); border-color: #fff2b8; box-shadow: 0 0 16px rgba(255, 205, 80, .55); }
+.p1upb:focus-visible, .p1vb:focus-visible, .p1sw:focus-visible, .p1afb:focus-visible, .p1afgo:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* Auto Fight */
+.p1af { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; padding: 6px 12px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .16); } .p1af.on { border-color: rgba(120, 255, 170, .6); background: rgba(60, 200, 120, .1); }
+.p1sw, .p1afb { display: inline-flex; align-items: center; gap: 8px; color: #fff; font: 800 14px Inter, sans-serif; cursor: pointer; background: none; border: 0; } .p1sw { min-height: 40px; padding: 0; } .p1sw i, .p1afb i { position: relative; width: 38px; height: 22px; border-radius: 99px; background: #46506f; transition: background .2s; } .p1sw i::after, .p1afb i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.p1sw[aria-checked="true"] i, .p1afb[aria-checked="true"] i { background: #2fb565; } .p1sw[aria-checked="true"] i::after, .p1afb[aria-checked="true"] i::after { transform: translateX(16px); }
+.p1aft { flex: 1; min-width: 0; text-align: right; font: 800 14px/1.25 Inter, sans-serif; color: #bfffd6; font-variant-numeric: tabular-nums; } .p1afgo { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #c8ffd9; background: #1f8a4c; color: #fff; font: 800 14px Inter, sans-serif; cursor: pointer; }
+.p1afb { position: absolute; z-index: 31; min-height: 28px; padding: 2px 8px 2px 10px; border-radius: 99px; font-size: 12.5px; background: rgba(12, 24, 58, .86); border: 1px solid rgba(255, 255, 255, .45); } .p1afb i { width: 32px; height: 18px; } .p1afb i::after { width: 12px; height: 12px; } .p1afb[aria-checked="true"] i::after { transform: translateX(14px); } .p1afb[hidden], .arena.over .p1afb, .arena.ending .p1afb, .arena.loading .p1afb { display: none; } .p1afb::before { content: ""; position: absolute; inset: -8px -4px; }
+/* Upgrade Hero */
+.p1up { position: absolute; inset: 0; z-index: 41; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: rgba(3, 8, 26, .74); animation: p1fade .2s; } @keyframes p1fade { from { opacity: 0; } }
+.p1upc { box-sizing: border-box; width: min(100%, 520px); max-height: 100%; overflow: auto; padding: 16px 18px 18px; border-radius: 22px; color: #fff; background: linear-gradient(180deg, #12306e, #081638); border: 2px solid #f2c15a; box-shadow: 0 18px 50px rgba(0, 0, 0, .6); }
+.p1uph { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; } .p1upa { flex: 0 0 84px; } .p1upa .hart { width: 84px !important; height: 84px !important; } .p1uph h3 { margin: 0 0 6px; font: 900 clamp(19px, 4.6vw, 25px)/1.15 var(--tyd-title, Cinzel, serif); color: #ffe08a; } .p1upm { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; font: 600 14px Inter, sans-serif; color: #cfdcff; } .p1upm b { color: #fff; }
+.p1upx { width: 100%; min-height: 48px; margin-top: 14px; font-size: 17px; }
+/* opening the vault over the battle */
+html.p1vault #vaultmodal { z-index: 130; } html.p1vault .v9auto { display: none !important; } .p1brw .abtns button { white-space: normal; line-height: 1.15; }
+/* less room (phones on their side, small phones) */
+.p1tight .r28 { padding: 8px 12px 10px; } .p1tight .r28t { font-size: 26px; } .p1tight .r28xp { font-size: 22px; margin: 0; } .p1tight .r28xp small { font-size: 13px; } .p1tight .r28xpt { margin: 1px 0 3px; font-size: 13px; } .p1tight .r28row { margin-top: 5px; padding: 5px 10px; font-size: 13.5px; } .p1tight .p1af { margin-top: 5px; padding: 1px 10px; } .p1tight .p1upb, .p1tight .p1vb { min-height: 38px; margin-top: 6px; font-size: 15px; } .p1tight .r28btns { margin-top: 6px; gap: 6px; } .p1tight .r28btns button { min-height: 40px; font-size: 14px; flex-basis: 120px; } .p1tight .p1sw { min-height: 36px; }
+@media (max-height: 480px) { .p1upa { flex-basis: 56px; } .p1upa .hart { width: 56px !important; height: 56px !important; } .p1uph { margin-bottom: 6px; } .p1upc { width: min(100%, 640px); padding: 10px 14px; } .p1upx { min-height: 42px; margin-top: 8px; } .p1brw .brsafe { width: min(110px, 26vh); } .p1brw .brcard { padding: 12px 16px; } .p1brw .brcard p { margin-bottom: 8px; font-size: 14px; } .p1brw .brcard.br9 .abtns button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .arena.p1res .r28, .p1up { animation: none; } }
+.arena.p1res .awin28 { transition-delay: .32s; }                    /* the health bars are gone before the badge comes up */
+
+/* ================= Update 29.1: site ================= */
+/* ---------- points to spend ---------- */
+.p1arr { position: absolute; top: 6px; right: 6px; z-index: 5; display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 10px 0 6px; box-sizing: border-box; border-radius: 99px; color: #fff; pointer-events: none;
+  background: linear-gradient(180deg, #35e07c, #0f9a4b); border: 2px solid #d6ffe6; box-shadow: 0 2px 8px rgba(0, 0, 0, .45), 0 0 12px rgba(53, 224, 124, .75); animation: p1arr 1.9s ease-in-out infinite; }
+.p1arr svg { width: 19px; height: 19px; fill: #fff; filter: drop-shadow(0 1px 1px rgba(0, 50, 20, .6)); } .p1arr b { font: 900 16px/1 Inter, sans-serif !important; color: #fff; text-shadow: 0 1px 2px rgba(0, 50, 20, .7); }
+@keyframes p1arr { 50% { box-shadow: 0 2px 8px rgba(0, 0, 0, .45), 0 0 22px rgba(53, 224, 124, 1); transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .p1arr { animation: none; } }
+.hcard.p1has .hpts { display: none !important; } #hbody .hcard .hart, .vhcard .hart, .bcart, .beqart { position: relative; }
+.bcart .p1arr { top: 4px; right: 4px; } #hpick button { position: relative; } #hpick .p1arr { top: 4px; right: 4px; height: 28px; padding: 0 8px 0 4px; } #hpick .p1arr svg { width: 16px; height: 16px; } #hpick .p1arr b { font-size: 14px !important; } .beqart .p1arr { top: -4px; right: -8px; height: 28px; padding: 0 7px 0 4px; }
+
+/* ---------- heroes that move in a vault ---------- */
+.vhcard .hart .h3c { position: absolute; inset: 0; width: 100%; height: 100%; } .hart.has3d .ascb img { opacity: 1 !important; } .vhcard .hart.has3d > img { opacity: 0 !important; } .vhcard .hart.has3d.ty-earned-portrait { animation: none; }
+
+/* ---------- recent pulls ---------- */
+.rp9.p1rp { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0; width: min(720px, calc(100% - 24px)); margin: 8px auto 6px; padding: 0; border-radius: 18px; overflow: hidden; border: 1.5px solid rgba(255, 215, 106, .55); background: linear-gradient(180deg, #12296a, #081435); box-shadow: 0 8px 24px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.p1rp .rph { align-self: stretch; display: flex; align-items: center; width: min-content; padding: 0 16px; white-space: normal; text-align: center; font: 900 12.5px/1.3 Inter, sans-serif; letter-spacing: .1em; color: #ffe08a; background: linear-gradient(180deg, rgba(255, 215, 106, .2), rgba(255, 215, 106, .07)); border-right: 1px solid rgba(255, 215, 106, .35); }
+.rpv { position: relative; min-width: 0; height: 74px; overflow: hidden; } .p1rp .rpc { position: absolute; inset: 0; width: 100%; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 12px; box-sizing: border-box; transition: none; will-change: transform; } .p1rp .rpc.out { opacity: 1; transform: none; }
+.p1rp .rpi { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 14px; background: radial-gradient(circle, color-mix(in srgb, var(--rc9, #c9d3e6) 38%, transparent), transparent 72%); } .p1rp .rpc img { width: 52px; height: 52px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5)); }
+.p1rp .rpt { display: grid; gap: 3px; white-space: normal; } .p1rp .rpt b, .p1rp .rpt > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .p1rp .rpt b { font: 900 21px/1.15 Inter, sans-serif; color: #fff; letter-spacing: -.01em; } .p1rp .rpt > span { font: 600 15.5px/1.25 Inter, sans-serif; } .p1rp .rpt i { font-style: normal; color: #a9bbe4; } .p1rp .rpt em { font-weight: 800; color: var(--rc9, #dfe7f7); }
+.p1rp .rpr { font-size: 11.5px; padding: 5px 11px; } .p1rp .rpc.t-common { --rc9: #d5deef; } .p1rp .rpc:focus-visible { outline: 3px solid #ffd24a; outline-offset: -4px; border-radius: 16px; }
+.p1rp .p1out { animation: p1out .56s cubic-bezier(.5, 0, .2, 1) forwards; pointer-events: none; } .p1rp .p1in { animation: p1in .56s cubic-bezier(.5, 0, .2, 1) backwards; } @keyframes p1out { to { transform: translateX(102%); } } @keyframes p1in { from { transform: translateX(-102%); } }
+@media (max-width: 620px) { .rp9.p1rp { grid-template-columns: minmax(0, 1fr); border-radius: 16px; } .p1rp .rph { width: auto; justify-content: center; padding: 5px 10px 4px; font-size: 11.5px; line-height: 1.2; border-right: 0; border-bottom: 1px solid rgba(255, 215, 106, .3); } .rpv { height: 66px; } .p1rp .rpc { gap: 10px; padding: 0 10px 0 8px; } .p1rp .rpi { width: 52px; height: 52px; } .p1rp .rpc img { width: 47px; height: 47px; } .p1rp .rpt b { font-size: 19px; } .p1rp .rpt > span { font-size: 14.5px; } .p1rp .rpr { font-size: 10.5px; padding: 4px 8px; } }
+@media (prefers-reduced-motion: reduce) { .p1rp .p1out { animation: none; opacity: 0; } .p1rp .p1in { animation: none; } }
+
+#hbody .hcard .hart > .p1arr { top: 22px; right: 2px; }   /* clear of the power number above it */
+
+/* Update 29.1: media */
+/* before the 3D fighters are placed (and on devices without 3D) the picture simply covers the whole screen */
+.ar29 { inset: 0; } .ar29:not([data-fit]) img, .ar29:not([data-fit]) video { object-fit: cover; object-position: 50% 78%; }
+
+/* ================= MY VAULT NAVIGATION (the owner's design) ================= */
+@font-face { font-family: "Lora7"; font-weight: 700; font-display: swap; src: url("home/lora-700.woff2") format("woff2"); }
+/* the old controls keep working underneath, out of sight */
+#result.nx > .head, #result.nx.mine26 > #vowner.v26acts, #result.nx > #vowner, #result.nx > #vlinks, #result.nx > #vswitch, #result.nx > #vctx, #result.nx > #vtools, #result.nx > #vrow9, #result.nx > #vact285, #result.nx .vhtools { display: none !important; } body:has(#result.nx:not(.hidden)) #pagebar { display: none; } #result.nx .vheroes, #result.nx #grid { margin-top: 0; }
+.nx .nx, .nx { --ln: rgba(120, 160, 225, .32); } #nx { margin: 0 auto 22px; color: #fff; font-family: Inter, system-ui, sans-serif; } #nx [hidden], .nxsheet [hidden] { display: none !important; } #nx i, #nx em, #nx u, #nx s { font-style: normal; text-decoration: none; } .nxsp { flex: 1; }
+.nxi { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .nxd, .nxr { width: 18px; height: 18px; } .nxv { width: 1px; align-self: stretch; background: var(--ln); }
+#nx button, .nxsheet button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } #nx button:focus-visible, .nxsheet button:focus-visible, .nxsel:focus-within:has(:focus-visible), .nxfld:focus-within { outline: 3px solid #ffd24a; outline-offset: 2px; }
+.nxl { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; padding: 0 8px; background: none; border: 0; border-radius: 10px; color: #fff; font-size: 16px; font-weight: 700; } .nxl .nxi { color: #a9bfec; } .nxl.gd .nxi { color: #ffd97a; } .nxl:hover { color: #ffe08a; }
+.nxtop { display: flex; align-items: center; gap: 10px; margin: -6px -8px 12px; } .nxtop .nxv { height: 18px; align-self: center; }
+.nxhead { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 22px; } .nxname { flex: 1 1 auto; display: flex; align-items: center; gap: 18px; min-width: 0; } .nxname h1 { margin: 0; min-width: 0; padding: 2px 0 6px; font: 700 clamp(28px, 2.9vw, 42px)/1.12 Lora7, Lora, Georgia, serif; letter-spacing: -.01em; color: #ffd97a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nxname h1.two { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; padding: 0; } .nxhelp { display: none; }
+.nxrank { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 34px; box-sizing: border-box; padding: 0 15px 0 10px; border-radius: 99px; color: #ffd97a; background: linear-gradient(180deg, #37311f, #241f15); border: 1px solid rgba(255, 217, 122, .5); font-size: 15px; } .nxrank .nxi { width: 18px; height: 18px; } .nxrank b { font-weight: 700; white-space: nowrap; }
+.nxbal { flex: none; display: flex; align-items: center; gap: 30px; } .nxbal > div { display: flex; align-items: center; gap: 11px; } .nxbal p { margin: 0; } .nxbal small { display: block; font-size: 14.5px; font-weight: 600; color: #a9bfec; white-space: nowrap; } .nxbal b { display: block; margin-top: 1px; font-size: 25px; line-height: 1.12; font-weight: 800; color: #ffd97a; font-variant-numeric: tabular-nums; } .nxbal b.bl { color: #b5dcff; } .nxem { font-size: 29px; line-height: 1; }
+/* the ascension badge, beside the name: its story opens on a tap */
+#nxasc { flex: none; } #nxasc:empty { display: none; } #nxasc .ascvault { padding: 0; } #nxasc .ascp { position: relative; margin: 0; border-radius: 14px; background: none; box-shadow: none; border-color: rgba(255, 217, 122, .4); } #nxasc .ascph, #nxasc .ascpt { display: none; } #nxasc summary { min-height: 44px; box-sizing: border-box; padding: 0 7px; justify-content: center; } #nxasc .ascb { --crest-size: 36px !important; } #nxasc .abst { width: 33px; height: auto; margin-top: -2px; }
+#nxasc .ascpl { position: absolute; z-index: 45; top: calc(100% + 6px); left: 0; width: max-content; min-width: 230px; max-width: min(320px, calc(100vw - 32px)); box-sizing: border-box; padding: 12px 16px; border-radius: 14px; background: #0c1f4e; border: 1px solid rgba(255, 215, 106, .5); box-shadow: 0 14px 34px rgba(0, 0, 0, .55); }
+/* the banner */
+.nxban { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "r o" "f o"; align-items: center; column-gap: 24px; row-gap: 8px; min-height: 134px; box-sizing: border-box; padding: 22px 34px 22px 260px; margin-bottom: 26px; overflow: hidden; border-radius: 20px; border: 1.5px solid rgba(126, 178, 240, .62); background: linear-gradient(180deg, #174f86 0%, #12336a 38%, #0b1a48 100%); }
+.nxban::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 30%, rgba(10, 24, 68, .34) 62%, rgba(20, 58, 112, .3)); } .nxban > * { position: relative; z-index: 1; }
+.nxban > .nxart { position: absolute; z-index: 0; left: 0; top: 50%; height: 128px; width: auto; max-width: none; transform: translateY(-50%); -webkit-mask: linear-gradient(90deg, #000 72%, transparent 98%); mask: linear-gradient(90deg, #000 72%, transparent 98%); pointer-events: none; }
+.nxready { grid-area: r; align-self: end; font-size: 31px; line-height: 1.1; font-weight: 800; letter-spacing: -.025em; } .nxopen { grid-area: o; display: inline-flex; align-items: center; justify-content: center; gap: 16px; width: 265px; min-height: 60px; border-radius: 14px; border: 1px solid #ffe9ad; color: #1d1503; font-size: 20px; font-weight: 700; background: linear-gradient(180deg, #ffeb9e 0, #ffd35d 38%, #ffbc35); box-shadow: 0 8px 22px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .7); } .nxopen:hover { filter: brightness(1.06); } .nxopen:active { transform: translateY(1px); } .nxg { width: 22px; height: 22px; stroke-width: 2.3; }
+.nxfree { grid-area: f; align-self: start; display: flex; align-items: center; gap: 10px; min-height: 28px; font-size: 16px; } .nxfree > .nxi { color: #7fd6ff; } .nxfree > div { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 11px; } .nxfree b { font-weight: 700; white-space: nowrap; } .nxfree em { margin-left: 5px; color: #ffd97a; } .nxdot { color: #7f97c8; } .nxnext { color: #b3c6ec; white-space: nowrap; } .nxnext strong { margin-left: 5px; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nxfree, .nxfree > div { min-width: 0; } .nxfree.full .nxnext { white-space: normal; } .nxfo { flex: none; min-height: 44px; margin-left: 10px; padding: 0 22px; border-radius: 12px; border: 1.5px solid #3f9fb4; background: #124459; color: #aef3ff; font-size: 16px; font-weight: 700; white-space: nowrap; } .nxfo:hover { background: #18576f; } .nxfo:disabled { opacity: .55; }
+/* tabs and the collection */
+.nxtabs { display: flex; align-items: stretch; justify-content: space-between; gap: 20px; border-bottom: 1.5px solid var(--ln); margin-bottom: 20px; } .nxtl { display: flex; gap: 14px; } .nxtl button { position: relative; display: flex; align-items: center; gap: 11px; min-height: 56px; padding: 0 16px 6px 10px; background: none; border: 0; color: #a9bfec; font-size: 18px; } .nxtl b { font-weight: 700; white-space: nowrap; } .nxtl .nxi { width: 23px; height: 23px; } .nxtl em { display: inline-grid; place-items: center; min-width: 26px; height: 26px; box-sizing: border-box; padding: 0 8px; border-radius: 99px; background: #1f3660; color: #fff; font-size: 14.5px; font-weight: 700; }
+.nxtl .on { color: #ffd97a; } .nxtl .on em { background: #5a431d; color: #ffe6a6; } .nxtl .on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; border-radius: 4px; background: #ffd35d; box-shadow: 0 0 12px rgba(255, 211, 93, .6); }
+.nxcol { display: flex; align-items: center; gap: 13px; min-height: 50px; padding: 0 4px 6px 8px; background: none; border: 0; color: #fff; font-size: 16px; white-space: nowrap; } .nxcol b { font-weight: 700; } .nxcol .nxi:first-child { color: #a9bfec; } .nxcol span { margin-left: 8px; color: #a9bfec; } .nxcol s { width: 124px; height: 7px; margin-left: 12px; border-radius: 9px; overflow: hidden; background: #24375f; } .nxcol s i { display: block; height: 100%; border-radius: 9px; background: #ffd35d; } .nxcol em { color: #ffd97a; font-weight: 700; } .nxcol .nxd { transition: transform .18s; } .nxcol[aria-expanded=true] .nxd { transform: rotate(180deg); }
+#nx .nxcolp { margin: -8px 0 18px !important; max-width: none !important; padding: 12px 18px !important; box-sizing: border-box; border-radius: 16px; background: #0c1c44 !important; border: 1px solid var(--ln) !important; } #nx .nxcolp .cbody { display: grid !important; } #nx .nxcolp .cundis { min-height: 44px; }
+/* the toolbar */
+.nxtools { display: flex; align-items: center; gap: 12px; } .nxb { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; box-sizing: border-box; padding: 0 20px; border-radius: 13px; border: 1.5px solid rgba(110, 152, 220, .42); background: linear-gradient(180deg, #172b50, #101f42); color: #fff; font-size: 16px; font-weight: 700; white-space: nowrap; } .nxb:hover { border-color: #8fb6f5; } .nxsel { padding: 0 14px 0 18px; } .nxsel span { min-width: 84px; } .nxsel select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font-size: 16px; } .nxsel option { background: #0a1737; color: #fff; } #nx .nxtools .nxfs { display: none; }
+.nxck { width: 20px; height: 20px; box-sizing: border-box; border-radius: 6px; border: 2px solid #b9cdf5; display: grid; place-items: center; } [aria-checked=true] > .nxck, [aria-checked=mixed] > .nxck { background: #ffd35d; border-color: #ffd35d; } [aria-checked=true] > .nxck::after { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid #1d1503; border-width: 0 2.6px 2.6px 0; transform: rotate(45deg); } [aria-checked=mixed] > .nxck::after { content: ""; width: 10px; height: 2.6px; background: #1d1503; }
+.nxtu { background: linear-gradient(180deg, #5a329f, #42207f); border-color: #9366e6; } .nxtu .nxi { color: #dcc6ff; } .nxact { position: relative; } .nxmenu { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; width: 280px; padding: 4px 18px; box-sizing: border-box; border-radius: 16px; background: #13254a; border: 1.5px solid rgba(110, 152, 220, .5); box-shadow: 0 18px 44px rgba(0, 0, 0, .6); }
+.nxrow { display: flex; align-items: center; gap: 15px; width: 100%; min-height: 54px; padding: 0 4px; background: none; border: 0; border-top: 1.5px solid rgba(120, 160, 225, .32); color: #fff; font-size: 16.5px; text-align: left; } .nxrow b { flex: 1; font-weight: 700; } .nxrow > .nxi:first-child { color: #7fd6ff; } .nxrow .nxr { color: #b9cdf5; } .nxmenu .nxrow:first-child { border-top: 0; } .nxrow:hover b { color: #ffe08a; }
+/* the bottom sheets */
+.nxsheet { position: fixed; inset: 0; z-index: 130; display: flex; align-items: flex-end; justify-content: center; background: rgba(2, 7, 22, .62); opacity: 0; transition: opacity .2s; color: #fff; font-family: Inter, system-ui, sans-serif; } .nxsheet.open { opacity: 1; } .nxsb { width: min(100%, 460px); max-height: 92dvh; overflow: auto; box-sizing: border-box; padding: 10px 20px max(16px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: linear-gradient(180deg, #16284c, #0e1c3f); border: 1.5px solid rgba(110, 152, 220, .5); border-bottom: 0; transform: translateY(40px); transition: transform .22s cubic-bezier(.2, .9, .3, 1); } .nxsheet.open .nxsb { transform: none; }
+.nxgrab { display: block; width: 36px; height: 4px; margin: 0 auto 8px; border-radius: 9px; background: #54709f; } .nxsb header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; } .nxsb h2 { margin: 0; font: 800 20px/1.2 Inter, sans-serif; letter-spacing: -.01em; color: #fff; } .nxx { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; background: none; border: 0; color: #c9d9f8; } .nxx .nxi { width: 23px; height: 23px; }
+.nxform { display: grid; gap: 12px; padding-top: 14px; border-top: 1.5px solid rgba(120, 160, 225, .32); } .nxform label { display: grid; gap: 6px; font-size: 14.5px; font-weight: 700; color: #a9bfec; } .nxfld { position: relative; display: block; border-radius: 12px; } .nxfld .nxi { position: absolute; right: 14px; top: 50%; margin-top: -9px; color: #b9cdf5; pointer-events: none; } .nxfld select { width: 100%; height: 48px; margin: 0; padding: 0 44px 0 15px; border-radius: 12px; border: 1.5px solid rgba(110, 152, 220, .55); background: #0a1737; color: #fff; font: 700 16px Inter, sans-serif; appearance: none; -webkit-appearance: none; } .nxfld option { background: #0a1737; color: #fff; } .nxfb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; margin: 8px 0 4px; } .nxfb .nxopen { grid-area: auto; width: auto; min-height: 48px; font-size: 17px; } .nxfb .nxb { min-height: 48px; }
+/* big screens (1920 and 2560 wide): a wider page, about seven heroes in a row */
+@media (min-width: 1900px) { .wrap:has(#result.nx:not(.hidden)) { max-width: 1700px; } #result.nx .vhgrid { grid-template-columns: repeat(auto-fill, minmax(226px, 1fr)) !important; } }
+/* smaller computers and tablets */
+@media (max-width: 1080px) { .nxbal { gap: 18px; } .nxbal b { font-size: 21px; } .nxem { font-size: 24px; } .nxbal small { font-size: 13px; } .nxban { padding: 20px 22px 20px 232px; } .nxopen { width: 205px; } .nxcol span { display: none; } .nxcol s { width: 90px; margin-left: 4px; } .nxready { font-size: 27px; } }
+@media (min-width: 621px) and (max-width: 900px) { .nxhead { flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; } .nxname { flex: 1 1 100%; } .nxbal { flex: 1 1 100%; } .nxb { padding: 0 13px; gap: 8px; font-size: 15px; } .nxsel { padding: 0 9px 0 13px; } .nxsel span { min-width: 0; } .nxban { margin-bottom: 14px; } .nxtabs { margin-bottom: 14px; } .nxtop { margin-bottom: 4px; } }
+@media (min-width: 621px) and (max-height: 480px) { .nxtop { margin-bottom: 0; } .nxhead { flex-wrap: nowrap; margin-bottom: 10px; } .nxname, .nxbal { flex: 0 1 auto; } .nxname { flex-grow: 1; } .nxname h1 { font-size: 25px; } .nxban { min-height: 100px; padding: 12px 18px 12px 200px; margin-bottom: 8px; } .nxban > .nxart { height: 98px; } .nxopen { min-height: 50px; } .nxtl button { min-height: 48px; } .nxtabs { margin-bottom: 10px; } #nx { margin-bottom: 12px; } }
+/* phones */
+@media (max-width: 620px) {
+  #nx { margin-bottom: 13px; } .nxtop { display: none; } .nxhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px 6px; margin: 2px 0 13px; } .nxname { gap: 9px; } .nxname h1 { font-size: 23px; padding: 0 0 3px; } .nxrank { height: 26px; padding: 0 12px 0 8px; gap: 6px; font-size: 13px; } .nxrank i { display: none; } .nxrank .nxi { width: 15px; height: 15px; } .nxhelp { display: inline-flex; gap: 7px; padding: 0 6px; font-size: 15px; } .nxhelp .nxi { width: 20px; height: 20px; } #nxasc .ascp { border: 0; } #nxasc summary { padding: 0 4px; min-width: 44px; } #nxasc .ascb { --crest-size: 31px !important; } #nxasc .abst { width: 28px; } #nxasc .ascpl { left: auto; right: -70px; }
+  .nxbal { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); gap: 0 14px; } .nxbal > div { gap: 9px; justify-content: center; min-width: 0; } .nxbal small { font-size: 12.5px; } .nxbal b { font-size: 19.5px; margin: 0; } .nxem { font-size: 24px; }
+  .nxban { grid-template-columns: minmax(0, 1fr); grid-template-areas: "r" "o" "f"; gap: 0; min-height: 0; padding: 0; margin-bottom: 8px; border-radius: 16px; } .nxban > .nxart { top: 2px; height: 96px; left: -9px; transform: none; } .nxready { justify-self: stretch; margin: 13px 14px 6px 125px; text-align: center; font-size: 21px; } .nxban .nxopen { width: auto; min-height: 45px; margin: 0 14px 10px 125px; font-size: 17px; border-radius: 12px; box-shadow: none; } .nxfree { align-self: stretch; min-height: 38px; padding: 0 14px 0 12px; border-top: 1px solid rgba(126, 178, 240, .5); background: #0a1840; font-size: 14.5px; gap: 8px; } .nxfree > .nxi { width: 17px; height: 17px; } .nxfree > div { flex: 1; justify-content: space-between; gap: 0 8px; } .nxdot { display: none; } .nxfree.rdy { min-height: 50px; padding-right: 8px; } .nxfree.rdy > div { display: grid; justify-content: start; gap: 1px; } .rdy .nxnext { font-size: 13px; white-space: normal; } .rdy .nxnext strong { font-weight: 500; color: inherit; margin-left: 2px; } .nxfo { margin: 0; min-width: 118px; padding: 0 14px; font-size: 15.5px; }
+  .nxtabs { gap: 4px; margin-bottom: 11px; } .nxtl { gap: 12px; } .nxtl button { min-height: 46px; padding: 0 12px 2px 8px; gap: 7px; font-size: 15.5px; } .nxtl .nxi, .nxtl b i, .nxcol > .nxi:first-child, .nxcol s { display: none; } .nxtl em { min-width: 21px; height: 21px; padding: 0 6px; font-size: 13px; } .nxcol { gap: 7px; padding: 0 2px 2px; min-height: 46px; font-size: 15px; } .nxcol .nxd { margin-left: 8px; }
+  .nxtools { gap: 8px; } .nxtools .nxb { flex: 1 1 auto; min-height: 44px; padding: 0 9px; gap: 9px; font-size: 14.5px; border-radius: 12px; } #nx .nxtools .nxsel, .nxtools > .nxsp { display: none; } #nx .nxtools .nxfs { display: inline-flex; } .nxtu i { display: none; } .nxact { flex: 1 1 0; display: flex; } #nxth2 .nxfs { flex: 1 1 0; } #nxact { width: 100%; } #nxact span { flex: 1; } .nxtools .nxi { width: 18px; height: 18px; } .nxfs.act { border-color: #ffd35d; } .nxfs.act .nxi { color: #ffd35d; }
+}
+@media (min-width: 376px) and (max-width: 420px) { .nxtabs.many .nxtl { gap: 4px; } .nxtabs.many .nxtl button { padding: 0 7px 2px 5px; font-size: 14.5px; gap: 6px; } .nxtabs.many .nxcol { font-size: 14px; gap: 5px; padding-left: 0; padding-right: 0; } .nxtabs.many .nxcol .nxd { margin-left: 3px; } }
+@media (max-width: 375px) { .nxname h1 { font-size: 20px; } .nxbal b { font-size: 17px; } .nxbal small { font-size: 11.5px; } .nxbal { gap: 0 8px; } .nxem { font-size: 20px; } .nxready { font-size: 19px; } .nxtl { gap: 2px; } .nxtl button { padding: 0 5px 2px 3px; font-size: 14px; gap: 5px; } .nxcol { font-size: 13.5px; gap: 5px; padding-left: 0; padding-right: 0; } .nxcol .nxd { margin-left: 2px; } .nxtools .nxb { font-size: 13.5px; padding: 0 6px; gap: 7px; } }
+@media (prefers-reduced-motion: reduce) { .nxsheet, .nxsb, .nxcol .nxd { transition: none; } }
+
+@media (max-width: 345px) { .nxtl { gap: 0; } .nxtl button { padding: 0 4px 2px 1px; font-size: 13px; gap: 3px; } .nxtl button em { min-width: 0; height: 21px; padding: 0 5px; font-size: 11.5px; } .nxcol { font-size: 12.5px; padding-left: 0; padding-right: 0; gap: 3px; } .nxcol .nxd { width: 15px; margin-left: 0; } }
+
 /* ---- the site's window around it ---- */
 #vaultmodal .vbox.v9 > .vaura, #vaultmodal .vbox.v9 > .vrays, #vaultmodal .vbox.v9 > .vsparks, #vaultmodal .vbox.v9 > .vring, #vaultmodal .vbox.v9 > .vglow, #vvideo, #vcanvas { display: none !important; }
 .v9safe { display: none; position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .6)); animation: v9fl 3s ease-in-out infinite; } .v9sit .v9safe { display: block; } @keyframes v9fl { 50% { transform: translateY(-9px); } }
@@ -5382,7 +5503,7 @@ function openVault(p, push, similar) {
   const mineV = typeof acctIsMine === "function" && acctIsMine(p);
   if (!items.length) g.innerHTML = '<div class="empty bigempty" style="grid-column:1/-1"><div class="et1">' + (mineV ? "Your vault is empty for now" : "This vault is empty for now") + '</div>' +
     '<div class="et2">Check in on Tydration\u2019s live for more updates.</div>' +
-    (typeof acctIsMine === "function" ? '<div class="et2">Grow your collection by opening vaults.</div><button type="button" class="btn-gold" onclick="acctGo(\'store\')">\ud83d\udcb0 Get vaults</button>' : "") + "</div>";
+    (typeof acctIsMine === "function" ? '<div class="et2">Grow your collection by opening vaults.</div><button type="button" class="btn-gold" style="min-height:44px;padding:0 22px;font-size:15px" onclick="acctGo(\'store\')">\ud83d\udcb0 Get vaults</button>' : "") + "</div>";
   $("tapitem").classList.toggle("hidden", !items.length);
   $("home").classList.add("hidden"); $("catalog").classList.add("hidden"); $("howto").classList.add("hidden"); $("result").classList.remove("hidden");
   try { localStorage.setItem("tyd_name", p.name); } catch (e) {}
@@ -8352,7 +8473,7 @@ const H3D = (() => {
     const nv = A.pos.length / 3;
     return { A, T: new Float32Array(A.T), R: new Float32Array(A.R), S: new Float32Array(A.S), world: new Float32Array(A.n * 16), sk: new Float32Array(A.joints.length * 16),
       outP: new Float32Array(nv * 3), outN: new Float32Array(nv * 3), clip: null, name: "", t: 0, loop: true, speed: 1, onEnd: null, x: 0, z: 0, y: 0, yaw: 0, size: 1,
-      tx: null, tv: 0, flash: 0, tint: [1, 1, 1], drift: [0, 0], bl: null, shadow: 0.34 };
+      tx: null, tv: 0, flash: 0, tint: [1, 1, 1], drift: [0, 0], bl: null, shadow: 0.34, guard: false, gw: 0, wk: 0, wt: 0, gx: null };
   }
   const tmpL = new Float32Array(16);
   function sample(c, t, out, oo) {
@@ -8377,6 +8498,14 @@ const H3D = (() => {
         const x = a.R[i] + (R2[i] * sg - a.R[i]) * w, y = a.R[i + 1] + (R2[i + 1] * sg - a.R[i + 1]) * w, z = a.R[i + 2] + (R2[i + 2] * sg - a.R[i + 2]) * w, q = a.R[i + 3] + (R2[i + 3] * sg - a.R[i + 3]) * w, l = Math.hypot(x, y, z, q) || 1;
         a.R[i] = x / l; a.R[i + 1] = y / l; a.R[i + 2] = z / l; a.R[i + 3] = q / l; }
     }
+    if (a.wk > .01 && A.clips.walk) {                          // 29.1: walking behind the shield: the hero's own walk, as fast as it really moves
+      const wc = A.clips.walk, w = a.wk, T2 = a.T2 || (a.T2 = new Float32Array(A.T.length)), R2 = a.R2 || (a.R2 = new Float32Array(A.R.length)); T2.set(A.T); R2.set(A.R);
+      for (const c of wc.ch) if (c.path !== 2) sample(c, a.wt, c.path === 0 ? T2 : R2, c.node * (c.path === 1 ? 4 : 3));
+      for (let i = 0; i < a.T.length; i++) a.T[i] += (T2[i] - a.T[i]) * w;
+      for (let i = 0; i < a.R.length; i += 4) { const d = a.R[i] * R2[i] + a.R[i + 1] * R2[i + 1] + a.R[i + 2] * R2[i + 2] + a.R[i + 3] * R2[i + 3], g = d < 0 ? -1 : 1;
+        const x = a.R[i] + (R2[i] * g - a.R[i]) * w, y = a.R[i + 1] + (R2[i + 1] * g - a.R[i + 1]) * w, z = a.R[i + 2] + (R2[i + 2] * g - a.R[i + 2]) * w, q = a.R[i + 3] + (R2[i + 3] * g - a.R[i + 3]) * w, l = Math.hypot(x, y, z, q) || 1;
+        a.R[i] = x / l; a.R[i + 1] = y / l; a.R[i + 2] = z / l; a.R[i + 3] = q / l; }
+    }
     if (a.bl) {                                                // ease from the pose we were in when the move changed
       const k = a.bl.t / a.bl.dur; if (k >= 1) a.bl = null; else { const f = k * k * (3 - 2 * k), g = 1 - f, T0 = a.bl.T, R0 = a.bl.R, S0 = a.bl.S;
         for (let i = 0; i < a.T.length; i++) { a.T[i] = T0[i] * g + a.T[i] * f; a.S[i] = S0[i] * g + a.S[i] * f; }
@@ -8387,11 +8516,12 @@ const H3D = (() => {
     for (const i of A.order) { const p = A.parent[i];
       if (p < 0) trs(a.world, i * 16, a.T, i * 3, a.R, i * 4, a.S, i * 3); else { trs(tmpL, 0, a.T, i * 3, a.R, i * 4, a.S, i * 3); mul(a.world, i * 16, a.world, p * 16, tmpL, 0); } }
     faceKeep(a); leanKeep(a);
+    if (a.gw > .01) guardPose(a);
     a.castZ = 0; if (a.cast) castPose(a);                                   // 28.7: the Element cast lies over whatever the hero is doing (standing or walking)
     if (a.plant && A.h0) { a.drift[0] = a.world[A.hips * 16 + 12] - A.h0[0]; a.drift[1] = a.world[A.hips * 16 + 14] - A.h0[1] - a.castZ; plantFeet(a); }
     if (a.attach) wristTurn(a);
     for (let j = 0; j < A.joints.length; j++) mul(a.sk, j * 16, a.world, A.joints[j] * 16, A.ibm, j * 16);
-    if (clip && clip.stand && A.pos && A.jidx && A.wts) {      // 28.6: the standing pose keeps its feet on the sand all through its breathing/sway (it is not a clip with its own ground)
+    if (((clip && clip.stand) || a.gw > .5) && A.pos && A.jidx && A.wts) {      // 28.6: the standing pose keeps its feet on the sand all through its breathing/sway (it is not a clip with its own ground)
       const d = lowY(a) - A.minY; if (Math.abs(d) > 1e-6) { for (let i = 0; i < A.n; i++) a.world[i * 16 + 13] -= d; for (let j = 0; j < A.joints.length; j++) a.sk[j * 16 + 13] -= d; } }
     if (A.h0) { a.drift[0] = a.world[A.hips * 16 + 12] - A.h0[0]; a.drift[1] = a.world[A.hips * 16 + 14] - A.h0[1] - (a.castZ || 0); }   // (28.7: leaning into a cast moves the hips, never the feet)
   }
@@ -8441,6 +8571,16 @@ const H3D = (() => {
   function castPhase(c) {                                       // -> [weight, index, blend] : where we are between wind-up (0), release (1) and follow-through (2)
     const t = c.t, w = c.rel * .62, f = c.rel + .1; if (t < w) return [sm01(t / w), 0, 0]; if (t < c.rel) { const k = (t - w) / Math.max(.01, c.rel - w); return [1, 0, k * k]; }
     if (t < f) return [1, 1, sm01((t - c.rel) / .1)]; return [1 - sm01((t - f) / Math.max(.05, c.end - f)), 2, 0]; }
+  /* ---- 29.1: the guard. The old shield moves were made for each model on its own: many leaned far back or to the side, and the feet stayed behind when the
+     hero walked with the shield up. Now everybody keeps their own upright standing pose (or their own walk) and only the arms go up: weapon hand in front of the
+     chest, the other hand beside it. Directions are [forward, up, outward from the body]. ---- */
+  const GUARD = { fist: [[.62, -.78, .22], [.62, .74, -.2]], open: [[.5, -.85, .2], [.7, .62, -.32]], blade: [[.5, -.85, .16], [.86, .42, -.3]], long: [[.42, -.9, .24], [.84, .3, -.24]], shield: [[.66, -.7, .06], [.8, .36, -.52]] };
+  function guardArm(a, side) { const w = (a.attach || []).find(q => q.side === side); if (!w) return a.attach && a.attach.length ? "open" : "fist"; return w.len > .8 ? "long" : w.grip > .4 && w.grip < .6 ? "shield" : "blade"; }
+  function guardPose(a) {
+    const b = bones(a.A), D = b.desc, w = sm01(a.gw), tw = .16 * w; if (b.spine >= 0) turnAt(a, D[b.spine], wpos(a.world, b.spine), [0, 1, 0], (a.attach && a.attach.length === 1 ? -a.attach[0].side : 1) * -tw);
+    { const N = b.neck >= 0 ? b.neck : b.head; if (N >= 0 && b.spine >= 0) { const h = wpos(a.world, a.A.hips), n = wpos(a.world, N), L = Math.atan2(n[0] - h[0], n[1] - h[1]), M = 4 * Math.PI / 180; turnAt(a, D[b.spine], wpos(a.world, b.spine), [0, 0, 1], (L - M * Math.tanh(L / M)) * w); } }      // never bent to the side
+    for (const S of ["Left", "Right"]) { const B = b[S], sx = S === "Left" ? 1 : -1; if (B.arm < 0 || B.fore < 0 || B.hand < 0) continue; const g = GUARD[guardArm(a, S === "Left" ? -1 : 1)], v = p => nrm3([p[2] * sx, p[1], p[0]]);
+      aimBone(a, D[B.arm], B.arm, B.fore, v(g[0]), w); aimBone(a, D[B.fore], B.fore, B.hand, v(g[1]), w); if (B.tip >= 0) aimBone(a, D[B.hand], B.hand, B.tip, v([g[1][0] * .8, g[1][1] + .35, g[1][2]]), w); } }
   function castPose(a) {
     const A = a.A, b = bones(A), c = a.cast, [w, i, k] = castPhase(c); if (w <= 0) return; const lerp = arr => { const p = arr[i], q = arr[Math.min(2, i + 1)]; return p + (q - p) * k; }, D = b.desc, H = A.hips;
     const feet = ["Left", "Right"].map(S => b[S].up >= 0 && b[S].leg >= 0 && b[S].foot >= 0 ? [wpos(a.world, b[S].foot), a.world.slice(b[S].foot * 16, b[S].foot * 16 + 16)] : null);
@@ -8454,7 +8594,7 @@ const H3D = (() => {
   /* 28.7: planted feet. While a hero swings, casts, takes a hit or stands, a foot that is on the sand stays exactly where it is (the leg bends to
      follow the body); it is let go when the move lifts it, when the hero walks or jumps, or when the body has moved too far away. */
   function plantFeet(a) {
-    const A = a.A, b = bones(A), nm = a.name, on = a.y < .04 * a.size && nm !== "walk" && nm !== "jump" && nm !== "ko" && nm !== "victory", L = a.pf || (a.pf = [{ k: 0 }, { k: 0 }]), dt = a.pdt || 0; a.pdt = 0;
+    const A = a.A, b = bones(A), nm = a.name, on = a.y < .04 * a.size && nm !== "walk" && !(a.wk > .05) && nm !== "jump" && nm !== "ko" && nm !== "victory", L = a.pf || (a.pf = [{ k: 0 }, { k: 0 }]), dt = a.pdt || 0; a.pdt = 0;
     const s = A.scale * a.size, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oz = -(A.h0[1] + a.drift[1]); if (a.lyaw != null && Math.abs(a.yaw - a.lyaw) > .02) L[0].on = L[1].on = false; a.lyaw = a.yaw;
     ["Left", "Right"].forEach((S, i) => { const B = b[S], q = L[i]; if (B.up < 0 || B.leg < 0 || B.foot < 0) return; const p = wpos(a.world, B.foot), st = stageAt(a, p); if (A.fy === undefined) { const t = makeActor(A); pose(t, null, 0); A.fy = [wpos(t.world, b.Left.foot)[1], wpos(t.world, b.Right.foot)[1]]; }
       const h = (p[1] - A.fy[i]) * A.scale;                                                            // how far the foot is off the ground (hero heights)
@@ -8542,6 +8682,11 @@ const H3D = (() => {
   function play(a, name, o) {
     o = o || {};
     if (ATK_ONE[a.A.id] && /^attack2?$/.test(name)) name = ATK_ONE[a.A.id];                         // 28.7: Attack always swings this hero's weapon
+    const gd = name === "block";
+    if (gd) { a.guard = true; a.gdT = o.loop ? null : o.max || 1.2; a.gdF = o.onEnd || null; if (a.name === "block") return 0;                                      // (already up: nothing starts over)
+      if (o.blend !== 0) a.bl = { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: o.blend || 0.12 };
+      const st = stance(a.A) === "rest" || a.A.id === "poseidon-king-of-the-seven-seas" ? standClip(a.A) : null; a.clip = st || (stance(a.A) === "rest" ? null : a.A.clips.idle) || null; a.name = "block"; a.t = st ? st.t0 : 0; a.tEnd = null; a.speed = st ? 0 : 1; a.loop = true; a.onEnd = null; a.ended = false; if (o.blend === 0) a.gw = 1; return 0; }
+    a.guard = false;
     if (name === "idle" && stance(a.A) === "rest") name = "rest";                                    // this model's waiting pose is a deep crouch: stand tall instead
     if (name === "rest") {                                                                          // stand still in the model's own pose
       if (a.name !== "rest" && o.blend !== 0) a.bl = { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: o.blend || 0.16 };
@@ -8558,6 +8703,11 @@ const H3D = (() => {
   }
   function step(a, dt) {
     a.pdt = dt;
+    a.gw += ((a.guard ? 1 : 0) - a.gw) * (1 - Math.exp(-dt * (a.guard ? 18 : 22))); if (a.gw < .01 && !a.guard) a.gw = 0;          // 29.1: the guard goes up in about a tenth of a second
+    if (a.guard && a.gdT != null && (a.gdT -= dt) <= 0) { a.guard = false; a.gdT = null; const f = a.gdF; a.gdF = null; if (f) f(); }            // (shown once on a hero's card: it comes down again)
+    { const v = a.gx == null || dt <= 0 ? 0 : (a.x - a.gx) / dt; a.gx = a.x; const go = a.guard && a.A.clips.walk && Math.abs(v) > .12 && Math.abs(v) < 6; a.gv = go ? (a.gv || 0) + (v - (a.gv || 0)) * Math.min(1, dt * 14) : (a.gv || 0) * Math.exp(-dt * 12);
+      a.wk += ((go ? 1 : 0) - a.wk) * (1 - Math.exp(-dt * 11)); if (a.wk < .01 && !go) a.wk = 0;
+      if (a.wk > 0) { const g = gait(a), fw = Math.sign(Math.sin(a.yaw)) || 1, d = a.A.clips.walk.dur, sp = g ? a.gv * fw / Math.max(.05, g.v * a.size) : a.gv * fw; a.wt = ((a.wt + dt * Math.max(-5, Math.min(5, sp))) % d + d) % d; } else a.wt = a.A.clips.walk ? a.A.clips.walk.dur * .25 : 0; }
     if (a.clip && a.clip.stand) a.it = (a.it || 0) + dt;
     if (a.clip) { a.t += dt * a.speed;
       if (a.t < 0) { if (a.loop) a.t = (a.t % a.clip.dur + a.clip.dur) % a.clip.dur; else a.t = 0; }
@@ -8771,7 +8921,7 @@ const H3D = (() => {
     for (let v = 0; v < nv; v += 6) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; let py = 0;
       for (let k = 0; k < 4; k++) { const w = W[v * 4 + k]; if (!w) continue; const o = JI[v * 4 + k] * 16; py += w * (m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13]); }
       if (py < lo) lo = py; } return lo; }
-  function lift(A, name) { const key = "lift_" + name; if (A[key] !== undefined) return A[key]; const c = name === "rest" ? null : A.clips[name]; if (name !== "rest" && !c) return A[key] = 0;
+  function lift(A, name) { const key = "lift_" + name; if (name === "block") return 0;   /* 29.1: the guard keeps its own feet on the ground */ if (A[key] !== undefined) return A[key]; const c = name === "rest" ? null : A.clips[name]; if (name !== "rest" && !c) return A[key] = 0;
     if (!A.pos || !A.jidx || !A.wts) return A[key] = 0;
     const st = name === "rest" && A.clips.idle ? standClip(A) : null;            // 28.6: the standing pose (with its share of the idle) is what "rest" shows now
     const t = makeActor(A), v = [], N = c || st ? 8 : 1;
@@ -10918,7 +11068,7 @@ function fightFrame(run, now) {
     const axis = locked || menu ? 0 : run.auto ? Math.max(-1, Math.min(1, FIN.autoAxis || 0)) : Math.max(-1, Math.min(1, ((k[KEYS.left] || k.ArrowLeft) ? -1 : 0) + ((k[KEYS.right] || k.ArrowRight) ? 1 : 0) + FIN.joy + FIN.padAxis));   // Update 24: AUTO moves the hero while it's on
     // Update 28: the shield is press-and-hold with a meter (the server runs the same rule). Holding drains it (up to F_SHIELD = 4 s),
     // a tap costs F_SH_TAP, letting go lowers it at once, an empty meter lowers it (let go to raise it again), and it refills in F_SH_FULL.
-    if (!locked && Math.abs(axis) > 0.1) { const f = axis > 0 ? 1 : -1; if (run.face[0] !== f) { run.face[0] = f; run.faceT = fightNow(run); run.dirty = true; } }   // Update 28.2: you face the way you push, on the ground and in the air (28.3: and when you turned)
+    fightFacing(run, axis, locked);                                                          // 29.1: which way you face (p1_combat.js)
     const want = fightWantBlock() && run.jt <= 0 && !locked && !menu, tnow = performance.now() / 1000;
     if (!want) run.brel = false;
     if (run.sm == null) run.sm = F_SHIELD;
@@ -10963,7 +11113,7 @@ function fightFrame(run, now) {
   const tn2 = performance.now() / 1000;
   if (run.ex !== run.exL) { if (run.exT != null) run.exV = Math.min(3.4, Math.abs(run.ex - run.exL) / Math.max(0.05, tn2 - run.exT)); run.exL = run.ex; run.exT = tn2; }
   else if (run.exT != null && tn2 - run.exT > 0.4) run.exV = 0;
-  const de = run.ex - run.exs, ade = Math.abs(de), esp = ade > 0.6 ? 9 : Math.min(3.4, Math.max(run.exV || 0, ade * 4.5, 0.4));
+  const de = run.ex - run.exs, ade = Math.abs(de), esp = ade > 0.6 ? 9 : Math.min(3.4, Math.max((run.exV || 0) * 1.05, ade * 9, 0.4));   /* 29.1: it trailed up to 0.4 behind its real place: a weapon could touch the picture and still be TOO FAR */
   const estep = Math.sign(de) * Math.min(ade, esp * dt); run.exs += estep;
   if (dt > 0 && Math.abs(estep) / dt > 0.15) { run.exMv = tn2; run.exDir = Math.sign(estep); }
   if (dt > 0) run.exSp = (run.exSp || 0) + (Math.abs(estep) / dt - (run.exSp || 0)) * Math.min(1, dt * 12);   // the opponent's real ground speed (smoothed)
@@ -10978,26 +11128,19 @@ function fightFrame(run, now) {
   run.lg[0] = Math.max(0, run.lg[0] - dt); run.lg[1] = Math.max(0, run.lg[1] - dt);
   fightDraw(run, dt);
 }
-/* 28.7.4: the winner shot. The winner stands as tall as the free space allows: under the WINNER badge, right above the results card (or beside it on a phone on
-   its side). It used to back away to make room for the card, until the winner was a seventh of the screen. */
-function winFit(run, A, cv, port, dt) {
-  const w = run.winCam, now = performance.now(); if (!w.fitAt || now - w.fitAt > 160) { w.fitAt = now; const ar = A.getBoundingClientRect(), H = ar.height, W = ar.width, b = $("awin28"), E = $("aend"), card = E && E.classList.contains("show") ? E.querySelector(":scope > .r28") || E : null, r = card ? card.getBoundingClientRect() : null, on = r && r.height > 40;
-    const beside = on && !port && r.left - ar.left > W * .4, bh = Math.max(b ? b.offsetHeight : 0, H < 480 ? 74 : 104), top = bh + (H < 480 ? 8 : 18), bot = on && !beside ? r.top - ar.top - 14 : H * (H < 480 ? .93 : port ? .7 : .86);
-    w.fit = { top, bot: Math.max(top + 90, bot), cx: beside ? (r.left - ar.left) / 2 / W : .5, dy: cv.getBoundingClientRect().bottom - ar.top }; if (beside) w.fx = null; }
-  const baseH = a3dBaseH(), i = Math.abs(run.px - w.x) <= Math.abs(run.exs - w.x) ? 0 : 1, s = (run.act[i] && run.act[i].size || F_SIZE) * 1.05, vh = s * baseH / (w.fit.bot - w.fit.top), gp = (w.fit.dy - w.fit.bot) / baseH, k = 1 - Math.exp(-(dt || .016) * 4.5);
-  if (!w.vh) { w.vh = run.cam && run.cam.spanW ? run.cam.spanW * baseH / Math.max(1, cv.clientWidth) : vh; w.gp = .07; } w.vh += (vh - w.vh) * k; w.gp += (gp - w.gp) * k;
+/* 29.1: no winner camera any more. From the last hit to the results the arena, the ground line and both heroes stay exactly where they are; only the fall, the celebration,
+   the badge and the card move (the card finds the free side by itself: p1_results.js). */
+function endGlide(run, dt) {                                                                 // 29.1: what was still moving at the last hit finishes smoothly instead of jumping
+  if (run.jy > 0) { run.jy = Math.max(0, run.jy - (dt || .016) * 2.6); run.jt = 0; }
+  if (run.kb) { const q = Math.min(1, (performance.now() - run.kb.t0) / 260); run.px = run.kb.from + (run.kb.to - run.kb.from) * (1 - Math.pow(1 - q, 3)); if (q >= 1) run.kb = null; }
 }
 function fightDraw(run, dt) {
   const A = $("arena"), cv = $("a3d"), port = A.clientWidth / Math.max(1, A.clientHeight) < 1;
   // Update 26: one fixed, wide camera for the whole fight, the same on a computer and a phone. It always shows the whole arena (both
   // walls, with a little room), never zooms and never follows anyone: the heroes walk across the sand and the sand stays put.
-  // (After the fight the winner shot still closes in on the winner, as before.)
+  // (29.1: also after the fight.)
   const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 0.9 : 0.65), PSIZE = FO && FO.s ? FO.s : port ? 1.8 : A.clientHeight >= 560 ? 1.3 : 1.1;   /* 28.4: heroes a bit bigger (were 1.65 / 1.2; short sideways screens stay 1.1 so the lesson cards keep clear of them) */ run.psize = PSIZE;   // (28.3: bigger heroes on computers too; game numbers unchanged)   // Update 28.2: was 2.3x with jumps / steps drawn at 1x (they looked 2.3x slower and crowded)   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
-  if (run.winCam) winFit(run, A, cv, port, dt);
-  if (run.winCam) { const wantW = port ? 1.9 : 2.3; run.camW += (wantW - run.camW) * Math.min(1, dt * 2.2);
-    const w = run.winCam, tx = w.fx != null && run.cam ? (run.px + run.exs) / 2 - (w.fx - 0.5) * Math.max(run.cam.spanW || 0, run.camW)   // 28.2: both fighters centered in the free part of the screen (short landscape: left of the results card)
-      : w.x + (w.fit ? (.5 - w.fit.cx) * (run.cam && run.cam.spanW || run.camW) : (w.dx || 0) * run.camW); run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
-  else { run.camW = FIXW; run.camX = 0; }
+  run.camW = FIXW; run.camX = 0;
   let visW = run.camW;
   // Update 28.5: the 3D picture now reaches the very top of the arena (it used to start ~20% down, so a jumping hero's raised arm or head
   // was cut off on computers). The heroes keep exactly the same size and place: the camera is worked out for the old picture area
@@ -11006,10 +11149,9 @@ function fightDraw(run, dt) {
   if (run.cam) { const c = run.cam, asp = cv.clientWidth / baseH; c.spanW = run.camW; c.target[0] = run.camX;
     if (!run.hudF || run.hudAt !== A.clientHeight + "x" + baseH) { const h = A.querySelector(".ahud"), r = cv.getBoundingClientRect(); run.hudAt = A.clientHeight + "x" + baseH; run.hudF = h && r.height ? Math.max(0, Math.min(0.6, (h.getBoundingClientRect().bottom - (r.bottom - baseH)) / baseH)) : 0.2; }
     // everything up to F_HEAD world units (head at the top of a jump, plus room) must sit below the health bars
-    let gpad = run.winCam && run.winCam.pad != null ? run.winCam.pad : asp > 1.3 && baseH < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
-    if (port && !run.winCam) { if (run.ctlAt !== A.clientHeight + "x" + A.clientWidth) { run.ctlAt = A.clientHeight + "x" + A.clientWidth; run.ctlPad = portCtlPad(A, cv, baseH); } gpad = Math.max(gpad, run.ctlPad || 0); }   // 28.2: phones upright: the heroes stand above the controls, never on them
-    const need = run.winCam ? (Math.max(F_SIZE, (run.act[0] ? run.act[0].size : 0), (run.act[1] ? run.act[1].size : 0)) * 1.08 + 0.4) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD * PSIZE / Math.max(0.3, 1 - gpad - run.hudF - 0.01); let vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
-    if (run.winCam && run.winCam.vh) { vh = run.winCam.vh; gpad = run.winCam.gp; c.spanW = vh * asp; }   // 28.7.4: framed on the winner (winFit)
+    let gpad = asp > 1.3 && baseH < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
+    if (port) { if (run.ctlAt !== A.clientHeight + "x" + A.clientWidth) { run.ctlAt = A.clientHeight + "x" + A.clientWidth; run.ctlPad = portCtlPad(A, cv, baseH); } gpad = Math.max(gpad, run.ctlPad || 0); }   // 28.2: phones upright: the heroes stand above the controls, never on them
+    const need = F_HEAD * PSIZE / Math.max(0.3, 1 - gpad - run.hudF - 0.01); let vh = Math.max(c.spanH, need, c.spanW / asp);
     if (vh * asp > c.spanW + 1e-3) { c.spanW = Math.max(c.spanW, vh * asp * 0.999); }
     c.target[1] = vh * K * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * cv.clientWidth / fullH);   // (28.5: same ground line, more sky above)
     // Update 28.1: on a phone held upright the results lift the ground line above the results card; the beach picture (and the
@@ -11019,13 +11161,14 @@ function fightDraw(run, dt) {
   const x0 = run.px + run.face[0] * lunge(0) * PSIZE, x1 = run.exs + run.face[1] * lunge(1) * PSIZE, bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
   const hop = i => { const h = run.winHop; if (!h || h.i !== i) return 0; const t = (performance.now() - h.t0) / 1000 - 0.15; if (t < 0 || t > 1.65) return 0; const k = t % 0.55 / 0.55; return Math.sin(Math.PI * k) * 0.16 * (1 - Math.floor(t / 0.55) * 0.22); };   // Update 25: three victory hops for heroes without a usable victory clip
-  if (run.act[0] && !run.winCam) run.act[0].size = F_SIZE * PSIZE; if (run.act[1] && !run.winCam) run.act[1].size = F_SIZE * PSIZE;
+  if (run.act[0]) run.act[0].size = F_SIZE * PSIZE; if (run.act[1]) run.act[1].size = F_SIZE * PSIZE;
   // Update 28: each move's own height over the sand is measured once, so feet touch the ground (no floating, no sinking), eased between moves
   const gnd = a => { if (!a || !a.A) return 0; const nm = a.name; return ["walk", "idle", "rest", "block", "hit", "ko", "victory"].includes(nm) ? H3D.lift(a.A, nm) * a.size : 0; };   // (28.1: the end poses too, so nobody floats on the results)
   run.gl = run.gl || [0, 0]; for (let i = 0; i < 2; i++) run.gl[i] += (gnd(run.act[i]) - run.gl[i]) * Math.min(1, dt * 10);
   // Update 28.2: each hero turns to face its own way (yours: your input; the computer: you; another player: what their page says)
   if (!run.pvp && !run.over && run.practice && run.pr && run.pr.ef) run.face[1] = run.pr.ef;   // Update 28.3: the computer turns round after a moment (Tyde: the server says, below)
   for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a) continue; const want = 1.12 * run.face[i], dy = want - (a.yaw || 0); if (Math.abs(dy) > 0.001) a.yaw = (a.yaw || 0) + dy * Math.min(1, (dt || 0.016) * 18); }
+  if (run.over) endGlide(run, dt);
   if (run.act[0]) { run.act[0].x = x0; run.act[0].y = (run.jy + bob + br + hop(0)) * PSIZE - run.gl[0]; } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = (-br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1)) * PSIZE - run.gl[1]; }   // (28.2: heights scale with the hero)
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
   run.visW = visW; fightPrints(run, x0, x1, pct);
@@ -11201,8 +11344,9 @@ function fightApply(run, d) {
     if (d.oface === 1 || d.oface === -1) run.face[1] = d.oface;                              // Update 28.2: which way they face
     if (!!d.oblk !== run.oblk) { run.oblk = !!d.oblk; if (!run.over) fightAnim(run, 1, run.oblk ? "block" : "idle"); }
     if (d.ogone != null && typeof pvpGone === "function") pvpGone(run, +d.ogone);
-    if (d.oair && run.ojt <= 0) { run.ojt = 0.5; if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } }
+    if (d.oair && run.ojt <= 0) { /* (29.1: the computer too, below) */ run.ojt = 0.5; if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } }
   }
+  if (!run.pvp && d.oair && !run.oairS) { run.ojt = 0.5; fightSfx("jump", "whoosh"); if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } } if (!run.pvp) run.oairS = !!d.oair;   // 29.1: stuck in a corner, the computer can hop over you
   run.stm = d.st.map(Number); run.ul = d.ul.map(Number); if (!run.kbE) run.ex = +d.ex; run.left = +d.left;
   if (!run.pvp && !run.practice && (d.oface === 1 || d.oface === -1)) run.face[1] = d.oface;   // Update 28.3: which way the computer faces (the server decides; it turns round after a moment)
   if (d.hp && !(d.events || []).some(e => e.hp) && !run.pend) {   /* 29: the bar never moves before the hit is seen */ setHP(0, +d.hp[0], run.max[0]); setHP(1, +d.hp[1], run.max[1]); }
@@ -11210,7 +11354,8 @@ function fightApply(run, d) {
   if (d.slow && +d.slow[0] > 0) run.slowUntil = Math.max(run.slowUntil || 0, performance.now() + d.slow[0] * 1000 - 60);
   // Update 28.4 (no more rubber-banding on phones): the reply is about the position we SENT, so it is compared with that one. A phone's slower
   // connection used to make every reply look "behind" while you kept walking, and you were snapped back. A real correction now slides in smoothly.
-  if (d.px != null && !run.kb && !(d.events || []).some(e => e.fx)) { const off = +d.px - (d.__sx != null ? d.__sx : run.px); if (Math.abs(off) > 0.3) run.corr = Math.max(-2, Math.min(2, off)); }
+  if (d.px != null && !run.kb && !(d.events || []).some(e => e.fx)) { const off = +d.px - (d.__sx != null ? d.__sx : run.px); if (Math.abs(off) > 0.3) run.corr = Math.max(-2, Math.min(2, off));
+    else if (d.ex != null && Math.abs(off) > 0.02 && run.jt <= 0 && !(run.ojt > 0) && Math.sign(+d.px - +d.ex) !== Math.sign(run.px - +d.ex)) { run.px = +d.px; run.corr = 0; } }   // 29.1: both agree on who is left and who is right (after a jump over at a wall they could disagree, and every swing went the wrong way)
   for (const e of d.events || []) fightEvent(run, e);
   if (d.done) { run.live = false; run.over = true; run.later(Math.max(140, Math.min(520, run.hitAt - performance.now() + 80)), () => finishFight(run, d)); }   // Update 24: the K.O. lands right after the last hit shows
 }
@@ -11222,7 +11367,7 @@ function fightEvent(run, e) {
   if (e.t === "windup") {
     const ult = e.k === "ultimate", sec = +e.in || 0.5;
     run.lg[1] = ult ? 0 : 0.36 + Math.max(0, sec - 0.2);
-    fightAnim(run, 1, ult ? "ultimate" : (run.n[1]++ % 2 ? "attack2" : "attack"), { max: Math.max(0.55, sec * 2) });
+    fightAnim(run, 1, ult ? "ultimate" : (run.n[1]++ % 2 ? "attack2" : "attack"), { max: ult ? Math.max(0.55, sec * 2) : 0.6 }); if (!ult) swingHold(run, 1, sec);   /* 29.1: it winds up, and its weapon arrives exactly when the hit counts */
     if (ult) { aBanner(esc(run.opp.move || "Ultimate"), esc(run.opp.name) + "'s ultimate - defend!"); fightSfx("ult", "special", run.opp.el); voxSay(run.opp, 1, "ultimate"); ufxUltimate(1, run.opp.hero, run.opp.el, sec); }
     else { fightSfx("swing", "whoosh", run.opp.el); voxSay(run.opp, 1, "attack"); ufxAttack(1, run.opp.hero, sec); }
     aPop(1, "!", "warnp");
@@ -11232,7 +11377,7 @@ function fightEvent(run, e) {
 }
 function fightLanded(run, e) {
   const A = $("arena"), a = e.a, o = 1 - a, ult = e.t === "ultimate", sides = [run.me, run.opp];
-  if (e.r === "miss") { aPop(o, a === 0 ? "TOO FAR" : "MISSED", "miss"); fightSfx("miss", "whoosh"); return; }
+  if (e.r === "miss") { aPop(a === 0 && e.way ? 0 : o, a === 0 ? (e.way ? "WRONG WAY" : "TOO FAR") : "MISSED", "miss");   /* 29.1: turned away and out of reach are two different things */ fightSfx("miss", "whoosh"); return; }
   if (e.r === "dodge") { aPop(o, "DODGED", "miss"); fightSfx("miss", "whoosh"); return; }
   setHP(0, e.hp[0], run.max[0]); setHP(1, e.hp[1], run.max[1]); fightMark(run, o === 0 ? run.px : run.exs, "puff");
   ufxHit(o, sides[a].el, ult || e.r === "crit", ult ? null : sides[a].hero);
@@ -11246,7 +11391,7 @@ function fightLanded(run, e) {
     return;
   }
   if (e.hp[o] > 0 && (!(o === 0 && run.blk) || e.bk)) fightAnim(run, o, "hit", { max: 0.45 });
-  const bk = e.bk ? "BEHIND! " : "";                                                        // Update 28.3: from behind: the shield only covers the front
+  const bk = e.ja ? "JUMP HIT! " : e.bk ? "BEHIND! " : ""; if (e.ja) jumpHit(run, o);                                                        // Update 28.3: from behind: the shield only covers the front
   if (ult) { aPop(o, bk + "-" + e.d, "spec"); aSplash(o, 22); fightSfx("ulthit", "crit"); replay(A, "shake"); run.ultHitAt = performance.now(); }   // the one shake: an Ultimate that lands
   else if (e.r === "crit") { aPop(o, bk + "CRIT -" + e.d, "crit"); aSplash(o, 10); fightSfx("crit", "crit"); }   // Update 26: no shake (only an Ultimate that lands shakes the screen)
   else { const ad = hAdv(sides[a].el, sides[o].el); aPop(o, bk + "-" + e.d + (ad > 1 ? " \u25B2" : ad < 1 ? " \u25BC" : ""), e.bk ? "crit" : ad > 1 ? "eff" : ad < 1 ? "weak" : ""); aSplash(o, 5); fightSfx("hit", "hit"); }
@@ -11270,13 +11415,13 @@ function fightAct(kind) {
   } else {
     if (run.stm[0] < F_COST) { fightWhy("attack", "Attack needs " + F_COST + " stamina"); return; }
     run.stm[0] -= F_COST; run.cd = +run.me.stats.rec || 0.3; run.lg[0] = 0.3; run.hitAt = now + (run.pvp ? 300 : 200);
-    fightAnim(run, 0, run.n[0]++ % 2 ? "attack2" : "attack", { max: 0.6 }); fightSfx("swing", "whoosh", run.me.el); voxSay(run.me, 0, "attack");
+    fightAnim(run, 0, run.n[0]++ % 2 ? "attack2" : "attack", { max: 0.6 }); if (run.pvp) swingHold(run, 0, 0.3); else run.hitAt = now + swingTouch(run, 0);   /* 29.1: sound, number and health bar at the moment this weapon touches */ fightSfx("swing", "whoosh", run.me.el); voxSay(run.me, 0, "attack");
     ufxAttack(0, run.me.hero, (run.hitAt - now) / 1000);
   }
   run.q = run.q.filter(x => x === "jump"); run.q.push(kind);
 }
 function finishFight(run, d) {
-  run.over = true; run.live = false; $("arena").classList.add("over"); HNEXT = 0; run.blk = false; run.jy = 0; run.jt = 0;
+  run.over = true; run.live = false; $("arena").classList.add("over"); HNEXT = 0; run.blk = false; run.jt = 0; run.vx = 0;
   if (run.auto) { run.auto = false; if (typeof autoPaint === "function") autoPaint(); }
   const u = run.u; if (u) Object.assign(u, { level: d.level, xp: d.xp_now, wins: u.wins + (d.won ? 1 : 0), losses: u.losses + (d.won ? 0 : 1) });
   const win = d.won ? 0 : 1, lose = 1 - win, ko = !!d.ko && !d.draw, A = $("arena");
@@ -12504,7 +12649,7 @@ showResult = function (run) {
 const F_ULTX = 3;                                    // an ultimate hits 3x a normal attack (Update 23: was 2.2), the same as on the server
 function pracStats(h, u) {
   const s = heroStats(h, u || {}), ri = H_RAR.indexOf(h.rarity), f = H_PROF[h.profile] || H_PROF.balanced, base = 10 * (H_MULT[h.rarity] || 1);
-  s.hp = Math.round(s.hp); s.walk = 2.3 * (1 + .01 * ri) * Math.min(1.18, Math.max(.88, s.spd / base)); s.regen = 15 * (1 + .03 * ri); s.el = h.element; s.rec = { speed: .26, power: .32, bruiser: .34, tank: .38 }[h.profile] || .3; s.push = elPush(h.id); return s;
+  s.hp = Math.round(s.hp); s.walk = 2.3 * (1 + .01 * ri) * Math.min(1.18, Math.max(.88, s.spd / base)); s.regen = F_REGEN * (1 + .03 * ri); s.el = h.element; s.rec = { speed: .26, power: .32, bruiser: .34, tank: .38 }[h.profile] || .3; s.push = elPush(h.id); return s;
 }
 function pracSide(h, u) { return { hero: h.id, name: h.name, rarity: h.rarity, move: h.move, el: h.element, level: u ? u.level : 1, stats: pracStats(h, u) }; }
 async function openPractice(uhId, tut) {
@@ -12544,7 +12689,7 @@ function pracAI(run, P, now, dt, lvl, ev) {
   if (ai.sw && now >= ai.sw) {                                     // its swing lands
     let d = B.pow * (hard ? 1.25 : tut ? .2 : easy ? .3 : .75) * (100 / (100 + A.def * 4)) * (.8 + Math.random() * .4) * hAdv(B.el, A.el) * (ai.k === "ultimate" ? F_ULTX : 1), r = "hit";
     if (ai.d && dist > .25 && Math.sign(run.px - P.ex) !== ai.d && !(ai.k === "ultimate" && dist <= F_RBACK)) { d = 0; r = "miss"; }       // Update 28.2: you jumped over its swing
-    else if (dist > (ai.k === "ultimate" ? F_RULT : 1.25) + .2) { d = 0; r = "miss"; }
+    else if (dist > (ai.k === "ultimate" ? F_RULT + .2 : heroReach(run.opp.hero) + .05)) { d = 0; r = "miss"; }
     else if (ai.k !== "ultimate" && run.jt > 0) { d = 0; r = "dodge"; }
     else if (run.blk && !(dist > .001 && run.face[0] !== Math.sign(P.ex - run.px)) && (run.faceT == null || run.faceT <= ai.sw + .15)) { d *= ai.k === "ultimate" ? 1 : .3; r = "block"; }   // Update 28.3: only a shield that faces it
     d = Math.min(d, run.max[0] * (tut ? .05 : easy ? .06 : ai.k === "ultimate" ? .45 : .22));   // Update 23: tutorial at most 5% a hit, Training Grounds 6% (was 8%)
@@ -12581,7 +12726,7 @@ function tgAI(run, P, now, dt, ai, ev) {
   if (ai.sw && now >= ai.sw) {                                     // its swing lands
     const ult = ai.k === "ultimate"; let r = "hit", d = B.pow * (.3 + .3 * sk) * TG_EXTRA * (100 / (100 + A.def * 4)) * (.8 + Math.random() * .4) * hAdv(B.el, A.el) * (ult ? F_ULTX : 1);
     if (ai.d && dist > .25 && Math.sign(run.px - P.ex) !== ai.d && !(ult && dist <= F_RBACK)) { d = 0; r = "miss"; }
-    else if (dist > (ult ? F_RULT : 1.25) + .2) { d = 0; r = "miss"; }
+    else if (dist > (ult ? F_RULT + .2 : heroReach(run.opp.hero) + .05)) { d = 0; r = "miss"; }
     else if (!ult && run.jt > 0) { d = 0; r = "dodge"; }
     else if (run.blk && !(dist > .001 && run.face[0] !== Math.sign(P.ex - run.px)) && (run.faceT == null || run.faceT <= ai.sw + .15)) { d *= ult ? .5 : .3; r = "block"; }
     d = Math.min(d, run.max[0] * (.06 + .06 * sk) * (ult ? 2 : 1));                               // still practice: a small part of your health at a time
@@ -12594,14 +12739,14 @@ function tgAI(run, P, now, dt, ai, ev) {
     const q = now - (ai.lt == null ? now : ai.lt); ai.vx = q > .05 ? Math.max(-3, Math.min(3, (run.px - ai.lx) / q)) * dir : 0; ai.lx = run.px; ai.lt = now; ai.nt = now + rt; ai.saw = !!run.blk && ai.sb && run.face[0] === -dir; ai.sb = !!run.blk;
     if (ai.m === "rest") { if (P.st[1] >= 44 + 14 * sk || now > ai.mu) ai.m = "press"; } else if (P.st[1] < 20) { ai.m = "rest"; ai.mu = now + 3; } else if (ai.m === "wait") { if (!ai.saw || now > ai.mu) ai.m = "press"; } else if (ai.saw && Math.random() < sk) { ai.m = "wait"; ai.mu = now + .8 + 1.4 * sk; }
   }
-  if (ai.sw) { if (ai.k === "attack" && ai.d === dir && dist > .95) P.ex += dir * Math.min(dist - .95, full * (.15 + .4 * sk) * dt); }
-  else { const back = now < ai.ao, want = back ? (ai.hold ? Math.max(.9, Math.min(1.6, dist)) : 1.9) : ai.m === "rest" ? 2.4 : ai.m === "wait" ? 1.75 : 1;
+  if (ai.sw) { if (ai.k === "attack" && ai.d === dir && dist > heroReach(run.opp.hero) - .3) P.ex += dir * Math.min(dist - heroReach(run.opp.hero) + .3, full * (.15 + .4 * sk) * dt); }
+  else { const back = now < ai.ao, want = back ? (ai.hold ? Math.max(.9, Math.min(1.6, dist)) : 1.9) : ai.m === "rest" ? 2.4 : ai.m === "wait" ? 1.75 : Math.max(.9, heroReach(run.opp.hero) - .3);
     if (!back && dist > want + (want > 1.2 ? .25 : .05)) P.ex += dir * Math.min(dist - want, full * dt); else if (dist < want - .15) P.ex -= dir * Math.min(want - dist, full * .9 * dt); }
   P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex)); if (run.jt <= 0 && Math.abs(P.ex - run.px) < .7) { const sd = Math.sign(P.ex - run.px) || 1; P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, run.px + sd * .7)); }
   dist = Math.abs(run.px - P.ex);
   if (!ai.sw && now >= ai.en && now >= ai.ao && ai.m !== "rest" && (dist <= .001 || P.ef === Math.sign(run.px - P.ex))) {
     let k = null; if (P.ul[1] <= 0 && P.st[1] >= F_UCOST && dist <= 1.25 + 1.1 * sk && sk > .45 && Math.random() < .2 + .3 * sk) k = "ultimate"; else if (ai.m === "wait") ai.en = now + .25;
-    else if (dist <= 1.25) { if (ai.vx > .8 && dist + (ai.vx - full * (.15 + .4 * sk)) * .8 > 1.45 && Math.random() < .35 + .6 * sk) ai.en = now + .15; else if (P.st[1] >= F_COST) k = "attack"; else ai.en = now + .4; }
+    else if (dist <= heroReach(run.opp.hero) - .12) { if (ai.vx > .8 && dist + (ai.vx - full * (.15 + .4 * sk)) * .8 > heroReach(run.opp.hero) + .05 && Math.random() < .35 + .6 * sk) ai.en = now + .15; else if (P.st[1] >= F_COST) k = "attack"; else ai.en = now + .4; }
     if (k) { P.st[1] -= k === "ultimate" ? F_UCOST : F_COST; if (k === "ultimate") P.ul[1] = F_ULT; ai.k = k; ai.d = P.ef || -1; ai.sw = now + (k === "ultimate" ? 1.2 : 1 - .35 * sk); ai.en = ai.sw + (1.3 + Math.random() * .8) * (1.1 - .7 * sk); ev.push({ a: 1, t: "windup", k, in: Math.round((ai.sw - now) * 100) / 100 }); }
   }
   P.ul[1] = Math.max(0, (P.ul[1] === 99 ? F_ULT : P.ul[1]) - dt);
@@ -12628,12 +12773,13 @@ function pracTick(run, act) {
     else {
       const ult = act === "ultimate"; let d = A.pow * (ult ? .92 : .9) * (100 / (100 + B.def * 4)) * (.8 + Math.random() * .4) * hAdv(A.el, B.el) * (ult ? F_ULTX : 1), r = "hit";
       if (ult) { P.st[0] -= F_UCOST; P.ul[0] = F_ULT; P.pn = now + .9; } else { P.st[0] -= F_COST; P.pn = now + (A.rec || .3); }
-      if (dist > .25 && Math.sign(P.ex - run.px) !== run.face[0] && !(ult && dist <= F_RBACK)) { d = 0; r = "miss"; }        // Update 28.2: you hit what is in front of you
-      else if (dist > (ult ? F_RULT : 1.25) + .2) { d = 0; r = "miss"; } else if (!ult && Math.random() < .12) { d *= 1.5; r = "crit"; }
+      const way = dist > .25 && Math.sign(P.ex - run.px) !== run.face[0] && !(ult && dist <= F_RBACK), ja = !ult && run.jt > 0; if (ja) d *= F_JUMPATK;
+      if (way) { d = 0; r = "miss"; }        // Update 28.2: you hit what is in front of you
+      else if (dist > (ult ? F_RULT + .2 : heroReach(run.me.hero) + .05)) { d = 0; r = "miss"; } else if (!ult && Math.random() < .12) { d *= 1.5; r = "crit"; }
       const bk = r !== "miss" && dist > .001 && P.ef !== Math.sign(run.px - P.ex);                // Update 28.3: its back is turned
       d = Math.min(d, run.max[1] * (ult ? .45 : .22));
       P.hp[1] = Math.max(0, P.hp[1] - d); if (d > 0 && !ult) P.ul[0] = Math.max(0, P.ul[0] - 1.2);
-      const e = Object.assign({ a: 0, t: act, r, d: Math.round(d), hp: [Math.round(P.hp[0]), Math.round(P.hp[1] * 10) / 10] }, bk && d > 0 ? { bk: true } : {});
+      const e = Object.assign({ a: 0, t: act, r, d: Math.round(d), hp: [Math.round(P.hp[0]), Math.round(P.hp[1] * 10) / 10] }, bk && d > 0 ? { bk: true } : {}, ja && d > 0 ? { ja: true } : {}, way ? { way: true } : {});
       if (ult && r === "hit" && typeof HERO_ULT_FX !== "undefined" && HERO_ULT_FX[run.me.hero]) { e.fx = Object.assign({}, HERO_ULT_FX[run.me.hero]); if (e.fx.p) { const dr = Math.sign(P.ex - run.px) || 1; P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex + dr * e.fx.p)); if (Math.abs(P.ex - run.px) < .8) P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, run.px + dr * .8)); } e.ex = P.ex; }
       ev.push(e); if (d > 0) { P.hits++; P.total += d; P.best = Math.max(P.best, d); if (ult) P.ult++; else P.atk++; }
       if (P.hp[1] <= 0 && run.guest) gtEnd(run, true);
@@ -14616,40 +14762,7 @@ document.addEventListener("keydown", e => { if (e.code !== "KeyT" || e.repeat ||
     return _fe.apply(this, arguments);
   };
 })();
-function autoThink(run) {
-  if (!run.auto || !run.live || run.over || fightPaused(run)) { FIN.autoAxis = 0; FIN.autoBlk = false; return; }
-  const t = performance.now() / 1000, me = run.px, op = run.exs, dist = Math.abs(op - me), dir = op >= me ? 1 : -1;
-  const stm = run.stm[0], ultReady = run.ul[0] <= 0.05 && run.stm[0] >= F_UCOST, locked = performance.now() < (run.lock || 0);
-  const shieldOk = !run.blk && (run.sm == null || run.sm >= F_SH_MIN + 0.2) && !run.brel, jumpOk = run.jt <= 0 && run.jcd <= 0 && stm >= F_JUMP_COST && !run.blk;
-  if (locked) { FIN.autoAxis = 0; return; }
-  // 1) defending: react to a swing after a human moment (about a quarter of a second), and sometimes not at all
-  const ow = run.ow;
-  if (ow && !ow.done && t >= ow.seen + (ow.react || (ow.react = 0.2 + Math.random() * 0.18))) {
-    ow.done = true; const left = ow.at - t, inReach = dist <= (ow.k === "ultimate" ? F_RULT : ow.k === "element" ? 9 : 1.25) + 0.25;
-    if (inReach && Math.random() > 0.15) {
-      if (ow.k === "ultimate") { if (shieldOk) run.autoBlkUntil = ow.at + 0.25; else run.autoBackUntil = ow.at + 0.2; }
-      else if (jumpOk && left > 0.1 && Math.random() < 0.5) fightAct("jump");
-      else if (shieldOk) run.autoBlkUntil = ow.at + 0.18;
-      else run.autoBackUntil = ow.at + 0.15;
-    }
-  }
-  FIN.autoBlk = t < (run.autoBlkUntil || 0);
-  // in a player battle, a raised shield means: don't swing into it, wait
-  const theyBlock = !!(run.pvp && run.oblk);
-  // 2) moving: close in when it can attack, step back to get stamina back
-  let axis = 0;
-  if (t < (run.autoBackUntil || 0)) axis = -dir;
-  else if (!FIN.autoBlk) {
-    const ready = stm >= F_COST + 6 || ultReady;
-    if (ready && dist > 1.05) axis = dir; else if (!ready && stm < F_COST + 2 && dist < 1.9) axis = -dir; else if (dist < 0.85) axis = -dir * 0.6;
-  }
-  FIN.autoAxis = axis;
-  // 3) attacking: not every frame (a person needs a moment between presses), never into a raised shield, never while defending
-  if (FIN.autoBlk || run.blk || run.cd > 0 || t < (run.autoNext || 0)) return;
-  if (ultReady && dist <= 1.75 && !theyBlock && !(ow && ow.k === "ultimate" && ow.at > t)) { fightAct("ultimate"); run.autoNext = t + 0.6 + Math.random() * 0.4; return; }
-  if (!theyBlock && stm >= F_EL + (dist < 1.4 ? F_COST : 0) && Math.random() < (dist > 1.6 ? .035 : .3)) { fightAct("element"); run.autoNext = t + 0.6 + Math.random() * 0.4; return; }   // 28.7: Auto uses all three moves
-  if (dist <= 1.2 && stm >= F_COST && !theyBlock) { fightAct("attack"); run.autoNext = t + 0.32 + Math.random() * 0.38; }
-}
+function autoThink(run) { return autoBrain(run); }                                            // 29.1: the new brain is in p1_combat.js
 (function () {
   const _ff = fightFrame; fightFrame = function (run, now) { try { autoThink(run); } catch (e) {} return _ff.apply(this, arguments); };
 })();
@@ -15413,7 +15526,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612230423";
+const TYD_BUILD = "202612230523";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -16909,7 +17022,7 @@ function resOrder(E) {
 })();
 /* ---------- Update 28.2: AUTO turns to face its opponent before it swings (facing now follows the moves, so it can't swing at thin air) ---------- */
 (function () { const _fa = fightAct; fightAct = function (kind) { const run = ARENA;
-  if (run && run.auto && (kind === "attack" || kind === "element" || kind === "ultimate") && run.face) { const f = Math.sign(run.exs - run.px); if (f && run.face[0] !== f) { run.face[0] = f; run.dirty = true; } }
+  if (run && (run.auto || Math.abs(run._axis || 0) <= .1) && performance.now() >= (run.lock || 0) && (kind === "attack" || kind === "element" || kind === "ultimate") && run.face) { const f = Math.sign(run.exs - run.px); if (f && run.face[0] !== f) { run.face[0] = f; run.faceT = fightNow(run); run.dirty = true; } }   // 29.1: you too: standing still, you turn to them before you swing
   return _fa.apply(this, arguments); }; })();
 /* =====================================================================================
    Update 28.2: the end of every battle (Tyler's design)
@@ -20076,14 +20189,18 @@ function ultGust(c, pos, d, h, t, al, low) {
 /* ================= SEVEN ARENAS (update 29) =================
    Every new battle, in every mode, is fought in one of these. They come out of a shuffled bag: all seven before any comes back, and never the same one
    twice in a row. Pictures and sound only: an arena never changes a rule, a hit or a reward. To add one, add a line here and its folder in arena/.
-   floor = where the heroes stand in the picture (0 top, 1 bottom); mus / amb = how loud its tracks are played, so all seven sound equally loud. */
+   floor = where the heroes stand in the picture (0 top, 1 bottom); mus / amb = how loud its tracks are played, so all seven sound equally loud;
+   loop = the exact length in seconds of its background sound (each file has .35 s more on both sides, so the loop has no seam). */
 const ARENA29 = {
   "beach": { name: "Sunset Beach" },
-  "harbor": { name: "Golden Harbor", floor: .77, mus: .68, amb: .22 }, "ship-deck": { name: "High Seas", floor: .79, mus: .74, amb: .2 }, "jungle-ruins": { name: "Emerald Ruins", floor: .79, mus: .72, amb: .15 },
-  "coral-lagoon": { name: "Coral Sanctuary", floor: .79, mus: .68, amb: .16 }, "storm-citadel": { name: "Stormwatch Citadel", floor: .78, mus: .65, amb: .1 }, "moonlit-grotto": { name: "Moonlit Grotto", floor: .77, mus: .76, amb: .25 }
+  "harbor": { name: "Golden Harbor", floor: .77, mus: .68, amb: .23, loop: 23.4 }, "ship-deck": { name: "High Seas", floor: .79, mus: .74, amb: .23, loop: 23.4 }, "jungle-ruins": { name: "Emerald Ruins", floor: .79, mus: .72, amb: .27, loop: 36 },
+  "coral-lagoon": { name: "Coral Sanctuary", floor: .79, mus: .68, amb: .27, loop: 36 }, "storm-citadel": { name: "Stormwatch Citadel", floor: .78, mus: .65, amb: .29, loop: 40 }, "moonlit-grotto": { name: "Moonlit Grotto", floor: .77, mus: .76, amb: .23, loop: 23.4 }
 };
 const AR = { cur: "beach", n: 0, box: null, amb: null, buf: {}, log: [], wait: null, bad: {} };
 const arFile = (id, f) => "arena/" + id + "/" + f;
+/* 29.1: every picture comes in two sizes: 1920x1080 for phones, tablets and small windows, 2560x1440 for big screens (never a bigger download than the screen can show) */
+function arBig() { try { const d = window.devicePixelRatio || 1, W = innerWidth * d, H = innerHeight * d; return !matchMedia("(pointer: coarse)").matches && Math.max(W, H * 16 / 9) > 2050; } catch (e) { return false; } }
+const arPic = (id, f) => arFile(id, arBig() ? f.replace(/\.(\w+)$/, "-2k.$1") : f);
 /* ---------- the bag: remembered on this device for each player, so it carries on across modes, pages and refreshes ---------- */
 function arKey() { return "tyd_arenas:" + (typeof ME !== "undefined" && ME && ME.id || "guest"); }
 function arLoad() { let s = null; try { s = JSON.parse(localStorage.getItem(arKey()) || "null"); } catch (e) {} const ids = Object.keys(ARENA29), ok = x => ids.includes(x); s = s && typeof s === "object" ? s : AR.mem || {};
@@ -20103,9 +20220,9 @@ function arShow(id) {
   if (id === "beach") { A.classList.remove("ar29on"); arQuiet(v); im.removeAttribute("src"); AR.ready = null; if (AR.wait) bgPreload(true).then(() => { if (n === AR.n && ARENA && A.classList.contains("hasbg")) bv.play().catch(() => {}); }); return; }
   A.classList.add("ar29on"); try { bv.pause(); } catch (e) {}
   AR.ready = new Promise(res => { let left = 2; const no = why => { if (n !== AR.n) return; AR.log.push([id, why]); if (AR.log.length > 30) AR.log.shift(); if (--left > 0) return; A.classList.remove("ar29on"); if (A.classList.contains("hasbg")) bv.play().catch(() => {}); else if (window.bgPreload) bgPreload().then(() => { if (n === AR.n && A.classList.contains("hasbg")) bv.play().catch(() => {}); }); res(false); };   // nothing of this arena could be loaded: the beach stands in (the fight keeps its arena's name, nothing is rolled again)
-    im.onload = () => { if (n === AR.n) res(true); }; im.onerror = () => no("picture"); im.src = arFile(id, "poster.webp");
+    im.onload = () => { if (n === AR.n) res(true); }; im.onerror = () => no("picture"); im.src = arPic(id, "poster.webp");
     if (ULT.light || AR.bad[id]) { left = 1; arQuiet(v); return; }                              // "Light effects": the still picture is enough
-    v.oncanplay = () => { if (n !== AR.n) return; d.classList.add("vid"); if (!(ARENA && ARENA.pz28)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } res(true); }; v.onerror = () => { AR.bad[id] = 1; d.classList.remove("vid"); no("video"); }; v.src = arFile(id, "background.mp4"); v.load(); });
+    v.oncanplay = () => { if (n !== AR.n) return; d.classList.add("vid"); if (!(ARENA && ARENA.pz28)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } res(true); }; v.onerror = () => { if (/-2k\.mp4/.test(v.getAttribute("src") || "")) { AR.log.push([id, "2k"]); v.src = arFile(id, "background.mp4"); v.load(); return; } AR.bad[id] = 1; d.classList.remove("vid"); no("video"); }; v.src = arPic(id, "background.mp4"); v.load(); });
 }
 function arQuiet(v) { v.oncanplay = v.onerror = null; try { v.pause(); } catch (e) {} if (v.getAttribute("src")) { v.removeAttribute("src"); v.load(); } }
 function arFit(run, A) {                                           // the same rule as the beach: the floor line sits exactly under the heroes' feet, the picture always covers the screen
@@ -20121,7 +20238,7 @@ function arAmb() {
   const id = AR.cur; if (id === "beach" || AMUTE || AR.ambId === id) return; const c = ac(); if (!c) return; arAmbStop(true); AR.ambId = id;
   const p = AR.buf[id] || (AR.buf[id] = fetch(arFile(id, "ambience.mp3")).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error("missing"))).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))));
   for (const k of Object.keys(AR.buf)) if (k !== id) delete AR.buf[k];                            // only one is kept in memory
-  p.then(b => { if (AR.ambId !== id || AR.cur !== id || AR.amb) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .04; s.loopEnd = b.duration - .06; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(ARENA29[id].amb, c.currentTime + 1.2); s.connect(g); g.connect(audBus("bg") || c.destination); s.start(0, .04); AR.amb = { src: s, g }; }, () => { delete AR.buf[id]; if (AR.ambId === id) AR.ambId = null; AR.log.push([id, "ambience"]); });
+  p.then(b => { if (AR.ambId !== id || AR.cur !== id || AR.amb) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; const L = ARENA29[id].loop, seam = L && b.duration >= L + .3; s.loopStart = seam ? .3 : .04; s.loopEnd = seam ? .3 + L : b.duration - .06; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(ARENA29[id].amb, c.currentTime + 1.2); s.connect(g); g.connect(audBus("bg") || c.destination); s.start(0, s.loopStart + (seam ? Math.random() * L * .9 : 0)); AR.amb = { src: s, g }; }, () => { delete AR.buf[id]; if (AR.ambId === id) AR.ambId = null; AR.log.push([id, "ambience"]); });
 }
 /* ---------- one path for every battle: AI Battle, Training Grounds, the tutorial, Tyde and Wager Battles, rematches ---------- */
 (function () {
@@ -20132,7 +20249,7 @@ function arAmb() {
   function arBeachHush() { if (AWAVE && AC) { const w = AWAVE; try { w.g.gain.cancelScheduledValues(AC.currentTime); w.g.gain.setTargetAtTime(0, AC.currentTime, .1); } catch (e) {} setTimeout(() => { try { w.src.stop(); w.lfo.stop(); } catch (e) {} }, 500); } AWAVE = null; clearInterval(AGULLS); AGULLS = null; }
   const _ms = musicStart; musicStart = function () { arMusic(); return _ms.apply(this, arguments); };
   const _br = window.bgReady; window.bgReady = function () { return Promise.resolve(AR.wait).then(() => AR.cur === "beach" ? _br() : Promise.race([AR.ready || Promise.resolve(), new Promise(r => setTimeout(r, 1500))])); };
-  const _bp = window.bgPreload; window.bgPreload = function (force) { if (!force && !ARENA && arPeek() !== "beach") { const id = arPeek(); if (AR.pre !== id) { AR.pre = id; new Image().src = arFile(id, "poster.webp"); } return Promise.resolve(false); } return _bp(); };    // on the Battle page only the next arena's picture is fetched
+  const _bp = window.bgPreload; window.bgPreload = function (force) { if (!force && !ARENA && arPeek() !== "beach") { const id = arPeek(); if (AR.pre !== id) { AR.pre = id; new Image().src = arPic(id, "poster.webp"); } return Promise.resolve(false); } return _bp(); };    // on the Battle page only the next arena's picture is fetched
   const _fit = beachFit; beachFit = function (run, A) { arFit(run, A); return _fit.apply(this, arguments); };
   const _fm = fightMark; fightMark = function (run, x, kind) { if (kind === "print" && AR.cur !== "beach") return; return _fm.apply(this, arguments); };                                    // no footprints in stone or wood
   const _of = openFight; openFight = function (d) {
@@ -20144,7 +20261,7 @@ function arAmb() {
     else { $("arena").classList.remove("ar29wait"); go(arPick(d && d.id !== "practice" && d.id != null ? "fight:" + d.id : null)); }
     const r = _of.apply(this, arguments); if (AR.cur !== "beach") { arBeachHush(); arMusic(); arAmb(); try { $("abg").pause(); } catch (e) {} } else { arAmbStop(); if (!AR.wait && !AWAVE) try { _ha(); } catch (e) {} } return r; };
   const _ca = closeArena; closeArena = function () { const r = _ca.apply(this, arguments); Promise.resolve(r).then(() => { if (!ARENA && AR.box) { AR.n++; arQuiet(AR.box.querySelector("video")); arAmbStop(); $("arena").classList.remove("ar29wait"); } }); return r; };
-  const _ff = finishFight; finishFight = function () { const r = _ff.apply(this, arguments); try { if (!(ARENA && ARENA.pvp)) { const id = arPeek(); if (id !== "beach") new Image().src = arFile(id, "poster.webp"); } } catch (e) {} return r; };       // the next picture, during the results
+  const _ff = finishFight; finishFight = function () { const r = _ff.apply(this, arguments); try { if (!(ARENA && ARENA.pvp)) { const id = arPeek(); if (id !== "beach") new Image().src = arPic(id, "poster.webp"); } } catch (e) {} return r; };       // the next picture, during the results
   // pause, and going to another tab: the moving picture stops with everything else
   const still = on => { const v = AR.box && AR.box.querySelector("video"); if (!v || !v.getAttribute("src") || AR.cur === "beach") return; if (on) try { v.pause(); } catch (e) {} else if (AR.box.classList.contains("vid")) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
   if (typeof pz28Freeze === "function") { const _f = pz28Freeze, _t = pz28Thaw; pz28Freeze = function (run) { const r = _f.apply(this, arguments); if (run && run.pz28) still(true); return r; }; pz28Thaw = function (run) { const r = _t.apply(this, arguments); still(false); if (AR.cur !== "beach") try { $("abg").pause(); } catch (e) {} return r; }; }
@@ -20286,6 +20403,462 @@ function lvpFx(c, st, calm, col) {
     setTimeout(() => { if (ARENA !== run || run.stop || run.lvp) return; run.lvp = 1; ascFetch([ME && ME.id]).catch(() => {}); lvParty(Object.assign({}, run.u, { hero_id: res.me ? res.me.hero : run.u.hero_id, level: res.level, xp: res.xp_now }), { before: run.before, ms: res.ms || [], xp: res.xp }); }, 1900);
     return r; };
   const _ca = closeArena; closeArena = async function () { document.querySelectorAll(".lvp").forEach(e => e.lvClose ? e.lvClose() : e.remove()); return _ca.apply(this, arguments); };
+})();
+
+/* ================= UPDATE 29.1: reach =================
+   Measured on the real 3D models: every attack clip with its weapon in hand, frame by frame (hero sizes as the arena draws them on a computer).
+   HERO_VIS: how far apart two heroes can stand (centre to centre) with the weapon, fist or foot still touching the other's body, for attack and attack2.
+   HERO_REACH: the reach of the Attack button (the server uses the same numbers): what the weapon really covers plus the short step into the hit that the page draws
+   (about 0.3 for fists and short blades, 0.1 for long weapons). HERO_CONTACT: milliseconds from the start of the swing to the touch. */
+const HERO_REACH = {"amphitrite-empress-of-pearls": 1.25, "avarra-heart-of-the-caldera": 1.4, "barnacle-bud": 1.4, "bosun-winston": 1.5, "bruce": 1.5, "bruce-god-of-the-abyss": 1.45, "bruce-the-gilded-maw": 1.55, "bruce-the-trenchbreaker": 1.5, "captain-bracknell": 1.3, "captain-winston": 1.75, "coralie-drift": 1.55, "crackle-kip": 1.4, "dame-nacre": 1.2, "flipfin-flo": 1.2, "gravespar": 1.55, "halden-spout": 1.5, "hester-hull": 1.3, "ironjaw-bruce": 1.4, "kessa-gravewake": 1.3, "kraken-the-fleetbreaker": 1.5, "leviathan-the-living-horizon": 1.45, "maela-moontide": 1.4, "mara-mopwater": 1.8, "mossback-marn": 1.3, "nellie-knots": 1.25, "oceanus-the-world-current": 1.4, "orival-nightwing": 1.3, "pailback-percy": 1.6, "poseidon-king-of-the-seven-seas": 1.5, "poseidon-sovereign-of-the-endless-sea": 1.45, "poseidon-warden-of-the-reef": 1.45, "pudge-puff": 1.45, "quartermaster-bruce": 1.45, "raska-frostfin": 1.7, "riff-razorbill": 1.5, "rimeclasp": 1.35, "rivet-rocco": 1.5, "sabine-sounding": 1.5, "serrin-skiff": 1.45, "silka-inkveil": 1.3, "skillet-sid": 1.35, "solvyr-the-sunbreaker": 1.45, "tilda-fuse": 1.35, "triton-herald-of-the-deep": 1.8, "velra-volt": 1.25, "vero-kelp": 1.5, "vesper-bell": 1.2, "vorruk-blackvent": 1.55, "winston": 1.3, "winston-admiral-of-the-dawn": 1.75, "winston-god-of-the-four-winds": 1.5, "winston-the-storm-gull": 1.35, "wobble-wally": 1.55};
+const HERO_VIS = {"amphitrite-empress-of-pearls": [1.07, 0.84], "avarra-heart-of-the-caldera": [1.13, 1.03], "barnacle-bud": [0.99, 1.17], "bosun-winston": [1.32, 1.05], "bruce": [1.28, 1.09], "bruce-god-of-the-abyss": [1.14, 1.14], "bruce-the-gilded-maw": [1.26, 1.31], "bruce-the-trenchbreaker": [1.29, 1.11], "captain-bracknell": [1.09, 0.95], "captain-winston": [1.62, 1.62], "coralie-drift": [1.29, 1.26], "crackle-kip": [1.21, 0.99], "dame-nacre": [0.65, 1.11], "flipfin-flo": [0.91, 0.93], "gravespar": [1.24, 1.26], "halden-spout": [1.18, 1.21], "hester-hull": [0.97, 1.06], "ironjaw-bruce": [1.14, 1.05], "kessa-gravewake": [1.07, 0.95], "kraken-the-fleetbreaker": [1.23, 1.22], "leviathan-the-living-horizon": [1.17, 1.14], "maela-moontide": [1.11, 1.1], "mara-mopwater": [1.68, 1.68], "mossback-marn": [0.92, 1.12], "nellie-knots": [1.03, 0.85], "oceanus-the-world-current": [1.08, 1.13], "orival-nightwing": [1.16, 0.88], "pailback-percy": [1.33, 1.37], "poseidon-king-of-the-seven-seas": [1.24, 1.2], "poseidon-sovereign-of-the-endless-sea": [1.16, 1.16], "poseidon-warden-of-the-reef": [1.08, 1.19], "pudge-puff": [1.16, 1.14], "quartermaster-bruce": [1.25, 1.02], "raska-frostfin": [1.5, 1.5], "riff-razorbill": [1.12, 1.23], "rimeclasp": [1.03, 1.05], "rivet-rocco": [1.44, 1.03], "sabine-sounding": [1.19, 1.22], "serrin-skiff": [0.98, 1.31], "silka-inkveil": [1.06, 0.9], "skillet-sid": [1.0, 1.06], "solvyr-the-sunbreaker": [1.02, 1.26], "tilda-fuse": [1.03, 1.03], "triton-herald-of-the-deep": [1.73, 1.72], "velra-volt": [0.91, 1.01], "vero-kelp": [1.28, 1.15], "vesper-bell": [0.9, 0.88], "vorruk-blackvent": [1.14, 1.42], "winston": [1.02, 1.02], "winston-admiral-of-the-dawn": [1.61, 1.59], "winston-god-of-the-four-winds": [1.21, 1.16], "winston-the-storm-gull": [1.11, 1.02], "wobble-wally": [1.33, 1.17]};
+const HERO_CONTACT = {"amphitrite-empress-of-pearls": [133, 83], "avarra-heart-of-the-caldera": [100, 83], "barnacle-bud": [100, 100], "bosun-winston": [83, 83], "bruce": [200, 233], "bruce-god-of-the-abyss": [233, 83], "bruce-the-gilded-maw": [83, 200], "bruce-the-trenchbreaker": [200, 83], "captain-bracknell": [117, 83], "captain-winston": [100, 100], "coralie-drift": [100, 100], "crackle-kip": [150, 83], "dame-nacre": [83, 100], "flipfin-flo": [100, 133], "gravespar": [83, 83], "halden-spout": [83, 233], "hester-hull": [83, 83], "ironjaw-bruce": [83, 233], "kessa-gravewake": [117, 83], "kraken-the-fleetbreaker": [83, 200], "leviathan-the-living-horizon": [217, 100], "maela-moontide": [117, 100], "mara-mopwater": [117, 117], "mossback-marn": [83, 83], "nellie-knots": [83, 167], "oceanus-the-world-current": [83, 200], "orival-nightwing": [83, 83], "pailback-percy": [83, 83], "poseidon-king-of-the-seven-seas": [83, 150], "poseidon-sovereign-of-the-endless-sea": [83, 83], "poseidon-warden-of-the-reef": [83, 167], "pudge-puff": [83, 83], "quartermaster-bruce": [233, 83], "raska-frostfin": [100, 100], "riff-razorbill": [133, 83], "rimeclasp": [83, 83], "rivet-rocco": [200, 83], "sabine-sounding": [83, 83], "serrin-skiff": [83, 233], "silka-inkveil": [117, 100], "skillet-sid": [100, 83], "solvyr-the-sunbreaker": [183, 150], "tilda-fuse": [100, 100], "triton-herald-of-the-deep": [117, 133], "velra-volt": [83, 83], "vero-kelp": [183, 117], "vesper-bell": [83, 100], "vorruk-blackvent": [233, 83], "winston": [83, 83], "winston-admiral-of-the-dawn": [100, 100], "winston-god-of-the-four-winds": [83, 83], "winston-the-storm-gull": [83, 83], "wobble-wally": [83, 83]};
+const heroReach = h => HERO_REACH[h] || 1.4;
+
+/* ================= UPDATE 29.1: combat =================
+   Which way you face, each weapon's own reach, the jump attack, AUTO's new brain, and taking over from AUTO.
+   The server still decides every hit (hero_reach, jump_atk, fight_regen); this file only shows it and plays the same buttons you have. */
+const F_REGEN = 26, F_JUMPATK = 1.1;                                                          // the same numbers as the server (fight_regen, jump_atk)
+/* heroReach(id): centre to centre, measured from the 3D models (p1_reach.js; the server: hero_reach) */
+/* ---------- which way you face ----------
+   Pushing turns you that way. Standing still you turn to your opponent after a moment, so you never keep staring at a wall. With your shield up,
+   stepping back keeps the shield in front of you. AUTO keeps its eyes on the opponent and walks backwards. */
+function fightFacing(run, axis, locked) {
+  const now = fightNow(run), dir = Math.abs(run.exs - run.px) > .05 ? Math.sign(run.exs - run.px) : 0, push = Math.abs(axis) > .1 ? Math.sign(axis) : 0, air = run.jt > 0; run._axis = axis;
+  if (dir && dir !== run._side) { run._side = dir; run._sideT = now; } if (push) run._pushT = now;
+  if (locked) return; let f = run.face[0];
+  if (run.auto) { if (!air && dir && now - (run._sideT || 0) > .12) f = dir; }
+  else if (push) { if (!((run.blk || fightWantBlock()) && push !== dir && f === dir)) f = push; }
+  else if (!air && dir && f !== dir && now - (run._pushT || 0) > .16 && now - (run._sideT || 0) > .22) f = dir;
+  if (f !== run.face[0]) { run.face[0] = f; run.faceT = now; run.dirty = true; }
+}
+/* ---------- a normal attack that lands while you are in the air: 10% more damage, with its own burst and sound ---------- */
+function jumpHit(run, o) {
+  try { aSplash(o, 9); fightSfx("crit", "crit"); } catch (e) {}
+  const v = $("arena"), x = $("fit" + o); if (!v || !x || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  const a = v.getBoundingClientRect(), r = x.getBoundingClientRect(), k = document.createElement("i"); k.className = "jhit"; k.style.left = r.left - a.left + r.width / 2 + "px"; k.style.top = r.top - a.top + r.height * .42 + "px"; v.appendChild(k); setTimeout(() => k.remove(), 420);
+}
+/* ---------- AUTO ----------
+   It plays with your buttons, your stamina and what you can see: where they stand, how they move, the swing they are winding up (after a human reaction time).
+   It never knows what the server or the other player will do next. */
+function autoBrain(run) {
+  if (!run.auto || !run.live || run.over || fightPaused(run)) { FIN.autoAxis = 0; FIN.autoBlk = false; return; }
+  const t = performance.now() / 1000, R = Math.random, B = run.brain || (run.brain = { plan: "in", until: 0, tick: 0, combo: 0, max: 2 + Math.floor(R() * 3), corner: 0, over: 0, last: t, sway: R() * 9, nojump: 0 });
+  const dt = Math.min(.1, t - B.last); B.last = t;
+  const me = run.px, op = run.exs, dist = Math.abs(op - me), dir = op >= me ? 1 : -1, my = heroReach(run.me.hero), his = heroReach(run.opp.hero), walk = fWalk(run.me.stats), stm = run.stm[0];
+  const behind = Math.sign(me) === -dir ? F_ARENA - Math.abs(me) : 9, past = F_ARENA - Math.abs(op), hisWall = Math.sign(op) === dir ? past : 9;      // room behind me, room behind them
+  const ult = run.ul[0] <= .05 && stm >= F_UCOST, air = run.jt > 0, oair = run.ojt > 0, shieldOk = !run.blk && (run.sm == null || run.sm >= F_SH_MIN + .2) && !run.brel && !air, jumpOk = !air && run.jcd <= 0 && stm >= F_JUMP_COST && !run.blk;
+  if (performance.now() < (run.lock || 0)) { FIN.autoAxis = 0; FIN.autoBlk = false; return; }
+  // 1) a swing is coming: after a moment to see it, one answer: shield, jump, or a step back when there is room (sometimes it is too late, like for anybody)
+  const ow = run.ow;
+  if (ow && !ow.done && t >= ow.seen + (ow.react || (ow.react = .24 + R() * .22))) {
+    ow.done = true; const el = ow.k === "element", at = el ? ow.at + Math.max(0, dist - .8) / F_ELV : ow.at, left = at - t, reach = ow.k === "ultimate" ? F_RULT : el ? 9 : his + .3;
+    if (dist <= reach + .15 && R() > .42 && left > .06) {
+      const step = ow.k === "attack" && behind > .9 && dist + walk * left * .85 > his + .3;
+      const w = { block: shieldOk ? (ow.k === "ultimate" ? 9 : 4) : 0, jump: ow.k !== "ultimate" && jumpOk ? (behind < .7 ? 4 : 2) : 0, back: step ? 2.5 : 0 }; let q = R() * (w.block + w.jump + w.back), k = null; for (const n in w) { if (w[n] && (q -= w[n]) <= 0) { k = n; break; } }
+      if (k === "block") { B.blk0 = Math.max(t, at - .5); B.blk1 = at + .2; } else if (k === "jump") { B.jumpAt = Math.max(t, at - .3); B.over = behind < .7 || R() < .35 ? 1 : 0; } else if (k === "back") B.back = at + .1;
+    }
+  }
+  if (ow && t > ow.at && !ow.open) { ow.open = true; B.open = t + .5; if (B.plan !== "rest") { B.plan = "in"; B.until = t + .8; } }                    // it has just swung: that is the moment to hit back
+  FIN.autoBlk = t >= (B.blk0 || 0) && t < (B.blk1 || 0);
+  if (B.jumpAt && t >= B.jumpAt) { B.jumpAt = 0; if (jumpOk && !FIN.autoBlk) { if (B.over) B.overT = t + .52; fightAct("jump"); } }
+  const theyBlock = !!(run.pvp && run.oblk);
+  // 2) the plan: go in, breathe just out of reach, or wait for a shield to drop
+  if (t >= B.until || (B.plan !== "rest" && stm < F_COST)) {
+    B.sway = R() * 9;
+    if (stm < F_COST + F_JUMP_COST) { B.plan = "rest"; B.until = t + .3; }
+    else if (B.plan === "rest" && stm < (B.need || (B.need = 46 + R() * 26))) B.until = t + .12;
+    else if (theyBlock) { B.plan = "hover"; B.until = t + .25 + R() * .3; B.need = 0; }
+    else if (B.combo >= B.max && hisWall > .5 && t > (B.open || 0)) { B.plan = "hover"; B.until = t + .5 + R() * .8; B.combo = 0; B.max = 1 + Math.floor(R() * 4); B.need = 0; }
+    else { B.plan = "in"; B.until = t + .5 + R() * .6; B.need = 0; }
+  }
+  // stuck with a wall behind: over them, or fight its way out (never pressed against the wall)
+  if (behind < .55 && dist < 1.5) B.corner += dt; else B.corner = Math.max(0, B.corner - dt * 2);
+  if (B.corner > .45 && jumpOk && !FIN.autoBlk && past > .95 && t > B.nojump) { B.nojump = t + 1.6; if (R() < .7) { B.corner = 0; B.overT = t + .52; fightAct("jump"); } }
+  let want = B.plan === "in" ? Math.max(F_MIN + .06, my - .2) : Math.max(my, his) + .32 + Math.sin(t * 2.1 + B.sway) * .12, axis = 0;
+  if (B.plan !== "in" && behind < .7) want = Math.min(want, Math.max(F_MIN + .06, dist));                                                              // no room to back off: hold the ground
+  if (t < (B.overT || 0)) axis = air || run.jt > 0 ? dir * (B.side || (B.side = dir)) * dir : dir; else B.side = 0;
+  if (t < (B.overT || 0)) { /* carrying over them */ } else if (t < (B.back || 0) && behind > .4) axis = -dir; else if (!FIN.autoBlk) { const e = dist - want; axis = e > .07 ? dir * Math.min(1, .45 + e * 2) : e < -.14 && behind > .4 ? -dir * .8 : 0; }
+  FIN.autoAxis = axis;
+  // 3) its buttons: a few looks a second, never while defending, never into a raised shield, never at thin air
+  if (FIN.autoBlk || run.blk || run.cd > 0 || t < (run.autoNext || 0) || t < B.tick) return; B.tick = t + .05 + R() * .07;
+  const facing = run.face[0] === dir, danger = ow && t < ow.at && ow.k === "ultimate"; if (!facing || oair) return;
+  if (ult && !air && !theyBlock && !danger && dist <= 2.3 && (t < (B.open || 0) || dist <= my + .25 || R() < .12)) { fightAct("ultimate"); run.autoNext = t + 1; return; }
+  const close = dist - Math.max(0, (run.vx || 0) * dir) * .12;
+  if (stm >= F_COST && !theyBlock && close <= my - .02 && dist <= my + .15) { const n0 = run.n[0]; fightAct("attack"); if (run.n[0] !== n0) { B.combo++; run.autoNext = t + (+run.me.stats.rec || .3) + .1 + R() * .42; } return; }
+  if (!air && B.plan === "in" && jumpOk && dist > my + .3 && dist < my + 1 && stm >= F_COST + F_JUMP_COST + 12 && t > B.nojump && R() < .05) { B.nojump = t + 2.5; fightAct("jump"); return; }     // now and then a jump attack
+  if (!air && stm >= F_EL + (B.plan === "in" ? 20 : 34) && dist > my + .35 && !theyBlock && R() < .24) { fightAct("element"); run.autoNext = t + .6 + R() * .4; }
+}
+/* ---------- taking over: any real input of yours switches AUTO off at once and does what you pressed ----------
+   A stick that drifts doesn't count: it has to move clearly away from where it was resting. */
+function autoTake() { const run = ARENA; if (!run || !run.auto || run.over || !run.live || fightPaused(run)) return false; autoToggle(false); try { aPop(0, "YOU HAVE CONTROL", "warnp"); } catch (e) {} return true; }
+(function () {
+  const inAct = c => Object.values(KEYS).includes(c) || c === "ArrowLeft" || c === "ArrowRight" || c === "ArrowUp";
+  document.addEventListener("keydown", e => { if (e.repeat || !fightOn() || FIN.capture || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest("input, textarea")) || !inAct(e.code)) return; autoTake(); }, true);
+  document.addEventListener("mousedown", e => { if (!fightOn() || FIN.capture || !e.target.closest("#arena") || !onStage(e)) return; const c = mouseCode(e); if (c === "Mouse0" || Object.values(KEYS).includes(c)) autoTake(); }, true);
+  const A = $("arena"); A.addEventListener("pointerdown", e => { const p = e.target.closest("#pad .pb, #joy, #joyzone, #khud [data-act]"); if (!p) return; const joy = p.id === "joy" || p.id === "joyzone"; if (joy) { FIN.joyTake = true; return; } autoTake(); }, true);
+  A.addEventListener("pointermove", () => { if (FIN.joyTake && Math.abs(FIN.joy) > .25) { FIN.joyTake = false; autoTake(); } });
+  addEventListener("pointerup", () => { FIN.joyTake = false; });
+  const P = { rest: null, prev: [] }, _pp = padPoll; padPoll = function () {
+    const r = _pp.apply(this, arguments), run = ARENA; if (!run || !run.auto || !run.live) { P.rest = null; P.prev = []; return r; }
+    let gp = null; try { gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(g => g && g.connected && g.buttons && g.buttons.length); } catch (e) {} if (!gp || padNavBusy()) { P.rest = null; return r; }
+    const ax = gp.axes && gp.axes.length ? +gp.axes[0] || 0 : 0, now = gp.buttons.map(b => !!(b && (b.pressed || b.value > .5))), game = new Set([14, 15, ...PAD_ACTS.flatMap(a => PADMAP[a])]);
+    if (P.rest == null) { P.rest = Math.abs(ax) < .6 ? ax : 0; P.prev = now; return r; }
+    const press = now.some((v, i) => v && !P.prev[i] && game.has(i)); P.prev = now; const push = Math.abs(ax) > .5 && Math.abs(ax - P.rest) > .3;
+    if (press || push) { P.rest = null; autoTake(); } else P.rest += (ax - P.rest) * .02;                                   // (slow drift is followed, so it never adds up to a push)
+    return r; };
+  // while AUTO plays, a resting stick must not steer
+  const _of = openFight; openFight = function () { const r = _of.apply(this, arguments); P.rest = null; FIN.joyTake = false; if (ARENA) ARENA.brain = null; return r; };
+})();
+/* ---------- the swing and the hit are one moment ----------
+   Every weapon needs its own time to arrive (HERO_CONTACT, measured). Your swing: the hit shows when it arrives. A swing with a warning (the computer's, or online): the hero
+   winds up and holds, then strikes so that the weapon arrives exactly when the server counts the hit. (It used to touch you up to half a second before the damage.) */
+function swingTouch(run, i) { const a = run.act[i], L = typeof HERO_CONTACT !== "undefined" && HERO_CONTACT[(i ? run.opp : run.me).hero]; return Math.max(110, Math.min(260, L ? L[a && a.name === "attack2" ? 1 : 0] : 200)); }
+function swingHold(run, i, sec) {
+  const a = run.act[i]; if (!run.v || !a || !a.clip || !/^attack2?$/.test(a.name) || a.tBeg == null) return; const c = swingTouch(run, i) / 1000, hold = sec - c * .7; if (hold <= .03) return;
+  a._hold = { t0: fightNow(run), hold, beg: a.tBeg, sp: a.speed, clip: a.clip, up: .3 * c * a.speed }; a.speed = 0;
+}
+(function () {
+  const _fd = fightDraw; fightDraw = function (run) {
+    if (run) for (const a of run.act) { const w = a && a._hold; if (!w) continue; if (a.clip !== w.clip || !/^attack2?$/.test(a.name)) { a._hold = null; continue; }
+      const q = (fightNow(run) - w.t0) / w.hold; if (q >= 1) { a._hold = null; a.t = w.beg + w.up; a.speed = w.sp; } else { a.speed = 0; a.t = w.beg + w.up * (1 - (1 - q) * (1 - q)); } }
+    return _fd.apply(this, arguments); };
+})();
+
+/* ================= UPDATE 29.1: animation =================
+   1) The step into the hit. A swing used to end short of the other hero although the hit counted (most weapons cover less ground than the old, same-for-everybody reach).
+      During the swing the attacker now steps in by exactly what is missing (never more than 0.45), so the weapon really touches at the moment of contact. Only the picture:
+      where the heroes stand is decided as before.
+   2) Everybody has a guard (six heroes stood there with their arms down because their old shield move was a spin). The guard itself is in h3d.js. */
+BLOCK_SPIN.clear();
+const stepEnv = (t, c) => t < c ? 1 - Math.pow(1 - t / c, 2) : t < c + .07 ? 1 : Math.max(0, 1 - (t - c - .07) / .16);
+function stepIn(run) {
+  for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a || a._hold || !/^attack2?$/.test(a.name) || !a.clip || !(a.speed > 0)) continue;
+    const id = (i ? run.opp : run.me).hero, vis = HERO_VIS[id], k = a.name === "attack2" ? 1 : 0, con = HERO_CONTACT[id]; if (!vis) continue;
+    const gap = i ? run.px - run.exs : run.exs - run.px, dist = Math.abs(gap); if (Math.sign(gap) !== run.face[i] || dist > heroReach(id) + .15) continue;          // looking away, or really too far: it swings at the air, and you see that
+    const need = Math.min(.45, dist - vis[k] * (run.psize || 1.3) / 1.3); if (need <= .01) continue;
+    const t = (a.t - (a.tBeg || 0)) / a.speed; a.x += run.face[i] * need * stepEnv(Math.max(0, t), Math.max(.09, (con ? con[k] : 120) / 1000)); }
+}
+(function () { const _fd = fightDraw; fightDraw = function (run) { const r = _fd.apply(this, arguments); if (run && !run.over && !run.winCam) try { stepIn(run); } catch (e) {} return r; }; })();
+
+/* ================= UPDATE 29.1: the end of a battle =================
+   1 the results card finds the free side of the (now fixed) picture, never over the winner   2 Auto Fight   3 Upgrade Hero inside the battle
+   4 the battle reward: 3/5 Battles, Vault Earned, and opening it right here. Nothing in this file decides a result, a reward or a prize: the server does. */
+const p1Q = (s, r) => (r || document).querySelector(s);
+const p1Own = run => !!(run && run.id && run.u && !run.practice && !run.tut && !run.guest);                     // a real battle with one of my heroes
+const p1AI = run => p1Own(run) && !run.pvp;
+const p1Results = run => !!(run && run === ARENA && !run.stop && run.over && run.resShown);
+
+/* ---------- 1. the card: on the side of the winner that has room (wide screens), or under / above both heroes (a phone held upright) ---------- */
+function p1Hero(run, i) {                                          // where hero i really is on the screen, inside the arena
+  const A = $("arena"), ar = A.getBoundingClientRect(), a = run.act && run.act[i];
+  if (run.v && a && A.classList.contains("is3d") && H3D.project) { const c = $("a3d").getBoundingClientRect(), f = H3D.project(run.v, a.x, 0, 0), h = H3D.project(run.v, a.x, (a.size || 1) * 1.08, 0);
+    if (f && h) return { x: c.left - ar.left + f.x, feet: c.top - ar.top + f.y, head: c.top - ar.top + h.y }; }
+  const r = $("fit" + i).getBoundingClientRect(); return { x: r.left - ar.left + r.width / 2, feet: r.bottom - ar.top, head: r.top - ar.top };
+}
+function p1Place(run) {
+  const A = $("arena"), E = $("aend"); if (!A || !E || !run || run !== ARENA || !run.over || !E.classList.contains("show")) return;
+  A.classList.remove("resside", "rescenter", "resport"); A.classList.add("p1res");
+  const card = E.querySelector(":scope > .r28"); if (!card) return;
+  const W = A.clientWidth, H = A.clientHeight, res = run.res || {}, win = res.draw ? 0 : res.won ? 0 : 1, w = p1Hero(run, win), l = p1Hero(run, 1 - win), b = $("awin28"), up = W / Math.max(1, H) < 1;
+  const cs = getComputedStyle(A), st = parseFloat(cs.getPropertyValue("--p1st")) || 0, sb = parseFloat(cs.getPropertyValue("--p1sb")) || 0, sl = parseFloat(cs.getPropertyValue("--p1sl")) || 0, sr = parseFloat(cs.getPropertyValue("--p1sr")) || 0;
+  const bh = b ? b.offsetHeight + 6 : 0, hh = Math.max(40, w.feet - w.head), hw = Math.max(hh * .46, b ? b.offsetWidth / 2 : 0) + 10, pad = H < 480 ? 6 : 12;
+  E.classList.remove("p1tight"); E.style.maxHeight = "";
+  const size = wd => { E.style.setProperty("width", Math.round(wd) + "px", "important"); return card.offsetHeight; };
+  let x, y, wd, ch, room;
+  if (up) {
+    wd = Math.min(520, W - 20); const below = H - sb - w.feet - 10 - pad, above = w.head - bh - st - 2 * pad; ch = size(wd); if (ch > Math.max(below, above)) { E.classList.add("p1tight"); ch = size(wd); }
+    const low = ch <= below || (ch > above && below >= above); room = low ? below : above; x = (W - wd) / 2; y = low ? Math.max(w.feet + 10, H - sb - pad - Math.min(ch, below) - Math.max(0, (below - ch) / 2)) : st + pad + Math.max(0, (above - ch) / 2);
+  } else {
+    const want = H < 480 ? 360 : W >= 1900 ? 500 : 440, R = W - sr - pad - (w.x + hw), Lf = w.x - hw - sl - pad; let side = R >= Lf ? 1 : -1; if (Math.min(R, Lf) >= want) side = l.x > w.x ? -1 : 1;                    // both sides fit: the one without the hero on the ground
+    if (run.p1side && (run.p1side > 0 ? R : Lf) >= Math.min(want, Math.max(R, Lf))) side = run.p1side; run.p1side = side;
+    const f = side > 0 ? R : Lf; wd = Math.min(want, f); room = H - st - sb - 2 * pad; ch = size(wd); if (ch > room) { E.classList.add("p1tight"); ch = size(wd); }
+    x = side > 0 ? Math.min(w.x + hw + Math.max(0, (f - wd) * .5), W - sr - pad - wd) : Math.max(sl + pad, w.x - hw - wd - Math.max(0, (f - wd) * .5)); y = st + pad + Math.max(0, (room - ch) / 2);
+  }
+  E.style.setProperty("left", Math.round(x) + "px", "important"); E.style.setProperty("top", Math.round(y) + "px", "important"); E.style.setProperty("max-height", Math.max(120, Math.floor(room)) + "px", "important");
+}
+resultsLayout = function (run) { if (!run || run !== ARENA || !run.over) return; p1Place(run); };
+(function () {
+  const clean = () => { $("arena").classList.remove("p1res"); const E = $("aend"); ["width", "left", "top", "max-height"].forEach(k => E.style.removeProperty(k)); E.classList.remove("p1tight"); p1UpClose(true); };
+  const _of = openFight; openFight = function () { clean(); return _of.apply(this, arguments); };
+  const _ca = closeArena; closeArena = async function () { const r = await _ca.apply(this, arguments); if (!ARENA) clean(); return r; };
+  const _sr = showResult; showResult = function (run) { if (run && !run.stop && run === ARENA) $("arena").classList.add("p1res"); const r = _sr.apply(this, arguments); setTimeout(() => { if (run === ARENA && !run.stop) $("arena").classList.add("p1shown"); }, 900); return r; };
+  const _of2 = openFight; openFight = function () { $("arena").classList.remove("p1shown"); return _of2.apply(this, arguments); };
+  if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (p1Results(ARENA)) p1Place(ARENA); }); o.observe($("arena")); }
+})();
+
+/* ---------- 2. Auto Fight: the next AI Battle starts by itself ----------
+   It presses the same start you would, with the same hero. It never uses or buys a skip, never opens a vault, never spends points, and only works in AI Battle.
+   It waits whenever something needs you (or your hero needs its rest), and stops the moment you say so. */
+const AF = { on: false, left: 5, SHOW: 5, tick: 0, at: 0, run: null, why: "", hold: "", starting: false, fails: 0 };
+try { AF.on = localStorage.getItem("tyd_autofight") === "1"; } catch (e) {}
+function afSet(on) {
+  AF.on = !!on; try { localStorage.setItem("tyd_autofight", AF.on ? "1" : "0"); } catch (e) {} AF.hold = ""; AF.left = AF.SHOW; AF.fails = 0; afPaint(); const run = ARENA; if (p1Results(run)) { afRow(run); afArm(run); }
+  try { if (PZ.open && PZ.view === "main") pausePaint(); } catch (e) {}
+}
+function afWait(run) {                                             // why it has to wait right now ("" = nothing)
+  if (AF.hold) return AF.hold;
+  if (document.hidden) return "Waiting for you to come back";
+  if ($("p1up")) return "Waiting while you upgrade";
+  if (P1V.on || VOPEN.busy) return "Waiting while you open your vault"; if ($("brwin") || run.p1vault) return "You earned a vault";
+  if (p1Q(".lvp")) return "Level up!";
+  if ((typeof PZ !== "undefined" && PZ.open) || p1Q(".askwrap.open, .xpwrap.open, .modal.open, .hdwrap, .keysbox.open, .pvbox, #g28")) return "Waiting for you";
+  if (navigator.onLine === false) return "Waiting for your connection";
+  return "";
+}
+function afRest() { return trainOut() ? Math.max(1, Math.ceil(trainWait())) : 0; }
+const AF_BTN = '<button type="button" class="p1sw" role="switch" aria-label="Auto Fight: starts your next AI Battle by itself"><span>Auto Fight</span><i></i></button>';
+function afRow(run) {
+  const card = p1Q("#aend > .r28"); if (!card || !p1AI(run)) return; let d = card.querySelector(".p1af"); if (!d) { d = document.createElement("div"); d.className = "p1af"; const b = card.querySelector(".r28btns"); if (b) b.before(d); else card.appendChild(d); d.innerHTML = AF_BTN + '<span class="p1aft" aria-live="polite"></span><button type="button" class="p1afgo" hidden></button>';
+    d.querySelector(".p1sw").onclick = () => afSet(!AF.on); d.querySelector(".p1afgo").onclick = () => { AF.hold = ""; AF.fails = 0; AF.left = AF.SHOW; afTick(); }; }
+  const w = AF.on ? afWait(run) : "", rest = AF.on && !w ? afRest() : 0, t = d.querySelector(".p1aft"), g = d.querySelector(".p1afgo"), s = d.querySelector(".p1sw"); s.setAttribute("aria-checked", AF.on ? "true" : "false"); d.classList.toggle("on", AF.on);
+  const txt = !AF.on ? "" : w ? w : rest ? "Resting: next battle in " + trainClock(rest) : "Next battle in " + Math.max(1, Math.ceil(AF.left)); if (t.textContent !== txt) t.textContent = txt; const h = !AF.hold; if (g.hidden !== h) g.hidden = h; if (AF.hold && g.textContent !== "Continue") g.textContent = "Continue";
+}
+function afArm(run) { clearInterval(AF.tick); AF.tick = 0; if (!AF.on || !p1AI(run)) return; AF.run = run; AF.left = AF.SHOW; AF.at = performance.now(); AF.tick = setInterval(afTick, 200); }
+function afTick() {
+  const run = AF.run, n = performance.now(), d = Math.min(.5, (n - AF.at) / 1000); AF.at = n; if (!run || run !== ARENA || run.stop || !AF.on) { clearInterval(AF.tick); AF.tick = 0; return; }
+  if (!p1Results(run) || AF.starting) return; afRow(run); if (afWait(run) || !p1Q("#aend > .r28 .p1af")) return;
+  if (afRest()) { AF.left = Math.min(AF.left, 1.2); return; }
+  AF.left -= d; if (AF.left <= 0) afNext(run);
+}
+async function afNext(run) {
+  if (AF.starting) return; AF.starting = true; AF.out = false; HTRAIN.uh = run.u.id; if (!HTRAIN.rar && run.me) HTRAIN.rar = run.me.rarity; HNEXT = 0; let err = "";
+  try { await startTraining(); } catch (e) { err = String(e && e.message || e); } AF.starting = false;
+  if (ARENA !== run) { AF.fails = 0; return; }                                                  // the next battle is on
+  if (AF.out) { AF.left = 1.2; return; }                                                      // the server says: resting. The clock on the card counts down, then it goes on
+  if (++AF.fails >= 3) AF.hold = "Couldn't start the next battle"; AF.left = 3;
+}
+(function () {
+  const _ta = trainAuto; trainAuto = function () { return AF.starting ? false : _ta.apply(this, arguments); };                                         // never a skip, whatever Auto-skip says
+  const _to = openTrainOut; openTrainOut = function () { if (AF.starting) { AF.out = true; return; } return _to.apply(this, arguments); };
+  const _ts = typeof trainSkip === "function" ? trainSkip : null; if (_ts) trainSkip = async function () { if (AF.starting) return false; return _ts.apply(this, arguments); };
+  const _of = openFight; openFight = function () { clearInterval(AF.tick); AF.tick = 0; AF.hold = ""; const r = _of.apply(this, arguments); requestAnimationFrame(afPaint); setTimeout(afPaint, 450); return r; };
+  const _sr = showResult; showResult = function (run) { const r = _sr.apply(this, arguments); if (p1AI(run) && run === ARENA && !run.stop) { const res = run.res || {}; AF.hold = "";
+      if (res.level >= H_ASC && +res.leveled > 0 && res.level - res.leveled < H_ASC && ASC_NEXT[(HMAP[res.me.hero] || {}).rarity]) AF.hold = "Your hero can ascend now";
+      else if (res.few && !+res.xp && !(res.level >= res.cap)) AF.hold = "Take part in the battle to keep going"; afArm(run); } return r; };
+  // switch: under the Menu button next to the AUTO badge, and in the Menu itself
+  const b = document.createElement("button"); b.type = "button"; b.id = "p1afb"; b.className = "p1afb"; b.hidden = true; b.setAttribute("role", "switch"); b.setAttribute("aria-label", "Auto Fight: starts your next AI Battle by itself"); b.innerHTML = '<span>Auto Fight</span><i></i>';
+  for (const k of ["pointerdown", "mousedown"]) b.addEventListener(k, e => e.stopPropagation()); b.onclick = e => { e.stopPropagation(); afSet(!AF.on); b.blur(); }; $("arena").appendChild(b);
+  const _ap = autoPaint; autoPaint = function () { const r = _ap.apply(this, arguments); afPaint(); return r; };
+  const _mp = menuPlace; menuPlace = function () { const r = _mp.apply(this, arguments); afPaint(); return r; };
+  const _pp = pausePaint; pausePaint = function () { const r = _pp.apply(this, arguments), p = pauseEl(); if (PZ.view === "main" && p1AI(ARENA) && !p.querySelector('[data-p="autofight"]')) { const a = p.querySelector('[data-p="auto"]') || p.querySelector('[data-p="resume"]');
+      if (a) { const x = document.createElement("button"); x.type = "button"; x.className = "apb apauto"; x.dataset.p = "autofight"; x.setAttribute("aria-pressed", AF.on ? "true" : "false"); x.innerHTML = '&#9876;&#65039; Auto Fight <b class="apsw ' + (AF.on ? "on" : "") + '">' + (AF.on ? "ON" : "OFF") + "</b>"; x.onclick = () => afSet(!AF.on); a.after(x); } } return r; };
+  const _pd = pauseDo; pauseDo = function (a) { if (a === "autofight") { afSet(!AF.on); return; } return _pd.apply(this, arguments); };
+})();
+function afPaint() {
+  const b = $("p1afb"), run = ARENA, m = $("amenu"); if (!b) return; const show = p1AI(run) && !run.over; b.hidden = !show; b.setAttribute("aria-checked", AF.on ? "true" : "false"); if (!show || !m || !m.offsetHeight) return;
+  const c = $("aautochip"), on = c && !c.hidden; b.style.top = (m.offsetTop + m.offsetHeight + 6) + "px"; b.style.left = (on ? c.offsetLeft + c.offsetWidth + 6 : m.offsetLeft) + "px";
+}
+
+/* ---------- 3. Upgrade Hero: the same skill points panel, inside the battle ---------- */
+function p1UpClose(quiet) { const w = $("p1up"); if (!w) return; w.remove(); if (!quiet && p1Results(ARENA)) { try { res28Build(ARENA); const g = $("r28go") || $("r28back"); if (g) g.focus({ preventScroll: true }); } catch (e) {} } }
+function p1Upgrade(run) {
+  const u = run && run.u, h = u && HMAP[u.hero_id]; if (!u || !h || $("p1up") || run !== ARENA) return; const w = document.createElement("div"); w.id = "p1up"; w.className = "p1up"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "Upgrade " + h.name);
+  w.innerHTML = '<div class="p1upc r-' + h.rarity + '"><div class="p1uph"><div class="p1upa">' + heroArt(h) + '</div><div><h3>' + esc(h.name) + '</h3><div class="p1upm">' + rarTag(h.rarity) + " <span>Level <b>" + u.level + '</b></span> <span>Hero power <b class="p1upw"></b></span></div></div></div><div class="p1upg"></div><button type="button" class="btn-gold p1upx">Done</button></div>';
+  $("arena").appendChild(w); let busy = false; const mine = () => myHero(u.id) || u;
+  const paint = () => { w.querySelector(".p1upg").innerHTML = hcUpgradeHTML(h, u, true); w.querySelector(".p1upw").textContent = hNum(heroPower(heroStats(h, u)));
+    w.querySelectorAll(".hcup").forEach(b => b.onclick = async () => { if (busy) return; busy = true; w.querySelectorAll(".hcup").forEach(x => x.disabled = true); const st = b.dataset.st; let r; try { r = await sb.rpc("hero_upgrade", { p_uh: u.id, p_stat: st, p_n: 1 }); } catch (e) { r = { error: e }; } busy = false;
+      if (r.error || !r.data || !r.data.ok) toast(r.error ? nice(r.error) : (r.data && r.data.reason) || "Couldn't upgrade", true); else { const m = mine(); u["p_" + st]++; if (m !== u) m["p_" + st] = u["p_" + st]; HSCOUT = {}; try { heroSound("up"); } catch (e) {} const pts = MYH.reduce((a, x) => a + freePts(x), 0), d = $("hptsdot"); if (d) { d.textContent = pts; d.classList.toggle("hidden", !pts); } try { if (HTAB === "mine" && !$("heroes").classList.contains("hidden")) renderMine(); } catch (e) {} try { bequipPaint(); } catch (e) {} }
+      if (!w.isConnected) return; paint(); const n = w.querySelector('.hcup[data-st="' + st + '"]') || w.querySelector(".p1upx"); if (n) n.focus({ preventScroll: true }); }); };
+  paint(); w.querySelector(".p1upx").onclick = () => p1UpClose(); w.addEventListener("click", e => { if (e.target === w) p1UpClose(); }); for (const k of ["pointerdown", "mousedown"]) w.addEventListener(k, e => e.stopPropagation());
+  setTimeout(() => { const b = w.querySelector(".hcup") || w.querySelector(".p1upx"); if (b) b.focus({ preventScroll: true }); }, 40);
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("p1up")) { e.preventDefault(); e.stopImmediatePropagation(); p1UpClose(); } }, true);
+// the level-up window's own "Upgrade Hero" stays in the battle too
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#lvpup"), run = ARENA; if (!b || !p1Results(run) || !p1Own(run)) return; const w = b.closest(".lvp"); if (!w || w.classList.contains("ascx")) return; e.preventDefault(); e.stopImmediatePropagation(); if (w.lvClose) w.lvClose(); p1Upgrade(run); }, true);
+// while Auto Fight is on, the level-up window closes by itself once it has been seen
+setInterval(() => { const w = p1Q(".lvp.end:not(.ascx)"), run = ARENA; if (!w || !AF.on || AF.hold || document.hidden || !p1AI(run) || !p1Results(run)) return; w._p1 = (w._p1 || 0) + 1; if (w._p1 >= 16 && w.lvClose) w.lvClose(); }, 250);
+
+/* ---------- 4. the battle reward ---------- */
+brText = function (n, of) { n = Math.max(0, Math.min(of, +n || 0)); return n >= of ? "Vault earned! It's in your account." : "Free vault: " + n + "/" + of + " Battles"; };
+(function () { const _rb = res28Build; res28Build = function (run) { const r = _rb.apply(this, arguments); if (!p1Results(run)) return r; const c = p1Q("#aend > .r28"); if (!c) return r;
+  const br = (run.res || {}).br, row = c.querySelector(".r28row.br .brl"), n = c.querySelector(".r28row.br .brn"); if (br && row && n && c.querySelector(".r28pips")) { const of = br.of || 5, k = br.earned ? of : Math.max(0, Math.min(of, +br.progress || 0)); row.firstChild.textContent = br.earned ? "Vault earned!" : k === of - 1 ? "One more battle for a free vault" : "Next free vault"; n.innerHTML = k + "/" + of + " <small>Battles</small>"; }
+  const B = c.querySelector(".r28btns"); if (B && p1Own(run)) { const pts = freePts(run.u); let up = c.querySelector(".p1upb"); if (pts > 0) { up = document.createElement("button"); up.type = "button"; up.className = "p1upb"; up.innerHTML = '<span aria-hidden="true">&#11014;</span> Upgrade Hero <b>' + pts + "</b>"; up.setAttribute("aria-label", "Upgrade Hero: " + pts + " skill point" + (pts === 1 ? "" : "s") + " to spend"); up.onclick = () => p1Upgrade(run); B.before(up); }
+    if (br && br.earned && !run.p1opened) { const v = document.createElement("button"); v.type = "button"; v.className = "p1vb"; v.textContent = "Open your vault"; v.onclick = () => p1Vault(run); B.before(v); } }
+  afRow(run); p1Place(run); return r; }; })();
+const P1V = { on: false, run: null };
+brCelebrate = function (run) {                                    // after the winner has had his moment (and after a level-up)
+  run.p1vault = true; const t0 = performance.now(); const go = () => { if (run !== ARENA || run.stop) return; if (performance.now() - t0 < (+((run.res || {}).leveled) > 0 ? 2600 : 1500) || p1Q(".lvp, .askwrap.open") || $("p1up")) return setTimeout(go, 200); p1Earned(run); }; setTimeout(go, 300);
+};
+function p1Earned(run) {
+  const A = $("arena"); if ($("brwin")) return; const w = document.createElement("div"); w.id = "brwin"; w.className = "brwin p1brw"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "brwint");
+  let conf = ""; for (let i = 0; i < 26; i++) conf += '<i style="--x:' + (Math.random() * 100).toFixed(1) + "%;--d:" + (Math.random() * .8).toFixed(2) + "s;--h:" + Math.floor(Math.random() * 360) + '"></i>';
+  w.innerHTML = '<div class="brconf" aria-hidden="true">' + conf + '</div><div class="brcard br9"><div class="brsafe" aria-hidden="true"><i></i><img alt="" src="' + SAFE_PIC.closed.src + '"></div><h3 id="brwint">Vault earned!</h3><p>5/5 Battles. It\'s saved in your account, so you can open it now or any time later.</p><div class="abtns"><button type="button" class="btn-ghost" id="brlater">Continue Battling</button><button type="button" class="btn-gold" id="bropen">Open Vault</button></div></div>';
+  A.appendChild(w); try { heroSound("level"); setTimeout(() => heroSound("win"), 350); } catch (e) {} for (const k of ["pointerdown", "mousedown"]) w.addEventListener(k, e => e.stopPropagation());
+  loadClaimState().then(refreshDailyCards, () => {});
+  const close = () => { run.p1vault = false; w.remove(); AF.left = AF.SHOW; const f = $("r28go") || $("r28back"); if (f) f.focus({ preventScroll: true }); }; $("brlater").onclick = close; $("bropen").onclick = () => { w.remove(); run.p1vault = false; p1Vault(run); }; setTimeout(() => { const b = $("bropen"); if (b) b.focus({ preventScroll: true }); }, 60);
+}
+async function p1Vault(run) {                                      // the whole normal opening, over the battle. One tap, one vault
+  if (P1V.on || VOPEN.busy || run !== ARENA) return; P1V.on = true; P1V.run = run; document.documentElement.classList.add("p1vault"); v9AutoSet(false); if (!(CREDITS > 0)) { try { await loadClaimState(); } catch (e) {} } CREDITS = Math.max(1, CREDITS || 0);
+  try { await openSiteVault("paid"); } catch (e) {} const m = $("vaultmodal");
+  const chk = () => { if (!P1V.on) return; const fx = v9fx(); if (VOPEN.busy || (fx && fx.active) || m.classList.contains("open")) return setTimeout(chk, 200); p1VaultEnd(); }; setTimeout(chk, 200);
+}
+function p1VaultEnd() { if (!P1V.on) return; const run = P1V.run; P1V.on = false; P1V.run = null; document.documentElement.classList.remove("p1vault"); AF.left = AF.SHOW; if (p1Results(run)) { if (VOPEN.log.length) run.p1opened = true; res28Build(run); const g = $("r28go") || $("r28back"); if (g) g.focus({ preventScroll: true }); } }
+(function () {
+  const _va = vaultActs; vaultActs = function (L) { if (P1V.on && Array.isArray(L) && L.length) { const a = L.filter(x => !/^Get more/.test(x[0])).map(x => /^Close$/.test(x[0]) ? ["Back to the battle", CREDITS > 0 ? "btn-ghost" : "btn-gold", x[2]] : x); return _va.call(this, a); } return _va.apply(this, arguments); };
+  const _as = v9AutoSet; v9AutoSet = function (on) { return _as.call(this, P1V.on ? false : on); };
+})();
+/* ---------- controller: the new panels answer to the D-pad, A / Cross and B / Circle ---------- */
+(function () {
+  const _sc = padNavScope; padNavScope = function () { const u = $("p1up"); if (u && !(typeof PZ !== "undefined" && PZ.open)) return u; return _sc.apply(this, arguments); };
+  const _pb = padBack; padBack = function (s) { if (s && s.id === "p1up") return p1UpClose(); return _pb.apply(this, arguments); };
+})();
+
+/* ================= UPDATE 29.1: site =================
+   Green "points to spend" arrows, heroes that move in My Vault, and the new Recent Pulls look. (My Vault's layout is in p1_nav.js.) */
+
+/* ---------- 1. points to spend: a green arrow with the number, on every card of YOUR OWN heroes ----------
+   Always the server's numbers (freePts of the hero as the server sent it, or as the server just confirmed an upgrade). One small painter keeps
+   every card in step, so an arrow comes and goes the moment the points do. */
+const P1ARR_SPOTS = [["#vheroes .vhcard[data-uh]", ".hart"], ["#hbody .hcard[data-uh]", ".hart"], ["#hpick button[data-uh]", null], ["#bequip .bcar[data-uh]", ".bcart"], ["#bequip .beq", ".beqart"]];
+function p1Arrows() {
+  if (typeof MYH === "undefined") return;
+  for (const [sel, inner] of P1ARR_SPOTS) document.querySelectorAll(sel).forEach(c => {
+    const id = +(c.dataset.uh || (typeof HTRAIN !== "undefined" && HTRAIN.uh) || 0), u = ME && id ? myHero(id) : null, n = u ? freePts(u) : 0, host = (inner && c.querySelector(inner)) || c;
+    let a = host.querySelector(":scope > .p1arr"); if (!n) { if (a) a.remove(); if (u) c.classList.remove("p1has"); return; }
+    if (!a) { a = document.createElement("span"); a.className = "p1arr"; host.appendChild(a); c.classList.add("p1has"); }
+    if (a.dataset.n !== String(n)) { a.dataset.n = n; const t = n + " skill point" + (n === 1 ? "" : "s") + " to spend"; a.title = t; a.setAttribute("role", "img"); a.setAttribute("aria-label", t);
+      a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.5 12.2h5.1V21h6.8v-8.8h5.1Z"/></svg><b>' + n + "</b>"; }
+  });
+}
+(function () {
+  let q = 0; const soon = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { p1Arrows(); } catch (e) {} }); };
+  const _hl = heroLoad; heroLoad = async function () { const r = await _hl.apply(this, arguments); soon(); return r; };
+  const _rm = renderMine; renderMine = function () { const r = _rm.apply(this, arguments); p1Arrows(); return r; };
+  const _be = bequipPaint; bequipPaint = function () { const r = _be.apply(this, arguments); p1Arrows(); return r; };
+  setInterval(() => { if (!document.hidden && !document.querySelector(".arena.open")) try { p1Arrows(); } catch (e) {} }, 350);      // (a few dozen cards at most: a card drawn or a point spent anywhere shows at once)
+  const _po = pvpHeroOpts; pvpHeroOpts = function () { return _po.apply(this, arguments).replace(/<option value="(\d+)"([^>]*)>/g, (m, id, x) => { const u = myHero(+id), n = u ? freePts(u) : 0; return m + (n ? "\u2B06 " + n + " \u00B7 " : ""); }); };
+})();
+
+/* ---------- 2. heroes move: on a computer when you point at them (or reach them with the keyboard / controller), on a phone the one in the middle of the screen ----------
+   Until now only the cards of the Heroes page listened to the mouse; the cards in a vault never did. One hero at a time, and its 3D picture is
+   thrown away as soon as you move on, exactly like in the Hero Shop. */
+(function () {
+  const SEL = "#vheroes .vhcard, #hbody .hcard", fine = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches), calm = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let cur = null, art = null, why = "";
+  const off = () => { if (art) hero3DOff(art); cur = art = null; why = ""; };
+  const on = (card, w) => { if (card === cur) return; off(); if (!card || card.hidden) return; const a = card.querySelector(".hart[data-hid]"); if (!a || (a._h3 && w !== "see")) return; cur = card; art = a; why = w; hero3D(a, a.dataset.hid, { loopMove: "ultimate" }); };
+  if (fine) document.addEventListener("mouseover", e => { const c = e.target.closest && e.target.closest(SEL); if (c && c.matches(".hcard")) { if (cur && cur !== c) off(); return; } if (c) on(c, "mouse"); else if (why === "mouse") off(); });
+  document.addEventListener("focusin", e => { const c = e.target.closest && e.target.closest(SEL); if (c && c.matches(":focus-visible, .padfocus")) on(c, "focus"); else if (why === "focus") off(); });
+  // phones and tablets: when the page stands still, the card nearest the middle comes alive
+  let t = 0; const see = () => { if (fine || calm() || document.hidden || document.querySelector(".arena.open, .hdwrap, .modal.open, .askwrap.open")) { if (why === "see") off(); return; }
+    const H = innerHeight; let best = null, bd = 1e9; document.querySelectorAll(SEL).forEach(c => { if (c.hidden || !c.offsetParent) return; const a = c.querySelector(".hart"); if (!a) return; const r = a.getBoundingClientRect(); if (r.top < 40 || r.bottom > H + 10) return; const d = Math.abs((r.top + r.bottom) / 2 - H * .5) + Math.abs((r.left + r.right) / 2 - innerWidth / 2) * .01; if (d < bd) { bd = d; best = c; } }); if (best) on(best, "see"); else if (why === "see") off(); };
+  const wait = () => { clearTimeout(t); t = setTimeout(see, 260); }; if (!fine) { addEventListener("scroll", wait, { passive: true }); addEventListener("resize", wait); }
+  setInterval(() => { if (art && (!art.isConnected || !art.offsetParent || document.hidden || document.querySelector(".arena.open"))) off(); else if (!fine && !cur) see(); }, 700);          // a redrawn list or a closed page never keeps a 3D picture alive
+  window.p1Live = () => cur && { uh: cur.dataset.uh, why, on: !!(art && art._h3 && art._h3.v) };
+})();
+
+/* ---------- 3. Recent pulls: same pulls, same order, same clock; the picture slides ---------- */
+rpPaint = function () {
+  const host = $("h286") || $("home"); if (!host) return; let s = $("rp9"); if (!RP9.rows.length) { if (s) s.remove(); return; }
+  if (!s) { s = L9("section", "rp9 p1rp"); s.id = "rp9"; s.setAttribute("aria-label", "Recent vault pulls"); s.innerHTML = '<span class="rph">Recent pulls</span><div class="rpv"></div>'; host.prepend(s); }
+  const v = s.querySelector(".rpv"), r = RP9.rows[RP9.i % RP9.rows.length], t = r.tier === "cup" ? "mythic" : TIER_LABEL[r.tier] ? r.tier : tierOf(r.item), key = [r.name, r.item, t, RP9.i % RP9.rows.length].join("|"), old = v.querySelector(".rpc:not(.p1out)"); if (old && old.dataset.k === key) { old.classList.remove("out"); return; }
+  const b = L9("button", "rpc t-" + t); b.type = "button"; b.setAttribute("aria-live", "off"); b.dataset.k = key;
+  b.innerHTML = '<span class="rpi"><img alt=""></span><span class="rpt"><b>' + esc(r.name) + '</b><span><i>pulled</i> <em>' + esc(r.item) + '</em></span></span><span class="rpr">' + esc(TIER_LABEL[t] || t) + "</span>"; try { setIcon(b.querySelector("img"), r.item); } catch (e) {}
+  b.onclick = () => { const p = navMatches(r.name)[0]; if (p) openVault(p, true); };
+  v.querySelectorAll(".p1out").forEach(x => x.remove());
+  if (old) { old.classList.remove("out", "p1in"); old.classList.add("p1out"); old.tabIndex = -1; b.classList.add("p1in"); setTimeout(() => old.remove(), 620); }                      // the old one leaves to the right, the next one comes in from the left
+  v.prepend(b);
+};
+
+/* ================= UPDATE 29.1: arena sound =================
+   One safety limiter at the very end of the sound chain: many loud sounds at once (an Ultimate, a critical hit, the announcer and the music) can never clip.
+   Below that level it does nothing at all. */
+(function () {
+  const _ab = audBus; let done = null;
+  audBus = function () { const r = _ab.apply(this, arguments);
+    if (ABUS && done !== ABUS) { done = ABUS; try { const c = ABUS.c, l = c.createDynamicsCompressor(), g = c.createGain(); l.threshold.value = -4; l.knee.value = 3; l.ratio.value = 20; l.attack.value = .002; l.release.value = .12;
+      const x = 1 / Math.pow(10, .6 * (4 - 4 / 20) / 20); g.gain.value = Math.min(1, x); ABUS.master.disconnect(); ABUS.master.connect(l); l.connect(g); g.connect(c.destination); ABUS.lim = l; ABUS.out = g; } catch (e) { try { ABUS.master.connect(ABUS.c.destination); } catch (e2) {} } }
+    return r; };
+})();
+
+/* ================= MY VAULT NAVIGATION (the owner's design) =================
+   Everything between the site's top bar and the collection, drawn from the owner's pictures. It owns no rule and no number: every value is read from the
+   same place as before, and every button presses the control that was already there (which stays on the page, out of sight), so opening rules,
+   confirmations and permissions are exactly the same. The grid, the cards, the checkboxes, the moving heroes and the green arrows are not touched. */
+(function () {
+  const sv = (d, c) => '<svg viewBox="0 0 24 24" class="nxi' + (c ? " " + c : "") + '" aria-hidden="true">' + d + "</svg>";
+  const IC = { back: sv('<path d="M19 12H5M11 5.5 4.5 12l6.5 6.5"/>'), gift: sv('<path d="M4 11h16v9.5H4zM3 7.5h18V11H3zM12 7.5v13M12 7.5C9 7.5 7 6.600 7 5s2.600-2.600 5 2.500C14.400 2.400 17 3.400 17 5s-2 2.500-5 2.500Z"/>'), help: sv('<circle cx="12" cy="12" r="9"/><path d="M9.400 9.400a2.700 2.700 0 1 1 3.700 2.600c-.8.3-1.100.8-1.100 1.700"/><path d="M12 16.900v.2"/>'),
+    cup: sv('<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.800c0 3 1 4.800 3.400 5M17 6h3.200c0 3-1 4.800-3.400 5M12 15v3.500M8 20.500h8M9.300 20.500c0-1.200 1-2 2.700-2s2.700.8 2.700 2"/>'), clock: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/>'), box: sv('<path d="M12 2.800 20.500 7.500v9L12 21.200 3.500 16.500v-9zM3.500 7.500 12 12.200l8.500-4.700M12 12.200v9M7.800 5.100l8.600 4.800"/>'), shield: sv('<path d="M12 2.800 19.500 5.400v5.900c0 4.700-3 8-7.500 9.900-4.500-1.900-7.500-5.200-7.500-9.900V5.400z"/>'),
+    book: sv('<path d="M12 6.500C10 4.600 7 4.200 3 4.400v14c4-.2 7 .2 9 2.100 2-1.900 5-2.300 9-2.100v-14c-4-.2-7 .2-9 2.100zM12 6.500v14"/>'), lines: sv('<path d="M3.500 6.500h17M7 12h10M10 17.500h4"/>'), slide: sv('<path d="M3 6h9M17 6h4M3 12h4M12 12h9M3 18h10M18 18h3M14.500 3.600v4.800M9.500 9.600v4.800M15.500 15.600v4.800"/>'), sort: sv('<path d="M7.500 4v16M3.800 7.700 7.500 4l3.700 3.700M16.500 20V4M12.800 16.300l3.700 3.700 3.700-3.700"/>'), up2: sv('<path d="m6.500 11.500 5.500-5.500 5.500 5.500M6.500 18l5.500-5.500 5.500 5.500"/>'), coins: sv('<circle cx="8.200" cy="15.300" r="5.200"/><path d="M10.600 10.700a5.200 5.200 0 1 1 3 3.600M7.200 13.900l1.300-.6v4M15.300 6.800l1.300-.6v4"/>'), dn: sv('<path d="m6 9.500 6 6 6-6"/>', "nxd"), rt: sv('<path d="m9.500 6 6 6-6 6"/>', "nxr"), go: sv('<path d="M4.500 12h15M13 5.500l6.500 6.500-6.500 6.500"/>', "nxg"), x: sv('<path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/>') };
+  const q = s => document.querySelector(s), on = () => { const R = $("result"); return !!(R && R.classList.contains("mine26") && !R.classList.contains("g28demo")); }, txt = (e, t) => { if (e && e.textContent !== t) e.textContent = t; }, hid = (e, h) => { if (e && e.hidden !== h) e.hidden = h; }, press = s => { const b = q(s); if (b) b.click(); };
+  const phone = () => matchMedia("(max-width: 620px)").matches, heroes = () => $("result").classList.contains("vh");
+  const sel = (id, ic, lab) => '<label class="nxb nxsel" id="' + id + '">' + ic + "<span></span>" + IC.dn + '<select aria-label="' + lab + '"></select></label>';
+  const ACTS = [["shield", "Manage Heroes", () => siteGo("hmine")], ["up2", "Hero Trade Up", () => siteGo("herotu")], ["coins", "Sell Heroes", () => siteGo("sellheroes")]];
+  let COL = false, OLD = null;
+  function build() {
+    const d = document.createElement("div"); d.id = "nx"; d.className = "nx";
+    const fs = '<button type="button" class="nxb nxfs" aria-haspopup="dialog">' + IC.slide + "<span>Filter &amp; sort</span></button>";
+    d.innerHTML = '<div class="nxtop"><button type="button" class="nxl" id="nxback">' + IC.back + 'Back</button><span class="nxsp"></span><button type="button" class="nxl gd" id="nxodds">' + IC.gift + 'Prizes &amp; odds</button><i class="nxv"></i><button type="button" class="nxl gd" id="nxhow">' + IC.help + "How it works</button></div>" +
+      '<div class="nxhead"><div class="nxname"><h1 id="nxname"></h1><span class="nxrank" id="nxrank" hidden>' + IC.cup + '<b></b></span><span id="nxasc"></span></div><button type="button" class="nxl nxhelp" id="nxhelp" aria-haspopup="dialog">' + IC.help + 'Help</button><div class="nxbal"><div><span class="nxem" aria-hidden="true">&#128142;</span><p><small>Inventory value</small><b id="nxval"></b></p></div><i class="nxv"></i><div><span class="nxem" aria-hidden="true">&#128167;</span><p><small>Available Tydraters</small><b class="bl" id="nxtyd"></b></p></div></div></div>' +
+      '<section class="nxban" aria-label="Your vaults"><img class="nxart" src="vault-wave.webp" alt="" decoding="async"><b class="nxready" id="nxready" role="status"></b><button type="button" class="nxopen" id="nxopen"><span></span>' + IC.go + '</button><div class="nxfree" id="nxfree">' + IC.clock + '<div><b>Free vaults <em></em></b><i class="nxdot">&bull;</i><span class="nxnext"><u></u> <strong></strong></span></div><button type="button" class="nxfo" id="nxfo" hidden>Open free</button></div></section>' +
+      '<div class="nxtabs"><div class="nxtl" role="tablist" aria-label="Your collection"><button type="button" role="tab" id="nxti">' + IC.box + '<b><i>Vault </i>Items</b><em></em></button><button type="button" role="tab" id="nxth">' + IC.shield + '<b>Heroes</b><em></em></button></div><button type="button" class="nxcol" id="nxcol" aria-expanded="false" aria-controls="nxcolp">' + IC.book + "<b>Collection</b><span></span><s><i></i></s><em></em>" + IC.dn + '</button></div><div class="nxcolp collect" id="nxcolp" hidden></div>' +
+      '<div class="nxtools" id="nxti2"><button type="button" class="nxb" id="nxall" role="checkbox" aria-checked="false"><i class="nxck" aria-hidden="true"></i><span></span></button>' + sel("nxrar", IC.lines, "Rarity") + sel("nxsort", IC.sort, "Sort by") + fs + '<span class="nxsp"></span><button type="button" class="nxb nxtu" id="nxtu">' + IC.up2 + "<span><i>Item </i>Trade Up</span></button></div>" +
+      '<div class="nxtools" id="nxth2">' + sel("nxhrar", IC.lines, "Rarity") + sel("nxhsort", IC.sort, "Sort by") + fs + '<span class="nxsp"></span><div class="nxact"><button type="button" class="nxb" id="nxact" aria-haspopup="menu" aria-expanded="false"><span>Actions</span>' + IC.dn + '</button><div class="nxmenu" id="nxmenu" role="menu" hidden></div></div></div>';
+    const c = s => d.querySelector(s); c("#nxback").onclick = () => press("#pbback"); c("#nxodds").onclick = () => press("#allbtn"); c("#nxhow").onclick = () => press("#howbtn"); c("#nxhelp").onclick = () => sheet("Vault help", rows([["gift", "All prizes & odds", () => press("#allbtn")], ["help", "How vaults work", () => press("#howbtn")]]));
+    c("#nxopen").onclick = () => +CREDITS > 0 ? ($("voopenv") ? $("voopenv").click() : openPaidPrompt()) : openStore(true); c("#nxfo").onclick = async e => { const b = e.currentTarget; if (b.dataset.busy) return; b.dataset.busy = 1; try { await fvOpenOne(b); } finally { delete b.dataset.busy; go(); } };
+    c("#nxti").onclick = () => { press("#vswitch .vsi"); go(); }; c("#nxth").onclick = () => { press("#vswitch .vsh"); go(); };
+    c(".nxtl").onkeydown = e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); e.stopPropagation(); const o = c(heroes() ? "#nxti" : "#nxth"); o.click(); o.focus(); };
+    c("#nxcol").onclick = () => { COL = !COL; go(); }; c("#nxall").onclick = () => { press('#vact285 [data-a="all"]'); go(); }; c("#nxtu").onclick = () => siteGo("tradeup");
+    c("#nxrar select").onchange = e => { setFilter(e.target.value === "all" ? null : e.target.value); go(); }; c("#nxsort select").onchange = e => { pick("#vsortsel", e.target.value); go(); };
+    c("#nxhrar select").onchange = e => { pick("#vheroes .vhr", e.target.value); go(); }; c("#nxhsort select").onchange = e => { pick("#vheroes .vhs", e.target.value); go(); };
+    d.querySelectorAll(".nxfs").forEach(b => b.onclick = filterSheet);
+    c("#nxact").onclick = () => { if (phone()) return sheet("Hero actions", rows(ACTS)); const m = c("#nxmenu"); m.hidden = !m.hidden; c("#nxact").setAttribute("aria-expanded", String(!m.hidden)); if (!m.hidden) { m.innerHTML = ""; m.append(...rows(ACTS, shutMenu)); m.querySelector("button").focus({ preventScroll: true }); } };
+    return d;
+  }
+  const pick = (s, v) => { const e = q(s); if (!e) return; e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); };
+  const shutMenu = () => { const m = $("nxmenu"); if (m && !m.hidden) { m.hidden = true; $("nxact").setAttribute("aria-expanded", "false"); return true; } return false; };
+  const rows = (L, done) => L.map(([ic, t, f]) => { const b = document.createElement("button"); b.type = "button"; b.className = "nxrow"; b.innerHTML = IC[ic] + "<b>" + esc(t) + "</b>" + IC.rt; b.onclick = () => { (done || shut)(); f(); }; return b; });
+  /* ---------- the bottom sheets ---------- */
+  function shut() { const s = $("nxsheet"); if (!s) return false; s.id = ""; s.classList.remove("open"); setTimeout(() => s.remove(), 220); const o = OLD; OLD = null; if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch (e) {} return true; }
+  function sheet(title, kids) {
+    shut(); OLD = document.activeElement; const w = document.createElement("div"); w.id = "nxsheet"; w.className = "nxsheet"; w.innerHTML = '<div class="nxsb" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><i class="nxgrab"></i><header><h2>' + esc(title) + '</h2><button type="button" class="nxx" aria-label="Close">' + IC.x + "</button></header></div>"; const b = w.firstChild; b.append(...kids); document.body.appendChild(w);
+    w.onclick = e => { if (e.target === w) shut(); }; w.querySelector(".nxx").onclick = shut; let y0 = null; b.addEventListener("touchstart", e => { y0 = e.target.closest("select") ? null : e.touches[0].clientY; }, { passive: true }); b.addEventListener("touchend", e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 70) shut(); y0 = null; });
+    w.addEventListener("keydown", e => { if (e.key !== "Tab") return; const f = [...w.querySelectorAll("button, select")], a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
+    requestAnimationFrame(() => w.classList.add("open")); setTimeout(() => { try { (b.querySelector(".nxrow, select") || b).focus({ preventScroll: true }); } catch (e) {} }, 60); return w;
+  }
+  const opts = (e, L, v) => { const k = JSON.stringify(L); if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = L.map(o => '<option value="' + o[0] + '">' + esc(o[1]) + "</option>").join(""); } if (e.value !== v) e.value = v; };
+  const from = s => { const e = q(s); return e ? [...e.options].map(o => [o.value, o.textContent.trim()]) : []; };
+  const rarL = () => { const n = {}; if (CUR) rowsOf(CUR).forEach(r => n[r.t] = (n[r.t] || 0) + r.c); return [["all", "All rarities"]].concat(TIER_KEYS.map(k => [k, TIER_LABEL[k] + (n[k] ? " (" + fmt(n[k]) + ")" : "")])); };
+  const state = () => heroes() ? { L: from("#vheroes .vhr"), v: (q("#vheroes .vhr") || {}).value || "all", S: from("#vheroes .vhs"), s: (q("#vheroes .vhs") || {}).value || "rar", d: "rar" } : { L: rarL(), v: FILTER || "all", S: from("#vsortsel"), s: (q("#vsortsel") || {}).value || "rar", d: "rar" };
+  function filterSheet() {
+    const st = state(), h = heroes(), f = document.createElement("div"); f.className = "nxform"; f.innerHTML = '<label>Rarity<span class="nxfld"><select id="nxf1"></select>' + IC.dn + '</span></label><label>Sort by<span class="nxfld"><select id="nxf2"></select>' + IC.dn + '</span></label><div class="nxfb"><button type="button" class="nxb" id="nxreset">Reset</button><button type="button" class="nxopen" id="nxapply"><span>Apply</span>' + IC.go + "</button></div>";
+    const a = f.querySelector("#nxf1"), b = f.querySelector("#nxf2"); opts(a, st.L, st.v); opts(b, st.S, st.s);
+    const put = (r, s) => { if (h) { pick("#vheroes .vhr", r); pick("#vheroes .vhs", s); } else { setFilter(r === "all" ? null : r); pick("#vsortsel", s); } go(); };
+    f.querySelector("#nxreset").onclick = () => { put("all", st.d); shut(); }; f.querySelector("#nxapply").onclick = () => { put(a.value, b.value); shut(); }; sheet("Filter & sort", [f]);
+  }
+  /* ---------- the live numbers ---------- */
+  const num = e => { const m = ((e && e.textContent) || "").replace(/,/g, "").match(/\d+/); return m ? +m[0] : null; };
+  function paint() {
+    const R = $("result"); if (!R) return; const yes = on(); R.classList.toggle("nx", yes); let n = $("nx"); if (!yes) { if (n) { const a0 = $("ascvault"); if (a0 && n.contains(a0) && $("vmeta")) $("vmeta").before(a0); n.remove(); } shut(); return; } if (R.classList.contains("hidden") || typeof CUR === "undefined" || !CUR) return;
+    if (!n) { n = build(); R.insertBefore(n, R.querySelector(".head")); } const held = $("vheld"); if (held && held.nextElementSibling !== n) n.before(held);
+    const c = s => n.querySelector(s), nm = $("pname").textContent.trim(); if (nm) txt(c("#nxname"), nm + " Vault");
+    const rk = $("rankbadge").classList.contains("hidden") ? "" : $("rankbadge").textContent.replace(/\D/g, ""), r = c("#nxrank"); hid(r, !rk); if (rk && r.dataset.n !== rk) { r.dataset.n = rk; r.querySelector("b").innerHTML = "<i>Rank </i>#" + rk; }
+    const slot = c("#nxasc"), av = [...document.querySelectorAll("#ascvault")].pop(); if (av && av.parentNode !== slot) { slot.innerHTML = ""; slot.appendChild(av); }
+    txt(c("#nxval"), fmt(statsOf(CUR).total)); txt(c("#nxtyd"), hNum(typeof HWAL !== "undefined" ? HWAL : 0));
+    const cr = Math.max(0, +CREDITS || 0); txt(c("#nxready"), cr ? fmt(cr) + " vault" + (cr === 1 ? "" : "s") + " ready" : "No vaults ready"); txt(c("#nxopen span"), cr ? "Open Vault" : "Get Vaults");
+    const st = fvState(), fb = c("#nxfree"), b = c("#nxfo"); if (st) { txt(fb.querySelector("em"), st.ready + "/" + st.cap); txt(fb.querySelector("u"), st.full ? "Full. Open one to restart" : "Next in"); txt(fb.querySelector("strong"), st.full ? "" : st.left == null ? "--:--:--" : hms(st.left)); hid(b, !(st.ready > 0)); fb.classList.toggle("rdy", st.ready > 0); fb.classList.toggle("full", !!st.full); if (!b.dataset.busy) b.disabled = false; } else { txt(fb.querySelector("em"), ""); txt(fb.querySelector("u"), "One every 6 hours"); txt(fb.querySelector("strong"), ""); hid(b, true); }
+    const h = heroes(), ni = num(q("#vswitch .vsi small")), nh = /no heroes/i.test(($("vshn") || {}).textContent || "") ? 0 : num($("vshn")); [["#nxti", !h, ni], ["#nxth", h, nh]].forEach(([s, y, v]) => { const t = c(s); t.classList.toggle("on", y); t.setAttribute("aria-selected", String(y)); t.tabIndex = y ? 0 : -1; txt(t.querySelector("em"), v == null ? "\u2026" : fmt(v)); }); c(".nxtabs").classList.toggle("many", String(ni).length + String(nh).length > 4);
+    const col = $("collect"), pc = col && col.querySelector(".cpct283"), cn = col && col.querySelector(".cn283"), cb = c("#nxcol"), cp = c("#nxcolp"); if (pc) { txt(cb.querySelector("em"), pc.textContent); cb.querySelector("s i").style.width = pc.textContent; txt(cb.querySelector("span"), (cn ? cn.textContent : "").replace(/ gifts found/, "")); }
+    cb.setAttribute("aria-expanded", String(COL)); hid(cp, !COL); if (COL && col) { const bd = col.querySelector(".cbody"), k = bd ? bd.innerHTML : ""; if (cp._k !== k) { cp._k = k; cp.innerHTML = '<div class="cbody">' + k + "</div>"; } }
+    const has = rowsOf(CUR).length > 0; hid(c("#nxti2"), h); hid(c("#nxth2"), !h); if (!h) shutMenu(); ["#nxall", "#nxrar", "#nxsort", "#nxti2 .nxfs"].forEach(s => hid(c(s), !has)); const hl = !!q("#vheroes .vhr"); ["#nxhrar", "#nxhsort", "#nxth2 .nxfs"].forEach(s => hid(c(s), !hl));
+    const o = q('#vact285 [data-a="all"]'), a = c("#nxall"); if (o) { a.setAttribute("aria-checked", o.getAttribute("aria-checked")); txt(a.querySelector("span"), o.getAttribute("aria-checked") === "true" ? "Deselect all" : "Select all"); }
+    const s1 = state(), pre = h ? "#nxh" : "#nx"; if (s1.L.length) { opts(c(pre + "rar select"), s1.L, s1.v); txt(c(pre + "rar span"), s1.v === "all" ? "All rarities" : (TIER_LABEL[s1.v] || s1.v)); } if (s1.S.length) { opts(c(pre + "sort select"), s1.S, s1.s); const t = (s1.S.find(x => x[0] === s1.s) || ["", ""])[1]; txt(c(pre + "sort span"), h ? t : "Sort by " + t.toLowerCase()); }
+    c(".nxtools:not([hidden]) .nxfs").classList.toggle("act", s1.v !== "all" || s1.s !== s1.d); fit(c("#nxname"));
+  }
+  // a long name gets smaller letters, and a very long one two lines; it is never cut off
+  function fit(e) { const k = [e.textContent, innerWidth, ($("nxasc") || {}).offsetWidth, ($("nxrank") || {}).offsetWidth, document.fonts ? document.fonts.status : ""].join("|"); if (e._k === k || !e.clientWidth) return; e._k = k; e.style.fontSize = ""; e.classList.remove("two"); let f = parseFloat(getComputedStyle(e).fontSize); const g = document.createRange(); g.selectNodeContents(e); for (let i = 0; i < 40 && f > 14 && g.getBoundingClientRect().width > e.getBoundingClientRect().width + .5; i++) e.style.fontSize = --f + "px"; if (g.getBoundingClientRect().width > e.getBoundingClientRect().width + .5) { e.classList.add("two"); e.style.fontSize = "15px"; } }
+  function go() { try { paint(); } catch (e) { (window.__NXE = window.__NXE || []).push(String((e && e.stack) || e)); } } window.nxPaint = go;
+  const _ro = renderOwner; renderOwner = function () { const r = _ro.apply(this, arguments); go(); return r; };
+  const _ov = openVault; openVault = function (p) { if (typeof CUR === "undefined" || p !== CUR) COL = false; const r = _ov.apply(this, arguments); go(); setTimeout(go, 90); setTimeout(go, 500); return r; };
+  const _vd = vselDecorate; vselDecorate = function () { const r = _vd.apply(this, arguments); go(); return r; };
+  const _hl = heroLoad; heroLoad = async function () { const r = await _hl.apply(this, arguments); go(); return r; };
+  const _fp = fvPanel; fvPanel = function () { const r = _fp.apply(this, arguments); go(); return r; };
+  setInterval(() => { const R = $("result"); if (R && !document.hidden && !R.classList.contains("hidden")) go(); }, 500); addEventListener("resize", go);
+  document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest(".nxact"))) shutMenu(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ($("nxsheet") ? shut() : shutMenu())) e.stopPropagation(); }, true);
+  const _pb = padBack; padBack = function () { if (shut() || shutMenu()) return; return _pb.apply(this, arguments); }; const _sc = padNavScope; padNavScope = function () { return $("nxsheet") || _sc.apply(this, arguments); };
+  go();
 })();
 
 </script>
