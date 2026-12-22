@@ -4215,6 +4215,7 @@ body:has(.xpwrap) .gtcover.out { z-index: 119; }
 #vaultmodal .v9sit ~ .vtext { min-height: 0; margin: 10px 0 4px; }
 .vacts.v9tight { gap: 6px !important; } .vacts.v9tight .vdup { font-size: 13px; line-height: 1.32; margin-bottom: 2px; } .vacts.v9tight button { min-width: 0; min-height: 44px; padding: 6px 10px; font-size: 14px; flex: 1 1 0; }
 .vacts.v9in button, .vacts.v9in .vdup { font-family: Inter, Arial, sans-serif !important; } .vacts.v9in button { font-weight: 700; }
+.vacts.v9in .vdup { border-radius: 14px; padding: 6px 14px; box-sizing: border-box; }
 
 </style>
 </head>
@@ -14497,7 +14498,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612230230";
+const TYD_BUILD = "202612230240";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -18887,7 +18888,20 @@ function v9PlainOff() { const p = V9.plain; $("vaultmodal").classList.remove("v9
 function v9Art(item) { return new Promise(res => { const im = new Image(), to = setTimeout(() => res(null), 2500); let n = 0; const list = iconUrls(item).map(u => u.u); const next = () => { if (n >= list.length) { clearTimeout(to); return res(null); } im.src = list[n++]; }; im.onload = () => { clearTimeout(to); res(new URL(im.src, document.baseURI).href); }; im.onerror = next; im.referrerPolicy = "no-referrer"; next(); }); }
 
 // the buttons' room is kept free from the start (same size, not visible and not tappable yet), so nothing jumps when they come
-function v9Room(layer, dup) { VACTS.innerHTML = (dup ? '<div class="vdup">You already have <b>1 &times; ' + esc(dup) + "</b> in your vault. Keep this one too, or sell it for <b>" + fmt(priceOf(dup)) + "</b> Tydraters?</div>" : "") + '<button type="button" class="btn-gold">Open another (' + Math.max(1, CREDITS) + ' left)</button><button type="button" class="btn-ghost">Close</button>'; VACTS.dataset.hide = "1"; VACTS.inert = true; VACTS.classList.add("v9in"); layer.appendChild(VACTS); }
+const v9DupTxt = (item, have) => '<div class="vdup">You already have <b>' + have + " &times; " + esc(item) + "</b>. This one is in your vault too, unless you sell it.</div>";
+function v9Room(layer, dup, have) { VACTS.innerHTML = (dup ? v9DupTxt(dup, have) : "") + '<button type="button" class="btn-gold v9go">Open another (' + Math.max(1, CREDITS) + " left)</button>" + (dup ? '<button type="button" class="btn-ghost">Sell for ' + fmt(priceOf(dup)) + "</button>" : "") + '<button type="button" class="btn-ghost">Close</button>'; VACTS.dataset.hide = "1"; VACTS.inert = true; VACTS.classList.add("v9in"); layer.appendChild(VACTS); }
+// a prize you already own: one tap opens the next vault (the prize simply stays yours). Selling it is a choice, never a stop on the way.
+function v9Dup(item, have, kind, next) {
+  if (VAULT_APPLY) VAULT_APPLY(); const a = VACTS, each = priceOf(item), left = () => kind === "daily" ? (FV && FV.ready) || 0 : CREDITS, again = () => openSiteVault(kind); a.innerHTML = v9DupTxt(item, have);
+  const mk = (t, c, f) => { const b = document.createElement("button"); b.type = "button"; b.className = c; b.textContent = t; b.onclick = f; a.appendChild(b); return b; }, n = left();
+  const go = n > 0 ? mk((kind === "daily" ? "Open next (" : "Open another (") + n + " left)", "btn-gold v9go", again) : null, sell = mk("Sell for " + fmt(each), go ? "btn-ghost" : "btn-gold", null); mk(go ? "Close" : "Keep it", "btn-ghost", go ? closeVaultModal : () => { toast("Kept! You now have " + (have + 1) + " \u00d7 " + item); next(); });
+  a.classList.remove("on"); requestAnimationFrame(() => a.classList.add("on"));
+  sell.onclick = async () => {
+    a.querySelectorAll("button").forEach(b => b.disabled = true); const my = V9.run, { data, error } = await sb.rpc("sell_item", { p_item: item, p_qty: 1 }); if (data && data.instant && typeof data.wallet === "number") { HWAL = data.wallet; try { $("hwal").textContent = hNum(HWAL); } catch (e) {} }
+    const bad = error || !data || !data.ok; if (!bad) { const p = DATA.players[ME.tiktok_key]; let k1 = 1; if (p) { p.items = (p.items || []).map(r => { if (r[0] === item && k1 > 0) { const k = Math.min(k1, r[2] || 1); k1 -= k; return [r[0], r[1], (r[2] || 1) - k]; } return r; }).filter(r => r[2] === undefined || r[2] > 0); rank(); } }
+    toast(bad ? (error ? nice(error) : (data && data.reason) || "Couldn't sell that") : "Sold! +" + fmt(data.value) + " Tydraters", bad); if (my === V9.run) next();
+  };
+}
 /* ---------- your buttons (Open another, Keep / Sell, Close) have their own room under (or beside) the finished prize ---------- */
 new MutationObserver(() => { const l = VACTS.closest(".tv-fullscreen, .v9plain"); if (!l) return; VACTS.style.height = ""; if (V9.plain && V9.plain.l === l) V9.plain.lay(); else { const fx = v9fx(); if (fx && fx.relayout) fx.relayout(); } }).observe(VACTS, { childList: true, subtree: true });
 // questions and messages that come up while the show is on screen belong on top of it
@@ -18923,13 +18937,13 @@ openSiteVault = (function (_old) { return async function (kind) {
     const next = () => { if (kind === "paid") vaultActs(CREDITS > 0 ? [["Open another (" + CREDITS + " left)", "btn-gold", () => openSiteVault("paid")], ["Close", "btn-ghost", closeVaultModal]]
       : [["Get more vaults", "btn-gold", () => { closeVaultModal(); openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]); else freeNextActs(); };
     const note = have > 0 ? "" : data.held || !ME.tiktok_key ? "It\u2019s saved on your account." : "It\u2019s in your vault.";
-    const fill = () => { if (have > 0) dupPrompt(data.item, tier, have, next); else next(); }, acts = () => { VOPEN.busy = false; delete VACTS.dataset.hide; VACTS.inert = false; VACTS.style.visibility = ""; fill(); };
+    const fill = () => { if (have > 0) v9Dup(data.item, have, kind, next); else next(); }, acts = () => { VOPEN.busy = false; delete VACTS.dataset.hide; VACTS.inert = false; VACTS.style.visibility = ""; fill(); };
     handed = true;                                                                                // from here the show runs on its own; the page behind carries on
     (async () => {
       let shown = false, out = "unavailable", art = null;
       try {
         const ready = await Promise.all([v9Art(data.item), Promise.race([v9Prime(), vSleep(900).then(() => false)])]); art = ready[0]; if (my !== V9.run) { if (VAULT_APPLY) VAULT_APPLY(); return; }
-        if (fx && art) out = await fx.show({ rarity: tier, name: data.item, artURL: art }, { muted: !AUD.on, onMute: v => audSet({ on: !v }), hold: true, sound: v9Sound, note, acts: VACTS, onOpen: layer => v9Room(layer, have > 0 ? data.item : null),
+        if (fx && art) out = await fx.show({ rarity: tier, name: data.item, artURL: art }, { muted: !AUD.on, onMute: v => audSet({ on: !v }), hold: true, sound: v9Sound, note, acts: VACTS, onOpen: layer => v9Room(layer, have > 0 ? data.item : null, have),
           onReveal: layer => { shown = true; if (my !== V9.run) return; if (VAULT_APPLY) VAULT_APPLY(); if (VACTS.parentNode !== layer) layer.appendChild(VACTS); VACTS.classList.add("v9in"); acts(); } });
       } catch (e) { out = "render-error"; }
       VOPEN.log.push(["show", out, shown]); if (VOPEN.log.length > 40) VOPEN.log.shift();
