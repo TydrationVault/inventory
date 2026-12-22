@@ -1777,7 +1777,7 @@
   @media (max-width: 420px) { .bigsteps.six { grid-template-columns: 1fr; } }
   @media (max-width: 600px) { .tutbox { top: 34%; } }
   .footlinks { margin-bottom: 8px; font-size: 13px; line-height: 2; } .footlinks .linkbtn { font-weight: 700; }
-  #navavatar { position: relative; } #navavatar .nbadge { position: absolute; top: -4px; left: 22px; }
+  #navavatar { position: relative; } #navavatar .nbadge { position: absolute; top: -5px; left: 24px; right: auto; width: max-content; }
   /* ---- vault page: "Vault items" and "Heroes" switches ---- */
   .vswitch { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 620px; margin: 14px auto 16px; }
   .vsw { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px 12px; border-radius: 20px; cursor: pointer; color: #fff; font: inherit;
@@ -8279,6 +8279,7 @@ const H3D = (() => {
     }
     for (const i of A.order) { const p = A.parent[i];
       if (p < 0) trs(a.world, i * 16, a.T, i * 3, a.R, i * 4, a.S, i * 3); else { trs(tmpL, 0, a.T, i * 3, a.R, i * 4, a.S, i * 3); mul(a.world, i * 16, a.world, p * 16, tmpL, 0); } }
+    faceKeep(a); leanKeep(a);
     a.castZ = 0; if (a.cast) castPose(a);                                   // 28.7: the Element cast lies over whatever the hero is doing (standing or walking)
     if (a.plant && A.h0) { a.drift[0] = a.world[A.hips * 16 + 12] - A.h0[0]; a.drift[1] = a.world[A.hips * 16 + 14] - A.h0[1] - a.castZ; plantFeet(a); }
     if (a.attach) wristTurn(a);
@@ -8312,6 +8313,23 @@ const H3D = (() => {
     aimBone(a, D[b.up], b.up, b.leg, kn, 1); const K2 = wpos(W, b.leg); aimBone(a, D[b.leg], b.leg, b.foot, [F[0] - K2[0], F[1] - K2[1], F[2] - K2[2]], 1);
     if (R0) { const o = b.foot * 16, iv = inv4(W, o); if (iv) { const T2 = new Float32Array(16), M2 = new Float32Array(16); T2.set(R0); T2[12] = W[o + 12]; T2[13] = W[o + 13]; T2[14] = W[o + 14]; mul(M2, 0, T2, 0, iv, 0); const c = new Float32Array(16); for (const i of D[b.foot]) { mul(c, 0, M2, 0, W, i * 16); W.set(c, i * 16); } } } }
   function shiftAll(a, dx, dy, dz) { for (let i = 0; i < a.A.n; i++) { a.world[i * 16 + 12] += dx; a.world[i * 16 + 13] += dy; a.world[i * 16 + 14] += dz; } }
+  /* 28.7.4: an attack never turns a hero's back on where they are facing. Many of the swings are full-body spins (up to 180 degrees), so the hero
+     looked the other way while you pushed forward. The swing, the arms and the weapon stay; the body turns about 30 degrees at most and comes back. */
+  const FACE_MAX = 30 * Math.PI / 180;
+  function faceKeep(a) {
+    const atk = /^attack2?$/.test(a.name); if (atk) a.fkeep = true; else if (!a.bl) a.fkeep = false; if (!a.fkeep) return; const b = bones(a.A), W = a.world, H = a.A.hips; let x = 0, z = 0;
+    for (const k of ["up", "arm"]) { const l = b.Left[k], r = b.Right[k]; if (l < 0 || r < 0) continue; const dx = W[l * 16 + 12] - W[r * 16 + 12], dz = W[l * 16 + 14] - W[r * 16 + 14], n = Math.hypot(dx, dz) || 1; x -= dz / n; z += dx / n; }   // where the hips and the chest point
+    if (Math.hypot(x, z) < .05) return; const r = Math.atan2(x, z), w = atk ? sm01((a.t - (a.tBeg || 0)) / Math.max(.05, a.speed || 1) / .08) : a.bl ? 1 - sm01(a.bl.t / a.bl.dur) : 0;
+    if (w > 0) turnAt(a, b.all || (b.all = a.A.names.map((_, i) => i)), wpos(W, H), [0, 1, 0], (FACE_MAX * Math.sin(r) - r) * w);
+  }
+  /* 28.7.4: nobody stands or walks bent over. Some waiting poses fold the hero forward (the Storm Gull's by more than 40 degrees): the back is straightened to a few
+     degrees of lean, the head mostly keeps looking where it was. Hits, falls, Ultimates and wins keep their own movement. */
+  function leanKeep(a) {
+    const on = /^(idle|rest|walk|block)$/.test(a.name), dt = a.pdt || 0; a.lw = a.lw == null ? (on ? 1 : 0) : a.lw + ((on ? 1 : 0) - a.lw) * Math.min(1, dt * 11); if (a.lw < .01) return;
+    const A = a.A, b = bones(A), W = a.world; if (b.neck === undefined) { const f = n => A.names.findIndex(x => new RegExp("(^|[^a-z])" + n + "$", "i").test(x || "")); b.neck = f("Neck"); b.head = f("Head"); } const N = b.neck >= 0 ? b.neck : b.head; if (N < 0 || b.spine < 0) return;
+    const h = wpos(W, A.hips), n = wpos(W, N), L = Math.atan2(n[2] - h[2], n[1] - h[1]), M = 6 * Math.PI / 180, ang = (M * Math.tanh(L / M) - L) * a.lw; if (Math.abs(ang) < .005) return;
+    turnAt(a, b.desc[b.spine], wpos(W, b.spine), [1, 0, 0], ang); turnAt(a, b.desc[N], wpos(W, N), [1, 0, 0], -ang * .35);
+  }
   const sm01 = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   function castPhase(c) {                                       // -> [weight, index, blend] : where we are between wind-up (0), release (1) and follow-through (2)
     const t = c.t, w = c.rel * .62, f = c.rel + .1; if (t < w) return [sm01(t / w), 0, 0]; if (t < c.rel) { const k = (t - w) / Math.max(.01, c.rel - w); return [1, 0, k * k]; }
@@ -8360,7 +8378,7 @@ const H3D = (() => {
     const a = makeActor(A), top = () => { let m = -1e9; for (const j of A.joints) m = Math.max(m, a.world[j * 16 + 13]); return m; }, low = () => { let m = 1e9; for (const j of A.joints) m = Math.min(m, a.world[j * 16 + 13]); return m; };
     pose(a, null, 0); const h0 = top() - low(); let worst = 1;
     for (const f of [0, 0.25, 0.5, 0.75]) { pose(a, c, c.dur * f); worst = Math.min(worst, (top() - low()) / Math.max(1e-6, h0)); }
-    if (A.id === "riff-razorbill" || A.id === "leviathan-the-living-horizon") worst = 0;   // 28.7: their waiting poses hop about on one leg, so their feet never settle: they stand instead
+    if (A.id === "winston" || A.id === "winston-the-storm-gull" || A.id === "riff-razorbill" || A.id === "leviathan-the-living-horizon") worst = 0;   // 28.7: their waiting poses hop about on one leg, so their feet never settle: they stand instead
     return A.stance = worst < 0.8 ? "rest" : "idle";
   }
   // 28.6: a relaxed standing pose for heroes whose own idle is a deep crouch: the body stays in its standing pose and the arms take the
@@ -10136,15 +10154,25 @@ function fightFrame(run, now) {
   run.lg[0] = Math.max(0, run.lg[0] - dt); run.lg[1] = Math.max(0, run.lg[1] - dt);
   fightDraw(run, dt);
 }
+/* 28.7.4: the winner shot. The winner stands as tall as the free space allows: under the WINNER badge, right above the results card (or beside it on a phone on
+   its side). It used to back away to make room for the card, until the winner was a seventh of the screen. */
+function winFit(run, A, cv, port, dt) {
+  const w = run.winCam, now = performance.now(); if (!w.fitAt || now - w.fitAt > 160) { w.fitAt = now; const ar = A.getBoundingClientRect(), H = ar.height, W = ar.width, b = $("awin28"), E = $("aend"), card = E && E.classList.contains("show") ? E.querySelector(":scope > .r28") || E : null, r = card ? card.getBoundingClientRect() : null, on = r && r.height > 40;
+    const beside = on && !port && r.left - ar.left > W * .4, bh = Math.max(b ? b.offsetHeight : 0, H < 480 ? 74 : 104), top = bh + (H < 480 ? 8 : 18), bot = on && !beside ? r.top - ar.top - 14 : H * (H < 480 ? .93 : port ? .7 : .86);
+    w.fit = { top, bot: Math.max(top + 90, bot), cx: beside ? (r.left - ar.left) / 2 / W : .5, dy: cv.getBoundingClientRect().bottom - ar.top }; if (beside) w.fx = null; }
+  const baseH = a3dBaseH(), i = Math.abs(run.px - w.x) <= Math.abs(run.exs - w.x) ? 0 : 1, s = (run.act[i] && run.act[i].size || F_SIZE) * 1.05, vh = s * baseH / (w.fit.bot - w.fit.top), gp = (w.fit.dy - w.fit.bot) / baseH, k = 1 - Math.exp(-(dt || .016) * 4.5);
+  if (!w.vh) { w.vh = run.cam && run.cam.spanW ? run.cam.spanW * baseH / Math.max(1, cv.clientWidth) : vh; w.gp = .07; } w.vh += (vh - w.vh) * k; w.gp += (gp - w.gp) * k;
+}
 function fightDraw(run, dt) {
   const A = $("arena"), cv = $("a3d"), port = A.clientWidth / Math.max(1, A.clientHeight) < 1;
   // Update 26: one fixed, wide camera for the whole fight, the same on a computer and a phone. It always shows the whole arena (both
   // walls, with a little room), never zooms and never follows anyone: the heroes walk across the sand and the sand stays put.
   // (After the fight the winner shot still closes in on the winner, as before.)
   const FO = port && window.TYD_FRAME, FIXW = FO && FO.w ? FO.w : F_ARENA * 2 + (port ? 0.9 : 0.65), PSIZE = FO && FO.s ? FO.s : port ? 1.8 : A.clientHeight >= 560 ? 1.3 : 1.1;   /* 28.4: heroes a bit bigger (were 1.65 / 1.2; short sideways screens stay 1.1 so the lesson cards keep clear of them) */ run.psize = PSIZE;   // (28.3: bigger heroes on computers too; game numbers unchanged)   // Update 28.2: was 2.3x with jumps / steps drawn at 1x (they looked 2.3x slower and crowded)   // phones held upright: the whole arena still fits the width; the heroes are drawn 2.3x bigger (about 120 px on a 390 px phone; same shape, same game numbers)
+  if (run.winCam) winFit(run, A, cv, port, dt);
   if (run.winCam) { const wantW = port ? 1.9 : 2.3; run.camW += (wantW - run.camW) * Math.min(1, dt * 2.2);
     const w = run.winCam, tx = w.fx != null && run.cam ? (run.px + run.exs) / 2 - (w.fx - 0.5) * Math.max(run.cam.spanW || 0, run.camW)   // 28.2: both fighters centered in the free part of the screen (short landscape: left of the results card)
-      : w.x + (w.dx || 0) * run.camW; run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
+      : w.x + (w.fit ? (.5 - w.fit.cx) * (run.cam && run.cam.spanW || run.camW) : (w.dx || 0) * run.camW); run.camX += (tx - run.camX) * Math.min(1, dt * 2.2); }
   else { run.camW = FIXW; run.camX = 0; }
   let visW = run.camW;
   // Update 28.5: the 3D picture now reaches the very top of the arena (it used to start ~20% down, so a jumping hero's raised arm or head
@@ -10156,7 +10184,8 @@ function fightDraw(run, dt) {
     // everything up to F_HEAD world units (head at the top of a jump, plus room) must sit below the health bars
     let gpad = run.winCam && run.winCam.pad != null ? run.winCam.pad : asp > 1.3 && baseH < 440 ? 0.035 : 0.07;   // short landscape screens: the sand line sits a little lower
     if (port && !run.winCam) { if (run.ctlAt !== A.clientHeight + "x" + A.clientWidth) { run.ctlAt = A.clientHeight + "x" + A.clientWidth; run.ctlPad = portCtlPad(A, cv, baseH); } gpad = Math.max(gpad, run.ctlPad || 0); }   // 28.2: phones upright: the heroes stand above the controls, never on them
-    const need = run.winCam ? (Math.max(F_SIZE, (run.act[0] ? run.act[0].size : 0), (run.act[1] ? run.act[1].size : 0)) * 1.08 + 0.4) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD * PSIZE / Math.max(0.3, 1 - gpad - run.hudF - 0.01), vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
+    const need = run.winCam ? (Math.max(F_SIZE, (run.act[0] ? run.act[0].size : 0), (run.act[1] ? run.act[1].size : 0)) * 1.08 + 0.4) / Math.max(0.3, 1 - gpad - (run.winCam.top != null ? run.winCam.top : 0.16)) : F_HEAD * PSIZE / Math.max(0.3, 1 - gpad - run.hudF - 0.01); let vh = Math.max(run.winCam ? 1.2 : c.spanH, need, c.spanW / asp);   // the winner shot: the whole hero, with room for the celebration
+    if (run.winCam && run.winCam.vh) { vh = run.winCam.vh; gpad = run.winCam.gp; c.spanW = vh * asp; }   // 28.7.4: framed on the winner (winFit)
     if (vh * asp > c.spanW + 1e-3) { c.spanW = Math.max(c.spanW, vh * asp * 0.999); }
     c.target[1] = vh * K * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * cv.clientWidth / fullH);   // (28.5: same ground line, more sky above)
     // Update 28.1: on a phone held upright the results lift the ground line above the results card; the beach picture (and the
@@ -14499,7 +14528,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612230250";
+const TYD_BUILD = "202612230260";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -17680,6 +17709,33 @@ function castFor(hero, el, rel) {
   return { t: 0, rel, end: rel + .46, arms, twist: t, lean: m.ln || K.ln, drop: m.dr || K.dr, step: m.st || K.st, tilt: m.tilt || (EL_THROW.has(hero) ? [22, 0, -20] : null), bothTilt: !!m.bt, side: s };
 }
 
+/* ================= 28.7.4: the Attack button, one real strike per kind of weapon =================
+   Steered with the same arm system as the Element casts, over whatever the legs are doing (standing or walking), so the hero keeps facing where you push.
+   tilt: where the weapon points, in degrees (0 = straight at the opponent, 90 = up, 180 = behind). Each entry: [style, arm, small changes]; two entries take turns. */
+const STRIKE_K = {
+  poke:  { k: [[[-.82, -.42, .38], [.93, .3, -.05], [1, .05, 0]], [[.95, .04, .16], [1, .05, 0], [1, 0, 0]], [[.92, .0, .18], [1, .03, 0], [1, 0, 0]]], tw: [-.62, .62, .55], ln: [-.04, .24, .22], dr: [.1, .2, .17], st: [-.2, .34, .3], tilt: [4, -1, -1] },                      // a lunge with the point at the chest
+  chop:  { k: [[[-.12, .9, .42], [-.18, .97, .05], [-.2, 1, 0]], [[.88, .34, .2], [.96, .24, 0], [1, .05, 0]], [[.9, -.02, .14], [.96, -.12, -.06], [1, -.15, 0]]], tw: [-.45, .42, .5], ln: [-.12, .2, .24], dr: [.03, .12, .16], st: [-.12, .2, .24], tilt: [132, 24, -6] },               // over the shoulder, down on the head
+  bat:   { k: [[[-.6, .34, .72], [-.1, .5, .86], [-.1, .7, .7]], [[.93, .16, .22], [.99, .12, .04], [1, 0, 0]], [[.72, .02, -.5], [.72, .0, -.68], [.7, 0, -.7]]], tw: [-.85, .5, .9], ln: [-.02, .14, .14], dr: [.12, .12, .1], st: [-.14, .2, .22], tilt: [78, 6, 14] },                     // a full swing across the body, chest to head height
+  slash: { k: [[[-.02, .82, .56], [.02, .97, .2], [0, 1, .1]], [[.9, .2, .26], [.98, .12, 0], [1, 0, 0]], [[.78, -.32, -.24], [.82, -.28, -.4], [.9, -.3, -.3]]], tw: [-.6, .45, .75], ln: [-.08, .16, .18], dr: [.04, .1, .13], st: [-.12, .2, .22], tilt: [118, 22, -16] },                // down across the body
+  bash:  { k: [[[-.5, -.7, .3], [.75, .5, -.35], [.6, .8, 0]], [[.95, .02, .12], [1, .1, -.1], [1, .2, 0]], [[.9, -.05, .15], [1, .1, -.1], [1, .2, 0]]], tw: [-.55, .6, .55], ln: [-.03, .22, .2], dr: [.12, .14, .12], st: [-.18, .3, .28], tilt: [90, 90, 90] }                        // the shield, straight into them
+};
+const STRIKE_O = {                                                                                   // the other arm
+  hold: [[[.35, -.8, .15], [.85, .1, -.5], [1, 0, -.2]], [[.72, -.5, .12], [.95, .06, -.3], [1, 0, 0]], [[.68, -.52, .12], [.93, .05, -.32], [1, 0, 0]]],
+  back: [[[.55, -.55, .4], [.75, .5, -.3], [.6, .8, 0]], [[-.35, -.8, .45], [.55, .4, -.2], [.6, .6, 0]], [[-.4, -.78, .45], [.5, .4, -.2], [.6, .6, 0]]]
+};
+const HERO_STRIKE = {
+  "poseidon-warden-of-the-reef": [["poke", "R", {}]], "poseidon-king-of-the-seven-seas": [["poke", "R", {}]], "poseidon-sovereign-of-the-endless-sea": [["poke", "R", {}]], "triton-herald-of-the-deep": [["poke", "R", {}]],
+  "sabine-sounding": [["poke", "R", {}]], "serrin-skiff": [["poke", "R", { o: "back", st: [-.16, .38, .34] }]],
+  "skillet-sid": [["bat", "R", {}], ["chop", "R", {}]], "barnacle-bud": [["bat", "R", {}], ["chop", "R", {}]], "halden-spout": [["chop", "R", {}], ["bat", "R", {}]], "raska-frostfin": [["chop", "R", {}], ["slash", "R", {}]],
+  "mara-mopwater": [["bat", "R", { o: "hold" }], ["chop", "R", { o: "hold" }]], "vero-kelp": [["bat", "R", { o: "hold" }], ["chop", "R", { o: "hold" }]], "captain-bracknell": [["chop", "R", {}], ["bat", "R", {}]], "tilda-fuse": [["chop", "R", { tilt: [80, 12, -20] }]],
+  "winston-the-storm-gull": [["slash", "R", {}], ["bat", "R", {}]], "captain-winston": [["slash", "R", {}], ["slash", "L", {}]], "winston-admiral-of-the-dawn": [["slash", "R", {}], ["slash", "L", {}]], "coralie-drift": [["slash", "R", {}], ["slash", "L", {}]],
+  "mossback-marn": [["bash", "L", {}]], "dame-nacre": [["bash", "L", {}]]
+};
+function strikeFor(hero, n, rel) {
+  const L = HERO_STRIKE[hero]; if (!L) return null; const c = L[n % L.length], K = STRIKE_K[c[0]], m = c[2], s = c[1] === "L" ? 1 : -1;
+  return { strike: true, t: 0, rel, end: rel + .4, arms: [{ side: s, k: K.k }, { side: -s, k: STRIKE_O[m.o || (c[0] === "poke" ? "hold" : "back")] }], twist: (m.tw || K.tw).map(x => -s * x), lean: m.ln || K.ln, drop: m.dr || K.dr, step: m.st || K.st, tilt: (m.tilt || K.tilt).map(x => x + (c[0] !== "bash" && WEAPON_GRIP[hero] && WEAPON_GRIP[hero].grip > .6 ? 180 : 0)), bothTilt: false, side: s };   // (a pan, a mop, an anchor and a wheel are held by the far end of the handle: their head is the other way round)
+}
+
 /* ================= Update 28.7, part 2: THE ELEMENT MOVE =================
    Attack = a real swing or punch. Element = the hero's power, cast at any distance, aimed the way the hero faces when it leaves the hand.
    Ultimate = the signature move. The server decides every hit (el_touch in the database); this file plays it: the 3D body's cast (cast.js),
@@ -17897,7 +17953,11 @@ function fightWhy(kind, txt) { for (const id of [{ attack: "pbatk", element: "pb
   const _fd = fightDraw; fightDraw = function (run, dt) { const r = _fd.apply(this, arguments); try { elTick(run, dt || 0); } catch (e) { if (!run.elErr) { run.elErr = String(e && e.stack || e); console.warn(run.elErr); } } return r; };
   const _ff = finishFight; finishFight = function (run) { elFlush(run); (run.els || []).forEach(C => elDrop(run, C)); for (let i = 0; i < 2; i++) if (run.act[i]) run.act[i].cast = null; return _ff.apply(this, arguments); };
   // a hit, a stun or an Ultimate ends a cast; the server cancels the shot itself when the hero was stunned before it left the hand
-  const _fa = fightAnim; fightAnim = function (run, i, name) { if (name === "ultimate" || name === "ko") { const a = run.act[i]; if (a) a.cast = null; } return _fa.apply(this, arguments); };
+  const _fa = fightAnim; fightAnim = function (run, i, name, o) { const a = run.act[i]; if (a && (name === "ultimate" || name === "ko" || name === "victory" || (name === "hit" && a.cast && a.cast.strike))) a.cast = null;
+    if (a && run.v && /^attack2?$/.test(name) && !run.over) {                                       // 28.7.4: a hero with a weapon strikes with it the way it is made to be used (cast.js)
+      const rel = i === 0 && run.hitAt ? Math.max(.14, Math.min(.5, (run.hitAt - performance.now()) / 1000)) : Math.max(.2, (o && o.max || .6) / 2), c = strikeFor((i ? run.opp : run.me).hero, run.strk ? run.strk[i]++ : ((run.strk = [0, 0])[i]++, 0), rel);
+      if (c) { a.cast = c; if (!/^(idle|rest|walk|block|jump)$/.test(a.name)) H3D.play(a, "idle", { loop: true }); return c.end; } }
+    return _fa.apply(this, arguments); };
   const _of = openFight; openFight = function (d) { EP.list.length = 0; EL_DRAWS.length = 0; if (EP.f) EP.f.dur = 0; EP.on = false; const r = _of.apply(this, arguments); for (const s of [d && d.me, d && d.opp]) if (s && s.el) { elLoad(s.el); if (H3D.ok()) { H3D.elReady(s.el); setTimeout(() => H3D.elReady(s.el), 900); } } elPaint(d && d.me); return r; };
   const _ph = paintHints; paintHints = function () { const r = _ph.apply(this, arguments); elPaint(ARENA && ARENA.me); return r; };
   const _hp = hudPress; hudPress = function () { const r = _hp.apply(this, arguments), on = !!(FIN.held[KEYS.element] || (FIN.mode === "pad" && FIN.padPrev && FIN.padPrev.element)); if (HUDP.element !== on) { HUDP.element = on; const e = $("khele"); if (e) e.classList.toggle("press", on); } return r; };
@@ -18949,6 +19009,16 @@ addEventListener("popstate", () => { const fx = v9fx(); if (fx && fx.active) clo
 
 /* ---------- the odds come from the server's own table; the numbers in the page are the same and only used until it answers ---------- */
 (function () { const get = async () => { try { const { data } = await sb.rpc("vault_odds_public"); if (oddsTake(data)) { oddsPaint(); CAT_BUILT = false; if (!$("store").classList.contains("hidden")) renderStore(); } } catch (e) {} }; setTimeout(get, 1500); })();
+
+/* ---------- 28.7.4: the timer and both health bars never go missing ----------
+   The results screen hides them so the winner has the room. Its layout was applied again a moment later (0.35 s and 0.7 s), without checking that its
+   fight was still the one on screen: start the next fight quickly (Fight again, a skip) and the new fight had no timer and no bars. */
+(function () {
+  const old = run => !run || run !== ARENA || !run.over;
+  const _rl = resultsLayout; resultsLayout = function (run) { if (old(run)) return; return _rl.apply(this, arguments); };
+  const _rb = res28Build; res28Build = function (run) { if (old(run)) return; return _rb.apply(this, arguments); };
+  const C = ["res28", "rescenter", "resside", "resport"]; setInterval(() => { const r = ARENA, A = $("arena"); if (r && r.live && !r.over && A && C.some(c => A.classList.contains(c))) A.classList.remove(...C); }, 400);
+})();
 
 </script>
 </body>
