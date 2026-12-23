@@ -4139,9 +4139,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241620'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241620'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241620'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241630" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241630'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241630" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241630'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241630" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241630'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4156,9 +4156,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241620'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241620'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241620'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241630" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241630'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241630" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241630'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241630" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241630'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -10549,7 +10549,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241620";
+const HERO_PIC_V = "202612241630";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -12314,7 +12314,7 @@ async function pvpPoll(afterAnswer = false) {
     if (!HLOADED || !MYH.length) await heroLoad();
     if (!current()) return;
     const wager = inc.mode === "wager";
-    const w = pvpBox("in" + inc.id, "<h3>\u2694\uFE0F " + esc(inc.from) + " challenges you!</h3><p class=\"asktxt\">" + (wager ? "A <b>Wager Battle</b>. Winner takes both wagers." : "A <b>Tyde Battle</b>. Nothing to lose, XP for both.") + " Answer within <b class=\"pvleft\"></b>.</p>" +
+    const w = pvpBox("in" + inc.id, "<h3>\u2694\uFE0F " + esc(inc.from) + " challenges you!</h3><p class=\"asktxt\">" + (wager ? "A <b>Wager Battle</b>. Winner takes both wagers." : "A <b>Tyde Battle</b>. Nothing to lose, XP for both. Both heroes fight with equal stats.") + " Answer within <b class=\"pvleft\"></b>.</p>" +
       pvpFighterLine(inc.hero) + (wager ? '<p class="pvline">They put up: ' + pvpStakeText(inc.stake) + "</p>" : "") +
       (MYH.length ? '<label class="fl">You fight with<select class="pvmyhero">' + pvpHeroOpts(HTRAIN.uh) + "</select></label>" + (wager ? '<div class="pvhead">What you put up <small>You lose this if you lose the fight</small></div>' + pvpStakeForm("pvinstake") : "")
                   : '<p class="anote">You need a hero to accept. Get one in the Hero Shop.</p>') +
@@ -14737,7 +14737,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241620";
+const TYD_BUILD = "202612241630";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -20440,7 +20440,7 @@ function sh2Gift(h, data) {                                                     
     ["Battles", "Where can I practice?", "<p>In the <b>Training Grounds</b>. It\u2019s free, there is no timer, and it gives no XP.</p>", "hpractice", "Training Grounds"],
     ["Battles", "How does my hero level up?", "<p>AI, Tyde and Wager battles award <b>Experience (XP)</b>. The bar shows progress toward your next level. <b>Total XP</b> adds up all levels at this rarity, up to max level.</p><p>Every level brings 2 <b>Skill Points</b> for Health, Power, Speed or Defense. Spend them with the green arrows. Spending never lowers XP. Levels 5, 10, 15, 20 and 25 give bonus Skill Points. At level 25, a hero below Mythic can <b>Ascend</b> to the next rarity.</p>", "hmine", "My Heroes"],
     ["Battles", "Why is my hero resting?", "<p>After a few AI Battles there is a short rest. Wait for free, or use a training skip to go on right away. Skips never expire.</p>", "skips", "Training Skips"],
-    ["Battles", "What\u2019s the difference between Tyde and Wager battles?", "<p>In a <b>Tyde Battle</b> nothing is at stake. In a <b>Wager Battle</b> both players put in Tydraters, prizes or heroes, and the winner takes both. Leaving a wager fight loses it.</p>", "battle", "Battle Arena"],
+    ["Battles", "What\u2019s the difference between Tyde and Wager battles?", "<p>In a <b>Tyde Battle</b> nothing is at stake, and both heroes fight with equal stats: those of the stronger hero. In a <b>Wager Battle</b> every hero fights with its own stats. Both players put in Tydraters, prizes or heroes, and the winner takes both. Leaving a wager fight loses it.</p>", "battle", "Battle Arena"],
     ["Community", "How do I visit a ranked vault?", "<p>Vaults are ranked by total value. Open the <b>Leaderboard</b> and choose a player. You can also search for any player with <b>Find a vault</b> at the top.</p>", "board", "Leaderboard"],
     ["Community", "I can\u2019t sign in", "<p>Ask for a new password with the email on your account.</p>", "reset", "Password reset email"],
     ["Community", "How can I get help?", "<p>Send us a message and tell us what happened. Leave out passwords and payment details.</p>", "support", "Help & support"]
@@ -20881,11 +20881,11 @@ const BMODES = {
       "Jump or step back to dodge normal attacks. Ultimates track you anywhere. A front block cuts Ultimate damage by 30%", "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front", "Jump over the computer and strike before it turns round: hits from behind can't be blocked",
       "No one-shots: one hit takes at most 22% of your health, an Ultimate at most 45%", "Half your opponents are your own rarity and half are one rarity up (a Mythic always meets a Mythic), at about your level",
       "Leaving early counts as a loss and gives no XP. Standing still gives none either. Shields, jumps and attacks all count as playing"] },
-  friendly: { t: "Tyde Battle", ic: "Users", d: "Challenge a player without a wager.", p: "Challenge another player for 30% more XP than AI Battle.", pvp: "friendly",
+  friendly: { t: "Tyde Battle", ic: "Users", d: "Challenge a player without a wager.", p: "Challenge another player for 30% more XP than AI Battle. Both heroes fight with equal stats.", pvp: "friendly",
     li: ["<b>Win 5 Tyde Battles and get a free vault</b>", "30% more XP than AI Battle, win or lose", "They have 60 seconds to accept", "Free vaults: up to 2 a day; up to 10 wins a day against the same player count",
       "A win gets 15 more XP for every rarity above your hero. Rarer heroes earn more", "XP counts for 30 battles a day (10 against the same player)", "Quitting a started battle is a forfeit. If someone loses connection, they get 30 seconds to come back",
       "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front: a hit from behind does full damage", "Ultimates track you across the arena, even in midair. A front block cuts Ultimate damage by 30%", "Battles count towards your 5 fights before a rest",
-      "Rarer heroes are a little stronger, but a Common can still win: jump or step back to dodge normal attacks, and no single hit takes more than 22% of your health (45% for an Ultimate)"] },
+      "Both heroes fight with the stats of the stronger one, so a Common can beat a Mythic: jump or step back to dodge normal attacks, and no single hit takes more than 22% of your health (45% for an Ultimate)"] },
   wager: { t: "Wager Battle", ic: "Coins", d: "Play for items, heroes or Tydraters.", p: "Fight another player with something on the line. The winner takes both wagers.", pvp: "wager",
     li: ["You both see the wagers and accept before it starts", "Winner takes both, <b>plus a free vault</b> when both wagers are worth at least 50,000 Tydraters", "A draw gives everything back", "The server holds the Tydraters during the fight, so nobody can back out",
       "Free vaults from wagers: up to 3 a day, one a day against the same player", "Quitting a fight that has started (Menu, then Quit) is a forfeit: you lose your wager and get no XP", "If someone loses connection, they get 30 seconds to come back before they lose",
