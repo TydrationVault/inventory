@@ -3294,11 +3294,11 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 
 /* 29.6 hot fix: the running list of what happens, one for each side */
 .fi2-log { position: absolute; z-index: 6; top: calc(var(--ctlb, 150px) + 2px); display: flex; flex-direction: column; gap: 5px; max-width: 46%; pointer-events: none; } .fi2-log.s0 { left: var(--fi-l); align-items: flex-start; } .fi2-log.s1 { right: var(--fi-r, var(--fi-l)); align-items: flex-end; }
-.fi2-row { --fc: #fff; display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box; max-width: 100%; padding: 6px 14px; border-radius: 12px; background: rgba(4, 15, 31, .8); border: 1px solid var(--fi-rim); border-left: 4px solid var(--fc); font: 800 19px/1.2 Inter, sans-serif; color: var(--fc); text-transform: uppercase; letter-spacing: .3px; animation: fi2row .16s ease-out; }
-.fi2-log.s1 .fi2-row { border-left: 1px solid var(--fi-rim); border-right: 4px solid var(--fc); } .fi2-row b { font-weight: 900; font-size: 1.12em; font-variant-numeric: tabular-nums; white-space: nowrap; } .fi2-row b i { font: 800 .62em/1 Inter, sans-serif; margin-left: 3px; } .fi2-row span { overflow-wrap: anywhere; }
+.fi2-row { --fc: #fff; display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box; max-width: 100%; flex-wrap: wrap; padding: 9px 20px; border-radius: 14px; background: rgba(4, 15, 31, .84); border: 1px solid var(--fi-rim); border-left: 6px solid var(--fc); font: 900 33px/1.12 Inter, sans-serif; color: var(--fc); text-transform: uppercase; letter-spacing: .3px; animation: fi2row .16s ease-out; }
+.fi2-log.s1 .fi2-row { border-left: 1px solid var(--fi-rim); border-right: 6px solid var(--fc); justify-content: flex-end; } .fi2-row b { font-weight: 900; font-size: 1.12em; font-variant-numeric: tabular-nums; white-space: nowrap; } .fi2-row b i { font: 800 .62em/1 Inter, sans-serif; margin-left: 3px; } .fi2-row span { overflow-wrap: anywhere; }
 @keyframes fi2row { from { opacity: 0; translate: 0 -8px; } } .arena.over .fi2-log { display: none; }
 .fi2-row.crit { --fc: #ffe07a; } .fi2-row.spec { --fc: #e3c2ff; } .fi2-row.eff { --fc: #8df5c4; } .fi2-row.weak { --fc: #cfd9ea; } .fi2-row.blk { --fc: #b1eaff; } .fi2-row.el-storm { --fc: #d3b1ff; } .fi2-row.el-tide { --fc: #8fe9ff; } .fi2-row.el-steel { --fc: #ffd992; } .fi2-row.el-shell { --fc: #ffb9d9; } .fi2-row.el-claw { --fc: #ff9f94; } .fi2-row.el-spirit { --fc: #93f7bf; } .fi2-row.el-magma { --fc: #ffb37c; } .fi2-row.el-frost { --fc: #a9e6ff; } .fi2-row.miss { --fc: #c9e6ff; } .fi2-row.fxp { --fc: #f0cfff; } .fi2-row.lock { --fc: #ffcf5c; }
-@media (max-width: 760px) { .fi2-log { max-width: 48%; gap: 4px; } .fi2-row { font-size: 14px; padding: 4px 10px; gap: 7px; border-radius: 10px; } } @media (max-width: 374px) { .fi2-row { font-size: 12.5px; padding: 3px 8px; } }
+@media (max-width: 760px) { .fi2-log { max-width: 48%; gap: 4px; } .fi2-row { font-size: 21px; padding: 6px 12px; gap: 2px 8px; border-radius: 11px; } } @media (max-width: 374px) { .fi2-row { font-size: 18px; padding: 5px 9px; } }
 
 /* ================= UPDATE 29.2: one panel after every battle (p2_results.js), the K.O. cue ================= */
 .re2 { --re2t: 0px; --re2b: 0px; --re2l: 0px; --re2r: 0px; --rim: #e0bb69; --in: 24px; position: absolute; left: 0; top: 0; z-index: 40; box-sizing: border-box; display: flex; flex-direction: column; width: 472px; max-width: 100%; overflow: hidden; border-radius: 22px; border: 1px solid var(--rim); outline: 0;
@@ -3460,6 +3460,15 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 .vhcard .hart > .p1arr { left: 0; right: auto; }
 /* My Vault: the picture a touch smaller, so wide weapons (axe, hammer, fans) are not cut by the edge of the card, and nothing changes size when the hero comes alive */
 .vhcard .hart img { transform: scale(1.08); }
+
+/* Mythic portraits keep their gold card and badge, without an element-colored glow. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.hcard, .as2-card, .vhcard, .hdtop, .as2-look) .hart.pic.mythic { filter: none; animation: none; }
+  :is(.hcard, .as2-card, .vhcard, .hdtop, .as2-look) .hart.pic.mythic > img {
+    filter: drop-shadow(0 6px 10px #020b1e8c);
+    animation: none;
+  }
+}
 
 /* ================= UPDATE 29.3: fights on slower phones (see p3_perf.js) =================
    Only things nobody can see during a battle: the drawn beach behind the real picture, the flat heroes behind the 3D ones, and closed windows with a blurred back. */
@@ -4076,9 +4085,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241330'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241330'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241330'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241350'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241350'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241350'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4093,9 +4102,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241330'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241330'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241330'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241350'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241350'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241350'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -9683,7 +9692,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241330";
+const HERO_PIC_V = "202612241350";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -13862,7 +13871,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241330";
+const TYD_BUILD = "202612241350";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -18715,13 +18724,12 @@ function p1Arrows() {
 })();
 
 /* ---------- 2. heroes move: on a computer when you point at them (or reach them with the keyboard / controller), on a phone the one in the middle of the screen ----------
-   Until now only the cards of the Heroes page listened to the mouse; the cards in a vault never did. One hero at a time, and its 3D picture is
-   thrown away as soon as you move on, exactly like in the Hero Shop. What it shows is in p3_preview.js (29.3: a calm stance with one small gesture, no longer a looped Ultimate). */
+   p3_preview.js handles on-screen desktop idle poses. Pointing or focusing may promote a hero already waiting in its card. */
 (function () {
   const SEL = "#vheroes .vhcard, #hbody .hcard, #hbody .as2-card", fine = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches), calm = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   let cur = null, art = null, why = "";
   const off = () => { if (art) hero3DOff(art); cur = art = null; why = ""; };
-  const on = (card, w) => { if (card === cur) return; off(); if (!card || card.hidden) return; const a = card.querySelector(".hart[data-hid]"); if (!a || (a._h3 && w !== "see")) return; cur = card; art = a; why = w; hero3D(a, a.dataset.hid); };
+  const on = (card, w) => { if (card === cur) return; off(); if (!card || card.hidden) return; const a = card.querySelector(".hart[data-hid]"); if (!a || (a._h3 && !a._h3.grid && w !== "see")) return; cur = card; art = a; why = w; hero3D(a, a.dataset.hid); };
   if (fine) document.addEventListener("mouseover", e => { const c = e.target.closest && e.target.closest(SEL); if (c && c.matches(".hcard")) { if (cur && cur !== c) off(); return; } if (c) on(c, "mouse"); else if (why === "mouse") off(); });
   document.addEventListener("focusin", e => { const c = e.target.closest && e.target.closest(SEL); if (c && c.matches(":focus-visible, .padfocus")) on(c, "focus"); else if (why === "focus") off(); });
   // phones and tablets: when the page stands still, the card nearest the middle comes alive
@@ -20086,12 +20094,12 @@ function aPop(i, text, cls, o) {
 /* 29.6 hot fix, the owner's decision: the words of a fight (BLOCKED, SWEPT AWAY, TOO FAR ...) no longer stand above the heroes. Each side has a running list below its panel: yours on
    the left under Menu and AUTO, the opponent's on the right. The newest line is on top; a line stays a good second and fades. Above a hero there is only the floating number and the "!" of
    a coming attack. In a lesson the list would lie behind the lesson card, so there the words stay where they were. */
-const FI_LOG = () => !$("arena").classList.contains("tlon"), FI_ROWS = 5, FI_STAY = 1.9;
+const FI_LOG = () => !$("arena").classList.contains("tlon"), FI_ROWS = 4, FI_STAY = 1.9;
 function fiLogBox(s) { let e = $("fi2log" + s); if (!e) { e = document.createElement("div"); e.id = "fi2log" + s; e.className = "fi2-log s" + s; e.setAttribute("aria-hidden", "true"); $("arena").appendChild(e); } return e; }
 function fiLog(run, s, f, lk) {
   if (!FI_LOG()) { const e = $("fi2log" + s); if (e && e.firstChild) e.textContent = ""; return; } const L = fiLogBox(s), now = fightNow(run), put = (o, cls, html) => {
     let r = o._row; if (!r) { r = o._row = document.createElement("div"); r.className = "fi2-row " + cls; L.prepend(r); while (L.children.length > FI_ROWS) L.lastChild.remove(); } if (r._h !== html) { r._h = html; r.innerHTML = html; r._u = now + FI_STAY; } };
-  if (f && (f.v || f.tags.length)) put(f, f.cls || "", "<span>" + esc((f.tags.length ? f.tags : ["Hit"]).join(" \u00b7 ")) + "</span>" + (f.v ? "<b>" + f.v + (f.ad > 1 ? "<i>\u25B2</i>" : f.ad < 1 ? "<i>\u25BC</i>" : "") + "</b>" : ""));
+  if (f && f.tags.length) put(f, f.cls || "", "<span>" + f.tags.map(esc).join("</span><span>") + "</span>");      // only words: the hits themselves are the numbers above the heroes (the owner's decision)
   const W = run.lkRow || (run.lkRow = {}); if (s === 0) { if (lk) put(W, "lock", "<span>" + esc(lk) + "</span>"); else if (W._row) run.lkRow = {}; }
 }
 function fiLogTick(run) { const now = fightNow(run); for (const s of [0, 1]) { const L = $("fi2log" + s); if (L) for (const r of [...L.children]) { const q = r._u - now; if (q <= 0) { r.remove(); continue; } const o = Math.min(1, q / .6).toFixed(2); if (r._o !== o) { r._o = o; r.style.opacity = o; } } } }
@@ -20647,7 +20655,7 @@ const SHOW_LINES = {
   "pudge-puff": {"low": 0.018, "lean": 0.07, "hip": 0.012, "side": -0.06, "feet": {"Left": [0.02, 0.035, 0.42], "Right": [-0.015, 0.035, 0.46]}, "hand": {"Right": "raw", "Left": "raw"}, "Right": [[0.25, 0.12, 0.961], [0.35, 0.72, 0.6], [-0.408, 0.408, -0.816], null], "Left": [[-0.252, -0.684, 0.684], [-0.051, -0.861, 0.506], [0.976, 0.098, 0.195], null], "go": {"twist": 0.06, "nod": 0.04, "Right": [[0.25, 0.12, 0.961], [0.359, 0.763, 0.538], [-0.408, 0.408, -0.816], null], "Left": [[-0.252, -0.684, 0.684], [-0.001, -0.822, 0.569], [0.976, 0.098, 0.195], null]}},
   "barnacle-bud": {"low": 0.006, "lean": 0.1, "nod": -0.1, "feet": {"Left": [0, -0.012, 0.28], "Right": [0.01, -0.012, 0.34]}, "wep": {"Right": [[-0.05, 1, 0], [0, 0, 1]]}, "stand": [0.3, 0], "size": 1.12, "hand": {}, "hold": {"Right": {"u": 0.8804, "x": 0.0556, "z": -0.0013, "r": 0.0131, "ax": [0.375, -0.927, 0], "flip": 1, "el": [-0.4, -0.2, 1]}, "Left": {"u": 0.8804, "x": -0.0552, "z": -0.0008, "r": 0.0126, "ax": [0.375, 0.927, 0], "el": [-0.4, -0.2, 1]}}, "go": {"twist": 0.06, "nod": 0.04}},
   "mara-mopwater": {"low": 0, "twist": 0.05, "tilt": -0.055, "hip": -0.024, "side": 0.05, "cock": 0.06, "feet": {"Right": [-0.01, -0.03, 0.2], "Left": [0.05, 0, 0.5]}, "wep": {"Right": [[0.66, -0.68, -0.3], [0, 0.2, 1]]}, "thin": [0.5, 0.82, 0.86], "hand": {"Left": 0.45}, "hold": {"Right": {"u": 0.66, "x": 0.0017, "z": -0.0011, "r": 0.0108, "flip": 1}}, "Right": [[0.136, -0.912, 0.388], [0.626, 0.751, 0.209]], "Left": [[-0.406, -0.464, 0.787], [0.528, -0.57, -0.63], [0.588, 0.784, -0.201], null, [0.761, -0.62, -0.192]], "go": {"twist": 0.11, "nod": 0.04}},
-  "wobble-wally": {"low": 0.006, "lean": -0.03, "tilt": 0.055, "hip": 0.024, "side": -0.05, "cock": 0.08, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Right": 0.3, "Left": 0.4}, "Right": [[0.657, -0.753, -0.032], [0.736, -0.593, -0.328], [-0.023, 0.992, -0.124], null, [0.129, -0.12, -0.984]], "Left": [[-0.096, -0.896, 0.434], [0.28, -0.951, 0.13], [0.928, 0.309, -0.206], null, [0.362, -0.932, 0]], "go": {"twist": 0.06, "nod": 0.04, "Left": [[-0.096, -0.896, 0.434], [0.369, -0.918, 0.145], [0.928, 0.309, -0.206], null, [0.362, -0.932, 0]]}},
+  "wobble-wally": {"low": 0.006, "lean": -0.03, "tilt": 0.055, "hip": 0.024, "side": -0.05, "cock": 0.08, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Right": 4.48, "Left": 4.47}, "Right": [[0.24, -0.8, 0.49], [0.81, 0.55, -0.25], [-0.42, 0.86, -0.18], null, [0.81, 0.55, -0.25]], "Left": [[0.26, -0.8, 0.49], [0.85, 0.52, -0.32], [-0.38, 0.9, -0.12], null, [0.85, 0.52, -0.32]], "go": {"twist": 0.08, "nod": 0.035, "Right": [[0.3, -0.77, 0.43], [0.79, 0.64, -0.28], [-0.58, 0.83, -0.17], null, [0.79, 0.64, -0.28]]}},
   "skillet-sid": {"low": 0, "lean": -0.04, "twist": 0.08, "tilt": 0.055, "hip": 0.024, "side": -0.05, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "wep": {"Right": [[-0.301, -0.201, -0.932], [0.597, -0.802, -0.02]]}, "hand": {"Left": 0.3}, "hold": {"Right": {"u": 0.8, "x": 0.0001, "z": 0.0062, "r": 0.0148, "flip": 1}}, "Right": [[0.292, -0.897, 0.331], [0.555, 0.323, 0.767]], "Left": [[-0.396, -0.346, 0.851], [0.686, -0.611, -0.395], [0.549, 0.732, -0.404], null, [0.56, -0.681, -0.473]], "go": {"twist": 0.14, "nod": 0.04}},
   "bosun-winston": {"low": 0, "twist": -0.05, "tilt": 0.055, "hip": 0.024, "side": -0.05, "cock": -0.05, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Left": 0.3}, "Right": [[0.097, -0.89, 0.445], [0.507, 0.79, 0.345], [-0.856, 0.413, 0.311], -11], "Left": [[-0.467, -0.232, 0.853], [0.666, -0.172, -0.726], [0.242, 0.322, -0.915], null, [0.205, -0.939, -0.277]], "go": {"twist": 0.01, "nod": 0.04, "Right": [[0.097, -0.89, 0.445], [0.493, 0.815, 0.305], [-0.856, 0.413, 0.311], -11]}},
   "quartermaster-bruce": {"low": 0, "twist": -0.12, "tilt": 0.055, "hip": 0.024, "side": -0.05, "head": 0.05, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Right": 4.2, "Left": 4.2}, "Right": [[-0.334, -0.688, 0.645], [0.564, -0.625, -0.539], [0.58, 0.772, 0.259], null, [0.732, -0.354, -0.583]], "Left": [[-0.422, -0.366, 0.83], [0.294, -0.714, -0.635], [0.567, 0.807, 0.167], null, [0.802, -0.494, -0.336]], "go": {"twist": -0.06, "nod": 0.04}},
@@ -20666,7 +20674,7 @@ const SHOW_LINES = {
   "halden-spout": {"low": 0.02, "twist": -0.12, "tilt": -0.02, "hip": -0.01, "side": 0.06, "feet": {"Left": [0.075, -0.01, 0.12], "Right": [-0.055, 0.01, 0.6]}, "wep": {"Right": [[0.02, 0.98, 0.2], [-0.34, 0, 0.94]]}, "thin": [0.12, 0.5, 0.62], "hand": {"Left": 4.2}, "hold": {"Right": {"u": 0.26, "x": 0.0001, "z": 0.0002, "r": 0.0174}}, "Right": [[0.198, -0.913, 0.357], [0.623, 0.704, 0.342]], "Left": [[-0.1, -0.86, 0.5], [0.302, -0.905, 0.302], [0.928, 0.309, -0.206], null, [0.354, -0.93, 0.101]], "go": {"twist": -0.06, "nod": 0.04, "Left": [[-0.1, -0.86, 0.5], [0.39, -0.858, 0.334], [0.928, 0.309, -0.206], null, [0.354, -0.93, 0.101]]}},
   "sabine-sounding": {"low": 0.018, "twist": -0.12, "tilt": -0.02, "hip": -0.01, "side": 0.03, "feet": {"Left": [0.075, -0.01, 0.12], "Right": [-0.055, 0.01, 0.6]}, "wep": {"Right": [[0.5, -0.66, 0.56], [0, 0.6, 0.8]]}, "hand": {"Left": 0.45}, "hold": {"Right": {"u": 0.3, "x": 0.0046, "z": 0.0001, "r": 0.0108, "flip": 1}}, "Right": [[-0.243, -0.782, 0.574], [0.89, -0.271, 0.367]], "Left": [[-0.367, -0.431, 0.824], [0.629, -0.611, -0.481], [0.361, 0.481, -0.799], null, [0.221, -0.876, -0.428]], "go": {"twist": -0.06, "nod": 0.04}},
   "velra-volt": {"low": 0, "twist": 0.05, "tilt": -0.055, "hip": -0.024, "side": 0.05, "nod": 0.03, "cock": -0.08, "feet": {"Right": [-0.01, -0.03, 0.2], "Left": [0.05, 0, 0.5]}, "hand": {"Right": 1, "Left": 1.1}, "Right": [[0.3, -0.55, 0.78], [0.299, 0.857, 0.419], [-0.729, 0.677, 0.104], null, [0.451, 0.35, 0.821]], "Left": [[-0.121, -0.888, 0.444], [0.401, -0.803, 0.441], [0.843, 0.527, -0.105], null, [0.527, -0.738, 0.422]], "go": {"twist": 0.11, "nod": 0.04, "Right": [[0.3, -0.55, 0.78], [0.31, 0.875, 0.372], [-0.729, 0.677, 0.104], null, [0.451, 0.35, 0.821]], "Left": [[-0.121, -0.888, 0.444], [0.489, -0.73, 0.478], [0.843, 0.527, -0.105], null, [0.527, -0.738, 0.422]]}},
-  "raska-frostfin": {"low": 0.018, "lean": 0.03, "twist": -0.1, "tilt": -0.02, "hip": -0.01, "side": 0.03, "feet": {"Left": [0.075, -0.01, 0.12], "Right": [-0.055, 0.01, 0.6]}, "wep": {"Right": [[0.35, -0.62, 0.7], [0.3, 0.3, 0.9]]}, "thin": [0.06, 0.36, 0.68], "hand": {"Left": 4.2}, "hold": {"Right": {"u": 0.24, "x": 0.0002, "z": -0.0004, "r": 0.014, "flip": 1}}, "Right": [[-0.296, -0.869, 0.395], [0.958, -0.202, 0.202]], "Left": [[0.686, -0.708, 0.168], [0.356, 0.115, -0.928], [0.064, 0.948, 0.313], null, [-0.16, 0.319, -0.934]], "go": {"twist": -0.04, "nod": 0.04}},
+  "raska-frostfin": {"low": 0.018, "lean": 0.03, "twist": -0.1, "tilt": -0.02, "hip": -0.01, "side": 0.03, "feet": {"Left": [0.075, -0.01, 0.12], "Right": [-0.055, 0.01, 0.6]}, "wep": {"Right": [[0.17, 0.98, 0.22], [0.56, 0.05, 0.78]]}, "thin": [0.06, 0.36, 0.68], "hand": {"Left": 4.2}, "hold": {"Right": {"u": 0.294, "x": 0.0002, "z": -0.0004, "r": 0.014}}, "Right": [[-0.19, -0.88, 0.43], [0.9, -0.29, 0.34]], "Left": [[-0.18, -0.91, 0.38], [0.51, -0.82, 0.07], [0.74, 0.51, -0.26], null, [0.51, -0.82, 0.07]], "go": {"twist": -0.035, "nod": 0.04, "wep": {"Right": [[0.12, 0.98, 0.26], [0.46, 0.08, 0.83]]}}, "fix": {"Right": {"s": 0.34, "lean": 5, "fl": 1.3, "slim": 0.81, "fan": 0.25, "ts": 1.14}}},
   "captain-bracknell": {"low": 0.004, "nod": -0.05, "feet": {"Left": [0, -0.03, 0.35], "Right": [0.02, -0.03, 0.4]}, "wep": {"Right": [[0, 1, 0.03], [-0.34, 0, 0.94]]}, "stand": [0.07, 0.24], "size": 1.2, "hand": {"Left": 0.7}, "hold": {"Right": {"u": 0.781, "x": -0.284, "z": 0, "r": 0.021, "ax": [-0.707, 0.707, 0], "el": [-0.4, -1, 0.5], "roll": 18, "flip": 1}}, "Left": [[-0.419, -0.857, 0.299], [-0.246, -0.491, -0.836], [-0.212, 0.954, -0.212], null, [-0.206, -0.309, -0.928]], "go": {"twist": 0.06, "nod": 0.04, "Left": [[-0.419, -0.857, 0.299], [-0.21, -0.388, -0.898], [-0.212, 0.954, -0.212], null, [-0.206, -0.309, -0.928]]}, "fix": {"Right": {"s": 0.28, "lean": 5, "fl": 1.57, "slim": 0.76, "fan": 0.29, "ts": 1.02, "slide": -0.06}}, "yaw": 0.14},
   "riff-razorbill": {"low": 0.035, "twist": -0.12, "tilt": -0.02, "hip": -0.01, "side": 0.03, "head": 0.1, "feet": {"Left": [0.075, -0.01, 0.12], "Right": [-0.055, 0.01, 0.6]}, "hand": {"Right": 4.2, "Left": 4.2}, "Right": [[-0.403, -0.748, 0.527], [-0.02, -0.91, 0.415], [0.954, 0.212, -0.212], null, [0.05, -0.952, 0.301]], "Left": [[0.494, -0.81, 0.316], [0.746, 0.02, -0.665], [-0.108, 0.97, 0.216], null, [0.746, 0.02, -0.665]], "go": {"twist": -0.06, "nod": 0.04, "Right": [[-0.403, -0.748, 0.527], [0.034, -0.882, 0.469], [0.954, 0.212, -0.212], null, [0.05, -0.952, 0.301]], "Left": [[0.494, -0.81, 0.316], [0.76, 0.143, -0.635], [-0.108, 0.97, 0.216], null, [0.746, 0.02, -0.665]]}},
   "winston-the-storm-gull": {"low": 0.075, "lean": 0.05, "twist": 0.06, "turn": 0.08, "feet": {"Left": [-0.06, 0.08, 0.7], "Right": [0.09, 0.07, 0.25]}, "hand": {}, "Right": [[0.305, -0.713, 0.631], [0.681, -0.207, 0.702], [-0.071, 0.936, 0.344], -4], "Left": [[-0.298, 0.239, 0.924], [-0.121, 0.989, -0.081], [0.231, -0.051, -0.972], 3], "go": {"twist": 0.14, "nod": 0.04, "Right": [[0.305, -0.713, 0.631], [0.719, -0.076, 0.691], [-0.071, 0.936, 0.344], -4], "Left": [[-0.298, 0.239, 0.924], [-0.063, 0.995, -0.072], [0.231, -0.051, -0.972], 3]}},
@@ -20684,7 +20692,7 @@ const SHOW_LINES = {
   "poseidon-king-of-the-seven-seas": {"low": 0.006, "twist": 0.05, "tilt": 0.02, "hip": 0.01, "side": -0.03, "nod": -0.06, "feet": {"Right": [0.075, -0.01, 0.12], "Left": [-0.055, 0.01, 0.6]}, "wep": {"Right": [[-0.02, 1, 0.03], [0, 0, 1]]}, "stand": [0.07, 0.37], "hand": {"Left": 0.55}, "hold": {"Right": {"u": 0.65, "x": -0.0013, "z": 0.0013, "r": 0.0159, "el": [-0.2, -1, 0.6]}}, "Left": [[0, -0.841, 0.541], [0.501, -0.2, 0.842], [-0.362, 0.776, 0.517], null, [0.552, -0.05, 0.833]], "go": {"twist": 0.11, "nod": 0.04, "Left": [[0, -0.841, 0.541], [0.546, -0.069, 0.835], [-0.362, 0.776, 0.517], null, [0.552, -0.05, 0.833]]}},
   "triton-herald-of-the-deep": {"low": 0.004, "twist": -0.06, "nod": -0.05, "feet": {"Left": [0, -0.045, 0.3], "Right": [0.02, -0.045, 0.35]}, "wep": {"Right": [[0.02, 1, 0.03], [0, 0, 1]]}, "stand": [0.12, 0.22], "hand": {"Left": 4.2}, "hold": {"Right": {"u": 0.55, "x": -0.0071, "z": 0.0002, "r": 0.013, "el": [-0.5, -0.6, 1]}}, "Left": [[0.669, -0.699, 0.254], [0.343, 0.245, -0.907], [0.031, 0.858, 0.512], null, [-0.12, 0.512, -0.851]], "go": {"twist": 0, "nod": 0.04}},
   "amphitrite-empress-of-pearls": {"low": 0, "twist": 0.05, "tilt": 0.055, "hip": 0.024, "side": -0.05, "nod": -0.03, "head": -0.22, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Right": 0.6, "Left": 0.35}, "Right": [[0.299, -0.837, 0.458], [0.597, 0.398, 0.697], [-0.303, 0.808, 0.505], null, [0.675, 0.298, 0.675]], "Left": [[0.716, -0.533, 0.451], [0.417, 0.104, -0.903], [0.094, 0.904, 0.417], null, [-0.061, 0.424, -0.904]], "go": {"twist": 0.11, "nod": 0.04, "Right": [[0.299, -0.837, 0.458], [0.595, 0.485, 0.641], [-0.303, 0.808, 0.505], null, [0.675, 0.298, 0.675]]}},
-  "oceanus-the-world-current": {"low": 0, "tilt": 0.055, "hip": 0.024, "side": -0.05, "nod": 0.05, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Right": 0.6, "Left": 4.2}, "Right": [[0.412, -0.899, 0.148], [0.589, 0.322, -0.741], [-0.118, 0.794, 0.596], null, [0.257, 0.604, -0.755]], "Left": [[-0.137, -0.622, 0.771], [0.596, -0.408, -0.691], [0.411, 0.776, -0.479], null, [0.644, -0.619, -0.45]], "go": {"twist": 0.06, "nod": 0.04}},
+  "oceanus-the-world-current": {"low": 0, "tilt": 0.055, "hip": 0.024, "side": -0.05, "nod": 0.05, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Right": 4.95, "Left": 4.9}, "Right": [[-0.19, -0.91, 0.47], [0.64, -0.74, -0.023], [0.19, 0.24, -0.86], null, [0.64, -0.74, -0.023]], "Left": [[-0.24, -0.93, 0.34], [0.51, -0.82, -0.1], [0.36, 0.24, -0.85], null, [0.51, -0.82, -0.1]], "go": {"twist": 0.12, "nod": 0.035, "Right": [[-0.09, -0.89, 0.49], [0.82, -0.62, -0.15], [0.17, 0.27, -0.88], null, [0.82, -0.62, -0.15]]}, "fix": {"Right": {"s": 0.46, "lean": 9, "slim": 1.13, "tt": 0.29}, "Left": {"s": 0.46, "lean": 9, "slim": 1.13, "tt": 0.29}}},
   "kraken-the-fleetbreaker": {"low": 0.05, "lean": 0.05, "feet": {"Left": [0.02, 0.07, 0.5], "Right": [-0.03, 0.07, 0.5]}, "hand": {"Right": "raw", "Left": "raw"}, "Right": [[0.1, -0.5, 0.86], [0.607, -0.202, 0.769], [-0.496, 0.868, 0], null, [0.684, 0.57, 0.456]], "Left": [[0.05, 0.221, 0.974], [0.2, 0.959, 0.2], [-0.404, 0.101, -0.909], null, [0.202, 0.958, -0.202]], "go": {"twist": 0.06, "nod": 0.04, "Right": [[0.1, -0.5, 0.86], [0.648, -0.071, 0.758], [-0.496, 0.868, 0], null, [0.684, 0.57, 0.456]], "Left": [[0.05, 0.221, 0.974], [0.22, 0.959, 0.176], [-0.404, 0.101, -0.909], null, [0.202, 0.958, -0.202]]}},
   "leviathan-the-living-horizon": {"low": 0.045, "lean": 0.08, "twist": -0.1, "tilt": -0.02, "hip": -0.01, "side": 0.03, "cock": -0.05, "feet": {"Left": [0.075, -0.01, 0.12], "Right": [-0.055, 0.01, 0.6]}, "hand": {"Right": 1.5, "Left": 1.3}, "Right": [[-0.277, -0.851, 0.445], [0.1, -0.931, 0.35], [0.954, 0.212, -0.212], null, [0.361, -0.927, 0.103]], "Left": [[0.495, -0.614, 0.614], [0.4, 0.78, 0.48], [-0.648, 0.399, 0.648], null, [0.614, 0.781, 0.112]], "go": {"twist": -0.04, "nod": 0.04, "Right": [[-0.277, -0.851, 0.445], [0.169, -0.903, 0.395], [0.954, 0.212, -0.212], null, [0.361, -0.927, 0.103]], "Left": [[0.495, -0.614, 0.614], [0.401, 0.81, 0.427], [-0.648, 0.399, 0.648], null, [0.614, 0.781, 0.112]]}},
   "solvyr-the-sunbreaker": {"low": 0, "tilt": 0.055, "hip": 0.012, "side": -0.05, "nod": -0.1, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Right": 4.2, "Left": 4.2}, "Right": [[0.12, 0.661, 0.741], [0.081, 0.993, -0.081], [-0.404, 0.101, -0.909], null, [0.08, 0.997, 0]], "Left": [[-0.12, -0.741, 0.661], [0.153, -0.858, 0.49], [0.954, 0.212, -0.212], null, [0.153, -0.921, 0.358]], "go": {"twist": 0.06, "nod": 0.04, "Right": [[0.12, 0.661, 0.741], [0.116, 0.991, -0.071], [-0.404, 0.101, -0.909], null, [0.08, 0.997, 0]], "Left": [[-0.12, -0.741, 0.661], [0.225, -0.808, 0.544], [0.954, 0.212, -0.212], null, [0.153, -0.921, 0.358]]}},
@@ -20698,7 +20706,7 @@ const SHOW_POSE = (() => { const arm = q => { if (!q) return q; const o = [q[0],
   for (const id in SHOW_LINES) { const p = two(SHOW_LINES[id]); if (p.go) two(p.go); } return SHOW_LINES; })();
 
 /* ================= UPDATE 29.3: the preview of a hero (cards and hero windows, never a fight) =================
-   Pointing at a card used to loop a whole Ultimate in a small box: heroes folded over, swords vanished, tridents left the card. Now a hero stands the way that fighter
+   Pointing at a desktop card or opening a hero plays the Ultimate once, with the same framing as a tapped move. Between moves each hero stands the way that fighter
    would stand: breathing, shifting the weight over planted feet, looking about, and once every ten seconds one small gesture with the weapon.
    How each weapon is held is written down here, one recipe per way of holding. Directions are [forward, up, outward from the body].
      Right / Left: [upper arm, forearm, (fingers)]     wep: [where the top of the weapon points, where its edge (or face) looks]     feet: [forward, outward, toes out]
@@ -20764,32 +20772,157 @@ function showGuard(a, f, k, low) {
     if (g > 1) k *= g; else if (!(over > 0)) break; }
   return [k, low];
 }
+// Desktop only. The same poses as the full preview, sharing the existing renderer.
+// One waiting hero draws per frame, round robin. The active move gets normal frame rate.
+// Let a scrolling list settle before fetching models, one at a time, up to the desktop cache budget.
+const SHOW_DESK = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
+const SHOW_GRID = "#hbody .hcard, #hbody .as2-card, #vheroes .vhcard";
+const showVisible = new Set();
+// A refreshed roster replaces the button underneath the mouse and fires mouseover again.
+// Remember the logical card until the pointer really moves away, without retaining its DOM.
+let showOver = "";
+function showKey(c) {
+  const art = c && c.querySelector(".hart[data-hid]");
+  return art ? (c.dataset.uh || "") + "/" + art.dataset.hid : "";
+}
+if (SHOW_DESK) {
+  document.addEventListener("pointermove", e => {
+    if (showOver && e.target.closest && showKey(e.target.closest(SHOW_GRID)) !== showOver) showOver = "";
+  }, {passive: true});
+  document.addEventListener("pointerleave", () => { showOver = ""; });
+}
+if (SHOW_DESK && window.IntersectionObserver && !(navigator.connection && navigator.connection.saveData)) {
+  const all = new Set();
+  let frame = 0, next = 0, check = 0, loading = false, blocked = false;
+  function drop(el) { showVisible.delete(el); if (el._h3 && el._h3.grid) hero3DOff(el, true); }
+  function wake() { if (!frame && showVisible.size && !document.hidden) frame = requestAnimationFrame(tick); }
+  function tick(now) {
+    frame = 0;
+    if (document.hidden || !showVisible.size) return;
+    if (now >= check) {
+      check = now + 120;
+      blocked = !!document.querySelector(".hdwrap, .modal.open, .askwrap.open, .t2-cover, .arena.open");
+    }
+    if (blocked || ARENA_ON || (typeof V9Q !== "undefined" && V9Q.on)) {
+      for (const el of showVisible) if (el._h3 && el._h3.grid) hero3DOff(el, true);
+      setTimeout(wake, 160);
+      return;
+    }
+    let waiting = null, candidate = null, count = 0, active = false;
+    for (const el of showVisible) {
+      const h = el._h3;
+      if (!h) { if (!candidate && !el._noIdle && now >= el._readyAt) candidate = el; continue; }
+      if (!h.grid) continue;
+      count++;
+      if (h.active) active = true;
+      if (h.v && !h.active && !waiting && now - h.last >= 80) waiting = el;
+    }
+    if (active) { wake(); return; } // reserve the renderer and download budget for the Ultimate
+    if (waiting) {
+      showVisible.delete(waiting); showVisible.add(waiting);
+      waiting._h3.v.manual = false; // re-parked by its own onFrame
+    }
+    if (candidate && count < 12 && !loading && now >= next) {
+      next = now + 160;
+      const task = hero3D(candidate, candidate.dataset.hid, { idle: true });
+      if (task) { loading = true; task.finally(() => { loading = false; }); }
+      else candidate._noIdle = true;
+    }
+    wake();
+  }
+  const io = new IntersectionObserver(entries => {
+    for (const {target: el, isIntersecting, intersectionRatio} of entries) {
+      if (isIntersecting && intersectionRatio > 0 && all.has(el)) {
+        el._readyAt = performance.now() + 200; showVisible.add(el);
+      } else drop(el);
+    }
+    wake();
+  }, {threshold: [0, .01]});
+  function scan() {
+    for (const el of all) if (!el.isConnected) { io.unobserve(el); all.delete(el); drop(el); }
+    for (const el of document.querySelectorAll(":is(" + SHOW_GRID + ") .hart[data-hid]")) {
+      if (!all.has(el)) { all.add(el); io.observe(el); }
+    }
+  }
+  const mo = new MutationObserver(changes => {
+    if (changes.some(r => [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 &&
+      (n.matches(".hart[data-hid]") || n.querySelector(".hart[data-hid]"))))) scan();
+  });
+  for (const root of [$("hbody"), $("result")]) if (root) mo.observe(root, {childList: true, subtree: true});
+  document.addEventListener("visibilitychange", wake);
+  scan();
+}
 /* the one way a hero is shown in 3D outside a fight (this replaces the older one in fight.js). o.card: a hero window, tap to see the moves */
 hero3D = function (el, id, o) {
-  o = o || {}; if (!el || !id || el._h3 || !H3D.ok()) return; const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); if (calm && !o.card) return;      // less motion asked for: the picture stays a picture
-  const me = el._h3 = { want: true }, gone = () => !el.isConnected || el._h3 !== me, g = WEAPON_GRIP[id];
-  Promise.all([H3D.load(id), g ? H3D.loadWeapon(g.file || id).catch(() => null) : null]).then(([A, W]) => {
+  o = o || {}; if (!el || !id || !H3D.ok()) return; const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); if (calm && !SHOW_DESK && !o.card) return;      // 29.6, the owner's decision: on a computer the heroes always breathe and play their Ultimate when you point at them (his own PC has Windows animations off)
+  const grid = SHOW_DESK && !o.card && !!el.closest(SHOW_GRID);
+  const start = SHOW_DESK && !o.idle && (grid || o.card && !!el.closest(".hdtop, .as2-look"));
+  if (start && grid && el.closest(SHOW_GRID).matches(":hover")) {
+    const key = showKey(el.closest(SHOW_GRID));
+    if (showOver === key) return;
+    showOver = key;
+  }
+  if (el._h3) {
+    if (start && el._h3.grid) {
+      if (el._h3.play) el._h3.play("ultimate");
+      else el._h3.start = true;
+    }
+    return;
+  }
+  const me = el._h3 = { want: true, grid, start, last: -Infinity }, gone = () => !el.isConnected || el._h3 !== me, g = WEAPON_GRIP[id];
+  return Promise.all([H3D.load(id), g ? H3D.loadWeapon(g.file || id).catch(() => null) : null]).then(([A, W]) => {
     if (gone()) { if (el._h3 === me) el._h3 = null; return; } el.querySelectorAll(".p3c").forEach(c => c.remove());
     const c = document.createElement("canvas"); c.className = "h3c p3c"; c.setAttribute("aria-hidden", "true"); el.appendChild(c);
-    const ext = SHOW_EXT[id] || [], P = showRecipe(id), same = SHOW_STILL.has(id), k0 = same ? stillK(id) : 1; let f = showFrame(el), k = k0, low = same ? ext[3] : Math.max(ext[3] || 0, 1000), t = 0, mv = 0, on = false; const v = H3D.view(c, showCam(f, f.W, f.H, k, low)); if (!v) { c.remove(); el._h3 = null; return; }
+    const ext = SHOW_EXT[id] || [], P = showRecipe(id), same = SHOW_STILL.has(id), k0 = same ? stillK(id) : 1; let f = showFrame(el), k = k0, low = same ? ext[3] : Math.max(ext[3] || 0, 1000), t = 0, mv = 0, on = false; const v = H3D.view(c, showCam(f, f.W, f.H, k, low)); if (!v) { c.remove(); el._h3 = null; el._noIdle = true; return; }
     const a = v.add(A, { yaw: .35 + (P.yaw || 0), shadow: .3 }); if (W) H3D.attach(a, W, g);
     me.v = v; me.a = a; me.c = c;
     if (same) H3D.show(a, P, true); else { H3D.step(a, .9); H3D.show(a, P, false); }
-    v.fail = () => hero3DOff(el);
-    v.onFrame = d0 => { const dt = Math.max(0, d0);
+    v.fail = () => { el._noIdle = true; hero3DOff(el, true); };
+    v.onFrame = d0 => {
+      let dt = Math.max(0, d0);
+      if (grid && showVisible.has(el) && !mv && !a.bl) {
+        const now = performance.now();
+        if (Number.isFinite(me.last)) dt = Math.min(.4, (now - me.last) / 1000);
+        me.last = now; v.manual = true; me.active = false;
+      }
       if (f.W !== c.clientWidth || f.H !== c.clientHeight) f = showFrame(el);
       if (a.show) { const w = a.show.w += (mv ? -dt / .3 : dt / .6); if (w >= 1) a.show.w = 1; else if (w <= 0 && mv) H3D.showEnd(a); }
-      if (a.show && !calm) H3D.showAt(a, t += dt);
+      if (a.show && (!calm || SHOW_DESK)) H3D.showAt(a, t += dt);
       const want = Math.max(k0, mv ? showFit(f, ext.slice(4)) * 1.03 : showFit(f, ext)); k += (want - k) * (1 - Math.exp(-dt * (want > k ? 26 : 4))); { const l = mv ? ext[7] : ext[3]; if (l) low += (l - low) * (1 - Math.exp(-dt * (l > low ? 26 : 4))); } if (mv || t < 1.2 && !same || a.bl) [k, low] = showGuard(a, f, k, low); v.cam = showCam(f, f.W, f.H, k, low);
       if (!on) { on = true; el.classList.add("has3d"); }
     };
-    if (o.card) { const seq = ["ultimate", "attack", "attack2", "block"].concat(typeof WIN_STAND !== "undefined" && WIN_STAND.includes(id) ? [] : ["victory"]); let n = 0;
+    me.play = name => {
+      if (gone() || !A.clips[name] && name !== "block") return;
+      me.active = true; v.manual = false; me.last = -Infinity;
+      const my = ++mv, bl = { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: .3 };
+      H3D.play(a, name, { max: name === "victory" ? 0 : 1.8, blend: .3, onEnd: () => {
+        if (my === mv && !gone()) { mv = 0; t = 5; H3D.show(a, P, false); }
+      } });
+      a.bl = bl;
+    };
+    if (o.card) {
+      const seq = ["ultimate", "attack", "attack2", "block"].concat(typeof WIN_STAND !== "undefined" && WIN_STAND.includes(id) ? [] : ["victory"]);
+      let n = me.start ? 1 : 0;
       el.classList.add("tap3d"); el.title = "Tap to see their moves";
-      el.onclick = () => { if (el._h3 !== me) return; const name = seq[n++ % seq.length], bl = { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: .3 }; mv++; const my = mv; H3D.play(a, name, { max: name === "victory" ? 0 : 1.8, blend: .3, onEnd: () => { if (my === mv && el._h3 === me) { mv = 0; t = 5; H3D.show(a, P, false); } } }); a.bl = bl; }; }
-  }).catch(() => { if (el._h3 === me) el._h3 = null; });
+      el.onclick = () => me.play(seq[n++ % seq.length]);
+    }
+    if (me.start) { H3D.step(a, 0); me.play("ultimate"); }
+    else if (grid) { t = (performance.now() / 1000 + id.length * .67) % 10; v.manual = true; }
+  }).catch(() => { if (el._h3 === me) { el._noIdle = true; hero3DOff(el, true); } });
 };
-// leaving: the 3D is thrown away at once, its last picture fades into the card's own
-hero3DOff = function (el) { if (!el || !el._h3) return; const h = el._h3; el._h3 = null; if (h.v) h.v.destroy(); el.classList.remove("has3d", "tap3d"); if (h.c) { h.c.classList.add("p3out"); setTimeout(() => h.c.remove(), 220); } };
+hero3DOff = function (el, release) {
+  if (!el || !el._h3) return;
+  const h = el._h3;
+  if (!release && h.grid && showVisible.has(el)) {
+    h.start = false;
+    if (h.active && h.a) { hero3DOff(el, true); el._readyAt = performance.now() + 220; }
+    return;
+  }
+  el._h3 = null;
+  if (h.v) h.v.destroy();
+  el.classList.remove("has3d", "tap3d");
+  if (h.c) { h.c.classList.add("p3out"); setTimeout(() => h.c.remove(), 220); }
+};
 
 /* Update 29.6. Only hero resolution adapts. Footprints and effects remain at
    most 2x and scenery playback belongs to the stage. Keep combat timing intact. */
@@ -22039,20 +22172,27 @@ const BFEET = (() => {
      The steps come from the way the drawn hero really covers on the ground, never from a stick or a clock: a foot is set down, stays exactly there while the body passes over it, and is lifted when the hip has
      gone far enough. Slow = small slow steps, fast = long ones. Forwards, backwards, behind the shield, at a wall: the same rule. The rest of the body (arms, back) plays its own walk at the pace of the feet. ---------- */
   function pace(a, dt) {                                   // how fast the drawn hero moves over the ground (stage units a second), without the lunge of a strike, which has its own steps
-    const o = a.motion3 && a.motion3.offset || 0, x = a.x - o, F = a.ftp || (a.ftp = { w: 0, f: [{}, {}], last: null }); if (F.px == null || dt <= 0) { if (F.px == null) F.px = x; return F.v || 0; } let v = (x - F.px) / dt; F.px = x; F.mv0 = x; if (Math.abs(v) > 9) v = F.v || 0; F.v = (F.v || 0) + (v - (F.v || 0)) * (1 - Math.exp(-dt * (Math.abs(v) < Math.abs(F.v || 0) ? 26 : 20))); 
+    const o = a.motion3 && a.motion3.offset || 0, x = a.x - o, F = a.ftp || (a.ftp = { w: 0, f: [{}, {}], last: null }); if (F.px == null || dt <= 0) { if (F.px == null) F.px = x; return F.v || 0; } let v = (x - F.px) / dt; F.px = x; F.mv0 = x; F.travel = Math.abs(v) > .012 || !!(a.mv && v * a.mv > 0); if (Math.abs(v) > 9) v = F.v || 0; F.v = (F.v || 0) + (v - (F.v || 0)) * (1 - Math.exp(-dt * (Math.abs(v) < Math.abs(F.v || 0) ? 26 : 20))); 
     F.fine = typeof ARENA !== "undefined" && ARENA && ARENA.act && a === ARENA.act[0] && a.mv * v > 0 && ARENA.axL * v > 0 && (a.name === "walk" || a.name === "block") ? (F.fine || 0) + dt : 0;       // (ChatGPT: real travel in the direction of the stick)
     if (!F.fine && Math.abs(F.v) < .004) F.v = 0; return F.v; }
-  const moving = (a, G) => Math.abs((a.ftp && a.ftp.v) || 0) > (a.ftp && a.ftp.fine >= .05 ? 1e-6 : a.ftp && a.ftp.going ? .010 : .018);       // (every real movement counts: small slow steps, never a hero who is pushed along)
+  const moving = (a, G) => Math.abs((a.ftp && a.ftp.v) || 0) > (a.ftp && a.ftp.fine >= .05 ? 1e-6 : a.ftp && !a.ftp.travel ? .47 : a.ftp && a.ftp.going ? .010 : .018);       // (every real movement counts: small slow steps, never a hero who is pushed along)
   function tread(a, K, G, dt, want) {
-    const F = a.ftp, u = a.A.scale * a.size, LG = G.S[0].l1 + G.S[0].l2, W = LG * u, V = F.v, d = Math.sign(V) || 1, sp = Math.abs(V) / W, str = (clamp(1.3 * Math.pow(Math.max(sp, .02), .56), .34, 1.67) + clamp((sp - 2.2) * .32, 0, 1.1)) * W, duty = Math.max(clamp(.92 * W / str, .34, .64), 1 - .36 * Math.abs(V) / str), f = F.f, off = -.07 * W * (Math.sin(a.yaw) >= 0 ? 1 : -1), hx = a.x + off, tr = duty * str / 2;
+    const F = a.ftp, u = a.A.scale * a.size, LG = G.S[0].l1 + G.S[0].l2, W = LG * u, V = F.v, d = Math.sign(V) || 1, sp = Math.abs(V) / W;
+    // Quick combat steps. Limit the time a foot can hang in the air at low
+    // speed and the distance between successive plants at a full run.
+    const str = clamp(1.01 * Math.pow(Math.max(sp, .02), .55), .30, 2.42) * W;
+    const duty = Math.max(clamp(.78 * W / str, .35, .62), 1 - .33 * Math.abs(V) / str);
+    const f = F.f, off = -.07 * W * (Math.sin(a.yaw) >= 0 ? 1 : -1), hx = a.x + off, tr = duty * str / 2;
     if (!F.going) { F.going = true; const b = [0, 1].map(i => (f[i].x - hx) * d), k = b[0] < b[1] ? 0 : 1; F.p = duty + (k ? .5 : 0) + Math.min(.13, Math.max(0, Math.abs(a.mv || V) / W - .45) * .12); f.forEach(q => { if (q.t < 1) { q.sw = true; q.k = q.t; q.up = 0; } else q.sw = false; }); }      // the foot that is behind goes first (one that is still in the air goes on)
     // each foot in the air has its own progress k (it can never jump, however the speed changes); the common phase only says when the next one is lifted
-    const mvd = Math.abs(V) * dt, Ts = clamp((1 - duty) * str / Math.max(1e-4, Math.abs(V)), .2, .36), fwds = d * (Math.sin(a.yaw) >= 0 ? 1 : -1) > 0; F.p += mvd / str;
+    const mvd = Math.abs(V) * dt, Ts = clamp((1 - duty) * str / Math.max(1e-4, Math.abs(V)), .12, .20), fwds = d * (Math.sin(a.yaw) >= 0 ? 1 : -1) > 0; F.p += mvd / str;
     for (let i = 0; i < 2; i++) { const q = f[i], o = f[1 - i], own = i ? .5 : 0; let rel = F.p - own; rel -= Math.floor(rel); const beh = (hx - q.x) * d;
-      if (!q.sw && (!o.sw || (duty < .5 && o.k > .5)) && (rel >= duty || beh > Math.min(.5 * W, tr * 1.18)) || !q.sw && beh > 0 && (F.drop || 0) > .04 * G.H && (!o.sw || o.k > .5)) { q.sw = true; q.k = 0; q.fx = q.x; q.fz = q.z; q.fy = q.y; if (rel < duty) F.p += duty - rel; }
+      // Finish an airborne stride on braking. A filtered speed tail alone
+      // must not launch the next foot after the body has stopped.
+      if (F.travel && (!q.sw && (!o.sw || (duty < .5 && o.k > .5)) && (rel >= duty || beh > Math.min(.5 * W, tr * 1.18)) || !q.sw && beh > 0 && (F.drop || 0) > .04 * G.H && (!o.sw || o.k > .5))) { q.sw = true; q.k = 0; q.fx = q.x; q.fz = q.z; q.fy = q.y; if (rel < duty) F.p += duty - rel; }
       if (q.sw) { let left = 1; if (!o.sw) { const l = Math.max(.02 * W, tr * 1.1 - (hx - o.x) * d) / Math.max(1e-4, Math.abs(V)); left = clamp((1 - q.k) * Ts / l, 1, 1.8); } q.lf = left = q.k > 0 && q.lf ? q.lf + (left - q.lf) * Math.min(1, dt * 14) : left;                // (starting, or sped up: down before the other leg is stretched)
         q.k = Math.min(1, q.k + dt / Ts * left); const k = q.k, rem = (1 - k) * Ts / left * Math.abs(V), tx = want[i][3] + off + d * (rem + tr), tz = want[i][4], e = sm((k - .1) / .79), dy = Math.atan2(Math.sin(want[i][2] - q.fy), Math.cos(want[i][2] - q.fy));
-        q.x = q.fx + (tx - q.fx) * e; q.z = q.fz + (tz - q.fz) * e; q.y = q.fy + dy * e; q.t = Math.min(.999, k); q.up = (.045 + .038 * Math.min(1, sp / 3)) * Math.pow(Math.sin(Math.PI * Math.pow(k, .87)), .95) * G.H; q.pt = (fwds ? 40 * Math.pow(1 - k, 1.3) * sm(k * 4) - 15 * sm((k - .6) / .3) * (1 - sm((k - .9) / .1) * .6) : 18 * Math.sin(Math.PI * k)) * Math.min(1, .3 + sp / 3);
+        q.x = q.fx + (tx - q.fx) * e; q.z = q.fz + (tz - q.fz) * e; q.y = q.fy + dy * e; q.t = Math.min(.999, k); q.up = (.022 + .041 * Math.min(1, sp / 3)) * Math.pow(Math.sin(Math.PI * Math.pow(k, .87)), .95) * G.H; q.pt = (fwds ? 40 * Math.pow(1 - k, 1.3) * sm(k * 4) - 15 * sm((k - .6) / .3) * (1 - sm((k - .9) / .1) * .6) : 18 * Math.sin(Math.PI * k)) * Math.min(1, .3 + sp / 3);
         if (k >= 1) { q.sw = false; q.t = 1; q.up = 0; q.pt = 0; q.land = true; let e2 = F.p - own; e2 -= Math.floor(e2); if (e2 > .5) F.p += 1 - e2; } }
       else q.t = 1; }
     // the walk of the arms and the back follows the feet
@@ -22070,8 +22210,8 @@ const BFEET = (() => {
     if (!free) {
       const f = F.f, first = F.mode !== "stand"; if (step && !first && !again) tread(a, K, G, dt, want); if (first) { F.mode = "stand"; SIDE.forEach((s, i) => { const p = toS(a, G, K.P[s.ft]), z = qv(K.D[s.ft], Z), h = (K.P[s.ft][1] - G.S[i].fy) / H; Object.assign(f[i], { x: p[0], z: p[1], y: a.yaw + Math.atan2(z[0], z[2]), t: h > .02 ? 0 : 1, T: .12, fx: p[0], fz: p[1], fy: a.yaw + Math.atan2(z[0], z[2]), h0: Math.max(0, h) }); }); F.age = 0; }
       if (step && first && !again) tread(a, K, G, dt, want);
-      if (!step) f.forEach(q => { if (q.sw) { q.sw = false; Object.assign(q, { T: .2, fx: q.x, fz: q.z, fy: q.y, h0: (q.up || 0) / H, t: 0 }); } q.up = 0; q.pt = 0; });        // stopped with a foot in the air: it comes down into the stance
-      if (!again && !step) { F.age += dt; const T = a.turn > 0 && a.turn < 1 ? .09 : strike ? .12 : .22;
+      if (!step) f.forEach(q => { if (q.sw) { q.sw = false; Object.assign(q, { T: .116, fx: q.x, fz: q.z, fy: q.y, h0: (q.up || 0) / H, t: 0 }); } q.up = 0; q.pt = 0; });        // stopped with a foot in the air: it comes down into the stance
+      if (!again && !step) { F.age += dt; const T = a.turn > 0 && a.turn < 1 ? .09 : strike ? .12 : .16;
         const busy = f.some(q => q.t < 1); let pick = -1, top = 0; const e = f.map((q, i) => Math.hypot(q.x - want[i][0], q.z - want[i][1]) / u / H), sep = Math.hypot(f[0].x - f[1].x, f[0].z - f[1].z) / u, dir = (want[0][0] + want[1][0] - f[0].x - f[1].x); let ya = f.map((q, i) => Math.abs(Math.atan2(Math.sin(q.y - want[i][2]), Math.cos(q.y - want[i][2]))));
         for (let i = 0; i < 2; i++) { if (e[i] > 1.1) { Object.assign(f[i], { x: want[i][0], z: want[i][1], y: want[i][2], t: 1 }); continue; } if (f[i].t < 1) continue; const lead = (f[i].x - f[1 - i].x) * dir > 0, rel = Math.hypot(f[i].x - want[0][0] * .5 - want[1][0] * .5, f[i].z - want[0][1] * .5 - want[1][1] * .5) / u, need = e[i] > (strike ? lead ? .06 : .24 : .045) || ya[i] > (strike ? .5 : .26) || (strike && !lead && rel > LG * .5), sc = e[i] + ya[i] * .1 + (strike && lead ? 1 : 0); if (need && sc > top && i !== kick) { top = sc; pick = i; } }
         if (pick >= 0 && (!busy || (strike && f[1 - pick].t > .35) || T < .1 && f[1 - pick].t > .8)) { const q = f[pick]; Object.assign(q, { t: 0, T, fx: q.x, fz: q.z, fy: q.y, h0: 0 }); }
@@ -22081,9 +22221,13 @@ const BFEET = (() => {
     const T = [], Q = [], TO = []; SIDE.forEach((s, i) => { const g = G.S[i], p = K.P[s.ft]; if (F.w <= 0 || i === kick) { T[i] = p; Q[i] = null; return; } const q = F.f[i], m = toM(a, G, [q.x, q.z]), lift = q.sw ? q.up : q.t < 1 ? (.045 * Math.sin(Math.PI * q.t) * Math.min(1, .35 + Math.hypot(q.x - q.fx, q.z - q.fz) / u / H * 6) + (q.h0 || 0) * (1 - sm(q.t))) * H : 0; T[i] = [m[0], g.fy + lift, m[1]]; Q[i] = flat(q.y - a.yaw); if (q.sw && q.pt) { const z = qv(Q[i], Z), nq = qm(qa(nrm(crs(Y, z)), q.pt * D2R), Q[i]); if (q.pt > 0) { const t0 = add(T[i], qv(Q[i], g.toe), 1); T[i] = sub(t0, qv(nq, g.toe)); } TO[i] = qm(qa(nrm(crs(Y, z)), q.pt * .45 * D2R), Q[i]); Q[i] = nq; } if (F.w < 1) { const w = sm(F.w); T[i] = mix3(p, T[i], w); Q[i] = B.qs(K.D[s.ft], Q[i], w); } });
     if (F.w > 0) { let drop = 0; SIDE.forEach((s, i) => { if (i === kick || F.f[i].sw) return; const U = K.P[s.u], hd = Math.hypot(T[i][0] - U[0], T[i][2] - U[2]), mx = LG * (strike ? .985 : .985), lim = Math.sqrt(Math.max(.05 * mx * mx, mx * mx - hd * hd)); drop = Math.max(drop, U[1] - T[i][1] - lim); });
       // too far away for the leg even with the hips lower: the foot is pulled along
-      if (drop > .085 * H || strike) SIDE.forEach((s, i) => { if (i === kick || !Q[i]) return; const U = K.P[s.u], dx = T[i][0] - U[0], dz = T[i][2] - U[2], hd = Math.hypot(dx, dz), v = U[1] - .085 * H - T[i][1], mx = LG * .985, r = Math.min(LG * .66, Math.sqrt(Math.max(.02 * mx * mx, mx * mx - v * v))); if (hd > r) { T[i] = [U[0] + dx * r / hd, T[i][1], U[2] + dz * r / hd]; const p = toS(a, G, T[i]), q = F.f[i]; q.x = p[0]; q.z = p[1]; } });
+      // Bring the heel under the body sooner on a long straight hit.
+      // Otherwise one stretched rear leg forces both knees into a squat.
+      const drive = !free && !step && c && c.own && c.own.basic && !c.own.kick;
+      const sink = (drive ? .036 : .085) * H;
+      if (drop > sink || strike) SIDE.forEach((s, i) => { if (i === kick || !Q[i]) return; const U = K.P[s.u], dx = T[i][0] - U[0], dz = T[i][2] - U[2], hd = Math.hypot(dx, dz), v = U[1] - sink - T[i][1], mx = LG * .985, r = Math.min(LG * (drive ? .54 : .66), Math.sqrt(Math.max(.02 * mx * mx, mx * mx - v * v))); if (hd > r) { T[i] = [U[0] + dx * r / hd, T[i][1], U[2] + dz * r / hd]; const p = toS(a, G, T[i]), q = F.f[i]; q.x = p[0]; q.z = p[1]; } });
       // roll onto the toes of the back foot rather than sinking too deep
-      SIDE.forEach((s, i) => { if (i === kick || F.f[i].sw) return; const g = G.S[i], U = K.P[s.u], v = sub(T[i], [U[0], U[1] - Math.min(drop, .06 * H), U[2]]), z = qv(Q[i] || K.D[s.ft], Z), bk = -(v[0] * z[0] + v[2] * z[2]) / LG; const r = clamp((bk - .28) / .5, 0, 1) * 48; if (r > .5 && F.w > .5) { const ax = nrm(crs(Y, z)), tq = qa(ax, r * D2R), t0 = add(T[i], qv(Q[i], g.toe), 1), nq = qm(tq, Q[i]); T[i] = sub(t0, qv(nq, g.toe)); TO[i] = Q[i]; Q[i] = nq; } });
+      SIDE.forEach((s, i) => { if (i === kick || F.f[i].sw) return; const g = G.S[i], U = K.P[s.u], v = sub(T[i], [U[0], U[1] - Math.min(drop, .06 * H), U[2]]), z = qv(Q[i] || K.D[s.ft], Z), bk = -(v[0] * z[0] + v[2] * z[2]) / LG; const r = clamp((bk - (drive ? .20 : .28)) / .5, 0, 1) * 48; if (r > .5 && F.w > .5) { const ax = nrm(crs(Y, z)), tq = qa(ax, r * D2R), t0 = add(T[i], qv(Q[i], g.toe), 1), nq = qm(tq, Q[i]); T[i] = sub(t0, qv(nq, g.toe)); TO[i] = Q[i]; Q[i] = nq; } });
       drop = 0; SIDE.forEach((s, i) => { if (i === kick || F.f[i].sw) return; const U = K.P[s.u], hd = Math.hypot(T[i][0] - U[0], T[i][2] - U[2]), mx = LG * .985, lim = Math.sqrt(Math.max(.05 * mx * mx, mx * mx - hd * hd)); drop = Math.max(drop, U[1] - T[i][1] - lim); }); drop *= F.w; if (!again) F.drop = drop > (F.drop || 0) ? drop : mixN(F.drop || 0, drop, Math.min(1, dt * 14)); drop = Math.max(drop, F.drop || 0); if (drop > 0) for (let j = 0; j < B.N; j++) if (![12, 13, 20, 21].includes(j)) K.P[j][1] -= drop; } else F.drop = 0;
     // the ankle bends about 28 degrees; what is missing comes from the heel, which leaves the ground while the toes stay
     if (F.w > .5) SIDE.forEach((s, i) => { if (i === kick || !Q[i] || F.f[i].sw) return; const g = G.S[i], base = TO[i] || Q[i]; for (let n = 0; n < 3; n++) { const U = K.P[s.u], z = nrm([qv(base, Z)[0], 0, qv(base, Z)[2]]), k = KO_FIT.ik(U, T[i], z, g.l1, g.l2), f = nrm(sub(T[i], k)), zz = qv(Q[i], Z), pt = Math.asin(clamp(-dot(zz, f), -1, 1)) / D2R; if (pt < 28.5) break; const t0 = add(T[i], qv(Q[i], g.toe), 1), nq = qm(qa(nrm(crs(Y, z)), (pt - 27) * 1.15 * D2R), Q[i]); TO[i] = base; T[i] = sub(t0, qv(nq, g.toe)); Q[i] = nq; } });
@@ -22109,7 +22253,18 @@ H3D.body = function (a, clip) {
   BFEET.run(a, K, G, mode, dt, false); ground(K, mode); ease(K);
   B.write(A, G, W, was, K); hold(); skin(); a.bx = a.x; a.bmode = mode; a.lfr = fr;
   // while he waits, walks or guards a fighter stands ready: hips lower, chest a little forward, eyes on the opponent
-  function ready(K) { const st = BFEET.stance(a, G), on = !a.own && !a.cast && /^(idle|rest|walk|block)$/.test(a.name) && !(a.show && !a.show.fight) && !(typeof ARENA !== "undefined" && ARENA && ARENA.over); a.rd = B.clamp((a.rd || 0) + (on ? dt / .2 : -dt / .14), 0, 1); const w = B.sm(a.rd); if (w <= 0) return; const lo = (st.sabre ? .05 : .022) * G.H * w * (1 - .5 * (a.rdw = B.clamp((a.rdw || 0) + (a.name === "walk" ? dt : -dt) / .2, 0, 1))), cap = .88 * (G.S[0].l1 + G.S[0].l2) + G.S[0].fy; const now = K.P[10][1] - A.minY, need = Math.max(0, Math.min(lo, now - .72 * (cap / .88))), hi = Math.max(0, now - need - cap) * w; for (const p of K.P) p[1] -= need + hi;
+  function ready(K) {
+    const st = BFEET.stance(a, G), on = !a.own && !a.cast && /^(idle|rest|walk|block)$/.test(a.name) && !(a.show && !a.show.fight) && !(typeof ARENA !== "undefined" && ARENA && ARENA.over);
+    a.rd = B.clamp((a.rd || 0) + (on ? dt / .2 : -dt / .14), 0, 1);
+    const w = B.sm(a.rd);
+    if (w <= 0) return;
+    // A sword stance already bends the knees. Keep that bend within the
+    // fighter's own leg length instead of subtracting a second body-height dip.
+    const leg = G.S[0].l1 + G.S[0].l2, guard = a.name === "block";
+    const now = (K.P[10][1] + K.P[18][1]) * .5 - G.S[0].fy;
+    const base = leg * (guard ? .78 : .846), cap = leg * (guard ? .88 : .923);
+    const height = B.clamp(now - (st.sabre ? .027 : .017) * leg, base, cap);
+    for (const p of K.P) p[1] += (height - now) * w;
     // Winston's free wing used to fold through his cutlass guard.
     // Open the elbow into the block before the normal arm speed limit.
     if (A.id === "winston") {
@@ -22308,7 +22463,15 @@ const BSTRIKE = (() => {
   // the place of the striking hand at the hit, in the model's space, kept with the opponent
   function conPoint(a, S, R, G, h) { const s = a.A.scale * a.size, x = (h.x + (h.o ? (h.o.x - h.ox) * R.f : 0) - (a.x - h.ax) * R.f) / s, l = h.z / s; const c = [G.h0[0] + a.drift[0], a.A.minY, G.h0[1] + a.drift[1]]; return [0, 1, 2].map(i => c[i] + R.F[i] * x + (i === 1 ? h.y / s : 0) + R.L[i] * -R.f * l); }
   // hips over the ground: middle of the hero + step
-  function hipAt(a, S, R, G, adv, low, sd) { return [G.h0[0] + a.drift[0] + R.F[0] * adv + R.L[0] * sd, G.p0[0][1] - low * G.H, G.h0[1] + a.drift[1] + R.F[2] * adv + R.L[2] * sd]; }
+  function hipAt(a, S, R, G, adv, low, sd) {
+    // Use the same height when solving contact and drawing it. A short-legged
+    // fighter should drive through the target without folding at both knees.
+    if (S.basic && !S.kick) {
+      const leg = G.S[0].l1 + G.S[0].l2;
+      const rest = (G.p0[10][1] + G.p0[18][1]) * .5 - G.S[0].fy;
+      low = min(low, (rest - leg * (.91 - min(.055, low * .62))) / G.H);
+    }
+    return [G.h0[0] + a.drift[0] + R.F[0] * adv + R.L[0] * sd, G.p0[0][1] - low * G.H, G.h0[1] + a.drift[1] + R.F[2] * adv + R.L[2] * sd]; }
 
   /* ---------- how far to step: the move is worked out once at the moment of the hit, and moved until what strikes just touches the skin ---------- */
   function solve(a, S, R, G) {
@@ -22350,12 +22513,28 @@ const BSTRIKE = (() => {
     F.mode = "stand"; F.w = 1; const x = f.map(q => (q.x - a.x) * R.f / u), act = S.side > 0 ? 0 : 1; S.lead = abs(x[0] - x[1]) < .05 * G.H ? 1 - act : x[0] > x[1] ? 0 : 1; if (S.kick) S.lead = 1 - act; S.f0 = f.map((q, i) => { q.t = 1; return { x: q.x, z: q.z, y: q.y, h: max(0, (a.fh ? a.fh[i] : (K.P[SIDE[i].ft][1] - G.S[i].fy) / G.H) - .008), t0: S.now || 0 }; }); }
   function feet(a, S, R, G, t) { const F = a.ftp, u = a.A.scale * a.size, LG = G.S[0].l1 + G.S[0].l2, l = S.lead, b = 1 - l, d = S.f0.map(q => (q.x - a.x) * R.f / u), hip = S.adv, T1 = S.T[0], T2 = S.rel, k = (p0, p1) => clamp((t - T2 * p0) / max(.02, T2 * (p1 - p0)), 0, 1);
     let rx = max(0, hip - d[b] - .6 * LG), lx = S.kick ? 0 : clamp(max(d[l], hip + .36 * LG, d[b] + rx + .56 * LG) + (S.def.far || 0) * G.H, d[l], d[b] + rx + 1.06 * LG) - d[l]; if (lx < .03 * LG) lx = 0; const p0 = T1 / T2 * .45, lat = i => -R.f * (S.f0[i].z - a.z) / u, sep = lat(0) - lat(1), wid = max(.9 * abs(G.p0[10][0] - G.p0[18][0]), .26 * LG), dz = sep < wid && !S.kick ? (wid - sep) * (l === 0 ? 1 : -1) * -R.f * u : 0;
-    const mv = (i, dx, k0, k1, dz) => { const q = F.f[i], z = S.f0[i], go = dx || abs(dz) > .02 * u, p = go ? k(k0, k1) : 1, e = sm(p); if (go) { q.t = p; q.fx = z.x; q.fz = z.z; q.fy = z.y; } else q.t = 1; const dn = z.h > .004 ? z.h * (1 - sm((t - z.t0) / .1)) : 0; if (dn > .001 && q.t >= 1) q.t = 1e-4; q.x = z.x + dx * u * R.f * e; q.z = z.z + (go ? dz : 0) * e; q.y = z.y; q.h0 = q.t < .001 ? dn : z.h > .004 ? z.h : 0; };
-    mv(l, lx, rx ? .46 : p0, .95, dz); mv(b, rx, .1, .66, 0);
+    const mv = (i, dx, k0, k1, dz) => { const q = F.f[i], z = S.f0[i], go = dx || abs(dz) > .02 * u, p = go ? k(k0, k1) : 1, e = sm(p); if (go) { q.t = S.basic && !S.kick && p === 0 && z.h <= .004 ? 1 : p; q.fx = z.x; q.fz = z.z; q.fy = z.y; } else q.t = 1; const dn = z.h > .004 ? z.h * (1 - sm((t - z.t0) / .1)) : 0; if (dn > .001 && q.t >= 1) q.t = 1e-4; q.x = z.x + dx * u * R.f * e; q.z = z.z + (go ? dz : 0) * e; q.y = z.y; q.h0 = q.t < .001 ? dn : z.h > .004 ? z.h : 0; };
+    if (S.basic && !S.kick) {
+      // A short gather with the rear foot, then commit the lead foot just
+      // before the hand lands. Only the last part of a long tell is a step.
+      const start = max(.12, 1 - .185 / max(.05, T2)), gather = min(start, .48);
+      const end = max(.88, 1 - .024 / T2);
+      const rear = T2 < .22 ? 0 : min(rx, max(0, d[l] - d[b] - .22 * LG));
+      const front = max(0, min(lx, hip - d[l] + .22 * LG));
+      mv(b, rear > .045 * LG ? rear : 0, max(.02, gather - .13 / T2), gather, 0);
+      mv(l, front > .035 * LG ? front : 0, start, end, dz);
+    } else {
+      mv(l, lx, rx ? .46 : p0, .95, dz); mv(b, rx, .1, .66, 0);
+    }
     // a stamp: the knee comes up while everything gathers, the sole is down again at the moment it goes off
     if (S.def.stamp && t < T2) { const q = F.f[l], p1 = clamp(t / max(.05, S.T[1]), 0, 1), p2 = clamp((t - S.T[1]) / max(.03, (T2 - S.T[1]) * .96), 0, 1); q.t = 1e-4; q.h0 = S.def.stamp * sm(p1) * (1 - p2 * p2); } }
   // and back again, one foot after the other
-  function feetBack(a, S, t) { const F = a.ftp, u = a.A.scale * a.size; if (!S.f1) { S.f1 = F.f.map(q => ({ x: q.x, z: q.z, y: q.y })); const m = S.f1.map((q, i) => hypot(q.x - S.f0[i].x, q.z - S.f0[i].z)); S.two2 = min(...m) > .02 * u; } const k = clamp((t - S.tf) / max(.05, S.end - S.tf), 0, 1), l = S.lead; F.f.forEach((q, i) => { const p = clamp(S.two2 ? i === l ? k / .55 : (k - .45) / .55 : k / .8, 0, 1), e = sm(p), A = S.f1[i], B0 = S.f0[i]; if (hypot(A.x - B0.x, A.z - B0.z) < 1e-4) { q.t = 1; return; } q.t = p; q.fx = A.x; q.fz = A.z; q.fy = A.y; q.h0 = 0; q.x = A.x + (B0.x - A.x) * e; q.z = A.z + (B0.z - A.z) * e; q.y = A.y; }); }
+  function feetBack(a, S, t) { const F = a.ftp, u = a.A.scale * a.size; if (!S.f1) { S.f1 = F.f.map(q => ({ x: q.x, z: q.z, y: q.y })); const m = S.f1.map((q, i) => hypot(q.x - S.f0[i].x, q.z - S.f0[i].z)); S.two2 = min(...m) > .02 * u; } const k = clamp((t - S.tf) / max(.05, S.end - S.tf), 0, 1), l = S.lead; F.f.forEach((q, i) => {
+      // Recover rear foot first on long punches so the returning front leg
+      // never sweeps back through it. A single short step returns as one.
+      const reset = S.two2 && S.basic && !S.kick;
+      const p = clamp(reset ? (i === l ? (k - .41) / .59 : k / .48) :
+        S.two2 ? i === l ? k / .55 : (k - .45) / .55 : k / .8, 0, 1), e = sm(p), A = S.f1[i], B0 = S.f0[i]; if (hypot(A.x - B0.x, A.z - B0.z) < 1e-4) { q.t = 1; return; } q.t = reset && p === 0 ? 1 : p; q.fx = A.x; q.fz = A.z; q.fy = A.y; q.h0 = 0; q.x = A.x + (B0.x - A.x) * e; q.z = A.z + (B0.z - A.z) * e; q.y = A.y; }); }
 
   /* ---------- the whole move, called once per picture instead of the plain body ---------- */
   const body = H3D.body;
@@ -22760,7 +22939,7 @@ const HERO_ARMS = {
   const own = (name, side, more) => { const d = STRIKES[name]; if (!d) return null; const def = more ? Object.assign({}, d, more) : d; return { def, name, side: side === "L" ? 1 : -1, both: !!d.both, kick: !!d.kick }; }, NAME = { ram: "elbow" };
   const was = strikeFor; strikeFor = function (hero, n, rel, name) {
     const c = was.apply(this, arguments), L = HERO_ARMS[hero] || HERO_HANDS[hero]; if (!L) return c; const m = L[n % L.length]; let k = NAME[m[0]] || m[0]; if (k === "palm" && m[1] === "B") k = "push"; const S = own(k, m[1] === "B" ? "R" : m[1]); if (!S || !c) return c;
-    c.own = S; c.kick = null; c.side = S.side; c.tilt = null; return c; };
+    S.basic = true; c.own = S; c.kick = null; c.side = S.side; c.tilt = null; return c; };
   // where he stands is the pose's own business now: no extra step from outside
   const fa = fightAnim; fightAnim = function (run, i, name) { const r = fa.apply(this, arguments), a = run && run.act && run.act[i], m = a && a.motion3; if (m && a.cast && a.cast.own && a.cast.strike) { m.lunge = () => 0; m.offset = m.exit = m.from = 0; m.poke = null; } return r; };
 })();
