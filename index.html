@@ -2975,6 +2975,19 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 }
 @media (max-width: 374px) { #sh2home:not(.sh2-nt) .sh2-bank { font-size: 13px; } }
 
+/* 29.6 hot fix, the owner's decisions: the three heroes stand on the left, the greeting in the middle of the page, the Tydraters on the right and bigger */
+.sh2-trio { right: auto; left: 18px; }
+#sh2home .sh2-bank { font-size: 21px; gap: 9px; } #sh2home .sh2-bank span { font-size: 32px; } #sh2home .sh2-bank small { font-size: 15px; }
+@media (min-width: 921px) {
+  #sh2home:not(.sh2-nt) .t2-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); gap: 16px; align-items: end; } #sh2home:not(.sh2-nt) #sh2hi { grid-column: 2; max-width: min(44vw, 520px); text-align: center; overflow-wrap: anywhere; } #sh2home:not(.sh2-nt) .sh2-bank { grid-column: 3; justify-self: end; }
+}
+@media (min-width: 921px) and (max-width: 1160px) { .sh2-trio { right: auto; left: 8px; } #sh2home:not(.sh2-nt) #sh2hi { max-width: 38vw; } #sh2home .sh2-bank { font-size: 18px; } #sh2home .sh2-bank span { font-size: 28px; } }
+@media (max-width: 920px) {
+  .sh2-trio { right: auto; left: 0; } #sh2home:not(.sh2-nt) .t2-head { grid-template-columns: minmax(0, 1fr); } #sh2home:not(.sh2-nt) #sh2hi { justify-self: center; text-align: center; } #sh2home:not(.sh2-nt) .sh2-bank { justify-self: end; font-size: clamp(16px, 4.6vw, 20px); } #sh2home .sh2-bank span { font-size: clamp(24px, 7vw, 30px); }
+}
+@media (max-width: 374px) { #sh2home:not(.sh2-nt) .sh2-bank { font-size: 14px; } #sh2home .sh2-bank span { font-size: 22px; } }
+@media (max-width: 420px) { .sh2-trio { --th: clamp(92px, 30vw, 126px); } #sh2home:not(.sh2-nt) .sh2-bank { font-size: 16px; gap: 6px; } #sh2home .sh2-bank span { font-size: 25px; } } @media (max-width: 374px) { #sh2home:not(.sh2-nt) .sh2-bank { font-size: 14px; } }
+
 /* ================= UPDATE 29.2: selling, My Heroes, Trade Up, trading ================= */
 .he2-t-common { --he-c: #d9e4f4; --he-g: #3f597b; } .he2-t-uncommon { --he-c: #72f2bd; --he-g: #17604a; } .he2-t-rare { --he-c: #7cc4ff; --he-g: #144a88; } .he2-t-epic { --he-c: #cda3ff; --he-g: #5d2998; } .he2-t-legendary { --he-c: #ffb35c; --he-g: #773907; } .he2-t-mythic { --he-c: #ffe07a; --he-g: #7a5a08; }
 #sellp, #tradeup, #herotu, #heroes.he2 { box-sizing: border-box; width: 100%; max-width: 1160px; margin-left: auto; margin-right: auto; color: var(--t2-text); font: 400 15px/1.45 Inter, sans-serif; text-align: left; }
@@ -3278,6 +3291,14 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
   box-shadow: 8px 0 20px -6px rgba(80, 180, 255, .95), inset -9px 0 20px -10px rgba(170, 230, 255, .85); animation: shieldin .16s ease-out both, shieldpulse .8s ease-in-out .16s infinite; }
 .fi2-arc.low::before { animation: shieldflick .12s steps(2) infinite; }
 .arena.over .fi2-arc { display: none; } .arena.pz28 .fi2-arc::before { animation-play-state: paused !important; }
+
+/* 29.6 hot fix: the running list of what happens, one for each side */
+.fi2-log { position: absolute; z-index: 6; top: calc(var(--ctlb, 150px) + 2px); display: flex; flex-direction: column; gap: 5px; max-width: 46%; pointer-events: none; } .fi2-log.s0 { left: var(--fi-l); align-items: flex-start; } .fi2-log.s1 { right: var(--fi-r, var(--fi-l)); align-items: flex-end; }
+.fi2-row { --fc: #fff; display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box; max-width: 100%; padding: 6px 14px; border-radius: 12px; background: rgba(4, 15, 31, .8); border: 1px solid var(--fi-rim); border-left: 4px solid var(--fc); font: 800 19px/1.2 Inter, sans-serif; color: var(--fc); text-transform: uppercase; letter-spacing: .3px; animation: fi2row .16s ease-out; }
+.fi2-log.s1 .fi2-row { border-left: 1px solid var(--fi-rim); border-right: 4px solid var(--fc); } .fi2-row b { font-weight: 900; font-size: 1.12em; font-variant-numeric: tabular-nums; white-space: nowrap; } .fi2-row b i { font: 800 .62em/1 Inter, sans-serif; margin-left: 3px; } .fi2-row span { overflow-wrap: anywhere; }
+@keyframes fi2row { from { opacity: 0; translate: 0 -8px; } } .arena.over .fi2-log { display: none; }
+.fi2-row.crit { --fc: #ffe07a; } .fi2-row.spec { --fc: #e3c2ff; } .fi2-row.eff { --fc: #8df5c4; } .fi2-row.weak { --fc: #cfd9ea; } .fi2-row.blk { --fc: #b1eaff; } .fi2-row.el-storm { --fc: #d3b1ff; } .fi2-row.el-tide { --fc: #8fe9ff; } .fi2-row.el-steel { --fc: #ffd992; } .fi2-row.el-shell { --fc: #ffb9d9; } .fi2-row.el-claw { --fc: #ff9f94; } .fi2-row.el-spirit { --fc: #93f7bf; } .fi2-row.el-magma { --fc: #ffb37c; } .fi2-row.el-frost { --fc: #a9e6ff; } .fi2-row.miss { --fc: #c9e6ff; } .fi2-row.fxp { --fc: #f0cfff; } .fi2-row.lock { --fc: #ffcf5c; }
+@media (max-width: 760px) { .fi2-log { max-width: 48%; gap: 4px; } .fi2-row { font-size: 14px; padding: 4px 10px; gap: 7px; border-radius: 10px; } } @media (max-width: 374px) { .fi2-row { font-size: 12.5px; padding: 3px 8px; } }
 
 /* ================= UPDATE 29.2: one panel after every battle (p2_results.js), the K.O. cue ================= */
 .re2 { --re2t: 0px; --re2b: 0px; --re2l: 0px; --re2r: 0px; --rim: #e0bb69; --in: 24px; position: absolute; left: 0; top: 0; z-index: 40; box-sizing: border-box; display: flex; flex-direction: column; width: 472px; max-width: 100%; overflow: hidden; border-radius: 22px; border: 1px solid var(--rim); outline: 0;
@@ -3669,7 +3690,7 @@ html.inarena body > .modal:not(.open) { display: none; }
 /* Keep the number legible even if the fallback circular portrait is used. */
 #vheroes .vhcard .hart:has(> .p1arr) { overflow: visible; }
 
-/* Keep both figures visible on short phones. Blue for EXP, green for upgrades. */
+/* Keep both figures visible on short phones. Blue for XP, green for upgrades. */
 .he2-hero > .ow4-cap { display: none; }
 .ar2-pace .ar2-row, .re2 .re2-line.sm { flex-wrap: wrap; gap: 1px 6px; font-variant-numeric: tabular-nums; }
 .ar2-pace .ar2-row span, .re2 .re2-line.sm span:last-child { color: #a3deff; font-weight: 700; }
@@ -3697,6 +3718,9 @@ html.inarena body > .modal:not(.open) { display: none; }
 .re2.mini .p4Amount button { font-size:14px; }
 .re2.mini .re2-sub p .p4Spend { display:inline; }
 .re2[data-view=pick].mini .re2-body { scroll-padding-block: 4px; }
+
+/* 29.6 hot fix: total above the bar, what is missing to the next level below it, so the two never meet */
+.ar2-pace .ar2-xpn { margin-top: 6px; } .ar2-pace .ar2-xpn b { text-align: left; font-variant-numeric: tabular-nums; }
 
 /* Owner Panel: exact hero levels and the Testing section (p4_owner.js) */
 .ow4-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -4052,15 +4076,15 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241220" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241220'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241220" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241220'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241220" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241220'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241330'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241330'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241330'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
         <button type="button" class="ldh" data-ld="signup"><i>1</i><div class="bi">&#129464;</div><b>CLAIM YOUR HERO</b><span>Make a free account and a free Common hero is yours to train and battle with.</span><em>Opens: free sign-up &rarr;</em></button>
         <button type="button" class="ldh" data-ld="vaults"><i>2</i><div class="bi">&#127873;</div><b>OPEN YOUR VAULT</b><span>New accounts get 5 free vaults, plus a free vault every 6 hours (up to 28 waiting).</span><em>Opens: how vaults work &rarr;</em></button>
-        <button type="button" class="ldh" data-ld="heroes"><i>3</i><div class="bi">&#9876;&#65039;</div><b>ENTER THE ARENA</b><span>Learn the moves in the Training Grounds, then fight in AI Battle for EXP and level your hero up.</span><em>Opens: all heroes &rarr;</em></button>
+        <button type="button" class="ldh" data-ld="heroes"><i>3</i><div class="bi">&#9876;&#65039;</div><b>ENTER THE ARENA</b><span>Learn the moves in the Training Grounds, then fight in AI Battle for XP and level your hero up.</span><em>Opens: all heroes &rarr;</em></button>
       </div>
     </div>
     <div class="dash" id="dash"></div>
@@ -4069,9 +4093,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241220" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241220'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241220" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241220'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241220" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241220'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241330'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241330'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241330'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -4080,8 +4104,8 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
         <div class="bstep"><i>2</i><div class="bi">&#128142;</div><b>Keep, trade up or sell</b><span>Keep it, tick it in My Vault to sell it for Tydraters or trade it, or trade 5 up for a rarer one.</span></div>
         <div class="bstep"><i>3</i><div class="bi">&#128305;</div><b>Buy heroes</b><span>Spend Tydraters in the Hero Shop. 53 ocean heroes, from Common to Mythic.</span></div>
         <div class="bstep"><i>4</i><div class="bi">&#127919;</div><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. Practice there any time, free.</span></div>
-        <div class="bstep"><i>5</i><div class="bi">&#11088;</div><b>Level up</b><span>Fight in AI Battle for EXP. Levels 5, 10, 15 and 20 give extra rewards. At level 25 you can ascend to the next rarity.</span></div>
-        <div class="bstep"><i>6</i><div class="bi">&#9876;&#65039;</div><b>Battle players</b><span>Tyde Battles give 30% more EXP; Wager Battles give the most EXP, with Tydraters, prizes or heroes at stake.</span></div>
+        <div class="bstep"><i>5</i><div class="bi">&#11088;</div><b>Level up</b><span>Fight in AI Battle for XP. Levels 5, 10, 15 and 20 give extra rewards. At level 25 you can ascend to the next rarity.</span></div>
+        <div class="bstep"><i>6</i><div class="bi">&#9876;&#65039;</div><b>Battle players</b><span>Tyde Battles give 30% more XP; Wager Battles give the most XP, with Tydraters, prizes or heroes at stake.</span></div>
       </div>
     </div>
     <div class="allbtn-wrap">
@@ -6128,7 +6152,7 @@ $("authform").addEventListener("submit", async e => {
       const { error } = await sb.auth.signInWithPassword({ email, password: p });
       if (error) throw error;
       await refreshMe(); renderNav(); startPresence(); startInbox();
-      toast("Welcome back, " + ME.username + "!");
+      toast("Welcome back " + ME.username + "!");
       openMine(true);
     }
     $("ap").value = $("ap2").value = "";
@@ -9428,6 +9452,33 @@ function ufxUltimate(side, hero, el, T) {
 }
 function ufxAttack() {}                                        // 28.7: Attack is always a real swing or punch; nothing is fired (the Element button does that)
 // what each weapon does to the other hero when a normal hit lands (the word only shows on a critical hit)
+// A thrust leaves three short wakes and a fan of spray at the point of contact.
+// Capture the thrust direction once so a side switch never flips a fading stroke.
+function ufxTrident(side, crit, gold) {
+  const run = ARENA, dir = Math.sign(side ? run.exs - run.px : run.px - run.exs) || run.face?.[1 - side] || 1;
+  ufxAdd(crit ? .36 : .28, (c, k, e, seed) => {
+    if (run !== ARENA) return;
+    const v = typeof ultPx === "function" && run.v ? ultPx(run, side) : { x: e.X[side], gy: e.gy, h: e.hh };
+    const h = v.h * (crit ? 1.16 : 1), q = ease(k), fade = 1 - k * k;
+    c.translate(v.x - dir * v.h * .17, v.gy - v.h * .56);
+    c.scale(dir * h, h);
+    const wash = c.createLinearGradient(-.4, 0, .18, 0);
+    wash.addColorStop(0, "#13dcea00"); wash.addColorStop(.55, gold ? "#f0a62e" : "#009dcb");
+    wash.addColorStop(.82, gold ? "#ffe991" : "#66f7ff"); wash.addColorStop(1, "#ffffff");
+    c.lineCap = "round";
+    for (let i = -1; i <= 1; i++) {
+      const x = (i ? -.04 : .02) + q * .17, y = i * (.04 + q * .035), a = -.42 + .51 * k;
+      c.beginPath(); c.moveTo(a, i * .02); c.quadraticCurveTo(x - .1, y * 1.5, x, y);
+      c.globalAlpha = fade; c.strokeStyle = wash; c.lineWidth = (i ? .032 : .046) * (1 - k); c.stroke();
+      c.globalAlpha = .93 * fade; c.strokeStyle = "#f3fdff"; c.lineWidth *= .32; c.stroke();
+    }
+    for (let i = 0; i < (crit ? 13 : 8); i++) {
+      const a = (i % 2 ? -1 : 1) * (.42 + rnd(seed, i) * 1.75), r = (.08 + .21 * rnd(seed, i + 17)) * q;
+      c.globalAlpha = fade; c.fillStyle = i % 2 ? "#eeffff" : gold ? "#ffd66b" : "#45e7ff";
+      c.beginPath(); c.ellipse(.02 + Math.cos(a) * r, Math.sin(a) * r + .14 * k * k, .024 * (1 - k), .009 * (1 - k), a, 0, Math.PI * 2); c.fill();
+    }
+  });
+}
 const WEAPON_HIT = {
   "barnacle-bud": (o, big) => { FX.ring(o, 0, "#c98a4b"); FX.boom(o, 0, ["#ffe0b0", "#9b5a2c"], .3); if (big) FX.text(o, 0, "CLONK!", "#ffcf8a"); },
   "mara-mopwater": (o, big) => { FX.geyser(o, 0, EL_COL.tide, 2); FX.bubbles(o, 0, 6); if (big) FX.text(o, 0, "SPLOSH!", "#7df9ff"); },
@@ -9438,20 +9489,20 @@ const WEAPON_HIT = {
   "vero-kelp": (o, big) => { FX.vines(o, 0, "#3cb371"); if (big) FX.text(o, 0, "THWACK!", "#9be8b4"); },
   "tilda-fuse": (o, big) => { FX.boom(o, 0, EL_COL.magma, big ? .55 : .35); if (big) FX.text(o, 0, "KA-BOOM!", "#ffb347"); },
   "captain-winston": (o, big) => { FX.slashes(o, 0, "#cfe3ff", 2, true); FX.zap(1 - o, o, 0, .2); if (big) FX.text(o, 0, "EN GARDE!", "#fff6a8"); },
-  "poseidon-warden-of-the-reef": (o, big) => { FX.spikes(o, 0, EL_COL.tide, 3); if (big) FX.text(o, 0, "SKEWERED!", "#7df9ff"); },
+  "poseidon-warden-of-the-reef": (o, big) => { ufxTrident(o, big, false); if (big) FX.text(o, 0, "SKEWERED!", "#7df9ff"); },
   "dame-nacre": (o, big) => { FX.boom(o, 0, ["#fff8fb", "#ffb3d9"], .3); FX.ring(o, 0, "#ffe3f1"); if (big) FX.text(o, 0, "PEARL BASH!", "#ffe3f1"); },
   "halden-spout": (o, big) => { FX.bubbles(o, 0, 10); FX.boom(o, 0, EL_COL.tide, .35); if (big) FX.text(o, 0, "BLAST!", "#7df9ff"); },
   "sabine-sounding": (o, big) => { FX.slashes(o, 0, "#dfe6ef", 1); FX.bubbles(o, 0, 4); if (big) FX.text(o, 0, "HOOKED!", "#dfe6ef"); },
   "raska-frostfin": (o, big) => { FX.spikes(o, 0, EL_COL.frost, 4); if (big) FX.text(o, 0, "CRACK!", "#e8fbff"); },
   "captain-bracknell": (o, big) => { FX.ring(o, 0, "#c98a4b"); FX.slashes(o, 0, "#d9a066", 1, true); if (big) FX.text(o, 0, "HARD TO PORT!", "#ffcf8a"); },
   "winston-admiral-of-the-dawn": (o, big) => { FX.slashes(o, 0, "#ffd24a", 2, true); FX.boom(o, 0, ["#fff3b0", "#ff9a2e"], .3); if (big) FX.text(o, 0, "DAWN STRIKE!", "#ffd24a"); },
-  "poseidon-king-of-the-seven-seas": (o, big) => { FX.spikes(o, 0, ["#fff3b0", "#ffd24a"], 3); FX.bubbles(o, 0, 4); if (big) FX.text(o, 0, "ROYAL JAB!", "#ffd24a"); },
+  "poseidon-king-of-the-seven-seas": (o, big) => { ufxTrident(o, big, true); if (big) FX.text(o, 0, "ROYAL JAB!", "#ffd24a"); },
   "triton-herald-of-the-deep": (o, big) => { FX.slashes(o, 0, "#7df9ff", 1); FX.bubbles(o, 0, 6); if (big) FX.text(o, 0, "PIERCED!", "#7df9ff"); },
-  "poseidon-sovereign-of-the-endless-sea": (o, big) => { FX.geyser(o, 0, EL_COL.tide, 2); FX.spikes(o, 0, EL_COL.tide, 3); if (big) FX.text(o, 0, "TIDAL STRIKE!", "#7df9ff"); }
+  "poseidon-sovereign-of-the-endless-sea": (o, big) => { ufxTrident(o, big, false); if (big) FX.text(o, 0, "TIDAL STRIKE!", "#7df9ff"); }
 };
 function ufxHit(side, el, big, hero) {                        // a small burst in the hitter's colour on every landed hit
   if (!ARENA) return; ufxCanvas(); const col = EL_COL[el] || EL_COL.steel;
-  if (hero && WEAPON_HIT[hero]) try { WEAPON_HIT[hero](side, big); } catch (e) {}
+  if (hero && WEAPON_HIT[hero]) try { WEAPON_HIT[hero](side, big); if (hero.startsWith("poseidon-")) return; } catch (e) {}
   ufxAdd(.3, (c, k, e, s) => { const X = e.X[side], Y = e.gy - e.hh * .55; c.globalAlpha = 1 - k; glow(c, col[1], 14); c.strokeStyle = col[0]; c.lineWidth = 3;
     for (let i = 0; i < (big ? 12 : 7); i++) { const a = rnd(s, i) * 6.283, r0 = e.u * .08, r1 = e.u * (.22 + rnd(s, i + 4) * .18) * (big ? 1.4 : 1) * ease(k); c.beginPath(); c.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); c.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); c.stroke(); } });
 }
@@ -9632,7 +9683,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241220";
+const HERO_PIC_V = "202612241330";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -9761,8 +9812,8 @@ async function openHeroCard(uhId, readOnly, row) {
   const mine = !readOnly && ME && u.user_id === ME.id, cap = H_CAP[h.rarity], f = freePts(u), maxed = u.level >= cap;
   const w = heroModal('<div class="hdtop">' + heroArt(h) + "<div><h3>" + esc(h.name) + '</h3><div class="hmeta" style="display:flex;gap:5px;flex-wrap:wrap">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) +
     '</div><p><b style="color:#fff">Level ' + u.level + "</b> of " + cap + " &middot; " + u.wins + " wins, " + u.losses + " losses</p>" +
-    '<div class="hxp" style="margin-top:8px"><i style="width:' + (maxed ? 100 : Math.round(100 * u.xp / hXpNeed(u.level))) + '%"></i></div><div class="hcapline">' + (maxed ? "Max level reached" : u.xp + " / " + hXpNeed(u.level) + " EXP to level " + (u.level + 1)) + "</div></div></div>" +
-    heroCaps(h) + elDetail(h.element) + '<div class="hdmid"><div>' + (mine ? '<div class="hfree" id="hfree">' + (f ? "<b>" + f + "</b> skill point" + (f > 1 ? "s" : "") + " to spend. Tap + to add one." : "Win or lose in AI Battle to earn EXP. Level up to earn Skill Points.") + "</div>" : "") +
+    '<div class="hxp" style="margin-top:8px"><i style="width:' + (maxed ? 100 : Math.round(100 * u.xp / hXpNeed(u.level))) + '%"></i></div><div class="hcapline">' + (maxed ? "Max level reached" : u.xp + " / " + hXpNeed(u.level) + " XP to level " + (u.level + 1)) + "</div></div></div>" +
+    heroCaps(h) + elDetail(h.element) + '<div class="hdmid"><div>' + (mine ? '<div class="hfree" id="hfree">' + (f ? "<b>" + f + "</b> skill point" + (f > 1 ? "s" : "") + " to spend. Tap + to add one." : "Win or lose in AI Battle to earn XP. Level up to earn Skill Points.") + "</div>" : "") +
     '<div id="hstats">' + statRows(h, u, mine) + '</div></div><div id="hrad">' + radar(heroStats(h, u), heroStats(h, {})) + "</div></div>" +
     '<div class="hcapline">Dashed line = where ' + esc(h.name) + ' started. Hero power: <b style="color:#fff" id="hpw">' + hNum(heroPower(heroStats(h, u))) + "</b></div>" +
     (mine ? '<div class="hdacts"><button class="btn-gold" id="hdtrain" type="button">&#9876;&#65039; Train ' + esc(h.name) + '</button></div><div class="hlist" style="margin-top:14px"><h4>Recent battles</h4><div id="hdhist"><div class="empty">Loading&hellip;</div></div></div>' : ""), "r-" + h.rarity);
@@ -9795,7 +9846,7 @@ function heroCaps(h) {
 function battleRow(r) {
   const o = HMAP[(r.opponent || {}).hero] || { name: "a hero", rarity: "common" }, won = r.winner === 0;
   return '<div class="hrow2 r-' + o.rarity + '"><span class="hres ' + (won ? "w" : "l") + '">' + (won ? "W" : "L") + "</span>" + heroArt(o) + '<span class="grow">vs ' + esc(o.name) +
-    " <small>Lv " + ((r.opponent || {}).level || "?") + "</small></span><small>+" + (r.xp || 0) + " EXP &middot; " + agoISO(r.created_at) + "</small></div>";
+    " <small>Lv " + ((r.opponent || {}).level || "?") + "</small></span><small>+" + (r.xp || 0) + " XP &middot; " + agoISO(r.created_at) + "</small></div>";
 }
 function agoISO(t) { const s = (Date.now() - Date.parse(t)) / 1000; return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m" : s < 86400 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d"; }
 
@@ -9819,7 +9870,7 @@ async function buyHero(h) {
   if (HTAB === "shop") renderShop();
 }
 
-/* ---------- AI Battle: fights against the computer for EXP ---------- */
+/* ---------- AI Battle: fights against the computer for XP ---------- */
 function renderTrain() {}                                     // (it is the Battle Arena: update22.js)
 async function loadTrainLists() {
   const [hist, hall] = await Promise.all([
@@ -9840,8 +9891,10 @@ async function startTraining() {
   if (typeof musicUnlock === "function") musicUnlock();     // this tap starts a fight: keep its permission to play the fight music
   heroAudioStart();
   const before = { level: u.level, xp: u.xp };
-  const { data, error } = await sb.rpc("fight_start", { p_uh: u.id, p_rarity: HTRAIN.rar });
-  HBUSY = false;
+  // 29.6 hot fix: no fight (the hero rests, no connection ...) = no beach. The waves start with your tap, because a phone only allows sound there; without a fight they stop again.
+  const quiet = () => { if (!ARENA) heroAudioStop(); };
+  let got; try { got = await sb.rpc("fight_start", { p_uh: u.id, p_rarity: HTRAIN.rar }); } catch (e) { got = { error: e }; } const { data, error } = got;
+  HBUSY = false; if (error || !data || !data.ok) quiet();
   if (data && data.tutorial) { TUT.done = false; tutGate(); return; }
   if (data && data.out) { trainSet(data); if (trainAuto() && (data.bought || 0) >= trainCost() && await trainSkip()) { HBUSY = false; return startTraining(); } openTrainOut(); return; }   // resting (auto-skip if it is on)
   if (data && data.training) trainSet(data.training);
@@ -9889,7 +9942,7 @@ const wait = ms => new Promise(r => { ARENA && ARENA.timers.push(setTimeout(r, m
 async function closeArena() {
   if (ARENA && ARENA.id && !ARENA.over && ARENA.st && ARENA.st.round > 0 && !ARENA.asking) {       // walking out of a fight you've started counts as a loss
     ARENA.asking = true; const run = ARENA;
-    const ok = await askBox({ title: "Quit this fight?", html: "The fight has started, so quitting counts as a <b>loss</b>. It gives no EXP, and it still counts as one of your 5 fights.", yes: "Quit fight", no: "Cancel" });
+    const ok = await askBox({ title: "Quit this fight?", html: "The fight has started, so quitting counts as a <b>loss</b>. It gives no XP, and it still counts as one of your 5 fights.", yes: "Quit fight", no: "Cancel" });
     run.asking = false; if (!ok || ARENA !== run) return;
     if (!run.practice) try { await sb.rpc("fight_leave", { p_id: run.id }); } catch (e) {}
   }
@@ -10112,7 +10165,7 @@ function welcomeSteps(kind) {
   const S = [
     ["&#128100;", "Make a free account", "Pick a username and a password. You get a free Common hero and 5 free vaults to open."],
     ["&#127873;", "Open your vault", "Every vault has a prize. You get another free vault every 6 hours (up to 28 stack up while you're away). Sell prizes for Tydraters."],
-    ["&#127919;", "Learn the moves, then earn EXP", "Do the short lesson in the Training Grounds, then fight in AI Battle to level your hero up."]
+    ["&#127919;", "Learn the moves, then earn XP", "Do the short lesson in the Training Grounds, then fight in AI Battle to level your hero up."]
   ];
   const opt = "";
   return '<ol class="wsteps">' + S.map((s, i) => '<li><i>' + (i + 1) + '</i><span class="wi">' + s[0] + "</span><div><b>" + s[1] + "</b><small>" + s[2] + "</small></div></li>").join("") + "</ol>" + opt;
@@ -10138,7 +10191,7 @@ setTimeout(() => {                                             // only for someo
 /* ================= REAL-TIME FIGHTS: move, jump, attack, defend, ultimate =================
    Your hero moves the moment you press. A few times a second the website tells the server where you are standing and
    which button you pressed; the server decides everything that counts (reach, damage, stamina, the ultimate clock,
-   the computer's moves, who wins, the EXP) and this file shows it. Stop sending and the fight simply waits. */
+   the computer's moves, who wins, the XP) and this file shows it. Stop sending and the fight simply waits. */
 // heroes whose victory clip falls over, rolls on the floor or loops a short twitch: they stand in their normal pose when they win (checked frame by frame for all 53)
 const WIN_STAND = ["hester-hull", "quartermaster-bruce", "gravespar", "winston-god-of-the-four-winds", "vesper-bell", "velra-volt"];
 const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 15 / 1.15, F_COST = 18, F_EL = 30, F_UCOST = 48, F_STM = 115.5, F_RULT = 2 * F_ARENA, F_RBACK = F_RULT, F_CAST = .28, F_ELV = 7;   // 28.7: stamina 105 -> 115.5 (+10%), Attack 18, Element 30, Ultimate 48; Ultimate recharges 15% faster and reaches both walls, including after a crossover   // same numbers as the server
@@ -10204,7 +10257,7 @@ function openFight(d, before, u) {
   const A = $("arena"); if (ARENA) { ARENA.stop = true; if (ARENA.off) ARENA.off(); ARENA.timers.forEach(clearTimeout); if (ARENA.v) ARENA.v.destroy(); }
   const s0 = d.state || {};
   const run = ARENA = { stop: false, timers: [], id: d.id, me: d.me, opp: d.opp, st: { round: 0 }, max: [d.me.stats.hp, d.opp.stats.hp], before, u, over: false, live: false, paused: false, v: null, act: [null, null], n: [0, 0],
-    px: s0.px != null ? +s0.px : -1.1, ex: s0.ex != null ? +s0.ex : 1.1, exs: s0.ex != null ? +s0.ex : 1.1, stm: [F_STM, F_STM], ul: (s0.ul || [12, 14]).map(Number), left: 90,
+    px: s0.px != null ? +s0.px : -1.1, ex: s0.ex != null ? +s0.ex : 1.1, exs: s0.ex != null ? +s0.ex : 1.1, stm: [F_STM, F_STM], ul: (s0.ul || [12, 14]).map(Number), left: F_TIME,
     face: [1, -1], blk: false, cd: 0, jt: 0, jy: 0, jcd: 0, lg: [0, 0], q: [], inflight: false, dirty: false, sent: 0, errs: 0, hitAt: 0, last: 0, camW: 3.2, camX: 0, bob: 0, cam: null, prints: [], sand: [], stepAcc: [0, 0], lastX: [null, null], foot: [1, 1], wasAir: false, visW: 3.2, pvp: d.pvp ? Object.assign({ seq: 0, say: null, count: null }, d.pvp) : null, oblk: false, ojt: 0 };
   // Update 28: the countdown and every timed step follow the fight's own clock, which stops while a practice or AI Battle fight is paused
   // Update 28.1: one timer per wait (it only re-checks while paused, or if the clock is short), and the list of timers doesn't keep growing
@@ -10218,7 +10271,7 @@ function openFight(d, before, u) {
   run.wait = fw; run.later = (ms, f) => pzWait(ms, () => { if (!run.stop && ARENA === run) f(); });
   arenaFighter(0, d.me, d.pvp ? "You" : ""); arenaFighter(1, d.opp, d.pvp ? d.pvp.oppName || "Player" : "AI"); setHP(0, run.max[0], run.max[0], true); setHP(1, run.max[1], run.max[1], true);
   A.classList.toggle("pvp", !!run.pvp);
-  $("abanner").className = "abanner"; fiReset(run); $("avs").innerHTML = "<small>TIME</small>90"; $("avs").classList.remove("low");
+  $("abanner").className = "abanner"; fiReset(run); $("avs").innerHTML = "<small>TIME</small>" + F_TIME; $("avs").classList.remove("low");
   A.classList.remove("is3d", "over"); A.classList.add("open", "play", "rt"); A.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
   A.dataset.ctl = FIN.mode; paintHints(); setMeters(run); FIN.held = {}; FIN.joy = 0; FIN.touchBlk = FIN.clickBlk = false;
   // the 3D heroes (if anything is missing, the pictures stay)
@@ -10510,6 +10563,7 @@ function fightPrints(run, x0, x1, pct) {
 }
 const F_SHIELD = 4, F_SH_TAP = 0.25, F_SH_MIN = 0.3, F_SH_FULL = 5.5, F_SH_DELAY = 0.4;   // Update 28: 4 s of shield (was 3), refills in 5.5 s (was a 4.1 s lock)
 // Update 24: heroes are drawn 6% bigger (only the picture: reach and hits are measured by the server exactly as before)
+const F_TIME = 60;   // seconds of a round (29.6, Ty; the same number is T_MAX in the rules fight_tick and pvp_tick)
 const F_SIZE = 1.06, F_JUMP_COST = 10, F_JUMP_GAP = 0.85;   // Update 28: a jump costs 10 (was 12)   // a jump costs 12 stamina and needs 0.85 s before the next one (the server: public.jump_cost(), public.jump_gap())
 const F_JUMPH = 0.55, F_HEAD = F_SIZE + F_JUMPH + 0.06;   // every hero is 1 unit tall; jump height; headroom kept clear above a jumping hero
 // the jump: a quick take-off, a short hang at the top, a slightly faster fall (same 0.5 s and height the server expects)
@@ -10945,11 +10999,11 @@ function xpPopup(u, x) {
   const cap = H_CAP[h.rarity] || 25, b = { level: +x.before.level || 1, xp: +x.before.xp || 0 }, a = { level: u.level, xp: u.xp };
   const quiet = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ups = Math.max(0, a.level - b.level);
-  const w = document.createElement("div"); w.className = "xpwrap"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "EXP earned");
+  const w = document.createElement("div"); w.className = "xpwrap"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "XP earned");
   w.innerHTML = '<div class="xpcard r-' + h.rarity + '"><div class="xpburst" id="xpburst"></div>' +
     '<div class="xpart">' + heroArt(h) + "</div>" +
     '<div class="xpname">' + esc(h.name) + '</div><div class="xprar"><span class="t-' + h.rarity + '">' + esc(H_RLAB[h.rarity]) + "</span></div>" +
-    '<div class="xpgain">+' + fmt(x.xp) + " Hero EXP" + (x.left ? ' <small>(left early)</small>' : "") + (x.n > 1 ? ' <small class="xpn">total from ' + x.n + " fights</small>" : "") + "</div>" +
+    '<div class="xpgain">+' + fmt(x.xp) + " Hero XP" + (x.left ? ' <small>(left early)</small>' : "") + (x.n > 1 ? ' <small class="xpn">total from ' + x.n + " fights</small>" : "") + "</div>" +
     '<div class="xplv">Level <b id="xplv">' + b.level + "</b></div>" +
     '<div class="xpbar"><i id="xpfill"><em></em></i></div><div class="xpnum" id="xpnum"></div>' +
     '<div class="xplu" id="xplu"></div>' + xpStatLines(x.mode) +
@@ -10959,7 +11013,7 @@ function xpPopup(u, x) {
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add("open"));
   const fill = w.querySelector("#xpfill"), num = w.querySelector("#xpnum"), lv = w.querySelector("#xplv"), lu = w.querySelector("#xplu");
   const paint = (L, v) => { const need = hXpNeed(L); const max = L >= cap;
-    fill.style.width = (max ? 100 : Math.min(100, 100 * v / need)) + "%"; num.innerHTML = max ? "<b>MAX LEVEL</b>" : "<b>" + fmt(Math.round(v)) + "</b> / " + fmt(need) + " EXP"; lv.textContent = L; };
+    fill.style.width = (max ? 100 : Math.min(100, 100 * v / need)) + "%"; num.innerHTML = max ? "<b>MAX LEVEL</b>" : "<b>" + fmt(Math.round(v)) + "</b> / " + fmt(need) + " XP"; lv.textContent = L; };
   const showUp = (L, n) => { lu.innerHTML = "&#11088; LEVEL UP! &middot; Level " + L + (n ? ' <span class="xppts">+' + n + " skill point" + (n > 1 ? "s" : "") + "</span>" : ""); lu.classList.remove("pop"); void lu.offsetWidth; lu.classList.add("pop"); };
   const burst = () => { const z = w.querySelector("#xpburst"); if (quiet || !z) return; z.innerHTML = ""; for (let i = 0; i < 26; i++) { const s = document.createElement("i"), ang = Math.random() * 6.283, d = 60 + Math.random() * 110;
       s.style.setProperty("--dx", (Math.cos(ang) * d).toFixed(0) + "px"); s.style.setProperty("--dy", (Math.sin(ang) * d).toFixed(0) + "px"); s.style.animationDelay = (Math.random() * .12).toFixed(2) + "s"; z.appendChild(s); } };
@@ -10996,7 +11050,7 @@ function xpPopup(u, x) {
 function xpStatLines(mode) {
   const L = [], b = typeof BSTAT !== "undefined" ? BSTAT : null, s = typeof TRAIN !== "undefined" ? TRAIN.s : null;
   if (mode === "friendly" && b) L.push("&#127873; " + b.friendly_wins + " / 5 Tyde Battle wins toward a free vault" + (b.friendly_vaults >= b.friendly_vaults_max ? " (daily free vaults used up)" : ""));
-  if ((mode === "friendly" || mode === "wager") && b) L.push("&#11088; " + Math.max(0, b.xp_battles_max - b.xp_battles) + " player battles left today that give EXP");
+  if ((mode === "friendly" || mode === "wager") && b) L.push("&#11088; " + Math.max(0, b.xp_battles_max - b.xp_battles) + " player battles left today that give XP");
   if (s && typeof trainFree === "function") { const fr = trainFree(); L.push(fr > 0 ? "&#9876;&#65039; " + fr + " fight" + (fr === 1 ? "" : "s") + " before a rest" : "&#9203; Your heroes are resting now"); }
   return L.length ? '<div class="xpstat">' + L.map(t => "<div>" + t + "</div>").join("") + "</div>" : "";
 }
@@ -11110,6 +11164,61 @@ function sfxProbe() {
   for (const g in SFX.groups) { SFX.have[g] = []; if (!SFX_FILES.includes(g)) continue; const next = n => { if (n > SFX.groups[g]) return; const a = new Audio(); a.preload = "auto";
     a.addEventListener("canplaythrough", () => { SFX.have[g].push(a); next(n + 1); }, { once: true }); a.addEventListener("error", () => {}, { once: true }); a.src = "arena/" + g + n + ".mp3"; }; next(1); }
 }
+// A bag per sound keeps consecutive uses distinct even across counterattacks.
+// Leave cast/release timings alone. Change the colour of the recorded impacts
+// and swings a little, and build the other impacts right here (no downloads).
+const IMPACT_TAKES = new Map();
+function impactTake(key) {
+  let state = IMPACT_TAKES.get(key);
+  if (!state) IMPACT_TAKES.set(key, state = { bag: [], last: -1 });
+  const bag = state.bag;
+  if (!bag.length) {
+    bag.push(0, 1, 2, 3);
+    for (let i = 3; i; --i) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    if (bag[3] === state.last) [bag[3], bag[0]] = [bag[0], bag[3]];
+  }
+  const i = state.last = bag.pop();
+  return { i, rate: [.957, .985, 1.015, 1.043][i] + (Math.random() - .5) * .012, gain: .91 + Math.random() * .09 };
+}
+function impactRecording(key, src, g) {
+  const v = impactTake(key);
+  if (src.playbackRate) src.playbackRate.value = v.rate;
+  g.gain.value *= v.gain;
+  // Four broad EQ cuts alternate the weight and edge of the same sample.
+  if (!g.context || !g.context.createBiquadFilter) { src.connect(g); return; }
+  const eq = g.context.createBiquadFilter();
+  eq.type = "peaking"; eq.Q.value = .7; eq.frequency.value = [3400, 780, 2000, 320][v.i]; eq.gain.value = -3;
+  src.connect(eq); eq.connect(g);
+}
+// Body sweep, tail pitch, decay, body level, crack level, metallic ring.
+const IMPACT_VOICE = {
+  hit:    [195, 69, .165, .33, .34, 0],
+  block:  [270, 135, .105, .19, .28, 930],
+  crit:   [245, 57, .23, .40, .41, 510],
+  ulthit: [176, 46, .32, .42, .42, 350],
+  ko:     [130, 39, .41, .45, .35, 225]
+};
+let impactNoise = null;
+function fightImpact(group) {
+  if (AMUTE) return;
+  const c = ac(); if (!c) return;
+  const [start, end, decay, body, crack, ring] = IMPACT_VOICE[group], { i, rate, gain } = impactTake(group);
+  const t = c.currentTime, out = sfxOut(c);
+  // A heavy thud, knuckle crack, glancing slap, and tight snap.
+  const length = [1.2, .86, 1.03, .74][i], cut = [825, 2050, 3100, 1470][i];
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  if (!impactNoise || impactNoise.sampleRate !== c.sampleRate) impactNoise = noiseBuf(c, .42);
+  s.buffer = impactNoise; if (s.playbackRate) s.playbackRate.value = rate;
+  f.type = "lowpass"; f.frequency.value = (ring ? cut + 960 : cut) * rate;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(crack * gain, t + .001);
+  g.gain.exponentialRampToValueAtTime(.0001, t + decay * length);
+  s.connect(f); f.connect(g); g.connect(out); s.start(t, i * .07); s.stop(t + Math.min(.18, decay * length));
+  tone(c, i === 1 ? "triangle" : "sine", start * rate, end * rate, t, decay * length, body * gain, out);
+  if (ring || i === 2 || i === 3) {
+    const h = (ring || 410) * [1, 1.32, 1.66, 1.14][i] * rate;
+    tone(c, "sine", h, h * (ring ? .975 : .42), t, ring ? .28 * length : .066, (ring ? .092 : .073) * gain, out);
+  }
+}
 function fightSfx(group, fallback, el) {
   const own = el && (group === "swing" || group === "ult") ? SFX.el[(group === "swing" ? "attack-" : "ultimate-") + el] : null;     // each element has its own attack and ultimate sound
   const ownKey = el && (group === "swing" || group === "ult") ? (group === "swing" ? "attack-" : "ultimate-") + el : null, wb = ownKey && SFX.buf[ownKey];
@@ -11118,11 +11227,12 @@ function fightSfx(group, fallback, el) {
   if (wb) { if (AMUTE) return; const c = ac(); if (!c) return; const now = performance.now();
     if (now - (SFX.lastAt[ownKey] || 0) < 70) return; SFX.lastAt[ownKey] = now;                    // never the same recording twice on top of itself
     SFX.live = SFX.live.filter(x => !x.done); if (SFX.live.length >= 6) { const o = SFX.live.shift(); try { o.src.stop(); } catch (e) {} }
-    const src = c.createBufferSource(), g = c.createGain(), rec = { src, done: false }; src.buffer = wb; g.gain.value = 0.8; src.connect(g); g.connect(audBus("sfx") || c.destination); src.onended = () => { rec.done = true; };
+    const src = c.createBufferSource(), g = c.createGain(), rec = { src, done: false }; src.buffer = wb; g.gain.value = 0.8; impactRecording(ownKey, src, g); g.connect(audBus("sfx") || c.destination); src.onended = () => { rec.done = true; };
     try { src.start(); SFX.live.push(rec); (window.__SFXLOG = window.__SFXLOG || []).push([ownKey, Math.round(now)]); } catch (e) {} return; }
-  if (own && !SFX.buf[ownKey] && SFX.bufTried[ownKey] !== "ok") { if (AMUTE) return; const a = own.cloneNode(); a.volume = 0.8 * SFXVOL; const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
+  if (own && !SFX.buf[ownKey] && SFX.bufTried[ownKey] !== "ok") { if (AMUTE) return; const a = own.cloneNode(), v = impactTake(ownKey); a.preservesPitch = false; a.playbackRate = v.rate; a.volume = 0.8 * SFXVOL * v.gain; const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
   const list = SFX.have[group];
   if (list && list.length) { if (AMUTE) return; const i = SFX.turn[group] = ((SFX.turn[group] || 0) + 1) % list.length, a = list[i].cloneNode(); a.volume = 0.85 * SFXVOL; const p = a.play(); if (p && p.catch) p.catch(() => {}); return; }
+  if (IMPACT_VOICE[group]) return fightImpact(group);
   if (fallback) heroSound(fallback);                                                        // Update 28: the Sound effects bus sets the volume
 }
 (function () { const _open = openFight; openFight = function () { sfxProbe(); return _open.apply(this, arguments); }; })();
@@ -11330,7 +11440,7 @@ async function pvpPoll(afterAnswer = false) {
     if (!HLOADED || !MYH.length) await heroLoad();
     if (!current()) return;
     const wager = inc.mode === "wager";
-    const w = pvpBox("in" + inc.id, "<h3>\u2694\uFE0F " + esc(inc.from) + " challenges you!</h3><p class=\"asktxt\">" + (wager ? "A <b>Wager Battle</b>. Winner takes both wagers." : "A <b>Tyde Battle</b>. Nothing to lose, EXP for both.") + " Answer within <b class=\"pvleft\"></b>.</p>" +
+    const w = pvpBox("in" + inc.id, "<h3>\u2694\uFE0F " + esc(inc.from) + " challenges you!</h3><p class=\"asktxt\">" + (wager ? "A <b>Wager Battle</b>. Winner takes both wagers." : "A <b>Tyde Battle</b>. Nothing to lose, XP for both.") + " Answer within <b class=\"pvleft\"></b>.</p>" +
       pvpFighterLine(inc.hero) + (wager ? '<p class="pvline">They put up: ' + pvpStakeText(inc.stake) + "</p>" : "") +
       (MYH.length ? '<label class="fl">You fight with<select class="pvmyhero">' + pvpHeroOpts(HTRAIN.uh) + "</select></label>" + (wager ? '<div class="pvhead">What you put up <small>You lose this if you lose the fight</small></div>' + pvpStakeForm("pvinstake") : "")
                   : '<p class="anote">You need a hero to accept. Get one in the Hero Shop.</p>') +
@@ -11423,7 +11533,7 @@ closeArena = async function () {
   const run = ARENA, wasPvp = run && run.pvp && !run.over;
   if (wasPvp && !run.asking) {
     run.asking = true;
-    const ok = await askBox({ title: run.live ? "Quit and forfeit?" : "Leave the battle?", html: run.live ? "The battle has started, so quitting is a <b>forfeit</b>: it counts as a loss" + (run.pvp.mode === "wager" ? " and <b>your wager goes to the other player</b>" : "") + ". You get no EXP for it." : "The battle hasn't started. Leaving now cancels it.", yes: run.live ? "Forfeit and quit" : "Leave", no: "Cancel" });
+    const ok = await askBox({ title: run.live ? "Quit and forfeit?" : "Leave the battle?", html: run.live ? "The battle has started, so quitting is a <b>forfeit</b>: it counts as a loss" + (run.pvp.mode === "wager" ? " and <b>your wager goes to the other player</b>" : "") + ". You get no XP for it." : "The battle hasn't started. Leaving now cancels it.", yes: run.live ? "Forfeit and quit" : "Leave", no: "Cancel" });
     run.asking = false; if (!ok || ARENA !== run) return;
     run.over = true; try { await sb.rpc("pvp_leave", { p_id: run.id }); } catch (e) {}
   } else if (wasPvp) return;
@@ -11515,7 +11625,7 @@ openHeroCard = async function (uhId, readOnly, row) {
   const nr = ASC_NEXT[h.rarity], cap = H_ASC, ready = nr && u.level >= cap;
   const card = (a, ic, t, s, cls) => '<button type="button" class="hdm' + (cls ? " " + cls : "") + '" data-a="' + a + '"><span>' + ic + "</span>" + t + "<small>" + s + "</small></button>";
   acts.outerHTML = '<div class="hdgrid three">' +
-    card("trials", "&#127958;&#65039;", "Train", "AI Battle: fight and earn EXP", "gold") +
+    card("trials", "&#127958;&#65039;", "Train", "AI Battle: fight and earn XP", "gold") +
     card("friendly", "&#129309;", "Tyde Battle", "Player versus Player", "gold") +
     card("wager", "&#128176;", "Wager Battle", "Bet and fight a player", "gold") + "</div>" +
     (ready ? '<div class="hdgrid one">' + card("ascend", "&#11014;&#65039;", "Ascend to " + H_RLAB[nr], esc(h.name) + " reached level " + cap + (u.level < H_CAP[h.rarity] ? ". You can also keep leveling to " + H_CAP[h.rarity] : ""), "gold") + "</div>" : "");
@@ -12306,7 +12416,7 @@ const TOUR = [
     prep: () => { tCloseAll(); siteGo("battle"); window.scrollTo(0, 0); }, target: ["#bequip", ".bmode.bm-practice"],
     text: () => !ME ? "Sign in to see your hero and choose a battle." : tFind("#ar2change") ? "Pick your hero with the arrows, swipe, or tap <b>Change hero</b>." : "Your selected hero appears here. Choose a battle mode to get started." },
     { prep: () => { tCloseAll(); if ($("battle").classList.contains("hidden")) siteGo("battle"); }, target: ".bmode.bm-practice", extra: ".bmode.bm-train", tap: true,
-    text: "Then pick a mode. Start in the <b>Training Grounds</b> to learn the moves (free, no timer). Fight the computer in <b>AI Battle</b> for EXP." }] },
+    text: "Then pick a mode. Start in the <b>Training Grounds</b> to learn the moves (free, no timer). Fight the computer in <b>AI Battle</b> for XP." }] },
   // ---- extra tips (can be skipped) ----
   { t: "&#128167; Tydraters", adv: 1, parts: [{
     needMe: true, prep: () => { tCloseAll(); if (ME && ME.tiktok_key) openMyVault(true); else siteGo("hmine"); },
@@ -12331,7 +12441,7 @@ const TOUR = [
     alt: "#navheroes", altText: "In AI Battle, a few fights in a row are free, then your hero rests. Wait for free or use a training skip." }] },
   { t: "&#129309; Player battles", adv: 1, parts: [{
     prep: () => { tCloseAll(); siteGo("battle"); }, target: ".bmode.bm-friendly", extra: ".bmode.bm-wager", tap: true,
-    text: "<b>Tyde Battles</b> give 30% more EXP than AI Battle. <b>Wager Battles</b> give the most EXP and put Tydraters, prizes or heroes on the line. Winner takes both." }] },
+    text: "<b>Tyde Battles</b> give 30% more XP than AI Battle. <b>Wager Battles</b> give the most XP and put Tydraters, prizes or heroes on the line. Winner takes both." }] },
   { t: "&#11014;&#65039; Ascend", adv: 1, parts: [{
     needMe: true, prep: () => { tCloseAll(); siteGo("hmine"); }, target: [() => tSmall(tAscCard()), tFirstHero, "#hgoshop", "#mhclear"], tap: () => !!tAscCard(),
     text: () => tAscCard() ? "Open this hero's card to see when it can <b>Ascend</b>." : "Mythic is the highest rarity. Heroes below Mythic can <b>Ascend</b> at level 25.",
@@ -12780,7 +12890,7 @@ async function openHeroCard(uhId, readOnly, row) {
     '<div class="hcwrap"><div class="hcleft"><div class="hdtop hcart">' + heroArt(h) + "</div>" +
       '<h3 class="hcname">' + esc(h.name) + '</h3><div class="hcmeta">' + rarTag(h.rarity) + typeTag(h) + elTag(h.element) + "</div>" +
       '<div class="hclv"><span class="hclvn">Lv <b>' + u.level + '</b></span><div class="hxp"><i style="width:' + (maxed ? 100 : Math.round(100 * u.xp / need)) + '%"></i></div>' +
-      "<small>" + (maxed ? "MAX LEVEL" : u.xp + " / " + need + " EXP") + "</small></div>" + (mine ? '<div class="hcfights" id="hcfights"></div>' : "") +
+      "<small>" + (maxed ? "MAX LEVEL" : p4XpNext(u.level, u.xp, need)) + "</small></div>" + (mine ? '<div class="hcfights" id="hcfights"></div>' : "") +
       '<details class="hcmore"><summary>Moves, class and all stats</summary>' + heroMoves(h, u) + heroCaps(h) + elDetail(h.element) +
         '<div class="hdmid"><div id="hstats">' + statRows(h, u, false) + '</div><div id="hrad">' + radar(heroStats(h, u), heroStats(h, {})) + "</div></div>" +
         '<div class="hcapline">Power <b id="hpw">' + hNum(heroPower(heroStats(h, u))) + "</b> &middot; " + u.wins + " wins &middot; " + u.losses + " losses</div></details></div>" +
@@ -12835,7 +12945,7 @@ function battleReport(r, h, u) {
   askBox({ top: true, title: won ? "\uD83C\uDFC6 Victory" : "\uD83D\uDCA5 Defeat", yes: "Close", no: null,
     html: '<div class="brep"><div class="brside"><div class="brart">' + heroArt(h) + "</div><b>" + esc(h.name) + "</b>" + (L ? bar(L.hp[0], L.max[0]) : "") + "</div>" +
       '<div class="brvs">VS</div><div class="brside"><div class="brart">' + heroArt(o) + "</div><b>" + esc(o.name) + "</b><small>Lv " + ((r.opponent || {}).level || "?") + "</small>" + (L ? bar(L.hp[1], L.max[1]) : "") + "</div></div>" +
-      '<div class="brfacts"><span>+' + (r.xp || 0) + " EXP</span>" + (L ? "<span>" + (L.ko ? "Knockout" : "Time ran out") + "</span><span>" + L.t + "s</span>" : "") + "<span>" + new Date(r.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "</span></div>" });
+      '<div class="brfacts"><span>+' + (r.xp || 0) + " XP</span>" + (L ? "<span>" + (L.ko ? "Knockout" : "Time ran out") + "</span><span>" + L.t + "s</span>" : "") + "<span>" + new Date(r.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "</span></div>" });
 }
 
 /* ================= SELL: one page for vault items and heroes =================
@@ -13382,7 +13492,7 @@ function annSetMute(m) { ANN.mute = !!m; if (m) annStop(); try { localStorage.se
 
 /* =====================================================================================
    TYdration Vault | Update 25
-   Combat presentation and reliability: one opening, one knockout sequence, one results screen (with the EXP), one rest clock.
+   Combat presentation and reliability: one opening, one knockout sequence, one results screen (with the XP), one rest clock.
    MENU and AUTO side by side, AUTO before the fight starts, no AUTO in Wager Battles, sounds that play on iPhone without a tap.
    ===================================================================================== */
 
@@ -13752,7 +13862,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241220";
+const TYD_BUILD = "202612241330";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -14118,7 +14228,7 @@ function freeVaultGo() { if (!ME) return needSignIn("Sign in to collect a free v
 
 /* =====================================================================================
    NEW-PLAYER JOURNEY (master prompt): Create account -> free vault -> open it -> free hero -> your hero's page -> learn the moves
-   (Training Grounds) -> first real battle (AI Battle: results, EXP, level bar) -> My Vault -> optional tour.
+   (Training Grounds) -> first real battle (AI Battle: results, XP, level bar) -> My Vault -> optional tour.
    Every step is saved on the server (onboarding_set), so a refresh or another device carries on from the same step. The rewards
    come from the same server functions as before (claim_signup_vault, claim_starter_hero): each gives once per account, so going
    through a step again never gives anything twice. Existing players who finished setup never see any of this.
@@ -14138,7 +14248,7 @@ const ONB_OLD = { start: "vault", tour: "done", link_later: "hero" };
       siteGo("hmine"); await vSleep(450); if (!u) return onbNext("heropage");
       await openHeroCard(u.id); await vSleep(150); if (!HD) return;
       const h = HMAP[u.hero_id], c = document.createElement("div"); c.className = "onbcard";
-      c.innerHTML = '<div class="onbstep">Step 3 of 6 &middot; Your hero</div><b>Meet ' + esc(h.name) + "</b><span>" + H_RLAB[h.rarity] + " &middot; level " + u.level + " &middot; " + u.xp + " / " + hXpNeed(u.level) + " EXP. Fill the bar to level up. Every level brings 2 Skill Points.</span>" +
+      c.innerHTML = '<div class="onbstep">Step 3 of 6 &middot; Your hero</div><b>Meet ' + esc(h.name) + "</b><span>" + H_RLAB[h.rarity] + " &middot; level " + u.level + " &middot; " + u.xp + " / " + hXpNeed(u.level) + " XP. Fill the bar to level up. Every level brings 2 Skill Points.</span>" +
         '<div class="onbbtns"><button type="button" class="btn-gold" id="onbfight">&#9876;&#65039; Learn to fight</button><button type="button" class="linkbtn" id="onbskip">Skip setup</button></div>';
       const box = HD.querySelector(".hcright") || HD.querySelector(".askbox, .hbox") || HD; box.prepend(c);
       c.querySelector("#onbfight").onclick = () => { closeHeroModal(); onbNext("heropage"); };
@@ -14147,7 +14257,7 @@ const ONB_OLD = { start: "vault", tour: "done", link_later: "hero" };
     if (step === "firstfight") { ONB.active = true; ONB.step = step;
       await heroLoad(); const u = myHero(HTRAIN.uh) || MYH[0]; if (!u) return onbNext("firstfight");
       setActiveHero(u.id); HTRAIN.uh = u.id; BMODE = "train"; BHOME = false; openBattle(true, true);
-      toast("\u2694\uFE0F Your first real battle: AI Battle. Press Find a match when you're ready. Win or lose, your hero earns EXP."); return; }   // 29.2: you start every battle yourself
+      toast("\u2694\uFE0F Your first real battle: AI Battle. Press Find a match when you're ready. Win or lose, your hero earns XP."); return; }   // 29.2: you start every battle yourself
     if (step === "myvault") { ONB.active = true; ONB.step = step;
       try { if (ARENA) await closeArena(); } catch (e) {}
       openMyVault(true); await vSleep(900); return onbVaultCoach(); }
@@ -14377,7 +14487,7 @@ try { menuLabel(); } catch (e) {}
 
 /* =====================================================================================
    NEW PLAYERS (Update 28): play first, make an account last.
-   Start Playing for Free -> tutorial fight 1 (Uncommon vs Common) -> LAST FIGHT (Epic Bruce vs Legendary Poseidon) -> EXP ->
+   Start Playing for Free -> tutorial fight 1 (Uncommon vs Common) -> LAST FIGHT (Epic Bruce vs Legendary Poseidon) -> XP ->
    My Vault tour on example data (items, heroes) -> Battles menu -> Shop menu -> Create account -> 1 Common hero + 5 vaults -> My Vault.
    Nothing in the tutorial is saved to an account: the fights run in the browser, the vault is example data, every click outside
    the highlighted spot is blocked, and the steps are remembered only on this device (localStorage "tyd_gt").
@@ -14548,8 +14658,8 @@ function gtXP() {
   xpPopup({ id: 0, hero_id: id, level: a.level, xp: a.xp }, { before: b, xp: gain, mode: "tutorial" });
   const w = document.querySelector(".xpwrap:last-of-type"), c = w && w.querySelector(".xpcard"); if (!c) return gtTour("vault");
   c.classList.add("g28xp"); c.insertAdjacentHTML("afterbegin", '<div class="g28tag">Tutorial example</div>');
-  c.querySelector(".xpbtns").insertAdjacentHTML("beforebegin", '<div class="g28xpnote"><b>Battles earn your hero EXP!</b> Level up your heroes by fighting in AI Battle, Tyde Battles and Wager Battles.' +
-    '<small>Training Grounds is practice, so it gives no EXP. These rewards were an example and aren\u2019t saved.</small></div>');
+  c.querySelector(".xpbtns").insertAdjacentHTML("beforebegin", '<div class="g28xpnote"><b>Battles earn your hero XP!</b> Level up your heroes by fighting in AI Battle, Tyde Battles and Wager Battles.' +
+    '<small>Training Grounds is practice, so it gives no XP. These rewards were an example and aren\u2019t saved.</small></div>');
   c.querySelectorAll("#xpspend, #xpasc").forEach(x => x.remove());
   // Continue and the popup's own keyboard shortcuts both close it. Advance once after either.
   const closed = new MutationObserver(() => {
@@ -15442,7 +15552,7 @@ async function refLoad() {
 function refGate(cont) {
   if (!ME || REF.running || REF.need !== true || REF.for !== ME.id) return false;
   (async () => {
-    const ok = await askBox({ title: "\u2694\uFE0F Battle controls have been updated!", html: "Let's take a quick look at how everything works. <b>New:</b> your shield only blocks hits from the front, so face your opponent. It takes about a minute, earns no EXP and uses none of your fights.", yes: "Let's go", no: "Not now" });
+    const ok = await askBox({ title: "\u2694\uFE0F Battle controls have been updated!", html: "Let's take a quick look at how everything works. <b>New:</b> your shield only blocks hits from the front, so face your opponent. It takes about a minute, earns no XP and uses none of your fights.", yes: "Let's go", no: "Not now" });
     if (ok) refRun(cont);
   })();
   return true;
@@ -15570,7 +15680,7 @@ async function ownLoadPlayer(id, note) {
   if (error || !data || !data.ok) { if (OWN.data) toast(error ? nice(error) : (data && data.reason) || "Couldn't refresh", true); else { box.innerHTML = '<p class="pe2-empty">' + ownErr(error, data) + '</p><button type="button" class="t2-btn">Try again</button>'; box.lastChild.onclick = () => ownLoadPlayer(id); } return; }
   OWN.data = data; if ($("ownq") && !$("ownq").value) $("ownq").value = data.username; ownPlayerHTML(note);
 }
-const OWN_KINDS = [["tydraters", "Tydraters"], ["vaults", "Unopened vaults"], ["skips", "Training skips"], ["item", "Prize"], ["hero", "Hero"], ["xp", "EXP"]];
+const OWN_KINDS = [["tydraters", "Tydraters"], ["vaults", "Unopened vaults"], ["skips", "Training skips"], ["item", "Prize"], ["hero", "Hero"], ["xp", "XP"]];
 function ownHave(kind, ref) {
   const d = OWN.data; if (!d) return 0;
   if (kind === "tydraters") return +d.tydraters || 0; if (kind === "vaults") return +d.vaults || 0; if (kind === "skips") return +d.skips || 0;
@@ -15601,7 +15711,7 @@ function ownShelf() {
   box.innerHTML = '<div class="pe2-filt"><div class="pe2-s">' + T2.ic("Search", 18) + '<input class="t2-in" type="search" id="ownrq" placeholder="Filter records\u2026" aria-label="Filter records" autocomplete="off"></div><select class="t2-in" id="ownrr" aria-label="Rarity"><option value="">All rarities</option>' + rar.map(t => '<option value="' + t + '">' + rarName(t) + "</option>").join("") + '</select></div><div id="ownrows"></div>';
   const draw = () => { const q = norm(OWN.q), hit = (n, t) => (!q || norm(n).includes(q)) && (!OWN.rf || t === OWN.rf);
     const rows = prizes ? ownItems().filter(r => hit(r.n, r.t)).map(r => '<div class="pe2-en"><span class="th"><img alt="" data-n="' + esc(r.n) + '"></span><div><b>' + esc(r.n) + "</b><small>" + rarName(r.t) + " \u00b7 \u00d7" + fmt(r.q) + " \u00b7 " + fmt(priceOf(r.n)) + '</small></div><button type="button" class="t2-btn danger" data-take="' + esc(r.n) + '" aria-label="Remove ' + esc(r.n) + '">Remove</button></div>')
-      : (d.heroes || []).filter(u => hit(u.name || u.hero, u.rarity)).map(u => '<div class="pe2-en"><span class="th"><img alt=""' + heroPicAttr(u.hero) + '></span><div><b>' + esc(u.name || u.hero) + "</b><small>" + rarName(u.rarity) + " \u00b7 Level " + u.level + " \u00b7 " + fmt(u.xp) + " pts \u00b7 " + u.wins + "W " + u.losses + 'L</small></div><button type="button" class="t2-btn" data-xp="' + u.id + '" aria-label="Give EXP to ' + esc(u.name || u.hero) + '">EXP</button></div>');
+      : (d.heroes || []).filter(u => hit(u.name || u.hero, u.rarity)).map(u => '<div class="pe2-en"><span class="th"><img alt=""' + heroPicAttr(u.hero) + '></span><div><b>' + esc(u.name || u.hero) + "</b><small>" + rarName(u.rarity) + " \u00b7 Level " + u.level + " \u00b7 " + fmt(u.xp) + " pts \u00b7 " + u.wins + "W " + u.losses + 'L</small></div><button type="button" class="t2-btn" data-xp="' + u.id + '" aria-label="Give XP to ' + esc(u.name || u.hero) + '">XP</button></div>');
     ownList($("ownrows"), rows, q || OWN.rf ? "No matching records. Clear the search or filter." : prizes ? "No prizes." : "No heroes.", kids => kids.forEach(e => { const b = e.querySelector("button"); b.onclick = () => ownForm(prizes ? "item" : "xp", prizes ? b.dataset.take : b.dataset.xp, prizes ? "take" : "give", true); })); };
   $("ownrq").value = OWN.q; $("ownrr").value = OWN.rf; $("ownrq").oninput = e => { OWN.q = e.target.value; draw(); }; $("ownrr").onchange = e => { OWN.rf = e.target.value; draw(); }; draw();
 }
@@ -15653,7 +15763,7 @@ function ownSubmit() {
   if (act === "take" && q > ownHave(kind, ref)) return bad(d.username + " doesn't have that many.", $("ownqty"));
   const big = kind === "tydraters" ? q >= 100000 : kind === "item" ? q >= 10 || c.p * q >= 1000000 : kind === "vaults" ? q >= 50 : kind === "skips" ? q >= 100 : kind === "hero" ? q >= 5 : q >= 5000, strict = act === "take" || big;
   if (strict && !why) return bad("Add a reason for removals and big changes. It goes in the log.", $("ownwhy"));
-  const name = kind === "tydraters" ? "Tydraters" : kind === "vaults" ? "unopened vault" + (q === 1 ? "" : "s") : kind === "skips" ? "training skip" + (q === 1 ? "" : "s") : kind === "xp" ? "EXP" : c.l, k = ownCalc();
+  const name = kind === "tydraters" ? "Tydraters" : kind === "vaults" ? "unopened vault" + (q === 1 ? "" : "s") : kind === "skips" ? "training skip" + (q === 1 ? "" : "s") : kind === "xp" ? "XP" : c.l, k = ownCalc();
   const lines = [["Player", esc(d.username) + "<small>ID " + esc(d.id.slice(0, 8)) + "</small>"], [act === "take" ? "Take away" : "Give", fmt(q) + (kind === "item" || kind === "hero" ? " \u00d7 " : " ") + esc(name)]];
   if (kind === "xp") lines.push(["Hero", esc(c.l)]); lines.push([k.t, k.v]); if (kind === "item") lines.push(["Value", fmt(c.p * q) + " Tydraters"]); lines.push(["Reason", why ? esc(why) : "None"]);
   // one token = one change: the same change tried again (a lost connection) keeps its token, so the server can only do it once
@@ -15675,7 +15785,7 @@ function ownSubmit() {
       finally { OWN.busy = false; } } });
 }
 function ownLogRows(rows) {
-  const w = { tydraters: "Tydraters", vaults: "unopened vaults", skips: "training skips", item: "\u00d7", hero: "\u00d7", xp: "EXP" };
+  const w = { tydraters: "Tydraters", vaults: "unopened vaults", skips: "training skips", item: "\u00d7", hero: "\u00d7", xp: "XP" };
   return rows.map(a => { const res = a.result || {}, before = a.before != null ? a.before : res.before, after = a.after != null ? a.after : res.after, ref = a.ref ? esc((HMAP[a.ref] && HMAP[a.ref].name) || a.ref) : "";
     const t = (a.action === "take" ? "Took " : "Gave ") + fmt(+a.qty || 0) + " " + (a.asset === "item" || a.asset === "hero" ? "\u00d7 " + ref : esc(w[a.asset] || a.asset) + (ref ? " \u00b7 " + ref : ""));
     return ownEv(t, [a.target_name ? esc(a.target_name) : "", a.ok ? before != null ? [before, after].map(x => esc(/^\d+$/.test(x) ? fmt(+x) : x)).join(" \u2192 ") : "Done" : "Refused: " + esc(a.error || res.reason || ""), a.reason ? esc(a.reason) : "", a.admin ? esc(a.admin) : "", a.id ? "#" + a.id : ""].filter(Boolean).join(" \u00b7 "), a.created_at, !a.ok); });
@@ -16132,7 +16242,9 @@ function elLoad(el) {
 function elSound(C, what, gain) {
   const key = C.key + ":" + what; if (ELS.done.has(key)) return false; ELS.done.set(key, 1); if (ELS.done.size > 80) ELS.done.delete(ELS.done.keys().next().value);      // once per cast, whatever the network repeats
   if (typeof AMUTE !== "undefined" && AMUTE) return false; const c = ac(), b = ELS.buf[C.el]; if (!c || !b) return false;
-  try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = gain; s.connect(g); g.connect(audBus("sfx") || c.destination); s.start(c.currentTime, what === "rel" ? 0 : .36, what === "rel" ? .36 : .78); C.src = C.src || []; C.src.push(s); ELS.log.push([C.key, C.el, what, gain]); if (ELS.log.length > 60) ELS.log.shift(); return true; } catch (e) { return false; }
+  try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = gain;
+    if (what === "imp" && typeof impactRecording === "function") impactRecording("element-" + C.el, s, g); else s.connect(g);
+    g.connect(audBus("sfx") || c.destination); s.start(c.currentTime, what === "rel" ? 0 : .36, what === "rel" ? .36 : .78); C.src = C.src || []; C.src.push(s); ELS.log.push([C.key, C.el, what, gain]); if (ELS.log.length > 60) ELS.log.shift(); return true; } catch (e) { return false; }
 }
 /* ---------- particles: small ready-made pictures, no blur filters, a fixed ceiling, so an old phone keeps its frame rate ---------- */
 const EP = { list: [], spr: {}, on: false, t: 0, low: false, slow: 0 };
@@ -16264,17 +16376,21 @@ function elCast(run) {
 function elRelease(run, C, dir) {
   if (C.st !== "wind") return; C.st = "fly"; C.dir = dir || run.face[C.i] || 1; C.rt = fightNow(run); const h = elHand(run, C), Z = F_SIZE * (run.psize || 1); C.Z = Z; C.y = Math.max(.3 * Z, Math.min(.95 * Z, h.y)); C.w = EL_SIZE[C.el] * .62 * Z * (1 + .035 * C.rar);
   const o = 1 - C.i, tx = elX(run, o), front = (tx - elX(run, C.i)) * C.dir; C.x = elX(run, C.i) + C.dir * Math.min(Math.abs(h.x - elX(run, C.i)), Math.max(.12 * Z, front > 0 ? front - .16 * Z : 9)); C.near = front > 0 && front < 1.15 + .2 * Z;
-  elSound(C, "rel", C.near ? .38 : .76); EL_FX[C.el].burst(run, { x: C.x, y: C.y }, C.dir, Z, 1 + C.rar * .14); const a = run.act[C.i];
+  elSound(C, "rel", C.near ? .38 : .76); EL_FX[C.el].burst(run, { x: C.x, y: C.y }, C.dir, Z * EL_ART_SCALE, 1 + C.rar * .14); const a = run.act[C.i];
   if (C.thr && a && a.attach && a.attach[0]) { C.w3 = a.attach[0]; C.w3.gone = true; C.th = { w: C.w3, size: a.size, p: [C.x, C.y, .12], d: [C.dir, 0, 0] }; (run.v.thrown = run.v.thrown || []).push(C.th); }
   if (C.i === 0) { run.dirty = true; run.hitAt = performance.now() + Math.max(60, Math.min(520, ((front > 0 ? front : 0) - .8) / F_ELV * 1000)); }
 }
 function elFind(run, a, id) { const L = run.els || []; let C = L.find(c => c.i === a && c.id === id && id != null); if (!C) { C = L.find(c => c.i === a && c.id == null && c.st !== "end"); if (C) C.id = id; } return C; }
 function elEdge(run, C) { const o = 1 - C.i, a = run.act[o]; return elX(run, o) - C.dir * .2 * (a ? a.size : F_SIZE); }
+// C.w drives contact and the return path of thrown weapons. Shrink only the
+// artwork, keeping its leading edge in the same place as the original shot.
+const EL_ART_SCALE = .68;
 function elImpact(run, C, e) {
   if (C.hitDone) return; C.hitDone = true; const o = 1 - C.i, X = elEdge(run, C), y = C.y == null ? .55 * F_SIZE : C.y, Z = C.Z || F_SIZE, d = C.dir || run.face[C.i]; C.st = "break"; C.bt = fightNow(run); C.x = C.x == null ? X : C.x; C.res = e.r;
   if (e.hp) { setHP(0, e.hp[0], run.max[0]); setHP(1, e.hp[1], run.max[1]); } run.st.round++;
-  if (e.r === "full") { aPop(o, "BLOCKED", "blk"); EL_FX[C.el].fade(run, X, y, d, Z); fightSfx("block", "hit"); if (run.act[o]) run.act[o].flash = .3; if (o === 1) elGuard(run); return; }
-  EL_FX[C.el].hit(run, X, y, d, Z, (e.r === "block" ? .45 : 1) * (1 + C.rar * .14)); if (+e.d > 0) elSound(C, "imp", .8);
+  if (e.r === "full") { aPop(o, "BLOCKED", "blk"); EL_FX[C.el].fade(run, X, y, d, Z * .5); fightSfx("block", "hit"); if (run.act[o]) run.act[o].flash = .3; if (o === 1) elGuard(run); return; }
+  const burstSize = Math.min(Z, run.act[o]?.size || Z) * (e.r === "block" ? .5 : EL_ART_SCALE);
+  EL_FX[C.el].hit(run, X, y, d, burstSize, (e.r === "block" ? .45 : 1) * (1 + C.rar * .14)); if (+e.d > 0) elSound(C, "imp", .8);
   const hp = Math.round(+e.d) || (+e.d > 0 ? 1 : 0); aPop(o, e.r === "block" ? "BLOCKED" : "", e.r === "block" ? "blk" : "el-" + C.el, { v: hp });
   if (run.act[o]) run.act[o].flash = e.r === "block" ? .3 : .5;
   if (e.r === "block") { if (o === 1) elGuard(run); return; }
@@ -16287,9 +16403,9 @@ function elTick(run, dt) {
   const L = run.els; if (!L || !L.length) { if (run.v) run.v.el = null; return; } const now = fightNow(run), out = []; if (dt > .034) EP.slow = Math.min(60, EP.slow + 1); else EP.slow = Math.max(0, EP.slow - .25); EP.low = EP.slow > 24;          // a slow phone gets fewer particles, never a slower fight
   for (const C of L) { const t = now - C.t0, a = run.act[C.i], Z = F_SIZE * (run.psize || 1), m = 1 + C.rar * .14, H = () => elHand(run, C), F = EL_FX[C.el]; if (C.cast && a && a.cast === C.cast) a.cast.t = t;
     if (C.st === "wind") { if (run.over && !C.hit) { C.st = "end"; continue; }
-      const k = Math.min(1, t / C.rel); F.gather(run, H, Z, m, k, dt, C); const h = H();
-      if (k > .35 && !C.thr) out.push({ el: C.el, x: h.x, y: h.y, w: EL_SIZE[C.el] * .62 * Z * (.12 + .5 * (k - .35)), dir: run.face[C.i], t: t + C.seed, seed: C.seed, grow: (k - .35) / 1.1, rar: C.rar });
-      else if (C.thr && a && a.attach && a.attach[0] && a.attach[0].tipAt) { const w = a.attach[0]; out.push({ el: C.el, x: w.tipAt[0], y: w.tipAt[1], w: EL_SIZE[C.el] * .3 * Z, dir: run.face[C.i], t: t + C.seed, seed: C.seed, grow: .5 * k, rar: C.rar }); }
+      const k = Math.min(1, t / C.rel); F.gather(run, H, Z * EL_ART_SCALE, m, k, dt, C); const h = H();
+      if (k > .35 && !C.thr) out.push({ el: C.el, x: h.x, y: h.y, w: EL_SIZE[C.el] * .62 * EL_ART_SCALE * Z * (.12 + .5 * (k - .35)), dir: run.face[C.i], t: t + C.seed, seed: C.seed, grow: (k - .35) / 1.1, rar: C.rar });
+      else if (C.thr && a && a.attach && a.attach[0] && a.attach[0].tipAt) { const w = a.attach[0]; out.push({ el: C.el, x: w.tipAt[0], y: w.tipAt[1], w: EL_SIZE[C.el] * .3 * EL_ART_SCALE * Z, dir: run.face[C.i], t: t + C.seed, seed: C.seed, grow: .5 * k, rar: C.rar }); }
       if (C.i === 0 ? t >= C.rel : C.go && t >= C.rel * .55) elRelease(run, C, C.i ? C.goDir || run.face[1] : run.face[0]); else if (C.i === 1 && t > C.rel + .55) { C.st = "end"; if (a && a.cast === C.cast) a.cast.t = Math.max(a.cast.t, C.rel + .1); } }
     if (C.st === "fly") { const previousX = C.x, f = now - C.rt, o = 1 - C.i, ed = elEdge(run, C), head = C.w * EL_HEAD[C.el], ahead = (elX(run, o) - elX(run, C.i)) * C.dir > 0; C.x += C.dir * F_ELV * dt * (C.f0 ? 1 : (C.f0 = 1, .2));
       // Aim the visual core below a jumping hero's feet. Ease down on
@@ -16304,7 +16420,7 @@ function elTick(run, dt) {
         C.y += Math.max(-3.6 * Z * dt, Math.min(aim - C.y, 1.4 * Z * dt));
       } else C.y += (.56 * Z - C.y) * Math.min(1, dt * 5);
       if (C.i === 0 && !C.hit && !C.miss) run.dirty = true;
-      F.trail(run, C.x, C.y, C.dir, Z, m, dt, f);
+      F.trail(run, C.x, C.y, C.dir, Z * EL_ART_SCALE, m, dt, f);
       const past = (C.x + C.dir * head - ed) * C.dir;                                                                 // how far its tip is past the other hero's near side
       // A PvP shot that cleared an airborne target keeps travelling on landing.
       // This is visual only. A later confirmed hit still resolves at the target.
@@ -16315,11 +16431,12 @@ function elTick(run, dt) {
       }
       else if (!C.hit && !C.miss && C.i === 0 && !C.airPassed && ahead && past > .12 * Z && !(run.ojt > 0) && f < .75) C.x = ed + C.dir * (.12 * Z - head);         // touching, waiting for the server's word (a few hundredths of a second): it never flies through someone it is about to hit
       if (online && C.st === "fly" && (C.x - previousX) * C.dir < 0) C.x = previousX;
-      if (Math.abs(C.x - run.camX) > run.visW / 2 + C.w * .7) { C.st = "gone"; C.bt = now; } else if (f > 1.6) { C.st = "break"; C.bt = now; F.fade(run, C.x, C.y, C.dir, Z); }
-      const br = Math.min(1, .62 + f * 4); if (C.st === "fly") out.push({ el: C.el, x: C.x - (C.thr ? C.dir * .08 * Z : 0), y: C.y + Math.sin(f * 14 + C.seed) * .012 * Z, w: C.w * br * (C.thr ? .82 : 1), dir: C.dir, t: f + C.rel + C.seed, seed: C.seed, grow: Math.min(1, .55 + f * 6), rar: C.rar, sx: C.thr && C.el === "steel" ? .4 : 1 });
+      if (Math.abs(C.x - run.camX) > run.visW / 2 + C.w * .7) { C.st = "gone"; C.bt = now; } else if (f > 1.6) { C.st = "break"; C.bt = now; F.fade(run, C.x, C.y, C.dir, Z * EL_ART_SCALE); }
+      const br = Math.min(1, .62 + f * 4) * (C.thr ? .82 : 1);
+      if (C.st === "fly") out.push({ el: C.el, x: C.x + C.dir * head * br * (1 - EL_ART_SCALE) - (C.thr ? C.dir * .08 * Z : 0), y: C.y + Math.sin(f * 14 + C.seed) * .012 * Z, w: C.w * br * EL_ART_SCALE, dir: C.dir, t: f + C.rel + C.seed, seed: C.seed, grow: Math.min(1, .55 + f * 6), rar: C.rar, sx: C.thr && C.el === "steel" ? .4 : 1 });
       if (C.th) { C.th.p = [C.x + C.dir * head * .1, C.y, .14]; C.th.d = [C.dir, -.02, 0]; } }
     if (C.st === "break" || C.st === "gone") { const q = now - C.bt, D = C.st === "gone" ? .01 : .22;
-      if (q < D && !(C.airPassed && C.hitDone)) out.push({ el: C.el, x: C.x + (C.res && C.res !== "miss" ? 0 : C.dir * F_ELV * .3 * q), y: C.y, w: C.w * (1 + q * (C.el === "tide" ? 2.2 : 1.2)), dir: C.dir, t: q + 1 + C.seed, seed: C.seed, grow: 1, gone: Math.min(1, .12 + q / D), rar: C.rar, sy: C.el === "tide" ? 1 - q * 2 : 1, ang: C.el === "tide" ? -q * 3 : 0 });
+      if (q < D && !(C.airPassed && C.hitDone)) out.push({ el: C.el, x: C.x + C.dir * C.w * EL_HEAD[C.el] * (1 - EL_ART_SCALE) + (C.res && C.res !== "miss" ? 0 : C.dir * F_ELV * .3 * q), y: C.y, w: C.w * EL_ART_SCALE * (1 - q / D * .55), dir: C.dir, t: q + 1 + C.seed, seed: C.seed, grow: 1, gone: Math.min(1, .12 + q / D), rar: C.rar, sy: C.el === "tide" ? 1 - q * 2 : 1, ang: C.el === "tide" ? -q * 3 : 0 });
       if (C.th) { const h = H3D.handAt(a, C.cast.side) || H(), r = Math.min(1, q / .3), e = r * r * (3 - 2 * r), x0 = C.x0 == null ? (C.x0 = C.st === "gone" ? run.camX + C.dir * (run.visW / 2 + .2) : C.x) : C.x0;            // the thrown weapon comes back to the same hand (it can't hit anyone on the way)
         C.th.p = [x0 + (h.x - x0) * e, C.y + (h.y - C.y) * e + Math.sin(Math.PI * r) * .3 * Z, .14]; const an = (1 - r) * 6.3; C.th.d = [C.dir * Math.cos(an), Math.sin(an) + .4 * r, 0]; if (r >= 1) { elDrop(run, C); C.st = "end"; } } else if (q > D) C.st = "end"; }
   }
@@ -16536,7 +16653,7 @@ gtEnd = function (run, won) {
 
 /* ---------- step 4: XP, with the example clearly marked ---------- */
 (function () { const _gx = gtXP; gtXP = function () { const r = _gx.apply(this, arguments), c = document.querySelector(".xpwrap:last-of-type .g28xp"); if (!c) return r;
-  const n = c.querySelector(".g28xpnote"); if (n) n.innerHTML = "<b>Battles give your hero EXP.</b> Level up to earn Skill Points for your stats.<small>This is only an example. Your EXP and Skill Points haven\u2019t changed.</small>";
+  const n = c.querySelector(".g28xpnote"); if (n) n.innerHTML = "<b>Battles give your hero XP.</b> Level up to earn Skill Points for your stats.<small>This is only an example. Your XP and Skill Points haven\u2019t changed.</small>";
   const t = c.querySelector(".g28tag"); if (t) t.innerHTML = 'Step 4 of ' + GT_OF; if (t && !c.querySelector(".gxex")) t.insertAdjacentHTML("afterend", '<div class="gxex">EXAMPLE</div>');
   const go = c.querySelector("#xpgo"); if (go) { const old = go.onclick; go.onclick = async () => { go.disabled = true; await gtCover(true); if (old) old(); }; }
   return r; }; })();
@@ -16580,7 +16697,7 @@ gtTour = async function (step) {
   if (step === "battles" || step === "shop") {
     const B = step === "battles";
     return void await show(async () => { gtCleanVault(); goHome(true); window.scrollTo(0, 0); await gcSleep(60); }, B ? "#navheroes" : "#navshop",
-      B ? { tag: gtTag("battles"), title: "Battles", block: true, pad: 6, noScroll: true, text: "Four ways to fight:", extra: '<ul class="g28list"><li><b>Training Grounds:</b> practice your moves.</li><li><b>AI Battle:</b> fight the computer for EXP.</li><li><b>Tyde Battle:</b> fight another player for 30% more EXP.</li><li><b>Wager Battle:</b> risk Tydraters for the most EXP.</li></ul>', next: "Next", onNext: () => gtTour("shop") }
+      B ? { tag: gtTag("battles"), title: "Battles", block: true, pad: 6, noScroll: true, text: "Four ways to fight:", extra: '<ul class="g28list"><li><b>Training Grounds:</b> practice your moves.</li><li><b>AI Battle:</b> fight the computer for XP.</li><li><b>Tyde Battle:</b> fight another player for 30% more XP.</li><li><b>Wager Battle:</b> risk Tydraters for the most XP.</li></ul>', next: "Next", onNext: () => gtTour("shop") }
         : { tag: gtTag("shop"), title: "Shop", block: true, pad: 6, noScroll: true, text: "Three things you can get:", extra: '<ul class="g28list"><li><b>Buy Vaults:</b> more vaults to open.</li><li><b>Hero Shop:</b> new heroes for Tydraters.</li><li><b>Training Skips:</b> back into battle faster.</li></ul>', next: "Next", onNext: () => gtTour("signup") });
   }
   function finish(mode) {
@@ -16592,7 +16709,7 @@ gtTour = async function (step) {
     }
   }
   if (step === "signup") return void await show(async () => { gtCleanVault(); goHome(true); window.scrollTo(0, 0); }, null, { tag: gtTag("signup"), title: "Your adventure starts here!", text: "Create your free account and get <b>5 FREE VAULTS</b> and your <b>first hero</b>!",
-      extra: '<p class="g28small">The example heroes, items and EXP stay in the tutorial.</p>', next: "&#10024; Create my free account", sub: "I already have an account", onNext: () => finish("up"), onSub: () => finish("in") });
+      extra: '<p class="g28small">The example heroes, items and XP stay in the tutorial.</p>', next: "&#10024; Create my free account", sub: "I already have an account", onNext: () => finish("up"), onSub: () => finish("in") });
 };
 
 
@@ -17946,7 +18063,9 @@ function ultSound(U, what) {
   if (U.snd[what]) return; U.snd[what] = 1; const name = (what === "hit" && U.pos ? "storm" : U.el) + "-" + what; ULT.log.push([U.key, name, Math.round(performance.now())]); if (ULT.log.length > 80) ULT.log.shift();
   if (typeof AMUTE !== "undefined" && AMUTE) return; const c = ac(), b = ULT.buf[name]; if (!c) return;
   if (!b) { ultLoad(name); ULT.old(what === "hit" ? "ulthit" : "ult", what === "hit" ? "crit" : "special", what === "hit" ? null : U.el); return; }        // (still downloading: the old sound, never silence)
-  try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = what === "hit" ? .95 : .85; s.connect(g); g.connect(audBus("sfx") || c.destination); s.start(); } catch (e) {}
+  try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = what === "hit" ? .95 : .85;
+    if (what === "hit" && typeof impactRecording === "function") impactRecording(name, s, g); else s.connect(g);
+    g.connect(audBus("sfx") || c.destination); s.start(); } catch (e) {}
 }
 /* ---------- how the body does it: the hero's own casting style, bigger ---------- */
 const ULT_CAST = {                                                                                                // heroes who do it with the weapon itself
@@ -17993,7 +18112,11 @@ function ultFly(U, now) {
 }
 function ultZ(run, i) { const a = run.act && run.act[i]; return a && a.size || F_SIZE * (run.psize || 1); }
 function ultHand(U) { const h = elHand(U.run, U, ultLift(U.run, U.i)), p = elPt(U.run, h.x, h.y); return { x: p[0], y: p[1], wx: h.x, wy: h.y }; }
-function ultAt(U, small) { const v = ultPx(U.run, 1 - U.i), s = ULT_SC[U.rar] * ULT_BIG, d = U.dir || U.run.face[U.i] || 1; return { x: v.x - d * v.h * (small ? .3 : .04), y: small ? v.gy - v.h * .52 : v.gy - v.h * Math.max(.36, Math.min(.54, .43 * s)), h: v.h }; }
+// Keep Poseidon's existing show. The others still scale with rarity, from
+// 60% to 82% of body height, with the renderer's own smaller shield burst.
+function ultBodyScale(U) { return U.hero.startsWith("poseidon-") ? ULT_SC[U.rar] * ULT_BIG : .60 + .044 * U.rar; }
+function ultHeight(U, h, width) { return Math.min(h * ultBodyScale(U), width * .95 / 1.9) / ULT_SC[U.rar]; }
+function ultAt(U, small) { const v = ultPx(U.run, 1 - U.i), s = ultBodyScale(U), d = U.dir || U.run.face[U.i] || 1; return { x: v.x - d * v.h * (small ? .3 : U.hero.startsWith("poseidon-") ? .04 : .14), y: small ? v.gy - v.h * .52 : v.gy - v.h * Math.max(.36, Math.min(.54, .43 * s)), h: v.h }; }
 /* the effect is painted on its own small sheet and laid over the fight: the same picture, far fewer pixels on a big monitor. If frames still come slowly
    the sheet gets smaller by itself (three steps), and the fight's speed never changes. */
 const USH = { cv: null, g: null, cap: 900, slow: 0, n: 0, last: 0 };
@@ -18009,7 +18132,7 @@ function ultFrame(c, k, e) {
   for (const U of ULT.list) {
     const run = U.run; if (run !== ARENA) { ultStop(U); continue; } if (U.st === "end") continue; any = true;
     const t = now - U.t0, me = ultPx(run, U.i), a = run.act && run.act[U.i]; if (a && a.cast === U.cast) a.cast.t = t;
-    const base = { element: U.el, rarity: U.rar, t, seed: U.seed, low, poseidonMythic: U.pos, facing: U.dir || run.face[U.i] || 1, heroHeight: Math.min(me.h * ULT_BIG, W * .95 / (190 * ULT_SC[U.rar]) * 100) };
+    const base = { element: U.el, rarity: U.rar, t, seed: U.seed, low, poseidonMythic: U.pos, facing: U.dir || run.face[U.i] || 1, heroHeight: ultHeight(U, me.h, W) };
     if (U.st === "charge") {
       if (run.over && !U.res) { ultStop(U); continue; }
       const p = Math.min(1, t / U.rel), h = ultHand(U); if (U.winds) ultWinds(c, me, base.facing, p, t, low);
@@ -18026,7 +18149,7 @@ function ultFrame(c, k, e) {
     if (U.st === "hit") {
       const D = U.block ? .6 : 1.15, p = (now - U.ht) / D; if (p >= 1) { ultStop(U); continue; } const im = ultAt(U, U.block), v = p < .78 ? "hit" : "fade";
       if (!U.im) U.im = im; const at = { x: im.x + (U.im.x - im.x) * 0, y: im.y };
-      c.save(); c.globalAlpha = .78; /* 29.2: arms, legs and weapon stay visible through the burst */ ultDraw(c, Object.assign(base, { phase: v, p, t: t, impact: at, facing: U.dir || 1, outcome: U.block ? "block" : "hit", heroHeight: Math.min(im.h * ULT_BIG, W * .95 / (190 * ULT_SC[U.rar]) * 100) })); c.restore(); if (U.winds && !U.block) ultGust(c, { x: at.x, y: at.y }, U.dir || 1, im.h * (1 + p * .5), t, 1 - p, low);
+      c.save(); c.globalAlpha = U.hero.startsWith("poseidon-") ? .78 : .72 - .15 * p; ultDraw(c, Object.assign(base, { phase: v, p, t: t, impact: at, facing: U.dir || 1, outcome: U.block ? "block" : "hit", heroHeight: ultHeight(U, im.h, W) })); c.restore(); if (U.winds && !U.block) ultGust(c, { x: at.x, y: at.y }, U.dir || 1, im.h * (1 + p * .5), t, 1 - p, low);
     }
   }
   ULT.list = ULT.list.filter(U => U.st !== "end"); if (!any) { ULT.on = false; if (ULT.f) ULT.f.dur = 0; ULT.f = null; }
@@ -18250,11 +18373,11 @@ function lvParty(u, x) {
   const w = document.createElement("div"); w.className = "xpwrap lvp lvp" + st + " r-" + h.rarity + (calm ? " calm" : ""); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", nm + " reached level " + a.level);
   w.innerHTML = '<div class="lvpbg" aria-hidden="true"><i class="lvprays"></i><i class="lvpring"></i><i class="lvpring b"></i></div><canvas class="lvpfx" aria-hidden="true"></canvas><div class="lvpcard"><div class="lvpttl">' + (a.level >= cap ? "Max level!" : st ? "Milestone!" : "Level up!") + "</div>" +
     '<div class="lvpart"><i class="lvphalo"></i>' + heroArt(h) + (H.length ? ascBadge(H, 60, { cls: "corner", plain: 1 }) : "") + '</div><div class="lvpbody"><div class="lvpname">' + esc(h.name) + " " + rarTag(h.rarity) + '</div><div class="lvplv"><small>Level</small><b class="was">' + b.level + '</b><i>&#10148;</i><b class="now">' + b.level + "</b></div>" +
-    '<div class="lvpbar" role="progressbar" aria-label="EXP"><i></i></div><div class="lvpnum"></div><ul class="lvpgets">' + chip("&#128165;", "Power", pow(b.level).toFixed(1) + " &#10148; " + pow(a.level).toFixed(1)) + chip("&#11014;&#65039;", "Skill Points", "+" + base) + (bonus > 0 ? chip("&#11088;", "Bonus Skill Points", "+" + bonus, "big") : "") + (tyd ? chip("&#128167;", "Tydraters", "+" + hNum(tyd), "big") : "") + (asc ? chip("&#128305;", "Ascension", "Unlocked", "big") : "") + "</ul>" +
+    '<div class="lvpbar" role="progressbar" aria-label="XP"><i></i></div><div class="lvpnum"></div><ul class="lvpgets">' + chip("&#128165;", "Power", pow(b.level).toFixed(1) + " &#10148; " + pow(a.level).toFixed(1)) + chip("&#11014;&#65039;", "Skill Points", "+" + base) + (bonus > 0 ? chip("&#11088;", "Bonus Skill Points", "+" + bonus, "big") : "") + (tyd ? chip("&#128167;", "Tydraters", "+" + hNum(tyd), "big") : "") + (asc ? chip("&#128305;", "Ascension", "Unlocked", "big") : "") + "</ul>" +
     '<p class="lvpmsg">' + msg + '</p><div class="lvpbtns"><button type="button" class="btn-gold" id="lvpup">&#11014;&#65039; Upgrade Hero</button><button type="button" class="btn-ghost" id="lvpgo">Continue</button></div></div></div>';
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add("open"));
   const bar = w.querySelector(".lvpbar i"), num = w.querySelector(".lvpnum"), now = w.querySelector(".now"), T = []; let done = false, raf = 0;
-  const later = (ms_, f) => T.push(setTimeout(f, ms_)), paint = (L, v, ms_) => { const max = L >= cap, need = hXpNeed(L); bar.style.transitionDuration = (ms_ || 0) + "ms"; bar.style.width = (max ? 100 : Math.min(100, 100 * v / need)) + "%"; num.textContent = max ? "MAX LEVEL" : fmt(Math.round(v)) + " / " + fmt(need) + " EXP"; };
+  const later = (ms_, f) => T.push(setTimeout(f, ms_)), paint = (L, v, ms_) => { const max = L >= cap, need = hXpNeed(L); bar.style.transitionDuration = (ms_ || 0) + "ms"; bar.style.width = (max ? 100 : Math.min(100, 100 * v / need)) + "%"; num.textContent = max ? "MAX LEVEL" : fmt(Math.round(v)) + " / " + fmt(need) + " XP"; };
   const fx = lvpFx(w.querySelector(".lvpfx"), st, calm, ABC[h.rarity]);
   const arrive = () => { now.textContent = a.level; w.classList.add("up"); fx.burst(); if (!AMUTE) { try { heroSound("level"); if (st) later(380, () => heroSound("win")); if (st >= 5) later(1000, () => heroSound("bell")); } catch (e) {} } };
   const finish = () => { if (done) return; done = true; T.splice(0).forEach(clearTimeout); if (!w.classList.contains("up")) arrive(); w.classList.add("end"); paint(a.level, a.xp, 0); };
@@ -18327,7 +18450,8 @@ function jumpHit(run, o) {
    It plays with your buttons, your stamina and what you can see: where they stand, how they move, the swing they are winding up (after a human reaction time).
    It never knows what the server or the other player will do next. */
 function autoBrain(run) {
-  if (!run.pvp && !run.practice) return autoShow(run);                                       // 29.2: AI Battle has its own AUTO (below); Training Grounds and Tyde Battle keep this one
+  if (!run.practice && !(run.pvp && run.pvp.mode === "wager")) return autoShow(run);
+  // Training and wagers retain their existing controls and pacing. update28.js keeps wager defense manual.
   if (!run.auto || !run.live || run.over || fightPaused(run)) { FIN.autoAxis = 0; FIN.autoBlk = false; if (!run.auto) run.brain = null; return; }                                                   // off: nothing planned is left over
   const t = performance.now() / 1000, R = Math.random, B = run.brain || (run.brain = { plan: "in", until: 0, tick: 0, combo: 0, max: 2 + Math.floor(R() * 3), corner: 0, over: 0, last: t, sway: R() * 9, nojump: 0 });
   const dt = Math.min(.1, t - B.last); B.last = t;
@@ -18376,101 +18500,141 @@ function autoBrain(run) {
   if (!air && B.plan === "in" && jumpOk && dist > my + .3 && dist < my + 1 && stm >= F_COST + F_JUMP_COST + 12 && t > B.nojump && R() < .05) { B.nojump = t + 2.5; fightAct("jump"); return; }     // now and then a jump attack
   if (!air && stm >= F_EL + (B.plan === "in" ? 20 : 34) && dist > my + .35 && !theyBlock && R() < .24) { fightAct("element"); run.autoNext = t + .6 + R() * .4; }
 }
-/* ================= 29.2: AUTO in AI Battle =================
-   A fight to watch: your hero comes in, trades a few blows, backs off, feints, guards, waits for a gap, gets greedy, misses a chance. All its habits are the numbers in this one
-   table, so they are easy to tune. Only your hero's decisions live here: damage, health, speed, reach and the computer's own play stay with the server.
-   HOW THE MATCHUP COUNTS (nothing here decides who wins, and nothing looks at the score, the health bars or your record): at the first bell AUTO looks at what you see too.
-   - skill: a rarer or higher hero is played better, on the same scale the server uses for the computer's hero (ai_skill), so both sides are played equally well.
-   - nerve: the better Element, or a clearly stronger hero (level, rarity, skill points), makes it bolder: longer attacks, shorter breaks, better reading of swings, more Elements.
-     The worse Element or a weaker hero makes it careful, and careful heroes hesitate and get caught more often. A bit of luck is mixed in, so no two fights feel the same.
-   Two numbers in a pair are [a careful hero, a bold hero]; everything in between is mixed. Times are in seconds, chances from 0 to 1. */
+/* ---------- AUTO in AI Battle and friendly Tyde Battles ----------
+   Use the same inputs as a player. Read only the visible windup, bars, facing, jump and spacing.
+   Times are in seconds. Sample the reaction once per cue, never once per frame. */
 const AUTO_STYLE = {
-  skill: [.25, .115, .0125],                            // a common hero at level 1, + for each rarity above common, + for each level (at most 1)
-  nerve: { element: .22, strength: 1.1, luck: .3 },     // how much each of them moves it between careful (-1) and bold (+1)
-  see: [-.04, .04], seeSkill: .28,                      // how often it answers a swing it sees, + for a hero played with full skill
-  react: [.46, .36], reactSkill: -.12, reactMore: .2,   // how long it needs to see a swing (+ up to reactMore)
-  late: [.36, .18],                                     // how often its answer comes too late
-  punish: [.02, .09],                                   // how often it uses the gap after a swing of theirs (more in the "wait" mood)
-  burst: [[52, 28, 13, 5, 2], [32, 32, 20, 11, 5]],     // attacks in a row: weights for 1, 2, 3, 4, 5
-  gap: [.02, .18], hitch: .2, hitchMore: [.22, .6],     // between two attacks of a row, on top of the weapon's own time; now and then a longer hitch
-  pause: [6.2, 5.4], pauseMin: .25, pauseMax: 5.8,      // the planned break between two rows. A gap, a corner or its mood often ends it early: the real breaks are about 2.7 s in the middle, from under 1 to about 6
-  pauseSkill: [1.52, .75], pauseSpread: .55,            // break x for a hero played with [no, full] skill; how different the breaks are from each other
-  blows: 11.2, blowsPow: 2.5, theirs: 15,               // the harder both heroes hit, the longer the breaks and the better the guard, so fights last about as long at every level
-  greed: .12, early: .3, chase: .45,                    // mistakes: one swing too many; the first swing a step too early; swinging after somebody who has already stepped away
-  jumpIn: [.08, .16], fallShort: .3,                    // coming in with a jump attack, and how often that one falls short
-  cast: [.3, .45], ultWait: 20,                         // using the Element from a distance (per look); how long it may hold a ready Ultimate
-  // moods: it changes its mind every few seconds. [weight careful, weight bold, break x, attacks +, what it does in a break: back off, stay close, feint, guard, hop over]
-  mood: { press: [10, 34, .65, 1, [10, 50, 20, 10, 10]], trade: [24, 26, 1, 0, [30, 35, 15, 14, 6]], poke: [26, 18, .9, -1, [50, 8, 32, 6, 4]], wait: [22, 14, 1.25, 0, [40, 8, 32, 18, 2]], guard: [18, 8, 1.1, 0, [22, 14, 6, 54, 4]] },
-  moodTime: [2.5, 6.5] };
-const autoMix = (p, b) => p[0] + (p[1] - p[0]) * b, autoIn = p => p[0] + Math.random() * (p[1] - p[0]);
-function autoPick(w) { let q = Math.random() * w.reduce((a, x) => a + x, 0); for (let i = 0; i < w.length; i++) if ((q -= w[i]) < 0) return i; return 0; }
-// how strong a hero is by what its card shows: health, power, defense. The computer's health and power are matched to yours by the server, so its real ones are worked out from its rarity, level and the points in its speed and defense
-function autoMight(side, real) {
-  const s = side.stats, m = 10 * (H_MULT[side.rarity] || 1), f = H_PROF[(HMAP[side.hero] || {}).profile] || H_PROF.balanced; let hp = +s.hp, pow = +s.pow; const df = +s.def || m;
-  if (!real) { const n = Math.max(0, (df + (+s.spd || m * f[2]) - m * (f[2] + f[3])) / .4); hp = 10 * m * f[0] + 2 * n; pow = (m * f[1] + .2 * n) * H_LVL(side.level); }
-  return Math.sqrt(hp * pow * (100 + 4 * df)) || 1;
+  react: [.17, .265], lead: [.19, .26], release: [.09, .14],
+  readLight: .59, readElement: .69, readUlt: .78,
+  gap: [.15, .32], rest: [1.95, 2.85], burst: [2, 4]
+};
+function autoIn(p) { return p[0] + Math.random() * (p[1] - p[0]); }
+function autoMind(t) {
+  return { cue: null, guardUntil: 0, counter: 0, next: t + .10 + autoIn(AUTO_STYLE.react), left: 0, rest: 0, cast: 0, step: .18, reset: 1.38 };
 }
-function autoMind(run, t) {
-  const S = AUTO_STYLE, me = run.me, op = run.opp, adv = hAdv(me.el, op.el), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const skill = clamp(S.skill[0] + S.skill[1] * Math.max(0, H_RAR.indexOf(me.rarity)) + S.skill[2] * (Math.max(1, +me.level || 1) - 1), 0, 1);
-  const nerve = (adv > 1 ? 1 : adv < 1 ? -1 : 0) * S.nerve.element + Math.log(autoMight(me, true) / autoMight(op, false)) * S.nerve.strength + (Math.random() + Math.random() - 1) * S.nerve.luck, b = clamp(.5 + nerve / 2, 0, 1);
-  const blows = (a, d) => d.stats.hp / (a.stats.pow * 100 / (100 + 4 * d.stats.def)), hits = blows(me, op), theirs = blows(op, me);         // about how many blows each of you needs, from both cards
-  return { b, skill, slow: autoMix(S.pauseSkill, skill) * (clamp((S.blows / hits) ** S.blowsPow, .6, 2.4) || 1), see: (autoMix(S.see, b) + S.seeSkill * skill) * (clamp((S.theirs / theirs) ** 2, .6, 1.8) || 1), react: autoMix(S.react, b) + S.reactSkill * skill, late: autoMix(S.late, b), likeJump: .5 + Math.random() * 1.5, likeStep: .5 + Math.random() * 1.5,   // (every fight it leans a little more on another answer)
-    mood: "trade", moodT: 0, go: false, left: 0, first: false, kind: 0, pauseT: t + .1 + Math.random() * .7, castT: t + .5 + Math.random() * 2, stepT: 0, want: 1.6, out: false, pace: .9, tick: 0, last: t, corner: 0, hopT: 0 };
+function autoGo(B) {
+  B.left = Math.floor(autoIn(AUTO_STYLE.burst) + .5);
+  B.step = .14 + Math.random() * .15;
+  B.rest = 0;
 }
-function autoGo(run, B, t, more) {                                                              // the next row of attacks
-  const S = AUTO_STYLE, w = S.burst[0].map((x, i) => autoMix([x, S.burst[1][i]], B.b));
-  B.go = true; B.first = true; B.goT = t + 1.3 + Math.random() * .9; B.left = Math.max(1, Math.min(5, 1 + autoPick(w) + S.mood[B.mood][3] + (more || 0) - (Math.random() < (B.slow - 1) * .55 ? 1 : 0))); B.close = .1 + Math.random() * .22;
-  B.leap = Math.random() < autoMix(S.jumpIn, B.b); B.short = Math.random() < S.fallShort; B.early = Math.random() < S.early; B.chase = Math.random() < S.chase; B.pace = .75 + Math.random() * .25;
+function autoRest(B, free) {
+  B.left = 0;
+  B.reset = 1.03 + Math.random() * .32;
+  B.rest = free + autoIn(AUTO_STYLE.rest);
 }
-function autoRest(run, B, t, free) {                                                            // the break after it
-  const S = AUTO_STYLE, R = Math.random; if (t >= B.moodT) { const k = Object.keys(S.mood); B.mood = k[autoPick(k.map(n => autoMix(S.mood[n], B.b)))]; B.moodT = t + autoIn(S.moodTime); }
-  const m = S.mood[B.mood], g = Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.2832 * R());      // (a bell curve)
-  let len = Math.max(S.pauseMin, autoMix(S.pause, B.b) * m[2] * B.slow * Math.exp(g * S.pauseSpread)); if (len > S.pauseMax) len = S.pauseMax * (.72 + R() * .4);                                  // (the longest ones differ too)
-  B.go = false; B.kind = autoPick(m[4]); B.pauseT = free + len; B.stepT = 0; B.out = R() < .5;
-  if (B.kind === 3) { B.blk0 = free + R() * .3; B.blk1 = Math.min(B.pauseT, B.blk0 + .35 + R() * .9); } if (B.kind === 4) B.hop = free + R() * .25;
+function autoDefend(run, B, t, dist, dir, his) {
+  const w = run.ow, S = AUTO_STYLE;
+  // fightLogic catches up in 60 Hz steps before the next displayed frame.
+  const frame = Math.min(.13, Math.max(.035, (t - (B.prev || t)) * 1.5));
+  B.prev = t;
+  if (w !== B.cue) {
+    B.cue = w;
+    if (w) {
+      B.notice = w.seen + autoIn(S.react);
+      B.read = Math.random() < (w.k === "ultimate" ? S.readUlt : w.k === "element" ? S.readElement : S.readLight);
+      B.lead = autoIn(S.lead);
+      B.release = autoIn(S.release);
+      B.range = dist;
+    } else B.guardUntil = 0;
+  }
+  if (t < B.guardUntil && !run.brel && run.jt <= 0) {
+    FIN.autoBlk = true;
+    return true;
+  }
+  if (!w || !B.read || t < B.notice || t > w.at + (w.k === "element" ? .75 : .02)) return false;
+  const light = w.k === "attack", ult = w.k === "ultimate";
+  // The element warning already includes flight. Only correct for distance covered since the cue.
+  const shift = w.k === "element" ? (Math.max(0, dist - .9) - Math.max(0, B.range - .9)) / F_ELV : 0;
+  const at = w.at + shift, left = at - t;
+  if (left < -.015) { B.read = false; return false; }
+  // Once a threat registers, don't commit to another animation that would cover impact.
+  if (run.jt > 0) return false;
+  if (left > B.lead) return left <= .68 && (!light || dist <= his + .38);
+  // Let a committed swing reach its contact frame. An Ultimate takes priority.
+  if (!ult && t < (B.recover || 0)) return true;
+  if (light && dist > his + .38) {
+    // Don't walk into the last part of a swing that would miss.
+    FIN.autoAxis = 0;
+    return true;
+  }
+  const meter = run.sm == null ? F_SHIELD : run.sm;
+  const need = Math.max(F_SH_MIN, F_SH_TAP + Math.max(0, left) + frame);
+  if (!run.brel && (run.blk || meter >= need)) {
+    B.read = false;
+    B.guardUntil = at + B.release;
+    B.counter = B.guardUntil + .48;
+    FIN.autoBlk = true;
+    return true;
+  }
+  // With a low meter, wait for a shorter tap. If even that won't last, evade.
+  if (ult || (meter >= F_SH_MIN && left > .07)) return true;
+  if (!run.blk && run.jcd <= 0 && run.stm[0] >= F_JUMP_COST) {
+    B.read = false;
+    fightAct("jump");
+  } else if (light && F_ARENA + dir * run.px > .15) FIN.autoAxis = -dir;
+  return true;
 }
 function autoShow(run) {
-  if (!run.auto || !run.live || run.over || fightPaused(run)) { FIN.autoAxis = 0; FIN.autoBlk = false; if (!run.auto) run.brain = null; return; }           // off: nothing planned is left over
-  const t = performance.now() / 1000, R = Math.random, S = AUTO_STYLE, B = run.brain || (run.brain = autoMind(run, t)), dt = Math.min(.1, t - B.last); B.last = t;
-  if (performance.now() < (run.lock || 0)) { FIN.autoAxis = 0; FIN.autoBlk = false; return; }                                                                // stunned
-  const me = run.px, op = run.exs, dist = Math.abs(op - me), dir = op >= me ? 1 : -1, my = heroReach(run.me.hero), his = heroReach(run.opp.hero), stm = run.stm[0], rec = +run.me.stats.rec || .3;
-  const behind = Math.sign(me) === -dir ? F_ARENA - Math.abs(me) : 9, past = F_ARENA - Math.abs(op), air = run.jt > 0, ow = run.ow;                          // room behind me, room behind them
-  const shieldOk = !run.blk && (run.sm == null || run.sm >= F_SH_MIN + .2) && !run.brel && !air, jumpOk = !air && run.jcd <= 0 && stm >= F_JUMP_COST && !run.blk;
-  const hop = over => { if (over) B.overT = t + .52; B.hopT = t + 2 + R() * 1.5; fightAct("jump"); };
-  // 1) a swing is coming. After a moment to see it, it may answer: shield, jump or a step back. Sometimes it misses it, sometimes the answer comes too late
-  if (ow && !ow.done && t >= ow.seen + (ow.react || (ow.react = B.react + R() * S.reactMore))) {
-    ow.done = true; const el = ow.k === "element", at = el ? ow.at + Math.max(0, dist - .8) / F_ELV : ow.at, left = at - t, reach = ow.k === "ultimate" ? F_RULT : el ? 9 : his + .3;
-    const eye = B.see * (B.go && !B.first ? .6 : 1) + (B.mood === "guard" || B.mood === "wait" ? .12 : 0);                                                   // busy attacking it sees less; waiting it sees more
-    if (dist <= reach + .15 && left > .04 && R() < eye) {
-      const slip = R() < B.late ? .1 + R() * .25 : 0, k = autoPick([shieldOk ? (ow.k === "ultimate" ? 9 : 4) : 0, ow.k !== "ultimate" && jumpOk ? 2 * B.likeJump : 0, ow.k === "attack" && behind > .9 ? 2 * B.likeStep : 0]);
-      if (k === 0 && shieldOk) { B.blk0 = Math.max(t, at - .15 - R() * .35) + (slip ? slip + .15 : 0); B.blk1 = Math.max(B.blk0 + .25, at + .1 + R() * .4); } else if (k === 1) { B.jumpAt = Math.max(t, at - .3 + slip); B.over = behind < .7 || R() < .3; } else if (k === 2) B.back = at + .1 + slip;
+  FIN.autoAxis = 0; FIN.autoBlk = false;
+  if (!run.auto || !run.live || run.over || run.stop || fightPaused(run) || (run.pvp && fiPanel())) {
+    run.brain = null;
+    return;
+  }
+  const now = performance.now(), t = now / 1000, B = run.brain || (run.brain = autoMind(t));
+  if (now < (run.lock || 0)) return;
+  const dist = Math.abs(run.exs - run.px), dir = run.exs >= run.px ? 1 : -1;
+  const my = heroReach(run.me.hero), his = heroReach(run.opp.hero);
+  if (autoDefend(run, B, t, dist, dir, his) || run.blk) return;
+
+  const stm = run.stm[0], ready = run.ul[0] <= 0, counter = t < B.counter;
+  const shield = run.pvp && run.oblk, air = run.jt > 0, close = dist <= my - .025;
+  // Shield uses its own meter. Keep one emergency jump, and budget for the Ultimate.
+  // A landed swing can bring the Ultimate 1.2 seconds closer.
+  const regen = +run.me.stats.regen || F_REGEN;
+  const reserve = Math.max(F_JUMP_COST, F_UCOST - regen * Math.max(0, run.ul[0] - 1.2));
+  const canHit = stm >= F_COST + reserve, canCast = stm >= F_EL + reserve;
+  const pressing = !shield && (canHit || (ready && stm >= F_UCOST)) &&
+    ((counter && t >= B.rest - .72) || t >= B.rest || stm >= F_STM - 1 || ready);
+  if (pressing && !B.left) autoGo(B);
+  if (air && B.cross) { FIN.autoAxis = B.cross; return; }
+  B.cross = 0;
+  const wall = F_ARENA + dir * run.px;
+  // Rest close enough to counter. Keep room in front if their shield is up.
+  const want = pressing || wall < .8 ? Math.max(F_MIN + .08, my - B.step) : shield ? Math.max(my, his) + .38 : B.reset;
+  if (dist > want + .07) FIN.autoAxis = dir * Math.min(1, .45 + (dist - want) * 2);
+  else if (dist < want - .14 && F_ARENA + dir * run.px > .18) FIN.autoAxis = -dir * .85;
+
+  if (!pressing || run.cd > 0 || t < B.next || run.face[0] !== dir) return;
+  if (run.ul[0] > 0 && run.ul[0] <= .08) return;
+  if (t < (run.autoNext || 0) && !ready && !counter) return;
+  // Jump out of a corner, or close a short gap for a jump attack.
+  if (!air && run.jcd <= 0 && !ready && !counter && stm >= F_JUMP_COST + F_COST + reserve && t >= (B.hop || 0)) {
+    const corner = wall < 1.12 && dist < 1.55;
+    if (corner || (dist > my + .15 && dist < my + 1.4) || (B.left > 1 && stm >= F_STM - 3 && dist > F_MIN + .2)) {
+      B.hop = t + 2.2 + Math.random();
+      if (corner || Math.random() < (close ? .28 : .54)) {
+        if (corner) B.cross = dir;
+        fightAct("jump");
+        return;
+      }
     }
   }
-  if (ow && t > ow.at && !ow.open) { ow.open = true; if (!B.go && dist < my + .9 && R() < autoMix(S.punish, B.b) + (B.mood === "wait" ? .15 : 0)) { autoGo(run, B, t, -1); run.autoNext = Math.max(run.autoNext || 0, t + .05 + R() * .25); } }                 // it has just swung: hit back, if AUTO notices
-  FIN.autoBlk = t >= (B.blk0 || 0) && t < (B.blk1 || 0);
-  if (B.jumpAt && t >= B.jumpAt) { B.jumpAt = 0; if (jumpOk && !FIN.autoBlk) hop(B.over); }
-  // 2) the rhythm: a row of attacks, a break, the next row
-  if (B.go && (stm < F_COST || t > B.goT)) autoRest(run, B, t, t); else if (!B.go && t >= B.pauseT) { if (stm >= F_COST + 8) autoGo(run, B, t); else B.pauseT = t + .2 + R() * .3; }
-  if (B.hop && t >= B.hop) { B.hop = 0; if (!B.go && jumpOk && !FIN.autoBlk && dist < 1.5 && past > .95) { hop(true); B.pauseT = t + .55 + R() * .5; } }
-  if (behind < .55 && dist < 1.5) B.corner += dt; else B.corner = Math.max(0, B.corner - dt * 2);                                                            // a wall behind it: over them, or fight its way out
-  if (B.corner > .45 && !B.go && t > B.hopT) { B.corner = 0; if (jumpOk && !FIN.autoBlk && past > .95 && R() < .7) hop(true); else if (R() < .5) autoGo(run, B, t, -1); else { B.blk0 = t; B.blk1 = t + .4 + R() * .5; } }
-  // 3) its feet: in for a row; in a break never still: out of reach and back, close by, or a step in and out again
-  if (t >= B.stepT) { B.stepT = t + (B.kind === 2 ? .22 + R() * .3 : .35 + R() * .6); B.out = !B.out; if (!B.go) { B.pace = .55 + R() * .45; const far = Math.max(my, his); B.want = B.kind === 0 ? far + (B.out ? .4 + R() * .4 : .1 + R() * .2) : B.kind === 2 ? (B.out ? far + .3 + R() * .3 : my - .05) : my - .3 + (B.out ? .3 + R() * .25 : R() * .1); } }
-  let want = B.go ? my - B.close : B.want, axis = 0; if (!B.go && behind < .7) want = B.out ? dist + .3 : Math.min(my - .4, dist - .3); want = Math.max(F_MIN + .06, want);                   // no room to back off: small steps in and out
-  if (t < (B.overT || 0)) axis = B.side || (B.side = dir); else { B.side = 0; if (t < (B.back || 0) && behind > .4) axis = -dir; else if (!FIN.autoBlk) { const e = dist - want; axis = e > .06 ? dir * Math.min(1, .45 + e * 2) * B.pace : e < -.12 && behind > .36 ? -dir * .85 * B.pace : 0; } }
-  FIN.autoAxis = axis;
-  // 4) its buttons: a few looks a second, never while guarding, never turned away, never at thin air on purpose
-  if (FIN.autoBlk || run.blk || run.cd > 0 || t < (run.autoNext || 0) || t < B.tick || t < (B.back || 0)) return; B.tick = t + .05 + R() * .07;
-  if (run.face[0] !== dir || (ow && t < ow.at && ow.k === "ultimate" && B.blk1 > t)) return;
-  if (run.ul[0] <= .05 && stm >= F_UCOST && !air) { if (!B.ultT) B.ultT = t + R() * S.ultWait; if (t >= B.ultT && dist <= F_RULT && (dist <= my + .25 || R() < .12)) { B.ultT = 0; fightAct("ultimate"); run.autoNext = t + 1; autoRest(run, B, t, t + .9); return; } }
-  if (run.ojt > 0) return;
-  const near = dist - Math.max(0, (run.vx || 0) * dir) * .12;
-  if (B.go && stm >= F_COST && ((near <= my - .02 && dist <= my + .15) || (B.first ? B.early && dist <= my + 1.05 : B.chase && dist <= my + .75) || (air && B.leap && B.short && run.jt < .22 && dist < my + .6))) {
-    const n0 = run.n[0]; fightAct("attack"); if (run.n[0] === n0) return; B.first = false; B.left--; B.goT = t + 1.1; run.autoNext = t + rec + (R() < S.hitch ? autoIn(S.hitchMore) : autoIn(S.gap));
-    if (B.left <= 0) { if (R() < S.greed) B.left = 1; else autoRest(run, B, t, t + rec); } return; }
-  if (B.go && B.leap && jumpOk && dist > my + .3 && dist < my + 1 && stm >= F_COST + F_JUMP_COST + 12 && t > B.hopT) { hop(false); return; }                 // a jump attack
-  if (!air && dist > my + .35 && stm >= F_EL + 22 && t >= (B.castT || 0)) { B.castT = t + .3; if (R() < autoMix(S.cast, B.b)) { fightAct("element"); B.castT = t + 1.2 + R() * 1.5; run.autoNext = t + .6 + R() * .35; if (B.go) autoRest(run, B, t, t + .5); } }
+  let kind;
+  if (ready && !air && stm >= F_UCOST && dist <= F_RULT) kind = "ultimate";
+  else if (run.ojt > 0 || ready) return;
+  else if (!air && canCast && t >= B.cast && (!close || (B.left === 1 && !counter) || stm >= F_STM - 1 || (B.left === 2 && stm > .60 * F_STM))) kind = "element";
+  else if (close && canHit) kind = "attack";
+  else return;
+  const before = run.stm[0];
+  fightAct(kind);
+  if (run.stm[0] === before) return;
+  const free = t + Math.max(run.cd, run.pvp && kind === "attack" ? .3 : 0);
+  B.recover = free + .06;
+  B.next = free + .12;
+  run.autoNext = free + autoIn(AUTO_STYLE.gap);
+  B.counter = 0;
+  if (kind === "element") B.cast = free + .24 + Math.random() * .64;
+  if (--B.left <= 0 || kind === "ultimate" || run.stm[0] < F_COST + F_JUMP_COST) autoRest(B, free);
 }
 /* ---------- taking over: any real input of yours switches AUTO off at once and does what you pressed ----------
    A stick that drifts doesn't count: it has to move clearly away from where it was resting. */
@@ -18909,10 +19073,10 @@ function sh2Home() {
   const line = (id, t) => { const e = $(id).querySelector("small"); hid(e, !t); set(e, t || ""); };
   w.classList.toggle("pre", pre); $("sh2open").disabled = pre;
   if (pre) {                                                                                 // the first moment after a refresh: the same page, the numbers follow
-    const n = ME ? ME.username : nm; set($("sh2hi"), "Welcome back" + (n ? ", " + n : "")); hid(w.querySelector(".sh2-bank"), true); hid($("sh2setup"), true); w.classList.remove("sh2-nt"); set($("sh2vn"), "Your vaults"); set($("sh2vf"), "One moment\u2026");
+    const n = ME ? ME.username : nm; set($("sh2hi"), "Welcome back" + (n ? " " + n : "")); hid(w.querySelector(".sh2-bank"), true); hid($("sh2setup"), true); w.classList.remove("sh2-nt"); set($("sh2vn"), "Your vaults"); set($("sh2vf"), "One moment\u2026");
     set($("sh2open").firstChild, "Go to My Vault"); hid($("sh2free"), true); hid($("sh2col"), true); hid(w.querySelector(".sh2-pulls"), true); return;
   }
-  set($("sh2hi"), "Welcome back, " + ME.username); const bank = w.querySelector(".sh2-bank"), bal = typeof HWAL !== "undefined" ? HWAL : null; hid(bank, bal == null); set(bank.querySelector("b"), fmt(bal || 0));
+  set($("sh2hi"), "Welcome back " + ME.username); const bank = w.querySelector(".sh2-bank"), bal = typeof HWAL !== "undefined" ? HWAL : null; hid(bank, bal == null); set(bank.querySelector("b"), fmt(bal || 0));
   const setup = ONB.done === false; hid($("sh2setup"), !setup); w.classList.toggle("sh2-nt", setup); if (setup) set($("sh2setup").querySelector("span"), "Step " + Math.max(1, ONB_STEPS.indexOf((typeof ONB_OLD !== "undefined" && ONB_OLD[ONB.step]) || ONB.step) + 1) + " of " + ONB_STEPS.length);
   // vaults: the ones you own and the free ones are never added together
   const cr = Math.max(0, +CREDITS || 0), st = fvState(), fr = st ? st.ready : 0; set($("sh2vn"), cr ? S(cr, "vault", "vaults") + " ready" : fr ? S(fr, "free vault", "free vaults") + " ready" : "No vaults ready");
@@ -18954,8 +19118,8 @@ function sh2Gift(h, data) {                                                     
     ["Trading", "How do I sell items or heroes?", "<p>In <b>My Vault</b>, pick the items you want to sell, check the number of copies and the Tydraters you get, then confirm. Heroes are sold from <b>My Heroes</b>. Selling can\u2019t be undone.</p>", "myvault", "My Vault"],
     ["Trading", "Can I trade with another player?", "<p>Open their vault and tap <b>Trade</b>. Pick what you give and what you want. They get it in their Inbox to accept or decline. You can send messages there too.</p>", "inbox", "Inbox"],
     ["Trading", "How does Trade Up work?", "<p>5 items of one rarity become 1 random item of the next rarity, from Common up to Legendary. The more your 5 items are worth, the better your chances at the pricey ones. Every item is still possible. Items that are promised in a trade or waiting to be sold can\u2019t be used.</p><p>5 heroes of one rarity become 1 random hero you don\u2019t own from the next rarity. What you trade in is gone for good.</p>", "tradeup", "Item Trade Up"],
-    ["Battles", "Where can I practice?", "<p>In the <b>Training Grounds</b>. It\u2019s free, there is no timer, and it gives no EXP.</p>", "hpractice", "Training Grounds"],
-    ["Battles", "How does my hero level up?", "<p>AI, Tyde and Wager battles award <b>Experience (EXP)</b>. The bar shows progress toward your next level. <b>Total EXP</b> adds up all levels at this rarity, up to max level.</p><p>Every level brings 2 <b>Skill Points</b> for Health, Power, Speed or Defense. Spend them with the green arrows. Spending never lowers EXP. Levels 5, 10, 15, 20 and 25 give bonus Skill Points. At level 25, a hero below Mythic can <b>Ascend</b> to the next rarity.</p>", "hmine", "My Heroes"],
+    ["Battles", "Where can I practice?", "<p>In the <b>Training Grounds</b>. It\u2019s free, there is no timer, and it gives no XP.</p>", "hpractice", "Training Grounds"],
+    ["Battles", "How does my hero level up?", "<p>AI, Tyde and Wager battles award <b>Experience (XP)</b>. The bar shows progress toward your next level. <b>Total XP</b> adds up all levels at this rarity, up to max level.</p><p>Every level brings 2 <b>Skill Points</b> for Health, Power, Speed or Defense. Spend them with the green arrows. Spending never lowers XP. Levels 5, 10, 15, 20 and 25 give bonus Skill Points. At level 25, a hero below Mythic can <b>Ascend</b> to the next rarity.</p>", "hmine", "My Heroes"],
     ["Battles", "Why is my hero resting?", "<p>After a few AI Battles there is a short rest. Wait for free, or use a training skip to go on right away. Skips never expire.</p>", "skips", "Training Skips"],
     ["Battles", "What\u2019s the difference between Tyde and Wager battles?", "<p>In a <b>Tyde Battle</b> nothing is at stake. In a <b>Wager Battle</b> both players put in Tydraters, prizes or heroes, and the winner takes both. Leaving a wager fight loses it.</p>", "battle", "Battle Arena"],
     ["Community", "How do I visit a ranked vault?", "<p>Vaults are ranked by total value. Open the <b>Leaderboard</b> and choose a player. You can also search for any player with <b>Find a vault</b> at the top.</p>", "board", "Leaderboard"],
@@ -19232,7 +19396,7 @@ function renderMine() {
   $("mhbrowse").onclick = () => siteGo("hshop"); $("mhtrain").onclick = () => siteGo("htrain"); const put = v => { Object.assign(MHF, v); mhfSave(); apply(); }, reset = () => { put({ q: "", rar: "all", el: "all", st: "all", sort: "rar" }); $("mhq").value = ""; };
   $("mhrar").onchange = e => put({ rar: e.target.value }); $("mhsort").onchange = e => put({ sort: e.target.value }); const F = L => () => HE2.filters(L.map(f => Object.assign({}, f, { v: MHF[f.k] })), put, reset); $("mhmore").onclick = F([fEl, fSt]); $("mhfs").onclick = F([fRar, fEl, fSt, fSort]); let qt = 0; $("mhq").oninput = e => { clearTimeout(qt); qt = setTimeout(() => put({ q: e.target.value }), 120); };
   const G = b.querySelector(".he2-roster"); G.innerHTML = MYH.map(u => { const h = HMAP[u.hero_id], cap = H_CAP[h.rarity], mx = u.level >= cap, need = hXpNeed(u.level), cp = heroCopy(u), el = H_EL[h.element] ? H_EL[h.element][1] : "", f = freePts(u);
-    return '<button type="button" class="hcard he2-hero he2-t-' + h.rarity + '" data-uh="' + u.id + '" aria-label="' + esc(h.name + ", " + H_RLAB[h.rarity] + ", level " + u.level + (cp ? ", copy " + cp.n + " of " + cp.of : "") + (f ? ", " + f + " skill point" + HE2.s(f) + " to spend" : "")) + '"><span class="he2-top"><b>Lv ' + u.level + '</b><span title="Hero power">' + T2.ic("Swords", 15) + " " + hNum(P.get(u.id)) + "</span></span>" + heroArt(h) + '<strong class="he2-name">' + esc(h.name) + '</strong><span class="he2-meta"><b>' + H_RLAB[h.rarity] + "</b> \u00b7 " + el + (cp ? " \u00b7 copy " + cp.n + "/" + cp.of : "") + '</span><span class="t2-bar"><i style="width:' + (mx ? 100 : Math.round(100 * u.xp / need)) + '%"></i></span><small>' + (mx ? "Max level" : fmt(u.xp) + " / " + fmt(need) + " EXP") + '</small><span class="he2-rec"><span class="he2-fl"></span><span>' + u.wins + "W \u00b7 " + u.losses + "L</span></span></button>"; }).join("");
+    return '<button type="button" class="hcard he2-hero he2-t-' + h.rarity + '" data-uh="' + u.id + '" aria-label="' + esc(h.name + ", " + H_RLAB[h.rarity] + ", level " + u.level + (cp ? ", copy " + cp.n + " of " + cp.of : "") + (f ? ", " + f + " skill point" + HE2.s(f) + " to spend" : "")) + '"><span class="he2-top"><b>Lv ' + u.level + '</b><span title="Hero power">' + T2.ic("Swords", 15) + " " + hNum(P.get(u.id)) + "</span></span>" + heroArt(h) + '<strong class="he2-name">' + esc(h.name) + '</strong><span class="he2-meta"><b>' + H_RLAB[h.rarity] + "</b> \u00b7 " + el + (cp ? " \u00b7 copy " + cp.n + "/" + cp.of : "") + '</span><span class="t2-bar"><i style="width:' + (mx ? 100 : Math.round(100 * u.xp / need)) + '%"></i></span><small>' + p4XpNext(u.level, u.xp, need, mx) + '</small><span class="he2-rec"><span class="he2-fl"></span><span>' + u.wins + "W \u00b7 " + u.losses + "L</span></span></button>"; }).join("");
   G.querySelectorAll(".he2-hero").forEach(c => c.onclick = () => openHeroCard(+c.dataset.uh));
   function apply() {
     const q = MHF.q.trim().toLowerCase(), C = [...G.querySelectorAll(".he2-hero")], K = new Map(C.map(c => { const u = myHero(+c.dataset.uh); return [c, u && { u, h: HMAP[u.hero_id], rs: mhRest(u) }]; })), rk = x => rarRank(x.h.rarity), rd = x => !x.rs || x.rs.ready ? 1 : 0;
@@ -19390,23 +19554,23 @@ function openTrade(other, pre) {                                              //
 
 /* ---------- the four modes and their rules ---------- */
 const BMODES = {
-  practice: { t: "Training Grounds", ic: "Target", d: "Practice without a timer.", p: "Practice without a timer. Training earns no EXP or free vault progress.",
+  practice: { t: "Training Grounds", ic: "Target", d: "Practice without a timer.", p: "Practice without a timer. Training earns no XP or free vault progress.",
     li: ["Attack, Element and Ultimate all work like in a real battle", "Your opponent walks up and swings slowly, so you can see it coming", "Ultimates track you even in midair. Face the attacker and block to take 30% less damage", "Change your keys and sound in the Menu"] },
-  train: { t: "AI Battle", ic: "Bot", d: "Fight the computer for EXP.", p: "Fight the computer for EXP.",
-    li: ["Every fight earns EXP. A win earns more", "5 fights, then a 5-minute rest (or use a skip, or switch heroes). You start each fight yourself", "Extra rewards at levels 5, 10, 15, 20 and 25", "At level 25, the top, you can <b>Ascend</b> to the next rarity",
-      "Rarer heroes earn more: 10% more EXP for every rarity (a Mythic earns 50% more than a Common)", "Every level brings 2 Skill Points for your stats. Levels 5, 10, 15, 20 and 25 give 2, 4, 6, 8 and 12 more", "Levels 5, 10, 15 and 20 also pay Tydraters, more for rarer heroes. Once per hero",
+  train: { t: "AI Battle", ic: "Bot", d: "Fight the computer for XP.", p: "Fight the computer for XP.",
+    li: ["Every fight earns XP. A win earns more", "5 fights, then a 5-minute rest (or use a skip, or switch heroes). You start each fight yourself", "Extra rewards at levels 5, 10, 15, 20 and 25", "At level 25, the top, you can <b>Ascend</b> to the next rarity",
+      "Rarer heroes earn more: 10% more XP for every rarity (a Mythic earns 50% more than a Common)", "Every level brings 2 Skill Points for your stats. Levels 5, 10, 15, 20 and 25 give 2, 4, 6, 8 and 12 more", "Levels 5, 10, 15 and 20 also pay Tydraters, more for rarer heroes. Once per hero",
       "Jump or step back to dodge normal attacks. Ultimates track you anywhere. A front block cuts Ultimate damage by 30%", "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front", "Jump over the computer and strike before it turns round: hits from behind can't be blocked",
       "No one-shots: one hit takes at most 22% of your health, an Ultimate at most 45%", "Half your opponents are your own rarity and half are one rarity up (a Mythic always meets a Mythic), at about your level",
-      "Leaving early counts as a loss and gives no EXP. Standing still gives none either. Shields, jumps and attacks all count as playing"] },
-  friendly: { t: "Tyde Battle", ic: "Users", d: "Challenge a player without a wager.", p: "Challenge another player for 30% more EXP than AI Battle.", pvp: "friendly",
-    li: ["<b>Win 5 Tyde Battles and get a free vault</b>", "30% more EXP than AI Battle, win or lose", "They have 60 seconds to accept", "Free vaults: up to 2 a day; up to 10 wins a day against the same player count",
-      "A win gets 15 more EXP for every rarity above your hero. Rarer heroes earn more", "EXP counts for 30 battles a day (10 against the same player)", "Quitting a started battle is a forfeit. If someone loses connection, they get 30 seconds to come back",
+      "Leaving early counts as a loss and gives no XP. Standing still gives none either. Shields, jumps and attacks all count as playing"] },
+  friendly: { t: "Tyde Battle", ic: "Users", d: "Challenge a player without a wager.", p: "Challenge another player for 30% more XP than AI Battle.", pvp: "friendly",
+    li: ["<b>Win 5 Tyde Battles and get a free vault</b>", "30% more XP than AI Battle, win or lose", "They have 60 seconds to accept", "Free vaults: up to 2 a day; up to 10 wins a day against the same player count",
+      "A win gets 15 more XP for every rarity above your hero. Rarer heroes earn more", "XP counts for 30 battles a day (10 against the same player)", "Quitting a started battle is a forfeit. If someone loses connection, they get 30 seconds to come back",
       "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front: a hit from behind does full damage", "Ultimates track you across the arena, even in midair. A front block cuts Ultimate damage by 30%", "Battles count towards your 5 fights before a rest",
       "Rarer heroes are a little stronger, but a Common can still win: jump or step back to dodge normal attacks, and no single hit takes more than 22% of your health (45% for an Ultimate)"] },
   wager: { t: "Wager Battle", ic: "Coins", d: "Play for items, heroes or Tydraters.", p: "Fight another player with something on the line. The winner takes both wagers.", pvp: "wager",
     li: ["You both see the wagers and accept before it starts", "Winner takes both, <b>plus a free vault</b> when both wagers are worth at least 50,000 Tydraters", "A draw gives everything back", "The server holds the Tydraters during the fight, so nobody can back out",
-      "Free vaults from wagers: up to 3 a day, one a day against the same player", "Quitting a fight that has started (Menu, then Quit) is a forfeit: you lose your wager and get no EXP", "If someone loses connection, they get 30 seconds to come back before they lose",
-      "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front: a hit from behind does full damage", "Ultimates track you across the arena, even in midair. A front block cuts Ultimate damage by 30%", "Battles count towards your 5 fights before a rest", "Wager Battles give the most EXP: 60% more than AI Battle"] } };
+      "Free vaults from wagers: up to 3 a day, one a day against the same player", "Quitting a fight that has started (Menu, then Quit) is a forfeit: you lose your wager and get no XP", "If someone loses connection, they get 30 seconds to come back before they lose",
+      "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front: a hit from behind does full damage", "Ultimates track you across the arena, even in midair. A front block cuts Ultimate damage by 30%", "Battles count towards your 5 fights before a rest", "Wager Battles give the most XP: 60% more than AI Battle"] } };
 
 const AR2 = { key: "", want: "", ct: 0, stake: "", frozen: false };
 const ar2Hint = (id, name, body) => '<details class="ar2-hint" id="' + id + '"><summary>' + name + T2.ic("ChevronDown", 17) + "</summary><div>" + body + "</div></details>";
@@ -19430,7 +19594,7 @@ function bequipPaint() {
       '<div class="ar2-focus"><button type="button" class="ar2-shine" id="beqcard" aria-label="View ' + esc(h.name) + '">' + heroArt(h) + "</button>" +
         '<div class="ar2-meta"><h2>' + esc(h.name) + '</h2><div class="ar2-lv"><b class="ar2-r r-' + h.rarity + '">' + H_RLAB[h.rarity] + "</b><span>Level " + u.level + '</span><span class="ar2-up" data-uh="' + u.id + '"></span>' + (cp ? '<span class="ar2-copy">Copy ' + cp.n + " of " + cp.of + "</span>" : "") + '<span class="ar2-crest" data-uh="' + u.id + '"></span></div></div></div>' +
       (many ? '<button type="button" class="ar2-turn" id="bcnext" aria-label="Next hero">' + T2.ic("ChevronRight", 21) + "</button>" : "") + "</div>" +
-    '<div class="ar2-foot"><div class="ar2-pace"><div class="ar2-row"><span>' + p4ExpTotal(u.level, u.xp, H_CAP[h.rarity]) + "</span><b>" + (max ? "Max level" : fmt(u.xp) + " / " + fmt(need) + " EXP") + '</b></div><div class="t2-bar" role="progressbar" aria-label="' + (max ? "EXP at max level" : "EXP toward level " + (+u.level + 1)) + '" aria-valuemin="0" aria-valuemax="' + (max ? 100 : need) + '" aria-valuenow="' + (max ? 100 : +u.xp || 0) + '"><i style="width:' + (max ? 100 : Math.min(99, 100 * u.xp / need)) + '%"></i></div></div>' +
+    '<div class="ar2-foot"><div class="ar2-pace"><div class="ar2-row"><span>' + p4ExpTotal(u.level, u.xp, H_CAP[h.rarity]) + '</span></div><div class="t2-bar" role="progressbar" aria-label="' + (max ? "XP at max level" : "XP toward level " + (+u.level + 1)) + '" aria-valuemin="0" aria-valuemax="' + (max ? 100 : need) + '" aria-valuenow="' + (max ? 100 : +u.xp || 0) + '"><i style="width:' + (max ? 100 : Math.min(99, 100 * u.xp / need)) + '%"></i></div><div class="ar2-row ar2-xpn"><b>' + p4XpNext(u.level, u.xp, need, max) + '</b></div></div>' +
       '<div class="ar2-count" id="ar2fights"></div>' + T2.btn("ar2card", pts ? "Spend " + pts + " Skill Point" + (pts === 1 ? "" : "s") : "View hero", pts ? "Zap" : "UserRound", pts ? "green" : "") + "</div>";
   if (many) { $("bcprev").onclick = () => bcStep(-1); $("bcnext").onclick = () => bcStep(1); $("ar2change").onclick = ar2Roster; }
   $("beqcard").onclick = $("ar2card").onclick = () => openHeroCard(u.id);
@@ -19526,14 +19690,14 @@ function ar2Fill() {                                                            
 // today's limits, from the server. They count the last 24 hours; the 30-a-day limit is for battles against players
 function ar2Limits() {
   const box = $("ar2limits"), b = BSTAT, m = BMODES[BMODE]; if (!box || !b) return; const xl = Math.max(0, b.xp_battles_max - b.xp_battles), warn = [];
-  const rows = [ar2Row(m.pvp ? "Fights still worth EXP today" : "Player fights still worth EXP today", xl + " of " + b.xp_battles_max)];
-  if (!xl) warn.push("Player battles give no EXP right now (" + b.xp_battles_max + " a day). They come back in <b>" + inTime(b.xp_free_at) + "</b>. AI Battle still gives EXP.");
+  const rows = [ar2Row(m.pvp ? "Fights still worth XP today" : "Player fights still worth XP today", xl + " of " + b.xp_battles_max)];
+  if (!xl) warn.push("Player battles give no XP right now (" + b.xp_battles_max + " a day). They come back in <b>" + inTime(b.xp_free_at) + "</b>. AI Battle still gives XP.");
   if (m.pvp === "friendly") { rows.push(ar2Row("Tyde wins toward another vault", b.friendly_wins + " of 5"), ar2Row("Tyde vaults earned today", b.friendly_vaults + " of " + b.friendly_vaults_max));
-    if (b.friendly_vaults >= b.friendly_vaults_max) warn.push("You've earned all " + b.friendly_vaults_max + " free vaults from Tyde Battle wins today." + (xl ? " Wins can still give EXP." : "") + " The next one unlocks in <b>" + inTime(b.friendly_vaults_free_at) + "</b>."); }
+    if (b.friendly_vaults >= b.friendly_vaults_max) warn.push("You've earned all " + b.friendly_vaults_max + " free vaults from Tyde Battle wins today." + (xl ? " Wins can still give XP." : "") + " The next one unlocks in <b>" + inTime(b.friendly_vaults_free_at) + "</b>."); }
   if (m.pvp === "wager") { rows.push(ar2Row("Wager vaults earned today", b.wager_vaults + " of " + b.wager_vaults_max));
     if (b.wager_vaults >= b.wager_vaults_max) warn.push("You've earned all " + b.wager_vaults_max + " free vaults from wagers today. The next one unlocks in <b>" + inTime(b.wager_vaults_free_at) + "</b>."); }
   const t = rows.join("") + warn.map(w => '<p class="ar2-warn">' + w + "</p>").join(""); if (box.dataset.t !== t) { box.dataset.t = t; box.innerHTML = t; }
-  const d = $("ar2daily"); if (d) d.textContent = "Daily limits count the last 24 hours, so each one frees up 24 hours after it was used. Same player: " + b.wins_per_opponent + " wins and " + b.xp_per_opponent + " battles with EXP a day.";
+  const d = $("ar2daily"); if (d) d.textContent = "Daily limits count the last 24 hours, so each one frees up 24 hours after it was used. Same player: " + b.wins_per_opponent + " wins and " + b.xp_per_opponent + " battles with XP a day.";
 }
 
 /* ---------- rests and skips ----------
@@ -19565,7 +19729,7 @@ async function brPaint() {
   const left = Math.max(0, s.of - s.progress), t = s.progress + "|" + s.of; if (p.dataset.k === t) return; p.dataset.k = t;
   p.innerHTML = '<img src="home/safe.webp" alt="" width="66" height="66"><div><div class="ar2-row"><strong>Free vault progress</strong><b>' + s.progress + " of " + s.of + '</b></div><div class="t2-bar gold" role="progressbar" aria-label="Free vault progress" aria-valuemin="0" aria-valuemax="' + s.of + '" aria-valuenow="' + s.progress + '"><i style="width:' + Math.round(100 * s.progress / s.of) + '%"></i></div><span>' + left + " more qualifying fight" + (left === 1 ? "" : "s") + ", win or lose</span></div>";
 }
-$("ar2how").onclick = () => { const w = T2.sheet({ title: "How to play", html: '<ol class="ar2-steps"><li><b>Get a hero</b><span>New accounts get a free Common hero. You can buy more in the Hero Shop.</span></li><li><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. It unlocks every battle.</span></li><li><b>Battle</b><span>Fight the computer in AI Battle, or other players in Tyde and Wager Battles.</span></li><li><b>Level up</b><span>Earn EXP in battles. Fill the bar to level up. Every level brings 2 Skill Points. Spend them on stats. Level 25 is the max.</span></li></ol>' +
+$("ar2how").onclick = () => { const w = T2.sheet({ title: "How to play", html: '<ol class="ar2-steps"><li><b>Get a hero</b><span>New accounts get a free Common hero. You can buy more in the Hero Shop.</span></li><li><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. It unlocks every battle.</span></li><li><b>Battle</b><span>Fight the computer in AI Battle, or other players in Tyde and Wager Battles.</span></li><li><b>Level up</b><span>Earn XP in battles. Fill the bar to level up. Every level brings 2 Skill Points. Spend them on stats. Level 25 is the max.</span></li></ol>' +
     '<p class="ar2-note">Earn a free vault for every 5 qualifying AI, Tyde or Wager battles, win or lose. Training Grounds and early exits don\u2019t count.</p>' + T2.btn("ar2guide", "Open the full guide", "BookOpen", "") }); $("ar2guide").onclick = () => { w.close(true); siteGo("how"); }; };
 
 /* ---------- Tyde and Wager: who to fight ----------
@@ -19593,7 +19757,7 @@ function pickPaint() {
   if (rest) msg = (x ? ar2Short(x.h) : "Your hero") + " is resting. Wait, use a skip or change hero.";
   else if (!s) msg = L && L.length ? "Choose a player to continue." : "";
   else if (s.state !== "ok") msg = s.state === "busy" ? n + " is in a battle right now. Try again in a minute." : s.state === "offline" ? n + " isn\u2019t online right now. They need the website open to accept." : n + " can\u2019t battle yet (no hero, the tutorial isn\u2019t done, or one of you blocked the other).";
-  else if (bad) msg = bad; else { ok = true; msg = wager ? n + " is ready. Review your wager before you send it." : n + " is online. No wager: both heroes earn EXP."; }
+  else if (bad) msg = bad; else { ok = true; msg = wager ? n + " is ready. Review your wager before you send it." : n + " is online. No wager: both heroes earn XP."; }
   const hint = $("pvhint"); if (hint.dataset.h !== msg) { hint.dataset.h = msg; hint.innerHTML = msg; } hint.hidden = !msg; hint.className = "ar2-note" + (ok ? " ok" : s && s.state !== "ok" || rest ? " warn" : ""); if (send) send.disabled = !ok || !!AR2.sending;
 }
 function pickWire() {
@@ -19900,7 +20064,7 @@ function fiLine(txt, o) {
   run.fl = { pr, until: now + (o.s || 1.1), txt, k: o.k || "note", sub: o.sub || "" }; fiLinePaint(run);
 }
 function fiLinePaint(run) {
-  const L = $("fi2line"), f = run && run.fl, base = !run || run.over || !run.live ? "" : run.guest ? "Tutorial " + run.guest.n + " of 2" : run.practice && !(run.tut && !run.tut.done) ? "Practice \u00B7 No EXP" : "";
+  const L = $("fi2line"), f = run && run.fl, base = !run || run.over || !run.live ? "" : run.guest ? "Tutorial " + run.guest.n + " of 2" : run.practice && !(run.tut && !run.tut.done) ? "Practice \u00B7 No XP" : "";
   const k = f ? f.k + "|" + f.txt + "|" + f.sub : base ? "base|" + base : ""; if (L.dataset.k === k) return; L.dataset.k = k;
   L.innerHTML = f ? '<span class="fi2-pill ' + f.k + '">' + esc(f.txt) + (f.sub ? " <b>" + esc(f.sub) + "</b>" : "") + "</span>" : base ? '<span class="fi2-pill base">' + esc(base) + "</span>" : "";
 }
@@ -19919,20 +20083,32 @@ function aPop(i, text, cls, o) {
   else F[s] = { t: now, until: now + (tags.length ? 1.05 : .85), v, tags, cls: cls || "", ad: o && o.ad };
   fiFbPaint(run, s);
 }
+/* 29.6 hot fix, the owner's decision: the words of a fight (BLOCKED, SWEPT AWAY, TOO FAR ...) no longer stand above the heroes. Each side has a running list below its panel: yours on
+   the left under Menu and AUTO, the opponent's on the right. The newest line is on top; a line stays a good second and fades. Above a hero there is only the floating number and the "!" of
+   a coming attack. In a lesson the list would lie behind the lesson card, so there the words stay where they were. */
+const FI_LOG = () => !$("arena").classList.contains("tlon"), FI_ROWS = 5, FI_STAY = 1.9;
+function fiLogBox(s) { let e = $("fi2log" + s); if (!e) { e = document.createElement("div"); e.id = "fi2log" + s; e.className = "fi2-log s" + s; e.setAttribute("aria-hidden", "true"); $("arena").appendChild(e); } return e; }
+function fiLog(run, s, f, lk) {
+  if (!FI_LOG()) { const e = $("fi2log" + s); if (e && e.firstChild) e.textContent = ""; return; } const L = fiLogBox(s), now = fightNow(run), put = (o, cls, html) => {
+    let r = o._row; if (!r) { r = o._row = document.createElement("div"); r.className = "fi2-row " + cls; L.prepend(r); while (L.children.length > FI_ROWS) L.lastChild.remove(); } if (r._h !== html) { r._h = html; r.innerHTML = html; r._u = now + FI_STAY; } };
+  if (f && (f.v || f.tags.length)) put(f, f.cls || "", "<span>" + esc((f.tags.length ? f.tags : ["Hit"]).join(" \u00b7 ")) + "</span>" + (f.v ? "<b>" + f.v + (f.ad > 1 ? "<i>\u25B2</i>" : f.ad < 1 ? "<i>\u25BC</i>" : "") + "</b>" : ""));
+  const W = run.lkRow || (run.lkRow = {}); if (s === 0) { if (lk) put(W, "lock", "<span>" + esc(lk) + "</span>"); else if (W._row) run.lkRow = {}; }
+}
+function fiLogTick(run) { const now = fightNow(run); for (const s of [0, 1]) { const L = $("fi2log" + s); if (L) for (const r of [...L.children]) { const q = r._u - now; if (q <= 0) { r.remove(); continue; } const o = Math.min(1, q / .6).toFixed(2); if (r._o !== o) { r._o = o; r.style.opacity = o; } } } }
 function fiCue(run, s, sec) { if (run.fiEnd) return; (run.cue = run.cue || [0, 0])[s] = fightNow(run) + Math.max(.25, sec || .5); fiFbPaint(run, s); }
 function fiFbPaint(run, s) {
   const e = $("fi2fb" + s), f = run.fb && run.fb[s], cue = run.cue && run.cue[s] > fightNow(run), lk = s === 0 && run.lkTxt || "";
-  const h = (cue ? '<span class="cue">!</span>' : "") + (f && f.v ? "<b>" + f.v + (f.ad > 1 ? "<i>\u25B2</i>" : f.ad < 1 ? "<i>\u25BC</i>" : "") + "</b>" : "") + (f ? f.tags : []).concat(lk || []).map(t => "<em>" + esc(t) + "</em>").join("");
+  const h = (cue ? '<span class="cue">!</span>' : "") + (f && f.v ? "<b>" + f.v + (f.ad > 1 ? "<i>\u25B2</i>" : f.ad < 1 ? "<i>\u25BC</i>" : "") + "</b>" : "") + (FI_LOG() ? [] : (f ? f.tags : []).concat(lk || [])).map(t => "<em>" + esc(t) + "</em>").join(""); fiLog(run, s, f, lk);
   if (e._h === h) return; const was = e._h; e._h = h; e.innerHTML = h; e.className = "fi2-fb" + (h ? " on " : " ") + (f ? f.cls : ""); if (h && f && f.t !== e._t) { e._t = f.t; replay(e, "new"); } if (!h && !was) return; e._w = h ? e.offsetWidth : 0; e._hh = h ? e.offsetHeight : 0;
 }
 function fiSay(run, s, text) { let e = $("fi2say" + s); if (!e) { e = document.createElement("div"); e.id = "fi2say" + s; e.className = "fi2-say s" + s; $("arena").appendChild(e); } e.textContent = text; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 2200); }      // quick chat in player battles: a small bubble under that player's panel
-function fiReset(run) { run.fl = null; run.fb = run.cue = null; run.lkTxt = ""; run.mt = null; for (const s of [0, 1]) { const e = $("fi2fb" + s); e._h = ""; e._w = 0; e.innerHTML = ""; e.className = "fi2-fb"; const y = $("fi2say" + s); if (y) y.classList.remove("on"); } const L = $("fi2line"); L.dataset.k = ""; L.innerHTML = ""; const r = $("fi2rdy"); r.hidden = true; r.innerHTML = ""; $("arena").classList.remove("ultready", "u6ready", "oultready"); }
+function fiReset(run) { run.fl = null; run.fb = run.cue = null; run.lkTxt = ""; run.mt = null; for (const s of [0, 1]) { const e = $("fi2fb" + s); e._h = ""; e._w = 0; e.innerHTML = ""; e.className = "fi2-fb"; const y = $("fi2say" + s); if (y) y.classList.remove("on"); const g = $("fi2log" + s); if (g) g.textContent = ""; } run.lkRow = null; const L = $("fi2line"); L.dataset.k = ""; L.innerHTML = ""; const r = $("fi2rdy"); r.hidden = true; r.innerHTML = ""; $("arena").classList.remove("ultready", "u6ready", "oultready"); }
 function fiClear(run) { if (run) { fiReset(run); if (run.over) run.fiEnd = true; } }           // the final hit: every combat text is gone and none comes back
 function fiTick(run) {                                                                          // every frame, on the fight's own clock (a pause holds the text too)
   const now = fightNow(run), lk = run.live && !run.over ? (run.lock || 0) - performance.now() : 0, lt = lk > 80 ? "Can't move " + (lk / 1000).toFixed(1) + "s" : "";
   if (run.fl && now >= run.fl.until) run.fl = null; fiLinePaint(run); if (lt !== run.lkTxt) { run.lkTxt = lt; fiFbPaint(run, 0); }
   for (const s of [0, 1]) { const f = run.fb && run.fb[s]; if (f && now >= f.until) { run.fb[s] = null; fiFbPaint(run, s); } else if (run.cue && run.cue[s] && now >= run.cue[s]) { run.cue[s] = 0; fiFbPaint(run, s); } }
-  const a = $("fi2fb0"), b = $("fi2fb1"); if (!a._w && !b._w) return;
+  fiLogTick(run); const a = $("fi2fb0"), b = $("fi2fb1"); if (!a._w && !b._w) return;
   const P = [a, b].map((e, i) => { const q = fiHead(run, i); return q && { e, w: e._w || 0, h: e._hh || 0, x: q.x, y: q.y }; }), W = $("arena").clientWidth;
   if (P[0] && P[1] && a._w && b._w) { const L = P[0].x <= P[1].x ? 0 : 1, l = P[L], r = P[1 - L], gap = (l.w + r.w) / 2 + 10 - (r.x - l.x); if (gap > 0) { l.x -= gap / 2; r.x += gap / 2; }      // close together: side by side, each on its own side
     const over = 8 - (l.x - l.w / 2); if (over > 0) { l.x += over; r.x = Math.max(r.x, l.x + (l.w + r.w) / 2 + 10); } const ro = r.x + r.w / 2 - (W - 8); if (ro > 0) { r.x -= ro; l.x = Math.min(l.x, r.x - (l.w + r.w) / 2 - 10); } }
@@ -20092,9 +20268,9 @@ const RE2_ST = { hp: "Heart", pow: "Sword", spd: "Zap", def: "Shield" };
 const re2Val = (s, k) => k === "hp" ? String(Math.round(s[k])) : s[k].toFixed(1);
 function re2Mode(run) { return run.guest ? "Tutorial " + run.guest.n + " of 2" : run.practice ? "Training Grounds" : run.pvp ? (run.pvp.mode === "wager" ? "Wager Battle" : "Tyde Battle") : "AI Battle"; }
 function re2Points(run) {                                                                     // the green line under the outcome
-  const r = run.res; if (run.guest) return "Practice: nothing to win or lose"; if (run.practice) return "Practice \u00b7 No EXP";
+  const r = run.res; if (run.guest) return "Practice: nothing to win or lose"; if (run.practice) return "Practice \u00b7 No XP";
   const why = r.xp_limit ? (r.xp_limit_kind === "opponent" ? "opponent limit reached" : "daily limit reached") : r.level >= r.cap && !+r.xp ? "max level" : r.few && !+r.xp ? "take part in the battle to earn some" : "";
-  return "+" + fmt(+r.xp || 0) + " Hero EXP" + (why ? " <small>" + why + "</small>" : "");
+  return "+" + fmt(+r.xp || 0) + " Hero XP" + (why ? " <small>" + why + "</small>" : "");
 }
 function re2Who(run) {
   const r = run.res, a = esc(run.me.name), b = (run.pvp && run.pvp.oppName ? esc(run.pvp.oppName) + "'s " : "") + esc(run.opp.name);
@@ -20145,14 +20321,14 @@ function re2Rows(run) {
 }
 function re2Notes(run) {
   const S = run.re, r = run.res, n = []; if (r.note) n.push(esc(r.note)); if (run.oautoUsed || r.oauto_used) n.push("Your opponent used AUTO in this battle.");
-  if (S.old) n.push("Also added: <b>+" + S.old.xp + " EXP</b> from " + re2N(S.old.n, "earlier battle") + "."); if (S.onb) n.push("AI, Tyde and Wager Battles earn EXP. Fill the bar to level up and earn Skill Points.");
+  if (S.old) n.push("Also added: <b>+" + S.old.xp + " XP</b> from " + re2N(S.old.n, "earlier battle") + "."); if (S.onb) n.push("AI, Tyde and Wager Battles earn XP. Fill the bar to level up and earn Skill Points.");
   if (run.guest) n.push(run.res.won ? run.guest.n === 1 ? "One more fight: you\u2019re Epic Bruce against a Legendary Poseidon." : "You know the moves. Next: what battles give you." : "So close! Have another go, or skip ahead.");
   return n.length ? '<p class="re2-note">' + n.join("<br>") + "</p>" : "";
 }
 function re2Prog(run) {
   const r = run.res; if (run.practice || run.guest || r.level == null) return ""; const lv = +r.leveled || 0, max = r.level >= r.cap, need = +r.xp_need || hXpNeed(r.level), to = max ? 100 : Math.max(0, Math.min(99, 100 * (+r.xp_now || 0) / need)), S = run.re, b = run.before || {}, from = lv ? 0 : max ? 100 : Math.max(0, Math.min(to, 100 * (+b.xp || 0) / need));
-  return '<div class="re2-prog"><div class="re2-line"><h2>' + p4FighterName(run) + "</h2><b>Level " + (lv ? r.level - lv + " " + T2.ic("ArrowRight", 14) + " " : "") + r.level + '</b></div><div class="re2-track" role="progressbar" aria-label="' + (max ? "EXP at max level" : "EXP toward level " + (+r.level + 1)) + '" aria-valuemin="0" aria-valuemax="' + (max ? 100 : need) + '" aria-valuenow="' + (max ? 100 : +r.xp_now || 0) + '"><i style="width:' + (S.barDone ? to : from) + '%" data-to="' + to + '"></i></div>' +
-    '<div class="re2-line sm"><span>' + (max ? "Max level" : fmt(+r.xp_now || 0) + " / " + fmt(need) + " EXP") + "</span><span>" + p4ExpTotal(r.level, r.xp_now, r.cap) + "</span></div></div>";
+  return '<div class="re2-prog"><div class="re2-line"><h2>' + p4FighterName(run) + "</h2><b>Level " + (lv ? r.level - lv + " " + T2.ic("ArrowRight", 14) + " " : "") + r.level + '</b></div><div class="re2-track" role="progressbar" aria-label="' + (max ? "XP at max level" : "XP toward level " + (+r.level + 1)) + '" aria-valuemin="0" aria-valuemax="' + (max ? 100 : need) + '" aria-valuenow="' + (max ? 100 : +r.xp_now || 0) + '"><i style="width:' + (S.barDone ? to : from) + '%" data-to="' + to + '"></i></div>' +
+    '<div class="re2-line sm"><span>' + p4XpNext(r.level, r.xp_now, need, max) + "</span><span>" + p4ExpTotal(r.level, r.xp_now, r.cap) + "</span></div></div>";
 }
 const re2Btn = (k, label, icon, cls, off) => '<button type="button" class="t2-btn ' + (cls || "") + '" data-do="' + k + '"' + (off ? " disabled" : "") + ">" + (icon ? T2.ic(icon, 18) : "") + "<span>" + label + "</span></button>";
 function re2Main(run) {                                                                       // the way on: always a button you press
@@ -21054,11 +21230,11 @@ const PQ = (() => {
     for (let k = 0; k < stack.length; ++k) {
       const d = stack[k], t = Math.max(0, (now - d.start) / duration);
       if (t >= 1) { while (stack.length > k) stack.pop().node.remove(); return; }
-      const calm = reduce.matches, u = calm ? 0 : t;
+      const calm = reduce.matches, u = t;                                  // 29.6: it always floats up (the owner's decision); with less motion asked for it goes straight up, without the swing
       const scale = d.size * (1 - .84 * u);
       const phase = u * 3.6 * Math.PI;
-      const x = d.x + d.radius * Math.sin(phase) * (1 - u);
-      const y = d.lastY = Math.min(d.lastY, d.y - d.rise * u - d.depth * Math.sin(phase * 2), ceiling - d.h * scale / 2);
+      const x = d.x + (calm ? 0 : d.radius * Math.sin(phase) * (1 - u));
+      const y = d.lastY = Math.min(d.lastY, d.y - d.rise * u - (calm ? 0 : d.depth * Math.sin(phase * 2)), ceiling - d.h * scale / 2);
       const top = y - d.h * scale / 2;
       const alpha = Math.min(1, (1 - t) / .35, Math.max(0, (top - d.limit + 5) / 6));
       d.node.style.opacity = alpha.toFixed(3);
@@ -21113,9 +21289,11 @@ const PQ = (() => {
     }
     const y = Math.min(low - h * size / 2, label._w && tagTop >= limit ? tagTop - 6 - h * size / 2 : Infinity,
       Math.max(limit + h * (size / 2 + .65), p.y - (label._w ? label._hh + 16 : 6) - h * size / 2));
-    const rise = Math.max(0, Math.min(h * 2.35, y - limit - h * .12));
+    // 29.6: on wide screens the heads are right under the panels and the number had no way to go. Then it starts lower, in front of the chest, so it always really floats up.
+    const room = Math.min(h * 1.7, Math.max(0, low - limit - h * size) * .6), y1 = Math.max(y, Math.min(low - h * size / 2, limit + h * size / 2 + room));
+    const rise = Math.max(0, Math.min(h * 2.35, y1 - limit - h * size * .3));
     const stack = stacks[side], start = fightNow(run);
-    stack.unshift({ node, start, x, y, lastY: y, h, size, limit, rise, radius: dir * radius, depth: rise * .028 });
+    stack.unshift({ node, start, x, y: y1, lastY: y1, h, size, limit, rise, radius: dir * radius, depth: rise * .028 });
     if (stack.length > 3) stack.pop().node.remove();
     draw(stack, start);
     return result;
@@ -22917,22 +23095,25 @@ const HERO_ULTS = {
   });
 })();
 
-// Total EXP on this copy in its current rarity, capped on reaching the last level.
-// Previous ascensions, carried Skill Points and stat spending don't count as EXP.
+// Total XP on this copy in its current rarity, capped on reaching the last level.
+// Previous ascensions, carried Skill Points and stat spending don't count as XP.
 window.p4TotalExp = function (level, xp, cap = H_CAP.common) {
   let sum = level >= cap ? 0 : +xp || 0;
   for (let i = 1; i < Math.min(level, cap); i++) sum += hXpNeed(i);
   return sum;
 };
 
+// 29.6: the same words everywhere, "1,239 / 1,240 XP to level 17": how much you have, how much it takes, and what for.
+function p4XpNext(level, xp, need, max) { return max ? "Max level" : fmt(+xp || 0) + " / " + fmt(need) + " XP to level " + (+level + 1); }
+
 (function () {
   function values(u) {
     const max = H_CAP[HMAP[u.hero_id]?.rarity] || H_CAP.common;
     const capped = u.level >= max, needed = capped ? 0 : hXpNeed(u.level);
     return {
-      total: "Total EXP " + fmt(p4TotalExp(u.level, u.xp, max)),
-      progress: capped ? "Max level" : fmt(u.xp) + " / " + fmt(needed) + " EXP",
-      next: capped ? "" : " to level " + (+u.level + 1),
+      total: "Total XP " + fmt(p4TotalExp(u.level, u.xp, max)),
+      progress: p4XpNext(u.level, u.xp, needed, capped),
+      next: "",
       percent: capped ? 100 : Math.min(99, 100 * u.xp / needed)
     };
   }
@@ -23001,7 +23182,7 @@ window.p4TotalExp = function (level, xp, cap = H_CAP.common) {
   };
   const historyRow = battleRow;
   battleRow = function () {
-    return historyRow.apply(this, arguments).replace(" pts &middot;", " EXP &middot;");
+    return historyRow.apply(this, arguments).replace(" pts &middot;", " XP &middot;");
   };
   const milestone = msNext;
   msNext = function () {
@@ -23027,7 +23208,7 @@ window.p4TotalExp = function (level, xp, cap = H_CAP.common) {
 
 // The summary always uses the end of the award, even while the bar fills.
 function p4ExpTotal(level, xp, cap) {
-  return "Total EXP " + fmt(p4TotalExp(level, xp, cap));
+  return "Total XP " + fmt(p4TotalExp(level, xp, cap));
 }
 
 // PvP snapshots can arrive before the challenge response. Prefer the server's
@@ -23058,12 +23239,12 @@ function p4AwardNote(run) {
   if (r.level >= r.cap) t = "This hero has reached max level.";
   else if (r.xp_limit && r.xp_limit_kind === "opponent") {
     const name = run.pvp?.oppName ? esc(run.pvp.oppName) : "this player";
-    t = "You reached the EXP limit of " + (+BSTAT?.xp_per_opponent || 10) + " fights against " + name + " in 24 hours. Try a different opponent or AI Battle.";
-  } else if (r.xp_limit) t = "You reached the EXP limit of " + (+BSTAT?.xp_battles_max || 30) + " player battles in 24 hours. You can still earn EXP in AI Battle.";
-  else if ((r.left === true || r.why === "left") && !r.won) t = "Leaving a battle early gives no EXP.";
-  else if (r.few) t = "This fight had too few actions to earn EXP. Attack, jump or block during the fight.";
-  else t = "No EXP was awarded for this battle. Check your hero’s battle history for the saved result.";
-  return '<div class="p4Reason" role="status"><b>+0 EXP</b> · ' + t + '</div>';
+    t = "You reached the XP limit of " + (+BSTAT?.xp_per_opponent || 10) + " fights against " + name + " in 24 hours. Try a different opponent or AI Battle.";
+  } else if (r.xp_limit) t = "You reached the XP limit of " + (+BSTAT?.xp_battles_max || 30) + " player battles in 24 hours. You can still earn XP in AI Battle.";
+  else if ((r.left === true || r.why === "left") && !r.won) t = "Leaving a battle early gives no XP.";
+  else if (r.few) t = "This fight had too few actions to earn XP. Attack, jump or block during the fight.";
+  else t = "No XP was awarded for this battle. Check your hero’s battle history for the saved result.";
+  return '<div class="p4Reason" role="status"><b>+0 XP</b> · ' + t + '</div>';
 }
 function p4SpendAmount(S, f) {
   return Math.max(0, Math.min(f, 100, S.qty || 1));
@@ -23077,7 +23258,7 @@ function p4SpendControls(S, f) {
     button("more:1", "+1", "Add one point", n >= f) + button("more:5", "+5", "Add up to five points", n >= f) +
     button("more:max", "Max", "Use all available points", n >= f) + "</div>";
 }
-/* ===== Owner Panel: exact hero levels, what EXP add up to, and the Testing tools =====
+/* ===== Owner Panel: exact hero levels, what XP add up to, and the Testing tools =====
    The server decides and checks everything (owner_hero_level, owner_test, owner_test_state): owner only, one token = one change, all in the Owner log.
    The numbers shown before saving use the game's own rules (hXpNeed, hPoints = hero_xp_need, hero_points on the server). */
 OWN.test = null; OWN.topen = null; OWN_KINDS.splice(OWN_KINDS.length - 1, 0, ["level", "Hero level"]);
@@ -23087,8 +23268,8 @@ function ow4Reach(level, xp, add, cap = OW4_MAX) {
   let l = level, v = xp + add; while (l < cap && v >= hXpNeed(l)) { v -= hXpNeed(l); l++; }
   return l >= cap ? { level: cap, xp: 0, over: v, next: 0 } : { level: l, xp: v, over: 0, next: hXpNeed(l) - v };
 }
-/* Three things, three names, everywhere in this panel: EXP (what is given), Level (what they turn into), Skill Points (what levels unlock, to spend on Health, Power, Speed, Defense). */
-const ow4SP = (n, w) => fmt(n) + (w || "") + " Skill Point" + (n === 1 ? "" : "s"), ow4Bar = (l, x) => l >= OW4_MAX ? "top level" : fmt(x) + " of " + fmt(hXpNeed(l)) + " EXP toward level " + (l + 1);
+/* Three things, three names, everywhere in this panel: XP (what is given), Level (what they turn into), Skill Points (what levels unlock, to spend on Health, Power, Speed, Defense). */
+const ow4SP = (n, w) => fmt(n) + (w || "") + " Skill Point" + (n === 1 ? "" : "s"), ow4Bar = (l, x) => l >= OW4_MAX ? "top level" : fmt(x) + " of " + fmt(hXpNeed(l)) + " XP toward level " + (l + 1);
 const ow4Lv = (a, b) => a === b ? "stays level " + a : "Level " + a + " \u2192 " + b;
 // "Lv 1 (0 XP)" -> "Lv 12 (640 XP)" of the log, in these words. free = Skill Points to spend, when it is known
 function ow4Say(b, c, free) {
@@ -23107,7 +23288,7 @@ async function ow4Load() {                                            // the hid
 }
 const ow4Prev = () => { const h = ownCalc(); $("ownprev").innerHTML = h ? '<div class="pe2-line"><span>' + h.t + "</span><b>" + h.v + "</b></div>" : ""; };
 
-// ---------- the form: "Hero level" beside the other balances, and the live line for EXP ----------
+// ---------- the form: "Hero level" beside the other balances, and the live line for XP ----------
 (function () {
   const _cat = ownCatalog; ownCatalog = kind => _cat(kind === "level" ? "xp" : kind);
   const _calc = ownCalc; ownCalc = function () {
@@ -23125,15 +23306,15 @@ const ow4Prev = () => { const h = ownCalc(); $("ownprev").innerHTML = h ? '<div 
   };
   const _form = ownForm; ownForm = function (kind, ref, action, jump) {
     const lvl = kind === "level", r = _form.call(this, lvl ? "xp" : kind, ref, action, jump), q = $("ownqty"); if (!$("ownf") || (!lvl && kind !== "xp")) return r;
-    if (!lvl) { q.closest("label").firstChild.data = "EXP"; return r; }
+    if (!lvl) { q.closest("label").firstChild.data = "XP"; return r; }
     OWN.form.kind = "level"; $("ownkind").value = "level"; $("ownact").options[0].textContent = "Set to"; q.max = OW4_MAX; q.placeholder = "1 to " + OW4_MAX; q.closest("label").firstChild.data = "New level"; ow4Prev();
     return r;
   };
-  const _sub = ownSubmit; ownSubmit = function () { const F = OWN.form; if (F && F.kind === "level") return ow4Level(); if (F && F.kind === "xp" && +$("ownqty").value > 100000) { $("ownerr").textContent = "At most 100,000 EXP at once. That is more than enough for the top level."; return; } if (F && !OWN.busy) OWN.last = { kind: F.kind, q: +$("ownqty").value, t: Object.assign({}, ow4T(F.ref)) }; return _sub.apply(this, arguments); };
+  const _sub = ownSubmit; ownSubmit = function () { const F = OWN.form; if (F && F.kind === "level") return ow4Level(); if (F && F.kind === "xp" && +$("ownqty").value > 100000) { $("ownerr").textContent = "At most 100,000 XP at once. That is more than enough for the top level."; return; } if (F && !OWN.busy) OWN.last = { kind: F.kind, q: +$("ownqty").value, t: Object.assign({}, ow4T(F.ref)) }; return _sub.apply(this, arguments); };
   // a saved change: the receipt in the same words as the form, and on his own account the whole page follows at once
   const _lp = ownLoadPlayer; ownLoadPlayer = async function (id, note) {
     const L = OWN.last || {}, m = L.kind === "xp" && /^(Saved for .+?: )(Lv \d+ \(\d+ XP\)) \u2192 (Lv (\d+) \((\d+) XP\))(.*)$/.exec(note || "");
-    if (m) note = m[1] + fmt(L.q) + " EXP given. " + ow4Say(m[2], m[3], L.t.id ? ow4P(+m[4]) + (+L.t.carry || 0) - L.t.spent : null).join(", ").replace(/^s/, "S") + m[6];
+    if (m) note = m[1] + fmt(L.q) + " XP given. " + ow4Say(m[2], m[3], L.t.id ? ow4P(+m[4]) + (+L.t.carry || 0) - L.t.spent : null).join(", ").replace(/^s/, "S") + m[6];
     if (note && ME && id === ME.id) note += await ow4Wait(L.kind); return OWN.win && $("ow4in") ? ow4InLoad(id, note) : _lp.call(this, id, note);
   };
   const _html = ownPlayerHTML; ownPlayerHTML = function () {
@@ -23142,9 +23323,9 @@ const ow4Prev = () => { const h = ownCalc(); $("ownprev").innerHTML = h ? '<div 
     t.innerHTML = "<summary>Testing" + T2.ic("ChevronDown", 18) + "</summary><p>For <b>" + esc(OWN.data.username) + '</b> only. You see each change before it is saved.</p><div id="ow4b"></div><p class="pe2-msg good" id="ow4said" role="status"></p>'; w.append(a, t);
     t.addEventListener("toggle", () => { if (t.isConnected) OWN.topen = t.open; }); ow4Draw(); ow4Load(); return r;
   };
-  // Heroes list: "Level" beside "EXP"
+  // Heroes list: "Level" beside "XP"
   const _list = ownList; ownList = function (box, rows, none, draw) {
-    if (box && box.id === "ownrows" && OWN.shelf === "heroes") { rows = rows.map(h => h.replace(/ \u00b7 [\d,.\s]+ pts \u00b7 /, m => { const u = ow4Hero((/data-xp="(\d+)"/.exec(h) || [])[1]); return u ? " \u00b7 " + (u.level >= OW4_MAX ? "top level" : fmt(u.xp) + " of " + fmt(hXpNeed(u.level)) + " EXP") + " \u00b7 " : m; }).replace(/<button type="button" class="t2-btn" data-xp="(\d+)" aria-label="Give EXP to ([^"]*)">EXP<\/button>/, (m, id, n) => '<span class="ow4-two">' + m + '<button type="button" class="t2-btn" data-lv="' + id + '" aria-label="Set the level of ' + n + '">Level</button></span>'));
+    if (box && box.id === "ownrows" && OWN.shelf === "heroes") { rows = rows.map(h => h.replace(/ \u00b7 [\d,.\s]+ pts \u00b7 /, m => { const u = ow4Hero((/data-xp="(\d+)"/.exec(h) || [])[1]); return u ? " \u00b7 " + (u.level >= OW4_MAX ? "top level" : fmt(u.xp) + " of " + fmt(hXpNeed(u.level)) + " XP") + " \u00b7 " : m; }).replace(/<button type="button" class="t2-btn" data-xp="(\d+)" aria-label="Give XP to ([^"]*)">XP<\/button>/, (m, id, n) => '<span class="ow4-two">' + m + '<button type="button" class="t2-btn" data-lv="' + id + '" aria-label="Set the level of ' + n + '">Level</button></span>'));
       box.onclick = e => { const b = e.target.closest("[data-lv]"); if (b) ownForm("level", b.dataset.lv, "give", true); }; }
     return _list.call(this, box, rows, none, draw);
   };
@@ -23156,7 +23337,7 @@ const ow4Prev = () => { const h = ownCalc(); $("ownprev").innerHTML = h ? '<div 
       if (k === "hero_copy") { const id = (/#(\d+)$/.exec(a.ref || "") || [])[1], who = a.target_user || OWN.player, back = a.action === "remove" && a.ok && id && !seen[id]; if (id) seen[id] = 1;
         return ownEv((a.action === "remove" ? "Removed " : "Gave back ") + esc(a.ref || "a hero"), [a.target_name ? esc(a.target_name) : "", b != null ? esc(b) + " \u2192 " + esc(c) : "", a.reason ? esc(a.reason) : "", a.admin ? esc(a.admin) : "", a.id ? "#" + a.id : ""].filter(Boolean).join(" \u00b7 ") + (back ? '</small><button type="button" class="t2-btn ow4-back" data-back="' + id + '" data-who="' + esc(who) + '" data-wn="' + esc(a.target_name || (OWN.data || {}).username || "") + '" data-hn="' + esc(String(a.ref).replace(/ #\d+$/, "")) + '">Give back</button><small>' : ""), a.created_at); }
       if (k !== "xp" && k !== "level" && !(a.action === "test" && W[k])) return _rows([a])[0];
-      const own = k === "xp" ? "Gave " + fmt(+a.qty || 0) + " EXP" : k === "level" ? "Set to level " + fmt(+a.qty || 0) : W[k][0]; const say = (k === "xp" || k === "level") && a.ok ? ow4Say(b, c) : null; if (say && k === "xp" && say[0][0] === "L") say[0] = "could reach " + say[0].replace(/^L/, "l");
+      const own = k === "xp" ? "Gave " + fmt(+a.qty || 0) + " XP" : k === "level" ? "Set to level " + fmt(+a.qty || 0) : W[k][0]; const say = (k === "xp" || k === "level") && a.ok ? ow4Say(b, c) : null; if (say && k === "xp" && say[0][0] === "L") say[0] = "could reach " + say[0].replace(/^L/, "l");
       return ownEv(own + (a.ref ? " \u00b7 " + esc(a.ref) : ""), [a.target_name ? esc(a.target_name) : "", a.ok ? say ? say.join(" \u00b7 ") : b != null ? esc(b) + " \u2192 " + esc(c) : "Done" : "Refused: " + esc(a.error || res.reason || ""), a.reason ? esc(a.reason) : "", a.admin ? esc(a.admin) : "", a.id ? "#" + a.id : ""].filter(Boolean).join(" \u00b7 "), a.created_at, !a.ok); });
   };
 })();
@@ -23220,7 +23401,7 @@ function ow4Do(k) {
   if (k === "battle" || k === "tyde") { const e = $(k === "battle" ? "ow4b5" : "ow4t5"), n = +e.value, now = k === "battle" ? s.battle_reward : s.tyde_wins; if (n === now) return bad("The counter is already at " + n + ".", e);
     return tool(k === "battle" ? "Battle Reward counter" : "Tyde Battle wins counter", [["Counter", now + " \u2192 " + n + " of 5"]], "Set to " + n, T(k === "battle" ? "battle_reward" : "tyde_wins", { p_n: n }), n === 4 ? "The next one that counts gives a free vault." : ""); }
   if (k === "reset") { const u = ow4T($("ow4h").value); if (!u) return bad("Pick a hero first.", $("ow4h")); if (u.level === 1 && !u.xp && !u.spent) return bad(u.name + " is already level 1 with nothing spent.", $("ow4h")); const has = ow4P(1) + (+u.carry || 0);
-    return ow4Save({ title: "Hero back to level 1", danger: true, yes: "Reset to level 1", lines: [["Hero", ow4Name(u)], ["Level", u.level + " \u2192 1<small>and 0 EXP</small>"], ["Skill Points", '<span class="' + (u.spent ? "bad" : "") + '">' + ow4SP(u.spent, " spent") + " taken back</span><small>" + (has ? ow4SP(has) + " from ascending can be spent again" : "Level 1 has none to spend; they come back with the levels") + "</small>"]],
+    return ow4Save({ title: "Hero back to level 1", danger: true, yes: "Reset to level 1", lines: [["Hero", ow4Name(u)], ["Level", u.level + " \u2192 1<small>and 0 XP</small>"], ["Skill Points", '<span class="' + (u.spent ? "bad" : "") + '">' + ow4SP(u.spent, " spent") + " taken back</span><small>" + (has ? ow4SP(has) + " from ascending can be spent again" : "Level 1 has none to spend; they come back with the levels") + "</small>"]],
       note: "The hero, its wins, its ascensions and everything bought stay.", type: ow4Me() ? "" : ow4Type, rpc: "owner_hero_level", args: { p_uh: +u.id, p_level: 1, p_reset: true, p_from: u.level, p_reason: why }, where: "ow4said", said: r => "Saved: " + (ow4Say(r.before, r.after) || [r.before, r.after]).join(", ") }); }
   if (k === "note") return tool("Test notification", [["Notice", "Test notification<small>From the owner. If you can read this, your notifications work.</small>"]], "Send", T("note"), ow4Me() ? "You get it yourself, so you can see the red badge." : d.username + " sees it as something new.", "Sent. It counts as new until it is read.");
 }
@@ -23246,6 +23427,24 @@ function ow4Paint() {
   if (on("result") && CUR && acctIsMine(CUR)) go(() => renderOwner(CUR));
 }
 
+// ---------- 29.6 hot fix, the owner's decision: every click on a tab asks the server again, and nobody sees it ----------
+// The page shows at once what it knows. The new numbers are read behind it and only something that really changed is drawn again: no loading text, no blink, no jump.
+(function () {
+  let at = 0, busy = false; const busyNow = () => !!ARENA || document.hidden || (typeof VOPEN !== "undefined" && VOPEN.busy) || document.documentElement.matches(".t2-lock, .g28on, .inarena") || !!document.querySelector(".modal.open");
+  const sum = () => JSON.stringify([typeof MYH !== "undefined" ? MYH : 0, typeof HWAL !== "undefined" ? HWAL : 0, CREDITS, FV && [FV.ready, FV.full, FV.bought], typeof BR !== "undefined" ? BR.s && [BR.s.progress, BR.s.of] : 0]);
+  async function fresh(id) {
+    if (!sb || busy || busyNow() || Date.now() - at < 1500) return; at = Date.now(); busy = true;
+    try {
+      const who = ME && ME.id, was = sum(), quiet = p => Promise.resolve(p).catch(() => {}); 
+      await Promise.all([quiet(refresh())].concat(who ? [quiet(loadClaimState()), id === "heroes" ? 0 : quiet(heroLoad()), quiet(brLoad(true))] : []));
+      if (!who || !ME || ME.id !== who || sum() === was || busyNow()) return;
+      const y = scrollY; try { refreshDailyCards(); } catch (e) {} ow4Paint(); if (Math.abs(scrollY - y) > 1) scrollTo(0, y);
+    } finally { busy = false; }
+  }
+  const _show = show; show = function (id) { const r = _show.apply(this, arguments); try { if (!ARENA && !HBUSY) heroAudioStop(); } catch (e) {} setTimeout(() => fresh(id).catch(() => {}), 60); return r; };      // (and no page of the site ever keeps the sound of an arena)
+  window.tabFresh = fresh;
+})();
+
 // ---------- "14 Skill Points to spend": the words for the green arrow number, on every card and in the hero window ----------
 (function () {
   const _pa = p1Arrows; p1Arrows = function () {
@@ -23256,7 +23455,7 @@ function ow4Paint() {
   const _up = hcUpgradeHTML; hcUpgradeHTML = function () { return _up.apply(this, arguments).replace(/<b>(\d+)<\/b> skill points?<small>/i, (m, n) => "<b>" + n + "</b> Skill Point" + (n === "1" ? "" : "s") + " to spend<small>"); };
 })();
 
-// ---------- one hero copy, right where you see it: "Owner: EXP / Level / Remove" in the hero window of any player and of his own heroes ----------
+// ---------- one hero copy, right where you see it: "Owner: XP / Level / Remove" in the hero window of any player and of his own heroes ----------
 // Only drawn for the owner's account (OWN.is); the server checks again on every request.
 function ow4Row(id) { return sb.from("user_heroes").select("*").eq("id", id).maybeSingle().then(r => r.data, () => null); }
 async function ow4InLoad(id, note) {                                  // the numbers for the small form in the hero window; after a saved change also the page behind it
@@ -23271,7 +23470,7 @@ function ow4InForm() { const S = OWN.win; if (!S || !$("ownform")) return; ownFo
     const keep = OWN.win && OWN.win.id === uhId && OWN.win.note ? OWN.win : null; OWN.win = null; const p = _oc.apply(this, arguments), w = HD, u = row || myHero(uhId);
     if (OWN.is && w && u && u.user_id && u.id && !w.querySelector(".ow4-own")) {
       const at = w.querySelector(".hclv"), h = HMAP[u.hero_id]; if (!at || !h) return p; const S = OWN.win = { id: u.id, user: u.user_id, ro: !!ro, kind: keep ? keep.kind : null, note: null }, box = document.createElement("div"); box.className = "ow4-own pe2";
-      box.innerHTML = '<div class="ow4-ob" role="group" aria-label="Owner tools for this hero"><span>Owner</span><button type="button" class="t2-btn" data-o="xp" aria-expanded="false">EXP</button><button type="button" class="t2-btn" data-o="level" aria-expanded="false">Level</button><button type="button" class="t2-btn danger" data-o="remove">Remove</button></div><div id="ow4in" hidden></div><p class="pe2-msg good" id="ow4win" role="status"></p>';
+      box.innerHTML = '<div class="ow4-ob" role="group" aria-label="Owner tools for this hero"><span>Owner</span><button type="button" class="t2-btn" data-o="xp" aria-expanded="false">XP</button><button type="button" class="t2-btn" data-o="level" aria-expanded="false">Level</button><button type="button" class="t2-btn danger" data-o="remove">Remove</button></div><div id="ow4in" hidden></div><p class="pe2-msg good" id="ow4win" role="status"></p>';
       at.after(box); const say = box.querySelector("#ow4win"), inn = box.querySelector("#ow4in"); say.textContent = keep ? keep.note : "";      // (the window before this one may still be fading out)
       const paint = () => box.querySelectorAll("[aria-expanded]").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.o === S.kind)));
       const open = k => { const o = $("ownerp"); if (o.classList.contains("hidden")) o.innerHTML = ""; S.kind = S.kind === k ? null : k; paint(); say.className = "pe2-msg good"; say.textContent = ""; const b = inn; b.hidden = !S.kind; if (!S.kind) { b.innerHTML = ""; return; }      // (the panel's own form is redrawn when the panel opens; two of them would share their names)
