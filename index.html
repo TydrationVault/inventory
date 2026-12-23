@@ -4098,9 +4098,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241450'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241450'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241450'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241500" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241500'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241500" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241500'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241500" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241500'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4115,9 +4115,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241450'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241450'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241450'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241500" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241500'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241500" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241500'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241500" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241500'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -10346,7 +10346,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241450";
+const HERO_PIC_V = "202612241500";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14527,7 +14527,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241450";
+const TYD_BUILD = "202612241500";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -19200,7 +19200,7 @@ function autoDefend(run, B, t, dist, dir, his) {
       // A solo rush trades some defense for pressure. Preserve the normal Ultimate read.
       const risk = !run.pvp && w.k !== "ultimate" ? (B.rush && B.left > 0 ? .28 : .11) : 0;
       B.read = Math.random() < (w.k === "ultimate" ? S.readUlt : w.k === "element" ? S.readElement : S.readLight) - risk;
-      B.lead = autoIn(S.lead);
+      B.lead = autoIn(S.lead) + (run.pvp ? 0 : B.late || 0);
       B.release = autoIn(S.release);
       B.range = dist;
     } else B.guardUntil = 0;
@@ -19263,6 +19263,13 @@ function autoShow(run) {
     return;
   }
   const now = performance.now(), t = now / 1000, B = run.brain || (run.brain = autoMind(t));
+  // A long round trip gives a visible windup less time to reach the server.
+  // Budget a little more lead only after observing a delayed reply. The
+  // notice period, read chance and the player's defensive meter stay intact.
+  if (!run.pvp && run.inflight && run.sent > 0 && now-run.sent > 125)
+    B.late = Math.min(.13, Math.max(B.late || 0, (now-run.sent-95)*.0015));
+  else if (B.late) B.late = Math.max(0, B.late - .055*Math.max(0, t-(B.latAt || t)));
+  B.latAt = t;
   if (now < (run.lock || 0)) return;
   const dist = Math.abs(run.exs - run.px), dir = run.exs >= run.px ? 1 : -1;
   const my = heroReach(run.me.hero), his = heroReach(run.opp.hero);
@@ -19335,8 +19342,9 @@ function autoShow(run) {
   const shot = autoRange(want);
   if (shot === "step") return;
   if (shot) {
-    // Let the shot go before closing the distance again.
-    FIN.autoAxis = 0;
+    // Finish one step while waiting for an unusually late reply, then
+    // plant. This leaves enough room to fire if the opponent closes in.
+    FIN.autoAxis = !run.pvp && B.late > .025 && run.inflight && wall > .48 && dist < F_FAR + .42 ? -dir : 0;
   } else if (run.pvp) {
     // Rest close enough to counter. Keep room in front if their shield is up.
     const want = pressing || wall < .8 ? Math.max(F_MIN + .08, my - B.step) : shield ? Math.max(my, his) + .38 : B.reset;
