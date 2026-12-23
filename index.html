@@ -2232,19 +2232,43 @@ select.rsel283 { position: absolute !important; width: 1px !important; height: 1
 @media (max-width: 600px) { .fv283 { margin: 12px 10px 4px; } .fv283 .fvopen { width: 100%; } .fv283 .fvbig { font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { .fv283.ready { animation: none; } }
 /* live pull banners: their own spot just under the top bar; nothing moves when they come and go */
-.pf283 { position: fixed; left: 50%; transform: translateX(-50%); z-index: 950; width: min(460px, calc(100vw - 24px)); pointer-events: none; }
-.pfbox { --tc: var(--common, #b9bfca); display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 16px;
-  background: linear-gradient(180deg, rgba(20, 30, 70, .97), rgba(9, 15, 40, .97)); border: 2px solid var(--tc); color: #eef2ff; font: 600 17px/1.17 Inter, sans-serif;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .42), 0 0 14px color-mix(in srgb, var(--tc) 26%, transparent); opacity: 0; transform: translateY(-6px) scale(.98); transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .3, 1); }
-.pfbox.in { opacity: 1; transform: none; } .pfbox.out { opacity: 0; transform: translateY(-6px); }
-.pfbox .pftx { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
-.pfbox .pfic { width: 54px; height: 54px; flex: none; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--tc) 18%, rgba(0, 0, 0, .3)); }
-.pfbox .pfic img { width: 46px; height: 46px; object-fit: contain; }
-@media (max-width: 700px), (max-height: 480px) and (orientation: landscape) {
-  .pfbox { gap: 9px; padding: 6px 10px 6px 6px; font-size: clamp(14px, 4vw, 15px); line-height: 1.24; border-radius: 13px; }
-  .pfbox .pfic { width: 44px; height: 44px; } .pfbox .pfic img { width: 38px; height: 38px; }
+.pf283 { position: fixed; z-index: 950; pointer-events: none; left: 50%; transform: translateX(-50%); width: min(376px, calc(100vw - 24px)); }
+.pf283[hidden] { display: none !important; }
+@media (min-width: 1740px) {
+  .pf283 { left: auto; right: 20px; transform: none; width: min(376px, calc(50vw - 540px)); }
 }
-.pfbox .pftx b { display: inline-block; vertical-align: bottom; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; } .pfbox .pftx em { font-style: normal; font-weight: 900; color: var(--tc); text-shadow: 0 0 10px color-mix(in srgb, var(--tc) 50%, transparent); }
+.pfbox {
+  --tc: var(--common, #bdcad8); display: flex; align-items: center; gap: 12px; border-radius: 15px;
+  padding: 8px 14px 8px 8px; border: 1px solid #bedfff36; color: #f4faff; font-family: Inter, sans-serif;
+  background: linear-gradient(115deg,#10243b,#08172b 65%); box-shadow: 0 8px 24px #020b1b66, inset 0 1px #ffffff0b;
+  opacity: 0; transform: translateY(-5px); transition: opacity .22s ease, transform .24s ease-out;
+}
+.pfbox.in { opacity: 1; transform: none; }
+.pfbox.out { opacity: 0; transform: translateY(-4px); }
+.pfbox .pfic {
+  position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 11px;
+  background: #122f42; background: radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--tc) 27%,#10243b),#08162b);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--tc) 42%,transparent); overflow: hidden;
+}
+.pfbox .pfic .art { display: grid; place-items: center; width: 44px; height: 44px; }
+.pfbox .pfic img { width: 100%; height: 100%; object-fit: contain; }
+.pfbox .pftx { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.pfbox .pfname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pfbox .pfname b { font-size: 16px; font-weight: 800; line-height: 1.18; overflow-wrap: anywhere; }
+.pfbox .pfname em {
+  margin-left: auto; flex: none; border-radius: 6px; padding: 4px 6px; font: 800 10px/1.1 Inter,sans-serif;
+  letter-spacing: .055em; text-transform: uppercase; color: var(--tc); color: color-mix(in srgb,var(--tc) 76%,white);
+  background: color-mix(in srgb,var(--tc) 12%,transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--tc) 27%,transparent);
+}
+.pfbox .pfby { display: flex; min-width: 0; white-space: nowrap; gap: .34em; color: #a2b7ce; font-size: 13px; line-height: 1.25; }
+.pfbox .pfby strong { overflow: hidden; text-overflow: ellipsis; color: #d1e4f6; font-weight: 650; }
+@media (max-width: 410px) {
+  .pfbox { gap: 9px; padding: 7px 10px 7px 7px; }
+  .pfbox .pfic { width: 44px; height: 44px; }
+  .pfbox .pfic .art { width: 38px; height: 38px; }
+  .pfbox .pfname b { font-size: 15px; }
+  .pfbox .pfname em { font-size: 9px; }
+}
 .pfbox.t-uncommon { --tc: var(--uncommon, #5fd47a); } .pfbox.t-rare { --tc: var(--rare, #4aa3ff); } .pfbox.t-epic { --tc: var(--epic, #b57bff); }
 .pfbox.t-legendary { --tc: var(--legendary, #ff9a2e); } .pfbox.t-mythic { --tc: var(--mythic, #ffd24a); background: linear-gradient(180deg, #121008, #050507); }
 @media (prefers-reduced-motion: reduce) { .pfbox { transition: opacity .2s; transform: none !important; } }
@@ -4099,9 +4123,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241550'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241550'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241550'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241551'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241551'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241551'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4116,9 +4140,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241550'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241550'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241550'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241551'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241551'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241551'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -10379,7 +10403,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241550";
+const HERO_PIC_V = "202612241551";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14560,7 +14584,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241550";
+const TYD_BUILD = "202612241551";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -16031,25 +16055,83 @@ async function fvOpenOne(btn) {
 /* ---------- 8. live pull banners (purchases are no longer announced) ---------- */
 paInit = async function () { PA.started = true; };                                          // the old "just purchased" banners: off for good
 PA.on = false; PA.started = true;
-const PF = { last: 0, q: [], busy: false, seen: new Set(), started: false, dead: false };
+const PF = { last: 0, q: [], seen: new Set(), started: false, busy: false, polling: false, again: false };
 async function pfInit() {
-  if (!sb || PF.started) return; PF.started = true;
-  try { const { data, error } = await sb.from("pull_feed").select("id").order("id", { ascending: false }).limit(1);
-    if (error) { PF.dead = true; return; } PF.last = data && data[0] ? data[0].id : 0; } catch (e) { PF.dead = true; return; }   // (the 28.3 database part isn't installed yet)
-  try { sb.channel("pullfeed").on("postgres_changes", { event: "INSERT", schema: "public", table: "pull_feed" }, pl => pfGot(pl.new)).subscribe(); } catch (e) {}
-  setInterval(pfPoll, 45000);                                                                 // a light back-up if the live connection drops (only while the tab is open)
+  if (!sb || PF.started) return;
+  PF.started = true;
+  try {
+    const { data, error } = await sb.from("pull_feed").select("id").order("id", { ascending: false }).limit(1);
+    if (error) throw error;
+    PF.last = Number(data && data[0] && data[0].id) || 0;
+  } catch (e) {
+    PF.started = false;
+    clearTimeout(PF.retry); PF.retry = setTimeout(pfInit, 45000);
+    return;
+  }
+  try {
+    sb.channel("pullfeed").on("postgres_changes", { event: "INSERT", schema: "public", table: "pull_feed" },
+      pl => pfGot(pl.new)).subscribe(state => { if (state === "SUBSCRIBED") pfPoll(); });
+  } catch (e) {}
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { pfPoll(); pfPump(); } });
+  const prefs = $("prefothers");
+  if (prefs) prefs.addEventListener("change", () => {
+    if (pfMuted()) { PF.q.length = 0; clearTimeout(PF.t); PF.t = 0; }
+  });
+  addEventListener("online", pfPoll);
+  setInterval(pfPoll, 45000);
+  pfPoll();
 }
+// Only the ordered backup reader moves the cursor. A later live insert must
+// never skip an earlier page, nor repeat a pull when the two sources meet.
 async function pfPoll() {
-  if (PF.dead || document.visibilityState !== "visible") return;
-  try { const { data } = await sb.from("pull_feed").select("id,username,item,tier,source,created_at").gt("id", PF.last).order("id").limit(5); (data || []).forEach(pfGot); } catch (e) {}
+  if (document.hidden || !sb) return;
+  if (PF.polling) { PF.again = true; return; }
+  PF.polling = true;
+  let failed = false;
+  try {
+    const batch = 200;
+    while (!document.hidden) {
+      const { data, error } = await sb.from("pull_feed").select("id,username,item,tier,source,created_at")
+        .gt("id", PF.last).order("id", { ascending: true }).limit(batch);
+      if (error || !data) { failed = true; break; }
+      if (!data.length) break;
+      const next = Number(data[data.length - 1].id);
+      if (!(next > PF.last)) break;
+      for (const row of data) pfGot(row, true);
+      PF.last = next;
+      for (const id of PF.seen) if (id <= next) PF.seen.delete(id);
+      if (data.length < batch) break;
+    }
+  } catch (e) { failed = true; }
+  finally {
+    PF.polling = false;
+    if (PF.again) { PF.again = false; pfPoll(); }
+    else if (failed && PF.checked && PF.q[0]?.id === PF.checked && (PF.retries || 0) < 3) {
+      // Don't play the tail first if a gap fetch failed. Bound retries so
+      // live pulls can still play during a prolonged backup outage.
+      PF.checked = 0;
+      PF.retries = (PF.retries || 0) + 1;
+      clearTimeout(PF.t); PF.t = setTimeout(pfPump, 1000 * PF.retries);
+    } else pfPump();
+  }
 }
-function pfGot(r) {
-  if (!r || !r.id || PF.seen.has(r.id)) return;                                               // never the same pull twice (live + back-up)
-  PF.seen.add(r.id); if (PF.seen.size > 400) PF.seen = new Set([...PF.seen].slice(-200)); PF.last = Math.max(PF.last, r.id);
-  if (r.source !== "site") return;                                                             // website vault openings only: nothing from TikTok LIVE or the vault program
-  if (ME && r.username && [ME.username, ME.tiktok_name, ME.tiktok_key].some(n => n && String(n).toLowerCase() === String(r.username).toLowerCase())) return;   // your own pull has its own reveal
-  r._at = Date.now(); PF.q.push(r); while (PF.q.length > 4) PF.q.shift();                    // a burst never builds a long backlog: the newest few
-  pfPump();
+function pfWanted(r) {
+  return r.source === "site" && !(ME && r.username && [ME.username, ME.tiktok_name, ME.tiktok_key]
+    .some(n => n && String(n).toLowerCase() === String(r.username).toLowerCase()));
+}
+function pfGot(r, page = false) {
+  const id = Number(r && r.id);
+  if (!(id > PF.last) || PF.seen.has(id)) return;
+  PF.seen.add(id);
+  if (pfMuted() || !pfWanted(r)) return;
+  // Normally this is an append. Late rows belong ahead of later waiting pulls.
+  let lo = 0, hi = PF.q.length;
+  while (lo < hi) { const mid = (lo + hi) >>> 1; if (PF.q[mid].id < id) lo = mid + 1; else hi = mid; }
+  PF.q.splice(lo, 0, { id, username: r.username, item: r.item, tier: r.tier, source: r.source });
+  if (!page && !PF.busy && !PF.t) {
+    // Coalesce fast consecutive inserts into one draw.
+    PF.t = setTimeout(() => { PF.t = 0; pfPump(); }, 120);
+  }
 }
 function pfBlocked() {                                                                         // never over a battle, the tutorial, a menu, a pop-up or your own vault opening
   return document.hidden || document.documentElement.matches(".t2-lock, .g28on, .inarena") || document.body.classList.contains("touring")
@@ -16061,12 +16143,29 @@ function pfMuted() {
   try { return localStorage.getItem("tyd_pa_others") === "0"; } catch (e) { return false; }
 }
 function pfPump() {
-  if (PF.busy || !PF.q.length) return;
+  if (PF.busy || PF.polling) return;
+  clearTimeout(PF.t); PF.t = 0;
+  if (!PF.q.length) return;
   if (pfMuted()) { PF.q.length = 0; return; }
-  if (document.hidden) { document.addEventListener("visibilitychange", pfPump, { once: true }); return; }
-  if (pfBlocked()) { clearTimeout(PF.t); PF.t = setTimeout(pfPump, 800); return; }
-  const r = PF.q.shift(); if (Date.now() - r._at > 60000) return pfPump();                    // too old to be "live" any more
-  PF.busy = true; pfShow(r, () => { PF.busy = false; setTimeout(pfPump, 250); });
+  if (document.hidden) return;
+  if (pfBlocked()) { PF.t = setTimeout(pfPump, 800); return; }
+  while (PF.q.length && !pfWanted(PF.q[0])) PF.q.shift();
+  if (!PF.q.length) return;
+  // Recover any page missed between two live messages before showing the latter.
+  // A legitimate gap (e.g. filtered sources) gets at most one immediate retry.
+  const next = PF.q[0].id;
+  if (next > Math.max(PF.last, PF.played || 0) + 1 && next !== PF.checked) {
+    PF.checked = next;
+    pfPoll();
+    return;
+  }
+  PF.checked = PF.retries = 0;
+  PF.played = next;
+  PF.busy = true;
+  pfShow(PF.q.shift(), () => {
+    // Keep ownership through the gap so an insert during the fade cannot cut in.
+    setTimeout(() => { PF.busy = false; pfPump(); }, 250);
+  });
 }
 // 29: always 18 px under the top bar's real lower edge (10 px lower than before), wherever the page is scrolled; under the notch when the bar has scrolled away
 function pfPlace(area) { const nav = $("topnav"), b = nav ? nav.getBoundingClientRect().bottom : 60; area.style.top = "max(" + Math.round(b + 18) + "px, calc(env(safe-area-inset-top, 0px) + 12px))"; }
@@ -16075,38 +16174,49 @@ function pfShow(r, done) {
   let area = $("pf283"); if (!area) { area = document.createElement("div"); area.id = "pf283"; area.className = "pf283"; area.setAttribute("aria-live", "polite"); document.body.appendChild(area); }
   pfPlace(area); if (!PF.pl) { PF.pl = 1; for (const e of ["scroll", "resize", "orientationchange"]) addEventListener(e, () => { const a = $("pf283"); if (a && a.firstChild) pfPlace(a); }, { passive: true }); }
   const box = document.createElement("div"); box.className = "pfbox t-" + tier; box.setAttribute("role", "status");
-  box.innerHTML = '<span class="pfic"><img alt=""></span><span class="pftx"><b>' + esc(r.username) + "</b> pulled " + (/^[aeiou]/i.test(rl) ? "an " : "a ") + '<em>' + esc(rl.toUpperCase()) + "</em> " + esc(r.item) + "!</span>";
-  try { setIcon(box.querySelector("img"), r.item); } catch (e) {}
-  area.appendChild(box); requestAnimationFrame(() => box.classList.add("in"));
-  // Keep a full four seconds of readable time. Watch only the shell and active overlays,
-  // so the battle renderer and the scrolling item grid stay out of this observer.
-  let left = 4000, since = performance.now(), timer = setTimeout(fade, left);
+  box.innerHTML = '<span class="pfic" aria-hidden="true"></span><span class="pftx"><span class="pfname"><b>' +
+    esc(r.item) + '</b><em>' + esc(rl) + '</em></span><span class="pfby">Pulled by <strong>' +
+    esc(r.username) + '</strong></span></span>';
+  try { box.querySelector(".pfic").appendChild(makeArt(r.item, tier, !matchMedia("(prefers-reduced-motion: reduce)").matches)); } catch (e) {}
+  area.hidden = false; area.appendChild(box);
+  let left = 4000, since, timer, stopped = false;
   const prefs = $("prefothers"), classes = { attributeFilter: ["class"] };
   function finish() {
-    watch.disconnect(); clearTimeout(timer);
+    if (stopped) return;
+    stopped = true; watch.disconnect(); clearTimeout(timer);
     document.removeEventListener("visibilitychange", sync);
-    prefs.removeEventListener("change", sync);
+    if (prefs) prefs.removeEventListener("change", sync);
     box.remove(); area.hidden = false; done();
   }
   function fade() {
+    if (stopped) return;
     box.classList.remove("in"); box.classList.add("out");
     timer = setTimeout(finish, 380);
   }
+  function resume() {
+    since = performance.now(); timer = setTimeout(fade, left);
+  }
   function sync() {
+    if (stopped) return;
     if (pfMuted()) { PF.q.length = 0; return finish(); }
     const locked = pfBlocked();
     if (area.hidden === locked) return;
-    const fresh = 60000 - (Date.now() - r._at);
-    if (box.classList.contains("out") || fresh <= 0) return finish();
+    if (box.classList.contains("out")) return finish();
     clearTimeout(timer);
     area.hidden = locked;
     if (locked) {
-      left = Math.max(0, left - (performance.now() - since));
-      timer = setTimeout(finish, fresh);
+      if (since != null) left = Math.max(0, left - (performance.now() - since));
+      since = null;
     } else {
-      pfPlace(area); since = performance.now(); timer = setTimeout(fade, left);
+      pfPlace(area);
+      if (box.classList.contains("in")) resume();
     }
   }
+  requestAnimationFrame(() => {
+    if (stopped) return;
+    box.classList.add("in");
+    if (!area.hidden) resume();
+  });
   const watch = new MutationObserver(records => {
     for (const m of records) for (const n of m.addedNodes) {
       if (n.nodeType === 1 && n.matches("#msg9, .askwrap, .xpwrap")) watch.observe(n, classes);
@@ -16116,7 +16226,7 @@ function pfShow(r, done) {
   watch.observe(document.body, { childList: true, ...classes });
   for (const node of document.querySelectorAll("html, #arena, #result, .modal, .menu, #msg9, .askwrap, .xpwrap")) watch.observe(node, classes);
   document.addEventListener("visibilitychange", sync);
-  prefs.addEventListener("change", sync);
+  if (prefs) prefs.addEventListener("change", sync);
 }
 (function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); if (sb && !PF.started) setTimeout(pfInit, 1200); return r; }; setTimeout(() => { if (sb && !PF.started) pfInit(); }, 2500); })();
 
