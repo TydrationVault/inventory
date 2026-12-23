@@ -3299,6 +3299,7 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 @keyframes fi2row { from { opacity: 0; translate: 0 -8px; } } .arena.over .fi2-log { display: none; }
 .fi2-row.crit { --fc: #ffe07a; } .fi2-row.spec { --fc: #e3c2ff; } .fi2-row.eff { --fc: #8df5c4; } .fi2-row.weak { --fc: #cfd9ea; } .fi2-row.blk { --fc: #b1eaff; } .fi2-row.el-storm { --fc: #d3b1ff; } .fi2-row.el-tide { --fc: #8fe9ff; } .fi2-row.el-steel { --fc: #ffd992; } .fi2-row.el-shell { --fc: #ffb9d9; } .fi2-row.el-claw { --fc: #ff9f94; } .fi2-row.el-spirit { --fc: #93f7bf; } .fi2-row.el-magma { --fc: #ffb37c; } .fi2-row.el-frost { --fc: #a9e6ff; } .fi2-row.miss { --fc: #c9e6ff; } .fi2-row.fxp { --fc: #f0cfff; } .fi2-row.lock { --fc: #ffcf5c; }
 @media (max-width: 760px) { .fi2-log { max-width: 48%; gap: 4px; } .fi2-row { font-size: 21px; padding: 6px 12px; gap: 2px 8px; border-radius: 11px; } } @media (max-width: 374px) { .fi2-row { font-size: 18px; padding: 5px 9px; } }
+.fi2-row.close { --fc: #ff8d7a; } .fi2-log.nope { animation: fi2nope .28s; } @keyframes fi2nope { 25% { translate: 7px 0; } 60% { translate: -6px 0; } }
 
 /* ================= UPDATE 29.2: one panel after every battle (p2_results.js), the K.O. cue ================= */
 .re2 { --re2t: 0px; --re2b: 0px; --re2l: 0px; --re2r: 0px; --rim: #e0bb69; --in: 24px; position: absolute; left: 0; top: 0; z-index: 40; box-sizing: border-box; display: flex; flex-direction: column; width: 472px; max-width: 100%; overflow: hidden; border-radius: 22px; border: 1px solid var(--rim); outline: 0;
@@ -3888,6 +3889,18 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
 .as2-table tr.p6of th, .as2-table tr.p6of td { padding: 8px 0; font-size: 13px; font-weight: 400; color: var(--t2-dim, #a9bfdc); } .as2-table tr.p6of th { padding-left: 14px; }
 .odds span.p6of { font-weight: 500; opacity: .92; }
 
+/* spending a Skill Point: the box lights up, the number counts up, "+2" rises beside it */
+.spqty { display: flex; align-items: center; gap: 6px; margin: -2px 0 12px; } .spqty span { margin-right: auto; font: 600 13px Inter, sans-serif; color: #b9d4e6; }
+.spqty button { min-width: 48px; min-height: 40px; padding: 0 12px; border: 1px solid #3d6b7c; border-radius: 10px; background: #0b2536; color: #dff3ff; font: 800 15px Inter, sans-serif; cursor: pointer; } .spqty button[aria-pressed="true"] { background: #17574a; border-color: #75f3c0; color: #eafff5; } .spqty button:disabled { opacity: .4; cursor: default; } .spqty button:focus-visible { outline: 3px solid #7cc7ff; outline-offset: 2px; }
+.hcst b { font-variant-numeric: tabular-nums; } .hcst.can .hcup { display: flex; align-items: center; justify-content: center; gap: 5px; width: min(86px, calc(100% - 12px)); } .hcup i { font: 900 17px/1 Inter, sans-serif; font-style: normal; font-variant-numeric: tabular-nums; }
+.hcst.spgo { animation: spbox 1.25s ease-out; } @keyframes spbox { 0% { box-shadow: 0 0 0 0 var(--spc); } 12% { box-shadow: inset 0 0 0 2px var(--spc), 0 0 26px var(--spc), inset 0 0 26px color-mix(in srgb, var(--spc) 45%, transparent); } 100% { box-shadow: inset 0 0 0 2px transparent, 0 0 0 transparent; } }
+.hcst.spgo > b { animation: spnum .6s ease-out; } @keyframes spnum { 0% { scale: 1; } 30% { scale: 1.16; color: var(--spc); text-shadow: 0 0 16px var(--spc); } 100% { scale: 1; } }
+.spgain { position: absolute; right: 8px; top: 6px; pointer-events: none; } .hcst .spgain b { display: block; font: 900 22px/1 Inter, sans-serif; color: var(--spc); text-shadow: 0 2px 0 #04101f, 0 0 12px color-mix(in srgb, var(--spc) 60%, transparent); animation: spgain 1.3s ease-out both; } @keyframes spgain { 0% { opacity: 0; translate: 0 9px; scale: .6; } 18% { opacity: 1; scale: 1.12; } 30% { scale: 1; } 65% { opacity: 1; } 100% { opacity: 0; translate: 0 -4px; } }
+.spgain i { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--spc); animation: spdot .7s ease-out both; } @keyframes spdot { 0% { opacity: 0; transform: rotate(var(--a)) translateX(4px); } 20% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.4); } }
+.hcst { overflow: hidden; } .hcpts > b.spuse { animation: spnum2 .4s ease-out; } @keyframes spnum2 { 40% { scale: .78; } } .spsay { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.re2-copy .spup2 { font: 800 1em Inter, sans-serif; font-style: normal; color: var(--t2-mint); } .re2-copy .spn { display: inline-block; font-variant-numeric: tabular-nums; } .re2-skill.spgo { animation: sprow 1.25s ease-out; border-radius: 12px; } @keyframes sprow { 12% { box-shadow: inset 0 0 0 2px var(--spc), inset 0 0 30px color-mix(in srgb, var(--spc) 40%, transparent); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
+.re2-skill.spgo .spn { animation: spnum .7s ease-out; }
+
 /* ---- the site's window around it ---- */
 #vaultmodal .vbox.v9 > .vaura, #vaultmodal .vbox.v9 > .vrays, #vaultmodal .vbox.v9 > .vsparks, #vaultmodal .vbox.v9 > .vring, #vaultmodal .vbox.v9 > .vglow, #vvideo, #vcanvas { display: none !important; }
 .v9safe { display: none; position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .6)); animation: v9fl 3s ease-in-out infinite; } .v9sit .v9safe { display: block; } @keyframes v9fl { 50% { transform: translateY(-9px); } }
@@ -4085,9 +4098,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241350'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241350'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241350'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241450'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241450'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241450'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4102,9 +4115,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241350'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241350'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241350" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241350'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241450'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241450'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241450" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241450'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -7820,7 +7833,13 @@ const H3D = (() => {
     if (((clip && clip.stand) || a.gw > .5) && A.pos && A.jidx && A.wts) {      // 28.6: the standing pose keeps its feet on the sand all through its breathing/sway (it is not a clip with its own ground)
       const d = lowY(a) - A.minY; if (Math.abs(d) > 1e-6) { for (let i = 0; i < A.n; i++) a.world[i * 16 + 13] -= d; for (let j = 0; j < A.joints.length; j++) a.sk[j * 16 + 13] -= d; } }
     if (A.h0) { a.drift[0] = a.world[A.hips * 16 + 12] - A.h0[0]; a.drift[1] = a.world[A.hips * 16 + 14] - A.h0[1] - (a.castZ || 0); }   // (28.7: leaning into a cast moves the hips, never the feet)
-    if (a.plant && H3D.body) H3D.body(a, clip);                                                                                         // hot fix 2: human limits, feet on the ground, knockout and the other own moves (p4_body.js)
+    if (a.plant && H3D.body) H3D.body(a, clip);
+    if (a.plant && a.washState && H3D.washPose && a.name!=="ko") {
+      H3D.washPose(a,a.washState);
+      const lift=A.minY-lowY(a,1)-Math.min(0,a.y||0)/(a.size*A.scale);
+      for(let i=0;i<A.n;i++)a.world[i*16+13]+=lift;
+      for(let j=0;j<A.joints.length;j++)a.sk[j*16+13]+=lift;
+    }                                                                                         // hot fix 2: human limits, feet on the ground, knockout and the other own moves (p4_body.js)
     if (a.show && a.show.w > 0) { const k = 1 - sm01(a.show.w); a.drift[0] *= k; a.drift[1] *= k; }                                     // 29.3: (in a preview the feet stand still and the hips move over them)
   }
   /* ---- 28.7: casting. The arm that casts is steered bone by bone (shoulder, elbow, wrist) through wind-up, release, follow-through and
@@ -8168,6 +8187,493 @@ const H3D = (() => {
     return [P, d, z];
   }
   const M = new Float32Array(16);
+  // Effects share the fighters' depth buffer. Each target gets one small batch,
+  // in units of its current height. No 3D objects are added to the scene graph.
+  const drawAffliction = (() => {
+    const TAU = 2 * Math.PI, {sin, cos, min, max, abs, floor, pow} = Math;
+    let gpu = null, data, used, opacity;
+    function setup() {
+      const program = gl.createProgram();
+      function shader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          const message = gl.getShaderInfoLog(s); gl.deleteShader(s); throw Error(message);
+        }
+        gl.attachShader(program, s); gl.deleteShader(s);
+      }
+      shader(gl.VERTEX_SHADER, `
+        attribute vec3 pos; attribute vec4 hue; uniform mat4 vp;
+        uniform vec4 center; uniform vec2 edge; varying lowp vec4 color;
+        void main() {
+          vec3 P = center.xyz + pos * center.w;
+          float cut = 1.0 - smoothstep(edge.y-.065, edge.y, pos.x*edge.x);
+          color = vec4(hue.rgb, 1.) * (hue.a * cut);
+          gl_Position = vp * vec4(P, 1.);
+        }`);
+      shader(gl.FRAGMENT_SHADER, "precision mediump float; varying lowp vec4 color; void main(){ gl_FragColor=color; }");
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+      data = new Float32Array(7 * 6144);
+      const uniform = k => gl.getUniformLocation(program,k);
+      return {gl, program, pos:gl.getAttribLocation(program,"pos"), col:gl.getAttribLocation(program,"hue"),
+        center:uniform("center"), edge:uniform("edge"), vp:uniform("vp"), buffer:gl.createBuffer()};
+    }
+    const rand = i => { const v = sin(11.31*i + 4.6)*18417.23; return v - floor(v); };
+    function put(p, color, a) {
+      data[used++]=p[0]; data[used++]=p[1]; data[used++]=p[2];
+      data[used++]=(color>>16)/255; data[used++]=((color>>8)&255)/255;
+      data[used++]=(color&255)/255; data[used++]=a*opacity;
+    }
+    function tri(a,b,c,color,o) { put(a,color,o); put(b,color,o); put(c,color,o); }
+    function band(a,b,c,d,lo,hi,o,q=o) {
+      put(a,lo,o);put(b,lo,o);put(c,hi,q);put(c,hi,q);put(b,lo,o);put(d,hi,q);
+    }
+    // Ribbon width is measured across the path, not along the camera ray.
+    function line(a,b,r,color,o) {
+      const x=b[0]-a[0], y=b[1]-a[1], k=r/max(.0001, Math.hypot(x,y)), dx=-y*k, dy=x*k;
+      band([a[0]+dx,a[1]+dy,a[2]],[a[0]-dx,a[1]-dy,a[2]],
+           [b[0]+dx,b[1]+dy,b[2]],[b[0]-dx,b[1]-dy,b[2]],color,color,o);
+    }
+    function jewel(x,y,z,r,h,lo,hi,o=1) {
+      const top=[x,y+h,z],bot=[x,y-h*.72,z];
+      let A=[x+r,y,z];
+      for (let i=1;i<=5;i++) {
+        const B=[x+r*cos(i*TAU/5),y,z+r*sin(i*TAU/5)];
+        tri(bot,A,B,lo,o*.84);tri(top,A,B,i===2?0xfffaff:hi,o);A=B;
+      }
+    }
+    const ring = (a,r,y) => [r*cos(a),y,r*sin(a)];
+    function shock(a,t) {
+      const n=floor(t*14), B=bones(a.A), cy=cos(a.yaw),sy=sin(a.yaw);
+      // Branches pin to the moving wrists/feet on every rig.
+      function mark(j,def) {
+        if (!(j>=0) || !a.world) return def;
+        const A=a.A, p=wpos(a.world,j), x=p[0]-A.h0[0]-a.drift[0], z=p[2]-A.h0[1]-a.drift[1];
+        return [(cy*x+sy*z)*A.scale, (p[1]-A.minY)*A.scale, (-sy*x+cy*z)*A.scale+.085];
+      }
+      for (let i=0;i<5;i++) {
+        const s=n*91+i*14, limb=i%2?B.Left:B.Right;
+        const end=i===4?[0,.99,.14]:i<2?mark(limb.foot,[i?.16:-.16,.08,.1]):mark(limb.hand,[i===2?.28:-.28,.57,.12]);
+        let A=[.06*cos(i*2+t*10),.54+.10*sin(t*8+i),.24];
+        for(let j=1;j<=7;j++){
+          const f=j/7, arc=sin(f*Math.PI);
+          const P=[end[0]*f+arc*((i%2?1:-1)*.14+.16*(rand(s+j)-.5)),
+            .58*(1-f)+end[1]*f+arc*.13*(rand(s-j)-.5), .23*(1-f)+end[2]*f+arc*.06];
+          line(A,P,.030,0x5224ff,.28);line(A,P,.014,0x58cfff,.79);line(A,P,.0054,0xf5ffff,1);
+          if(j===4) line(P,[P[0]+(i%2?.11:-.11),P[1]+.09,P[2]],.004,0xc7efff,.95);
+          A=P;
+        }
+      }
+      for(let j=0;j<7;j++){
+        const b=j*2.4+t*3, q=(t*2+rand(j))%1;
+        jewel(.32*cos(b),.13+q*.87,.3*sin(b),.011,.024,0x755bff,0xffffcc,1-q*.6);
+      }
+    }
+    function ice(t,p,melt) {
+      const grow=min(1,.14+t*9), split=max(0,(p-.83)/.17), n=9;
+      if(melt)for(let i=0;i<2;i++) {
+        let prev;
+        for(let j=0;j<=27;j++){
+          const f=j/27, a=TAU*f+t*2+i*2.8, pt=ring(a,.30-.03*f,.064+.14*i+.115*f+.033*cos(a*2));
+          if(j){line(prev,pt,.027,0x40aeff,.4*f);line(prev,pt,.009,0xdbffff,.99*f);}
+          prev=pt;
+        }
+      }
+      if(!melt) for(let i=0;i<n;i++){
+        const point=(j,h)=>ring(j*TAU/n+.08*h,.33+.025*sin(j*4)-.06*abs(h-.5)+split*.08,h*grow);
+        const a=point(i,.01),b=point(i+1,.01),c=point(i,.86+.105*rand(i)),d=point(i+1,.86+.105*rand(i+1));
+        const tip=ring((i+.4)*TAU/n,.20,(1+.09*rand(i+2))*grow);
+        tri(a,b,d,0x1bbdff,.37);tri(a,d,c,0x91eaff,.28);tri(c,d,tip,0xbbfaff,.59);
+        line(a,c,.004,0xd8ffff,.75);line(c,d,.009,0xf6ffff,.93);line(c,tip,.006,0x9ffaff,.88);
+        if(i%3===0) line(a,d,.006,0xb2faff,.61);
+      }
+      for(let i=0;i<10;i++){
+        const a=i*2.40+t*.32, r=.28+.11*rand(i+4), k=(rand(i)+t*.61)%1;
+        jewel(cos(a)*r,melt?.04+k*.32:.09*grow+.19*split,r*sin(a),melt?.032:.048,
+          (melt?.062:.095+rand(i)*.16)*grow,0x399ce9,0xb5faff,melt?1-k:.92);
+      }
+    }
+    function blaze(t) {
+      // A soft envelope and a smaller hot core wind around the moving body.
+      for(let i=0;i<13;i++) {
+        const a=i*2.4+t*.96, k=(t*1.49+rand(i))%1;
+        const r=.23+.044*rand(i+4), y=.013+.069*rand(i+7)+k*k*.26;
+        const h=(.33+.34*rand(i))*(1-.30*k);
+        for(let pass=0;pass<2;pass++) {
+          let X,Y;
+          for(let j=0;j<=8;j++) {
+            const f=j/8, w=(pass?.044:.083)*pow(sin(Math.PI*pow(f,.69)),.86)*(1-.45*f);
+            const b=a+f*.36*sin(i+t*6+f*5), x=r*cos(b)+f*f*.046*sin(a+t*4+f*6);
+            const z=r*sin(b)+pass*.005, height=y+f*h*(pass?.66:1);
+            const L=[x-w,height,z],R=[x+w,height,z];
+            if(j){
+              const c=q=>pass?(q<3?0xffffcd:q<6?0xffde4f:0xffaf0b):(q<2?0xffb90a:q<5?0xff7104:0xff3107);
+              const glow=q=>(1-k*k)*(pass?.95:.77)*min(1,q*.78)*min(1,(8-q)*.31);
+              band(X,Y,L,R,c(j-1),c(j),glow(j-1),glow(j));
+            }
+            X=L;Y=R;
+          }
+        }
+        jewel(.26*cos(a+1),.28+k*.73,.26*sin(a+1),.008,.027,0xff5708,0xffed7d,1-k);
+      }
+    }
+    function coil(t,kind,fall) {
+      const low=fall ? Math.sin(Math.PI*fall) : 0;
+      const water=kind==="swept"||kind==="slip", spirit=kind==="haunt"||kind==="ink"||kind==="poison";
+      const hi=water?0xadffff:kind==="poison"?0xabff88:spirit?0xefbdff:kind==="tangle"?0x95ef85:0xffcf88;
+      const lo=water?0x1381ff:kind==="poison"?0x39a240:spirit?0x7520f5:kind==="tangle"?0x238844:0x8f4d34;
+      for(let i=0;i<(water?3:2);i++){
+        let X,Y;
+        for(let j=0;j<=26;j++){
+          const f=j/26, a=(water?5:3)*t+i*2.76+f*(spirit?4.4:6.6),r=.29+.035*sin(4*a+t*2);
+          const y=((water?.08+i*.17:spirit?.49+.20*i:.28+i*.23)+.084*sin(2*a-t*2)+.13*(f-.5))*(1-.64*low);
+          const L=ring(a,r,y),R=ring(a,r+.018,y+(spirit?.13*f:water?.081+.040*cos(4*a):.051));
+          if(j){
+            const o=spirit?f:.86;
+            band(X,L,Y,R,lo,hi,o,.62*o);
+            line(Y,R,water?.009:.005,0xffffff,.84*o);
+          }
+          X=L;Y=R;
+        }
+        if(spirit){
+          const [x,y,z]=Y;
+          jewel(x,y-.04,z,.086,.106,0x6131bb,hi,.97);
+          for(const q of [-.027,.027])jewel(x+q,y-.031,z+.086,.013,.025,0x130c39,0x23164b,1);
+        }
+      }
+      for(let i=0;i<10;i++){
+        const f=(rand(i+2)+t*1.05)%1, a=i*2.4+t*3;
+        jewel(.34*cos(a),f*.81,.34*sin(a),.012,.021,lo,hi,1-f);
+      }
+    }
+    function claw(t){
+      for(let i=0;i<3;i++){
+        let a;
+        for(let j=0;j<=12;j++){
+          const f=j/12, b=[-.26+.49*f,.32+.34*f+i*.086+.028*sin(f*3.1+t*4),.26-.13*(f-.5)**2];
+          if(j){line(a,b,.016*sin(f*3.14),0x96042f,.96);line(a,b,.009*sin(f*3.14),0xff584f,.98);}
+          a=b;
+        }
+      }
+      for(let i=0;i<7;i++){
+        const f=(t*1.35+rand(i))%1;
+        jewel(.48*(rand(i+13)-.5),.53-f*f*.49,.23,.014,.024+.022*f,0x93123f,0xff3b56,1-f*f);
+      }
+    }
+    function stars(t,k) {
+      for(let i=0;i<4;i++){
+        const a=4*t+i*TAU/4,c=ring(a,.237,1.017+.044*sin(2*a)), metal=k==="stagger"||k==="knock";
+        let p;
+        for(let j=0;j<=10;j++){
+          const r=j%2?.022:.058, q=j*TAU/10+t*3;
+          const b=[c[0]+r*cos(q),c[1]+r*sin(q),c[2]];
+          if(j)tri(c,b,p,metal?(j%2?0xcbddff:0xf6ffff):(j%2?0xffb106:0xfff077),1);
+          p=b;
+        }
+        if(metal) for(let j=0;j<4;j++){
+          const u=(t*1.7+rand(i*7+j))%1, b=a+j*.62;
+          line(ring(b,.21+u*.16,.62+u*.34),ring(b,.25+u*.16,.67+u*.34),.009,0xffce77,1-u);
+        }
+      }
+    }
+    return function(v,a,f,other) {
+      if(!gpu || gpu.gl!==gl) gpu=setup();
+      used=0;opacity=f.alpha*(f.minor?.81:1);
+      if(f.fall)opacity*=1-.47*sin(Math.PI*f.fall);
+      const kind=f.kind,t=f.t,p=f.p;
+      if(kind==="shock")shock(a,t);
+      else if(kind==="freeze"||kind==="chill")ice(t,p,kind==="chill");
+      else if(kind==="burn")blaze(t);
+      else if(kind==="bleed")claw(t);
+      else if(["swept","slip","haunt","ink","poison","tied","wrap","tangle","pull"].includes(kind))coil(t,kind,f.fall);
+      else stars(t,kind);
+      if(!used || used>data.length) return;
+      const g=gpu, gap=other?other.x-a.x:5;
+      gl.useProgram(g.program); gl.uniformMatrix4fv(g.vp,false,v._vp);
+      gl.uniform4f(g.center,a.x+washShift(v,a,f),a.y,a.z,a.size);
+      gl.uniform2f(g.edge,Math.sign(gap),max(.13,abs(gap)/a.size*.54));
+      gl.depthMask(false);
+      try {
+        gl.bindBuffer(gl.ARRAY_BUFFER,g.buffer); gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,used),gl.DYNAMIC_DRAW);
+        gl.enableVertexAttribArray(g.pos); gl.vertexAttribPointer(g.pos,3,gl.FLOAT,false,28,0);
+        gl.enableVertexAttribArray(g.col); gl.vertexAttribPointer(g.col,4,gl.FLOAT,false,28,12);
+        gl.drawArrays(gl.TRIANGLES,0,used/7);
+      } finally {
+        gl.disableVertexAttribArray(g.pos);gl.disableVertexAttribArray(g.col);
+        gl.depthMask(true); gl.useProgram(prog);
+      }
+    };
+  })();
+
+  // The two valves share a hinge at the feet. Everything here is in hero heights.
+  // Animation depends only on the event's own progress, including during pause.
+  function shellEase(t, lo, hi) {
+    const k = Math.max(0, Math.min(1, (t - lo) / (hi - lo)));
+    return k * k * (3 - 2 * k);
+  }
+  function shellTrapPose(p) {
+    const caught = shellEase(p, .095, .222) * (1 - shellEase(p, .792, .882));
+    const hop = Math.max(0, Math.min(1, (p - .807) / .193));
+    return { scale: 1 - caught * .85, lift: .36 * caught + .225 * 4 * hop * (1 - hop) };
+  }
+
+  // One static mesh per WebGL context. The ridges, scalloped lip, pearls and
+  // emitted spray all have real depth. Both lids and the spray take a single draw.
+  let shellGPU;
+  function shellResources() {
+    if (shellGPU && shellGPU.gl === gl) return shellGPU;
+    const S = shellGPU = { gl, ready: false };
+    try {
+      const vs = `
+        attribute vec3 aP,aN;
+        attribute vec4 aDetail;
+        uniform mat4 uVP;
+        uniform vec4 uAnchor,uMotion,uSpace; uniform mediump vec4 uLight;
+        varying mediump vec3 vN;
+        varying mediump vec4 vD;
+        varying mediump float vA;
+        void main(){
+          float side=sign(aDetail.z),kind=abs(aDetail.z);
+          vec3 x=aP,n=aN;
+          vD=vec4(aDetail.xy,kind,side);
+          vA=uLight.x;
+          if(kind>3.5){
+            // Pearls scatter in a fan, then fall under gravity.
+            float k=uLight.z,id=aDetail.w,phi=id*2.399963;
+            float r=0.34+0.25*fract(id*.413);
+            x*=1.-k*k;
+            x+=vec3(cos(phi)*r*(.28+k),.40+(.85+.72*fract(id*.73))*k-1.31*k*k,.26+sin(phi)*.34*k);
+            vA=smoothstep(0.,.09,k)*(1.-smoothstep(.54,1.,k));
+          }else{
+            // Open around X, rock around Z. The back half lies behind the victim.
+            float c=uMotion.x,s=uMotion.y;
+            mat2 hinge=mat2(c,s,-s,c);
+            x.yz=hinge*x.yz; n.yz=hinge*n.yz;
+            x.z*=side; n.z*=side;
+            x.y+=uSpace.z;
+            x.xy*=uMotion.z;
+            mat2 roll=mat2(cos(uMotion.w),sin(uMotion.w),-sin(uMotion.w),cos(uMotion.w));
+            x.xy=roll*x.xy; n.xy=roll*n.xy;
+            x.y+=uSpace.w;
+          }
+          x.x*=uSpace.x; x.x+=uSpace.y;
+          n.x/=uSpace.x;
+          vN=n;
+          gl_Position=uVP*vec4(uAnchor.xyz+uAnchor.w*x,1.);
+        }`;
+      const fs = `
+        precision mediump float;
+        varying mediump vec3 vN;
+        varying mediump vec4 vD;
+        varying mediump float vA;
+        uniform mediump vec4 uLight;
+        void main(){
+          if(vA<.003)discard;
+          vec3 n=normalize(vN);
+          float back=1.-step(0.,n.z); if(back>.5)n=-n;
+          vec3 sun=normalize(vec3(-.38,.67,.71));
+          float lit=max(0.,dot(sun,n)),rim=1.-clamp(n.z,0.,1.);
+          float gloss=max(0.,dot(n,normalize(vec3(-.28,.34,.92))));
+          float r=vD.y,u=vD.x;
+          vec3 gold=vec3(1.,.716,.245),pearl=vec3(.98,.90,1.);
+          vec3 col;
+          if(vD.z>1.5) {
+            col=mix(vec3(.38,.21,.65),vec3(.56,.89,1.),smoothstep(-.94,.02,n.y));
+            col=mix(col,pearl,smoothstep(-.46,.84,n.y));
+            if(vD.z>2.5 && vD.z<3.5)col=gold;
+            col=col*(.68+.59*lit)+vec3(.87)*pow(gloss,24.)+vec3(.34,.19,.33)*rim;
+          }else{
+            // Pearlescent inside. The outside transitions from plum at the
+            // hinge through coral to champagne at the tips of the flutes.
+            float flute=.5+.5*cos(34.55752*u);
+            float ring=r+.005*sin(u*16.)+.003*cos(u*39.);
+            vec3 pink=mix(vec3(.36,.067,.34),vec3(1.,.305,.407),smoothstep(.02,.84,r));
+            pink=mix(pink,vec3(1.,.779,.573),smoothstep(.59,1.,r)*(.54+.46*flute));
+            pink+=vec3(.18,.125,.128)*flute;
+            pink*=.96+.04*sin(133.*ring);
+            vec3 nacre=mix(vec3(.67,.40,.85),vec3(.80,.99,.98),.5+.5*sin(14.*r+4.*u));
+            col=mix(pink,nacre,back*.78);
+            float trim=max(smoothstep(.966,.981,r),smoothstep(.986,.999,abs(u)));
+            trim=max(trim,.78*(1.-smoothstep(.005,.014,abs(ring-.852))));
+            col=mix(col,gold,trim);
+            col*=.70+.46*lit;
+            col+=vec3(.67,.95,1.)*(.30*rim*rim+.34*pow(gloss,16.));
+            col+=vec3(.95,.58,.24)*trim*(.16+.6*pow(gloss,9.));
+            col+=uLight.y*vec3(.75,.41,.22)*(.38+.55*flute);
+          }
+          gl_FragColor=vec4(min(col,vec3(1.))*vA,vA);
+        }`;
+      const program = gl.createProgram();
+      for (const [kind, text] of [[gl.VERTEX_SHADER, vs],[gl.FRAGMENT_SHADER, fs]]) {
+        const shader = gl.createShader(kind);
+        gl.shaderSource(shader, text); gl.compileShader(shader);
+        gl.attachShader(program, shader); gl.deleteShader(shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const msg = gl.getProgramInfoLog(program); gl.deleteProgram(program); throw new Error(msg);
+      }
+      S.program = program;
+      const V = [], I = [];
+      function grid(w, h, point) {
+        const start = V.length / 10;
+        for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) {
+          point(i / w, j / h);
+          if (!i || !j) continue;
+          const q = start + j * (w + 1) + i;
+          I.push(q - w - 2, q - w - 1, q, q - w - 2, q, q - 1);
+        }
+      }
+      // A fan with eleven flutes. At all four boundaries the valves meet.
+      function lid(u, r) {
+        const a = 1.204 * u, ridge = .5 + .5 * Math.cos(11 * Math.PI * u);
+        const radius = r * (1 - .049 * (1 - ridge) * r * r);
+        const dome = Math.pow(Math.max(0, Math.sin(r * Math.PI) * Math.cos(u * Math.PI / 2)), .71);
+        return [Math.sin(a) * (.072 + .578 * radius), radius * (.235 + .835 * Math.cos(a)), dome * (.302 + .040 * ridge * r)];
+      }
+      function bead(x, y, z, size, kind, phase, steps) {
+        grid(steps, steps / 2, (u, v) => {
+          const t = 2 * Math.PI * u, b = Math.PI * (v - .5), c = Math.cos(b);
+          const nx = Math.cos(t)*c, ny = Math.sin(b), nz = Math.sin(t)*c;
+          V.push(x + nx*size, y + ny*size, z + nz*size, nx,ny,nz, u,v,kind,phase);
+        });
+      }
+      for (const side of [-1,1]) {
+        grid(88, 24, (s,r) => {
+          const u = 2*s - 1, x = lid(u,r), l = lid(u - .0005,r), b = lid(u,r - .0005);
+          const n = crs3([x[0]-l[0],x[1]-l[1],x[2]-l[2]], [x[0]-b[0],x[1]-b[1],x[2]-b[2]]);
+          const k = 1 / (Math.hypot(...n) || 1);
+          V.push(...x, n[0]*k,n[1]*k,n[2]*k, u,r,side,0);
+        });
+        // A pearl set into a small gold-and-pearl clasp above the hinge.
+        bead(0,.276,.255,.085,2*side,0,16);
+        for (let i=0; i<14; i++) {
+          const t=i*Math.PI/7;
+          bead(.09*Math.cos(t),.276+.084*Math.sin(t),.261+.05*Math.sin(t),.017,3*side,0,6);
+        }
+        for (let i=-5; i<=5; i++) {
+          const q=lid(i*2/11,.915);
+          bead(q[0],q[1],q[2],.018,2*side,0,6);
+        }
+      }
+      for (let j=1; j<=16; j++) bead(0,0,0,.014+.02*(j*.31%1),4,j,8);
+      S.vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,S.vb);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
+      S.ib=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,S.ib);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);
+      S.count=I.length;
+      S.attr=["aP","aN","aDetail"].map(k=>gl.getAttribLocation(program,k));
+      for (const k of ["uVP","uMotion","uAnchor","uSpace","uLight"]) S[k]=gl.getUniformLocation(program,k);
+      S.ready=true;
+    } catch(e) { console.warn("Shell effect unavailable",e); }
+    return S;
+  }
+
+  // Fit the trap inside the visible stage without moving the camera or player.
+  function fitShell(v,a,other) {
+    const gap=other ? (other.x-a.x)/a.size : 3;
+    const space=shellEase(Math.abs(gap),.34,1.4);
+    const width=.56+.44*space, offset=-Math.sign(gap)*.114*(1-space);
+    const m=v._vp, x=a.x, y=(a.y||0)+.55*a.size, z=a.z||0;
+    const X=m[0]*x+m[4]*y+m[8]*z+m[12], W=m[3]*x+m[7]*y+m[11]*z+m[15];
+    const inward=-Math.sign(X);
+    const room=Math.max(.14,(W-Math.abs(X))/(Math.abs(m[0])*a.size)-.046);
+    const radius=.73*width;
+    const reach=inward*gap>0 ? Math.abs(gap)*.66 : 2;
+    const size=Math.max(.51,Math.min(1,(room+.31)/radius,(room+reach)/(2*radius)));
+    const shift=inward*Math.max(inward*offset,radius*size-room);
+    return {size,shift,width};
+  }
+  function washShift(v,a,f) {
+    if (!f || f.kind!=="swept" || f.minor || !(f.fall>0 && f.fall<1 && f.reach>0)) return 0;
+    const m=v._vp, x=a.x, y=(a.y||0)+.28*a.size, z=a.z||0;
+    const X=m[0]*x+m[4]*y+m[8]*z+m[12], W=m[3]*x+m[7]*y+m[11]*z+m[15];
+    const room=(W-Math.abs(X))/Math.abs(m[0]);
+    const w=shellEase(f.fall,0,.23)*(1-shellEase(f.fall,.70,1));
+    return -Math.sign(X)*w*Math.max(0,(f.reach+.075)*a.size-room);
+  }
+  function drawShellTrap(v,a,p,other) {
+    if (!gl || !a || !(p > 0 && p < 1)) return;
+    const S = shellResources();
+    if (!S.ready) return;
+    const close=shellEase(p,.052,.22), burst=shellEase(p,.79,.899);
+    // Three distinct attempts to escape, then a short squeeze before release.
+    let shake=0, kick=0;
+    for (let i=0; i<3; i++) {
+      const t=(p-.276-i*.155)/.143;
+      if (t>0 && t<1) {
+        const f=Math.sin(Math.PI*t);
+        shake=Math.sin(2*Math.PI*t)*f*(.132+i*.041)*(i===1?-1:1);
+        kick=f*f*(.042+i*.009);
+      }
+    }
+    const squeeze=shellEase(p,.727,.785)*(1-burst);
+    const angle=1.19*(1-close)+1.43*burst;
+    const grow=(.31+.69*shellEase(p,0,.14))*(1-.084*squeeze+.042*burst);
+    const alpha=shellEase(p,0,.064)*(1-shellEase(p,.884,.991));
+    const light=.66*Math.exp(-(((p-.22)*45)**2))+.85*squeeze;
+    const fit=fitShell(v,a,other);
+    gl.useProgram(S.program);
+    gl.uniformMatrix4fv(S.uVP,false,v._vp);
+    gl.uniform4f(S.uAnchor,a.x+a.size*fit.shift,Math.max(0,a.y||0),a.z||0,a.size*fit.size);
+    gl.uniform4f(S.uMotion,Math.cos(angle),Math.sin(angle),grow,shake);
+    gl.uniform4f(S.uSpace,fit.width,0,.026+.168*(1-close+burst),kick);
+    gl.uniform4f(S.uLight,alpha,light,Math.max(0,(p-.794)/.206),0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,S.vb);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,S.ib);
+    for (let i=0; i<3; i++) {
+      gl.enableVertexAttribArray(S.attr[i]);
+      gl.vertexAttribPointer(S.attr[i],i===2?4:3,gl.FLOAT,false,40,i*12);
+    }
+    gl.drawElements(gl.TRIANGLES,S.count,gl.UNSIGNED_SHORT,0);
+    for (const k of S.attr) gl.disableVertexAttribArray(k);
+    gl.useProgram(prog);
+  }
+  // The elemental hit sends three small scallops snapping against the target.
+  // It never changes the fighter's transform. The ultimate owns the full trap.
+  function drawShellHit(v,a,p,other) {
+    if (!gl || !a || !(p>0 && p<1)) return;
+    const S=shellResources();
+    if (!S.ready) return;
+    const dx=other ? (other.x-a.x)/a.size : 1;
+    const side=Math.sign(dx)||1, edge=Math.max(.03,Math.min(.32,.47*Math.abs(dx)-.16));
+    gl.useProgram(S.program);
+    gl.uniformMatrix4fv(S.uVP,false,v._vp);
+    gl.bindBuffer(gl.ARRAY_BUFFER,S.vb);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,S.ib);
+    for (let i=0;i<3;i++) {
+      gl.enableVertexAttribArray(S.attr[i]);
+      gl.vertexAttribPointer(S.attr[i],i===2?4:3,gl.FLOAT,false,40,i*12);
+    }
+    for (let i=0;i<3;i++) {
+      const q=(p-i*.18)/.64;
+      if (q<=0 || q>=1) continue;
+      const turn=i===1 ? -side : side;
+      const fly=shellEase(q,0,.29), snap=shellEase(q,.18,.37);
+      const burst=shellEase(q,.49,.81), fade=shellEase(q,.61,.96);
+      const recoil=Math.max(0,(q-.4)/.6);
+      const angle=1.06*(1-snap)+1.42*burst;
+      const scale=(i===2?.264:.214)*(.72+.28*fly);
+      const rot=turn*(.74-.43*fly+recoil*1.24);
+      const tx=i===0?.128:i===1?-.16:.034;
+      const x=side*Math.min(edge,tx+(i===1?-.19:.22)*(1-fly)+(i===1?-.27:.28)*recoil);
+      const y=(i===0?.50:i===1?.33:.145)+.075*(1-fly)+recoil*(.48-.68*recoil);
+      gl.uniform4f(S.uAnchor,a.x+x*a.size,Math.max(0,a.y||0)+y*a.size,(a.z||0)+(.36+i*.058)*a.size,scale*a.size);
+      gl.uniform4f(S.uMotion,Math.cos(angle),Math.sin(angle),1-.54*fade,rot);
+      gl.uniform4f(S.uSpace,1,0,.048+.134*(1-snap+burst),0);
+      gl.uniform4f(S.uLight,shellEase(q,0,.14)*(1-fade),.86*Math.exp(-(((q-.37)*16)**2)),recoil,0);
+      gl.drawElements(gl.TRIANGLES,S.count,gl.UNSIGNED_SHORT,0);
+    }
+    for (const k of S.attr) gl.disableVertexAttribArray(k);
+    gl.useProgram(prog);
+  }
+
+  function statusFor(v,a) {
+    const F=v.hitStates;
+    if(!F || (v.canvas.id==="a3d" && (!ARENA || ARENA.over || ARENA.stop || v!==ARENA.v)))return null;
+    return F[0] && F[0].actor===a ? F[0] : F[1] && F[1].actor===a ? F[1] : null;
+  }
   function draw(v, w, h) {
     const c = v.cam, asp = w / h, fov = (c.fov || 30) * Math.PI / 180, th = Math.tan(fov / 2);
     const dist = Math.max((c.spanH || 1.5) / 2 / th, (c.spanW || 1.2) / 2 / (th * asp)) * 1.04, pitch = c.pitch === undefined ? 0.1 : c.pitch, tg = c.target || [0, 0.52, 0];
@@ -8205,11 +8711,20 @@ const H3D = (() => {
     const aP = gl.getAttribLocation(prog, "aP"), aN = gl.getAttribLocation(prog, "aN"), aU = gl.getAttribLocation(prog, "aU");
     for (const a of v.actors) {
       const A = a.A; gpu(A);
+      const aff = statusFor(v,a);
+      const shell = aff && !aff.minor && v.badStatusGL!==gl && aff.kind==="shell" && shellResources().ready ? shellTrapPose(aff.p) : null;
+      if (shell) {
+        const fit=fitShell(v,a,v.actors[0]===a?v.actors[1]:v.actors[0]);
+        const catchUp=(1-shell.scale)/.85;
+        shell.dx=fit.shift*catchUp;
+        shell.lift-=.36*(1-fit.size)*catchUp;
+        shell.scale-=.15*(1-fit.size)*catchUp;
+      }
       if (a.gl !== gl) { a.gl = gl; a.pB = gl.createBuffer(); a.nB = gl.createBuffer(); }
-      const s = A.scale * a.size, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oy = -A.minY, oz = -(A.h0[1] + a.drift[1]);
+      const s = A.scale * a.size * (shell ? shell.scale : 1), cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oy = -A.minY, oz = -(A.h0[1] + a.drift[1]);
       // model = move to place * turn * size * (centre the hero over its feet)
       M[0] = cy * s; M[1] = 0; M[2] = -sy * s; M[3] = 0; M[4] = 0; M[5] = s; M[6] = 0; M[7] = 0; M[8] = sy * s; M[9] = 0; M[10] = cy * s; M[11] = 0;
-      M[12] = a.x + (cy * ox + sy * oz) * s; M[13] = a.y + oy * s; M[14] = a.z + (-sy * ox + cy * oz) * s; M[15] = 1;
+      M[12] = a.x + (cy * ox + sy * oz) * s + (shell ? a.size*shell.dx : washShift(v,a,aff)); M[13] = a.y + oy * s + (shell ? a.size*shell.lift : 0); M[14] = a.z + (-sy * ox + cy * oz) * s; M[15] = 1;
       gl.uniformMatrix4fv(gl.getUniformLocation(prog, "uM"), false, M); gl.uniform1f(gl.getUniformLocation(prog, "uFlash"), Math.min(0.75, a.flash)); gl.uniform3fv(gl.getUniformLocation(prog, "uTint"), a.tint);
       if (!drawSkin(a, VP)) { if (a.skd !== false || !a.outP) skinCPU(a);
       gl.bindBuffer(gl.ARRAY_BUFFER, a.pB); gl.bufferData(gl.ARRAY_BUFFER, a.outP, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
@@ -8221,11 +8736,24 @@ const H3D = (() => {
         const W = w.W; gpu(W);
         const [P, d, z] = place(a, w, M);
         w.tipAt = [P[0] + d[0] * w.len * a.size * (1 - w.grip), P[1] + d[1] * w.len * a.size * (1 - w.grip), P[2] + d[2] * w.len * a.size * (1 - w.grip)]; w.at = P; w.dirAt = d; w.zAt = z;
-        if (!w.gone) drawWeapon(w, a.size, P, d, z);
+        if (!w.gone) drawWeapon(w, a.size*(shell ? shell.scale : 1), P, d, z);
       }
     }
     for (const th of v.thrown || []) { gpu(th.w.W); gl.uniform1f(gl.getUniformLocation(prog, "uFlash"), th.flash || 0); gl.uniform3fv(gl.getUniformLocation(prog, "uTint"), [1, 1, 1]); const d = nrm3(th.d), z = nrm3(crs3(d, [0, 0, 1])); drawWeapon(th.w, th.size, th.p, d, z); }
     if (v.el && v.el.length) drawEls(v);
+    if (v.hitStates && v.badStatusGL!==gl) for (const a of v.actors) {
+      const state = statusFor(v,a);
+      if (!state || state.alpha<=0) continue;
+      const other = v.actors[0]===a ? v.actors[1] : v.actors[0];
+      try {
+        if (state.kind==="shell" && state.minor) drawShellHit(v,a,state.p,other);
+        else if (state.kind==="shell") drawShellTrap(v,a,state.p,other);
+        else drawAffliction(v,a,state,other);
+      } catch (err) {
+        // Losing an optional shader must not take the fight view down with it.
+        v.badStatusGL=gl; v.statusError=String(err); gl.depthMask(true); gl.useProgram(prog);
+      }
+    }
     function drawWeapon(w, size, P, d, z) { const W = w.W; {
         const x = [d[1] * z[2] - d[2] * z[1], d[2] * z[0] - d[0] * z[2], d[0] * z[1] - d[1] * z[0]];
         const f = (w.len * size) / Math.max(1e-6, W.hi - W.lo), gy = W.lo + (W.hi - W.lo) * w.grip, MW = new Float32Array(16);
@@ -8317,7 +8845,12 @@ const H3D = (() => {
       if (ARENA_ON && !(v.inArena != null ? v.inArena : (v.inArena = !!cv.closest("#arena")))) continue;
       if (!ARENA_ON && (v.chk = (v.chk || 0) + 1) % 10 === 0) { const r = cv.getBoundingClientRect(); v.off = r.bottom < -40 || r.top > innerHeight + 40 || r.right < -40 || r.left > innerWidth + 40; }
       if (!ARENA_ON && v.off) continue;
-      for (const a of v.actors) step(a, dt * (v.speed || 1) * (v.timeScale == null ? 1 : v.timeScale));   // timeScale: 0 = freeze (the K.O. hit-stop), 0.3 = slow motion
+      for (const a of v.actors) {
+        const aff=statusFor(v,a);
+        a.washState=aff && !aff.minor && aff.kind==="swept" && aff.stunLeft>0 ? aff : null;
+        const frozen=aff && !aff.minor && aff.kind==="freeze" && aff.stunLeft>0 && aff.t>.09;
+        step(a, frozen ? 0 : dt * (v.speed || 1) * (v.timeScale == null ? 1 : v.timeScale));
+      }   // timeScale: 0 = freeze (the K.O. hit-stop), 0.3 = slow motion
       if (v.onFrame) v.onFrame(dt);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       if (glc.width !== w || glc.height !== h) { glc.width = w; glc.height = h; }
@@ -8379,8 +8912,8 @@ const H3D = (() => {
   // how far the lowest point of the body sits above (+) or below (-) the ground in a clip, per unit size (median over the clip)
   // Update 28.1: cheap on phones. Positions only, every 6th vertex, 8 moments of the clip (was every vertex x 24 moments, which could
   // stall an iPhone for a second the first time a move played). Same answer to within a hair; computed once per model and move.
-  function lowY(t) { const A = t.A, P = A.pos, JI = A.jidx, W = A.wts, m = t.sk, nv = P.length / 3; let lo = Infinity;
-    for (let v = 0; v < nv; v += 6) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; let py = 0;
+  function lowY(t, stride=6) { const A = t.A, P = A.pos, JI = A.jidx, W = A.wts, m = t.sk, nv = P.length / 3; let lo = Infinity;
+    for (let v = 0; v < nv; v += stride) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; let py = 0;
       for (let k = 0; k < 4; k++) { const w = W[v * 4 + k]; if (!w) continue; const o = JI[v * 4 + k] * 16; py += w * (m[o + 1] * x + m[o + 5] * y + m[o + 9] * z + m[o + 13]); }
       if (py < lo) lo = py; } return lo; }
   function lift(A, name) { const key = "lift_" + name; if (name === "block") return 0;   /* 29.1: the guard keeps its own feet on the ground */ if (A[key] !== undefined) return A[key]; const c = name === "rest" ? null : A.clips[name]; if (name !== "rest" && !c) return A[key] = 0;
@@ -9524,12 +10057,13 @@ const FX_TEXT = { shock: "stuns with lightning", freeze: "freezes solid", dizzy:
   burn: "sets them on fire", bleed: "makes them bleed", haunt: "haunts them (slow)", slip: "makes them slip", flat: "flattens them", blind: "blinds them", tangle: "tangles them in kelp",
   pull: "drags them in", ink: "blinds them with ink", poison: "poisons them", wrap: "wraps them up", stagger: "staggers them" };
 function fxDescribe(heroId) {                                 // a line for the hero card: what the ultimate does
-  const f = HERO_ULT_FX[heroId]; if (!f) return "";
-  const bits = []; if (f.s) bits.push("can't move for " + f.s + "s"); if (f.p > .4) bits.push("knocked back"); if (f.p < 0) bits.push("pulled in"); if (f.sl) bits.push("slowed for " + f.sl + "s"); if (f.d) bits.push(f.dps + " damage a second for " + f.d + "s");
+  let f = HERO_ULT_FX[heroId]; if (!f) return ""; { const h = typeof HMAP !== "undefined" && HMAP[heroId]; if (h && h.element) f = ultFxRule(h.element, f); }
+  const bits = []; if (f.s) bits.push("can't move for " + f.s + "s"); if (f.p > .4) bits.push("knocked back"); if (f.p < 0) bits.push("pulled in"); if (f.sl) bits.push("slowed for " + f.sl + "s"); if (f.d) bits.push(f.dps * (hPvNow() >= 3 ? 2 : 1) + " damage a second for " + f.d + "s");
   return (FX_TEXT[f.k] || "hits hard") + (bits.length ? " (" + bits.join(", ") + ")" : "");
 }
 FX.aura = function (who, kind, dur) {                         // something that stays on a hero for a while
-  ufxAdd(dur, (c, k, e, s, t) => { const X = e.X[who], Y = e.gy - e.hh * .5, top = e.gy - e.hh * 1.05; c.globalAlpha = Math.min(1, k * 8) * Math.min(1, (1 - k) * 6);
+  const owner = ARENA;
+  ufxAdd(dur, (c, k, e, s, t) => { if (!owner || ARENA!==owner || owner.stop || owner.over) return; const X = e.X[who], Y = e.gy - e.hh * .5, top = e.gy - e.hh * 1.05; c.globalAlpha = Math.min(1, k * 8) * Math.min(1, (1 - k) * 6);
     if (kind === "stars") { glow(c, "#ffd24a", 10); c.fillStyle = "#ffe45c"; for (let i = 0; i < 4; i++) { const a = t * 7 + i * 1.57, sx = X + Math.cos(a) * e.u * .28, sy = top + Math.sin(a) * 7; c.beginPath(); for (let p = 0; p < 10; p++) { const r = p % 2 ? 4 : 9, aa = p * .628; c.lineTo(sx + Math.cos(aa) * r, sy + Math.sin(aa) * r); } c.fill(); } }
     else if (kind === "sparks") { glow(c, "#8fd3ff", 14); c.strokeStyle = "#e8f6ff"; c.lineWidth = 2; for (let i = 0; i < 3; i++) { if (rnd(s, Math.floor(t * 18) + i * 7) < .45) continue; const a0 = rnd(s, Math.floor(t * 18) + i) * 6.283, r = e.hh * .45;
         c.beginPath(); let px = X + Math.cos(a0) * r * .3, py = Y + Math.sin(a0) * r * .6; c.moveTo(px, py); for (let j = 0; j < 4; j++) { px += Math.cos(a0) * r * .2 + (rnd(s, j + i * 5 + Math.floor(t * 18)) - .5) * 14; py += Math.sin(a0) * r * .2 + (rnd(s, j + 3 + i) - .5) * 14; c.lineTo(px, py); } c.stroke(); } }
@@ -9544,27 +10078,143 @@ FX.aura = function (who, kind, dur) {                         // something that 
         g.addColorStop(0, "rgba(30,8,55,.85)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.beginPath(); c.arc(X + Math.cos(a) * d, Y - e.hh * .2 + Math.sin(a) * d * .5, r, 0, 6.283); c.fill(); } }
   });
 };
-// show what an ultimate did to someone (o), for as long as it lasts
-function ufxReact(run, o, fx) {
-  if (!fx || !run) return; ufxCanvas();
-  const s = +fx.s || 0, sl = +fx.sl || 0, d = +fx.d || 0, k = fx.k, act = run.act && run.act[o];
-    aPop(o, FX_LABEL[k] || "STUNNED!", "fxp");   // one big word, not two
-  if (Math.abs(+fx.p) > .4) FX.ring(o, 0, "#f0d79a", Math.abs(+fx.p) > 1.3);
-  if (s > 0) {
-    if (k === "freeze") FX.freeze(o, 0, s); else FX.aura(o, k === "shock" ? "sparks" : k === "tied" || k === "wrap" ? "coils" : k === "tangle" ? "kelp" : k === "ink" ? "ink" : "stars", s);
-    if (act && run.v) {
-      if (k === "freeze") { act.tint = [.62, .86, 1.25]; H3D.play(act, "hit", { max: .25, onEnd: () => { act.speed = 0; } }); }
-      else { act.tint = k === "shock" ? [1.15, 1.15, 1.3] : [1, 1, 1]; H3D.play(act, "hit", { loop: true, speed: .45 }); }
-      run.later(s * 1000, () => { act.tint = [1, 1, 1]; if (!run.over) H3D.play(act, o === 0 && run.blk ? "block" : "idle", { loop: true }); });
-    } else { const f = $("fit" + o); f.classList.add("stunned", "fx-" + k); run.later(s * 1000, () => f.classList.remove("stunned", "fx-" + k)); }
-    if (o === 0) { run.lock = Math.max(run.lock || 0, performance.now() + s * 1000); run.blk = false; }
+// A status uses the fight clock. It has one word per hero, even when the
+// server sends a stun and a longer slow in the same packet, or hits overlap.
+Object.assign(FX_LABEL, { shock:"STUNNED!", shell:"TRAPPED!", chill:"SLOWED!", swept:"SWEPT!", knock:"KNOCKBACK!", pull:"PULLED!", stagger:"STAGGERED!" });
+const FX_TONES = {shock:"#a8edff",shell:"#ffc1df",freeze:"#aaf9ff",chill:"#b4e1ff",burn:"#ffbd54",bleed:"#ff8589",
+  haunt:"#ddb4ff",ink:"#d0baff",wrap:"#ffbe91",swept:"#77eaff",slip:"#77eaff",tangle:"#98ffaf",poison:"#affa87",stagger:"#ffe28e"};
+function fxWord(root,i) {
+  const n=document.createElement("div"), bar=document.createElement("i");
+  n.className="fx-status"; n.dataset.side=i;
+  n.style.cssText="pointer-events:none;position:absolute;top:0;left:0;z-index:7;font:italic 900 26px/1.12 Inter,Arial,sans-serif;letter-spacing:-.035em;white-space:nowrap;text-align:center;transform-origin:50% 100%;-webkit-text-stroke:.135em #07152e;paint-order:stroke fill;text-shadow:0 .10em 0 #07152e,0 .14em .20em #041026bd";
+  n.append(document.createTextNode(""),bar);
+  bar.style.cssText="display:block;width:83%;margin:4px auto 0;height:3px;border-radius:5px;box-shadow:0 0 0 1.6px #07152e,0 2px 4px #05163082;background:currentColor;transform-origin:center";
+  root.append(n);return n;
+}
+function statusTick(run) {
+  const S=run.hitStatus;
+  if(!S) return;
+  const root=$("arena"), now=fightNow(run);
+  const stop=run!==ARENA || run.stop || run.over || run.fiEnd || !root.classList.contains("open");
+  const W=root.clientWidth,H=root.clientHeight, floor=(typeof FI!=="undefined" && FI.lane || 0)+6;
+  for(let i=0;i<2;i++) {
+    const side=S.sides[i], list=side.list;
+    let best=null,rank=-1,stunUntil=now,slowUntil=now;
+    for(let j=list.length-1;j>=0;j--) {
+      const f=list[j];
+      if(stop || now>=f.end) {list.splice(j,1);continue;}
+      stunUntil=Math.max(stunUntil,f.stun);slowUntil=Math.max(slowUntil,f.slow);
+      const strength=(f.minor ? (now<f.start+f.life?4:0) : 8)+(now<f.stun ? 3 : now<f.dot ? 2 : 1);
+      if(strength>rank) {best=f;rank=strength;}
+    }
+    if(!best) {
+      if(side.node)side.node.remove();
+      side.node=S.shown[i]=null;side.bottom=0;
+      continue;
+    }
+    const f=best, dur=f.end-f.start, s=f.stun-f.start;
+    const age=Math.max(0,now-f.start), k=f.key;
+    const thaw=k==="freeze" && now>=f.stun && f.slow>f.stun;
+    const kind=thaw ? "chill" : k;
+    const phase=thaw?age-s:age, len=f.minor?f.life:thaw?dur-s:kind==="freeze"?s:dur;
+    const visible=f.minor?f.life:dur;
+    const alpha=Math.max(0,Math.min(1,(visible-age)/Math.min(.22,visible*.26)));
+    const v=S.shown[i] || (S.shown[i]={});
+    v.kind=kind;v.t=phase;v.p=Math.min(.9999,phase/Math.max(.001,len));v.alpha=alpha;
+    v.stunLeft=stunUntil-now;v.slowLeft=slowUntil-now;v.actor=run.act && run.act[i];
+    v.minor=f.minor;
+    v.fall=!f.minor && k==="swept" && s>0 ? Math.min(1,age/s) : 0;
+    if(f.minor) {
+      if(side.node)side.node.remove();
+      side.node=null;side.bottom=0;
+      continue;
+    }
+    const n=side.node || (side.node=fxWord(root,i));
+    let word=FX_LABEL[kind] || (v.stunLeft>0?"STUNNED!":"SLOWED!");
+    if(k==="shock" && now>=f.stun)word="SHOCKED!";
+    if(side.word!==word || side.W!==W || side.H!==H || n.firstChild.data!==word){
+      side.W=W;side.H=H;side.word=word;
+      n.firstChild.data=word;n.style.color=FX_TONES[kind]||"#ffe882";
+      const size=Math.min(46,Math.max(18,Math.min(W*.048,H*.047)));
+      n.style.fontSize=size+"px";
+      side.w=n.offsetWidth;side.h=n.offsetHeight;
+      side.scale=Math.min(1,(W*.46-10)/Math.max(1,side.w));
+    }
+    const a=v.actor, cv=run.v && run.v.canvas;
+    let q=a && cv && H3D.project(run.v,a.x,Math.max(0,a.y||0)+a.size*(kind==="shell"?1.18:1.10),a.z||0);
+    if(q)q={x:q.x+cv.offsetLeft,y:q.y+cv.offsetTop};
+    else q=typeof fiHead==="function"?fiHead(run,i):{x:W*(i?.66:.34),y:H*.5};
+    const pop=age<.21?.085*Math.sin(Math.PI*age/.21):0;
+    const scale=side.scale*(1+pop),half=side.w*scale*.5;
+    side.half=half; side.scaleNow=scale;
+    side.x=Math.max(half+8,Math.min(W-half-8,q.x));
+    side.y=Math.max(floor+side.h*scale, q.y-9);
+    n.style.opacity=Math.max(0,alpha).toFixed(3);
+    n.lastChild.style.transform="scaleX("+Math.max(0,1-age/dur).toFixed(3)+")";
   }
-  if (sl > 0) { FX.aura(o, k === "ink" ? "ink" : k === "poison" ? "poison" : "mist", sl); if (o === 0) run.slowUntil = Math.max(run.slowUntil || 0, performance.now() + sl * 1000); }
-  if (d > 0) FX.aura(o, k === "burn" ? "flames" : k === "poison" ? "poison" : "drips", d);
+  const left=S.sides[0],right=S.sides[1];
+  if(left.node && right.node) {
+    const l=left.x<right.x?left:right,r=l===left?right:left;
+    const d=l.half+r.half+8;
+    if(r.x-l.x<d){
+      l.x=Math.max(l.half+6,Math.min(W-6-r.half-d,(l.x+r.x-d)*.5));
+      r.x=l.x+d;
+    }
+  }
+  for(const side of S.sides) if(side.node){
+    side.bottom=side.y+7;
+    side.node.style.transform="translate3d("+Math.round(side.x-side.w*.5)+"px,"+Math.round(side.y-side.h)+"px,0) scale("+side.scaleNow.toFixed(3)+")";
+  }
+  if(!S.shown[0] && !S.shown[1]) {
+    if(run.v && run.v.hitStates===S.shown)run.v.hitStates=null;
+    run.hitStatus=null;
+    return;
+  }
+  if(run.v)run.v.hitStates=S.shown;
+  if(!S.raf) S.raf=requestAnimationFrame(()=>{S.raf=0;if(run.hitStatus===S)statusTick(run);});
+}
+function ufxReact(run,o,fx,minor=false) {
+  if(!run || !fx || run.stop || run.over || run!==ARENA) return;
+  // The server already shortened the stun of a guarded Ultimate. It sends
+  // the original slow, push and damage-over-time fields with the guard multiplier.
+  const guarded=!minor && +fx.m===.5;
+  const s=Math.max(0,+fx.s||0),sl=Math.max(0,+fx.sl||0)*(guarded?.5:1),d=guarded?0:Math.max(0,+fx.d||0);
+  const life=minor ? Math.max(.05,+fx.v||.9) : 0;
+  const k=guarded && /^(burn|bleed|poison|knock|pull)$/.test(fx.k) ? "stagger" : fx.k || "dizzy";
+  const dur=Math.max(life,s,sl,d) || (!guarded && Math.abs(+fx.p)>.4?.52:0);
+  if(!dur) return;
+  // Leave movement and shield enforcement at the existing client/server boundary.
+  if(!o) {
+    if(s>0){run.lock=Math.max(run.lock||0,performance.now()+s*1000);run.blk=false;}
+    if(sl>0)run.slowUntil=Math.max(run.slowUntil||0,performance.now()+sl*1000);
+  }
+  const start=fightNow(run);
+  const S=run.hitStatus || (run.hitStatus={sides:[{list:[]},{list:[]}],shown:[null,null],raf:0});
+  const L=S.sides[o].list;
+  L.push({minor,life,start,key:k,stun:start+s,slow:start+sl,dot:start+d,end:start+dur});
+  if(L.length>12)L.shift();
+  statusTick(run);
+  // When WebGL isn't available the same word and duration still work on the portrait.
+  if(!run.v || !run.act || !run.act[o]) {
+    const portrait=$("fit"+o);
+    if(portrait && s>0) {
+      portrait.classList.add("stunned","fx-"+k);
+      run.later(s*1000,()=>portrait.classList.remove("stunned","fx-"+k));
+    }
+    ufxCanvas();
+    FX.aura(o, k==="shock"?"sparks":k==="burn"?"flames":k==="bleed"?"drips":k==="shell"?"coils":"mist",minor?life:dur);
+  }
 }
 
+/* Combat hotfix. Ultimates are what really hinders (stunned, trapped, frozen, washed away), an Element does something small. The same numbers as ult_fx in the database; the cards read them. */
+FX_LABEL.shell = "TRAPPED!"; FX_TEXT.shell = "traps them in a shell";
+window.ultFxRule = function (el, f) {
+  const s = { storm: 1.8, shell: 2.3, frost: 2, tide: 1.6, steel: f.p < 0 ? 1.6 : f.d ? 1.2 : 1.4, magma: f.d ? .8 : 1.8, claw: f.d ? 1.2 : 1.8, spirit: 1.8 }[el] || 1.2;
+  return { k: { storm: "shock", shell: "shell", frost: "freeze", tide: "swept" }[el] || f.k, s: Math.max(f.s, s), p: el === "shell" ? .3 : f.p < 0 ? f.p : Math.max(f.p, { tide: 1.8, steel: 1.2, magma: .9 }[el] || .3), sl: el === "tide" ? 0 : f.sl, d: f.d, dps: f.dps };
+};
+function ufxElReact(run,o,fx) { ufxReact(run,o,fx,true); }
 for (const h in HERO_ULT_FX) if (!HERO_ULT_FX[h].p) HERO_ULT_FX[h].p = .3;          // 28.7: every Ultimate pushes at least a little more than that hero's Element (same as the server)
-Object.assign(window, { UFX, ufxEnv, ufxAdd, ufxCanvas, ufxUltimate, ufxAttack, ufxHit, ufxReact, fxDescribe, HERO_ULT_FX, FX_LABEL });
+Object.assign(window, { UFX, ufxEnv, ufxAdd, ufxCanvas, ufxUltimate, ufxAttack, ufxHit, ufxReact, ufxElReact, fxDescribe, HERO_ULT_FX, FX_LABEL });
 })();
 
 /* ================= HEROES: shop, my heroes, training grounds, beach arena ================= */
@@ -9574,11 +10224,14 @@ const H_MULT = { common: 1, uncommon: 1.08, rare: 1.17, epic: 1.27, legendary: 1
 const H_CAP = { common: 25, uncommon: 25, rare: 25, epic: 25, legendary: 25, mythic: 25 };   // 29: every hero can reach level 25 (the server: hero_level_cap)
 const H_ASC = 25;                                                                             // at this level a hero can ascend (the server: hero_ascend_level)
 // 29: milestones. Extra skill points come with the level (the server: milestone_points), Tydraters are paid once per player and hero (milestone_tydraters). The server's tables win: they are read when the heroes load
-let H_MSP = { 5: 2, 10: 4, 15: 6, 20: 8, 25: 12 }, H_MST = { common: { 5: 1e4, 10: 2e4, 15: 4e4, 20: 8e4 }, uncommon: { 5: 15e3, 10: 3e4, 15: 6e4, 20: 12e4 }, rare: { 5: 2e4, 10: 4e4, 15: 8e4, 20: 16e4 }, epic: { 5: 3e4, 10: 6e4, 15: 12e4, 20: 24e4 }, legendary: { 5: 4e4, 10: 8e4, 15: 16e4, 20: 32e4 }, mythic: { 5: 5e4, 10: 1e5, 15: 2e5, 20: 4e5 } };
-// Skill Points: 2 for every level, and each counts half of what the single one did before. A hero says itself how its points are counted
-// (user_heroes.points_v = 2). A server without that change sends no points_v: then everything is counted the old way, so this page is right before and after the database step.
-const hPv = u => u && +u.points_v === 2 ? 2 : 1, hPvNow = () => +H_MSP[5] >= 2 ? 2 : 1;
-const hPoints = (l, v = hPvNow()) => v * Math.max(0, l - 1) + v / hPvNow() * Object.entries(H_MSP).reduce((a, [k, n]) => a + (+k <= l ? +n : 0), 0);   // every Skill Point a hero of this level has (the server: hero_points)
+const H_MSPV = { 2: { 5: 2, 10: 4, 15: 6, 20: 8, 25: 12 }, 3: { 5: 4, 10: 6, 15: 8, 20: 10, 25: 12 } };
+let H_MSP = Object.assign({}, H_MSPV[3]), H_MST = { common: { 5: 1e4, 10: 2e4, 15: 4e4, 20: 8e4 }, uncommon: { 5: 15e3, 10: 3e4, 15: 6e4, 20: 12e4 }, rare: { 5: 2e4, 10: 4e4, 15: 8e4, 20: 16e4 }, epic: { 5: 3e4, 10: 6e4, 15: 12e4, 20: 24e4 }, legendary: { 5: 4e4, 10: 8e4, 15: 16e4, 20: 32e4 }, mythic: { 5: 5e4, 10: 1e5, 15: 2e5, 20: 4e5 } };
+// Skill Points, version 3 (the owner's wish of 2026-12-23): 3 for every level, more at the milestones, and one point always adds 2 to what you see. Every hero's numbers are twice as big as in
+// version 2 (Health 210 instead of 105, and so are the damage numbers), so fights last as long as before. A hero says itself how its points are counted (user_heroes.points_v = 2 or 3) and the
+// server's milestone table says what counts for everybody: this page is right before and after the database step.
+const hPvNow = () => +H_MSP[5] >= 4 || MYH.some(u => +u.points_v >= 3) ? 3 : 2, hPv = u => u && +u.points_v >= 3 ? 3 : u && +u.points_v === 2 ? 2 : hPvNow();
+const hMsp = v => (+H_MSP[5] >= 4) === (v >= 3) ? H_MSP : H_MSPV[v];
+const hPoints = (l, v = hPvNow()) => v * Math.max(0, l - 1) + Object.entries(hMsp(v)).reduce((a, [k, n]) => a + (+k <= l ? +n : 0), 0);   // every Skill Point a hero of this level has (the server: hero_points)
 const H_PROF = { tank: [1.24, 1, .85, 1.02], bruiser: [1.13, 1.06, .88, 1], speed: [.99, 1, 1.18, .98], power: [1.03, 1.12, .95, .95], balanced: [1.05, 1.04, 1, 1] };   // 28.7: the same numbers as the server's hero_stats
 const H_LVL = l => 1 + .02 * (Math.max(1, +l || 1) - 1);                                    // 28.7: every level adds 2% of the hero's Power (the server: lvl_mult), worked out from the level itself, never added twice
 const H_AIW = { tank: [3, 1, 1, 3], bruiser: [2, 3, 1, 2], speed: [1, 2, 4, 1], power: [1, 4, 2, 1], balanced: [1, 1, 1, 1] };
@@ -9610,7 +10263,7 @@ function elGuide() {
     Object.keys(H_EL).map(el => '<div class="hgrow">' + elTag(el) + '<span>beats ' + Object.entries(H_BEATS[el]).map(([k, why]) => elTag(k) + " <small>(" + why + ")</small>").join(" ") + "</span></div>").join("") + "</div></details>";
 }
 const H_STATS = [["hp", "Health", "&#10084;&#65039;"], ["pow", "Power", "&#128165;"], ["spd", "Speed", "&#9889;"], ["def", "Defense", "&#128737;&#65039;"]];
-const H_MAXSTAT = { hp: 302, pow: 32.4, spd: 27.8, def: 30 };   // a fully trained mythic, for scaling the bars
+const H_MAXSTAT = { hp: 604, pow: 64.8, spd: 27.8, def: 30 };   // a fully trained mythic, for scaling the bars
 const hXpNeed = l => 80 + 40 * l + 10 * Math.round(.6 * Math.max(0, l - 4) ** 2);                          // 29: the same rule as the server's hero_xp_need: levels 1 to 4 as before, then each level asks a bit more than the last
 const hNum = n => Math.round(n).toLocaleString("en-US");
 
@@ -9632,10 +10285,11 @@ function heroPrice(h) {                              // same rule as the server:
 
 /* ---------- maths (copies of the server rules, used only for showing numbers; the server decides every fight) ---------- */
 function heroStats(h, pts) {
-  const m = H_MULT[h.rarity] || 1, f = H_PROF[h.profile] || H_PROF.balanced, p = pts || {}, v = hPv(p), w = .2 / v;                             // what one point adds: 2 Health or .2 of the others, half of it when points are counted the new way
-  return { hp: 100 * f[0] * m + 2 / v * (p.p_hp || 0), pow: (10 * f[1] * m + w * (p.p_pow || 0)) * H_LVL(p.level), spd: 10 * f[2] * m + w * (p.p_spd || 0), def: 10 * f[3] * m + w * (p.p_def || 0) };
+  const m = H_MULT[h.rarity] || 1, f = H_PROF[h.profile] || H_PROF.balanced, p = pts || {}, sx = hPv(p) >= 3 ? 2 : 1;                             // sx: how much bigger the numbers are (version 3 of the Skill Points doubles Health and Power; Speed and Defense count as before and are shown twice as big)
+  return { hp: sx * (100 * f[0] * m + (p.p_hp || 0)), pow: sx * (10 * f[1] * m + .1 * (p.p_pow || 0)) * H_LVL(p.level), spd: 10 * f[2] * m + .1 * (p.p_spd || 0), def: 10 * f[3] * m + .1 * (p.p_def || 0), sx };
 }
-const heroPower = s => Math.round(s.hp + s.pow * 8 + s.spd * 6 + s.def * 6);
+const hVal = (s, k) => Math.round((k === "hp" ? s.hp : k === "pow" ? 10 * s.pow : 10 * (s.sx || 1) * s[k]) + 1e-6);      // a stat the way it is shown: whole numbers of the same size, and a Skill Point adds 2
+const heroPower = s => Math.round(s.hp + s.pow * 8 + (s.spd + s.def) * 6 * (s.sx || 1));
 const freePts = u => Math.max(0, hPoints(u.level, hPv(u)) + (+u.carry || 0) - (u.p_hp + u.p_pow + u.p_spd + u.p_def));
 function simFight(a, b) {
   const hp = [a.hp, b.hp], mx = [a.hp, b.hp], pw = [a.pow * hAdv(a.el, b.el), b.pow * hAdv(b.el, a.el)], sp = [a.spd, b.spd], df = [a.def, b.def], g = [0, 0], c = [0, 0];
@@ -9657,7 +10311,7 @@ function aiHero(rar, lvl) {                           // a computer hero like th
   const h = pool[Math.floor(Math.random() * pool.length)];
   const L = Math.max(1, Math.min(H_CAP[rar], lvl + Math.floor(Math.random() * 4) - 2)), w = H_AIW[h.profile] || H_AIW.balanced, t = w[0] + w[1] + w[2] + w[3];
   const p = { p_hp: 0, p_pow: 0, p_spd: 0, p_def: 0 }, k = ["p_hp", "p_pow", "p_spd", "p_def"];
-  for (let i = 1; i < L; i++) { let r = Math.random() * t, j = 0; while (r >= w[j]) { r -= w[j]; j++; } p[k[j]]++; }
+  for (let i = 1; i < L; i++) { let r = Math.random() * t, j = 0; while (r >= w[j]) { r -= w[j]; j++; } p[k[j]] += hPvNow(); }
   return Object.assign(heroStats(h, p), { el: h.element });
 }
 function scout(u, rar) {                              // "about how often would I win?" (runs 300 practice fights in the browser)
@@ -9692,7 +10346,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241350";
+const HERO_PIC_V = "202612241450";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -9811,9 +10465,9 @@ function closeHeroModal() { if (HD) { const w = HD, b = w.back; HD = null; w.cla
 document.addEventListener("keydown", e => { if (e.key === "Escape" && HD) closeHeroModal(); });
 function statRows(h, u, canUp) {
   const base = heroStats(h, {}), cur = heroStats(h, u), f = u ? freePts(u) : 0;
-  return H_STATS.map(([k, lab, ic]) => { const add = cur[k] - base[k];
-    return '<div class="hstat"><span>' + ic + " " + lab + '</span><div class="sb"><i class="c" style="width:' + (100 * cur[k] / H_MAXSTAT[k]).toFixed(1) + '%"></i><i class="b" style="width:' + (100 * base[k] / H_MAXSTAT[k]).toFixed(1) + '%"></i></div>' +
-      '<span class="sv">' + (k === "hp" ? Math.round(cur[k]) : cur[k].toFixed(1)) + (add > .01 ? "<small>+" + (k === "hp" ? Math.round(add) : add.toFixed(1)) + "</small>" : "") + "</span>" +
+  return H_STATS.map(([k, lab, ic]) => { const add = hVal(cur, k) - hVal(base, k), bar = s => Math.min(100, 100 * s[k] / H_MAXSTAT[k]).toFixed(1);
+    return '<div class="hstat"><span>' + ic + " " + lab + '</span><div class="sb"><i class="c" style="width:' + bar(cur) + '%"></i><i class="b" style="width:' + bar(base) + '%"></i></div>' +
+      '<span class="sv">' + hVal(cur, k) + (add > 0 ? "<small>+" + add + "</small>" : "") + "</span>" +
       (canUp ? '<button class="hplus" type="button" data-st="' + k + '"' + (f ? "" : " disabled") + ' aria-label="Add a Skill Point to ' + lab + '">+</button>' : "<span></span>") + "</div>"; }).join("");
 }
 async function openHeroCard(uhId, readOnly, row) {
@@ -10572,7 +11226,7 @@ function fightPrints(run, x0, x1, pct) {
 }
 const F_SHIELD = 4, F_SH_TAP = 0.25, F_SH_MIN = 0.3, F_SH_FULL = 5.5, F_SH_DELAY = 0.4;   // Update 28: 4 s of shield (was 3), refills in 5.5 s (was a 4.1 s lock)
 // Update 24: heroes are drawn 6% bigger (only the picture: reach and hits are measured by the server exactly as before)
-const F_TIME = 60;   // seconds of a round (29.6, Ty; the same number is T_MAX in the rules fight_tick and pvp_tick)
+const F_TIME = 60, F_FAR = 1.5;   // seconds of a round (29.6, Ty; the same number is T_MAX in the rules fight_tick and pvp_tick)
 const F_SIZE = 1.06, F_JUMP_COST = 10, F_JUMP_GAP = 0.85;   // Update 28: a jump costs 10 (was 12)   // a jump costs 12 stamina and needs 0.85 s before the next one (the server: public.jump_cost(), public.jump_gap())
 const F_JUMPH = 0.55, F_HEAD = F_SIZE + F_JUMPH + 0.06;   // every hero is 1 unit tall; jump height; headroom kept clear above a jumping hero
 // the jump: a quick take-off, a short hang at the top, a slightly faster fall (same 0.5 s and height the server expects)
@@ -10686,6 +11340,7 @@ function fightDo(kind) {
   if (run.blk || run.cd > 0) return;
   const now = performance.now();
   if (now < (run.lock || 0)) { aPop(0, "STUNNED", "miss"); return; }
+  if ((kind === "element" || kind === "ultimate") && Math.abs(run.exs - run.px) < F_FAR && !$("arena").classList.contains("tlon")) { if (!run.auto) { aPop(0, "Too close!", "close"); replay($("fi2log0") || $("ast0").parentNode, "nope"); } return; }      // 29.7, the owner's rule: only from a distance, the server says the same (cast_gap)
   if (kind === "element") return elCast(run);                          // 28.7: its own move, always; distance never changes it (cast.js / update288.js)
   if (kind === "ultimate") {
     if (run.ul[0] > 0.05) { fightWhy("ultimate", "Ultimate ready in " + Math.ceil(run.ul[0]) + "s"); return; }
@@ -11665,7 +12320,7 @@ async function openAscend(uhId) {
   if (!opts.length) { toast("Couldn't load the " + nr + " heroes. Please try again.", true); return; }
   if (typeof ascFetch === "function") await ascFetch([ME.id]);
   const past = typeof ascOf === "function" ? ascOf(ME.id, u.id) : [], next = o => past.concat({ user_id: ME.id, uh: u.id, from_hero: h.id, from_rarity: h.rarity, to_hero: o.id, to_rarity: data.next, created_at: new Date().toISOString() });
-  const st = (x, k) => k === "hp" ? Math.round(x[k]) : x[k].toFixed(1);
+  const st = hVal;
   const card = o => { const nh = hero(o), s = heroStats(nh, {}); return '<button type="button" class="ascpick r-' + data.next + '" data-id="' + esc(o.id) + '">' + (o.same ? '<em class="ascsame">Your ' + esc(heroLine(h.id) || h.name.split(",")[0]) + "</em>" : o.owned ? '<em class="ascsame own">You have one</em>' : "") + heroArt(nh) + "<b>" + esc(o.name) + "</b><small>" + elTag(o.element) + "</small>" +
       '<span class="ascst">' + H_STATS.map(([k, lab, ic]) => '<i title="' + lab + '">' + ic + " " + st(s, k) + "</i>").join("") + "</span>" + '<span class="ascfee">' + (o.fee ? hNum(o.fee) + " &#128167;" : "Free") + "</span></button>"; };
   const w = heroModal('<div class="asclist"><h3 class="asch">Ascension unlocked!</h3>' +
@@ -11678,7 +12333,7 @@ async function openAscend(uhId) {
   const show = o => { const nh = hero(o), n = heroStats(nh, {}), was = heroStats(h, {}), short = o.fee > data.wallet; top = box.scrollTop; L.hidden = true; V.hidden = false;
     V.innerHTML = '<div class="ascv"><div class="ascva r-' + data.next + '">' + heroArt(nh) + (typeof ascBadge === "function" ? '<div class="ascvb">' + ascBadge(next(o), 96) + "<small>Your new prestige badge</small></div>" : "") + "</div><div class=\"ascvt\"><h3>" + esc(o.name) + '</h3><div class="ascvg">' + rarTag(data.next) + typeTag(nh) + elTag(o.element) + "</div>" +
       (nh.move ? '<p class="ascvm">&#10024; ' + esc(nh.move) + (nh.style ? " <small>" + esc(nh.style) + "</small>" : "") + "</p>" : "") +
-      '<div class="ascvs">' + H_STATS.map(([k, lab, ic]) => { const d = n[k] - was[k]; return "<div><span>" + ic + " " + lab + '</span><b>' + st(n, k) + '</b><small class="' + (d < -.05 ? "dn" : "up") + '">' + (d < -.05 ? "&minus;" : "+") + (k === "hp" ? Math.round(Math.abs(d)) : Math.abs(d).toFixed(1)) + "</small></div>"; }).join("") + '<p>Base stats, compared with ' + esc(h.name.split(",")[0]) + ".</p></div>" +
+      '<div class="ascvs">' + H_STATS.map(([k, lab, ic]) => { const d = hVal(n, k) - hVal(was, k); return "<div><span>" + ic + " " + lab + '</span><b>' + st(n, k) + '</b><small class="' + (d < 0 ? "dn" : "up") + '">' + (d < 0 ? "&minus;" : "+") + Math.abs(d) + "</small></div>"; }).join("") + '<p>Base stats, compared with ' + esc(h.name.split(",")[0]) + ".</p></div>" +
       '<ul class="ascvl"><li>&#128305; Starts at <b>level 1</b> and can reach level ' + H_CAP[data.next] + " again</li>" + (pts ? "<li>&#11088; Brings along <b>" + pts + " skill points</b>, free to spend again</li>" : "") + "<li>&#127942; Wins, losses and prestige history stay</li><li>&#128167; Fee: <b>" + (o.fee ? hNum(o.fee) + " Tydraters" : "Free") + "</b>" + (short ? ' <span class="dn">(you need ' + hNum(o.fee - data.wallet) + " more)</span>" : "") + "</li></ul></div></div>" +
       '<div class="hdacts"><button class="btn-ghost" id="ascback" type="button">&#8592; Other heroes</button><button class="btn-gold" id="ascgo" type="button">&#11014;&#65039; Ascend<span class="ascgn">&nbsp;to ' + esc(o.name.split(",")[0]) + "</span></button></div>";
     box.scrollTop = 0; V.querySelectorAll(".ascva > .hart[data-hid]").forEach(a => { try { hero3D(a, a.dataset.hid, { card: true }); } catch (e) {} });
@@ -12883,11 +13538,11 @@ $("prefwarn").onchange = e => liveWarnSave(!e.target.checked);
 const HC_TXT = { hp: "Health", pow: "Power", spd: "Speed", def: "Defense" };
 function hcUpgradeHTML(h, u, mine) {
   const f = freePts(u), cur = heroStats(h, u), base = heroStats(h, {});
-  const tile = ([k, lab, ic]) => { const add = cur[k] - base[k], val = k === "hp" ? Math.round(cur[k]) : cur[k].toFixed(1);
-    return '<div class="hcst' + (mine && f ? " can" : "") + '"><span class="hcic">' + ic + "</span><b>" + val + "</b><small>" + lab + (add > .01 ? ' <em>+' + (k === "hp" ? Math.round(add) : add.toFixed(1)) + "</em>" : "") + "</small>" +
-      (mine && f ? '<button type="button" class="hcup" data-st="' + k + '" aria-label="Spend a point on ' + lab + '"><span>' + T2.ic("ArrowUp", 22) + '</span></button>' : "") + "</div>"; };
+  const n = spN(f), tile = ([k, lab, ic]) => { const val = hVal(cur, k), add = val - hVal(base, k), up = mine && f ? hVal(heroStats(h, Object.assign({}, u, { ["p_" + k]: (+u["p_" + k] || 0) + n })), k) - val : 0;
+    return '<div class="hcst' + (mine && f ? " can" : "") + '" data-k="' + k + '"><span class="hcic">' + ic + "</span><b>" + val + "</b><small>" + lab + (add > 0 ? ' <em>+' + add + "</em>" : "") + "</small>" +
+      (mine && f ? '<button type="button" class="hcup" data-st="' + k + '" aria-label="Spend ' + (n > 1 ? n + " points" : "a point") + " on " + lab + ", plus " + up + '"><span>' + T2.ic("ArrowUp", 20) + "</span><i>+" + up + "</i></button>" : "") + "</div>"; };
   return '<div class="hcupg' + (mine && f ? " has" : "") + '">' +
-    (mine ? (f ? '<div class="hcpts"><span class="hcarrow">' + T2.ic("ArrowUp", 21) + '</span><b>' + f + "</b> skill point" + (f > 1 ? "s" : "") + '<small>Tap a green arrow</small></div>'
+    (mine ? (f ? '<div class="hcpts"><span class="hcarrow">' + T2.ic("ArrowUp", 21) + '</span><b>' + f + "</b> skill point" + (f > 1 ? "s" : "") + '<small>Tap a green arrow</small></div>' + spQty(f)
                : '<div class="hcpts none">Win battles to earn skill points</div>') : "") +
     '<div class="hcgrid">' + H_STATS.map(tile).join("") + "</div></div>";
 }
@@ -12918,12 +13573,13 @@ async function openHeroCard(uhId, readOnly, row) {
     w.querySelector("#hcupg").innerHTML = hcUpgradeHTML(h, u, true);
     w.querySelector("#hstats").innerHTML = statRows(h, u, false); w.querySelector("#hrad").innerHTML = radar(heroStats(h, u), heroStats(h, {}));
     w.querySelector("#hpw").textContent = hNum(heroPower(heroStats(h, u)));
+    w.querySelectorAll(".spqty button").forEach(b => b.onclick = () => { SPQ = +b.dataset.n; paint(); const e = w.querySelector('.spqty [data-n="' + SPQ + '"]'); if (e) e.focus({ preventScroll: true }); });
     w.querySelectorAll(".hcup").forEach(btn => btn.onclick = async () => {
       if (HBUSY) return; HBUSY = true; w.querySelectorAll(".hcup").forEach(x => x.disabled = true);
-      const st = btn.dataset.st, { data, error, say } = await hcSpend(u, st); HBUSY = false;
+      const st = btn.dataset.st, n = spN(freePts(u)), was = hVal(heroStats(h, u), st); let grew = false; const { data, error, say } = await hcSpend(u, st, n); HBUSY = false;
       if (error || !data || !data.ok) toast(say || (error ? nice(error) : (data && data.reason) || "Couldn't upgrade"), true);
-      else { u["p_" + st]++; heroSound("up"); toast("\u2B06\uFE0F " + HC_TXT[st] + " up!"); }
-      paint();
+      else { u["p_" + st] = (+u["p_" + st] || 0) + n; heroSound("up"); grew = true; }
+      paint(); if (grew) { spTile(w, st, was, hVal(heroStats(h, u), st)); const e = w.querySelector('.hcup[data-st="' + st + '"]'); if (e) e.focus({ preventScroll: true }); }
       const pts = MYH.reduce((a, x) => a + freePts(x), 0); $("hptsdot").textContent = pts; $("hptsdot").classList.toggle("hidden", !pts);
       if (HTAB === "mine" && !$("heroes").classList.contains("hidden")) renderMine();
       try { bequipPaint(); } catch (e) {}
@@ -13871,7 +14527,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241350";
+const TYD_BUILD = "202612241450";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -16404,6 +17060,7 @@ function elImpact(run, C, e) {
   if (run.act[o]) run.act[o].flash = e.r === "block" ? .3 : .5;
   if (e.r === "block") { if (o === 1) elGuard(run); return; }
   if (o === 0 && e.px != null && Math.abs(+e.px - run.px) > .02) run.kb = { from: run.px, to: +e.px, t0: performance.now() }; if (o === 1 && e.ex != null) run.ex = +e.ex;
+  if (e.fx && window.ufxElReact) ufxElReact(run, o, e.fx);
   if (e.hp && e.hp[o] > 0 && !(o === 0 && run.blk)) { const a = run.act[o]; if (a) a.cast = null; fightAnim(run, o, "hit", { max: .4 }); } fightMark(run, elX(run, o), "puff", { n: 6 });
 }
 function elGuard(run) { fightAnim(run, 1, "block", {}); run.later(420, () => { if (!run.over && !run.oblk) fightAnim(run, 1, "idle"); }); }
@@ -18304,7 +18961,7 @@ function msLoad() {
 (function () { const _hl = heroLoad; heroLoad = async function () { const m = sb ? msLoad() : null, r = await _hl.apply(this, arguments); await m; return r; }; })();
 function msNext(u, h) {                                                                          // the next reward level of this hero, in words
   const L = Object.keys(H_MSP).map(Number).sort((a, b) => a - b).find(l => l > u.level); if (!L) return "";
-  const t = (H_MST[h.rarity] || {})[L], p = H_MSP[L] * hPv(u) / hPvNow();
+  const t = (H_MST[h.rarity] || {})[L], p = hMsp(hPv(u))[L];
   return "Level " + L + " reward: <b>+" + p + " skill point" + (p > 1 ? "s" : "") + "</b>" + (t ? " and <b>" + hNum(t) + " Tydraters</b>" : L >= H_ASC && ASC_NEXT[h.rarity] ? " and <b>ascending</b>" : "");
 }
 
@@ -18374,7 +19031,7 @@ function lvParty(u, x) {
   const h = HMAP[u.hero_id]; if (!h) return null; document.querySelectorAll(".lvp").forEach(e => e.remove());
   const b = { level: +x.before.level || 1, xp: +x.before.xp || 0 }, a = { level: +u.level, xp: +u.xp || 0 }, cap = H_CAP[h.rarity] || 25, st = lvpStage(b.level, a.level), calm = ULT.light || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const nm = h.name.split(",")[0], pv = hPv(u), pts = Math.max(0, hPoints(a.level, pv) - hPoints(b.level, pv)), base = pv * (a.level - b.level), bonus = pts - base, ms = x.ms || [], tyd = ms.reduce((s, m) => s + (+m.tyd || 0), 0);
-  const had = !tyd && Object.keys(LVP_T).some(l => +l > b.level && +l <= a.level && (H_MST[h.rarity] || {})[l]), pow = l => heroStats(h, Object.assign({}, u, { level: l })).pow, asc = a.level >= H_ASC && b.level < H_ASC && ASC_NEXT[h.rarity], pl = n => n + " skill point" + (n === 1 ? "" : "s");
+  const had = !tyd && Object.keys(LVP_T).some(l => +l > b.level && +l <= a.level && (H_MST[h.rarity] || {})[l]), pow = l => hVal(heroStats(h, Object.assign({}, u, { level: l })), "pow"), asc = a.level >= H_ASC && b.level < H_ASC && ASC_NEXT[h.rarity], pl = n => n + " skill point" + (n === 1 ? "" : "s");
   const H = typeof ME !== "undefined" && ME ? ascOf(ME.id, u.id) : [];
   const msg = "<b>Congratulations! " + esc(nm) + " has reached Level " + a.level + "!</b> " + (a.level >= cap ? "That is the highest level there is. " : "") + (st ? "You've earned " + pl(pts) + (tyd ? " and " + hNum(tyd) + " Tydraters" : "") + ". " : "You've earned " + pl(pts) + ". ") +
     (asc ? esc(nm) + " can now ascend to " + H_RLAB[asc] + "." : "Use your skill points to strengthen " + esc(nm) + (st ? " and prepare for your next battle!" : ".")) + (had ? " <small>You already collected the Tydraters for this hero's level.</small>" : "");
@@ -18382,7 +19039,7 @@ function lvParty(u, x) {
   const w = document.createElement("div"); w.className = "xpwrap lvp lvp" + st + " r-" + h.rarity + (calm ? " calm" : ""); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", nm + " reached level " + a.level);
   w.innerHTML = '<div class="lvpbg" aria-hidden="true"><i class="lvprays"></i><i class="lvpring"></i><i class="lvpring b"></i></div><canvas class="lvpfx" aria-hidden="true"></canvas><div class="lvpcard"><div class="lvpttl">' + (a.level >= cap ? "Max level!" : st ? "Milestone!" : "Level up!") + "</div>" +
     '<div class="lvpart"><i class="lvphalo"></i>' + heroArt(h) + (H.length ? ascBadge(H, 60, { cls: "corner", plain: 1 }) : "") + '</div><div class="lvpbody"><div class="lvpname">' + esc(h.name) + " " + rarTag(h.rarity) + '</div><div class="lvplv"><small>Level</small><b class="was">' + b.level + '</b><i>&#10148;</i><b class="now">' + b.level + "</b></div>" +
-    '<div class="lvpbar" role="progressbar" aria-label="XP"><i></i></div><div class="lvpnum"></div><ul class="lvpgets">' + chip("&#128165;", "Power", pow(b.level).toFixed(1) + " &#10148; " + pow(a.level).toFixed(1)) + chip("&#11014;&#65039;", "Skill Points", "+" + base) + (bonus > 0 ? chip("&#11088;", "Bonus Skill Points", "+" + bonus, "big") : "") + (tyd ? chip("&#128167;", "Tydraters", "+" + hNum(tyd), "big") : "") + (asc ? chip("&#128305;", "Ascension", "Unlocked", "big") : "") + "</ul>" +
+    '<div class="lvpbar" role="progressbar" aria-label="XP"><i></i></div><div class="lvpnum"></div><ul class="lvpgets">' + chip("&#128165;", "Power", pow(b.level) + " &#10148; " + pow(a.level)) + chip("&#11014;&#65039;", "Skill Points", "+" + base) + (bonus > 0 ? chip("&#11088;", "Bonus Skill Points", "+" + bonus, "big") : "") + (tyd ? chip("&#128167;", "Tydraters", "+" + hNum(tyd), "big") : "") + (asc ? chip("&#128305;", "Ascension", "Unlocked", "big") : "") + "</ul>" +
     '<p class="lvpmsg">' + msg + '</p><div class="lvpbtns"><button type="button" class="btn-gold" id="lvpup">&#11014;&#65039; Upgrade Hero</button><button type="button" class="btn-ghost" id="lvpgo">Continue</button></div></div></div>';
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add("open"));
   const bar = w.querySelector(".lvpbar i"), num = w.querySelector(".lvpnum"), now = w.querySelector(".now"), T = []; let done = false, raf = 0;
@@ -18540,7 +19197,9 @@ function autoDefend(run, B, t, dist, dir, his) {
     B.cue = w;
     if (w) {
       B.notice = w.seen + autoIn(S.react);
-      B.read = Math.random() < (w.k === "ultimate" ? S.readUlt : w.k === "element" ? S.readElement : S.readLight);
+      // A solo rush trades some defense for pressure. Preserve the normal Ultimate read.
+      const risk = !run.pvp && w.k !== "ultimate" ? (B.rush && B.left > 0 ? .28 : .11) : 0;
+      B.read = Math.random() < (w.k === "ultimate" ? S.readUlt : w.k === "element" ? S.readElement : S.readLight) - risk;
       B.lead = autoIn(S.lead);
       B.release = autoIn(S.release);
       B.range = dist;
@@ -18558,12 +19217,26 @@ function autoDefend(run, B, t, dist, dir, his) {
   if (left < -.015) { B.read = false; return false; }
   // Once a threat registers, don't commit to another animation that would cover impact.
   if (run.jt > 0) return false;
-  if (left > B.lead) return left <= .68 && (!light || dist <= his + .38);
+  if (left > B.lead) {
+    // If the tip is barely in reach, let a basic swing fall short, then
+    // counter. Stay in guard range against long attacks and at the wall.
+    if (!run.pvp && light && left <= .46 && dist > his - .24 && dist < his + .32 &&
+        F_ARENA + dir * run.px > .72 && t >= (B.recover || 0)) {
+      B.counter = at + .50;
+      FIN.autoAxis = -dir;
+      return true;
+    }
+    return left <= .68 && (!light || dist <= his + .38);
+  }
   // Let a committed swing reach its contact frame. An Ultimate takes priority.
   if (!ult && t < (B.recover || 0)) return true;
   if (light && dist > his + .38) {
     // Don't walk into the last part of a swing that would miss.
     FIN.autoAxis = 0;
+    return true;
+  }
+  if (!run.pvp && light && dist > his + .09 && B.counter > at) {
+    FIN.autoAxis = -dir;
     return true;
   }
   const meter = run.sm == null ? F_SHIELD : run.sm;
@@ -18593,7 +19266,13 @@ function autoShow(run) {
   if (now < (run.lock || 0)) return;
   const dist = Math.abs(run.exs - run.px), dir = run.exs >= run.px ? 1 : -1;
   const my = heroReach(run.me.hero), his = heroReach(run.opp.hero);
-  if (autoDefend(run, B, t, dist, dir, his) || run.blk) return;
+  // React to the visible status after a human delay. Burns and bleeds alone
+  // don't stop a counterattack. Use the same opening for either seat.
+  const status = run.hitStatus && run.hitStatus.shown && run.hitStatus.shown[1];
+  const opening = status && status.t >= .17 && (status.stunLeft > .09 || status.slowLeft > .30);
+  // A stagger cancels a basic swing. Keep guarding against Ultimates and flying Elements.
+  const cancelled = opening && status.stunLeft > 0 && run.ow && run.ow.k === "attack";
+  if ((!cancelled && autoDefend(run, B, t, dist, dir, his)) || run.blk) return;
 
   const stm = run.stm[0], ready = run.ul[0] <= 0, counter = t < B.counter;
   const shield = run.pvp && run.oblk, air = run.jt > 0, close = dist <= my - .025;
@@ -18601,39 +19280,111 @@ function autoShow(run) {
   // A landed swing can bring the Ultimate 1.2 seconds closer.
   const regen = +run.me.stats.regen || F_REGEN;
   const reserve = Math.max(F_JUMP_COST, F_UCOST - regen * Math.max(0, run.ul[0] - 1.2));
-  const canHit = stm >= F_COST + reserve, canCast = stm >= F_EL + reserve;
-  const pressing = !shield && (canHit || (ready && stm >= F_UCOST)) &&
-    ((counter && t >= B.rest - .72) || t >= B.rest || stm >= F_STM - 1 || ready);
-  if (pressing && !B.left) autoGo(B);
+  const wall = F_ARENA + dir * run.px;
+  const trapped = ready && (wall < .9 || t < B.retry);
+  const canHit = stm >= F_COST + (opening || trapped ? F_JUMP_COST : reserve);
+  const canCast = stm >= F_EL + reserve;
+  // A string ends with a step out. Full stamina alone cannot cancel it.
+  const pressing = !shield && (opening || (run.pvp || ready || t >= (B.breakUntil || 0)) && (canHit || (ready && stm >= F_UCOST)) &&
+    ((counter && t >= B.rest - (run.pvp ? .72 : .25)) || t >= B.rest || (run.pvp && stm >= F_STM - 1) || ready));
+  if (pressing && !B.left) {
+    autoGo(B);
+    if (!run.pvp) {
+      // Pick an opening only once. A short weapon closes more often.
+      B.rush = Math.random() < (my < his ? .67 : .47);
+      B.string = 0;
+    }
+  }
   if (air && B.cross) { FIN.autoAxis = B.cross; return; }
   B.cross = 0;
-  const wall = F_ARENA + dir * run.px;
-  // Rest close enough to counter. Keep room in front if their shield is up.
-  const want = pressing || wall < .8 ? Math.max(F_MIN + .08, my - B.step) : shield ? Math.max(my, his) + .38 : B.reset;
-  if (dist > want + .07) FIN.autoAxis = dir * Math.min(1, .45 + (dist - want) * 2);
-  else if (dist < want - .14 && F_ARENA + dir * run.px > .18) FIN.autoAxis = -dir * .85;
+  // Decide on a shot before steering. Preserve the chosen shot as the gap changes.
+  const opener = !B.rush && !B.string && !counter && stm > F_STM * .71;
+  const finisher = (B.left <= 2 || B.string >= 2) && B.last === "attack" && !counter;
+  const element = run.pvp ? !close || (B.left === 1 && !counter) || stm >= F_STM - 1 || (B.left === 2 && stm > .60 * F_STM)
+    : dist > my + (B.rush ? .42 : .04) || opener || finisher;
+  const movingOut = B.last === "attack" && (ready || finisher);
+  const want = !pressing || t < (B.recover || 0) - (movingOut ? .12 : 0) || air ? "" : ready && stm >= F_UCOST ? "ultimate"
+    : !ready && !run.ojt && canCast && element && t >= B.cast ? "element" : "";
+  // Both the picture and the last received position must clear the minimum.
+  // Leave room for a frame of travel and for an opponent who is closing in.
+  // Bound each retreat: if the wall or a pursuing fighter denies the space,
+  // commit to the close fight instead of oscillating or trying the button again.
+  function autoRange(want) {
+    const far = F_FAR;
+    const gap = Math.min(dist, run.ex == null ? dist : (run.ex - run.px) * dir);
+    const clear = gap >= far + (run.pvp ? .12 : .045) + .08 * Math.max(0, (run.vx || 0) * dir);
+    if (opening || run.jt > 0 || run.oblk) { B.shot = null; return ""; }
+    if (B.shot && t >= B.by) {
+      B.shot = null;
+      B.retry = t + .82;
+    }
+    if (want && (clear || t >= (B.retry || 0)) && (!B.shot || want === "ultimate" && B.shot !== want)) {
+      B.shot = want;
+      B.by = t + .82;
+    }
+    if (!B.shot) return "";
+    if (clear) return B.shot;
+    if (wall + gap < far + .18 || wall < .12) {
+      B.shot = null;
+      B.retry = t + .72;
+      return "";
+    }
+    FIN.autoAxis = -dir;
+    return "step";
+  }
+  const shot = autoRange(want);
+  if (shot === "step") return;
+  if (shot) {
+    // Let the shot go before closing the distance again.
+    FIN.autoAxis = 0;
+  } else if (run.pvp) {
+    // Rest close enough to counter. Keep room in front if their shield is up.
+    const want = pressing || wall < .8 ? Math.max(F_MIN + .08, my - B.step) : shield ? Math.max(my, his) + .38 : B.reset;
+    if (dist > want + .07) FIN.autoAxis = dir * Math.min(1, .45 + (dist - want) * 2);
+    else if (dist < want - .14 && F_ARENA + dir * run.px > .18) FIN.autoAxis = -dir * .85;
+  } else {
+    // Solo footwork. Close decisively, then plant. After a combination
+    // take one short step out, leaving enough room to react and re-enter.
+    // Let the committed swing land before creating space.
+    const pull = !opening && wall > .90 && t >= B.recover && t < B.out && !counter && !ready && !air;
+    // Once near a wall, keep the plant until the next opening. Otherwise
+    // crossing the threshold on a retreat can reverse the stick every frame.
+    if (wall < .82) B.pinned = true;
+    else if (wall > 1.30) B.pinned = false;
+    const reset = (!pressing || pull) && !B.pinned && t >= (B.recover || 0);
+    const want = reset ? Math.max(my, his) + B.reset - .84 : Math.max(F_MIN + .09, my - B.step);
+    if (dist > want + (reset ? .21 : .10)) FIN.autoAxis = dir;
+    else if (reset && dist < want - .17) FIN.autoAxis = -dir;
+    if (pull && reset) return;
+  }
 
-  if (!pressing || run.cd > 0 || t < B.next || run.face[0] !== dir) return;
+  // Don't chain a short jab through the recovery beat meant for stepping away.
+  if (!pressing || run.cd > 0 || t < B.next || t < (B.recover || 0) || run.face[0] !== dir) return;
   if (run.ul[0] > 0 && run.ul[0] <= .08) return;
-  if (t < (run.autoNext || 0) && !ready && !counter) return;
+  if (t < (run.autoNext || 0) && !ready && (!counter || !run.pvp)) return;
   // Jump out of a corner, or close a short gap for a jump attack.
-  if (!air && run.jcd <= 0 && !ready && !counter && stm >= F_JUMP_COST + F_COST + reserve && t >= (B.hop || 0)) {
+  if (!shot && !opening && !air && run.jcd <= 0 && (!ready || wall < .65) && !counter && stm >= F_JUMP_COST + F_COST + reserve && t >= (B.hop || 0)) {
     const corner = wall < 1.12 && dist < 1.55;
-    if (corner || (dist > my + .15 && dist < my + 1.4) || (B.left > 1 && stm >= F_STM - 3 && dist > F_MIN + .2)) {
+    const leap = dist > my + .15 && dist < my + 1.4;
+    const advance = B.left > 1 && stm >= F_STM - 3 && dist > F_MIN + .2;
+    if (corner || (run.pvp ? leap || advance : !run.ojt && leap && B.rush)) {
       B.hop = t + 2.2 + Math.random();
       if (corner || Math.random() < (close ? .28 : .54)) {
-        if (corner) B.cross = dir;
+        if (corner) { B.cross = dir; if (!run.pvp) FIN.autoAxis = dir; }
         fightAct("jump");
         return;
       }
     }
   }
   let kind;
-  if (ready && !air && stm >= F_UCOST && dist <= F_RULT) kind = "ultimate";
-  else if (run.ojt > 0 || ready) return;
-  else if (!air && canCast && t >= B.cast && (!close || (B.left === 1 && !counter) || stm >= F_STM - 1 || (B.left === 2 && stm > .60 * F_STM))) kind = "element";
+  // A pending reply can move the target. Re-check the gap before queuing a cast.
+  if (shot && run.inflight) return;
+  if (shot === "ultimate" && ready && stm >= F_UCOST && dist <= F_RULT) kind = "ultimate";
+  else if (run.ojt > 0) return;
+  else if (shot === "element" && !ready && canCast && t >= B.cast) kind = "element";
   else if (close && canHit) kind = "attack";
   else return;
+  B.shot = null;
   const before = run.stm[0];
   fightAct(kind);
   if (run.stm[0] === before) return;
@@ -18641,9 +19392,25 @@ function autoShow(run) {
   B.recover = free + .06;
   B.next = free + .12;
   run.autoNext = free + autoIn(AUTO_STYLE.gap);
-  B.counter = 0;
   if (kind === "element") B.cast = free + .24 + Math.random() * .64;
-  if (--B.left <= 0 || kind === "ultimate" || run.stm[0] < F_COST + F_JUMP_COST) autoRest(B, free);
+  if (!run.pvp) {
+    // Finish the swing before moving out, even if the opponent just missed.
+    B.recover += kind === "attack" ? .16 : .12;
+    run.autoNext = Math.max(run.autoNext, B.recover + (kind === "attack" ? .11 : .08));
+    B.last = kind;
+    B.string++;
+    // Disengage after a ranged shot or a pair of blows. Keep pressing
+    // after a counter and when there is no room to give ground.
+    B.out = !counter && (kind === "element" || B.string === 2) ? B.recover + .28 : 0;
+  }
+  B.counter = 0;
+  if (--B.left <= 0 || kind === "ultimate" || run.stm[0] < F_COST + F_JUMP_COST) {
+    autoRest(B, free);
+    if (!run.pvp) {
+      B.breakUntil = free + (B.rush ? 1.02 : 1.35);
+      B.rest = Math.min(B.rest, B.breakUntil + .65);
+    }
+  }
 }
 /* ---------- taking over: any real input of yours switches AUTO off at once and does what you pressed ----------
    A stick that drifts doesn't count: it has to move clearly away from where it was resting. */
@@ -19187,14 +19954,14 @@ function saleAll(rows) { const full = rows.length && rows.every(r => (SALE.pick[
 function saleRepaint() { if (vselMine() || $("grid").classList.contains("vsel")) vselDecorate(); if (!$("sellp").classList.contains("hidden")) sellPaint(); }
 /* an answer that never came: the server may still save it (it gives up after 8 seconds). Until then nothing is sent again */
 const LATE_MS = 10000, HWAIT = {};
-async function hcSpend(u, st) {
+async function hcSpend(u, st, n = 1) {
   if (HWAIT[u.id]) {
     if (Date.now() < HWAIT[u.id]) return { say: "Your last point may still be saving. Try again in a few seconds." };
     let d = null; try { d = (await sb.from("user_heroes").select("*").eq("id", u.id).maybeSingle()).data; } catch (e) {}
     if (!d) return { say: "Couldn\u2019t check your hero. Check your connection and try again." };
     delete HWAIT[u.id]; if (hPv(d) !== hPv(u)) { Object.assign(u, d); return { say: "Your Skill Points were just updated. Look again and choose once more." }; } const moved = ["p_hp", "p_pow", "p_spd", "p_def"].some(k => (+d[k] || 0) !== (+u[k] || 0)); Object.assign(u, d); if (moved) return { say: "Your last point was saved." };
   }
-  let r; try { r = await sb.rpc("hero_upgrade", { p_uh: u.id, p_stat: st, p_n: 1 }); } catch (e) { r = { error: e }; }
+  let r; try { r = await sb.rpc("hero_upgrade", { p_uh: u.id, p_stat: st, p_n: n }); } catch (e) { r = { error: e }; }
   if (r.error && saleOffline(r.error)) { HWAIT[u.id] = Date.now() + LATE_MS; return { say: "The connection dropped. Your point may still be saving. Try again in a few seconds." }; }
   return r;
 }
@@ -20086,7 +20853,7 @@ function fightWhy(kind, txt) {                                                  
    A new result replaces the last one. Words of the same hit (JUMP HIT, CRIT, KNOCKED BACK!) join its number. A miss belongs to the one who swung. */
 function aPop(i, text, cls, o) {
   const run = ARENA; if (!run || run.stop || run.fiEnd || (run.over && run.resShown)) return; if (cls === "say") return fiSay(run, i ? 1 : 0, text);
-  const s = i ? 1 : 0, now = fightNow(run), F = run.fb || (run.fb = [null, null]), tags = (Array.isArray(text) ? text : [text]).filter(Boolean).map(t => String(t).replace(/!+$/, "")), v = o && o.v != null ? "\u2212" + o.v : "", c = F[s];
+  const s = i ? 1 : 0, now = fightNow(run), F = run.fb || (run.fb = [null, null]), tags = (Array.isArray(text) ? text : [text]).filter(Boolean).map(t => /^too close/i.test(t) ? t : String(t).replace(/!+$/, "")), v = o && o.v != null ? "\u2212" + o.v : "", c = F[s];
   if (c && now - c.t < .3 && (cls === "fxp" || c.cls === "fxp") && !(v && c.v)) { c.tags = c.tags.concat(tags).filter((t, k, L) => L.indexOf(t) === k); if (v) { c.v = v; c.ad = o.ad; } if (cls !== "fxp") c.cls = cls; c.until = now + 1.2; }
   else F[s] = { t: now, until: now + (tags.length ? 1.05 : .85), v, tags, cls: cls || "", ad: o && o.ad };
   fiFbPaint(run, s);
@@ -20273,7 +21040,7 @@ function re2Fresh(e, S) {
 /* ---------- what the panel says ---------- */
 const re2Hero = run => { const u = run.u; return (u && myHero(u.id)) || u; };                // the newest copy of this hero that the page has
 const RE2_ST = { hp: "Heart", pow: "Sword", spd: "Zap", def: "Shield" };
-const re2Val = (s, k) => k === "hp" ? String(Math.round(s[k])) : s[k].toFixed(1);
+const re2Val = (s, k) => String(hVal(s, k));
 function re2Mode(run) { return run.guest ? "Tutorial " + run.guest.n + " of 2" : run.practice ? "Training Grounds" : run.pvp ? (run.pvp.mode === "wager" ? "Wager Battle" : "Tyde Battle") : "AI Battle"; }
 function re2Points(run) {                                                                     // the green line under the outcome
   const r = run.res; if (run.guest) return "Practice: nothing to win or lose"; if (run.practice) return "Practice \u00b7 No XP";
@@ -20306,7 +21073,7 @@ function re2Rows(run) {
     out.push(re2Row({ cls: "re2-wager " + (r.draw ? "" : r.won ? "won" : "lost"), ico: re2Ico("Coins", "gold"), t: r.draw ? "A draw" : r.won ? "You won the wager" : "You lost the wager", s: r.draw ? "Both wagers went back" : r.won ? got : pvpStakeText(run.pvp.stakeMe) })); }
   // level and skill points: new ones and older ones are told apart
   if (re2Mine(run) && u) { const lv = +r.leveled || 0, free = freePts(u), pv = hPv(u), fresh = lv ? Math.max(0, hPoints(r.level, pv) - hPoints(r.level - lv, pv)) : 0, bonus = fresh - pv * lv, sp = S.spent[S.spent.length - 1];
-    if (sp) out.push(re2Row({ cls: "re2-skill", ico: re2Ico("Check", "up"), t: sp.name + " upgraded", s: sp.from + " " + T2.ic("ArrowRight", 12) + " <b>" + sp.to + "</b> \u00b7 Saved" + (free ? " \u00b7 " + free + " left" : ""), act: free ? ["up", "Upgrade Hero", "green"] : null, done: free ? "" : "Applied" }));
+    if (sp) out.push(re2Row({ cls: "re2-skill", ico: re2Ico("Check", "up"), t: sp.name + " upgraded", s: sp.from + " " + T2.ic("ArrowRight", 12) + ' <b class="spn">' + sp.to + '</b> <em class="spup2">+' + (sp.to - sp.from) + "</em> \u00b7 Saved" + (free ? " \u00b7 " + free + " left" : ""), act: free ? ["up", "Upgrade Hero", "green"] : null, done: free ? "" : "Applied" }));
     else if (lv) { const more = free - fresh; out.push(re2Row({ cls: "re2-skill", ico: re2Ico("ChevronsUp", "up"), t: lv > 1 ? "Level up! \u00d7" + lv : "Level up!", s: "+" + re2N(fresh, "Skill Point") + (bonus > 0 ? " (" + bonus + " bonus)" : "") + (more > 0 ? " \u00b7 " + free + " to spend" : "") + (r.ms || []).filter(m => +m.tyd > 0).map(m => '<span class="re2-msx"> \u00b7 +' + hNum(+m.tyd) + " Tydraters</span>").join(""), act: free ? ["up", "Upgrade Hero", "green"] : null, done: free ? "" : "Applied" })); }
     else if (free) out.push(re2Row({ cls: "re2-skill", ico: re2Ico("ChevronsUp", "up"), t: "Skill Points", s: free + " unspent from before", act: ["up", "Upgrade Hero", "green"] })); }
   // free vaults: every 5 battles, and the ones for Tyde and Wager wins
@@ -20487,7 +21254,7 @@ async function re2Rematch(run) {
 function re2Spent(run, k, u0) {
   const S = run.re, u = re2Hero(run), h = HMAP[u.hero_id]; S.spent.push({ k, name: HC_TXT[k], from: re2Val(heroStats(h, u0), k), to: re2Val(heroStats(h, u), k) }); S.view = "sum"; S.sel = ""; S.err = ""; S.unsure = false; S.want = null; HSCOUT = {}; try { heroSound("up"); } catch (e) {}
   const n = MYH.reduce((a, x) => a + freePts(x), 0), d = $("hptsdot"); if (d) { d.textContent = n; d.classList.toggle("hidden", !n); } try { if (HTAB === "mine" && !$("heroes").classList.contains("hidden")) renderMine(); } catch (e) {} try { bequipPaint(); } catch (e) {}
-  if (re2Ok(run)) re2Paint(run, "up");
+  if (re2Ok(run)) { re2Paint(run, "up"); spRow($("re2")); }
 }
 async function re2Save(run) {
   const S = run.re, k = S.sel, u = re2Hero(run); if (S.busy || S.want || !k || freePts(u) < 1) return; const amount = p4SpendAmount(S, freePts(u));
@@ -21369,8 +22136,17 @@ const PQ = (() => {
       const x = d.x + (calm ? 0 : d.radius * Math.sin(phase) * (1 - u));
       const y = d.lastY = Math.min(d.lastY, d.y - d.rise * u - (calm ? 0 : d.depth * Math.sin(phase * 2)), ceiling - d.h * scale / 2);
       const top = y - d.h * scale / 2;
+      // The numbers stay where the blow landed. A fighter can move underneath
+      // an earlier hit, so also account for either status moving across it.
+      let ceilingAlpha = 1;
+      const active = ARENA && ARENA.hitStatus;
+      if (active) for (const s of active.sides) {
+        if (!s.node || Math.abs(s.x-x)>s.half+d.w*scale*.5+3) continue;
+        if (y + d.h * scale / 2 > s.y - s.h*s.scaleNow - 5)
+          ceilingAlpha = Math.min(ceilingAlpha, Math.max(0, (top - s.bottom) / 6));
+      }
       const alpha = Math.min(1, (1 - t) / .35, Math.max(0, (top - d.limit + 5) / 6));
-      d.node.style.opacity = alpha.toFixed(3);
+      d.node.style.opacity = (alpha*ceilingAlpha).toFixed(3);
       d.node.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) translate(-50%,-50%) scale(" + scale.toFixed(3) + ")";
       ceiling = top - 4;
     }
@@ -21406,6 +22182,8 @@ const PQ = (() => {
     const x = dir > 0 ? Math.min(W - edge, Math.max(p.x, mid + edge)) :
                         Math.max(edge, Math.min(p.x, mid - edge));
     let limit = FI.lane + 6, low = (FI.low || H) - 5;
+    const status = run.hitStatus && run.hitStatus.sides[side];
+    if (status && status.node) limit = Math.max(limit, Math.min(status.bottom+4, low-h*size-3));
     const lesson = A.querySelector(".tl282.show");
     if (lesson && lesson.offsetTop < p.y && x + half + radius > lesson.offsetLeft &&
         x - half - radius < lesson.offsetLeft + lesson.offsetWidth) {
@@ -21426,7 +22204,7 @@ const PQ = (() => {
     const room = Math.min(h * 1.7, Math.max(0, low - limit - h * size) * .6), y1 = Math.max(y, Math.min(low - h * size / 2, limit + h * size / 2 + room));
     const rise = Math.max(0, Math.min(h * 2.35, y1 - limit - h * size * .3));
     const stack = stacks[side], start = fightNow(run);
-    stack.unshift({ node, start, x, y: y1, lastY: y1, h, size, limit, rise, radius: dir * radius, depth: rise * .028 });
+    stack.unshift({ node, start, x, w, y: y1, lastY: y1, h, size, limit, rise, radius: dir * radius, depth: rise * .028 });
     if (stack.length > 3) stack.pop().node.remove();
     draw(stack, start);
     return result;
@@ -22239,6 +23017,54 @@ const SABRE_WALK = (() => { const front = { a: [.3, -.86, .42], e: 74, r: 4 }, w
 if (typeof fightRecipe === "function" && typeof sword === "function") { const recipe = fightRecipe, ONE = new Map(); fightRecipe = function (id) {
   const p = recipe(id); if (!p || (p[0].Left && p[0].Left.T)) return p; if (!ONE.has(id)) { const wing = [[-.42, -.5, .76], [-.12, -.05, .99]]; ONE.set(id, [Object.assign({}, p[0], { Right: sword([.3, -.86, .42], [.8, .5, .22], [-.3, .92, .2]), Left: wing, twist: .16, go: null }), Object.assign({}, p[1], { Right: sword([.34, -.86, .36], [.84, .5, .02], [-.34, .94, -.06]), Left: wing, twist: .3, go: null })]); } return ONE.get(id); }; }
 /* ---------- the one call per picture and fighter (from pose() in h3d.js) ---------- */
+// Tide knockdown uses the live rig and held weapon. It has no KO callbacks.
+// A bent leg takes the weight, then the shoulders land. The recovery goes
+// through a tucked knee and a forward lean before returning to the live pose.
+H3D.washPose = function(a, state) {
+  const A=a.A,B=BODY,G=B.rig(A),W=a.world,t=B.clamp(state.fall,0,1);
+  if (!G || !t || t>=1 || a.name==="ko") return;
+  const dir=BMOVE.facing(a),mir=dir<0, side=mir?0:1;
+  const now=B.read(G,W);
+  const saved=G.surgeKeys || (G.surgeKeys=[]);
+  if(!saved[side]){
+    const pose=k=>BPOSE.make(G,mir?BPOSE.flip(k):k);
+    const keys=KO_POSE.back.keys.map(e=>pose(e[1]));
+    const sit=pose({h:[-43,0,3],sp:[33,5,-6],hd:[18,-4,3],
+      L:{a:[.39,-.55,.74],e:56,r:22},R:{a:[.78,-.55,-.36],e:33,r:48},
+      l:{a:[.14,-.17,.97],k:115,f:-9},r:{a:[.21,-.58,.8],k:60,f:15}});
+    const rise=pose({h:[-9,0,0],sp:[35,2,-5],hd:[-12,-2,3],
+      L:{a:[.52,-.46,.63],e:52,r:12},R:{a:[.54,-.81,-.17],e:30,r:26},
+      l:{a:[.15,-.18,.98],k:112,f:-8},r:{a:[.19,-.53,.86],k:101,f:3}});
+    const base=BMOVE.fitted(A,G,"back",mir).q;
+    saved[side]=[keys[0],keys[2],keys[3],base,sit,rise,keys[1]];
+  }
+  const [hit,knees,down,back,sit,rise,up]=saved[side];
+  const frames=[[0,now.q],[.061,hit],[.188,knees],[.279,down],[.351,back],[.51,back],[.663,sit],[.788,rise],[.90,up],[1,now.q]];
+  const q=t>=.351&&t<=.51?back.slice():KO_FIT.curve(frames,t);
+  const w=B.sm(t/.30)*B.sm((1-t)/.29);
+  // Roll a little towards the camera near a wall so the head stays in frame.
+  const edge=B.sm((Math.abs(a.x)-2.28)/.84);
+  q[0]=B.qm(B.qa(B.Y, (dir*(Math.PI*.5+1.12*edge)-a.yaw)*w),q[0]);
+  const h=now.P[0].slice(),u=1/A.scale;
+  h[0]+=dir*Math.cos(a.yaw)*u*w*(.135*edge-.058);
+  h[2]+=dir*Math.sin(a.yaw)*u*w*(.135*edge-.058);
+  const K=B.fk(q,now.o,h);
+  // Reuse the skin samples used for foot contact, turned onto the wall axis.
+  // The renderer can then inset the falling pose by exactly the visible overhang.
+  state.reach=0;
+  if (edge>0) {
+    const inward=-Math.sign(a.x), R=B.qm(B.qa(B.Z,inward*Math.PI/2),B.qa(B.Y,a.yaw));
+    const low=B.low(G,{D:K.D.map(d=>B.qm(R,d)),P:K.P.map(p=>B.qv(R,p))});
+    const center=Math.cos(a.yaw)*(A.h0[0]+a.drift[0])+Math.sin(a.yaw)*(A.h0[1]+a.drift[1]);
+    state.reach=(inward*center-low)*A.scale;
+  }
+  const shift=A.minY-B.low(G,K);
+  for(const p of K.P)p[1]+=shift;
+  B.write(A,G,W,now,K);
+  for(const w of a.attach||[])if(w.gp&&!w.gone)BGRIP(a,w,G);
+  for(let j=0;j<A.joints.length;j++)H3D._e.mul(a.sk,j*16,W,A.joints[j]*16,A.ibm,j*16);
+};
+
 H3D.body = function (a, clip) {
   const A = a.A, G = BODY.rig(A); if (!G) return; const dt = a.motion3 ? a.motion3.dt : 1 / 60, W = a.world, B = BODY, mix = B.mixN; let m = a.own; BFEET.pace(a, dt); const was = B.read(G, W), skin = () => { for (let j = 0; j < A.joints.length; j++) H3D._e.mul(a.sk, j * 16, W, A.joints[j] * 16, A.ibm, j * 16); };
   if (m && m.kind === "ko") { const r = BMOVE.koStep(a, m, m.fresh ? 0 : dt); m.fresh = false; B.write(A, G, W, was, B.fk(r.q, G.off, r.p)); a.drift[0] = a.drift[1] = 0; skin(); return; }
@@ -22317,7 +23143,7 @@ H3D.refoot = function (a) { const B = BODY, G = B.rig(a.A), W = a.world, was = B
   // the ground: the fighter's own lowest point is put on it above, picture by picture (it used to be one average height per move, plus a bob while walking and breathing: feet up to 6 % off the ground)
   if (typeof fightDraw !== "function") return;
   // everything that is measured once per model is measured while the versus card and the countdown are up, one small piece per picture (never at the moment of the knockout)
-  function warm(run) { const L = run.warmB || (run.warmB = (() => { const l = []; for (const a of run.act) { const G = () => BODY.rig(a.A), id = a.A.id; l.push(G, () => G() && BFEET.stance(a, G())); for (const n of ["back", "side", "face", "sideF"]) for (const m of [false, true]) l.push(() => G() && BMOVE.uses(a, G(), n, m) && BMOVE.fitted(a.A, G(), n, m)); l.push(() => (a.attach || []).forEach(w => KO_DROP.lay(w.W))); } return l; })()); if (L.length && a15(run)) L.shift()(); }
+  function warm(run) { const L = run.warmB || (run.warmB = (() => { const l = []; for (const a of run.act) { const G = () => BODY.rig(a.A), id = a.A.id; l.push(G, () => G() && BFEET.stance(a, G())); for (const n of ["back", "side", "face", "sideF"]) for (const m of [false, true]) l.push(() => G() && (n === "back" || BMOVE.uses(a, G(), n, m)) && BMOVE.fitted(a.A, G(), n, m)); l.push(() => (a.attach || []).forEach(w => KO_DROP.lay(w.W))); } return l; })()); if (L.length && a15(run)) L.shift()(); }
   const a15 = run => run.act.length > 1 && run.act.every(a => a && a.world[15]);
   H3D.lift = () => 0; const draw = fightDraw; fightDraw = function (run, dt) { const r = draw.apply(this, arguments); if (run && run.v && run.act && run.act.length) warm(run); if (run && run.v && run.act) for (let i = 0; i < 2; i++) { const a = run.act[i]; if (a && a.plant && BODY.rig(a.A)) a.y = (i ? run.ojt > 0 ? jumpY(1 - run.ojt / .5) : 0 : run.jy || 0) * (run.psize || 1.3); if (a.bx != null && Math.abs(a.x - a.bx) > 1e-4 && (a.bmode === "stand" || a.bmode === "step")) H3D.refoot(a); if (a.endPose && a.show) { a.show.w = Math.min(1, a.show.w + (dt || .016) / .55); H3D.showAt(a, a.showT += (dt || .016)); } if (run.over && (a.endPose || a.own && a.own.kind === "win")) { const w = .62 * (run.face[i] || 1); a.yaw += Math.max(-2.2 * (dt || .016), Math.min(2.2 * (dt || .016), w - a.yaw)); }      // (the winner turns half to the people watching; his feet step round with him)
     if (run.winHop && run.winHop.i === i) { run.winHop = null; H3D.play(a, "victory"); } } return r; };
@@ -24213,6 +25039,33 @@ v9Art = (function (_art) { return function (item) { const big = p6Big(item); if 
 openItem = (function (_open) { return function (it) {
   const r = _open.apply(this, arguments), big = p6Big(it.n), im = document.querySelector("#mimgwrap .art img"); if (big && im) p6Load(big).then(u => { if (u && im.isConnected) { im.onerror = null; im.src = u; } }); return r;
 }; })(openItem);
+
+/* ================= SPENDING A SKILL POINT FEELS GOOD (the owner's wish of 2026-12-23) =================
+   The number counts up from what it was, the box lights up in the stat's own color and "+2" rises beside it. Only pictures: the point is saved before any of this starts.
+   It also plays when Windows asks for less motion (the owner's own computer does), then without the sparks. */
+let SPQ = 1;                                                                                  // how many points one tap spends: 1, 5 or 10
+const SP_COL = { hp: "#ff8fa3", pow: "#ffc76b", spd: "#8fe3ff", def: "#a9b8ff" };
+const spN = f => Math.max(1, Math.min(f || 1, SPQ));
+function spQty(f) {
+  if (f < 5) return ""; return '<div class="spqty" role="group" aria-label="Skill Points for each tap"><span>Points per tap</span>' + [1, 5, 10].map(n => '<button type="button" data-n="' + n + '" aria-pressed="' + (SPQ === n) + '"' + (n > f && n !== SPQ ? " disabled" : "") + ">" + n + "</button>").join("") + "</div>";
+}
+function spCount(e, from, to, ms) {
+  const t0 = performance.now(), id = e._sp = (e._sp || 0) + 1, end = () => { if (e._sp === id) { e._sp = 0; e.textContent = to; } }; e.textContent = from;
+  const step = () => { if (e._sp !== id || !e.isConnected) return; const k = Math.min(1, (performance.now() - t0) / ms); e.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 2)); if (k < 1) requestAnimationFrame(step); else end(); };
+  requestAnimationFrame(step); setTimeout(end, ms + 250);                                     // a tab in the background draws nothing: the number is right all the same
+}
+function spGlow(box, k, up) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; box.style.setProperty("--spc", SP_COL[k] || "#75f3c0"); box.classList.remove("spgo"); void box.offsetWidth; box.classList.add("spgo");
+  const g = document.createElement("span"); g.className = "spgain"; g.setAttribute("aria-hidden", "true"); g.innerHTML = "<b>+" + up + "</b>" + (calm ? "" : Array.from({ length: 8 }, (_, i) => '<i style="--a:' + (i * 45 + 12) + "deg;--d:" + (24 + i % 3 * 7) + 'px"></i>').join("")); box.appendChild(g);
+  setTimeout(() => { g.remove(); if (!box.querySelector(".spgain")) box.classList.remove("spgo"); }, 1350);
+}
+function spTile(w, k, from, to) {
+  const box = w.querySelector('.hcst[data-k="' + k + '"]'); if (!box || to <= from) return; const b = box.querySelector("b"); spCount(b, from, to, 520); spGlow(box, k, to - from);
+  const p = w.querySelector(".hcpts > b"); if (p) { p.classList.remove("spuse"); void p.offsetWidth; p.classList.add("spuse"); } let s = w.querySelector(".spsay"); if (!s) { s = document.createElement("div"); s.className = "spsay"; s.setAttribute("role", "status"); w.appendChild(s); } s.textContent = HC_TXT[k] + " " + from + " to " + to;
+}
+function spRow(P) {                                                                           // the same in the panel after a battle
+  const row = P && P.querySelector(".re2-skill"), b = row && row.querySelector(".spn"), S = ARENA && ARENA.re, sp = S && S.spent[S.spent.length - 1]; if (!b || !sp) return; row.style.setProperty("--spc", SP_COL[sp.k] || "#75f3c0"); row.classList.add("spgo"); spCount(b, +sp.from, +sp.to, 620); setTimeout(() => row.classList.remove("spgo"), 1350);
+}
 
 </script>
 </body>
