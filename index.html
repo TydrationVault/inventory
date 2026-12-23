@@ -4139,9 +4139,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241610'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241610'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241610'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241620'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241620'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241620'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4156,9 +4156,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241610'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241610'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241610'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241620'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241620'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241620" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241620'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -10549,7 +10549,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241610";
+const HERO_PIC_V = "202612241620";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -11437,9 +11437,12 @@ const F_JUMPH = 0.55, F_HEAD = F_SIZE + F_JUMPH + 0.06;   // every hero is 1 uni
 function jumpY(p) { p = Math.max(0, Math.min(1, p)); const up = 0.54; return F_JUMPH * (p < up ? 1 - Math.pow(1 - p / up, 2) : 1 - Math.pow((p - up) / (1 - up), 2)); }                                   // seconds a shield lasts (Update 23: was 2). The server uses public.shield_secs()
 function fightPump(run) {
   if (run.inflight) return;
-  const now = performance.now(), act = run.q.length ? run.q[0] : null;
+  const now = performance.now(); let act = run.q.length ? run.q[0] : null;
+  // between two players: the first attack may have waited for a message on its way, the next one goes out at once and arrived too early, so the server dropped it (about one in five of quick attacks). They leave with the same pause as they were pressed.
+  if (act && act !== "jump" && run.pvp && now < (run.pvp.next || 0)) act = null;
   if (!act && !run.dirty && now - run.sent < (run.pvp && !run.live ? 330 : 170)) return;
   if (act) run.q.shift();
+  if (act && act !== "jump" && run.pvp) run.pvp.next = now + 30 + 1000 * (act === "element" ? .55 : act === "ultimate" ? .9 : Math.max(.3, +run.me.stats.rec || .3));
   run.inflight = true; run.dirty = false; run.sent = now;
   const say = run.pvp ? run.pvp.say : null; if (run.pvp) run.pvp.say = null;
   const sx = +run.px.toFixed(3);                                // Update 28.4: where we were when this message left (the reply is checked against this, not where we are now)
@@ -11557,7 +11560,7 @@ function fightDo(kind) {
     ufxUltimate(0, run.me.hero, run.me.el, (run.hitAt - now) / 1000);
   } else {
     if (run.stm[0] < F_COST) { fightWhy("attack", "Attack needs " + F_COST + " stamina"); return; }
-    run.stm[0] -= F_COST; run.cd = +run.me.stats.rec || 0.3; run.lg[0] = 0.3; run.hitAt = now + (run.pvp ? 300 : 200);
+    run.stm[0] -= F_COST; run.cd = run.pvp ? Math.max(.3, +run.me.stats.rec || .3) + .03 : +run.me.stats.rec || 0.3; run.lg[0] = 0.3; run.hitAt = now + (run.pvp ? 300 : 200);
     fightAnim(run, 0, run.n[0]++ % 2 ? "attack2" : "attack", { max: 0.6 }); if (run.pvp) swingHold(run, 0, 0.3); else run.hitAt = now + swingTouch(run, 0);   /* 29.1: sound, number and health bar at the moment this weapon touches */ fightSfx("swing", "whoosh", run.me.el); voxSay(run.me, 0, "attack");
     ufxAttack(0, run.me.hero, (run.hitAt - now) / 1000);
   }
@@ -14734,7 +14737,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241610";
+const TYD_BUILD = "202612241620";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
