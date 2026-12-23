@@ -2041,6 +2041,22 @@ html.inarena body > .wrap *, html.inarena body > #topnav * { animation-play-stat
 /* 28.2: fighter sayings float up and fade like the rest of the combat text, a little higher so they never sit on the damage numbers */
 @keyframes ap28s { 0% { transform: translate(-50%, 6px) scale(.7); opacity: 0; } 12% { transform: translate(-50%, -8px) scale(1.04); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -70px) scale(.97); opacity: 0; } }
 
+/* Keep the opening call above the eyes when the first step or cast begins. */
+.arena #acount.show.word {
+  top: max(28%, calc(var(--hudb, 96px) + min(6vh, 80px))) !important;
+  font-size: clamp(38px, min(11vw, 8.4vh), 122px) !important;
+  animation: fightOpen .56s ease-out both;
+}
+@keyframes fightOpen {
+  0% { opacity: 0; transform: translateY(-50%) scale(1.15); }
+  17%, 59% { opacity: 1; transform: translateY(-50%) scale(1); }
+  100% { opacity: 0; transform: translateY(-66%) scale(.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena #acount.show.word { animation-name: fightOpenFade; }
+  @keyframes fightOpenFade { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
+}
+
   /* ===== Update 28.4: no TikTok on the site, the Owner Panel ===== */
   #melink, #melinknote, #melinkbtn, .melinksm, #mealink, #frelink, #ldclaim, #vbadge, .vbadge, #atkwrap, [data-go="relink"], [data-go="link"] { display: none !important; }
   .owntabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -4123,9 +4139,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241600'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241600'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241600'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241601'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241601'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241601'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4140,9 +4156,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241600'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241600'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241600'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241601'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241601'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241601'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -8078,7 +8094,10 @@ const H3D = (() => {
   // how a held weapon is angled: steady, plus a swing while attacking
   function wepTilt(a, w) {
     const nm = a.name, k = a.clip ? Math.min(1, a.tEnd != null ? Math.max(0, (a.t - a.tBeg) / Math.max(1e-3, a.tEnd - a.tBeg)) : a.t / a.clip.dur) : 0, sw = (nm === "attack" || nm === "attack2") ? Math.sin(Math.PI * Math.min(1, k * 1.4)) : nm === "ultimate" ? Math.sin(Math.PI * 2 * k) * .9 : nm === "hit" ? -Math.sin(Math.PI * k) * .25 : 0;
-    let tl = (w.tilt + w.swing * sw) * Math.PI / 180; if (nm === "ko") tl += (koTilt(a, w) - w.tilt * Math.PI / 180) * sm01(k * 1.6);
+    // Lower the Sovereign’s waiting guard so the fork clears his crown and sight line.
+    const ready = a.A.id === "poseidon-sovereign-of-the-endless-sea" && !(a.show && !a.show.fight) &&
+      !a.cast && !a.own && /^(idle|rest|walk|block)$/.test(nm) && (typeof ARENA !== "undefined" && ARENA && !ARENA.over && ARENA.act && ARENA.act.includes(a));
+    let tl = ((ready ? (nm === "block" ? 52 : 45) : w.tilt) + w.swing * sw) * Math.PI / 180; if (nm === "ko") tl += (koTilt(a, w) - w.tilt * Math.PI / 180) * sm01(k * 1.6);
     if (a.cast && a.cast.tilt != null && (a.cast.bothTilt || a.cast.arms[0].side === -w.side)) { const cw = castPhase(a.cast), q = [a.cast.tilt[0], a.cast.tilt[1], a.cast.tilt[2]], tq = q[cw[1]] + (q[Math.min(2, cw[1] + 1)] - q[cw[1]]) * cw[2]; tl += (tq * Math.PI / 180 - tl) * cw[0]; }
     return a.motion3 ? a.motion3.tilt(w, tl) : tl;
   }
@@ -8350,16 +8369,16 @@ const H3D = (() => {
       const water=kind==="swept"||kind==="slip", spirit=kind==="haunt"||kind==="ink"||kind==="poison";
       const hi=water?0xadffff:kind==="poison"?0xabff88:spirit?0xefbdff:kind==="tangle"?0x95ef85:0xffcf88;
       const lo=water?0x1381ff:kind==="poison"?0x39a240:spirit?0x7520f5:kind==="tangle"?0x238844:0x8f4d34;
-      for(let i=0;i<(water?3:2);i++){
+      for(let i=0;i<2;i++){
         let X,Y;
         for(let j=0;j<=26;j++){
           const f=j/26, a=(water?5:3)*t+i*2.76+f*(spirit?4.4:6.6),r=.29+.035*sin(4*a+t*2);
-          const y=((water?.08+i*.17:spirit?.49+.20*i:.28+i*.23)+.084*sin(2*a-t*2)+.13*(f-.5))*(1-.64*low);
-          const L=ring(a,r,y),R=ring(a,r+.018,y+(spirit?.13*f:water?.081+.040*cos(4*a):.051));
+          const y=((water?.105+i*.155:spirit?.49+.20*i:.28+i*.23)+(water?.046:.084)*sin(2*a-t*2)+(water?.072:.13)*(f-.5))*(1-.64*low);
+          const L=ring(a,r,y),R=ring(a,r+.018,y+(spirit?.13*f:water?.044+.024*cos(4*a):.051));
           if(j){
-            const o=spirit?f:.86;
+            const o=spirit?f:water?.69:.86;
             band(X,L,Y,R,lo,hi,o,.62*o);
-            line(Y,R,water?.009:.005,0xffffff,.84*o);
+            line(Y,R,water?.006:.005,0xffffff,.84*o);
           }
           X=L;Y=R;
         }
@@ -8766,7 +8785,9 @@ const H3D = (() => {
         if (!w.gone) drawWeapon(w, a.size*(shell ? shell.scale : 1), P, d, z);
       }
     }
-    for (const th of v.thrown || []) { gpu(th.w.W); gl.uniform1f(gl.getUniformLocation(prog, "uFlash"), th.flash || 0); gl.uniform3fv(gl.getUniformLocation(prog, "uTint"), [1, 1, 1]); const d = nrm3(th.d), z = nrm3(crs3(d, [0, 0, 1])); drawWeapon(th.w, th.size, th.p, d, z); }
+    for (const th of v.thrown || []) { gpu(th.w.W); gl.uniform1f(gl.getUniformLocation(prog, "uFlash"), th.flash || 0); gl.uniform3fv(gl.getUniformLocation(prog, "uTint"), [1, 1, 1]); const d = nrm3(th.d), z = nrm3(crs3(d, [0, 0, 1])); const to = th.catchAt && th.w.at;
+      const p = to ? th.p.map((x,j) => x + th.catchAt * (to[j]-x)) : th.p;
+      drawWeapon(th.w, th.size, p, d, z); }
     if (v.el && v.el.length) drawEls(v);
     if (v.hitStates && v.badStatusGL!==gl) for (const a of v.actors) {
       const state = statusFor(v,a);
@@ -8852,6 +8873,11 @@ const H3D = (() => {
   const EL_HUE = { storm: [.55, .25, 1], tide: [.25, .85, .95], steel: [1, .75, .35], shell: [1, .7, .85], claw: [1, .2, .15], spirit: [.3, 1, .6], magma: [1, .42, .05], frost: [.6, .9, 1] };
   function drawEls(v) {
     for (const f of v.el) { if (!elReady(f.el)) continue; const P = EL_P[f.el], ar = EL_ART[f.el], m = ar[1], hw = f.w / 2 * m, hh = f.w * ar[0] / 2 * m, ca = Math.cos(f.ang || 0), sa = Math.sin(f.ang || 0);
+      // Wind-up particles follow this frame’s attachment, including depth. Flight is independent.
+      if (f.bind) {
+        const p = f.bind();
+        if (p) { f.x=p.x; f.y=p.y; f.z=p.z; }
+      }
       gl.useProgram(P.p); gl.disable(gl.DEPTH_TEST); gl.uniformMatrix4fv(P.u.uVP, false, v._vp); gl.uniform4f(P.u.uC, f.x, f.y, f.z == null ? .3 : f.z, 1); gl.uniform4f(P.u.uX, hw * f.dir * ca * (f.sx || 1), hh * ca * (f.sy || 1), -hh * sa * f.dir, hw * sa);
       gl.uniform1f(P.u.uTm, f.t % 60); gl.uniform1f(P.u.uG, f.grow == null ? 1 : f.grow); gl.uniform1f(P.u.uD, f.gone || 0); gl.uniform1f(P.u.uS, f.seed || 0); gl.uniform1f(P.u.uR, .16 + .07 * (f.rar || 0)); gl.uniform1f(P.u.uM, m); gl.uniform3fv(P.u.uHue, EL_HUE[f.el]);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, EL_TEX[f.el].tex); gl.uniform1i(P.u.uT, 0); gl.bindBuffer(gl.ARRAY_BUFFER, sprog.quad); gl.enableVertexAttribArray(P.a); gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(P.a); }
@@ -9706,6 +9732,125 @@ function electricCrack(c,x,y,seed,p){
 }
 const elements=Object.freeze(['storm','tide','steel','shell','claw','spirit','magma','frost']);
 const rarities=Object.freeze(['common','uncommon','rare','epic','legendary','mythic']);
+// A champion's silhouette travels with the cast. The short Element wake uses
+// the same material as the Ultimate, on a different path and at a smaller scale.
+// [motif, accents, sweep, tint]. Positive sweep opens upward, negative folds in.
+const crests={
+ "winston":["plume",2,12,"#ffe487"],
+ "bruce":["fang",3,-10,"#ff937a"],
+ "pailback-percy":["orbit",3,8,"#ffc976"],
+ "nellie-knots":["braid",2,13,"#ffdd9f"],
+ "flipfin-flo":["fin",3,15,"#8bfaff"],
+ "pudge-puff":["orbit",6,-11,"#ffd4c2"],
+ "barnacle-bud":["hook",2,22,"#eda478"],
+ "mara-mopwater":["plume",4,-18,"#a4edff"],
+ "wobble-wally":["fin",2,-24,"#a2deff"],
+ "skillet-sid":["orbit",4,-16,"#ffbf5e"],
+ "bosun-winston":["braid",2,-13,"#ffbd6a"],
+ "quartermaster-bruce":["fang",5,-16,"#ffac87"],
+ "mossback-marn":["orbit",4,18,"#abffb8"],
+ "serrin-skiff":["lance",1,6,"#d4ffff"],
+ "coralie-drift":["fin",4,26,"#ffc2c4"],
+ "rivet-rocco":["lance",2,9,"#ffaf77"],
+ "hester-hull":["hook",2,-17,"#ffcf98"],
+ "vero-kelp":["braid",3,24,"#86ffbd"],
+ "crackle-kip":["fang",2,9,"#ff9b65"],
+ "tilda-fuse":["lance",1,-13,"#ffc968"],
+ "captain-winston":["plume",3,19,"#d7fcff"],
+ "ironjaw-bruce":["fang",4,15,"#afdfff"],
+ "poseidon-warden-of-the-reef":["lance",3,16,"#90fff5"],
+ "dame-nacre":["orbit",5,17,"#fff1db"],
+ "halden-spout":["hook",1,27,"#9ae8ff"],
+ "sabine-sounding":["lance",1,18,"#ffb166"],
+ "velra-volt":["lance",3,-11,"#adfffb"],
+ "raska-frostfin":["fin",3,29,"#c4f7ff"],
+ "captain-bracknell":["orbit",8,-20,"#ffd987"],
+ "riff-razorbill":["fang",6,-12,"#e2ebff"],
+ "winston-the-storm-gull":["plume",4,-24,"#99ceff"],
+ "bruce-the-trenchbreaker":["fang",4,-28,"#90d7ff"],
+ "gravespar":["hook",3,16,"#a1fce5"],
+ "maela-moontide":["orbit",2,-23,"#cedfff"],
+ "vorruk-blackvent":["lance",4,-20,"#ff8946"],
+ "silka-inkveil":["braid",4,-18,"#edb9ff"],
+ "rimeclasp":["lance",5,23,"#b2edff"],
+ "kessa-gravewake":["hook",2,25,"#c59dff"],
+ "orival-nightwing":["plume",3,-30,"#abbbff"],
+ "vesper-bell":["orbit",6,14,"#cca2ff"],
+ "winston-admiral-of-the-dawn":["plume",5,20,"#ffd170"],
+ "bruce-the-gilded-maw":["fang",6,21,"#ffd36c"],
+ "poseidon-king-of-the-seven-seas":["lance",3,-24,"#ffbd52"],
+ "triton-herald-of-the-deep":["braid",3,14,"#ffe1b7"],
+ "amphitrite-empress-of-pearls":["orbit",7,22,"#ffd5ec"],
+ "oceanus-the-world-current":["hook",3,-25,"#a3faff"],
+ "kraken-the-fleetbreaker":["braid",4,30,"#ffa1b9"],
+ "leviathan-the-living-horizon":["fang",7,-18,"#ff8b5c"],
+ "solvyr-the-sunbreaker":["orbit",5,-26,"#ffce63"],
+ "avarra-heart-of-the-caldera":["hook",3,25,"#ffb54e"],
+ "winston-god-of-the-four-winds":["plume",4,29,"#c3f4ff"],
+ "bruce-god-of-the-abyss":["fang",5,29,"#ffcb75"],
+ "poseidon-sovereign-of-the-endless-sea":["lance",3,27,"#ffdf86"]
+};
+function crest(c,profile,phase,t,p,low) {
+ const [form,count,bow,tint]=profile;
+ const wind=phase==="charge", small=phase==="element", step=low&&count>4?2:1;
+ const pulse=Math.sin(9*t), angle=t*2.7*Math.sign(bow), span=Math.abs(bow);
+ c.save();
+ c.globalAlpha*=wind?.34+.52*p:small?.64:.81;
+ c.lineJoin="round"; c.lineCap="round";
+ const ink=ocMix(c.createLinearGradient(-66,0,30,0),tint+"00",tint+"cf","#f8ffff",tint);
+ c.fillStyle=ink; c.strokeStyle=ink; c.lineWidth=small?2.3:1.55;
+ if(wind) { c.rotate(angle*.65);c.scale(.34+.24*p,.34+.24*p); }
+ if(form==="fang"){
+   // Opposing serrated jaws close around the light, clear of the target.
+   for(const d of [-1,1]) {
+     c.save(); c.scale(1,d); c.translate(-9,(wind?19-11*p:12+5*pulse)+span*.22);
+     c.beginPath(); c.moveTo(-60,-4); c.quadraticCurveTo(-19,span*.82,36,-3);
+     for(let j=0;j<count;j++){
+       const u=j/count,x=35-80*u,y=span*.38*Math.sin(u*3.14);
+       c.lineTo(x,y);c.lineTo(x-21/count,y-(j===0?14:7)-(bow>0?4*u:4-4*u));c.lineTo(x-50/count,y+.6);
+     }
+     c.closePath();c.fill();c.restore();
+   }
+ } else if(form==="orbit"){
+   c.rotate(angle*.25);
+   c.beginPath(); c.ellipse(-7,0,19+span*.49,14+span*.65,-angle*.35,angle,angle+4.7); c.stroke();
+   for(let i=0;i<count;i+=step){
+     const a=angle+i*6.283/count;
+     ocOval(c,-7+(17+span*.65)*Math.cos(a),(22+span*.5)*Math.sin(a),3.4,2.3,i%2?tint:"#fff",a);
+   }
+ } else {
+   for(let j=0;j<count;j+=step){
+     const u=count===1?0:j/(count-1)*2-1, h=u*(span+2*pulse), x=28-9*Math.abs(u);
+     c.beginPath();
+     if(form==="lance"){
+       const y=h*.49;
+       c.moveTo(-59,h*.72);c.quadraticCurveTo(-3,y+bow*.32*Math.cos(7*t),x-10,y);
+       c.lineTo(x-14,y-3.5);c.lineTo(x+2,y);c.lineTo(x-14,y+3.5);c.lineTo(x-10,y);
+       c.quadraticCurveTo(-4,y+bow*.32*Math.cos(7*t)+4,-59,h*.72);c.fill();
+     } else if(form==="plume"||form==="fin"){
+       const dy=form==="fin"?14:6, q=bow*(.7+.15*pulse);
+       c.moveTo(18,3*u);c.quadraticCurveTo(-18,h-q,-58+13*u,h-u*q);
+       c.quadraticCurveTo(-17,h-q+dy,18,3*u);c.fill();
+     } else if(form==="braid"){
+       const a=angle*3+j*6.283/count;
+       for(let i=0;i<=16;i++){
+         const k=i/16, y=Math.sin(a+k*7)*bow*(1-k*.72);
+         if(i)c.lineTo(k*83-62,y);else c.moveTo(-62,y);
+       }
+       c.stroke();
+     } else {
+       c.moveTo(-61,h); c.bezierCurveTo(-11,h-bow,31,h+bow,18,h*.5);
+       c.quadraticCurveTo(12,h*.2,4,h*.36); c.stroke();
+     }
+   }
+ }
+ c.restore();
+}
+function wake(c,hero,at,d,r,t,low){
+ const profile=crests[hero]; if(!profile)return;
+ c.save();c.translate(at[0],at[1]);c.scale(d*r/42,r/42);
+ crest(c,profile,"element",t,1,low);c.restore();
+}
 const renderers={storm:drawStorm,tide:drawTide,steel:drawSteel,shell:drawShell,claw:drawClaw,spirit:drawSpirit,magma:drawMagma,frost:drawFrost};
 const scale=[.67,.77,.87,.98,1.10,1.25];
 function draw(ctx,o){
@@ -9723,8 +9868,9 @@ function draw(ctx,o){
   ctx.translate(loc.x,loc.y);let s=o.heroHeight/100*scale[tier]*(block?.52:1);ctx.scale(s*(o.facing===-1?-1:1),s);
   ctx.globalAlpha*=((phase==='hit'||phase==='fade')?Math.min(1,(1-f.p)*2.5):phase==='charge'?.32+.68*p:1)*(block?.72:1);
   render(ctx,f);
+  if (crests[o.hero] && (phase==="flight" || phase==="charge")) crest(ctx,crests[o.hero],phase,t,p,f.low);
   if(o.poseidonMythic&&tier===5&&element!=='storm'&&phase==='hit'&&!block&&p<.72){
-    ctx.save();ctx.globalAlpha*=.84;drawStorm(ctx,{...f,p:p/.72});ctx.restore();
+    ctx.save();ctx.globalAlpha*=.55;drawStorm(ctx,{...f,p:p/.72});ctx.restore();
   }
  }finally{ctx.restore();}
  return true;
@@ -9738,7 +9884,7 @@ function previewState(o,time){
  if(d<2.45)return {...o,phase:'hit',p:(d-hit)/1.35,t:d};
  return null;
 }
-return Object.freeze({elements,rarities,draw,previewState});
+return Object.freeze({elements,rarities,draw,previewState,wake});
 });
 
 (function () {
@@ -10156,7 +10302,7 @@ function fxReadout(run,i,side,root,now,stop,W,H,floor) {
   if(side.word!==word || side.W!==W || side.H!==H || n.firstChild.data!==word) {
     side.W=W;side.H=H;side.word=word;
     n.firstChild.data=word;n.style.color=FX_TONES[key]||"#ffe882";
-    n.style.fontSize=Math.min(24,Math.max(14,Math.min(W*.038,H*.032)))+"px";
+    n.style.fontSize=Math.min(Math.max(24,Math.min(32,H*.022)),Math.max(14,Math.min(W*.038,H*.032)))+"px";
     side.w=n.offsetWidth;side.h=n.offsetHeight;
     side.scaleNow=Math.min(1,(W*.44-12)/Math.max(1,side.w));
     side.half=side.w*side.scaleNow*.5;
@@ -10403,7 +10549,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241600";
+const HERO_PIC_V = "202612241601";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14584,7 +14730,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241600";
+const TYD_BUILD = "202612241601";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -17016,8 +17162,115 @@ const HERO_CAST = {
 };
 const EL_THROW = new Set(["sabine-sounding", "triton-herald-of-the-deep", "poseidon-warden-of-the-reef", "poseidon-king-of-the-seven-seas", "poseidon-sovereign-of-the-endless-sea"]);
 const EL_BLADE = new Set(["captain-winston", "coralie-drift", "captain-bracknell", "winston-admiral-of-the-dawn"]);   // the shot leaves the weapon's tip, and the weapon stays in the hand
-function castFor(hero, el, rel) {
-  const c = HERO_CAST[hero] || [{ storm: "flick", tide: "scoop", steel: "disc", shell: "palm", claw: "rake", spirit: "unfurl", magma: "heave", frost: "lance" }[el] || "palm", "R", {}], K = CAST_K[c[0]], m = c[2], s = c[1] === "L" ? 1 : -1;   // (+1 = left arm)
+/* Individual casting silhouettes in the combat rig. Each pair is the loaded
+   hand and its follow-through, in arm lengths [forward, up, outward].
+   The last pair belongs to the Ultimate. The shared release key still sets
+   the exact aim, palm, weapon axis and clearance from a close opponent. */
+const CAST_ACCENTS = {
+  "winston": [[-.19,.72,.34],[.74,-.29,.13],[-.29,-.69,.36],[.41,.78,.13]],
+  "bruce": [[-.15,-.39,.21],[.78,-.17,.02],[.16,.84,.32],[.59,-.69,.15]],
+  "pailback-percy": [[.16,-.53,.24],[.79,-.23,-.04],[.28,.41,.65],[.67,-.44,.27]],
+  "nellie-knots": [[.43,-.21,-.54],[.42,.18,.79],[-.17,.23,.4],[.76,.18,.08]],
+  "flipfin-flo": [[.02,.79,.43],[.75,-.31,.18],[.12,.87,.36],[.72,-.16,.24]],
+  "pudge-puff": [[.19,-.49,.22],[.73,.17,.27],[-.08,-.54,.27],[.73,.14,.12]],
+  "barnacle-bud": [[-.02,-.33,.35],[.78,-.21,.05],[.12,.76,.14],[.68,-.5,-.12]],
+  "mara-mopwater": [[.42,-.32,-.51],[.57,-.14,.65],[-.17,-.32,.34],[.61,-.22,-.28]],
+  "wobble-wally": [[.18,-.55,.12],[.72,.29,.15],[-.17,.32,.82],[.76,-.18,-.16]],
+  "skillet-sid": [[-.15,.39,.39],[.63,-.41,-.17],[.19,.77,.22],[.64,-.48,-.06]],
+  "bosun-winston": [[-.17,.59,.41],[.7,.07,.28],[.14,.66,.25],[.78,-.12,-.04]],
+  "quartermaster-bruce": [[-.19,-.29,.25],[.81,.16,-.09],[-.18,-.74,.23],[.58,.64,-.17]],
+  "mossback-marn": [[.11,-.59,.23],[.81,-.2,.14],[.32,.19,.07],[.73,-.13,-.16]],
+  "serrin-skiff": [[-.21,.15,.34],[.81,-.12,.08],[-.32,.21,.37],[.82,.1,-.09]],
+  "coralie-drift": [[.08,.56,.44],[.74,-.31,.14],[.35,.73,.08],[.46,-.26,.65]],
+  "rivet-rocco": [[-.21,.6,.33],[.58,-.48,-.22],[.17,.62,.47],[.42,-.38,.72]],
+  "hester-hull": [[.17,-.46,.38],[.72,-.26,.18],[.14,.68,.28],[.64,-.5,.02]],
+  "vero-kelp": [[.32,-.26,-.39],[.69,.42,.27],[.13,-.36,.37],[.59,-.07,-.26]],
+  "crackle-kip": [[-.09,-.33,.34],[.74,.1,-.17],[.14,.78,.5],[.58,-.6,.27]],
+  "tilda-fuse": [[.23,-.34,.31],[.71,.23,-.03],[.62,.05,-.12],[.57,.55,-.07]],
+  "captain-winston": [[.11,.51,.47],[.72,-.16,.12],[.44,.69,.24],[.56,-.3,.46]],
+  "ironjaw-bruce": [[.35,-.32,-.48],[.55,-.21,.67],[.08,-.77,.26],[.31,.86,.08]],
+  "poseidon-warden-of-the-reef": [[-.24,.42,.33],[.63,-.41,-.14],[.17,.83,.2],[.79,-.12,.11]],
+  "dame-nacre": [[.16,-.38,.29],[.74,.21,.12],[.36,.02,-.04],[.76,.11,-.13]],
+  "halden-spout": [[-.17,-.87,.31],[.56,.64,.09],[.03,.76,.12],[.6,-.5,-.15]],
+  "sabine-sounding": [[-.38,.21,.28],[.55,-.61,-.39],[-.49,.21,.28],[.71,-.24,-.2]],
+  "velra-volt": [[-.26,-.09,.37],[.76,.18,-.17],[-.17,.03,.41],[.78,-.19,.05]],
+  "raska-frostfin": [[-.08,.22,.51],[.75,-.2,-.1],[.21,.78,.1],[.69,-.36,-.13]],
+  "captain-bracknell": [[-.09,.36,.47],[.73,-.21,-.05],[.29,.76,.14],[.69,-.28,-.24]],
+  "riff-razorbill": [[.3,.02,-.57],[.42,-.08,.78],[.42,.37,.45],[.62,-.32,.48]],
+  "winston-the-storm-gull": [[.06,.74,.36],[.75,-.29,.15],[-.16,.61,.62],[.72,-.31,.32]],
+  "bruce-the-trenchbreaker": [[-.23,-.42,.17],[.78,-.27,-.12],[.02,.75,.51],[.54,-.73,.11]],
+  "gravespar": [[.27,-.3,-.49],[.62,.39,.27],[.39,.54,.27],[.65,-.45,.1]],
+  "maela-moontide": [[-.27,-.74,.36],[.56,.64,.25],[-.23,.61,.46],[.72,-.41,.18]],
+  "vorruk-blackvent": [[.01,-.54,.31],[.76,.18,.16],[-.39,.52,.39],[.63,-.48,-.27]],
+  "silka-inkveil": [[.36,.06,-.56],[.37,.28,.72],[-.09,-.37,.32],[.76,.23,.17]],
+  "rimeclasp": [[.07,.73,.42],[.65,-.49,-.19],[.34,.66,.28],[.45,-.55,.56]],
+  "kessa-gravewake": [[-.12,-.25,.37],[.76,.16,.03],[-.09,.27,.36],[.8,.23,-.13]],
+  "orival-nightwing": [[-.38,-.7,.31],[.65,.43,.31],[-.23,.42,.73],[.74,.09,-.17]],
+  "vesper-bell": [[.26,-.39,.13],[.72,.24,.23],[.23,.86,.23],[.68,.24,.2]],
+  "winston-admiral-of-the-dawn": [[-.18,.43,.45],[.73,.1,.06],[.61,.6,.17],[.45,-.48,.44]],
+  "bruce-the-gilded-maw": [[-.24,.37,.33],[.6,-.49,-.22],[.29,.79,.31],[.61,-.62,.22]],
+  "poseidon-king-of-the-seven-seas": [[-.36,.39,.36],[.54,-.65,-.15],[.13,.86,.12],[.72,-.42,-.08]],
+  "triton-herald-of-the-deep": [[-.28,.23,.45],[.58,-.5,-.23],[-.38,.43,.32],[.74,-.27,.02]],
+  "amphitrite-empress-of-pearls": [[.38,-.08,-.43],[.62,.42,.15],[-.06,.86,.3],[.74,-.25,.14]],
+  "oceanus-the-world-current": [[-.23,-.83,.4],[.58,.58,.36],[-.39,.37,.58],[.69,-.54,.14]],
+  "kraken-the-fleetbreaker": [[-.24,.27,.41],[.61,-.46,-.24],[-.36,.14,.81],[.73,-.23,-.12]],
+  "leviathan-the-living-horizon": [[-.21,.64,.43],[.63,-.5,-.22],[.12,.47,.64],[.46,-.41,.7]],
+  "solvyr-the-sunbreaker": [[-.07,-.48,.35],[.74,.24,.12],[-.15,-.79,.21],[.34,.8,.15]],
+  "avarra-heart-of-the-caldera": [[.05,-.56,.25],[.72,.35,-.05],[-.31,.41,.55],[.59,-.59,-.18]],
+  "winston-god-of-the-four-winds": [[-.18,.39,.71],[.71,-.21,.21],[-.24,.33,.84],[.49,-.56,.48]],
+  "bruce-god-of-the-abyss": [[-.18,-.46,.32],[.78,-.24,.08],[.13,.7,.48],[.62,-.53,.24]],
+  "poseidon-sovereign-of-the-endless-sea": [[-.43,.28,.32],[.49,-.64,-.27],[.03,.87,.28],[.78,-.16,.04]]
+};
+function castAccent(hero, move, ultimate) {
+  const cue = CAST_ACCENTS[hero], d = move.def;
+  if (!cue) return d;
+  const hit = d.hit == null ? 1 : d.hit, peak = cue[ultimate ? 2 : 0], follow = cue[ultimate ? 3 : 1];
+  const weapon = WEAPON_GRIP[hero];
+  const carries = weapon && (weapon.hand === "both" || weapon.hand === (move.side > 0 ? "left" : "right"));
+  const keys = d.keys.map((k, j) => {
+    if (j === hit) return k;
+    const wind = j < hit, gather = j < hit - 1, settle = j > hit + 1;
+    // Coil the shoulders over a bent rear leg, drive through the original
+    // contact pose, then carry the arms past it before the return to guard.
+    const p = { ...k };
+    if (weapon) {
+      // A pole, shield or long blade needs its full wind-up to turn on time.
+      // Keep its shoulder path intact, and lead the eye with the free hand.
+      if (wind) {
+        if (!carries && !gather) p.A = peak;
+        if (hero === "barnacle-bud" && !ultimate) p.O = [.34,.12,.02]; // lift the anchor flukes clear of the sand
+        if (carries && !d.two && weapon.hand !== "both" && k.O) {
+          p.O = [k.O[0] * .83, k.O[1] + .15 * peak[1], k.O[2] + .16 * peak[2]];
+        }
+        p.hd = [(k.hd?.[0] || 0) - peak[1] * (gather ? 4 : 9), 0, 0];
+      } else if (!settle) {
+        p.A = follow;
+      } else {
+        p.hd = [4,0,0];
+      }
+    } else if (gather) {
+      p.low = (k.low || 0) + .037;
+      p.a = (k.a || 0) - .022;
+      p.s = [k.s[0]+4, k.s[1], k.s[2]];
+    } else if (settle) {
+      p.s = [k.s[0]-3, k.s[1]*.72, k.s[2]];
+      p.a = (k.a || 0)*.65;
+    } else {
+      const hand = wind ? peak : follow;
+      p.A = hand;
+      if (d.both && k.O) p.O = hand;
+      const pitch = wind ? (hand[1] > .2 ? -4 : 5) : (hand[1] > .12 ? -4 : 3);
+      p.s = [k.s[0]+pitch, k.s[1], k.s[2]];
+      p.low = Math.max(0, (k.low || 0) + pitch * .004);
+      p.a = (k.a || 0) - (wind ? .02 : .014);
+    }
+    return p;
+  });
+  return { ...d, keys };
+}
+
+function castFor(hero, el, rel, recipe) {
+  const c = recipe || HERO_CAST[hero] || [{ storm: "flick", tide: "scoop", steel: "disc", shell: "palm", claw: "rake", spirit: "unfurl", magma: "heave", frost: "lance" }[el] || "palm", "R", {}], K = CAST_K[c[0]], m = c[2], s = c[1] === "L" ? 1 : -1;   // (+1 = left arm)
   let k = m.k0 ? CAST_O[m.k0] : K.k; if (m.up) k = [[[-.1, .95, .3], [.25, .95, -.1], [.9, .4, 0]], k[1], k[2]];
   if (m.k0) k = [k[0], K.k[1], K.k[2]];
   const arms = [{ side: s, k }]; if (m.o) arms.push({ side: -s, k: CAST_O[m.o] });
@@ -17093,14 +17346,22 @@ function epSpr(kind, col) {
   else if (kind === "blade") { const q = g.createLinearGradient(4, 0, 44, 0); q.addColorStop(0, "#fff"); q.addColorStop(1, "#8d9ab0"); g.fillStyle = q; g.beginPath(); g.moveTo(4, m); g.quadraticCurveTo(24, m - 13, 45, m - 3); g.quadraticCurveTo(26, m - 1, 4, m); g.fill(); }
   return EP.spr[k] = c;
 }
-function elPt(run, x, y) {                                       // a point of the stage -> the effects layer's pixels
-  if (run.v && run.v._vp) { const p = H3D.project(run.v, x, y, 0); if (p) { const c = run.v.canvas; return [p.x + c.offsetLeft, p.y + c.offsetTop]; } }
+function elPt(run, x, y, depth = 0) {                                       // a point of the stage -> the effects layer's pixels
+  if (run.v && run.v._vp) { const p = H3D.project(run.v, x, y, depth); if (p) { const c = run.v.canvas; return [p.x + c.offsetLeft, p.y + c.offsetTop]; } }
   const e = ufxEnv(); return [e.sx(x), e.gy - y * e.u];
 }
 function epAdd(run, o) { if (EP.list.length >= (EP.low ? 110 : 230)) return; o.t = 0; o.rot = o.rot || 0; EP.list.push(o); if (!EP.on) epStart(); }
 function epStart() { EP.on = true; EP.t = fxNow(); ufxCanvas(); ufxAdd(1e6, epDraw); EP.f = UFX.list[UFX.list.length - 1]; }
 function epDraw(c, k, e) {
   const run = ARENA, now = fxNow(); let dt = Math.min(.05, Math.max(0, (now - EP.t) / 1000)); EP.t = now; if (!run) return; const o = elPt(run, 0, 0), u1 = elPt(run, 1, 0), v1 = elPt(run, 0, 1), ux = u1[0] - o[0], uy = o[1] - v1[1];
+  // A single moving accent per live projectile. Never trail a hidden or returned weapon.
+  if (run.v?.el && typeof TYUltimateFX !== "undefined" && TYUltimateFX.wake) {
+    for (const bolt of run.v.el) if (bolt.hero) {
+      const pt=elPt(run,bolt.x,bolt.y,bolt.z ?? .3);
+      const radius=Math.min(uy*bolt.w*.38,Math.abs(bolt.x-elX(run,0))*ux*.6,Math.abs(bolt.x-elX(run,1))*ux*.6);
+      if (radius>3) TYUltimateFX.wake(c,bolt.hero,pt,bolt.dir,radius,bolt.age,EP.low);
+    }
+  }
   for (const d of EL_DRAWS) if (d.t >= 0) { c.save(); try { d.f(c, d.t / d.dur, (x, y) => [o[0] + x * ux, o[1] - y * uy], uy, d.t); } catch (x) {} c.restore(); } for (const d of EL_DRAWS) d.t += dt; for (let i = EL_DRAWS.length - 1; i >= 0; i--) if (EL_DRAWS[i].t > EL_DRAWS[i].dur) EL_DRAWS.splice(i, 1);
   const L = EP.list; let n = 0; for (const p of L) { p.t += dt; if (p.t >= p.life) continue; if (p.t < 0) { L[n++] = p; continue; }
     p.vy -= (p.g || 0) * dt; const dr = p.drag ? Math.exp(-p.drag * dt) : 1; p.vx *= dr; p.vy *= dr; if (p.sway) p.x += Math.sin(p.t * 9 + p.sway * 6) * .25 * dt; if (p.to) { const h = p.to(); if (h) { const q = Math.min(1, dt * p.pull); p.x += (h.x - p.x) * q; p.y += (h.y - p.y) * q; } }
@@ -17192,7 +17453,7 @@ function elRibbon(run, H, Z, k, col) { elDraw(.034, (c, q, P, u) => { const h = 
 let EL_SEQ = 0;
 function elSide(run, i) { return i ? run.opp : run.me; }
 function elX(run, i) { return i ? run.exs : run.px; }
-function elHand(run, C, up = 0) { const a = run.act[C.i]; if (run.v && a && a.A) { if (C.blade && a.attach) { const w = a.attach.find(q => q.bone && (q.side === 1) === (C.cast.side < 0)) || a.attach[0]; if (w && w.tipAt) return { x: w.tipAt[0], y: w.tipAt[1] }; } const h = H3D.handAt(a, C.cast.side); if (h) return h; } const Z = F_SIZE * (run.psize || 1); return { x: elX(run, C.i) + run.face[C.i] * .3 * Z, y: .55 * Z + up }; }
+function elHand(run, C, up = 0) { const a = run.act[C.i]; if (run.v && a && a.A) { if (C.blade && a.attach) { const w = a.attach.find(q => q.bone && (q.side === 1) === (C.cast.side < 0)) || a.attach[0]; if (w && w.tipAt) return { x: w.tipAt[0], y: w.tipAt[1], z: w.tipAt[2] }; }   const h = H3D.handAt(a, C.cast.side); if (h) return h; } const Z = F_SIZE * (run.psize || 1); return { x: elX(run, C.i) + run.face[C.i] * .3 * Z, y: .55 * Z + up }; }
 function elStart(run, i, rel, id) {
   const s = elSide(run, i), now = fightNow(run), cast = castFor(s.hero, s.el, rel), a = run.act[i];
   const C = { i, id: id == null ? null : id, key: run.id + ":" + (run.elRun = run.elRun || Math.random().toString(36).slice(2, 7)) + ":" + (++EL_SEQ), el: s.el, hero: s.hero, rar: Math.max(0, H_RAR.indexOf(s.rarity)), t0: now, rel, st: "wind", cast, thr: EL_THROW.has(s.hero), blade: EL_BLADE.has(s.hero), seed: Math.random() * 40 };
@@ -17208,7 +17469,9 @@ function elRelease(run, C, dir) {
   if (C.st !== "wind") return; C.st = "fly"; C.dir = dir || run.face[C.i] || 1; C.rt = fightNow(run); const h = elHand(run, C), Z = F_SIZE * (run.psize || 1); C.Z = Z; C.y = Math.max(.3 * Z, Math.min(.95 * Z, h.y)); C.w = EL_SIZE[C.el] * .62 * Z * (1 + .035 * C.rar);
   const o = 1 - C.i, tx = elX(run, o), front = (tx - elX(run, C.i)) * C.dir; C.x = elX(run, C.i) + C.dir * Math.min(Math.abs(h.x - elX(run, C.i)), Math.max(.12 * Z, front > 0 ? front - .16 * Z : 9)); C.near = front > 0 && front < 1.15 + .2 * Z;
   elSound(C, "rel", C.near ? .38 : .76); EL_FX[C.el].burst(run, { x: C.x, y: C.y }, C.dir, Z * EL_ART_SCALE, 1 + C.rar * .14); const a = run.act[C.i];
-  if (C.thr && a && a.attach && a.attach[0]) { C.w3 = a.attach[0]; C.w3.gone = true; C.th = { w: C.w3, size: a.size, p: [C.x, C.y, .12], d: [C.dir, 0, 0] }; (run.v.thrown = run.v.thrown || []).push(C.th); }
+  if (C.thr && a && a.attach && a.attach[0]) { C.w3 = a.attach[0]; C.w3.gone = true; const w=C.w3;
+    C.th = { w, size:a.size, p:w.at ? w.at.slice() : [C.x,C.y,.12], d:[C.dir,0,0],
+      origin:w.at && w.at.slice(), launch:w.dirAt && w.dirAt.slice() }; (run.v.thrown = run.v.thrown || []).push(C.th); }
   if (C.i === 0) { run.dirty = true; run.hitAt = performance.now() + Math.max(60, Math.min(520, ((front > 0 ? front : 0) - .8) / F_ELV * 1000)); }
 }
 function elFind(run, a, id) { const L = run.els || []; let C = L.find(c => c.i === a && c.id === id && id != null); if (!C) { C = L.find(c => c.i === a && c.id == null && c.st !== "end"); if (C) C.id = id; } return C; }
@@ -17229,11 +17492,11 @@ function elImpact(run, C, e) {
     const p = EP.list[j];
     p.drag = Math.max(p.drag || 0, Math.abs(p.vx) / burstSize, p.vy / burstSize);
   }
+  if (e.r !== "block" && e.fx && window.ufxElReact) ufxElReact(run, o, e.fx);
   const hp = Math.round(+e.d) || (+e.d > 0 ? 1 : 0); aPop(o, e.r === "block" ? "BLOCKED" : "", e.r === "block" ? "blk" : "el-" + C.el, { v: hp });
   if (run.act[o]) run.act[o].flash = e.r === "block" ? .3 : .5;
   if (e.r === "block") { if (o === 1) elGuard(run); return; }
   if (o === 0 && e.px != null && Math.abs(+e.px - run.px) > .02) run.kb = { from: run.px, to: +e.px, t0: performance.now() }; if (o === 1 && e.ex != null) run.ex = +e.ex;
-  if (e.fx && window.ufxElReact) ufxElReact(run, o, e.fx);
   if (e.hp && e.hp[o] > 0 && !(o === 0 && run.blk)) { const a = run.act[o]; if (a) a.cast = null; fightAnim(run, o, "hit", { max: .4 }); } fightMark(run, elX(run, o), "puff", { n: 6 });
 }
 function elGuard(run) { fightAnim(run, 1, "block", {}); run.later(420, () => { if (!run.over && !run.oblk) fightAnim(run, 1, "idle"); }); }
@@ -17243,8 +17506,8 @@ function elTick(run, dt) {
   for (const C of L) { const t = now - C.t0, a = run.act[C.i], Z = F_SIZE * (run.psize || 1), m = 1 + C.rar * .14, H = () => elHand(run, C), F = EL_FX[C.el]; if (C.cast && a && a.cast === C.cast) a.cast.t = t;
     if (C.st === "wind") { if (run.over && !C.hit) { C.st = "end"; continue; }
       const k = Math.min(1, t / C.rel); F.gather(run, H, Z * EL_ART_SCALE, m, k, dt, C); const h = H();
-      if (k > .35 && !C.thr) out.push({ el: C.el, x: h.x, y: h.y, w: EL_SIZE[C.el] * .62 * EL_ART_SCALE * Z * (.12 + .5 * (k - .35)), dir: run.face[C.i], t: t + C.seed, seed: C.seed, grow: (k - .35) / 1.1, rar: C.rar });
-      else if (C.thr && a && a.attach && a.attach[0] && a.attach[0].tipAt) { const w = a.attach[0]; out.push({ el: C.el, x: w.tipAt[0], y: w.tipAt[1], w: EL_SIZE[C.el] * .3 * EL_ART_SCALE * Z, dir: run.face[C.i], t: t + C.seed, seed: C.seed, grow: .5 * k, rar: C.rar }); }
+      if (k > .35 && !C.thr) out.push({ el: C.el, bind:H, x: h.x, y: h.y, w: EL_SIZE[C.el] * .62 * EL_ART_SCALE * Z * (.12 + .5 * (k - .35)), dir: run.face[C.i], t: t + C.seed, seed: C.seed, grow: (k - .35) / 1.1, rar: C.rar });
+      else if (C.thr && a && a.attach && a.attach[0] && a.attach[0].tipAt) { const w = a.attach[0]; out.push({ el: C.el, bind: () => ({x:w.tipAt[0],y:w.tipAt[1],z:w.tipAt[2]}), x: w.tipAt[0], y: w.tipAt[1], w: EL_SIZE[C.el] * .3 * EL_ART_SCALE * Z, dir: run.face[C.i], t: t + C.seed, seed: C.seed, grow: .5 * k, rar: C.rar }); }
       if (C.i === 0 ? t >= C.rel : C.go && t >= C.rel * .55) elRelease(run, C, C.i ? C.goDir || run.face[1] : run.face[0]); else if (C.i === 1 && t > C.rel + .55) { C.st = "end"; if (a && a.cast === C.cast) a.cast.t = Math.max(a.cast.t, C.rel + .1); } }
     if (C.st === "fly") { const previousX = C.x, f = now - C.rt, o = 1 - C.i, ed = elEdge(run, C), head = C.w * EL_HEAD[C.el], ahead = (elX(run, o) - elX(run, C.i)) * C.dir > 0; C.x += C.dir * F_ELV * dt * (C.f0 ? 1 : (C.f0 = 1, .2));
       // Aim the visual core below a jumping hero's feet. Ease down on
@@ -17272,12 +17535,51 @@ function elTick(run, dt) {
       if (online && C.st === "fly" && (C.x - previousX) * C.dir < 0) C.x = previousX;
       if (Math.abs(C.x - run.camX) > run.visW / 2 + C.w * .7) { C.st = "gone"; C.bt = now; } else if (f > 1.6) { C.st = "break"; C.bt = now; F.fade(run, C.x, C.y, C.dir, Z * EL_ART_SCALE); }
       const br = Math.min(1, .62 + f * 4) * (C.thr ? .82 : 1);
-      if (C.st === "fly") out.push({ el: C.el, x: C.x + C.dir * head * br * (1 - EL_ART_SCALE) - (C.thr ? C.dir * .08 * Z : 0), y: C.y + Math.sin(f * 14 + C.seed) * .012 * Z, w: C.w * br * EL_ART_SCALE, dir: C.dir, t: f + C.rel + C.seed, seed: C.seed, grow: Math.min(1, .55 + f * 6), rar: C.rar, sx: C.thr && C.el === "steel" ? .4 : 1 });
-      if (C.th) { C.th.p = [C.x + C.dir * head * .1, C.y, .14]; C.th.d = [C.dir, -.02, 0]; } }
+      if (C.st === "fly") out.push({ el: C.el, hero:C.hero, age:f, x: C.x + C.dir * head * br * (1 - EL_ART_SCALE) - (C.thr ? C.dir * .08 * Z : 0), y: C.y + Math.sin(f * 14 + C.seed) * .012 * Z, w: C.w * br * EL_ART_SCALE, dir: C.dir, t: f + C.rel + C.seed, seed: C.seed, grow: Math.min(1, .55 + f * 6), rar: C.rar, sx: C.thr && C.el === "steel" ? .4 : 1 });
+      if (C.th) {
+        // Keep the released point moving forward until the elemental core
+        // catches up to it. Work in the direction of travel for either side.
+        const th=C.th, reach=th.w.len*th.size*(1-th.w.grip), k=Math.min(1,f/.085);
+        const p=[C.x,C.y,.14], dir=[C.dir,-.02,0];
+        th.p = th.origin ? p.map((v,j)=>th.origin[j]+(v-th.origin[j])*k) : p;
+        th.d = th.launch ? dir.map((v,j)=>th.launch[j]+(v-th.launch[j])*k) : dir;
+        let tip=C.x*C.dir+head;
+        if (th.origin && th.launch) tip=Math.max(tip, C.dir*(th.origin[0]+reach*th.launch[0])+.06*Z*k);
+        // Stop the mesh on the raised guard. C.x and the server's hit time
+        // still drive the particles and damage, including dodges and misses.
+        const defender=run.act[o], result=C.hit && C.hit.r;
+        if (ahead && !C.miss && !C.airPassed && (result || !air)) {
+          const guard=result ? result==="full" || result==="block" : (o ? run.oblk : run.blk);
+          const shield=guard && defender?.attach?.find(w=>w.at && w.len<.75 && Math.abs(w.grip-.5)<.1);
+          const stop=shield ? C.dir*shield.at[0]-.055*Z : C.dir*ed+(guard ? -.055 : .08)*Z;
+          tip=Math.min(tip, guard || result ? stop : Math.max(th.tip ?? stop,stop));
+        }
+        th.tip=tip;
+        th.p[0]=C.dir*tip-reach*th.d[0]/(Math.hypot(...th.d)||1);
+      } }
     if (C.st === "break" || C.st === "gone") { const q = now - C.bt, D = C.st === "gone" ? .01 : .22;
       if (q < D && !(C.airPassed && C.hitDone)) out.push({ el: C.el, x: C.x + C.dir * C.w * EL_HEAD[C.el] * (1 - EL_ART_SCALE) + (C.res && C.res !== "miss" ? 0 : C.dir * F_ELV * .3 * q), y: C.y, w: C.w * EL_ART_SCALE * (1 - q / D * .55), dir: C.dir, t: q + 1 + C.seed, seed: C.seed, grow: 1, gone: Math.min(1, .12 + q / D), rar: C.rar, sy: C.el === "tide" ? 1 - q * 2 : 1, ang: C.el === "tide" ? -q * 3 : 0 });
-      if (C.th) { const h = H3D.handAt(a, C.cast.side) || H(), r = Math.min(1, q / .3), e = r * r * (3 - 2 * r), x0 = C.x0 == null ? (C.x0 = C.st === "gone" ? run.camX + C.dir * (run.visW / 2 + .2) : C.x) : C.x0;            // the thrown weapon comes back to the same hand (it can't hit anyone on the way)
-        C.th.p = [x0 + (h.x - x0) * e, C.y + (h.y - C.y) * e + Math.sin(Math.PI * r) * .3 * Z, .14]; const an = (1 - r) * 6.3; C.th.d = [C.dir * Math.cos(an), Math.sin(an) + .4 * r, 0]; if (r >= 1) { elDrop(run, C); C.st = "end"; } } else if (q > D) C.st = "end"; }
+      if (C.th) {
+        // Retract along the shaft in a low arc. The hand rig prepares a 0.4
+        // rise for the catch. Match its angle and meet the actual palm in 3D.
+        const th=C.th, r=Math.min(1,q/.30), e=r*r*(3-2*r);
+        if (!th.back) { th.back=th.p.slice(); th.angle=Math.atan2(th.d[1],Math.abs(th.d[0])); }
+        const rise=th.angle+(Math.atan(.4)-th.angle)*e;
+        th.p=th.back.slice();
+        const arc=Math.sin(Math.PI*r)*.145*Z;
+        th.p[1]+=arc;
+        if (C.res==="block" || C.res==="full") th.p[0]-=C.dir*arc;
+        th.d=[C.dir*Math.cos(rise),Math.sin(rise),0];
+        // During a turn or a tight catch the wrist may need a steeper angle.
+        // Meet the settled grip in world space just as the hand takes over.
+        if (r>.5 && a && th.w.lf && typeof BODY!=="undefined") {
+          const [x,y,z]=BODY.qv(th.w.lf,[0,1,0]), c=Math.cos(a.yaw), s=Math.sin(a.yaw);
+          const axis=[x*c+z*s,y,z*c-x*s], u=2*r-1;
+          th.d=th.d.map((v,j)=>v+(axis[j]-v)*u);
+        }
+        th.catchAt=e;
+        if (r>=1) { elDrop(run,C); C.st="end"; }
+      } else if (q > D) C.st = "end"; }
   }
   run.els = L.filter(C => C.st !== "end"); if (run.v) run.v.el = out;
   if (!run.v || !$("arena").classList.contains("is3d")) for (const f of out) elFlat(run, f);
@@ -18918,7 +19220,7 @@ const ULT_CAST = {                                                              
 };
 const ULT_TIP = new Set(["captain-winston", "coralie-drift", "captain-bracknell", "winston-admiral-of-the-dawn"].concat(Object.keys(ULT_CAST)));
 function ultPose(hero, el, rel) {
-  const had = HERO_CAST[hero], own = ULT_CAST[hero]; let c; if (own) HERO_CAST[hero] = own; try { c = castFor(hero, el, rel); } finally { if (own) HERO_CAST[hero] = had; }
+  const c = castFor(hero, el, rel, ULT_CAST[hero] || HERO_CAST[hero]);
   return Object.assign(c, { ult: true, end: rel + .74, twist: c.twist.map(x => x * 1.12), lean: c.lean.map(x => x * 1.2), drop: c.drop.map(x => Math.min(.3, x * 1.25)), step: c.step.map(x => x * 1.3) });
 }
 function ultFind(run, a) { for (let i = ULT.list.length - 1; i >= 0; i--) { const U = ULT.list[i]; if (U.run === run && U.i === a && !U.landed && U.st !== "end") return U; } return null; }
@@ -18959,17 +19261,20 @@ function ultZ(run, i) { const a = run.act && run.act[i]; return a && a.size || F
 function ultHand(U) {
   const run = U.run, i = U.i, h = elHand(run, U, ultLift(run, i));
   const sx = i ? run.exs : run.px, tx = i ? run.px : run.exs, d = Math.sign(tx - sx);
-  let x = h.x, y = h.y;
+  let x = h.x, y = h.y, depth = h.z || 0;
   // Keep the real hand or tip up to the contact point. At point blank let the charge slide back along the blade.
   const room = Math.min(ultZ(run, 1 - i) * (U.res && U.res.r === "block" ? .33 : .23), Math.abs(tx - sx) * .75);
   if (d && (tx - x) * d < room) {
     x = tx - d * room;
     const a = run.act && run.act[i], list = U.blade && a && a.attach;
     const w = list && (list.find(q => q.bone && (q.side === 1) === (U.cast.side < 0)) || list[0]);
-    if (w && w.at && (h.x - w.at[0]) * d > .001) y += (w.at[1] - y) * Math.min(1, (h.x - x) / (h.x - w.at[0]));
+    if (w && w.at && (h.x - w.at[0]) * d > .001) {
+      const k=Math.min(1,(h.x-x)/(h.x-w.at[0]));
+      y+=(w.at[1]-y)*k; depth+=((w.at[2]||0)-depth)*k;
+    }
   }
-  const p = elPt(run, x, y);
-  return { x: p[0], y: p[1], wx: x, wy: y };
+  const p = elPt(run, x, y, depth);
+  return { x: p[0], y: p[1], wx: x, wy: y, depth };
 }
 // The charge stays on the hand. A dense projectile needs less space than an arc of light.
 // The scale below is relative to the on-screen fighter, including in portrait and on a jump.
@@ -18978,7 +19283,8 @@ const ULT_SIZE = { tide: [.52,.59], shell: [.51,.57], magma: [.55,.62], storm: [
 function ultHeight(U, h, width) {
   if (U.hero.startsWith("poseidon-")) {
     // Preserve a large crest and surf. In flight the wave must still fit between close fighters.
-    const scale = U.st === "charge" ? .8 : U.st === "hit" ? .8 : .70;
+    const gap = Math.abs(U.run.exs-U.run.px) / ultZ(U.run,U.i);
+    const scale = U.st === "charge" ? .72 : U.st === "hit" ? .66 : Math.min(.66,Math.max(.40,.48*gap));
     return Math.min(h * ULT_SC[U.rar] * scale, width * .5) / ULT_SC[U.rar];
   }
   const size = ULT_SIZE[U.el] || [.59,.63], hit = U.st === "hit";
@@ -19011,7 +19317,7 @@ function ultDraw(c, o) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); const q = Object.assign({}, o, { heroHeight: k * 100 / ULT_SC[o.rarity] }), z = { x: 135 * k, y: 165 * k }; q.origin = q.position = q.impact = z; if (!TYUltimateFX.draw(g, q)) return false;
   const r = sc / k;
   if (o.caster) ultReveal(g, o.caster, at, z, r, o.phase === "charge" ? .32 : .65, w, h);
-  if (o.target) ultReveal(g, o.target, at, z, r, o.element === "tide" ? .64 : o.phase === "flight" ? .58 : .43, w, h);
+  if (o.target) ultReveal(g, o.target, at, z, r, o.element === "tide" ? .79 : o.phase === "flight" ? .67 : .54, w, h);
   c.drawImage(USH.cv, 0, 0, w, h, at.x - z.x * r, at.y - z.y * r, w * r, h * r); return true;
 }
 function ultFrame(c, k, e) {
@@ -19019,17 +19325,17 @@ function ultFrame(c, k, e) {
   for (const U of ULT.list) {
     const run = U.run; if (run !== ARENA) { ultStop(U); continue; } if (U.st === "end") continue; any = true;
     const t = now - U.t0, me = ultPx(run, U.i), a = run.act && run.act[U.i]; if (a && a.cast === U.cast) a.cast.t = t;
-    const base = { caster: me, target: ultPx(run, 1 - U.i), element: U.el, rarity: U.rar, t, seed: U.seed, low, poseidonMythic: U.pos, facing: U.dir || run.face[U.i] || 1, heroHeight: ultHeight(U, me.h, W) };
+    const base = { hero: U.hero, caster: me, target: ultPx(run, 1 - U.i), element: U.el, rarity: U.rar, t, seed: U.seed, low, poseidonMythic: U.pos, facing: U.dir || run.face[U.i] || 1, heroHeight: ultHeight(U, me.h, W) };
     if (U.st === "charge") {
       if (run.over && !U.res) { ultStop(U); continue; }
       const p = Math.min(1, t / U.rel), h = ultHand(U); if (U.winds) ultWinds(c, me, base.facing, p, t, low);
       ultDraw(c, Object.assign(base, { phase: "charge", p, origin: h }));
-      if (t >= U.rel) { const o = 1 - U.i, front = (o ? run.exs : run.px) - (o ? run.px : run.exs); U.dir = run.face[U.i] || Math.sign(front) || 1; if (!(U.res && (U.res.r === "miss" || U.res.r === "dodge")) && Math.abs(front) > .02) U.dir = Math.sign(front); U.st = "fly"; U.rt = now; U.from = { wx: h.wx, wy: h.wy }; ultSound(U, "cast"); }
+      if (t >= U.rel) { const o = 1 - U.i, front = (o ? run.exs : run.px) - (o ? run.px : run.exs); U.dir = run.face[U.i] || Math.sign(front) || 1; if (!(U.res && (U.res.r === "miss" || U.res.r === "dodge")) && Math.abs(front) > .02) U.dir = Math.sign(front); U.st = "fly"; U.rt = now; U.from = { wx: h.wx, wy: h.wy, depth: h.depth }; ultSound(U, "cast"); }
       continue;
     }
     if (U.st === "fly") {
       let p = ultFly(U, now); if (p.gone) { ultStop(U); continue; } if (p.wait && !U.res && now - U.rt > (U.T - U.rel) + .9) { U.res = { r: "miss" }; p = ultFly(U, now); }                                  // (waiting for the server's word right at his skin; none after .9 s: it passes over him)
-      const was = U.at; U.at = { x: p.x, y: p.y }; const pt = elPt(run, p.x, p.y), pos = { x: pt[0], y: pt[1] }; if (U.winds) ultGust(c, pos, U.dir, me.h, t, p.a, low);
+      const was = U.at; U.at = { x: p.x, y: p.y }; const pt = elPt(run, p.x, p.y, (U.from.depth || 0) * Math.max(0, 1 - p.q*2)), pos = { x: pt[0], y: pt[1] }; if (U.winds) ultGust(c, pos, U.dir, me.h, t, p.a, low);
       if (was && !low) ultStreak(c, elPt(run, was.x, was.y), pt, U, me.h, p.a);
       c.save(); c.globalAlpha = p.a * Math.min(1, .45 + p.q * 2); ultDraw(c, Object.assign(base, { phase: "flight", p: Math.min(1, p.q), position: pos, facing: U.dir })); c.restore(); continue;
     }
@@ -19070,7 +19376,7 @@ function ultGust(c, pos, d, h, t, al, low) {
     if (e.t !== "ultimate") return _fl.apply(this, arguments);
     const U = ultFind(run, e.a) || ultStart(run, e.a, .22); U.res = e; U.landed = true; const hit = e.r === "hit" || e.r === "crit", bl = e.r === "block"; if (!U.snd.cast) ultSound(U, "cast");
     if (hit || bl) { const d = (e.a ? run.px - run.exs : run.exs - run.px); if (Math.abs(d) > .02) U.dir = Math.sign(d); U.st = "hit"; U.block = bl; U.ht = ultNow(); if (hit && +e.d > 0) ultSound(U, "hit"); }
-    else if (U.st === "charge") { U.st = "fly"; U.dir = run.face[U.i] || 1; U.rt = ultNow(); const h = ultHand(U); U.from = { wx: h.wx, wy: h.wy }; }
+    else if (U.st === "charge") { U.st = "fly"; U.dir = run.face[U.i] || 1; U.rt = ultNow(); const h = ultHand(U); U.from = { wx: h.wx, wy: h.wy, depth: h.depth }; }
     quiet = U; try { return _fl.apply(this, arguments); } finally { quiet = null; }
   };
   const _ab = aBanner; aBanner = function () { const r = _ab.apply(this, arguments); try { const b = $("abanner"), t = b.querySelector("span"), m = $("fi2q"); b.style.top = ""; if (t && m && m.offsetWidth) { const q = t.getBoundingClientRect(), n = m.getBoundingClientRect(), A = $("arena").getBoundingClientRect(); if (q.left < n.right + 8 && q.right > n.left && q.top < n.bottom + 8 && q.bottom > n.top) b.style.top = Math.round(n.bottom - A.top + 8) + "px"; } } catch (e) {} return r; };      // a long move name never sits on the Menu button
@@ -23571,7 +23877,7 @@ const BSTRIKE = (() => {
   // both arms at time t. K: trunk and feet are done. ref: the pose we come from or go to, w: how much of the move itself
   function arms(a, S, R, G, K, k0, k1, e, t, w, ref, kind) {
     const H = G.H, P = S.place, act = S.side > 0 ? 0 : 1, order = [act, 1 - act], done = {}, W = S.weps, pole2 = S.two && (a.oh || S.two === 2);
-    for (const i of order) { const s = SIDE[i], g = G.S[i], AL = g.a1 + g.a2, j = i === act ? "A" : "O", sh = W[i] && i !== act && W[i].C.shield, v0 = sh ? [.52, -.22, .1] : k0[j], v1 = sh ? v0 : k1[j], U = K.P[s.a]; let v = v0 && v1 ? slerpV(v0, v1, e[3]) : [.4, -.4, 0]; let T = add(U, dirM(R, v, s.s), AL); if (S.pb && kind) T = add(T, R.F, -S.pb * (kind === 1 ? e[3] : 1)); const pl = nrm(dirM(R, mix3(k0[j + "p"], k1[j + "p"], e[3]), s.s)), wi = W[i];
+    for (const i of order) { const s = SIDE[i], g = G.S[i], AL = g.a1 + g.a2, j = i === act ? "A" : "O", sh = W[i] && i !== act && W[i].C.shield, v0 = sh ? (S.basic ? [.67, -.33, .2] : [.52, -.22, .1]) : k0[j], v1 = sh ? v0 : k1[j], U = K.P[s.a]; let v = v0 && v1 ? slerpV(v0, v1, e[3]) : [.4, -.4, 0]; let T = add(U, dirM(R, v, s.s), AL); if (S.pb && kind) T = add(T, R.F, -S.pb * (kind === 1 ? e[3] : 1)); const pl = nrm(dirM(R, mix3(k0[j + "p"], k1[j + "p"], e[3]), s.s)), wi = W[i];
       const onPole = pole2 && i !== act && W[act];
       if (onPole) { const M = W[act], C = M.C, gr = M.w.grip, u2 = mixN(k0.u2 == null ? .3 : k0.u2, k1.u2 == null ? .3 : k1.u2, e[3]), ax = M.now[0].map(x => x * C.head), g2 = add(M.P, ax, max(u2, .05 - (C.head > 0 ? gr : 1 - gr)) * C.len * H), oh = a.oh, D = gripFor(K, G, i, g2, oh, ax, pl, U, AL, M.P); T = D.T; arm(K, G, i, T, pl); K.D[s.h] = D.D; }
       else {
@@ -23610,7 +23916,10 @@ const BSTRIKE = (() => {
   function solve(a, S, R, G) {
     const run = S.run, i = S.i, H = G.H, s = a.A.scale * a.size, d = S.def, k = S.K[S.hit], LG = G.S[0].l1 + G.S[0].l2, act = S.side > 0 ? 0 : 1, o = run && run.act[1 - i], gap = run ? (i ? run.px - run.exs : run.exs - run.px) * R.f : 0, reach = typeof heroReach === "function" ? heroReach(a.A.id) : 1.4;
     const live = o && o.A && o.sk && o.world[15] && gap > .02 && gap < reach + .16; let sz = o && o.size || a.size; if (live) surface(o, R.f, a.x, (k.y == null ? .7 : k.y) * sz - .2, (k.y == null ? .7 : k.y) * sz + .2); else { SURF.fill(max(.3, reach - .24)); }
-    const e = [1, 1, 1, 1, 1], yT = (k.y == null ? .7 : k.y - .07 * S.qk) * sz, zT = (k.z || 0) * S.side * R.f * -1, amax = .45 * H, amin = d.slide ? .02 * H : -(d.back == null ? .1 : d.back) * H; let adv = S.adv == null ? .15 * H : S.adv, con = null, best = 9, keep = null, gr = S.g1, clos = 0;
+    // Keep the rapier level on a short thrust. Dropping the point for a
+    // fast windup can send it through the torso before the wrist catches up.
+    const drop = S.name === "lunge" ? 0 : .07 * S.qk;
+    const e = [1, 1, 1, 1, 1], yT = (k.y == null ? .7 : k.y - drop) * sz, zT = (k.z || 0) * S.side * R.f * -1, amax = .45 * H, amin = d.slide ? .02 * H : -(d.back == null ? .1 : d.back) * H; let adv = S.adv == null ? .15 * H : S.adv, con = null, best = 9, keep = null, gr = S.g1, clos = 0;
     S.con = null; const W = S.kick ? null : S.weps[act], root = S.kick ? SIDE[act].u : SIDE[act].a, tipB = S.kick ? SIDE[act].ft : SIDE[act].h, AL = S.kick ? G.S[act].l1 + G.S[act].l2 : G.S[act].a1 + G.S[act].a2;
     for (let n = 0; n < 8; n++) {
       const K = trunk(S, R, G, null, k, k, e, hipAt(a, S, R, G, adv, k.low || 0, 0)); K.P.forEach(p => { p[1] -= S.sink || 0; });
@@ -23726,7 +24035,6 @@ const BSTRIKE = (() => {
       let D = before, Q, throwDir;
       if (w) {
         const [d, z] = wepNow(a, w), base = wq0(d, z);
-        const limit = (strike ? 1300 : 690) * D2R * dt;
         // The returning spear finishes its arc at [dir, .4, 0] in the
         // arena. Prepare the palm during flight, including the blade roll,
         // so the first visible grip continues from the catch.
@@ -23740,6 +24048,11 @@ const BSTRIKE = (() => {
         const S = strike && a.cast.own;
         const left = S && a.cast.rel - a.cast.t;
         const impact = S && S.side === s.s && left + dt > .00001 && left < .18 && S.impact;
+        // Winston's two blades use guard speed during the draw and reset.
+        // Keep the final drive and the entire follow-through at full speed.
+        const guardSpeed = S && S.basic && a.A.id === "winston-god-of-the-four-winds" &&
+          (left > .18 || a.cast.t > S.tf);
+        const limit = (strike && !guardSpeed ? 1300 : 690) * D2R * dt;
         if (impact && prev && prev.Q) {
           const t = clamp(dt / max(.0001, left + dt), 0, 1);
           target = wq0(...wmix([qv(prev.Q, Y), qv(prev.Q, Z)], impact.blade, t));
@@ -23752,6 +24065,14 @@ const BSTRIKE = (() => {
         if (arm) {
           const t = arm.T;
           target = qm(qto(d, nrm([s.s * t[2], t[1], t[0]])), base);
+        }
+        // Raska's axe has a wide crescent that used to pass through the
+        // face while returning to guard. Keep its idle axis canted forward.
+        if (a.A.id === "raska-frostfin" && !impact && !a.own && !a.show && (!a.cast || S) && d[1] > .56) {
+          const forward = frame(a).F, lift = sm((d[1] - .56) / .29);
+          const cant = max(0, .84 - dot(d, forward));
+          const tilted = nrm(add(d, forward, cant * 1.4 * lift));
+          target = qm(qto(d, tilted), target);
         }
         const prevQ = prev && prev.Q, gap = prevQ ? B.qang(qm(target, qc(prevQ))) : 0;
         Q = gap > limit ? impact || guard ? turnBlade(prevQ, target, limit) : qs(prevQ, target, limit / gap) : target;
@@ -23820,7 +24141,9 @@ const BSTRIKE = (() => {
       if (ease && m && m.w.sd2 && m.w.put === put) {
         const base = B.read(G,W), K = {P:base.P.slice(),D:base.D.slice()}, H = G.H;
         // Lead the reach into the strike, then follow the actual shaft.
-        const left = S.rel - t, lead = strike && S.impact ? sm(clamp(left / .028, 0, 1)) : 0;
+        // A long windup lets the supporting wrist track the moving shaft.
+        // Only short strikes need to anticipate the final grip.
+        const left = S.rel - t, lead = strike && S.impact ? (.18 + .82 * S.qk) * sm(clamp(left / .028, 0, 1)) : 0;
         const grip = E.xp(W, m.w.bone * 16, m.C.gpB);
         const P = lead ? mix3(grip, S.impact.P, lead) : grip;
         const shaft = lead ? slerpV(m.w.sd2[0], S.impact.blade[0], lead) : m.w.sd2[0];
@@ -23896,12 +24219,20 @@ const BSTRIKE = (() => {
     S.two = S.def.two && W && a.oh ? 1 : 0; if (S.two) { const o = (S.side > 0 ? 17 : 9), i = S.side > 0 ? 1 : 0, bn = G.ix[o] * 16; a.oh.off = sub(E.xp(G.W, bn, a.oh.gp), G.p0[o]); a.oh.ga0 = nrm(E.xv(G.W, bn, a.oh.ga)); if (a.oh.ga0[2] < 0) a.oh.ga0 = a.oh.ga0.map(x => -x); S.ohOff = a.oh.off; }
     const mesh = c.strike ? a.P3 || a.P : a.P; if (S.kick) S.foot = limbPts(a, G, act ? 20 : 12, null, "f" + act); S.hand = SIDE.map((s, i) => limbPts(a, G, s.h, mesh, "h" + i + (c.strike && a.P3 ? "f" : a.P ? "p" : "o"))); feetStart(a, S, R, G, K); a.fd = null; S.K = S.def.keys; S.on = true; a.p4on = !!S.two; S.adv = null; S.con = null; S.sol = 0; times(c, S); }
   // when each key is reached. The hit is where the game says it is (c.rel); a long warning is spent getting ready, the strike itself is always quick
-  function times(c, S) { const r = c.rel, n = S.K.length, h = S.def.hit == null ? 1 : S.def.hit; S.rel = r; S.hit = h; if (S.tr === r) return; S.tr = r; const dv = min(r * .6, S.def.drive || .17), t0 = r - dv, T = []; const kt = S.def.tm || []; for (let i = 0; i < n; i++) { if (i < h) T[i] = h === 1 ? t0 : t0 * (kt[i] == null ? (i + 1) / h : kt[i]); else if (i === h) T[i] = r; else T[i] = r + (kt[i] || .13 * (i - h)); } S.T = T; S.tf = T[n - 1]; S.end = c.end - .01; S.q0 = 1; S.qk = c.strike ? clamp((.26 - r) / .15, 0, 1) : 0; if (c.strike) { S.T[2] = S.tf = r + .15; S.plan = false; } }
+  function times(c, S) { const r = c.rel, n = S.K.length, h = S.def.hit == null ? 1 : S.def.hit; S.rel = r; S.hit = h; if (S.tr === r) return; S.tr = r; const dv = min(r * .6, S.def.drive || .17), t0 = r - dv, T = []; const kt = S.def.tm || []; for (let i = 0; i < n; i++) { if (i < h) T[i] = h === 1 ? t0 : t0 * (kt[i] == null ? (i + 1) / h : kt[i]); else if (i === h) T[i] = r; else T[i] = r + (kt[i] || .13 * (i - h)); } S.T = T; S.tf = T[n - 1]; S.end = c.end - .01; S.q0 = 1; S.qk = c.strike ? clamp((.26 - r) / .15, 0, 1) : 0; if (c.strike) { S.T[2] = S.tf = r + (S.def.finish || .15); S.plan = false; } }
   // the arms turn at most OMEGA: the wind-up is as big as the time allows, the rest of the way is the strike itself
   const OMEGA = 690;
   function plan(a, S, R, G) { S.plan = true; const H = G.H, e = [1, 1, 1, 1, 1], J = [7, 8, 15, 16], q = [], dirs = K => J.map(b => qv(K.D[b], b === 7 ? G.S[0].ua : b === 8 ? G.S[0].fa : b === 15 ? G.S[1].ua : G.S[1].fa)), big = (A, B1) => max(...A.map((v, i) => acos(clamp(dot(v, B1[i]), -1, 1)) / D2R)); const g0 = S.con, W = S.weps[S.side > 0 ? 0 : 1], gr = W && W.w.grip;
     const K0 = B.fk(S.from.q, S.o, [0, 0, 0]), K1 = trunk(S, R, G, null, S.K[0], S.K[0], e, hipAt(a, S, R, G, -.05 * H, S.K[0].low || 0, 0)); S.con = null; arms(a, S, R, G, K1, S.K[0], S.K[0], e, 0, 1, null, 0); S.con = g0; const k = S.K[1], K2 = trunk(S, R, G, null, k, k, e, hipAt(a, S, R, G, S.adv || 0, k.low || 0, 0)); if (W && S.gr != null) W.w.grip = S.gr; arms(a, S, R, G, K2, k, k, e, 0, 1, null, 1); if (W) W.w.grip = gr;
-    const d0 = dirs(K0), d1 = dirs(K1), d2 = dirs(K2), a1 = big(d0, d1), a2 = big(d1, d2), ad = big(d0, d2), room = OMEGA * S.rel, c = clamp((room - ad) / max(20, a1 + a2 - ad), 0, 1), x = c * a1, y = c * a2 + (1 - c) * ad; S.q0 = c; S.T[0] = c < .03 ? 0 : clamp(S.rel * x / max(1, x + y), 0, S.rel - .06); if (S.rel > .45) S.T[0] = max(S.T[0], S.rel - max(.2, y * 1.25 / OMEGA)); }
+    const d0 = dirs(K0), d1 = dirs(K1), d2 = dirs(K2), a1 = big(d0, d1), a2 = big(d1, d2), ad = big(d0, d2), room = OMEGA * S.rel, c = clamp((room - ad) / max(20, a1 + a2 - ad), 0, 1), x = c * a1, y = c * a2 + (1 - c) * ad;
+    // Fit a short draw into the available shoulder travel.
+    // Leave the drive its full interval when the first rendered frame
+    // already falls past the draw. A hook has room for a short elbow flare.
+    const free = S.name === "hook" ? 1 : clamp((1.5 - ad / max(room, 1)) * 1.7, 0, 1);
+    S.q0 = max(c, .16 * free);
+    S.T[0] = clamp(S.rel * x / max(1, x + y), min(.033, S.rel * .2) * free, S.rel - .06);
+    if (S.T[0] <= S.now) S.T[0] = 0;
+    if (S.rel > .45) S.T[0] = max(S.T[0], S.rel - max(.2, y * 1.25 / OMEGA)); }
   function step(a, clip, c, S) {
     const A = a.A, G = BODY.rig(A), dt = a.motion3 ? a.motion3.dt : 1 / 60, W0 = a.world, R = frame(a), H = G.H, LG = G.S[0].l1 + G.S[0].l2, t = c.t; let K0 = null, base = null;
     const lq = a.lq, lh = a.lh, fresh = !S.on, first = () => { K0 = B.read(G, W0); }; if (fresh) { first(); begin(a, c, S, G, R, K0); } else times(c, S);
@@ -23914,8 +24245,8 @@ const BSTRIKE = (() => {
     let [i0, i1, p, kind] = place(S, t), k0 = S.K[i0], k1 = S.K[i1], e = EASE[kind](p), w = 1, ref = S.from, wt = null;
     if (c.strike && t <= S.rel + 1e-6) {                               // a strike: from what is on the screen into the wind-up, from there straight into the hit
       if (t < S.T[0]) { k1 = k0; const x = t / S.T[0]; w = S.q0 * (S.T[0] > .16 ? sm(x) : x * (1.6 - .6 * x)); wt = [w, w]; kind = 0; e = EASE[0](0); }
-      else { if (!S.mid) S.mid = { q: lq || S.from.q, hip: lh || S.from.hip, wq: S.weps.map(m => m && m.now ? [m.now[0], m.now[1]] : null).map((x, i) => x || S.from.wq[i]) }; ref = S.mid; const x = S.rel - S.T[0] > 1e-4 ? clamp((t - S.T[0]) / (S.rel - S.T[0]), 0, 1) : 1; k0 = k1 = S.K[S.hit]; i0 = i1 = S.hit; kind = 1; e = [1, 1, 1, 1, 1]; w = x * (.82 + .18 * x); wt = [sm(x / .8), x < 1 ? sm(x / .9) : 1]; } }
-    else if (c.strike && !back) { if (!S.fol) S.fol = { q: lq, hip: lh, wq: S.weps.map(m => m && m.now ? [m.now[0], m.now[1]] : null) }; ref = S.fol; const x = clamp((t - S.rel) / (S.tf - S.rel), 0, 1); k0 = k1; i0 = i1; kind = 2; e = [1, 1, 1, 1, 1]; w = x * (1.5 - .5 * x); wt = [sm(x), sm(x)]; }
+      else { if (!S.mid) S.mid = { q: lq || S.from.q, hip: lh || S.from.hip, wq: S.weps.map(m => m && m.now ? [m.now[0], m.now[1]] : null).map((x, i) => x || S.from.wq[i]) }; ref = S.mid; const x = S.rel - S.T[0] > 1e-4 ? clamp((t - S.T[0]) / (S.rel - S.T[0]), 0, 1) : 1; k0 = k1 = S.K[S.hit]; i0 = i1 = S.hit; kind = 1; e = [1, 1, 1, 1, 1]; w = x * (.79 + .21 * x); wt = [sm(x / .8), sm(x / .9)]; } }
+    else if (c.strike && !back) { if (!S.fol) S.fol = { q: lq, hip: lh, wq: S.weps.map(m => m && m.now ? [m.now[0], m.now[1]] : null) }; ref = S.fol; const x = clamp((t - S.rel) / (S.tf - S.rel), 0, 1); k0 = k1; i0 = i1; kind = 2; e = [1, 1, 1, 1, 1]; w = 1 - (1 - x) * (1 - x); wt = [sm(x / .94), sm(x)]; }
     else if (t < S.T[0]) w = S.q0 * sm(t / S.T[0]); if (back) { w = 1 - sm((t - S.tf) / max(.05, S.end - S.tf)); ref = { q: B.PAR.map((p, i) => p < 0 ? base.K.D[0] : qm(qc(base.K.D[p]), base.K.D[i])), hip: [base.K.P[0][0] - G.h0[0] - a.drift[0], base.K.P[0][1], base.K.P[0][2] - G.h0[1] - a.drift[1]], wq: base.wq }; }
     S.hw = c.strike && t <= S.rel ? (x => x * (1.4 - .4 * x))(clamp(t / (S.rel * .9), 0, 1)) : w >= 1 ? 1 : sm((w - .1) / .8);
     // how far the body is forward: back a little while loading, all of it at the hit
@@ -24068,19 +24399,159 @@ const STRIKES = (() => {
       { h: [-2, 10, 0], s: [-6, 8, 0], low: .04, a: .8, A: [.72, .28, -.05], Ap: [0, -.8, .7], W: [.72, .7, 0], ...cover })
   };
 })();
+// A pair of actions for each fighter. The hands and weapon use the same
+// shoulder-relative coordinates as STRIKES. Sharing the contact solver keeps
+// these changes independent of attack timing, damage, range and stamina.
+const STRIKE_STYLE = (() => {
+  // The last frame carries momentum past contact, then the idle guard takes over.
+  const cut = {
+    cleave: { finish: .165, load: { A: [.08,.48,.49], W: [-.14,.93,.32] },
+      through: { h: [9,36,-2], s: [16,31,-3], A: [.51,-.57,-.46], W: [.66,-.66,-.36] } },
+    draw: { finish: .125, load: { A: [.23,-.23,.46], W: [.34,.51,.8] },
+      through: { h: [4,32,1], s: [3,33,0], A: [.6,.23,-.34], W: [.71,.54,-.43] } },
+    sweep: { finish: .16, load: { A: [.01,.02,.54], W: [-.16,.51,.84] },
+      through: { h: [6,42,-1], s: [6,37,-3], A: [.55,-.21,-.51], W: [.62,-.22,-.76] } },
+    returnCut: { finish: .125, load: { A: [.48,-.14,-.34], W: [.44,.25,-.85] },
+      through: { h: [1,-16,1], s: [4,-23,3], A: [.46,.05,.68], W: [.6,.27,.74] } },
+    jab: { finish: .095, load: { A: [.23,-.22,.14], W: [.96,.18,.05] },
+      through: { a: .66, A: [.5,-.16,.08], W: [.94,.24,.11] } },
+    plunge: { finish: .17, load: { A: [.09,.56,.39], W: [-.39,.83,.39] },
+      through: { h: [13,24,0], s: [23,21,-2], A: [.6,-.54,-.16], W: [.76,-.6,-.12] } },
+    hammer: { finish: .185, load: { A: [.08,.57,.29], W: [-.34,.84,.4] },
+      through: { h: [15,20,0], s: [23,20,0], A: [.65,-.55,-.08], W: [.82,-.53,-.17] } },
+    broad: { finish: .165, load: { A: [.04,.17,.4], W: [-.26,.55,.75] },
+      through: { h: [5,34,0], s: [9,28,-2], A: [.52,-.31,-.42], W: [.46,-.23,-.84] } },
+    // Reset the trident towards the ribs after the thrust instead of
+    // levering the shaft upward across the face.
+    skewer: { finish: .124, load: { A: [-.18,-.43,.3], W: [1,.2,-.08], u2: -.16 },
+      through: { a: .57, h: [3,4,0], s: [6,2,0], A: [.24,-.4,.15], W: [1,.18,-.08], u2: -.24 } },
+    harpoon: { finish: .113, load: { A: [-.06,.27,.36], W: [1,-.03,.03], u2: -.15 },
+      through: { a: .65, h: [6,9,-1], s: [9,4,0], A: [.43,-.25,.12], W: [.98,-.14,-.08], u2: -.22 } },
+    brace: { finish: .128, load: { A: [.65,-.39,.25], W: [.06,.99,.08] },
+      through: { a: .68, h: [5,16,0], s: [4,14,0], A: [.55,-.26,.18], W: [.1,.99,.1] } }
+  };
+  // Unarmed pairs use different attack lines as well as opposite hands.
+  const hand = {
+    snap: { finish: .087, load: { A: [.28,-.09,.04] }, through: { a: .48, A: [.32,-.13,-.14] } },
+    straight: { finish: .113, load: { A: [.11,-.23,.1] }, through: { a: .72, A: [.55,-.18,-.24] } },
+    body: { finish: .137, load: { A: [.05,-.44,.27], low: .072 }, through: { a: .82, A: [.56,-.34,-.29] } },
+    round: { finish: .142, load: { A: [.07,-.06,.47] }, through: { A: [.42,-.21,-.69], Ap: [.25,.09,1] } },
+    lift: { finish: .155, load: { A: [.05,-.59,.28], low: .075 }, through: { A: [.62,.42,-.31], low: .008 } },
+    crush: { finish: .182, load: { A: [.08,.73,.33] }, through: { A: [.55,-.66,-.14], low: .092 } },
+    rake: { finish: .147, load: { A: [.06,.46,.48] }, through: { A: [.58,-.46,-.54] } },
+    wave: { finish: .147, load: { A: [.17,-.51,.31] }, through: { a: .72, A: [.64,.07,-.17] } },
+    shove: { finish: .136, load: { A: [.2,-.35,.06], O: [.2,-.35,.06] },
+      through: { a: .69, A: [.6,-.23,.05], O: [.6,-.23,.05] } },
+    fan: { finish: .134, load: { A: [.4,-.1,-.4] }, through: { A: [.44,.21,.63] } },
+    heel: { finish: .14, load: { F: [.48,-.29,.1] }, through: { F: [.38,-.61,.14], A: [.32,-.15,-.14] } }
+  };
+  // Tilt the shoulders into a heavy blow, and ease out earlier on a quick
+  // jab. A profile only adjusts the two poses either side of the hit.
+  const pose = (style, turn, lean, finish) => ({ ...style, turn, lean, finish: finish || style.finish });
+  const staff = (height, lift, recover, finish) => ({
+    finish, load: { A: [-.1,height,.32], W: [1,lift,.08], u2: -.18 },
+    through: { a: .57, h: [4,9,-1], s: [5,7,0], A: [.35,-.34,.2], W: [1,recover,-.05], u2: -.21 }
+  });
+  const pairs = {
+    "poseidon-warden-of-the-reef": [pose(cut.skewer,4,2), staff(.23,.15,-.16,.149)],
+    "poseidon-king-of-the-seven-seas": [staff(-.48,.21,.31,.14), pose(cut.harpoon,6,3,.156)],
+    "poseidon-sovereign-of-the-endless-sea": [
+      { ...cut.skewer, load: { h: [2,-29,3], s: [6,-24,4], A: [-.28,-.52,.36], W: [1,.24,.12], u2: -.18 },
+        through: { a: .5, h: [5,1,0], s: [5,-6,1], A: [.11,-.51,.23], W: [.97,.26,.07], u2: -.2 } },
+      { ...cut.harpoon, finish: .168, load: { h: [-4,-24,1], s: [-6,-26,4], A: [.01,.38,.46], W: [.96,.06,.12], u2: -.12 },
+        through: { a: .73, h: [10,14,-2], s: [17,12,-3], A: [.42,-.39,.06], W: [.94,-.22,-.1], u2: -.2 } }
+    ],
+    "triton-herald-of-the-deep": [staff(.25,.04,-.05,.132), staff(-.56,.34,.24,.139)],
+    "sabine-sounding": [pose(cut.harpoon,-4,-3), pose(cut.skewer,-6,-1,.104)],
+    "winston": [pose(cut.cleave,-3,-2,.124), cut.returnCut],
+    "bosun-winston": [pose(cut.cleave,4,1,.147), pose(cut.sweep,4,2)],
+    "captain-winston": [pose(cut.sweep,-2,0,.144), pose(cut.cleave,3,2)],
+    "winston-the-storm-gull": [pose(cut.draw,-4,-2), pose(cut.sweep,-5,-2,.131)],
+    "winston-admiral-of-the-dawn": [pose(cut.cleave,5,2), pose(cut.draw,3,0,.145)],
+    "winston-god-of-the-four-winds": [cut.cleave, { ...cut.draw, finish: .139,
+      load: { h: [4,-22,3], s: [6,-24,5], low: .067, A: [.14,-.36,.48], W: [.52,-.25,.82] },
+      through: { a: .8, h: [0,34,0], s: [-4,31,-1], A: [.58,.34,-.31], W: [.61,.72,-.3] } }],
+    "coralie-drift": [pose(cut.draw,3,2), pose(cut.sweep,2,-1,.128)],
+    "serrin-skiff": [cut.jab, pose(cut.draw,-2,2,.107)],
+    "barnacle-bud": [pose(cut.broad,2,4), pose(cut.hammer,0,3)],
+    "mara-mopwater": [{ ...pose(cut.broad,-3,3,.15), through: { a: .94, A: [.61,-.29,-.49], W: [.49,.08,-.87] } }, staff(-.4,.23,.08,.118)],
+    "vero-kelp": [pose(cut.hammer,-4,0,.166), staff(-.25,.1,.24,.14)],
+    "halden-spout": [pose(cut.hammer,2,3,.196), pose(cut.broad,5,0,.183)],
+    "raska-frostfin": [pose(cut.hammer,-1,1,.163), pose(cut.cleave,2,0,.142)],
+    "skillet-sid": [{ ...pose(cut.sweep,4,1), load: { A: [.2,-.11,.5], W: [.24,.74,.63] }, through: { A: [.57,-.1,-.59], W: [.47,.22,-.84] } },
+      { ...pose(cut.plunge,0,-2,.135), load: { A: [.23,.22,.32], W: [.06,.94,.24] }, through: { A: [.66,-.42,-.3], W: [.82,-.32,-.1] } }],
+    "captain-bracknell": [pose(cut.plunge,2,2), { ...pose(cut.sweep,-2,1,.175), through: { A: [.59,-.16,-.6], W: [.51,.11,-.86] } }],
+    "tilda-fuse": [{ ...cut.jab, two: 1, foregrip: .16, load: { A: [.3,-.29,.07], W: [1,.21,0], u2: .16 },
+      through: { a: .66, A: [.52,.26,.1], W: [.69,.7,.1], u2: .16 } }, pose(cut.plunge,-3,-2,.133)],
+    "dame-nacre": [pose(cut.brace,-2,-2), pose(hand.wave,-4,0)],
+    "mossback-marn": [pose(cut.brace,5,3,.149), pose(hand.round,4,2)],
+    "bruce": [pose(hand.round,-2,0), pose(hand.straight,-1,1)],
+    "quartermaster-bruce": [pose(hand.straight,5,2), pose(hand.round,4,1)],
+    "ironjaw-bruce": [pose(hand.body,4,3), pose(hand.lift,4,-2)],
+    "bruce-the-trenchbreaker": [pose(hand.body,-2,3), pose(hand.round,5,1)],
+    "bruce-the-gilded-maw": [pose(hand.round,6,2), pose(hand.crush,3,4)],
+    "bruce-god-of-the-abyss": [
+      { ...hand.crush, finish: .192, load: { h: [-6,-22,3], s: [-10,-23,4], A: [.09,.83,.38], O: [.42,-.07,-.03] },
+        through: { h: [13,29,-2], s: [23,27,-3], low: .095, A: [.45,-.72,-.29], O: [.4,-.05,.03] } },
+      { ...hand.round, finish: .148, load: { h: [7,-26,3], s: [9,-25,4], low: .072, A: [.09,-.29,.48] },
+        through: { h: [2,41,-2], s: [3,36,-4], low: .034, A: [.4,.1,-.67], Ap: [.21,.14,.9], O: [.3,-.16,.04] } }
+    ],
+    "crackle-kip": [pose(hand.snap,-4,0), pose(hand.straight,-4,-2)],
+    "hester-hull": [pose(hand.snap,2,1), pose(hand.body,3,2)],
+    "solvyr-the-sunbreaker": [pose(hand.straight,1,4), pose(hand.lift,6,-3)],
+    "rivet-rocco": [pose(hand.rake,-3,1), pose(hand.round,-1,3)],
+    "pailback-percy": [pose(hand.rake,3,4), pose(hand.straight,6,5)],
+    "gravespar": [pose(hand.crush,-3,1), pose(hand.round,5,4)],
+    "vorruk-blackvent": [pose(hand.crush,4,5), pose(hand.body,5,3)],
+    "wobble-wally": [pose(hand.shove,0,4), pose(hand.crush,-4,2)],
+    "pudge-puff": [pose(hand.shove,0,-3), pose(hand.wave,1,-1)],
+    "oceanus-the-world-current": [pose(hand.wave,3,2), pose(hand.crush,0,3)],
+    "leviathan-the-living-horizon": [pose(hand.rake,6,3), pose(hand.crush,6,5)],
+    "kraken-the-fleetbreaker": [pose(hand.fan,-4,3), pose(hand.fan,5,-2)],
+    "rimeclasp": [pose(hand.rake,-2,-3), pose(hand.body,4,3)],
+    "riff-razorbill": [pose(hand.rake,-3,-1), pose(hand.fan,2,-1)],
+    "kessa-gravewake": [pose(hand.rake,2,2), pose(hand.lift,2,-3)],
+    "orival-nightwing": [pose(hand.lift,1,-2), pose(hand.rake,-2,2)],
+    "amphitrite-empress-of-pearls": [pose(hand.wave,-3,-2), pose(hand.fan,2,1)],
+    "avarra-heart-of-the-caldera": [pose(hand.wave,3,4), pose(hand.rake,5,1)],
+    "maela-moontide": [pose(hand.wave,0,-1), pose(hand.lift,-2,-2)],
+    "vesper-bell": [pose(hand.wave,-4,-3), pose(hand.fan,-4,0)],
+    "nellie-knots": [pose(hand.snap,-1,-1), pose(hand.heel,2,-1)],
+    "flipfin-flo": [pose(hand.wave,1,2), pose(hand.heel,-4,2)],
+    "silka-inkveil": [pose(hand.rake,1,0), pose(hand.heel,-1,3)],
+    "velra-volt": [pose(hand.snap,4,1), pose(hand.heel,4,-2)]
+  };
+  return (hero, index, def) => {
+    const p = pairs[hero]?.[index];
+    if (!p) return def;
+    const keys = def.keys.map((key, i) => {
+      if (i === 1) return key;
+      const k = { ...key, ...(i ? p.through : p.load) };
+      if (p.turn || p.lean) {
+        const sign = i ? 1 : -1;
+        k.h = [k.h[0], k.h[1] + sign * p.turn * .55, k.h[2]];
+        k.s = [k.s[0] + p.lean, k.s[1] + sign * p.turn, k.s[2]];
+      }
+      return k;
+    });
+    return { ...def, keys, finish: p.finish, ...(p.foregrip ? { two: 1, foregrip: p.foregrip } : {}) };
+  };
+})();
+
 // hero: [first strike, second], each [strike, side, own touches]. Heroes without a weapon: HERO_HANDS in p4_moves.js; with one: here
 const HERO_ARMS = {
   "poseidon-warden-of-the-reef": [["poke", "R"], ["pokeHigh", "R"]], "poseidon-king-of-the-seven-seas": [["poke", "R"], ["pokeHigh", "R"]], "poseidon-sovereign-of-the-endless-sea": [["poke", "R"], ["pokeHigh", "R"]], "triton-herald-of-the-deep": [["pokeHigh", "R"], ["poke", "R"]], "sabine-sounding": [["pokeHigh", "R"], ["poke", "R"]],
   "serrin-skiff": [["lunge", "R"], ["slash", "R"]], "skillet-sid": [["bat", "R"], ["chop", "R"]], "barnacle-bud": [["bat2", "R"], ["chop2", "R"]], "halden-spout": [["chop2", "R"], ["bat2", "R"]], "raska-frostfin": [["chop2", "R"], ["slash", "R"]],
   "mara-mopwater": [["bat2", "R"], ["poke", "R"]], "vero-kelp": [["chop2", "R"], ["poke", "R"]], "captain-bracknell": [["chop", "R"], ["bat", "R"]], "tilda-fuse": [["shot", "R"], ["chop", "R"]],
-  "winston": [["slash", "R"], ["backcut", "R"]], "bosun-winston": [["slash", "R"], ["bat", "R"]], "winston-god-of-the-four-winds": [["slash", "R"], ["slash", "L"]], "winston-the-storm-gull": [["slash", "R"], ["backcut", "R"]], "captain-winston": [["slash", "R"], ["slash", "L"]], "winston-admiral-of-the-dawn": [["slash", "R"], ["backcut", "L"]], "coralie-drift": [["slash", "R"], ["slash", "L"]],
+  "winston": [["slash", "R"], ["backcut", "R"]], "bosun-winston": [["slash", "R"], ["bat", "R"]], "winston-god-of-the-four-winds": [["slash", "R"], ["slash", "L"]], "winston-the-storm-gull": [["slash", "R"], ["slash", "L"]], "captain-winston": [["slash", "R"], ["slash", "L"]], "winston-admiral-of-the-dawn": [["slash", "R"], ["slash", "L"]], "coralie-drift": [["slash", "R"], ["slash", "L"]],
   "mossback-marn": [["bash", "L"], ["hook", "R"]], "dame-nacre": [["bash", "L"], ["palm", "R"]]
 };
 (function () {
   const own = (name, side, more) => { const d = STRIKES[name]; if (!d) return null; const def = more ? Object.assign({}, d, more) : d; return { def, name, side: side === "L" ? 1 : -1, both: !!d.both, kick: !!d.kick }; }, NAME = { ram: "elbow" };
   const was = strikeFor; strikeFor = function (hero, n, rel, name) {
     const c = was.apply(this, arguments), L = HERO_ARMS[hero] || HERO_HANDS[hero]; if (!L) return c; const m = L[n % L.length]; let k = NAME[m[0]] || m[0]; if (k === "palm" && m[1] === "B") k = "push"; const S = own(k, m[1] === "B" ? "R" : m[1]); if (!S || !c) return c;
-    if (FIGHT_STANCE[hero]?.twin && (k === "slash" || k === "backcut")) {
+    S.def = STRIKE_STYLE(hero, n % L.length, S.def);
+    if ((FIGHT_STANCE[hero]?.twin || hero === "coralie-drift") && (k === "slash" || k === "backcut")) {
       // The other cutlass clears the face as the striking shoulder rotates through.
       const guard = [
         { O: [.52, -.18, .22], Ow: [.9, .15, .3] },
@@ -24181,11 +24652,12 @@ const HERO_ULTS = {
 };
 (function () {
   const make = (D, name, side, more) => { const d = D[name]; if (!d) return null; const def = more ? Object.assign({}, d, more) : d; return { def, name, side, both: false, kick: false }; };
-  const cf = castFor; castFor = function (hero, el, rel) { const c = cf.apply(this, arguments), H = HERO_CAST[hero]; if (!c) return c; let k = H ? H[0] : { storm: "flick", tide: "scoop", steel: "disc", shell: "palm", claw: "rake", spirit: "unfurl", magma: "heave", frost: "lance" }[el] || "palm"; if (EL_THROW.has(hero)) k = "hurl"; else if (EL_BLADE.has(hero)) k = "blade"; else if (H && H[1] === "B") k = "press"; const S = make(CASTS, k, c.side); if (S) {
+  const cf = castFor; castFor = function (hero, el, rel, recipe) { const c = cf.apply(this, arguments), H = HERO_CAST[hero]; if (!c || recipe) return c; let k = H ? H[0] : { storm: "flick", tide: "scoop", steel: "disc", shell: "palm", claw: "rake", spirit: "unfurl", magma: "heave", frost: "lance" }[el] || "palm"; if (EL_THROW.has(hero)) k = "hurl"; else if (EL_BLADE.has(hero)) k = "blade"; else if (H && H[1] === "B") k = "press"; const S = make(CASTS, k, c.side); if (S) {
       if (FIGHT_STANCE[hero]?.twin && (k === "blade" || k === "flick")) {
         // Keep the offhand blade on the outside of its arm through release.
         S.def = { ...S.def, keys: S.def.keys.map(key => ({ ...key, O: [.23, -.51, .22], Ow: [.86, .22, .26] })) };
       }
+      S.def = castAccent(hero, S, false);
       c.own = S; c.tilt = null; c.kick = null; } return c; };
   const up = ultPose; ultPose = function (hero, el, rel) { const c = up.apply(this, arguments), H = HERO_ULTS[hero]; if (!H || !c) return c; const s = H[1] === "L" ? 1 : -1, S = make(ULTS, H[0], s, H[2]);
     if (S && S.name === "cross" && FIGHT_STANCE[hero]?.twin) {
@@ -24198,7 +24670,7 @@ const HERO_ULTS = {
       ];
       S.def = { ...S.def, keys: S.def.keys.map((key, i) => ({ ...key, ...cut[i] })) };
     }
-    if (S) { c.own = S; c.tilt = null; c.side = s; c.arms[0].side = s; } return c; };
+    if (S) { S.def = castAccent(hero, S, true); c.own = S; c.tilt = null; c.side = s; c.arms[0].side = s; } return c; };
 })();
 
 /* ===== 29.4 fix: new vaults show up by themselves =====
