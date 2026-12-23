@@ -2231,16 +2231,19 @@ select.rsel283 { position: absolute !important; width: 1px !important; height: 1
 @media (max-width: 600px) { .fv283 { margin: 12px 10px 4px; } .fv283 .fvopen { width: 100%; } .fv283 .fvbig { font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { .fv283.ready { animation: none; } }
 /* live pull banners: their own spot just under the top bar; nothing moves when they come and go */
-.pf283 { position: fixed; left: 50%; transform: translateX(-50%); z-index: 950; width: min(780px, calc(100vw - 20px)); pointer-events: none; }
-.pfbox { --tc: var(--common, #b9bfca); display: flex; align-items: center; gap: 22px; padding: 14px 30px 14px 14px; border-radius: 24px; pointer-events: auto;
-  background: linear-gradient(180deg, rgba(20, 30, 70, .97), rgba(9, 15, 40, .97)); border: 3px solid var(--tc); color: #eef2ff; font: 600 30px/1.22 Inter, sans-serif;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, .55), 0 0 34px color-mix(in srgb, var(--tc) 45%, transparent); opacity: 0; transform: translateY(-6px) scale(.98); transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .3, 1); }
+.pf283 { position: fixed; left: 50%; transform: translateX(-50%); z-index: 950; width: min(460px, calc(100vw - 24px)); pointer-events: none; }
+.pfbox { --tc: var(--common, #b9bfca); display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(20, 30, 70, .97), rgba(9, 15, 40, .97)); border: 2px solid var(--tc); color: #eef2ff; font: 600 17px/1.17 Inter, sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .42), 0 0 14px color-mix(in srgb, var(--tc) 26%, transparent); opacity: 0; transform: translateY(-6px) scale(.98); transition: opacity .3s, transform .35s cubic-bezier(.2, .8, .3, 1); }
 .pfbox.in { opacity: 1; transform: none; } .pfbox.out { opacity: 0; transform: translateY(-6px); }
-.pfbox .pftx { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; } .pfbox .pfic { width: 124px; height: 124px; flex: none; border-radius: 18px; display: grid; place-items: center; background: color-mix(in srgb, var(--tc) 18%, rgba(0, 0, 0, .3)); }
-.pfbox .pfic img { width: 110px; height: 110px; object-fit: contain; }
-@media (max-width: 700px) { .pfbox { gap: 14px; padding: 10px 16px 10px 10px; font-size: 20px; border-radius: 20px; } .pfbox .pfic { width: 84px; height: 84px; } .pfbox .pfic img { width: 74px; height: 74px; } }
-@media (max-height: 480px) and (orientation: landscape) { .pfbox { font-size: 19px; padding: 8px 16px 8px 8px; gap: 12px; } .pfbox .pfic { width: 66px; height: 66px; } .pfbox .pfic img { width: 58px; height: 58px; } }
-.pfbox .pftx b { color: #fff; } .pfbox .pftx em { font-style: normal; font-weight: 900; color: var(--tc); text-shadow: 0 0 10px color-mix(in srgb, var(--tc) 50%, transparent); }
+.pfbox .pftx { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.pfbox .pfic { width: 54px; height: 54px; flex: none; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--tc) 18%, rgba(0, 0, 0, .3)); }
+.pfbox .pfic img { width: 46px; height: 46px; object-fit: contain; }
+@media (max-width: 700px), (max-height: 480px) and (orientation: landscape) {
+  .pfbox { gap: 9px; padding: 6px 10px 6px 6px; font-size: clamp(14px, 4vw, 15px); line-height: 1.24; border-radius: 13px; }
+  .pfbox .pfic { width: 44px; height: 44px; } .pfbox .pfic img { width: 38px; height: 38px; }
+}
+.pfbox .pftx b { display: inline-block; vertical-align: bottom; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; } .pfbox .pftx em { font-style: normal; font-weight: 900; color: var(--tc); text-shadow: 0 0 10px color-mix(in srgb, var(--tc) 50%, transparent); }
 .pfbox.t-uncommon { --tc: var(--uncommon, #5fd47a); } .pfbox.t-rare { --tc: var(--rare, #4aa3ff); } .pfbox.t-epic { --tc: var(--epic, #b57bff); }
 .pfbox.t-legendary { --tc: var(--legendary, #ff9a2e); } .pfbox.t-mythic { --tc: var(--mythic, #ffd24a); background: linear-gradient(180deg, #121008, #050507); }
 @media (prefers-reduced-motion: reduce) { .pfbox { transition: opacity .2s; transform: none !important; } }
@@ -3573,8 +3576,7 @@ html.inarena body > .modal:not(.open) { display: none; }
 .v9badge, .v9plate { display: flex; align-items: center; justify-content: center; } .v9bb { position: absolute; inset: 0; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rim) 75%, transparent)); } .v9badge > span, .v9plate > strong { position: relative; display: block; width: max-content; text-align: center; text-transform: uppercase; text-shadow: 0 1px 2px #000; }
 .v9badge > span { font-weight: 800; line-height: 1.1; letter-spacing: .06em; color: var(--hot); white-space: nowrap; } .v9plate > strong { font-weight: 800; line-height: 1.14; letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: balance; }
 .v9note { text-align: center; font-weight: 600; line-height: 1.3; color: #d5e2f8; }
-.v9plain { position: fixed; inset: 0; z-index: 3; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); overflow: hidden; background: radial-gradient(ellipse at 50% 46%, #142e52, #07132a 55%, #020713); } .v9plain .v9x { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); left: auto; z-index: 4; } #vaultmodal.v9over > .vstage { visibility: hidden; }
-.tv-fullscreen.v9land > div:not(.v9r):not(.vacts) { left: calc(var(--v9col, 58%) + 4px) !important; }
+.v9plain { position: fixed; inset: 0; z-index: 3; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom, 0px); overflow: hidden; background: radial-gradient(ellipse at 50% 46%, #142e52, #07132a 55%, #020713); } #vaultmodal.v9over > .vstage { visibility: hidden; }
 
 .odds2h { margin-top: 16px !important; flex: 1 1 100%; } .odds [data-odds] { display: block; } .odds span.t-mythic { background: #050507; color: var(--mythic); }
 @media (max-width: 380px) { .vacts.v9in { gap: 8px; } .vacts.v9in button { min-width: 84px; padding: 10px 12px; font-size: 15px; } }
@@ -3590,8 +3592,75 @@ html.inarena body > .modal:not(.open) { display: none; }
 .v9auto { appearance: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 24px; border: 1px solid #ffffff40; background: #081428ce; color: #eef6ff; font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
 .v9auto .v9al i { font-style: normal; } .v9auto .v9sw { position: relative; width: 38px; height: 22px; border-radius: 999px; background: #3a4763; transition: background .15s; flex: none; } .v9auto .v9sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .v9auto.on { border-color: #ffd24a; } .v9auto.on .v9sw { background: #e0a51c; } .v9auto.on .v9sw::after { transform: translateX(16px); } .v9auto:focus-visible { outline: 3px solid #ffd24a; outline-offset: 2px; }
-.v9auto.v9ap { position: absolute; z-index: 4; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); } .v9auto.v9aq { margin: 12px auto 0; }
-@media (max-width: 430px) { .v9auto .v9al i { display: none; } .v9auto { padding: 0 10px 0 12px; gap: 7px; } .tv-fullscreen .v9auto.v9aq .v9al i { display: inline; } }
+.v9auto.v9aq { margin: 12px auto 0; }
+@media (max-width: 430px) { .v9auto { padding: 0 10px 0 12px; gap: 7px; } }
+
+/* The vault is the focal point. Keep the controls grouped at its foot. */
+.v9dock {
+  position: absolute; z-index: 4; inset-inline: 0; margin-inline: auto;
+  width: min(648px, calc(100% - 24px)); box-sizing: border-box; display: grid;
+  grid-template-columns: 1fr 1.46fr 1fr 1fr; align-items: stretch; gap: 10px;
+}
+.v9dock[hidden], .v9dock button[hidden] { display: none; }
+.v9dock button, .v9prizeAuto, .vacts.v9in button {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  margin: 0; min-width: 0; min-height: clamp(54px, 6.2vh, 66px);
+  padding: 10px 14px; box-sizing: border-box; border-radius: 15px;
+  font: 700 clamp(17px, 1.2vw, 20px)/1.18 Inter, system-ui, sans-serif;
+  cursor: pointer; text-transform: none; letter-spacing: normal; touch-action: manipulation;
+  transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+.v9dock button, .v9prizeAuto, .vacts.v9in .btn-ghost {
+  background: linear-gradient(180deg,#162f51,#0b1d36); color: #eff7ff;
+  border: 1px solid #668bb9a8; box-shadow: inset 0 1px 0 #ffffff10, 0 5px 17px #01071566;
+}
+.v9dock .v9skip, .vacts.v9in .btn-gold {
+  background: linear-gradient(180deg,#ffebae,#ffce50 66%,#ecad29); color: #241703;
+  border: 1px solid #ffdc73; box-shadow: inset 0 1px 1px #fff7cf, 0 4px 20px #f1b23726;
+}
+.v9skip::after {
+  content: ""; display: inline-block; width: 17px; height: 13px; margin-left: 10px;
+  background: currentColor; clip-path: polygon(0 0,50% 48%,50% 0,100% 50%,50% 100%,50% 52%,0 100%);
+}
+
+.v9dock .v9auto, .v9prizeAuto { gap: 12px; }
+.v9dock .v9auto.on, .v9prizeAuto.on { border-color: #ffda70; color: #ffe6a4; background: #2d281c; }
+.v9prizeAuto { position: absolute; z-index: 3; transform: translateX(-50%); min-width: 200px; }
+.vacts.v9in { align-items: stretch; }
+.vacts.v9in button { min-width: 132px; padding-inline: 24px; }
+.v9dock button:focus-visible, .v9prizeAuto:focus-visible, .vacts.v9in button:focus-visible {
+  outline: 3px solid #a3e5ff; outline-offset: 3px;
+}
+@media (hover:hover) {
+  .v9dock button:hover, .v9prizeAuto:hover, .vacts.v9in button:enabled:hover { filter: brightness(1.15); border-color: #a3e5ff; }
+}
+@media (max-width: 650px) {
+  .v9dock { width: min(420px, calc(100% - 24px)); grid-template-columns: minmax(0,1fr) minmax(0,1.22fr); gap: 9px; }
+  .v9dock button, .v9prizeAuto, .vacts.v9in button {
+    font-size: 16px; min-height: 52px; border-radius: 13px; min-width: 0; padding: 9px;
+  }
+  .v9dock .v9auto, .v9prizeAuto { gap: 8px; }
+  .v9prizeAuto { min-width: 182px; }
+  .vacts.v9in button { flex: 1 1 0; }
+  .vacts.v9in button.btn-gold { flex-grow: 2; }
+}
+@media (max-width: 359px), (max-height: 600px) {
+  .v9dock button, .v9prizeAuto, .vacts.v9in button { font-size: 15px; padding: 8px 6px; min-height: 48px; }
+}
+.vacts.v9in[data-hide] { visibility: hidden; }
+
+/* Keep the paid prompt and the waiting message clear of the close button. */
+#vaultmodal #vclose { width: 48px; height: 48px; top: 6px; right: 6px; }
+#vaultmodal .vtitle:not(.off) { margin-inline: 46px; max-height: none; text-align: center; }
+#vaultmodal .vtitle b small { display: block; margin-top: 4px; }
+#vaultmodal .v9wait ~ .vtext:empty, #vaultmodal .v9wait ~ .vacts:empty { display: none; }
+#vaultmodal .v9aq, #vaultmodal .v9sit ~ .vacts button { min-height: 48px; }
+@media (max-width: 385px), (max-height: 480px) {
+  #vaultmodal .vtitle b { font-size: 17px; letter-spacing: .01em; }
+  #vaultmodal .vtitle small { letter-spacing: .1em; }
+  #vaultmodal .v9sit ~ .vacts button { flex: 1 1 0; min-width: 80px; padding-inline: 6px; }
+  #vaultmodal .v9sit ~ .vacts .btn-gold { flex-grow: 1.5; }
+}
 
 </style>
 </head>
@@ -7127,6 +7196,8 @@ const H3D = (() => {
     const iw = inv4(W, h); if (!iw) return;
     w.gp = xp(iw, 0, G); w.ga = xv(iw, 0, ax);
   }
+  // 29.4: a fighter without a weapon closes his hands (P3: while he waits, guards and strikes; the element moves, the Ultimate and the victory keep the open hands they were made with)
+  function fist(a) { if (a.P || a.P3) return; for (const S of ["RightHand", "LeftHand"]) { const b = a.A.names.findIndex(n => new RegExp(S + "$", "i").test(n || "")); if (b >= 0) try { gripPrep(a, { bone: b, side: S === "LeftHand" ? -1 : 1 }, { curl: 165 }); } catch (e) {} } a.P3 = a.P; a.P = null; }
   /* ---- 29.3: a sword held the way a sword is held (the owner's photo is the reference). The handle runs diagonally through the palm, from the heel of the hand to behind the first finger;
      the four fingers go round it and come back to the palm; the thumb lies along its back; the blade leaves on the thumb's side and carries on the line of the forearm, about 40 degrees off it;
      the guard's bow lies in front of the fingers. Fingers and thumb are bent once, in a copy of the mesh that only standing heroes use (w.h = the hand's own frame; the swings keep their fist as it was).
@@ -7235,8 +7306,10 @@ const H3D = (() => {
     a.castZ = 0; if (a.cast) castPose(a);                                   // 28.7: the Element cast lies over whatever the hero is doing (standing or walking)
     if (a.plant && A.h0) { a.drift[0] = a.world[A.hips * 16 + 12] - A.h0[0]; a.drift[1] = a.world[A.hips * 16 + 14] - A.h0[1] - a.castZ; plantFeet(a); }
     if (a.attach) wristTurn(a);
+    if (a.plant && A.h0) a.pdt = 0;  // both feet and grip need this frame’s time
     if (a.show && a.show.fight && a.show.w > 0) {                              // 29.3: the swordsman's waiting stance in a fight: worked out on top of the finished pose, so nothing in the moves themselves (blends, wrists, feet) ever knows about it
       if (!A.bw) { const t = makeActor(A); pose(t, null, 0); A.bw = new Float32Array(t.world); } const B = A.bw, W = a.world, w = sm01(a.show.w); for (let i = 0; i < W.length; i++) W[i] += (B[i] - W[i]) * w; showPose(a); }
+    if (a.motion3) a.motion3.pose(a, bones(A), aimBone, turnAt, wpos);
     for (let j = 0; j < A.joints.length; j++) mul(a.sk, j * 16, a.world, A.joints[j] * 16, A.ibm, j * 16);
     if (((clip && clip.stand) || a.gw > .5) && A.pos && A.jidx && A.wts) {      // 28.6: the standing pose keeps its feet on the sand all through its breathing/sway (it is not a clip with its own ground)
       const d = lowY(a) - A.minY; if (Math.abs(d) > 1e-6) { for (let i = 0; i < A.n; i++) a.world[i * 16 + 13] -= d; for (let j = 0; j < A.joints.length; j++) a.sk[j * 16 + 13] -= d; } }
@@ -7261,10 +7334,11 @@ const H3D = (() => {
     const P = wpos(a.world, i), Q = wpos(a.world, j), d0 = nrm3([Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]), d1 = nrm3(dir); let ax = crs3(d0, d1); const sl = Math.hypot(ax[0], ax[1], ax[2]), ang = Math.atan2(sl, dot3(d0, d1));
     if (sl < 1e-5) { if (dot3(d0, d1) > 0) return; ax = Math.abs(d0[1]) < .9 ? nrm3(crs3(d0, [0, 1, 0])) : [1, 0, 0]; } else ax = [ax[0] / sl, ax[1] / sl, ax[2] / sl];
     turnAt(a, list, P, ax, ang * w); }
-  function legTo(a, b, F, R0) {                                 // knees: put the foot back where it was after the hips moved (two bones, the knee keeps its side)
+  function legTo(a, b, F, R0, kick) {                                 // knees: put the foot back where it was after the hips moved (two bones, the knee keeps its side)
     const W = a.world, D = a.A.bn.desc, U = wpos(W, b.up), K = wpos(W, b.leg), T = wpos(W, b.foot), l1 = Math.hypot(K[0] - U[0], K[1] - U[1], K[2] - U[2]), l2 = Math.hypot(T[0] - K[0], T[1] - K[1], T[2] - K[2]);
     let v = [F[0] - U[0], F[1] - U[1], F[2] - U[2]], L = Math.hypot(v[0], v[1], v[2]); const lim = (l1 + l2) * .9995; if (L > lim) { v = v.map(q => q * lim / L); L = lim; } const n = v.map(q => q / L);
-    let h = [K[0] - U[0], K[1] - U[1], K[2] - U[2] + l1 * .16]; const dn = dot3(h, n); h = [h[0] - n[0] * dn, h[1] - n[1] * dn, h[2] - n[2] * dn]; const hl = Math.hypot(h[0], h[1], h[2]); h = hl > 1e-4 * l1 ? h.map(q => q / hl) : [0, 0, 1];
+    // During a kick the knee stays on the forward/up side as the shin extends.
+    let h = kick ? [0, n[2], -n[1]] : [K[0] - U[0], K[1] - U[1], K[2] - U[2] + l1 * .16]; const dn = dot3(h, n); h = [h[0] - n[0] * dn, h[1] - n[1] * dn, h[2] - n[2] * dn]; const hl = Math.hypot(h[0], h[1], h[2]); h = hl > 1e-4 * l1 ? h.map(q => q / hl) : [0, 0, 1];
     const ca = Math.max(-1, Math.min(1, (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L))), sa = Math.sqrt(1 - ca * ca), kn = [n[0] * ca + h[0] * sa, n[1] * ca + h[1] * sa, n[2] * ca + h[2] * sa];
     aimBone(a, D[b.up], b.up, b.leg, kn, 1); const K2 = wpos(W, b.leg); aimBone(a, D[b.leg], b.leg, b.foot, [F[0] - K2[0], F[1] - K2[1], F[2] - K2[2]], 1);
     if (R0) { const o = b.foot * 16, iv = inv4(W, o); if (iv) { const T2 = new Float32Array(16), M2 = new Float32Array(16); T2.set(R0); T2[12] = W[o + 12]; T2[13] = W[o + 13]; T2[14] = W[o + 14]; mul(M2, 0, T2, 0, iv, 0); const c = new Float32Array(16); for (const i of D[b.foot]) { mul(c, 0, M2, 0, W, i * 16); W.set(c, i * 16); } } } }
@@ -7275,7 +7349,7 @@ const H3D = (() => {
   function faceKeep(a) {
     const atk = /^attack2?$/.test(a.name); if (atk) a.fkeep = true; else if (!a.bl) a.fkeep = false; if (!a.fkeep) return; const b = bones(a.A), W = a.world, H = a.A.hips; let x = 0, z = 0;
     for (const k of ["up", "arm"]) { const l = b.Left[k], r = b.Right[k]; if (l < 0 || r < 0) continue; const dx = W[l * 16 + 12] - W[r * 16 + 12], dz = W[l * 16 + 14] - W[r * 16 + 14], n = Math.hypot(dx, dz) || 1; x -= dz / n; z += dx / n; }   // where the hips and the chest point
-    if (Math.hypot(x, z) < .05) return; const r = Math.atan2(x, z), w = atk ? sm01((a.t - (a.tBeg || 0)) / Math.max(.05, a.speed || 1) / .08) : a.bl ? 1 - sm01(a.bl.t / a.bl.dur) : 0;
+    if (Math.hypot(x, z) < .05) return; const r = Math.atan2(x, z), w = atk && a.motion3 && a.motion3.chain ? 1 : atk ? sm01((a.t - (a.tBeg || 0)) / Math.max(.05, a.speed || 1) / .08) : a.bl ? 1 - sm01(a.bl.t / a.bl.dur) : 0;
     if (w > 0) turnAt(a, b.all || (b.all = a.A.names.map((_, i) => i)), wpos(W, H), [0, 1, 0], (FACE_MAX * Math.sin(r) - r) * w);
   }
   /* 28.7.4: nobody stands or walks bent over. Some waiting poses fold the hero forward (the Storm Gull's by more than 40 degrees): the back is straightened to a few
@@ -7288,6 +7362,7 @@ const H3D = (() => {
   }
   const sm01 = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   function castPhase(c) {                                       // -> [weight, index, blend] : where we are between wind-up (0), release (1) and follow-through (2)
+    if (c.motion3) return c.motion3(c);
     const t = c.t, w = c.rel * .62, f = c.rel + .1; if (t < w) return [sm01(t / w), 0, 0]; if (t < c.rel) { const k = (t - w) / Math.max(.01, c.rel - w); return [1, 0, k * k]; }
     if (t < f) return [1, 1, sm01((t - c.rel) / .1)]; return [1 - sm01((t - f) / Math.max(.05, c.end - f)), 2, 0]; }
   /* ---- 29.1: the guard. The old shield moves were made for each model on its own: many leaned far back or to the side, and the feet stayed behind when the
@@ -7339,6 +7414,7 @@ const H3D = (() => {
   function showEnd(a) { a.show = null; for (const m of a.attach || []) { m.sd = null; if (m.W0) m.W = m.W0; if (m.grip0 != null) m.grip = m.grip0; } }
   // where in the loop: t seconds since it began. The one gesture runs between 1.3 and 4.5 s of every ten: up, held, back
   function showAt(a, t) { const s = a.show; if (!s) return; s.t = t % SHOW_LOOP; const u = s.t - 1.3; s.k = !s.p.go || u < 0 || u > 3.2 ? 0 : u < 1 ? sm01(u) : u < 2 ? 1 : 1 - sm01((u - 2) / 1.2); }
+  const lerp3 = (K, i, k) => K[i].map((v, n) => v + (K[Math.min(2, i + 1)][n] - v) * k);
   function castPose(a) {
     const A = a.A, b = bones(A), c = a.cast, [w, i, k] = castPhase(c); if (w <= 0) return; const lerp = arr => { const p = arr[i], q = arr[Math.min(2, i + 1)]; return p + (q - p) * k; }, D = b.desc, H = A.hips;
     const feet = ["Left", "Right"].map(S => b[S].up >= 0 && b[S].leg >= 0 && b[S].foot >= 0 ? [wpos(a.world, b[S].foot), a.world.slice(b[S].foot * 16, b[S].foot * 16 + 16)] : null);
@@ -7346,17 +7422,25 @@ const H3D = (() => {
     const drop = lerp(c.drop) * w * leg, fwd = lerp(c.step || [0, 0, 0]) * w * leg;
     if (drop || fwd) { shiftAll(a, 0, -drop, fwd); a.castZ = fwd; if (feet[0]) legTo(a, b.Left, feet[0][0], feet[0][1]); if (feet[1]) legTo(a, b.Right, feet[1][0], feet[1][1]); }
     if (b.spine >= 0) { const pv = wpos(a.world, b.spine); turnAt(a, D[b.spine], pv, [0, 1, 0], lerp(c.twist) * w * .55); if (b.spine1 >= 0) turnAt(a, D[b.spine1], wpos(a.world, b.spine1), [0, 1, 0], lerp(c.twist) * w * .45); turnAt(a, D[b.spine], pv, [1, 0, 0], lerp(c.lean) * w); }
+    if (c.kick) { const S = c.kick.side < 0 ? "Right" : "Left", B = b[S], q = lerp3(c.kick.k, i, k), u = wpos(a.world, B.up), P = wpos(a.world, B.foot), f = i === 1 ? 1 : w, sx = c.kick.side;      // 29.4: a real kick: the knee comes up, the foot goes out from the hip and comes back under the body
+      if (B.up >= 0 && B.leg >= 0 && B.foot >= 0) legTo(a, B, [0, 1, 2].map(n => P[n] + (u[n] + [q[2] * sx, q[1], q[0]][n] * leg - P[n]) * f), null, true); }
     for (const m of c.arms) { const B = b[m.side < 0 ? "Right" : "Left"], sx = m.side; if (B.arm < 0 || B.fore < 0 || B.hand < 0) continue;
       const v = n => { const p = m.k[i][n], q = m.k[Math.min(2, i + 1)][n]; return nrm3([(p[2] + (q[2] - p[2]) * k) * sx, p[1] + (q[1] - p[1]) * k, p[0] + (q[0] - p[0]) * k]); };
       aimBone(a, D[B.arm], B.arm, B.fore, v(0), w); aimBone(a, D[B.fore], B.fore, B.hand, v(1), w); if (B.tip >= 0) aimBone(a, D[B.hand], B.hand, B.tip, v(2), w * (m.wrist == null ? 1 : m.wrist)); } }
   /* 28.7: planted feet. While a hero swings, casts, takes a hit or stands, a foot that is on the sand stays exactly where it is (the leg bends to
      follow the body); it is let go when the move lifts it, when the hero walks or jumps, or when the body has moved too far away. */
   function plantFeet(a) {
-    const A = a.A, b = bones(A), nm = a.name, on = a.y < .04 * a.size && nm !== "walk" && !(a.wk > .05) && nm !== "jump" && nm !== "ko" && nm !== "victory", L = a.pf || (a.pf = [{ k: 0 }, { k: 0 }]), dt = a.pdt || 0; a.pdt = 0;
+    const A = a.A, b = bones(A), nm = a.name, on = a.y < .04 * a.size && nm !== "walk" && !(a.wk > .05) && nm !== "jump" && nm !== "ko" && nm !== "victory", L = a.pf || (a.pf = [{ k: 0 }, { k: 0 }]), dt = a.pdt || 0;
     const s = A.scale * a.size, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oz = -(A.h0[1] + a.drift[1]); if (a.lyaw != null && Math.abs(a.yaw - a.lyaw) > .02) L[0].on = L[1].on = false; a.lyaw = a.yaw;
-    ["Left", "Right"].forEach((S, i) => { const B = b[S], q = L[i]; if (B.up < 0 || B.leg < 0 || B.foot < 0) return; const p = wpos(a.world, B.foot), st = stageAt(a, p); if (A.fy === undefined) { const t = makeActor(A); pose(t, null, 0); A.fy = [wpos(t.world, b.Left.foot)[1], wpos(t.world, b.Right.foot)[1]]; }
+    ["Left", "Right"].forEach((S, i) => { const B = b[S], q = L[i]; if (B.up < 0 || B.leg < 0 || B.foot < 0) return; const p = wpos(a.world, B.foot), st = stageAt(a, p);
+      // 29.4: turning round: one foot, then the other
+      if (a.turn > 0 && a.turn < 1 && on) { const u = Math.sin(Math.PI * 2 * a.turn) * (i ? -1 : 1) * .05; if (u > .003) legTo(a, B, [p[0], p[1] + u / A.scale, p[2]], a.world.slice(B.foot * 16, B.foot * 16 + 16)); return; }
+      if (A.fy === undefined) { const t = makeActor(A); pose(t, null, 0); A.fy = [wpos(t.world, b.Left.foot)[1], wpos(t.world, b.Right.foot)[1]]; }
+      const mo = a.motion3, go = mo && mo.active ? mo.offset : 0, C = a.cast; if (C && C.kick && C.kick.side === (i ? -1 : 1)) { q.on = false; q.k = 0; return; }
+      if (go && Math.abs(go) > .05) { if (mo.lead == null) mo.lead = stageAt(a, wpos(a.world, b.Left.foot)).x * Math.sign(go) > stageAt(a, wpos(a.world, b.Right.foot)).x * Math.sign(go) ? 0 : 1;      // 29.4: stepping into a hit: the front foot steps along (it used to stay behind with the other one, so the body tipped forward like a plank)
+        if (mo.lead === i) { q.on = false; q.k = Math.max(0, q.k - dt * 14); const up = Math.min(.055, Math.abs(go - (mo.go0 == null ? go : mo.go0)) / Math.max(.004, dt) * .012); mo.go0 = go; mo.lift = (mo.lift || 0) + (up - (mo.lift || 0)) * Math.min(1, dt * 20); if (mo.lift > .004) { const F = [p[0], p[1] + mo.lift / A.scale, p[2]]; if (q.k <= 0) { legTo(a, B, F, a.world.slice(B.foot * 16, B.foot * 16 + 16)); return; } } } }
       const h = (p[1] - A.fy[i]) * A.scale;                                                            // how far the foot is off the ground (hero heights)
-      if (!on || h > .09) q.on = false; else if (!q.on && h < .05) { q.on = true; q.x = st.x; q.z = st.z; }
+      if (!on || h > .09) q.on = false; else if (!q.on && h < .05 && !(go && Math.abs(go) > .05 && mo.lead === i)) { q.on = true; q.x = st.x; q.z = st.z; }
       if (q.on && Math.hypot(st.x - q.x, st.z - q.z) > .30 * a.size) q.on = false;
       if (q.on) q.k = Math.min(1, q.k + dt * 14); else q.k = Math.max(0, q.k - dt * 9); if (q.k <= 0 || q.x == null) return;
       const tx = st.x + (q.x - st.x) * q.k, tz = st.z + (q.z - st.z) * q.k, dx = tx - a.x, dz = tz - a.z, bx = (cy * dx - sy * dz) / s - ox, bz = (sy * dx + cy * dz) / s - oz;
@@ -7365,7 +7449,7 @@ const H3D = (() => {
   function stageAt(a, p) { const A = a.A, s = A.scale * a.size, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oy = -A.minY, oz = -(A.h0[1] + a.drift[1]);
     return { x: a.x + s * (cy * (p[0] + ox) + sy * (p[2] + oz)), y: a.y + s * (p[1] + oy), z: a.z + s * (-sy * (p[0] + ox) + cy * (p[2] + oz)) }; }
   function handAt(a, side) { const b = bones(a.A)[side < 0 ? "Right" : "Left"], i = b.tip >= 0 ? b.tip : b.hand; return i < 0 || !a.A.h0 ? null : stageAt(a, wpos(a.world, i)); }
-  const shape = a => (a.show && a.P2) || a.P || null;                             // the hero's own mesh with the hands closed round the weapon: P2 while standing with a sword (hiltPrep), P in every move (gripPrep)
+  const shape = a => (a.show && a.P2) || (a.P3 && !(a.cast && !a.cast.strike) && !/^(ultimate|victory)$/.test(a.name) && a.P3) || a.P || null;                             // the hero's own mesh with the hands closed round the weapon: P2 while standing with a sword (hiltPrep), P in every move (gripPrep)
   function skinCPU(a) {
     const A = a.A, P = shape(a) || A.pos, Nn = A.nrm, JI = A.jidx, W = A.wts, m = a.sk, nv = P.length / 3, oP = a.outP || (a.outP = new Float32Array(nv * 3)), oN = a.outN || (a.outN = new Float32Array(nv * 3)); a.skd = false;
     for (let v = 0; v < nv; v++) {
@@ -7418,7 +7502,7 @@ const H3D = (() => {
     const nm = a.name, k = a.clip ? Math.min(1, a.tEnd != null ? Math.max(0, (a.t - a.tBeg) / Math.max(1e-3, a.tEnd - a.tBeg)) : a.t / a.clip.dur) : 0, sw = (nm === "attack" || nm === "attack2") ? Math.sin(Math.PI * Math.min(1, k * 1.4)) : nm === "ultimate" ? Math.sin(Math.PI * 2 * k) * .9 : nm === "hit" ? -Math.sin(Math.PI * k) * .25 : 0;
     let tl = (w.tilt + w.swing * sw) * Math.PI / 180; if (nm === "ko") tl += (koTilt(a, w) - w.tilt * Math.PI / 180) * sm01(k * 1.6);
     if (a.cast && a.cast.tilt != null && (a.cast.bothTilt || a.cast.arms[0].side === -w.side)) { const cw = castPhase(a.cast), q = [a.cast.tilt[0], a.cast.tilt[1], a.cast.tilt[2]], tq = q[cw[1]] + (q[Math.min(2, cw[1] + 1)] - q[cw[1]]) * cw[2]; tl += (tq * Math.PI / 180 - tl) * cw[0]; }
-    return tl;
+    return a.motion3 ? a.motion3.tilt(w, tl) : tl;
   }
   /* 28.7: the wrist turns so the closed fist always lies along the handle, whatever the arm is doing. */
   const WRIST_MAX = 1.7, WRIST_SPEED = 18;
@@ -7456,7 +7540,7 @@ const H3D = (() => {
       a.clip = null; a.name = "rest"; a.onEnd = null; return 0; }
     o = o || {}; const c = a.A.clips[name] || a.A.clips.idle; if (!c) return 0;
     if (a.clip && o.blend !== 0) a.bl = { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: o.blend || 0.16 };
-    a.clip = c; a.name = name; a.t = 0; a.tEnd = null; a.loop = !!o.loop; a.onEnd = o.onEnd || null; a.ended = false;
+    a.clip = c; a.name = name; a.t = 0; a.tBeg = null; a.tEnd = null; a.loop = !!o.loop; a.onEnd = o.onEnd || null; a.ended = false;
     const win = !o.loop && /^attack2?$/.test(name) ? strikeWin(a.A, name, o.max) : null;
     if (win) { a.t = a.tBeg = win[0]; a.tEnd = win[1]; a.speed = (win[1] - win[0]) / o.max; return o.max; }
     a.speed = o.max && c.dur > o.max ? c.dur / o.max : (o.speed || 1);
@@ -7465,10 +7549,11 @@ const H3D = (() => {
   // 29.3: a fighter with a sword waits in the stance of its card (a.fp). It steps out of it at once when it strikes (the swing starts from the same place as ever, so reach and
   // timing stay what they were), quickly for a block, a hit or a cast, and softly when it walks.
   function fightStance(a, dt) {
-    const P = a.fp[a.yaw > 0 ? 1 : 0]; let on = (a.name === "idle" || a.name === "rest") && !a.guard && !a.cast && a.gw < .3, s = a.show; if (s && s.p !== P) { if (s.w < .12) s.p = P; else on = false; }      // (turned round: the other side of the stance, so the blades are always seen from the side)
+    const P = a.fp[a.yaw > 0 ? 1 : 0]; let on = (a.name === "idle" || a.name === "rest") && !a.guard && !(a.cast && !(a.cast.strike && a.cast.t > a.cast.rel + (a.cast.follow || .12))) && a.gw < .3, s = a.show; if (s && s.p !== P) { if (s.w < .12) s.p = P; else on = false; }      // (turned round: the other side of the stance, so the blades are always seen from the side)
     if (!s) { if (!on || !(a.attach || []).some(m => m.h)) return; s = a.show = { fight: true, w: 0, t: 0, k: 0, p: P }; }
     s.t = (s.t + dt) % SHOW_LOOP; s.w = Math.max(0, Math.min(1, s.w + dt / (on ? .26 : /^attack2?$/.test(a.name) ? -.034 : a.name === "walk" ? -.16 : -.09))); if (!on && s.w <= 0) showEnd(a); }
   function step(a, dt) {
+    if (a.motion3) a.motion3.step(a, dt);
     a.pdt = dt; if (a.fp && (!a.show || a.show.fight)) fightStance(a, dt);
     a.gw += ((a.guard ? 1 : 0) - a.gw) * (1 - Math.exp(-dt * (a.guard ? 18 : 13))); if (a.gw < .01 && !a.guard) a.gw = 0;          // 29.1: the guard goes up in about a tenth of a second
     if (a.guard && a.gdT != null && (a.gdT -= dt) <= 0) { a.guard = false; a.gdT = null; const f = a.gdF; a.gdF = null; if (f) f(); }            // (shown once on a hero's card: it comes down again)
@@ -7477,7 +7562,7 @@ const H3D = (() => {
       a.wk += ((go ? 1 : 0) - a.wk) * (1 - Math.exp(-dt * 11)); if (a.wk < .01 && !go) a.wk = 0;
       if (a.wk > 0) { const g = gait(a), fw = Math.sign(Math.sin(a.yaw)) || 1, d = a.A.clips.walk.dur, sp = g ? a.gv * fw / Math.max(.05, g.v * a.size) : a.gv * fw; a.wt = ((a.wt + dt * Math.max(-5, Math.min(5, sp))) % d + d) % d; } else a.wt = a.name === "walk" ? a.t : a.A.clips.walk ? a.wt0 != null && a.name !== "idle" && a.name !== "rest" ? a.wt0 : a.A.clips.walk.dur * .25 : 0; if (a.name === "walk") a.wt0 = a.t; else if (!lg && a.wk < .01) a.wt0 = null; }
     if (a.clip && a.clip.stand) a.it = (a.it || 0) + dt;
-    if (a.clip) { a.t += dt * a.speed;
+    if (a.clip) { if (a.motion3 && a.motion3.clip === a.clip) a.t = a.motion3.sample(); else a.t += dt * a.speed;
       if (a.t < 0) { if (a.loop) a.t = (a.t % a.clip.dur + a.clip.dur) % a.clip.dur; else a.t = 0; }
       if (a.tEnd != null && !a.loop && a.t >= a.tEnd) { a.t = a.tEnd; if (!a.ended) { a.ended = true; const f = a.onEnd; a.onEnd = null; if (f) f(); } }
       else if (a.t >= a.clip.dur) { if (a.loop) a.t %= a.clip.dur; else { a.t = a.clip.dur; if (!a.ended) { a.ended = true; const f = a.onEnd; a.onEnd = null; if (f) f(); } } } }
@@ -7741,7 +7826,7 @@ const H3D = (() => {
   // Update 28.2: where a point of the 3D stage is on the page (CSS pixels inside the canvas), e.g. above a hero's head
   function project(v, x, y, z) { const m = v && v._vp; if (!m) return null; const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
     if (!(cw > 0)) return null; const W = v.canvas.clientWidth, H = v.canvas.clientHeight; return { x: (cx / cw + 1) / 2 * W, y: (1 - cy / cw) / 2 * H }; }
-  return { ok, points, show, showEnd, showAt, load, live: () => [...LIVE.keys()], view, play, stance, loadWeapon, attach, feet, span, gait, winCut, lift, project, handAt, elReady, step, draw: v => { const c = v.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); c.width = w; c.height = h; glc.width = w; glc.height = h; draw(v, w, h); const g = c.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(glc, 0, 0); } };
+  return { ok, fist, motionHooks: true, points, show, showEnd, showAt, load, live: () => [...LIVE.keys()], view, play, stance, loadWeapon, attach, feet, span, gait, winCut, lift, project, handAt, elReady, step, draw: v => { const c = v.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); c.width = w; c.height = h; glc.width = w; glc.height = h; draw(v, w, h); const g = c.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(glc, 0, 0); } };
 })();
 
 
@@ -9702,7 +9787,7 @@ function fightDraw(run, dt) {
     if (vh * asp > c.spanW + 1e-3) c.spanW = Math.max(c.spanW, vh * asp * 0.999);
     c.target[1] = vh * K * 0.5 - vh * gpad; if (A.classList.contains("is3d")) visW = Math.max(c.spanW, c.spanH * cv.clientWidth / fullH);   // (28.5: same ground line, more sky above)
     beachFit(run, A, cv); }
-  const lunge = i => { const t = run.lg[i]; return t > 0 ? Math.sin(Math.PI * (1 - t / 0.36)) * 0.2 : 0; };
+  const lunge = i => { const a = run.act[i]; if (a && a.motion3 && a.motion3.lunge) return a.motion3.lunge(run, i, PSIZE); const t = run.lg[i]; return t > 0 ? Math.sin(Math.PI * (1 - t / 0.36)) * 0.2 : 0; };
   const x0 = run.px + run.face[0] * lunge(0) * PSIZE, x1 = run.exs + run.face[1] * lunge(1) * PSIZE, bob = run.bob ? Math.abs(Math.sin(run.bob)) * 0.035 : 0;
   const br = run.over ? 0 : Math.sin(performance.now() / 420) * 0.007;
   const hop = i => { const h = run.winHop; if (!h || h.i !== i) return 0; const t = (performance.now() - h.t0) / 550 - 0.27; return t < 0 || t > 1 ? 0 : Math.sin(Math.PI * t) * 0.16; };   // one victory hop for heroes without a usable victory clip (29.2: it was three)
@@ -9712,7 +9797,7 @@ function fightDraw(run, dt) {
   run.gl = run.gl || [0, 0]; for (let i = 0; i < 2; i++) run.gl[i] += (gnd(run.act[i]) - run.gl[i]) * Math.min(1, dt * 10);
   // Update 28.2: each hero turns to face its own way (yours: your input; the computer: you; another player: what their page says)
   if (!run.pvp && !run.over && run.practice && run.pr && run.pr.ef) run.face[1] = run.pr.ef;   // Update 28.3: the computer turns round after a moment (Tyde: the server says, below)
-  for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a) continue; const want = 1.12 * run.face[i], dy = want - (a.yaw || 0); if (Math.abs(dy) > 0.001) a.yaw = (a.yaw || 0) + dy * Math.min(1, (dt || 0.016) * 18); }
+  for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a) continue; pivot(a, run, i, dt || 0.016); }                                         // 29.4: a pivot on both feet in a fixed time (p4_moves.js)
   if (run.over) endGlide(run, dt);
   if (run.act[0]) { run.act[0].x = x0; run.act[0].y = (run.jy + bob + br + hop(0)) * PSIZE - run.gl[0]; } if (run.act[1]) { run.act[1].x = x1; run.act[1].y = (-br + (run.ojt > 0 ? jumpY(1 - run.ojt / 0.5) : 0) + hop(1)) * PSIZE - run.gl[1]; }   // (28.2: heights scale with the hero)
   const pct = x => (50 + (x - run.camX) / visW * 100).toFixed(2) + "%";
@@ -13014,7 +13099,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612240150";
+const TYD_BUILD = "202612240300";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -13207,10 +13292,15 @@ const vSleep = ms => new Promise(r => setTimeout(r, ms));
 const vTimed = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 // one opening on the server, with its request number; a dropped connection is retried with the same number (same prize, no second vault)
 async function vOpenCall(kind, req) {
+  const uid = ME && ME.id, changed = () => !ME || ME.id !== uid;
+  const cancelled = { data: null, error: { message: "Account changed" } };
   const fn = kind === "daily" ? "claim_daily_req" : "open_paid_vault_req", old = kind === "daily" ? "claim_daily" : "open_paid_vault";
   for (let i = 0; i < 3; i++) {
+    if (changed()) return cancelled;
     if (i) { try { const s = await vTimed(sb.rpc("vault_open_result", { p_req: req }), 5000); if (s && !s.error && s.data && s.data.found && s.data.item) return { data: Object.assign({ ok: true }, s.data), error: null }; } catch (e) {} }   // 28.7: before trying again, ask what the first try did: its saved prize is shown, never a second vault
+    if (changed()) return cancelled;
     let r; try { r = await vTimed(sb.rpc(fn, { p_req: req }), 7000); } catch (e) { r = { data: null, error: e }; }
+    if (changed()) return cancelled;
     const err = r.error, msg = err ? String(err.message || err.code || err) : "";
     if (err && (err.code === "PGRST202" || /Could not find the function|does not exist|404/.test(msg))) { VOPEN.old = true; return sb.rpc(old); }   // (database update not installed yet)
     if (!err || !/Failed to fetch|NetworkError|network|timeout|502|503|504/i.test(msg)) return r;
@@ -13286,10 +13376,12 @@ openSiteVault = async function (kind, tuItems) {
 };
 // closed mid-reveal: the prize was already in your vault; show what it was when you come back (never a second prize)
 async function vOpenRecover() {
-  let s = null; try { s = JSON.parse(localStorage.getItem("tyd_vopen") || "null"); } catch (e) {}
+  if (VOPEN.busy) return;
+  let s = null, saved; try { saved = localStorage.getItem("tyd_vopen"); s = JSON.parse(saved || "null"); } catch (e) {}
   if (!s || !ME || s.uid !== ME.id) return; if (Date.now() - s.t > 30 * 60000) { try { localStorage.removeItem("tyd_vopen"); } catch (e) {} return; }
   try { const { data, error } = await sb.rpc("vault_open_result", { p_req: s.req }); if (error) return;
-    try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
+    if (VOPEN.busy || !ME || ME.id !== s.uid || localStorage.getItem("tyd_vopen") !== saved) return;
+    localStorage.removeItem("tyd_vopen");
     if (data && data.found && data.item) { const tier = data.tier === "cup" ? "mythic" : data.tier;
       buyBanner("\uD83C\uDF81 Your vault opened: " + (TIER_LABEL[tier] || "") + " " + data.item, "It's safe in your vault (the page closed before the reveal)."); } } catch (e) {}
 }
@@ -14499,14 +14591,20 @@ function pfGot(r) {
   pfPump();
 }
 function pfBlocked() {                                                                         // never over a battle, the tutorial, a menu, a pop-up or your own vault opening
-  return !!(document.querySelector(".arena.open, #g28, .askwrap.open, #vaultmodal.open, .modal.open, .t2-cover, .nxsheet, .menu:not(.hidden), .xpwrap.open")
-    || document.documentElement.classList.contains("g28on") || document.body.classList.contains("touring") || $("buybanner"));
+  return document.hidden || document.documentElement.matches(".t2-lock, .g28on, .inarena") || document.body.classList.contains("touring")
+    || !!document.querySelector(".arena.open, #g28, #gtcover, #result.g28demo:not(.hidden), .askwrap.open, .modal.open, .t2-cover, .nxsheet, .menu:not(.hidden), .xpwrap.open, #buybanner, .p3-paid, #req9, #msg9.on")
+    || (typeof MSG9 !== "undefined" && MSG9.q.length > 0);
+}
+function pfMuted() {
+  if (ME && PA.others === false) return true;
+  try { return localStorage.getItem("tyd_pa_others") === "0"; } catch (e) { return false; }
 }
 function pfPump() {
   if (PF.busy || !PF.q.length) return;
+  if (pfMuted()) { PF.q.length = 0; return; }
+  if (document.hidden) { document.addEventListener("visibilitychange", pfPump, { once: true }); return; }
   if (pfBlocked()) { clearTimeout(PF.t); PF.t = setTimeout(pfPump, 800); return; }
   const r = PF.q.shift(); if (Date.now() - r._at > 60000) return pfPump();                    // too old to be "live" any more
-  let off = false; try { off = localStorage.getItem("tyd_pa_others") === "0"; } catch (e) {} if (off) return pfPump();
   PF.busy = true; pfShow(r, () => { PF.busy = false; setTimeout(pfPump, 250); });
 }
 // 29: always 18 px under the top bar's real lower edge (10 px lower than before), wherever the page is scrolled; under the notch when the bar has scrolled away
@@ -14519,7 +14617,45 @@ function pfShow(r, done) {
   box.innerHTML = '<span class="pfic"><img alt=""></span><span class="pftx"><b>' + esc(r.username) + "</b> pulled " + (/^[aeiou]/i.test(rl) ? "an " : "a ") + '<em>' + esc(rl.toUpperCase()) + "</em> " + esc(r.item) + "!</span>";
   try { setIcon(box.querySelector("img"), r.item); } catch (e) {}
   area.appendChild(box); requestAnimationFrame(() => box.classList.add("in"));
-  setTimeout(() => { box.classList.remove("in"); box.classList.add("out"); setTimeout(() => { box.remove(); done(); }, 380); }, 4000);
+  // Keep a full four seconds of readable time. Watch only the shell and active overlays,
+  // so the battle renderer and the scrolling item grid stay out of this observer.
+  let left = 4000, since = performance.now(), timer = setTimeout(fade, left);
+  const prefs = $("prefothers"), classes = { attributeFilter: ["class"] };
+  function finish() {
+    watch.disconnect(); clearTimeout(timer);
+    document.removeEventListener("visibilitychange", sync);
+    prefs.removeEventListener("change", sync);
+    box.remove(); area.hidden = false; done();
+  }
+  function fade() {
+    box.classList.remove("in"); box.classList.add("out");
+    timer = setTimeout(finish, 380);
+  }
+  function sync() {
+    if (pfMuted()) { PF.q.length = 0; return finish(); }
+    const locked = pfBlocked();
+    if (area.hidden === locked) return;
+    const fresh = 60000 - (Date.now() - r._at);
+    if (box.classList.contains("out") || fresh <= 0) return finish();
+    clearTimeout(timer);
+    area.hidden = locked;
+    if (locked) {
+      left = Math.max(0, left - (performance.now() - since));
+      timer = setTimeout(finish, fresh);
+    } else {
+      pfPlace(area); since = performance.now(); timer = setTimeout(fade, left);
+    }
+  }
+  const watch = new MutationObserver(records => {
+    for (const m of records) for (const n of m.addedNodes) {
+      if (n.nodeType === 1 && n.matches("#msg9, .askwrap, .xpwrap")) watch.observe(n, classes);
+    }
+    sync();
+  });
+  watch.observe(document.body, { childList: true, ...classes });
+  for (const node of document.querySelectorAll("html, #arena, #result, .modal, .menu, #msg9, .askwrap, .xpwrap")) watch.observe(node, classes);
+  document.addEventListener("visibilitychange", sync);
+  prefs.addEventListener("change", sync);
 }
 (function () { const _rn = renderNav; renderNav = function () { const r = _rn.apply(this, arguments); if (sb && !PF.started) setTimeout(pfInit, 1200); return r; }; setTimeout(() => { if (sb && !PF.started) pfInit(); }, 2500); })();
 
@@ -14909,8 +15045,9 @@ const ownActivity = () => ownFeed("owner_activity", undefined, (data, sec) => {
 // The count comes from the server (free_vault_status), so it is always right.
 async function freeNextActs() {
   vaultActs([["Checking\u2026", "btn-gold vdis", null], ["Close", "btn-ghost", closeVaultModal]]);
+  const checking = $("vacts").firstElementChild;
   try { await loadClaimState(); } catch (e) {}
-  if (!$("vaultmodal").classList.contains("open")) return;
+  if (!$("vaultmodal").classList.contains("open") || $("vacts").firstElementChild !== checking) return;
   const n = FV ? (FV.ready || 0) : 0;
   vaultActs(n > 0 ? [["Open next (" + n + " left)", "btn-gold", () => openSiteVault("daily")], ["Close", "btn-ghost", closeVaultModal]]
                   : [["No free vaults left", "btn-gold vdis", null], ["Close", "btn-ghost", closeVaultModal]]);
@@ -15304,7 +15441,8 @@ const STRIKE_K = {
   slash: { k: [[[-.02, .82, .56], [.02, .97, .2], [0, 1, .1]], [[.9, .2, .26], [.98, .12, 0], [1, 0, 0]], [[.78, -.32, -.24], [.82, -.28, -.4], [.9, -.3, -.3]]], tw: [-.6, .45, .75], ln: [-.08, .16, .18], dr: [.04, .1, .13], st: [-.12, .2, .22], tilt: [118, 22, -16] },                // down across the body
   bash:  { k: [[[-.5, -.7, .3], [.75, .5, -.35], [.6, .8, 0]], [[.95, .02, .12], [1, .1, -.1], [1, .2, 0]], [[.9, -.05, .15], [1, .1, -.1], [1, .2, 0]]], tw: [-.55, .6, .55], ln: [-.03, .22, .2], dr: [.12, .14, .12], st: [-.18, .3, .28], tilt: [90, 90, 90] }                        // the shield, straight into them
 };
-const STRIKE_O = {                                                                                   // the other arm
+const STRIKE_O = {
+  cover: [[[-.2, -.5, .84], [.12, .94, .3], [.2, .95, .2]], [[-.3, -.5, .82], [.02, .93, .36], [.1, .95, .3]], [[-.3, -.52, .8], [.04, .93, .34], [.1, .95, .3]]],      // 29.4: the second sword: up beside the head as cover, never in front of the face                                                                                   // the other arm
   hold: [[[.35, -.8, .15], [.85, .1, -.5], [1, 0, -.2]], [[.72, -.5, .12], [.95, .06, -.3], [1, 0, 0]], [[.68, -.52, .12], [.93, .05, -.32], [1, 0, 0]]],
   back: [[[.55, -.55, .4], [.75, .5, -.3], [.6, .8, 0]], [[-.35, -.8, .45], [.55, .4, -.2], [.6, .6, 0]], [[-.4, -.78, .45], [.5, .4, -.2], [.6, .6, 0]]]
 };
@@ -15318,9 +15456,10 @@ const HERO_STRIKE = {
   "mossback-marn": [["bash", "L", {}]], "dame-nacre": [["bash", "L", {}]]
 };
 if (!MYTHIC_WINSTON_CUTLASS) { delete HERO_STRIKE["winston-god-of-the-four-winds"]; HERO_CAST["winston-god-of-the-four-winds"][1] = "R"; }
+const TWO_CUT = new Set(["winston-the-storm-gull", "captain-winston", "winston-admiral-of-the-dawn", "winston-god-of-the-four-winds"]);
 function strikeFor(hero, n, rel) {
   const L = HERO_STRIKE[hero]; if (!L) return null; const c = L[n % L.length], K = STRIKE_K[c[0]], m = c[2], s = c[1] === "L" ? 1 : -1;
-  return { strike: true, t: 0, rel, end: rel + .4, arms: [{ side: s, k: K.k }, { side: -s, k: STRIKE_O[m.o || (c[0] === "poke" ? "hold" : "back")] }], twist: (m.tw || K.tw).map(x => -s * x), lean: m.ln || K.ln, drop: m.dr || K.dr, step: m.st || K.st, tilt: (m.tilt || K.tilt).map(x => x + (c[0] !== "bash" && WEAPON_GRIP[hero] && WEAPON_GRIP[hero].grip > .6 ? 180 : 0)), bothTilt: false, side: s };   // (a pan, a mop, an anchor and a wheel are held by the far end of the handle: their head is the other way round)
+  return { strike: true, t: 0, rel, end: rel + .4, arms: [{ side: s, k: K.k }, { side: -s, k: STRIKE_O[m.o || (c[0] === "poke" ? "hold" : TWO_CUT.has(hero) ? "cover" : "back")] }], twist: (m.tw || K.tw).map(x => -s * x), lean: m.ln || K.ln, drop: m.dr || K.dr, step: m.st || K.st, tilt: (m.tilt || K.tilt).map(x => x + (c[0] !== "bash" && WEAPON_GRIP[hero] && WEAPON_GRIP[hero].grip > .6 ? 180 : 0)), bothTilt: false, side: s };   // (a pan, a mop, an anchor and a wheel are held by the far end of the handle: their head is the other way round)
 }
 
 /* ================= Update 28.7, part 2: THE ELEMENT MOVE =================
@@ -15538,7 +15677,7 @@ const EL_IMG = {}; function elFlat(run, f) { const I = EL_IMG[f.el] || (EL_IMG[f
   // a hit, a stun or an Ultimate ends a cast; the server cancels the shot itself when the hero was stunned before it left the hand
   const _fa = fightAnim; fightAnim = function (run, i, name, o) { const a = run.act[i]; if (a && (name === "ultimate" || name === "ko" || name === "victory" || (name === "hit" && a.cast && a.cast.strike))) a.cast = null;
     if (a && run.v && /^attack2?$/.test(name) && !run.over) {                                       // 28.7.4: a hero with a weapon strikes with it the way it is made to be used (cast.js)
-      const rel = i === 0 && run.hitAt ? Math.max(.14, Math.min(.5, (run.hitAt - performance.now()) / 1000)) : Math.max(.2, (o && o.max || .6) / 2), c = strikeFor((i ? run.opp : run.me).hero, run.strk ? run.strk[i]++ : ((run.strk = [0, 0])[i]++, 0), rel);
+      const rel = i === 0 && run.hitAt ? Math.max(.14, Math.min(.5, (run.hitAt - performance.now()) / 1000)) : Math.max(.2, (o && o.max || .6) / 2), c = strikeFor((i ? run.opp : run.me).hero, run.strk ? run.strk[i]++ : ((run.strk = [0, 0])[i]++, 0), rel, name);
       if (c) { a.cast = c; if (!/^(idle|rest|walk|block|jump)$/.test(a.name)) H3D.play(a, "idle", { loop: true }); return c.end; } }
     return _fa.apply(this, arguments); };
   const _of = openFight; openFight = function (d) { EP.list.length = 0; EL_DRAWS.length = 0; if (EP.f) EP.f.dur = 0; EP.on = false; const r = _of.apply(this, arguments); for (const s of [d && d.me, d && d.opp]) if (s && s.el) { elLoad(s.el); if (H3D.ok()) { H3D.elReady(s.el); setTimeout(() => H3D.elReady(s.el), 900); } } elPaint(d && d.me); return r; };
@@ -15763,7 +15902,7 @@ gtTour = async function (step) {
       if (col) { col.classList.remove("fold"); col.querySelector(".ctitle")?.setAttribute("aria-expanded", "true"); }
     }, "#collect", { tag: ex("collection"), title: "Collection", block: true, pad: 8, text: "See how many gifts you’ve found by rarity.", next: "Next", onNext: () => gtTour("heroes") });
   }
-  if (step === "heroes") return void await show(async () => { if (vaultPage) await vaultPage(); const col = $("collect"); if (col) { col.classList.add("fold"); col.querySelector(".ctitle")?.setAttribute("aria-expanded", "false"); } const vh = document.querySelector("#vswitch .vsh"); if (vh) vh.click(); gtDemoHeroes(); setTimeout(() => { if (GT.step === "heroes") gtDemoHeroes(); }, 300); }, () => document.querySelector("#vheroes .g28hgrid"),
+  if (step === "heroes") return void await show(async () => { if (vaultPage) await vaultPage(); const col = $("collect"); if (col) { col.classList.add("fold"); col.querySelector(".ctitle")?.setAttribute("aria-expanded", "false"); } const vh = document.querySelector("#vswitch .vsh"); if (vh) vh.click(); gtDemoHeroes(); setTimeout(() => { if (GT.step === "heroes" && document.querySelectorAll("#vheroes .g28hgrid .hcard").length !== GT_HEROES.length) gtDemoHeroes(); }, 300); }, () => document.querySelector("#vheroes .g28hgrid"),
       { tag: ex("heroes"), title: "Your Heroes", block: true, pad: 8, text: "Collect heroes, battle with them and level them up.", next: "Next", onNext: () => gtTour("battles") });
   if (step === "battles" || step === "shop") {
     const B = step === "battles";
@@ -16153,7 +16292,9 @@ function v9Reveal(parent, r) {
       bt.style.fontSize = fsB + "px"; pt.style.maxWidth = (inW - 44) + "px"; const fit = () => { pt.style.fontSize = fsP + "px"; }; fit(); while (fsP > 15 && (pt.scrollWidth > inW - 40 || pt.offsetHeight > fsP * 2.6)) { fsP--; fit(); }
       const bw = Math.ceil(Math.max(108, bt.offsetWidth + fsB * 2.9)), bh = Math.ceil(fsB * 1.95), pw = Math.ceil(Math.min(inW, Math.max(200 * Math.max(.9, k), pt.offsetWidth + fsP * 2.2))), ph = Math.ceil(pt.offsetHeight + fsP * .95), gap = Math.max(6, Math.round(9 * k));
       price.style.fontSize = Math.max(16, Math.round(21 * Math.min(1.25, k))) + "px"; price.style.width = inW + "px"; for (let z = parseFloat(price.style.fontSize); r.price && z > 12 && price.scrollWidth > price.clientWidth; z--) price.style.fontSize = z - 1 + "px"; const vh = r.price ? price.offsetHeight + gap : 0; note.style.display = ""; note.style.maxWidth = inW + "px"; note.style.fontSize = Math.max(14, Math.round(16 * Math.min(1.25, k))) + "px"; let nh = note.textContent ? note.offsetHeight + gap : 0;
-      let ah = 0; if (acts) { acts.style.cssText = "position:absolute;margin:0;transform:none;left:0;top:0;width:" + Math.min(560, inW) + "px;" + (acts.dataset.hide ? "visibility:hidden;" : ""); acts.classList.remove("v9tight"); ah = acts.offsetHeight + gap * 1.6; if (land && bh + gap + ph + vh + nh + ah > H - 58 - Math.max(12, (bottom || 0) + 8)) { acts.classList.add("v9tight"); note.style.display = "none"; nh = 0; ah = acts.offsetHeight + gap * 1.6; } }
+      const auto = acts && parent.querySelector('.v9prizeAuto');
+      const extra = auto ? auto.offsetHeight + gap : 0;
+      let ah = 0; if (acts) { acts.style.cssText = "position:absolute;margin:0;transform:none;left:0;top:0;width:" + Math.min(560, inW) + "px;" + (acts.dataset.hide ? "visibility:hidden;" : ""); acts.classList.remove("v9tight"); ah = acts.offsetHeight + gap * 1.6 + extra; if (land && bh + gap + ph + vh + nh + ah > H - 58 - Math.max(12, (bottom || 0) + 8)) { acts.classList.add("v9tight"); note.style.display = "none"; nh = 0; ah = acts.offsetHeight + gap * 1.6 + extra; } }
       const under = bh + gap + ph + vh + nh + ah, top = land ? 12 : 60, foot = Math.max(land ? 12 : 14, H * .024, (bottom || 0) + 8), side = Math.max(16, Math.min(60, W * .04)), areaW = land ? W - colW - side * 1.6 : W - side * 2, areaH = H - top - foot - (land ? 0 : under + gap * 1.8);
       const desk = W >= 900 && H >= 600, mw = desk ? Math.min(areaW, W * .4, 740) : areaW, mh = desk ? Math.min(areaH, H * .46, 520) : areaH; let fw = Math.min(mw, mh * shape), fh = fw / shape; const cap = 2.75 * Math.max(b[2], b[3]) * Math.max(1, 512 / Math.max(b[4], b[5])); let s = Math.min(FILL * fw / b[2], FILL * fh / b[3]); const over = Math.max(b[2], b[3]) * s / cap; if (over > 1) { fw /= over; fh /= over; s /= over; }
       fw = Math.max(40, Math.floor(fw)); fh = Math.max(40, Math.floor(fh)); s = Math.min(FILL * fw / b[2], FILL * fh / b[3]);
@@ -16163,6 +16304,11 @@ function v9Reveal(parent, r) {
       put(frame, cx, fy, fw, fh); img.style.width = b[4] * s + "px"; img.style.height = b[5] * s + "px"; img.style.left = fw / 2 - (b[0] + b[2] / 2) * s + "px"; img.style.top = fh / 2 - (b[1] + b[3] / 2) * s + "px";
       const cc = land ? W - side * .6 - colW / 2 : cx; let y = land ? Math.max(58, Math.round(58 + (H - 58 - foot - under) / 2)) : Math.round(fy + fh + gap * 1.8);
       put(badge, cc, y, bw, bh); y += bh + gap; put(plate, cc, y, pw, ph); y += ph + gap; if (vh) { put(price, cc, y, inW); y += vh; } if (nh) { put(note, cc, y, inW); y += nh; } if (acts) { acts.style.left = cc - Math.min(560, inW) / 2 + "px"; acts.style.top = Math.round(y + gap * .6) + "px"; }
+      if (auto) {
+        auto.style.left = cc + "px";
+        auto.style.top = (acts.offsetTop + acts.offsetHeight + gap) + "px";
+        auto.style.visibility = acts.dataset.hide ? "hidden" : "visible";
+      }
       bg.style.setProperty("--cx", cx + "px"); bg.style.setProperty("--cy", fy + fh / 2 + "px"); bg.style.setProperty("--sz", Math.max(fw, fh) + "px"); from = origin || null; box = { x: cx - fw / 2, y: fy, w: fw, h: fh, art: [b[2] * s, b[3] * s], fill: [b[2] * s / fw, b[3] * s / fh], land };
       if (land && parent.style) parent.style.setProperty("--v9col", W - colW + "px"); parent.classList.toggle("v9land", land); api.play(U);
     },
@@ -16181,7 +16327,15 @@ function v9Reveal(parent, r) {
   const root = new URL(global.TYV_ROOT || '.', document.baseURI);   // (site: the scripts live inside the page, the files in vault-opening/)
   const url = path => new URL(path, root).href;
   const tiers = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
-  const REVEAL = 4.51, END = 5.8, RATE = 1.012;   // (site, update 29: the whole opening runs 1.2% faster, evenly, and its sound with it)
+  const REVEAL = 4.51, END = 5.8, RATE = 1.012;
+  // Same two revolutions. Only the blue wheel (.91–3.17 in the source) speeds up.
+  const start = .91, end = 3.17, saved = .5;
+  const wheelRate = (end - start) / ((end - start) / RATE - saved);
+  const seconds = t => t / RATE - saved * Math.min(1, Math.max(0, (t - start) / (end - start)));
+  const media = s => s <= seconds(start) ? s * RATE :
+    s < seconds(end) ? start + (s - seconds(start)) * wheelRate : (s + saved) * RATE;
+  const speed = t => t >= start && t < end ? wheelRate : RATE;
+  const clock = Object.freeze({seconds, media, speed, start, end});
   let player = null, loading = null, current = null, muted = false;
   function preload() {
     if (player) return Promise.resolve(true);
@@ -16219,12 +16373,12 @@ function v9Reveal(parent, r) {
     const cleanup = [];
     const session = current = {}, host = options.host || null;   // (site, 29.2: host = play inside this element (the results panel of a battle) instead of over the whole screen; it has no buttons of its own there)
     const hold = options.hold !== false;
-    let seen = false, ended = false, raf = 0, layoutRaf = 0, sound = null;
+    let origin = null, seen = false, ended = false, raf = 0, layoutRaf = 0, sound = null;
     let t = 0, started = 0, scale = 1, revealed = false, skipped = false;
     const closed = () => ended || current !== session;
-    function listen(target, event, callback) {
-      target.addEventListener(event, callback);
-      cleanup.push(() => target.removeEventListener(event, callback));
+    function listen(target, event, callback, capture = false) {
+      target.addEventListener(event, callback, capture);
+      cleanup.push(() => target.removeEventListener(event, callback, capture));
     }
     function finish(reason) {
       if (closed()) return;
@@ -16288,30 +16442,45 @@ function v9Reveal(parent, r) {
       cleanup.push(() => clearTimeout(waitArt));
       award.ready.then(ok => { artState = ok ? 1 : -1; if (closed()) return; if (!ok) return finish('art-error'); resize(); });
       const controls = element('div', layer);
-      controls.style.cssText = 'position:absolute;z-index:4;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:' + (host ? 'none' : 'flex') + ';align-items:center;justify-content:flex-end;gap:8px;';
+      const dock = !host && options.acts;
+      controls.className = 'v9dock';
+      controls.hidden = !!host;
+      controls.setAttribute('role', 'group');
+      controls.setAttribute('aria-label', 'Vault controls');
       function button(text, callback) {
         const b = element('button', controls);
         b.type = 'button';
         b.textContent = text;
-        b.style.cssText = 'appearance:none;cursor:pointer;min-width:44px;min-height:44px;padding:0 14px;border-radius:24px;border:1px solid #ffffff40;background:#081428ce;color:#eef6ff;font:600 14px/1.2 system-ui,sans-serif;letter-spacing:normal;text-transform:none;touch-action:manipulation;';
         listen(b, 'click', callback);
         return b;
       }
       const skip = button('Skip', () => session.skip());
-      skip.style.marginRight = 'auto';
+      skip.className = 'v9skip';
       const volume = button('', () => {
         setMuted(!muted);
         if (typeof options.onMute === 'function') options.onMute(muted);
       });
       const close = button('Close', session.close);
       close.autofocus = true;
+      close.className = 'v9exit';
+      volume.className = 'v9volume';
       if (typeof options.onControls === 'function') options.onControls(controls, volume);   // (site: the Auto Open switch)
+      const auto = controls.querySelector('.v9auto');
+      // Avoid turning a second tap of Skip into another paid opening.
+      let protectUntil = 0;
+      if (dock) listen(layer, 'click', event => {
+        if (event.detail && performance.now() < protectUntil &&
+            (options.acts.contains(event.target) || auto?.contains(event.target))) {
+          event.preventDefault(); event.stopImmediatePropagation();
+        }
+      }, true);
       function syncSound() {
         volume.textContent = muted ? 'Unmute' : 'Mute';
         if (closed() || t >= END) return;   // (site: the opening always plays, also when the computer has animations switched off: you asked for it with a tap, and Skip is there)
         if (muted) { sound?.pause(); return; }
         try {
           if (!sound) sound = typeof options.sound === 'function' ? options.sound(url('sound/' + tier + '.mp3')) : new Audio(url('sound/' + tier + '.mp3'));   // (site: through the site's own effects volume)
+          if ('playbackRate' in sound) sound.playbackRate = speed(t);
           sound.currentTime = t;
           sound.play().then(() => {
             if (closed() || muted || t >= END) sound.pause();
@@ -16330,16 +16499,36 @@ function v9Reveal(parent, r) {
         const w = host ? Math.max(40, host.clientWidth) : viewport?.width || global.innerWidth, h = host ? Math.max(40, host.clientHeight) : viewport?.height || global.innerHeight;
         const ratio = Math.min(global.devicePixelRatio || 1, 2, 3072 / Math.max(w, h), Math.sqrt(4096000 / (w * h)));
         scale = Math.min(w / 670, h / 720);
-        const px = n => n * scale + 'px';
+
         Object.assign(layer.style, {
           left:(host ? 0 : viewport?.offsetLeft || 0) + 'px', top:(host ? 0 : viewport?.offsetTop || 0) + 'px',
           width:w + 'px', height:h + 'px'
         });
-        const cw = Math.max(1, Math.round(w * ratio)), ch = Math.max(1, Math.round(h * ratio));
-        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
         const inset = layer.open ? parseFloat(getComputedStyle(probe).paddingBottom) || 0 : 0;
         const acts = options.acts && options.acts.parentNode === layer ? options.acts : null;
-        if (artState === 1) award.layout(w, h, inset, acts, [w / 2 - 60 * scale, h / 2 + 40 * scale]);   // (site: it comes out of the safe's light)
+        // Reserve space below the safe on compact displays. Match the canvas
+        // resolution to the visible area so the wheel stays round.
+        let center = h / 2, artHeight = h;
+        if (!host && !revealed && layer.open) {
+          const room = h - inset - 12 - controls.offsetHeight;
+          const gap = Math.max(18, Math.min(40, scale * 34));
+          const top = 274, base = 222;
+          const fit = Math.max(.1, (room - gap - 10) / (top + base));
+          if (scale > fit) {
+            scale = fit;
+            artHeight = fit * 720;
+          }
+          center = Math.min(center, room - base * scale - gap);
+          controls.style.top = Math.floor(center + base * scale + gap) + 'px';
+        }
+        if (!revealed) {
+          canvas.style.height = artHeight + 'px';
+          canvas.style.top = (center - artHeight / 2) + 'px';
+          const cw = Math.max(1, Math.round(w * ratio)), ch = Math.max(1, Math.round(artHeight * ratio));
+          if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+          origin = [w / 2 - 60 * scale, center + 40 * scale];
+        }
+        if (artState === 1) award.layout(w, h, inset, acts, origin);   // (site: it comes out of the safe's light)
         if (typeof options.onLayout === 'function') options.onLayout(layer, scale);
       }
       function paint() {
@@ -16351,9 +16540,17 @@ function v9Reveal(parent, r) {
           if (!revealed) {
             if (artState !== 1) { if (artState < 0) finish('art-error'); else if (t >= END && !waitArt) waitArt = setTimeout(() => { if (!closed() && !revealed) finish('art-error'); }, 3000); return; }
             revealed = true;
+            if (dock) {
+              controls.hidden = true;
+              if (auto) {
+                auto.classList.add('v9prizeAuto');
+                auto.style.visibility = 'hidden';
+                layer.appendChild(auto);
+              }
+            }
             layout();
             award.root.style.visibility = 'visible';
-            skip.style.display = 'none';
+            if (!dock) skip.style.display = 'none';
             layer.setAttribute('aria-label', label + ' \u2022 ' + name);
           }
           canvas.style.opacity = String(Math.max(0, 1 - Math.max(0, u - .12) / .6));                    // (site: the safe steps back, the prize takes the whole screen)
@@ -16364,6 +16561,10 @@ function v9Reveal(parent, r) {
             if (typeof options.onReveal === 'function') options.onReveal(layer);
             if (closed()) return;
             layout();
+            if (dock) {
+              const exit = options.acts.querySelector('.btn-ghost');
+              if (exit && (!auto || document.activeElement !== auto)) exit.focus({preventScroll:true});
+            }
           }
         } catch (_) { finish('render-error'); }
       }
@@ -16386,13 +16587,16 @@ function v9Reveal(parent, r) {
       }
       session.skip = () => {
         if (t >= END) return finish('closed');
+        protectUntil = performance.now() + 380;
         skipped = true;
         settle('skipped');
       };
       function step(now) {
         if (closed() || skipped) return;
-        t = Math.min(END, Math.max(t, (now - started) / 1000 * RATE));
+        t = Math.min(END, Math.max(t, media((now - started) / 1000)));
         if (t >= END) return settle('complete');
+        if (sound && !muted && 'playbackRate' in sound && sound.playbackRate !== speed(t))
+          sound.playbackRate = speed(t);
         paint();
         if (!closed()) raf = requestAnimationFrame(step);
       }
@@ -16425,7 +16629,7 @@ function v9Reveal(parent, r) {
     return done;
   }
   global.TyVaultFullscreen = Object.freeze({
-    preload, show, setMuted, rate:RATE, relayout() { current?.relayout?.(); },
+    preload, show, setMuted, rate:RATE, clock, relayout() { current?.relayout?.(); },
     get active() { return Boolean(current); },
     skip() { current?.skip?.(); },
     close() { current?.close?.(); }
@@ -16451,44 +16655,80 @@ vaultVidPrime = v9Prime;                                                        
 
 /* ---------- Auto Open (update 29): opens the vaults you already have, one after the other ----------
    Off every time you come in. It opens them exactly as your own tap does: one request, one vault, one prize. It waits until the server has answered and
-   the prize is fully out, leaves it on screen for 3 whole seconds (counted only while you can really see all of it), then opens the next. It stops when you switch it off or close, when there are no
+   the prize is fully out, leaves it on screen for 2.7 seconds (counted only while you can really see all of it), then opens the next. It stops when you switch it off or close, when there are no
    vaults left, and on any problem. It can never buy anything: it only opens what is already yours. */
-const V9A = { on: false, t: 0, tick: 0, left: 0, run: -1, HOLD: 3200 };                                       // 3 full seconds, with a little room for a slow phone
+const V9A = { on: false, t: 0, tick: 0, left: 0, run: -1, HOLD: 2700 };
 function v9AutoBtn(box, before) {
   const b = document.createElement("button"); b.type = "button"; b.className = "v9auto"; b.setAttribute("role", "switch"); b.setAttribute("aria-label", "Auto Open: opens your vaults one after another"); b.innerHTML = '<span class="v9al">Auto<i> Open</i></span><span class="v9sw"></span>';
   b.onclick = e => { e.stopPropagation(); v9AutoSet(!V9A.on); if (V9A.on) v9AutoArm(V9.run); }; box.insertBefore(b, before || null); v9AutoPaint(); return b;
 }
 function v9AutoPaint() { document.querySelectorAll(".v9auto").forEach(b => { b.setAttribute("aria-checked", V9A.on ? "true" : "false"); b.classList.toggle("on", V9A.on); }); }
-function v9AutoStop() { clearTimeout(V9A.t); clearInterval(V9A.tick); V9A.t = V9A.tick = 0; const g = VACTS && VACTS.querySelector("[data-auto]"); if (g) { g.textContent = g.dataset.auto; delete g.dataset.auto; } }
+function v9AutoStop() {
+  clearTimeout(V9A.t); clearInterval(V9A.tick); V9A.t = V9A.tick = 0;
+  if (V9A.restore) { V9A.restore(); V9A.restore = null; }
+}
+function v9Current(run) {
+  if (run !== V9.run) return false;
+  if (ME && ME.id === V9.uid) return true;
+  closeVaultModal(); return false;
+}
 function v9AutoSet(on) { V9A.on = !!on; v9AutoStop(); v9AutoPaint(); }
 function v9Full() {                                                                                // is the whole prize really on the screen: picture there, nothing still fading or moving?
   const R = VACTS.parentElement && VACTS.parentElement.querySelector(".v9r"); if (!R) return true;                       // (the plain result has no fade)
   const f = R.querySelector(".v9frame"), i = R.querySelector(".v9art"), p = R.querySelector(".v9plate"), o = e => { let k = 1; for (; e && e !== document.body; e = e.parentElement) k *= +getComputedStyle(e).opacity; return k; };
   if (!f || !p) return true; return (R.closest(".v9noart") || !i || (i.complete && (i.naturalWidth > 0 || i.dataset.bad))) && (!f.style.transform || f.style.transform === "none") && o(f) > .99 && o(p) > .99;
 }
-function v9AutoArm(run) {                                                                        // the prize is fully out and its buttons are there: 3 seconds, then the next one
+function v9AutoArm(run) {                                                                        // the prize is fully out and its buttons are there: 2.7 seconds, then the next one
   v9AutoStop(); if (!V9A.on || run !== V9.run || VOPEN.busy || VACTS.dataset.hide || !VACTS.closest(".tv-fullscreen, .v9plain")) return;
+  if (!v9Current(run)) return;
   const g = VACTS.querySelector("button"), more = () => CREDITS > 0 ? "paid" : typeof FV !== "undefined" && FV && FV.ready > 0 && ME && ME.tiktok_key ? "daily" : null;                      // the bought ones first, then the free ones that are ready
   if (g && /^Checking/.test(g.textContent)) { V9A.t = setTimeout(() => v9AutoArm(run), 120); return; }                        // (the server is still counting your free vaults)
   if (!g || !more()) return v9AutoSet(false);                                                     // none left: it switches itself off
-  let left = V9A.HOLD, at = performance.now(), hid = 0, seen = 0; g.dataset.auto = g.textContent; const say = () => { const n = Math.max(1, Math.min(3, Math.ceil(left / 1000))); g.textContent = "Next vault in " + n; }; say();
-  V9A.tick = setInterval(() => { const n = performance.now(), d = n - at; at = n; if (!V9A.on || run !== V9.run || !g.isConnected) return v9AutoStop(); if (document.hidden) return; if (navigator.onLine === false) return v9AutoSet(false);                       // (you are looking at another tab: it waits for you)
+  // The last paid button may point to the store, or the last free one may be disabled.
+  // While counting down, a tap must perform exactly the same action as the timer.
+  const previous = g.onclick, disabled = g.disabled, aria = g.getAttribute("aria-disabled"), dim = g.classList.contains("vdis");
+  const advance = () => {
+    if (!V9A.on || g.onclick !== advance || !g.isConnected || !v9Current(run) || VOPEN.busy || document.hidden) return;
+    const k = more(); v9AutoStop();
+    if (!k || navigator.onLine === false) return v9AutoSet(false);
+    openSiteVault(k);
+  };
+  g.dataset.auto = g.textContent; g.onclick = advance; g.disabled = false; g.removeAttribute("aria-disabled"); g.classList.remove("vdis");
+  V9A.restore = () => {
+    g.textContent = g.dataset.auto; delete g.dataset.auto; g.onclick = previous; g.disabled = disabled; g.classList.toggle("vdis", dim);
+    if (aria === null) g.removeAttribute("aria-disabled"); else g.setAttribute("aria-disabled", aria);
+  };
+  let left = V9A.HOLD, at = performance.now(), hid = 0, seen = 0;
+  const say = () => { const label = "Next vault in " + Math.max(1, Math.ceil(left / 1000)); if (g.textContent !== label) g.textContent = label; };
+  say();
+  V9A.tick = setInterval(() => { const n = performance.now(), d = n - at; at = n; if (!V9A.on || !g.isConnected || !v9Current(run)) return v9AutoStop(); if (document.hidden) return; if (navigator.onLine === false) return v9AutoSet(false);                       // (you are looking at another tab: it waits for you)
     if (seen < 2 && v9Full() && !seen) { seen = 1; requestAnimationFrame(() => requestAnimationFrame(() => { seen = 2; })); }             // painted, not just ready to be painted
-    if (seen < 2 && (hid += d) < 8000) return;                                                  // still coming out (a slow device): the 3 seconds have not started yet. Never stuck: after 8 seconds it goes on
-    left -= Math.min(d, 400); if (left > 0) return say(); const k = more(); v9AutoStop(); if (!k) return v9AutoSet(false); openSiteVault(k); }, 50);
+    if (seen < 2 && (hid += d) < 8000) return;                                                  // still coming out (a slow device): the 2.7 seconds have not started yet. Never stuck: after 8 seconds it goes on
+    left -= Math.min(d, 400); if (left > 0) return say(); advance(); }, 50);
 }
 addEventListener("offline", () => v9AutoSet(false)); addEventListener("pagehide", () => v9AutoSet(false));
 
 /* ---------- its sound, through the site's own Sound effects volume (also the way iPhones allow it after a slow server answer) ---------- */
 function v9Sound(url) {
   const tier = (/([a-z]+)\.mp3/.exec(url) || [])[1]; let at = 0, src = null, t0 = 0, a0 = 0, want = false, no = 0; const c = typeof ac === "function" ? ac() : null;
-  const R = (v9fx() && v9fx().rate) || 1, pos = () => a0 + (c.currentTime - t0) * R;                     // at the same speed as the picture (1.012)
+  const clock = v9fx().clock;
+  const pos = () => clock.media(clock.seconds(a0) + c.currentTime - t0);
   const stop = () => { if (src) { try { src.onended = null; src.stop(); } catch (e) {} src = null; } };
-  const start = b => { stop(); if (at >= b.duration) return; src = c.createBufferSource(); src.buffer = b; src.playbackRate.value = R; src.connect(audBus("sfx") || c.destination); src.start(0, Math.max(0, at)); a0 = at; t0 = c.currentTime; };
+  const start = b => {
+    stop(); if (at >= b.duration) return;
+    src = c.createBufferSource(); src.buffer = b;
+    a0 = Math.max(0, at); t0 = c.currentTime;
+    const rate = src.playbackRate;
+    rate.setValueAtTime(clock.speed(a0), t0);
+    for (const cue of [clock.start, clock.end]) if (cue > a0) {
+      rate.setValueAtTime(clock.speed(cue), t0 + clock.seconds(cue) - clock.seconds(a0));
+    }
+    src.connect(audBus("sfx") || c.destination); src.start(t0, a0);
+  };
   const load = () => V9.dec[tier] || (V9.dec[tier] = (V9.buf[tier] || fetch(url).then(r => r.arrayBuffer())).then(b => { if (!b) throw new Error("sound"); return new Promise((ok, bad) => c.decodeAudioData(b.slice(0), ok, bad)); }).catch(e => { delete V9.dec[tier]; throw e; }));
   return { get currentTime() { return src ? pos() : at; }, set currentTime(v) { at = v; if (src) { const b = src.buffer; start(b); } },
-    async play() { if (!c) throw new Error("no sound"); const my = ++no; want = true; if (c.state !== "running") { try { await Promise.race([c.resume(), new Promise(r => setTimeout(r, 250))]); } catch (e) {} if (c.state !== "running") { const e = new Error("tap first"); e.name = "NotAllowedError"; throw e; } }
-      const w0 = performance.now(), b = await load(); if (!want || my !== no) return; at += (performance.now() - w0) / 1000 * R; start(b); },
+    async play() { if (!c) throw new Error("no sound"); const w0 = performance.now(), my = ++no; want = true; if (c.state !== "running") { try { await Promise.race([c.resume(), new Promise(r => setTimeout(r, 250))]); } catch (e) {} if (c.state !== "running") { const e = new Error("tap first"); e.name = "NotAllowedError"; throw e; } }
+      const b = await load(); if (!want || my !== no) return; at = clock.media(clock.seconds(at) + (performance.now() - w0) / 1000); start(b); },
     pause() { want = false; no++; if (src) at = pos(); stop(); }, removeAttribute() {}, load() {} };
 }
 
@@ -16498,13 +16738,21 @@ const VACTS = $("vacts");                                                       
 function v9Home() { v9PlainOff(); const a = VACTS;  delete a.dataset.hide; const s = document.querySelector("#vaultmodal .vstage"); if (a && s && a.parentNode !== s) { a.classList.remove("v9in"); a.style.cssText = ""; s.appendChild(a); a.inert = false; } }   // the buttons go back to the normal window
 resetVaultStage = function () { v9Home(); $("vprize").className = "vprize"; $("vprize").innerHTML = ""; $("vtext").className = "vtext"; $("vtext").innerHTML = ""; $("vacts").innerHTML = ""; $("vacts").classList.remove("on"); v9Stage("wait"); };
 vaultSit = function () {}; vaultShake = () => Promise.resolve(); keyStart = keyFrame = glowFrame = function () {};
-openPaidPrompt = (function (_p) { return function () { v9Prime(); const r = _p.apply(this, arguments); if ($("vaultmodal").classList.contains("open")) { v9Stage("sit"); const b = $("vacts").querySelector(".btn-gold"); if (b) b.textContent = "OPEN VAULT"; const x = $("vtext"); if (x) x.innerHTML = '<div class="vt2">You have <b>' + CREDITS + "</b> Vault" + (CREDITS === 1 ? "" : "s") + "</div>"; if (x && CREDITS > 1) v9AutoBtn(x).classList.add("v9aq"); const t = $("vtitle"); if (t) { t.classList.remove("off"); t.querySelector("b").innerHTML = "Your vault is ready"; } } return r; }; })(openPaidPrompt);
-closeVaultModal = (function (_c) { return function () { v9AutoSet(false); V9.run++; const fx = v9fx(); if (VAULT_APPLY) VAULT_APPLY(); if (fx && fx.active) fx.close(); v9Home(); return _c.apply(this, arguments); }; })(closeVaultModal);
+openPaidPrompt = (function (_p) { return function () { if (VOPEN.busy) return; V9.uid = ME && ME.id; v9Prime(); const r = _p.apply(this, arguments); if ($("vaultmodal").classList.contains("open")) { v9Stage("sit"); const b = $("vacts").querySelector(".btn-gold"); if (b) b.textContent = "OPEN VAULT"; const x = $("vtext"); if (x) x.innerHTML = '<div class="vt2">You have <b>' + CREDITS + "</b> Vault" + (CREDITS === 1 ? "" : "s") + "</div>"; if (x && CREDITS > 1) v9AutoBtn(x).classList.add("v9aq"); const t = $("vtitle"); if (t) { t.classList.remove("off"); t.querySelector("b").innerHTML = "Your vault is ready"; } } return r; }; })(openPaidPrompt);
+closeVaultModal = (function (_c) { return function () { v9AutoSet(false); V9.run++; V9.uid = null; const fx = v9fx(); if (VAULT_APPLY) VAULT_APPLY(); if (fx && fx.active) fx.close(); v9Home(); return _c.apply(this, arguments); }; })(closeVaultModal);
+// A previous account's Open another button must never spend a new account's vault.
+(function () {
+  const render = renderNav;
+  renderNav = function () {
+    if (V9.uid != null && (!ME || ME.id !== V9.uid)) closeVaultModal();
+    return render.apply(this, arguments);
+  };
+})();
 $("vclose").onclick = () => closeVaultModal();
 function v9Result(data, tier, art, note) {                                                      // the finished prize at once (the show was skipped early, or can't run here): the same reveal, over the whole screen
   const fx = v9fx(); if (fx && fx.active) fx.close(); v9Home(); const m = $("vaultmodal"); v9PlainOff(); const l = document.createElement("div"); l.className = "v9plain"; l.setAttribute("role", "dialog"); l.setAttribute("aria-label", (TIER_LABEL[tier] || tier) + " \u2022 " + data.item);
-  const x = document.createElement("button"); x.type = "button"; x.className = "mclose v9x"; x.setAttribute("aria-label", "Close"); x.innerHTML = "&times;"; x.onclick = () => closeVaultModal(); m.appendChild(l); m.classList.add("open", "v9over"); v9AutoBtn(l).classList.add("v9ap");
-  const rv = v9Reveal(l, { tier, label: TIER_LABEL[tier] || tier, name: data.item, src: art || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", note, price: v9Price(data.item) }); l.appendChild(VACTS); VACTS.classList.add("v9in"); l.appendChild(x); if (!art) rv.root.classList.add("v9noart");
+  m.appendChild(l); m.classList.add("open", "v9over");
+  const rv = v9Reveal(l, { tier, label: TIER_LABEL[tier] || tier, name: data.item, src: art || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", note, price: v9Price(data.item) }); l.appendChild(VACTS); VACTS.classList.add("v9in"); v9AutoBtn(l).classList.add("v9prizeAuto"); if (!art) rv.root.classList.add("v9noart");
   const lay = () => { if (l.isConnected) rv.layout(l.clientWidth, l.clientHeight, parseFloat(getComputedStyle(l).paddingBottom) || 0, VACTS, null); }; V9.plain = { l, lay }; rv.play(1); rv.ready.then(lay); addEventListener("resize", lay); if (window.visualViewport) visualViewport.addEventListener("resize", lay); V9.plain.off = () => { removeEventListener("resize", lay); if (window.visualViewport) visualViewport.removeEventListener("resize", lay); };
   if (VAULT_APPLY) VAULT_APPLY(); lay();
 }
@@ -16527,6 +16775,7 @@ openSiteVault = (function (_old) { return async function (kind) {
   if (kind === "tradeup") return openTradeUp();
   if (!ME || (!ME.tiktok_key && kind !== "paid")) { openMine(true); return; }
   if (VOPEN.busy) return; VOPEN.busy = true; const my = V9.own = ++V9.run, fx = v9fx();                    // one at a time: a second tap does nothing
+  const uid = V9.uid = ME.id, sameOwner = () => ME && ME.id === uid;
   let handed = false;
   try {
     v9Prime(); try { ac(); } catch (e) {} const m = $("vaultmodal"); if (fx && fx.active) fx.close(); resetVaultStage(); m.classList.add("open");
@@ -16534,6 +16783,7 @@ openSiteVault = (function (_old) { return async function (kind) {
     const req = vReqId(); try { localStorage.setItem("tyd_vopen", JSON.stringify({ req, kind, t: Date.now(), uid: ME.id })); } catch (e) {}
     const slow = setTimeout(() => { if (my === V9.run) say("Still opening&hellip; <small>your vault is safe</small>"); }, 6000);
     const { data, error } = await vOpenCall(kind, req); clearTimeout(slow);
+    if (!sameOwner()) { if (my === V9.run) closeVaultModal(); return; }
     if (error || !data || !data.ok) {
       v9AutoSet(false); if (my === V9.run) m.classList.remove("open"); if (kind === "daily" && data && data.next) LAST_CLAIM = Date.parse(data.next) - FREE_MS;
       const net = error && /reach|fetch|network|timeout/i.test(String(error.message || "")); if (!net) try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
@@ -16542,28 +16792,34 @@ openSiteVault = (function (_old) { return async function (kind) {
     }
     const tier = data.tier === "cup" ? "mythic" : data.tier, myP = DATA.players[ME.tiktok_key], have = !myP ? 0 : (myP.items || []).filter(r => r[0] === data.item).reduce((s, r) => s + (r[2] || 1), 0);
     if (kind === "daily") LAST_CLAIM = Date.now(); else { CREDITS = typeof data.left === "number" ? data.left : Math.max(0, CREDITS - 1);  }
-    VAULT_APPLY = () => { VAULT_APPLY = null; try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
-      if (data.held || !ME || !ME.tiktok_key) { HELD.push([data.item, tier, 1]); toast("\uD83C\uDF81 " + data.item + " is saved on your account. Link TikTok any time to add it to your vault."); return; }
+    VAULT_APPLY = () => { VAULT_APPLY = null; if (!sameOwner()) return; try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
+      if (data.held || !ME.tiktok_key) {
+        HELD.push([data.item, tier, 1]);
+        // A visible prize has its own confirmation. Only notify after an early close.
+        if (my !== V9.run) toast("\uD83C\uDF81 " + data.item + " is saved on your account. Link TikTok any time to add it to your vault.");
+        return;
+      }
       addPending(ME.tiktok_key, ME.tiktok_name || ME.username, data.item, tier); };
     refreshDailyCards();
     if (my !== V9.run) { if (VAULT_APPLY) VAULT_APPLY(); return; }                                // closed while waiting: the prize is in the vault
     const next = () => { if (kind === "paid") vaultActs(CREDITS > 0 ? [["Open another (" + CREDITS + " left)", "btn-gold", () => openSiteVault("paid")], ["Close", "btn-ghost", closeVaultModal]]
       : [["Get more vaults", "btn-gold", () => { closeVaultModal(); openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]); else freeNextActs(); };
-    const note = have > 0 ? "It\u2019s in your vault. You have " + (have + 1) + " of these now." : data.held || !ME.tiktok_key ? "It\u2019s saved on your account." : "It\u2019s in your vault.";
+    const note = data.held || !ME.tiktok_key ? "It\u2019s saved on your account. Link TikTok to add it to your vault."
+      : have > 0 ? "It\u2019s in your vault. You have " + (have + 1) + " of these now." : "It\u2019s in your vault.";
     const fill = () => { next(); }, acts = () => { VOPEN.busy = false; delete VACTS.dataset.hide; VACTS.inert = false; VACTS.style.visibility = ""; fill(); v9AutoArm(my); };
     handed = true;                                                                                // from here the show runs on its own; the page behind carries on
     (async () => {
       let shown = false, out = "unavailable", art = null;
       try {
-        const ready = await Promise.all([v9Art(data.item), Promise.race([v9Prime(), vSleep(900).then(() => false)])]); art = ready[0]; if (my !== V9.run) { if (VAULT_APPLY) VAULT_APPLY(); return; }
+        const ready = await Promise.all([v9Art(data.item), Promise.race([v9Prime(), vSleep(900).then(() => false)])]); art = ready[0]; if (!v9Current(my)) return;
         if (fx && art) out = await fx.show({ rarity: tier, name: data.item, artURL: art }, { muted: !AUD.on, onMute: v => audSet({ on: !v }), hold: true, sound: v9Sound, note, price: v9Price(data.item), acts: VACTS, onControls: (bar, before) => v9AutoBtn(bar, before), onOpen: layer => v9Room(layer),
-          onReveal: layer => { shown = true; if (my !== V9.run) return; if (VAULT_APPLY) VAULT_APPLY(); if (VACTS.parentNode !== layer) layer.appendChild(VACTS); VACTS.classList.add("v9in"); acts(); } });
+          onReveal: layer => { shown = true; if (!v9Current(my)) return; if (VAULT_APPLY) VAULT_APPLY(); if (VACTS.parentNode !== layer) layer.appendChild(VACTS); VACTS.classList.add("v9in"); acts(); } });
       } catch (e) { out = "render-error"; }
       VOPEN.log.push(["show", out, shown]); if (VOPEN.log.length > 40) VOPEN.log.shift();
-      if (my !== V9.run) return;                                                                  // another vault was opened, or the window was closed: that one is in charge now
-      if (out === "closed" && shown) return closeVaultModal();
+      if (!v9Current(my)) return;                                                                  // another vault was opened, or the window was closed: that one is in charge now
+      if (out === "closed") return closeVaultModal();
       v9Result(data, tier, art, note); acts();                                                          // skipped early, hidden tab, no picture, old browser...: the prize, right away
-    })().catch(() => { VOPEN.busy = false; try { v9Result(data, tier, null, note); acts(); } catch (e) {} }).finally(() => { if (V9.own === my) VOPEN.busy = false; });
+    })().catch(() => { if (!v9Current(my)) return; VOPEN.busy = false; try { v9Result(data, tier, null, note); acts(); } catch (e) {} }).finally(() => { if (V9.own === my) VOPEN.busy = false; });
   } finally { if (!handed) VOPEN.busy = false; }
 }; })(openSiteVault);
 // after an opening the free-vault numbers come from the server again
@@ -17118,7 +17374,7 @@ function autoTake() { const run = ARENA; if (!run || !run.auto || run.over || !r
 /* ---------- the swing and the hit are one moment ----------
    Every weapon needs its own time to arrive (HERO_CONTACT, measured). Your swing: the hit shows when it arrives. A swing with a warning (the computer's, or online): the hero
    winds up and holds, then strikes so that the weapon arrives exactly when the server counts the hit. (It used to touch you up to half a second before the damage.) */
-function swingTouch(run, i) { const a = run.act[i], L = typeof HERO_CONTACT !== "undefined" && HERO_CONTACT[(i ? run.opp : run.me).hero]; return Math.max(110, Math.min(260, L ? L[a && a.name === "attack2" ? 1 : 0] : 200)); }
+function swingTouch(run, i) { const a = run.act[i], L = typeof HERO_CONTACT !== "undefined" && HERO_CONTACT[(i ? run.opp : run.me).hero]; return Math.max(110, Math.min(260, L ? L[a && (a.name === "attack2" || (a.cast && a.cast.second)) ? 1 : 0] : 200)); }
 function swingHold(run, i, sec) {
   const a = run.act[i]; if (!run.v || !a || !a.clip || !/^attack2?$/.test(a.name) || a.tBeg == null) return; const c = swingTouch(run, i) / 1000, hold = sec - c * .7; if (hold <= .03) return;
   a._hold = { t0: fightNow(run), hold, beg: a.tBeg, sp: a.speed, clip: a.clip, up: .3 * c * a.speed }; a.speed = 0;
@@ -17138,7 +17394,7 @@ function swingHold(run, i, sec) {
 BLOCK_SPIN.clear();
 const stepEnv = (t, c) => t < c ? 1 - Math.pow(1 - t / c, 2) : t < c + .07 ? 1 : Math.max(0, 1 - (t - c - .07) / .16);
 function stepIn(run) {
-  for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a || a._hold || !/^attack2?$/.test(a.name) || !a.clip || !(a.speed > 0)) continue;
+  for (let i = 0; i < 2; i++) { const a = run.act[i]; if (!a || (a.motion3 && a.motion3.lunge) || a._hold || !/^attack2?$/.test(a.name) || !a.clip || !(a.speed > 0)) continue;
     const id = (i ? run.opp : run.me).hero, vis = HERO_VIS[id], k = a.name === "attack2" ? 1 : 0, con = HERO_CONTACT[id]; if (!vis) continue;
     const gap = i ? run.px - run.exs : run.exs - run.px, dist = Math.abs(gap); if (Math.sign(gap) !== run.face[i] || dist > heroReach(id) + .15) continue;          // looking away, or really too far: it swings at the air, and you see that
     const need = Math.min(.45, dist - vis[k] * (run.psize || 1.3) / 1.3); if (need <= .01) continue;
@@ -19092,10 +19348,13 @@ const SHOW_CLAW = Object.assign({}, SHOW_BARE, { ease: .3, go: { twist: .08, nod
 ["pailback-percy", "rimeclasp", "kraken-the-fleetbreaker", "pudge-puff", "rivet-rocco"].forEach(i => SHOW_POSE[i] = SHOW_CLAW);
 // 29.3: the waiting stance in a fight, for everybody with a sword (hilt in weapons.js): [facing left, facing right]. Seen from the side a blade held outward would only show its edge on, so
 // facing right the two swords change hands and a single one is held straight ahead
-const FIGHT_RIGHT = new Map();
+const FIGHT_POSE = new Map();                                                                     // 29.4: the raised hand is held a little further back and out, so it never covers the face or the crest
 function fightRecipe(id) {
-  const p = SHOW_POSE[id]; if (!p) return null; if (!FIGHT_RIGHT.has(p)) FIGHT_RIGHT.set(p, p.Left && p.Left.T ? Object.assign({}, p, { Left: p.Right, Right: p.Left, feet: { Left: p.feet.Right, Right: p.feet.Left }, twist: -(p.twist || 0) })
-    : Object.assign({}, p, { Right: sword([.3, -.9, .3], [.92, -.06, .04], [.1, .98, -.06]), Left: [[-.35, -.72, .5], [.1, -.6, .75]], twist: .25 })); return [p, FIGHT_RIGHT.get(p)]; }
+  const p = SHOW_POSE[id]; if (!p) return null; if (!FIGHT_POSE.has(p)) { const two = p.Left && p.Left.T, up = sword([-.42, .3, .9], [-.34, .94, .1], [.8, .1, -.55], 6);
+    FIGHT_POSE.set(p, two && p.Left[0][1] > 0 ? [Object.assign({}, p, { Left: up, go: null }), Object.assign({}, p, { Left: p.Right, Right: up, feet: { Left: p.feet.Right, Right: p.feet.Left }, twist: -(p.twist || 0), go: null })]
+      : two ? [p, Object.assign({}, p, { Left: p.Right, Right: p.Left, feet: { Left: p.feet.Right, Right: p.feet.Left }, twist: -(p.twist || 0) })]
+      : [p, Object.assign({}, p, { Right: sword([.3, -.9, .3], [.92, -.06, .04], [.1, .98, -.06]), Left: [[-.35, -.72, .5], [.1, -.6, .75]], twist: .25 })]); }
+  return FIGHT_POSE.get(p); }
 const showRecipe = id => SHOW_POSE[id] || SHOW_BARE;
 /* How far each hero (body and weapon) reaches over the whole loop, in parts of the card picture: [left, top, right, bottom] in thousandths, then the same for the moves you can tap through
    in the hero window. Measured from the 3D models (every vertex); a new hero or weapon needs its own line. The picture is made just small enough for that to fit the box, never cut off. */
@@ -19638,6 +19897,424 @@ const PQ = (() => {
     if (stack.length > 3) stack.pop().node.remove();
     draw(stack, start);
     return result;
+  };
+})();
+
+/* ================= UPDATE 29.4: heroes without a weapon strike like fighters =================
+   Their attacks were short pieces cut out of long recorded moves (dives, spins, dances), so many ended on the floor or with an arm in the air. Each of them now has two real
+   strikes of its own, built like the weapon strikes in cast.js: weight back, turn and step into it, contact at the same moment as before, follow through, back into the stance.
+   Only the picture: damage, reach, speed and the moment of the hit are the server's and HERO_CONTACT's, as ever.
+   Directions are [forward, up, outward]; three moments: wind-up, contact, follow-through; each [upper arm, forearm, hand]. */
+const HAND_K = {
+  jab:   { k: [[[.1, -.92, .32], [.6, .76, -.12], [.7, .7, 0]], [[.95, .16, .14], [.99, .1, -.06], [1, 0, 0]], [[.7, -.42, .24], [.86, .45, -.12], [.9, .3, 0]]], tw: [-.2, .34, .12], ln: [-.02, .12, .06], dr: [.07, .1, .08], st: [-.06, .2, .1] },
+  cross: { k: [[[-.42, -.8, .36], [.62, .74, -.1], [.7, .7, 0]], [[.95, .16, .06], [.99, .06, -.1], [1, 0, 0]], [[.8, -.3, .1], [.92, .28, -.2], [1, .1, 0]]], tw: [-.5, .66, .4], ln: [-.05, .2, .14], dr: [.1, .13, .1], st: [-.12, .26, .2] },
+  hook:  { k: [[[-.4, -.35, .82], [.55, .5, .4], [.6, .6, .2]], [[.72, .16, .62], [.7, .06, -.7], [.6, 0, -.8]], [[.62, .02, .1], [.3, .06, -.94], [.2, 0, -1]]], tw: [-.7, .55, .6], ln: [-.02, .12, .14], dr: [.1, .12, .12], st: [-.1, .22, .2] },
+  upper: { k: [[[-.3, -.92, .24], [.72, -.35, .1], [.8, -.2, 0]], [[.72, -.35, .2], [.62, .78, -.1], [.4, .9, 0]], [[.78, .3, .1], [.2, .97, -.14], [.1, 1, 0]]], tw: [-.5, .55, .6], ln: [.12, .06, -.06], dr: [.22, .06, .03], st: [-.08, .24, .2] },
+  claw:  { k: [[[-.1, .72, .7], [.1, .95, .25], [.3, .9, .1]], [[.9, .24, .32], [.95, .08, -.12], [1, -.1, -.1]], [[.66, -.55, -.1], [.6, -.62, -.5], [.6, -.7, -.4]]], tw: [-.55, .42, .75], ln: [-.08, .16, .2], dr: [.05, .1, .14], st: [-.1, .22, .22] },
+  smash: { k: [[[-.05, .92, .4], [-.12, .97, -.1], [0, 1, 0]], [[.88, .28, .2], [.94, -.12, -.06], [.95, -.3, 0]], [[.78, -.5, .14], [.72, -.68, -.1], [.7, -.7, 0]]], tw: [-.4, .4, .5], ln: [-.12, .2, .28], dr: [.02, .14, .2], st: [-.1, .22, .24] },
+  palm:  { k: [[[-.35, -.72, .4], [.6, .76, -.05], [.3, .95, 0]], [[.93, .12, .16], [.97, .16, -.06], [.45, .9, 0]], [[.86, .0, .16], [.95, .18, -.08], [.4, .92, 0]]], tw: [-.4, .5, .42], ln: [-.05, .16, .14], dr: [.1, .14, .12], st: [-.1, .24, .2] },
+  whip:  { k: [[[-.5, .3, .8], [-.6, .5, .6], [-.6, .6, .5]], [[.86, .2, .46], [.97, .04, -.1], [1, 0, -.2]], [[.6, -.06, -.45], [.45, -.12, -.88], [.3, -.1, -.95]]], tw: [-.8, .5, .85], ln: [-.04, .12, .14], dr: [.08, .12, .12], st: [-.1, .2, .22] },
+  ram:   { k: [[[-.3, -.86, .4], [.5, .7, -.4], [.6, .7, -.2]], [[.42, -.72, .5], [.3, .5, -.8], [.3, .6, -.7]], [[.38, -.78, .46], [.35, .5, -.76], [.3, .6, -.7]]], tw: [-.35, .95, .8], ln: [.06, .34, .26], dr: [.18, .2, .16], st: [-.14, .42, .34] },
+  kick:  { k: [[[.3, -.85, .4], [.6, .75, -.2], [.6, .8, 0]], [[-.4, -.8, .45], [.4, .5, .1], [.5, .7, 0]], [[-.1, -.88, .45], [.5, .65, -.05], [.6, .7, 0]]], tw: [-.2, .35, .2], ln: [-.04, -.16, -.06], dr: [.04, .05, .06], st: [-.04, .16, .1], leg: [[.34, -.5, .06], [.96, .1, .05], [.3, -.62, .06]] }
+};
+const HAND_GUARD = [[[.42, -.82, .3], [.5, .84, -.28], [.6, .8, -.1]], [[.28, -.9, .3], [.5, .84, -.24], [.6, .8, -.1]], [[.34, -.88, .3], [.5, .84, -.26], [.6, .8, -.1]]];       // the other hand stays up by the chin
+const HAND_LOOSE = [[[.3, -.88, .36], [.78, .35, -.3], [.9, .3, 0]], [[-.25, -.86, .46], [.6, .1, .1], [.8, .1, 0]], [[-.1, -.9, .42], [.65, .05, 0], [.8, .1, 0]]];                 // claws, tentacles: it swings back as a counterweight
+const SMASH_HIGH = { k: [HAND_K.smash.k[0], [[.86, .46, .2], [.97, .06, -.06], [.98, -.1, 0]], [[.88, .1, .14], [.94, -.24, -.1], [.95, -.3, 0]]], ln: [-.12, .12, .14], dr: [.02, .08, .1], st: [-.1, .36, .3] };       // short, broad heroes: the hammer fist lands on the chest, not on the trunks
+const HERO_HANDS = {                                                                                // hero: [first, second] = [strike, side ("B" = both), own touches]
+  "bruce": [["hook", "L"], ["cross", "R"]], "quartermaster-bruce": [["cross", "R"], ["hook", "L", { st: [-.1, .36, .28] }]], "ironjaw-bruce": [["hook", "R"], ["upper", "L"]], "bruce-the-trenchbreaker": [["cross", "R"], ["ram", "L"]],
+  "bruce-the-gilded-maw": [["hook", "R"], ["smash", "L", SMASH_HIGH]], "bruce-god-of-the-abyss": [["smash", "R", SMASH_HIGH], ["hook", "L", { st: [-.1, .34, .28] }]], "crackle-kip": [["jab", "L"], ["cross", "R"]], "hester-hull": [["jab", "L"], ["cross", "R", { st: [-.12, .36, .26] }]],
+  "solvyr-the-sunbreaker": [["cross", "R"], ["hook", "L"]], "rivet-rocco": [["claw", "R"], ["hook", "L"]], "pailback-percy": [["claw", "R"], ["cross", "L", { st: [-.12, .52, .4] }]], "gravespar": [["smash", "R"], ["hook", "L"]], "vorruk-blackvent": [["smash", "R"], ["cross", "L"]],
+  "wobble-wally": [["palm", "B"], ["smash", "R"]], "pudge-puff": [["palm", "B"], ["palm", "R"]], "oceanus-the-world-current": [["palm", "R"], ["smash", "L"]], "leviathan-the-living-horizon": [["claw", "R"], ["smash", "L"]],
+  "kraken-the-fleetbreaker": [["whip", "L"], ["whip", "R"]], "rimeclasp": [["claw", "R"], ["hook", "L", { st: [-.1, .34, .28] }]], "riff-razorbill": [["claw", "R"], ["whip", "L"]], "kessa-gravewake": [["claw", "R"], ["claw", "L"]], "orival-nightwing": [["claw", "L"], ["claw", "R"]],
+  "amphitrite-empress-of-pearls": [["palm", "R"], ["whip", "L"]], "avarra-heart-of-the-caldera": [["palm", "R"], ["claw", "L"]], "maela-moontide": [["palm", "L"], ["palm", "R"]], "vesper-bell": [["palm", "R"], ["whip", "L"]],
+  "nellie-knots": [["jab", "L"], ["kick", "R"]], "flipfin-flo": [["palm", "L"], ["kick", "R"]], "silka-inkveil": [["claw", "L"], ["kick", "R"]], "velra-volt": [["jab", "L", { st: [-.06, .34, .2] }], ["kick", "R"]]
+};
+const HAND_FIST = new Set(["bruce", "quartermaster-bruce", "ironjaw-bruce", "bruce-the-trenchbreaker", "bruce-the-gilded-maw", "bruce-god-of-the-abyss", "solvyr-the-sunbreaker", "hester-hull", "nellie-knots", "crackle-kip", "gravespar", "vorruk-blackvent", "velra-volt"]);      // these close their hands in a fight
+/* ---------- turning round: a pivot on both feet, always the same 0.2 s (0.08 s with the shield up) at any number of pictures a second. The face the game counts with changes at once, as before;
+   a hero whose opponent has just jumped behind him first looks round over the shoulder, and turns fully when the game says so (until then his back really is open). ---------- */
+const TURN_S = .2;
+function pivot(a, run, i, dt) {
+  const f = run.face[i], side = Math.sign(i ? run.px - run.exs : run.exs - run.px), busy = a.cast || !/^(idle|rest|walk)$/.test(a.name) || (i ? run.ojt > 0 : run.jt > 0);
+  a.away = side && side !== f && !run.over && Math.abs(run.px - run.exs) > .05 && !busy ? (a.away || 0) + dt : 0; const want = 1.12 * f * (i && a.away > .08 ? .42 : 1);
+  if (a._to == null) { a.yaw = a._to = want; a.turn = 0; } if (want !== a._to) { a._from = a.yaw; a._to = want; a._tt = 0; a.turn = .001; }
+  if (a.turn > 0) { a._tt += dt; const T = (a.guard ? .08 : TURN_S) * Math.max(.45, Math.min(1, Math.abs(a._to - a._from) / 2.24)), k = Math.min(1, a._tt / T); a.yaw = a._from + (a._to - a._from) * k * k * (3 - 2 * k); a.turn = k < 1 ? Math.max(.001, k) : 0; }
+}
+/* These two wait with the whole body and the face turned away from the opponent (their recorded waiting pose is made that way): in a fight they stand on their upright pose instead, looking at him. */
+const STAND_FACING = new Set(["bruce-god-of-the-abyss", "hester-hull"]);
+/* How far (degrees) the chest is turned in a hero's own waiting pose, measured, + = to his own left (Rivet Rocco and Vorruk sway too much while they wait for one number). A strike adds its twist to that; it may never end with the chest more than CHEST_MAX off the opponent's side. */
+const CHEST_OWN = {"quartermaster-bruce": -25, "bruce-the-gilded-maw": -30, "pailback-percy": -42, "pudge-puff": -46, "rimeclasp": -30, "orival-nightwing": -48, "avarra-heart-of-the-caldera": -25, "maela-moontide": -40, "silka-inkveil": -26, "velra-volt": -48}, CHEST_MAX = 34;
+(function () {
+  const load = H3D.load; H3D.load = id => load(id).then(A => { if (STAND_FACING.has(id) && A.stance !== "rest") { A.stance = "rest"; H3D.lift(A, "rest"); if (A.stand) A.stand.mix = .1; delete A.lift_rest; } return A; });
+  const arm = giveWeapon; giveWeapon = function (a, hero) { const x = arm.apply(this, arguments); if (a && a.plant && HAND_FIST.has(hero)) H3D.fist(a); return x; };
+  const armed = strikeFor;
+  strikeFor = function (hero, n, rel, name) {
+    const L = HERO_HANDS[hero]; if (!L) return armed.apply(this, arguments);
+    const c = L[n % 2], K = HAND_K[c[0]], both = c[1] === "B", s = c[1] === "L" ? 1 : -1, m = c[2] || {}, D = Math.PI / 180, own = (CHEST_OWN[hero] || 0) * D, aim = x => own ? Math.max(-CHEST_MAX * D, Math.min(CHEST_MAX * D, own + x)) - own : x, loose = /claw|whip|smash|ram/.test(c[0]);
+    return { strike: true, hand: c[0], second: name === "attack2", t: 0, rel, end: rel + .4, side: s, arms: [{ side: s, k: m.k || K.k }, { side: -s, k: both ? K.k : loose ? HAND_LOOSE : HAND_GUARD }], twist: (m.tw || K.tw).map(x => aim(both ? 0 : -s * x)), lean: m.ln || K.ln, drop: m.dr || K.dr, step: m.st || K.st,
+      kick: K.leg ? { side: s, k: K.leg } : null };
+  };
+})();
+
+/* Combat poses only. Load after p1_anim, update288 and the stance module.
+   With the old renderer this file is inert. No input, stats or hit events here. */
+(function () {
+  if (!H3D.motionHooks) return;
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  const smooth = x => (x = clamp(x, 0, 1), x * x * (3 - 2 * x));
+  const attack = /^attack2?$/;
+  const animate = fightAnim, hold = swingHold, element = elStart;
+
+  // Pairs of contact poses in the original trimmed attack and attack2 windows.
+  // Sample numbers at 120 Hz in the former .6 s playback. Select ONE strike
+  // in a long combination. Keep kicks, throws, handedness and each rig’s stance.
+  const contacts = {
+    "amphitrite-empress-of-pearls":[6,48], "avarra-heart-of-the-caldera":[16,6],
+    "bruce":[28,32], "bruce-god-of-the-abyss":[46,42],
+    "bruce-the-gilded-maw":[13,24], "bruce-the-trenchbreaker":[28,32],
+    "crackle-kip":[17,25], "flipfin-flo":[53,27], "gravespar":[49,52],
+    "hester-hull":[45,13], "ironjaw-bruce":[28,33], "kessa-gravewake":[14,47],
+    "kraken-the-fleetbreaker":[45,25], "leviathan-the-living-horizon":[40,54],
+    "maela-moontide":[6,16], "nellie-knots":[37,48], "oceanus-the-world-current":[17,26],
+    "orival-nightwing":[6,55], "pailback-percy":[40,13], "pudge-puff":[65,40],
+    "quartermaster-bruce":[38,42], "riff-razorbill":[19,8], "rimeclasp":[19,49],
+    "rivet-rocco":[24,17], "silka-inkveil":[14,53], "solvyr-the-sunbreaker":[50,17],
+    "velra-volt":[57,8], "vesper-bell":[49,48], "vorruk-blackvent":[32,62],
+    "wobble-wally":[6,17]
+  };
+const remote = {
+  "amphitrite-empress-of-pearls":[17, 55],
+  "avarra-heart-of-the-caldera":[14, 5],
+  "bruce":[23, 35],
+  "bruce-god-of-the-abyss":[52, 65],
+  "bruce-the-gilded-maw":[42, 35],
+  "bruce-the-trenchbreaker":[23, 35],
+  "crackle-kip":[62, 44],
+  "flipfin-flo":[60, 62],
+  "gravespar":[53, 52],
+  "hester-hull":[50, 44],
+  "ironjaw-bruce":[35, 35],
+  "kessa-gravewake":[67, 47],
+  "kraken-the-fleetbreaker":[45, 25],
+  "leviathan-the-living-horizon":[33, 50],
+  "maela-moontide":[14, 14],
+  "nellie-knots":[29, 48],
+  "oceanus-the-world-current":[20, 32],
+  "orival-nightwing":[6, 35],
+  "pailback-percy":[32, 41],
+  "pudge-puff":[5, 8],
+  "quartermaster-bruce":[41, 37],
+  "riff-razorbill":[43, 41],
+  "rimeclasp":[32, 67],
+  "rivet-rocco":[32, 32],
+  "silka-inkveil":[32, 60],
+  "solvyr-the-sunbreaker":[47, 60],
+  "velra-volt":[57, 17],
+  "vesper-bell":[44, 48],
+  "vorruk-blackvent":[35, 67],
+  "wobble-wally":[23, 35]
+};
+  // Visual width of the attack and target at scale 1.3, measured at their
+  // contact cue. Right-facing first, second, then left-facing first, second.
+  const poseSpan = {
+    "amphitrite-empress-of-pearls":[0.77,0.87,0.86,0.78],
+    "avarra-heart-of-the-caldera":[0.82,1.06,0.93,0.96],
+    "barnacle-bud":[0.95,0.85,1.46,1.36],
+    "bosun-winston":[1.16,1.24,1.41,1.43],
+    "bruce":[0.9,1.13,0.87,1.25],
+    "bruce-god-of-the-abyss":[0.78,0.69,1.05,0.92],
+    "bruce-the-gilded-maw":[1.05,1.29,1.01,1.07],
+    "bruce-the-trenchbreaker":[1.14,0.97,1.24,0.9],
+    "captain-bracknell":[1.27,1.31,1.35,1.52],
+    "captain-winston":[1.25,1.42,1.48,1.12],
+    "coralie-drift":[1.01,1.25,1.12,1.03],
+    "crackle-kip":[1.05,0.93,0.84,1.04],
+    "dame-nacre":[1.08,1.09,0.9,0.9],
+    "flipfin-flo":[0.95,0.85,0.75,0.88],
+    "gravespar":[1.02,1.13,1.17,1.06],
+    "halden-spout":[1.3,1.44,1.63,1.78],
+    "hester-hull":[0.76,0.88,0.71,0.75],
+    "ironjaw-bruce":[0.94,1.04,0.92,0.82],
+    "kessa-gravewake":[0.78,0.94,1.0,0.87],
+    "kraken-the-fleetbreaker":[1.3,1.07,1.16,1.26],
+    "leviathan-the-living-horizon":[0.98,0.96,1.12,0.86],
+    "maela-moontide":[0.99,0.75,0.94,0.91],
+    "mara-mopwater":[1.42,1.36,1.67,1.38],
+    "mossback-marn":[1.31,1.34,1.08,1.05],
+    "nellie-knots":[0.86,0.97,0.73,1.01],
+    "oceanus-the-world-current":[0.93,1.09,1.12,0.92],
+    "orival-nightwing":[1.12,0.76,1.04,0.94],
+    "pailback-percy":[1.12,1.39,1.01,1.41],
+    "poseidon-king-of-the-seven-seas":[1.46,1.59,1.71,1.63],
+    "poseidon-sovereign-of-the-endless-sea":[1.74,1.7,1.88,1.89],
+    "poseidon-warden-of-the-reef":[1.38,1.39,1.79,1.8],
+    "pudge-puff":[1.17,0.95,0.95,0.9],
+    "quartermaster-bruce":[0.89,1.1,1.11,0.8],
+    "raska-frostfin":[0.96,0.96,1.35,1.38],
+    "riff-razorbill":[0.99,0.97,1.14,0.9],
+    "rimeclasp":[1.14,1.22,1.41,1.26],
+    "rivet-rocco":[0.98,1.2,1.06,0.97],
+    "sabine-sounding":[1.55,1.56,1.71,1.72],
+    "serrin-skiff":[1.62,1.58,1.62,1.68],
+    "silka-inkveil":[0.99,0.84,0.85,0.95],
+    "skillet-sid":[1.24,1.15,1.35,1.23],
+    "solvyr-the-sunbreaker":[1.05,0.94,1.14,0.8],
+    "tilda-fuse":[0.86,0.79,1.15,1.14],
+    "triton-herald-of-the-deep":[1.6,1.58,1.79,1.79],
+    "velra-volt":[0.91,0.79,0.86,0.9],
+    "vero-kelp":[1.35,1.14,1.53,1.24],
+    "vesper-bell":[0.87,0.96,0.91,0.82],
+    "vorruk-blackvent":[1.03,1.18,1.23,1.01],
+    "winston":[1.1,1.2,1.39,1.35],
+    "winston-admiral-of-the-dawn":[1.37,1.54,1.52,1.3],
+    "winston-god-of-the-four-winds":[1.32,1.36,1.4,1.5],
+    "winston-the-storm-gull":[1.0,1.17,1.35,1.45],
+    "wobble-wally":[1.15,0.85,1.03,1.2]
+  };
+  // The preceding strike changes the hand position on these close follow-ups.
+  const chainDelta = {
+    "barnacle-bud":0.46,
+    "orival-nightwing":0.116,
+    "quartermaster-bruce":-0.17,
+    "raska-frostfin":0.28,
+    "riff-razorbill":-0.22,
+    "silka-inkveil":-0.18,
+    "tilda-fuse":0.14,
+    "wobble-wally":-0.17
+  };
+  // Additional travel when a quick right-facing swing starts with the
+  // swords raised. First, second from rest, and second after the first.
+  const stanceStep = {
+    "winston-the-storm-gull":[.07,.16,0],
+    "winston-god-of-the-four-winds":[.22,.08,0],
+    "captain-winston":[.21,0,.12],
+    "winston-admiral-of-the-dawn":[.34,0,.10]
+  };
+  function clipTime() {
+    // Spend extra warning time preparing, not playing through a previous jab.
+    const t = this.t, r = this.rel, a = this.load, p = this.contact;
+    if (t < a) return this.start + (this.ready - this.start) * smooth(t / a);
+    if (t < r) return this.ready + (p - this.ready) * smooth((t - a) / (r - a));
+    const v = clamp((t - r) / this.tail, 0, 1);
+    return v === 1 ? this.end : p + (this.end - p) * v * (2 - v);
+  }
+  function clipSet(m, a) {
+    const p = m.contact, r = m.rel;
+    m.load = Math.max(0, r - .23);
+    m.ready = Math.max(m.lo, p - .97 * (r - m.load));
+    m.start = Math.max(m.lo, m.ready - Math.min(.09, m.load * .45));
+    m.tail = .20 + Math.min(.07, (m.hi - p) * .24);
+    m.end = Math.min(m.hi, p + .135);
+    a.t = a.tBeg = m.start; a.tEnd = m.end;
+    a.speed = 1; // locomotion and facing still use nonzero speed
+    if (a.bl) a.bl.dur = Math.min(.19, r * .96);
+  }
+
+  // Keep the existing strike recipes and leg IK. On a quick local strike drive
+  // directly out of the current pose, instead of crushing a full overhead
+  // wind-up into two frames. The wrist and shoulder use the same phase.
+  function phase(c) {
+    const t = c.t, r = c.rel, wind = c.prep;
+    if (t < wind) return [smooth(t / wind), 0, 0];
+    if (t < r) {
+      const x = (t - wind) / (r - wind);
+      const f = x * x * (2.55 - 1.55 * x);  // carry velocity into contact
+      return [wind ? 1 : smooth(x), 0, wind ? f : .64 + .36 * f];
+    }
+    const u = (t - r) / c.follow;
+    if (u < 1) return [1, 1, u * (2 - u)];
+    return [1 - smooth((t - r - c.follow) / (c.end - r - c.follow)), 2, 0];
+  }
+  function poseSet(c, rel) {
+    c.motion3 = phase; c.rel = rel;
+    const heavy = c.strike && c.tilt && Math.abs(c.tilt[0] - c.tilt[1]) >= 100;
+    c.prep = rel >= .27 ? Math.max(.075, rel - (heavy ? .255 : .215)) : 0;
+    c.follow = heavy ? .145 : .122;
+    c.end = rel + (c.strike ? (heavy ? .45 : .405) : .46);
+  }
+
+  // World-space directions were already altered by the preceding cast, after
+  // the renderer saved its local animation blend. Use that last *visible* pose
+  // as the starting point even when a hit, guard or second attack interrupts.
+  function direction(W, i, j) {
+    i = i * 16 + 12; j = j * 16 + 12;
+    const x = W[j]-W[i], y = W[j+1]-W[i+1], z = W[j+2]-W[i+2];
+    const d = Math.hypot(x,y,z) || 1;
+    return [x/d,y/d,z/d];
+  }
+  function pose(a, b, aim, turn, point) {
+    if ((a.show && !a.show.fight) || a.name === "ko" || a.name === "victory") return;
+    const W = a.world;
+    if (a.name === "ultimate") {              // 29.4: the Ultimates keep their own movement exactly; only remember where the arms are, for the way back
+      if (this.line && b.Right.arm >= 0 && b.Left.arm >= 0) this.line = direction(W, b.Right.arm, b.Left.arm);
+      for (const link of this.joints) link.previous = direction(W, link.i, link.j);
+      return;
+    }
+    // Do not reapply the saved spin when the next move resets tBeg. Ease
+    // sudden changes in the shoulder line before solving the arms.
+    if (b.spine >= 0 && b.Left.arm >= 0 && b.Right.arm >= 0) {
+      const i = b.Right.arm, j = b.Left.arm;
+      const now = direction(W, i, j), prev = this.line;
+      if (prev) {
+        const angle = Math.acos(clamp(now[0]*prev[0]+now[1]*prev[1]+now[2]*prev[2], -1, 1));
+        if (angle > 7 * this.dt + 1e-5) {
+          const axis = [now[1]*prev[2]-now[2]*prev[1],now[2]*prev[0]-now[0]*prev[2],now[0]*prev[1]-now[1]*prev[0]];
+          const n = Math.hypot(...axis);
+          if (n > .00001) turn(a, b.desc[b.spine], point(W,b.spine), axis.map(v => v/n), angle - 7*this.dt);
+        }
+      }
+      this.line = direction(W,i,j);
+    }
+    for (const link of this.joints || []) {
+      const { i, j, previous, speed } = link;
+      const v = direction(W,i,j);
+      const dot = clamp(v[0]*previous[0]+v[1]*previous[1]+v[2]*previous[2],-1,1);
+      const angle = Math.acos(dot), budget = speed * this.dt;
+      if (angle > budget + 1e-5) {
+        aim(a, b.desc[i], i, j, previous, 1 - budget / angle);
+        link.previous = direction(W,i,j);
+      } else link.previous = v;
+    }
+  }
+  function tilt(w, target) {
+    // Called from both wrist alignment and drawing. Advance only once per step.
+    if (w.poseFrame !== this.frame) {
+      const last = w.poseAngle == null ? w.tilt * Math.PI/180 : w.poseAngle;
+      const delta = Math.atan2(Math.sin(target-last), Math.cos(target-last));
+      w.poseAngle = this.ult ? target : last + clamp(delta, -13 * this.dt, 13 * this.dt);
+      w.poseFrame = this.frame;
+    }
+    return w.poseAngle;
+  }
+  function step(a,dt) {
+    this.frame++; this.dt = dt; this.ult = a.name === "ultimate";
+    if (dt <= 0) return;
+    if (!this.active) {
+      this.out += dt;
+      this.offset = (this.exit || 0) * (1 - smooth(this.out / .15));
+      return;
+    }
+    if (this.clip && (this.clip !== a.clip || !attack.test(a.name)) ||
+        this.cast && this.cast !== a.cast) {
+      this.active = false; this.clip = null; this.cast = null;
+      this.exit = this.offset; this.out = 0;
+    } else {
+      this.t += dt;
+    }
+  }
+  // A thrust at close quarters uses a bent elbow and less forward drive.
+  function reachPose(m,gap,size) {
+    const p = m.poke, c = m.cast;
+    const excess = gap > 0 ? clamp(m.span - gap * 1.3 / size,0,1.35) : 0;
+    if (p.last === excess) return;
+    p.last = excess;
+    const close = clamp((excess - .6) / .48,0,1);
+    const body = clamp(excess / .31,0,1);
+    const bend = clamp((excess - .12) / .6,0,1) * (p.thrust ? 1 : .62); // cuts and blows keep more of their arc
+    c.step = p.step.map((x,j)=>j ? x * (1 - body) - .30*close : x);
+    c.lean = p.lean.map((x,j)=>j ? x * (1 - body) - .13*close : x);
+    c.twist = p.twist.map((x,j)=>j ? x * (1 - bend) - (p.thrust ? .5*close*(m.cast.side || 1)*-1 : 0) : x);
+    c.arms[0].k = p.k.map((pose,j) => {
+      if (!j) return pose;
+      const u = pose[0], f = pose[1];
+      return [[u[0]*(1-bend)-.68*bend,u[1]*(1-bend)-.64*bend,u[2]+.14*bend],
+              [f[0],f[1]+(p.thrust ? .27 : .1)*bend,f[2]],pose[2]];
+    });
+  }
+  function lunge(run,i,size) {
+    const m = this, face = run.face[i];
+    if (!m.active) return m.offset * face / size;
+    // A single planted step. The old .36s sine also ran backwards on long
+    // tells. Blend from the prior step and keep authoritative positions intact.
+    const gap = (i ? run.px-run.exs : run.exs-run.px) * run.face[i];
+    if (m.poke) reachPose(m,gap,size);
+    const reach = heroReach(m.id), r = m.rel, t = m.t;
+    const f = smooth((t - Math.max(0,r - .29)) / Math.min(.29,r));
+    const back = smooth((t - r - .045) / .25);
+    const want = gap > 0 ? clamp(gap - m.span * size / 1.3, 0, Math.min(.79, gap * .56)) *
+      (1 - smooth((gap - reach) / .18)) : 0;
+    // Keep the offset in arena coordinates. A reversal or a correction in
+    // the opponent's position cannot flip the step to the other side in one frame.
+    if (m.movedFrame !== m.frame) {
+      const target = (m.from * (1 - f) + f * want * face) * (1 - back);
+      const limit = 9.6 * m.dt;
+      m.offset += clamp(target - m.offset, -limit, limit);
+      m.movedFrame = m.frame;
+    }
+    return m.offset * face / size;
+  }
+  function monitor(a) {
+    if (a.motion3) return a.motion3;
+    const m = a.motion3 = { id:a.A.id, frame:0, dt:0, offset:0, out:0, tilt, step, pose, sample:clipTime, joints:[] };
+    const b = a.A.bn;
+    if (b && b.Right.arm >= 0 && b.Left.arm >= 0) m.line = direction(a.world,b.Right.arm,b.Left.arm);
+    if (b) for (const side of [b.Right,b.Left]) {
+      for (const [i,j,speed] of [[side.arm,side.fore,11.7],[side.fore,side.hand,13.25]]) {
+        if (i >= 0 && j >= 0) m.joints.push({i,j,speed,previous:direction(a.world,i,j)});
+      }
+    }
+    return m;
+  }
+  function timing(m,a,rel) {
+    m.rel = rel;
+    if (m.cast) poseSet(m.cast,rel);
+    else clipSet(m,a);
+  }
+  // From the first picture of a fight, so the very first turn or swing is eased as well.
+  const draw = fightDraw;
+  fightDraw = function(run) {
+    if (run && run.v) for (const a of run.act) if (a && !a.motion3 && a.world[15]) monitor(a);
+    return draw.apply(this,arguments);
+  };
+  fightAnim = function(run,i,name,o) {
+    const a = run.act[i];
+    if (!run.v || !a || !a.A || run.over) return animate.apply(this,arguments);
+    const m = monitor(a);
+    if (name === "block" && a.cast && a.cast.strike) a.cast = null;
+    if (name === "ultimate") m.lunge = null;
+    const result = animate.apply(this,arguments);
+    if (!attack.test(name)) return result;
+    const c = a.cast && a.cast.strike ? a.cast : null;
+    const pair = (run.face[i] < 0 ? remote : contacts)[m.id], k = a.name === "attack2" ? 1 : 0;
+    if (!c && (!pair || !a.clip || !attack.test(a.name) || a.tEnd == null)) return result;
+    m.quick = m.active && m.t < .42;
+    m.chain = !!(m.clip && m.active && m.quick);
+    m.active = true; m.cast = c; m.clip = c ? null : a.clip; m.t = 0;
+    m.lunge = lunge; m.from = m.offset; if (Math.abs(m.offset) < .05) m.lead = null; m.go0 = null; m.kick = !!(c && c.kick);
+    const variant = c ? (run.strk[i]-1) % 2 : k, back = run.face[i] < 0;
+    m.span = poseSpan[m.id] ? poseSpan[m.id][(back ? 2 : 0) + variant] : 1;
+    if (!back && variant && m.quick) m.span += chainDelta[m.id] || 0;
+    const extra = stanceStep[m.id];
+    if (extra) {
+      const weight = a.show && a.show.fight ? smooth(a.show.w) : 0;
+      if (!back && i === 0 && !run.pvp) {
+        m.span -= variant && m.quick ? extra[2] * (m.stanceWeight || 0) : extra[variant] * weight;
+      }
+      m.stanceWeight = weight;
+    }
+    if (!c) {
+      m.lo = a.tBeg || 0; m.hi = a.tEnd;
+      m.contact = m.lo + (m.hi - m.lo) * pair[k] / 72;
+    }
+    a._hold = null;
+    timing(m,a,i || run.pvp ? .3 : swingTouch(run,i)/1000);
+    m.poke = null;
+    if (c && c.strike && !c.kick) {
+      m.poke = { thrust:!!HERO_STRIKE[m.id] && HERO_STRIKE[m.id][0][0] === "poke", step:c.step, lean:c.lean, k:c.arms[0].k, twist:c.twist, tilt:c.tilt };
+      reachPose(m,(i ? run.px-run.exs : run.exs-run.px)*run.face[i],run.psize || 1.3);
+    }
+    return result;
+  };
+  swingHold = function(run,i,sec) {
+    const a = run.act[i], m = a && a.motion3;
+    if (!m || !m.active || !(sec > 0)) return hold.apply(this,arguments);
+    timing(m,a,sec);
+  };
+  elStart = function(run,i,rel,id) {
+    const C = element.apply(this,arguments), a = run.act[i];
+    if (run.v && a && C && C.cast && C.cast === a.cast) {
+      monitor(a); poseSet(C.cast,C.cast.rel);
+    }
+    return C;
   };
 })();
 
