@@ -3602,7 +3602,7 @@ html.inarena body > .modal:not(.open) { display: none; }
   grid-template-columns: 1fr 1.46fr 1fr 1fr; align-items: stretch; gap: 10px;
 }
 .v9dock[hidden], .v9dock button[hidden] { display: none; }
-.v9dock button, .v9prizeAuto, .vacts.v9in button {
+.v9dock button, .vacts.v9in button {
   appearance: none; display: inline-flex; align-items: center; justify-content: center;
   margin: 0; min-width: 0; min-height: clamp(54px, 6.2vh, 66px);
   padding: 10px 14px; box-sizing: border-box; border-radius: 15px;
@@ -3610,7 +3610,7 @@ html.inarena body > .modal:not(.open) { display: none; }
   cursor: pointer; text-transform: none; letter-spacing: normal; touch-action: manipulation;
   transition: background-color .15s, border-color .15s, box-shadow .15s;
 }
-.v9dock button, .v9prizeAuto, .vacts.v9in .btn-ghost {
+.v9dock button, .vacts.v9in .btn-ghost {
   background: linear-gradient(180deg,#162f51,#0b1d36); color: #eff7ff;
   border: 1px solid #668bb9a8; box-shadow: inset 0 1px 0 #ffffff10, 0 5px 17px #01071566;
 }
@@ -3623,29 +3623,27 @@ html.inarena body > .modal:not(.open) { display: none; }
   background: currentColor; clip-path: polygon(0 0,50% 48%,50% 0,100% 50%,50% 100%,50% 52%,0 100%);
 }
 
-.v9dock .v9auto, .v9prizeAuto { gap: 12px; }
-.v9dock .v9auto.on, .v9prizeAuto.on { border-color: #ffda70; color: #ffe6a4; background: #2d281c; }
-.v9prizeAuto { position: absolute; z-index: 3; transform: translateX(-50%); min-width: 200px; }
+.v9dock .v9auto { gap: 12px; }
+.v9dock .v9auto.on { border-color: #ffda70; color: #ffe6a4; background: #2d281c; }
 .vacts.v9in { align-items: stretch; }
 .vacts.v9in button { min-width: 132px; padding-inline: 24px; }
-.v9dock button:focus-visible, .v9prizeAuto:focus-visible, .vacts.v9in button:focus-visible {
+.v9dock button:focus-visible, .vacts.v9in button:focus-visible {
   outline: 3px solid #a3e5ff; outline-offset: 3px;
 }
 @media (hover:hover) {
-  .v9dock button:hover, .v9prizeAuto:hover, .vacts.v9in button:enabled:hover { filter: brightness(1.15); border-color: #a3e5ff; }
+  .v9dock button:hover, .vacts.v9in button:enabled:hover { filter: brightness(1.15); border-color: #a3e5ff; }
 }
 @media (max-width: 650px) {
   .v9dock { width: min(420px, calc(100% - 24px)); grid-template-columns: minmax(0,1fr) minmax(0,1.22fr); gap: 9px; }
-  .v9dock button, .v9prizeAuto, .vacts.v9in button {
+  .v9dock button, .vacts.v9in button {
     font-size: 16px; min-height: 52px; border-radius: 13px; min-width: 0; padding: 9px;
   }
-  .v9dock .v9auto, .v9prizeAuto { gap: 8px; }
-  .v9prizeAuto { min-width: 182px; }
+  .v9dock .v9auto { gap: 8px; }
   .vacts.v9in button { flex: 1 1 0; }
   .vacts.v9in button.btn-gold { flex-grow: 2; }
 }
 @media (max-width: 359px), (max-height: 600px) {
-  .v9dock button, .v9prizeAuto, .vacts.v9in button { font-size: 15px; padding: 8px 6px; min-height: 48px; }
+  .v9dock button, .vacts.v9in button { font-size: 15px; padding: 8px 6px; min-height: 48px; }
 }
 .vacts.v9in[data-hide] { visibility: hidden; }
 
@@ -3661,6 +3659,23 @@ html.inarena body > .modal:not(.open) { display: none; }
   #vaultmodal .v9sit ~ .vacts button { flex: 1 1 0; min-width: 80px; padding-inline: 6px; }
   #vaultmodal .v9sit ~ .vacts .btn-gold { flex-grow: 1.5; }
 }
+
+/* The prize's buttons lie exactly on the row under the safe: gold on Skip's place, Close on Close's place. Auto Open and Mute never move. */
+.vacts.v9in.v9still {
+  z-index: 5; display: grid; box-sizing: border-box; min-height: 0; opacity: 1; transform: none; transition: none; pointer-events: none;
+  grid-template: minmax(0,1fr) / 1fr 1.46fr 1fr 1fr; gap: 10px;
+}
+.vacts.v9in.v9still button { grid-area: 1 / 4; min-width: 0; min-height: 0; padding: 4px 6px; pointer-events: auto; text-wrap: balance; }
+.v9dock, .vacts.v9still { -webkit-user-select: none; user-select: none; }
+.vacts.v9in.v9still button.btn-gold { grid-area: 1 / 1; font-size: 16px; line-height: 1.15; }
+.vacts.v9in.v9still button.btn-ghost { font-size: clamp(17px, 1.2vw, 20px); }
+@media (max-width: 650px) {
+  .vacts.v9in.v9still { grid-template: repeat(2, minmax(0,1fr)) / minmax(0,1fr) minmax(0,1.22fr); gap: 9px; }
+  .vacts.v9in.v9still button { grid-area: 2 / 2; }
+  .vacts.v9in.v9still button.btn-gold { font-size: 15px; }
+  .vacts.v9in.v9still button.btn-ghost { font-size: 16px; }
+}
+@media (max-width: 359px), (max-height: 600px) { .vacts.v9in.v9still button.btn-gold { font-size: 14px; } .vacts.v9in.v9still button.btn-ghost { font-size: 15px; } }
 
 </style>
 </head>
@@ -13099,7 +13114,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612240300";
+const TYD_BUILD = "202612240340";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -16275,6 +16290,13 @@ function v9Panel(w, h, tier, o) {
     (o.inner ? '<path d="' + path(o.inner, c) + '" fill="none" stroke="' + rim + '" stroke-opacity=".34" stroke-width="1"/><g stroke="' + hot + '" stroke-width="' + bv + '" stroke-linecap="round"><path d="' + corner(i, i + c, i + c, i) + corner(X - c, i, X, i + c) + corner(X, Y - c, X - c, Y) + corner(i + c, Y, i, Y - c) + '" fill="none"/></g>' : "") +
     '<ellipse cx="' + w / 2 + '" cy="' + i + '" rx="' + Math.min(110, w * .16) + '" ry="' + s * .9 + '" fill="url(#' + id + 'g)"/><ellipse cx="' + w / 2 + '" cy="' + Y + '" rx="' + Math.min(90, w * .13) + '" ry="' + s * .8 + '" fill="url(#' + id + 'g)"/></svg>';
 }
+/* The row of buttons (Skip, Auto Open, Mute, Close) has ONE place for the safe and for the prize, so nothing moves in between. */
+function v9DockPlace(w, h, inset, dockH) {
+  let scale = Math.min(w / 670, h / 720); const room = h - inset - 12 - dockH, gap = Math.max(18, Math.min(40, scale * 34)); scale = Math.min(scale, Math.max(.1, (room - gap - 10) / 496));
+  const center = Math.min(h / 2, room - 222 * scale - gap); return { scale, center, top: Math.floor(center + 222 * scale + gap) };
+}
+// the buttons for the next vault and Close lie exactly on the places of Skip and Close
+function v9DockActs(dock, acts) { acts.classList.add("v9still"); acts.style.cssText = "position:absolute;margin:0;left:" + dock.offsetLeft + "px;top:" + dock.offsetTop + "px;width:" + dock.offsetWidth + "px;height:" + dock.offsetHeight + "px;" + (acts.dataset.hide ? "visibility:hidden;" : ""); }
 /* parent: the full-screen layer. r: { tier, label, name, src, note }. acts: the buttons' box (it is placed here too, always below or beside the prize) */
 function v9Reveal(parent, r) {
   const mk = (c, p, t) => { const e = document.createElement(t || "div"); e.className = c; p.appendChild(e); return e; }, ok9 = !!V9C[r.tier]; if (!ok9) r.tier = "common"; const col = V9C[r.tier], root = mk("v9r", parent); root.dataset.rarity = r.tier;
@@ -16286,16 +16308,14 @@ function v9Reveal(parent, r) {
   bt.textContent = r.label; pt.textContent = r.name; note.textContent = r.note || ""; price.innerHTML = r.price ? "<i>\ud83d\udca7</i> Worth <b>" + Number(r.price).toLocaleString("en-US") + "</b> Tydraters" : ""; let from = null, last = "", U = 0, box = null;
   const api = { root, img, frame, badge, plate, note, box: () => box,
     ready: new Promise(ok => { img.onload = () => { const f = () => ok(true); img.decode ? Promise.race([img.decode(), new Promise(r => setTimeout(r, 400))]).then(f, f) : f(); }; img.onerror = () => ok(false); }),
-    layout(W, H, bottom, acts, origin) {
-      const b = v9Bounds(img, img.src), ratio = b[2] / b[3], shape = Math.max(.46, Math.min(2.3, ratio)), FILL = .88, land = W > H * 1.25 && H < 560, k = Math.max(.6, Math.min(1.15, Math.min(W / (land ? 900 : 760), H / (land ? 460 : 860))));
+    layout(W, H, bottom, acts, origin, dock) {                                                       // dock: the buttons have their fixed row right below H
+      if (dock) root.dataset.dock = 1; const b = v9Bounds(img, img.src), ratio = b[2] / b[3], shape = Math.max(.46, Math.min(2.3, ratio)), FILL = .88, land = W > H * 1.25 && H < 560, k = Math.max(.6, Math.min(1.15, Math.min(W / (land ? 900 : 760), H / (land ? 460 : 860))));
       const colW = land ? Math.min(420, W * .42) : W, inW = Math.min(land ? colW - 12 : Math.min(760, W - 28)), fsB = Math.max(13, Math.round(17 * k)); let fsP = Math.max(18, Math.round((r.name.length > 20 ? 24 : 30) * k));
       bt.style.fontSize = fsB + "px"; pt.style.maxWidth = (inW - 44) + "px"; const fit = () => { pt.style.fontSize = fsP + "px"; }; fit(); while (fsP > 15 && (pt.scrollWidth > inW - 40 || pt.offsetHeight > fsP * 2.6)) { fsP--; fit(); }
       const bw = Math.ceil(Math.max(108, bt.offsetWidth + fsB * 2.9)), bh = Math.ceil(fsB * 1.95), pw = Math.ceil(Math.min(inW, Math.max(200 * Math.max(.9, k), pt.offsetWidth + fsP * 2.2))), ph = Math.ceil(pt.offsetHeight + fsP * .95), gap = Math.max(6, Math.round(9 * k));
       price.style.fontSize = Math.max(16, Math.round(21 * Math.min(1.25, k))) + "px"; price.style.width = inW + "px"; for (let z = parseFloat(price.style.fontSize); r.price && z > 12 && price.scrollWidth > price.clientWidth; z--) price.style.fontSize = z - 1 + "px"; const vh = r.price ? price.offsetHeight + gap : 0; note.style.display = ""; note.style.maxWidth = inW + "px"; note.style.fontSize = Math.max(14, Math.round(16 * Math.min(1.25, k))) + "px"; let nh = note.textContent ? note.offsetHeight + gap : 0;
-      const auto = acts && parent.querySelector('.v9prizeAuto');
-      const extra = auto ? auto.offsetHeight + gap : 0;
-      let ah = 0; if (acts) { acts.style.cssText = "position:absolute;margin:0;transform:none;left:0;top:0;width:" + Math.min(560, inW) + "px;" + (acts.dataset.hide ? "visibility:hidden;" : ""); acts.classList.remove("v9tight"); ah = acts.offsetHeight + gap * 1.6 + extra; if (land && bh + gap + ph + vh + nh + ah > H - 58 - Math.max(12, (bottom || 0) + 8)) { acts.classList.add("v9tight"); note.style.display = "none"; nh = 0; ah = acts.offsetHeight + gap * 1.6 + extra; } }
-      const under = bh + gap + ph + vh + nh + ah, top = land ? 12 : 60, foot = Math.max(land ? 12 : 14, H * .024, (bottom || 0) + 8), side = Math.max(16, Math.min(60, W * .04)), areaW = land ? W - colW - side * 1.6 : W - side * 2, areaH = H - top - foot - (land ? 0 : under + gap * 1.8);
+      let ah = 0; if (acts) { acts.style.cssText = "position:absolute;margin:0;transform:none;left:0;top:0;width:" + Math.min(560, inW) + "px;" + (acts.dataset.hide ? "visibility:hidden;" : ""); acts.classList.remove("v9tight"); ah = acts.offsetHeight + gap * 1.6; if (land && bh + gap + ph + vh + nh + ah > H - 58 - Math.max(12, (bottom || 0) + 8)) { acts.classList.add("v9tight"); note.style.display = "none"; nh = 0; ah = acts.offsetHeight + gap * 1.6; } }
+      const under = bh + gap + ph + vh + nh + ah, top = land ? 12 : dock ? 20 : 60, foot = dock ? Math.max(10, gap * 1.3) : Math.max(land ? 12 : 14, H * .024, (bottom || 0) + 8), side = Math.max(16, Math.min(60, W * .04)), areaW = land ? W - colW - side * 1.6 : W - side * 2, areaH = H - top - foot - (land ? 0 : under + gap * 1.8);
       const desk = W >= 900 && H >= 600, mw = desk ? Math.min(areaW, W * .4, 740) : areaW, mh = desk ? Math.min(areaH, H * .46, 520) : areaH; let fw = Math.min(mw, mh * shape), fh = fw / shape; const cap = 2.75 * Math.max(b[2], b[3]) * Math.max(1, 512 / Math.max(b[4], b[5])); let s = Math.min(FILL * fw / b[2], FILL * fh / b[3]); const over = Math.max(b[2], b[3]) * s / cap; if (over > 1) { fw /= over; fh /= over; s /= over; }
       fw = Math.max(40, Math.floor(fw)); fh = Math.max(40, Math.floor(fh)); s = Math.min(FILL * fw / b[2], FILL * fh / b[3]);
       const block = land ? fh : fh + gap * 1.8 + under, cx = land ? side * .6 + areaW / 2 + 6 : W / 2, fy = Math.max(top, Math.round(top + (H - top - foot - block) / 2)), line = Math.max(2.4, Math.min(4, 3 * k));
@@ -16304,18 +16324,13 @@ function v9Reveal(parent, r) {
       put(frame, cx, fy, fw, fh); img.style.width = b[4] * s + "px"; img.style.height = b[5] * s + "px"; img.style.left = fw / 2 - (b[0] + b[2] / 2) * s + "px"; img.style.top = fh / 2 - (b[1] + b[3] / 2) * s + "px";
       const cc = land ? W - side * .6 - colW / 2 : cx; let y = land ? Math.max(58, Math.round(58 + (H - 58 - foot - under) / 2)) : Math.round(fy + fh + gap * 1.8);
       put(badge, cc, y, bw, bh); y += bh + gap; put(plate, cc, y, pw, ph); y += ph + gap; if (vh) { put(price, cc, y, inW); y += vh; } if (nh) { put(note, cc, y, inW); y += nh; } if (acts) { acts.style.left = cc - Math.min(560, inW) / 2 + "px"; acts.style.top = Math.round(y + gap * .6) + "px"; }
-      if (auto) {
-        auto.style.left = cc + "px";
-        auto.style.top = (acts.offsetTop + acts.offsetHeight + gap) + "px";
-        auto.style.visibility = acts.dataset.hide ? "hidden" : "visible";
-      }
       bg.style.setProperty("--cx", cx + "px"); bg.style.setProperty("--cy", fy + fh / 2 + "px"); bg.style.setProperty("--sz", Math.max(fw, fh) + "px"); from = origin || null; box = { x: cx - fw / 2, y: fy, w: fw, h: fh, art: [b[2] * s, b[3] * s], fill: [b[2] * s / fw, b[3] * s / fh], land };
       if (land && parent.style) parent.style.setProperty("--v9col", W - colW + "px"); parent.classList.toggle("v9land", land); api.play(U);
     },
     play(u) {                                                                                      // 0: a spark in the safe ... 1: the finished prize
       U = u; const p = 1 + 2.1 * (u - 1) ** 3 + 1.1 * (u - 1) ** 2, z = Math.max(.06, .1 + .9 * p), dx = from && box ? (from[0] - box.x - box.w / 2) * (1 - Math.min(1, u * 1.5)) : 0, dy = from && box ? (from[1] - box.y - box.h / 2) * (1 - Math.min(1, u * 1.5)) : 0;
       frame.style.transform = u >= 1 ? "none" : "translate(" + dx + "px," + dy + "px) scale(" + z + ")"; frame.style.opacity = Math.min(1, u * 5); edge.style.opacity = Math.max(0, Math.min(1, (u - .3) * 3)); bg.style.opacity = Math.min(1, u * 1.6);
-      const t = Math.max(0, Math.min(1, (u - .55) / .4)); for (const e of [badge, plate, price, note]) { e.style.opacity = t; e.style.transform = t >= 1 ? "none" : "translateY(" + (1 - t) * 16 + "px)"; }
+      const t = Math.max(0, Math.min(1, (u - .55) / .4)); for (const e of [badge, plate, price, note]) { e.style.opacity = t; e.style.transform = t >= 1 ? "none" : "translateY(" + (1 - t) * (root.dataset.dock ? 6 : 16) + "px)"; }
     } };
   img.src = r.src; return api;
 }
@@ -16470,7 +16485,7 @@ function v9Reveal(parent, r) {
       let protectUntil = 0;
       if (dock) listen(layer, 'click', event => {
         if (event.detail && performance.now() < protectUntil &&
-            (options.acts.contains(event.target) || auto?.contains(event.target))) {
+            options.acts.querySelector('.btn-gold')?.contains(event.target)) {   // (only the gold button: Auto Open and Close work at once)
           event.preventDefault(); event.stopImmediatePropagation();
         }
       }, true);
@@ -16489,9 +16504,9 @@ function v9Reveal(parent, r) {
             if (closed() || error.name === 'AbortError') return;
             // An asynchronous server response can outlive the original user gesture.
             if (error.name === 'NotAllowedError') { muted = true; volume.textContent = 'Unmute'; }
-            else volume.hidden = true;
+            else volume.style.visibility = 'hidden';
           });
-        } catch (_) { volume.hidden = true; }
+        } catch (_) { volume.style.visibility = 'hidden'; }
       }
       session.syncSound = syncSound;
       session.relayout = () => { if (!closed()) resize(); };
@@ -16509,17 +16524,15 @@ function v9Reveal(parent, r) {
         // Reserve space below the safe on compact displays. Match the canvas
         // resolution to the visible area so the wheel stays round.
         let center = h / 2, artHeight = h;
-        if (!host && !revealed && layer.open) {
-          const room = h - inset - 12 - controls.offsetHeight;
-          const gap = Math.max(18, Math.min(40, scale * 34));
-          const top = 274, base = 222;
-          const fit = Math.max(.1, (room - gap - 10) / (top + base));
-          if (scale > fit) {
-            scale = fit;
-            artHeight = fit * 720;
-          }
-          center = Math.min(center, room - base * scale - gap);
-          controls.style.top = Math.floor(center + base * scale + gap) + 'px';
+        // (site: the buttons keep this place when the prize is out)
+        let foot = 0;
+        if (!host && layer.open) {
+          const place = v9DockPlace(w, h, inset, controls.offsetHeight);
+          if (place.scale < scale) { scale = place.scale; artHeight = scale * 720; }
+          center = place.center;
+          foot = place.top;
+          controls.style.top = foot + 'px';
+          if (dock && acts) v9DockActs(controls, acts);
         }
         if (!revealed) {
           canvas.style.height = artHeight + 'px';
@@ -16528,7 +16541,7 @@ function v9Reveal(parent, r) {
           if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
           origin = [w / 2 - 60 * scale, center + 40 * scale];
         }
-        if (artState === 1) award.layout(w, h, inset, acts, origin);   // (site: it comes out of the safe's light)
+        if (artState === 1) award.layout(w, dock && foot ? foot : h, dock ? 0 : inset, dock ? null : acts, origin, dock);   // (site: it comes out of the safe's light)
         if (typeof options.onLayout === 'function') options.onLayout(layer, scale);
       }
       function paint() {
@@ -16540,14 +16553,6 @@ function v9Reveal(parent, r) {
           if (!revealed) {
             if (artState !== 1) { if (artState < 0) finish('art-error'); else if (t >= END && !waitArt) waitArt = setTimeout(() => { if (!closed() && !revealed) finish('art-error'); }, 3000); return; }
             revealed = true;
-            if (dock) {
-              controls.hidden = true;
-              if (auto) {
-                auto.classList.add('v9prizeAuto');
-                auto.style.visibility = 'hidden';
-                layer.appendChild(auto);
-              }
-            }
             layout();
             award.root.style.visibility = 'visible';
             if (!dock) skip.style.display = 'none';
@@ -16558,12 +16563,14 @@ function v9Reveal(parent, r) {
           award.play(u);
           if (u >= 1 && !seen) {
             seen = true;
+            // Same row, same places: only Skip turns into the button for the next vault. A tap meant for Skip must not open one.
+            if (dock) { protectUntil = Math.max(protectUntil, performance.now() + 600); skip.style.visibility = close.style.visibility = 'hidden'; }
             if (typeof options.onReveal === 'function') options.onReveal(layer);
             if (closed()) return;
             layout();
             if (dock) {
               const exit = options.acts.querySelector('.btn-ghost');
-              if (exit && (!auto || document.activeElement !== auto)) exit.focus({preventScroll:true});
+              if (exit && document.activeElement !== auto && document.activeElement !== volume) exit.focus({preventScroll:true});
             }
           }
         } catch (_) { finish('render-error'); }
@@ -16581,13 +16588,12 @@ function v9Reveal(parent, r) {
         t = END;
         sound?.pause();
         if (!hold) return finish(reason);
-        if (!host && (document.activeElement === skip || document.activeElement === volume)) close.focus({preventScroll:true});
-        skip.style.display = volume.style.display = 'none';
+        if (!dock) skip.style.display = volume.style.display = 'none';
         paint();
       }
       session.skip = () => {
         if (t >= END) return finish('closed');
-        protectUntil = performance.now() + 380;
+        protectUntil = performance.now() + 600;
         skipped = true;
         settle('skipped');
       };
@@ -16735,7 +16741,7 @@ function v9Sound(url) {
 /* ---------- the window behind it: waiting for the server, "Open now", and the plain result when the show can't run ---------- */
 function v9Stage(k) { const b = $("v9safe") && $("v9safe").parentElement; if (!b) return; b.className = "vbox v9 v9" + k; if (k === "sit" && !$("v9safe").src) $("v9safe").src = V9.safe; }
 const VACTS = $("vacts");                                                                        // (it moves into the show and back, so it is kept by hand)
-function v9Home() { v9PlainOff(); const a = VACTS;  delete a.dataset.hide; const s = document.querySelector("#vaultmodal .vstage"); if (a && s && a.parentNode !== s) { a.classList.remove("v9in"); a.style.cssText = ""; s.appendChild(a); a.inert = false; } }   // the buttons go back to the normal window
+function v9Home() { v9PlainOff(); const a = VACTS;  delete a.dataset.hide; const s = document.querySelector("#vaultmodal .vstage"); if (a && s && a.parentNode !== s) { a.classList.remove("v9in", "v9still"); a.style.cssText = ""; s.appendChild(a); a.inert = false; } }   // the buttons go back to the normal window
 resetVaultStage = function () { v9Home(); $("vprize").className = "vprize"; $("vprize").innerHTML = ""; $("vtext").className = "vtext"; $("vtext").innerHTML = ""; $("vacts").innerHTML = ""; $("vacts").classList.remove("on"); v9Stage("wait"); };
 vaultSit = function () {}; vaultShake = () => Promise.resolve(); keyStart = keyFrame = glowFrame = function () {};
 openPaidPrompt = (function (_p) { return function () { if (VOPEN.busy) return; V9.uid = ME && ME.id; v9Prime(); const r = _p.apply(this, arguments); if ($("vaultmodal").classList.contains("open")) { v9Stage("sit"); const b = $("vacts").querySelector(".btn-gold"); if (b) b.textContent = "OPEN VAULT"; const x = $("vtext"); if (x) x.innerHTML = '<div class="vt2">You have <b>' + CREDITS + "</b> Vault" + (CREDITS === 1 ? "" : "s") + "</div>"; if (x && CREDITS > 1) v9AutoBtn(x).classList.add("v9aq"); const t = $("vtitle"); if (t) { t.classList.remove("off"); t.querySelector("b").innerHTML = "Your vault is ready"; } } return r; }; })(openPaidPrompt);
@@ -16752,11 +16758,11 @@ $("vclose").onclick = () => closeVaultModal();
 function v9Result(data, tier, art, note) {                                                      // the finished prize at once (the show was skipped early, or can't run here): the same reveal, over the whole screen
   const fx = v9fx(); if (fx && fx.active) fx.close(); v9Home(); const m = $("vaultmodal"); v9PlainOff(); const l = document.createElement("div"); l.className = "v9plain"; l.setAttribute("role", "dialog"); l.setAttribute("aria-label", (TIER_LABEL[tier] || tier) + " \u2022 " + data.item);
   m.appendChild(l); m.classList.add("open", "v9over");
-  const rv = v9Reveal(l, { tier, label: TIER_LABEL[tier] || tier, name: data.item, src: art || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", note, price: v9Price(data.item) }); l.appendChild(VACTS); VACTS.classList.add("v9in"); v9AutoBtn(l).classList.add("v9prizeAuto"); if (!art) rv.root.classList.add("v9noart");
-  const lay = () => { if (l.isConnected) rv.layout(l.clientWidth, l.clientHeight, parseFloat(getComputedStyle(l).paddingBottom) || 0, VACTS, null); }; V9.plain = { l, lay }; rv.play(1); rv.ready.then(lay); addEventListener("resize", lay); if (window.visualViewport) visualViewport.addEventListener("resize", lay); V9.plain.off = () => { removeEventListener("resize", lay); if (window.visualViewport) visualViewport.removeEventListener("resize", lay); };
+  const rv = v9Reveal(l, { tier, label: TIER_LABEL[tier] || tier, name: data.item, src: art || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", note, price: v9Price(data.item) }); const bar = document.createElement("div"), slot = (c, f) => { const b = document.createElement("button"); b.type = "button"; b.className = c; b.onclick = f; bar.appendChild(b); return b; }; bar.className = "v9dock"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Vault controls"); slot("v9skip").style.visibility = "hidden"; v9AutoBtn(bar); const mute = slot("v9volume", () => { audSet({ on: !AUD.on }); mute.textContent = AUD.on ? "Mute" : "Unmute"; }); mute.textContent = AUD.on ? "Mute" : "Unmute"; slot("v9exit").style.visibility = "hidden"; l.appendChild(bar); l.appendChild(VACTS); VACTS.classList.add("v9in"); if (!art) rv.root.classList.add("v9noart");
+  const lay = () => { if (!l.isConnected) return; const p = v9DockPlace(l.clientWidth, l.clientHeight, parseFloat(getComputedStyle(l).paddingBottom) || 0, bar.offsetHeight); bar.style.top = p.top + "px"; v9DockActs(bar, VACTS); rv.layout(l.clientWidth, p.top, 0, null, null, true); }; V9.plain = { l, lay }; rv.play(1); rv.ready.then(lay); addEventListener("resize", lay); if (window.visualViewport) visualViewport.addEventListener("resize", lay); V9.plain.off = () => { removeEventListener("resize", lay); if (window.visualViewport) visualViewport.removeEventListener("resize", lay); };
   if (VAULT_APPLY) VAULT_APPLY(); lay();
 }
-function v9PlainOff() { const p = V9.plain; $("vaultmodal").classList.remove("v9over"); if (!p) return; V9.plain = null; p.off(); if (p.l.contains(VACTS)) { VACTS.classList.remove("v9in"); VACTS.style.cssText = ""; document.querySelector("#vaultmodal .vstage").appendChild(VACTS); } p.l.remove(); }
+function v9PlainOff() { const p = V9.plain; $("vaultmodal").classList.remove("v9over"); if (!p) return; V9.plain = null; p.off(); if (p.l.contains(VACTS)) { VACTS.classList.remove("v9in", "v9still"); VACTS.style.cssText = ""; document.querySelector("#vaultmodal .vstage").appendChild(VACTS); } p.l.remove(); }
 const v9Price = item => ITEMS[item] || item === CUP ? priceOf(item) : 0;                          // what one sells for, shown under its name
 // the prize's picture, loaded before the safe drops (its usual fallbacks included). A picture that never comes doesn't hold the prize back.
 function v9Art(item) { return new Promise(res => { const im = new Image(), to = setTimeout(() => res(null), 2500); let n = 0; const list = iconUrls(item).map(u => u.u); const next = () => { if (n >= list.length) { clearTimeout(to); return res(null); } im.src = list[n++]; }; im.onload = () => { clearTimeout(to); res(new URL(im.src, document.baseURI).href); }; im.onerror = next; im.referrerPolicy = "no-referrer"; next(); }); }
@@ -16764,7 +16770,7 @@ function v9Art(item) { return new Promise(res => { const im = new Image(), to = 
 // the buttons' room is kept free from the start (same size, not visible and not tappable yet), so nothing jumps when they come
 function v9Room(layer) { VACTS.innerHTML = '<button type="button" class="btn-gold">Open another (' + Math.max(1, CREDITS) + ' left)</button><button type="button" class="btn-ghost">Close</button>'; VACTS.dataset.hide = "1"; VACTS.inert = true; VACTS.classList.add("v9in"); layer.appendChild(VACTS); }
 /* ---------- your buttons (Open another, Keep / Sell, Close) have their own room under (or beside) the finished prize ---------- */
-new MutationObserver(() => { const l = VACTS.closest(".tv-fullscreen, .v9plain"); if (!l) return; VACTS.style.height = ""; if (V9.plain && V9.plain.l === l) V9.plain.lay(); else { const fx = v9fx(); if (fx && fx.relayout) fx.relayout(); } }).observe(VACTS, { childList: true, subtree: true });
+new MutationObserver(() => { const l = VACTS.closest(".tv-fullscreen, .v9plain"); if (!l) return; if (!VACTS.classList.contains("v9still")) VACTS.style.height = ""; if (V9.plain && V9.plain.l === l) V9.plain.lay(); else { const fx = v9fx(); if (fx && fx.relayout) fx.relayout(); } }).observe(VACTS, { childList: true, subtree: true });
 // questions and messages that come up while the show is on screen belong on top of it
 (function () { const top = () => { const l = document.querySelector("dialog.tv-fullscreen[open]"); return l || null; };
   const _a = askBox; askBox = function () { const r = _a.apply(this, arguments), l = top(); if (l) document.querySelectorAll("body > .askwrap").forEach(w => l.appendChild(w)); return r; };
@@ -20316,6 +20322,28 @@ const remote = {
     }
     return C;
   };
+})();
+
+/* ===== 29.4 fix: new vaults show up by themselves =====
+   The number of vaults was only read at sign-in and after an opening. Vaults that came from somewhere else (given by the owner, bought on another device) stayed invisible until a reload.
+   Now the server is asked every 10 seconds while the page is visible, when you come back to it, and when you tap around (at most every 3 seconds). The page is redrawn only if the number changed.
+   Never during an opening, a battle or the tour: those keep their own count. This only reads. */
+(function () {
+  let last = 0, asking = false;
+  const quiet = () => !ME || !sb || document.hidden || ARENA_ON || (typeof VOPEN !== "undefined" && VOPEN.busy) || $("vaultmodal").classList.contains("open") || (typeof ONB !== "undefined" && ONB.active) || (typeof gtActive === "function" && gtActive());
+  async function look(gap) {
+    if (asking || quiet() || Date.now() - last < gap) return; asking = true; last = Date.now(); const who = ME.id, run = V9.run, was = CREDITS;
+    try {
+      const { data, error } = await sb.rpc("free_vault_status");
+      if (error || !data || !data.ok || data.credits == null || quiet() || ME.id !== who || V9.run !== run || CREDITS !== was) return;      // something else happened meanwhile: that number is newer
+      if (data.credits === CREDITS && FV && FV.ready === data.ready) return;
+      CREDITS = data.credits; FREE_MS = (data.hours || 6) * 3600e3;
+      FV = { ready: data.ready, cap: data.cap, hours: data.hours, full: !!data.full, bought: data.bought, nextAt: data.next_in == null ? null : Date.now() + data.next_in * 1000 }; LAST_CLAIM = FV.ready > 0 ? null : FV.nextAt - FREE_MS;
+      refreshDailyCards(); if (typeof dashPaint === "function") dashPaint();
+    } catch (e) {} finally { asking = false; }
+  }
+  setInterval(() => look(9000), 10000);
+  document.addEventListener("click", () => look(3000)); document.addEventListener("visibilitychange", () => look(3000)); addEventListener("focus", () => look(3000));
 })();
 
 </script>
