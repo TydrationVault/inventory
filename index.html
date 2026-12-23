@@ -3571,21 +3571,21 @@ html.inarena body > .modal:not(.open) { display: none; }
 
 /* Both the moving and still frames use arFit's one fixed rectangle. */
 .arena.ar29wait .ar29 { visibility: hidden; }
-.arena .ar29.art {
+.arena .ar29.ar29a {
   translate: none !important;
   scale: none !important;
   transform: none !important;
   background: linear-gradient(#173955, #456774 52%, #224351 56%, #2a383d 72%, #24323b);
 }
-.ar29.art img, .ar29.art video { object-fit: cover; }
-.ar29.art img:not([src]) { display: none; }
-.ar29.art video { transition: opacity .18s linear; }
-.ar29.art:not(.vid) video { transition: none; }
-.ar29.art[data-up="1"] img, .ar29.art[data-up="1"] video { object-position: 50% 66%; }
+.ar29.ar29a img, .ar29.ar29a video { object-fit: cover; }
+.ar29.ar29a img:not([src]) { display: none; }
+.ar29.ar29a video { transition: opacity .18s linear; }
+.ar29.ar29a:not(.vid) video { transition: none; }
+.ar29.ar29a[data-up="1"] img, .ar29.ar29a[data-up="1"] video { object-position: 50% 66%; }
 
 /* While offline, buffering or waiting for iOS to allow playback, quiet
    scattered glints drift in the middle distance. No camera or floor motion. */
-.ar29.art.breeze::before, .ar29.art.breeze::after {
+.ar29.ar29a.breeze::before, .ar29.ar29a.breeze::after {
   content: "";
   position: absolute;
   z-index: 1;
@@ -3600,13 +3600,16 @@ html.inarena body > .modal:not(.open) { display: none; }
     radial-gradient(ellipse .9% 1.2% at 89% 71%, #fffde9d2, transparent);
   animation: ar296drift 4.6s ease-in-out infinite;
 }
-.ar29.art.breeze::after { inset: 28% 10% 48%; animation-delay: -2.5s; animation-duration: 5.9s; }
-.ar29.art.breeze.held::before, .ar29.art.breeze.held::after { animation-play-state: paused; }
+.ar29.ar29a.breeze::after { inset: 28% 10% 48%; animation-delay: -2.5s; animation-duration: 5.9s; }
+.ar29.ar29a.breeze.held::before, .ar29.ar29a.breeze.held::after { animation-play-state: paused; }
 @keyframes ar296drift {
   0% { opacity: 0; transform: translate3d(-4%, 0, 0); }
   50% { opacity: .85; }
   100% { opacity: 0; transform: translate3d(4%, -8%, 0); }
 }
+
+/* the film always lies on top of its still picture */
+.ar29 img { z-index: 0; } .ar29 video { z-index: 1; }
 
 #heroes.he2 #hbody .he2-hero .hart > .p1arr, #vheroes .vhcard .hart > .p1arr {
   max-width: 100%; left: 0; padding: 0 8px; gap: 4px;
@@ -4025,9 +4028,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241140" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241140'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241140" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241140'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241140" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241140'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241200'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241200'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241200'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4042,9 +4045,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241140" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241140'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241140" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241140'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241140" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241140'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241200'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241200'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241200'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -9605,7 +9608,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241140";
+const HERO_PIC_V = "202612241200";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -13725,7 +13728,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241140";
+const TYD_BUILD = "202612241200";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -18086,7 +18089,7 @@ function arShow(id) {
 }
 function arQuiet(v) { v.oncanplay = v.onerror = null; try { v.pause(); } catch (e) {} if (v.getAttribute("src")) { v.removeAttribute("src"); v.load(); } }
 function arFit(run, A) {                                           // the same rule as the beach: the floor line sits exactly under the heroes' feet, the picture always covers the screen
-  const d = AR.box; if (!d || AR.cur === "beach" && !d.classList.contains("art")) return; const pic = d.querySelector("img"), tall = d.dataset.up ? d.dataset.up === "1" : pic && pic.naturalHeight > pic.naturalWidth; /* "art": the beach uses the same new pictures as the other arenas */ const W = A.clientWidth, H = A.clientHeight; if (!W || !H) return; let g = null; const y = groundY(); if (y != null) g = y - A.getBoundingClientRect().top; else g = H - fightGround();
+  const d = AR.box; if (!d || AR.cur === "beach" && !d.classList.contains("ar29a")) return; const pic = d.querySelector("img"), tall = d.dataset.up ? d.dataset.up === "1" : pic && pic.naturalHeight > pic.naturalWidth; /* "ar29a" (never "art": that is the item pictures' class, their rule put the still picture on top of the film): the beach uses the same new pictures as the other arenas */ const W = A.clientWidth, H = A.clientHeight; if (!W || !H) return; let g = null; const y = groundY(); if (y != null) g = y - A.getBoundingClientRect().top; else g = H - fightGround();
   if (run && run.fc && W < H && y != null) g = run.fc.gy;
   const vw = tall ? 720 : 1280, vh = tall ? 1280 : 720, h0 = vh * Math.max(W / vw, H / vh);
   // the wide pictures of 29.6 have a deep floor (from about .6 down): the heroes may stand anywhere on it, so the line is chosen that needs no zoom at all, as near to .74 as the screen allows
@@ -22667,7 +22670,7 @@ const HERO_ULTS = {
     v.onplaying = v.onloadeddata = v.onerror = null;
     arQuiet(v);
     img.removeAttribute("src");
-    d.classList.remove("vid", "breeze", "held", "art");
+    d.classList.remove("vid", "breeze", "held", "ar29a");
     delete d.dataset.up;
     delete d.dataset.fit;
   }
@@ -22809,7 +22812,7 @@ const HERO_ULTS = {
     arena.classList.remove("hasbg", "ar29wait");
     arena.classList.add("ar29on");
     beach.pause();
-    d.classList.add("art");
+    d.classList.add("ar29a");
     d.classList.toggle("held", s.held);
     d.dataset.up = s.up ? "1" : "0";
     d.removeAttribute("style");
