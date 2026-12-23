@@ -3203,14 +3203,15 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 .amenu:focus-visible, .aauto:focus-visible, .kh:focus-visible, .pb:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .aauto.aintro-land { animation: ailand .9s ease-out 1; }
 .fi2-rdy { grid-column: 3; grid-row: 2; justify-self: end; align-self: start; margin-top: 7px; padding: 7px 13px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.2; color: #f3dfff; background: rgba(52, 24, 97, .96); border-color: #daaeff; border-radius: 30px; white-space: nowrap; } .fi2-rdy[hidden] { display: none; }
 .fi2-line { grid-column: 1 / -1; grid-row: 2; justify-self: center; align-self: start; box-sizing: border-box; max-width: calc(100% - 650px); min-height: 47px; padding-top: 7px; text-align: center; }
-.fi2-pill { display: inline-block; padding: 7px 18px; font: 700 19px/1.3 Inter, sans-serif; color: #fff0d3; background: rgba(39, 30, 61, .95); border-color: rgba(246, 215, 255, .6); border-radius: 30px; overflow-wrap: anywhere; } .fi2-pill.threat { background: rgba(92, 22, 34, .96); border-color: #ff9f97; color: #fff; } .fi2-pill.threat b { color: #ffd2a8; margin-left: 4px; } .fi2-pill.note { font-size: 15px; background: rgba(9, 24, 46, .95); border-color: #ff9f8c; color: #ffe3da; } .fi2-pill.base { font-size: 14px; font-weight: 600; color: var(--t2-muted); background: rgba(7, 20, 40, .82); border-color: rgba(145, 170, 197, .45); }
+.fi2-pill { display: inline-block; padding: 7px 18px; font: 700 19px/1.3 Inter, sans-serif; color: #fff0d3; background: rgba(39, 30, 61, .95); border-color: rgba(246, 215, 255, .6); border-radius: 30px; overflow-wrap: anywhere; } .fi2-pill.threat, .fi2-pill.note { background: rgba(5,20,39,.9); border-color: #b4cde166; font-size: clamp(13px,1.24vw,17px); padding: 5px 13px; color: #f0f8ff; }
+.fi2-pill.threat { color: #ffe1a3; border-color: #f3ba577d; }
+.fi2-pill.base { font-size: 14px; font-weight: 600; color: var(--t2-muted); background: rgba(7, 20, 40, .82); border-color: rgba(145, 170, 197, .45); }
 /* one feedback area per fighter */
 .fi2-fb { position: absolute; left: 0; top: 0; z-index: 7; display: none; align-items: center; gap: 7px; pointer-events: none; white-space: nowrap; padding: 4px 12px; border-radius: 22px; background: rgba(4, 15, 31, .84); border: 1px solid var(--fi-rim); font: 700 16px/1.25 Inter, sans-serif; color: var(--t2-text); font-variant-numeric: tabular-nums; --fc: #fff; } .fi2-fb.on { display: inline-flex; }
-.fi2-fb b { font-size: 25px; font-weight: 800; line-height: 1.12; color: var(--fc); } .fi2-fb b i { font: 700 13px/1 Inter, sans-serif; margin-left: 3px; } .fi2-fb em { font-style: normal; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; color: #dbe8fb; } .fi2-fb .cue { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ffcf5c; color: #221300; font: 900 17px/1 Inter, sans-serif; }
+.fi2-fb b { font-size: 25px; font-weight: 800; line-height: 1.12; color: var(--fc); } .fi2-fb b i { font: 700 13px/1 Inter, sans-serif; margin-left: 3px; } .fi2-fb em { font-style: normal; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; color: #dbe8fb; } 
 .fi2-fb.crit { --fc: #ffe07a; border-color: #ffd76a; } .fi2-fb.crit em { color: #ffe07a; } .fi2-fb.spec { --fc: #e3c2ff; border-color: #cd9cf9; } .fi2-fb.eff { --fc: #8df5c4; } .fi2-fb.weak { --fc: #cfd9ea; } .fi2-fb.blk { --fc: #b1eaff; border-color: #6fc6f2; } .fi2-fb.blk em { color: #b1eaff; } .fi2-fb.miss em { color: #c9e6ff; } .fi2-fb.fxp em { color: #f0cfff; }
 .fi2-fb.el-storm { --fc: #d3b1ff; } .fi2-fb.el-tide { --fc: #8fe9ff; } .fi2-fb.el-steel { --fc: #ffd992; } .fi2-fb.el-shell { --fc: #ffb9d9; } .fi2-fb.el-claw { --fc: #ff9f94; } .fi2-fb.el-spirit { --fc: #93f7bf; } .fi2-fb.el-magma { --fc: #ffb37c; } .fi2-fb.el-frost { --fc: #a9e6ff; }
 .fi2-fb.new > * { animation: fi2fb .16s ease-out; } @keyframes fi2fb { from { scale: .7; } to { scale: 1; } }
-.fi2-say { position: absolute; z-index: 11; top: var(--ctlb, 150px); max-width: 44%; box-sizing: border-box; padding: 6px 12px; border-radius: 13px; background: rgba(243, 248, 255, .95); color: #10213c; font: 700 14px/1.3 Inter, sans-serif; overflow-wrap: anywhere; opacity: 0; transition: opacity .2s; pointer-events: none; } .fi2-say.on { opacity: 1; } .fi2-say.s0 { left: var(--fi-l); } .fi2-say.s1 { right: var(--fi-r); }
 /* the strip (keyboard, mouse, controller) */
 .amoves { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; display: none; justify-content: center; padding: 0 12px max(18px, env(safe-area-inset-bottom)); pointer-events: none; } .arena.play .amoves { display: flex; } .arena.play.over .amoves { display: none; }
 .khud { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; pointer-events: auto; transition: opacity .2s; }
@@ -3263,7 +3264,7 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
   .fi2-q { grid-column: 1 / -1; gap: 6px; } .amenu, .aauto { min-height: 48px; font-size: 14px; border-radius: 11px; gap: 6px; } .amenu { width: 90px; } .aauto { width: 113px; } .fi2-ic svg { width: 17px; height: 17px; } .amenu .amk { display: none; }
   .fi2-rdy { grid-column: 1 / -1; align-self: center; margin: 0; font-size: 11px; padding: 6px 9px; gap: 4px; }
   .fi2-line { grid-row: 3; max-width: 100%; min-height: 31px; padding: 0; } .fi2-pill { font-size: 14px; padding: 5px 13px; } .fi2-pill.note { font-size: 13px; } .fi2-pill.base { font-size: 12.5px; }
-  .fi2-fb { font-size: 14px; padding: 3px 9px; gap: 5px; } .fi2-fb b { font-size: 20px; } .fi2-fb em { font-size: 11.5px; letter-spacing: .3px; } .fi2-fb .cue { width: 20px; height: 20px; font-size: 14px; } .fi2-say { font-size: 13px; }
+  .fi2-fb { font-size: 14px; padding: 3px 9px; gap: 5px; } .fi2-fb b { font-size: 20px; } .fi2-fb em { font-size: 11.5px; letter-spacing: .3px; } .fi2-say { font-size: 13px; }
   .fi2-card { padding: 18px; } .fi2-card h3 { font-size: 26px; margin: 2px 0 14px; } .fi2-card > p { margin: -4px 0 13px; } .fi2-b, .fi2-dm summary { min-height: 48px; }
   .kh .elic { display: none; } .kh { min-height: 44px; }
 }
@@ -3274,7 +3275,7 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
   .ahud { padding-top: max(6px, env(safe-area-inset-top)); grid-template-columns: minmax(0, 34%) minmax(0, 1fr) minmax(0, 34%); gap: 5px 8px; } .abar { padding: 5px 10px 6px; gap: 3px; border-radius: 11px; } .abar .ann { font-size: 14px; } .abar .an > small { font-size: 11px; } .fi2-n { width: 66px; font-size: 11.5px; } .fi2-n small { font-size: 10.5px; } .fi2-n svg { width: 11px; height: 11px; margin-right: 3px; } .ahp, .astm { height: 6px; }
   .avs { min-width: 56px; padding: 4px 8px; font-size: 24px; } .avs small { font-size: 9px; } .fi2-q { gap: 6px; } .amenu, .aauto { min-height: 44px; font-size: 14px; border-radius: 11px; gap: 5px; } .amenu { width: 88px; } .aauto { width: 110px; } .fi2-ic svg { width: 17px; height: 17px; } .fi2-rdy { margin-top: 2px; font-size: 11px; padding: 5px 9px; }
   .fi2-line { grid-row: 2; max-width: calc(100% - 440px); min-height: 28px; padding-top: 2px; } .fi2-pill { font-size: 13px; padding: 4px 12px; } .fi2-pill.note, .fi2-pill.base { font-size: 11.5px; padding: 4px 9px; }
-  .fi2-fb { font-size: 13px; padding: 2px 8px; gap: 5px; } .fi2-fb b { font-size: 18px; } .fi2-fb em { font-size: 11px; } .fi2-fb .cue { width: 18px; height: 18px; font-size: 13px; }
+  .fi2-fb { font-size: 13px; padding: 2px 8px; gap: 5px; } .fi2-fb b { font-size: 18px; } .fi2-fb em { font-size: 11px; } 
   .joy { --js: 104px; bottom: max(8px, env(safe-area-inset-bottom)); } .joy > b { width: 52px; height: 52px; margin: -26px 0 0 -26px; } .joyzone { height: 62%; width: min(42%, calc(100% - 236px)); } .pbs { bottom: max(8px, env(safe-area-inset-bottom)); } .pb { width: 54px; height: 54px; } .pb.atk { width: 68px; height: 68px; } .pb.jmp { bottom: 76px; right: 0; } .pb.def { right: 76px; bottom: 0; } .pb.ele { right: 62px; bottom: 66px; } .pb.ult { right: 134px; bottom: 34px; } .kh { min-height: 44px; } .amoves { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .fi2-card { width: min(100%, 620px); padding: 14px 18px; } .fi2-card h3 { font-size: 22px; margin: 0 0 9px; } .fi2-card > p { margin: -3px 0 9px; } .apcard .fi2-st { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .fi2-st > .gold, .fi2-gap, .fi2-st > .fi2-dm, .fi2-p { grid-column: 1 / -1; } .fi2-b, .fi2-sw, .fi2-dm summary { min-height: 44px; padding: 6px 12px; } .fi2-vol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .fi2-vol label { padding-top: 4px; } .fi2-kb { margin-bottom: 5px; } .aptut { margin-bottom: 9px !important; padding: 7px 11px; font-size: 14px; } .aptut strong { display: inline; font-size: 15px; margin-right: 6px; }
 }
@@ -3288,18 +3289,9 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 .fi2-arc { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
 .fi2-arc::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border-right: clamp(3px, .5vh, 7px) solid rgba(175, 232, 255, .95);
   background: radial-gradient(ellipse 70% 60% at 100% 50%, rgba(150, 220, 255, .55), rgba(50, 140, 255, .22) 55%, transparent 75%);
-  box-shadow: 8px 0 20px -6px rgba(80, 180, 255, .95), inset -9px 0 20px -10px rgba(170, 230, 255, .85); animation: shieldin .16s ease-out both, shieldpulse .8s ease-in-out .16s infinite; }
-.fi2-arc.low::before { animation: shieldflick .12s steps(2) infinite; }
+  box-shadow: 8px 0 20px -6px rgba(80, 180, 255, .95), inset -9px 0 20px -10px rgba(170, 230, 255, .85); transition: border-color .12s, opacity .12s; }
+.fi2-arc.low::before { border-right-color: #ffd485; opacity: .78; box-shadow: 6px 0 15px -5px #ffbe578f; }
 .arena.over .fi2-arc { display: none; } .arena.pz28 .fi2-arc::before { animation-play-state: paused !important; }
-
-/* 29.6 hot fix: the running list of what happens, one for each side */
-.fi2-log { position: absolute; z-index: 6; top: calc(var(--ctlb, 150px) + 2px); display: flex; flex-direction: column; gap: 5px; max-width: 46%; pointer-events: none; } .fi2-log.s0 { left: var(--fi-l); align-items: flex-start; } .fi2-log.s1 { right: var(--fi-r, var(--fi-l)); align-items: flex-end; }
-.fi2-row { --fc: #fff; display: inline-flex; align-items: center; gap: 10px; box-sizing: border-box; max-width: 100%; flex-wrap: wrap; padding: 9px 20px; border-radius: 14px; background: rgba(4, 15, 31, .84); border: 1px solid var(--fi-rim); border-left: 6px solid var(--fc); font: 900 33px/1.12 Inter, sans-serif; color: var(--fc); text-transform: uppercase; letter-spacing: .3px; animation: fi2row .16s ease-out; }
-.fi2-log.s1 .fi2-row { border-left: 1px solid var(--fi-rim); border-right: 6px solid var(--fc); justify-content: flex-end; } .fi2-row b { font-weight: 900; font-size: 1.12em; font-variant-numeric: tabular-nums; white-space: nowrap; } .fi2-row b i { font: 800 .62em/1 Inter, sans-serif; margin-left: 3px; } .fi2-row span { overflow-wrap: anywhere; }
-@keyframes fi2row { from { opacity: 0; translate: 0 -8px; } } .arena.over .fi2-log { display: none; }
-.fi2-row.crit { --fc: #ffe07a; } .fi2-row.spec { --fc: #e3c2ff; } .fi2-row.eff { --fc: #8df5c4; } .fi2-row.weak { --fc: #cfd9ea; } .fi2-row.blk { --fc: #b1eaff; } .fi2-row.el-storm { --fc: #d3b1ff; } .fi2-row.el-tide { --fc: #8fe9ff; } .fi2-row.el-steel { --fc: #ffd992; } .fi2-row.el-shell { --fc: #ffb9d9; } .fi2-row.el-claw { --fc: #ff9f94; } .fi2-row.el-spirit { --fc: #93f7bf; } .fi2-row.el-magma { --fc: #ffb37c; } .fi2-row.el-frost { --fc: #a9e6ff; } .fi2-row.miss { --fc: #c9e6ff; } .fi2-row.fxp { --fc: #f0cfff; } .fi2-row.lock { --fc: #ffcf5c; }
-@media (max-width: 760px) { .fi2-log { max-width: 48%; gap: 4px; } .fi2-row { font-size: 21px; padding: 6px 12px; gap: 2px 8px; border-radius: 11px; } } @media (max-width: 374px) { .fi2-row { font-size: 18px; padding: 5px 9px; } }
-.fi2-row.close { --fc: #ff8d7a; } .fi2-log.nope { animation: fi2nope .28s; } @keyframes fi2nope { 25% { translate: 7px 0; } 60% { translate: -6px 0; } }
 
 /* ================= UPDATE 29.2: one panel after every battle (p2_results.js), the K.O. cue ================= */
 .re2 { --re2t: 0px; --re2b: 0px; --re2l: 0px; --re2r: 0px; --rim: #e0bb69; --in: 24px; position: absolute; left: 0; top: 0; z-index: 40; box-sizing: border-box; display: flex; flex-direction: column; width: 472px; max-width: 100%; overflow: hidden; border-radius: 22px; border: 1px solid var(--rim); outline: 0;
@@ -4098,9 +4090,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241521'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241521'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241521'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241522'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241522'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241522'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4115,9 +4107,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241521'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241521'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241521'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241522'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241522'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241522'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -8260,7 +8252,9 @@ const H3D = (() => {
           const f=j/7, arc=sin(f*Math.PI);
           const P=[end[0]*f+arc*((i%2?1:-1)*.14+.16*(rand(s+j)-.5)),
             .58*(1-f)+end[1]*f+arc*.13*(rand(s-j)-.5), .23*(1-f)+end[2]*f+arc*.06];
-          line(A,P,.030,0x5224ff,.28);line(A,P,.014,0x58cfff,.79);line(A,P,.0054,0xf5ffff,1);
+          // Five arcs meet at the torso. Taper the shared end so the armor still reads.
+          const w=.58+.32*f;
+          line(A,P,.030*w,0x5224ff,.21);line(A,P,.014*w,0x58cfff,.66);line(A,P,.0054*w,0xf5ffff,.93);
           if(j===4) line(P,[P[0]+(i%2?.11:-.11),P[1]+.09,P[2]],.004,0xc7efff,.95);
           A=P;
         }
@@ -10022,25 +10016,25 @@ function ufxTrident(side, crit, gold) {
   });
 }
 const WEAPON_HIT = {
-  "barnacle-bud": (o, big) => { FX.ring(o, 0, "#c98a4b"); FX.boom(o, 0, ["#ffe0b0", "#9b5a2c"], .3); if (big) FX.text(o, 0, "CLONK!", "#ffcf8a"); },
-  "mara-mopwater": (o, big) => { FX.geyser(o, 0, EL_COL.tide, 2); FX.bubbles(o, 0, 6); if (big) FX.text(o, 0, "SPLOSH!", "#7df9ff"); },
-  "skillet-sid": (o, big) => { FX.stars(o, 0); FX.ring(o, 0, "#ffffff"); if (big) FX.text(o, 0, "BONK!"); },
-  "mossback-marn": (o, big) => { FX.ring(o, 0, "#9bd36a", big); FX.boom(o, 0, ["#e6ffd0", "#5d8a2c"], .3); if (big) FX.text(o, 0, "SHELL BASH!", "#c8f59a"); },
-  "serrin-skiff": (o, big) => { FX.slashes(o, 0, "#e8f0ff", 1); if (big) FX.text(o, 0, "TOUCHÉ!", "#cfe3ff"); },
-  "coralie-drift": (o, big) => { FX.slashes(o, 0, "#ffb3d9", 2); FX.bubbles(o, 0, 5); if (big) FX.text(o, 0, "SWISH!", "#ffd0e8"); },
-  "vero-kelp": (o, big) => { FX.vines(o, 0, "#3cb371"); if (big) FX.text(o, 0, "THWACK!", "#9be8b4"); },
-  "tilda-fuse": (o, big) => { FX.boom(o, 0, EL_COL.magma, big ? .55 : .35); if (big) FX.text(o, 0, "KA-BOOM!", "#ffb347"); },
-  "captain-winston": (o, big) => { FX.slashes(o, 0, "#cfe3ff", 2, true); FX.zap(1 - o, o, 0, .2); if (big) FX.text(o, 0, "EN GARDE!", "#fff6a8"); },
-  "poseidon-warden-of-the-reef": (o, big) => { ufxTrident(o, big, false); if (big) FX.text(o, 0, "SKEWERED!", "#7df9ff"); },
-  "dame-nacre": (o, big) => { FX.boom(o, 0, ["#fff8fb", "#ffb3d9"], .3); FX.ring(o, 0, "#ffe3f1"); if (big) FX.text(o, 0, "PEARL BASH!", "#ffe3f1"); },
-  "halden-spout": (o, big) => { FX.bubbles(o, 0, 10); FX.boom(o, 0, EL_COL.tide, .35); if (big) FX.text(o, 0, "BLAST!", "#7df9ff"); },
-  "sabine-sounding": (o, big) => { FX.slashes(o, 0, "#dfe6ef", 1); FX.bubbles(o, 0, 4); if (big) FX.text(o, 0, "HOOKED!", "#dfe6ef"); },
-  "raska-frostfin": (o, big) => { FX.spikes(o, 0, EL_COL.frost, 4); if (big) FX.text(o, 0, "CRACK!", "#e8fbff"); },
-  "captain-bracknell": (o, big) => { FX.ring(o, 0, "#c98a4b"); FX.slashes(o, 0, "#d9a066", 1, true); if (big) FX.text(o, 0, "HARD TO PORT!", "#ffcf8a"); },
-  "winston-admiral-of-the-dawn": (o, big) => { FX.slashes(o, 0, "#ffd24a", 2, true); FX.boom(o, 0, ["#fff3b0", "#ff9a2e"], .3); if (big) FX.text(o, 0, "DAWN STRIKE!", "#ffd24a"); },
-  "poseidon-king-of-the-seven-seas": (o, big) => { ufxTrident(o, big, true); if (big) FX.text(o, 0, "ROYAL JAB!", "#ffd24a"); },
-  "triton-herald-of-the-deep": (o, big) => { FX.slashes(o, 0, "#7df9ff", 1); FX.bubbles(o, 0, 6); if (big) FX.text(o, 0, "PIERCED!", "#7df9ff"); },
-  "poseidon-sovereign-of-the-endless-sea": (o, big) => { ufxTrident(o, big, false); if (big) FX.text(o, 0, "TIDAL STRIKE!", "#7df9ff"); }
+  "barnacle-bud": (o, big) => { FX.ring(o, 0, "#c98a4b"); FX.boom(o, 0, ["#ffe0b0", "#9b5a2c"], .3); },
+  "mara-mopwater": (o, big) => { FX.geyser(o, 0, EL_COL.tide, 2); FX.bubbles(o, 0, 6); },
+  "skillet-sid": (o, big) => { FX.stars(o, 0); FX.ring(o, 0, "#ffffff"); },
+  "mossback-marn": (o, big) => { FX.ring(o, 0, "#9bd36a", big); FX.boom(o, 0, ["#e6ffd0", "#5d8a2c"], .3); },
+  "serrin-skiff": (o, big) => { FX.slashes(o, 0, "#e8f0ff", 1); },
+  "coralie-drift": (o, big) => { FX.slashes(o, 0, "#ffb3d9", 2); FX.bubbles(o, 0, 5); },
+  "vero-kelp": (o, big) => { FX.vines(o, 0, "#3cb371"); },
+  "tilda-fuse": (o, big) => { FX.boom(o, 0, EL_COL.magma, big ? .55 : .35); },
+  "captain-winston": (o, big) => { FX.slashes(o, 0, "#cfe3ff", 2, true); FX.zap(1 - o, o, 0, .2); },
+  "poseidon-warden-of-the-reef": (o, big) => { ufxTrident(o, big, false); },
+  "dame-nacre": (o, big) => { FX.boom(o, 0, ["#fff8fb", "#ffb3d9"], .3); FX.ring(o, 0, "#ffe3f1"); },
+  "halden-spout": (o, big) => { FX.bubbles(o, 0, 10); FX.boom(o, 0, EL_COL.tide, .35); },
+  "sabine-sounding": (o, big) => { FX.slashes(o, 0, "#dfe6ef", 1); FX.bubbles(o, 0, 4); },
+  "raska-frostfin": (o, big) => { FX.spikes(o, 0, EL_COL.frost, 4); },
+  "captain-bracknell": (o, big) => { FX.ring(o, 0, "#c98a4b"); FX.slashes(o, 0, "#d9a066", 1, true); },
+  "winston-admiral-of-the-dawn": (o, big) => { FX.slashes(o, 0, "#ffd24a", 2, true); FX.boom(o, 0, ["#fff3b0", "#ff9a2e"], .3); },
+  "poseidon-king-of-the-seven-seas": (o, big) => { ufxTrident(o, big, true); },
+  "triton-herald-of-the-deep": (o, big) => { FX.slashes(o, 0, "#7df9ff", 1); FX.bubbles(o, 0, 6); },
+  "poseidon-sovereign-of-the-endless-sea": (o, big) => { ufxTrident(o, big, false); }
 };
 function ufxHit(side, el, big, hero) {                        // a small burst in the hitter's colour on every landed hit
   if (!ARENA) return; ufxCanvas(); const col = EL_COL[el] || EL_COL.steel;
@@ -10086,10 +10080,70 @@ const FX_TONES = {shock:"#a8edff",shell:"#ffc1df",freeze:"#aaf9ff",chill:"#b4e1f
 function fxWord(root,i) {
   const n=document.createElement("div"), bar=document.createElement("i");
   n.className="fx-status"; n.dataset.side=i;
-  n.style.cssText="pointer-events:none;position:absolute;top:0;left:0;z-index:7;font:italic 900 26px/1.12 Inter,Arial,sans-serif;letter-spacing:-.035em;white-space:nowrap;text-align:center;transform-origin:50% 100%;-webkit-text-stroke:.135em #07152e;paint-order:stroke fill;text-shadow:0 .10em 0 #07152e,0 .14em .20em #041026bd";
+  n.style.cssText="pointer-events:none;position:absolute;top:0;left:0;z-index:7;font:800 18px/1.18 Inter,Arial,sans-serif;letter-spacing:.02em;white-space:nowrap;text-align:center;transform-origin:50% 100%;-webkit-text-stroke:.135em #07152e;paint-order:stroke fill;text-shadow:0 .10em 0 #07152e,0 .14em .20em #041026bd";
   n.append(document.createTextNode(""),bar);
-  bar.style.cssText="display:block;width:83%;margin:4px auto 0;height:3px;border-radius:5px;box-shadow:0 0 0 1.6px #07152e,0 2px 4px #05163082;background:currentColor;transform-origin:center";
+  bar.style.cssText="display:block;width:83%;margin:4px auto 0;height:3px;border-radius:5px;box-shadow:0 0 0 1.6px #07152e,0 2px 4px #05163082;background:currentColor;transform-origin:left";
   root.append(n);return n;
+}
+// A server snapshot can report a lock without a visible hit. It uses the same
+// label as the hit path, without starting an animation or changing control timers.
+function ufxControl(run) {
+  if (!run.hitStatus) run.hitStatus={sides:[{list:[]},{list:[]}],shown:[null,null],raf:0};
+  statusTick(run);
+}
+const FX_CONTROL={shock:"STUNNED",freeze:"FROZEN",shell:"TRAPPED",chill:"SLOWED",burn:"BURNING",bleed:"BLEEDING",poison:"POISONED"};
+function fxReadout(run,i,side,root,now,stop,W,H,floor) {
+  let key="", until=now, start=now, priority=0;
+  function offer(k,rank,from,to) {
+    if (to>now && (rank>priority || (rank===priority && to>until))) {
+      key=k; priority=rank; start=from; until=to;
+    }
+  }
+  for (const f of side.list) {
+    offer(f.key==="freeze" || f.key==="shell" ? f.key : "shock",3,f.start,f.stun);
+    offer("chill",2,Math.min(f.stun,f.slow),f.slow);
+    if (f.dot>now && !f.minor) offer(f.key,1,Math.max(f.start,f.stun,f.slow),f.dot);
+  }
+  if (i===0 && !stop && run.live) {
+    const real=performance.now(), lock=(run.lock-real)/1000, slow=(run.slowUntil-real)/1000;
+    if (lock>0 && priority<3) offer("shock",3,now,now+lock);
+    else if (slow>0 && priority<2) offer("chill",2,now,now+slow);
+  }
+  if (!key || stop) {
+    if(side.node) side.node.remove();
+    side.node=null;side.bottom=side.reserve=0;side.kind=null;return;
+  }
+  // One timer. Bleeding for four seconds never implies a four-second stun.
+  const left=until-now;
+  if (side.kind!==key || until > side.deadline + .06) { side.kind=key; side.span=Math.max(.001,until-start); }
+  side.deadline=until;
+  side.span=Math.max(side.span,left);
+  const n=side.node || (side.node=fxWord(root,i));
+  const word=FX_CONTROL[key] || "TAKING DAMAGE";
+  if(side.word!==word || side.W!==W || side.H!==H || n.firstChild.data!==word) {
+    side.W=W;side.H=H;side.word=word;
+    n.firstChild.data=word;n.style.color=FX_TONES[key]||"#ffe882";
+    n.style.fontSize=Math.min(24,Math.max(14,Math.min(W*.038,H*.032)))+"px";
+    side.w=n.offsetWidth;side.h=n.offsetHeight;
+    side.scaleNow=Math.min(1,(W*.44-12)/Math.max(1,side.w));
+    side.half=side.w*side.scaleNow*.5;
+  }
+  const a=run.act && run.act[i], cv=run.v && run.v.canvas;
+  let q=a && cv && H3D.project(run.v,a.x,Math.max(0,a.y||0)+a.size*(key==="shell"?1.18:1.10),a.z||0);
+  if(q)q={x:q.x+cv.offsetLeft,y:q.y+cv.offsetTop};
+  else q=typeof fiHead==="function"?fiHead(run,i):{x:W*(i?.66:.34),y:H*.5};
+  side.x=Math.max(side.half+8,Math.min(W-side.half-8,q.x));
+  let bottom=q.y-9;
+  // Browsers without floating numbers keep their damage badge just above the head.
+  // Leave it in its existing position and lift the status for the rest of this effect.
+  if (!root.classList.contains("d3hits")) {
+    const badge=$("fi2fb"+i);
+    if (badge && badge._w) side.reserve=Math.max(side.reserve||0,badge._hh||0);
+    if (side.reserve) bottom=Math.min(bottom,fiHead(run,i).y-side.reserve-17);
+  }
+  side.y=Math.max(floor+side.h*side.scaleNow,bottom);
+  n.style.opacity=Math.min(1,left/.09).toFixed(3);
+  n.lastChild.style.transform="scaleX("+Math.min(1,left/side.span).toFixed(3)+")";
 }
 function statusTick(run) {
   const S=run.hitStatus;
@@ -10107,11 +10161,8 @@ function statusTick(run) {
       const strength=(f.minor ? (now<f.start+f.life?4:0) : 8)+(now<f.stun ? 3 : now<f.dot ? 2 : 1);
       if(strength>rank) {best=f;rank=strength;}
     }
-    if(!best) {
-      if(side.node)side.node.remove();
-      side.node=S.shown[i]=null;side.bottom=0;
-      continue;
-    }
+    fxReadout(run,i,side,root,now,stop,W,H,floor);
+    if(!best) { S.shown[i]=null; continue; }
     const f=best, dur=f.end-f.start, s=f.stun-f.start;
     const age=Math.max(0,now-f.start), k=f.key;
     const thaw=k==="freeze" && now>=f.stun && f.slow>f.stun;
@@ -10124,33 +10175,6 @@ function statusTick(run) {
     v.stunLeft=stunUntil-now;v.slowLeft=slowUntil-now;v.actor=run.act && run.act[i];
     v.minor=f.minor;
     v.fall=!f.minor && k==="swept" && s>0 ? Math.min(1,age/s) : 0;
-    if(f.minor) {
-      if(side.node)side.node.remove();
-      side.node=null;side.bottom=0;
-      continue;
-    }
-    const n=side.node || (side.node=fxWord(root,i));
-    let word=FX_LABEL[kind] || (v.stunLeft>0?"STUNNED!":"SLOWED!");
-    if(k==="shock" && now>=f.stun)word="SHOCKED!";
-    if(side.word!==word || side.W!==W || side.H!==H || n.firstChild.data!==word){
-      side.W=W;side.H=H;side.word=word;
-      n.firstChild.data=word;n.style.color=FX_TONES[kind]||"#ffe882";
-      const size=Math.min(46,Math.max(18,Math.min(W*.048,H*.047)));
-      n.style.fontSize=size+"px";
-      side.w=n.offsetWidth;side.h=n.offsetHeight;
-      side.scale=Math.min(1,(W*.46-10)/Math.max(1,side.w));
-    }
-    const a=v.actor, cv=run.v && run.v.canvas;
-    let q=a && cv && H3D.project(run.v,a.x,Math.max(0,a.y||0)+a.size*(kind==="shell"?1.18:1.10),a.z||0);
-    if(q)q={x:q.x+cv.offsetLeft,y:q.y+cv.offsetTop};
-    else q=typeof fiHead==="function"?fiHead(run,i):{x:W*(i?.66:.34),y:H*.5};
-    const pop=age<.21?.085*Math.sin(Math.PI*age/.21):0;
-    const scale=side.scale*(1+pop),half=side.w*scale*.5;
-    side.half=half; side.scaleNow=scale;
-    side.x=Math.max(half+8,Math.min(W-half-8,q.x));
-    side.y=Math.max(floor+side.h*scale, q.y-9);
-    n.style.opacity=Math.max(0,alpha).toFixed(3);
-    n.lastChild.style.transform="scaleX("+Math.max(0,1-age/dur).toFixed(3)+")";
   }
   const left=S.sides[0],right=S.sides[1];
   if(left.node && right.node) {
@@ -10165,7 +10189,7 @@ function statusTick(run) {
     side.bottom=side.y+7;
     side.node.style.transform="translate3d("+Math.round(side.x-side.w*.5)+"px,"+Math.round(side.y-side.h)+"px,0) scale("+side.scaleNow.toFixed(3)+")";
   }
-  if(!S.shown[0] && !S.shown[1]) {
+  if(!S.shown[0] && !S.shown[1] && !left.node && !right.node) {
     if(run.v && run.v.hitStates===S.shown)run.v.hitStates=null;
     run.hitStatus=null;
     return;
@@ -10214,7 +10238,7 @@ window.ultFxRule = function (el, f) {
 };
 function ufxElReact(run,o,fx) { ufxReact(run,o,fx,true); }
 for (const h in HERO_ULT_FX) if (!HERO_ULT_FX[h].p) HERO_ULT_FX[h].p = .3;          // 28.7: every Ultimate pushes at least a little more than that hero's Element (same as the server)
-Object.assign(window, { UFX, ufxEnv, ufxAdd, ufxCanvas, ufxUltimate, ufxAttack, ufxHit, ufxReact, ufxElReact, fxDescribe, HERO_ULT_FX, FX_LABEL });
+Object.assign(window, { UFX, ufxEnv, ufxAdd, ufxCanvas, ufxUltimate, ufxAttack, ufxHit, ufxReact, ufxElReact, ufxControl, fxDescribe, HERO_ULT_FX, FX_LABEL });
 })();
 
 /* ================= HEROES: shop, my heroes, training grounds, beach arena ================= */
@@ -10346,7 +10370,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241521";
+const HERO_PIC_V = "202612241522";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -11171,8 +11195,8 @@ function fightMark(run, x, kind, o) {                                           
   o = o || {}; const now = fxNow();
   if (kind === "puff") { const n = o.n || 10; for (let k = 0; k < n; k++) run.sand.push({ x: x + (Math.random() - 0.5) * 0.12, y: 0, vx: (Math.random() - 0.5) * (o.spread || 1.2), vy: 0.6 + Math.random() * 1.4, t: now, life: 500 + Math.random() * 400 }); }
   else { const id = o.i === 1 ? run.opp.hero : run.me.hero; if (FOOT_NONE.has(id)) return;
-    run.prints.push({ x, side: o.side || 1, dir: o.dir || 1, kind: FOOT_KIND[id] || "boot", t: now, life: o.land ? 5200 : 4600, deep: o.land ? 1.25 : 1 });
-    const back = -(o.dir || 1); for (let k = 0; k < (o.land ? 0 : 4); k++) run.sand.push({ x, y: 0, vx: back * (0.3 + Math.random() * 0.7), vy: 0.25 + Math.random() * 0.6, t: now, life: 350 + Math.random() * 250 }); }
+    run.prints.push({ x, side: o.side || 1, dir: o.dir || 1, kind: FOOT_KIND[id] || "boot", t: now, life: o.land ? 1700 : 980, deep: o.land ? .8 : .52 });
+    const back = -(o.dir || 1); for (let k = 0; k < (o.land ? 0 : 4); k++) run.sand.push({ x, y: 0, vx: back * (0.3 + Math.random() * 0.7), vy: .14 + Math.random() * .35, t: now, life: 170 + Math.random() * 110, step: true }); }
   while (run.prints.length > 48) run.prints.shift();
   while (run.sand.length > 90) run.sand.shift();
 }
@@ -11219,7 +11243,7 @@ function fightPrints(run, x0, x1, pct) {
   run.sand = run.sand.filter(q => now - q.t < q.life);
   for (const q of run.sand) {
     const t = (now - q.t) / 1000, k = (now - q.t) / q.life, y = Math.max(0, q.vy * t - 4.5 * t * t);
-    g.globalAlpha = Math.max(0, 1 - k) * 0.85; g.fillStyle = k < 0.5 ? "#f1dcb0" : "#d9bf8c";
+    g.globalAlpha = Math.max(0, 1 - k) * (q.step ? .4 : .85); g.fillStyle = k < 0.5 ? "#f1dcb0" : "#d9bf8c";
     const sz = Math.max(1.2, unit * 0.012); g.fillRect(toX(q.x + q.vx * t * 0.35) - sz / 2, gy - y * unit - sz, sz, sz);
   }
   g.globalAlpha = 1;
@@ -11300,15 +11324,15 @@ function fightEvent(run, e) {
     const ult = e.k === "ultimate", sec = +e.in || 0.5;
     run.lg[1] = ult ? 0 : 0.36 + Math.max(0, sec - 0.2);
     fightAnim(run, 1, ult ? "ultimate" : (run.n[1]++ % 2 ? "attack2" : "attack"), { max: ult ? Math.max(0.55, sec * 2) : 0.6 }); if (!ult) swingHold(run, 1, sec);   /* 29.1: it winds up, and its weapon arrives exactly when the hit counts */
-    if (ult) { fiLine(run.opp.move || "Ultimate", { pr: 3, k: "threat", sub: "Defend!", s: Math.max(1, sec + .25) }); fightSfx("ult", "special", run.opp.el); voxSay(run.opp, 1, "ultimate"); ufxUltimate(1, run.opp.hero, run.opp.el, sec); }
+    if (ult) { fiLine("Incoming Ultimate", { pr: 3, k: "threat", s: sec }); fightSfx("ult", "special", run.opp.el); voxSay(run.opp, 1, "ultimate"); ufxUltimate(1, run.opp.hero, run.opp.el, sec); }
     else { fightSfx("swing", "whoosh", run.opp.el); voxSay(run.opp, 1, "attack"); ufxAttack(1, run.opp.hero, sec); }
-    fiCue(run, 1, sec);
     return;
   }
   fightLanded(run, e);
 }
 function fightLanded(run, e) {
   const A = $("arena"), a = e.a, o = 1 - a, ult = e.t === "ultimate", sides = [run.me, run.opp];
+  if (ult && a === 1 && run.fl && run.fl.k === "threat") { run.fl = null; fiLinePaint(run); }
   if (e.r === "miss") { aPop(a, a === 0 ? (e.way ? "WRONG WAY" : "TOO FAR") : "MISSED", "miss");   /* 29.1: turned away and out of reach are two different things   29.2: on the side of the one who swung */ fightSfx("miss", "whoosh"); return; }
   if (e.r === "dodge") { aPop(o, "DODGED", "miss"); fightSfx("miss", "whoosh"); return; }
   setHP(0, e.hp[0], run.max[0]); setHP(1, e.hp[1], run.max[1]); fightMark(run, o === 0 ? run.px : run.exs, "puff");
@@ -11339,14 +11363,14 @@ function fightDo(kind) {
     run.jbuf = false; run.jt = 0.5; run.jcd = F_JUMP_GAP; run.stm[0] -= F_JUMP_COST; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) { fightAnim(run, 0, "jump", { max: 0.95 }); const a = run.act[0]; if (a.clip) a.t = a.clip.dur * 0.34; } return; }   // skip the crouch: straight into the air
   if (run.blk || run.cd > 0) return;
   const now = performance.now();
-  if (now < (run.lock || 0)) { aPop(0, "STUNNED", "miss"); return; }
-  if ((kind === "element" || kind === "ultimate") && Math.abs(run.exs - run.px) < F_FAR && !$("arena").classList.contains("tlon")) { if (!run.auto) { aPop(0, "Too close!", "close"); replay($("fi2log0") || $("ast0").parentNode, "nope"); } return; }      // 29.7, the owner's rule: only from a distance, the server says the same (cast_gap)
+  if (now < (run.lock || 0)) return;
+  if ((kind === "element" || kind === "ultimate") && Math.abs(run.exs - run.px) < F_FAR && !$("arena").classList.contains("tlon")) { if (!run.auto) fightWhy(kind, "Step back to cast"); return; }
   if (kind === "element") return elCast(run);                          // 28.7: its own move, always; distance never changes it (cast.js / update288.js)
   if (kind === "ultimate") {
     if (run.ul[0] > 0.05) { fightWhy("ultimate", "Ultimate ready in " + Math.ceil(run.ul[0]) + "s"); return; }
     if (run.stm[0] < F_UCOST) { fightWhy("ultimate", "Ultimate needs " + F_UCOST + " stamina"); return; }
     run.cd = 0.9; run.stm[0] -= F_UCOST; run.ul[0] = F_ULT; run.lg[0] = 0.36; run.hitAt = now + 550;
-    fightAnim(run, 0, "ultimate", { max: 1.1 }); fiLine(run.me.move || "Ultimate", { pr: 2, k: "me", s: 1.3 }); fightSfx("ult", "special", run.me.el); voxSay(run.me, 0, "ultimate");
+    fightAnim(run, 0, "ultimate", { max: 1.1 }); fightSfx("ult", "special", run.me.el); voxSay(run.me, 0, "ultimate");
     ufxUltimate(0, run.me.hero, run.me.el, (run.hitAt - now) / 1000);
   } else {
     if (run.stm[0] < F_COST) { fightWhy("attack", "Attack needs " + F_COST + " stamina"); return; }
@@ -14527,7 +14551,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241521";
+const TYD_BUILD = "202612241522";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -20873,7 +20897,8 @@ function setMeters(run) {
   const p = Math.max(0, 1 - Math.min(1, run.ul[0] / F_ULT)), ready = run.ul[0] <= 0, secs = Math.ceil(run.ul[0]), mine = ready && on && !run.tutLock, theirs = run.ul[1] <= 0 && on && !run.practice;
   put("p", p < 1 ? p.toFixed(2) : "1.000", v => A.style.setProperty("--u6p", v)); put("po", Math.max(0, 1 - Math.min(1, run.ul[1] / F_ULT)).toFixed(2), v => $("u6opp").style.setProperty("--u6p", v));
   put("rdy", !!mine, v => { A.classList.toggle("ultready", v); A.classList.toggle("u6ready", v); });
-  put("ord", !!theirs, v => { A.classList.toggle("oultready", v); $("u6opp").classList.toggle("on", v); const e = $("fi2rdy"); e.innerHTML = v ? fiIc("Star", 14) + "<span>Enemy Ult ready</span>" : ""; e.hidden = !v; });
+  put("ord", !!theirs, v => { A.classList.toggle("oultready", v); $("u6opp").classList.toggle("on", v); });
+  put("readyText", !!theirs && !run.auto && !(run.fl && run.fl.k === "threat"), v => { const e = $("fi2rdy"); e.innerHTML = v ? fiIc("Star", 14) + "<span>Enemy Ult ready</span>" : ""; e.hidden = !v; });
   put("sec", ready ? "" : secs > 60 ? "\uD83D\uDD12" : secs + "s", v => { for (const id of ["pbultn", "khultn"]) { const e = $(id); if (e) { e.textContent = v; e.parentNode.classList.toggle("wait", !!v); } } });
   for (const [b, k, need] of [["pbatk", ".kh.atk", F_COST], ["pbele", ".kh.ele", F_EL], ["pbult", ".kh.ult", F_UCOST], ["pbjmp", ".kh.jmp", F_JUMP_COST]]) put(b, run.stm[0] < need, t => { const q = $("khud").querySelector(k); $(b).classList.toggle("tired", t); if (q) q.classList.toggle("tired", t); });
 }
@@ -20899,59 +20924,74 @@ function autoPaint() {
 }
 function fiMenuAuto() { const b = document.querySelector('#apause [data-p="auto"]'), on = !!(ARENA && ARENA.auto); if (!b || b.getAttribute("aria-checked") === String(on)) return; b.setAttribute("aria-checked", String(on)); b.querySelector("b").textContent = on ? "On" : "Off"; }
 
-/* ---------- one line under the bars ----------
-   3 = a threat (their Ultimate), 2 = the name of your move, 1 = a note. Something less important never pushes a threat away, and nothing is kept for later.
-   When nothing is happening it carries the small label of the mode (practice, tutorial). */
+/* Only a manual player's live warning or rejected action gets the lane below the meters.
+   Damage and control effects have their own anchors. Never queue a message behind another. */
 function fiLine(txt, o) {
-  const run = ARENA; o = o || {}; if (!run || run.stop || run.over || !$("fi2line")) return; const now = fightNow(run), pr = o.pr || 1; if (run.fl && now < run.fl.until && run.fl.pr > pr) return;
-  run.fl = { pr, until: now + (o.s || 1.1), txt, k: o.k || "note", sub: o.sub || "" }; fiLinePaint(run);
+  const run = ARENA;
+  if (!run || run.stop || run.over || run.fiEnd || run.auto || !run.live || !$("fi2line")) return;
+  if (performance.now() < (run.lock || 0)) return;
+  const now = fightNow(run), pr = o.pr || 1;
+  if (run.fl && now < run.fl.until && (run.fl.pr > pr || run.fl.txt === txt)) return;
+  run.fl = { pr, until: now + (o.s || .95), txt, k: o.k || "note" };
+  fiLinePaint(run);
 }
 function fiLinePaint(run) {
-  const L = $("fi2line"), f = run && run.fl, base = !run || run.over || !run.live ? "" : run.guest ? "Tutorial " + run.guest.n + " of 2" : run.practice && !(run.tut && !run.tut.done) ? "Practice \u00B7 No XP" : "";
-  const k = f ? f.k + "|" + f.txt + "|" + f.sub : base ? "base|" + base : ""; if (L.dataset.k === k) return; L.dataset.k = k;
-  L.innerHTML = f ? '<span class="fi2-pill ' + f.k + '">' + esc(f.txt) + (f.sub ? " <b>" + esc(f.sub) + "</b>" : "") + "</span>" : base ? '<span class="fi2-pill base">' + esc(base) + "</span>" : "";
+  const L = $("fi2line"), f = run && run.fl;
+  const base = run && run.live && !run.over && run.guest ? "Tutorial " + run.guest.n + " of 2" : "";
+  const key = f ? f.k + "|" + f.txt : base;
+  if (L.dataset.k === key) return;
+  L.dataset.k = key;
+  L.innerHTML = key ? '<span class="fi2-pill ' + (f ? f.k : "base") + '">' + esc(f ? f.txt : base) + "</span>" : "";
 }
-let WHY_AT = 0;
+let WHY_AT = -Infinity;
 function fightWhy(kind, txt) {                                                                 // a move that can't be used says why (and spends nothing)
-  for (const id of [{ attack: "pbatk", element: "pbele", ultimate: "pbult" }[kind], { element: "khele", ultimate: "khult" }[kind]]) { const e = id && $(id); if (e) replay(e, "nope"); } if (/stamina/.test(txt)) replay($("ast0").parentNode, "nope");
-  const n = performance.now(); if (n - WHY_AT < 700) return; WHY_AT = n; fiLine(txt, { pr: 1, k: "note" });
+  if (!ARENA || ARENA.auto) return;
+  const n = performance.now();
+  if (n - WHY_AT < 800) return;
+  WHY_AT = n;
+  fiLine(txt, { pr: 1, k: "note" });
 }
 
-/* ---------- one small feedback area per fighter: the number and its words together, above that fighter, on their own side ----------
-   A new result replaces the last one. Words of the same hit (JUMP HIT, CRIT, KNOCKED BACK!) join its number. A miss belongs to the one who swung. */
+// All heroes share the same number source, including partial blocks. The damage
+// renderer clones its <b>. Keep its value, type, advantage marker and timing intact.
+// Shield contact, misses, weapon hits and normal movement need no commentary.
+// PvP messages already have their own chat log.
 function aPop(i, text, cls, o) {
-  const run = ARENA; if (!run || run.stop || run.fiEnd || (run.over && run.resShown)) return; if (cls === "say") return fiSay(run, i ? 1 : 0, text);
-  const s = i ? 1 : 0, now = fightNow(run), F = run.fb || (run.fb = [null, null]), tags = (Array.isArray(text) ? text : [text]).filter(Boolean).map(t => /^too close/i.test(t) ? t : String(t).replace(/!+$/, "")), v = o && o.v != null ? "\u2212" + o.v : "", c = F[s];
-  if (c && now - c.t < .3 && (cls === "fxp" || c.cls === "fxp") && !(v && c.v)) { c.tags = c.tags.concat(tags).filter((t, k, L) => L.indexOf(t) === k); if (v) { c.v = v; c.ad = o.ad; } if (cls !== "fxp") c.cls = cls; c.until = now + 1.2; }
-  else F[s] = { t: now, until: now + (tags.length ? 1.05 : .85), v, tags, cls: cls || "", ad: o && o.ad };
+  const run = ARENA;
+  if (!run || run.stop || run.fiEnd || (run.over && run.resShown)) return;
+  if (!o || o.v == null) {
+    if (cls === "warnp" || text === "RESET") fiLine(text === "RESET" ? "Health restored" : "Manual control", { pr: 1 });
+    return;
+  }
+  const s = i ? 1 : 0, now = fightNow(run), F = run.fb || (run.fb = [null, null]);
+  F[s] = { t: now, until: now + (text && text.length ? 1.05 : .85), v: "\u2212" + o.v, cls: cls || "", ad: o.ad };
   fiFbPaint(run, s);
 }
-/* 29.6 hot fix, the owner's decision: the words of a fight (BLOCKED, SWEPT AWAY, TOO FAR ...) no longer stand above the heroes. Each side has a running list below its panel: yours on
-   the left under Menu and AUTO, the opponent's on the right. The newest line is on top; a line stays a good second and fades. Above a hero there is only the floating number and the "!" of
-   a coming attack. In a lesson the list would lie behind the lesson card, so there the words stay where they were. */
-const FI_LOG = () => !$("arena").classList.contains("tlon"), FI_ROWS = 4, FI_STAY = 1.9;
-function fiLogBox(s) { let e = $("fi2log" + s); if (!e) { e = document.createElement("div"); e.id = "fi2log" + s; e.className = "fi2-log s" + s; e.setAttribute("aria-hidden", "true"); $("arena").appendChild(e); } return e; }
-function fiLog(run, s, f, lk) {
-  if (!FI_LOG()) { const e = $("fi2log" + s); if (e && e.firstChild) e.textContent = ""; return; } const L = fiLogBox(s), now = fightNow(run), put = (o, cls, html) => {
-    let r = o._row; if (!r) { r = o._row = document.createElement("div"); r.className = "fi2-row " + cls; L.prepend(r); while (L.children.length > FI_ROWS) L.lastChild.remove(); } if (r._h !== html) { r._h = html; r.innerHTML = html; r._u = now + FI_STAY; } };
-  if (f && f.tags.length) put(f, f.cls || "", "<span>" + f.tags.map(esc).join("</span><span>") + "</span>");      // only words: the hits themselves are the numbers above the heroes (the owner's decision)
-  const W = run.lkRow || (run.lkRow = {}); if (s === 0) { if (lk) put(W, "lock", "<span>" + esc(lk) + "</span>"); else if (W._row) run.lkRow = {}; }
-}
-function fiLogTick(run) { const now = fightNow(run); for (const s of [0, 1]) { const L = $("fi2log" + s); if (L) for (const r of [...L.children]) { const q = r._u - now; if (q <= 0) { r.remove(); continue; } const o = Math.min(1, q / .6).toFixed(2); if (r._o !== o) { r._o = o; r.style.opacity = o; } } } }
-function fiCue(run, s, sec) { if (run.fiEnd) return; (run.cue = run.cue || [0, 0])[s] = fightNow(run) + Math.max(.25, sec || .5); fiFbPaint(run, s); }
 function fiFbPaint(run, s) {
-  const e = $("fi2fb" + s), f = run.fb && run.fb[s], cue = run.cue && run.cue[s] > fightNow(run), lk = s === 0 && run.lkTxt || "";
-  const h = (cue ? '<span class="cue">!</span>' : "") + (f && f.v ? "<b>" + f.v + (f.ad > 1 ? "<i>\u25B2</i>" : f.ad < 1 ? "<i>\u25BC</i>" : "") + "</b>" : "") + (FI_LOG() ? [] : (f ? f.tags : []).concat(lk || [])).map(t => "<em>" + esc(t) + "</em>").join(""); fiLog(run, s, f, lk);
+  const e = $("fi2fb" + s), f = run.fb && run.fb[s];
+  const h = f && f.v ? "<b>" + f.v + (f.ad > 1 ? "<i>\u25B2</i>" : f.ad < 1 ? "<i>\u25BC</i>" : "") + "</b>" : "";
   if (e._h === h) return; const was = e._h; e._h = h; e.innerHTML = h; e.className = "fi2-fb" + (h ? " on " : " ") + (f ? f.cls : ""); if (h && f && f.t !== e._t) { e._t = f.t; replay(e, "new"); } if (!h && !was) return; e._w = h ? e.offsetWidth : 0; e._hh = h ? e.offsetHeight : 0;
 }
-function fiSay(run, s, text) { let e = $("fi2say" + s); if (!e) { e = document.createElement("div"); e.id = "fi2say" + s; e.className = "fi2-say s" + s; $("arena").appendChild(e); } e.textContent = text; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 2200); }      // quick chat in player battles: a small bubble under that player's panel
-function fiReset(run) { run.fl = null; run.fb = run.cue = null; run.lkTxt = ""; run.mt = null; for (const s of [0, 1]) { const e = $("fi2fb" + s); e._h = ""; e._w = 0; e.innerHTML = ""; e.className = "fi2-fb"; const y = $("fi2say" + s); if (y) y.classList.remove("on"); const g = $("fi2log" + s); if (g) g.textContent = ""; } run.lkRow = null; const L = $("fi2line"); L.dataset.k = ""; L.innerHTML = ""; const r = $("fi2rdy"); r.hidden = true; r.innerHTML = ""; $("arena").classList.remove("ultready", "u6ready", "oultready"); }
+function fiReset(run) {
+  run.fl = run.fb = run.mt = null; WHY_AT = -Infinity;
+  for (const s of [0, 1]) {
+    const e = $("fi2fb" + s); e._h = ""; e._w = 0; e.innerHTML = ""; e.className = "fi2-fb";
+  }
+  const L = $("fi2line"); L.dataset.k = ""; L.innerHTML = "";
+  const r = $("fi2rdy"); r.hidden = true; r.innerHTML = "";
+  $("arena").classList.remove("ultready", "u6ready", "oultready");
+}
 function fiClear(run) { if (run) { fiReset(run); if (run.over) run.fiEnd = true; } }           // the final hit: every combat text is gone and none comes back
 function fiTick(run) {                                                                          // every frame, on the fight's own clock (a pause holds the text too)
-  const now = fightNow(run), lk = run.live && !run.over ? (run.lock || 0) - performance.now() : 0, lt = lk > 80 ? "Can't move " + (lk / 1000).toFixed(1) + "s" : "";
-  if (run.fl && now >= run.fl.until) run.fl = null; fiLinePaint(run); if (lt !== run.lkTxt) { run.lkTxt = lt; fiFbPaint(run, 0); }
-  for (const s of [0, 1]) { const f = run.fb && run.fb[s]; if (f && now >= f.until) { run.fb[s] = null; fiFbPaint(run, s); } else if (run.cue && run.cue[s] && now >= run.cue[s]) { run.cue[s] = 0; fiFbPaint(run, s); } }
-  fiLogTick(run); const a = $("fi2fb0"), b = $("fi2fb1"); if (!a._w && !b._w) return;
+  const now = fightNow(run), real = performance.now();
+  if (run.fl && (now >= run.fl.until || run.auto || run.over || !run.live || real < (run.lock || 0))) run.fl = null;
+  fiLinePaint(run);
+  if (!run.hitStatus && run.live && !run.over && !run.fiEnd && (run.lock > real || run.slowUntil > real)) ufxControl(run);
+  for (const s of [0, 1]) {
+    const f = run.fb && run.fb[s];
+    if (f && now >= f.until) { run.fb[s] = null; fiFbPaint(run, s); }
+  }
+  const a = $("fi2fb0"), b = $("fi2fb1"); if (!a._w && !b._w) return;
   const P = [a, b].map((e, i) => { const q = fiHead(run, i); return q && { e, w: e._w || 0, h: e._hh || 0, x: q.x, y: q.y }; }), W = $("arena").clientWidth;
   if (P[0] && P[1] && a._w && b._w) { const L = P[0].x <= P[1].x ? 0 : 1, l = P[L], r = P[1 - L], gap = (l.w + r.w) / 2 + 10 - (r.x - l.x); if (gap > 0) { l.x -= gap / 2; r.x += gap / 2; }      // close together: side by side, each on its own side
     const over = 8 - (l.x - l.w / 2); if (over > 0) { l.x += over; r.x = Math.max(r.x, l.x + (l.w + r.w) / 2 + 10); } const ro = r.x + r.w / 2 - (W - 8); if (ro > 0) { r.x -= ro; l.x = Math.min(l.x, r.x - (l.w + r.w) / 2 - 10); } }
