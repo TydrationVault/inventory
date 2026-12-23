@@ -3442,6 +3442,15 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 @media (min-width: 761px) and (max-height: 560px) { .pe2-mailw > .t2-h1 { margin-bottom: 8px; font-size: 26px; } .pe2-mailw.reading > .t2-h1 { display: none; } .pe2-mailw { margin-top: -12px; } .pe2-mail { height: calc(100vh - var(--t2-top) - 34px); min-height: 230px; } }
 @media (prefers-reduced-motion: reduce) { .pe2-win, .pe2-tgl input, .pe2-tgl input::after { transition: none; } }
 
+/* owner panel: openings, one line for each player */
+.pe2-hint { margin: -4px 0 12px; color: var(--t2-muted); font-size: 14px; } .pe2-osr { margin-bottom: 10px; } .pe2-ow { border-bottom: 1px solid #2b4363; } .pe2-ow:last-child { border-bottom: 0; }
+.pe2-ow > button { display: flex; align-items: center; gap: 8px 14px; width: 100%; min-height: 56px; padding: 10px 4px; background: none; border: 0; color: var(--t2-text); font: inherit; text-align: left; cursor: pointer; border-radius: 8px; } .pe2-ow > button:focus-visible { outline: 2px solid #8eceff; outline-offset: -2px; }
+.pe2-own-n { flex: 1 1 160px; min-width: 0; } .pe2-own-n b { display: block; font-size: 15.5px; overflow-wrap: anywhere; } .pe2-own-n small { color: var(--t2-muted); font-size: 13px; } .pe2-own-t { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px 12px; font-size: 13px; font-weight: 700; } .pe2-own-t i { font-style: normal; white-space: nowrap; }
+.pe2-ow > button > svg { flex: none; transition: transform .15s; } .pe2-ow > button[aria-expanded=true] > svg { transform: rotate(180deg); } .pe2-own-b { padding: 4px 4px 14px 14px; border-left: 3px solid #2f5f8d; margin: 0 0 12px 4px; }
+.pe2-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .pe2-tiers button { min-height: 40px; padding: 7px 12px; border-radius: 9px; background: #0a1931; border: 1px solid var(--t2-edge); font: 700 13.5px/1.2 Inter, sans-serif; cursor: pointer; } .pe2-tiers button:not(.ar2-r) { color: var(--t2-text); } .pe2-tiers button[aria-pressed=true] { background: #1c3f66; border-color: #7fb8ea; } .pe2-pull small { font-weight: 700; }
+@media (max-width: 600px) { .pe2-ow > button { flex-wrap: wrap; } .pe2-own-n { flex-basis: calc(100% - 40px); } .pe2-ow > button > svg { order: 2; } .pe2-own-t { order: 3; flex-basis: 100%; justify-content: flex-start; } }
+.pe2-osr .t2-in { padding-left: 14px; }
+
 
 /* UPDATE 29.3: the preview of a hero lies exactly over the card's picture, inside the picture's own box */
 .hart .h3c.p3c, .vhcard .hart .h3c.p3c { position: absolute; inset: 0; left: 0; top: 0; width: 100%; height: 100%; margin: 0; max-width: none; pointer-events: none; filter: none; transform: none; }
@@ -4090,9 +4099,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241522'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241522'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241522'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241550'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241550'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241550'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4107,9 +4116,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241522'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241522'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241522" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241522'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241550'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241550'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241550'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -4383,7 +4392,7 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h4>6. Payments and refunds</h4>
       <p>Payments are handled by Stripe; we never see or store your card details. Prices are in US dollars, and any taxes are added at checkout. A purchase is complete as soon as the vault openings are added to your account. All purchases are final and non-refundable, except where the law where you live says otherwise. If a purchase fails or you were charged by mistake, contact us and we will put it right.</p>
       <h4>7. Free vault</h4>
-      <p>One free vault per account every 6 hours (up to 28 can wait for you). No purchase is needed for it, and buying vaults doesn't change your free vault odds.</p>
+      <p>One free vault per account every 6 hours (up to 28 can wait for you). No purchase is needed for it. It has the same odds as every other vault.</p>
       <h4>8. Changes</h4>
       <p>We may change items, their values, prices, odds, features or these terms, or pause or close the site. New odds and prices are always shown before you buy, and changes never undo openings that already happened. If you keep using the site after a change, the new terms apply.</p>
       <h4>9. Be decent</h4>
@@ -10370,7 +10379,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241522";
+const HERO_PIC_V = "202612241550";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14551,7 +14560,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241522";
+const TYD_BUILD = "202612241550";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -16395,7 +16404,7 @@ function ownPlayerHTML(note) {
 function ownShelf() {
   const box = $("ownshelf"), d = OWN.data, k = OWN.shelf; if (!box || !d) return;
   if (k === "changes") return ownList(box, ownLogRows(d.log || []), "No changes yet.");
-  if (k === "openings") return ownList(box, (d.pulls || []).map(p => ownEv(esc(p.item), ownVK(p.kind), p.claimed_at)), "No openings yet.");
+  if (k === "openings") return ownPulls(box, d.id, (d.pulls || []).map(p => ({ item: p.item, tier: p.tier, at: p.claimed_at })));
   const prizes = k === "prizes", rar = prizes ? TIER_KEYS : H_RAR.slice().reverse();
   box.innerHTML = '<div class="pe2-filt"><div class="pe2-s">' + T2.ic("Search", 18) + '<input class="t2-in" type="search" id="ownrq" placeholder="Filter records\u2026" aria-label="Filter records" autocomplete="off"></div><select class="t2-in" id="ownrr" aria-label="Rarity"><option value="">All rarities</option>' + rar.map(t => '<option value="' + t + '">' + rarName(t) + "</option>").join("") + '</select></div><div id="ownrows"></div>';
   const draw = () => { const q = norm(OWN.q), hit = (n, t) => (!q || norm(n).includes(q)) && (!OWN.rf || t === OWN.rf);
@@ -16486,9 +16495,32 @@ async function ownFeed(rpc, args, draw) {
   box.innerHTML = ""; draw(data, (t, rows, none) => { const s = document.createElement("section"), b = document.createElement("div"); s.className = "t2-panel"; s.innerHTML = '<h2 class="t2-h2">' + t + "</h2>"; s.appendChild(b); box.appendChild(s); ownList(b, rows, none); });
 }
 const ownLog = () => ownFeed("owner_log", { p_limit: 200 }, (d, sec) => sec("Owner log", ownLogRows(d.log), "No changes yet."));
+/* The owner's decision (23 December): no long list of openings. One line for each player with how many of each rarity; a click on the name opens what that player pulled, with the rarity.
+   owner_openings (hot fix 4) counts everything ever opened. Without it the newest 40 openings are grouped the same way. */
+const OWN_T = ["mythic", "legendary", "epic", "rare", "uncommon", "common"], ownTier = t => '<span class="ar2-r r-' + esc(t) + '">' + esc(TIER_LABEL[t] || t || "?") + "</span>";
+const ownPull = p => '<div class="pe2-ev pe2-pull"><div><b>' + esc(p.item) + "</b><small>" + ownTier(p.tier) + "</small></div><span>" + ownWhen(p.at) + "</span></div>";
+async function ownPulls(box, id, have) {                       // everything one player pulled, newest first; a rarity can be picked
+  box.innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; let rows = have || []; if (id) try { const { data } = await sb.rpc("owner_openings", { p_user: id }); if (data && data.ok) rows = data.pulls; } catch (e) {}
+  if (!box.isConnected) return; const c = {}; rows.forEach(r => c[r.tier] = (c[r.tier] || 0) + 1); let pick = "";
+  const draw = () => { box.innerHTML = rows.length ? '<div class="pe2-tiers" role="group" aria-label="Show one rarity"><button type="button" data-t="" aria-pressed="' + !pick + '">All <b>' + fmt(rows.length) + "</b></button>" + OWN_T.filter(t => c[t]).map(t => '<button type="button" class="ar2-r r-' + t + '" data-t="' + t + '" aria-pressed="' + (pick === t) + '">' + TIER_LABEL[t] + " <b>" + fmt(c[t]) + "</b></button>").join("") + "</div><div></div>" : "<div></div>";
+    ownList(box.lastChild, rows.filter(r => !pick || r.tier === pick).map(ownPull), "No openings yet."); box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { pick = b.dataset.t; draw(); }); };
+  draw();
+}
+async function ownOpenings(box, recent) {
+  box.innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; let who = null; try { const { data } = await sb.rpc("owner_openings", { p_user: null }); if (data && data.ok) who = data.players; } catch (e) {}
+  if (!box.isConnected) return;
+  if (!who) { const M = new Map(); for (const p of recent) { const k = p.username || "?", w = M.get(k) || { username: k, n: 0, tiers: {}, at: p.at, rows: [] }; w.n++; w.tiers[p.tier] = (w.tiers[p.tier] || 0) + 1; w.rows.push(p); M.set(k, w); } who = [...M.values()]; }
+  if (!who.length) { box.innerHTML = '<p class="pe2-empty">Nothing yet.</p>'; return; }
+  box.innerHTML = '<div class="pe2-s pe2-osr"><input class="t2-in" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player in the openings"></div><div class="pe2-ows"></div>'; const L = box.lastChild, q = box.querySelector("input"); let n = 30;
+  const draw = () => { const f = q.value.trim().toLowerCase(), W = who.filter(w => !f || String(w.username || "?").toLowerCase().includes(f)); L.innerHTML = W.length ? "" : '<p class="pe2-empty">Nobody with that name.</p>';
+    for (const w of W.slice(0, n)) { const d = document.createElement("div"); d.className = "pe2-ow"; d.innerHTML = '<button type="button" aria-expanded="false"><span class="pe2-own-n"><b>' + esc(w.username || "?") + "</b><small>" + fmt(+w.n) + (+w.n === 1 ? " opening" : " openings") + " \u00b7 last " + ownWhen(w.at) + '</small></span><span class="pe2-own-t">' + OWN_T.filter(t => w.tiers[t]).map(t => '<i class="ar2-r r-' + t + '">' + TIER_LABEL[t] + " " + fmt(+w.tiers[t]) + "</i>").join("") + "</span>" + T2.ic("ChevronDown", 18) + '</button><div class="pe2-own-b" hidden></div>';
+      const b = d.firstChild, p = d.lastChild; b.onclick = () => { const on = p.hidden; p.hidden = !on; b.setAttribute("aria-expanded", String(on)); if (on && !p.dataset.in) { p.dataset.in = 1; ownPulls(p, w.id, w.rows); } }; L.appendChild(d); }
+    if (W.length > n) { const m = document.createElement("button"); m.type = "button"; m.className = "t2-btn pe2-more"; m.textContent = "Show more (" + fmt(W.length - n) + " left)"; m.onclick = () => { n += 30; draw(); }; L.appendChild(m); } };
+  q.oninput = () => { n = 30; draw(); }; draw();
+}
 const ownActivity = () => ownFeed("owner_activity", undefined, (data, sec) => {
   const n = x => esc(x || "?");
-  sec("Vault openings", (data.pulls || []).map(p => ownEv(esc(p.item), n(p.username) + " \u00b7 " + ownVK(p.kind), p.at)), "Nothing yet.");
+  { const s = document.createElement("section"), b = document.createElement("div"); s.className = "t2-panel"; s.innerHTML = '<h2 class="t2-h2">Vault openings</h2><p class="pe2-hint">Click a name to see what that player pulled.</p>'; s.appendChild(b); $("ownbody").appendChild(s); ownOpenings(b, data.pulls || []); }
   sec("Sales", (data.sales || []).map(s => ownEv(esc(s.item) + " \u00d7" + s.qty, n(s.username) + " \u00b7 " + fmt(+s.value || 0) + " Tydraters \u00b7 " + esc(s.status), s.at)), "Nothing yet.");
   sec("Purchases", (data.purchases || []).map(p => ownEv(esc(p.kind || "purchase") + " \u00d7" + esc(p.qty || 1) + (p.bonus ? " +" + esc(p.bonus) + " bonus" : ""), p.amount_cents != null ? "$" + (p.amount_cents / 100).toFixed(2) : "", p.created_at)), "Nothing yet.");
   sec("Blocked attempts to use the Owner Panel", (data.denied || []).map(d => ownEv(n(d.username), esc(d.what), d.at, true)), "Nothing yet."); });
