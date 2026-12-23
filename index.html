@@ -4098,9 +4098,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241520'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241520'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241520'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241521'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241521'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241521'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4115,9 +4115,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241520'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241520'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241520'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241521'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241521'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241521" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241521'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -10346,7 +10346,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241520";
+const HERO_PIC_V = "202612241521";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14527,7 +14527,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241520";
+const TYD_BUILD = "202612241521";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -17055,7 +17055,14 @@ function elImpact(run, C, e) {
   if (e.hp) { setHP(0, e.hp[0], run.max[0]); setHP(1, e.hp[1], run.max[1]); } run.st.round++;
   if (e.r === "full") { aPop(o, "BLOCKED", "blk"); EL_FX[C.el].fade(run, X, y, d, Z * .5); fightSfx("block", "hit"); if (run.act[o]) run.act[o].flash = .3; if (o === 1) elGuard(run); return; }
   const burstSize = Math.min(Z, run.act[o]?.size || Z) * (e.r === "block" ? .5 : EL_ART_SCALE);
+  const firstSpark = EP.list.length;
   EL_FX[C.el].hit(run, X, y, d, burstSize, (e.r === "block" ? .45 : 1) * (1 + C.rar * .14)); if (+e.d > 0) elSound(C, "imp", .8);
+  // Let fast debris leave the impact at full speed, then slow it over the
+  // same distance as the burst. Charge and flight particles keep their trails.
+  for (let j = firstSpark; j < EP.list.length; j++) {
+    const p = EP.list[j];
+    p.drag = Math.max(p.drag || 0, Math.abs(p.vx) / burstSize, p.vy / burstSize);
+  }
   const hp = Math.round(+e.d) || (+e.d > 0 ? 1 : 0); aPop(o, e.r === "block" ? "BLOCKED" : "", e.r === "block" ? "blk" : "el-" + C.el, { v: hp });
   if (run.act[o]) run.act[o].flash = e.r === "block" ? .3 : .5;
   if (e.r === "block") { if (o === 1) elGuard(run); return; }
@@ -18717,7 +18724,7 @@ addEventListener("popstate", () => { const fx = v9fx(); if (fx && fx.active) clo
 const ULT = { list: [], on: false, f: null, log: [], buf: {}, st: {}, light: false, n: 0, t: 0, last: 0 };
 // its own clock: stops while the game is paused, and a slow frame never makes it jump back
 function ultNow() { const n = performance.now() / 1000, d = Math.max(0, Math.min(.25, n - (ULT.last || n))); ULT.last = n; if (!(ARENA && !ARENA.pvp && fightPaused(ARENA))) ULT.t += d; return ULT.t; }
-const ULT_POSEIDON = "poseidon-sovereign-of-the-endless-sea", ULT_WINDS = "winston-god-of-the-four-winds", ULT_SC = [.67, .77, .87, .98, 1.10, 1.25], ULT_BIG = 1.12;
+const ULT_POSEIDON = "poseidon-sovereign-of-the-endless-sea", ULT_WINDS = "winston-god-of-the-four-winds", ULT_SC = [.67, .77, .87, .98, 1.10, 1.25];
 try { ULT.light = localStorage.getItem("tyd_fxlight") === "1"; } catch (e) {}
 /* ---------- sound: through the same mixer, mute and volume as every other fight sound; once per Ultimate ---------- */
 function ultLoad(name) {
@@ -18770,19 +18777,64 @@ function ultLift(run, i) { return (i ? run.ojt > 0 ? jumpY(1 - run.ojt / .5) : 0
 const ULT_REACH = 3.2;
 function ultFly(U, now) {
   const run = U.run, o = 1 - U.i, z = ultZ(run, U.i), zo = ultZ(run, o), fl = Math.max(.05, U.T - U.rel), q = (now - U.rt) / fl, k = Math.min(1, q / .93), e = k * k * (3 - 2 * k), tx = o ? run.exs : run.px, F = U.from, miss = U.res && (U.res.r === "miss" || U.res.r === "dodge"), bl = U.res && U.res.r === "block", body = zo * (bl ? .52 : .5) + ultLift(run, o);
-  if (!miss) { if (Math.abs(tx - F.wx) > .02) U.dir = Math.sign(tx - F.wx); const end = tx - U.dir * Math.min(zo * (bl ? .3 : .22), Math.abs(tx - F.wx) * .5); return { x: F.wx + (end - F.wx) * e, y: F.wy + (body - F.wy) * e, a: 1, q, wait: q > 1 }; }
+  if (!miss) {
+    // A long blade can reach past a close opponent. Aim from fighter to fighter, never back along the blade.
+    const front = tx - (U.i ? run.exs : run.px);
+    if (Math.abs(front) > .02) U.dir = Math.sign(front);
+    const end = tx - U.dir * Math.min(zo * (bl ? .3 : .2), Math.abs(tx - F.wx) * .96);
+    return { x: F.wx + (end - F.wx) * e, y: F.wy + (body - F.wy) * e, a: 1, q, wait: q > 1 };
+  }
   if (!U.mis) { const gap = Math.abs(tx - F.wx), at = { x: U.at ? U.at.x : F.wx, y: U.at ? U.at.y : F.wy }, left = (tx - at.x) * U.dir; U.mis = { t: now, x: at.x, y: at.y, far: gap > ULT_REACH - .3 && left > zo * .9 && at.x === F.wx, ahead: left > -.1, left }; if (U.mis.far) U.mis.end = Math.min(ULT_REACH - .5, gap - zo * .95); }
   const M = U.mis, p = Math.min(1, (now - M.t) / .62), v = p * (2 - p);
   if (M.far) return { x: M.x + U.dir * M.end * v, y: M.y + (.06 * z - M.y) * p * p, a: p > .6 ? (1 - p) / .4 : 1, q: v, gone: p >= 1 };
   const go = Math.max(1.6, M.left + 1.3), x = M.x + U.dir * go * (M.ahead && M.left < zo * 1.4 ? p * p * (3 - 2 * p) * p : p), near = M.ahead ? Math.max(0, 1 - Math.abs(x - tx) / (zo * 1.3)) : 0, over = Math.max(M.y, zo * 1.5 + ultLift(run, o)); return { x, y: M.y + (over - M.y) * Math.min(1, M.ahead ? Math.max(near, p * 1.2, M.left < zo * 1.4 ? p * 7 : 0) : p * .5), a: p > .5 ? (1 - p) / .5 : 1, q: 1, gone: p >= 1 };
 }
 function ultZ(run, i) { const a = run.act && run.act[i]; return a && a.size || F_SIZE * (run.psize || 1); }
-function ultHand(U) { const h = elHand(U.run, U, ultLift(U.run, U.i)), p = elPt(U.run, h.x, h.y); return { x: p[0], y: p[1], wx: h.x, wy: h.y }; }
-// Keep Poseidon's existing show. The others still scale with rarity, from
-// 60% to 82% of body height, with the renderer's own smaller shield burst.
-function ultBodyScale(U) { return U.hero.startsWith("poseidon-") ? ULT_SC[U.rar] * ULT_BIG : .60 + .044 * U.rar; }
-function ultHeight(U, h, width) { return Math.min(h * ultBodyScale(U), width * .95 / 1.9) / ULT_SC[U.rar]; }
-function ultAt(U, small) { const v = ultPx(U.run, 1 - U.i), s = ultBodyScale(U), d = U.dir || U.run.face[U.i] || 1; return { x: v.x - d * v.h * (small ? .3 : U.hero.startsWith("poseidon-") ? .04 : .14), y: small ? v.gy - v.h * .52 : v.gy - v.h * Math.max(.36, Math.min(.54, .43 * s)), h: v.h }; }
+function ultHand(U) {
+  const run = U.run, i = U.i, h = elHand(run, U, ultLift(run, i));
+  const sx = i ? run.exs : run.px, tx = i ? run.px : run.exs, d = Math.sign(tx - sx);
+  let x = h.x, y = h.y;
+  // Keep the real hand or tip up to the contact point. At point blank let the charge slide back along the blade.
+  const room = Math.min(ultZ(run, 1 - i) * (U.res && U.res.r === "block" ? .33 : .23), Math.abs(tx - sx) * .75);
+  if (d && (tx - x) * d < room) {
+    x = tx - d * room;
+    const a = run.act && run.act[i], list = U.blade && a && a.attach;
+    const w = list && (list.find(q => q.bone && (q.side === 1) === (U.cast.side < 0)) || list[0]);
+    if (w && w.at && (h.x - w.at[0]) * d > .001) y += (w.at[1] - y) * Math.min(1, (h.x - x) / (h.x - w.at[0]));
+  }
+  const p = elPt(run, x, y);
+  return { x: p[0], y: p[1], wx: x, wy: y };
+}
+// The charge stays on the hand. A dense projectile needs less space than an arc of light.
+// The scale below is relative to the on-screen fighter, including in portrait and on a jump.
+const ULT_SIZE = { tide: [.52,.59], shell: [.51,.57], magma: [.55,.62], storm: [.65,.63],
+  steel: [.59,.65], frost: [.61,.66], claw: [.63,.69], spirit: [.62,.68] };
+function ultHeight(U, h, width) {
+  if (U.hero.startsWith("poseidon-")) {
+    // Preserve a large crest and surf. In flight the wave must still fit between close fighters.
+    const scale = U.st === "charge" ? .8 : U.st === "hit" ? .8 : .70;
+    return Math.min(h * ULT_SC[U.rar] * scale, width * .5) / ULT_SC[U.rar];
+  }
+  const size = ULT_SIZE[U.el] || [.59,.63], hit = U.st === "hit";
+  const scale = U.st === "charge" ? .55 + .025 * U.rar : size[hit ? 1 : 0] * (.82 + .036 * U.rar);
+  return Math.min(h * scale, width * .46) / ULT_SC[U.rar];
+}
+function ultAt(U, small, v) {
+  const d = U.dir || U.run.face[U.i] || 1;
+  return { x: v.x - d * v.h * (small ? .3 : .2), y: v.gy - v.h * (small ? .52 : .5), h: v.h };
+}
+// Feather just this effect over each fighter's face and torso. Leave the outer sparks, crest
+// and rim at full brightness. Coordinates on the sheet differ with resolution and frame rate.
+function ultReveal(g, actor, at, z, r, strength, w, h) {
+  const x = z.x + (actor.x - at.x) / r, y = z.y + (actor.gy - actor.h * .60 - at.y) / r;
+  const rx = actor.h * .36 / r, ry = actor.h * .60 / r;
+  if (x + rx < 0 || y + ry < 0 || x - rx > w || y - ry > h) return;
+  g.save(); g.translate(x - rx, y - ry); g.scale(rx, ry);
+  g.globalCompositeOperation = "destination-out"; const ink = "rgba(0,0,0," + strength + ")";
+  const grad = g.createRadialGradient(1,1,0,1,1,1);
+  grad.addColorStop(0,ink); grad.addColorStop(.5,ink); grad.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle = grad; g.fillRect(0,0,2,2); g.restore();
+}
 /* the effect is painted on its own small sheet and laid over the fight: the same picture, far fewer pixels on a big monitor. If frames still come slowly
    the sheet gets smaller by itself (three steps), and the fight's speed never changes. */
 const USH = { cv: null, g: null, cap: 900, slow: 0, n: 0, last: 0 };
@@ -18791,14 +18843,17 @@ function ultDraw(c, o) {
   const at = o.phase === "charge" ? o.origin : o.phase === "flight" ? o.position : o.impact, sc = o.heroHeight / 100 * ULT_SC[o.rarity]; if (!at || !(sc > 0)) return false;
   const k = Math.min(sc * UFX.dpr, USH.cap / 270), w = Math.ceil(270 * k), h = Math.ceil(240 * k); if (!USH.cv) { USH.cv = document.createElement("canvas"); USH.g = USH.cv.getContext("2d"); } const g = USH.g; if (USH.cv.width < w || USH.cv.height < h || USH.cv.width > w * 1.6) { USH.cv.width = w; USH.cv.height = h; }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); const q = Object.assign({}, o, { heroHeight: k * 100 / ULT_SC[o.rarity] }), z = { x: 135 * k, y: 165 * k }; q.origin = q.position = q.impact = z; if (!TYUltimateFX.draw(g, q)) return false;
-  const r = sc / k; c.drawImage(USH.cv, 0, 0, w, h, at.x - z.x * r, at.y - z.y * r, w * r, h * r); return true;
+  const r = sc / k;
+  if (o.caster) ultReveal(g, o.caster, at, z, r, o.phase === "charge" ? .32 : .65, w, h);
+  if (o.target) ultReveal(g, o.target, at, z, r, o.element === "tide" ? .64 : o.phase === "flight" ? .58 : .43, w, h);
+  c.drawImage(USH.cv, 0, 0, w, h, at.x - z.x * r, at.y - z.y * r, w * r, h * r); return true;
 }
 function ultFrame(c, k, e) {
   ultPace(); const now = ultNow(), low = ULT.light || EP.low || USH.cap <= 420, W = e.W; let any = false;
   for (const U of ULT.list) {
     const run = U.run; if (run !== ARENA) { ultStop(U); continue; } if (U.st === "end") continue; any = true;
     const t = now - U.t0, me = ultPx(run, U.i), a = run.act && run.act[U.i]; if (a && a.cast === U.cast) a.cast.t = t;
-    const base = { element: U.el, rarity: U.rar, t, seed: U.seed, low, poseidonMythic: U.pos, facing: U.dir || run.face[U.i] || 1, heroHeight: ultHeight(U, me.h, W) };
+    const base = { caster: me, target: ultPx(run, 1 - U.i), element: U.el, rarity: U.rar, t, seed: U.seed, low, poseidonMythic: U.pos, facing: U.dir || run.face[U.i] || 1, heroHeight: ultHeight(U, me.h, W) };
     if (U.st === "charge") {
       if (run.over && !U.res) { ultStop(U); continue; }
       const p = Math.min(1, t / U.rel), h = ultHand(U); if (U.winds) ultWinds(c, me, base.facing, p, t, low);
@@ -18813,23 +18868,25 @@ function ultFrame(c, k, e) {
       c.save(); c.globalAlpha = p.a * Math.min(1, .45 + p.q * 2); ultDraw(c, Object.assign(base, { phase: "flight", p: Math.min(1, p.q), position: pos, facing: U.dir })); c.restore(); continue;
     }
     if (U.st === "hit") {
-      const D = U.block ? .6 : 1.15, p = (now - U.ht) / D; if (p >= 1) { ultStop(U); continue; } const im = ultAt(U, U.block), v = p < .78 ? "hit" : "fade";
-      if (!U.im) U.im = im; const at = { x: im.x + (U.im.x - im.x) * 0, y: im.y };
-      c.save(); c.globalAlpha = U.hero.startsWith("poseidon-") ? .78 : .72 - .15 * p; ultDraw(c, Object.assign(base, { phase: v, p, t: t, impact: at, facing: U.dir || 1, outcome: U.block ? "block" : "hit", heroHeight: ultHeight(U, im.h, W) })); c.restore(); if (U.winds && !U.block) ultGust(c, { x: at.x, y: at.y }, U.dir || 1, im.h * (1 + p * .5), t, 1 - p, low);
+      const D = U.block ? .6 : 1.15, p = (now - U.ht) / D; if (p >= 1) { ultStop(U); continue; } const im = ultAt(U, U.block, base.target), v = p < .78 ? "hit" : "fade";
+      const at = im;
+      c.save(); c.globalAlpha = .80 - .36 * p; ultDraw(c, Object.assign(base, { phase: v, p, t: t, impact: at, facing: U.dir || 1, outcome: U.block ? "block" : "hit", heroHeight: ultHeight(U, im.h, W) })); c.restore(); if (U.winds && !U.block) ultGust(c, { x: at.x, y: at.y }, U.dir || 1, im.h * (.88 + p * .12), t, 1 - p, low);
     }
   }
   ULT.list = ULT.list.filter(U => U.st !== "end"); if (!any) { ULT.on = false; if (ULT.f) ULT.f.dur = 0; ULT.f = null; }
 }
 // a shot across the whole arena covers a body length between two pictures: a short streak keeps it one movement for the eye
 const ULT_COL = { magma: "#ff8a3d", frost: "#bfeeff", storm: "#ffe27a", tide: "#5fd0ff", steel: "#e6eefb", shell: "#ffd9ec", claw: "#ff9a8a", spirit: "#b8ffd9" };
-function ultStreak(c, a, b, U, h, al) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < h * .12) return; const g = c.createLinearGradient(a[0], a[1], b[0], b[1]), k = ULT_COL[U.el] || "#fff"; g.addColorStop(0, k + "00"); g.addColorStop(1, k + "cc"); c.save(); c.globalAlpha = .7 * al; c.strokeStyle = g; c.lineCap = "round"; c.lineWidth = h * .1 * ULT_SC[U.rar]; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.restore(); }
+function ultStreak(c, a, b, U, h, al) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < h * .12) return;
+  if (L > h * .55) { const f = h * .55 / L; a = [b[0] + (a[0] - b[0]) * f, b[1] + (a[1] - b[1]) * f]; }
+  const g = c.createLinearGradient(a[0], a[1], b[0], b[1]), k = ULT_COL[U.el] || "#fff"; g.addColorStop(0, k + "00"); g.addColorStop(1, k + "cc"); c.save(); c.globalAlpha = .7 * al; c.strokeStyle = g; c.lineCap = "round"; c.lineWidth = h * .059 * ULT_SC[U.rar]; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.restore(); }
 /* Winston, God of the Four Winds: the wind answers both wings, then follows the shot */
 function ultWinds(c, me, d, p, t, low) {
-  c.save(); c.lineCap = "round"; for (let i = 0; i < (low ? 6 : 12); i++) { const s = i % 2 ? 1 : -1, u = (t * 1.5 + i * .37) % 1, r = me.h * (.95 - .6 * u), y = me.gy - me.h * (.35 + .5 * ((i * .618) % 1)), x = me.x + s * r;
-    c.globalAlpha = p * Math.sin(Math.PI * u) * .75; c.strokeStyle = i % 3 ? "#e9fbff" : "#ffe9a0"; c.lineWidth = Math.max(1, me.h * .014); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - s * me.h * .18, y - me.h * .1, x - s * me.h * .34, y + me.h * .03); c.stroke(); } c.restore();
+  c.save(); c.lineCap = "round"; for (let i = 0; i < (low ? 6 : 12); i++) { const s = i % 2 ? 1 : -1, u = (t * 1.5 + i * .37) % 1, r = me.h * (.62 - .33 * u) * (s === -d ? 1 - .32 * p : 1), y = me.gy - me.h * (.35 + .5 * ((i * .618) % 1)), x = me.x + s * r;
+    c.globalAlpha = p * Math.sin(Math.PI * u) * .68 * (s === -d ? Math.min(1, (1 - p) * 3) : 1); c.strokeStyle = i % 3 ? "#e9fbff" : "#ffe9a0"; c.lineWidth = Math.max(1, me.h * .014); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - s * me.h * .13, y - me.h * .1, x - s * me.h * .23, y + me.h * .03); c.stroke(); } c.restore();
 }
 function ultGust(c, pos, d, h, t, al, low) {
-  c.save(); c.lineCap = "round"; for (let i = 0; i < (low ? 7 : 14); i++) { const u = (t * 2.6 + i * .31) % 1, y = pos.y + h * .62 * (((i * .618) % 1) - .5), x = pos.x - d * h * (1.15 * u - .2), l = h * (.22 + .2 * ((i * .37) % 1));
+  c.save(); c.lineCap = "round"; for (let i = 0; i < (low ? 7 : 14); i++) { const u = (t * 2.6 + i * .31) % 1, y = pos.y + h * .46 * (((i * .618) % 1) - .5), x = pos.x - d * h * (.78 * u - .18), l = h * (.14 + .14 * ((i * .37) % 1));
     c.globalAlpha = al * Math.sin(Math.PI * u) * .8; c.strokeStyle = i % 4 ? "#f2fdff" : "#ffeaa6"; c.lineWidth = Math.max(1, h * .012); c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - d * l * .4, y - h * .05, x - d * l * .7, y + h * .05, x - d * l, y); c.stroke(); } c.restore();
 }
 /* ---------- hooks: the server's events drive every phase ---------- */
