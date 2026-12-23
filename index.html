@@ -4139,9 +4139,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241601'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241601'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241601'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241610'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241610'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241610'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4156,9 +4156,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241601'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241601'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241601" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241601'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241610'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241610'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241610" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241610'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -10549,7 +10549,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241601";
+const HERO_PIC_V = "202612241610";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -11200,7 +11200,7 @@ function fightLogic(run, full) {                                                
     // Update 28: the shield is press-and-hold with a meter (the server runs the same rule). Holding drains it (up to F_SHIELD = 4 s),
     // a tap costs F_SH_TAP, letting go lowers it at once, an empty meter lowers it (let go to raise it again), and it refills in F_SH_FULL.
     fightFacing(run, axis, locked);                                                          // 29.1: which way you face (p1_combat.js)
-    const want = (old ? !!run.wantL : fightWantBlock()) && run.jt <= 0 && !locked && !menu, tnow = sim / 1000; if (sub === NS - 1) { run.axL = axis; run.wantL = fightWantBlock(); }
+    const want = (old ? !!run.wantL : fightWantBlock()) && run.jt <= 0 && !locked && !menu && (run.blk || !run.q.some(q => q !== "jump")), tnow = sim / 1000; if (sub === NS - 1) { run.axL = axis; run.wantL = fightWantBlock(); }
     if (!want) run.brel = false;
     if (run.sm == null) run.sm = F_SHIELD;
     let blk = run.blk;
@@ -11208,7 +11208,8 @@ function fightLogic(run, full) {                                                
     else { if (tnow - (run.slo || 0) >= F_SH_DELAY) run.sm = Math.min(F_SHIELD, run.sm + F_SHIELD / F_SH_FULL * dt);
       if (want && !run.brel && run.sm >= F_SH_MIN) { blk = true; run.bt = tnow; run.sm -= F_SH_TAP; } }
     if (sub === NS - 1) shieldPaint(run, tnow);
-    if (blk !== run.blk) { run.blk = blk; if (blk) run.blkT = fightNow(run) - off; run.dirty = true; fightAnim(run, 0, blk ? "block" : "idle"); if (blk) fightSfx("guard", "whoosh"); }
+    if (run.blkA && !run.blk && !blk) run.slo = tnow;                                          // a stun took the shield down (ufxReact): the same pause before it refills as on the server
+    if (blk !== run.blk || blk !== !!run.blkA) { run.blk = run.blkA = blk; if (blk) run.blkT = fightNow(run) - off; run.dirty = true; fightAnim(run, 0, blk ? "block" : "idle"); if (blk) fightSfx("guard", "whoosh"); }
     if (run.kb) { const q = Math.max(0, Math.min(1, (sim - run.kb.t0) / 260)); run.px = run.kb.from + (run.kb.to - run.kb.from) * (1 - Math.pow(1 - q, 3)); if (q >= 1) run.kb = null; }
     else { const want = axis * (run.pvp && sim < (run.hitAt || 0) ? 0 : fWalk(run.me.stats)) * (blk ? 0.35 : 1) * (slowed ? 0.5 : 1) * (run.jt > 0 ? 1.45 : 1);   // Update 28.2: a jump carries you further (over the other hero)
       // Update 23: speed builds up over ~0.08 s and eases off over ~0.05 s (no more instant start/stop); in the air you keep your speed a little longer
@@ -11468,7 +11469,7 @@ function shieldPaint(run, tnow) {
   const f0 = $("fit0"); if (f0) f0.classList.toggle("guard-low", !!run.blk && left < 0.5);
 }
 function fightApply(run, d) {
-  if (d.sm != null && run.sm != null && Math.abs(run.sm - +d.sm) > 0.6) run.sm = +d.sm;          // Update 28: the server's shield meter wins a real disagreement
+  if (d.sm != null && run.sm != null && Math.abs(run.sm - +d.sm) > 0.35) run.sm = +d.sm;          // Update 28: the server's shield meter wins a real disagreement
   if (run.pvp) {
     if (d.seq != null) run.pvp.seq = d.seq;
     for (const c of d.chat || []) pvpChatLine(c.a, c.m, run.pvp.oppName);
@@ -11482,7 +11483,10 @@ function fightApply(run, d) {
     if (d.oair && run.ojt <= 0) { /* (29.1: the computer too, below) */ run.ojt = 0.5; if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } }
   }
   if (!run.pvp && d.oair && !run.oairS) { run.ojt = 0.5; fightSfx("jump", "whoosh"); if (run.v && run.act[1] && run.act[1].A.clips.jump) { fightAnim(run, 1, "jump", { max: 0.95 }); const a = run.act[1]; if (a.clip) a.t = a.clip.dur * 0.34; } } if (!run.pvp) run.oairS = !!d.oair;   // 29.1: stuck in a corner, the computer can hop over you
-  run.stm = d.st.map(Number); run.ul = d.ul.map(Number); if (!run.kbE) run.ex = +d.ex; run.left = +d.left;
+  run.stm = d.st.map(Number); run.ul = d.ul.map(Number);
+  // a move pressed while this answer was on its way isn't in it yet: its price stays paid, so the bar never jumps back up and drops a second time (battles between players do the same in p4_friendly.js)
+  if (!run.pvp) for (const q of run.q) { run.stm[0] = Math.max(0, run.stm[0] - (q === "jump" ? F_JUMP_COST : q === "attack" ? F_COST : q === "element" ? F_EL : q === "ultimate" ? F_UCOST : 0)); if (q === "ultimate") run.ul[0] = Math.max(run.ul[0], F_ULT); }
+  if (!run.kbE) run.ex = +d.ex; run.left = +d.left;
   if (!run.pvp && !run.practice && (d.oface === 1 || d.oface === -1)) run.face[1] = d.oface;   // Update 28.3: which way the computer faces (the server decides; it turns round after a moment)
   if (d.hp && !(d.events || []).some(e => e.hp) && !run.pend) {   /* 29: the bar never moves before the hit is seen */ setHP(0, +d.hp[0], run.max[0]); setHP(1, +d.hp[1], run.max[1]); }
   if (d.stun && +d.stun[0] > 0) run.lock = Math.max(run.lock || 0, performance.now() + d.stun[0] * 1000 - 60);
@@ -14730,7 +14734,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241601";
+const TYD_BUILD = "202612241610";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -21533,11 +21537,14 @@ try { paintHints(); fiIcons(); } catch (e) { console.warn(e); }
 /* ---------- 29.6 hot fix: the shield stands in front of the hero ----------
    It was drawn on the old invisible box behind the hero. On an upright phone that box is almost a hero's length too low since the camera stands still. Now the arc is placed by the hero
    that is really on the screen: from just below the feet to a little above the head, at arm's length, on the side the hero looks to. Without 3D the old arc stays. */
+function fiStunned(run, i) {                                                                      // a hero who can't move holds no shield (the rules take it down at once; so does the picture)
+  if (i === 0 && performance.now() < (run.lock || 0)) return true; const L = run.hitStatus && run.hitStatus.sides[i].list, t = L && L.length ? fightNow(run) : 0; return !!L && L.some(e => !e.minor && e.stun > t && e.start <= t);
+}
 function fiShield(run) {
   const A = $("arena"); if (!run || !A.classList.contains("is3d") || !run.v || !run.v._vp) return;
   const cv = $("a3d"), E = run.sh96 || (run.sh96 = [null, null]);
   for (let i = 0; i < 2; i++) {
-    const a = run.act[i], on = !!a && $("fit" + i).classList.contains("guarding"); let e = E[i];
+    const a = run.act[i], on = !!a && $("fit" + i).classList.contains("guarding") && !fiStunned(run, i); let e = E[i];
     if (!on) { if (e && e.on) { e.on = false; e.d.remove(); } continue; }
     if (!e) { const d = document.createElement("div"); d.className = "fi2-arc"; d.setAttribute("aria-hidden", "true"); e = E[i] = { d, on: false, k: "" }; }
     const h = F_SIZE * run.psize, y = Math.max(0, a.y || 0), p = H3D.project(run.v, a.x, y, 0), q = H3D.project(run.v, a.x, y + h, 0); if (!p || !q) continue;
