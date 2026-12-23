@@ -4123,9 +4123,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241551'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241551'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241551'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241600'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241600'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241600'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4140,9 +4140,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241551'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241551'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241551" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241551'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241600'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241600'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241600'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -10403,7 +10403,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241551";
+const HERO_PIC_V = "202612241600";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14584,7 +14584,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241551";
+const TYD_BUILD = "202612241600";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -21796,6 +21796,28 @@ function showGuard(a, f, k, low) {
     if (g > 1) k *= g; else if (!(over > 0)) break; }
   return [k, low];
 }
+// Ty, 23 December: a hero keeps his size while he does a move. The picture may use the whole card for it (pads), the view follows his body so that it stays inside,
+// and a weapon that swings further than the card simply passes behind the card's edge.
+function showPads(el) {
+  const c = el.closest(".hcard, .as2-card, .vhcard"), a = el.getBoundingClientRect(), s = a.width ? el.offsetWidth / a.width : 1, W = el.clientWidth, H = el.clientHeight;
+  if (!c) return { l: Math.round(W * .1), r: Math.round(W * .1), t: Math.round(H * .06), b: 6 };
+  const b = c.getBoundingClientRect(), q = (v, m) => Math.round(Math.max(0, Math.min(m, v * s))); return { l: q(a.left - b.left, W * .3), r: q(b.right - a.right, W * .3), t: q(a.top - b.top - 24, H * .3), b: 8 };                       // (the line with level and rating stays free)
+}
+function showCamMove(f, k, low, p, x, y) {                                     // showCam for the larger canvas, moved by x, y pixels
+  const C = STILL_CAM, fh = f.h / k, gy = Math.min(f.gy, f.H - 2.5 - ((low || 980) / 1000 - C.ground) * fh), cy = gy - (C.ground - .5) * fh, u = C.spanH * 1.04 / fh, t = Math.tan(C.fov * Math.PI / 360), W = f.W + p.l + p.r, H = f.H + p.t + p.b;
+  return { spanW: .001, spanH: C.spanH * H / fh, fov: 2 * Math.atan(t * H / fh) * 180 / Math.PI, pitch: C.pitch, target: [-(f.gx + p.l + x - W / 2) * u, C.y + (cy + p.t + y - H / 2) * u, 0] };
+}
+const SHOW_MAX = 1.12;                                                         // only a body that really doesn't fit (arms and legs stretched) may get this much smaller
+function showFollow(a, f, k0, low, p) {                                        // where the view has to go so that the body (not the weapon) is inside: [size, x, y]
+  let n = 0, k = k0, x = 0, y = 0; const body = Math.ceil(a.A.pos.length / 12) * 3, W = f.W + p.l + p.r, H = f.H + p.t + p.b, m = 4; H3D.points(a, (X, Y, Z) => { SHOW_PTS[n++] = X; SHOW_PTS[n++] = Y; SHOW_PTS[n++] = Z; });
+  for (let r = 0; r < 3; r++) { const c = showCamMove(f, k, low, p, 0, 0), T = Math.tan(c.fov * Math.PI / 360), D = c.spanH / 2 / T * 1.04, sp = Math.sin(c.pitch), cp = Math.cos(c.pitch), tx = c.target[0], ty = c.target[1]; const B = [1e9, -1e9, 1e9, -1e9], A = [1e9, -1e9, 1e9, -1e9];
+    for (let i = 0; i < n; i += 3) { const dy = SHOW_PTS[i + 1] - ty, z = SHOW_PTS[i + 2], q = H / 2 / (T * (D - sp * dy - cp * z)), X = W / 2 + (SHOW_PTS[i] - tx) * q, Y = H / 2 - (cp * dy - sp * z) * q; for (const E of i < body ? [A, B] : [A]) { if (X < E[0]) E[0] = X; if (X > E[1]) E[1] = X; if (Y < E[2]) E[2] = Y; if (Y > E[3]) E[3] = Y; } }
+    const fit = (lo, hi, S) => hi - lo > S - 2 * m ? S / 2 - (lo + hi) / 2 : lo < m ? m - lo : hi > S - m ? S - m - hi : 0;
+    const both = (o, S) => { const v = fit(B[o], B[o + 1], S), w = fit(A[o] + v, A[o + 1] + v, S); return v + Math.max(Math.min(0, m - B[o] - v), Math.min(Math.max(0, S - m - B[o + 1] - v), w)); };      // the body first, then as much of the weapon as there is room for
+    x = both(0, W); y = both(2, H); const [x0, x1, y0, y1] = B;
+    const g = Math.max((x1 - x0) / (W - 2 * m), (y1 - y0) / (H - 2 * m)); if (g <= 1.001 || k >= k0 * SHOW_MAX - .001) break; k = Math.min(k0 * SHOW_MAX, k * g); }
+  return [k, x, y];
+}
 // Desktop only. The same poses as the full preview, sharing the existing renderer.
 // One waiting hero draws per frame, round robin. The active move gets normal frame rate.
 // Let a scrolling list settle before fetching models, one at a time, up to the desktop cache budget.
@@ -21897,27 +21919,31 @@ hero3D = function (el, id, o) {
   return Promise.all([H3D.load(id), g ? H3D.loadWeapon(g.file || id).catch(() => null) : null]).then(([A, W]) => {
     if (gone()) { if (el._h3 === me) el._h3 = null; return; } el.querySelectorAll(".p3c").forEach(c => c.remove());
     const c = document.createElement("canvas"); c.className = "h3c p3c"; c.setAttribute("aria-hidden", "true"); el.appendChild(c);
-    const ext = SHOW_EXT[id] || [], P = showRecipe(id), same = SHOW_STILL.has(id), k0 = same ? stillK(id) : 1; let f = showFrame(el), k = k0, low = same ? ext[3] : Math.max(ext[3] || 0, 1000), t = 0, mv = 0, on = false; const v = H3D.view(c, showCam(f, f.W, f.H, k, low)); if (!v) { c.remove(); el._h3 = null; el._noIdle = true; return; }
+    const ext = SHOW_EXT[id] || [], P = showRecipe(id), same = SHOW_STILL.has(id), k0 = same ? stillK(id) : 1; let f = showFrame(el), k = k0, low = same ? ext[3] : Math.max(ext[3] || 0, 1000), t = 0, mv = 0, on = false, pad = null, px = 0, py = 0; const v = H3D.view(c, showCam(f, f.W, f.H, k, low)); if (!v) { c.remove(); el._h3 = null; el._noIdle = true; return; }
     const a = v.add(A, { yaw: .35 + (P.yaw || 0), shadow: .3 }); if (W) H3D.attach(a, W, g);
     me.v = v; me.a = a; me.c = c;
     if (same) H3D.show(a, P, true); else { H3D.step(a, .9); H3D.show(a, P, false); }
     v.fail = () => { el._noIdle = true; hero3DOff(el, true); };
     v.onFrame = d0 => {
       let dt = Math.max(0, d0);
-      if (grid && showVisible.has(el) && !mv && !a.bl) {
+      if (grid && showVisible.has(el) && !mv && !a.bl && !pad) {
         const now = performance.now();
         if (Number.isFinite(me.last)) dt = Math.min(.4, (now - me.last) / 1000);
         me.last = now; v.manual = true; me.active = false;
       }
-      if (f.W !== c.clientWidth || f.H !== c.clientHeight) f = showFrame(el);
+      if (f.W !== el.clientWidth || f.H !== el.clientHeight) { f = showFrame(el); if (pad) room(); }
       if (a.show) { const w = a.show.w += (mv ? -dt / .3 : dt / .6); if (w >= 1) a.show.w = 1; else if (w <= 0 && mv) H3D.showEnd(a); }
       if (a.show && (!calm || SHOW_DESK)) H3D.showAt(a, t += dt);
-      const want = Math.max(k0, mv ? showFit(f, ext.slice(4)) * 1.03 : showFit(f, ext)); k += (want - k) * (1 - Math.exp(-dt * (want > k ? 26 : 4))); { const l = mv ? ext[7] : ext[3]; if (l) low += (l - low) * (1 - Math.exp(-dt * (l > low ? 26 : 4))); } if (mv || t < 1.2 && !same || a.bl) [k, low] = showGuard(a, f, k, low); v.cam = showCam(f, f.W, f.H, k, low);
+      const rest = Math.max(k0, showFit(f, ext)); let want = rest, wx = 0, wy = 0; if (mv && pad) [want, wx, wy] = showFollow(a, f, rest, low, pad); const go = 1 - Math.exp(-dt * (mv ? 16 : 6)); px += (wx - px) * go; py += (wy - py) * go; k += (want - k) * (1 - Math.exp(-dt * (want > k ? 26 : 6)));
+      { const l = ext[3]; if (l) low += (l - low) * (1 - Math.exp(-dt * (l > low ? 26 : 4))); } if (!pad && (t < 1.2 && !same || a.bl)) [k, low] = showGuard(a, f, k, low);
+      v.cam = pad ? showCamMove(f, k, low, pad, px, py) : showCam(f, f.W, f.H, k, low);
+      if (pad && !mv && !a.bl && !(a.show && a.show.w < 1) && Math.abs(px) + Math.abs(py) < .4 && Math.abs(k - want) < .004) { const my = pad; requestAnimationFrame(() => { if (pad === my && !mv && !gone()) { pad = null; px = py = 0; c.style.cssText = ""; } }); }
       if (!on) { on = true; el.classList.add("has3d"); }
     };
+    const room = () => { pad = showPads(el); c.style.cssText = `inset:auto!important;left:${-pad.l}px!important;top:${-pad.t}px!important;width:${f.W + pad.l + pad.r}px!important;height:${f.H + pad.t + pad.b}px!important;-webkit-mask-image:linear-gradient(#0000,#000 9px,#000 calc(100% - 9px),#0000);mask-image:linear-gradient(#0000,#000 9px,#000 calc(100% - 9px),#0000)`; };      // the whole card while a move runs
     me.play = name => {
       if (gone() || !A.clips[name] && name !== "block") return;
-      me.active = true; v.manual = false; me.last = -Infinity;
+      me.active = true; v.manual = false; me.last = -Infinity; room();
       const my = ++mv, bl = { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: .3 };
       H3D.play(a, name, { max: name === "victory" ? 0 : 1.8, blend: .3, onEnd: () => {
         if (my === mv && !gone()) { mv = 0; t = 5; H3D.show(a, P, false); }
