@@ -3255,6 +3255,15 @@ html { background: #020b1a; } body::before { background: linear-gradient(180deg,
 /* 29.3: a moving bar is laid out on its own, not together with the rest of the screen */
 .ahp, .astm { contain: layout paint style; }
 
+/* 29.6 hot fix: the shield's arc, placed by fiShield() in front of the hero */
+.arena.is3d .fighter.guarding::after { content: none; }
+.fi2-arc { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; transform-origin: 50% 50%; will-change: transform; }
+.fi2-arc::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border-right: clamp(3px, .5vh, 7px) solid rgba(175, 232, 255, .95);
+  background: radial-gradient(ellipse 70% 60% at 100% 50%, rgba(150, 220, 255, .55), rgba(50, 140, 255, .22) 55%, transparent 75%);
+  box-shadow: 8px 0 20px -6px rgba(80, 180, 255, .95), inset -9px 0 20px -10px rgba(170, 230, 255, .85); animation: shieldin .16s ease-out both, shieldpulse .8s ease-in-out .16s infinite; }
+.fi2-arc.low::before { animation: shieldflick .12s steps(2) infinite; }
+.arena.over .fi2-arc { display: none; } .arena.pz28 .fi2-arc::before { animation-play-state: paused !important; }
+
 /* ================= UPDATE 29.2: one panel after every battle (p2_results.js), the K.O. cue ================= */
 .re2 { --re2t: 0px; --re2b: 0px; --re2l: 0px; --re2r: 0px; --rim: #e0bb69; --in: 24px; position: absolute; left: 0; top: 0; z-index: 40; box-sizing: border-box; display: flex; flex-direction: column; width: 472px; max-width: 100%; overflow: hidden; border-radius: 22px; border: 1px solid var(--rim); outline: 0;
   background: linear-gradient(125deg, #112c50, #091c37 54%, #08182f); box-shadow: 0 20px 65px #01091988; color: #f4f8ff; font: 400 14px/1.4 Inter, sans-serif; text-align: left; font-variant-numeric: tabular-nums; animation: re2in .34s cubic-bezier(.2, .8, .3, 1) both; touch-action: pan-y; }
@@ -4028,9 +4037,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241200'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241200'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241200'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241210" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241210'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241210" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241210'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241210" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241210'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4045,9 +4054,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241200'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241200'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241200" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241200'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241210" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241210'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241210" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241210'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241210" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241210'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -9608,7 +9617,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241200";
+const HERO_PIC_V = "202612241210";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -13728,7 +13737,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241200";
+const TYD_BUILD = "202612241210";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -19989,6 +19998,26 @@ function paintKeys() {
     (PAD_ACTS.includes(a) ? '<button type="button" class="fi2-b' + (wait(a) ? " wait" : "") + '" data-pad="' + a + '" aria-label="' + lab + ', controller">' + (wait(a) ? "Press a button" : esc(padName(PADMAP[a][0]))) + "</button>" : "<small>Stick / D-pad</small>") + "</div>").join("");
 }
 try { paintHints(); fiIcons(); } catch (e) { console.warn(e); }
+
+/* ---------- 29.6 hot fix: the shield stands in front of the hero ----------
+   It was drawn on the old invisible box behind the hero. On an upright phone that box is almost a hero's length too low since the camera stands still. Now the arc is placed by the hero
+   that is really on the screen: from just below the feet to a little above the head, at arm's length, on the side the hero looks to. Without 3D the old arc stays. */
+function fiShield(run) {
+  const A = $("arena"); if (!run || !A.classList.contains("is3d") || !run.v || !run.v._vp) return;
+  const cv = $("a3d"), E = run.sh96 || (run.sh96 = [null, null]);
+  for (let i = 0; i < 2; i++) {
+    const a = run.act[i], on = !!a && $("fit" + i).classList.contains("guarding"); let e = E[i];
+    if (!on) { if (e && e.on) { e.on = false; e.d.remove(); } continue; }
+    if (!e) { const d = document.createElement("div"); d.className = "fi2-arc"; d.setAttribute("aria-hidden", "true"); e = E[i] = { d, on: false, k: "" }; }
+    const h = F_SIZE * run.psize, y = Math.max(0, a.y || 0), p = H3D.project(run.v, a.x, y, 0), q = H3D.project(run.v, a.x, y + h, 0); if (!p || !q) continue;
+    const H = Math.max(20, p.y - q.y), s = H3D.span(a), f = run.face[i] < 0 ? -1 : 1, arm = s ? Math.max(.34, Math.min(.6, (f > 0 ? s.r - a.x : a.x - s.l) / h)) : .45, w = H * .42, X = cv.offsetLeft + p.x + f * H * (arm + .06), Y = cv.offsetTop + p.y + H * .05, k = [X, Y, H, w, f].map(v => Math.round(v * 2) / 2).join();
+    if (e.k !== k) { e.k = k; const S = e.d.style; S.width = w.toFixed(1) + "px"; S.height = (H * 1.22).toFixed(1) + "px"; S.transform = "translate(" + (f > 0 ? X - w : X).toFixed(1) + "px," + (Y - H * 1.22).toFixed(1) + "px) scaleX(" + f + ")"; }
+    if (!e.on) { e.on = true; A.appendChild(e.d); }
+    e.d.classList.toggle("low", $("fit" + i).classList.contains("guard-low"));
+  }
+}
+(function () { const _ff = fightFrame; fightFrame = function (run) { const r = _ff.apply(this, arguments); try { fiShield(run); } catch (e) {} return r; };
+  const _of = openFight; openFight = function () { document.querySelectorAll(".fi2-arc").forEach(e => e.remove()); return _of.apply(this, arguments); }; })();
 
 /* ================= UPDATE 29.2: ONE panel after every battle =================
    Outcome, hero, points, level, skill points, the free vault and what comes next live in one panel (#re2) that belongs to one battle. Upgrade Hero and Open Vault change its contents and
