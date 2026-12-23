@@ -4098,9 +4098,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241510'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241510'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241510'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241520'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241520'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241520'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4115,9 +4115,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241510'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241510'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241510'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241520'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241520'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241520" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241520'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -10346,7 +10346,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241510";
+const HERO_PIC_V = "202612241520";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14527,7 +14527,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241510";
+const TYD_BUILD = "202612241520";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -23480,8 +23480,10 @@ const BSTRIKE = (() => {
           target = wq0(...wmix([qv(prev.Q, Y), qv(prev.Q, Z)], impact.blade, t));
         }
         const arm = w.h && twinGuard(a, s.s);
-        const cover = w.h && a.fp && a.fp[0].twin && S && S.side !== s.s && (S.name === "slash" || S.name === "backcut");
-        const guard = arm || cover || (w.h && !a.cast && !a.own && (a.name === "walk" || a.name === "block"));
+        // Anchor each bow to the knuckles through recoil, jumps and powers.
+        // Only the active cutting edge is constrained by the strike solver.
+        const freeBlade = w.h && a.fp && a.fp[0].twin && (!S || S.side !== s.s);
+        const guard = freeBlade || (w.h && !a.cast && !a.own && (a.name === "walk" || a.name === "block"));
         if (arm) {
           const t = arm.T;
           target = qm(qto(d, nrm([s.s * t[2], t[1], t[0]])), base);
@@ -23914,8 +23916,24 @@ const HERO_ULTS = {
 };
 (function () {
   const make = (D, name, side, more) => { const d = D[name]; if (!d) return null; const def = more ? Object.assign({}, d, more) : d; return { def, name, side, both: false, kick: false }; };
-  const cf = castFor; castFor = function (hero, el, rel) { const c = cf.apply(this, arguments), H = HERO_CAST[hero]; if (!c) return c; let k = H ? H[0] : { storm: "flick", tide: "scoop", steel: "disc", shell: "palm", claw: "rake", spirit: "unfurl", magma: "heave", frost: "lance" }[el] || "palm"; if (EL_THROW.has(hero)) k = "hurl"; else if (EL_BLADE.has(hero)) k = "blade"; else if (H && H[1] === "B") k = "press"; const S = make(CASTS, k, c.side); if (S) { c.own = S; c.tilt = null; c.kick = null; } return c; };
-  const up = ultPose; ultPose = function (hero, el, rel) { const c = up.apply(this, arguments), H = HERO_ULTS[hero]; if (!H || !c) return c; const s = H[1] === "L" ? 1 : -1, S = make(ULTS, H[0], s, H[2]); if (S) { c.own = S; c.tilt = null; c.side = s; c.arms[0].side = s; } return c; };
+  const cf = castFor; castFor = function (hero, el, rel) { const c = cf.apply(this, arguments), H = HERO_CAST[hero]; if (!c) return c; let k = H ? H[0] : { storm: "flick", tide: "scoop", steel: "disc", shell: "palm", claw: "rake", spirit: "unfurl", magma: "heave", frost: "lance" }[el] || "palm"; if (EL_THROW.has(hero)) k = "hurl"; else if (EL_BLADE.has(hero)) k = "blade"; else if (H && H[1] === "B") k = "press"; const S = make(CASTS, k, c.side); if (S) {
+      if (FIGHT_STANCE[hero]?.twin && (k === "blade" || k === "flick")) {
+        // Keep the offhand blade on the outside of its arm through release.
+        S.def = { ...S.def, keys: S.def.keys.map(key => ({ ...key, O: [.23, -.51, .22], Ow: [.86, .22, .26] })) };
+      }
+      c.own = S; c.tilt = null; c.kick = null; } return c; };
+  const up = ultPose; ultPose = function (hero, el, rel) { const c = up.apply(this, arguments), H = HERO_ULTS[hero]; if (!H || !c) return c; const s = H[1] === "L" ? 1 : -1, S = make(ULTS, H[0], s, H[2]);
+    if (S && S.name === "cross" && FIGHT_STANCE[hero]?.twin) {
+      // Stagger the raised grips so the two cutlasses cross from the side too.
+      const cut = [
+        { A: [.57,-.23,.13], Aw: [.23,.85,-.15], O:[.34,-.29,.13], Ow:[.58,.75,-.11] },
+        { A: [.51,.72,.11], Aw:[-.2,.95,-.16], O:[.04,.75,.06], Ow:[.64,.82,-.15] },
+        { A: [.84,-.06,.09], Aw:[.93,.21,.04], O:[.8,.08,.09], Ow:[.72,.58,.03] },
+        { A: [.52,-.43,.36], Aw:[.69,-.53,.41], O:[.59,-.27,.4], Ow:[.82,-.21,.52] }
+      ];
+      S.def = { ...S.def, keys: S.def.keys.map((key, i) => ({ ...key, ...cut[i] })) };
+    }
+    if (S) { c.own = S; c.tilt = null; c.side = s; c.arms[0].side = s; } return c; };
 })();
 
 /* ===== 29.4 fix: new vaults show up by themselves =====
