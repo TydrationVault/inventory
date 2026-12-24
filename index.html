@@ -3490,6 +3490,10 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 .pe2-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .pe2-tiers button { min-height: 40px; padding: 7px 12px; border-radius: 9px; background: #0a1931; border: 1px solid var(--t2-edge); font: 700 13.5px/1.2 Inter, sans-serif; cursor: pointer; } .pe2-tiers button:not(.ar2-r) { color: var(--t2-text); } .pe2-tiers button[aria-pressed=true] { background: #1c3f66; border-color: #7fb8ea; } .pe2-pull small { font-weight: 700; }
 @media (max-width: 600px) { .pe2-ow > button { flex-wrap: wrap; } .pe2-own-n { flex-basis: calc(100% - 40px); } .pe2-ow > button > svg { order: 2; } .pe2-own-t { order: 3; flex-basis: 100%; justify-content: flex-start; } }
 .pe2-osr .t2-in { padding-left: 14px; }
+/* owner panel: who was on the site */
+.pe2-vh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; } .pe2-vh .t2-h2 { margin: 0; } .pe2-vh select { width: auto; max-width: 60%; min-height: 44px; } #ownbody .pe2-hint { margin-top: 0; }
+.pe2-vi { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 4px; border: 0; border-bottom: 1px solid #2c3f5c; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .pe2-vi:last-child { border-bottom: 0; } .pe2-vi strong { flex: none; font-size: 16px; color: #ffd978; font-variant-numeric: tabular-nums; } .pe2-vi:hover { background: #ffffff0a; }
+.pe2-on { display: inline-block; margin-left: 5px; padding: 1px 8px; border-radius: 99px; background: #0f5b3a; color: #9dffce; font: 700 11.5px/1.5 Inter, sans-serif; vertical-align: 1px; }
 
 
 /* UPDATE 29.3: the preview of a hero lies exactly over the card's picture, inside the picture's own box */
@@ -3563,17 +3567,15 @@ html.inarena body > .modal:not(.open) { display: none; }
   .sh2-top:has(#navinbox:not(.hidden)) .sh2-find span { display: none; }
 }
 
-#grid .p3-card:not(.hidden) { display:flex; flex-direction:column; align-items:stretch; min-width:0 }
-#grid .p3-detail { flex:1; background:none; border:none; padding:0; color:inherit; cursor:pointer; font:inherit; text-align:center; width:100%; min-width:0 }
-#grid .p3-sell, #msell .p3-sell {
+#msell .p3-sell {
   display:block; width:100%; min-height:44px; margin:8px auto 0; border-radius:11px; padding:5px 3px;
   font:800 clamp(12px,2.7vw,15px)/1.15 Inter,sans-serif; color:#032c20; background:linear-gradient(#64efac,#2ed78a);
   border:1px solid #82ffbf; cursor:pointer; touch-action:manipulation; overflow-wrap:anywhere;
 }
 #msell .p3-sell { margin-bottom:8px }
 #msell .p3-sell[hidden] { display:none }
-#grid .p3-sell[data-confirm], #msell .p3-sell[data-confirm] { background:#ffdc80; color:#372206; border-color:#ffedbd }
-.p3-sell:focus-visible, .p3-detail:focus-visible { outline:3px solid white; outline-offset:1px }
+#msell .p3-sell[data-confirm] { background:#ffdc80; color:#372206; border-color:#ffedbd }
+.p3-sell:focus-visible { outline:3px solid white; outline-offset:1px }
 .p3-paid { position:fixed; z-index:2147483646; left:50%; top:43%; transform:translate(-50%,-50%); pointer-events:none; border:1px solid #68efa8; border-radius:22px; background:#062e24; color:#8affbf; padding:12px 18px; box-shadow:0 8px 25px #01251d66; font:900 clamp(16px,4vw,23px)/1.2 Inter,sans-serif; width:max-content; max-width:96vw; text-align:center; animation:p3-credit 1.8s ease-out forwards }
 @keyframes p3-credit { 0% { opacity:0; transform:translate(-50%,0) } 12%,65% { opacity:1 } 100% { opacity:0; transform:translate(-50%,-190%) } }
 @media(prefers-reduced-motion:reduce) { .p3-paid { animation:none } }
@@ -3941,6 +3943,18 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
 .hcst { overflow: hidden; } .hcpts > b.spuse { animation: spnum2 .4s ease-out; } @keyframes spnum2 { 40% { scale: .78; } } .spsay { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .re2-copy .spup2 { font: 800 1em Inter, sans-serif; font-style: normal; color: var(--t2-mint); } .re2-copy .spn { display: inline-block; font-variant-numeric: tabular-nums; } .re2-skill.spgo { animation: sprow 1.25s ease-out; border-radius: 12px; } @keyframes sprow { 12% { box-shadow: inset 0 0 0 2px var(--spc), inset 0 0 30px color-mix(in srgb, var(--spc) 40%, transparent); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
 .re2-skill.spgo .spn { animation: spnum .7s ease-out; }
+/* ready to ascend: purple and gold, over the hero, its own place on the right (the green Skill Points badge is on the left) */
+.ascgo { position: absolute; z-index: 6; top: 34px; right: -8px; display: grid; justify-items: center; gap: 3px; min-width: 60px; padding: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ascgo i { display: grid; place-items: center; width: 46px; height: 46px; box-sizing: border-box; border: 2.5px solid #ffd76a; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #c78bff, #7a2fe0 52%, #43128f); box-shadow: 0 0 0 2px #2a0a5c, 0 3px 10px #0009, 0 0 16px #a45cffb0; animation: ascgo 2s ease-in-out infinite; }
+.ascgo svg { width: 27px; height: 27px; color: #ffe08a; stroke: #ffe08a; stroke-width: 3; filter: drop-shadow(0 1px 1px #2a0a5c); }
+.ascgo b { padding: 2px 7px; border-radius: 99px; background: linear-gradient(#ffe9a6, #f2b632); color: #35106f; font: 800 11.5px/1.35 Inter, sans-serif; letter-spacing: .1px; box-shadow: 0 1px 5px #0008; }
+.ascgo.wait { opacity: .65; }
+@keyframes ascgo { 50% { box-shadow: 0 0 0 2px #2a0a5c, 0 3px 10px #0009, 0 0 26px #c78bff; transform: translateY(-2px); } }
+@media (hover: hover) { .ascgo:hover i { filter: brightness(1.18); } .ascgo:hover b { background: #fff3c9; } }
+@media (max-width: 600px) { .ascgo { top: 32px; right: -7px; } .ascgo i { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ascgo i { animation: none; } }
+.he2-fl:empty { display: none; } .he2-fl:empty + span { margin: 0 auto; }
+@media (max-width: 600px) { .vhcard .ascgo { top: 42px; } }
 
 /* ---- the site's window around it ---- */
 #vaultmodal .vbox.v9 > .vaura, #vaultmodal .vbox.v9 > .vrays, #vaultmodal .vbox.v9 > .vsparks, #vaultmodal .vbox.v9 > .vring, #vaultmodal .vbox.v9 > .vglow, #vvideo, #vcanvas { display: none !important; }
@@ -4139,9 +4153,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241632'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241632'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241632'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241650'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241650'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241650'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4156,9 +4170,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241632'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241632'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241632'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241650'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241650'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241650'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -4438,7 +4452,7 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h4>9. Be decent</h4>
       <p>No harassment, hate, threats, spam, scams, impersonation or sharing other people's private information in messages or usernames. We may remove messages, block trades or close accounts that break this.</p>
       <h4>10. Your information</h4>
-      <p>We keep your username, your avatar, your items, your messages and trades, and your email only if you add one for password resets. We use them only to run the site, never sell them, and you can ask us to delete your account.</p>
+      <p>We keep your username, your avatar, your items, your messages and trades, when and how long you are on the site, and your email only if you add one for password resets. We use them only to run the site, never sell them, and you can ask us to delete your account.</p>
       <h4>11. No promises and limits</h4>
       <p>The site is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;. We don't promise it will always work, be error-free or keep any item or feature forever. As far as the law allows, we are not responsible for indirect losses, and the most we owe you for any claim is the amount you paid us in the 6 months before it. Nothing here takes away rights you have by law that can't be taken away.</p>
       <h4>12. Where it's allowed</h4>
@@ -10743,7 +10757,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241632";
+const HERO_PIC_V = "202612241650";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -12124,7 +12138,6 @@ function xpPopup(u, x) {
 function xpStatLines(mode) {
   const L = [], b = typeof BSTAT !== "undefined" ? BSTAT : null, s = typeof TRAIN !== "undefined" ? TRAIN.s : null;
   if (mode === "friendly" && b) L.push("&#127873; " + b.friendly_wins + " / 5 Tyde Battle wins toward a free vault" + (b.friendly_vaults >= b.friendly_vaults_max ? " (daily free vaults used up)" : ""));
-  if ((mode === "friendly" || mode === "wager") && b) L.push("&#11088; " + Math.max(0, b.xp_battles_max - b.xp_battles) + " player battles left today that give XP");
   if (s && typeof trainFree === "function") { const fr = trainFree(); L.push(fr > 0 ? "&#9876;&#65039; " + fr + " fight" + (fr === 1 ? "" : "s") + " before a rest" : "&#9203; Your heroes are resting now"); }
   return L.length ? '<div class="xpstat">' + L.map(t => "<div>" + t + "</div>").join("") + "</div>" : "";
 }
@@ -14937,7 +14950,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241632";
+const TYD_BUILD = "202612241650";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -16790,7 +16803,7 @@ async function openOwner(push, tab) {
   if (!ME) return needSignIn("Sign in first");
   const yes = await ownCheck(); if (yes === null) return;
   if (!yes) { toast(yes === undefined ? "Can't reach the server. Try again." : "That page is only for the site owner", true); return openMyVault(true); }
-  OWN.tab = tab === "log" || tab === "activity" ? tab : "players";
+  OWN.tab = ["log", "activity", "visits"].includes(tab) ? tab : "players";
   show("ownerp"); if (push) go({ owner: 1 }); markNav("ownerp");
   const s = $("ownerp"); s.innerHTML = '<div class="t2-head"><div><h1 class="t2-h1">Owner panel</h1><p>Owner only \u00b7 Changes are logged.</p></div></div><div id="owntabs"></div><div id="ownbody"></div>';
   ownRender();
@@ -16809,9 +16822,10 @@ function ownList(box, rows, none, draw) {
 }
 function ownRender() {
   const old = $("owntabs"), go_ = t => { OWN.tab = t; history.replaceState({}, "", "?owner=" + (t === "players" ? 1 : t)); ownRender(); $("ownt-" + t).focus({ preventScroll: true }); };
-  const n = T2.tabs([["players", "Players"], ["log", "Owner log"], ["activity", "Activity"]].map(([k, t]) => ({ id: "ownt-" + k, label: t, on: k === OWN.tab, go: () => go_(k) })), "Owner panel"); old.innerHTML = ""; old.appendChild(n);
+  const n = T2.tabs([["players", "Players"], ["visits", "Visits"], ["activity", "Activity"], ["log", "Owner log"]].map(([k, t]) => ({ id: "ownt-" + k, label: t, on: k === OWN.tab, go: () => go_(k) })), "Owner panel"); old.innerHTML = ""; old.appendChild(n);
   if (OWN.tab === "log") return ownLog();
   if (OWN.tab === "activity") return ownActivity();
+  if (OWN.tab === "visits") return ownVisits();
   $("ownbody").innerHTML = '<form class="pe2-find" id="ownfind" autocomplete="off" role="search"><div class="pe2-s">' + T2.ic("Search", 18) + '<input class="t2-in" id="ownq" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player by account name, vault name or ID"></div>' +
     '<button class="t2-btn" type="submit">Find</button></form><div id="ownres" aria-live="polite"></div><div id="ownplayer"></div>';
   $("ownfind").onsubmit = e => { e.preventDefault(); clearTimeout(tq); ownFind($("ownq").value.trim(), true); };
@@ -16981,6 +16995,23 @@ async function ownOpenings(box, recent) {
     if (W.length > n) { const m = document.createElement("button"); m.type = "button"; m.className = "t2-btn pe2-more"; m.textContent = "Show more (" + fmt(W.length - n) + " left)"; m.onclick = () => { n += 30; draw(); }; L.appendChild(m); } };
   q.oninput = () => { n = 30; draw(); }; draw();
 }
+/* Ty, 23 December: who was on the site today and for how long (owner_visits, hot fix 7). Time counts while the site is open and visible; the days are New York days. */
+const ownDur = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return s < 60 ? "under 1 min" : h ? h + " h " + (m % 60) + " min" : m + " min"; };
+const ownClock = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+let OWN_VDAY = "";
+async function ownVisits(quiet) {
+  const box = $("ownbody"); if (!quiet) box.innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; const { data, error } = await sb.rpc("owner_visits", { p_day: OWN_VDAY || null }); if (OWN.tab !== "visits" || !box.isConnected) return;
+  if (error || !data || !data.ok) { if (quiet) return; box.innerHTML = '<p class="pe2-empty">' + (error && /owner_visits|schema cache|PGRST202/.test(error.message + error.code) ? "Run hot fix 7 in Supabase first, then this list starts." : ownErr(error, data)) + '</p><button type="button" class="t2-btn">Try again</button>'; box.lastChild.onclick = () => ownVisits(); return; }
+  const day = d => new Date(d + "T12:00:00"), days = Array.from({ length: 7 }, (_, i) => { const d = day(data.today); d.setDate(d.getDate() - i); return [d.toISOString().slice(0, 10), i ? i === 1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }) : "Today"]; });
+  const P = data.players, on = P.filter(p => p.online).length, was = $("ownvq") ? $("ownvq").value : "", foc = document.activeElement && document.activeElement.id === "ownvq";
+  box.innerHTML = '<section class="t2-panel"><div class="pe2-vh"><h2 class="t2-h2">On the site</h2><select class="t2-in" id="ownvd" aria-label="Day">' + days.map(d => '<option value="' + d[0] + '"' + (d[0] === data.day ? " selected" : "") + ">" + d[1] + "</option>").join("") + '</select></div><p class="pe2-hint"><b>' + fmt(P.length) + "</b> player" + (P.length === 1 ? "" : "s") + (data.day === data.today ? " \u00b7 <b>" + fmt(on) + "</b> here right now" : "") + ". Signed-in players only.</p>" +
+    '<div class="pe2-s pe2-osr"><input class="t2-in" id="ownvq" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player in this list"></div><div class="pe2-ows"></div></section>';
+  const L = box.querySelector(".pe2-ows"), q = $("ownvq"), draw = () => { const f = q.value.trim().toLowerCase(), W = P.filter(p => p.username.toLowerCase().includes(f));
+    L.innerHTML = W.length ? W.map(p => '<button type="button" class="pe2-vi" data-id="' + esc(p.id) + '"><span class="pe2-own-n"><b>' + esc(p.username) + (p.online ? ' <i class="pe2-on">online</i>' : "") + "</b><small>" + ownClock(p.first) + " to " + (p.online ? "now" : ownClock(p.last)) + " \u00b7 " + fmt(+p.visits) + (+p.visits === 1 ? " visit" : " visits") + "</small></span><strong>" + ownDur(+p.secs || 0) + "</strong></button>").join("") : '<p class="pe2-empty">' + (P.length ? "Nobody with that name." : data.day === data.today ? "Nobody yet today." : "Nobody that day, or it was before counting started.") + "</p>";
+    L.querySelectorAll(".pe2-vi").forEach(b => b.onclick = () => { const p = P.find(x => x.id === b.dataset.id); OWN.tab = "players"; history.replaceState({}, "", "?owner=1"); ownRender(); ownPick(p); }); };
+  q.value = was; q.oninput = draw; draw(); if (foc) q.focus({ preventScroll: true }); $("ownvd").onchange = e => { OWN_VDAY = e.target.value === data.today ? "" : e.target.value; ownVisits(); };
+}
+setInterval(() => { const b = $("ownbody"); if (!document.hidden && b && b.offsetWidth && OWN.tab === "visits" && !OWN_VDAY && $("ownvd") && document.activeElement !== $("ownvd")) ownVisits(true); }, 30000);
 const ownActivity = () => ownFeed("owner_activity", undefined, (data, sec) => {
   const n = x => esc(x || "?");
   { const s = document.createElement("section"), b = document.createElement("div"); s.className = "t2-panel"; s.innerHTML = '<h2 class="t2-h2">Vault openings</h2><p class="pe2-hint">Click a name to see what that player pulled.</p>'; s.appendChild(b); $("ownbody").appendChild(s); ownOpenings(b, data.pulls || []); }
@@ -20899,7 +20930,7 @@ function sellPaint() {
 const MHSORT = [["rar", "Rarity"], ["level", "Level"], ["power", "Power"], ["recent", "Newest"], ["ready", "Ready first"], ["name", "Name"]];
 const MHST = [["all", "Any status"], ["ready", "Ready to fight"], ["resting", "Resting"], ["upgrade", "Skill Points to spend"]];
 const heroActs = all => HE2.menu("Hero actions", (all ? [["Target", "Train heroes", () => siteGo("htrain")], ["ShoppingBag", "Browse all heroes", () => siteGo("hshop")]] : []).concat([["ChevronsUp", "Hero Trade Up", () => siteGo("herotu")], null, ["Tag", "Sell heroes", () => siteGo("sellheroes"), "danger"]], all ? [["CircleHelp", "How to get Tydraters", () => $("hwq").click()]] : []));
-function mhFights(u) { const r = mhRest(u); if (!TRAIN.s) return null; if (!r) return { t: ((TRAIN.s.max || 5)) + " fights left" }; if (!r.ready) return { rest: r.left, t: "Resting " + trainClock(r.left) }; const n = r.free || TRAIN.s.max || 5; return { t: n + " fight" + HE2.s(n) + " left" }; }
+function mhFights(u) { const r = mhRest(u); return TRAIN.s && r && !r.ready ? { rest: r.left, t: "Resting " + trainClock(r.left) } : { t: "" }; }                    // Ty, 23 December: no "5 fights left" on the cards; only a resting hero says so
 function mhPaintRest() { document.querySelectorAll("#hbody .he2-hero[data-uh]").forEach(c => { const u = myHero(+c.dataset.uh), e = c.querySelector(".he2-fl"), f = u && mhFights(u); if (!e || !f) return; if (e.textContent !== f.t) e.textContent = f.t; e.classList.toggle("rest", f.rest != null); }); }
 setInterval(() => { if (!document.hidden && document.querySelector("#heroes:not(.hidden) .he2-fl.rest")) mhPaintRest(); }, 1000);
 (function () { const _ts = trainSet; trainSet = function () { const r = _ts.apply(this, arguments); mhPaintRest(); return r; }; const _ht = heroTabs; heroTabs = function () { const r = _ht.apply(this, arguments), H = $("heroes"), m = HTAB === "mine"; H.classList.toggle("he2", m); let a = $("he2acts"); if (!a) { a = document.createElement("button"); a.type = "button"; a.id = "he2acts"; a.className = "t2-btn"; a.setAttribute("aria-haspopup", "dialog"); a.innerHTML = T2.ic("Ellipsis") + "<span>Actions</span>"; a.onclick = () => heroActs(T2.phone()); H.querySelector(".hero-top").appendChild(a); } a.hidden = !m || !ME; if (m) $("htitle").textContent = "My Heroes"; return r; }; })();
@@ -21083,7 +21114,7 @@ const BMODES = {
       "Leaving early counts as a loss and gives no XP. Standing still gives none either. Shields, jumps and attacks all count as playing"] },
   friendly: { t: "Tyde Battle", ic: "Users", d: "Challenge a player without a wager.", p: "Challenge another player for 30% more XP than AI Battle. Both heroes fight with equal stats.", pvp: "friendly",
     li: ["<b>Win 5 Tyde Battles and get a free vault</b>", "30% more XP than AI Battle, win or lose", "They have 60 seconds to accept", "Free vaults: up to 2 a day; up to 10 wins a day against the same player count",
-      "A win gets 15 more XP for every rarity above your hero. Rarer heroes earn more", "XP counts for 30 battles a day (10 against the same player)", "Quitting a started battle is a forfeit. If someone loses connection, they get 30 seconds to come back",
+      "A win gets 15 more XP for every rarity above your hero. Rarer heroes earn more", "Every battle you fight gives XP, with no daily limit", "Quitting a started battle is a forfeit. If someone loses connection, they get 30 seconds to come back",
       "Hold your shield up to 4 seconds; it refills in about 5.5 seconds. It only blocks hits from the front: a hit from behind does full damage", "Ultimates track you across the arena, even in midair. A front block cuts Ultimate damage by 30%", "Battles count towards your 5 fights before a rest",
       "Both heroes fight with the stats of the stronger one, so a Common can beat a Mythic: jump or step back to dodge normal attacks, and no single hit takes more than 22% of your health (45% for an Ultimate)"] },
   wager: { t: "Wager Battle", ic: "Coins", d: "Play for items, heroes or Tydraters.", p: "Fight another player with something on the line. The winner takes both wagers.", pvp: "wager",
@@ -21206,17 +21237,16 @@ function ar2Fill() {                                                            
   if (m.pvp && $("pvhero")) { $("pvhero").value = String(HTRAIN.uh || ""); ar2Fighter(); ar2Stakes(); pvpSyncFighter("pvmystake", HTRAIN.uh); if (AR2.want) { const w = AR2.want; AR2.want = ""; $("pvto").value = w; pickLoad(w); } pickPaint(); }
   if ($("ar2limits")) { ar2Limits(); bstatLoad().then(ar2Limits); }
 }
-// today's limits, from the server. They count the last 24 hours; the 30-a-day limit is for battles against players
+// today's free vaults, from the server. They count the last 24 hours. (Ty, 23 December: no limit on XP any more; the rest after 5 fights and the training skips set the pace)
 function ar2Limits() {
-  const box = $("ar2limits"), b = BSTAT, m = BMODES[BMODE]; if (!box || !b) return; const xl = Math.max(0, b.xp_battles_max - b.xp_battles), warn = [];
-  const rows = [ar2Row(m.pvp ? "Fights still worth XP today" : "Player fights still worth XP today", xl + " of " + b.xp_battles_max)];
-  if (!xl) warn.push("Player battles give no XP right now (" + b.xp_battles_max + " a day). They come back in <b>" + inTime(b.xp_free_at) + "</b>. AI Battle still gives XP.");
+  const box = $("ar2limits"), b = BSTAT, m = BMODES[BMODE]; if (!box || !b) return; const warn = [];
+  const rows = [];
   if (m.pvp === "friendly") { rows.push(ar2Row("Tyde wins toward another vault", b.friendly_wins + " of 5"), ar2Row("Tyde vaults earned today", b.friendly_vaults + " of " + b.friendly_vaults_max));
-    if (b.friendly_vaults >= b.friendly_vaults_max) warn.push("You've earned all " + b.friendly_vaults_max + " free vaults from Tyde Battle wins today." + (xl ? " Wins can still give XP." : "") + " The next one unlocks in <b>" + inTime(b.friendly_vaults_free_at) + "</b>."); }
+    if (b.friendly_vaults >= b.friendly_vaults_max) warn.push("You've earned all " + b.friendly_vaults_max + " free vaults from Tyde Battle wins today." + " Every battle still gives XP." + " The next one unlocks in <b>" + inTime(b.friendly_vaults_free_at) + "</b>."); }
   if (m.pvp === "wager") { rows.push(ar2Row("Wager vaults earned today", b.wager_vaults + " of " + b.wager_vaults_max));
     if (b.wager_vaults >= b.wager_vaults_max) warn.push("You've earned all " + b.wager_vaults_max + " free vaults from wagers today. The next one unlocks in <b>" + inTime(b.wager_vaults_free_at) + "</b>."); }
-  const t = rows.join("") + warn.map(w => '<p class="ar2-warn">' + w + "</p>").join(""); if (box.dataset.t !== t) { box.dataset.t = t; box.innerHTML = t; }
-  const d = $("ar2daily"); if (d) d.textContent = "Daily limits count the last 24 hours, so each one frees up 24 hours after it was used. Same player: " + b.wins_per_opponent + " wins and " + b.xp_per_opponent + " battles with XP a day.";
+  const t = rows.join("") + warn.map(w => '<p class="ar2-warn">' + w + "</p>").join(""); if (box.dataset.t !== t) { box.dataset.t = t; box.innerHTML = t; box.hidden = !t; }
+  const d = $("ar2daily"); if (d) d.textContent = "Daily limits count the last 24 hours, so each one frees up 24 hours after it was used. Same player: " + b.wins_per_opponent + " wins a day count toward a free vault.";
 }
 
 /* ---------- rests and skips ----------
@@ -22879,29 +22909,7 @@ const PQ = (() => {
     label(b);
     return b;
   }
-  // Keep the details, checkbox and sale as sibling controls. Preserve the card
-  // class, filter, sort metadata, artwork and the existing checkbox listeners.
-  const decorate = vselDecorate;
-  vselDecorate = function () {
-    const out = decorate.apply(this, arguments);
-    if (!own()) return out;
-    const rows = new Map(rowsOf(CUR).map(r => [r.n, r]));
-    $("grid").querySelectorAll("button.card").forEach(detail => {
-      const n = detail.dataset.n, r = rows.get(n);
-      if (!r) return;
-      const card = document.createElement("div");
-      card.className = detail.className + " p3-card";
-      Object.assign(card.dataset, detail.dataset);
-      detail.replaceWith(card);
-      const box = detail.querySelector(".isel");
-      if (box) card.appendChild(box);
-      detail.className = "p3-detail";
-      for (const k in detail.dataset) delete detail.dataset[k];
-      detail.onclick = () => { const fresh = row(n); if (fresh) openItem(fresh); };
-      card.append(detail, button(r));
-    });
-    return out;
-  };
+  // Ty, 23 December: no Sell Now under every item in My Vault. Open an item to sell it (below), or choose several with Sell items.
   const detail = openItem;
   openItem = function (r) {
     detail.apply(this, arguments);
@@ -26349,6 +26357,23 @@ function spTile(w, k, from, to) {
 function spRow(P) {                                                                           // the same in the panel after a battle
   const row = P && P.querySelector(".re2-skill"), b = row && row.querySelector(".spn"), S = ARENA && ARENA.re, sp = S && S.spent[S.spent.length - 1]; if (!b || !sp) return; row.style.setProperty("--spc", SP_COL[sp.k] || "#75f3c0"); row.classList.add("spgo"); spCount(b, +sp.from, +sp.to, 620); setTimeout(() => row.classList.remove("spgo"), 1350);
 }
+
+/* ---------- ready to ascend: a purple and gold badge over the hero (Ty, 23 December) ----------
+   On every card of your own heroes that reached level 25 and can go up a rarity (My Heroes, and the heroes in My Vault). A click opens the Ascend window itself, not the hero card. */
+function ascReady(u) { const h = u && HMAP[u.hero_id]; return h && ASC_NEXT[h.rarity] && u.level >= H_ASC ? ASC_NEXT[h.rarity] : ""; }
+function ascMarks() {
+  if (typeof MYH === "undefined" || typeof ASC_NEXT === "undefined") return;
+  document.querySelectorAll("#hbody .he2-hero[data-uh], #vheroes .vhcard[data-uh]").forEach(c => {
+    const u = ME ? myHero(+c.dataset.uh) : null, nx = u ? ascReady(u) : "", host = c.querySelector(".hart"); if (!host) return; let a = host.querySelector(":scope > .ascgo"); if (!nx) { if (a) a.remove(); return; }
+    if (!a) { a = document.createElement("span"); a.className = "ascgo"; a.innerHTML = "<i>" + T2.ic("ChevronsUp", 26) + "</i><b>Ascend</b>"; host.appendChild(a); }
+    if (a.dataset.n !== nx) { a.dataset.n = nx; a.title = "Ready to ascend to " + H_RLAB[nx]; c.setAttribute("aria-label", (c.getAttribute("aria-label") || HMAP[u.hero_id].name).replace(/, ready to ascend.*$/, "") + ", ready to ascend to " + H_RLAB[nx]); }
+  });
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest(".ascgo"); if (!a) return; const c = a.closest("[data-uh]"); if (!c) return;
+  e.preventDefault(); e.stopPropagation(); if (a.classList.contains("wait")) return; a.classList.add("wait"); Promise.resolve(openAscend(+c.dataset.uh)).catch(() => {}).then(() => a.classList.remove("wait"));
+}, true);
+(function () { const _p = p1Arrows; p1Arrows = function () { const r = _p.apply(this, arguments); try { ascMarks(); } catch (e) {} return r; }; })();      // painted together with the green Skill Points badge
 
 </script>
 </body>
