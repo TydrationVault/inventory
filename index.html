@@ -4139,9 +4139,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241631" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241631'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241631" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241631'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241631" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241631'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241632'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241632'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241632'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4156,9 +4156,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241631" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241631'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241631" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241631'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241631" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241631'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241632'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241632'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241632" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241632'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -7562,14 +7562,27 @@ const H3D = (() => {
   }
   const weapons = {};
   function loadWeapon(id) {
-    if (!weapons[id]) weapons[id] = fetch("weapons3d/" + encodeURIComponent(id) + ".glb").then(r => { if (!r.ok) throw new Error("no weapon for " + id); return r.arrayBuffer(); }).then(parseStatic)
-      .catch(e => { setTimeout(() => { delete weapons[id]; }, 30000); throw e; });
+    if (!weapons[id]) {
+      const url = "weapons3d/" + encodeURIComponent(id) + ".glb";
+      const read = async retry => {
+        const r = await fetch(url, retry ? {cache:"reload"} : {});
+        if (!r.ok) throw new Error("no weapon for " + id);
+        return parseStatic(await r.arrayBuffer());
+      };
+      // Both views share this request. A failed download can be retried on
+      // the next visit instead of leaving a rejected promise for 30 seconds.
+      const attempt = n => read(n > 0).catch(e => {
+        if (n === 2) { delete weapons[id]; throw e; }
+        return new Promise(done => setTimeout(done, 240 * (2 ** n))).then(() => attempt(n + 1));
+      });
+      weapons[id] = attempt(0);
+    }
     return weapons[id];
   }
   // put a weapon in a hero's hand. g = { hand: "right" | "left" | "both", len: size in hero heights, grip: 0 (bottom) .. 1 (top) where the hand holds it,
   //   tilt: which way the top of the weapon points (degrees: 0 = straight at the other hero, 90 = straight up), swing: how far it turns during an attack }
-  // The weapon rides on the hand bone's position but keeps its own steady angle (the moves weren't made with weapons, so following the wrist looks wrong),
-  // and it swings on its own during attacks and ultimates.
+  // Pose recipes set the target. Planted fighters and previews share a
+  // rigid, hand-local grip after the arm solver has finished.
   function attach(a, W, g) {
     const A = a.A, find = nm => A.names.findIndex(n => new RegExp(nm + "$", "i").test(n || ""));
     const hands = g.hand === "left" ? ["LeftHand"] : g.hand === "both" ? ["RightHand", "LeftHand"] : ["RightHand"], list = [];
@@ -7814,6 +7827,7 @@ const H3D = (() => {
     else { out[oo] = v[a] + (v[b] - v[a]) * f; out[oo + 1] = v[a + 1] + (v[b + 1] - v[a + 1]) * f; out[oo + 2] = v[a + 2] + (v[b + 2] - v[a + 2]) * f; }
   }
   function pose(a, clip, t) {
+    if (a.attach) for (const w of a.attach) w.mounted = false;
     const A = a.A; a.T.set(A.T); a.R.set(A.R); a.S.set(A.S);
     if (clip) for (const c of clip.ch) sample(c, t, c.path === 0 ? a.T : c.path === 1 ? a.R : a.S, c.node * (c.path === 1 ? 4 : 3));
     if (clip && clip.stand && A.clips.idle) {                  // 28.6: the standing pose stays alive: a share of the hero's own idle (breathing, sway, a slight battle-ready bend)
@@ -7881,6 +7895,8 @@ const H3D = (() => {
       for(let i=0;i<A.n;i++)a.world[i*16+13]+=lift;
       for(let j=0;j<A.joints.length;j++)a.sk[j*16+13]+=lift;
     }                                                                                         // hot fix 2: human limits, feet on the ground, knockout and the other own moves (p4_body.js)
+    if (a.plant && a.attach) bindTool(a);
+    if (a.plant && a.oh && H3D.fitSupport) H3D.fitSupport(a);
     if (a.show && a.show.w > 0) { const k = 1 - sm01(a.show.w); a.drift[0] *= k; a.drift[1] *= k; }                                     // 29.3: (in a preview the feet stand still and the hips move over them)
   }
   /* ---- 28.7: casting. The arm that casts is steered bone by bone (shoulder, elbow, wrist) through wind-up, release, follow-through and
@@ -7993,18 +8009,19 @@ const H3D = (() => {
            if (h.el && T) { const el = nrm3([h.el[2] * sx1, h.el[1], h.el[0]]); let W1 = T, u, f2, q; for (let i = 0; i < 5; i++) { [u, f2, fr.far] = reach(a, B, W1, el); q = axes(f2); W1 = T.map((v, n) => v - q[0][n] * fr.g[0] - q[1][n] * fr.g[1] - q[2][n] * fr.g[2]); } [u, f2] = reach(a, B, W1, el); aimBone(a, D[B.arm], B.arm, B.fore, u, w); aimBone(a, D[B.fore], B.fore, B.hand, f2, w); }
           const F = nrm3(wpos(a.world, B.hand).map((v, i) => v - wpos(a.world, B.fore)[i])), q = axes(F); fr.wb = Math.acos(Math.max(-1, Math.min(1, dot3(F, q[0])))); rollFore(a, fr, B, q[1], w); setHand(a, fr, q[0], q[1], w); return xp(a.world, fr.bone * 16, fr.gp); };
         if (p.stand) base = [A.h0[0] + p.stand[1] * (m.side < 0 ? 1 : -1) * U, A.minY + (p.stand[2] || 0) * U, A.h0[1] + p.stand[0] * U];                  // (it stands on the ground: the body sways, the weapon does not)
-        if (hm) { const g = hand(main, hm, base && off(hm).map((v, i) => v + base[i])); if (!base && g) base = g.map((v, i) => v - off(hm)[i]); if (m.grip0 == null) m.grip0 = m.grip; m.grip = m.grip0 + (hm.u - m.grip0) * w; m.ho = [hm.x || 0, hm.z || 0]; m.sh = a.hh[main]; }
+        if (hm) { const g = hand(main, hm, base && off(hm).map((v, i) => v + base[i])); if (!base && g) base = g.map((v, i) => v - off(hm)[i]); if (m.grip0 == null) m.grip0 = m.grip; m.grip = m.grip0 + (hm.u - m.grip0) * w; m.ho = [hm.x || 0, hm.z || 0]; m.sh = a.hh[main];
+          if (a.plant) { m.grip = m.grip0; m.sh = m.ho = null; } }
         const oth = main === "Left" ? "Right" : "Left", h2 = p.hold[oth]; if (h2 && base && !(a.attach || []).some(q => q !== m)) hand(oth, h2, off(h2).map((v, i) => v + base[i])); continue; }
       if (p.grip && !p.floor) { if (m.grip0 == null) m.grip0 = m.grip; m.grip = m.grip0 + (p.grip - m.grip0) * w; }
       if (p.floor && m.gp && m.sd[1] > .5) { if (m.grip0 == null) m.grip0 = m.grip; const y = (xp(a.world, m.bone * 16, m.gp)[1] - A.minY) * A.scale, u = Math.max(.1, Math.min(.92, (y - (p.off || .004)) / m.sd[1] / m.len)); m.grip = m.grip0 + (u - m.grip0) * w; } }
   }
   // start a preview. first: straight into it (the picture on the card shows exactly this pose); otherwise it eases over from whatever the hero is doing
-  function show(a, p, first) { const ease = !first && a.world[15]; a.bl = ease ? { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: .6 } : null; a.guard = false; a.gw = a.lw = 0; a.cast = null; a.clip = null; a.name = "show"; a.t = 0; a.tEnd = null; a.onEnd = null; a.loop = true; a.speed = 1; a.show = { w: first ? 1 : a.show ? a.show.w : 0, t: 0, k: 0, p }; showHands(a, p); if (first) for (const m of a.attach || []) { m.sgn = null; m.cq = null; } }
+  function show(a, p, first) { const ease = !first && a.world[15]; a.bl = ease ? { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: .6 } : null; a.guard = false; a.gw = a.lw = 0; a.cast = null; a.clip = null; a.name = "show"; a.t = 0; a.tEnd = null; a.onEnd = null; a.loop = true; a.speed = 1; a.show = { w: first ? 1 : a.show ? a.show.w : 0, t: 0, k: 0, p }; showHands(a, p); if (first) for (const m of a.attach || []) { if (!a.plant) m.sgn = null; m.cq = null; } }
   // the hands of a recipe: closed round what they hold, fists, loose, or left as they were made (claws)
   function showHands(a, p) {
     if (a.hk === p) return; const U = 1 / a.A.scale, H = {}; a.hk = p; if (p.hold || p.hand) for (const S of ["Right", "Left"]) { const side = S === "Right" ? 1 : -1, h = (p.hold || {})[S], e = (p.hand || {})[S]; if ((a.attach || []).some(m => m.h && m.side === side)) continue; const fix = (p.fix || {})[S] || {};
       if (h) H[S] = closeHand(a, side, Object.assign({ r: h.r * U }, fix)); else if (e != null) H[S] = closeHand(a, side, Object.assign(e === "raw" ? { raw: 1, bend: .3 } : { bend: e }, fix)); } a.hh = H;
-    for (const m of a.attach || []) if (!m.h) { if (m.W0 == null) m.W0 = m.W; m.W = p.thin ? thinned(a.A, m, p.thin) : m.W0; if (m.len0 == null) m.len0 = m.len; m.len = m.len0 * (p.size || 1); } }
+    for (const m of a.attach || []) if (!m.h && !a.plant) { if (m.W0 == null) m.W0 = m.W; m.W = p.thin ? thinned(a.A, m, p.thin) : m.W0; if (m.len0 == null) m.len0 = m.len; m.len = m.len0 * (p.size || 1); } }
   function showEnd(a) { a.show = null; a.hk = a.hh = null; for (const m of a.attach || []) { if (m.len0) m.len = m.len0; m.sh = m.ho = null; m.sd = null; if (m.W0) m.W = m.WF || m.W0; if (m.grip0 != null) m.grip = m.grip0; } }
   // where in the loop: t seconds since it began. The one gesture runs between 1.3 and 4.5 s of every ten: up, held, back
   function showAt(a, t) { const s = a.show; if (!s) return; s.t = t % SHOW_LOOP; const u = s.t - 1.3; s.k = !s.p.go || u < 0 || u > 3.2 ? 0 : u < 1 ? sm01(u) : u < 2 ? 1 : 1 - sm01((u - 2) / 1.2); }
@@ -8043,7 +8060,7 @@ const H3D = (() => {
   function stageAt(a, p) { const A = a.A, s = A.scale * a.size, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oy = -A.minY, oz = -(A.h0[1] + a.drift[1]);
     return { x: a.x + s * (cy * (p[0] + ox) + sy * (p[2] + oz)), y: a.y + s * (p[1] + oy), z: a.z + s * (-sy * (p[0] + ox) + cy * (p[2] + oz)) }; }
   function handAt(a, side) { const b = bones(a.A)[side < 0 ? "Right" : "Left"], i = b.tip >= 0 ? b.tip : b.hand; return i < 0 || !a.A.h0 ? null : stageAt(a, wpos(a.world, i)); }
-  const shape = a => a.openHand ? null : a.p4on && a.P4 || (a.show && a.P2) || (a.P3 && !(a.cast && !a.cast.strike) && !/^(ultimate|victory)$/.test(a.name) && a.P3) || a.P || null;                             // the hero's own mesh with the hands closed round the weapon: P2 while standing with a sword (hiltPrep), P in every move (gripPrep)
+  const shape = a => a.openHand ? null : a.p4on && a.P4 || (a.plant && a.attach && a.attach.length && a.P) || (a.show && a.P2) || (a.P3 && !(a.cast && !a.cast.strike) && !/^(ultimate|victory)$/.test(a.name) && a.P3) || a.P || null;                             // the hero's own mesh with the hands closed round the weapon: P2 while standing with a sword (hiltPrep), P in every move (gripPrep)
   function skinCPU(a) {
     const A = a.A, P = shape(a) || A.pos, Nn = P.handN || A.nrm, JI = A.jidx, W = A.wts, m = a.sk, nv = P.length / 3, oP = a.outP || (a.outP = new Float32Array(nv * 3)), oN = a.outN || (a.outN = new Float32Array(nv * 3)); a.skd = false;
     for (let v = 0; v < nv; v++) {
@@ -8106,7 +8123,7 @@ const H3D = (() => {
   function wristTurn(a) {
     const W = a.world, K0 = bones(a.A).desc;
     for (const w of a.attach || []) { if (!w.gp || w.gone || (a.show && (w.h || a.show.p.hold) && !a.show.fight)) continue;
-      const o = w.bone * 16, tl = wepTilt(a, w), d = a.show && w.sd ? w.sd : [0, Math.sin(tl), Math.cos(tl)]; let g = nrm3(xv(W, o, w.ga)); let c = dot3(g, d) * (w.sgn || 1); if (!w.sgn) { w.sgn = c < 0 ? -1 : 1; c = Math.abs(c); } else if (c < -.5) { w.sgn = -w.sgn; w.flips = (w.flips || 0) + 1; c = -c; }
+      const o = w.bone * 16, tl = wepTilt(a, w), d = a.show && w.sd ? w.sd : [0, Math.sin(tl), Math.cos(tl)]; let g = nrm3(xv(W, o, w.ga)); let c = dot3(g, d) * (w.sgn || 1); if (!w.sgn) { w.sgn = c < 0 ? -1 : 1; c = Math.abs(c); } else if (!a.plant && c < -.5) { w.sgn = -w.sgn; w.flips = (w.flips || 0) + 1; c = -c; }
       if (w.sgn < 0) { g = [-g[0], -g[1], -g[2]]; }
       const ang = Math.acos(Math.max(-1, Math.min(1, c))); w.off = ang; let ax = ang < 1e-3 ? [1, 0, 0] : nrm3(crs3(g, d)), t = Math.min(WRIST_MAX, ang); const H = [W[o + 12], W[o + 13], W[o + 14]];
       // (eased in the hand's own frame, so changing the grip is a quick turn of the wrist and never a snap)
@@ -8151,6 +8168,7 @@ const H3D = (() => {
     s.t = (s.t + dt) % SHOW_LOOP; s.w = Math.max(0, Math.min(1, s.w + dt / (on ? .26 : /^attack2?$/.test(a.name) ? -.034 : a.name === "walk" ? -.16 : -.09))); if (!on && s.w <= 0) showEnd(a); }
   function step(a, dt) {
     if (a.motion3) a.motion3.step(a, dt);
+    a.frameDt = dt; a.frameNo = (a.frameNo || 0) + 1;
     a.pdt = dt; if (a.fp && (!a.show || a.show.fight)) fightStance(a, dt);
     a.gw += ((a.guard ? 1 : 0) - a.gw) * (1 - Math.exp(-dt * (a.guard ? 18 : 13))); if (a.gw < .01 && !a.guard) a.gw = 0;          // 29.1: the guard goes up in about a tenth of a second
     if (a.guard && a.gdT != null && (a.gdT -= dt) <= 0) { a.guard = false; a.gdT = null; const f = a.gdF; a.gdF = null; if (f) f(); }            // (shown once on a hero's card: it comes down again)
@@ -8207,7 +8225,168 @@ const H3D = (() => {
   function modelM(a, M) { const A = a.A, s = A.scale * a.size, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oy = -A.minY, oz = -(A.h0[1] + a.drift[1]);
     M[0] = cy * s; M[1] = 0; M[2] = -sy * s; M[3] = 0; M[4] = 0; M[5] = s; M[6] = 0; M[7] = 0; M[8] = sy * s; M[9] = 0; M[10] = cy * s; M[11] = 0; M[12] = a.x + (cy * ox + sy * oz) * s; M[13] = a.y + oy * s; M[14] = a.z + (-sy * ox + cy * oz) * s; M[15] = 1; return M; }
   // where a weapon is right now: [the point in the fist, the way its top points, the way its flat side looks]
+  // The strike solver controls reach and contact. Its blade and wrist both have
+  // limits. Resolve the remaining rotation in the wrist ONCE, then mount the
+  // actual mesh in the closed hand, with no separate prop animation or delay.
+  // Keep the low end of a pole and the back of a blade clear of the knees.
+  // Work in model units and solve for the elbow again after raising a hand.
+  // The wrist orientation and both arm lengths survive the correction.
+  function carryClear(a, w, G) {
+    const A = a.A, id = A.id;
+    if (id === "barnacle-bud" || id === "mossback-marn" || id === "mara-mopwater") return;
+    const W = a.world, B = BODY, {dot,add,sub,nrm,qv,qto,qm,qc,mq,len,sm,clamp} = B;
+    const i = w.side < 0 ? 0 : 1, s = B.SIDE[i], ref = bones(A), arm = i ? ref.Right : ref.Left;
+    const H = G.H, at = j => wpos(W,G.ix[j]), grip = xp(W,w.bone*16,w.gp);
+    const hip = at(0), v = sub(grip,hip), d = nrm(xv(W,w.bone*16,w.socket.y));
+    const offset = w.grip*w.len, L = w.len - offset;
+    const height = v[1]/H, low = height - Math.max(d[1]*offset,-d[1]*L);
+    if (low > .24) return;
+    const near = sm((.24-low)/.17);
+    const forward = [0,0,1], side = [-w.side,0,0];
+    const clearance = w.W.shieldGrip ? .20 : .133;
+    let out = 0, up = 0, front = 0;
+    const r = w.W.shieldGrip ? .035 : .012;
+    const end = (grip[1]-A.minY)/H - height + low;
+    up = Math.max(0,r + .018 - end);
+    // Sample the leg from the hip to the ankle. Widen the capsule at
+    // the top to include the fabric of trousers and the belt.
+    for (const b of B.SIDE) {
+      const thigh = at(b.u), knee = at(b.l), ankle = at(b.ft);
+      for (let j=0;j<=8;j++) {
+        const p = j<=4 ? B.mix3(thigh,knee,j/4) : B.mix3(knee,ankle,(j-4)/4);
+        const delta = sub(grip,p), t = clamp(-dot(delta,d)/H,-offset,L);
+        const point = add(delta,d,t*H), gap = len(point)/H;
+        const danger = sm((clearance + .075 - gap)/.103);
+        if (danger <= 0) continue;
+        const by = point[1]/H;
+        const across = dot(v,side)/H;
+        const pass = sm((across-.04)/.14);
+        front = Math.max(front,danger*(.246 - v[2]/H)*(.95-.28*pass));
+        up = Math.max(up,danger*Math.max(.159-height,.157-by));
+        out = Math.max(out,danger*(.282-across)*pass);
+      }
+    }
+    if (id === "captain-bracknell") {
+      // The wheel is a disk. Keep the whole rim out past the boot.
+      const pass = sm((v[2]/H - .14)/.18);
+      out = Math.max(out, (.34 - dot(v,side)/H)*(1-pass));
+      front = Math.max(front, (.24 - v[2]/H)*pass);
+      up = Math.max(up, .212-height);
+    }
+    const shift = add(add([0,up,0],forward,front),side,out).map(x=>x*H*near);
+    if (len(shift)<1e-5*H) return;
+    const shoulder=at(s.a), elbow=at(s.f), wrist=at(s.h), target=add(wrist,shift,1);
+    const hint=qv(qto(nrm(sub(wrist,shoulder)), nrm(sub(target,shoulder))),sub(elbow,shoulder));
+    const [u,f]=reach(a,arm,target,hint), q=mq(W,w.bone*16);
+    aimBone(a,ref.desc[arm.arm],arm.arm,arm.fore,u,1);
+    aimBone(a,ref.desc[arm.fore],arm.fore,arm.hand,f,1);
+    const undo=qm(q,qc(mq(W,w.bone*16))), theta=B.qang(undo);
+    if (theta>1e-6) turnAt(a,ref.desc[arm.hand],at(s.h),nrm(undo.slice(0,3)).map(x=>undo[3]<0?-x:x),theta);
+    for (const n of ref.desc[arm.arm]) {
+      const j=A.joints.indexOf(n);
+      if(j>=0) mul(a.sk,j*16,W,n*16,A.ibm,j*16);
+    }
+  }
+
+  // Normals in closed-hand bone space, sampled once in the display stance.
+  // Each hand uses the same orientation on both sides of a match and on the card.
+  const TOOL_FACE = {
+    "amphitrite-empress-of-pearls": {"1": [-0.09777, -0.98684, 0.12877]},
+    "avarra-heart-of-the-caldera": {"1": [-0.22737, -0.96993, 0.08684]},
+    "barnacle-bud": {"1": [0.02509, -0.98403, 0.17624]},
+    "bosun-winston": {"1": [0.83039, 0.14526, -0.53791]},
+    "captain-bracknell": {"1": [0.27836, -0.76772, 0.57717]},
+    "captain-winston": {"1": [0.91568, -0.22692, 0.33172], "-1": [0.6387, 0.16068, -0.75249]},
+    "coralie-drift": {"1": [-0.76808, -0.62657, -0.13214], "-1": [-0.23168, 0.9593, -0.16147]},
+    "dame-nacre": {"-1": [-0.1202, 0.97864, -0.16677]},
+    "gravespar": {"1": [-0.46666, -0.88443, 0.00207]},
+    "halden-spout": {"1": [-0.52988, -0.84746, -0.03225]},
+    "hester-hull": {"1": [-0.29582, -0.94457, 0.14239]},
+    "kessa-gravewake": {"1": [0.05702, -0.93562, 0.34836]},
+    "maela-moontide": {"1": [-0.18015, -0.97562, 0.12537]},
+    "mara-mopwater": {"1": [0.06193, 0.97954, -0.19149]},
+    "mossback-marn": {"-1": [-0.46054, 0.88666, 0.04168]},
+    "nellie-knots": {"1": [-0.2623, -0.96422, 0.03858]},
+    "oceanus-the-world-current": {"1": [-0.28117, -0.95688, 0.07301]},
+    "orival-nightwing": {"1": [-0.17538, -0.98222, -0.06699]},
+    "poseidon-king-of-the-seven-seas": {"1": [0.54555, -0.53476, 0.6453]},
+    "poseidon-sovereign-of-the-endless-sea": {"1": [0.12723, -0.94771, 0.29268]},
+    "poseidon-warden-of-the-reef": {"1": [0.63902, -0.51508, 0.57126]},
+    "raska-frostfin": {"1": [0.29657, -0.74176, 0.60154]},
+    "riff-razorbill": {"1": [-0.41483, -0.90896, -0.04141]},
+    "sabine-sounding": {"1": [0.08014, 0.98408, -0.15866]},
+    "serrin-skiff": {"1": [0.91455, 0.02752, 0.40355]},
+    "silka-inkveil": {"1": [-0.38903, -0.90782, -0.15656], "-1": [-0.22857, 0.97165, -0.0605]},
+    "skillet-sid": {"1": [-0.55907, 0.77619, -0.29149]},
+    "solvyr-the-sunbreaker": {"1": [-0.10541, -0.99391, -0.03221]},
+    "tilda-fuse": {"1": [0.23332, -0.84971, 0.47282]},
+    "triton-herald-of-the-deep": {"1": [-0.28756, -0.95762, 0.01651]},
+    "velra-volt": {"1": [-0.27681, -0.96086, 0.01099]},
+    "vero-kelp": {"1": [0.27891, -0.71326, 0.64302]},
+    "vesper-bell": {"1": [0.07183, -0.99722, -0.01962]},
+    "vorruk-blackvent": {"1": [-0.42417, -0.8983, -0.11461]},
+    "winston-admiral-of-the-dawn": {"1": [0.23459, -0.17981, 0.95532], "-1": [0.26464, 0.00936, -0.9643]},
+    "winston-god-of-the-four-winds": {"1": [0.3534, -0.0659, 0.93315], "-1": [0.39246, 0.04642, -0.91859]},
+    "winston-the-storm-gull": {"1": [0.39432, -0.00044, 0.91897], "-1": [0.2792, 0.05634, -0.95858]},
+    "winston": {"1": [-0.82455, -0.05443, -0.56317]}
+  };
+
+  function bindTool(a) {
+    const A = a.A, G = A.rig;
+    if (!G || a.openHand || a.name === "ko") return;
+    const B = BODY, W = a.world, M = modelM(a, new Float32Array(16));
+    for (const w of a.attach) {
+      if (!w.gp || !w.ga || w.gone || w.fall) continue;
+      const o = w.bone * 16, i = w.side < 0 ? 0 : 1, s = B.SIDE[i];
+      const old = B.mq(W, o), [, d, z] = place(a, w, M);
+      const c = Math.cos(a.yaw), sn = Math.sin(a.yaw);
+      const local = v => [c*v[0] - sn*v[2], v[1], sn*v[0] + c*v[2]];
+      const shaft = local(d), normal = local(z);
+      if (!w.socket) {
+        // Calibrate in bone space, separately for each hand and each actor.
+        const polarity = w.polarity || (dot3(xv(W, o, w.ga), shaft) < 0 ? -1 : 1);
+        const y = nrm3(w.ga).map(n => n * polarity);
+        const n = TOOL_FACE[A.id]?.[w.side] || B.qv(B.qc(old), normal);
+        const x = nrm3(crs3(y, n));
+        w.socket = { y, z:nrm3(crs3(x, y)) };
+      }
+      const mount = w.socket;
+      // Preserve the driven axis. Carry blade roll into the palm, allowing
+      // the tool to roll WITH the wrist when the wrist reaches its limit.
+      const carry = B.qm(B.qto(B.qv(old, mount.y), shaft), old);
+      const aim = B.qf(mount.y, mount.z, shaft, normal);
+      const diff = B.qang(B.qm(aim,B.qc(carry)));
+      const limit = (w.W.shieldGrip ? 75 : 45) * B.D2R;
+      let hand = diff > limit ? B.qs(carry,aim,limit/diff) : aim;
+      if (mount.prev) {
+        const q = B.qm(B.qto(B.qv(mount.prev,mount.y),shaft), mount.prev);
+        const turn = B.qang(B.qm(hand,B.qc(q)));
+        const step = (a.cast && a.cast.strike ? 1100 : 690) * B.D2R * a.frameDt;
+        if (turn > step) hand = B.qs(q,hand,step/turn);
+      }
+      mount.prev = hand;
+      const delta = B.qm(hand,B.qc(old)), radians = B.qang(delta);
+      if (radians > 1e-6) {
+        const axis = nrm3(delta.slice(0,3)).map(x => delta[3] < 0 ? -x : x);
+        const nodes = bones(A).desc[w.bone];
+        turnAt(a,nodes,wpos(W,w.bone),axis,radians);
+        for (const n of nodes) {
+          const j = A.joints.indexOf(n);
+          if (j >= 0) mul(a.sk, j*16, W, n*16, A.ibm, j*16);
+        }
+      }
+      w.mounted = true;
+      carryClear(a,w,G);
+    }
+  }
+
   function place(a, w, M) {
+    if (w.mounted && !w.gone && !w.fall && !a.openHand && a.name !== "ko") {
+      const world = a.world, o = w.bone * 16;
+      const dir = v => nrm3(xv(M, 0, xv(world, o, v)));
+      const y = dir(w.socket.y), x = nrm3(crs3(y,dir(w.socket.z)));
+      return [xp(M, 0, xp(world,o,w.gp)),y,crs3(x,y)];
+    }
     if (w.put) return w.put(a, w, M);                                              // hot fix 2: a weapon that has left the hand (knocked out)
     // where the hand is in the world
     const bw = a.world, o = w.bone * 16, hx = bw[o + 12], hy = bw[o + 13], hz = bw[o + 14];
@@ -10564,7 +10743,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241631";
+const HERO_PIC_V = "202612241632";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -11158,7 +11337,13 @@ function openFight(d, before, u) {
   // the 3D heroes (if anything is missing, the pictures stay)
   let ready3d; run.ready3d = new Promise(r => { ready3d = r; });
   if (!H3D.ok()) ready3d();
-  if (H3D.ok()) Promise.all([H3D.load(d.me.hero), H3D.load(d.opp.hero)]).then(([a, b]) => {
+  // Prepare both tools in parallel with the fighters. A failed asset
+  // leaves the existing portraits in place. The match clock is unchanged.
+  const kit = hero => {
+    const g = WEAPON_GRIP[hero];
+    return g ? H3D.loadWeapon(g.file || hero) : null;
+  };
+  if (H3D.ok()) Promise.all([H3D.load(d.me.hero), H3D.load(d.opp.hero), kit(d.me.hero), kit(d.opp.hero)]).then(([a, b]) => {
     if (run.stop || ARENA !== run) return;
     const cam = run.cam = { spanW: 3.2, spanH: 1.95, pitch: 0.1, fov: 28, target: [0, 0.8, 0] };
     const v = H3D.view($("a3d"), cam); if (!v) return;
@@ -14752,7 +14937,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241631";
+const TYD_BUILD = "202612241632";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -22001,7 +22186,7 @@ const SHOW_LINES = {
   "nellie-knots": {"low": 0, "twist": 0.04, "tilt": 0.055, "hip": 0.024, "side": -0.05, "cock": -0.06, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Left": 0.45}, "Right": [[0.17, -0.89, 0.48], [0.79, 0.32, 0.44]], "Left": [[-0.429, -0.36, 0.829], [0.593, -0.528, -0.608], [0.507, 0.676, -0.534], null, [0.647, -0.708, -0.283]], "go": {"twist": 0.1, "nod": 0.04, "wep": {"Right": [[0.1, 0.99, 0.17], [-0.21, 0, 0.98]]}}, "wep": {"Right": [[0.05, 0.98, 0.24], [-0.3, 0.01, 0.95]]}, "hold": {"Right": {"u": 0.22, "x": 0, "z": 0, "r": 0.012}}},
   "flipfin-flo": {"yaw": 0.12, "low": 0.05, "lean": 0.04, "twist": 0.14, "tilt": 0.02, "hip": 0.01, "side": -0.03, "feet": {"Right": [0.11, 0.02, 0.35], "Left": [-0.1, 0.02, 0.75]}, "hand": {"Right": 0.4, "Left": 0.4}, "Right": [[0.451, -0.35, 0.821], [0.631, 0.305, 0.713], [0.404, 0.101, -0.909], null, [0.755, -0.05, 0.654]], "Left": [[-0.497, -0.348, 0.795], [-0.1, 0.35, 0.931], [0.97, 0.108, 0.216], null, [0.101, 0.101, 0.99]], "go": {"twist": 0.2, "nod": 0.04, "Right": [[0.451, -0.35, 0.821], [0.632, 0.404, 0.662], [0.404, 0.101, -0.909], null, [0.755, -0.05, 0.654]], "Left": [[-0.497, -0.348, 0.795], [-0.048, 0.458, 0.888], [0.97, 0.108, 0.216], null, [0.101, 0.101, 0.99]]}},
   "pudge-puff": {"low": 0.018, "lean": 0.07, "hip": 0.012, "side": -0.06, "feet": {"Left": [0.02, 0.035, 0.42], "Right": [-0.015, 0.035, 0.46]}, "hand": {"Right": "raw", "Left": "raw"}, "Right": [[0.25, 0.12, 0.961], [0.35, 0.72, 0.6], [-0.408, 0.408, -0.816], null], "Left": [[-0.252, -0.684, 0.684], [-0.051, -0.861, 0.506], [0.976, 0.098, 0.195], null], "go": {"twist": 0.06, "nod": 0.04, "Right": [[0.25, 0.12, 0.961], [0.359, 0.763, 0.538], [-0.408, 0.408, -0.816], null], "Left": [[-0.252, -0.684, 0.684], [-0.001, -0.822, 0.569], [0.976, 0.098, 0.195], null]}},
-  "barnacle-bud": {"low": 0.006, "lean": 0.1, "nod": -0.1, "feet": {"Left": [0, -0.012, 0.28], "Right": [0.01, -0.012, 0.34]}, "wep": {"Right": [[-0.05, 1, 0], [0, 0, 1]]}, "stand": [0.3, 0], "size": 1.12, "hand": {}, "hold": {"Right": {"u": 0.8804, "x": 0.0556, "z": -0.0013, "r": 0.0131, "ax": [0.375, -0.927, 0], "flip": 1, "el": [-0.4, -0.2, 1]}, "Left": {"u": 0.8804, "x": -0.0552, "z": -0.0008, "r": 0.0126, "ax": [0.375, 0.927, 0], "el": [-0.4, -0.2, 1]}}, "go": {"twist": 0.06, "nod": 0.04}},
+  "barnacle-bud": {"low": 0.006, "lean": 0.1, "nod": -0.1, "feet": {"Left": [0, -0.012, 0.28], "Right": [0.01, -0.012, 0.34]}, "wep": {"Right": [[-0.05, 1, 0], [0, 0, 1]]}, "stand": [0.29, 0, 0.145], "size": 1.12, "hand": {}, "hold": {"Right": {"u": 0.49, "r": 0.022, "flip": 1, "el": [-0.4, -0.2, 1]}, "Left": {"u": 0.77, "r": 0.019, "el": [-0.4, -0.2, 1]}}, "go": {"twist": 0.06, "nod": 0.04}},
   "mara-mopwater": {"low": 0, "twist": 0.05, "tilt": -0.055, "hip": -0.024, "side": 0.05, "cock": 0.06, "feet": {"Right": [-0.01, -0.03, 0.2], "Left": [0.05, 0, 0.5]}, "wep": {"Right": [[0.66, -0.68, -0.3], [0, 0.2, 1]]}, "thin": [0.5, 0.82, 0.86], "hand": {"Left": 0.45}, "hold": {"Right": {"u": 0.66, "x": 0.0017, "z": -0.0011, "r": 0.0108, "flip": 1}}, "Right": [[0.136, -0.912, 0.388], [0.626, 0.751, 0.209]], "Left": [[-0.406, -0.464, 0.787], [0.528, -0.57, -0.63], [0.588, 0.784, -0.201], null, [0.761, -0.62, -0.192]], "go": {"twist": 0.11, "nod": 0.04}},
   "wobble-wally": {"low": 0.006, "lean": -0.03, "tilt": 0.055, "hip": 0.024, "side": -0.05, "cock": 0.08, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "hand": {"Right": 4.48, "Left": 4.47}, "Right": [[0.24, -0.8, 0.49], [0.81, 0.55, -0.25], [-0.42, 0.86, -0.18], null, [0.81, 0.55, -0.25]], "Left": [[0.26, -0.8, 0.49], [0.85, 0.52, -0.32], [-0.38, 0.9, -0.12], null, [0.85, 0.52, -0.32]], "go": {"twist": 0.08, "nod": 0.035, "Right": [[0.3, -0.77, 0.43], [0.79, 0.64, -0.28], [-0.58, 0.83, -0.17], null, [0.79, 0.64, -0.28]]}},
   "skillet-sid": {"low": 0, "lean": -0.04, "twist": 0.08, "tilt": 0.055, "hip": 0.024, "side": -0.05, "feet": {"Left": [-0.01, -0.03, 0.2], "Right": [0.05, 0, 0.5]}, "wep": {"Right": [[-0.301, -0.201, -0.932], [0.597, -0.802, -0.02]]}, "hand": {"Left": 0.3}, "hold": {"Right": {"u": 0.8, "x": 0.0001, "z": 0.0062, "r": 0.0148, "flip": 1}}, "Right": [[0.292, -0.897, 0.331], [0.555, 0.323, 0.767]], "Left": [[-0.396, -0.346, 0.851], [0.686, -0.611, -0.395], [0.549, 0.732, -0.404], null, [0.56, -0.681, -0.473]], "go": {"twist": 0.14, "nod": 0.04}},
@@ -22104,11 +22289,6 @@ function showCam(f, W, H, k, low) {
   const C = STILL_CAM, fh = f.h / k, gy = Math.min(f.gy, H - 2.5 - ((low || 980) / 1000 - C.ground) * fh), cy = gy - (C.ground - .5) * fh, u = C.spanH * 1.04 / fh, t = Math.tan(C.fov * Math.PI / 360);
   return { spanW: .001, spanH: C.spanH * H / fh, fov: 2 * Math.atan(t * H / fh) * 180 / Math.PI, pitch: C.pitch, target: [-(f.gx - W / 2) * u, C.y + (cy - H / 2) * u, 0] };
 }
-function showFrame(el) {                                                       // where the picture stands inside its box, in the canvas's own pixels
-  const W = el.clientWidth, H = el.clientHeight, C = STILL_CAM, im = el.querySelector("img"), R = el.getBoundingClientRect(), s = R.width ? el.offsetWidth / R.width : 1; let x = 0, y = 0, w = W, h = H, px = .5, py = 1;
-  if (im && im.offsetWidth) { const I = im.getBoundingClientRect(), op = getComputedStyle(im).objectPosition.split(" ").map(v => /%$/.test(v) ? parseFloat(v) / 100 : NaN); x = (I.left - R.left) * s - el.clientLeft; y = (I.top - R.top) * s - el.clientTop; w = I.width * s; h = I.height * s; if (op[0] >= 0) px = op[0]; if (op[1] >= 0) py = op[1]; }
-  const fw = Math.min(w, h * C.w / C.h), fh = fw * C.h / C.w; return { W, H, h: fh, w: fw, gx: x + (w - fw) * px + fw / 2, gy: y + (h - fh) * py + fh * C.ground };
-}
 function showFit(f, e) {                                                       // how much smaller than the picture it has to be so that nothing leaves the box
   if (!e) return 1.25; const m = Math.max(3, f.W * .03), g = STILL_CAM.ground, q = v => v / 1000;
   return Math.max(1, (.5 - q(e[0])) * f.w / Math.max(8, f.gx - m), (q(e[2]) - .5) * f.w / Math.max(8, f.W - f.gx - m), (q(e[3]) - q(e[1])) * f.h / Math.max(8, f.H - 2.5 - m), (g - q(e[1])) * f.h / Math.max(8, f.gy - m));
@@ -22116,38 +22296,103 @@ function showFit(f, e) {                                                       /
 // the card's own picture is made the same way: normal size, or as much smaller as its raised weapon needs (used by the picture maker too)
 const STILL_BOX = { W: 640, H: 600, w: 640, h: 600, gx: 320, gy: 600 * .956 };
 const stillK = id => SHOW_EXT[id] ? showFit(STILL_BOX, SHOW_EXT[id]) : 1;
-// the same for this very moment (while a tapped move runs, or while a hero eases over from the pose of its picture), looked at through the camera itself: whatever the move does,
-// the picture gives way until body and weapon are inside the box. -> [how much smaller, how low the lowest point is]
-const SHOW_PTS = [];
-function showGuard(a, f, k, low) {
-  let n = 0; H3D.points(a, (x, y, z) => { SHOW_PTS[n++] = x; SHOW_PTS[n++] = y; SHOW_PTS[n++] = z; }); const W = f.W, H = f.H, m = 3.5;
-  for (let r = 0; r < 9; r++) { const c = showCam(f, W, H, k, low), T = Math.tan(c.fov * Math.PI / 360), D = c.spanH / 2 / T * 1.04, sp = Math.sin(c.pitch), cp = Math.cos(c.pitch), tx = c.target[0], ty = c.target[1]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (let i = 0; i < n; i += 3) { const dy = SHOW_PTS[i + 1] - ty, z = SHOW_PTS[i + 2], q = H / 2 / (T * (D - sp * dy - cp * z)), X = W / 2 + (SHOW_PTS[i] - tx) * q, Y = H / 2 - (cp * dy - sp * z) * q; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
-    const over = y1 - (H - m); if (over > 0) { low += over / (f.h / k) * 1000; y0 -= over; } const g = Math.max(1, (f.gx - x0) / Math.max(8, f.gx - m), (x1 - f.gx) / Math.max(8, W - f.gx - m), (Math.max(y1 - Math.max(0, over), H * .8) - y0) / Math.max(8, Math.max(y1 - Math.max(0, over), H * .8) - m));
-    if (g > 1) k *= g; else if (!(over > 0)) break; }
-  return [k, low];
-}
-// Ty, 23 December: a hero keeps his size while he does a move. The picture may use the whole card for it (pads), the view follows his body so that it stays inside,
-// and a weapon that swings further than the card simply passes behind the card's edge.
+// Union of the rendered body and weapon in the original portrait camera. The first
+// rectangle covers idle and Ultimate on a card. The second includes every tap move.
+// [left,top,right,bottom] in thousandths of the 640 x 600 portrait.
+const SHOW_BOUNDS = {
+  "winston": [-30, -157, 976, 998, -30, -235, 1219, 1000],
+  "bruce": [193, 39, 1065, 1018, 184, 39, 1308, 1074],
+  "pailback-percy": [166, 40, 1083, 998, -47, 40, 1347, 1063],
+  "nellie-knots": [174, 25, 913, 1023, 125, -215, 1178, 1025],
+  "flipfin-flo": [271, 86, 902, 1036, 239, 41, 1140, 1068],
+  "pudge-puff": [68, 138, 936, 1016, -2, 104, 1316, 1070],
+  "barnacle-bud": [90, -150, 1031, 969, 43, -251, 1260, 993],
+  "mara-mopwater": [-60, -234, 1252, 995, -164, -234, 1558, 1052],
+  "wobble-wally": [-2, 117, 1113, 1000, -37, -17, 1426, 1061],
+  "skillet-sid": [-3, -105, 1158, 1026, -83, -105, 1232, 1026],
+  "bosun-winston": [178, -168, 1241, 1020, 48, -282, 1423, 1041],
+  "quartermaster-bruce": [190, 38, 924, 1033, 190, 38, 1279, 1064],
+  "mossback-marn": [237, 25, 1164, 1026, 203, -257, 1282, 1064],
+  "serrin-skiff": [200, -11, 1416, 1023, 200, -404, 1416, 1028],
+  "coralie-drift": [228, -20, 1063, 1013, 200, -114, 1306, 1122],
+  "rivet-rocco": [174, -115, 1130, 1024, 157, -115, 1343, 1067],
+  "hester-hull": [136, -100, 923, 1000, 36, -144, 1146, 1000],
+  "vero-kelp": [-429, -546, 1518, 1006, -429, -649, 1559, 1080],
+  "crackle-kip": [263, 40, 1050, 1011, 244, 40, 1239, 1070],
+  "tilda-fuse": [349, 28, 961, 998, 169, -97, 1260, 1005],
+  "captain-winston": [290, -178, 1236, 1013, 112, -354, 1630, 1103],
+  "ironjaw-bruce": [161, -8, 881, 1043, 38, -64, 1224, 1073],
+  "poseidon-warden-of-the-reef": [158, -568, 1463, 1014, 93, -576, 1463, 1014],
+  "dame-nacre": [287, -27, 1119, 1072, 271, -184, 1194, 1104],
+  "halden-spout": [-7, -184, 1200, 1135, -49, -370, 1200, 1135],
+  "sabine-sounding": [-59, -375, 1505, 1033, -119, -375, 1505, 1033],
+  "velra-volt": [130, 27, 882, 1019, 130, -8, 1100, 1019],
+  "raska-frostfin": [72, -457, 1427, 1018, -83, -537, 1527, 1049],
+  "captain-bracknell": [52, -334, 1329, 999, -155, -334, 1329, 1015],
+  "riff-razorbill": [63, -35, 1001, 1019, -42, -397, 1324, 1040],
+  "winston-the-storm-gull": [-8, -102, 1225, 996, -8, -284, 1231, 1028],
+  "bruce-the-trenchbreaker": [175, -37, 1165, 1044, 175, -105, 1419, 1063],
+  "gravespar": [28, -100, 953, 1009, -22, -136, 1213, 1009],
+  "maela-moontide": [72, -80, 958, 1032, -12, -199, 1219, 1032],
+  "vorruk-blackvent": [-103, -254, 1251, 1022, -103, -415, 1278, 1022],
+  "silka-inkveil": [68, 114, 973, 1014, 68, -145, 1157, 1036],
+  "rimeclasp": [168, -6, 1030, 1040, 75, -88, 1164, 1056],
+  "kessa-gravewake": [121, -15, 988, 1074, 121, -226, 1151, 1074],
+  "orival-nightwing": [-124, -259, 1015, 994, -124, -437, 1196, 1002],
+  "vesper-bell": [250, -78, 901, 1006, 88, -78, 1079, 1006],
+  "winston-admiral-of-the-dawn": [70, -33, 1146, 1050, 31, -190, 1537, 1054],
+  "bruce-the-gilded-maw": [186, 27, 1073, 1036, 103, 27, 1350, 1133],
+  "poseidon-king-of-the-seven-seas": [97, -536, 1528, 1053, 62, -646, 1528, 1053],
+  "triton-herald-of-the-deep": [45, -472, 1607, 1054, 12, -623, 1683, 1054],
+  "amphitrite-empress-of-pearls": [289, -122, 1003, 1006, 31, -200, 1149, 1006],
+  "oceanus-the-world-current": [1, -129, 1110, 1029, 1, -313, 1218, 1029],
+  "kraken-the-fleetbreaker": [-55, 32, 1131, 1005, -55, -72, 1388, 1068],
+  "leviathan-the-living-horizon": [168, 61, 1012, 1020, 93, 10, 1281, 1071],
+  "solvyr-the-sunbreaker": [-14, -162, 1014, 1034, -113, -286, 1304, 1034],
+  "avarra-heart-of-the-caldera": [49, -47, 1046, 1011, 49, -197, 1193, 1011],
+  "winston-god-of-the-four-winds": [18, -26, 1191, 1039, -48, -26, 1288, 1065],
+  "bruce-god-of-the-abyss": [155, -27, 1020, 998, 153, -31, 1290, 1064],
+  "poseidon-sovereign-of-the-endless-sea": [137, -510, 1507, 999, -35, -541, 1507, 1113]
+};
 function showPads(el) {
-  const c = el.closest(".hcard, .as2-card, .vhcard"), a = el.getBoundingClientRect(), s = a.width ? el.offsetWidth / a.width : 1, W = el.clientWidth, H = el.clientHeight;
+  const c = el.closest(".hcard, .as2-card, .vhcard"), W = el.clientWidth, H = el.clientHeight;
   if (!c) return { l: Math.round(W * .1), r: Math.round(W * .1), t: Math.round(H * .06), b: 6 };
-  const b = c.getBoundingClientRect(), q = (v, m) => Math.round(Math.max(0, Math.min(m, v * s))); return { l: q(a.left - b.left, W * .3), r: q(b.right - a.right, W * .3), t: q(a.top - b.top - 24, H * .3), b: 8 };                       // (the line with level and rating stays free)
+  const a = el.getBoundingClientRect(), s = a.width ? el.offsetWidth / a.width : 1;
+  const b = c.getBoundingClientRect(), q = (v, m) => Math.round(Math.max(0, Math.min(m, v * s)));
+  return { l: q(a.left - b.left, W * .3), r: q(b.right - a.right, W * .3), t: q(a.top - b.top - 24, H * .3), b: 8 };
 }
-function showCamMove(f, k, low, p, x, y) {                                     // showCam for the larger canvas, moved by x, y pixels
-  const C = STILL_CAM, fh = f.h / k, gy = Math.min(f.gy, f.H - 2.5 - ((low || 980) / 1000 - C.ground) * fh), cy = gy - (C.ground - .5) * fh, u = C.spanH * 1.04 / fh, t = Math.tan(C.fov * Math.PI / 360), W = f.W + p.l + p.r, H = f.H + p.t + p.b;
-  return { spanW: .001, spanH: C.spanH * H / fh, fov: 2 * Math.atan(t * H / fh) * 180 / Math.PI, pitch: C.pitch, target: [-(f.gx + p.l + x - W / 2) * u, C.y + (cy + p.t + y - H / 2) * u, 0] };
-}
-const SHOW_MAX = 1.12;                                                         // only a body that really doesn't fit (arms and legs stretched) may get this much smaller
-function showFollow(a, f, k0, low, p) {                                        // where the view has to go so that the body (not the weapon) is inside: [size, x, y]
-  let n = 0, k = k0, x = 0, y = 0; const body = Math.ceil(a.A.pos.length / 12) * 3, W = f.W + p.l + p.r, H = f.H + p.t + p.b, m = 4; H3D.points(a, (X, Y, Z) => { SHOW_PTS[n++] = X; SHOW_PTS[n++] = Y; SHOW_PTS[n++] = Z; });
-  for (let r = 0; r < 3; r++) { const c = showCamMove(f, k, low, p, 0, 0), T = Math.tan(c.fov * Math.PI / 360), D = c.spanH / 2 / T * 1.04, sp = Math.sin(c.pitch), cp = Math.cos(c.pitch), tx = c.target[0], ty = c.target[1]; const B = [1e9, -1e9, 1e9, -1e9], A = [1e9, -1e9, 1e9, -1e9];
-    for (let i = 0; i < n; i += 3) { const dy = SHOW_PTS[i + 1] - ty, z = SHOW_PTS[i + 2], q = H / 2 / (T * (D - sp * dy - cp * z)), X = W / 2 + (SHOW_PTS[i] - tx) * q, Y = H / 2 - (cp * dy - sp * z) * q; for (const E of i < body ? [A, B] : [A]) { if (X < E[0]) E[0] = X; if (X > E[1]) E[1] = X; if (Y < E[2]) E[2] = Y; if (Y > E[3]) E[3] = Y; } }
-    const fit = (lo, hi, S) => hi - lo > S - 2 * m ? S / 2 - (lo + hi) / 2 : lo < m ? m - lo : hi > S - m ? S - m - hi : 0;
-    const both = (o, S) => { const v = fit(B[o], B[o + 1], S), w = fit(A[o] + v, A[o + 1] + v, S); return v + Math.max(Math.min(0, m - B[o] - v), Math.min(Math.max(0, S - m - B[o + 1] - v), w)); };      // the body first, then as much of the weapon as there is room for
-    x = both(0, W); y = both(2, H); const [x0, x1, y0, y1] = B;
-    const g = Math.max((x1 - x0) / (W - 2 * m), (y1 - y0) / (H - 2 * m)); if (g <= 1.001 || k >= k0 * SHOW_MAX - .001) break; k = Math.min(k0 * SHOW_MAX, k * g); }
-  return [k, x, y];
+// A single lens, target, and projection for the entire sequence. The portrait
+// uses exactly the same scale and anchor as the animated figure, even before
+// the model arrives. Only a change in the size of the art box can reframe it.
+function showLayout(el, id, detail, canvas, pending) {
+  const W = el.clientWidth, H = el.clientHeight, C = STILL_CAM, ar = C.w / C.h;
+  if (!W || !H) return { W, H, cam: {} };
+  const p = showPads(el), m = Math.max(3, Math.min(W, H) * .023), box = SHOW_BOUNDS[id];
+  const [l, t, r, b] = box ? box.slice(detail ? 4 : 0).map(n => n / 1000) : [-.3, -.5, 1.3, 1.3];
+  const h = Math.max(1, Math.min(H, W / ar, (W + p.l + p.r - 2 * m) / (ar * (r - l)), (H + p.t + p.b - 2 * m) / (b - t)));
+  const w = h * ar, x = Math.max(m - p.l - w * l, Math.min((W - w) / 2, W + p.r - m - w * r));
+  const y = Math.max(m - p.t - h * t, Math.min(H - h, H + p.b - m - h * b));
+  const rect = (x, y, w, h) => `position:absolute;inset:auto!important;left:${x}px!important;top:${y}px!important;width:${w}px!important;height:${h}px!important;max-width:none!important;max-height:none!important;transform:none!important;`;
+  const image = el.querySelector(":scope > img");
+  if (image) {
+    const css = rect(x, y, w, h);
+    if (pending) pending.push([image, css]); else image.style.cssText = css;
+  }
+  if (!canvas) return;
+  // Keep the optical centre on the centre of the still, with transparent room
+  // on the canvas for the full swing. Scaling span and fov together preserves
+  // the viewing distance and perspective, including objects near the lens.
+  const cw = Math.ceil(2 * (w * Math.max(.5 - l, r - .5) + m)), ch = Math.ceil(2 * (h * Math.max(.5 - t, b - .5) + m));
+  // Clip transparent overscan so the canvas cannot grow a card or add scrollbars.
+  // Inset the viewport by the available gutters, then restore the art origin.
+  const clip = el._h3.clip;
+  clip.style.cssText = rect(-p.l, -p.t, W + p.l + p.r, H + p.t + p.b) + "overflow:hidden;pointer-events:none;margin:0;padding:0;border:0;";
+  canvas.style.cssText = rect(x + (w - cw) / 2, y + (h - ch) / 2, cw, ch)
+    + `margin-left:${p.l}px!important;margin-top:${p.t}px!important;`;
+  const cam = showCam(STILL_BOX, C.w, C.h, stillK(id), (SHOW_EXT[id] || [])[3]), scale = ch / h;
+  cam.spanH *= scale;
+  cam.fov = 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * scale) * 180 / Math.PI;
+  return { W, H, cam };
 }
 // Desktop only. The same poses as the full preview, sharing the existing renderer.
 // One waiting hero draws per frame, round robin. The active move gets normal frame rate.
@@ -22215,10 +22460,18 @@ if (SHOW_DESK && window.IntersectionObserver && !(navigator.connection && naviga
     }
     wake();
   }, {threshold: [0, .01]});
+  // Size the fallback portraits before the first paint, including cards that
+  // are waiting for their turn in the model cache.
+  const sizes = window.ResizeObserver && new ResizeObserver(entries => {
+    // Read all card positions before changing any styles in this batch.
+    const pending = [];
+    for (const { target: el } of entries) if (all.has(el) && !el._h3) showLayout(el, el.dataset.hid, false, null, pending);
+    for (const [image, css] of pending) image.style.cssText = css;
+  });
   function scan() {
-    for (const el of all) if (!el.isConnected) { io.unobserve(el); all.delete(el); drop(el); }
+    for (const el of all) if (!el.isConnected) { io.unobserve(el); if (sizes) sizes.unobserve(el); all.delete(el); drop(el); }
     for (const el of document.querySelectorAll(":is(" + SHOW_GRID + ") .hart[data-hid]")) {
-      if (!all.has(el)) { all.add(el); io.observe(el); }
+      if (!all.has(el)) { all.add(el); io.observe(el); if (sizes) sizes.observe(el); }
     }
   }
   const mo = new MutationObserver(changes => {
@@ -22246,40 +22499,67 @@ hero3D = function (el, id, o) {
     }
     return;
   }
+  showLayout(el, id, o.card);
   const me = el._h3 = { want: true, grid, start, last: -Infinity }, gone = () => !el.isConnected || el._h3 !== me, g = WEAPON_GRIP[id];
-  return Promise.all([H3D.load(id), g ? H3D.loadWeapon(g.file || id).catch(() => null) : null]).then(([A, W]) => {
-    if (gone()) { if (el._h3 === me) el._h3 = null; return; } el.querySelectorAll(".p3c").forEach(c => c.remove());
-    const c = document.createElement("canvas"); c.className = "h3c p3c"; c.setAttribute("aria-hidden", "true"); el.appendChild(c);
-    const ext = SHOW_EXT[id] || [], P = showRecipe(id), same = SHOW_STILL.has(id), k0 = same ? stillK(id) : 1; let f = showFrame(el), k = k0, low = same ? ext[3] : Math.max(ext[3] || 0, 1000), t = 0, mv = 0, on = false, pad = null, px = 0, py = 0; const v = H3D.view(c, showCam(f, f.W, f.H, k, low)); if (!v) { c.remove(); el._h3 = null; el._noIdle = true; return; }
-    const a = v.add(A, { yaw: .35 + (P.yaw || 0), shadow: .3 }); if (W) H3D.attach(a, W, g);
+  return Promise.all([H3D.load(id), g ? H3D.loadWeapon(g.file || id) : null]).then(([A, W]) => {
+    if (gone()) { if (el._h3 === me) el._h3 = null; return; } el._noIdle = false; el.querySelectorAll(".p3clip").forEach(c => c.remove());
+    const clip = me.clip = document.createElement("span"); clip.className = "p3clip";
+    const c = document.createElement("canvas"); c.className = "h3c p3c"; c.setAttribute("aria-hidden", "true"); clip.appendChild(c); el.appendChild(clip);
+    const P = showRecipe(id), same = SHOW_STILL.has(id);
+    let t = 0, mv = 0, on = false, f = showLayout(el, id, o.card, c);
+    const v = H3D.view(c, f.cam); if (!v) { clip.remove(); el._h3 = null; el._noIdle = true; return; }
+    const a = v.add(A, { yaw: .35 + (P.yaw || 0), shadow: .3, plant: true }); a.previewStrike = true; if (W) H3D.attach(a, W, g);
     me.v = v; me.a = a; me.c = c;
     if (same) H3D.show(a, P, true); else { H3D.step(a, .9); H3D.show(a, P, false); }
     v.fail = () => { el._noIdle = true; hero3DOff(el, true); };
     v.onFrame = d0 => {
       let dt = Math.max(0, d0);
-      if (grid && showVisible.has(el) && !mv && !a.bl && !pad) {
+      if (grid && showVisible.has(el) && !mv && !a.bl) {
         const now = performance.now();
         if (Number.isFinite(me.last)) dt = Math.min(.4, (now - me.last) / 1000);
         me.last = now; v.manual = true; me.active = false;
       }
-      if (f.W !== el.clientWidth || f.H !== el.clientHeight) { f = showFrame(el); if (pad) room(); }
-      if (a.show) { const w = a.show.w += (mv ? -dt / .3 : dt / .6); if (w >= 1) a.show.w = 1; else if (w <= 0 && mv) H3D.showEnd(a); }
+      if (f.W !== el.clientWidth || f.H !== el.clientHeight) { f = showLayout(el, id, o.card, c); v.cam = f.cam; }
+      if (action && !a.cast && !a.os && !a.oa && !a.guard && !a.own) endAction();
+      if (!action && !a.fd && queued) { const next = queued; queued = null; me.play(next); }
       if (a.show && (!calm || SHOW_DESK)) H3D.showAt(a, t += dt);
-      const rest = Math.max(k0, showFit(f, ext)); let want = rest, wx = 0, wy = 0; if (mv && pad) [want, wx, wy] = showFollow(a, f, rest, low, pad); const go = 1 - Math.exp(-dt * (mv ? 16 : 6)); px += (wx - px) * go; py += (wy - py) * go; k += (want - k) * (1 - Math.exp(-dt * (want > k ? 26 : 6)));
-      { const l = ext[3]; if (l) low += (l - low) * (1 - Math.exp(-dt * (l > low ? 26 : 4))); } if (!pad && (t < 1.2 && !same || a.bl)) [k, low] = showGuard(a, f, k, low);
-      v.cam = pad ? showCamMove(f, k, low, pad, px, py) : showCam(f, f.W, f.H, k, low);
-      if (pad && !mv && !a.bl && !(a.show && a.show.w < 1) && Math.abs(px) + Math.abs(py) < .4 && Math.abs(k - want) < .004) { const my = pad; requestAnimationFrame(() => { if (pad === my && !mv && !gone()) { pad = null; px = py = 0; c.style.cssText = ""; } }); }
       if (!on) { on = true; el.classList.add("has3d"); }
     };
-    const room = () => { pad = showPads(el); c.style.cssText = `inset:auto!important;left:${-pad.l}px!important;top:${-pad.t}px!important;width:${f.W + pad.l + pad.r}px!important;height:${f.H + pad.t + pad.b}px!important;-webkit-mask-image:linear-gradient(#0000,#000 9px,#000 calc(100% - 9px),#0000);mask-image:linear-gradient(#0000,#000 9px,#000 calc(100% - 9px),#0000)`; };      // the whole card while a move runs
+    // A preview runs the same planted fighter, including the secondary grip,
+    // as an arena action. Keep its display stance underneath the strike so
+    // the solver can blend from and return to the visible hands and feet.
+    let action = null, queued = null;
+    function endAction() {
+      action = null;
+      mv = 0; me.active = false;
+      t = 5;
+      a.endPose = false;
+      if (!a.show || a.show.w < 1) {
+        if (a.lq) a.fd = {q:a.lq, p:a.lp, t:0, T:.32};
+        H3D.show(a, P, true);
+      }
+    }
     me.play = name => {
-      if (gone() || !A.clips[name] && name !== "block") return;
-      me.active = true; v.manual = false; me.last = -Infinity; room();
-      const my = ++mv, bl = { T: new Float32Array(a.T), R: new Float32Array(a.R), S: new Float32Array(a.S), t: 0, dur: .3 };
-      H3D.play(a, name, { max: name === "victory" ? 0 : 1.8, blend: .3, onEnd: () => {
-        if (my === mv && !gone()) { mv = 0; t = 5; H3D.show(a, P, false); }
-      } });
-      a.bl = bl;
+      if (gone()) return;
+      if (action || a.fd) { queued = name; return; }
+      const ult = name === "ultimate", slash = name === "attack" || name === "attack2";
+      const cast = ult ? ultPose(id, HMAP?.[id]?.element || "steel", .58)
+        : slash ? strikeFor(id, name === "attack2" ? 1 : 0, .42, name) : null;
+      if (!cast && name !== "block" && name !== "victory") return;
+      if (!a.world[15]) H3D.step(a, 0);
+      action = name;
+      me.active = true; v.manual = false; me.last = -Infinity;
+      ++mv;
+      a.cast = a.own = a.gdF = null;
+      a.endPose = a.guard = false;
+      if (cast) {
+        if (!a.show || a.show.w !== 1) H3D.show(a, P, true);
+        a.cast = cast;
+      } else {
+        if (a.show) H3D.showEnd(a);
+        if (a.lq) a.fd = { q:a.lq, p:a.lp, t:0, T:.20 };
+        H3D.play(a, name, { max: 1.15, blend: .2 });
+      }
     };
     if (o.card) {
       const seq = ["ultimate", "attack", "attack2", "block"].concat(typeof WIN_STAND !== "undefined" && WIN_STAND.includes(id) ? [] : ["victory"]);
@@ -22302,7 +22582,8 @@ hero3DOff = function (el, release) {
   el._h3 = null;
   if (h.v) h.v.destroy();
   el.classList.remove("has3d", "tap3d");
-  if (h.c) { h.c.classList.add("p3out"); setTimeout(() => h.c.remove(), 220); }
+  if (h.c) h.c.classList.add("p3out");
+  if (h.clip) setTimeout(() => h.clip.remove(), 220);
 };
 
 /* Update 29.6. Only hero resolution adapts. Footprints and effects remain at
@@ -23688,9 +23969,9 @@ H3D.washPose = function(a, state) {
 };
 
 H3D.body = function (a, clip) {
-  const A = a.A, G = BODY.rig(A); if (!G) return; const dt = a.motion3 ? a.motion3.dt : 1 / 60, W = a.world, B = BODY, mix = B.mixN; let m = a.own; BFEET.pace(a, dt); const was = B.read(G, W), skin = () => { for (let j = 0; j < A.joints.length; j++) H3D._e.mul(a.sk, j * 16, W, A.joints[j] * 16, A.ibm, j * 16); };
+  const A = a.A, G = BODY.rig(A); if (!G) return; const dt = a.motion3 ? a.motion3.dt : a.frameDt ?? 1 / 60, W = a.world, B = BODY, mix = B.mixN; let m = a.own; BFEET.pace(a, dt); const was = B.read(G, W), skin = () => { for (let j = 0; j < A.joints.length; j++) H3D._e.mul(a.sk, j * 16, W, A.joints[j] * 16, A.ibm, j * 16); };
   if (m && m.kind === "ko") { const r = BMOVE.koStep(a, m, m.fresh ? 0 : dt); m.fresh = false; B.write(A, G, W, was, B.fk(r.q, G.off, r.p)); a.drift[0] = a.drift[1] = 0; skin(); return; }
-  const fr = a.motion3 ? a.motion3.frame : 0; if (a.lfr != null && fr > a.lfr + 1) { a.pd = null; a.sq = a.rd = 0; if (a.lq) a.fd = { q: a.lq, p: a.lh || a.lp, t: 0, T: .18 }; } a.lh = null;      // (p4_strikes.js moved him in between: a.lq and a.lh are the pose it left him in)
+  const fr = a.motion3 ? a.motion3.frame : a.frameNo || 0; if (a.lfr != null && fr > a.lfr + 1) { a.pd = null; a.sq = a.rd = 0; if (a.lq) a.fd = { q: a.lq, p: a.lh || a.lp, t: 0, T: .18 }; } a.lh = null;      // (p4_strikes.js moved him in between: a.lq and a.lh are the pose it left him in)
   let K = { D: was.D.slice(), P: was.P.map(p => p.slice()), q: was.q, o: was.o };
   if (m) { const q = BMOVE.step(a, m, K, G, dt); if (q) K = q; }
   if (a.fd) { const f = a.fd; f.t += dt; if (f.t >= f.T) a.fd = null; else { const k = B.sm(f.t / f.T), q = B.PAR.map((p, i) => { const c = p < 0 ? K.D[0] : B.qm(B.qc(K.D[p]), K.D[i]); return B.qs(f.q[i], c, k); }), p0 = K.P[0], h = f.p && [mix(f.p[0] + a.drift[0], p0[0], k), mix(f.p[1], p0[1], k), mix(f.p[2] + a.drift[1], p0[2], k)]; K = B.fk(q, was.o, h || p0); } }
@@ -23753,7 +24034,7 @@ H3D.body = function (a, clip) {
 };
 const BPM = new Float32Array(16);
 function BGRIP(a, w, G) {
-  const B = BODY, E = H3D._e, W = a.world, o = w.bone * 16, i = w.side < 0 ? 0 : 1, s = B.SIDE[i], shown = !!(a.show && w.h && a.show.w > .5), dt = a.motion3 ? a.motion3.dt : 1 / 60, fr = a.motion3 ? a.motion3.frame : 0, H = B.gp(W, w.bone), cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), un = v => [cy * v[0] - sy * v[2], v[1], sy * v[0] + cy * v[2]];
+  const B = BODY, E = H3D._e, W = a.world, o = w.bone * 16, i = w.side < 0 ? 0 : 1, s = B.SIDE[i], shown = !!(a.show && w.h && a.show.w > .5), dt = a.motion3 ? a.motion3.dt : a.frameDt ?? 1 / 60, fr = a.motion3 ? a.motion3.frame : a.frameNo || 0, H = B.gp(W, w.bone), cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), un = v => [cy * v[0] - sy * v[2], v[1], sy * v[0] + cy * v[2]];
   const turn = (ax, t) => { const l = w.nodes || (w.nodes = a.A.bn.desc[w.bone]); E.turnAt(a, l, H, ax, t); }, fq = (d, z) => { const x = B.crs(d, z); return B.mq([x[0], x[1], x[2], 0, d[0], d[1], d[2], 0, z[0], z[1], z[2], 0], 0); }; let hq = B.I4; w.put = null;
   if (!shown) { const tl = E.wepTilt(a, w), d = a.show && w.sd ? w.sd : [0, Math.sin(tl), Math.cos(tl)], f = B.nrm(B.sub(H, B.gp(W, G.ix[s.f])));
     let g = B.nrm(E.xv(W, o, w.ga)); if (B.dot(g, d) * (w.sgn || 1) < 0) g = g.map(x => -x); if ((w.sgn || 1) < 0 && B.dot(g, d) < 0) g = g.map(x => -x);
@@ -23827,14 +24108,26 @@ const BSTRIKE = (() => {
     const p0 = G.p0[bone], n = P.length / 3; for (let v = 0; v < n; v++) { let w = 0, m = 0, x = 0, y = 0, z = 0; for (let k = 0; k < 4; k++) { const q = A.wts[v * 4 + k]; if (!q) continue; const j = A.jidx[v * 4 + k]; if (own[jt[j]] === bone || (bone === 12 && own[jt[j]] === 13) || (bone === 20 && own[jt[j]] === 21)) m += q; w += q; const e = E.xp(sk, j * 16, [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]]); x += q * e[0]; y += q * e[1]; z += q * e[2]; } if (m > .5) { c.push(x / w - p0[0], y / w - p0[1], z / w - p0[2]); } }
     const F = Float32Array.from(c), l = thin(F, F.length / 3, .03 / A.scale); return C[key] = l.map(i => [F[i * 3], F[i * 3 + 1], F[i * 3 + 2]]); }
   // a weapon: which end is its head, how it lies in the hand, the points it can hit with (u along it 0..1, x to its edge, z to its flat side, all in weapon lengths)
-  function wep(a, w, G) { const hilt = !!w.h, W = hilt ? w.Ws : w.W, C = w.sk && w.sk.W === W ? w.sk : null; if (C) return C; const o = w.bone * 16, h = w.side < 0 ? 9 : 17, i = w.side < 0 ? 0 : 1, gpB = hilt ? w.h.gp : w.gp; if (!gpB) return null; const sp = W.hi - W.lo, g0 = hilt ? w.hg : w.grip0 == null ? w.grip : w.grip0, head = g0 > .6 ? -1 : 1, n = W.pos.length / 3;
+  function wep(a, w, G) { const hilt = !!w.h, W = hilt ? w.Ws : w.W, C = w.sk && w.sk.W === W ? w.sk : null; if (C) return C; const o = w.bone * 16, h = w.side < 0 ? 9 : 17, i = w.side < 0 ? 0 : 1, gpB = hilt ? w.h.gp : w.gp; if (!gpB) return null; const sp = W.hi - W.lo, g0 = hilt ? w.hg : w.grip0 == null ? w.grip : w.grip0, head = a.A.id === "barnacle-bud" || g0 > .6 ? -1 : 1, n = W.pos.length / 3;
     const off = sub(E.xp(G.W, o, gpB), G.p0[h]); let ga = nrm(E.xv(G.W, o, hilt ? w.h.d : w.ga)); if (!hilt && ga[2] < 0) ga = ga.map(x => -x); const e = hilt ? nrm(E.xv(G.W, o, w.h.e)) : nrm(sub(G.S[i].hd, ga.map(x => x * dot(ga, G.S[i].hd))));
     let cx = 0, cz = 0, c = 0; for (let v = 0; v < n; v++) if (abs((W.pos[v * 3 + 1] - W.lo) / sp - g0) < .04) { cx += W.pos[v * 3]; cz += W.pos[v * 3 + 2]; c++; } if (c) { cx /= c; cz /= c; } if (W.hcFix) { cx = W.hc[0]; cz = W.hc[1]; }
     const pts = thin(W.pos, n, sp * .035).map(v => [(W.pos[v * 3 + 1] - W.lo) / sp, (W.pos[v * 3] - cx) / sp, (W.pos[v * 3 + 2] - cz) / sp]); let xp = 0, xn = 0, rad = 0; for (const p of pts) if (head > 0 ? p[0] > .6 : p[0] < .4) { xp = max(xp, p[1]); xn = max(xn, -p[1]); rad = max(rad, abs(p[1]), abs(p[2])); }
-    return w.sk = { rad, shield: g0 > .4 && g0 < .6 && w.len < .75, W, off, ga, e, g0, head, len: w.len, pts, flip: !hilt && xn > xp * 1.25 ? -1 : 1, gpB }; }
+    return w.sk = { rad, shield: head > 0 && g0 > .4 && g0 < .6 && w.len < .75, W, off, ga, e, g0, head, len: w.len, pts, flip: !hilt && xn > xp * 1.25 ? -1 : 1, gpB }; }
   // a second hand that can close round a pole: its fingers are bent once, when the weapon is given
   const POLE2 = new Set(["poseidon-warden-of-the-reef", "poseidon-king-of-the-seven-seas", "poseidon-sovereign-of-the-endless-sea", "triton-herald-of-the-deep", "sabine-sounding", "vero-kelp", "mara-mopwater", "halden-spout", "raska-frostfin", "barnacle-bud", "tilda-fuse"]);
-  { const at = H3D.attach; H3D.attach = function (a, W, g) { const r = at.call(this, a, g.handle ? shieldWithGrip(W, g.handle) : W, g); a.oh = null;
+  { const at = H3D.attach; H3D.attach = function (a, W, g) {
+    // The anchor's ring is hollow, and the crossbar starts at .6.
+    // Seat the fingers on the shank and keep that station for every move.
+    if (a.A.id === "barnacle-bud") g = { ...g, grip: .49 };
+    if (a.A.id === "mara-mopwater") g = { ...g, grip: .66 };
+    if (a.A.id === "halden-spout") g = { ...g, grip: .26 };
+    if (a.A.id === "raska-frostfin") g = { ...g, grip: .294 };
+    // Keep pole butts short enough to clear the thigh in a low guard.
+    if (a.A.id === "captain-bracknell") g = { ...g, grip:.50, handle:{lo:.38,hi:.62,z:-.16,back:0,tint:[.39,.48]} };
+    if (a.A.id === "vero-kelp") g = { ...g, grip: .224 };
+    if (a.A.id === "orival-nightwing") g = { ...g, grip: .29 };
+    if (a.A.id === "poseidon-king-of-the-seven-seas") g = { ...g, grip: .307 };
+    const r = at.call(this, a, g.handle ? shieldWithGrip(W, g.handle) : W, g); a.oh = null;
     // Keep the fitted sword and its curled fingers during combat as well
     // as in the stance. The strike solver already uses this exact grip.
     if (a.plant && g.hilt && a.P2) {
@@ -23843,7 +24136,7 @@ const BSTRIKE = (() => {
       }
       a.P = new Float32Array(a.P2); if (a.P2.handN) a.P.handN = new Float32Array(a.P2.handN);
     }
-    for (const w of a.attach || []) if (w.gp && !w.h && !w.sgn) w.sgn = w.grip > .6 ? -1 : 1; a.P4 = null; if (a.plant && POLE2.has(a.A.id) && a.attach && a.attach.length === 1 && H3D.closeHand) try { const w = a.attach[0], U = 1 / a.A.scale, p = a.P; a.P = new Float32Array(p || a.A.pos); if (p && p.handN) a.P.handN = new Float32Array(p.handN); const f = H3D.closeHand(a, -w.side, a.A.id === "tilda-fuse" ? { r: 0.021 * U, fight: 1, s: 0.29, lean: 5, fl: 1.58, slim: 0.72, fan: .29, slide: -.07, ts: 1.15 } : { r: max(.011, min(.03, w.gr || .016)) * U, fight: 1, s: .365, fl: 1.36, slim: .75, max: 4.8 }); a.P4 = a.P; a.P = p; if (f) { const cb = cos(f.be), sb = sin(f.be); a.oh = { side: -w.side, gp: f.gp, ga: nrm(f.t.map((v, i) => v * cb + f.f[i] * sb)) }; } } catch (e) {} return r; }; }
+    for (const w of a.attach || []) if (w.gp && !w.h && !w.sgn) w.sgn = a.A.id === "barnacle-bud" || w.grip > .6 ? -1 : 1; a.P4 = null; if (a.plant && POLE2.has(a.A.id) && a.attach && a.attach.length === 1 && H3D.closeHand) try { const w = a.attach[0], U = 1 / a.A.scale, p = a.P; a.P = new Float32Array(p || a.A.pos); if (p && p.handN) a.P.handN = new Float32Array(p.handN); const f = H3D.closeHand(a, -w.side, a.A.id === "tilda-fuse" ? { r: 0.021 * U, fight: 1, s: 0.29, lean: 5, fl: 1.58, slim: 0.72, fan: .29, slide: -.07, ts: 1.15 } : { r: max(.011, min(.03, w.gr || .016)) * U, fight: 1, s: .365, fl: 1.36, slim: .75, max: 4.8 }); a.P4 = a.P; a.P = p; if (f) { const cb = cos(f.be), sb = sin(f.be); a.oh = { side: -w.side, gp: f.gp, ga: nrm(f.t.map((v, i) => v * cb + f.f[i] * sb)) }; } } catch (e) {} return r; }; }
 
   /* ---------- where the opponent's skin is: a little map (height x sideways) of how far it is from the attacker ---------- */
   const SURF = new Float32Array(NY * NZ), SW = new Float32Array(16);
@@ -23863,7 +24156,16 @@ const BSTRIKE = (() => {
     p => [sm(p / .74), sm(p / .9), sm(p / .92), p * p * (1.7 - .7 * p), p * p * p * .35 + p * p * .65],
     p => { const k = p * (1.5 - .5 * p), s = sm(p); return [s, s, s, k, k]; }];
   const V3 = (a, b, k) => b ? a ? mix3(a, b, k) : b : a || [0, 0, 0];
-  function frame(a) { const f = BMOVE.facing(a), F = [cos(a.yaw) * f, 0, sin(a.yaw) * f], A = clamp(atan2(F[0], F[2]), -.75, .75), Fm = [sin(A), 0, cos(A)]; return { f, A, F: Fm, L: crs(Y, Fm) }; }
+  function frame(a) {
+    // Preview attacks follow the same shoulder line as the arena's first
+    // fighter. Turning the display rotates the target and step together.
+    const f = a.previewStrike ? 1 : BMOVE.facing(a);
+    const A = a.previewStrike ? PI / 2 - 1.12 : clamp(atan2(cos(a.yaw) * f, sin(a.yaw) * f), -.75, .75);
+    const F = [sin(A), 0, cos(A)];
+    const x = a.previewStrike ? sin(a.yaw + A) : f, z = a.previewStrike ? cos(a.yaw + A) : 0;
+    return { f, A, F, L: crs(Y, F), x, z };
+  }
+  function footAlong(a, R, q) { return (q.x - a.x) * R.x + (q.z - a.z) * R.z; }
   const dirM = (R, v, s) => [0, 1, 2].map(i => R.F[i] * v[0] + Y[i] * v[1] + R.L[i] * v[2] * s);
   // hips, back, neck and head
   function trunk(S, R, G, K0, k0, k1, e, hip) { const m = -S.side, h = V3(k0.h, k1.h, e[0]), s = V3(k0.s, k1.s, e[1]), hd = V3(k0.hd, k1.hd, e[1]), op = S.lead == null || S.lead === (S.side > 0 ? 1 : 0), hc = clamp(h[1], op ? -40 : -13, op ? 13 : 40), sy = clamp(s[1] + (h[1] - hc) * .85, -40, 40), al = mixN(k0.al == null ? 1 : k0.al, k1.al == null ? 1 : k1.al, e[0]), q = new Array(N).fill(I4);
@@ -23940,7 +24242,9 @@ const BSTRIKE = (() => {
   /* ---------- how far to step: the move is worked out once at the moment of the hit, and moved until what strikes just touches the skin ---------- */
   function solve(a, S, R, G) {
     const run = S.run, i = S.i, H = G.H, s = a.A.scale * a.size, d = S.def, k = S.K[S.hit], LG = G.S[0].l1 + G.S[0].l2, act = S.side > 0 ? 0 : 1, o = run && run.act[1 - i], gap = run ? (i ? run.px - run.exs : run.exs - run.px) * R.f : 0, reach = typeof heroReach === "function" ? heroReach(a.A.id) : 1.4;
-    const live = o && o.A && o.sk && o.world[15] && gap > .02 && gap < reach + .16; let sz = o && o.size || a.size; if (live) surface(o, R.f, a.x, (k.y == null ? .7 : k.y) * sz - .2, (k.y == null ? .7 : k.y) * sz + .2); else { SURF.fill(max(.3, reach - .24)); }
+    const live = o && o.A && o.sk && o.world[15] && gap > .02 && gap < reach + .16; let sz = o && o.size || a.size; if (live) surface(o, R.f, a.x, (k.y == null ? .7 : k.y) * sz - .2, (k.y == null ? .7 : k.y) * sz + .2); else { // A virtual opponent at typical melee range, in the displayed hero's units.
+      const size = typeof F_SIZE === "number" ? F_SIZE : 1.06;
+      SURF.fill(a.previewStrike ? max(.3, .89 * reach - .24) * a.size / size : max(.3, reach - .24)); }
     // Keep the rapier level on a short thrust. Dropping the point for a
     // fast windup can send it through the torso before the wrist catches up.
     const drop = S.name === "lunge" ? 0 : .07 * S.qk;
@@ -23961,7 +24265,6 @@ const BSTRIKE = (() => {
         } if (n > 2 && er < .004) break; const lim = n < 3 ? .5 : .5 / n / n; con[0].x += clamp((gg + PEN) * (n < 3 ? 1 : .8), -lim, lim); }
       // the step that lets the arm end nearly straight there
       const sh = K.P[root], T = conPoint(a, S, R, G, con[0]), hb = W ? sub(W.P, K.P[tipB]) : [0, 0, 0], w0 = sub(sub(T, hb), sh), dx = dot(w0, R.F), dy2 = max(0, dot(w0, w0) - dx * dx), ext = ((k.ext || .94) - (S.kick ? 0 : .21 * S.qk)) * AL, want = sqrt(max(.02 * AL * AL, ext * ext - dy2)), a1 = adv + dx - want; adv = clamp(a1, amin, amax);
-      if (d.slide && W) { const short = a1 - (d.go == null ? .13 : d.go) * H; let g2 = gr; if (n < 4) g2 = W.C.head > 0 ? clamp(gr - short / (W.C.len * H), .3, .62) : clamp(gr + short / (W.C.len * H), .38, .7); if (abs(g2 - gr) > .004) { con[0].x += (g2 - gr) * W.C.head * W.C.len * H * s * dot(nrm(dirM(R, k.W, SIDE[act].s)), R.F); gr = g2; } }
     }
     if (keep) { con[0].x = keep[0]; adv = keep[1]; gr = keep[2]; }
     if (S.both) con[1] = Object.assign({}, con[0], { z: -con[0].z });
@@ -23977,10 +24280,10 @@ const BSTRIKE = (() => {
 
   /* ---------- feet: the front one steps into it, the back one drives from its toes; nothing slides ---------- */
   function feetStart(a, S, R, G, K) { const F = a.ftp || (a.ftp = { w: 0, f: [{}, {}], last: null }), f = F.f, u = a.A.scale * a.size; if (F.mode !== "stand" || f[0].x == null || F.w < 1) SIDE.forEach((s, i) => { const p = BFEET.toS(a, G, K.P[s.ft]), z = qv(K.D[s.ft], Z), y = a.yaw + atan2(z[0], z[2]); Object.assign(f[i], { x: p[0], z: p[1], y, t: 1, T: .12, fx: p[0], fz: p[1], fy: y, h0: 0 }); });
-    F.mode = "stand"; F.w = 1; const x = f.map(q => (q.x - a.x) * R.f / u), act = S.side > 0 ? 0 : 1; S.lead = abs(x[0] - x[1]) < .05 * G.H ? 1 - act : x[0] > x[1] ? 0 : 1; if (S.kick) S.lead = 1 - act; S.f0 = f.map((q, i) => { q.t = 1; return { x: q.x, z: q.z, y: q.y, h: max(0, (a.fh ? a.fh[i] : (K.P[SIDE[i].ft][1] - G.S[i].fy) / G.H) - .008), t0: S.now || 0 }; }); }
-  function feet(a, S, R, G, t) { const F = a.ftp, u = a.A.scale * a.size, LG = G.S[0].l1 + G.S[0].l2, l = S.lead, b = 1 - l, d = S.f0.map(q => (q.x - a.x) * R.f / u), hip = S.adv, T1 = S.T[0], T2 = S.rel, k = (p0, p1) => clamp((t - T2 * p0) / max(.02, T2 * (p1 - p0)), 0, 1);
-    let rx = max(0, hip - d[b] - .6 * LG), lx = S.kick ? 0 : clamp(max(d[l], hip + .36 * LG, d[b] + rx + .56 * LG) + (S.def.far || 0) * G.H, d[l], d[b] + rx + 1.06 * LG) - d[l]; if (lx < .03 * LG) lx = 0; const p0 = T1 / T2 * .45, lat = i => -R.f * (S.f0[i].z - a.z) / u, sep = lat(0) - lat(1), wid = max(.9 * abs(G.p0[10][0] - G.p0[18][0]), .26 * LG), dz = sep < wid && !S.kick ? (wid - sep) * (l === 0 ? 1 : -1) * -R.f * u : 0;
-    const mv = (i, dx, k0, k1, dz) => { const q = F.f[i], z = S.f0[i], go = dx || abs(dz) > .02 * u, p = go ? k(k0, k1) : 1, e = sm(p); if (go) { q.t = S.basic && !S.kick && p === 0 && z.h <= .004 ? 1 : p; q.fx = z.x; q.fz = z.z; q.fy = z.y; } else q.t = 1; const dn = z.h > .004 ? z.h * (1 - sm((t - z.t0) / .1)) : 0; if (dn > .001 && q.t >= 1) q.t = 1e-4; q.x = z.x + dx * u * R.f * e; q.z = z.z + (go ? dz : 0) * e; q.y = z.y; q.h0 = q.t < .001 ? dn : z.h > .004 ? z.h : 0; };
+    F.mode = "stand"; F.w = 1; const x = f.map(q => footAlong(a, R, q) / u), act = S.side > 0 ? 0 : 1; S.lead = abs(x[0] - x[1]) < .05 * G.H ? 1 - act : x[0] > x[1] ? 0 : 1; if (S.kick) S.lead = 1 - act; S.f0 = f.map((q, i) => { q.t = 1; return { x: q.x, z: q.z, y: q.y, h: max(0, (a.fh ? a.fh[i] : (K.P[SIDE[i].ft][1] - G.S[i].fy) / G.H) - .008), t0: S.now || 0 }; }); }
+  function feet(a, S, R, G, t) { const F = a.ftp, u = a.A.scale * a.size, LG = G.S[0].l1 + G.S[0].l2, l = S.lead, b = 1 - l, d = S.f0.map(q => footAlong(a, R, q) / u), hip = S.adv, T1 = S.T[0], T2 = S.rel, k = (p0, p1) => clamp((t - T2 * p0) / max(.02, T2 * (p1 - p0)), 0, 1);
+    let rx = max(0, hip - d[b] - .6 * LG), lx = S.kick ? 0 : clamp(max(d[l], hip + .36 * LG, d[b] + rx + .56 * LG) + (S.def.far || 0) * G.H, d[l], d[b] + rx + 1.06 * LG) - d[l]; if (lx < .03 * LG) lx = 0; const p0 = T1 / T2 * .45, lat = i => ((S.f0[i].x - a.x) * R.z - (S.f0[i].z - a.z) * R.x) / u, sep = lat(0) - lat(1), wid = max(.9 * abs(G.p0[10][0] - G.p0[18][0]), .26 * LG), dz = sep < wid && !S.kick ? (wid - sep) * (l === 0 ? 1 : -1) * -R.f * u : 0;
+    const mv = (i, dx, k0, k1, dz) => { const q = F.f[i], z = S.f0[i], go = dx || abs(dz) > .02 * u, p = go ? k(k0, k1) : 1, e = sm(p); if (go) { q.t = S.basic && !S.kick && p === 0 && z.h <= .004 ? 1 : p; q.fx = z.x; q.fz = z.z; q.fy = z.y; } else q.t = 1; const dn = z.h > .004 ? z.h * (1 - sm((t - z.t0) / .1)) : 0; if (dn > .001 && q.t >= 1) q.t = 1e-4; const side = go ? dz * R.f : 0; q.x = z.x + (dx * u * R.x - side * R.z) * e; q.z = z.z + (dx * u * R.z + side * R.x) * e; q.y = z.y; q.h0 = q.t < .001 ? dn : z.h > .004 ? z.h : 0; };
     if (S.basic && !S.kick) {
       // A short gather with the rear foot, then commit the lead foot just
       // before the hand lands. Only the last part of a long tell is a step.
@@ -24013,7 +24316,7 @@ const BSTRIKE = (() => {
   H3D.body = function (a, clip) {
     // A finished two-handed display pose already locks both hands to its
     // weapon. Keep late fight corrections out of this authored pose.
-    if (a.show && !a.show.fight && a.show.w >= 1 && !a.endPose && !a.own && !a.cast && !a.os && !a.oa &&
+    if (!a.previewStrike && a.show && !a.show.fight && a.show.w >= 1 && !a.endPose && !a.own && !a.cast && !a.os && !a.oa &&
         (a.A.id === "tilda-fuse" || a.A.id === "poseidon-sovereign-of-the-endless-sea") && a.show.p.hold?.Left && a.show.p.hold.Right) {
       a.handLast = null;
       for (const w of a.attach || []) if (w.put === held) w.put = null;
@@ -24027,7 +24330,7 @@ const BSTRIKE = (() => {
   // All rotations here are in the model frame so turning a fighter around
   // never makes him drop a grip. A change of hand roll costs no blade travel.
   function settle(a) {
-    const G = a.A.rig, W = a.world, dt = a.motion3 ? a.motion3.dt : 1 / 60;
+    const G = a.A.rig, W = a.world, dt = a.motion3 ? a.motion3.dt : a.frameDt ?? 1 / 60;
     if (!G || a.openHand || a.own && a.own.kind === "ko") {
       a.handLast = null;
       return;
@@ -24099,10 +24402,17 @@ const BSTRIKE = (() => {
           const tilted = nrm(add(d, forward, cant * 1.4 * lift));
           target = qm(qto(d, tilted), target);
         }
+        // The wide flukes have to pass in front of the knees when
+        // Bud braces the anchor. Pivot at the shank into a low guard.
+        if (a.A.id === "barnacle-bud" && !a.cast && !a.show && !a.own) {
+          const r = frame(a), slope = a.guard || a.name === "block" ? .42 : .72;
+          const reach = nrm(add(Y, r.F, -sqrt(1-slope*slope)/slope));
+          target = qm(qto(d,reach),base);
+        }
         const prevQ = prev && prev.Q, gap = prevQ ? B.qang(qm(target, qc(prevQ))) : 0;
         Q = gap > limit ? impact || guard ? turnBlade(prevQ, target, limit) : qs(prevQ, target, limit / gap) : target;
         const shaft = qv(Q, Y), ga = w.localShaft || (w.localShaft = nrm(E.xv(G.W, o, w.ga)));
-        if (!w.polarity) w.polarity = (w.grip > .6 ? -1 : 1) * (ga[2] < 0 ? -1 : 1);
+        if (!w.polarity) w.polarity = w.h ? 1 : (w.sgn || (w.grip > .6 ? -1 : 1)) * (ga[2] < 0 ? -1 : 1);
         const axis = shaft.map(x => x * w.polarity);
         // The narrowest bend comes from projecting the forearm onto the
         // plane perpendicular to the grip. Transport the previous roll first
@@ -24157,6 +24467,7 @@ const BSTRIKE = (() => {
         if (j >= 0) E.mul(a.sk, j * 16, W, n * 16, A.ibm, j * 16);
       }
     }
+    carry(a, G, W, last);
     // Keep the supporting hand on the actual shaft after the lead wrist
     // has turned. Preserve the blade's contact point and both arm lengths.
     const S = a.cast && a.cast.own;
@@ -24224,6 +24535,126 @@ const BSTRIKE = (() => {
       }
     }
   }
+  // Lower the guard only where the tool can actually fit. Correct the
+  // lead arm before fitting the support hand so the two share one shaft.
+  function carry(a, G, W, last) {
+    const id = a.A.id;
+    const shield = id === "mossback-marn", anchor = id === "barnacle-bud";
+    if (!(shield || anchor || id === "mara-mopwater") || a.show && !a.cast && !a.oa || a.own && a.own.kind !== "win" || !G.li) return;
+    const w = a.attach && a.attach[0];
+    if (!w || !w.gp || w.gone) return;
+    const i = w.side < 0 ? 0 : 1, s = SIDE[i], u = G.S[i], Q = last[i].Q;
+    if (!Q) return;
+    const R = frame(a), H = G.H, grip = E.xp(W, w.bone * 16, w.gp);
+    const hip = gp(W,G.ix[0]), v = sub(grip,hip), fore = dot(v,R.F)/H;
+    const side = R.L.map(x => x*s.s);
+    // Outside the thigh in guard. Raise the tool over the belt as the
+    // hands pass across the midline on the drive and follow-through.
+    const across = dot(v,side)/H;
+    const pass = sm((fore-.09)/.17);
+    const d = qv(Q,Y), raised = max(0,-d[1]);
+    const screen = a.show ? a.cast ? sm(a.cast.t/.06) : sm(1-a.oa.t/a.oa.T) : a.own ? sm(1-a.own.t/.33) : 1;
+    const room = (shield ? .23 : anchor ? .30 : .24)*(1-pass);
+    const out = max(0,room - across)*(1-pass);
+    const guard = anchor ? .17 + .14 * sm((d[1]-.15)/.58) : shield ? .335 : .15;
+    const fw = max(0,guard - fore);
+    const rest = anchor ? .16 : .135;
+    const high = shield ? .20 : rest + raised * .16;
+    const lift = max(0,high - v[1]/H);
+    const shift = add(add([0,lift*H,0],side,out*H),R.F,fw*H).map(x => x*screen);
+    if (len(shift) < .0001*H) return;
+    const base = B.read(G,W), K = {P:base.P.slice(),D:base.D.slice()};
+    const target = add(K.P[s.h],shift,1), U = K.P[s.a];
+    // Preserve the elbow's plane and the wrist's orientation when lifting.
+    const old = sub(K.P[s.h],U), loc = sub(K.P[s.f],U);
+    const pole = qv(qto(nrm(old),nrm(sub(target,U))),loc);
+    arm(K,G,i,target,pole,K.D[s.sh]);
+    const outK = { P: base.P.slice(), D: base.D.slice() };
+    for (const [b,d] of [[s.a,u.ua],[s.f,u.fa]]) {
+      L.spin(outK,b,qto(qv(outK.D[b],d),qv(K.D[b],d)));
+    }
+    outK.D[s.h] = base.D[s.h];
+    B.write(a.A,G,W,base,outK);
+    for(const b of [s.a,s.f,s.h]) for(const node of G.li[b]) {
+      const k=a.A.joints.indexOf(node);
+      if(k>=0) E.mul(a.sk,k*16,W,node*16,a.A.ibm,k*16);
+    }
+  }
+  // Grip the tool where it was mounted this frame. A roll of the main wrist
+  // also moves the handle's centre, so the support arm is fitted last.
+  H3D.fitSupport = function(a) {
+    const oh = a.oh, w = a.attach && a.attach[0], G = a.A.rig, W = a.world;
+    if (!oh || !G || !G.li || !w || !w.mounted || w.gone || !w.socket) return;
+    const c = a.cast, S = c && c.own, active = S && S.two;
+    const hold = a.show && a.show.p.hold;
+    const rest = hold && hold.Left && hold.Right && !a.own && !a.guard;
+    const i = oh.side < 0 ? 0 : 1, s = SIDE[i], u = G.S[i], H = G.H;
+    const dt = a.motion3 ? a.motion3.dt : a.frameDt ?? 1 / 60;
+    if (oh.static && !rest && !active) a.p4on = false;
+    oh.static = !!(rest && !active);
+    const atRest = rest && !c && !a.os;
+    if ((!active && !atRest) || a.openHand || a.own || a.name === "ko") {
+      oh.held = null; return;
+    }
+    if (atRest) a.p4on = true;
+    const blend = atRest ? sm(a.show.w) * (a.oa ? sm(a.oa.t / a.oa.T) : 1) : sm(min(c.t / max(.05, min(.12,c.rel*.55)), (c.rel + .14 - c.t) / .10));
+    if (!blend) { oh.held = null; return; }
+    const hand = G.ix[s.h]*16;
+    if (!oh.off) oh.off = sub(E.xp(G.W,hand,oh.gp),G.p0[s.h]);
+    if (!oh.ga0) oh.ga0 = nrm(E.xv(G.W,hand,oh.ga));
+    const P = E.xp(W,w.bone*16,w.gp), shaft = nrm(E.xv(W,w.bone*16,w.socket.y));
+    const base = B.read(G,W), old = base.D[s.h], aim = qv(old,oh.ga0);
+    const to = dot(aim,shaft) < 0 ? shaft.map(x=>-x) : shaft;
+    const follow = qm(qto(aim,to),old);
+    const g = add(base.P[s.h],qv(old,oh.off),1);
+    const span = w.len*H, edge = .035*H/span, margin = .08*H/span;
+    const station = w.grip + dot(sub(g,P),shaft)/span;
+    // Bud grips the base of the ring. Mara takes a wider grip on the
+    // thrust to leave room for the trailing elbow as the pole extends.
+    const uHold = atRest ? hold[i ? "Right":"Left"].u :
+      S.def.foregrip ? w.grip + S.def.foregrip :
+      a.A.id === "barnacle-bud" ? .77 :
+      a.A.id === "mara-mopwater" ? S.name === "poke" ? .93 : .797 :
+      clamp(station,edge,w.grip-margin);
+    const handTarget = add(P,shaft,(uHold-w.grip)*span);
+    // When both arms are extended, let the supporting fingers turn
+    // around the handle so the knuckles stay within reach.
+    const armLen = u.a1+u.a2, elbowRoom = sub(handTarget,base.P[s.a]);
+    const excess = len(sub(elbowRoom,qv(follow,oh.off))) - armLen*.96;
+    const turn = max(0, min(1,excess/(.055*H)));
+    const palm = turn ? qs(follow, qf(oh.ga0,oh.off,to,elbowRoom),turn) : follow;
+    const wrist = qs(old,palm,blend);
+    const target = mix3(base.P[s.h],sub(handTarget,qv(wrist,oh.off)),blend);
+    const K = {P:base.P.slice(),D:base.D.slice()};
+    const shoulder = base.P[s.a], pole = qv(qto(nrm(sub(base.P[s.h],shoulder)),nrm(sub(target,shoulder))),sub(base.P[s.f],shoulder));
+    let collar = base.D[s.sh];
+    const over = len(sub(target,shoulder)) - .982*armLen;
+    if (over>0) {
+      const neutral = qv(base.D[3],nrm(G.off[s.a]));
+      const rotation = qto(neutral,nrm(sub(target,K.P[s.sh])));
+      const extra = qs(I4,rotation,min(1,.55/max(.001,B.qang(rotation))));
+      collar = qs(collar,qm(extra,base.D[3]),sm(over/(.045*H)));
+    }
+    arm(K,G,i,target,pole,collar);
+    const out = {P:base.P.slice(),D:base.D.slice()};
+    const prev = oh.held;
+    for (const [b,d] of [[s.sh,nrm(G.off[s.a])],[s.a,u.ua],[s.f,u.fa]]) {
+      const start = qv(out.D[b],d), end = qv(K.D[b],d);
+      let wanted = end;
+      if (prev && dt>0) {
+        const change = qto(qv(prev[b],d),end), angle = B.qang(change), maxTurn = 27*dt;
+        if (angle>maxTurn) wanted = qv(qs(I4,change,maxTurn/angle),qv(prev[b],d));
+      }
+      L.spin(out,b,qto(start,wanted));
+    }
+    out.D[s.h] = stopBend(wrist,qv(out.D[s.f],u.hd),u.hd);
+    oh.held = out.D;
+    B.write(a.A,G,W,base,out);
+    for (const b of [s.sh,s.a,s.f,s.h]) for(const node of G.li[b]) {
+      const k=a.A.joints.indexOf(node);
+      if(k>=0) E.mul(a.sk,k*16,W,node*16,a.A.ibm,k*16);
+    }
+  };
   function turnBlade(from, to, limit) {
     const axis = qv(to, Y), align = qto(qv(from, Y), axis), d = B.qang(align);
     if (d >= limit) return d < .0001 ? from : qm(qs(I4, align, limit / d), from);
@@ -24238,9 +24669,9 @@ const BSTRIKE = (() => {
   // what is on the screen now: the next move starts from it
   function note(a) { const G = a.A.rig; if (!G || !a.world[15]) return; const W = a.world; { const at = i => gp(W, G.ix[i]); a.fh = SIDE.map((s, i) => min(at(s.ft)[1] - G.S[i].fy, at(s.toe)[1] - G.p0[s.toe][1]) / G.H); a.spd = SIDE.map(s => [nrm(sub(at(s.f), at(s.a))), nrm(sub(at(s.h), at(s.f)))]); } a.lh = [W[G.ix[0] * 16 + 12] - G.h0[0] - a.drift[0], W[G.ix[0] * 16 + 13], W[G.ix[0] * 16 + 14] - G.h0[1] - a.drift[1]]; a.lw2 = (a.attach || []).map(w => w.gp && !w.gone ? wepNow(a, w) : null); a.lwi = [null, null]; (a.attach || []).forEach((w, n) => { a.lwi[w.side < 0 ? 0 : 1] = a.lw2[n]; }); }
   function stop(a) { const S = a.os; a.os = null; for (const w of a.attach || []) { if (w.put === put) w.put = null; } if (S) for (const m of S.weps) if (m && !m.w.h && S.g0 != null && m === S.weps[S.side > 0 ? 0 : 1]) m.w.grip = S.g0; a.p4on = false; }
-  function begin(a, c, S, G, R, K) { const old = a.os; if (old && old !== S) stop(a); a.os = S; const run = typeof ARENA !== "undefined" && ARENA; S.run = run && run.act && run.act.includes(a) ? run : null; S.i = S.run ? run.act.indexOf(a) : 0; S.o = G.off; S.from = { q: a.lq || K.q, hip: a.lh || [K.P[0][0] - G.h0[0] - a.drift[0], K.P[0][1], K.P[0][2] - G.h0[1] - a.drift[1]], wq: [null, null] };
+  function begin(a, c, S, G, R, K) { const old = a.os; if (old && old !== S) stop(a); a.os = S; const run = typeof ARENA !== "undefined" && ARENA; S.run = !a.previewStrike && run && run.act && run.act.includes(a) ? run : null; S.i = S.run ? run.act.indexOf(a) : 0; S.o = G.off; S.from = { q: a.lq || K.q, hip: a.lh || [K.P[0][0] - G.h0[0] - a.drift[0], K.P[0][1], K.P[0][2] - G.h0[1] - a.drift[1]], wq: [null, null] };
     S.weps = [null, null]; (a.attach || []).forEach((w, n) => { if (w.gone || !w.gp) return; const C = wep(a, w, G); if (!C) return; const i = w.side < 0 ? 0 : 1; S.weps[i] = { w, C, now: null, P: null }; S.from.wq[i] = (a.lw2 && a.lw2[n]) || null; });
-    const act = S.side > 0 ? 0 : 1, W = S.weps[act]; if (W) { S.g0 = W.C.g0; S.g1 = S.def.grip != null && !W.w.h ? W.C.head > 0 ? S.def.grip : 1 - S.def.grip : S.g0; S.gs = W.w.grip; S.gNow = W.w.grip; } if (S.def.fist && W) S.weps[act].keep = true;
+    const act = S.side > 0 ? 0 : 1, W = S.weps[act]; if (W) { S.g0 = W.C.g0; S.g1 = S.g0; S.gs = W.w.grip; S.gNow = W.w.grip; } if (S.def.fist && W) S.weps[act].keep = true;
     S.two = S.def.two && W && a.oh ? 1 : 0; if (S.two) { const o = (S.side > 0 ? 17 : 9), i = S.side > 0 ? 1 : 0, bn = G.ix[o] * 16; a.oh.off = sub(E.xp(G.W, bn, a.oh.gp), G.p0[o]); a.oh.ga0 = nrm(E.xv(G.W, bn, a.oh.ga)); if (a.oh.ga0[2] < 0) a.oh.ga0 = a.oh.ga0.map(x => -x); S.ohOff = a.oh.off; }
     const mesh = c.strike ? a.P3 || a.P : a.P; if (S.kick) S.foot = limbPts(a, G, act ? 20 : 12, null, "f" + act); S.hand = SIDE.map((s, i) => limbPts(a, G, s.h, mesh, "h" + i + (c.strike && a.P3 ? "f" : a.P ? "p" : "o"))); feetStart(a, S, R, G, K); a.fd = null; S.K = S.def.keys; S.on = true; a.p4on = !!S.two; S.adv = null; S.con = null; S.sol = 0; times(c, S); }
   // when each key is reached. The hit is where the game says it is (c.rel); a long warning is spent getting ready, the strike itself is always quick
@@ -24259,7 +24690,7 @@ const BSTRIKE = (() => {
     if (S.T[0] <= S.now) S.T[0] = 0;
     if (S.rel > .45) S.T[0] = max(S.T[0], S.rel - max(.2, y * 1.25 / OMEGA)); }
   function step(a, clip, c, S) {
-    const A = a.A, G = BODY.rig(A), dt = a.motion3 ? a.motion3.dt : 1 / 60, W0 = a.world, R = frame(a), H = G.H, LG = G.S[0].l1 + G.S[0].l2, t = c.t; let K0 = null, base = null;
+    const A = a.A, G = BODY.rig(A), dt = a.motion3 ? a.motion3.dt : a.frameDt ?? 1 / 60, W0 = a.world, R = frame(a), H = G.H, LG = G.S[0].l1 + G.S[0].l2, t = c.t; let K0 = null, base = null;
     const lq = a.lq, lh = a.lh, fresh = !S.on, first = () => { K0 = B.read(G, W0); }; if (fresh) { first(); begin(a, c, S, G, R, K0); } else times(c, S);
     const air = a.name === "jump" || a.y > .05 * a.size, walk = a.name === "walk" || a.wk > .3, mode = air ? "air" : walk ? "walk" : "stand", back = t > S.tf || t >= S.end; c.kick = S.kick && !back ? { side: S.side } : null;
     if (back || mode !== "stand" || a.own) { const own = a.cast.own; for (const w of a.attach || []) if (w.put === put) w.put = null; const g = S.weps.map(m => m && m.w.grip); S.weps.forEach((m, i) => { if (m && !m.w.h && m.w.grip !== m.C.g0) m.w.grip = m.C.g0; }); const F = a.ftp, sv = mode === "stand" && F ? [F.f.map(q => Object.assign({}, q)), F.drop, F.w, F.mode] : null; body(a, clip); if (sv) { F.f = sv[0]; F.drop = sv[1]; F.w = sv[2]; F.mode = sv[3]; } base = { K: B.read(G, W0), wq: S.weps.map(m => m && !m.w.gone ? wepNow(a, m.w) : null) }; S.weps.forEach((m, i) => { if (m) m.w.grip = g[i]; }); }
@@ -24283,7 +24714,7 @@ const BSTRIKE = (() => {
     else { const B0 = base.K; for (const s of SIDE) { K.P[s.u] = add(K.P[0], qv(K.D[0], S.o[s.u]), 1); for (const [j, p] of [[s.u, 0], [s.l, s.u], [s.ft, s.l], [s.toe, s.ft]]) { K.D[j] = B0.D[j]; if (p) K.P[j] = add(K.P[p], sub(B0.P[j], B0.P[p]), 1); } } if (S.lg) { const x = sm((t - S.lg.t + dt) / .13); if (x >= 1) S.lg = null; else for (const s of SIDE) { let pr = K.D[0]; const J = [s.u, s.l, s.ft, s.toe], loc = J.map((b, n) => qm(qc(n ? K.D[J[n - 1]] : K.D[0]), K.D[b])); J.forEach((b, n) => { K.D[b] = qm(pr, qs(S.lg.q[b], loc[n], x)); pr = K.D[b]; const c = J[n + 1]; if (c) K.P[c] = add(K.P[b], qv(K.D[b], S.o[c]), 1); }); } }
       const lo = mode === "air" ? K.P[0][1] - B0.P[0][1] : min(...SIDE.map(s => K.P[s.ft][1])) - min(...SIDE.map(s => B0.P[s.ft][1])); for (const q of K.P) q[1] -= lo; }
     // arms and weapon
-    const act = S.side > 0 ? 0 : 1, M = S.weps[act]; if (M && M.w.h) M.w.grip = M.C.g0; if (M && !M.w.h) { const g = S.gr == null ? S.g1 : S.gr; M.w.grip = S.gNow = back ? mixN(S.g0, g, w) : mixN(S.gs, g, sm(t / max(.05, S.rel * .8))); }
+    const act = S.side > 0 ? 0 : 1, M = S.weps[act]; if (M) M.w.grip = S.gNow = M.C.g0;
     if (K.P[0][1] !== hip[1] && kind === 1) S.sink = hip[1] - K.P[0][1];
     const kk0 = kind === 2 && i0 === S.hit && S.last ? Object.assign({}, k0, S.last) : k0; arms(a, S, R, G, K, kk0, k1, e, t, w, ref, kind); if (kind === 1) S.last = hitRel(S, K, R, G, act, a);
     if (S.kick) kick(a, S, R, G, K, k0, k1, e, kind, w, ref);
@@ -24309,7 +24740,7 @@ const BSTRIKE = (() => {
     for (const m of S.weps) if (m && !m.w.gone) m.w.put = put;
     B.write(A, G, W0, was, K); for (let j = 0; j < A.joints.length; j++) E.mul(a.sk, j * 16, W0, A.joints[j] * 16, A.ibm, j * 16); a.bx = a.x; a.bmode = mode; a.lq = PAR.map((p, i) => p < 0 ? K.D[0] : qm(qc(K.D[p]), K.D[i])); a.lh = [K.P[0][0] - G.h0[0] - a.drift[0], K.P[0][1], K.P[0][2] - G.h0[1] - a.drift[1]]; a.lw2 = (a.attach || []).map(w => { const m = S.weps[w.side < 0 ? 0 : 1]; return m && m.now ? wq(m.now[0], m.now[1]) : null; }); a.lwi = S.weps.map(m => m && m.now ? [m.now[0], m.now[1]] : null); a.fh = SIDE.map((s, i) => min(K.P[s.ft][1] - G.S[i].fy, K.P[s.toe][1] - G.p0[s.toe][1]) / G.H); }
   // a move that ends or is cut short (a hit, a jump, the shield, walking off): the plain pose takes over from what was on the screen, whole body and weapon, never at once
-  function tail(a, clip) { const T = a.oa, A = a.A, G = BODY.rig(A), dt = a.motion3 ? a.motion3.dt : 1 / 60, W0 = a.world; T.t += dt; const u = sm(T.t / T.T), F = a.ftp, cp = f => f.map(q => Object.assign({}, q)); if (F && F.f[0].x != null) { if (!T.f) { T.f = cp(F.f); T.h = a.fh || [0, 0]; T.his = cp(F.f); } F.f = T.his; } body(a, clip); if (T.f) T.his = F.f; if (T.t >= T.T && (!T.late || T.t > T.T + .25) || a.own && a.own.kind === "ko") { a.oa = null; note(a); return; } if (a.bmode !== "stand") T.f = null;
+  function tail(a, clip) { const T = a.oa, A = a.A, G = BODY.rig(A), dt = a.motion3 ? a.motion3.dt : a.frameDt ?? 1 / 60, W0 = a.world; T.t += dt; const u = sm(T.t / T.T), F = a.ftp, cp = f => f.map(q => Object.assign({}, q)); if (F && F.f[0].x != null) { if (!T.f) { T.f = cp(F.f); T.h = a.fh || [0, 0]; T.his = cp(F.f); } F.f = T.his; } body(a, clip); if (T.f) T.his = F.f; if (T.t >= T.T && (!T.late || T.t > T.T + .25) || a.own && a.own.kind === "ko") { a.oa = null; note(a); return; } if (a.bmode !== "stand") T.f = null;
     const was = B.read(G, W0), q = PAR.map((p, i) => qs(T.q[i], p < 0 ? was.D[0] : qm(qc(was.D[p]), was.D[i]), u)), off = [G.h0[0] + a.drift[0], 0, G.h0[1] + a.drift[1]], hip = mix3([T.hip[0] + off[0], T.hip[1], T.hip[2] + off[2]], was.P[0], u), K = B.fk(q, was.o, hip), ws = (a.attach || []).map(w => { if (w.gone || !w.gp) return null; const C = wep(a, w, G), b = wepNow(a, w); return C && { w, C, b }; });
     if (a.bmode === "stand" && T.f) { const k = T.t / T.T, uu = A.scale * a.size, mv = T.f.map((q, i) => hypot(q.x - T.his[i].x, q.z - T.his[i].z) / uu / G.H), far = mv[0] > mv[1] ? 0 : 1, both = min(...mv) > .03, fd = F.drop; F.f = T.f.map((q, i) => { const p = both ? clamp(i === far ? k / .6 : (k - .4) / .6, 0, 1) : clamp(k / .9, 0, 1), e = sm(p), h = T.his[i], go = mv[i] > .004; return Object.assign({}, h, { x: q.x + (h.x - q.x) * e, z: q.z + (h.z - q.z) * e, y: q.y + atan2(sin(h.y - q.y), cos(h.y - q.y)) * e, fx: q.x, fz: q.z, t: go ? p : T.h[i] > .012 ? min(.999, k) : 1, h0: max(0, T.h[i] - .008) }); }); F.drop = 0; BFEET.run(a, K, G, "stand", dt, true); F.drop = fd; } const S = { c: {}, rel: 0, weps: [null, null] }; for (const m of ws) if (m) { const i = m.w.side < 0 ? 0 : 1, h = SIDE[i].h, f = T.wq[i]; let [d, z] = f ? wmix(f, m.b, u) : m.b; const g = qv(K.D[h], m.C.ga).map(x => x * m.C.head), c = qto(g, d); if (B.qang(c) < 1.4) K.D[h] = qm(c, K.D[h]); m.now = [d, z]; m.w.sd2 = m.now; m.P = K.P[h]; S.weps[i] = m; }
     T.late = slow(a, S, G, K, dt, -1); a.spd = armDirs(G, K); for (const m of ws) if (m) m.w.put = put; B.write(A, G, W0, was, K); for (let j = 0; j < A.joints.length; j++) E.mul(a.sk, j * 16, W0, A.joints[j] * 16, A.ibm, j * 16);
