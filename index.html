@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <script>try{var u=new URL(location.href);if(/^\d{12}$/.test(u.searchParams.get("v")||"")){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}</script>
+<script>if(self!==top){try{window.stop()}catch(e){}document.documentElement.innerHTML="<body style=\"margin:0;background:#07132f;color:#fff;font:600 17px sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center\"><p>Tydration Vault opens in its own window.<br><br><a style=\"color:#f6c453\" target=\"_blank\" rel=\"noopener\" href=\"https://tydrationvault.com/\">Open Tydration Vault</a></p></body>"}</script>
 <meta charset="utf-8">
 <script>/* 29.6 hot fix: somebody who is signed in never sees the welcome page of a visitor first (p2_shell.js takes the class away once the account is there) */ try { if (Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); })) document.documentElement.classList.add("wasin"); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4295,6 +4296,20 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
 @media(max-width:390px){.p9bo{gap:6px}.p9home,.p9now,.p9run{padding:3px 7px;font-size:11px}.p9up{font-size:11px;padding:4px 7px}.p9fi{padding:2px 5px;font-size:10.5px}.p9own{gap:7px}.p9tx,.p9gt{font-size:12px}}
 
 
+/* 5.8.3 safety update: the owner's crown, the password window, "wagers open after 24 hours", payments in the Owner Panel */
+.obdg { display: inline-block; flex: none; width: .92em; height: .92em; min-width: 14px; min-height: 14px; margin: 0 .3em 0 0; vertical-align: -.1em; -webkit-text-fill-color: initial;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f6c453' stroke='%23f6c453' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z'/%3E%3Cpath d='M5 21h14' fill='none'/%3E%3C/svg%3E") center / contain no-repeat !important; }
+.obdg[hidden] { display: none !important; }
+.pvopt.pvopt .obdg { width: 16px; height: 16px; border-radius: 0; box-shadow: none; }
+.s583-p { margin: 0 0 14px; color: var(--t2-muted); font: 400 15px/1.5 Inter, sans-serif; } .s583-pw .pe2-msg { min-height: 22px; margin: 8px 0 12px; }
+.s583-wait { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0; padding: 14px 16px; border: 1px solid #b5944f; border-radius: 14px; background: #102441; } .s583-wait > .t2i { flex: none; margin-top: 1px; color: var(--t2-gold); }
+.s583-wait b { font: 700 15px/1.4 Inter, sans-serif; } .s583-wait div > b { display: block; margin-bottom: 4px; } .s583-wait span { display: block; font: 400 14px/1.5 Inter, sans-serif; color: #c5d5ec; }
+#emrm { margin-left: 8px; } @media (max-width: 400px) { #emf > .t2-btn { width: 100%; margin: 8px 0 0; } }
+#ownpay:not(:empty) { margin-bottom: 16px; } .s583-iss { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 13px 0; border-top: 1px solid #2b4363; } .s583-iss:first-child { border-top: 0; }
+.s583-iss > div { flex: 1 1 220px; min-width: 0; } .s583-iss b { display: block; font: 650 14.5px/1.4 Inter, sans-serif; overflow-wrap: anywhere; } .s583-iss small { display: block; font: 400 13px/1.5 Inter, sans-serif; color: var(--t2-muted); overflow-wrap: anywhere; }
+.s583-st { display: inline-block; margin-top: 5px; padding: 2px 9px; border-radius: 999px; font: 700 12px/1.5 Inter, sans-serif; background: #2b4363; color: #dbe8f8; } .s583-st.bad { background: #6b2430; color: #ffd9dc; } .s583-st.ok { background: #175038; color: #b9f5d3; }
+.s583-todo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
 /* ---- the site's window around it ---- */
 #vaultmodal .vbox.v9 > .vaura, #vaultmodal .vbox.v9 > .vrays, #vaultmodal .vbox.v9 > .vsparks, #vaultmodal .vbox.v9 > .vring, #vaultmodal .vbox.v9 > .vglow, #vvideo, #vcanvas { display: none !important; }
 .v9safe { display: none; position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .6)); animation: v9fl 3s ease-in-out infinite; } .v9sit .v9safe { display: block; } @keyframes v9fl { 50% { transform: translateY(-9px); } }
@@ -4493,9 +4508,9 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612250005'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612250005'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612250005'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251230'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251230'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251230'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4510,9 +4525,9 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612250005'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612250005'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612250005'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251230'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251230'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251230'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -4618,6 +4633,7 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
   <section id="resetp" class="hidden acct">
     <div class="acard narrow">
       <h2 class="ah">Choose a new password</h2>
+      <p class="anote" id="rpwho"></p>
       <form id="resetform" autocomplete="on">
         <label class="fl">New password<input id="rp1" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters"></label>
         <label class="fl">Type it again<input id="rp2" type="password" autocomplete="new-password" minlength="6" required></label>
@@ -5441,7 +5457,7 @@ function route() {
   route();
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script>
 /* ================= TYDRATION AVATARS =================
    avatarSVG(cfg, {head:true | upper:true | view:"back"}) -> an SVG string, drawn from shapes so it stays sharp at any size.
@@ -5503,14 +5519,18 @@ const AV_DEFAULT = { body: "masc", build: "average", height: 1, skin: "#e2aa7d",
 const AV_OLD = {                                          // ids from the first avatar maker -> the closest new one
   shoes: { slides: "slides" }, top: {}, bottom: {}, glasses: {}, hair: {}, hat: {}, neck: {}, watch: {}, eyes: {}, mouth: {}, facial: {} };
 
+/* 5.8.3: whatever is saved as an avatar, this gives back a complete, drawable one: only the choices the maker knows, never anything else that was in there */
+const avObj = v => v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length ? v : null;      // a saved avatar, or null
 function avFix(c) {
-  c = c || {};
-  const o = Object.assign({}, AV_DEFAULT, c);
+  c = avObj(c) || {}; const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const o = {}, txt = k => has(c, k) && typeof c[k] === "string" && c[k].length <= 40 ? c[k] : "";
+  for (const k of Object.keys(AV_DEFAULT)) o[k] = AV_DEFAULT[k];
+  for (const k of Object.keys(AV_OPTIONS)) { const v = txt(k), old = AV_OLD[k]; if (AV_OPTIONS[k].some(x => x[0] === v)) o[k] = v; else if (old && has(old, v)) o[k] = old[v]; }
   if (!c.body && c.build === "curvy") o.body = "fem";
-  for (const k of Object.keys(AV_OPTIONS)) if (!AV_OPTIONS[k].some(x => x[0] === o[k])) o[k] = (AV_OLD[k] && AV_OLD[k][o[k]]) || AV_DEFAULT[k];
-  o.height = Math.max(0.85, Math.min(1.15, +o.height || 1));
+  const h = has(c, "height") && /^(number|string)$/.test(typeof c.height) ? +c.height : 1;
+  o.height = Math.max(0.85, Math.min(1.15, h || 1));
   for (const k of ["skin", "hairColor", "eyeColor", "hatColor", "glassesColor", "topColor", "accent", "bottomColor", "shoeColor", "jewelColor"])
-    if (!/^#[0-9a-f]{6}$/i.test(o[k] || "")) o[k] = AV_DEFAULT[k];
+    if (/^#[0-9a-f]{6}$/i.test(txt(k))) o[k] = txt(k);
   return o;
 }
 function avRandom() {
@@ -6348,13 +6368,38 @@ function bestVaultPrice(q, S = STORE) {
 }
 const PACK_TIERS = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];   // each price card glows like a prize rarity
 let STORE_MODE = "vault";
-const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
+/* 5.8.3: links that carry a sign-in. The library no longer reads them by itself (a link could sign you in to somebody else's account without a word).
+   The address is cleaned at once; only a password reset link is kept, and authLink() below decides what happens with it. */
+const AUTH_LINK = (function () {
+  const KEYS = ["access_token", "refresh_token", "provider_token", "provider_refresh_token", "token_hash", "expires_in", "expires_at", "token_type", "error", "error_code", "error_description", "sb"];
+  try {
+    const u = new URL(location.href), h = new URLSearchParams(u.hash.replace(/^#/, "")), q = u.searchParams, inHash = h.has("access_token") || h.has("refresh_token") || h.has("token_hash") || h.has("error_code") || h.has("error_description");
+    const inQ = q.has("access_token") || q.has("refresh_token") || q.has("token_hash"); if (!inHash && !inQ) return null;
+    const p = inHash ? h : q, r = p.get("type") === "recovery" && p.get("access_token") && p.get("refresh_token") ? { access_token: p.get("access_token"), refresh_token: p.get("refresh_token") } : p.get("error_code") === "otp_expired" ? { late: true } : null;
+    if (inQ) { KEYS.forEach(k => q.delete(k)); q.delete("type"); }
+    history.replaceState(history.state, "", u.pathname + u.search + (inHash ? "" : u.hash)); return r;
+  } catch (e) { return null; }
+})();
+const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }) : null;
 let ME = null;               // { id, username, avatar, tiktok_key, tiktok_name }
 let ONLINE = new Set();
 const PROF = {};             // id -> profile
 const PROF_BY_KEY = {};      // vault key -> profile
 const ACCT_IDS = ["login", "mine", "linkp", "avatared", "boardp", "redeemp", "inbox", "thread", "store", "forgot", "resetp", "terms"];
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* ---------- 5.8.3: the gold crown beside the owner's name ----------
+   Every name gets a mark that stays hidden; the server says whose name it belongs to (badge_ids). By account id, or by username where only the name is known (usernames are unique). */
+const OWNB = { ids: new Set(), names: new Set() };
+const obdgOn = (id, name) => id ? OWNB.ids.has(id) : !!name && OWNB.names.has(String(name).toLowerCase());
+function obdg(id, name) { return '<i class="obdg" title="Owner" role="img" aria-label="Owner" data-b="' + esc(id || "") + '" data-bn="' + esc(id ? "" : name || "") + '"' + (obdgOn(id, name) ? "" : " hidden") + "></i>"; }
+function nameTo(el, name, id) { el.textContent = name; el.insertAdjacentHTML("afterbegin", obdg(id, name)); }
+async function obdgLoad() {
+  try { const { data, error } = await sb.rpc("badge_ids"); if (error || !Array.isArray(data) || !data.length) return; const ids = data.filter(i => typeof i === "string"); await loadProfiles(ids);
+    ids.forEach(i => { OWNB.ids.add(i); const p = PROF[i]; if (p && p.username) OWNB.names.add(String(p.username).toLowerCase()); });
+    document.querySelectorAll(".obdg").forEach(e => { e.hidden = !obdgOn(e.dataset.b, e.dataset.bn); }); } catch (e) {}
+}
+const noFn = e => !!e && (/^(PGRST202|42883)$/.test(e.code || "") || /could not find the function|function .* does not exist/i.test(e.message || ""));      // the database update isn't in yet
 
 /* ---------- little helpers ---------- */
 function focusSoon(id) {                                  // the cursor goes to the first box, unless the player is already typing in another one
@@ -6393,6 +6438,7 @@ function toast(msg, bad) {
   t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
   clearTimeout(t._h); t._h = setTimeout(() => t.className = "toast", 3200);
 }
+const NAME_TAKEN = "That name is reserved. Pick another one.";
 function nice(err) {
   const m = (err && (err.message || err.error_description || err.msg)) || String(err || "Something went wrong");
   if (/Invalid login credentials/i.test(m)) return "That username and password don't match.";
@@ -6401,6 +6447,10 @@ function nice(err) {
   if (/rate limit|too many/i.test(m)) return "Too many tries. Wait a minute and try again.";
   if (/Slow down/i.test(m)) return "Slow down a little - too many messages in a minute.";
   if (/row-level security|violates/i.test(m)) return "That isn't allowed (they may have blocked you).";
+  if (/trade_bad_items/.test(m)) return "Something in this trade doesn't work. Pick the items again and send a new offer.";
+  if (/trade_too_many/.test(m)) return "You have too many open trade offers. Wait for an answer or cancel one first.";
+  if (/name_reserved/.test(m)) return NAME_TAKEN;
+  if (/avatar_too_big/.test(m)) return "That look couldn't be saved. Pick your avatar again.";
   let cd = /trade_cooldown:(\d+)/.exec(m);
   if (cd) return "They just declined your last offer. You can send them another trade in " + cd[1] + " seconds.";
   if (/trade_expired/.test(m)) return "That trade offer has run out of time.";
@@ -6419,14 +6469,14 @@ function go(params, push) {
 function markNav() { if (typeof sh2Sync === "function") sh2Sync(); }   // which link is lit: p2_shell.js looks at the page that is showing
 function closeMenus() { document.querySelectorAll(".menu").forEach(m => m.classList.add("hidden")); if (typeof sh2Shut === "function") sh2Shut(); }
 function picHTML(p, size) {                            // round avatar head + online dot
-  const cfg = p && p.avatar && Object.keys(p.avatar).length ? p.avatar : null;
-  const inner = cfg ? (p.id && typeof avPic === "function" ? avPic(p, cfg) : avatarSVG(cfg, { head: true })) : '<span class="ini">' + esc(((p && p.username) || "?").slice(0, 1).toUpperCase()) + "</span>";
+  const cfg = avObj(p && p.avatar), ini = () => '<span class="ini">' + esc(String((p && p.username) || "?").slice(0, 1).toUpperCase()) + "</span>"; let inner;
+  try { inner = cfg ? (p.id && typeof avPic === "function" ? avPic(p, cfg) : avatarSVG(cfg, { head: true })) : ini(); } catch (e) { inner = ini(); }      // (one bad avatar never stops a list)
   return '<span class="avpic ' + (size || "") + (p && ONLINE.has(p.id) ? " on" : "") + '" data-uid="' + esc(p ? p.id : "") + '">' + inner + "<i></i></span>";
 }
 function paintDots() { document.querySelectorAll(".avpic[data-uid]").forEach(e => e.classList.toggle("on", ONLINE.has(e.dataset.uid))); renderThreadStatus(); }
 function needSignIn(msg) { toast(msg || "Sign in first"); openLogin(true); }
 function standHTML(p) {
-  const cfg = p && p.avatar && Object.keys(p.avatar).length ? p.avatar : AV_DEFAULT;
+  const cfg = avFix(p && p.avatar);
   return '<div class="pedestal"></div>' + avatarTurnHTML(cfg);
 }
 function bindTurns(root, keep) {                          // drag the avatar left or right to spin them round
@@ -6453,6 +6503,7 @@ async function refreshMe() {
   if (!session) { ME = null; return; }
   const { data } = await sb.from("profiles").select("id,username,avatar,tiktok_key,tiktok_name,verified").eq("id", session.user.id).maybeSingle();
   ME = data || { id: session.user.id, username: (session.user.user_metadata || {}).username || "me", avatar: {} };
+  ME.born = session.user.created_at || null; ME.srv = session.expires_at && session.expires_in ? (session.expires_at - session.expires_in) * 1000 : 0;      // 5.8.3: when the account was made, and a server time that is certainly over (a wrong clock on the device never locks anybody out)
   ME.linked = !!ME.tiktok_key;                           // (Update 28.4) every account has its vault: an old TikTok-named one, or its website vault (site_key)
   if (!ME.linked) { const me_ = ME; try { const r = await sb.from("profiles").select("site_key").eq("id", ME.id).maybeSingle(); if (r.data && r.data.site_key) { me_.site_key = r.data.site_key; me_.tiktok_key = r.data.site_key; me_.linked = true; me_.tiktok_name = me_.username; } } catch (e) {} if (me_.site_key === undefined) me_.site_key = null; }   // null = looked, none (so pages stop waiting)
   PROF[ME.id] = ME; if (ME.tiktok_key) PROF_BY_KEY[ME.tiktok_key] = ME;
@@ -6519,13 +6570,13 @@ function navMatches(q) {
 function navFindRender() {
   const q = $("nq").value.trim(), box = $("nres"), say = $("nsay");
   if (q.replace(/^@/, "").length < 2) {                      // nothing typed yet: your own vault is one tap away
-    box.innerHTML = ME ? '<button type="button" role="option" data-own="1">' + picHTML(ME, "sm") + '<span class="nrn"><b>' + esc(ME.username) + "</b><small>Your vault</small></span></button>" : "";
+    box.innerHTML = ME ? '<button type="button" role="option" data-own="1">' + picHTML(ME, "sm") + '<span class="nrn"><b>' + obdg(ME.id) + esc(ME.username) + "</b><small>Your vault</small></span></button>" : "";
     say.textContent = "Type at least 2 letters of a player\u2019s name."; const o = box.querySelector("[data-own]"); if (o) o.onclick = () => { navFindClose(); openMyVault(true); }; return; }
   const list = navMatches(q);
   box.innerHTML = list.length ? list.map((p, i) => {
     const prof = vaultOwner(p);
     return '<button type="button" role="option" data-i="' + i + '">' + (prof ? picHTML(prof, "sm") : '<span class="nri">' + esc(p.name.slice(0, 1).toUpperCase()) + "</span>") +
-      '<span class="nrn"><b>' + esc(p.name) + "</b>" + (p.handle ? "<small>@" + esc(p.handle) + "</small>" : "") + "</span></button>";
+      '<span class="nrn"><b>' + (prof ? obdg(prof.id) : "") + esc(p.name) + "</b>" + (p.handle ? "<small>@" + esc(p.handle) + "</small>" : "") + "</span></button>";
   }).join("") : "";
   say.textContent = list.length ? "" : "No matching vaults. Check the spelling or clear your search.";
   box.querySelectorAll("button").forEach(b => b.onclick = () => navFindOpen(list[+b.dataset.i]));
@@ -6580,8 +6631,9 @@ $("authform").addEventListener("submit", async e => {
     if (MODE === "up") {
       const { data: taken } = await sb.from("profiles").select("id").ilike("username", u).limit(1);
       if (taken && taken.length) throw new Error("already exists");
+      let rsv = null; try { rsv = await sb.rpc("name_reserved", { p_name: u }); } catch (e) {} if (rsv && !rsv.error && rsv.data === true) throw new Error(NAME_TAKEN);
       const { data, error } = await sb.auth.signUp({ email, password: p, options: { data: { username: u } } });
-      if (error) throw error;
+      if (error) throw /Database error/i.test(error.message || "") ? new Error("This account couldn't be made with that name. Try another name.") : error;
       if (!data.session) throw new Error("Account made, but sign-in is waiting for an email check. (Owner: turn off 'Confirm email' in Supabase.)");
       await refreshMe(); renderNav(); startPresence(); startInbox();
       const em = $("aem").value.trim();
@@ -6604,8 +6656,37 @@ $("authform").addEventListener("submit", async e => {
 });
 
 /* ---------- password reset by email ---------- */
+/* 5.8.3: the server only changes or removes this email for somebody who just typed the password (recovery_email_set). -> null when it is done, else { message, why } */
+async function recEmailSet(email) {
+  const { data, error } = await sb.rpc("recovery_email_set", { p_email: email || null });
+  if (noFn(error)) { const T = sb.from("recovery_emails"), r = email ? await T.upsert({ user_id: ME.id, email, updated_at: new Date().toISOString() }) : await T.delete().eq("user_id", ME.id); return r.error || null; }      // the update isn't in the database yet: the old way
+  if (error) return error; if (data && data.ok) return null; const why = data && data.why;
+  return { why, message: why === "password" ? "Type your password to change this email." : why === "email" ? "That email doesn't look right." : why === "busy" ? "That's a lot of changes at once. Wait a few minutes and try again." : "That didn't work. Try again." };
+}
+// asks for the password in a window, signs in again with it and does `then` (-> null or an error). -> null: done, false: closed
+function passwordAsk(title, text, go_, then) {
+  return new Promise(res => {
+    let out = false, busy = false; const id = ME.id;
+    const s = T2.sheet({ title, cls: "s583-pw", focus: "#pwq", busy: () => busy, onClose: () => res(out), html: '<form id="pwf" class="pe2" novalidate><p class="s583-p">' + esc(text) + '</p><input type="text" name="username" autocomplete="username" value="' + esc(ME.username) + '" hidden><label class="pe2-f">Your password<input class="t2-in" id="pwq" type="password" autocomplete="current-password" maxlength="200" aria-describedby="pwm"></label><div class="pe2-msg" id="pwm" role="alert"></div><div class="ar2-two">' + T2.btn("pwno", "Cancel", "", "") + T2.btn("pwgo", go_, "", "gold") + "</div></form>" });
+    const q = $("pwq"), m = $("pwm"), b = $("pwgo"), say = (t, bad) => { m.className = "pe2-msg" + (bad ? " bad" : ""); m.textContent = t; }; b.type = "submit"; $("pwno").onclick = () => s.close(); q.oninput = () => say("");
+    $("pwf").onsubmit = async e => {
+      e.preventDefault(); if (busy) return; const p = q.value; if (!p) { say("Type your password.", true); q.focus(); return; }
+      busy = b.disabled = $("pwno").disabled = true; say("One moment\u2026"); let err = null;
+      try {
+        const { data: { session } } = await sb.auth.getSession(), mail = session && session.user && session.user.id === id && session.user.email || userEmail(ME.username);
+        const { data, error } = await sb.auth.signInWithPassword({ email: mail, password: p });
+        if (error) err = { message: /Invalid login credentials/i.test(error.message || "") ? "That password isn't right. Try again." : nice(error) };
+        else if (data && data.session && data.session.user && data.session.user.id !== id) err = { message: "That password isn't right. Try again." };
+        else err = await then();
+      } catch (x) { err = x; }
+      busy = false; if (!s.el.isConnected) return; b.disabled = $("pwno").disabled = false;
+      if (err) { say(err.why === "password" ? "We couldn't check your password. Try again." : nice(err), true); q.select(); q.focus(); return; }
+      out = null; s.close();
+    };
+  });
+}
 async function saveRecoveryEmail(email, quiet, raw) {   // raw: gives the error back (or null) so a form can show it beside itself
-  const { error } = await sb.from("recovery_emails").upsert({ user_id: ME.id, email, updated_at: new Date().toISOString() });
+  const error = await recEmailSet(email);
   if (raw) return error || null;
   if (error) { if (!quiet) toast(nice(error), true); return false; }
   if (!quiet) toast("Email saved - you can now reset your password if you forget it");
@@ -6626,8 +6707,26 @@ $("forgotform").addEventListener("submit", async e => {
   toast("If that account has an email saved, a reset link is on its way. Check your inbox and spam.");
   openLogin(true);
 });
-let RECOVERY = /type=recovery/.test(location.hash);
-function openReset() { show("resetp"); focusSoon("rp1"); }
+let RECOVERY = false;
+function openReset() { show("resetp"); $("rpwho").textContent = ME ? "For the account " + ME.username + "." : ""; focusSoon("rp1"); }
+const RESET_LATE = "That reset link doesn't work anymore. Ask for a new one.";
+/* 5.8.3: a password reset link. Nobody signed in, or it is your own account: on to the new password. Somebody else is signed in: ask first, and nothing changes on No. */
+async function authLink(asking) {
+  const L = AUTH_LINK; if (!L || !sb || L.used) return; if (L.late) { L.used = true; return void toast(RESET_LATE, true); }
+  const { data: { session } } = await sb.auth.getSession(); let who = "";
+  try { who = JSON.parse(atob(L.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || ""; } catch (e) {}
+  const other = !!(session && session.user.id !== who); if (other && !asking) return;      // the page of the player who is signed in comes first, then the question
+  L.used = true; if (!who) return void toast(RESET_LATE, true);
+  if (other) {
+    const { data: p } = await sb.from("profiles").select("username").eq("id", who).maybeSingle(); if (!p) return void toast(RESET_LATE, true);
+    if (!(await askBox({ title: "Reset the password for " + p.username + "?", html: "You are signed in as <b>" + esc(ME ? ME.username : "someone else") + "</b>. If you go on, you are signed out of it and signed in as <b>" + esc(p.username) + "</b>. Only do this if you asked for the reset yourself.", yes: "Reset password", no: "No, stay here" }))) return;
+  }
+  const { data, error } = await sb.auth.setSession({ access_token: L.access_token, refresh_token: L.refresh_token });
+  if (error || !data || !data.session) return void toast(RESET_LATE, true);
+  if (other) { try { sessionStorage.setItem("tyd_reset", who); } catch (e) {} location.replace(location.pathname); return; }      // a fresh page, so nothing of the other account stays
+  RECOVERY = true;
+}
+async function resetAgain() { let id = ""; try { id = sessionStorage.getItem("tyd_reset"); sessionStorage.removeItem("tyd_reset"); } catch (e) {} if (!id) return; const { data: { session } } = await sb.auth.getSession(); if (session && session.user.id === id) RECOVERY = true; }
 $("resetform").addEventListener("submit", async e => {
   e.preventDefault();
   const a = $("rp1").value, b2 = $("rp2").value;
@@ -6646,14 +6745,19 @@ async function renderEmailRow(note) {
   const mask = e => e.replace(/^(.)(.*)(@.*)$/, (m, a, b, c) => a + "*".repeat(Math.min(6, b.length)) + c);
   box.innerHTML = '<h3 class="t2-h3">Password reset email</h3><p>' + (data ? "Saved: <b>" + esc(mask(data.email)) + "</b>" : "No email saved yet. Add one so you can reset your password if you forget it.") + "</p>" +
     '<form id="emf" novalidate><label class="pe2-f">' + (data ? "New email" : "Email") + '<input class="t2-in" id="emi" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" maxlength="200" aria-describedby="emmsg"></label>' +
-    '<div class="pe2-msg' + (note ? " good" : "") + '" id="emmsg" role="status" aria-live="polite">' + esc(note || "") + '</div><button class="t2-btn" id="emgo" type="submit">' + (data ? "Change email" : "Save email") + "</button></form>";
+    '<div class="pe2-msg' + (note ? " good" : "") + '" id="emmsg" role="status" aria-live="polite">' + esc(note || "") + '</div><button class="t2-btn" id="emgo" type="submit">' + (data ? "Change email" : "Save email") + "</button>" + (data ? ' <button class="t2-btn" id="emrm" type="button">Remove email</button>' : "") + "</form>";
   const say = (t, bad) => { const m = $("emmsg"); m.className = "pe2-msg " + (bad ? "bad" : ""); m.textContent = t; };
   $("emi").oninput = () => say("");
   $("emf").onsubmit = async e => { e.preventDefault(); const b = $("emgo"), v = $("emi").value.trim(); if (b.disabled) return;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { say("That email doesn't look right.", true); $("emi").focus(); return; }
-    b.disabled = true; say("Saving\u2026"); let error = null; const rv = ROLE.v; try { error = await saveRecoveryEmail(v, true, true); } catch (x) { error = x; } if (rv !== ROLE.v) return;
+    save(v, b, "Email saved. You can now reset your password if you forget it."); };
+  async function save(v, b, done) {                                         // v = "" takes the saved email away
+    b.disabled = true; say("Saving\u2026"); let error = null; const rv = ROLE.v; try { error = await recEmailSet(v); } catch (x) { error = x; } if (rv !== ROLE.v) return;
+    if (error && error.why === "password") { say(""); error = await passwordAsk(v ? data ? "Change your email" : "Save your email" : "Remove your email", v ? "So nobody else can change it, type your password." : "So nobody else can remove it, type your password.", v ? "Save email" : "Remove email", () => recEmailSet(v)); if (rv !== ROLE.v) return; if (error === false) { b.disabled = false; return; } }
     if (error) { b.disabled = false; say(nice(error), true); return; }
-    renderEmailRow("Email saved. You can now reset your password if you forget it."); };
+    renderEmailRow(done);
+  }
+  if ($("emrm")) $("emrm").onclick = async () => { const rv = ROLE.v; if (await askBox({ title: "Remove your email?", html: "Without it you can't reset your password if you forget it.", yes: "Remove email", no: "Keep it" }) && rv === ROLE.v && $("emrm")) save("", $("emrm"), "Email removed."); };
 }
 
 /* ---------- My account: who you are, then your battles, your heroes and your vault (29.2: rows instead of tiles; Settings and Redeem code are the tabs next to it) ---------- */
@@ -6662,7 +6766,7 @@ function openMine(push, settings) {
   if (settings) return openSettings(push, "account");
   show("mine"); if (push) go({ me: 1 }); acctTabs("me");
   avStand($("mestand"), ME);
-  $("mename").textContent = "@" + ME.username;
+  nameTo($("mename"), "@" + ME.username, ME.id);
   $("mesub").textContent = "Tydrater profile" + (ME.created_at ? " \u00b7 since " + new Date(ME.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short" }) : "");
   renderMeStats();
 }
@@ -6811,7 +6915,7 @@ function openAvatar(push, page) {
   if (push) go({ avatar: 1 });
   show("avatared");
   let draft = null; try { draft = JSON.parse(localStorage.getItem("tyd_avatar_draft") || "null"); } catch (e) {}
-  AVC = avFix((ME && ME.avatar && Object.keys(ME.avatar).length) ? ME.avatar : (draft || AV_DEFAULT));
+  AVC = avFix(avObj(ME && ME.avatar) || draft);
   $("avcats").innerHTML = AV_CATS.map(c => '<button type="button" class="avcat' + (c[0] === AVCAT ? " on" : "") + '" data-c="' + c[0] + '">' + c[1] + "</button>").join("");
   $("avcats").querySelectorAll(".avcat").forEach(b => b.onclick = () => { AVCAT = b.dataset.c; $("avcats").querySelectorAll(".avcat").forEach(x => x.classList.toggle("on", x === b)); renderAvOpts(); if (!AVE.flat && AVE.el) AV3D.frame(AVE.el, AV_VIEW[AVCAT] || "full"); avTabs(); });
   avTabs(); if (ME && !wearOf(ME.id)) wearNeed([ME.id]).then(() => { if (Object.keys(avEdWear()).length && !$("avatared").classList.contains("hidden")) { renderAvatarPrev(); renderAvOpts(); } });
@@ -6966,7 +7070,7 @@ function offerPopup(t) {
   const w = document.createElement("div"); w.className = "askwrap offerwrap"; w.dataset.id = t.id;
   const box = document.createElement("div"); box.className = "askbox offerbox"; box.setAttribute("role", "alertdialog");
   const p = PROF[t.from_user] || {};
-  box.innerHTML = '<button type="button" class="mclose" aria-label="Close">&times;</button><h3>\u21c4 ' + esc(p.username || "Someone") + " sent you a trade offer</h3>";
+  box.innerHTML = '<button type="button" class="mclose" aria-label="Close">&times;</button><h3>\u21c4 ' + obdg(p.id) + esc(p.username || "Someone") + " sent you a trade offer</h3>";
   const card = tradeCard(t); box.appendChild(card);
   const foot = document.createElement("div"); foot.className = "offerfoot";
   foot.innerHTML = '<button type="button" class="btn-ghost sm ochat">Open chat</button><button type="button" class="linkbtn olater">Decide later</button>';
@@ -7080,7 +7184,7 @@ async function renderInbox() {
 function mailRow(p, text, when, unread) {
   const b = document.createElement("button"); b.type = "button"; b.className = "pe2-row" + (unread ? " unread" : ""); b.dataset.o = p.id;
   b.innerHTML = picHTML(p, "md") + "<span><b></b><small></small></span><span class=\"pe2-rr\"><small>" + (when || "") + "</small>" + (unread ? '<em aria-label="' + unread + ' new">' + (unread > 99 ? "99+" : unread) + "</em>" : "") + "</span>";
-  b.querySelector("b").textContent = p.username; b.querySelector("small").textContent = text || ""; return b;
+  nameTo(b.querySelector("b"), p.username, p.id); b.querySelector("small").textContent = text || ""; return b;
 }
 $("newmsg").onclick = () => {
   const s = T2.sheet({ title: "New message", focus: "#ibq", html: '<label class="pe2-f">Find a player<input class="t2-in" type="search" id="ibq" placeholder="Player name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"></label><div id="ibres" aria-live="polite"></div>' });
@@ -7226,7 +7330,7 @@ async function openThread(uid, push) {
   if (CUR_CHAT !== uid) { $("msgs").innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; delete $("msgs").dataset.k; }
   mailFrom(push, uid); CUR_CHAT = uid; show("thread"); if (push) go({ chat: p.username });
   $("tpic").outerHTML = picHTML(p, "md").replace('class="avpic', 'id="tpic" class="avpic');
-  $("tname").textContent = p.username; $("cmsg").value = DRAFT[uid] || ""; $("cmsg").setAttribute("aria-label", "Message " + p.username); $("cmerr").textContent = "";
+  nameTo($("tname"), p.username, p.id); $("cmsg").value = DRAFT[uid] || ""; $("cmsg").setAttribute("aria-label", "Message " + p.username); $("cmerr").textContent = "";
   renderThreadStatus();
   $("tvault").classList.toggle("hidden", !(p.tiktok_key || vaultOfUid(uid)));
   renderInbox(); await renderThread(true);
@@ -7237,8 +7341,15 @@ function renderThreadStatus() {
   if (!CUR_CHAT || !$("tstatus")) return;
   $("tstatus").innerHTML = ONLINE.has(CUR_CHAT) ? '<span class="dot"></span>Online now' : "Offline";
 }
+/* 5.8.3: the lists of a trade come from another player: only real entries are drawn and counted (a name and a whole number from 1), the same thing twice is one line */
+function trList(list) {
+  const M = new Map(); for (const e of Array.isArray(list) ? list : []) if (trOk(e)) M.set(e[0], (M.get(e[0]) || 0) + (e[1] == null ? 1 : e[1]));
+  return [...M];
+}
+const trOk = e => Array.isArray(e) && typeof e[0] === "string" && !!e[0].trim() && e[0].length <= 200 && (e[1] == null || (Number.isInteger(e[1]) && e[1] >= 1 && e[1] <= 9999));
+const trBad = x => { const A = Array.isArray(x.offer) ? x.offer : x.offer == null ? [] : [0], B = Array.isArray(x.want) ? x.want : x.want == null ? [] : [0]; return !(A.length + B.length) || A.length > 200 || B.length > 200 || !A.every(trOk) || !B.every(trOk); };
 function itemsLine(list) {
-  const L = list || [];
+  const L = trList(list);
   const rows = L.map(([n, c]) => { const t = tierOf(n);
     return '<span class="ti"><img alt="" data-n="' + esc(n) + '"><span class="tin"><b>' + esc(n) + (c > 1 ? " &times;" + c : "") + '</b>' +
       '<em class="tr t-' + t + '">' + TIER_LABEL[t] + '</em><i>' + fmt(priceOf(n) * (c || 1)) + ' Tydraters</i></span></span>'; }).join("");
@@ -7293,24 +7404,24 @@ function ownCount(key, n) { const p = key && DATA.players[key]; if (!p) return 0
 function tradeMissing(x) {
   const fromP = PROF[x.from_user] || {}, toP = PROF[x.to_user] || {};
   if (!fromP.tiktok_key || !toP.tiktok_key || !DATA.players) return null;
-  for (const [n, c] of x.offer || []) if (ownCount(fromP.tiktok_key, n) < c) return { who: x.from_user, n };
-  for (const [n, c] of x.want || []) if (ownCount(toP.tiktok_key, n) < c) return { who: x.to_user, n };
+  for (const [n, c] of trList(x.offer)) if (ownCount(fromP.tiktok_key, n) < c) return { who: x.from_user, n };
+  for (const [n, c] of trList(x.want)) if (ownCount(toP.tiktok_key, n) < c) return { who: x.to_user, n };
   return null;
 }
 /* a trade in the conversation: an open offer shows both sides and its buttons; a finished one is one line with its real outcome (tap it for both sides) */
 function tradeCard(x) {
   const st = trState(x), mineOffer = x.from_user === ME.id, pend = st === "pending", W = TR_WORD[st] || ["Trade", "ArrowLeftRight"], who = PROF[mineOffer ? x.to_user : x.from_user] || {}, oth = who.username || "them";
-  const nm = l => (l || []).map(([n, c]) => n + (c > 1 ? " \u00d7" + c : "")).join(", ") || "nothing";
+  const nm = l => trList(l).map(([n, c]) => n + (c > 1 ? " \u00d7" + c : "")).join(", ") || "nothing";
   const cols = '<div class="tcols"><div><small>' + (mineOffer ? "You give" : oth === "them" ? "They give" : esc(oth) + " gives") + "</small>" + itemsLine(x.offer) + '</div><div class="tarrow">' + T2.ic("ArrowLeftRight", 18) + "</div><div><small>" + (mineOffer ? "You receive" : "You give") + "</small>" + itemsLine(x.want) + "</div></div>";
   if (!pend) {
     const gave = nm(mineOffer ? x.offer : x.want), got = nm(mineOffer ? x.want : x.offer), d = document.createElement("details"); d.className = "pe2-status pe2-tr st-" + st;
-    const sub = { done: "You gave " + gave + " and got " + got + ".", accepted: "The items are swapping now.", declined: (mineOffer ? oth + " said no. " : "") + "Both players kept their items.", cancelled: (mineOffer ? "You took it back. " : oth + " took it back. ") + "Both players kept their items.", expired: "The time to respond has passed.", failed: x.result || "Both players kept their items." }[st] || "";
+    const sub = { done: "You gave " + gave + " and got " + got + ".", accepted: "The items are swapping now.", declined: (mineOffer ? oth + " said no. " : "") + "Both players kept their items.", cancelled: (mineOffer ? "You took it back. " : oth + " took it back. ") + "Both players kept their items.", expired: "The time to respond has passed.", failed: typeof x.result === "string" && x.result || "Both players kept their items." }[st] || "";
     d.innerHTML = "<summary>" + T2.ic(W[1], 20) + "<div><b></b><small></small></div>" + T2.ic("ChevronDown", 17) + "</summary>" + cols; d.querySelector("b").textContent = W[0]; d.querySelector("summary small").textContent = sub; return d;
   }
   const d = document.createElement("div"); d.className = "pe2-trade"; const end = x.expires_at && new Date(x.expires_at).getTime();
-  d.innerHTML = '<div class="pe2-trh"><b>' + (mineOffer ? "Your trade offer" : esc(oth) + " offers a trade") + "</b>" + (end ? '<span data-exp="' + end + '">' + T2.ic("Clock", 15) + " <b>" + timeLeft(end - Date.now()) + "</b> left</span>" : "") + "</div>" + cols;
-  const miss = tradeMissing(x), note = document.createElement("p"); note.className = "pe2-trn" + (miss ? " bad" : "");
-  note.textContent = miss ? "This trade can't happen anymore: " + (miss.who === ME.id ? "you don't" : ((PROF[miss.who] || {}).username || "they") + " doesn't") + " have " + miss.n + " anymore." + (mineOffer ? " Cancel it and send a new one." : " Decline it to clear it.") : mineOffer ? "Waiting for " + oth + " to answer." : "";
+  d.innerHTML = '<div class="pe2-trh"><b>' + (mineOffer ? "Your trade offer" : obdg(who.id) + esc(oth) + " offers a trade") + "</b>" + (end ? '<span data-exp="' + end + '">' + T2.ic("Clock", 15) + " <b>" + timeLeft(end - Date.now()) + "</b> left</span>" : "") + "</div>" + cols;
+  const bad = trBad(x), miss = bad ? null : tradeMissing(x), note = document.createElement("p"); note.className = "pe2-trn" + (miss || bad ? " bad" : "");
+  note.textContent = bad ? "Something in this offer isn't right, so it can't be accepted." + (mineOffer ? " Cancel it and send a new one." : " Decline it to clear it.") : miss ? "This trade can't happen anymore: " + (miss.who === ME.id ? "you don't" : ((PROF[miss.who] || {}).username || "they") + " doesn't") + " have " + miss.n + " anymore." + (mineOffer ? " Cancel it and send a new one." : " Decline it to clear it.") : mineOffer ? "Waiting for " + oth + " to answer." : "";
   if (note.textContent) d.appendChild(note);
   const row = document.createElement("div"); row.className = "pe2-trb";
   const btn = (txt, cls, to) => { const b = document.createElement("button"); b.type = "button"; b.className = "t2-btn " + cls; b.textContent = txt;
@@ -7322,7 +7433,7 @@ function tradeCard(x) {
       countUnread(); if (!error && to === "accepted" && typeof refresh === "function") refresh();
       const pop = b.closest(".offerwrap"); if (pop) pop._close(); }; row.appendChild(b); };
   if (mineOffer) btn("Cancel offer", "", "cancelled");
-  else { btn("Decline", "", "declined"); if (!miss) btn("Accept", "gold", "accepted"); }
+  else { btn("Decline", "", "declined"); if (!miss && !bad) btn("Accept", "gold", "accepted"); }
   d.appendChild(row); return d;
 }
 $("cmsg").addEventListener("input", () => { if (CUR_CHAT) DRAFT[CUR_CHAT] = $("cmsg").value; $("cmerr").textContent = ""; });
@@ -7345,7 +7456,7 @@ $("thist").onclick = async () => {
   closeMenus(); const p = PROF[CUR_CHAT]; if (!p) return;
   const { data, error } = await sb.from("trades").select("*").in("from_user", [ME.id, p.id]).in("to_user", [ME.id, p.id]).order("created_at", { ascending: false }).limit(200);
   if (error) { toast(nice(error), true); return; }
-  const nm = l => (l || []).map(([n, c]) => '<span class="t-' + tierOf(n) + '">' + esc(n) + (c > 1 ? " \u00d7" + c : "") + "</span>").join(", ") || "nothing", L = data || [];
+  const nm = l => trList(l).map(([n, c]) => '<span class="t-' + tierOf(n) + '">' + esc(n) + (c > 1 ? " \u00d7" + c : "") + "</span>").join(", ") || "nothing", L = data || [];
   const rowsH = L.map(x => {
     const mine = x.from_user === ME.id, s_ = TR_WORD[trState(x)] || ["Trade", ""], when = new Date(x.updated_at || x.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
     return '<div class="pe2-ev"><div><b>' + s_[0] + "</b><small>You give " + nm(mine ? x.offer : x.want) + "<br>You receive " + nm(mine ? x.want : x.offer) + "<br>" + (mine ? "You offered" : esc(p.username) + " offered") + "</small></div><span>" + when + "</span></div>";
@@ -7777,12 +7888,13 @@ const NEEDS_ACCT = ["login", "forgot", "terms", "me", "myvault", "avatar", "link
   if (!sb) return;
   sb.auth.onAuthStateChange((ev) => {
     if (ev === "SIGNED_OUT") { ME = null; renderNav(); }
-    if (ev === "PASSWORD_RECOVERY") { RECOVERY = true; refreshMe().then(() => { renderNav(); openReset(); }); }
   });
+  try { await resetAgain(); await authLink(false); } catch (e) {}
   await Promise.all([refreshMe(), loadLinkedProfiles()]);
   await loadClaimState();
   renderNav(); startPresence(); startInbox(); startLiveData();
   const q = new URLSearchParams(location.search);
+  obdgLoad(); if (AUTH_LINK && !AUTH_LINK.used) setTimeout(() => authLink(true).catch(() => {}), 0);
   if (RECOVERY && ME) openReset();
   else if (NEEDS_ACCT.some(k => q.get(k))) route();                // these pages needed to know who you are
   else if (!$("home").classList.contains("hidden")) renderDailyHome();
@@ -11726,7 +11838,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612250005";
+const HERO_PIC_V = "202612251230";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -11957,7 +12069,7 @@ try { ASPD = +(localStorage.getItem("hspd") || 1) || 1; } catch (e) {}
 function arenaFighter(i, side, who) {                                  // 29.2: the full name on its own, then level and who plays it
   const h = HMAP[side.hero] || { name: side.name, rarity: side.rarity };
   $("fbody" + i).innerHTML = heroArt(h);
-  $("aname" + i).innerHTML = '<span class="ann" title="' + esc(side.name || "") + '">' + esc(side.name || "") + '</span><small>Lv ' + side.level + (who ? ' <span class="aun">' + esc(who) + "</span>" : "") + "</small>";
+  $("aname" + i).innerHTML = '<span class="ann" title="' + esc(side.name || "") + '">' + esc(side.name || "") + '</span><small>Lv ' + side.level + (who ? ' <span class="aun">' + (i ? obdg("", who) : "") + esc(who) + "</span>" : "") + "</small>";
   $("fit" + i).className = "fighter f" + i;
 }
 function setHP(i, hp, max, instant) {
@@ -13489,13 +13601,13 @@ async function pvpPoll(afterAnswer = false) {
   }
   if (inFight && !(ARENA && ARENA.over && ARENA.resShown)) return;                           // (28.7: on the results screen a rematch request can be answered)
   if (mine && mine.status === "pending" && mine.iam === "a") {
-    const w = pvpBox("wait" + mine.id, "<h3>\u23F3 Waiting for " + esc(mine.b_name) + '</h3><p class="asktxt">They have <b class="pvleft"></b> to answer your ' + (mine.mode === "wager" ? "wager" : "Tyde Battle challenge") + ".</p>" +
+    const w = pvpBox("wait" + mine.id, "<h3>\u23F3 Waiting for " + obdg(mine.b_id, mine.b_name) + esc(mine.b_name) + '</h3><p class="asktxt">They have <b class="pvleft"></b> to answer your ' + (mine.mode === "wager" ? "wager" : "Tyde Battle challenge") + ".</p>" +
       (mine.mode === "wager" ? '<p class="pvline">You put up: ' + pvpStakeText(mine.stake_a) + "</p>" : "") + '<div class="askbtns"><button type="button" class="btn-ghost pvcancel">Take it back</button></div>',
       el => { el.querySelector(".pvcancel").onclick = async () => { pvpBoxClose(); await sb.rpc("pvp_leave", { p_id: mine.id }); toast("Challenge taken back"); }; });
     pvpLeft(w, mine.left); return;
   }
   if (mine && mine.status === "countered" && mine.iam === "a") {
-    const w = pvpBox("conf" + mine.id, "<h3>\uD83D\uDCB0 " + esc(mine.b_name) + " answered your wager</h3>" + pvpFighterLine(mine.b) +
+    const w = pvpBox("conf" + mine.id, "<h3>\uD83D\uDCB0 " + obdg(mine.b_id, mine.b_name) + esc(mine.b_name) + " answered your wager</h3>" + pvpFighterLine(mine.b) +
       '<p class="pvline">They put up: ' + pvpStakeText(mine.stake_b) + '</p><p class="pvline">' + (mine.a ? "You fight with <b>" + esc(mine.a.name) + "</b> (level " + mine.a.level + ") and put up: " : "You put up: ") + pvpStakeText(mine.stake_a) + '</p><p class="asktxt">Winner takes both. A draw returns both. Accept within <b class="pvleft"></b>.</p>' +
       '<div class="askbtns"><button type="button" class="btn-ghost pvno">No thanks</button><button type="button" class="btn-gold pvyes">Accept and fight</button></div>',
       el => { const go = async ok => { el.querySelectorAll("button").forEach(b => b.disabled = true); const { data: d, error } = await sb.rpc("pvp_confirm", { p_id: mine.id, p_ok: ok });
@@ -13504,7 +13616,7 @@ async function pvpPoll(afterAnswer = false) {
     pvpLeft(w, mine.left); return;
   }
   if (mine && mine.status === "countered" && mine.iam === "b") {
-    const w = pvpBox("wait2" + mine.id, "<h3>\u23F3 Waiting for " + esc(mine.a_name) + '</h3><p class="asktxt">They have <b class="pvleft"></b> to accept what you put up.</p><p class="pvline">You put up: ' + pvpStakeText(mine.stake_b) + "</p>" +
+    const w = pvpBox("wait2" + mine.id, "<h3>\u23F3 Waiting for " + obdg(mine.a_id, mine.a_name) + esc(mine.a_name) + '</h3><p class="asktxt">They have <b class="pvleft"></b> to accept what you put up.</p><p class="pvline">You put up: ' + pvpStakeText(mine.stake_b) + "</p>" +
       '<div class="askbtns"><button type="button" class="btn-ghost pvcancel">Back out</button></div>', el => { el.querySelector(".pvcancel").onclick = async () => { pvpBoxClose(); await sb.rpc("pvp_leave", { p_id: mine.id }); }; });
     pvpLeft(w, mine.left); return;
   }
@@ -13516,12 +13628,12 @@ async function pvpPoll(afterAnswer = false) {
   if (inc) {
     if (!HLOADED || !MYH.length) await heroLoad();
     if (!current()) return;
-    const wager = inc.mode === "wager";
-    const w = pvpBox("in" + inc.id, "<h3>\u2694\uFE0F " + esc(inc.from) + " challenges you!</h3><p class=\"asktxt\">" + (wager ? "A <b>Wager Battle</b>. Winner takes both wagers." : "A <b>Tyde Battle</b>. Nothing to lose, XP for both. Both heroes fight with equal stats.") + " Answer within <b class=\"pvleft\"></b>.</p>" +
+    const wager = inc.mode === "wager", soon = wager && wagerWait() > 0;                          // (5.8.3: under 24 hours old: say so instead of asking for a wager)
+    const w = pvpBox("in" + inc.id, "<h3>\u2694\uFE0F " + obdg("", inc.from) + esc(inc.from) + " challenges you!</h3><p class=\"asktxt\">" + (wager ? "A <b>Wager Battle</b>. Winner takes both wagers." : "A <b>Tyde Battle</b>. Nothing to lose, XP for both. Both heroes fight with equal stats.") + " Answer within <b class=\"pvleft\"></b>.</p>" +
       pvpFighterLine(inc.hero) + (wager ? '<p class="pvline">They put up: ' + pvpStakeText(inc.stake) + "</p>" : "") +
-      (MYH.length ? '<label class="fl">You fight with<select class="pvmyhero">' + pvpHeroOpts(HTRAIN.uh) + "</select></label>" + (wager ? '<div class="pvhead">What you put up <small>You lose this if you lose the fight</small></div>' + pvpStakeForm("pvinstake") : "")
+      (soon ? '<p class="pvline s583-soon"><b>Wagers open 24 hours after you join.</b> ' + wagerWaitTxt() + "</p>" : MYH.length ? '<label class="fl">You fight with<select class="pvmyhero">' + pvpHeroOpts(HTRAIN.uh) + "</select></label>" + (wager ? '<div class="pvhead">What you put up <small>You lose this if you lose the fight</small></div>' + pvpStakeForm("pvinstake") : "")
                   : '<p class="anote">You need a hero to accept. Get one in the Hero Shop.</p>') +
-      '<div class="aerr pverr2" role="alert"></div><div class="askbtns"><button type="button" class="btn-ghost pvno">Decline</button>' + (MYH.length ? '<button type="button" class="btn-gold pvyes">Accept</button>' : "") + "</div>",
+      '<div class="aerr pverr2" role="alert"></div><div class="askbtns"><button type="button" class="btn-ghost pvno">Decline</button>' + (MYH.length && !soon ? '<button type="button" class="btn-gold pvyes">Accept</button>' : "") + "</div>",
       el => { const sel = el.querySelector(".pvmyhero"); if (sel) sel.addEventListener("change", () => { el.querySelector(".pverr2").textContent = ""; setActiveHero(+sel.value); }); if (sel && wager) { const sync = () => pvpSyncFighter("pvinstake", +sel.value, el); sel.onchange = sync; sync(); }
         el.querySelector(".pvno").onclick = async () => { pvpBoxClose(); PVP.seenIn[inc.id] = 1; chalSet(inc.id, "declined"); await sb.rpc("pvp_answer", { p_id: inc.id, p_accept: false }); };
         const yes = el.querySelector(".pvyes"); if (yes) yes.onclick = async () => {
@@ -14073,7 +14185,7 @@ async function bstatLoad(force) {
   try { const { data } = await sb.rpc("battle_status"); if (data && data.ok) { BSTAT = data; BSTAT_AT = Date.now(); } } catch (e) {}
   return BSTAT;
 }
-function inTime(iso) { if (!iso) return ""; const s = Math.max(0, (Date.parse(iso) - Date.now()) / 1000); const h = Math.floor(s / 3600), m = Math.ceil((s % 3600) / 60); return h ? h + "h " + m + "m" : m + "m"; }
+function inTime(iso) { if (!iso) return ""; const t = Math.ceil(Math.max(0, Date.parse(iso) - Date.now()) / 60000), h = Math.floor(t / 60), m = t % 60; return h ? h + "h " + m + "m" : m + "m"; }
 (function () { const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); bequipPaint(); if (ME) heroLoad().then(bequipPaint); return r; }; })();
 
 /* ---------- vault page: value vs spendable Tydraters, collection %, clearer duplicates, and sorting ---------- */
@@ -15456,7 +15568,7 @@ function autoThink(run) { return autoBrain(run); }                              
   const _ca = closeArena; closeArena = async function () { const r = await _ca.apply(this, arguments); if (!ARENA) { FIN.autoAxis = 0; FIN.autoBlk = false; $("arena").classList.remove("autoon", "ending"); } return r; };
   const _fa = fightApply; fightApply = function (run, d) {
     const r = _fa.apply(this, arguments);
-    if (run.pvp && d) { if (d.oauto != null && run.oautoOn !== !!d.oauto) { run.oautoOn = !!d.oauto; const u = document.querySelector("#aname1 .aun"); if (u) u.textContent = (run.pvp.oppName || "Player") + (d.oauto ? " \u00B7 AUTO" : ""); } if (d.oauto_used) run.oautoUsed = true;
+    if (run.pvp && d) { if (d.oauto != null && run.oautoOn !== !!d.oauto) { run.oautoOn = !!d.oauto; const u = document.querySelector("#aname1 .aun"); if (u) { u.textContent = (run.pvp.oppName || "Player") + (d.oauto ? " \u00B7 AUTO" : ""); u.insertAdjacentHTML("afterbegin", obdg(run.pvp.oppId, run.pvp.oppName)); } } if (d.oauto_used) run.oautoUsed = true;
       if (d.auto_ok === false && run.auto) { run.auto = false; FIN.autoAxis = 0; FIN.autoBlk = false; autoPaint(); }                 // Update 25: the server says no (Wager)
       if (!run.wasLive && run.live) { run.wasLive = true; autoPaint(); } }
     return r;
@@ -15475,6 +15587,8 @@ async function brLoad(force) {
   try { const { data, error } = await sb.rpc("battle_reward_status"); if (!error && data && data.ok) { BR.s = data; BR.at = Date.now(); } } catch (e) {}
   return BR.s;
 }
+// 5.8.3: AI battles give at most 40 free vaults in 24 hours (solo_today, solo_max from the server; an older server doesn't say, then nothing changes)
+const brFull = () => !!(BR.s && +BR.s.solo_max > 0 && +BR.s.solo_today >= +BR.s.solo_max), brFullTxt = () => "You've earned " + fmt(+BR.s.solo_max) + " free vaults from AI battles today. You still earn XP.";
 function brPips(n, of) { let h = ""; for (let i = 0; i < of; i++) h += '<i class="' + (i < n ? "on" : "") + '"></i>'; return '<span class="brpips" aria-hidden="true">' + h + "</span>"; }
 function brText(n, of) { return "Battle Reward: " + n + "/" + of + " fights completed"; }
 
@@ -15959,7 +16073,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612250005";
+const TYD_BUILD = "202612251230";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -17988,7 +18102,7 @@ function ownSubmit() {
 function ownLogRows(rows) {
   const w = { tydraters: "Tydraters", vaults: "unopened vaults", premium: "unopened Premium Vaults", skips: "training skips", item: "\u00d7", hero: "\u00d7", xp: "XP" };
   return rows.map(a => { const res = a.result || {}, before = a.before != null ? a.before : res.before, after = a.after != null ? a.after : res.after, ref = a.ref ? esc(a.asset === "boost" ? p9Name(...String(a.ref).split(":")) : (HMAP[a.ref] && HMAP[a.ref].name) || a.ref) : "";
-    const t = (a.action === "take" ? "Took " : "Gave ") + fmt(+a.qty || 0) + " " + (a.asset === "item" || a.asset === "hero" || a.asset === "boost" ? "\u00d7 " + ref : esc(w[a.asset] || a.asset) + (ref ? " \u00b7 " + ref : ""));
+    const t = a.asset === "buying" ? (a.action === "allow" ? "Allowed buying again" : "Blocked buying") : (a.action === "take" ? "Took " : "Gave ") + fmt(+a.qty || 0) + " " + (a.asset === "item" || a.asset === "hero" || a.asset === "boost" ? "\u00d7 " + ref : esc(w[a.asset] || a.asset) + (ref ? " \u00b7 " + ref : ""));
     return ownEv(t, [a.target_name ? esc(a.target_name) : "", a.ok ? before != null ? [before, after].map(x => esc(/^\d+$/.test(x) ? fmt(+x) : x)).join(" \u2192 ") : "Done" : "Refused: " + esc(a.error || res.reason || ""), a.reason ? esc(a.reason) : "", a.admin ? esc(a.admin) : "", a.id ? "#" + a.id : ""].filter(Boolean).join(" \u00b7 "), a.created_at, !a.ok); });
 }
 async function ownFeed(rpc, args, draw) {
@@ -21631,7 +21745,7 @@ function sh2Sync() {
   $("sh2skip").onclick = e => { e.preventDefault(); const w = document.querySelector(".wrap"); w.id = "sh2main"; w.tabIndex = -1; w.focus(); };
   // the two windows: their insides live in #sh2hold and come back there when they close
   const win = (id, o) => { const node = $(id); sh2Shut(); const s = T2.sheet(Object.assign({ node, onClose: () => { $("sh2hold").appendChild(node); if (SH2.open === s) SH2.open = null; } }, o)); SH2.open = s; return s; };
-  $("navavatar").onclick = e => { e.stopPropagation(); closeMenus(); win("navmenu", { title: ME ? ME.username : "Account", cls: "sh2-prof", from: $("navavatar") }); };
+  $("navavatar").onclick = e => { e.stopPropagation(); closeMenus(); const s = win("navmenu", { title: ME ? ME.username : "Account", cls: "sh2-prof", from: $("navavatar") }); if (ME) nameTo(s.el.querySelector(".t2-shtop h2"), ME.username, ME.id); };
   $("navmore").onclick = e => { e.stopPropagation(); closeMenus(); win("moremenu", { title: "TYdration Vault", cls: "sh2-prof", from: $("navmore") }); };
   $("navfind").onclick = e => { e.stopPropagation(); closeMenus(); $("nq").value = ""; win("nfind", { title: "Find a vault", cls: "sh2-findw", focus: "#nq", from: $("navfind") }); navFindRender(); };
   // buttons and links with data-go on the pages this file draws
@@ -21735,7 +21849,7 @@ function sh2Home() {
   const clock = st && st.left != null ? hms(Math.max(0, st.left)) : ""; $("sh2vf").innerHTML = !st ? "One free vault every 6 hours" : st.full ? "Free vaults <b>" + st.ready + "/" + st.cap + "</b> \u00b7 full. Open one to restart the clock" : cr && fr ? "Free vaults <b>" + fr + "/" + st.cap + "</b> \u00b7 next in <b>" + clock + "</b>" : clock ? (fr ? "Next one in <b>" : "Free vault in <b>") + clock + "</b>" : "One free vault every 6 hours";
   set($("sh2open").firstChild, cr || fr ? "Go to My Vault" : "Get Vaults"); set($("sh2free"), "Open free"); hid($("sh2free"), !fr);
   const H = typeof MYH !== "undefined" ? MYH : [], pt = H.filter(u => freePts(u) > 0).length, known = SH2.heroes === ME.id; line("sh2h", pt ? pt + (pt === 1 ? " hero has" : " heroes have") + " Skill Points to spend" : H.length ? S(H.length, "hero", "heroes") + " ready to battle" : known ? "Pick your first hero" : "");
-  const br = typeof BR !== "undefined" && SH2.br === ME.id ? BR.s : null, left = br ? br.of - br.progress : 0; line("sh2b", br && left > 0 ? S(left, "fight", "fights") + " to your next vault" : ""); line("sh2s", "Heroes, vaults and skips");
+  const br = typeof BR !== "undefined" && SH2.br === ME.id && !brFull() ? BR.s : null, left = br ? br.of - br.progress : 0; line("sh2b", br && left > 0 ? S(left, "fight", "fights") + " to your next vault" : ""); line("sh2s", "Heroes, vaults and skips");
   const p = ME.tiktok_key && DATA && DATA.players ? DATA.players[ME.tiktok_key] : null, ready = !!(DATA && DATA.players && Object.keys(DATA.players).length); hid($("sh2col"), !ready);
   if (ready) { const rows = p ? rowsOf(p) : [], all = itemPool().length + 1, own = rows.filter(x => !isPremItem(x.n)).length, r = p ? RANKED.findIndex(x => x.p === p) : -1; set($("sh2it"), S(rows.reduce((a, x) => a + x.c, 0), "item", "items")); hid($("sh2he").parentNode, !known); set($("sh2he"), S(H.length, "hero", "heroes")); set($("sh2found"), own + " of " + all + " gifts found"); $("sh2bar").style.width = 100 * own / all + "%"; hid($("sh2rank"), r < 0); set($("sh2rank").lastChild, "Rank #" + (r + 1)); }
   hid(w.querySelector(".sh2-pulls"), !RP9.rows.length); w.querySelector(".sh2-two").classList.toggle("one", !RP9.rows.length || !ready);
@@ -22210,7 +22324,7 @@ function openTrade(other, pre) {                                              //
     B.querySelector("select").onchange = e => { mins = +e.target.value; }; B.querySelector('[data-a="edit"]').onclick = () => { if (!busy) pickView(); }; B.querySelector('[data-a="send"]').onclick = send; paintSend(); }
   function paintSend() { const b = B.querySelector('[data-a="send"]'); if (!b) return; const l = wait - Date.now(); b.disabled = busy || l > 0; b.textContent = busy ? "Sending\u2026" : l > 0 ? "Declined. Wait " + Math.ceil(l / 1000) + "s" : "Send offer"; B.querySelector('[data-a="edit"]').disabled = busy; const n = B.querySelector(".he2-note"); n.hidden = !note; n.textContent = note; if (l <= 0) clearInterval(tick); }
   async function send() {
-    if (busy || step !== "review") return; busy = true; note = ""; paintSend(); let error = null; try { ({ error } = await sb.from("trades").insert({ to_user: other.id, offer: Object.entries(A[0].pick), want: Object.entries(A[1].pick), expires_at: new Date(Date.now() + mins * 60000).toISOString() })); } catch (e) { error = e; } busy = false;
+    if (busy || step !== "review") return; busy = true; note = ""; paintSend(); let error = null; try { ({ error } = await sb.from("trades").insert({ to_user: other.id, offer: Object.entries(A[0].pick).filter(e => e[1] > 0), want: Object.entries(A[1].pick).filter(e => e[1] > 0), expires_at: new Date(Date.now() + mins * 60000).toISOString() })); } catch (e) { error = e; } busy = false;
     if (error) { if (/trade_new_account/.test((error.message || "") + (error.details || "") + (error.hint || ""))) { sh.close(true); if (typeof tradeLockPopup === "function" && tradeLockPopup(error)) return; } note = nice(error); return paintSend(); }
     sh.close(true); toast("Trade offer sent!"); openThread(other.id, true); }
   (async () => { try { const { data } = await sb.from("trades").select("updated_at").eq("from_user", ME.id).eq("to_user", other.id).eq("status", "declined").order("updated_at", { ascending: false }).limit(1); wait = data && data[0] ? new Date(data[0].updated_at).getTime() + 60000 : 0; if (open && wait > Date.now()) { tick = setInterval(paintSend, 1000); paintSend(); } } catch (e) {} })();      // a minute's wait after they declined your last offer
@@ -22309,7 +22423,7 @@ function renderBMode() {
   sec.classList.toggle("bhome", !!BHOME); $("ar2choose").hidden = !BHOME;
   document.querySelectorAll("#bmlist .bmode").forEach(a => { const m = a.dataset.m, on = !BHOME && m === BMODE, l = locked && m !== "practice"; if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); a.classList.toggle("on", on); a.classList.toggle("locked", l); a.setAttribute("aria-disabled", String(l));
     a.querySelector(".ar2-cap").textContent = l ? "Opens after the tutorial." : BMODES[m].d; const n = a.querySelector(".ar2-next"), k = l ? "Lock" : "ArrowRight"; if (n.dataset.k !== k) { n.dataset.k = k; n.innerHTML = T2.ic(k, 20); } });
-  const key = [BHOME ? "home" : BMODE, ME && ME.id, locked, HLOADED, !!(typeof MYH !== "undefined" && MYH.length)].join("|");
+  const key = [BHOME ? "home" : BMODE, ME && ME.id, locked, HLOADED, !!(typeof MYH !== "undefined" && MYH.length), wagerWait() > 0].join("|");
   if (key !== AR2.key || (!BHOME && !box.firstChild)) { AR2.key = key; AR2.stake = ""; box.innerHTML = ""; if (!BHOME) ar2Build(box, locked); }
   box.hidden = !!BHOME; if (!BHOME) ar2Fill(); brPaint(); if (typeof reqPaint === "function") reqPaint();
 }
@@ -22320,6 +22434,9 @@ function ar2Go(m) {
   const b = ["hfight", "rpuse", "bmgo", "pvto"].map(i => $(i)).find(e => e && e.offsetParent), dock = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--t2-dock")) || 0;      // a phone: the button you came for is on the screen
   if (b && b.getBoundingClientRect().bottom > innerHeight - Math.max(dock, T2.phone() ? 74 : 8)) b.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
+// 5.8.3: accounts under 24 hours can't wager yet (the server's rule, pvp_challenge and pvp_answer): said before anything is picked
+function wagerWait() { const t = ME && Date.parse(ME.born || ""); return t ? Math.max(0, t + 864e5 - Math.max(Date.now(), ME.srv || 0)) : 0; }
+const wagerWaitTxt = () => "Yours open in <b>" + inTime(new Date(Date.now() + wagerWait()).toISOString()) + "</b>. Tyde Battles are open now: nothing to lose, and both players earn XP.";
 function ar2Build(box, locked) {
   const m = BMODES[BMODE], rules = '<ul class="ar2-rules">' + m.li.map(x => "<li>" + x + "</li>").join("") + "</ul>", go = (l, ic) => T2.btn("bmgo", l, ic, "gold"), head = "<h2>" + m.t + "</h2><p>" + m.p + "</p>";
   if (locked) {
@@ -22341,6 +22458,7 @@ function ar2Build(box, locked) {
     $("hfight").onclick = () => { if ($("hfight").disabled) return; startTraining(); coolTick(); }; return;
   }
   const wager = m.pvp === "wager";
+  if (wager && wagerWait()) { box.innerHTML = head + '<div class="s583-wait">' + T2.ic("Clock", 22) + "<div><b>Wagers open 24 hours after you join</b><span>" + wagerWaitTxt() + "</span></div></div>" + go("Tyde Battle", "Swords") + ar2Hint("ar2rules", m.t + " rules", rules); $("bmgo").onclick = () => ar2Go("friendly"); return; }
   box.innerHTML = '<h2>' + m.t + (wager ? "" : ' <span class="ar2-free">No wager</span>') + "</h2><p>" + m.p + (wager ? "" : ' <span class="ar2-free ph">No wager</span>') + '</p><div id="tses"></div><form class="ar2-setup" id="ar2setup" novalidate><input type="hidden" id="pvhero">' +
     (wager ? '<label class="ar2-fl ar2-me"><span>You fight with</span><select class="t2-in pvmyhero" id="pvfighter"></select></label>' : "") +
     '<div class="ar2-pick" id="pvpick"><div class="ar2-lab"><label for="pvto">Choose an opponent</label><span id="pvonline" aria-live="polite"></span></div><div class="as2-search">' + T2.ic("Search", 18) + '<input class="t2-in" id="pvto" type="search" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search players by name" enterkeyhint="search"></div><div class="ar2-online" id="pvlist" role="group" aria-label="Players"></div></div>' +
@@ -22395,8 +22513,8 @@ function coolTick() {                                                           
 /* ---------- the free vault for every 5 finished fights (counted by the server) ---------- */
 async function brPaint() {
   const p = $("brpill"); if (!p || !ar2On()) return; const s = ME ? await brLoad() : null; p.hidden = !s; if (!s) return;
-  const left = Math.max(0, s.of - s.progress), t = s.progress + "|" + s.of; if (p.dataset.k === t) return; p.dataset.k = t;
-  p.innerHTML = '<img src="home/safe.webp" alt="" width="66" height="66"><div><div class="ar2-row"><strong>Free vault progress</strong><b>' + s.progress + " of " + s.of + '</b></div><div class="t2-bar gold" role="progressbar" aria-label="Free vault progress" aria-valuemin="0" aria-valuemax="' + s.of + '" aria-valuenow="' + s.progress + '"><i style="width:' + Math.round(100 * s.progress / s.of) + '%"></i></div><span>' + left + " more qualifying fight" + (left === 1 ? "" : "s") + ", win or lose</span></div>";
+  const left = Math.max(0, s.of - s.progress), full = brFull(), t = s.progress + "|" + s.of + (full ? "|full" : ""); if (p.dataset.k === t) return; p.dataset.k = t;
+  p.innerHTML = '<img src="home/safe.webp" alt="" width="66" height="66"><div><div class="ar2-row"><strong>Free vault progress</strong><b>' + s.progress + " of " + s.of + '</b></div><div class="t2-bar gold" role="progressbar" aria-label="Free vault progress" aria-valuemin="0" aria-valuemax="' + s.of + '" aria-valuenow="' + s.progress + '"><i style="width:' + Math.round(100 * s.progress / s.of) + '%"></i></div><span>' + (full ? brFullTxt() : left + " more qualifying fight" + (left === 1 ? "" : "s") + ", win or lose") + "</span></div>";
 }
 $("ar2how").onclick = () => { const w = T2.sheet({ title: "How to play", html: '<ol class="ar2-steps"><li><b>Get a hero</b><span>New accounts get a free Common hero. You can buy more in the Hero Shop.</span></li><li><b>Learn the moves</b><span>Do the quick tutorial in the Training Grounds. It unlocks every battle.</span></li><li><b>Battle</b><span>Fight the computer in AI Battle, or other players in Tyde and Wager Battles.</span></li><li><b>Level up</b><span>Earn XP in battles. Fill the bar to level up. Every level brings 2 Skill Points. Spend them on stats. Level 25 is the max.</span></li></ol>' +
     '<p class="ar2-note">Earn a free vault for every 5 qualifying AI, Tyde or Wager battles, win or lose. Training Grounds and early exits don\u2019t count.</p>' + T2.btn("ar2guide", "Open the full guide", "BookOpen", "") }); $("ar2guide").onclick = () => { w.close(true); siteGo("how"); }; };
@@ -22417,7 +22535,7 @@ function pickPaint() {
   const box = $("pvlist"), inp = $("pvto"), send = $("pvsend"); if (!box || !inp) return; const s = PICK.sel, q = PICK.q, L = PICK.list, wager = BMODES[BMODE].pvp === "wager", x = ar2Hero();
   const on = $("pvonline"), ot = PICK.online == null ? "" : PICK.online + " online"; if (on.textContent !== ot) on.textContent = ot; on.classList.toggle("some", PICK.online > 0);
   const one = (t, id, l, ic) => '<div class="ar2-empty"><p>' + t + "</p>" + T2.btn(id, l, ic, "") + "</div>";                  // one message, one way on
-  const html = !L ? '<p class="ar2-note">Looking for players\u2026</p>' : PICK.bad && !L.length ? one("The player list didn\u2019t load.", "pvagain", "Try again", "RefreshCw") : L.length ? L.map((p, i) => '<button type="button" class="t2-btn pvopt s-' + p.state + '" id="pvopt' + i + '" data-i="' + i + '" aria-pressed="' + !!(s && s.name === p.name) + '"><i></i><b>' + esc(p.name) + "</b>" + (p.state === "ok" ? '<span class="ar2-sr">Online</span>' : "<small>" + PICK_TXT[p.state] + "</small>") + "</button>").join("") +
+  const html = !L ? '<p class="ar2-note">Looking for players\u2026</p>' : PICK.bad && !L.length ? one("The player list didn\u2019t load.", "pvagain", "Try again", "RefreshCw") : L.length ? L.map((p, i) => '<button type="button" class="t2-btn pvopt s-' + p.state + '" id="pvopt' + i + '" data-i="' + i + '" aria-pressed="' + !!(s && s.name === p.name) + '"><i></i><b>' + obdg(p.id, p.name) + esc(p.name) + "</b>" + (p.state === "ok" ? '<span class="ar2-sr">Online</span>' : "<small>" + PICK_TXT[p.state] + "</small>") + "</button>").join("") +
       (!q && PICK.online > L.length ? '<p class="ar2-note">Showing ' + L.length + " of " + PICK.online + ". Type a name to find someone else.</p>" : "")
     : q ? one("No player with \u201C" + esc(q) + "\u201D in their name.", "pvclear", "Clear search", "X") : one("Nobody else is online right now. AI Battle is always open.", "pvai", "Play AI Battle", "Bot");
   if (box.dataset.h !== html) { const f = box.contains(document.activeElement) ? document.activeElement.id : ""; box.dataset.h = html; box.innerHTML = html; if (f && $(f)) $(f).focus({ preventScroll: true });
@@ -22634,15 +22752,23 @@ function as2BuyPaint() {
 let as2PayPending = false; const AS2PAY = { n: 0, t: 0, limit: 20000, gone: false, ui: null };
 function as2PayFree() { as2PayPending = false; AS2PAY.gone = false; AS2PAY.n++; clearTimeout(AS2PAY.t); }
 addEventListener("pageshow", e => { if (e.persisted && as2PayPending) { as2PayFree(); if (AS2PAY.ui) AS2PAY.ui(false); } });      // Back from Stripe to the very same page
+// 5.8.3: too many checkouts at once, or an open bank dispute: the server's own sentence, or ours when it only sends the word
+function payStop(j, status) {
+  if ([403, 429, 503].includes(status) && j && typeof j.error === "string" && /\s/.test(j.error.trim()) && j.error.length < 300) return j.error;
+  const w = j && [j.why, j.code, j.error].find(x => x === "busy" || x === "blocked"); if (!w) return "";
+  const own = [j.message, j.reason, j.error].find(x => typeof x === "string" && /\s/.test(x.trim()) && x.length < 300);
+  return own || (w === "busy" ? "That's a lot of checkouts in a short time. Nothing was charged. Wait a few minutes and try again." : "Buying is paused on this account because of an open payment dispute. Write to Help & support and we'll sort it out.");
+}
 const as2PayBusy = () => toast(AS2PAY.gone ? "The checkout you left is still closing. Try again in a few seconds." : "Checkout is already opening\u2026");
 async function as2Pay(body, save) {                                                                // -> true: the page is leaving; a text: what went wrong; nothing: it was left
   if (as2PayPending) return void as2PayBusy(); as2PayPending = true; AS2PAY.gone = false; const my = ++AS2PAY.n, who = ME && ME.id; let r = {}, t = 0;
   const ask = async () => { try { save(); } catch (e) {} const { data, error } = await sb.functions.invoke("create-checkout", { body }); if (!error && data && data.url) return { url: data.url };
-    let why = data && data.error; try { if (!why && error && error.context && error.context.json) why = (await error.context.json()).error; } catch (e) {} console.warn("Checkout failed:", why || error); return { why }; };
+    let j = data; try { if (!(j && j.error) && error && error.context && error.context.json) j = await error.context.json(); } catch (e) {} const why = j && j.error; console.warn("Checkout failed:", why || error); return { why, stop: payStop(j, error && error.context && error.context.status) }; };
   try { r = await Promise.race([ask(), new Promise(ok => { t = setTimeout(() => ok({ late: true }), AS2PAY.limit); })]); } catch (e) { console.warn("Checkout failed:", e); } clearTimeout(t);
   if (my !== AS2PAY.n) return; const left = AS2PAY.gone || (ME && ME.id) !== who; if (left) return void as2PayFree();
   const stay = m => { as2PayFree(); if (AS2PAY.ui) AS2PAY.ui(false, m); else toast(m, true); return m; };
   if (r.url) { AS2PAY.t = setTimeout(() => { if (my === AS2PAY.n) AS2PAY.gone ? as2PayFree() : stay("The payment page didn't open. Please try again."); }, AS2PAY.limit); location.href = r.url; return true; }
+  if (r.stop) return stay(r.stop);
   return stay(r.late ? "Checkout is taking too long. Nothing was charged. Please try again." : r.why ? "Checkout didn't open: " + r.why : "Checkout didn't open - please try again in a minute.");
 }
 function as2Checkout(title, rows, note, what, go) {                                                // the last look before the payment page: nothing is charged here
@@ -23011,7 +23137,7 @@ function re2Rows(run) {
     : re2Row({ cls: "re2-vault", ico: '<img class="re2-pic" alt="" src="' + SAFE_PIC.closed.src + '">', t, s, act: v && v.gone ? null : ["open:" + k, "Open Vault", "re2-gold"], done: v && v.gone ? "Opened" : "" }); };
   const br = r.br; if (br && typeof br === "object") { const of = br.of || 5, n = br.earned ? of : Math.max(0, Math.min(of, +br.progress || 0));
     if (br.earned) out.push(vrow("br", "Free vault earned", n + "/" + of + " battles \u00b7 Saved"));
-    else out.push(re2Row({ cls: "re2-vault", ico: '<img class="re2-pic" alt="" src="' + SAFE_PIC.closed.src + '">', t: "Free vault progress", s: n + "/" + of + " battles" + (br.counted === false && br.why ? " \u00b7 Didn\u2019t count: " + esc(String(br.why).replace(/\.$/, "")) : ""), extra: re2Pips(n, of) })); }
+    else out.push(re2Row({ cls: "re2-vault", ico: '<img class="re2-pic" alt="" src="' + SAFE_PIC.closed.src + '">', t: "Free vault progress", s: !run.pvp && brFull() ? brFullTxt() : n + "/" + of + " battles" + (br.counted === false && br.why ? " \u00b7 Didn\u2019t count: " + esc(String(br.why).replace(/\.$/, "")) : ""), extra: re2Pips(n, of) })); }
   if (run.pvp && r.vault) out.push(vrow("pvp", "Free vault won", (run.pvp.mode === "wager" ? "Wager win" : "5 Tyde Battle wins") + " \u00b7 Saved"));
   else if (run.pvp && run.pvp.mode === "friendly" && r.won && r.friendly_wins != null) out.push(re2Row({ ico: re2Ico("Trophy", "gold"), t: "Tyde Battle wins", s: r.friendly_wins + "/5 for a free vault", extra: re2Pips(+r.friendly_wins || 0, 5) }));
   if (re2Mine(run) && u) { const lv = +r.leveled || 0;
@@ -23107,7 +23233,7 @@ function showResult(run) {
   re2Paint(run, ""); if (run.guest || run.practice) return;
   if (+r.leveled) { setTimeout(() => heroSound("level"), 500); run.later(650, () => ann("level_up", { after: true })); }
   if ((r.br && r.br.earned) || r.vault) { v9Prime(); setTimeout(() => { if (re2Ok(run)) heroSound("win"); }, +r.leveled ? 1300 : 700); loadClaimState().then(refreshDailyCards, () => {}); }
-  if (r.br) { BR.s = Object.assign({}, BR.s || {}, { ok: true, progress: r.br.progress, of: r.br.of || 5 }); BR.at = Date.now(); } if (run.pvp && r.friendly_wins != null) PVP.fw = r.friendly_wins;
+  if (r.br) { BR.s = Object.assign({}, BR.s || {}, { ok: true, progress: r.br.progress, of: r.br.of || 5 }); BR.at = Date.now(); if (!run.pvp && +BR.s.solo_max && +BR.s.solo_today >= +BR.s.solo_max - 1) brLoad(true).then(() => { if (brFull() && re2Ok(run) && run.re.view === "sum") re2Paint(run); }); } if (run.pvp && r.friendly_wins != null) PVP.fw = r.friendly_wins;
   re2Sync(run); re2Claim(run);
 }
 // the hero as the server has it now (a point spent in another tab, a late answer): the panel follows it, quietly
@@ -23308,7 +23434,7 @@ function boardPaint() {
   if (!RANKED.length) { box.innerHTML = '<p class="pe2-empty">No vaults are ranked yet. Open a vault to be the first.</p>'; return; }
   const foc = box.contains(document.activeElement) ? document.activeElement.dataset.k : null, gem = '<i class="pe2-gem" aria-hidden="true" data-noicon>\u{1F48E}</i>';
   const link = (x, i, cls, inner) => { const me = i === mine; return '<a class="' + cls + (me ? " me" : "") + '" data-i="' + i + '" data-k="' + esc(x.p.key) + '" href="' + (me ? "?myvault=1" : "?u=" + encodeURIComponent(x.p.name)) + '" aria-label="' + esc("Rank " + (i + 1) + ". " + x.p.name + (me ? " (you)" : "") + ". Inventory value " + fmt(x.s.total) + " Tydraters. " + (me ? "Open My Vault." : "View vault.")) + '">' + inner + "</a>"; };
-  const go_ = me => '<span class="pe2-go">' + (me ? "My Vault" : "View vault") + T2.ic("ArrowRight", 16) + "</span>", nm = (x, me) => "<b>" + esc(x.p.name) + (me ? "<small>You</small>" : "") + "</b>", art = x => { const it = x.s.items[0]; return '<span class="pe2-art"><img alt="" data-n="' + esc(it ? it.n : "") + '"></span>'; };
+  const go_ = me => '<span class="pe2-go">' + (me ? "My Vault" : "View vault") + T2.ic("ArrowRight", 16) + "</span>", nm = (x, me) => "<b>" + obdg((vaultOwner(x.p) || {}).id) + esc(x.p.name) + (me ? "<small>You</small>" : "") + "</b>", art = x => { const it = x.s.items[0]; return '<span class="pe2-art"><img alt="" data-n="' + esc(it ? it.n : "") + '"></span>'; };
   box.innerHTML = '<div class="pe2-pod">' + RANKED.slice(0, 3).map((x, i) => link(x, i, "pe2-win p" + (i + 1), '<span class="pe2-stage"><i class="pe2-med">' + (i + 1) + "</i>" + art(x) + '<em>' + esc((x.s.items[0] || {}).n || "") + '</em></span><span class="pe2-inf">' + nm(x, i === mine) + '<strong title="Inventory value">' + gem + fmt(x.s.total) + "</strong>" + go_(i === mine) + "</span>")).join("") + "</div>" +
     (RANKED.length > 3 ? '<div class="pe2-board"><div class="pe2-bh" aria-hidden="true"><span>Rank</span><span>Player</span><span>Inventory value</span></div>' + RANKED.slice(3).map((x, j) => link(x, j + 3, "pe2-br", '<i class="pe2-n">' + (j + 4) + "</i>" + art(x) + "<span>" + nm(x, j + 3 === mine) + "<em>Best item: " + esc((x.s.items[0] || {}).n || "") + '</em></span><strong>' + gem + fmt(x.s.total) + "</strong>" + T2.ic("ChevronRight", 18))).join("") + "</div>" : "");
   box.querySelectorAll("img[data-n]").forEach(im => { if (im.dataset.n) setIcon(im, im.dataset.n); });
@@ -23328,7 +23454,7 @@ function visHead(p) {
   let v = $("pevis"); const R = $("result"), o = vaultOwner(p), key = vaultKey(p); if (!v) { v = document.createElement("div"); v.id = "pevis"; v.className = "pe2"; R.prepend(v); }
   const pos = RANKED.findIndex(x => x.p === p), before = SH2H.i > 0 && SH2H.at[SH2H.i - 1], u = before ? before.u || "" : "", lab = /[?&](chat|inbox)=/.test(u) ? "Inbox" : !before || /[?&]board=/.test(u) ? "Leaderboard" : "Back";
   v.innerHTML = '<button type="button" class="t2-quiet pe2-up" id="pevback">' + T2.ic("ArrowLeft", 17) + lab + "</button>" +
-    '<div class="t2-head"><div><h1 class="t2-h1">' + esc(p.name + (/s$/i.test(p.name) ? "\u2019" : "\u2019s")) + " vault</h1><p>Public collection</p></div>" + (pos >= 0 ? '<span class="pe2-rank">' + T2.ic("Trophy", 15) + " Rank #" + (pos + 1) + "</span>" : "") + '</div><div id="pevasc"></div>' +
+    '<div class="t2-head"><div><h1 class="t2-h1">' + (o ? obdg(o.id) : "") + esc(p.name + (/s$/i.test(p.name) ? "\u2019" : "\u2019s")) + " vault</h1><p>Public collection</p></div>" + (pos >= 0 ? '<span class="pe2-rank">' + T2.ic("Trophy", 15) + " Rank #" + (pos + 1) + "</span>" : "") + '</div><div id="pevasc"></div>' +
     '<div class="t2-panel pe2-vis"><div class="pe2-av">' + (o ? avFace(o) : '<b aria-hidden="true">' + esc((p.name || "?").slice(0, 1).toUpperCase()) + "</b>") + '</div><div class="pe2-vv"><span>Inventory value</span><strong><i class="pe2-gem" aria-hidden="true" data-noicon>\u{1F48E}</i>' + fmt(statsOf(p).total) + "</strong>" +
       (o ? '<span class="vo-st" data-st="' + esc(o.id) + '">' + (ONLINE.has(o.id) ? '<span class="dot"></span>Online now' : "Offline") + "</span>" : "") + "</div>" +
       (o ? '<div class="pe2-btns"><button type="button" class="t2-btn gold" id="vomsg">' + T2.ic("MessageCircle", 18) + '<span>Message</span></button><button type="button" class="t2-btn" id="votrade">' + T2.ic("ArrowLeftRight", 18) + '<span>Trade</span></button><button type="button" class="t2-btn" id="vofight">' + T2.ic("Swords", 18) + "<span>Battle</span></button></div>" : "") + "</div>";
@@ -23952,7 +24078,7 @@ const PQ = (() => {
           btn("friendly", "Tyde Battle", "gold", !ready) + btn("wager", "Wager", "purple", !ready) +
           (kind === "friend" ? (pending === p.id ? btn("confirm", "Remove?", "danger") : btn("remove", "Remove")) :
            p.friend === "out" ? btn("cancel", "Cancel request") : p.friend === "in" ? btn("yes", "Accept", "green") : btn("ask", "Add friend", "green"));
-        return '<div class="fr3row"><div><b>' + name + '</b>' + state + '</div><div class="fr3actions">' + controls + '</div></div>';
+        return '<div class="fr3row"><div><b>' + obdg(p.id) + name + '</b>' + state + '</div><div class="fr3actions">' + controls + '</div></div>';
       }
       const section = (title, players, kind) => players.length ? '<h3 class="t2-kick">' + title + '</h3>' + players.map(p => row(p, kind || (p.friend === "friend" ? "friend" : "player"))).join("") : "";
       const players = friends ? contacts : (directory.players || []);
@@ -27446,7 +27572,8 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
       '<button type="button" class="rq-n">' + (inc ? "Decline" : "Take back") +
       '</button><i class="rq-bar" aria-hidden="true"><em></em></i>';
     d.querySelector(".rq-t small").textContent = inc ? (wager ? "Wager" : "Tyde Battle") + " challenge from" : "Waiting for";
-    d.querySelector(".rq-t b").textContent = opponent;
+    nameTo(d.querySelector(".rq-t b"), opponent);
+    if (inc && wager && wagerWait()) d.querySelector(".rq-y").textContent = "Details";      // 5.8.3: accounts under 24 hours can't wager yet; the window says when
     if (inc) {
       const art = document.createElement("span");
       art.className = "p4pair";
@@ -28216,11 +28343,11 @@ function wearNeed(ids, fresh) {                                      // everybod
   return WEAR.p || (WEAR.p = new Promise(r => setTimeout(r, 25)).then(async () => {
     const L = [...WEAR.want].slice(0, 200); L.forEach(i => WEAR.want.delete(i)); WEAR.p = null; const more = WEAR.want.size ? wearNeed([...WEAR.want], true) : null;
     const before = new Map(L.map(id => [id, wearOf(id)])); // A later equip response wins over this pending read.
-    try { const { data, error } = await sb.from("avatar_wear").select("user_id,slot,item").in("user_id", L); if (error) { WEAR.off = true; return; } const m = {}; L.forEach(i => m[i] = {}); (data || []).forEach(x => { if (m[x.user_id]) m[x.user_id][x.slot] = x.item; }); L.forEach(i => { if (wearOf(i) === before.get(i)) WEAR.of.set(i, m[i]); }); } catch (e) {} if (more) await more;
+    try { const { data, error } = await sb.from("avatar_wear").select("user_id,slot,item").in("user_id", L); if (error) { WEAR.off = true; return; } const m = {}; L.forEach(i => m[i] = {}); (data || []).forEach(x => { if (m[x.user_id] && typeof x.item === "string" && x.item.length <= 80) m[x.user_id][x.slot] = x.item; }); L.forEach(i => { if (wearOf(i) === before.get(i)) WEAR.of.set(i, m[i]); }); } catch (e) {} if (more) await more;
   }));
 }
-const avHas = p => !!(p && p.avatar && Object.keys(p.avatar).length);
-const avOf = p => { const w = p && wearOf(p.id); return Object.assign({}, avHas(p) ? p.avatar : AV_DEFAULT, w && Object.keys(w).length ? { wear: w } : {}); };
+const avHas = p => !!(p && avObj(p.avatar));
+const avOf = p => { const w = p && wearOf(p.id); return Object.assign(avFix(avHas(p) ? p.avatar : AV_DEFAULT), w && Object.keys(w).length ? { wear: w } : {}); };      // (5.8.3: what somebody wears is only what the server says, never what stands in the saved avatar)
 
 /* ---------- 2. the round pictures: a photo of the 3D head ----------
    picHTML draws the head as before; when the picture is really on the screen its photo is made, one at a time, never during a fight, and then kept on the device. */
@@ -28234,12 +28361,12 @@ function avScan() {
 }
 async function avPump() {
   if (AVP.run) return; AVP.run = true;
-  try { while (AVP.q.length && !AVP.no) {
+  try { while (AVP.q.length && !AVP.no) { try {
     if ((typeof ARENA_ON !== "undefined" && ARENA_ON) || document.hidden) { setTimeout(avPump, 3000); break; }
     await wearNeed(AVP.q.map(e => e.dataset.uid)); const e = AVP.q.shift(); if (!e) break; e._q = false; const p = AVP.by.get(e.dataset.uid); if (!e.isConnected || !avHas(p)) { AVP.io.unobserve(e); continue; }
     const u = await AV3D.photo(avOf(p), AVP.size); AVP.io.unobserve(e); if (AV3D.photoSlow()) AVP.no = true; if (!u || !e.isConnected || e.dataset.uid !== p.id) continue;
     const im = new Image(); im.className = "avph"; im.alt = ""; im.src = u; try { await im.decode(); } catch (x) { continue; } const old = e.querySelector("svg, img"); if (old) old.replaceWith(im);
-  } } finally { AVP.run = false; }
+  } catch (x) { console.warn("avatar picture", x); } } } finally { AVP.run = false; }
 }
 function avFace(p) { return picHTML(avHas(p) ? p : Object.assign({}, p, { avatar: AV_DEFAULT }), "av9"); }      // the same picture, as large as its box
 
@@ -28795,7 +28922,7 @@ const Welcome58 = (() => {
   }
   function creator(){
     const uid=sync();if(!uid)return;
-    step("avatar");let cfg=avFix(ME.avatar||AV_DEFAULT);
+    step("avatar");let cfg=avFix(ME.avatar);
     const bodies=AV_BODIES.map(([key,label])=>'<button type="button" data-w58="body-'+key+'" aria-pressed="'+(key===cfg.body)+'">'+label+'</button>').join("");
     const swatches=AV_SKINS.map((c,i)=>'<button type="button" data-w58="tone-'+i+'" aria-label="Skin tone '+(i+1)+'" aria-pressed="'+(cfg.skin===c)+'" style="--tone:'+c+'"></button>').join("");
     const a=open({kind:"avatar",tag:"Your look",title:"Make your avatar",
@@ -28895,7 +29022,7 @@ const Welcome58 = (() => {
         if(page+1<deck.length)return showNews(manual,page+1);
         finishNews();if(id==="edit")openAvatar(true);
       }});
-    model(a,ME.avatar||AV_DEFAULT);
+    model(a,avFix(ME.avatar));
   }
   function help(){
     const link=doc.querySelector('#support [data-go="tour"]');
@@ -29084,6 +29211,46 @@ const Welcome58 = (() => {
     W.addEventListener(name,e=>{const d=e.detail||{};W.BOOSTFX[kind](d.el||e.target,d)},true);
   }
 })(window,document);
+
+/* ===== 5.8.3: "Payments to look at" in the Owner Panel =====
+   owner_payment_issues: bank disputes, refunds, payments that didn't arrive or don't match. owner_payment_allow: may this account buy again. The server checks that it is the owner and writes both in the Owner log.
+   Nothing is ever taken back here. Activity shows the list; Players only says that something waits. Without the database update nothing is shown. */
+const PAYI = { rows: null, for: null };
+const PAYI_T = { dispute: ["Bank dispute", "The player's bank asked for the money back."], refund: ["Refund", "The money went back to the player."], undelivered: ["Paid, but not delivered", "Check if the player got what they paid for."], mismatch: ["Payment doesn't match", "The amount or the items are not what was expected."] };
+const payUser = r => r.user_id || r.user || r.uid || null, payOpen = r => !r.handled || !!r.blocked;
+const payAmt = r => { const c = r.amount_cents != null ? r.amount_cents : r.cents != null ? r.cents : r.amount; return c == null || isNaN(c) ? "" : "$" + (+c / 100).toFixed(2); };
+async function payLoad() {
+  const id = ME && ME.id; if (!id || !OWN.is) return null; let r; try { r = await sb.rpc("owner_payment_issues"); } catch (e) { r = { error: e }; }
+  if (!ME || ME.id !== id || !OWN.is) return null; const d = r.data, L = Array.isArray(d) ? d : d && d.ok !== false && Array.isArray(d.issues || d.rows) ? d.issues || d.rows : null;
+  PAYI.bad = !L && !noFn(r.error); PAYI.rows = L; PAYI.for = id; return L;
+}
+async function payPaint() {
+  const box = $("ownpay"); if (!box) return; const tab = OWN.tab; if (tab !== "activity" && tab !== "players") { box.innerHTML = ""; return; }
+  const L = await payLoad(); if (!box.isConnected || OWN.tab !== tab) return; box.innerHTML = "";
+  if (!L) { if (PAYI.bad && tab === "activity") { box.innerHTML = '<section class="t2-panel"><h2 class="t2-h2">Payments to look at</h2><p class="pe2-empty">Couldn\u2019t load this list.</p><button type="button" class="t2-btn">Try again</button></section>'; box.querySelector("button").onclick = payPaint; } return; }
+  if (tab === "players") { const n = L.filter(payOpen).length; if (!n) return;
+    box.innerHTML = '<section class="t2-panel s583-todo"><b>' + fmt(n) + " payment" + (n === 1 ? "" : "s") + ' to look at</b><button type="button" class="t2-btn gold">Show</button></section>'; box.querySelector("button").onclick = () => $("ownt-activity").click(); return; }
+  box.innerHTML = '<section class="t2-panel"><h2 class="t2-h2">Payments to look at</h2><p class="pe2-hint">A bank dispute stops that account from buying until you allow it. Players keep everything they own.</p><div></div></section>'; const B = box.querySelector("section > div");
+  const seen = new Set(), of = u => L.filter(r => payUser(r) === u);          // one button per player, on the newest line; it stands for all lines of that player
+  ownList(B, L.map((r, i) => { const t = PAYI_T[r.kind] || [String(r.kind || "Payment"), ""], u = payUser(r), first = u && !seen.has(u), a = first && payAct(of(u)); if (u) seen.add(u); const disp = r.kind === "dispute";
+    return '<div class="s583-iss"><div><b>' + esc(t[0]) + (payAmt(r) ? " \u00b7 " + payAmt(r) : "") + "</b><small>" + [esc(r.username || "Unknown player"), esc(ownWhen(r.date || r.created_at || r.at))].filter(Boolean).join(" \u00b7 ") + "</small><small>" + esc(r.note || t[1]) + '</small><span class="s583-st ' + (r.blocked ? "bad" : r.handled ? "ok" : "") + '">' + (r.blocked ? "Can\u2019t buy" : !r.handled ? "To check" : disp ? "Can buy again" : r.kind === "refund" ? "Only for your information" : "Handled") + "</span></div>" +
+      (a ? '<button type="button" class="t2-btn' + (a === "block" ? "" : " gold") + '" data-pay="' + i + '">' + PAY_B[a] + "</button>" : "") + "</div>"; }), "Nothing to look at.",
+    kids => kids.forEach(k => { const b = k.querySelector("[data-pay]"); if (b) b.onclick = () => { const r = L[+b.dataset.pay]; payAsk(r, payAct(of(payUser(r)))); }; }));
+}
+// what the owner can do for this player: allow after a dispute, tick off what he looked at, or close buying again after a dispute (the server only blocks for a dispute)
+const PAY_B = { allow: "Allow buying again", done: "Mark as handled", block: "Block buying" };
+const payAct = R => R.some(r => r.blocked) ? "allow" : R.some(r => !r.handled) ? "done" : R.some(r => r.kind === "dispute") ? "block" : "";
+function payAsk(r, act) {
+  const allow = act !== "block", done = act === "done", id = payUser(r), token = ownTok(); let busy = false;
+  const s = T2.sheet({ title: done ? "Mark as handled?" : allow ? "Allow buying again?" : "Block buying?", cls: "pe2-staff", focus: "#paywhy", busy: () => busy, html: '<div class="pe2 pe2-rev"><div class="pe2-line"><span>Player</span><b>' + esc(r.username || "Unknown player") + '</b></div></div><p class="pe2-note">' + (done ? "It leaves your to-do list. Nothing changes for the player." : allow ? "This account can buy in the shop again right away." : "This account can\u2019t buy anything until you allow it. It keeps everything it owns.") + '</p><form id="payf" class="pe2" novalidate><label class="pe2-f">Reason' + (allow ? " (optional)" : "") + '<input class="t2-in" id="paywhy" maxlength="200" autocomplete="off"></label><p class="pe2-msg bad" id="paymsg" role="alert"></p><div class="ar2-two">' + T2.btn("payno", "Cancel", "", "") + T2.btn("payyes", done ? "Mark as handled" : allow ? "Allow buying" : "Block buying", "", allow ? "gold" : "danger") + "</div></form>" });
+  const yes = $("payyes"), no = $("payno"), msg = $("paymsg"), why = $("paywhy"); yes.type = "submit"; no.onclick = () => s.close();
+  $("payf").onsubmit = async e => { e.preventDefault(); if (busy) return; const t = why.value.trim(); if (!allow && t.length < 3) { msg.textContent = "Write a short reason."; why.focus(); return; }
+    busy = yes.disabled = no.disabled = true; msg.textContent = ""; let q; const v = ROLE.v; try { q = await sb.rpc("owner_payment_allow", { p_token: token, p_user: id, p_allow: allow, p_reason: t || null }); } catch (x) { q = { error: x }; }
+    busy = false; if (v !== ROLE.v || !s.el.isConnected) return; yes.disabled = no.disabled = false;
+    if (q.error || (q.data && q.data.ok === false)) { msg.textContent = q.error ? nice(q.error) + " Press again: the same change can only be saved once." : q.data.reason || "That didn't work"; return; }
+    s.close(); toast(done ? "Marked as handled" : allow ? (r.username || "They") + " can buy again" : (r.username || "They") + " can't buy anymore"); payPaint(); };
+}
+(function () { const _or = ownRender; ownRender = function () { const r = _or.apply(this, arguments), b = $("ownbody"); if (b && OWN.is) { if (!$("ownpay")) { const d = document.createElement("div"); d.id = "ownpay"; b.before(d); } payPaint(); } return r; }; })();
 
 </script>
 </body>
