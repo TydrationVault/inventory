@@ -1,0 +1,11973 @@
+{
+  "body/masc": {
+    "file": "body/masc.glb",
+    "triangles": 5600,
+    "bytes": 349876,
+    "tint": "skin",
+    "skin": true,
+    "areaRanges": {
+      "head": [
+        0,
+        3380
+      ],
+      "torso": [
+        3380,
+        188
+      ],
+      "arms": [
+        3568,
+        502
+      ],
+      "hands": [
+        4070,
+        1110
+      ],
+      "hips": [
+        5180,
+        76
+      ],
+      "legs": [
+        5256,
+        208
+      ],
+      "feet": [
+        5464,
+        136
+      ]
+    },
+    "areas": [
+      "head",
+      "torso",
+      "arms",
+      "hands",
+      "hips",
+      "legs",
+      "feet"
+    ]
+  },
+  "face/eyes-normal": {
+    "file": "face/eyes-normal.glb",
+    "triangles": 1256,
+    "bytes": 37700,
+    "bone": "Head",
+    "size": 1,
+    "accent": "eyeColor",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "tint": "skin"
+  },
+  "face/eyes-closed": {
+    "file": "face/eyes-closed.glb",
+    "triangles": 344,
+    "bytes": 9616,
+    "bone": "Head",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "tint": "skin"
+  },
+  "face/brows-normal": {
+    "file": "face/brows-normal.glb",
+    "triangles": 400,
+    "bytes": 10896,
+    "bone": "Head",
+    "size": 1,
+    "tint": "hairColor",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ]
+  },
+  "face/mouth-smile": {
+    "file": "face/mouth-smile.glb",
+    "triangles": 384,
+    "bytes": 14184,
+    "bone": "Head",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "tint": "lips",
+    "accent": "skin"
+  },
+  "hair/short": {
+    "file": "hair/short.glb",
+    "triangles": 2176,
+    "bytes": 81504,
+    "tint": "hairColor",
+    "skin": true,
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          7
+        ],
+        [
+          41,
+          15
+        ],
+        [
+          87,
+          19
+        ],
+        [
+          133,
+          25
+        ],
+        [
+          159,
+          1
+        ],
+        [
+          177,
+          140
+        ],
+        [
+          322,
+          3
+        ],
+        [
+          352,
+          1
+        ],
+        [
+          354,
+          1
+        ],
+        [
+          358,
+          15
+        ],
+        [
+          374,
+          1
+        ],
+        [
+          376,
+          5
+        ],
+        [
+          386,
+          2
+        ],
+        [
+          408,
+          1
+        ],
+        [
+          410,
+          1
+        ],
+        [
+          412,
+          1
+        ],
+        [
+          414,
+          27
+        ],
+        [
+          442,
+          5
+        ],
+        [
+          464,
+          1
+        ],
+        [
+          466,
+          1
+        ],
+        [
+          468,
+          1
+        ],
+        [
+          470,
+          19
+        ],
+        [
+          490,
+          6
+        ],
+        [
+          502,
+          3
+        ],
+        [
+          520,
+          1
+        ],
+        [
+          522,
+          1
+        ],
+        [
+          524,
+          1
+        ],
+        [
+          578,
+          4
+        ],
+        [
+          588,
+          3
+        ],
+        [
+          614,
+          1
+        ],
+        [
+          616,
+          1
+        ],
+        [
+          618,
+          19
+        ],
+        [
+          640,
+          5
+        ],
+        [
+          668,
+          1
+        ],
+        [
+          670,
+          1
+        ],
+        [
+          672,
+          1
+        ],
+        [
+          674,
+          26
+        ],
+        [
+          702,
+          2
+        ],
+        [
+          706,
+          3
+        ],
+        [
+          724,
+          1
+        ],
+        [
+          726,
+          1
+        ],
+        [
+          728,
+          1
+        ],
+        [
+          730,
+          15
+        ],
+        [
+          746,
+          1
+        ],
+        [
+          748,
+          6
+        ],
+        [
+          760,
+          3
+        ],
+        [
+          780,
+          1
+        ],
+        [
+          782,
+          1
+        ],
+        [
+          784,
+          1
+        ],
+        [
+          832,
+          11
+        ],
+        [
+          844,
+          8
+        ],
+        [
+          892,
+          1
+        ],
+        [
+          894,
+          1
+        ],
+        [
+          896,
+          1
+        ],
+        [
+          898,
+          11
+        ],
+        [
+          910,
+          8
+        ],
+        [
+          958,
+          1
+        ],
+        [
+          960,
+          1
+        ],
+        [
+          962,
+          1
+        ],
+        [
+          964,
+          21
+        ],
+        [
+          990,
+          4
+        ],
+        [
+          1024,
+          1
+        ],
+        [
+          1026,
+          1
+        ],
+        [
+          1028,
+          1
+        ],
+        [
+          1030,
+          21
+        ],
+        [
+          1056,
+          4
+        ],
+        [
+          1090,
+          1
+        ],
+        [
+          1092,
+          1
+        ],
+        [
+          1094,
+          1
+        ],
+        [
+          1096,
+          13
+        ],
+        [
+          1110,
+          7
+        ],
+        [
+          1122,
+          4
+        ],
+        [
+          1156,
+          1
+        ],
+        [
+          1158,
+          1
+        ],
+        [
+          1160,
+          1
+        ],
+        [
+          1162,
+          81
+        ],
+        [
+          1244,
+          1
+        ],
+        [
+          1246,
+          7
+        ],
+        [
+          1254,
+          64
+        ],
+        [
+          1320,
+          11
+        ],
+        [
+          1338,
+          5
+        ],
+        [
+          1352,
+          1
+        ],
+        [
+          1354,
+          1
+        ],
+        [
+          1356,
+          1
+        ],
+        [
+          1358,
+          1
+        ],
+        [
+          1360,
+          1
+        ],
+        [
+          1362,
+          220
+        ],
+        [
+          1584,
+          5
+        ],
+        [
+          1598,
+          1
+        ],
+        [
+          1600,
+          1
+        ],
+        [
+          1602,
+          1
+        ],
+        [
+          1604,
+          1
+        ],
+        [
+          1606,
+          1
+        ],
+        [
+          1608,
+          1
+        ],
+        [
+          1610,
+          329
+        ],
+        [
+          1940,
+          1
+        ],
+        [
+          1942,
+          1
+        ],
+        [
+          1950,
+          2
+        ],
+        [
+          1966,
+          1
+        ],
+        [
+          1968,
+          1
+        ],
+        [
+          1970,
+          1
+        ],
+        [
+          1972,
+          1
+        ],
+        [
+          1974,
+          1
+        ],
+        [
+          1976,
+          184
+        ],
+        [
+          2170,
+          1
+        ],
+        [
+          2172,
+          1
+        ],
+        [
+          2174,
+          1
+        ]
+      ]
+    }
+  },
+  "top/hoodie": {
+    "file": "top/hoodie.glb",
+    "triangles": 1954,
+    "bytes": 94052,
+    "tint": "topColor",
+    "accent": "accent",
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "skin": true
+  },
+  "bottom/jeans": {
+    "file": "bottom/jeans.glb",
+    "triangles": 1886,
+    "bytes": 86836,
+    "tint": "bottomColor",
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "skin": true
+  },
+  "shoes/sneakers": {
+    "file": "shoes/sneakers.glb",
+    "triangles": 1738,
+    "bytes": 85980,
+    "tint": "shoeColor",
+    "covers": [
+      "feet"
+    ],
+    "skin": true
+  },
+  "premium/midnight-shades": {
+    "file": "premium/midnight-shades.glb",
+    "triangles": 1038,
+    "bytes": 25880,
+    "bone": "Head",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "slot": "glasses",
+    "shine": 0.45
+  },
+  "premium/golden-captains-watch": {
+    "file": "premium/golden-captains-watch.glb",
+    "triangles": 1388,
+    "bytes": 35928,
+    "bone": "LeftForeArm",
+    "size": 1,
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "slot": "watch",
+    "mirror": "RightForeArm",
+    "shine": 0.8
+  },
+  "premium/golden-anchor-chain": {
+    "file": "premium/golden-anchor-chain.glb",
+    "triangles": 2108,
+    "bytes": 48776,
+    "bone": "Spine2",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "slot": "neck",
+    "shine": 0.86
+  },
+  "body/masc-curvy": {
+    "file": "body/masc-curvy.glb",
+    "triangles": 5600,
+    "bytes": 349892,
+    "tint": "skin",
+    "skin": true,
+    "areaRanges": {
+      "head": [
+        0,
+        3380
+      ],
+      "torso": [
+        3380,
+        188
+      ],
+      "arms": [
+        3568,
+        502
+      ],
+      "hands": [
+        4070,
+        1110
+      ],
+      "hips": [
+        5180,
+        76
+      ],
+      "legs": [
+        5256,
+        208
+      ],
+      "feet": [
+        5464,
+        136
+      ]
+    },
+    "areas": [
+      "head",
+      "torso",
+      "arms",
+      "hands",
+      "hips",
+      "legs",
+      "feet"
+    ]
+  },
+  "body/neutral": {
+    "file": "body/neutral.glb",
+    "triangles": 5600,
+    "bytes": 349884,
+    "tint": "skin",
+    "skin": true,
+    "areaRanges": {
+      "head": [
+        0,
+        3380
+      ],
+      "torso": [
+        3380,
+        188
+      ],
+      "arms": [
+        3568,
+        502
+      ],
+      "hands": [
+        4070,
+        1110
+      ],
+      "hips": [
+        5180,
+        76
+      ],
+      "legs": [
+        5256,
+        208
+      ],
+      "feet": [
+        5464,
+        136
+      ]
+    },
+    "areas": [
+      "head",
+      "torso",
+      "arms",
+      "hands",
+      "hips",
+      "legs",
+      "feet"
+    ]
+  },
+  "body/neutral-curvy": {
+    "file": "body/neutral-curvy.glb",
+    "triangles": 5600,
+    "bytes": 349900,
+    "tint": "skin",
+    "skin": true,
+    "areaRanges": {
+      "head": [
+        0,
+        3380
+      ],
+      "torso": [
+        3380,
+        188
+      ],
+      "arms": [
+        3568,
+        502
+      ],
+      "hands": [
+        4070,
+        1110
+      ],
+      "hips": [
+        5180,
+        76
+      ],
+      "legs": [
+        5256,
+        208
+      ],
+      "feet": [
+        5464,
+        136
+      ]
+    },
+    "areas": [
+      "head",
+      "torso",
+      "arms",
+      "hands",
+      "hips",
+      "legs",
+      "feet"
+    ]
+  },
+  "body/fem": {
+    "file": "body/fem.glb",
+    "triangles": 5600,
+    "bytes": 349872,
+    "tint": "skin",
+    "skin": true,
+    "areaRanges": {
+      "head": [
+        0,
+        3380
+      ],
+      "torso": [
+        3380,
+        188
+      ],
+      "arms": [
+        3568,
+        502
+      ],
+      "hands": [
+        4070,
+        1110
+      ],
+      "hips": [
+        5180,
+        76
+      ],
+      "legs": [
+        5256,
+        208
+      ],
+      "feet": [
+        5464,
+        136
+      ]
+    },
+    "areas": [
+      "head",
+      "torso",
+      "arms",
+      "hands",
+      "hips",
+      "legs",
+      "feet"
+    ]
+  },
+  "body/fem-curvy": {
+    "file": "body/fem-curvy.glb",
+    "triangles": 5600,
+    "bytes": 349888,
+    "tint": "skin",
+    "skin": true,
+    "areaRanges": {
+      "head": [
+        0,
+        3380
+      ],
+      "torso": [
+        3380,
+        188
+      ],
+      "arms": [
+        3568,
+        502
+      ],
+      "hands": [
+        4070,
+        1110
+      ],
+      "hips": [
+        5180,
+        76
+      ],
+      "legs": [
+        5256,
+        208
+      ],
+      "feet": [
+        5464,
+        136
+      ]
+    },
+    "areas": [
+      "head",
+      "torso",
+      "arms",
+      "hands",
+      "hips",
+      "legs",
+      "feet"
+    ]
+  },
+  "face/eyes-almond": {
+    "file": "face/eyes-almond.glb",
+    "bytes": 29280,
+    "triangles": 928,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-round": {
+    "file": "face/eyes-round.glb",
+    "bytes": 29280,
+    "triangles": 928,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-lashes": {
+    "file": "face/eyes-lashes.glb",
+    "bytes": 32304,
+    "triangles": 1048,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-happy": {
+    "file": "face/eyes-happy.glb",
+    "bytes": 11048,
+    "triangles": 392,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-wink": {
+    "file": "face/eyes-wink.glb",
+    "bytes": 21364,
+    "triangles": 660,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-sleepy": {
+    "file": "face/eyes-sleepy.glb",
+    "bytes": 31516,
+    "triangles": 1016,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-cool": {
+    "file": "face/eyes-cool.glb",
+    "bytes": 29272,
+    "triangles": 928,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-wide": {
+    "file": "face/eyes-wide.glb",
+    "bytes": 29276,
+    "triangles": 928,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-angry": {
+    "file": "face/eyes-angry.glb",
+    "bytes": 29276,
+    "triangles": 928,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-sparkle": {
+    "file": "face/eyes-sparkle.glb",
+    "bytes": 29284,
+    "triangles": 928,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/eyes-hooded": {
+    "file": "face/eyes-hooded.glb",
+    "bytes": 31520,
+    "triangles": 1016,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "skin",
+    "accent": "eyeColor"
+  },
+  "face/brows-thick": {
+    "file": "face/brows-thick.glb",
+    "bytes": 8780,
+    "triangles": 304,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/brows-thin": {
+    "file": "face/brows-thin.glb",
+    "bytes": 8776,
+    "triangles": 304,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/brows-arched": {
+    "file": "face/brows-arched.glb",
+    "bytes": 8784,
+    "triangles": 304,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/brows-angry": {
+    "file": "face/brows-angry.glb",
+    "bytes": 8780,
+    "triangles": 304,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/brows-raised": {
+    "file": "face/brows-raised.glb",
+    "bytes": 8784,
+    "triangles": 304,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/brows-straight": {
+    "file": "face/brows-straight.glb",
+    "bytes": 8788,
+    "triangles": 304,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/mouth-grin": {
+    "file": "face/mouth-grin.glb",
+    "bytes": 11032,
+    "triangles": 280,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-teeth": {
+    "file": "face/mouth-teeth.glb",
+    "bytes": 11040,
+    "triangles": 280,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-laugh": {
+    "file": "face/mouth-laugh.glb",
+    "bytes": 13012,
+    "triangles": 336,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-neutral": {
+    "file": "face/mouth-neutral.glb",
+    "bytes": 7364,
+    "triangles": 160,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-smirk": {
+    "file": "face/mouth-smirk.glb",
+    "bytes": 7360,
+    "triangles": 160,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-frown": {
+    "file": "face/mouth-frown.glb",
+    "bytes": 7360,
+    "triangles": 160,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-open": {
+    "file": "face/mouth-open.glb",
+    "bytes": 6212,
+    "triangles": 140,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-tongue": {
+    "file": "face/mouth-tongue.glb",
+    "bytes": 13960,
+    "triangles": 364,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-pout": {
+    "file": "face/mouth-pout.glb",
+    "bytes": 7356,
+    "triangles": 160,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-whistle": {
+    "file": "face/mouth-whistle.glb",
+    "bytes": 5192,
+    "triangles": 120,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-braces": {
+    "file": "face/mouth-braces.glb",
+    "bytes": 17080,
+    "triangles": 516,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-fangs": {
+    "file": "face/mouth-fangs.glb",
+    "bytes": 12840,
+    "triangles": 356,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/mouth-bite": {
+    "file": "face/mouth-bite.glb",
+    "bytes": 9956,
+    "triangles": 224,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "lips"
+  },
+  "face/facial-stubble": {
+    "file": "face/facial-stubble.glb",
+    "bytes": 56232,
+    "triangles": 533,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-mustache": {
+    "file": "face/facial-mustache.glb",
+    "bytes": 6852,
+    "triangles": 216,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-handlebar": {
+    "file": "face/facial-handlebar.glb",
+    "bytes": 8476,
+    "triangles": 304,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-goatee": {
+    "file": "face/facial-goatee.glb",
+    "bytes": 7376,
+    "triangles": 240,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-soulpatch": {
+    "file": "face/facial-soulpatch.glb",
+    "bytes": 2864,
+    "triangles": 52,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-circle": {
+    "file": "face/facial-circle.glb",
+    "bytes": 16564,
+    "triangles": 640,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-chinstrap": {
+    "file": "face/facial-chinstrap.glb",
+    "bytes": 9008,
+    "triangles": 328,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-sideburns": {
+    "file": "face/facial-sideburns.glb",
+    "bytes": 5972,
+    "triangles": 176,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-beard": {
+    "file": "face/facial-beard.glb",
+    "bytes": 24784,
+    "triangles": 956,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-longbeard": {
+    "file": "face/facial-longbeard.glb",
+    "bytes": 30156,
+    "triangles": 1180,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "face/facial-viking": {
+    "file": "face/facial-viking.glb",
+    "bytes": 38192,
+    "triangles": 1518,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hairColor"
+  },
+  "hair/buzz": {
+    "file": "hair/buzz.glb",
+    "bytes": 24680,
+    "triangles": 480,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          55,
+          19
+        ],
+        [
+          75,
+          1
+        ],
+        [
+          117,
+          23
+        ],
+        [
+          179,
+          27
+        ],
+        [
+          207,
+          1
+        ],
+        [
+          209,
+          1
+        ],
+        [
+          239,
+          39
+        ],
+        [
+          279,
+          1
+        ],
+        [
+          281,
+          1
+        ],
+        [
+          283,
+          1
+        ],
+        [
+          285,
+          1
+        ],
+        [
+          295,
+          1
+        ],
+        [
+          297,
+          1
+        ],
+        [
+          299,
+          181
+        ]
+      ]
+    }
+  },
+  "hair/buzzline": {
+    "file": "hair/buzzline.glb",
+    "bytes": 30584,
+    "triangles": 652,
+    "skin": true,
+    "tint": "hairColor",
+    "accent": "skin",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          55,
+          19
+        ],
+        [
+          75,
+          1
+        ],
+        [
+          117,
+          23
+        ],
+        [
+          179,
+          27
+        ],
+        [
+          207,
+          1
+        ],
+        [
+          209,
+          1
+        ],
+        [
+          239,
+          39
+        ],
+        [
+          279,
+          1
+        ],
+        [
+          281,
+          1
+        ],
+        [
+          283,
+          1
+        ],
+        [
+          285,
+          1
+        ],
+        [
+          295,
+          1
+        ],
+        [
+          297,
+          1
+        ],
+        [
+          299,
+          188
+        ],
+        [
+          488,
+          3
+        ],
+        [
+          492,
+          1
+        ],
+        [
+          560,
+          1
+        ],
+        [
+          562,
+          1
+        ],
+        [
+          564,
+          1
+        ],
+        [
+          566,
+          7
+        ],
+        [
+          574,
+          3
+        ],
+        [
+          578,
+          1
+        ],
+        [
+          646,
+          1
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/crop": {
+    "file": "hair/crop.glb",
+    "bytes": 52036,
+    "triangles": 1282,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          67
+        ],
+        [
+          554,
+          1
+        ],
+        [
+          556,
+          1
+        ],
+        [
+          558,
+          1
+        ],
+        [
+          560,
+          1
+        ],
+        [
+          562,
+          60
+        ],
+        [
+          634,
+          1
+        ],
+        [
+          636,
+          1
+        ],
+        [
+          638,
+          1
+        ],
+        [
+          640,
+          1
+        ],
+        [
+          642,
+          61
+        ],
+        [
+          704,
+          1
+        ],
+        [
+          706,
+          1
+        ],
+        [
+          708,
+          1
+        ],
+        [
+          710,
+          1
+        ],
+        [
+          712,
+          1
+        ],
+        [
+          714,
+          1
+        ],
+        [
+          716,
+          1
+        ],
+        [
+          718,
+          1
+        ],
+        [
+          720,
+          1
+        ],
+        [
+          722,
+          61
+        ],
+        [
+          784,
+          1
+        ],
+        [
+          786,
+          1
+        ],
+        [
+          788,
+          1
+        ],
+        [
+          790,
+          1
+        ],
+        [
+          792,
+          1
+        ],
+        [
+          794,
+          1
+        ],
+        [
+          796,
+          1
+        ],
+        [
+          798,
+          1
+        ],
+        [
+          800,
+          1
+        ],
+        [
+          802,
+          57
+        ],
+        [
+          860,
+          5
+        ],
+        [
+          872,
+          3
+        ],
+        [
+          876,
+          1
+        ],
+        [
+          878,
+          1
+        ],
+        [
+          880,
+          1
+        ],
+        [
+          882,
+          153
+        ],
+        [
+          1036,
+          1
+        ],
+        [
+          1038,
+          1
+        ],
+        [
+          1040,
+          1
+        ],
+        [
+          1042,
+          233
+        ],
+        [
+          1276,
+          1
+        ],
+        [
+          1278,
+          1
+        ],
+        [
+          1280,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/fade": {
+    "file": "hair/fade.glb",
+    "bytes": 43404,
+    "triangles": 1020,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          12
+        ],
+        [
+          52,
+          24
+        ],
+        [
+          115,
+          27
+        ],
+        [
+          177,
+          35
+        ],
+        [
+          237,
+          251
+        ],
+        [
+          489,
+          89
+        ],
+        [
+          579,
+          1
+        ],
+        [
+          581,
+          1
+        ],
+        [
+          583,
+          1
+        ],
+        [
+          585,
+          1
+        ],
+        [
+          587,
+          99
+        ],
+        [
+          687,
+          1
+        ],
+        [
+          689,
+          1
+        ],
+        [
+          691,
+          1
+        ],
+        [
+          693,
+          1
+        ],
+        [
+          695,
+          99
+        ],
+        [
+          795,
+          1
+        ],
+        [
+          797,
+          1
+        ],
+        [
+          799,
+          1
+        ],
+        [
+          801,
+          1
+        ],
+        [
+          803,
+          217
+        ]
+      ]
+    }
+  },
+  "hair/sidepart": {
+    "file": "hair/sidepart.glb",
+    "bytes": 51108,
+    "triangles": 1258,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          436,
+          17
+        ],
+        [
+          456,
+          3
+        ],
+        [
+          486,
+          1
+        ],
+        [
+          488,
+          1
+        ],
+        [
+          490,
+          1
+        ],
+        [
+          492,
+          27
+        ],
+        [
+          520,
+          5
+        ],
+        [
+          530,
+          2
+        ],
+        [
+          542,
+          1
+        ],
+        [
+          544,
+          1
+        ],
+        [
+          546,
+          1
+        ],
+        [
+          590,
+          1
+        ],
+        [
+          592,
+          1
+        ],
+        [
+          594,
+          16
+        ],
+        [
+          612,
+          7
+        ],
+        [
+          644,
+          1
+        ],
+        [
+          646,
+          1
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          26
+        ],
+        [
+          678,
+          2
+        ],
+        [
+          682,
+          3
+        ],
+        [
+          700,
+          1
+        ],
+        [
+          702,
+          1
+        ],
+        [
+          704,
+          1
+        ],
+        [
+          706,
+          55
+        ],
+        [
+          764,
+          5
+        ],
+        [
+          776,
+          2
+        ],
+        [
+          790,
+          1
+        ],
+        [
+          792,
+          1
+        ],
+        [
+          794,
+          1
+        ],
+        [
+          796,
+          1
+        ],
+        [
+          798,
+          49
+        ],
+        [
+          848,
+          9
+        ],
+        [
+          860,
+          5
+        ],
+        [
+          882,
+          1
+        ],
+        [
+          884,
+          1
+        ],
+        [
+          886,
+          1
+        ],
+        [
+          888,
+          1
+        ],
+        [
+          890,
+          60
+        ],
+        [
+          952,
+          5
+        ],
+        [
+          958,
+          1
+        ],
+        [
+          964,
+          3
+        ],
+        [
+          974,
+          1
+        ],
+        [
+          976,
+          1
+        ],
+        [
+          978,
+          1
+        ],
+        [
+          980,
+          1
+        ],
+        [
+          982,
+          56
+        ],
+        [
+          1040,
+          1
+        ],
+        [
+          1044,
+          5
+        ],
+        [
+          1066,
+          1
+        ],
+        [
+          1068,
+          1
+        ],
+        [
+          1070,
+          1
+        ],
+        [
+          1072,
+          1
+        ],
+        [
+          1074,
+          55
+        ],
+        [
+          1130,
+          9
+        ],
+        [
+          1158,
+          1
+        ],
+        [
+          1160,
+          1
+        ],
+        [
+          1162,
+          1
+        ],
+        [
+          1164,
+          1
+        ],
+        [
+          1166,
+          66
+        ],
+        [
+          1234,
+          1
+        ],
+        [
+          1236,
+          7
+        ],
+        [
+          1250,
+          1
+        ],
+        [
+          1252,
+          1
+        ],
+        [
+          1254,
+          1
+        ],
+        [
+          1256,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/swoop": {
+    "file": "hair/swoop.glb",
+    "bytes": 55708,
+    "triangles": 1402,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          436,
+          17
+        ],
+        [
+          456,
+          3
+        ],
+        [
+          486,
+          1
+        ],
+        [
+          488,
+          1
+        ],
+        [
+          490,
+          1
+        ],
+        [
+          492,
+          27
+        ],
+        [
+          520,
+          5
+        ],
+        [
+          530,
+          2
+        ],
+        [
+          542,
+          1
+        ],
+        [
+          544,
+          1
+        ],
+        [
+          546,
+          1
+        ],
+        [
+          590,
+          1
+        ],
+        [
+          592,
+          1
+        ],
+        [
+          594,
+          16
+        ],
+        [
+          612,
+          7
+        ],
+        [
+          644,
+          1
+        ],
+        [
+          646,
+          1
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          26
+        ],
+        [
+          678,
+          2
+        ],
+        [
+          682,
+          3
+        ],
+        [
+          700,
+          1
+        ],
+        [
+          702,
+          1
+        ],
+        [
+          704,
+          1
+        ],
+        [
+          706,
+          89
+        ],
+        [
+          796,
+          1
+        ],
+        [
+          800,
+          7
+        ],
+        [
+          814,
+          5
+        ],
+        [
+          820,
+          1
+        ],
+        [
+          822,
+          1
+        ],
+        [
+          828,
+          101
+        ],
+        [
+          938,
+          3
+        ],
+        [
+          942,
+          1
+        ],
+        [
+          944,
+          1
+        ],
+        [
+          946,
+          1
+        ],
+        [
+          948,
+          1
+        ],
+        [
+          950,
+          289
+        ],
+        [
+          1240,
+          9
+        ],
+        [
+          1252,
+          7
+        ],
+        [
+          1264,
+          6
+        ],
+        [
+          1276,
+          5
+        ],
+        [
+          1290,
+          1
+        ],
+        [
+          1292,
+          1
+        ],
+        [
+          1294,
+          1
+        ],
+        [
+          1296,
+          1
+        ],
+        [
+          1298,
+          32
+        ],
+        [
+          1332,
+          8
+        ],
+        [
+          1344,
+          6
+        ],
+        [
+          1356,
+          5
+        ],
+        [
+          1394,
+          1
+        ],
+        [
+          1396,
+          1
+        ],
+        [
+          1398,
+          1
+        ],
+        [
+          1400,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/quiff": {
+    "file": "hair/quiff.glb",
+    "bytes": 48844,
+    "triangles": 1194,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          436,
+          17
+        ],
+        [
+          456,
+          3
+        ],
+        [
+          486,
+          1
+        ],
+        [
+          488,
+          1
+        ],
+        [
+          490,
+          1
+        ],
+        [
+          492,
+          27
+        ],
+        [
+          520,
+          5
+        ],
+        [
+          530,
+          2
+        ],
+        [
+          542,
+          1
+        ],
+        [
+          544,
+          1
+        ],
+        [
+          546,
+          1
+        ],
+        [
+          590,
+          1
+        ],
+        [
+          592,
+          1
+        ],
+        [
+          594,
+          16
+        ],
+        [
+          612,
+          7
+        ],
+        [
+          644,
+          1
+        ],
+        [
+          646,
+          1
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          26
+        ],
+        [
+          678,
+          2
+        ],
+        [
+          682,
+          3
+        ],
+        [
+          700,
+          1
+        ],
+        [
+          702,
+          1
+        ],
+        [
+          704,
+          1
+        ],
+        [
+          706,
+          98
+        ],
+        [
+          806,
+          7
+        ],
+        [
+          820,
+          1
+        ],
+        [
+          822,
+          1
+        ],
+        [
+          824,
+          1
+        ],
+        [
+          826,
+          1
+        ],
+        [
+          828,
+          366
+        ]
+      ]
+    }
+  },
+  "hair/spiky": {
+    "file": "hair/spiky.glb",
+    "bytes": 59600,
+    "triangles": 1502,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          60
+        ],
+        [
+          543,
+          1
+        ],
+        [
+          545,
+          1
+        ],
+        [
+          547,
+          1
+        ],
+        [
+          549,
+          61
+        ],
+        [
+          611,
+          1
+        ],
+        [
+          613,
+          1
+        ],
+        [
+          615,
+          1
+        ],
+        [
+          617,
+          61
+        ],
+        [
+          679,
+          1
+        ],
+        [
+          681,
+          1
+        ],
+        [
+          683,
+          1
+        ],
+        [
+          685,
+          61
+        ],
+        [
+          747,
+          1
+        ],
+        [
+          749,
+          1
+        ],
+        [
+          751,
+          1
+        ],
+        [
+          753,
+          61
+        ],
+        [
+          815,
+          1
+        ],
+        [
+          817,
+          1
+        ],
+        [
+          819,
+          1
+        ],
+        [
+          821,
+          681
+        ]
+      ]
+    }
+  },
+  "hair/emo": {
+    "file": "hair/emo.glb",
+    "bytes": 48116,
+    "triangles": 1178,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          8
+        ],
+        [
+          495,
+          9
+        ],
+        [
+          507,
+          24
+        ],
+        [
+          535,
+          8
+        ],
+        [
+          548,
+          1
+        ],
+        [
+          550,
+          3
+        ],
+        [
+          554,
+          1
+        ],
+        [
+          594,
+          1
+        ],
+        [
+          596,
+          1
+        ],
+        [
+          598,
+          1
+        ],
+        [
+          604,
+          51
+        ],
+        [
+          656,
+          11
+        ],
+        [
+          672,
+          3
+        ],
+        [
+          676,
+          1
+        ],
+        [
+          686,
+          1
+        ],
+        [
+          716,
+          1
+        ],
+        [
+          718,
+          1
+        ],
+        [
+          720,
+          1
+        ],
+        [
+          722,
+          1
+        ],
+        [
+          724,
+          1
+        ],
+        [
+          726,
+          65
+        ],
+        [
+          792,
+          1
+        ],
+        [
+          794,
+          8
+        ],
+        [
+          810,
+          3
+        ],
+        [
+          821,
+          5
+        ],
+        [
+          827,
+          1
+        ],
+        [
+          834,
+          92
+        ],
+        [
+          930,
+          9
+        ],
+        [
+          941,
+          74
+        ],
+        [
+          1016,
+          7
+        ],
+        [
+          1028,
+          2
+        ],
+        [
+          1032,
+          1
+        ],
+        [
+          1066,
+          1
+        ],
+        [
+          1068,
+          1
+        ],
+        [
+          1070,
+          1
+        ],
+        [
+          1072,
+          1
+        ],
+        [
+          1074,
+          33
+        ],
+        [
+          1108,
+          9
+        ],
+        [
+          1120,
+          5
+        ],
+        [
+          1132,
+          1
+        ],
+        [
+          1170,
+          1
+        ],
+        [
+          1172,
+          1
+        ],
+        [
+          1174,
+          1
+        ],
+        [
+          1176,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/curly": {
+    "file": "hair/curly.glb",
+    "bytes": 84188,
+    "triangles": 2218,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          487,
+          3
+        ],
+        [
+          500,
+          4
+        ],
+        [
+          511,
+          11
+        ],
+        [
+          531,
+          6
+        ],
+        [
+          540,
+          3
+        ],
+        [
+          581,
+          2
+        ],
+        [
+          617,
+          3
+        ],
+        [
+          629,
+          5
+        ],
+        [
+          635,
+          1
+        ],
+        [
+          643,
+          8
+        ],
+        [
+          654,
+          10
+        ],
+        [
+          670,
+          8
+        ],
+        [
+          692,
+          7
+        ],
+        [
+          720,
+          2
+        ],
+        [
+          731,
+          7
+        ],
+        [
+          739,
+          3
+        ],
+        [
+          743,
+          5
+        ],
+        [
+          755,
+          7
+        ],
+        [
+          799,
+          3
+        ],
+        [
+          811,
+          31
+        ],
+        [
+          844,
+          11
+        ],
+        [
+          858,
+          13
+        ],
+        [
+          875,
+          9
+        ],
+        [
+          888,
+          28
+        ],
+        [
+          917,
+          4
+        ],
+        [
+          923,
+          7
+        ],
+        [
+          931,
+          11
+        ],
+        [
+          944,
+          12
+        ],
+        [
+          957,
+          15
+        ],
+        [
+          979,
+          16
+        ],
+        [
+          996,
+          12
+        ],
+        [
+          1010,
+          11
+        ],
+        [
+          1025,
+          13
+        ],
+        [
+          1041,
+          4
+        ],
+        [
+          1048,
+          12
+        ],
+        [
+          1062,
+          24
+        ],
+        [
+          1087,
+          46
+        ],
+        [
+          1136,
+          12
+        ],
+        [
+          1153,
+          3
+        ],
+        [
+          1161,
+          9
+        ],
+        [
+          1173,
+          11
+        ],
+        [
+          1185,
+          12
+        ],
+        [
+          1200,
+          16
+        ],
+        [
+          1219,
+          11
+        ],
+        [
+          1231,
+          21
+        ],
+        [
+          1259,
+          9
+        ],
+        [
+          1271,
+          11
+        ],
+        [
+          1283,
+          26
+        ],
+        [
+          1310,
+          49
+        ],
+        [
+          1364,
+          11
+        ],
+        [
+          1383,
+          7
+        ],
+        [
+          1392,
+          2
+        ],
+        [
+          1396,
+          24
+        ],
+        [
+          1423,
+          3
+        ],
+        [
+          1427,
+          791
+        ]
+      ]
+    }
+  },
+  "hair/curlyfade": {
+    "file": "hair/curlyfade.glb",
+    "bytes": 79420,
+    "triangles": 2080,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          12
+        ],
+        [
+          52,
+          24
+        ],
+        [
+          115,
+          27
+        ],
+        [
+          177,
+          35
+        ],
+        [
+          237,
+          383
+        ],
+        [
+          621,
+          40
+        ],
+        [
+          664,
+          205
+        ],
+        [
+          871,
+          13
+        ],
+        [
+          887,
+          233
+        ],
+        [
+          1124,
+          14
+        ],
+        [
+          1139,
+          941
+        ]
+      ]
+    }
+  },
+  "hair/afro": {
+    "file": "hair/afro.glb",
+    "bytes": 90656,
+    "triangles": 2468,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          64,
+          2
+        ],
+        [
+          94,
+          6
+        ],
+        [
+          124,
+          184
+        ],
+        [
+          644,
+          1824
+        ]
+      ]
+    }
+  },
+  "hair/twists": {
+    "file": "hair/twists.glb",
+    "bytes": 87036,
+    "triangles": 2310,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          33
+        ],
+        [
+          227,
+          1
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          181
+        ],
+        [
+          446,
+          1
+        ],
+        [
+          448,
+          1
+        ],
+        [
+          450,
+          32
+        ],
+        [
+          506,
+          1
+        ],
+        [
+          508,
+          1
+        ],
+        [
+          510,
+          32
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          32
+        ],
+        [
+          626,
+          1
+        ],
+        [
+          628,
+          1
+        ],
+        [
+          630,
+          33
+        ],
+        [
+          664,
+          1
+        ],
+        [
+          686,
+          1
+        ],
+        [
+          688,
+          1
+        ],
+        [
+          690,
+          33
+        ],
+        [
+          724,
+          1
+        ],
+        [
+          746,
+          1
+        ],
+        [
+          748,
+          1
+        ],
+        [
+          750,
+          29
+        ],
+        [
+          780,
+          2
+        ],
+        [
+          806,
+          1
+        ],
+        [
+          808,
+          1
+        ],
+        [
+          810,
+          29
+        ],
+        [
+          840,
+          1
+        ],
+        [
+          866,
+          1
+        ],
+        [
+          868,
+          1
+        ],
+        [
+          870,
+          29
+        ],
+        [
+          900,
+          2
+        ],
+        [
+          926,
+          1
+        ],
+        [
+          928,
+          1
+        ],
+        [
+          930,
+          29
+        ],
+        [
+          960,
+          1
+        ],
+        [
+          986,
+          1
+        ],
+        [
+          988,
+          1
+        ],
+        [
+          990,
+          29
+        ],
+        [
+          1020,
+          2
+        ],
+        [
+          1046,
+          1
+        ],
+        [
+          1048,
+          1
+        ],
+        [
+          1050,
+          29
+        ],
+        [
+          1080,
+          1
+        ],
+        [
+          1106,
+          1
+        ],
+        [
+          1108,
+          1
+        ],
+        [
+          1110,
+          29
+        ],
+        [
+          1140,
+          1
+        ],
+        [
+          1166,
+          1
+        ],
+        [
+          1168,
+          1
+        ],
+        [
+          1170,
+          29
+        ],
+        [
+          1200,
+          1
+        ],
+        [
+          1226,
+          1
+        ],
+        [
+          1228,
+          1
+        ],
+        [
+          1230,
+          29
+        ],
+        [
+          1260,
+          1
+        ],
+        [
+          1286,
+          1
+        ],
+        [
+          1288,
+          1
+        ],
+        [
+          1290,
+          29
+        ],
+        [
+          1320,
+          1
+        ],
+        [
+          1346,
+          1
+        ],
+        [
+          1348,
+          1
+        ],
+        [
+          1350,
+          29
+        ],
+        [
+          1380,
+          1
+        ],
+        [
+          1406,
+          1
+        ],
+        [
+          1408,
+          1
+        ],
+        [
+          1410,
+          29
+        ],
+        [
+          1440,
+          1
+        ],
+        [
+          1466,
+          1
+        ],
+        [
+          1468,
+          1
+        ],
+        [
+          1470,
+          29
+        ],
+        [
+          1500,
+          1
+        ],
+        [
+          1526,
+          1
+        ],
+        [
+          1528,
+          1
+        ],
+        [
+          1530,
+          29
+        ],
+        [
+          1560,
+          1
+        ],
+        [
+          1586,
+          1
+        ],
+        [
+          1588,
+          1
+        ],
+        [
+          1590,
+          29
+        ],
+        [
+          1620,
+          1
+        ],
+        [
+          1646,
+          1
+        ],
+        [
+          1648,
+          1
+        ],
+        [
+          1650,
+          29
+        ],
+        [
+          1680,
+          1
+        ],
+        [
+          1706,
+          1
+        ],
+        [
+          1708,
+          1
+        ],
+        [
+          1710,
+          29
+        ],
+        [
+          1740,
+          1
+        ],
+        [
+          1766,
+          1
+        ],
+        [
+          1768,
+          1
+        ],
+        [
+          1770,
+          29
+        ],
+        [
+          1800,
+          1
+        ],
+        [
+          1826,
+          1
+        ],
+        [
+          1828,
+          1
+        ],
+        [
+          1830,
+          29
+        ],
+        [
+          1860,
+          1
+        ],
+        [
+          1886,
+          1
+        ],
+        [
+          1888,
+          1
+        ],
+        [
+          1890,
+          29
+        ],
+        [
+          1920,
+          1
+        ],
+        [
+          1946,
+          1
+        ],
+        [
+          1948,
+          1
+        ],
+        [
+          1950,
+          29
+        ],
+        [
+          1980,
+          2
+        ],
+        [
+          2006,
+          1
+        ],
+        [
+          2008,
+          1
+        ],
+        [
+          2010,
+          29
+        ],
+        [
+          2040,
+          1
+        ],
+        [
+          2066,
+          1
+        ],
+        [
+          2068,
+          1
+        ],
+        [
+          2070,
+          33
+        ],
+        [
+          2104,
+          1
+        ],
+        [
+          2126,
+          1
+        ],
+        [
+          2128,
+          1
+        ],
+        [
+          2130,
+          33
+        ],
+        [
+          2164,
+          1
+        ],
+        [
+          2186,
+          1
+        ],
+        [
+          2188,
+          1
+        ],
+        [
+          2190,
+          32
+        ],
+        [
+          2246,
+          1
+        ],
+        [
+          2248,
+          1
+        ],
+        [
+          2250,
+          32
+        ],
+        [
+          2306,
+          1
+        ],
+        [
+          2308,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/locs": {
+    "file": "hair/locs.glb",
+    "bytes": 75632,
+    "triangles": 1982,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          33
+        ],
+        [
+          227,
+          1
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          203
+        ],
+        [
+          450,
+          5
+        ],
+        [
+          474,
+          1
+        ],
+        [
+          476,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          53
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          1
+        ],
+        [
+          572,
+          1
+        ],
+        [
+          598,
+          43
+        ],
+        [
+          642,
+          5
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          1
+        ],
+        [
+          682,
+          1
+        ],
+        [
+          684,
+          1
+        ],
+        [
+          686,
+          1
+        ],
+        [
+          688,
+          1
+        ],
+        [
+          690,
+          41
+        ],
+        [
+          732,
+          1
+        ],
+        [
+          734,
+          1
+        ],
+        [
+          736,
+          1
+        ],
+        [
+          774,
+          1
+        ],
+        [
+          776,
+          1
+        ],
+        [
+          778,
+          1
+        ],
+        [
+          780,
+          1
+        ],
+        [
+          782,
+          41
+        ],
+        [
+          824,
+          1
+        ],
+        [
+          826,
+          1
+        ],
+        [
+          828,
+          1
+        ],
+        [
+          866,
+          1
+        ],
+        [
+          868,
+          1
+        ],
+        [
+          870,
+          1
+        ],
+        [
+          872,
+          1
+        ],
+        [
+          898,
+          41
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          942,
+          1
+        ],
+        [
+          944,
+          1
+        ],
+        [
+          982,
+          1
+        ],
+        [
+          984,
+          1
+        ],
+        [
+          986,
+          1
+        ],
+        [
+          988,
+          1
+        ],
+        [
+          990,
+          41
+        ],
+        [
+          1032,
+          1
+        ],
+        [
+          1034,
+          1
+        ],
+        [
+          1036,
+          1
+        ],
+        [
+          1074,
+          1
+        ],
+        [
+          1076,
+          1
+        ],
+        [
+          1078,
+          1
+        ],
+        [
+          1080,
+          1
+        ],
+        [
+          1082,
+          41
+        ],
+        [
+          1124,
+          1
+        ],
+        [
+          1126,
+          1
+        ],
+        [
+          1128,
+          1
+        ],
+        [
+          1166,
+          1
+        ],
+        [
+          1168,
+          1
+        ],
+        [
+          1170,
+          1
+        ],
+        [
+          1172,
+          1
+        ],
+        [
+          1198,
+          41
+        ],
+        [
+          1240,
+          1
+        ],
+        [
+          1242,
+          1
+        ],
+        [
+          1244,
+          1
+        ],
+        [
+          1282,
+          1
+        ],
+        [
+          1284,
+          1
+        ],
+        [
+          1286,
+          1
+        ],
+        [
+          1288,
+          1
+        ],
+        [
+          1290,
+          41
+        ],
+        [
+          1332,
+          1
+        ],
+        [
+          1334,
+          1
+        ],
+        [
+          1336,
+          1
+        ],
+        [
+          1374,
+          1
+        ],
+        [
+          1376,
+          1
+        ],
+        [
+          1378,
+          1
+        ],
+        [
+          1380,
+          1
+        ],
+        [
+          1382,
+          41
+        ],
+        [
+          1424,
+          1
+        ],
+        [
+          1426,
+          1
+        ],
+        [
+          1428,
+          1
+        ],
+        [
+          1466,
+          1
+        ],
+        [
+          1468,
+          1
+        ],
+        [
+          1470,
+          1
+        ],
+        [
+          1472,
+          1
+        ],
+        [
+          1498,
+          41
+        ],
+        [
+          1540,
+          1
+        ],
+        [
+          1542,
+          1
+        ],
+        [
+          1544,
+          1
+        ],
+        [
+          1582,
+          1
+        ],
+        [
+          1584,
+          1
+        ],
+        [
+          1586,
+          1
+        ],
+        [
+          1588,
+          1
+        ],
+        [
+          1590,
+          41
+        ],
+        [
+          1632,
+          1
+        ],
+        [
+          1634,
+          1
+        ],
+        [
+          1636,
+          1
+        ],
+        [
+          1674,
+          1
+        ],
+        [
+          1676,
+          1
+        ],
+        [
+          1678,
+          1
+        ],
+        [
+          1680,
+          1
+        ],
+        [
+          1682,
+          41
+        ],
+        [
+          1724,
+          1
+        ],
+        [
+          1726,
+          1
+        ],
+        [
+          1728,
+          1
+        ],
+        [
+          1766,
+          1
+        ],
+        [
+          1768,
+          1
+        ],
+        [
+          1770,
+          1
+        ],
+        [
+          1772,
+          1
+        ],
+        [
+          1798,
+          43
+        ],
+        [
+          1842,
+          5
+        ],
+        [
+          1848,
+          1
+        ],
+        [
+          1850,
+          1
+        ],
+        [
+          1882,
+          1
+        ],
+        [
+          1884,
+          1
+        ],
+        [
+          1886,
+          1
+        ],
+        [
+          1888,
+          1
+        ],
+        [
+          1890,
+          43
+        ],
+        [
+          1934,
+          9
+        ],
+        [
+          1974,
+          1
+        ],
+        [
+          1976,
+          1
+        ],
+        [
+          1978,
+          1
+        ],
+        [
+          1980,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/cornrows": {
+    "file": "hair/cornrows.glb",
+    "bytes": 73816,
+    "triangles": 1920,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          55,
+          19
+        ],
+        [
+          75,
+          1
+        ],
+        [
+          117,
+          23
+        ],
+        [
+          179,
+          27
+        ],
+        [
+          207,
+          1
+        ],
+        [
+          209,
+          1
+        ],
+        [
+          239,
+          39
+        ],
+        [
+          279,
+          1
+        ],
+        [
+          281,
+          1
+        ],
+        [
+          283,
+          1
+        ],
+        [
+          285,
+          1
+        ],
+        [
+          295,
+          1
+        ],
+        [
+          297,
+          1
+        ],
+        [
+          299,
+          181
+        ],
+        [
+          492,
+          2
+        ],
+        [
+          495,
+          1
+        ],
+        [
+          497,
+          55
+        ],
+        [
+          560,
+          1
+        ],
+        [
+          641,
+          1
+        ],
+        [
+          645,
+          1
+        ],
+        [
+          647,
+          1
+        ],
+        [
+          649,
+          1
+        ],
+        [
+          651,
+          62
+        ],
+        [
+          714,
+          1
+        ],
+        [
+          716,
+          8
+        ],
+        [
+          800,
+          84
+        ],
+        [
+          941,
+          3
+        ],
+        [
+          945,
+          1
+        ],
+        [
+          947,
+          1
+        ],
+        [
+          949,
+          1
+        ],
+        [
+          951,
+          1
+        ],
+        [
+          953,
+          1
+        ],
+        [
+          955,
+          1
+        ],
+        [
+          957,
+          1
+        ],
+        [
+          959,
+          85
+        ],
+        [
+          1092,
+          1
+        ],
+        [
+          1094,
+          1
+        ],
+        [
+          1096,
+          1
+        ],
+        [
+          1098,
+          1
+        ],
+        [
+          1100,
+          104
+        ],
+        [
+          1252,
+          1
+        ],
+        [
+          1254,
+          1
+        ],
+        [
+          1256,
+          1
+        ],
+        [
+          1258,
+          1
+        ],
+        [
+          1260,
+          104
+        ],
+        [
+          1412,
+          1
+        ],
+        [
+          1414,
+          1
+        ],
+        [
+          1416,
+          1
+        ],
+        [
+          1418,
+          1
+        ],
+        [
+          1420,
+          104
+        ],
+        [
+          1581,
+          3
+        ],
+        [
+          1585,
+          1
+        ],
+        [
+          1587,
+          1
+        ],
+        [
+          1589,
+          1
+        ],
+        [
+          1591,
+          1
+        ],
+        [
+          1593,
+          1
+        ],
+        [
+          1595,
+          1
+        ],
+        [
+          1597,
+          1
+        ],
+        [
+          1599,
+          1
+        ],
+        [
+          1601,
+          1
+        ],
+        [
+          1605,
+          1
+        ],
+        [
+          1607,
+          1
+        ],
+        [
+          1609,
+          1
+        ],
+        [
+          1611,
+          62
+        ],
+        [
+          1674,
+          1
+        ],
+        [
+          1676,
+          1
+        ],
+        [
+          1678,
+          6
+        ],
+        [
+          1772,
+          2
+        ],
+        [
+          1775,
+          1
+        ],
+        [
+          1777,
+          55
+        ],
+        [
+          1840,
+          1
+        ],
+        [
+          1842,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/mohawk": {
+    "file": "hair/mohawk.glb",
+    "bytes": 43848,
+    "triangles": 1024,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          12
+        ],
+        [
+          52,
+          24
+        ],
+        [
+          115,
+          27
+        ],
+        [
+          177,
+          35
+        ],
+        [
+          237,
+          249
+        ],
+        [
+          487,
+          53
+        ],
+        [
+          541,
+          1
+        ],
+        [
+          543,
+          1
+        ],
+        [
+          545,
+          1
+        ],
+        [
+          547,
+          341
+        ],
+        [
+          889,
+          1
+        ],
+        [
+          891,
+          1
+        ],
+        [
+          895,
+          53
+        ],
+        [
+          949,
+          1
+        ],
+        [
+          951,
+          1
+        ],
+        [
+          953,
+          1
+        ],
+        [
+          955,
+          1
+        ],
+        [
+          969,
+          5
+        ],
+        [
+          980,
+          6
+        ],
+        [
+          992,
+          5
+        ]
+      ]
+    }
+  },
+  "hair/mullet": {
+    "file": "hair/mullet.glb",
+    "bytes": 78288,
+    "triangles": 2066,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          436,
+          17
+        ],
+        [
+          456,
+          3
+        ],
+        [
+          486,
+          1
+        ],
+        [
+          488,
+          1
+        ],
+        [
+          490,
+          1
+        ],
+        [
+          492,
+          27
+        ],
+        [
+          520,
+          5
+        ],
+        [
+          530,
+          2
+        ],
+        [
+          542,
+          1
+        ],
+        [
+          544,
+          1
+        ],
+        [
+          546,
+          1
+        ],
+        [
+          590,
+          1
+        ],
+        [
+          592,
+          1
+        ],
+        [
+          594,
+          16
+        ],
+        [
+          612,
+          7
+        ],
+        [
+          644,
+          1
+        ],
+        [
+          646,
+          1
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          26
+        ],
+        [
+          678,
+          2
+        ],
+        [
+          682,
+          3
+        ],
+        [
+          700,
+          1
+        ],
+        [
+          702,
+          1
+        ],
+        [
+          704,
+          1
+        ],
+        [
+          706,
+          67
+        ],
+        [
+          778,
+          1
+        ],
+        [
+          780,
+          1
+        ],
+        [
+          782,
+          1
+        ],
+        [
+          784,
+          1
+        ],
+        [
+          786,
+          60
+        ],
+        [
+          858,
+          1
+        ],
+        [
+          860,
+          1
+        ],
+        [
+          862,
+          1
+        ],
+        [
+          864,
+          1
+        ],
+        [
+          866,
+          61
+        ],
+        [
+          928,
+          1
+        ],
+        [
+          930,
+          1
+        ],
+        [
+          932,
+          1
+        ],
+        [
+          934,
+          1
+        ],
+        [
+          936,
+          1
+        ],
+        [
+          938,
+          1
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          942,
+          1
+        ],
+        [
+          944,
+          1
+        ],
+        [
+          946,
+          61
+        ],
+        [
+          1008,
+          1
+        ],
+        [
+          1010,
+          1
+        ],
+        [
+          1012,
+          1
+        ],
+        [
+          1014,
+          1
+        ],
+        [
+          1016,
+          1
+        ],
+        [
+          1018,
+          1
+        ],
+        [
+          1020,
+          1
+        ],
+        [
+          1022,
+          1
+        ],
+        [
+          1024,
+          1
+        ],
+        [
+          1026,
+          57
+        ],
+        [
+          1084,
+          5
+        ],
+        [
+          1096,
+          3
+        ],
+        [
+          1100,
+          1
+        ],
+        [
+          1102,
+          1
+        ],
+        [
+          1104,
+          1
+        ],
+        [
+          1106,
+          153
+        ],
+        [
+          1260,
+          1
+        ],
+        [
+          1262,
+          1
+        ],
+        [
+          1264,
+          1
+        ],
+        [
+          1266,
+          233
+        ],
+        [
+          1500,
+          1
+        ],
+        [
+          1502,
+          1
+        ],
+        [
+          1504,
+          1
+        ],
+        [
+          1506,
+          7
+        ],
+        [
+          1514,
+          1
+        ],
+        [
+          1516,
+          5
+        ],
+        [
+          1528,
+          2
+        ],
+        [
+          1578,
+          1
+        ],
+        [
+          1580,
+          1
+        ],
+        [
+          1582,
+          1
+        ],
+        [
+          1584,
+          1
+        ],
+        [
+          1586,
+          7
+        ],
+        [
+          1594,
+          1
+        ],
+        [
+          1596,
+          5
+        ],
+        [
+          1658,
+          1
+        ],
+        [
+          1660,
+          1
+        ],
+        [
+          1662,
+          1
+        ],
+        [
+          1664,
+          1
+        ],
+        [
+          1666,
+          7
+        ],
+        [
+          1674,
+          1
+        ],
+        [
+          1676,
+          7
+        ],
+        [
+          1738,
+          1
+        ],
+        [
+          1740,
+          1
+        ],
+        [
+          1742,
+          1
+        ],
+        [
+          1744,
+          1
+        ],
+        [
+          1746,
+          7
+        ],
+        [
+          1754,
+          1
+        ],
+        [
+          1756,
+          7
+        ],
+        [
+          1818,
+          1
+        ],
+        [
+          1820,
+          1
+        ],
+        [
+          1822,
+          1
+        ],
+        [
+          1824,
+          1
+        ],
+        [
+          1826,
+          7
+        ],
+        [
+          1834,
+          1
+        ],
+        [
+          1836,
+          7
+        ],
+        [
+          1898,
+          1
+        ],
+        [
+          1900,
+          1
+        ],
+        [
+          1902,
+          1
+        ],
+        [
+          1904,
+          1
+        ],
+        [
+          1906,
+          7
+        ],
+        [
+          1914,
+          1
+        ],
+        [
+          1916,
+          2
+        ],
+        [
+          1920,
+          3
+        ],
+        [
+          1978,
+          1
+        ],
+        [
+          1980,
+          1
+        ],
+        [
+          1982,
+          1
+        ],
+        [
+          1984,
+          1
+        ],
+        [
+          1986,
+          9
+        ],
+        [
+          1996,
+          2
+        ],
+        [
+          2000,
+          5
+        ],
+        [
+          2058,
+          1
+        ],
+        [
+          2060,
+          1
+        ],
+        [
+          2062,
+          1
+        ],
+        [
+          2064,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/manbun": {
+    "file": "hair/manbun.glb",
+    "bytes": 56968,
+    "triangles": 1442,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          33
+        ],
+        [
+          227,
+          1
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          400,
+          60
+        ],
+        [
+          461,
+          1
+        ],
+        [
+          463,
+          1
+        ],
+        [
+          465,
+          3
+        ],
+        [
+          469,
+          67
+        ],
+        [
+          537,
+          1
+        ],
+        [
+          539,
+          1
+        ],
+        [
+          541,
+          299
+        ],
+        [
+          841,
+          1
+        ],
+        [
+          843,
+          1
+        ],
+        [
+          845,
+          1
+        ],
+        [
+          856,
+          60
+        ],
+        [
+          917,
+          1
+        ],
+        [
+          919,
+          1
+        ],
+        [
+          921,
+          1
+        ],
+        [
+          962,
+          1
+        ],
+        [
+          964,
+          1
+        ],
+        [
+          1010,
+          1
+        ],
+        [
+          1012,
+          1
+        ],
+        [
+          1014,
+          428
+        ]
+      ]
+    }
+  },
+  "hair/topknot": {
+    "file": "hair/topknot.glb",
+    "bytes": 58676,
+    "triangles": 1486,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          33
+        ],
+        [
+          227,
+          1
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          400,
+          60
+        ],
+        [
+          461,
+          1
+        ],
+        [
+          463,
+          1
+        ],
+        [
+          465,
+          3
+        ],
+        [
+          469,
+          67
+        ],
+        [
+          537,
+          1
+        ],
+        [
+          539,
+          1
+        ],
+        [
+          541,
+          299
+        ],
+        [
+          841,
+          1
+        ],
+        [
+          843,
+          1
+        ],
+        [
+          845,
+          1
+        ],
+        [
+          856,
+          60
+        ],
+        [
+          917,
+          1
+        ],
+        [
+          919,
+          1
+        ],
+        [
+          921,
+          1
+        ],
+        [
+          962,
+          1
+        ],
+        [
+          964,
+          1
+        ],
+        [
+          1010,
+          1
+        ],
+        [
+          1012,
+          1
+        ],
+        [
+          1014,
+          472
+        ]
+      ]
+    }
+  },
+  "hair/pixie": {
+    "file": "hair/pixie.glb",
+    "bytes": 48124,
+    "triangles": 1178,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          430,
+          1
+        ],
+        [
+          432,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          10
+        ],
+        [
+          493,
+          69
+        ],
+        [
+          569,
+          6
+        ],
+        [
+          582,
+          5
+        ],
+        [
+          594,
+          1
+        ],
+        [
+          596,
+          1
+        ],
+        [
+          598,
+          1
+        ],
+        [
+          604,
+          94
+        ],
+        [
+          706,
+          5
+        ],
+        [
+          716,
+          1
+        ],
+        [
+          718,
+          1
+        ],
+        [
+          720,
+          1
+        ],
+        [
+          722,
+          1
+        ],
+        [
+          724,
+          1
+        ],
+        [
+          726,
+          288
+        ],
+        [
+          1016,
+          10
+        ],
+        [
+          1032,
+          5
+        ],
+        [
+          1044,
+          3
+        ],
+        [
+          1066,
+          1
+        ],
+        [
+          1068,
+          1
+        ],
+        [
+          1070,
+          1
+        ],
+        [
+          1072,
+          1
+        ],
+        [
+          1074,
+          32
+        ],
+        [
+          1108,
+          10
+        ],
+        [
+          1124,
+          5
+        ],
+        [
+          1136,
+          3
+        ],
+        [
+          1170,
+          1
+        ],
+        [
+          1172,
+          1
+        ],
+        [
+          1174,
+          1
+        ],
+        [
+          1176,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/bob": {
+    "file": "hair/bob.glb",
+    "bytes": 77204,
+    "triangles": 2008,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          25
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          204
+        ],
+        [
+          448,
+          5
+        ],
+        [
+          460,
+          2
+        ],
+        [
+          474,
+          1
+        ],
+        [
+          476,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          59
+        ],
+        [
+          544,
+          3
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          1
+        ],
+        [
+          572,
+          1
+        ],
+        [
+          574,
+          60
+        ],
+        [
+          636,
+          5
+        ],
+        [
+          642,
+          1
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          1
+        ],
+        [
+          658,
+          1
+        ],
+        [
+          660,
+          1
+        ],
+        [
+          662,
+          1
+        ],
+        [
+          664,
+          1
+        ],
+        [
+          666,
+          56
+        ],
+        [
+          724,
+          1
+        ],
+        [
+          728,
+          5
+        ],
+        [
+          750,
+          1
+        ],
+        [
+          752,
+          1
+        ],
+        [
+          754,
+          1
+        ],
+        [
+          756,
+          1
+        ],
+        [
+          758,
+          53
+        ],
+        [
+          812,
+          9
+        ],
+        [
+          842,
+          1
+        ],
+        [
+          844,
+          1
+        ],
+        [
+          846,
+          1
+        ],
+        [
+          848,
+          1
+        ],
+        [
+          850,
+          64
+        ],
+        [
+          918,
+          1
+        ],
+        [
+          920,
+          3
+        ],
+        [
+          924,
+          1
+        ],
+        [
+          934,
+          1
+        ],
+        [
+          936,
+          1
+        ],
+        [
+          938,
+          1
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          1103,
+          1
+        ],
+        [
+          1105,
+          1
+        ],
+        [
+          1107,
+          1
+        ],
+        [
+          1109,
+          1
+        ],
+        [
+          1111,
+          1
+        ],
+        [
+          1113,
+          1
+        ],
+        [
+          1115,
+          1
+        ],
+        [
+          1117,
+          1
+        ],
+        [
+          1119,
+          1
+        ],
+        [
+          1121,
+          1
+        ],
+        [
+          1123,
+          1
+        ],
+        [
+          1125,
+          1
+        ],
+        [
+          1127,
+          1
+        ],
+        [
+          1129,
+          1
+        ],
+        [
+          1131,
+          1
+        ],
+        [
+          1133,
+          1
+        ],
+        [
+          1135,
+          1
+        ],
+        [
+          1137,
+          1
+        ],
+        [
+          1139,
+          1
+        ],
+        [
+          1141,
+          46
+        ],
+        [
+          1188,
+          1
+        ],
+        [
+          1190,
+          3
+        ],
+        [
+          1194,
+          1
+        ],
+        [
+          1200,
+          1
+        ],
+        [
+          1242,
+          1
+        ],
+        [
+          1244,
+          1
+        ],
+        [
+          1246,
+          1
+        ],
+        [
+          1248,
+          3
+        ],
+        [
+          1252,
+          1
+        ],
+        [
+          1254,
+          5
+        ],
+        [
+          1266,
+          1
+        ],
+        [
+          1308,
+          1
+        ],
+        [
+          1310,
+          1
+        ],
+        [
+          1312,
+          1
+        ],
+        [
+          1314,
+          3
+        ],
+        [
+          1318,
+          1
+        ],
+        [
+          1320,
+          5
+        ],
+        [
+          1330,
+          1
+        ],
+        [
+          1332,
+          1
+        ],
+        [
+          1374,
+          1
+        ],
+        [
+          1376,
+          1
+        ],
+        [
+          1378,
+          1
+        ],
+        [
+          1380,
+          7
+        ],
+        [
+          1388,
+          1
+        ],
+        [
+          1390,
+          1
+        ],
+        [
+          1392,
+          1
+        ],
+        [
+          1394,
+          1
+        ],
+        [
+          1440,
+          1
+        ],
+        [
+          1442,
+          1
+        ],
+        [
+          1444,
+          1
+        ],
+        [
+          1446,
+          1
+        ],
+        [
+          1448,
+          1
+        ],
+        [
+          1450,
+          6
+        ],
+        [
+          1460,
+          1
+        ],
+        [
+          1462,
+          1
+        ],
+        [
+          1464,
+          1
+        ],
+        [
+          1506,
+          1
+        ],
+        [
+          1508,
+          1
+        ],
+        [
+          1510,
+          1
+        ],
+        [
+          1512,
+          1
+        ],
+        [
+          1514,
+          1
+        ],
+        [
+          1516,
+          6
+        ],
+        [
+          1526,
+          1
+        ],
+        [
+          1528,
+          1
+        ],
+        [
+          1530,
+          1
+        ],
+        [
+          1572,
+          1
+        ],
+        [
+          1574,
+          1
+        ],
+        [
+          1576,
+          1
+        ],
+        [
+          1578,
+          7
+        ],
+        [
+          1586,
+          3
+        ],
+        [
+          1590,
+          1
+        ],
+        [
+          1592,
+          1
+        ],
+        [
+          1638,
+          1
+        ],
+        [
+          1640,
+          1
+        ],
+        [
+          1642,
+          1
+        ],
+        [
+          1644,
+          1
+        ],
+        [
+          1646,
+          7
+        ],
+        [
+          1658,
+          1
+        ],
+        [
+          1660,
+          1
+        ],
+        [
+          1704,
+          1
+        ],
+        [
+          1706,
+          1
+        ],
+        [
+          1708,
+          1
+        ],
+        [
+          1710,
+          1
+        ],
+        [
+          1712,
+          7
+        ],
+        [
+          1722,
+          1
+        ],
+        [
+          1724,
+          1
+        ],
+        [
+          1726,
+          1
+        ],
+        [
+          1770,
+          1
+        ],
+        [
+          1772,
+          1
+        ],
+        [
+          1774,
+          1
+        ],
+        [
+          1776,
+          19
+        ],
+        [
+          1796,
+          1
+        ],
+        [
+          1798,
+          7
+        ],
+        [
+          1810,
+          2
+        ],
+        [
+          1884,
+          1
+        ],
+        [
+          1886,
+          1
+        ],
+        [
+          1888,
+          1
+        ],
+        [
+          1890,
+          1
+        ],
+        [
+          1892,
+          20
+        ],
+        [
+          1914,
+          1
+        ],
+        [
+          1916,
+          7
+        ],
+        [
+          2000,
+          1
+        ],
+        [
+          2002,
+          1
+        ],
+        [
+          2004,
+          1
+        ],
+        [
+          2006,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/long": {
+    "file": "hair/long.glb",
+    "bytes": 77212,
+    "triangles": 2008,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          25
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          204
+        ],
+        [
+          448,
+          5
+        ],
+        [
+          460,
+          2
+        ],
+        [
+          474,
+          1
+        ],
+        [
+          476,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          59
+        ],
+        [
+          544,
+          3
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          1
+        ],
+        [
+          572,
+          1
+        ],
+        [
+          574,
+          60
+        ],
+        [
+          636,
+          5
+        ],
+        [
+          642,
+          1
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          1
+        ],
+        [
+          658,
+          1
+        ],
+        [
+          660,
+          1
+        ],
+        [
+          662,
+          1
+        ],
+        [
+          664,
+          1
+        ],
+        [
+          666,
+          56
+        ],
+        [
+          724,
+          1
+        ],
+        [
+          728,
+          5
+        ],
+        [
+          750,
+          1
+        ],
+        [
+          752,
+          1
+        ],
+        [
+          754,
+          1
+        ],
+        [
+          756,
+          1
+        ],
+        [
+          758,
+          53
+        ],
+        [
+          812,
+          9
+        ],
+        [
+          842,
+          1
+        ],
+        [
+          844,
+          1
+        ],
+        [
+          846,
+          1
+        ],
+        [
+          848,
+          1
+        ],
+        [
+          850,
+          64
+        ],
+        [
+          918,
+          1
+        ],
+        [
+          920,
+          3
+        ],
+        [
+          924,
+          1
+        ],
+        [
+          934,
+          1
+        ],
+        [
+          936,
+          1
+        ],
+        [
+          938,
+          1
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          1103,
+          1
+        ],
+        [
+          1105,
+          1
+        ],
+        [
+          1107,
+          1
+        ],
+        [
+          1109,
+          1
+        ],
+        [
+          1111,
+          1
+        ],
+        [
+          1113,
+          1
+        ],
+        [
+          1115,
+          1
+        ],
+        [
+          1117,
+          1
+        ],
+        [
+          1119,
+          1
+        ],
+        [
+          1121,
+          1
+        ],
+        [
+          1123,
+          1
+        ],
+        [
+          1125,
+          1
+        ],
+        [
+          1127,
+          1
+        ],
+        [
+          1129,
+          1
+        ],
+        [
+          1131,
+          1
+        ],
+        [
+          1133,
+          1
+        ],
+        [
+          1135,
+          1
+        ],
+        [
+          1137,
+          1
+        ],
+        [
+          1139,
+          1
+        ],
+        [
+          1141,
+          46
+        ],
+        [
+          1188,
+          1
+        ],
+        [
+          1190,
+          3
+        ],
+        [
+          1194,
+          1
+        ],
+        [
+          1200,
+          1
+        ],
+        [
+          1242,
+          1
+        ],
+        [
+          1244,
+          1
+        ],
+        [
+          1246,
+          1
+        ],
+        [
+          1248,
+          3
+        ],
+        [
+          1252,
+          1
+        ],
+        [
+          1254,
+          5
+        ],
+        [
+          1266,
+          1
+        ],
+        [
+          1308,
+          1
+        ],
+        [
+          1310,
+          1
+        ],
+        [
+          1312,
+          1
+        ],
+        [
+          1314,
+          3
+        ],
+        [
+          1318,
+          1
+        ],
+        [
+          1320,
+          5
+        ],
+        [
+          1330,
+          1
+        ],
+        [
+          1332,
+          1
+        ],
+        [
+          1374,
+          1
+        ],
+        [
+          1376,
+          1
+        ],
+        [
+          1378,
+          1
+        ],
+        [
+          1380,
+          7
+        ],
+        [
+          1388,
+          1
+        ],
+        [
+          1390,
+          1
+        ],
+        [
+          1392,
+          1
+        ],
+        [
+          1394,
+          1
+        ],
+        [
+          1440,
+          1
+        ],
+        [
+          1442,
+          1
+        ],
+        [
+          1444,
+          1
+        ],
+        [
+          1446,
+          1
+        ],
+        [
+          1448,
+          1
+        ],
+        [
+          1450,
+          6
+        ],
+        [
+          1460,
+          1
+        ],
+        [
+          1462,
+          1
+        ],
+        [
+          1464,
+          1
+        ],
+        [
+          1506,
+          1
+        ],
+        [
+          1508,
+          1
+        ],
+        [
+          1510,
+          1
+        ],
+        [
+          1512,
+          1
+        ],
+        [
+          1514,
+          1
+        ],
+        [
+          1516,
+          6
+        ],
+        [
+          1526,
+          1
+        ],
+        [
+          1528,
+          1
+        ],
+        [
+          1530,
+          1
+        ],
+        [
+          1572,
+          1
+        ],
+        [
+          1574,
+          1
+        ],
+        [
+          1576,
+          1
+        ],
+        [
+          1578,
+          7
+        ],
+        [
+          1586,
+          3
+        ],
+        [
+          1590,
+          1
+        ],
+        [
+          1592,
+          1
+        ],
+        [
+          1638,
+          1
+        ],
+        [
+          1640,
+          1
+        ],
+        [
+          1642,
+          1
+        ],
+        [
+          1644,
+          1
+        ],
+        [
+          1646,
+          7
+        ],
+        [
+          1658,
+          1
+        ],
+        [
+          1660,
+          1
+        ],
+        [
+          1704,
+          1
+        ],
+        [
+          1706,
+          1
+        ],
+        [
+          1708,
+          1
+        ],
+        [
+          1710,
+          1
+        ],
+        [
+          1712,
+          7
+        ],
+        [
+          1722,
+          1
+        ],
+        [
+          1724,
+          1
+        ],
+        [
+          1726,
+          1
+        ],
+        [
+          1770,
+          1
+        ],
+        [
+          1772,
+          1
+        ],
+        [
+          1774,
+          1
+        ],
+        [
+          1776,
+          15
+        ],
+        [
+          1798,
+          2
+        ],
+        [
+          1884,
+          1
+        ],
+        [
+          1886,
+          1
+        ],
+        [
+          1888,
+          1
+        ],
+        [
+          1890,
+          1
+        ],
+        [
+          1892,
+          12
+        ],
+        [
+          1906,
+          5
+        ],
+        [
+          2000,
+          1
+        ],
+        [
+          2002,
+          1
+        ],
+        [
+          2004,
+          1
+        ],
+        [
+          2006,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/wavy": {
+    "file": "hair/wavy.glb",
+    "bytes": 82972,
+    "triangles": 2188,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          25
+        ],
+        [
+          193,
+          35
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          204
+        ],
+        [
+          448,
+          5
+        ],
+        [
+          460,
+          2
+        ],
+        [
+          474,
+          1
+        ],
+        [
+          476,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          59
+        ],
+        [
+          544,
+          3
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          1
+        ],
+        [
+          572,
+          1
+        ],
+        [
+          574,
+          60
+        ],
+        [
+          636,
+          5
+        ],
+        [
+          642,
+          1
+        ],
+        [
+          648,
+          1
+        ],
+        [
+          650,
+          1
+        ],
+        [
+          658,
+          1
+        ],
+        [
+          660,
+          1
+        ],
+        [
+          662,
+          1
+        ],
+        [
+          664,
+          1
+        ],
+        [
+          666,
+          56
+        ],
+        [
+          724,
+          1
+        ],
+        [
+          728,
+          5
+        ],
+        [
+          750,
+          1
+        ],
+        [
+          752,
+          1
+        ],
+        [
+          754,
+          1
+        ],
+        [
+          756,
+          1
+        ],
+        [
+          758,
+          53
+        ],
+        [
+          812,
+          9
+        ],
+        [
+          842,
+          1
+        ],
+        [
+          844,
+          1
+        ],
+        [
+          846,
+          1
+        ],
+        [
+          848,
+          1
+        ],
+        [
+          850,
+          64
+        ],
+        [
+          918,
+          1
+        ],
+        [
+          920,
+          3
+        ],
+        [
+          924,
+          1
+        ],
+        [
+          934,
+          1
+        ],
+        [
+          936,
+          1
+        ],
+        [
+          938,
+          1
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          1103,
+          1
+        ],
+        [
+          1105,
+          1
+        ],
+        [
+          1107,
+          1
+        ],
+        [
+          1109,
+          1
+        ],
+        [
+          1111,
+          1
+        ],
+        [
+          1113,
+          1
+        ],
+        [
+          1115,
+          1
+        ],
+        [
+          1117,
+          1
+        ],
+        [
+          1119,
+          1
+        ],
+        [
+          1121,
+          1
+        ],
+        [
+          1123,
+          1
+        ],
+        [
+          1125,
+          1
+        ],
+        [
+          1127,
+          1
+        ],
+        [
+          1129,
+          1
+        ],
+        [
+          1131,
+          1
+        ],
+        [
+          1133,
+          1
+        ],
+        [
+          1135,
+          1
+        ],
+        [
+          1137,
+          1
+        ],
+        [
+          1139,
+          1
+        ],
+        [
+          1141,
+          56
+        ],
+        [
+          1262,
+          1
+        ],
+        [
+          1264,
+          1
+        ],
+        [
+          1266,
+          1
+        ],
+        [
+          1268,
+          11
+        ],
+        [
+          1286,
+          2
+        ],
+        [
+          1348,
+          1
+        ],
+        [
+          1350,
+          1
+        ],
+        [
+          1352,
+          1
+        ],
+        [
+          1354,
+          10
+        ],
+        [
+          1434,
+          1
+        ],
+        [
+          1436,
+          1
+        ],
+        [
+          1438,
+          1
+        ],
+        [
+          1440,
+          15
+        ],
+        [
+          1458,
+          2
+        ],
+        [
+          1520,
+          1
+        ],
+        [
+          1522,
+          1
+        ],
+        [
+          1524,
+          1
+        ],
+        [
+          1526,
+          10
+        ],
+        [
+          1540,
+          5
+        ],
+        [
+          1606,
+          1
+        ],
+        [
+          1608,
+          1
+        ],
+        [
+          1610,
+          1
+        ],
+        [
+          1612,
+          10
+        ],
+        [
+          1692,
+          1
+        ],
+        [
+          1694,
+          1
+        ],
+        [
+          1696,
+          1
+        ],
+        [
+          1698,
+          15
+        ],
+        [
+          1716,
+          2
+        ],
+        [
+          1778,
+          1
+        ],
+        [
+          1780,
+          1
+        ],
+        [
+          1782,
+          1
+        ],
+        [
+          1784,
+          10
+        ],
+        [
+          1796,
+          5
+        ],
+        [
+          1864,
+          1
+        ],
+        [
+          1866,
+          1
+        ],
+        [
+          1868,
+          1
+        ],
+        [
+          1870,
+          10
+        ],
+        [
+          1950,
+          1
+        ],
+        [
+          1952,
+          1
+        ],
+        [
+          1954,
+          1
+        ],
+        [
+          1956,
+          15
+        ],
+        [
+          1978,
+          2
+        ],
+        [
+          2064,
+          1
+        ],
+        [
+          2066,
+          1
+        ],
+        [
+          2068,
+          1
+        ],
+        [
+          2070,
+          1
+        ],
+        [
+          2072,
+          12
+        ],
+        [
+          2086,
+          5
+        ],
+        [
+          2180,
+          1
+        ],
+        [
+          2182,
+          1
+        ],
+        [
+          2184,
+          1
+        ],
+        [
+          2186,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/ponytail": {
+    "file": "hair/ponytail.glb",
+    "bytes": 67156,
+    "triangles": 1730,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          33
+        ],
+        [
+          227,
+          1
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          149
+        ],
+        [
+          400,
+          60
+        ],
+        [
+          461,
+          1
+        ],
+        [
+          463,
+          1
+        ],
+        [
+          465,
+          3
+        ],
+        [
+          469,
+          67
+        ],
+        [
+          537,
+          1
+        ],
+        [
+          539,
+          1
+        ],
+        [
+          541,
+          299
+        ],
+        [
+          841,
+          1
+        ],
+        [
+          843,
+          1
+        ],
+        [
+          845,
+          1
+        ],
+        [
+          856,
+          60
+        ],
+        [
+          917,
+          1
+        ],
+        [
+          919,
+          1
+        ],
+        [
+          921,
+          1
+        ],
+        [
+          962,
+          1
+        ],
+        [
+          964,
+          1
+        ],
+        [
+          1010,
+          1
+        ],
+        [
+          1012,
+          1
+        ],
+        [
+          1014,
+          208
+        ],
+        [
+          1232,
+          1
+        ],
+        [
+          1306,
+          1
+        ],
+        [
+          1308,
+          1
+        ],
+        [
+          1310,
+          1
+        ],
+        [
+          1312,
+          1
+        ],
+        [
+          1316,
+          3
+        ],
+        [
+          1410,
+          1
+        ],
+        [
+          1412,
+          1
+        ],
+        [
+          1414,
+          1
+        ],
+        [
+          1416,
+          1
+        ],
+        [
+          1420,
+          3
+        ],
+        [
+          1426,
+          3
+        ],
+        [
+          1514,
+          1
+        ],
+        [
+          1516,
+          1
+        ],
+        [
+          1518,
+          1
+        ],
+        [
+          1520,
+          1
+        ],
+        [
+          1524,
+          9
+        ],
+        [
+          1618,
+          1
+        ],
+        [
+          1620,
+          1
+        ],
+        [
+          1622,
+          1
+        ],
+        [
+          1624,
+          1
+        ],
+        [
+          1628,
+          3
+        ],
+        [
+          1722,
+          1
+        ],
+        [
+          1724,
+          1
+        ],
+        [
+          1726,
+          1
+        ],
+        [
+          1728,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/pigtails": {
+    "file": "hair/pigtails.glb",
+    "bytes": 78596,
+    "triangles": 2090,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          194,
+          28
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          246,
+          28
+        ],
+        [
+          279,
+          13
+        ],
+        [
+          297,
+          150
+        ],
+        [
+          448,
+          5
+        ],
+        [
+          460,
+          2
+        ],
+        [
+          474,
+          1
+        ],
+        [
+          476,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          60
+        ],
+        [
+          544,
+          3
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          1
+        ],
+        [
+          572,
+          1
+        ],
+        [
+          574,
+          60
+        ],
+        [
+          636,
+          5
+        ],
+        [
+          642,
+          1
+        ],
+        [
+          648,
+          3
+        ],
+        [
+          658,
+          1
+        ],
+        [
+          660,
+          1
+        ],
+        [
+          662,
+          1
+        ],
+        [
+          664,
+          1
+        ],
+        [
+          666,
+          57
+        ],
+        [
+          724,
+          2
+        ],
+        [
+          728,
+          5
+        ],
+        [
+          750,
+          1
+        ],
+        [
+          752,
+          1
+        ],
+        [
+          754,
+          1
+        ],
+        [
+          756,
+          1
+        ],
+        [
+          758,
+          63
+        ],
+        [
+          842,
+          1
+        ],
+        [
+          844,
+          1
+        ],
+        [
+          846,
+          1
+        ],
+        [
+          848,
+          1
+        ],
+        [
+          850,
+          64
+        ],
+        [
+          918,
+          1
+        ],
+        [
+          920,
+          1
+        ],
+        [
+          922,
+          3
+        ],
+        [
+          934,
+          1
+        ],
+        [
+          936,
+          1
+        ],
+        [
+          938,
+          1
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          963,
+          1
+        ],
+        [
+          965,
+          1
+        ],
+        [
+          967,
+          1
+        ],
+        [
+          969,
+          1
+        ],
+        [
+          984,
+          6
+        ],
+        [
+          1038,
+          17
+        ],
+        [
+          1058,
+          6
+        ],
+        [
+          1119,
+          1
+        ],
+        [
+          1128,
+          10
+        ],
+        [
+          1349,
+          2
+        ],
+        [
+          1450,
+          13
+        ],
+        [
+          1468,
+          2
+        ],
+        [
+          1510,
+          1
+        ],
+        [
+          1512,
+          1
+        ],
+        [
+          1514,
+          1
+        ],
+        [
+          1549,
+          1
+        ],
+        [
+          1551,
+          1
+        ],
+        [
+          1553,
+          1
+        ],
+        [
+          1568,
+          7
+        ],
+        [
+          1632,
+          6
+        ],
+        [
+          1642,
+          6
+        ],
+        [
+          1651,
+          21
+        ],
+        [
+          1674,
+          1
+        ],
+        [
+          2024,
+          10
+        ],
+        [
+          2036,
+          3
+        ],
+        [
+          2084,
+          1
+        ],
+        [
+          2086,
+          1
+        ],
+        [
+          2088,
+          1
+        ]
+      ]
+    }
+  },
+  "hair/bun": {
+    "file": "hair/bun.glb",
+    "bytes": 54164,
+    "triangles": 1370,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          33
+        ],
+        [
+          227,
+          1
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          206
+        ],
+        [
+          448,
+          5
+        ],
+        [
+          460,
+          2
+        ],
+        [
+          474,
+          1
+        ],
+        [
+          476,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          60
+        ],
+        [
+          544,
+          3
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          1
+        ],
+        [
+          572,
+          1
+        ],
+        [
+          574,
+          60
+        ],
+        [
+          636,
+          5
+        ],
+        [
+          642,
+          1
+        ],
+        [
+          648,
+          3
+        ],
+        [
+          658,
+          1
+        ],
+        [
+          660,
+          1
+        ],
+        [
+          662,
+          1
+        ],
+        [
+          664,
+          1
+        ],
+        [
+          666,
+          57
+        ],
+        [
+          724,
+          2
+        ],
+        [
+          728,
+          5
+        ],
+        [
+          750,
+          1
+        ],
+        [
+          752,
+          1
+        ],
+        [
+          754,
+          1
+        ],
+        [
+          756,
+          1
+        ],
+        [
+          758,
+          63
+        ],
+        [
+          842,
+          1
+        ],
+        [
+          844,
+          1
+        ],
+        [
+          846,
+          1
+        ],
+        [
+          848,
+          1
+        ],
+        [
+          850,
+          64
+        ],
+        [
+          918,
+          1
+        ],
+        [
+          920,
+          1
+        ],
+        [
+          922,
+          3
+        ],
+        [
+          934,
+          1
+        ],
+        [
+          936,
+          1
+        ],
+        [
+          938,
+          1
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          942,
+          428
+        ]
+      ]
+    }
+  },
+  "hair/spacebuns": {
+    "file": "hair/spacebuns.glb",
+    "bytes": 67984,
+    "triangles": 1798,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          33
+        ],
+        [
+          227,
+          1
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          206
+        ],
+        [
+          448,
+          5
+        ],
+        [
+          460,
+          2
+        ],
+        [
+          474,
+          1
+        ],
+        [
+          476,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          60
+        ],
+        [
+          544,
+          3
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          1
+        ],
+        [
+          572,
+          1
+        ],
+        [
+          574,
+          60
+        ],
+        [
+          636,
+          5
+        ],
+        [
+          642,
+          1
+        ],
+        [
+          648,
+          3
+        ],
+        [
+          658,
+          1
+        ],
+        [
+          660,
+          1
+        ],
+        [
+          662,
+          1
+        ],
+        [
+          664,
+          1
+        ],
+        [
+          666,
+          57
+        ],
+        [
+          724,
+          2
+        ],
+        [
+          728,
+          5
+        ],
+        [
+          750,
+          1
+        ],
+        [
+          752,
+          1
+        ],
+        [
+          754,
+          1
+        ],
+        [
+          756,
+          1
+        ],
+        [
+          758,
+          63
+        ],
+        [
+          842,
+          1
+        ],
+        [
+          844,
+          1
+        ],
+        [
+          846,
+          1
+        ],
+        [
+          848,
+          1
+        ],
+        [
+          850,
+          64
+        ],
+        [
+          918,
+          1
+        ],
+        [
+          920,
+          1
+        ],
+        [
+          922,
+          3
+        ],
+        [
+          934,
+          1
+        ],
+        [
+          936,
+          1
+        ],
+        [
+          938,
+          1
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          942,
+          856
+        ]
+      ]
+    }
+  },
+  "hair/braids": {
+    "file": "hair/braids.glb",
+    "bytes": 74096,
+    "triangles": 1950,
+    "skin": true,
+    "tint": "hairColor",
+    "areaRanges": {
+      "hair-top": [
+        [
+          0,
+          8
+        ],
+        [
+          45,
+          15
+        ],
+        [
+          95,
+          19
+        ],
+        [
+          145,
+          23
+        ],
+        [
+          169,
+          1
+        ],
+        [
+          193,
+          33
+        ],
+        [
+          227,
+          1
+        ],
+        [
+          229,
+          1
+        ],
+        [
+          231,
+          1
+        ],
+        [
+          233,
+          1
+        ],
+        [
+          235,
+          1
+        ],
+        [
+          237,
+          1
+        ],
+        [
+          239,
+          1
+        ],
+        [
+          241,
+          206
+        ],
+        [
+          448,
+          5
+        ],
+        [
+          460,
+          2
+        ],
+        [
+          474,
+          1
+        ],
+        [
+          476,
+          1
+        ],
+        [
+          478,
+          1
+        ],
+        [
+          480,
+          1
+        ],
+        [
+          482,
+          60
+        ],
+        [
+          544,
+          3
+        ],
+        [
+          566,
+          1
+        ],
+        [
+          568,
+          1
+        ],
+        [
+          570,
+          1
+        ],
+        [
+          572,
+          1
+        ],
+        [
+          574,
+          60
+        ],
+        [
+          636,
+          5
+        ],
+        [
+          642,
+          1
+        ],
+        [
+          648,
+          3
+        ],
+        [
+          658,
+          1
+        ],
+        [
+          660,
+          1
+        ],
+        [
+          662,
+          1
+        ],
+        [
+          664,
+          1
+        ],
+        [
+          666,
+          57
+        ],
+        [
+          724,
+          2
+        ],
+        [
+          728,
+          5
+        ],
+        [
+          750,
+          1
+        ],
+        [
+          752,
+          1
+        ],
+        [
+          754,
+          1
+        ],
+        [
+          756,
+          1
+        ],
+        [
+          758,
+          63
+        ],
+        [
+          842,
+          1
+        ],
+        [
+          844,
+          1
+        ],
+        [
+          846,
+          1
+        ],
+        [
+          848,
+          1
+        ],
+        [
+          850,
+          64
+        ],
+        [
+          918,
+          1
+        ],
+        [
+          920,
+          1
+        ],
+        [
+          922,
+          3
+        ],
+        [
+          934,
+          1
+        ],
+        [
+          936,
+          1
+        ],
+        [
+          938,
+          1
+        ],
+        [
+          940,
+          1
+        ],
+        [
+          944,
+          1
+        ],
+        [
+          1082,
+          1
+        ],
+        [
+          1228,
+          1
+        ],
+        [
+          1594,
+          1
+        ],
+        [
+          1732,
+          1
+        ],
+        [
+          1740,
+          1
+        ],
+        [
+          1878,
+          1
+        ]
+      ]
+    }
+  },
+  "hat/cap": {
+    "file": "hat/cap.glb",
+    "bytes": 25916,
+    "triangles": 1012,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/backcap": {
+    "file": "hat/backcap.glb",
+    "bytes": 31368,
+    "triangles": 1242,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/snapback": {
+    "file": "hat/snapback.glb",
+    "bytes": 27676,
+    "triangles": 1094,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/trucker": {
+    "file": "hat/trucker.glb",
+    "bytes": 30604,
+    "triangles": 1194,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/beanie": {
+    "file": "hat/beanie.glb",
+    "bytes": 29144,
+    "triangles": 1096,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/bucket": {
+    "file": "hat/bucket.glb",
+    "bytes": 26708,
+    "triangles": 980,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/fedora": {
+    "file": "hat/fedora.glb",
+    "bytes": 25120,
+    "triangles": 996,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/cowboy": {
+    "file": "hat/cowboy.glb",
+    "bytes": 24820,
+    "triangles": 966,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/tophat": {
+    "file": "hat/tophat.glb",
+    "bytes": 26996,
+    "triangles": 1036,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/beret": {
+    "file": "hat/beret.glb",
+    "bytes": 16728,
+    "triangles": 610,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/durag": {
+    "file": "hat/durag.glb",
+    "bytes": 20684,
+    "triangles": 800,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/bandana": {
+    "file": "hat/bandana.glb",
+    "bytes": 35656,
+    "triangles": 1428,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/headband": {
+    "file": "hat/headband.glb",
+    "bytes": 15320,
+    "triangles": 488,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hatColor"
+  },
+  "hat/headset": {
+    "file": "hat/headset.glb",
+    "bytes": 30564,
+    "triangles": 1264,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hatColor"
+  },
+  "hat/catears": {
+    "file": "hat/catears.glb",
+    "bytes": 12784,
+    "triangles": 484,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "tint": "hatColor"
+  },
+  "hat/hardhat": {
+    "file": "hat/hardhat.glb",
+    "bytes": 24152,
+    "triangles": 996,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/chef": {
+    "file": "hat/chef.glb",
+    "bytes": 31544,
+    "triangles": 1284,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/party": {
+    "file": "hat/party.glb",
+    "bytes": 21832,
+    "triangles": 712,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/santa": {
+    "file": "hat/santa.glb",
+    "bytes": 22328,
+    "triangles": 884,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/propeller": {
+    "file": "hat/propeller.glb",
+    "bytes": 32324,
+    "triangles": 1266,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/viking": {
+    "file": "hat/viking.glb",
+    "bytes": 41636,
+    "triangles": 1704,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "tint": "hatColor"
+  },
+  "hat/crown": {
+    "file": "hat/crown.glb",
+    "bytes": 44976,
+    "triangles": 1804,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "hides": [
+      "hair-top"
+    ],
+    "shine": 0.79,
+    "tint": "hatColor"
+  },
+  "hat/halo": {
+    "file": "hat/halo.glb",
+    "bytes": 16616,
+    "triangles": 672,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.91
+  },
+  "premium/reef-snapback": {
+    "file": "premium/reef-snapback.glb",
+    "bytes": 51864,
+    "triangles": 2070,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "slot": "hat",
+    "hides": [
+      "hair-top"
+    ],
+    "shine": 0.29
+  },
+  "premium/frostbite-beanie": {
+    "file": "premium/frostbite-beanie.glb",
+    "bytes": 51948,
+    "triangles": 1944,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "slot": "hat",
+    "hides": [
+      "hair-top"
+    ],
+    "shine": 0.24
+  },
+  "premium/admirals-golden-hat": {
+    "file": "premium/admirals-golden-hat.glb",
+    "bytes": 59364,
+    "triangles": 2398,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "slot": "hat",
+    "hides": [
+      "hair-top"
+    ],
+    "shine": 0.68
+  },
+  "premium/crown-of-the-deep": {
+    "file": "premium/crown-of-the-deep.glb",
+    "bytes": 59928,
+    "triangles": 2256,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "slot": "hat",
+    "hides": [
+      "hair-top"
+    ],
+    "shine": 0.79
+  },
+  "glasses/round": {
+    "file": "glasses/round.glb",
+    "bytes": 13288,
+    "triangles": 484,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/square": {
+    "file": "glasses/square.glb",
+    "bytes": 11196,
+    "triangles": 404,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/rect": {
+    "file": "glasses/rect.glb",
+    "bytes": 11196,
+    "triangles": 404,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/nerd": {
+    "file": "glasses/nerd.glb",
+    "bytes": 12120,
+    "triangles": 448,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/rimless": {
+    "file": "glasses/rimless.glb",
+    "bytes": 11396,
+    "triangles": 404,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/catseye": {
+    "file": "glasses/catseye.glb",
+    "bytes": 12592,
+    "triangles": 452,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/aviator": {
+    "file": "glasses/aviator.glb",
+    "bytes": 20536,
+    "triangles": 538,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/shades": {
+    "file": "glasses/shades.glb",
+    "bytes": 18348,
+    "triangles": 472,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/threed": {
+    "file": "glasses/threed.glb",
+    "bytes": 15532,
+    "triangles": 392,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26
+  },
+  "glasses/star": {
+    "file": "glasses/star.glb",
+    "bytes": 12812,
+    "triangles": 312,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "glasses/heart": {
+    "file": "glasses/heart.glb",
+    "bytes": 18896,
+    "triangles": 472,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.26,
+    "tint": "glassesColor"
+  },
+  "premium/gold-rim-aviators": {
+    "file": "premium/gold-rim-aviators.glb",
+    "bytes": 42976,
+    "triangles": 1238,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.56,
+    "slot": "glasses"
+  },
+  "glasses/monocle": {
+    "file": "glasses/monocle.glb",
+    "bytes": 13740,
+    "triangles": 521,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.47,
+    "tint": "glassesColor"
+  },
+  "glasses/visor": {
+    "file": "glasses/visor.glb",
+    "bytes": 16284,
+    "triangles": 416,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.19,
+    "tint": "glassesColor"
+  },
+  "glasses/sport": {
+    "file": "glasses/sport.glb",
+    "bytes": 15988,
+    "triangles": 416,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.19,
+    "tint": "glassesColor"
+  },
+  "glasses/ski": {
+    "file": "glasses/ski.glb",
+    "bytes": 17084,
+    "triangles": 456,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.19,
+    "tint": "glassesColor"
+  },
+  "premium/neon-visor": {
+    "file": "premium/neon-visor.glb",
+    "bytes": 37592,
+    "triangles": 1246,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.31,
+    "slot": "glasses"
+  },
+  "premium/black-hole-shades": {
+    "file": "premium/black-hole-shades.glb",
+    "bytes": 54820,
+    "triangles": 1936,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.31,
+    "slot": "glasses"
+  },
+  "earrings/studs": {
+    "file": "earrings/studs.glb",
+    "bytes": 8448,
+    "triangles": 168,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.36,
+    "tint": "jewelColor"
+  },
+  "earrings/diamond": {
+    "file": "earrings/diamond.glb",
+    "bytes": 12428,
+    "triangles": 200,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.36
+  },
+  "earrings/pearls": {
+    "file": "earrings/pearls.glb",
+    "bytes": 9412,
+    "triangles": 320,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.36
+  },
+  "earrings/hoops": {
+    "file": "earrings/hoops.glb",
+    "bytes": 10120,
+    "triangles": 376,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.36,
+    "tint": "jewelColor"
+  },
+  "earrings/bighoops": {
+    "file": "earrings/bighoops.glb",
+    "bytes": 11892,
+    "triangles": 456,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.36,
+    "tint": "jewelColor"
+  },
+  "earrings/drops": {
+    "file": "earrings/drops.glb",
+    "bytes": 8408,
+    "triangles": 266,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.36,
+    "tint": "jewelColor",
+    "accent": "accent"
+  },
+  "earrings/cross": {
+    "file": "earrings/cross.glb",
+    "bytes": 7160,
+    "triangles": 224,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.36,
+    "tint": "jewelColor"
+  },
+  "premium/sapphire-hoops": {
+    "file": "premium/sapphire-hoops.glb",
+    "bytes": 49100,
+    "triangles": 1248,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.67,
+    "slot": "earrings"
+  },
+  "premium/golden-trident-earrings": {
+    "file": "premium/golden-trident-earrings.glb",
+    "bytes": 22116,
+    "triangles": 632,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.67,
+    "slot": "earrings"
+  },
+  "watch/silver": {
+    "file": "watch/silver.glb",
+    "bytes": 14516,
+    "triangles": 402,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.64,
+    "mirror": "RightForeArm"
+  },
+  "watch/gold": {
+    "file": "watch/gold.glb",
+    "bytes": 14548,
+    "triangles": 402,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.64,
+    "mirror": "RightForeArm"
+  },
+  "watch/black": {
+    "file": "watch/black.glb",
+    "bytes": 10796,
+    "triangles": 235,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.32,
+    "mirror": "RightForeArm"
+  },
+  "watch/smart": {
+    "file": "watch/smart.glb",
+    "bytes": 13052,
+    "triangles": 314,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.32,
+    "mirror": "RightForeArm"
+  },
+  "watch/sport": {
+    "file": "watch/sport.glb",
+    "bytes": 9932,
+    "triangles": 242,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.32,
+    "mirror": "RightForeArm",
+    "tint": "accent"
+  },
+  "watch/diamond": {
+    "file": "watch/diamond.glb",
+    "bytes": 26212,
+    "triangles": 466,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.64,
+    "mirror": "RightForeArm"
+  },
+  "premium/steel-tide-watch": {
+    "file": "premium/steel-tide-watch.glb",
+    "bytes": 54580,
+    "triangles": 1846,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.74,
+    "slot": "watch",
+    "mirror": "RightForeArm"
+  },
+  "premium/rose-gold-watch": {
+    "file": "premium/rose-gold-watch.glb",
+    "bytes": 62196,
+    "triangles": 1818,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.74,
+    "slot": "watch",
+    "mirror": "RightForeArm"
+  },
+  "premium/eternal-diamond-watch": {
+    "file": "premium/eternal-diamond-watch.glb",
+    "bytes": 97240,
+    "triangles": 2470,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.85,
+    "slot": "watch",
+    "mirror": "RightForeArm"
+  },
+  "bracelet/gold": {
+    "file": "bracelet/gold.glb",
+    "bytes": 14164,
+    "triangles": 560,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.59,
+    "mirror": "RightForeArm"
+  },
+  "bracelet/silver": {
+    "file": "bracelet/silver.glb",
+    "bytes": 11060,
+    "triangles": 352,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.59,
+    "mirror": "RightForeArm"
+  },
+  "bracelet/beads": {
+    "file": "bracelet/beads.glb",
+    "bytes": 15272,
+    "triangles": 576,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.59,
+    "mirror": "RightForeArm",
+    "tint": "accent"
+  },
+  "bracelet/bangles": {
+    "file": "bracelet/bangles.glb",
+    "bytes": 14440,
+    "triangles": 576,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.59,
+    "mirror": "RightForeArm",
+    "tint": "jewelColor"
+  },
+  "bracelet/band": {
+    "file": "bracelet/band.glb",
+    "bytes": 8768,
+    "triangles": 316,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.12,
+    "mirror": "RightForeArm",
+    "tint": "accent"
+  },
+  "premium/sea-glass-bracelet": {
+    "file": "premium/sea-glass-bracelet.glb",
+    "bytes": 64288,
+    "triangles": 1560,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.48,
+    "slot": "bracelet",
+    "mirror": "RightForeArm"
+  },
+  "premium/golden-lion-cuff": {
+    "file": "premium/golden-lion-cuff.glb",
+    "bytes": 52996,
+    "triangles": 1478,
+    "bone": "LeftForeArm",
+    "pos": [
+      0.0363,
+      -0.1822087,
+      0.0351
+    ],
+    "rot": [
+      -17.415236,
+      46.999123,
+      -0.885099
+    ],
+    "size": 1,
+    "shine": 0.76,
+    "slot": "bracelet",
+    "mirror": "RightForeArm"
+  },
+  "neck/goldchain": {
+    "file": "neck/goldchain.glb",
+    "bytes": 14444,
+    "triangles": 540,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.59
+  },
+  "neck/silverchain": {
+    "file": "neck/silverchain.glb",
+    "bytes": 14436,
+    "triangles": 540,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.59
+  },
+  "neck/cuban": {
+    "file": "neck/cuban.glb",
+    "bytes": 22936,
+    "triangles": 950,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.59
+  },
+  "neck/pendant": {
+    "file": "neck/pendant.glb",
+    "bytes": 14256,
+    "triangles": 448,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.59,
+    "tint": "jewelColor",
+    "accent": "accent"
+  },
+  "neck/pearls": {
+    "file": "neck/pearls.glb",
+    "bytes": 32552,
+    "triangles": 1136,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.29
+  },
+  "neck/medal": {
+    "file": "neck/medal.glb",
+    "bytes": 20152,
+    "triangles": 724,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.59
+  },
+  "neck/choker": {
+    "file": "neck/choker.glb",
+    "bytes": 14740,
+    "triangles": 412,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.59,
+    "tint": "jewelColor"
+  },
+  "neck/tie": {
+    "file": "neck/tie.glb",
+    "bytes": 10644,
+    "triangles": 352,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.05,
+    "tint": "accent"
+  },
+  "neck/bowtie": {
+    "file": "neck/bowtie.glb",
+    "bytes": 12972,
+    "triangles": 476,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.05,
+    "tint": "accent"
+  },
+  "neck/bandana": {
+    "file": "neck/bandana.glb",
+    "bytes": 11656,
+    "triangles": 338,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.05,
+    "tint": "accent"
+  },
+  "neck/headphones": {
+    "file": "neck/headphones.glb",
+    "bytes": 18468,
+    "triangles": 608,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.18,
+    "tint": "accent"
+  },
+  "premium/silver-rope-chain": {
+    "file": "premium/silver-rope-chain.glb",
+    "bytes": 52368,
+    "triangles": 2304,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.71,
+    "slot": "neck"
+  },
+  "premium/amethyst-cuban-chain": {
+    "file": "premium/amethyst-cuban-chain.glb",
+    "bytes": 77960,
+    "triangles": 2320,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.78,
+    "slot": "neck"
+  },
+  "premium/chain-of-the-seven-seas": {
+    "file": "premium/chain-of-the-seven-seas.glb",
+    "bytes": 70580,
+    "triangles": 1928,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.82,
+    "slot": "neck"
+  },
+  "premium/thunder-headphones": {
+    "file": "premium/thunder-headphones.glb",
+    "bytes": 55384,
+    "triangles": 2036,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.35,
+    "slot": "head"
+  },
+  "premium/halo-of-first-light": {
+    "file": "premium/halo-of-first-light.glb",
+    "bytes": 61292,
+    "triangles": 1544,
+    "bone": "Head",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.74,
+    "slot": "head"
+  },
+  "premium/phoenix-wings": {
+    "file": "premium/phoenix-wings.glb",
+    "bytes": 109000,
+    "triangles": 2260,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.21,
+    "slot": "back"
+  },
+  "premium/cape-of-stars": {
+    "file": "premium/cape-of-stars.glb",
+    "bytes": 84260,
+    "triangles": 2388,
+    "bone": "Spine2",
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "size": 1,
+    "shine": 0.17,
+    "slot": "back"
+  },
+  "shoes/runners": {
+    "file": "shoes/runners.glb",
+    "bytes": 50716,
+    "triangles": 1092,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor",
+    "accent": "accent"
+  },
+  "shoes/hightops": {
+    "file": "shoes/hightops.glb",
+    "bytes": 53244,
+    "triangles": 1132,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor",
+    "accent": "accent"
+  },
+  "shoes/skate": {
+    "file": "shoes/skate.glb",
+    "bytes": 45800,
+    "triangles": 788,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor",
+    "accent": "accent"
+  },
+  "shoes/platform": {
+    "file": "shoes/platform.glb",
+    "bytes": 49864,
+    "triangles": 1032,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor",
+    "accent": "accent"
+  },
+  "shoes/lightup": {
+    "file": "shoes/lightup.glb",
+    "bytes": 60152,
+    "triangles": 1328,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor"
+  },
+  "shoes/boots": {
+    "file": "shoes/boots.glb",
+    "bytes": 57368,
+    "triangles": 1256,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor"
+  },
+  "shoes/combat": {
+    "file": "shoes/combat.glb",
+    "bytes": 73588,
+    "triangles": 1688,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor"
+  },
+  "shoes/cowboy": {
+    "file": "shoes/cowboy.glb",
+    "bytes": 52256,
+    "triangles": 976,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor"
+  },
+  "shoes/chelsea": {
+    "file": "shoes/chelsea.glb",
+    "bytes": 46212,
+    "triangles": 992,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor"
+  },
+  "shoes/dress": {
+    "file": "shoes/dress.glb",
+    "bytes": 41096,
+    "triangles": 792,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "shine": 0.22,
+    "tint": "shoeColor"
+  },
+  "shoes/loafers": {
+    "file": "shoes/loafers.glb",
+    "bytes": 40884,
+    "triangles": 792,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "tint": "shoeColor"
+  },
+  "shoes/heels": {
+    "file": "shoes/heels.glb",
+    "bytes": 42416,
+    "triangles": 732,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "color2": "skin",
+    "tint": "shoeColor",
+    "accent": "skin"
+  },
+  "shoes/flats": {
+    "file": "shoes/flats.glb",
+    "bytes": 39656,
+    "triangles": 756,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "color2": "skin",
+    "tint": "shoeColor",
+    "accent": "skin"
+  },
+  "shoes/clogs": {
+    "file": "shoes/clogs.glb",
+    "bytes": 53400,
+    "triangles": 1104,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "color2": "skin",
+    "tint": "shoeColor",
+    "accent": "skin"
+  },
+  "shoes/slides": {
+    "file": "shoes/slides.glb",
+    "bytes": 65532,
+    "triangles": 1532,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "color2": "skin",
+    "tint": "shoeColor",
+    "accent": "skin"
+  },
+  "shoes/sandals": {
+    "file": "shoes/sandals.glb",
+    "bytes": 70236,
+    "triangles": 1652,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "color2": "skin",
+    "tint": "shoeColor",
+    "accent": "skin"
+  },
+  "premium/cloud-runners": {
+    "file": "premium/cloud-runners.glb",
+    "bytes": 79464,
+    "triangles": 1896,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "slot": "shoes",
+    "shine": 0.19
+  },
+  "premium/holo-high-tops": {
+    "file": "premium/holo-high-tops.glb",
+    "bytes": 73072,
+    "triangles": 1504,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "slot": "shoes",
+    "shine": 0.35
+  },
+  "premium/24k-sneakers": {
+    "file": "premium/24k-sneakers.glb",
+    "bytes": 84620,
+    "triangles": 1872,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "slot": "shoes",
+    "shine": 0.62
+  },
+  "premium/flame-walkers": {
+    "file": "premium/flame-walkers.glb",
+    "bytes": 94540,
+    "triangles": 2176,
+    "skin": true,
+    "covers": [
+      "feet"
+    ],
+    "slot": "shoes",
+    "shine": 0.25
+  },
+  "bottom/skinny": {
+    "file": "bottom/skinny.glb",
+    "bytes": 57748,
+    "triangles": 1160,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor"
+  },
+  "bottom/ripped": {
+    "file": "bottom/ripped.glb",
+    "bytes": 94552,
+    "triangles": 2088,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "color2": "skin",
+    "tint": "bottomColor",
+    "accent": "skin"
+  },
+  "bottom/baggy": {
+    "file": "bottom/baggy.glb",
+    "bytes": 70904,
+    "triangles": 1516,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor"
+  },
+  "bottom/joggers": {
+    "file": "bottom/joggers.glb",
+    "bytes": 63172,
+    "triangles": 1288,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor",
+    "accent": "accent"
+  },
+  "bottom/sweats": {
+    "file": "bottom/sweats.glb",
+    "bytes": 61184,
+    "triangles": 1336,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor",
+    "accent": "accent"
+  },
+  "bottom/track": {
+    "file": "bottom/track.glb",
+    "bytes": 59940,
+    "triangles": 1232,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor",
+    "accent": "accent"
+  },
+  "bottom/cargo": {
+    "file": "bottom/cargo.glb",
+    "bytes": 68140,
+    "triangles": 1516,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor"
+  },
+  "bottom/camo": {
+    "file": "bottom/camo.glb",
+    "bytes": 110684,
+    "triangles": 1516,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor"
+  },
+  "bottom/chinos": {
+    "file": "bottom/chinos.glb",
+    "bytes": 59700,
+    "triangles": 1260,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor"
+  },
+  "bottom/plaid": {
+    "file": "bottom/plaid.glb",
+    "bytes": 106920,
+    "triangles": 2040,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor"
+  },
+  "bottom/leggings": {
+    "file": "bottom/leggings.glb",
+    "bytes": 50852,
+    "triangles": 944,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor",
+    "accent": "accent"
+  },
+  "bottom/overalls": {
+    "file": "bottom/overalls.glb",
+    "bytes": 76672,
+    "triangles": 1628,
+    "skin": true,
+    "covers": [
+      "hips",
+      "legs"
+    ],
+    "tint": "bottomColor"
+  },
+  "bottom/shorts": {
+    "file": "bottom/shorts.glb",
+    "bytes": 46384,
+    "triangles": 792,
+    "skin": true,
+    "covers": [
+      "hips"
+    ],
+    "tint": "bottomColor"
+  },
+  "bottom/bball": {
+    "file": "bottom/bball.glb",
+    "bytes": 43780,
+    "triangles": 804,
+    "skin": true,
+    "covers": [
+      "hips"
+    ],
+    "tint": "bottomColor",
+    "accent": "accent"
+  },
+  "bottom/skirt": {
+    "file": "bottom/skirt.glb",
+    "bytes": 40780,
+    "triangles": 696,
+    "skin": true,
+    "covers": [
+      "hips"
+    ],
+    "tint": "bottomColor",
+    "accent": "accent"
+  },
+  "bottom/miniskirt": {
+    "file": "bottom/miniskirt.glb",
+    "bytes": 38640,
+    "triangles": 648,
+    "skin": true,
+    "covers": [
+      "hips"
+    ],
+    "tint": "bottomColor",
+    "accent": "accent"
+  },
+  "bottom/longskirt": {
+    "file": "bottom/longskirt.glb",
+    "bytes": 51204,
+    "triangles": 810,
+    "skin": true,
+    "covers": [
+      "hips"
+    ],
+    "tint": "bottomColor",
+    "accent": "accent"
+  },
+  "top/tee": {
+    "file": "top/tee.glb",
+    "bytes": 45852,
+    "triangles": 844,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "tint": "topColor"
+  },
+  "top/vneck": {
+    "file": "top/vneck.glb",
+    "bytes": 49156,
+    "triangles": 944,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "top/polo": {
+    "file": "top/polo.glb",
+    "bytes": 50664,
+    "triangles": 956,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/zipup": {
+    "file": "top/zipup.glb",
+    "bytes": 88584,
+    "triangles": 2052,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/sweater": {
+    "file": "top/sweater.glb",
+    "bytes": 82072,
+    "triangles": 1688,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/jersey": {
+    "file": "top/jersey.glb",
+    "bytes": 52512,
+    "triangles": 948,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/jacket": {
+    "file": "top/jacket.glb",
+    "bytes": 81720,
+    "triangles": 1884,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/denim": {
+    "file": "top/denim.glb",
+    "bytes": 79836,
+    "triangles": 1768,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/leather": {
+    "file": "top/leather.glb",
+    "bytes": 76756,
+    "triangles": 1720,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "shine": 0.2,
+    "tint": "topColor"
+  },
+  "top/puffer": {
+    "file": "top/puffer.glb",
+    "bytes": 98644,
+    "triangles": 2144,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/flannel": {
+    "file": "top/flannel.glb",
+    "bytes": 98552,
+    "triangles": 1840,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor"
+  },
+  "top/suit": {
+    "file": "top/suit.glb",
+    "bytes": 62248,
+    "triangles": 1364,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/tank": {
+    "file": "top/tank.glb",
+    "bytes": 39756,
+    "triangles": 784,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "top/croptop": {
+    "file": "top/croptop.glb",
+    "bytes": 35676,
+    "triangles": 596,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "top/blouse": {
+    "file": "top/blouse.glb",
+    "bytes": 64696,
+    "triangles": 1452,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "top/dress": {
+    "file": "top/dress.glb",
+    "bytes": 78892,
+    "triangles": 1576,
+    "skin": true,
+    "covers": [
+      "torso",
+      "hips"
+    ],
+    "hides": [
+      "bottom"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "premium/varsity-wave-jacket": {
+    "file": "premium/varsity-wave-jacket.glb",
+    "bytes": 100952,
+    "triangles": 2448,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "slot": "top",
+    "shine": 0.18
+  },
+  "premium/violet-storm-bomber": {
+    "file": "premium/violet-storm-bomber.glb",
+    "bytes": 91352,
+    "triangles": 2092,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "slot": "top",
+    "shine": 0.27
+  },
+  "premium/koi-dragon-kimono": {
+    "file": "premium/koi-dragon-kimono.glb",
+    "bytes": 102868,
+    "triangles": 2320,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "slot": "top",
+    "shine": 0.18
+  },
+  "premium/royal-velvet-coat": {
+    "file": "premium/royal-velvet-coat.glb",
+    "bytes": 98548,
+    "triangles": 2380,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "slot": "top",
+    "shine": 0.22
+  },
+  "top/hoodie-fem": {
+    "file": "top/hoodie-fem.glb",
+    "triangles": 1954,
+    "bytes": 94068,
+    "tint": "topColor",
+    "accent": "accent",
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "skin": true
+  },
+  "top/tee-fem": {
+    "file": "top/tee-fem.glb",
+    "bytes": 45864,
+    "triangles": 844,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "tint": "topColor"
+  },
+  "top/vneck-fem": {
+    "file": "top/vneck-fem.glb",
+    "bytes": 49168,
+    "triangles": 944,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "top/polo-fem": {
+    "file": "top/polo-fem.glb",
+    "bytes": 50676,
+    "triangles": 956,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/zipup-fem": {
+    "file": "top/zipup-fem.glb",
+    "bytes": 88600,
+    "triangles": 2052,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/sweater-fem": {
+    "file": "top/sweater-fem.glb",
+    "bytes": 82084,
+    "triangles": 1688,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/jersey-fem": {
+    "file": "top/jersey-fem.glb",
+    "bytes": 52524,
+    "triangles": 948,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/jacket-fem": {
+    "file": "top/jacket-fem.glb",
+    "bytes": 81732,
+    "triangles": 1884,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/denim-fem": {
+    "file": "top/denim-fem.glb",
+    "bytes": 79848,
+    "triangles": 1768,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/leather-fem": {
+    "file": "top/leather-fem.glb",
+    "bytes": 76772,
+    "triangles": 1720,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "shine": 0.2,
+    "tint": "topColor"
+  },
+  "top/puffer-fem": {
+    "file": "top/puffer-fem.glb",
+    "bytes": 98656,
+    "triangles": 2144,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/flannel-fem": {
+    "file": "top/flannel-fem.glb",
+    "bytes": 98564,
+    "triangles": 1840,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor"
+  },
+  "top/suit-fem": {
+    "file": "top/suit-fem.glb",
+    "bytes": 62260,
+    "triangles": 1364,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "tint": "topColor",
+    "accent": "accent"
+  },
+  "top/tank-fem": {
+    "file": "top/tank-fem.glb",
+    "bytes": 39768,
+    "triangles": 784,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "top/croptop-fem": {
+    "file": "top/croptop-fem.glb",
+    "bytes": 35688,
+    "triangles": 596,
+    "skin": true,
+    "covers": [
+      "torso"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "top/blouse-fem": {
+    "file": "top/blouse-fem.glb",
+    "bytes": 64708,
+    "triangles": 1452,
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  },
+  "top/dress-fem": {
+    "file": "top/dress-fem.glb",
+    "bytes": 78904,
+    "triangles": 1576,
+    "skin": true,
+    "covers": [
+      "torso",
+      "hips"
+    ],
+    "hides": [
+      "bottom"
+    ],
+    "color2": "skin",
+    "tint": "topColor",
+    "accent": "skin"
+  }
+}
