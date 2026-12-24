@@ -3971,16 +3971,30 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
 .as2-vault[aria-pressed="true"] { border-color: var(--t2-gold); box-shadow: inset 0 0 0 1.5px var(--t2-gold); } @media (hover: hover) { .as2-vault:hover { border-color: var(--t2-gold); } } .as2-vault:focus-visible { outline: 3px solid var(--t2-blue); outline-offset: 3px; }
 .as2-split.prem .as2-pack { border-color: #6f47a8; background: linear-gradient(168deg, #3f2174, #190b37); } .as2-split.prem .as2-pack span { color: #dccbf7; } .as2-split.prem .as2-pack[aria-pressed="true"] { border-color: var(--t2-gold); background: linear-gradient(168deg, #5b30a0, #2a1257); } .as2-split.prem .as2-tag { background: #5b30a0; border-color: #b78bf0; }
 .as2-ph { margin-top: 22px; } .as2 > .as2-head { margin-bottom: 14px; }
-.nxprem { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; align-items: center; gap: 18px; box-sizing: border-box; margin: 0 0 26px; padding: 12px 34px 12px 20px; border: 1.5px solid #8b5bd0; border-radius: 20px; background: linear-gradient(180deg, #45207f, #1d0c42); } .nxprem[hidden] { display: none; }
-.nxprem img { display: block; width: 170px; height: 84px; object-fit: cover; object-position: 26% 50%; } .nxprem b { font: 700 24px/1.25 Inter, sans-serif; color: #ffe08a; } .nxprem .nxopen { grid-area: auto; }
 .pe2-src.premium { background: #4a2387; color: #ffe08a; }
 #vaultmodal.prem { --vglow: #a23cff; }
 @media (max-width: 760px) {
   .as2 > .t2-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; } .as2 > .t2-tabs .t2-tab { min-height: 52px; padding: 8px 6px; font-size: 16px; }
   .as2-vaults { gap: 8px; margin: 8px 0 18px; } .as2-vault { padding: 8px 6px 11px; font-size: 13px; } .as2-vault img { height: 92px; } .as2-vault b { font-size: 16px; } .as2-vault strong { font-size: 19px; }
 }
-@media (max-width: 620px) { .nxprem { grid-template-columns: 112px minmax(0, 1fr); gap: 8px 12px; margin: 0 0 10px; padding: 10px 14px 12px 8px; border-radius: 16px; } .nxprem img { width: 112px; height: 74px; grid-row: 1 / 3; } .nxprem b { font-size: 18px; text-align: center; } .nxprem .nxopen { width: 100%; min-width: 0; margin: 0; min-height: 45px; font-size: 16px; border-radius: 12px; box-shadow: none; } }
 @media (max-width: 374px) { .as2 > .t2-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .as2 > .t2-tabs .t2-tab { font-size: 15px; } }
+
+/* My Vault: two boxes next to each other (Ty's drawing, 23 December): normal left, Premium right */
+.vduo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 22px; } .vduo.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vcard { box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 18px 20px; text-align: center; border-radius: 20px; border: 1.5px solid rgba(126, 178, 240, .62); background: linear-gradient(180deg, #174f86 0%, #12336a 42%, #0b1a48 100%); color: #fff; } .vcard[hidden], .vcard [hidden] { display: none !important; }
+.vcard.prem { border-color: #9a68e0; background: linear-gradient(180deg, #5a2a9e 0%, #38186f 42%, #1b0b3f 100%); }
+.vcard { overflow: hidden; } .vc-art { display: block; width: auto; max-width: none; height: 168px; transform: translateX(19%); } .vc-n { font: 800 28px/1.15 Inter, sans-serif; letter-spacing: -.02em; } .prem .vc-n { color: #ffe08a; }
+.vc-f { margin: 0 0 12px !important; min-height: 24px; font: 400 16px/1.45 Inter, sans-serif; color: #c2d4f4; } .vc-f > span:first-child:not(.vc-t) { margin-right: 10px; font-weight: 700; color: #fff; } .vc-f em { color: #ffd97a; } .vc-f u { text-decoration: none; } .vc-f strong { color: #fff; font-variant-numeric: tabular-nums; } .prem .vc-f { color: #dccbf7; } .vc-f > span { display: inline-block; }
+.vc-b { display: flex; justify-content: center; gap: 10px; width: 100%; margin-top: auto; } .vc-go, .vc-fr { min-height: 52px; border-radius: 13px; font: 700 18px/1.2 Inter, sans-serif; cursor: pointer; } .vc-go { flex: 0 1 260px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 12px; border: 1px solid #ffe9ad; color: #1d1503; background: linear-gradient(180deg, #ffeb9e 0, #ffd35d 38%, #ffbc35); } .vc-fr { flex: 0 1 150px; padding: 0 12px; border: 1.5px solid #3f9fb4; background: #124459; color: #aef3ff; } .vc-go:hover, .vc-fr:hover { filter: brightness(1.07); } .vc-fr:disabled { opacity: .55; }
+@media (max-width: 760px) { .vduo { gap: 8px; margin-bottom: 12px; } .vcard { padding: 8px 8px 10px; border-radius: 16px; gap: 4px; } .vc-art { width: 100%; height: 92px; transform: none; object-fit: cover; object-position: 26% 50%; } .vc-n { font-size: 18px; min-height: 42px; display: grid; place-items: center; } .vc-f { font-size: 13px; margin-bottom: 8px !important; min-height: 38px; } .vc-f > span, .vc-f > span:first-child:not(.vc-t) { display: block; margin: 0; } .vc-b { flex-direction: column; gap: 6px; } .vc-go, .vc-fr { flex: none; width: 100%; min-height: 46px; font-size: 15.5px; } .vc-go { gap: 6px; } .vduo:not(.two) .vc-n { min-height: 0; } .vduo:not(.two) .vc-b { flex-direction: row; } }
+/* Home: the same two boxes; the heroes stand on the left one */
+.sh2-hero.prem { border-color: #9a68e0; background: url(vault-wave-premium.webp) right -140px center / auto 100% no-repeat, linear-gradient(115deg, #22094a, #5a2a9e); } .sh2-hero.prem .t2-kick { color: #e2c8ff; } .sh2-hero.prem h2 { color: #ffe08a; } #sh2home .sh2-hero.prem p { color: #e0d2f8; }
+@media (min-width: 921px) { .sh2-herow.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .sh2-herow.two .sh2-hero { min-height: 270px; padding: 34px 26px 30px; display: flex; flex-direction: column; } .sh2-herow.two .sh2-heroa { margin-top: auto; } .sh2-herow.two .sh2-hero h2 { max-width: 50%; font-size: 30px; } #sh2home .sh2-herow.two .sh2-hero p { max-width: 48%; } .sh2-herow.two .sh2-hero { background-size: auto 196px, cover; background-position: right -276px top 22px, center; } .sh2-herow.two #sh2open, #sh2pgo { min-width: 190px; } }
+@media (min-width: 921px) and (max-width: 1160px) { .sh2-herow.two .sh2-hero h2 { font-size: 25px; } .sh2-herow.two .sh2-hero { background-size: auto 150px, cover; background-position: right -218px top 26px, center; } }
+@media (max-width: 920px) { .sh2-herow.two .sh2-hero.prem { margin-top: 10px; background-position: right -310px center, center; } }
+@media (max-width: 760px) { .sh2-hero.prem { background: url(vault-wave-premium.webp) right -134px top 5px / auto 112px no-repeat, linear-gradient(115deg, #22094a, #5a2a9e); } .sh2-herow.two .sh2-hero.prem { background-position: right -134px top 5px, center; } }
+@media (max-width: 760px) { .sh2-heroa:has(#sh2pfr:not([hidden])) #sh2pgo svg, .vc-b:has(.vc-fr:not([hidden])) .vc-go svg { display: none; } #sh2home #sh2pgo, #sh2home #sh2pfr { white-space: nowrap; } #sh2home .sh2-hero h2 { max-width: 54%; } }
+@media (max-width: 375px) { .vc-go svg { display: none; } }
 
 /* ---- the site's window around it ---- */
 #vaultmodal .vbox.v9 > .vaura, #vaultmodal .vbox.v9 > .vrays, #vaultmodal .vbox.v9 > .vsparks, #vaultmodal .vbox.v9 > .vring, #vaultmodal .vbox.v9 > .vglow, #vvideo, #vcanvas { display: none !important; }
@@ -4179,9 +4193,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241725'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241725'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241725'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241730'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241730'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241730'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4196,9 +4210,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241725'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241725'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241725'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241730'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241730'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241730'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -4472,7 +4486,7 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h4>6. Payments and refunds</h4>
       <p>Payments are handled by Stripe; we never see or store your card details. Prices are in US dollars, and any taxes are added at checkout. A purchase is complete as soon as the vault openings are added to your account. All purchases are final and non-refundable, except where the law where you live says otherwise. If a purchase fails or you were charged by mistake, contact us and we will put it right.</p>
       <h4>7. Free vault</h4>
-      <p>One free vault per account every 6 hours (up to 28 can wait for you). No purchase is needed for it. It has the same odds as every other normal vault.</p>
+      <p>One free vault per account every 6 hours (up to 28 can wait for you). No purchase is needed for it. It has the same odds as every other normal vault.<span data-fprem hidden> You also get one free Premium Vault every 24 hours, with the Premium odds. It does not stack: the next 24 hours start when you open it.</span></p>
       <h4>8. Changes</h4>
       <p>We may change items, their values, prices, odds, features or these terms, or pause or close the site. New odds and prices are always shown before you buy, and changes never undo openings that already happened. If you keep using the site after a change, the new terms apply.</p>
       <h4>9. Be decent</h4>
@@ -6002,7 +6016,18 @@ const STORE = { unit: 1.99, packs: [[5, 8.99], [10, 16.99], [15, 24.99], [25, 39
 // the Premium Vault: no Common, no Uncommon (Ty, 23 December). The same packs and the same savings; the server has the same list (create-checkout)
 const STORE_P = { unit: 6.99, packs: [[5, 31.49], [10, 59.99], [15, 87.99], [25, 139.99], [50, 262.99]], max: 100 };
 let PREM = 0;                                                                                   // your unopened Premium Vaults
-const vLeft = k => Math.max(0, +(k === "premium" ? PREM : CREDITS) || 0), vWord = (k, n) => (k === "premium" ? "Premium Vault" : "vault") + (n === 1 ? "" : "s");
+const isPrem = k => k === "premium" || k === "premium_free", vLeft = k => Math.max(0, +(isPrem(k) ? PREM : CREDITS) || 0), vWord = (k, n) => (isPrem(k) ? "Premium Vault" : "vault") + (n === 1 ? "" : "s");
+/* the free Premium Vault (Ty, 23 December): one every 24 hours, it never stacks. The clock starts at your first visit; when it is ready it waits for you, and the next 24 hours start when you open it. The server counts */
+let FP = null;
+function fpTake(d) { const f = d && d.premium_free; FP = f ? { ready: !!f.ready, nextAt: Date.now() + (+f.next_in || 0) * 1000 } : null; if (f && !fpTake.on) { fpTake.on = true; document.querySelectorAll("[data-fprem]").forEach(e => e.hidden = false); } }
+const fpState = () => FP && { ready: FP.ready || Date.now() >= FP.nextAt, left: Math.max(0, FP.nextAt - Date.now()) };
+async function fpOpen(btn) { const f = fpState(); if (!f || !f.ready) return toast("Your free Premium Vault is on its way"); if (btn) btn.disabled = true; try { await openSiteVault("premium_free"); } finally { if (btn) btn.disabled = false; } }
+// what the Premium box says and does, the same on Home and in My Vault
+function pvView() {
+  const n = vLeft("premium"), f = fpState(), rdy = !!(f && f.ready);
+  return { on: PV.odds || n > 0 || !!f, title: n ? fmt(n) + " Premium Vault" + (n === 1 ? "" : "s") + " ready" : rdy ? "Free Premium Vault ready" : f ? "Free Premium Vault" : "Premium Vault", short: n ? fmt(n) + " Premium ready" : rdy ? "Free one ready" : f ? "Free one daily" : "Premium Vault", sub: rdy ? (n ? "Plus your free one" : "Always Rare or better") : f ? (n ? "Free one in" : "Next in") : "Always Rare or better", time: f && !rdy ? hms(f.left) : "",
+    main: n ? "Open Premium" : rdy ? "Open free Premium" : "Get Premium", go: b => n ? openPaidPrompt("premium") : rdy ? fpOpen(b) : (AS2.buy.v = "premium", openStore(true)), free: !!(n && rdy) };
+}
 // the best price for any number of vaults: the cheapest mix of single vaults and packs (the checkout uses the same math)
 function bestVaultPrice(q, S = STORE) {
   const P = [[1, Math.round(S.unit * 100)]].concat(S.packs.map(([n, p]) => [n, Math.round(p * 100)])), best = [{ c: 0, mix: {} }];
@@ -7031,7 +7056,7 @@ async function loadClaimState() {
     const { data, error } = await sb.rpc("free_vault_status"); if (!ME || ME.id !== who) return;
     if (!error && data && data.ok) {
       FV = { ready: data.ready, cap: data.cap, hours: data.hours, full: !!data.full, bought: data.bought, nextAt: data.next_in == null ? null : Date.now() + data.next_in * 1000 };
-      CREDITS = data.credits != null ? data.credits : CREDITS; PREM = +data.premium || 0;
+      CREDITS = data.credits != null ? data.credits : CREDITS; PREM = +data.premium || 0; fpTake(data);
       FREE_MS = (data.hours || 6) * 3600e3;
       LAST_CLAIM = FV.ready > 0 ? null : FV.nextAt - FREE_MS;       // the older countdowns still read this
     } else FV = null;
@@ -11168,7 +11193,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241725";
+const HERO_PIC_V = "202612241730";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -15362,7 +15387,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241725";
+const TYD_BUILD = "202612241730";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -15557,7 +15582,7 @@ const vTimed = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() 
 async function vOpenCall(kind, req) {
   const uid = ME && ME.id, changed = () => !ME || ME.id !== uid;
   const cancelled = { data: null, error: { message: "Account changed" } };
-  const fn = kind === "daily" ? "claim_daily_req" : kind === "premium" ? "open_premium_vault_req" : "open_paid_vault_req", old = kind === "daily" ? "claim_daily" : kind === "premium" ? "open_premium_vault" : "open_paid_vault";
+  const fn = kind === "daily" ? "claim_daily_req" : kind === "premium" ? "open_premium_vault_req" : kind === "premium_free" ? "claim_free_premium_req" : "open_paid_vault_req", old = kind === "daily" ? "claim_daily" : kind === "premium" ? "open_premium_vault" : kind === "premium_free" ? "claim_free_premium" : "open_paid_vault";
   for (let i = 0; i < 3; i++) {
     if (changed()) return cancelled;
     if (i) { try { const s = await vTimed(sb.rpc("vault_open_result", { p_req: req }), 5000); if (s && !s.error && s.data && s.data.found && s.data.item) return { data: Object.assign({ ok: true }, s.data), error: null }; } catch (e) {} }   // 28.7: before trying again, ask what the first try did: its saved prize is shown, never a second vault
@@ -17387,7 +17412,7 @@ const ownLog = () => ownFeed("owner_log", { p_limit: 200 }, (d, sec) => sec("Own
 /* The owner's decision (23 December): no long list of openings. One line for each player with how many of each rarity; a click on the name opens what that player pulled, with the rarity.
    owner_openings (hot fix 4) counts everything ever opened. Without it the newest 40 openings are grouped the same way. */
 const OWN_T = ["mythic", "legendary", "epic", "rare", "uncommon", "common"], ownTier = t => '<span class="ar2-r r-' + esc(t) + '">' + esc(TIER_LABEL[t] || t || "?") + "</span>";
-const ownPull = p => '<div class="pe2-ev pe2-pull"><div><b>' + esc(p.item) + "</b><small>" + ownTier(p.tier) + (p.premium ? ' <i class="pe2-src premium">Premium</i>' : "") + (p.src ? ' <i class="pe2-src ' + p.src + '">' + (p.src === "free" ? (p.premium ? "Gifted" : "Free") : "Bought") + "</i>" : "") + "</small></div><span>" + ownWhen(p.at) + "</span></div>";
+const ownPull = p => '<div class="pe2-ev pe2-pull"><div><b>' + esc(p.item) + "</b><small>" + ownTier(p.tier) + (p.premium ? ' <i class="pe2-src premium">Premium</i>' : "") + (p.src ? ' <i class="pe2-src ' + p.src + '">' + (p.src === "free" ? (p.premium && !p.timed ? "Gifted" : "Free") : "Bought") + "</i>" : "") + "</small></div><span>" + ownWhen(p.at) + "</span></div>";
 async function ownPulls(box, id, have) {                       // everything one player pulled, newest first; a rarity can be picked
   box.innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; let rows = have || []; if (id) try { const { data } = await sb.rpc("owner_openings", { p_user: id }); if (data && data.ok) rows = data.pulls; } catch (e) {}
   if (!box.isConnected) return; const c = {}; rows.forEach(r => c[r.tier] = (c[r.tier] || 0) + 1); let pick = "";
@@ -19733,7 +19758,7 @@ function v9Full() {                                                             
 function v9AutoArm(run) {                                                                        // the prize is fully out and its buttons are there: 2.7 seconds, then the next one
   v9AutoStop(); if (!V9A.on || run !== V9.run || VOPEN.busy || VACTS.dataset.hide || !VACTS.closest(".tv-fullscreen, .v9plain")) return;
   if (!v9Current(run)) return;
-  const g = VACTS.querySelector("button"), more = () => V9.kind === "premium" ? (PREM > 0 ? "premium" : null) : CREDITS > 0 ? "paid" : typeof FV !== "undefined" && FV && FV.ready > 0 && ME && ME.tiktok_key ? "daily" : null;                      // the bought ones first, then the free ones that are ready
+  const g = VACTS.querySelector("button"), more = () => isPrem(V9.kind) ? (PREM > 0 ? "premium" : null) : CREDITS > 0 ? "paid" : typeof FV !== "undefined" && FV && FV.ready > 0 && ME && ME.tiktok_key ? "daily" : null;                      // the bought ones first, then the free ones that are ready
   if (g && /^Checking/.test(g.textContent)) { V9A.t = setTimeout(() => v9AutoArm(run), 120); return; }                        // (the server is still counting your free vaults)
   if (!g || !more()) return v9AutoSet(false);                                                     // none left: it switches itself off
   // The last paid button may point to the store, or the last free one may be disabled.
@@ -19833,14 +19858,14 @@ new MutationObserver(() => { const l = VACTS.closest(".tv-fullscreen, .v9plain")
 
 /* ---------- the look of the vault: normal, or gold and violet for a Premium Vault (its pictures are fetched the first time one is opened) ---------- */
 function v9Look(kind) {
-  const p = kind === "premium"; V9.kind = kind; window.VAULT_LOOK = p ? "premium" : "normal"; const m = $("vaultmodal"), s = $("v9safe"), src = p ? V9.safeP : V9.safe; m.classList.toggle("prem", p); if (s && s.getAttribute("src") !== src) s.src = src;
+  const p = isPrem(kind); V9.kind = kind; window.VAULT_LOOK = p ? "premium" : "normal"; const m = $("vaultmodal"), s = $("v9safe"), src = p ? V9.safeP : V9.safe; m.classList.toggle("prem", p); if (s && s.getAttribute("src") !== src) s.src = src;
   return () => { const fx = v9fx(); return fx && fx.look ? fx.look(p ? "premium" : "normal") : false; };
 }
 /* ---------- one opening: ask the server once, then show what it gave ---------- */
 openSiteVault = (function (_old) { return async function (kind) {
   if (kind === "tradeup") return openTradeUp();
-  if (!ME || (!ME.tiktok_key && kind !== "paid" && kind !== "premium")) { openMine(true); return; }
-  if (VOPEN.busy) return; VOPEN.busy = true; const premium = kind === "premium", look = v9Look(kind); const my = V9.own = ++V9.run, fx = v9fx();                    // one at a time: a second tap does nothing
+  if (!ME || (!ME.tiktok_key && kind !== "paid" && !isPrem(kind))) { openMine(true); return; }
+  if (VOPEN.busy) return; VOPEN.busy = true; const premium = isPrem(kind), look = v9Look(kind); const my = V9.own = ++V9.run, fx = v9fx();                    // one at a time: a second tap does nothing
   const uid = V9.uid = ME.id, sameOwner = () => ME && ME.id === uid;
   let handed = false;
   try {
@@ -19857,7 +19882,7 @@ openSiteVault = (function (_old) { return async function (kind) {
       loadClaimState().then(refreshDailyCards, () => {}); return;
     }
     const tier = data.tier === "cup" ? "mythic" : data.tier, myP = DATA.players[ME.tiktok_key], have = !myP ? 0 : (myP.items || []).filter(r => r[0] === data.item).reduce((s, r) => s + (r[2] || 1), 0);
-    if (kind === "daily") LAST_CLAIM = Date.now(); else if (premium) PREM = typeof data.left === "number" ? data.left : Math.max(0, PREM - 1); else CREDITS = typeof data.left === "number" ? data.left : Math.max(0, CREDITS - 1);
+    if (kind === "daily") LAST_CLAIM = Date.now(); else if (kind === "premium_free") { data.premium_free ? fpTake(data) : FP = { ready: false, nextAt: Date.now() + 864e5 }; } else if (premium) PREM = typeof data.left === "number" ? data.left : Math.max(0, PREM - 1); else CREDITS = typeof data.left === "number" ? data.left : Math.max(0, CREDITS - 1);
     VAULT_APPLY = () => { VAULT_APPLY = null; if (!sameOwner()) return; try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
       if (data.held || !ME.tiktok_key) {
         HELD.push([data.item, tier, 1]);
@@ -19868,7 +19893,7 @@ openSiteVault = (function (_old) { return async function (kind) {
       V9Q.put = true; try { addPending(ME.tiktok_key, ME.tiktok_name || ME.username, data.item, tier); } finally { V9Q.put = false; if (!V9Q.on) v9Quiet(false); } };
     refreshDailyCards();
     if (my !== V9.run) { if (VAULT_APPLY) VAULT_APPLY(); return; }                                // closed while waiting: the prize is in the vault
-    const next = () => { if (kind === "paid" || premium) vaultActs(vLeft(kind) > 0 ? [["Open another (" + vLeft(kind) + " left)", "btn-gold", () => openSiteVault(kind)], ["Close", "btn-ghost", closeVaultModal]]
+    const next = () => { if (kind === "paid" || premium) vaultActs(vLeft(kind) > 0 ? [["Open another (" + vLeft(kind) + " left)", "btn-gold", () => openSiteVault(premium ? "premium" : "paid")], ["Close", "btn-ghost", closeVaultModal]]
       : [["Get more vaults", "btn-gold", () => { closeVaultModal(); if (premium) AS2.buy.v = "premium"; openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]); else freeNextActs(); };
     const note = data.held || !ME.tiktok_key ? "It\u2019s saved on your account. Link TikTok to add it to your vault."
       : have > 0 ? "It\u2019s in your vault. You have " + (have + 1) + " of these now." : "It\u2019s in your vault.";
@@ -20800,13 +20825,13 @@ rpPaint = function () {
     const fs = '<button type="button" class="nxb nxfs" aria-haspopup="dialog">' + IC.slide + "<span>Filter &amp; sort</span></button>";
     d.innerHTML = '<div class="nxtop"><button type="button" class="nxl" id="nxback">' + IC.back + 'Back</button><span class="nxsp"></span><button type="button" class="nxl gd" id="nxodds">' + IC.gift + 'Prizes &amp; odds</button><i class="nxv"></i><button type="button" class="nxl gd" id="nxhow">' + IC.help + "How it works</button></div>" +
       '<div class="nxhead"><div class="nxname"><h1 id="nxname"></h1><span class="nxrank" id="nxrank" hidden>' + IC.cup + '<b></b></span><span id="nxasc"></span></div><button type="button" class="nxl nxhelp" id="nxhelp" aria-haspopup="dialog">' + IC.help + 'Help</button><div class="nxbal"><div><span class="nxem" aria-hidden="true">&#128142;</span><p><small>Inventory value</small><b id="nxval"></b></p></div><i class="nxv"></i><div><span class="nxem" aria-hidden="true">&#128167;</span><p><small>Available Tydraters</small><b class="bl" id="nxtyd"></b></p></div></div></div>' +
-      '<section class="nxban" aria-label="Your vaults"><img class="nxart" src="vault-wave.webp" alt="" decoding="async"><b class="nxready" id="nxready" role="status"></b><button type="button" class="nxopen" id="nxopen"><span></span>' + IC.go + '</button><div class="nxfree" id="nxfree">' + IC.clock + '<div><b>Free vaults <em></em></b><i class="nxdot">&bull;</i><span class="nxnext"><u></u> <strong></strong></span></div><button type="button" class="nxfo" id="nxfo" hidden>Open free</button></div></section>' +
-      '<section class="nxprem" id="nxprem" aria-label="Your Premium Vaults" hidden><img src="vault-wave-premium.webp" alt="" loading="lazy" decoding="async"><b role="status"></b><button type="button" class="nxopen"><span>Open Premium</span>' + IC.go + '</button></section>' +
+      '<div class="vduo" id="nxduo"><section class="vcard" aria-label="Your vaults"><img class="vc-art" src="vault-wave.webp" alt="" decoding="async"><b class="vc-n" id="nxready" role="status"></b><p class="vc-f" id="nxfree"><span class="vc-t"><u></u> <strong></strong></span></p><div class="vc-b"><button type="button" class="vc-go" id="nxopen"><span></span>' + IC.go + '</button><button type="button" class="vc-fr" id="nxfo" hidden>Open free</button></div></section>' +
+      '<section class="vcard prem" id="nxprem" aria-label="Your Premium Vaults" hidden><img class="vc-art" src="vault-wave-premium.webp" alt="" decoding="async"><b class="vc-n" role="status"></b><p class="vc-f"><span class="vc-t"><u></u> <strong></strong></span></p><div class="vc-b"><button type="button" class="vc-go"><span></span>' + IC.go + '</button><button type="button" class="vc-fr" hidden>Open free</button></div></section></div>' +
       '<div class="nxtabs"><div class="nxtl" role="tablist" aria-label="Your collection"><button type="button" role="tab" id="nxti">' + IC.box + '<b><i>Vault </i>Items</b><em></em></button><button type="button" role="tab" id="nxth">' + IC.shield + '<b>Heroes</b><em></em></button></div><button type="button" class="nxcol" id="nxcol" aria-expanded="false" aria-controls="nxcolp">' + IC.book + "<b>Collection</b><span></span><s><i></i></s><em></em>" + IC.dn + '</button></div><div class="nxcolp collect" id="nxcolp" hidden></div>' +
       '<div class="nxtools" id="nxti2"><button type="button" class="nxb" id="nxall" role="checkbox" aria-checked="false"><i class="nxck" aria-hidden="true"></i><span></span></button>' + sel("nxrar", IC.lines, "Rarity") + sel("nxsort", IC.sort, "Sort by") + fs + '<span class="nxsp"></span><button type="button" class="nxb nxtu" id="nxtu">' + IC.up2 + "<span><i>Item </i>Trade Up</span></button></div>" +
       '<div class="nxtools" id="nxth2">' + sel("nxhrar", IC.lines, "Rarity") + sel("nxhsort", IC.sort, "Sort by") + fs + '<span class="nxsp"></span><div class="nxact"><button type="button" class="nxb" id="nxact" aria-haspopup="menu" aria-expanded="false"><span>Actions</span>' + IC.dn + '</button><div class="nxmenu" id="nxmenu" role="menu" hidden></div></div></div>';
     const c = s => d.querySelector(s); c("#nxback").onclick = () => press("#pbback"); c("#nxodds").onclick = () => press("#allbtn"); c("#nxhow").onclick = () => press("#howbtn"); c("#nxhelp").onclick = () => sheet("Vault help", rows([["gift", "All prizes & odds", () => press("#allbtn")], ["help", "How vaults work", () => press("#howbtn")]]));
-    c("#nxprem .nxopen").onclick = () => openPaidPrompt("premium"); c("#nxopen").onclick = () => +CREDITS > 0 ? ($("voopenv") ? $("voopenv").click() : openPaidPrompt()) : openStore(true); c("#nxfo").onclick = async e => { const b = e.currentTarget; if (b.dataset.busy) return; b.dataset.busy = 1; try { await fvOpenOne(b); } finally { delete b.dataset.busy; go(); } };
+    c("#nxprem .vc-go").onclick = e => pvView().go(e.currentTarget); c("#nxprem .vc-fr").onclick = e => fpOpen(e.currentTarget); c("#nxopen").onclick = () => +CREDITS > 0 ? ($("voopenv") ? $("voopenv").click() : openPaidPrompt()) : openStore(true); c("#nxfo").onclick = async e => { const b = e.currentTarget; if (b.dataset.busy) return; b.dataset.busy = 1; try { await fvOpenOne(b); } finally { delete b.dataset.busy; go(); } };
     c("#nxti").onclick = () => { press("#vswitch .vsi"); go(); }; c("#nxth").onclick = () => { press("#vswitch .vsh"); go(); };
     c(".nxtl").onkeydown = e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); e.stopPropagation(); const o = c(heroes() ? "#nxti" : "#nxth"); o.click(); o.focus(); };
     c("#nxcol").onclick = () => { COL = !COL; go(); }; c("#nxall").onclick = () => { press('#vact285 [data-a="all"]'); go(); }; c("#nxtu").onclick = () => siteGo("tradeup");
@@ -20854,8 +20879,8 @@ rpPaint = function () {
     const rk = $("rankbadge").classList.contains("hidden") ? "" : $("rankbadge").textContent.replace(/\D/g, ""), r = c("#nxrank"); hid(r, !rk); if (rk && r.dataset.n !== rk) { r.dataset.n = rk; r.querySelector("b").innerHTML = "<i>Rank </i>#" + rk; }
     const slot = c("#nxasc"), av = [...document.querySelectorAll("#ascvault")].pop(); if (av && av.parentNode !== slot) { slot.innerHTML = ""; slot.appendChild(av); }
     txt(c("#nxval"), fmt(statsOf(CUR).total)); txt(c("#nxtyd"), hNum(typeof HWAL !== "undefined" ? HWAL : 0));
-    const cr = Math.max(0, +CREDITS || 0); txt(c("#nxready"), cr ? fmt(cr) + " vault" + (cr === 1 ? "" : "s") + " ready" : "No vaults ready"); txt(c("#nxopen span"), cr ? "Open Vault" : "Get Vaults"); const pv = vLeft("premium"); hid(c("#nxprem"), !pv); if (pv) txt(c("#nxprem b"), fmt(pv) + " Premium Vault" + (pv === 1 ? "" : "s") + " ready");
-    const st = fvState(), fb = c("#nxfree"), b = c("#nxfo"); if (st) { txt(fb.querySelector("em"), st.ready + "/" + st.cap); txt(fb.querySelector("u"), st.full ? "Full. Open one to restart" : "Next in"); txt(fb.querySelector("strong"), st.full ? "" : st.left == null ? "--:--:--" : hms(st.left)); hid(b, !(st.ready > 0)); fb.classList.toggle("rdy", st.ready > 0); fb.classList.toggle("full", !!st.full); if (!b.dataset.busy) b.disabled = false; } else { txt(fb.querySelector("em"), ""); txt(fb.querySelector("u"), "One every 6 hours"); txt(fb.querySelector("strong"), ""); hid(b, true); }
+    const cr = Math.max(0, +CREDITS || 0); txt(c("#nxready"), cr ? fmt(cr) + " vault" + (cr === 1 ? "" : "s") + " ready" : "No vaults ready"); txt(c("#nxopen span"), cr ? "Open Vault" : "Get Vaults"); const pv = pvView(); hid(c("#nxprem"), !pv.on); c("#nxduo").classList.toggle("two", pv.on); if (pv.on) { txt(c("#nxprem .vc-n"), pv.title); txt(c("#nxprem u"), pv.sub); txt(c("#nxprem strong"), pv.time); txt(c("#nxprem .vc-go span"), pv.main); hid(c("#nxprem .vc-fr"), !pv.free); }
+    const st = fvState(), fb = c("#nxfree"), b = c("#nxfo"); if (st) { txt(fb.querySelector("u"), st.full ? "Full. Open one to restart" : "Next in"); txt(fb.querySelector("strong"), st.full ? "" : st.left == null ? "--:--:--" : hms(st.left)); hid(b, !(st.ready > 0)); txt(b, "Open free" + (st.ready > 1 ? " (" + st.ready + ")" : "")); fb.classList.toggle("rdy", st.ready > 0); fb.classList.toggle("full", !!st.full); if (!b.dataset.busy) b.disabled = false; } else { txt(b, "Open free"); txt(fb.querySelector("u"), "One every 6 hours"); txt(fb.querySelector("strong"), ""); hid(b, true); }
     const h = heroes(), ni = num(q("#vswitch .vsi small")), nh = /no heroes/i.test(($("vshn") || {}).textContent || "") ? 0 : num($("vshn")); [["#nxti", !h, ni], ["#nxth", h, nh]].forEach(([s, y, v]) => { const t = c(s); t.classList.toggle("on", y); t.setAttribute("aria-selected", String(y)); t.tabIndex = y ? 0 : -1; txt(t.querySelector("em"), v == null ? "\u2026" : fmt(v)); }); c(".nxtabs").classList.toggle("many", String(ni).length + String(nh).length > 4);
     const col = $("collect"), pc = col && col.querySelector(".cpct283"), cn = col && col.querySelector(".cn283"), cb = c("#nxcol"), cp = c("#nxcolp"); if (pc) { txt(cb.querySelector("em"), pc.textContent); cb.querySelector("s i").style.width = pc.textContent; txt(cb.querySelector("span"), (cn ? cn.textContent : "").replace(/ gifts found/, "")); }
     cb.setAttribute("aria-expanded", String(COL)); hid(cp, !COL); if (COL && col) { const bd = col.querySelector(".cbody"), k = bd ? bd.innerHTML : ""; if (cp._k !== k) { cp._k = k; cp.innerHTML = '<div class="cbody">' + k + "</div>"; } }
@@ -21084,14 +21109,15 @@ function sh2Home() {
   if (!w) {
     w = document.createElement("div"); w.id = "sh2home"; const card = (id, go, ic, t) => '<a class="t2-panel sh2-go" id="' + id + '" data-go="' + go + '" href="#">' + T2.ic(ic, 25) + "<span><b>" + t + "</b><small hidden></small></span>" + T2.ic("ChevronRight", 19) + "</a>";
     w.innerHTML = '<div class="t2-head"><h1 class="t2-h1" id="sh2hi"></h1><div class="sh2-bank" hidden><span aria-hidden="true">&#128167;</span><b></b><small>Tydraters</small></div></div><div class="sh2-setup t2-panel" id="sh2setup" hidden><div><b>Finish setting up</b><span></span></div><button type="button" class="t2-btn gold" id="dresume">Continue</button><button type="button" class="t2-quiet" id="dskip">Skip</button></div>' +
-      '<div class="sh2-herow"><div class="sh2-trio" aria-hidden="true"><img src="home/hero_left.webp" alt=""><img class="m" src="home/hero_center.webp" alt=""><img src="home/hero_right.webp" alt=""></div><section class="sh2-hero" aria-label="My Vault"><div class="t2-kick">My Vault</div><h2 id="sh2vn"></h2><p id="sh2vf"></p><div class="sh2-heroa"><button type="button" class="t2-btn gold" id="sh2open"><span></span>' + T2.ic("ArrowRight", 19) + '</button><button type="button" class="t2-btn green" id="sh2free" hidden>Open free</button></div></section></div>' +
+      '<div class="sh2-herow"><div class="sh2-trio" aria-hidden="true"><img src="home/hero_left.webp" alt=""><img class="m" src="home/hero_center.webp" alt=""><img src="home/hero_right.webp" alt=""></div><section class="sh2-hero" aria-label="My Vault"><div class="t2-kick">My Vault</div><h2 id="sh2vn"></h2><p id="sh2vf"></p><div class="sh2-heroa"><button type="button" class="t2-btn gold" id="sh2open"><span></span>' + T2.ic("ArrowRight", 19) + '</button><button type="button" class="t2-btn green" id="sh2free" hidden>Open free</button></div></section><section class="sh2-hero prem" id="sh2prem" aria-label="Premium Vault" hidden><div class="t2-kick">Premium Vault</div><h2></h2><p><span></span> <b></b></p><div class="sh2-heroa"><button type="button" class="t2-btn gold" id="sh2pgo"><span></span>' + T2.ic("ArrowRight", 19) + '</button><button type="button" class="t2-btn green" id="sh2pfr" hidden>Open free</button></div></section></div>' +
       '<div class="sh2-three">' + card("sh2h", "hmine", "Shield", "My Heroes") + card("sh2b", "battle", "Swords", "Battle Arena") + card("sh2s", "hshop", "ShoppingBag", "Shop") + "</div>" +
       '<div class="sh2-two"><section class="t2-panel sh2-pulls"><div class="sh2-ph"><h2 class="t2-h2">Recent Pulls</h2><button type="button" class="t2-quiet" data-go="gifts">Prizes &amp; odds</button></div><div id="sh2rp"></div></section>' +
       '<section class="t2-panel" id="sh2col"><div class="sh2-ph"><h2 class="t2-h2">My collection</h2><button type="button" class="t2-quiet" id="sh2rank" data-go="board" hidden>' + T2.ic("Trophy", 18) + '<span></span></button></div><div class="sh2-sum"><button type="button" class="t2-quiet" data-go="myvault">' + T2.ic("Package", 19) + '<span id="sh2it"></span></button><button type="button" class="t2-quiet" data-go="hmine">' + T2.ic("Shield", 19) + '<span id="sh2he"></span></button></div><p id="sh2found"></p><div class="t2-bar"><i id="sh2bar"></i></div></section></div>';
     home.insertBefore(w, home.firstChild);
     w.querySelector("#sh2h").href = "?heroes=mine"; w.querySelector("#sh2b").href = "?battle=home"; w.querySelector("#sh2s").href = "?heroes=shop";
     $("dresume").onclick = () => onbStart(false); $("dskip").onclick = () => onbSkip();
-    $("sh2open").onclick = () => siteGo(+CREDITS > 0 || PREM > 0 || (fvState() || {}).ready > 0 ? "myvault" : "store");
+    $("sh2open").onclick = () => siteGo(+CREDITS > 0 || (fvState() || {}).ready > 0 ? "myvault" : "store");
+    $("sh2pgo").onclick = e => pvView().go(e.currentTarget); $("sh2pfr").onclick = e => fpOpen(e.currentTarget);
     $("sh2free").onclick = e => { const b = e.currentTarget; if (b.dataset.busy) return; b.dataset.busy = 1; fvOpenOne(b).finally(() => { delete b.dataset.busy; sh2Home(); }); };
   }
   w.hidden = false; const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }, hid = (e, h) => { if (e.hidden !== h) e.hidden = h; }, S = (n, a, b) => fmt(n) + " " + (n === 1 ? a : b);
@@ -21104,9 +21130,10 @@ function sh2Home() {
   set($("sh2hi"), "Welcome back " + ME.username); const bank = w.querySelector(".sh2-bank"), bal = typeof HWAL !== "undefined" ? HWAL : null; hid(bank, bal == null); set(bank.querySelector("b"), fmt(bal || 0));
   const setup = ONB.done === false; hid($("sh2setup"), !setup); w.classList.toggle("sh2-nt", setup); if (setup) set($("sh2setup").querySelector("span"), "Step " + Math.max(1, ONB_STEPS.indexOf((typeof ONB_OLD !== "undefined" && ONB_OLD[ONB.step]) || ONB.step) + 1) + " of " + ONB_STEPS.length);
   // vaults: the ones you own and the free ones are never added together
-  const cr = Math.max(0, +CREDITS || 0), st = fvState(), fr = st ? st.ready : 0; const pv = vLeft("premium"); set($("sh2vn"), cr && pv ? S(cr, "vault", "vaults") + " + " + fmt(pv) + " Premium ready" : pv ? S(pv, "Premium Vault", "Premium Vaults") + " ready" : cr ? S(cr, "vault", "vaults") + " ready" : fr ? S(fr, "free vault", "free vaults") + " ready" : "No vaults ready");
+  const cr = Math.max(0, +CREDITS || 0), st = fvState(), fr = st ? st.ready : 0; const pv = pvView(), P = $("sh2prem"); hid(P, !pv.on); w.querySelector(".sh2-herow").classList.toggle("two", pv.on); if (pv.on) { set(P.querySelector("h2"), pv.short); hid(P.querySelector(".t2-kick"), pv.short === "Premium Vault"); set(P.querySelector("p span"), pv.sub); set(P.querySelector("p b"), pv.time); set($("sh2pgo").firstChild, pv.main); hid($("sh2pfr"), !pv.free); }
+  set($("sh2vn"), cr ? S(cr, "vault", "vaults") + " ready" : fr ? S(fr, "free vault", "free vaults") + " ready" : "No vaults ready");
   const clock = st && st.left != null ? hms(Math.max(0, st.left)) : ""; $("sh2vf").innerHTML = !st ? "One free vault every 6 hours" : st.full ? "Free vaults <b>" + st.ready + "/" + st.cap + "</b> \u00b7 full. Open one to restart the clock" : cr && fr ? "Free vaults <b>" + fr + "/" + st.cap + "</b> \u00b7 next in <b>" + clock + "</b>" : clock ? (fr ? "Next one in <b>" : "Free vault in <b>") + clock + "</b>" : "One free vault every 6 hours";
-  set($("sh2open").firstChild, cr || fr || pv ? "Go to My Vault" : "Get Vaults"); hid($("sh2free"), !fr);
+  set($("sh2open").firstChild, cr || fr ? "Go to My Vault" : "Get Vaults"); hid($("sh2free"), !fr);
   const H = typeof MYH !== "undefined" ? MYH : [], pt = H.filter(u => freePts(u) > 0).length, known = SH2.heroes === ME.id; line("sh2h", pt ? pt + (pt === 1 ? " hero has" : " heroes have") + " Skill Points to spend" : H.length ? S(H.length, "hero", "heroes") + " ready to battle" : known ? "Pick your first hero" : "");
   const br = typeof BR !== "undefined" && SH2.br === ME.id ? BR.s : null, left = br ? br.of - br.progress : 0; line("sh2b", br && left > 0 ? S(left, "fight", "fights") + " to your next vault" : ""); line("sh2s", "Heroes, vaults and skips");
   const p = ME.tiktok_key && DATA && DATA.players ? DATA.players[ME.tiktok_key] : null, ready = !!(DATA && DATA.players && Object.keys(DATA.players).length); hid($("sh2col"), !ready);
@@ -21136,7 +21163,7 @@ function sh2Gift(h, data) {                                                     
     ["Getting started", "How do I open my first vault?", "<p>A new account comes with <b>5 free vaults</b>. Go to <b>My Vault</b> and press the button to open one. Your prize goes straight into Vault Items.</p>", "myvault", "My Vault"],
     ["Getting started", "Where do new players begin?", "<p>Tap <b>Sign in</b>, then <b>Create account</b>, and pick a username and password. You get a free Common hero and 5 free vaults. Learn the moves in the Training Grounds, then fight in AI Battle.</p>", "start", "How to get started"],
     ["Getting started", "Can somebody show me around?", "<p>The website tour points at each part of the site. Nothing is bought, sold or used up during the tour.</p>", "tour", "Take the tour"],
-    ["Vaults", "How do I get more vaults?", "<p><b>Free every 6 hours.</b> Free vaults stack up while you\u2019re away (up to 28) and never expire.</p><p><b>From battles.</b> Earn a free vault for every 5 qualifying AI, Tyde or Wager battles, win or lose. Training Grounds and early exits don\u2019t count.</p><p><b>From the shop.</b> Buy one, a pack or any amount. Bigger packs cost less per vault.</p>", "store", "Buy Vaults"],
+    ["Vaults", "How do I get more vaults?", "<p><b>Free every 6 hours.</b> Free vaults stack up while you\u2019re away (up to 28) and never expire.</p><p data-fprem hidden><b>Free Premium Vault every 24 hours.</b> It doesn\u2019t stack: it waits for you when it is ready, and the next 24 hours start when you open it.</p><p><b>From battles.</b> Earn a free vault for every 5 qualifying AI, Tyde or Wager battles, win or lose. Training Grounds and early exits don\u2019t count.</p><p><b>From the shop.</b> Buy one, a pack or any amount. Bigger packs cost less per vault.</p>", "store", "Buy Vaults"],
     ["Vaults", "What can I pull?", '<p>Every vault holds one random prize. The rarer it is, the more it\u2019s worth. <b>Vault odds:</b></p><div class="odds" data-odds="bought"></div><div data-prem hidden><p>A <b>Premium Vault</b> has no Common and no Uncommon prizes. <b>Premium Vault odds:</b></p><div class="odds" data-odds="premium"></div></div><p>Every prize can come every time. What you already own changes nothing, so you can get the same prize again. Inside a rarity every prize has the same chance. There are four Mythics: the <b>Tydration Cup</b>, the <b>Trident of the First Tide</b>, the <b>Heart of the Tide</b> and <b>The Eternal Sunset</b>. The Tydration Cup has its own chance.</p>', "gifts", "Prizes & Odds"],
     ["Vaults", "What\u2019s the difference between value and balance?", "<p><b>Inventory value</b> is what your prizes would sell for. <b>Available Tydraters</b> are the ones you can already spend. Prizes and Tydraters are just for fun and have no cash value.</p>", "myvault", "My Vault"],
     ["Vaults", "How do I redeem a code?", "<p>Open the menu under your picture and choose <b>Redeem code</b>. Type the code exactly as it was shared. You see right away what you got.</p>", "redeem", "Redeem code"],
@@ -22625,7 +22652,7 @@ function pe2Review(o) {
 function acctWipe() {
   IB_SEQ++; CUR_CHAT = null; MAIL.from = null; Object.keys(DRAFT).forEach(k => delete DRAFT[k]); delete $("msgs").dataset.k; ["cmsg", "rcode", "au", "aem", "atk", "ap", "ap2"].forEach(k => { const e = $(k); if (e) e.value = ""; }); try { localStorage.removeItem("tyd_avatar_draft"); } catch (e) {}      // the sign-in form too: name and recovery email
   ["convs", "msgs", "tname", "cmerr", "memail", "rchist", "rcmsg", "mestats", "mestand", "measc", "mename", "setname"].forEach(k => { $(k).innerHTML = ""; }); $("merank").hidden = true; $("rcmsg").className = "pe2-msg";
-  HLOADED = false; MYH = []; HWAL = 0; CREDITS = 0; PREM = 0; BOARD.key = null; if (boardOn()) boardPaint();                // read again for the new account
+  HLOADED = false; MYH = []; HWAL = 0; CREDITS = 0; PREM = 0; FP = null; BOARD.key = null; if (boardOn()) boardPaint();                // read again for the new account
   return ["inbox", "thread", "mine", "setp", "redeemp"].some(k => !$(k).classList.contains("hidden"));
 }
 
@@ -25724,8 +25751,8 @@ const HERO_ULTS = {
     try {
       const { data, error } = await sb.rpc("free_vault_status");
       if (error || !data || !data.ok || data.credits == null || quiet() || ME.id !== who || V9.run !== run || CREDITS !== was || PREM !== wasP) return;      // something else happened meanwhile: that number is newer
-      if (data.credits === CREDITS && (+data.premium || 0) === PREM && FV && FV.ready === data.ready) return;
-      CREDITS = data.credits; PREM = +data.premium || 0; FREE_MS = (data.hours || 6) * 3600e3;
+      if (data.credits === CREDITS && (+data.premium || 0) === PREM && FV && FV.ready === data.ready && !!FP === !!data.premium_free && (!FP || fpState().ready === !!data.premium_free.ready)) return;
+      CREDITS = data.credits; PREM = +data.premium || 0; fpTake(data); FREE_MS = (data.hours || 6) * 3600e3;
       FV = { ready: data.ready, cap: data.cap, hours: data.hours, full: !!data.full, bought: data.bought, nextAt: data.next_in == null ? null : Date.now() + data.next_in * 1000 }; LAST_CLAIM = FV.ready > 0 ? null : FV.nextAt - FREE_MS;
       refreshDailyCards(); if (typeof dashPaint === "function") dashPaint();
     } catch (e) {} finally { asking = false; }
