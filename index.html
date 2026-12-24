@@ -3959,6 +3959,29 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
 .he2-fl:empty { display: none; } .he2-fl:empty + span { margin: 0 auto; }
 @media (max-width: 600px) { .vhcard .ascgo { top: 42px; } }
 
+/* Premium Vault and the bigger shop tabs (Ty, 23 December). Violet and gold is the Premium Vault's own look; everything else keeps its colours. */
+.as2 > .t2-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; border-bottom: 0; margin-bottom: 22px; }
+.as2 > .t2-tabs .t2-tab { min-height: 64px; padding: 10px 12px; font: 700 18px/1.25 Inter, sans-serif; color: #e4effd; background: linear-gradient(168deg, #1f3f69, #0d2342); border: 1.5px solid #4d719f; border-radius: 14px; }
+.as2 > .t2-tabs .t2-tab[aria-current] { color: #1c1302; background: linear-gradient(180deg, #ffd873, #f5ae2c); border-color: #ffe39a; box-shadow: 0 4px 16px #f5ae2c3d; } .as2 > .t2-tabs .t2-tab[aria-current]::after { display: none; }
+@media (hover: hover) { .as2 > .t2-tabs .t2-tab:not([aria-current]):hover { border-color: var(--t2-gold); color: #fff; } }
+.as2-vaults { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0 24px; }
+.as2-vault { box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 10px 14px; border: 1.5px solid #405d82; border-radius: 14px; background: linear-gradient(168deg, #1d395d, #0a1c35); color: var(--t2-text); cursor: pointer; text-align: center; overflow: hidden; font: 400 13.5px/1.4 Inter, sans-serif; }
+.as2-vault img { display: block; width: 100%; height: 118px; object-fit: cover; object-position: 26% 50%; margin-bottom: 6px; } .as2-vault b { font: 700 18px/1.3 Inter, sans-serif; } .as2-vault strong { font: 700 21px/1.3 Inter, sans-serif; color: var(--t2-gold); font-variant-numeric: tabular-nums; } .as2-vault span { color: var(--t2-muted); }
+.as2-vault.prem { border-color: #7d4cc0; background: linear-gradient(168deg, #4a2387, #1b0b3d); } .as2-vault.prem b { color: #ffe08a; } .as2-vault.prem span { color: #dccbf7; }
+.as2-vault[aria-pressed="true"] { border-color: var(--t2-gold); box-shadow: inset 0 0 0 1.5px var(--t2-gold); } @media (hover: hover) { .as2-vault:hover { border-color: var(--t2-gold); } } .as2-vault:focus-visible { outline: 3px solid var(--t2-blue); outline-offset: 3px; }
+.as2-split.prem .as2-pack { border-color: #6f47a8; background: linear-gradient(168deg, #3f2174, #190b37); } .as2-split.prem .as2-pack span { color: #dccbf7; } .as2-split.prem .as2-pack[aria-pressed="true"] { border-color: var(--t2-gold); background: linear-gradient(168deg, #5b30a0, #2a1257); } .as2-split.prem .as2-tag { background: #5b30a0; border-color: #b78bf0; }
+.as2-ph { margin-top: 22px; } .as2 > .as2-head { margin-bottom: 14px; }
+.nxprem { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; align-items: center; gap: 18px; box-sizing: border-box; margin: 0 0 26px; padding: 12px 34px 12px 20px; border: 1.5px solid #8b5bd0; border-radius: 20px; background: linear-gradient(180deg, #45207f, #1d0c42); } .nxprem[hidden] { display: none; }
+.nxprem img { display: block; width: 170px; height: 84px; object-fit: cover; object-position: 26% 50%; } .nxprem b { font: 700 24px/1.25 Inter, sans-serif; color: #ffe08a; } .nxprem .nxopen { grid-area: auto; }
+.pe2-src.premium { background: #4a2387; color: #ffe08a; }
+#vaultmodal.prem { --vglow: #a23cff; }
+@media (max-width: 760px) {
+  .as2 > .t2-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; } .as2 > .t2-tabs .t2-tab { min-height: 52px; padding: 8px 6px; font-size: 16px; }
+  .as2-vaults { gap: 8px; margin: 8px 0 18px; } .as2-vault { padding: 8px 6px 11px; font-size: 13px; } .as2-vault img { height: 92px; } .as2-vault b { font-size: 16px; } .as2-vault strong { font-size: 19px; }
+}
+@media (max-width: 620px) { .nxprem { grid-template-columns: 112px minmax(0, 1fr); gap: 8px 12px; margin: 0 0 10px; padding: 10px 14px 12px 8px; border-radius: 16px; } .nxprem img { width: 112px; height: 74px; grid-row: 1 / 3; } .nxprem b { font-size: 18px; text-align: center; } .nxprem .nxopen { width: 100%; min-width: 0; margin: 0; min-height: 45px; font-size: 16px; border-radius: 12px; box-shadow: none; } }
+@media (max-width: 374px) { .as2 > .t2-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .as2 > .t2-tabs .t2-tab { font-size: 15px; } }
+
 /* ---- the site's window around it ---- */
 #vaultmodal .vbox.v9 > .vaura, #vaultmodal .vbox.v9 > .vrays, #vaultmodal .vbox.v9 > .vsparks, #vaultmodal .vbox.v9 > .vring, #vaultmodal .vbox.v9 > .vglow, #vvideo, #vcanvas { display: none !important; }
 .v9safe { display: none; position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .6)); animation: v9fl 3s ease-in-out infinite; } .v9sit .v9safe { display: block; } @keyframes v9fl { 50% { transform: translateY(-9px); } }
@@ -4156,9 +4179,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241702'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241702'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241702'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241710'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241710'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241710'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4173,9 +4196,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241702'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241702'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241702'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241710'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241710'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241710'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -4443,13 +4466,13 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h4>3. Your account</h4>
       <p>Keep your password private; you are responsible for what happens on your account. Using several accounts to collect extra free vaults, cheating, exploiting bugs, fraud or chargebacks can get your account, items and unopened vaults removed without a refund.</p>
       <h4>4. Vault openings are random</h4>
-      <p>Every vault opening, free or paid, gives you one virtual item picked at random. The chance of each rarity is shown on the store page and under How It Works, and is the same for every vault. Inside a rarity every item has the same chance. Vaults you bought before December 23, 2026 and have not opened yet keep the odds they were bought with, and open first. Results are not guaranteed: you may get the same item more than once, and you may never get a particular item or rarity. Past results don't change future odds. You pay for the opening itself, not for any particular item.</p>
+      <p>Every vault opening, free or paid, gives you one virtual item picked at random. The chance of each rarity is shown on the store page and under How It Works, and is the same for every normal vault. Premium Vaults hold no Common and no Uncommon items and have their own odds, shown in the same places. Inside a rarity every item has the same chance. Vaults you bought before December 23, 2026 and have not opened yet keep the odds they were bought with, and open first. Results are not guaranteed: you may get the same item more than once, and you may never get a particular item or rarity. Past results don't change future odds. You pay for the opening itself, not for any particular item.</p>
       <h4>5. Virtual items have no real-world value</h4>
       <p>Vault openings, virtual items and Tydraters (the stream's points) are not money, have no cash value, are not your property and can't be cashed out, refunded for money or exchanged for anything of real value. What you get is a limited, personal, non-transferable licence to use them on the site and on Tydration's streams, which we may end if you break these terms or if the site closes. Selling or trading items on the site only moves virtual items or Tydraters. Selling or trading items, vaults or accounts for real money or anything outside the site is not allowed.</p>
       <h4>6. Payments and refunds</h4>
       <p>Payments are handled by Stripe; we never see or store your card details. Prices are in US dollars, and any taxes are added at checkout. A purchase is complete as soon as the vault openings are added to your account. All purchases are final and non-refundable, except where the law where you live says otherwise. If a purchase fails or you were charged by mistake, contact us and we will put it right.</p>
       <h4>7. Free vault</h4>
-      <p>One free vault per account every 6 hours (up to 28 can wait for you). No purchase is needed for it. It has the same odds as every other vault.</p>
+      <p>One free vault per account every 6 hours (up to 28 can wait for you). No purchase is needed for it. It has the same odds as every other normal vault.</p>
       <h4>8. Changes</h4>
       <p>We may change items, their values, prices, odds, features or these terms, or pause or close the site. New odds and prices are always shown before you buy, and changes never undo openings that already happened. If you keep using the site after a change, the new terms apply.</p>
       <h4>9. Be decent</h4>
@@ -4935,13 +4958,13 @@ function openVault(p, push, similar) {
   window.scrollTo(0, 0);
 }
 // 28.7: the vault odds, in one place. The server rolls from its vault_odds table; the page asks for that same table (vault_odds_public) and shows it everywhere.
-const VODDS = {"bought": {"common": 48, "uncommon": 28, "rare": 14, "epic": 7, "legendary": 2.7, "mythic": 0.3, "cup": 0.1, "others": 0.2}, "free": {"common": 48, "uncommon": 28, "rare": 14, "epic": 7, "legendary": 2.7, "mythic": 0.3, "cup": 0.1, "others": 0.2}};      // cup: the Tydration Cup's own chance, the same for everybody; others: the three other Mythics together. Both are part of mythic
+const VODDS = Object.assign({"bought": {"common": 48, "uncommon": 28, "rare": 14, "epic": 7, "legendary": 2.7, "mythic": 0.3, "cup": 0.1, "others": 0.2}, "free": {"common": 48, "uncommon": 28, "rare": 14, "epic": 7, "legendary": 2.7, "mythic": 0.3, "cup": 0.1, "others": 0.2}}, { premium: { common: 0, uncommon: 0, rare: 62, epic: 27, legendary: 10, mythic: 1, cup: .3, others: .7 } });      // cup: the Tydration Cup's own chance, the same for everybody; others: the three other Mythics together. Both are part of mythic
 const ODDS_T = ["common", "uncommon", "rare", "epic", "legendary", "mythic"], oddsPct = (kind, t) => VODDS[kind][t] + "%";
 const ODDS_CUP = [["cup", "Tydration Cup"], ["others", "Other 3 Mythics together"]];                  // shown right under Mythic, as a part of it
-const oddsRow = kind => ODDS_T.map(t => '<span class="t-' + t + '">' + TIER_LABEL[t] + " " + oddsPct(kind, t) + "</span>").join("") + ODDS_CUP.filter(c => VODDS[kind][c[0]] > 0).map(c => '<span class="t-mythic p6of">' + c[1] + " " + oddsPct(kind, c[0]) + "</span>").join("");
+const oddsRow = kind => ODDS_T.filter(t => VODDS[kind][t] > 0).map(t => '<span class="t-' + t + '">' + TIER_LABEL[t] + " " + oddsPct(kind, t) + "</span>").join("") + ODDS_CUP.filter(c => VODDS[kind][c[0]] > 0).map(c => '<span class="t-mythic p6of">' + c[1] + " " + oddsPct(kind, c[0]) + "</span>").join("");
 function oddsPaint() { document.querySelectorAll("[data-odds]").forEach(e => { e.innerHTML = oddsRow(e.dataset.odds); }); document.querySelectorAll("[data-pct]").forEach(e => { const [k, t] = e.dataset.pct.split("-"); e.textContent = oddsPct(k, t); }); }
-function oddsTake(d) { if (!d) return false; let ch = false; for (const k of ["bought", "free"]) { if (!d[k] || Math.abs(ODDS_T.reduce((a, t) => a + +d[k][t], 0) - 100) > 1e-6) return false; } for (const k of ["bought", "free"]) { const o = +d[k].new_mythics || 0, n = Object.assign({}, d[k], { others: o, cup: Math.round((d[k].mythic - o) * 1e6) / 1e6 });      // a server without the update: all of Mythic is the Cup
-  for (const t of ODDS_T.concat("cup", "others")) if (VODDS[k][t] !== +n[t]) { VODDS[k][t] = +n[t]; ch = true; } } return ch; }
+function oddsTake(d) { if (!d) return false; let ch = false; for (const k of ["bought", "free"]) { if (!d[k] || Math.abs(ODDS_T.reduce((a, t) => a + +d[k][t], 0) - 100) > 1e-6) return false; } for (const k of ["bought", "free"].concat(d.premium && Math.abs(ODDS_T.reduce((a, t) => a + (+d.premium[t] || 0), 0) - 100) < 1e-6 ? ["premium"] : [])) { const o = +d[k].new_mythics || 0, n = Object.assign({}, d[k], { others: o, cup: Math.round((d[k].mythic - o) * 1e6) / 1e6 });      // a server without the update: all of Mythic is the Cup
+  for (const t of ODDS_T.concat("cup", "others")) if (VODDS[k][t] !== (+n[t] || 0)) { VODDS[k][t] = +n[t] || 0; ch = true; } } return ch; }
 document.readyState === "loading" ? addEventListener("DOMContentLoaded", oddsPaint) : oddsPaint();
 let CAT_BUILT = false, CFILTER = null;                                             // (the page itself, "Prizes & odds": acct/p2_arena.js)
 function openCatalog(push) {
@@ -5976,14 +5999,18 @@ const EMAIL_DOMAIN = "players.tydrationvault.com";      // usernames become user
 const USER_OK = u => /^[A-Za-z0-9_.](?:[A-Za-z0-9_. ]{1,28})[A-Za-z0-9_.]$/.test(u) && !/ {2}/.test(u);   // 3-30, spaces allowed
 const userEmail = u => u.toLowerCase().replace(/ /g, "_") + "@" + EMAIL_DOMAIN;
 const STORE = { unit: 1.99, packs: [[5, 8.99], [10, 16.99], [15, 24.99], [25, 39.99], [50, 74.99]], max: 100 };
+// the Premium Vault: no Common, no Uncommon (Ty, 23 December). The same packs and the same savings; the server has the same list (create-checkout)
+const STORE_P = { unit: 6.99, packs: [[5, 31.49], [10, 59.99], [15, 87.99], [25, 139.99], [50, 262.99]], max: 100 };
+let PREM = 0;                                                                                   // your unopened Premium Vaults
+const vLeft = k => Math.max(0, +(k === "premium" ? PREM : CREDITS) || 0), vWord = (k, n) => (k === "premium" ? "Premium Vault" : "vault") + (n === 1 ? "" : "s");
 // the best price for any number of vaults: the cheapest mix of single vaults and packs (the checkout uses the same math)
-function bestVaultPrice(q) {
-  const P = [[1, Math.round(STORE.unit * 100)]].concat(STORE.packs.map(([n, p]) => [n, Math.round(p * 100)])), best = [{ c: 0, mix: {} }];
+function bestVaultPrice(q, S = STORE) {
+  const P = [[1, Math.round(S.unit * 100)]].concat(S.packs.map(([n, p]) => [n, Math.round(p * 100)])), best = [{ c: 0, mix: {} }];
   for (let n = 1; n <= q; n++) { let b = null;
     for (const [s, c] of P) if (s <= n) { const t = best[n - s].c + c; if (!b || t < b.c) { const mix = Object.assign({}, best[n - s].mix); mix[s] = (mix[s] || 0) + 1; b = { c: t, mix }; } }
     best[n] = b; }
   let r = Object.assign({ n: q }, best[q]);
-  for (let n = q + 1; n <= STORE.max; n++) { let b = null;                          // never charge more for fewer vaults
+  for (let n = q + 1; n <= S.max; n++) { let b = null;                          // never charge more for fewer vaults
     for (const [s, c] of P) if (s <= n) { const t = best[n - s].c + c; if (!b || t < b.c) { const mix = Object.assign({}, best[n - s].mix); mix[s] = (mix[s] || 0) + 1; b = { c: t, mix }; } }
     best[n] = b; if (b.c < r.c) r = { c: b.c, mix: r.mix, n: q, cheaperAt: n }; }
   return r;
@@ -7004,7 +7031,7 @@ async function loadClaimState() {
     const { data, error } = await sb.rpc("free_vault_status"); if (!ME || ME.id !== who) return;
     if (!error && data && data.ok) {
       FV = { ready: data.ready, cap: data.cap, hours: data.hours, full: !!data.full, bought: data.bought, nextAt: data.next_in == null ? null : Date.now() + data.next_in * 1000 };
-      CREDITS = data.credits != null ? data.credits : CREDITS;
+      CREDITS = data.credits != null ? data.credits : CREDITS; PREM = +data.premium || 0;
       FREE_MS = (data.hours || 6) * 3600e3;
       LAST_CLAIM = FV.ready > 0 ? null : FV.nextAt - FREE_MS;       // the older countdowns still read this
     } else FV = null;
@@ -7089,16 +7116,16 @@ function buyBanner(title, sub) {
     if (n <= 0) { clearInterval(t); b.classList.remove("show"); setTimeout(() => b.remove(), 600); } }, 1000);
   b.onclick = () => { clearInterval(t); b.classList.remove("show"); setTimeout(() => b.remove(), 600); };
 }
-async function afterPaid() {                            // back from Stripe: return to the page you were on and offer to open what you bought
+async function afterPaid(kind) {                            // back from Stripe: return to the page you were on and offer to open what you bought
   if (!ME) { openLogin(false); return; }
-  let ret = "", qty = 0;
-  try { ret = localStorage.getItem("tyd_return") || ""; qty = +localStorage.getItem("tyd_bought") || 0; localStorage.removeItem("tyd_return"); localStorage.removeItem("tyd_bought"); } catch (e) {}
+  let ret = "", qty = 0; const premium = kind === "premium", have = () => vLeft(kind);
+  try { ret = localStorage.getItem("tyd_return") || ""; qty = +localStorage.getItem("tyd_bought") || 0; localStorage.removeItem("tyd_return"); localStorage.removeItem("tyd_bought"); localStorage.removeItem("tyd_bkind"); } catch (e) {}
   if (!/^\?[\w=&%.\-+]*$/.test(ret) || /store=|paid=/.test(ret)) ret = "";
   history.replaceState({}, "", location.pathname + ret);
   if (ret) route(); else goHome(false);
   for (let i = 0; i < 20; i++) {                         // Stripe tells us a moment after the payment (usually already done)
     await loadClaimState();
-    if (CREDITS >= Math.max(1, qty)) break;
+    if (have() >= Math.max(1, qty)) break;
     await new Promise(r => setTimeout(r, 1000));
   }
   refreshDailyCards();
@@ -7107,16 +7134,16 @@ async function afterPaid() {                            // back from Stripe: ret
     const { data } = await sb.from("purchases").select("qty,bonus,created_at").eq("user_id", ME.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (data && Date.now() - Date.parse(data.created_at) < 30 * 60e3) { bonus = +data.bonus || 0; if (!qty) qty = +data.qty || 0; }
   } catch (e) {}
-  if (CREDITS > 0) {
-    const n = qty || CREDITS;
-    const ok = await askBox({ top: true, cls: "cong", title: "Congratulations! You got " + n + " vault" + (n > 1 ? "s" : "") + "!",
+  if (have() > 0) {
+    const n = qty || have();
+    const ok = await askBox({ top: true, cls: premium ? "cong prem" : "cong", title: "Congratulations! You got " + n + " " + vWord(kind, n) + "!",
       html: "Thanks for your purchase." +
-        (bonus ? '<div class="vbonus">\ud83c\udf40 <b>Lucky!</b> You pulled <b>' + bonus + " FREE</b> bonus vault" + (bonus > 1 ? "s" : "") + "!</div>" : "") +
-        "<br>You have <b>" + CREDITS + "</b> vault" + (CREDITS > 1 ? "s" : "") + " ready to open." +
-        "<br><small>Open them any time with the \ud83c\udf81 <b>Open now</b> button on your vault page, or from My account.</small>",
+        (bonus ? '<div class="vbonus">\ud83c\udf40 <b>Lucky!</b> You pulled <b>' + bonus + " FREE</b> bonus " + vWord(kind, bonus) + "!</div>" : "") +
+        "<br>You have <b>" + have() + "</b> " + vWord(kind, have()) + " ready to open." +
+        "<br><small>Open them any time in <b>My Vault</b>.</small>",
       yes: "\ud83c\udf81 Open my vaults", no: "Save for later" });
-    if (ok) openSiteVault("paid");
-    else toast("Saved! Open them any time with the Open now button on your vault page.");
+    if (ok) openSiteVault(premium ? "premium" : "paid");
+    else toast("Saved! Open them any time in My Vault.");
   } else toast("Thanks for your purchase! Your vaults will show up in a minute. Refresh if they don't.");
 }
 // bought vaults: "Open now" shows the closed vault with Open / Close, and after each prize: Open another (N left) / Close
@@ -7197,14 +7224,14 @@ function vaultShake() {
   const b = $("vvideo").parentElement; b.classList.remove("vidle"); b.classList.remove("vshake"); void b.offsetWidth; b.classList.add("vshake");
   return new Promise(r => setTimeout(() => { b.classList.remove("vshake"); r(); }, 650));
 }
-function openPaidPrompt() {
-  if (!ME) { openMine(true); return; }
-  if (CREDITS < 1) { toast("You have no vaults to open - buy some in the store"); openStore(true); return; }
+function openPaidPrompt(kind) {
+  const premium = kind === "premium"; if (!ME) { openMine(true); return; }
+  if (vLeft(kind) < 1) { toast("You have no vaults to open - buy some in the store"); openStore(true); return; }
   const m = $("vaultmodal"), txt = $("vtext");
   resetVaultStage(); vaultSit();
-  txt.className = "vtext on"; txt.innerHTML = '<div class="vt2">You have <span style="color:#ffd24a">' + CREDITS + "</span> vault" + (CREDITS === 1 ? "" : "s") + "</div><div>Ready to open one?</div>";
+  txt.className = "vtext on"; txt.innerHTML = '<div class="vt2">You have <span style="color:#ffd24a">' + vLeft(kind) + "</span> " + vWord(kind, vLeft(kind)) + "</div><div>Ready to open one?</div>";
   m.classList.add("open");
-  vaultActs([["Open", "btn-gold", () => openSiteVault("paid")], ["Close", "btn-ghost", closeVaultModal]]);
+  vaultActs([["Open", "btn-gold", () => openSiteVault(premium ? "premium" : "paid")], ["Close", "btn-ghost", closeVaultModal]]);
 }
 async function openSiteVault(kind, tuItems) {
   if (!ME || (!ME.tiktok_key && kind !== "paid")) { openMine(true); return; }    // bought / free / signup vaults open without TikTok too
@@ -7327,10 +7354,10 @@ function addPending(key, name, item, tier) {                     // shows right 
 let RETURN_TO = "";                                       // the page you were on before the store, to come back to after paying
 function openStore(push) { if (push) STORE_MODE = "vault"; if (!/[?&]store=/.test(location.search) && !/[?&]paid=/.test(location.search)) RETURN_TO = location.search; show("store"); if (push) go({ store: 1 }); renderStore(); }
 function money(n) { return "$" + n.toFixed(2); }
-async function buy(qty, pack) {
+async function buy(qty, pack, kind) {
   if (!ME) { needSignIn("Sign in to buy vaults"); return; }
   if (!ME.tiktok_key) { toast("Link your TikTok first so the prizes land in your vault"); openLink(true); return; }
-  return as2Pay({ qty, pack, site: location.origin + location.pathname }, () => { localStorage.setItem("tyd_return", RETURN_TO || ""); localStorage.setItem("tyd_bought", String(qty)); });      // (one checkout at a time: p2_arena.js)
+  return as2Pay(kind === "premium" ? { kind: "train", pack: -1, premium: true, qty, site: location.origin + location.pathname } : { qty, pack, site: location.origin + location.pathname }, () => { localStorage.setItem("tyd_return", RETURN_TO || ""); localStorage.setItem("tyd_bought", String(qty)); localStorage.setItem("tyd_bkind", kind === "premium" ? "premium" : ""); });      // (one checkout at a time: p2_arena.js)
 }
 
 /* ---------- selling from your own vault (inside the item popup) ---------- */
@@ -7370,7 +7397,7 @@ openHow = function (push) { ACCT_IDS.forEach(k => $(k).classList.add("hidden"));
 loadDB = async function () { return await _loadDB(); };   // website prizes are put straight into the vaults by the database
 route = function () {
   const q = new URLSearchParams(location.search);
-  if (q.get("paid")) { history.replaceState({}, "", location.pathname); afterPaid(); return; }
+  if (q.get("paid")) { const v = q.get("v") === "premium" ? "premium" : ""; history.replaceState({}, "", location.pathname); afterPaid(v); return; }
   if (q.get("login")) return openLogin(false);
   if (q.get("forgot")) { show("forgot"); return; }
   if (q.get("terms")) { show("terms"); return; }
@@ -11141,7 +11168,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241702";
+const HERO_PIC_V = "202612241710";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -15335,7 +15362,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241702";
+const TYD_BUILD = "202612241710";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -15530,7 +15557,7 @@ const vTimed = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() 
 async function vOpenCall(kind, req) {
   const uid = ME && ME.id, changed = () => !ME || ME.id !== uid;
   const cancelled = { data: null, error: { message: "Account changed" } };
-  const fn = kind === "daily" ? "claim_daily_req" : "open_paid_vault_req", old = kind === "daily" ? "claim_daily" : "open_paid_vault";
+  const fn = kind === "daily" ? "claim_daily_req" : kind === "premium" ? "open_premium_vault_req" : "open_paid_vault_req", old = kind === "daily" ? "claim_daily" : kind === "premium" ? "open_premium_vault" : "open_paid_vault";
   for (let i = 0; i < 3; i++) {
     if (changed()) return cancelled;
     if (i) { try { const s = await vTimed(sb.rpc("vault_open_result", { p_req: req }), 5000); if (s && !s.error && s.data && s.data.found && s.data.item) return { data: Object.assign({ ok: true }, s.data), error: null }; } catch (e) {} }   // 28.7: before trying again, ask what the first try did: its saved prize is shown, never a second vault
@@ -17240,10 +17267,10 @@ async function ownLoadPlayer(id, note) {
   if (error || !data || !data.ok) { if (OWN.data) toast(error ? nice(error) : (data && data.reason) || "Couldn't refresh", true); else { box.innerHTML = '<p class="pe2-empty">' + ownErr(error, data) + '</p><button type="button" class="t2-btn">Try again</button>'; box.lastChild.onclick = () => ownLoadPlayer(id); } return; }
   OWN.data = data; if ($("ownq") && !$("ownq").value) $("ownq").value = data.username; ownPlayerHTML(note);
 }
-const OWN_KINDS = [["tydraters", "Tydraters"], ["vaults", "Unopened vaults"], ["skips", "Training skips"], ["item", "Prize"], ["hero", "Hero"], ["xp", "XP"]];
+const OWN_KINDS = [["tydraters", "Tydraters"], ["vaults", "Unopened vaults"], ["premium", "Premium Vaults"], ["skips", "Training skips"], ["item", "Prize"], ["hero", "Hero"], ["xp", "XP"]];
 function ownHave(kind, ref) {
   const d = OWN.data; if (!d) return 0;
-  if (kind === "tydraters") return +d.tydraters || 0; if (kind === "vaults") return +d.vaults || 0; if (kind === "skips") return +d.skips || 0;
+  if (kind === "tydraters") return +d.tydraters || 0; if (kind === "vaults") return +d.vaults || 0; if (kind === "premium") return +d.premium || 0; if (kind === "skips") return +d.skips || 0;
   if (kind === "item") return (d.items || []).filter(r => r[0] === ref).reduce((s, r) => s + (+r[2] || 1), 0);
   if (kind === "hero") return (d.heroes || []).filter(u => u.hero === ref).length;
   return 0;
@@ -17256,7 +17283,7 @@ function ownPlayerHTML(note) {
   const d = OWN.data, box = $("ownplayer"); if (!box || !d) return;
   const items = ownItems(), worth = items.reduce((s, r) => s + priceOf(r.n) * r.q, 0), fv = d.free_vaults || {}, tile = (v, t) => "<div><b>" + v + "</b><span>" + t + "</span></div>", was = $("ownadj"), open = was ? was.open : !T2.phone();
   box.innerHTML = '<section class="t2-panel pe2-prof"><div class="pe2-ch">' + ownWho(d.username, "ID " + esc(d.id) + (d.created_at ? " \u00b7 joined " + esc(new Date(d.created_at).toLocaleDateString()) : "")) + '<button type="button" class="t2-btn" id="ownrel">' + T2.ic("RefreshCw", 17) + "<span>Refresh</span></button></div>" +
-      '<div class="pe2-tiles">' + tile(fmt(+d.tydraters || 0), "Tydraters") + tile(fmt(+d.vaults || 0), "Unopened vaults") + tile(fmt(+d.skips || 0), "Training skips") + tile(fmt(items.reduce((s, r) => s + r.q, 0)), "Prizes \u00b7 " + fmt(worth)) + tile(fmt((d.heroes || []).length), "Heroes") + (fv.ready != null ? tile(esc(fv.ready), "Free vaults waiting") : "") + "</div></section>" +
+      '<div class="pe2-tiles">' + tile(fmt(+d.tydraters || 0), "Tydraters") + tile(fmt(+d.vaults || 0), "Unopened vaults") + (d.premium != null ? tile(fmt(+d.premium), "Premium Vaults") : "") + tile(fmt(+d.skips || 0), "Training skips") + tile(fmt(items.reduce((s, r) => s + r.q, 0)), "Prizes \u00b7 " + fmt(worth)) + tile(fmt((d.heroes || []).length), "Heroes") + (fv.ready != null ? tile(esc(fv.ready), "Free vaults waiting") : "") + "</div></section>" +
     '<div class="pe2-own"><section class="t2-panel"><h2 class="t2-h2">Player records</h2><div class="pe2-rail" role="group" aria-label="Player records">' + [["prizes", "Prizes"], ["heroes", "Heroes"], ["changes", "Changes"], ["openings", "Openings"]].map(([k, t]) => '<button type="button" data-s="' + k + '" aria-pressed="' + (k === OWN.shelf) + '">' + t + "</button>").join("") + '</div><div id="ownshelf"></div></section>' +
       '<details class="t2-panel pe2-adj" id="ownadj"' + (open ? " open" : "") + "><summary>Adjust balance" + T2.ic("ChevronDown", 18) + '</summary><p>For <b>' + esc(d.username) + '</b> only</p><div id="ownform"></div><p class="pe2-msg good" id="ownsaid" role="status">' + esc(note || "") + "</p></details></div>";
   box.querySelectorAll(".pe2-rail button").forEach(b => b.onclick = () => { OWN.shelf = b.dataset.s; OWN.q = OWN.rf = ""; box.querySelectorAll(".pe2-rail button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); ownShelf(); });
@@ -17266,7 +17293,7 @@ function ownPlayerHTML(note) {
 function ownShelf() {
   const box = $("ownshelf"), d = OWN.data, k = OWN.shelf; if (!box || !d) return;
   if (k === "changes") return ownList(box, ownLogRows(d.log || []), "No changes yet.");
-  if (k === "openings") return ownPulls(box, d.id, (d.pulls || []).map(p => ({ item: p.item, tier: p.tier, at: p.claimed_at })));
+  if (k === "openings") return ownPulls(box, d.id, (d.pulls || []).map(p => ({ item: p.item, tier: p.tier, at: p.claimed_at, premium: p.premium })));
   const prizes = k === "prizes", rar = prizes ? TIER_KEYS : H_RAR.slice().reverse();
   box.innerHTML = '<div class="pe2-filt"><div class="pe2-s">' + T2.ic("Search", 18) + '<input class="t2-in" type="search" id="ownrq" placeholder="Filter records\u2026" aria-label="Filter records" autocomplete="off"></div><select class="t2-in" id="ownrr" aria-label="Rarity"><option value="">All rarities</option>' + rar.map(t => '<option value="' + t + '">' + rarName(t) + "</option>").join("") + '</select></div><div id="ownrows"></div>';
   const draw = () => { const q = norm(OWN.q), hit = (n, t) => (!q || norm(n).includes(q)) && (!OWN.rf || t === OWN.rf);
@@ -17288,7 +17315,7 @@ function ownForm(kind, ref, action, jump) {
   const box = $("ownform"); if (!box || !OWN.data) return; const needRef = kind === "item" || kind === "hero" || kind === "xp", opt = (v, t, on) => '<option value="' + v + '"' + (on ? " selected" : "") + ">" + t + "</option>";
   OWN.form = { kind, ref: ref || "", action: kind === "xp" ? "give" : action || "give" };
   if (jump) $("ownsaid").textContent = "";
-  box.innerHTML = '<form id="ownf" novalidate><label class="pe2-f">Balance<select class="t2-in" id="ownkind">' + OWN_KINDS.map(([k, l]) => opt(k, l, k === kind)).join("") + '</select></label><label class="pe2-f">Action<select class="t2-in" id="ownact">' + opt("give", "Give", OWN.form.action === "give") + (kind === "xp" ? "" : opt("take", "Take away", OWN.form.action === "take")) + "</select></label>" +
+  box.innerHTML = '<form id="ownf" novalidate><label class="pe2-f">Balance<select class="t2-in" id="ownkind">' + OWN_KINDS.filter(k => k[0] !== "premium" || OWN.data.premium != null).map(([k, l]) => opt(k, l, k === kind)).join("") + '</select></label><label class="pe2-f">Action<select class="t2-in" id="ownact">' + opt("give", "Give", OWN.form.action === "give") + (kind === "xp" ? "" : opt("take", "Take away", OWN.form.action === "take")) + "</select></label>" +
     (needRef ? '<div class="pe2-pk wide"><label class="pe2-f">' + (kind === "item" ? "Prize" : "Hero") + '<input class="t2-in" id="ownpickq" type="search" placeholder="Type to find one" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ownpick"></label><div id="ownpick" role="listbox" hidden></div></div>' : "") +
     '<label class="pe2-f">Amount<input class="t2-in" id="ownqty" type="number" inputmode="numeric" min="1" step="1" placeholder="0"></label><label class="pe2-f">Reason for the log<input class="t2-in" id="ownwhy" type="text" maxlength="300" placeholder="Enter reason" autocomplete="off"></label>' +
     '<div class="wide" id="ownprev" aria-live="polite"></div><p class="pe2-msg bad wide" id="ownerr" role="alert"></p><button type="submit" class="t2-btn gold wide" id="owngo">Review change</button></form>';
@@ -17321,9 +17348,9 @@ function ownSubmit() {
   if (needRef && !c) return bad("Pick one from the list first.", $("ownpickq"));
   if (!Number.isSafeInteger(q) || q < 1) return bad("Type a whole amount of 1 or more.", $("ownqty"));
   if (act === "take" && q > ownHave(kind, ref)) return bad(d.username + " doesn't have that many.", $("ownqty"));
-  const big = kind === "tydraters" ? q >= 100000 : kind === "item" ? q >= 10 || c.p * q >= 1000000 : kind === "vaults" ? q >= 50 : kind === "skips" ? q >= 100 : kind === "hero" ? q >= 5 : q >= 5000, strict = act === "take" || big;
+  const big = kind === "tydraters" ? q >= 100000 : kind === "item" ? q >= 10 || c.p * q >= 1000000 : kind === "vaults" ? q >= 50 : kind === "premium" ? q >= 15 : kind === "skips" ? q >= 100 : kind === "hero" ? q >= 5 : q >= 5000, strict = act === "take" || big;
   if (strict && !why) return bad("Add a reason for removals and big changes. It goes in the log.", $("ownwhy"));
-  const name = kind === "tydraters" ? "Tydraters" : kind === "vaults" ? "unopened vault" + (q === 1 ? "" : "s") : kind === "skips" ? "training skip" + (q === 1 ? "" : "s") : kind === "xp" ? "XP" : c.l, k = ownCalc();
+  const name = kind === "tydraters" ? "Tydraters" : kind === "vaults" ? "unopened vault" + (q === 1 ? "" : "s") : kind === "premium" ? "unopened Premium Vault" + (q === 1 ? "" : "s") : kind === "skips" ? "training skip" + (q === 1 ? "" : "s") : kind === "xp" ? "XP" : c.l, k = ownCalc();
   const lines = [["Player", esc(d.username) + "<small>ID " + esc(d.id.slice(0, 8)) + "</small>"], [act === "take" ? "Take away" : "Give", fmt(q) + (kind === "item" || kind === "hero" ? " \u00d7 " : " ") + esc(name)]];
   if (kind === "xp") lines.push(["Hero", esc(c.l)]); lines.push([k.t, k.v]); if (kind === "item") lines.push(["Value", fmt(c.p * q) + " Tydraters"]); lines.push(["Reason", why ? esc(why) : "None"]);
   // one token = one change: the same change tried again (a lost connection) keeps its token, so the server can only do it once
@@ -17345,7 +17372,7 @@ function ownSubmit() {
       finally { OWN.busy = false; } } });
 }
 function ownLogRows(rows) {
-  const w = { tydraters: "Tydraters", vaults: "unopened vaults", skips: "training skips", item: "\u00d7", hero: "\u00d7", xp: "XP" };
+  const w = { tydraters: "Tydraters", vaults: "unopened vaults", premium: "unopened Premium Vaults", skips: "training skips", item: "\u00d7", hero: "\u00d7", xp: "XP" };
   return rows.map(a => { const res = a.result || {}, before = a.before != null ? a.before : res.before, after = a.after != null ? a.after : res.after, ref = a.ref ? esc((HMAP[a.ref] && HMAP[a.ref].name) || a.ref) : "";
     const t = (a.action === "take" ? "Took " : "Gave ") + fmt(+a.qty || 0) + " " + (a.asset === "item" || a.asset === "hero" ? "\u00d7 " + ref : esc(w[a.asset] || a.asset) + (ref ? " \u00b7 " + ref : ""));
     return ownEv(t, [a.target_name ? esc(a.target_name) : "", a.ok ? before != null ? [before, after].map(x => esc(/^\d+$/.test(x) ? fmt(+x) : x)).join(" \u2192 ") : "Done" : "Refused: " + esc(a.error || res.reason || ""), a.reason ? esc(a.reason) : "", a.admin ? esc(a.admin) : "", a.id ? "#" + a.id : ""].filter(Boolean).join(" \u00b7 "), a.created_at, !a.ok); });
@@ -17360,7 +17387,7 @@ const ownLog = () => ownFeed("owner_log", { p_limit: 200 }, (d, sec) => sec("Own
 /* The owner's decision (23 December): no long list of openings. One line for each player with how many of each rarity; a click on the name opens what that player pulled, with the rarity.
    owner_openings (hot fix 4) counts everything ever opened. Without it the newest 40 openings are grouped the same way. */
 const OWN_T = ["mythic", "legendary", "epic", "rare", "uncommon", "common"], ownTier = t => '<span class="ar2-r r-' + esc(t) + '">' + esc(TIER_LABEL[t] || t || "?") + "</span>";
-const ownPull = p => '<div class="pe2-ev pe2-pull"><div><b>' + esc(p.item) + "</b><small>" + ownTier(p.tier) + (p.src ? ' <i class="pe2-src ' + p.src + '">' + (p.src === "free" ? "Free" : "Bought") + "</i>" : "") + "</small></div><span>" + ownWhen(p.at) + "</span></div>";
+const ownPull = p => '<div class="pe2-ev pe2-pull"><div><b>' + esc(p.item) + "</b><small>" + ownTier(p.tier) + (p.premium ? ' <i class="pe2-src premium">Premium</i>' : "") + (p.src ? ' <i class="pe2-src ' + p.src + '">' + (p.src === "free" ? "Free" : "Bought") + "</i>" : "") + "</small></div><span>" + ownWhen(p.at) + "</span></div>";
 async function ownPulls(box, id, have) {                       // everything one player pulled, newest first; a rarity can be picked
   box.innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; let rows = have || []; if (id) try { const { data } = await sb.rpc("owner_openings", { p_user: id }); if (data && data.ok) rows = data.pulls; } catch (e) {}
   if (!box.isConnected) return; const c = {}; rows.forEach(r => c[r.tier] = (c[r.tier] || 0) + 1); let pick = "";
@@ -17375,13 +17402,14 @@ async function ownOpenings(box, recent) {
   if (!who.length) { box.innerHTML = '<p class="pe2-empty">Nothing yet.</p>'; return; }
   box.innerHTML = '<div class="pe2-s pe2-osr"><input class="t2-in" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player in the openings"></div><div class="pe2-ows"></div>'; const L = box.lastChild, q = box.querySelector("input"); let n = 30;
   const draw = () => { const f = q.value.trim().toLowerCase(), W = who.filter(w => !f || String(w.username || "?").toLowerCase().includes(f)); L.innerHTML = W.length ? "" : '<p class="pe2-empty">Nobody with that name.</p>';
-    for (const w of W.slice(0, n)) { const d = document.createElement("div"); d.className = "pe2-ow"; d.innerHTML = '<button type="button" aria-expanded="false"><span class="pe2-own-n"><b>' + esc(w.username || "?") + "</b><small>" + fmt(+w.n) + (+w.n === 1 ? " opening" : " openings") + (w.free != null ? " (" + ownSrc(+w.n, +w.free, +w.bought) + ")" : "") + " \u00b7 last " + ownWhen(w.at) + '</small></span><span class="pe2-own-t">' + OWN_T.filter(t => w.tiers[t]).map(t => '<i class="ar2-r r-' + t + '">' + TIER_LABEL[t] + " " + fmt(+w.tiers[t]) + "</i>").join("") + "</span>" + T2.ic("ChevronDown", 18) + '</button><div class="pe2-own-b" hidden></div>';
+    for (const w of W.slice(0, n)) { const d = document.createElement("div"); d.className = "pe2-ow"; d.innerHTML = '<button type="button" aria-expanded="false"><span class="pe2-own-n"><b>' + esc(w.username || "?") + "</b><small>" + fmt(+w.n) + (+w.n === 1 ? " opening" : " openings") + (w.free != null ? " (" + ownSrc(+w.n, +w.free, +w.bought) + ownPrem(w.premium) + ")" : "") + " \u00b7 last " + ownWhen(w.at) + '</small></span><span class="pe2-own-t">' + OWN_T.filter(t => w.tiers[t]).map(t => '<i class="ar2-r r-' + t + '">' + TIER_LABEL[t] + " " + fmt(+w.tiers[t]) + "</i>").join("") + "</span>" + T2.ic("ChevronDown", 18) + '</button><div class="pe2-own-b" hidden></div>';
       const b = d.firstChild, p = d.lastChild; b.onclick = () => { const on = p.hidden; p.hidden = !on; b.setAttribute("aria-expanded", String(on)); if (on && !p.dataset.in) { p.dataset.in = 1; ownPulls(p, w.id, w.rows); } }; L.appendChild(d); }
     if (W.length > n) { const m = document.createElement("button"); m.type = "button"; m.className = "t2-btn pe2-more"; m.textContent = "Show more (" + fmt(W.length - n) + " left)"; m.onclick = () => { n += 30; draw(); }; L.appendChild(m); } };
   q.oninput = () => { n = 30; draw(); }; draw();
 }
 /* Ty, 23 December: who was on the site today and for how long (owner_visits, hot fix 7). Time counts while the site is open and visible; the days are New York days. */
 /* where opened vaults came from: free (timer, gifts, rewards) or bought (with their bonus vaults). Recorded since hot fix 7; older ones only when it is certain */
+const ownPrem = n => +n ? ", " + fmt(+n) + " of them Premium" : "";
 const ownSrc = (n, f, b) => { if (f == null) return ""; const o = n - f - b; return [f ? fmt(+f) + " free" : "", b ? fmt(+b) + " bought" : "", o > 0 ? fmt(o) + " older, not known" : ""].filter(Boolean).join(", "); };
 const ownDur = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return s < 60 ? "under 1 min" : h ? h + " h " + (m % 60) + " min" : m + " min"; };
 const ownClock = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -17392,7 +17420,7 @@ async function ownVisits(quiet) {
   const day = d => new Date(d + "T12:00:00"), name = (d, i) => i === 0 ? "Today" : i === 1 ? "Yesterday" : day(d).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }), back = d => Math.round((day(data.today) - day(d)) / 864e5);
   const days = Array.from({ length: 7 }, (_, i) => { const d = day(data.today); d.setDate(d.getDate() - i); const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); return [k, name(k, i)]; });
   const P = data.players, on = P.filter(p => p.online).length, num = (n, w) => fmt(+n) + " " + w + (+n === 1 ? "" : "s");
-  const did = p => [p.visits ? num(p.visits, "visit") : "", +p.vaults ? "opened " + num(p.vaults, "vault") + (p.free != null ? " (" + ownSrc(+p.vaults, +p.free, +p.bought) + ")" : "") : "", +p.fights ? num(p.fights, "fight") : ""].filter(Boolean).join(" \u00b7 "), time = p => p.secs == null ? '<strong class="none">not timed</strong>' : "<strong>" + ownDur(+p.secs) + "</strong>", span = p => p.first ? ownClock(p.first) + " to " + (p.online ? "now" : ownClock(p.last)) : "";
+  const did = p => [p.visits ? num(p.visits, "visit") : "", +p.vaults ? "opened " + num(p.vaults, "vault") + (p.free != null ? " (" + ownSrc(+p.vaults, +p.free, +p.bought) + ownPrem(p.premium) + ")" : "") : "", +p.fights ? num(p.fights, "fight") : ""].filter(Boolean).join(" \u00b7 "), time = p => p.secs == null ? '<strong class="none">not timed</strong>' : "<strong>" + ownDur(+p.secs) + "</strong>", span = p => p.first ? ownClock(p.first) + " to " + (p.online ? "now" : ownClock(p.last)) : "";
   const head = "<b>" + fmt(P.length) + "</b> player" + (P.length === 1 ? "" : "s") + (data.day === data.today ? " \u00b7 <b>" + fmt(on) + "</b> here right now" : "") + ". They stay on the list after signing out.";
   if (quiet && $("ownvl")) { if ($("ownvl")._open || $("ownvq").value.trim()) return; } else box.innerHTML = '<section class="t2-panel"><div class="pe2-vh"><h2 class="t2-h2">On the site</h2><select class="t2-in" id="ownvd" aria-label="Day"></select></div><div class="pe2-s pe2-osr"><input class="t2-in" id="ownvq" type="search" placeholder="Search any player\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Search any player"></div><p class="pe2-hint" id="ownvh"></p><div id="ownvl"></div></section>';
   $("ownvd").innerHTML = days.map(d => '<option value="' + d[0] + '"' + (d[0] === data.day ? " selected" : "") + ">" + d[1] + "</option>").join(""); $("ownvh").innerHTML = head;
@@ -17417,7 +17445,7 @@ const ownActivity = () => ownFeed("owner_activity", undefined, (data, sec) => {
   const n = x => esc(x || "?");
   { const s = document.createElement("section"), b = document.createElement("div"); s.className = "t2-panel"; s.innerHTML = '<h2 class="t2-h2">Vault openings</h2><p class="pe2-hint">Click a name to see what that player pulled.</p>'; s.appendChild(b); $("ownbody").appendChild(s); ownOpenings(b, data.pulls || []); }
   sec("Sales", (data.sales || []).map(s => ownEv(esc(s.item) + " \u00d7" + s.qty, n(s.username) + " \u00b7 " + fmt(+s.value || 0) + " Tydraters \u00b7 " + esc(s.status), s.at)), "Nothing yet.");
-  sec("Purchases", (data.purchases || []).map(p => ownEv(esc(p.kind || "purchase") + " \u00d7" + esc(p.qty || 1) + (p.bonus ? " +" + esc(p.bonus) + " bonus" : ""), p.amount_cents != null ? "$" + (p.amount_cents / 100).toFixed(2) : "", p.created_at)), "Nothing yet.");
+  sec("Purchases", (data.purchases || []).map(p => ownEv(esc(p.kind === "premium" ? "Premium Vault" : p.kind || "purchase") + " \u00d7" + esc(p.qty || 1) + (p.bonus ? " +" + esc(p.bonus) + " bonus" : ""), p.amount_cents != null ? "$" + (p.amount_cents / 100).toFixed(2) : "", p.created_at)), "Nothing yet.");
   sec("Blocked attempts to use the Owner Panel", (data.denied || []).map(d => ownEv(n(d.username), esc(d.what), d.at, true)), "Nothing yet."); });
 
 // ---------- 5. after a FREE vault: a gold "Open next (N left)" right beside Close (greyed out when none are left) ----------
@@ -18502,6 +18530,9 @@ window.TYV_ROOT = "vault-opening/";
 const PI=Math.PI, TAU=2*PI, DUR=5.8, REVEAL=4.51, S=.425;
 const themes={common:['#ADBBD0','#E5EDF7'],uncommon:['#26DD8C','#ADFFE2'],rare:['#248BFF','#B1E4FF'],epic:['#AD34FF','#F1BCFF'],legendary:['#FF981F','#FFF2AC'],mythic:['#FFD45C','#FFF7C7']};
 const keys=Object.keys(themes);
+// (site, Premium Vault) two looks of the same scene: the normal safe, and gold and violet for a Premium Vault. Same movement, same times.
+const LOOKS={normal:{lock:'#0c50ff',f1:'#429cff',f2:'#a3efff',floor:'#1272ff',side:'#1c73ff'},premium:{lock:'#ff9a1a',f1:'#ffb52e',f2:'#fff2b8',floor:'#b04dff',side:'#a23cff'}};
+let L=LOOKS.normal;
 const clamp=v=>Math.min(1,Math.max(0,v)), u=(t,a,b)=>clamp((t-a)/(b-a));
 function smooth(t,a,b){const k=u(t,a,b);return k*k*(3-2*k)}
 function noise(n){const v=Math.sin(n*73.27+9)*34291.214;return v-Math.floor(v)}
@@ -18540,7 +18571,7 @@ function lock(g,m,t){
  const w=t-.89, angle=3.1*w+2.08*w*w;
  g.save();g.translate(637,719);
  light(g);
- glow(g,0,0,451,448,'#0c50ff',.34*a);
+ glow(g,0,0,451,448,L.lock,.34*a);
  const r=796*(.91+.09*smooth(t,.92,1.38))*(1-.12*smooth(t,3.13,3.36));
  stamp(g,m['lock-ring'],0,0,r,r,a*(.78+.08*Math.sin(t*15)),angle);
  stamp(g,m['lock-ring'],0,0,r*1.06,r*1.06,.38*a,-angle*.57);
@@ -18554,7 +18585,7 @@ function lock(g,m,t){
    stamp(g,m['blue-glint'],Math.cos(p)*rad,Math.sin(p)*rad,46+v*43,14,a*Math.sin(v*PI),p+.8)
  }
  const flash=Math.exp(-(((t-3.212)/.057)**2));
- glow(g,0,0,370,370,'#429cff',flash*.85);glow(g,0,0,558,35,'#a3efff',flash);
+ glow(g,0,0,370,370,L.f1,flash*.85);glow(g,0,0,558,35,L.f2,flash);
  g.restore()
 }
 function dust(g,m,t,back){
@@ -18636,8 +18667,8 @@ function door(g,m,t,tier,b){
    g.restore()
  }
  function outline(z,lo=250,hi=1037,top=194,bt=1092) {
-   let [L,kl]=project(lo,z),[R,kr]=project(hi,z);g.beginPath();
-   g.moveTo(L,632+(top-632)*kl);g.lineTo(R,632+(top-632)*kr);g.lineTo(R,632+(bt-632)*kr);g.lineTo(L,632+(bt-632)*kl);g.closePath()
+   let [Lx,kl]=project(lo,z),[R,kr]=project(hi,z);g.beginPath();
+   g.moveTo(Lx,632+(top-632)*kl);g.lineTo(R,632+(top-632)*kr);g.lineTo(R,632+(bt-632)*kr);g.lineTo(Lx,632+(bt-632)*kl);g.closePath()
  }
  const [l,kl]=project(250,0),[r,kr]=project(1037,0);
  const side=si>.001;
@@ -18718,6 +18749,22 @@ function flecks(g,m,t,tier,b){
  }
  g.restore()
 }
+// (site, Premium Vault) the extra show: a violet and gold halo, a golden ring that bursts outwards when the door gives way and again when the prize comes, and gold sparks. st = a picture, gl = a soft light
+function flash(st,gl,ring,star,t,back){
+ const inn=smooth(t,.5,1.1),out=1-smooth(t,5.1,5.8);
+ if(back){
+  const k=inn*out*(.8+.2*Math.sin(t*5));gl(0,-20,430,430,'#8a2cff',.42*k);gl(0,-20,300,330,'#ffb020',.2*k);
+  for(const [at,big] of [[3.24,760],[4.2,1080]]){const v=(t-at)/.85;if(v>0&&v<1){const e=1-(1-v)**3,r=230+big*e;st(ring,0,-20,r,r,(1-v)**1.4,t*.9);st(ring,0,-20,r*.86,r*.86,.6*(1-v)**1.6,-t*.7)}}
+  return
+ }
+ for(let i=0;i<14;i++){const v=(noise(i*3)+t*(.34+noise(i+61)*.3))%1,p=noise(i*11)*TAU+t*.25,r=190+v*150;st(star,Math.cos(p)*r,-20+Math.sin(p)*r*.95,54*(1-v)+16,54*(1-v)+16,inn*out*Math.sin(v*PI)*.8,p)}
+ for(const [at,num,far,seed] of [[3.26,54,330,0],[4.24,74,430,500]])for(let i=0;i<num;i++){
+  const life=.55+noise(i+seed+7)*.85,v=(t-at-noise(i*2+seed)*.12)/life;if(v<=0||v>=1)continue;
+  const p=noise(i*5+seed)*TAU,d=(70+far*noise(i+seed+31))*(1-(1-v)**2.4),x=Math.cos(p)*d,y=-10+Math.sin(p)*d*.86+150*v*v,z=14+noise(i+seed+90)**2*46;
+  st(star,x,y,z*(1.15-v*.6),z*(1.15-v*.6),Math.sin(PI*Math.min(1,v*1.25+.12))*.95,p+v*3)
+ }
+ for(const at of [3.25,4.24]){const f=Math.exp(-(((t-at)/.1)**2));gl(0,-10,420,420,'#ffd35a',.75*f);gl(0,-10,560,40,'#fff6d8',f)}
+}
 function plates(g,m,t,tier){
  if(t<REVEAL)return;
  const k=u(t,REVEAL,4.95)-1, p=1+2.5*k*k*k+1.5*k*k;
@@ -18752,10 +18799,11 @@ function draw(m,c,t=0,tier='uncommon',opt={}){
  stamp(g,m['ground-shadow'],0,207,646-on*49,125-on*14,on*.99);
  let q=smooth(t,.88,1.65)*(1-smooth(t,3.1,3.42));
  g.save();light(g);
- glow(g,0,215,278,61,'#1272ff',q*.46);
- glow(g,-145,194,227,92,'#1c73ff',on*.23);glow(g,177,195,198,82,'#ff991a',on*.27);
+ glow(g,0,215,278,61,L.floor,q*.46);
+ glow(g,-145,194,227,92,L.side,on*.23);glow(g,177,195,198,82,'#ff991a',on*.27);
  glow(g,0,220,355,122,rim,.63*b);glow(g,0,213,297,33,hot,.7*b);
  glow(g,32,-8,380,366,rim,b*.2);g.restore();
+ if(L===LOOKS.premium){g.save();light(g);flash((i,X,Y,w,h,a,o)=>stamp(g,i,X,Y,w,h,a,o),(X,Y,w,h,c,a)=>glow(g,X,Y,w,h,c,a),m['lock-ring'],m['blue-glint'],t,true);g.restore()}
  dust(g,m,t,true);
  g.save();g.translate(-637*S,y-632*S);g.scale(S,S);
  g.drawImage(m.well,0,0);
@@ -18774,6 +18822,7 @@ function draw(m,c,t=0,tier='uncommon',opt={}){
    glow(g,1,141,299,16,'#ffffff',shine*.98);
    glow(g,1,215,320,56,rim,shine*.76);
  }
+ if(L===LOOKS.premium)flash((i,X,Y,w,h,a,o)=>stamp(g,i,X,Y,w,h,a,o),(X,Y,w,h,c,a)=>glow(g,X,Y,w,h,c,a),m['lock-ring'],m['blue-glint'],t,false);
  g.restore();flecks(g,m,t,tier,b);g.restore();
  if(opt.overlays!==false)plates(g,m,t,tier);
  g.restore()
@@ -18820,7 +18869,7 @@ function glPlayer(images,gone){
  if(gl&&!slow){let name='';try{const i=gl.getExtension('WEBGL_debug_renderer_info');name=String(gl.getParameter(i?i.UNMASKED_RENDERER_WEBGL:gl.RENDERER))}catch(e){}slow=/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)}   // (some browsers don't say it by themselves)
  if(!gl)return null;
  let lost=false,vb,vao,uz,prog;
- const T=Object.create(null),V=new Float32Array(MAXV*STRIDE);
+ const TN=Object.create(null),TP=Object.create(TN);let T=TN,into=TN;const V=new Float32Array(MAXV*STRIDE);                    // TP: the pictures of the Premium Vault; what it doesn't have comes from TN
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!lost){lost=true;gone()}});
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
  function init(){
@@ -18842,27 +18891,33 @@ function glPlayer(images,gone){
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,work);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  T[name]={tex,mem:work.width*work.height*16/3,w,h,x:l-PAD,y:t-PAD,cw,ch};work.width=work.height=1;
+  into[name]={tex,mem:work.width*work.height*16/3,w,h,x:l-PAD,y:t-PAD,cw,ch};work.width=work.height=1;
  }
  const put=(key)=>(g,w,h)=>g.drawImage(images[key],0,0,w,h);
- const shade=(key)=>(g,w,h)=>{g.shadowColor='rgba(0,0,0,.77)';g.shadowBlur=12;g.shadowOffsetX=4000;g.drawImage(images[key],-4000,0,w,h)};   // only its soft shadow
  const wide=(c,n)=>[c[0]-n,c[1]-n,c[2]+n,c[3]+n];
- const D=1254,jobs=[
+ const D=1254;
+ function safeJobs(im){                                                                                  // everything of the safe itself: once for each look
+  const pt=k=>(g,w,h)=>g.drawImage(im[k],0,0,w,h),sh=k=>(g,w,h)=>{g.shadowColor='rgba(0,0,0,.77)';g.shadowBlur=12;g.shadowOffsetX=4000;g.drawImage(im[k],-4000,0,w,h)};
+  return [
+  ()=>store('closed',D,D,CROP.front,(g,w,h)=>{for(const k of ['well','front','door','hinge-arms','hinges'])g.drawImage(im[k],0,0,w,h)}),
+  ()=>store('open',D,D,CROP.front,(g,w,h)=>{for(const k of ['front','hinges'])g.drawImage(im[k],0,0,w,h)}),
+  ()=>store('pane',D,D,[250,194,1039,1092],(g,w,h)=>{for(const k of ['door','hinge-arms'])g.drawImage(im[k],0,0,w,h)}),
+  ()=>store('well',D,D,CROP.well,pt('well')),
+  ()=>store('door-inner',D,D,CROP['door-inner'],pt('door-inner')),
+  ()=>store('door-edge',...SIZE['door-edge'],null,pt('door-edge')),
+  ()=>store('wheel',D,D,CROP.wheel,pt('wheel')),
+  ()=>store('wheel-shade',D,D,wide(CROP.wheel,20),sh('wheel')),
+  ()=>store('dial',D,D,CROP.dial,pt('dial')),
+  ()=>store('dial-shade',D,D,wide(CROP.dial,20),sh('dial')),
+  ...['lock-ring','blue-glint'].map(k=>()=>store(k,...SIZE[k],CROP[k],pt(k)))];
+ }
+ const jobs=[
   ()=>{init()},
-  ()=>store('closed',D,D,CROP.front,(g,w,h)=>{for(const k of ['well','front','door','hinge-arms','hinges'])g.drawImage(images[k],0,0,w,h)}),
-  ()=>store('open',D,D,CROP.front,(g,w,h)=>{for(const k of ['front','hinges'])g.drawImage(images[k],0,0,w,h)}),
-  ()=>store('pane',D,D,[250,194,1039,1092],(g,w,h)=>{for(const k of ['door','hinge-arms'])g.drawImage(images[k],0,0,w,h)}),
-  ()=>store('well',D,D,CROP.well,put('well')),
-  ()=>store('door-inner',D,D,CROP['door-inner'],put('door-inner')),
-  ()=>store('door-edge',...SIZE['door-edge'],null,put('door-edge')),
-  ()=>store('wheel',D,D,CROP.wheel,put('wheel')),
-  ()=>store('wheel-shade',D,D,wide(CROP.wheel,20),shade('wheel')),
-  ()=>store('dial',D,D,CROP.dial,put('dial')),
-  ()=>store('dial-shade',D,D,wide(CROP.dial,20),shade('dial')),
-  ...['ground-shadow','smoke-puff','lock-ring','blue-glint'].map(k=>()=>store(k,...SIZE[k],CROP[k],put(k)))
+  ...safeJobs(images),
+  ...['ground-shadow','smoke-puff'].map(k=>()=>store(k,...SIZE[k],CROP[k],put(k)))
  ];
  /* the light of one rarity. The glow is one soft cloud: half the size looks the same and leaves the phone's memory free */
- function tierReady(tier){return !!T[tier+'-beam']}
+ function tierReady(tier){return !!TN[tier+'-beam']}
  function tierJobs(tier){
   if(tierReady(tier))return [];
   return ['glow','spark','beam'].map(k=>()=>store(tier+'-'+k,...SIZE[k],CROP[k],put(tier+'-'+k),k==='glow'?.5:1));
@@ -18930,7 +18985,7 @@ function glPlayer(images,gone){
   if(!a)return;
   const w=t-.89,angle=3.1*w+2.08*w*w,ring=T['lock-ring'],gli=T['blue-glint'];
   save();move(637,719);
-  glowG(0,0,451,448,'#0c50ff',.34*a,.32,true);
+  glowG(0,0,451,448,L.lock,.34*a,.32,true);
   const r=796*(.91+.09*smooth(t,.92,1.38))*(1-.12*smooth(t,3.13,3.36));
   stampG(ring,0,0,r,r,a*(.78+.08*Math.sin(t*15)),angle,true);
   stampG(ring,0,0,r*1.06,r*1.06,.38*a,-angle*.57,true);
@@ -18940,7 +18995,7 @@ function glPlayer(images,gone){
    stampG(gli,Math.cos(p)*rad,Math.sin(p)*rad,46+q*43,14,a*Math.sin(q*PI),p+.8,true)
   }
   const flash=Math.exp(-(((t-3.212)/.057)**2));
-  glowG(0,0,370,370,'#429cff',flash*.85,.32,true);glowG(0,0,558,35,'#a3efff',flash,.32,true);
+  glowG(0,0,370,370,L.f1,flash*.85,.32,true);glowG(0,0,558,35,L.f2,flash,.32,true);
   back()
  }
  function dustG(t,behind){
@@ -19063,7 +19118,7 @@ function glPlayer(images,gone){
   if(!keys.includes(tier))throw new RangeError('Unknown vault rarity');
   if(lost)return;
   if(gl.isContextLost()){lost=true;gone();return}
-  if(!tierReady(tier))for(const j of tierJobs(tier))j();
+  if(!tierReady(tier)){into=TN;for(const j of tierJobs(tier))j()}
   W=W||canvas.width;H=H||canvas.height;t=Math.max(0,Math.min(t,DUR));
   n=calls=from=0;tex=null;add=false;sp=0;A=Dd=1;B=C=E=F=0;
   gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -19072,8 +19127,9 @@ function glPlayer(images,gone){
    move(W/2,H/2);size(s,s);move(x,0);
    stampG(T['ground-shadow'],0,207,646-on*49,125-on*14,on*.99,0,false);
    const q=smooth(t,.88,1.65)*(1-smooth(t,3.1,3.42));
-   glowG(0,215,278,61,'#1272ff',q*.46,.32,true);glowG(-145,194,227,92,'#1c73ff',on*.23,.32,true);glowG(177,195,198,82,'#ff991a',on*.27,.32,true);
+   glowG(0,215,278,61,L.floor,q*.46,.32,true);glowG(-145,194,227,92,L.side,on*.23,.32,true);glowG(177,195,198,82,'#ff991a',on*.27,.32,true);
    glowG(0,220,355,122,rim,.63*b,.32,true);glowG(0,213,297,33,hot,.7*b,.32,true);glowG(32,-8,380,366,rim,b*.2,.32,true);
+   if(T===TP)flash((o,X,Y,w,h,a,z)=>stampG(o,X,Y,w,h,a,z,true),(X,Y,w,h,c,a)=>glowG(X,Y,w,h,c,a,.32,true),T['lock-ring'],gli,t,true);
    dustG(t,true);
    save();move(-637*S,y-632*S);size(S,S);
    if(Math.sin((106*smooth(u(t,3.4,4.39),0,1)+2.2*Math.sin(PI*u(u(t,3.4,4.39),.68,1)))*PI/180)>.001){pic(T.well,0,0,D,D,1,false);shaftG(t,tier,b);pic(T.open,0,0,D,D,1,false)}
@@ -19086,6 +19142,7 @@ function glPlayer(images,gone){
     glowG(1,144,336,112,rim,.46*b,.32,true);glowG(1,139,228,17,hot,.78*b,.32,true);glowG(1,131,448,110,hot,shine*.79,.32,true);glowG(1,74,243,268,rim,shine*.62,.32,true);
     glowG(1,141,299,16,'#ffffff',shine*.98,.32,true);glowG(1,215,320,56,rim,shine*.76,.32,true)
    }
+   if(T===TP)flash((o,X,Y,w,h,a,z)=>stampG(o,X,Y,w,h,a,z,true),(X,Y,w,h,c,a)=>glowG(X,Y,w,h,c,a,.32,true),T['lock-ring'],gli,t,false);
    flecksG(t,tier,b);
   }
   cut();if(!n)return;
@@ -19100,7 +19157,11 @@ function glPlayer(images,gone){
  }
  // the first use of a program and of a picture is the slow one: a few small frames nobody sees
  const warm=tier=>[1.2,3.8,4.6].map(t=>()=>drawG(t,tier,48,48));
- return {canvas,slow,jobs,tierJobs,tierReady,warm,draw:drawG,get lost(){return lost},stats:()=>({verts:n,calls,textures:Object.keys(T).length,bytes:Object.values(T).reduce((s,o)=>s+o.mem,0)})};
+ // the Premium Vault's own pictures go in once, in small steps; then only a switch
+ const hasLook=()=>Object.prototype.hasOwnProperty.call(TP,'blue-glint');
+ const lookJobs=im=>safeJobs(im).map(j=>()=>{into=TP;try{j()}finally{into=TN}});
+ const setLook=k=>{T=k==='premium'&&hasLook()?TP:TN;L=T===TP?LOOKS.premium:LOOKS.normal};
+ return {canvas,slow,jobs,tierJobs,tierReady,warm,hasLook,lookJobs,setLook,draw:drawG,get lost(){return lost},stats:()=>({verts:n,calls,textures:Object.keys(TN).length+Object.keys(TP).length,bytes:[...Object.values(TN),...Object.values(TP)].reduce((s,o)=>s+o.mem,0)})};
 }
 
 /* The pictures are fetched and unpacked, then handed over one at a time in the pauses of the page (or at once when a vault is waiting: hurry()). */
@@ -19119,6 +19180,8 @@ async function load(root,opts={}){
  }
  if(opts.orbit!==false) for(let key of ['front','left','right','back'])add('face-'+key,'../views/panels/'+key+'.png');
  await Promise.all(queue);
+ const PREM=['front','door','hinge-arms','wheel','dial','hinges','well','door-inner','door-edge','lock-ring','blue-glint'];
+ const premium=async()=>{const o=Object.create(images);await Promise.all(PREM.map(k=>fetchImage(root+'web/premium/'+k+'.webp').then(async im=>{try{await im.decode()}catch(e){}o[k]=im})));return o};
  const unpack=async k=>{const im=images[k];if(!im||!im.decode)return;try{await im.decode();if(typeof createImageBitmap==='function')bits[k]=await createImageBitmap(im)}catch(e){}};
  if(opts.gl&&opts.overlays===false&&opts.orbit===false&&!opts.image){
   let p=null,dead=false;
@@ -19139,14 +19202,18 @@ async function load(root,opts={}){
      return true};
     // the other rarities follow in the pauses of the page, never during an opening
     (async()=>{for(const tier of keys){while(opts.busy&&opts.busy())await new Promise(ok=>setTimeout(ok,500));await pause();await ready(tier)}})().catch(()=>{});
-    return Object.freeze({duration:DUR,mode:'gl',slow:p.slow,canvas:p.canvas,stats:p.stats,ready,draw:(c,t,r)=>p.draw(t,r)});
+    let pl=null;const look=async k=>{if(k!=='premium'){p.setLook('normal');return true}
+     if(!p.hasLook())try{await (pl=pl||(async()=>{const im=await premium();for(const j of p.lookJobs(im)){if(p.lost)return;j();await new Promise(ok=>setTimeout(ok,0))}})())}catch(e){pl=null}
+     p.setLook('premium');return p.hasLook()};
+    return Object.freeze({duration:DUR,mode:'gl',slow:p.slow,canvas:p.canvas,stats:p.stats,ready,look,draw:(c,t,r)=>p.draw(t,r)});
    }
   }catch(e){if(dead)throw e;p=null}
   if(opts.need2d===false)throw new Error('Vault drawing unavailable');
  }
  // without WebGL 2: the drawing of before, with every picture unpacked first
  if(typeof createImageBitmap==='function')for(const k of Object.keys(images)){try{if(images[k].naturalWidth)images[k]=await createImageBitmap(images[k])}catch(e){}await pause()}
- return Object.freeze({duration:DUR,mode:'2d',canvas:null,stats:()=>null,ready:()=>Promise.resolve(true),draw:(c,t,r,o={})=>draw(images,c,t,r,{overlays:opts.overlays,...o}),orbit:(c,a)=>orbit(images,c,a)})
+ let set=images,own=null;const look=async k=>{if(k==='premium')try{own=own||await premium();set=own;L=LOOKS.premium;return true}catch(e){own=null}set=images;L=LOOKS.normal;return k!=='premium'};
+ return Object.freeze({duration:DUR,mode:'2d',canvas:null,stats:()=>null,ready:()=>Promise.resolve(true),look,draw:(c,t,r,o={})=>draw(set,c,t,r,{overlays:opts.overlays,...o}),orbit:(c,a)=>orbit(images,c,a)})
 }
 global.TyVault=Object.freeze({load,hurry(on){rush=!!on},layout,keys:Object.freeze(keys),duration:DUR,reveal:REVEAL});
 })(typeof window!=='undefined'?window:globalThis);
@@ -19596,6 +19663,7 @@ function v9Reveal(parent, r) {
   global.TyVaultFullscreen = Object.freeze({
     preload, show, setMuted, rate:RATE,
     get ready() { return Boolean(player); }, get mode() { return player ? player.mode : null; }, stats() { return player ? player.stats() : null; },
+    look(name) { return player && player.look ? player.look(name).catch(() => false) : Promise.resolve(false); },            // (site: the normal or the Premium Vault's look, before the safe drops)
     prepare(tier) { return player ? player.ready(String(tier || '').toLowerCase()).catch(() => false) : Promise.resolve(false); },   // the light of this rarity, before the safe drops
     clock, relayout() { current?.relayout?.(); },
     get active() { return Boolean(current); },
@@ -19610,7 +19678,7 @@ function v9Reveal(parent, r) {
    rarity's light rises and the real prize pops out. This file only SHOWS a prize the server has already given (one request number, one
    prize). It never rolls, buys, claims or grants anything. If the show can't run, the prize is shown straight away in the normal window.
    ===================================================================================== */
-const V9 = { run: 0, buf: {}, dec: {}, safe: "vault-opening/safe.webp" };
+const V9 = { run: 0, buf: {}, dec: {}, safe: "vault-opening/safe.webp", safeP: "vault-opening/safe-premium.webp", kind: "" };
 const v9fx = () => window.TyVaultFullscreen || null;
 
 /* ---------- ready before it is needed: fetched once, when you are somewhere a vault can be opened ---------- */
@@ -19665,7 +19733,7 @@ function v9Full() {                                                             
 function v9AutoArm(run) {                                                                        // the prize is fully out and its buttons are there: 2.7 seconds, then the next one
   v9AutoStop(); if (!V9A.on || run !== V9.run || VOPEN.busy || VACTS.dataset.hide || !VACTS.closest(".tv-fullscreen, .v9plain")) return;
   if (!v9Current(run)) return;
-  const g = VACTS.querySelector("button"), more = () => CREDITS > 0 ? "paid" : typeof FV !== "undefined" && FV && FV.ready > 0 && ME && ME.tiktok_key ? "daily" : null;                      // the bought ones first, then the free ones that are ready
+  const g = VACTS.querySelector("button"), more = () => V9.kind === "premium" ? (PREM > 0 ? "premium" : null) : CREDITS > 0 ? "paid" : typeof FV !== "undefined" && FV && FV.ready > 0 && ME && ME.tiktok_key ? "daily" : null;                      // the bought ones first, then the free ones that are ready
   if (g && /^Checking/.test(g.textContent)) { V9A.t = setTimeout(() => v9AutoArm(run), 120); return; }                        // (the server is still counting your free vaults)
   if (!g || !more()) return v9AutoSet(false);                                                     // none left: it switches itself off
   // The last paid button may point to the store, or the last free one may be disabled.
@@ -19724,7 +19792,7 @@ const VACTS = $("vacts");                                                       
 function v9Home() { v9PlainOff(); const a = VACTS;  delete a.dataset.hide; const s = document.querySelector("#vaultmodal .vstage"); if (a && s && a.parentNode !== s) { a.classList.remove("v9in", "v9still"); a.style.cssText = ""; s.appendChild(a); a.inert = false; } }   // the buttons go back to the normal window
 resetVaultStage = function () { v9Home(); $("vprize").className = "vprize"; $("vprize").innerHTML = ""; $("vtext").className = "vtext"; $("vtext").innerHTML = ""; $("vacts").innerHTML = ""; $("vacts").classList.remove("on"); v9Stage("wait"); };
 vaultSit = function () {}; vaultShake = () => Promise.resolve(); keyStart = keyFrame = glowFrame = function () {};
-openPaidPrompt = (function (_p) { return function () { if (VOPEN.busy) return; V9.uid = ME && ME.id; v9Prime(); const r = _p.apply(this, arguments); if ($("vaultmodal").classList.contains("open")) { v9Stage("sit"); const b = $("vacts").querySelector(".btn-gold"); if (b) b.textContent = "OPEN VAULT"; const x = $("vtext"); if (x) x.innerHTML = '<div class="vt2">You have <b>' + CREDITS + "</b> Vault" + (CREDITS === 1 ? "" : "s") + "</div>"; if (x && CREDITS > 1) v9AutoBtn(x).classList.add("v9aq"); const t = $("vtitle"); if (t) { t.classList.remove("off"); t.querySelector("b").innerHTML = "Your vault is ready"; } } return r; }; })(openPaidPrompt);
+openPaidPrompt = (function (_p) { return function (kind) { if (VOPEN.busy) return; v9Look(kind); V9.uid = ME && ME.id; v9Prime(); const r = _p.apply(this, arguments); if ($("vaultmodal").classList.contains("open")) { v9Stage("sit"); const b = $("vacts").querySelector(".btn-gold"); if (b) b.textContent = "OPEN VAULT"; const x = $("vtext"); if (x) x.innerHTML = '<div class="vt2">You have <b>' + vLeft(kind) + "</b> " + (kind === "premium" ? "Premium " : "") + "Vault" + (vLeft(kind) === 1 ? "" : "s") + "</div>"; if (x && vLeft(kind) > 1) v9AutoBtn(x).classList.add("v9aq"); const t = $("vtitle"); if (t) { t.classList.remove("off"); t.querySelector("b").innerHTML = "Your vault is ready"; } } return r; }; })(openPaidPrompt);
 closeVaultModal = (function (_c) { return function () { v9AutoSet(false); V9.run++; V9.uid = null; const fx = v9fx(); if (VAULT_APPLY) VAULT_APPLY(); if (fx && fx.active) fx.close(); v9Home(); return _c.apply(this, arguments); }; })(closeVaultModal);
 // A previous account's Open another button must never spend a new account's vault.
 (function () {
@@ -19755,7 +19823,7 @@ const v9Price = item => ITEMS[item] || item === CUP ? priceOf(item) : 0;        
 function v9Art(item) { return new Promise(res => { const im = new Image(), to = setTimeout(() => res(null), 2500); let n = 0; const list = iconUrls(item).map(u => u.u); const next = () => { if (n >= list.length) { clearTimeout(to); return res(null); } im.src = list[n++]; }; im.onload = async () => { clearTimeout(to); const src = new URL(im.src, document.baseURI).href; try { await Promise.race([im.decode(), vSleep(400)]); v9Bounds(im, src); } catch (e) {} res(src); }; im.onerror = next; im.referrerPolicy = "no-referrer"; next(); }); }
 
 // the buttons' room is kept free from the start (same size, not visible and not tappable yet), so nothing jumps when they come
-function v9Room(layer) { VACTS.innerHTML = '<button type="button" class="btn-gold">Open another (' + Math.max(1, CREDITS) + ' left)</button><button type="button" class="btn-ghost">Close</button>'; VACTS.dataset.hide = "1"; VACTS.inert = true; VACTS.classList.add("v9in"); layer.appendChild(VACTS); }
+function v9Room(layer) { VACTS.innerHTML = '<button type="button" class="btn-gold">Open another (' + Math.max(1, vLeft(V9.kind)) + ' left)</button><button type="button" class="btn-ghost">Close</button>'; VACTS.dataset.hide = "1"; VACTS.inert = true; VACTS.classList.add("v9in"); layer.appendChild(VACTS); }
 /* ---------- your buttons (Open another, Keep / Sell, Close) have their own room under (or beside) the finished prize ---------- */
 new MutationObserver(() => { const l = VACTS.closest(".tv-fullscreen, .v9plain"); if (!l) return; if (!VACTS.classList.contains("v9still")) VACTS.style.height = ""; if (V9.plain && V9.plain.l === l) V9.plain.lay(); else { const fx = v9fx(); if (fx && fx.relayout) fx.relayout(); } }).observe(VACTS, { childList: true, subtree: true });
 // questions and messages that come up while the show is on screen belong on top of it
@@ -19763,11 +19831,16 @@ new MutationObserver(() => { const l = VACTS.closest(".tv-fullscreen, .v9plain")
   const _a = askBox; askBox = function () { const r = _a.apply(this, arguments), l = top(); if (l) document.querySelectorAll("body > .askwrap").forEach(w => l.appendChild(w)); return r; };
   const _t = toast; toast = function () { const r = _t.apply(this, arguments), l = top(), m = $("msg9"); if (l && m) l.appendChild(m); return r; }; })();
 
+/* ---------- the look of the vault: normal, or gold and violet for a Premium Vault (its pictures are fetched the first time one is opened) ---------- */
+function v9Look(kind) {
+  const p = kind === "premium"; V9.kind = kind; window.VAULT_LOOK = p ? "premium" : "normal"; const m = $("vaultmodal"), s = $("v9safe"), src = p ? V9.safeP : V9.safe; m.classList.toggle("prem", p); if (s && s.getAttribute("src") !== src) s.src = src;
+  return () => { const fx = v9fx(); return fx && fx.look ? fx.look(p ? "premium" : "normal") : false; };
+}
 /* ---------- one opening: ask the server once, then show what it gave ---------- */
 openSiteVault = (function (_old) { return async function (kind) {
   if (kind === "tradeup") return openTradeUp();
-  if (!ME || (!ME.tiktok_key && kind !== "paid")) { openMine(true); return; }
-  if (VOPEN.busy) return; VOPEN.busy = true; const my = V9.own = ++V9.run, fx = v9fx();                    // one at a time: a second tap does nothing
+  if (!ME || (!ME.tiktok_key && kind !== "paid" && kind !== "premium")) { openMine(true); return; }
+  if (VOPEN.busy) return; VOPEN.busy = true; const premium = kind === "premium", look = v9Look(kind); const my = V9.own = ++V9.run, fx = v9fx();                    // one at a time: a second tap does nothing
   const uid = V9.uid = ME.id, sameOwner = () => ME && ME.id === uid;
   let handed = false;
   try {
@@ -19784,7 +19857,7 @@ openSiteVault = (function (_old) { return async function (kind) {
       loadClaimState().then(refreshDailyCards, () => {}); return;
     }
     const tier = data.tier === "cup" ? "mythic" : data.tier, myP = DATA.players[ME.tiktok_key], have = !myP ? 0 : (myP.items || []).filter(r => r[0] === data.item).reduce((s, r) => s + (r[2] || 1), 0);
-    if (kind === "daily") LAST_CLAIM = Date.now(); else { CREDITS = typeof data.left === "number" ? data.left : Math.max(0, CREDITS - 1);  }
+    if (kind === "daily") LAST_CLAIM = Date.now(); else if (premium) PREM = typeof data.left === "number" ? data.left : Math.max(0, PREM - 1); else CREDITS = typeof data.left === "number" ? data.left : Math.max(0, CREDITS - 1);
     VAULT_APPLY = () => { VAULT_APPLY = null; if (!sameOwner()) return; try { localStorage.removeItem("tyd_vopen"); } catch (e) {}
       if (data.held || !ME.tiktok_key) {
         HELD.push([data.item, tier, 1]);
@@ -19795,8 +19868,8 @@ openSiteVault = (function (_old) { return async function (kind) {
       V9Q.put = true; try { addPending(ME.tiktok_key, ME.tiktok_name || ME.username, data.item, tier); } finally { V9Q.put = false; if (!V9Q.on) v9Quiet(false); } };
     refreshDailyCards();
     if (my !== V9.run) { if (VAULT_APPLY) VAULT_APPLY(); return; }                                // closed while waiting: the prize is in the vault
-    const next = () => { if (kind === "paid") vaultActs(CREDITS > 0 ? [["Open another (" + CREDITS + " left)", "btn-gold", () => openSiteVault("paid")], ["Close", "btn-ghost", closeVaultModal]]
-      : [["Get more vaults", "btn-gold", () => { closeVaultModal(); openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]); else freeNextActs(); };
+    const next = () => { if (kind === "paid" || premium) vaultActs(vLeft(kind) > 0 ? [["Open another (" + vLeft(kind) + " left)", "btn-gold", () => openSiteVault(kind)], ["Close", "btn-ghost", closeVaultModal]]
+      : [["Get more vaults", "btn-gold", () => { closeVaultModal(); if (premium) AS2.buy.v = "premium"; openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]); else freeNextActs(); };
     const note = data.held || !ME.tiktok_key ? "It\u2019s saved on your account. Link TikTok to add it to your vault."
       : have > 0 ? "It\u2019s in your vault. You have " + (have + 1) + " of these now." : "It\u2019s in your vault.";
     const fill = () => { next(); }, acts = () => { VOPEN.busy = false; delete VACTS.dataset.hide; VACTS.inert = false; VACTS.style.visibility = ""; fill(); v9AutoArm(my); };
@@ -19805,7 +19878,7 @@ openSiteVault = (function (_old) { return async function (kind) {
       let shown = false, out = "unavailable", art = null;
       try {
         window.TyVault && TyVault.hurry && TyVault.hurry(true);                                                                     // (someone is waiting: no more pauses)
-        const ready = await Promise.all([v9Art(data.item), Promise.race([v9Prime().then(() => fx && fx.prepare ? fx.prepare(tier) : true), vSleep(1500).then(() => false)]), Promise.race([Promise.resolve(v9Decode(tier)).catch(() => {}), vSleep(400)])]); art = ready[0]; if (!v9Current(my)) return;
+        const ready = await Promise.all([v9Art(data.item), Promise.race([v9Prime().then(() => fx && fx.prepare ? fx.prepare(tier) : true), vSleep(1500).then(() => false)]), Promise.race([Promise.resolve(v9Decode(tier)).catch(() => {}), vSleep(400)]), Promise.race([v9Prime().then(() => look()), vSleep(2500)])]); art = ready[0]; if (!v9Current(my)) return;
         if (fx && art) v9Quiet(true); if (fx && art) out = await fx.show({ rarity: tier, name: data.item, artURL: art }, { muted: !AUD.on, onMute: v => audSet({ on: !v }), hold: true, sound: v9Sound, note, price: v9Price(data.item), acts: VACTS, onControls: (bar, before) => v9AutoBtn(bar, before), onOpen: layer => { v9Room(layer); $("vaultmodal").classList.add("v9over"); },
           onReveal: layer => { shown = true; v9Quiet(false); if (!v9Current(my)) return; if (VAULT_APPLY) VAULT_APPLY(); if (VACTS.parentNode !== layer) layer.appendChild(VACTS); VACTS.classList.add("v9in"); acts(); } });
       } catch (e) { out = "render-error"; } finally { if (V9.own === my) { v9Quiet(false); window.TyVault && TyVault.hurry && TyVault.hurry(false); } }
@@ -19822,7 +19895,7 @@ openSiteVault = (function (_old) { return async function (kind) {
 addEventListener("popstate", () => { const fx = v9fx(); if (fx && fx.active) closeVaultModal(); });
 
 /* ---------- the odds come from the server's own table; the numbers in the page are the same and only used until it answers ---------- */
-(function () { const get = async () => { try { const { data } = await sb.rpc("vault_odds_public"); if (oddsTake(data)) { oddsPaint(); CAT_BUILT = false; if (!$("store").classList.contains("hidden")) renderStore(); } } catch (e) {} }; setTimeout(get, 1500); })();
+(function () { const get = async () => { try { const { data } = await sb.rpc("vault_odds_public"); const pv = !!(data && data.premium) && !PV.odds; if (pv) { PV.odds = true; document.querySelectorAll("[data-prem]").forEach(e => e.hidden = false); } if (oddsTake(data) || pv) { oddsPaint(); CAT_BUILT = false; if (!$("store").classList.contains("hidden")) renderStore(); } } catch (e) {} }; setTimeout(get, 1500); })();
 
 /* ================= THE NEW ULTIMATES (update 29): eight animated effects, drawn live by ultimate-fx.js =================
    This file only shows what the server decided. It places the charge at the real hand, wing or weapon tip, flies it to the other hero and bursts on
@@ -20728,11 +20801,12 @@ rpPaint = function () {
     d.innerHTML = '<div class="nxtop"><button type="button" class="nxl" id="nxback">' + IC.back + 'Back</button><span class="nxsp"></span><button type="button" class="nxl gd" id="nxodds">' + IC.gift + 'Prizes &amp; odds</button><i class="nxv"></i><button type="button" class="nxl gd" id="nxhow">' + IC.help + "How it works</button></div>" +
       '<div class="nxhead"><div class="nxname"><h1 id="nxname"></h1><span class="nxrank" id="nxrank" hidden>' + IC.cup + '<b></b></span><span id="nxasc"></span></div><button type="button" class="nxl nxhelp" id="nxhelp" aria-haspopup="dialog">' + IC.help + 'Help</button><div class="nxbal"><div><span class="nxem" aria-hidden="true">&#128142;</span><p><small>Inventory value</small><b id="nxval"></b></p></div><i class="nxv"></i><div><span class="nxem" aria-hidden="true">&#128167;</span><p><small>Available Tydraters</small><b class="bl" id="nxtyd"></b></p></div></div></div>' +
       '<section class="nxban" aria-label="Your vaults"><img class="nxart" src="vault-wave.webp" alt="" decoding="async"><b class="nxready" id="nxready" role="status"></b><button type="button" class="nxopen" id="nxopen"><span></span>' + IC.go + '</button><div class="nxfree" id="nxfree">' + IC.clock + '<div><b>Free vaults <em></em></b><i class="nxdot">&bull;</i><span class="nxnext"><u></u> <strong></strong></span></div><button type="button" class="nxfo" id="nxfo" hidden>Open free</button></div></section>' +
+      '<section class="nxprem" id="nxprem" aria-label="Your Premium Vaults" hidden><img src="vault-wave-premium.webp" alt="" loading="lazy" decoding="async"><b role="status"></b><button type="button" class="nxopen"><span>Open Premium</span>' + IC.go + '</button></section>' +
       '<div class="nxtabs"><div class="nxtl" role="tablist" aria-label="Your collection"><button type="button" role="tab" id="nxti">' + IC.box + '<b><i>Vault </i>Items</b><em></em></button><button type="button" role="tab" id="nxth">' + IC.shield + '<b>Heroes</b><em></em></button></div><button type="button" class="nxcol" id="nxcol" aria-expanded="false" aria-controls="nxcolp">' + IC.book + "<b>Collection</b><span></span><s><i></i></s><em></em>" + IC.dn + '</button></div><div class="nxcolp collect" id="nxcolp" hidden></div>' +
       '<div class="nxtools" id="nxti2"><button type="button" class="nxb" id="nxall" role="checkbox" aria-checked="false"><i class="nxck" aria-hidden="true"></i><span></span></button>' + sel("nxrar", IC.lines, "Rarity") + sel("nxsort", IC.sort, "Sort by") + fs + '<span class="nxsp"></span><button type="button" class="nxb nxtu" id="nxtu">' + IC.up2 + "<span><i>Item </i>Trade Up</span></button></div>" +
       '<div class="nxtools" id="nxth2">' + sel("nxhrar", IC.lines, "Rarity") + sel("nxhsort", IC.sort, "Sort by") + fs + '<span class="nxsp"></span><div class="nxact"><button type="button" class="nxb" id="nxact" aria-haspopup="menu" aria-expanded="false"><span>Actions</span>' + IC.dn + '</button><div class="nxmenu" id="nxmenu" role="menu" hidden></div></div></div>';
     const c = s => d.querySelector(s); c("#nxback").onclick = () => press("#pbback"); c("#nxodds").onclick = () => press("#allbtn"); c("#nxhow").onclick = () => press("#howbtn"); c("#nxhelp").onclick = () => sheet("Vault help", rows([["gift", "All prizes & odds", () => press("#allbtn")], ["help", "How vaults work", () => press("#howbtn")]]));
-    c("#nxopen").onclick = () => +CREDITS > 0 ? ($("voopenv") ? $("voopenv").click() : openPaidPrompt()) : openStore(true); c("#nxfo").onclick = async e => { const b = e.currentTarget; if (b.dataset.busy) return; b.dataset.busy = 1; try { await fvOpenOne(b); } finally { delete b.dataset.busy; go(); } };
+    c("#nxprem .nxopen").onclick = () => openPaidPrompt("premium"); c("#nxopen").onclick = () => +CREDITS > 0 ? ($("voopenv") ? $("voopenv").click() : openPaidPrompt()) : openStore(true); c("#nxfo").onclick = async e => { const b = e.currentTarget; if (b.dataset.busy) return; b.dataset.busy = 1; try { await fvOpenOne(b); } finally { delete b.dataset.busy; go(); } };
     c("#nxti").onclick = () => { press("#vswitch .vsi"); go(); }; c("#nxth").onclick = () => { press("#vswitch .vsh"); go(); };
     c(".nxtl").onkeydown = e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); e.stopPropagation(); const o = c(heroes() ? "#nxti" : "#nxth"); o.click(); o.focus(); };
     c("#nxcol").onclick = () => { COL = !COL; go(); }; c("#nxall").onclick = () => { press('#vact285 [data-a="all"]'); go(); }; c("#nxtu").onclick = () => siteGo("tradeup");
@@ -20780,7 +20854,7 @@ rpPaint = function () {
     const rk = $("rankbadge").classList.contains("hidden") ? "" : $("rankbadge").textContent.replace(/\D/g, ""), r = c("#nxrank"); hid(r, !rk); if (rk && r.dataset.n !== rk) { r.dataset.n = rk; r.querySelector("b").innerHTML = "<i>Rank </i>#" + rk; }
     const slot = c("#nxasc"), av = [...document.querySelectorAll("#ascvault")].pop(); if (av && av.parentNode !== slot) { slot.innerHTML = ""; slot.appendChild(av); }
     txt(c("#nxval"), fmt(statsOf(CUR).total)); txt(c("#nxtyd"), hNum(typeof HWAL !== "undefined" ? HWAL : 0));
-    const cr = Math.max(0, +CREDITS || 0); txt(c("#nxready"), cr ? fmt(cr) + " vault" + (cr === 1 ? "" : "s") + " ready" : "No vaults ready"); txt(c("#nxopen span"), cr ? "Open Vault" : "Get Vaults");
+    const cr = Math.max(0, +CREDITS || 0); txt(c("#nxready"), cr ? fmt(cr) + " vault" + (cr === 1 ? "" : "s") + " ready" : "No vaults ready"); txt(c("#nxopen span"), cr ? "Open Vault" : "Get Vaults"); const pv = vLeft("premium"); hid(c("#nxprem"), !pv); if (pv) txt(c("#nxprem b"), fmt(pv) + " Premium Vault" + (pv === 1 ? "" : "s") + " ready");
     const st = fvState(), fb = c("#nxfree"), b = c("#nxfo"); if (st) { txt(fb.querySelector("em"), st.ready + "/" + st.cap); txt(fb.querySelector("u"), st.full ? "Full. Open one to restart" : "Next in"); txt(fb.querySelector("strong"), st.full ? "" : st.left == null ? "--:--:--" : hms(st.left)); hid(b, !(st.ready > 0)); fb.classList.toggle("rdy", st.ready > 0); fb.classList.toggle("full", !!st.full); if (!b.dataset.busy) b.disabled = false; } else { txt(fb.querySelector("em"), ""); txt(fb.querySelector("u"), "One every 6 hours"); txt(fb.querySelector("strong"), ""); hid(b, true); }
     const h = heroes(), ni = num(q("#vswitch .vsi small")), nh = /no heroes/i.test(($("vshn") || {}).textContent || "") ? 0 : num($("vshn")); [["#nxti", !h, ni], ["#nxth", h, nh]].forEach(([s, y, v]) => { const t = c(s); t.classList.toggle("on", y); t.setAttribute("aria-selected", String(y)); t.tabIndex = y ? 0 : -1; txt(t.querySelector("em"), v == null ? "\u2026" : fmt(v)); }); c(".nxtabs").classList.toggle("many", String(ni).length + String(nh).length > 4);
     const col = $("collect"), pc = col && col.querySelector(".cpct283"), cn = col && col.querySelector(".cn283"), cb = c("#nxcol"), cp = c("#nxcolp"); if (pc) { txt(cb.querySelector("em"), pc.textContent); cb.querySelector("s i").style.width = pc.textContent; txt(cb.querySelector("span"), (cn ? cn.textContent : "").replace(/ gifts found/, "")); }
@@ -21017,7 +21091,7 @@ function sh2Home() {
     home.insertBefore(w, home.firstChild);
     w.querySelector("#sh2h").href = "?heroes=mine"; w.querySelector("#sh2b").href = "?battle=home"; w.querySelector("#sh2s").href = "?heroes=shop";
     $("dresume").onclick = () => onbStart(false); $("dskip").onclick = () => onbSkip();
-    $("sh2open").onclick = () => siteGo(+CREDITS > 0 || (fvState() || {}).ready > 0 ? "myvault" : "store");
+    $("sh2open").onclick = () => siteGo(+CREDITS > 0 || PREM > 0 || (fvState() || {}).ready > 0 ? "myvault" : "store");
     $("sh2free").onclick = e => { const b = e.currentTarget; if (b.dataset.busy) return; b.dataset.busy = 1; fvOpenOne(b).finally(() => { delete b.dataset.busy; sh2Home(); }); };
   }
   w.hidden = false; const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }, hid = (e, h) => { if (e.hidden !== h) e.hidden = h; }, S = (n, a, b) => fmt(n) + " " + (n === 1 ? a : b);
@@ -21030,9 +21104,9 @@ function sh2Home() {
   set($("sh2hi"), "Welcome back " + ME.username); const bank = w.querySelector(".sh2-bank"), bal = typeof HWAL !== "undefined" ? HWAL : null; hid(bank, bal == null); set(bank.querySelector("b"), fmt(bal || 0));
   const setup = ONB.done === false; hid($("sh2setup"), !setup); w.classList.toggle("sh2-nt", setup); if (setup) set($("sh2setup").querySelector("span"), "Step " + Math.max(1, ONB_STEPS.indexOf((typeof ONB_OLD !== "undefined" && ONB_OLD[ONB.step]) || ONB.step) + 1) + " of " + ONB_STEPS.length);
   // vaults: the ones you own and the free ones are never added together
-  const cr = Math.max(0, +CREDITS || 0), st = fvState(), fr = st ? st.ready : 0; set($("sh2vn"), cr ? S(cr, "vault", "vaults") + " ready" : fr ? S(fr, "free vault", "free vaults") + " ready" : "No vaults ready");
+  const cr = Math.max(0, +CREDITS || 0), st = fvState(), fr = st ? st.ready : 0; const pv = vLeft("premium"); set($("sh2vn"), cr && pv ? S(cr, "vault", "vaults") + " + " + fmt(pv) + " Premium ready" : pv ? S(pv, "Premium Vault", "Premium Vaults") + " ready" : cr ? S(cr, "vault", "vaults") + " ready" : fr ? S(fr, "free vault", "free vaults") + " ready" : "No vaults ready");
   const clock = st && st.left != null ? hms(Math.max(0, st.left)) : ""; $("sh2vf").innerHTML = !st ? "One free vault every 6 hours" : st.full ? "Free vaults <b>" + st.ready + "/" + st.cap + "</b> \u00b7 full. Open one to restart the clock" : cr && fr ? "Free vaults <b>" + fr + "/" + st.cap + "</b> \u00b7 next in <b>" + clock + "</b>" : clock ? (fr ? "Next one in <b>" : "Free vault in <b>") + clock + "</b>" : "One free vault every 6 hours";
-  set($("sh2open").firstChild, cr || fr ? "Go to My Vault" : "Get Vaults"); hid($("sh2free"), !fr);
+  set($("sh2open").firstChild, cr || fr || pv ? "Go to My Vault" : "Get Vaults"); hid($("sh2free"), !fr);
   const H = typeof MYH !== "undefined" ? MYH : [], pt = H.filter(u => freePts(u) > 0).length, known = SH2.heroes === ME.id; line("sh2h", pt ? pt + (pt === 1 ? " hero has" : " heroes have") + " Skill Points to spend" : H.length ? S(H.length, "hero", "heroes") + " ready to battle" : known ? "Pick your first hero" : "");
   const br = typeof BR !== "undefined" && SH2.br === ME.id ? BR.s : null, left = br ? br.of - br.progress : 0; line("sh2b", br && left > 0 ? S(left, "fight", "fights") + " to your next vault" : ""); line("sh2s", "Heroes, vaults and skips");
   const p = ME.tiktok_key && DATA && DATA.players ? DATA.players[ME.tiktok_key] : null, ready = !!(DATA && DATA.players && Object.keys(DATA.players).length); hid($("sh2col"), !ready);
@@ -21063,7 +21137,7 @@ function sh2Gift(h, data) {                                                     
     ["Getting started", "Where do new players begin?", "<p>Tap <b>Sign in</b>, then <b>Create account</b>, and pick a username and password. You get a free Common hero and 5 free vaults. Learn the moves in the Training Grounds, then fight in AI Battle.</p>", "start", "How to get started"],
     ["Getting started", "Can somebody show me around?", "<p>The website tour points at each part of the site. Nothing is bought, sold or used up during the tour.</p>", "tour", "Take the tour"],
     ["Vaults", "How do I get more vaults?", "<p><b>Free every 6 hours.</b> Free vaults stack up while you\u2019re away (up to 28) and never expire.</p><p><b>From battles.</b> Earn a free vault for every 5 qualifying AI, Tyde or Wager battles, win or lose. Training Grounds and early exits don\u2019t count.</p><p><b>From the shop.</b> Buy one, a pack or any amount. Bigger packs cost less per vault.</p>", "store", "Buy Vaults"],
-    ["Vaults", "What can I pull?", '<p>Every vault holds one random prize. The rarer it is, the more it\u2019s worth. <b>Vault odds:</b></p><div class="odds" data-odds="bought"></div><p>Every prize can come every time. What you already own changes nothing, so you can get the same prize again. Inside a rarity every prize has the same chance. There are four Mythics: the <b>Tydration Cup</b>, the <b>Trident of the First Tide</b>, the <b>Heart of the Tide</b> and <b>The Eternal Sunset</b>. The Tydration Cup has its own chance.</p>', "gifts", "Prizes & Odds"],
+    ["Vaults", "What can I pull?", '<p>Every vault holds one random prize. The rarer it is, the more it\u2019s worth. <b>Vault odds:</b></p><div class="odds" data-odds="bought"></div><div data-prem hidden><p>A <b>Premium Vault</b> has no Common and no Uncommon prizes. <b>Premium Vault odds:</b></p><div class="odds" data-odds="premium"></div></div><p>Every prize can come every time. What you already own changes nothing, so you can get the same prize again. Inside a rarity every prize has the same chance. There are four Mythics: the <b>Tydration Cup</b>, the <b>Trident of the First Tide</b>, the <b>Heart of the Tide</b> and <b>The Eternal Sunset</b>. The Tydration Cup has its own chance.</p>', "gifts", "Prizes & Odds"],
     ["Vaults", "What\u2019s the difference between value and balance?", "<p><b>Inventory value</b> is what your prizes would sell for. <b>Available Tydraters</b> are the ones you can already spend. Prizes and Tydraters are just for fun and have no cash value.</p>", "myvault", "My Vault"],
     ["Vaults", "How do I redeem a code?", "<p>Open the menu under your picture and choose <b>Redeem code</b>. Type the code exactly as it was shared. You see right away what you got.</p>", "redeem", "Redeem code"],
     ["Trading", "How do I sell items or heroes?", "<p>In <b>My Vault</b>, pick the items you want to sell, check the number of copies and the Tydraters you get, then confirm. Heroes are sold from <b>My Heroes</b>. Selling can\u2019t be undone.</p>", "myvault", "My Vault"],
@@ -21861,41 +21935,52 @@ function heroReview(h, pr) {                                                    
 }
 
 /* ---------- Buy Vaults and Training Skips (real money): the packs, prices, bonus chances, terms and the checkout are the ones that were there ---------- */
-function renderStore() { const box = $("storebody"); if (!box) return; if (STORE_MODE === "skips") as2Skips(box); else as2Buy(box); }
+/* The Premium Vault (Ty, 23 December): a second vault with its own odds and prices. It is offered once the server knows it: its odds are in the server's table, and the checkout can sell it */
+const STORE_N = STORE, PV = { odds: false, sale: null, asked: "" };
+const pvOn = () => PV.odds && (!ME || PV.sale === true), as2P = () => AS2.buy.v === "premium" && pvOn(), as2S = () => as2P() ? STORE_P : STORE, as2Nm = n => n + (as2P() ? " Premium Vault" : " vault") + (n === 1 ? "" : "s");
+function pvPaint() { const s = $("store"); if (s && !s.classList.contains("hidden") && STORE_MODE !== "skips" && !as2PayPending) renderStore(); }
+async function pvAsk() {
+  if (!PV.odds || !ME || PV.sale === true || PV.asked === ME.id) return; const id = PV.asked = ME.id;
+  try { const { data, error } = await sb.functions.invoke("create-checkout", { body: { kind: "train", pack: -1, premium: true, check: true } }); PV.sale = !error && !!(data && data.ready); } catch (e) { PV.sale = false; }
+  if (PV.sale && ME && ME.id === id) pvPaint();
+}
+function renderStore() { const box = $("storebody"); if (!box) return; if (STORE_MODE === "skips") as2Skips(box); else { as2Buy(box); pvAsk(); } }
 const as2Terms = what => '<p class="sfine as2-terms">' + (what === "skips"
   ? "Skips are added to your account when your payment goes through. They work for every hero you own and never expire. Skips are virtual, have no cash value and can't be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian's permission."
-  : "Every vault you buy gives one random prize, straight into your vault. Every prize can come every time, also one you already own. Bonus vaults are rolled by the server when your payment goes through and are added to your vaults automatically. The odds shown here are the same for every opening, however many you buy; you are paying for the opening, not for any particular item. Vault openings, items and Tydraters are virtual, have no cash value and can't be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian's permission.") +
+  : "Every vault you buy gives one random prize, straight into your vault. " + (as2P() ? "A Premium Vault holds no Common and no Uncommon prizes. Every other prize can come every time," : "Every prize can come every time,") + " also one you already own. Bonus vaults are the same kind as the ones you buy, are rolled by the server when your payment goes through and are added to your vaults automatically. The odds shown here are the same for every opening of this vault, however many you buy; you are paying for the opening, not for any particular item. Vault openings, items and Tydraters are virtual, have no cash value and can't be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian's permission.") +
   ' By buying you agree to the <button type="button" class="linkbtn" data-terms>Terms of Use</button>.</p>';
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".as2-terms [data-terms]")) { T2.closeSheet(true); openTerms(true); } });
 const as2Bonus = q => q === 1 ? "50% chance of 1 free bonus vault" : "75% chance of " + Math.min(50, Math.max(1, Math.floor(q / 4 + 0.5))) + " free bonus vault" + (Math.max(1, Math.floor(q / 4 + 0.5)) > 1 ? "s" : "");
 // One table, "Vault odds": every vault has the same chances. (Only if the database ever gives two different sets, both are shown: what is on the page is always what is drawn.)
 const as2Same = () => ODDS_T.concat("cup", "others").every(t => VODDS.bought[t] === VODDS.free[t]);
-const as2Odds = () => { const K = as2Same() ? [["bought", "Chance"]] : [["bought", "Bought<br>and bonus"], ["free", "Free<br>and earned"]], td = t => K.map(k => '<td data-pct="' + k[0] + "-" + t + '">' + oddsPct(k[0], t) + "</td>").join("");
-  return '<table class="as2-table"><thead><tr><th scope="col">Rarity</th>' + K.map(k => '<th scope="col">' + k[1] + "</th>").join("") + "</tr></thead><tbody>" + ODDS_T.map(t => '<tr><th scope="row" class="ar2-r r-' + t + '">' + TIER_LABEL[t] + "</th>" + td(t) + "</tr>").join("") +
-    ODDS_CUP.filter(c => VODDS.bought[c[0]] > 0 || VODDS.free[c[0]] > 0).map(c => '<tr class="p6of"><th scope="row">' + c[1] + "</th>" + td(c[0]) + "</tr>").join("") + "</tbody></table>"; };
+const as2Odds = kind => { const pr = kind === "premium", K = pr ? [["premium", "Chance"]] : as2Same() ? [["bought", "Chance"]] : [["bought", "Bought<br>and bonus"], ["free", "Free<br>and earned"]], td = t => K.map(k => '<td data-pct="' + k[0] + "-" + t + '">' + oddsPct(k[0], t) + "</td>").join("");
+  return '<table class="as2-table"><thead><tr><th scope="col">Rarity</th>' + K.map(k => '<th scope="col">' + k[1] + "</th>").join("") + "</tr></thead><tbody>" + ODDS_T.filter(t => !pr || VODDS.premium[t] > 0).map(t => '<tr><th scope="row" class="ar2-r r-' + t + '">' + TIER_LABEL[t] + "</th>" + td(t) + "</tr>").join("") +
+    ODDS_CUP.filter(c => pr ? VODDS.premium[c[0]] > 0 : VODDS.bought[c[0]] > 0 || VODDS.free[c[0]] > 0).map(c => '<tr class="p6of"><th scope="row">' + c[1] + "</th>" + td(c[0]) + "</tr>").join("") + "</tbody></table>"; };
 function as2Order() {                                                                              // the order as it stands: the same prices the checkout works out again on the server
-  const { q, pack } = AS2.buy, p = pack ? (q === 1 ? STORE.unit : (STORE.packs.find(k => k[0] === q) || [])[1]) : null; if (p) return { q, pack: true, c: Math.round(p * 100) }; return Object.assign(bestVaultPrice(q), { q, pack: false });
+  const { q, pack } = AS2.buy, STORE = as2S(), p = pack ? (q === 1 ? STORE.unit : (STORE.packs.find(k => k[0] === q) || [])[1]) : null; if (p) return { q, pack: true, c: Math.round(p * 100) }; return Object.assign(bestVaultPrice(q, STORE), { q, pack: false });
 }
 function as2Buy(box) {
-  const body = as2Frame(box, "buy");
-  if (!$("as2packs") || !body.contains($("as2packs"))) {
-    const card = (q, p) => { const save = Math.round((1 - p / (q * STORE.unit)) * 100), tag = q === 50 ? "Best value" : q === 10 ? "Popular" : ""; return '<button type="button" class="pack as2-pack" data-q="' + q + '" aria-pressed="false"><b>' + q + " vault" + (q === 1 ? "" : "s") + "</b><strong>" + money(p) + "</strong><span>" + (q === 1 ? "One opening" : money(p / q) + " each") + "</span>" + (save > 0 ? "<em>Save " + save + "%</em>" : "<em></em>") + (tag ? '<i class="as2-tag">' + tag + "</i>" : "") + "</button>"; };
-    body.innerHTML = '<div class="as2-split buy"><section class="t2-panel"><h2 class="t2-h2">Choose a quantity</h2><p>Each vault holds one random prize. Open them here whenever you like.</p><div class="as2-packs" id="as2packs" role="group" aria-label="Vault packs">' + card(1, STORE.unit) + STORE.packs.map(([q, p]) => card(q, p)).join("") + "</div>" +
+  const body = as2Frame(box, "buy"), P = as2P(), STORE = as2S(), key = (P ? "premium" : "normal") + pvOn();
+  if (!$("as2packs") || !body.contains($("as2packs")) || body.dataset.v !== key) {
+    body.dataset.v = key; const one = (k, img, name, unit, t) => '<button type="button" class="as2-vault' + (k ? " prem" : "") + '" data-v="' + k + '" aria-pressed="' + ((k === "premium") === P) + '"><img src="' + img + '" alt="" width="460" height="156"><b>' + name + "</b><strong>" + money(unit) + "</strong><span>" + t + "</span></button>";
+    const card = (q, p) => { const save = Math.round((1 - p / (q * STORE.unit)) * 100), tag = q === 50 ? "Best value" : q === 10 ? "Popular" : ""; return '<button type="button" class="pack as2-pack" data-q="' + q + '" aria-pressed="false"><b>' + q + (P ? " Premium" : " vault" + (q === 1 ? "" : "s")) + "</b><strong>" + money(p) + "</strong><span>" + (q === 1 ? "One opening" : money(p / q) + " each") + "</span>" + (save > 0 ? "<em>Save " + save + "%</em>" : "<em></em>") + (tag ? '<i class="as2-tag">' + tag + "</i>" : "") + "</button>"; };
+    body.innerHTML = '<div class="as2-split buy' + (P ? " prem" : "") + '"><section class="t2-panel">' + (pvOn() ? '<h2 class="t2-h2">Choose a vault</h2><div class="as2-vaults" id="as2vaults" role="group" aria-label="Which vault">' + one("", "vault-wave.webp", "Vault", STORE_N.unit, "Every rarity, Common to Mythic") + one("premium", "vault-wave-premium.webp", "Premium Vault", STORE_P.unit, "Always Rare or better") + "</div>" : "") + '<h2 class="t2-h2">Choose a quantity</h2><p>' + (P ? "Each Premium Vault holds one random prize: Rare, Epic, Legendary or Mythic." : "Each vault holds one random prize. Open them here whenever you like.") + '</p><div class="as2-packs" id="as2packs" role="group" aria-label="Vault packs">' + card(1, STORE.unit) + STORE.packs.map(([q, p]) => card(q, p)).join("") + "</div>" +
         '<div class="as2-custom"><label for="qn">Custom amount<small>1 to ' + STORE.max + '</small></label><div><button type="button" class="t2-btn" id="qm" aria-label="One less">\u2212</button><input class="t2-in" id="qn" type="number" min="1" max="' + STORE.max + '" inputmode="numeric"><button type="button" class="t2-btn" id="qp" aria-label="One more">' + T2.ic("Plus", 18) + "</button></div></div>" +
-        '<div class="as2-order" id="ctot" aria-live="polite"></div><button type="button" class="t2-btn gold wide" id="cbuy">Review purchase</button>' + as2Terms("vaults") + '</section><section class="t2-panel as2-side"><img class="as2-safe" src="vault-wave.webp" alt="" width="460" height="156"><h2 class="t2-h2">Vault odds</h2><p>The chance of each rarity from one vault. Every vault has the same odds.</p>' + as2Odds() +
+        '<div class="as2-order" id="ctot" aria-live="polite"></div><button type="button" class="t2-btn gold wide" id="cbuy">Review purchase</button>' + as2Terms("vaults") + '</section><section class="t2-panel as2-side"><img class="as2-safe" src="' + (P ? "vault-wave-premium.webp" : "vault-wave.webp") + '" alt="" width="460" height="156"><h2 class="t2-h2">' + (P ? "Premium Vault odds" : "Vault odds") + "</h2><p>" + (P ? "The chance of each rarity from one Premium Vault. No Common, no Uncommon." : "The chance of each rarity from one vault. " + (pvOn() ? "Every normal vault has the same odds, free or bought." : "Every vault has the same odds.")) + "</p>" + as2Odds(P ? "premium" : "") +
         '<div class="as2-links">' + T2.btn("as2toodds", "Every prize", "Gift", "") + T2.btn("sopen", "My Vault", "Vault", "") + "</div></section></div>";
-    const set = (q, pack) => { AS2.buy = { q: Math.max(1, Math.min(STORE.max, Math.floor(+q) || 1)), pack }; as2BuyPaint(); }, i = $("qn");
+    const set = (q, pack) => { AS2.buy = { q: Math.max(1, Math.min(STORE.max, Math.floor(+q) || 1)), pack, v: AS2.buy.v }; as2BuyPaint(); }, i = $("qn");
+    if ($("as2vaults")) $("as2vaults").onclick = e => { const b = e.target.closest(".as2-vault"); if (!b || b.dataset.v === (AS2.buy.v || "")) return; AS2.buy.v = b.dataset.v; as2Buy(box); const n = $("as2vaults").querySelector('[aria-pressed="true"]'); if (n) n.focus({ preventScroll: true }); };
     $("as2packs").onclick = e => { const b = e.target.closest(".as2-pack"); if (b) { set(+b.dataset.q, true); i.value = AS2.buy.q; } };
     $("qm").onclick = () => { set(AS2.buy.q - 1, false); i.value = AS2.buy.q; }; $("qp").onclick = () => { set(AS2.buy.q + 1, false); i.value = AS2.buy.q; }; i.oninput = () => set(i.value, false); i.onblur = () => { i.value = AS2.buy.q; }; i.onfocus = () => i.select(); i.value = AS2.buy.q;
-    $("cbuy").onclick = as2BuyReview; $("as2toodds").onclick = () => siteGo("gifts"); $("sopen").onclick = () => +CREDITS > 0 ? openPaidPrompt() : ME ? openMyVault(true) : needSignIn("Sign in to open your vault");
+    $("cbuy").onclick = as2BuyReview; $("as2toodds").onclick = () => siteGo("gifts"); $("sopen").onclick = () => P && PREM > 0 ? openPaidPrompt("premium") : !P && +CREDITS > 0 ? openPaidPrompt() : ME ? openMyVault(true) : needSignIn("Sign in to open your vault");
   }
   as2BuyPaint();
 }
 function as2BuyPaint() {
-  if (!$("as2packs")) return; const o = as2Order(), full = Math.round(o.q * STORE.unit * 100), mix = o.mix ? Object.keys(o.mix).map(Number).sort((x, y) => y - x).map(s => s === 1 ? o.mix[s] + " single" + (o.mix[s] > 1 ? "s" : "") : o.mix[s] + " \u00d7 " + s + "-pack").join(" + ") : "";
+  if (!$("as2packs")) return; const o = as2Order(), P = as2P(), STORE = as2S(), left = vLeft(P ? "premium" : ""), full = Math.round(o.q * STORE.unit * 100), mix = o.mix ? Object.keys(o.mix).map(Number).sort((x, y) => y - x).map(s => s === 1 ? o.mix[s] + " single" + (o.mix[s] > 1 ? "s" : "") : o.mix[s] + " \u00d7 " + s + "-pack").join(" + ") : "";
   $("as2packs").querySelectorAll(".as2-pack").forEach(b => b.setAttribute("aria-pressed", String(o.pack && +b.dataset.q === o.q))); $("qm").disabled = o.q <= 1; $("qp").disabled = o.q >= STORE.max;
-  $("ctot").innerHTML = as2Row("Quantity", o.q + " vault" + (o.q > 1 ? "s" : "")) + as2Row("Bonus", as2Bonus(o.q)) + (o.c < full && mix && !o.cheaperAt ? as2Row("Best price", mix) : "") + (o.cheaperAt ? '<p class="as2-note">Same price as ' + o.cheaperAt + ' vaults. <button type="button" class="linkbtn" id="cup">Get ' + o.cheaperAt + " instead</button></p>" : "") + as2Row("Total", (o.c < full ? "<s>" + money(full / 100) + "</s> " : "") + money(o.c / 100) + " USD", "gold");
-  if ($("cup")) $("cup").onclick = () => { AS2.buy = { q: o.cheaperAt, pack: STORE.packs.some(k => k[0] === o.cheaperAt) }; $("qn").value = o.cheaperAt; as2BuyPaint(); }; const b = $("sopen").lastChild, t = ME && +CREDITS > 0 ? "Open a vault (" + CREDITS + ")" : "My Vault"; if (b.textContent !== t) b.textContent = t;
+  $("ctot").innerHTML = as2Row("Quantity", as2Nm(o.q)) + as2Row("Bonus", as2Bonus(o.q)) + (o.c < full && mix && !o.cheaperAt ? as2Row("Best price", mix) : "") + (o.cheaperAt ? '<p class="as2-note">Same price as ' + o.cheaperAt + ' vaults. <button type="button" class="linkbtn" id="cup">Get ' + o.cheaperAt + " instead</button></p>" : "") + as2Row("Total", (o.c < full ? "<s>" + money(full / 100) + "</s> " : "") + money(o.c / 100) + " USD", "gold");
+  if ($("cup")) $("cup").onclick = () => { AS2.buy = { q: o.cheaperAt, pack: STORE.packs.some(k => k[0] === o.cheaperAt), v: AS2.buy.v }; $("qn").value = o.cheaperAt; as2BuyPaint(); }; const b = $("sopen").lastChild, t = ME && left > 0 ? (P ? "Open Premium (" : "Open a vault (") + left + ")" : "My Vault"; if (b.textContent !== t) b.textContent = t;
 }
 /* One checkout at a time, for vaults and skips together. While the first answer is on its way nothing else can be asked, and the review says "Opening checkout".
    An error, an answer that takes too long, or a page that never left gives the button back. An answer that comes after that, or after the review was left, is thrown away. */
@@ -21922,8 +22007,8 @@ function as2Checkout(title, rows, note, what, go) {                             
   no.onclick = () => w.close(); pay.onclick = async () => { if (as2PayPending) return; ui(true); let r; try { r = await go(); } catch (e) { r = "Checkout didn't open. Please try again."; if (AS2PAY.ui === ui) ui(false, r); } if (r === undefined && !as2PayPending && w.el.isConnected) w.close(true); };      // (nothing came back: it went to sign in, or to another page)
 }
 function as2BuyReview() {
-  if (!ME) return needSignIn("Sign in to buy vaults"); const o = as2Order();
-  as2Checkout("Review purchase", as2Row("You buy", o.q + " vault" + (o.q > 1 ? "s" : "")) + as2Row("Price each", money(o.c / 100 / o.q)) + as2Row("Bonus", as2Bonus(o.q)) + as2Row("Total", money(o.c / 100) + " USD", "gold"), "", "vaults", () => buy(o.q, o.pack));
+  if (!ME) return needSignIn("Sign in to buy vaults"); const o = as2Order(), kind = as2P() ? "premium" : "";
+  as2Checkout("Review purchase", as2Row("You buy", as2Nm(o.q)) + as2Row("Price each", money(o.c / 100 / o.q)) + as2Row("Bonus", as2Bonus(o.q)) + as2Row("Total", money(o.c / 100) + " USD", "gold"), "", "vaults", () => buy(o.q, o.pack, kind));
 }
 function as2Skips(box) {
   const body = as2Frame(box, "skips");
@@ -21954,7 +22039,7 @@ async function as2SkipBuy(k) {
 function buildCatalog() {
   const all = Object.keys(ITEMS).concat([CUP]).map(n => ({ n, t: tierOf(n), c: 1 })).sort((a, b) => ORDER[a.t] - ORDER[b.t] || priceOf(b.n) - priceOf(a.n) || a.n.localeCompare(b.n)), cnt = {}; all.forEach(it => cnt[it.t] = (cnt[it.t] || 0) + 1); const box = $("catbody"); delete box.dataset.cur;
   const body = as2Frame(box, "odds"), pick = (k, l, n) => '<button type="button" class="t2-btn as2-pick' + (k ? " ar2-r r-" + k : "") + '" data-t="' + k + '" aria-pressed="false">' + l + " <small>" + n + "</small></button>";
-  body.innerHTML = '<div class="as2-split two"><section class="t2-panel as2-side"><h2 class="t2-h2">Vault odds</h2><p>Every vault is one random draw. Each rarity has its own chance, and inside a rarity every prize has the same chance.</p>' + as2Odds() + '<p class="as2-note"><b>Any prize can come every time.</b> What you already own changes nothing, so you can get the same prize again.</p><div class="as2-links">' + T2.btn("as2how2", "How vaults work", "BookOpen", "") + T2.btn("as2tobuy", "Buy Vaults", "ShoppingBag", "") + "</div></section>" +
+  body.innerHTML = '<div class="as2-split two"><section class="t2-panel as2-side"><h2 class="t2-h2">Vault odds</h2><p>Every vault is one random draw. Each rarity has its own chance, and inside a rarity every prize has the same chance.</p>' + as2Odds() + (pvOn() ? '<h2 class="t2-h2 as2-ph">Premium Vault odds</h2><p>No Common and no Uncommon prizes.</p>' + as2Odds("premium") : "") + '<p class="as2-note"><b>Any prize can come every time.</b> What you already own changes nothing, so you can get the same prize again.</p><div class="as2-links">' + T2.btn("as2how2", "How vaults work", "BookOpen", "") + T2.btn("as2tobuy", "Buy Vaults", "ShoppingBag", "") + "</div></section>" +
     '<section class="t2-panel"><h2 class="t2-h2">Every prize</h2><p>Values are in Tydraters. Tap a prize to look closer.</p><div class="as2-tiers" id="cchips" role="group" aria-label="Show one rarity">' + pick("", "All", all.length) + TIER_KEYS.filter(k => cnt[k]).map(k => pick(k, TIER_LABEL[k], cnt[k])).join("") + '</div><div class="as2-prizes" id="cgrid"></div></section></div>';
   const g = $("cgrid"); for (const it of all) { const d = document.createElement("button"); d.type = "button"; d.className = "as2-prize"; d.dataset.t = it.t; d.innerHTML = '<img alt=""><b></b><span class="ar2-r r-' + it.t + '">' + TIER_LABEL[it.t] + "</span><small>" + as2Tyd(priceOf(it.n)) + "</small>"; d.querySelector("b").textContent = it.n; setIcon(d.querySelector("img"), it.n); d.onclick = () => openItem(it); g.appendChild(d); }
   $("cchips").onclick = e => { const b = e.target.closest("button"); if (b) setCFilter(b.dataset.t || null); }; $("as2how2").onclick = () => $("howbtn").click(); $("as2tobuy").onclick = () => siteGo("store"); CAT_BUILT = true;
@@ -22475,7 +22560,7 @@ async function re2Look(run) {                                                   
 async function re2Open(run, k) {
   const S = run.re, v = S.vault[k] || (S.vault[k] = {}); if (S.busy || v.item || v.gone || VOPEN.busy) return; S.busy = VOPEN.busy = true; S.vk = k; S.view = "vault"; S.err = ""; S.retry = S.show = false; v9Prime(); try { ac(); } catch (e) {} re2Paint(run, "");
   v.req = v.req || vReqId(); try { localStorage.setItem("tyd_vopen", JSON.stringify({ req: v.req, kind: "paid", t: Date.now(), uid: ME.id })); } catch (e) {} const slow = setTimeout(() => { const s = re2Ok(run) && $("re2").querySelector(".re2-wait span"); if (s) s.textContent = "Still opening. Your vault is safe."; }, 6000);
-  let r; try { r = await vOpenCall("paid", v.req); } catch (e) { r = { error: e }; } clearTimeout(slow); const d = r.data;
+  let r; try { v9Look("paid")(); r = await vOpenCall("paid", v.req); } catch (e) { r = { error: e }; } clearTimeout(slow); const d = r.data;
   if (r.error || !d || !d.ok) { const net = !!r.error; S.busy = VOPEN.busy = false; if (!net) { v.req = null; try { localStorage.removeItem("tyd_vopen"); } catch (e) {} } S.retry = true; S.err = net ? "Couldn't reach the server. Nothing is lost: your vault, or its prize, is safe on your account." : (d && d.reason) || "Not ready yet";
     try { await loadClaimState(); refreshDailyCards(); } catch (e) {} if (!net && !(CREDITS > 0)) { v.gone = true; S.retry = false; S.err = "This vault was already opened. Its prize is in My Vault."; } if (re2Ok(run)) re2Paint(run, S.retry ? "retry" : "back"); return; }
   // the prize is yours from here on, whatever happens to the picture
@@ -22540,7 +22625,7 @@ function pe2Review(o) {
 function acctWipe() {
   IB_SEQ++; CUR_CHAT = null; MAIL.from = null; Object.keys(DRAFT).forEach(k => delete DRAFT[k]); delete $("msgs").dataset.k; ["cmsg", "rcode", "au", "aem", "atk", "ap", "ap2"].forEach(k => { const e = $(k); if (e) e.value = ""; }); try { localStorage.removeItem("tyd_avatar_draft"); } catch (e) {}      // the sign-in form too: name and recovery email
   ["convs", "msgs", "tname", "cmerr", "memail", "rchist", "rcmsg", "mestats", "mestand", "measc", "mename", "setname"].forEach(k => { $(k).innerHTML = ""; }); $("merank").hidden = true; $("rcmsg").className = "pe2-msg";
-  HLOADED = false; MYH = []; HWAL = 0; CREDITS = 0; BOARD.key = null; if (boardOn()) boardPaint();                // read again for the new account
+  HLOADED = false; MYH = []; HWAL = 0; CREDITS = 0; PREM = 0; BOARD.key = null; if (boardOn()) boardPaint();                // read again for the new account
   return ["inbox", "thread", "mine", "setp", "redeemp"].some(k => !$(k).classList.contains("hidden"));
 }
 
@@ -25635,12 +25720,12 @@ const HERO_ULTS = {
   let last = 0, asking = false;
   const quiet = () => !ME || !sb || document.hidden || ARENA_ON || (typeof VOPEN !== "undefined" && VOPEN.busy) || $("vaultmodal").classList.contains("open") || (typeof ONB !== "undefined" && ONB.active) || (typeof gtActive === "function" && gtActive());
   async function look(gap) {
-    if (asking || quiet() || Date.now() - last < gap) return; asking = true; last = Date.now(); const who = ME.id, run = V9.run, was = CREDITS;
+    if (asking || quiet() || Date.now() - last < gap) return; asking = true; last = Date.now(); const who = ME.id, run = V9.run, was = CREDITS, wasP = PREM;
     try {
       const { data, error } = await sb.rpc("free_vault_status");
-      if (error || !data || !data.ok || data.credits == null || quiet() || ME.id !== who || V9.run !== run || CREDITS !== was) return;      // something else happened meanwhile: that number is newer
-      if (data.credits === CREDITS && FV && FV.ready === data.ready) return;
-      CREDITS = data.credits; FREE_MS = (data.hours || 6) * 3600e3;
+      if (error || !data || !data.ok || data.credits == null || quiet() || ME.id !== who || V9.run !== run || CREDITS !== was || PREM !== wasP) return;      // something else happened meanwhile: that number is newer
+      if (data.credits === CREDITS && (+data.premium || 0) === PREM && FV && FV.ready === data.ready) return;
+      CREDITS = data.credits; PREM = +data.premium || 0; FREE_MS = (data.hours || 6) * 3600e3;
       FV = { ready: data.ready, cap: data.cap, hours: data.hours, full: !!data.full, bought: data.bought, nextAt: data.next_in == null ? null : Date.now() + data.next_in * 1000 }; LAST_CLAIM = FV.ready > 0 ? null : FV.nextAt - FREE_MS;
       refreshDailyCards(); if (typeof dashPaint === "function") dashPaint();
     } catch (e) {} finally { asking = false; }
