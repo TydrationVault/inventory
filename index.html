@@ -4156,9 +4156,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241700'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241700'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241700'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241701'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241701'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241701'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4173,9 +4173,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241700'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241700'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241700'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241701'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241701'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241701'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -7708,7 +7708,7 @@ const H3D = (() => {
     const mid = out([s0, tm, nm + R]).map((v, i) => v + H[i]), vv = p => xv(iw, 0, out(p)); w.h = { gp: xp(iw, 0, mid), f: vv([1, 0, 0]), t: vv([0, 1, 0]), d: vv([sb, cb, 0]), e: vv([cb, -sb, 0]), wide: wd };
     // the sword's hilt, fitted to this hand (a copy that only standing heroes hold): a grip the fingers can close round, as long as the fist, the bow still in front of them
     const M = w.W, sp = M.hi - M.lo, u = w.len / A.scale / sp, G = M.lo + sp * q.guard, X = [], RR = []; for (let i = 0; i < M.pos.length; i += 3) if (M.pos[i + 1] < M.lo + sp * q.guard * .7 && M.pos[i + 1] > M.lo + sp * q.guard * .35) X.push([M.pos[i], M.pos[i + 2]]);
-    const hx = qt(X.map(e => e[0]), .4), hz = qt(X.map(e => e[1]), .5); for (const e of X) { const k = Math.hypot(e[0] - hx, e[1] - hz); if (k < sp * .06) RR.push(k); } const r0 = qt(RR, .7) || sp * .03, kr = Math.min(1.1, rh / u / r0), ky = Math.min(1.1, (q.long || .72) * L / u / (sp * q.guard)), pos = new Float32Array(M.pos), bow = q.bow || .9;
+    const hx = qt(X.map(e => e[0]), .4), hz = qt(X.map(e => e[1]), .5); for (const e of X) { const k = Math.hypot(e[0] - hx, e[1] - hz); if (k < sp * .06) RR.push(k); } const r0 = qt(RR, .7) || sp * .03, kr = Math.min(1.1, rh / u / r0), ky = Math.min(1.1, (A.id==='bosun-winston'?.58:q.long || .72) * L / u / (sp * q.guard)), pos = new Float32Array(M.pos), bow = q.bow || .9;
     for (let i = 0; i < pos.length; i += 3) { const y = M.pos[i + 1], dy = G - y, x = M.pos[i] - hx, z = M.pos[i + 2] - hz, m = sm01(dy / (sp * .04)), rad = Math.hypot(x, z), far = sm01((rad - r0 * 1.6) / (r0 * .8)), kk = 1 + ((kr + (bow - kr) * far) - 1) * m; pos[i] = x * kk; pos[i + 2] = z * (1 + (Math.max(kr, .75 * far) - 1) * m); if (dy > 0) pos[i + 1] = G - dy * ky; }
     w.W0 = M; const wk = "hilt" + w.side + ":" + w.len, wc = A.ws || (A.ws = {}); w.Ws = wc[wk] && wc[wk].of === M ? wc[wk] : wc[wk] = Object.assign({}, M, { pos, of: M, gl: null, pB: null, nB: null, uvB: null, ixB: null, tex: null, wb: null, hc: [0, 0], hcFix: true }); w.hg = q.guard - (q.at || .3) * L / u / sp;
   }
@@ -7912,8 +7912,7 @@ const H3D = (() => {
       for(let i=0;i<A.n;i++)a.world[i*16+13]+=lift;
       for(let j=0;j<A.joints.length;j++)a.sk[j*16+13]+=lift;
     }                                                                                         // hot fix 2: human limits, feet on the ground, knockout and the other own moves (p4_body.js)
-    if (a.plant && a.attach) bindTool(a);
-    if (a.plant && a.oh && H3D.fitSupport) H3D.fitSupport(a);
+    if (a.plant) bindTool(a);
     if (a.show && a.show.w > 0) { const k = 1 - sm01(a.show.w); a.drift[0] *= k; a.drift[1] *= k; }                                     // 29.3: (in a preview the feet stand still and the hips move over them)
   }
   /* ---- 28.7: casting. The arm that casts is steered bone by bone (shoulder, elbow, wrist) through wind-up, release, follow-through and
@@ -8077,7 +8076,67 @@ const H3D = (() => {
   function stageAt(a, p) { const A = a.A, s = A.scale * a.size, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), ox = -(A.h0[0] + a.drift[0]), oy = -A.minY, oz = -(A.h0[1] + a.drift[1]);
     return { x: a.x + s * (cy * (p[0] + ox) + sy * (p[2] + oz)), y: a.y + s * (p[1] + oy), z: a.z + s * (-sy * (p[0] + ox) + cy * (p[2] + oz)) }; }
   function handAt(a, side) { const b = bones(a.A)[side < 0 ? "Right" : "Left"], i = b.tip >= 0 ? b.tip : b.hand; return i < 0 || !a.A.h0 ? null : stageAt(a, wpos(a.world, i)); }
-  const shape = a => a.openHand ? null : a.p4on && a.P4 || (a.plant && a.attach && a.attach.length && a.P) || (a.show && a.P2) || (a.P3 && !(a.cast && !a.cast.strike) && !/^(ultimate|victory)$/.test(a.name) && a.P3) || a.P || null;                             // the hero's own mesh with the hands closed round the weapon: P2 while standing with a sword (hiltPrep), P in every move (gripPrep)
+  // The common rig ends at the hand. Use the actual palm plane and thumb
+  // side of each skinned mesh to build a short curl arc for its fingers.
+  // Only moving vertices are blended. The two hands have separate clocks.
+  function shape(a){
+    const A=a.A, rest=handShape(a);
+    if(!a.plant || !A.rig || a.openHand) return rest;
+    const held=a.attach?.[0];
+    const target=held ? a.p4on&&a.P4||a.P : a.P3;
+    if(!target) return rest;
+    const released=held?.gone;
+    if(held&&!released&&!a.fingerPose)return rest;
+    let h=a.fingerPose;
+    if(!h||h.target!==target){
+      const mesh=new Float32Array(target),slots=[];
+      mesh.handN=new Float32Array(target.handN||A.nrm);
+      for(const side of [1,-1]){
+        const m=handMesh(A,side);
+        if(!m) continue;
+        const verts=[], width=Math.max(1e-6,m.tF-m.t0);
+        // Opposing thumb unlocks first, middle fingers last. Keep the
+        // proximal palm fixed and flex the distal segments progressively.
+        const axis=nrm3(xv(m.iv,0,m.n));
+        for(const [k,weight,x,y] of m.P){
+          const at=k*3, u=x/m.L;
+          const delta=Math.hypot(...[0,1,2].map(j=>target[at+j]-A.pos[at+j]));
+          if(delta<1e-8)continue;
+          const thumb=y>m.tF+.02*m.L&&u<.8;
+          const bias=thumb?.16:.09*sm01((y-m.t0)/width)+.045*sm01((u-.48)/.46);
+          const arc=delta*(thumb?.07:.19*sm01((u-.33)/.51));
+          verts.push([at,bias,arc]);
+        }
+        slots.push({side,axis,verts,curl:1});
+      }
+      h=a.fingerPose={target,mesh,slots};
+    }
+    if(h.frame===a.frameNo) return h.mesh;
+    h.frame=a.frameNo;
+    const gripNormal=target.handN||A.nrm;
+    for(const part of h.slots){
+      const lead=a.cast?.own?.side===-part.side;
+      const close=a.cast?.strike || a.guard;
+      const want=held ? (released?.03:1) : close ? (lead||a.guard?1:.79) : a.cast||a.own?.kind==="win"?.11:.60;
+      if(part.curl===want)continue;
+      const step=Math.max(.001,a.frameDt||0)/(held?.078:close?.082:.155);
+      part.curl+=Math.max(-step,Math.min(step,want-part.curl));
+      const P=h.mesh,N=P.handN;
+      for(const [at,bias,arc] of part.verts){
+        const t=sm01((part.curl-bias)/.84),k=4*t*(1-t)*arc;
+        for(let j=at;j<at+3;j++){
+          P[j]=A.pos[j]+(target[j]-A.pos[j])*t+part.axis[j-at]*k;
+          N[j]=A.nrm[j]+(gripNormal[j]-A.nrm[j])*t;
+        }
+        const l=Math.hypot(N[at],N[at+1],N[at+2])||1;
+        for(let j=at;j<at+3;j++)N[j]/=l;
+      }
+      a.fingerVersion=(a.fingerVersion||0)+1;
+    }
+    return h.mesh;
+  }
+
+  const handShape = a => a.openHand ? null : a.p4on && a.P4 || (a.plant && a.attach && a.attach.length && a.P) || (a.show && a.P2) || (a.P3 && !(a.cast && !a.cast.strike) && !/^(ultimate|victory)$/.test(a.name) && a.P3) || a.P || null;                             // the hero's own mesh with the hands closed round the weapon: P2 while standing with a sword (hiltPrep), P in every move (gripPrep)
   function skinCPU(a) {
     const A = a.A, P = shape(a) || A.pos, Nn = P.handN || A.nrm, JI = A.jidx, W = A.wts, m = a.sk, nv = P.length / 3, oP = a.outP || (a.outP = new Float32Array(nv * 3)), oN = a.outN || (a.outN = new Float32Array(nv * 3)); a.skd = false;
     for (let v = 0; v < nv; v++) {
@@ -8225,7 +8284,7 @@ const H3D = (() => {
   function drawSkin(a, VP) {
     const A = a.A, nj = A.joints.length; if (!gprog || H3D.cpuSkin || nj > gprog.mj || !A.jidx || !(A.jidx instanceof Uint8Array || A.jidx instanceof Uint16Array)) return false; const u = gprog.u, t = gprog.a;
     if (A.sgl !== gl) { A.sgl = gl; const mk = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; }; A.pB = mk(A.pos); A.nB = mk(A.nrm); A.jB = mk(A.jidx); A.wB = mk(A.wts); }
-    const hs = shape(a); if (hs && (a.pgl !== gl || a.pv0 !== a.pv || a.ps0 !== hs)) { a.ps0 = hs; if (a.pgl !== gl) { a.gB = gl.createBuffer(); a.gN = null; } a.pgl = gl; a.pv0 = a.pv; gl.bindBuffer(gl.ARRAY_BUFFER, a.gB); gl.bufferData(gl.ARRAY_BUFFER, hs, gl.STATIC_DRAW);
+    const hs = shape(a); if (hs && (a.pgl !== gl || a.pv0 !== a.pv || a.ps0 !== hs || a.fingerVersion !== a.fingerLast)) { a.fingerLast = a.fingerVersion; a.ps0 = hs; if (a.pgl !== gl) { a.gB = gl.createBuffer(); a.gN = null; } a.pgl = gl; a.pv0 = a.pv; gl.bindBuffer(gl.ARRAY_BUFFER, a.gB); gl.bufferData(gl.ARRAY_BUFFER, hs, gl.STATIC_DRAW);
       if (hs.handN) {
         if (!a.gN) a.gN = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, a.gN); gl.bufferData(gl.ARRAY_BUFFER, hs.handN, gl.STATIC_DRAW);
@@ -8245,68 +8304,6 @@ const H3D = (() => {
   // The strike solver controls reach and contact. Its blade and wrist both have
   // limits. Resolve the remaining rotation in the wrist ONCE, then mount the
   // actual mesh in the closed hand, with no separate prop animation or delay.
-  // Keep the low end of a pole and the back of a blade clear of the knees.
-  // Work in model units and solve for the elbow again after raising a hand.
-  // The wrist orientation and both arm lengths survive the correction.
-  function carryClear(a, w, G) {
-    const A = a.A, id = A.id;
-    if (id === "barnacle-bud" || id === "mossback-marn" || id === "mara-mopwater") return;
-    const W = a.world, B = BODY, {dot,add,sub,nrm,qv,qto,qm,qc,mq,len,sm,clamp} = B;
-    const i = w.side < 0 ? 0 : 1, s = B.SIDE[i], ref = bones(A), arm = i ? ref.Right : ref.Left;
-    const H = G.H, at = j => wpos(W,G.ix[j]), grip = xp(W,w.bone*16,w.gp);
-    const hip = at(0), v = sub(grip,hip), d = nrm(xv(W,w.bone*16,w.socket.y));
-    const offset = w.grip*w.len, L = w.len - offset;
-    const height = v[1]/H, low = height - Math.max(d[1]*offset,-d[1]*L);
-    if (low > .24) return;
-    const near = sm((.24-low)/.17);
-    const forward = [0,0,1], side = [-w.side,0,0];
-    const clearance = w.W.shieldGrip ? .20 : .133;
-    let out = 0, up = 0, front = 0;
-    const r = w.W.shieldGrip ? .035 : .012;
-    const end = (grip[1]-A.minY)/H - height + low;
-    up = Math.max(0,r + .018 - end);
-    // Sample the leg from the hip to the ankle. Widen the capsule at
-    // the top to include the fabric of trousers and the belt.
-    for (const b of B.SIDE) {
-      const thigh = at(b.u), knee = at(b.l), ankle = at(b.ft);
-      for (let j=0;j<=8;j++) {
-        const p = j<=4 ? B.mix3(thigh,knee,j/4) : B.mix3(knee,ankle,(j-4)/4);
-        const delta = sub(grip,p), t = clamp(-dot(delta,d)/H,-offset,L);
-        const point = add(delta,d,t*H), gap = len(point)/H;
-        const danger = sm((clearance + .075 - gap)/.103);
-        if (danger <= 0) continue;
-        const by = point[1]/H;
-        const across = dot(v,side)/H;
-        const pass = sm((across-.04)/.14);
-        front = Math.max(front,danger*(.246 - v[2]/H)*(.95-.28*pass));
-        up = Math.max(up,danger*Math.max(.159-height,.157-by));
-        out = Math.max(out,danger*(.282-across)*pass);
-      }
-    }
-    if (id === "captain-bracknell") {
-      // The wheel is a disk. Keep the whole rim out past the boot.
-      const pass = sm((v[2]/H - .14)/.18);
-      out = Math.max(out, (.34 - dot(v,side)/H)*(1-pass));
-      front = Math.max(front, (.24 - v[2]/H)*pass);
-      up = Math.max(up, .212-height);
-    }
-    const shift = add(add([0,up,0],forward,front),side,out).map(x=>x*H*near);
-    if (len(shift)<1e-5*H) return;
-    const shoulder=at(s.a), elbow=at(s.f), wrist=at(s.h), target=add(wrist,shift,1);
-    const hint=qv(qto(nrm(sub(wrist,shoulder)), nrm(sub(target,shoulder))),sub(elbow,shoulder));
-    const [u,f]=reach(a,arm,target,hint), q=mq(W,w.bone*16);
-    aimBone(a,ref.desc[arm.arm],arm.arm,arm.fore,u,1);
-    aimBone(a,ref.desc[arm.fore],arm.fore,arm.hand,f,1);
-    const undo=qm(q,qc(mq(W,w.bone*16))), theta=B.qang(undo);
-    if (theta>1e-6) turnAt(a,ref.desc[arm.hand],at(s.h),nrm(undo.slice(0,3)).map(x=>undo[3]<0?-x:x),theta);
-    for (const n of ref.desc[arm.arm]) {
-      const j=A.joints.indexOf(n);
-      if(j>=0) mul(a.sk,j*16,W,n*16,A.ibm,j*16);
-    }
-  }
-
-  // Normals in closed-hand bone space, sampled once in the display stance.
-  // Each hand uses the same orientation on both sides of a match and on the card.
   const TOOL_FACE = {
     "amphitrite-empress-of-pearls": {"1": [-0.09777, -0.98684, 0.12877]},
     "avarra-heart-of-the-caldera": {"1": [-0.22737, -0.96993, 0.08684]},
@@ -8348,57 +8345,425 @@ const H3D = (() => {
     "winston": {"1": [-0.82455, -0.05443, -0.56317]}
   };
 
-  function bindTool(a) {
-    const A = a.A, G = A.rig;
-    if (!G || a.openHand || a.name === "ko") return;
-    const B = BODY, W = a.world, M = modelM(a, new Float32Array(16));
-    for (const w of a.attach) {
-      if (!w.gp || !w.ga || w.gone || w.fall) continue;
-      const o = w.bone * 16, i = w.side < 0 ? 0 : 1, s = B.SIDE[i];
-      const old = B.mq(W, o), [, d, z] = place(a, w, M);
-      const c = Math.cos(a.yaw), sn = Math.sin(a.yaw);
-      const local = v => [c*v[0] - sn*v[2], v[1], sn*v[0] + c*v[2]];
-      const shaft = local(d), normal = local(z);
-      if (!w.socket) {
-        // Calibrate in bone space, separately for each hand and each actor.
-        const polarity = w.polarity || (dot3(xv(W, o, w.ga), shaft) < 0 ? -1 : 1);
-        const y = nrm3(w.ga).map(n => n * polarity);
-        const n = TOOL_FACE[A.id]?.[w.side] || B.qv(B.qc(old), normal);
-        const x = nrm3(crs3(y, n));
-        w.socket = { y, z:nrm3(crs3(x, y)) };
+  // Hand stations on a rigid implement, in fractions of standing height.
+  // Resolve both arms from the SAME shaft, including the retreat and the
+  // transition back to guard. No independent interpolation of either prop.
+  function bindTool(a, prediction) {
+    const A=a.A,G=A.rig;
+    if(!G||a.openHand||a.name==="ko"||a.own?.kind==="ko") return;
+    const B=BODY,{X,Y,Z,I4,SIDE,add,sub,mix3,dot,len,crs,nrm,sm,clamp,qv,qm,qc,qa,qs,qf,qto,qang,D2R}=B;
+    const H=G.H,W=a.world,was=prediction||B.read(G,W),K={P:was.P.slice(),D:was.D.slice()},P=K.P,D=K.D;
+    const id=A.id,tools=(a.attach||[]).filter(w=>w.gp&&w.ga&&!w.fall);
+    const dt=Math.max(0,a.frameDt??1/60),c=a.cast,S=c?.own,T=c?.t||0,rel=c?.rel||.42;
+    const swing=S?.name||"",end=c?.end||1,ultimate=c&&!c.strike,win=a.own?.kind==="win";
+    const mix=(x,y,t)=>x.map((v,i)=>v+(y[i]-v)*t),mulv=(x,t)=>x.map(v=>v*t);
+    const sideOf=w=>w.side>0?1:0;
+    const flex=(q,rad)=>{const angle=qang(q);return angle>rad?qs(I4,q,rad/angle):q};
+    const load=rel<.23?.31:ultimate?.60:.48;
+    const wind=sm(T/Math.max(.035,rel*load)), drive=sm((T/rel-load)/(1-load));
+    const follow=sm((T-rel)/Math.max(.06,Math.min(.19,(end-rel)*.32)));
+    const reset=sm((T-rel-(end-rel)*.30)/Math.max(.05,(end-rel)*.64));
+    const power=c?wind*(1-reset):0;
+    const connect=!prediction&&S?.track?power*sm(T/(rel*.88))*(1-.56*follow):0;
+    const cock=rel<.23?clamp((rel-.07)/.16,.20,1):1;
+    const salute=win?sm(a.own.t/.52)*(1-sm((a.own.t-1.12)/.52)):0;
+    const defend=a.gw||0;
+    const isPole=/^(poseidon-|triton-|sabine-|vero-|raska-|halden-|mara-|barnacle-|tilda-)/.test(id)&&a.oh&&tools.length===1;
+    const reverse=/^(barnacle-|mara-)/.test(id);
+    const spear=/^(poseidon-|triton-|sabine-)/.test(id);
+    const stance=BSTRIKE.frame(a);
+    // Keep the back shoulder behind a long shaft. The hips and feet run on
+    // their original stride clock. Distribute the counter-turn up the spine
+    // while the eyes stay on the target.
+    const yaw=v=>Math.atan2(v[0],v[2]),wrap=t=>Math.atan2(Math.sin(t),Math.cos(t));
+    if(tools.length){
+      const old=yaw(qv(D[3],Z)),hip=yaw(qv(D[0],Z));
+      const goal=stance.A+D2R*(reverse?16+19*drive:-57+21*drive);
+      let target=old;
+      if(isPole && c && !a.own)target+=wrap(hip+clamp(wrap(goal-hip),-.82,.82)-old)*power;
+      if(connect)target+=wrap(S.track.yaw-target)*connect;
+      if(a.chestAim!=null && dt>0){
+        const maxTurn=dt*D2R*(c?.strike?525+360*connect+(reverse?160*power:0):365);
+        target=a.chestAim+clamp(wrap(target-a.chestAim),-maxTurn,maxTurn);
       }
-      const mount = w.socket;
-      // Preserve the driven axis. Carry blade roll into the palm, allowing
-      // the tool to roll WITH the wrist when the wrist reaches its limit.
-      const carry = B.qm(B.qto(B.qv(old, mount.y), shaft), old);
-      const aim = B.qf(mount.y, mount.z, shaft, normal);
-      const diff = B.qang(B.qm(aim,B.qc(carry)));
-      const limit = (w.W.shieldGrip ? 75 : 45) * B.D2R;
-      let hand = diff > limit ? B.qs(carry,aim,limit/diff) : aim;
-      if (mount.prev) {
-        const q = B.qm(B.qto(B.qv(mount.prev,mount.y),shaft), mount.prev);
-        const turn = B.qang(B.qm(hand,B.qc(q)));
-        const step = (a.cast && a.cast.strike ? 1100 : 690) * B.D2R * a.frameDt;
-        if (turn > step) hand = B.qs(q,hand,step/turn);
+      a.chestAim=wrap(target);
+      const delta=wrap(target-old);
+      for(let b=1;b<=5;b++){
+        P[b]=add(P[b-1],qv(D[b-1],was.o[b]),1);
+        D[b]=b===5?D[b]:qm(qa(Y,delta*(b===4?.4:b/3)),D[b]);
       }
-      mount.prev = hand;
-      const delta = B.qm(hand,B.qc(old)), radians = B.qang(delta);
-      if (radians > 1e-6) {
-        const axis = nrm3(delta.slice(0,3)).map(x => delta[3] < 0 ? -x : x);
-        const nodes = bones(A).desc[w.bone];
-        turnAt(a,nodes,wpos(W,w.bone),axis,radians);
-        for (const n of nodes) {
-          const j = A.joints.indexOf(n);
-          if (j >= 0) mul(a.sk, j*16, W, n*16, A.ibm, j*16);
+      for(const s of SIDE){
+        P[s.sh]=add(P[3],qv(D[3],was.o[s.sh]),1);
+        for(const j of [s.sh,s.a,s.f,s.h]){
+          if(j!==s.sh) P[j]=add(P[B.PAR[j]],qv(D[B.PAR[j]],was.o[j]),1);
+          D[j]=qm(qa(Y,delta),D[j]);
         }
       }
-      w.mounted = true;
-      carryClear(a,w,G);
     }
+    const chest=yaw(qv(D[3],Z)),U=qa(Y,chest),rot=v=>qv(U,v);
+    const at=v=>add(P[3],rot(v),H);
+    const motion=(guard,ready,impact,through)=>mix(guard,mix(mix(mix(guard,ready,cock),impact,drive),through,follow),power);
+    const socket=(w,i)=>{
+      const s=SIDE[i],g=G.S[i],o=w.bone*16;
+      if(!w.socket){
+        const polarity=w.polarity||(w.h?1:(w.sgn||1)*(xv(G.W,o,w.ga)[2]<0?-1:1));
+        const y=mulv(nrm(w.ga),polarity),face=TOOL_FACE[id]?.[w.side]||Z;
+        const z=w.W.shieldGrip?qv(G.r0[s.h],g.fa):id==="raska-frostfin"?mulv(face,-1):face;
+        const bank=id==="raska-frostfin"?-1.08:id==="bosun-winston"?0:0;
+        w.socket={y,z:qv(qa(y,bank),nrm(crs(crs(y,z),y)))};
+      }
+      return w.bindData||(w.bindData={axis:nrm(xv(G.W,o,w.socket.y)),off:sub(xp(G.W,o,w.gp),G.p0[s.h])});
+    };
+    const used=[false,false];
+    // Two-link reach. The elbow moves on a circle around the shoulder-to-
+    // wrist line. Choose its swivel before bending the wrist. Most rotation
+    // about the arm's axis is pronation of the forearm, never wrist twist.
+    function reachPalm(i,point,shaft,bind,pole,allow=34){
+      const s=SIDE[i],g=G.S[i],a1=g.a1,a2=g.a2,L=a1+a2;
+      used[i]=true;
+      const hint=rot(pole),sh=P[s.sh],neutral=qv(D[3],G.off[s.a]);
+      const collar=flex(qto(nrm(neutral),nrm(sub(point,sh))),.38);
+      D[s.sh]=qm(collar,D[3]);P[s.a]=add(sh,qv(collar,neutral),1);
+      const shoulder=P[s.a],ga=bind.axis,off=bind.off;
+      let f=nrm(sub(point,shoulder)),hand=qf(ga,g.fa,shaft,f);
+      const one=!isPole&&!tools[0].W.shieldGrip;
+      const sign=tools[0].grip>.6?-1:1;
+      const reach=add(point,rot([0,0,1]),-len(off)*.82);
+      for(let k=one?8:0;k<9;k++){
+        const arm=sub(one?reach:sub(point,qv(hand,off)),shoulder),d=clamp(len(arm),.37*L,.974*L),n=nrm(arm);
+        const h=(a1*a1-a2*a2+d*d)/(2*d),r=Math.sqrt(Math.max(0,a1*a1-h*h));
+        const first=nrm(add(hint,n,-dot(n,hint))),perp=crs(n,first);
+        const bend0=dot(ga,g.fa),wanted=dot(n,shaft)*(d-h)-bend0*a2;
+        const x=dot(first,shaft),y=dot(perp,shaft);
+        const err=(wanted-r*x)/a2,grad=r*y/a2;
+        // Regularized swivel avoids elbow flips when the two axes line up.
+        const angle=one?0:clamp(err*grad/(.15+grad*grad),-.75,.75);
+        const p=add(mulv(first,Math.cos(angle)),perp,Math.sin(angle));
+        const elbow=add(add(shoulder,n,h),p,r),wrist=add(shoulder,n,d);
+        f=nrm(sub(wrist,elbow));
+        const angle0=Math.acos(clamp(bend0,-1,1)),deviation=Math.acos(clamp(dot(f,shaft),-1,1))-angle0;
+        const overflow=deviation-clamp(deviation,-allow*D2R,allow*D2R);
+        const target=qv(qa(nrm(crs(shaft,f)),overflow),shaft);
+        if(one){
+          // Use the elbow's plane of flexion as a continuous reference.
+          // A blade pointing along the forearm has no unique roll. Never
+          // let a tiny change in the pointing vector invert the hand.
+          const up=qv(qto(rot(Z),f),Y),right=crs(up,f);
+          const aim=mulv(shaft,sign);
+          let bank=Math.atan2(dot(aim,right),Math.max(.28,dot(aim,up)));
+          if(bind.bank!=null&&dt>0)bank=bind.bank+clamp(bank-bind.bank,-9*dt,9*dt);
+          bind.bank=bank;
+          const side=qv(qa(f,bank),up);
+          const ang=clamp(Math.acos(clamp(dot(aim,f),-1,1)),
+            (sign>0?angle0:Math.PI-angle0)-allow*D2R,(sign>0?angle0:Math.PI-angle0)+allow*D2R);
+          const line=add(mulv(f,Math.cos(ang)),side,Math.sin(ang));
+          hand=qf(ga,g.fa,mulv(line,sign),f);
+        }else hand=qf(ga,g.fa,target,f);
+        if(k<8) continue;
+        const u=nrm(sub(elbow,shoulder)),normal=nrm(add(f,u,-dot(f,u)));
+        D[s.a]=qf(g.ua,g.ca,u,normal);
+        P[s.f]=elbow;P[s.h]=wrist;
+        D[s.f]=qm(qto(qv(hand,g.fa),f),hand); D[s.h]=hand;
+      }
+      return [add(P[s.h],qv(hand,off),1),qv(hand,ga)];
+    }
+    for(const w of tools) {
+      const i=sideOf(w),s=SIDE[i],g=G.S[i],bind=socket(w,i),side=s.s;
+      const length=(g.a1+g.a2)/H,wide=Math.abs(G.p0[s.a][0]-G.p0[3][0])/H;
+      const sign=reverse||w.grip>.6?-1:1;
+      const shield=!!w.W.shieldGrip,dual=tools.length>1;
+      const lead=!dual||!S||S.both||S.side===side;
+      let dir,point,pole=[side*.42,-1,-.23],support;
+      if(isPole){
+        const high=/pokeHigh|drivedown|quakehammer|skycall|chop|hurlhold/.test(swing);
+        const overhead=/skycall|drivedown|quakehammer|hurlhold/.test(swing);
+        const sweep=/sweep|bat|slash/.test(swing);
+        const l=length/.29,span=spear?.187:id==="barnacle-bud"?.176:id==="raska-frostfin"?.105:id==="mara-mopwater"?.15:id==="tilda-fuse"?.079:.138;
+        const forward=.224*l;
+        const guard=[-.113*l,-.113*l,forward,.79,.56,.24];
+        const loadPose=overhead?[-.16*l,.082,forward,.62,.76,.23]:
+          high?[-.158*l,.003,forward,.83,.41,.31]:[-.163*l,-.124,forward*.86,.88,.25,.34];
+        const attack=[-.091*l,high?-.043:-.086,forward+.025,.82,high?-.13:.115,reverse?-.46:.45];
+        const finish=[-.07*l,high?-.099:-.06,forward+.017,.91,high?-.225:.19,reverse?-.24:.35];
+        if(reverse) {
+          guard.splice(0,6,-.067*l,-.128,forward+.017,.69,.68,.07);
+          loadPose.splice(0,6,-.135*l,high?.038:-.033,forward+.01,.92,.30,.10);
+          attack.splice(0,6,-.032*l,-.033,forward+.092,.77,.18,-.58);
+          finish.splice(0,6,-.012*l,-.08,forward+.071,.61,.41,-.64);
+        }
+        if(sweep){loadPose[0]-=.033;finish[1]-=.034}
+        let t=motion(guard,loadPose,attack,finish);
+        t=mix(t,[-.11*l,-.043,forward+.025,.84,.49,.12],defend);
+        t=mix(t,[-.11*l,.07,forward,.80,.59,.12],salute);
+        if(id==="barnacle-bud"&&a.own?.kind==="hit"){t[1]+=.075;t[2]+=.04}
+        if(id==="halden-spout"){t[2]+=.044;t[5]+=.14}
+        point=at(t.slice(0,3));dir=nrm(rot(t.slice(3)));
+        support=span;
+        pole=[-.47,-1,-.32];
+      }else if(shield){
+        let t=motion([wide+.048,-.092,length*.97,.12,.99,0],[wide+.073,-.057,length*.84,.29,.94,-.1],[wide*.67,-.014,length*1.19,-.17,.98,.09],[wide*.59,-.08,length*1.08,-.25,.94,.14]);
+        t=mix(t,[wide*.45,.008,length*1.14,0,1,.02],defend);
+        t=mix(t,[wide+.071,.095,length*.97,.21,.93,.1],salute);
+        if(c?.strike && S?.side!==side) t=mix(t,[wide+.133,-.055,length*.61,.37,.92,-.04],power);
+        point=at([side*t[0],t[1],t[2]]);dir=nrm(rot([side*t[3],t[4],t[5]]));
+        pole=[side*.05,-1,-.15];
+      }else{
+        const high=/chop|quak|geyser|pitcher|starfall|rising|clap|wingbeat/.test(swing);
+        const thrust=/lunge|palm|shot|hurl|archer|tidehand/.test(swing);
+        const cut=/backcut|rising/.test(swing);
+        const l=length,base=wide+.055,breadth=dual?.07:0;
+        let t=motion([base,-l*.36,l*.83,.08,.93,.38],
+          [base+(thrust?.02:.088),high?.125:cut?-.126:.022,l*.72,cut?-.12:.44,high?.94:cut?.67:.72,thrust?.64:.26],
+          [base*.54+breadth,-.025,l*1.09,-.31,thrust?.27:.42,.91],
+          [base*.38+breadth,cut?.07:high?-.14:-.085,l*.95,dual?.04:-.53,cut?.5:high?-.13:.18,.86]);
+        if(!lead)t=mix([base,-l*.36,l*.83,.08,.93,.38],[base+.081,-l*.27,l*.74,.55,.75,.36],power);
+        t=mix(t,[base*(dual?.96:.71),-.035,l*.99,dual?.09:-.32,.9,.20],defend);
+        if(swing==="lunge" && w.grip*w.len>.19) { t[0]+=.069*power;t[1]+=.072*power; }
+        if(id==="oceanus-the-world-current"){t[2]+=.048;t[0]+=.035;t[1]+=.03;}
+        if(id==="maela-moontide") { t[1]+=.042;t[2]+=.025; }
+        if(id==="gravespar") t[0]+=.042;
+        if(id.startsWith("amphitrite-")||id.startsWith("oceanus-")) {
+          t[1]+=.053;t[0]+=.035;t[2]+=.028;
+        }
+        if(id==="solvyr-the-sunbreaker")t[1]+=.052;
+        if(id==="winston"||id==="bosun-winston"||id==="kessa-gravewake") {
+          t[0]+=.04;t[2]+=.046;
+        }
+        t=mix(t,[base+.044,.147,l*.85,.26,.91,.33],salute);
+        point=at([side*t[0],t[1],t[2]]);
+        dir=mulv(nrm(rot([side*t[3],t[4],t[5]])),sign);
+      }
+      // Rate-limit the requested path in the moving chest frame, not
+      // the mesh in world space. The wrist and grip stay coincident.
+      const goal={p:qv(qc(U),sub(point,P[3])),d:qv(qc(U),dir)};
+      const prev=w.arc;
+      if(prev&&dt>0) {
+        const range=(c?.strike?2.7:1.65)*H*dt;
+        const shift=sub(goal.p,prev.p);
+        if(len(shift)>range)goal.p=add(prev.p,shift,range/len(shift));
+        const cap=(c?.strike?655:435)*D2R*dt;
+        goal.d=qv(flex(qto(prev.d,goal.d),cap),prev.d);
+        point=add(P[3],rot(goal.p),1);dir=rot(goal.d);
+      }
+      w.arc=goal;
+      let [actual,d]=reachPalm(i,point,dir,bind,pole,id==="bosun-winston"?12:34);
+      w.mounted=true;
+      if(support){
+        const oh=a.oh,j=1-i,b=SIDE[j],o=G.ix[b.h]*16;
+        const bind2=oh.bindData||(oh.bindData={axis:nrm(xv(G.W,o,oh.ga)),off:sub(xp(G.W,o,oh.gp),G.p0[b.h])});
+        // If the forward palm cannot reach, bring the whole pole back
+        // by the missing distance and solve the rear arm again.
+        for(let k=0;k<6;k++){
+          const aim=add(actual,d,support*H);
+          const [got]=reachPalm(j,aim,d,bind2,[.65,-1,-.18],39);
+          const error=sub(got,aim);
+          if(len(error)<.0009*H||k===5)break;
+          [actual,d]=reachPalm(i,add(actual,error,1.04),dir,bind,pole);
+        }
+        a.p4on=true;oh.held=D;
+      }
+    }
+    for(const [i,s] of SIDE.entries()) if(!used[i]){
+      // Bare fists keep the knuckles on the line of the forearm on contact.
+      const g=G.S[i],f=qv(D[s.f],g.fa),q=D[s.h];
+      const neutral=qm(qto(qv(q,g.fa),f),q);
+      if(tools.length===1) {
+        // Guard hand travels on its own side, behind the cutting plane.
+        const center=qv(qc(U),sub(P[s.h],P[3]));
+        const close=sm((.14-center[0]*s.s/H)/.15);
+        const high=sm((center[2]/H-.1)/.14);
+        if(close>0||high>0){
+          const push=Math.max(.16*close,.09*high)*s.s;
+          const goal=add(P[s.h],rot([push,0,-.075*high]),H);
+          const u=nrm(sub(P[s.f],P[s.a])),v=nrm(sub(P[s.h],P[s.f]));
+          const hint=add(add(u,v,-1),rot([s.s*.2,-.46,-.14]),1);
+          const cur=D[s.f],before=P[s.h];
+          BSTRIKE.arm(K,G,i,goal,hint,D[s.sh]);
+          const f0=nrm(sub(P[s.h],P[s.f])),swing=qto(f,f0);
+          D[s.f]=qm(swing,cur);D[s.h]=qm(swing,q);
+        }
+      }
+      // Drive the active knuckles along the line already chosen by the
+      // combat animation. Leave the other elbow free to counterbalance.
+      if(c?.strike && S?.con && !S.kick && (s.s===S.side||S.both)){
+        const mark=S.con[s.s===S.side?0:1];
+        if(mark && T>rel*.45 && T<rel+.12){
+          const target=BSTRIKE.conPoint(a,S,stance,G,mark);
+          const aim=sm((T/rel-.45)/.55)*(1-sm((T-rel)/.12));
+          const dir=nrm(sub(P[s.h],P[s.f]));
+          const hint=add(nrm(sub(P[s.f],P[s.a])),dir,-1);
+          const pole=add(hint,rot([s.s*.32,-.57,-.1]),.5*aim);
+          const before=D[s.f];
+          BSTRIKE.arm(K,G,i,mix(P[s.h],target,aim),pole,D[s.sh]);
+          D[s.f]=qm(qto(dir,nrm(sub(P[s.h],P[s.f]))),before);
+        }
+      }
+      const angle=qang(qm(q,qc(neutral)));
+      const limit=D2R*(30-20*power*drive);
+      const hand=angle>limit?qs(neutral,q,limit/angle):q;
+      const axis=qv(D[s.f],g.fa),adj=qto(f,axis);
+      const twist=qm(qm(adj,neutral),qc(D[s.f]));
+      D[s.f]=qm(flex(twist,1.25),D[s.f]);
+      D[s.h]=qm(qm(hand,qc(neutral)),D[s.f]);
+      const last=a.emptyRoll||(a.emptyRoll=[]);
+      if(last[i]&&dt>0) {
+        const guide=qm(qto(qv(last[i],g.fa),axis),last[i]);
+        const delta=qm(D[s.f],qc(guide));
+        const frame=B.qn(qm(flex(delta,dt*8),guide));
+        D[s.h]=qm(qm(D[s.h],qc(D[s.f])),frame);D[s.f]=frame;
+      }
+      last[i]=B.qn(D[s.f]);
+    }
+    if(prediction)return K;
+    if(connect){
+      // Shoulder girdle tilts with the swing. The planted feet, head and
+      // damage timeline retain their independent animation.
+      const pitch=qa(stance.L,S.track.tilt*connect);
+      D[3]=qm(pitch,D[3]);
+      for(const s of SIDE) for(const b of [s.sh,s.a,s.f,s.h]){
+        P[b]=add(P[3],qv(pitch,sub(P[b],P[3])),1);D[b]=qm(pitch,D[b]);
+      }
+    }
+    B.write(A,G,W,was,K);
+    for(let j=0;j<A.joints.length;j++)mul(a.sk,j*16,W,A.joints[j]*16,A.ibm,j*16);
+  }
+  // Predict the strike with the same grip and elbow limits that are drawn.
+  // Aim the leading edge first and then set the actual step from the opponent
+  // surface, so the feet know about the reach before the swing begins.
+  function planReach(a,S,R,G,K,active,y,low,high,scale){
+    const B=BODY,{add,sub,mix3,len,dot,qv,qc,qm,qa,crs,nrm,clamp,Y}=B;
+    const w0=S.weps[active]?.w;
+    if(!w0||!w0.gp||!a.cast||S.kick||S.def.fist||w0.gone)return;
+    const test=Object.create(a);
+    test.attach=a.attach.map(w=>({...w,arc:null,bindData:null}));
+    test.oh=a.oh&&{...a.oh};test.frameDt=0;test.emptyRoll=[];
+    test.cast={...a.cast,t:S.rel};
+    const state=bindTool(test,K);
+    const w=test.attach[a.attach.indexOf(w0)];
+    if(!state||!w?.bindData)return;
+    const {P,D}=state, j=B.SIDE[active].h;
+    for(const v of P) v[1]-=S.sink||0;
+    const grip=add(P[j],qv(D[j],w.bindData.off),1),dir=qv(D[j],w.bindData.axis);
+    const normal=qv(D[j],qv(qc(G.r0[j]),w.socket.z)),edge=crs(dir,normal);
+    const C=S.weps[active].C, l=w.len*G.H, u=S.def.u||[0,1];
+    const pivot=P[3], base=[G.h0[0]+a.drift[0],a.A.minY,G.h0[1]+a.drift[1]];
+    const end=add(grip,dir,w.W.shieldGrip?0:((C.head>0?1:0)-w.grip)*l);
+    const v=sub(end,pivot);
+    const angle=p=>Math.atan2(p[0],p[2]),wrap=t=>Math.atan2(Math.sin(t),Math.cos(t));
+    const turn=clamp(wrap(R.A-angle(v)),-1.14,1.14);
+    const tilt=clamp(Math.atan2(v[1]-(y-(pivot[1]-base[1])*scale)/scale,Math.hypot(v[0],v[2])),-.42,S.name==="lunge"?.405:.51);
+    const twist=qm(qa(R.L,tilt),qa(Y,turn));
+    const p=add(pivot,qv(twist,sub(grip,pivot)),1);
+    const axes=[dir,edge,normal].map(axis=>qv(twist,axis));
+    let closest=1e9,extent=-1e9;
+    for(const pt of C.pts){
+      const station=C.head>0?pt[0]:1-pt[0];
+      if(station<u[0]||station>u[1])continue;
+      let point=add(p,axes[0],(pt[0]-w.grip)*l);
+      point=add(add(point,axes[1],pt[1]*l),axes[2],pt[2]*l);
+      const delta=sub(point,base),dx=dot(delta,R.F)*scale;
+      const plane=BSTRIKE.skinAt(delta[1]*scale,-dot(delta,R.L)*scale*R.f);
+      if(plane<1e8)closest=Math.min(closest,plane-dx);
+      extent=Math.max(extent,dx);
+    }
+    if(!Number.isFinite(extent)||extent<0)return;
+    if(closest>1e8)closest=(S.run?Math.abs(S.run.px-S.run.exs)-.20:extent)-extent;
+    const advance=clamp(S.adv+(closest+.007)/scale,low,high);
+    S.track={yaw:wrap(angle(qv(D[3],B.Z))+turn),tilt};
+    S.adv=advance;
   }
 
+  // The release and catch share the exact wrist frame with the held spear.
+  // Carry the face around the flight arc, including roll, rather than snapping
+  // to an axis picked from the camera. Keep the returning butt on the open
+  // side of the throwing arm, especially on the far side of the arena.
+  function throwPose(th, a) {
+    const w = th.w, palm = w.at, start = th.origin || palm || th.p;
+    const mix = (v,u,t) => v.map((x,i) => x + (u[i]-x)*t);
+    const smooth = x => { x=Math.min(1,Math.max(0,x)); return x*x*(3-2*x); };
+    const tCatch = th.catchAt && palm ? th.catchAt : 0;
+    const catchUp = tCatch+(1-tCatch)*(.79*smooth((tCatch-.899)/.064)-.23*smooth((tCatch-.7)/.19));
+    const p = mix(th.p, palm || th.p, catchUp);
+    const launch = th.launch || th.d, direction = Math.sign(launch[0] || th.d[0]) || 1;
+    const flat = nrm3([direction,-.02,0]), side = direction * w.side;
+    let d;
+    if (!th.back) {
+      // The combat simulation pins the spear point to its trajectory. Divide
+      // that travel between forward motion and leveling the shaft. Otherwise
+      // the point goes forward while the grip slides back through the palm.
+      const reach = (1-w.grip)*w.len*th.size, aim = nrm3(th.d);
+      const dist = direction*(p[0]-start[0]+reach*(aim[0]-launch[0]));
+      const step = smooth(dist / Math.max(.31*th.size,2.2*reach*(1-Math.abs(launch[0]))));
+      const horizontal = Math.max(.01,Math.min(1,Math.abs(launch[0])+(dist<0?dist/reach:step*(1-Math.abs(launch[0])))));
+      const f = Math.sqrt(1-horizontal*horizontal)/(Math.hypot(launch[1],launch[2]) || 1);
+      d = nrm3([direction*horizontal,launch[1]*f-.02*step,launch[2]*f]);
+      p[0] += reach*(aim[0]-d[0]);
+      th.outward = d;
+      th.farX = p[0];
+    } else {
+      d = nrm3(mix(th.outward || flat,w.dirAt || th.d,catchUp));
+      p[0] += ((th.farX ?? th.back[0])-th.back[0])*(1-catchUp);
+    }
+    const onPlane = (face,axis) => nrm3(crs3(crs3(axis,face),axis));
+    const seed = th.face || (th.face = w.lastFace || w.zAt || crs3(launch,[0,0,1]));
+    const face = onPlane(seed,launch), k = crs3(launch,d), t = 1 + dot3(launch,d);
+    const b = crs3(k,face), q = crs3(k,b);
+    let z = t < 1e-5 ? onPlane(face,d) : nrm3(face.map((x,i)=>x+b[i]+q[i]/t));
+    if (catchUp && w.zAt) {
+      const goal = onPlane(w.zAt,d), right = crs3(d,z);
+      const raw = Math.atan2(dot3(goal,right),dot3(z,goal));
+      const angle = raw + 2*Math.PI*Math.round(((th.turn ?? raw)-raw)/(2*Math.PI));
+      th.turn = angle;
+      const phi = angle*catchUp;
+      z = z.map((x,i)=>x*Math.cos(phi)+right[i]*Math.sin(phi));
+    }
+    if (!a) return [p,d,z];
+    const h = th.size, r = (p[0]-start[0])*direction/h;
+    const near = 1 - smooth((tCatch-.79)/.138);
+    // A launched shaft starts exactly in the opening grip, then runs
+    // outward past the fingertips as the last part of the butt clears.
+    const swing = Math.hypot(launch[0]-direction,launch[1]+.02,launch[2]);
+    const handed = swing>1e-4 ? Math.hypot(launch[0]-th.d[0],launch[1]-th.d[1],launch[2]-th.d[2])/swing : r;
+    const release = th.back ? 1 : smooth(handed/.33);
+    const outer = a.z + side * .31 * h;
+    const lane = th.back ? (th.backZ ?? th.p[2])*(1-catchUp) + (palm || th.p)[2]*catchUp + side*h*.72*catchUp*(1-catchUp) : start[2]+(outer-start[2])*release;
+    const base = th.back ? lane : lane+(p[2]-lane)*smooth((r-.43)/.58);
+    p[2] = base;
+    if (palm && th.back) {
+      // Even when the opponent is close, turn the handle in from the
+      // front. The rear of the shaft should never rake across the fingers.
+      const amount = smooth((tCatch-.48)/.33);
+      const width = Math.max(1.56*h, direction*((th.farX ?? th.back[0])-palm[0]));
+      p[0] += (palm[0]+direction*width*(1-catchUp)-p[0])*amount;
+      p[2] += (palm[2]+side*.52*h*(1-catchUp)-p[2])*amount;
+    }
+    const boneset = bones(a.A), M = modelM(a,new Float32Array(16));
+    let edge = 0;
+    const guard = (node,radius) => {
+      if (!(node >= 0)) return;
+      const v = xp(M,0,wpos(a.world,node));
+      const along = Math.max(-w.grip*w.len,Math.min((1-w.grip)*w.len,((v[0]-p[0])*d[0]+(v[1]-p[1])*d[1])/h/(d[0]*d[0]+d[1]*d[1] || 1)));
+      const x = (v[0]-p[0])/h - along*d[0], y = (v[1]-p[1])/h - along*d[1];
+      const rr = radius*radius - x*x - y*y;
+      if (rr > 0) edge = Math.max(edge,Math.sqrt(rr)+side*((v[2]-p[2])/h-along*d[2]));
+    };
+    const arm = boneset[w.side > 0 ? 'Right' : 'Left'];
+    guard(a.A.hips,.205);
+    guard(arm.up,.16);
+    guard(arm.leg,.15);
+    guard(boneset.spine1,.218);
+    guard(arm.arm,.178);
+    guard(arm.fore,.125);
+    if (!th.back) {
+      guard(arm.hand,.197);
+      if (a.oh) guard(boneset[w.side>0?'Left':'Right'].hand,.152);
+    }
+    p[2] += side * Math.min(.42,edge)*near*h*release;
+    if (!th.back) th.backZ = p[2];
+    return [p,d,z];
+  }
   function place(a, w, M) {
-    if (w.mounted && !w.gone && !w.fall && !a.openHand && a.name !== "ko") {
+    if (w.mounted && !w.fall && !a.openHand && a.name !== "ko") {
       const world = a.world, o = w.bone * 16;
       const dir = v => nrm3(xv(M, 0, xv(world, o, v)));
       const y = dir(w.socket.y), x = nrm3(crs3(y,dir(w.socket.z)));
@@ -8978,11 +9343,10 @@ const H3D = (() => {
         const W = w.W; gpu(W);
         const [P, d, z] = place(a, w, M);
         w.tipAt = [P[0] + d[0] * w.len * a.size * (1 - w.grip), P[1] + d[1] * w.len * a.size * (1 - w.grip), P[2] + d[2] * w.len * a.size * (1 - w.grip)]; w.at = P; w.dirAt = d; w.zAt = z;
-        if (!w.gone) drawWeapon(w, a.size*(shell ? shell.scale : 1), P, d, z);
+        if (!w.gone) { w.lastFace = z; drawWeapon(w, a.size*(shell ? shell.scale : 1), P, d, z); }
       }
     }
-    for (const th of v.thrown || []) { gpu(th.w.W); gl.uniform1f(gl.getUniformLocation(prog, "uFlash"), th.flash || 0); gl.uniform3fv(gl.getUniformLocation(prog, "uTint"), [1, 1, 1]); const d = nrm3(th.d), z = nrm3(crs3(d, [0, 0, 1])); const to = th.catchAt && th.w.at;
-      const p = to ? th.p.map((x,j) => x + th.catchAt * (to[j]-x)) : th.p;
+    for (const th of v.thrown || []) { gpu(th.w.W); gl.uniform1f(gl.getUniformLocation(prog, "uFlash"), th.flash || 0); gl.uniform3fv(gl.getUniformLocation(prog, "uTint"), [1, 1, 1]); const [p,d,z] = throwPose(th, v.actors.find(a => a.attach?.includes(th.w)));
       drawWeapon(th.w, th.size, p, d, z); }
     if (v.el && v.el.length) drawEls(v);
     if (v.hitStates && v.badStatusGL!==gl) for (const a of v.actors) {
@@ -9176,7 +9540,7 @@ const H3D = (() => {
     if (!(cw > 0)) return null; const W = v.canvas.clientWidth, H = v.canvas.clientHeight; return { x: (cx / cw + 1) / 2 * W, y: (1 - cy / cw) / 2 * H }; }
   // 29.6: after a fight the two big drawings (WebGL and its copy) give their memory back; the next fight measures and makes them again
   function releaseArena() { const c = $("a3d"); if (glc) { glc.remove(); glc.width = glc.height = 4; } if (c) { c.style.visibility = ""; c.width = c.height = 4; } }
-  return { ok, releaseArena, _e: { makeActor, pose, bones, mul, xp, xv, place, modelM, stageAt, wepTilt, turnAt }, fist, closeHand, handMesh, gripAxes, setHand, rollFore, reach, legTo, motionHooks: true, points, show, showEnd, showAt, load, live: () => [...LIVE.keys()], view, play, stance, loadWeapon, attach, feet, span, gait, winCut, lift, project, handAt, elReady, step, draw: v => { const c = v.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); c.width = w; c.height = h; glc.width = w; glc.height = h; draw(v, w, h); const g = c.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(glc, 0, 0); } };
+  return { ok, releaseArena, _e: { throwPose, planReach, makeActor, pose, bones, mul, xp, xv, place, modelM, stageAt, wepTilt, turnAt }, fist, closeHand, handMesh, gripAxes, setHand, rollFore, reach, legTo, motionHooks: true, points, show, showEnd, showAt, load, live: () => [...LIVE.keys()], view, play, stance, loadWeapon, attach, feet, span, gait, winCut, lift, project, handAt, elReady, step, draw: v => { const c = v.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); c.width = w; c.height = h; glc.width = w; glc.height = h; draw(v, w, h); const g = c.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(glc, 0, 0); } };
 })();
 
 
@@ -10760,7 +11124,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241700";
+const HERO_PIC_V = "202612241701";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14954,7 +15318,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241700";
+const TYD_BUILD = "202612241701";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -22350,59 +22714,59 @@ const stillK = id => SHOW_EXT[id] ? showFit(STILL_BOX, SHOW_EXT[id]) : 1;
 // rectangle covers idle and Ultimate on a card. The second includes every tap move.
 // [left,top,right,bottom] in thousandths of the 640 x 600 portrait.
 const SHOW_BOUNDS = {
-  "winston": [-30, -157, 976, 998, -30, -235, 1219, 1000],
-  "bruce": [193, 39, 1065, 1018, 184, 39, 1308, 1074],
-  "pailback-percy": [166, 40, 1083, 998, -47, 40, 1347, 1063],
-  "nellie-knots": [174, 25, 913, 1023, 125, -215, 1178, 1025],
-  "flipfin-flo": [271, 86, 902, 1036, 239, 41, 1140, 1068],
-  "pudge-puff": [68, 138, 936, 1016, -2, 104, 1316, 1070],
-  "barnacle-bud": [90, -150, 1031, 969, 43, -251, 1260, 993],
-  "mara-mopwater": [-60, -234, 1252, 995, -164, -234, 1558, 1052],
-  "wobble-wally": [-2, 117, 1113, 1000, -37, -17, 1426, 1061],
-  "skillet-sid": [-3, -105, 1158, 1026, -83, -105, 1232, 1026],
-  "bosun-winston": [178, -168, 1241, 1020, 48, -282, 1423, 1041],
-  "quartermaster-bruce": [190, 38, 924, 1033, 190, 38, 1279, 1064],
-  "mossback-marn": [237, 25, 1164, 1026, 203, -257, 1282, 1064],
-  "serrin-skiff": [200, -11, 1416, 1023, 200, -404, 1416, 1028],
-  "coralie-drift": [228, -20, 1063, 1013, 200, -114, 1306, 1122],
-  "rivet-rocco": [174, -115, 1130, 1024, 157, -115, 1343, 1067],
-  "hester-hull": [136, -100, 923, 1000, 36, -144, 1146, 1000],
-  "vero-kelp": [-429, -546, 1518, 1006, -429, -649, 1559, 1080],
-  "crackle-kip": [263, 40, 1050, 1011, 244, 40, 1239, 1070],
-  "tilda-fuse": [349, 28, 961, 998, 169, -97, 1260, 1005],
-  "captain-winston": [290, -178, 1236, 1013, 112, -354, 1630, 1103],
-  "ironjaw-bruce": [161, -8, 881, 1043, 38, -64, 1224, 1073],
-  "poseidon-warden-of-the-reef": [158, -568, 1463, 1014, 93, -576, 1463, 1014],
-  "dame-nacre": [287, -27, 1119, 1072, 271, -184, 1194, 1104],
-  "halden-spout": [-7, -184, 1200, 1135, -49, -370, 1200, 1135],
-  "sabine-sounding": [-59, -375, 1505, 1033, -119, -375, 1505, 1033],
-  "velra-volt": [130, 27, 882, 1019, 130, -8, 1100, 1019],
-  "raska-frostfin": [72, -457, 1427, 1018, -83, -537, 1527, 1049],
-  "captain-bracknell": [52, -334, 1329, 999, -155, -334, 1329, 1015],
-  "riff-razorbill": [63, -35, 1001, 1019, -42, -397, 1324, 1040],
-  "winston-the-storm-gull": [-8, -102, 1225, 996, -8, -284, 1231, 1028],
-  "bruce-the-trenchbreaker": [175, -37, 1165, 1044, 175, -105, 1419, 1063],
-  "gravespar": [28, -100, 953, 1009, -22, -136, 1213, 1009],
-  "maela-moontide": [72, -80, 958, 1032, -12, -199, 1219, 1032],
-  "vorruk-blackvent": [-103, -254, 1251, 1022, -103, -415, 1278, 1022],
-  "silka-inkveil": [68, 114, 973, 1014, 68, -145, 1157, 1036],
-  "rimeclasp": [168, -6, 1030, 1040, 75, -88, 1164, 1056],
-  "kessa-gravewake": [121, -15, 988, 1074, 121, -226, 1151, 1074],
-  "orival-nightwing": [-124, -259, 1015, 994, -124, -437, 1196, 1002],
-  "vesper-bell": [250, -78, 901, 1006, 88, -78, 1079, 1006],
-  "winston-admiral-of-the-dawn": [70, -33, 1146, 1050, 31, -190, 1537, 1054],
-  "bruce-the-gilded-maw": [186, 27, 1073, 1036, 103, 27, 1350, 1133],
-  "poseidon-king-of-the-seven-seas": [97, -536, 1528, 1053, 62, -646, 1528, 1053],
-  "triton-herald-of-the-deep": [45, -472, 1607, 1054, 12, -623, 1683, 1054],
-  "amphitrite-empress-of-pearls": [289, -122, 1003, 1006, 31, -200, 1149, 1006],
-  "oceanus-the-world-current": [1, -129, 1110, 1029, 1, -313, 1218, 1029],
-  "kraken-the-fleetbreaker": [-55, 32, 1131, 1005, -55, -72, 1388, 1068],
-  "leviathan-the-living-horizon": [168, 61, 1012, 1020, 93, 10, 1281, 1071],
-  "solvyr-the-sunbreaker": [-14, -162, 1014, 1034, -113, -286, 1304, 1034],
-  "avarra-heart-of-the-caldera": [49, -47, 1046, 1011, 49, -197, 1193, 1011],
-  "winston-god-of-the-four-winds": [18, -26, 1191, 1039, -48, -26, 1288, 1065],
-  "bruce-god-of-the-abyss": [155, -27, 1020, 998, 153, -31, 1290, 1064],
-  "poseidon-sovereign-of-the-endless-sea": [137, -510, 1507, 999, -35, -541, 1507, 1113]
+  "winston": [13, -9, 1038, 1004, 13, -125, 1202, 1004],
+  "bruce": [192, -30, 1112, 1051, 184, -30, 1352, 1080],
+  "pailback-percy": [160, 33, 1036, 1004, -53, 32, 1366, 1055],
+  "nellie-knots": [256, 97, 1021, 1029, 256, -121, 1157, 1035],
+  "flipfin-flo": [265, 83, 921, 1042, 233, 35, 1146, 1065],
+  "pudge-puff": [62, 132, 947, 1022, -6, 101, 1369, 1076],
+  "barnacle-bud": [268, 85, 1130, 975, 139, 44, 1289, 1007],
+  "mara-mopwater": [38, 209, 1193, 1001, 36, 181, 1540, 1055],
+  "wobble-wally": [9, 111, 1071, 1006, -41, 0, 1407, 1065],
+  "skillet-sid": [285, 8, 1092, 1032, 239, -106, 1290, 1056],
+  "bosun-winston": [203, -45, 1218, 1026, 199, -63, 1358, 1041],
+  "quartermaster-bruce": [198, 12, 967, 1039, 198, 12, 1326, 1069],
+  "mossback-marn": [226, 115, 1121, 1032, 202, -53, 1193, 1075],
+  "serrin-skiff": [276, -41, 1285, 1029, 276, -291, 1356, 1029],
+  "coralie-drift": [333, 110, 1014, 1019, 286, -2, 1311, 1132],
+  "rivet-rocco": [169, -115, 1114, 1030, 157, -115, 1381, 1074],
+  "hester-hull": [292, -118, 972, 1006, 180, -118, 1243, 1052],
+  "vero-kelp": [123, 9, 1315, 1012, 123, -178, 1370, 1013],
+  "crackle-kip": [257, 34, 1049, 1017, 245, 34, 1250, 1082],
+  "tilda-fuse": [239, 130, 832, 1004, 239, 76, 1243, 1030],
+  "captain-winston": [301, -27, 1164, 1019, 261, -201, 1581, 1082],
+  "ironjaw-bruce": [158, -37, 921, 1048, 58, -70, 1267, 1079],
+  "poseidon-warden-of-the-reef": [165, -230, 1236, 1020, 86, -230, 1304, 1027],
+  "dame-nacre": [281, 125, 1100, 1078, 266, -20, 1138, 1082],
+  "halden-spout": [234, -13, 1032, 1034, 221, -13, 1265, 1067],
+  "sabine-sounding": [105, -175, 1249, 1039, 61, -175, 1323, 1039],
+  "velra-volt": [226, 102, 953, 1025, 226, 56, 1105, 1039],
+  "raska-frostfin": [194, -56, 1048, 1024, 164, -56, 1394, 1088],
+  "captain-bracknell": [172, -17, 1094, 1005, 113, -70, 1230, 1029],
+  "riff-razorbill": [272, -54, 977, 1025, 174, -164, 1299, 1085],
+  "winston-the-storm-gull": [314, -62, 1061, 1002, 251, -118, 1201, 1039],
+  "bruce-the-trenchbreaker": [166, -49, 1157, 1028, 166, -111, 1381, 1068],
+  "gravespar": [273, -93, 972, 1015, 96, -93, 1307, 1056],
+  "maela-moontide": [229, 49, 1141, 1038, 229, -120, 1141, 1038],
+  "vorruk-blackvent": [95, -23, 1062, 1028, 95, -116, 1349, 1081],
+  "silka-inkveil": [176, 118, 960, 1020, 176, -34, 1150, 1046],
+  "rimeclasp": [162, 22, 1009, 1038, 70, -94, 1247, 1054],
+  "kessa-gravewake": [346, 79, 1102, 1080, 181, -131, 1157, 1080],
+  "orival-nightwing": [343, -116, 1156, 1000, 234, -210, 1156, 1008],
+  "vesper-bell": [327, -78, 1050, 1012, 238, -78, 1056, 1016],
+  "winston-admiral-of-the-dawn": [336, 70, 1050, 1009, 265, -55, 1403, 1068],
+  "bruce-the-gilded-maw": [176, -23, 1086, 1042, 107, -23, 1419, 1141],
+  "poseidon-king-of-the-seven-seas": [164, -275, 1345, 1006, 102, -275, 1345, 1006],
+  "triton-herald-of-the-deep": [101, -206, 1296, 1060, 56, -206, 1604, 1088],
+  "amphitrite-empress-of-pearls": [252, -172, 1151, 1012, 200, -172, 1151, 1012],
+  "oceanus-the-world-current": [119, -41, 1324, 1035, 119, -201, 1324, 1035],
+  "kraken-the-fleetbreaker": [-61, 26, 1095, 1011, -61, -78, 1332, 1074],
+  "leviathan-the-living-horizon": [161, 56, 1011, 1026, 87, 28, 1318, 1078],
+  "solvyr-the-sunbreaker": [114, -27, 1006, 1040, 114, -84, 1304, 1068],
+  "avarra-heart-of-the-caldera": [193, 0, 1116, 1017, 193, -66, 1252, 1038],
+  "winston-god-of-the-four-winds": [322, -9, 1110, 1008, 263, -9, 1235, 1023],
+  "bruce-god-of-the-abyss": [157, -40, 1035, 1004, 151, -40, 1300, 1070],
+  "poseidon-sovereign-of-the-endless-sea": [172, -164, 1234, 1005, 64, -164, 1312, 1006]
 };
 function showPads(el) {
   const c = el.closest(".hcard, .as2-card, .vhcard"), W = el.clientWidth, H = el.clientHeight;
@@ -22558,7 +22922,7 @@ hero3D = function (el, id, o) {
     const P = showRecipe(id), same = SHOW_STILL.has(id);
     let t = 0, mv = 0, on = false, f = showLayout(el, id, o.card, c);
     const v = H3D.view(c, f.cam); if (!v) { clip.remove(); el._h3 = null; el._noIdle = true; return; }
-    const a = v.add(A, { yaw: .35 + (P.yaw || 0), shadow: .3, plant: true }); a.previewStrike = true; if (W) H3D.attach(a, W, g);
+    const a = v.add(A, { yaw: .35 + (P.yaw || 0), shadow: .3, plant: true }); a.previewStrike = true; if (W) H3D.attach(a, W, g); else if (HAND_FIST.has(id)) H3D.fist(a);
     me.v = v; me.a = a; me.c = c;
     if (same) H3D.show(a, P, true); else { H3D.step(a, .9); H3D.show(a, P, false); }
     v.fail = () => { el._noIdle = true; hero3DOff(el, true); };
@@ -23764,15 +24128,65 @@ const BMOVE = (() => {
     const A = a.A, G = S.G; S.rel0 = S.rel; if (!(a.attach || []).length) return; const last = S.path[S.path.length - 1], [W] = F.world(A, G, last.q, last.p), pts = [], P = A.pos, sk = new Float32Array(16 * A.joints.length), E = H3D._e; for (let j = 0; j < A.joints.length; j++) E.mul(sk, j * 16, W, A.joints[j] * 16, A.ibm, j * 16);
     for (let v = 0; v < P.length / 3; v += 5) { let x = 0, y = 0, z = 0; for (let k = 0; k < 4; k++) { const w = A.wts[v * 4 + k]; if (!w) continue; const o = A.jidx[v * 4 + k] * 16, b = P[v * 3], c = P[v * 3 + 1], d = P[v * 3 + 2]; x += w * (sk[o] * b + sk[o + 4] * c + sk[o + 8] * d + sk[o + 12]); y += w * (sk[o + 1] * b + sk[o + 5] * c + sk[o + 9] * d + sk[o + 13]); z += w * (sk[o + 2] * b + sk[o + 6] * c + sk[o + 10] * d + sk[o + 14]); } if (y - A.minY < .2 * G.H) { let m = -1, o = 0; for (let k = 0; k < 4; k++) if (A.wts[v * 4 + k] > m) { m = A.wts[v * 4 + k]; o = A.joints[A.jidx[v * 4 + k]]; } pts.push([x, y, z, o]); } }
     { const u = .02 * G.H, seen = new Set(); let n = 0; for (const p of pts) { const k = Math.round(p[0] / u) + "_" + Math.round(p[2] / u) + "_" + p[3]; if (!seen.has(k)) { seen.add(k); pts[n++] = p; } } pts.length = n; }
-    const cam = [-Math.sin(a.yaw), 0, Math.cos(a.yaw)], D = B.fk(last.q, G.off, last.p); for (const w of a.attach) { const s = SIDE[w.side > 0 ? 1 : 0], g = G.S[w.side > 0 ? 1 : 0], hp = add(D.P[s.h], qv(D.D[s.h], g.hd), .5 * g.a3), out = nrm(sub(D.P[s.h], D.P[s.a])), R = KO_DROP.rest(A, G, w, hp, nrm([out[0], 0, out[2]]), pts, cam, last.p);
-      for (let k = 0; k <= 12; k++) { const t = (k / 12 - w.grip) * w.len * G.H; pts.push([R.g[0] + R.d[0] * t, 0, R.g[2] + R.d[2] * t]); } S.w.push({ w, R }); w.put = null; w.fall = null; } }
-  // the weapon goes down with the hand that holds it, turning toward the way it will lie; when the hand reaches the ground it opens and the weapon slips out of it and comes to rest
-  function putAt(a, w, M) { const f = w.fall, E = H3D._e, A = a.A, R = f.R, t = f.t, k = sm((t - f.rel) / f.T), q = qs(f.q, f.q1, sm(t / (f.rel + f.T * .6))), d = qv(q, Y), z = qv(q, Z), o = w.bone * 16, h = w.gp ? E.xp(a.world, o, a.show && w.h ? w.h.gp : w.gp) : B.gp(a.world, w.bone), g = mix3(h, R.g, k), u = 1 / A.scale, up = (1 - w.grip) * w.len * u, dn = w.grip * w.len * u;
-    g[1] = Math.max(g[1], A.minY + Math.max(-d[1] * up, d[1] * dn) + (R.g[1] - A.minY)); const b = (t - f.rel - f.T) / .18; if (b > 0 && b < 1) g[1] += .012 * u * 4 * b * (1 - b); return [E.xp(M, 0, g), nrm(E.xv(M, 0, d)), nrm(E.xv(M, 0, z))]; }
+    S.rel=0;
+    for (const w of a.attach) S.w.push(release(a,S,w,pts));
+  }
+  // Drop from the last solved grip. Use an outward velocity at release,
+  // then gravity until contact. The landing line lies beyond the fallen
+  // body's footprint, on the same side as the arm that held the weapon.
+  function release(a, S, w, pts) {
+    const E=H3D._e, A=a.A, H=S.G.H;
+    const angle=facing(a)*Math.PI/2-a.yaw, u=Math.sin(angle), v=Math.cos(angle);
+    const side=[-v*w.side,0,u*w.side], forward=[u,0,v];
+    const lane=nrm(add(side,forward,A.id==="barnacle-bud"?.7:w.len>.60?1.8:1.15));
+    const M=E.modelM(a,new Float32Array(16)), [,d,z]=E.place(a,w,M);
+    const rev=b=>[Math.cos(a.yaw)*b[0]-Math.sin(a.yaw)*b[2], b[1], Math.sin(a.yaw)*b[0]+Math.cos(a.yaw)*b[2]];
+    const start=w.gp?E.xp(a.world,w.bone*16,w.gp):B.gp(a.world,w.bone);
+    start[0]-=S.drift[0]; start[2]-=S.drift[1];
+    const q=frame(rev(d),rev(z)), W=w.W, L=KO_DROP.lay(W);
+    const span=W.hi-W.lo, f=H*w.len/span, cy=W.lo+span*w.grip;
+    const [cx,cz]=w.ho?w.ho.map(x=>x*span):W.hc||[0,0];
+    const tangent=crs(Y,lane), c=Math.cos(L.t), s=Math.sin(L.t);
+    let best;
+    for (const sign of [1,-1]) {
+      const axis=[c*tangent[0]*sign,s,c*tangent[2]*sign], up=[-s*tangent[0]*sign,c,-s*tangent[2]*sign].map(x=>x*L.s);
+      const face=L.flat===2?up:crs(up,axis);
+      const goal=frame(axis,face), cost=1-Math.abs(q.reduce((n,x,j)=>n+x*goal[j],0));
+      if (!best||cost<best.cost) best={axis,face,goal,cost};
+    }
+    const {axis,face,goal}=best, right=crs(axis,face), rx=dot(right,lane),rz=dot(face,lane);
+    let bottom=0, width=0, edge=dot(start,lane)+.55*H;
+    for(let i=0;i<W.pos.length;i+=3){
+      const x=W.pos[i]-cx,y=W.pos[i+1]-cy,z=W.pos[i+2]-cz;
+      bottom=Math.max(bottom,-(x*right[1]+y*axis[1]+z*face[1])*f);
+      width=Math.max(width,-(x*rx+z*rz)*f);
+    }
+    for(const p of pts) edge=Math.max(edge,dot(p,lane)+width+.094*H);
+    const end=add(start,lane,edge-dot(start,lane));
+    end[1]=A.minY+bottom+.001*H;
+    const g=5.45*H,vy=.18*H,T=(vy+Math.sqrt(vy*vy+2*g*Math.max(0,start[1]-end[1])))/g;
+    return {w,flight:{start,end,q,goal,T,vy,g,cx,cy,cz,f}};
+  }
+  function putAt(a,w,M) {
+    const E=H3D._e, {t,start,end,q,goal,T,vy,g}=w.fall;
+    const k=clamp(t/T,0,1);
+    const turn=qs(q,goal,sm(k)),axis=qv(turn,Y),face=qv(turn,Z);
+    const p=mix3(start,end,k*(1.68-.68*k));
+    const bounce=clamp((t-T)/.115,0,1);
+    p[1]=k<1?start[1]+t*(vy-.5*g*t):end[1]+.009*4*bounce*(1-bounce)/a.A.scale;
+    if(k<1) {
+      // Stop the lowest point of the rotating blade, fluke or shield rim.
+      const {cx,cy,cz,f}=w.fall, v=w.W.pos, x=crs(axis,face)[1];
+      let bottom=0;
+      for(let i=0;i<v.length;i+=3) bottom=Math.min(bottom,x*(v[i]-cx)+axis[1]*(v[i+1]-cy)+face[1]*(v[i+2]-cz));
+      p[1]=Math.max(p[1],a.A.minY-bottom*f);
+    }
+    return [E.xp(M,0,p),nrm(E.xv(M,0,axis)),nrm(E.xv(M,0,face))];
+  }
   const frame = (d, z) => { const x = crs(d, z), m = [x[0], x[1], x[2], 0, d[0], d[1], d[2], 0, z[0], z[1], z[2], 0]; return B.mq(m, 0); };
   function koStep(a, S, dt) {
     S.t = Math.min(S.len, S.t + dt); const A = a.A, n = S.t * FPS, i = Math.min(S.path.length - 2, Math.floor(n)), k = clamp(n - i, 0, 1), p = S.path[i], q = S.path[i + 1]; a.openHand = S.t > S.rel || !(a.attach || []).length;
-    for (const e of S.w) { const w = e.w; if (!w.fall) { w.put = null; const E = H3D._e, m = E.modelM(Object.assign(Object.create(a), { drift: S.drift }), new Float32Array(16)), [, d, z] = E.place(a, w, m), rv = v => { const c = Math.cos(a.yaw), n = Math.sin(a.yaw); return [c * v[0] - n * v[2], v[1], n * v[0] + c * v[2]]; }; w.fall = { t: 0, rel: S.rel, T: .2, q: frame(rv(d), rv(z)), q1: frame(e.R.d, e.R.z), R: e.R }; w.put = putAt; } w.fall.t = S.t; }
+    for(const e of S.w) { const w=e.w; w.fall=e.flight; w.put=putAt; w.fall.t=S.t; }
     return { q: p.q.map((x, j) => qs(x, q.q[j], k)), p: mix3(p.p, q.p, k) }; }
   function done(a) { a.openHand = false; for (const w of a.attach || []) { w.put = w.fall = null; } }
   /* ---------- hit from the front, hit from behind, jump and landing, the winner's gesture ---------- */
@@ -24281,6 +24695,16 @@ const BSTRIKE = (() => {
     for (let n = 0; n < 8; n++) {
       const K = trunk(S, R, G, null, k, k, e, hipAt(a, S, R, G, adv, k.low || 0, 0)); K.P.forEach(p => { p[1] -= S.sink || 0; });
       if (W && gr != null) W.w.grip = gr; S.con = con; arms(a, S, R, G, K, k, k, e, S.rel, 1, null, 1); if (S.kick) kickTo(a, S, R, G, K, k, k, e, 1); S.con = null;
+      // Aim at the same knuckles the viewer sees once the wrist has
+      // straightened, including clawed hands with long fingertips.
+      if(!W && !S.kick && !S.def.elbow){
+        for(const index of S.both?[act,1-act]:[act]){
+          const side=SIDE[index],axis=G.S[index].fa,D=K.D;
+          const correction=qto(qv(D[side.h],axis),qv(D[side.f],axis));
+          const angle=B.qang(correction);
+          if(angle>10*D2R)D[side.h]=qm(qs(I4,correction,1-10*D2R/angle),D[side.h]);
+        }
+      }
       // how far every point that can hit is from the skin
       const tool = S.kick ? kickPts(S, G, K, act) : toolPts(a, S, G, K, act), c0 = [G.h0[0] + a.drift[0], a.A.minY, G.h0[1] + a.drift[1]]; let g = 1e9, my = 0, mz = 0, mx = -1e9; const ln = [];
       for (const p of tool) { const v = sub(p, c0), X1 = dot(v, R.F) * s, y = v[1] * s, z = -dot(v, R.L) * R.f * s; ln.push([X1, y, z]); if (X1 > mx) mx = X1; }
@@ -24297,6 +24721,11 @@ const BSTRIKE = (() => {
     if (keep) { con[0].x = keep[0]; adv = keep[1]; gr = keep[2]; }
     if (S.both) con[1] = Object.assign({}, con[0], { z: -con[0].z });
     S.con = con; S.adv = adv; S.gr = gr; S.live = live; if (W && gr != null) W.w.grip = S.gNow;
+    if (W && !S.def.fist && S.basic && (live||a.previewStrike)) {
+      const contact=trunk(S,R,G,null,k,k,e,hipAt(a,S,R,G,adv,k.low||0,0));
+      contact.o=S.o;
+      E.planReach(a,S,R,G,contact,act,yT,amin,amax,s);
+    }
   }
   // a cast or an Ultimate close to the opponent: how far hand and weapon would go into him; the body stays back by that much, and what is left the arms take
   function closeBy(a, S, R, G) { S.pb = 0; const run = S.run, i = S.i, o = run && run.act[1 - i], gap = run ? (i ? run.px - run.exs : run.exs - run.px) * R.f : 0; if (!o || !o.A || !o.world[15] || gap < .02 || gap > 2.4) return; const H = G.H, s = a.A.scale * a.size, e = [1, 1, 1, 1, 1], act = S.side > 0 ? 0 : 1; let deep = 0; surface(o, R.f, a.x, .5, 1.1);
