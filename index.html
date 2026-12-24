@@ -3494,6 +3494,9 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 .pe2-vh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; } .pe2-vh .t2-h2 { margin: 0; } .pe2-vh select { width: auto; max-width: 60%; min-height: 44px; } #ownbody .pe2-hint { margin-top: 0; }
 .pe2-vi { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 4px; border: 0; border-bottom: 1px solid #2c3f5c; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .pe2-vi:last-child { border-bottom: 0; } .pe2-vi strong { flex: none; font-size: 16px; color: #ffd978; font-variant-numeric: tabular-nums; } .pe2-vi:hover { background: #ffffff0a; }
 .pe2-on { display: inline-block; margin-left: 5px; padding: 1px 8px; border-radius: 99px; background: #0f5b3a; color: #9dffce; font: 700 11.5px/1.5 Inter, sans-serif; vertical-align: 1px; }
+.pe2-vi > svg { flex: none; color: var(--t2-muted); transition: transform .15s; } .pe2-vi[aria-expanded=true] > svg { transform: rotate(180deg); } .pe2-vi strong.none, .pe2-vr strong.none { font-size: 13px; font-weight: 600; color: var(--t2-muted); } .pe2-vi .pe2-own-n small { overflow-wrap: anywhere; }
+.pe2-vd { margin: 0 0 12px; padding: 6px 14px 14px; border-radius: 0 0 12px 12px; background: #0000003d; } .pe2-vs { margin: 8px 0 6px; font-size: 14px; color: var(--t2-muted); } .pe2-vs b { color: #ffd978; } .pe2-vr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #2c3f5c; } .pe2-vr b { display: block; font-size: 14.5px; } .pe2-vr small { color: var(--t2-muted); font-size: 13px; } .pe2-vr strong { flex: none; color: #ffd978; font-variant-numeric: tabular-nums; } .pe2-vd > .t2-btn { margin-top: 12px; min-height: 44px; }
+.pe2-src { display: inline-block; margin-left: 5px; padding: 1px 8px; border-radius: 99px; font: 700 11.5px/1.5 Inter, sans-serif; background: #17406b; color: #a9d8ff; } .pe2-src.bought { background: #5b4310; color: #ffdf8c; }
 
 
 /* UPDATE 29.3: the preview of a hero lies exactly over the card's picture, inside the picture's own box */
@@ -4153,9 +4156,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241650'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241650'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241650'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241700'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241700'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241700'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4170,9 +4173,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241650'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241650'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241650'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241700'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241700'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241700" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241700'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -6103,7 +6106,7 @@ function renderNav() {
 }
 $("navsignin").onclick = () => openLogin(true);
 document.addEventListener("click", e => { if (!e.target.closest(".menu") && !e.target.closest("#navavatar") && !e.target.closest("#navmore") && !e.target.closest("#tmore")) document.querySelectorAll(".menu").forEach(m => m.classList.add("hidden")); });
-async function signOut() { await sb.auth.signOut(); ME = null; renderNav(); startPresence(); toast("Signed out"); goHome(true); }
+async function signOut() { try { await Promise.race([presenceLast(), new Promise(r => setTimeout(r, 900))]); } catch (e) {} await sb.auth.signOut(); ME = null; renderNav(); startPresence(); toast("Signed out"); goHome(true); }
 
 function acctGo(g) { if (g === "store") { if (sb) openStore(true); else toast("Buying vaults isn't available right now", true); } }
 // a vault's website key is fixed when it's first made, but the TikTok display name can change later:
@@ -10757,7 +10760,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241650";
+const HERO_PIC_V = "202612241700";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14295,7 +14298,8 @@ addEventListener("mousedown", () => document.querySelectorAll(".padfocus").forEa
    is a separate, clearly labelled step in the review. */
 function presencePing() { if (ME && sb && document.visibilityState === "visible") sb.rpc("presence_ping").then(() => {}, () => {}); }
 setInterval(presencePing, 30000);
-document.addEventListener("visibilitychange", presencePing);
+const presenceLast = () => ME && sb ? sb.rpc("presence_ping").then(() => {}, () => {}) : Promise.resolve();                     // the last seconds of a visit count too: when the page goes away and when somebody signs out
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") presencePing(); else presenceLast(); });
 let PING_FOR = null;
 setInterval(() => { const id = ME && ME.id; if (id && id !== PING_FOR) { PING_FOR = id; presencePing(); } else if (!id) PING_FOR = null; }, 1500);   // right after signing in
 // an incoming challenge shows as ONE on-screen invitation; its inbox note doesn't also pop a "New message" toast
@@ -14950,7 +14954,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241650";
+const TYD_BUILD = "202612241700";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -16975,7 +16979,7 @@ const ownLog = () => ownFeed("owner_log", { p_limit: 200 }, (d, sec) => sec("Own
 /* The owner's decision (23 December): no long list of openings. One line for each player with how many of each rarity; a click on the name opens what that player pulled, with the rarity.
    owner_openings (hot fix 4) counts everything ever opened. Without it the newest 40 openings are grouped the same way. */
 const OWN_T = ["mythic", "legendary", "epic", "rare", "uncommon", "common"], ownTier = t => '<span class="ar2-r r-' + esc(t) + '">' + esc(TIER_LABEL[t] || t || "?") + "</span>";
-const ownPull = p => '<div class="pe2-ev pe2-pull"><div><b>' + esc(p.item) + "</b><small>" + ownTier(p.tier) + "</small></div><span>" + ownWhen(p.at) + "</span></div>";
+const ownPull = p => '<div class="pe2-ev pe2-pull"><div><b>' + esc(p.item) + "</b><small>" + ownTier(p.tier) + (p.src ? ' <i class="pe2-src ' + p.src + '">' + (p.src === "free" ? "Free" : "Bought") + "</i>" : "") + "</small></div><span>" + ownWhen(p.at) + "</span></div>";
 async function ownPulls(box, id, have) {                       // everything one player pulled, newest first; a rarity can be picked
   box.innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; let rows = have || []; if (id) try { const { data } = await sb.rpc("owner_openings", { p_user: id }); if (data && data.ok) rows = data.pulls; } catch (e) {}
   if (!box.isConnected) return; const c = {}; rows.forEach(r => c[r.tier] = (c[r.tier] || 0) + 1); let pick = "";
@@ -16990,26 +16994,42 @@ async function ownOpenings(box, recent) {
   if (!who.length) { box.innerHTML = '<p class="pe2-empty">Nothing yet.</p>'; return; }
   box.innerHTML = '<div class="pe2-s pe2-osr"><input class="t2-in" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player in the openings"></div><div class="pe2-ows"></div>'; const L = box.lastChild, q = box.querySelector("input"); let n = 30;
   const draw = () => { const f = q.value.trim().toLowerCase(), W = who.filter(w => !f || String(w.username || "?").toLowerCase().includes(f)); L.innerHTML = W.length ? "" : '<p class="pe2-empty">Nobody with that name.</p>';
-    for (const w of W.slice(0, n)) { const d = document.createElement("div"); d.className = "pe2-ow"; d.innerHTML = '<button type="button" aria-expanded="false"><span class="pe2-own-n"><b>' + esc(w.username || "?") + "</b><small>" + fmt(+w.n) + (+w.n === 1 ? " opening" : " openings") + " \u00b7 last " + ownWhen(w.at) + '</small></span><span class="pe2-own-t">' + OWN_T.filter(t => w.tiers[t]).map(t => '<i class="ar2-r r-' + t + '">' + TIER_LABEL[t] + " " + fmt(+w.tiers[t]) + "</i>").join("") + "</span>" + T2.ic("ChevronDown", 18) + '</button><div class="pe2-own-b" hidden></div>';
+    for (const w of W.slice(0, n)) { const d = document.createElement("div"); d.className = "pe2-ow"; d.innerHTML = '<button type="button" aria-expanded="false"><span class="pe2-own-n"><b>' + esc(w.username || "?") + "</b><small>" + fmt(+w.n) + (+w.n === 1 ? " opening" : " openings") + (w.free != null ? " (" + ownSrc(+w.n, +w.free, +w.bought) + ")" : "") + " \u00b7 last " + ownWhen(w.at) + '</small></span><span class="pe2-own-t">' + OWN_T.filter(t => w.tiers[t]).map(t => '<i class="ar2-r r-' + t + '">' + TIER_LABEL[t] + " " + fmt(+w.tiers[t]) + "</i>").join("") + "</span>" + T2.ic("ChevronDown", 18) + '</button><div class="pe2-own-b" hidden></div>';
       const b = d.firstChild, p = d.lastChild; b.onclick = () => { const on = p.hidden; p.hidden = !on; b.setAttribute("aria-expanded", String(on)); if (on && !p.dataset.in) { p.dataset.in = 1; ownPulls(p, w.id, w.rows); } }; L.appendChild(d); }
     if (W.length > n) { const m = document.createElement("button"); m.type = "button"; m.className = "t2-btn pe2-more"; m.textContent = "Show more (" + fmt(W.length - n) + " left)"; m.onclick = () => { n += 30; draw(); }; L.appendChild(m); } };
   q.oninput = () => { n = 30; draw(); }; draw();
 }
 /* Ty, 23 December: who was on the site today and for how long (owner_visits, hot fix 7). Time counts while the site is open and visible; the days are New York days. */
+/* where opened vaults came from: free (timer, gifts, rewards) or bought (with their bonus vaults). Recorded since hot fix 7; older ones only when it is certain */
+const ownSrc = (n, f, b) => { if (f == null) return ""; const o = n - f - b; return [f ? fmt(+f) + " free" : "", b ? fmt(+b) + " bought" : "", o > 0 ? fmt(o) + " older, not known" : ""].filter(Boolean).join(", "); };
 const ownDur = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return s < 60 ? "under 1 min" : h ? h + " h " + (m % 60) + " min" : m + " min"; };
 const ownClock = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 let OWN_VDAY = "";
 async function ownVisits(quiet) {
   const box = $("ownbody"); if (!quiet) box.innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; const { data, error } = await sb.rpc("owner_visits", { p_day: OWN_VDAY || null }); if (OWN.tab !== "visits" || !box.isConnected) return;
   if (error || !data || !data.ok) { if (quiet) return; box.innerHTML = '<p class="pe2-empty">' + (error && /owner_visits|schema cache|PGRST202/.test(error.message + error.code) ? "Run hot fix 7 in Supabase first, then this list starts." : ownErr(error, data)) + '</p><button type="button" class="t2-btn">Try again</button>'; box.lastChild.onclick = () => ownVisits(); return; }
-  const day = d => new Date(d + "T12:00:00"), days = Array.from({ length: 7 }, (_, i) => { const d = day(data.today); d.setDate(d.getDate() - i); return [d.toISOString().slice(0, 10), i ? i === 1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }) : "Today"]; });
-  const P = data.players, on = P.filter(p => p.online).length, was = $("ownvq") ? $("ownvq").value : "", foc = document.activeElement && document.activeElement.id === "ownvq";
-  box.innerHTML = '<section class="t2-panel"><div class="pe2-vh"><h2 class="t2-h2">On the site</h2><select class="t2-in" id="ownvd" aria-label="Day">' + days.map(d => '<option value="' + d[0] + '"' + (d[0] === data.day ? " selected" : "") + ">" + d[1] + "</option>").join("") + '</select></div><p class="pe2-hint"><b>' + fmt(P.length) + "</b> player" + (P.length === 1 ? "" : "s") + (data.day === data.today ? " \u00b7 <b>" + fmt(on) + "</b> here right now" : "") + ". Signed-in players only.</p>" +
-    '<div class="pe2-s pe2-osr"><input class="t2-in" id="ownvq" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player in this list"></div><div class="pe2-ows"></div></section>';
-  const L = box.querySelector(".pe2-ows"), q = $("ownvq"), draw = () => { const f = q.value.trim().toLowerCase(), W = P.filter(p => p.username.toLowerCase().includes(f));
-    L.innerHTML = W.length ? W.map(p => '<button type="button" class="pe2-vi" data-id="' + esc(p.id) + '"><span class="pe2-own-n"><b>' + esc(p.username) + (p.online ? ' <i class="pe2-on">online</i>' : "") + "</b><small>" + ownClock(p.first) + " to " + (p.online ? "now" : ownClock(p.last)) + " \u00b7 " + fmt(+p.visits) + (+p.visits === 1 ? " visit" : " visits") + "</small></span><strong>" + ownDur(+p.secs || 0) + "</strong></button>").join("") : '<p class="pe2-empty">' + (P.length ? "Nobody with that name." : data.day === data.today ? "Nobody yet today." : "Nobody that day, or it was before counting started.") + "</p>";
-    L.querySelectorAll(".pe2-vi").forEach(b => b.onclick = () => { const p = P.find(x => x.id === b.dataset.id); OWN.tab = "players"; history.replaceState({}, "", "?owner=1"); ownRender(); ownPick(p); }); };
-  q.value = was; q.oninput = draw; draw(); if (foc) q.focus({ preventScroll: true }); $("ownvd").onchange = e => { OWN_VDAY = e.target.value === data.today ? "" : e.target.value; ownVisits(); };
+  const day = d => new Date(d + "T12:00:00"), name = (d, i) => i === 0 ? "Today" : i === 1 ? "Yesterday" : day(d).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }), back = d => Math.round((day(data.today) - day(d)) / 864e5);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = day(data.today); d.setDate(d.getDate() - i); const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); return [k, name(k, i)]; });
+  const P = data.players, on = P.filter(p => p.online).length, num = (n, w) => fmt(+n) + " " + w + (+n === 1 ? "" : "s");
+  const did = p => [p.visits ? num(p.visits, "visit") : "", +p.vaults ? "opened " + num(p.vaults, "vault") + (p.free != null ? " (" + ownSrc(+p.vaults, +p.free, +p.bought) + ")" : "") : "", +p.fights ? num(p.fights, "fight") : ""].filter(Boolean).join(" \u00b7 "), time = p => p.secs == null ? '<strong class="none">not timed</strong>' : "<strong>" + ownDur(+p.secs) + "</strong>", span = p => p.first ? ownClock(p.first) + " to " + (p.online ? "now" : ownClock(p.last)) : "";
+  const head = "<b>" + fmt(P.length) + "</b> player" + (P.length === 1 ? "" : "s") + (data.day === data.today ? " \u00b7 <b>" + fmt(on) + "</b> here right now" : "") + ". They stay on the list after signing out.";
+  if (quiet && $("ownvl")) { if ($("ownvl")._open || $("ownvq").value.trim()) return; } else box.innerHTML = '<section class="t2-panel"><div class="pe2-vh"><h2 class="t2-h2">On the site</h2><select class="t2-in" id="ownvd" aria-label="Day"></select></div><div class="pe2-s pe2-osr"><input class="t2-in" id="ownvq" type="search" placeholder="Search any player\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Search any player"></div><p class="pe2-hint" id="ownvh"></p><div id="ownvl"></div></section>';
+  $("ownvd").innerHTML = days.map(d => '<option value="' + d[0] + '"' + (d[0] === data.day ? " selected" : "") + ">" + d[1] + "</option>").join(""); $("ownvh").innerHTML = head;
+  const L = $("ownvl"), q = $("ownvq"); L._open = 0; let my = 0, qt = 0;
+  const line = (p, list) => { const d = document.createElement("div"); d.innerHTML = '<button type="button" class="pe2-vi" aria-expanded="false"><span class="pe2-own-n"><b>' + esc(p.username) + (p.online ? ' <i class="pe2-on">online</i>' : "") + "</b><small>" + (list ? [span(p), did(p)].filter(Boolean).join(" \u00b7 ") : "Not on the site " + (data.day === data.today ? "today" : "that day") + ". Tap to see other days") + "</small></span>" + (list ? time(p) : "") + T2.ic("ChevronDown", 18) + '</button><div class="pe2-vd" hidden></div>';
+    const b = d.firstChild, D = d.lastChild; b.onclick = () => { D.hidden = !D.hidden; b.setAttribute("aria-expanded", String(!D.hidden)); L._open += D.hidden ? -1 : 1; if (!D.hidden && !D._in) one(p, D); }; return d; };
+  async function one(p, D) {                                              // every day of one player (the last 60)
+    D.innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; const { data: r, error: e } = await sb.rpc("owner_visits", { p_day: null, p_user: p.id }); if (!D.isConnected) return; if (e || !r || !r.ok) { D.innerHTML = '<p class="pe2-empty">' + ownErr(e, r) + "</p>"; return; } D._in = 1;
+    const T = r.days.filter(x => x.secs != null), sum = n => T.filter(x => back(x.day) < n).reduce((a, x) => a + +x.secs, 0);
+    D.innerHTML = (r.days.length ? '<p class="pe2-vs">Last 7 days <b>' + ownDur(sum(7)) + "</b> \u00b7 Last 60 days <b>" + ownDur(sum(61)) + "</b></p>" + r.days.map(x => '<div class="pe2-vr"><span><b>' + name(x.day, back(x.day)) + "</b><small>" + [span(x), did(x)].filter(Boolean).join(" \u00b7 ") + "</small></span>" + time(x) + "</div>").join("") : '<p class="pe2-empty">Not seen in the last 60 days.</p>') + '<button type="button" class="t2-btn">Open this player</button>';
+    D.lastChild.onclick = () => { OWN.tab = "players"; history.replaceState({}, "", "?owner=1"); ownRender(); ownPick(p); };
+  }
+  function draw() {
+    const t = q.value.trim(), f = t.toLowerCase(), W = P.filter(p => p.username.toLowerCase().includes(f)), n = ++my; clearTimeout(qt); L._open = 0; L.innerHTML = ""; W.forEach(p => L.appendChild(line(p, true))); const say = m => { const e = document.createElement("p"); e.className = "pe2-empty"; e.textContent = m; L.appendChild(e); return e; };
+    if (!t) { if (!W.length) say(data.day === data.today ? "Nobody yet today." : "Nobody that day."); return; }
+    const w = say("Looking for more players\u2026"); qt = setTimeout(async () => { const { data: r } = await sb.rpc("owner_find", { p_q: t }).then(x => x, () => ({})); if (n !== my || !L.isConnected) return; const M = ((r && r.players) || []).filter(p => !P.some(x => x.id === p.id)); w.remove(); M.forEach(p => L.appendChild(line({ id: p.id, username: p.username }, false))); if (!W.length && !M.length) say("Nobody with that name."); }, 220);
+  }
+  q.oninput = draw; draw(); $("ownvd").onchange = e => { OWN_VDAY = e.target.value === data.today ? "" : e.target.value; ownVisits(); };
 }
 setInterval(() => { const b = $("ownbody"); if (!document.hidden && b && b.offsetWidth && OWN.tab === "visits" && !OWN_VDAY && $("ownvd") && document.activeElement !== $("ownvd")) ownVisits(true); }, 30000);
 const ownActivity = () => ownFeed("owner_activity", undefined, (data, sec) => {
