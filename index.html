@@ -4493,9 +4493,9 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612242330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612242330'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612242330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612242330'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612242330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612242330'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612250005'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612250005'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612250005'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4510,9 +4510,9 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612242330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612242330'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612242330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612242330'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612242330" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612242330'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612250005'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612250005'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612250005" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612250005'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -9572,8 +9572,9 @@ const H3D = (() => {
         if(s>0) oval(p,s,s,s,0xffc65d,0xfff6bf);
       }
     }
-    return function(v,a,f,other) {
-      if(!gpu || gpu.gl!==gl) gpu=setup();
+    const ready = () => { if(!gpu || gpu.gl!==gl) gpu=setup(); };
+    return Object.assign(function(v,a,f,other) {
+      ready();
       used=0;opacity=f.alpha*(f.minor?.81:1);
       if(f.fall)opacity*=1-.47*sin(Math.PI*f.fall);
       const kind=f.kind,t=f.t,p=f.p;
@@ -9599,7 +9600,7 @@ const H3D = (() => {
         gl.disableVertexAttribArray(g.pos);gl.disableVertexAttribArray(g.col);
         gl.depthMask(true); gl.useProgram(prog);
       }
-    };
+    }, {ready});
   })();
 
   // The two valves share a hinge at the feet. Everything here is in hero heights.
@@ -9617,6 +9618,8 @@ const H3D = (() => {
   // One static mesh per WebGL context. The ridges, scalloped lip, pearls and
   // emitted spray all have real depth. Both lids and the spray take a single draw.
   let shellGPU;
+  // 5.8.2: the two effect programs are made during the countdown, not in the picture of the first hit that needs them
+  const warmFx = () => [() => gl && drawAffliction.ready(), () => gl && shellResources()];
   function shellResources() {
     if (shellGPU && shellGPU.gl === gl) return shellGPU;
     const S = shellGPU = { gl, ready: false };
@@ -10139,7 +10142,7 @@ const H3D = (() => {
   function releaseArena() { const c = $("a3d"); if (glc) { glc.remove(); glc.width = glc.height = 4; } if (c) { c.style.visibility = ""; c.width = c.height = 4; } }
   // 5.8.0: the avatar viewer (p9_avatar3d.js) uses this reader and this one drawing context instead of a second one (iPhones only allow a few)
   const share = { parse, parseStatic, sample, trs, mul, persp, lookAt, gl: () => (init() ? gl : null), canvas: () => glc, direct: DIRECT, idle: () => !views.size, shown: () => !!(glc && glc.parentNode) };
-  return { ok, share, releaseArena, _e: { handleCenter, throwPose, planReach, makeActor, pose, bones, mul, xp, xv, place, modelM, stageAt, wepTilt, turnAt }, fist, closeHand, handMesh, gripAxes, setHand, rollFore, reach, legTo, motionHooks: true, points, show, showEnd, showAt, load, live: () => [...LIVE.keys()], view, play, stance, loadWeapon, attach, feet, span, gait, winCut, lift, project, handAt, elReady, step, draw: v => { const c = v.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); c.width = w; c.height = h; glc.width = w; glc.height = h; draw(v, w, h); const g = c.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(glc, 0, 0); } };
+  return { ok, share, releaseArena, warmFx, _e: { handleCenter, throwPose, planReach, makeActor, pose, bones, mul, xp, xv, place, modelM, stageAt, wepTilt, turnAt }, fist, closeHand, handMesh, gripAxes, setHand, rollFore, reach, legTo, motionHooks: true, points, show, showEnd, showAt, load, live: () => [...LIVE.keys()], view, play, stance, loadWeapon, attach, feet, span, gait, winCut, lift, project, handAt, elReady, step, draw: v => { const c = v.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); c.width = w; c.height = h; glc.width = w; glc.height = h; draw(v, w, h); const g = c.getContext("2d"); g.clearRect(0, 0, w, h); g.drawImage(glc, 0, 0); } };
 })();
 
 
@@ -11723,7 +11726,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612242330";
+const HERO_PIC_V = "202612250005";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -12234,7 +12237,7 @@ setTimeout(() => {                                             // only for someo
    the computer's moves, who wins, the XP) and this file shows it. Stop sending and the fight simply waits. */
 // heroes whose victory clip falls over, rolls on the floor or loops a short twitch: they stand in their normal pose when they win (checked frame by frame for all 53)
 const WIN_STAND = ["hester-hull", "quartermaster-bruce", "gravespar", "winston-god-of-the-four-winds", "vesper-bell", "velra-volt"];
-const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 15 / 1.15, F_COST = 15, F_EL = 30, F_UCOST = 48, F_STM = 115.5, F_RULT = 2 * F_ARENA, F_RBACK = F_RULT, F_CAST = .28, F_ELV = 7;   // 28.7: stamina 105 -> 115.5 (+10%), Attack 15, Element 30, Ultimate 48; Ultimate recharges 15% faster and reaches both walls, including after a crossover   // same numbers as the server
+const F_ARENA = 3.2, F_MIN = 0.8, F_ULT = 15 / 1.15 - 1, F_COST = 15, F_EL = 30, F_UCOST = 0, F_STM = 115.5, F_RULT = 2 * F_ARENA, F_RBACK = F_RULT, F_CAST = .28, F_ELV = 7;   // 28.7: stamina 105 -> 115.5 (+10%), Attack 15, Element 30; 5.8.2: Ultimate costs no stamina, recharges in 12 s (was 13) and reaches both walls, including after a crossover   // same numbers as the server
 const fWalk = st => st.walk ? +st.walk : 2.1 * Math.min(1.5, Math.max(0.8, st.spd / 12));   // the server sends each hero's walking speed
 const KEY_DEF = { left: "KeyA", right: "KeyD", jump: "Space", attack: "KeyE", element: "KeyR", defend: "KeyQ", ultimate: "KeyF" };
 const KEY_ACTS = [["left", "Move left"], ["right", "Move right"], ["jump", "Jump"], ["attack", "Attack"], ["element", "Element"], ["ultimate", "Ultimate"], ["defend", "Defend (hold)"]];
@@ -12380,7 +12383,8 @@ function fightLogic(run, full) {                                                
     // Update 28: the shield is press-and-hold with a meter (the server runs the same rule). Holding drains it (up to F_SHIELD minus the tap),
     // a tap costs F_SH_TAP, letting go lowers it at once, an empty meter lowers it (let go to raise it again), and it refills in F_SH_FULL.
     fightFacing(run, axis, locked);                                                          // 29.1: which way you face (p1_combat.js)
-    const want = (old ? !!run.wantL : fightWantBlock()) && run.jt <= 0 && !locked && !menu && (run.blk || !run.q.some(q => q !== "jump")), tnow = sim / 1000; if (sub === NS - 1) { run.axL = axis; run.wantL = fightWantBlock(); }
+    if (run.shHold && (run.cd <= 0 || !fightWantBlock())) run.shHold = false;   // 5.8.2: a move pressed behind the shield plays first, then the held shield comes back
+    const want = (old ? !!run.wantL : fightWantBlock()) && !run.shHold && run.jt <= 0 && !locked && !menu && (run.blk || !run.q.some(q => q !== "jump")), tnow = sim / 1000; if (sub === NS - 1) { run.axL = axis; run.wantL = fightWantBlock(); }
     if (!want) run.brel = false;
     if (run.sm == null) run.sm = F_SHIELD;
     let blk = run.blk;
@@ -12413,7 +12417,8 @@ function fightLogic(run, full) {                                                
       if (moving && (a0.name === "idle" || a0.name === "rest")) H3D.play(a0, "walk", { loop: true, speed: ws }); else if (!moving && a0.name === "walk") H3D.play(a0, "idle", { loop: true, blend: 0.22 });
       if (moving && a0.name === "walk") a0.speed = ws; }
     if (run.jt > 0 && sim > (run.jAt || 0)) { run.jt -= dt; if (run.jt < 1e-4) run.jt = 0; run.jy = run.jt > 0 ? jumpY(1 - run.jt / 0.5) : 0; if (run.jt <= 0) { run.land = sim; if (a0 && run.v && a0.name === "jump" && !run.jbuf) H3D.play(a0, moving && hasWalk ? "walk" : "idle", { loop: true, blend: .15 }); } }      // 29.2: feet on the ground = standing or walking, not still in the air
-    if (run.jbuf && run.jt <= 0 && run.jcd <= 0) { run.jbuf = false; if (!run.blk && !locked) fightAct("jump"); }   // a jump pressed just before landing still happens
+    if (run.jbuf && run.jt <= 0 && run.jcd <= 0 && !locked) { run.jbuf = false; fightAct("jump"); }   // a jump pressed just before landing still happens
+    if (run.buf && sub === NS - 1) { const b = run.buf; if (sim > b.until || run.auto) run.buf = null; else if (!locked && (b.k === "jump" ? run.jt <= 0 && run.jcd <= 0 : run.cd <= 0)) { run.buf = null; fightAct(b.k); } }   // 5.8.2: a press while you can't move yet happens the moment you can
     if (sim > (run.jAt || 0)) run.jcd = Math.max(0, run.jcd - dt); if (sim > (run.cdAt || 0)) run.cd = Math.max(0, run.cd - dt); if (run.cd < 1e-4) run.cd = 0; if (run.jcd < 1e-4) run.jcd = 0;   // (28.2: a 0.3 s cooldown is 0.3 s at 30 fps too) run.left = Math.max(0, run.left - dt);
     run.ul[0] = Math.max(0, run.ul[0] - dt); run.ul[1] = Math.max(0, run.ul[1] - dt);
     if (!blk) run.stm[0] = Math.min(F_STM, run.stm[0] + (+run.me.stats.regen || F_REGEN) * dt);
@@ -12444,7 +12449,7 @@ function fightFrame(run, now) {
   const tn2 = performance.now() / 1000;
   if (run.ex !== run.exL) { if (run.exT != null) run.exV = Math.min(3.4, Math.abs(run.ex - run.exL) / Math.max(0.05, tn2 - run.exT)); run.exL = run.ex; run.exT = tn2; }
   else if (run.exT != null && tn2 - run.exT > 0.4) run.exV = 0;
-  const de = run.ex - run.exs, ade = Math.abs(de), esp = ade > 0.6 ? 9 : Math.min(3.4, Math.max((run.exV || 0) * 1.05, ade * 9, 0.4));   /* 29.1: it trailed up to 0.4 behind its real place: a weapon could touch the picture and still be TOO FAR */
+  const de = run.ex - run.exs, ade = Math.abs(de), esp = ade > (run.pvp ? 0.6 : 1.05) ? 9 : Math.min(run.pvp ? 3.4 : 4.6, Math.max((run.exV || 0) * 1.05, ade * 9, 0.4));   /* 5.8.2: the faster computer covers 0.6 between two answers, so it was dashed forward at every one */   /* 29.1: it trailed up to 0.4 behind its real place: a weapon could touch the picture and still be TOO FAR */
   const estep = Math.sign(de) * Math.min(ade, esp * dt); run.exs += estep;
   if (dt > 0 && Math.abs(estep) / dt > 0.15) { run.exMv = tn2; run.exDir = Math.sign(estep); }
   if (dt > 0) run.exSp = (run.exSp || 0) + (Math.abs(estep) / dt - (run.exSp || 0)) * Math.min(1, dt * 12);   // the opponent's real ground speed (smoothed)
@@ -12610,8 +12615,8 @@ function fightPrints(run, x0, x1, pct) {
 }
 const F_SHIELD = 2.5, F_SH_TAP = 0.25, F_SH_MIN = 0.3, F_SH_FULL = 5.5, F_SH_DELAY = 0.4;   // 5.8.1: the initial tap leaves 2.25 s of continuous guard.
 // Update 24: heroes are drawn 6% bigger (only the picture: reach and hits are measured by the server exactly as before)
-const F_TIME = 60, F_FAR = 1.5;   // seconds of a round (29.6, Ty; the same number is T_MAX in the rules fight_tick and pvp_tick)
-const F_SIZE = 1.06, F_JUMP_COST = 10, F_JUMP_GAP = 0.85;   // Update 28: a jump costs 10 (was 12)   // a jump costs 12 stamina and needs 0.85 s before the next one (the server: public.jump_cost(), public.jump_gap())
+const F_TIME = 60, F_FAR = 1.5, F_UFAR = 1.1;   // seconds of a round (29.6, Ty; the same number is T_MAX in the rules fight_tick and pvp_tick)
+const F_SIZE = 1.06, F_JUMP_COST = 10, F_JUMP_GAP = 0.6;   // Update 28: a jump costs 10 (was 12)   // a jump costs 12 stamina and needs 0.6 s before the next one (5.8.2; it was 0.85) (the server: public.jump_cost(), public.jump_gap())
 const F_JUMPH = 0.55, F_HEAD = F_SIZE + F_JUMPH + 0.06;   // every hero is 1 unit tall; jump height; headroom kept clear above a jumping hero
 // the jump: a quick take-off, a short hang at the top, a slightly faster fall (same 0.5 s and height the server expects)
 function jumpY(p) { p = Math.max(0, Math.min(1, p)); const up = 0.54; return F_JUMPH * (p < up ? 1 - Math.pow(1 - p / up, 2) : 1 - Math.pow((p - up) / (1 - up), 2)); }                                   // seconds a shield lasts (Update 23: was 2). The server uses public.shield_secs()
@@ -12628,27 +12633,28 @@ async function soloTick581(run, body) {
   return sb.rpc("fight_tick", body);
 }
 function fightPump(run) {
-  if (run.inflight) return;
+  // 5.8.2: against the computer a move no longer waits for the answer to the message before it (up to a whole round trip): one move may leave next to it
+  const solo = !run.pvp && !run.practice, two = !!run.inflight; if (two && (!solo || run.fly2 || !run.q.length)) return;
   const now = performance.now(); let act = run.q.length ? run.q[0] : null;
   // between two players: the first attack may have waited for a message on its way, the next one goes out at once and arrived too early, so the server dropped it (about one in five of quick attacks). They leave with the same pause as they were pressed.
   if (act && act !== "jump" && run.pvp && now < (run.pvp.next || 0)) act = null;
-  if (!act && !run.dirty && now - run.sent < (run.pvp && !run.live ? 330 : 170)) return;
+  if (!act && !run.dirty && now - run.sent < (run.pvp ? run.live ? 170 : 330 : 135)) return;
   if (act) run.q.shift();
   if (act && act !== "jump" && run.pvp) run.pvp.next = now + 30 + 1000 * (act === "element" ? .55 : act === "ultimate" ? .9 : Math.max(.3, +run.me.stats.rec || .3));
-  run.inflight = true; run.dirty = false; run.sent = now;
+  if (two) run.fly2 = true; else run.inflight = true; const landed = () => { if (two) run.fly2 = false; else run.inflight = false; }; run.dirty = false; run.sent = now;
   const say = run.pvp ? run.pvp.say : null; if (run.pvp) run.pvp.say = null;
   const sx = +run.px.toFixed(3);                                // Update 28.4: where we were when this message left (the reply is checked against this, not where we are now)
   const call = run.pvp ? sb.rpc("pvp_tick", { p_id: run.id, p_x: +run.px.toFixed(3), p_act: run.live ? act : null, p_block: run.live && run.blk, p_seq: run.pvp.seq, p_say: say, p_face: run.face[0] })
                        : soloTick581(run, { p_id: run.id, p_x: +run.px.toFixed(3), p_act: act, p_block: run.blk, p_face: run.face[0] });
   call.then(async ({ data, error }) => {
-    run.inflight = false; if (run.stop || ARENA !== run) return;
+    landed(); if (run.stop || ARENA !== run || (solo && run.over)) return;
     if (error || !data || !data.ok) {
       if (data && data.over) { if (run.lost) return; if (run.errs && !run.pvp) { run.lost = true; run.live = false; if (await re2Lost(run)) return; } if (run.stop || ARENA !== run) return; run.over = true; toast(data.reason || "That fight is over", true); closeArena(); return; }
       if (++run.errs === 6) { toast(error ? nice(error) : (data && data.reason) || "Lost the connection to the fight. Trying again...", true); }
       if (act) run.q.unshift(act); run.sent = performance.now() + 400; return;
     }
     run.errs = 0; data.__sx = sx; fightApply(run, data);
-  }, () => { run.inflight = false; run.errs++; run.sent = performance.now() + 400; });
+  }, () => { landed(); run.errs++; if (solo && act) run.q.unshift(act); run.sent = performance.now() + 400; });
 }
 function shieldPaint(run, tnow) {
   const A = $("arena"), sm = run.sm == null ? F_SHIELD : run.sm, left = run.blk ? sm : 0,
@@ -12664,6 +12670,8 @@ function shieldPaint(run, tnow) {
   const f0 = $("fit0"); if (f0) f0.classList.toggle("guard-low", !!run.blk && left < 0.5);
 }
 function fightApply(run, d) {
+  if (!run.pvp && !run.practice && d.left != null && !d.done) {                              // 5.8.2: two answers can cross on the way: the older one only brings its hits
+    if (run.leftS != null && +d.left > run.leftS + .001) { for (const e of d.events || []) fightEvent(run, e); return; } run.leftS = +d.left; }
   if (d.sm != null && run.sm != null && Math.abs(run.sm - +d.sm) > 0.35) run.sm = +d.sm;          // Update 28: the server's shield meter wins a real disagreement
   if (run.pvp) {
     if (d.seq != null) run.pvp.seq = d.seq;
@@ -12733,26 +12741,30 @@ function fightLanded(run, e) {
 function fightAct(kind) {                                                                      // 29.3: a cooldown or a jump starts when you press; steps of the picture that stand for the time before it don't use it up
   const run = ARENA, c = run && run.cd, j = run && run.jcd, x = fightDo(kind); if (run) { const n = performance.now() - (run._off || 0) * 1000; if (run.cd > c) run.cdAt = n - .01; if (run.jcd > j) run.jAt = n - .01; } return x;
 }
+const F_BUF = 450;                                                                             // 5.8.2: how long a press is kept, in ms
+function shieldDrop(run, hold) {                                                             // a move pressed while the shield is up: the shield goes down in the same moment (the same message tells the server)
+  if (!run.blk) return; run.blk = run.blkA = false; run.slo = performance.now() / 1000; run.dirty = true; run.shHold = !!hold;
+}
 function fightDo(kind) {
   const run = ARENA; if (!run || !run.id || !run.live || run.over || fightPaused(run) || (run.pvp && fiPanel())) return;
-  if (kind === "jump" && performance.now() < (run.lock || 0)) return;
-  if (kind === "jump") { if (run.jt > 0 || run.jcd > 0 || run.blk) { if (!run.blk && run.jt <= 0.16 && run.jcd <= F_JUMP_GAP - 0.34) run.jbuf = true; return; }   /* a press just before landing (or during the landing) is kept and jumps as soon as it can */
+  // 5.8.2 (Ty): no press is lost. Behind the shield the move lowers it at once; stunned or still in the last move it is kept and happens the moment it can.
+  { const n0 = performance.now(), left = Math.max((run.lock || 0) - n0, kind === "jump" ? 0 : run.cd * 1000);
+    if (left > 0) { if (!run.auto && left <= F_BUF) run.buf = { k: kind, until: n0 + left + 120 }; return; } run.buf = null; }
+  if (kind === "jump") { if (run.jt > 0 || run.jcd > 0) { if (run.jt <= 0.3) run.jbuf = true; return; }   /* a press just before landing (or during the landing) is kept and jumps as soon as it can */
     if (run.stm[0] < F_JUMP_COST) { run.jbuf = false; replay($("ast0").parentNode, "nope"); return; }   // Update 24: jumping costs stamina (no endless jump-dodging)
-    run.jbuf = false; run.jt = 0.5; run.jcd = F_JUMP_GAP; run.stm[0] -= F_JUMP_COST; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) { fightAnim(run, 0, "jump", { max: 0.95 }); const a = run.act[0]; if (a.clip) a.t = a.clip.dur * 0.34; } return; }   // skip the crouch: straight into the air
-  if (run.blk || run.cd > 0) return;
+    shieldDrop(run); run.jbuf = false; run.jt = 0.5; run.jcd = F_JUMP_GAP; run.stm[0] -= F_JUMP_COST; run.q.push("jump"); fightSfx("jump", "whoosh"); if (run.v && run.act[0] && run.act[0].A.clips.jump) { fightAnim(run, 0, "jump", { max: 0.95 }); const a = run.act[0]; if (a.clip) a.t = a.clip.dur * 0.34; } return; }   // skip the crouch: straight into the air
   const now = performance.now();
-  if (now < (run.lock || 0)) return;
-  if ((kind === "element" || kind === "ultimate") && Math.abs(run.exs - run.px) < F_FAR && !$("arena").classList.contains("tlon")) { if (!run.auto) fightWhy(kind, "Step back to cast"); return; }
+  if ((kind === "element" || kind === "ultimate") && Math.abs(run.exs - run.px) < (kind === "ultimate" ? F_UFAR : F_FAR) && !$("arena").classList.contains("tlon")) { if (!run.auto) fightWhy(kind, "Step back to cast"); return; }
   if (kind === "element") return elCast(run);                          // 28.7: its own move, always; distance never changes it (cast.js / update288.js)
   if (kind === "ultimate") {
     if (run.ul[0] > 0.05) { fightWhy("ultimate", "Ultimate ready in " + Math.ceil(run.ul[0]) + "s"); return; }
     if (run.stm[0] < F_UCOST) { fightWhy("ultimate", "Ultimate needs " + F_UCOST + " stamina"); return; }
-    run.cd = 0.9; run.stm[0] -= F_UCOST; run.ul[0] = F_ULT; run.lg[0] = 0.36; run.hitAt = now + 550;
+    shieldDrop(run, true); run.cd = 0.9; run.stm[0] -= F_UCOST; run.ul[0] = F_ULT; run.lg[0] = 0.36; run.hitAt = now + 550;
     fightAnim(run, 0, "ultimate", { max: 1.1 }); fightSfx("ult", "special", run.me.el); voxSay(run.me, 0, "ultimate");
     ufxUltimate(0, run.me.hero, run.me.el, (run.hitAt - now) / 1000);
   } else {
     if (run.stm[0] < F_COST) { fightWhy("attack", "Attack needs " + F_COST + " stamina"); return; }
-    run.stm[0] -= F_COST; run.cd = run.pvp ? Math.max(.3, +run.me.stats.rec || .3) + .03 : +run.me.stats.rec || 0.3; run.lg[0] = 0.3; run.hitAt = now + (run.pvp ? 300 : 200);
+    shieldDrop(run, true); run.stm[0] -= F_COST; run.cd = run.pvp ? Math.max(.3, +run.me.stats.rec || .3) + .03 : +run.me.stats.rec || 0.3; run.lg[0] = 0.3; run.hitAt = now + (run.pvp ? 300 : 200);
     fightAnim(run, 0, run.n[0]++ % 2 ? "attack2" : "attack", { max: 0.6 }); if (run.pvp) swingHold(run, 0, 0.3); else run.hitAt = now + swingTouch(run, 0);   /* 29.1: sound, number and health bar at the moment this weapon touches */ fightSfx("swing", "whoosh", run.me.el); voxSay(run.me, 0, "attack");
     ufxAttack(0, run.me.hero, (run.hitAt - now) / 1000);
   }
@@ -13881,7 +13893,7 @@ function tgAI(run, P, now, dt, ai, ev) {
   P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, P.ex)); if (run.jt <= 0 && Math.abs(P.ex - run.px) < .7) { const sd = Math.sign(P.ex - run.px) || 1; P.ex = Math.max(-F_ARENA, Math.min(F_ARENA, run.px + sd * .7)); }
   dist = Math.abs(run.px - P.ex);
   if (!ai.sw && now >= ai.en && now >= ai.ao && ai.m !== "rest" && (dist <= .001 || P.ef === Math.sign(run.px - P.ex))) {
-    let k = null; if ((!manual || dist >= F_FAR) && P.ul[1] <= 0 && P.st[1] >= F_UCOST && dist <= 1.25 + 1.1 * sk && sk > .45 && Math.random() < .2 + .3 * sk) k = "ultimate"; else if (ai.m === "wait") ai.en = now + .25;
+    let k = null; if ((!manual || dist >= F_UFAR) && P.ul[1] <= 0 && dist <= 1.25 + 1.1 * sk && sk > .45 && Math.random() < .2 + .3 * sk) k = "ultimate"; else if (ai.m === "wait") ai.en = now + .25;
     else if (dist <= heroReach(run.opp.hero) - .12) { if (ai.vx > .8 && dist + (ai.vx - full * (manual ? 1 : .15 + .4 * sk)) * .8 > heroReach(run.opp.hero) + .05 && Math.random() < .35 + .6 * sk) ai.en = now + .15; else if (P.st[1] >= F_COST) k = "attack"; else ai.en = now + .4; }
     if (k) { P.st[1] -= k === "ultimate" ? F_UCOST : F_COST; if (k === "ultimate") P.ul[1] = F_ULT; ai.k = k; ai.d = P.ef || -1; ai.sw = now + (manual ? (k === "ultimate" ? 1.1 : .52 - .10 * sk) : (k === "ultimate" ? 1.2 : 1 - .35 * sk));
       ai.en = ai.sw + (manual ? .25 + Math.random() * .2 : (1.3 + Math.random() * .8) * (1.1 - .7 * sk)); ev.push({ a: 1, t: "windup", k, in: Math.round((ai.sw - now) * 100) / 100 }); }
@@ -13994,7 +14006,7 @@ const TUT_STEPS = [
   { t: () => "Jump: press " + tutKey("jump") + ". Jumping dodges normal attacks.", ok: r => r.jt > 0 },
   { t: () => "Walk up close and attack: press " + tutKey("attack") + ". Each attack uses stamina (the blue bar).", ok: r => r.pr.atk >= 2, need: 2 },
   { t: () => "Defend: hold " + tutKey("defend") + " for a second. Defending blocks most of a hit.", ok: (r, s) => s.blk >= 1 },
-  { t: () => "Your Ultimate is ready! From any distance, press " + tutKey("ultimate") + ". After that it needs 13 seconds to charge again.", ok: r => r.pr.ult >= 1, ult: true },
+  { t: () => "Your Ultimate is ready! From any distance, press " + tutKey("ultimate") + ". It uses no stamina and is ready again after 12 seconds.", ok: r => r.pr.ult >= 1, ult: true },
   { t: () => "Menu: " + (FIN.mode === "touch" ? "tap the red <b>Menu</b> button" : FIN.mode === "pad" ? "press <b>Start / Options</b>" : "press <b>Esc</b> (or click the red <b>Menu</b> button)") + ". Practice fights freeze while paused.", ok: (r, s) => { if (PZ.open) s.pz = true; return s.pz; }, pause: true },
   { t: () => "This menu has <b>Sound</b> and <b>Controls &amp; keybinds</b>. Now press <b>Resume</b> to close it.", ok: (r, s) => s.pz && !PZ.open && (s.pzc = (s.pzc || 0) + 1) > 2, pause: true }
 ];
@@ -15947,7 +15959,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612242330";
+const TYD_BUILD = "202612250005";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -18732,7 +18744,7 @@ function elStart(run, i, rel, id) {
 // your Element button
 function elCast(run) {
   if (run.stm[0] < F_EL) { fightWhy("element", "Element needs " + F_EL + " stamina"); return; }
-  run.stm[0] -= F_EL; run.cd = .55; run.hitAt = performance.now() + F_CAST * 1000; elStart(run, 0, F_CAST); run.q = run.q.filter(x => x === "jump"); run.q.push("element");
+  shieldDrop(run, true); run.stm[0] -= F_EL; run.cd = .55; run.hitAt = performance.now() + F_CAST * 1000; elStart(run, 0, F_CAST); run.q = run.q.filter(x => x === "jump"); run.q.push("element");
 }
 function elRelease(run, C, dir) {
   if (C.st !== "wind") return; C.st = "fly"; C.dir = dir || run.face[C.i] || 1; C.rt = fightNow(run); const h = elHand(run, C), Z = F_SIZE * (run.psize || 1); C.Z = Z; C.y = Math.max(.3 * Z, Math.min(.95 * Z, h.y)); C.w = EL_SIZE[C.el] * .62 * Z * (1 + .035 * C.rar);
@@ -18920,7 +18932,7 @@ function elPractice(run, P, now, was, ev) {
 const L9 = (el, cls) => { const d = document.createElement(el); d.className = cls; return d; };
 
 /* ---------- a hero's three moves in numbers (hero details and Training Grounds) ---------- */
-function moveRows(stats, el, move) { const p = +stats.pow, n = x => Math.round(x * 10) / 10; return [["&#9876;&#65039;", "Attack", p * .9, F_COST, "physical swing or punch"], ['<img class="elic" src="el/' + el + '.webp" alt="">', "Element", p * EL_MUL, F_EL, (H_EL[el] || ["", ""])[1] + ", any distance"], ["&#11088;", "Ultimate", p * .92 * F_ULTX, F_UCOST, move || "signature move"]].map(r => '<div class="mv9"><span class="mvi">' + r[0] + "</span><b>" + r[1] + "<small>" + esc(r[4]) + '</small></b><span class="mvd">' + n(r[2]) + "<small>base damage</small></span><span class=\"mvs\">&#9889;" + r[3] + "<small>stamina</small></span></div>").join(""); }
+function moveRows(stats, el, move) { const p = +stats.pow, n = x => Math.round(x * 10) / 10; return [["&#9876;&#65039;", "Attack", p * .9, F_COST, "physical swing or punch"], ['<img class="elic" src="el/' + el + '.webp" alt="">', "Element", p * EL_MUL, F_EL, (H_EL[el] || ["", ""])[1] + ", any distance"], ["&#11088;", "Ultimate", p * .92 * F_ULTX, F_UCOST, move || "signature move"]].map(r => '<div class="mv9"><span class="mvi">' + r[0] + "</span><b>" + r[1] + "<small>" + esc(r[4]) + '</small></b><span class="mvd">' + n(r[2]) + "<small>base damage</small></span><span class=\"mvs\">" + (r[3] ? "&#9889;" + r[3] + "<small>stamina</small>" : "Free<small>no stamina</small>") + "</span></div>").join(""); }
 function heroMoves(h, u) { return '<div class="mvs9">' + moveRows(heroStats(h, u || {}), h.element, h.move) + "</div>"; }
 
 /* ---------- Home: recent vault pulls, one at a time ---------- */
@@ -19031,8 +19043,7 @@ function tlBig(st, run, s) {
     ok: (r, s) => { const n = (r.pr && r.pr.pid) || 0; if (s.pid0 == null) s.pid0 = n; return n > s.pid0; } });
   const u = L("ult"); u.t = r => r.ul[0] > 0.05
     ? "Your " + tlw("ult", "Ultimate") + " charges by itself. Watch the <b style=\"color:" + TLC.ult + "\">purple ring</b> fill up&hellip;"
-    : r.stm && r.stm[0] < F_UCOST ? tlw("rdy", "It\u2019s charged!") + " It also needs <b>" + F_UCOST + "</b> " + tlw("stm", "Stamina") + ". Wait for the blue bar to refill."
-    : "Use your " + tlw("ult", "Ultimate") + " when it\u2019s charged and you have enough stamina. From any distance, " + verb().toLowerCase() + tlKey("ultimate") + "!";
+    : "Use your " + tlw("ult", "Ultimate") + " when it\u2019s charged. It uses no stamina. From any distance, " + verb().toLowerCase() + tlKey("ultimate") + "!";
   const m = L("menu"); m.t = (r, s) => s.pz ? "This is the " + tlw("menu", "Menu") + ". <b>Sound</b> and <b>Controls</b> are here. Press " + tlw("menu", "Resume") + " to get back to the fight."
     : verb() + tlKey("menu") + " to open the " + tlw("menu", "Menu") + ". The fight waits while it\u2019s open.";
 })();
@@ -20977,7 +20988,7 @@ function autoBrain(run) {
   const dt = Math.min(.1, t - B.last); B.last = t;
   const me = run.px, op = run.exs, dist = Math.abs(op - me), dir = op >= me ? 1 : -1, my = heroReach(run.me.hero), his = heroReach(run.opp.hero), walk = fWalk(run.me.stats), stm = run.stm[0];
   const behind = Math.sign(me) === -dir ? F_ARENA - Math.abs(me) : 9, past = F_ARENA - Math.abs(op), hisWall = Math.sign(op) === dir ? past : 9;      // room behind me, room behind them
-  const ult = run.ul[0] <= .05 && stm >= F_UCOST, air = run.jt > 0, oair = run.ojt > 0, shieldOk = !run.blk && (run.sm == null || run.sm >= F_SH_MIN + .2) && !run.brel && !air, jumpOk = !air && run.jcd <= 0 && stm >= F_JUMP_COST && !run.blk;
+  const ult = run.ul[0] <= .05, air = run.jt > 0, oair = run.ojt > 0, shieldOk = !run.blk && (run.sm == null || run.sm >= F_SH_MIN + .2) && !run.brel && !air, jumpOk = !air && run.jcd <= 0 && stm >= F_JUMP_COST && !run.blk;
   if (performance.now() < (run.lock || 0)) { FIN.autoAxis = 0; FIN.autoBlk = false; return; }
   // 1) a swing is coming: after a moment to see it, one answer: shield, jump, or a step back when there is room (sometimes it is too late, like for anybody)
   const ow = run.ow;
@@ -21137,16 +21148,14 @@ function autoShow(run) {
 
   const stm = run.stm[0], ready = run.ul[0] <= 0, counter = t < B.counter;
   const shield = run.pvp && run.oblk, air = run.jt > 0, close = dist <= my - .025;
-  // Shield uses its own meter. Keep one emergency jump, and budget for the Ultimate.
-  // A landed swing can bring the Ultimate 1.2 seconds closer.
-  const regen = +run.me.stats.regen || F_REGEN;
-  const reserve = Math.max(F_JUMP_COST, F_UCOST - regen * Math.max(0, run.ul[0] - 1.2));
+  // Shield uses its own meter. Keep one emergency jump. The Ultimate costs no stamina (5.8.2).
+  const reserve = F_JUMP_COST;
   const wall = F_ARENA + dir * run.px;
   const trapped = ready && (wall < .9 || t < B.retry);
   const canHit = stm >= F_COST + (opening || trapped ? F_JUMP_COST : reserve);
   const canCast = stm >= F_EL + reserve;
   // A string ends with a step out. Full stamina alone cannot cancel it.
-  const pressing = !shield && (opening || (run.pvp || ready || t >= (B.breakUntil || 0)) && (canHit || (ready && stm >= F_UCOST)) &&
+  const pressing = !shield && (opening || (run.pvp || ready || t >= (B.breakUntil || 0)) && (canHit || ready) &&
     ((counter && t >= B.rest - (run.pvp ? .72 : .25)) || t >= B.rest || (run.pvp && stm >= F_STM - 1) || ready));
   if (pressing && !B.left) {
     autoGo(B);
@@ -21164,14 +21173,14 @@ function autoShow(run) {
   const element = run.pvp ? !close || (B.left === 1 && !counter) || stm >= F_STM - 1 || (B.left === 2 && stm > .60 * F_STM)
     : dist > my + (B.rush ? .42 : .04) || opener || finisher;
   const movingOut = B.last === "attack" && (ready || finisher);
-  const want = !pressing || t < (B.recover || 0) - (movingOut ? .12 : 0) || air ? "" : ready && stm >= F_UCOST ? "ultimate"
+  const want = !pressing || t < (B.recover || 0) - (movingOut ? .12 : 0) || air ? "" : ready ? "ultimate"
     : !ready && !run.ojt && canCast && element && t >= B.cast ? "element" : "";
   // Both the picture and the last received position must clear the minimum.
   // Leave room for a frame of travel and for an opponent who is closing in.
   // Bound each retreat: if the wall or a pursuing fighter denies the space,
   // commit to the close fight instead of oscillating or trying the button again.
   function autoRange(want) {
-    const far = F_FAR;
+    const far = (want || B.shot) === "ultimate" ? F_UFAR : F_FAR;   // the Ultimate works from closer
     const gap = Math.min(dist, run.ex == null ? dist : (run.ex - run.px) * dir);
     const clear = gap >= far + (run.pvp ? .12 : .045) + .08 * Math.max(0, (run.vx || 0) * dir);
     if (opening || run.jt > 0 || run.oblk) { B.shot = null; return ""; }
@@ -21198,7 +21207,7 @@ function autoShow(run) {
   if (shot) {
     // Finish one step while waiting for an unusually late reply, then
     // plant. This leaves enough room to fire if the opponent closes in.
-    FIN.autoAxis = !run.pvp && B.late > .025 && run.inflight && wall > .48 && dist < F_FAR + .42 ? -dir : 0;
+    FIN.autoAxis = !run.pvp && B.late > .025 && run.inflight && wall > .48 && dist < (shot === "ultimate" ? F_UFAR : F_FAR) + .42 ? -dir : 0;
   } else if (run.pvp) {
     // Rest close enough to counter. Keep room in front if their shield is up.
     const want = pressing || wall < .8 ? Math.max(F_MIN + .08, my - B.step) : shield ? Math.max(my, his) + .38 : B.reset;
@@ -21241,7 +21250,7 @@ function autoShow(run) {
   let kind;
   // A pending reply can move the target. Re-check the gap before queuing a cast.
   if (shot && run.inflight) return;
-  if (shot === "ultimate" && ready && stm >= F_UCOST && dist <= F_RULT) kind = "ultimate";
+  if (shot === "ultimate" && ready && dist <= F_RULT) kind = "ultimate";
   else if (run.ojt > 0) return;
   else if (shot === "element" && !ready && canCast && t >= B.cast) kind = "element";
   else if (close && canHit) kind = "attack";
@@ -22220,7 +22229,7 @@ const BMODES = {
   train: { t: "AI Battle", ic: "Bot", d: "Fight the computer for XP.", p: "Fight the computer for XP.",
     li: ["Every fight earns XP. A win earns more", "5 fights, then a 5-minute rest (or use a skip, or switch heroes). You start each fight yourself", "Extra rewards at levels 5, 10, 15, 20 and 25", "At level 25, the top, you can <b>Ascend</b> to the next rarity",
       "Rarer heroes earn more: 10% more XP for every rarity (a Mythic earns 50% more than a Common)", "Every level brings 2 Skill Points for your stats. Levels 5, 10, 15, 20 and 25 give 2, 4, 6, 8 and 12 more", "Levels 5, 10, 15 and 20 also pay Tydraters, more for rarer heroes. Once per hero",
-      "Quick attacks cost 15 stamina, Elements cost 30 and Ultimates cost 48. Jump or step back to dodge normal attacks. Ultimates track you anywhere. A front block cuts Ultimate damage by 30%", "A full shield lasts 2.25 seconds. Release to recharge it in about 6 seconds. Face your opponent to block", "Jump over the computer and strike before it turns round: hits from behind can't be blocked",
+      "Quick attacks cost 15 stamina, Elements cost 30. Ultimates use no stamina and recharge in 12 seconds. Jump or step back to dodge normal attacks. Ultimates track you anywhere. A front block cuts Ultimate damage by 30%", "A full shield lasts 2.25 seconds. Release to recharge it in about 6 seconds. Face your opponent to block", "Jump over the computer and strike before it turns round: hits from behind can't be blocked",
       "No one-shots: one hit takes at most 22% of your health, an Ultimate at most 45%", "Half your opponents are your own rarity and half are one rarity up (a Mythic always meets a Mythic), at about your level",
       "Leaving early counts as a loss and gives no XP. Standing still gives none either. Shields, jumps and attacks all count as playing"] },
   friendly: { t: "Tyde Battle", ic: "Users", d: "Challenge a player without a wager.", p: "Challenge another player for 30% more XP than AI Battle. Both heroes fight with equal stats.", pvp: "friendly",
@@ -22703,13 +22712,13 @@ function setMeters(run) {
     put("w" + i, Math.max(0, Math.min(100, run.stm[i] / F_STM * 100)).toFixed(1), v => { $("ast" + i).style.width = v + "%"; });
     put("n" + i, String(Math.max(0, Math.floor(run.stm[i]))), v => { $("u6st" + i).textContent = v; }); put("m" + i, "/" + Math.floor(F_STM), v => { $("u6sm" + i).textContent = v; }); }
   // your Ultimate charges as a ring round its own button or key; theirs as the small star in their panel
-  const p = Math.max(0, 1 - Math.min(1, run.ul[0] / F_ULT)), ready = run.ul[0] <= 0, secs = Math.ceil(run.ul[0]), mine = ready && on && !run.tutLock, theirs = run.ul[1] <= 0 && on && !run.practice;
+  const p = Math.max(0, 1 - Math.min(1, run.ul[0] / F_ULT)), ready = run.ul[0] <= 0, secs = Math.max(1, Math.ceil(run.ul[0] - .05)), mine = ready && on && !run.tutLock, theirs = run.ul[1] <= 0 && on && !run.practice;
   put("p", p < 1 ? p.toFixed(2) : "1.000", v => A.style.setProperty("--u6p", v)); put("po", Math.max(0, 1 - Math.min(1, run.ul[1] / F_ULT)).toFixed(2), v => $("u6opp").style.setProperty("--u6p", v));
   put("rdy", !!mine, v => { A.classList.toggle("ultready", v); A.classList.toggle("u6ready", v); });
   put("ord", !!theirs, v => { A.classList.toggle("oultready", v); $("u6opp").classList.toggle("on", v); });
   put("readyText", !!theirs && !run.auto && !(run.fl && run.fl.k === "threat"), v => { const e = $("fi2rdy"); e.innerHTML = v ? fiIc("Star", 14) + "<span>Enemy Ult ready</span>" : ""; e.hidden = !v; });
   put("sec", ready ? "" : secs > 60 ? "\uD83D\uDD12" : secs + "s", v => { for (const id of ["pbultn", "khultn"]) { const e = $(id); if (e) { e.textContent = v; e.parentNode.classList.toggle("wait", !!v); } } });
-  for (const [b, k, need] of [["pbatk", ".kh.atk", F_COST], ["pbele", ".kh.ele", F_EL], ["pbult", ".kh.ult", F_UCOST], ["pbjmp", ".kh.jmp", F_JUMP_COST]]) put(b, run.stm[0] < need, t => { const q = $("khud").querySelector(k); $(b).classList.toggle("tired", t); if (q) q.classList.toggle("tired", t); });
+  for (const [b, k, need] of [["pbatk", ".kh.atk", F_COST], ["pbele", ".kh.ele", F_EL], ["pbjmp", ".kh.jmp", F_JUMP_COST]]) put(b, run.stm[0] < need, t => { const q = $("khud").querySelector(k); $(b).classList.toggle("tired", t); if (q) q.classList.toggle("tired", t); });
 }
 
 /* ---------- the strip on a computer: your own keys or controller buttons, with what each move costs ---------- */
@@ -22720,7 +22729,7 @@ function paintHints() {
   box.className = "khud" + (pad ? " gp " + FIN.padKind : "");
   box.innerHTML = '<span class="kh kmove">' + (pad ? "<kbd>" + g.move + "</kbd>" : '<kbd class="k-left">' + esc(keyName(KEYS.left)) + '</kbd><kbd class="k-right">' + esc(keyName(KEYS.right)) + "</kbd>") + "<b>Move</b></span>" +
     key("jump", "jmp", "<b>Jump</b>", F_JUMP_COST) + key("attack", "atk", "<b>Attack</b>", F_COST) + key("element", "ele", '<img class="elic" alt=""><b class="elnm">Element</b>', F_EL) + key("ultimate", "ult", "<b>Ultimate</b>", F_UCOST, '<em id="khultn"></em>') + key("defend", "def", "<b>Defend</b>");
-  for (const [k, n, id, w] of [["atk", F_COST, "pbatk", "Attack"], ["el", F_EL, "pbele", "Element"], ["ult", F_UCOST, "pbult", "Ultimate"], ["jump", F_JUMP_COST, "pbjmp", "Jump"]]) { const c = document.querySelector('.fi2-c[data-c="' + k + '"]'); if (c && c.dataset.n !== String(n)) { c.dataset.n = n; c.innerHTML = FI_BOLT + n; $(id).setAttribute("aria-label", w + ", " + n + " stamina"); } }
+  for (const [k, n, id, w] of [["atk", F_COST, "pbatk", "Attack"], ["el", F_EL, "pbele", "Element"], ["ult", F_UCOST, "pbult", "Ultimate"], ["jump", F_JUMP_COST, "pbjmp", "Jump"]]) { const c = document.querySelector('.fi2-c[data-c="' + k + '"]'); if (c && c.dataset.n !== String(n)) { c.dataset.n = n; c.innerHTML = n ? FI_BOLT + n : "&nbsp;"; $(id).setAttribute("aria-label", n ? w + ", " + n + " stamina" : w); } }
   if (ARENA) ARENA.mt = null;
 }
 
@@ -25293,7 +25302,9 @@ H3D.refoot = function (a) { const B = BODY, G = B.rig(a.A), W = a.world, was = B
   // the ground: the fighter's own lowest point is put on it above, picture by picture (it used to be one average height per move, plus a bob while walking and breathing: feet up to 6 % off the ground)
   if (typeof fightDraw !== "function") return;
   // everything that is measured once per model is measured while the versus card and the countdown are up, one small piece per picture (never at the moment of the knockout)
-  function warm(run) { const L = run.warmB || (run.warmB = (() => { const l = []; for (const a of run.act) { const G = () => BODY.rig(a.A), id = a.A.id; l.push(G, () => G() && BFEET.stance(a, G())); for (const n of ["back", "side", "face", "sideF"]) for (const m of [false, true]) l.push(() => G() && (n === "back" || BMOVE.uses(a, G(), n, m)) && BMOVE.fitted(a.A, G(), n, m)); l.push(() => (a.attach || []).forEach(w => KO_DROP.lay(w.W))); } return l; })()); if (L.length && a15(run)) L.shift()(); }
+  function warm(run) { const L = run.warmB || (run.warmB = (() => { const l = []; for (const a of run.act) { const G = () => BODY.rig(a.A), id = a.A.id; l.push(G, () => G() && BFEET.stance(a, G())); for (const n of ["back", "side", "face", "sideF"]) for (const m of [false, true]) l.push(() => G() && (n === "back" || BMOVE.uses(a, G(), n, m)) && BMOVE.fitted(a.A, G(), n, m)); l.push(() => (a.attach || []).forEach(w => KO_DROP.lay(w.W))); }
+    l.push(...H3D.warmFx(), () => { for (const a of run.act) L2(a); }); return l; })()); if (L.length && a15(run)) { const f = L.shift(); try { f(); } catch (e) {} }
+    function L2(a) { run.warmB.push(...BSTRIKE.prep(a)); } }
   const a15 = run => run.act.length > 1 && run.act.every(a => a && a.world[15]);
   H3D.lift = () => 0; const draw = fightDraw; fightDraw = function (run, dt) { const r = draw.apply(this, arguments); if (run && run.v && run.act && run.act.length) warm(run); if (run && run.v && run.act) for (let i = 0; i < 2; i++) { const a = run.act[i]; if (a && a.plant && BODY.rig(a.A)) a.y = (i ? run.ojt > 0 ? jumpY(1 - run.ojt / .5) : 0 : run.jy || 0) * (run.psize || 1.3); if (a.bx != null && Math.abs(a.x - a.bx) > 1e-4 && (a.bmode === "stand" || a.bmode === "step")) H3D.refoot(a); if (a.endPose && a.show) { a.show.w = Math.min(1, a.show.w + (dt || .016) / .55); H3D.showAt(a, a.showT += (dt || .016)); } if (run.over && (a.endPose || a.own && a.own.kind === "win")) { const w = .62 * (run.face[i] || 1); a.yaw += Math.max(-2.2 * (dt || .016), Math.min(2.2 * (dt || .016), w - a.yaw)); }      // (the winner turns half to the people watching; his feet step round with him)
     if (run.winHop && run.winHop.i === i) { run.winHop = null; H3D.play(a, "victory"); } } return r; };
@@ -25335,7 +25346,7 @@ const BSTRIKE = (() => {
   // the points of the skin, sorted by the bone that carries them (so only the ones near the height that counts are looked at)
   function shell(A) { if (A.shell) return A.shell; const n = A.pos.length / 3, L = {}; for (const v of thin(A.pos, n, .011 / A.scale)) { let m = -1, b = 0; for (let k = 0; k < 4; k++) if (A.wts[v * 4 + k] > m) { m = A.wts[v * 4 + k]; b = A.jidx[v * 4 + k]; } (L[b] || (L[b] = [])).push(v); } return A.shell = Object.entries(L).map(([b, l]) => ({ b: +b, l: Int32Array.from(l) })); }
   // the points of a hand or a foot, seen from its joint, in the upright model pose. mesh: with the fingers as they are now (open, closed)
-  function limbPts(a, G, bone, mesh, key) { const A = a.A, C = A.lp || (A.lp = {}); if (C[key]) return C[key]; const jt = A.joints, own = G.own, sk = new Float32Array(16 * jt.length), P = mesh || A.pos, c = [], id = []; for (let j = 0; j < jt.length; j++) E.mul(sk, j * 16, G.W, jt[j] * 16, A.ibm, j * 16);
+  function limbPts(a, G, bone, mesh, key) { const A = a.A, C = A.lp || (A.lp = {}); if (C[key] && !(C[key].early && C[key].early !== (mesh || A.pos))) return C[key]; const jt = A.joints, own = G.own, sk = new Float32Array(16 * jt.length), P = mesh || A.pos, c = [], id = []; for (let j = 0; j < jt.length; j++) E.mul(sk, j * 16, G.W, jt[j] * 16, A.ibm, j * 16);
     const p0 = G.p0[bone], n = P.length / 3; for (let v = 0; v < n; v++) { let w = 0, m = 0, x = 0, y = 0, z = 0; for (let k = 0; k < 4; k++) { const q = A.wts[v * 4 + k]; if (!q) continue; const j = A.jidx[v * 4 + k]; if (own[jt[j]] === bone || (bone === 12 && own[jt[j]] === 13) || (bone === 20 && own[jt[j]] === 21)) m += q; w += q; const e = E.xp(sk, j * 16, [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]]); x += q * e[0]; y += q * e[1]; z += q * e[2]; } if (m > .5) { c.push(x / w - p0[0], y / w - p0[1], z / w - p0[2]); } }
     const F = Float32Array.from(c), l = thin(F, F.length / 3, .03 / A.scale); return C[key] = l.map(i => [F[i * 3], F[i * 3 + 1], F[i * 3 + 2]]); }
   // a weapon: which end is its head, how it lies in the hand, the points it can hit with (u along it 0..1, x to its edge, z to its flat side, all in weapon lengths)
@@ -26008,7 +26019,15 @@ const BSTRIKE = (() => {
     const pole = nrm(dirM(R, mix3(k0.Fp || [.5, 1, .2], k1.Fp || [.5, 1, .2], e[3]), s.s)), n = nrm(sub(T, U)), toe = nrm(dirM(R, mix3(k0.Ff || [.3, 1, 0], k1.Ff || [.3, 1, 0], e[3]), s.s)); L.leg(K, G, i, T, pole, qf(Z, Y, toe, n.map(x => -x)), false); const f = nrm(sub(K.P[s.ft], K.P[s.l])), p = nrm(sub(pole, n.map(x => x * dot(pole, n)))); L.foot(K, G, i, f, p); }
   function kick(a, S, R, G, K, k0, k1, e, kind, w, ref) { const i = S.side > 0 ? 0 : 1, s = SIDE[i], J = [s.u, s.l, s.ft, s.toe]; kickTo(a, S, R, G, K, k0, k1, e, kind); if (w < 1) { let pr = K.D[0]; const loc = J.map((b, n) => qm(qc(n ? K.D[J[n - 1]] : K.D[0]), K.D[b])); J.forEach((b, n) => { K.D[b] = qm(pr, qs(ref.q[b], loc[n], w)); pr = K.D[b]; const c = J[n + 1]; if (c) K.P[c] = add(K.P[b], qv(K.D[b], S.o[c]), 1); }); } }
 
-  return { arms, trunk, hipAt, arm, wep, surface, skinAt, frame, times, POLE2, S: SURF, limbPts, toolPts, conPoint };
+  // 5.8.2: what the first swing measures (hands, feet, weapon, the skin that is hit), in small pieces for the countdown. Same functions, same results;
+  // a hand measured early is measured again if it has another shape by then (early: the mesh it was measured on)
+  function prep(a) {
+    const l = [() => shell(a.A)], G = () => BODY.rig(a.A), limb = (bone, mesh, key) => () => { const g = G(), C = a.A.lp || (a.A.lp = {}), m = mesh(); if (g && !C[key()]) limbPts(a, g, bone, m, key()).early = m || a.A.pos; };
+    for (const w of a.attach || []) l.push(() => { const g = G(); if (g && !a.os && !w.gone && w.gp) wep(a, w, g); });
+    SIDE.forEach((s, i) => { l.push(limb(s.h, () => a.P3 || a.P, () => "h" + i + (a.P3 ? "f" : a.P ? "p" : "o")), limb(s.h, () => a.P, () => "h" + i + (a.P ? "p" : "o")), limb(i ? 20 : 12, () => null, () => "f" + i)); });
+    return l;
+  }
+  return { arms, trunk, hipAt, arm, wep, surface, skinAt, frame, times, POLE2, S: SURF, limbPts, toolPts, conPoint, prep };
 })();
 /* ---------- the strikes ----------
    Written for a right-handed strike; a left-handed one is the mirror image. y = how high it lands (share of the opponent's height), ext = how far the arm is stretched then, u = which part of the weapon hits (0 grip end .. 1 head),
@@ -27502,7 +27521,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
   pfBlocked = function () { return !!$("p4outcome") || pf.apply(this, arguments); };
 })();
 
-/* PvP only. Keep one outstanding tick and the existing sequence, retry and
+/* Player battles, and (5.8.2) moves in battles against the computer. Keep one outstanding tick and the existing sequence, retry and
    heartbeat rules. An accepted input need not wait for the next drawn frame. */
 (function () {
   const active = r => r && r === ARENA && r.pvp && r.live && !r.practice && !r.stop && !r.over;
@@ -27510,11 +27529,14 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
     if (active(r) && !r._sim && !r.inflight && !r.errs && r.q.length) fightPump(r);
   };
 
+  const solo = r => r && r === ARENA && !r.pvp && r.live && !r.practice && !r.tut && !r.guest && !r.stop && !r.over && !r._sim && !r.errs && r.id && r.q.length && !fightPaused(r);
+
   const act = fightAct;
   fightAct = function (kind) {
     const r = ARENA;
     const result = act.apply(this, arguments);
     if (active(r) && r.q.length && r.q[r.q.length - 1] === kind) dispatch(r);
+    else if (solo(r)) fightPump(r);
     return result;
   };
 
@@ -27537,7 +27559,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
       if (ult) r.ul[0] = Math.max(ult, r.ul[0]);
       // The reply (including its event sequence) has been fully applied.
       dispatch(r);
-    }
+    } else if (solo(r)) fightPump(r);
     return result;
   };
 })();
@@ -28460,7 +28482,7 @@ async function avBattle(run) {
       if (active && now >= until) shown.add(active);
       if (P.ai && P.ai.sw) g.windup = true;
       if (g.windup && (!P.ai?.sw || (run.blk && forward))) shown.add("defend");
-      const charged = run.ul[0] <= .05 && run.stm[0] >= F_UCOST;
+      const charged = run.ul[0] <= .05;
       if (active === "ultimate" && !charged) shown.add("ultimate");
       const needed = k => !shown.has(k);
       const k = g.windup && needed("defend") ? "defend" :
@@ -28485,7 +28507,7 @@ async function avBattle(run) {
         else msg = "Hold " + tlKey("defend") + " to block the swing.";
       }
       if (k === "ultimate") {
-        if (dist < F_FAR) { target = "move"; msg = walk(dx > 0 ? "left" : "right") + " to step back for your Ultimate."; }
+        if (dist < F_UFAR) { target = "move"; msg = walk(dx > 0 ? "left" : "right") + " to step back for your Ultimate."; }
         else msg = press + tlKey("ultimate") + " to use your Ultimate.";
       }
       const { card, rings } = tlEls();
