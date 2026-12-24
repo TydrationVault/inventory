@@ -4179,9 +4179,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241720" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241720'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241720" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241720'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241720" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241720'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241725'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241725'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241725'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4196,9 +4196,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241720" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241720'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241720" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241720'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241720" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241720'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241725'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241725'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241725" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241725'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -11168,7 +11168,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241720";
+const HERO_PIC_V = "202612241725";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -15362,7 +15362,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241720";
+const TYD_BUILD = "202612241725";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -17283,8 +17283,8 @@ function ownPlayerHTML(note) {
   const d = OWN.data, box = $("ownplayer"); if (!box || !d) return;
   const items = ownItems(), worth = items.reduce((s, r) => s + priceOf(r.n) * r.q, 0), fv = d.free_vaults || {}, tile = (v, t) => "<div><b>" + v + "</b><span>" + t + "</span></div>", was = $("ownadj"), open = was ? was.open : !T2.phone();
   box.innerHTML = '<section class="t2-panel pe2-prof"><div class="pe2-ch">' + ownWho(d.username, "ID " + esc(d.id) + (d.created_at ? " \u00b7 joined " + esc(new Date(d.created_at).toLocaleDateString()) : "")) + '<button type="button" class="t2-btn" id="ownrel">' + T2.ic("RefreshCw", 17) + "<span>Refresh</span></button></div>" +
-      '<div class="pe2-tiles">' + tile(fmt(+d.tydraters || 0), "Tydraters") + tile(fmt(+d.vaults || 0), "Unopened vaults") + (d.premium != null ? tile(fmt(+d.premium), "Premium Vaults") : "") + tile(fmt(+d.skips || 0), "Training skips") + tile(fmt(items.reduce((s, r) => s + r.q, 0)), "Prizes \u00b7 " + fmt(worth)) + tile(fmt((d.heroes || []).length), "Heroes") + (fv.ready != null ? tile(esc(fv.ready), "Free vaults waiting") : "") + "</div></section>" +
-    '<div class="pe2-own"><section class="t2-panel"><h2 class="t2-h2">Player records</h2><div class="pe2-rail" role="group" aria-label="Player records">' + [["prizes", "Prizes"], ["heroes", "Heroes"], ["changes", "Changes"], ["openings", "Openings"]].map(([k, t]) => '<button type="button" data-s="' + k + '" aria-pressed="' + (k === OWN.shelf) + '">' + t + "</button>").join("") + '</div><div id="ownshelf"></div></section>' +
+      '<div class="pe2-tiles">' + tile(fmt(+d.tydraters || 0), "Tydraters") + tile(fmt(+d.vaults || 0), "Unopened vaults") + (d.premium != null ? tile(fmt(+d.premium), "Premium Vaults") : "") + tile(fmt(+d.skips || 0), "Training skips") + tile(fmt(items.reduce((s, r) => s + r.q, 0)), "Inventory \u00b7 " + fmt(worth)) + tile(fmt((d.heroes || []).length), "Heroes") + (fv.ready != null ? tile(esc(fv.ready), "Free vaults waiting") : "") + "</div></section>" +
+    '<div class="pe2-own"><section class="t2-panel"><h2 class="t2-h2">Player records</h2><div class="pe2-rail" role="group" aria-label="Player records">' + [["prizes", "Inventory"], ["heroes", "Heroes"], ["changes", "Changes"], ["openings", "Openings"]].map(([k, t]) => '<button type="button" data-s="' + k + '" aria-pressed="' + (k === OWN.shelf) + '">' + t + "</button>").join("") + '</div><div id="ownshelf"></div></section>' +
       '<details class="t2-panel pe2-adj" id="ownadj"' + (open ? " open" : "") + "><summary>Adjust balance" + T2.ic("ChevronDown", 18) + '</summary><p>For <b>' + esc(d.username) + '</b> only</p><div id="ownform"></div><p class="pe2-msg good" id="ownsaid" role="status">' + esc(note || "") + "</p></details></div>";
   box.querySelectorAll(".pe2-rail button").forEach(b => b.onclick = () => { OWN.shelf = b.dataset.s; OWN.q = OWN.rf = ""; box.querySelectorAll(".pe2-rail button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); ownShelf(); });
   $("ownrel").onclick = async e => { const b = e.currentTarget; b.disabled = true; await ownLoadPlayer(d.id); b.disabled = false; };
@@ -17299,7 +17299,7 @@ function ownShelf() {
   const draw = () => { const q = norm(OWN.q), hit = (n, t) => (!q || norm(n).includes(q)) && (!OWN.rf || t === OWN.rf);
     const rows = prizes ? ownItems().filter(r => hit(r.n, r.t)).map(r => '<div class="pe2-en"><span class="th"><img alt="" data-n="' + esc(r.n) + '"></span><div><b>' + esc(r.n) + "</b><small>" + rarName(r.t) + " \u00b7 \u00d7" + fmt(r.q) + " \u00b7 " + fmt(priceOf(r.n)) + '</small></div><button type="button" class="t2-btn danger" data-take="' + esc(r.n) + '" aria-label="Remove ' + esc(r.n) + '">Remove</button></div>')
       : (d.heroes || []).filter(u => hit(u.name || u.hero, u.rarity)).map(u => '<div class="pe2-en"><span class="th"><img alt=""' + heroPicAttr(u.hero) + '></span><div><b>' + esc(u.name || u.hero) + "</b><small>" + rarName(u.rarity) + " \u00b7 Level " + u.level + " \u00b7 " + fmt(u.xp) + " pts \u00b7 " + u.wins + "W " + u.losses + 'L</small></div><button type="button" class="t2-btn" data-xp="' + u.id + '" aria-label="Give XP to ' + esc(u.name || u.hero) + '">XP</button></div>');
-    ownList($("ownrows"), rows, q || OWN.rf ? "No matching records. Clear the search or filter." : prizes ? "No prizes." : "No heroes.", kids => kids.forEach(e => { const b = e.querySelector("button"); b.onclick = () => ownForm(prizes ? "item" : "xp", prizes ? b.dataset.take : b.dataset.xp, prizes ? "take" : "give", true); })); };
+    ownList($("ownrows"), rows, q || OWN.rf ? "No matching records. Clear the search or filter." : prizes ? "The inventory is empty." : "No heroes.", kids => kids.forEach(e => { const b = e.querySelector("button"); b.onclick = () => ownForm(prizes ? "item" : "xp", prizes ? b.dataset.take : b.dataset.xp, prizes ? "take" : "give", true); })); };
   $("ownrq").value = OWN.q; $("ownrr").value = OWN.rf; $("ownrq").oninput = e => { OWN.q = e.target.value; draw(); }; $("ownrr").onchange = e => { OWN.rf = e.target.value; draw(); }; draw();
 }
 const ownVK = k => ({ daily: "Free vault", paid: "Account vault" }[k] || esc(String(k || "vault").replace(/_/g, " ").replace(/^./, x => x.toUpperCase())));
