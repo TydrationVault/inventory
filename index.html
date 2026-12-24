@@ -4156,9 +4156,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241701'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241701'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241701'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241702'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241702'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241702'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4173,9 +4173,9 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241701'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241701'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241701" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241701'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612241702'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612241702'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612241702" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612241702'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -8519,6 +8519,7 @@ const H3D = (() => {
         if(!lead)t=mix([base,-l*.36,l*.83,.08,.93,.38],[base+.081,-l*.27,l*.74,.55,.75,.36],power);
         t=mix(t,[base*(dual?.96:.71),-.035,l*.99,dual?.09:-.32,.9,.20],defend);
         if(swing==="lunge" && w.grip*w.len>.19) { t[0]+=.069*power;t[1]+=.072*power; }
+        if(id==="orival-nightwing" && swing==="bat"){t[0]+=.046*power;t[1]+=.06*power;}
         if(id==="oceanus-the-world-current"){t[2]+=.048;t[0]+=.035;t[1]+=.03;}
         if(id==="maela-moontide") { t[1]+=.042;t[2]+=.025; }
         if(id==="gravespar") t[0]+=.042;
@@ -8585,7 +8586,7 @@ const H3D = (() => {
       }
       // Drive the active knuckles along the line already chosen by the
       // combat animation. Leave the other elbow free to counterbalance.
-      if(c?.strike && S?.con && !S.kick && (s.s===S.side||S.both)){
+      if(c?.strike && S?.con && !S.kick && !S.def.elbow && (s.s===S.side||S.both)){
         const mark=S.con[s.s===S.side?0:1];
         if(mark && T>rel*.45 && T<rel+.12){
           const target=BSTRIKE.conPoint(a,S,stance,G,mark);
@@ -8597,6 +8598,15 @@ const H3D = (() => {
           BSTRIKE.arm(K,G,i,mix(P[s.h],target,aim),pole,D[s.sh]);
           D[s.f]=qm(qto(dir,nrm(sub(P[s.h],P[s.f]))),before);
         }
+      }
+      if(c?.strike && S?.def?.elbow && s.s===S.side){
+        // Keep the elbow leading the short strike, with the forearm
+        // folded across the collar instead of reaching past the elbow.
+        const fold=sm((T/rel-.24)/.76)*(1-sm((T-rel)/.17));
+        const inwards=nrm(add(add(stance.F,Y,-.20),stance.L,s.s*.84));
+        const turn=qs(I4,qto(f,mulv(inwards,-1)),fold*.86);
+        D[s.f]=qm(turn,D[s.f]);
+        P[s.h]=add(P[s.f],qv(D[s.f],g.fa),g.a2);
       }
       const angle=qang(qm(q,qc(neutral)));
       const limit=D2R*(30-20*power*drive);
@@ -8670,7 +8680,14 @@ const H3D = (() => {
     if(closest>1e8)closest=(S.run?Math.abs(S.run.px-S.run.exs)-.20:extent)-extent;
     const advance=clamp(S.adv+(closest+.007)/scale,low,high);
     S.track={yaw:wrap(angle(qv(D[3],B.Z))+turn),tilt};
-    S.adv=advance;
+    // Drive through the back foot on a short lunge. In a fast
+    // action the wrist cannot fully straighten on the first hit frame.
+    const followStep={"maela-moontide":.063,"velra-volt":.021,"orival-nightwing":.053}[a.A.id]||0;
+    const gap=S.live?Math.abs(S.run.px-S.run.exs):0;
+    const load=S.name==="lunge"&&S.rel<.17?clamp((gap/a.size-.79)/.15,0,1):0;
+    const back=a.A.id==="maela-moontide"&&S.live&&S.name==="lunge"?Math.min(.145,Math.max(0,(.83-gap/a.size)*.83))*G.H:0;
+    const drive=followStep*load+(S.name==="lunge"&&a.A.id==="velra-volt"&&S.live ? .012 : 0);
+    S.adv=clamp(advance+drive*G.H-back,low-back,high);
   }
 
   // The release and catch share the exact wrist frame with the held spear.
@@ -11124,7 +11141,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612241701";
+const HERO_PIC_V = "202612241702";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -15318,7 +15335,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612241701";
+const TYD_BUILD = "202612241702";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -22745,14 +22762,14 @@ const SHOW_BOUNDS = {
   "captain-bracknell": [172, -17, 1094, 1005, 113, -70, 1230, 1029],
   "riff-razorbill": [272, -54, 977, 1025, 174, -164, 1299, 1085],
   "winston-the-storm-gull": [314, -62, 1061, 1002, 251, -118, 1201, 1039],
-  "bruce-the-trenchbreaker": [166, -49, 1157, 1028, 166, -111, 1381, 1068],
+  "bruce-the-trenchbreaker": [166, -52, 1166, 1028, 166, -111, 1382, 1098],
   "gravespar": [273, -93, 972, 1015, 96, -93, 1307, 1056],
   "maela-moontide": [229, 49, 1141, 1038, 229, -120, 1141, 1038],
   "vorruk-blackvent": [95, -23, 1062, 1028, 95, -116, 1349, 1081],
   "silka-inkveil": [176, 118, 960, 1020, 176, -34, 1150, 1046],
   "rimeclasp": [162, 22, 1009, 1038, 70, -94, 1247, 1054],
   "kessa-gravewake": [346, 79, 1102, 1080, 181, -131, 1157, 1080],
-  "orival-nightwing": [343, -116, 1156, 1000, 234, -210, 1156, 1008],
+  "orival-nightwing": [343, -116, 1156, 1000, 233, -210, 1156, 1008],
   "vesper-bell": [327, -78, 1050, 1012, 238, -78, 1056, 1016],
   "winston-admiral-of-the-dawn": [336, 70, 1050, 1009, 265, -55, 1403, 1068],
   "bruce-the-gilded-maw": [176, -23, 1086, 1042, 107, -23, 1419, 1141],
@@ -24690,7 +24707,7 @@ const BSTRIKE = (() => {
     // Keep the rapier level on a short thrust. Dropping the point for a
     // fast windup can send it through the torso before the wrist catches up.
     const drop = S.name === "lunge" ? 0 : .07 * S.qk;
-    const e = [1, 1, 1, 1, 1], yT = (k.y == null ? .7 : k.y - drop) * sz, zT = (k.z || 0) * S.side * R.f * -1, amax = .45 * H, amin = d.slide ? .02 * H : -(d.back == null ? .1 : d.back) * H; let adv = S.adv == null ? .15 * H : S.adv, con = null, best = 9, keep = null, gr = S.g1, clos = 0;
+    const e = [1, 1, 1, 1, 1], yT = (k.y == null ? .7 : k.y - drop) * sz, zT = (k.z || 0) * S.side * R.f * -1, amax = (d.elbow||d.extended ? .564 : S.name==="cross" && gap>1.12*a.size ? .51 : .45) * H, amin = d.slide ? .02 * H : -(d.back == null ? .1 : d.back) * H; let adv = S.adv == null ? .15 * H : S.adv, con = null, best = 9, keep = null, gr = S.g1, clos = 0;
     S.con = null; const W = S.kick ? null : S.weps[act], root = S.kick ? SIDE[act].u : SIDE[act].a, tipB = S.kick ? SIDE[act].ft : SIDE[act].h, AL = S.kick ? G.S[act].l1 + G.S[act].l2 : G.S[act].a1 + G.S[act].a2;
     for (let n = 0; n < 8; n++) {
       const K = trunk(S, R, G, null, k, k, e, hipAt(a, S, R, G, adv, k.low || 0, 0)); K.P.forEach(p => { p[1] -= S.sink || 0; });
@@ -24719,6 +24736,10 @@ const BSTRIKE = (() => {
       const sh = K.P[root], T = conPoint(a, S, R, G, con[0]), hb = W ? sub(W.P, K.P[tipB]) : [0, 0, 0], w0 = sub(sub(T, hb), sh), dx = dot(w0, R.F), dy2 = max(0, dot(w0, w0) - dx * dx), ext = ((k.ext || .94) - (S.kick ? 0 : .21 * S.qk)) * AL, want = sqrt(max(.02 * AL * AL, ext * ext - dy2)), a1 = adv + dx - want; adv = clamp(a1, amin, amax);
     }
     if (keep) { con[0].x = keep[0]; adv = keep[1]; gr = keep[2]; }
+    if(live && a.A.id==="pailback-percy" && S.name==="claw" && S.rel<.17){
+      con[0].x+=.043*a.size;
+      adv=Math.min(amax,adv+.021*H);
+    }
     if (S.both) con[1] = Object.assign({}, con[0], { z: -con[0].z });
     S.con = con; S.adv = adv; S.gr = gr; S.live = live; if (W && gr != null) W.w.grip = S.gNow;
     if (W && !S.def.fist && S.basic && (live||a.previewStrike)) {
@@ -25127,6 +25148,11 @@ const BSTRIKE = (() => {
   function note(a) { const G = a.A.rig; if (!G || !a.world[15]) return; const W = a.world; { const at = i => gp(W, G.ix[i]); a.fh = SIDE.map((s, i) => min(at(s.ft)[1] - G.S[i].fy, at(s.toe)[1] - G.p0[s.toe][1]) / G.H); a.spd = SIDE.map(s => [nrm(sub(at(s.f), at(s.a))), nrm(sub(at(s.h), at(s.f)))]); } a.lh = [W[G.ix[0] * 16 + 12] - G.h0[0] - a.drift[0], W[G.ix[0] * 16 + 13], W[G.ix[0] * 16 + 14] - G.h0[1] - a.drift[1]]; a.lw2 = (a.attach || []).map(w => w.gp && !w.gone ? wepNow(a, w) : null); a.lwi = [null, null]; (a.attach || []).forEach((w, n) => { a.lwi[w.side < 0 ? 0 : 1] = a.lw2[n]; }); }
   function stop(a) { const S = a.os; a.os = null; for (const w of a.attach || []) { if (w.put === put) w.put = null; } if (S) for (const m of S.weps) if (m && !m.w.h && S.g0 != null && m === S.weps[S.side > 0 ? 0 : 1]) m.w.grip = S.g0; a.p4on = false; }
   function begin(a, c, S, G, R, K) { const old = a.os; if (old && old !== S) stop(a); a.os = S; const run = typeof ARENA !== "undefined" && ARENA; S.run = !a.previewStrike && run && run.act && run.act.includes(a) ? run : null; S.i = S.run ? run.act.indexOf(a) : 0; S.o = G.off; S.from = { q: a.lq || K.q, hip: a.lh || [K.P[0][0] - G.h0[0] - a.drift[0], K.P[0][1], K.P[0][2] - G.h0[1] - a.drift[1]], wq: [null, null] };
+    // Beyond bent-elbow range, let the same lead arm open into a
+    // straight punch. Pick the finish once, before solving the step and guard.
+    if(S.def.elbow && S.run && Math.abs(S.run.exs-S.run.px)>1.12*a.size){
+      S.def={...S.def,elbow:0,extended:true,keys:[S.def.keys[0],...STRIKES.cross.keys.slice(1)]};
+    }
     S.weps = [null, null]; (a.attach || []).forEach((w, n) => { if (w.gone || !w.gp) return; const C = wep(a, w, G); if (!C) return; const i = w.side < 0 ? 0 : 1; S.weps[i] = { w, C, now: null, P: null }; S.from.wq[i] = (a.lw2 && a.lw2[n]) || null; });
     const act = S.side > 0 ? 0 : 1, W = S.weps[act]; if (W) { S.g0 = W.C.g0; S.g1 = S.g0; S.gs = W.w.grip; S.gNow = W.w.grip; } if (S.def.fist && W) S.weps[act].keep = true;
     S.two = S.def.two && W && a.oh ? 1 : 0; if (S.two) { const o = (S.side > 0 ? 17 : 9), i = S.side > 0 ? 1 : 0, bn = G.ix[o] * 16; a.oh.off = sub(E.xp(G.W, bn, a.oh.gp), G.p0[o]); a.oh.ga0 = nrm(E.xv(G.W, bn, a.oh.ga)); if (a.oh.ga0[2] < 0) a.oh.ga0 = a.oh.ga0.map(x => -x); S.ohOff = a.oh.off; }
