@@ -1,4 +1,5 @@
-import * as T from './three.js?v=6dd16ae1';
+import {upgradeCoast} from './architecture.js?v=26d801c1';
+import * as T from './three.js?v=26d801c1';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');
@@ -9,11 +10,13 @@ export async function coast(scene,renderer,signal){
  const pos=new Int16Array(bytes,8,n*3),colors=new Uint8Array(bytes,8+n*9,n*3);
  const xyz=new Float32Array(n*3),c=new Float32Array(n*3);
  for(let i=0;i<c.length;i++){xyz[i]=pos[i]/128;c[i]=Math.pow(colors[i]/255,2.2)}
+ const normals=new Int8Array(bytes,8+n*6,n*3);
+ const triangles=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(xyz,3));
- geo.setAttribute('normal',new T.BufferAttribute(new Int8Array(bytes,8+n*6,n*3),3,true));
+ geo.setAttribute('normal',new T.BufferAttribute(normals,3,true));
  geo.setAttribute('color',new T.BufferAttribute(c,3));
- geo.setIndex(new T.BufferAttribute(new Uint32Array(bytes,8+n*12,m),1));
+ geo.setIndex(new T.BufferAttribute(triangles,1));
  const mat=new T.MeshLambertMaterial({vertexColors:true});
  mat.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 loc;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nloc=position;');

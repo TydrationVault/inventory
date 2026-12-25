@@ -1,5 +1,5 @@
-import * as T from './three.js?v=6dd16ae1';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=6dd16ae1';
+import * as T from './three.js?v=26d801c1';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=26d801c1';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -100,6 +100,31 @@ function stride(v,phase,k,run,span,pace){
   arm('Hand','HandMiddle4',.042-.22*forward,u-flex+.07+.108*sign*Math.sin(armBeat-.22));
  }
 }
+// Preserve a planted landing and give the leading leg a knee lift. This
+// pose runs on the same rig and clothing as the distance-driven walk.
+function jumpPose(v,air,k,lead){
+ if(!air)return;
+ const r=rig(v.body),W=v.W;
+ const bend=air.land>0?.42*Math.sin(Math.PI*air.land/.17):0;
+ if(!bend&&!k)return;
+ const rotate=(bone,axis,a)=>{
+  const i=r.i[bone];if(i>=0)turn(W,r.kids[i],at(W,i),axis,a)
+ };
+ const drop=.845*(1-Math.cos(bend));
+ if(drop)for(let i=0;i<v.body.n;i++)W[16*i+13]-=drop;
+ rotate('Spine',X,.12*k+.33*bend);
+ rotate('Neck',X,-.11*k-.25*bend);
+ const rise=Math.max(-1,Math.min(1,air.v/4.8));
+ for(const [s,sign] of [['Left',1],['Right',-1]]){
+  const front=sign===lead;
+  rotate(s+'UpLeg',X,-bend-(front?.80:.22)*k);
+  rotate(s+'Leg',X,2*bend+(front?.99:1.03)*k);
+  rotate(s+'Foot',X,-bend-(front?.04:.46)*k);
+  rotate(s+'Arm',Z,sign*(.49-.14*rise)*k);
+  rotate(s+'Arm',X,(front?.42:-.60)*k+.2*bend);
+  rotate(s+'ForeArm',X,-(.30+(front?0:.46))*k)
+ }
+}
 const vs=`
  varying vec2 tex;
  varying vec3 N;
@@ -164,8 +189,8 @@ export async function person(avatar,signal){
  for(const x of cfg.parts)if(!cfg.hide.includes(x.slot))part(x,cfg.hide);
  const blink=pieces.some(p=>p.x.slot==='face/closed');
  const capeTilt=group.matrix.clone();
- let phase=.25,blend=0,run=0,pace=1;
- function update(dt,distance,speed=dt>0?distance/dt:0){
+ let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
+ function update(dt,distance,speed=dt>0?distance/dt:0,air){
   v.life+=dt;v.t=v.life;pose(v);
   const moving=distance>.0001;
   if(moving){
@@ -179,7 +204,11 @@ export async function person(avatar,signal){
   blend=Math.max(0,Math.min(1,blend+dt*(moving?7:-5.5)));
   const weight=ease(blend);
   if(!blend){run=0;phase=.25}
-  stride(v,phase,weight,run,span,pace);
+  if(air?.flying&&!wasFlying)lead=phase<.5?1:-1;
+  wasFlying=!!air?.flying;
+  const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
+  stride(v,phase,weight*(1-lift),run,span,pace);
+  jumpPose(v,air,lift,lead);
   for(const s of ['Left','Right']){const j=r.i[s+'UpLeg']*3;v.KB[j]*=.87;v.KB[j+2]*=.85}
   const shut=blink&&v.life%4.2>4.06;
   for(const {mesh,x} of pieces){
@@ -190,12 +219,24 @@ export async function person(avatar,signal){
     if(!a){mesh.visible=false;continue}
     mesh.matrix.fromArray(a);
     // Let the hem clear the trailing boot during push-off.
-    if(x.k==='premium/cape-of-stars')mesh.matrix.multiply(capeTilt.makeRotationX((.19+.16*run)*weight));
+    if(x.k==='premium/cape-of-stars')mesh.matrix.multiply(capeTilt.makeRotationX((.19+.16*run)*weight+.22*lift));
     mesh.matrixWorldNeedsUpdate=true
    }
   }
   return contact;
  }
  update(0,0);
- return {group,update,height:1.83*cfg.h};
+ const height=1.83*cfg.h;
+ let clearance=height+.075;
+ // Include rigid hats, crowns and high hairstyles in the ceiling check.
+ for(const {mesh,x} of pieces){
+  if(!['hair','hat','head'].includes(x.slot))continue;
+  if(x.A.skin){clearance=Math.max(clearance,height+.24);continue}
+  const M=mesh.matrix.elements,pos=x.A.pos;
+  for(let i=0;i<pos.length;i+=3){
+   const top=M[1]*pos[i]+M[5]*pos[i+1]+M[9]*pos[i+2]+M[13];
+   clearance=Math.max(clearance,group.position.y+scale*top+.06)
+  }
+ }
+ return {group,update,height,clearance};
 }

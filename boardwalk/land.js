@@ -1,22 +1,40 @@
-import boxes from './solids.js?v=6dd16ae1';
+import boxes,{roofs} from './solids.js?v=26d801c1';
 export const slots = [[.55,22.7],[-1.65,26],[1.85,27],[-.64,30],[1.6,33],[-1.8,32]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const ramps=[[-48,1.23,-1,2.38],[36,1.23,-1,3.30],[-24,.94,-6,-9.38],[24,.94,-6,-9.38]];
-// Separate decks and the two beach halves so a player cannot skip through the piles.
+// The geometry and the walking surface both use these flights. Dimensions are
+// [left, right, top Z, bottom Z]. Top elevation is two metres above sea level.
+export const risers=12;
+export const flights=[
+ [-66,66,-6,-9.4],
+ [-53.7,-42.3,-1,2.4],[-10.9,-5.5,-1,2.4],
+ [5.5,10.9,-1,2.4],[30.3,41.7,-1,3.3]
+];
 export function surface(x,z){
- if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z< -27.33||z>78.42)return null;
- for(const [cx,w,a,b] of ramps){
+ if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>78.42)return null;
+ if(z< -27.33&&(x<18||x>48||z< -29.30))return null;
+ if(z<=-9.4)return [0,'street'];
+ if(z>=-6&&z<=-1.4)return [2,'wood'];
+ for(const [l,r,a,b] of flights){
+  if(x<=l-.2||x>=r+.2)continue;
   const t=(z-a)/(b-a);
-  if(t>=-.13&&t<=1&&Math.abs(x-cx)<w+.28){
-   if(Math.abs(x-cx)>w-.29)return null;
-   return [2*clamp(1.04-.99*t,0,1),'wood']
-  }
+  if(t<-.123||t>1)continue;
+  if(x<l+.4||x>r-.4)return null;
+  // Keep the camera on a continuous ramp rather than snapping at every riser.
+  return [2*clamp(1-t,0,1),'wood']
  }
- if(z>=-5.62&&z<=-1.40)return [2,'wood'];
- if(z<=-6.38)return [0,'street'];
- if(z>=-1.4 && ((Math.abs(x)<=3.24&&z<=47.56)||(Math.abs(x)<15.30&&z>=47.56&&z<=77.4)))return [2,'wood'];
- if(z>-.63&&z<33.15&&Math.abs(x)>(z<7.4?5.38:4.38))return [0,'sand'];
- return null;
+ if(z>=-1.4&&((Math.abs(x)<=3.24&&z<=47.56)||(Math.abs(x)<15.30&&z>=47.56&&z<=77.4)))return [2,'wood'];
+ if(z>-.63&&z<33.15&&Math.abs(x)>(z<7.4?5.38:4.38)){
+  if(x>10.95&&x<19.05&&z>8.96&&z<15.04)return [.45,'wood'];
+  if(x>14.20&&x<15.80&&z>=15.04&&z<17.40)return [.45*(17.4-z)/2.36,'wood'];
+  return [0,'sand']
+ }
+ return null
+}
+export function headroom(x,z){
+ const g=surface(x,z);if(!g)return 0;
+ let h=Infinity;
+ for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
+ return h
 }
 export function valid(x,z){
  const ground=surface(x,z); if(!ground)return null;
@@ -33,10 +51,19 @@ export function advance(p,dx,dz){
  }
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
-const cameraBoxes=[...boxes,[-66,66,-6,-1,.05,1.98],[-4,4,-1,47,.05,1.98],[-16,16,47,79,0,1.98]];
+const cameraBoxes=[...boxes,...roofs,[-66,66,-6,-1,.05,1.98],[-4,4,-1,47,.05,1.98],[-16,16,47,79,0,1.98]];
+for(const [l,r,a,b] of flights){
+ for(let i=0;i<risers;i++){
+  const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;
+  cameraBoxes.push([l,r,Math.min(z,Z),Math.max(z,Z),.01,2-(2*i+1)/risers])
+ }
+}
 export function fraction(a,b,pad=.13){
+ const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
+ const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;
  let best=1;
  for(const box of cameraBoxes){
+  if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
   let lo=0,hi=best;
   for(const [key,k] of axes){
    const s=a[key],d=b[key]-s,m=box[k]-pad,M=box[k+1]+pad;

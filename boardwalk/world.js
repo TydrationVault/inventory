@@ -1,13 +1,31 @@
-// TYdration Vault • Boardwalk 5.9.0. Only public appearance and motion belong here.
-import * as T from './three.js?v=6dd16ae1';
-import {advance,valid,slots,clamp,fraction,surface} from './land.js?v=6dd16ae1';
-import {clearWardrobe} from './wardrobe.js?v=6dd16ae1';
-import {person,dispose} from './person.js?v=6dd16ae1';
-import {coast} from './scene.js?v=6dd16ae1';
-import {controls} from './controls.js?v=6dd16ae1';
-import {soundscape} from './audio.js?v=6dd16ae1';
+// TYdration Vault • Boardwalk 5.9.1. Only public appearance and motion belong here.
+import * as T from './three.js?v=26d801c1';
+import {life} from './life.js?v=26d801c1';
+import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=26d801c1';
+import {clearWardrobe} from './wardrobe.js?v=26d801c1';
+import {person,dispose} from './person.js?v=26d801c1';
+import {coast} from './scene.js?v=26d801c1';
+import {controls} from './controls.js?v=26d801c1';
+import {soundscape} from './audio.js?v=26d801c1';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=4.25;
+const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
+const GRAVITY=13.4,TAKEOFF=4.8;
+function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
+function beginJump(air){
+ if(air.flying)return false;
+ air.v=TAKEOFF;air.flying=true;air.age=air.land=0;return true
+}
+function integrateJump(air,dt,floor,ceiling){
+ air.land=Math.max(0,air.land-dt);
+ if(!air.flying){air.y=floor;air.lift=0;return false}
+ air.age+=dt;
+ air.y+=air.v*dt-.5*GRAVITY*dt*dt;air.v-=GRAVITY*dt;
+ if(air.y>ceiling){air.y=ceiling;air.v=Math.min(0,air.v)}
+ air.lift=Math.max(0,air.y-floor);
+ if(air.lift>0||dt===0)return false;
+ air.y=floor;air.v=0;air.flying=false;air.land=.17;return true
+}
 export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:80,music:15,ocean:70,effects:55,muted:false,light:false,showFps:false});
 const approach=(a,b,k)=>a+(b-a)*k;
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -41,8 +59,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
- let renderer,frame,resize,audio,input,player,water,dead=false,time=0,prev=0,paused=false,delay=0;
+ let renderer,frame,resize,audio,input,player,water,ambient,dead=false,time=0,prev=0,paused=false,delay=0;
  const meId=idOf(me),m=prepare(me);m.moving=false;
+ m.jump=validJump(me.jump)?me.jump:0;
+ m.y=surface(m.x,m.z)[0];
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
  function zoom(amount){desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
@@ -65,7 +85,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
  function relocate(at){
   if(dead||!valid(at?.x,at?.z))return false;
-  Object.assign(m,{x:at.x,z:at.z,moving:false});
+  Object.assign(m,{x:at.x,z:at.z,y:surface(at.x,at.z)[0],moving:false});
+  if(validJump(at.jump))m.jump=at.jump;
+  player.air=jumpState(m.y);
   if(Number.isFinite(at.yaw))yaw=m.yaw=at.yaw;
   player.lastX=m.x;player.lastZ=m.z;player.face=m.yaw;drive=player.speed=0;boom=0;delay=0;return true
  }
@@ -99,6 +121,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   scene.add(pivot);pivot.add(spot);
   const a={target,pivot,spot,tag:self?null:label(p.username),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
   pivot.position.set(target.x,surface(target.x,target.z)[0],target.z);
+  a.air=jumpState(pivot.position.y);
+  a.counter=validJump(p.jump)?p.jump:null;
   attach(a,p);return a
  }
  function upsert(p){
@@ -110,6 +134,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.load.catch(e=>{if(!rec.removed&&!dead)console.warn('Boardwalk appearance',e.message)});
   }
   if(Number.isFinite(p.seq)){if(p.seq<=rec.seq)return;rec.seq=p.seq}
+  if(validJump(p.jump)){
+   // First sample is only a baseline. Repeated packets cannot restart a jump.
+   if(rec.counter!==null&&rec.counter!==p.jump)beginJump(rec.air);
+   rec.counter=p.jump
+  }
   if(p.username&&rec.tag.textContent!==String(p.username).slice(0,36)){
    rec.tag.textContent=String(p.username).slice(0,36);rec.mid=0
   }
@@ -142,17 +171,24 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(valid(nx,nz)){p.x=nx;p.z=nz}else{p.x=t.x;p.z=t.z}
   }
   const floor=surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
-  p.y=floor[0];a.lastX=p.x;a.lastZ=p.z;
+  const space=a.air.flying?headroom(p.x,p.z):Infinity;
+  const available=Math.max(0,space-(a.model?.clearance||2.22));
+  const landed=integrateJump(a.air,dt,floor[0],floor[0]+available);
+  p.y=a.air.y;a.lastX=p.x;a.lastZ=p.z;
   a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*15));a.pivot.rotation.y=Math.PI-a.face;
   const step=dist>.75?0:dist;
   const speed=dt>0?Math.min(step/dt,JOG_SPEED):0;
   a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
-  const contact=a.model?.update(dt,step,a.speed);
-  a.spot.visible=p.y===0||p.y===2;
+  const contact=a.model?.update(dt,step,a.speed,a.air);
+  a.spot.visible=floor[0]===0||floor[0]===2;
+  a.spot.position.y=.019-a.air.lift;
+  a.spot.scale.setScalar(1-.18*Math.min(1,a.air.lift));
   if(self){
-   if(contact)audio.step(floor[1]);
+   m.y=p.y;
+   if(landed||contact&&!a.air.flying&&!a.air.land)audio.step(floor[1]);
    audio.tick(p.x,p.z);
   }
+  return landed
  }
  function tags(){
   const w=width,h=height,used=[];
@@ -180,9 +216,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(dead)return;
   try{
    const dt=prev?clamp((now-prev)/1000,0,.09):0;prev=now;time+=dt;
-   const [x,z,dx,dy,jog]=input.poll(dt);yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
+   const [x,z,dx,dy,jog,jump]=input.poll(dt);yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
    const s=Math.sin(yaw),c=Math.cos(yaw),ax=x*c-z*s,az=x*s+z*c;
    const oldX=m.x,oldZ=m.z;
+   const tookOff=!paused&&jump&&!player.air.land&&headroom(m.x,m.z)>player.model.clearance+.08&&beginJump(player.air);
+   if(tookOff)m.jump=(m.jump+1)%10000;
    if(!paused&&(ax||az)){
     const target=jog?JOG_SPEED:WALK_SPEED;
     // Blend Shift changes and let the feet turn before a full reversal.
@@ -193,11 +231,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }else drive=0;
    const moved=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    if(moved)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
+   const landed=body(player,dt,true);for(const a of others.values())body(a,dt,false);
    delay-=dt;
-   if(moved!==m.moving||(moved&&delay<=0)){m.moving=moved;delay=.10;onMove(snapshot())}
-   body(player,dt,true);for(const a of others.values())body(a,dt,false);
+   if(tookOff||landed||moved!==m.moving||((moved||player.air.flying)&&delay<=0)){
+    m.moving=moved;delay=.10;onMove(snapshot())
+   }
    const p=player.pivot.position;
-   D.copy(p);D.y+=1.23;
+   D.copy(p);D.y+=1.23-.5*player.air.lift;
    if(!radius)radius=baseRadius();
    if(!paused)radius=approach(radius,desired||baseRadius(),1-Math.exp(-dt*14));
    // Keep the desired distance while a wall shortens the actual boom.
@@ -213,7 +253,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
    cam.position.copy(D).lerp(B,distance/radius);cam.lookAt(D);cam.updateMatrixWorld();
    player.pivot.visible=distance>.78;
-   tags();water(time);renderer.render(scene,cam);
+   tags();water(time);ambient?.(time,dt,cam,p,others);renderer.render(scene,cam);
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
   }catch(e){fail(e)}
@@ -242,7 +282,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // Progress reports completed stages. No timer is used to guess bytes transferred.
   const task=(promise,weight)=>promise.then(result=>{signal.throwIfAborted();report(weight);return result});
   const all=Array.from(others.values());
-  [water]=await Promise.all([task(coast(scene,renderer,signal),.44),task(player.load,all.length ? .26 : .46),
+  [water,ambient]=await Promise.all([task(coast(scene,renderer,signal),.36),
+   task(life(scene,signal).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(player.load,all.length ? .26 : .46),
    ...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {upsert,remove,configure,pauseInput,destroy,snapshot,relocate}

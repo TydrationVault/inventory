@@ -1,5 +1,5 @@
-import {shapeHair,hairChoices} from './hair.js?v=6dd16ae1';
-import {refineFace} from './face.js?v=6dd16ae1';
+import {shapeHair,hairChoices} from './hair.js?v=26d801c1';
+import {refineFace} from './face.js?v=26d801c1';
 // TYdration Vault 5.8.3 avatar reader and dressing logic, isolated from the battle renderer.
 // Reuses parts.json, rig, shape, covers, wardrobe seats, masks and tints.
 const AV_SKINS = ["#ffe3cf", "#f8d2b0", "#efc095", "#e2aa7d", "#cf9366", "#b97a4e", "#9c623b", "#7d4a2b", "#5e3520", "#46271a"];
@@ -173,11 +173,16 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   /* what lies over what: an outer layer is taken a few millimetres nearer when two are almost at the same place, so trousers never show through a hem and skin never through a sleeve (in heights of a person: .0056 = 1 cm). The .2 in the two shaders is twice the near plane of the camera (.1) */
   const LAYER = { shoes: .0015, bottom: .0045, top: .0095, neck: .0125, hat: .006, glasses: .003, watch: .003, bracelet: .003, earrings: .002, back: 0 };
   /* body shape: how thick each group of bones is (across, front to back), and how wide shoulders and hips are set */
-  const BUILD = { average: {}, slim: { Hips: [.82, .80], Spine: [.78, .76], Spine1: [.78, .78], Spine2: [.80, .80], Neck: [.86, .86], Shoulder: [.78, .80], Arm: [.66, .68], ForeArm: [.72, .74], Hand: [.90, .90], UpLeg: [.72, .76], Leg: [.76, .78], sh: .88, hp: .90 },
-    athletic: { Hips: [.94, .96], Spine: [.84, .90], Spine1: [1.02, 1.02], Spine2: [1.24, 1.16], Neck: [1.16, 1.12], Shoulder: [1.18, 1.16], Arm: [1.30, 1.30], ForeArm: [1.16, 1.16], UpLeg: [1.08, 1.12], Leg: [1.08, 1.12], sh: 1.24, hp: .98 },
-    broad: { Hips: [1.32, 1.40], Spine: [1.48, 1.70], Spine1: [1.42, 1.58], Spine2: [1.28, 1.36], Neck: [1.26, 1.24], Shoulder: [1.24, 1.26], Arm: [1.32, 1.32], ForeArm: [1.24, 1.24], Hand: [1.08, 1.08], UpLeg: [1.30, 1.34], Leg: [1.20, 1.20], sh: 1.18, hp: 1.16 },
-    curvy: { Hips: [1.27, 1.26], Spine: [.96, 1.0], Spine1: [1.02, 1.08], Spine2: [1.10, 1.20], Neck: [1.02, 1.02], Shoulder: [1.06, 1.08], Arm: [1.12, 1.12], ForeArm: [1.06, 1.06], UpLeg: [1.36, 1.30], Leg: [1.16, 1.16], sh: 1.03, hp: 1.16 } };
-  const FACE = { oval: [1, 1, 1], round: [1.06, .965, 1.02], square: [1.045, .99, 1.02], heart: [.985, 1.0, 1], long: [.955, 1.05, .99] };
+  // Shape comes from the torso and joint spacing. Outerwear has its own ease
+  // in the mesh, so keep its sleeve radius independent of shoulder width.
+  const BUILD = {
+    slim: { Hips:[.87,.88], Spine:[.84,.83], Spine1:[.85,.86], Spine2:[.88,.88], Neck:[.91,.91], Shoulder:[.90,.90], Arm:[.83,.85], ForeArm:[.88,.88], Hand:[.94,.94], UpLeg:[.83,.85], Leg:[.85,.86], sh:.91, hp:.93 },
+    average: {},
+    athletic: { Hips:[.94,.96], Spine:[.86,.91], Spine1:[.96,.98], Spine2:[1.12,1.06], Neck:[1.06,1.05], Shoulder:[1.07,1.05], Arm:[1.09,1.07], ForeArm:[1.04,1.03], UpLeg:[1.06,1.07], Leg:[1.05,1.06], sh:1.15, hp:.98 },
+    broad: { Hips:[1.18,1.19], Spine:[1.20,1.24], Spine1:[1.22,1.23], Spine2:[1.18,1.18], Neck:[1.13,1.12], Shoulder:[1.12,1.11], Arm:[1.15,1.14], ForeArm:[1.10,1.10], Hand:[1.04,1.04], UpLeg:[1.17,1.20], Leg:[1.13,1.14], sh:1.19, hp:1.11 },
+    curvy: { Hips:[1.21,1.21], Spine:[.95,1], Spine1:[1,1.04], Spine2:[1.07,1.10], Neck:[1,1], Shoulder:[1.02,1.03], Arm:[1.04,1.05], ForeArm:[1.01,1.01], UpLeg:[1.23,1.20], Leg:[1.12,1.12], sh:1.04, hp:1.13 }
+  };
+  const FACE = { oval:[1,1,1], round:[1.105,.94,1.025], square:[1.105,1.025,1.025], heart:[.968,.94,1], long:[.94,1.075,.99] };
   /* the body type: the same for the body and everything on it (the parts are made on the masculine one). Across and front to back for each bone, shoulders and hips set in or out, height. Multiplied with the shape above */
   const FEM = { Hips: [1.10, 1.04], Spine: [.77, .86], Spine1: [.79, .88], Spine2: [.84, .92], Neck: [.76, .80], Shoulder: [.80, .84], Arm: [.73, .77], ForeArm: [.77, .78], Hand: [.84, .84], HandMiddle4: [.84, .84], UpLeg: [1.04, 1.0], Leg: [.91, .91], Foot: [.90, 1], ToeBase: [.90, 1], sh: .80, hp: 1.07, h: .95 }, half = x => Array.isArray(x) ? x.map(half) : (1 + x) / 2;
   const SEX = { masc: {}, fem: FEM, neutral: Object.fromEntries(Object.entries(FEM).map(([k, x]) => [k, half(x)])) }, BONE = n => (/(?:Left|Right)?(Hips|Spine\d?|Neck|Shoulder|ForeArm|Arm|HandMiddle4|Hand|UpLeg|Leg|Foot|ToeBase)$/.exec(n || "") || [])[1];
@@ -263,6 +268,14 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
       if (k && m.y) for (let i = 0; i < A.n; i++) W[i * 16 + 13] += m.y * k * (r.hi - r.lo) / 1.75; }
     // breathing (the chest gets a little deeper) and the body shape: only the skin around a bone, never the bones after it
     const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.55); x = C.f[0] * e; y = C.f[1] * e; z = C.f[2] * e; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
+    if(C.cover?.includes("arms")){
+      const sleeve = C.c.body==="fem" ? .81 : .76;
+      for(const name of ["LeftArm","RightArm","LeftForeArm","RightForeArm"]){
+        const i=r.i[name]; if(i<0)continue;
+        const scale=name.includes("ForeArm")?sleeve-.08:sleeve;
+        v.K[i*3]*=scale; v.K[i*3+2]*=scale;
+      }
+    }
   }
   const ONE = [1, 1];
 

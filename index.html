@@ -4139,6 +4139,22 @@ html:not(.g28on):has(#p4band:not(:empty)) { scroll-padding-top: calc(var(--navh,
 :is(.w58,#avatared) .av58-body>button:focus-visible{outline:2px solid #86e4ff;outline-offset:2px}
 
 
+/* 5.9.1 | Feature-focused picker */
+#avatared #avopts .avgrid[data-part] {grid-template-columns:repeat(auto-fill,minmax(min(108px,100%),1fr));gap:10px;align-content:start;align-items:stretch}
+#avatared #avopts .avgrid[data-part="build"] {grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px}
+#avatared .avgrid[data-part] .avopt {margin:0;padding:5px 5px 8px;gap:6px;justify-content:flex-start;overflow:hidden}
+#avatared .avgrid[data-part] .avopt>span {font-size:12px;font-weight:650;line-height:1.2;margin:auto 0 0}
+#avatared .avgrid[data-part] .avopt.on {outline:none;border-color:#ffdb87;box-shadow:inset 0 0 0 1px #ffdb87,0 2px 10px #07172999}
+#avatared .avgrid[data-part] .avopt.on>span {color:#ffde84}
+#avatared .avgrid[data-part] .avopt:focus-visible {outline:3px solid #8bdeff;outline-offset:2px}
+#avatared .avgrid[data-part] .avopt>:is(svg,.av-detail) {display:block;object-fit:contain;width:100%;height:auto;aspect-ratio:1/1;max-height:128px;border-radius:9px}
+#avatared .avgrid[data-part="build"] .avopt>:is(svg,.av-detail) {aspect-ratio:.75;max-height:164px;object-fit:cover}
+#avatared .avgrid:is([data-part="eyes"],[data-part="mouth"],[data-part="brows"],[data-part="lips"]) .avopt>:is(svg,.av-detail) {aspect-ratio:1.6;object-fit:cover}
+@media(max-width:760px) {
+  #avatared #avopts .avgrid[data-part] {grid-template-columns:repeat(auto-fill,minmax(min(96px,30%),1fr));gap:7px}
+  #avatared #avopts .avgrid[data-part="build"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 /* Guest practice controls and results */
 .g58result button:focus-visible, .g58tip button:focus-visible {
   outline:3px solid #9ae6ff; outline-offset:2px;
@@ -4581,9 +4597,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251730'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251730'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251730'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251745'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251745'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251745'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4598,9 +4614,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251730'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251730'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251730'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251745'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251745'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251745'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -7003,7 +7019,90 @@ function renderAvatarPrev() {
   avDraft();
 }
 function avDraft() { try { localStorage.setItem("tyd_avatar_draft", JSON.stringify(AVC)); } catch (e) {} }
+// Preview the part being picked. The user's actual selections and premium
+// equipment stay untouched on the interactive avatar.
+const avTiles = (() => {
+  const jobs = new Map(), visible = new Set();
+  let observer, rendering = false;
+  const details = new Set(["eyes", "brows", "mouth", "lips"]);
+  const full = new Set(["build", "bottom", "shoes"]);
+  const portraits = new Set(["face", ...details, "facial", "hair", "hat", "glasses", "earrings", "neck", "top", ...full]);
+
+  function look(c, key, value) {
+    const a = avFix(c);
+    a.height = 1;
+    if (portraits.has(key)) {
+      a.hat = a.glasses = a.neck = a.earrings = a.watch = a.bracelet = "none";
+      a.hair = details.has(key) || key === "glasses" ? "none" : "short";
+      a.facial = "none";
+      if (key === "lips") a.mouth = "smile";
+      if (key === "brows") a.eyes = "normal";
+      if (key === "build") Object.assign(a, { top:"tee", topColor:"#6297bd", bottom:"jeans", bottomColor:"#24394f" });
+      if (key === "bottom") a.top = "tee";
+      if (key === "shoes") a.bottom = "shorts";
+    }
+    a[key] = value;
+    return a;
+  }
+  function show(button, url) {
+    const svg = button.querySelector("svg");
+    if (!url || !svg || !button.isConnected) return;
+    const image = new Image();
+    image.className = "av-detail"; image.alt = "";
+    image.onload = () => { if (button.isConnected && svg.parentNode) svg.replaceWith(image); };
+    image.src = url;
+  }
+  // Only paint visible tiles, on the shared renderer and one at a time. Moving
+  // to another tab invalidates the waiting list without delaying the new tab.
+  async function next() {
+    if (rendering) return;
+    rendering = true;
+    try {
+      while (visible.size) {
+        const b = visible.values().next().value, job = jobs.get(b);
+        visible.delete(b);
+        if (!job || !b.isConnected) continue;
+        try { show(b, await AV3D.photo(...job)); } catch (_) { /* keep SVG */ }
+        jobs.delete(b); observer?.unobserve(b);
+      }
+    } finally { rendering = false; }
+  }
+  function clear() {
+    observer?.disconnect(); jobs.clear(); visible.clear();
+    if (!observer && typeof IntersectionObserver === "function") observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && jobs.has(entry.target)) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      next();
+    }, {rootMargin:"110px 0px"});
+  }
+  function attach(b, a, key) {
+    b.dataset.part = key;
+    b.setAttribute("aria-pressed", String(b.classList.contains("on")));
+    if (!portraits.has(key)) return;
+    const svg = b.querySelector("svg");
+    if (svg && details.has(key)) {
+      const box = svg.viewBox.baseVal;
+      const mouth = key === "mouth" || key === "lips";
+      const w = mouth ? 36 : 47, h = w * .63;
+      const cx = box.x + box.width/2, cy = box.y + 33 + (mouth ? 17 : key === "brows" ? -5 : 1);
+      svg.setAttribute("viewBox", [cx-w/2,cy-h/2,w,h].join(" "));
+      svg.setAttribute("preserveAspectRatio","xMidYMid slice");
+    }
+    if (AVE.flat) return;
+    const args = [a, key === "build" ? 264 : 192, full.has(key), key];
+    const cached = AV3D.photoNow(...args);
+    if (cached) { queueMicrotask(() => show(b,cached)); return; }
+    jobs.set(b,args);
+    if (observer) observer.observe(b);
+    else { visible.add(b); queueMicrotask(next); }
+  }
+  return {clear,look,attach};
+})();
+
 function renderAvOpts() {
+  avTiles.clear();
   const cat = AV_CATS.find(c => c[0] === AVCAT);
   const box = $("avopts"); box.innerHTML = ""; if (AVCAT === "premium") return avPremium(box);
   for (const [key, label, kind, head] of cat[2]) {
@@ -7013,11 +7112,13 @@ function renderAvOpts() {
     if (key === "body") {
       row.className = "av58-body"; for (const [val, name] of AV_BODIES) { const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", AVC.body === val); b.onclick = () => { avBody(val); renderAvatarPrev(); renderAvOpts(); }; row.appendChild(b); }
     } else if (kind === "opt") {
+      row.dataset.part = key;
       for (const [val, name] of key === "build" ? avBuilds(AVC.body) : AV59Looks.choices(key, AVC.body)) {
         const b = document.createElement("button"); b.type = "button"; b.className = "avopt" + (AVC[key] === val ? " on" : "") + (head === 1 ? " head" : head === 2 ? " upper" : "");
         b.title = name; b.setAttribute("aria-label", name);
-        b.innerHTML = avatarSVG(Object.assign({}, AVC, { [key]: val }), { head: head === 1 && !AV_FACEKEYS.includes(key), face: AV_FACEKEYS.includes(key), upper: head === 2, legs: head === 3, feet: head === 4 }) + "<span>" + name + "</span>";
-        AV59Looks.thumbnail(b, key, val, AVC); if (key === "build") { row.classList.add("av9-four"); avShape(b, val); }
+        const option = avTiles.look(AVC, key, val);
+        b.innerHTML = avatarSVG(option, { head: head === 1 && !AV_FACEKEYS.includes(key), face: AV_FACEKEYS.includes(key), upper: head === 2, legs: head === 3, feet: head === 4 }) + "<span>" + name + "</span>";
+        avTiles.attach(b, option, key);
         b.onclick = () => { AVC[key] = val; renderAvatarPrev(); renderAvOpts(); };
         row.appendChild(b);
       }
@@ -11911,7 +12012,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612251730";
+const HERO_PIC_V = "202612251745";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -16146,7 +16247,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612251730";
+const TYD_BUILD = "202612251745";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -28402,11 +28503,16 @@ const AV3D = (() => {
   /* what lies over what: an outer layer is taken a few millimetres nearer when two are almost at the same place, so trousers never show through a hem and skin never through a sleeve (in heights of a person: .0056 = 1 cm). The .2 in the two shaders is twice the near plane of the camera (.1) */
   const LAYER = { shoes: .0015, bottom: .0045, top: .0095, neck: .0125, hat: .006, glasses: .003, watch: .003, bracelet: .003, earrings: .002, back: 0 };
   /* body shape: how thick each group of bones is (across, front to back), and how wide shoulders and hips are set */
-  const BUILD = { average: {}, slim: { Hips: [.82, .80], Spine: [.78, .76], Spine1: [.78, .78], Spine2: [.80, .80], Neck: [.86, .86], Shoulder: [.78, .80], Arm: [.66, .68], ForeArm: [.72, .74], Hand: [.90, .90], UpLeg: [.72, .76], Leg: [.76, .78], sh: .88, hp: .90 },
-    athletic: { Hips: [.94, .96], Spine: [.84, .90], Spine1: [1.02, 1.02], Spine2: [1.24, 1.16], Neck: [1.16, 1.12], Shoulder: [1.18, 1.16], Arm: [1.30, 1.30], ForeArm: [1.16, 1.16], UpLeg: [1.08, 1.12], Leg: [1.08, 1.12], sh: 1.24, hp: .98 },
-    broad: { Hips: [1.32, 1.40], Spine: [1.48, 1.70], Spine1: [1.42, 1.58], Spine2: [1.28, 1.36], Neck: [1.26, 1.24], Shoulder: [1.24, 1.26], Arm: [1.32, 1.32], ForeArm: [1.24, 1.24], Hand: [1.08, 1.08], UpLeg: [1.30, 1.34], Leg: [1.20, 1.20], sh: 1.18, hp: 1.16 },
-    curvy: { Hips: [1.27, 1.26], Spine: [.96, 1.0], Spine1: [1.02, 1.08], Spine2: [1.10, 1.20], Neck: [1.02, 1.02], Shoulder: [1.06, 1.08], Arm: [1.12, 1.12], ForeArm: [1.06, 1.06], UpLeg: [1.36, 1.30], Leg: [1.16, 1.16], sh: 1.03, hp: 1.16 } };
-  const FACE = { oval: [1, 1, 1], round: [1.06, .965, 1.02], square: [1.045, .99, 1.02], heart: [.985, 1.0, 1], long: [.955, 1.05, .99] };
+  // Shape comes from the torso and joint spacing. Outerwear has its own ease
+  // in the mesh, so keep its sleeve radius independent of shoulder width.
+  const BUILD = {
+    slim: { Hips:[.87,.88], Spine:[.84,.83], Spine1:[.85,.86], Spine2:[.88,.88], Neck:[.91,.91], Shoulder:[.90,.90], Arm:[.83,.85], ForeArm:[.88,.88], Hand:[.94,.94], UpLeg:[.83,.85], Leg:[.85,.86], sh:.91, hp:.93 },
+    average: {},
+    athletic: { Hips:[.94,.96], Spine:[.86,.91], Spine1:[.96,.98], Spine2:[1.12,1.06], Neck:[1.06,1.05], Shoulder:[1.07,1.05], Arm:[1.09,1.07], ForeArm:[1.04,1.03], UpLeg:[1.06,1.07], Leg:[1.05,1.06], sh:1.15, hp:.98 },
+    broad: { Hips:[1.18,1.19], Spine:[1.20,1.24], Spine1:[1.22,1.23], Spine2:[1.18,1.18], Neck:[1.13,1.12], Shoulder:[1.12,1.11], Arm:[1.15,1.14], ForeArm:[1.10,1.10], Hand:[1.04,1.04], UpLeg:[1.17,1.20], Leg:[1.13,1.14], sh:1.19, hp:1.11 },
+    curvy: { Hips:[1.21,1.21], Spine:[.95,1], Spine1:[1,1.04], Spine2:[1.07,1.10], Neck:[1,1], Shoulder:[1.02,1.03], Arm:[1.04,1.05], ForeArm:[1.01,1.01], UpLeg:[1.23,1.20], Leg:[1.12,1.12], sh:1.04, hp:1.13 }
+  };
+  const FACE = { oval:[1,1,1], round:[1.105,.94,1.025], square:[1.105,1.025,1.025], heart:[.968,.94,1], long:[.94,1.075,.99] };
   /* the body type: the same for the body and everything on it (the parts are made on the masculine one). Across and front to back for each bone, shoulders and hips set in or out, height. Multiplied with the shape above */
   const FEM = { Hips: [1.10, 1.04], Spine: [.77, .86], Spine1: [.79, .88], Spine2: [.84, .92], Neck: [.76, .80], Shoulder: [.80, .84], Arm: [.73, .77], ForeArm: [.77, .78], Hand: [.84, .84], HandMiddle4: [.84, .84], UpLeg: [1.04, 1.0], Leg: [.91, .91], Foot: [.90, 1], ToeBase: [.90, 1], sh: .80, hp: 1.07, h: .95 }, half = x => Array.isArray(x) ? x.map(half) : (1 + x) / 2;
   const SEX = { masc: {}, fem: FEM, neutral: Object.fromEntries(Object.entries(FEM).map(([k, x]) => [k, half(x)])) }, BONE = n => (/(?:Left|Right)?(Hips|Spine\d?|Neck|Shoulder|ForeArm|Arm|HandMiddle4|Hand|UpLeg|Leg|Foot|ToeBase)$/.exec(n || "") || [])[1];
@@ -28526,6 +28632,14 @@ const AV3D = (() => {
       if (k && m.y) for (let i = 0; i < A.n; i++) W[i * 16 + 13] += m.y * k * (r.hi - r.lo) / 1.75; }
     // breathing (the chest gets a little deeper) and the body shape: only the skin around a bone, never the bones after it
     const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.55); x = C.f[0] * e; y = C.f[1] * e; z = C.f[2] * e; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
+    if(C.cover?.includes("arms")){
+      const sleeve = C.c.body==="fem" ? .81 : .76;
+      for(const name of ["LeftArm","RightArm","LeftForeArm","RightForeArm"]){
+        const i=r.i[name]; if(i<0)continue;
+        const scale=name.includes("ForeArm")?sleeve-.08:sleeve;
+        v.K[i*3]*=scale; v.K[i*3+2]*=scale;
+      }
+    }
   }
   const ONE = [1, 1];
 
@@ -28575,7 +28689,23 @@ const AV3D = (() => {
     const M = new Float32Array(16), W = v.W, K = v.K; for (let c = 0; c < 4; c++) for (let q = 0; q < 4; q++) M[c * 4 + q] = W[i * 16 + c * 4 + q] * (c < 3 ? K[i * 3 + c] : 1); return mm(M, L);
   }
   // what the picture shows: [middle, height, width, looking down], in heights of a normal person
+  // Camera centres for editor tiles are measured in head-bone coordinates.
+  // The front-on angle keeps skin tone, expression and scale comparable.
+  const DETAIL = {
+    eyes:[.108,.159], brows:[.124,.168], mouth:[.034,.111], lips:[.034,.101],
+    facial:[.025,.287], face:[.109,.335], glasses:[.105,.265]
+  };
   function view(v) {
+    if (v.detail && DETAIL[v.detail] && v.box0) {
+      const [offset,span] = DETAIL[v.detail], r=rig(v.body), j=r.i.Head, q=j*16;
+      const scale = v.box0.s, W=v.W, K=v.KB;
+      const middle = (W[q+13]+W[q+5]*offset*K[3*j+1]+W[q+9]*.092*K[3*j+2]-r.lo)*scale;
+      const field = (span+.037)*scale;
+      return [middle,field,field,0,1];
+    }
+    if (v.detail==="build") return [v.cfg.h*.505,1.042,.64,0,0];
+    if (v.detail==="top") return [v.cfg.h*.67,.478,.506,.025,0];
+    if (v.detail==="neck") return [v.cfg.h*.78,.336,.363,.04,0];
     const t = v.cfg.h, k = t / .96, f = v.frame, b = v.box || { h: .25 * k, w: .22 * k, top: t }, c = v.hc || [0, b.top - b.h / 2, 0], g = v.wd || 0, [ww, wt] = v.wing || [0, 0]; if (f === "legs") return [t * .275, .62, .46, .05, 0]; if (f === "feet") return [t * .085, .27, .34, .16, 0];
     if (f === "head") return [c[1], b.h * 1.16, b.w * 1.14, .02, 1]; if (f === "bust") { const hi = Math.max(c[1] + b.h * .56, wt && wt + .03), lo = c[1] - b.h * .5 - (.20 + .20 * g) * k; return [(hi + lo) / 2, (hi - lo) * (1 + .12 * g), Math.max(b.w * 1.2, .42 * k + .22 * k * g, ww * 2.08), .05, .7 * (1 - g)]; }
     const h = Math.max(1.19, b.top + .14, wt + .14) * (1 + .10 * g); return [h / 2 - .06, h, Math.max((.56 + .22 * g) * Math.max(1, k), ww * 2.1), .05, 0];
@@ -28682,17 +28812,21 @@ const AV3D = (() => {
   /* ---------- the round picture: one drawing for each different avatar, one after the other, when the page has a moment ---------- */
   const PH = new Map(), KEYS = ["body", "build", "skin", "face", "eyes", "eyeColor", "brows", "mouth", "lips", "facial", "hair", "hairColor", "hat", "hatColor", "glasses", "glassesColor", "top", "topColor", "accent", "earrings", "neck", "jewelColor"]; let chain = Promise.resolve();
   // a picture made once stays on this device until the next version of the site: a list of players costs nothing the second time
-  const BOX = "tyd-avatar-style2-" + (VER.slice(3) || "0"), addr = k => { let a = 2166136261, b = 5381; for (let i = 0; i < k.length; i++) { a = Math.imul(a ^ k.charCodeAt(i), 16777619); b = Math.imul(b, 33) ^ k.charCodeAt(i); } return BASE + "photo/" + (a >>> 0).toString(36) + (b >>> 0).toString(36) + k.length; }; let boxP = null;
+  const BOX = "tyd-avatar-style3-" + (VER.slice(3) || "0"), addr = k => { let a = 2166136261, b = 5381; for (let i = 0; i < k.length; i++) { a = Math.imul(a ^ k.charCodeAt(i), 16777619); b = Math.imul(b, 33) ^ k.charCodeAt(i); } return BASE + "photo/" + (a >>> 0).toString(36) + (b >>> 0).toString(36) + k.length; }; let boxP = null;
   const box = () => boxP || (boxP = (async () => { if (!window.caches) return null; for (const n of await caches.keys()) if (n.startsWith("tyd-avatar-") && n !== BOX) await caches.delete(n); const c = await caches.open(BOX), L = await c.keys(); for (let i = 0; i < L.length - 400; i++) await c.delete(L[i]); return c; })().catch(() => null));
   async function kept(k) { try { const c = await box(), r = c && await c.match(addr(k)); return r ? URL.createObjectURL(await r.blob()) : null; } catch (e) { return null; } }
   function keep(k, b) { box().then(c => c && c.put(addr(k), new Response(b))).catch(() => {}); }
   let slowP = 0;
   const pkey = (av, s) => { const c = avFix(av || AV_DEFAULT), w = (av && av.wear) || {}; return s + "|" + KEYS.map(k => c[k]).join() + "|" + ["hat", "head", "glasses", "earrings", "neck", "top"].map(k => slug(w[k])).join(); };
   const vkey = (av, s, full) => full ? s + "|full|" + JSON.stringify([avFix(av || AV_DEFAULT), (av && av.wear) || 0]) : pkey(av, s);
-  function photoNow(av, size, full) { const p = PH.get(vkey(av, size || 96, full)); return p && p.url || null; }
-  function photo(av, size, full) {                                                                  // full = the whole person instead of the head
-    size = Math.max(24, Math.min(512, Math.round(size || 96))); const k = vkey(av, size, full), had = PH.get(k); if (had) { PH.delete(k); PH.set(k, had); return had.p; } const e = {}; PH.set(k, e);
-    e.p = chain = chain.catch(() => {}).then(async () => { const url0 = await kept(k); if (url0) return e.url = url0; if (!H3D.ok()) throw new Error("no 3D"); const v = { pic: !full, frame: full ? "full" : "head", yaw: full ? -.12 : -.32, name: "idle", t: 0, life: 0, shut: 0, next: 9 }; if (!await dress(v, av, 0)) throw new Error("no picture"); if (window.requestIdleCallback) await new Promise(r => requestIdleCallback(r, { timeout: 400 })); const c = document.createElement("canvas"); c.width = c.height = size; const ms = paint(v, size, size, c.getContext("2d")); if (ms === false) throw new Error("no picture"); STAT.photos++; slowP = ms > 220 ? slowP + 1 : 0;
+  function portraitKey(av,size,full,detail) {
+    return (detail ? "tile:"+detail+"|" : "") + vkey(av,size,full);
+  }
+  function photoNow(av, size, full, detail) { const p = PH.get(portraitKey(av, size || 96, full, detail)); return p && p.url || null; }
+  function photo(av, size, full, detail) {                                                                  // full = the whole person instead of the head
+    size = Math.max(24, Math.min(512, Math.round(size || 96))); const k = portraitKey(av, size, full, detail), had = PH.get(k); if (had) { PH.delete(k); PH.set(k, had); return had.p; } const e = {}; PH.set(k, e);
+    e.p = chain = chain.catch(() => {}).then(async () => { const url0 = await kept(k); if (url0) return e.url = url0; if (!H3D.ok()) throw new Error("no 3D"); const v = { pic: !full, detail, frame: detail==="bottom"?"legs":detail==="shoes"?"feet":full?"full":"head",
+      yaw: detail==="earrings"?-.92:detail==="hair"?-.43:detail==="hat"?-.32:detail==="shoes"?-.54:detail?0:full?-.12:-.32, name: "idle", t: 0, life: 0, shut: 0, next: 9 }; if (!await dress(v, av, 0)) throw new Error("no picture"); if (window.requestIdleCallback) await new Promise(r => requestIdleCallback(r, { timeout: detail ? 70 : 400 })); const c = document.createElement("canvas"); c.width = c.height = size; const ms = paint(v, size, size, c.getContext("2d")); if (ms === false) throw new Error("no picture"); STAT.photos++; slowP = ms > 220 ? slowP + 1 : 0;
       e.url = await new Promise(r => c.toBlob ? c.toBlob(b => { if (b) keep(k, b); r(b ? URL.createObjectURL(b) : c.toDataURL()); }, "image/webp", .9) : r(c.toDataURL())); while (PH.size > 150) { const [o, q] = PH.entries().next().value; PH.delete(o); if (q.url && q.url.startsWith("blob:")) URL.revokeObjectURL(q.url); } return e.url; }).catch(er => { PH.delete(k); return null; });
     return e.p;
   }
@@ -29679,7 +29813,7 @@ const BWK = (function () {
   function enter() {
     if (!ME) return openLogin(true); if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
     const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
-    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><p class="bw-hint" hidden>Hold Shift to jog. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
+    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><p class="bw-hint" hidden>Shift to jog. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
     document.body.appendChild(el); document.documentElement.classList.add("inarena", "bwon"); try { history.pushState({ bw: 1 }, ""); v.pushed = true; } catch (e) {}     // no address on purpose: a step with the same address would not count as a step
     try { v.audio = new (window.AudioContext || window.webkitAudioContext)(); v.audio.resume().catch(() => {}); } catch (e) { v.audio = null; }     // phones only allow sound that starts with a tap
     el.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || S !== v) return; ({ menu: () => menu(v), leave: () => leave(v), retry: () => begin(v) })[b.dataset.a](); });
@@ -29730,7 +29864,7 @@ const BWK = (function () {
   const SL = [["Sound", [["master", "Master"], ["music", "Music"], ["ocean", "Ocean"], ["effects", "Sound effects"]], [["muted", "Mute all"]]], ["Camera", [["mouse", "Mouse speed"], ["stick", "Controller speed"], ["touch", "Touch speed"], ["deadzone", "Stick dead zone", 40]], [["invertY", "Invert up and down"]]], ["Picture", [], [["light", "Light graphics", "Smoother on older phones. Works best after you leave and come back in."], ["showFps", "Show frames per second"]]]];
   // how to move, for the device in your hands
   const mouse = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const HOW = () => mouse() ? [["Walk", "W A S D"], ["Jog", "Hold Shift"], ["Look around", "Drag the mouse or use the arrow keys"], ["Zoom", "Scroll"], ["Settings", "Esc"]] : [["Walk", "Left side of the screen"], ["Look around", "Drag on the right side"]];
+  const HOW = () => mouse() ? [["Walk", "W A S D"], ["Jog", "Hold Shift"], ["Jump", "Space"], ["Look around", "Drag the mouse or use the arrow keys"], ["Zoom", "Scroll"], ["Settings", "Esc"]] : [["Walk", "Left side of the screen"], ["Look around", "Drag on the right side"], ["Jump", "Button at the bottom right"]];
   function menu(v) {
     if (S !== v || v.menu || !v.world) return; v.menu = true; v.world.pauseInput(true); const d = v.panel = document.createElement("div"); d.className = "bw-pan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Settings");
     d.innerHTML = '<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="go">Resume</button></header><div class="bw-scroll">' + SL.map(([h, L, c]) => "<section><h3>" + h + "</h3>" + L.map(([k, t, m]) => '<label class="bw-r"><span>' + t + '</span><input type="range" min="0" max="' + (m || 100) + '" step="1" data-k="' + k + '" aria-label="' + t + '"><output></output></label>').join("") + c.map(x => '<label class="bw-r bw-c"><span>' + x[1] + (x[2] ? "<small>" + x[2] + "</small>" : "") + '</span><input type="checkbox" data-k="' + x[0] + '" aria-label="' + x[1] + '"></label>').join("") + "</section>").join("") + "<section><h3>Controls</h3><dl class=\"bw-how\">" + HOW().map(([a, b]) => "<dt>" + a + "</dt><dd>" + b + "</dd>").join("") + "</dl></section>" + '<button type="button" class="t2-btn" data-p="def">Reset to defaults</button></div><footer><button type="button" class="t2-btn gold" data-p="go">Resume</button><button type="button" class="t2-btn" data-p="out">Leave the Boardwalk</button></footer></div>';
