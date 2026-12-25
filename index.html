@@ -4377,6 +4377,12 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 @media (max-width: 760px) { .bw-pan { align-items: flex-end; padding: calc(12px + env(safe-area-inset-top)) 0 0; } .bw-card { max-width: none; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom); } .bw-r { grid-template-columns: 124px minmax(0, 1fr) 40px; } .bw-c { grid-template-columns: minmax(0, 1fr) auto; } .bw-enter { min-height: 44px; margin-top: 4px; padding: 8px 22px; font-size: 15px; } }
 @media (max-width: 420px) { .bw-top .bw-b[data-a="menu"] span { display: none; } }
 
+/* 5.9.1: the announcement for returning visitors */
+.nws .t2-shbody { padding: 0 0 22px; } .nws-pic { display: block; width: 100%; height: 190px; object-fit: cover; object-position: 50% 40%; } .nws p { margin: 18px 22px 20px; font-size: 16.5px; line-height: 1.5; }
+.nws-b { display: flex; gap: 10px; margin: 0 22px; } .nws-b .t2-btn { flex: 1 1 0; min-width: 0; min-height: 50px; } .nws-b .nws-go { flex-grow: 1.6; }
+@media (max-width: 760px) { .nws .t2-shbody { padding-bottom: calc(18px + env(safe-area-inset-bottom)); } .nws-pic { height: 170px; } }
+@media (max-width: 360px) { .nws-b { flex-direction: column; } .nws-b .t2-btn { flex: none; } }
+
 /* ---- the site's window around it ---- */
 #vaultmodal .vbox.v9 > .vaura, #vaultmodal .vbox.v9 > .vrays, #vaultmodal .vbox.v9 > .vsparks, #vaultmodal .vbox.v9 > .vring, #vaultmodal .vbox.v9 > .vglow, #vvideo, #vcanvas { display: none !important; }
 .v9safe { display: none; position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .6)); animation: v9fl 3s ease-in-out infinite; } .v9sit .v9safe { display: block; } @keyframes v9fl { 50% { transform: translateY(-9px); } }
@@ -4575,9 +4581,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251710'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251710'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251710'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251730'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251730'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251730'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4592,9 +4598,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251710'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251710'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251710" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251710'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251730'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251730'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251730" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251730'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -11905,7 +11911,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612251710";
+const HERO_PIC_V = "202612251730";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -16140,7 +16146,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612251710";
+const TYD_BUILD = "202612251730";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -21776,6 +21782,8 @@ const T2 = (function () {
    (the bars themselves are drawn in nav.html; during a battle html.inarena hides them, see u28.css) */
 
 /* ---------- 1. the bars ---------- */
+// 5.9.1: was this browser here before today's visit? Read before anything on the page writes its own marks (used by p11_news.js)
+const SH2_BEEN = (() => { try { const L = localStorage, S = sessionStorage, was = ["tyd_visited", "tyd_name", "tyd_gt", "tyd_welcomed"].some(k => L.getItem(k)) || Object.keys(L).some(k => /^sb-.*-auth-token$/.test(k)); if (!was) S.setItem("tyd_first", "1"); return was && !S.getItem("tyd_first"); } catch (e) { return false; } })();
 const SH2 = { open: null };                                                                 // the shell's own open window (the account menu or Find a vault)
 function sh2Icons(root) { root.querySelectorAll("[data-ic]").forEach(e => { if (e.dataset.icd) return; e.dataset.icd = 1; const dock = e.closest(".sh2-links"), s = e.classList.contains("sh2-ub") ? 21 : dock ? 19 : e.dataset.ic === "ChevronDown" ? 16 : e.classList.contains("t2-row") ? 20 : 18;
   e.insertAdjacentHTML("afterbegin", T2.ic(e.dataset.ic, s)); if (e.classList.contains("t2-row") && !e.dataset.end) e.insertAdjacentHTML("beforeend", T2.ic("ChevronRight", 16)); }); }
@@ -29659,9 +29667,9 @@ const BWK = (function () {
         if (m.t === "no") return lost(m.why); if (m.t === "in") { clearTimeout(wait); tries = 0; inside = true; R.room = m.room; ping = setInterval(() => { try { w.send("ping"); } catch (x) {} }, 20000); on.in(m); if (last) R.move(last, true); return; }
         if (m.t === "+") on.come(m.p); else if (m.t === "-") on.go(m.id); else if (m.t === "m") on.move(m); else if (m.t === "at") on.at(m); };
     }
-    const put = p => { sent = performance.now(); late = 0; try { ws.send(JSON.stringify({ t: "m", x: p.x, y: 0, z: p.z, r: p.yaw, s: p.moving ? 1 : 0 })); } catch (e) {} };
-    R.move = (p, now) => { if (dead || ![p.x, p.z, p.yaw].every(Number.isFinite)) return; const stop = last && last.moving && !p.moving; last = { x: +p.x.toFixed(3), z: +p.z.toFixed(3), yaw: +(p.yaw % (2 * Math.PI)).toFixed(3), moving: !!p.moving }; if (!inside || !ws) return;   // about five a second, and always the last one
-      const left = 200 - (performance.now() - sent); if (now || stop || left <= 0) { clearTimeout(late); return put(last); } if (!late) late = setTimeout(() => { late = 0; if (inside && ws) put(last); }, left); };
+    const put = p => { sent = performance.now(); late = 0; try { ws.send(JSON.stringify({ t: "m", x: p.x, y: p.j == null ? 0 : p.y || 0, z: p.z, r: p.yaw, s: p.moving ? 1 : 0, j: p.j })); } catch (e) {} };
+    R.move = (p, now) => { if (dead || ![p.x, p.z, p.yaw].every(Number.isFinite)) return; const stop = last && last.moving && !p.moving, j = Number.isInteger(p.jump) ? Math.abs(p.jump) % 10000 : undefined, hop = !!last && j !== last.j; last = { j, y: j != null && Number.isFinite(p.y) ? +Math.min(40, Math.max(-5, p.y)).toFixed(3) : 0, x: +p.x.toFixed(3), z: +p.z.toFixed(3), yaw: +(p.yaw % (2 * Math.PI)).toFixed(3), moving: !!p.moving }; if (!inside || !ws) return;   // about five a second, and always the last one
+      const left = 200 - (performance.now() - sent); if (now || stop || hop || left <= 0) { clearTimeout(late); return put(last); } if (!late) late = setTimeout(() => { late = 0; if (inside && ws) put(last); }, left); };
     R.close = () => { if (dead) return; dead = true; off(); const w = ws; ws = null; if (w) { w.onmessage = w.onclose = w.onerror = null; try { if (w.readyState === 1) w.send('{"t":"bye"}'); w.close(); } catch (e) {} } };
     open(); return R;
   }
@@ -29682,12 +29690,12 @@ const BWK = (function () {
   function fail(v, why) { if (S !== v) return; stop(v); q(v, ".bw-load").hidden = false; q(v, ".bw-top").hidden = true; note(v, ""); q(v, ".bw-say").textContent = WHY[why] || WHY.net; q(v, ".bw-load .t2-bar").hidden = true; const r = q(v, '[data-a="retry"]'), c = q(v, '.bw-load [data-a="leave"]'); r.hidden = why === "testers" || why === "closed"; c.textContent = "Return Home"; (r.hidden ? c : r).focus({ preventScroll: true }); }
   function stop(v) { v.ac.abort(); shut(v); q(v, ".bw-hint").hidden = true; if (v.net) v.net.close(); v.net = null; const w = v.world; v.world = null; if (w) try { w.destroy(); } catch (e) {} v.people.clear(); q(v, ".bw-world").textContent = ""; }
   const note = (v, t) => { const n = q(v, ".bw-note"); n.textContent = t; n.hidden = !t; };
-  const count = v => { q(v, ".bw-room span").textContent = (v.people.size + 1) + " of " + v.max; };
+  const count = v => { q(v, ".bw-room span").textContent = (v.people.size + 1) + "/" + v.max + " players"; };      // people the room knows: real players, never the figures of the world
   // name and look of a player: the public profile, and what the server says they wear
   async function looks(ids) { try { await Promise.all([loadProfiles(ids.filter(i => !PROF[i])), wearNeed(ids.filter(i => !wearOf(i)))]); } catch (e) {} }
   const who = (id, n) => { const p = id === (ME && ME.id) ? ME : PROF[id] || { id, username: n }; let a = null; try { a = avOf(p); } catch (e) {} return { id, username: n || p.username, avatar: a, wear: wearOf(id) || {} }; };
   // 0, 0 is somebody who has not walked in yet: they wait at their own starting spot
-  const at = p => p.x || p.z ? { x: p.x, z: p.z, yaw: p.r, moving: !!p.s } : {}, up = (v, p) => { if (v.world) try { v.world.upsert(p); } catch (e) {} };
+  const at = p => p.x || p.z ? Object.assign({ x: p.x, z: p.z, yaw: p.r, moving: !!p.s }, p.j == null ? null : { jump: p.j, y: p.y }) : {}, up = (v, p) => { if (v.world) try { v.world.upsert(p); } catch (e) {} };
   async function begin(v) {
     if (S !== v) return; stop(v); v.ac = new AbortController(); v.pct = 0; v.max = 6; const sig = v.ac.signal, ok = () => S === v && !sig.aborted;
     q(v, ".bw-load").hidden = false; q(v, ".bw-load .t2-bar").hidden = false; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, '[data-a="retry"]').hidden = true; q(v, '.bw-load [data-a="leave"]').textContent = "Cancel"; bar(v, .06);
@@ -29697,7 +29705,7 @@ const BWK = (function () {
         if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); } },
       gone: (n, why) => { if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
       come: p => come(p), go: id => { v.people.delete(id); if (v.world) { v.world.remove(id); count(v); } },
-      move: m => { const p = v.people.get(m.id); if (!p) return; Object.assign(p, { x: m.x, z: m.z, r: m.r, s: m.s }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => { if (v.world && v.world.relocate && (m.x || m.z)) try { v.world.relocate({ x: m.x, z: m.z, yaw: m.r }); } catch (e) {} }
+      move: m => { const p = v.people.get(m.id); if (!p) return; Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => { if (v.world && v.world.relocate && (m.x || m.z)) try { v.world.relocate({ x: m.x, z: m.z, yaw: m.r }); } catch (e) {} }
     });
     const come = p => { v.people.set(p.id, p); if (!v.world) return; count(v); looks([p.id]).then(() => { const c = v.people.get(p.id); if (ok() && c && v.world) up(v, Object.assign(who(p.id, c.n), at(c), { slot: c.spot })); }); };
     try {
@@ -29707,7 +29715,7 @@ const BWK = (function () {
       const w = await W.mountWorld({ container: q(v, ".bw-world"), me, players: [...v.people.values()].map(p => Object.assign(who(p.id, p.n), at(p), { slot: p.spot })), settings: Object.assign({}, v.set), signal: sig, audioContext: v.audio || undefined, onProgress: f => { if (ok()) bar(v, .5 + .48 * f); }, onMove: p => { if (ok() && v.net) v.net.move(p); }, onMenu: () => { if (ok()) v.menu ? shut(v) : menu(v); }, onError: () => { if (ok()) fail(v, "world"); } });
       if (!ok()) { try { w.destroy(); } catch (e) {} return; }
       v.world = w; const on = new Set(v.people.keys()); m.people.forEach(p => { if (!on.has(p.id)) w.remove(p.id); }); v.people.forEach((p, i) => { if (!m.people.some(x => x.id === i)) come(p); else up(v, Object.assign({ id: i }, at(p))); });      // who came, went or walked while it loaded
-      try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false }, true); } catch (e) {}
+      try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false, jump: s.jump, y: s.y }, true); } catch (e) {}
       bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = false; if (mouse()) { const h = q(v, ".bw-hint"); h.hidden = false; setTimeout(() => { h.hidden = true; }, 7000); } const a = document.activeElement; if (a && v.el.contains(a)) a.blur();
     } catch (e) { if (ok()) { console.warn("boardwalk", e); fail(v, "world"); } }
   }
@@ -29743,6 +29751,25 @@ const BWK = (function () {
   const _h = sh2Home; sh2Home = function () { const r = _h.apply(this, arguments); paint(); ask(); return r; };
   setInterval(() => { if (S && (!ME || ME.id !== S.id)) leave(S); }, 1500);
   return { enter, get on() { return !!S; }, _: { room, clean, get S() { return S; }, ask, reset() { may = { id: null, ok: true }; } } };
+})();
+
+/* ================= NEWS FOR RETURNING VISITORS (5.9.1) =================
+   One short announcement as soon as the page is quiet, signed in or not. Once per browser: after it was closed it never comes back. New visitors don't get it.
+   For the next announcement: change KEY and the words. */
+const NEWS = (function () {
+  const KEY = "tyd_news_591", seen = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return true; } };      // storage switched off: better never than on every page
+  let win = null, timer = 0;
+  // nothing else is open and nothing important is going on (a fight, a vault, a purchase, a password reset, somebody typing)
+  const free = () => !document.hidden && !T2.open() && !vBusy() && !document.querySelector("dialog[open], #g28, #gtcover, .trroot, .askwrap.open, .xpwrap.open, .menu:not(.hidden), .tv-fullscreen") && !document.documentElement.matches(".inarena, .g28on, .t2-lock") && !["login", "resetp"].some(k => $(k) && !$(k).classList.contains("hidden"));
+  function done() { try { localStorage.setItem(KEY, "1"); } catch (e) {} clearInterval(timer); }
+  function show() {
+    win = T2.sheet({ title: "The Boardwalk is live!", cls: "nws", onClose: quiet => { win = null; if (!quiet) done(); },      // quiet: another window took its place, so it was not read yet
+      html: '<img class="nws-pic" src="home/boardwalk.webp" alt="" decoding="async"><p>We\u2019re still building it, and we\u2019d love your ideas. Send them to Tydration on Discord.</p><div class="nws-b"><button type="button" class="t2-btn gold nws-go"><span>Enter the Boardwalk</span></button><button type="button" class="t2-btn nws-ok"><span>Got it</span></button></div>' });
+    win.body.querySelector(".nws-ok").onclick = () => win && win.close(); win.body.querySelector(".nws-go").onclick = () => { if (win) win.close(); BWK.enter(); };
+  }
+  function look() { if (seen()) return done(); if (!win && free()) show(); }
+  if (SH2_BEEN && !seen()) { timer = setInterval(look, 400); setTimeout(look, 0); }
+  return { show, look, KEY };
 })();
 
 </script>
