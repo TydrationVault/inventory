@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+<defs><linearGradient id="tone" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#fff6d8"/><stop offset="1" stop-color="#fdb133"/></linearGradient>
+<linearGradient id="gold" x2=".6" y2="1"><stop stop-color="#fff7b1"/><stop offset=".55" stop-color="#ffbd3e"/><stop offset="1" stop-color="#be671f"/></linearGradient></defs>
+<g stroke-linecap="round" stroke-linejoin="round"><path d="M32 125Q83 20 138 22" stroke="#111e36" stroke-width="13"/>
+<path d="M32 125Q83 20 138 22" stroke="#fff0db" stroke-width="8"/>
+<path d="M32 125Q83 20 138 22" stroke="#ed483c" stroke-dasharray="10 9" stroke-width="8"/>
+<path d="m18 147 23-40" stroke="#64322a" stroke-width="16"/><path d="m18 147 23-40" stroke="url(#gold)" stroke-width="9"/>
+<path d="M136 26 121 98" stroke="#cfedff" stroke-width="2"/>
+<circle cx="68" cy="105" r="22" stroke="#0d1a35" stroke-width="4" fill="url(#gold)"/><circle cx="68" cy="105" r="12" fill="#194563"/>
+<path d="m68 105 21 12" stroke="#f4da7a" stroke-width="5"/>
+<path d="m124 85-5 31" stroke="#0c1939" stroke-width="6"/>
+<circle cx="122" cy="96" r="10" fill="#eb5036"/><path d="M112 96a10 10 0 0 0 20 0Z" fill="#fff3eb"/></g></svg>

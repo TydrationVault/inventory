@@ -1,17 +1,21 @@
-export {activity} from './activity.js?v=7e29b55e';
-// TYdration Vault • Boardwalk 5.9.1. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=7e29b55e';
-import {emotes,fishing,has,transition,speak,clearSpeech,layoutSpeech} from './social.js?v=7e29b55e';
-import {icon} from './catch-art.js?v=7e29b55e';
+export {activity} from './activity.js?v=989f8261';
+export {nearestGame} from './layout.js?v=989f8261';
+export {loadGame} from './fair.js?v=989f8261';
+import {fairground} from './fair.js?v=989f8261';
+import {separate,fishingAccess,castYaw} from './spacing.js?v=989f8261';
+// TYdration Vault • Boardwalk 5.11. Only public appearance and motion belong here.
+import {pier,rod,spots,shop} from './tackle.js?v=989f8261';
+import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=989f8261';
+import {icon} from './catch-art.js?v=989f8261';
 export {spots,shop,icon,emotes,fishing};
-import * as T from './three.js?v=7e29b55e';
-import {life} from './life.js?v=7e29b55e';
-import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=7e29b55e';
-import {clearWardrobe} from './wardrobe.js?v=7e29b55e';
-import {person,dispose} from './person.js?v=7e29b55e';
-import {coast} from './scene.js?v=7e29b55e';
-import {controls} from './controls.js?v=7e29b55e';
-import {soundscape} from './audio.js?v=7e29b55e';
+import * as T from './three.js?v=989f8261';
+import {life} from './life.js?v=989f8261';
+import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=989f8261';
+import {clearWardrobe} from './wardrobe.js?v=989f8261';
+import {person,dispose} from './person.js?v=989f8261';
+import {coast} from './scene.js?v=989f8261';
+import {controls} from './controls.js?v=989f8261';
+import {soundscape} from './audio.js?v=989f8261';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=4.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -64,10 +68,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
- let renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
+ let arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
  const meId=idOf(me),m=prepare(me);m.moving=false;
  m.jump=validJump(me.jump)?me.jump:0;
  m.y=surface(m.x,m.z)[0];
+ let castPitch=null,restorePitch=null;
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
  function zoom(amount){desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
@@ -99,20 +104,40 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function destroy(){
   if(dead)return;dead=true;
   cancelAnimationFrame(frame);outside?.removeEventListener('abort',destroy);
-  ac.abort();resize?.disconnect();audio?.destroy();dispose(scene);
+  ac.abort();resize?.disconnect();audio?.destroy();fair?.dispose?.();dispose(scene);
   renderer?.dispose();renderer?.forceContextLoss();root.remove();others.clear();clearWardrobe()
  }
  function fail(e){if(dead)return;destroy();onError(e)}
  outside?.addEventListener('abort',destroy,{once:true});
- function label(name){
+ function label(){
   const tag=document.createElement('div');
-  tag.textContent=String(name||'').slice(0,36);tag.dir='auto';
-  tag.style.cssText='position:absolute;top:0;left:0;pointer-events:none;display:none;white-space:nowrap;max-width:42%;overflow:hidden;text-overflow:ellipsis;padding:4px 10px 5px;border-radius:10px;border:1px solid #d8faff66;box-shadow:0 2px 6px #02183136;background:#031b36df;color:white;font:650 13px/16px Arial,sans-serif';
+  tag.dir='auto';
+  tag.style.cssText='position:absolute;top:0;left:0;pointer-events:none;display:none;text-align:center;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;padding:4px 9px 5px;border-radius:10px;border:1px solid #d8faff66;box-shadow:0 2px 6px #02183136;background:#031b36ed;color:white;font:650 13px/16px Arial,sans-serif';
+  const ribbon=document.createElement('div');
+  ribbon.style.cssText='color:#ffdc81;font:bold 11px/14px Arial,sans-serif;letter-spacing:.08px;margin-bottom:1px';
+  ribbon.hidden=true;
+  tag.append(ribbon,document.createElement('bdi'));
   root.append(tag);return tag
  }
+ function nameplate(a){
+  const champion=a.wear?.title==='Boardwalk Champion';
+  if(a.id===meId&&!champion){a.tag?.remove();a.tag=null;return}
+  const tag=a.tag??=label();
+  tag.firstElementChild.hidden=!champion;
+  tag.firstElementChild.textContent=champion?'Boardwalk Champion':'';
+  tag.lastElementChild.textContent=a.username;
+  tag.style.borderColor=champion?'#ffc954':'#d8faff66';a.mid=0
+ }
  function attach(rec,p){
-  const avatar={...(p.avatar||{})};
-  if(p.wear)avatar.wear=p.wear;
+  // Appearance-only room messages may arrive while a character is walking,
+  // casting or speaking. Swap the rig only if model-bearing slots changed.
+  if(p.avatar)rec.avatar={...p.avatar};
+  const wear=rec.wear={...(p.wear??p.avatar?.wear??rec.wear??{})};
+  rec.bubble=wear.bubble;rec.striped=wear.rodskin==='Striped Rod';
+  nameplate(rec);paintSpeech(rec);
+  const modelWear={...wear};
+  for(const k of ['bubble','title','rodskin'])delete modelWear[k];
+  const avatar={...rec.avatar,wear:modelWear};
   const serial=JSON.stringify(avatar);if(serial===rec.serial)return rec.load;
   rec.serial=serial;
   return rec.load=person(avatar,signal).then(obj=>{
@@ -124,7 +149,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function actor(p,self=false){
   const target=self?m:prepare(p),pivot=new T.Group(),spot=shadow();
   scene.add(pivot);pivot.add(spot);
-  const a={target,pivot,spot,tag:self?null:label(p.username),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
+  const a={id:idOf(p),position:pivot.position,target,pivot,spot,username:String(p.username||'').slice(0,36),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
   pivot.position.set(target.x,surface(target.x,target.z)[0],target.z);
   a.air=jumpState(pivot.position.y);
   a.counter=validJump(p.jump)?p.jump:null;
@@ -144,10 +169,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(rec.counter!==null&&rec.counter!==p.jump)beginJump(rec.air);
    rec.counter=p.jump
   }
-  if(p.username&&rec.tag.textContent!==String(p.username).slice(0,36)){
-   rec.tag.textContent=String(p.username).slice(0,36);rec.mid=0
+  if(p.username&&rec.username!==String(p.username).slice(0,36)){
+   rec.username=String(p.username).slice(0,36);nameplate(rec)
   }
-  if(p.avatar)attach(rec,p).catch(()=>{});
+  if(p.avatar||p.wear!==undefined)attach(rec,p).catch(()=>{});
   if(valid(p.x,p.z)){
    // Spread moves over one measured packet interval. Using an exponential
    // approach for each packet made arms surge and stop at the room tick rate.
@@ -156,7 +181,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.travel=jump?0:rec.received<0?.15:clamp(elapsed,.03,.29);
    rec.received=time;rec.target.x=p.x;rec.target.z=p.z
   }
-  if(Number.isFinite(p.yaw))rec.target.yaw=p.yaw;
+  if(has(fishing,rec.kind)&&!p.moving)rec.target.yaw=castYaw(rec.target,spots);
+  else if(Number.isFinite(p.yaw))rec.target.yaw=p.yaw;
   if(typeof p.moving==='boolean')rec.target.moving=p.moving;
  }
  function remove(id){
@@ -168,25 +194,25 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const a=actorFor(id);
   return !!(!dead&&a&&speak(root,a,text))
  }
- function nearby(){
-  let spot=-1,limit=1.65;
-  spots.forEach(({x,z},i)=>{
-   const d=Math.hypot(m.x-x,m.z-z);
-   if(d<=limit){spot=i;limit=d}
-  });
-  return {shop:Math.hypot(m.x-shop.x,m.z-shop.z)<=2.8,spot}
- }
+ const isFishing=kind=>has(fishing,kind);
+ function nearby(){return fishingAccess(m,meId,others,spots,shop,isFishing)}
  function act(id,kind,elapsed=0){
   const a=actorFor(id);
   if(!a||dead||kind!=null&&(typeof kind!=='string'||!has(emotes,kind)&&!has(fishing,kind)))return false;
   if(kind&&a===player&&a.air.flying)return false;
+  if(a===player&&kind==='equip'&&nearby().spot<0)return false;
+  if(a===player&&!isFishing(kind)&&castPitch!=null){
+   if(Math.abs(pitch-.58)<.002)restorePitch=castPitch;
+   castPitch=null
+  }
   a.kind=kind||null;a.elapsed=Number.isFinite(elapsed)?clamp(elapsed,0,3600):0;
   if(has(fishing,kind)){
-   a.target.yaw=spots[0].yaw;
+   a.target.yaw=castYaw(a.target,spots);
+   if(a!==player)a.target.moving=false;
    if(a===player){
     if(a.elapsed<.15)audio.cue?.(kind);
     if(kind==='cast'||kind==='equip'||kind==='wait'){
-     yaw=a.target.yaw;pitch=.58;
+     castPitch??=pitch;restorePitch=null;yaw=a.target.yaw;pitch=.58;
     }
    }
   }
@@ -200,8 +226,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function stop(){drive=0;if(m.moving){m.moving=false;onMove(snapshot())}}
  function pauseInput(b=true){paused=!!b;input.pause(paused);if(paused)stop()}
  const D=new T.Vector3(),B=new T.Vector3();
- function body(a,dt,self){
-  const p=a.pivot.position,t=a.target;
+ const crowd=[];
+ function position(a,dt,self,intent){
+  const p=a.position,t=a.target;
+  a.priority=isFishing(a.kind)?0:(self?intent:t.moving)?2:1;
+  crowd.push(a);
   if(self){p.x=m.x;p.z=m.z}
   else{
    const w=a.travel>0?Math.min(1,dt/a.travel):1;
@@ -209,6 +238,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const nx=approach(p.x,t.x,w),nz=approach(p.z,t.z,w);
    if(valid(nx,nz)){p.x=nx;p.z=nz}else{p.x=t.x;p.z=t.z}
   }
+ }
+ function body(a,dt,self){
+  const p=a.position,t=a.target;
   const floor=surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
   const space=a.air.flying?headroom(p.x,p.z):Infinity;
   const available=Math.max(0,space-(a.model?.clearance||2.22));
@@ -225,7 +257,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const contact=a.model?.update(dt,step,a.speed,a.air);
   if(a.model){
    if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
-   a.line?.(a.kind,a.elapsed,a.model)
+   a.line?.(a.kind,a.elapsed,a.model,a.striped)
   }
   a.spot.visible=floor[0]===0||floor[0]===2;
   a.spot.position.y=.019-a.air.lift;
@@ -237,15 +269,17 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   return landed
  }
+ const labels=[];
  function tags(){
-  const w=width,h=height,used=[];
+  const w=width,h=height;labels.length=0;
   // A single conservative bound for each remote rig including equipped pieces.
   const sx=1/cam.projectionMatrix.elements[0],sy=1/cam.projectionMatrix.elements[5];
   const padX=1.9*Math.hypot(1,sx),padY=1.9*Math.hypot(1,sy);
-  for(const a of others.values()){
+  for(const a of crowd){
    a.anchor=null;const tag=a.tag,p=a.pivot.position;
+   if(!tag)continue;
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
-   a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
+   if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
    B.copy(p);B.y+=(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22;
    const d=cam.position.distanceTo(B),blocked=d>=36||fraction(cam.position,B,0)<.995;
@@ -254,18 +288,25 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    tag.style.display='block';tag.style.opacity=String(clamp((36-d)/9,0,1));
    if(!a.mid){a.mid=tag.offsetWidth/2;a.labelHeight=tag.offsetHeight}
    const mid=a.mid;
-   const x=clamp(w*.5*(1+B.x),mid+5,w-mid-5);let y=h*.5*(1-B.y)-a.labelHeight;
-   while(used.some(q=>Math.abs(x-q.x)<mid+q.mid+3&&Math.abs(y-q.y)<29))y-=30;
-   if(a.speech)a.anchor=[x,y,d];used.push({x,y,mid});tag.style.transform='translate3d('+Math.round(x-mid)+'px,'+Math.round(y)+'px,0)'
+   const x=clamp(w*.5*(1+B.x),mid+5,w-mid-5),l=x-mid,r=x+mid;
+   let b=h*.5*(1-B.y),t=b-a.labelHeight;
+   for(let j=0;j<labels.length;j++){
+    const hit=labels.find(q=>l<q.r+4&&r>q.l-4&&b>q.t-4&&t<q.b+4);
+    if(!hit)break;
+    b=hit.t-5;t=b-a.labelHeight
+   }
+   if(t<2||b>h){tag.style.display='none';continue}
+   if(a.speech)a.anchor=[x,t,d];
+   labels.push({l,r,t,b});tag.style.transform='translate3d('+Math.round(l)+'px,'+Math.round(t)+'px,0)' 
   }
  }
  function bubbles(){
-  if(player.speech){
+  if(player.speech&&!player.tag){
    const p=player.pivot.position;
    B.copy(p);B.y+=(player.model?.height||1.8)+.22;B.project(cam);
    player.anchor=player.pivot.visible?[width*.5*(1+B.x),height*.5*(1-B.y),0]:null
   }
-  layoutSpeech([player,...others.values()],width,height)
+  layoutSpeech(crowd,width,height,labels)
  }
  let offset=0;
  function tick(now){
@@ -273,6 +314,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   try{
    const dt=prev?clamp((now-prev)/1000,0,.09):0;prev=now;time+=dt;
    const [x,z,dx,dy,jog,jump]=input.poll(dt);yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
+   // Leave the low angle on the bobber while fishing, then gently return to
+   // eye level. A manual camera adjustment always takes precedence.
+   if(dy)restorePitch=null;
+   if(restorePitch!=null){
+    pitch=approach(pitch,restorePitch,1-Math.exp(-dt*14));
+    if(Math.abs(pitch-restorePitch)<.001)restorePitch=null
+   }
    const s=Math.sin(yaw),c=Math.cos(yaw),ax=x*c-z*s,az=x*s+z*c;
    const oldX=m.x,oldZ=m.z;
    const tookOff=!paused&&jump&&!player.air.land&&headroom(m.x,m.z)>player.model.clearance+.08&&beginJump(player.air);
@@ -286,11 +334,17 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const distance=dt*drive*(.24+.76*clamp((turn+.2)/1.2,0,1));
     advance(m,ax*distance,az*distance)
    }else drive=0;
-   const moved=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
+   const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
+   crowd.length=0;position(player,dt,true,walking);
+   for(const a of others.values())position(a,dt,false);
+   separate(crowd,valid);
+   m.x=player.position.x;m.z=player.position.z;
+   const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
+   const moved=walking&&displaced;
    if(moved)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
    const landed=body(player,dt,true);for(const a of others.values())body(a,dt,false);
    delay-=dt;
-   if(tookOff||landed||moved!==m.moving||((moved||player.air.flying)&&delay<=0)){
+   if(tookOff||landed||displaced&&!walking||moved!==m.moving||((moved||player.air.flying)&&delay<=0)){
     m.moving=moved;delay=.10;onMove(snapshot())
    }
    const p=player.pivot.position;
@@ -314,7 +368,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
    cam.position.copy(D).lerp(B,distance/radius);cam.lookAt(D);cam.updateMatrixWorld();
    player.pivot.visible=distance>.78;
-   tags();bubbles();stall(dt,time,p);water(time);ambient?.(time,dt,cam,p,others);renderer.render(scene,cam);
+   tags();bubbles();stall(dt,time,p);fair?.update?.(dt,time,m);water(time);ambient?.(time,dt,cam,p,others);
+   if(!arcade)renderer.render(scene,cam);
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
   }catch(e){fail(e)}
@@ -329,7 +384,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const dpr=prefs.light?Math.min(devicePixelRatio*.85,1.08,Math.sqrt(900000/(w*h))):Math.min(devicePixelRatio,1.65,Math.sqrt(1850000/(w*h)));
    renderer.setDrawingBufferSize(w,h,dpr);
    width=w;height=h;
-   for(const a of others.values())a.mid=0;
+   if(player)player.mid=0;for(const a of others.values())a.mid=0;
    cam.aspect=w/h;cam.fov=w<h?64:54;cam.updateProjectionMatrix();
   };
   resize=new ResizeObserver(size);resize.observe(root);size();
@@ -338,6 +393,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext);
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
+  fair=fairground(scene);
   player=actor(me,true);
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.
@@ -346,7 +402,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   [water,ambient,stall]=await Promise.all([task(coast(scene,renderer,signal),.31),
    task(life(scene,signal).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
    ...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
-  signal.throwIfAborted();water.setLight(prefs.light);onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
-  return {catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
+  signal.throwIfAborted();water.setLight(prefs.light);
+  position(player,0,true,false);for(const a of others.values())position(a,0,false);
+  separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
+  onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
+  return {setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
  }catch(e){destroy();throw e}
 }

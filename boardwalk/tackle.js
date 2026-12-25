@@ -1,14 +1,16 @@
-// East end of the pier. X/Z and yaw are also used by the interaction layer.
-import * as T from './three.js?v=7e29b55e';
-import {person} from './person.js?v=7e29b55e';
-export const spots=[49,51,53,55,66,69].map(z=>({x:14.95,z,yaw:Math.PI/2}));
-export const shop={x:9,z:54};
+// Left as you approach the circle. Both banks have three unshared casting marks.
+import * as T from './three.js?v=989f8261';
+import {person} from './person.js?v=989f8261';
+export const spots=[-.72,-.52,-.32,.32,.52,.72].map(a=>({
+ x:19.8*Math.cos(a),z:65+19.8*Math.sin(a),yaw:Math.PI/2+a
+}));
+export const shop={x:14,z:65};
 const tau=2*Math.PI,navy=0x112f45,teal=0x167470,amber=0xffba40,white=0xfff6db,red=0xfa432e;
 const sat=x=>Math.min(1,Math.max(0,x)),ease=x=>(x=sat(x),x*x*(3-2*x));
 const V=T.Vector3;
 
 // Bake the small fittings into vertex-coloured batches, one per moving part.
-function batch(){
+export function batch(){
  const pts=[],colors=[];
  function tri(a,b,c,tint){
   pts.push(...a,...b,...c);
@@ -40,7 +42,7 @@ function batch(){
  }
  return {box,tube,panel,tri,mesh}
 }
-function sign(parent,w,h,x,y,z,label){
+export function sign(parent,w,h,x,y,z,label){
  const c=document.createElement('canvas');c.width=768;c.height=Math.round(c.width*h/w);
  const g=c.getContext('2d');g.fillStyle='#0d3749';g.fillRect(0,0,c.width,c.height);
  g.strokeStyle='#fbc469';g.lineWidth=6;g.strokeRect(9,9,c.width-18,c.height-18);
@@ -50,8 +52,38 @@ function sign(parent,w,h,x,y,z,label){
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture}));
  m.position.set(x,y,z);m.rotation.y=Math.PI;parent.add(m)
 }
+// Two double-edged arrowboards share a texture. They hang from the awning
+// rather than growing posts out of the walking lanes beside the counter.
+function entries(stand,b){
+ const c=document.createElement('canvas');c.width=800;c.height=420;
+ const g=c.getContext('2d');
+ const pts=[[8,105],[99,6],[795,6],[795,204],[99,204]];
+ for(const side of [0,1]){
+  g.save();g.translate(side*800,side*210);if(side)g.scale(-1,1);
+  g.beginPath();for(const p of pts)g.lineTo(...p);g.closePath();
+  g.fillStyle='#07394d';g.fill();g.strokeStyle='#ffcb71';g.lineWidth=10;g.stroke();
+  g.fillStyle='#ffcb71';
+  for(const x of [42,96]){
+   g.beginPath();for(const [i,j] of [[0,0],[53,-61],[78,-61],[32,0],[78,61],[53,61]])g.lineTo(x+i,105+j);g.closePath();g.fill()
+  }
+  g.restore();
+  g.textAlign='center';g.textBaseline='middle';g.font='bold 132px Arial,sans-serif';
+  g.fillStyle='#f8f0d8';g.fillText('FISHING',side?325:475,112+210*side,551);
+ }
+ const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
+ const material=new T.MeshBasicMaterial({map:texture,alphaTest:.3});
+ for(const side of [1,-1]){
+  const geo=new T.PlaneGeometry(1.94,.51);
+  const uv=geo.getAttribute('uv');
+  for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*.5+(side===1?.5:0));
+  const arrow=new T.Mesh(geo,material);
+  arrow.rotation.y=Math.PI;arrow.position.set(side*2.35,2.62,-.2);stand.add(arrow);
+  b.box(side*1.9,2.60,-.04,1.45,.09,.14,navy);
+  b.tube(side*1.29,2.10,.08,side*2.04,2.60,-.04,.032,.032,amber);
+ }
+}
 export async function pier(scene,signal){
- const stand=new T.Group();stand.position.set(shop.x,2,shop.z);scene.add(stand);stand.name='Bait and tackle';
+ const stand=new T.Group();stand.position.set(shop.x,2,shop.z);stand.rotation.y=Math.PI/2;scene.add(stand);stand.name='Bait and tackle';
  const b=batch(),wood=0x9d5331;
  b.box(0,.49,.28,2.7,.98,.55,teal);
  for(let i=-5;i<=5;i++)b.box(i*.24,.5,0,.225,.89,.025,i%2?0x1f7770:0x23817c);
@@ -70,7 +102,14 @@ export async function pier(scene,signal){
  }
  b.box(0,2.75,-.06,2.62,.53,.1,wood);
  sign(stand,2.56,.47,0,2.75,-.119,'Bait & Tackle');
- sign(stand,1.89,.38,0,.55,-.03,'FISHING PIER');
+ entries(stand,b);
+ // Inlaid brass fish on the counter.
+ for(let i=0;i<20;i++){
+  const edge=t=>[Math.cos(t)*.48-.07,.54+Math.sin(t)*.215,-.035];
+  b.tri([-.07,.54,-.035],edge(tau*i/20),edge(tau*(i+1)/20),amber)
+ }
+ b.tri([.30,.54,-.035],[.63,.70,-.035],[.63,.38,-.035],amber);
+ b.tube(-.34,.58,-.036,-.34,.58,-.05,.037,.037,navy,10);
  for(const x of [-.92,.88]){
   b.tube(x,1.04,.22,x,1.32,.22,.116,.15,navy,12);
   b.tube(x,1.3,.22,x,1.35,.22,.16,.16,amber,12);
@@ -84,29 +123,32 @@ export async function pier(scene,signal){
  b.box(.46,1.125,.14,.34,.17,.25,navy);
  b.box(.46,1.215,.14,.36,.05,.26,white);
  b.box(.46,1.18,.004,.055,.08,.025,amber);
+ b.box(0,.135,1.07,2.41,.27,.94,wood); // raised service floor
  b.mesh(stand).castShadow=true;
  const paint=batch();
- for(const {x,z} of spots){
-  paint.tube(x,2.012,z,x,2.018,z,.58,.58,amber,36);
-  paint.tube(x,2.019,z,x,2.021,z,.54,.54,navy,36);
-  const p=(a,h)=>[x+a,2.024,z+h];
+ for(const {x,z,yaw} of spots){
+  paint.tube(x,2.012,z,x,2.018,z,.64,.64,amber,36);
+  paint.tube(x,2.019,z,x,2.021,z,.59,.59,navy,36);
+  const outX=Math.sin(yaw),outZ=-Math.cos(yaw);
+  const p=(a,h)=>[x+outZ*a+outX*h,2.024,z-outX*a+outZ*h];
   for(let i=0;i<20;i++){
    const pt=a=>p(.142*Math.sin(a),.246*Math.cos(a)+.065);
    paint.tri(p(0,.065),pt(i*tau/20),pt((i+1)*tau/20),white)
   }
   paint.tri(p(0,-.11),p(-.16,-.32),p(.16,-.32),amber);
-  paint.tube(x+.03,2.025,z+.185,x+.03,2.029,z+.185,.027,.027,navy)
+  const [X,,Z]=p(.03,.185);
+  paint.tube(X,2.025,Z,X,2.029,Z,.027,.027,navy)
  }
  paint.mesh(scene,true).name='Casting marks';
  const npc=await person({body:'masc',hat:'cap',hatColor:'#e18d33',hair:'short',facial:'none',hairColor:'#463122',skin:'#ca8e67',top:'hoodie',topColor:'#136779',bottom:'jeans',shoes:'sneakers'},signal);
  signal.throwIfAborted();
- const keeper=new T.Group();keeper.position.set(0,0,1);keeper.rotation.y=Math.PI;
+ const keeper=new T.Group();keeper.position.set(-.45,.27,1);keeper.rotation.y=Math.PI;
  stand.add(keeper);keeper.add(npc.group);
  let age=0;
  return (dt,time,player)=>{
   age+=dt;if(age<.05)return;
-  const close=player&&player.z<=shop.z+.25&&Math.hypot(player.x-shop.x,player.z-shop.z)<3.8;
-  const turn=close?Math.atan2(shop.x-player.x,shop.z+1-player.z):.16*Math.sin(time*.82);
+  const close=player&&player.x<=shop.x+.1&&Math.hypot(player.x-shop.x,player.z-shop.z)<3.8;
+  const turn=close?Math.max(-.65,Math.min(.65,Math.atan2(player.z-shop.z-.45,shop.x+1-player.x))):0;
   keeper.rotation.y+=(Math.PI+turn-keeper.rotation.y)*(1-Math.exp(-age*6));
   npc.update(age,0,0);age=0
  }
@@ -149,24 +191,39 @@ function build(pivot){
   if(i%2===0)splash.tube(...p(a,.57),Math.sin(a)*.65,.12+.22*Math.sin(i*2)**2,Math.cos(a)*.65,.038,.009,white,5)
  }
  const spray=splash.mesh(all,true);
- const geo=new T.BufferGeometry(),attr=new T.BufferAttribute(new Float32Array(33*12),3),colors=[],idx=[];
- for(let i=0;i<=32;i++){
-  const c=new T.Color(i>=17?0xd4f7fd:i%4===0?amber:navy);
+ // Double the shaft rings at lacquer boundaries for crisp enamel bands even
+ // when the rod bends. The fine fishing line keeps its own 16 smooth rings.
+ const geo=new T.BufferGeometry(),attr=new T.BufferAttribute(new Float32Array(50*12),3);
+ const normal=[],striped=[],idx=[];
+ const bands=[navy,amber,red,white,red,white,red,white,navy,amber,red,white,red,white,red,amber];
+ for(let i=0;i<50;i++){
+  const c=new T.Color(i>=34?0xd4f7fd:(i>>1)%4===0?amber:navy);
+  const d=i<34?new T.Color(bands[Math.max(0,(i-1)>>1)]):c;
   for(let j=0;j<4;j++){
-   colors.push(c.r,c.g,c.b);
-   if(i&&i!==17){const a=i*4+j,b=i*4+(j+1)%4;idx.push(a-4,b-4,a,b-4,b,a)}
+   normal.push(c.r,c.g,c.b);striped.push(d.r,d.g,d.b);
+   if(i>34||i>0&&i<34&&i%2===0){const a=i*4+j,b=i*4+(j+1)%4;idx.push(a-4,b-4,a,b-4,b,a)}
   }
  }
- geo.setAttribute('position',attr);geo.setAttribute('color',new T.BufferAttribute(new Float32Array(colors),3));geo.setIndex(idx);
+ const color=new T.BufferAttribute(new Float32Array(normal),3);
+ geo.setAttribute('position',attr);geo.setAttribute('color',color);geo.setIndex(idx);
  const shaft=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
  shaft.frustumCulled=false;all.add(shaft);
  const grip=new V(),tip=new V(),end=new V(),tmp=new V();
- function ring(i,p,r){
+ let painted=false;
+ function quad(i,p,r){
   attr.setXYZ(4*i,p.x-r,p.y,p.z);attr.setXYZ(4*i+1,p.x,p.y+r,p.z);
   attr.setXYZ(4*i+2,p.x+r,p.y,p.z);attr.setXYZ(4*i+3,p.x,p.y-r,p.z)
  }
- return (kind,t,model)=>{
+ function ring(i,p,r){
+  if(i>=17)return quad(i+17,p,r);
+  if(painted)r*=1.36;
+  quad(i*2,p,r);quad(i*2+1,p,r)
+ }
+ return (kind,t,model,special=false)=>{
   all.visible=!!kind&&!!model?.grip;if(!all.visible)return;
+  if(painted!==special){
+   painted=special;color.array.set(painted?striped:normal);color.needsUpdate=true
+  }
   model.grip(grip);pivot.worldToLocal(grip);
   const cast=kind==='cast',reeling=kind==='reel',caught=kind==='catch',bite=kind==='bite',miss=kind==='miss';
   const swing=cast?ease((t-.25)/.19):0;
@@ -217,9 +274,9 @@ function build(pivot){
 const phases=new Set(['equip','cast','wait','bite','reel','catch','miss','unequip']);
 export function rod(pivot){
  let animate;
- return (kind,seconds,model)=>{
+ return (kind,seconds,model,striped=false)=>{
   const state=phases.has(kind)?kind:null;
   if(state&&!animate)animate=build(pivot);
-  animate?.(state,Number.isFinite(seconds)?Math.max(0,seconds):0,model)
+  animate?.(state,Number.isFinite(seconds)?Math.max(0,seconds):0,model,striped)
  }
 }

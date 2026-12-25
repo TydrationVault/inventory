@@ -12,6 +12,19 @@ export function transition(a,dt){
  else {a.kind=null;a.elapsed=0}
 }
 
+// Cosmetics are plain catalog values. No untrusted string is used as CSS.
+const bubbles={
+ 'Lagoon Bubble':['#e2fffa','#9aeee1','#073644','#138d8c'],
+ 'Sunset Bubble':['#fff1ce','#ffbf99','#542035','#c4563a'],
+ 'Orchid Bubble':['#f7eaff','#dbbaff','#40205d','#975ebf']
+};
+export function paintSpeech(a){
+ if(!a.speech)return;
+ const {bubble}=a.speech;
+ const [hi,lo,text,edge]=has(bubbles,a.bubble)?bubbles[a.bubble]:['#fff','#e9f6ff','#0a2540','#d8e7f1'];
+ bubble.style.background='linear-gradient('+hi+','+lo+')';
+ bubble.style.color=text;bubble.style.borderColor=edge;
+}
 export function speak(root,a,value){
  clearSpeech(a);
  if(typeof value!=='string')return false;
@@ -19,14 +32,14 @@ export function speak(root,a,value){
  if(!msg)return true;
  const bubble=document.createElement('div');
  bubble.dataset.speech='';bubble.dir='auto';bubble.textContent=msg;
- bubble.style.cssText='position:absolute;top:0;left:0;pointer-events:none;max-width:min(66%,270px);box-sizing:border-box;padding:8px 11px;border-radius:14px 14px 14px 4px;background:#f4fcff;color:#0a2540;font:600 14px/18px Arial,sans-serif;overflow-wrap:anywhere;white-space:normal;overflow:hidden;box-shadow:0 3px 12px #00152655;display:block;max-height:106px;visibility:hidden';
+ bubble.style.cssText='position:absolute;top:0;left:0;pointer-events:none;max-width:min(66%,270px);box-sizing:border-box;padding:8px 11px;border-radius:14px 14px 14px 4px;border:1.5px solid;font:600 14px/18px Arial,sans-serif;overflow-wrap:anywhere;white-space:normal;overflow:hidden;box-shadow:0 3px 12px #00152655;display:block;max-height:106px;visibility:hidden';
  root.append(bubble);
  a.speech={bubble,start:performance.now(),duration:Math.min(8000,5000+msg.length*26)};
- return true
+ paintSpeech(a);return true
 }
 export function clearSpeech(a){a.speech?.bubble.remove();a.speech=null}
-export function layoutSpeech(actors,w,h){
- const now=performance.now(),taken=[];
+export function layoutSpeech(actors,w,h,labels=[]){
+ const now=performance.now(),taken=labels.slice();
  for(const a of actors){
   const s=a.speech;if(!s)continue;
   const age=now-s.start;

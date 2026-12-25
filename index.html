@@ -4511,6 +4511,44 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
  .bf510-catch { font-size:12px; }
 }
 
+/* 5.11 Midway. The arcade and the base world share one input owner. */
+#bw .bw511-arcade {position:absolute; inset:0; padding:0; margin:0; background:#092738; z-index:12; overflow:hidden}
+.bw511-stage,.bw511-load {position:absolute; inset:0; width:100%; height:100%; overflow:hidden}
+.bw511-load {display:grid; justify-items:center; align-content:center; gap:15px; color:#fff1d6; font-weight:650}
+.bw-b.bw511-play {max-width:80vw; background:linear-gradient(#ffebac,#f7ba48); color:#0a243c; border-color:#ffde93; font-weight:750; text-wrap:balance}
+.bw-b.bw511-play small {border-color:#785c3399}
+.bw511-shop .bw-card {max-width:550px}
+.bw511-prizes {line-height:1.25; font-size:14px; color:#f2f8ff}
+.bw511-summary,.bw511-title,.bw511-balance {display:flex; align-items:center; gap:8px}
+.bw511-summary {justify-content:space-between; font-size:12px; color:#b8d5e4; margin-bottom:9px; text-align:right}
+.bw511-balance {font-size:16px; text-align:left; color:#ffde82}
+.bw511-balance img {width:31px; height:31px}
+.bw511-title {background:linear-gradient(100deg,#412458,#182d4e); border:1px solid #b088bb77; border-radius:13px; padding:9px}
+.bw511-title img {width:44px; height:44px}
+.bw511-title div {flex:1}
+.bw511-title b {color:#ffdb84}
+.bw511-title small {display:block; color:#e7d6ec; margin-top:3px; font-size:12px}
+.bw511-status,.bw511-help {font-size:13px; color:#bfdeed; line-height:1.44; margin:10px 2px}
+.bw511-status {color:#f2f8ff; min-height:1.4em}
+.bw511-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.bw511-offer {display:flex; flex-direction:column; align-items:center; text-align:center; background:linear-gradient(#163b57,#0a223d); border-radius:14px; border:1px solid #336280; padding:8px; gap:6px}
+.bw511-on {border-color:#ffdb84}
+.bw511-offer b {display:flex; align-items:center; font-size:13px; min-height:2.35em; text-wrap:balance}
+.bw511-offer img {width:82px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 4px #03162688)}
+.bw511-prizes .bw-b {font-size:13px; padding:0 7px; min-height:44px; border-radius:10px; font-weight:650; border-color:#80cacf88; background:#124959; color:#e4fffd; white-space:normal}
+.bw511-prizes .bw-b:disabled {opacity:1; background:#0d2842; color:#b9cbde; border-color:#8caac44d}
+.bw511-prizes .bw511-confirm {background:#ffdc81; color:#102943; border-color:#fff1c7}
+.bw511-offer button {width:100%; margin-top:auto}
+.bw511-prizes .bw-b:focus-visible {outline:2px solid #ffdf9b; outline-offset:2px}
+@media (max-width:460px) {.bw511-grid {grid-template-columns:repeat(2,minmax(0,1fr))} .bw511-title img {width:35px} .bw511-balance {font-size:14px} .bw511-title {gap:4px}}
+
+.bw511-guide {font-size:13px; border-bottom:1px solid #53779466; color:#bde0fe}
+.bw511-guide summary {cursor:pointer; color:#99ece2; font-weight:650; padding:14px 1px; line-height:1.3}
+.bw511-guide summary:focus-visible {outline:2px solid #ffde88}
+.bw511-record {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; padding:6px 1px; font-size:12px}
+.bw511-record b {color:#f9faf7}
+.bw511-record small {color:#ffde88; font-size:11px}
+
 /* Boardwalk social controls share the shell's HUD and modal stacking. */
 .bws-radial.bw-pan { align-items:center; justify-content:center }
 .bws-radial .bw-card { max-width:390px; border-radius:24px; background:linear-gradient(170deg,#163c60fa,#061833fa) }
@@ -4761,9 +4799,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252205'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252205'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252205'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252230'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252230'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252230'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4778,9 +4816,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252205'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252205'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252205'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252230'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252230'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252230'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -12176,7 +12214,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612252205";
+const HERO_PIC_V = "202612252230";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -16411,7 +16449,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612252205";
+const TYD_BUILD = "202612252230";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -29099,24 +29137,28 @@ function avPremium(box) {
   const uid=ME.id;
   if(window.BWBag) BWBag.state().then(state=>{
     if(anglerView!==view||ME?.id!==uid||AVCAT!=="premium"||!box.isConnected)return;
-    const hat=state.items?.find(i=>i.key==="angler-hat"&&i.qty>0);
-    if(!hat)return;
+    const gear=state.items.filter(i=>["angler-hat","carnival-sunglasses","balloon-pin","striped-jacket","ringmaster-hat"].includes(i.key)&&i.qty>0);
+    if(!gear.length)return;
     let grid=box.querySelector(".av9-grid");
     if(!grid){grid=document.createElement("div");grid.className="av9-grid";box.replaceChildren(grid)}
-    const btn=document.createElement("button"),on=hat.on;
-    btn.type="button";btn.className="av9-it"+(on?" on":"");btn.setAttribute("aria-pressed",String(!!on));
-    btn.innerHTML='<span class="av9-pic"><img alt="" src="art/fishing/angler-hat.webp"></span><b>Angler Hat</b><small>Boardwalk · Hat</small><em>'+(on?"Wearing":"Put on")+'</em>';
-    btn.onclick=async()=>{
-      if(AVE.busy||uid!==ME?.id)return;
-      btn.disabled=AVE.busy=true;
-      try{
-        await BWBag.rpc("bw_equip",{p_key:"angler-hat",p_on:!on});
-        if(uid===ME?.id&&AVCAT==="premium"){renderAvatarPrev();renderAvOpts()}
-      }catch(e){toast(e.message,true)}finally{AVE.busy=btn.disabled=false}
-    };
-    grid.prepend(btn);
+    for(const item of gear){
+      const btn=document.createElement("button"),on=item.on;
+      btn.type="button";btn.className="av9-it"+(on?" on":"");btn.setAttribute("aria-pressed",String(!!on));
+      btn.innerHTML='<span class="av9-pic"><img alt=""></span><b></b><small>Boardwalk</small><em>'+(on?"Wearing":"Put on")+'</em>';
+      btn.querySelector("b").textContent=item.name;
+      btn.querySelector("img").src="art/"+(item.key==="angler-hat"?"fishing":"fair")+"/"+item.key+".webp";
+      btn.onclick=async()=>{
+        if(AVE.busy||uid!==ME?.id)return;
+        btn.disabled=AVE.busy=true;
+        try{
+          await BWBag.rpc("bw_equip",{p_key:item.key,p_on:!on});
+          if(uid===ME?.id&&AVCAT==="premium"){renderAvatarPrev();renderAvOpts()}
+        }catch(e){toast(e.message,true)}finally{AVE.busy=btn.disabled=false}
+      };
+      grid.prepend(btn);
+    }
   }).catch(()=>{});
-  const L = wearMine().filter(i=>i.name!=="Angler Hat"), w = avEdWear(); if (!L.length) { say(["No accessories yet", "Watches, chains, hats, wings and more come only from the Premium Vault. What you pull shows up here."], '<button type="button" class="btn-gold" id="av9shop">Go to the Vault Shop</button>'); $("av9shop").onclick = () => siteGo("store"); return; }
+  const L = wearMine().filter(i=>i.name!=="Angler Hat"), w = avEdWear(); if (!L.length) { say(["No accessories yet", "Open a Premium Vault or redeem tickets at the Boardwalk Prize Counter to find accessories."], '<button type="button" class="btn-gold" id="av9shop">Go to the Vault Shop</button>'); $("av9shop").onclick = () => siteGo("store"); return; }
   box.innerHTML = '<p class="av9-tip">Tap to put on, tap again to take off. This is saved right away.</p><div class="av9-grid">' + L.map((x, i) => { const on = w[x.slot] === x.name; return '<button type="button" class="av9-it r-' + x.tier + (on ? " on" : "") + '" data-i="' + i + '" aria-pressed="' + on + '"><span class="av9-pic"><img alt=""></span><b>' + esc(x.name) + "</b><small>" + TIER_LABEL[x.tier] + " \u00b7 " + WEAR_SLOT[x.slot] + "</small><em>" + (on ? "Wearing" : "Put on") + "</em></button>"; }).join("") + "</div>";
   box.querySelectorAll(".av9-it").forEach(b => { const x = L[+b.dataset.i]; setIcon(b.querySelector("img"), x.name); b.onclick = () => w[x.slot] === x.name ? wearCall("wear_off", { p_slot: x.slot }) : wearCall("wear_set", { p_item: x.name }); });
 }
@@ -30056,7 +30098,7 @@ const BWK = (function () {
   const SL = [["Sound", [["master", "Master"], ["music", "Music"], ["ocean", "Ocean"], ["effects", "Sound effects"]], [["muted", "Mute all"]]], ["Camera", [["mouse", "Mouse speed"], ["stick", "Controller speed"], ["touch", "Touch speed"], ["deadzone", "Stick dead zone", 40]], [["invertY", "Invert up and down"]]], ["Picture", [], [["light", "Light graphics", "Smoother on older phones. Works best after you leave and come back in."], ["showFps", "Show frames per second"]]]];
   // how to move, for the device in your hands
   const mouse = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const HOW = () => mouse() ? [["Walk", "W A S D"], ["Jog", "Hold Shift"], ["Jump", "Space"], ["Look around", "Drag the mouse or use the arrow keys"], ["Zoom", "Scroll"], ["Settings", "Esc"]] : [["Walk", "Left side of the screen"], ["Look around", "Drag on the right side"], ["Jump", "Button at the bottom right"]];
+  const HOW = () => mouse() ? [["Walk", "W A S D"], ["Play or interact", "E or controller X"], ["Jog", "Hold Shift"], ["Jump", "Space"], ["Look around", "Drag the mouse or use the arrow keys"], ["Zoom", "Scroll"], ["Settings", "Esc"]] : [["Walk", "Left side of the screen"], ["Look around", "Drag on the right side"], ["Jump", "Button at the bottom right"]];
   function menu(v) {
     if (S !== v || v.menu || !v.world) return; if (v.win) return v.win.close(); v.menu = true; hold(v, "menu", true); const d = v.panel = document.createElement("div"); d.className = "bw-pan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Settings");
     d.innerHTML = '<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="go">Resume</button></header><div class="bw-scroll">' + SL.map(([h, L, c]) => "<section><h3>" + h + "</h3>" + L.map(([k, t, m]) => '<label class="bw-r"><span>' + t + '</span><input type="range" min="0" max="' + (m || 100) + '" step="1" data-k="' + k + '" aria-label="' + t + '"><output></output></label>').join("") + c.map(x => '<label class="bw-r bw-c"><span>' + x[1] + (x[2] ? "<small>" + x[2] + "</small>" : "") + '</span><input type="checkbox" data-k="' + x[0] + '" aria-label="' + x[1] + '"></label>').join("") + "</section>").join("") + "<section><h3>Controls</h3><dl class=\"bw-how\">" + HOW().map(([a, b]) => "<dt>" + a + "</dt><dd>" + b + "</dd>").join("") + "</dl></section>" + '<button type="button" class="t2-btn" data-p="def">Reset to defaults</button></div><footer><button type="button" class="t2-btn gold" data-p="go">Resume</button><button type="button" class="t2-btn" data-p="out">Leave the Boardwalk</button></footer></div>';
@@ -30093,6 +30135,12 @@ const BWK = (function () {
     const v = S; if (!v || !v.inside) return null; if (v.menu) shut(v); if (v.win) v.win.close(); const w = document.createElement("div"); w.className = "bw-pan bw-win" + (o.cls ? " " + o.cls : ""); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", o.title);
     w.innerHTML = '<div class="bw-card"><header><h2></h2><button type="button" class="bw-b" data-x aria-label="Close">' + (T2.ic("X", 20) || "Close") + '</button></header><div class="bw-scroll"></div></div>'; w.querySelector("h2").textContent = o.title; const body = w.querySelector(".bw-scroll"); if (o.node) body.appendChild(o.node); else body.innerHTML = o.html || "";
     const api = { el: w, body, close() { if (v.win !== api) return; v.win = null; w.remove(); hold(v, "win", false); if (o.onClose) try { o.onClose(); } catch (e) { console.warn(e); } } }; v.win = api; hold(v, "win", true);
+    if (o.full) {
+      w.replaceChildren(o.node);v.el.appendChild(w);
+      w.tabIndex=-1;w.focus({preventScroll:true});
+      w.addEventListener("keydown",e=>{if(e.key==="Escape" && w.querySelector(".bw511-load")){e.preventDefault();api.close()}});
+      return api;
+    }
     const F = () => [...w.querySelectorAll('button, input, select, textarea, [tabindex="0"]')].filter(e => !e.disabled && e.offsetWidth);
     const step = d => { const f = F(), a = f.indexOf(document.activeElement), R = f.map(e => e.getBoundingClientRect()), c = R[a]; if (!c) return f[0] && f[0].focus(); let best = -1, bd = 1e9; R.forEach((r, i) => { if (i === a) return; const x = (r.left + r.right - c.left - c.right) / 2, y = (r.top + r.bottom - c.top - c.bottom) / 2, m = d === "l" ? -x : d === "r" ? x : d === "u" ? -y : y, s = d === "l" || d === "r" ? Math.abs(y) : Math.abs(x); if (m < 4) return; const n = m + s * 2.2; if (n < bd) { bd = n; best = i; } }); if (best >= 0) { f[best].focus(); f[best].scrollIntoView({ block: "nearest" }); } };
     w.addEventListener("click", e => { if (e.target === w || e.target.closest("[data-x]")) api.close(); });
@@ -30132,7 +30180,7 @@ const BWK = (function () {
         if (typeof nxPaint === "function") nxPaint();
       }
     }
-    if (name !== "bw_equip" || args.p_key !== "angler-hat") return;
+    if (name !== "bw_equip" || ["bait-basic","rod-common"].includes(args.p_key)) return;
     const seq = ++wearing;
     if (typeof wearNeed === "function") await wearNeed([who], true);
     if (who !== api.me() || seq !== wearing) return;
@@ -30193,7 +30241,7 @@ const BWK = (function () {
   function btn(text, cls, fn) {
     const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b;
   }
-  const label = k => ({rod:"Rod",bait:"Bait",cosmetic:"Cosmetic",equipment:"Equipment",fish:"Fish"})[k] || "Gear";
+  const label = k => ({rod:"Rod",bait:"Bait",cosmetic:"Cosmetic",title:"Title",equipment:"Equipment",fish:"Fish"})[k] || "Gear";
   function rarity(row) {
     const value = String(row.rarity || "Common").toLowerCase();
     return /^(common|uncommon|rare|epic|legendary|mythic)$/.test(value) ? value : "common";
@@ -30254,7 +30302,11 @@ const BWK = (function () {
       stat("Type",label(row.kind)); stat("Owned",number(row.qty));
       if (row.kind === "bait") note = "Each cast uses one bait. Visit the fisherman for more.";
       else {
-        note = row.kind === "rod" ? "Cast from a fishing spot at the pier." : "Changes your look on the Boardwalk and in the Vault.";
+        note = row.kind === "rod" ? "Cast from a fishing spot at the pier." :
+          row.key.endsWith("-bubble") ? "Changes the color of chat above your name." :
+          row.key==="boardwalk-champion" ? "Shows your title above your name on the pier." :
+          row.key==="striped-rod" ? "Changes your fishing rod’s look. Catch odds stay the same." :
+          "Changes your look on the Boardwalk and in the Vault.";
         action = btn(row.on ? "Unequip" : "Equip","t2-btn gold bb-equip",async () => {
           if (p.busy || panel !== p) return;
           p.busy = true; action.disabled = back.disabled = true; action.textContent = "Saving…";
@@ -30294,7 +30346,7 @@ const BWK = (function () {
     fill.style.width = Math.min(100,count*100/(max||1))+"%"; track.append(fill);
     meter.append(el("span","",(book ? "Species" : "Cooler")+" "+count+" / "+max),track);
     const choices = book ? ["All species","Caught","Missing"] : p.tab === "Gear" ?
-      ["All gear","Rod","Bait","Equipment","Cosmetic"] : ["All rarities","Common","Uncommon"];
+      ["All gear","Rod","Bait","Equipment","Cosmetic","Title"] : ["All rarities","Common","Uncommon","Rare","Epic"];
     const orders = book ? ["Species","Most caught","Name"] : p.tab === "Gear" ?
       ["Type","Name","Equipped"] : p.tab==="All" ? ["Gear first","Recent","Heaviest","Value","Name"] : ["Recent","Heaviest","Value","Name"];
     const cycle = (field, items) => () => {
@@ -30409,15 +30461,170 @@ const BWK = (function () {
     const errorText = e => ({kit:e.message || "Get a free rod and bait at Bait & Tackle.",bait:"Out of bait. Visit Bait & Tackle.",full:"Cooler full. Sell your fish at Bait & Tackle.",off:"Fishing is closed right now."})[e.why] || e.message || "Could not reach the pier. Try again.";
     let line = null, hud, card, poll, fade, visit = 0, enabled = true, store;
     const label = {equip:"Get ready",cast:"Casting…",wait:"Wait for a bite",bite:"Reel in!",reel:"Reeling…",catch:"Caught!",miss:"Missed",unequip:"Packing up"};
+    // Carnival games share the same E / X / touch action as the fisherman.
+    // Keep movement paused and the avatar connected through every replay.
+    let booth=null;
+    function atBooth(){
+      return A.W()?.nearestGame?.(A.world()?.snapshot?.());
+    }
+    async function launch(k){
+      if(booth || line || !A.free())return;
+      if(k.id==="prizes"){openPrizes();return}
+      const world=A.world(),owner=A.me(),host=el("div","bw511-stage");
+      const pending=el("div","bw511-load","Opening "+k.name+"…");
+      let cleanup,active=true,round=null;
+      const win=A.win({title:k.name,cls:"bw511-arcade",full:true,node:host,onClose(){
+        active=false;booth=null;
+        try{cleanup?.()}finally{world.setArcade?.(false)}
+      }});
+      if(!win)return;
+      booth=win;
+      const valid=()=>active&&A.me()===owner&&A.world()===world;
+      const skip=button("Back to the pier",win.close,"bw-b");pending.append(skip);host.append(pending);
+      const summary=({left})=>left>0?money(left)+" tickets left today":"Daily limit reached · Play for fun";
+      async function onStart(){
+        round=null;
+        if(!valid())return;
+        try{
+          const r=await bag().rpc("game_start",{p_game:k.id,p_req:request()});
+          if(!valid())return;
+          if(!r.round && r.left!==0)throw Error();
+          round=r;
+          return {offset:Number(r.offset)||0,note:summary(r)}
+        }catch(e){
+          if(e.why==="off" && valid()){
+            win.close();A.say("The games are closed right now. You can still visit the Prize Counter.");
+            return;
+          }
+          return {offset:0,note:"Practice · No tickets this round"}
+        }
+      }
+      async function onFinish(shots){
+        const r=round;round=null;
+        if(!r || !r.round)return r?.left===0?"Daily limit reached · Play for fun":"Practice round · No tickets";
+        if(!valid())return;
+        try{
+          const res=await bag().rpc("game_finish",{p_round:r.round,p_shots:shots,p_req:request()});
+          if(!valid())return;
+          const earned=Number(res.tickets),bonus=Number(res.bonus)||0;
+          const msg=earned>0?"+"+money(earned)+" tickets"+(bonus>0?" (includes "+money(bonus)+" bonus)":"")+" · "+money(res.balance)+" in bag":
+            res.left===0?"Daily limit reached · Play for fun":"Aim for one star to earn tickets";
+          return {score:Number(res.score),stars:Number(res.stars),message:msg}
+        }catch(e){
+          return e.why==="network"?"Connection lost. Check your bag for the result.":e.message||"Couldn't verify this round."
+        }
+      }
+      try{
+        const game=await A.W().loadGame();if(!valid())return;
+        pending.remove();
+        cleanup=game.playGame({id:k.id,container:host,cue:key=>world.fairCue?.(key),close:win.close,onStart,onFinish});
+        if(valid())world.setArcade?.(true);else cleanup?.()
+      }catch(e){
+        if(valid()){win.close();A.say("Couldn’t open the game. Try again.",3500)}
+      }
+    }
+    const prizes=["lagoon-bubble","sunset-bubble","orchid-bubble","carnival-sunglasses","balloon-pin","striped-rod","striped-jacket","ringmaster-hat"];
+    const titleKey="boardwalk-champion";
+    function openPrizes(){
+      const root=el("div","bw511-prizes"),status=el("p","bw511-status","Checking your tickets…");
+      const win=A.win({title:"Prize Counter",node:root,cls:"bw511-shop",onClose(){booth=null}});
+      if(!win)return;
+      booth=win;
+      const valid=()=>booth===win;
+      let state,busy=false,confirm=null;
+      status.setAttribute("role","status");
+      root.append(status);
+      async function load(message=""){
+        try{
+          state=await bag().state();
+          if(valid())draw(message);
+        }catch(e){
+          if(!valid())return;
+          status.textContent=e.message;
+          root.replaceChildren(status,button("Try again",()=>load(),"bw-b"));
+        }
+      }
+      async function trade(item,own){
+        if(!valid()||busy)return;
+        if(!own && confirm!==item.key){confirm=item.key;draw("Confirm the ticket price or choose a different prize.",item.key);return}
+        busy=true;confirm=null;
+        root.querySelectorAll("button").forEach(b=>b.disabled=true);
+        status.textContent=own?"Updating your look…":"Redeeming tickets…";
+        let msg;
+        try{
+          if(own){
+            await bag().rpc("bw_equip",{p_key:item.key,p_on:!own.on});
+            msg=(own.on?"Removed ":"Equipped ")+item.name+"."
+          }else{
+            const result=await bag().rpc("bw_buy",{p_key:item.key,p_packs:1,p_req:request()});
+            msg=result.champion?"Full collection! Equip your Boardwalk Champion title above.":item.name+" added to your bag.";
+            A.world()?.fairCue?.("point")
+          }
+        }catch(e){msg=e.message}
+        busy=false;
+        if(valid()){await load(msg);if(valid())focus(item.key)}
+      }
+      function focus(key){
+        const choice=[...root.querySelectorAll("[data-prize]")].find(n=>n.dataset.prize===key);
+        if(choice&&!choice.disabled)choice.focus({preventScroll:true})
+      }
+      function draw(message,selected){
+        const owned=new Map(state.items.filter(it=>it.qty>0).map(it=>[it.key,it]));
+        const offers=new Map((state.prizes||[]).map(it=>[it.key,it]));
+        const total=prizes.filter(key=>owned.has(key)).length;
+        const head=el("div","bw511-summary");
+        const bal=el("div","bw511-balance");bal.append(picture("ticket"),el("b","",money(state.tickets)+" tickets"));
+        head.append(bal,el("div","","Permanent cosmetics · "+total+" / 8"));
+        const grid=el("div","bw511-grid");
+        const award=el("div","bw511-title");
+        const info=el("div","");info.append(el("b","","Boardwalk Champion"),el("small","",owned.has(titleKey)?"Your title is unlocked":"Collect all eight to unlock this title"));
+        award.append(picture(titleKey),info);
+        status.textContent=message||"Earn tickets here or by selling fish. Choose a prize, then confirm its price.";
+        const make=(item,own)=>{
+          const cost=Number(item.tickets),marked=confirm===item.key;
+          const label=own?(own.on?"Unequip":"Equip"):(marked?"Confirm · ":"")+money(cost)+" tickets";
+          const b=button(label,()=>trade(item,own),"bw-b"+(marked?" bw511-confirm":""));
+          b.dataset.prize=item.key;b.disabled=!own && (state.tickets<cost||!Number.isFinite(cost));
+          b.setAttribute("aria-label",item.name+" · "+label);return b
+        };
+        if(owned.has(titleKey))award.append(make(owned.get(titleKey),owned.get(titleKey)));
+        for(const key of prizes){
+          const own=owned.get(key),item=offers.get(key)||own;
+          if(!item)continue;
+          const group=el("div","bw511-offer"+(own?.on?" bw511-on":""));
+          group.append(picture(key),el("b","",item.name),make(item,own));grid.append(group)
+        }
+        if(grid.childElementCount===0)status.textContent="The prize counter is closed right now. Your tickets are safe.";
+        const help=el("p","bw511-help","1, 2 or 3 stars earn 4, 8 or 12 tickets. Your first 3-star round at each game earns 30 extra. The 600-ticket daily game limit resets at midnight Eastern. Fishing is separate.");
+        const guide=el("details","bw511-guide");
+        const games=state.games;
+        const summary=el("summary","",state.on?.games===false?"Games are paused":games?money(games.left)+" of "+money(games.max)+" game tickets left today":"How to earn tickets");
+        guide.append(summary);
+        for(const row of games?.list||[]){
+          const line=el("div","bw511-record");
+          line.append(el("b","",row.key==="hoops"?"Hoop Shot":row.name),el("span","","Best "+row.best+" / "+row.max),
+            el("small","",row.bonus?(games.left?"+30 available":"Daily limit"):"Bonus claimed"));
+          guide.append(line)
+        }
+        guide.append(help);
+        root.replaceChildren(head,award,guide,status,grid);
+        if(selected)focus(selected)
+      }
+      load();
+    }
+
     function refresh() {
       if (!hud) return;
       const w = A.world(), near = w?.nearby();
-      const txt = line ? label[line.k] : near?.shop ? "Talk" : near?.spot >= 0 ? "Cast" : "";
-      hud.hidden = (!enabled && !line) || !txt || !A.free();
+      const kiosk = !line && atBooth();
+      const txt = kiosk ? (kiosk.id==="prizes" ? "Prizes" : "Play "+kiosk.name)
+        : line ? label[line.k] : near?.shop ? "Talk" : near?.occupied ? "Spot in use" : near?.spot >= 0 ? "Cast" : "";
+      hud.classList.toggle("bw511-play",!!kiosk);
+      hud.hidden = (!kiosk && !enabled && !line) || !txt || !A.free();
       if (hud.hidden) return;
       if (hud.firstChild.textContent !== txt) hud.firstChild.textContent = txt;
       hud.classList.toggle("bf510-bite",line?.k==="bite");
-      hud.lastChild.hidden = !!line && line.k !== "bite";
+      hud.lastChild.hidden = !!near?.occupied || !!line && line.k !== "bite";
     }
     function pose(k) {
       A.world()?.act(A.me(), k); A.send({t:"act",k});
@@ -30497,7 +30704,10 @@ const BWK = (function () {
       } catch(e) { failed(c,e); }
     }
     function use() {
-      if ((!enabled && !line) || !A.free() || document.hidden) return false;
+      if (!A.free() || document.hidden) return false;
+      const kiosk=!line && atBooth();
+      if(kiosk){launch(kiosk);return}
+      if(!enabled && !line)return false;
       const c=line;
       if (c) {
         if (c.settled || c.pressed) return;
@@ -30507,6 +30717,7 @@ const BWK = (function () {
       }
       const near=A.world()?.nearby();
       if (near?.shop) openShop();
+      else if (near?.occupied) A.say("Spot in use. Try another fish mark.");
       else if (near?.spot>=0) cast(near.spot);
       else return false;
     }
@@ -30573,6 +30784,7 @@ const BWK = (function () {
           row("bait","Daily bait",daily.qty+" free each day",b);
         }
         for (const item of state.shop || []) {
+          if(prizes.includes(item.key)||item.key===titleKey)continue;
           if (item.key==="bait-basic") {
             const current=Number(state.items.find(i=>i.key===item.key)?.qty||0);
             const max=Number(state.bait_max??250), unit=Number(item.pack);
@@ -30679,7 +30891,7 @@ const BWK = (function () {
     }
 
     function leave() {
-      visit++; stop(); clearInterval(poll); clearTimeout(fade);
+      visit++; booth?.close(); stop(); clearInterval(poll); clearTimeout(fade);
       store?.close(); hud?.remove(); card?.remove(); hud=card=null;
     }
     A.on("in",({first}={})=>{
@@ -30691,6 +30903,9 @@ const BWK = (function () {
       hud.append(action,keys); hud.setAttribute("aria-live","polite");
       // Act on touch-down rather than release. Holding Cast through a bite never reels.
       hud.onpointerdown=e=>{if(e.button===0 && e.isPrimary!==false){e.preventDefault();use();}};
+      // The action fires on press. Suppress the synthetic tap on release so
+      // it cannot close a loading shop or activate a button behind the finger.
+      hud.addEventListener("touchend",e=>{if(e.cancelable)e.preventDefault()},{passive:false});
       hud.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)use();}};
       card=el("div","bf510-catch");card.setAttribute("role","status");card.hidden=true;
       A.hud("use").append(hud); A.hud("mid").append(card);
@@ -30957,11 +31172,11 @@ async function ownBoardwalk() {
   async function week() {
     const r = await call("owner_bw_week"); if (!ok()) return; if (r.bad) { $("obsw").innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; $("obday").innerHTML = $("obmut").innerHTML = ""; return; }
     const row = (k, t, s) => { const on = !!r.switches[k]; return '<div class="ob-row"><div><b>' + t + "</b><small>" + s + '</small></div><button type="button" role="switch" aria-checked="' + on + '" aria-label="' + t + '" class="ob-sw" data-s="' + k + '"><i></i><span>' + (on ? "Open" : "Closed") + "</span></button></div>"; };
-    $("obsw").innerHTML = row("fishing", "Fishing", "Casting, the shop, selling and orders. Nobody loses anything while it is closed.") + row("chat", "Chat", "Typing on the Boardwalk. Walking and emotes always work.") + '<p class="ob-note">A change reaches everybody within a minute.</p>';
+    $("obsw").innerHTML = row("fishing", "Fishing", "Casting, the shop, selling and orders. Nobody loses anything while it is closed.") + (r.switches.games===undefined?"":row("games","Carnival games","Players can finish a round already in progress. The Prize Counter stays open.")) + row("chat", "Chat", "Typing on the Boardwalk. Walking and emotes always work.") + '<p class="ob-note">A change reaches everybody within a minute.</p>';
     $("obsw").querySelectorAll("[data-s]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_bw_switch", { p_what: b.dataset.s, p_on: b.getAttribute("aria-checked") !== "true" }); if (x.bad) toast(x.bad, true); else if (typeof BWK !== "undefined") BWK.api.send({ t: "switch" }); if (ok()) week(); });
     $("obmut").innerHTML = r.muted.length ? r.muted.map(m => '<div class="ob-row"><div><b>' + esc(m.name) + "</b><small>" + long(m.until) + (m.reason ? " \u00b7 " + esc(m.reason) : "") + "</small></div>" + btn('data-u="' + m.id + '" data-n="' + esc(m.name) + '"', "Unmute") + "</div>").join("") : '<p class="pe2-empty">Nobody is muted.</p>';
     $("obmut").querySelectorAll("[data-u]").forEach(b => b.onclick = () => mute(b.dataset.u, b.dataset.n, 0));
-    $("obday").innerHTML = r.days.length ? '<div class="ob-tw"><table class="ob-t"><thead><tr><th>Day</th><th>Players</th><th>Tydraters</th><th>Tickets earned</th><th>Tickets spent</th><th>Hats</th></tr></thead><tbody>' + r.days.map(d => "<tr><td>" + new Date(d.day + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) + "</td>" + [d.players, d.tydraters, d.tickets_in, d.tickets_out, d.hats].map(n => "<td>" + fmt(+n || 0) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>" : '<p class="pe2-empty">Nothing yet.</p>';
+    $("obday").innerHTML = r.days.length ? '<div class="ob-tw"><table class="ob-t"><thead><tr><th>Day</th><th>Players</th><th>Tydraters</th><th>Tickets earned</th><th>Paid rounds</th><th>Game tickets</th><th>Tickets spent</th><th>Carnival prizes</th><th>Angler Hats</th></tr></thead><tbody>' + r.days.map(d => "<tr><td>" + new Date(d.day + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) + "</td>" + [d.players, d.tydraters, d.tickets_in, d.game_rounds, d.game_tickets, d.tickets_out, d.prizes, d.hats].map(n => "<td>" + fmt(+n || 0) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>" : '<p class="pe2-empty">Nothing yet.</p>';
   }
 
   async function reports(all) {

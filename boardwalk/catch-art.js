@@ -114,6 +114,8 @@ const draw={rod:pole,bait,"angler-hat":hat,ticket,backpack,"fish-book":book};
 export const keys=Object.freeze([...Object.keys(species),...Object.keys(draw)]);
 const cache=new Map();
 export function icon(key){
+ if(["lagoon-bubble","sunset-bubble","orchid-bubble","striped-rod","boardwalk-champion"].includes(key))return "art/fair/"+key+".svg";
+ if(["carnival-sunglasses","balloon-pin","striped-jacket","ringmaster-hat"].includes(key))return "art/fair/"+key+".webp";
  if(!keys.includes(key))return '';
  if(!cache.has(key)){
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" stroke-linejoin="round" stroke-linecap="round">'+(draw[key]?draw[key]():fish(key))+'</svg>';

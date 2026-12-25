@@ -1,5 +1,6 @@
-import {upgradeCoast} from './architecture.js?v=7e29b55e';
-import * as T from './three.js?v=7e29b55e';
+import {upgradeCoast} from './architecture.js?v=989f8261';
+import {centerZ} from './dock.js?v=989f8261';
+import * as T from './three.js?v=989f8261';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');
@@ -27,7 +28,24 @@ export async function coast(scene,renderer,signal){
     float grain=fract((p3.x+p3.y)*p3.z);
     diffuseColor.rgb *= (0.94+grain*.10)*(1.-.27*smoothstep(29.5,34.,loc.z));
   }
-  if (abs(loc.y-2.)<.012){
+  if (abs(loc.y-2.)<.012 && loc.z>=44. && dot(loc.xz-vec2(0.,${centerZ}.),loc.xz-vec2(0.,${centerZ}.))<399.95){
+    // Long staggered timber boards. Filter the seams and timber grain as
+    // their projected width shrinks to avoid flicker in the distance.
+    float row=floor(loc.z*3.);
+    float u=loc.x*.23+.621*row;
+    vec2 f=fract(vec2(u,loc.z*3.));
+    vec2 edge=min(f,1.-f)*vec2(4.348,.3333);
+    vec2 px=max(fwidth(loc.xz),vec2(.001));
+    vec2 joint=1.-smoothstep(vec2(.001),vec2(.0065)+px,edge);
+    joint*=min(vec2(1.),.010/px);
+    vec3 key=fract(vec3(row,floor(u),row+floor(u))*.1031);
+    key+=dot(key,key.yzx+33.33);
+    float tone=fract((key.x+key.y)*key.z);
+    float flow=f.y*.82+sin(loc.x*2.4+row)*.027;
+    float grain=sin(flow*31.+tone*5.+2.*sin(loc.x*1.3+flow*9.))*.029
+                 +sin(flow*114.+tone*53.+sin(loc.x*3.8+tone*4.))*.017;
+    diffuseColor.rgb*=vec3(1.04,.99,.94)*(.88+tone*.19+grain*(1.-smoothstep(.005,.03,px.y))-.42*max(joint.x,joint.y));
+  }else if (abs(loc.y-2.)<.012){
     vec2 g=loc.z< -1.?loc.xz:loc.zx;
     diffuseColor.rgb*=vec3(1.05,.98,.96);
     float b=fract(g.x*3.);

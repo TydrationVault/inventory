@@ -1,4 +1,5 @@
-import boxes,{roofs} from './solids.js?v=7e29b55e';
+import {centerZ,radius,walkRadius} from './dock.js?v=989f8261';
+import boxes,{roofs} from './solids.js?v=989f8261';
 export const slots = [[.55,22.7],[-1.65,26],[1.85,27],[-.64,30],[1.6,33],[-1.8,32]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
@@ -10,7 +11,7 @@ export const flights=[
  [5.5,10.9,-1,2.4],[30.3,41.7,-1,3.3]
 ];
 export function surface(x,z){
- if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>78.42)return null;
+ if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>centerZ+walkRadius)return null;
  if(z< -27.33&&(x<18||x>48||z< -29.30))return null;
  if(z<=-9.4)return [0,'street'];
  if(z>=-6&&z<=-1.4)return [2,'wood'];
@@ -22,7 +23,7 @@ export function surface(x,z){
   // Keep the camera on a continuous ramp rather than snapping at every riser.
   return [2*clamp(1-t,0,1),'wood']
  }
- if(z>=-1.4&&((Math.abs(x)<=3.24&&z<=47.56)||(Math.abs(x)<15.30&&z>=47.56&&z<=77.4)))return [2,'wood'];
+ if(z>=-1.4&&((Math.abs(x)<=3.24&&z<=centerZ)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2,'wood'];
  if(z>-.63&&z<33.15&&Math.abs(x)>(z<7.4?5.38:4.38)){
   if(x>10.95&&x<19.05&&z>8.96&&z<15.04)return [.45,'wood'];
   if(x>14.20&&x<15.80&&z>=15.04&&z<17.40)return [.45*(17.4-z)/2.36,'wood'];
@@ -51,7 +52,7 @@ export function advance(p,dx,dz){
  }
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
-const cameraBoxes=[...boxes,...roofs,[-66,66,-6,-1,.05,1.98],[-4,4,-1,47,.05,1.98],[-16,16,47,79,0,1.98]];
+const cameraBoxes=[...boxes,...roofs,[-66,66,-6,-1,.05,1.98],[-4,4,-1,44.5,.05,1.98]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;
@@ -62,6 +63,22 @@ export function fraction(a,b,pad=.13){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
  const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;
  let best=1;
+ // First intersection with the circular wooden platform including its fascia.
+ if(z1>=centerZ-radius&&Math.min(a.y,b.y)<=2+pad){
+  const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;
+  const lo=dy<0?Math.max(0,(2+pad-a.y)/dy):0;
+  const hi=dy>0?Math.min(1,(2+pad-a.y)/dy):1;
+  const A=dx*dx+dz*dz,B=a.x*dx+(a.z-centerZ)*dz;
+  const C=a.x*a.x+(a.z-centerZ)**2-(radius+pad)**2;
+  const disc=B*B-A*C;
+  if(lo<=hi&&disc>=0){
+   if(A<1e-9){if(C<=0)best=lo}
+   else{
+    const h=Math.sqrt(disc),enter=Math.max(lo,(-B-h)/A);
+    if(enter<=Math.min(hi,(-B+h)/A))best=enter;
+   }
+  }
+ }
  for(const box of cameraBoxes){
   if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
   let lo=0,hi=best;

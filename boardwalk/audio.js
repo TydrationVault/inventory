@@ -1,3 +1,4 @@
+import {impacts,renderImpact} from './impacts.js?v=989f8261';
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
 export function soundscape(signal,settings,ctx){
  let ac=ctx,dead=false;
@@ -76,5 +77,14 @@ export function soundscape(signal,settings,ctx){
   }
   play(kind,feet,0,clips[kind].duration,.005,.025,kind==='catch'?.78:kind==='miss'?1.3:kind==='accent'?1.7:kind==='land'?1.14:1,kind==='miss'||kind==='land'||kind==='accent'?.42:1)
  }
- return {tick,step,cue,destroy}
+ const lastImpact=new Map();
+ function fairCue(key){
+  if(dead||settings.muted||document.hidden||ac.state!=='running'||!Object.hasOwn(impacts,key))return;
+  if(ac.currentTime-(lastImpact.get(key)??-10)<.045)return;
+  lastImpact.set(key,ac.currentTime);
+  const name='game-'+key;
+  const buf=clips[name] ||= renderImpact(ac,key);
+  play(name,feet,0,buf.duration,.001,.018,.975+.05*Math.random(),key==='finish'?.65:.87)
+ }
+ return {tick,step,cue,fairCue,destroy}
 }

@@ -1,6 +1,7 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=7e29b55e';
+import {flights,risers} from './land.js?v=989f8261';
+import {buildDock} from './dock.js?v=989f8261';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -26,7 +27,6 @@ export function upgradeCoast(p,color,norm,idx){
  raise(180480,185681,1.32,2.08,1.36); // café
  move(258384,262668,-3.72*.085,0,.915); // pull the counter out of the central aisle
  raise(258384,262668,3.18,3.71,1.70);
- raise(288123,291168,3.05,3.32,2.04); // pier food stall
  raise(306992,310427,1.72,2.41,1.41); // beach bar
  for(const [a,b] of [[300520,301884],[303126,304490],[312725,314089]])raise(a,b,.25,1.4,1);
  // Re-seat the five original benches and lamps along rail sections. The
@@ -88,7 +88,15 @@ export function upgradeCoast(p,color,norm,idx){
    for(const h of [.4,.91])beam(x,.105,lo+.08,hi-.08,height(lo+.08)+h,height(hi-.08)+h,h>.5?.105:.065,h>.5?[214,178,126]:[50,120,149])
   }
  }
- // Remove unused indices without allocating another copy of the map.
- idx.copyWithin(cursor,311688);
- return idx.subarray(0,cursor+idx.length-311688)
+ // Terminate the original pier at the new tangent. The final spans of
+ // handrail still have both end caps and meet the circular perimeter.
+ for(let j=241275*3+2;j<241301*3;j+=3)p[j]=Math.min(44,p[j]);
+ for(let j=242087*3+2;j<242875*3;j+=3)p[j]=39.023+(p[j]-39.023)*.69;
+ // Preserve all the shore and offshore boats. Drop exactly three approach
+ // planks, the old square platform, its pavilion and both rides.
+ for(const [a,b] of [[311688,332352],[332460,335640],[347898,364338],[400746,444972]]){
+  idx.copyWithin(cursor,a,b);cursor+=b-a;
+ }
+ cursor=buildDock(p,color,norm,idx,cursor);
+ return idx.subarray(0,cursor)
 }

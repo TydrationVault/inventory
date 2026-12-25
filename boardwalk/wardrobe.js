@@ -1,5 +1,5 @@
-import {shapeHair,hairChoices} from './hair.js?v=7e29b55e';
-import {refineFace} from './face.js?v=7e29b55e';
+import {shapeHair,hairChoices} from './hair.js?v=989f8261';
+import {refineFace} from './face.js?v=989f8261';
 // TYdration Vault 5.8.3 avatar reader and dressing logic, isolated from the battle renderer.
 // Reuses parts.json, rig, shape, covers, wardrobe seats, masks and tints.
 const AV_SKINS = ["#ffe3cf", "#f8d2b0", "#efc095", "#e2aa7d", "#cf9366", "#b97a4e", "#9c623b", "#7d4a2b", "#5e3520", "#46271a"];
@@ -200,7 +200,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     FILES.set(url, f); pump(); return f.p;
   }
   export function clearWardrobe(){FILES.clear();listP=null;LIST=null}
-  function list(signal) { return listP || (listP = fetch(BASE + "parts.json" + VER,{signal}).then(r => { if (!r.ok) throw new Error("no avatar list"); return r.json(); }).then(j => { signal?.throwIfAborted();return LIST=j }).catch(e => { if(!signal?.aborted)listP=null;throw e; })); }
+  function list(signal) { return listP || (listP = fetch(BASE + "parts.json" + new URL(import.meta.url).search,{signal}).then(r => { if (!r.ok) throw new Error("no avatar list"); return r.json(); }).then(j => { signal?.throwIfAborted();return LIST=j }).catch(e => { if(!signal?.aborted)listP=null;throw e; })); }
   /* the alpha of a texture says what may be tinted: 1.0 base, 0.5 accent (iris), 0.25 keeps its own colour. Turned into two weights here, so that filtering never makes a wrong colour at an edge */
   function maskOf(A) {
     const im = A.img; if (!im) return null; const c = document.createElement("canvas"), w = c.width = im.naturalWidth || im.width, h = c.height = im.naturalHeight || im.height, g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); let d; try { d = g.getImageData(0, 0, w, h); } catch (e) { return null; }

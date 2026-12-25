@@ -11970,5 +11970,9 @@
     "tint": "topColor",
     "accent": "skin"
   },
-  "premium/angler-hat": {"file": "premium/angler-hat.glb", "triangles": 1716, "bytes": 176396, "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "slot": "hat", "hides": ["hair-top"], "shine": 0.18}
+  "premium/angler-hat": {"file": "premium/angler-hat.glb", "triangles": 1716, "bytes": 176396, "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "slot": "hat", "hides": ["hair-top"], "shine": 0.18},
+  "premium/ringmaster-hat": {"file": "premium/ringmaster-hat.glb", "triangles": 2198, "bytes": 160872, "slot": "hat", "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "hides": ["hair-top"], "shine": 0.28},
+  "premium/carnival-sunglasses": {"file": "premium/carnival-sunglasses.glb", "triangles": 1144, "bytes": 84856, "slot": "glasses", "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "shine": 0.45},
+  "premium/balloon-pin": {"file": "premium/balloon-pin.glb", "triangles": 834, "bytes": 63852, "slot": "neck", "bone": "Spine2", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "shine": 0.69, "on": {"fem": {"pos": [0, 0, 0.012]}}},
+  "premium/striped-jacket": {"file": "premium/striped-jacket.glb", "triangles": 1856, "bytes": 80924, "slot": "top", "skin": true, "covers": ["torso", "arms"], "shine": 0.16}
 }
