@@ -1,0 +1,96 @@
+import * as T from './three.js?v=a3244d03';
+export async function coast(scene,renderer,signal){
+ const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
+ if(!resp.ok)throw Error('Scenery unavailable');
+ const bytes=await new Response(resp.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ signal.throwIfAborted();
+ const [n,m]=new Uint32Array(bytes,0,2);
+ if(!n||!m||bytes.byteLength!==8+n*12+m*4)throw Error('Incomplete scenery');
+ const pos=new Int16Array(bytes,8,n*3),colors=new Uint8Array(bytes,8+n*9,n*3);
+ const xyz=new Float32Array(n*3),c=new Float32Array(n*3);
+ for(let i=0;i<c.length;i++){xyz[i]=pos[i]/128;c[i]=Math.pow(colors[i]/255,2.2)}
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.BufferAttribute(xyz,3));
+ geo.setAttribute('normal',new T.BufferAttribute(new Int8Array(bytes,8+n*6,n*3),3,true));
+ geo.setAttribute('color',new T.BufferAttribute(c,3));
+ geo.setIndex(new T.BufferAttribute(new Uint32Array(bytes,8+n*12,m),1));
+ const mat=new T.MeshLambertMaterial({vertexColors:true});
+ mat.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 loc;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nloc=position;');
+  s.fragmentShader='varying vec3 loc;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  if (loc.y<.012 && loc.z> -6.0){
+    vec3 p3=fract(floor(loc.xzx*38.)*.1031);
+    p3+=dot(p3,p3.yzx+33.33);
+    float grain=fract((p3.x+p3.y)*p3.z);
+    diffuseColor.rgb *= (0.94+grain*.10)*(1.-.27*smoothstep(29.5,34.,loc.z));
+  }
+  if (abs(loc.y-2.)<.012){
+    vec2 g=loc.z< -1.?loc.xz:loc.zx;
+    diffuseColor.rgb*=vec3(1.05,.98,.96);
+    float b=fract(g.x*3.);
+    diffuseColor.rgb*=.81+.15*smoothstep(.0,.025,b)+.048*sin(floor(g.x*3.)*231.7)+.023*sin(g.x*180.+3.*sin(g.y*3.));
+  }`);
+ };
+ const land=new T.Mesh(geo,mat);land.castShadow=land.receiveShadow=true;scene.add(land);
+ const light=new T.DirectionalLight(0xffdfac,2.50);
+ light.position.set(-60,65,52);light.target.position.set(0,0,7);
+ light.castShadow=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+ Object.assign(light.shadow.camera,{left:-89,right:89,top:82,bottom:-82,near:1,far:215});
+ light.shadow.camera.updateProjectionMatrix(); light.shadow.mapSize.set(2048,2048);light.shadow.bias=-.00032;light.shadow.normalBias=.087;
+ scene.add(light,light.target,new T.HemisphereLight(0xfff9ff,0xffd4be,1.81));
+ scene.fog=new T.FogExp2(0xffe4c6,.009);
+ // Paint the blank pier arch on both sides.
+ const sign=document.createElement('canvas');sign.width=1024;sign.height=288;
+ const ctx=sign.getContext('2d');ctx.fillStyle='#0c3650';ctx.fillRect(0,0,1024,288);
+ ctx.lineWidth=7;ctx.strokeStyle='#ffd880';ctx.strokeRect(10,10,1004,268);
+ ctx.textAlign='center';ctx.fillStyle='#ffe29c';ctx.font='bold 55px Georgia,serif';
+ ctx.fillText('T Y D R A T I O N',512,84);ctx.font='bold 119px Georgia,serif';ctx.fillText('Boardwalk',512,218);
+ const ink=new T.CanvasTexture(sign);ink.colorSpace=T.SRGBColorSpace;
+ for(const side of [-1,1]){const plaque=new T.Mesh(new T.PlaneGeometry(3.35,.92),new T.MeshBasicMaterial({map:ink}));
+  plaque.position.set(0,8.55,2.77+side*.214);plaque.rotation.y=side<0?Math.PI:0;scene.add(plaque)}
+ const uniform={time:{value:0}};
+ const vert=`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
+ const sky=new T.Mesh(new T.SphereGeometry(240,32,16),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:`
+ varying vec3 wp;
+ float rng(vec2 a){return fract(sin(dot(a,vec2(15.91,81.16)))*15171.);}
+ float clouds(vec2 p){
+  vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);
+  return mix(mix(rng(i),rng(i+vec2(1,0)),q.x),mix(rng(i+vec2(0,1)),rng(i+1.),q.x),q.y);
+ }
+ void main(){
+ vec3 d=normalize(wp-cameraPosition);float h=max(0.,d.y);
+ vec3 col=mix(vec3(1.,.83,.69),vec3(.36,.76,.98),smoothstep(.0,.29,h));
+ col=mix(col,vec3(.055,.44,.83),smoothstep(.21,.68,h));
+ vec2 q=d.xz/max(.06,d.y)*.88;
+ float band=clouds(q)*.58+clouds(q*2.6)*.27+clouds(q*6.)*.12+clouds(14.*q)*.05;
+ float e=smoothstep(.025,.14,h)*smoothstep(.48,.82,band);
+ col=mix(col,mix(vec3(1.,.80,.65),vec3(1.,.98,.92),smoothstep(.15,.4,h)),e*.83);
+ float r=distance(d,normalize(vec3(-.76,.163,.65)));
+ col+=vec3(.46,.24,.085)*exp(-4.8*r)+vec3(.65,.51,.3)*exp(-16.*r);
+ col=mix(col,vec3(1.,1.,.9),1.-smoothstep(.035,.039,r));
+ gl_FragColor=vec4(col,1.);}`}));
+ scene.add(sky);
+ const ocean=new T.Mesh(new T.PlaneGeometry(620,290),new T.ShaderMaterial({
+ uniforms:uniform,vertexShader:vert,fragmentShader:`
+ varying vec3 wp;uniform float time;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(13.3,87.9)))*12584.21);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ void main(){
+ float t=time; vec2 q=wp.xz;float dist=length(wp-cameraPosition);
+ float n=noise(q*vec2(1.8,6.)+vec2(t*.38,t*1.12));
+ float w=noise(q*vec2(.65,2.)+vec2(-.1*t,.65*t)+n*.45);
+ float e=q.y-32.95+.50*sin(t*1.04+q.x*.37)+.28*w;
+ if(e<0.)discard;
+ vec3 c=mix(vec3(.21,.84,.81),vec3(.03,.37,.61),smoothstep(0.,38.,e));
+ c+=vec3(.12,.11,.1)*(n+w-.89);
+ float f=smoothstep(.71,.92,n*.35+w*.65);
+ vec3 rd=normalize(wp-cameraPosition);
+ float sun=pow(max(0.,dot(normalize(rd.xz),normalize(vec2(-.76,.65)))),40.);
+ c+=vec3(.42,.58,.59)*f+sun*vec3(1.,.74,.39)*(.18+.63*smoothstep(.57,.78,w));
+ c=mix(c,vec3(.95,1.,.98),1.-smoothstep(.06,.52,e-.24*n));
+ c=mix(c,vec3(1.,.86,.72),smoothstep(46.,190.,dist));gl_FragColor=vec4(c,1.);}`}));
+ ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,176);scene.add(ocean);
+ return t=>uniform.time.value=t;
+}

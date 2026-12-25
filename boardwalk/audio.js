@@ -1,0 +1,58 @@
+// One soundscape per visit. An early resume from the Enter gesture is best on iOS.
+export function soundscape(signal,settings,ctx){
+ let ac=ctx,dead=false;
+ try {ac ||= new AudioContext()}catch{return {step(){},tick(){},destroy(){}}}
+ const gain=(parent,v=1)=>{const g=ac.createGain();g.gain.value=v;g.connect(parent);return g};
+ const master=gain(ac.destination,0),surf=gain(master,0),music=gain(master,0),feet=gain(master,0),clips={};
+ const resume=()=>{if(!dead&&ac.state!=='running')ac.resume().catch(()=>{})};
+ resume();
+ for(const key of ['pointerdown','keydown','touchend'])window.addEventListener(key,resume,{signal,passive:true});
+ const load=async key=>{
+  const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
+  const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
+ };
+ for(const name of ['surf','wood','sand','dunes'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ const last={wood:-1,sand:-1};
+ let wave=0,song=0,bag=[],recent=-1;
+ const playing=new Set();
+ function play(key,bus,offset,len,fadeIn,fadeOut,rate=1,volume=1){
+  const src=ac.createBufferSource(),now=ac.currentTime+.015,g=gain(bus,0);
+  src.buffer=clips[key];src.playbackRate.value=rate;src.connect(g);
+  const end=now+len/rate;
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(volume,now+fadeIn);
+  g.gain.setValueAtTime(volume,end-fadeOut);g.gain.linearRampToValueAtTime(0,end);
+  playing.add(src);src.onended=()=>{playing.delete(src);src.disconnect();g.disconnect()};src.start(now,offset,len);return end
+ }
+ const parts=[[0,28],[26,29],[53,28],[79,32]];
+ function tick(x,z){
+  if(dead)return;
+  const t=ac.currentTime;
+  const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
+  set(master,settings.muted||document.hidden?0:settings.master/100);
+  set(music,settings.music/100);set(feet,settings.effects*.007);
+  const dist=Math.max(0,34-z);
+  set(surf,settings.ocean*.01*(.20+.77*Math.exp(-dist/22)));
+  if(ac.state!=='running')return;
+  if(clips.surf&&t>=wave){
+   wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;
+  }
+  if(clips.dunes&&t>=song){
+   if(!bag.length)bag=[0,1,2,3];
+   const ok=bag.filter(i=>i!==recent),pick=ok[Math.floor(Math.random()*ok.length)];
+   bag.splice(bag.indexOf(pick),1);recent=pick;
+   const [start,len]=parts[pick];
+   song=play('dunes',music,start,len,3,3)+(bag.length&&Math.random()>.28?-2.9:6+Math.random()*15)
+  }
+ }
+ function step(material){
+  const k=material==='sand'?'sand':'wood';if(dead||!clips[k]||ac.state!=='running')return;
+  const i=last[k]=(last[k]+1+Math.floor(Math.random()*5))%6;
+  play(k,feet,i+(k==='wood'?.067:.184),.40,.014,.12,.92+.14*Math.random(),material==='street'?.46:.85)
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
+ function destroy(){
+  if(dead)return;dead=true;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
+  setTimeout(()=>{for(const s of playing)s.stop();master.disconnect();if(!ctx)ac.close().catch(()=>{})},90)
+ }
+ return {tick,step,destroy}
+}
