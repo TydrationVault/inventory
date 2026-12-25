@@ -1,4 +1,4 @@
-import * as T from './three.js?v=a3244d03';
+import * as T from './three.js?v=cfe07e33';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');
@@ -31,7 +31,34 @@ export async function coast(scene,renderer,signal){
     diffuseColor.rgb*=.81+.15*smoothstep(.0,.025,b)+.048*sin(floor(g.x*3.)*231.7)+.023*sin(g.x*180.+3.*sin(g.y*3.));
   }`);
  };
- const land=new T.Mesh(geo,mat);land.castShadow=land.receiveShadow=true;scene.add(land);
+ // Split the static coast by triangle centroid. Shared vertex buffers, one index
+ // range and an exact enclosing sphere per cell. Long ground faces stay separate.
+ const cells=new Map(),index=geo.index.array;
+ for(let i=0;i<index.length;i+=3){
+  const a=index[i]*3,b=index[i+1]*3,d=index[i+2]*3;
+  const x0=Math.min(xyz[a],xyz[b],xyz[d]), x1=Math.max(xyz[a],xyz[b],xyz[d]);
+  const z0=Math.min(xyz[a+2],xyz[b+2],xyz[d+2]), z1=Math.max(xyz[a+2],xyz[b+2],xyz[d+2]);
+  const y0=Math.min(xyz[a+1],xyz[b+1],xyz[d+1]), y1=Math.max(xyz[a+1],xyz[b+1],xyz[d+1]);
+  const cell=(x1-x0>18||z1-z0>18)?-1:(32+Math.floor((x0+x1)/32))*64+32+Math.floor((z0+z1)/32);
+  let group=cells.get(cell);
+  if(!group){group={indices:[],lo:new T.Vector3(x0,y0,z0),hi:new T.Vector3(x1,y1,z1)};cells.set(cell,group)}
+  const {lo,hi,indices}=group;
+  lo.x=Math.min(lo.x,x0);lo.y=Math.min(lo.y,y0);lo.z=Math.min(lo.z,z0);
+  hi.x=Math.max(hi.x,x1);hi.y=Math.max(hi.y,y1);hi.z=Math.max(hi.z,z1);
+  indices.push(index[i],index[i+1],index[i+2]);
+ }
+ geo.computeBoundingSphere();
+ let start=0;
+ for(const {indices,lo,hi} of cells.values()){
+  index.set(indices,start);
+  const tile=new T.BufferGeometry();
+  for(const key in geo.attributes)tile.setAttribute(key,geo.attributes[key]);
+  tile.setIndex(geo.index);tile.setDrawRange(start,indices.length);start+=indices.length;
+  tile.boundingSphere=geo.boundingSphere.clone();
+  tile.boundingSphere.center.addVectors(lo,hi).multiplyScalar(.5);
+  tile.boundingSphere.radius=.5*lo.distanceTo(hi)+.02;
+  const land=new T.Mesh(tile,mat);land.castShadow=land.receiveShadow=true;scene.add(land);
+ }
  const light=new T.DirectionalLight(0xffdfac,2.50);
  light.position.set(-60,65,52);light.target.position.set(0,0,7);
  light.castShadow=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
@@ -49,10 +76,11 @@ export async function coast(scene,renderer,signal){
  const ink=new T.CanvasTexture(sign);ink.colorSpace=T.SRGBColorSpace;
  for(const side of [-1,1]){const plaque=new T.Mesh(new T.PlaneGeometry(3.35,.92),new T.MeshBasicMaterial({map:ink}));
   plaque.position.set(0,8.55,2.77+side*.214);plaque.rotation.y=side<0?Math.PI:0;scene.add(plaque)}
- const uniform={time:{value:0}};
+ const uniform={time:{value:0},lightMode:{value:false}};
  const vert=`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
  const sky=new T.Mesh(new T.SphereGeometry(240,32,16),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:`
+ uniforms:uniform,side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:`
+ uniform bool lightMode;
  varying vec3 wp;
  float rng(vec2 a){return fract(sin(dot(a,vec2(15.91,81.16)))*15171.);}
  float clouds(vec2 p){
@@ -64,23 +92,25 @@ export async function coast(scene,renderer,signal){
  vec3 col=mix(vec3(1.,.83,.69),vec3(.36,.76,.98),smoothstep(.0,.29,h));
  col=mix(col,vec3(.055,.44,.83),smoothstep(.21,.68,h));
  vec2 q=d.xz/max(.06,d.y)*.88;
- float band=clouds(q)*.58+clouds(q*2.6)*.27+clouds(q*6.)*.12+clouds(14.*q)*.05;
+ float band=clouds(q)*.58+clouds(q*2.6)*.27;
+ if(lightMode)band+=.085;
+ else band+=clouds(q*6.)*.12+clouds(14.*q)*.05;
  float e=smoothstep(.025,.14,h)*smoothstep(.48,.82,band);
  col=mix(col,mix(vec3(1.,.80,.65),vec3(1.,.98,.92),smoothstep(.15,.4,h)),e*.83);
  float r=distance(d,normalize(vec3(-.76,.163,.65)));
  col+=vec3(.46,.24,.085)*exp(-4.8*r)+vec3(.65,.51,.3)*exp(-16.*r);
  col=mix(col,vec3(1.,1.,.9),1.-smoothstep(.035,.039,r));
  gl_FragColor=vec4(col,1.);}`}));
- scene.add(sky);
+ sky.renderOrder=100;scene.add(sky);
  const ocean=new T.Mesh(new T.PlaneGeometry(620,290),new T.ShaderMaterial({
  uniforms:uniform,vertexShader:vert,fragmentShader:`
- varying vec3 wp;uniform float time;
+ varying vec3 wp;uniform float time;uniform bool lightMode;
  float hash(vec2 p){return fract(sin(dot(p,vec2(13.3,87.9)))*12584.21);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){
  float t=time; vec2 q=wp.xz;float dist=length(wp-cameraPosition);
  float n=noise(q*vec2(1.8,6.)+vec2(t*.38,t*1.12));
- float w=noise(q*vec2(.65,2.)+vec2(-.1*t,.65*t)+n*.45);
+ float w=lightMode ? .64*n+.18+.16*sin(q.y*3.2+t*.9) : noise(q*vec2(.65,2.)+vec2(-.1*t,.65*t)+n*.45);
  float e=q.y-32.95+.50*sin(t*1.04+q.x*.37)+.28*w;
  if(e<0.)discard;
  vec3 c=mix(vec3(.21,.84,.81),vec3(.03,.37,.61),smoothstep(0.,38.,e));
@@ -91,6 +121,15 @@ export async function coast(scene,renderer,signal){
  c+=vec3(.42,.58,.59)*f+sun*vec3(1.,.74,.39)*(.18+.63*smoothstep(.57,.78,w));
  c=mix(c,vec3(.95,1.,.98),1.-smoothstep(.06,.52,e-.24*n));
  c=mix(c,vec3(1.,.86,.72),smoothstep(46.,190.,dist));gl_FragColor=vec4(c,1.);}`}));
- ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,176);scene.add(ocean);
- return t=>uniform.time.value=t;
+ ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,176);ocean.renderOrder=90;scene.add(ocean);
+ const update=t=>uniform.time.value=t;
+ update.setLight=on=>{
+  if(on===uniform.lightMode.value)return;
+  uniform.lightMode.value=on;
+  const res=on?1024:2048;
+  light.shadow.map?.dispose();light.shadow.map=null;
+  light.shadow.mapSize.set(res,res);
+  renderer.shadowMap.needsUpdate=true
+ };
+ return update;
 }

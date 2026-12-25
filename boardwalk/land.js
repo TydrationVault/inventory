@@ -1,5 +1,5 @@
-import boxes from './solids.js?v=a3244d03';
-export const slots = [[0,22.7],[-1.65,26],[1.85,27],[-.64,30],[1.6,33],[-1.8,32]];
+import boxes from './solids.js?v=cfe07e33';
+export const slots = [[.55,22.7],[-1.65,26],[1.85,27],[-.64,30],[1.6,33],[-1.8,32]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ramps=[[-48,1.23,-1,2.38],[36,1.23,-1,3.30],[-24,.94,-6,-9.38],[24,.94,-6,-9.38]];
 // Separate decks and the two beach halves so a player cannot skip through the piles.

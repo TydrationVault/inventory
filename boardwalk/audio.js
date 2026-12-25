@@ -31,7 +31,8 @@ export function soundscape(signal,settings,ctx){
   set(master,settings.muted||document.hidden?0:settings.master/100);
   set(music,settings.music/100);set(feet,settings.effects*.007);
   const dist=Math.max(0,34-z);
-  set(surf,settings.ocean*.01*(.20+.77*Math.exp(-dist/22)));
+  // Lower surf 8 dB everywhere, retaining the player’s saved slider value.
+  set(surf,settings.ocean*.01*.39810717*(.20+.77*Math.exp(-dist/22)));
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
    wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;
@@ -47,7 +48,7 @@ export function soundscape(signal,settings,ctx){
  function step(material){
   const k=material==='sand'?'sand':'wood';if(dead||!clips[k]||ac.state!=='running')return;
   const i=last[k]=(last[k]+1+Math.floor(Math.random()*5))%6;
-  play(k,feet,i+(k==='wood'?.067:.184),.40,.014,.12,.92+.14*Math.random(),material==='street'?.46:.85)
+  play(k,feet,i+(k==='wood'?.155:.258),.36,.007,.11,.92+.14*Math.random(),material==='street'?.46:.85)
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){

@@ -1,13 +1,14 @@
 // TYdration Vault • Boardwalk 5.9.0. Only public appearance and motion belong here.
-import * as T from './three.js?v=a3244d03';
-import {advance,valid,slots,clamp,fraction,surface} from './land.js?v=a3244d03';
-import {clearWardrobe} from './wardrobe.js?v=a3244d03';
-import {person,dispose} from './person.js?v=a3244d03';
-import {coast} from './scene.js?v=a3244d03';
-import {controls} from './controls.js?v=a3244d03';
-import {soundscape} from './audio.js?v=a3244d03';
+import * as T from './three.js?v=cfe07e33';
+import {advance,valid,slots,clamp,fraction,surface} from './land.js?v=cfe07e33';
+import {clearWardrobe} from './wardrobe.js?v=cfe07e33';
+import {person,dispose} from './person.js?v=cfe07e33';
+import {coast} from './scene.js?v=cfe07e33';
+import {controls} from './controls.js?v=cfe07e33';
+import {soundscape} from './audio.js?v=cfe07e33';
 export {slots};
-export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:80,music:15,ocean:70,effects:55,muted:false});
+const WALK_SPEED=2.05;
+export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:80,music:15,ocean:70,effects:55,muted:false,light:false,showFps:false});
 const approach=(a,b,k)=>a+(b-a)*k;
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const idOf=p=>String(p?.id??'');
@@ -26,19 +27,39 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
+ let refreshQuality,applyMeter;
  function configure(patch){
+  const wasLight=prefs.light,wasMeter=prefs.showFps;
   for(const k of Object.keys(defaults)){
    const v=patch?.[k];
    if(typeof defaults[k]==='boolean'){if(typeof v==='boolean')prefs[k]=v}
    else if(Number.isFinite(v))prefs[k]=clamp(v,0,k==='deadzone'?40:100)
   }
+  if(wasLight!==prefs.light)refreshQuality?.();
+  if(wasMeter!==prefs.showFps)applyMeter?.()
  }
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
- let renderer,frame,resize,audio,input,player,water,dead=false,time=0,prev=0,paused=false,delay=0,step=.27;
+ let renderer,frame,resize,audio,input,player,water,dead=false,time=0,prev=0,paused=false,delay=0;
  const meId=idOf(me),m=prepare(me);m.moving=false;
- let yaw=m.yaw,pitch=.158;
+ let yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
+ const baseRadius=()=>cam.aspect<.9?4.35:3.95;
+ function zoom(amount){desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
+ const meter=document.createElement('div');
+ meter.style.cssText='position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:1px solid #ffffff45;border-radius:9px;padding:6px 9px;background:#071f39dd;color:#acefda;pointer-events:none;font:bold 13px/16px monospace';
+ let meterStart=0,frames=0;
+ applyMeter=()=>{
+  frames=meterStart=0;meter.textContent='… FPS';
+  if(prefs.showFps)root.append(meter);else meter.remove()
+ };
+ function countFrame(now){
+  if(!meterStart||now-meterStart>2500){meterStart=now;frames=0;return}
+  frames++;
+  if(now-meterStart>=1000){
+   meter.textContent=Math.round(frames*1000/(now-meterStart))+' FPS';meterStart=now;frames=0
+  }
+ }
  const snapshot=()=>({...m});
  let progress=0;
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
@@ -46,7 +67,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(dead||!valid(at?.x,at?.z))return false;
   Object.assign(m,{x:at.x,z:at.z,moving:false});
   if(Number.isFinite(at.yaw))yaw=m.yaw=at.yaw;
-  player.lastX=m.x;player.lastZ=m.z;player.face=m.yaw;delay=0;return true
+  player.lastX=m.x;player.lastZ=m.z;player.face=m.yaw;boom=0;delay=0;return true
  }
  function destroy(){
   if(dead)return;dead=true;
@@ -89,7 +110,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.load.catch(e=>{if(!rec.removed&&!dead)console.warn('Boardwalk appearance',e.message)});
   }
   if(Number.isFinite(p.seq)){if(p.seq<=rec.seq)return;rec.seq=p.seq}
-  if(p.username)rec.tag.textContent=String(p.username).slice(0,36);
+  if(p.username&&rec.tag.textContent!==String(p.username).slice(0,36)){
+   rec.tag.textContent=String(p.username).slice(0,36);rec.mid=0
+  }
   if(p.avatar)attach(rec,p).catch(()=>{});
   if(valid(p.x,p.z)){rec.target.x=p.x;rec.target.z=p.z}
   if(Number.isFinite(p.yaw))rec.target.yaw=p.yaw;
@@ -113,25 +136,31 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const floor=surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
   p.y=floor[0];a.lastX=p.x;a.lastZ=p.z;
   a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*15));a.pivot.rotation.y=Math.PI-a.face;
-  a.model?.update(dt,Math.min(dist,dt*2.2));
+  const contact=a.model?.update(dt,dist>.75?0:dist);
   a.spot.visible=p.y===0||p.y===2;
   if(self){
-   step+=dist;
-   if(step>=.62){audio.step(floor[1]);step%=.62}
+   if(contact)audio.step(floor[1]);
    audio.tick(p.x,p.z);
   }
  }
  function tags(){
-  const w=root.clientWidth,h=root.clientHeight,used=[];
+  const w=width,h=height,used=[];
+  // A single conservative bound for each remote rig including equipped pieces.
+  const sx=1/cam.projectionMatrix.elements[0],sy=1/cam.projectionMatrix.elements[5];
+  const padX=1.9*Math.hypot(1,sx),padY=1.9*Math.hypot(1,sy);
   for(const a of others.values()){
    const tag=a.tag,p=a.pivot.position;
+   B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
+   a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
+   if(!a.pivot.visible){tag.style.display='none';continue}
    B.copy(p);B.y+=(a.model?.height||1.8)+.22;
    const d=cam.position.distanceTo(B),blocked=d>=36||fraction(cam.position,B,0)<.995;
    B.project(cam);
    if(blocked||!a.model||B.z>1||B.z< -1||Math.abs(B.x)>1||Math.abs(B.y)>1){tag.style.display='none';continue}
    tag.style.display='block';tag.style.opacity=String(clamp((36-d)/9,0,1));
-   const mid=tag.offsetWidth/2;
-   const x=clamp(w*.5*(1+B.x),mid+5,w-mid-5);let y=h*.5*(1-B.y)-tag.offsetHeight;
+   if(!a.mid){a.mid=tag.offsetWidth/2;a.labelHeight=tag.offsetHeight}
+   const mid=a.mid;
+   const x=clamp(w*.5*(1+B.x),mid+5,w-mid-5);let y=h*.5*(1-B.y)-a.labelHeight;
    while(used.some(q=>Math.abs(x-q.x)<mid+q.mid+3&&Math.abs(y-q.y)<29))y-=30;
    used.push({x,y,mid});tag.style.transform='translate3d('+Math.round(x-mid)+'px,'+Math.round(y)+'px,0)'
   }
@@ -143,34 +172,47 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const [x,z,dx,dy]=input.poll(dt);yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
    const s=Math.sin(yaw),c=Math.cos(yaw),ax=x*c-z*s,az=x*s+z*c;
    const oldX=m.x,oldZ=m.z;
-   if(!paused)advance(m,ax*dt*1.85,az*dt*1.85);
+   if(!paused)advance(m,ax*dt*WALK_SPEED,az*dt*WALK_SPEED);
    const moved=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
-   if(moved)m.yaw=Math.atan2(ax,-az);
+   if(moved)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
    delay-=dt;
    if(moved!==m.moving||(moved&&delay<=0)){m.moving=moved;delay=.10;onMove(snapshot())}
    body(player,dt,true);for(const a of others.values())body(a,dt,false);
    const p=player.pivot.position;
    D.copy(p);D.y+=1.23;
-   const radius=cam.aspect<.9?4.35:3.95;
-   B.set(-s*Math.cos(pitch),Math.sin(pitch),c*Math.cos(pitch)).multiplyScalar(radius).add(D);
-   const f=fraction(D,B);
-   cam.position.copy(D).lerp(B,Math.max(.035,f-.014));cam.lookAt(D);cam.updateMatrixWorld();
-   player.pivot.visible=f>.22;
-   tags();water(time);renderer.render(scene,cam);frame=requestAnimationFrame(tick)
+   if(!radius)radius=baseRadius();
+   if(!paused)radius=approach(radius,desired||baseRadius(),1-Math.exp(-dt*14));
+   // Keep the desired distance while a wall shortens the actual boom.
+   const tilt=Math.max(pitch,-Math.asin(1/radius));
+   B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
+   const limit=Math.max(.06,radius*fraction(D,B)-.05);
+   // Pull in immediately for a collision. Ease back out after passing an edge.
+   boom=boom?Math.min(limit,approach(boom,radius-.05,1-Math.exp(-dt*18))):limit;
+   const distance=boom;
+   cam.position.copy(D).lerp(B,distance/radius);cam.lookAt(D);cam.updateMatrixWorld();
+   player.pivot.visible=distance>.78;
+   tags();water(time);renderer.render(scene,cam);
+   if(prefs.showFps)countFrame(now);
+   frame=requestAnimationFrame(tick)
   }catch(e){fail(e)}
  }
  try{
   container.append(root);report(.03);signal.throwIfAborted();
-  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
+  renderer=new T.WebGLRenderer({antialias:!prefs.light,powerPreference:'high-performance',alpha:false});
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
   canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
   const size=()=>{
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
-   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1850000/(w*h))));
-   renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?64:54;cam.updateProjectionMatrix();
+   const dpr=prefs.light?Math.min(devicePixelRatio*.85,1.08,Math.sqrt(900000/(w*h))):Math.min(devicePixelRatio,1.65,Math.sqrt(1850000/(w*h)));
+   renderer.setDrawingBufferSize(w,h,dpr);
+   width=w;height=h;
+   for(const a of others.values())a.mid=0;
+   cam.aspect=w/h;cam.fov=w<h?64:54;cam.updateProjectionMatrix();
   };
   resize=new ResizeObserver(size);resize.observe(root);size();
-  input=controls(canvas,root,signal,prefs,onMenu);audio=soundscape(signal,prefs,audioContext);
+  applyMeter();
+  refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
+  input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext);
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
   player=actor(me,true);
@@ -180,7 +222,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const all=Array.from(others.values());
   [water]=await Promise.all([task(coast(scene,renderer,signal),.44),task(player.load,all.length ? .26 : .46),
    ...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
-  signal.throwIfAborted();onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
+  signal.throwIfAborted();water.setLight(prefs.light);onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
  }catch(e){destroy();throw e}
 }

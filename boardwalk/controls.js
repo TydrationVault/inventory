@@ -1,5 +1,5 @@
-import {clamp} from './land.js?v=a3244d03';
-export function controls(canvas,root,signal,s,onMenu){
+import {clamp} from './land.js?v=cfe07e33';
+export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
  stick.style.cssText='position:absolute;left:clamp(16px,7%,66px);bottom:calc(40px + env(safe-area-inset-bottom));width:106px;height:106px;box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
@@ -11,6 +11,13 @@ export function controls(canvas,root,signal,s,onMenu){
  const on=(obj,k,fn)=>obj.addEventListener(k,fn,{signal});
  const reset=()=>{pressed.clear();drag=thumb=null;dx=dy=rx=ry=0;dot.style.transform=''};
  const amount=v=>Math.pow(2,(v-50)/32);
+ // Keep browser shortcuts and scrolling in the settings panel independent.
+ canvas.addEventListener('wheel',e=>{
+  if(paused||document.hidden||e.ctrlKey||e.metaKey||!Number.isFinite(e.deltaY)||!e.deltaY)return;
+  e.preventDefault();
+  const units=e.deltaMode===1?28:e.deltaMode===2?canvas.clientHeight:1;
+  onZoom(clamp(e.deltaY*units,-180,180)*.00125)
+ },{signal,passive:false});
  on(window,'blur',reset);on(document,'visibilitychange',reset);
  on(window,'keydown',e=>{
   if(paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
