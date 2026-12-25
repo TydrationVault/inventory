@@ -1,5 +1,6 @@
 // X bounds, Z bounds, bottom, top in metres.
 export default [
+ [7.6,10.4,54,55.7,2,5.25], // tackle counter
  // Street and houses
  [-66.0,-60.0,-40.3,-27.88,0.0,13.69],
  [-60.0,-54.0,-40.3,-27.88,0.0,10.69],

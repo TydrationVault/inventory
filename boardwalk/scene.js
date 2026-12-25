@@ -1,5 +1,5 @@
-import {upgradeCoast} from './architecture.js?v=26d801c1';
-import * as T from './three.js?v=26d801c1';
+import {upgradeCoast} from './architecture.js?v=7e29b55e';
+import * as T from './three.js?v=7e29b55e';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');

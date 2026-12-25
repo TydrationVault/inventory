@@ -1,6 +1,6 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=26d801c1';
+import {flights,risers} from './land.js?v=7e29b55e';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');

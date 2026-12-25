@@ -4393,6 +4393,170 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 @media (max-width: 760px) { .bw-pan { align-items: flex-end; padding: calc(12px + env(safe-area-inset-top)) 0 0; } .bw-card { max-width: none; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom); } .bw-r { grid-template-columns: 124px minmax(0, 1fr) 40px; } .bw-c { grid-template-columns: minmax(0, 1fr) auto; } .bw-enter { min-height: 44px; margin-top: 4px; padding: 8px 22px; font-size: 15px; } }
 @media (max-width: 420px) { .bw-top .bw-b[data-a="menu"] span { display: none; } }
 
+/* 5.10.0: fixed areas for everything on top of the world, so nothing ever covers anything else.
+   Top row: name and players, Settings, Leave. Right column under it: tools (bag, emotes, chat). Left under the name: chat. Middle: the catch card. Bottom: stick on the left, Jump on the right, Use above Jump,
+   one line of text in between (computers) or above them (phones). */
+.bw-over { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+.bw-tools { position: absolute; z-index: 2; right: calc(12px + env(safe-area-inset-right)); top: calc(70px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 8px; } .bw-tools[hidden], .bw-use[hidden] { display: none; }
+.bw-tools .bw-b { position: relative; width: 50px; min-width: 50px; height: 50px; padding: 0; }
+.bw-left { position: absolute; z-index: 2; left: calc(12px + env(safe-area-inset-left)); top: calc(70px + env(safe-area-inset-top)); width: min(340px, calc(100% - 92px)); pointer-events: none; } .bw-left > * { pointer-events: auto; }
+.bw-mid { position: absolute; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; width: min(360px, calc(100% - 32px)); pointer-events: none; }
+.bw-low { position: absolute; z-index: 2; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(520px, calc(100% - 32px)); padding: 9px 18px; border-radius: 12px; background: #071a33d9; font-weight: 700; text-align: center; pointer-events: none; } .bw-low:empty { display: none; }
+.bw-use { position: absolute; z-index: 2; right: clamp(20px, 8vw, 72px); bottom: calc(146px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+@media (hover: none), (pointer: coarse) { .bw-low { bottom: calc(262px + env(safe-area-inset-bottom)); } }
+
+/* Boardwalk bag — the shell supplies the modal, safe areas and controls. */
+.bb-window .bw-card { max-width: 540px; background: linear-gradient(153deg,#112e50,#071936 70%); }
+.bb-window .bw-scroll { padding: 0 clamp(12px,3.9vw,18px) 18px; }
+.bb-root { color: var(--t2-text,#f4f8ff); font: 500 14px/1.4 Inter,system-ui,sans-serif; overflow-wrap: anywhere; }
+.bb-root *, .bb-root *::before { box-sizing: border-box; min-width: 0; }
+.bb-root button { appearance: none; min-height: 44px; touch-action: manipulation; cursor: pointer; font: 700 13px/1.3 Inter,system-ui,sans-serif; color: inherit; margin: 0; border-radius: 11px; padding: 5px; border: 1px solid var(--t2-edge,#354e70); background: #14355a; }
+.bb-root button:focus-visible { outline: 2px solid #85deff; outline-offset: -3px; }
+.bb-root button:disabled { cursor: default; opacity: .6; }
+.bb-root .bb-funds { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; font-weight: 750; font-size: 13px; font-variant-numeric: tabular-nums; margin: 15px 0; color: var(--t2-blue,#89dbff); }
+.bb-funds b { display: inline-flex; align-items: center; gap: 7px; color: var(--t2-gold,#ffda7b); }
+.bb-funds b::before { content: ""; width: 18px; height: 12px; background: radial-gradient(circle at 70% 30%,#fff6ba,#ffb94e); clip-path: polygon(0 0,100% 0,100% 29%,88% 50%,100% 71%,100% 100%,0 100%,0 71%,12% 50%,0 29%); transform: rotate(-12deg); }
+.bb-tabs, .bb-tools { display: grid; gap: 6px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.bb-tabs { grid-template-columns: .8fr .92fr .9fr 1.5fr; background: #06182e; padding: 4px; border-radius: 14px; gap: 2px; }
+.bb-root .bb-tabs button { border-color: transparent; background: none; color: #b7ccea; padding: 4px 1px; }
+.bb-root .bb-tabs button[aria-pressed=true], .bb-root button.bb-equip { color: #241804; border-color: #ffe696; background: linear-gradient(#ffe9a4,#ffc352); }
+.bb-meter { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 700; color: #c8dfff; margin: 14px 0; }
+.bb-meter div { flex: 1; background: #06182e; height: 6px; border-radius: 5px; overflow: hidden; }
+.bb-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#5ac9f4,#66f3ca); }
+.bb-root .bb-tools button { border-color: #34577a; background: #163558; color: #d2ebff; }
+.bb-tools button::after { content: "↻"; display: inline-block; margin-left: 6px; opacity: .7; font-size: 15px; }
+.bb-grid { margin-top: 13px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.bb-root .bb-tile, .bb-detail { border: 1px solid #395579; background: radial-gradient(ellipse at top,#16436a,#0d2644 68%); overflow: hidden; padding: 6px 7px 11px; display: flex; flex-flow: column; align-items: center; gap: 4px; text-align: center; }
+.bb-tile strong { font-weight: 720; line-height: 1.33; }
+.bb-root .bb-uncommon { --bb-tone: var(--uncommon,#5fd47a); background: radial-gradient(ellipse at top,#155a53,#0d3040 68%); border-color: #35796b; }
+.bb-root .bb-common { --bb-tone: var(--common,#b9bfca); }
+.bb-root .bb-rare { --bb-tone: var(--rare,#70bfff); }
+.bb-root .bb-epic { --bb-tone: var(--epic,#caa4ff); }
+.bb-root .bb-legendary { --bb-tone: var(--legendary,#ffcf70); }
+.bb-root .bb-mythic { --bb-tone: var(--mythic,#ffa3c7); }
+.bb-root .bb-art { display: block; margin: 0; background: transparent; object-fit: contain; width: 100%; height: 84px; filter: drop-shadow(0 6px 5px #030a1750); }
+.bb-placeholder { font-size: 48px; line-height: 84px; }
+.bb-root .bb-missing .bb-art { filter: brightness(.18) saturate(.55); opacity: .84; }
+.bb-caption { margin-top: auto; font-size: 11.5px; color: var(--bb-tone,#c2daf4); font-weight: 650; }
+.bb-caption.bb-on { color: var(--t2-mint,#72f2bd); }
+.bb-on::before { content: "✓ "; }
+.bb-root .bb-note { font: 500 14px/1.5 Inter,system-ui,sans-serif; margin: 15px 0 0; padding: 12px; border-radius: 12px; color: #cce4ff; background: #04132570; }
+.bb-root button.bb-back { margin: 6px 0; background: none; color: var(--t2-blue,#89dbff); border: 0; }
+.bb-detail { border-radius: 15px; padding: 16px 12px; }
+.bb-detail .bb-art { height: clamp(110px,20vh,172px); }
+.bb-rarity { color: var(--bb-tone,#c2daf4); text-transform: uppercase; letter-spacing: .11em; font-size: 12px; font-weight: 750; }
+.bb-title { font: 700 24px/1.22 var(--t2-serif,Georgia,serif); }
+.bb-stats { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; padding: 16px 0 0; margin: 12px 0 0; border-top: 1px solid #9edfff33; font-variant-numeric: tabular-nums; }
+.bb-stats dt { font-size: 12px; color: var(--t2-muted,#adc1de); }
+.bb-stats dd { margin: 4px 0 0; font-weight: 700; }
+.bb-root button.bb-equip { width: 100%; margin-top: 12px; font-size: 15px; }
+@media (max-width:450px) {
+  .bb-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bb-root .bb-art { height: 78px; }
+  .bb-root .bb-detail .bb-art { height: 130px; }
+}
+@media (max-width:359px) {
+  .bb-root .bb-funds, .bb-root .bb-tools button, .bb-root .bb-tabs button { font-size: 12px; }
+}
+@media (hover:hover) {
+  .bb-root button:enabled:hover { border-color: var(--t2-blue,#89dbff); filter: brightness(1.15); }
+}
+
+/* Fishing uses the shell's action and reward areas and a single native Boardwalk window. */
+.bw-b.bf510-use { min-height:50px; border-radius:24px; padding:0 17px; box-shadow:0 4px 12px #03152755; border-color:#ffda83b8; background:#082642ed; }
+.bf510-use small { border:1px solid #aaddff61; border-radius:7px; padding:4px 6px; font-size:11px; }
+.bw-b.bf510-use.bf510-bite { background:linear-gradient(#fff6b3,#ffbd37); color:#12223a; box-shadow:0 0 0 4px #ffe69c47,0 5px 16px #011c3a88; }
+.bf510-use.bf510-bite small { border-color:#68400977; }
+@media (pointer:coarse) { .bf510-use small { display:none; } }
+.bf510-catch { width:min(252px,calc(100% - 96px)); box-sizing:border-box; margin:auto; padding:15px 10px; box-shadow:0 10px 34px #02112266; background:radial-gradient(ellipse at 50% 32%,#20476af5,#071933fb 85%); border:1px solid #93b4d5; border-radius:20px; text-align:center; color:#ecf7ff; font-size:13px; line-height:1.35; overflow-wrap:anywhere; }
+.bf510-catch strong { color:#d3e4f4; font:800 11px/1.2 Inter,sans-serif; letter-spacing:2px; text-transform:uppercase; }
+.bf510-catch img { display:block; margin:-4px auto; width:min(126px,19vh); max-width:100%; filter:drop-shadow(0 4px 8px #001423a3); }
+.bf510-catch b { display:block; font:700 21px/1.2 var(--t2-serif, Georgia); margin-bottom:6px; }
+.bf510-catch small { display:block; margin-top:6px; color:#ffd77f; font-size:12px; }
+.bf510-catch.bf510-rare { border-color:#62e7ac; background:radial-gradient(ellipse at 50% 32%,#146f62fa,#072436fa 80%); box-shadow:0 0 26px #4ae5a55c,0 10px 34px #02112288; }
+.bf510-rare strong { color:#91ffca; }
+@media (prefers-reduced-motion:no-preference) {
+ .bf510-rare { animation:bf510-surface .22s ease-out; }
+ @keyframes bf510-surface { from {opacity:.15; transform:translateY(10px) scale(.96)} }
+}
+.bf510-shop .bw-scroll { padding:0 14px 16px; }
+.bf510-main { color:#eff7ff; font-size:14px; line-height:1.4; }
+.bf510-total { border-top:1px solid #376086; padding:12px 0; text-align:center; color:#ffe08d; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.bf510-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin-bottom:12px; }
+.bf510-main .t2-btn { min-height:44px; padding:7px 11px; font-size:13px; border-radius:12px; }
+.bf510-tabs .t2-btn { padding:6px 0; }
+.bf510-main button[aria-pressed=true] { color:#fff1c4; border-color:#ffc968; background:#574328; }
+.bf510-main .t2-btn:focus-visible { outline:2px solid #ffe6a3; outline-offset:2px; }
+.bf510-main .t2-btn:disabled { opacity:.6; }
+.bf510-note:not(:empty) { margin:0 0 10px; font-size:13px; background:#15395c; padding:10px; border-radius:12px; color:#def4ff; }
+.bf510-body { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.bf510-body p { margin:4px 4px 8px; color:#c3deff; }
+.bf510-row { display:flex; align-items:center; gap:10px; border:1px solid #2f5279; border-radius:15px; background:linear-gradient(128deg,#14365e,#102947); padding:10px; }
+.bf510-row img,.bf510-token { width:50px; height:50px; flex:none; object-fit:contain; border-radius:12px; background:#082240; }
+.bf510-token { display:grid; place-items:center; font-size:24px; }
+.bf510-info { flex:1; min-width:0; overflow-wrap:anywhere; }
+.bf510-row small { display:block; color:#b9d5f2; margin-top:3px; font-size:12.5px; line-height:1.4; }
+.bf510-row .t2-btn { flex:none; }
+.bf510-sellbar { position:sticky; top:0; z-index:1; background:#0a2143; padding:4px 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.bf510-sell { grid-column:1/-1; }
+.bf510-pack { border:1px solid #2f5279; border-radius:15px; background:#102947; padding:0 8px 9px; }
+.bf510-pack .bf510-row { border:0; padding:8px 2px; background:none; }
+.bf510-limit { display:block; font-size:12px; color:#bbd6f1; margin:0 2px 8px; }
+.bf510-choices { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.bf510-choices .t2-btn { display:block; padding:6px 1px; }
+.bf510-choices small { display:block; font-size:10px; font-weight:500; line-height:1.3; margin-top:2px; }
+@media(max-width:370px) {
+ .bf510-row { gap:7px; padding:8px; }
+ .bf510-row img,.bf510-token { width:38px; height:38px; }
+ .bf510-catch { font-size:12px; }
+}
+
+/* Boardwalk social controls share the shell's HUD and modal stacking. */
+.bws-radial.bw-pan { align-items:center; justify-content:center }
+.bws-radial .bw-card { max-width:390px; border-radius:24px; background:linear-gradient(170deg,#163c60fa,#061833fa) }
+.bws-radial .bw-scroll { padding:10px 0 14px }
+.bws-wheel { position:relative; width:min(100%,354px,68dvh); min-width:272px; aspect-ratio:1; margin:auto; border-radius:50%; background:radial-gradient(circle,#0c2949 29%,#32769c 29.5%,#123455 30%,#29769859 52%,#65cdf855 52.5%,transparent 53%) }
+.bws-pose { position:absolute; transform:translate(-50%,-50%); width:23%; height:23%; min-width:54px; min-height:54px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:3px; padding:0; margin:0; color:#f0faff; background:linear-gradient(#1a5079,#0c2a50); border:1px solid #4d81a4; border-radius:50%; font:700 clamp(10px,3vw,12px)/1.1 Inter,Arial,sans-serif; cursor:pointer; touch-action:manipulation; box-shadow:0 5px 12px #04142f77; white-space:normal; letter-spacing:0 }
+.bws-pose span { font-size:clamp(20px,7vw,28px); line-height:1.1 }
+.bws-stop { left:50%; top:50%; width:20%; height:20%; color:#ffe099; background:#051d36; border-color:#99865b }
+.bws-pose:hover,.bws-pose:focus-visible,.bws-pose:focus { outline:2px solid #ffd16b; background:linear-gradient(#236d90,#144872); color:#ffedba; box-shadow:0 0 18px #ffc14e4d }
+.bws-options { display:grid; gap:9px; padding:8px 0 16px }
+.bws-options p { color:#cedeef; margin:4px 0 10px; line-height:1.5; overflow-wrap:anywhere }
+.bws-players header h2,.bws-options .bw-b { overflow-wrap:anywhere; white-space:normal }
+.bws-chat,.bws-chat * { box-sizing:border-box }
+.bws-chat { background:#071c34ee; color:#edf6ff; font:500 14px/1.4 Inter,Arial,sans-serif; border:1px solid #6190af85; border-radius:16px; box-shadow:0 8px 24px #0213274d; display:flex; flex-direction:column; overflow:hidden; height:clamp(160px,36dvh,345px); text-align:left }
+.bws-chat[hidden],.bws-chat [hidden],.bws-unread[hidden] { display:none!important }
+.bws-head,.bws-compose { display:flex; align-items:center; flex:none; gap:5px; padding:4px 6px }
+.bws-head { border-bottom:1px solid #4e708877; padding:1px 3px 1px 12px; background:#15436588 }
+.bws-head strong { margin-right:auto; font-size:16px }
+.bws-head .bw-b,.bws-compose .bw-b { min-height:44px; min-width:44px; font-size:13px; padding:0 10px; border-radius:10px }
+.bws-head .bw-b { background:none; border:none; color:#abe2f6 }
+.bws-head .bw-b:last-child { font-size:24px }
+.bws-log { overflow-y:auto; overscroll-behavior:contain; min-height:0; flex:1; padding:3px 8px; touch-action:pan-y; scrollbar-width:thin }
+.bws-log:empty::before { display:block; content:"Say hello to the lobby."; color:#b3ccdd; text-align:center; padding:10px 0 }
+.bws-log .bws-line { color:#f3f9ff; background:none; border:0; border-radius:6px; font:inherit; width:100%; min-height:44px; padding:5px 4px; text-align:left; display:block; overflow-wrap:anywhere; white-space:normal; user-select:text; line-height:1.4 }
+.bws-log button.bws-line { cursor:pointer }
+.bws-log button.bws-line:hover,.bws-log button.bws-line:focus-visible { background:#75b9dd22 }
+.bws-line bdi:first-child { color:#92dcfc; font-weight:750; margin-right:7px }
+.bws-line.mine bdi:first-child { color:#ffdb82 }
+.bws-note:not(:empty) { font-size:12px; color:#ffdf96; padding:7px 10px; border-top:1px solid #577da766 }
+.bws-compose input { flex:1; width:0; min-width:0; height:44px; border:1px solid #52749a; border-radius:10px; background:#06142a; color:#fff; padding:0 9px; font-size:16px; user-select:text; pointer-events:auto }
+.bws-compose input::placeholder { color:#94b0c6 }
+.bws-compose .bw-b { color:#112744; background:#ffda7c; border:none }
+.bws-unread { position:absolute; right:-5px; top:-5px; border-radius:14px; line-height:21px; min-width:21px; padding:0 4px; font-size:12px; background:#ffda7c; color:#062144; box-shadow:0 1px 4px #031830 }
+
+/* 5.10.0: Owner Panel, the Boardwalk */
+#ownbody > .t2-panel + .t2-panel { margin-top: 14px; }
+.ob-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid #344f713b; } .ob-row:first-child { border-top: 0; } .ob-row > div { min-width: 0; } .ob-row b, .ob-rep header b { display: block; overflow-wrap: anywhere; } .ob-row small, .ob-rep small, .ob-note { color: var(--t2-dim, #b9cbe4); font-size: 13.5px; line-height: 1.4; } .ob-row > button { flex: none; } .ob-note { margin: 8px 0 0; }
+.ob-sw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: 700 14px/1 Inter, sans-serif; cursor: pointer; } .ob-sw i { position: relative; width: 50px; height: 28px; border-radius: 14px; background: #45536a; } .ob-sw i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: translate .15s; } .ob-sw[aria-checked=true] i { background: #2a9d62; } .ob-sw[aria-checked=true] i::after { translate: 22px 0; } .ob-sw span { width: 52px; text-align: left; } .ob-sw:focus-visible { outline: 3px solid #7fd0ff; border-radius: 8px; }
+.ob-rep { padding: 14px 0; border-top: 1px solid #344f713b; } .ob-rep:first-child { border-top: 0; padding-top: 4px; } .ob-rep ol { margin: 10px 0; padding: 10px 14px; list-style: none; border-radius: 12px; background: #071a33; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; } .ob-rep li.it { color: #ffe6a6; }
+.ob-b { display: flex; flex-wrap: wrap; gap: 8px; } .ob-b .t2-btn { min-height: 44px; }
+.ob-n { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 16px; margin: 14px 0; } .ob-n dt { color: var(--t2-dim, #b9cbe4); font-size: 13px; } .ob-n dd { margin: 0; font-weight: 700; }
+.ob-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; } .ob-g .wide { grid-column: 1 / -1; }
+.ob-tw { overflow-x: auto; } .ob-t { width: 100%; min-width: 460px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .ob-t th { font-size: 12.5px; font-weight: 600; color: var(--t2-dim, #b9cbe4); } .ob-t th, .ob-t td { padding: 9px 8px; text-align: right; border-top: 1px solid #344f713b; } .ob-t th:first-child, .ob-t td:first-child { text-align: left; } .ob-t thead th { border-top: 0; }
+#ownbody > .t2-panel > .t2-h2 { margin-bottom: 10px; }
+@media (max-width: 760px) { #owntabs .t2-tabs { overflow-x: auto; scrollbar-width: none; } #owntabs .t2-tab { flex: 1 0 auto; padding: 7px 6px; font-size: 13px; white-space: nowrap; } }
+
 /* 5.9.1: the announcement for returning visitors */
 .nws .t2-shbody { padding: 0 0 22px; } .nws-pic { display: block; width: 100%; height: 190px; object-fit: cover; object-position: 50% 40%; } .nws p { margin: 18px 22px 20px; font-size: 16.5px; line-height: 1.5; }
 .nws-b { display: flex; gap: 10px; margin: 0 22px; } .nws-b .t2-btn { flex: 1 1 0; min-width: 0; min-height: 50px; } .nws-b .nws-go { flex-grow: 1.6; }
@@ -4597,9 +4761,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251745'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251745'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251745'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252205'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252205'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252205'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4614,9 +4778,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251745'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251745'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251745'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252205'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252205'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612252205" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252205'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -12012,7 +12176,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612251745";
+const HERO_PIC_V = "202612252205";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -16247,7 +16411,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612251745";
+const TYD_BUILD = "202612252205";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -18114,7 +18278,7 @@ async function openOwner(push, tab) {
   if (!ME) return needSignIn("Sign in first");
   const yes = await ownCheck(); if (yes === null) return;
   if (!yes) { toast(yes === undefined ? "Can't reach the server. Try again." : "That page is only for the site owner", true); return openMyVault(true); }
-  OWN.tab = ["log", "activity", "visits"].includes(tab) ? tab : "players";
+  OWN.tab = ["log", "activity", "visits", "boardwalk"].includes(tab) ? tab : "players";
   show("ownerp"); if (push) go({ owner: 1 }); markNav("ownerp");
   const s = $("ownerp"); s.innerHTML = '<div class="t2-head"><div><h1 class="t2-h1">Owner panel</h1><p>Owner only \u00b7 Changes are logged.</p></div></div><div id="owntabs"></div><div id="ownbody"></div>';
   ownRender();
@@ -18133,10 +18297,11 @@ function ownList(box, rows, none, draw) {
 }
 function ownRender() {
   const old = $("owntabs"), go_ = t => { OWN.tab = t; history.replaceState({}, "", "?owner=" + (t === "players" ? 1 : t)); ownRender(); $("ownt-" + t).focus({ preventScroll: true }); };
-  const n = T2.tabs([["players", "Players"], ["visits", "Visits"], ["activity", "Activity"], ["log", "Owner log"]].map(([k, t]) => ({ id: "ownt-" + k, label: t, on: k === OWN.tab, go: () => go_(k) })), "Owner panel"); old.innerHTML = ""; old.appendChild(n);
+  const n = T2.tabs([["players", "Players"], ["visits", "Visits"], ["activity", "Activity"], ["boardwalk", "Boardwalk"], ["log", "Owner log"]].map(([k, t]) => ({ id: "ownt-" + k, label: t, on: k === OWN.tab, go: () => go_(k) })), "Owner panel"); old.innerHTML = ""; old.appendChild(n);
   if (OWN.tab === "log") return ownLog();
   if (OWN.tab === "activity") return ownActivity();
   if (OWN.tab === "visits") return ownVisits();
+  if (OWN.tab === "boardwalk") return ownBoardwalk();
   $("ownbody").innerHTML = '<form class="pe2-find" id="ownfind" autocomplete="off" role="search"><div class="pe2-s">' + T2.ic("Search", 18) + '<input class="t2-in" id="ownq" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player by account name, vault name or ID"></div>' +
     '<button class="t2-btn" type="submit">Find</button></form><div id="ownres" aria-live="polite"></div><div id="ownplayer"></div>';
   $("ownfind").onsubmit = e => { e.preventDefault(); clearTimeout(tq); ownFind($("ownq").value.trim(), true); };
@@ -28925,16 +29090,38 @@ async function wearCall(fn, args) {
   if (!d || !d.ok) { toast(r && r.error ? nice(r.error) : (d && d.reason) || "That didn't work. Try again.", true); return; }
   WEAR.of.set(ME.id, d.wear || {}); renderNav(); if (!$("avatared").classList.contains("hidden")) { renderAvatarPrev(); renderAvOpts(); } document.dispatchEvent(new CustomEvent("avatar:saved", { detail: { avatar: ME.avatar, wear: d.wear || {} } }));
 }
+let anglerView=0;
 function avPremium(box) {
+  const view=++anglerView;
   const say = (t, b) => { box.innerHTML = '<div class="av9-none"><b>' + t[0] + "</b><p>" + t[1] + "</p>" + (b || "") + "</div>"; };
   if (!ME) { say(["Your Premium accessories", "Sign in to see and wear them."], '<button type="button" class="btn-gold" id="av9in">Sign in</button>'); $("av9in").onclick = () => needSignIn("Sign in to wear your accessories"); return; }
   if (!WEAR.list || !wearOf(ME.id)) { say(["Your Premium accessories", "Loading\u2026"]); Promise.all([wearList(), wearNeed([ME.id])]).then(() => { if (!wearOf(ME.id)) throw 0; if (AVCAT === "premium") { renderAvOpts(); renderAvatarPrev(); } }).catch(() => { if (AVCAT !== "premium") return; say(["Your Premium accessories", "They can't be loaded right now."], '<button type="button" class="btn-ghost" id="av9re">Try again</button>'); $("av9re").onclick = () => { WEAR.off = false; renderAvOpts(); }; }); return; }
-  const L = wearMine(), w = avEdWear(); if (!L.length) { say(["No accessories yet", "Watches, chains, hats, wings and more come only from the Premium Vault. What you pull shows up here."], '<button type="button" class="btn-gold" id="av9shop">Go to the Vault Shop</button>'); $("av9shop").onclick = () => siteGo("store"); return; }
+  const uid=ME.id;
+  if(window.BWBag) BWBag.state().then(state=>{
+    if(anglerView!==view||ME?.id!==uid||AVCAT!=="premium"||!box.isConnected)return;
+    const hat=state.items?.find(i=>i.key==="angler-hat"&&i.qty>0);
+    if(!hat)return;
+    let grid=box.querySelector(".av9-grid");
+    if(!grid){grid=document.createElement("div");grid.className="av9-grid";box.replaceChildren(grid)}
+    const btn=document.createElement("button"),on=hat.on;
+    btn.type="button";btn.className="av9-it"+(on?" on":"");btn.setAttribute("aria-pressed",String(!!on));
+    btn.innerHTML='<span class="av9-pic"><img alt="" src="art/fishing/angler-hat.webp"></span><b>Angler Hat</b><small>Boardwalk · Hat</small><em>'+(on?"Wearing":"Put on")+'</em>';
+    btn.onclick=async()=>{
+      if(AVE.busy||uid!==ME?.id)return;
+      btn.disabled=AVE.busy=true;
+      try{
+        await BWBag.rpc("bw_equip",{p_key:"angler-hat",p_on:!on});
+        if(uid===ME?.id&&AVCAT==="premium"){renderAvatarPrev();renderAvOpts()}
+      }catch(e){toast(e.message,true)}finally{AVE.busy=btn.disabled=false}
+    };
+    grid.prepend(btn);
+  }).catch(()=>{});
+  const L = wearMine().filter(i=>i.name!=="Angler Hat"), w = avEdWear(); if (!L.length) { say(["No accessories yet", "Watches, chains, hats, wings and more come only from the Premium Vault. What you pull shows up here."], '<button type="button" class="btn-gold" id="av9shop">Go to the Vault Shop</button>'); $("av9shop").onclick = () => siteGo("store"); return; }
   box.innerHTML = '<p class="av9-tip">Tap to put on, tap again to take off. This is saved right away.</p><div class="av9-grid">' + L.map((x, i) => { const on = w[x.slot] === x.name; return '<button type="button" class="av9-it r-' + x.tier + (on ? " on" : "") + '" data-i="' + i + '" aria-pressed="' + on + '"><span class="av9-pic"><img alt=""></span><b>' + esc(x.name) + "</b><small>" + TIER_LABEL[x.tier] + " \u00b7 " + WEAR_SLOT[x.slot] + "</small><em>" + (on ? "Wearing" : "Put on") + "</em></button>"; }).join("") + "</div>";
   box.querySelectorAll(".av9-it").forEach(b => { const x = L[+b.dataset.i]; setIcon(b.querySelector("img"), x.name); b.onclick = () => w[x.slot] === x.name ? wearCall("wear_off", { p_slot: x.slot }) : wearCall("wear_set", { p_item: x.name }); });
 }
 function avWorn(sec, key) {                                          // a Premium accessory sits on this place: say so, or a tap on a free one seems to do nothing
-  const n = avEdWear()[key]; if (!n || !AV_OPTIONS[key]) return; const d = document.createElement("div"); d.className = "av9-worn"; d.innerHTML = "<span>You are wearing <b>" + esc(n) + '</b> here.</span><button type="button">Take it off</button>'; d.lastChild.onclick = () => wearCall("wear_off", { p_slot: key }); sec.appendChild(d);
+  const n = avEdWear()[key]; if (!n || !AV_OPTIONS[key]) return; const d = document.createElement("div"); d.className = "av9-worn"; d.innerHTML = "<span>You are wearing <b>" + esc(n) + '</b> here.</span><button type="button">Take it off</button>'; d.lastChild.onclick = () => n==="Angler Hat"&&window.BWBag?BWBag.rpc("bw_equip",{p_key:"angler-hat",p_on:false}).then(()=>{renderAvatarPrev();renderAvOpts()}).catch(e=>toast(e.message,true)):wearCall("wear_off", { p_slot: key }); sec.appendChild(d);
 }
 
 /* ---------- 5. Tyde Battles: both players stand behind their heroes ---------- */
@@ -29799,11 +29986,12 @@ const BWK = (function () {
       wait = setTimeout(() => lost("net"), 10000); w.onopen = () => w.send(JSON.stringify({ t: "hi", token })); w.onerror = () => {}; w.onclose = () => { if (ws === w) lost("net"); };
       w.onmessage = e => { if (ws !== w || dead || e.data === "pong") return; let m; try { m = JSON.parse(e.data); } catch (x) { return; }
         if (m.t === "no") return lost(m.why); if (m.t === "in") { clearTimeout(wait); tries = 0; inside = true; R.room = m.room; ping = setInterval(() => { try { w.send("ping"); } catch (x) {} }, 20000); on.in(m); if (last) R.move(last, true); return; }
-        if (m.t === "+") on.come(m.p); else if (m.t === "-") on.go(m.id); else if (m.t === "m") on.move(m); else if (m.t === "at") on.at(m); };
+        if (m.t === "+") on.come(m.p); else if (m.t === "-") on.go(m.id); else if (m.t === "m") on.move(m); else if (m.t === "at") on.at(m); else on.other(m); };
     }
     const put = p => { sent = performance.now(); late = 0; try { ws.send(JSON.stringify({ t: "m", x: p.x, y: p.j == null ? 0 : p.y || 0, z: p.z, r: p.yaw, s: p.moving ? 1 : 0, j: p.j })); } catch (e) {} };
     R.move = (p, now) => { if (dead || ![p.x, p.z, p.yaw].every(Number.isFinite)) return; const stop = last && last.moving && !p.moving, j = Number.isInteger(p.jump) ? Math.abs(p.jump) % 10000 : undefined, hop = !!last && j !== last.j; last = { j, y: j != null && Number.isFinite(p.y) ? +Math.min(40, Math.max(-5, p.y)).toFixed(3) : 0, x: +p.x.toFixed(3), z: +p.z.toFixed(3), yaw: +(p.yaw % (2 * Math.PI)).toFixed(3), moving: !!p.moving }; if (!inside || !ws) return;   // about five a second, and always the last one
       const left = 200 - (performance.now() - sent); if (now || stop || hop || left <= 0) { clearTimeout(late); return put(last); } if (!late) late = setTimeout(() => { late = 0; if (inside && ws) put(last); }, left); };
+    R.send = m => { if (dead || !inside || !ws) return false; try { ws.send(JSON.stringify(m)); return true; } catch (e) { return false; } };
     R.close = () => { if (dead) return; dead = true; off(); const w = ws; ws = null; if (w) { w.onmessage = w.onclose = w.onerror = null; try { if (w.readyState === 1) w.send('{"t":"bye"}'); w.close(); } catch (e) {} } };
     open(); return R;
   }
@@ -29813,7 +30001,7 @@ const BWK = (function () {
   function enter() {
     if (!ME) return openLogin(true); if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
     const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
-    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><p class="bw-hint" hidden>Shift to jog. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
+    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden>Shift to jog. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
     document.body.appendChild(el); document.documentElement.classList.add("inarena", "bwon"); try { history.pushState({ bw: 1 }, ""); v.pushed = true; } catch (e) {}     // no address on purpose: a step with the same address would not count as a step
     try { v.audio = new (window.AudioContext || window.webkitAudioContext)(); v.audio.resume().catch(() => {}); } catch (e) { v.audio = null; }     // phones only allow sound that starts with a tap
     el.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || S !== v) return; ({ menu: () => menu(v), leave: () => leave(v), retry: () => begin(v) })[b.dataset.a](); });
@@ -29822,7 +30010,9 @@ const BWK = (function () {
   const q = (v, s) => v.el.querySelector(s), alive = v => S === v && !v.ac.signal.aborted;
   function bar(v, f) { v.pct = Math.max(v.pct || 0, Math.min(1, f)); q(v, ".bw-load .t2-bar i").style.width = Math.round(100 * v.pct) + "%"; }
   function fail(v, why) { if (S !== v) return; stop(v); q(v, ".bw-load").hidden = false; q(v, ".bw-top").hidden = true; note(v, ""); q(v, ".bw-say").textContent = WHY[why] || WHY.net; q(v, ".bw-load .t2-bar").hidden = true; const r = q(v, '[data-a="retry"]'), c = q(v, '.bw-load [data-a="leave"]'); r.hidden = why === "testers" || why === "closed"; c.textContent = "Return Home"; (r.hidden ? c : r).focus({ preventScroll: true }); }
-  function stop(v) { v.ac.abort(); shut(v); q(v, ".bw-hint").hidden = true; if (v.net) v.net.close(); v.net = null; const w = v.world; v.world = null; if (w) try { w.destroy(); } catch (e) {} v.people.clear(); q(v, ".bw-world").textContent = ""; }
+  // walking stops while any of these is true: the settings, a window, typing
+  function hold(v, why, on) { v.hold = v.hold || new Set(); on ? v.hold.add(why) : v.hold.delete(why); if (v.world) try { v.world.pauseInput(v.hold.size > 0); } catch (e) {} }
+  function stop(v) { v.ac.abort(); if (v.win) v.win.close(); shut(v); if (v.inside) { v.inside = false; fire("out", {}); } v.hold = new Set(); q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = true; q(v, ".bw-hint").hidden = true; if (v.net) v.net.close(); v.net = null; const w = v.world; v.world = null; if (w) try { w.destroy(); } catch (e) {} v.people.clear(); q(v, ".bw-world").textContent = ""; }
   const note = (v, t) => { const n = q(v, ".bw-note"); n.textContent = t; n.hidden = !t; };
   const count = v => { q(v, ".bw-room span").textContent = (v.people.size + 1) + "/" + v.max + " players"; };      // people the room knows: real players, never the figures of the world
   // name and look of a player: the public profile, and what the server says they wear
@@ -29836,21 +30026,23 @@ const BWK = (function () {
     let first; const got = new Promise(r => first = r);
     v.net = room(v, {
       in: m => { v.max = m.max || 6; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); if (v.world) v.world.remove(i); } });
-        if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); } },
+        if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); if (v.inside) fire("in", { again: true, first: m }); } },
       gone: (n, why) => { if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
-      come: p => come(p), go: id => { v.people.delete(id); if (v.world) { v.world.remove(id); count(v); } },
-      move: m => { const p = v.people.get(m.id); if (!p) return; Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => { if (v.world && v.world.relocate && (m.x || m.z)) try { v.world.relocate({ x: m.x, z: m.z, yaw: m.r }); } catch (e) {} }
+      come: p => { come(p); fire("come", p); }, go: id => { v.people.delete(id); fire("go", id); if (v.world) { v.world.remove(id); count(v); } },
+      move: m => { const p = v.people.get(m.id); if (!p) return; Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => { if (v.world && v.world.relocate && (m.x || m.z)) try { v.world.relocate({ x: m.x, z: m.z, yaw: m.r }); } catch (e) {} },
+      other: m => { if (!ok()) return; if (m.t === "look") { const c = v.people.get(m.id); if (c) wearNeed([m.id], true).then(() => { if (ok() && v.people.has(m.id)) up(v, who(m.id, c.n)); }); return; } fire("net", m); }
     });
     const come = p => { v.people.set(p.id, p); if (!v.world) return; count(v); looks([p.id]).then(() => { const c = v.people.get(p.id); if (ok() && c && v.world) up(v, Object.assign(who(p.id, c.n), at(c), { slot: c.spot })); }); };
     try {
       const M = mod(); M.catch(() => {}); const m = await got; if (!ok()) return; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, ".bw-load .t2-bar").hidden = false; bar(v, .25); await looks([v.id, ...m.people.map(p => p.id)]); if (!ok()) return; bar(v, .35);
-      const W = await M; if (!ok()) return; bar(v, .5); if (m.people.length + 1 > 1) q(v, ".bw-say").textContent = "Finding your friends on the pier\u2026";
+      const W = v.W = await M; if (!ok()) return; bar(v, .5); if (m.people.length + 1 > 1) q(v, ".bw-say").textContent = "Finding your friends on the pier\u2026";
       const me = Object.assign(who(v.id, m.n), { slot: m.spot }, m.at ? at(m.at) : {});
-      const w = await W.mountWorld({ container: q(v, ".bw-world"), me, players: [...v.people.values()].map(p => Object.assign(who(p.id, p.n), at(p), { slot: p.spot })), settings: Object.assign({}, v.set), signal: sig, audioContext: v.audio || undefined, onProgress: f => { if (ok()) bar(v, .5 + .48 * f); }, onMove: p => { if (ok() && v.net) v.net.move(p); }, onMenu: () => { if (ok()) v.menu ? shut(v) : menu(v); }, onError: () => { if (ok()) fail(v, "world"); } });
+      const w = await W.mountWorld({ container: q(v, ".bw-world"), me, players: [...v.people.values()].map(p => Object.assign(who(p.id, p.n), at(p), { slot: p.spot })), settings: Object.assign({}, v.set), signal: sig, audioContext: v.audio || undefined, onProgress: f => { if (ok()) bar(v, .5 + .48 * f); }, onMove: p => { if (ok() && v.net) v.net.move(p); }, onMenu: () => { if (ok()) v.menu ? shut(v) : menu(v); }, onCancel: k => { if (ok()) fire("cancel", { kind: k }); }, onError: () => { if (ok()) fail(v, "world"); } });
       if (!ok()) { try { w.destroy(); } catch (e) {} return; }
-      v.world = w; const on = new Set(v.people.keys()); m.people.forEach(p => { if (!on.has(p.id)) w.remove(p.id); }); v.people.forEach((p, i) => { if (!m.people.some(x => x.id === i)) come(p); else up(v, Object.assign({ id: i }, at(p))); });      // who came, went or walked while it loaded
+      v.world = w; if (w.refreshWear) { const rw = w.refreshWear; w.refreshWear = x => { if (v.net) v.net.send({ t: "look" }); return rw(x); }; }      // something put on or taken off: the others look again
+      const on = new Set(v.people.keys()); m.people.forEach(p => { if (!on.has(p.id)) w.remove(p.id); }); v.people.forEach((p, i) => { if (!m.people.some(x => x.id === i)) come(p); else up(v, Object.assign({ id: i }, at(p))); });      // who came, went or walked while it loaded
       try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false, jump: s.jump, y: s.y }, true); } catch (e) {}
-      bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = false; if (mouse()) { const h = q(v, ".bw-hint"); h.hidden = false; setTimeout(() => { h.hidden = true; }, 7000); } const a = document.activeElement; if (a && v.el.contains(a)) a.blur();
+      bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = false; if (mouse()) { const h = q(v, ".bw-hint"); h.hidden = false; setTimeout(() => { h.hidden = true; }, 7000); } const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); v.inside = true; hold(v, "", false); fire("in", { again: false, first: m });
     } catch (e) { if (ok()) { console.warn("boardwalk", e); fail(v, "world"); } }
   }
   function leave(v, popped) {
@@ -29866,10 +30058,10 @@ const BWK = (function () {
   const mouse = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
   const HOW = () => mouse() ? [["Walk", "W A S D"], ["Jog", "Hold Shift"], ["Jump", "Space"], ["Look around", "Drag the mouse or use the arrow keys"], ["Zoom", "Scroll"], ["Settings", "Esc"]] : [["Walk", "Left side of the screen"], ["Look around", "Drag on the right side"], ["Jump", "Button at the bottom right"]];
   function menu(v) {
-    if (S !== v || v.menu || !v.world) return; v.menu = true; v.world.pauseInput(true); const d = v.panel = document.createElement("div"); d.className = "bw-pan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Settings");
+    if (S !== v || v.menu || !v.world) return; if (v.win) return v.win.close(); v.menu = true; hold(v, "menu", true); const d = v.panel = document.createElement("div"); d.className = "bw-pan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Settings");
     d.innerHTML = '<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="go">Resume</button></header><div class="bw-scroll">' + SL.map(([h, L, c]) => "<section><h3>" + h + "</h3>" + L.map(([k, t, m]) => '<label class="bw-r"><span>' + t + '</span><input type="range" min="0" max="' + (m || 100) + '" step="1" data-k="' + k + '" aria-label="' + t + '"><output></output></label>').join("") + c.map(x => '<label class="bw-r bw-c"><span>' + x[1] + (x[2] ? "<small>" + x[2] + "</small>" : "") + '</span><input type="checkbox" data-k="' + x[0] + '" aria-label="' + x[1] + '"></label>').join("") + "</section>").join("") + "<section><h3>Controls</h3><dl class=\"bw-how\">" + HOW().map(([a, b]) => "<dt>" + a + "</dt><dd>" + b + "</dd>").join("") + "</dl></section>" + '<button type="button" class="t2-btn" data-p="def">Reset to defaults</button></div><footer><button type="button" class="t2-btn gold" data-p="go">Resume</button><button type="button" class="t2-btn" data-p="out">Leave the Boardwalk</button></footer></div>';
     const show = () => d.querySelectorAll("[data-k]").forEach(i => { const x = v.set[i.dataset.k]; if (i.type === "checkbox") i.checked = x; else { i.value = x; i.parentNode.querySelector("output").textContent = x + (i.max === "40" ? "%" : i.closest("section").querySelector("h3").textContent === "Sound" ? "%" : ""); } }); show();
-    const put = () => { save(v.set); try { v.world.configure(Object.assign({}, v.set)); } catch (e) {} show(); };
+    const put = () => { save(v.set); try { v.world.configure(Object.assign({}, v.set)); } catch (e) {} show(); fire("set", v.set); };
     d.addEventListener("input", e => { const i = e.target, k = i.dataset.k; if (!k) return; v.set[k] = i.type === "checkbox" ? i.checked : +i.value; put(); });
     d.addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (e.target === d) return shut(v); if (!b) return; if (b.dataset.p === "go") shut(v); else if (b.dataset.p === "out") leave(v); else { v.set = clean(); put(); } });
     v.el.appendChild(d); const F = () => [...d.querySelectorAll("button, input")]; d.querySelector("footer .gold").focus({ preventScroll: true });
@@ -29879,13 +30071,925 @@ const BWK = (function () {
       const k = B(12) || y < -.6 ? "up" : B(13) || y > .6 ? "down" : B(14) || x < -.6 ? "left" : B(15) || x > .6 ? "right" : B(0) ? "a" : B(1) || B(9) ? "b" : null, n = performance.now(); if (!armed) { armed = !k; return; } if (k === held && (k === null || k === "a" || k === "b" || n < t0)) return; t0 = n + (k === held ? (k === "left" || k === "right" ? 45 : 130) : 340); held = k; if (!k) return;
       const f = F(), i = Math.max(0, f.indexOf(document.activeElement)), c = f[i]; if (k === "b") return shut(v); if (k === "a") return c.click(); if (k === "up" || k === "down") { const o = f[(i + (k === "up" ? -1 : 1) + f.length) % f.length]; o.focus(); o.scrollIntoView({ block: "nearest" }); return; } if (c.type === "range") { c.value = +c.value + (k === "left" ? -2 : 2); c.dispatchEvent(new Event("input", { bubbles: true })); } }; requestAnimationFrame(step);
   }
-  function shut(v) { if (!v.menu) return; v.menu = false; const d = v.panel; v.panel = null; if (d) d.remove(); if (v.world) try { v.world.pauseInput(false); } catch (e) {} const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); }
+  function shut(v) { if (!v.menu) return; v.menu = false; const d = v.panel; v.panel = null; if (d) d.remove(); hold(v, "menu", false); const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); }
 
   // the banner follows the account; signing out ends a visit
   const _h = sh2Home; sh2Home = function () { const r = _h.apply(this, arguments); paint(); ask(); return r; };
   setInterval(() => { if (S && (!ME || ME.id !== S.id)) leave(S); }, 1500);
-  return { enter, get on() { return !!S; }, _: { room, clean, get S() { return S; }, ask, reset() { may = { id: null, ok: true }; } } };
+  // the sign-in renews itself about once an hour: the room gets the new one, or the chat would stop on a long visit
+  try { sb.auth.onAuthStateChange((e, s) => { if (e === "TOKEN_REFRESHED" && s && S && S.net) S.net.send({ t: "tok", token: s.access_token }); }); } catch (e) {}
+  /* ---------- what the other parts of the Boardwalk use (5.10.0: p12_*.js; see docs/5100-CONTRACT.md) ---------- */
+  const EV = {}, KEYS = {}, PADS = {}, FLAG = {}; function fire(ev, x) { (EV[ev] || []).forEach(f => { try { f(x, S); } catch (e) { console.warn("boardwalk", ev, e); } }); if (ev === "out") for (const k in FLAG) delete FLAG[k]; }
+  const on = (ev, f) => { (EV[ev] = EV[ev] || []).push(f); };
+  const typing = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  const free = () => !!(S && S.inside && S.world && !S.menu && !S.win && !typing());
+  addEventListener("keydown", e => { if (!free() || e.ctrlKey || e.metaKey || e.altKey) return; const f = KEYS[e.code]; if (!f || e.target.closest && e.target.closest("button, a[href]") && (e.code === "Enter" || e.code === "Space")) return; if (f.down(e) !== false) { e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener("keyup", e => { const f = KEYS[e.code]; if (S && f && f.up) f.up(e); }, true);
+  // controller buttons (standard layout): 2 X, 3 Y, 12 up, 13 down. Settings, jump and the sticks belong to the world
+  let padWas = []; (function pads() { requestAnimationFrame(pads); if (!S || !S.inside) { padWas = []; return; } let g = null; try { g = [...navigator.getGamepads()].find(x => x && x.connected); } catch (e) {} if (!g) return; for (const i in PADS) { const d = !!(g.buttons[i] && g.buttons[i].pressed); if (d && !padWas[i] && free()) PADS[i].down(g); if (!d && padWas[i] && PADS[i].up) PADS[i].up(g); padWas[i] = d; } })();
+  /* one window at a time inside the Boardwalk: {title, html | node, cls, closeKey, onClose} -> {el, body, close}. Walking pauses, the room stays connected. Escape, the close button, a tap outside,
+     B on a controller and closeKey (the key that opened it) close it. Arrow keys and the d-pad move the focus. */
+  function win(o) {
+    const v = S; if (!v || !v.inside) return null; if (v.menu) shut(v); if (v.win) v.win.close(); const w = document.createElement("div"); w.className = "bw-pan bw-win" + (o.cls ? " " + o.cls : ""); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", o.title);
+    w.innerHTML = '<div class="bw-card"><header><h2></h2><button type="button" class="bw-b" data-x aria-label="Close">' + (T2.ic("X", 20) || "Close") + '</button></header><div class="bw-scroll"></div></div>'; w.querySelector("h2").textContent = o.title; const body = w.querySelector(".bw-scroll"); if (o.node) body.appendChild(o.node); else body.innerHTML = o.html || "";
+    const api = { el: w, body, close() { if (v.win !== api) return; v.win = null; w.remove(); hold(v, "win", false); if (o.onClose) try { o.onClose(); } catch (e) { console.warn(e); } } }; v.win = api; hold(v, "win", true);
+    const F = () => [...w.querySelectorAll('button, input, select, textarea, [tabindex="0"]')].filter(e => !e.disabled && e.offsetWidth);
+    const step = d => { const f = F(), a = f.indexOf(document.activeElement), R = f.map(e => e.getBoundingClientRect()), c = R[a]; if (!c) return f[0] && f[0].focus(); let best = -1, bd = 1e9; R.forEach((r, i) => { if (i === a) return; const x = (r.left + r.right - c.left - c.right) / 2, y = (r.top + r.bottom - c.top - c.bottom) / 2, m = d === "l" ? -x : d === "r" ? x : d === "u" ? -y : y, s = d === "l" || d === "r" ? Math.abs(y) : Math.abs(x); if (m < 4) return; const n = m + s * 2.2; if (n < bd) { bd = n; best = i; } }); if (best >= 0) { f[best].focus(); f[best].scrollIntoView({ block: "nearest" }); } };
+    w.addEventListener("click", e => { if (e.target === w || e.target.closest("[data-x]")) api.close(); });
+    w.addEventListener("keydown", e => { e.stopPropagation(); const t = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName); if (e.key === "Escape" || (o.closeKey && e.code === o.closeKey && !t)) { e.preventDefault(); return api.close(); } const d = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d" }[e.key]; if (d && !t) { e.preventDefault(); return step(d); } if (e.key === "Tab") { const f = F(), i = f.indexOf(document.activeElement); if (!f.length) return; e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
+    let armed = false, held = null, t0 = 0; (function gp() { if (v.win !== api) return; requestAnimationFrame(gp); let g = null; try { g = [...navigator.getGamepads()].find(x => x && x.connected); } catch (e) {} if (!g) return; const B = i => !!(g.buttons[i] && g.buttons[i].pressed), x = g.axes[0] || 0, y = g.axes[1] || 0, k = B(12) || y < -.6 ? "u" : B(13) || y > .6 ? "d" : B(14) || x < -.6 ? "l" : B(15) || x > .6 ? "r" : B(0) ? "a" : B(1) || B(9) ? "b" : null, n = performance.now(); if (!armed) { armed = !k; return; } if (k === held && (!k || k === "a" || k === "b" || n < t0)) return; t0 = n + (k === held ? 130 : 380); held = k; if (k === "b") return api.close(); if (k === "a") { const c = document.activeElement; return c && w.contains(c) && c.click(); } if (k) step(k); })();
+    v.el.appendChild(w); w.querySelector("[data-x]").focus({ preventScroll: true }); return api;
+  }
+  // a line of text at the bottom for a moment ("The fish got away.")
+  let sayT = 0; function say(t, ms) { if (!S) return; const n = q(S, ".bw-low"); n.textContent = t || ""; clearTimeout(sayT); if (t) sayT = setTimeout(() => { if (S) q(S, ".bw-low").textContent = ""; }, ms || 2600); }
+  const part = { over: ".bw-over", left: ".bw-left", tools: ".bw-tools", mid: ".bw-mid", low: ".bw-low", use: ".bw-use" };
+  const API = { url, on, key: (c, down, up) => { KEYS[c] = { down, up }; }, pad: (i, down, up) => { PADS[i] = { down, up }; }, win, say, free, hold: (why, b) => { if (S) hold(S, why, b); }, flag: (k, x) => { if (x !== undefined) FLAG[k] = x; return FLAG[k]; },
+    hud: k => S && part[k] ? q(S, part[k]) : null, world: () => S && S.inside ? S.world : null, W: () => S && S.W, me: () => ME ? ME.id : null, people: () => S ? S.people : new Map(), send: m => !!(S && S.net && S.net.send(m)), upsert: p => { if (S) up(S, p); }, audio: () => S && S.audio, option: (h, k, t, d, sub) => { DEF[k] = d; let s = SL.find(x => x[0] === h); if (!s) SL.push(s = [h, [], []]); s[2].push([k, t, sub]); }, get: k => S ? S.set[k] : load()[k], onSet: f => on("set", f) };
+  return { enter, get on() { return !!S; }, api: API, _: { room, clean, get S() { return S; }, ask, reset() { may = { id: null, ok: true }; } } };
 })();
+
+/* Boardwalk bag. No separate local balance or inventory, including after re-entry. */
+(function () {
+  "use strict";
+  let api, panel, visit = 0, button, wearing = 0;
+  const failure = (why, message) => Object.assign(new Error(message), { why });
+  const network = e => !e || e.name === "TypeError" || e.status === 0 ||
+    /network|failed to fetch|fetch failed|load failed|timed? ?out|offline|connection/i.test(e.message || "");
+  const cancelled = () => failure("signin", "Please sign in again.");
+  async function syncAccount(name, args, data, who) {
+    if (name === "order_claim") {
+      if (typeof loadWallet === "function") await loadWallet();
+      else {
+        if (typeof HWAL !== "undefined" && Number.isFinite(data.wallet)) HWAL = data.wallet;
+        else if (typeof heroLoad === "function") await heroLoad(true);
+        if (who !== api.me()) return;
+        if (typeof HWAL !== "undefined") {
+          for (const id of ["hwal","vspend"]) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = number(HWAL);
+          }
+        }
+        if (typeof nxPaint === "function") nxPaint();
+      }
+    }
+    if (name !== "bw_equip" || args.p_key !== "angler-hat") return;
+    const seq = ++wearing;
+    if (typeof wearNeed === "function") await wearNeed([who], true);
+    if (who !== api.me() || seq !== wearing) return;
+    const wear = typeof wearOf === "function" ? wearOf(who) : data.wear;
+    if (!wear) return;
+    if (typeof renderNav === "function") renderNav();
+    if (typeof ME !== "undefined" && ME) {
+      document.dispatchEvent(new CustomEvent("avatar:saved", { detail: { avatar: ME.avatar, wear } }));
+    }
+    await api.world()?.refreshWear?.(wear);
+  }
+
+  async function rpc(name, args = {}) {
+    const who = api.me(), epoch = visit;
+    if (!who) throw cancelled();
+    // Retry only transport failures. Preserve the original request ID, even
+    // when a successful response was lost and the server already committed.
+    const params = { ...args };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (who !== api.me() || epoch !== visit) throw cancelled();
+      let result;
+      try {
+        result = await sb.rpc(name, params);
+        if (result?.error) {
+          const err = result.error;
+          if (!network(err) && result.status !== 0 && ![502,503,504].includes(result.status)) {
+            throw failure("server", "Couldn’t check your account. Try again.");
+          }
+          throw failure("network", "Connection lost. Please try again.");
+        }
+      } catch (e) {
+        if (e?.why === "server") throw e;
+        if (!attempt && (network(e) || e?.why === "network")) continue;
+        throw failure("network", "Connection lost. Please try again.");
+      }
+      if (who !== api.me()) throw cancelled();
+      // Supabase returns {data,error}. Some test clients unwrap data first.
+      const data = result?.data ?? result;
+      if (!data?.ok) throw failure(data?.why || "server", data?.reason || "Please try again.");
+      // Never repeat an accepted purchase or claim if a display update fails.
+      try { await syncAccount(name, params, data, who); }
+      catch (_) { api.say("Saved. Rejoin to refresh your account."); }
+      return data;
+    }
+  }
+
+  const state = () => rpc("bw_state");
+  const number = v => (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  function when(raw) {
+    const d = new Date(raw);
+    return !raw || isNaN(+d) ? "" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag); node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  function btn(text, cls, fn) {
+    const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b;
+  }
+  const label = k => ({rod:"Rod",bait:"Bait",cosmetic:"Cosmetic",equipment:"Equipment",fish:"Fish"})[k] || "Gear";
+  function rarity(row) {
+    const value = String(row.rarity || "Common").toLowerCase();
+    return /^(common|uncommon|rare|epic|legendary|mythic)$/.test(value) ? value : "common";
+  }
+  function art(row) {
+    const img = el("img", "bb-art");
+    const key = row.k || (row.key === "rod-common" ? "rod" : row.key === "bait-basic" ? "bait" : row.key);
+    const src = api.W()?.icon?.(key);
+    if (!src) return el("span","bb-art bb-placeholder","◇");
+    img.loading = "lazy"; img.src = src; img.alt = ""; img.draggable = false;
+    return img;
+  }
+  function describe(row) {
+    if (row.kind === "entry") return row.n ? number(row.n) + " caught" : "Not caught yet";
+    if (row.kind === "fish") return number(row.w) + " lb · " + number(row.v) + " tickets";
+    return row.on ? "Equipped" : row.kind === "bait" ? number(row.qty) + " left" : label(row.kind);
+  }
+  function rows(p) {
+    const data = p.data, species = new Map(data.species.map(x => [x.k, x]));
+    const records = new Map(data.book.map(x => [x.k, x]));
+    const fish = data.fish.map(f => ({ ...species.get(f.k), ...f, kind:"fish" }));
+    const gear = data.items.filter(x => x.qty > 0 || x.kind === "bait" && data.kit);
+    const book = data.species.map(s => ({...s, ...records.get(s.k), kind:"entry"}));
+    return { All:[...gear, ...fish], Gear:gear, Fish:fish, "Fish book":book };
+  }
+  function focus(p, node, top = 0) {
+    if (panel !== p) return;
+    p.window.body.scrollTop = top;
+    node?.focus({ preventScroll: true });
+  }
+  function info(text) {
+    const n = el("p","bb-note",text); n.setAttribute("role","status"); return n;
+  }
+  function detail(p, row, index, top) {
+    const back = btn("‹  Back to " + p.tab.toLowerCase(),"bb-back",() => draw(p, index, top));
+    const box = el("div","bb-detail bb-" + rarity(row));
+    box.append(art(row), el("span","bb-rarity",rarity(row)), el("strong","bb-title",row.name));
+    const stats = el("dl","bb-stats");
+    const stat = (name,value) => {
+      const cell = el("div","");
+      cell.append(el("dt","",name),el("dd","",value)); stats.append(cell);
+    };
+    let note, action;
+    if (row.kind === "fish") {
+      stat("Weight",number(row.w)+" lb"); stat("Length",number(row.l)+" in");
+      stat("Sell value",number(row.v)+" tickets");
+      if (when(row.at)) stat("Caught",when(row.at));
+      note = "Sell this catch to the fisherman at the pier.";
+    } else if (row.kind === "entry") {
+      stat("Caught",number(row.n));
+      if (row.n) {
+        stat("Heaviest",number(row.w)+" lb"); stat("Longest",number(row.l)+" in");
+        if (when(row.first)) stat("First caught",when(row.first));
+      }
+      if (row.l0 != null && row.l1 != null) stat("Length range",number(row.l0)+"–"+number(row.l1)+" in");
+      note = row.n ? "Your records stay here after you sell a fish." : "Catch this fish to start its record.";
+    } else {
+      stat("Type",label(row.kind)); stat("Owned",number(row.qty));
+      if (row.kind === "bait") note = "Each cast uses one bait. Visit the fisherman for more.";
+      else {
+        note = row.kind === "rod" ? "Cast from a fishing spot at the pier." : "Changes your look on the Boardwalk and in the Vault.";
+        action = btn(row.on ? "Unequip" : "Equip","t2-btn gold bb-equip",async () => {
+          if (p.busy || panel !== p) return;
+          p.busy = true; action.disabled = back.disabled = true; action.textContent = "Saving…";
+          try {
+            await rpc("bw_equip",{p_key:row.key,p_on:!row.on});
+            if (panel === p) await refresh();
+          } catch (e) {
+            if (panel !== p) return;
+            back.disabled = action.disabled = false; action.textContent = row.on ? "Unequip" : "Equip";
+            status.textContent = e.message; action.focus();
+          } finally { p.busy = false; }
+        });
+        if (p.data.on?.fishing === false && row.kind === "rod") { action.disabled = true; note = "Fishing is paused."; }
+      }
+    }
+    const status = info(note);
+    box.append(stats,status); if (action) box.append(action);
+    p.node.replaceChildren(back,box); focus(p,back);
+  }
+  function draw(p, selected, top) {
+    const d = p.data, groups = rows(p), tabs = el("div","bb-tabs");
+    const balances = el("div","bb-funds");
+    balances.append(el("b","",number(d.tickets)+" tickets"),el("span","",number(d.wallet)+" Tydraters"));
+    const book = p.tab === "Fish book";
+    let active;
+    for (const name of Object.keys(groups)) {
+      const b = btn(name,"",() => {
+        p.tab = name; p.order = 0; p.filter = 0; draw(p,"tabs");
+      });
+      b.setAttribute("aria-pressed", String(p.tab === name)); tabs.append(b);
+      if (p.tab === name) active = b;
+    }
+    const found = groups["Fish book"].filter(x=>x.n > 0).length;
+    const count = book ? found : d.fish.length, max = book ? d.species.length : d.cooler_max;
+    const meter = el("div","bb-meter");
+    const track = el("div",""), fill = el("i","");
+    fill.style.width = Math.min(100,count*100/(max||1))+"%"; track.append(fill);
+    meter.append(el("span","",(book ? "Species" : "Cooler")+" "+count+" / "+max),track);
+    const choices = book ? ["All species","Caught","Missing"] : p.tab === "Gear" ?
+      ["All gear","Rod","Bait","Equipment","Cosmetic"] : ["All rarities","Common","Uncommon"];
+    const orders = book ? ["Species","Most caught","Name"] : p.tab === "Gear" ?
+      ["Type","Name","Equipped"] : p.tab==="All" ? ["Gear first","Recent","Heaviest","Value","Name"] : ["Recent","Heaviest","Value","Name"];
+    const cycle = (field, items) => () => {
+      p[field] = (p[field]+1)%items.length; draw(p,field);
+    };
+    const tools = el("div","bb-tools");
+    const filter = btn(choices[p.filter],"",cycle("filter",choices));
+    const sort = btn("Sort · "+orders[p.order],"",cycle("order",orders));
+    tools.append(filter,sort);
+    const grid = el("div","bb-grid");
+    let items = groups[p.tab].filter(x=>!p.filter || (book ? !!x.n === (p.filter===1) :
+      p.tab==="Gear" ? label(x.kind)===choices[p.filter] : rarity(x)===choices[p.filter].toLowerCase()));
+    const order = orders[p.order];
+    if (order==="Name") items.sort((a,b)=>a.name.localeCompare(b.name));
+    else if (order==="Recent") items.sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0));
+    else {
+      const key = ({"Heaviest":"w","Value":"v","Most caught":"n","Equipped":"on"})[order];
+      if (key) items.sort((a,b)=>(+b[key]||0)-(+a[key]||0));
+    }
+    p.node.replaceChildren(balances,tabs,meter,tools);
+    if (d.on?.fishing===false) p.node.append(info("Fishing is paused. You can still browse your bag."));
+    if (!d.kit && !book && p.tab!=="Fish") p.node.append(info("Ask the fisherman on the pier for your free rod and bait."));
+    else if (!book && count>=max) p.node.append(info("Cooler full. Sell fish at the pier to make room."));
+    if (!items.length) {
+      if (p.filter || p.tab==="Fish" || d.kit) p.node.append(info(p.filter ? "No matches. Change your filter." : p.tab==="Fish" ? "Fish you catch will appear here." : "Your bag is empty."));
+    }
+    items.forEach((row,i)=>{
+      const tile = btn("","bb-tile bb-"+rarity(row),()=>detail(p,row,i,p.window.body.scrollTop));
+      const line = el("span","bb-caption",describe(row));
+      if (row.on) line.classList.add("bb-on");
+      tile.append(art(row),el("strong","",row.name),line);
+      tile.setAttribute("aria-label",[row.name,rarity(row),line.textContent].join(", "));
+      if (book&&!row.n) tile.classList.add("bb-missing");
+      grid.append(tile);
+    });
+    p.node.append(grid);
+    focus(p,selected==="filter"?filter:selected==="order"?sort: grid.children[selected] || active,top);
+  }
+
+  async function refresh() {
+    const p = panel;
+    if (!p) return state();
+    const serial = ++p.serial;
+    p.node.replaceChildren(info("Loading your bag…"));
+    p.window.el.querySelector("[data-x]")?.focus({preventScroll:true});
+    try {
+      const data = await state();
+      if (panel!==p || serial!==p.serial) return;
+      p.data = data; draw(p); return data;
+    } catch (e) {
+      if (panel!==p || serial!==p.serial) return;
+      const again = btn("Try again","t2-btn gold bb-equip",()=>refresh());
+      p.node.replaceChildren(info(e.message),again); focus(p,again);
+    }
+  }
+  async function open() {
+    if (!api || !api.free()) return;
+    if (api.flag("fishing")) { api.say("Finish your cast first."); return; }
+    const p = {node:el("div","bb-root"),serial:0,tab:"All",order:0,filter:0};
+    p.window = api.win({title:"My bag",node:p.node,cls:"bb-window",closeKey:"Tab",onClose(){
+      if (panel===p) panel=null;
+    }});
+    if (!p.window) return;
+    panel = p;
+    return refresh();
+  }
+  function boot() {
+    if (typeof BWK==="undefined" || !BWK.api || api) return;
+    api = BWK.api;
+    api.on("in",()=>{
+      const host = api.hud("tools"); if (!host) return;
+      button?.remove();
+      button = btn("","bw-b bb-launch",open);
+      button.setAttribute("aria-label","Bag"); button.title="Bag (Tab)";
+      button.innerHTML='<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M9 5V4a3 3 0 0 1 6 0v1M5 10a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path d="M8 21v-6q0-2 2-2h4q2 0 2 2v6M9 9h6m-2 0v1"/></svg>';
+      host.prepend(button);
+      if (panel && !panel.busy) refresh();
+    });
+    api.on("out",()=>{ visit++; panel?.window.close(); panel=null; button?.remove(); button=null; });
+    api.on("net",m=>{
+      if (m.t==="sw" && panel?.data && !panel.busy) refresh();
+    });
+    api.key("Tab",e=>{ if (!e?.repeat) open(); });
+    api.pad(3,()=>open());
+  }
+  window.BWBag = { state, rpc, open, refresh };
+  if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot,{once:true});
+  else boot();
+})();
+
+// Boardwalk · fishing and pier shop. Only the account service settles a cast or sale.
+;(function () {
+  "use strict";
+  function start() {
+    const A = BWK.api, bag = () => window.BWBag;
+    const now = () => performance.now(), request = () => crypto.randomUUID();
+    const money = n => Number(n || 0).toLocaleString("en-US");
+    function el(tag, cls, value) {
+      const e = document.createElement(tag); if (cls) e.className = cls;
+      if (value != null) e.textContent = value;
+      return e;
+    }
+    function button(label, fn, cls = "t2-btn") {
+      const b = el("button", cls, label); b.type = "button"; b.onclick = fn; return b;
+    }
+    function picture(key) {
+      const img = el("img"), name = ({"rod-common":"rod","bait-basic":"bait"})[key] || key;
+      const src = A.W()?.icon?.(name);
+      if (!src) return el("span","bf510-token",key === "angler-hat" ? "⚓" : "✦");
+      img.src = src; img.alt = ""; return img;
+    }
+    const errorText = e => ({kit:e.message || "Get a free rod and bait at Bait & Tackle.",bait:"Out of bait. Visit Bait & Tackle.",full:"Cooler full. Sell your fish at Bait & Tackle.",off:"Fishing is closed right now."})[e.why] || e.message || "Could not reach the pier. Try again.";
+    let line = null, hud, card, poll, fade, visit = 0, enabled = true, store;
+    const label = {equip:"Get ready",cast:"Casting…",wait:"Wait for a bite",bite:"Reel in!",reel:"Reeling…",catch:"Caught!",miss:"Missed",unequip:"Packing up"};
+    function refresh() {
+      if (!hud) return;
+      const w = A.world(), near = w?.nearby();
+      const txt = line ? label[line.k] : near?.shop ? "Talk" : near?.spot >= 0 ? "Cast" : "";
+      hud.hidden = (!enabled && !line) || !txt || !A.free();
+      if (hud.hidden) return;
+      if (hud.firstChild.textContent !== txt) hud.firstChild.textContent = txt;
+      hud.classList.toggle("bf510-bite",line?.k==="bite");
+      hud.lastChild.hidden = !!line && line.k !== "bite";
+    }
+    function pose(k) {
+      A.world()?.act(A.me(), k); A.send({t:"act",k});
+      if (line) line.k = k;
+      refresh();
+    }
+    function later(c, delay, fn) {
+      const id = setTimeout(() => { if (line === c) fn(); }, Math.max(0,delay));
+      c.timers.push(id);
+    }
+    function discard(cast) {
+      if (cast != null) bag().rpc("fish_cancel",{p_cast:cast}).catch(()=>{});
+    }
+    function stop() {
+      const c = line; if (!c) return;
+      line = null;
+      c.timers.forEach(clearTimeout);
+      if (!c.settled) discard(c.cast);
+      A.flag("fishing",false);
+      if (A.world()) pose(null);
+    }
+    function reveal(f) {
+      clearTimeout(fade);
+      const rare = String(f.rarity).toLowerCase()==="uncommon";
+      const tag = f.first ? "New species" : f.best ? "Personal best" : "In your cooler";
+      if(rare)A.world()?.catchAccent?.();
+      card.classList.toggle("bf510-rare",rare);
+      card.replaceChildren(el("strong","",rare ? "Uncommon" : "Common"),picture(f.k),
+        el("b","",f.name),el("div","",f.w+" lb  ·  "+f.l+" in  ·  "+money(f.v)+" tickets"),el("small","",tag));
+      card.hidden = false;
+      fade = setTimeout(()=>{card.hidden=true;},rare?2500:1950);
+    }
+    function failed(c,e) {
+      if (line !== c) return;
+      if (e.why==="off") enabled=false;
+      stop(); A.say(errorText(e),3500);
+    }
+    function reel(c,ms) {
+      if (line!==c || c.settled) return;
+      c.settled=true;
+      const miss = ms<0 || ms>c.window;
+      pose(miss?"miss":"reel");
+      const start = now();
+      bag().rpc("fish_reel",{p_cast:c.cast,p_ms:ms}).then(result=>{
+        if (line!==c) return;
+        if (result.caught && result.fish) {
+          later(c,1000-(now()-start),()=>{
+            pose("catch"); reveal(result.fish);
+            later(c,850,()=>pose("unequip")); later(c,1250,stop);
+          });
+        } else {
+          if (!miss) pose("miss");
+          A.say(ms<0 || (ms<=c.window && result.why==="early") ? "Too soon. Wait for the bobber to dip." : "It got away. Cast again.");
+          later(c,600,()=>pose("unequip")); later(c,1000,stop);
+        }
+      }).catch(e=>failed(c,e));
+    }
+    async function cast(spot) {
+      if (A.world()?.act(A.me(),"equip")===false) return;
+      card.hidden = true; A.flag("fishing",true);
+      const c = line = {k:"equip",timers:[],settled:false,pressed:false};
+      A.send({t:"act",k:"equip"}); refresh();
+      later(c,450,()=>{if (c.k==="equip") pose("cast");});
+      later(c,1350,()=>{if (c.k==="cast") pose("wait");});
+      try {
+        const r = await bag().rpc("fish_cast",{p_spot:spot,p_req:request()});
+        if (line!==c) { discard(r.cast); return; }
+        c.cast=r.cast; c.window=Number(r.window_ms);
+        if (c.pressed) return reel(c,-1);
+        const due=now()+Number(r.bite_ms);
+        later(c,r.bite_ms,()=>{
+          if (c.settled) return;
+          if (document.hidden || now()>=due+c.window) return reel(c,99999);
+          c.shown=now();pose("bite");
+          later(c,c.window,()=>reel(c,99999));
+        });
+      } catch(e) { failed(c,e); }
+    }
+    function use() {
+      if ((!enabled && !line) || !A.free() || document.hidden) return false;
+      const c=line;
+      if (c) {
+        if (c.settled || c.pressed) return;
+        c.pressed=true;
+        if (c.cast!=null) reel(c,c.shown==null?-1:Math.round(now()-c.shown));
+        return;
+      }
+      const near=A.world()?.nearby();
+      if (near?.shop) openShop();
+      else if (near?.spot>=0) cast(near.spot);
+      else return false;
+    }
+
+    // One panel, four views. No changes to the displayed account until the server confirms.
+    function openShop() {
+      if (store) return;
+      let tab="Shop",state,busy=false;
+      const picked=new Set(), root=el("div","bf510-main"), summary=el("div","bf510-total");
+      const tabs=el("div","bf510-tabs"),note=el("div","bf510-note"),body=el("div","bf510-body");
+      note.setAttribute("role","status");
+      root.append(summary,tabs,note,body);
+      const win=A.win({title:"Bait & Tackle",node:root,cls:"bf510-shop",onClose:()=>{store=null;}});
+      if (!win) return;
+      store=win;
+      const active=()=>store===win;
+      for(const name of ["Shop","Sell","Orders","How to"]) tabs.append(button(name,()=>{
+        if (busy || !state) return;
+        tab=name;note.textContent="";draw();win.body.scrollTop=0;
+      }));
+      async function load(message="") {
+        busy=true; note.textContent="Opening tackle box…";
+        try {
+          const next=await bag().state();
+          if (!active()) return;
+          if (next.on?.fishing===false) {enabled=false;win.close();A.say("Fishing is closed right now.");return;}
+          state=next; busy=false; picked.clear(); note.textContent=message; draw();
+        } catch(e) {
+          if (!active()) return;
+          busy=false; state=null; note.textContent=message+" "+errorText(e);
+          body.replaceChildren(button("Refresh",()=>load(message)));
+        }
+      }
+      async function trade(name,args,receipt) {
+        if (busy || !active()) return;
+        busy=true; note.textContent="One moment…";
+        // Closing the focused purchase button leaves the controller outside
+        // the dialog. Keep the current tab focused through the fresh read.
+        Array.from(tabs.children).find(b=>b.textContent===tab)?.focus({preventScroll:true});
+        win.body.scrollTop=0;
+        body.querySelectorAll("button").forEach(b=>b.disabled=true);
+        try {
+          const result=await bag().rpc(name,args);
+          if (active()) await load(receipt(result));
+        } catch(e) {
+          if (active()) await load(errorText(e));
+        }
+      }
+      function row(key,title,detail,call) {
+        const r=el("div","bf510-row"),info=el("div","bf510-info");
+        info.append(el("b","",title),el("small","",detail));
+        if(key) r.append(picture(key)); r.append(info);
+        if(call) r.append(call);
+        body.append(r); return r;
+      }
+      function shop() {
+        if (!state.kit) {
+          row("rod","Starter set","Common rod + 30 bait",button("Get free",()=>trade("fish_kit",{},()=>"Rod and bait added. Walk to a fish mark to cast."),"t2-btn gold"));
+        }
+        const daily=state.daily;
+        if (state.kit && daily) {
+          const b=button(daily.ready?"Collect":"Collected",()=>trade("bait_daily",{p_req:request()},()=>"Daily bait added."));
+          b.disabled=!daily.ready;
+          row("bait","Daily bait",daily.qty+" free each day",b);
+        }
+        for (const item of state.shop || []) {
+          if (item.key==="bait-basic") {
+            const current=Number(state.items.find(i=>i.key===item.key)?.qty||0);
+            const max=Number(state.bait_max??250), unit=Number(item.pack);
+            const group=el("div","bf510-pack"),choices=el("div","bf510-choices");
+            const buy=button("Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:count,p_req:request()},()=>money(count*unit)+" bait added to your bag."),"t2-btn gold");
+            const head=row(item.key,item.name,"",buy),detail=head.querySelector("small");
+            const hint=el("small","bf510-limit");
+            choices.setAttribute("role","group"); choices.setAttribute("aria-label","Bait packs");
+            let count=1;
+            const sizes=[1,2,5,10];
+            const choose=n=>{
+              count=n;
+              const total=count*unit, cost=count*item.tickets;
+              detail.textContent=money(total)+" bait · "+money(cost)+" tickets";
+              hint.textContent=current+" / "+max+" bait held · "+unit+" per pack";
+              buy.disabled=!state.kit || current+total>max || cost>state.tickets;
+              if (current+total>max) hint.textContent="Not enough space · "+current+" / "+max+" bait held";
+              else if (cost>state.tickets) hint.textContent="You need "+money(cost-state.tickets)+" more tickets.";
+              else if (!state.kit) hint.textContent="Get your free starter set first.";
+              [...choices.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(sizes[i]===count)));
+            };
+            for (const size of sizes) {
+              const full=current+unit*size>max, cost=money(size*item.tickets)+" tickets";
+              const b=button(size+"×",()=>choose(size));
+              b.disabled=full || size*item.tickets>state.tickets;
+              b.title=size+(size===1?" pack":" packs")+" · "+cost+(full?" · Over bait limit":"");
+              b.setAttribute("aria-label",b.title);
+              b.append(el("small","",full?"Too full":cost));
+              choices.append(b);
+            }
+            group.append(head,hint,choices);body.append(group);choose(1);continue;
+          }
+          const owned=!!item.have;
+          const buy=button(owned?"Owned":"Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:1,p_req:request()},()=>item.name+" added to your bag."));
+          buy.disabled=owned || state.tickets<item.tickets;
+          row(item.key,item.name,money(item.tickets)+" tickets"+(item.key==="angler-hat"?" · Cosmetic":""),buy);
+        }
+      }
+      function sell() {
+        if(!state.fish.length) {body.append(el("p","","Your cooler is empty. Look for a fish mark by the railing."));return;}
+        const bar=el("div","bf510-sellbar"),buttons=new Map();
+        const all=button("Select all",()=>{state.fish.forEach(f=>picked.add(f.id));update();clear.focus();});
+        const clear=button("Clear selection",()=>{picked.clear();update();all.focus();});
+        const value=()=>state.fish.reduce((n,f)=>n+(picked.has(f.id)?Number(f.v):0),0);
+        const action=button("",()=>{
+          if (!picked.size || busy) return;
+          const ids=[...picked];
+          const submit=()=>trade("fish_sell",{p_ids:ids,p_req:request()},r=>"Sold "+r.sold+" for "+money(r.got)+" tickets.");
+          if (ids.length===1) return submit();
+          const cancel=button("Cancel",()=>{draw();body.querySelector(".bf510-sell").focus();});
+          const confirm=button("Confirm sale",submit,"t2-btn gold");
+          body.replaceChildren(el("b","","Sell "+ids.length+" fish for "+money(value())+" tickets?"),
+            el("p","","This removes the selected fish from your cooler. You can’t undo this sale."),cancel,confirm);
+          win.body.scrollTop=0;cancel.focus();
+        },"t2-btn gold bf510-sell");
+        bar.append(all,clear,action);body.append(bar);
+        function update() {
+          all.disabled=picked.size===state.fish.length;
+          clear.disabled=action.disabled=!picked.size;
+          action.textContent=picked.size?"Sell "+picked.size+" for "+money(value())+" tickets":"Select fish to sell";
+          buttons.forEach((b,id)=>{
+            const on=picked.has(id);
+            if (b.getAttribute("aria-pressed")===String(on))return;
+            b.textContent=on?"Remove":"Select";b.setAttribute("aria-pressed",String(on));
+          });
+        }
+        const species=new Map(state.species.map(f=>[f.k,f.name]));
+        for (const f of state.fish) {
+          const b=button("Select",()=>{
+            if (busy) return;
+            if(picked.has(f.id))picked.delete(f.id);else picked.add(f.id);
+            update();
+          });
+          buttons.set(f.id,b);
+          row(f.k,species.get(f.k)||f.k,f.w+" lb · "+f.l+" in · "+money(f.v)+" tickets",b);
+        }
+        update();
+      }
+      function orders() {
+        const o=state.orders;
+        const end=new Date(o.ends);
+        body.append(el("p","","Daily orders pay Tydraters."+(isNaN(+end)?"":" Resets "+end.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".")));
+        for(const order of [...o.list,{...o.bonus,slot:0}]) {
+          const b=button(order.claimed?"Paid":order.done?"Claim":"Pending",()=>trade("order_claim",{p_slot:order.slot,p_req:request()},r=>"Received "+money(r.paid)+" Tydraters."));
+          b.disabled=!order.done || order.claimed;
+          row(null,order.slot?order.text:"Complete all three", (order.slot?order.have+"/"+order.need+" · ":"Bonus · ")+money(order.pay)+" Tydraters",b);
+        }
+      }
+      function draw() {
+        summary.textContent=money(state.tickets)+" tickets  ·  "+state.fish.length+"/"+state.cooler_max+" fish  ·  "+(state.items.find(i=>i.key==="bait-basic")?.qty||0)+" bait";
+        for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.textContent===tab));
+        body.replaceChildren();
+        if(tab==="Shop")shop();
+        else if(tab==="Sell")sell();
+        else if(tab==="Orders")orders();
+        else {
+          row("rod","1. Pick up your starter set","Take the free rod and bait. You can collect more bait every day.");
+          row("bait","2. Cast from a fish mark","Press E, controller X or tap Cast at the railing. Each cast uses one bait. Moving cancels your cast.");
+          row("croaker","3. Wait for the dip","When the bobber goes under, press again to reel. Holding the button won’t work.");
+          row(null,"4. Bring back your catch","Sell fish for tickets here. Claim Tydraters in Orders and track new species in your bag.");
+        }
+      }
+      load();
+    }
+
+    function leave() {
+      visit++; stop(); clearInterval(poll); clearTimeout(fade);
+      store?.close(); hud?.remove(); card?.remove(); hud=card=null;
+    }
+    A.on("in",({first}={})=>{
+      leave();
+      const ticket=visit;
+      enabled=first?.fishing!==false;
+      hud=button("",e=>{if (!e.detail && !e.pointerType) use();},"bw-b bf510-use");
+      const action=el("span"),keys=el("small","","E / X");
+      hud.append(action,keys); hud.setAttribute("aria-live","polite");
+      // Act on touch-down rather than release. Holding Cast through a bite never reels.
+      hud.onpointerdown=e=>{if(e.button===0 && e.isPrimary!==false){e.preventDefault();use();}};
+      hud.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)use();}};
+      card=el("div","bf510-catch");card.setAttribute("role","status");card.hidden=true;
+      A.hud("use").append(hud); A.hud("mid").append(card);
+      refresh(); poll=setInterval(refresh,120);
+      if (first?.fishing==null && bag()) bag().state().then(s=>{
+        if (ticket===visit && s.on?.fishing===false) toggle(false);
+      }).catch(()=>{});
+    });
+    function toggle(value) {
+      visit++; enabled=value;
+      // A paid cast can still settle when new casting is paused.
+      if (!enabled) store?.close();
+      refresh();
+    }
+    A.on("out",leave);
+    A.on("cancel",()=>stop());
+    A.on("net",m=>{if(m.t==="sw" && typeof m.fishing==="boolean")toggle(m.fishing);});
+    A.key("KeyE",e=>{if (!e?.repeat && !e?.isComposing)return use();});
+    A.pad(2,()=>use());
+  }
+  if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
+})();
+
+// 5.10 | The room owns messages and moderation. Never display a local echo.
+const BWSocial = (function (A) {
+ const poses = {wave:["👋","Wave"],dance:["🕺","Silly dance"],laugh:["😂","Laugh"],clap:["👏","Clap"],cheer:["🙌","Cheer"],point:["👉","Point"],thumbs:["👍","Thumbs up"],sit:["🪑","Sit"]};
+ const reasons={off:"Chat is off right now.",new:"Read only for your first hour.",muted:"You’re muted in chat.",fast:"Give it a moment.",same:"You just sent that.",long:"Use up to 120 characters.",words:"Try different wording.",links:"No links or phone numbers."};
+ const node=(tag,cls,text)=>{const b=document.createElement(tag);b.className=cls||"";if(text)b.textContent=text;return b};
+ const button=(text,fn,cls="bw-b")=>{const b=node("button",cls,text);b.type="button";b.onclick=fn;return b};
+ const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+ const mine=id=>String(id)===String(A.me());
+ const people=()=>Array.from(A.people().values()).filter(p=>!mine(p.id));
+ let s=null,wheel=null;
+ function tool(label,d,run){
+  const b=button("",run);b.title=label;b.setAttribute("aria-label",label);b.innerHTML=svg(d);
+  A.hud("tools").append(b);return b
+ }
+ function act(k){
+  if(!s||A.flag("fishing"))return;
+  const w=A.world();if(!w||w.act(A.me(),k,0)===false)return A.say("Land first to emote.");
+  if(A.send({t:"act",k})===false){w.act(A.me(),null);A.say("Waiting for a connection.")}
+ }
+ function openWheel(e){
+  if(!s||e?.repeat)return;
+  if(A.flag("fishing"))return A.say("Finish fishing to emote.");
+  const box=node("div","bws-wheel"),start=performance.now();
+  function choose(k){wheel?.close();act(k)}
+  Object.entries(poses).forEach(([k,[pic,name]],i)=>{
+   const a=i*Math.PI/4,b=button(name,()=>choose(k),"bws-pose");
+   b.dataset.emote=k;b.setAttribute("aria-label",name);
+   const glyph=node("span","",pic);glyph.setAttribute("aria-hidden","true");b.prepend(glyph);
+   b.style.left=(50+37*Math.sin(a))+"%";b.style.top=(50-38*Math.cos(a))+"%";
+   b.onpointerenter=()=>b.focus({preventScroll:true});
+   box.append(b)
+  });
+  box.append(button("Stop",()=>choose(null),"bws-pose bws-stop"));
+  const win=A.win({title:"Emotes",node:box,closeKey:"KeyB",cls:"bws-radial",onClose:()=>{wheel=null}});
+  if(win){
+   wheel={close:win.close,start,box};
+   // The shell normally treats a second B as close. Holding B repeats the
+   // key before release on some desktops, so keep the wheel open for that.
+   win.el?.addEventListener("keydown",ev=>{
+    if(ev.code==="KeyB"&&ev.repeat){ev.preventDefault();ev.stopImmediatePropagation()}
+   },true);
+   box.firstChild.focus({preventScroll:true})
+  }
+ }
+ function release(){
+  const b=document.activeElement;
+  if(wheel&&performance.now()-wheel.start>350&&wheel.box.contains(b))b.click()
+ }
+ function remote(p){
+  if(!s||mine(p.id))return;
+  // A newly arrived avatar can still be loading when its action arrives.
+  const id=String(p.id),k=p.k??null,t0=performance.now(),visit=s;
+  const token={};s.actions.set(id,token);
+  function tryPlay(){
+   if(s!==visit||s.actions.get(id)!==token)return;
+   const age=(performance.now()-t0)/1000;
+   if(A.world()?.act(p.id,k,(Number(p.e)||0)+age)===false&&age<6)setTimeout(tryPlay,120);
+   else s.actions.delete(id)
+  }
+  tryPlay()
+ }
+ function arrive(p){if(p.a)remote({...p.a,id:p.id})}
+ A.on("come",arrive);A.on("go",id=>s?.actions.delete(String(id)));
+ A.on("cancel",({kind})=>{if(Object.hasOwn(poses,kind))A.send({t:"act",k:null})});
+ A.key("KeyB",openWheel,release);A.pad(12,()=>openWheel(),release);
+
+ function forget(id){
+  A.world()?.say(id,"");
+  for(const r of Array.from(s.log.children))if(r.dataset.player===String(id))r.remove();
+  badge()
+ }
+ function remember(){try{localStorage.setItem(s.key,JSON.stringify([...s.muted]))}catch{}}
+ function menu(title,opts,tip){
+  const box=node("div","bws-options");if(tip)box.append(node("p","",tip));
+  const win=A.win({title,node:box,cls:"bws-players"});if(!win)return;
+  for(const [label,run] of opts)box.append(button(label,()=>{win.close();run()}))
+ }
+ function player(id,name){
+  if(!s||mine(id))return;
+  const k=String(id),mute=s.muted.has(k),blocked=s.blocks.has(k),visit=s;
+  const opts=[];
+  if(!blocked)opts.push([mute?"Unmute for me":"Mute for me",()=>{
+   if(mute)s.muted.delete(k);else{s.muted.add(k);forget(id)}
+   remember();A.say(mute?"Unmuted.":"Muted on this device.")
+  }]);
+  opts.push(["Report",()=>menu("Report player",[["Rude or abusive","rude"],["Spam","spam"],["Other","other"]].map(([label,why])=>[label,()=>{
+   if(A.send({t:"rep",id,why})===false)A.say("Couldn’t send the report.")
+  }]),"Report "+name+" to Tydration?")]);
+  opts.push([blocked?"Unblock":"Block",()=>menu(blocked?"Unblock player":"Block player",[[blocked?"Unblock":"Block",async()=>{
+   const owner=A.me();
+   try{
+    const q=sb.from("blocks");
+    const {error}=blocked?await q.delete().eq("blocker",owner).eq("blocked",id):await q.insert({blocker:owner,blocked:id});
+    if(s!==visit)return;
+    if(error&&(blocked||error.code!=="23505"))throw error;
+    if(blocked)s.blocks.delete(k);else{s.blocks.add(k);forget(id)}
+    A.say(blocked?"Unblocked.":"Player blocked.")
+   }catch{if(s===visit)A.say("Couldn’t update your block list.")}
+  }],["Cancel",()=>player(id,name)]],blocked?"Allow messages and trades from "+name+"?":"Hide "+name+"’s chat and block their messages and trades across the site?")]);
+  menu(name,opts)
+ }
+ function players(){
+  const list=people();
+  menu("Players",list.map(p=>[p.n+(s.blocks.has(String(p.id))?" · Blocked":s.muted.has(String(p.id))?" · Muted":""),()=>player(p.id,p.n)]),
+   list.length?"Select a player to mute, block or report.":"Nobody else is here yet.")
+ }
+ function badge(){
+  const n=s.log.querySelectorAll("[data-new]").length;
+  s.badge.textContent=n?String(n):"";s.badge.hidden=!n;
+  s.chat.setAttribute("aria-label","Lobby chat"+(n?", "+n+" unread":""))
+ }
+ function bottom(){
+  const log=s.log;log.scrollTop=log.scrollHeight;
+  log.querySelectorAll("[data-new]").forEach(b=>delete b.dataset.new);badge()
+ }
+ function toggle(open,focus){
+  if(!s)return;
+  s.panel.hidden=!open;s.chat.setAttribute("aria-expanded",String(open));
+  if(!open){s.input.blur();s.chat.blur();return}
+  bottom();if(focus&&!s.input.disabled)s.input.focus({preventScroll:true})
+ }
+ function line(m,live){
+  if(!s||s.off||!m||typeof m.x!=="string")return;
+  if(!s.ready){s.queue.push([m,live]);if(s.queue.length>60)s.queue.shift();return}
+  const id=String(m.id),log=s.log,self=mine(id);
+  if(s.blocks.has(id)||s.muted.has(id))return;
+  const key=m.m!=null?String(m.m):null;
+  if(key&&Array.from(log.children).some(r=>r.dataset.msg===key))return;
+  const name=String(m.n||"Player").slice(0,36),x=Array.from(m.x).slice(0,120).join("");
+  const pin=!s.panel.hidden&&(self||log.scrollHeight-log.clientHeight-log.scrollTop<24);
+  const row=self?node("div","bws-line mine"):button("",()=>player(m.id,name),"bws-line");
+  row.dataset.player=id;if(key)row.dataset.msg=key;
+  row.append(node("bdi","",self?"You":name),node("bdi","",x));
+  if(live&&!pin&&!self)row.dataset.new="1";
+  log.append(row);while(log.children.length>60)log.firstChild.remove();
+  if(pin)bottom();else badge();
+  if(live&&A.get("chatBubbles")!==false)A.world()?.say(m.id,x)
+ }
+ function access(why,until){
+  s.off=why==="off";s.input.disabled=s.send.disabled=!!why;
+  s.note.textContent=why?(reasons[why]||"Connecting to chat…"):"";
+  if(why==="muted" && until && Number.isFinite(Date.parse(until))){
+   const end=new Date(until);
+   s.note.textContent=end-Date.now()>3e10?"You’re muted in chat.":"Muted until "+end.toLocaleString()+"."
+  }
+  s.form.hidden=!!why;
+  if(why){s.input.blur();A.hold("chat",false)}
+  if(s.off){s.log.replaceChildren();s.queue=[];badge();silence()}
+ }
+ function silence(){for(const id of [A.me(),...people().map(p=>p.id)])A.world()?.say(id,"")}
+ async function check(){
+  if(!s||!s.ready)return;
+  const visit=s,seq=++s.seq;clearTimeout(s.timer);
+  try{
+   const info=await BWBag.rpc("chat_me",{});
+   if(s!==visit||s.seq!==seq)return;
+   access(!info.on?"off":info.may?null:info.why||"muted",info.until);
+   if(!info.may&&info.on)s.timer=setTimeout(check,60000)
+  }catch{if(s===visit&&s.seq===seq)s.timer=setTimeout(check,15000)}
+ }
+ A.on("net",m=>{
+  if(!s)return;
+  switch(m.t){
+   case "act":remote(m);break;
+   case "say":line(m,true);break;
+   case "rep":A.say(m.ok?"Report sent. Thank you.":"Couldn’t send the report.");break;
+   case "hush":s.queue=s.queue.filter(([x])=>String(x.id)!==String(m.id));forget(m.id);if(mine(m.id)){access("muted");check()}break;
+   case "sw":if(typeof m.chat==="boolean"){++s.seq;clearTimeout(s.timer);if(!m.chat)access("off");else{s.off=false;check()}}break;
+   case "nosay":A.say(reasons[m.why]||"Message not sent.");if(["off","new","muted"].includes(m.why)){access(m.why,m.until);if(m.why!=="off")check()}break;
+  }
+ });
+ A.option("Social","chatBubbles","Chat bubbles",true,"See messages above nearby players.");
+ A.on("set",()=>{if(s&&A.get("chatBubbles")===false)silence()});
+ function close(){
+  if(!s)return;
+  clearTimeout(s.timer);clearTimeout(s.retry);s.input.blur();A.hold("chat",false);
+  s.panel.remove();s.chat.remove();s.emote.remove();s=null;wheel?.close()
+ }
+ A.on("out",close);
+ A.on("in",async({first})=>{
+  close();
+  const panel=node("section","bws-chat"),head=node("div","bws-head"),log=node("div","bws-log"),form=node("form","bws-compose"),input=node("input"),note=node("div","bws-note");
+  const emote=tool("Emotes","M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 9v1m8-1v1M7.5 14Q12 20 16.5 14",openWheel);
+  const chat=tool("Lobby chat","M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-2-3V7a3 3 0 0 1 4-3ZM7 9h10M7 13h6",()=>toggle(panel.hidden,false));
+  const unread=node("span","bws-unread");unread.hidden=true;chat.append(unread);
+  const min=button("−",()=>toggle(false));min.setAttribute("aria-label","Minimize chat");
+  head.append(node("strong","","Lobby"),button("Players",players),min);
+  log.setAttribute("role","log");log.setAttribute("aria-label","Lobby messages");
+  log.onscroll=()=>{if(!panel.hidden&&log.scrollHeight-log.scrollTop<=log.clientHeight+5)bottom()};
+  input.type="text";input.maxLength=120;input.placeholder="Say something…";input.setAttribute("aria-label","Lobby message");input.enterKeyHint="send";input.autocomplete="off";
+  const send=button("Send");send.type="submit";form.append(input,send);
+  panel.append(head,log,note,form);panel.hidden=true;A.hud("left").append(panel);
+  const key="bw_mutes_"+A.me(),muted=new Set();
+  try{JSON.parse(localStorage.getItem(key)||"[]").forEach(id=>muted.add(String(id)))}catch{}
+  const visit=s={emote,chat,panel,form,log,input,send,note,badge:unread,key,muted,blocks:new Set(),actions:new Map(),seq:0,queue:[],ready:false};
+  access(first?.chat===false?"off":"loading");chat.setAttribute("aria-expanded","false");
+  input.onfocus=()=>A.hold("chat",true);input.onblur=()=>A.hold("chat",false);
+  input.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();input.blur()}};
+  form.onsubmit=e=>{
+   e.preventDefault();const x=input.value.trim();
+   if(!x||input.disabled)return;
+   if(A.send({t:"say",x})===false)return A.say("Waiting for a connection.");
+   input.value="";input.blur();send.blur()
+  };
+  (first?.people||people()).forEach(arrive);
+  const history=Array.isArray(first?.log)?first.log:Array.isArray(first?.chat)?first.chat:[];
+  if(!s.off)history.slice(-30).forEach(m=>line(m,false));
+  async function blocks(){
+   try{
+    if(typeof sb!=="undefined"&&sb?.from){
+     const {data,error}=await sb.from("blocks").select("blocked").eq("blocker",A.me());
+     if(s!==visit)return;
+     if(error)throw error;
+     for(const r of data||[])s.blocks.add(String(r.blocked))
+    }
+    s.ready=true;for(const item of s.queue.splice(0))line(...item);
+    if(!s.off)check()
+   }catch{if(s===visit){note.textContent="Checking your block list…";s.retry=setTimeout(blocks,12000)}}
+  }
+  blocks()
+ });
+ A.key("Enter",e=>{if(!e?.repeat)toggle(true,true)});
+ A.pad(13,()=>{if(s)toggle(s.panel.hidden,false)});
+ return {open:()=>toggle(true,true),wheel:openWheel,players};
+})(BWK.api);
+
+/* ================= OWNER PANEL: THE BOARDWALK (5.10.0) =================
+   The two off switches, chat reports, mutes, what the daily orders paid, and tickets or gear for one player. The server checks the owner on every request;
+   the reports come from the room server, with the messages as they were really sent. */
+async function ownBoardwalk() {
+  const box = $("ownbody"), my = ++OWN_LQ, ok = () => my === OWN_LQ && box.isConnected && OWN.tab === "boardwalk";
+  box.innerHTML = '<section class="t2-panel"><h2 class="t2-h2">Open or closed</h2><div id="obsw"><p class="pe2-empty">Loading\u2026</p></div></section><section class="t2-panel"><h2 class="t2-h2">Chat reports</h2><div id="obrep"><p class="pe2-empty">Loading\u2026</p></div></section>' +
+    '<section class="t2-panel"><h2 class="t2-h2">Muted players</h2><div id="obmut"></div></section><section class="t2-panel"><h2 class="t2-h2">One player</h2><form class="pe2-find" id="obf" role="search" autocomplete="off"><div class="pe2-s">' + T2.ic("Search", 18) + '<input class="t2-in" id="obq" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player"></div><button class="t2-btn" type="submit">Find</button></form><div id="obp" aria-live="polite"></div></section>' +
+    '<section class="t2-panel"><h2 class="t2-h2">Paid out, last 14 days</h2><div id="obday"></div></section>';
+  $("obf").onsubmit = e => { e.preventDefault(); find($("obq").value.trim()); };
+  const call = async (f, a) => { const { data, error } = await sb.rpc(f, a || {}).then(r => r, e => ({ error: e })); return error || !data || !data.ok ? { bad: /find the function|does not exist|PGRST202/i.test(error && error.message || "") ? "The 5.10.0 database step isn\u2019t installed yet." : ownErr(error, data) } : data; };
+  const long = t => new Date(t) - Date.now() > 3e10 ? "for good" : "until " + ownWhen(t), btn = (d, t, c) => '<button type="button" class="t2-btn' + (c ? " " + c : "") + '" ' + d + ">" + t + "</button>";
+  const mute = async (id, name, min, why) => { const r = await call("owner_chat_mute", { p_user: id, p_minutes: min, p_reason: why || null }); if (r.bad) { toast(r.bad, true); return false; } toast(min ? name + " can\u2019t write in the chat " + long(r.until) : name + " can write again"); if (typeof BWK !== "undefined") BWK.api.send({ t: "recheck", id }); week(); if ($("obp") && $("obp").dataset.id === id) player(id, name); return true; };
+
+  async function week() {
+    const r = await call("owner_bw_week"); if (!ok()) return; if (r.bad) { $("obsw").innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; $("obday").innerHTML = $("obmut").innerHTML = ""; return; }
+    const row = (k, t, s) => { const on = !!r.switches[k]; return '<div class="ob-row"><div><b>' + t + "</b><small>" + s + '</small></div><button type="button" role="switch" aria-checked="' + on + '" aria-label="' + t + '" class="ob-sw" data-s="' + k + '"><i></i><span>' + (on ? "Open" : "Closed") + "</span></button></div>"; };
+    $("obsw").innerHTML = row("fishing", "Fishing", "Casting, the shop, selling and orders. Nobody loses anything while it is closed.") + row("chat", "Chat", "Typing on the Boardwalk. Walking and emotes always work.") + '<p class="ob-note">A change reaches everybody within a minute.</p>';
+    $("obsw").querySelectorAll("[data-s]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_bw_switch", { p_what: b.dataset.s, p_on: b.getAttribute("aria-checked") !== "true" }); if (x.bad) toast(x.bad, true); else if (typeof BWK !== "undefined") BWK.api.send({ t: "switch" }); if (ok()) week(); });
+    $("obmut").innerHTML = r.muted.length ? r.muted.map(m => '<div class="ob-row"><div><b>' + esc(m.name) + "</b><small>" + long(m.until) + (m.reason ? " \u00b7 " + esc(m.reason) : "") + "</small></div>" + btn('data-u="' + m.id + '" data-n="' + esc(m.name) + '"', "Unmute") + "</div>").join("") : '<p class="pe2-empty">Nobody is muted.</p>';
+    $("obmut").querySelectorAll("[data-u]").forEach(b => b.onclick = () => mute(b.dataset.u, b.dataset.n, 0));
+    $("obday").innerHTML = r.days.length ? '<div class="ob-tw"><table class="ob-t"><thead><tr><th>Day</th><th>Players</th><th>Tydraters</th><th>Tickets earned</th><th>Tickets spent</th><th>Hats</th></tr></thead><tbody>' + r.days.map(d => "<tr><td>" + new Date(d.day + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) + "</td>" + [d.players, d.tydraters, d.tickets_in, d.tickets_out, d.hats].map(n => "<td>" + fmt(+n || 0) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>" : '<p class="pe2-empty">Nothing yet.</p>';
+  }
+
+  async function reports(all) {
+    const el = $("obrep"); let r = null; try { const { data } = await sb.auth.getSession(), t = data && data.session && data.session.access_token, x = await fetch(BWK.api.url(false, "/reports"), { headers: { Authorization: "Bearer " + t }, cache: "no-store" }); r = await x.json(); } catch (e) {}
+    if (!ok()) return; if (!r || !r.ok) { el.innerHTML = '<p class="pe2-empty">The reports can\u2019t be loaded right now.</p>'; return; }
+    const L = (r.list || []).filter(x => all || !x.done), W = { rude: "Rude or mean", spam: "Spam", other: "Something else" };
+    el.innerHTML = L.length ? L.map((x, i) => '<article class="ob-rep" data-i="' + i + '"><header><div><b>' + esc(x.name) + "</b><small>" + (W[x.why] || esc(x.why)) + " \u00b7 reported by " + esc(x.by) + " \u00b7 " + ownWhen(x.at) + (x.done ? " \u00b7 done" : "") + '</small></div></header><ol>' + (x.lines || []).map(l => "<li" + (l.id === x.id ? ' class="it"' : "") + "><b>" + esc(l.n) + "</b> " + esc(l.x) + "</li>").join("") + '</ol><div class="ob-b">' + btn('data-m="60"', "Mute 1 hour") + btn('data-m="1440"', "Mute 1 day") + btn('data-m="5256000"', "Mute for good") + (x.done ? "" : btn("data-d", "Done", "gold")) + "</div></article>").join("") : '<p class="pe2-empty">No open reports.</p>';
+    if (!all && (r.list || []).some(x => x.done)) { el.insertAdjacentHTML("beforeend", btn('id="obold"', "Show handled ones")); $("obold").onclick = () => reports(true); }
+    const done = async x => { try { const { data } = await sb.auth.getSession(); const res = await fetch(BWK.api.url(false, "/reports/done"), { method: "POST", headers: { Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ n: x.n }) }); if (!res.ok || !(await res.json()).ok) throw Error("Report pending"); } catch (e) { toast("That didn\u2019t work. Try again.", true); } if (ok()) reports(all); };
+    el.querySelectorAll(".ob-rep").forEach(a => { const x = L[+a.dataset.i]; a.querySelectorAll("[data-m]").forEach(b => b.onclick = async () => { b.disabled = true; try { if (await mute(x.id, x.name, +b.dataset.m, W[x.why]) && !x.done) await done(x); } finally { b.disabled = false; } }); const d = a.querySelector("[data-d]"); if (d) d.onclick = () => { d.disabled = true; done(x); }; });
+  }
+
+  async function find(q) {
+    if (!q) return; const p = $("obp"); p.innerHTML = '<p class="pe2-empty">Looking\u2026</p>'; const r = await call("owner_find", { p_q: q }); if (!ok()) return; if (r.bad) { p.innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; return; }
+    const L = r.players || [], one = L.filter(x => x.username.toLowerCase() === q.toLowerCase()); if (one.length === 1 || L.length === 1) return player((one[0] || L[0]).id, (one[0] || L[0]).username); if (!L.length) { p.innerHTML = '<p class="pe2-empty">Nobody found.</p>'; return; }
+    p.innerHTML = '<div class="pe2-res">' + L.map((x, i) => '<button type="button" class="pe2-pick" data-i="' + i + '">' + ownWho(x.username, "ID " + esc(x.id.slice(0, 8))) + "</button>").join("") + "</div>"; p.querySelectorAll("[data-i]").forEach(b => b.onclick = () => player(L[+b.dataset.i].id, L[+b.dataset.i].username));
+  }
+  async function player(id, name) {
+    const p = $("obp"), r = await call("owner_bw_player", { p_user: id }); if (!ok()) return; if (r.bad) { p.innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; return; } p.dataset.id = id; const q = k => { const i = r.items.find(x => x.key === k); return i ? i.qty : 0; };
+    p.innerHTML = ownWho(name, r.muted_until ? "Muted " + long(r.muted_until) : "Can write in the chat") + '<dl class="ob-n">' + [["Tickets", r.tickets], ["Bait", q("bait-basic")], ["Fish in the cooler", r.cooler], ["Fish caught", r.caught], ["Kinds of fish", r.species + " of 14"], ["Rod", q("rod-common") ? "Yes" : "No"], ["Fishing hat", q("angler-hat") ? "Yes" : "No"]].map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + (typeof b === "number" ? fmt(b) : b) + "</dd></div>").join("") + "</dl>" +
+      '<form id="obg" class="ob-g" novalidate><label class="pe2-f">What<select class="t2-in" id="obk"><option value="tickets">Tickets</option><option value="bait-basic">Bait</option><option value="rod-common">Rod</option><option value="angler-hat">Fishing hat</option></select></label><label class="pe2-f">Amount<input class="t2-in" id="oba" type="number" inputmode="numeric" step="1" placeholder="Minus takes away"></label><label class="pe2-f wide">Reason for the log<input class="t2-in" id="obw" type="text" maxlength="300"></label><button type="submit" class="t2-btn gold wide">Save</button></form>' +
+      '<div class="ob-b">' + (r.muted_until ? btn('data-m="0"', "Unmute") : btn('data-m="60"', "Mute 1 hour") + btn('data-m="1440"', "Mute 1 day") + btn('data-m="5256000"', "Mute for good")) + "</div>" +
+      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : "tickets"), esc(l.why) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
+    p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { b.disabled = true; mute(id, name, +b.dataset.m).finally(() => { b.disabled = false; }); });
+    let tok = ownTok(); $("obg").onsubmit = async e => { e.preventDefault(); const b = $("obg").querySelector("button"), n = Math.trunc(+$("oba").value || 0); if (!n) return toast("Type an amount", true); b.disabled = true; const x = await call("owner_bw_give", { p_token: tok, p_user: id, p_key: $("obk").value, p_qty: n, p_reason: $("obw").value }); b.disabled = false; if (x.bad) return toast(x.bad, true); tok = ownTok(); toast("Saved for " + name); player(id, name); };
+  }
+  week(); reports();
+}
 
 /* ================= NEWS FOR RETURNING VISITORS (5.9.1) =================
    One short announcement as soon as the page is quiet, signed in or not. Once per browser: after it was closed it never comes back. New visitors don't get it.

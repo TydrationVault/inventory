@@ -55,5 +55,26 @@ export function soundscape(signal,settings,ctx){
   if(dead)return;dead=true;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
   setTimeout(()=>{for(const s of playing)s.stop();master.disconnect();if(!ctx)ac.close().catch(()=>{})},90)
  }
- return {tick,step,destroy}
+ // Short nonmusical water and line cues on the same effects bus as footsteps.
+ function cue(kind){
+  if(dead||settings.muted||document.hidden||ac.state!=='running')return;
+  if(!['cast','bite','reel','catch','miss','land','accent'].includes(kind))return;
+  if(!clips[kind]){
+   const splash=!['cast','reel'].includes(kind),reel=kind==='reel';
+   const rate=ac.sampleRate,n=Math.floor(rate*(reel?.92:splash?.34:.36));
+   const buf=ac.createBuffer(1,n,rate),data=buf.getChannelData(0);
+   let smooth=0,phase=0;
+   for(let i=0;i<n;i++){
+    const t=i/n,noise=Math.random()*2-1;
+    smooth+=(noise-smooth)*(splash?.24:.12);
+    phase+=2*Math.PI*(240+620*(t*4%1))/rate;
+    const env=Math.min(1,t*65)*(1-t);
+    data[i]=splash?env*(.49*smooth+.13*Math.sin(phase)*Math.exp(-7*(t*4%1))):
+     reel?env*(noise-smooth)*.32*Math.exp(-9*(t*15%1)):.49*smooth*Math.sin(t*Math.PI)
+   }
+   clips[kind]=buf
+  }
+  play(kind,feet,0,clips[kind].duration,.005,.025,kind==='catch'?.78:kind==='miss'?1.3:kind==='accent'?1.7:kind==='land'?1.14:1,kind==='miss'||kind==='land'||kind==='accent'?.42:1)
+ }
+ return {tick,step,cue,destroy}
 }

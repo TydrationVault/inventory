@@ -1,5 +1,6 @@
-import * as T from './three.js?v=26d801c1';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=26d801c1';
+import {actions} from './poses.js?v=7e29b55e';
+import * as T from './three.js?v=7e29b55e';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=7e29b55e';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -129,6 +130,18 @@ const vs=`
  varying vec2 tex;
  varying vec3 N;
  uniform float bias;
+ #ifdef HANDS
+ // Both starter bodies share the same bind mesh. The rig supplies one
+ // knuckle bone per hand. Bend distal joints in bind space before skinning.
+ uniform vec4 fingers;
+ void curl(inout vec3 point,inout vec3 normal0,float pivot,float radians0){
+   float c=cos(radians0),s=sin(radians0);
+   mat2 bend=mat2(c,s,-s,c);
+   vec2 origin=vec2(.30*sign(point.x),pivot);
+   point.xy=origin+bend*(point.xy-origin);
+   normal0.xy=bend*normal0.xy;
+ }
+ #endif
  #ifdef FLEX
  attribute vec4 ids,weights;
  uniform vec4 bones[84];
@@ -142,9 +155,26 @@ const vs=`
  #ifdef FLEX
  m=skin(ids.x)*weights.x+skin(ids.y)*weights.y+skin(ids.z)*weights.z+skin(ids.w)*weights.w;
  #endif
- N=mat3(modelMatrix*m)*normal;
+ vec3 local=position,n=normal;
+ #ifdef HANDS
+ float grip=position.x<0.?fingers.x:fingers.y;
+ if(grip>0. && abs(position.x)>.24 && abs(position.x)<.34 && position.y>.77 && position.y<.92){
+   if(position.y<.874){
+     bool indexFinger=position.z+.25*position.y>.305;
+     float bend=-sign(position.x)*grip;
+     if(indexFinger&&position.x<0.)bend*=1.-fingers.z;
+     if(position.y<.826)curl(local,n,.826,.88*bend);
+     if(position.y<.846)curl(local,n,.846,1.31*bend);
+     if(fingers.z>0.)curl(local,n,.873,1.34*bend);
+   }else if(position.x<0.&&fingers.w>0.){
+     float thumb=smoothstep(.104,.135,position.z)*fingers.w;
+     local.zy+=vec2(.046,.033)*thumb;
+   }
+ }
+ #endif
+ N=mat3(modelMatrix*m)*n;
  tex=uv;
- gl_Position=projectionMatrix*modelViewMatrix*m*vec4(position,1.);
+ gl_Position=projectionMatrix*modelViewMatrix*m*vec4(local,1.);
  gl_Position.z-=bias/gl_Position.w;
  }`;
 const fs=`
@@ -164,7 +194,7 @@ export function dispose(root){
  root.removeFromParent();
 }
 export async function person(avatar,signal){
- const v={name:'idle',life:0,t:0},group=new T.Group(),pieces=[];
+ const v={name:'idle',life:0,t:0,fingers:new Float32Array(4)},group=new T.Group(),pieces=[];
  await dress(v,avatar||{},9,signal);signal?.throwIfAborted();const cfg=v.cfg,r=rig(v.body);
  if(!cfg.parts.find(x=>x.slot==='top')||!cfg.parts.find(x=>x.slot==='bottom'))throw Error('Outfit unavailable');
  const scale=1.83*cfg.h/(r.hi-r.lo);group.scale.setScalar(scale);
@@ -179,9 +209,10 @@ export async function person(avatar,signal){
   g.setIndex(new T.BufferAttribute(indices,1));
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
   tex.flipY=false;tex.needsUpdate=true;
-  const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,defines:A.skin?{FLEX:1}:{},side:e.twoSided?T.DoubleSide:T.FrontSide,uniforms:{
+  const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,defines:slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{},side:e.twoSided?T.DoubleSide:T.FrontSide,uniforms:{
     map:{value:tex},bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:.23*(LAYER[slot]||0)}
   }});
+  if(slot==='body')mat.uniforms.fingers={value:v.fingers};
   const mesh=new T.Mesh(g,mat); mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;
   group.add(mesh);pieces.push({mesh,x})
  }
@@ -189,6 +220,7 @@ export async function person(avatar,signal){
  for(const x of cfg.parts)if(!cfg.hide.includes(x.slot))part(x,cfg.hide);
  const blink=pieces.some(p=>p.x.slot==='face/closed');
  const capeTilt=group.matrix.clone();
+ const gestures=actions(v,r,group);
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
  function update(dt,distance,speed=dt>0?distance/dt:0,air){
   v.life+=dt;v.t=v.life;pose(v);
@@ -209,6 +241,7 @@ export async function person(avatar,signal){
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
   stride(v,phase,weight*(1-lift),run,span,pace);
   jumpPose(v,air,lift,lead);
+  gestures.apply(dt,moving||wasFlying);
   for(const s of ['Left','Right']){const j=r.i[s+'UpLeg']*3;v.KB[j]*=.87;v.KB[j+2]*=.85}
   const shut=blink&&v.life%4.2>4.06;
   for(const {mesh,x} of pieces){
@@ -238,5 +271,5 @@ export async function person(avatar,signal){
    clearance=Math.max(clearance,group.position.y+scale*top+.06)
   }
  }
- return {group,update,height,clearance};
+ return {group,update,height,clearance,act:gestures.act,grip:gestures.grip};
 }

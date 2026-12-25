@@ -11969,5 +11969,6 @@
     "color2": "skin",
     "tint": "topColor",
     "accent": "skin"
-  }
+  },
+  "premium/angler-hat": {"file": "premium/angler-hat.glb", "triangles": 1716, "bytes": 176396, "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "slot": "hat", "hides": ["hair-top"], "shine": 0.18}
 }

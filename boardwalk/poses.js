@@ -1,0 +1,171 @@
+// Body-local +Z faces the water. IK targets are in the unit-height rig,
+// scaled into world space by person(). Keep the reel offset in metres.
+import {at,turn} from './wardrobe.js?v=7e29b55e';
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
+const sin=Math.sin,cos=Math.cos;
+const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
+const norm=a=>Math.hypot(...a);
+const mul=(a,t)=>a.map(x=>x*t);
+const unit=a=>mul(a,1/(norm(a)||1));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+const plus=(a,b)=>a.map((x,i)=>x+b[i]);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const angler=new Set(['equip','cast','wait','bite','reel','catch','miss','unequip']);
+const socials=new Set(['wave','dance','laugh','clap','cheer','point','thumbs','sit']);
+
+export function actions(v,r,group){
+ const W=v.W, pos=n=>at(W,r.i[n]);
+ let kind=null,time=0,strength=0,active=false;
+ function act(name,seconds){
+  active=angler.has(name)||socials.has(name);
+  if(!active)return;
+  if(name!==kind&&!(angler.has(kind)&&angler.has(name)))strength=0;
+  kind=name;time=Number.isFinite(seconds)?Math.max(0,seconds):0
+ }
+ function palm(side){
+  const n=side+'Hand',i=r.i[n]*16;
+  const offset=side==='Right'?.024:-.024;
+  return plus(plus(pos(n),mul(sub(pos(n+'Middle4'),pos(n)),.68)),mul([W[i],W[i+1],W[i+2]],offset))
+ }
+ function grip(out){
+  const p=palm('Right');
+  return group.localToWorld(out.set(...p))
+ }
+ function apply(dt,moving){
+  v.fingers.fill(0);
+  if(!kind)return;
+  if(moving)active=false;
+  const seated=kind==='sit';
+  const fishing=angler.has(kind);
+  if(active)strength=seated?smooth(time/.73):fishing&&kind!=='equip'?1:smooth(time/(kind==='equip'?.38:.26));
+  else strength=Math.max(0,strength-dt/(seated?.42:.22));
+  if(!active&&!strength){kind=null;return}
+  let k=active?strength:smooth(strength);
+  if(kind==='unequip')k*=1-smooth(time/.4);
+  const t=time;
+  function rot(n,axis,angle){
+   const i=r.i[n];if(i>=0)turn(W,r.kids[i],pos(n),axis,angle*k)
+  }
+  // Shortest arc, including during the transition to a raised arm.
+  function direct(from,to,direction){
+   const a=unit(sub(pos(to),pos(from))),b=unit(direction);
+   const c=cross(a,b),l=norm(c);
+   if(l>1e-6)rot(from,mul(c,1/l),Math.atan2(l,dot(a,b)))
+  }
+  // Two-link chain. The pole biases the bend toward a flared elbow or
+  // raised knee, without stretching either bone at maximum reach.
+  function reach(base,joint,end,target,pole){
+   const a=pos(base),b=pos(joint),c=pos(end);
+   const u=norm(sub(a,b)),w=norm(sub(b,c)),delta=sub(target,a);
+   const d=Math.max(Math.abs(u-w)+.001,Math.min(u+w-.001,norm(delta)));
+   const dir=unit(delta),normal=unit(sub(pole,mul(dir,dot(dir,pole))));
+   const along=(u*u-w*w+d*d)/(2*d);
+   const bend=plus(mul(dir,along),mul(normal,Math.sqrt(Math.max(0,u*u-along*along))));
+   direct(base,joint,bend);
+   direct(joint,end,sub(mul(dir,d),bend))
+  }
+  function arm(s,target,hand,curl=0){
+   const g=s==='Right'?-1:1,n=s+'Hand';
+   reach(s+'Arm',s+'ForeArm',n,target,[.62*g,-1,-.55]);
+   direct(n,n+'Middle4',hand);
+   // Keep the thumb up on a closed hand and the palm outward in a wave.
+   if(kind==='thumbs'||kind==='point'||kind==='wave'||fishing||kind==='clap'){
+    const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
+    const thumb=[W[i+8],W[i+9],W[i+10]];
+    const target=kind==='wave'?X:Y;
+    const a=cross(axis,thumb),b=cross(axis,target);
+    const angle=Math.atan2(dot(axis,cross(a,b)),dot(a,b));
+    rot(n,axis,angle)
+   }
+   if(curl){
+    v.fingers[g===-1?0:1]=Math.min(1,curl*.57)*k;
+    const i=r.i[n]*16;
+    if(kind!=='point')rot(n+'Middle4',unit([W[i+8],W[i+9],W[i+10]]),-g*curl*.79)
+   }
+  }
+  function body(lean,yaw,tilt,nod=0){
+   rot('Spine',X,lean);rot('Spine1',Y,yaw);rot('Spine2',Z,tilt);
+   rot('Neck',X,nod-lean*.55);rot('Neck',Y,-yaw*.55)
+  }
+  function crouch(drop,shift=0,slide=0){
+   // Drop and slide already include the blend. Solve the planted feet
+   // fully here so they stay above the floor midway through sitting.
+   const weight=k;k=1;
+   for(let i=0;i<v.body.n;i++){W[16*i+12]+=shift;W[16*i+13]-=drop}
+   for(const [s,g] of both){
+    const ankle=s+'Foot',p=pos(ankle);
+    const step=slide*(g===1?.95:.78);
+    const f=[p[0]-shift+slide*.12*g,p[1]+drop+.046*slide,p[2]+step];
+    reach(s+'UpLeg',s+'Leg',ankle,f,[g*.13,seated?slide:0,1-slide]);
+    direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
+   }
+   k=weight
+  }
+  if(fishing){
+   const wind=kind==='cast'?smooth(t/.25)*(1-smooth((t-.25)/.19)):0;
+   const flick=kind==='cast'?smooth((t-.25)/.19)*(1-smooth((t-.44)/.44)):0;
+   const reel=kind==='reel',angle=reel?10*t:0;
+   const pull=reel?smooth(t/1):kind==='catch'?1+.33*smooth(t/.17):0;
+   const miss=kind==='miss'?sin(Math.PI*Math.min(t/.6,1)):0;
+   const tug=kind==='bite'?sin(t*19)*.014:0;
+   body(.066+.13*flick-.14*wind-.1*pull+.13*miss,.15-.37*wind+.09*flick,.035,.095-.17*wind-.1*pull+.23*miss);
+   const y=1.225+.3*wind+.11*pull-.082*miss+tug+.005*sin(t*2.3);
+   arm('Right',[-.103-.16*wind,y,.283-.107*wind+.119*flick-.019*pull],[0,.05+.8*wind+.24*pull,1],1.54);
+   const p=palm('Right'),m=1/group.scale.x;
+   const offset=[.12*m+.044,(-.108+.04*cos(angle))*m,(.08+.04*sin(angle))*m-.047];
+   arm('Left',plus(p,offset),[-.41,0,1],1.32);
+   return
+  }
+  switch(kind){
+   case 'wave':{
+    const wave=sin(10*t);
+    body(.02,-.1,.056,-.045);
+    arm('Right',[-.423+.093*wave,1.57-.03*wave*wave,.25],[.57*sin(10*t-.42),1,.07]);
+    break
+   }
+   case 'dance':{
+    const a=t*6.2,s=sin(a);
+    crouch((.041+.035*cos(a*2))*k,.087*s*k);
+    body(.1+.084*cos(2*a),.35*cos(a),-.21*s,.07*sin(a*2));
+    for(const [n,g] of both)arm(n,[g*.51-.079*s,1.32+g*.268*s,.21+.099*g*cos(a)],[g*.55,g*s,.83],.46);
+    break
+   }
+   case 'clap':{
+    const spread=Math.pow(.5+.5*cos(t*15),1.65);
+    body(.041-.037*spread,0,0,-.05);
+    for(const [n,g] of both)arm(n,[g*(.043+.248*spread),1.266+.037*spread,.338],[-g*.078,.76,.75]);
+    break
+   }
+   case 'cheer':{
+    const pulse=.5+.5*sin(9*t);
+    crouch(.058*k*(1-pulse));body(-.053,0,.044*sin(4.5*t),-.17);
+    for(const [n,g] of both)arm(n,[g*(.37+.065*pulse),1.713+.129*pulse,.093],[.1*g,1,.29],1.35);
+    break
+   }
+   case 'laugh':{
+    const pulse=sin(t*17)*.5+.5;
+    body(.18+.094*pulse,.12,-.08,-.2+.17*sin(t*9));
+    arm('Right',[-.083,1.428+.036*pulse,.298],[.32,.89,.42]);
+    arm('Left',[.087,1.139,.215],[-1,.16,.04]);
+    break
+   }
+   case 'point':
+    v.fingers[2]=1;
+    body(.053,.34,.032,.04);
+    arm('Right',[-.127,1.408+.025*sin(t*3),.555],[.055,.018,1],1.8);
+    break;
+   case 'thumbs':
+    v.fingers[3]=k;
+    body(-.03,.24,.067,.11*sin(8*t));
+    arm('Right',[-.24,1.455+.037*sin(t*6),.394],[.05,.15,1],1.85);
+    break;
+   case 'sit':
+    crouch(.815*k,0,k*.8);
+    body(.12,0,.03,.11+.036*sin(t*2));
+    for(const [s,g] of both)arm(s,[.23*g,.30,.29],[-.15*g,-.58,1]);
+    break
+  }
+ }
+ return {act,grip,apply}
+}

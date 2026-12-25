@@ -1,4 +1,4 @@
-import boxes,{roofs} from './solids.js?v=26d801c1';
+import boxes,{roofs} from './solids.js?v=7e29b55e';
 export const slots = [[.55,22.7],[-1.65,26],[1.85,27],[-.64,30],[1.6,33],[-1.8,32]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are

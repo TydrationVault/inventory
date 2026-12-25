@@ -1,12 +1,17 @@
+export {activity} from './activity.js?v=7e29b55e';
 // TYdration Vault • Boardwalk 5.9.1. Only public appearance and motion belong here.
-import * as T from './three.js?v=26d801c1';
-import {life} from './life.js?v=26d801c1';
-import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=26d801c1';
-import {clearWardrobe} from './wardrobe.js?v=26d801c1';
-import {person,dispose} from './person.js?v=26d801c1';
-import {coast} from './scene.js?v=26d801c1';
-import {controls} from './controls.js?v=26d801c1';
-import {soundscape} from './audio.js?v=26d801c1';
+import {pier,rod,spots,shop} from './tackle.js?v=7e29b55e';
+import {emotes,fishing,has,transition,speak,clearSpeech,layoutSpeech} from './social.js?v=7e29b55e';
+import {icon} from './catch-art.js?v=7e29b55e';
+export {spots,shop,icon,emotes,fishing};
+import * as T from './three.js?v=7e29b55e';
+import {life} from './life.js?v=7e29b55e';
+import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=7e29b55e';
+import {clearWardrobe} from './wardrobe.js?v=7e29b55e';
+import {person,dispose} from './person.js?v=7e29b55e';
+import {coast} from './scene.js?v=7e29b55e';
+import {controls} from './controls.js?v=7e29b55e';
+import {soundscape} from './audio.js?v=7e29b55e';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=4.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -41,7 +46,7 @@ function shadow(){
  const m=new T.Mesh(new T.PlaneGeometry(1.05,.65),mat);m.rotation.x=-Math.PI/2;
  m.position.set(0,.019,0);return m
 }
-export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},signal:outside,audioContext}={}){
+export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
@@ -59,7 +64,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
- let renderer,frame,resize,audio,input,player,water,ambient,dead=false,time=0,prev=0,paused=false,delay=0;
+ let renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
  const meId=idOf(me),m=prepare(me);m.moving=false;
  m.jump=validJump(me.jump)?me.jump:0;
  m.y=surface(m.x,m.z)[0];
@@ -87,7 +92,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(dead||!valid(at?.x,at?.z))return false;
   Object.assign(m,{x:at.x,z:at.z,y:surface(at.x,at.z)[0],moving:false});
   if(validJump(at.jump))m.jump=at.jump;
-  player.air=jumpState(m.y);
+  player.air=jumpState(m.y);cancelAction();
   if(Number.isFinite(at.yaw))yaw=m.yaw=at.yaw;
   player.lastX=m.x;player.lastZ=m.z;player.face=m.yaw;drive=player.speed=0;boom=0;delay=0;return true
  }
@@ -156,7 +161,41 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function remove(id){
   const a=others.get(String(id));if(!a)return;
-  a.removed=true;a.tag.remove();dispose(a.pivot);others.delete(String(id))
+  clearSpeech(a);a.removed=true;a.tag.remove();dispose(a.pivot);others.delete(String(id))
+ }
+ const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
+ function say(id,text){
+  const a=actorFor(id);
+  return !!(!dead&&a&&speak(root,a,text))
+ }
+ function nearby(){
+  let spot=-1,limit=1.65;
+  spots.forEach(({x,z},i)=>{
+   const d=Math.hypot(m.x-x,m.z-z);
+   if(d<=limit){spot=i;limit=d}
+  });
+  return {shop:Math.hypot(m.x-shop.x,m.z-shop.z)<=2.8,spot}
+ }
+ function act(id,kind,elapsed=0){
+  const a=actorFor(id);
+  if(!a||dead||kind!=null&&(typeof kind!=='string'||!has(emotes,kind)&&!has(fishing,kind)))return false;
+  if(kind&&a===player&&a.air.flying)return false;
+  a.kind=kind||null;a.elapsed=Number.isFinite(elapsed)?clamp(elapsed,0,3600):0;
+  if(has(fishing,kind)){
+   a.target.yaw=spots[0].yaw;
+   if(a===player){
+    if(a.elapsed<.15)audio.cue?.(kind);
+    if(kind==='cast'||kind==='equip'||kind==='wait'){
+     yaw=a.target.yaw;pitch=.58;
+    }
+   }
+  }
+  return true
+ }
+ function cancelAction(){
+  if(!player?.kind)return;
+  const kind=player.kind;
+  act(meId,null);onCancel(kind)
  }
  function stop(){drive=0;if(m.moving){m.moving=false;onMove(snapshot())}}
  function pauseInput(b=true){paused=!!b;input.pause(paused);if(paused)stop()}
@@ -179,7 +218,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const step=dist>.75?0:dist;
   const speed=dt>0?Math.min(step/dt,JOG_SPEED):0;
   a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
+  if(!self&&a.kind&&(a.air.flying||t.moving&&step>.001))a.kind=null;
+  if(self&&a.kind==='cast'&&a.elapsed<.87&&a.elapsed+dt>=.87)audio.cue?.('land');
+  transition(a,dt);
+  a.model?.act(a.kind||null,a.elapsed||0);
   const contact=a.model?.update(dt,step,a.speed,a.air);
+  if(a.model){
+   if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
+   a.line?.(a.kind,a.elapsed,a.model)
+  }
   a.spot.visible=floor[0]===0||floor[0]===2;
   a.spot.position.y=.019-a.air.lift;
   a.spot.scale.setScalar(1-.18*Math.min(1,a.air.lift));
@@ -196,11 +243,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const sx=1/cam.projectionMatrix.elements[0],sy=1/cam.projectionMatrix.elements[5];
   const padX=1.9*Math.hypot(1,sx),padY=1.9*Math.hypot(1,sy);
   for(const a of others.values()){
-   const tag=a.tag,p=a.pivot.position;
+   a.anchor=null;const tag=a.tag,p=a.pivot.position;
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
    a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
-   B.copy(p);B.y+=(a.model?.height||1.8)+.22;
+   B.copy(p);B.y+=(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22;
    const d=cam.position.distanceTo(B),blocked=d>=36||fraction(cam.position,B,0)<.995;
    B.project(cam);
    if(blocked||!a.model||B.z>1||B.z< -1||Math.abs(B.x)>1||Math.abs(B.y)>1){tag.style.display='none';continue}
@@ -209,9 +256,18 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const mid=a.mid;
    const x=clamp(w*.5*(1+B.x),mid+5,w-mid-5);let y=h*.5*(1-B.y)-a.labelHeight;
    while(used.some(q=>Math.abs(x-q.x)<mid+q.mid+3&&Math.abs(y-q.y)<29))y-=30;
-   used.push({x,y,mid});tag.style.transform='translate3d('+Math.round(x-mid)+'px,'+Math.round(y)+'px,0)'
+   if(a.speech)a.anchor=[x,y,d];used.push({x,y,mid});tag.style.transform='translate3d('+Math.round(x-mid)+'px,'+Math.round(y)+'px,0)'
   }
  }
+ function bubbles(){
+  if(player.speech){
+   const p=player.pivot.position;
+   B.copy(p);B.y+=(player.model?.height||1.8)+.22;B.project(cam);
+   player.anchor=player.pivot.visible?[width*.5*(1+B.x),height*.5*(1-B.y),0]:null
+  }
+  layoutSpeech([player,...others.values()],width,height)
+ }
+ let offset=0;
  function tick(now){
   if(dead)return;
   try{
@@ -220,6 +276,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const s=Math.sin(yaw),c=Math.cos(yaw),ax=x*c-z*s,az=x*s+z*c;
    const oldX=m.x,oldZ=m.z;
    const tookOff=!paused&&jump&&!player.air.land&&headroom(m.x,m.z)>player.model.clearance+.08&&beginJump(player.air);
+   if(tookOff||ax||az)cancelAction();
    if(tookOff)m.jump=(m.jump+1)%10000;
    if(!paused&&(ax||az)){
     const target=jog?JOG_SPEED:WALK_SPEED;
@@ -243,6 +300,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // Keep the desired distance while a wall shortens the actual boom.
    const tilt=Math.max(pitch,-Math.asin(1/radius));
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
+   offset=approach(offset,has(fishing,player.kind)?Math.min(1.12,radius*cam.aspect*.28):0,1-Math.exp(-dt*9));
+   if(offset>.001){
+    B.x+=c*offset;B.z+=s*offset;D.x+=c*offset;D.z+=s*offset
+   }
    const limit=Math.max(.06,radius*fraction(D,B)-.05);
    // Pull in immediately for a collision. Ease back out after passing an edge.
    boom=boom?Math.min(limit,approach(boom,radius-.05,1-Math.exp(-dt*18))):limit;
@@ -253,7 +314,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
    cam.position.copy(D).lerp(B,distance/radius);cam.lookAt(D);cam.updateMatrixWorld();
    player.pivot.visible=distance>.78;
-   tags();water(time);ambient?.(time,dt,cam,p,others);renderer.render(scene,cam);
+   tags();bubbles();stall(dt,time,p);water(time);ambient?.(time,dt,cam,p,others);renderer.render(scene,cam);
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
   }catch(e){fail(e)}
@@ -282,10 +343,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // Progress reports completed stages. No timer is used to guess bytes transferred.
   const task=(promise,weight)=>promise.then(result=>{signal.throwIfAborted();report(weight);return result});
   const all=Array.from(others.values());
-  [water,ambient]=await Promise.all([task(coast(scene,renderer,signal),.36),
-   task(life(scene,signal).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(player.load,all.length ? .26 : .46),
+  [water,ambient,stall]=await Promise.all([task(coast(scene,renderer,signal),.31),
+   task(life(scene,signal).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
    ...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
-  return {upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
+  return {catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
  }catch(e){destroy();throw e}
 }
