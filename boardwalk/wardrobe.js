@@ -1,3 +1,5 @@
+import {shapeHair,hairChoices} from './hair.js?v=6dd16ae1';
+import {refineFace} from './face.js?v=6dd16ae1';
 // TYdration Vault 5.8.3 avatar reader and dressing logic, isolated from the battle renderer.
 // Reuses parts.json, rig, shape, covers, wardrobe seats, masks and tints.
 const AV_SKINS = ["#ffe3cf", "#f8d2b0", "#efc095", "#e2aa7d", "#cf9366", "#b97a4e", "#9c623b", "#7d4a2b", "#5e3520", "#46271a"];
@@ -272,6 +274,8 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   function plan(av) {
     const c = avFix(av || AV_DEFAULT), out = {}, wear = (av && av.wear) || {}; const shape = "body/" + c.body + "-" + c.build, L = Object.keys(LIST).filter(k => k.startsWith("body/")), bodies = [...new Set([shape, "body/" + c.body, ...AV_OPTIONS.body.map(x => "body/" + x[0]), ...L])].filter(has), body = bodies[0];    // a body made for this shape (body/fem-curvy) comes first; without one the usual body is shaped by its bones
     for (const [page, opt] of PAGES) { const id = c[opt]; if (!id || EMPTY[id]) continue; const k = near(page, opt, id); if (k) out[page === "face" ? "face/" + opt : page] = k; }
+    if(hairChoices.some(([id])=>id===c.hair))delete out.hair;
+    if(['smile','neutral','grin','laugh','teeth','smirk','frown','open','pout'].includes(c.mouth)&&has('face/mouth-smile'))out['face/mouth']='face/mouth-smile';
     for (const slot in wear) { if (!wear[slot]) continue; const k = "premium/" + slug(wear[slot]), e = has(k); if (e) out[e.slot || slot] = k; else if (!out[slot] && AV_OPTIONS[slot]) { const n = near(slot, slot, (AV_OPTIONS[slot][1] || [])[0]); if (n) out[slot] = n; } }    // an accessory without a file yet: the nearest free one of that place
     if (out["face/eyes"] && has("face/eyes-closed")) out["face/closed"] = "face/eyes-closed"; for (const k in out) if (has(out[k] + "-" + c.body)) out[k] += "-" + c.body;                         // a file made for this body type (top/hoodie-fem) comes first
     return { c, body, bodies, shape, parts: out };
@@ -290,7 +294,9 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     const load1 = async ([slot, k]) => { const s0 = slot.split("/"), page = s0[0], opt = s0[1] || page; try { return [slot, k, await get(k, CORE.test(k) ? 3 : 1)]; } catch (e) {                      // broken or missing file: once more with the nearest other one
         const bt = new RegExp("-" + p.c.body + "$"), L = (bt.test(k) ? [k.replace(bt, "")] : []).concat((AV_OPTIONS[opt] || []).map(x => page === "face" ? "face/" + opt + "-" + x[0] : page + "/" + x[0])).filter(q => q !== k && has(q)); for (const q of L) try { return [slot, q, await get(q, 1)]; } catch (z) {} return null; } };
     const core = need.filter(([s]) => CORE.test(s + "/")), rest = need.filter(([s]) => !CORE.test(s + "/")); const put = L => { signal?.throwIfAborted(); if (v.run !== my || v.dead) return false; const c = p.c; v.cfg = { c, b: BUILD[c.build] || {}, f: FACE[c.face] || FACE.oval, sex: SEX[c.body] || {}, h: .96 * c.height * ((SEX[c.body] || {}).h || 1), parts: L.filter(Boolean).map(([slot, k, A]) => { const e = Object.assign({}, LIST[k], (LIST[k].on || {})[c.body], (LIST[k].on || {})[p.body.slice(5)]); return { slot, k, A, e, t: tints(slot, k, e, c), shine: e.shine != null ? e.shine : k.startsWith("premium/") ? (SHINE[slot] || .3) : SHINE[slot] || 0 }; }) };
-      v.cfg.eb = LIST[p.body]; v.cfg.own = p.body === p.shape && !!LIST[p.body].shaped; v.cfg.skin = hex(c.skin); if (v.body !== B) { v.body = B; v.W = new Float32Array(B.n * 16); v.T = new Float32Array(B.T); v.R = new Float32Array(B.R); v.S = new Float32Array(B.S); v.K = new Float32Array(B.n * 3).fill(1); v.KB = new Float32Array(B.n * 3).fill(1); v.m = new Float32Array(16); } const on = v.cfg.parts; v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";  v.dirty = true; return true; };
+      v.cfg.eb = LIST[p.body]; v.cfg.own = p.body === p.shape && !!LIST[p.body].shaped; v.cfg.skin = hex(c.skin); if (v.body !== B) { v.body = B; v.W = new Float32Array(B.n * 16); v.T = new Float32Array(B.T); v.R = new Float32Array(B.R); v.S = new Float32Array(B.S); v.K = new Float32Array(B.n * 3).fill(1); v.KB = new Float32Array(B.n * 3).fill(1); v.m = new Float32Array(16); } const on = v.cfg.parts; v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
+      shapeHair(v.cfg);refineFace(v.cfg);
+      v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }
 

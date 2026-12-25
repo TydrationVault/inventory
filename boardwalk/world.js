@@ -1,11 +1,11 @@
 // TYdration Vault • Boardwalk 5.9.0. Only public appearance and motion belong here.
-import * as T from './three.js?v=661d1a38';
-import {advance,valid,slots,clamp,fraction,surface} from './land.js?v=661d1a38';
-import {clearWardrobe} from './wardrobe.js?v=661d1a38';
-import {person,dispose} from './person.js?v=661d1a38';
-import {coast} from './scene.js?v=661d1a38';
-import {controls} from './controls.js?v=661d1a38';
-import {soundscape} from './audio.js?v=661d1a38';
+import * as T from './three.js?v=6dd16ae1';
+import {advance,valid,slots,clamp,fraction,surface} from './land.js?v=6dd16ae1';
+import {clearWardrobe} from './wardrobe.js?v=6dd16ae1';
+import {person,dispose} from './person.js?v=6dd16ae1';
+import {coast} from './scene.js?v=6dd16ae1';
+import {controls} from './controls.js?v=6dd16ae1';
+import {soundscape} from './audio.js?v=6dd16ae1';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=4.25;
 export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:80,music:15,ocean:70,effects:55,muted:false,light:false,showFps:false});

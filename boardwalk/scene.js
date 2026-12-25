@@ -1,4 +1,4 @@
-import * as T from './three.js?v=661d1a38';
+import * as T from './three.js?v=6dd16ae1';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');
