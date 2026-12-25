@@ -4310,6 +4310,51 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
 .s583-st { display: inline-block; margin-top: 5px; padding: 2px 9px; border-radius: 999px; font: 700 12px/1.5 Inter, sans-serif; background: #2b4363; color: #dbe8f8; } .s583-st.bad { background: #6b2430; color: #ffd9dc; } .s583-st.ok { background: #175038; color: #b9f5d3; }
 .s583-todo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 
+/* 5.9.0: the Boardwalk Home. One line of greeting, the banner, both vaults in one panel, two shortcuts */
+#sh2home.bwh.bwh.bwh .t2-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 6px 16px; min-height: 0; margin: 0 0 14px; } #sh2home.bwh.bwh.bwh .t2-head:has(> .p9home) { flex-wrap: wrap; }
+#sh2home.bwh.bwh.bwh #sh2hi { flex: 1 1 0; min-width: 0; max-width: none; margin: 0; padding: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t2-gold); font-size: 27px; line-height: 1.3; }
+.bwh.bwh .p9home { order: 3; } #sh2home.bwh.bwh.bwh .sh2-bank { flex: none; margin: 0; font-size: 20px; } #sh2home.bwh.bwh.bwh .sh2-bank span { font-size: 24px; }
+.bw-ban { position: relative; overflow: hidden; height: 330px; margin: 0 0 14px; border: 1px solid #ddb765; border-radius: 20px; background: #061830; }
+.bw-sc { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 34%; }
+.bw-ban::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, #061830d9 58%, #061830); }
+.bw-t { position: absolute; z-index: 1; left: 0; right: 0; bottom: 14px; display: flex; flex-direction: column; align-items: center; } .bw-t > img { display: block; width: min(76%, 400px); height: auto; filter: drop-shadow(0 3px 7px #020a18cc); }
+#sh2home .bw-soon { display: flex; align-items: center; gap: 14px; margin: 5px 0 0; color: #ffe6a6; font: 700 14px/1.4 Inter, sans-serif; letter-spacing: .3em; text-transform: uppercase; } .bw-soon span { margin-right: -.3em; padding: 0 .1em; } .bw-soon i { width: 44px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #f0c264); } .bw-soon i:last-child { transform: scaleX(-1); }
+.sh2-herow.bw-v, .sh2-herow.bw-v.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 0 14px; overflow: hidden; border: 1px solid #4a6f9c; border-radius: 20px; background: linear-gradient(90deg, #0a2d57, #0a2448 38%, #251650 62%, #3b1a6e); }
+.sh2-herow.bw-v.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sh2-herow.bw-v .sh2-hero, .sh2-herow.bw-v .sh2-hero.prem { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 14px 16px 16px; margin: 0; border: 0; border-radius: 0; background: none; text-align: center; }
+.sh2-herow.bw-v .sh2-hero.prem { border-left: 1px solid #ffffff14; }
+.sh2-herow.bw-v .t2-kick { order: -1; margin: 0; } .sh2-herow.bw-v .sh2-hero.prem .t2-kick { color: #dcb9ff; }
+.bw-safe { position: relative; display: block; width: 100%; height: 118px; margin: 4px 0 2px; padding: 0; border: 0; border-radius: 14px; background: none; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.bw-safe img { position: absolute; top: 0; left: 50%; height: 100%; width: auto; max-width: none; transform: translateX(-30.4%); } .bw-safe:focus-visible { outline: 3px solid var(--t2-blue); outline-offset: -3px; } @media (hover: hover) { .bw-safe:hover img { filter: brightness(1.12); } }
+#sh2home .sh2-herow.bw-v .sh2-hero h2 { max-width: 100%; margin: 2px 0 0; font-size: 24px; text-shadow: none; } .sh2-herow.bw-v .sh2-hero.prem h2 { color: #ffe3a0; }
+#sh2home .sh2-herow.bw-v .sh2-hero p { max-width: 100%; min-height: 20px; margin: 2px 0 0; font-size: 14px; text-shadow: none; }
+.sh2-herow.bw-v .sh2-heroa { display: flex; flex-wrap: nowrap; justify-content: center; gap: 10px; width: 100%; margin-top: auto; padding-top: 12px; } .sh2-herow.bw-v .sh2-heroa .t2-btn { flex: 1 1 0; min-width: 0; max-width: 230px; min-height: 46px; padding: 8px 10px; }
+#sh2home .bw-v #sh2open { min-width: 0; }
+/* two buttons: the free one leads, the other one is quieter */
+.bw-v .sh2-heroa.free > .gold:first-child, #sh2home.guest .bw-v #sh2free { background: #10294c; border: 1px solid #6f9bd0; color: #e6f0ff; box-shadow: none; } .bw-v .prem .sh2-heroa.free > .gold:first-child { background: #331b60; border-color: #a582de; }
+@media (hover: hover) { .bw-v .sh2-heroa.free > .gold:first-child:hover, #sh2home.guest .bw-v #sh2free:hover { background: #1c3d6b; } }
+.sh2-three.bw-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; }
+.bw-two .sh2-go { position: relative; gap: 12px; min-height: 76px; padding: 8px 18px 8px 96px; overflow: hidden; } .bw-h { position: absolute; left: 12px; bottom: 0; height: 90%; width: 78px; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+.bw-n { position: absolute; top: 9px; left: 70px; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--t2-gold); color: #12233c; font: 800 12px/20px Inter, sans-serif; text-align: center; }
+@media (min-width: 761px) {
+  #sh2home .bw-soon { font-size: 15px; }
+}
+@media (min-width: 1000px) {
+  /* a computer: banner and vaults beside each other, all on one screen */
+  #sh2home { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); column-gap: 16px; } #sh2home > * { grid-column: 1 / -1; }
+  #sh2home > .bw-ban { grid-column: 1; height: auto; min-height: 372px; } #sh2home > .bw-v { grid-column: 2; } .bw-ban .bw-sc { position: absolute; inset: 0; }
+  .sh2-herow.bw-v .sh2-heroa { flex-direction: column; align-items: center; } .sh2-herow.bw-v .sh2-heroa .t2-btn { flex: none; width: 100%; } .bw-safe { height: 132px; }
+}
+@media (max-width: 760px) {
+  #sh2home.bwh.bwh.bwh .t2-head { gap: 6px 10px; margin: 0 0 7px; } #sh2home.bwh.bwh.bwh #sh2hi { font-size: 19px; } #sh2home.bwh.bwh.bwh .sh2-bank { font-size: 16px; gap: 5px; } #sh2home.bwh.bwh.bwh .sh2-bank span { font-size: 20px; } #sh2home.bwh.bwh.bwh .p9home { position: relative; min-height: 34px; margin: 0; }
+  .bw-ban { height: clamp(196px, 57vw, 300px); margin-bottom: 10px; border-radius: 16px; } .bw-sc { object-position: 50% 22%; } .bw-t { bottom: 9px; } .bw-t > img { width: 74%; max-width: 330px; } #sh2home .bw-soon { margin-top: 2px; font-size: 11.5px; } .bw-soon i { width: 34px; }
+  .sh2-herow.bw-v, .sh2-herow.bw-v.two { margin-bottom: 10px; border-radius: 16px; } .sh2-herow.bw-v .sh2-hero, .sh2-herow.bw-v .sh2-hero.prem { padding: 9px 8px 10px; } .sh2-herow.bw-v .t2-kick { font-size: 11px; } .bw-safe { height: 78px; margin: 2px 0 0; }
+  #sh2home .sh2-herow.bw-v .sh2-hero h2 { font-size: 17px; line-height: 1.25; letter-spacing: -.3px; white-space: nowrap; } #sh2home .sh2-herow.bw-v .sh2-hero p { min-height: 18px; margin: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sh2-herow.bw-v .sh2-heroa { flex-direction: column; gap: 7px; padding-top: 7px; margin-top: auto; } .sh2-herow.bw-v .sh2-heroa .t2-btn { flex: none; width: 100%; max-width: none; min-height: 44px; padding: 6px 4px; font-size: 14px; line-height: 1.2; } .sh2-herow.bw-v .sh2-heroa.free > :first-child { display: none; } .guest .bw-v .sh2-heroa .t2-btn { white-space: normal; } .bwh .wrap { padding-top: 0; }
+  .sh2-three.bw-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; } .bw-two .sh2-go { min-height: 56px; padding: 6px 8px 6px 62px; gap: 4px; border-radius: 14px; } .bw-h { left: 6px; width: 52px; } .bw-n { left: 44px; top: 5px; } .bw-two .sh2-go b { font-size: 14.5px; white-space: nowrap; } .bw-two .sh2-go small { display: none; } .bw-two .sh2-go > .t2i:last-child { width: 16px; height: 16px; }
+}
+@media (max-width: 374px) { #sh2home.bwh.bwh.bwh #sh2hi { font-size: 16px; } #sh2home.bwh.bwh.bwh .sh2-bank { font-size: 14px; } #sh2home .sh2-herow.bw-v .sh2-hero h2 { font-size: 15px; } .sh2-herow.bw-v .sh2-heroa .t2-btn { font-size: 13px; } .bw-two .sh2-go { padding-left: 52px; } .bw-h { width: 44px; } .bw-n { left: 36px; } .bw-two .sh2-go b { font-size: 13px; } }
+
 /* ---- the site's window around it ---- */
 #vaultmodal .vbox.v9 > .vaura, #vaultmodal .vbox.v9 > .vrays, #vaultmodal .vbox.v9 > .vsparks, #vaultmodal .vbox.v9 > .vring, #vaultmodal .vbox.v9 > .vglow, #vvideo, #vcanvas { display: none !important; }
 .v9safe { display: none; position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .6)); animation: v9fl 3s ease-in-out infinite; } .v9sit .v9safe { display: block; } @keyframes v9fl { 50% { transform: translateY(-9px); } }
@@ -4508,9 +4553,9 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251230'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251230'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251230'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251510'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251510'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251510'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4525,9 +4570,9 @@ dialog.w58-tip::backdrop{backdrop-filter:none;background:#020b1c88}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251230'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251230'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251230'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251510'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251510'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251510" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251510'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -11838,7 +11883,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612251230";
+const HERO_PIC_V = "202612251510";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14608,7 +14653,7 @@ const TOUR = [
     text: "Your collectibles live in <b>My Vault</b>, always one tap away: your prizes, your free vaults, selling and trading.<br><small>Try it: tap My Vault.</small>" }] },
   { t: "&#127873; Free vaults that stack up", parts: [{
     needMe: true, prep: async () => { tCloseAll(); goHome(true); try { await loadClaimState(); refreshDailyCards(); } catch (e) {} },
-    target: ["#sh2open", "#navvaults"], tap: true,
+    target: ["#bwsafe", "#sh2open", "#navvaults"], tap: true,
     text: () => (typeof FV !== "undefined" && FV ? "You get a free vault every 6 hours. They pile up while you're away (up to " + FV.cap + "). " + (FV.ready ? "Open them one at a time in <b>My Vault</b>." : "This card always shows when your next one is ready.") :
       "You get a free vault every 6 hours (up to 28 wait for you). <b>My Vault</b> shows when the next one is ready."),
     alt: "#ldstart", altText: "Make a free account to collect a free vault every 6 hours. Up to 28 stack up while you're away." }] },
@@ -16073,7 +16118,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612251230";
+const TYD_BUILD = "202612251510";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -21813,6 +21858,13 @@ const SH2H = { i: 0, at: {}, hold: 0 };
   window.sh2Back = function (to) { const p = SH2H.at[SH2H.i - 1], want = GO[to]; if (SH2H.i > 0 && p && (to === "home" || want == null || (p.u || "").replace(/^\?/, "") === want || (to === "myvault" && ME && p.u === "?u=" + encodeURIComponent(ME.tiktok_name || ME.username)))) return history.back(); siteGo(to || "home"); };
 })();
 
+/* ---------- the Boardwalk banner (5.9.0). A teaser until the owner opens the doors: BW.open turns the line under the title into the way in ---------- */
+const BW = {
+  open: false,
+  html: () => '<section class="bw-ban" id="bwban" aria-label="The Boardwalk. Coming soon"><img class="bw-sc" src="home/boardwalk.webp" alt="" decoding="async" fetchpriority="high"><div class="bw-t"><img src="home/boardwalk-title.webp" alt="The Boardwalk" decoding="async"><p class="bw-soon"><i></i><span>Coming soon</span><i></i></p></div></section>',
+  wire() {}, pts(n) { const e = document.querySelector("#sh2h .bw-n"); if (!e) return; const t = n ? String(n) : ""; if (e.textContent !== t) e.textContent = t; if (e.hidden !== !n) e.hidden = !n; if (n) e.setAttribute("aria-label", n + " with Skill Points"); }
+};
+
 /* ---------- 3. the home page of a signed-in player ----------
    One thing to do first (your vaults), three places to go, Recent Pulls and your collection. Every number is the account's own; a line without data is left out.
    Nothing opens or is bought by going somewhere: only the button called Open free opens a vault, and it is only there while one is ready. */
@@ -21820,15 +21872,17 @@ function sh2Home() {
   const home = $("home"), pre = document.documentElement.classList.contains("wasin"); let w = $("sh2home"), nm = ""; const guest = !ME && !pre; if (guest) { try { localStorage.removeItem("tyd_name"); } catch (e) {} }
   try { if (ME) localStorage.setItem("tyd_name", ME.username); else nm = localStorage.getItem("tyd_name") || ""; } catch (e) {}
   if (!w) {
-    w = document.createElement("div"); w.id = "sh2home"; const card = (id, go, ic, t) => '<a class="t2-panel sh2-go" id="' + id + '" data-go="' + go + '" href="#">' + T2.ic(ic, 25) + "<span><b>" + t + "</b><small hidden></small></span>" + T2.ic("ChevronRight", 19) + "</a>";
+    w = document.createElement("div"); w.id = "sh2home"; w.className = "bwh"; const card = (id, go, ic, t) => '<a class="t2-panel sh2-go" id="' + id + '" data-go="' + go + '" href="#"><img class="bw-h" src="' + ic + '" alt="" decoding="async"><i class="bw-n" hidden></i><span><b>' + t + "</b><small hidden></small></span>" + T2.ic("ChevronRight", 19) + "</a>";
     w.innerHTML = '<div class="t2-head"><h1 class="t2-h1" id="sh2hi"></h1><div class="sh2-bank" hidden><span aria-hidden="true">&#128167;</span><b></b><small>Tydraters</small></div></div><div class="sh2-setup t2-panel" id="sh2setup" hidden><div><b>Finish setting up</b><span></span></div><button type="button" class="t2-btn gold" id="dresume">Continue</button><button type="button" class="t2-quiet" id="dskip">Skip</button></div>' +
-      '<div class="sh2-herow"><div class="sh2-trio" aria-hidden="true"><img src="home/hero_left.webp" alt=""><img class="m" src="home/hero_center.webp" alt=""><img src="home/hero_right.webp" alt=""></div><section class="sh2-hero" aria-label="My Vault"><div class="t2-kick">My Vault</div><h2 id="sh2vn"></h2><p id="sh2vf"></p><div class="sh2-heroa"><button type="button" class="t2-btn gold" id="sh2open"><span></span>' + T2.ic("ArrowRight", 19) + '</button><button type="button" class="t2-btn green" id="sh2free" hidden>Open free</button></div></section><section class="sh2-hero prem" id="sh2prem" aria-label="Premium Vault" hidden><div class="t2-kick">Premium Vault</div><h2></h2><p><span></span> <b></b></p><div class="sh2-heroa"><button type="button" class="t2-btn gold" id="sh2pgo"><span></span>' + T2.ic("ArrowRight", 19) + '</button><button type="button" class="t2-btn green" id="sh2pfr" hidden>Open free</button></div></section></div>' +
-      '<div class="sh2-three">' + card("sh2h", "hmine", "Shield", "My Heroes") + card("sh2b", "battle", "Swords", "Battle Arena") + card("sh2s", "hshop", "ShoppingBag", "Shop") + "</div>" +
+      BW.html() +
+      '<div class="sh2-herow bw-v"><section class="sh2-hero" aria-label="My Vault"><button type="button" class="bw-safe" id="bwsafe" aria-label="Go to My Vault"><img src="vault-wave.webp" alt="" decoding="async"></button><div class="t2-kick">My Vault</div><h2 id="sh2vn"></h2><p id="sh2vf"></p><div class="sh2-heroa"><button type="button" class="t2-btn gold" id="sh2open"><span></span></button><button type="button" class="t2-btn gold" id="sh2free" hidden>Open free</button></div></section><section class="sh2-hero prem" id="sh2prem" aria-label="Premium Vault" hidden><button type="button" class="bw-safe" id="bwsafep" aria-label="Premium Vault in My Vault"><img src="vault-wave-premium.webp" alt="" decoding="async"></button><div class="t2-kick">Premium Vault</div><h2></h2><p><span></span> <b></b></p><div class="sh2-heroa"><button type="button" class="t2-btn gold" id="sh2pgo"><span></span></button><button type="button" class="t2-btn gold" id="sh2pfr" hidden>Open free</button></div></section></div>' +
+      '<div class="sh2-three bw-two">' + card("sh2h", "hmine", "home/hero_left_s.webp", "My Heroes") + card("sh2b", "battle", "home/hero_right_s.webp", "Battles") + "</div>" +
       '<div class="sh2-two"><section class="t2-panel sh2-pulls"><div class="sh2-ph"><h2 class="t2-h2">Recent Pulls</h2><button type="button" class="t2-quiet" data-go="gifts">Prizes &amp; odds</button></div><div id="sh2rp"></div></section>' +
       '<section class="t2-panel" id="sh2col"><div class="sh2-ph"><h2 class="t2-h2">My collection</h2><button type="button" class="t2-quiet" id="sh2rank" data-go="board" hidden>' + T2.ic("Trophy", 18) + '<span></span></button></div><div class="sh2-sum"><button type="button" class="t2-quiet" data-go="myvault">' + T2.ic("Package", 19) + '<span id="sh2it"></span></button><button type="button" class="t2-quiet" data-go="hmine">' + T2.ic("Shield", 19) + '<span id="sh2he"></span></button></div><p id="sh2found"></p><div class="t2-bar"><i id="sh2bar"></i></div></section></div>';
     home.insertBefore(w, home.firstChild);
-    w.querySelector("#sh2h").href = "?heroes=mine"; w.querySelector("#sh2b").href = "?battle=home"; w.querySelector("#sh2s").href = "?heroes=shop";
+    w.querySelector("#sh2h").href = "?heroes=mine"; w.querySelector("#sh2b").href = "?battle=home";
     $("dresume").onclick = () => onbStart(false); $("dskip").onclick = () => onbSkip();
+    BW.wire(w); $("bwsafe").onclick = () => !ME ? sh2Guest.main() : siteGo("myvault"); $("bwsafep").onclick = () => !ME ? sh2Guest.prem() : siteGo("myvault");      // 5.9: the safe itself is the way to My Vault
     $("sh2open").onclick = () => !ME ? sh2Guest.main() : siteGo(+CREDITS > 0 || (fvState() || {}).ready > 0 ? "myvault" : "store");
     $("sh2pgo").onclick = e => !ME ? sh2Guest.prem() : pvView().go(e.currentTarget); $("sh2pfr").onclick = e => fpOpen(e.currentTarget);
     $("sh2free").onclick = e => { const b = e.currentTarget; if (!ME) return sh2Guest.second(); if (b.dataset.busy) return; b.dataset.busy = 1; fvOpenOne(b).finally(() => { delete b.dataset.busy; sh2Home(); }); };
@@ -21836,7 +21890,7 @@ function sh2Home() {
   w.hidden = false; const set = (e, t) => { if (e.textContent !== t) e.textContent = t; }, hid = (e, h) => { if (e.hidden !== h) e.hidden = h; }, S = (n, a, b) => fmt(n) + " " + (n === 1 ? a : b);
   const line = (id, t) => { const e = $(id).querySelector("small"); hid(e, !t); set(e, t || ""); };
   w.classList.toggle("pre", pre); $("sh2open").disabled = pre;
-  w.classList.toggle("guest", guest); $("sh2h").dataset.go = guest ? "hshop" : "hmine"; $("sh2s").dataset.go = guest ? "store" : "hshop"; if (guest) return sh2Guest.paint(w, set, hid, line);
+  w.classList.toggle("guest", guest); $("sh2h").dataset.go = guest ? "hshop" : "hmine"; if (guest) return sh2Guest.paint(w, set, hid, line);
   if (pre) {                                                                                 // the first moment after a refresh: the same page, the numbers follow
     const n = ME ? ME.username : nm; set($("sh2hi"), "Welcome back" + (n ? " " + n : "")); hid(w.querySelector(".sh2-bank"), true); hid($("sh2setup"), true); w.classList.remove("sh2-nt"); set($("sh2vn"), "Your vaults"); set($("sh2vf"), "One moment\u2026");
     set($("sh2open").firstChild, "Go to My Vault"); hid($("sh2free"), true); hid($("sh2col"), true); hid(w.querySelector(".sh2-pulls"), true); return;
@@ -21846,10 +21900,10 @@ function sh2Home() {
   // vaults: the ones you own and the free ones are never added together
   const cr = Math.max(0, +CREDITS || 0), st = fvState(), fr = st ? st.ready : 0; const pv = pvView(), P = $("sh2prem"); hid(P, !pv.on); w.querySelector(".sh2-herow").classList.toggle("two", pv.on); if (pv.on) { set(P.querySelector("h2"), pv.short); hid(P.querySelector(".t2-kick"), pv.short === "Premium Vault"); set(P.querySelector("p span"), pv.sub); set(P.querySelector("p b"), pv.time); set($("sh2pgo").firstChild, pv.main); hid($("sh2pfr"), !pv.free); }
   set($("sh2vn"), cr ? S(cr, "vault", "vaults") + " ready" : fr ? S(fr, "free vault", "free vaults") + " ready" : "No vaults ready");
-  const clock = st && st.left != null ? hms(Math.max(0, st.left)) : ""; $("sh2vf").innerHTML = !st ? "One free vault every 6 hours" : st.full ? "Free vaults <b>" + st.ready + "/" + st.cap + "</b> \u00b7 full. Open one to restart the clock" : cr && fr ? "Free vaults <b>" + fr + "/" + st.cap + "</b> \u00b7 next in <b>" + clock + "</b>" : clock ? (fr ? "Next one in <b>" : "Free vault in <b>") + clock + "</b>" : "One free vault every 6 hours";
-  set($("sh2open").firstChild, cr || fr ? "Go to My Vault" : "Get Vaults"); set($("sh2free"), "Open free"); hid($("sh2free"), !fr);
-  const H = typeof MYH !== "undefined" ? MYH : [], pt = H.filter(u => freePts(u) > 0).length, known = SH2.heroes === ME.id; line("sh2h", pt ? pt + (pt === 1 ? " hero has" : " heroes have") + " Skill Points to spend" : H.length ? S(H.length, "hero", "heroes") + " ready to battle" : known ? "Pick your first hero" : "");
-  const br = typeof BR !== "undefined" && SH2.br === ME.id && !brFull() ? BR.s : null, left = br ? br.of - br.progress : 0; line("sh2b", br && left > 0 ? S(left, "fight", "fights") + " to your next vault" : ""); line("sh2s", "Heroes, vaults and skips");
+  const clock = st && st.left != null ? hms(Math.max(0, st.left)) : ""; $("sh2vf").innerHTML = !st ? "One free vault every 6 hours" : st.full ? "All <b>" + st.cap + "</b> free saved up" : cr && fr ? "<b>" + fr + "</b> free \u00b7 next in <b>" + clock + "</b>" : clock ? (fr ? "Next one in <b>" : "Free vault in <b>") + clock + "</b>" : "One free vault every 6 hours";
+  set($("sh2open").firstChild, cr || fr ? "Go to My Vault" : "Get Vaults"); set($("sh2free"), "Open free"); hid($("sh2free"), !fr); $("sh2free").parentNode.classList.toggle("free", !!fr); $("sh2pfr").parentNode.classList.toggle("free", !!pv.free);
+  const H = typeof MYH !== "undefined" ? MYH : [], pt = H.filter(u => freePts(u) > 0).length, known = SH2.heroes === ME.id; line("sh2h", pt ? pt + (pt === 1 ? " hero has" : " heroes have") + " Skill Points to spend" : H.length ? S(H.length, "hero", "heroes") + " ready to battle" : known ? "Pick your first hero" : ""); BW.pts(pt);
+  const br = typeof BR !== "undefined" && SH2.br === ME.id && !brFull() ? BR.s : null, left = br ? br.of - br.progress : 0; line("sh2b", br && left > 0 ? S(left, "fight", "fights") + " to your next vault" : "");
   const p = ME.tiktok_key && DATA && DATA.players ? DATA.players[ME.tiktok_key] : null, ready = !!(DATA && DATA.players && Object.keys(DATA.players).length); hid($("sh2col"), !ready);
   if (ready) { const rows = p ? rowsOf(p) : [], all = itemPool().length + 1, own = rows.filter(x => !isPremItem(x.n)).length, r = p ? RANKED.findIndex(x => x.p === p) : -1; set($("sh2it"), S(rows.reduce((a, x) => a + x.c, 0), "item", "items")); hid($("sh2he").parentNode, !known); set($("sh2he"), S(H.length, "hero", "heroes")); set($("sh2found"), own + " of " + all + " gifts found"); $("sh2bar").style.width = 100 * own / all + "%"; hid($("sh2rank"), r < 0); set($("sh2rank").lastChild, "Rank #" + (r + 1)); }
   hid(w.querySelector(".sh2-pulls"), !RP9.rows.length); w.querySelector(".sh2-two").classList.toggle("one", !RP9.rows.length || !ready);
@@ -21862,9 +21916,9 @@ const sh2Guest = {
   paint(w, set, hid, line) {
     const G = sh2Guest, P = $("sh2prem"), on = typeof PV !== "undefined" && !!PV.odds;
     set($("sh2hi"), G.back ? "Welcome back" : "Welcome to Tydration Vault"); hid(w.querySelector(".sh2-bank"), true); hid($("sh2setup"), true); w.classList.remove("sh2-nt");
-    set($("sh2vn"), "5 free vaults"); set($("sh2vf"), "When you sign up, then one every 6 hours"); set($("sh2open").firstChild, G.back ? "Sign in" : "Create free account"); hid($("sh2free"), false); set($("sh2free"), G.back ? "Create account" : "Sign in");
+    set($("sh2vn"), "5 free vaults"); set($("sh2vf"), "When you sign up"); set($("sh2open").firstChild, G.back ? "Sign in" : "Create free account"); hid($("sh2free"), false); $("sh2free").parentNode.classList.remove("free"); $("sh2pfr").parentNode.classList.remove("free"); set($("sh2free"), G.back ? "Create account" : "Sign in");
     hid(P, !on); w.querySelector(".sh2-herow").classList.toggle("two", on); if (on) { hid(P.querySelector(".t2-kick"), false); set(P.querySelector("h2"), "Free one daily"); set(P.querySelector("p span"), "Always Rare or better"); set(P.querySelector("p b"), ""); set($("sh2pgo").firstChild, "See what's inside"); hid($("sh2pfr"), true); }
-    line("sh2h", "Your first hero is free"); line("sh2b", G.label || "Try a free fight, no account needed"); line("sh2s", "Heroes, vaults and skips");
+    line("sh2h", "Your first hero is free"); line("sh2b", G.label || "Try a free fight"); BW.pts(0);
     hid($("sh2col"), true); hid(w.querySelector(".sh2-pulls"), !RP9.rows.length); w.querySelector(".sh2-two").classList.toggle("one", true);
   }
 };
