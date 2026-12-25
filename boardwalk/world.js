@@ -1,13 +1,13 @@
 // TYdration Vault • Boardwalk 5.9.0. Only public appearance and motion belong here.
-import * as T from './three.js?v=cfe07e33';
-import {advance,valid,slots,clamp,fraction,surface} from './land.js?v=cfe07e33';
-import {clearWardrobe} from './wardrobe.js?v=cfe07e33';
-import {person,dispose} from './person.js?v=cfe07e33';
-import {coast} from './scene.js?v=cfe07e33';
-import {controls} from './controls.js?v=cfe07e33';
-import {soundscape} from './audio.js?v=cfe07e33';
+import * as T from './three.js?v=661d1a38';
+import {advance,valid,slots,clamp,fraction,surface} from './land.js?v=661d1a38';
+import {clearWardrobe} from './wardrobe.js?v=661d1a38';
+import {person,dispose} from './person.js?v=661d1a38';
+import {coast} from './scene.js?v=661d1a38';
+import {controls} from './controls.js?v=661d1a38';
+import {soundscape} from './audio.js?v=661d1a38';
 export {slots};
-const WALK_SPEED=2.05;
+const WALK_SPEED=2.65,JOG_SPEED=4.25;
 export const defaults=Object.freeze({mouse:50,stick:50,touch:50,invertY:false,deadzone:16,master:80,music:15,ocean:70,effects:55,muted:false,light:false,showFps:false});
 const approach=(a,b,k)=>a+(b-a)*k;
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -43,7 +43,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
  let renderer,frame,resize,audio,input,player,water,dead=false,time=0,prev=0,paused=false,delay=0;
  const meId=idOf(me),m=prepare(me);m.moving=false;
- let yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
+ let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
  function zoom(amount){desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
  const meter=document.createElement('div');
@@ -67,7 +67,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(dead||!valid(at?.x,at?.z))return false;
   Object.assign(m,{x:at.x,z:at.z,moving:false});
   if(Number.isFinite(at.yaw))yaw=m.yaw=at.yaw;
-  player.lastX=m.x;player.lastZ=m.z;player.face=m.yaw;boom=0;delay=0;return true
+  player.lastX=m.x;player.lastZ=m.z;player.face=m.yaw;drive=player.speed=0;boom=0;delay=0;return true
  }
  function destroy(){
   if(dead)return;dead=true;
@@ -97,7 +97,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function actor(p,self=false){
   const target=self?m:prepare(p),pivot=new T.Group(),spot=shadow();
   scene.add(pivot);pivot.add(spot);
-  const a={target,pivot,spot,tag:self?null:label(p.username),seq:-1,face:target.yaw,lastX:target.x,lastZ:target.z};
+  const a={target,pivot,spot,tag:self?null:label(p.username),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
   pivot.position.set(target.x,surface(target.x,target.z)[0],target.z);
   attach(a,p);return a
  }
@@ -114,7 +114,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.tag.textContent=String(p.username).slice(0,36);rec.mid=0
   }
   if(p.avatar)attach(rec,p).catch(()=>{});
-  if(valid(p.x,p.z)){rec.target.x=p.x;rec.target.z=p.z}
+  if(valid(p.x,p.z)){
+   // Spread moves over one measured packet interval. Using an exponential
+   // approach for each packet made arms surge and stop at the room tick rate.
+   const elapsed=time-rec.received;
+   const jump=Math.hypot(rec.pivot.position.x-p.x,rec.pivot.position.z-p.z)>2.4;
+   rec.travel=jump?0:rec.received<0?.15:clamp(elapsed,.03,.29);
+   rec.received=time;rec.target.x=p.x;rec.target.z=p.z
+  }
   if(Number.isFinite(p.yaw))rec.target.yaw=p.yaw;
   if(typeof p.moving==='boolean')rec.target.moving=p.moving;
  }
@@ -122,21 +129,25 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const a=others.get(String(id));if(!a)return;
   a.removed=true;a.tag.remove();dispose(a.pivot);others.delete(String(id))
  }
- function stop(){if(m.moving){m.moving=false;onMove(snapshot())}}
+ function stop(){drive=0;if(m.moving){m.moving=false;onMove(snapshot())}}
  function pauseInput(b=true){paused=!!b;input.pause(paused);if(paused)stop()}
  const D=new T.Vector3(),B=new T.Vector3();
  function body(a,dt,self){
   const p=a.pivot.position,t=a.target;
   if(self){p.x=m.x;p.z=m.z}
   else{
-   const w=Math.hypot(p.x-t.x,p.z-t.z)>2?1:1-Math.exp(-dt*12);
+   const w=a.travel>0?Math.min(1,dt/a.travel):1;
+   a.travel=Math.max(0,a.travel-dt);
    const nx=approach(p.x,t.x,w),nz=approach(p.z,t.z,w);
    if(valid(nx,nz)){p.x=nx;p.z=nz}else{p.x=t.x;p.z=t.z}
   }
   const floor=surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
   p.y=floor[0];a.lastX=p.x;a.lastZ=p.z;
   a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*15));a.pivot.rotation.y=Math.PI-a.face;
-  const contact=a.model?.update(dt,dist>.75?0:dist);
+  const step=dist>.75?0:dist;
+  const speed=dt>0?Math.min(step/dt,JOG_SPEED):0;
+  a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
+  const contact=a.model?.update(dt,step,a.speed);
   a.spot.visible=p.y===0||p.y===2;
   if(self){
    if(contact)audio.step(floor[1]);
@@ -169,10 +180,17 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(dead)return;
   try{
    const dt=prev?clamp((now-prev)/1000,0,.09):0;prev=now;time+=dt;
-   const [x,z,dx,dy]=input.poll(dt);yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
+   const [x,z,dx,dy,jog]=input.poll(dt);yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
    const s=Math.sin(yaw),c=Math.cos(yaw),ax=x*c-z*s,az=x*s+z*c;
    const oldX=m.x,oldZ=m.z;
-   if(!paused)advance(m,ax*dt*WALK_SPEED,az*dt*WALK_SPEED);
+   if(!paused&&(ax||az)){
+    const target=jog?JOG_SPEED:WALK_SPEED;
+    // Blend Shift changes and let the feet turn before a full reversal.
+    drive=approach(drive,target,1-Math.exp(-dt*17));
+    const turn=Math.cos(delta(player.face,Math.atan2(ax,-az)));
+    const distance=dt*drive*(.24+.76*clamp((turn+.2)/1.2,0,1));
+    advance(m,ax*distance,az*distance)
+   }else drive=0;
    const moved=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    if(moved)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
    delay-=dt;
@@ -189,6 +207,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // Pull in immediately for a collision. Ease back out after passing an edge.
    boom=boom?Math.min(limit,approach(boom,radius-.05,1-Math.exp(-dt*18))):limit;
    const distance=boom;
+   // A little optical zoom keeps the first notch visible even if the
+   // boom is blocked by a kiosk at a previously saved spawn position.
+   const optical=clamp(Math.pow(baseRadius()/radius,.26),.855,1.095);
+   if(Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
    cam.position.copy(D).lerp(B,distance/radius);cam.lookAt(D);cam.updateMatrixWorld();
    player.pivot.visible=distance>.78;
    tags();water(time);renderer.render(scene,cam);

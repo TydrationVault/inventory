@@ -4364,6 +4364,8 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 .bw-room { display: flex; flex-direction: column; min-width: 0; margin: 0 auto 0 0; padding: 6px 13px; border-radius: 13px; background: #071a33d0; line-height: 1.25; } .bw-room b { font: 700 14px/1.3 var(--t2-serif); color: var(--t2-gold); white-space: nowrap; } .bw-room span { font-size: 12.5px; color: #cfe0f5; }
 .bw-b { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 46px; min-height: 46px; padding: 0 14px; border: 1px solid #ffffff2e; border-radius: 13px; background: #071a33d9; color: #eef5ff; font: 700 14px/1 Inter, sans-serif; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .bw-b:focus-visible, .bw-pan input:focus-visible, #bw .t2-btn:focus-visible { outline: 3px solid #6bc7ff; outline-offset: 2px; } @media (hover: hover) { .bw-b:hover { background: #12345e; } }
 .bw-note { position: absolute; z-index: 3; left: 50%; top: calc(70px + env(safe-area-inset-top)); translate: -50% 0; margin: 0; padding: 8px 16px; border-radius: 12px; background: #071a33e6; font-weight: 700; white-space: nowrap; }
+.bw-hint { position: absolute; z-index: 3; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); translate: -50% 0; margin: 0; padding: 9px 18px; border-radius: 12px; background: #071a33d9; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.bw-how { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 7px 10px; margin: 4px 0 14px; font-size: 14.5px; line-height: 1.4; } .bw-how dt { font-weight: 700; } .bw-how dd { margin: 0; color: #cfe0f5; }
 .bw-load { position: absolute; z-index: 4; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: linear-gradient(#061830b8, #061830f0), url(home/boardwalk.webp) 50% 30% / cover; text-align: center; }
 .bw-load > img { width: min(78vw, 440px); height: auto; } .bw-say { margin: 0; font-size: 17px; font-weight: 700; } .bw-load .t2-bar { width: min(74vw, 320px); height: 8px; } .bw-load .t2-bar > i { transition: width .25s; } .bw-lb { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; } .bw-lb .t2-btn { min-width: 150px; min-height: 48px; }
 .bw-pan { position: absolute; z-index: 5; inset: 0; display: flex; align-items: center; justify-content: center; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); background: #03102380; }
@@ -4573,9 +4575,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251600'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251600'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251600'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612251650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251650'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251650'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612251650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251650'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4590,9 +4592,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251600'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251600'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251600" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251600'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612251650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612251650'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612251650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612251650'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612251650" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612251650'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -11903,7 +11905,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612251600";
+const HERO_PIC_V = "202612251650";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -16138,7 +16140,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612251600";
+const TYD_BUILD = "202612251650";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -29377,8 +29379,8 @@ const BWK = (function () {
   const mod = () => import(new URL("boardwalk/world.js?v=" + V, document.baseURI).href);
   function enter() {
     if (!ME) return openLogin(true); if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
-    const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "The Boardwalk");
-    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
+    const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
+    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><p class="bw-hint" hidden>Hold Shift to jog. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
     document.body.appendChild(el); document.documentElement.classList.add("inarena", "bwon"); try { history.pushState({ bw: 1 }, ""); v.pushed = true; } catch (e) {}     // no address on purpose: a step with the same address would not count as a step
     try { v.audio = new (window.AudioContext || window.webkitAudioContext)(); v.audio.resume().catch(() => {}); } catch (e) { v.audio = null; }     // phones only allow sound that starts with a tap
     el.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || S !== v) return; ({ menu: () => menu(v), leave: () => leave(v), retry: () => begin(v) })[b.dataset.a](); });
@@ -29387,7 +29389,7 @@ const BWK = (function () {
   const q = (v, s) => v.el.querySelector(s), alive = v => S === v && !v.ac.signal.aborted;
   function bar(v, f) { v.pct = Math.max(v.pct || 0, Math.min(1, f)); q(v, ".bw-load .t2-bar i").style.width = Math.round(100 * v.pct) + "%"; }
   function fail(v, why) { if (S !== v) return; stop(v); q(v, ".bw-load").hidden = false; q(v, ".bw-top").hidden = true; note(v, ""); q(v, ".bw-say").textContent = WHY[why] || WHY.net; q(v, ".bw-load .t2-bar").hidden = true; const r = q(v, '[data-a="retry"]'), c = q(v, '.bw-load [data-a="leave"]'); r.hidden = why === "testers" || why === "closed"; c.textContent = "Return Home"; (r.hidden ? c : r).focus({ preventScroll: true }); }
-  function stop(v) { v.ac.abort(); shut(v); if (v.net) v.net.close(); v.net = null; const w = v.world; v.world = null; if (w) try { w.destroy(); } catch (e) {} v.people.clear(); q(v, ".bw-world").textContent = ""; }
+  function stop(v) { v.ac.abort(); shut(v); q(v, ".bw-hint").hidden = true; if (v.net) v.net.close(); v.net = null; const w = v.world; v.world = null; if (w) try { w.destroy(); } catch (e) {} v.people.clear(); q(v, ".bw-world").textContent = ""; }
   const note = (v, t) => { const n = q(v, ".bw-note"); n.textContent = t; n.hidden = !t; };
   const count = v => { q(v, ".bw-room span").textContent = (v.people.size + 1) + " of " + v.max; };
   // name and look of a player: the public profile, and what the server says they wear
@@ -29415,7 +29417,7 @@ const BWK = (function () {
       if (!ok()) { try { w.destroy(); } catch (e) {} return; }
       v.world = w; const on = new Set(v.people.keys()); m.people.forEach(p => { if (!on.has(p.id)) w.remove(p.id); }); v.people.forEach((p, i) => { if (!m.people.some(x => x.id === i)) come(p); else up(v, Object.assign({ id: i }, at(p))); });      // who came, went or walked while it loaded
       try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false }, true); } catch (e) {}
-      bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = false; const a = document.activeElement; if (a && v.el.contains(a)) a.blur();
+      bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = false; if (mouse()) { const h = q(v, ".bw-hint"); h.hidden = false; setTimeout(() => { h.hidden = true; }, 7000); } const a = document.activeElement; if (a && v.el.contains(a)) a.blur();
     } catch (e) { if (ok()) { console.warn("boardwalk", e); fail(v, "world"); } }
   }
   function leave(v, popped) {
@@ -29427,9 +29429,12 @@ const BWK = (function () {
 
   /* ---------- Settings: the room stays connected, only your own walking pauses ---------- */
   const SL = [["Sound", [["master", "Master"], ["music", "Music"], ["ocean", "Ocean"], ["effects", "Sound effects"]], [["muted", "Mute all"]]], ["Camera", [["mouse", "Mouse speed"], ["stick", "Controller speed"], ["touch", "Touch speed"], ["deadzone", "Stick dead zone", 40]], [["invertY", "Invert up and down"]]], ["Picture", [], [["light", "Light graphics", "Smoother on older phones. Works best after you leave and come back in."], ["showFps", "Show frames per second"]]]];
+  // how to move, for the device in your hands
+  const mouse = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const HOW = () => mouse() ? [["Walk", "W A S D"], ["Jog", "Hold Shift"], ["Look around", "Drag the mouse or use the arrow keys"], ["Zoom", "Scroll"], ["Settings", "Esc"]] : [["Walk", "Left side of the screen"], ["Look around", "Drag on the right side"]];
   function menu(v) {
     if (S !== v || v.menu || !v.world) return; v.menu = true; v.world.pauseInput(true); const d = v.panel = document.createElement("div"); d.className = "bw-pan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Settings");
-    d.innerHTML = '<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="go">Resume</button></header><div class="bw-scroll">' + SL.map(([h, L, c]) => "<section><h3>" + h + "</h3>" + L.map(([k, t, m]) => '<label class="bw-r"><span>' + t + '</span><input type="range" min="0" max="' + (m || 100) + '" step="1" data-k="' + k + '" aria-label="' + t + '"><output></output></label>').join("") + c.map(x => '<label class="bw-r bw-c"><span>' + x[1] + (x[2] ? "<small>" + x[2] + "</small>" : "") + '</span><input type="checkbox" data-k="' + x[0] + '" aria-label="' + x[1] + '"></label>').join("") + "</section>").join("") + '<button type="button" class="t2-btn" data-p="def">Reset to defaults</button></div><footer><button type="button" class="t2-btn gold" data-p="go">Resume</button><button type="button" class="t2-btn" data-p="out">Leave the Boardwalk</button></footer></div>';
+    d.innerHTML = '<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="go">Resume</button></header><div class="bw-scroll">' + SL.map(([h, L, c]) => "<section><h3>" + h + "</h3>" + L.map(([k, t, m]) => '<label class="bw-r"><span>' + t + '</span><input type="range" min="0" max="' + (m || 100) + '" step="1" data-k="' + k + '" aria-label="' + t + '"><output></output></label>').join("") + c.map(x => '<label class="bw-r bw-c"><span>' + x[1] + (x[2] ? "<small>" + x[2] + "</small>" : "") + '</span><input type="checkbox" data-k="' + x[0] + '" aria-label="' + x[1] + '"></label>').join("") + "</section>").join("") + "<section><h3>Controls</h3><dl class=\"bw-how\">" + HOW().map(([a, b]) => "<dt>" + a + "</dt><dd>" + b + "</dd>").join("") + "</dl></section>" + '<button type="button" class="t2-btn" data-p="def">Reset to defaults</button></div><footer><button type="button" class="t2-btn gold" data-p="go">Resume</button><button type="button" class="t2-btn" data-p="out">Leave the Boardwalk</button></footer></div>';
     const show = () => d.querySelectorAll("[data-k]").forEach(i => { const x = v.set[i.dataset.k]; if (i.type === "checkbox") i.checked = x; else { i.value = x; i.parentNode.querySelector("output").textContent = x + (i.max === "40" ? "%" : i.closest("section").querySelector("h3").textContent === "Sound" ? "%" : ""); } }); show();
     const put = () => { save(v.set); try { v.world.configure(Object.assign({}, v.set)); } catch (e) {} show(); };
     d.addEventListener("input", e => { const i = e.target, k = i.dataset.k; if (!k) return; v.set[k] = i.type === "checkbox" ? i.checked : +i.value; put(); });

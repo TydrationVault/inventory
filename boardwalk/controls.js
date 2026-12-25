@@ -1,4 +1,4 @@
-import {clamp} from './land.js?v=cfe07e33';
+import {clamp} from './land.js?v=661d1a38';
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
@@ -11,16 +11,23 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  const on=(obj,k,fn)=>obj.addEventListener(k,fn,{signal});
  const reset=()=>{pressed.clear();drag=thumb=null;dx=dy=rx=ry=0;dot.style.transform=''};
  const amount=v=>Math.pow(2,(v-50)/32);
- // Keep browser shortcuts and scrolling in the settings panel independent.
- canvas.addEventListener('wheel',e=>{
-  if(paused||document.hidden||e.ctrlKey||e.metaKey||!Number.isFinite(e.deltaY)||!e.deltaY)return;
-  e.preventDefault();
-  const units=e.deltaMode===1?28:e.deltaMode===2?canvas.clientHeight:1;
-  onZoom(clamp(e.deltaY*units,-180,180)*.00125)
- },{signal,passive:false});
+ // The first wheel sequence can still target the loading layer or HUD.
+ // Capture by viewport bounds so zoom needs neither focus nor a prior click.
+ window.addEventListener('wheel',e=>{
+  if(paused||document.hidden||e.ctrlKey||e.metaKey||!canvas.isConnected)return;
+  if(e.target.closest?.('input,select,textarea,[contenteditable=true],[role=dialog],[aria-modal=true]'))return;
+  const r=canvas.getBoundingClientRect();
+  if(!r.width||!r.height||e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)return;
+  const units=e.deltaMode===1?32:e.deltaMode===2?r.height:1;
+  const delta=e.deltaY||(e.shiftKey?e.deltaX:0);
+  if(!Number.isFinite(delta)||!delta)return;
+  if(e.cancelable)e.preventDefault();
+  onZoom(clamp(delta*units,-180,180)*.00145)
+ },{signal,passive:false,capture:true});
  on(window,'blur',reset);on(document,'visibilitychange',reset);
  on(window,'keydown',e=>{
   if(paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){pressed.add(e.code);return}
   if(e.code==='Escape'&&!e.repeat){e.preventDefault();onMenu();return}
   if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){pressed.add(e.code);e.preventDefault()}
  });
@@ -70,7 +77,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
    x+=j;y+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
-  const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,clamp(rx,-1,1),clamp(ry,-1,1)*(s.invertY?-1:1)];
+  const jog=pressed.has('ShiftLeft')||pressed.has('ShiftRight');
+  const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,clamp(rx,-1,1),clamp(ry,-1,1)*(s.invertY?-1:1),+jog];
   rx=ry=0;return result
  }
  return {poll,pause(b){paused=!!b;reset();show()}}
