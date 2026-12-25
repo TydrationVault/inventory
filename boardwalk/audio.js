@@ -1,4 +1,4 @@
-import {impacts,renderImpact} from './impacts.js?v=989f8261';
+import {impacts,renderImpact} from './impacts.js?v=f78a1983';
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
 export function soundscape(signal,settings,ctx){
  let ac=ctx,dead=false;

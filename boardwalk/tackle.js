@@ -1,10 +1,10 @@
 // Left as you approach the circle. Both banks have three unshared casting marks.
-import * as T from './three.js?v=989f8261';
-import {person} from './person.js?v=989f8261';
-export const spots=[-.72,-.52,-.32,.32,.52,.72].map(a=>({
- x:19.8*Math.cos(a),z:65+19.8*Math.sin(a),yaw:Math.PI/2+a
+import * as T from './three.js?v=f78a1983';
+import {person} from './person.js?v=f78a1983';
+export const spots=[-.56,-.40,-.24,.24,.40,.56].map(a=>({
+ x:14.8*Math.cos(a),z:60+14.8*Math.sin(a),yaw:Math.PI/2+a
 }));
-export const shop={x:14,z:65};
+export const shop={x:9.7,z:60};
 const tau=2*Math.PI,navy=0x112f45,teal=0x167470,amber=0xffba40,white=0xfff6db,red=0xfa432e;
 const sat=x=>Math.min(1,Math.max(0,x)),ease=x=>(x=sat(x),x*x*(3-2*x));
 const V=T.Vector3;

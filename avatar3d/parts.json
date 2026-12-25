@@ -11974,5 +11974,6 @@
   "premium/ringmaster-hat": {"file": "premium/ringmaster-hat.glb", "triangles": 2198, "bytes": 160872, "slot": "hat", "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "hides": ["hair-top"], "shine": 0.28},
   "premium/carnival-sunglasses": {"file": "premium/carnival-sunglasses.glb", "triangles": 1144, "bytes": 84856, "slot": "glasses", "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "shine": 0.45},
   "premium/balloon-pin": {"file": "premium/balloon-pin.glb", "triangles": 834, "bytes": 63852, "slot": "neck", "bone": "Spine2", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "shine": 0.69, "on": {"fem": {"pos": [0, 0, 0.012]}}},
-  "premium/striped-jacket": {"file": "premium/striped-jacket.glb", "triangles": 1856, "bytes": 80924, "slot": "top", "skin": true, "covers": ["torso", "arms"], "shine": 0.16}
+  "premium/striped-jacket": {"file": "premium/striped-jacket.glb", "triangles": 1856, "bytes": 80924, "slot": "top", "skin": true, "covers": ["torso", "arms"], "shine": 0.16},
+  "premium/golden-sand-crown": {"file": "premium/golden-sand-crown.glb", "triangles": 3926, "bytes": 315252, "slot": "hat", "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "hides": ["hair-top"], "shine": 0.69}
 }

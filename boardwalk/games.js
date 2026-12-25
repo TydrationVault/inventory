@@ -1,6 +1,6 @@
 // Five throws per round. Shots contain only aim and power. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
-import {makeStage} from './fair-stage.js?v=989f8261';
+import {makeStage} from './fair-stage.js?v=f78a1983';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),round=x=>Math.round(x*10000)/10000;
 const shotsPerRound=5,rims=[0,-.51,.44,-.37,.57];
 const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
@@ -82,7 +82,11 @@ footer p{font-size:clamp(12px,3.1cqw,14px);text-shadow:0 1px 3px #06162d;text-al
 #needle{position:absolute;top:-7px;height:26px;width:6px;left:0%;transform:translateX(-50%);border-radius:4px;background:white;box-shadow:0 0 0 1.5px #0d3552,0 2px 4px #031832}
 #throw{padding:0 17px;width:141px;white-space:nowrap}
 #over{position:absolute;inset:0;display:grid;place-items:center;background:#021324b8;padding:15px}
-article{width:min(100%,340px);max-height:100%;overflow:auto;padding:24px 18px;text-align:center;border-radius:24px;background:linear-gradient(140deg,#123c55,#071a35);border:1px solid #90acc0;box-shadow:0 22px 44px #02152d88}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:7px;height:14px;animation:fall 1.9s ease-in both}
+@keyframes fall{to{transform:translate(var(--dx),calc(100cqh + 44px)) rotate(620deg) rotateX(540deg)}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+article{position:relative;width:min(100%,340px);max-height:100%;overflow:auto;padding:24px 18px;text-align:center;border-radius:24px;background:linear-gradient(140deg,#123c55,#071a35);border:1px solid #90acc0;box-shadow:0 22px 44px #02152d88}
 h2{font-size:30px;margin:6px 0 13px}
 #receipt{display:block;padding:10px 0 14px;color:#bce9ed;font-size:14px}
 #again,#back{display:block;width:100%;margin-top:8px}
@@ -90,7 +94,7 @@ h2{font-size:30px;margin:6px 0 13px}
 @container (max-width:370px){header{gap:8px}small{font-size:9px}aside{gap:7px}aside div+div{padding-left:7px}h1{font-size:17px}header small{letter-spacing:.09em}#throw{padding:0 10px;width:130px}}
 @container (max-height:630px){header{padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:6px}footer{gap:4px;padding-top:9px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#tip{top:calc(env(safe-area-inset-top,0px) + 67px);font-size:12px}#throw{min-height:42px}}
 `;
-export function playGame({id,container,close,cue,onStart,onFinish}){
+export function playGame({id,container,close,cue,onStart,onFinish,light=false}){
  if(!Object.hasOwn(names,id))throw new Error('Unknown midway game');
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  container.append(host);
@@ -130,6 +134,7 @@ export function playGame({id,container,close,cue,onStart,onFinish}){
   const turn=++epoch;keys.clear();ended=false;score=0;shots=[];flight=null;charge=null;pitch=rings?0:.66;position=0;
   loading=true;offset=0;resetCans();for(const m of rings3d)m.visible=false;
   if(net){net.g.position.x=0;net.pivot.scale.setScalar(1)}
+  over.querySelector('.confetti')?.remove();
   over.hidden=true;tip.hidden=false;view.focus({preventScroll:true});hint('Setting up…');help();
   $('#score').textContent='0';$('#round').textContent='1 / '+shotsPerRound;
   $('#note').textContent='';button.disabled=true;aim.hidden=true;bar.style.left='0%';
@@ -148,7 +153,18 @@ export function playGame({id,container,close,cue,onStart,onFinish}){
  }
  async function finish(){
   const turn=epoch;ended=true;over.hidden=false;aim.hidden=true;projectile.visible=false;tip.hidden=true;
-  function show(total,stars){
+  function show(total,stars,confirmed=false){
+   if(stars===3&&confirmed&&!light&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const shower=document.createElement('div');shower.className='confetti';shower.setAttribute('aria-hidden','true');
+    for(let i=0;i<44;i++){
+     const bit=document.createElement('i');
+     bit.style.left=(i*37%100)+'%';bit.style.animationDelay=(i*13%21)*.023+'s';
+     bit.style.setProperty('--dx',(i*69%115-57)+'px');
+     bit.style.background=['#ffc85a','#ff717d','#38e4ce','#fff6ae','#a19bff'][i%5];
+     shower.append(bit)
+    }
+    over.prepend(shower)
+   }
    $('h2').textContent=total+' point'+(total===1?'':'s');
    $('#score').textContent=total;
    $('#stars').setAttribute('aria-label',stars+' of 3 stars');
@@ -156,14 +172,14 @@ export function playGame({id,container,close,cue,onStart,onFinish}){
    $('#result').textContent=stars===3?'All three stars!':tiers[id][stars]+' points for '+(stars===0?'your first star':(stars+1)+' stars');
    if(!stars&&tiers[id][0]===1)$('#result').textContent='1 point for your first star';
   }
-  show(score,tiers[id].filter(t=>score>=t).length);
+  show(score,tiers[id].filter(t=>score>=t).length,!onFinish);
   play('finish');
   const receipt=$('#receipt');receipt.textContent=onFinish?'Checking result…':'Practice round';$('#again').disabled=!!onFinish;
   if(!onFinish){$('#again').focus();return}
   let outcome;
   try{await started;if(turn!==epoch)return;outcome=await onFinish(shots.map(s=>({...s})))}catch{}
   if(turn!==epoch)return;
-  if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3));
+  if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true);
   receipt.textContent=typeof outcome==='string'&&outcome?outcome:outcome?.message||'Practice round';$('#again').disabled=false;$('#again').focus({preventScroll:true})
  }
  function target(x,y){
@@ -289,7 +305,7 @@ export function playGame({id,container,close,cue,onStart,onFinish}){
     projectile.rotation.set(rings?.06:0,0,0);
     stage.ball(stage.atZ(.03,-.45+.012*Math.sin(now*2),3.15))
    }
-   stage.draw()
+   stage.draw(now,light)
   }
   frame=requestAnimationFrame(loop)
  }

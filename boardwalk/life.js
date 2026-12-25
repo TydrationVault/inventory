@@ -1,7 +1,7 @@
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
-import * as T from './three.js?v=989f8261';
-import {person,dispose} from './person.js?v=989f8261';
+import * as T from './three.js?v=f78a1983';
+import {person,dispose} from './person.js?v=f78a1983';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const smooth=t=>t*t*(3-2*t);
@@ -38,6 +38,10 @@ async function scenery(signal){
   offset+=12*n+6*t;
   const pos=new Float32Array(n*3),rgb=new Float32Array(n*3);
   for(let j=0;j<pos.length;j++){pos[j]=points[j]/q;rgb[j]=(colors[j]/255)**2.2}
+  // Move the paired deck chair alongside the relocated canopy.
+  if(i===0)for(let j=0;j<pos.length;j+=3){
+   if(pos[j]>-17&&pos[j]<-5&&pos[j+2]>2.5&&pos[j+2]<14.5)pos[j]-=19
+  }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.BufferAttribute(pos,3));
   geo.setAttribute('normal',new T.BufferAttribute(normal,3,true));

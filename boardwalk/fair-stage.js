@@ -1,5 +1,5 @@
 // Standalone close-up of the midway. Geometry is batched by moving part.
-import * as T from './three.js?v=989f8261';
+import * as T from './three.js?v=f78a1983';
 const pi=Math.PI,tau=2*pi,V=(...v)=>new T.Vector3(...v),ivory=0xfff5d8,gold=0xf9ad37,blue=0x144061;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function batch(){
@@ -46,7 +46,7 @@ function texture(w,h,draw){
 function sea(c,w,h){
  let seed=215;const random=()=>((seed=seed*16807%2147483647)/2147483647);
  const sky=c.createLinearGradient(0,0,0,h);
- for(const [t,v] of [[0,'#147abe'],[.34,'#7bcce0'],[.51,'#ffe4b9'],[.54,'#ffd799'],[.541,'#5bb4c2'],[.6,'#1489a4'],[.8,'#30d0c5'],[1,'#006888']])sky.addColorStop(t,v);
+ for(const [t,v] of [[0,'#345aa2'],[.34,'#dea2a2'],[.51,'#ffc393'],[.54,'#ffd799'],[.541,'#db9c89'],[.6,'#1489a4'],[.8,'#269999'],[1,'#006888']])sky.addColorStop(t,v);
  c.fillStyle=sky;c.fillRect(0,0,w,h);
  for(let i=0;i<14;i++){
   const x=w*random(),y=(.18+random()*.34)*h;
@@ -60,6 +60,14 @@ function sea(c,w,h){
  for(let i=0;i<625;i++){
   const y=(.544+random()*.456)*h;
   c.fillStyle=i%3?'#e5fffa78':'#014f8144';c.fillRect(random()*w,y,random()*(y/h-.45)*.1*w,1+random()*2)
+ }
+ const halo=c.createRadialGradient(.21*w,.47*h,0,.21*w,.47*h,.21*h);
+ halo.addColorStop(0,'#fff6a8');halo.addColorStop(1,'#ffa86500');
+ c.fillStyle=halo;c.fillRect(0,0,w,h);
+ c.fillStyle='#fffadd';c.beginPath();c.arc(.21*w,.47*h,.035*h,0,tau);c.fill();
+ for(let i=0;i<105;i++){
+  c.fillStyle=i%3?'#ffeeadac':'#ffb07280';
+  c.fillRect((.207+(random()-.5)*.115)*w,(.543+random()**2*.38)*h,random()*w*.039,1+2*random())
  }
  c.fillStyle='#20647d';
  for(const f of [.095,.83,.907]){
@@ -127,6 +135,7 @@ function goal(){
  pivot.add(rope.mesh());return {g,pivot}
 }
 function booth(scene,id){
+ const lamps=[];
  const b=batch(),h=id==='hoops'?3.68:id==='rings'?2.33:2.37;
  const accent=id==='rings'?0xdb4942:id==='cans'?0x0b9890:0x2366a1;
  // Painted wainscot and overhanging wooden counter.
@@ -134,6 +143,7 @@ function booth(scene,id){
  for(let i=-7;i<=7;i++)b.box(0,-.065,i*.178,4.29,.13,.1778,[0xe2ac71,0xc88952,0xe7b578,0xd99859][(i+17)%4]);
  b.box(0,-.15,1.29,4.31,.065,.064,gold);b.box(0,-.85,1.22,4.29,.1,.08,ivory);
  for(const x of [-1.89,1.89]){
+  for(let i=0;i<7;i++)lamps.push([x,.48+(h-.82)*i/6,-.93,.22,i*.8,0xffae37]);
   b.box(x,h/2,-1.04,.132,h+.35,.155,accent);
   for(const y of [.17,h-.4])b.box(x,y,-1.04,.167,.16,.184,gold);
   b.box(x,.08,.02,.11,.18,2.57,blue);b.box(x,.172,.02,.135,.028,2.59,gold)
@@ -146,6 +156,7 @@ function booth(scene,id){
    const p=j=>[x+.125*Math.cos(j*pi/8),h-.219-.113*Math.sin(j*pi/8),.17];
    b.tri([x,h-.215,.17],p(k+1),p(k),t)
   }
+  lamps.push([x,h-.06,.215,.19,i*.74,0xffac40],[x,-.16,1.34,.17,-i*.74,0xffb740]);
   b.rod([x,h-.06,.163],[x,h-.06,.186],.033,gold,12);
   b.rod([x,h-.06,.186],[x,h-.06,.19],.026,0xfff6c0,12);
   for(let j=0;j<12;j++){const p=i=>[x+.026*Math.cos(tau*i/12),h-.06+.026*Math.sin(tau*i/12),.191];b.tri(p(j),p(j+1),[x,h-.06,.198],0xfff7c6)}
@@ -160,7 +171,8 @@ function booth(scene,id){
  b.box(0,.27,-1.15,3.79,.55,.12,blue);
  b.box(0,.56,-1.15,3.79,.06,.15,gold);b.box(0,.485,-1.15,3.79,.025,.15,ivory);
 
- scene.add(b.mesh())
+ scene.add(b.mesh());
+ return bulbs(scene,lamps)
 }
 export function makeStage(el,id){
  const rings=id==='rings',cans=id==='cans',hoops=id==='hoops';
@@ -187,7 +199,7 @@ export function makeStage(el,id){
  }
  size();
  const resize=new ResizeObserver(size);resize.observe(el);
- booth(scene,id);
+ const lights=booth(scene,id);
  const shade=texture(64,64,c=>{const g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'#13090ad0');g.addColorStop(1,'#170b0100');c.fillStyle=g;c.fillRect(0,0,64,64)});
  function shadow(x,z,r){
   const m=new T.Mesh(new T.PlaneGeometry(r,r),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:shade}));
@@ -226,5 +238,58 @@ export function makeStage(el,id){
   for(const item of garbage)item.dispose();
   renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()
  }
- return {V,bottles,screen,atZ,atY,size,ball,projectile,cans3d,rings3d,net,draw:()=>renderer.render(scene,cam),destroy}
+ return {V,bottles,screen,atZ,atY,size,ball,projectile,cans3d,rings3d,net,draw:(t=0,low=false)=>{lights(t,low);renderer.render(scene,cam)},destroy}
+}
+
+// One draw call for hundreds of warm lamps. Billboards keep the halo soft
+// even on edge-on signage. Depth testing keeps the bulbs behind players.
+export function bulbs(parent,points){
+ const geo=new T.BufferGeometry(),p=[],uv=[],rgb=[],params=[];
+ for(const [x,y,z,r,phase,colour,drift=0] of points){
+  for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
+   p.push(x,y,z);uv.push(u,v);
+   rgb.push((colour>>16)/255,(colour>>8&255)/255,(colour&255)/255);
+   params.push(r,phase,drift)
+  }
+ }
+ for(const [name,data] of [['position',p],['uv',uv],['tint',rgb],['params',params]])
+  geo.setAttribute(name,new T.BufferAttribute(new Float32Array(data),name==='uv'?2:3));
+ const uniforms={time:{value:0},still:{value:true}};
+ const material=new T.ShaderMaterial({
+  uniforms,transparent:true,depthWrite:false,
+  vertexShader:`
+  attribute vec3 tint,params;
+  uniform float time;uniform bool still;
+  varying vec2 offset;varying vec3 colour;varying float brightness;
+  void main(){
+   float t=time*2.5-params.y;
+   vec3 p=position;
+   float wave=still?.8:.72+.28*sin(t);
+   if(params.z>.5){
+    p+=vec3(.27*sin(.25*t),.18*cos(.36*t),.19*sin(.4*t));
+    wave=still?0.:.36+.36*sin(.52*t);
+   }
+   vec4 mv=modelViewMatrix*vec4(p,1.);
+   brightness=wave*(1.-smoothstep(33.,65.,-mv.z))*smoothstep(.2,.75,-mv.z);
+   // Keep large lamp glows just in front of their glass housings.
+   if(params.x>.8)mv.xyz-=normalize(mv.xyz)*.23;
+   mv.xy+=uv*params.x;
+   gl_Position=projectionMatrix*mv;
+   offset=uv;colour=tint;
+  }`,
+  fragmentShader:`
+  varying vec2 offset;varying vec3 colour;varying float brightness;
+  void main(){
+   float d=dot(offset,offset);
+   float core=1.-smoothstep(.021,.045,d);
+   float aura=.59*exp(-5.*d)+.37*exp(-18.*d);
+   gl_FragColor=vec4(mix(colour,vec3(1.,1.,.93),core*.9),min(1.,(core+aura)*brightness));
+  }`
+ });
+ const lights=new T.Mesh(geo,material);parent.add(lights);
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ return (t,light=false)=>{
+  uniforms.still.value=light||reduced.matches;
+  uniforms.time.value=uniforms.still.value?0:t
+ }
 }

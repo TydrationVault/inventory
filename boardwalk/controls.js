@@ -1,4 +1,4 @@
-import {clamp} from './land.js?v=989f8261';
+import {clamp} from './land.js?v=f78a1983';
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');

@@ -1,6 +1,6 @@
-import {actions} from './poses.js?v=989f8261';
-import * as T from './three.js?v=989f8261';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=989f8261';
+import {actions} from './poses.js?v=f78a1983';
+import * as T from './three.js?v=f78a1983';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=f78a1983';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.

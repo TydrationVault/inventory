@@ -1,7 +1,7 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=989f8261';
-import {buildDock} from './dock.js?v=989f8261';
+import {flights,risers} from './land.js?v=f78a1983';
+import {buildDock} from './dock.js?v=f78a1983';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -25,8 +25,8 @@ export function upgradeCoast(p,color,norm,idx){
  raise(172243,176816,1.16,1.87,1.55); // ice cream
  raise(176816,180480,1.04,2.00,1.38); // shelter
  raise(180480,185681,1.32,2.08,1.36); // café
- move(258384,262668,-3.72*.085,0,.915); // pull the counter out of the central aisle
- raise(258384,262668,3.18,3.71,1.70);
+ // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
+ move(300520,303126,-19,0);
  raise(306992,310427,1.72,2.41,1.41); // beach bar
  for(const [a,b] of [[300520,301884],[303126,304490],[312725,314089]])raise(a,b,.25,1.4,1);
  // Re-seat the five original benches and lamps along rail sections. The
@@ -92,9 +92,10 @@ export function upgradeCoast(p,color,norm,idx){
  // handrail still have both end caps and meet the circular perimeter.
  for(let j=241275*3+2;j<241301*3;j+=3)p[j]=Math.min(44,p[j]);
  for(let j=242087*3+2;j<242875*3;j+=3)p[j]=39.023+(p[j]-39.023)*.69;
- // Preserve all the shore and offshore boats. Drop exactly three approach
- // planks, the old square platform, its pavilion and both rides.
- for(const [a,b] of [[311688,332352],[332460,335640],[347898,364338],[400746,444972]]){
+ // Keep the arch, its posts and arch bulbs. Omit both ticket windows,
+ // their braces and trim, the striped booth farther along the pier, three
+ // redundant planks, the square deck, pavilion and rides. Keep all boats.
+ for(const [a,b] of [[311688,332352],[332460,335640],[351174,353724],[353904,354408],[355068,355104],[360450,364338],[400746,444972]]){
   idx.copyWithin(cursor,a,b);cursor+=b-a;
  }
  cursor=buildDock(p,color,norm,idx,cursor);

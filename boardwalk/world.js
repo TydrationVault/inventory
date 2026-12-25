@@ -1,21 +1,25 @@
-export {activity} from './activity.js?v=989f8261';
-export {nearestGame} from './layout.js?v=989f8261';
-export {loadGame} from './fair.js?v=989f8261';
-import {fairground} from './fair.js?v=989f8261';
-import {separate,fishingAccess,castYaw} from './spacing.js?v=989f8261';
-// TYdration Vault • Boardwalk 5.11. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=989f8261';
-import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=989f8261';
-import {icon} from './catch-art.js?v=989f8261';
+import {sandBeach} from './sand-beach.js?v=f78a1983';
+import {tourPanel} from './tour.js?v=f78a1983';
+export {shoreAction} from './beach.js?v=f78a1983';
+export const loadSand=()=>import('./contest.js?v=f78a1983');
+export {activity} from './activity.js?v=f78a1983';
+export {nearestGame} from './layout.js?v=f78a1983';
+export {loadGame} from './fair.js?v=f78a1983';
+import {fairground} from './fair.js?v=f78a1983';
+import {separate,fishingAccess,castYaw} from './spacing.js?v=f78a1983';
+// TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
+import {pier,rod,spots,shop} from './tackle.js?v=f78a1983';
+import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=f78a1983';
+import {icon} from './catch-art.js?v=f78a1983';
 export {spots,shop,icon,emotes,fishing};
-import * as T from './three.js?v=989f8261';
-import {life} from './life.js?v=989f8261';
-import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=989f8261';
-import {clearWardrobe} from './wardrobe.js?v=989f8261';
-import {person,dispose} from './person.js?v=989f8261';
-import {coast} from './scene.js?v=989f8261';
-import {controls} from './controls.js?v=989f8261';
-import {soundscape} from './audio.js?v=989f8261';
+import * as T from './three.js?v=f78a1983';
+import {life} from './life.js?v=f78a1983';
+import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=f78a1983';
+import {clearWardrobe} from './wardrobe.js?v=f78a1983';
+import {person,dispose} from './person.js?v=f78a1983';
+import {coast} from './scene.js?v=f78a1983';
+import {controls} from './controls.js?v=f78a1983';
+import {soundscape} from './audio.js?v=f78a1983';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=4.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -68,7 +72,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
- let arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
+ let tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
  const meId=idOf(me),m=prepare(me);m.moving=false;
  m.jump=validJump(me.jump)?me.jump:0;
  m.y=surface(m.x,m.z)[0];
@@ -103,7 +107,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function destroy(){
   if(dead)return;dead=true;
-  cancelAnimationFrame(frame);outside?.removeEventListener('abort',destroy);
+  tour?.cancel();cancelAnimationFrame(frame);outside?.removeEventListener('abort',destroy);
   ac.abort();resize?.disconnect();audio?.destroy();fair?.dispose?.();dispose(scene);
   renderer?.dispose();renderer?.forceContextLoss();root.remove();others.clear();clearWardrobe()
  }
@@ -120,11 +124,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   root.append(tag);return tag
  }
  function nameplate(a){
-  const champion=a.wear?.title==='Boardwalk Champion';
+  const badge=a.wear?.title,champion=badge==='Boardwalk Champion'||badge==='Sand Master';
   if(a.id===meId&&!champion){a.tag?.remove();a.tag=null;return}
   const tag=a.tag??=label();
   tag.firstElementChild.hidden=!champion;
-  tag.firstElementChild.textContent=champion?'Boardwalk Champion':'';
+  tag.firstElementChild.textContent=champion?badge:'';
   tag.lastElementChild.textContent=a.username;
   tag.style.borderColor=champion?'#ffc954':'#d8faff66';a.mid=0
  }
@@ -312,7 +316,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function tick(now){
   if(dead)return;
   try{
-   const dt=prev?clamp((now-prev)/1000,0,.09):0;prev=now;time+=dt;
+   const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
    const [x,z,dx,dy,jog,jump]=input.poll(dt);yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
    // Leave the low angle on the bobber while fishing, then gently return to
    // eye level. A manual camera adjustment always takes precedence.
@@ -368,7 +372,12 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
    cam.position.copy(D).lerp(B,distance/radius);cam.lookAt(D);cam.updateMatrixWorld();
    player.pivot.visible=distance>.78;
-   tags();bubbles();stall(dt,time,p);fair?.update?.(dt,time,m);water(time);ambient?.(time,dt,cam,p,others);
+   if(tour){
+    tour.move(Math.min(.24,sceneDelta),cam,D,cam.aspect<.9);
+    for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
+    layoutSpeech(crowd,width,height,[])
+   }else{tags();bubbles()}
+   stall(dt,time,p);fair?.update?.(dt,time,m);water(time);ambient?.(time,dt,cam,p,others);
    if(!arcade)renderer.render(scene,cam);
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
@@ -393,7 +402,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext);
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
-  fair=fairground(scene);
+  fair=fairground(scene,prefs);beach=sandBeach(scene);
   player=actor(me,true);
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.
@@ -406,6 +415,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   position(player,0,true,false);for(const a of others.values())position(a,0,false);
   separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
-  return {setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
+  return {
+   tour(host,close){
+    if(dead||tour)return;
+    const current=tour=tourPanel(host,close,()=>{tour=null});
+    return ()=>current.cancel()
+   },
+   displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
+   setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
  }catch(e){destroy();throw e}
 }

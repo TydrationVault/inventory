@@ -1,8 +1,9 @@
 // Offshore geometry shares the coast's indexed tiles, culling, lights and material.
-export const centerZ=65, radius=21, walkRadius=20.30;
-const railR=radius-.19, steps=64, turn=2*Math.PI/steps, seatZ=82.2;
-const benches=[-4.3,4.3], lamps=[5,28,36,59];
+export const centerZ=60, radius=16, walkRadius=15.30;
+const railR=radius-.19, steps=50, turn=2*Math.PI/steps, seatZ=73.25;
+const benches=[.85,5.25], lamps=[3,7,18,22,28,33,38,43,47];
 const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
+export const lampPositions=lamps.map(i=>polar(railR,i*turn,5.39));
 export const dockSolids=[
  ...benches.map(x=>[x-1.34,x+1.34,seatZ-.4,seatZ+.42,2,2.97]),
  ...lamps.map(i=>{const [x,,z]=polar(railR,i*turn,0);return [x-.12,x+.12,z-.12,z+.12,2,5.94]})
@@ -10,7 +11,7 @@ export const dockSolids=[
 
 export function buildDock(p,color,norm,idx,cursor){
  // Two unused vertex blocks used to hold the old deck and the rides. The
- // intervening arch, pier hut and telescopes keep their original offsets.
+ // intervening arch and telescopes keep their original offsets.
  let v=243711;
  const ink=0x153954,blue=0x247195,teal=0x1e687c,wood=0xae7951,cedar=0x805139,
        bark=0x513630,brass=0xd69444,gold=0xffce71,cream=0xffefd0,light=0xffeba6;
@@ -66,17 +67,17 @@ export function buildDock(p,color,norm,idx,cursor){
  for(let i=0;i<steps;i++){
   const a=i*turn,b=(i+1)*turn,mid=(a+b)/2;
   const A=polar(radius,a,2),B=polar(radius,b,2);
-  face(0xb58a60,[0,2,centerZ],polar(20,b,2),polar(20,a,2));
-  face(i%2===0?wood:0xb78157,polar(20.14,a,2),polar(20.14,b,2),B,A);
+  face(0xb58a60,[0,2,centerZ],polar(15,b,2),polar(15,a,2));
+  face(i%2===0?wood:0xb78157,polar(15.14,a,2),polar(15.14,b,2),B,A);
   face(cedar,A,B,polar(radius,b,1.50),polar(radius,a,1.50));
   const span=2*railR*Math.sin(turn/2);
   if(i%2===0){
-   const [X,,Z]=polar(20.48,a,0);
+   const [X,,Z]=polar(15.48,a,0);
    box(X,.74,Z,.34,1.94,.34,bark,a);
    box(X,1.42,Z,.45,.19,.45,wood,a);
    box(X,.36,Z,.36,.13,.36,ink,a);
   }
-  if(i<2||i>61)continue;
+  if(i<2||i>steps-3)continue;
   // Chamfered edge, blue posts, two narrow rails and a blond handrail.
   const [X,,Z]=polar(railR,a,0);
   box(X,2.47,Z,.152,.98,.152,blue,a);
@@ -87,11 +88,11 @@ export function buildDock(p,color,norm,idx,cursor){
   for(const h of [2.33,2.62])box(u,h,w,span,.048,.048,blue,mid);
   box(u,1.86,w,span+.02,.12,.5,ink,mid);
  }
- const [endX,,endZ]=polar(railR,62*turn,0);
- box(endX,2.47,endZ,.152,.98,.152,blue,62*turn);
- box(endX,2.08,endZ,.216,.16,.216,ink,62*turn);
- box(endX,2.89,endZ,.176,.08,.176,brass,62*turn);
- ring(20,20.105,2,ink);ring(20.105,20.14,2,brass);
+ const [endX,,endZ]=polar(railR,(steps-2)*turn,0);
+ box(endX,2.47,endZ,.152,.98,.152,blue,(steps-2)*turn);
+ box(endX,2.08,endZ,.216,.16,.216,ink,(steps-2)*turn);
+ box(endX,2.89,endZ,.176,.08,.176,brass,(steps-2)*turn);
+ ring(15,15.105,2,ink);ring(15.105,15.14,2,brass);
  // Eight-point compass rose: contrasting halves are cut from brass,
  // bleached timber and teal, with an open wood background.
  const h=2.014;
@@ -130,17 +131,6 @@ export function buildDock(p,color,norm,idx,cursor){
   post(x,z,5.56,5.61,.274,.274,brass);
   post(x,z,5.61,5.84,.292,.048,ink);
   post(x,z,5.84,5.94,.062,.044,gold);
- }
- // Short festoon above the benches. No extra light sources or transparent
- // surfaces; the static cream bulbs catch the same sun as the lamp glass.
- const [x,,z]=polar(railR,28*turn,0);
- for(let i=0;i<24;i++){
-  const knot=j=>{const k=j/12-1;return [k*x,4.27+.72*k*k,z]};
-  const a=knot(i),b=knot(i+1),low=([X,Y,Z])=>[X,Y-.027,Z];
-  face(ink,a,b,low(b),low(a));face(ink,b,a,low(a),low(b));
-  if(i===0)continue;
-  post(a[0],z,a[1]-.115,a[1],.036,.036,ink,5);
-  post(a[0],z,a[1]-.214,a[1]-.115,.062,.046,i%4===0?gold:light,6);
  }
  return cursor
 }

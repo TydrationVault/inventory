@@ -1,0 +1,189 @@
+import {preview,names} from './preview.js?v=f78a1983';
+import {sandExample} from './sand-model.js?v=f78a1983';
+import {openStudio} from './sand-studio.js?v=f78a1983';
+
+const layout=`<style>
+:host{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#176474,#0a2741 60%,#051728);font:15px/1.35 Arial,sans-serif;color:#fff;text-align:left;overflow:auto;overscroll-behavior:contain;padding:calc(9px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));pointer-events:auto}
+*{box-sizing:border-box} :host([hidden]),[hidden]{display:none!important}
+main{display:flex;flex-direction:column;gap:12px;width:min(100%,720px);min-width:0;height:min(100%,800px);min-height:465px}
+header,nav,footer,.browse,.buttons{display:flex;gap:8px;align-items:center}
+header div{flex:1}h1,h2,p{margin:0}h1,h2{font:700 clamp(22px,4vw,32px)/1.15 Georgia,serif;color:#ffe1a1}
+h2{font-size:clamp(19px,3vw,25px);color:#fff}
+small,#count{display:block;font-size:12px;font-weight:bold;color:#87ece3;letter-spacing:.08em;text-transform:uppercase}
+button{font:700 15px Arial,sans-serif;border:1px solid #7eafb65c;color:#f2ffff;background:#123c54;min-height:44px;min-width:44px;cursor:pointer;border-radius:13px;padding:8px 14px;touch-action:manipulation}
+button:hover{border-color:#ffe693}button:disabled{cursor:default;opacity:.58}button:focus-visible,button.pad{outline:3px solid #ffcd62;outline-offset:2px}
+nav{background:#031b2d8c;padding:4px;border-radius:15px;gap:4px}
+nav button{border:0;background:none;flex:1;min-height:40px;padding:7px}
+[aria-pressed=true]{background:#20576a;color:#acfdf1}
+#build{background:linear-gradient(#ffe8a1,#ffbe45);border-color:#ffe09c;color:#362208;flex:1.25;min-height:48px;font-size:17px}
+#vote{background:#106859;border-color:#5ab7a2;flex:1;min-height:48px}
+#vote:disabled,#build:disabled{opacity:1;background:#153b4c;border-color:#88adc15c;color:#b9ddd9}
+#close,#refresh,.browse button{padding:0;font-size:24px;line-height:1}
+section{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;text-align:center}
+#scene{position:relative;flex:1;min-height:130px;overflow:hidden;background:radial-gradient(ellipse 38% 14% at 50% 73%,#8d502970,transparent),linear-gradient(#4eb3d1,#fff1c8 44%,#39b2be 44.5%,#8fe4db 54%,#fff7df 55%,#f6d099 57%,#e4af73);border:1px solid #ace0d9a8;border-radius:22px}
+#art{position:absolute;inset:0}#count,#turn{position:absolute;pointer-events:none;padding:6px 11px;background:#082338cd;border-radius:30px;color:white;font-size:12px}#count{top:12px;left:12px}#turn{bottom:10px;right:12px}
+.browse div{flex:1;min-width:0;overflow-wrap:anywhere}
+#meta,#message{font-size:14px;color:#b7d7e5}
+#message{min-height:1.35em;text-align:center;color:#ffe39a}
+#rules{flex:1;overflow:auto;background:#092336aa;border:1px solid #346479;border-radius:20px;padding:clamp(14px,3vw,26px);color:#deeff8;line-height:1.48}
+#rules h2{margin-bottom:8px}#rules b{display:block;margin-top:14px;color:#82ece2}#rules strong{color:#ffdb8d}
+footer{justify-content:center}
+#report{font-size:13px;background:transparent;color:#d3e6ee;padding:6px 9px}
+@media(max-width:480px),(max-height:650px){main,section{gap:7px}header,footer{gap:5px}button{padding:6px 9px;font-size:14px}#build{font-size:15px}#message,#meta{font-size:13px}h1{font-size:21px}small{font-size:11px}#count,#turn{font-size:11px;padding:5px 8px}}
+</style>
+<main>
+<header><div><h1>Sand Sculptures</h1><small id="timer">Checking the tide…</small></div><button id="refresh" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg></button><button id="close" aria-label="Close">×</button></header>
+<nav><button id="gallery">Gallery</button><button id="winners">Winners</button><button id="rulesTab">Rules</button></nav>
+<section>
+<div id="scene"><div id="art"></div><span id="count"></span><span id="turn">Drag to turn</span></div>
+<div class="browse"><button id="prev" aria-label="Previous">‹</button><div aria-live="polite"><h2 id="name"></h2><p id="meta"></p></div><button id="next" aria-label="Next">›</button></div>
+</section>
+<article id="rules" hidden tabindex="0">
+<h2>A new contest every 48 hours</h2>
+<b>Enter</b>Build a sculpture and show it on the beach. Confirming locks your entry. One valid entry earns <strong>10 tickets</strong> at the end of the contest, on top of any prize.
+<b>Vote</b>Pick your favorite sculpture. You can change your vote until the end. You can’t vote for your own entry. Names and vote totals stay hidden until voting closes.
+<b>Prizes</b>First place wins <strong>250 tickets</strong>, the permanent Sand Master title, the featured spot on the beach and the Golden Sand Crown until the next winner. Find the crown and title in your Bag.
+<p>Second place earns <strong>150 tickets</strong>. Third place earns <strong>75 tickets</strong>.</p>
+<b>Ties</b>The earlier entry wins. Every place needs at least one vote. If no one places, the crown stays with the last winner.
+</article>
+<p id="message" role="status"></p>
+<footer><button id="report" hidden>Report</button><button id="vote" hidden>Vote</button><button id="build" disabled>Build</button></footer>
+</main>`;
+export function contest({host,player,username,close,light,cue,publish,rpc}){
+ const panel=document.createElement('div'),root=panel.attachShadow({mode:'open'});
+ root.innerHTML=layout;host.append(panel);
+ const q=s=>root.querySelector(s),el=id=>q('#'+id),say=t=>el('message').textContent=t;
+ const tabs=['gallery','winners','rulesTab'],ac=new AbortController(),reported=new Set();
+ let page=0,index=0,data,until,loading=false,dead=false,editing=false,editor,view,shown,confirm=false,expired=false,frame;
+ const list=()=>!data?.on?[]:page===0?data.entries:data.previous.length?data.previous:data.winner?[data.winner]:[];
+ const current=()=>list()[index];
+ function clear(){view?.();view=null;shown=null}
+ function draw(){
+  if(dead||editing)return;
+  const entries=list(),item=current(),gallery=page===0,rules=page===2;
+  const enabled=data?.on&&!expired&&!loading;
+  tabs.forEach((t,i)=>el(t).setAttribute('aria-pressed',String(i===page)));
+  el('rules').hidden=!rules;q('section').hidden=rules;
+  el('refresh').disabled=loading;
+  el('prev').disabled=el('next').disabled=loading||entries.length<2;
+  el('build').disabled=!enabled||data.submitted;
+  el('build').textContent=data?.submitted?'Entered':'Build';
+  const mine=gallery?item?.mine:!!username&&item?.username===username,chosen=gallery&&item&&data.vote===item.id;
+  el('vote').hidden=!gallery||!item;
+  el('vote').disabled=!enabled||mine||chosen;
+  el('vote').textContent=mine?'Your entry':chosen?'Your vote':data?.vote?'Change vote':'Vote';
+  el('report').hidden=rules||!item||mine;
+  el('report').disabled=!enabled||reported.has(item?.id);
+  el('report').textContent=reported.has(item?.id)?'Reported':confirm?'Confirm report':'Report';
+  if(rules){clear();return}
+  el('count').textContent=item?(gallery?'Entry ':item.place?'Podium ':'Champion ')+(index+1)+' / '+entries.length:'Example';
+  el('name').textContent=item?names[item.name]:!data?'Sand gallery':!data.on?'Contest paused':gallery?(data.submitted?'No entries on display':'Be the first to build'):'No winners yet';
+  el('meta').textContent=item?gallery?(mine?'Your sculpture is on display.':chosen?'You can change your vote until the end.':'Vote for your favorite sculpture.')
+    :(item.place?['','1st','2nd','3rd'][item.place]+' · '+item.username+' · '+item.votes+(item.votes===1?' vote':' votes')+' · '+item.tickets+' tickets':'Reigning champion · '+item.username)
+    :!data?'':!data.on?'Check back later.':gallery?'Enter for 10 tickets. First place wins 250 more.':'Results appear after voting closes.';
+  const key=item?.id||'sample';
+  if(key!==shown){
+   const design=item?.design||sandExample;
+   try{if(view)view.show(design);else view=preview(el('art'),design,light);shown=key}
+   catch{clear();say('Preview unavailable. Reopen the gallery to retry.')}
+  }
+ }
+ function clock(){
+  if(dead||editing||!data)return;
+  const time=Math.max(0,Math.ceil((until-performance.now())/1000));
+  el('timer').textContent=!data.on?'Paused':!time?'Voting closed':Math.floor(time/3600)+'h '+Math.floor(time%3600/60)+'m '+time%60+'s left';
+  if(data.on&&!time&&!expired&&!loading){expired=true;refresh()}
+ }
+ async function refresh(id=current()?.id,notice=''){
+  if(dead||editing||loading)return;
+  loading=true;confirm=false;say('Loading…');draw();
+  try{
+   const state=await rpc('sand_state',{});
+   if(dead)return;
+   const changed=data&&state.round!==data.round;
+   data=state;
+   const rest=Date.parse(data.ends)-Date.parse(data.now);
+   until=performance.now()+Math.max(0,rest);expired=rest<=0;
+   if(expired&&data.on)notice='Round closing. Refresh to see results.';
+   index=Math.max(0,list().findIndex(e=>e.id===id));
+   publish?.(data);say(changed?'A new contest has started.':notice)
+  }catch{if(!dead)say('Couldn’t load the contest. Use Refresh to retry.')}
+  finally{loading=false;draw();clock()}
+ }
+ function browse(n){
+  if(loading||page===2||list().length<2)return;
+  index=(index+n+list().length)%list().length;confirm=false;say('');draw()
+ }
+ function select(n){page=n;index=0;confirm=false;say('');draw()}
+ async function act(report){
+  const item=current();
+  if(dead||!item||loading||expired||!data.on||page===2||(!page&&item.mine))return;
+  if(report&&!confirm){confirm=true;say('Send this sculpture to a moderator for review?');draw();return}
+  loading=true;confirm=false;say('Saving…');draw();
+  let retry=false,note='';
+  try{
+   const res=await rpc(report?'sand_report':'sand_vote',{p_round:data.round,p_entry:item.id});
+   if(dead)return;
+   if(report){reported.add(item.id);note='Thanks. Your report was sent.'}
+   else{data.vote=res.vote;note='Vote saved.';cue?.('point')}
+  }catch(e){note=e.message||'Please try again.';retry=['missing','ended','off'].includes(e.why)}
+  finally{loading=false;if(!dead){if(retry)refresh(item.id,note);else{say(note);draw();clock()}}}
+ }
+ function build(){
+  if(loading||!data?.on||expired||data.submitted||editing)return;
+  const round=data.round;
+  let posted;
+  editing=true;panel.hidden=true;clear();
+  try{
+   editor=openStudio({container:host,player,cue,light,
+    submit:async(name,design)=>{
+     const res=await rpc('sand_enter',{p_round:round,p_name:name,p_design:design});
+     if(dead)return;
+     posted=res.id;data.submitted=true
+    },
+    close(){
+     if(dead)return;
+     editing=false;editor=null;panel.hidden=false;page=0;index=0;
+     refresh(posted,posted?'Entered! Your sculpture is on the beach.':'');
+     el('gallery').focus()
+    }})
+  }catch{editing=false;panel.hidden=false;draw();say('Couldn’t open the studio. Try again.')}
+ }
+ tabs.forEach((t,i)=>el(t).onclick=()=>select(i));
+ el('build').onclick=build;el('prev').onclick=()=>browse(-1);el('next').onclick=()=>browse(1);
+ el('close').onclick=close;el('refresh').onclick=()=>refresh();
+ el('vote').onclick=()=>act(false);el('report').onclick=()=>act(true);
+ function focus(step,pad=false){
+  const all=Array.from(root.querySelectorAll('button:not(:disabled),article')).filter(b=>b.getClientRects().length);
+  if(!all.length)return;
+  const i=all.indexOf(root.activeElement),next=all[(Math.max(i,0)+step+all.length)%all.length];
+  q('.pad')?.classList.remove('pad');if(pad)next.classList.add('pad');next.focus()
+ }
+ function back(){if(confirm){say('');confirm=false;draw()}else close()}
+ window.addEventListener('keydown',e=>{
+  if(editing||dead||e.ctrlKey||e.metaKey||e.altKey)return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape'){e.preventDefault();if(!e.repeat)back()}
+  if(e.key==='Tab'){e.preventDefault();focus(e.shiftKey?-1:1)}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();browse(e.key==='ArrowRight'?1:-1)}
+ },{capture:true,signal:ac.signal});
+ let held=null;
+ function pad(){
+  if(dead)return;
+  frame=requestAnimationFrame(pad);
+  if(editing){held=null;return}
+  const g=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected);
+  if(!g){held=null;return}
+  const keys=g.buttons.map(b=>b.pressed),press=k=>keys[k]&&held&&!held[k];
+  if(press(1))back();
+  else if(press(0))root.activeElement?.click();
+  else if(press(4)||press(5))browse(press(4)?-1:1);
+  else if(press(12)||press(14))focus(-1,true);
+  else if(press(13)||press(15))focus(1,true);
+  if(page===2)el('rules').scrollTop+=Math.abs(g.axes[3])>.2?g.axes[3]*9:0;
+  else if(Math.abs(g.axes[2])>.2)view?.turn(g.axes[2]*.05);
+  held=keys
+ }
+ const ticker=setInterval(clock,1000);refresh();el('gallery').focus();pad();
+ return ()=>{dead=true;ac.abort();clearInterval(ticker);cancelAnimationFrame(frame);editor?.();clear();panel.remove()}
+}

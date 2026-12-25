@@ -1,6 +1,6 @@
-import {centerZ,radius,walkRadius} from './dock.js?v=989f8261';
-import boxes,{roofs} from './solids.js?v=989f8261';
-export const slots = [[.55,22.7],[-1.65,26],[1.85,27],[-.64,30],[1.6,33],[-1.8,32]];
+import {centerZ,radius,walkRadius} from './dock.js?v=f78a1983';
+import boxes,{roofs} from './solids.js?v=f78a1983';
+export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
 // [left, right, top Z, bottom Z]. Top elevation is two metres above sea level.

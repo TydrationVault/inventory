@@ -1,8 +1,10 @@
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
-import * as T from './three.js?v=989f8261';
-import {kiosks} from './layout.js?v=989f8261';
-import {batch} from './tackle.js?v=989f8261';
-export const loadGame=()=>import('./games.js?v=989f8261');
+import * as T from './three.js?v=f78a1983';
+import {kiosks} from './layout.js?v=f78a1983';
+import {batch,shop} from './tackle.js?v=f78a1983';
+import {lampPositions,centerZ} from './dock.js?v=f78a1983';
+import {bulbs} from './fair-stage.js?v=f78a1983';
+export const loadGame=()=>import('./games.js?v=f78a1983');
 
 const ivory=0xfff0ce,gold=0xffb744,pale=0xffea88,navy=0x12364c,wood=0x985036,cedar=0xd58448,red=0xdb4338,blue=0x3194b8,mint=0x42b9ab;
 const tau=Math.PI*2;
@@ -10,18 +12,28 @@ function sign(group,k){
  const board=document.createElement('canvas');
  board.width=896;board.height=160;
  const g=board.getContext('2d');
- const stripe=g.createLinearGradient(0,0,0,160);stripe.addColorStop(0,'#244961');stripe.addColorStop(1,'#10283c');
+ const stripe=g.createLinearGradient(0,0,0,160);
+ stripe.addColorStop(0,'#'+k.paint.toString(16).padStart(6,'0'));
+ stripe.addColorStop(1,'#0b1833');
  g.fillStyle=stripe;g.fillRect(0,0,896,160);
+ // A fan of painted rays behind raised, gilded type.
+ g.fillStyle='#ffde970f';
+ for(let i=-11;i<11;i++){
+  g.beginPath();g.moveTo(448,175);g.lineTo(448+70*i,-4);g.lineTo(479+70*i,-4);g.fill()
+ }
  g.strokeStyle='#f8bb57';g.lineWidth=5;g.beginPath();g.roundRect(7,7,882,146,16);g.stroke();
  g.lineWidth=2;g.beginPath();g.roundRect(16,16,864,128,10);g.stroke();
- g.fillStyle='#ffdc76';
+ g.fillStyle='#ffdc76';g.shadowBlur=15;g.shadowColor='#ffc53a';
  for(const x of [64,832]){
   g.beginPath();
   for(let i=0;i<10;i++){const t=(i-2.5)*Math.PI/5,r=i%2?13:31;g.lineTo(x+r*Math.cos(t),80+r*Math.sin(t))}
   g.closePath();g.fill()
  }
  g.font='900 94px Georgia,serif';g.textBaseline='middle';g.textAlign='center';
- g.fillStyle='#060f22';g.fillText(k.name,448,89,664);
+ g.shadowColor='#100d29';g.shadowBlur=9;g.lineWidth=8;g.strokeStyle='#221634';
+ g.strokeText(k.name,448,87,664);
+ g.fillStyle='#e99c37';g.fillText(k.name,448,89,664);
+ g.shadowBlur=0;
  g.fillStyle='#fff1c9';g.fillText(k.name,448,84,664);
  const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;
  const text=new T.Mesh(new T.PlaneGeometry(3.96,.707),new T.MeshBasicMaterial({map}));
@@ -104,7 +116,10 @@ function games(b,k){
   for(const x of [-1.39,1.39]){ball(b,x,1.28,-.41,.247,0xf57826,14);ring(b,x,1.28,-.41,.25,.012,navy,true,16);ring(b,x,1.28,-.41,.25,.012,navy,false,16)}
  }else prizes(b)
 }
-function build(scene,k){
+function build(scene,k,lamps){
+ const lamp=(x,y,z,r,phase,col=0xffad33)=>{
+  lamps.push([k.x+x*k.c+z*k.s,2+y,k.z-x*k.s+z*k.c,r,phase,col])
+ };
  const group=new T.Group();group.name=k.name;group.position.set(k.x,2,k.z);group.rotation.y=k.yaw;scene.add(group);
  const b=batch(),lit=batch();
  b.box(0,.47,-1.25,4.5,.94,2.5,k.paint);
@@ -129,19 +144,77 @@ function build(scene,k){
    const p=m=>[x+.16+.16*Math.cos(m*Math.PI/6),2.67-.122*Math.sin(m*Math.PI/6),.276];
    b.tri([x+.16,2.67,.276],p(j),p(j+1),col)
   }
-  ball(lit,x+.16,2.686,.31,.033,0xffed97,5)
+  ball(lit,x+.16,2.686,.31,.033,0xffed97,5);
+  lamp(x+.16,2.686,.351,.217,i*.77);
+  lamp(x+.16,.906,.054,.168,-i*.66)
  }
  b.box(0,3.18,.253,4.12,.82,.18,navy);
  b.box(0,3.62,.26,4.16,.064,.215,gold);
- for(const x of [-2,2])for(const y of [2.93,3.18,3.43])ball(lit,x,y,.365,.038,pale,5);
+ // Filament bulbs with a continuous chase from one post to the next.
+ for(let i=-9;i<=9;i++)lamp(.213*i,3.62,.392,.18,i*.61);
+ for(const side of [-1,1]){
+  for(const y of [2.93,3.18,3.43]){
+   ball(lit,side*2,y,.365,.038,pale,5);
+   lamp(side*2,y,.41,.21,y*3)
+  }
+  for(let i=0;i<7;i++)lamp(side*2.15,1.16+.22*i,.02,.196,i*.84);
+  b.tube(side*2.15,2.8,-1.12,side*2.15,3.98,-1.12,.026,.02,gold);
+  b.tri([side*2.15,3.98,-1.12],[side*2.15,3.60,-1.12],[side*1.52,3.84,-1.12],k.trim);
+  b.tri([side*2.15,3.89,-1.111],[side*2.15,3.7,-1.111],[side*1.82,3.83,-1.111],ivory);
+  ball(lit,side*2.15,4,-1.12,.05,pale,7)
+ }
+ // Enamel medallion with an eight-point star and brass side pinstripes.
+ for(const y of [.23,.78])b.box(0,y,.05,4.47,.025,.03,gold);
+ b.tube(0,.5,.047,0,.5,.076,.34,.34,gold,24);
+ b.tube(0,.5,.076,0,.5,.084,.3,.30,navy,24);
+ for(let i=0;i<16;i++){
+  const pt=m=>{const a=m*tau/16,r=m%2?.103:m%4?.181:.26;return [r*Math.cos(a),.5+r*Math.sin(a),.087]};
+  lit.tri([0,.5,.087],pt(i),pt(i+1),i%2?ivory:gold)
+ }
  games(b,k);sign(group,k);
  const booth=b.mesh(group);booth.castShadow=true;booth.receiveShadow=true;
  lit.mesh(group,true);
  return group
 }
-export function fairground(scene){
- const stalls=kiosks.map(k=>build(scene,k));
- return {update(dt,t,me){for(let i=0;i<stalls.length;i++){
-  const k=kiosks[i];stalls[i].visible=me.z>6&&Math.abs(me.x-k.x)<56
- }},dispose(){/* Shared scene cleanup releases merged meshes and canvas maps. */}}
+// Catenaries between dock lamps leave the casting arc and boardwalk
+// entrance open. They share one mesh and one animated light pass.
+function festoons(scene,lamps){
+ const wire=batch();
+ // Both sides of the welcome arch and the double lamps beside the posts.
+ for(const side of [-1,1]){
+  lamps.push([side*3.1,5.59,2.77,.93,0,0xffbc58]);
+  for(const z of [2.43,3.57])lamps.push([side*4.55,5.55,z,.95,0,0xffbd54]);
+  for(let z=11.02;z<=43.1;z+=8)for(const dz of [-.60,.60]){
+   lamps.push([side*3.55,5.54,z+dz,.96,z*.25,0xffbd54])
+  }
+ }
+ for(const [i,[x,y,z]] of lampPositions.entries()){
+  lamps.push([x,y,z,1.1,i,0xffbf56]);
+  if(!i||i===2)continue;
+  const [X,,Z]=lampPositions[i-1],count=Math.ceil(Math.hypot(x-X,z-Z)/.72);
+  const at=t=>[x+t*(X-x),y-.22-1.96*t*(1-t),z+t*(Z-z)];
+  for(let j=1;j<=count;j++){
+   const a=at((j-1)/count),b=at(j/count);
+   wire.tube(...a,...b,.012,.012,navy,4);
+   if(j===count)continue;
+   const [u,v,w]=b;
+   wire.tube(...b,u,v-.089,w,.023,.029,navy,5);
+   lamps.push([u,v-.139,w,.342,i+j*.43,j%3?0xffbb54:0xff8348])
+  }
+ }
+ wire.mesh(scene);
+ for(let i=0;i<11;i++)lamps.push([shop.x-.31,4.36,shop.z+1.4-.28*i,.16,i*.75,0xffbc49]);
+ for(let i=0;i<32;i++){
+  const a=i*2.39996,r=6+(i*7%13)*.64;
+  lamps.push([r*Math.sin(a),2.65+1.67*Math.sin(i*4)**2,centerZ+r*Math.cos(a),.099,i*5.6,0xffdc60,1])
+ }
+}
+export function fairground(scene,prefs={}){
+ const lamps=[];
+ for(const k of kiosks)build(scene,k,lamps);
+ festoons(scene,lamps);
+ const updateLights=bulbs(scene,lamps);
+ // The welcome tour can be at the games while the player is still at spawn.
+ // Let the camera frustum determine visibility.
+ return {update(dt,t){updateLights(t,prefs.light)},dispose(){/* Released by the scene. */}}
 }

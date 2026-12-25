@@ -4549,6 +4549,10 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 .bw511-record b {color:#f9faf7}
 .bw511-record small {color:#ffde88; font-size:11px}
 
+#bw .bw512-tour{position:absolute;inset:0;padding:0;margin:0;background:none;z-index:13}
+#bw:has(.bw512-tour)>:is(.bw-hint,.bw-top,.bw-left,.bw-tools,.bw-mid,.bw-low,.bw-use){visibility:hidden}
+#bw .bw512-tour .bw511-stage{pointer-events:auto}
+
 /* Boardwalk social controls share the shell's HUD and modal stacking. */
 .bws-radial.bw-pan { align-items:center; justify-content:center }
 .bws-radial .bw-card { max-width:390px; border-radius:24px; background:linear-gradient(170deg,#163c60fa,#061833fa) }
@@ -4799,9 +4803,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252230'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252230'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252230'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252324'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252324'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252324'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4816,9 +4820,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252230'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252230'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612252230" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252230'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252324'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252324'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252324'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -12214,7 +12218,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612252230";
+const HERO_PIC_V = "202612252324";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -16449,7 +16453,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612252230";
+const TYD_BUILD = "202612252324";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -29128,6 +29132,9 @@ async function wearCall(fn, args) {
   if (!d || !d.ok) { toast(r && r.error ? nice(r.error) : (d && d.reason) || "That didn't work. Try again.", true); return; }
   WEAR.of.set(ME.id, d.wear || {}); renderNav(); if (!$("avatared").classList.contains("hidden")) { renderAvatarPrev(); renderAvOpts(); } document.dispatchEvent(new CustomEvent("avatar:saved", { detail: { avatar: ME.avatar, wear: d.wear || {} } }));
 }
+function avBagHat(name) {
+  return name==="Angler Hat" ? "angler-hat" : name==="Golden Sand Crown" ? "sand-crown" : null;
+}
 let anglerView=0;
 function avPremium(box) {
   const view=++anglerView;
@@ -29137,7 +29144,7 @@ function avPremium(box) {
   const uid=ME.id;
   if(window.BWBag) BWBag.state().then(state=>{
     if(anglerView!==view||ME?.id!==uid||AVCAT!=="premium"||!box.isConnected)return;
-    const gear=state.items.filter(i=>["angler-hat","carnival-sunglasses","balloon-pin","striped-jacket","ringmaster-hat"].includes(i.key)&&i.qty>0);
+    const gear=state.items.filter(i=>["angler-hat","carnival-sunglasses","balloon-pin","striped-jacket","ringmaster-hat","sand-crown"].includes(i.key)&&i.qty>0);
     if(!gear.length)return;
     let grid=box.querySelector(".av9-grid");
     if(!grid){grid=document.createElement("div");grid.className="av9-grid";box.replaceChildren(grid)}
@@ -29146,6 +29153,7 @@ function avPremium(box) {
       btn.type="button";btn.className="av9-it"+(on?" on":"");btn.setAttribute("aria-pressed",String(!!on));
       btn.innerHTML='<span class="av9-pic"><img alt=""></span><b></b><small>Boardwalk</small><em>'+(on?"Wearing":"Put on")+'</em>';
       btn.querySelector("b").textContent=item.name;
+      if(item.key==="sand-crown")btn.querySelector("small").textContent="Until the next winner";
       btn.querySelector("img").src="art/"+(item.key==="angler-hat"?"fishing":"fair")+"/"+item.key+".webp";
       btn.onclick=async()=>{
         if(AVE.busy||uid!==ME?.id)return;
@@ -29158,12 +29166,29 @@ function avPremium(box) {
       grid.prepend(btn);
     }
   }).catch(()=>{});
-  const L = wearMine().filter(i=>i.name!=="Angler Hat"), w = avEdWear(); if (!L.length) { say(["No accessories yet", "Open a Premium Vault or redeem tickets at the Boardwalk Prize Counter to find accessories."], '<button type="button" class="btn-gold" id="av9shop">Go to the Vault Shop</button>'); $("av9shop").onclick = () => siteGo("store"); return; }
+  const L = wearMine().filter(i=>!avBagHat(i.name)), w = avEdWear(); if (!L.length) { say(["No accessories yet", "Open a Premium Vault or redeem tickets at the Boardwalk Prize Counter to find accessories."], '<button type="button" class="btn-gold" id="av9shop">Go to the Vault Shop</button>'); $("av9shop").onclick = () => siteGo("store"); return; }
   box.innerHTML = '<p class="av9-tip">Tap to put on, tap again to take off. This is saved right away.</p><div class="av9-grid">' + L.map((x, i) => { const on = w[x.slot] === x.name; return '<button type="button" class="av9-it r-' + x.tier + (on ? " on" : "") + '" data-i="' + i + '" aria-pressed="' + on + '"><span class="av9-pic"><img alt=""></span><b>' + esc(x.name) + "</b><small>" + TIER_LABEL[x.tier] + " \u00b7 " + WEAR_SLOT[x.slot] + "</small><em>" + (on ? "Wearing" : "Put on") + "</em></button>"; }).join("") + "</div>";
   box.querySelectorAll(".av9-it").forEach(b => { const x = L[+b.dataset.i]; setIcon(b.querySelector("img"), x.name); b.onclick = () => w[x.slot] === x.name ? wearCall("wear_off", { p_slot: x.slot }) : wearCall("wear_set", { p_item: x.name }); });
 }
 function avWorn(sec, key) {                                          // a Premium accessory sits on this place: say so, or a tap on a free one seems to do nothing
-  const n = avEdWear()[key]; if (!n || !AV_OPTIONS[key]) return; const d = document.createElement("div"); d.className = "av9-worn"; d.innerHTML = "<span>You are wearing <b>" + esc(n) + '</b> here.</span><button type="button">Take it off</button>'; d.lastChild.onclick = () => n==="Angler Hat"&&window.BWBag?BWBag.rpc("bw_equip",{p_key:"angler-hat",p_on:false}).then(()=>{renderAvatarPrev();renderAvOpts()}).catch(e=>toast(e.message,true)):wearCall("wear_off", { p_slot: key }); sec.appendChild(d);
+  const n = avEdWear()[key]; if (!n || !AV_OPTIONS[key]) return;
+  const hat = avBagHat(n), d = document.createElement("div");
+  d.className = "av9-worn";
+  d.innerHTML = "<span>You are wearing <b>" + esc(n) + "</b>" +
+    (hat==="sand-crown" ? ". The crown passes to the next winner." : " here.") +
+    '</span><button type="button">Take it off</button>';
+  d.lastChild.onclick = async () => {
+    if (!hat || !window.BWBag) return wearCall("wear_off", { p_slot:key });
+    if (AVE.busy) return;
+    const uid = ME?.id;
+    d.lastChild.disabled = AVE.busy = true;
+    try {
+      await BWBag.rpc("bw_equip",{p_key:hat,p_on:false});
+      if (uid===ME?.id) { renderAvatarPrev(); renderAvOpts(); }
+    } catch(e) { toast(e.message,true); }
+    finally { AVE.busy = d.lastChild.disabled = false; }
+  };
+  sec.appendChild(d);
 }
 
 /* ---------- 5. Tyde Battles: both players stand behind their heroes ---------- */
@@ -30078,7 +30103,7 @@ const BWK = (function () {
     try {
       const M = mod(); M.catch(() => {}); const m = await got; if (!ok()) return; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, ".bw-load .t2-bar").hidden = false; bar(v, .25); await looks([v.id, ...m.people.map(p => p.id)]); if (!ok()) return; bar(v, .35);
       const W = v.W = await M; if (!ok()) return; bar(v, .5); if (m.people.length + 1 > 1) q(v, ".bw-say").textContent = "Finding your friends on the pier\u2026";
-      const me = Object.assign(who(v.id, m.n), { slot: m.spot }, m.at ? at(m.at) : {});
+      const me = Object.assign(who(v.id, m.n), { slot: m.spot });
       const w = await W.mountWorld({ container: q(v, ".bw-world"), me, players: [...v.people.values()].map(p => Object.assign(who(p.id, p.n), at(p), { slot: p.spot })), settings: Object.assign({}, v.set), signal: sig, audioContext: v.audio || undefined, onProgress: f => { if (ok()) bar(v, .5 + .48 * f); }, onMove: p => { if (ok() && v.net) v.net.move(p); }, onMenu: () => { if (ok()) v.menu ? shut(v) : menu(v); }, onCancel: k => { if (ok()) fire("cancel", { kind: k }); }, onError: () => { if (ok()) fail(v, "world"); } });
       if (!ok()) { try { w.destroy(); } catch (e) {} return; }
       v.world = w; if (w.refreshWear) { const rw = w.refreshWear; w.refreshWear = x => { if (v.net) v.net.send({ t: "look" }); return rw(x); }; }      // something put on or taken off: the others look again
@@ -30305,6 +30330,8 @@ const BWK = (function () {
         note = row.kind === "rod" ? "Cast from a fishing spot at the pier." :
           row.key.endsWith("-bubble") ? "Changes the color of chat above your name." :
           row.key==="boardwalk-champion" ? "Shows your title above your name on the pier." :
+          row.key==="sand-master" ? "Your permanent title for winning the sand sculpture contest. Equip it to show Sand Master above your name on the Boardwalk." :
+          row.key==="sand-crown" ? "Wear the crown on the Boardwalk and in the Vault until someone else wins the sand sculpture contest." :
           row.key==="striped-rod" ? "Changes your fishing rod’s look. Catch odds stay the same." :
           "Changes your look on the Boardwalk and in the Vault.";
         action = btn(row.on ? "Unequip" : "Equip","t2-btn gold bb-equip",async () => {
@@ -30464,11 +30491,88 @@ const BWK = (function () {
     // Carnival games share the same E / X / touch action as the fisherman.
     // Keep movement paused and the avatar connected through every replay.
     let booth=null;
+    let exhibitionTimer,sceneVersion=0;
+    function beginTour(){
+      const w=A.world();
+      if(!w?.tour||!A.free()||booth||line)return;
+      const host=el("div","bw511-stage");
+      let tidy;
+      const win=A.win({title:"Boardwalk tour",full:true,cls:"bw512-tour",node:host,onClose(){
+        booth=null;tidy?.();
+        const hint=document.querySelector("#bw .bw-hint");if(hint)hint.hidden=false;
+        if(hint)setTimeout(()=>hint.hidden=true,4200);
+        refresh()
+      }});
+      if(!win)return;
+      booth=win;
+      try{
+        tidy=w.tour(host,win.close);
+        if(!tidy)return win.close();
+        try{localStorage.setItem("bw_intro_512_"+A.me(),"1")}catch{}
+      }catch(e){win.close()}
+    }
+    function exhibits(){
+      const w=A.world(),id=A.me(),n=++sceneVersion;
+      if(!w?.displaySand||!bag())return;
+      let lastRound=null,pending=false,serial=0;
+      const active=()=>n===sceneVersion&&w===A.world()&&A.me()===id;
+      async function sync(){
+        if(!active()||document.hidden||pending)return;
+        pending=true;
+        try{
+          const turn=serial,state=await bag().rpc("sand_state");
+          if(active()&&turn===serial)paint(state)
+        }catch{}finally{pending=false}
+      }
+      function paint(data){
+        if(!active())return;
+        serial++;w.displaySand(data);
+        if(data.round!==lastRound && data.on){
+          lastRound=data.round;
+          // An old holder may have the crown equipped when the clock advances.
+          if(typeof wearNeed==="function"&&typeof wearOf==="function"){
+            const ids=[id,...A.people().keys()].filter(i=>wearOf(i)?.hat==="Golden Sand Crown");
+            if(ids.length)wearNeed(ids,true).then(()=>{
+              if(!active())return;
+              for(const i of ids)if(wearOf(i)?.hat!=="Golden Sand Crown"){
+                if(id===i){w.refreshWear(wearOf(id)||{});if(typeof renderNav==="function")renderNav()}
+                else if(A.people().has(i))A.upsert({id:i,wear:wearOf(i)||{}})
+              }
+            }).catch(()=>{})
+          }
+        }
+      }
+      publish=paint;
+      sync();exhibitionTimer=setInterval(sync,45000)
+    }
+    let publish=()=>{};
+    async function openSand(){
+      const world=A.world(),id=A.me(),host=el("div","bw511-stage");
+      let tidy;
+      const win=A.win({title:"Sand sculptures",cls:"bw511-arcade",full:true,node:host,onClose(){
+        booth=null;
+        try{tidy?.()}finally{world.setArcade?.(false)}
+      }});
+      if(!win)return;
+      booth=win;
+      const wait=el("div","bw511-load","Opening the beach…");wait.append(button("Back to the beach",win.close,"bw-b"));host.append(wait);
+      const active=()=>booth===win&&world===A.world()&&id===A.me();
+      try{
+        const mod=await A.W().loadSand();
+        if(!active())return;
+        wait.remove();
+        tidy=mod.contest({host,player:id,username:typeof ME!=="undefined"&&ME?.id===id?ME.username:null,close:win.close,light:A.get("light"),cue:key=>world.fairCue?.(key),publish,
+          rpc:async(name,args)=>{if(!active())throw Error("Visit the beach again.");return bag().rpc(name,args)}});
+        if(active())world.setArcade?.(true);else tidy?.()
+      }catch(e){if(active()){win.close();A.say("Couldn't open the beach. Please try again.")}}
+    }
     function atBooth(){
-      return A.W()?.nearestGame?.(A.world()?.snapshot?.());
+      const p=A.world()?.snapshot?.();return A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p);
     }
     async function launch(k){
       if(booth || line || !A.free())return;
+      if(k.id==="welcome"){beginTour();return}
+      if(k.id==="sand"){openSand();return}
       if(k.id==="prizes"){openPrizes();return}
       const world=A.world(),owner=A.me(),host=el("div","bw511-stage");
       const pending=el("div","bw511-load","Opening "+k.name+"…");
@@ -30517,7 +30621,7 @@ const BWK = (function () {
       try{
         const game=await A.W().loadGame();if(!valid())return;
         pending.remove();
-        cleanup=game.playGame({id:k.id,container:host,cue:key=>world.fairCue?.(key),close:win.close,onStart,onFinish});
+        cleanup=game.playGame({id:k.id,container:host,light:A.get("light"),cue:key=>world.fairCue?.(key),close:win.close,onStart,onFinish});
         if(valid())world.setArcade?.(true);else cleanup?.()
       }catch(e){
         if(valid()){win.close();A.say("Couldn’t open the game. Try again.",3500)}
@@ -30617,7 +30721,7 @@ const BWK = (function () {
       if (!hud) return;
       const w = A.world(), near = w?.nearby();
       const kiosk = !line && atBooth();
-      const txt = kiosk ? (kiosk.id==="prizes" ? "Prizes" : "Play "+kiosk.name)
+      const txt = kiosk ? (kiosk.id==="welcome"?"Watch tour":kiosk.id==="sand"?"Build & vote":kiosk.id==="prizes" ? "Prizes" : "Play "+kiosk.name)
         : line ? label[line.k] : near?.shop ? "Talk" : near?.occupied ? "Spot in use" : near?.spot >= 0 ? "Cast" : "";
       hud.classList.toggle("bw511-play",!!kiosk);
       hud.hidden = (!kiosk && !enabled && !line) || !txt || !A.free();
@@ -30891,10 +30995,10 @@ const BWK = (function () {
     }
 
     function leave() {
-      visit++; booth?.close(); stop(); clearInterval(poll); clearTimeout(fade);
+      sceneVersion++;clearInterval(exhibitionTimer);publish=()=>{};visit++; booth?.close(); stop(); clearInterval(poll); clearTimeout(fade);
       store?.close(); hud?.remove(); card?.remove(); hud=card=null;
     }
-    A.on("in",({first}={})=>{
+    A.on("in",({first,again}={})=>{
       leave();
       const ticket=visit;
       enabled=first?.fishing!==false;
@@ -30910,6 +31014,11 @@ const BWK = (function () {
       card=el("div","bf510-catch");card.setAttribute("role","status");card.hidden=true;
       A.hud("use").append(hud); A.hud("mid").append(card);
       refresh(); poll=setInterval(refresh,120);
+      exhibits();
+      if(!again&&A.world()?.tour){
+        let seen=false;try{seen=localStorage.getItem("bw_intro_512_"+A.me())==="1"}catch{}
+        if(!seen)beginTour()
+      }
       if (first?.fishing==null && bag()) bag().state().then(s=>{
         if (ticket===visit && s.on?.fishing===false) toggle(false);
       }).catch(()=>{});
@@ -31156,12 +31265,12 @@ const BWSocial = (function (A) {
  return {open:()=>toggle(true,true),wheel:openWheel,players};
 })(BWK.api);
 
-/* ================= OWNER PANEL: THE BOARDWALK (5.10.0) =================
-   The two off switches, chat reports, mutes, what the daily orders paid, and tickets or gear for one player. The server checks the owner on every request;
+/* ================= OWNER PANEL: THE BOARDWALK (5.12.0) =================
+   Contest moderation, activity switches, chat reports, mutes, what the daily orders paid, and tickets or gear for one player. The server checks the owner on every request;
    the reports come from the room server, with the messages as they were really sent. */
 async function ownBoardwalk() {
   const box = $("ownbody"), my = ++OWN_LQ, ok = () => my === OWN_LQ && box.isConnected && OWN.tab === "boardwalk";
-  box.innerHTML = '<section class="t2-panel"><h2 class="t2-h2">Open or closed</h2><div id="obsw"><p class="pe2-empty">Loading\u2026</p></div></section><section class="t2-panel"><h2 class="t2-h2">Chat reports</h2><div id="obrep"><p class="pe2-empty">Loading\u2026</p></div></section>' +
+  box.innerHTML = '<section class="t2-panel"><h2 class="t2-h2">Open or closed</h2><div id="obsw"><p class="pe2-empty">Loading\u2026</p></div></section><section class="t2-panel"><h2 class="t2-h2">Sand sculptures</h2><div id="obsand"></div></section><section class="t2-panel"><h2 class="t2-h2">Chat reports</h2><div id="obrep"><p class="pe2-empty">Loading\u2026</p></div></section>' +
     '<section class="t2-panel"><h2 class="t2-h2">Muted players</h2><div id="obmut"></div></section><section class="t2-panel"><h2 class="t2-h2">One player</h2><form class="pe2-find" id="obf" role="search" autocomplete="off"><div class="pe2-s">' + T2.ic("Search", 18) + '<input class="t2-in" id="obq" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player"></div><button class="t2-btn" type="submit">Find</button></form><div id="obp" aria-live="polite"></div></section>' +
     '<section class="t2-panel"><h2 class="t2-h2">Paid out, last 14 days</h2><div id="obday"></div></section>';
   $("obf").onsubmit = e => { e.preventDefault(); find($("obq").value.trim()); };
@@ -31203,7 +31312,156 @@ async function ownBoardwalk() {
     p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { b.disabled = true; mute(id, name, +b.dataset.m).finally(() => { b.disabled = false; }); });
     let tok = ownTok(); $("obg").onsubmit = async e => { e.preventDefault(); const b = $("obg").querySelector("button"), n = Math.trunc(+$("oba").value || 0); if (!n) return toast("Type an amount", true); b.disabled = true; const x = await call("owner_bw_give", { p_token: tok, p_user: id, p_key: $("obk").value, p_qty: n, p_reason: $("obw").value }); b.disabled = false; if (x.bad) return toast(x.bad, true); tok = ownTok(); toast("Saved for " + name); player(id, name); };
   }
-  week(); reports();
+  // Keep the report list and all player information inside this owner tab.
+  // Only one entry loads a renderer, and only while its preview is open.
+  function sand() {
+    const el = $("obsand"), panel = $("ownerp");
+    const active = () => ok() && el.isConnected && !panel?.classList.contains("hidden");
+    let state, all = false, page = 0, busy = false, open = null, cleanup, names;
+    const limit = 12;
+    const previewModule = () => import(new URL("boardwalk/preview.js?v="+TYD_BUILD, document.baseURI).href);
+    function add(parent, tag, cls, value) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (value != null) n.textContent = value;
+      parent.append(n);
+      return n;
+    }
+    function button(parent, label, fn, cls = "t2-btn") {
+      const b = add(parent, "button", cls, label); b.type = "button";
+      b.onclick = () => { if (!busy && active()) fn(b); };
+      return b;
+    }
+    const notice = add(el, "p", "ob-note");
+    notice.setAttribute("role", "status");
+    const body = add(el, "div");
+    function closePreview() {
+      if (!open) return;
+      cleanup?.(); cleanup = null;
+      open.container.remove();
+      open.trigger.setAttribute("aria-expanded", "false");
+      open.trigger.textContent = "Review"; open = null;
+    }
+    // Owner navigation may replace ownbody, remove its contents or hide ownerp.
+    const observer = new MutationObserver(() => {
+      if (!active()) { observer.disconnect(); closePreview(); }
+    });
+    observer.observe(box, {childList:true});
+    if (panel) observer.observe(panel, {childList:true,attributes:true,attributeFilter:["class"]});
+    function message(text, bad = false) {
+      notice.style.color = bad ? "#ffb8a9" : "";
+      notice.textContent = text;
+    }
+    async function request(name, args, done) {
+      if (busy || !active()) return;
+      busy = true;
+      body.inert = true;
+      message(name === "owner_sand_state" ? "Checking entries…" : "Saving…");
+      let r;
+      try { r = await sb.rpc(name, args || {}); } catch (error) { r = {error}; }
+      busy = false;
+      if (!active()) return;
+      body.inert = false;
+      if (r?.data?.why === "denied" || [401,403].includes(r?.status)) { closePreview(); state = null; }
+      if (!r?.data?.ok || r.error) {
+        const missing = /PGRST202|find the function|does not exist/i.test([r?.error?.code,r?.error?.message].join(" "));
+        const msg = missing ? "The 5.12 sand contest is not installed yet." :
+          r?.data?.reason || "Couldn’t verify that change. Refresh and try again.";
+        message(msg, true);
+        if (!state) { body.replaceChildren(); button(body, "Try again", load); }
+        else toast(msg, true);
+        return;
+      }
+      message(""); done(r.data);
+    }
+    function load() {
+      request("owner_sand_state", null, r => { state = r; render(); });
+    }
+    async function review(item, row, trigger, label) {
+      const same = open?.trigger === trigger;
+      closePreview(); if (same) return;
+      const container = add(row, "div"), view = add(container, "div", "", "Opening preview…");
+      open = {container, trigger};
+      trigger.textContent = "Close"; trigger.setAttribute("aria-expanded", "true");
+      view.style.cssText = "margin:8px auto;max-width:390px;height:210px;border-radius:14px;background:#071a33;overflow:hidden";
+      const hint = add(container, "p", "ob-note");
+      const actions = add(container, "div", "ob-b"); actions.style.marginTop = "8px";
+      function base() {
+        actions.replaceChildren();
+        hint.textContent = "Drag to rotate the sculpture.";
+        button(actions, "Remove", confirmRemoval);
+      }
+      function confirmRemoval() {
+        actions.replaceChildren();
+        hint.textContent = item.round === state.round ?
+          "Remove this entry? It can’t be replaced. Removing it before the deadline cancels its rewards." :
+          "Remove this display? Past rewards stay with the player. This can’t be undone.";
+        const cancel = button(actions, "Cancel", () => { base(); actions.firstChild.focus(); });
+        button(actions, "Confirm removal", () => request("owner_sand_hide", {p_entry:item.id}, () => {
+          closePreview(); toast("Sculpture removed.");
+          state.entries = state.entries.filter(x => x.id !== item.id);
+          render(); load();
+        }), "t2-btn gold");
+        cancel.focus();
+      }
+      container.onkeydown = e => {
+        if (e.key !== "Escape" || busy) return;
+        e.preventDefault(); e.stopPropagation(); closePreview(); trigger.focus();
+      };
+      try {
+        const mod = await previewModule();
+        if (!active() || open?.container !== container) return;
+        names = mod.names; label.textContent = title(item);
+        view.replaceChildren(); cleanup = mod.preview(view, item.design, true);
+        base();
+      } catch (_) {
+        if (!active() || open?.container !== container) return;
+        view.remove();
+        hint.textContent = "Couldn’t load this preview. Close it and try again.";
+      }
+    }
+    const title = item => (names?.[item.name] || "Sculpture " + (+item.name + 1)) + " · " + item.username;
+    function render() {
+      closePreview(); body.replaceChildren();
+      const top = add(body, "div", "ob-row"), info = add(top, "div");
+      add(info, "b", "", "Round " + state.round);
+      add(info, "small", "", state.on ? "Pausing hides entries and freezes the countdown." : "Resume to continue this round.");
+      const sw = button(top, "", () => request("owner_sand_switch", {p_on:!state.on}, r => {
+        state.on = r.on; render(); message(r.on ? "Contest resumed." : "Contest paused.");
+      }), "ob-sw");
+      sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "Sand contest");
+      sw.setAttribute("aria-checked", String(state.on)); add(sw, "i"); add(sw, "span", "", state.on ? "Open" : "Paused");
+      const flagged = state.entries.filter(x => x.reports > 0), rows = all ? state.entries : flagged;
+      const tabs = add(body, "div", "ob-b");
+      for (const [mode,label] of [[false,"Reported ("+flagged.length+")"],[true,"All ("+state.entries.length+")"]]) {
+        const b = button(tabs, label, () => { all = mode; page = 0; render(); }, mode === all ? "t2-btn gold" : "t2-btn");
+        b.setAttribute("aria-pressed", String(mode === all));
+      }
+      button(tabs, "Refresh", load);
+      if (!rows.length) add(body, "p", "ob-note", all ? "No entries to show." : "No reported sculptures.");
+      page = Math.max(0, Math.min(page, Math.ceil(rows.length / limit) - 1));
+      const captions = [];
+      for (const entry of rows.slice(page * limit, (page + 1) * limit)) {
+        const row = add(body, "article", "ob-sand-entry"), line = add(row, "div", "ob-row"), text = add(line, "div");
+        const label = add(text, "b", "", title(entry)); captions.push([label,entry]);
+        add(text, "small", "", "Round " + entry.round + " · " + entry.reports + (entry.reports===1 ? " report" : " reports"));
+        const b = button(line, "Review", target => review(entry, row, target, label));
+        b.setAttribute("aria-expanded", "false");
+      }
+      if (!names && captions.length) previewModule().then(mod => {
+        if (!active()) return;
+        names = mod.names;
+        for (const [label,item] of captions) if (label.isConnected) label.textContent = title(item);
+      }).catch(() => {});
+      if (rows.length > limit) {
+        const nav = add(body, "div", "ob-b");
+        button(nav, "Previous", () => { page--; render(); }).disabled = page === 0;
+        button(nav, "Next", () => { page++; render(); }).disabled = (page + 1) * limit >= rows.length;
+      }
+    }
+    load();
+  }
+  week(); reports(); sand();
 }
 
 /* ================= NEWS FOR RETURNING VISITORS (5.9.1) =================
