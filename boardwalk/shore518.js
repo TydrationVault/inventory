@@ -3,6 +3,7 @@ import * as T from './three.js?v=18a1fb25';
 import {batch,signInk} from './tackle.js?v=7f56554600';
 
 
+import {pierGate} from './land.js?v=60cea83301';
 const tau=2*Math.PI;
 const people=[
  ['lounger',21.2,18,0,{body:'fem',height:1.01,skin:'#b07650',hair:'bob',hairColor:'#381e17',top:'tank',topColor:'#10b5ba',bottomColor:'#fff9e1',glasses:'shades'}],
@@ -97,7 +98,7 @@ function flock(scene){
 // Timber fingerboards hang on a pair of bronze rails. The two faces
 // have opposite points because the same silhouette is seen from behind.
 function directory(scene,x,y,z,side,rows,gateway=false){
- const unit=gateway?.41:.362, w=gateway?3.04:2.58, d=gateway?.068:.167;
+ const unit=gateway?pierGate.unit:.362, w=gateway?pierGate.board:2.58, d=gateway?.068:.167;
  const group=new T.Group();group.position.set(x,y,z);group.rotation.y=side===1?0:Math.PI;
  group.name='Wayfinding • '+rows.map(r=>r[0]).join(' / ');scene.add(group);
  const c=document.createElement('canvas');c.width=1440;c.height=660;
@@ -132,8 +133,9 @@ function directory(scene,x,y,z,side,rows,gateway=false){
   g.fillStyle='#fff4d8';g.fillText(text,dir<0?798:642,113,966);g.restore();
   for(const j of [-1,1])frame.tube(j*(w/2-.24),y+.126,d-.006,j*(w/2-.24),y+.126,d+.017,.024,.021,0xffce74,7)
  }
- for(const a of [-.86,.86]){
-  frame.box(a,.029,d-.128,.069,unit*3.83,.06,0x70402a);
+ const brace=gateway?pierGate.hanger:.86;
+ for(const a of [-brace,brace]){
+  frame.box(a,.029,d-.128,gateway?.093:.069,unit*3.83,.06,0x70402a);
   if(!gateway)frame.box(a*.5,0,d-.115,.96,.12,.098,0x204455)
  }
  const geometry=new T.BufferGeometry();
@@ -144,13 +146,14 @@ function directory(scene,x,y,z,side,rows,gateway=false){
 }
 function wayfinding(scene){
  const frame=batch();
- for(const x of [-.86,.86]){
-  frame.tube(x,6.18,2.77,x,8.47,2.77,.033,.033,0x4b3429);
-  for(const y of [6.23,7.52,8.06])frame.tube(x,y,2.77,x,y+.101,2.77,.059,.059,0xd99e51)
+ const {z,mid,unit,hanger,sill}=pierGate;
+ for(const x of [-hanger,hanger]){
+  frame.tube(x,mid-unit*1.74,z,x,sill,z,.043,.043,0x4b3429);
+  for(const y of [mid-unit*1.74,mid+unit*1.64,sill-.2])frame.tube(x,y,z,x,y+.122,z,.079,.079,0xd99e51)
  }
  frame.mesh(scene);
- directory(scene,0,6.86,2.694,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sculptures  ·  Mack',1,2]],true);
- directory(scene,0,6.86,2.846,1,[['Beach House',0,0],['Studio  ·  Arena',1,2],['Cottage',-1,1]],true);
+ directory(scene,0,mid,z-.076,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sculptures  ·  Mack',1,2]],true);
+ directory(scene,0,mid,z+.076,1,[['Beach House',0,0],['Studio  ·  Arena',1,2],['Cottage',-1,1]],true);
  // Give each street junction its nearest destinations instead of
  // repeating a full directory every few steps.
  for(const x of [-22,7,34.95]){

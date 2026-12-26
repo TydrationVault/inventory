@@ -1,7 +1,7 @@
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=7f56554600';
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=7f56554600';
-import {petArt} from './pet-art.js?v=7f56554600';
+import {petArt} from './pet-art.js?v=60cea83301';
 import {batch,sign} from './tackle.js?v=7f56554600';
 
 export const breeds={german_shepherd:'shepherd',golden_retriever:'golden',labrador:'labrador',french_bulldog:'frenchie',rottweiler:'rottweiler'};

@@ -1,7 +1,7 @@
 // Copper and enameled iron. Each of the six amber panes is bounded by
 // physical mullions, a skirt and a vented cap. No camera-facing light disks.
 import {batch} from './tackle.js?v=7f56554600';
-import {lift517} from './land.js?v=7f56554600';
+import {lift517,pierGate} from './land.js?v=60cea83301';
 import {lampPositions} from './dock.js?v=7f56554600';
 const iron=0x122c40,blue=0x185169,bronze=0xb96c36,rim=0xefbb67;
 export function lightPier(scene,p,idx){
@@ -39,6 +39,8 @@ export function lightPier(scene,p,idx){
  // Derive pole origins from the moved mesh so a relocated bench never
  // leaves an old lamp, or a hovering light source on the promenade.
  const remove=new Uint8Array(p.length/3);
+ // The full-width gateway now replaces the central posts and the old arch.
+ remove.fill(1,255207,258372);
  function replace(start,end){
   remove.fill(1,start,end);
   let l=Infinity,r=-Infinity,n=Infinity,f=-Infinity;
@@ -61,12 +63,12 @@ export function lightPier(scene,p,idx){
   const [x,z]=replace(base,base+575);
   sleeve(x,z,2,5.09);lantern(x,5.5,z,1.09)
  }
- replace(256676,257052);replace(229975,230751);
+ replace(229975,230751);
  for(const side of [-1,1]){
-  const y=5.09+lift517(2.77),X=side*3.29;
-  b.tube(side*2.77,y,2.77,X,y,2.77,.06,.048,blue);
-  b.tube(side*2.86,y-.35,2.77,X,y,2.77,.042,.029,bronze);
-  lantern(X,y+.401,2.77,1.12)
+  const {x,z}=pierGate,y=5.09+lift517(z),X=side*(x+.72);
+  b.tube(side*(x+.14),y,z,X,y,z,.06,.048,blue);
+  b.tube(side*(x+.166),y-.35,z,X,y,z,.042,.029,bronze);
+  lantern(X,y+.401,z,1.12)
  }
  for(const [j,end] of [233343,235935,238527,241119,243711].entries()){
   replace(end-784,end);

@@ -4,7 +4,7 @@ import * as T from './three.js?v=18a1fb25';
 import {batch,sign} from './tackle.js?v=7f56554600';
 import {person,dispose} from './person.js?v=7f56554600';
 import {rentals} from './beach.js?v=7f56554600';
-import * as street from './land.js?v=7f56554600';
+import * as street from './land.js?v=60cea83301';
 import {directions,bearing148} from './directions.js?v=7f56554600';
 const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);

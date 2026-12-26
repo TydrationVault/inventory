@@ -1,4 +1,4 @@
-import {playerAsset} from './player-asset.js?v=5e737daa';
+import {playerAsset} from './player-asset.js?v=60cea83301';
 // Boardwalk 5.14 • Survey line z=-27.4. All house and shop geometry sits on
 // the land side of the boundary. Entrances and rental boards face the sea.
 import * as T from './three.js?v=18a1fb25';
@@ -8,8 +8,8 @@ import {dispose} from './person.js?v=7f56554600';
 const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
       gold=0xf0b459,wood=0xb37a51,pine=0x865033,blue=0x347197;
 // Offset each sign toward the garden so it never hides the entrance.
-// Top of the furnished penthouse balcony in homes-5141c.bin (1/512 m).
-// The lower dark handrail at 6.82 m belongs to the floor below.
+// Top of the Bay Villa terrace (1/512 m).
+// Keep the exact social coordinate system used by earlier clients.
 export const penthouseDeck=5174/512;
 export const signOffsets=[0,-4.55,4.55,4.55];
 const lots=[
@@ -271,21 +271,16 @@ function boulevard(parent){
   }
   prev=p
  }
- for(const x of [35.45,50.33]){
-  box(x,.49,-4.46,4.6,1.01,.32,cream);
-  box(x,1.04,-4.46,4.63,.10,.41,wood);
-  box(x,.8,-5.74,4.58,1.64,1.69,0x628c51)
- }
  // Side gardens and low boundary walls frame each end of the road.
  for(const side of [-1,1]){
   for(const i of [0,1,2,3]){
-   const x=side*(54.55+i*3.16);
+   const x=side*(56.35+i*3.16);
    box(x,.69,-3.85,3.27,1.38,.46,0xe3d6c5);
    box(x,1.42,-3.85,3.29,.17,.54,cream);
    box(x,1.34,-5.85,3.32,2.68+Math.sin(i)*.24,3.33,i%2?0x528060:0x497c57);
    palm(b,x,-6.72+i*.29,4.8+2*Math.sin(i*2))
   }
-  for(const [x,z,h] of [[11.5,-3.21,7.6],[33.82,-3.11,6.29],[52.4,-3.28,7.18],[15.88,-14,10.4],[48,-15.1,11.35]])if(side<0||x!==15.88)palm(b,x*side,z,h);
+  for(const [x,z,h] of [[11.5,-2.75,7.6],[32.12,-1.69,6.29],[54.95,-2.68,7.18],[15.88,-14,10.4],[48,-15.1,11.35]])if(side<0||x!==15.88)palm(b,x*side,z,h);
   for(const [x,w] of [[7.3,6.33],[12.03,1.74],[33.02,2.61],[38.35,4.5],[48.12,3.58],[51.24,1.79],[60.35,10.88]])planter(b,x*side,-.63,w)
  }
  finish(b,parent);
@@ -299,7 +294,7 @@ function boulevard(parent){
 // Baked streetscape replaces the fallback without changing door anchors,
 // collision, visibility or the active room if someone enters during loading.
 async function replaceFacades(url,signal,originals,groups,refresh,closed){
- const res=await playerAsset('homes-5141c.bin',url,signal);if(!res.ok)throw Error('House scenery unavailable');
+ const res=await playerAsset('villas-5164.bin',url,signal);if(!res.ok)throw Error('House scenery unavailable');
  const data=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  if(closed()||signal?.aborted)return;
  const header=new Uint32Array(data,0,4);
@@ -310,26 +305,6 @@ async function replaceFacades(url,signal,originals,groups,refresh,closed){
   if(!n||n%3||n>165000||offset+n*9>data.byteLength)throw Error('Invalid house geometry');
   const packed=new Int16Array(data,offset,3*n);
   const pos=Float32Array.from(packed,x=>x/512);
-  // #07 has a decorative crossbeam below the porch ceiling. Recess its
-  // underside into the trim so a cap clears the ground-level passage.
-  if(tier===2)for(let k=0;k<pos.length;k+=3){
-   if(Math.abs(pos[k])<2.1&&pos[k+2]>-3.12&&pos[k+1]>2.24&&pos[k+1]<2.5)
-    pos[k+1]=2.51+(pos[k+1]-2.24)*.44
-  }
-  // The walkable balcony has a clear lane along the railing. Draw the
-  // small dining set at the east end and tuck both loungers against the
-  // glazing so friends walking past cannot stand inside the furniture.
-  if(tier===3)for(let k=0;k<pos.length;k+=9){
-   let furnishing=true;
-   for(let j=k;j<k+9;j+=3){
-    const x=pos[j],y=pos[j+1],z=pos[j+2];
-    if(x<=-4.9||x>=5.3||y<penthouseDeck||y>11.1||z<=-3.57||z>=-1.46){furnishing=false;break}
-   }
-   if(furnishing){
-    const table=pos[k]>2;
-    for(let j=k;j<k+9;j+=3)if(table)pos[j]+=3.39;else pos[j+2]-=.57
-   }
-  }
   offset+=6*n;
   const rgb=new Uint8Array(data,offset,3*n);
   const color=Float32Array.from(rgb,x=>(x/255)**2.2);
@@ -344,32 +319,58 @@ async function replaceFacades(url,signal,originals,groups,refresh,closed){
   geo.computeVertexNormals();
   const m=new T.Mesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
   m.name=['','Shore Street · Studio','Shore Street · Cottage','Shore Street · Beach House'][tier];
-  m.castShadow=m.receiveShadow=true;groups[tier].add(m);dispose(originals[tier]);
-  if(tier===1){
-   const b=batch();rail(b,-1.55,.18,-1.77,3.65,cream,true);
-   finish(b,groups[tier])
-  }
+  m.castShadow=m.receiveShadow=true;
+  // Keep the villa itself under its active rooftop apartment. Only the
+  // simplified distant terrace is swapped out for the playable one.
+  (tier===3?groups[tier].parent:groups[tier]).add(m);
+  dispose(originals[tier]);
   if(tier===3){
-   const b=batch();podium(b);
-   b.box(0,6.72,-2.95,18.2,.19,3.46,cream);
-   rail(b,0,6.82,-1.29,13.34,ink);
-   // Stanchions stand in for the omitted translucent glass.
-   for(let i=0;i<=9;i++){
-    const x=-6.68+i*1.757;
-    b.box(x,10.56,-1.35,.066,.918,.068,ink);
-    b.box(x,13.65,-3.653,.063,.892,.068,ink)
+   const b=batch(),y=penthouseDeck;
+   // A full-depth service wing carries the upstairs lounge to the right
+   // of the original roof. Keep this structure in the balcony camera too.
+   const base=batch(),pillar=0xe9d6b6;
+   base.box(11.19,4.88,-8.88,4.38,9.76,11.68,pillar);
+   for(const h of [.16,4.296,7.52,9.6])base.box(11.19,h,-8.88,4.54,.197,11.87,cream);
+   for(const h of [2.192,5.951,8.641]){
+    for(const x of [10.275,12.107]){
+     base.box(x,h,-2.958,1.67,h>8?1.64:2.61,.112,ink);
+     for(let j=0;j<(h>8?8:13);j++)base.box(x,h+(.5+j-(h>8?4:6.5))*.19,-2.866,1.51,.131,.153,wood)
+    }
    }
-   for(const x of [-6.68,9.13]){
-    for(let i=1;i<=6;i++)b.box(x,13.65,-3.653-i*1.985,.068,.892,.068,ink);
-    b.box(x,10.56,-2.48,.068,.918,.068,ink)
+   base.box(10.345,9.80,-8.774,5.998,.272,11.59,cream);
+   base.box(0,y-.68,-8.95,16.112,1.16,11.42,0xe4d8c3);
+   base.box(0,y-.354,-1.775,16.85,.151,3.239,cream);
+   for(const x of [-7.4,-3.8,3.8,7.4])base.box(x,y-1.457,-2.216,.326,2.142,2.04,cream);
+   finish(base,groups[tier].parent);
+   b.box(11.09,y+1.776,-8.63,5.05,3.66,11.59,pillar);
+   b.box(11.09,y+3.632,-8.63,5.24,.23,11.92,cream);
+   for(const x of [9.66,11.08,12.51]){
+    b.box(x,y+1.77,-2.78,1.28,2.76,.141,ink);
+    for(let j=0;j<13;j++)b.box(x,y+.62+.19*j,-2.68,1.164,.128,.128,wood)
    }
-   b.box(1.24,9.525,-1.54,15.18,.063,.113,0xffce8b);
+   b.box(0,y-.223,-8.59,17.28,.423,11.77,cream);
+   b.box(0,y-.17,-1.775,16.82,.317,3.239,cream);
+   b.box(0,y-.042,-1.775,16.83,.082,3.208,wood);
+   b.box(0,y-.063,-.155,16.92,.119,.14,wood);
+   b.box(0,y+2.09,-8.71,17.1,4.18,11.28,0xf2ddc4);
+   b.box(0,y+4.31,-8.63,17.72,.28,11.83,cream);
+   windowBay(b,0,y+1.952,-3.062,14.5,3.77,8,ink);
+   for(let i=-3;i<=3;i++)b.box(i*2.32,y+4.091,-8.56,.139,.204,11.91,wood);
+   rail(b,0,y,-.219,16.71,ink);
+   for(const side of [-1,1]){
+    for(const z of [-1.756,-3.12])b.box(8.355*side,y+.515,z,.079,1.03,.079,ink);
+    for(const h of [.21,.47,.73,1])b.box(8.355*side,y+h,-1.669,.087,.056,2.899,h===1?wood:ink)
+   }
+   // The cornice meets the existing roof with no gap under the slab.
+   
+   b.box(0,y-1.199,-8.924,16.53,.12,11.31,wood);
+
    finish(b,groups[tier])
   }
  }
  refresh?.()
 }
-export function housesView(scene,{signal,refresh,modelURL=new URL('shore5141.bin',import.meta.url)}={}){
+export function housesView(scene,{signal,refresh,modelURL=new URL('villas5164.bin',import.meta.url)}={}){
  const root=new T.Group(),groups={},originals={};let dead=false;
  root.position.z=-27.4;root.name='Boardwalk · Homes';scene.add(root);
  boulevard(root);
@@ -384,8 +385,8 @@ export function housesView(scene,{signal,refresh,modelURL=new URL('shore5141.bin
  // Coordinates refer to the centre of the actual entrance on each model.
  function entrance(tier){
   const packed=!originals[tier].parent;
-  const [x,y,z]=tier===1?(packed?[2.37,.193,-3.27]:[-1.64,.18,-2.39]):
-   tier===2?(packed?[0,.122,-3.025]:[0,.26,-2.39]):[0,.48,-1.12];
+  const [x,y,z]=packed?[[0,0,0],[0,.5,-2.411],[0,.5,-2.64],[0,.6,-3.052]][tier]:
+   tier===1?[-1.64,.18,-2.39]:tier===2?[0,.26,-2.39]:[0,.48,-1.12];
   return {x:groups[tier].position.x+x,y,z:root.position.z+z,packed}
  }
  // The public wire only carries x/z and facing. Interpret those coordinates
@@ -394,7 +395,7 @@ export function housesView(scene,{signal,refresh,modelURL=new URL('shore5141.bin
   const depth=Math.max(0,Math.min(1,(-27.18-p.z)/3.17));
   const x=Math.max(-8.41,Math.min(8.41,p.x))*.735;
   return !originals[3].parent?
-   {x,y:penthouseDeck,z:root.position.z-1.76-.55*depth}:
+   {x:p.x*.96,y:penthouseDeck,z:root.position.z-.56-1.97*depth}:
    {x,y:9.67,z:root.position.z-2.28-.22*depth}
  }
  return {groups,ready,entrance,railPoint,dispose(){if(dead)return;dead=true;dispose(root)}}
@@ -407,9 +408,9 @@ export function housesView(scene,{signal,refresh,modelURL=new URL('shore5141.bin
 export function walkIn(env,block,tier,dogs){
  const {cam,player,root,scene}=env;
  const door=block.entrance(tier),{x,y,z}=door;
- const start=tier===3?-25.23:-26.53,depth=tier===3?.83:1.06;
+ const start=tier===3?-25.23:-26.53,depth=door.packed?.58:tier===3?.83:1.06;
  const step=door.packed?(tier===1?-28.9:-28.64):(tier===1?-28.64:-28.58);
- const rise=tier===3?-.69-27.4:step;
+ const rise=door.packed?z+depth+.48:tier===3?-.69-27.4:step;
  const height=tier===2&&door.packed?2.32:tier===3?2.54:2.42;
  // Oversized headwear ends the exterior shot just before the porch beam.
  const tall=player.model.clearance+.025>height;
@@ -421,7 +422,7 @@ export function walkIn(env,block,tier,dogs){
  fixed.box(0,height/2,0,w*2,height,.044,0x0a1a28);
  fixed.box(0,height+.054,depth/2,w*2+.18,.108,depth+.12,cream);
  fixed.box(0,0,depth/2,w*2+.1,.025,depth,wood);
- if(tier===3)for(let j=0;j<3;j++)fixed.box(0,-.08-j*.16,depth+.135+.25*j,2.4,.16,.3,cream);
+ if(tier===3&&!door.packed)for(let j=0;j<3;j++)fixed.box(0,-.08-j*.16,depth+.135+.25*j,2.4,.16,.3,cream);
  for(const side of [-1,1]){
   fixed.box(side*(w+.038),height/2,depth*.5,.076,height,depth,slate);
   fixed.box(side*(w+.046),height/2,depth,.096,height,.092,cream);
@@ -447,7 +448,7 @@ export function walkIn(env,block,tier,dogs){
   clock+=dt;
   if(clock>=duration||block.entrance(tier).packed!==door.packed)return false;
   const phase=clock/duration,at=start-speed*clock;
-  const groundAt=q=>y*(tier===3?smooth((z+depth+.9-q)/.85):smooth((step+.26-q)/.42));
+  const groundAt=q=>y*(door.packed?smooth((z+(tier===3?2.6:1.6)-q)/(tier===3?1.32:1)):tier===3?smooth((z+depth+.9-q)/.85):smooth((step+.26-q)/.42));
   const ground=groundAt(at);
   const swing=smooth((phase-.12)/.42)*1.5;
   panels[0].rotation.y=-swing;panels[1].rotation.y=swing;

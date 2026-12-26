@@ -1,10 +1,12 @@
-import {arenaFacade} from './arena516.js?v=7f56554600';
+import {loadInteriors} from './interiors5164.js?v=60cea83301';
+import {parcels} from './parcels5164.js?v=60cea83301';
+import {arenaFacade} from './arena516.js?v=60cea83301';
 import {mountWheel516} from './wheel516.js?v=7f56554600';
 import {vaultStage} from './vault-stage.js?v=7f56554600';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=7f56554600';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=60cea83301';
 import {enterCourt} from './court.js?v=18a1fb25';
-export {previewDog} from './pet-preview.js?v=7f56554600';
-export {dogPortrait} from './player-asset.js?v=5e737daa';
+export {previewDog} from './pet-preview.js?v=60cea83301';
+export {dogPortrait} from './player-asset.js?v=60cea83301';
 export {reelChallenge} from './reeling.js?v=430d7eecf9';
 import {sandBeach} from './sand-beach.js?v=7f56554600';
 import {tourPanel} from './tour.js?v=7f56554600';
@@ -21,15 +23,15 @@ import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech
 import {icon} from './catch-art.js?v=d4719300';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=7f56554600';
-import boxes516 from './solids.js?v=7f56554600';
-import * as street from './land.js?v=7f56554600';
-import {valid,slots,clamp,surface} from './land.js?v=7f56554600';
-import {neighborhood,tourHeight} from './neighborhood.js?v=7f56554600';
+import {life} from './life.js?v=60cea83301';
+import boxes516 from './solids.js?v=60cea83301';
+import * as street from './land.js?v=60cea83301';
+import {valid,slots,clamp,surface} from './land.js?v=60cea83301';
+import {neighborhood,tourHeight} from './neighborhood.js?v=60cea83301';
 import {clearWardrobe} from './wardrobe.js?v=7f56554600';
 import {person,dispose} from './person.js?v=7f56554600';
-import {coast} from './scene.js?v=7f56554600';
-import {controls} from './controls.js?v=7f56554600';
+import {coast} from './scene.js?v=60cea83301';
+import {controls} from './controls.js?v=60cea83301';
 import {soundscape} from './audio.js?v=7f56554600';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
@@ -841,7 +843,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const all=Array.from(others.values());
   [water,ambient,stall]=await Promise.all([task(coast(scene,renderer,signal),.31),
    task(life(scene,signal).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
-   ...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
+   loadInteriors(signal),...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,
     renderer,refresh(){renderer.shadowMap.needsUpdate=true},valid,surface});
@@ -858,6 +860,20 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
+   setParcels:parcels(scene,signal),
+   dropPoint(){
+    if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;
+    const floor=street.support(m.x,m.z);
+    return floor&&Math.abs(floor[0]-m.y)<.30?{x:m.x,y:floor[0],z:m.z}:null
+   },
+   voiceRange(id){
+    if(dead||room?.preview||town?.entering)return Infinity;
+    const peer=others.get(id),hall=window.hall516;
+    if(!peer||peer.touring||peer.removed)return Infinity;
+    if(hall?.inside)return hall.voiceRange?.(id)??Infinity;
+    if(!present(peer)||!crowd.includes(peer)||facade516?.hasVisitor(id))return Infinity;
+    return player.pivot.position.distanceTo(peer.pivot.position)
+   },
    canShowTip:()=>!dead&&!paused&&!current&&!tour&&!arcade&&!player.kind&&!player.air.flying&&!player.air.land&&!m.moving&&!m.crouching&&!room&&!town?.entering&&!surf.wet&&surf.pose==='idle',
    forgetCup150:id=>town?.bar.forget(id),
    refreshCups150(ids){

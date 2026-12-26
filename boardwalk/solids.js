@@ -3,6 +3,12 @@ import {fairSolids,vaultCenter} from './layout.js?v=7f56554600';
 import {dockSolids} from './dock.js?v=7f56554600';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
+// One dimension for the taper, guardrails, gateway, and walk boundary.
+// The iron posts are centred on the handrail where it crosses the arch.
+export const entranceWidth=z=>5-Math.max(0,Math.min(1,(z-1)/6));
+const gateZ=2.77;
+export const pierGate={z:gateZ,x:entranceWidth(gateZ)-.1,sill:7.76,board:4.38,unit:.577,mid:6.49,hanger:1.39};
+const {x:gx,z:gz,sill,unit,mid,board}=pierGate;
 const streetBench=x=>[
  [x-.9,x+.9,-17.235,-16.75,0,.45,'wood'],
  [x-.9,x+.9,-17.29,-17.18,0,.91,'wood'],
@@ -75,8 +81,7 @@ export default [
  // Keep the original stair open up to Mack, with the hut and rails solid.
  shifted(towerShift,[-22.16,-17.84,12.21,18.36,0.0,6.01]),
  [-35.534,-35.479,17.59,21.42,0,3.06],[-34.521,-34.466,17.59,21.42,0,3.06],
- [-2.93,-2.43,2.52,3.02,2,7.7],
- [2.43,2.93,2.52,3.02,2,7.7],
+ ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,2,sill]),
  [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,2,4.08],
  // Posts line up with the edge of the sculpture sign.
  ...[-2,2].map(t=>[marqueeX+t-.11,marqueeX+t+.11,marqueeZ-.96,marqueeZ-.74,0,4]),
@@ -116,6 +121,11 @@ export default [
 
 // Overhangs stop the camera and constrain jumps while leaving the floor clear.
 export const roofs=[
+ // Lintel, suspended directions and curved corner knees. The full floor
+ // and the two former post locations stay open for players and pets.
+ [-gx-.315,gx+.315,gz-.325,gz+.325,sill-.084,sill+2.465],
+ [-board/2,board/2,gz-.156,gz+.156,mid-unit*1.87,sill],
+ ...[-1,1].map(s=>[s*gx-.74,s*gx+.74,gz-.12,gz+.12,sill-1.35,sill]),
  // Bandstand, street canopies, ice cream, shelter, café
  [-56.91,-51.09,-16.86,-11.04,4.2,8.3],
  [-40.63,-35.37,-15.1,-10.42,3.42,7.05],

@@ -1,5 +1,5 @@
-import {seaside} from './shore518.js?v=7f56554600';
-import {lift517} from './land.js?v=7f56554600';
+import {seaside} from './shore518.js?v=60cea83301';
+import {lift517} from './land.js?v=60cea83301';
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';

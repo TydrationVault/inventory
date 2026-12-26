@@ -1,11 +1,88 @@
 import {metalType} from './metal-type.js?v=7f56554600';
 import {moveFleet} from './voyage5163.js?v=7f56554600';
-import {lightPier} from './lanterns.js?v=7f56554600';
-import {lift517} from './land.js?v=7f56554600';
+import {lightPier} from './lanterns.js?v=60cea83301';
+import {lift517,pierGate} from './land.js?v=60cea83301';
 import {batch} from './tackle.js?v=7f56554600';
 import {upgradeCoast} from './architecture.js?v=7f56554600';
 import {centerZ} from './dock.js?v=7f56554600';
 import * as T from './three.js?v=18a1fb25';
+// A fluted iron pair sits directly over the tapered handrails. The enamel
+// arch is built at its actual span so the raised letters keep their proportions.
+function entrance(scene){
+ const {x:r,z,sill}=pierGate,deck=2+lift517(z),group=new T.Group(),frame=batch();
+ group.position.z=z;group.name='Boardwalk • gateway';scene.add(group);
+ const ink=0x092942,steel=0x165978,edge=0x318ba1,brass=0xeeb35d,shadow=0x9f5c27;
+ for(const side of [-1,1]){
+  const x=r*side;
+  const band=(y,w,h,color)=>frame.box(x,y,0,w,h,w,color);
+  // The plinth wraps around the deck fascia down to the joist.
+  band(deck-.16,.55,.42,ink);band(deck+.24,.50,.55,steel);
+  band(deck+.055,.576,.09,brass);band(deck+.47,.57,.082,ink);band(deck+.55,.475,.08,brass);
+  band((deck+sill)/2,.39,sill-deck,steel);
+  for(const k of [-1,1]){
+   frame.box(x,(deck+sill)/2,k*.197,.232,sill-deck-1.35,.029,ink);
+   frame.box(x,(deck+sill)/2,k*.218,.054,sill-deck-1.48,.021,edge);
+   frame.box(x+k*.196,(deck+sill)/2,0,.024,sill-deck-1.35,.252,ink)
+  }
+  band(sill-.39,.44,.089,brass);band(sill-.203,.505,.261,steel);
+  band(sill-.068,.60,.106,brass);
+  // An arced knee on each end of the lintel.
+  for(let j=0;j<10;j++){
+   const pt=(i,h,a)=>[side*(r-.16-1.23*(1-Math.cos(i*Math.PI/20))),sill-1.35+1.28*Math.sin(i*Math.PI/20)+h,a];
+   for(const k of [-1,1]){
+    frame.panel(pt(j,0,k*.119),pt(j,.154,k*.119),pt(j+1,.154,k*.119),pt(j+1,0,k*.119),steel);
+    frame.panel(pt(j,.018,k*.122),pt(j,.066,k*.122),pt(j+1,.066,k*.122),pt(j+1,.018,k*.122),brass)
+   }
+   for(const h of [0,.154])frame.panel(pt(j,h,-.119),pt(j,h,.119),pt(j+1,h,.119),pt(j+1,h,-.119),ink)
+  }
+ }
+ frame.box(0,sill,0,2*r+.63,.168,.65,ink);
+ frame.box(0,sill+.088,0,2*r+.55,.06,.58,brass);
+ const span=r+.17,curve=x=>sill+1.383+.953*(1-(x/span)**2);
+ // Closed arch with a raised stepped cap, seen from both ends.
+ for(let j=0;j<36;j++){
+  const a=span*(j/18-1),b=span*((j+1)/18-1);
+  for(const k of [-1,1]){
+   function stripe(y,Y,z){
+    frame.panel([a,curve(a)+y,k*z],[b,curve(b)+y,k*z],[b,curve(b)+Y,k*z],[a,curve(a)+Y,k*z],y===0?steel:brass)
+   }
+   frame.panel([a,sill,k*.222],[b,sill,k*.222],[b,curve(b),k*.222],[a,curve(a),k*.222],ink);
+   stripe(0,.127,.264);stripe(.083,.127,.27);stripe(-.079,-.043,.228)
+  }
+  for(const [h,d,c] of [[.127,.27,steel],[0,.264,shadow]]){
+   frame.panel([a,curve(a)+h,-d],[b,curve(b)+h,-d],[b,curve(b)+h,d],[a,curve(a)+h,d],c)
+  }
+ }
+ for(const s of [-1,1]){
+  const x=s*span;
+  frame.box(x,(curve(x)+sill)/2+.066,0,.15,curve(x)-sill+.13,.54,steel);
+  frame.box(x,sill+.774,0,.034,1.314,.564,brass)
+ }
+ const iron=frame.mesh(group);iron.name='Boardwalk • rail piers';iron.castShadow=true;
+ for(const side of [-1,1]){
+  const face=new T.Group(),type=batch();group.add(face);
+  face.position.set(0,sill,.225*side);face.rotation.y=side===1?0:Math.PI;
+  // Gold and teal compass roses at each end of the arch.
+  for(const k of [-1,1]){
+   const x=k*(r-.315),y=.785;
+   type.tube(x,y,0,x,y,.053,.257,.257,0xd79641,24);
+   type.tube(x,y,.053,x,y,.061,.219,.219,0x133a53,24);
+   for(let j=0;j<8;j++){
+    const p=(a,h,z)=>[x+h*Math.sin(a*Math.PI/4),y+h*Math.cos(a*Math.PI/4),z];
+    const tip=p(j,j%2?.18:.326,.072);
+    type.tri(p(j-.5,.087,.073),tip,p(j,0,.108),j%2?0x27858b:0xd8933f);
+    type.tri(p(j+.5,.087,.073),tip,p(j,0,.108),j%2?0x8aebe3:0xffedab)
+   }
+   // Tapered gold rules follow the line of the brand name.
+   for(const h of [1.64,1.733]){
+    type.tri([k*1.71,h-.021,.02],[k*1.71,h+.021,.02],[k*(h>1.7?2.93:3.26),h,.02],0xf6c373)
+   }
+  }
+  metalType(type,'TYDRATION',0,1.699,.006,3.019,.231,.054,.397,true);
+  metalType(type,'BOARDWALK',0,.811,.006,7.68,.851,.098,.123,false);
+  type.mesh(face,true).name='Boardwalk • relief sign'
+ }
+}
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');
@@ -120,27 +197,7 @@ export async function coast(scene,renderer,signal){
  light.shadow.camera.updateProjectionMatrix(); light.shadow.mapSize.set(2048,2048);light.shadow.bias=-.00032;light.shadow.normalBias=.087;
  scene.add(light,light.target,new T.HemisphereLight(0xfff3ff,0xffccbd,1.60));
  scene.fog=new T.FogExp2(0xffd7bf,.0088);
- // Two enamel faces and relief lettering can be read from the beach
- // and from the top of the walkway without mirrored text.
- for(const side of [-1,1]){
-  const face=new T.Group();scene.add(face);
-  face.position.set(0,8.55+lift517(2.77),2.77+side*.214);face.rotation.y=side<0?Math.PI:0;
-  const panel=batch(),type=batch();
-  panel.box(0,0,-.018,3.44,.956,.061,0x092b48);
-  for(const k of [-1,1]){
-   panel.box(0,k*.456,.034,3.39,.028,.042,0xf3bd68);
-   panel.box(k*1.682,0,.034,.027,.91,.042,0xf3bd68);
-   panel.box(k*1.008,.215,.039,.455,.012,.032,0xe4964b);
-   const x=k*1.451,y=.199;
-   for(const j of [-1,1]){
-    type.tri([x-.12,y,.05],[x,y+j*.046,.055],[x+.12,y,.05],0x66dcd5);
-    type.tri([x,y-.138,.05],[x+j*.04,y,.06],[x,y+.138,.05],0xffde9e)
-   }
-  }
-  metalType(type,'TYDRATION',0,.212,.021,1.33,.119,.03,.286,true);
-  metalType(type,'BOARDWALK',0,-.117,.028,3.03,.333,.073,.079,false);
-  panel.mesh(face);type.mesh(face,true)
- }
+ entrance(scene);
  const uniform={time:{value:0},lightMode:{value:false}};
  const vert=`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
  const sky=new T.Mesh(new T.SphereGeometry(240,32,16),new T.ShaderMaterial({

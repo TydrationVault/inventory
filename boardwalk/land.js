@@ -1,5 +1,5 @@
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
-import boxes,{roofs} from './solids.js?v=7f56554600';
+import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=60cea83301';
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
@@ -13,7 +13,7 @@ export const flights=[
 export const lift517=z=>1.15*Math.max(0,Math.min(1,(z-1)/7,(39-z)/7));
 // The entrance fans gently into the promenade. Keep this profile shared
 // by the deck mesh, the guarded walking edge and the sand passage.
-export const entranceWidth=z=>5-clamp((z-1)/6,0,1);
+export {entranceWidth,pierGate};
 export const walkEdge=z=>entranceWidth(z)-.56;
 export function surface(x,z){
  if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>centerZ+walkRadius)return null;

@@ -1,6 +1,7 @@
+import {interiorArt} from './interiors5164.js?v=60cea83301';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {amount,radial} from './controls.js?v=7f56554600';
+import {amount,radial} from './controls.js?v=60cea83301';
 import * as T from './three.js?v=18a1fb25';
 import {batch,signInk} from './tackle.js?v=7f56554600';
 import {person} from './person.js?v=7f56554600';
@@ -155,11 +156,11 @@ function facade(scene){
 }
 // The same octagon describes the walkable gallery, the entry corridors,
 // the rails and the face of the grandstand. Distances in arena metres.
-const halfX=28,halfZ=30,stepX=11.5,stepZ=5.8,nSteps=18,stepRun=nSteps*.37,stepHalf=1.38,
- upperX=stepX+stepRun,upperY=4.41,walkway=2.18,
+const halfX=33,halfZ=31.8,stepX=15.25,stepZ=5.8,nSteps=18,stepRun=nSteps*.37,stepHalf=1.38,
+ upperX=stepX+stepRun,upperY=4.41,walkway=3.20,
  seatX=5.15,seatZ=14.85,counterX=7,counterZ=21.25,spawnZ=21.12,
- rowZ=17.6,entry=22.06,cornerCut=7,edgeX=upperX+walkway,north=-rowZ-walkway,south=27.55,
- ringX=9.5,ringZ=9.1;
+ rowZ=19.2,entry=22.06,cornerCut=7,edgeX=upperX+walkway,north=-rowZ-walkway,south=27.55,
+ ringX=9.5,ringZ=9.1,tableX=stepX+3.2,seatFront=5.72-rowZ,duelZ=12.55;
 const stairs=z=>Math.abs(Math.abs(z)-stepZ)<=stepHalf-.29;
 const shell=(x,z)=>Math.max(Math.abs(x)-upperX,-z-rowZ,z-entry,
  (Math.abs(x)-upperX+cornerCut+Math.max(-z-rowZ,z-entry))/Math.SQRT2);
@@ -172,7 +173,7 @@ function ok(x,z,height){
   return d>=.32&&d<=walkway-.35
  }
  if(height>0)return stairs(z)&&a>=stepX-.5&&a<=upperX+.35;
- if(z< -11.46&&a>1.68&&a<10.64||a>13.64&&a<16.89&&b<3.72||z<11.04&&z>ringZ&&Math.abs(a-8.24)<1.13)return false;
+ if(z<seatFront+.42&&a>1.68&&a<10.64||a>tableX-1.06&&a<tableX+2.19&&b<3.72||z<11.04&&z>ringZ&&Math.abs(a-8.24)<1.13)return false;
  if(a>seatX-.86&&a<seatX+4.9&&z>seatZ-.9&&z<seatZ+.98)return false;
  if(Math.abs(a-counterX)<2.86&&z>counterZ-.98)return false;
  if(a<3.0&&z>entry-1.21)return true;
@@ -194,8 +195,8 @@ function cameraSolids(){
  box(0,upperY-.29,entry+3,2*halfX,.28,6);
  box(0,upperY,entry+walkway+3,2*halfX,4,6);
  for(const s of [-1,1]){
-  box(s*6.15,0,-14.69,8.32,3.73,5.68);
-  box(s*15.19,0,0,2.48,1.59,6.4);
+  box(s*6.15,0,seatFront-2.81,8.32,3.73,5.68);
+  box(s*(tableX+.49),0,0,2.48,1.59,6.4);
   box(s*8.24,0,9.91,1.47,.98,1.56);
   box(s*counterX,0,counterZ+.58,4.9,4.23,2.54);
   box(s*12.75,0,entry+3,18.84,upperY-.01,6.5);
@@ -217,7 +218,7 @@ function cameraSolids(){
 // A continuous mezzanine bridges the entrance. The accessible promenade
 // follows each bevel, with four flights to the floor. Seating blocks are
 // split by illuminated step aisles which continue through numbered portals.
-function grandstand(room,steel,led,fans,rnd){
+function grandstand(room,steel,led,fans,rnd,fit){
  const V=upperX,N=rowZ,S=entry,C=cornerCut,corner=Math.SQRT2-1;
  const endpoints=d=>[[V-C+d*corner,-N-d],[V+d,-N+C-d*corner],[V+d,S-C+d*corner],
   [V-C+d*corner,S+d],[-V+C-d*corner,S+d],[-V-d,S-C+d*corner],[-V-d,-N+C-d*corner],[-V+C-d*corner,-N-d]];
@@ -267,16 +268,22 @@ function grandstand(room,steel,led,fans,rnd){
    const n=Math.round(span0/1.13);
    for(let j=0;j<n;j++){
     const a=(j*2/n-1)*span0,b=((j+1)*2/n-1)*span0;
-    strip(-.04,.145,upperY-.49,j%2?0x192e43:0x19293c,a+.042,b-.042);
+    strip(-.04,.145,upperY-.49,j%2?0x21394f:0x1d3349,a+.042,b-.042);
+    const l=a+.05,r=b-.05;
+    fit.oak.panel(P(-.058,l,.367),P(-.058,r,.367),P(-.058,r,1.12),P(-.058,l,1.12),j%2?0x573831:0x4e3429);
+    rail(-.068,l,r,1.131,.014,0xe5b779,fit.brass);
+    if(j%3===0)fit.brass.tube(...P(-.07,l,.18),...P(-.07,l,upperY-.53),.022,.022,0x9d7e56,6)
     rail(-.057,a+.085,b-.085,.27,.023,0xbc955f);
     rail(-.057,a+.085,b-.085,upperY-.68,.023,0x4e6e81)
    }
    // Cast bronze wall sconces accent the continuous circulation route.
    for(const j of [-1,1]){
     const at=span0*j*.59;
-    rail(-.18,at-.158,at+.158,2.28,.129,0x35485b);
-    steel.tube(...P(-.17,at,1.88),...P(-.17,at,2.69),.087,.087,0xae8955);
-    led.tube(...P(-.229,at,1.974),...P(-.229,at,2.602),.061,.061,0xffe4a7)
+    fit.halos.push([...P(-.265,at,2.245),1.04,0xffbc7a]);
+    // Ocean Modern wall lights face inward at every corner.
+    fit.sconce((x,y,z)=>P(-.183-z*1.82,at+x*1.82,1.83+1.82*y),
+      [[fit.brass,0xd8ac6b],[led,0xffe9b6]]);
+    for(const y of [1.816,2.66])rail(-.178,at-.138,at+.138,y,.031,0xd2ac72,fit.brass)
    }
   }
   const gates=i===1?[-stepZ,stepZ].map(z=>z-(S-N)*.5):i===5?[-stepZ,stepZ].map(z=>z+(S-N)*.5):[];
@@ -345,7 +352,7 @@ function grandstand(room,steel,led,fans,rnd){
  for(const side of [-1,1]){
   const mid=side*6.15;
   for(let row=0;row<4;row++){
-   const y=(row+1)*.625,front=-11.88-row*1.406;
+   const y=(row+1)*.625,front=seatFront-row*1.406;
    for(const f of [-1,1]){
     const x=mid+f*2.452;
     steel.box(x,y/2,front-.704,3.243,y,1.412,0x263750);
@@ -364,12 +371,14 @@ function grandstand(room,steel,led,fans,rnd){
   }
   for(const f of [-1,1]){
    const x=mid+f*.809;
-   steel.tube(x,1.061,-12.09,x,3.48,-17.49,.041,.041,0xdab77e)
+   steel.tube(x,1.061,seatFront-.21,x,3.48,.11-rowZ,.041,.041,0xdab77e)
   }
   // Judges’ tables fit the galleries between each pair of stairways.
-  const x=side*14.7;
+  const x=side*tableX;
   steel.box(x,.58,0,1.18,1.16,6.4,0x142339);
-  steel.box(x,1.165,0,1.37,.085,6.53,0x754730);
+  fit.oak.box(x,1.165,0,1.37,.085,6.53,0x965334);
+  fit.brass.box(x-side*.677,1.168,0,.032,.025,6.54,0xe8ba73);
+  for(let j=-19;j<=19;j++)fit.oak.box(x-side*.594,.586,.16*j,.018,.867,.106,0x674333);
   led.box(x-side*.605,1.06,0,.035,.036,6.38,0xe3b27a);
   led.box(x-side*.605,.12,0,.035,.036,6.38,0xa17f33);
   for(let k=-1;k<=1;k++){
@@ -379,9 +388,9 @@ function grandstand(room,steel,led,fans,rnd){
    steel.tube(x,1.217,z-.5,x,1.289,z-.5,.14,.13,0x252e36);
    steel.tube(x,1.289,z-.5,x+side*.33,1.49,z-.4,.019,.019,metal);
    steel.tube(x+side*.33,1.49,z-.4,x+side*.45,1.548,z-.36,.053,.068,midnight);
-   fans.seat(side*15.96,.072,z,-side*pi/2,rnd)
+   fans.seat(side*(tableX+1.26),.072,z,-side*pi/2,rnd)
   }
-  board(room,side*14.09,.606,0,3.66,.655,side===1?'JUDGES':'PRESS','',-side*pi/2,'#e1c587',512);
+  board(room,side*(tableX-.61),.606,0,3.66,.655,side===1?'JUDGES':'PRESS','',-side*pi/2,'#e1c587',512);
   // A four-step corner ladder leads from the floor to the canvas.
   const stairX=side*8.24;
   for(let j=0;j<4;j++){
@@ -390,7 +399,7 @@ function grandstand(room,steel,led,fans,rnd){
    led.box(stairX,h-.023,z+.196,1.39,.035,.02,0xc6a463)
   }
  }
- board(room,0,1.98,-17.49,3.36,1.016,'STANDINGS','P L A Y E R   D U E L S',0,'#afdcea',640);
+ board(room,0,1.98,.11-rowZ,3.36,1.016,'STANDINGS','P L A Y E R   D U E L S',0,'#afdcea',640);
  // Four separate routes between the promenade and the main concourse.
  for(let s of [-1,1])for(let k of [-1,1]){
   const z=stepZ*k;
@@ -409,7 +418,67 @@ function grandstand(room,steel,led,fans,rnd){
   }
  }
 }
+// Reuse the house assets at their real scale. Packed furniture contains
+// only vertex positions (in mm) and triangles divided into two finishes.
+// One texture packs the stone, oak and woven cloth grain into R, G and B.
+function finishes(){
+ const {models:villaAssets,tiles:clubSamples}=interiorArt();
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=384;
+ const g=canvas.getContext('2d');g.fillStyle='#c1a480';g.fillRect(0,0,384,384);
+ const map=new T.CanvasTexture(canvas),sheet=new Image();
+ map.wrapS=map.wrapT=1000; // Three.js RepeatWrapping
+ map.anisotropy=4;
+ sheet.onload=()=>{g.drawImage(sheet,0,0);map.needsUpdate=true};sheet.src=clubSamples;
+ const catalog=villaAssets.map(src=>{
+  const d=new DataView(Uint8Array.from(atob(src),c=>c.charCodeAt(0)).buffer);
+  let i=0;
+  function read(){const v=d.getInt16(i,true);i+=2;return v}
+  const p=Array.from({length:read()},()=>[read()*.001,read()*.001,read()*.001]);
+  const f=[];while(i<d.byteLength)f.push([read(),read(),read(),read()]);
+  return (project,mats)=>{
+   const out=p.map(v=>project(...v));
+   for(const [k,a,b,c] of f)mats[k][0].tri(out[a],out[b],out[c],mats[k][1])
+  }
+ });
+ return {map,halos:[],chair:catalog[0],pendant:catalog[1],sconce:catalog[2],oak:batch(),stone:batch(),leather:batch(),brass:batch()}
+}
+function houseFinish(mesh,map,key){
+ // Continuous world scale across a full batch. Use the dominant face
+ // of each triangle so bevels and cabinet end grain keep their proportions.
+ const finish={
+  leather:[0x51474a,19,.48],oak:[0x4a3020,29,.46],stone:[0x6a7e8a,66,.29],brass:[0xecbd6c,51,.61],metal:[0x7b91a6,49,.31]
+ }[key];
+ const m=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
+ mesh.material.dispose();mesh.material=m;mesh.name='Boxing Club / '+key;
+ const plain=key==='metal'||key==='brass';
+ if(!plain){
+ const geo=mesh.geometry,p=geo.getAttribute('position'),n=geo.getAttribute('normal'),uv=[];
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i));
+  const top=ny>nx&&ny>nz;
+  uv.push((!top&&nx>nz?z:x)*finish[2],(top?z:y)*finish[2])
+ }
+ geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ m.map=map;
+ }
+ m.customProgramCacheKey=()=>'venue5164'+key;
+ const grain=key==='oak'?'(.46+.91*grain.g)':key==='stone'?'(.53+.58*grain.r)':'(.78+.43*grain.b)';
+ m.onBeforeCompile=shader=>{
+  if(!plain)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+   'vec3 grain=texture2D(map,vMapUv).rgb; diffuseColor.rgb*='+grain+';');
+  const tint=new T.Color(finish[0]).toArray().map(v=>v.toFixed(4)).join(',');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 eyeClub=normalize(vViewPosition);
+   float gleam=pow(max(0.,dot(normal,normalize(eyeClub+vec3(-.3,.68,.59)))),${finish[1]}.);
+   float edgeClub=pow(max(0.,1.-abs(dot(normal,eyeClub))),3.);
+   outgoingLight+=vec3(${tint})*(.41*gleam+.21*edgeClub);
+   #include <opaque_fragment>`);
+ };
+ return mesh
+}
+
 function bowl(){
+ const fit=finishes();
  const room=new T.Scene();room.background=new T.Color(0x0e1326);
  const light=new T.HemisphereLight(0xd6ecff,0x847e95,1.58),key=new T.DirectionalLight(0xffe5c1,1.39);
  key.position.set(-4,12,6);room.add(light,key);
@@ -419,11 +488,11 @@ function bowl(){
  // human height of the hardware when stretching the two horizontal axes.
  const apron=batch();
  ring.scale.set(ringX/7.3,1,ringZ/6.5);frame.scale.copy(ring.scale);masks.scale.copy(ring.scale);
- const markAisle=groundPaint(room,ring);
+ const markAisle=groundPaint(room,ring,fit.map);
  for(const side of [-1,1]){
   steel.box((halfX-.3)*side,8,0,.42,16,2*halfZ,midnight);steel.box(0,8,(halfZ-.5)*side,2*halfX,16,.4,midnight);
   for(let i=-5;i<=5;i++){
-   const x=i*4.86,z=i*5.12;
+   const x=i*5.86,z=i*5.48;
    steel.box((halfX-1)*side,7.75,z,.75,15.5,.45,rim);
    steel.box(x,7.7,(halfZ-1.05)*side,.57,15.4,.58,rim);
    for(let j=0;j<3;j++){
@@ -437,7 +506,7 @@ function bowl(){
   }
 
  }
- for(let z of [-22,-15,-8,0,8,15,22]){
+ for(let z of [-27,-22,-15,-8,0,8,15,22,27]){
   steel.box(0,13.4,z,2*halfX-.6,.16,.25,metal);steel.box(0,14.7,z,2*halfX-.6,.16,.24,metal);
   for(let i=2-halfX;i<halfX-2;i+=2)steel.tube(i,13.4,z,i+1,14.7,z,.058,.058,rim,5),steel.tube(i+1,14.7,z,i+2,13.4,z,.058,.058,rim,5)
  }
@@ -453,18 +522,20 @@ function bowl(){
  floor.box(0,-.043,0,14.6,.084,13,0x36486a);
  apron.mesh(frame,true);corners(frame,masks);
  floor.mesh(ring);
- const lamps=lighting(room,steel,led);
+ 
  for(let k of [-1,1]){
   if(k>0)board(room,0,11.33,k*(halfZ-1.64),14.8,2.84,'THE ARENA','T Y D R A T I O N     /     S H O R E   S T R E E T',k>0?pi:0);
   board(room,(halfX-1.67)*k,11.56,0,12.6,2.53,k>0?'EAST STAND':'WEST STAND','R I N G S I D E',-k*pi/2);
  }
- furnishing(room,steel,led);
+ furnishing(room,steel,led,fit);
  const rank=board(room,0,9.47,1-rowZ,8.1,2.15,'LEADERS','TODAY');
  for(let i of [-1,1])steel.tube(i*3.43,10.49,.89-rowZ,i*3.43,15.55,.89-rowZ,.051,.051,metal);
- board(room,0,3.79,halfZ-1.5,5.17,.58,'SHORE STREET','',pi);
+ board(room,0,3.79,28.45,5.17,.58,'SHORE STREET','',pi);
  const fans=seatSections(room);
  let seed=51860;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- grandstand(room,steel,led,fans,rnd);
+ grandstand(room,steel,led,fans,rnd,fit);
+ const lamps=lighting(room,steel,led,fit.halos);
+ for(const kind of ['oak','leather','brass','stone'])houseFinish(fit[kind].mesh(room),fit.map,kind);
  steel.mesh(room);led.mesh(room,true);
  fans.build();
  return {room,rank,masks,anim(t,on,cheer,camera){
@@ -495,46 +566,58 @@ function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=f
  mesh.position.set(...at);mesh.rotation.y=yaw;if(flat)mesh.rotateX(-pi/2);
  parent.add(mesh);return mesh
 }
-function furnishing(room,steel,led){
+function furnishing(room,steel,led,fit){
  for(const side of [-1,1]){
   const desk=side*counterX,accent=side>0?0xf5957c:0x75c8cc,oak=0x704133;
   // Box seats are individual upholstered chairs, with piping, arms and brass feet.
   for(let i=0;i<5;i++){
    const x=side*(seatX+i*1.01);
-   steel.box(x,.159,seatZ,.45,.32,.42,rim);
+   steel.box(x,.089,seatZ,.62,.18,.6,rim);
    steel.box(x,.039,seatZ,.61,.051,.58,metal);
-   steel.box(x,.392,seatZ,.786,.224,.86,midnight);
-   steel.box(x,.558,seatZ,.829,.129,.839,0x3d5165);
-   steel.box(x,.88,seatZ+.394,.829,.854,.171,0x344863);
-   steel.tube(x-.387,1.301,seatZ+.412,x+.387,1.301,seatZ+.412,.075,.075,0x3c5775);
-   for(let j=-1;j<=1;j++){
-    steel.tube(x+j*.208,.531,seatZ+.48,x+j*.208,1.262,seatZ+.48,.015,.015,0x607a8c,6)
+   // Bay Villa lounge seat, reupholstered in club leather. The
+   // mounting plate keeps the cushion at the same height as the sit pose.
+   const hide=side>0?0x802c47:0x195773;
+   fit.chair((u,y,v)=>[x+v,.18+y,seatZ-u],[[fit.brass,0xcca66a],[fit.leather,hide]]);
+   for(let j of [-1,1]){
+    fit.oak.box(x+j*.375,.802,seatZ+.008,.132,.049,.795,oak);
+    fit.brass.tube(x+j*.378,.765,seatZ-.347,x+j*.378,.765,seatZ+.31,.018,.018,0xb69259,6)
    }
-   steel.tube(x-.372,1.244,seatZ+.487,x+.372,1.244,seatZ+.487,.009,.009,0xdbb576,6);
-   for(let s of [-1,1]){
-    const X=x+s*.432;
-    for(let z of [-.26,.28])steel.tube(X,.372,seatZ+z,X,.825,seatZ+z,.023,.023,0xc49a59);
-    steel.box(X,.842,seatZ,.097,.08,.77,oak)
-   }
+   fit.brass.tube(x-.399,.977,seatZ+.421,x+.399,.977,seatZ+.421,.018,.018,0xd9aa67,8);
+   fit.leather.box(x,.734,seatZ+.428,.766,.326,.04,hide);
+   for(const h of [.586,.88])fit.brass.tube(x-.342,h,seatZ+.451,x+.342,h,seatZ+.451,.006,.006,0xc69e69,5);
+   for(const j of [-1,1])fit.brass.tube(x+j*.342,.586,seatZ+.451,x+j*.342,.88,seatZ+.451,.006,.006,0xc69e69,5);
   }
   {
-  const steel=batch(),led=batch(),station=group(room,desk,0,counterZ);
+  const steel=batch(),led=batch(),station=group(room,desk,0,counterZ),
+   wood=batch(),stone=batch(),burnished=batch();
   station.rotation.y=pi;const roomBack=group(station,-desk,0,-counterZ);
   // A bronze underlit worktop, fluted timber and back bar.
   steel.box(desk,3.68,counterZ+.42,4.88,1.042,.289,midnight);
   for(const front of [1])board(roomBack,desk,3.68,counterZ+(front>0?.573:-1.765),4.77,.98,side>0?'AFTERGLOW':'TRAINER',side>0?'F R U I T   B A R':'H E R O E S   /   X P',front>0?0:pi,side>0?'#ffb39f':'#a9f4ed',768);
   steel.box(desk,2.075,counterZ-1.54,4.78,4.18,.44,0x142839);
   steel.box(desk,.526,counterZ,4.75,1.07,.98,0x2f1e26);
-  for(let x=-15;x<=15;x++)steel.box(desk+.147*x,.551,counterZ+.5,.11,.818,.051,[0x734833,0x583629,0x915535][(x+15)%3]);
+  for(let x=-15;x<=15;x++)wood.box(desk+.147*x,.551,counterZ+.5,.11,.818,.051,[0x734833,0x583629,0x915535][(x+15)%3]);
   for(let s of [-1,1]){
    const x=desk+2.301*s;
-   steel.box(x,1.608,counterZ-1.22,.152,3.14,.151,oak);
+   wood.box(x,1.608,counterZ-1.22,.152,3.14,.151,oak);
    steel.tube(x,.08,counterZ+.46,x,3.134,counterZ+.46,.062,.062,0xd8aa61,10);
    steel.box(x,1.9,counterZ-1.115,.033,2.26,.018,accent)
   }
-  steel.box(desk,1.098,counterZ,4.88,.129,1.086,0x626874);
+  stone.box(desk,1.098,counterZ,4.88,.129,1.086,0xcac3af);
+  stone.box(desk,1.175,counterZ,4.91,.029,1.11,0xeeead9);
+  burnished.box(desk,1.099,counterZ+.546,4.91,.023,.016,0xdab069);
+  for(let j of [-1,1]){
+   // Mediterranean Villa pendant with a shortened stem below the soffit.
+   const x=desk+1.64*j;
+   fit.halos.push([desk-1.64*j,2.41,counterZ-.092,.82,0xffcb88]);
+   fit.pendant((a,v,c)=>[x+a,v<=.25?2.43+v:2.68+(v-.25)*.242,counterZ+.092+c],
+    [[burnished,0x896538],[led,side>0?0xffca8d:0xffe2bc]]);
+   for(const y of [2.435,2.669])burnished.tube(x,y,counterZ+.092,x,y+.019,counterZ+.092,.257,.256,0xcda165,16);
+   burnished.tube(x,2.68,counterZ+.092,x,2.75,counterZ+.092,.056,.034,0xbf934d,10);
+   led.tube(x,2.413,counterZ+.092,x,2.432,counterZ+.092,.177,.177,0xffefca,12)
+  }
   for(let y of [.149,.973,1.057])led.box(desk,y,counterZ+.544,4.771,.028,.019,y===.973?accent:0xbc9459);
-  steel.box(desk,3.095,counterZ-.378,4.88,.132,1.877,oak);
+  wood.box(desk,3.095,counterZ-.378,4.88,.132,1.877,oak);
   led.box(desk,3.073,counterZ+.564,4.88,.029,.013,0xcaad73);
   for(let j=-2;j<=2;j++)led.tube(desk+j*.914,3.054,counterZ-.133,desk+j*.914,3.009,counterZ-.133,.092,.092,0xffe4b7);
   painted(roomBack,[desk,.556,counterZ+.558],2.55,.584,0,(g,w,h)=>{
@@ -545,7 +628,7 @@ function furnishing(room,steel,led){
   },[512,128]);
   for(let shelf=0;shelf<2;shelf++){
    const y=1.399+shelf*.739,z=counterZ-1.129;
-   steel.box(desk,y-.056,z,4.54,.104,.356,oak);
+   wood.box(desk,y-.056,z,4.54,.104,.356,oak);
    led.box(desk,y-.029,z+.18,4.47,.014,.018,0xffdfa0);
    for(let i=-3;i<=3;i++){
     const x=desk+i*.565;
@@ -570,37 +653,65 @@ function furnishing(room,steel,led){
     }
    }
   }
+  houseFinish(wood.mesh(roomBack),fit.map,'oak');
+  houseFinish(stone.mesh(roomBack),fit.map,'stone');
+  houseFinish(burnished.mesh(roomBack),fit.map,'brass');
   steel.mesh(roomBack);led.mesh(roomBack,true);
   }
+  // Hang the pennants on the inner truss. The entire hem clears the
+  // highest portal and the raked corner wall, including at grazing angles.
+  const railZ=-rowZ+.82, barY=13.03;
+  steel.tube(side*6.04,barY,railZ,side*17.58,barY,railZ,.066,.066,0xcb9c54,10);
+  for(const k of [6.14,11.8,17.48]){
+   steel.tube(side*k,barY,railZ,side*k,14.67,-15,.056,.056,metal,6);
+   steel.tube(side*k,barY,railZ,side*k,14.67,-22,.056,.056,metal,6)
+  }
   for(let i=2;i<=4;i++){
-   const x=i*4.86*side,z=-25.92,red=side>0;
-   painted(room,[x,9.956,z],3.006,5.542,0,(g,w,h)=>{
+   const x=(7.94+3.82*(i-2))*side,z=railZ,red=side>0;
+   const h=4.19,w=2.77;
+   const cloth=painted(room,[x,barY-.12-h/2,z],w,h,0,(g,w,h)=>{
     g.fillStyle=red?'#711f39':'#0b4862';g.fillRect(0,0,w,h);
-    g.lineWidth=6;g.strokeStyle='#cfab61';g.strokeRect(15,15,w-30,h-30);
+    const silk=g.createLinearGradient(0,0,w,0);
+    ['#0005','#fff1','#0002','#fff1','#0005'].forEach((t,i)=>silk.addColorStop(i/4,t));
+    g.fillStyle=silk;g.fillRect(0,0,w,h);
+    g.lineWidth=5;g.strokeStyle='#e1bd75';g.strokeRect(12,12,w-24,h-24);
+    g.lineWidth=1.7;g.strokeRect(19,19,w-38,h-38);
+    g.save();g.scale(w/256,h/476);
     for(let r of [72,78]){g.beginPath();g.arc(128,149,r,0,tau);g.lineWidth=2;g.stroke()}
     crest(g,128,154,69,'#e6c57e');
     g.fillStyle='#eed39c';g.font='bold 75px Georgia';g.textAlign='center';
-    g.fillText(['I','II','III'][i-2],w/2,344);
-    g.font='bold 23px Arial';g.fillText('B O X I N G',w/2,409)
-   },[256,476]);
-   steel.tube(x-1.648,12.722,z,x+1.648,12.722,z,.042,.042,metal)
+    g.fillText(['I','II','III'][i-2],128,344);
+    g.font='bold 25px Arial';g.fillText('B O X I N G',128,409);g.restore()
+   },[512,774]);
+   steel.tube(x-w*.5,barY-h-.129,z,x+w*.5,barY-h-.129,z,.026,.026,0xd4a560,6);
+   cloth.name='Boxing pennant '+(red?'red':'blue')+' '+(i-1);
+   for(const a of [-1,1]){
+    steel.box(x+a*w*.353,barY-.068,z,.139,.269,.094,0xdaaf64);
+    steel.tube(x+a*1.36,barY-.112,z,x+a*1.36,barY-.246,z,.036,.036,0xf3cd83)
+   }
   }
  }
  // Street-facing doors provide a physical destination behind the exit marker.
  for(let s of [-1,1]){
   steel.box(s*1.294,1.745,28.663,2.53,3.49,.302,0x284157);
-  steel.box(s*1.294,1.79,28.497,2.23,3.07,.041,0x16243b);
+  fit.oak.box(s*1.294,1.79,28.497,2.23,3.07,.041,0x714734);
+  for(let j of [-1,1]){
+   fit.brass.box(s*(1.294+j*1.061),1.79,28.471,.027,2.974,.019,0xdbbb7b);
+   fit.brass.box(s*1.294,1.79+j*1.48,28.471,2.145,.027,.019,0xdbbb7b)
+  }
   steel.tube(s*.322,1.106,28.383,s*.322,1.951,28.383,.049,.049,0xe3c48d);
   led.box(s*2.572,1.74,28.435,.048,3.456,.06,0xddbe91)
  }
 }
 
-function groundPaint(room,ring){
+function groundPaint(room,ring,map){
  // An etched floor, low amber light along the aisles and broad pools
  // beneath the downlights. No dynamic shadow map required on mobile.
- const stage=new T.Mesh(new T.PlaneGeometry(56,60),new T.ShaderMaterial({
+ const stage=new T.Mesh(new T.PlaneGeometry(2*halfX,2*halfZ),new T.ShaderMaterial({
+  uniforms:{finishes:{value:map}},
   vertexShader:`varying vec2 p;void main(){vec4 world=modelMatrix*vec4(position,1.);p=world.xz;gl_Position=projectionMatrix*viewMatrix*world;}`,
   fragmentShader:`
+   uniform sampler2D finishes;
    varying vec2 p;
    float hash(vec2 v){vec3 s=fract(vec3(v.xyx)*.1031);s+=dot(s,s.yzx+33.33);return fract((s.x+s.y)*s.z);}
    float boxShadow(vec2 v,vec2 size){vec2 d=max(abs(v)-size,0.);return exp(-dot(d,d)*2.);}
@@ -611,13 +722,24 @@ function groundPaint(room,ring){
     vec2 lines=(1.-smoothstep(vec2(.001),.003+g,e))*min(vec2(1.),.011/g);
     float grain=hash(floor(p*217.));
     vec3 col=vec3(.103,.154,.206)*(.81+.22*hash(floor(u))+.16*grain-.44*max(lines.x,lines.y));
+    vec3 surf=texture2D(finishes,p*vec2(.264,.243)).rgb;
+    col*=.72+.43*surf.r;
+    // Brass-inlaid oak border separates the polished stone promenade
+    // from the ring. The long grain tracks the direction of travel.
+    vec2 frame=q-vec2(11.89,11.52);
+    float edge=max(frame.x,frame.y),gap=abs(edge),aa=clamp(fwidth(edge),.003,.14);
+    float band=1.-smoothstep(.164,.164+aa,gap);
+    vec2 axis=frame.x>frame.y?p.xy:p.yx;
+    float oak=texture2D(finishes,axis*vec2(.74,.32)).g;
+    col=mix(col,vec3(.36,.206,.114)*(.56+.68*oak),band);
+    col+=vec3(.68,.48,.17)*(1.-smoothstep(.007,.012+aa,abs(gap-.14)))*min(1.,.045/aa);
     vec2 pool=q-vec2(8.3,8.2);
     col+=vec3(.14,.21,.265)*exp(-dot(pool,pool)*.05);
     col+=vec3(.091,.126,.15)*exp(-.11*pow(abs(length(p)-9.),2.));
     float aisle=abs(q.x-3.48);
     if(p.y>7.1&&p.y<29.){
      if(q.x<3.56){
-      col=vec3(.066,.107,.16)*(.61+.38*grain+.15*sin(p.y*1.7));
+      col=vec3(.073,.127,.18)*(.61+.23*grain+.34*surf.b+.11*sin(p.y*1.7));
       col+=vec3(.055,.089,.12)*exp(-.34*pow(abs(q.x-2.28),2.));
      }
      col+=vec3(.41,.28,.091)*(1.-smoothstep(.0,.036,aisle));
@@ -632,6 +754,11 @@ function groundPaint(room,ring){
     col+=vec3(.44,.31,.12)*exp(-length(reflection)*2.)*(.75+.36*grain);
     float aisleLight=exp(-.3*abs(8.2-q.x)-.46*abs(14.1-p.y));
     col+=vec3(.127,.19,.24)*aisleLight;
+    // Recessed lighting in the entry bays with a short reflection on
+    // the polished stone. Keep the view to the centre mat unobstructed.
+    vec2 d=vec2(abs(q.x-7.)-1.64,p.y-20.39);
+    col+=vec3(.32,.19,.083)*exp(-dot(d,d)*.59);
+    col+=vec3(.13,.087,.04)*exp(-abs(d.x)*6.-abs(d.y)*.62)*(.5+surf.r);
     gl_FragColor=vec4(col,1.);
    }`
  }));
@@ -645,10 +772,25 @@ function groundPaint(room,ring){
    g.fill(new Path2D('M-180 -11H88L68 -49L192 0L68 49L88 11H-180Z'));g.restore();
   },[512,256],true,true);waypoints.push(marker)
  }
- painted(room,[0,.009,12.55],5.1,4.75,0,(g,w,h)=>{
-  crest(g,w/2,230,175,'#b4925b');
-  g.fillStyle='#c8ae80';g.textAlign='center';g.font='bold 81px Arial';g.fillText('R I N G S I D E',w/2,497);
- },[1024,512],true,true);
+ // A painted challenge mark sits in the existing entrance axis. The
+ // whole lane remains open, with two corners pointing toward the ring.
+ const pad=painted(room,[0,.012,duelZ],6.24,4.88,0,(g,w,h)=>{
+  g.translate(w/2,h/2);g.textAlign='center';g.textBaseline='middle';
+  const poly=new Path2D('M-378 -333 L378 -333 L488 -162 V162 L378 333 H-378 L-488 162 V-162 Z');
+  g.fillStyle='#0b192b';g.fill(poly);g.strokeStyle='#cfaa64';g.lineWidth=7;g.stroke(poly);
+  g.save();g.scale(.972,.955);g.lineWidth=2;g.stroke(poly);g.restore();
+  for(const s of [-1,1]){
+   g.save();g.scale(s,1);
+   const color=s>0?'#c34550':'#398ae1';g.fillStyle=color;
+   g.fill(new Path2D('M285 -42L405 -232 463 -148V148L405 232 285 42Z'));
+   g.strokeStyle='#ffe9b9';g.lineWidth=8;
+   g.stroke(new Path2D('M397 -106L340 0 397 106'));g.restore()
+  }
+  g.fillStyle='#ffdc90';g.font='900 245px Georgia,serif';g.fillText('1v1',0,-16,524);
+  g.fillStyle='#fff3d6';g.font='bold 63px Arial';g.fillText('C H A L L E N G E',0,213,597);
+  g.fillStyle='#d9b271';g.fill(new Path2D('M-116 -172 L0 -270 116 -172 0 -210 Z'))
+ },[1024,768],true,true);
+ pad.name='1v1 challenge mat';
  painted(ring,[0,.005,0],14.59,12.99,0,(g,w,h)=>{
   const gold='#d9bb7f',white='#eee4ca';
   g.translate(w/2,h/2);
@@ -702,32 +844,33 @@ function groundPaint(room,ring){
 }
 // Broad lamps use view-facing quads with a soft core. Render the beams
 // analytically in one transparent pass, rather than intersecting solid cones.
-function lighting(room,steel,led){
+function lighting(room,steel,led,accents){
  const positions=[],uv=[],colors=[];
  function lamp(x,y,z,r,c){
   for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
    positions.push(x,y,z);uv.push(u*r,v*r,r);colors.push(c>>16,c>>8&255,c&255)
   }
  }
+ for(const args of accents)lamp(...args);
  const circle=(i,y,r)=>[Math.cos(i*pi/24)*r,y,Math.sin(i*pi/24)*r];
  for(let i=0;i<48;i++){
   // Tensioned circular truss suspended from the roof girders.
-  for(const [h,r] of [[9.34,8.08],[9.34,8.66],[10.06,8.39]]){
+  for(const [h,r] of [[13.87,8.08],[13.87,8.66],[14.59,8.39]]){
    steel.tube(...circle(i,h,r),...circle(i+1,h,r),.054,.054,0x657686,6)
   }
-  for(const r of [8.08,8.66])steel.tube(...circle(i,9.34,r),...circle(i+1,10.06,8.39),.028,.028,metal,5);
-  if(i%6===0)steel.tube(...circle(i,9.34,8.38),...circle(i,15.6,8.38),.048,.048,rim,5);
-  const [x,,z]=circle(i,9.16,8.41);
+  for(const r of [8.08,8.66])steel.tube(...circle(i,13.87,r),...circle(i+1,14.59,8.39),.028,.028,metal,5);
+  if(i%6===0)steel.tube(...circle(i,13.87,8.38),...circle(i,15.6,8.38),.048,.048,rim,5);
+  const [x,,z]=circle(i,13.69,8.41);
   const c=i%12<6?0xffe6b8:0xbbe8ff;
-  steel.tube(x,9.34,z,x*.98,8.91,z*.98,.154,.235,midnight,10);
-  led.tube(x*.98,8.91,z*.98,x*.976,8.867,z*.976,.194,.194,c,10);
-  lamp(x*.973,8.8,z*.973,1.5,c)
+  steel.tube(x,13.87,z,x*.98,13.44,z*.98,.154,.235,midnight,10);
+  led.tube(x*.98,13.44,z*.98,x*.976,13.397,z*.976,.194,.194,c,10);
+  lamp(x*.973,13.33,z*.973,1.5,c)
  }
  for(const s of [-1,1]){
   for(let i=-5;i<=5;i++){
-   for(const [x,z,h,col] of [[i*4.86,s*27.55,13.06,s>0?0xff9153:0x75dbff],[s*25.68,i*5.12,13.05,s>0?0x64dcfa:0xffb761]]){
+   for(const [x,z,h,col] of [[i*5.86,s*(halfZ-2.45),13.06,s>0?0xff9153:0x75dbff],[s*(halfX-2.32),i*5.48,13.05,s>0?0x64dcfa:0xffb761]]){
     for(let k=-1;k<=1;k++){
-     const ax=x+(Math.abs(x)>24.9?0:k*.49),az=z+(Math.abs(x)>24.9?k*.49:0);
+     const ax=x+(Math.abs(x)>halfX-2.6?0:k*.49),az=z+(Math.abs(x)>halfX-2.6?k*.49:0);
      steel.tube(ax,h+.34,az,ax,h-.05,az,.14,.19,midnight);
      led.tube(ax,h+.025,az,ax,h-.064,az,.168,.168,col);
      lamp(ax*.996,h-.13,az*.996,k?1.4:3.2,col)
@@ -811,7 +954,7 @@ function corners(room,masks){
    }
    cushion.tube(x,2.597,z,x,2.732,z,.145,.115,metal,12);
    cushion.tube(x,2.736,z,x,2.778,z,.114,.101,0xffeba7,12);
-   cushion.mesh(masks).userData.corner=[s,k]
+   houseFinish(cushion.mesh(masks),null,'metal').userData.corner=[s,k]
   }
   for(let axis of [0,1]){
    const weak=batch();
@@ -1164,7 +1307,8 @@ export function arenaFacade(env){
   const key=BWPad.hint('interact','E');
   return key?(BWPad.mode()==='pad'?'Left stick to move  ·  Right stick to look':'WASD to move  ·  Drag to look')+'  ·  '+key+' to interact':'Move with the stick. Swipe to look around.'
  }
- function hide(){help=false;calls++;menu.hidden=true;menu.replaceChildren();release();msg.textContent=''}
+ let refreshDuel=null;
+ function hide(){refreshDuel=null;help=false;calls++;menu.hidden=true;menu.replaceChildren();release();msg.textContent=''}
  function card(title,detail){
   hide();menu.hidden=false;const header=node(menu,'header'),block=node(header,'div');
   node(block,'small',null,'THE ARENA');node(block,'h2',null,title);btn(header,'Close',hide);
@@ -1182,7 +1326,7 @@ export function arenaFacade(env){
  function fight(){if(!inside)return;hide();stage.clear();fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=false}
  function leave(force=false){
   if(!inside||(!force&&fighting))return;
-  inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
+  refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
   release();clip?.pause();env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
   api.leave();layer?.remove();stage?.clear();free(hall.room);models.clear();local=hall=null;calls++
  }
@@ -1199,9 +1343,62 @@ export function arenaFacade(env){
   }
   near()
  }
+ async function duels(selected){
+  if(!inside||fighting)return;
+  const n=card('1v1 challenge','Loading your fighters…');
+  let d;
+  try{d=await api.load()}catch{}
+  if(n!==calls||!inside||fighting)return;
+  const info=menu.lastChild;
+  if(!d){info.textContent='Couldn’t load your fighters.';btn(menu,'Try again',()=>duels(selected),'wide gold');return}
+  if(!d.done||!d.list.length){
+   info.textContent=d.list.length?'Finish the trainer lesson to unlock 1v1.':'Claim a starter hero at the trainer to unlock 1v1.';
+   btn(menu,'Meet the trainer',trainer,'wide gold');return
+  }
+  info.textContent='Friendly match · No entry fee or wager';
+  const label=node(menu,'label','hFighter','Your fighter');label.htmlFor='duelFighter';
+  const sel=node(menu,'select');sel.id=label.htmlFor;
+  for(const hero of d.list){
+   const opt=node(sel,'option',null,hero.name+' · Lv '+hero.level);opt.value=hero.id;
+   if(String(selected||d.sel)===opt.value)opt.selected=true
+  }
+  const field=node(menu,'label','hFighter hChoose','Invite by username');field.htmlFor='duelName';
+  const line=node(menu,'div','hSend'),input=node(line,'input');
+  Object.assign(input,{id:'duelName',placeholder:'Username',maxLength:48,autocapitalize:'off',autocomplete:'off',spellcheck:false});
+  const send=btn(line,'Challenge',()=>challenge(input.value),'gold');send.id='duelSend';
+  const status=node(menu,'p','hError');status.setAttribute('role','status');
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send.click()}};
+  input.oninput=()=>{if(!sending)status.textContent=''};
+  const title=node(menu,'small','hPool'),list=node(menu,'div');
+  let sending=false,stamp='',after=0;
+  const rivals=()=>Array.from(peers).filter(([id,p])=>id!==api.user&&!p.off&&!p.duel&&!p.busy&&p.until>performance.now()&&others.get(id)?.username).map(([id])=>[id,others.get(id).username]);
+  async function challenge(value,id){
+   if(sending||n!==calls)return;
+   const name=value.trim().replace(/^@/,'').trim();
+   if(!name){status.textContent='Enter a player’s username.';input.focus();return}
+   if(name.toLowerCase()===api.username?.toLowerCase()){status.textContent='Choose another player to fight.';return}
+   if(id&&!rivals().some(([k,u])=>k===id&&u===name)){status.textContent='That player is no longer available.';return}
+   sending=true;status.textContent='Sending challenge…';
+   try{
+    await api.enter('duel',sel.value,name,()=>n===calls);
+    if(n===calls){hide();hint('Challenge sent to '+name)}
+   }catch(e){if(n===calls)status.textContent=e.message||'Couldn’t send the challenge.'}
+   finally{sending=false}
+  }
+  refreshDuel=now=>{
+   if(now<after||n!==calls)return;after=now+250;
+   const players=rivals(),key=JSON.stringify(players);if(stamp===key)return;stamp=key;
+   title.textContent='Available in the arena · '+players.length;
+   list.replaceChildren();
+   if(!players.length)node(list,'p','hQuiet','No other fighters here yet. Invite a friend by username or have them join you here.');
+   for(const [id,name] of players)btn(list,'Challenge '+name,()=>challenge(name,id),'wide hRival')
+  };
+  refreshDuel(0)
+ }
  function hallMenu(){
   card('Arena menu');
-  btn(menu,'Meet the trainer',trainer,'wide gold');
+  btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
+  btn(menu,'Meet the trainer',trainer,'wide');
   lane(['Watch',choice,'Cheer',()=>{hide();actedAt=performance.now()+2600},
    'Standings',()=>stats(),'Fruit bar',()=>{hide();api.bar()}]);
   btn(menu,'Exit Arena',()=>leave(),'wide')
@@ -1210,7 +1407,7 @@ export function arenaFacade(env){
   card('Ringside','Watch from the front row or take the stairs beside the ring. You can come and go during a match.');
   lane(['Take a seat',()=>place('sit'),'Upper deck',()=>place('rail'),'Ground floor',()=>place('walk'),'Cheer',()=>{hide();actedAt=performance.now()+2600}]);
   const games=live();
-  if(!games.length)node(menu,'p',null,'The ring is open. Start a match at the trainer.');
+  if(!games.length)btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
   for(const d of games)btn(menu,labels(d),()=>place('sit',d.id),'wide gold');
   btn(menu,'Meet the trainer',trainer,'wide')
  }
@@ -1272,16 +1469,7 @@ export function arenaFacade(env){
      if(st&&!st.ready&&d.done){train.hidden=true;rest.hidden=false;rest.textContent='End rest for '+st.cost+' skips';rest.disabled=st.skips<st.cost}
     }catch{if(n===calls&&id===sel.value)detail.textContent='Check your rest timer after training.'}
    };sel.onchange();
-   if(d.done){
-    const rivals=Array.from(peers).filter(([id,p])=>!p.duel&&!p.busy&&others.has(id));
-    if(!rivals.length)node(play,'p','hQuiet','For a duel, join a friend in this Arena.');
-    else{
-     const duel=node(play,'div');
-     const show=btn(play,'Challenge a player  ·  '+rivals.length,()=>{duel.hidden=!duel.hidden;show.setAttribute('aria-expanded',String(!duel.hidden))},'wide');
-     show.setAttribute('aria-expanded','false');duel.hidden=true;play.append(duel);
-     for(const [id] of rivals){const name=others.get(id).username;btn(duel,'Challenge '+name,()=>run('duel',name),'wide')}
-    }
-   }
+   btn(play,'1v1 · Challenge a player',()=>duels(sel.value),'wide');
    node(manage,'small',null,'SELECTED FIGHTER');
    const upgrade=btn(manage,'Level & skills',()=>run('stats'),'wide gold');
    const update=()=>upgrade.textContent='Level & skills · '+d.list[sel.selectedIndex].name;
@@ -1374,11 +1562,12 @@ export function arenaFacade(env){
   const {x,y,z}=local.pivot.position;
   let t='Watch',f=choice,context='';
   if(watching()){t='Ground floor';f=()=>place('walk')}
+  else if(y<.4&&Math.abs(x)<3.14&&Math.abs(z-duelZ)<2.66){context='1v1 · Challenge a player';f=()=>duels()}
   else if(y<.4&&z>24.83&&Math.abs(x)<3){context='Exit Arena';f=()=>leave()}
   else if(y<.4&&Math.abs(Math.abs(x)-counterX)<3.15&&z>counterZ-3.22&&z<counterZ){
    if(x<0){context='Talk to trainer';f=trainer}
    else{context='Order at fruit bar';f=()=>api.bar()}
-  }else if(y<.4&&z< -14.45&&Math.abs(x)<2){context='View standings';f=()=>stats()}
+  }else if(y<.4&&z<3.15-rowZ&&Math.abs(x)<2){context='View standings';f=()=>stats()}
   else if(y>upperY-.06&&!stairs(z)){context='Watch from upper deck';f=()=>place('rail')}
   else if(y<.4&&Math.abs(z-seatZ)<2.27&&Math.abs(Math.abs(x)-seatX-2)<3.42){context='Take a seat';f=()=>place('sit')}
 
@@ -1433,13 +1622,13 @@ export function arenaFacade(env){
   if(hit(BWPad.button('back')))menu.hidden?leave():hide();
   else if(hit(BWPad.button('interact'))){
    const el=document.activeElement;
-   if((menu.hidden?layer:menu).contains(el)&&el.matches('button')&&el.offsetWidth)el.click();
+   if(((menu.hidden?layer:menu).contains(el)||el?.closest('#req9'))&&el.matches('button')&&el.offsetWidth)el.click();
    else if(menu.hidden)near()()
   }else if([12,13,14,15].some(hit)){
-   const btns=Array.from((menu.hidden?layer:menu).querySelectorAll('button,select')).filter(x=>x.offsetWidth&&!x.disabled);
+   const btns=[...document.querySelectorAll('#req9 button'),...(menu.hidden?layer:menu).querySelectorAll('button,select')].filter(x=>x.offsetWidth&&!x.disabled);
    const idx=btns.indexOf(document.activeElement),dir=hit(12)||hit(14)?-1:1;
    if(document.activeElement?.tagName==='SELECT'&&(hit(14)||hit(15))){
-    const s=document.activeElement;s.selectedIndex=(s.selectedIndex+s.length+dir)%s.length;s.onchange()
+    const s=document.activeElement;s.selectedIndex=(s.selectedIndex+s.length+dir)%s.length;s.onchange?.()
    }else btns[(idx<0?0:idx+dir+btns.length)%btns.length]?.focus()
   }
   if(!inside||!menu.hidden||mounted())return [0,0];
@@ -1619,6 +1808,7 @@ export function arenaFacade(env){
    if(a?.pivot){a.pivot.visible=false;if(a.tag)a.tag.style.display='none'}
   }
   if(!inside){building.userData.tick(time);return false}
+  refreshDuel?.(now);
   if(fighting&&!api.run)ground()
   if(!fighting)move(dt);if(!inside)return false;
   const streams=fighting?[]:live(),watched=streams.find(x=>x.id===viewId)||streams[0];
@@ -1680,6 +1870,11 @@ export function arenaFacade(env){
    if(r.training){await api.roster();if(!ended&&inside&&!fighting)hint("Return to Trainer and select your hero to resume AI training.")}
   },1400)
  }catch{}
- window.openArena516=start;window.hall516={get inside(){return inside},start,packet,receive,view,trainer,ground,scores,fight};
- return {tick,dispose}
+ function voiceRange(id){
+  const p=peers.get(id);
+  if(!inside||fighting||!local||!p||p.busy||p.duel||p.off||p.until<=performance.now()||!others.has(id))return Infinity;
+  return local.pivot.position.distanceTo(new V(p.x,p.y,p.z))
+ }
+ window.openArena516=start;window.hall516={get inside(){return inside},start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange};
+ return {tick,dispose,voiceRange,hasVisitor:id=>peers.has(id)}
 }
