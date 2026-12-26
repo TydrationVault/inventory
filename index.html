@@ -4567,6 +4567,24 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
   .bb-root button:enabled:hover { border-color: var(--t2-blue,#89dbff); filter: brightness(1.15); }
 }
 
+/* 5.14.2 • place the receipt above every in-world purchase sheet. */
+#bw .bw5142-receipt {
+ position:absolute;z-index:16;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:9px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);
+ padding:9px 16px 9px 10px;color:#f0fff6;background:#073b35;border:1px solid #5fe3a9;
+ box-shadow:0 6px 22px #01181277;border-radius:22px;font:700 15px/1.28 Inter,sans-serif;
+ pointer-events:none;overflow-wrap:anywhere
+}
+#bw .bw5142-receipt span,#bw .bw5142-tick,.tk5142-check {
+ display:inline-block;position:relative;box-sizing:border-box;flex:none;width:21px;height:21px;vertical-align:middle;
+ color:#063727;background:#60f5a7;border-radius:50%;font-size:0
+}
+#bw .bw5142-tick{margin-right:8px}
+#bw .bw5142-receipt span::after,#bw .bw5142-tick::after,.tk5142-check::after {
+ content:"";position:absolute;top:50%;left:50%;box-sizing:content-box;width:10px;height:5px;
+ border:solid currentColor;border-width:0 0 3px 3px;transform:translate(-50%,-64%) rotate(-45deg)
+}
+
 /* Fishing uses the shell's action and reward areas and a single native Boardwalk window. */
 .bw-b.bf510-use { min-height:50px; border-radius:24px; padding:0 17px; box-shadow:0 4px 12px #03152755; border-color:#ffda83b8; background:#082642ed; }
 .bf510-use small { border:1px solid #aaddff61; border-radius:7px; padding:4px 6px; font-size:11px; }
@@ -4781,6 +4799,17 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 /* The wider desktop badge at the top left keeps clear of the chat window */
 @media(min-width:850px) and (pointer:fine){#bw .bw-left{left:18px;top:clamp(93px,5.4vw,115px)}}
 
+#bw .bf5142-ready{margin-top:10px;padding:9px 7px;border:1px solid #6cddaa;border-radius:12px;background:#08382e;color:#e6fff3;font-size:14px;line-height:1.32}
+#bw .bf5142-ready span{display:block;color:#78ffba;font-size:17px;font-weight:800}
+.bf510-tabs [data-ready]::after{content:"";display:inline-block;margin:0 0 1px 4px;background:#7ef1aa;width:6px;height:6px;border-radius:50%}
+.bf510-note.bf5142-success:not(:empty){background:#0c4336;color:#95ffd0}
+.bf510-main .bf5142-cap{font-size:13px;color:#cdedff;line-height:1.45;margin:10px 0}
+.bf510-main .bf5142-cap strong{display:block;color:#ffda92}
+#bw .bf510-catch:has(.bf5142-ready) img{max-height:15vh;width:auto;max-width:80%}
+
+.bf510-main .bf5142-cap button{display:block;margin-top:8px}
+.bf510-note small{display:block;margin-top:5px;color:#ffd693}
+
 /* Boardwalk social controls share the shell's HUD and modal stacking. */
 .bws-radial.bw-pan { align-items:center; justify-content:center }
 .bws-radial .bw-card { max-width:390px; border-radius:24px; background:linear-gradient(170deg,#163c60fa,#061833fa) }
@@ -4852,6 +4881,41 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 @media (pointer:coarse) and (max-height:399px) and (min-width:500px) {
  /* In landscape the space between the thumb controls is taller than the space above them. */
  #bw .bw-left {--bws-gap:calc(14px + env(safe-area-inset-bottom));width:min(406px,calc(86% - 240px))}
+}
+
+/* 5.14.2 · Session roster and brief chat previews. */
+#bw button.bw-room{appearance:none;pointer-events:auto;cursor:pointer;touch-action:manipulation;min-height:46px;justify-content:center;align-items:stretch;text-align:left;border:1px solid #a5d4ea55;font-family:inherit}
+#bw button.bw-room:hover{background:#12345e}
+#bw button.bw-room:focus-visible{outline:3px solid #84fff0;outline-offset:2px}
+#bw button.bw-room span{font-weight:650;color:#b7f3ea}
+#bw button.bw-room span::after{content:"›";padding-left:5px;color:#ffdc86;font-size:15px;line-height:0}
+#bw .bws-roster .bw-b{display:flex;justify-content:space-between;gap:12px;padding:10px 13px;text-align:left;line-height:1.3;min-height:48px}
+#bw .bws-roster .bw-b.mine{cursor:default;color:#ffda7c;background:#0c2845}
+#bw .bws-roster bdi{min-width:0;overflow-wrap:anywhere}
+#bw .bws-roster span{flex:none;font-size:13px;color:#acefe6}
+#bw .bws-flashes,#bw .bws-flashes *{pointer-events:none!important}
+#bw .bws-flashes{position:absolute;z-index:5;top:calc(73px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));width:min(332px,calc(100% - 90px - env(safe-area-inset-left) - env(safe-area-inset-right)));display:grid;gap:4px;text-align:left}
+#bw:has(.t14-tip:not([hidden])) .bws-flashes{top:calc(155px + env(safe-area-inset-top))}
+#bw .bws-flash{display:grid;gap:2px;min-width:0;box-sizing:border-box;padding:8px 12px;border:1px solid #82c2d669;border-left:3px solid #7ce8d1;border-radius:12px;background:#051a31ed;color:#f7fcff;font:550 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 4px 13px #01111f38}
+#bw .bws-flash bdi:first-child{font-weight:750;color:#85f4da;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#bw .bws-flash.mine{border-left-color:#ffdb82}
+#bw .bws-flash.mine bdi:first-child{color:#ffdb82}
+#bw .bws-flash bdi:last-child{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@media (min-width:850px) and (pointer:fine){
+ #bw .bws-flashes{left:18px;top:clamp(93px,5.4vw,115px)}
+ #bw:has(.t14-tip:not([hidden])) .bws-flashes{top:clamp(167px,calc(5.4vw + 74px),189px)}
+ #bw:has(.bws-chat:not([hidden])) .bws-flashes{left:auto;right:84px;top:clamp(93px,5.4vw,115px)}
+}
+@media (max-width:849px),(pointer:coarse){
+ #bw:has(.t14-tip:not([hidden])):has(.bw-low:not(:empty)) .bws-flashes{top:calc(212px + env(safe-area-inset-top))}
+ #bw:has(.bws-chat:not([hidden])) .bws-flashes{top:calc(71px + env(safe-area-inset-top))}
+ #bw .bws-flash{padding:7px 10px;font-size:13px}
+ #bw .bws-flash bdi:last-child{-webkit-line-clamp:3}
+ #bw .bws-flash:not(:last-child) bdi:last-child{-webkit-line-clamp:1}
+}
+@media (prefers-reduced-motion:no-preference){
+ #bw .bws-flash{animation:bws-brief 3.2s ease-out both}
+ @keyframes bws-brief{0%{opacity:0;transform:translateY(-4px)}5%,90%{opacity:1;transform:none}100%{opacity:0}}
 }
 
 /* 5.14 • Shore Street. Keep game actions in thumb reach, away from chat. */
@@ -4991,6 +5055,20 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
  #bw:has(.t14-exit:not([hidden])) .t14-tip{max-width:calc(100% - 130px);padding:7px 9px;gap:7px}
 }
 
+/* Kai and the brass compass */
+#bw .t14-surf-banner{display:flex;gap:14px;align-items:center;background:linear-gradient(123deg,#075657,#0d3c50 69%,#1b4665);border:1px solid #429393;border-radius:16px;padding:16px}
+#bw .t14-surf-banner .t14-icon{color:#fcd889;flex:none}
+#bw .t14-surf-banner svg{width:42px;height:42px}
+#bw .t14-surf-banner .t14-copy{color:#9ceede}
+#bw .t14-surf-steps{display:grid;list-style:none;padding:0;margin:0;gap:5px;color:#bfd9ef}
+#bw .t14-surf-steps li{display:flex;align-items:center;gap:10px}
+#bw .t14-surf-steps li::before{content:"";border:2px solid currentColor;width:12px;height:12px;border-radius:50%}
+#bw .t14-surf-steps .checked{color:#87e0ca}
+#bw .t14-surf-steps .checked::before{content:"✓";border:none;font-weight:750;line-height:1;padding:2px}
+#bw .t14-surf-steps [aria-current]{color:#ffda87;font-weight:750}
+#bw .t14-surf-steps [aria-current]::before{background:currentColor;box-shadow:inset 0 0 0 2px #0d2a41}
+#bw .bf510-use:is([data-station="surfer"],[data-station="rack"],[data-station="launch"],[data-station="shore"],[data-station="boat"]){--stamp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd177' stroke-width='1.7'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M17 7l-3 7-7 3 3-7z'/%3E%3C/svg%3E")}
+
 /* 5.10.0: Owner Panel, the Boardwalk */
 #ownbody > .t2-panel + .t2-panel { margin-top: 14px; }
 .ob-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid #344f713b; } .ob-row:first-child { border-top: 0; } .ob-row > div { min-width: 0; } .ob-row b, .ob-rep header b { display: block; overflow-wrap: anywhere; } .ob-row small, .ob-rep small, .ob-note { color: var(--t2-dim, #b9cbe4); font-size: 13.5px; line-height: 1.4; } .ob-row > button { flex: none; } .ob-note { margin: 8px 0 0; }
@@ -5002,6 +5080,46 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 .ob-tw { overflow-x: auto; } .ob-t { width: 100%; min-width: 460px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .ob-t th { font-size: 12.5px; font-weight: 600; color: var(--t2-dim, #b9cbe4); } .ob-t th, .ob-t td { padding: 9px 8px; text-align: right; border-top: 1px solid #344f713b; } .ob-t th:first-child, .ob-t td:first-child { text-align: left; } .ob-t thead th { border-top: 0; }
 #ownbody > .t2-panel > .t2-h2 { margin-bottom: 10px; }
 @media (max-width: 760px) { #owntabs .t2-tabs { overflow-x: auto; scrollbar-width: none; } #owntabs .t2-tab { flex: 1 0 auto; padding: 7px 6px; font-size: 13px; white-space: nowrap; } }
+
+/* Shared owner controls on the site and inside a visit. */
+#bw .bw-owner .bw-card{width:min(100%,760px);max-width:760px;height:min(92dvh,780px)}
+#bw .bw-owner .bw-scroll{padding:0 15px 18px;scroll-padding-top:90px}
+#bw .ob-game{max-width:none;margin:0;padding:0;user-select:text}
+.ob-desk{--ob-edge:#48778d;text-align:left;color:#f1f8ff;min-width:0}
+.ob-desk [hidden]{display:none!important}
+.ob-desk .ob-tabs{display:grid;gap:6px;padding:12px 0;grid-template-columns:repeat(5,minmax(0,1fr))}
+#bw .ob-desk .ob-tabs{position:sticky;top:0;background:#0a2143;z-index:1}
+.ob-desk .ob-tabs button{border-radius:12px;color:#d3edfc;background:#112f4b;border:1px solid var(--ob-edge);font:700 14px/1.2 Inter,Arial,sans-serif;cursor:pointer;min-width:0;min-height:44px;padding:5px 2px}
+.ob-desk .ob-tabs button[aria-pressed=true]{color:#092a35;background:#84e7d5;border-color:#a9f4eb}
+.ob-desk :is(button,summary):focus-visible{outline:3px solid #ffe09e;outline-offset:-3px}
+.ob-desk [data-pane]{display:block;min-width:0;padding:18px;border-radius:16px;border:1px solid #345677;background:#0a1e37}
+.ob-desk h2.t2-h2{font:700 23px/1.2 Georgia,serif;color:#ffe1a2;margin:0 0 7px}
+.ob-desk [data-pane=chat] h2:not(:first-child){margin-top:22px}
+.ob-desk .pe2-find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:14px auto}
+.ob-desk .pe2-s,.ob-desk .pe2-f,.ob-desk .t2-in{min-width:0;box-sizing:border-box;max-width:100%}
+.ob-desk .pe2-s>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+.ob-desk .ob-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ob-desk .ob-g label{margin:0}
+.ob-desk .ob-n{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));padding:14px;border-radius:12px;background:#102f4b}
+.ob-desk .ob-n dd{font-size:17px;color:#ffdf9f}
+.ob-desk .pe2-res{padding:0 10px;max-height:min(335px,42dvh);background:#0e2c46;border-radius:12px}
+.ob-desk .pe2-pick,.ob-desk .pe2-who,.ob-desk .pe2-who div{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.ob-desk .ob-result{padding:10px 12px;background:#0c473e;color:#a8ffda;font-weight:700;border-radius:12px;margin:0 auto 10px}
+.ob-desk .ob-result.ob-bad{background:#532b35;color:#ffc5b9}
+.ob-desk .ob-row,.ob-desk .pe2-who,.ob-desk .ob-b{gap:9px}
+.ob-desk .ob-sw{gap:4px}
+.ob-desk .ob-tw{max-width:100%;overscroll-behavior-x:contain}
+@media(max-width:550px){
+ .ob-desk .ob-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:9px 0}
+ .ob-desk .ob-tabs button{grid-column:span 2;font-size:13px}
+ .ob-desk .ob-tabs button:nth-child(n+4){grid-column:span 3}
+ .ob-desk [data-pane]{padding:11px}
+ .ob-desk .pe2-find .t2-btn{padding:5px 10px}
+ .ob-desk .ob-g{grid-template-columns:minmax(0,1fr)}
+ #bw .bw-owner .bw-scroll{padding:0 10px 12px;scroll-padding-top:108px}
+ .ob-desk .ob-n{padding:11px;gap:8px}
+ .ob-desk .ob-sw{flex-direction:column}
+}
 
 /* 5.9.1: the announcement for returning visitors */
 .nws .t2-shbody { padding: 0 0 22px; } .nws-pic { display: block; width: 100%; height: 190px; object-fit: cover; object-position: 50% 40%; } .nws p { margin: 18px 22px 20px; font-size: 16.5px; line-height: 1.5; }
@@ -5202,6 +5320,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
  .tk51-review .ar2-two,.tk51-review .as2-sec{margin-top:8px}
 }
 
+.tk5142-check{margin-right:4px}
+.tk51-status.tk5142-paid{color:#7ff1b3;font-weight:750}
+
 </style>
 </head>
 <body>
@@ -5270,9 +5391,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260651" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260651'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260651" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260651'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260651" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260651'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260745'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260745'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260745'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5287,9 +5408,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260651" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260651'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260651" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260651'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260651" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260651'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260745'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260745'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260745'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -8448,7 +8569,7 @@ async function afterPaid(kind) {                            // back from Stripe:
   if (have() > 0) {
     const n = qty || have();
     const ok = await askBox({ top: true, cls: premium ? "cong prem" : "cong", title: "Congratulations! You got " + n + " " + vWord(kind, n) + "!",
-      html: "Thanks for your purchase." +
+      html: '<span class="tk5142-check" aria-hidden="true">✓</span> Thanks for your purchase.' +
         (bonus ? '<div class="vbonus">\ud83c\udf40 <b>Lucky!</b> You pulled <b>' + bonus + " FREE</b> bonus " + vWord(kind, bonus) + "!</div>" : "") +
         "<br>You have <b>" + have() + "</b> " + vWord(kind, have()) + " ready to open." +
         "<br><small>Open them any time in <b>My Vault</b>.</small>",
@@ -12685,7 +12806,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612260651";
+const HERO_PIC_V = "202612260745";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -12864,7 +12985,7 @@ async function buyHero(h) {
   if (error || !data || !data.ok) { toast(error ? nice(error) : (data && data.reason) || "Couldn't buy that hero", true); await heroLoad(); if (HTAB === "shop") renderShop(); return; }
   await heroLoad();
   heroSound("buy");
-  const w = heroModal('<div class="hreveal"><div class="hrays"></div><div class="anote" style="letter-spacing:.2em;text-transform:uppercase;font-weight:800">New hero!</div>' + heroArt(h) + "<h3>Congratulations! You got " + esc(h.name) + "!</h3>" +
+  const w = heroModal('<div class="hreveal"><div class="hrays"></div><div class="anote" style="letter-spacing:.2em;text-transform:uppercase;font-weight:800"><span class="tk5142-check" aria-hidden="true">✓</span> New hero!</div>' + heroArt(h) + "<h3>Congratulations! You got " + esc(h.name) + "!</h3>" +
     '<p class="anote">' + esc(h.style || "") + " &middot; " + H_RLAB[h.rarity] + '</p><div class="hdacts"><button class="btn-ghost" id="hrv1" type="button">Keep shopping</button><button class="btn-gold" id="hrv2" type="button">&#9876;&#65039; Train now</button></div></div>', "r-" + h.rarity);
   const u = MYH.find(x => x.hero_id === h.id);
   w.querySelector("#hrv1").onclick = () => { closeHeroModal(); renderShop(); };
@@ -14633,7 +14754,7 @@ async function afterTrainPaid() {
   const s = TRAIN.s || { bought: 0 };
   if (t.n && !(s.bought >= (t.before || 0) + t.n)) { toast("Payment received. Your skips are on the way: they show up here in a minute.", true); return; }                                                                      // (28.7: "Congratulations" only once the server really has them)
   await askBox({ top: true, title: "Congratulations! You got " + (t.n ? t.n + " training skips" : "your training skips") + "!", no: null, yes: "\u2694\ufe0f Train now",
-    html: "Thanks for your purchase.<br>You have <b>" + s.bought + "</b> skips." });
+    html: '<span class="tk5142-check" aria-hidden="true">✓</span> Thanks for your purchase.<br>You have <b>' + s.bought + "</b> skips." });
 }
 NEEDS_ACCT.push("trained");
 const _routeT = route;
@@ -16930,7 +17051,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612260651";
+const TYD_BUILD = "202612260745";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -23541,7 +23662,8 @@ function ticketStore5141(box) {
    const available=Array.isArray(data.packs)&&packs.every(([n])=>data.packs.includes(n));
    if(receipt){
     if(Number.isSafeInteger(data.received)&&data.received>0){
-     status.textContent=fmt(data.received)+" tickets added. Your balance is up to date.";
+     const checked=document.createElement("span");checked.className="tk5142-check";checked.setAttribute("aria-hidden","true");
+     status.classList.add("tk5142-paid");status.replaceChildren(checked,document.createTextNode(fmt(data.received)+" tickets added. Your balance is up to date."));
      url.searchParams.delete("receipt");history.replaceState(history.state,"",url);paused(!available);
      if(!available)status.append(" New ticket checkout is paused.")
     }else if(attempt<6)setTimeout(()=>{if(active())refresh(attempt+1)},1000+500*attempt);
@@ -28853,7 +28975,7 @@ async function p9Paid() {                                                       
   for (let i = 0; i < 20; i++) { if (!mine()) return; await p9Load(true); if (!mine()) return; if (ok && have() >= (+b.before || 0) + +b.n) break; if (!ok && i > 2) break; await new Promise(r => setTimeout(r, 1000)); }
   if (!mine()) return;
   if (!ok) return toast("Check Boosts in My Vault for your purchase."); const n = b.n + " " + p9Name("xp", b.t) + (b.n > 1 ? "s" : ""); if (have() < (+b.before || 0) + +b.n) return toast("Your XP boosts have not appeared yet. Check Boosts in My Vault again shortly.");
-  if (await askBox({ top: true, cls: "cong", title: "You got " + n + "!", html: "Thanks for your purchase.<br>" + p9What("xp", b.t) + "<br><small>Activate it any time under <b>Boosts</b> in <b>My Vault</b>.</small>", yes: "Activate", no: "Keep for later" }) && mine()) p9Use("xp", b.t);
+  if (await askBox({ top: true, cls: "cong", title: "You got " + n + "!", html: '<span class="tk5142-check" aria-hidden="true">✓</span> Thanks for your purchase.<br>' + p9What("xp", b.t) + "<br><small>Activate it any time under <b>Boosts</b> in <b>My Vault</b>.</small>", yes: "Activate", no: "Keep for later" }) && mine()) p9Use("xp", b.t);
 }
 
 /* ---------- 6. your boosts ----------
@@ -30649,14 +30771,28 @@ const BWK = (function () {
       wait = setTimeout(() => lost("net"), 10000); w.onopen = () => w.send(JSON.stringify({ t: "hi", token, v: 514 })); w.onerror = () => {}; w.onclose = () => { if (ws === w) lost("net"); };
       w.onmessage = e => { if (ws !== w || dead || e.data === "pong") return; let m; try { m = JSON.parse(e.data); } catch (x) { return; }
         if (m.t === "tok") return void refresh(w);
-        if (m.t === "no") return lost(m.why); if (m.t === "in") { clearTimeout(wait); tries = 0; inside = true; R.room = m.room; R.place = m.e || 0; ping = setInterval(() => { try { w.send("ping"); } catch (x) {} }, 20000); on.in(m); if (last) R.move(last, true); return; }
+        if (m.t === "no") return lost(m.why); if (m.t === "in") {
+          clearTimeout(wait); tries = 0; inside = true; R.room = m.room; R.place = m.e || 0; ping = setInterval(() => { try { w.send("ping"); } catch (x) {} }, 20000);
+          on.in(m);
+          // last is already serialized (j, y), not a world snapshot (jump,
+          // crouching). A lost room closes a tour and resets last. Restore
+          // the real street state then, even when the player hasn't moved.
+          if(last)put(last);
+          else if(v.inside){
+            const p=v.world?.snapshot?.();
+            if(p&&!p.inside)R.move(p,true)
+          }
+          return
+        }
         if(m.t==="home" && (m.k==="in"||m.k==="out")){
           R.reset(); R.place=Number.isSafeInteger(m.e)?m.e:0;
         }
         if (m.t === "+") on.come(m.p); else if (m.t === "-") on.go(m.id); else if (m.t === "m") on.move(m); else if (m.t === "at") on.at(m); else on.other(m); };
     }
     const put = p => { sent = performance.now(); late = 0; try { ws.send(JSON.stringify({ t: "m", e: R.place, x: p.x, y: p.j == null ? 0 : p.y || 0, z: p.z, r: p.yaw, s: p.moving ? 1 : 0, j: p.j })); } catch (e) {} };
-    R.move = (p, now) => { if (dead || ![p.x, p.z, p.yaw].every(Number.isFinite)) return; const stop = last && last.moving && !p.moving, j = Number.isInteger(p.jump) ? Math.abs(p.jump) % 10000 : undefined, hop = !!last && j !== last.j; last = { j, y: j != null && Number.isFinite(p.y) ? +Math.min(40, Math.max(-5, p.y)).toFixed(3) : 0, x: +p.x.toFixed(3), z: +p.z.toFixed(3), yaw: +(p.yaw % (2 * Math.PI)).toFixed(3), moving: !!p.moving }; if (!inside || !ws) return;   // about five a second, and always the last one
+    // A negative presentation height marks a low stance on the existing wire.
+    // Actual feet always use terrain. -4 is reserved for house previews.
+    R.move = (p, now) => { if (dead || ![p.x, p.z, p.yaw].every(Number.isFinite)) return; const stop = last && last.moving && !p.moving, j = Number.isInteger(p.jump) ? Math.abs(p.jump) % 10000 : undefined, hop = !!last && j !== last.j; last = { j, y: p.crouching && p.y!==-4 ? -2 : j != null && Number.isFinite(p.y) ? +Math.min(40, Math.max(-5, p.y)).toFixed(3) : 0, x: +p.x.toFixed(3), z: +p.z.toFixed(3), yaw: +(p.yaw % (2 * Math.PI)).toFixed(3), moving: !!p.moving }; if (!inside || !ws) return;   // about five a second, and always the last one
       const left = 200 - (performance.now() - sent); if (now || stop || hop || left <= 0) { clearTimeout(late); return put(last); } if (!late) late = setTimeout(() => { late = 0; if (inside && ws) put(last); }, left); };
     R.reset = () => { clearTimeout(late); late = 0; last = null; sent = 0; };
     R.send = m => { if (m.t==="pet" || m.t==="say" || m.t==="act")m={...m,e:R.place}; if (dead || !inside || !ws) return false; try { ws.send(JSON.stringify(m)); return true; } catch (e) { return false; } };
@@ -30669,7 +30805,7 @@ const BWK = (function () {
   function enter() {
     if (!ME) return openLogin(true); if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
     const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
-    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-label="Settings" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave" aria-label="Leave Boardwalk">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden>Shift to jog. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
+    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><button type="button" class="bw-room" title="See players in this session" aria-haspopup="dialog"><b>The Boardwalk</b><span></span></button><button type="button" class="bw-b" data-a="menu" aria-label="Settings" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave" aria-label="Leave Boardwalk">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden>Shift to jog. C to crouch. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
     el.addEventListener("pointerdown",()=>delete el.dataset.padNav,true);
     document.body.appendChild(el); document.documentElement.classList.add("inarena", "bwon"); try { history.pushState({ bw: 1 }, ""); v.pushed = true; } catch (e) {}     // no address on purpose: a step with the same address would not count as a step
     try { v.audio = new (window.AudioContext || window.webkitAudioContext)(); v.audio.resume().catch(() => {}); } catch (e) { v.audio = null; }     // phones only allow sound that starts with a tap
@@ -30689,8 +30825,8 @@ const BWK = (function () {
   const who = (id, n) => { const p = id === (ME && ME.id) ? ME : PROF[id] || { id, username: n }; let a = null; try { a = avOf(p); } catch (e) {} return { id, username: n || p.username, avatar: a, wear: wearOf(id) || {} }; };
   // 0, 0 is somebody who has not walked in yet: they wait at their own starting spot
   const at = p => S?.world?.town?.room && !S.world.town.room.preview
-    ? S.world.town.world({x:p.x??0,z:p.z??0,y:p.y||0,yaw:p.r,moving:!!p.s,jump:p.j})
-    : p.x || p.z ? Object.assign({ x: p.x, z: p.z, yaw: p.r, moving: !!p.s }, p.j == null ? null : { jump: p.j, y: p.y }) : {}, up = (v, p) => { if (v.world) try { v.world.upsert(p); } catch (e) {} };
+    ? S.world.town.world({crouching:p.y===-2,x:p.x??0,z:p.z??0,y:p.y===-2?0:p.y||0,yaw:p.r,moving:!!p.s,jump:p.j})
+    : p.x || p.z ? { x: p.x, z: p.z, y:p.y, jump:p.j, yaw: p.r, moving: !!p.s, crouching:p.y===-2 } : {}, up = (v, p) => { if (v.world) try { v.world.upsert(p); } catch (e) {} };
   async function begin(v) {
     if (S !== v) return; stop(v); v.ac = new AbortController(); v.pct = 0; v.max = 6; const sig = v.ac.signal, ok = () => S === v && !sig.aborted;
     q(v, ".bw-load").hidden = false; q(v, ".bw-load .t2-bar").hidden = false; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, '[data-a="retry"]').hidden = true; q(v, '.bw-load [data-a="leave"]').textContent = "Cancel"; bar(v, .06);
@@ -30740,7 +30876,10 @@ const BWK = (function () {
   // registered options (e.g. chat bubbles) together with the display settings.
   const HOW = () => mouse() ? [
     ["Walk / jog", "W A S D · hold Shift to jog"], ["Jump", "Space"],
-    ["Interact", "E"], ["Look around", "Drag or use arrow keys"],
+    ["Crouch / stand", "C"], ["Interact", "E"], ["Look around", "Drag or use arrow keys"],
+    ["Homes", "H for housing or visits · V for displays · L to use the door"],
+    ["Sand Studio", "Wheel or Q / E to turn a piece · arrows to aim · Space to place · M to edit · Delete to remove · Ctrl / Cmd + Z to undo"],
+    ["Sand size / height", "[ ] to resize · − / + for height"],
     ["Zoom", "Scroll wheel"], ["Bag / chat", "Tab / Enter"], ["Settings", "Esc"]
   ] : [
     ["Walk", "Drag the left stick"], ["Auto-run", "Hold forward for 2 seconds. Tap the stick to stop."],
@@ -30820,18 +30959,20 @@ const BWK = (function () {
     }
     requestAnimationFrame(tick)
   }
-  const padActionNames={jump:"Jump",menu:"Open menu",jog:"Jog",interact:"Interact / fish",bag:"Bag",emote:"Emotes",chat:"Chat",guide:"Guide",pets:"My dogs",zoomin:"Zoom in",zoomout:"Zoom out",back:"Back"};
+  const padActionNames={jump:"Jump",menu:"Open menu",jog:"Jog",interact:"Interact / fish",bag:"Bag",emote:"Emotes",chat:"Chat",guide:"Guide",pets:"My dogs",zoomin:"Zoom in",zoomout:"Zoom out",back:"Back",crouch:"Crouch / stand",homes:"Homes & visits",vault:"Vault & displays",door:"Door / leave home",
+    turnleft:"Rotate piece left",turnright:"Rotate piece right",undo:"Undo",edit:"Edit piece",prevtool:"Previous tool",nexttool:"Next tool",prevcontrol:"Previous control",nextcontrol:"Next control",erase:"Remove piece",submit:"Review entry"};
   function padName(i){return window.BWPad?.prompt(i)||""}
   function padAction(v,id){
     if(S!==v||!v.inside)return;
     if(v.menu)shut(v);
     if(!free())return;
+    if(id==="owner"&&typeof openBoardwalkOwner==="function")return openBoardwalkOwner();
     if(id==="players")return q(v,".bws-head button")?.click();
     if(id==="guide")return q(v,".t14-guide")?.click();
     if(id==="pets"){
       const b=q(v,".t14-paw");return b&&!b.hidden?b.click():say("Meet the Pet Trainer on the pier to adopt a dog.")
     }
-    if(id==="door"&&v.world?.town?.room)return q(v,v.world.town.room.preview?".t14-tip":".t14-exit")?.click();
+    if(["homes","vault","door","style","guests","bed"].includes(id))return v.world?.town?.homeCommand?.(id);
     if(id==="chat"){
       let panel=q(v,".bws-chat");
       if(!panel||panel.hidden)PADS[13]?.down();
@@ -30859,11 +31000,22 @@ const BWK = (function () {
     const map=window.BWPad,gamepad=map?.current();
     const titles=["Sound","Camera","Display","Controls","Quick"];
     const quick=[["guide","Guide"],["bag","Bag"],["pets","My dogs"],["emote","Emotes"],["chat","Chat"],["players","Players"],["interact","Interact"]];
-    if(v.world?.town?.room?.preview)quick.splice(0,quick.length,["door","End preview"],["guide","Guide"]);
-    else if(v.world?.town?.room)quick.unshift(["door","Leave home"]);
-    const actions=map?Object.keys(map.defaults):[];
-    const padHelp=map?'<h3>Controller bindings</h3><p>Left stick to walk. Push fully forward or click the jog button to run. Right stick to look.</p><p>Choose an action, then press a button to assign it. Left / right cycles buttons. Used buttons swap. In menus '+padName(0)+' selects and '+padName(1)+' goes back.</p><div class="bw-binds">'+
-      actions.map(k=>'<button type="button" class="bw-b" data-bind="'+k+'"><span>'+padActionNames[k]+'</span><b></b></button>').join("")+'</div><button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
+    if(v.world?.town?.room?.preview)quick.splice(0,quick.length,["door","End preview"],["guide","Guide"],["players","Players"]);
+    else if(v.world?.town?.room){
+      const town=v.world.town;
+      const atHome=[["door","Leave home"],["vault",town.owner?"My Vault":"Displays"]];
+      if(town.owner)atHome.push(["style","Room style"],["guests","Guests & privacy"]);
+      if(!town.offPets&&town.dogs.mine)atHome.push(["bed","Pet bed"]);
+      quick.unshift(...atHome)
+    }else if(!v.world?.town?.offHomes)quick.push(["homes","Homes & visits"]);
+    if(typeof canManageBoardwalk==="function"&&canManageBoardwalk())quick.push(["owner","Owner panel"]);
+    const housing=["homes","vault","door","interact","pets"];
+    const bindings=keys=>'<div class="bw-binds">'+keys.map(k=>'<button type="button" class="bw-b" data-bind="'+k+'"><span>'+padActionNames[k]+'</span><b></b></button>').join("")+'</div>';
+    const padHelp=map?'<h3>Controller bindings</h3><p>Left stick to walk. Push fully forward or click Jog to run. Right stick to look. Click Crouch again to stand.</p><p>Choose an action and press a button, or use left / right to cycle. Used buttons swap. In menus '+padName(0)+' selects and '+padName(1)+' goes back.</p>'+
+      bindings(Object.keys(map.defaults).filter(k=>!housing.includes(k)))+
+      '<h3>Housing & pets</h3><p>Use the door to enter or leave. Open your vault to place items. Interact works on nearby displays, pets and stations. Find style and guest options under Quick.</p>'+bindings(housing)+
+      '<h3>Sand Studio</h3><p>Left stick to aim, right stick to turn the view. '+padName(0)+' selects or places, '+padName(1)+' goes back and D-pad moves through tools. These stay fixed. Other buttons swap only within the studio.</p>'+
+      bindings(Object.keys(map.studio||{}))+'<button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
     const actionGrid='<p>D-pad to move · '+padName(0)+' select · '+padName(1)+' back · '+padName(4)+' / '+padName(5)+' tabs</p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
       padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl>',actionGrid];
@@ -30903,7 +31055,8 @@ const BWK = (function () {
     const rebind=(b,delta)=>{
       stopCapture();
       const k=b.dataset.bind;
-      map.set(k,(map.button(k)+delta+16)%16);paintBindings()
+      const choices=Object.hasOwn(map.studio||{},k)?[2,3,4,5,6,7,8,9,10,11]:Array.from(map.buttons.keys());
+      map.set(k,choices[(choices.indexOf(map.button(k))+delta+choices.length)%choices.length]);paintBindings()
     };
     d.querySelectorAll("[data-bind]").forEach(b=>{
       b.onclick=()=>listen(b);
@@ -30968,7 +31121,10 @@ const BWK = (function () {
         if(performance.now()>capture.until)return stopCapture();
         const i=g.buttons.findIndex((b,i)=>i<16&&b?.pressed);
         if(i<0)capture.ready=true;
-        else if(capture.ready){map.set(capture.b.dataset.bind,i);stopCapture()}
+        else if(capture.ready){
+          if(map.set(capture.b.dataset.bind,i))stopCapture();
+          else{capture.b.lastElementChild.textContent="Reserved";capture.ready=false}
+        }
         return
       }
       const B=i=>!!g.buttons[i]?.pressed,y=g.axes[1]||0,x=g.axes[0]||0;
@@ -31042,7 +31198,7 @@ const BWK = (function () {
       if(typing())document.activeElement.blur();return
     }
     if(!free())return;
-    for(const [id,n] of Object.entries({interact:2,bag:3,emote:12,chat:13,guide:14,pets:15})){
+    for(const [id,n] of Object.entries({interact:2,bag:3,emote:12,chat:13,guide:14,pets:15,homes:8,vault:4,door:5})){
       if(edge(map?.button(id)??n)){padAction(S,id);break}
     }
   })();
@@ -31110,7 +31266,7 @@ const BWK = (function () {
     /network|failed to fetch|fetch failed|load failed|timed? ?out|offline|connection/i.test(e.message || "");
   const cancelled = () => failure("signin", "Please sign in again.");
   async function syncAccount(name, args, data, who) {
-    if (["order_claim","ticket_exchange","hm_redeem","home_buy","dog_buy","dog_collar","collar_buy"].includes(name)) {
+    if (["ticket_exchange","hm_redeem","home_buy","dog_buy","dog_collar","collar_buy"].includes(name)) {
       if (typeof loadWallet === "function") await loadWallet();
       else {
         if (typeof HWAL !== "undefined" && Number.isFinite(data.wallet)) HWAL = data.wallet;
@@ -31136,6 +31292,37 @@ const BWK = (function () {
       document.dispatchEvent(new CustomEvent("avatar:saved", { detail: { avatar: ME.avatar, wear } }));
     }
     await api.world()?.refreshWear?.(wear);
+  }
+
+  let receiptTimer;
+  // Render above the shop sheet, independently of a second inventory fetch.
+  // A failed fetch, quote, cancelled checkout or denied purchase never earns a check.
+  function receipt(message) {
+    const board=document.getElementById("bw");if(!board)return;
+    clearTimeout(receiptTimer);
+    board.querySelector(".bw5142-receipt")?.remove();
+    const box=el("div","bw5142-receipt");
+    box.setAttribute("role","status");box.setAttribute("aria-atomic","true");
+    const check=el("span","","✓");check.setAttribute("aria-hidden","true");
+    board.append(box);box.append(check,document.createTextNode(message));
+    receiptTimer=setTimeout(()=>box.remove(),3700)
+  }
+  function confirmPurchase(name,p,data) {
+    if((name==="bw_buy"||name==="order_ticket_claim")&&document.querySelector("#bw .bf510-main"))return;
+    if(name==="bw_buy"){
+      const item=data.items?.find(i=>i.key===p.p_key);
+      const count=Number(p.p_packs)||1;
+      if(p.p_key==="bait-basic")receipt("Bought "+count+(count===1?" bait pack":" bait packs")+
+        (data.got?" · "+number(data.got)+" bait":""));
+      else receipt("Bought "+number(data.got||count)+" × "+(item?.name||p.p_key.replace(/-/g," ")))
+    }else if(name==="hm_ticket_buy"){
+      const [type,key]=p.p_sku.split(":");
+      const label=type==="home"?(key==="beach_house"?"Beach House":"Cottage"):
+        data.state?.breeds?.find(d=>d.key===key)?.name||({german_shepherd:"German Shepherd",golden_retriever:"Golden Retriever",french_bulldog:"French Bulldog",labrador:"Labrador",rottweiler:"Rottweiler"})[key]||"dog";
+      receipt((type==="home"?"Bought ":"Adopted ")+label)
+    }else if(name==="food_buy")receipt("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food");
+    else if(name==="collar_ticket_buy")receipt("Bought 1 collar for "+p.p_name);
+    else if(name==="order_ticket_claim"&&data.currency==="tickets")receipt((p.p_slot?"Quest "+p.p_slot:"Quest bonus")+" claimed · +"+number(data.paid)+" tickets")
   }
 
   async function rpc(name, args = {}) {
@@ -31166,7 +31353,7 @@ const BWK = (function () {
       const data = result?.data ?? result;
       if (!data?.ok) throw failure(data?.why || "server", data?.reason || "Please try again.");
       // Never repeat an accepted purchase or claim if a display update fails.
-      try { await syncAccount(name, params, data, who); }
+      try { if(epoch===visit)confirmPurchase(name,params,data); await syncAccount(name, params, data, who); }
       catch (_) { api.say("Saved. Rejoin to refresh your account."); }
       return data;
     }
@@ -31186,12 +31373,17 @@ const BWK = (function () {
   function btn(text, cls, fn) {
     const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b;
   }
-  const label = k => ({rod:"Rod",bait:"Bait",cosmetic:"Cosmetic",title:"Title",equipment:"Equipment",fish:"Fish"})[k] || "Gear";
+  const label = k => ({quest:"Quest item",rod:"Rod",bait:"Bait",cosmetic:"Cosmetic",title:"Title",equipment:"Equipment",fish:"Fish"})[k] || "Gear";
   function rarity(row) {
     const value = String(row.rarity || "Common").toLowerCase();
     return /^(common|uncommon|rare|epic|legendary|mythic)$/.test(value) ? value : "common";
   }
   function art(row) {
+    if(row.key==="kai-compass"){
+      const wrap=el("span","bb-art bb-compass");
+      wrap.innerHTML='<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><g stroke="#ffc45a" fill="#182838" stroke-width="5"><circle cx="50" cy="11" r="8"/><circle cx="50" cy="55" r="39"/></g><circle cx="50" cy="55" r="33" fill="#f6e6b7"/><path fill="#52818a" d="M50 24l5 26 25 5-25 5-5 26-5-26-25-5 25-5z"/><g transform="rotate(34 50 55)"><path fill="#b73d35" d="M41 55l9-31 9 31z"/><path fill="#183754" d="M41 55l9 31 9-31z"/></g><circle cx="50" cy="55" r="4" fill="#ffd162"/></svg>';
+      return wrap
+    }
     const img = el("img", "bb-art");
     const key = row.k || (row.key === "rod-common" ? "rod" : row.key === "bait-basic" ? "bait" : row.key);
     const src = api.W()?.icon?.(key);
@@ -31209,6 +31401,7 @@ const BWK = (function () {
     const records = new Map(data.book.map(x => [x.k, x]));
     const fish = data.fish.map(f => ({ ...species.get(f.k), ...f, kind:"fish" }));
     const gear = data.items.filter(x => x.qty > 0 || x.kind === "bait" && data.kit);
+    if(api.flag("surf5142")?.compass)gear.unshift({key:"kai-compass",name:"Kai’s compass",kind:"quest",qty:1,rarity:"rare"});
     const book = data.species.map(s => ({...s, ...records.get(s.k), kind:"entry"}));
     return { All:[...gear, ...fish], Gear:gear, Fish:fish, "Fish book":book };
   }
@@ -31230,11 +31423,14 @@ const BWK = (function () {
       cell.append(el("dt","",name),el("dd","",value)); stats.append(cell);
     };
     let note, action;
-    if (row.kind === "fish") {
+    if (row.kind === "quest") {
+      stat("Type","Quest item"); stat("Quest","Kai the surfer");
+      note="You picked up Kai’s brass compass at the boat. Return it to him by the surfboard rack to finish Quest 1.";
+    } else if (row.kind === "fish") {
       stat("Weight",number(row.w)+" lb"); stat("Length",number(row.l)+" in");
       stat("Sell value",number(row.v)+" tickets");
       if (when(row.at)) stat("Caught",when(row.at));
-      note = "Sell this catch to the fisherman at the pier.";
+      note = p.data.fish_sales&&p.data.fish_sales.left<row.v?"This fish is worth more than your remaining sale limit. Keep it until midnight Eastern.":"Sell this catch to the fisherman at the pier.";
     } else if (row.kind === "entry") {
       stat("Caught",number(row.n));
       if (row.n) {
@@ -31293,7 +31489,7 @@ const BWK = (function () {
     fill.style.width = Math.min(100,count*100/(max||1))+"%"; track.append(fill);
     meter.append(el("span","",(book ? "Species" : "Cooler")+" "+count+" / "+max),track);
     const choices = book ? ["All species","Caught","Missing"] : p.tab === "Gear" ?
-      ["All gear","Rod","Bait","Equipment","Cosmetic","Title"] : ["All rarities","Common","Uncommon","Rare","Epic"];
+      ["All gear","Rod","Bait","Equipment","Cosmetic","Title",...(groups.Gear.some(x=>x.kind==="quest")?["Quest item"]:[])] : ["All rarities","Common","Uncommon","Rare","Epic"];
     const orders = book ? ["Species","Most caught","Name"] : p.tab === "Gear" ?
       ["Type","Name","Equipped"] : p.tab==="All" ? ["Gear first","Recent","Heaviest","Value","Name"] : ["Recent","Heaviest","Value","Name"];
     const cycle = (field, items) => () => {
@@ -31372,14 +31568,14 @@ const BWK = (function () {
       host.prepend(button);
       if (panel && !panel.busy) refresh();
     });
-    api.on("out",()=>{ visit++; panel?.window.close(); panel=null; button?.remove(); button=null; });
+    api.on("out",()=>{ clearTimeout(receiptTimer); document.querySelector("#bw .bw5142-receipt")?.remove(); visit++; panel?.window.close(); panel=null; button?.remove(); button=null; });
     api.on("net",m=>{
       if (m.t==="sw" && panel?.data && !panel.busy) refresh();
     });
     api.key("Tab",e=>{ if (!e?.repeat) open(); });
     api.pad(3,()=>open());
   }
-  window.BWBag = { state, rpc, open, refresh };
+  window.BWBag = { state, rpc, open, refresh, receipt };
   if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot,{once:true});
   else boot();
 })();
@@ -31516,10 +31712,11 @@ const BWK = (function () {
     function atBooth(){
       const p=A.world()?.snapshot?.(),town=A.flag("town514");
       if(town){const k=town.near();if(k||p?.inside)return k}
-      return A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p);
+      return A.flag("surf5142")?.near()||A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p);
     }
     async function launch(k){
       if(booth || line || !A.free())return;
+      if(k.surf){A.flag("surf5142")?.use();return}
       if(k.town){A.flag("town514")?.use(k);return}
       if(k.id==="welcome"){beginTour();return}
       if(k.id==="sand"){openSand();return}
@@ -31543,7 +31740,7 @@ const BWK = (function () {
           const r=await bag().rpc("game_start",{p_game:k.id,p_req:request()});
           if(!valid())return;
           if(!r.round && r.left!==0)throw Error();
-          round=r;
+          round={...r,readyAt:now()+Math.max(0,Math.min(30000,Number(r.min_ms)||0))};
           return {offset:Number(r.offset)||0,note:summary(r)}
         }catch(e){
           if(e.why==="off" && valid()){
@@ -31553,11 +31750,19 @@ const BWK = (function () {
           return {offset:0,note:"Practice · No tickets this round"}
         }
       }
-      async function onFinish(shots){
+      async function onFinish(shots,progress){
         const r=round;round=null;
         if(!r || !r.round)return r?.left===0?"Daily limit reached · Play for fun":"Practice round · No tickets";
         if(!valid())return;
         try{
+          // Let fast rounds settle once. Server time remains authoritative.
+          while(now()<r.readyAt){
+            const remaining=r.readyAt-now();
+            progress?.("Scoring in "+Math.ceil(remaining/1000)+"s · Stay to collect");
+            await new Promise(resolve=>setTimeout(resolve,Math.min(1000,remaining+20)));
+            if(!valid())return
+          }
+          progress?.("Checking result…");
           const res=await bag().rpc("game_finish",{p_round:r.round,p_shots:shots,p_req:request()});
           if(!valid())return;
           const earned=Number(res.tickets),bonus=Number(res.bonus)||0;
@@ -31707,7 +31912,7 @@ const BWK = (function () {
       A.flag("fishing",false);
       if (A.world()) pose(null);
     }
-    function reveal(f,orders) {
+    function reveal(f,orders,finished) {
       clearTimeout(fade);
       const rare = String(f.rarity).toLowerCase()==="uncommon";
       const tag = f.first ? "New species" : f.best ? "Personal best" : "In your cooler";
@@ -31716,11 +31921,17 @@ const BWK = (function () {
       card.replaceChildren(el("strong","",rare ? "Uncommon" : "Common"),picture(f.k),
         el("b","",f.name),el("div","",f.w+" lb  ·  "+f.l+" in  ·  "+money(f.v)+(Number(f.v)===1?" ticket":" tickets")),el("small","",tag));
       const progress = questLine(orders);
-      if(progress)card.append(el("div","bf513-progress",progress));
+      const complete=orders?.list?.find(q=>q.slot===finished&&q.done&&!q.claimed);
+      if(complete){
+        const note=el("div","bf5142-ready");
+        note.append(el("span","","Quest "+finished+" complete!"),
+          document.createTextNode("Claim "+money(complete.pay)+" tickets"+(finished===3&&orders.bonus?.done?" and the "+money(orders.bonus.pay)+"-ticket bonus":"")+" in Quests at Bait & Tackle."));
+        card.append(note); A.world()?.fairCue?.("point")
+      }else if(progress)card.append(el("div","bf513-progress",progress));
       const shortcut=window.BWPad?.current()?" · "+window.BWPad.prompt("interact"):"";
       card.append(button("Continue"+shortcut,()=>{card.hidden=true;refresh()},"bf513-next"));
       card.hidden = false; refresh();
-      fade = setTimeout(()=>{card.hidden=true;refresh();},rare?6500:5500);
+      fade = setTimeout(()=>{card.hidden=true;refresh();},complete?10000:rare?6500:5500);
     }
     function failed(c,e) {
       if (line !== c) return;
@@ -31760,6 +31971,11 @@ const BWK = (function () {
       const start = now();
       const angler=visit;
       bag().rpc("fish_reel",{p_cast:c.cast,p_ms:ms}).then(result=>{
+        // fish_reel marks the exact quest advanced by this catch, even if
+        // the next quest is already active when the response arrives.
+        const prev=tackle?.orders,finished=result.completed_quest??(
+          prev?.day===result.orders?.day&&result.orders?.currency==="tickets"?
+           result.orders.list.find(q=>q.done&&!q.claimed&&prev?.list?.some(x=>x.slot===q.slot&&!x.done))?.slot:null);
         if (result.caught && result.fish && tackle && angler===visit) {
           if (!result.fish.id || !tackle.fish?.some(f=>f.id===result.fish.id)) tackle.fish?.push(result.fish);
           tackle.orders=result.orders||tackle.orders;
@@ -31767,7 +31983,7 @@ const BWK = (function () {
         if (line!==c) return;
         if (result.caught && result.fish) {
           later(c,1000-(now()-start),()=>{
-            pose("catch"); reveal(result.fish,result.orders);
+            pose("catch"); reveal(result.fish,result.orders,finished);
             later(c,850,()=>pose("unequip")); later(c,1250,stop);
           });
         } else {
@@ -31843,24 +32059,32 @@ const BWK = (function () {
       const active=()=>store===win;
       for(const name of ["Shop","Sell","Quests","How to"]) tabs.append(button(name,()=>{
         if (busy || !state) return;
-        tab=name;note.textContent="";draw();win.body.scrollTop=0;
+        tab=name;receiptNote("");win.body.scrollTop=0;
+        if(Date.parse(state.orders?.ends)<=Date.now())load();else draw();
       }));
+      function receiptNote(message){
+        note.classList.toggle("bf5142-success",message.startsWith("✓ "));
+        if(note.classList.contains("bf5142-success")){
+          const check=el("span","bw5142-tick","✓");check.setAttribute("aria-hidden","true");
+          note.replaceChildren(check,document.createTextNode(message.slice(2)))
+        }else note.textContent=message
+      }
       async function load(message="") {
-        busy=true; note.textContent="Opening tackle box…";
+        busy=true;receiptNote(message||"Opening tackle box…");
         try {
           const next=await bag().state();
           if (!active()) return;
           if (next.on?.fishing===false) {enabled=false;win.close();A.say("Fishing is closed right now.");return;}
-          state=tackle=next; busy=false; picked.clear(); note.textContent=message; draw();
+          state=tackle=next; busy=false; picked.clear(); if(!message)receiptNote(""); draw();
         } catch(e) {
           if (!active()) return;
-          busy=false; state=null; note.textContent=message+" "+errorText(e);
+          busy=false; state=null; receiptNote(message);note.append(el("small","",errorText(e)));
           body.replaceChildren(button("Refresh",()=>load(message)));
         }
       }
       async function trade(name,args,receipt) {
         if (busy || !active()) return;
-        busy=true; note.textContent="One moment…";
+        busy=true;receiptNote("One moment…");
         // Closing the focused purchase button leaves the controller outside
         // the dialog. Keep the current tab focused through the fresh read.
         Array.from(tabs.children).find(b=>b.textContent===tab)?.focus({preventScroll:true});
@@ -31868,7 +32092,7 @@ const BWK = (function () {
         body.querySelectorAll("button").forEach(b=>b.disabled=true);
         try {
           const result=await bag().rpc(name,args);
-          if (active()) await load(receipt(result));
+          if (active()) await load("✓ "+receipt(result));
         } catch(e) {
           if (active()) await load(errorText(e));
         }
@@ -31900,7 +32124,7 @@ const BWK = (function () {
             const current=Number(state.items.find(i=>i.key===item.key)?.qty||0);
             const max=Number(state.bait_max??250), unit=Number(item.pack);
             const group=el("div","bf510-pack"),choices=el("div","bf510-choices");
-            const buy=button("Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:count,p_req:request()},()=>money(count*unit)+" bait added to your bag."),"t2-btn gold");
+            const buy=button("Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:count,p_req:request()},r=>"Bought "+count+(count===1?" bait pack":" bait packs")+" · "+money(r.got||count*unit)+" bait"),"t2-btn gold");
             const head=row(item.key,item.name,"",buy),detail=head.querySelector("small");
             const hint=el("small","bf510-limit");
             choices.setAttribute("role","group"); choices.setAttribute("aria-label","Bait packs");
@@ -31929,27 +32153,42 @@ const BWK = (function () {
             group.append(head,hint,choices);body.append(group);choose(1);continue;
           }
           const owned=!!item.have;
-          const buy=button(owned?"Owned":"Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:1,p_req:request()},()=>item.name+" added to your bag."));
+          const buy=button(owned?"Owned":"Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:1,p_req:request()},()=>"Bought 1 × "+item.name+"."));
           buy.disabled=owned || state.tickets<item.tickets;
           row(item.key,item.name,money(item.tickets)+" tickets"+(item.key==="angler-hat"?" · Cosmetic":"")+(!owned&&state.tickets<item.tickets?" · "+money(item.tickets-state.tickets)+" more needed":""),buy);
         }
         // Where tickets come from. Always here, and first in line when they are missing.
         const ways=el("div","bf513-ways"),worth=state.fish.reduce((n,f)=>n+Number(f.v),0);
+        const room=state.fish_sales?.left??Infinity;
         ways.append(el("b","",short>0?"Need tickets?":"How to earn tickets"));
-        const go=state.fish.length?button("Sell "+state.fish.length+" fish · "+money(worth)+" tickets",()=>{if(busy)return;tab="Sell";note.textContent="";draw();win.body.scrollTop=0;},"t2-btn"+(short>0?" gold":"")):null;
+        const go=state.fish.length?button(worth>room?"Review cooler":"Sell "+state.fish.length+" fish · "+money(worth)+" tickets",()=>{if(busy)return;tab="Sell";receiptNote("");draw();win.body.scrollTop=0;},"t2-btn"+(short>0?" gold":"")):null;
         ways.append(el("small","",state.fish.length?"Your cooler is worth "+money(worth)+" tickets.":"Catch fish and sell them here."));if(go)ways.append(go);
         ways.append(el("small","",state.on?.games===false?"The carnival games are closed right now.":left===0?"You earned all game tickets for today. They come back at midnight Eastern.":"Play the carnival games"+(Number.isFinite(left)?": up to "+money(left)+" tickets left today.":".")));
+        if(state.fish_sales)ways.append(el("small","",money(room)+" of "+money(state.fish_sales.max)+" fish sale tickets left today. Quest rewards are separate."));
         ways.append(el("small","","Tydraters can’t buy bait."));
         if(short>0&&state.kit)body.insertBefore(ways,lead.nextSibling);else body.append(ways);
       }
       function sell() {
+        const room=state.fish_sales?.left??Infinity;
+        if(state.fish_sales){
+          const cap=el("p","bf5142-cap");
+          cap.append(el("strong","",money(room)+" of "+money(state.fish_sales.max)+" fish sale tickets left today"),
+           document.createTextNode("Resets at midnight Eastern. Keep any unsold fish. Quest rewards are separate."));
+          if(room<state.fish_sales.max && !state.fish.some(f=>f.v<=room))cap.append(button("Refresh limit",()=>{if(!busy)load()}));
+          body.append(cap)
+        }
         if(!state.fish.length) {body.append(el("p","","Your cooler is empty. Look for a fish mark by the railing."));return;}
         const bar=el("div","bf510-sellbar"),buttons=new Map();
-        const all=button("Select all",()=>{state.fish.forEach(f=>picked.add(f.id));update();clear.focus();});
+        const fits=state.fish.reduce((n,f)=>n+Number(f.v),0)<=room;
+        const all=button(fits?"Select all":"Select within limit",()=>{
+          picked.clear();let available=room;
+          for(const f of state.fish)if(Number(f.v)<=available){picked.add(f.id);available-=Number(f.v)}
+          update();clear.focus();
+        });
         const clear=button("Clear selection",()=>{picked.clear();update();all.focus();});
         const value=()=>state.fish.reduce((n,f)=>n+(picked.has(f.id)?Number(f.v):0),0);
         const action=button("",()=>{
-          if (!picked.size || busy) return;
+          if (!picked.size || busy || value()>room) return;
           const ids=[...picked];
           const submit=()=>trade("fish_sell",{p_ids:ids,p_req:request()},r=>"Sold "+r.sold+" for "+money(r.got)+" tickets.");
           if (ids.length===1) return submit();
@@ -31961,16 +32200,19 @@ const BWK = (function () {
         },"t2-btn gold bf510-sell");
         bar.append(all,clear,action);body.append(bar);
         function update() {
-          all.disabled=picked.size===state.fish.length;
-          clear.disabled=action.disabled=!picked.size;
-          action.textContent=picked.size?"Sell "+picked.size+" for "+money(value())+" tickets":"Select fish to sell";
+          all.disabled=picked.size===state.fish.length||!state.fish.some(f=>f.v<=room);
+          clear.disabled=!picked.size;
+          const total=value();
+          action.disabled=!picked.size||total>room;
+          action.textContent=picked.size?"Sell "+picked.size+" for "+money(total)+" tickets":all.disabled?(room?"No fish fit today's limit":"Daily limit reached"):"Select fish to sell";
           buttons.forEach((b,id)=>{
             const on=picked.has(id);
+            b.disabled=!on&&Number(fishById.get(id).v)>room-total;
             if (b.getAttribute("aria-pressed")===String(on))return;
             b.textContent=on?"Remove":"Select";b.setAttribute("aria-pressed",String(on));
           });
         }
-        const species=new Map(state.species.map(f=>[f.k,f.name]));
+        const species=new Map(state.species.map(f=>[f.k,f.name])),fishById=new Map(state.fish.map(f=>[f.id,f]));
         for (const f of state.fish) {
           const b=button("Select",()=>{
             if (busy) return;
@@ -31983,13 +32225,14 @@ const BWK = (function () {
         update();
       }
       function quests() {
-        const o=state.orders,end=new Date(o.ends),list=o.list;
-        // An older server has no state: then the first unfinished one is the active one
-        const first=list.find(q=>!q.done)?.slot,stateOf=q=>q.state||(q.claimed?"claimed":q.done?"done":q.slot===first?"active":"locked");
-        body.append(el("p","","One quest at a time. Finish it to unlock the next one. Quests pay Tydraters."+(isNaN(+end)?"":" New ones at "+end.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".")));
+        const o=state.orders;
+        if(o?.currency!=="tickets"||!o.day){body.append(el("p","","Ticket quests are updating. Reopen Bait & Tackle shortly."));return}
+        const list=o.list;
+
+        body.append(el("p","","Finish one quest to unlock the next. Claim ticket rewards before midnight Eastern. These rewards are separate from fish sales."));
         for(const q of [...list,{...o.bonus,slot:0}]) {
-          const st=q.slot?stateOf(q):q.claimed?"claimed":q.done?"done":"locked",pay=money(q.pay)+" Tydraters";
-          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_claim",{p_slot:q.slot,p_req:request()},r=>"Received "+money(r.paid)+" Tydraters."),"t2-btn"+(st==="done"?" gold":""));
+          const st=q.slot?q.state:q.claimed?"claimed":q.done?"done":"locked",pay=st==="claimed"?"Reward collected":money(q.pay)+" tickets";
+          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_ticket_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Quest "+q.slot:"Quest bonus")+" claimed · +"+money(r.paid)+" tickets."),"t2-btn"+(st==="done"?" gold":""));
           b.disabled=st!=="done";
           const r=row(null,q.slot?"Quest "+q.slot+" · "+q.text:"Bonus for all three quests",st==="active"?q.have+"/"+q.need+" · "+pay:st==="locked"?(q.slot?"Finish quest "+(q.slot-1)+" first · ":"Finish all three first · ")+pay:st==="done"?"Finished · "+pay:pay,b);
           r.classList.add("bf513-quest","bf513-"+st);b.setAttribute("aria-label",(q.slot?"Quest "+q.slot:"Bonus")+" · "+b.textContent);
@@ -32001,7 +32244,14 @@ const BWK = (function () {
       }
       function draw() {
         summary.textContent=money(state.tickets)+" tickets  ·  "+state.fish.length+"/"+state.cooler_max+" fish  ·  "+(state.items.find(i=>i.key==="bait-basic")?.qty||0)+" bait";
-        for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.textContent===tab));
+        const pending=[...(state.orders?.list||[]),state.orders?.bonus].filter(q=>q?.done&&!q.claimed).length;
+        for(const b of tabs.children){
+          b.setAttribute("aria-pressed",String(b.textContent===tab));
+          if(b.textContent==="Quests"){
+            b.toggleAttribute("data-ready",pending>0);
+            b.setAttribute("aria-label",pending?"Quests · "+pending+" ready to claim":"Quests")
+          }
+        }
         body.replaceChildren();
         if(tab==="Shop")shop();
         else if(tab==="Sell")sell();
@@ -32010,7 +32260,7 @@ const BWK = (function () {
           row("rod","1. Pick up your starter set","Take the free rod and bait. You can collect more bait every day.");
           row("bait","2. Cast from a fish mark","Press E, use Interact or tap Cast at the railing. Each cast uses 1 bait. More bait costs tickets. Moving cancels your cast.");
           row("croaker","3. Wait for the dip","Press E, use Interact or tap Hook when the bobber dips. Then press again each time the moving line crosses gold. Land three pulls before time runs out. Three slips lose the fish.");
-          row(null,"4. Bring back your catch","Sell fish for tickets here. Claim Tydraters in Quests and track new species in your bag.");
+          row(null,"4. Bring back your catch","Sell fish for tickets here. Claim tickets in Quests and track new species in your bag.");
         }
       }
       load();
@@ -32134,6 +32384,7 @@ const BWSocial = (function (A) {
  function forget(id){
   A.world()?.say(id,"");
   for(const r of Array.from(s.log.children))if(r.dataset.player===String(id))r.remove();
+  clearFlash(id);
   badge()
  }
  function remember(){try{localStorage.setItem(s.key,JSON.stringify([...s.muted]))}catch{}}
@@ -32167,9 +32418,51 @@ const BWSocial = (function (A) {
   menu(name,opts)
  }
  function players(){
-  const list=people();
-  menu("Players",list.map(p=>[p.n+(s.blocks.has(String(p.id))?" · Blocked":s.muted.has(String(p.id))?" · Muted":""),()=>player(p.id,p.n)]),
-   list.length?"Select a player to mute, block or report.":"Nobody else is here yet.")
+  if(!s)return;
+  const visit=s,box=node("div","bws-options bws-roster");
+  const win=A.win({title:"Players",node:box,cls:"bws-players",onClose(){visit.roster=null}});
+  if(!win)return;
+  function draw(){
+   // The room service lists all six seats, including private homes. Never
+   // infer a host's identity or use private room chat to build the roster.
+   const list=visit.lobby||people(),active=document.activeElement;
+   const keep=active?.dataset?.roster;
+   const me=list.find(p=>mine(p.id))||{id:A.me(),n:visit.myName};
+   const peers=list.filter(p=>!mine(p.id));
+   box.replaceChildren(node("p","",peers.length?"Choose a player to mute, block or report.":"Nobody else is here yet."));
+   for(const p of [me,...peers]){
+    const id=String(p.id),self=mine(id),n=String(p.n||"Player").slice(0,36);
+    const place=p.at==="home"?"At home":p.at==="visit"?"Visiting":!p.at&&visit.inside?"In this home":"Boardwalk";
+    const note=visit.blocks.has(id)?"Blocked":visit.muted.has(id)?"Muted":place;
+    const row=self?node("div","bw-b mine"):button("",()=>{win.close();player(p.id,n)});
+    row.dataset.roster=id;
+    row.append(node("bdi","",n),node("span","",self?"You":note));
+    box.append(row)
+   }
+   if(keep){
+    const buttons=[...box.querySelectorAll("button")];
+    (buttons.find(b=>b.dataset.roster===keep)||buttons[0]||win.el.querySelector("[data-x]"))?.focus({preventScroll:true})
+   }
+  }
+  visit.roster={draw,close:win.close};draw();
+  box.querySelector("button")?.focus({preventScroll:true})
+ }
+ function clearFlash(id){
+  if(!s)return;
+  for(const r of Array.from(s.flashes.children)){
+   if(id!=null&&r.dataset.player!==String(id))continue;
+   clearTimeout(r.expiry);r.remove()
+  }
+ }
+ function flash(id,name,x){
+  // Only accepted live messages reach here. This passive view never opens
+  // the composer, requests focus or consumes any pointer/controller input.
+  const box=s.flashes,row=node("div","bws-flash"+(mine(id)?" mine":""));
+  row.dataset.player=id;
+  row.append(node("bdi","",mine(id)?"You":name),node("bdi","",x));
+  box.append(row);
+  if(box.childElementCount>2){const first=box.firstElementChild;clearTimeout(first.expiry);first.remove()}
+  row.expiry=setTimeout(()=>row.remove(),3200)
  }
  function badge(){
   const n=s.log.querySelectorAll("[data-new]").length;
@@ -32233,7 +32526,8 @@ const BWSocial = (function (A) {
   log.append(row);while(log.children.length>60)log.firstChild.remove();
   if(pin)bottom();else badge();
   if(live&&A.get("chatBubbles")!==false)A.world()?.say(m.id,x);
-  if(live&&self&&s.pending&&messageKey(s.pending.value)===x)finishSend()
+  if(live&&self&&s.pending&&messageKey(s.pending.value)===x)finishSend();
+  if(live&&A.get("chatPreviews")!==false)flash(id,name,x)
  }
  function access(why,until){
   s.off=why==="off";s.input.disabled=!!why;s.send.disabled=!!why||!!s.pending;
@@ -32244,7 +32538,7 @@ const BWSocial = (function (A) {
   }
   s.form.hidden=!!why;
   if(why){s.input.blur();A.hold("chat",false)}
-  if(s.off){s.log.replaceChildren();s.queue=[];badge();silence()}
+  if(s.off){s.log.replaceChildren();s.queue=[];badge();silence();clearFlash()}
  }
  function silence(){for(const id of [A.me(),...people().map(p=>p.id)])A.world()?.say(id,"")}
  async function check(){
@@ -32260,6 +32554,7 @@ const BWSocial = (function (A) {
  A.on("net",m=>{
   if(!s)return;
   switch(m.t){
+   case "lobby":if(Array.isArray(m.list)){s.lobby=m.list;s.roster?.draw()}break;
    case "act":remote(m);break;
    case "say":line(m,true);break;
    case "rep":A.say(m.ok?"Report sent. Thank you.":"Couldn’t send the report.");break;
@@ -32269,23 +32564,26 @@ const BWSocial = (function (A) {
   }
  });
  A.option("Social","chatBubbles","Chat bubbles",true,"See messages above nearby players.");
- A.on("set",()=>{if(s&&A.get("chatBubbles")===false)silence()});
+ A.option("Social","chatPreviews","Chat previews",true,"Briefly show new room messages while playing.");
+ A.on("set",()=>{if(s&&A.get("chatBubbles")===false)silence();if(s&&A.get("chatPreviews")===false)clearFlash()});
+ A.on("lost",()=>{if(s){s.lobby=null;s.roster?.close();clearFlash()}});
  function close(){
   if(!s)return;
   clearTimeout(s.timer);clearTimeout(s.retry);clearTimeout(s.pending?.timer);s.activity.disconnect();s.viewport.abort();s.input.blur();A.hold("chat",false);
+  clearFlash();s.flashes.remove();s.roster?.close();
   s.panel.remove();s.chat.remove();s.emote.remove();s=null;wheel?.close()
  }
  A.on("out",close);
  A.on("place",m=>{
   if(!s)return;
-  toggle(false);silence();s.input.value="";s.log.replaceChildren();s.queue.length=0;
+  toggle(false);silence();clearFlash();s.input.value="";s.log.replaceChildren();s.queue.length=0;
   clearTimeout(s.pending?.timer);s.pending=null;s.send.disabled=s.input.disabled;
   s.inside=m.k==="in";s.input.setAttribute("aria-label",s.inside?"Home message":"Lobby message");s.actions.clear();badge();
   s.panel.querySelector("strong").textContent=m.k==="in"?"Home chat":"Lobby";
   s.log.setAttribute("aria-label",m.k==="in"?"Home messages":"Lobby messages");
   if(!s.off)(m.log||[]).slice(-30).forEach(x=>line(x,false));
  });
- A.on("in",async({first,again})=>{
+ A.on("in",async({first,again},v)=>{
   const draft=again&&s&&mobile.matches&&s.key==="bw_mutes_"+A.me()?s.input.value:"";
   close();
   const panel=node("section","bws-chat"),head=node("div","bws-head"),log=node("div","bws-log"),form=node("form","bws-compose"),input=node("input"),note=node("div","bws-note");
@@ -32305,6 +32603,13 @@ const BWSocial = (function (A) {
   const key="bw_mutes_"+A.me(),muted=new Set();
   try{JSON.parse(localStorage.getItem(key)||"[]").forEach(id=>muted.add(String(id)))}catch{}
   const visit=s={emote,chat,panel,form,log,input,send,note,viewport:new AbortController(),badge:unread,key,muted,blocks:new Set(),actions:new Map(),seq:0,queue:[],ready:false};
+  visit.myName=first?.n||(typeof ME!=="undefined"&&ME?.username)||"You";
+  visit.lobby=Array.isArray(v?.lobby)?v.lobby:null;
+  const root=v?.el||A.hud("left").parentElement;
+  const flashes=visit.flashes=node("div","bws-flashes");
+  flashes.setAttribute("role","status");flashes.setAttribute("aria-atomic","false");
+  root.append(flashes);
+  root.querySelector(".bw-room")?.addEventListener("click",players,{signal:visit.viewport.signal});
   access(first?.chat===false?"off":"loading");chat.setAttribute("aria-expanded","false");
   visit.activity=new MutationObserver(()=>{if(s===visit&&A.flag("fishing"))toggle(false)});
   const options={signal:visit.viewport.signal};
@@ -32447,6 +32752,208 @@ const BWSocial = (function (A) {
   const s=S,w=show("Checking account",[text("Looking for your homes and pets…")]);
   load(s).then(ok=>{if(live(s)&&s.panel===w){if(ok)cb();else show("Homes & pets",[text("We couldn’t open your account right now."),btn("Try again",()=>withState(cb))],guide)}})
  }
+ // A vector marker stays readable even when a device font omits arrow glyphs.
+ function directionArrow(s,arrived,angle){
+  const shape=arrived?"M4 12l5 5L20 6":"M12 3l8 17-8-4-8 4z";
+  const icon=s.arrow.firstElementChild;
+  if(!icon||icon.firstElementChild.getAttribute("d")!==shape){
+   s.arrow.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="'+(arrived?"none":"currentColor")+'" stroke="currentColor" stroke-width="'+(arrived?3:1.6)+'" stroke-linejoin="round" stroke-linecap="round" style="display:block"><path d="'+shape+'"/></svg>'
+  }
+  s.arrow.style.transform=arrived?"":"rotate("+(Number(angle)||0)+"rad)"
+ }
+ // Kai's compass belongs to the quest. The server owns all progress, the bag
+ // entry and the one-time ticket payout. The world controls proximity and travel.
+ function surfQuest(s){
+  const sea=s.v.world.surf;
+  if(!sea)return;
+  const steps={
+   idle:    ["surfer","accept","Meet Kai","Talk to Kai by the surfboards.","Talk to Kai"],
+   accepted:["rack","take","Take a board","Pick a surfboard from the rack.","Take surfboard"],
+   carry:   ["launch","launch","Carry your board","Head to the water’s edge.","Launch board"],
+   paddle:  ["boat","grab","Paddle to the boat","Get close to take the compass.","Grab compass"],
+   swim:    ["shore","land","Swim ashore","The compass is safe in your bag.","Step ashore"],
+   return:  ["surfer","give","Return to Kai","Hand him the compass.","Give compass"],
+   done:    ["surfer",null,"Quest 1 complete","Quest 2 · Coming soon","Talk to Kai"]
+  };
+  const sequence=Object.keys(steps),checks={
+   accepted:"Quest 1 accepted · Kai’s compass",carry:"Surfboard picked up",paddle:"Board launched · Paddle to the boat",
+   swim:"Kai’s compass added to your bag",return:"Back on shore · Find Kai"
+  };
+  let stage=null,reading=0,pending=false,readyAt=0,retry,failed=false,reward=150,landed=false;
+  const active=()=>live(s)&&s.v.world.surf===sea;
+  const outside=()=>active()&&!s.town.room;
+  const rejoin=()=>stage==="paddle"&&sea.rejoin;
+  const goal=()=>rejoin()?["launch",null,"Resume paddling","Return to the water’s edge.","Relaunch board"]:
+   stage==="swim"&&sea.wet===false?["shore","land","Beach landing","Check in at the water’s edge.","Step ashore"]:steps[stage||"idle"];
+  const q={get atSea(){return sea.wet??(!rejoin()&&["paddle","swim"].includes(stage))},get compass(){return stage==="swim"||stage==="return"},get stage(){return stage},near,use,hint,menu,refresh,stop};
+  function apply(d){
+   if(!Object.hasOwn(steps,d?.stage))throw Error("Couldn’t read the surf quest.");
+   if(stage&&sequence.indexOf(d.stage)<sequence.indexOf(stage))return;
+   const changed=stage!==d.stage;
+   stage=d.stage;failed=false;
+   readyAt=Date.now()+Math.max(0,Number(d.wait_ms)||0);
+   if(d.reward>0)reward=d.reward;
+   if(!changed)return;
+   clearTimeout(retry);landed=false;
+   sea.set(stage);
+   if(s.v.el.querySelector(".bb-window")&&(stage==="done"||q.compass))window.BWBag.refresh();
+   if(stage==="done"){if(s.target==="surfer")s.target=null}
+   else if(stage!=="idle")s.target="surfer";
+   if(s.target==="surfer"||stage==="done")try{localStorage.setItem("bw_guide514_"+s.id,s.target||"")}catch{}
+   if(stage==="done"&&s.data&&Number.isFinite(d.tickets))s.data.tickets=d.tickets;
+   tickHUD()
+  }
+  async function refresh(){
+   if(pending)return;
+   const n=++reading;
+   try{
+    const d=await window.BWBag.rpc("surf_state");
+    if(active()&&n===reading)apply(d)
+   }catch(e){if(active()&&n===reading)failed=true}
+  }
+  function near(){
+   if(!outside())return null;
+   const a=sea.near();
+   if(!a||!Object.hasOwn(steps,stage||"idle"))return null;
+   const [id,,,,label]=goal();
+   if(a.id!==id&&a.id!=="surfer")return null;
+   return {id:a.id,surf:true,label:pending?"Saving…":a.id===id?label:"Talk to Kai"}
+  }
+  function hint(pad){
+   const [id,,title,sub]=goal(),a=near(),d=sea.goal?.();
+   const arrived=a?.id===id;
+   const distance=Number.isFinite(d?.meters)?Math.round(d.meters):"",wait=Math.ceil((readyAt-Date.now())/1000);
+   s.hint.textContent=title+(arrived?" · Here":distance!==""?" · "+distance+" m":"");
+   s.next.textContent=pending?"Saving…":arrived&&wait>0?"Ready in "+wait+"s":arrived?(pad?pad.prompt("interact")+" · ":"")+a.label:d?.hint||sub;
+   directionArrow(s,arrived,d?.angle)
+  }
+  function banner(title,desc){
+   return box("t14-surf-banner",mark("compass"),lead(title,desc))
+  }
+  function dialog(title,parts,back){
+   const w=show(title,parts,back);
+   w?.body.querySelector(".primary")?.focus({preventScroll:true});
+   return w
+  }
+  function complete(paid=0){
+   const details=paid>0?"+"+num(paid)+" tickets added to your bag":"You returned the compass to Kai.";
+   dialog("Kai the surfer",[
+    banner("✓  Quest 1 complete",details),
+    text("“There it is! Dad taught me to find my way home with this thing. You saved the day, man.”"),
+    label("Quest 2 · Coming soon"),btn("Back to the beach",close,"primary")
+   ])
+  }
+  function menu(){
+   if(!outside()||pending)return;
+   if(!stage||failed){
+    const w=show("Kai the surfer",[text("Checking quest progress…")]);
+    refresh().then(()=>{
+     if(!active()||s.panel!==w)return;
+     if(failed||!stage)return dialog("Kai the surfer",[text("We couldn’t load your quest."),btn("Try again",menu,"primary")]);
+     menu()
+    });return
+   }
+   if(stage==="done")return complete();
+   const [id,action,title,desc]=goal(),arrived=near()?.id===id;
+   const parts=[banner("Kai’s compass","Quest 1 · "+num(reward)+" tickets")];
+   if(stage==="idle"&&arrived){
+    parts.push(text("“Wassssup mannnn! See that boat? I left my dad’s brass compass aboard when I caught the last wave in. Think you can get it back?”"),
+     text("“Grab a board from the rack, carry it to the water and paddle out. Leave the board by the boat, tuck the compass in your bag and swim back to me.”"),
+     btn("Accept quest",()=>advance(action),"primary"),btn("Maybe later",close))
+   }else if(stage==="return"&&arrived){
+    parts.push(text("“You found it! I’d know that little dent anywhere.”"),btn("Give compass · +"+num(reward)+" tickets",()=>advance(action),"primary"))
+   }else{
+    parts.push(lead(title,desc));
+    if(stage!=="idle"){
+     const list=el("ol","t14-surf-steps");
+     for(const k of sequence.slice(1,-1)){
+      const i=el("li","",steps[k][2]);
+      if(sequence.indexOf(k)<sequence.indexOf(stage))i.className="checked";
+      if(k===stage)i.setAttribute("aria-current","step");
+      list.append(i)
+     }
+     parts.push(list)
+    }
+    parts.push(arrived?btn(goal()[4],()=>rejoin()?relaunch():advance(action),"primary"):btn("Show me the way",()=>track("surfer"),"primary"))
+   }
+   dialog("Kai the surfer",parts)
+  }
+  function relaunch(){
+   if(!outside()||!rejoin()||near()?.id!=="launch")return;
+   close();
+   const go=sea.resume||sea.relaunch;
+   if(go?.call(sea)!==false){
+    s.target="surfer";window.BWBag.receipt("Back on board · Paddle to the boat")
+   }
+  }
+  function use(){
+   if(!outside()||pending||!A.free()||A.flag("fishing"))return;
+   const a=near();if(!a)return;
+   if(a.id==="surfer"||!stage||failed)return menu();
+   if(rejoin())return relaunch();
+   advance(steps[stage][1])
+  }
+  function landing(){
+   if(!outside()||stage!=="swim")return;
+   landed=true;
+   clearTimeout(retry);
+   const wait=readyAt-Date.now();
+   if(wait>0)retry=setTimeout(landing,wait+50);
+   else if(!pending)advance("land")
+  }
+  async function advance(action){
+   if(!outside()||pending||!stage||!action)return;
+   const [id,want]=steps[stage];
+   if(action!==want||(!(action==="land"&&landed)&&near()?.id!==id))return tell("Move a little closer.");
+   const wait=readyAt-Date.now();
+   if(wait>0){
+    if(action==="land")return landing();
+    return tell("Ready in "+Math.ceil(wait/1000)+"s. Stay nearby and try again.")
+   }
+   const before=stage,w=s.panel;
+   pending=true;++reading;
+   A.hold("kai",true);
+   w?.el.setAttribute("aria-busy","true");
+   try{
+    const d=await window.BWBag.rpc("surf_step",{p_action:action,p_req:crypto.randomUUID()});
+    if(!active())return;
+    apply(d);
+    if(stage===before)return;
+    if(w&&s.panel===w)close();
+    if(stage==="done"){
+     if(outside()&&A.free())complete(d.paid);
+     if(d.paid>0&&!d.replayed)window.BWBag.receipt("Quest 1 complete · +"+num(d.paid)+" tickets")
+    }else if(checks[stage])window.BWBag.receipt(checks[stage]);
+   }catch(e){
+    if(!active())return;
+    pending=false;await refresh();
+    if(!active())return;
+    if(stage!==before){
+     if(w&&s.panel===w)close();
+     if(stage==="done"&&outside()&&A.free())complete();
+     else if(checks[stage])window.BWBag.receipt(checks[stage]);
+     return
+    }
+    if(action==="land"&&e.why==="wait"&&!failed&&readyAt>Date.now())return landing();
+    tell(e.message||"Couldn’t save the quest. Try again.")
+   }finally{pending=false;if(active())A.hold("kai",false);w?.el.removeAttribute("aria-busy")}
+  }
+  let waking;
+  function resume(){
+   clearTimeout(waking);
+   if(!document.hidden)waking=setTimeout(()=>{if(active()&&!pending)refresh()},150)
+  }
+  document.addEventListener("visibilitychange",resume);
+  window.addEventListener("focus",resume);
+  function stop(){
+   document.removeEventListener("visibilitychange",resume);window.removeEventListener("focus",resume);
+   clearTimeout(waking);++reading;clearTimeout(retry);sea.greet=null;sea.landed=null;A.flag("surf5142",null)}
+  sea.greet=()=>{if(outside()&&A.free())A.say("Kai  ·  Wassssup mannnn!",2600)};
+  sea.landed=landing;
+  A.flag("surf5142",q);
+  refresh();
+  return q
+ }
  function track(key){
   close();S.target=key;S.arrived=null;
   try{localStorage.setItem("bw_guide514_"+S.id,key||"")}catch{}
@@ -32467,6 +32974,7 @@ const BWSocial = (function (A) {
     box("t14-grid",...(!S.town.offHomes?[destination("starter","Claim & decorate")]:[]),...(!S.town.offPets?[destination("trainer","Adopt & train")]:[]),
      destination("bait","Rod & bait"),destination("sand","Build & vote"),
      card("Carnival","3 ticket games",games,mark("game")),destination("prizes","Spend tickets")));
+   if(S.surf)items.push(card("Kai the surfer",S.surf.stage==="done"?"Quest 2 · Coming soon":S.surf.compass?"Kai’s compass · In your bag":"Quest 1 · Kai’s compass",S.surf.menu,mark("compass")));
    if(!S.town.offHomes)items.push(card("Shore Street","Compare homes or visit a player",()=>withState(houses),mark("home")));
    items.push(card("Boardwalk wallet","Earn, exchange or buy tickets",()=>withState(wallet),mark("vault")));
    items.push(btn("Replay the Boardwalk tour",()=>{track(null);A.flag("tour514")?.()}))
@@ -32495,23 +33003,27 @@ const BWSocial = (function (A) {
   if(s.request){
    s.hint.textContent=s.request.n+(s.request.k==="ask"?" invited you":" wants to visit");s.next.textContent="Review request";s.arrow.textContent="›";return
   }
-  const a=t.near();
-  if(h?.preview){s.hint.textContent=title(h.key)+" · Preview";s.next.textContent="End preview";s.arrow.textContent="‹";return}
+  const a=t.near(),pad=window.BWPad?.current()?window.BWPad:null;
+  const bind=id=>pad?pad.prompt(id):({door:"L",homes:"H",vault:"V"})[id];
+  if(h?.preview){s.hint.textContent=title(h.key)+" · Preview";s.next.textContent=pad?bind("door")+" · End preview":"End preview";s.arrow.textContent="‹";return}
   if(!k){
-   if(h){s.hint.textContent=t.owner?"Your home":s.hostName+"’s home";s.next.textContent=t.owner&&a?.id==="vault"?"Open My Vault":t.owner?"Decorate or invite friends":"Guest menu · Leave";s.arrow.textContent="›";return}
+   if(h){s.hint.textContent=t.owner?"Your home":s.hostName+"’s home";s.next.textContent=pad?bind("homes")+" Menu · "+bind("vault")+" Displays · "+bind("door")+" Exit":t.owner&&a?.id==="vault"?"Open My Vault":t.owner?"Decorate or invite friends":"Guest menu · Leave";s.arrow.textContent="›";return}
+   if(!h&&s.surf?.near())return s.surf.hint(pad);
    if(s.fresh){s.hint.textContent="New here?";s.next.textContent="Choose your first stop";s.arrow.textContent="›";return}
    b.hidden=true;return
   }
+  if(!h&&k==="surfer"&&s.surf)return s.surf.hint(pad);
   const d=t.route(k);if(!d){b.hidden=true;return}
   const arrived=a?.key===k||a?.id===k||(k==="bait"&&A.world()?.nearby()?.shop)||A.W()?.nearestGame?.(A.world().snapshot())?.id===k||(k==="sand"&&A.W()?.shoreAction?.(A.world().snapshot())?.id===k);
   s.hint.textContent=title(k)+(arrived?"  ·  Here":"  ·  "+d.meters+" m");
-  s.next.textContent=k==="vault"?"Tap to open My Vault":arrived?"Tap the station action or press E / "+(window.BWPad?.label("interact")||"X"):d.hint||"Follow the arrow";
-  s.arrow.textContent=arrived?"✓":"↑";s.arrow.style.transform=arrived?"":"rotate("+d.angle+"rad)";
+  s.next.textContent=k==="vault"?(pad?bind("vault")+" · Open My Vault":"Tap to open My Vault"):arrived?"Tap the station action or press E / "+(window.BWPad?.label("interact")||"X"):d.hint||"Follow the arrow";
+  directionArrow(s,arrived,d.angle);
   if(!arrived&&d.front&&Math.abs(d.x)<.82&&Math.abs(d.y)<.55){s.pin.hidden=false;s.pin.style.left=50+d.x*50+"%";s.pin.style.top=50-d.y*50+"%"}
   if(arrived)s.arrived=k;
   else if(s.arrived===k){s.arrived=null;track(null)}
  }
  function wire(k,id){
+  if(S?.surf?.atSea&&["knock","yes","in"].includes(k)){tell("Swim back to shore before visiting a home.");return false}
   if(!A.send({t:"home",k,...(id!=null?{id}:{})})){tell("Waiting for a connection.");return false}
   return true
  }
@@ -32527,7 +33039,7 @@ const BWSocial = (function (A) {
  function purchase(name,price,balance,unit,action,back){
   const enough=price!=null&&balance>=price;
   show(name,[label("One-time purchase"),lead(num(price)+" "+unit,"Balance  ·  "+num(balance)+" "+unit),
-   enough?text("After purchase  ·  "+num(balance-price)+" "+unit):text("You need "+num(price-balance)+" more. "+(unit==="tickets"?"Earn tickets at the carnival.":"Complete fishing quests or sell vault items.")),
+   enough?text("After purchase  ·  "+num(balance-price)+" "+unit):text("You need "+num(price-balance)+" more. "+(unit==="tickets"?"Earn tickets at the carnival.":"Sell items from My Vault.")),
    enough?guarded(btn("Confirm purchase",action,"primary")):btn("Find "+(unit==="tickets"?"the carnival":"fishing"),()=>track(unit==="tickets"?"rings":"bait"),"primary"),
    btn("Cancel",back)])
  }
@@ -32537,10 +33049,10 @@ const BWSocial = (function (A) {
  function wallet(){
   const d=S.data,r=d.exchange;
   show("Boardwalk wallet",[
-   lead(num(d.tickets)+" tickets","Use tickets for homes, pets, prizes, bait and food. Play the carnival, sell a catch or enter the sand contest."),
+   lead(num(d.tickets)+" tickets","Use tickets for homes, pets, prizes, bait and food. Play carnival games, sell fish, claim fishing quests or enter a sand contest."),
    box("t14-grid",btn("Find games",games),btn("Find fishing",()=>track("bait"))),
    btn("Leave & shop for tickets",packs,"primary"),
-   lead(num(d.wallet)+" Tydraters","Sell items from My Vault or finish fishing quests. Your balance is shared with the website."),
+   lead(num(d.wallet)+" Tydraters","Sell items from My Vault. Your balance is shared with the website."),
    r&&btn("Exchange "+num(r.cost)+" for "+num(r.tickets)+" tickets",exchange),
    typeof openSell==="function"&&btn("Leave & open Vault sales",()=>location.assign("?sell=items"))
   ],guide)
@@ -32548,7 +33060,7 @@ const BWSocial = (function (A) {
  function exchange(){
   const d=S.data,r=d.exchange;if(!r)return wallet();
   const max=Math.min(r.max_steps,Math.floor(d.wallet/r.cost));
-  if(!max)return show("Ticket exchange",[lead("Keep saving","You need "+num(r.cost-d.wallet)+" more Tydraters to get "+num(r.tickets)+" tickets."),btn("Find fishing quests",()=>track("bait"))],wallet);
+  if(!max)return show("Ticket exchange",[lead("Keep saving","You need "+num(r.cost-d.wallet)+" more Tydraters to get "+num(r.tickets)+" tickets."),typeof openSell==="function"&&btn("Leave & open Vault sales",()=>location.assign("?sell=items"))],wallet);
   const amount=el("input","t14-field");amount.type="number";amount.inputMode="numeric";amount.min=1;amount.max=max;amount.step=1;amount.value=1;amount.setAttribute("aria-label","Number of exchanges");
   const total=text(""),review=btn("Review exchange",()=>{
    const steps=amount.valueAsNumber;if(!amount.checkValidity()||!Number.isSafeInteger(steps))return;
@@ -32626,7 +33138,7 @@ const BWSocial = (function (A) {
  function review(){
   const r=S.request;if(!r)return;
   const ask=r.k==="ask";
-  const answer=k=>{if(S.request===r&&Date.now()<r.expiry)wire(k,r.id);S.request=null;close()};
+  const answer=k=>{if(S.request===r&&Date.now()<r.expiry&&!wire(k,r.id))return;S.request=null;close()};
   S.review=show(ask?"Invitation":"At your door",[text(r.n+(ask?" invited you inside.":" would like to visit your home.")),btn(ask?"Visit":"Let in",()=>answer(ask?"yes":"let"),"primary"),btn("Decline",()=>answer(ask?"no":"deny"))],null,()=>{if(S)S.review=null})
  }
  const kinds={frame:"Frame",coffee:"Coffee table",dining:"Dining table",pedestal:"Plinth"};
@@ -32724,6 +33236,7 @@ const BWSocial = (function (A) {
   s.portraits??=new Map();
   if(!s.portraits.has(id))s.portraits.set(id,(async()=>{
     try{
+     if(A.W()?.dogPortrait)return await A.W().dogPortrait(id);
      const {data,error}=await sb.rpc("bw_asset",{p_key:"dog-"+id+"-5141.webp"});
      if(!error&&typeof data==="string"&&data.length>0)return "data:image/webp;base64,"+data;
     }catch{}
@@ -32790,6 +33303,19 @@ const BWSocial = (function (A) {
    ...d.dogs.map(x=>card(dogName(x),x.id===d.dog?"With you":"Call or manage",()=>pet(x),portrait(x.breed))),
    !here()&&btn("Find the Pet Trainer",()=>track("trainer"))],guide)
  }
+ function restBed(){
+  if(!S||!here()||here().preview||S.busy)return;
+  if(S.town.offPets)return tell("Pets are resting right now.");
+  const d=current();
+  if(!d){
+   if(S.data?.dogs?.length)return kennel();
+   return tell("Adopt a dog at the Pet Trainer to use this bed.")
+  }
+  const dogs=S.town.dogs,error=dogs.rest();
+  if(error)return tell(error);
+  close();
+  A.say(dogName(d)+(dogs.resting?" is going to bed. Use the paw to call your dog back.":" is following you again."),3800)
+ }
  function pet(d){
   if(!d)return kennel();
   if(d.id!==S.data.dog)return show(dogName(d),[box("t14-hero",portrait(d.breed),lead(breed(d.breed),"Resting at home")),btn("Call to me",()=>mutate("dog_call",{p_dog:d.id},()=>pet(current())),"primary")],kennel);
@@ -32797,6 +33323,7 @@ const BWSocial = (function (A) {
   const remaining=d.fed_until?(new Date(d.fed_until).getTime()-Date.now())/36e5:-elapsed;
   const mood=remaining>0?"😊  Happy · Just fed":remaining> -.5?"😔  Peckish":"😤  Hungry";
   show(dogName(d),[box("t14-hero",portrait(d.breed),lead(mood,"A bowl makes your dog happy for a day. Missing a meal has no penalty.")),
+   here()?.bed&&!here().preview&&btn(S.town.dogs.resting?"Wake up & follow me":"Rest in pet bed",restBed,"primary"),
    d.sit.learned?btn("Sit",()=>{S.town.dogs.action("sit",120);close();A.say("Walk away to call your dog back.")},"primary"):btn("Teach Sit · "+d.sit.step+"/"+d.sit.steps,training,"primary"),
    btn("Feed · "+num(S.data.food.have)+(S.data.food.have===1?" bowl":" bowls"),()=>{if(!S.data.food.have)return food();mutate("dog_feed",{p_dog:d.id},()=>{close();S.town.dogs.action("eat",2.4);A.say("Happy for 24 hours!")},true)}),
    box("t14-grid",btn("Food",food),btn("Name & collar",collar)),
@@ -32876,6 +33403,7 @@ const BWSocial = (function (A) {
    case "door":return leave();
    case "vault":return gallery();
    case "display":return display(k.slot);
+   case "bed":return withState(restBed);
    case "companion":return pet(current());
    case "trainer":return withState(trainer);
    case "house":return withState(()=>front(k.key))
@@ -32895,7 +33423,7 @@ const BWSocial = (function (A) {
    s.v.net.move(t.local(A.world().snapshot()),true);
    track(t.owner&&!(m.shows||[]).length?"vault":null)
   }else{
-   t.owner=false;s.shows=[];t.close(m.at);track(null);
+   t.owner=false;s.shows=[];t.close(m.at);track(s.surf?.stage&&!["done","idle"].includes(s.surf.stage)?"surfer":null);s.surf?.refresh();
    A.say(({owner:"The host left. You’re back on the Boardwalk.",kicked:"Your visit has ended.",closed:"The home is closed."})[m.why]||"Welcome back to the Boardwalk.")
   }
   s.v.swap(m);
@@ -32923,6 +33451,7 @@ const BWSocial = (function (A) {
   if(m.k==="in"||m.k==="out")return place(m);
   if(m.k==="set"&&t.room&&!t.room.preview){decorate(m);return}
   if(m.k==="knock"||m.k==="ask"){
+   if(m.k==="ask"&&s.surf?.atSea){wire("no",m.id);A.say("Visit declined while you’re at sea.");return}
    if(m.id!==s.request?.id&&!s.queue.some(q=>q.id===m.id)&&s.queue.length<6)s.queue.push({...m,expiry:Date.now()+30000});tickHUD();return
   }
   if(m.k==="unknock")s.queue=s.queue.filter(q=>q.id!==m.id);
@@ -32949,7 +33478,7 @@ const BWSocial = (function (A) {
  }
  function start({again,first},v){
   if(!v?.world?.town)return;
-  if(again&&S){first.people.forEach(arrival);load();return}
+  if(again&&S){first.people.forEach(arrival);load();S.surf?.refresh();return}
   stop();
   const t=v.world.town;
   const compass=btn("Guide",openGuide,"t14-guide"),paw=btn("",()=>{if(A.free()&&!here()?.preview&&!A.flag("fishing"))withState(()=>current()?pet(current()):kennel())},"t14-paw");
@@ -32958,6 +33487,7 @@ const BWSocial = (function (A) {
   const tip=btn("",()=>{
    if(S.request)return openGuide();
    if(here()?.preview)return leave();
+   if(!here()&&S.surf&&(S.target==="surfer"||(!S.target&&S.surf.near())))return S.surf.menu();
    if(own()&&here()&&(S.target==="vault"||S.town.near()?.id==="vault"))return gallery();
    openGuide()
   },"t14-tip");
@@ -32965,15 +33495,41 @@ const BWSocial = (function (A) {
   tip.append(arrow,box("",hint,next));
   const pin=el("div","t14-pin","◆");pin.hidden=tip.hidden=true;
   const s=S={v,town:t,id:A.me(),started:Date.now(),seq:0,tip,exit,pin,hint,next,arrow,paw,compass,fresh:true,queue:[],shows:[],panel:null};
-  try{s.fresh=!localStorage.getItem("bw_seen514_"+s.id);const k=localStorage.getItem("bw_guide514_"+s.id);if(Object.hasOwn(t.points,k))s.target=k}catch{}
+  try{s.fresh=!localStorage.getItem("bw_seen514_"+s.id);const k=localStorage.getItem("bw_guide514_"+s.id);if(Object.hasOwn(t.points,k)||k==="surfer"&&v.world.surf)s.target=k}catch{}
   v.el.querySelector(".bw-room").after(compass,paw);v.el.append(tip,exit,pin);
   t.use=t.onTap=use;t.sendPet=(d,a)=>A.send({t:"pet",d,a});t.sendPosition=p=>v.net.move(t.local(p));
-  A.flag("town514",t);
+  t.markTour=p=>v.net.move(p,true);
+  t.restBed=restBed;
+  t.homeCommand=homeCommand;
+  A.flag("town514",t);s.surf=surfQuest(s);
   v.people.forEach(arrival);
   s.timer=setInterval(tickHUD,125);load(s)
  }
+ // Keyboard, controller and Quick share the same ownership and visit checks.
+ function homeCommand(id){
+  if(!S||!A.free()||A.flag("fishing")||S.busy)return;
+  const t=S.town,h=here();
+  if(id==="door"&&h)return leave();
+  if(id==="homes"&&S.request)return review();
+  if(!h){
+   if(t.offHomes)return A.say("Homes are closed right now.");
+   const a=t.near();
+   if(id==="door"&&a?.id==="house")return withState(()=>front(a.key));
+   if(id==="door"||id==="vault")return track(S.data?.home||"starter");
+   return withState(houses)
+  }
+  if(h.preview)return guide();
+  if(id==="vault")return gallery();
+  if(id==="bed")return t.restBed?.();
+  if(own()&&id==="style")return withState(style);
+  if(own()&&id==="guests")return withState(guests);
+  return guide()
+ }
+ for(const [key,id] of [["KeyH","homes"],["KeyV","vault"],["KeyL","door"]]){
+  A.key(key,e=>{if(!e?.repeat&&!e?.isComposing)homeCommand(id)})
+ }
  function stop(){
-  if(!S)return;const s=S;clearInterval(s.timer);s.panel?.close();
+  if(!S)return;const s=S;clearInterval(s.timer);s.surf?.stop();s.panel?.close();
   [s.exit,s.tip,s.pin,s.paw,s.compass].forEach(n=>n.remove());
   s.v.el.classList.remove("t14-preview");s.v.el.querySelector(".bw-room b").textContent="The Boardwalk";
   A.flag("preview514",false);A.flag("town514",null);S=null
@@ -33086,26 +33642,100 @@ const BWSocial = (function (A) {
  refresh()
 })(BWK.api);
 
-/* ================= OWNER PANEL: THE BOARDWALK (5.14.0) =================
-   Contest moderation, activity switches, chat reports, mutes, what the daily quests paid, and tickets or gear for one player. The server checks the owner on every request;
-   the reports come from the room server, with the messages as they were really sent. */
-async function ownBoardwalk() {
-  const box = $("ownbody"), my = ++OWN_LQ, ok = () => my === OWN_LQ && box.isConnected && OWN.tab === "boardwalk";
-  box.innerHTML = '<section class="t2-panel"><h2 class="t2-h2">Open or closed</h2><div id="obsw"><p class="pe2-empty">Loading\u2026</p></div></section><section class="t2-panel"><h2 class="t2-h2">Sand sculptures</h2><div id="obsand"></div></section><section class="t2-panel"><h2 class="t2-h2">Chat reports</h2><div id="obrep"><p class="pe2-empty">Loading\u2026</p></div></section>' +
-    '<section class="t2-panel"><h2 class="t2-h2">Muted players</h2><div id="obmut"></div></section><section class="t2-panel"><h2 class="t2-h2">One player</h2><form class="pe2-find" id="obf" role="search" autocomplete="off"><div class="pe2-s">' + T2.ic("Search", 18) + '<input class="t2-in" id="obq" type="search" placeholder="Player name\u2026" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player"></div><button class="t2-btn" type="submit">Find</button></form><div id="obp" aria-live="polite"></div></section>' +
-    '<section class="t2-panel"><h2 class="t2-h2">Paid out, last 14 days</h2><div id="obday"></div></section>';
-  $("obf").onsubmit = e => { e.preventDefault(); find($("obq").value.trim()); };
-  const call = async (f, a) => { const { data, error } = await sb.rpc(f, a || {}).then(r => r, e => ({ error: e })); return error || !data || !data.ok ? { bad: /find the function|does not exist|PGRST202/i.test(error && error.message || "") ? "The 5.10.0 database step isn\u2019t installed yet." : ownErr(error, data) } : data; };
+/* Boardwalk owner tools. Both entry points share the same panels and owner-checked RPCs. */
+function canManageBoardwalk(){
+  return typeof OWN!=="undefined"&&typeof ME!=="undefined"&&!!ME?.id&&OWN.is===true&&OWN.checked===ME.id;
+}
+function openBoardwalkOwner(){
+  const api=BWK.api;
+  if(!canManageBoardwalk()||!api.free()||api.flag("fishing"))return;
+  const node=document.createElement("div");
+  node.className="pe2 ob-game";
+  const panel=api.win({title:"Owner panel",cls:"bw-owner",node});
+  if(panel)ownBoardwalk(node)
+}
+BWK.api.key("KeyO",e=>{if(!e?.repeat&&!e?.isComposing)openBoardwalkOwner()});
+async function ownBoardwalk(game=null) {
+  if(!canManageBoardwalk())return;
+  const box=game||document.getElementById("ownbody"), user=ME.id;
+  if(!box)return;
+  // Scope all queries to this panel. The site can still be mounted behind a visit.
+  const host=document.createElement("div");
+  host.className="ob-desk";host.textContent="Checking owner access…";box.replaceChildren(host);
+  const ok=()=>host.isConnected&&canManageBoardwalk()&&ME.id===user&&(game?BWK.api.me()===user:OWN.tab==="boardwalk");
+  const $=id=>host.querySelector("#"+(game?"ig-":"")+id);
+  const identify=html=>game?html.replaceAll('id="ob','id="ig-ob'):html;
+  if(game){
+    const access=await sb.rpc("owner_is").then(r=>!r.error&&r.data===true,()=>false);
+    if(!ok())return;
+    if(!access){host.textContent="Owner access could not be verified.";return}
+  }
+  const groups=[["player","Players"],["switch","Activities"],["chat","Chat"],["sand","Sand"],["paid","Payouts"]];
+  host.innerHTML=identify('<div class="ob-tabs" role="group" aria-label="Boardwalk controls">'+
+    groups.map(([id,name])=>'<button type="button" data-group="'+id+'">'+name+'</button>').join("")+'</div>'+
+    '<p role="status" class="ob-result" id="obstatus" hidden></p>'+
+    '<section class="t2-panel" data-pane="player"><h2 class="t2-h2">Find a player</h2>'+
+    '<p class="ob-note">Search all accounts, online or offline. Start with one letter.</p>'+
+    '<form class="pe2-find" id="obf" role="search" autocomplete="off"><div class="pe2-s">'+T2.ic("Search",18)+
+    '<input class="t2-in" id="obq" type="search" placeholder="Username, vault name or ID" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player"></div>'+
+    '<button class="t2-btn" type="submit">Find</button></form><div id="obresults" aria-live="polite"></div><div id="obp" aria-live="polite"></div></section>'+
+    '<section class="t2-panel" data-pane="switch"><h2 class="t2-h2">Activities</h2><div id="obsw">Loading…</div></section>'+
+    '<section class="t2-panel" data-pane="chat"><h2 class="t2-h2">Chat reports</h2><div id="obrep">Loading…</div><h2 class="t2-h2">Muted players</h2><div id="obmut"></div></section>'+
+    '<section class="t2-panel" data-pane="sand"><h2 class="t2-h2">Sand sculptures</h2><div id="obsand"></div></section>'+
+    '<section class="t2-panel" data-pane="paid"><h2 class="t2-h2">Payouts over 14 days</h2><div id="obday">Loading…</div></section>');
+  let reportLoaded=false,sandLoaded=false,clearPreview=null;
+  function select(id){
+    if(!ok())return;
+    if(id!=="sand")clearPreview?.();
+    for(const button of host.querySelectorAll("[data-group]"))button.setAttribute("aria-pressed",String(button.dataset.group===id));
+    for(const section of host.querySelectorAll("[data-pane]"))section.hidden=section.dataset.pane!==id;
+    if(id==="chat"&&!reportLoaded){reportLoaded=true;reports()}
+    if(id==="sand"&&!sandLoaded){sandLoaded=true;sand()}
+  }
+  for(const b of host.querySelectorAll("[data-group]"))b.onclick=()=>select(b.dataset.group);
+  const toast=(value,bad=false)=>{
+    if(!ok())return;
+    const n=$("obstatus");n.hidden=false;n.classList.toggle("ob-bad",bad);n.textContent=(bad?"":"✓ ")+value;
+  };
+  const field=$("obq"),results=$("obresults"),detail=$("obp");
+  let revision=0,timer;
+  function search(submit=false){
+    if(!ok())return;
+    clearTimeout(timer);
+    const q=field.value.trim(),turn=++revision;
+    detail.replaceChildren();delete detail.dataset.id;
+    results.replaceChildren();$("obstatus").hidden=true;
+    if(!q)return;
+    results.textContent="Looking…";
+    const run=()=>{if(ok()&&turn===revision)find(q,turn,submit)};
+    if(submit)run();else timer=setTimeout(run,150)
+  }
+  $("obf").onsubmit=e=>{e.preventDefault();search(true)};
+  field.oninput=()=>search();
+  field.onkeydown=e=>{
+    if(e.key==="ArrowDown"&&results.querySelector("button")){e.preventDefault();e.stopPropagation();results.querySelector("button").focus()}
+    if(e.key==="Escape"&&field.value){e.preventDefault();e.stopPropagation();field.value="";search()}
+  };
+  results.onkeydown=e=>{
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();field.focus();return}
+    if(!["ArrowUp","ArrowDown"].includes(e.key))return;
+    const list=[...results.querySelectorAll("button")],n=list.indexOf(e.target);
+    if(n<0)return;
+    e.preventDefault();e.stopPropagation();(list[n+(e.key==="ArrowUp"?-1:1)]||(e.key==="ArrowUp"?field:list.at(-1))).focus()
+  };
+  const call = async (f, a) => { if(!ok())return {bad:"Owner panel closed"}; const { data, error } = await sb.rpc(f, a || {}).then(r => r, e => ({ error: e })); return error || !data || !data.ok ? { bad: /find the function|does not exist|PGRST202/i.test(error && error.message || "") ? "The 5.10.0 database step isn\u2019t installed yet." : ownErr(error, data) } : data; };
   const long = t => new Date(t) - Date.now() > 3e10 ? "for good" : "until " + ownWhen(t), btn = (d, t, c) => '<button type="button" class="t2-btn' + (c ? " " + c : "") + '" ' + d + ">" + t + "</button>";
   const mute = async (id, name, min, why) => { const r = await call("owner_chat_mute", { p_user: id, p_minutes: min, p_reason: why || null }); if (r.bad) { toast(r.bad, true); return false; } toast(min ? name + " can\u2019t write in the chat " + long(r.until) : name + " can write again"); if (typeof BWK !== "undefined") BWK.api.send({ t: "recheck", id }); week(); if ($("obp") && $("obp").dataset.id === id) player(id, name); return true; };
 
+  let weekRevision=0;
   async function week() {
-    const r = await call("owner_bw_week"); if (!ok()) return; if (r.bad) { $("obsw").innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; $("obday").innerHTML = $("obmut").innerHTML = ""; return; }
+    const epoch=++weekRevision;
+    const r = await call("owner_bw_week"); if (!ok()||epoch!==weekRevision) return; if (r.bad) { $("obsw").innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; $("obday").innerHTML = $("obmut").innerHTML = ""; return; }
     const row = (k, t, s) => { const on = !!r.switches[k]; return '<div class="ob-row"><div><b>' + t + "</b><small>" + s + '</small></div><button type="button" role="switch" aria-checked="' + on + '" aria-label="' + t + '" class="ob-sw" data-s="' + k + '"><i></i><span>' + (on ? "Open" : "Closed") + "</span></button></div>"; };
     $("obsw").innerHTML = row("fishing", "Fishing", "Casting, the shop, selling and quests. Nobody loses anything while it is closed.") + (r.switches.games===undefined?"":row("games","Carnival games","Players can finish a round already in progress. The Prize Counter stays open.")) + (r.switches.homes === undefined ? "" : row("homes", "Homes", "Buying, decorating and visiting. While it is closed, everybody inside goes back to the pier and keeps everything.")) + (r.switches.pets === undefined ? "" : row("pets", "Pets", "Dogs, collars, food and training. While it is closed, dogs stay at home and everybody keeps theirs.")) + row("chat", "Chat", "Typing on the Boardwalk. Walking and emotes always work.") + '<p class="ob-note">A change reaches everybody within a minute.</p>';
     $("obsw").querySelectorAll("[data-s]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_bw_switch", { p_what: b.dataset.s, p_on: b.getAttribute("aria-checked") !== "true" }); if (x.bad) toast(x.bad, true); else if (typeof BWK !== "undefined") BWK.api.send({ t: "switch" }); if (ok()) week(); });
     $("obmut").innerHTML = r.muted.length ? r.muted.map(m => '<div class="ob-row"><div><b>' + esc(m.name) + "</b><small>" + long(m.until) + (m.reason ? " \u00b7 " + esc(m.reason) : "") + "</small></div>" + btn('data-u="' + m.id + '" data-n="' + esc(m.name) + '"', "Unmute") + "</div>").join("") : '<p class="pe2-empty">Nobody is muted.</p>';
-    $("obmut").querySelectorAll("[data-u]").forEach(b => b.onclick = () => mute(b.dataset.u, b.dataset.n, 0));
+    $("obmut").querySelectorAll("[data-u]").forEach(b => b.onclick = async () => {b.disabled=true;try{await mute(b.dataset.u,b.dataset.n,0)}finally{b.disabled=false}});
     $("obday").innerHTML = r.days.length ? '<div class="ob-tw"><table class="ob-t"><thead><tr><th>Day</th><th>Players</th><th>Tydraters</th><th>Tickets earned</th><th>Paid rounds</th><th>Game tickets</th><th>Tickets spent</th><th>Carnival prizes</th><th>Angler Hats</th></tr></thead><tbody>' + r.days.map(d => "<tr><td>" + new Date(d.day + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) + "</td>" + [d.players, d.tydraters, d.tickets_in, d.game_rounds, d.game_tickets, d.tickets_out, d.prizes, d.hats].map(n => "<td>" + fmt(+n || 0) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>" : '<p class="pe2-empty">Nothing yet.</p>';
   }
 
@@ -33114,38 +33744,74 @@ async function ownBoardwalk() {
     if (!ok()) return; if (!r || !r.ok) { el.innerHTML = '<p class="pe2-empty">The reports can\u2019t be loaded right now.</p>'; return; }
     const L = (r.list || []).filter(x => all || !x.done), W = { rude: "Rude or mean", spam: "Spam", other: "Something else" };
     el.innerHTML = L.length ? L.map((x, i) => '<article class="ob-rep" data-i="' + i + '"><header><div><b>' + esc(x.name) + "</b><small>" + (W[x.why] || esc(x.why)) + " \u00b7 reported by " + esc(x.by) + " \u00b7 " + ownWhen(x.at) + (x.done ? " \u00b7 done" : "") + '</small></div></header><ol>' + (x.lines || []).map(l => "<li" + (l.id === x.id ? ' class="it"' : "") + "><b>" + esc(l.n) + "</b> " + esc(l.x) + "</li>").join("") + '</ol><div class="ob-b">' + btn('data-m="60"', "Mute 1 hour") + btn('data-m="1440"', "Mute 1 day") + btn('data-m="5256000"', "Mute for good") + (x.done ? "" : btn("data-d", "Done", "gold")) + "</div></article>").join("") : '<p class="pe2-empty">No open reports.</p>';
-    if (!all && (r.list || []).some(x => x.done)) { el.insertAdjacentHTML("beforeend", btn('id="obold"', "Show handled ones")); $("obold").onclick = () => reports(true); }
+    if (!all && (r.list || []).some(x => x.done)) { el.insertAdjacentHTML("beforeend", btn(identify('id="obold"'), "Show handled ones")); $("obold").onclick = () => reports(true); }
     const done = async x => { try { const { data } = await sb.auth.getSession(); const res = await fetch(BWK.api.url(false, "/reports/done"), { method: "POST", headers: { Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ n: x.n }) }); if (!res.ok || !(await res.json()).ok) throw Error("Report pending"); } catch (e) { toast("That didn\u2019t work. Try again.", true); } if (ok()) reports(all); };
     el.querySelectorAll(".ob-rep").forEach(a => { const x = L[+a.dataset.i]; a.querySelectorAll("[data-m]").forEach(b => b.onclick = async () => { b.disabled = true; try { if (await mute(x.id, x.name, +b.dataset.m, W[x.why]) && !x.done) await done(x); } finally { b.disabled = false; } }); const d = a.querySelector("[data-d]"); if (d) d.onclick = () => { d.disabled = true; done(x); }; });
   }
 
-  async function find(q) {
-    if (!q) return; const p = $("obp"); p.innerHTML = '<p class="pe2-empty">Looking\u2026</p>'; const r = await call("owner_find", { p_q: q }); if (!ok()) return; if (r.bad) { p.innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; return; }
-    const L = r.players || [], one = L.filter(x => x.username.toLowerCase() === q.toLowerCase()); if (one.length === 1 || L.length === 1) return player((one[0] || L[0]).id, (one[0] || L[0]).username); if (!L.length) { p.innerHTML = '<p class="pe2-empty">Nobody found.</p>'; return; }
-    p.innerHTML = '<div class="pe2-res">' + L.map((x, i) => '<button type="button" class="pe2-pick" data-i="' + i + '">' + ownWho(x.username, "ID " + esc(x.id.slice(0, 8))) + "</button>").join("") + "</div>"; p.querySelectorAll("[data-i]").forEach(b => b.onclick = () => player(L[+b.dataset.i].id, L[+b.dataset.i].username));
+  async function find(q,turn,pick){
+    const r=await call("owner_find",{p_q:q});
+    if(!ok()||turn!==revision)return;
+    if(r.bad){results.innerHTML='<p class="pe2-empty">'+r.bad+'</p>';return}
+    const list=r.players||[];
+    if(!list.length){results.textContent="No matching players.";return}
+    const exact=list.filter(x=>String(x.username).toLowerCase()===q.toLowerCase());
+    if(pick&&(exact.length===1||list.length===1)){const x=exact[0]||list[0];return player(x.id,x.username)}
+    const online=game?new Set([user,...(BWK._.S?.lobby||[]).map(p=>p.id),...BWK.api.people().keys()]):new Set();
+    results.innerHTML='<div class="pe2-res">'+list.map((x,i)=>{
+      const extra=[online.has(x.id)?"In this lobby":"",x.vault_name&&x.vault_name!==x.username?"Vault · "+esc(x.vault_name):"","ID "+esc(x.id.slice(0,8))];
+      return '<button type="button" class="pe2-pick" data-i="'+i+'">'+ownWho(x.username,extra.filter(Boolean).join(" · "))+'</button>'
+    }).join("")+'</div>'+(list.length===25?'<p class="ob-note">Showing 25 players. Type more to narrow your search.</p>':"");
+    for(const b of results.querySelectorAll("[data-i]")){
+      const x=list[+b.dataset.i];b.onclick=()=>{if(ok()&&turn===revision)player(x.id,x.username)}
+    }
   }
-  async function player(id, name) {
-    const p = $("obp"), r = await call("owner_bw_player", { p_user: id }); if (!ok()) return; if (r.bad) { p.innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; return; } p.dataset.id = id; const q = k => { const i = r.items.find(x => x.key === k); return i ? i.qty : 0; };
-    p.innerHTML = ownWho(name, r.muted_until ? "Muted " + long(r.muted_until) : "Can write in the chat") + '<dl class="ob-n">' + [["Tickets", r.tickets], ["Bait", q("bait-basic")], ["Fish in the cooler", r.cooler], ["Fish caught", r.caught], ["Kinds of fish", r.species + " of 14"], ["Rod", q("rod-common") ? "Yes" : "No"], ["Fishing hat", q("angler-hat") ? "Yes" : "No"]].map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + (typeof b === "number" ? fmt(b) : b) + "</dd></div>").join("") + "</dl>" +
+  async function player(id,name){
+    if(!ok())return;
+    const turn=++revision,p=detail;
+    clearTimeout(timer);results.replaceChildren();field.value=name;
+    p.dataset.id=id;p.textContent="Loading player…";
+    const current=()=>ok()&&turn===revision&&detail.dataset.id===id;
+    const r=await call("owner_bw_player",{p_user:id});
+    if(!current())return;
+    if(r.bad){p.innerHTML='<p class="pe2-empty">'+r.bad+'</p>';return}
+    const q=k=>r.items.find(x=>x.key===k)?.qty||0;
+    p.innerHTML = identify(ownWho(name, r.muted_until ? "Muted " + long(r.muted_until) : "Can write in the chat") + '<dl class="ob-n">' + [["Tickets", r.tickets], ["Bait", q("bait-basic")], ["Fish in the cooler", r.cooler], ["Fish caught", r.caught], ["Kinds of fish", r.species + " of 14"], ["Rod", q("rod-common") ? "Yes" : "No"], ["Fishing hat", q("angler-hat") ? "Yes" : "No"]].map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + (typeof b === "number" ? fmt(b) : b) + "</dd></div>").join("") + "</dl>" +
       '<form id="obg" class="ob-g" novalidate><label class="pe2-f">What<select class="t2-in" id="obk"><option value="tickets">Tickets</option><option value="bait-basic">Bait</option><option value="rod-common">Rod</option><option value="angler-hat">Fishing hat</option></select></label><label class="pe2-f">Amount<input class="t2-in" id="oba" type="number" inputmode="numeric" step="1" placeholder="Minus takes away"></label><label class="pe2-f wide">Reason for the log<input class="t2-in" id="obw" type="text" maxlength="300"></label><button type="submit" class="t2-btn gold wide">Save</button></form>' +
       '<div class="ob-b">' + (r.muted_until ? btn('data-m="0"', "Unmute") : btn('data-m="60"', "Mute 1 hour") + btn('data-m="1440"', "Mute 1 day") + btn('data-m="5256000"', "Mute for good")) + "</div>" +
-      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Bonus for all three quests").replace(/^order (\d)$/, "Quest $1").replace(/^dog food$/, "Dog food")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
+      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Bonus for all three quests").replace(/^order (\d)$/, "Quest $1").replace(/^dog food$/, "Dog food")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : ""));
     pets(id, name);
     p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { b.disabled = true; mute(id, name, +b.dataset.m).finally(() => { b.disabled = false; }); });
-    let tok = ownTok(); $("obg").onsubmit = async e => { e.preventDefault(); const b = $("obg").querySelector("button"), n = Math.trunc(+$("oba").value || 0); if (!n) return toast("Type an amount", true); b.disabled = true; const x = await call("owner_bw_give", { p_token: tok, p_user: id, p_key: $("obk").value, p_qty: n, p_reason: $("obw").value }); b.disabled = false; if (x.bad) return toast(x.bad, true); tok = ownTok(); toast("Saved for " + name); player(id, name); };
+    const form=$("obg"),save=form.querySelector("button");
+    let sending=false,signature="",token="";
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(sending||!current()||!form.isConnected)return;
+      const qty=Number($("oba").value),key=$("obk").value,reason=$("obw").value.trim();
+      if(!Number.isSafeInteger(qty)||!qty||Math.abs(qty)>1000000)return toast("Use a nonzero whole number up to 1,000,000.",true);
+      const next=JSON.stringify([id,key,qty,reason]);
+      if(next!==signature){signature=next;token=ownTok()}
+      sending=true;save.disabled=true;form.inert=true;
+      try{
+        const x=await call("owner_bw_give",{p_token:token,p_user:id,p_key:key,p_qty:qty,p_reason:reason});
+        if(!current())return;
+        if(x.bad)return toast(x.bad,true);
+        toast("Saved for "+name);await player(id,name);
+      }finally{sending=false;save.disabled=false;form.inert=false}
+    };
   }
   // 5.14: homes and dogs of one player. Only looking, and taking a rude name off a collar
   async function pets(id, name) {
-    const p = $("obp"), at = p.querySelector("#obg"); if (!at) return; const { data: r } = await sb.rpc("owner_pets", { p_user: id }).then(x => x, () => ({})); if (!ok() || p.dataset.id !== id || !at.isConnected || !r || !r.ok || r.none) return;
+    const p = $("obp"), at = $("obg"); if (!at) return; const { data: r } = await sb.rpc("owner_pets", { p_user: id }).then(x => x, () => ({})); if (!ok() || p.dataset.id !== id || !at.isConnected || !r || !r.ok || r.none) return;
     const what = { home: "Home", dog: "Dog", collar: "Collar" }, breed = k => (r.breeds.find(b => b.key === k) || { name: k }).name, homes = r.homes.filter(h => h.owned).map(h => h.name).join(", ");
     const box = document.createElement("div"); box.className = "ob-pets"; box.innerHTML = '<div class="ob-row"><div><b>Homes</b><small>' + esc(homes) + "</small></div></div>" + r.dogs.map(d => '<div class="ob-row"><div><b>' + esc(d.name || breed(d.breed)) + "</b><small>" + esc(breed(d.breed)) + (d.id === r.dog ? " \u00b7 with the player" : "") + (d.sit.learned ? " \u00b7 knows Sit" : "") + "</small></div>" + (d.name ? btn('data-dog="' + d.id + '"', "Remove name") : "") + "</div>").join("") +
       (r.paid.length ? '<details class="pe2-adj"><summary>Tydrater activity' + T2.ic("ChevronDown", 18) + "</summary>" + r.paid.map(l => ownEv(fmt(l.delta) + " Tydraters", esc(what[l.why] || l.why) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
-    at.before(box); box.querySelectorAll("[data-dog]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_dog_name", { p_dog: +b.dataset.dog, p_name: null, p_reason: "Name removed" }); if (x.bad) { b.disabled = false; return toast(x.bad, true); } toast("Name removed"); if (ok()) player(id, name); });
+    at.before(box); box.querySelectorAll("[data-dog]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_dog_name", { p_dog: +b.dataset.dog, p_name: null, p_reason: "Name removed" }); if (x.bad) { b.disabled = false; return toast(x.bad, true); } toast("Name removed"); if (ok()&&p.dataset.id===id&&at.isConnected) player(id, name); });
   }
   // Keep the report list and all player information inside this owner tab.
   // Only one entry loads a renderer, and only while its preview is open.
   function sand() {
-    const el = $("obsand"), panel = $("ownerp");
+    const el = $("obsand"), panel = game?box.closest(".bw-owner"):document.getElementById("ownerp");
     const active = () => ok() && el.isConnected && !panel?.classList.contains("hidden");
     let state, all = false, page = 0, busy = false, open = null, cleanup, names;
     const limit = 12;
@@ -33173,10 +33839,11 @@ async function ownBoardwalk() {
       open.trigger.textContent = "Review"; open = null;
     }
     // Owner navigation may replace ownbody, remove its contents or hide ownerp.
+    clearPreview=closePreview;
     const observer = new MutationObserver(() => {
       if (!active()) { observer.disconnect(); closePreview(); }
     });
-    observer.observe(box, {childList:true});
+    observer.observe(game?document.getElementById("bw"):box, {childList:true});
     if (panel) observer.observe(panel, {childList:true,attributes:true,attributeFilter:["class"]});
     function message(text, bad = false) {
       notice.style.color = bad ? "#ffb8a9" : "";
@@ -33291,7 +33958,7 @@ async function ownBoardwalk() {
     }
     load();
   }
-  week(); reports(); sand();
+  select("player");week();
 }
 
 /* ================= NEWS FOR RETURNING VISITORS (5.9.1) =================

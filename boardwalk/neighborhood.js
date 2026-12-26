@@ -1,11 +1,15 @@
-import {directions} from './directions.js?v=c4d8affa';
-import * as T from './three.js?v=c4d8affa';
-import {housesView,signOffsets,walkIn} from './houses-view.js?v=c4d8affa';
-import {homeRoom} from './home-room.js?v=c4d8affa';
-import {companions,lesson,collars,breeds} from './companions.js?v=c4d8affa';
-import {kiosks} from './layout.js?v=c4d8affa';
+import {directions} from './directions.js?v=f8164f9c';
+import * as T from './three.js?v=f8164f9c';
+import {housesView,signOffsets,walkIn} from './houses-view.js?v=f8164f9c';
+import {homeRoom} from './home-room.js?v=f8164f9c';
+import {companions,lesson,collars,breeds} from './companions.js?v=f8164f9c';
+import {kiosks} from './layout.js?v=f8164f9c';
 
 const keys=['','starter','cottage','beach_house'];
+// Free tours stay on the public socket. A stopped sample at the original
+// street X/Z with this below-ground height marks the rig absent, even to a
+// late joiner. No private interior position is sent over the street channel.
+export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,7],sz=-36;
 const points={
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:[-1,22.8],sand:[-9.4,5.6],bait:[12.5,60],welcome:[0,-2.3],
@@ -22,7 +26,7 @@ export function neighborhood(env){
  const town={facadesReady:block.ready,near,open,close,tick,dispose,route,collars,breeds,points,
   get entering(){return !!entry},get entrySpeed(){return entry?.speed||0},skipEntry,
   get room(){return room},
-  present(id){return !room?.preview||id===me},
+  present(id){return id===me||(!room?.preview||env.others.has(id))&&!env.others.get(id)?.touring},
   local:p=>shift(p,-1),world:p=>shift(p,1)
  };
  const dogs=town.dogs=companions(env,town);
@@ -50,6 +54,7 @@ export function neighborhood(env){
   if(!spawn.length||!changeRoom(next,spawn[guest%spawn.length])){next.dispose();return false}
   if(room){block.groups[room.tier].visible=true;room.dispose()}
   room=next;offset={x:sx[tier],y:sy[tier]};returnTo=before;
+  if(preview)town.markTour?.({...before,moving:false,y:tourHeight});
   block.groups[tier].visible=false;dogs.reset();
   if(env.player?.model&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
    entry=walkIn(env,block,tier,dogs);
@@ -73,6 +78,7 @@ export function neighborhood(env){
    if(room.preview)return null;
    if(closeTo(room.vault,2.26))return station('vault',town.owner?'My Vault':'View collection');
    const s=room.slots.filter(p=>closeTo(p,p.kind==='frame'?1.95:1.64)).sort((a,b)=>distance(a,m)-distance(b,m))[0];
+   if(!town.offPets&&closeTo(room.bed,1.55)&&(!s||distance(room.bed,m)<distance(s,m)))return station('bed',dogs.resting?'Call dog back':'Pet bed');
    if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
    return null
   }
@@ -140,6 +146,7 @@ export function neighborhood(env){
   test(room.exit,1.26,1.56,2.58,station('door',room.preview?'End preview':'Leave home'));
   if(!room.preview){
    test(room.vault,1.21,1.88,2.46,station('vault',town.owner?'My Vault':'View collection'));
+   if(!town.offPets)test(room.bed,.23,1.52,.59,station('bed','Pet bed'),0,true);
    for(const p of room.slots){
     test(p,p.center,p.width,p.span,station('display',town.owner?'Set display':'View display',{slot:+p.id}),p.angle,p.kind!=='frame')
    }

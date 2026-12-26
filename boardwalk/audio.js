@@ -1,10 +1,17 @@
-import {impacts,renderImpact} from './impacts.js?v=c4d8affa';
+import {impacts,renderImpact} from './impacts.js?v=f8164f9c';
+// Shore wash builds from the sand to the outer rail. Small additional lift
+// at the three booths. No discontinuity at the old z=34 cut-off.
+export function oceanLevel(z,playing=false){
+ const u=Math.max(0,Math.min(1,(z+5)/80));
+ return .095+.475*u*u*(3-2*u)+(playing?.055:0)
+}
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
 export function soundscape(signal,settings,ctx){
  let ac=ctx,dead=false;
  try {ac ||= new AudioContext()}catch{return {step(){},tick(){},destroy(){}}}
  const gain=(parent,v=1)=>{const g=ac.createGain();g.gain.value=v;g.connect(parent);return g};
  const master=gain(ac.destination,0),surf=gain(master,0),music=gain(master,0),feet=gain(master,0),clips={};
+ const arcade=gain(master,0);
  const resume=()=>{if(!dead&&ac.state!=='running')ac.resume().catch(()=>{})};
  resume();
  for(const key of ['pointerdown','keydown','touchend'])window.addEventListener(key,resume,{signal,passive:true});
@@ -12,7 +19,7 @@ export function soundscape(signal,settings,ctx){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello','trainer'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  const last={wood:-1,sand:-1};
  let wave=0,song=0,bag=[],recent=-1;
  const playing=new Set();
@@ -25,20 +32,45 @@ export function soundscape(signal,settings,ctx){
   playing.add(src);src.onended=()=>{playing.delete(src);src.disconnect();g.disconnect()};src.start(now,offset,len);return end
  }
  const parts=[[0,28],[26,29],[53,28],[79,32]];
- function tick(x,z){
+ // Load only the booth the player entered. Late responses never start a
+ // previous song. Stop and release the source when the court is disposed.
+ let wanted=null,live=null;
+ const loading=new Map();
+ function choose(id){
+  if(id!==wanted){
+   wanted=id;
+   if(live){
+    const {src,bus}=live;
+    bus.gain.setTargetAtTime(0,ac.currentTime,.07);
+    src.stop(ac.currentTime+.36);live=null
+   }
+   if(id&&!clips[id]&&!loading.has(id)){
+    loading.set(id,load(id).catch(()=>{}).finally(()=>loading.delete(id)))
+   }
+  }
+  if(!id||live||!clips[id]||ac.state!=='running')return;
+  const src=ac.createBufferSource(),bus=gain(arcade,0);
+  src.buffer=clips[id];src.loop=true;
+  src.connect(bus);playing.add(src);
+  src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect()};
+  bus.gain.setTargetAtTime(1,ac.currentTime,.135);src.start();
+  live={src,bus}
+ }
+ function tick(x,z,game=null){
   if(dead)return;
   const t=ac.currentTime;
   const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
   set(master,settings.muted||document.hidden?0:settings.master/100);
-  set(music,settings.music/100);set(feet,settings.effects*.007);
-  const dist=Math.max(0,34-z);
-  // Lower surf 8 dB everywhere, retaining the player’s saved slider value.
-  set(surf,settings.ocean*.01*.39810717*(.20+.77*Math.exp(-dist/22)));
+  const booth=['rings','cans','hoops'].includes(game);
+  choose(booth&&settings.music&&!settings.muted?'pier-'+game:null);
+  set(music,live?0:settings.music/100);set(arcade,settings.music/100);
+  set(feet,settings.effects*.007);
+  set(surf,settings.ocean*.01*oceanLevel(z,booth));
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
    wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;
   }
-  if(clips.dunes&&t>=song){
+  if(!live&&clips.dunes&&t>=song){
    if(!bag.length)bag=[0,1,2,3];
    const ok=bag.filter(i=>i!==recent),pick=ok[Math.floor(Math.random()*ok.length)];
    bag.splice(bag.indexOf(pick),1);recent=pick;
@@ -104,5 +136,10 @@ export function soundscape(signal,settings,ctx){
   play('angler-hello',feet,0,clips['angler-hello'].duration,.008,.042,1,1.65)
  }
  function trainer(){if(!clips.trainer||dead||settings.muted||!settings.effects||!settings.master||document.hidden||ac.state!=='running')return false; play('trainer',feet,0,clips.trainer.duration,.008,.042,1,1.1);return true}
- return {tick,step,cue,fairCue,destroy,greet,trainer}
+ function kai(){
+  const key='kai-hello';
+  if(!clips[key]||dead||settings.muted||document.hidden||!settings.effects||!settings.master||ac.state!=='running')return false;
+  play(key,feet,0,clips[key].duration,.008,.04,1,1.65);return true
+ }
+ return {tick,step,cue,fairCue,destroy,greet,trainer,kai}
 }

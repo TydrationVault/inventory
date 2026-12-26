@@ -1,6 +1,6 @@
-import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=c4d8affa";
-import {fairSolids} from './layout.js?v=c4d8affa';
-import {dockSolids} from './dock.js?v=c4d8affa';
+import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=f8164f9c";
+import {fairSolids} from './layout.js?v=f8164f9c';
+import {dockSolids} from './dock.js?v=f8164f9c';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 const streetBench=x=>[
@@ -71,6 +71,8 @@ export default [
  [-40.04,-39.62,7.54,7.66,0,3.19],
  [21.96,22.38,16.54,16.66,0,3.19],
  [13.96,14.38,28.54,28.66,0,3.19],
+ // Kai beside the surf rack.
+ [36.8,37.2,12.05,12.45,0,1.83],
  // Beach furniture, surf rack, dinghy
  [-31.35,-30.65,8.36,9.72,0.0,0.95,'wood'],
  [-41.16,-40.44,25.05,26.95,0.0,0.48,'wood'],

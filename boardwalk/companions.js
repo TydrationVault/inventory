@@ -1,7 +1,7 @@
-import * as T from './three.js?v=c4d8affa';
-import {person,dispose} from './person.js?v=c4d8affa';
-import {petArt} from './pet-art.js?v=c4d8affa';
-import {batch,sign} from './tackle.js?v=c4d8affa';
+import * as T from './three.js?v=f8164f9c';
+import {person,dispose} from './person.js?v=f8164f9c';
+import {petArt} from './pet-art.js?v=f8164f9c';
+import {batch,sign} from './tackle.js?v=f8164f9c';
 
 export const breeds={german_shepherd:'shepherd',golden_retriever:'golden',labrador:'labrador',french_bulldog:'frenchie',rottweiler:'rottweiler'};
 export const collars=['#F05948','#F5AC35','#18B7A0','#3092E0','#B675D5','#F485A5','#344053','#F3E8D6'];
@@ -56,7 +56,7 @@ export function lesson({scene,m,signal,audio,refresh}){
 
 // World-space rendering, per-place metre coordinates on the wire. Appearance
 // comes only from a checked account record, never from movement packets.
-export function companions({scene,signal,me,m,others,valid,surface},town){
+export function companions({scene,signal,me,m,others,valid,surface,street},town){
  const pets=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  let last=-1,prior='',until=0,cmd='',seconds=0,anchor;
  function remove(id){const p=pets.get(id);if(p){p.rig.dispose();pets.delete(id)}}
@@ -76,12 +76,26 @@ export function companions({scene,signal,me,m,others,valid,surface},town){
  function recv(id,d,a){
   const p=pets.get(String(id));if(!p||String(id)===me||!Array.isArray(d)||d.length!==5||!d.every(Number.isFinite))return;
   const pos=town.world({x:d[0],y:d[1],z:d[2]});
-  const f=valid(pos.x,pos.z);
-  if(!f||town.room&&Math.abs(f[0]-pos.y)>.25)return;
+  const bed=town.room?.bed;
+  // The room service already supports stationary pets. A settled dog at
+  // this exact raised cushion lies down, including on a visitor's first frame.
+  const sleeping=bed&&!town.room.preview&&d[4]===0&&dist(pos,bed)<.025&&Math.abs(pos.y-bed.y-bed.height)<.025;
+  const f=(town.room?.preview?street.valid:valid)(pos.x,pos.z);
+  if(!sleeping&&(!f||town.room&&!town.room.preview&&Math.abs(f[0]-pos.y)>.25))return;
+  if(p.bedded&&!sleeping)p.g.visible=false;
+  p.bedded=sleeping;
+  if(sleeping&&pets.get(me)?.rest&&String(id)<me)action('');
   p.aim={...pos,r:d[3],g:d[4]};
   if(a!==undefined){p.a=a;p.end=seconds+(a==='sit'?120:2)}
  }
- function action(a,duration=2){cmd=a;until=seconds+duration;anchor={...m};prior=''}
+ function action(a,duration=2){
+  const p=pets.get(me);
+  if(p?.rest){
+   if(p.rest.onBed)p.g.visible=false;
+   p.rest=null;p.trail.length=0
+  }
+  cmd=a;until=seconds+duration;anchor={...m};prior=''
+ }
  // A destination can be close in plan view but behind the staircase
  // railing or on another floor. Check the whole route against the home's
  // walkable floor and follow the owner's recent path around tight corners.
@@ -94,6 +108,53 @@ export function companions({scene,signal,me,m,others,valid,surface},town){
    y=f[0]
   }
   return true
+ }
+ // Compute once per command, never per frame. All edges are tested against
+ // the real walking surface, including the narrow cottage stair landings.
+ function toBed(start,end){
+  const queue=[{x:start.x,z:start.z,i:0,j:0}],seen=new Set([0]);
+  for(let n=0;n<queue.length&&n<11000;n++){
+   const u=queue[n];
+   if((n===0||dist(u,end)<.55)&&path(u,end)){
+    const route=[end];
+    for(let v=u;v.parent;v=v.parent)if(!path(v.parent,route[0]))route.unshift(v);
+    return route
+   }
+   for(const [di,dj] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[-1,-1],[1,-1]]){
+    const i=u.i+di,j=u.j+dj,k=i*256+j;
+    if(seen.has(k))continue;
+    const v={x:start.x+i*.20,z:start.z+j*.20,i,j,parent:u};
+    if(path(u,v)){seen.add(k);queue.push(v)}
+   }
+  }
+ }
+ function rest(){
+  const p=pets.get(me),room=town.room,bed=room?.bed;
+  if(!bed||room.preview||!p)return 'Call a dog inside first.';
+  if(p.rest){action('');return ''}
+  if([...pets.values()].some(q=>q.bedded))return 'Another dog is using the bed.';
+  if(dist(m,bed)>14.7)return 'Move closer to the pet bed first.';
+  const route=toBed(p.g.visible?p.g.position:m,bed.entry);
+  if(!route)return 'Bring your dog closer to the bed first.';
+  action('');p.rest={route,progress:0};
+  return ''
+ }
+ function bedStep(p,bed,dt){
+  const q=p.g.position,s=p.rest;
+  if(!p.g.visible){q.set(m.x,m.y,m.z);p.g.visible=true}
+  if(s.route.length){
+   const goal=s.route[0],d=dist(q,goal),step=Math.min(d,dt*2.45);
+   const r=Math.atan2(goal.x-q.x,goal.z-q.z);
+   q.x+=step*Math.sin(r);q.z+=step*Math.cos(r);
+   q.y=surface(q.x,q.z)[0];
+   if(d<=step+.0001)s.route.shift();
+   return {speed:2.45,r}
+  }
+  s.onBed=true;
+  const t=s.progress=Math.min(1,s.progress+dt/.47);
+  q.x=bed.x;q.z=bed.entry.z+(bed.z-bed.entry.z)*t;
+  q.y=bed.y+bed.height*t+.17*Math.sin(Math.PI*t);
+  return {speed:t<1?1.65:0,r:bed.yaw}
  }
  function atHome(p,q,o,goal,face){
   const trail=p.trail;
@@ -118,40 +179,54 @@ export function companions({scene,signal,me,m,others,valid,surface},town){
   for(const [id,p] of pets){
    const self=id===me,o=self?m:others.get(id)?.position,g=p.g,q=g.position;
    if(!o||!town.present(id)){g.visible=false;continue}
+   const outside=!self&&town.room?.preview;
+   const floor=outside?street.surface:surface,footing=outside?street.valid:valid;
    const face=self?m.yaw:others.get(id).face;
    const s=Math.sin(face),c=Math.cos(face);
-   let goal=p.aim;
+   let goal=p.aim,speed=0,r,sleeping=false;
+   if(p.rest){
+    ({speed,r}=bedStep(p,town.room.bed,dt));sleeping=p.rest.progress===1
+   }else if(p.bedded){
+    const b=town.room.bed;
+    q.set(b.x,b.y+b.height,b.z);g.visible=true;r=b.yaw;sleeping=true
+   }else{
    if(self||!goal||dist(o,goal)>15){
     if(self&&cmd&&(t>until||dist(anchor,o)>.95))cmd='';
     // The studio camera sits close against the rear wall. Keep the dog
     // beside its owner rather than between the camera and the owner.
-    goal=town.room?.tier===1?{x:o.x-.52*c+.29*s,z:o.z-.52*s-.29*c,r:Math.PI-face}:
+    goal=!outside&&town.room?.tier===1?{x:o.x-.52*c+.29*s,z:o.z-.52*s-.29*c,r:Math.PI-face}:
      {x:o.x-.71*c-.81*s,z:o.z-.71*s+.81*c,r:Math.PI-face};
     if(self&&cmd&&g.visible)goal={x:q.x,z:q.z,r:Math.atan2(o.x-q.x,o.z-q.z)};
-    if(!valid(goal.x,goal.z))goal={x:o.x+.69*c-.55*s,z:o.z+.69*s+.55*c,r:Math.PI-face};
-    if(!valid(goal.x,goal.z))goal={x:o.x,z:o.z,r:Math.PI-face}
+    if(!footing(goal.x,goal.z))goal={x:o.x+.69*c-.55*s,z:o.z+.69*s+.55*c,r:Math.PI-face};
+    if(!footing(goal.x,goal.z))goal={x:o.x,z:o.z,r:Math.PI-face}
    }
-   if(town.room)goal=atHome(p,q,o,goal,face);
+   // A dog waits on the dry sand when its owner heads out to sea.
+   if(!town.room||outside){
+    const pose=self?town.surf?.pose:others.get(id)?.sea;
+    if(pose==='paddle'||pose==='swim')goal={x:47.25,z:31.52,r:0}
+   }
+   if(town.room&&!outside)goal=atHome(p,q,o,goal,face);
    const d=dist(q,goal),snap=!g.visible||d>9;
-   let speed=0,r=goal.r;
+   r=goal.r;
    if(snap){q.x=goal.x;q.z=goal.z;g.rotation.y=r}
    else if(d>.075){
     const step=Math.min(d,dt*Math.min(10.4,d*(self?5:9)));
     r=Math.atan2(goal.x-q.x,goal.z-q.z);
     const x=q.x+step*Math.sin(r),z=q.z+step*Math.cos(r);
-    if(valid(x,z)){q.x=x;q.z=z;speed=step/Math.max(dt,.001)}
-    else if(!town.room&&d>1.65){q.x=goal.x;q.z=goal.z}
+    if(footing(x,z)){q.x=x;q.z=z;speed=step/Math.max(dt,.001)}
+    else if((!town.room||outside)&&d>1.65){q.x=goal.x;q.z=goal.z}
    }
-   q.y=(surface(q.x,q.z)||[o.y])[0];g.visible=true;
+   q.y=(floor(q.x,q.z)||[o.y])[0];g.visible=true;
+   }
    const a=r-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*11));
-   const pose=self?cmd:t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
+   const pose=sleeping?'lie':self?cmd:t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
    // Keep the existing wire gait codes while matching the stride to follow speed.
    const gaitName=gait===2?'run':speed>1.68?'trot':gait===1?'walk':null;
    p.rig.update(dt,gaitName||(pose==='wag'?'happy':pose||'idle'),speed);
-   if(self&&t-last>=.21&&!town.room?.preview){
+   if(self&&t-last>=.21&&!town.room?.preview&&(!p.rest?.onBed||sleeping)){
     const l=town.local(q),d=[l.x,l.y,l.z,g.rotation.y,gait].map(x=>Math.round(x*100)/100);
     const msg=d.join('/')+pose;
-    if(msg!==prior&&town.sendPet?.(d,pose||null)){last=t;prior=msg}
+    if((msg!==prior||sleeping&&t-last>4)&&town.sendPet?.(d,sleeping?'sit':pose||null)){last=t;prior=msg}
    }
   }
  }
@@ -165,6 +240,6 @@ export function companions({scene,signal,me,m,others,valid,surface},town){
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {set,recv,remove,action,tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.g.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0}},
+ return {set,recv,remove,action,rest,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.g.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
  dispose(){for(const id of pets.keys())remove(id)}}
 }

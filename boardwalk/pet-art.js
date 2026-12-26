@@ -1,8 +1,8 @@
 // Boardwalk companions. +Z forward and Y up, dimensions in metres.
 // Local rigs render immediately while the mobile breeds stream in on demand.
-import {playerAsset} from './player-asset.js?v=c4d8affa';
-import * as T from './three.js?v=c4d8affa';
-import {parseSkinGLB,mul,trs,sample} from './wardrobe.js?v=c4d8affa';
+import {playerAsset} from './player-asset.js?v=f8164f9c';
+import * as T from './three.js?v=f8164f9c';
+import {parseSkinGLB,mul,trs,sample} from './wardrobe.js?v=f8164f9c';
 
 const PACK=null; // Offline preview substitutes the generated pets.local.json object in memory.
 const BREEDS={

@@ -1,7 +1,7 @@
 // Five throws per round. Shots contain only aim and power. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
-import {makeStage} from './fair-stage.js?v=c4d8affa';
-import {swipe,shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=c4d8affa';
+import {makeStage} from './fair-stage.js?v=f8164f9c';
+import {swipe,shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=f8164f9c';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const shotsPerRound=5,rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
 const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
@@ -213,7 +213,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   const receipt=$('#receipt');receipt.textContent=onFinish?'Checking result…':'Practice round';$('#again').disabled=!!onFinish;
   if(!onFinish){$('#again').focus();return}
   let outcome;
-  try{await started;if(turn!==epoch)return;outcome=await onFinish(shots.map(s=>({...s})))}catch{}
+  try{await started;if(turn!==epoch)return;outcome=await onFinish(shots.map(s=>({...s})),message=>{if(turn===epoch&&!dead)receipt.textContent=message})}catch{}
   if(turn!==epoch)return;
   if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true);
   receipt.textContent=typeof outcome==='string'&&outcome?outcome:outcome?.message||'Practice round';$('#again').disabled=false;$('#again').focus({preventScroll:true})

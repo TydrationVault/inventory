@@ -1,7 +1,7 @@
-import {preview,names} from './preview.js?v=c4d8affa';
-import {sandExample} from './sand-model.js?v=c4d8affa';
-import {setBeach} from './sand-themes.js?v=c4d8affa';
-import {openStudio} from './sand-studio.js?v=c4d8affa';
+import {preview,names} from './preview.js?v=f8164f9c';
+import {sandExample} from './sand-model.js?v=f8164f9c';
+import {setBeach} from './sand-themes.js?v=f8164f9c';
+import {openStudio} from './sand-studio.js?v=f8164f9c';
 
 const layout=`<style>
 :host{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#176474,#0a2741 60%,#051728);font:15px/1.35 Arial,sans-serif;color:#fff;text-align:left;overflow:auto;overscroll-behavior:contain;padding:calc(9px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));pointer-events:auto}
@@ -22,7 +22,7 @@ nav button{border:0;background:none;flex:1;min-height:40px;padding:7px}
 #close,#refresh,.browse button{padding:0;font-size:24px;line-height:1}
 section{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;text-align:center}
 #scene{position:relative;flex:1;min-height:130px;overflow:hidden;background:#46a8bf;border:1px solid #ace0d9a8;border-radius:22px}
-#art{position:absolute;inset:0;background:radial-gradient(ellipse 41% 15% at 50% 71%,#03264099,transparent)}#count,#turn{position:absolute;pointer-events:none;padding:6px 11px;background:#082338cd;border-radius:30px;color:white;font-size:12px}#count{top:12px;left:12px}#turn{bottom:10px;right:12px}
+#art{position:absolute;inset:0;background:radial-gradient(ellipse 41% 15% at 50% 71%,#03264099,transparent)}#count,#turn{position:absolute;pointer-events:none;padding:6px 11px;background:#082338cd;border-radius:30px;color:white;font-size:12px}#count{top:12px;left:12px;max-width:42%}#builder{position:absolute;pointer-events:none;right:10px;top:10px;max-width:52%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;font-size:14px;padding:5px 11px;color:#ffedc6;border:1px solid #ffda8b;background:#08283ce8;border-radius:22px}#turn{bottom:10px;right:12px}
 .browse div{flex:1;min-width:0;overflow-wrap:anywhere}
 #meta,#message{font-size:14px;color:#b7d7e5}
 #message{min-height:1.35em;text-align:center;color:#ffe39a}
@@ -36,7 +36,7 @@ footer{justify-content:center}
 <header><div><h1>Sand Sculptures</h1><small id="timer">Checking the tide…</small></div><button id="refresh" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg></button><button id="close" aria-label="Close">×</button></header>
 <nav><button id="gallery">Gallery</button><button id="winners">Winners</button><button id="rulesTab">Rules</button></nav>
 <section>
-<div id="scene"><div id="art"></div><span id="count"></span><span id="turn">Drag to turn</span></div>
+<div id="scene"><div id="art"></div><span id="count"></span><bdi id="builder" hidden></bdi><span id="turn">Drag to turn</span></div>
 <div class="browse"><button id="prev" aria-label="Previous">‹</button><div aria-live="polite"><h2 id="name"></h2><p id="meta"></p></div><button id="next" aria-label="Next">›</button></div>
 </section>
 <article id="rules" hidden tabindex="0">
@@ -44,7 +44,7 @@ footer{justify-content:center}
 <b>Build</b>Try the practice steps, then start with fresh sand. Choose Mound and tap the sand to raise it. Pick a tower or decoration and tap where you want it. Use Undo to try again.
 <b>Choose a beach</b>The arrows change the scenery and title. Your sculpture stays as you made it. Gallery pieces are for viewing only.
 <b>Enter</b>Confirming locks your sculpture for this round. One valid entry earns <strong>50 tickets</strong> at the end of the contest, on top of any prize.
-<b>Vote</b>Pick your favorite sculpture. You can change your vote until the end. You can’t vote for your own entry. Names and vote totals stay hidden until voting closes.
+<b>Vote</b>Pick your favorite sculpture. You can change your vote until the end. You can’t vote for your own entry. Each sculpture shows its builder. Vote totals stay hidden until voting closes.
 <b>Prizes</b>First place wins <strong>250 tickets</strong>, the permanent Sand Master title, the featured spot on the beach and the Golden Sand Crown until the next winner. Find the crown and title in your Bag.
 <p>Second place earns <strong>150 tickets</strong>. Third place earns <strong>75 tickets</strong>.</p>
 <b>Ties</b>The earlier entry wins. Every place needs at least one vote. If no one places, the crown stays with the last winner.
@@ -79,6 +79,8 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   el('report').disabled=!enabled||reported.has(item?.id);
   el('report').textContent=reported.has(item?.id)?'Reported':confirm?'Confirm report':'Report';
   if(rules){clear();return}
+  el('builder').hidden=!item?.username;
+  el('builder').textContent=item?.username?'By '+item.username:'';
   el('count').textContent=item?(gallery?'Entry ':item.place?'Podium ':'Champion ')+(index+1)+' / '+entries.length:'View only · Example';
   el('name').textContent=item?names[item.name]:!data?'Sand gallery':!data.on?'Contest paused':gallery?(data.submitted?'No entries on display':'Be the first to build'):'No winners yet';
   el('meta').textContent=item?gallery?(mine?'Your sculpture is on display.':chosen?'You can change your vote until the end.':'Vote for your favorite sculpture.')

@@ -1,8 +1,8 @@
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
-import * as T from './three.js?v=c4d8affa';
-import {chairShift} from './beach.js?v=c4d8affa';
-import {person,dispose} from './person.js?v=c4d8affa';
+import * as T from './three.js?v=f8164f9c';
+import {chairShift} from './beach.js?v=f8164f9c';
+import {person,dispose} from './person.js?v=f8164f9c';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const smooth=t=>t*t*(3-2*t);

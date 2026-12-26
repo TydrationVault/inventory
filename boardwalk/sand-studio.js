@@ -1,7 +1,7 @@
 // A local sand table. No server calls until the player confirms their entry.
-import {setBeach} from './sand-themes.js?v=c4d8affa';
-import * as T from './three.js?v=c4d8affa';
-import {names,sculpture,place,palette,step} from './sand-model.js?v=c4d8affa';
+import {setBeach} from './sand-themes.js?v=f8164f9c';
+import * as T from './three.js?v=f8164f9c';
+import {names,sculpture,place,palette,step} from './sand-model.js?v=f8164f9c';
 const tools=['Mound','Carve','Smooth','Tower','Gate','Spire','Shell','Flag','Starfish','Palm','Turtle','Steps'];
 const swatches=['Honey','Lagoon','Coral','Orchid','Leaf','Pearl'];
 const defaults=[[6,8,0],[6,9,0],[6,4,0],[3,5,0],[4,4,0],[3,6,1],[2,3,2],[3,5,2],[2,2,0],[4,5,4],[4,4,1],[3,3,0]];
@@ -377,7 +377,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
  <main role="dialog" aria-modal="true" aria-label="Sand Studio">
  <header><div><small>Boardwalk • Beach</small><h1>Sand Studio</h1></div><p id="saved" role="status"></p><button id="help" aria-label="Practice building" title="Practice building">?</button>${button('leave','close','Close studio')}</header>
  <div id="stage">
- <canvas tabindex="0" aria-label="Sand. Aim with the arrows and place with Space."></canvas>
+ <canvas tabindex="0" aria-label="Sand. Aim with the arrows, rotate pieces with the wheel or Q and E, and place with Space."></canvas>
  <div id="pointer" hidden aria-hidden="true">+</div><div id="callout" hidden></div>
  <div id="nameplate">${button('prev','prev','Previous beach theme')}<span><small>Beach theme</small><b id="title"></b></span>${button('next','next','Next beach theme')}</div>
  <div id="turn">${button('left','rotate','Turn view left')}<div id="hint" role="status"></div>${button('right','rotate','Turn view right')}</div>
@@ -422,7 +422,9 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   ['Build a tower','Place a tower on the mound. When you build your own, choose Tower and tap anywhere on the sand.','Place tower',[3,0,0,7,4,0,0]],
   ['Plant a flag','Plant a flag on the tower. In your build, pick a color or use Edit to move a piece.','Plant flag',[7,0,0,3,4,0,2]]
  ];
- const padName=i=>window.BWPad?.prompt(i)||({0:'A',1:'B',2:'X',3:'Y',4:'LB',5:'RB',6:'LT',7:'RT',9:'Start'})[i];
+ const studioButtons={undo:2,edit:3,prevtool:4,nexttool:5,prevcontrol:6,nextcontrol:7,erase:8,submit:9,turnleft:10,turnright:11};
+ const bound=name=>window.BWPad?.studio?window.BWPad.button(name):studioButtons[name];
+ const padName=i=>window.BWPad?.prompt(i)||({0:'A',1:'B',2:'X',3:'Y',4:'LB',5:'RB',6:'LT',7:'RT',8:'View',9:'Start',10:'L3',11:'R3'})[i];
  function showLesson(){
   const done=practice===lesson.length;
   const [title,body,action,part]=done?['Ready to build',returnTo?'Practice ends here. Your own work is just as you left it.':'This was practice. Your own beach starts empty. Try a new theme, then add your first piece.',returnTo?'Back to my build':'Start my build',lesson[2][3]]:lesson[practice];
@@ -480,9 +482,11 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
  function tip(text){
   clearTimeout(notice);
   if(practice>=0){showLesson();return}
-  const help=padMode?'Left stick to aim · '+padName(0)+' to place · D-pad for tools · '+padName(6)+' / '+padName(7)+' to cycle':
+  const help=padMode?'Left stick to aim · '+padName(0)+' to place · D-pad for tools · '+padName(bound('turnleft'))+' / '+padName(bound('turnright'))+' rotate':
     (coarse?'Tap':'Click')+' sand to '+(['raise a mound','dig a hollow','smooth the surface'][tool]||'place '+tools[tool].toLowerCase());
-  hint.textContent=text||(edit?(padMode?(sel>=0?'Left stick to move · '+padName(0)+' to drop':'Aim at a piece · '+padName(0)+' to select'):(sel>=0?'Drag to move • Adjust below':'Pick a piece on the sand')):help);
+  const canTurn=(!edit&&tool>=3)||(edit&&sel>=0&&selected()[0]>=3);
+  const wheelHelp=!padMode&&!coarse&&canTurn?' · Wheel or Q / E to turn':'';
+  hint.textContent=text||((edit?(padMode?(sel>=0?'Left stick to move · '+padName(0)+' to drop':'Aim at a piece · '+padName(0)+' to select'):(sel>=0?'Drag to move • Adjust below':'Pick a piece on the sand')):help)+wheelHelp);
   if(text)notice=setTimeout(()=>tip(),2400)
  }
  function flash(piece,text){
@@ -558,7 +562,8 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   checkpoint();current.parts.push(p);sel=current.parts.length-1;
   keyX=x;keyZ=z;cursor=showGhost=false;
   sound('toss');store();sync();flash(p,['Sand raised','Hollow dug','Sand smoothed'][tool]||tools[tool]+' added');
-  tip(padMode?'D-pad to adjust · '+padName(2)+' undo · '+padName(3)+' edit · '+padName(9)+' enter contest':'Adjust this piece or '+(coarse?'tap':'click')+' to add another')
+  tip(padMode?padName(bound('undo'))+' undo · '+padName(bound('edit'))+' edit · '+padName(bound('submit'))+' enter contest':
+    !coarse&&tool>=3?'Wheel or Q / E to turn · M to edit':'Adjust this piece or '+(coarse?'tap':'click')+' to add another')
  }
  function modal(title,body,items){
   $('article h2').textContent=title;$('article p').textContent=body;options.replaceChildren();
@@ -636,7 +641,30 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   click(sign>0?'next':'prev',()=>{checkpoint();current.name=(current.name+sign+names.length)%names.length;store();sync(false);tip('Beach theme • '+names[current.name])});
   click(sign>0?'right':'left',()=>{view.turn(sign*Math.PI/8);pointerAt()})
  }
- click('rotate',()=>mutate(5,(selected()[5]+1)%16));
+ // A visible ghost is the next piece. Leave the preceding placement intact.
+ function rotatePiece(dir){
+  if(practice>=0||busy||!cover.hidden||$('#rotate').disabled)return;
+  if(!edit&&cursor&&showGhost&&current.parts.length<24)sel=-1;
+  mutate(5,(selected()[5]+dir+16)%16)
+ }
+ click('rotate',()=>rotatePiece(1));
+ let wheelTravel=0,wheelTime=-Infinity;
+ $('#stage').addEventListener('wheel',e=>{
+  if(killed||busy||practice>=0||!cover.hidden||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('button'))return;
+  const delta=e.deltaY||(e.shiftKey?e.deltaX:0);
+  if(!Number.isFinite(delta)||!delta)return;
+  e.preventDefault();e.stopPropagation();
+  if($('#rotate').disabled){tip(edit?'Pick a piece to turn':'Choose a tower or decoration to turn');return}
+  padMode=false;
+  // Line and page deltas represent a notch. Accumulate fine trackpad input.
+  const now=performance.now();
+  if(now-wheelTime>180||wheelTravel*delta<0)wheelTravel=0;
+  wheelTime=now;wheelTravel+=delta;
+  if(!e.deltaMode&&Math.abs(wheelTravel)<36)return;
+  wheelTravel=0;rotatePiece(delta<0?-1:1)
+ },{passive:false,signal:ac.signal});
+ $('#rotate').title='Rotate piece • Wheel or Q / E';
+ $('#move').title='Edit piece • M';$('#delete').title='Remove piece • Delete';
  click('move',()=>{edit=!edit;sel=-1;cursor=padMode;focus(null);sync(false);tip()});
  click('place',()=>{if(edit){$('#move').click();return}add(keyX,keyZ);focus(null)});
  click('try',practiceStep);click('skip',endLesson);click('help',()=>startLesson(true));
@@ -755,6 +783,11 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   if(e.key==='Escape'){e.preventDefault();if(!e.repeat)back();return}
   if(!cover.hidden)return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();if(!e.repeat)undo();return}
+  if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&practice<0&&!busy){
+   const key={KeyM:'move',Delete:'delete',BracketLeft:'sizeDn',BracketRight:'sizeUp',Minus:'riseDn',Equal:'riseUp'}[e.code];
+   if(key){e.preventDefault();if(!e.repeat||!['move','delete'].includes(key))$('#'+key).click();return}
+   if(['KeyQ','KeyE','KeyR'].includes(e.code)){e.preventDefault();rotatePiece(e.code==='KeyQ'||e.shiftKey?-1:1);return}
+  }
   const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
   if(dir){e.preventDefault();nudge(...dir);return}
   if(e.key==='Enter'||e.code==='Space'){
@@ -781,15 +814,18 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   if(!currentButtons.some(Boolean)&&!step&&Math.abs(u)<.46){padBefore=currentButtons;repeat=stepped=0;return}
   if(!padMode){padMode=true;cursor=true;tip();pointerAt();if(padFocus)focus(padFocus)}
   if(edge(1)){back();padBefore=currentButtons;return}
-  if(edge(6)||edge(7)){moveFocus(-1,edge(6)?-1:1);padBefore=currentButtons;return}
+  const used=id=>edge(bound(id));
+  if(used('prevcontrol')||used('nextcontrol')){moveFocus(-1,used('prevcontrol')?-1:1);padBefore=currentButtons;return}
   if(d>=0&&(edge(12+d)||repeat<=now)){moveFocus(d);repeat=now+(edge(12+d)?340:160)}
   if(cover.hidden&&practice<0){
    if(step&&stepped<=now){nudge(Math.abs(x)>.44?Math.sign(x):0,Math.abs(y)>.44?Math.sign(y):0);stepped=now+147}
    if(Math.abs(u)>.45&&orbited<=now){view.turn(u*.125);pointerAt();orbited=now+62}
-   if(edge(4)||edge(5)){changeTool((tool+(edge(4)?-1:1)+tools.length)%tools.length);focus(null)}
-   if(edge(2))undo();
-   if(edge(3))$('#move').click();
-   if(edge(9)&&current.parts.length)$('#publish').click();
+   if(used('prevtool')||used('nexttool')){changeTool((tool+(used('prevtool')?-1:1)+tools.length)%tools.length);focus(null)}
+   if(used('turnleft')||used('turnright'))rotatePiece(used('turnleft')?-1:1);
+   if(used('erase'))$('#delete').click();
+   if(used('undo'))undo();
+   if(used('edit'))$('#move').click();
+   if(used('submit')&&current.parts.length)$('#publish').click();
   }
   if(edge(0)){
    if(padFocus?.isConnected&&!padFocus.disabled&&padFocus.offsetWidth)padFocus.click();

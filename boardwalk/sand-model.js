@@ -1,6 +1,6 @@
 // Sand entries carry only bounded numeric tool strokes. Build one fresh mesh
 // per design so a row of beach exhibits stays cheap and easy to dispose.
-import * as T from './three.js?v=c4d8affa';
+import * as T from './three.js?v=f8164f9c';
 export const names=['Coral Keep','Turtle Cay','Moonrise Bay','Fort Seashell','Sandy Shores','The Driftwood Isles','Mermaid Cove','Hidden Lagoon','High Tide','Pearl Palace','Seabreeze','Golden Coast','Castaway Castle','Sunset Retreat','Starfish Point','Dune Kingdom'];
 export const palette=[0xffb449,0x2dc6cb,0xfb6756,0x9591ef,0x9dcc54,0xfff9de];
 const ta=Math.PI*2, sin=Math.sin,cos=Math.cos,clamp=(v,x,y)=>Math.max(x,Math.min(v,y));

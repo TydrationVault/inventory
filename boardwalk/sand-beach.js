@@ -1,7 +1,7 @@
-import * as T from './three.js?v=c4d8affa';
-import {batch,sign} from './tackle.js?v=c4d8affa';
-import {podiums} from './beach.js?v=c4d8affa';
-import {sandExample,sculpture} from './sand-model.js?v=c4d8affa';
+import * as T from './three.js?v=f8164f9c';
+import {batch,sign,signInk} from './tackle.js?v=f8164f9c';
+import {podiums} from './beach.js?v=f8164f9c';
+import {sandExample,sculpture} from './sand-model.js?v=f8164f9c';
 
 const gold=0xffb846, dark=0x133b50, cyan=0x25878b, cream=0xffe4a0, wood=0xa35a37;
 export function sandBeach(scene){
@@ -38,6 +38,35 @@ export function sandBeach(scene){
  b.mesh(base);
  const label=new T.Group();fixtures.add(label);
  const last=[];let title='';
+ // Create only one camera-facing plate per visible public entry. Use text
+ // rasterization rather than markup, and never label the sample sculpture.
+ function byline(obj,name){
+  const c=document.createElement('canvas');c.height=96;
+  const g=c.getContext('2d');g.font='bold 56px Arial,sans-serif';
+  c.width=Math.min(800,Math.max(168,Math.ceil(g.measureText(name).width)+72));
+  g.font='bold 56px Arial,sans-serif';
+  g.beginPath();g.roundRect(3,3,c.width-6,90,44);
+  g.fillStyle='#08283c';g.fill();g.lineWidth=4;g.strokeStyle='#ffda8b';g.stroke();
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff6de';
+  g.fillText(name,c.width*.5,51,c.width-50);
+  const plate=new T.Mesh(new T.PlaneGeometry(c.width/320,.30),signInk(c,{alphaTest:.4}));
+  const body=obj.children[0];body.geometry.computeBoundingBox();
+  plate.name='Sand by '+name;
+  plate.position.copy(obj.position);
+  plate.position.y+=body.geometry.boundingBox.max.y*obj.scale.y+.38;
+  art.add(plate);return plate
+ }
+ function face(cam){
+  for(const item of last){
+   const n=item?.plate;if(!n)continue;
+   const d=n.position.distanceTo(cam.position);
+   n.visible=item.obj.visible&&d<24;
+   if(n.visible){
+    n.quaternion.copy(cam.quaternion);
+    n.scale.setScalar(Math.min(1.2,Math.max(.68,d*.154)))
+   }
+  }
+ }
  function update(data,light=false){
   const entries=data?.on?data.entries||[]:[],winner=data?.on?data.winner:null;
   const wording=winner?'★ '+String(winner.username||'Featured winner').slice(0,22):'Build & vote';
@@ -49,20 +78,23 @@ export function sandBeach(scene){
   for(let i=0;i<podiums.length;i++){
    const entry=i?(i<=Math.min(slots,entries.length)?entries[(start+i-1)%entries.length]:null):winner;
    const key=entry?.id||(!i?'sample':'');
-   if(last[i]?.key===key)continue;
+   const username=String(entry?.username||'').trim().slice(0,36);
+   if(last[i]?.key===key&&last[i].username===username)continue;
+   if(last[i]?.plate)remove(last[i].plate);
    if(last[i]?.obj)remove(last[i].obj);
-   last[i]={key};
+   last[i]={key,username};
    if(!key)continue;
    // An example, never a vote target, on an otherwise empty feature platform.
    const design=entry?.design||sandExample;
    const obj=sculpture(design),[x,z]=podiums[i];
    obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<-11?1.82:-1.82):Math.PI;
-   obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj)
+   obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj);
+   if(username)last[i].plate=byline(obj,username)
   }
   if(light){for(let i=1;i<last.length;i++)if(last[i]?.obj)last[i].obj.visible=i<=4;}
   else for(const item of last)if(item?.obj)item.obj.visible=true
  }
  function remove(o){o.traverse(v=>{v.geometry?.dispose();v.material?.map?.dispose();v.material?.dispose()});o.removeFromParent()}
  function clear(g){for(const o of [...g.children])remove(o)}
- update(null);return {update}
+ update(null);return {update,face}
 }

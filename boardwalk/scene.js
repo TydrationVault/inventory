@@ -1,7 +1,7 @@
-import {signInk} from './tackle.js?v=c4d8affa';
-import {upgradeCoast} from './architecture.js?v=c4d8affa';
-import {centerZ} from './dock.js?v=c4d8affa';
-import * as T from './three.js?v=c4d8affa';
+import {signInk} from './tackle.js?v=f8164f9c';
+import {upgradeCoast} from './architecture.js?v=f8164f9c';
+import {centerZ} from './dock.js?v=f8164f9c';
+import * as T from './three.js?v=f8164f9c';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');

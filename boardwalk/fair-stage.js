@@ -1,6 +1,6 @@
 // Movable props share the booth's own coordinate frame, lighting and camera.
 // Projection and picking are mutual inverses, including rotated stands on the pier.
-import * as T from './three.js?v=c4d8affa';
+import * as T from './three.js?v=f8164f9c';
 const pi=Math.PI,tau=2*pi,V=(...v)=>new T.Vector3(...v),ivory=0xfff5d8,gold=0xf9ad37,blue=0x144061;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function batch(){

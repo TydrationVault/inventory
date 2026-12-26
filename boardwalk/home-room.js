@@ -1,8 +1,9 @@
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
-import * as T from './three.js?v=c4d8affa';
-import {icon} from './catch-art.js?v=c4d8affa';
-import {batch as part} from './tackle.js?v=c4d8affa';
+import * as T from './three.js?v=f8164f9c';
+import {miniature} from './miniatures.js?v=f8164f9c';
+import {icon} from './catch-art.js?v=f8164f9c';
+import {batch as part} from './tackle.js?v=f8164f9c';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,
@@ -121,12 +122,11 @@ function releaseFigure(p){
  p.figure=p.pose=null
 }
 
-// Vault artwork is supplied as cutout images. Use its alpha mask to build
-// a rounded, double-sided relief. A distance field gives the thickest parts
-// to the middle and pinches the silhouette down to a polished rim. Up to
-// three table items per room. Build once on change, only transform per frame.
-function relief(g,img,tint,width){
- const w=g.canvas.width,n=44,size=n*n;
+// Build a solid from the union of balls along the medial axis of the art.
+// This keeps holes and fine details while giving each lobe its own round
+// cross-section. No facing transform, plane or uniform extrusion.
+function solidFromArt(g,img,tint,width){
+ const w=g.canvas.width,n=64,size=n*n;
  g.clearRect(0,0,w,w);
  if(img){
   const s=(w-20)/Math.max(img.width,img.height);
@@ -149,9 +149,37 @@ function relief(g,img,tint,width){
   depth[i]=Math.min(depth[i-1]+1,depth[i-n]+1,depth[i-n-1]+1.414,depth[i-n+1]+1.414);
   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
  }
- if(r<l||b<t)return img?relief(g,null,tint,width):new T.BufferGeometry();
+ if(r<l||b<t)return img?solidFromArt(g,null,tint,width):new T.BufferGeometry();
  for(let i=size-n-1;i>=n;i--)if(depth[i])depth[i]=Math.min(depth[i],depth[i+1]+1,depth[i+n]+1,depth[i+n+1]+1.414,depth[i+n-1]+1.414);
- // Back-paint the transparent margin. Only a hairline bevel samples it.
+ // At each interior pixel, combine spheres from local distance ridges.
+ // xy is the original drawing plane and z is the depth of the solid.
+ const volume=new Float32Array(size);
+ let widest=0;
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+  const i=x+n*y,d=depth[i];if(!d)continue;
+  const higher=Math.max(depth[i-1],depth[i+1],depth[i-n],depth[i+n]);
+  if(higher>d+.45&&d>1)continue;
+  const radius=d-.35,ext=Math.ceil(radius);
+  for(let dy=-ext;dy<=ext;dy++)for(let dx=-ext;dx<=ext;dx++){
+   const j=i+dy*n+dx,val=radius*radius-dx*dx-dy*dy;
+   if(val>0&&depth[j])volume[j]=Math.max(volume[j],val)
+  }
+  widest=Math.max(widest,radius)
+ }
+ const span=Math.max(r-l+1,b-t+1);
+ const scale=Math.min(2.25,Math.max(.88,span*.31/Math.max(widest,1)));
+ for(let i=0;i<size;i++)if(depth[i])volume[i]=Math.sqrt(Math.max(volume[i],.55*depth[i]**2));
+ // Extend the last opaque texel to the edge for clean mipmapping.
+ const image=g.getImageData(0,0,w,w),data=image.data;
+ for(let pass=0;pass<5;pass++){
+  const prev=data.slice();
+  for(let k=w+1;k<w*w-w-1;k++)if(prev[k*4+3]<80){
+   for(const j of [k-1,k+1,k-w,k+w])if(prev[4*j+3]>=80){
+    for(let c=0;c<4;c++)data[4*k+c]=prev[4*j+c];break
+   }
+  }
+ }
+ g.putImageData(image,0,0);
  g.save();g.globalCompositeOperation='destination-over';g.fillStyle=tint;g.fillRect(0,0,w,w);g.restore();
  const pos=[],uv=[],rgb=[],idx=[],pitch=width/Math.max(b-t+1,r-l+1);
  const ids=new Int16Array((n+1)**2);ids.fill(-1);
@@ -164,7 +192,8 @@ function relief(g,img,tint,width){
   // Pull stepped edges in by part of one grid unit to smooth their outline.
   const dx=.16*(!!B+!!D-!!A-!!C),dy=.16*(!!C+!!D-!!A-!!B);
   const X=(x+dx-(l+r+1)*.5)*pitch,Y=((t+b+1)*.5-y-dy)*pitch;
-  const z=width*(edge?.024:.035+.112*Math.sqrt(Math.min(1,(A+B+C+D)*.029)));
+  const rad=(volume[i-n-1]+volume[i-n]+volume[i-1]+volume[i])*.25;
+  const z=pitch*(edge?.35:Math.max(.6,Math.min(rad*scale,span*.49)));
   const brightness=clamp(.89+(C+D-A-B)*.09+.04*(A+C-B-D),.61,1.15);
   const q=ids[key]=pos.length/3;
   for(const side of [1,-1]){
@@ -185,7 +214,7 @@ function relief(g,img,tint,width){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
  geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
- geo.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));geo.setIndex(idx);
+ geo.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));geo.setIndex(idx);geo.computeVertexNormals();
  return geo
 }
 
@@ -193,7 +222,7 @@ function relief(g,img,tint,width){
 // have distinct XZ bounds, so remote visitors don't need a second Y channel.
 export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={}){
  tier=+tier===3?3:+tier===2?2:1;
- const loft=tier===2,villa=tier===3,group=new T.Group();
+ const loft=tier===2,villa=tier===3,group=new T.Group(),terraceEnd=8.82;
  group.name='Seaside home '+tier;group.position.set(ox,oy,oz);scene.add(group);
  const X=villa?8.6:loft?6.3:3.95,Z=villa?5.65:loft?5:3.5;
  const rise=3.12,H=villa?4.25:loft?rise+3.55:3.6,stepIn=2.85,stepOut=-2.25;
@@ -318,7 +347,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   picture(g,x,.011,z,w,d,true);shade(x,z,w,d,.22)
  }
  // Frames remain flush prints. The same inventory item on a table gets
- // its own animated 3D relief, sharing one material across all its faces.
+ // a rotating figure or a closed, lit, textured solid.
  function exhibit(id,kind,x,y,z,w,h,accent){
   id=({coffee:"1",dining:"4",pedestal:"10"})[id]||id;
   const table=kind!=='frame',k=table?288:w<1?384:512;
@@ -327,7 +356,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   slots.push(slot);
   if(!table){paintings.push({g,tex:picture(g,x,y,z,w,h),id,accent});return}
   const tex=new T.CanvasTexture(g.canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  const material=new T.MeshBasicMaterial({map:tex,vertexColors:true,side:T.DoubleSide});
+  const material=new T.MeshLambertMaterial({map:tex,vertexColors:true,side:T.DoubleSide});
   const mesh=new T.Mesh(new T.BufferGeometry(),material);
   mesh.name='Tabletop '+id;mesh.visible=false;mesh.position.set(...pt(x,y,z));mesh.rotation.y=th;group.add(mesh);
   const record={g,tex,id,mesh,width:w,base:mesh.position.y,angle:th};
@@ -402,8 +431,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   if(record.mesh){
    const m=record.mesh;
    let geo;
-   try{geo=item?relief(g,img,tint,record.width):new T.BufferGeometry()}
-   catch{g.canvas.width=g.canvas.width;geo=relief(g,null,tint,record.width)}
+   try{geo=item?solidFromArt(g,img,tint,record.width):new T.BufferGeometry()}
+   catch{g.canvas.width=g.canvas.width;geo=solidFromArt(g,null,tint,record.width)}
    m.geometry.dispose();m.geometry=geo;m.visible=!!item;tex.needsUpdate=true;return
   }
   g.save();g.scale(g.canvas.width/W,g.canvas.width/W);
@@ -429,20 +458,15 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   }
   g.restore();tex.needsUpdate=true
  }
- function tick(t,eye){
+ function tick(t){
+  const v=quiet?.matches?0:t;
   for(const a of floating)if(a.figure||a.mesh.visible){
-   // Turn the relief gently through a viewing arc so the item never
-   // disappears edge-on and artwork with lettering stays readable.
-   const v=quiet?.matches?0:t;
-   if(a.figure){
-    a.figure.position.y=a.base-a.width*.42+.039*Math.sin(2.35*v);
-    a.figure.rotation.y=a.angle+v*.65;
-    a.pose(v);continue
-   }
-   const point=a.mesh.position;
-   const facing=eye?Math.atan2(eye.x-ox-point.x,eye.z-oz-point.z):a.angle;
-   point.y=a.base+.038*Math.sin(2.35*v);
-   a.mesh.rotation.y=facing+.68*Math.sin(v*1.13)
+   const obj=a.figure||a.mesh;
+   obj.position.y=a.base-(a.figure?a.width*.42:0)+.032*Math.sin(2.35*v);
+   // A full revolution every nine seconds. Changing camera direction, opening
+   // the visitor menu or refreshing the same display cannot reverse the spin.
+   obj.rotation.y=a.angle+v*(tau/9);
+   if(a.pose)a.pose(v)
   }
  }
  function setDisplays(items=[]){
@@ -454,13 +478,17 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    p.signature=signature;p.url=it?.src;
    if(p.pending){p.pending.onload=p.pending.onerror=null;p.pending=null}
    releaseFigure(p);
-   if(p.mesh&&/^(?:golden )?t[- ]?rex$/i.test(it?.title||it?.name)){
-    printArt(p,null);
-    const figure=p.figure=new T.Group(),skeleton=new T.Group();
-    figure.name='Sculpture '+p.id;figure.add(skeleton);group.add(figure);
-    figure.position.copy(p.mesh.position);figure.scale.setScalar(p.width*1.16);
-    p.pose=dinosaur(skeleton,/gold/i.test(it.title||it.name));
-    tick(0);continue
+   if(p.mesh&&it){
+    const title=it.title||it.name||'',figure=new T.Group(),skeleton=new T.Group();
+    const pose=/^(?:golden )?t[- ]?rex$/i.test(title)?dinosaur(skeleton,/gold/i.test(title)):miniature(skeleton,title);
+    if(pose){
+     printArt(p,null);
+     p.figure=figure;figure.name='Sculpture '+p.id;
+     figure.add(skeleton);group.add(figure);
+     figure.position.copy(p.mesh.position);figure.scale.setScalar(p.width*1.16);
+     p.pose=pose;figure.position.y=p.base-p.width*.42;figure.rotation.y=p.angle;
+     pose(0);continue
+    }
    }
    printArt(p,it);
    if(!it?.src)continue;
@@ -471,7 +499,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    let url;try{url=new URL(it.src,document.baseURI)}catch{continue}
    // The local bag draws rod and hat art as SVG data URLs, not files.
    const bag=it.src.startsWith('data:image/svg+xml;')&&it.src===icon(it.title);
-   if(!bag&&url.origin!==location.origin&&!/^data:image\/(png|webp|jpeg|gif);base64,/i.test(it.src))continue;
+   const siteIcon=it.src.startsWith('data:image/svg+xml,')&&typeof iconUrls==='function'&&iconUrls(it.title).some(row=>row.u===it.src);
+   if(!bag&&!siteIcon&&url.origin!==location.origin&&!/^data:image\/(png|webp|jpeg|gif);base64,/i.test(it.src))continue;
    const image=p.pending=new Image();
    image.onload=()=>{if(!gone&&image===p.pending){p.pending=null;printArt(p,it,image)}};
    image.onerror=()=>{if(image===p.pending){p.pending=null;p.signature=null}};
@@ -582,11 +611,15 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   })
  }
  function dogBed(x,z){
-  shade(x,z,1.37,1.02);block(x,z,1.15,.85,.25);
-  soft(x,.124,z,1.219,.238,.915,clay,.3);soft(x,.239,z,.995,.103,.678,linen,.258);
-  soft(x,.305,z-.343,.89,.223,.19,clay,.084);
-  for(const i of [-1,1])soft(x+i*.49,.288,z,.224,.217,.59,clay,.081);
-  return anchor(x,0,z,.294)
+  // A low open bolster leaves space to lie sideways, including a Shepherd.
+  shade(x,z,1.65,1.06);block(x,z,1.49,.85,.29);
+  soft(x,.124,z,1.53,.238,.925,clay,.28);soft(x,.239,z,1.43,.103,.77,linen,.225);
+  soft(x,.329,z-.37,1.31,.242,.164,clay,.078);
+  for(const i of [-1,1])soft(x+i*.69,.27,z-.05,.164,.173,.59,clay,.079);
+  // Embroidered paw print on the front of the cushion.
+  const stitch=(dx,y,r)=>rod(x+dx,y,z+.462,x+dx,y,z+.469,r,ivory,r,12);
+  stitch(0,.092,.049);for(const i of [-1,1]){stitch(i*.033,.162,.019);stitch(i*.068,.137,.018)}
+  return {...anchor(x,0,z,.294),entry:anchor(x,0,z+(loft?-.89:.89)),yaw:tier===1?-pi/2:pi/2}
  }
  function kitchen(x,z,w){
   at(x,0,z,0,()=>{
@@ -799,7 +832,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     }
    }
   });
-  deck(-8.41,8.41,8.82);
+  deck(-8.41,8.41,terraceEnd);
   for(const i of [-1,1]){
    plant(i*7.54,7.18,1.227);
    sofa(i*5.496,6.51,0);
@@ -874,7 +907,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   x-=ox;z-=oz;
   if(!Number.isFinite(x+z)||Math.abs(x)>X||z< -Z)return null;
   if(z>Z){
-   if(villa&&Math.abs(x)<=8.41&&z<=8.82)return [oy,'wood'];
+   if(villa&&Math.abs(x)<=8.41&&z<=terraceEnd)return [oy,'wood'];
    if(loft&&x>=-5.35&&x<=.05&&z<=6.85)return [oy,'wood'];
    if(loft&&x>=2.85&&x<=5.9&&z<=6.56)return [oy+rise,'wood'];
    return null
@@ -928,5 +961,5 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   for(const m of group.children){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
   group.clear();paintings.length=floors.length=floating.length=0
  }
- return {group,spawn,exit,vault,slots,bed,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
+ return {group,spawn,exit,vault,slots,bed,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
 }

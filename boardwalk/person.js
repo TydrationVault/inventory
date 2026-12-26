@@ -1,6 +1,6 @@
-import {actions} from './poses.js?v=c4d8affa';
-import * as T from './three.js?v=c4d8affa';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=c4d8affa';
+import {actions} from './poses.js?v=f8164f9c';
+import * as T from './three.js?v=f8164f9c';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=f8164f9c';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -221,9 +221,26 @@ export async function person(avatar,signal){
  const blink=pieces.some(p=>p.x.slot==='face/closed');
  const capeTilt=group.matrix.clone();
  const gestures=actions(v,r,group);
+ const floorY=group.position.y;
+ let surfStage='',surfTime=0,prone=false;
+ // The actor's pivot stays at the waterline. Roll only the rig into the
+ // prone pose so its heading, follow camera and board share one origin.
+ function surf(stage,time){
+  surfStage=stage;surfTime=time;
+ }
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
- function update(dt,distance,speed=dt>0?distance/dt:0,air){
+ function update(dt,distance,speed=dt>0?distance/dt:0,air,low=0){
   v.life+=dt;v.t=v.life;pose(v);
+  const water=surfStage==='paddle'||surfStage==='swim';
+  if(water){
+   distance=blend=0;air=null;
+   group.rotation.x=Math.PI/2;
+   group.position.y=(surfStage==='paddle'?.092+.157*scale:.01)+.016*Math.sin(surfTime*2.6);
+   group.position.z=-.94*scale;
+  }else if(prone){
+   group.rotation.x=0;group.position.y=floorY;group.position.z=0
+  }
+  prone=water;
   const moving=distance>.0001;
   if(moving){
    run=mix(run,ease((speed-2.75)/1.35),1-Math.exp(-dt*13));
@@ -243,7 +260,7 @@ export async function person(avatar,signal){
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
   stride(v,phase,weight*(1-lift),run,span,pace);
   jumpPose(v,air,lift,lead);
-  gestures.apply(dt,moving||wasFlying);
+  gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
   for(const s of ['Left','Right']){const j=r.i[s+'UpLeg']*3;v.KB[j]*=.87;v.KB[j+2]*=.85}
   const shut=blink&&v.life%4.2>4.06;
   for(const {mesh,x} of pieces){
@@ -273,5 +290,5 @@ export async function person(avatar,signal){
    clearance=Math.max(clearance,group.position.y+scale*top+.06)
   }
  }
- return {group,update,height,clearance,act:gestures.act,grip:gestures.grip};
+ return {group,update,height,clearance,act:gestures.act,grip:gestures.grip,surf};
 }

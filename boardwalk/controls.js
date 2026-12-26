@@ -1,5 +1,5 @@
-import {BWPad} from './pad.js?v=c4d8affa';
-import {clamp} from './land.js?v=c4d8affa';
+import {BWPad} from './pad.js?v=f8164f9c';
+import {clamp} from './land.js?v=f8164f9c';
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
@@ -54,10 +54,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   }
  }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
- let jump=false,padHeld=true,jumpID=null;
+ let crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
  let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
  function releasePad(){
-  padIndex=null;padHeld=menu=jogHeld=true;padJog=fullForward=zoomReady=false
+  padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;padJog=fullForward=zoomReady=false
  }
  const button=document.createElement('button');
  button.type='button';button.setAttribute('aria-label','Jump');button.dataset.bwJump='true';
@@ -138,6 +138,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    e.preventDefault();if(!e.repeat&&!pressed.has('Space'))jump=true;
    pressed.add('Space');return
   }
+  if(e.code==='KeyC'){
+   e.preventDefault();
+   if(!e.repeat){cancelRun();crouch=!crouch;padJog=false}
+   return
+  }
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'){pressed.add(e.code);return}
   if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();endLook();onMenu();return}
   if(!running&&['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
@@ -207,12 +212,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   padIndex=index;padRevision=BWPad.revision;
   if(pad){
    const b=BWPad.pressed('menu',pad),south=BWPad.pressed('jump',pad),j=BWPad.pressed('jog',pad);
+   const low=BWPad.pressed('crouch',pad);
    const closer=BWPad.pressed('zoomin',pad),farther=BWPad.pressed('zoomout',pad);
    if(!paused&&!document.hidden){
     if(b&&!menu){cancelRun();endLook();onMenu()}
     else if(!b){
      if(south&&!padHeld)jump=true;
-     if(j&&!jogHeld)padJog=!padJog;
+     if(low&&!crouchHeld){cancelRun();crouch=!crouch;padJog=false}
+     if(j&&!jogHeld){padJog=!padJog;crouch=false}
      // Releasing the triggers arms zoom again after a pause or remap.
      if(!closer&&!farther)zoomReady=true;
      else if(zoomReady&&closer!==farther&&!drag&&!thumb&&jumpID===null&&
@@ -221,7 +228,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
      }
     }
    }
-   menu=b;padHeld=south;jogHeld=j
+   menu=b;padHeld=south;jogHeld=j;crouchHeld=low
   }
   if(paused||document.hidden){if(thumb||running)cancelRun();jump=false;return [0,0,0,0,0,0]}
   if(forwardAt!==null)holdForward();
@@ -246,9 +253,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    lookTurn=(lookTurn+look)%(2*Math.PI);
    x=-Math.sin(lookTurn)||0;y=-Math.cos(lookTurn)
   }else{x+=mx;y+=my}
-  const jog=running||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight');
+  if(jump||running)crouch=false;
+  const jog=!crouch&&(running||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }
- return {poll,cancelRun,pause(b){paused=!!b;reset();show()}}
+ return {poll,cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

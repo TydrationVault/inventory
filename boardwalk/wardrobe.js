@@ -1,5 +1,5 @@
-import {shapeHair,hairChoices} from './hair.js?v=c4d8affa';
-import {refineFace} from './face.js?v=c4d8affa';
+import {shapeHair,hairChoices} from './hair.js?v=f8164f9c';
+import {refineFace} from './face.js?v=f8164f9c';
 // TYdration Vault 5.8.3 avatar reader and dressing logic, isolated from the battle renderer.
 // Reuses parts.json, rig, shape, covers, wardrobe seats, masks and tints.
 const AV_SKINS = ["#ffe3cf", "#f8d2b0", "#efc095", "#e2aa7d", "#cf9366", "#b97a4e", "#9c623b", "#7d4a2b", "#5e3520", "#46271a"];

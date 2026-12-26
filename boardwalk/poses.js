@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=c4d8affa';
+import {at,turn} from './wardrobe.js?v=f8164f9c';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -34,15 +34,17 @@ export function actions(v,r,group){
   const p=palm('Right');
   return group.localToWorld(out.set(...p))
  }
- function apply(dt,moving){
+ function apply(dt,moving,low=0,surfStage='',surfTime=0,speed=0){
   v.fingers.fill(0);
-  if(!kind)return;
+  const surfing=surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  if(!kind&&!low&&!surfing)return;
+  if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
   const seated=kind==='sit';
   const fishing=angler.has(kind);
   if(active)strength=shot?1:seated?smooth(time/.73):fishing&&kind!=='equip'?1:smooth(time/(kind==='equip'?.38:.26));
   else strength=Math.max(0,strength-dt/(seated?.42:.22));
-  if(!active&&!strength){kind=null;return}
+  if(!active&&!strength){kind=null;if(!low&&!surfing)return}
   let k=active?strength:smooth(strength);
   if(kind==='unequip')k*=1-smooth(time/.4);
   const t=time;
@@ -103,6 +105,53 @@ export function actions(v,r,group){
     direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
    }
    k=weight
+  }
+  if(surfing){
+   k=1;
+   if(surfStage==='carry'){
+    // Tuck the rail under the right arm. The left arm keeps its walk
+    // cycle, while the wrist wraps underneath the lower edge of the deck.
+    reach('RightArm','RightForeArm','RightHand',[-.354,.875,.08],[-1,-.048,-.07]);
+    direct('RightHand','RightHandMiddle4',[.79,-.58,.27]);
+    v.fingers[0]=.83;
+    return
+   }
+   // After the rig pitches forward, +Y leads and +Z points into the sea.
+   // Recover with a high elbow, then reach out and pull down past the hip.
+   const swim=surfStage==='swim',drive=Math.min(1,Math.max(0,speed*.65));
+   const cycle=surfTime*(swim?5.6:4.45);
+   body(swim?-.34:-.265,(swim?.23:.12)*Math.sin(cycle)*drive,0,-.87);
+   for(const [side,g] of both){
+    const a=cycle+(g>0?Math.PI:0),stroke=sin(a),lead=cos(a);
+    const base=side+'Arm',hand=side+'Hand';
+    const x=g*((swim?.32:.40)+.13*Math.abs(stroke)+.06*(1-drive));
+    const y=1.35+drive*.44*lead;
+    const z=.19+drive*((swim?.415:.34)*stroke-.157);
+    reach(base,side+'ForeArm',hand,[x,y,z],[g,-.36,-.84]);
+    direct(hand,hand+'Middle4',[.12*g,.85*lead*drive,.98-.44*stroke]);
+    const kick=g*sin(cycle*2);
+    rot(side+'UpLeg',X,swim?.13*kick*drive-.062:.075+.052*kick);
+    rot(side+'Leg',X,swim?.13+.14*kick*drive:.09);
+    rot(side+'Foot',X,.86)
+   }
+   return
+  }
+  if(low&&!active){
+   // Apply the low stance after the gait. Both legs keep their walking
+   // targets, so crouching in motion keeps each plant and swing intact.
+   k=low;
+   const drop=.36*k,back=.145*k;
+   for(let i=0;i<v.body.n;i++){W[16*i+13]-=drop;W[16*i+14]-=back}
+   body(.49,.015,0,-.13);
+   for(const [s,g] of both){
+    const ankle=s+'Foot',p=pos(ankle),toe=sub(pos(s+'ToeBase'),p);
+    const weight=k;k=1;
+    reach(s+'UpLeg',s+'Leg',ankle,plus(p,[0,drop,back]),[g*.26,0,1]);
+    direct(ankle,s+'ToeBase',toe);k=weight;
+    rot(s+'Arm',Z,.10*g);rot(s+'Arm',X,-.12);
+    rot(s+'ForeArm',X,-.7)
+   }
+   return
   }
   if(kind==='train'){
    // One quiet training cycle. Keep the trainer's feet planted and reach to
