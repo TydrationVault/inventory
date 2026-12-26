@@ -116,7 +116,8 @@ export function actions(v,r,group){
     // footrests as two-link chains, keeping the wrists together on turns.
     const sea=surfStage!=='atv',bob=(sea?.014:.007)*sin(surfTime*(sea?4:11));
     for(let i=0;i<v.body.n;i++)W[16*i+13]-=.096-bob+(sea?.032:0);
-    body(.24+.026*cos(4*surfTime),0,.01*sin(surfTime),-.07);
+    const duck=group.userData.under516||0;
+    body(.24+.026*cos(4*surfTime)+.63*duck,0,.01*sin(surfTime),-.07-.12*duck);
     for(const [side,g] of both){
      reach(side+'UpLeg',side+'Leg',side+'Foot',[.27*g,sea?.29:.36,.133],[.28*g,.05,1]);
      direct(side+'Foot',side+'ToeBase',[.05*g,-.44,.88]);

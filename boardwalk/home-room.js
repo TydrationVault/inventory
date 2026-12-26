@@ -1,13 +1,13 @@
-import {decor515} from './decor515.js?v=d4719300';
-import {armorStand} from './stand515.js?v=d4719300';
+import {decor515} from './decor515.js?v=e83d9f95';
+import {armorStand} from './stand515.js?v=e83d9f95';
 import {playerAsset} from './player-asset.js?v=5e737daa';
-import {shelves} from './shelf.js?v=d4719300';
+import {shelves} from './shelf.js?v=e83d9f95';
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
 import * as T from './three.js?v=18a1fb25';
-import {miniature} from './miniatures.js?v=d4719300';
+import {miniature} from './miniatures.js?v=e83d9f95';
 import {icon} from './catch-art.js?v=d4719300';
-import {batch as part} from './tackle.js?v=d4719300';
+import {batch as part} from './tackle.js?v=e83d9f95';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,

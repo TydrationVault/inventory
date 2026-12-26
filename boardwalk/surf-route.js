@@ -1,11 +1,11 @@
-import {patrol515} from './patrol515.js?v=d4719300';
-import {freeSea,onSea} from './seas.js?v=d4719300';
+import {patrol515} from './patrol515.js?v=e83d9f95';
+import {freeSea,onSea} from './seas.js?v=e83d9f95';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
-import {directions,bearing148} from './directions.js?v=d4719300';
-import * as street from './land.js?v=d4719300';
-import {surfer} from './surfer.js?v=d4719300';
+import {directions,bearing148} from './directions.js?v=e83d9f95';
+import * as street from './land.js?v=e83d9f95';
+import {surfer} from './surfer.js?v=e83d9f95';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
 const launchZ=33.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -24,7 +24,7 @@ export function surfRoute(env){
  const direct=directions(street);
  const patrol=patrol515(env);
  let stage='idle',afloat=false,welcomed=false,lastHello=-100,landed=false,ashore=false;
- const mast={x:42.1,z:29.9},mack={x:-30,z:7};
+ const mast={x:42.1,z:29.9},mack={x:-30,z:16.3};
  let hailed=false,lastHail=-120;
  const beacon=()=>['lamp1','lamp2','lamp3'].indexOf(stage);
  const riding=()=>stage==='paddle'||beacon()>=0;
@@ -94,7 +94,7 @@ export function surfRoute(env){
   if((carrying()||riding())&&atLaunch())return choice('launch','Launch board');
   if(landing()&&(atLaunch()||ashore))return choice('shore','Step ashore');
   if(stage==='mend'&&dist(m,mast)<2.45)return choice('sailboat','Patch the sail');
-  if(dist(m,mack)<2.6)return choice('mack','Talk to Mack');
+  if(patrol.atMack(2.6))return choice('mack','Talk to Mack');
   if(dist(m,npc)<2.6)return choice('surfer',stage==='return'?'Give compass':stage==='mended'?'Show the repair':'Talk to Kai');
   return null
  }
@@ -114,8 +114,9 @@ export function surfRoute(env){
  }
  function tick(t,dt){
   patrol.tick(t,dt);
+  audio.engine516?.(inside()?null:patrol.vehicle,patrol.velocity/Math.max(1,patrol.speed));
   const here=!inside(),d=dist(m,npc);
-  const gap=dist(m,mack);
+  const gap=patrol.atMack(3.75)?0:patrol.atMack(5)?4:6;
   if(!here||gap>5)hailed=false;
   if(here&&!blocked()&&!hailed&&gap<3.75&&t-lastHail>6&&!patrol.riding){
    const cue=api.greet?.('mack');
@@ -135,7 +136,7 @@ export function surfRoute(env){
    ['report','lights','rescued','atv','kit','drive','patrol','ski','swimmer','dock','saved','hero','sailed'].includes(stage)?'done':stage==='done'?'idle':stage;
   const progress=env.touring?.()?0:!here?-1:beacon()>=0?beacon():
    ['rescue','rescue_carry'].includes(stage)?0:['sail_home','report','rescued'].includes(stage)?3:-1;
-  art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet,api.sailFixed515?'sailed':stage)
+  art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet,api.sailFixed515?'sailed':stage,here?api.lit516||0:0)
  }
  const api={set,near,goal,tick,advance,sea,patrol,relaunch:pushOff,resume:pushOff,
   get rejoin(){return riding()&&!afloat},get stage(){return stage},

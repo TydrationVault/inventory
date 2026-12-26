@@ -1,8 +1,8 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=d4719300';
-import {towerShift} from './beach.js?v=14bd4bd3';
-import {buildDock} from './dock.js?v=5e737daa';
+import {flights,risers} from './land.js?v=e83d9f95';
+import {towerShift} from './beach.js?v=e83d9f95';
+import {buildDock} from './dock.js?v=e83d9f95';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -29,6 +29,12 @@ export function upgradeCoast(p,color,norm,idx){
  raise(172243,176816,1.16,1.87,1.55); // ice cream
  raise(176816,180480,1.04,2.00,1.38); // shelter
  raise(180480,185681,1.32,2.08,1.36); // café
+ // Recess the three longitudinal stringers into the depth of the deck
+ // across the ATV lane. These indexed sections stop at the next supports.
+ for(const [i,j] of [[233605,233725],[236197,236317]])for(let n=i;n<j;n++){
+  const y=p[3*n+1];
+  if(y>=1.67&&y<1.922)p[3*n+1]=1.89+(y-1.67)*.11
+ }
  // Whole lifeguard tower, including stair and roof flag, in coast.bin.
  move(295868,300520,...towerShift);
  // Relocate the umbrella and deck chairs, with their companion mesh in life.js.

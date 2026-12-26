@@ -6,7 +6,7 @@ const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Back of the stall meets the inward face of the curved handrail. Leave
 // enough space for each rod and its cast to clear the neighboring lamps.
 export const counter={x:railR*Math.cos(turn/2)-.08-1.66,z:centerZ};
-export const castingAngles=[-.545,-.38,-.215,.215,.38,.545];
+export const castingAngles=[-.545,-.38,-.215,.215,.38,.545,-.995,.995,-1.166,1.166];
 export const lampPositions=lamps.map(i=>polar(railR,i*turn,5.39));
 export const dockSolids=[
  [counter.x-.07,counter.x+1.66,centerZ-1.4,centerZ+1.4,2,5.04],

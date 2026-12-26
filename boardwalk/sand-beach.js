@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign,signInk} from './tackle.js?v=d4719300';
-import {podiums} from './beach.js?v=14bd4bd3';
+import {batch,sign,signInk} from './tackle.js?v=e83d9f95';
+import {podiums} from './beach.js?v=e83d9f95';
 import {sandExample,sculpture} from './sand-model.js?v=18a1fb25';
 
 const gold=0xffb846, dark=0x133b50, cyan=0x25878b, cream=0xffe4a0, wood=0xa35a37;

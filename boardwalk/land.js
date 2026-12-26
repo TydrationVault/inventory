@@ -1,6 +1,6 @@
-import {centerZ,radius,walkRadius} from './dock.js?v=5e737daa';
-import boxes,{roofs} from './solids.js?v=14bd4bd3';
-export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75]];
+import {centerZ,radius,walkRadius} from './dock.js?v=e83d9f95';
+import boxes,{roofs} from './solids.js?v=e83d9f95';
+export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
 // [left, right, top Z, bottom Z]. Top elevation is two metres above sea level.
@@ -13,6 +13,7 @@ export const flights=[
 export function surface(x,z){
  if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>centerZ+walkRadius)return null;
  if(z< -27.33)return null;
+ if(Math.abs(x+30)<.482&&z>=17.59&&z<=21.21)return [2*(z-17.59)/4.5,'wood'];
  if(z<=-9.4)return [0,'street'];
  if(z>=-6&&z<=-1.4)return [2,'wood'];
  for(const [l,r,a,b] of flights){
@@ -41,8 +42,7 @@ export function headroom(x,z){
 // circular capsule for the promenade, furniture, and diagonal booth corners.
 const cells=new Map(),empty=[],radiusBody=.265;
 const cell=(x,z)=>Math.floor(x/4)+64*Math.floor(z/4);
-const patrolHut515=[-36.04,-32.96,2.44,6.76,0,3.64];
-for(const box of [...boxes,patrolHut515,[-30.19,-29.81,6.81,7.19,0,2.05]]){
+for(const box of boxes){
  for(let x=Math.floor((box[0]-.32)/4);x<=Math.floor((box[1]+.32)/4);x++){
   for(let z=Math.floor((box[2]-.32)/4);z<=Math.floor((box[3]+.32)/4);z++){
    const key=x+64*z;
@@ -84,8 +84,8 @@ export function support(x,z){
 // A checkpoint predating the beach move can be inside the new shell.
  // Preserve the former position and heading whenever the spot is still open.
 export function recoverShore150(p){
- if(p&&((Math.abs(p.x+34.5)<1.94&&p.z>2&&p.z<7.2)||(Math.abs(p.x+30)<.59&&Math.abs(p.z-7)<.6))&&!support(p.x,p.z))return {...p,z:1.32};
- if(!p||!Number.isFinite(p.x+p.z)||Math.abs(Math.abs(p.x)-19.5)>5||p.z<-.63||p.z>10||support(p.x,p.z))return p;
+
+ if(!p||!Number.isFinite(p.x+p.z)||Math.abs(Math.abs(p.x)-19.5)>5||p.z<-.63||p.z>16.4||support(p.x,p.z))return p;
  for(let n=1;n<=28;n++)for(let j=0;j<24;j++){
   const a=j*Math.PI/12,x=p.x+.17*n*Math.sin(a),z=p.z+.17*n*Math.cos(a);
   if(valid(x,z)&&surface(x,z)?.[0]<1)return {...p,x,z}
@@ -102,14 +102,15 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  }
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
-const cameraBoxes=[patrolHut515,...boxes,...roofs,[-66,66,-6,-1,.05,1.98],[-4,4,-1,44.5,.05,1.98]];
+const crossing516=[-4,4,-1,44.5,.05,1.98];
+const cameraBoxes=[...boxes,...roofs,[-66,66,-6,-1,.05,1.98],crossing516];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;
   cameraBoxes.push([l,r,Math.min(z,Z),Math.max(z,Z),.01,2-(2*i+1)/risers])
  }
 }
-export function fraction(a,b,pad=.13){
+export function fraction(a,b,pad=.13,under=false){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
  const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;
  let best=1;
@@ -130,6 +131,7 @@ export function fraction(a,b,pad=.13){
   }
  }
  for(const box of cameraBoxes){
+  if(under&&box===crossing516)continue;
   if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
   let lo=0,hi=best;
   for(const [key,k] of axes){
@@ -143,3 +145,10 @@ export function fraction(a,b,pad=.13){
  return best
 }
 const axes=[['x',0],['z',2],['y',4]];
+
+// Position packets can arrive just outside the physical lane due to rounding.
+export function quadFloor(x,z){
+ if(Math.abs(x)<5.21&&z>=22.12&&z<=23.9)return [0,'sand'];
+ const g=support(x,z);
+ return g&&g[1]==='sand'?g:null
+}

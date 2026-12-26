@@ -1,4 +1,4 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=e83d9f95';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
 // Shore wash builds from the sand to the outer rail. Small additional lift
 // at the three booths. No discontinuity at the old z=34 cut-off.
@@ -25,7 +25,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip',...Array.from({length:5},(_,i)=>'mack515-'+i)])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip','bob516','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i)])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
  const gulp=load('slurp150').catch(()=>{});
@@ -180,13 +180,51 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){
-  if(dead)return;dead=true;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
+  if(dead)return;silenceMotor();dead=true;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
   setTimeout(()=>{for(const s of playing)s.stop();master.disconnect();if(!ctx)ac.close().catch(()=>{})},90)
  }
  // Short nonmusical water and line cues on the same effects bus as footsteps.
+ // A single, continuously pitched motor per rider. No timer loop survives a dismount.
+ let motor=null,serial516=0;
+ function silenceMotor(){
+  const prev=motor;
+  if(!prev)return;
+  motor=null;
+  prev.g.gain.setTargetAtTime(0,ac.currentTime,.045);
+  prev.src.stop(ac.currentTime+.27)
+ }
+ function engine516(kind,v){
+  const key=kind==='ski'?'jet516':kind==='atv'?'atv516':null;
+  if(!key||dead||signal.aborted||document.hidden||settings.muted||!settings.master||!settings.effects||ac.state!=='running'){silenceMotor();return}
+  if(motor?.key!==key){
+   silenceMotor();if(!clips[key])return;
+   const src=ac.createBufferSource(),g=gain(feet,0);
+   src.buffer=clips[key];src.loop=true;src.connect(g);
+   src.onended=()=>{playing.delete(src);src.disconnect();g.disconnect()};
+   motor={key,src,g};playing.add(src);
+   src.start()
+  }
+  const speed=Math.max(0,Math.min(1,v||0)),jet=kind==='ski',t=ac.currentTime;
+  motor.src.playbackRate.setTargetAtTime((jet?.72:.82)+speed*(jet?.48:.59),t,.105);
+  motor.g.gain.setTargetAtTime((jet?.165:.215)+speed*(jet?.19:.26),t,.085)
+ }
+ function wheel516(prize=0){
+  if(dead||signal.aborted||settings.muted||document.hidden||ac.state!=='running'||!settings.effects)return;
+  if(prize){
+    if(!clips.prize516)return fairCue('finish');
+    play('prize516',feet,0,clips.prize516.duration,.003,.043,prize===100?1.13:prize===50?1.045:1,.95);return
+  }
+  const tick=clips.peg516 ||= renderImpact(ac,'woodHit');
+  play('peg516',feet,0,Math.min(.095,tick.duration),.001,.041,(serial516++%2?1.7:1.53),.51)
+ }
+
  function cue(kind){
   if(dead||settings.muted||document.hidden||ac.state!=='running')return;
   if(!['cast','bite','reel','catch','miss','land','accent'].includes(kind))return;
+  if(kind==='bite'){
+   if(!clips.bob516)return fairCue('point');
+   return play('bob516',feet,0,clips.bob516.duration,.002,.03,.975+Math.random()*.05,1.24)
+  }
   if(!clips[kind]){
    const splash=!['cast','reel'].includes(kind),reel=kind==='reel';
    const rate=ac.sampleRate,n=Math.floor(rate*(reel?.92:splash?.34:.36));
@@ -250,9 +288,10 @@ export function soundscape(signal,settings,ctx,places=null){
    voiceEnd=play(key,feet,slot,.995,.006,.018,1,1.3)-.035
   })
  }
- return {command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {wheel516,engine516,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+   if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;
-   return sayOnce('mack515-'+i,1.39)
+   return sayOnce('mack515-'+i,2.19)
   },radio147:b=>radio147=!!b,menuMusic}
 }

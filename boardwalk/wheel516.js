@@ -1,0 +1,60 @@
+import * as T from './three.js?v=18a1fb25';
+import {batch,signInk} from './tackle.js?v=e83d9f95';
+function wheelFace516(c){
+ c.width=c.height=768;
+ const g=c.getContext('2d'),tau=2*Math.PI,step=tau/12;
+ g.translate(384,384);
+ function disk(r,fill,x=0,y=0){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+ function gold(a,b){
+  const f=g.createLinearGradient(0,a,0,b);
+  ['#fffcce','#ffba42','#fff19e','#b96122','#ffe694'].forEach((k,i)=>f.addColorStop(i/4,k));return f
+ }
+ disk(382,'#71381e');disk(378,gold(-380,380));disk(367,'#092a44');disk(339,'#ffd570');
+ for(let i=0;i<12;i++){
+  const n=[100,25,50,25,50,25][i%6];
+  g.save();g.rotate(i*step);g.translate(0,0);
+  const f=g.createLinearGradient(0,-332,0,-78);
+  const [a,b]=n===100?['#fff097','#f79726']:n===50?['#fc7466','#b42542']:i%4===1?['#17bdb0','#056470']:['#1c668d','#0d3558'];
+  f.addColorStop(0,a);f.addColorStop(1,b);
+  g.beginPath();g.moveTo(0,0);g.arc(0,0,334,-tau/4-step/2,-tau/4+step/2);g.closePath();
+  g.fillStyle=f;g.fill();g.strokeStyle='#ffe2a1';g.lineWidth=4;g.stroke();
+  g.fillStyle='#ffffff32';g.beginPath();g.moveTo(0,-80);g.lineTo(-37,-193);g.lineTo(37,-193);g.fill();
+  g.textAlign='center';g.textBaseline='middle';g.font='900 68px Arial';
+  g.fillStyle=n===100?'#8e4922':'#05273f';g.fillText(n,0,-251);
+  g.fillStyle=n===100?'#092a44':'#fffcda';g.fillText(n,0,-256);
+  for(let j=0;j<3;j++){if(j!==1&&n!==100)continue;disk(7,n===100?'#78461c':'#ffe092',26*(j-1),-202)}
+  g.rotate(step/2);
+  disk(15,'#68321a',0,-347);disk(13,'#ffbd48',0,-351);disk(8,'#fff9ca',0,-355);
+  for(let j=0;j<3;j++){g.rotate(step/4);disk(6,'#fff6ac',0,-354)}
+  g.restore()
+ }
+ disk(105,'#6a3824');disk(100,gold(-100,100));disk(86,'#0b2943');disk(76,'#116179');disk(71,'#0c3951');
+ g.beginPath();
+ for(let i=0;i<16;i++){const r=i%2?22:i%4?44:64;g.lineTo(r*Math.sin(i*tau/16),-r*Math.cos(i*tau/16))}
+ g.fillStyle=gold(-64,64);g.fill();disk(16,'#9e4623');disk(13,'#fff99c');
+ return c
+}
+
+export function mountWheel516(scene){
+ const root=new T.Group();root.name='Free Prize Wheel';scene.add(root);
+ root.position.set(-3.42,2,39);root.rotation.y=Math.PI/2;
+ const b=batch(),rim=0xffbb40,oak=0x823529,ink=0x082d46;
+ for(const x of [-.74,.74]){
+  b.box(x,1.72,-.18,.15,3.44,.16,oak);
+  for(const y of [.21,.42,2.98,3.42])b.box(x,y,-.18,.195,.094,.21,rim)
+ }
+ b.tube(0,1.78,-.26,0,1.78,.05,1.31,1.31,ink,64);
+ b.tube(0,1.78,-.2,0,1.78,-.13,1.33,1.33,rim,64);
+ b.box(0,3.65,-.04,3.08,.81,.28,oak);b.box(0,3.65,.1,3.12,.84,.09,rim);
+ b.tri([-.16,3.28,.24],[.16,3.28,.24],[0,2.83,.24],rim);
+ b.tri([-.109,3.24,.25],[.109,3.24,.25],[0,2.914,.25],0xe23932);
+ b.mesh(root);
+ const face=new T.Mesh(new T.PlaneGeometry(2.644,2.644),signInk(wheelFace516(document.createElement('canvas')),{alphaTest:.4}));
+ face.position.set(0,1.78,.084);root.add(face);
+ const c=document.createElement('canvas');c.width=1024;c.height=256;
+ const g=c.getContext('2d');g.fillStyle='#0b3450';g.fillRect(0,0,1024,256);g.textAlign='center';
+ g.font='900 111px Georgia';g.fillStyle='#ffdf8c';g.fillText('PRIZE WHEEL',512,125);
+ g.font='bold 68px Arial';g.fillStyle='#affff4';g.fillText('FREE EVERY 3 HOURS',512,218);
+ const top=new T.Mesh(new T.PlaneGeometry(3.04,.762),signInk(c));top.position.set(0,3.65,.152);root.add(top);
+ return face
+}

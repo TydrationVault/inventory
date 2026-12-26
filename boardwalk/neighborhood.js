@@ -1,12 +1,12 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
-import {tiki} from './tiki.js?v=d4719300';
-import {supply} from './supply.js?v=d4719300';
-import {directions,bearing148} from './directions.js?v=d4719300';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=e83d9f95';
+import {tiki} from './tiki.js?v=e83d9f95';
+import {supply} from './supply.js?v=e83d9f95';
+import {directions,bearing148} from './directions.js?v=e83d9f95';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=d4719300';
-import {homeRoom} from './home-room.js?v=d4719300';
-import {companions,lesson,collars,breeds} from './companions.js?v=d4719300';
-import {kiosks} from './layout.js?v=5e737daa';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=e83d9f95';
+import {homeRoom} from './home-room.js?v=e83d9f95';
+import {companions,lesson,collars,breeds} from './companions.js?v=e83d9f95';
+import {kiosks} from './layout.js?v=e83d9f95';
 
 const keys=['','starter','cottage','beach_house'];
 // Free tours stay on the public socket. A stopped sample at the original
@@ -15,7 +15,7 @@ const keys=['','starter','cottage','beach_house'];
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
 const points={tiki:[19.5,7.47],market:supplyArc.at(0,1.45),
- vaultlive:[0,67.57],
+ wheel516:[-1.76,39],vaultlive:[0,67.57],
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[-19.5,7.47],bait:[12.5,60],welcome:[0,-2.3],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
@@ -47,7 +47,7 @@ export function neighborhood(env){
   env.player.pivot.rotation.y=Math.PI-m.yaw;
   refresh()
  }
- function open(key,preview=false,guest=0){
+ function open(key,preview=false,guest=0,occupants=[]){
   skipEntry();
   const tier=keys.indexOf(key);
   if(tier<1||stopped)return false;
@@ -55,8 +55,17 @@ export function neighborhood(env){
   Object.assign(next,{key,preview,tier});
   const before=returnTo||{...m};
   const p=next.spawn;
-  const spawn=[0,.83,-.83,1.7,-1.7,0].map((dx,i)=>({...p,x:p.x+dx,z:p.z-(i===5?.81:0)})).filter(a=>next.valid(a.x,a.z));
-  if(!spawn.length||!changeRoom(next,spawn[guest%spawn.length])){next.dispose();return false}
+  // Search outward on the entry floor only. Keep spawn order stable while
+  // the first position packets arrive and avoid an occupied spot on rejoin.
+  const spawn=[];
+  for(let ring=0;ring<=6;ring++)for(let row=-ring;row<=ring;row++)for(let col=-ring;col<=ring;col++){
+   if(Math.max(Math.abs(row),Math.abs(col))!==ring)continue;
+   const x=p.x+1.17*col,z=p.z+1.17*row,y=next.valid(x,z)?.[0];
+   if(Number.isFinite(y)&&Math.abs(y-p.y)<.25)spawn.push({...p,x,z})
+  }
+  const ordered=spawn.slice(guest).concat(spawn.slice(0,guest));
+  const pos=ordered.find(a=>occupants.every(o=>Math.hypot(a.x-sx[tier]-o.x,a.z-sz-o.z)>1.06))||ordered[0];
+  if(!pos||!changeRoom(next,pos)){next.dispose();return false}
   if(room){block.groups[room.tier].visible=true;room.dispose()}
   room=next;offset={x:sx[tier],y:sy[tier]};returnTo=before;
   if(preview)town.markTour?.({...before,moving:false,y:tourHeight});

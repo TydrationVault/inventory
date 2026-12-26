@@ -4886,6 +4886,20 @@ body > #keysbox {position:fixed;z-index:9500}
 }
 
 
+#bw .wh516-win .bw-card{max-width:440px;background:radial-gradient(ellipse at center,#12505f,#0a2645 52%,#071932)}
+#bw .wh516{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 0 1px}
+#bw .wh516-intro{font-size:15px;font-weight:700;color:#abeee1}
+#bw .wh516-art{flex:none;position:relative;width:min(100%,340px,46vh);width:min(100%,340px,46dvh);margin:11px 0 2px;filter:drop-shadow(0 6px 6px #01193289)}
+#bw .wh516-art canvas{display:block;position:static;width:100%;height:auto;aspect-ratio:1;pointer-events:none}
+#bw .wh516-pin{position:absolute;left:44%;top:-4%;width:12%;height:16%;clip-path:polygon(0 6%,50% 0,100% 6%,50% 100%);background:#ffea90;transform-origin:50% 16%;transition:transform 65ms}
+#bw .wh516-pin:before{content:"";position:absolute;inset:8% 12% 14%;background:linear-gradient(90deg,#fe7456 50%,#cb333d 50%);clip-path:polygon(0 0,100% 0,50% 100%)}
+#bw .wh516-note{font:700 clamp(18px,5.3vw,23px)/1.2 var(--t2-serif);color:#ffdb77}
+#bw .wh516-info{font-size:14px;color:#d0e9ff;min-height:19px;font-variant-numeric:tabular-nums}
+#bw .wh516-btn{width:100%;font-weight:800;background:linear-gradient(#ffec9d,#ffc245);color:#241804;font-size:17px;min-height:50px;margin-top:6px}
+#bw .wh516-btn:disabled{opacity:1;color:#b9f9ee;background:#12364c;border-color:#357081;cursor:default;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){#bw .wh516-wintext{animation:pop516 .4s ease-out}@keyframes pop516{50%{transform:scale(1.1);color:white}}}
+@media(max-height:600px){#bw .wh516-art{width:min(100%,37vh)}#bw .wh516{gap:4px}}
+
 /* One thumb-sized proximity button anchored to the screen, separate from the move stick. */
 @media (pointer:coarse), (max-width:849px) {
  #bw .bw-use{left:50%;right:auto;translate:-50% 0;bottom:max(29%,calc(206px + env(safe-area-inset-bottom)))}
@@ -5017,6 +5031,13 @@ body > #keysbox {position:fixed;z-index:9500}
 #bw button.bw-room:focus-visible{outline:3px solid #84fff0;outline-offset:2px}
 #bw button.bw-room span{font-weight:650;color:#b7f3ea}
 #bw button.bw-room span::after{content:"›";padding-left:5px;color:#ffdc86;font-size:15px;line-height:0}
+@media(pointer:coarse) and (max-width:414px){
+ #bw .bw-top>button.bw-room:has(~ .t14-paw:not([hidden])) span{font-size:0}
+ #bw .bw-top>button.bw-room:has(~ .t14-paw:not([hidden])) span::before{content:attr(data-number);font-size:12px}
+}
+@media(pointer:coarse) and (max-width:349px){
+ #bw .bw-top>button.bw-room span::after{display:none}
+}
 #bw .bws-roster .bw-b{display:flex;justify-content:space-between;gap:12px;padding:10px 13px;text-align:left;line-height:1.3;min-height:48px}
 #bw .bws-roster .bw-b.mine{cursor:default;color:#ffda7c;background:#0c2845}
 #bw .bws-roster bdi{min-width:0;overflow-wrap:anywhere}
@@ -6371,9 +6392,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261850" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261850'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261850" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261850'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261850" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261850'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261951" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261951'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261951" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261951'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261951" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261951'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -6388,9 +6409,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261850" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261850'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261850" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261850'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261850" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261850'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261951" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261951'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261951" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261951'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261951" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261951'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -6848,7 +6869,7 @@ const fmt = n => n.toLocaleString("en-US");
 const slug = n => n.toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const norm = s => (s || "").toLowerCase().replace(/^@/, "").replace(/[^a-z0-9]+/g, "");
 // 5.8.0: what only the Premium Vault holds. PREM_SLOT[name] = the place on the avatar, "" for a normal item. Every list of "what can come out" uses itemPool(), so normal vaults and Trade Ups never promise one of these
-// 5.15.0. Catalogue eligibility and the receipt on an individual pull are independent.
+// 5.15.1. Catalogue eligibility and the receipt on an individual pull are independent.
 const SHARED515 = new Set(["Pinchy Crab Cap", "Crab Shack Baseball Jersey", "Dockhand Drawstrings", "Hot Butter Skaters", "Butter Me Up Bucket", "Jellyfish Bucket Hat", "Jelly Jam Windbreaker", "Ultraviolet Track Pants", "Moon Jelly Runners", "Extra Cheese Chef Hat", "Slice Club Hoodie", "Pizza Party Shorts", "Pepperoni High Tops", "Order Up Overcoat", "Rubber Duck Crown", "Duck Patrol Raincoat", "Puddle Jumpers", "Quack Pack Boots", "Midnight Bat Beanie", "After Hours Biker", "Night Shift Jeans", "Moonlight Cat Eyes", "Shark Bite Snapback", "Great White Lifeguard Tee", "Riptide Board Shorts", "Sea Patrol Fleece", "Coconut Cabana", "Palm Royale Resort Shirt", "Cabana Stripe Chinos", "Lagoon Loafers", "Storm Chaser Headset", "Thunder Run Racing Jacket", "Voltage Joggers", "Speed Trap Shades", "Orbiting Saturn Halo", "Astronaut Bucket", "Maraschino Beret", "Cherry Bomb Varsity", "Soda Pop Skirt", "Bubblegum Platforms", "Sunset Sheriff Stetson", "Desert Sun Denim", "Fly Agaric Bonnet", "Forest Sprite Sweater", "Wild Fern Baggy Jeans", "Gold Doubloon Monocle", "Permafrost High Tops", "Peppermint Lightstation", "Bluefin Beach Cruiser", "Seabreeze Jukebox", "Pistachio Sundae Cart", "Sandpiper Instant Camera", "Mango Skate Deck", "Moonpool Aquarium", "Bubblegum Gumball Stand", "Pelican Postbox", "Pier Patrol Lifering", "Pineapple Cooler", "Cabana Beach Chair", "Hibiscus Ukulele", "Harbor Camp Lantern", "Marina Record Player", "Puffin Planter", "Coral Reef Snorkel Set", "Tangerine Gumdrop Clock", "Lucky Noodle Bowl", "Turtle Tea Service", "Cherry Cola Cooler", "Sand Dollar Pinwheel", "Cove Pocket Telescope", "Saltwater Snow Cone", "Boardwalk Crab Shack", "Afterglow Surfboard", "Jellybean Claw Machine", "Copper Diving Helmet", "Cotton Candy Balloon", "Captain Coral Gramophone", "Ocean Express Engine", "Tropical Vinyl DJ Deck", "Sapphire Pinball Table", "Toffee Ferris Wheel", "Tidepool Bonsai", "Ember Pizza Oven", "Pearl Bubble Submarine", "Sailor Cat Figurine", "Marshmallow Camper", "Storm Chaser Biplane", "Blue Lagoon Waterfall", "Golden Waffle Cafe", "Kite Festival Arch", "Starlight Floor Piano", "Beachside Tiki Torch", "Laguna Discus Fountain", "Reefside Observation Dome"]);
 const PREM_SLOT = {"Pinchy Crab Cap": "hat", "Crab Shack Baseball Jersey": "top", "Dockhand Drawstrings": "bottom", "Hot Butter Skaters": "shoes", "Butter Me Up Bucket": "hat", "Jellyfish Bucket Hat": "hat", "Jelly Jam Windbreaker": "top", "Ultraviolet Track Pants": "bottom", "Moon Jelly Runners": "shoes", "Deep Disco Visor": "glasses", "Extra Cheese Chef Hat": "hat", "Slice Club Hoodie": "top", "Pizza Party Shorts": "bottom", "Pepperoni High Tops": "shoes", "Order Up Overcoat": "top", "Rubber Duck Crown": "hat", "Duck Patrol Raincoat": "top", "Puddle Jumpers": "bottom", "Quack Pack Boots": "shoes", "Floatie Fleece": "top", "Midnight Bat Beanie": "hat", "After Hours Biker": "top", "Night Shift Jeans": "bottom", "Batwing Platforms": "shoes", "Moonlight Cat Eyes": "glasses", "Shark Bite Snapback": "hat", "Great White Lifeguard Tee": "top", "Riptide Board Shorts": "bottom", "Shark Tooth Clogs": "shoes", "Sea Patrol Fleece": "top", "Coconut Cabana": "hat", "Palm Royale Resort Shirt": "top", "Cabana Stripe Chinos": "bottom", "Lagoon Loafers": "shoes", "Pina Colada Fedora": "hat", "Storm Chaser Headset": "hat", "Thunder Run Racing Jacket": "top", "Voltage Joggers": "bottom", "Flashpoint Trainers": "shoes", "Speed Trap Shades": "glasses", "Orbiting Saturn Halo": "hat", "Cosmic Flight Bomber": "top", "Starfield Cargos": "bottom", "Zero Gravity Boots": "shoes", "Astronaut Bucket": "hat", "Maraschino Beret": "hat", "Cherry Bomb Varsity": "top", "Soda Pop Skirt": "bottom", "Bubblegum Platforms": "shoes", "Sugar Heart Shades": "glasses", "Sunset Sheriff Stetson": "hat", "Desert Sun Denim": "top", "Painted Canyon Jeans": "bottom", "High Noon Spurs": "shoes", "Gilded Outlaw Vest": "top", "Fly Agaric Bonnet": "hat", "Forest Sprite Sweater": "top", "Wild Fern Baggy Jeans": "bottom", "Toadstool Stompers": "shoes", "Tiny Frog Friend": "hat", "Ghost Captain Tricorn": "hat", "Blackwater Officer Coat": "top", "Ghost Ship Pinstripes": "bottom", "Davy Jones Dress Boots": "shoes", "Gold Doubloon Monocle": "glasses", "Glacier Horns": "hat", "Iceberg Expedition Coat": "top", "Snowdrift Pants": "bottom", "Permafrost High Tops": "shoes", "Frost Festival Crown": "hat", "Sunwing Diadem": "hat", "Emberwing Jacket": "top", "Cinder Trail Pants": "bottom", "Solar Flare Sneakers": "shoes", "Firebird Flight Suit": "top", "Peppermint Lightstation": "", "Bluefin Beach Cruiser": "", "Seabreeze Jukebox": "", "Pistachio Sundae Cart": "", "Sandpiper Instant Camera": "", "Mango Skate Deck": "", "Moonpool Aquarium": "", "Bubblegum Gumball Stand": "", "Pelican Postbox": "", "Pier Patrol Lifering": "", "Pineapple Cooler": "", "Cabana Beach Chair": "", "Hibiscus Ukulele": "", "Harbor Camp Lantern": "", "Marina Record Player": "", "Puffin Planter": "", "Coral Reef Snorkel Set": "", "Tangerine Gumdrop Clock": "", "Lucky Noodle Bowl": "", "Turtle Tea Service": "", "Cherry Cola Cooler": "", "Sand Dollar Pinwheel": "", "Cove Pocket Telescope": "", "Saltwater Snow Cone": "", "Boardwalk Crab Shack": "", "Afterglow Surfboard": "", "Jellybean Claw Machine": "", "Copper Diving Helmet": "", "Cotton Candy Balloon": "", "Captain Coral Gramophone": "", "Ocean Express Engine": "", "Tropical Vinyl DJ Deck": "", "Sapphire Pinball Table": "", "Toffee Ferris Wheel": "", "Tidepool Bonsai": "", "Ember Pizza Oven": "", "Pearl Bubble Submarine": "", "Sailor Cat Figurine": "", "Marshmallow Camper": "", "Storm Chaser Biplane": "", "Blue Lagoon Waterfall": "", "Golden Waffle Cafe": "", "Kite Festival Arch": "", "Starlight Floor Piano": "", "Beachside Tiki Torch": "", "Laguna Discus Fountain": "", "Reefside Observation Dome": "", "Crescent Moon Harp": "", "Phoenix Incense Burner": "", "Sunken Temple Idol": "", "Cloud Nine Airship": "", "Nebula Star Projector": "", "Tidal Trident Throne": "", "Lantern Festival Pagoda": "", "Solar Ray Manta": "", "Deep Sea Pipe Organ": "", "Clockwork Seahorse": "", "Violet Voltage Guitar": "", "Rocket Pier Launchpad": "", "Frostfire Hourglass": "", "Sunset Reef Dragon": "", "High Tide Roller Coaster": "", "Crown Reef Octopus": "", "Coral Cathedral": "", "Pearlescent Peacock": "", "Eclipse Gate": "", "World Tree of Tides": "", "Aetherfall Sky Palace": "", "Kraken Bell Tower": "", "Celestial Koi Pair": "", "Sovereign Sun Compass": "", "Whale of the Cosmos": "", "Prismatic Lighthouse": "", "Leviathan Pearl Reliquary": "", "Heart of the Boardwalk": "","Neon Arcade Cabinet":"","Hoverboard":"","Crystal Chess Set":"","Samurai Helmet":"","Glowing Koi Pond":"","Midnight Shades":"glasses","Cloud Runners":"shoes","Reef Snapback":"hat","Silver Rope Chain":"neck","Steel Tide Watch":"watch","Varsity Wave Jacket":"top","Sea Glass Bracelet":"bracelet","Frostbite Beanie":"hat","Glowing Dinosaur Egg":"","Cyber Motorcycle":"","Floating Island":"","Meteor Sword":"","Clockwork Falcon":"","Neon Visor":"glasses","Holo High-Tops":"shoes","Amethyst Cuban Chain":"neck","Violet Storm Bomber":"top","Thunder Headphones":"head","Rose Gold Watch":"watch","Sapphire Hoops":"earrings","Koi Dragon Kimono":"top","Volcano Palace":"","Time Machine":"","Golden Steam Train":"","Northern Lights Wheel":"","Jade Temple":"","Golden Captain's Watch":"watch","Golden Anchor Chain":"neck","Gold-Rim Aviators":"glasses","24K Sneakers":"shoes","Admiral's Golden Hat":"hat","Golden Trident Earrings":"earrings","Royal Velvet Coat":"top","Golden Lion Cuff":"bracelet","The Black Hole":"","The World Tree":"","The Infinity Vault":"","The First Star":"","Planet Tydra":"","Crown of the Deep":"hat","Eternal Diamond Watch":"watch","Chain of the Seven Seas":"neck","Black Hole Shades":"glasses","Flame Walkers":"shoes","Phoenix Wings":"back","Cape of Stars":"back","Halo of First Light":"head"}, isPremItem = n => !SHARED515.has(n) && Object.prototype.hasOwnProperty.call(PREM_SLOT, n), itemPool = () => Object.keys(ITEMS).filter(n => !isPremItem(n));
 const boostOf = n => { const m = /^(Rare|Epic|Legendary) (XP Boost|Level Up)$/.exec(n || ""); return m && { tier: m[1].toLowerCase(), kind: m[2] === "XP Boost" ? "xp" : "level" }; };
@@ -13806,7 +13827,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612261850";
+const HERO_PIC_V = "202612261951";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -18064,7 +18085,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612261850";
+const TYD_BUILD = "202612261951";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -32131,7 +32152,7 @@ function payAsk(r, act) {
 
 /* ================= THE BOARDWALK (5.9.0) =================
    The way in, the room, the settings and the way out. The 3D world itself is boardwalk/world.js and everything it needs: loaded only when somebody goes in.
-   Everybody who is signed in may go in (the room server can close the doors: then the banner says "Coming soon"). One lobby of six; when it is full the next player waits. Walking has nothing to do with items, Tydraters or rewards. */
+   Everybody who is signed in may go in (the room server can close the doors: then the banner says "Coming soon"). One lobby of ten; when it is full the next player waits. Walking has nothing to do with items, Tydraters or rewards. */
 // Only the authenticated options response can enable a ticket sale.
 window.vaultPayout146=function(initial,change,all=false){
  const box=document.createElement("div");
@@ -32330,7 +32351,7 @@ const BWK = (function () {
     }
     function sync(){
       if(!active())return;
-      const ids=[...new Set([v.id,...v.people.keys(),...(v.lobby||[]).map(p=>p.id)])].filter(i=>uuid.test(i)).slice(0,6);
+      const ids=[...new Set([v.id,...v.people.keys(),...(v.lobby||[]).map(p=>p.id)])].filter(i=>uuid.test(i)).slice(0,10);
       for(const [id,s] of subs)if(!ids.includes(id))close(id,s);
       for(const id of ids)if(!subs.has(id)){
         const s={ready:false,last:performance.now()};subs.set(id,s);
@@ -32433,7 +32454,7 @@ const BWK = (function () {
       const now=performance.now(),w=v.world,h=w?.town?.room,m=w?.snapshot?.();
       const ids=(v.lobby||[]).map(p=>p.id).sort();
       const nearby=m&&!document.hidden&&(h?h.tier===3:Math.abs(m.x)<32&&m.z<6);
-      const key=nearby&&ids.length>=2&&ids.length<=6&&ids.includes(v.id)&&ids.every(i=>uid.test(i))?ids.join(","):"";
+      const key=nearby&&ids.length>=2&&ids.length<=10&&ids.includes(v.id)&&ids.every(i=>uid.test(i))?ids.join(","):"";
       if(rejoin&&now>=rejoin){clear();rejoin=0}
       if(key!==group){
         clear();rejoin=0;
@@ -32455,14 +32476,18 @@ const BWK = (function () {
     timer=setInterval(()=>{try{tick()}catch{clear()}},240);
     sig.addEventListener("abort",()=>{clearInterval(timer);clear()},{once:true})
   }
-  // 5.15.0. A room look event only invalidates the cached appearance.
+  // 5.15.1. A room look event only invalidates the cached appearance.
   // Read the actual rod level in one small batch for the visible players.
   function rodLooks147(v,w,sig) {
     let timer,dirty=new Set(),revision=new Map(),readAt=new Map();
     const active=id=>!sig.aborted&&v.world===w&&v.people.has(id)&&id!==v.id;
     async function flush(){
       timer=null;
-      const ids=Array.from(dirty).filter(active).slice(0,6);dirty.clear();
+      // The existing RPC accepts at most six IDs. Keep overflow in its own
+      // generation so a stale reply never overwrites a new player's rod.
+      const waiting=Array.from(dirty).filter(active),ids=waiting.slice(0,6);
+      dirty=new Set(waiting.slice(6));
+      if(dirty.size)timer=setTimeout(flush,28);
       if(!ids.length)return;
       const checks=ids.map(id=>revision.get(id));
       try{
@@ -32487,7 +32512,7 @@ const BWK = (function () {
     return {read,leave}
   }
   async function begin(v) {
-    if (S !== v) return; stop(v); v.ac = new AbortController(); v.pct = 0; v.max = 6; const sig = v.ac.signal, ok = () => S === v && !sig.aborted;
+    if (S !== v) return; stop(v); v.ac = new AbortController(); v.pct = 0; v.max = 10; const sig = v.ac.signal, ok = () => S === v && !sig.aborted;
     q(v, ".bw-load").hidden = false; q(v, ".bw-load .t2-bar").hidden = false; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, '[data-a="retry"]').hidden = true; q(v, '.bw-load [data-a="leave"]').textContent = "Cancel"; bar(v, .06);
     let first; const got = new Promise(r => first = r);
     v.lobby = null;v.rodLooks=null;v.look150=null;
@@ -32498,7 +32523,7 @@ const BWK = (function () {
       count(v); fire("place",msg);
     };
     v.net = room(v, {
-      in: m => { v.max = m.max || 6; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); v.rodLooks?.leave(i);fire("go",i); if (v.world) v.world.remove(i); } });
+      in: m => { v.max = m.max || 10; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); v.rodLooks?.leave(i);fire("go",i); if (v.world) v.world.remove(i); } });
         if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); v.look150?.reload(); if (v.inside) fire("in", { again: true, first: m }); } },
       gone: (n, why) => { if(v.inside) fire("lost",{}); if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
       come: p => { come(p); fire("come", p); }, go: id => { v.people.delete(id); v.rodLooks?.leave(id);fire("go", id); if (v.world) { v.world.remove(id); count(v); } },
@@ -32723,7 +32748,7 @@ const BWK = (function () {
     const localHelp='<h3>'+(mouse()?'Keyboard &amp; mouse':'Touch controls')+'</h3><dl class="bw-how">'+
       HOW().map(([a,b])=>'<dt>'+a+'</dt><dd><span>'+b.split('|').map(line=>'<span class="bw-line150">'+line+'</span>').join('')+'</span></dd>').join("")+'</dl>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.15.0</p>',actionGrid];
+      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.15.1</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -33093,6 +33118,11 @@ const BWK = (function () {
  }
  A.on('in',begin);
  A.on('out',()=>{visit=null});
+ window.bwMeetMack516=()=>{
+  const v=visit,k='mack.hello';
+  if(!v||!valid(v)||observed(v,k,1,v.rows[k]))return false;
+  mark(v,k,1);return true
+ };
  window.bwTour152={
   local(id){try{return localStorage.getItem(storage(id,'tour.once'))==='1'}catch{return false}},
   async seen(){
@@ -33788,6 +33818,7 @@ const BWK = (function () {
         if(await window.bwRead149({key:"visit.sand",back:true,valid:here149})&&here149()&&A.free())openSand();
         return
       }
+      if(k.id==="wheel516"){openWheel516();return}
       if(k.id==="prizes"){openPrizes();return}
       if(!k.resume145&&["rings","hoops","cans"].includes(k.id)){
         const here149=()=>atBooth()?.id===k.id&&!booth&&!line;
@@ -33981,6 +34012,129 @@ const BWK = (function () {
       }
       return row
     }
+
+function wheelFace516(c){
+ c.width=c.height=768;
+ const g=c.getContext('2d'),tau=2*Math.PI,step=tau/12;
+ g.translate(384,384);
+ function disk(r,fill,x=0,y=0){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}
+ function gold(a,b){
+  const f=g.createLinearGradient(0,a,0,b);
+  ['#fffcce','#ffba42','#fff19e','#b96122','#ffe694'].forEach((k,i)=>f.addColorStop(i/4,k));return f
+ }
+ disk(382,'#71381e');disk(378,gold(-380,380));disk(367,'#092a44');disk(339,'#ffd570');
+ for(let i=0;i<12;i++){
+  const n=[100,25,50,25,50,25][i%6];
+  g.save();g.rotate(i*step);g.translate(0,0);
+  const f=g.createLinearGradient(0,-332,0,-78);
+  const [a,b]=n===100?['#fff097','#f79726']:n===50?['#fc7466','#b42542']:i%4===1?['#17bdb0','#056470']:['#1c668d','#0d3558'];
+  f.addColorStop(0,a);f.addColorStop(1,b);
+  g.beginPath();g.moveTo(0,0);g.arc(0,0,334,-tau/4-step/2,-tau/4+step/2);g.closePath();
+  g.fillStyle=f;g.fill();g.strokeStyle='#ffe2a1';g.lineWidth=4;g.stroke();
+  g.fillStyle='#ffffff32';g.beginPath();g.moveTo(0,-80);g.lineTo(-37,-193);g.lineTo(37,-193);g.fill();
+  g.textAlign='center';g.textBaseline='middle';g.font='900 68px Arial';
+  g.fillStyle=n===100?'#8e4922':'#05273f';g.fillText(n,0,-251);
+  g.fillStyle=n===100?'#092a44':'#fffcda';g.fillText(n,0,-256);
+  for(let j=0;j<3;j++){if(j!==1&&n!==100)continue;disk(7,n===100?'#78461c':'#ffe092',26*(j-1),-202)}
+  g.rotate(step/2);
+  disk(15,'#68321a',0,-347);disk(13,'#ffbd48',0,-351);disk(8,'#fff9ca',0,-355);
+  for(let j=0;j<3;j++){g.rotate(step/4);disk(6,'#fff6ac',0,-354)}
+  g.restore()
+ }
+ disk(105,'#6a3824');disk(100,gold(-100,100));disk(86,'#0b2943');disk(76,'#116179');disk(71,'#0c3951');
+ g.beginPath();
+ for(let i=0;i<16;i++){const r=i%2?22:i%4?44:64;g.lineTo(r*Math.sin(i*tau/16),-r*Math.cos(i*tau/16))}
+ g.fillStyle=gold(-64,64);g.fill();disk(16,'#9e4623');disk(13,'#fff99c');
+ return c
+}
+    function openWheel516(){
+      const w=A.world(),root=el("div","wh516"),wrap=el("div","wh516-art"),
+        canvas=wheelFace516(el("canvas")),result=el("div","wh516-note","Checking your free spin…"),
+        detail=el("div","wh516-info",""),spin=button("Checking…",action,"bw-b wh516-btn"),
+        intro=el("div","wh516-intro","One free spin every 3 hours");
+      let raf,clock,busy=false,due=0,mode="check",angle=0,won=0,announced=false;
+      const win=A.win({title:"Prize Wheel",node:root,cls:"wh516-win",onClose(){
+        cancelAnimationFrame(raf);clearInterval(clock);booth=null;
+        if(won&&!announced)receipt()
+      }});
+      if(!win)return;
+      booth=win;
+      const valid=()=>booth===win;
+      result.setAttribute("role","status");
+      canvas.setAttribute("aria-label","Twelve equal spaces. Six pay 25 tickets, four pay 50 and two pay 100.");
+      wrap.append(canvas,el("span","wh516-pin"));
+      spin.disabled=true;root.append(intro,wrap,result,detail,spin);
+      const rewards=[100,25,50,25,50,25,100,25,50,25,50,25],step=Math.PI/6;
+      function receipt(){
+        announced=true;
+        if(A.world()===w)bag().receipt("Prize Wheel  ·  +"+won+" tickets")
+      }
+      function turn(a){
+        angle=a;canvas.style.transform="rotate("+a+"rad)";w.wheelAngle516?.(a)
+      }
+      function draw(d){
+        busy=false;
+        if(!valid())return;
+        turn(-d.slot*step);
+        result.textContent=won?"You won "+won+" tickets!":d.remaining?"Last spin  ·  +"+d.last+" tickets":"Win 25, 50 or 100 tickets";
+        detail.textContent="Your balance  ·  "+money(d.tickets)+" tickets";
+        if(won){announced=true;w.wheel516?.(won);result.classList.add("wh516-wintext")}
+        if(d.remaining){
+          mode="wait";tick()
+        }else{
+          mode="spin";spin.textContent="Spin for free";spin.disabled=false;
+          result.classList.remove("wh516-wintext");
+          if(A.free?.()===false&&win.el?.contains(document.activeElement)&&document.activeElement?.matches("[data-x]"))spin.focus({preventScroll:true})
+        }
+      }
+      function animate(d){
+        const start=performance.now(),from=angle,finish=(60-d.slot)*step;
+        const duration=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:4250;
+        let last=Math.floor(from/step+.5);
+        function frame(t){
+          if(!valid())return;
+          const p=duration?Math.max(0,Math.min(1,(t-start)/duration)):1;
+          turn(from+(finish-from)*(1-(1-p)**3));
+          const peg=Math.floor(angle/step+.5);
+          if(peg!==last&&p<1){
+            last=peg;w.wheel516?.(0);
+            wrap.lastChild.style.transform="rotate(-19deg)"
+          }else wrap.lastChild.style.transform="";
+          if(p<1)raf=requestAnimationFrame(frame);else draw(d)
+        }
+        frame(start)
+      }
+      async function action(){
+        if(busy||mode==="wait"||!valid())return;
+        const requested=mode==="spin";busy=true;
+        won=0;announced=false;spin.disabled=true;
+        spin.textContent=requested?"Spinning…":"Checking…";
+        result.textContent=requested?"Here we go!":"Checking your free spin…";
+        detail.textContent="";result.classList.remove("wh516-wintext");
+        let d;
+        try{
+          d=await bag().rpc("bw_wheel516",{p_req:requested?request():null});
+          if(!Number.isFinite(d.remaining)||!Number.isFinite(d.tickets)||d.paid&&rewards[d.slot]!==d.paid)throw Error("Check your balance.")
+        }catch(e){
+          busy=false;if(!valid())return;
+          result.textContent="Couldn’t check the wheel.";
+          detail.textContent="Reconnect to see your latest spin.";
+          mode="check";spin.disabled=false;spin.textContent="Check again";return
+        }
+        due=Date.now()+d.remaining;
+        won=d.paid||0;
+        if(!valid()){if(won)receipt();return}
+        if(won)animate(d);else draw(d)
+      }
+      function tick(){
+        if(mode!=="wait"||!valid()||busy)return;
+        const seconds=Math.ceil((due-Date.now())/1000);
+        if(seconds<=0){mode="check";action();return}
+        spin.textContent="Free in "+[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map((n,i)=>String(n).padStart(2,"0")+"hms"[i]).join(" ")
+      }
+      clock=setInterval(tick,500);action()
+    }
+
 
     function openPrizes(){
       const root=el("div","bw511-prizes"),status=el("p","bw511-status","Checking your tickets…");
@@ -34268,6 +34422,7 @@ const BWK = (function () {
       };
       try {
         c.fight=A.W().reelChallenge({host:A.hud("mid"),use,
+          earned:c.earned516,bonus:c.pace516,
           onPull:n=>A.world()?.pullLine?.(n),
           finish:(landed,reason)=>{
             if (line!==c || c.settled) return;
@@ -34335,6 +34490,7 @@ const BWK = (function () {
         if (line!==c) { discard(r.cast); return; }
         if(r.angler&&tackle){tackle.angler=r.angler;rodLook(r.angler)}
         c.cast=r.cast; c.window=Number(r.window_ms);
+        c.earned516=r.angler?.level??tackle?.angler?.level??1;
         const b=tackle?.items?.find(i=>i.key==="bait-basic");if(b && Number.isFinite(r.bait))b.qty=r.bait;
         if (c.pressed) return reel(c,-1);
         const due=now()+Number(r.bite_ms);
@@ -34343,6 +34499,10 @@ const BWK = (function () {
           if (document.hidden || now()>=due+c.window) return reel(c,99999);
           if(typeof vCheck==="function")vCheck(false);
           c.shown=now();pose("bite");
+          // Ask only when this cast bites. Old servers and slow networks
+          // fall back to earned level without cancelling the player's line.
+          c.pace516=bag().rpc("fish_pace516",{p_cast:c.cast})
+            .then(p=>p?.ok?p.bonus_bps:0,()=>0);
           c.biteTimer=later(c,c.window,()=>reel(c,99999));
         });
       } catch(e) { failed(c,e); }
@@ -35009,7 +35169,7 @@ const BWSocial = (function (A) {
   const win=A.win({title:"Players",node:box,cls:"bws-players",onClose(){visit.roster=null}});
   if(!win)return;
   function draw(){
-   // The room service lists all six seats, including private homes. Never
+   // The room service lists all ten seats, including private homes. Never
    // infer a host's identity or use private room chat to build the roster.
    const list=visit.lobby||people(),active=document.activeElement;
    const keep=active?.dataset?.roster;
@@ -35305,6 +35465,7 @@ const BWSocial = (function (A) {
   rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Win 10, 20 or 30 tickets. Land six and score eight for three stars. Hit all nine for 15 more. The second miss ends your run. Replay after 10 seconds."],
   cans:["Can Knockdown","Find Can Knockdown at the round dock. It’s the easiest way to start earning tickets.","game","Aim low. Knock down 10 cans for three stars. Win 5, 10 or 15 tickets."],
   hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim ahead of the moving hoop. Shoot in gold. Four baskets earn three stars. Win 7, 15 or 22 tickets."],
+  wheel516:["Prize Wheel","On the way out to the round dock, look for the big wheel on your right.","game","Spin for free every 3 hours. All twelve spaces pay 25, 50 or 100 tickets. Your own countdown starts when you spin."],
   vaultlive:["The Vault","Walk straight past the compass toward the gold Vault stage at the center of the far railing.","vault","Use Interact to open a vault, watch the live show or view your collection. Take the stage for up to 10 minutes. Step off or walk away to end early. After 10 minutes, others have 30 seconds to join. Private openings stay available."],
   prizes:["Prize Counter","Walk to the far edge of the round dock.","game","Buy cosmetic prizes in order. For earned capes, open Skill capes and finish the two steps per game or reach fishing level 9. No tickets needed."],
   vault:["My Vault","Find the gold vault inside your home.","vault","Choose a frame or table. Tap an item from your vault, then confirm."],
@@ -35407,7 +35568,7 @@ const BWSocial = (function (A) {
   if(!sea)return;
   // RPC checkpoints select the current objective. Both quest lines stay
   // available in the Guide, but only one expedition can control movement.
-  const catalog={"idle":{"key":"kai.idle","version":2,"title":"Find Kai by the surfboards","text":"Look for the surfer beside the colorful boards on the sand. Walk up and choose Talk to Kai.","label":"Find Kai","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Kai needs his brass compass before he can take the repaired sailboat out to sea.","stage":"idle","quest":1,"heading":"Kai’s compass","location":"surfer","action":"accept","button":"Talk to Kai","short":"Meet Kai","voice":"kai-hello","greeting":"Wassssup mannnn!","delay":0,"pay":0,"npc":"kai","stepNo":0},"accepted":{"key":"kai.accepted","version":2,"title":"Take a board beside Kai","text":"Walk to the colorful rack next to Kai. At the gold marker, choose Take surfboard.","label":"Find the rack","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Kai left the compass on the red boat. Bring it back so he can sail again.","stage":"accepted","quest":1,"heading":"Kai’s compass","location":"rack","action":"take","button":"Take surfboard","short":"Take a board","voice":"kai-board","greeting":"Grab a board by my side!","delay":0,"pay":0,"npc":"kai","stepNo":1},"carry":{"key":"kai.carry","version":2,"title":"Carry the board to the water","text":"Follow the top arrow across the sand to the gold ring at the water’s edge. Stand inside and choose Launch board.","label":"Find the launch","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Keep the board with you. The red boat is next.","stage":"carry","quest":1,"heading":"Kai’s compass","location":"launch","action":"launch","button":"Launch board","short":"Carry your board","voice":"kai-launch","greeting":"Hit the gold ring by the water!","delay":1500,"pay":0,"npc":"kai","stepNo":2},"paddle":{"key":"kai.paddle","version":2,"title":"Find the brass compass","text":"Paddle toward the red boat. Stop at the floating compass inside the gold ring and choose Grab compass.","label":"Paddle out","kicker":"Kai · Quest 1 · Kai’s compass","detail":"The compass goes into your bag. You’ll swim back without the board.","stage":"paddle","quest":1,"heading":"Kai’s compass","location":"boat","action":"grab","button":"Grab compass","short":"Paddle to the boat","voice":"kai-resume","greeting":"Hey, you’re back! Grab your board at the water and head for the red boat.","delay":3000,"pay":0,"npc":"kai","stepNo":3},"swim":{"key":"kai.swim","version":2,"title":"Swim back to the beach","text":"Follow the arrow back to the gold ring on the sand. Swim all the way onto the beach.","label":"Swim to shore","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Your compass is safe in your bag. If you stop at the waterline, choose Step ashore.","stage":"swim","quest":1,"heading":"Kai’s compass","location":"shore","action":"land","button":"Step ashore","short":"Swim ashore","voice":"kai-resume","greeting":"You’ve got my compass! Check in at the gold ring on the beach first.","delay":3000,"pay":0,"npc":"kai","stepNo":4},"return":{"key":"kai.return","version":2,"title":"Give the compass to Kai","text":"Follow the arrow to the surfboard rack. Talk to Kai and choose Give compass.","label":"Find Kai","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Bring Kai his compass. He still needs help patching the sail.","stage":"return","quest":1,"heading":"Kai’s compass","location":"surfer","action":"give","button":"Give compass","short":"Return to Kai","voice":"kai-return","greeting":"Hey, you’re back! You found my compass!","delay":1500,"pay":100,"npc":"kai","stepNo":5},"done":{"key":"kai.done","version":2,"title":"Repair the beached boat","text":"We’ve got our compass, but the last squall tore a hole in my sail. Take this patch to the sailboat on the sand and press it over the tear.","label":"Take the patch","kicker":"Kai · Quest 2 · Patch the Sail","detail":"Return to Kai for 150 tickets once the sail is fixed.","stage":"done","quest":2,"heading":"Patch the Sail","location":"surfer","action":"accept_sail","button":"Talk to Kai","short":"Quest 2 · Patch the Sail","voice":"kai-done","greeting":"You found my bearings! Think you can patch a sail?","delay":0,"pay":0,"npc":"kai","stepNo":6},"mend":{"key":"kai.mend","version":2,"title":"Find the sailboat on the beach","text":"Follow the arrow to the sailboat on the sand. Stand by its mast and choose Patch sail.","label":"Find the sailboat","kicker":"Kai · Quest 2 · Patch the Sail","detail":"Stay on the beach. The big red boat offshore was for the compass.","stage":"mend","quest":2,"heading":"Patch the Sail","location":"sailboat","action":"patch_sail","button":"Patch sail","short":"Patch the sail","voice":"kai-mend","greeting":"The little sailboat is right on the sand.","delay":650,"pay":0,"npc":"kai","stepNo":7},"mended":{"key":"kai.mended","version":2,"title":"Tell Kai the sail is ready","text":"Walk back to Kai by the surfboards. Choose Tell Kai to finish the repair and collect your tickets.","label":"Find Kai","kicker":"Kai · Quest 2 · Patch the Sail","detail":"You’ve earned 150 tickets for the repair.","stage":"mended","quest":2,"heading":"Patch the Sail","location":"surfer","action":"finish_sail","button":"Tell Kai","short":"Return to Kai","voice":"kai-mended","greeting":"That patch looks solid!","delay":650,"pay":150,"npc":"kai","stepNo":8},"sailed":{"key":"kai.sailed","version":2,"title":"Ready to sail","text":"Kai has his compass and the sail is whole again. You’ve finished both of his quests.","label":"Back to the beach","kicker":"Kai · Quest 2 · Patch the Sail","detail":"Look for Mack at the lifeguard stand for beach patrol.","stage":"sailed","quest":2,"heading":"Patch the Sail","location":"surfer","action":null,"button":"Talk to Kai","short":"Both quests complete","voice":"kai-sailed","greeting":"Compass set, sail patched. Let’s catch a breeze!","delay":0,"pay":0,"npc":"kai","stepNo":9},"lights":{"key":"mack.lights","version":2,"title":"Light the channel","text":"The storm knocked out three rescue lights. Borrow a board from the rack beside Kai, launch at the gold ring and switch on buoys 1, 2 and 3 in order.","label":"Start patrol","kicker":"Mack · Quest 1 · Light the Way","detail":"Each light turns green. Paddle ashore and report to Mack for 200 tickets.","stage":"lights","quest":1,"heading":"Light the Way","location":"mack","action":"accept_lights","button":"Talk to Mack","short":"Quest 1 · Light the Way","voice":"mack-lights","greeting":"Hey, I’m Mack. Can you get those buoys shining again?","delay":0,"pay":0,"npc":"mack","stepNo":0},"rescue":{"key":"mack.rescue","version":2,"title":"First, take another board","text":"Walk to the colorful rack right next to Kai. Under the gold marker, choose Take surfboard.","label":"Find the rack","kicker":"Mack · Quest 1 · Light the Way","detail":"Follow the top arrow to the rack on the other side of the pier.","stage":"rescue","quest":1,"heading":"Light the Way","location":"rack","action":"take_lights","button":"Take surfboard","short":"Take a board","voice":"mack-rescue","greeting":"Borrow a board from Kai’s rack.","delay":0,"pay":0,"npc":"mack","stepNo":1},"rescue_carry":{"key":"mack.rescue_carry","version":2,"title":"Launch from the beach","text":"Carry the board across the sand. Follow the top arrow to the gold ring at the water’s edge and choose Launch board.","label":"Find the launch","kicker":"Mack · Quest 1 · Light the Way","detail":"Your board will turn toward buoy 1 as you set off.","stage":"rescue_carry","quest":1,"heading":"Light the Way","location":"launch","action":"launch_lights","button":"Launch board","short":"Carry your board","voice":"mack-rescue_carry","greeting":"Launch at the gold ring. Look for number 1 out on the water.","delay":1500,"pay":0,"npc":"mack","stepNo":2},"lamp1":{"key":"mack.lamp1","version":2,"title":"Light buoy 1","text":"Paddle to the marker above the floating number 1. Stop inside the gold ring and choose Light buoy 1.","label":"Find buoy 1","kicker":"Mack · Quest 1 · Light the Way","detail":"The light turns green and the gold marker moves to buoy 2.","stage":"lamp1","quest":1,"heading":"Light the Way","location":"lamp1","action":"light1","button":"Light buoy 1","short":"Light buoy 1 of 3","voice":"mack-lamp1","greeting":"Hey, you’re back! Paddle to buoy 1. Its light is still out.","delay":1100,"pay":0,"npc":"mack","stepNo":3},"lamp2":{"key":"mack.lamp2","version":2,"title":"One lit. Find buoy 2","text":"Paddle across the channel toward the gold marker above number 2. Move close and choose Light buoy 2.","label":"Find buoy 2","kicker":"Mack · Quest 1 · Light the Way","detail":"The green check behind you marks buoy 1. Follow the top arrow if you lose sight of buoy 2.","stage":"lamp2","quest":1,"heading":"Light the Way","location":"lamp2","action":"light2","button":"Light buoy 2","short":"Light buoy 2 of 3","voice":"mack-lamp2","greeting":"One light’s on! Relaunch at the beach and head for buoy 2.","delay":2400,"pay":0,"npc":"mack","stepNo":4},"lamp3":{"key":"mack.lamp3","version":2,"title":"Two lit. Find buoy 3","text":"Head farther out toward the gold marker above number 3. Stop beside the last buoy and choose Light buoy 3.","label":"Find buoy 3","kicker":"Mack · Quest 1 · Light the Way","detail":"Wait for the green check before heading back to the beach.","stage":"lamp3","quest":1,"heading":"Light the Way","location":"lamp3","action":"light3","button":"Light buoy 3","short":"Light buoy 3 of 3","voice":"mack-lamp3","greeting":"Two green lights! Head out to buoy 3 to finish the route.","delay":2050,"pay":0,"npc":"mack","stepNo":5},"sail_home":{"key":"mack.sail_home","version":2,"title":"All three lit. Paddle home","text":"Follow the top arrow to the gold landing ring on the beach. Paddle all the way onto the sand.","label":"Head to shore","kicker":"Mack · Quest 1 · Light the Way","detail":"Choose Step ashore at the waterline. Mack is waiting by the lifeguard stand.","stage":"sail_home","quest":1,"heading":"Light the Way","location":"shore","action":"beach","button":"Step ashore","short":"Paddle ashore","voice":"mack-sail_home","greeting":"You lit the whole channel! Check in at the gold ring on the beach.","delay":3300,"pay":0,"npc":"mack","stepNo":6},"report":{"key":"mack.report","version":2,"title":"Report back to Mack","text":"Follow the arrow to Mack at the lifeguard stand and choose Report to Mack.","label":"Find Mack","kicker":"Mack · Quest 1 · Light the Way","detail":"Collect 200 tickets for bringing the rescue lights back online.","stage":"report","quest":1,"heading":"Light the Way","location":"mack","action":"finish_lights","button":"Report to Mack","short":"Report to Mack","voice":"mack-report","greeting":"Hey, you’re back! All three lights are green!","delay":1500,"pay":200,"npc":"mack","stepNo":7},"rescued":{"key":"mack.rescued","version":2,"title":"Pick up a rescue kit","text":"Kai has my spare rescue kit. Take the ATV beside the lifeguard stand, drive over to Kai and bring it back to me.","label":"Start the supply run","kicker":"Mack · Quest 2 · The Missing Kit","detail":"Park beside Mack and hand over the kit for 250 tickets.","stage":"rescued","quest":2,"heading":"The Missing Kit","location":"mack","action":"accept_atv","button":"Talk to Mack","short":"Quest 2 · The Missing Kit","voice":"mack-rescued","greeting":"The lights are back! Ready for a drive?","delay":0,"pay":0,"npc":"mack","stepNo":8},"atv":{"key":"mack.atv","version":2,"title":"Ride the ATV","text":"Walk over to the ATV by the lifeguard stand and choose Ride ATV.","label":"Find the ATV","kicker":"Mack · Quest 2 · The Missing Kit","detail":"Use your usual movement controls to drive.","stage":"atv","quest":2,"heading":"The Missing Kit","location":"atv","action":"take_atv","button":"Ride ATV","short":"Get on the ATV","voice":"mack-atv","greeting":"You’ll spot the ATV beside my stand.","delay":0,"pay":0,"npc":"mack","stepNo":9},"kit":{"key":"mack.kit","version":2,"title":"Pick up the kit from Kai","text":"Follow the arrow to the other side of the pier on the ATV. Pull up by Kai at the surfboard rack and choose Take rescue kit.","label":"Drive to Kai","kicker":"Mack · Quest 2 · The Missing Kit","detail":"Follow the arrow up the ramp, across the promenade and down the stairs.","stage":"kit","quest":2,"heading":"The Missing Kit","location":"surfer","action":"grab_kit","button":"Take rescue kit","short":"Drive to Kai","voice":"mack-kit","greeting":"Kai’s got our kit by the surfboards.","delay":2300,"pay":0,"npc":"mack","stepNo":10},"drive":{"key":"mack.drive","version":2,"title":"Bring the kit back","text":"Follow the arrow up the stairs, across the promenade and down the ramp. Stop near Mack and choose Deliver kit to hand it over.","label":"Drive to Mack","kicker":"Mack · Quest 2 · The Missing Kit","detail":"This finishes the supply run and earns 250 tickets.","stage":"drive","quest":2,"heading":"The Missing Kit","location":"mack","action":"finish_atv","button":"Deliver kit","short":"Drive back to Mack","voice":"mack-drive","greeting":"Pull up here with the kit!","delay":2300,"pay":250,"npc":"mack","stepNo":11},"patrol":{"key":"mack.patrol","version":2,"title":"Rescue a swimmer","text":"A swimmer is stranded offshore. Take the jet ski at the water’s edge, pick up the swimmer and bring them back to shore.","label":"Start the rescue","kicker":"Mack · Quest 3 · Rescue Run","detail":"Return to Mack after landing to collect 300 tickets.","stage":"patrol","quest":3,"heading":"Rescue Run","location":"mack","action":"accept_ski","button":"Talk to Mack","short":"Quest 3 · Rescue Run","voice":"mack-patrol","greeting":"Someone needs help past the breakers!","delay":0,"pay":0,"npc":"mack","stepNo":12},"ski":{"key":"mack.ski","version":2,"title":"Board the jet ski","text":"Walk to the water below Mack’s stand. Stand beside the jet ski and choose Ride jet ski.","label":"Head to the jet ski","kicker":"Mack · Quest 3 · Rescue Run","detail":"Follow the arrow out to sea once you’re aboard.","stage":"ski","quest":3,"heading":"Rescue Run","location":"ski","action":"take_ski","button":"Ride jet ski","short":"Board the jet ski","voice":"mack-ski","greeting":"The jet ski is down at the water.","delay":1100,"pay":0,"npc":"mack","stepNo":13},"swimmer":{"key":"mack.swimmer","version":2,"title":"Reach the swimmer","text":"Steer toward the marker offshore. Slow down beside the swimmer and choose Rescue swimmer.","label":"Find the swimmer","kicker":"Mack · Quest 3 · Rescue Run","detail":"Stay close until your passenger is aboard.","stage":"swimmer","quest":3,"heading":"Rescue Run","location":"swimmer","action":"rescue_swimmer","button":"Rescue swimmer","short":"Reach the swimmer","voice":"mack-swimmer","greeting":"Look for the swimmer offshore!","delay":750,"pay":0,"npc":"mack","stepNo":14},"dock":{"key":"mack.dock","version":2,"title":"Bring your passenger ashore","text":"Steer the jet ski back to the beach marker. At the launch point, choose Return to shore.","label":"Steer to shore","kicker":"Mack · Quest 3 · Rescue Run","detail":"Check in with Mack after the swimmer lands safely.","stage":"dock","quest":3,"heading":"Rescue Run","location":"dock","action":"return_ski","button":"Return to shore","short":"Bring the swimmer ashore","voice":"mack-dock","greeting":"Bring them back to the launch point!","delay":750,"pay":0,"npc":"mack","stepNo":15},"saved":{"key":"mack.saved","version":2,"title":"Report the rescue","text":"Walk up the beach to Mack and choose Report rescue to collect your tickets.","label":"Find Mack","kicker":"Mack · Quest 3 · Rescue Run","detail":"The rescue is worth 300 tickets.","stage":"saved","quest":3,"heading":"Rescue Run","location":"mack","action":"finish_ski","button":"Report rescue","short":"Report the rescue","voice":"mack-saved","greeting":"That’s one safe swimmer. Great work!","delay":1100,"pay":300,"npc":"mack","stepNo":16},"hero":{"key":"mack.hero","version":2,"title":"Beach patrol complete","text":"You lit the channel, delivered the kit and brought a swimmer home safely.","label":"Back to the beach","kicker":"Mack · Quest 3 · Rescue Run","detail":"You’ve completed all three of Mack’s quests.","stage":"hero","quest":3,"heading":"Rescue Run","location":"mack","action":null,"button":"Talk to Mack","short":"All rescues complete","voice":"mack-hero","greeting":"Welcome back, beach hero!","delay":0,"pay":0,"npc":"mack","stepNo":17}};
+  const catalog={"idle":{"key":"kai.idle","version":2,"title":"Find Kai by the surfboards","text":"Look for the surfer beside the colorful boards on the sand. Walk up and choose Talk to Kai.","label":"Find Kai","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Kai needs his brass compass before he can take the repaired sailboat out to sea.","stage":"idle","quest":1,"heading":"Kai’s compass","location":"surfer","action":"accept","button":"Talk to Kai","short":"Meet Kai","voice":"kai-hello","greeting":"Wassssup mannnn!","delay":0,"pay":0,"npc":"kai","stepNo":0},"accepted":{"key":"kai.accepted","version":2,"title":"Take a board beside Kai","text":"Walk to the colorful rack next to Kai. At the gold marker, choose Take surfboard.","label":"Find the rack","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Kai left the compass on the red boat. Bring it back so he can sail again.","stage":"accepted","quest":1,"heading":"Kai’s compass","location":"rack","action":"take","button":"Take surfboard","short":"Take a board","voice":"kai-board","greeting":"Grab a board by my side!","delay":0,"pay":0,"npc":"kai","stepNo":1},"carry":{"key":"kai.carry","version":2,"title":"Carry the board to the water","text":"Follow the top arrow across the sand to the gold ring at the water’s edge. Stand inside and choose Launch board.","label":"Find the launch","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Keep the board with you. The red boat is next.","stage":"carry","quest":1,"heading":"Kai’s compass","location":"launch","action":"launch","button":"Launch board","short":"Carry your board","voice":"kai-launch","greeting":"Hit the gold ring by the water!","delay":1500,"pay":0,"npc":"kai","stepNo":2},"paddle":{"key":"kai.paddle","version":2,"title":"Find the brass compass","text":"Paddle toward the red boat. Stop at the floating compass inside the gold ring and choose Grab compass.","label":"Paddle out","kicker":"Kai · Quest 1 · Kai’s compass","detail":"The compass goes into your bag. You’ll swim back without the board.","stage":"paddle","quest":1,"heading":"Kai’s compass","location":"boat","action":"grab","button":"Grab compass","short":"Paddle to the boat","voice":"kai-resume","greeting":"Hey, you’re back! Grab your board at the water and head for the red boat.","delay":3000,"pay":0,"npc":"kai","stepNo":3},"swim":{"key":"kai.swim","version":2,"title":"Swim back to the beach","text":"Follow the arrow back to the gold ring on the sand. Swim all the way onto the beach.","label":"Swim to shore","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Your compass is safe in your bag. If you stop at the waterline, choose Step ashore.","stage":"swim","quest":1,"heading":"Kai’s compass","location":"shore","action":"land","button":"Step ashore","short":"Swim ashore","voice":"kai-resume","greeting":"You’ve got my compass! Check in at the gold ring on the beach first.","delay":3000,"pay":0,"npc":"kai","stepNo":4},"return":{"key":"kai.return","version":2,"title":"Give the compass to Kai","text":"Follow the arrow to the surfboard rack. Talk to Kai and choose Give compass.","label":"Find Kai","kicker":"Kai · Quest 1 · Kai’s compass","detail":"Bring Kai his compass. He still needs help patching the sail.","stage":"return","quest":1,"heading":"Kai’s compass","location":"surfer","action":"give","button":"Give compass","short":"Return to Kai","voice":"kai-return","greeting":"Hey, you’re back! You found my compass!","delay":1500,"pay":100,"npc":"kai","stepNo":5},"done":{"key":"kai.done","version":2,"title":"Repair the beached boat","text":"We’ve got our compass, but the last squall tore a hole in my sail. Take this patch to the sailboat on the sand and press it over the tear.","label":"Take the patch","kicker":"Kai · Quest 2 · Patch the Sail","detail":"Return to Kai for 150 tickets once the sail is fixed.","stage":"done","quest":2,"heading":"Patch the Sail","location":"surfer","action":"accept_sail","button":"Talk to Kai","short":"Quest 2 · Patch the Sail","voice":"kai-done","greeting":"You found my bearings! Think you can patch a sail?","delay":0,"pay":0,"npc":"kai","stepNo":6},"mend":{"key":"kai.mend","version":2,"title":"Find the sailboat on the beach","text":"Follow the arrow to the sailboat on the sand. Stand by its mast and choose Patch sail.","label":"Find the sailboat","kicker":"Kai · Quest 2 · Patch the Sail","detail":"Stay on the beach. The big red boat offshore was for the compass.","stage":"mend","quest":2,"heading":"Patch the Sail","location":"sailboat","action":"patch_sail","button":"Patch sail","short":"Patch the sail","voice":"kai-mend","greeting":"The little sailboat is right on the sand.","delay":650,"pay":0,"npc":"kai","stepNo":7},"mended":{"key":"kai.mended","version":2,"title":"Tell Kai the sail is ready","text":"Walk back to Kai by the surfboards. Choose Tell Kai to finish the repair and collect your tickets.","label":"Find Kai","kicker":"Kai · Quest 2 · Patch the Sail","detail":"You’ve earned 150 tickets for the repair.","stage":"mended","quest":2,"heading":"Patch the Sail","location":"surfer","action":"finish_sail","button":"Tell Kai","short":"Return to Kai","voice":"kai-mended","greeting":"That patch looks solid!","delay":650,"pay":150,"npc":"kai","stepNo":8},"sailed":{"key":"kai.sailed","version":2,"title":"Ready to sail","text":"Kai has his compass and the sail is whole again. You’ve finished both of his quests.","label":"Back to the beach","kicker":"Kai · Quest 2 · Patch the Sail","detail":"Look for Mack at the lifeguard stand for beach patrol.","stage":"sailed","quest":2,"heading":"Patch the Sail","location":"surfer","action":null,"button":"Talk to Kai","short":"Both quests complete","voice":"kai-sailed","greeting":"Compass set, sail patched. Let’s catch a breeze!","delay":0,"pay":0,"npc":"kai","stepNo":9},"lights":{"key":"mack.lights","version":3,"title":"Meet Mack at the tower","text":"Walk past the sand sculptures to the steps of the beach lifeguard tower. Talk to Mack.","label":"Start patrol","kicker":"Mack · Quest 1 · Light the Way","detail":"Light three buoys in order. A green check stays over each buoy you finish.","stage":"lights","quest":1,"heading":"Light the Way","location":"mack","action":"accept_lights","button":"Talk to Mack","short":"Quest 1 · Light the Way","voice":"mack-lights","greeting":"Hey, I’m Mack. Can you get those buoys shining again?","delay":0,"pay":0,"npc":"mack","stepNo":0},"rescue":{"key":"mack.rescue","version":2,"title":"First, take another board","text":"Walk to the colorful rack right next to Kai. Under the gold marker, choose Take surfboard.","label":"Find the rack","kicker":"Mack · Quest 1 · Light the Way","detail":"Follow the top arrow to the rack on the other side of the pier.","stage":"rescue","quest":1,"heading":"Light the Way","location":"rack","action":"take_lights","button":"Take surfboard","short":"Take a board","voice":"mack-rescue","greeting":"Borrow a board from Kai’s rack.","delay":0,"pay":0,"npc":"mack","stepNo":1},"rescue_carry":{"key":"mack.rescue_carry","version":2,"title":"Launch from the beach","text":"Carry the board across the sand. Follow the top arrow to the gold ring at the water’s edge and choose Launch board.","label":"Find the launch","kicker":"Mack · Quest 1 · Light the Way","detail":"Your board will turn toward buoy 1 as you set off.","stage":"rescue_carry","quest":1,"heading":"Light the Way","location":"launch","action":"launch_lights","button":"Launch board","short":"Carry your board","voice":"mack-rescue_carry","greeting":"Launch at the gold ring. Look for number 1 out on the water.","delay":1500,"pay":0,"npc":"mack","stepNo":2},"lamp1":{"key":"mack.lamp1","version":2,"title":"Light buoy 1","text":"Paddle to the marker above the floating number 1. Stop inside the gold ring and choose Light buoy 1.","label":"Find buoy 1","kicker":"Mack · Quest 1 · Light the Way","detail":"The light turns green and the gold marker moves to buoy 2.","stage":"lamp1","quest":1,"heading":"Light the Way","location":"lamp1","action":"light1","button":"Light buoy 1","short":"Light buoy 1 of 3","voice":"mack-lamp1","greeting":"Hey, you’re back! Paddle to buoy 1. Its light is still out.","delay":1100,"pay":0,"npc":"mack","stepNo":3},"lamp2":{"key":"mack.lamp2","version":2,"title":"One lit. Find buoy 2","text":"Paddle across the channel toward the gold marker above number 2. Move close and choose Light buoy 2.","label":"Find buoy 2","kicker":"Mack · Quest 1 · Light the Way","detail":"The green check behind you marks buoy 1. Follow the top arrow if you lose sight of buoy 2.","stage":"lamp2","quest":1,"heading":"Light the Way","location":"lamp2","action":"light2","button":"Light buoy 2","short":"Light buoy 2 of 3","voice":"mack-lamp2","greeting":"One light’s on! Relaunch at the beach and head for buoy 2.","delay":2400,"pay":0,"npc":"mack","stepNo":4},"lamp3":{"key":"mack.lamp3","version":2,"title":"Two lit. Find buoy 3","text":"Head farther out toward the gold marker above number 3. Stop beside the last buoy and choose Light buoy 3.","label":"Find buoy 3","kicker":"Mack · Quest 1 · Light the Way","detail":"Wait for the green check before heading back to the beach.","stage":"lamp3","quest":1,"heading":"Light the Way","location":"lamp3","action":"light3","button":"Light buoy 3","short":"Light buoy 3 of 3","voice":"mack-lamp3","greeting":"Two green lights! Head out to buoy 3 to finish the route.","delay":2050,"pay":0,"npc":"mack","stepNo":5},"sail_home":{"key":"mack.sail_home","version":2,"title":"All three lit. Paddle home","text":"Follow the top arrow to the gold landing ring on the beach. Paddle all the way onto the sand.","label":"Head to shore","kicker":"Mack · Quest 1 · Light the Way","detail":"Choose Step ashore at the waterline. Mack is waiting by the lifeguard stand.","stage":"sail_home","quest":1,"heading":"Light the Way","location":"shore","action":"beach","button":"Step ashore","short":"Paddle ashore","voice":"mack-sail_home","greeting":"You lit the whole channel! Check in at the gold ring on the beach.","delay":3300,"pay":0,"npc":"mack","stepNo":6},"report":{"key":"mack.report","version":3,"title":"Report to Mack","text":"Head to the tower steps and tell Mack the channel is safe.","label":"Find Mack","kicker":"Mack · Quest 1 · Light the Way","detail":"All three lights are green.","stage":"report","quest":1,"heading":"Light the Way","location":"mack","action":"finish_lights","button":"Report to Mack","short":"Report to Mack","voice":"mack-report","greeting":"Hey, you’re back! All three lights are green!","delay":1500,"pay":200,"npc":"mack","stepNo":7},"rescued":{"key":"mack.rescued","version":3,"title":"The missing rescue kit","text":"Kai has the rescue kit on the other side of the pier. Take Mack’s ATV to pick it up.","label":"Start the supply run","kicker":"Mack · Quest 2 · The Missing Kit","detail":"Ride between the checkered flags under the pier, then bring the kit back.","stage":"rescued","quest":2,"heading":"The Missing Kit","location":"mack","action":"accept_atv","button":"Talk to Mack","short":"Quest 2 · The Missing Kit","voice":"mack-rescued","greeting":"The lights are back! Ready for a drive?","delay":0,"pay":0,"npc":"mack","stepNo":8},"atv":{"key":"mack.atv","version":3,"title":"Get on the ATV","text":"Walk to the quad beside the tower and choose Ride ATV.","label":"Find the ATV","kicker":"Mack · Quest 2 · The Missing Kit","detail":"Steer toward the checkered flags on the sand.","stage":"atv","quest":2,"heading":"The Missing Kit","location":"atv","action":"take_atv","button":"Ride ATV","short":"Get on the ATV","voice":"mack-atv","greeting":"You’ll spot the ATV beside my stand.","delay":0,"pay":0,"npc":"mack","stepNo":9},"kit":{"key":"mack.kit","version":3,"title":"Ride under the pier","text":"Follow the white tracks through the flags beneath the pier. Stop beside Kai at the surfboards.","label":"Drive to Kai","kicker":"Mack · Quest 2 · The Missing Kit","detail":"Choose Take rescue kit. Leave the boardwalk stairs for pedestrians.","stage":"kit","quest":2,"heading":"The Missing Kit","location":"surfer","action":"grab_kit","button":"Take rescue kit","short":"Drive to Kai","voice":"mack-kit","greeting":"Kai’s got our kit by the surfboards.","delay":2300,"pay":0,"npc":"mack","stepNo":10},"drive":{"key":"mack.drive","version":3,"title":"Deliver the rescue kit","text":"Follow the flags back under the pier. Stop at the foot of Mack’s tower.","label":"Drive to Mack","kicker":"Mack · Quest 2 · The Missing Kit","detail":"Choose Deliver kit to finish the job.","stage":"drive","quest":2,"heading":"The Missing Kit","location":"mack","action":"finish_atv","button":"Deliver kit","short":"Drive back to Mack","voice":"mack-drive","greeting":"Pull up here with the kit!","delay":2300,"pay":250,"npc":"mack","stepNo":11},"patrol":{"key":"mack.patrol","version":3,"title":"Swimmer in trouble","text":"Someone’s stranded in open water behind the round dock. Mack needs you on the jet ski.","label":"Start the rescue","kicker":"Mack · Quest 3 · Rescue Run","detail":"Follow the rescue buoys out and back. Get the swimmer to shore and report to Mack.","stage":"patrol","quest":3,"heading":"Rescue Run","location":"mack","action":"accept_ski","button":"Talk to Mack","short":"Quest 3 · Rescue Run","voice":"mack-patrol","greeting":"Someone needs help past the breakers!","delay":0,"pay":0,"npc":"mack","stepNo":12},"ski":{"key":"mack.ski","version":3,"title":"Launch the jet ski","text":"Head past the lifeguard tower to the water’s edge. Get on the jet ski.","label":"Head to the jet ski","kicker":"Mack · Quest 3 · Rescue Run","detail":"Look out for the line of rescue buoys.","stage":"ski","quest":3,"heading":"Rescue Run","location":"ski","action":"take_ski","button":"Ride jet ski","short":"Board the jet ski","voice":"mack-ski","greeting":"The jet ski is down at the water.","delay":1100,"pay":0,"npc":"mack","stepNo":13},"swimmer":{"key":"mack.swimmer","version":3,"title":"Find the waving swimmer","text":"Follow the buoys around the outside of the round dock. Look for a waving swimmer in the water behind it.","label":"Find the swimmer","kicker":"Mack · Quest 3 · Rescue Run","detail":"Slow down alongside them and choose Rescue swimmer.","stage":"swimmer","quest":3,"heading":"Rescue Run","location":"swimmer","action":"rescue_swimmer","button":"Rescue swimmer","short":"Reach the swimmer","voice":"mack-swimmer","greeting":"Look for the swimmer offshore!","delay":750,"pay":0,"npc":"mack","stepNo":14},"dock":{"key":"mack.dock","version":3,"title":"Bring the swimmer home","text":"Follow the buoys back around the dock to the launch below the lifeguard tower.","label":"Steer to shore","kicker":"Mack · Quest 3 · Rescue Run","detail":"Stop by the shore and help the swimmer onto the sand.","stage":"dock","quest":3,"heading":"Rescue Run","location":"dock","action":"return_ski","button":"Return to shore","short":"Bring the swimmer ashore","voice":"mack-dock","greeting":"Bring them back to the launch point!","delay":750,"pay":0,"npc":"mack","stepNo":15},"saved":{"key":"mack.saved","version":3,"title":"Check in with Mack","text":"The swimmer is safe. Return to the tower steps and tell Mack.","label":"Find Mack","kicker":"Mack · Quest 3 · Rescue Run","detail":"Report the rescue to collect your reward.","stage":"saved","quest":3,"heading":"Rescue Run","location":"mack","action":"finish_ski","button":"Report rescue","short":"Report the rescue","voice":"mack-saved","greeting":"That’s one safe swimmer. Great work!","delay":1100,"pay":300,"npc":"mack","stepNo":16},"hero":{"key":"mack.hero","version":2,"title":"Beach patrol complete","text":"You lit the channel, delivered the kit and brought a swimmer home safely.","label":"Back to the beach","kicker":"Mack · Quest 3 · Rescue Run","detail":"You’ve completed all three of Mack’s quests.","stage":"hero","quest":3,"heading":"Rescue Run","location":"mack","action":null,"button":"Talk to Mack","short":"All rescues complete","voice":"mack-hero","greeting":"Welcome back, beach hero!","delay":0,"pay":0,"npc":"mack","stepNo":17}};
   const names={kai:"Kai the surfer",mack:"Mack the lifeguard"};
   const station={surfer:"kai",mack:"mack"};
   const finish={done:"return",sailed:"mended",rescued:"report",patrol:"drive",hero:"saved"};
@@ -35497,6 +35658,7 @@ const BWSocial = (function (A) {
    }
    // Never replace an active route or a just-completed handoff with the
    // other NPC's persisted, idle waypoint.
+   sea.lit516=Math.max(0,Math.min(3,Number(d.mack?.lit??(d.mack?.stepNo-3))||0));
    sea.sailFixed515=["sailed","mended"].includes(guides.kai.stage);
    const next=Object.values(guides).find(r=>activeStage(r.stage));
    const npc=next?.npc||(activeStage(prior)&&finish[guides[guide.npc].stage]?guide.npc:preferred);
@@ -35583,8 +35745,11 @@ const BWSocial = (function (A) {
      parts.push(text("“Wassssup mannnn! The storm ripped my sail and I left Dad’s compass on the red boat. Can you fetch it so we can get this sailboat back on the water?”"),
       text("“Grab a board from the rack, carry it to the water and paddle out. Leave the board by the boat, tuck the compass in your bag and swim back to me.”"))
     }else{
-     if(arrived)parts.push(text("“"+g.greeting+"”"));
-     else if(npc==="mack")parts.push(text("Meet Mack at the lifeguard stand near the sand sculptures."));
+     if(arrived&&npc==="mack"&&Date.now()<intro516){
+      parts.push(text("“I’m Mack. Lifeguard, local legend, and the only guy here who can bench-press a jet ski.”"));
+      if(g.stage==="rescued")parts.push(text("You already lit all three buoys with Kai. That counts here. Your next job is The Missing Kit."))
+     }else if(arrived)parts.push(text("“"+g.greeting+"”"));
+     else if(npc==="mack")parts.push(text("Meet Mack at the steps of the lifeguard tower past the sand sculptures."));
      else if(g.stage==="done")parts.push(text("Find Kai beside the surfboard rack."));
      parts.push(text(g.text),text(g.detail))
     }
@@ -35676,9 +35841,16 @@ const BWSocial = (function (A) {
   function stop(){
    document.removeEventListener("visibilitychange",resume);window.removeEventListener("focus",resume);
    clearTimeout(waking);++reading;clearTimeout(retry);sea.greet=null;sea.landed=null;A.flag("surf5142",null)}
+  let intro516=0;
   sea.greet=(npc="kai")=>{
    if(!outside()||!stage||pending||failed||!A.free())return;
    const g=guides[npc]||guides.kai;
+   if(npc==="mack"&&window.bwMeetMack516?.()){
+    intro516=Date.now()+18000;
+    const greeting="Hey, I’m Mack! Welcome to beach patrol.";
+    A.say("Mack  ·  "+greeting,5100);
+    return {voice:"mack-lights",greeting}
+   }
    const greeting=npc==="kai"&&stage==="kit"?"Mack’s kit is here! Pull up beside me.":g.greeting;
    A.say((npc==="mack"?"Mack":"Kai")+"  ·  "+greeting,3900);
    return {voice:greeting===g.greeting?g.voice:null,greeting}
@@ -35965,7 +36137,7 @@ const BWSocial = (function (A) {
   if(S.target)items.push(btn("Stop directions",()=>track(null)));
   show(out?"Boardwalk Guide":title(h.key),items)
  }
- function games(){show("Carnival games",["cans","hoops","rings","prizes"].map(k=>card(title(k)+({cans:" · Easy",hoops:" · Medium",rings:" · Expert"}[k]||""),lessons[k][3],()=>lesson(k),mark("game"))),guide)}
+ function games(){show("Carnival games",["cans","hoops","rings","wheel516","prizes"].map(k=>card(title(k)+({cans:" · Easy",hoops:" · Medium",rings:" · Expert"}[k]||""),lessons[k][3],()=>lesson(k),mark("game"))),guide)}
  function lesson(key){
   const [name,desc,icon,next]=lessons[key];
   show(name,[label("1  ·  Get there"),text(desc),label("2  ·  At the station"),text(next),btn("Show me the way",()=>track(key),"primary")],guide)?.el.classList.add("read-lesson149")
@@ -36123,6 +36295,7 @@ const BWSocial = (function (A) {
   show("Boardwalk wallet",[
    lead(num(d.tickets)+" tickets","Use tickets for homes, dogs, collars, pet food and prizes. Fishing uses Pearls. Find your Pearl balance in your bag."),
    btn("Earn tickets free · Can Knockdown",()=>track("cans"),"primary"),
+   btn("Free Prize Wheel · Every 3 hours",()=>track("wheel516")),
    box("t14-grid",btn("More games",games),btn("Beach quests",()=>S.surf?.menu())),
    btn("Premium items",()=>premiumInventory(false)),
    btn("Buy tickets on the website · Real money",packs),
@@ -37193,7 +37366,7 @@ const BWSocial = (function (A) {
    if(/duration|how long|minutes?|buff|bonus|effect|boost|stamina|time/.test(q))
     return speak("Press Drink within 3 minutes. Lime boosts land speed, mango boosts swimming and sunset boosts jumps for 30 seconds. The next sip replaces your boost.");
    if(/booze|alcohol|beer|wine|rum\b|vodka|whisk|tequila/.test(q))return speak("All fruit, no alcohol. My ice cubes are the only ones on the rocks.");
-   if(/mack|buoy|rescue|lifeguard|jet ski|atv/.test(q))return speak("Find Mack at the lifeguard stand by the sand sculptures. He needs help with the buoys, his rescue kit and a stranded swimmer.");
+   if(/mack|buoy|rescue|lifeguard|jet ski|atv/.test(q))return speak("Find Mack on the lifeguard tower past the sand sculptures. He needs help with the buoys, his rescue kit and a stranded swimmer.");
    if(/where|surf|kai|sail|quest|fish|earn|pearls?/.test(q)){
     if(/surf|kai|sail/.test(q))return speak("Face the ocean and head left along the beach. Kai is beside the colorful surfboards.");
     if(/fish/.test(q))return speak("Bait & Tackle is on the round pier. Bring Pearls there. I take tickets here.");
@@ -37423,7 +37596,7 @@ const BWSocial = (function (A) {
   const key=m.home?.key||m.home;
   if(inside){
    A.say("");t.owner=String(m.own)===String(s.id);s.hostName=m.n||"Host";
-   if(!t.open(key,false,t.owner?0:Math.max(1,(m.people||[]).length))){
+   if(!t.open(key,false,t.owner?0:Math.max(1,(m.people||[]).length),m.people||[])){
     wire("out");A.say("Couldn’t open that home. Returning outside.");return
    }
    decorate(m);
@@ -37468,7 +37641,7 @@ const BWSocial = (function (A) {
   if(m.k==="unknock")s.bell?.drop(m.id);
   if(m.k==="ask"){
    if(m.k==="ask"&&s.surf?.atSea){wire("no",m.id);A.say("Visit declined during your ride or swim.");return}
-   if(m.id!==s.request?.id&&!s.queue.some(q=>q.id===m.id)&&s.queue.length<6)s.queue.push({...m,expiry:Date.now()+30000});tickHUD();return
+   if(m.id!==s.request?.id&&!s.queue.some(q=>q.id===m.id)&&s.queue.length<9)s.queue.push({...m,expiry:Date.now()+30000});tickHUD();return
   }
   if(m.k==="unknock")s.queue=s.queue.filter(q=>q.id!==m.id);
   if(m.k==="unknock"&&m.id===s.request?.id){s.request=null;s.review?.close()}

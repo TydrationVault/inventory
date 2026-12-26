@@ -1,6 +1,6 @@
-import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=14bd4bd3";
-import {fairSolids} from './layout.js?v=5e737daa';
-import {dockSolids} from './dock.js?v=5e737daa';
+import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=e83d9f95";
+import {fairSolids} from './layout.js?v=e83d9f95';
+import {dockSolids} from './dock.js?v=e83d9f95';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 const streetBench=x=>[
@@ -67,7 +67,9 @@ export default [
  // Telescopes, beach prop and gate
  [2.7,3.51,34.74,35.26,2.0,3.67],
  [-3.51,-2.7,36.74,37.26,2.0,3.67],
- shifted(towerShift,[-22.16,-17.84,8.6,18.36,0.0,6.01]),
+ // Keep the original stair open up to Mack, with the hut and rails solid.
+ shifted(towerShift,[-22.16,-17.84,12.21,18.36,0.0,6.01]),
+ [-30.534,-30.479,17.59,21.42,0,3.06],[-29.521,-29.466,17.59,21.42,0,3.06],
  [-2.93,-2.43,2.52,3.02,2,7.7],
  [2.43,2.93,2.52,3.02,2,7.7],
  [2.69,3.38,1.09,1.59,2,4.08], // welcome sign

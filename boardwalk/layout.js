@@ -21,6 +21,7 @@ export const kiosks = [
  return {id,name,x,z,paint,trim,yaw,s:Math.sin(yaw),c:Math.cos(yaw)}
 });
 export function nearestGame(pos){
+ if(pos&&Math.abs(pos.y-2)<1.35&&pos.x<-.35&&pos.x>-3.45&&Math.abs(pos.z-39)<1.8)return {id:'wheel516',name:'Prize Wheel',label:'Free Prize Wheel'};
  if(!pos || !Number.isFinite(pos.x+pos.z) || pos.z<48) return null;
  let best=null,cost=Infinity;
  for(const k of kiosks){

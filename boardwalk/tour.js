@@ -1,9 +1,9 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=e83d9f95';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
 // Tour cameras never relocate the player or issue an account request.
-import {kiosks} from './layout.js?v=5e737daa';
-import {counter,castingAngles,centerZ} from './dock.js?v=5e737daa';
-import {podiums} from './beach.js?v=14bd4bd3';
+import {kiosks} from './layout.js?v=e83d9f95';
+import {counter,castingAngles,centerZ} from './dock.js?v=e83d9f95';
+import {podiums} from './beach.js?v=e83d9f95';
 
 const pi=Math.PI,mark=castingAngles[1],[sandX,sandZ]=podiums[0];
 const shot=(x,y,z,yaw,range,rise,wide)=>({x,y,z,yaw,range,rise,wide});
@@ -51,6 +51,9 @@ export const tourStops=[
  stop('hoops','Carnival · Medium','Hoop Shot',
   (pad,touch)=>touch&&!pad?'Use the left stick to aim ahead of the hoop. Tap on the right in gold. Make four of five shots for three stars.':'Lead the moving basket. Release in gold and sink four of five shots for three stars. Each game pays up to 30 extra tickets on your first three-star round of the day.',
   kiosk('hoops'),'7 / 15 / 22 tickets'),
+ stop('wheel516','Prize Wheel','A free spin every three hours',
+  'Look for the wheel on the right as you walk out to the round dock. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
+  shot(-3.35,4.04,39,pi/2,6.4,.46,6.2),'Free spin'),
  stop('prizes','Prize Counter','Climb seven prize levels',
   'Buy cosmetic prizes in order. Open Skill capes for four quest rewards. Play three rounds, then beat two goals, or earn fishing level 9. Capes glide five feet per jump.',
   kiosk('prizes'),'11 prizes'),
@@ -76,14 +79,14 @@ export const tourStops=[
   'Take a patch from Kai. Walk to the small sailboat on the sand. Choose Patch sail beside the mast and tell Kai you fixed it.',
   shot(43.9,1.65,30.2,pi-.51,9,2.4,8.6),'150 tickets'),
  stop('buoys','Mack · Quest 1','Light the way',
-  'Find Mack by the sand sculptures. Borrow a board from Kai’s rack, launch at the gold ring and light buoys 1 to 3 in order. Paddle ashore and return to Mack.',
-  shot(-30,1.55,7,.34,8.5,2.6,8.3),'200 tickets'),
+  'Meet Mack on the lifeguard tower steps past the sand sculptures. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
+  shot(-30,2.61,21.47,pi-.35,9.65,.56,8.9),'200 tickets'),
  stop('atv','Mack · Quest 2','The missing kit',
-  'Follow the arrows up the stairs, across the pier and down to Kai’s beach. Pull up beside Kai at the surfboards and take the rescue kit. Drive it back to Mack.',
-  shot(-28,1,10,.73,5.5,1.9,5.25),'250 tickets'),
+  'Ride the ATV along the white tracks between the checkered flags under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back under the pier to Mack.',
+  shot(-25.8,.98,15.7,1.95,5.6,1.36,5.25),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
-  'Take the jet ski at the water’s edge. Follow the marker to the swimmer, bring them back to the launch and report the rescue to Mack.',
-  shot(-31,1.1,32,pi-.64,6.3,2.1,6.25),'300 tickets'),
+  'Take the jet ski at the water’s edge beyond the tower. Follow the buoys around the round dock. Pick up the waving swimmer, return to the launch and check in with Mack.',
+  shot(-31,.71,33.54,pi-.75,5.58,1.67,6.25),'300 tickets'),
  stop('starter','Shore Street · Level 1','Claim your free studio',
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
   shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),

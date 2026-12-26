@@ -1,5 +1,5 @@
 import {mastery} from './mastery.js?v=d4719300';
-import {actions} from './poses.js?v=d4719300';
+import {actions} from './poses.js?v=e83d9f95';
 import * as T from './three.js?v=18a1fb25';
 import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=d4719300';
 

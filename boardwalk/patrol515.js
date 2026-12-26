@@ -1,11 +1,11 @@
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=d4719300';
-import {dispose} from './person.js?v=d4719300';
-import * as street from './land.js?v=d4719300';
-import {directions,bearing148} from './directions.js?v=d4719300';
-const mack={x:-30,z:7},atv={x:-28,z:10},ski={x:-31,z:32.04},swimmer={x:-46,z:49},dock={x:-31,z:33.54},kai={x:35,z:12};
+import {batch,sign} from './tackle.js?v=e83d9f95';
+import {dispose} from './person.js?v=e83d9f95';
+import * as street from './land.js?v=e83d9f95';
+import {directions,bearing148} from './directions.js?v=e83d9f95';
+const mack={x:-30,z:16.3},atv={x:-25.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
  teal=0x097b8b,aqua=0x57e5ea,gold=0xffc335,brass=0xf59223,steel=0x849ca6;
@@ -23,44 +23,130 @@ function buoy(b,x,y,z,r,flat=false){
  const p=i=>flat?[x+r*cos(tau*i/24),y,z+r*sin(tau*i/24)]:[x+r*cos(tau*i/24),y+r*sin(tau*i/24),z];
  for(let i=0;i<24;i++)b.tube(...p(i),...p(i+1),r*.24,r*.24,i%6<=1?white:red,8)
 }
-function hut(parent){
- const h=node(parent,'Sunwatch · Beach Patrol',-34.5,0,4.6),b=batch();h.rotation.y=PI/2;
- // Whitewashed clapboards, glazed lookout, standing seam roof, life ring.
- for(const g of [-1,1])for(const f of [-1,1]){
-  b.box(g*1.92,1.38,f*1.31,.17,2.76,.17,white);
-  b.box(g*1.89,.91,0,.1,.85,2.62,teal)
- }
- b.box(0,.44,0,4.32,.22,3.07,ink);
- for(let i=-9;i<=9;i++)b.box(i*.22,.57,0,.21,.07,3.03,white);
- for(const g of [-1,1]){
-  for(let i=0;i<6;i++)b.box(0,.664+i*.126,g*1.32,3.86,.119,.104,i%2?teal:0x158b93);
-  b.box(0,1.39,g*1.32,4.14,.091,.31,white);
-  b.box(0,2.66,g*1.38,4.24,.39,.17,red);
-  for(const s of [-1,0,1]){
-   b.box(s*1.25,1.928,g*1.273,1.19,.99,.05,ink);
-   b.box(s*1.25,1.929,g*1.31,1.105,.89,.028,0x276681)
-  }
-  b.box(g*1.88,1.932,0,.12,1.01,2.53,0x255476);
-  const ridge=(x,z)=>[g*x,3.58-.302*x,z];
-  b.panel(ridge(0,-1.84),ridge(0,1.84),ridge(2.34,1.84),ridge(2.34,-1.84),red);
-  for(let i=-6;i<=6;i++)b.tube(...ridge(0,i*.3),...ridge(2.34,i*.3),.032,.032,scarlet,5);
-  for(const s of [-1,1]){
-   b.tube(...ridge(0,s*1.84),...ridge(2.34,s*1.84),.065,.065,white);
-   b.tri([0,3.55,s*1.42],[0,2.8,s*1.42],[g*2.28,2.8,s*1.42],white)
-  }
-  b.box(g*2.34,2.84,0,.14,.14,3.72,white);
-  cross(b,g*1.67,2.66,1.48,.17,white)
- }
- b.tube(1.94,1.6,0,1.94,4.47,0,.033,.033,ink);
- b.panel([1.95,4.38,0],[2.77,4.25,0],[2.77,4.05,0],[1.95,4.15,0],red);
- b.panel([1.95,4.15,0],[2.77,4.05,0],[2.77,3.85,0],[1.95,3.92,0],gold);
- buoy(b,-1.2,1.08,1.56,.34);cross(b,0,3.07,1.45,.23,red);
- const fascia=node(h,'Rescue sign',0,2.66,1.49);fascia.rotation.y=PI;
- sign(fascia,2.69,.406,0,0,0,'BEACH PATROL');
- b.mesh(h)
+// The new sand route is separate from the deck above it. Only an ATV
+// uses this layer, so a rider and a pedestrian can cross at the same X/Z.
+const atvPath=[
+ [-30,16.3],[-25.8,15.7],[-25.4,17.38],[-18.66,17.57],[-6.8,23],[-5.2,23],[5.2,23],[6.8,23],[18,21.7],[25.5,20.8],[35,12]
+],seaPath=[[-31,33.54],[-24,55],[-20,68],[-13.5,75.4],[-6.5,79.3],[4,80.1],[18,81]];
+const routePoints=path=>path.map(([x,z])=>({x,z})),road=routePoints(atvPath),channel=routePoints(seaPath);
+const obstacle516=[
+ // Original tower, chairs, shade poles, dinghy, sculpture at the water,
+ // surf rack, Kai. Include tire clearance and the rear equipment box.
+ [-24.19,-14.81,10.27,15.94],[-32.19,-27.8,17.55,27.44],[-22.26,-19.52,20.66,23.04],
+ [-10.58,-9.42,26.42,27.58],[20.84,23.16,16.5,18.95],
+ [12.84,15.16,28.47,30.95],[32.96,33.38,26.54,26.66],
+ [36.8,37.2,12.05,12.45],[38.28,40.99,12.05,12.95]
+];
+function bikeLane(x,z){
+ if(x< -36||x>36||z<10.7||z>31.89)return false;
+ if(Math.abs(x)<5.15)return z>22.16&&z<23.86;
+ for(const [a,b,c,d] of obstacle516)if(x>a-.94&&x<b+.94&&z>c-.94&&z<d+.94)return false;
+ return true
 }
+function channelLane(x,z){
+ // The round platform ends at z=76, with the beach at z=33.
+ // Keep clear of hulls, dock supports and casting points.
+ return x>=-35.4&&x<=35.4&&z>=33.49&&z<=82.79&&
+  (z>59.9||Math.abs(x)>5.47)&&x*x+(z-60)**2>18.14**2
+}
+function travel516(p,dx,dz,water){
+ const valid=water?channelLane:bikeLane;
+ const count=Math.ceil(Math.hypot(dx,dz)/.07);
+ if(!Number.isFinite(count)||count>120)return;
+ for(let i=0;i<count;i++){
+  const x=p.x+dx/count,z=p.z+dz/count;
+  if(valid(x,p.z))p.x=x;
+  if(valid(p.x,z))p.z=z
+ }
+}
+// Aim at the farthest unobstructed turning point in the direction of travel.
+// Navigation recomputes on deviation so missing a gate doesn't cost a restart.
+function pilot516(){
+ let last;
+ const detours=routePoints([[-34,15.2],[-34,29.7],[-25,29.7],[-19,29.7],[-12,24.5],[-13.8,30],[-7.6,29.9],
+  [9,30],[9,25],[18,30],[17,14],[27,14],[28,25],[30,30],[35,30],
+  [-25.2,42],[25,42],[26,66],[-28,69],[17,40],[-17,40]]);
+ return (m,stage)=>{
+  if(last?.stage===stage&&distance(last,m)<.54&&distance(m,last.dest)>.55)return last.dest;
+  const water=stage==='swimmer'||stage==='dock',valid=water?channelLane:bikeLane;
+  const steps=water?channel:road,order=(stage==='kit'||stage==='swimmer')?[...steps].reverse():steps;
+  const clear=(a,b)=>{
+   const n=Math.ceil(distance(a,b)/.13);
+   for(let i=1;i<=n;i++)if(!valid(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;
+   return true
+  };
+  let dest;
+  for(const q of order){
+   if(!clear(m,q))continue;
+   if(q!==order[0]&&distance(m,q)<.23)continue;
+   dest=q;break
+  }
+  if(!dest){
+   // A player can explore the opposite side of the pier or double back
+   // behind lounge chairs. Rejoin the marked lane around the nearest corner.
+   let cost=Infinity;
+   for(const a of detours){
+    if(!valid(a.x,a.z)||!clear(m,a))continue;
+    for(const b of order){
+     const d=distance(m,a)+distance(a,b)+distance(b,order[0]);
+     if(d<cost&&clear(a,b)){cost=d;dest=a}
+    }
+   }
+  }
+  dest=dest||order[0];
+  let hint=water?stage==='swimmer'?'Round the pier and look for a waving swimmer':'Follow the buoys back to the beach':
+   Math.abs(dest.x)<8?'Ride between the flags under the pier':stage==='kit'?'Collect the kit from Kai':'Deliver the kit at the tower steps';
+  dest={x:dest.x,z:dest.z,hint};last={x:m.x,z:m.z,stage,dest};
+  return dest
+ }
+}
+function markers516(parent){
+ const b=batch();
+ // Two checkered standards at either end of the clear gap between piles.
+ for(const side of [-1,1]){
+  const x=side*5.22;
+  for(const f of [-1,1]){
+   const z=23.02+f*1.55;
+   b.tube(x,.018,z,x,1.75,z,.045,.028,ink);
+   b.tube(x,1.75,z,x,1.81,z,.065,.05,gold);
+   b.tube(x,.04,z,x,.286,z,.144,.1,red);
+   for(let i=0;i<6;i++)for(let j=0;j<4;j++){
+    const start=z+f*i*.119,h=1.234+j*.118;
+    b.panel([x,h,start],[x,h+.12,start],[x,h+.12,start+f*.12],[x,h,start+f*.12],(i+j)%2?white:red)
+   }
+  }
+  const entrance=node(parent,'Quad crossing',4.04*side,2.24,23.02);
+  entrance.rotation.y=-side*PI/2;
+  sign(entrance,2.58,.274,0,0,0,'ATV   •   UNDERPASS')
+ }
+ // Path paint rests just above the sand, with an unbroken gap at turns.
+ for(let i=1;i<road.length;i++){
+  const a=road[i-1],c=road[i],n=distance(a,c),x=(c.x-a.x)/n,z=(c.z-a.z)/n;
+  for(let j=.46;j<n-.3;j+=1.08)for(const f of [-1,1]){
+   const corner=(e,d)=>[a.x+(j+e)*x-z*f*d,.022,a.z+(j+e)*z+x*f*d];
+   b.panel(corner(0,.689),corner(0,.764),corner(.56,.764),corner(.56,.689),white)
+  }
+ }
+ const markers=[];
+ for(const {x,z} of channel.slice(1,-1)){
+  const r=Math.hypot(x,z-60);
+  const n=node(parent,'Rescue buoy',x+x*1.8/r,0,z+(z-60)*1.8/r),h=batch();
+  h.tube(0,-.07,0,0,.18,0,.352,.313,red,14);
+  h.tube(0,.18,0,0,.305,0,.313,.233,white,14);
+  h.tube(0,.305,0,0,.45,0,.233,.148,red,14);
+  h.tube(0,.41,0,0,.956,0,.044,.032,ink);
+  h.tube(0,.866,0,0,.978,0,.089,.087,gold);
+  h.mesh(n);markers.push(n)
+ }
+ b.mesh(parent,true);
+ return t=>markers.forEach((n,i)=>{n.position.y=.028+.039*sin(2*t+i);n.rotation.z=.077*cos(2.2*t+i)})
+}
+
+
+
+
 function guard(parent){
- const figure=node(parent,'Mack · Lifeguard',mack.x,0,mack.z);
+ const figure=node(parent,'Mack · Lifeguard',mack.x,1.804,21.47);
  const body=node(figure,'Captain of the beach'),b=batch();
  const skin=0xd98958,bronze=0xaf5635,hair=0x582c29;
  b.tube(0,.9,0,0,1.45,0,.17,.327,skin,12);
@@ -97,16 +183,16 @@ function guard(parent){
  oval(f,0,-.116,.154,.093,.033,.019,white);
  oval(f,-.05,.199,.091,.211,.122,.146,hair);oval(f,-.121,.26,.088,.147,.087,.107,bronze);
  f.mesh(head);
- const label=node(parent,'Mack sign',mack.x,2.493,mack.z);sign(label,2.31,.433,0,0,0,'Mack · Missions');
+ const label=node(parent,'Mack sign',mack.x,4.26,21.1);sign(label,2.31,.433,0,0,0,'Mack · Missions');
  return (m,t,dt,cam)=>{
-  const angle=Math.atan2(m.x-mack.x,m.z-mack.z),d=distance(m,mack);
+  const angle=Math.atan2(m.x-mack.x,m.z-21.47),d=distance(m,mack);
   const diff=(d<17?angle:1.91)-figure.rotation.y;
   figure.rotation.y+=Math.atan2(sin(diff),cos(diff))*(1-Math.exp(-dt*5));
   body.scale.y=1+.007*sin(3*t);
   head.rotation.x=.074*sin(t*2)+.095*Math.max(0,sin(t*5.8))*(d<4?1:0);
   head.rotation.y=.105*sin(t*1.91);
-  label.scale.setScalar(Math.min(2.9,1+.066*Math.max(0,d-5)));label.position.y=2.493+(label.scale.y-1)*.5;
-  label.rotation.y=PI+Math.atan2(cam.position.x-mack.x,cam.position.z-mack.z)
+  label.scale.setScalar(Math.min(2.9,1+.066*Math.max(0,d-5)));label.position.y=4.26+(label.scale.y-1)*.95;
+  label.rotation.y=PI+Math.atan2(cam.position.x-mack.x,cam.position.z-21.1)
  }
 }
 function survivor(parent,aboard){
@@ -239,7 +325,8 @@ function tracker(parent){
 
 export function patrol515(env){
  const {scene,player,m,inside,face,cam,changed,audio}=env,root=node(scene,'Beach patrol');
- hut(root);
+ const guide=pilot516(),float=markers516(root);
+ let velocity=0,previousX=m.x,previousZ=m.z;
  const direct=directions(street),updateGuard=guard(root),mark=tracker(root),lost=survivor(root,false);
  lost.position.set(swimmer.x,0,swimmer.z);
  const garage=vehicle(root,false),mooring=vehicle(root,true),riders=new Map();
@@ -248,6 +335,7 @@ export function patrol515(env){
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski by the water'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
  let stage='idle',mount=null;
+ const atMack=(r=2.57)=>distance(m,mack)<r||(Math.abs(m.x+30)<.49&&m.z>=17.59&&m.z<21.21);
  const bike=()=>stage==='kit'||stage==='drive',jet=()=>stage==='swimmer'||stage==='dock';
  const rejoin=()=>!mount&&(bike()||jet());
  const target=()=>rejoin()?(bike()?atv:ski):stageTarget[stage]||mack;
@@ -266,15 +354,15 @@ export function patrol515(env){
   }
   if((stage==='atv'||bike())&&distance(m,atv)<2.75)return action('atv',bike()?'Resume ATV ride':'Ride ATV');
   if((stage==='ski'||jet())&&distance(m,ski)<2.64)return action('ski',jet()?'Resume jet ski':'Ride jet ski');
-  if(distance(m,mack)<2.57)return action('mack','Talk to Mack');
+  if(atMack())return action('mack','Talk to Mack');
   return null
  }
  function goal(){
   if(inside())return null;
   const p=target(),name=label.get(p);
   // Route to an accessible shoulder instead of the collision under Mack.
-  const entry=p===mack?{x:-28.48,z:6.91}:p;
-  const dest=mount==='ski'?p:direct(m,'patrol'+stage+name,entry.x,entry.z);
+  const entry=p;
+  const dest=mount?guide(m,stage):direct(m,'patrol'+stage+name,entry.x,entry.z);
   return {...p,label:name,hint:dest.hint||name,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(distance(m,p))}
  }
  function steerTo(dest){
@@ -286,13 +374,13 @@ export function patrol515(env){
   const water=jet(),point=water?ski:atv;
   if(distance(m,point)>2.9)return false;
   mount=water?'ski':'atv';
-  const start=water?dock:atv;
+  const start=water?dock:stage==='drive'?kai:atv;
   m.x=start.x;m.y=0;m.z=start.z;
   if(water&&stage==='dock'){
    // Recover the return leg with the passenger already aboard.
    m.x=swimmer.x;m.z=swimmer.z
   }
-  steerTo(water?target():goal().aim);
+  previousX=m.x;previousZ=m.z;steerTo(goal().aim);
   audio?.cue?.('land');changed();return true
  }
  function set(next){
@@ -303,28 +391,11 @@ export function patrol515(env){
    mount=null;changed()
   }
   if(!mount&&(previous==='atv'&&next==='kit'||previous==='ski'&&next==='swimmer'))resume();
-  else if(mount&&next==='dock')steerTo(dock);
+  else if(mount&&next==='dock')steerTo(goal().aim);
   else if(mount&&next==='drive')steerTo(goal().aim)
  }
  function advance(p,dx,dz){
-  if(mount==='atv'){
-   // Take the same stair ramps as pedestrians. This prevents crossing the
-   // elevated pier, entering the sea, or driving through other attractions.
-   const trial={x:p.x,z:p.z};
-   street.advance(trial,dx,dz);
-   if(trial.z>=-5.39&&trial.z<=32.78&&(Math.abs(trial.x)>3.28||trial.z<=-.97)){
-    p.x=trial.x;p.z=trial.z
-   }else{
-    trial.x=p.x;trial.z=p.z;
-    street.advance(trial,dx,0);
-    if(Math.abs(trial.x)>3.28||trial.z<=-.97)p.x=trial.x
-   }
-  }else if(mount==='ski'){
-   const x=street.clamp(p.x+dx,-55.8,-19.5),z=street.clamp(p.z+dz,33.48,51.34);
-   const rx=x+40,rz=z-50,d=Math.hypot(rx,rz);
-   if(d<1.96&&d>0){p.x=-40+rx*1.96/d;p.z=Math.min(51.34,50+rz*1.96/d)}
-   else{p.x=x;p.z=z}
-  }
+  if(mount)travel516(p,dx,dz,mount==='ski')
  }
  function remove(a){
   const ride=riders.get(a);if(!ride)return;
@@ -341,7 +412,9 @@ export function patrol515(env){
   ride.animate(t,speed,s==='rescue'||(a===player?stage==='drive':!!a.medic515));
  }
  function tick(t,dt){
-  root.visible=!inside();
+  root.visible=!inside();float(t);
+  velocity=mount&&dt>0?Math.min(api.speed,Math.hypot(m.x-previousX,m.z-previousZ)/dt):0;
+  previousX=m.x;previousZ=m.z;
   if(!root.visible){remove(player);return}
   updateGuard(m,t,dt,cam);
   garage.base.visible=mount!=='atv';mooring.base.visible=mount!=='ski';
@@ -355,15 +428,16 @@ export function patrol515(env){
   peer(player,api.pose,t,dt);
   mark.visible=!!stageTarget[stage]&&stage!=='hero'&&!env.touring?.();
   if(mark.visible){
-   const point=target(),q=point===ski?dock:point;
-   mark.position.set(q.x,((q===mack||q===kai)?3.22+.99*Math.min(1.9,.066*Math.max(0,distance(m,q)-5)):q===swimmer?1.47:1.78)+.12*sin(4*t),q.z);
+   const point=target(),q=mount&&distance(m,point)>6?guide(m,stage):point===ski?dock:point;
+   mark.position.set(q.x,(q===mack?5.16+.99*Math.min(2.3,.083*Math.max(0,distance(m,q)-5)):q===kai?3.22+.99*Math.min(1.9,.066*Math.max(0,distance(m,q)-5)):q===swimmer?1.47:1.78)+.12*sin(4*t),q===mack?21.3:q.z);
    mark.rotation.y=Math.atan2(cam.position.x-q.x,cam.position.z-q.z);
    mark.scale.setScalar(Math.min(2.5,1+.028*distance(m,q)))
   }
  }
- const api={near,goal,set,tick,resume,peer,remove,advance,
+ const api={near,goal,set,tick,resume,peer,remove,advance,atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
-  get speed(){return mount==='atv'?7.9:9.28},
+  get vehicle(){return mount},get velocity(){return velocity},
+  get speed(){return mount==='atv'?3.54:3.89},
   get pose(){return mount==='ski'&&stage==='dock'?'rescue':mount},
   dispose(){for(const a of riders.keys())remove(a);dispose(root)}
  };

@@ -1,7 +1,7 @@
 // The existing beach bar mesh is centered on (19.5, 3.5). Local +Z is the ramp.
 // Each static batch draws once. Coco uses separate head, bill and wing pivots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=d4719300';
+import {batch,signInk} from './tackle.js?v=e83d9f95';
 
 const deep=0x092b43,ink=0x112033,teal=0x007f75,leaf=0x13b984,lime=0x98d83b,cream=0xfff3cb,
       amber=0xffba36,coral=0xf35142,red=0xaf3931,plum=0xa6205a,pink=0xff6681,white=0xfffffe,pi=Math.PI;
@@ -230,7 +230,9 @@ export function tiki({scene,player,m,me,others,views,audio}){
   clearPeer(id);seen.delete(id);peers.delete(id)
  }
  async function sync(ids){
-  const players=[...new Set(ids)].filter(id=>id!==me).slice(0,6);
+  const players=[...new Set(ids)].filter(id=>id!==me).slice(0,9);
+  // Preserve the six-player database request limit and per-player revision checks.
+  if(players.length>6)return Promise.all([sync(players.slice(0,6)),sync(players.slice(6))]);
   if(ended||!players.length||!window.BWBag?.rpc)return;
   const token={};
   for(const id of players)seen.set(id,token);

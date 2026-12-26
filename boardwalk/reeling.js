@@ -1,7 +1,14 @@
 // A single visible pass per pull. Read the last painted line on input, even
 // when a touch event lands between animation frames. No hidden return trip.
-const duration=8900, sweep=2400;
-export function reelChallenge({host,use,onPull,finish}){
+const duration=8900;
+export function sweep516(earned,bonus){
+ // Rate, not elapsed time. No scaling from purchased rod or bait levels.
+ const level=Number.isInteger(earned)?Math.min(9,Math.max(1,earned)):1;
+ const rarity=[225,450,675,900,1125].includes(bonus)?bonus:0;
+ return 2400/(1+(125+(level-1)*150+rarity)/10000)
+}
+export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
+ let sweep=sweep516(earned,bonus),waiting=typeof bonus?.then==='function';
  const panel=document.createElement('div');
  panel.className='bw-reeling';
  panel.style.pointerEvents='auto';
@@ -18,9 +25,15 @@ export function reelChallenge({host,use,onPull,finish}){
        status=q('status'),button=q('button'),label=button.querySelector('span'),steps=q('steps').children;
  const started=performance.now();
  let frame,done=false,landed=0,ready=false,begin,end,previous=started,elapsed=0;
+ // The hook window and the existing 350ms lead-in normally cover
+ // the lookup. Fix speed before motion, never change a moving target.
+ if(waiting)Promise.resolve(bonus).then(bps=>{
+  if(!done&&waiting)sweep=sweep516(earned,bps);
+  waiting=false
+ },()=>{waiting=false});
  function zone(){
   // Alternate directions. Even at the earliest positions these passes take
-  // over 4.3 seconds, inside the server's 2.9–20 second delivery window.
+  // at least 3.66 seconds, inside the server's 2.9–20 second delivery window.
   const width=[.31,.28,.25][landed];
   begin=.50+Math.random()*.12;
   end=begin+width;
@@ -51,6 +64,10 @@ export function reelChallenge({host,use,onPull,finish}){
   if(age>=duration||document.hidden)return resolveFight(false,'timeout');
   // A dropped frame must not skip across an entire gold band on a slow phone.
   elapsed+=Math.min(90,Math.max(0,now-previous));previous=now;
+  if(waiting&&elapsed>=0){
+   if(age<750)elapsed=0;
+   else waiting=false
+  }
   const x=Math.max(0,elapsed)/sweep;
   if(x>end)return resolveFight(false,'passed');
   marker.style.left=(landed===1?1-x:x)*100+'%';

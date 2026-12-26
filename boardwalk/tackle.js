@@ -1,7 +1,7 @@
-// Left as you approach the circle. Both banks have three unshared casting marks.
+// Left as you approach the circle. Both banks have five unshared casting marks.
 import * as T from './three.js?v=18a1fb25';
-import {person} from './person.js?v=d4719300';
-import {counter,castingAngles} from './dock.js?v=5e737daa';
+import {person} from './person.js?v=e83d9f95';
+import {counter,castingAngles} from './dock.js?v=e83d9f95';
 export const spots=castingAngles.map(a=>({
  x:14.8*Math.cos(a),z:counter.z+14.8*Math.sin(a),yaw:Math.PI/2+a
 }));
@@ -66,33 +66,14 @@ export function sign(parent,w,h,x,y,z,label){
  const m=new T.Mesh(new T.PlaneGeometry(w,h),signInk(c));
  m.position.set(x,y,z);m.rotation.y=Math.PI;parent.add(m)
 }
-// Two double-edged arrowboards share a texture. They hang from the awning
-// rather than growing posts out of the walking lanes beside the counter.
+// Put the direction markers on the counter. Both are within its
+// solid footprint, away from the adjacent casting marks and camera.
 function entries(stand,b){
- const c=document.createElement('canvas');c.width=800;c.height=420;
- const g=c.getContext('2d');
- const pts=[[8,105],[99,6],[795,6],[795,204],[99,204]];
- for(const side of [0,1]){
-  g.save();g.translate(side*800,side*210);if(side)g.scale(-1,1);
-  g.beginPath();for(const p of pts)g.lineTo(...p);g.closePath();
-  g.fillStyle='#07394d';g.fill();g.strokeStyle='#ffcb71';g.lineWidth=10;g.stroke();
-  g.fillStyle='#ffcb71';
-  for(const x of [42,96]){
-   g.beginPath();for(const [i,j] of [[0,0],[53,-61],[78,-61],[32,0],[78,61],[53,61]])g.lineTo(x+i,105+j);g.closePath();g.fill()
-  }
-  g.restore();
-  g.textAlign='center';g.textBaseline='middle';g.font='900 138px Arial,sans-serif';
-  g.fillStyle='#f8f0d8';g.fillText('FISHING',side?325:475,112+210*side,551);
- }
- const material=signInk(c,{alphaTest:.35,alphaToCoverage:true});
- for(const side of [1,-1]){
-  const geo=new T.PlaneGeometry(2.04,.56);
-  const uv=geo.getAttribute('uv');
-  for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*.5+(side===1?.5:0));
-  const arrow=new T.Mesh(geo,material);
-  arrow.rotation.y=Math.PI;arrow.position.set(side*2.59,2.68,-.2);stand.add(arrow);
-  b.box(side*2.1,2.66,-.04,1.45,.09,.14,navy);
-  b.tube(side*1.29,2.10,.08,side*2.04,2.66,-.04,.032,.032,amber);
+ for(const side of [-1,1]){
+  const board=new T.Group();
+  board.position.set(side*1.33,.61,.70);board.rotation.y=-side*Math.PI/2;stand.add(board);
+  b.box(side*1.316,.61,.71,.04,.43,1.38,navy);
+  sign(board,1.31,.38,0,0,-.012,'FISHING')
  }
 }
 export async function pier(scene,signal){
@@ -114,7 +95,7 @@ export async function pier(scene,signal){
   b.box(l+.14,2.36,-.26,.28,.17,.055,c)
  }
  b.box(0,2.81,-.06,3.07,.66,.1,wood);
- sign(stand,3.03,.62,0,2.81,-.124,'Bait & Tackle');
+ sign(stand,3.03,.62,0,2.81,-.124,'‹ Bait & Tackle ›');
  entries(stand,b);
  // Inlaid brass fish on the counter.
  for(let i=0;i<20;i++){

@@ -1,8 +1,8 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=e83d9f95';
 import * as T from './three.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=d4719300';
+import {person,dispose} from './person.js?v=e83d9f95';
 import {petArt} from './pet-art.js?v=d4719300';
-import {batch,sign} from './tackle.js?v=d4719300';
+import {batch,sign} from './tackle.js?v=e83d9f95';
 
 export const breeds={german_shepherd:'shepherd',golden_retriever:'golden',labrador:'labrador',french_bulldog:'frenchie',rottweiler:'rottweiler'};
 export const collars=['#F05948','#F5AC35','#18B7A0','#3092E0','#B675D5','#F485A5','#344053','#F3E8D6'];
@@ -291,7 +291,7 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
  function guests153(){
   const p=pets.get(me),guests=[];
   if(!p||(cmd&&cmd!=="sit"&&cmd!=="wag")||town.petLesson||document.hidden)return {dog:null,guests};
-  for(const [id,o] of others)if(guests.length<5&&town.present(id)&&inReach153(p,o.position,3.35))guests.push(id);
+  for(const [id,o] of others)if(guests.length<9&&town.present(id)&&inReach153(p,o.position,3.35))guests.push(id);
   return {dog:p.id,guests:guests.sort()}
  }
  function treat153(id,dog){

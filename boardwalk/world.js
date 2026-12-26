@@ -1,33 +1,34 @@
-import {vaultStage} from './vault-stage.js?v=d4719300';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=d4719300';
+import {mountWheel516} from './wheel516.js?v=e83d9f95';
+import {vaultStage} from './vault-stage.js?v=e83d9f95';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=e83d9f95';
 import {enterCourt} from './court.js?v=18a1fb25';
 export {previewDog} from './pet-preview.js?v=d4719300';
 export {dogPortrait} from './player-asset.js?v=5e737daa';
-export {reelChallenge} from './reeling.js?v=218c7a88';
-import {sandBeach} from './sand-beach.js?v=d4719300';
-import {tourPanel} from './tour.js?v=d4719300';
-export {shoreAction} from './beach.js?v=14bd4bd3';
+export {reelChallenge} from './reeling.js?v=e83d9f95';
+import {sandBeach} from './sand-beach.js?v=e83d9f95';
+import {tourPanel} from './tour.js?v=e83d9f95';
+export {shoreAction} from './beach.js?v=e83d9f95';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
 export {activity} from './activity.js?v=d4719300';
-import {kiosks,nearestGame} from './layout.js?v=5e737daa';
-export {loadGame} from './fair.js?v=d4719300';
-import {fairground} from './fair.js?v=d4719300';
+import {kiosks,nearestGame} from './layout.js?v=e83d9f95';
+export {loadGame} from './fair.js?v=e83d9f95';
+import {fairground} from './fair.js?v=e83d9f95';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=d4719300';
+import {pier,rod,spots,shop} from './tackle.js?v=e83d9f95';
 import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=95408f1d';
 import {icon} from './catch-art.js?v=d4719300';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=d4719300';
-import * as street from './land.js?v=d4719300';
-import {valid,slots,clamp,surface} from './land.js?v=d4719300';
-import {neighborhood,tourHeight} from './neighborhood.js?v=d4719300';
+import {life} from './life.js?v=e83d9f95';
+import * as street from './land.js?v=e83d9f95';
+import {valid,slots,clamp,surface} from './land.js?v=e83d9f95';
+import {neighborhood,tourHeight} from './neighborhood.js?v=e83d9f95';
 import {clearWardrobe} from './wardrobe.js?v=d4719300';
-import {person,dispose} from './person.js?v=d4719300';
-import {coast} from './scene.js?v=d4719300';
-import {controls} from './controls.js?v=d4719300';
-import {soundscape} from './audio.js?v=d4719300';
+import {person,dispose} from './person.js?v=e83d9f95';
+import {coast} from './scene.js?v=e83d9f95';
+import {controls} from './controls.js?v=e83d9f95';
+import {soundscape} from './audio.js?v=e83d9f95';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -226,7 +227,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(others.has(p.id)&&!others.get(p.id).touring)return dropView(p.id);
   let a=views.get(p.id);
   if(!a){
-   if(views.size>=5)return;
+   if(views.size>=slots.length-1)return;
    a=actor(p,false,true);a.load.catch(()=>{});views.set(p.id,a);
    a.view=true;a.pivot.visible=false
   }
@@ -255,7 +256,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const id=idOf(p);if(!id||dead||id===meId)return;
   let rec=others.get(id);
   if(!rec){
-   if(others.size>=5)return;
+   if(others.size>=slots.length-1)return;
    rec=actor(p);others.set(id,rec);
    rec.load.catch(e=>{if(!rec.removed&&!dead)console.warn('Boardwalk appearance',e.message)});
   }
@@ -275,7 +276,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.username=String(p.username).slice(0,36);nameplate(rec)
   }
   if(p.avatar||p.wear!==undefined)attach(rec,p).catch(()=>{});
-  if((room&&!room.preview?valid:street.support)(p.x,p.z)||waterPose(rec.sea)&&seaFloor(p.x,p.z)){
+  if((room&&!room.preview?valid:rec.sea==='atv'?street.quadFloor:street.support)(p.x,p.z)||waterPose(rec.sea)&&seaFloor(p.x,p.z)){
    // Spread moves over one measured packet interval. Using an exponential
    // approach for each packet made arms surge and stop at the room tick rate.
    const elapsed=time-rec.received;
@@ -335,7 +336,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const p=a.position,t=a.target;
   // A tourer is on the indoor floor. Public peers are still on the street,
   // below the balcony. Keep their collision and interpolation on that map.
-  const footing=waterPose(a.sea)?seaFloor:!self&&room?.preview?street.support:support;
+  const footing=a.sea==='atv'?street.quadFloor:waterPose(a.sea)?seaFloor:!self&&room?.preview?street.support:support;
   if(!self){
    if(!present(a)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';if(a.speech)clearSpeech(a);return}
    if(!footing(p.x,p.z)){p.x=t.x;p.z=t.z}
@@ -355,7 +356,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const p=a.position,t=a.target;
   const outside=!self&&room?.preview;
   const pose=(self?surf?.pose:a.sea)||'idle',wet=waterPose(pose);
-  const floor=wet?[0,'water']:outside?street.support(p.x,p.z):support(p.x,p.z)||surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
+  const floor=pose==='atv'?[0,'sand']:wet?[0,'water']:outside?street.support(p.x,p.z):support(p.x,p.z)||surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
   // Leaving a bench or low rail is a short fall. Stairs keep their
   // continuous ramp, and the airborne capsule never snaps to a lower top.
   if(a.air.onProp&&!a.air.flying&&a.air.y>floor[0]+.001){
@@ -386,6 +387,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const low=dance<0&&pose==='idle'&&t.crouching&&!a.air.flying&&!a.kind&&!(self&&(current||town?.entering));
   a.low=approach(a.low||0,+!!low,1-Math.exp(-dt*13));
   if(a.low<.001)a.low=0;
+  if(a.model?.group)a.model.group.userData.under516=pose==='atv'?clamp((7.5-Math.abs(p.x))*.4,0,1):0;
   a.model?.surf?.(wet&&a.air.flying?'idle':pose,time);
   // A tiny interpolation correction should not reset the dance rig.
   const contact=a.model?.update(dt,dance>=0?0:step,a.speed,a.air,a.low);
@@ -549,8 +551,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    for(const a of others.values())position(a,dt,false);
    // Surface swimmers share the same water level. Keep their collision
    // group separate from people on the beach and visitors on private floors.
-   if(surf.wet||crowd.some(a=>waterPose(a.sea))){
-    const walkers=crowd.filter(a=>a===player?!surf.wet&&!room?.preview:!waterPose(a.sea));
+   if(surf.wet||crowd.some(a=>a.sea==='atv'||waterPose(a.sea))){
+    const walkers=crowd.filter(a=>a===player?!surf.wet&&!room?.preview:a.sea!=='atv'&&!waterPose(a.sea));
     separate(walkers,room?.preview?street.valid:valid)
    }else if(room?.preview)separate(crowd.slice(1),street.valid);
    else separate(crowd,valid);
@@ -584,11 +586,38 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // Keep the desired distance while a wall shortens the actual boom.
    const tilt=Math.max(pitch,-Math.asin((surf.wet?.42:1)/radius));
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
-   offset=approach(offset,has(fishing,player.kind)?Math.min(1.12,radius*cam.aspect*.28):0,1-Math.exp(-dt*9));
-   if(offset>.001){
+   // Prefer the shoulder away from the Bait & Tackle sign. A nearby
+   // tent or lamp can occupy that lane at the outside marks. Compare
+   // camera clearance before shifting the focus, never move the player.
+   let shoulder516=0;
+   if(has(fishing,player.kind)){
+    const reach=Math.min(1.12,radius*cam.aspect*.28);
+    const preferred=Math.abs(p.z-shop.z)<5&&(p.z-shop.z)*s<0?-reach:reach;
+    let score=-1;
+    for(const shift of [preferred,-preferred,0]){
+     sideView.copy(D);peerChest.copy(B);
+     sideView.x+=c*shift;sideView.z+=s*shift;
+     peerChest.x+=c*shift;peerChest.z+=s*shift;
+     const free=radius*fraction(sideView,peerChest);
+     const clearance=free-Math.max(0,Math.abs(shift)-free*cam.aspect*.32)*3;
+     if(clearance>score+.08){score=clearance;shoulder516=shift}
+     if(clearance>=radius-.01)break
+    }
+   }
+   offset=approach(offset,shoulder516,1-Math.exp(-dt*9));
+   if(Math.abs(offset)>.001){
     B.x+=c*offset;B.z+=s*offset;D.x+=c*offset;D.z+=s*offset
    }
-   const limit=Math.max(.06,radius*fraction(D,B)-.05);
+   // Follow the quad through the gap, keeping the camera on the rider's
+   // layer while leaving the boardwalk's normal camera collision intact.
+   const under516=surf.patrol.vehicle==='atv'&&Math.abs(p.z-23.02)<3.6&&Math.abs(p.x)<13.5;
+   let hit516;
+   if(under516){
+    const a=clamp((13.5-Math.abs(p.x))/2.6,0,1);
+    D.y=approach(D.y,1.03,a);B.y=approach(B.y,clamp(B.y,.72,1.47),a);
+    hit516=street.fraction(D,B,.13,true)
+   }else hit516=fraction(D,B);
+   const limit=Math.max(.06,radius*hit516-.05);
    // Pull in immediately for a collision. Ease back out after passing an edge.
    boom=boom?Math.min(limit,approach(boom,radius-.05,1-Math.exp(-dt*18))):limit;
    const distance=boom;
@@ -666,6 +695,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
+  const wheel516=mountWheel516(scene);
   fair=fairground(scene,prefs);beach=sandBeach(scene);
   player=actor(me,true);
   for(const p of players)upsert(p);
@@ -710,9 +740,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');
     return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0})
    },
+   wheelAngle516:a=>{if(!dead)wheel516.rotation.z=-a},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
-   sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
+   wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
    correctHome:at=>!!room&&!room.preview&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&relocate(town.world({x:at.x,z:at.z,yaw:at.r})),
    relocate:at=>!room&&relocate(at)}
  }catch(e){destroy();throw e}
