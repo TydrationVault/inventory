@@ -1,6 +1,6 @@
 import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=18a1fb25";
-import {fairSolids} from './layout.js?v=18a1fb25';
-import {dockSolids} from './dock.js?v=18a1fb25';
+import {fairSolids} from './layout.js?v=7dd02151';
+import {dockSolids} from './dock.js?v=7dd02151';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 const streetBench=x=>[
@@ -14,6 +14,22 @@ const deckBench=x=>[
 ];
 export default [
  ...dockSolids,...fairSolids,...sandSolids,
+ // Match the stage rim with narrow world-space strips. The deck
+ // itself is never a landing zone.
+ ...(()=>{
+  const yaw=Math.atan2(3.5,-10.45),c=Math.cos(yaw),s=Math.sin(yaw);
+  const bounds=new Map();
+  for(let i=0;i<=500;i++){
+   const angle=(i/500-.5)*Math.PI;
+   for(const [x,z] of [[4.11*Math.sin(angle),-1.54+3.61*Math.cos(angle)],[(i/500-.5)*8.22,-1.72]]){
+    const X=-3.5+c*x+s*z,Z=70.45+c*z-s*x,k=Math.floor(X*10);
+    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,2,7.7];
+    r[2]=Math.min(r[2],Z);r[3]=Math.max(r[3],Z);
+    bounds.set(k,r)
+   }
+  }
+  return [...bounds.values()]
+ })(),
  // The trainer, companion and canvas awning stay on the west side of the pier.
  [-2.75,-1.86,22.6,23.4,2,4.1],[-2.2,-1.45,21.72,22.45,2,2.9],
  [-3.36,-2.92,21,24.6,2,4.6],

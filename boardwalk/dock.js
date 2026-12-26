@@ -1,7 +1,7 @@
 // Offshore geometry shares the coast's indexed tiles, culling, lights and material.
 export const centerZ=60, radius=16, walkRadius=15.30;
 const railR=radius-.19, steps=50, turn=2*Math.PI/steps, seatZ=73.25;
-const benches=[.85,5.25], lamps=[3,7,18,22,28,33,38,43,47];
+const benches=[5.25], lamps=[3,7,18,22,28,33,38,43,47];
 const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Back of the stall meets the inward face of the curved handrail. Leave
 // enough space for each rod and its cast to clear the neighboring lamps.

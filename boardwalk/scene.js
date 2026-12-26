@@ -1,6 +1,6 @@
-import {signInk} from './tackle.js?v=18a1fb25';
-import {upgradeCoast} from './architecture.js?v=18a1fb25';
-import {centerZ} from './dock.js?v=18a1fb25';
+import {signInk} from './tackle.js?v=7dd02151';
+import {upgradeCoast} from './architecture.js?v=7dd02151';
+import {centerZ} from './dock.js?v=7dd02151';
 import * as T from './three.js?v=18a1fb25';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});

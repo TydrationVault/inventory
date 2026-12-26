@@ -5387,6 +5387,116 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
 #tyd-refresh small:not([hidden]){display:block;margin-top:16px;color:#b0cfdf;font-size:13px}
 
 </style>
+<style>
+#bw.vl-on :is(.bw-top,.bw-tools,.bw-use,.bw-left,.bw-mid,.bw-hint,.t14-tip,.t14-pin,.bws-head,.bw-low,.bw-over){visibility:hidden}
+#bw .vl44{--honey:#ffda87;--aqua:#7bebd8;--blue:#173a58;padding:max(9px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));align-items:flex-end;background:linear-gradient(0deg,#05142d73,transparent 70%);color:#f4fbff;line-height:1.32}
+#bw .vl44 .bw-card{width:100%;max-width:452px;border:1px solid #eeba63aa;border-radius:21px;background:linear-gradient(145deg,#133654f7,#05162dfc 85%);box-shadow:0 9px 35px #040d2088,inset 0 0 0 3px #17314a}
+#bw .vl44 .bw-card header{padding:7px 10px 6px 17px;border-color:#6d9ebd4f}
+#bw .vl44 h2{font:700 25px/1.2 Georgia,serif;color:var(--honey)}
+#bw .vl44 h3{font:700 22px Georgia,serif;color:var(--honey);margin:8px 0 0}
+#bw .vl44 .bw-scroll{display:flex;flex-direction:column;gap:10px;padding:12px 16px 16px}
+#bw .vl44 .bw-scroll>*{flex:none}
+#bw .vl44 .vl-btn{box-sizing:border-box;font:700 14px/1.25 system-ui,sans-serif;color:inherit;cursor:pointer;border:1px solid #639bc066;border-radius:12px;background:#173a58;min-height:44px;padding:9px;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}
+#bw .vl44 .vl-btn:hover:enabled{border-color:var(--honey);filter:brightness(1.12)}
+#bw .vl44 button:focus-visible{outline:3px solid var(--aqua);outline-offset:1px}
+#bw .vl44 .vl-status{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bw .vl44 .vl-lamp{display:flex;align-items:center;gap:9px;color:var(--aqua);font:700 14px/1.2 system-ui;text-overflow:ellipsis;overflow:hidden}
+#bw .vl44 .vl-lamp:before{display:block;content:"";flex:none;width:8px;height:8px;border-radius:100%;background:currentColor;box-shadow:0 0 10px #51ebd7}
+#bw .vl44 .vl-link{padding:6px 13px;min-height:38px;border-radius:20px;color:#fff2ce;flex:none}
+#bw .vl44 .vl-info,#bw .vl44 .vl-err{font:500 14px/1.4 system-ui;color:#c7dded;margin:0}
+#bw .vl44 .vl-err{color:#ffc8af}
+#bw .vl44 :is(.vl-grid,.vl-mode){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bw .vl44 .vl-mode{padding:3px;border-radius:13px;background:#05152bcc;gap:3px}
+#bw .vl44 .vl-mode button{border:0;color:#d1e1f6;background:transparent;min-height:40px}
+#bw .vl44 .vl-mode [aria-pressed=true]{background:#205d73;color:#fcffff;box-shadow:0 1px 3px #0004}
+#bw .vl44 .vl-tile{background:linear-gradient(125deg,#21527c,#102b4b);text-align:left;justify-content:flex-start;min-height:72px}
+#bw .vl44 .vl-tile span{display:grid;gap:3px}
+#bw .vl44 .vl-tile small{font-weight:600;color:var(--aqua);font-variant-numeric:tabular-nums}
+#bw .vl44 .vl-tile.vl-prem{border-color:#be915664;background:linear-gradient(125deg,#66472e,#342d39);color:#ffe7aa}
+#bw .vl44 .vl-tile:disabled{filter:saturate(.45);opacity:.67;cursor:default}
+#bw .vl44 .vl-art{width:clamp(35px,11vw,53px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 2px #0005)}
+#bw .vl44 .vl-next{background:linear-gradient(#ffe198,#ffba48);color:#20202c;border-color:#ffdf91}
+#bw .vl44 .vl-bag{border-color:#daa64e8c;color:var(--honey);background:#0d2741}
+#bw .vl44 .vl-line{font:700 15px/1.28 system-ui;text-align:center;color:#fff1cd;overflow-wrap:anywhere}
+#bw .vl44[data-mode=show],#bw .vl44[data-mode=waiting],#bw .vl44[data-mode=watch],#bw .vl44[data-mode=receipt]{background:none}
+#bw .vl44:is([data-mode=show],[data-mode=waiting],[data-mode=watch],[data-mode=receipt]) header{position:absolute;right:0;top:0;border:0}
+#bw .vl44:is([data-mode=show],[data-mode=waiting],[data-mode=watch],[data-mode=receipt]) h2{display:none}
+#bw .vl44:is([data-mode=show],[data-mode=waiting],[data-mode=watch],[data-mode=receipt]) [data-x]{background:#07213dec}
+#bw .vl44:is([data-mode=show],[data-mode=waiting],[data-mode=watch]) .bw-scroll{padding:14px;justify-content:center;align-items:center;flex-direction:row;flex-wrap:wrap}
+#bw .vl44 .vl-actions{display:flex;gap:6px}
+#bw .vl44 .vl-actions button{flex:1}
+@media(min-width:900px){#bw .vl44:is([data-mode=menu],[data-mode=review]){align-items:center;justify-content:flex-end;padding-right:clamp(16px,3.5vw,70px);background:linear-gradient(270deg,#0711248c,transparent 56%)}#bw .vl44:is([data-mode=menu],[data-mode=review]) .bw-card{max-width:min(39vw,420px)}}
+@media(max-width:435px),(max-height:675px){#bw .vl44 .bw-scroll{gap:8px;padding:10px 12px 12px}#bw .vl44 .vl-tile{padding:7px 4px;gap:5px;font-size:12px;min-height:61px}#bw .vl44 .vl-tile small{font-size:11px}#bw .vl44 .vl-info{font-size:13px}#bw .vl44 .vl-actions button{font-size:13px;padding:6px}}
+
+/* Station inventory. All controls live inside the existing Boardwalk window. */
+#bw .vi44 .bw-card {
+  width:min(100%,720px);
+  background:linear-gradient(165deg,#103957 0%,#0c2442 36%,#071b34 100%);
+  border-color:#45778e;
+}
+#bw .vi44 .bw-scroll {padding:0 18px 20px;scroll-padding-block:8px}
+#bw .vi44 header {gap:12px;background:#071e35a6;border-color:#b8edff29;flex-shrink:0}
+#bw .vi44-badge {margin-right:auto;font-size:12px;font-weight:700;color:#97e9de;display:flex;align-items:center;gap:6px}
+#bw .vi44-badge::before {content:"";display:inline-block;width:10px;height:8px;margin-top:4px;border-radius:2px;background:currentColor;box-shadow:0 -4px 0 -2px #0a263d,0 -5px 0 -1px currentColor}
+#bw .vi44-bar {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0 6px}
+#bw .vi44 :is(.vi44-up,.vi44-sync,.vi44-action) {background:none;border:0;cursor:pointer;font:700 14px/1.15 Inter,sans-serif;min-height:44px;color:#93ebe3;padding:6px 3px;margin:0;border-radius:8px}
+#bw .vi44 .vi44-sync[aria-busy] {opacity:.55}
+#bw .vi44-summary {font-size:13px;font-weight:600;color:#cee4f7;font-variant-numeric:tabular-nums}
+#bw .vi44-tools {display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:9px}
+#bw .vi44-tools :is(input,select) {font:500 15px/1.2 Inter,sans-serif;background:#06182ec9;color:#f4f8ff;min-width:0;width:100%;min-height:44px;border:1px solid #4c7291;border-radius:11px;padding:7px 10px;box-sizing:border-box;color-scheme:dark}
+#bw .vi44-tools input {user-select:text;-webkit-user-select:text}
+#bw .vi44-tools input::placeholder {color:#b0c9dd}
+#bw .vi44-status {font-size:14px;color:#fada95;margin-block:10px}
+#bw .vi44-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#bw .vi44-grid> :is(.vi44-empty,.vi44-action) {grid-column:1/-1;text-align:center}
+#bw .vi44-empty {color:#d4eaff;margin:12px 0}
+#bw .vi44-grid .vi44-action {background:#153958;border:1px solid #396083}
+#bw .vi44 [data-tier] {--vi-tier:#d4dfef}
+#bw .vi44 [data-tier=uncommon] {--vi-tier:#88eead}
+#bw .vi44 [data-tier=rare] {--vi-tier:#82cbff}
+#bw .vi44 [data-tier=epic] {--vi-tier:#d3aaff}
+#bw .vi44 [data-tier=legendary] {--vi-tier:#ffbc6b}
+#bw .vi44 [data-tier=mythic] {--vi-tier:#ffdf66}
+#bw .vi44-item {
+  position:relative;min-width:0;border:1px solid #42607c;border-radius:15px;
+  background:linear-gradient(to bottom,#154261,#0c203c);color:#f6faff;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  padding:9px 6px 10px;line-height:1.2;font:700 14px/1.25 Inter,sans-serif;
+  border-color:color-mix(in srgb,var(--vi-tier) 37%,#183348);
+  background:radial-gradient(ellipse 85% 65% at 50% 26%,color-mix(in srgb,var(--vi-tier) 20%,#0f2745),#0a1d36);
+}
+#bw .vi44-item>b {overflow-wrap:anywhere;white-space:normal;max-width:100%}
+#bw .vi44-item small,#bw .vi44-notes small {display:block;color:var(--vi-tier);font:700 12px/1.2 Inter,sans-serif;margin-top:auto}
+#bw .vi44-qty {position:absolute;right:6px;top:6px;background:#071a31e8;border:1px solid #c4ecff2b;border-radius:8px;color:#f2fbff;padding:3px 6px;font:700 12px/1.2 Inter,sans-serif}
+#bw .vi44-art {display:grid;place-items:center;position:relative;width:78%;aspect-ratio:1;max-width:108px;color:var(--vi-tier);font:800 34px/1 Inter,sans-serif}
+#bw .vi44-art img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#bw .vi44-detail {display:flex;align-items:center;gap:18px;border-radius:16px;padding:12px;background:#081a30ba}
+#bw .vi44-detail .vi44-art {width:42%;max-width:246px;flex:none;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--vi-tier) 21%,#0a253a),transparent)}
+#bw .vi44-notes {display:grid;gap:9px;overflow-wrap:anywhere}
+#bw .vi44-notes strong {font:700 23px/1.17 var(--t2-serif);color:white}
+#bw .vi44-notes p {margin:0;color:#cbe0f6;font:400 14px/1.4 Inter,sans-serif}
+#bw .vi44-value {color:#ffdd86}
+#bw .vi44 :is(button,input,select):focus-visible {outline:3px solid #8af6ed;outline-offset:1px}
+@media(hover:hover){
+  #bw .vi44-item:hover {border-color:var(--vi-tier);box-shadow:inset 0 0 0 1px var(--vi-tier)}
+  #bw .vi44 :is(.vi44-up,.vi44-sync,.vi44-action):hover {color:white}
+}
+@media(max-width:600px) {
+  #bw .vi44 .bw-scroll {padding:0 12px 14px}
+  #bw .vi44 header {padding:8px 12px}
+  #bw .vi44-tools {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #bw .vi44-tools input {grid-column:1/-1;font-size:16px}
+  #bw .vi44-tools select {padding-inline:6px;font-size:14px}
+  #bw .vi44-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #bw .vi44-item {font-size:13px}
+  #bw .vi44-detail {flex-direction:column;text-align:center;gap:10px}
+  #bw .vi44-detail .vi44-art {width:min(68%,30vh)}
+}
+@media(max-width:374px) {
+  #bw .vi44-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+</style>
 </head>
 <body>
 <a class="sh2-skip" href="#sh2main" id="sh2skip">Skip to the page</a>
@@ -5454,9 +5564,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260843" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260843'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260843" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260843'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260843" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260843'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260944'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260944'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260944'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5471,9 +5581,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260843" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260843'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260843" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260843'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260843" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260843'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260944'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260944'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260944'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -12869,7 +12979,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612260843";
+const HERO_PIC_V = "202612260944";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -17106,7 +17216,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612260843";
+const TYD_BUILD = "202612260944";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -17246,8 +17356,11 @@ function vTry(){
   window.addEventListener("pageshow",e=>vCheck(e.persisted));
   window.addEventListener("online",()=>vCheck(true));
   window.addEventListener("focus",wake);
-  setInterval(()=>vCheck(true),20000);
-  if(document.readyState==="complete")wake()
+  setInterval(()=>vCheck(true),12000);
+  // An activity can run without a page navigation, including in a restored tab.
+  window.addEventListener("pageshow",()=>vCheck(false));
+  document.addEventListener("resume",()=>vCheck(true));
+  if(document.readyState==="complete")wake();else window.addEventListener("load",wake,{once:true})
 })();
 
 /* =====================================================================================
@@ -21532,7 +21645,7 @@ function v9Reveal(parent, r) {
   }
   global.TyVaultFullscreen = Object.freeze({
     preload, show, setMuted, rate:RATE,
-    get ready() { return Boolean(player); }, get mode() { return player ? player.mode : null; }, stats() { return player ? player.stats() : null; },
+    stationPlayer() { return current ? null : player; }, get ready() { return Boolean(player); }, get mode() { return player ? player.mode : null; }, stats() { return player ? player.stats() : null; },
     look(name) { return player && player.look ? player.look(name).catch(() => false) : Promise.resolve(false); },            // (site: the normal or the Premium Vault's look, before the safe drops)
     prepare(tier) { return player ? player.ready(String(tier || '').toLowerCase()).catch(() => false) : Promise.resolve(false); },   // the light of this rarity, before the safe drops
     clock, relayout() { current?.relayout?.(); },
@@ -30958,6 +31071,7 @@ const BWK = (function () {
   /* ---------- a visit ---------- */
   const mod = () => import(new URL("boardwalk/world.js?v=" + V, document.baseURI).href);
   function enter() {
+    if(typeof vCheck==="function")vCheck(false);
     if (!ME) return openLogin(true); if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
     const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
     el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><button type="button" class="bw-room" title="See players in this session" aria-haspopup="dialog"><b>The Boardwalk</b><span></span></button><button type="button" class="bw-b" data-a="menu" aria-label="Settings" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave" aria-label="Leave Boardwalk">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden>Shift to jog. C to crouch. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
@@ -31173,7 +31287,7 @@ const BWK = (function () {
       bindings(Object.keys(map.studio||{}))+'<button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
     const actionGrid='<p>D-pad to move · '+padName(0)+' select · '+padName(1)+' back · '+padName(4)+' / '+padName(5)+' tabs</p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.3</p>',actionGrid];
+      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.4</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -31360,9 +31474,10 @@ const BWK = (function () {
   /* one window at a time inside the Boardwalk: {title, html | node, cls, closeKey, onClose} -> {el, body, close}. Walking pauses, the room stays connected. Escape, the close button, a tap outside,
      B on a controller and closeKey (the key that opened it) close it. Arrow keys and the d-pad move the focus. */
   function win(o) {
+    if(typeof vCheck==="function")vCheck(false);
     const v = S; if (!v || !v.inside) return null; if (v.menu) shut(v); if (v.win) v.win.close(); const w = document.createElement("div"); w.className = "bw-pan bw-win" + (o.cls ? " " + o.cls : ""); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", o.title);
     w.innerHTML = '<div class="bw-card"><header><h2></h2><button type="button" class="bw-b" data-x aria-label="Close">' + (T2.ic("X", 20) || "Close") + '</button></header><div class="bw-scroll"></div></div>'; w.querySelector("h2").textContent = o.title; const body = w.querySelector(".bw-scroll"); if (o.node) body.appendChild(o.node); else body.innerHTML = o.html || "";
-    const api = { el: w, body, close() { if (v.win !== api) return; v.win = null; w.remove(); hold(v, "win", false); if (o.onClose) try { o.onClose(); } catch (e) { console.warn(e); } } }; v.win = api; hold(v, "win", true);
+    const api = { el: w, body, close() { if (v.win !== api) return; v.win = null; w.remove(); hold(v, "win", false); if(typeof vCheck==="function")vCheck(false); if (o.onClose) try { o.onClose(); } catch (e) { console.warn(e); } } }; v.win = api; hold(v, "win", true);
     if (o.full) {
       w.replaceChildren(o.node);v.el.appendChild(w);
       w.tabIndex=-1;w.focus({preventScroll:true});
@@ -31875,10 +31990,11 @@ const BWK = (function () {
     function atBooth(){
       const p=A.world()?.snapshot?.(),town=A.flag("town514");
       if(town){const k=town.near();if(k||p?.inside)return k}
-      return A.flag("surf5142")?.near()||A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p);
+      return A.flag("surf5142")?.near()||A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p)||A.flag("live144")?.prompt();
     }
     async function launch(k){
       if(booth || line || !A.free())return;
+      if(k.id==="vaultlive"){A.flag("live144")?.open();return}
       if(k.surf){A.flag("surf5142")?.use();return}
       if(k.town){A.flag("town514")?.use(k);return}
       if(k.id==="welcome"){beginTour();return}
@@ -32869,6 +32985,7 @@ const BWSocial = (function (A) {
   rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Watch the gold dot sway. Release when it crosses a bottle top."],
   cans:["Can Knockdown","Find the stack of cans on the round dock.","game","Aim near the bottom of the stack to topple more cans."],
   hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim up and across. Release as the power reaches the narrow gold mark."],
+  vaultlive:["The Vault","Walk to the round end of the pier. Face the game booths and look left for the gold vault.","vault","Use Interact to open a vault, watch the live show or view your collection. The first player keeps the stage until they step off. Other players can open privately."],
   prizes:["Prize Counter","Walk to the far edge of the round dock.","game","Spend tickets on cosmetics here or save them for a home or a dog."],
   vault:["My Vault","Find the gold vault inside your home.","vault","Choose a frame or table. Tap an item from your vault, then confirm."],
   door:["Return outside","Walk back to the door or use Leave home in the Guide.","home","Guests return to the pier when the owner leaves."]
@@ -33154,6 +33271,7 @@ const BWSocial = (function (A) {
     box("t14-grid",...(!S.town.offHomes?[destination("starter","Claim & decorate")]:[]),...(!S.town.offPets?[destination("trainer","Adopt & train")]:[]),
      destination("bait","Rod & bait"),destination("sand","Build & vote"),
      card("Carnival","3 ticket games",games,mark("game")),destination("prizes","Spend tickets")));
+   items.push(destination("vaultlive","Open a vault or watch a live drop"));
    if(S.surf)items.push(card("Kai the surfer",S.surf.stage==="done"?"Quest 2 · Coming soon":S.surf.compass?"Kai’s compass · In your bag":"Quest 1 · Kai’s compass",S.surf.menu,mark("compass")));
    if(!S.town.offHomes)items.push(card("Shore Street","Compare homes or visit a player",()=>withState(houses),mark("home")));
    items.push(card("Boardwalk wallet","Earn, exchange or buy tickets",()=>withState(wallet),mark("vault")));
@@ -33194,7 +33312,7 @@ const BWSocial = (function (A) {
   }
   if(!h&&k==="surfer"&&s.surf)return s.surf.hint(pad);
   const d=t.route(k);if(!d){b.hidden=true;return}
-  const arrived=a?.key===k||a?.id===k||(k==="bait"&&A.world()?.nearby()?.shop)||A.W()?.nearestGame?.(A.world().snapshot())?.id===k||(k==="sand"&&A.W()?.shoreAction?.(A.world().snapshot())?.id===k);
+  const arrived=(k==="vaultlive"&&!!A.flag("live144")?.prompt())||a?.key===k||a?.id===k||(k==="bait"&&A.world()?.nearby()?.shop)||A.W()?.nearestGame?.(A.world().snapshot())?.id===k||(k==="sand"&&A.W()?.shoreAction?.(A.world().snapshot())?.id===k);
   s.hint.textContent=title(k)+(arrived?"  ·  Here":"  ·  "+d.meters+" m");
   s.next.textContent=k==="vault"?(pad?bind("vault")+" · Open My Vault":"Tap to open My Vault"):arrived?"Tap the station action or press E / "+(window.BWPad?.label("interact")||"X"):d.hint||"Follow the arrow";
   directionArrow(s,arrived,d.angle);
@@ -33739,6 +33857,7 @@ const BWSocial = (function (A) {
   const tip=btn("",()=>{
    if(S.request)return openGuide();
    if(here()?.preview)return leave();
+   if(!here()&&S.target==="vaultlive"&&A.flag("live144")?.prompt())return A.flag("live144").open();
    if(!here()&&S.surf&&(S.target==="surfer"||(!S.target&&S.surf.near())))return S.surf.menu();
    if(own()&&here()&&(S.target==="vault"||S.town.near()?.id==="vault"))return gallery();
    openGuide()
@@ -34433,6 +34552,470 @@ const NEWS = (function () {
      VACTS.insertBefore(b,VACTS.lastElementChild)
    }).catch(()=>{})
  };
+})();
+
+
+;(() => {
+  // A view of the signed-in player's collection. Only the live show publishes anything.
+  const el=(tag,cls,text)=>{
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(text!=null)n.textContent=text;
+    return n;
+  };
+  const btn=(cls,label,fn)=>{
+    const b=el("button",cls,label);b.type="button";b.onclick=fn;return b;
+  };
+  const select=(label,entries)=>{
+    const field=el("select");
+    field.setAttribute("aria-label",label);
+    for(const [value,title] of entries)field.append(new Option(title,value));
+    return field;
+  };
+  const keyOf=()=>ME?.tiktok_key||ME?.site_key||null;
+  const owned=async key=>{
+    if(!key)return [];
+    const rows=await sbGet("vaults?select=key,items&key=eq."+encodeURIComponent(key));
+    const row=rows.find(r=>r.key===key);
+    if(row&&!Array.isArray(row.items))throw Error("Incomplete vault");
+    return row?.items||[];
+  };
+  const held=async(uid,live)=>{
+    const rows=[];
+    for(let offset=0;live();offset+=500){
+      const {data,error}=await sb.from("held_prizes").select("item,tier").eq("user_id",uid)
+        .is("moved_at",null).order("id").range(offset,offset+499);
+      if(error||!Array.isArray(data))throw Error("Held prizes unavailable");
+      for(const r of data)rows.push([r.item,r.tier,1]);
+      if(data.length<500)break;
+    }
+    return rows;
+  };
+  const boosts=async()=>{
+    const {data,error}=await sb.rpc("boost_state");
+    if(error||!data?.ok)throw Error("Boosts unavailable");
+    return p9List(data.owned).map(({kind,tier,qty})=>[p9Name(kind,tier),tier,qty]);
+  };
+  function art(row) {
+    const frame=el("span","vi44-art"),img=el("img");
+    img.alt="";img.decoding="async";frame.append(img);
+    const fallback=()=>frame.replaceChildren(el("b","",row.n.slice(0,1).toUpperCase()));
+    img.addEventListener("error",()=>queueMicrotask(()=>{if(!img.onerror&&img.complete&&!img.naturalWidth)fallback()}));
+    try{setIcon(img,row.n)}catch{fallback()}
+    return frame;
+  }
+  window.bwVaultInventory144=({back}={})=>{
+    const uid=ME?.id,key=keyOf(),s=BWK._.S;
+    if(!uid||!s?.inside||s.id!==uid||s.ac.signal.aborted)return null;
+    let ended=false,loading=false,generation=0,items=[],partial="",limit=30,selected=null,scroll=0,watch,summaryText="";
+    const same=()=>s===BWK._.S&&s.inside&&!s.ac.signal.aborted&&uid===ME?.id&&key===keyOf();
+    const w=BWK.api.win({title:"My Vault",cls:"vi44",onClose(){
+      ended=true;generation++;clearInterval(watch);
+      // stop(), opening settings, or replacing this dialog must never reopen the station.
+      queueMicrotask(()=>{if(same()&&!s.win&&!s.menu)back?.()});
+    }});
+    if(!w)return null;
+    const live=()=>!ended&&same()&&w.el.isConnected&&s.win===w;
+    watch=setInterval(()=>{if(!live()){clearInterval(watch);w.close()}},300);
+    const title=w.el.querySelector("h2"),badge=el("span","vi44-badge","Private view");
+    title.after(badge);
+    const up=btn("t14-back vi44-up","‹ Station",()=>selected?browse():w.close());
+    const sync=btn("vi44-sync","Refresh",load);
+    const bar=el("div","vi44-bar"),summary=el("span","vi44-summary");
+    bar.append(up,summary,sync);
+    const list=el("div","vi44-list"),tools=el("div","vi44-tools"),query=el("input");
+    query.type="search";query.placeholder="Search items";query.setAttribute("aria-label","Search items");
+    query.maxLength=80;query.autocomplete="off";
+    const tier=select("Filter rarity",[["","All rarities"],...TIER_KEYS.map(k=>[k,TIER_LABEL[k]]),["boost","Boosts"]]);
+    const sort=select("Sort items",[["rarity","Rarest first"],["value","Highest value"],["count","Most owned"],["name","Name A–Z"]]);
+    tools.append(query,tier,sort);
+    const grid=el("div","vi44-grid"),status=el("div","vi44-status"),detail=el("div","vi44-detail");
+    status.setAttribute("role","status");
+    list.append(tools,status,grid);
+    detail.hidden=true;
+    w.body.append(bar,list,detail);
+    up.focus({preventScroll:true});
+    const reset=()=>{query.value=tier.value="";filter();query.focus()};
+    const label=r=>fmt(r.c)+(r.c===1?" copy":" copies");
+    function card(r){
+      const b=btn("vi44-item","",()=>inspect(r,b));
+      b.dataset.tier=r.t;
+      b.append(art(r),el("span","vi44-qty","×"+fmt(r.c)),el("b","",r.n),el("small","",TIER_LABEL[r.t]));
+      return b;
+    }
+    function paint(){
+      const q=query.value.trim().toLocaleLowerCase(),f=tier.value;
+      const result=items.filter(r=>(!f||(f==="boost"?r.boost:r.t===f))&&r.n.toLocaleLowerCase().includes(q));
+      result.sort((a,b)=>(sort.value==="name"?0:sort.value==="count"?b.c-a.c:sort.value==="value"?b.value-a.value:ORDER[a.t]-ORDER[b.t]||b.value-a.value)||a.n.localeCompare(b.n));
+      const count=result.reduce((n,r)=>n+r.c,0);
+      summaryText=fmt(count)+(count===1?" item":" items");if(!selected)summary.textContent=summaryText;
+      status.textContent=partial;
+      grid.replaceChildren(...result.slice(0,limit).map(card));
+      if(!result.length){
+        const msg=items.length?"No matching items.":partial?"":"Open a vault at the station to see your first prize here.";
+        if(msg)grid.append(el("p","vi44-empty",msg));
+        if(items.length)grid.append(btn("vi44-action","Clear filters",reset));
+      }
+      if(result.length>limit)grid.append(btn("vi44-action","Show more · "+fmt(result.length-limit)+" left",()=>{
+        const first=limit;limit+=30;paint();grid.children[first]?.focus();
+      }));
+    }
+    function filter(){limit=30;paint()}
+    query.oninput=tier.onchange=sort.onchange=filter;
+    function inspect(r,origin){
+      selected=origin;scroll=w.body.scrollTop;
+      list.hidden=sync.hidden=true;detail.hidden=false;
+      up.textContent="‹ All items";summary.textContent=label(r);
+      detail.dataset.tier=r.t;
+      const notes=el("div","vi44-notes");
+      notes.append(el("small","",TIER_LABEL[r.t]),el("strong","",r.n));
+      if(r.boost){
+        notes.append(el("p","",p9What(r.boost.kind,r.boost.tier)+" Use it in Boosts on the website."));
+      }else{
+        if(Object.hasOwn(DESC,r.n))notes.append(el("p","",DESC[r.n]));
+        notes.append(el("b","vi44-value",fmt(r.value)+" Tydraters total"));
+        if(r.w.length)notes.append(el("p","","Includes the reduced value of traded copies."));
+        if(r.held)notes.append(el("p","",fmt(r.held)+" saved on your account until your vault is linked."));
+      }
+      detail.replaceChildren(art(r),notes);w.body.scrollTop=0;up.focus({preventScroll:true});
+    }
+    function browse(){
+      const origin=selected;selected=null;
+      detail.hidden=true;list.hidden=sync.hidden=false;up.textContent="‹ Station";summary.textContent=summaryText;
+      w.body.scrollTop=scroll;(origin?.isConnected?origin:up).focus({preventScroll:true});
+    }
+    w.el.addEventListener("keydown",e=>{
+      if(e.key==="Escape"&&selected){e.preventDefault();e.stopPropagation();browse()}
+    },true);
+    async function load(){
+      if(loading||!live())return;
+      const turn=++generation;
+      loading=true;sync.setAttribute("aria-busy","true");status.textContent="Checking your vault…";
+      let timer;
+      try{
+        const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),10000)});
+        const [stock,reserved,extras]=await Promise.race([Promise.allSettled([owned(key),held(uid,live),boosts()]),timeout]);
+        if(!live()||turn!==generation)return;
+        if((key&&stock.status==="rejected")||(!key&&reserved.status==="rejected"))throw Error("No vault");
+        const stash=reserved.value||[];
+        const heldCounts=new Map();
+        for(const [name] of stash)heldCounts.set(name,(heldCounts.get(name)||0)+1);
+        const all=[...stock.value,...stash,...(extras.value||[])];
+        items=rowsOf({items:all}).filter(r=>r.c>0).map(r=>({...r,held:heldCounts.get(r.n)||0,value:rowValue(r),boost:boostOf(r.n)}));
+        partial=reserved.status==="rejected"?"Saved prizes couldn’t load. Try Refresh.":extras.status==="rejected"?"Boosts couldn’t load. Try Refresh.":"";
+        paint();
+      }catch{
+        if(live())status.textContent=items.length?"Showing the last list. Try Refresh.":"Couldn’t load your vault. Try Refresh.";
+      }finally{
+        clearTimeout(timer);loading=false;sync.removeAttribute("aria-busy");
+      }
+    }
+    load();return w;
+  };
+})();
+
+;(()=>{
+ "use strict";
+ const A=BWK.api,now=()=>performance.now()/1000;
+ const button=(label,cls,fn)=>{
+  const b=document.createElement('button');b.type="button";b.className="vl-btn "+cls;b.textContent=label;b.onclick=fn;return b
+ };
+ const node=(t,c,s)=>{const el=document.createElement(t);el.className=c;el.textContent=s||"";return el};
+ const tierOf=t=>t==="cup"?"mythic":t==="gold"?"legendary":t;
+ const kinds={daily:"Free Vault",premium_free:"Free Premium",paid:"Standard Vault",premium:"Premium Vault"};
+ const delay=ms=>new Promise(ok=>setTimeout(ok,ms));
+ let state;
+ function start({again},v){
+  if(again&&state?.v===v){state.connect();return}
+  state?.stop();
+  const stage=v.world?.vaultStation;if(!stage)return;
+  const uid=A.me(),session=vReqId(),audio=A.audio(),sources=new Map(),cache=new Map();
+  let current=true,online=true,host=null,mine=false,publicId=null,panel=null,mode="",stock=null,err="",myEvent=null,serial=0;
+  let polling=false,next=0,renew=0,opening=false,pending=null,reading=0,lastStage=0,preferPrivate=false;
+  const valid=()=>current&&A.me()===uid&&BWK._.S===v&&v.inside&&!v.ac.signal.aborted;
+  const closeBy=()=>valid()&&online&&!v.world.town?.room&&stage.near();
+  const nameOf=id=>id===uid?ME?.username||"You":A.people().get(id)?.n||v.lobby?.find(x=>x.id===id)?.n||"A player";
+  const showPlayer=()=>host?nameOf(host):"";
+  function stopSound(k){
+   const s=sources.get(k);if(s){sources.delete(k);try{s.source?.stop();s.gain?.disconnect()}catch{}}
+  }
+  function sound(event,k){
+   stopSound(k);
+   if(!audio||A.get("muted")||document.hidden)return;
+   const clip={start:now()-event.age};sources.set(k,clip);
+   (async()=>{
+    const key=event.tier;
+    if(!cache.has(key)){
+     const src=V9.buf[key]||fetch("vault-opening/sound/"+key+".mp3").then(r=>r.ok?r.arrayBuffer():null);
+     cache.set(key,Promise.resolve(src).then(b=>b&&audio.decodeAudioData(b.slice(0))).catch(()=>null))
+    }
+    const buf=await cache.get(key),clock=v9fx().clock;
+    if(!buf||!valid()||sources.get(k)!==clip||audio.state!=="running")return;
+    const elapsed=now()-clip.start,at=clock.media(Math.max(0,elapsed));
+    if(at>=buf.duration)return;
+    const src=clip.source=audio.createBufferSource(),gain=clip.gain=audio.createGain();
+    src.buffer=buf;src.connect(gain);gain.connect(audio.destination);
+    const t0=audio.currentTime+Math.max(0,-elapsed);
+    src.playbackRate.setValueAtTime(clock.speed(at),t0);
+    for(const cue of [clock.start,clock.end])if(cue>at)src.playbackRate.setValueAtTime(clock.speed(cue),t0+clock.seconds(cue)-clock.seconds(at));
+    volume();src.start(t0,at)
+   })().catch(()=>{})
+  }
+  function volume(){
+   if(!sources.size)return;
+   const p=v.world.snapshot(),d=Math.hypot(p.x-stage.coords.x,p.z-stage.coords.z);
+   for(const [k,s] of sources)if(s.gain){
+    const mute=document.hidden||!online||A.get("muted")||v.world.town?.room||v.win&&!panel;
+    const value=mute?0:A.get("master")*A.get("effects")/10000*(k==="own"?1:Math.min(1,Math.max(0,(17-d)/10))*(myEvent?.private ? .17 : 1));
+    s.gain.gain.setTargetAtTime(value,audio.currentTime,.04)
+   }
+  }
+  function play(e,priv){
+   const ev={...e,tier:tierOf(e.tier),name:priv?nameOf(uid):showPlayer(),private:priv,art:Promise.resolve().then(()=>v9Art(e.item)).catch(()=>null)};
+   stage.play(ev);sound(ev,priv?"own":"live")
+  }
+  function accept(row,stamp,lag=0){
+   if(!row||!valid()||stamp<lastStage)return;
+   lastStage=stamp;
+   const was=host,oldMine=mine;
+   host=row.host||null;mine=!!row.mine;stage.setHost(showPlayer());
+   const e=row.event;
+   if(e?.id&&e.id!==publicId){
+    publicId=e.id;play({...e,age:Number(e.age)+lag},false)
+   }else if(!e&&publicId){
+    publicId=null;stage.clear("public");stopSound("live")
+   }
+   if((was!==host||oldMine!==mine)&&mode==="menu")paint();
+   if(mode==="watch")watchLabel()
+  }
+  const call=(op,params,ms=6500)=>vTimed(sb.rpc(op,params),ms);
+  async function sync(force=false){
+   if(!valid()||!online||document.hidden||polling||opening||(!force&&now()<next))return;
+   const p=v.world.snapshot();
+   if(v.world.town?.room||p.z<40)return;
+   const at=now(),pulse=mine&&closeBy()&&at>=renew,stamp=++serial;
+   next=at+(mine?2.3:publicId?1.5:1.12);polling=true;
+   try{
+    const {data,error}=await call("bw_stage_state",{p_session:session,p_action:pulse?"pulse":"watch"},4800);
+    if(error||!data)throw Error();
+    if(stamp<lastStage||!online)return;
+    if(pulse)renew=at+4;
+    accept(data,stamp,Math.min(.42,(now()-at)/2))
+   }catch{next=now()+1.8}
+   finally{polling=false}
+  }
+  function leave(){
+   if(!mine&&!opening)return;
+   mine=false;lastStage=++serial;
+   call("bw_stage_state",{p_session:session,p_action:"leave"},4000).catch(()=>{});
+   next=now()+.45
+  }
+  async function counts(){
+   const id=++reading;
+   try{
+    const {data:d,error}=await call("free_vault_status",{});
+    if(!valid()||id!==reading)return;
+    if(error||!d?.ok)throw Error();
+    stock={daily:+d.ready||0,paid:+d.credits||0,premium:+d.premium||0,premium_free:d.premium_free?.ready?1:0};
+    if(mode==="menu")paint()
+   }catch{
+    if(valid()&&id===reading&&mode==="menu"){err="Couldn’t load vaults. Try again.";stock=null;paint()}
+   }
+  }
+  function resetOwn(){
+   if(myEvent?.private)stage.clear(true);
+   myEvent=null;stopSound("own")
+  }
+  function close(){
+   panel=null;mode="";stage.focus(false);v.el.classList.remove("vl-on");
+   if(!myEvent||now()>=myEvent.end)resetOwn()
+  }
+  function view(kind){
+   if(!panel){
+    panel=A.win({title:"The Vault",cls:"vl44",onClose:close});
+    if(!panel)return false;
+    v.el.classList.add("vl-on");
+    panel.el.querySelector("[data-x]").setAttribute("aria-label","Back to the pier")
+   }
+   mode=kind;panel.el.dataset.mode=kind;stage.focus(true,kind);
+   panel.body.replaceChildren();panel.body.scrollTop=0;panel.el.querySelector("[data-x]").focus({preventScroll:true});
+   return true
+  }
+  function open(){
+   if(!closeBy())return;
+   sync(true);
+   if(opening)return waiting();
+   if(myEvent&&now()<myEvent.end)return showing();
+   resetOwn();err="";stock=null;preferPrivate=false;
+   if(!view("menu"))return;
+   paint();counts()
+  }
+  function inventory(){
+   if(!panel||opening)return;
+   panel.close();
+   window.bwVaultInventory144({back:()=>{if(closeBy()&&A.free())open()}})
+  }
+  function paint(){
+   if(!panel||mode!=="menu")return;
+   const body=panel.body,active=document.activeElement?.dataset?.vl;
+   body.replaceChildren();
+   const occupied=!!host&&!mine;
+   const h=node("div","vl-status");
+   h.append(node("b","vl-lamp",mine?"You’re live":occupied?"Live · "+showPlayer():"Stage open"));
+   if(mine)h.append(button("Step off","vl-link",()=>{leave();panel.close()}));
+   else if(host)h.append(button("Watch","vl-link",watch));
+   body.append(h);
+   const explain=mine?"The crowd sees your drops until you step off or walk away.":occupied?"Your vault opens beside the show. Only you see your animation.":"Open for the crowd or choose a private drop.";
+   body.append(node("p","vl-info",explain));
+   if(!occupied&&!mine){
+    const choice=node("div","vl-mode");
+    for(const [label,privateOnly] of [["Open live",false],["Private",true]]){
+     const b=button(label,"",()=>{preferPrivate=privateOnly;paint()});
+     b.dataset.vl=label;b.setAttribute("aria-pressed",String(privateOnly===preferPrivate));choice.append(b)
+    }
+    body.append(choice)
+   }
+   if(err){const msg=node("div","vl-err",err);msg.setAttribute("role","alert");body.append(msg)}
+   if(pending){
+    body.append(button("Check previous opening","vl-next",()=>pull(pending)))
+   }else if(!stock){
+    if(err)body.append(button("Try again","vl-next",open));
+    else body.append(node("p","vl-info","Checking your vaults…"))
+   }else{
+    const grid=node("div","vl-grid");
+    for(const [kind,label] of Object.entries(kinds)){
+     const n=stock[kind],prem=kind.startsWith("premium");
+     const b=button("","vl-tile"+(prem?" vl-prem":""),()=>review(kind,occupied||preferPrivate));
+     b.disabled=!n;b.dataset.vl=kind;
+     const art=node("img","vl-art");art.alt="";art.src="vault-opening/safe"+(prem?"-premium":"")+".webp";
+     const title=node("span","");title.append(node("b","",label),node("small","",n?n+" ready":"None ready"));
+     b.append(art,title);grid.append(b)
+    }
+    body.append(grid);
+   }
+   const bag=button("My Vault · View inventory","vl-bag",inventory);bag.dataset.vl="bag";body.append(bag);
+   const target=[...body.querySelectorAll("button:not(:disabled)")].find(e=>active&&e.dataset.vl===active)||body.querySelector(".vl-tile:enabled,.vl-next")||bag;
+   if(document.activeElement!==panel.el.querySelector("[data-x]")||stock)target.focus({preventScroll:true})
+  }
+  function review(kind,priv){
+   if(!closeBy()||!stock?.[kind]||!view("review"))return;
+   const title=node("h3","",kinds[kind]);
+   const about=priv?"Only you will see this animation.":"Everyone on the pier can watch. If someone gets there first, your drop opens privately.";
+   const go=button("Open vault","vl-next",()=>pull({kind,priv,req:vReqId()}));
+   panel.body.append(title,node("p","vl-info",about),go,button("Back","t14-back",()=>{view("menu");paint()}));go.focus()
+  }
+  function waiting(){
+   if(view("waiting"))panel.body.append(node("div","vl-line","Opening your vault…"))
+  }
+  function watchLabel(){
+   const txt=panel?.body.querySelector(".vl-line");
+   if(txt)txt.textContent=host?"Live · "+showPlayer():"Waiting for the next drop"
+  }
+  function watch(){
+   if(!view("watch"))return;
+   const back=button("Back","t14-back",open);panel.body.append(node("div","vl-line"),back);watchLabel();back.focus()
+  }
+  function showing(){
+   if(!view("show"))return;
+   const label=node("div","vl-line",myEvent.private?"Private drop":"Live on the pier");
+   label.setAttribute("role","status");panel.body.append(label);
+   panel.el.querySelector("[data-x]").focus({preventScroll:true})
+  }
+  function receipt(){
+   if(!panel||mode!=="show")return;
+   const e=myEvent;view("receipt");
+   const next=button("Open another","vl-next",open),row=node("div","vl-actions");
+   row.append(next,button("My Vault","",inventory));
+   if(mine)row.append(button("Step off","",()=>{leave();panel.close()}));
+   panel.body.append(node("div","vl-line",e.item+" · "+(e.boost?"Saved in Boosts":"Saved in My Vault")),row);next.focus({preventScroll:true})
+  }
+  function remember(q){
+   pending=q;
+   try{
+    if(q)localStorage.setItem("tyd_vopen",JSON.stringify({...q,t:Date.now(),uid}));
+   }catch{}
+  }
+  function retire(q){
+   pending=null;
+   try{if(JSON.parse(localStorage.getItem("tyd_vopen")||"null")?.req===q.req)localStorage.removeItem("tyd_vopen")}catch{}
+  }
+  async function pull(q){
+   if(!closeBy()||opening||VOPEN.busy||!panel||window.__VCHK?.pending)return;
+   const {kind,priv,req}=q;
+   const stamp=++serial;
+   opening=VOPEN.busy=true;lastStage=stamp;reading++;remember(q);waiting();
+   let data,error,lag=0;
+   try{
+    for(let i=0;i<3&&valid()&&online&&!window.__VCHK?.pending;i++){
+     if(i)await delay(i*450);
+     if(!valid()||!online||!closeBy()||window.__VCHK?.pending)break;
+     const t0=now();
+     try{
+      ({data,error}=await call("bw_stage_open",{p_kind:kind,p_req:req,p_session:session,p_live:!priv},7500));
+      lag=Math.min(.42,(now()-t0)/2);
+      if(!error&&data)break
+     }catch(e){error=e}
+    }
+    if(ME?.id!==uid)return;
+    if(data&&!error){
+     if(!data.ok)retire(q);
+     if(valid()&&online)accept(data.stage,stamp,lag)
+    }
+    if(error||!data?.ok||!data?.item){
+     if(!valid())return;
+     err=error||!data?"Connection interrupted. Check this opening again to recover the same result.":data.reason||"That vault isn’t ready yet.";
+     if(panel){stock=null;view("menu");paint();if(!pending)counts()}else A.say(err,4800);
+     return
+    }
+    const tier=tierOf(data.tier),boost=!!boostOf(data.item);
+    if(!data.again){
+     try{
+      if(boost)p9Load();
+      else if(data.held||!(ME.tiktok_key||ME.site_key))HELD.push([data.item,tier,1]);
+      else addPending(ME.tiktok_key||ME.site_key,ME.tiktok_name||ME.username,data.item,tier)
+     }catch{}
+    }
+    loadClaimState().then(()=>{if(ME?.id===uid)refreshDailyCards()}).catch(()=>{});
+    if(!valid()||!online||!closeBy()){
+     if(data.live)call("bw_stage_state",{p_session:session,p_action:"leave"},4000).catch(()=>{});
+     return
+    }
+    retire(q);renew=now()+4;next=now()+1.1;
+    const shared=data.live&&data.show_id&&data.stage?.event?.id===data.show_id;
+    const age=shared?Number(data.stage.event.age)+lag:-.10;
+    const t=now()-age;
+    myEvent={id:req,private:!shared,tier,item:data.item,boost,premium:kind.startsWith("premium"),age,end:t+8,reveal:t+5.24};
+    if(!shared)play(myEvent,true);
+    if(panel)showing()
+   }finally{opening=false;VOPEN.busy=false}
+  }
+  function tick(){
+   if(!valid())return;
+   if(mine&&(!online||!closeBy()))leave();
+   if(myEvent){
+    const t=now();
+    if(panel&&mode==="show"&&t>=myEvent.reveal){
+     const line=panel.body.querySelector(".vl-line");
+     if(line)line.textContent=myEvent.item+" · "+(myEvent.boost?"Saved in Boosts":"Saved in My Vault")
+    }
+    if(t>=myEvent.end){receipt();resetOwn()}
+   }
+   volume();sync()
+  }
+  const timer=setInterval(tick,180);
+  function wake(){if(!document.hidden)sync(true)}
+  document.addEventListener("visibilitychange",wake,{signal:v.ac.signal});
+  function lost(){
+   online=false;leave();panel?.close();resetOwn();publicId=host=null;stage.clear();stage.setHost("");stopSound("live")
+  }
+  state={v,connect(){online=true;next=0;sync(true)},lost,stop(){
+   current=false;clearInterval(timer);lost()
+  }};
+  A.flag("live144",{open,prompt:()=>closeBy()?{id:"vaultlive",label:"The Vault",name:"The Vault"}:null});
+  tick()
+ }
+ A.on("in",start);A.on("lost",()=>state?.lost());
+ A.on("out",()=>{state?.stop();state=null})
 })();
 
 </script>

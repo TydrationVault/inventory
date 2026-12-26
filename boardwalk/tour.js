@@ -1,8 +1,8 @@
 // Route coordinates are in world space. Every kiosk in layout.js receives a
 // flight stop automatically. Add other attractions to tourStops, supplying
 // their focal point, camera bearing, framing distance and caption.
-import {kiosks} from './layout.js?v=18a1fb25';
-import {counter,castingAngles} from './dock.js?v=18a1fb25';
+import {kiosks} from './layout.js?v=7dd02151';
+import {counter,castingAngles} from './dock.js?v=7dd02151';
 import {podiums} from './beach.js?v=18a1fb25';
 
 const captions={
@@ -21,6 +21,8 @@ export const tourStops=[
   x:sandX,z:sandZ-1.1,y:1.1,yaw:Math.PI,range:8.5,rise:4.25,wide:9.4},
  ...kiosks.map(k=>({title:k.name,text:k.tourText||captions[k.id]||'Walk up to this station to try it.',
   x:k.x-.6*k.s,z:k.z-.6*k.c,y:3.22,yaw:k.yaw,range:7.8,rise:2.55,wide:6.2})),
+ {title:'The Vault',text:'At the left of the arcade, open a vault for the crowd or watch a friend. You can check your own collection here too.',
+  x:-3.5,z:70.45,y:3.62,yaw:Math.atan2(3.5,-10.45),range:8.6,rise:2.3,wide:7.6},
  {title:'Bait & Tackle',text:'Meet the shopkeeper here. Bring tickets for bait and sell your catch.',
   x:counter.x+.28,z:counter.z,y:3.1,yaw:-Math.PI/2,range:7.1,rise:2.1,wide:9.1},
  {title:'Fishing',text:'Stand on one of the six fish marks. Cast and watch for a bite.',
