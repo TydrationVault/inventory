@@ -1,5 +1,5 @@
 import {patrol515} from './patrol515.js?v=f4b22521';
-import {freeSea,onSea} from './seas.js?v=f4b22521';
+import {freeSea,onSea} from './seas.js?v=38956cf9';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';

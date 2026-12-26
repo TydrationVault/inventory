@@ -1,6 +1,6 @@
 import {mountWheel516} from './wheel516.js?v=f4b22521';
 import {vaultStage} from './vault-stage.js?v=f4b22521';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=f4b22521';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=329478eb';
 import {enterCourt} from './court.js?v=18a1fb25';
 export {previewDog} from './pet-preview.js?v=f4b22521';
 export {dogPortrait} from './player-asset.js?v=5e737daa';
@@ -11,8 +11,8 @@ export {shoreAction} from './beach.js?v=e83d9f95';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
 export {activity} from './activity.js?v=d4719300';
 import {kiosks,nearestGame} from './layout.js?v=e83d9f95';
-export {loadGame} from './fair.js?v=f4b22521';
-import {fairground} from './fair.js?v=f4b22521';
+export {loadGame} from './fair.js?v=9b976744';
+import {fairground} from './fair.js?v=9b976744';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
 import {pier,rod,spots,shop} from './tackle.js?v=f4b22521';
@@ -20,13 +20,13 @@ import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech
 import {icon} from './catch-art.js?v=d4719300';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=f4b22521';
+import {life} from './life.js?v=ee5caf95';
 import * as street from './land.js?v=f4b22521';
 import {valid,slots,clamp,surface} from './land.js?v=f4b22521';
 import {neighborhood,tourHeight} from './neighborhood.js?v=f4b22521';
 import {clearWardrobe} from './wardrobe.js?v=f4b22521';
 import {person,dispose} from './person.js?v=f4b22521';
-import {coast} from './scene.js?v=f4b22521';
+import {coast} from './scene.js?v=9c22b5d6';
 import {controls} from './controls.js?v=f4b22521';
 import {soundscape} from './audio.js?v=e83d9f95';
 export {slots,nearestGame};

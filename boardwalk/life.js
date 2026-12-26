@@ -1,3 +1,4 @@
+import {lift517} from './land.js?v=f4b22521';
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
@@ -152,7 +153,7 @@ async function walker(route,signal){
   if(others)for(const actor of others.values())avoid(actor.pivot.position);
   const prev=side;
   side=clamp(side+(detour-side)*(1-Math.exp(-dt*7)),-.82,.82);
-  p.set(x+ux*u+uz*side,y,z+uz*u+ux*side);
+  p.set(x+ux*u+uz*side,y,z+uz*u+ux*side);if(y===2)p.y+=lift517(p.z);
   pivot.rotation.y=heading+(back?Math.PI:0)+Math.PI*smooth(clamp((clock-duration-.34)/.92,0,1));
   pivot.rotation.y+=(back?-1:1)*(uz-ux)*.3*clamp((side-prev)/Math.max(.001,dt),-1,1);
   view.copy(p);view.y+=1;view.applyMatrix4(cam.matrixWorldInverse);

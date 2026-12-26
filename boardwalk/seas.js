@@ -50,7 +50,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  }
  function passage(x,z){
   if(z<.42||z>shore||Math.abs(x)>5.52)return false;
-  for(const a of [1.17,3.5])if(Math.abs(Math.abs(x)-a)<.443&&Math.abs(z-1-4*Math.round((z-1)/4))<.44)return false;
+  for(const a of (z<7.02?[1.5,4.5]:[1.17,3.5]))if(Math.abs(Math.abs(x)-a)<.443&&Math.abs(z-1-4*Math.round((z-1)/4))<.44)return false;
   return true
  }
  function lower(dx,dz){

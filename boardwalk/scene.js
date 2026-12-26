@@ -1,6 +1,6 @@
 import {lift517} from './land.js?v=f4b22521';
 import {signInk} from './tackle.js?v=f4b22521';
-import {upgradeCoast} from './architecture.js?v=f4b22521';
+import {upgradeCoast} from './architecture.js?v=805ee372';
 import {centerZ} from './dock.js?v=e83d9f95';
 import * as T from './three.js?v=18a1fb25';
 export async function coast(scene,renderer,signal){
@@ -17,7 +17,6 @@ export async function coast(scene,renderer,signal){
  const triangles=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
  for(let i=0;i<xyz.length;i+=3){
   const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
-  if(Math.abs(x)<=(z<7?5.1:4.16)&&z>1&&z<39&&y>.04)xyz[i+1]+=lift517(z);
   if(y<0&&y>-.014&&z===34)xyz[i+2]=33.1
  }
  const geo=new T.BufferGeometry();
@@ -36,6 +35,7 @@ export async function coast(scene,renderer,signal){
     float pixel=max(fwidth(loc.x),fwidth(loc.z));
     diffuseColor.rgb *= (.99+(grain-.5)*.10*(1.-smoothstep(.008,.04,pixel)))*(1.-.27*smoothstep(29.5,34.,loc.z));
   }
+  float pierRise=abs(loc.x)<=5.01?1.15*clamp(min((loc.z-1.)/7.,(39.-loc.z)/7.),0.,1.):0.;
   if (abs(loc.y-2.)<.012 && loc.z>=44. && dot(loc.xz-vec2(0.,${centerZ}.),loc.xz-vec2(0.,${centerZ}.))<224.95){
     // Long staggered timber boards. Filter the seams and timber grain as
     // their projected width shrinks to avoid flicker in the distance.
@@ -53,7 +53,19 @@ export async function coast(scene,renderer,signal){
     float grain=sin(flow*31.+tone*5.+2.*sin(loc.x*1.3+flow*9.))*.029
                  +sin(flow*114.+tone*53.+sin(loc.x*3.8+tone*4.))*.017;
     diffuseColor.rgb*=vec3(1.04,.99,.94)*(.88+tone*.19+grain*(1.-smoothstep(.005,.03,px.y))-.42*max(joint.x,joint.y));
-  }else if (abs(loc.y-2.)<.012){
+  }else if(abs(loc.x)<=5.01 && loc.z>=-1. && loc.z<44. && abs(loc.y-2.-pierRise)<.044){
+    // Keep plank joints aligned with the .8 m mesh courses. Vary grain across each half-board.
+    float across=(loc.z+.98)*2.5;
+    float row=floor(across);
+    float u=loc.x*.225+row*.618;
+    vec2 f=fract(vec2(u,across)), px=max(fwidth(loc.xz),vec2(.0001));
+    vec2 edge=min(f,1.-f)*vec2(4.444,.4);
+    vec2 seams=(1.-smoothstep(vec2(.001),vec2(.009)+px,edge))*min(vec2(1.),.012/px);
+    float tone=fract(sin(dot(vec2(row,floor(u)),vec2(15.13,37.76)))*1371.54);
+    float grain=f.y*62.+sin(loc.x*2.3+row)*.95+sin(f.y*28.+loc.x)*.72;
+    float flow=(sin(grain)*.033+sin(grain*2.1+tone*8.)*.022)*(1.-smoothstep(.004,.028,px.y));
+    diffuseColor.rgb*=vec3(1.04,.99,.94)*(.88+.18*tone+flow-.47*max(seams.x,seams.y));
+  }else if(abs(loc.y-2.)<.012){
     vec2 g=loc.z< -1.?loc.xz:loc.zx;
     diffuseColor.rgb*=vec3(1.05,.98,.96);
     float b=fract(g.x*3.);
@@ -108,7 +120,7 @@ export async function coast(scene,renderer,signal){
  ctx.fillText('T Y D R A T I O N',512,84);ctx.font='bold 119px Georgia,serif';ctx.fillText('Boardwalk',512,218);
  const ink=signInk(sign);
  for(const side of [-1,1]){const plaque=new T.Mesh(new T.PlaneGeometry(3.35,.92),ink);
-  plaque.position.set(0,8.55,2.77+side*.214);plaque.rotation.y=side<0?Math.PI:0;scene.add(plaque)}
+  plaque.position.set(0,8.55+lift517(2.77),2.77+side*.214);plaque.rotation.y=side<0?Math.PI:0;scene.add(plaque)}
  const uniform={time:{value:0},lightMode:{value:false}};
  const vert=`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
  const sky=new T.Mesh(new T.SphereGeometry(240,32,16),new T.ShaderMaterial({

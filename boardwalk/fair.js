@@ -1,3 +1,4 @@
+import {lift517} from './land.js?v=f4b22521';
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
 import * as T from './three.js?v=18a1fb25';
 import {kiosks} from './layout.js?v=e83d9f95';
@@ -191,10 +192,10 @@ function festoons(scene,lamps){
  const wire=batch();
  // Both sides of the welcome arch and the double lamps beside the posts.
  for(const side of [-1,1]){
-  lamps.push([side*3.1,5.59,2.77,.93,0,0xffbc58]);
-  for(const z of [2.43,3.57])lamps.push([side*4.55,5.55,z,.95,0,0xffbd54]);
+  lamps.push([side*3.1,5.59+lift517(2.77),2.77,.93,0,0xffbc58]);
+  for(const z of [2.43,3.57])lamps.push([side*4.55,5.55+lift517(3.02),z,.95,0,0xffbd54]);
   for(let z=11.02;z<=43.1;z+=8)for(const dz of [-.60,.60]){
-   lamps.push([side*3.55,5.54,z+dz,.96,z*.25,0xffbd54])
+   lamps.push([side*3.55,5.54+lift517(z),z+dz,.96,z*.25,0xffbd54])
   }
  }
  for(const [i,[x,y,z]] of lampPositions.entries()){

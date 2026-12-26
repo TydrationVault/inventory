@@ -1,6 +1,6 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=f4b22521';
+import {flights,risers,lift517} from './land.js?v=f4b22521';
 import {towerShift} from './beach.js?v=e83d9f95';
 import {buildDock} from './dock.js?v=e83d9f95';
 
@@ -29,12 +29,36 @@ export function upgradeCoast(p,color,norm,idx){
  raise(172243,176816,1.16,1.87,1.55); // ice cream
  raise(176816,180480,1.04,2.00,1.38); // shelter
  raise(180480,185681,1.32,2.08,1.36); // café
- // Recess the three longitudinal stringers into the depth of the deck
- // across the ATV lane. These indexed sections stop at the next supports.
- for(const [i,j] of [[233605,233725],[236197,236317]])for(let n=i;n<j;n++){
-  const y=p[3*n+1];
-  if(y>=1.67&&y<1.922)p[3*n+1]=1.89+(y-1.67)*.11
+ // Use the original five pier sections. The first is ten metres wide
+ // and its last plank extends to 7.015625, beyond the nominal 7 m joint.
+ const spans=[229007,230751,233343,235935,238527];
+ for(const [j,base] of spans.entries()){
+  const end=spans[j+1]||241119;
+  for(let i=base;i<end;i++){
+   const q=3*i,y=p[q+1],z=p[q+2],part=i-base;
+   const pileZ=(j*8)+(z<j*8+3?1.02:5.02);
+   if(part>=380&&part<800){
+    // Cap timbers and piling heads move together. Feet remain on the sand.
+    if(y>0)p[q+1]+=lift517(pileZ)
+   }else if(part>=800&&part<968){
+    // Short knee braces under the side girders, clear of the centre lane.
+    const leg=j?3.5:4.5,inner=j?1.17:1.5;
+    const strip=Math.floor((part-800)/28)%3;
+    if(strip===1){p[q+1]=-12;continue}
+    const side=strip===0?-1:1;
+    const near=Math.abs(p[q])>(leg+inner)/2;
+    const u=Math.abs(p[q])-(near?leg:inner);
+    p[q]=side*((near?leg:leg-.66)+u);
+    p[q+1]=lift517(pileZ)+(near?.98:1.56)+y-(y>.8?1.355:.245)
+   }else{
+    // Keep lamp heads level and both ends of every timber at deck height.
+    const lamp=part>=(j?1816:968);
+    p[q+1]+=lift517(lamp?j*8+3.02:z)
+   }
+  }
  }
+ for(let i=255207;i<258372;i++)p[3*i+1]+=lift517(2.77);
+ for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]<36?35:37);
  // Whole lifeguard tower, including stair and roof flag, in coast.bin.
  move(295868,300520,...towerShift);
  // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
@@ -104,8 +128,14 @@ export function upgradeCoast(p,color,norm,idx){
  }
  // Dark timber under the physical plank gaps. Keep the seams, without
  // flickering strips of sky or sand between the planks on low camera angles.
- for(const [r,z,Z] of [[65.99,-5.99,-1.01],[4.98,-1.02,7],[3.98,7,44]]){
-  quad([-r,1.976,z],[r,1.976,z],[r,1.976,Z],[-r,1.976,Z],1,1,[95,64,47])
+ // Do not interpolate a single face across a change in grade.
+ for(const [r,z,Z] of [[65.99,-5.99,-1.01],[4.99,-1.02,1],[4.99,1,7.02],[3.99,7.02,8],[3.99,8,32],[3.99,32,39],[3.99,39,44]]){
+  const h=1.976+lift517(z),H=1.976+lift517(Z);
+  quad([-r,h,z],[r,h,z],[r,H,Z],[-r,H,Z],1,1,[95,64,47]);
+  if(r>5)continue;
+  for(const x of [0,r-.15,-r+.15]){
+   beam(x,.18,z,Z,h-.34,H-.34,.29,[94,62,44])
+  }
  }
  // Terminate the original pier at the new tangent. The final spans of
  // handrail still have both end caps and meet the circular perimeter.
@@ -124,6 +154,7 @@ export function upgradeCoast(p,color,norm,idx){
  for(let i=0;i<cursor;i+=3){
   const a=idx[i],b=idx[i+1],c=idx[i+2];
   if(a>=11980&&a<=135455&&Math.max(p[a*3+2],p[b*3+2],p[c*3+2])< -25.1 && Math.max(p[a*3+1],p[b*3+1],p[c*3+1])>.034)continue;
+  if(a>=229007&&a<241119&&spans.some(base=>a>=base+260&&a<base+380||a>=base+800&&a<base+968&&(Math.floor((a-base-800)/28)%3===1)))continue;
   idx[end++]=a;idx[end++]=b;idx[end++]=c
  }
  return idx.subarray(0,end)
