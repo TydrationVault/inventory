@@ -56,8 +56,12 @@ export function activity({container,world,id,send,signal}){
  function poll(){
   cancelAnimationFrame(frame);
   if(closed||wheel.hidden&&phase!=='bite')return;
-  const p=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected);
-  const a=!!p?.buttons[wheel.hidden?2:0]?.pressed,b=!!p?.buttons[1]?.pressed;
+  const pad=window.BWPad,p=pad?.current();
+  const a=wheel.hidden?pad?.pressed('interact',p):!!p?.buttons[0]?.pressed,b=!wheel.hidden&&!!p?.buttons[1]?.pressed;
+  if(wheel.hidden){
+   const key=pad?.hint('interact','E'),msg=key?'Reel in! · '+key:'Reel in!';
+   if(prompt.textContent!==msg)prompt.textContent=msg
+  }
   if(!wheel.hidden&&p){
    const [x,y]=p.axes;
    if(Math.hypot(x,y)>.57){const i=(Math.round(Math.atan2(x,-y)*4/Math.PI)+8)%8;if(i!==selected)select(i)}
@@ -95,7 +99,7 @@ export function activity({container,world,id,send,signal}){
   close();clearTimeout(finish);phase=kind||'';world.act(id,kind);
   prompt.hidden=!['cast','wait','bite','miss','reel'].includes(kind);
   prompt.classList.toggle('bite',kind==='bite');prompt.disabled=kind!=='bite';
-  prompt.textContent=({cast:'Casting…',wait:'Watch the bobber',bite:'Reel in!  ·  E / Tap / X',miss:'It got away',reel:'Reeling…'})[kind]||'';
+  prompt.textContent=({cast:'Casting…',wait:'Watch the bobber',bite:'Reel in!',miss:'It got away',reel:'Reeling…'})[kind]||'';
   if(kind==='bite'){
    nonce=data.token;padHeld=true;until=performance.now()+Math.max(0,Math.min(1500,data.remainingMs??1500));
    finish=setTimeout(()=>{if(phase==='bite')show('miss')},Math.max(0,until-performance.now()));

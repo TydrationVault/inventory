@@ -26,16 +26,76 @@ function setup(){
    for(const n of tools)map[n]=saved[n]
   }
  }catch{}
+ // The same pad may stay connected while the player types, taps or uses a mouse.
+ // Keep polling for button edges even when the current prompt belongs to touch.
+ let local=globalThis.matchMedia?.('(pointer: coarse)').matches?'touch':'keyboard';
+ let input=local,chosen=null,pending=false;
+ const samples=new Map();
+ function changed(){
+  if(pending||!globalThis.window?.dispatchEvent)return;
+  pending=true;
+  queueMicrotask(()=>{pending=false;window.dispatchEvent(new Event('bwinputchange'))})
+ }
  function save(){
   revision++;
   try{localStorage.setItem(key,JSON.stringify(map))}catch{}
+  changed()
+ }
+ function useLocal(kind){
+  local=kind;
+  if(input!==local){input=local;changed()}
+ }
+ if(globalThis.window?.addEventListener){
+  const listen=(type,fn)=>window.addEventListener(type,fn,{capture:true,passive:true});
+  listen('keydown',e=>{if(!e.repeat&&!e.isComposing)useLocal('keyboard')});
+  listen('wheel',e=>{if(!e.ctrlKey&&(e.deltaX||e.deltaY))useLocal('keyboard')});
+  listen('pointerdown',e=>useLocal(e.pointerType==='mouse'?'keyboard':'touch'));
+  listen('pointermove',e=>{
+   if(e.pointerType==='mouse'&&Math.abs(e.movementX)+Math.abs(e.movementY)>2)useLocal('keyboard');
+   else if(e.pointerType==='touch'&&e.buttons)useLocal('touch')
+  });
+  listen('gamepaddisconnected',e=>{
+   const i=e.gamepad?.index;
+   samples.delete(i);
+   if(chosen===i){chosen=null;useLocal(local)}
+  })
+ }
+ // Ignore idle pads, stick drift and held buttons. Keep a separate neutral
+ // threshold so noise near the edge cannot reclaim a prompt on every frame.
+ function activity(g,i){
+  let s=samples.get(i);
+  if(!s||s.id!==g.id){s={id:g.id,buttons:0,stick:[0,0,0,0]};samples.set(i,s)}
+  let mask=0;
+  for(let k=0;k<Math.min(16,g.buttons?.length||0);k++)if(g.buttons[k]?.pressed)mask|=1<<k;
+  let used=!!(mask&~s.buttons);s.buttons=mask;
+  for(let k=0;k<4;k++){
+   const x=g.axes?.[k]||0;
+   if(Math.abs(x)<.17)s.stick[k]=0;
+   else if(Math.abs(x)>.30&&(x*s.stick[k]<=0||Math.abs(x)>Math.abs(s.stick[k])+.30)){used=true;s.stick[k]=x}
+  }
+  return used
  }
  function current(){
-  try{
-   const list=navigator.getGamepads?.();
-   if(list)for(let i=0;i<list.length;i++)if(list[i]&&list[i].connected!==false)return list[i]
-  }catch{}
-  return null
+  let list;
+  try{list=navigator.getGamepads?.()}catch{}
+  let first=null,selected=null;
+  if(list)for(let i=0;i<list.length;i++){
+   const g=list[i];if(!g||g.connected===false)continue;
+   first??=g;
+   const idx=g.index??i;
+   if(activity(g,idx)&&(input!=='pad'||chosen!==idx)){
+    input='pad';chosen=idx;changed()
+   }
+   if(idx===chosen)selected=g
+  }
+  if(!selected&&chosen!=null){samples.delete(chosen);chosen=null;useLocal(local)}
+  if(!first)samples.clear();
+  return selected||first
+ }
+ function mode(){return input}
+ function active(){const g=current();return input==='pad'?g:null}
+ function hint(action,keyLabel,g=current()){
+  return input==='pad'&&g?prompt(action,g):input==='touch'?'':keyLabel
  }
  function button(name){
   const n=typeof name==='string'?name.toLowerCase():'';
@@ -67,7 +127,7 @@ function setup(){
  }
  function pressed(name,g=current()){return !!g?.buttons?.[button(name)]?.pressed}
  function reset(){map={...defaults,...studio};save()}
- return Object.freeze({defaults,studio,buttons,button,set,forDefault,label,prompt,current,pressed,reset,get revision(){return revision}})
+ return Object.freeze({defaults,studio,buttons,button,set,forDefault,label,prompt,current,mode,active,hint,pressed,reset,get revision(){return revision}})
 }
 export const BWPad=setup();
 if(typeof window!=='undefined')Object.defineProperty(window,'BWPad',{value:BWPad,configurable:true});

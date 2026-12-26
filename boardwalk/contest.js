@@ -1,7 +1,7 @@
 import {preview,names} from './preview.js?v=18f5be870a';
 import {sandExample} from './sand-model.js?v=18f5be870a';
 import {setBeach} from './sand-themes.js?v=18a1fb25';
-import {openStudio} from './sand-studio.js?v=18f5be870a';
+import {openStudio} from './sand-studio.js?v=430d7eecf9';
 
 const layout=`<style>
 :host{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#176474,#0a2741 60%,#051728);font:15px/1.35 Arial,sans-serif;color:#fff;text-align:left;overflow:auto;overscroll-behavior:contain;padding:calc(9px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));pointer-events:auto}
@@ -178,11 +178,12 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   if(dead)return;
   frame=requestAnimationFrame(pad);
   if(editing){held=null;return}
-  let g;try{g=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected)}catch{}
-  if(!g||document.hidden){held=null;el('turn').textContent='Drag to turn';return}
-  if(!held)el('turn').textContent='D-pad to move · Right stick to turn';
+  const g=window.BWPad?.current(),padMode=window.BWPad?.mode()==='pad';
+  const msg=padMode?'D-pad to move · Right stick to turn':'Drag to turn';
+  if(el('turn').textContent!==msg)el('turn').textContent=msg;
+  if(!g||document.hidden){held=null;return}
   const keys=g.buttons.map(b=>b?.pressed),press=k=>keys[k]&&held&&!held[k];
-  if(!held){held=keys;if(root.activeElement?.matches('button'))root.activeElement.classList.add('pad');return}
+  if(!held){held=keys;if(padMode&&root.activeElement?.matches('button'))root.activeElement.classList.add('pad');return}
   if(press(1))back();
   else if(press(0)){if(root.activeElement)root.activeElement.click();else focus(1,true)}
   else if(press(4)||press(5))browse(press(4)?-1:1);

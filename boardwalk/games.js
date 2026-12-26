@@ -369,7 +369,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  const pos=V(),vel=V(),goal=V();
  let mouse=null,ringGoal=null;
  let offset=0,loading=true,epoch=0,dead=false,frame,prev=0,score,shots,standing,flight,ended=false,charge=null,padHeld=false,backHeld=false,padArmed=false;
- let pitch=0,position=0,mode=matchMedia('(pointer:coarse)').matches?'touch':'desktop',started;
+ const currentMode=()=>window.BWPad?.mode()|| (matchMedia('(pointer:coarse)').matches?'touch':'keyboard');
+ let pitch=0,position=0,mode=currentMode()==='keyboard'?'desktop':currentMode(),started;
  let resultDir=false,resultReady=false;
  const keys=new Set();
  const play=k=>{try{cue?.(k)}catch{}};
@@ -725,7 +726,10 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  }
  const keyboard=['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter','Escape'];
  function input(dt){
-  let g;try{g=[...(navigator.getGamepads?.()||[])].find(p=>p?.connected)}catch{}
+  const g=window.BWPad?.current();
+  if(mode==='pad'&&currentMode()!=='pad'&&!charge&&!flight&&!ended){
+   mode=currentMode()==='touch'?'touch':'desktop';help()
+  }
   const pressed=i=>g?.buttons[i]?.pressed||false,a=pressed(0),b=pressed(1);
   if(!a&&!b)padArmed=true;
   if(padArmed&&b&&!backHeld){leave();return}
@@ -751,7 +755,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const k=(c,n)=>keys.has(c)||keys.has(n)?1:0;
   const dx=axis(0)+Number(pressed(15))-Number(pressed(14))+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft');
   const dy=axis(1)+Number(pressed(13))-Number(pressed(12))+k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
-  if((a||dx||dy)&&g&&mode!=='pad'&&!keys.size&&!left&&!right&&!charge?.direct){mode='pad';if(!flight&&!ended)help()}
+  if(currentMode()==='pad'&&g&&mode!=='pad'&&!keys.size&&!left&&!right&&!charge?.direct){mode='pad';if(!flight&&!ended)help()}
   if(!loading&&!flight&&!ended&&!left&&!right&&!charge?.direct&&(dx||dy))target(position+dx*dt*1.11,pitch+(rings?1:-1)*dy*dt*1.11);
   if(padArmed&&a&&!padHeld&&!left&&!right)down('pad')
   if(!a&&padHeld){if(g)release('pad');else if(charge?.source==='pad')cancel()}

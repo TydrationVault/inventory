@@ -4630,7 +4630,7 @@ body > #keysbox {position:fixed;z-index:9500}
 .bf510-use small { border:1px solid #aaddff61; border-radius:7px; padding:4px 6px; font-size:11px; }
 .bw-b.bf510-use.bf510-bite { background:linear-gradient(#fff6b3,#ffbd37); color:#12223a; box-shadow:0 0 0 4px #ffe69c47,0 5px 16px #011c3a88; }
 .bf510-use.bf510-bite small { border-color:#68400977; }
-@media (pointer:coarse) { .bf510-use small { display:none; } }
+#bw :is(.bf510-use,.br-button) small[hidden] {display:none}
 .bf510-catch { width:min(252px,calc(100% - 96px)); box-sizing:border-box; margin:auto; padding:15px 10px; box-shadow:0 10px 34px #02112266; background:radial-gradient(ellipse at 50% 32%,#20476af5,#071933fb 85%); border:1px solid #93b4d5; border-radius:20px; text-align:center; color:#ecf7ff; font-size:13px; line-height:1.35; overflow-wrap:anywhere; }
 .bf510-catch strong { color:#d3e4f4; font:800 11px/1.2 Inter,sans-serif; letter-spacing:2px; text-transform:uppercase; }
 .bf510-catch img { display:block; margin:-4px auto; width:min(126px,19vh); max-width:100%; filter:drop-shadow(0 4px 8px #001423a3); }
@@ -4708,7 +4708,7 @@ body > #keysbox {position:fixed;z-index:9500}
 #bw .bf510-catch small {font-size:16px;margin-top:6px}
 #bw .bf510-catch.bf510-rare {background:linear-gradient(150deg,#125957fa,#061c36fc);border-color:#75efbe}
 #bw .bf513-next {margin-top:14px;font-size:16px;min-height:44px;color:#ffdd8b}
-@media(pointer:coarse){#bw .br-button small {display:none}}
+#bw .br-button small {white-space:nowrap}
 @media(max-height:660px){
  #bw .bw-reeling {top:12px}
  #bw .bf510-catch img {width:min(146px,17vh)}
@@ -4921,7 +4921,13 @@ body > #keysbox {position:fixed;z-index:9500}
    content:"";width:8px;height:8px;flex:none;border-right:3px solid currentColor;
    border-top:3px solid currentColor;transform:rotate(45deg);border-radius:1px
  }
- #bw .bf510-use[data-station]:not([data-station=""]) small{display:none}
+ #bw .bf510-use[data-station]:has(small:not([hidden]))::after{display:none}
+ #bw .bf510-use[data-station] small{font-size:13px;padding:5px 6px;border-color:#80500077}
+ #bw .bf510-use[data-station] span{overflow-wrap:anywhere}
+ @media(max-width:389px){
+  #bw .bw-use .bf510-use[data-station]:has(small:not([hidden]))::before{display:none}
+  #bw .bw-use .bf510-use[data-station]:has(small:not([hidden])){width:72vw;padding-inline:9px}
+ }
  #bw .bf510-use.bf510-bite{min-width:min(246px,85vw);min-height:68px;font-size:23px}
  #bw .bf510-use[data-station="rings"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M17%204h6v10l4%207v13H13V21l4-7Z%22%20fill=%22%2324bab3%22/%3E%3Cpath%20d=%22M18%207h4%22%20stroke=%22%23ffe3aa%22%20stroke-width=%223%22/%3E%3Cpath%20d=%22M13%2020c-13%200-13%2010%207%2010s20-10%207-10%22%20stroke=%22%23511c0f%22%20fill=%22none%22%20stroke-width=%226%22/%3E%3Cpath%20d=%22M13%2020c-13%200-13%2010%207%2010s20-10%207-10%22%20stroke=%22%23ffcd57%22%20fill=%22none%22%20stroke-width=%224%22/%3E%3Cpath%20d=%22M5%2023c-1%203%205%205%209%205.5%22%20stroke=%22white%22%20fill=%22none%22/%3E%3C/svg%3E")}
  #bw .bf510-use[data-station="cans"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cg%20fill=%22%23ff7558%22%20stroke=%22%23ffd99e%22%3E%3Crect%20x=%2214%22%20y=%224%22%20width=%2212%22%20height=%2214%22%20rx=%222%22/%3E%3Crect%20x=%226%22%20y=%2221%22%20width=%2212%22%20height=%2214%22%20rx=%222%22/%3E%3Crect%20x=%2222%22%20y=%2221%22%20width=%2212%22%20height=%2214%22%20rx=%222%22/%3E%3C/g%3E%3Cpath%20d=%22M14%2011h12M6%2028h12M22%2028h12%22%20stroke=%22%23fff4ce%22%20stroke-width=%224%22/%3E%3C/svg%3E")}
@@ -6393,6 +6399,27 @@ html:has(#wvDialog516[open]){overflow:hidden}
 .wv-prize small{font:600 12px/1.3 system-ui;color:var(--tier)}
 .wv-found{font:600 13px system-ui;color:#bbd2ef;margin:8px 0}
 .wv-enter{width:100%;margin:8px 0 16px;text-align:center;color:#9ffbea;border-color:#6499a1;background:linear-gradient(135deg,#134353,#112948)}
+#bw .pad-tip5161 .bw-card{width:min(390px,94vw);height:auto;max-height:90dvh}
+.pad-tip-copy{display:grid;justify-items:center;gap:10px;text-align:center;padding:10px 10px 16px;color:#eef8ff;font:500 16px/1.48 system-ui}
+.pad-tip-copy svg{color:#83ecd7}.pad-tip-copy strong{color:#ffe39c;font-size:clamp(19px,5vw,23px)}
+.pad-tip-copy p{margin:0;max-width:32ch}.pad-tip-copy span{color:#9cddf6}
+#bw .pad-tip-copy button{width:100%;min-height:46px;margin-top:4px;background:#ffd878;color:#122444;border-radius:14px;font-weight:800}
+#as2vaults{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 16px}
+#as2vaults button{padding:12px 5px;align-items:center;justify-content:flex-start;gap:3px}
+#as2vaults b{font-size:clamp(14px,1.65vw,18px);margin:auto 0 0;text-wrap:balance}
+#as2vaults .wv-art img{margin:0;width:clamp(62px,10vh,94px);height:clamp(62px,10vh,94px);object-fit:contain}
+#as2vaults .wv-hanger{color:#9bfcef;bottom:2px;right:-9px}
+#as2vaults button:disabled{cursor:default;opacity:.83}
+#as2vaults .offer-label{color:#adebdc;font:600 13px/1.35 system-ui}
+#as2vaults button:disabled .offer-label{color:#c2cfe1}
+#as2vaults [aria-pressed=true] .offer-label{color:#ffe39c}
+.vault-heading5161{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.vault-heading5161 button{min-height:38px;color:#a1ecff;font-weight:700}
+@media(max-width:740px){#as2vaults{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#as2vaults button{padding:7px 3px}#as2vaults .offer-label{font-size:12px}#as2vaults .wv-art img{height:clamp(50px,8.5vh,74px);width:clamp(50px,8.5vh,74px)}#as2vaults .wv-hanger{width:23px;height:23px}#as2vaults .wv-hanger svg{width:17px;height:17px}}
+#bw .pad-tip5161{align-items:center;padding:12px}
+#bw .pad-tip5161 .bw-card{border-radius:20px;padding-bottom:0}
+#bw .pad-tip5161 .bw-scroll{padding-bottom:4px}
+@media(max-height:620px) and (max-width:420px){#as2vaults{margin-top:4px}#as2vaults button{padding-block:5px;gap:2px}#as2vaults .wv-art img{width:46px;height:46px}}
 #bw .vl44 .vl-tile .wv-art{display:inline-grid;margin:0}
 #bw .vl44 .vl-tile .wv-art img{width:clamp(34px,10vw,49px);height:clamp(34px,10vw,49px)}
 #bw .vl44 .wv-hanger{width:19px;height:19px;right:-3px;bottom:-2px}
@@ -13996,7 +14023,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612262205";
+const HERO_PIC_V = "202612262245";
 function heroPicUrl(x, dir) { if(Object.hasOwn(HERO_ALIAS516,x))x=HERO_ALIAS516[x];
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -18257,7 +18284,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612262205";
+const TYD_BUILD = "202612262245";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -25115,7 +25142,7 @@ function pvPaint() { const s = $("store"); if (s && !s.classList.contains("hidde
 async function pvAsk() {
   if (!PV.odds || !ME || PV.sale === true || PV.asked === ME.id) return; const id = PV.asked = ME.id;
   try { const { data, error } = await sb.functions.invoke("create-checkout", { body: { kind: "train", pack: -1, premium: true, check: true } }); PV.sale = !error && !!(data && data.ready); } catch (e) { PV.sale = false; }
-  if (PV.sale && ME && ME.id === id) pvPaint();
+  if (PV.sale && ME && ME.id === id) pvPaint(); else if(PV.asked===id)PV.asked="";
 }
 function renderStore() { if(!window.hall516?.inside&&["skips","boost"].includes(STORE_MODE))STORE_MODE="vault";const box = $("storebody"); if (!box) return; if (STORE_MODE === "tickets") ticketStore5141(box); else if (STORE_MODE === "skips") as2Skips(box); else if (STORE_MODE === "boost") p9Store(box); else { as2Buy(box); pvAsk(); } }
 const as2Terms = what => '<p class="sfine as2-terms">' + (what === "skips"
@@ -25135,16 +25162,51 @@ function as2Order() {                                                           
   const { q, pack } = AS2.buy, STORE = as2S(), p = pack ? (q === 1 ? STORE.unit : (STORE.packs.find(k => k[0] === q) || [])[1]) : null; if (p) return { q, pack: true, c: Math.round(p * 100) }; return Object.assign(bestVaultPrice(q, STORE), { q, pack: false });
 }
 function as2Buy(box) {
-  const body = as2Frame(box, "buy"), P = as2P(), STORE = as2S(), key = (P ? "premium" : "normal") + pvOn();
+  const body = as2Frame(box, "buy"), P = as2P(), STORE = as2S(), key = (P ? "premium" : "normal") + pvOn() + (ME?.id || "");
   if (!$("as2packs") || !body.contains($("as2packs")) || body.dataset.v !== key) {
-    body.dataset.v = key; const one = (k, img, name, unit, t) => '<button type="button" class="as2-vault' + (k ? " prem" : "") + '" data-v="' + k + '" aria-pressed="' + ((k === "premium") === P) + '"><img src="' + img + '" alt="" width="460" height="156"><b>' + name + "</b><strong>" + money(unit) + "</strong><span>" + t + "</span></button>";
+    body.dataset.v = key;
     const card = (q, p) => { const save = Math.round((1 - p / (q * STORE.unit)) * 100), tag = q === 50 ? "Best value" : q === 10 ? "Popular" : ""; return '<button type="button" class="pack as2-pack" data-q="' + q + '" aria-pressed="false"><b>' + q + (P ? " Premium" : " vault" + (q === 1 ? "" : "s")) + "</b><strong>" + money(p) + "</strong><span>" + (q === 1 ? "One opening" : money(p / q) + " each") + "</span>" + (save > 0 ? "<em>Save " + save + "%</em>" : "<em></em>") + (tag ? '<i class="as2-tag">' + tag + "</i>" : "") + "</button>"; };
-    body.innerHTML = '<button type="button" class="wv-enter" onclick="openWardrobe516()">Clothing Vaults · 300 designs · Compare all four</button><div class="as2-split buy' + (P ? " prem" : "") + '"><section class="t2-panel">' + (pvOn() ? '<h2 class="t2-h2">Choose an Item Vault</h2><div class="as2-vaults" id="as2vaults" role="group" aria-label="Which vault">' + one("", "vault-wave.webp", "Normal Item", STORE_N.unit, "Every rarity, Common to Mythic") + one("premium", "vault-wave-premium.webp", "Premium Item", STORE_P.unit, "Always Rare or better") + "</div>" : "") + '<h2 class="t2-h2">Choose a quantity</h2><p>' + (P ? "Each Premium Vault holds one random prize: Rare, Epic, Legendary or Mythic." : "Each vault holds one random prize. Open them here whenever you like.") + '</p><div class="as2-packs" id="as2packs" role="group" aria-label="Vault packs">' + card(1, STORE.unit) + STORE.packs.map(([q, p]) => card(q, p)).join("") + "</div>" +
+    body.innerHTML = '<div class="vault-heading5161"><h2 class="t2-h2">Choose a vault</h2><button type="button" class="linkbtn" onclick="openWardrobe516()">Preview all four</button></div><div class="as2-vaults" id="as2vaults" role="group" aria-label="Which vault"></div><div class="as2-split buy' + (P ? " prem" : "") + '"><section class="t2-panel"><h2 class="t2-h2">' + (P ? "Premium Item" : "Normal Item") + ' · Choose a quantity</h2><p>' + (P ? "Each Premium Vault holds one random prize: Rare, Epic, Legendary or Mythic." : "Each vault holds one random prize. Open them here whenever you like.") + '</p><div class="as2-packs" id="as2packs" role="group" aria-label="Vault packs">' + card(1, STORE.unit) + STORE.packs.map(([q, p]) => card(q, p)).join("") + "</div>" +
         '<div class="as2-custom"><label for="qn">Custom amount<small>1 to ' + STORE.max + '</small></label><div><button type="button" class="t2-btn" id="qm" aria-label="One less">\u2212</button><input class="t2-in" id="qn" type="number" min="1" max="' + STORE.max + '" inputmode="numeric"><button type="button" class="t2-btn" id="qp" aria-label="One more">' + T2.ic("Plus", 18) + "</button></div></div>" +
         '<div class="as2-order" id="ctot" aria-live="polite"></div><button type="button" class="t2-btn gold wide" id="cbuy">Review purchase</button>' + as2Terms("vaults") + '</section><section class="t2-panel as2-side"><img class="as2-safe" src="' + (P ? "vault-wave-premium.webp" : "vault-wave.webp") + '" alt="" width="460" height="156"><h2 class="t2-h2">' + (P ? "Premium Vault odds" : "Vault odds") + "</h2><p>" + (P ? "The chance of each rarity from one Premium Vault. No Common, no Uncommon." : "The chance of each rarity from one vault. " + (pvOn() ? "Normal Item odds are identical whether free or bought." : "Every vault has the same odds.")) + "</p>" + as2Odds(P ? "premium" : "") + (P && typeof p9Shop === "function" ? p9Shop() : "") +
         '<div class="as2-links">' + T2.btn("as2toodds", "Every prize", "Gift", "") + T2.btn("sopen", "My Vault", "Vault", "") + "</div></section></div>";
     const set = (q, pack) => { AS2.buy = { q: Math.max(1, Math.min(STORE.max, Math.floor(+q) || 1)), pack, v: AS2.buy.v }; as2BuyPaint(); }, i = $("qn");
-    if ($("as2vaults")) $("as2vaults").onclick = e => { const b = e.target.closest(".as2-vault"); if (!b || b.dataset.v === (AS2.buy.v || "")) return; AS2.buy.v = b.dataset.v; as2Buy(box); const n = $("as2vaults").querySelector('[aria-pressed="true"]'); if (n) n.focus({ preventScroll: true }); };
+    const choices=$("as2vaults");
+    function probe(b,buy=false){
+      const k=b.dataset.v,label=b.querySelector(".offer-label");
+      b.disabled=true;label.textContent="Checking…";
+      wardrobePay516.check(k,b,enabled=>{
+        b.disabled=!enabled;label.textContent=enabled?"Review purchase":"Unavailable";
+        if(buy&&enabled&&choices.isConnected&&!$("store").classList.contains("hidden"))window.buyWardrobe516(k,1)
+      })
+    }
+    for(const [k,title,unit] of [["","Normal Item",STORE_N.unit],["premium","Premium Item",STORE_P.unit],["clothing","Normal Clothing",1.99],["premium_clothing","Premium Clothing",6.99]]){
+      const clothing=k.includes("clothing"),premium=k.startsWith("premium"),b=document.createElement("button");
+      b.type="button";b.className="as2-vault"+(premium?" prem":"");b.dataset.v=k;
+      const name=document.createElement("b"),price=document.createElement("strong"),label=document.createElement("span");
+      name.textContent=title;price.textContent=money(unit);label.className="offer-label";
+      b.append(vaultHub516.cover(k||"paid"),name,price,label);choices.append(b);
+      if(clothing){
+        if(!ME)label.textContent="Sign in to buy";
+        else probe(b);
+      }else{
+        const selected=premium===P;
+        b.setAttribute("aria-pressed",String(selected));
+        b.disabled=premium&&!pvOn();
+        label.textContent=b.disabled?"Unavailable":selected?"✓ Selected":"See packs";
+      }
+    }
+    choices.onclick=e=>{
+      const b=e.target.closest("button[data-v]");if(!b||b.disabled||as2PayPending)return;
+      const k=b.dataset.v;
+      if(k.includes("clothing")){
+        if(!ME)return needSignIn("Sign in to buy clothing vaults");
+        if(!wardrobePay516.ready(k))return probe(b,true);
+        return window.buyWardrobe516(k,1)
+      }
+      if(k==="premium"&&!pvOn()||k===(AS2.buy.v||""))return;
+      AS2.buy.v=k;as2Buy(box);$("as2vaults").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})
+    };
     $("as2packs").onclick = e => { const b = e.target.closest(".as2-pack"); if (b) { set(+b.dataset.q, true); i.value = AS2.buy.q; } };
     $("qm").onclick = () => { set(AS2.buy.q - 1, false); i.value = AS2.buy.q; }; $("qp").onclick = () => { set(AS2.buy.q + 1, false); i.value = AS2.buy.q; }; i.oninput = () => set(i.value, false); i.onblur = () => { i.value = AS2.buy.q; }; i.onfocus = () => i.select(); i.value = AS2.buy.q;
     $("cbuy").onclick = as2BuyReview; $("as2toodds").onclick = () => siteGo("gifts"); $("sopen").onclick = () => P && PREM > 0 ? openPaidPrompt("premium") : !P && +CREDITS > 0 ? openPaidPrompt() : ME ? openMyVault(true) : needSignIn("Sign in to open your vault");
@@ -25171,8 +25233,12 @@ function payStop(j, status) {
 }
 const as2PayBusy = () => toast(AS2PAY.gone ? "The checkout you left is still closing. Try again in a few seconds." : "Checkout is already opening\u2026");
 async function as2Pay(body, save) {                                                                // -> true: the page is leaving; a text: what went wrong; nothing: it was left
-  if (as2PayPending) return void as2PayBusy(); as2PayPending = true; AS2PAY.gone = false; const my = ++AS2PAY.n, who = ME && ME.id; let r = {}, t = 0;
+  if (as2PayPending) return void as2PayBusy();
+  if (!ME || (AS2PAY.ui && AS2PAY.buyer !== ME.id)) return;
+  if (!body.request_id) body={...body,request_id:AS2PAY.ui ? AS2PAY.request : crypto.randomUUID()};
+  as2PayPending = true; AS2PAY.gone = false; const my = ++AS2PAY.n, who = ME && ME.id; let r = {}, t = 0;
   const ask = async () => { try { save(); } catch (e) {} const { data, error } = await sb.functions.invoke("create-checkout", { body }); if (!error && data && data.url) {
+      if(!String(data.url).startsWith("https://checkout.stripe.com/"))return {why:"Invalid checkout address."};
       if(body.wardrobe&&(data.kind!==body.wardrobe||data.version!=="wardrobe516"||data.cents!==body.cents||!String(data.url).startsWith("https://checkout.stripe.com/")))return {why:"Unable to verify this Clothing Vault. Please try again later."};
       return { url: data.url };
     }
@@ -25191,6 +25257,7 @@ async function as2Pay(body, save) {                                             
 }
 function as2Checkout(title, rows, note, what, go) {                                                // the last look before the payment page: nothing is charged here
   if (as2PayPending) return as2PayBusy(); let ui = null;
+  AS2PAY.request = crypto.randomUUID(); AS2PAY.buyer = ME?.id;
   const w = T2.sheet({ title, cls: "as2-rev", busy: () => as2PayPending && AS2PAY.ui === ui, onClose: () => { if (AS2PAY.ui === ui) { AS2PAY.ui = null; if (as2PayPending) AS2PAY.gone = true; } },
     html: rows + (note ? '<p class="as2-note">' + note + "</p>" : "") + as2Terms(what) + '<p class="as2-paymsg" id="as2msg" role="status"></p><div class="ar2-two">' + T2.btn("as2can2", "Cancel", "", "") + T2.btn("as2pay", "Continue to checkout", "", "gold") + '</div><p class="as2-sec">' + T2.ic("Lock", 15) + "You pay on Stripe\u2019s secure page.</p>" });
   const pay = $("as2pay"), no = $("as2can2"), x = w.el.querySelector(".t2-x"), msg = $("as2msg"); as2Calm(pay);
@@ -32428,7 +32495,7 @@ const BWK = (function () {
     if(typeof vCheck==="function")vCheck(false);
     if (!ME) return openLogin(true,SH2_BEEN?"in":"up"); if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
     const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
-    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><button type="button" class="bw-room" title="See players in this session" aria-haspopup="dialog"><b>The Boardwalk</b><span></span></button><button type="button" class="bw-b" data-a="menu" aria-label="Settings" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave" aria-label="Leave Boardwalk">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden>Shift to jog. C to crouch. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
+    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><button type="button" class="bw-room" title="See players in this session" aria-haspopup="dialog"><b>The Boardwalk</b><span></span></button><button type="button" class="bw-b" data-a="menu" aria-label="Settings" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave" aria-label="Leave Boardwalk">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden></p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
     el.addEventListener("pointerdown",()=>delete el.dataset.padNav,true);
     document.body.appendChild(el); document.documentElement.classList.add("inarena", "bwon"); try { history.pushState({ bw: 1 }, ""); v.pushed = true; } catch (e) {}     // no address on purpose: a step with the same address would not count as a step
     try { v.audio = new (window.AudioContext || window.webkitAudioContext)(); v.audio.resume().catch(() => {}); } catch (e) { v.audio = null; }     // phones only allow sound that starts with a tap
@@ -32752,7 +32819,7 @@ const BWK = (function () {
       // The 3D loader calls onMove before it returns, while the spawn is provisional.
       try{window.bwEarlyPosition147?.(v,w)}catch{}
       try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false, jump: s.jump, y: s.y }, true); } catch (e) {}
-      bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = false; if (mouse()||window.BWPad?.current()) { const h = q(v, ".bw-hint"); if(window.BWPad?.current())h.textContent=padName(window.BWPad.button("menu"))+" · Menu   "+padName(window.BWPad.button("interact"))+" · Interact   "+padName(window.BWPad.button("jog"))+" · Jog"; h.hidden = false; setTimeout(() => { h.hidden = true; }, 7000); } const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); v.inside = true; hold(v, "", false); fire("in", { again: false, first: m });
+      bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = false; showMoveHint(v,7000); const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); v.inside = true; hold(v, "", false); fire("in", { again: false, first: m });
     } catch (e) { if (ok()) { console.warn("boardwalk", e); fail(v, "world"); } }
   }
   function leave(v, popped) {
@@ -32859,6 +32926,22 @@ const BWK = (function () {
   }
   const padActionNames={jump:"Jump",menu:"Open menu",jog:"Jog",interact:"Interact / fish",bag:"Bag",emote:"Emotes",chat:"Chat",guide:"Guide",pets:"My dogs",zoomin:"Zoom in",zoomout:"Zoom out",back:"Back",crouch:"Crouch / dive",homes:"Homes & visits",vault:"Vault & displays",door:"Door / leave home",
     turnleft:"Rotate piece left",turnright:"Rotate piece right",undo:"Undo",edit:"Edit piece",prevtool:"Previous tool",nexttool:"Next tool",prevcontrol:"Previous control",nextcontrol:"Next control",erase:"Remove piece",submit:"Review entry"};
+  function showMoveHint(v,ms){
+    v.endMoveHint?.();
+    const h=q(v,".bw-hint"),map=window.BWPad;
+    const update=()=>{
+      const pad=map?.active();
+      h.hidden=map?.mode()==="touch";
+      h.textContent=h.hidden?"":pad?map.prompt("menu",pad)+" · Menu   "+map.prompt("interact",pad)+" · Interact   "+map.prompt("jog",pad)+" · Jog":"Shift to jog. C to crouch. Space to jump. Scroll to zoom."
+    };
+    update();
+    addEventListener("bwinputchange",update,{signal:v.ac.signal});
+    v.endMoveHint=()=>{
+      clearTimeout(timer);removeEventListener("bwinputchange",update);
+      h.hidden=true;v.endMoveHint=null
+    };
+    const timer=setTimeout(v.endMoveHint,ms)
+  }
   function padName(i){return window.BWPad?.prompt(i)||""}
   function padAction(v,id){
     if(S!==v||!v.inside)return;
@@ -32878,7 +32961,7 @@ const BWK = (function () {
       if(!panel||panel.hidden)PADS[13]?.down();
       panel=q(v,".bws-chat:not([hidden])");
       const field=panel?.querySelector("input:not(:disabled)");
-      if(field&&window.BWPad?.current())padText(v,field,true);else if(field)field.focus()
+      if(field&&window.BWPad?.active())padText(v,field,true);else if(field)field.focus()
       else if(panel)say("Chat is read only. Press Back to close.")
       return
     }
@@ -32897,7 +32980,7 @@ const BWK = (function () {
     const fields=([group,ranges,toggles])=>
       ranges.map(([key,text,max])=>'<label class="bw-r"><span>'+text+'</span><input type="range" min="0" max="'+(max||100)+'" step="1" data-k="'+key+'" data-unit="'+(group==="Sound"||max===40?"%":"")+'" aria-label="'+text+'"><output></output></label>').join("")+
       toggles.map(([key,text,sub])=>'<label class="bw-r bw-c"><span>'+text+(sub?'<small>'+sub+'</small>':'')+'</span><input type="checkbox" data-k="'+key+'" aria-label="'+text+'"></label>').join("");
-    const map=window.BWPad,gamepad=map?.current();
+    const map=window.BWPad,gamepad=map?.active();
     const titles=["Sound","Camera","Display","Controls","Quick"];
     const quick=[["guide","Guide"],["bag","Bag"],["pets","My dogs"],["emote","Emotes"],["chat","Chat"],["players","Players"],["interact","Interact"]];
     if(v.world?.town?.room?.preview)quick.splice(0,quick.length,["door","End preview"],["guide","Guide"],["players","Players"]);
@@ -32923,11 +33006,11 @@ const BWK = (function () {
       '<h3>Housing & pets</h3><p>Use the door to enter or leave. Open your vault to place items. Interact works on nearby displays, pets and stations. Find style and guest options under Quick.</p>'+bindings(housing)+
       '<h3>Sand Studio</h3><p>Left stick to aim, right stick to turn the view. '+padName(0)+' selects or places, '+padName(1)+' goes back and D-pad moves through tools. These stay fixed. Other buttons swap only within the studio.</p>'+
       bindings(Object.keys(map.studio||{}))+'<button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
-    const actionGrid='<p>D-pad to move · '+padName(0)+' select · '+padName(1)+' back · '+padName(4)+' / '+padName(5)+' tabs</p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
+    const actionGrid='<p data-pad-nav-hint></p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
     const localHelp='<h3>'+(mouse()?'Keyboard &amp; mouse':'Touch controls')+'</h3><dl class="bw-how">'+
       HOW().map(([a,b])=>'<dt>'+a+'</dt><dd><span>'+b.split('|').map(line=>'<span class="bw-line150">'+line+'</span>').join('')+'</span></dd>').join("")+'</dl>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.16.0</p>',actionGrid];
+      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.16.1</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -32950,7 +33033,6 @@ const BWK = (function () {
     let capture=null;
     const paintBindings=()=>{
       for(const b of d.querySelectorAll('[data-bind]'))b.lastElementChild.textContent=padName(map.button(b.dataset.bind));
-      const hint=q(v,".bw-hint");if(hint&&map?.current())hint.textContent=padName(map.button('menu'))+" · Menu    "+padName(map.button('interact'))+" · Interact    "+padName(map.button('jog'))+" · Jog";
     };
     function stopCapture(){
       if(!capture)return;
@@ -33023,11 +33105,19 @@ const BWK = (function () {
         if(to!==undefined){e.preventDefault();select(to)}
       }
     });
-    let held=null,t0=0,armed=false;
+    let held=null,t0=0,armed=false,source=null;
+    const navHint=d.querySelector("[data-pad-nav-hint]");
     function step(){
       if(!v.menu||v.panel!==d)return;
       requestAnimationFrame(step);
-      let g=null;try{g=[...navigator.getGamepads()].find(x=>x&&x.connected)}catch{}
+      const g=window.BWPad?.current();
+      const next=map?.mode()==="pad"?g?.id||"":"";
+      if(next!==source){
+        source=next;
+        navHint.hidden=!next;
+        if(next)navHint.textContent="D-pad to move · "+padName(0)+" select · "+padName(1)+" back · "+padName(4)+" / "+padName(5)+" tabs";
+        if(!capture)paintBindings()
+      }
       if(v.door149||!g||document.hidden){stopCapture();armed=false;held=null;return}
       if(capture){
         armed=false;held=null;
@@ -33084,12 +33174,14 @@ const BWK = (function () {
   (function pads(){
     requestAnimationFrame(pads);
     if(!S||document.hidden||window.hall516?.inside&&!S.win){padSession=null;return}
-    let g;try{g=Array.from(navigator.getGamepads?.()||[]).find(x=>x?.connected)}catch{}
+    const map=window.BWPad;
+    let g;
+    try{g=map?map.current():Array.from(navigator.getGamepads?.()||[]).find(x=>x?.connected)}catch{}
     if(!g){padSession=null;delete S.el.dataset.padNav;return}
-    const map=window.BWPad, B=i=>!!g.buttons[i]?.pressed;
+    const B=i=>!!g.buttons[i]?.pressed;
     const now=g.buttons.map(b=>!!b?.pressed),prev=padWas;padWas=now;
     if(padSession!==S||padMap!==map?.revision||padIndex!==g.index){padSession=S;padMap=map?.revision;padIndex=g.index;return}
-    if(!S.el.hasAttribute("data-pad-nav")&&(now.some(Boolean)||g.axes?.some(a=>Math.abs(a)>.5)))S.el.dataset.padNav="";
+    S.el.toggleAttribute("data-pad-nav",map?.mode()==="pad");
     const edge=i=>B(i)&&!prev[i];
     if(!S.inside){
       const buttons=[...q(S,".bw-load").querySelectorAll("button")].filter(b=>b.offsetWidth&&!b.disabled);
@@ -33210,7 +33302,7 @@ const BWK = (function () {
       if(v.win!==api)return;
       requestAnimationFrame(gp);
       if(v.door149||v.read149||v.padText||document.hidden){armed=false;held=null;return}
-      let g=null;try{g=[...navigator.getGamepads()].find(x=>x&&x.connected)}catch{}
+      const g=window.BWPad?.current();
       if(!g){armed=false;held=null;return}
       const B=i=>!!g.buttons[i]?.pressed,y=g.axes[1]||0,x=g.axes[0]||0;
       const k=B(1)||B(9)?"b":B(4)?"prev":B(5)?"next":B(12)||y<-.6?"u":B(13)||y>.6?"d":B(14)||x<-.6?"l":B(15)||x>.6?"r":B(0)?"a":null;
@@ -33263,7 +33355,7 @@ const BWK = (function () {
   // a line of text at the bottom for a moment ("The fish got away.")
   let sayT = 0; function say(t, ms) { if (!S) return; const n = q(S, ".bw-low"); n.textContent = t || ""; clearTimeout(sayT); if (t) sayT = setTimeout(() => { if (S) q(S, ".bw-low").textContent = ""; }, ms || 2600); }
   const part = { over: ".bw-over", left: ".bw-left", tools: ".bw-tools", mid: ".bw-mid", low: ".bw-low", use: ".bw-use" };
-  const API = { url, on, key: (c, down, up) => { KEYS[c] = { down, up }; }, pad: (i, down, up) => { PADS[i] = { down, up }; }, win, say, free, hold: (why, b) => { if (S) hold(S, why, b); }, flag: (k, x) => { if (x !== undefined) FLAG[k] = x; return FLAG[k]; },
+  const API = { url, on, showMoveHint:()=>{if(S?.inside&&!S.ac.signal.aborted)showMoveHint(S,4200)}, key: (c, down, up) => { KEYS[c] = { down, up }; }, pad: (i, down, up) => { PADS[i] = { down, up }; }, win, say, free, hold: (why, b) => { if (S) hold(S, why, b); }, flag: (k, x) => { if (x !== undefined) FLAG[k] = x; return FLAG[k]; },
     hud: k => S && part[k] ? q(S, part[k]) : null, world: () => S && S.inside ? S.world : null, W: () => S && S.W, me: () => ME ? ME.id : null, people: () => S ? S.people : new Map(), send: m => !!(S && S.net && S.net.send(m)), upsert: p => { if (S) up(S, p); }, audio: () => S && S.audio, option: (h, k, t, d, sub) => { DEF[k] = d; let s = SL.find(x => x[0] === h); if (!s) SL.push(s = [h, [], []]); s[2].push([k, t, sub]); }, get: k => S ? S.set[k] : load()[k], onSet: f => on("set", f) };
   return { forceUpdate(){ if(!S)return;let saved;try{saved=window.bwCheckpoint145?.(S)}finally{leave(S,true)}return saved }, enter, get on() { return !!S; }, api: API, _: { room, clean, get S() { return S; }, ask, reset() { may = { id: null, ok: true }; } } };
 })();
@@ -33277,7 +33369,7 @@ const BWK = (function () {
   try{return valid(v)&&(!task.valid||task.valid())}catch{return false}
  };
  const pad=()=>window.BWPad?.current?.();
- const touch=()=>matchMedia('(pointer: coarse)').matches;
+ const touch=()=>window.BWPad?.mode()==='touch';
  const copy=(msg,g)=>{
   const btn=k=>window.BWPad?.prompt(k,g)||'A';
   const shot=g?'Aim with the left stick. Hold '+btn(0)+' and release in gold.':touch()?'Use the left stick to aim. Tap with your right thumb when the marker is in gold.':'Hold the mouse button to aim. Release in gold.';
@@ -33395,8 +33487,8 @@ const BWK = (function () {
     const poll=()=>{
      if(!here(v,t)||!node.isConnected)return finish(false);
      frame=requestAnimationFrame(poll);
-     const g=pad(),sig=[g?.id,g?.index,touch(),window.BWPad?.revision].join('|');
-     if(source!==sig){render(g);source=sig;pressed=null}
+     const g=pad(),mode=window.BWPad?.mode(),sig=[g?.id,g?.index,mode,window.BWPad?.revision].join('|');
+     if(source!==sig){render(mode==='pad'?g:null);source=sig}
      if(s.door149||document.hidden||!g){pressed=null;return}
      const keys=Array.from(g.buttons||[],x=>!!x?.pressed);
      const hit=i=>pressed&&keys[i]&&!pressed[i];
@@ -33409,7 +33501,7 @@ const BWK = (function () {
      }
      pressed=keys
     };
-    render(pad());s.el.append(node);
+    render(window.BWPad?.active());s.el.append(node);
     lock.forEach(other=>other.inert=true);
     window.addEventListener('keydown',handle,opt);
     window.addEventListener('focusin',e=>{if(!s.door149&&!node.contains(e.target)&&!window.__VCHK?.pending)focus(ok)},opt);
@@ -33543,7 +33635,7 @@ const BWK = (function () {
     else if(name==="food_buy")notify("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food"+price(data.state?.food?.tickets*p.p_packs));
     else if(name==="collar_ticket_buy")notify("Bought a collar for "+p.p_name+price(p.p_tickets));
     else if(name==="bw_claim_cape515"&&data.added)notify(data.name+" unlocked");
-    else if(name==="order_pearl_claim"&&data.currency==="pearls")receipt((p.p_slot?"Quest "+p.p_slot:"Quest bonus")+" claimed · +"+number(data.paid)+" Pearls");
+    else if(name==="order_pearl_claim"&&data.currency==="pearls")receipt((p.p_slot?"Daily quest "+p.p_slot:"Daily quest bonus")+" claimed · +"+number(data.paid)+" Pearls");
     else if(name==="fish_sell_pearls")receipt("Sold "+number(data.sold)+" fish · +"+number(data.got)+" Pearls");
     else if(name==="ticket_exchange")receipt("Exchange complete · +"+number(data.got||data.added||20*p.p_steps)+" tickets");
     else if(name==="fish_kit")receipt("Starter rod and bait added");
@@ -33820,11 +33912,17 @@ const BWK = (function () {
   function boot() {
     if (typeof BWK==="undefined" || !BWK.api || api) return;
     api = BWK.api;
+    function bagHint(){
+      if(!button)return;
+      const key=window.BWPad?.hint("bag","Tab");
+      button.title=key?"Bag ("+key+")":"Bag"
+    }
+    window.addEventListener("bwinputchange",bagHint);
     api.on("in",()=>{
       const host = api.hud("tools"); if (!host) return;
       button?.remove();
       button = btn("","bw-b bb-launch",open);
-      button.setAttribute("aria-label","Bag"); button.title="Bag (Tab)";
+      button.setAttribute("aria-label","Bag"); bagHint();
       button.innerHTML='<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M9 5V4a3 3 0 0 1 6 0v1M5 10a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path d="M8 21v-6q0-2 2-2h4q2 0 2 2v6M9 9h6m-2 0v1"/></svg>';
       host.prepend(button);
       if (panel && !panel.busy) refresh();
@@ -33896,10 +33994,10 @@ const BWK = (function () {
       try{const s=await bag().state();if(t===visit){tackle=s;rodLook(s.angler)}return s}catch(e){return null}
     }
     // What the active quest says, for the catch card: "Quest 1 · 3/5"
-    const questLine=o=>{const q=o?.list?.find(x=>x.state==="active");return q?"Quest "+q.slot+" · "+q.have+"/"+q.need:""};
+    const questLine=o=>{const q=o?.list?.find(x=>x.state==="active");return q?"Daily quest "+q.slot+" · "+q.have+"/"+q.need:""};
     let line = null, hud, card, poll, fade, visit = 0, enabled = true, store;
     const label = {equip:"Get ready",cast:"Casting…",wait:"Wait for the dip",bite:"Hook now!",reel:"Reeling…",catch:"Caught!",miss:"Missed",unequip:"Packing up"};
-    // Carnival games share the same E / X / touch action as the fisherman.
+    // Carnival games and fishing share the player's Interact binding.
     // Keep movement paused and the avatar connected through every replay.
     let booth=null;
     let exhibitionTimer,sceneVersion=0,tourHidden152=true;
@@ -33910,8 +34008,7 @@ const BWK = (function () {
       let tidy;
       const win=A.win({title:"Boardwalk tour",full:true,cls:"bw512-tour",node:host,onClose(){
         booth=null;tidy?.();
-        const hint=matchMedia("(hover: hover) and (pointer: fine)").matches&&document.querySelector("#bw .bw-hint");if(hint)hint.hidden=false;
-        if(hint)setTimeout(()=>hint.hidden=true,4200);
+        A.showMoveHint();
         refresh()
       }});
       if(!win)return;
@@ -34481,6 +34578,23 @@ function wheelFace516(c){
       load();
     }
 
+    const interactKey=()=>window.BWPad?.hint("interact","E")||"";
+    function continueLabel(){
+      const key=interactKey();
+      return key?"Continue · "+key:"Continue"
+    }
+    function castHelp(){
+      const key=interactKey();
+      return "Find a fish mark at the pier railing. "+(key?"Press "+key:"Tap Cast")+". Each cast spends one bait. Moving cancels it."
+    }
+    window.addEventListener("bwinputchange",()=>{
+      if(!hud)return;
+      const next=!card.hidden&&card.querySelector(".bf513-next");
+      if(next)next.textContent=continueLabel();
+      const guide=store?.el?.querySelector("[data-cast-help]");
+      if(guide)guide.textContent=castHelp();
+      refresh()
+    });
     function refresh() {
       if (!hud) return;
       const w = A.world(), near = w?.nearby();
@@ -34493,11 +34607,11 @@ function wheelFace516(c){
       if (!card.hidden && !line && !(near?.spot>=0)) card.hidden=true;
       hud.hidden = !!line?.fight || !card.hidden || (!kiosk && !enabled && !line) || !txt || !A.free();
       if (hud.hidden) return;
-      const buttons="E / "+(window.BWPad?.prompt("interact")||"X");
+      const buttons=interactKey();
       if(hud.lastChild.textContent!==buttons)hud.lastChild.textContent=buttons;
       if (hud.firstChild.textContent !== txt) hud.firstChild.textContent = txt;
       hud.classList.toggle("bf510-bite",line?.k==="bite");
-      hud.lastChild.hidden = !!near?.occupied || !!line && line.k !== "bite";
+      hud.lastChild.hidden = !buttons || (!kiosk && !line && !!near?.occupied) || (!!line && line.k !== "bite");
     }
     function pose(k) {
       A.world()?.act(A.me(), k); A.send({t:"act",k});
@@ -34578,18 +34692,17 @@ function wheelFace516(c){
         card.append(el("div","bf5142-ready",msg));A.say(msg,6000);A.world()?.fairCue?.("point")
       }else{
         const goal=tackle?.angler?.quests.find(q=>!q.done);
-        if(goal)card.append(el("div","bf513-progress",goal.name+" · "+goal.have+"/"+goal.need));
+        if(goal)card.append(el("div","bf513-progress","Gear quest "+(goal.level-1)+" · "+goal.name+" · "+goal.have+"/"+goal.need));
       }
       const progress = questLine(orders);
       const complete=orders?.list?.find(q=>q.slot===finished&&q.done&&!q.claimed);
       if(complete){
         const note=el("div","bf5142-ready");
-        note.append(el("span","","Quest "+finished+" complete!"),
+        note.append(el("span","","Daily quest "+finished+" complete!"),
           document.createTextNode("Claim "+money(complete.pay)+" Pearls"+(finished===3&&orders.bonus?.done?" and the "+money(orders.bonus.pay)+"-Pearl bonus":"")+" in Quests at Bait & Tackle."));
         card.append(note); A.world()?.fairCue?.("point")
       }else if(progress)card.append(el("div","bf513-progress",progress));
-      const shortcut=window.BWPad?.current()?" · "+window.BWPad.prompt("interact"):"";
-      card.append(button("Continue"+shortcut,()=>{card.hidden=true;refresh()},"bf513-next"));
+      card.append(button(continueLabel(),()=>{card.hidden=true;refresh()},"bf513-next"));
       card.hidden = false; refresh();
       fade = setTimeout(()=>{card.hidden=true;refresh();},(complete||levelUp)?10000:rare?6500:5500);
     }
@@ -34853,14 +34966,6 @@ function wheelFace516(c){
       }
       function goals(){
         const a=state.angler,completed=a.quests.filter(q=>q.done),goal=a.quests.find(q=>!q.done);
-        if(completed.length){
-          const history=panel153("history","✓  "+completed.length+" complete",completed.length===1?completed[0].name:"Finished quests",!goal&&tab==="Quests",true);
-          for(const q of completed){
-            const line=el("div","fish153-row");
-            line.append(el("b","","Quest "+(q.level-1)+" · "+q.name),el("small","",q.kept?"Earlier unlock kept":q.desc),el("span","",gearNames(a,q.level)));
-            history.append(line)
-          }
-        }
         if(goal){
           const box=panel153("goal","Gear quest "+(goal.level-1),goal.name,true);
           const meter=el("div","fish153-meter");
@@ -34871,7 +34976,15 @@ function wheelFace516(c){
         }else{
           const done=el("b","fish153-all","All gear quests complete");body.prepend(done)
         }
-        if(tab==="Quests"||!goal)body.append(cape515(state,"fishing",(key,own,name)=>{
+        if(tab==="Quests"&&completed.length){
+          const history=panel153("history","✓  "+completed.length+" complete","Finished gear quests",!goal&&tab==="Quests",true);
+          for(const q of completed){
+            const line=el("div","fish153-row");
+            line.append(el("b","","Gear quest "+(q.level-1)+" · "+q.name),el("small","",q.kept?"Earlier unlock kept":q.desc),el("span","",gearNames(a,q.level)));
+            history.append(line)
+          }
+        }
+        if(tab==="Quests")body.append(cape515(state,"fishing",(key,own,name)=>{
           if(own)trade("bw_equip",{p_key:key,p_on:!own.on},()=>(own.on?"Removed ":"Equipped ")+name);
           else trade("bw_claim_cape515",{p_key:key},()=>name+" added to your bag.")
         }))
@@ -35135,13 +35248,13 @@ function wheelFace516(c){
         for(const q of full){
           const st=q.slot?q.state:q.claimed?"claimed":q.done?"done":"locked";
           if(st==="locked")continue;
-          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_pearl_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Quest "+q.slot:"Quest bonus")+" claimed · +"+money(r.paid)+" Pearls."),"t2-btn"+(st==="done"?" gold":""));
+          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_pearl_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Daily quest "+q.slot:"Daily quest bonus")+" claimed · +"+money(r.paid)+" Pearls."),"t2-btn"+(st==="done"?" gold":""));
           b.disabled=st!=="done";
-          const detail=(st==="active"?q.have+"/"+q.need:st==="done"?"Ready":st==="claimed"?"Collected":q.slot?"After quest "+(q.slot-1):"After all three")+" · "+money(q.pay)+" Pearls";
-          const title=q.slot?"Quest "+q.slot+" · "+q.text:"Complete all three for a bonus";
+          const detail=(st==="active"?q.have+"/"+q.need:st==="done"?"Ready":st==="claimed"?"Collected":q.slot? "After daily quest "+(q.slot-1):"After all three")+" · "+money(q.pay)+" Pearls";
+          const title=q.slot?"Daily quest "+q.slot+" · "+q.text:"Complete all three for a bonus";
           const r=row(null,title,detail,b);
           r.classList.add("bf513-quest","bf513-"+st);
-          b.setAttribute("aria-label",(q.slot?"Quest "+q.slot:"Bonus")+" · "+b.textContent);
+          b.setAttribute("aria-label",(q.slot?"Daily quest "+q.slot:"Daily bonus")+" · "+b.textContent);
           if(st==="active")r.querySelector(".bf510-info").append(progress(q));
         }
       }
@@ -35160,7 +35273,7 @@ function wheelFace516(c){
           return
         }
         row("rod","1. Get set","Get the free rod and 30 bait in Shop. Use Bait refills to claim up to 20 more each day.");
-        row("bait","2. Cast","Find a fish mark at the pier railing. Press E, use Interact or tap Cast. Each cast spends one bait. Moving cancels it.");
+        row("bait","2. Cast",castHelp()).querySelector(".bf510-info small").dataset.castHelp="";
         row("croaker","3. Hook and reel","Hook when the bobber dips. Pull once in gold on each of three passes. An early pull, a missed band or a timeout loses the fish immediately.");
         row("fish-book","4. Sell and claim","Use Sell for fish and Quests for daily Pearl rewards. Claim before midnight Eastern.");
         row("leviathan","5. Unlock stronger gear","Your current gear quest opens in Shop. For earlier upgrades, choose Gear and then Upgrades. Check Odds to see what changes.");
@@ -35199,7 +35312,7 @@ function wheelFace516(c){
       const ticket=visit;
       enabled=first?.fishing!==false;
       hud=button("",e=>{if (!e.detail && !e.pointerType) use();},"bw-b bf510-use");
-      const action=el("span"),keys=el("small","","E / X");
+      const action=el("span"),keys=el("small");
       hud.append(action,keys); hud.setAttribute("aria-live","polite");
       // Act on touch-down rather than release. Holding Cast through a bite never reels.
       hud.onpointerdown=e=>{if(e.button===0 && e.isPrimary!==false){e.preventDefault();use();}};
@@ -35868,13 +35981,13 @@ const BWSocial = (function (A) {
    if(a.id!==id&&!npc)return null;
    return {id:a.id,surf:true,label:pending?"Saving…":a.id===id?label:npc==="mack"?"Talk to Mack":"Talk to Kai"}
   }
-  function hint(pad){
+  function hint(key){
    const [id,,title,sub]=goal(),a=near(),d=sea.goal?.();
    const arrived=a?.id===id;
    const distance=Number.isFinite(d?.meters)?Math.round(d.meters):"",wait=Math.ceil((readyAt-Date.now())/1000);
    const other=a&&station[a.id]&&!arrived&&!s.target;
    s.hint.textContent=other?names[station[a.id]]:title+(arrived?" · Here":distance!==""?" · "+distance+" m":"");
-   s.next.textContent=pending?"Saving…":arrived&&wait>0?"Ready in "+wait+"s":(arrived||other)?(pad?pad.prompt("interact")+" · ":"")+a.label:d?.hint||sub;
+   s.next.textContent=pending?"Saving…":arrived&&wait>0?"Ready in "+wait+"s":(arrived||other)?(key?key+" · ":"")+a.label:d?.hint||sub;
    directionArrow(s,arrived||other,d?.angle,d?.aim)
   }
   function banner(title,desc){
@@ -36366,16 +36479,16 @@ const BWSocial = (function (A) {
   }
   if(!h&&s.navOff){b.hidden=true;return}
   if(petHint(s))return;
-  const a=t.near(),pad=window.BWPad?.current()?window.BWPad:null;
-  const bind=id=>pad?pad.prompt(id):({door:"L",homes:"H",vault:"V"})[id];
-  if(h?.preview){s.hint.textContent=title(h.key)+" · Preview";s.next.textContent=pad?bind("door")+" · End preview":"End preview";s.arrow.textContent="‹";return}
-  if(h&&a?.id==="armor"){s.hint.textContent="Armor stand";s.next.textContent=(pad?pad.prompt("interact")+" · ":"")+(t.owner?"Choose a hero":"View hero");s.arrow.textContent="›";return}
+  const a=t.near(),bind=id=>window.BWPad?.hint(id,({door:"L",homes:"H",vault:"V",interact:"E"})[id])||"";
+  const key=bind("interact");
+  if(h?.preview){s.hint.textContent=title(h.key)+" · Preview";s.next.textContent=key?bind("door")+" · End preview":"End preview";s.arrow.textContent="‹";return}
+  if(h&&a?.id==="armor"){s.hint.textContent="Armor stand";s.next.textContent=(key?key+" · ":"")+(t.owner?"Choose a hero":"View hero");s.arrow.textContent="›";return}
   if(h&&a?.id==="wardrobe"){
-   s.hint.textContent="Wardrobe";s.next.textContent=pad?pad.prompt("interact")+" · Change outfit":"Tap to change your outfit";s.arrow.textContent="›";return
+   s.hint.textContent="Wardrobe";s.next.textContent=key?key+" · Change outfit":"Tap to change your outfit";s.arrow.textContent="›";return
   }
   if(!k){
-   if(h){s.hint.textContent=t.owner?"Your home":s.hostName+"’s home";s.next.textContent=pad?bind("homes")+" Menu · "+bind("vault")+" Displays · "+bind("door")+" Exit":t.owner&&a?.id==="vault"?"Open My Vault":t.owner?"Decorate or invite friends":"Guest menu · Leave";s.arrow.textContent="›";return}
-   if(!h&&s.surf?.near())return s.surf.hint(pad);
+   if(h){s.hint.textContent=t.owner?"Your home":s.hostName+"’s home";s.next.textContent=key?bind("homes")+" Menu · "+bind("vault")+" Displays · "+bind("door")+" Exit":t.owner&&a?.id==="vault"?"Open My Vault":t.owner?"Decorate or invite friends":"Guest menu · Leave";s.arrow.textContent="›";return}
+   if(!h&&s.surf?.near())return s.surf.hint(key);
    const nearby=s.v.world.nearby?.();
    const focus=a?.id==="trainer"?"trainer":a?.id==="arena"?"arena":nearby?.shop?"bait":null;
    if(focus){
@@ -36385,11 +36498,11 @@ const BWSocial = (function (A) {
    }
    b.hidden=true;return
   }
-  if(!h&&k==="surfer"&&s.surf)return s.surf.hint(pad);
+  if(!h&&k==="surfer"&&s.surf)return s.surf.hint(key);
   const d=t.route(k);if(!d){b.hidden=true;return}
   const arrived=(k==="kaiGuide"&&s.surf?.near()?.id==="surfer")||(k==="mackGuide"&&s.surf?.near()?.id==="mack")||(k==="vaultlive"&&!!A.flag("live144")?.prompt())||a?.key===k||a?.id===k||(k==="bait"&&A.world()?.nearby()?.shop)||A.W()?.nearestGame?.(A.world().snapshot())?.id===k||(k==="sand"&&A.W()?.shoreAction?.(A.world().snapshot())?.id===k);
   s.hint.textContent=(s.coast?.navLabel(k)||title(k))+(arrived?"  ·  Here":"  ·  "+d.meters+" m");
-  s.next.textContent=k==="vault"?(pad?bind("vault")+" · Open My Vault":"Tap to open My Vault"):arrived?"Tap the station action or press E / "+(window.BWPad?.label("interact")||"X"):d.hint||({market:"Visit Pip’s Home shelf",kaiGuide:"Look for the surfboards",quad:"Beside Mack’s tower",skiLaunch:"Head to the waterline"}[k]||"Follow the gold arrow");
+  s.next.textContent=k==="vault"?(key?bind("vault")+" · Open My Vault":"Tap to open My Vault"):arrived?(key?"Press "+key+" to interact":"Tap the station action"):d.hint||({market:"Visit Pip’s Home shelf",kaiGuide:"Look for the surfboards",quad:"Beside Mack’s tower",skiLaunch:"Head to the waterline"}[k]||"Follow the gold arrow");
   directionArrow(s,arrived,d.angle,d.aim);
 
   if(arrived)s.arrived=k;
@@ -37225,16 +37338,17 @@ const BWSocial = (function (A) {
   s.tip.classList.add("p146-task","nav148-track");
   s.arrow.textContent=lesson.walked?"✓":"➜";
   s.hint.textContent=lesson.walked?"2 / 4 · Select "+dogName(d):"1 / 4 · Walk with your dog";
-  s.next.textContent=lesson.walked?(window.BWPad?.current()?"Press "+window.BWPad.prompt("interact")+" to select your dog":"Click or tap your dog to see its status."):"Move a few steps · "+Math.min(100,Math.floor(walk/1.4*100))+"%";
-  if(lesson.walked){
-   s.tip.classList.add("p146-pin");
-   if(!window.BWPad?.current())s.next.textContent="Select your dog here, tap your pet or press E."
-  }
+  s.next.textContent=lesson.walked?petKeyHint():"Move a few steps · "+Math.min(100,Math.floor(walk/1.4*100))+"%";
+  if(lesson.walked)s.tip.classList.add("p146-pin");
   return true
+ }
+ function petKeyHint(){
+  const key=window.BWPad?.hint("interact","E");
+  return key?"Press "+key+" to select your dog.":"Tap your dog or the check mark."
  }
  function guideTip(){
   const s=S,l=s.petGuide;if(!l)return;
-  const w=show("Your pet lesson",[text(l.walked?"Tap the dog beside you, or use Interact to select your dog.":"Walk a few steps so your dog follows you."),
+  const w=show("Your pet lesson",[text(l.walked?petKeyHint():"Walk a few steps so your dog follows you."),
    btn("Continue",close,"primary"),btn("End lesson",()=>{endGuide();close()})]);
   if(w)w.el.classList.add("p146-guide")
  }
@@ -38089,8 +38203,51 @@ const BWSocial = (function (A) {
     card("ATV · 25 tickets","Cruise the beach and drive under the pier.",()=>quote("atv"),mark("compass")),
     card("Jet ski · 50 tickets","Follow the wake around the open sea.",()=>quote("ski"),mark("compass")),text(free)])
   }
+  // Acknowledgement is per account, independent of the old pre-fight banner.
+  const tipKey="bw_pad_tip5161_"+s.id;
+  let tipDone=false,checking=false,retryAt=0,standing=0;
+  function quiet(){
+   if(!ready()||!A.free()||s.v.hold?.size||document.hidden||window.__VCHK?.pending||
+      s.v.ac.signal.aborted||s.request||s.panel||s.petGuide||s.busy||s.town.entering||s.town.training||
+      !data||waiting||pending||running()||!s.surf?.stage||s.surf.active||s.surf.pending||
+      A.flag("fishing")||sea?.wet||patrol?.rented||window.A516?.run||window.hall516?.inside||
+      T2.open?.()||document.querySelector("dialog[open],.rd149:not([hidden]),.bf510-catch:not([hidden]),.bw-reeling:not([hidden]),.bw-win,.bw512-tour,.bw513-live,.bw511-arcade,.askwrap.open,.xpwrap.open"))return false;
+   const m=world.snapshot();
+   return m&&!m.moving&&!m.inside&&!m.air&&!m.riding&&world.canShowTip?.()!==false
+  }
+  async function acknowledge(){
+   if(!live(s)||s.v.ac.signal.aborted)return;
+   try{localStorage.setItem(tipKey,"sync")}catch{}
+   try{
+    const {data:seen,error}=await sb.rpc("boardwalk_pad_tip5161",{p_ack:true});
+    if(seen===true&&!error)try{localStorage.setItem(tipKey,"done")}catch{}
+   }catch{}
+  }
+  async function maybeTip(){
+   if(tipDone||checking||Date.now()<retryAt)return;
+   if(!quiet()){standing=0;return}
+   if(!standing)standing=performance.now();
+   if(performance.now()-standing<1800)return;
+   try{
+    const saved=localStorage.getItem(tipKey);
+    if(saved==="done"||saved==="sync"){tipDone=true;if(saved==="sync")acknowledge();return}
+   }catch{}
+   checking=true;retryAt=Date.now()+15000;
+   try{
+    const {data:seen,error}=await sb.rpc("boardwalk_pad_tip5161",{p_ack:false});
+    if(error||typeof seen!=="boolean"||!live(s))return;
+    if(seen){tipDone=true;return}
+    if(!quiet()){standing=0;retryAt=0;return}
+    const content=el("div","pad-tip-copy"),ok=btn("Got it",()=>panel.close(),"primary");
+    content.innerHTML='<svg aria-hidden="true" width="96" height="62" viewBox="0 0 96 62" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M31 10h34c14 0 20 12 24 33 3 16-9 19-17 10L61 41H35L24 53C16 62 4 59 7 43 11 22 17 10 31 10Z" fill="#143c61"/><path d="M29 20v14m-7-7h14"/><circle cx="62" cy="30" r="3" fill="#ffd67b" stroke="none"/><circle cx="72" cy="22" r="3" fill="#ffd67b" stroke="none"/></svg>';
+    content.append(el("strong","","Play with a controller"),el("p","","Did you know you can use a controller on your PC or phone? Controller support is still in beta. If you find a bug, message me!"),el("span","","— Ty"),ok);
+    const panel=A.win({title:"Boardwalk tip",cls:"pad-tip5161",node:content,onClose:acknowledge});
+    if(panel){tipDone=true;ok.focus({preventScroll:true})}
+   }catch{}finally{checking=false}
+  }
   function tick(){
    if(waiting)begin();
+   if(!tipDone)maybeTip();
    if(!data?.active||hasRide()||patrol?.rented)return;
    if(s.target===craft[data.rental]?.target)move(null);
    data.rental=null;data.active=false;

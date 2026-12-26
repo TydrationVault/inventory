@@ -74,7 +74,6 @@ export function soundscape(signal,settings,ctx,places=null){
   for(const p of spots)add('tackle-shop',p.x,p.z,1.53,2.30);
   // Beach sound fades in from the edge of Coco's stools. Keep the
   // approach to the stairs and the other counters on their own tracks.
-  add('../arena/tide-rush',22,-26,2.1,6.8);
   add('tiki-reggae',19.5,6.3,4.3,8.1);
   add('pet-lesson',...petArc.at(0,1.22),1.92,2.84);
   for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*.90,k.z+k.c*.90,1.67,2.61)
@@ -116,6 +115,22 @@ export function soundscape(signal,settings,ctx,places=null){
   if(menu&&!settings.muted&&settings.music)resume()
  }
  const loops=new Map(),loading=new Set(),retryAt=new Map();
+ const hallTheme='../arena/tide-rush';
+ let arenaMode='',resumeHall=0;
+ // The hall shares the unlocked Boardwalk AudioContext. The fight engine
+ // owns its own music while in combat, including a 500 ms fade on return.
+ function arena516(mode){
+  if(dead||arenaMode===mode)return;
+  const t=ac.currentTime;
+  if(arenaMode==='fight')resumeHall=t+.52;
+  arenaMode=mode;
+  for(const bus of [music,arcade,surf]){
+   bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(0,t)
+  }
+  for(const l of loops.values())l.src.stop();
+  loops.clear();
+  if(mode==='hall')resume()
+ }
  function mix(key,volume,t){
   if(key&&!clips[key]&&!loading.has(key)&&t>=(retryAt.get(key)||0)){
    loading.add(key);
@@ -131,7 +146,7 @@ export function soundscape(signal,settings,ctx,places=null){
    loops.set(key,{src,bus,target:0,until:t+4});src.start()
   }
   for(const [id,l] of loops){
-   const target=id===key?volume*(key==='tiki-reggae'?.84:key==='../arena/tide-rush'?.4:1):0;
+   const target=id===key?volume*(key==='tiki-reggae'?.84:key===hallTheme?.5:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
@@ -146,6 +161,12 @@ export function soundscape(signal,settings,ctx,places=null){
   const t=ac.currentTime;
   const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
   set(master,settings.muted||document.hidden?0:settings.master/100);
+  if(arenaMode){
+   const level=arenaMode==='hall'&&!settings.muted&&t>=resumeHall?settings.music/100:0;
+   mix(level?hallTheme:null,1,t);
+   set(arcade,level);set(feet,settings.effects*.007);
+   return
+  }
   const booth=['rings','cans','hoops'].includes(game);
   const near=vicinity(x,z,outside,trainer);
   const active=booth?'pier-'+game:fishing?'tackle-shop':menu;
@@ -298,7 +319,7 @@ export function soundscape(signal,settings,ctx,places=null){
    voiceEnd=play(key,feet,slot,.995,.006,.018,1,1.3)-.035
   })
  }
- return {wheel516,engine516,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {arena516,wheel516,engine516,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

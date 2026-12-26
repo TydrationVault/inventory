@@ -1,5 +1,10 @@
-import {BWPad} from './pad.js?v=18a1fb25';
+import {BWPad} from './pad.js?v=430d7eecf9';
 import {clamp} from './land.js?v=18f5be870a';
+export const amount=v=>Math.pow(2,(v-50)/32);
+export function radial(x,y,d){
+  const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
+  const a=Math.min(1,(n-d)/(1-d))/n;return [x*a,y*a]
+ }
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
@@ -60,8 +65,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  function swim(wet){
   water=wet;dive.style.display=wet&&!paused?'flex':'none';
   if(!wet){down=up=diveTap=false}
-  const label=wet?'Rise':'Jump';if(caption.textContent!==label){caption.textContent=label;button.setAttribute('aria-label',label)}
-  const pad=BWPad.current(),txt=touch?'↓ Dive':pad?'Dive · '+BWPad.prompt('crouch'):'Dive · C';
+  const pad=BWPad.current(),label=wet?'Rise':'Jump';
+  const jumpHint=touch?BWPad.hint('jump','Space',pad):'';
+  const jumpText=label+(jumpHint?' · '+jumpHint:'');
+  if(caption.textContent!==jumpText){caption.textContent=jumpText;button.setAttribute('aria-label',jumpText)}
+  const bind=wet&&BWPad.hint('crouch','C',pad),txt=bind?'Dive · '+bind:'↓ Dive';
   if(wet&&dive.textContent!==txt)dive.textContent=txt;
   const tap=diveTap;diveTap=false;
   return !wet||paused?0:jumpID!==null||pressed.has('Space')||BWPad.pressed('jump',pad)?1:down||pressed.has('KeyC')||BWPad.pressed('crouch',pad)?-1:tap?-2:0
@@ -114,7 +122,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  on(window,'mouseup',e=>{if(e.button===0&&drag&&!drag.touch)endLook()});
  on(window,'gamepaddisconnected',e=>{if(e.gamepad?.index===padIndex)releasePad()});
  const reset=()=>{lastTap=-Infinity;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
- const amount=v=>Math.pow(2,(v-50)/32);
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
  window.addEventListener('wheel',e=>{
@@ -228,10 +235,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   // Acquiring pointer lock implicitly releases pointer capture.
   if(right&&!(k==='lostpointercapture'&&!drag.touch&&(pending===drag||locked())))endLook()
  });
- function radial(x,y,d){
-  const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
-  const a=Math.min(1,(n-d)/(1-d))/n;return [x*a,y*a]
- }
  function poll(dt){
   const pad=BWPad.current(),index=pad?(pad.index??0):null;
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();

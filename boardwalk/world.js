@@ -1,19 +1,19 @@
-import {arenaFacade} from './arena516.js?v=18f5be870a';
+import {arenaFacade} from './arena516.js?v=430d7eecf9';
 import {mountWheel516} from './wheel516.js?v=18f5be870a';
 import {vaultStage} from './vault-stage.js?v=18f5be870a';
 import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=18f5be870a';
 import {enterCourt} from './court.js?v=18a1fb25';
 export {previewDog} from './pet-preview.js?v=18f5be870a';
 export {dogPortrait} from './player-asset.js?v=5e737daa';
-export {reelChallenge} from './reeling.js?v=e83d9f95';
+export {reelChallenge} from './reeling.js?v=430d7eecf9';
 import {sandBeach} from './sand-beach.js?v=18f5be870a';
-import {tourPanel} from './tour.js?v=18f5be870a';
+import {tourPanel} from './tour.js?v=430d7eecf9';
 export {shoreAction} from './beach.js?v=18f5be870a';
-export const loadSand=()=>import('./contest.js?v=18f5be870a');
-export {activity} from './activity.js?v=d4719300';
+export const loadSand=()=>import('./contest.js?v=430d7eecf9');
+export {activity} from './activity.js?v=430d7eecf9';
 import {kiosks,nearestGame} from './layout.js?v=18f5be870a';
-export {loadGame} from './fair.js?v=18f5be870a';
-import {fairground} from './fair.js?v=18f5be870a';
+export {loadGame} from './fair.js?v=430d7eecf9';
+import {fairground} from './fair.js?v=430d7eecf9';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
 import {pier,rod,spots,shop} from './tackle.js?v=18f5be870a';
@@ -22,16 +22,35 @@ import {icon} from './catch-art.js?v=d4719300';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
 import {life} from './life.js?v=18f5be870a';
+import boxes516 from './solids.js?v=18f5be870a';
 import * as street from './land.js?v=18f5be870a';
 import {valid,slots,clamp,surface} from './land.js?v=18f5be870a';
 import {neighborhood,tourHeight} from './neighborhood.js?v=18f5be870a';
 import {clearWardrobe} from './wardrobe.js?v=18f5be870a';
 import {person,dispose} from './person.js?v=18f5be870a';
 import {coast} from './scene.js?v=18f5be870a';
-import {controls} from './controls.js?v=18f5be870a';
-import {soundscape} from './audio.js?v=18f5be870a';
+import {controls} from './controls.js?v=430d7eecf9';
+import {soundscape} from './audio.js?v=430d7eecf9';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
+// Anticipate the lamp and kiosks with a rounded clearance envelope.
+// The normal camera sweep still stops the lens at a real collision.
+const streetProps=boxes516.filter(([l,r,t,b,y,h])=>l<44&&r>0&&t< -1&&b> -38&&h>1.1);
+function plazaReach(a,end,length){
+ let reach=length-.05;
+ const dx=(end.x-a.x)/length,dy=(end.y-a.y)/length,dz=(end.z-a.z)/length;
+ for(const [l,r,t,b,lo,hi] of streetProps){
+  const u=a.x-clamp(a.x,l,r),v=a.z-clamp(a.z,t,b);
+  const weight=clamp(-(u*dx+v*dz)/.8,0,1);
+  if(!weight||u*u+v*v>(reach+2.5)**2)continue;
+  for(let d=.25;d<reach;d+=.25){
+   const x=a.x+d*dx,y=a.y+d*dy,z=a.z+d*dz;
+   const offset=Math.max(l-x,0,x-r)**2+Math.max(t-z,0,z-b)**2+Math.max(lo-y,0,y-hi)**2;
+   reach=Math.min(reach,approach(length-.05,d+1.65*offset-.18,weight))
+  }
+ }
+ return Math.max(.06,reach)
+}
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
 const GRAVITY=13.4,TAKEOFF=6.15;
 const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
@@ -596,7 +615,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // so even a friend standing at the foot of the building can be seen.
    const rail=room?.overlook!=null?
     clamp((m.z-room.overlook+1.32)/.72,0,1)*clamp((-Math.cos(yaw)-.48)/.4,0,1):0;
-   const lookUp=!room&&Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22;
+   // The original x=23 cut-off crossed the Arena doors. Keep a raised
+   // gaze through a turn or a sidestep until the player lowers it.
+   const plaza516=!room&&Math.abs(m.x-22)<12&&m.z< -11;
+   const lookUp=!room&&(plaza516||!surf.wet&&pitch<-.14||Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22);
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?-1.21:-.14,.96+.44*rail);
    // Leave the low angle on the bobber while fishing, then gently return to
    // eye level. A manual camera adjustment always takes precedence.
@@ -713,8 +735,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     hit516=street.fraction(D,B,.13,true)
    }else hit516=fraction(D,B);
    const limit=Math.max(.06,radius*hit516-.05);
-   // Pull in immediately for a collision. Ease back out after passing an edge.
-   boom=boom?Math.min(limit,approach(boom,radius-.05,1-Math.exp(-dt*18))):limit;
+   if(plaza516){
+    const early=Math.min(limit,plazaReach(D,B,radius));
+    boom=boom?Math.min(limit,approach(boom,early,1-Math.exp(-dt*(early<boom?22:9)))):early
+   }else boom=boom?Math.min(limit,approach(boom,radius-.05,1-Math.exp(-dt*18))):limit;
    const distance=boom;
    // A little optical zoom keeps the first notch visible even if the
    // boom is blocked by a kiosk at a previously saved spawn position.
@@ -822,6 +846,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
+   canShowTip:()=>!dead&&!paused&&!current&&!tour&&!arcade&&!player.kind&&!player.air.flying&&!player.air.land&&!m.moving&&!m.crouching&&!room&&!town?.entering&&!surf.wet&&surf.pose==='idle',
    forgetCup150:id=>town?.bar.forget(id),
    refreshCups150(ids){
     if(dead||!Array.isArray(ids))return;

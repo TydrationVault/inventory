@@ -5,7 +5,7 @@ import {kiosks} from './layout.js?v=18f5be870a';
 import {batch,shop,signInk,sign as plaque} from './tackle.js?v=18f5be870a';
 import {lampPositions,centerZ} from './dock.js?v=18f5be870a';
 import {bulbs} from './fair-stage.js?v=9d365ffc';
-export const loadGame=()=>import('./games.js?v=dda5d428');
+export const loadGame=()=>import('./games.js?v=430d7eecf9');
 
 const ivory=0xfff0ce,gold=0xffb744,pale=0xffea88,navy=0x12364c,wood=0x985036,cedar=0xd58448,red=0xdb4338,blue=0x3194b8,mint=0x42b9ab;
 const tau=Math.PI*2;

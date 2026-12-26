@@ -64,13 +64,13 @@ export const tourStops=[
   'Open your collection here or from your bag. Filter by tickets or Tydraters. Only copies with the Premium badge can sell for tickets. Check your payout before confirming.',
   {...stage,range:10.7,rise:1.48,yaw:pi+.35,wide:9.3}),
  stop('bait','Bait & Tackle','Pick up your free rod',
-  'Get your free rod and 30 bait in Shop. Follow First Haul and catch 10 fish. Your next gear quest opens below it. Visit Bait refills for more bait.',
+  'Get your free rod and 30 bait in Shop. Follow First Haul and catch 10 fish. Shop shows your current gear quest. Visit Bait refills for more bait.',
   angler),
  stop('gear','Bait & Tackle','Unlock better gear',
   'Gear shows everything you own. Complete quests in order for free upgrades or open Upgrades to spend Pearls early. Sell fish and claim daily quests for Pearls.',
   {...angler,range:6.1,rise:2.1,yaw:-1.98},'9 levels'),
  stop('cast','Fishing spots','Reel in a catch',
-  (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. Hook at the dip. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
+  (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. '+(touch?'Tap Hook':'Use the same button to hook')+' when the bobber dips. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
   shot(14.8*Math.cos(mark),2.1,centerZ+14.8*Math.sin(mark),-pi/2-mark,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
   'Meet Kai by the surfboards. Carry a board to the gold ring and launch. Paddle to the red boat, grab his compass and swim back to Kai.',
@@ -258,7 +258,8 @@ export function tourPanel(host,close,finish){
   route[jumpIndex].focus({preventScroll:true});route[jumpIndex].scrollIntoView({block:'nearest'})
  }
  function caption(pad){
-  const s=tourStops[page],touch=coarse.matches;
+  const s=tourStops[page],mode=window.BWPad?.mode(),touch=mode?mode==='touch':coarse.matches;
+  if(mode!=='pad')pad=null;
   const icon=k=>window.BWPad?.prompt(k==='A'?0:k,pad)||'A';
   const msg=typeof s.text==='function'?s.text(!!pad,touch):s.text;
   $('p').textContent=msg.replace(/\{(\w+)\}/g,(_,k)=>icon(k));
@@ -334,7 +335,7 @@ export function tourPanel(host,close,finish){
  select(0);btn.focus({preventScroll:true});
  function move(dt,cam){
   if(done||document.hidden||window.__VCHK?.pending)return;
-  const pad=currentPad(),signature=[pad?.id||'',window.BWPad?.revision,coarse.matches].join('/');
+  const pad=currentPad(),signature=[pad?.id||'',window.BWPad?.revision,window.BWPad?.mode(),coarse.matches].join('/');
   if(signature!==device){device=signature;caption(pad)}
   if(pad){
    const now=Array.from(pad.buttons||[],b=>!!b?.pressed);

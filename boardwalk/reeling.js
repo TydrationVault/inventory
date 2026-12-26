@@ -18,8 +18,14 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
     <div class="br-status" role="status">Pull once in gold</div>
     <div class="br-rule">One pass per pull. Miss it and the fish escapes.</div>
     <div class="br-rail" aria-hidden="true"><div class="br-target"></div><div class="br-line"></div></div>
-    <button type="button" class="br-button"><span>Pull</span> <small>E / X</small></button>`;
- panel.querySelector(".br-button small").textContent="E / "+(window.BWPad?.prompt("interact")||"X");
+    <button type="button" class="br-button"><span>Pull</span> <small hidden></small></button>`;
+ const key=panel.querySelector('.br-button small');
+ function showKey(){
+  key.textContent=window.BWPad?.hint('interact','E')||'';
+  key.hidden=!key.textContent
+ }
+ showKey();
+ window.addEventListener('bwinputchange',showKey);
  host.append(panel);
  const q=cls=>panel.querySelector('.br-'+cls),timer=q('time'),target=q('target'),marker=q('line'),
        status=q('status'),button=q('button'),label=button.querySelector('span'),steps=q('steps').children;
@@ -50,6 +56,7 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
  function destroy(){
   if(done)return;
   done=true;
+  window.removeEventListener('bwinputchange',showKey);
   cancelAnimationFrame(frame);clearTimeout(deadline);panel.remove()
  }
  function resolveFight(caught,reason){

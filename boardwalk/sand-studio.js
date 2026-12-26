@@ -411,12 +411,12 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
  let view;
  try{view=table(canvas,light)}catch(err){host.remove();throw err}
  let edit=false,sel=-1,tool=0,recipe=[0,0,0,8,6,0,0],keyX=0,keyZ=0,cursor=false;
- let killed=false,busy=false,pending=null,frame=0,notice,armed=false,padMode=false,padFocus=null,padBefore=[],repeat=0,prior=0,stepped=0,orbited=0;
+ let killed=false,busy=false,pending=null,frame=0,notice,armed=false,padMode=window.BWPad?.mode()==='pad',padFocus=null,padBefore=[],repeat=0,prior=0,stepped=0,orbited=0;
  let practice=-1,returnTo=null,beach=-1,calloutTimer,showGhost=false;
  const sound=key=>{try{cue?.(key)}catch{}};
  const setPress=(node,b)=>node.setAttribute('aria-pressed',String(b));
  const selected=()=>sel<0?recipe:current.parts[sel];
- const coarse=matchMedia('(pointer:coarse)').matches;
+ let coarse=window.BWPad?.mode()==='touch';
  const lesson=[
   ['Raise a mound','Mound is selected. Try the glowing spot to lift the sand. You can change its size and height in your build.','Raise sand',[0,0,0,8,6,0,0]],
   ['Build a tower','Place a tower on the mound. When you build your own, choose Tower and tap anywhere on the sand.','Place tower',[3,0,0,7,4,0,0]],
@@ -797,13 +797,24 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
  },true);
  on(window,'keyup',e=>e.stopImmediatePropagation(),true);
  on(host,'pointerdown',()=>{padMode=false;padFocus?.classList.remove('pad');padFocus=null},true);
+ on(window,'bwinputchange',()=>{
+  if(killed)return;
+  coarse=window.BWPad?.mode()==='touch';
+  padMode=window.BWPad?.mode()==='pad';
+  if(padMode){cursor=true;pointerAt();if(padFocus)focus(padFocus)}
+  else padFocus?.classList.remove('pad');
+  tip()
+ });
  function pad(now){
   if(killed)return;
   frame=requestAnimationFrame(pad);
   if(document.hidden||busy){armed=false;return}
   if(now-prior<30)return;
   prior=now;
-  let g;try{g=[...(navigator.getGamepads?.()||[])].find(x=>x&&x.connected!==false)}catch{}
+  const g=window.BWPad?.current();
+  if(padMode&&window.BWPad?.mode()!=='pad'){
+   padMode=false;padFocus?.classList.remove('pad');tip()
+  }
   if(!g){armed=false;return}
   const currentButtons=g.buttons.map(q=>q?.pressed);
   const edge=i=>currentButtons[i]&&!padBefore[i];
@@ -812,7 +823,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   const d=[12,13,14,15].findIndex(i=>currentButtons[i]);
   const step=Math.hypot(x,y)>.48;
   if(!currentButtons.some(Boolean)&&!step&&Math.abs(u)<.46){padBefore=currentButtons;repeat=stepped=0;return}
-  if(!padMode){padMode=true;cursor=true;tip();pointerAt();if(padFocus)focus(padFocus)}
+  if(!padMode&&window.BWPad?.mode()==='pad'){padMode=true;cursor=true;tip();pointerAt();if(padFocus)focus(padFocus)}
   if(edge(1)){back();padBefore=currentButtons;return}
   const used=id=>edge(bound(id));
   if(used('prevcontrol')||used('nextcontrol')){moveFocus(-1,used('prevcontrol')?-1:1);padBefore=currentButtons;return}
