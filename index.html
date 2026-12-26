@@ -4509,6 +4509,46 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 #bw .bw-pad-keys section:not([data-numeric]) button:last-child{grid-column:1/-1}
 #bw .bw-pad-keys [data-numeric] button:last-child{grid-column:span 3}
 #bw .bw-settings .bw-quick button:last-child:nth-child(odd){grid-column:1/-1}
+/* Let the controls list grow while keeping the settings tabs and actions reachable. */
+#bw .bw-settings.bw-controls150 .bw-scroll {
+ height:clamp(310px,calc(94vh - 220px),850px);
+ height:clamp(310px,calc(94dvh - 220px),850px);
+ padding-block:6px 18px;scroll-padding-block:10px;scrollbar-color:#6086a5 #081f39;touch-action:pan-y
+}
+#bw .bw-settings #bw-page-3 {align-content:start;grid-template-columns:minmax(0,1fr)}
+#bw .bw-settings #bw-page-3 h3{margin:23px 0 9px;font-size:13px}
+#bw .bw-settings #bw-page-3 h3:first-child{margin-top:12px}
+#bw .bw-settings .bw-how{grid-template-columns:minmax(0,32%) minmax(0,1fr);align-items:stretch;column-gap:0;line-height:1.5}
+#bw .bw-settings .bw-how :is(dt,dd){display:flex;align-items:center;min-width:0;padding:12px 0;overflow-wrap:anywhere;border-bottom:1px solid #a9cffa25}
+#bw .bw-settings .bw-how dt{padding-right:10px}
+#bw .bw-settings .bw-how kbd {display:inline-block;color:#ffe6a8;font:700 .94em/1.4 Inter,sans-serif;padding:2px 7px;border-radius:6px;background:#264662;border:1px solid #9dcaed40;box-shadow:0 2px #04172a;margin:1px 0 3px}
+#bw .bw-settings .bw-how .bw-line150{display:block}
+#bw .bw-settings .bw-how .bw-line150+.bw-line150{margin-top:5px}
+#bw .bw-settings .bw-binds {gap:10px}
+#bw .bw-settings [data-bind]{min-height:52px}
+@media(max-width:440px){
+ #bw .bw-settings .bw-how{grid-template-columns:minmax(0,35%) minmax(0,1fr)}
+ #bw .bw-settings .bw-how :is(dt,dd){padding-block:10px}
+ #bw .bw-settings [data-bind] b{white-space:normal;text-align:center}
+}
+/* The account settings drawer can be opened with the arena closed. */
+body > #keysbox {position:fixed;z-index:9500}
+#keysbox .keyscard{width:min(100%,570px);max-height:100%;display:flex;flex-direction:column;padding:clamp(14px,2.6vh,28px)}
+#keysbox .keyscard > :is(h3,p,.keysbtns){flex:none}
+#keysbox #keyslist{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:50px 0 7px;scrollbar-color:#6086a5 #081f39;padding:0 5px 2px}
+#keysbox .fi2-kb{font-size:15px;gap:12px;margin-bottom:clamp(8px,1.25vh,16px)}
+#keysbox .fi2-kb.head{position:sticky;top:0;z-index:1;padding-block:10px;background:#102b4b;color:#bcdbef;font-size:13px}
+#keysbox .fi2-kb .fi2-b{min-height:clamp(46px,5.6vh,66px);font-size:15px}
+#keysbox .fi2-kb:last-child{margin-bottom:2px}
+@media(max-width:480px),(max-height:600px){
+ #keysbox .keyscard h3{font-size:22px;line-height:1.2;margin:0 0 10px}
+ #keysbox .keyscard > p {font-size:13px;margin:0 0 9px;line-height:1.4}
+ #keysbox .fi2-kb{gap:5px;font-size:13px}
+ #keysbox .fi2-kb.head{font-size:12px;padding-block:6px}
+ #keysbox .fi2-kb .fi2-b{font-size:13px;padding:5px 3px}
+ #keysbox .keysbtns{margin-top:10px}
+}
+
 
 /* Boardwalk bag — the shell supplies the modal, safe areas and controls. */
 .bb-window .bw-card { max-width: 540px; background: linear-gradient(153deg,#112e50,#071936 70%); }
@@ -4944,6 +4984,70 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 #bw .bw514[aria-busy=true] .t14{opacity:.68;pointer-events:none}
 #bw .t14,#bw .t14-list{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;color:#fff;text-align:left;font:500 15px/1.46 Inter,system-ui,sans-serif}
 #bw .t14-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* The home display picker shares the Boardwalk dialog and focus manager. */
+#bw .home150 .bw-card{width:min(100%,862px);max-width:862px}
+#bw .home150 header{padding:8px 14px}
+#bw .home150 header h2{font-size:23px;text-align:center}
+#bw .home150 header .t14-back{margin:0;font-size:15px;padding:5px 8px;min-height:44px}
+#bw .home150 .bw-scroll{padding:12px 16px 16px;scroll-padding-block:9px}
+#bw .home150 .t14{gap:9px}
+#bw .home150 .t14-label{font-size:13px;letter-spacing:.4px;margin:0}
+#bw .home150 .t14-copy{font-size:14px;color:#c7ddeb}
+#bw .home150 :is(.s150-readout,.s150-pager){display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#bw .home150 .s150-pager{gap:8px;flex-wrap:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+#bw .home150 .s150-pager .t14-label{margin-right:auto}
+#bw .home150 .s150-pager button{min-width:44px;font:700 22px/1 Inter,sans-serif;padding:4px}
+#bw .home150 .s150-pager span{white-space:nowrap}
+#bw .home150 :is(.s150-grid,.s150-filters,.s150-search,.s150-sources){display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#bw .home150 .s150-grid>.t14-copy{grid-column:1/-1;padding:18px;text-align:center}
+#bw .home150 .s150-filters{grid-template-columns:repeat(5,minmax(0,1fr))}
+#bw .home150 .s150-sources{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bw .home150 .s150-search{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+#bw .home150 .t14-btn,#bw .home150 .t14-field{min-height:44px;border-radius:11px;padding:8px 10px}
+#bw .home150 .t14-field{font-weight:550;display:block;background:#071e35;width:100%}
+#bw .home150 select.t14-field{cursor:pointer}
+#bw .home150 [aria-pressed=true]{background:#ffd57e;border-color:#ffe7b7;color:#102437}
+#bw .home150 button:disabled{opacity:.5;cursor:default}
+#bw .home150 .s150-cell{--tint:#b9e3ee;display:flex;align-items:center;justify-content:start;gap:9px;text-align:left;min-height:60px;padding:7px 9px;background:#183d5c;border-color:#507895}
+#bw .home150 .s150-empty{background:#0a253f;border:1px dashed #446988}
+#bw .home150 .s150-emptyIcon{display:grid;place-content:center;flex:none;border-radius:50%;width:30px;height:30px;font:500 21px/1 system-ui;color:#88e2d6;background:#163e54}
+#bw .home150 .s150-cell :is(.art,.t14-item){width:35px;height:35px;object-fit:contain}
+#bw .home150 .s150-label{min-width:0;display:grid;gap:3px;line-height:1.22;overflow-wrap:anywhere}
+#bw .home150 .s150-label strong{font-size:14px;font-weight:700}
+#bw .home150 .s150-label small{font-size:13px;color:var(--tint);font-weight:550}
+#bw .home150 .s150-empty small{color:#aac3d9}
+#bw .home150 [data-grade=uncommon]{--tint:#8bf4ae}
+#bw .home150 [data-grade=rare]{--tint:#8fd3ff}
+#bw .home150 [data-grade=epic]{--tint:#e6acff}
+#bw .home150 [data-grade=legendary]{--tint:#ffda7b}
+#bw .home150 [data-grade=mythic]{--tint:#ffadbd}
+@media(hover:hover){#bw .home150 button:not(:disabled):hover{border-color:#ffdb85;box-shadow:inset 0 0 0 1px #ffdb85}}
+@media(max-width:824px){#bw .home150 .s150-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ #bw .home150 header{padding:6px 9px}
+ #bw .home150 header h2{font-size:20px}
+ #bw .home150 .bw-scroll{padding:10px}
+ #bw .home150 .t14{gap:7px}
+ #bw .home150 .s150-readout{gap:2px 10px}
+ #bw .home150 .s150-grid,#bw .home150 .s150-search{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #bw .home150 .s150-search input{grid-column:1/-1}
+ #bw .home150 .s150-filters{gap:4px;grid-template-columns:.76fr 1.15fr 1fr 1.25fr .79fr}
+ #bw .home150 .s150-filters button{font-size:13px;padding-inline:2px}
+ #bw .home150 .s150-cell{padding:6px;gap:6px}
+ #bw .home150 .s150-cell :is(.art,.t14-item,.s150-emptyIcon){width:28px;height:28px}
+ #bw .home150 .s150-label strong{font-size:13px}
+ #bw .home150 .s150-label small{font-size:12px}
+}
+@media(max-width:380px){
+ #bw .home150 header h2{font-size:18px}
+ #bw .home150 .s150-cell{padding-inline:5px;gap:4px}
+ #bw .home150 .s150-cell :is(.art,.t14-item,.s150-emptyIcon){width:23px;height:23px}
+ #bw .home150 .s150-filters button{font-size:12px}
+ #bw .home150 .s150-pager{gap:5px;font-size:12px}
+ #bw .home150 .s150-pager .t14-label{font-size:12px;letter-spacing:0}
+ #bw .home150 select.t14-field{padding-inline:5px}
+}
+
 #bw .t14-card{justify-content:flex-start;gap:10px;background:#153858;border-color:#426785;padding:12px;text-align:left}
 #bw .t14-card .t14-icon{color:#7de2d1}
 #bw .t14-title{min-width:0;display:grid;gap:4px}
@@ -6026,7 +6130,31 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
  .door149 button.t14-btn.primary{background:linear-gradient(#ffe699,#ffc44c);border-color:#ffdc74;color:#152436}
  .door149 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  .door149 p:empty{display:none}
-</style></head>
+</style><style>
+#bw .sip150{position:absolute;z-index:3;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:7px;bottom:calc(24px + env(safe-area-inset-bottom));left:calc(16px + env(safe-area-inset-left));pointer-events:none}
+#bw .sip150 [hidden],#bw .sip150[hidden],#bw:has(.bw512-tour,.rd149,.bw514) .sip150{display:none}
+#bw .sip150-button,#bw .sip150-effect{font:700 14px/1.12 Inter,system-ui,sans-serif;display:flex;align-items:center;gap:8px;width:auto;border-radius:16px;border:1px solid #f9cf79;box-shadow:0 3px 12px #04152945;touch-action:manipulation}
+#bw .sip150-button{pointer-events:auto;padding:6px 14px 6px 5px;color:#fff5d7;background:linear-gradient(125deg,#185259,#073342);min-height:54px;min-width:105px;text-align:left}
+#bw .sip150-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bw .sip150-button:disabled{opacity:.65}
+#bw .sip150-button .tkCup{background:#06313999;border-radius:11px;width:39px;height:42px}
+#bw .sip150-button svg{width:35px;height:41px}
+#bw .sip150-button b{font-size:17px}
+#bw .sip150-button small{display:block;color:#aef5e7;font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
+#bw .sip150-effect{position:relative;overflow:hidden;border-radius:11px;border-color:#c8eefa80;background:#082440ed;color:white;padding:9px 11px 11px;font-size:13px}
+#bw .sip150-effect:after{content:'';position:absolute;bottom:0;left:0;width:var(--left);height:3px;background:var(--flavor)}
+#bw .sip150-effect span{color:#fff2b2;font-variant-numeric:tabular-nums}
+#bw .tkName .sip150-benefit{color:#93eedc;font-size:12px;font-weight:700}
+@media (pointer:fine) and (min-width:800px){#bw .sip150-button small:before{content:'Left click · '}}
+@media (pointer:coarse),(max-width:799px){#bw .sip150{left:calc(10px + env(safe-area-inset-left));bottom:calc(152px + env(safe-area-inset-bottom))}
+#bw .sip150-button{padding:2px 10px 2px 4px;min-height:48px;min-width:96px}#bw .sip150-effect{font-size:12px;gap:6px;padding:7px 9px 10px}}
+@media (pointer:coarse),(max-width:799px){
+ #bw .sip150-effect{position:absolute;left:calc(50vw - 10px - env(safe-area-inset-left));bottom:-145px;transform:translateX(-50%);width:max-content;white-space:nowrap;padding-block:5px 8px}
+ #bw:has(.sip150:not([hidden]) .sip150-button:not([hidden])) .bw-use{bottom:max(29%,calc(246px + env(safe-area-inset-bottom)))}
+}
+#bw:is(.vl-on,:has(.bw513-live,.bw512-tour,.bw-settings,.bw514)) .sip150{visibility:hidden}
+</style>
+</head>
 <body>
 <a class="sh2-skip" href="#sh2main" id="sh2skip">Skip to the page</a>
 <header class="sh2-top" id="topnav">
@@ -6093,9 +6221,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261449" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261449'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261449" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261449'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261449" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261449'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261550'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261550'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261550'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -6110,9 +6238,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261449" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261449'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261449" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261449'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261449" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261449'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261550'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261550'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261550" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261550'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -13520,7 +13648,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612261449";
+const HERO_PIC_V = "202612261550";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14726,12 +14854,30 @@ $("khud").addEventListener("click", e => { if (e.target.closest("#khkeys")) open
   fiTouch();   /* 29.2: see "The first tap" in p2_fight.js */
 })();
 // change your keys
-function openKeys() { FIN.capture = null; paintKeys(); $("keysbox").classList.add("open"); $("keysbox").setAttribute("aria-hidden", "false"); fiInert(true); if (FIN.mode !== "touch") try { $("keysdone").focus({ preventScroll: true }); } catch (e) {} }
-function closeKeys() { FIN.capture = null; FIN.padCapture = null; PZ.prev = { start: true, up: true, down: true, left: true, right: true, a: true, back: true }; $("keysbox").classList.remove("open"); $("keysbox").setAttribute("aria-hidden", "true"); fiInert(false); if (ARENA) ARENA.dirty = true;
+function openKeys() {
+  if (!$("arena").classList.contains("open")) document.body.append($("keysbox"));
+  FIN.capture = null; paintKeys(); $("keysbox").classList.add("open"); $("keyslist").scrollTop=0; $("keysbox").setAttribute("aria-hidden", "false"); fiInert(true); if (FIN.mode !== "touch") try { $("keysdone").focus({ preventScroll: true }); } catch (e) {} }
+function closeKeys() { FIN.capture = null; FIN.padCapture = null; PZ.prev = { start: true, up: true, down: true, left: true, right: true, a: true, back: true }; $("keysbox").classList.remove("open"); $("keysbox").setAttribute("aria-hidden", "true");
+  if ($("keysbox").parentNode===document.body) {
+    $("arena").append($("keysbox")); $("setkeys").focus({preventScroll:true});
+  }
+  fiInert(false); if (ARENA) ARENA.dirty = true;
   if (PZ.fromKeys) { PZ.fromKeys = false; if (pauseCan()) { PZ.ret = "keys"; pauseToggle(true); } else if (ARENA && !ARENA.pvp) { ARENA.paused = false; } } }   // back to the Menu it came from
 $("keyslist").addEventListener("click", e => { if (Date.now() - (FIN.bindAt || 0) < 500) return;
   const p = e.target.closest("[data-pad]"); if (p) { FIN.capture = null; FIN.padCapture = p.dataset.pad; FIN.padCapWait = true; paintKeys(); padFocusKeep(p.dataset.pad); return; }
   const b = e.target.closest("[data-key]"); if (!b) return; FIN.padCapture = null; FIN.capture = b.dataset.key; paintKeys(); });
+$("keysbox").addEventListener("keydown",e=>{
+  if ($("keysbox").parentNode!==document.body || FIN.capture) return;
+  if (e.key==="Escape") {
+    e.preventDefault();e.stopPropagation();
+    if (FIN.padCapture) { FIN.padCapture=null;paintKeys() } else closeKeys();
+  }
+  if (e.key==="Tab") {
+    e.preventDefault();e.stopPropagation();
+    const buttons=[...$("keysbox").querySelectorAll("button")],i=buttons.indexOf(e.target);
+    buttons[(i+buttons.length+(e.shiftKey?-1:1))%buttons.length].focus()
+  }
+});
 $("keysdone").onclick = closeKeys;
 $("keysreset").onclick = () => { KEYS = Object.assign({}, KEY_DEF); PADMAP = padDefaults(); keysSave(); FIN.capture = null; FIN.padCapture = null; paintKeys(); paintHints(); };
 $("keysbox").addEventListener("click", e => { if (Date.now() - (FIN.bindAt || 0) < 500) return; if (e.target === $("keysbox")) closeKeys(); });
@@ -17760,7 +17906,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612261449";
+const TYD_BUILD = "202612261550";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -30620,14 +30766,26 @@ const AV3D = (() => {
    ===================================================================================== */
 
 /* ---------- 1. what a player wears: { hat: "Crown of the Deep", ... }, kept by the server (avatar_wear, wear_set, wear_off) ---------- */
-const WEAR = { of: new Map(), off: false, want: new Set(), p: null, list: null };
+const WEAR = { inFlight150:new Map(), of: new Map(), off: false, want: new Set(), p: null, list: null };
 const wearOf = id => WEAR.of.get(id) || null;
 function wearNeed(ids, fresh) {                                      // everybody asked for within a moment goes in one question
-  ids = ids.filter(i => i && (fresh || !WEAR.of.has(i))); if (!ids.length || WEAR.off || typeof sb === "undefined" || !sb) return Promise.resolve(); ids.forEach(i => WEAR.want.add(i));
+  ids = ids.filter(i => i && (fresh || !WEAR.of.has(i))); if (!ids.length || (WEAR.off && !fresh) || typeof sb === "undefined" || !sb) return Promise.resolve(false); ids.forEach(i => WEAR.want.add(i));
   return WEAR.p || (WEAR.p = new Promise(r => setTimeout(r, 25)).then(async () => {
     const L = [...WEAR.want].slice(0, 200); L.forEach(i => WEAR.want.delete(i)); WEAR.p = null; const more = WEAR.want.size ? wearNeed([...WEAR.want], true) : null;
-    const before = new Map(L.map(id => [id, wearOf(id)])); // A later equip response wins over this pending read.
-    try { const { data, error } = await sb.from("avatar_wear").select("user_id,slot,item").in("user_id", L); if (error) { WEAR.off = true; return; } const m = {}; L.forEach(i => m[i] = {}); (data || []).forEach(x => { if (m[x.user_id] && typeof x.item === "string" && x.item.length <= 80) m[x.user_id][x.slot] = x.item; }); L.forEach(i => { if (wearOf(i) === before.get(i)) WEAR.of.set(i, m[i]); }); } catch (e) {} if (more) await more;
+    const before = new Map(L.map(id => [id,wearOf(id)]));
+    for(const id of L)WEAR.inFlight150.set(id,before);
+    let ok=false;
+    try {
+      const {data,error}=await sb.from("avatar_wear").select("user_id,slot,item").in("user_id",L);
+      if(!error&&Array.isArray(data)){
+        const rows=new Map(L.map(id=>[id,{}]));
+        for(const r of data)if(rows.has(r.user_id)&&typeof r.item==="string"&&r.item.length<=80)rows.get(r.user_id)[r.slot]=r.item;
+        for(const id of L)if(WEAR.inFlight150.get(id)===before&&wearOf(id)===before.get(id))WEAR.of.set(id,rows.get(id));
+        WEAR.off=false;ok=true
+      }else if(error&&!fresh)WEAR.off=true;
+    }catch{}finally{for(const id of L)if(WEAR.inFlight150.get(id)===before)WEAR.inFlight150.delete(id)}
+    if(more)await more;
+    return ok;
   }));
 }
 const avHas = p => !!(p && avObj(p.avatar));
@@ -31704,7 +31862,7 @@ const BWK = (function () {
   function hold(v, why, on) { v.hold = v.hold || new Set(); on ? v.hold.add(why) : v.hold.delete(why); if (v.world) try { v.world.pauseInput(v.hold.size > 0); } catch (e) {} }
   function stop(v) { v.padText?.end(false); v.lobby=null; v.ac.abort(); if (v.win) v.win.close(); shut(v); if (v.inside) { v.inside = false; fire("out", {}); } v.hold = new Set(); q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = true; q(v, ".bw-hint").hidden = true; if (v.net) v.net.close(); v.net = null; const w = v.world; v.world = null; if (w) try { w.destroy(); } catch (e) {} v.people.clear(); q(v, ".bw-world").textContent = ""; }
   const note = (v, t) => { const n = q(v, ".bw-note"); n.textContent = t; n.hidden = !t; };
-  const count = v => { q(v, ".bw-room span").textContent = (v.lobby?.length || v.people.size + 1) + "/" + v.max + " players"; };      // people the room knows: real players, never the figures of the world
+  const count = v => { v.look150?.sync();q(v, ".bw-room span").textContent = (v.lobby?.length || v.people.size + 1) + "/" + v.max + " players"; };      // people the room knows: real players, never the figures of the world
   // name and look of a player: the public profile, and what the server says they wear
   // A room only announces a change. Re-read appearance from the account
   // service, even for peers cached before a home visit. Ignore stale replies.
@@ -31732,6 +31890,111 @@ const BWK = (function () {
     : p.x || p.z ? { x: p.x, z: p.z, y:p.y, jump:p.j, yaw: p.r, moving: !!p.s, crouching:p.y===-2 } : {}, up = (v, p) => { if (v.world) try { v.world.upsert(p); } catch (e) {} };
   // The room server isolates private visits. Only public terrace silhouettes and
   // the facing stretch of Shore Street cross that boundary, never room contents.
+  // Private server notifications invalidate caches. A packet never contains a
+  // player ID, an item to grant or a replacement outfit. Read those from the account.
+  function watchLooks150(v,w,sig) {
+    const subs=new Map(), clothes=new Set(), cups=new Set();
+    const active=()=>!sig.aborted&&v.world===w;
+    const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+    let timer;
+    function schedule(id,which){
+      if(!active()||!subs.has(id))return;
+      if(which!=="cup")clothes.add(id);
+      if(which!=="wear")cups.add(id);
+      if(timer==null)timer=setTimeout(flush,12)
+    }
+    function apply(id,old){
+      if(!active()||!subs.has(id))return;
+      const wear=wearOf(id);
+      if(!wear)return;
+      if(id===v.id){
+        Promise.resolve(w.refreshWear?.(wear,null,true)).catch(()=>{});
+        if(JSON.stringify(old||{})!==JSON.stringify(wear)){
+          try{if(typeof renderNav==="function")renderNav()}catch{}
+          document.dispatchEvent(new CustomEvent("bw:wardrobe150",{detail:{id}}))
+        }
+      }else{
+        const p={id,wear};
+        if(v.people.has(id))up(v,p);
+        w.viewLook?.(p)
+      }
+    }
+    async function flush(){
+      timer=null;
+      if(!active())return;
+      const ids=[...clothes].filter(i=>subs.has(i)),drinks=[...cups].filter(i=>subs.has(i));
+      clothes.clear();cups.clear();
+      if(drinks.length&&w.refreshCups150)Promise.resolve().then(()=>active()&&w.refreshCups150(drinks)).catch(()=>{});
+      if(!ids.length)return;
+      const before=ids.map(id=>wearOf(id)),checked=ids.map(id=>subs.get(id));
+      let success=false;
+      try{success=await wearNeed(ids,true)!==false}catch{}
+      if(!active())return;
+      ids.forEach((id,j)=>{
+        const s=subs.get(id);if(!s||s!==checked[j])return;
+        s.failed=!success;
+        if(success)apply(id,before[j])
+      })
+    }
+    function close(id,s){
+      subs.delete(id);clothes.delete(id);cups.delete(id);w.forgetCup150?.(id);
+      if(s.ch)try{Promise.resolve(sb.removeChannel(s.ch)).catch(()=>{})}catch{}
+    }
+    function sync(){
+      if(!active())return;
+      const ids=[...new Set([v.id,...v.people.keys(),...(v.lobby||[]).map(p=>p.id)])].filter(i=>uuid.test(i)).slice(0,6);
+      for(const [id,s] of subs)if(!ids.includes(id))close(id,s);
+      for(const id of ids)if(!subs.has(id)){
+        const s={ready:false,last:performance.now()};subs.set(id,s);
+        const notify=which=>{if(subs.get(id)===s)schedule(id,which)};
+        try{
+          if(typeof sb?.channel==="function"){
+            s.ch=sb.channel("bw-look150:"+id,{config:{private:true}});
+            s.ch.on("broadcast",{event:"wear"},()=>notify("wear"));
+            s.ch.on("broadcast",{event:"cup"},()=>notify("cup"));
+            s.ch.subscribe(status=>{
+              if(subs.get(id)!==s)return;
+              s.ready=status==="SUBSCRIBED";
+              // Close the gap between initial load or a network outage and subscription.
+              if(s.ready)notify()
+            })
+          }
+        }catch{}
+        if(!s.ready)notify()
+      }
+    }
+    function reload(){
+      if(!active()||document.hidden)return;
+      sync();
+      for(const id of subs.keys())schedule(id)
+    }
+    // Reconcile after a missed event. An offline channel gets a shorter retry.
+    const fallback=setInterval(()=>{
+      if(!active()||document.hidden)return;
+      const now=performance.now();
+      for(const [id,s] of subs)if(s.failed||!s.ready||now-s.last>=90000){
+        s.last=now;schedule(id)
+      }
+    },15000);
+    document.addEventListener("visibilitychange",reload,{signal:sig});
+    window.addEventListener("online",reload,{signal:sig});
+    document.addEventListener("bw:removed150",({detail:d})=>{
+      if(!active()||!subs.has(d.id))return;
+      const old=wearOf(d.id);
+      if(d.clear&&old?.back==="Mastery Cape"&&typeof WEAR!=="undefined"){
+        const next={...old};delete next.back;WEAR.of.set(d.id,next);
+        apply(d.id,old)
+      }
+      schedule(d.id,"wear")
+    },{signal:sig});
+    sig.addEventListener("abort",()=>{
+      clearInterval(fallback);clearTimeout(timer);
+      for(const [id,s] of subs)close(id,s)
+    },{once:true});
+    sync();return {sync,reload}
+  }
+
+
   function terraceViews(v,sig){
     if(typeof sb?.channel!=="function")return;
     let group="",streams=new Map(),timer,prev="",last=0,rejoin=0;
@@ -31799,7 +32062,7 @@ const BWK = (function () {
     timer=setInterval(()=>{try{tick()}catch{clear()}},240);
     sig.addEventListener("abort",()=>{clearInterval(timer);clear()},{once:true})
   }
-  // 5.14.9. A room look event only invalidates the cached appearance.
+  // 5.14.10. A room look event only invalidates the cached appearance.
   // Read the actual rod level in one small batch for the visible players.
   function rodLooks147(v,w,sig) {
     let timer,dirty=new Set(),revision=new Map(),readAt=new Map();
@@ -31834,7 +32097,7 @@ const BWK = (function () {
     if (S !== v) return; stop(v); v.ac = new AbortController(); v.pct = 0; v.max = 6; const sig = v.ac.signal, ok = () => S === v && !sig.aborted;
     q(v, ".bw-load").hidden = false; q(v, ".bw-load .t2-bar").hidden = false; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, '[data-a="retry"]').hidden = true; q(v, '.bw-load [data-a="leave"]').textContent = "Cancel"; bar(v, .06);
     let first; const got = new Promise(r => first = r);
-    v.lobby = null;v.rodLooks=null;
+    v.lobby = null;v.rodLooks=null;v.look150=null;
     v.swap = msg => {
       for (const id of v.people.keys()) { v.world?.remove(id); v.rodLooks?.leave(id);fire("go",id); }
       v.people.clear();
@@ -31843,7 +32106,7 @@ const BWK = (function () {
     };
     v.net = room(v, {
       in: m => { v.max = m.max || 6; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); v.rodLooks?.leave(i);fire("go",i); if (v.world) v.world.remove(i); } });
-        if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); if (v.inside) fire("in", { again: true, first: m }); } },
+        if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); v.look150?.reload(); if (v.inside) fire("in", { again: true, first: m }); } },
       gone: (n, why) => { if(v.inside) fire("lost",{}); if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
       come: p => { come(p); fire("come", p); }, go: id => { v.people.delete(id); v.rodLooks?.leave(id);fire("go", id); if (v.world) { v.world.remove(id); count(v); } },
       move: m => { const p = v.people.get(m.id); if (!p) return; if(m.d)v.world?.town?.dogs.recv(m.id,m.d); Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => {
@@ -31879,7 +32142,7 @@ const BWK = (function () {
           v.net.send({t:"look"})
         };
         sig.addEventListener("abort",()=>clearTimeout(timer),{once:true});
-        w.refreshWear=(wear,avatar)=>{announce();return rw(wear,avatar)};
+        w.refreshWear=(wear,avatar,silent=false)=>{if(!silent)announce();return rw(wear,avatar)};
         if(w.setRodLevel){
           const setRod=w.setRodLevel;let shown=1;
           w.setRodLevel=n=>{
@@ -31888,6 +32151,7 @@ const BWK = (function () {
           }
         }
        }      // something put on or taken off: the others look again
+      v.look150=watchLooks150(v,w,sig);
       const on = new Set(v.people.keys()); m.people.forEach(p => { if (!on.has(p.id)) w.remove(p.id); }); v.people.forEach((p, i) => { if (!m.people.some(x => x.id === i)) come(p); else up(v, Object.assign({ id: i }, at(p))); });      // who came, went or walked while it loaded
       // The server establishes its movement envelope on the first packet.
       // The 3D loader calls onMove before it returns, while the spawn is provisional.
@@ -31910,12 +32174,13 @@ const BWK = (function () {
   // Same preference keys and live subscriptions as the world. Keep dynamically
   // registered options (e.g. chat bubbles) together with the display settings.
   const HOW = () => mouse() ? [
-    ["Walk / jog", "W A S D · hold Shift to jog"], ["Jump", "Space"],
-    ["Crouch / stand", "C"], ["Interact", "E"], ["Look around", "Drag or use arrow keys"],
-    ["Homes", "H for housing or visits · V for displays · L to use the door"],
-    ["Sand Studio", "Wheel or Q / E to turn a piece · arrows to aim · Space to place · M to edit · Delete to remove · Ctrl / Cmd + Z to undo"],
-    ["Sand size / height", "[ ] to resize · − / + for height"],
-    ["Zoom", "Scroll wheel"], ["Bag / chat", "Tab / Enter"], ["Settings", "Esc"]
+    ["Walk / jog", "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> · Hold <kbd>Shift</kbd> to jog"],
+    ["Jump", "<kbd>Space</kbd>"], ["Crouch / stand", "<kbd>C</kbd>"], ["Interact", "<kbd>E</kbd>"],
+    ["Look around", "Drag or use the arrow keys"], ["Tiki drink", "Left click open space to drink. Drag to turn."], ["Zoom", "Scroll wheel"],
+    ["Bag / chat", "<kbd>Tab</kbd> Bag · <kbd>Enter</kbd> Chat"], ["Settings", "<kbd>Esc</kbd>"],
+    ["Homes", "<kbd>H</kbd> Homes and visits|<kbd>V</kbd> Displays · <kbd>L</kbd> Use door"],
+    ["Sand Studio", "Wheel or <kbd>Q</kbd> / <kbd>E</kbd> to turn|Arrow keys to aim · <kbd>Space</kbd> to place|<kbd>M</kbd> Edit · <kbd>Delete</kbd> Remove|<kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>Z</kbd> to undo"],
+    ["Sand size / height", "<kbd>[</kbd> <kbd>]</kbd> Size · <kbd>−</kbd> <kbd>+</kbd> Height"]
   ] : [
     ["Walk", "Drag the left stick"], ["Auto-run", "Hold forward for 2 seconds. Tap the stick to stop."],
     ["Look around", "Drag on the right"], ["Jump", "Tap Jump"], ["Interact", "Tap the button at a station"]
@@ -32062,8 +32327,10 @@ const BWK = (function () {
       '<h3>Sand Studio</h3><p>Left stick to aim, right stick to turn the view. '+padName(0)+' selects or places, '+padName(1)+' goes back and D-pad moves through tools. These stay fixed. Other buttons swap only within the studio.</p>'+
       bindings(Object.keys(map.studio||{}))+'<button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
     const actionGrid='<p>D-pad to move · '+padName(0)+' select · '+padName(1)+' back · '+padName(4)+' / '+padName(5)+' tabs</p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
+    const localHelp='<h3>'+(mouse()?'Keyboard &amp; mouse':'Touch controls')+'</h3><dl class="bw-how">'+
+      HOW().map(([a,b])=>'<dt>'+a+'</dt><dd><span>'+b.split('|').map(line=>'<span class="bw-line150">'+line+'</span>').join('')+'</span></dd>').join("")+'</dl>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.9</p>',actionGrid];
+      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.14.10</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -32078,6 +32345,7 @@ const BWK = (function () {
         button.setAttribute("aria-selected",String(i===active));button.tabIndex=i===active?0:-1;
         panels[i].hidden=i!==active
       });
+      d.classList.toggle("bw-controls150",active===3);
       scroll.scrollTop=0;disarm();
       if(focus)tabs[active].focus({preventScroll:true})
     }
@@ -32150,6 +32418,9 @@ const BWK = (function () {
       if(e.key==="Escape"){e.preventDefault();return capture?stopCapture():shut(v)}
       if(e.key==="Tab"){e.preventDefault();return cycle(e.shiftKey?-1:1)}
       const i=tabs.indexOf(e.target);
+      if(!panels[3].hidden&&(e.key==="PageDown"||e.key==="PageUp")){
+        e.preventDefault();scroll.scrollBy(0,(e.key==="PageDown"?1:-1)*Math.max(50,scroll.clientHeight-56));return
+      }
       if(i>=0){
         const to={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:tabs.length-1}[e.key];
         if(to!==undefined){e.preventDefault();select(to)}
@@ -32402,7 +32673,7 @@ const BWK = (function () {
 
 // Acknowledgements never mutate a quest, spend bait or start a round.
 (function (A){
- const seed={"visit.market":{"kicker":"Pier Supply","title":"Shop with Pip","text":"Choose Home for décor, Pets for dog supplies or Bait for refills. Select Directions to find a specialist.","detail":"Spend tickets on décor and pet supplies. Bait costs Pearls. Prize Counter levels 2 and 4 unlock more décor.","label":"See the shelves","version":1},"visit.tiki":{"kicker":"Tiki Bar","title":"Order a beach drink","text":"Ask Coco for a suggestion or choose a drink from the menu. Check the ticket price and confirm your order.","detail":"Your character will carry the drink for a few minutes.","label":"See the menu","version":1},"visit.bait":{"kicker":"Bait & Tackle","title":"Get ready to fish","text":"Collect your free rod and 30 bait in Shop. Leave the counter and walk to a gold fish mark beside the railing.","detail":"Each cast uses one bait. Bring your catch here to sell it for Pearls or claim quest rewards.","label":"Open Bait & Tackle","version":1},"visit.vaultlive":{"kicker":"The Vault","title":"Choose who sees your drop","text":"Pick a vault to open on stage or choose a private opening. If someone is already live, their show stays on the stage.","detail":"Open My Vault to check your items. Viewing your collection doesn’t spend a vault.","label":"See my options","version":1},"visit.inventory":{"kicker":"My Vault","title":"Check your Premium copies","text":"Choose Tickets to see which copies can earn tickets. The Premium badge counts only copies pulled from a Premium vault.","detail":"Select an item and review the payout. Confirm only if you want to give up that copy.","label":"Browse my items","version":1},"visit.sand":{"kicker":"Sand Studio","title":"Sculpt your entry","text":"Start a sculpture and choose Mound. Drag across the sand to build it up, then place and rotate decorations.","detail":"Check your design before you enter. Confirming locks your sculpture for the round.","label":"Open Sand Studio","version":1},"visit.prizes":{"kicker":"Prize Counter","title":"Work up to the cape","text":"Start with the first unlocked prize. Each purchase opens the next one in line.","detail":"The eighth prize is the Ringmaster Hat. After that, save 10,000 tickets for the Mastery Cape.","label":"View my next prize","version":1},"visit.home":{"kicker":"Your home","title":"Make it yours","text":"Walk to your vault and interact with it. Pick a frame or a table, choose an item and confirm to put it on display.","detail":"Open Guide to change your outfit, invite friends or leave home.","label":"Explore my home","version":1},"play.rings":{"kicker":"Ring Toss · Expert","title":"Line up the moving dot","text":"Aim at a bottle top. You have nine rings and the first miss ends the round. Land all nine for 15 bonus tickets.","detail":"{ring}","label":"I’m ready","version":1},"play.hoops":{"kicker":"Hoop Shot · Medium","title":"Lead the moving basket","text":"Aim a little ahead of the hoop. You have five shots. Make four baskets for three stars.","detail":"{shot}","label":"I’m ready","version":1},"play.cans":{"kicker":"Can Knockdown · Easy","title":"Start with the bottom row","text":"Aim low at the stacked cans to bring the top ones down too. Knock down ten cans in five throws for three stars.","detail":"{shot}","label":"I’m ready","version":1},"fish.cast":{"kicker":"Fishing · First cast","title":"Watch the bobber","text":"Stand still and wait until it dips. Use {interact} to hook the fish. Then pull once in gold on each of three passes.","detail":"Your first miss loses the fish. Moving cancels the cast. This cast uses one bait.","label":"Cast with 1 bait","version":1},"fish.quests":{"kicker":"Bait & Tackle · Quests","title":"Find your next catch","text":"Look for the active quest under Daily. Catch what it asks for, return here and choose Claim before midnight Eastern.","detail":"Claim all three for bonus Pearls. Open Levels to see how many catches you need for your next free upgrade.","label":"Check my quests","version":1},"pet.walk":{"kicker":"Pet Trainer · Step 1 of 4","title":"Walk with your dog","text":"Move a few steps away from the trainer so your dog follows you. Watch the progress at the top of the screen.","detail":"Stop when you see the check mark. Next, you’ll select your dog.","label":"Start walking","version":1},"pet.select":{"kicker":"Pet Trainer · Step 2 of 4","title":"Select your dog","text":"Turn toward the dog beside you. {pet} Then choose Check status to see if your dog needs food.","detail":"Use the paw icon later to feed your dog or practice a command.","label":"Find my dog","version":1},"pet.meal":{"kicker":"Pet Trainer · Steps 3 and 4","title":"Check status and feed","text":"Look at your dog’s status. If your dog is hungry, choose Feed and watch the bowl appear. Your first meal is free.","detail":"If your dog already ate, choose Continue to start practicing the command.","label":"Check my dog","version":1},"pet.practice":{"kicker":"Pet Trainer · Practice","title":"Give a cue, then a treat","text":"Choose Give command. Wait for your dog to finish the move, then choose Reward. Repeat until you’ve earned three successes.","detail":"Practice the learned command from the paw menu three times, eight seconds apart. Return to the trainer after the one-minute break.","label":"Start practicing","version":1},"kai.resume":{"kicker":"Kai · Return to the water","title":"Get back on your board","text":"Your place is saved. Follow the arrow to the gold ring at the water’s edge and choose Relaunch board.","detail":"The arrow will point to your next objective once you launch.","label":"Find the landing","version":1},"kai.landing":{"kicker":"Kai · Return to the beach","title":"Check in on the beach","text":"Your progress is saved. Go to the gold ring at the water’s edge and choose Step ashore.","detail":"After that, follow the arrow to Kai.","label":"Find the landing","version":1}}, storage=(uid,key)=>'read149:'+uid+':'+key;
+ const seed={"visit.market":{"kicker":"Pier Supply","title":"Shop with Pip","text":"Choose Home for décor, Pets for dog supplies or Bait for refills. Select Directions to find a specialist.","detail":"Spend tickets on décor and pet supplies. Bait costs Pearls. Prize Counter levels 2 and 4 unlock more décor.","label":"See the shelves","version":1},"visit.tiki":{"kicker":"Tiki Bar","title":"Order a beach drink","text":"Choose a drink and confirm the ticket price. Press Drink within 3 minutes to finish your cup and start its 30-second effect.","detail":"Your next sip replaces the current effect. Buying a new drink replaces any cup you still hold.","label":"See the menu","version":2},"visit.bait":{"kicker":"Bait & Tackle","title":"Get ready to fish","text":"Collect your free rod and 30 bait in Shop. Leave the counter and walk to a gold fish mark beside the railing.","detail":"Each cast uses one bait. Bring your catch here to sell it for Pearls or claim quest rewards.","label":"Open Bait & Tackle","version":1},"visit.vaultlive":{"kicker":"The Vault","title":"Choose who sees your drop","text":"Pick a vault to open on stage or choose a private opening. If someone is already live, their show stays on the stage.","detail":"Open My Vault to check your items. Viewing your collection doesn’t spend a vault.","label":"See my options","version":1},"visit.inventory":{"kicker":"My Vault","title":"Check your Premium copies","text":"Choose Tickets to see which copies can earn tickets. The Premium badge counts only copies pulled from a Premium vault.","detail":"Select an item and review the payout. Confirm only if you want to give up that copy.","label":"Browse my items","version":1},"visit.sand":{"kicker":"Sand Studio","title":"Sculpt your entry","text":"Start a sculpture and choose Mound. Drag across the sand to build it up, then place and rotate decorations.","detail":"Check your design before you enter. Confirming locks your sculpture for the round.","label":"Open Sand Studio","version":1},"visit.prizes":{"kicker":"Prize Counter","title":"Work up to the cape","text":"Start with the first unlocked prize. Each purchase opens the next one in line.","detail":"The eighth prize is the Ringmaster Hat. After that, save 10,000 tickets for the Mastery Cape.","label":"View my next prize","version":1},"visit.home":{"kicker":"Your home","title":"Make it yours","text":"Walk to your vault and interact with it. Pick a frame or a table, choose an item and confirm to put it on display.","detail":"Open Guide to change your outfit, invite friends or leave home.","label":"Explore my home","version":1},"play.rings":{"kicker":"Ring Toss · Expert","title":"Line up the moving dot","text":"Aim at a bottle top. You have nine rings and the first miss ends the round. Land all nine for 15 bonus tickets.","detail":"{ring}","label":"I’m ready","version":1},"play.hoops":{"kicker":"Hoop Shot · Medium","title":"Lead the moving basket","text":"Aim a little ahead of the hoop. You have five shots. Make four baskets for three stars.","detail":"{shot}","label":"I’m ready","version":1},"play.cans":{"kicker":"Can Knockdown · Easy","title":"Start with the bottom row","text":"Aim low at the stacked cans to bring the top ones down too. Knock down ten cans in five throws for three stars.","detail":"{shot}","label":"I’m ready","version":1},"fish.cast":{"kicker":"Fishing · First cast","title":"Watch the bobber","text":"Stand still and wait until it dips. Use {interact} to hook the fish. Then pull once in gold on each of three passes.","detail":"Your first miss loses the fish. Moving cancels the cast. This cast uses one bait.","label":"Cast with 1 bait","version":1},"fish.quests":{"kicker":"Bait & Tackle · Quests","title":"Find your next catch","text":"Look for the active quest under Daily. Catch what it asks for, return here and choose Claim before midnight Eastern.","detail":"Claim all three for bonus Pearls. Open Levels to see how many catches you need for your next free upgrade.","label":"Check my quests","version":1},"pet.walk":{"kicker":"Pet Trainer · Step 1 of 4","title":"Walk with your dog","text":"Move a few steps away from the trainer so your dog follows you. Watch the progress at the top of the screen.","detail":"Stop when you see the check mark. Next, you’ll select your dog.","label":"Start walking","version":1},"pet.select":{"kicker":"Pet Trainer · Step 2 of 4","title":"Select your dog","text":"Turn toward the dog beside you. {pet} Then choose Check status to see if your dog needs food.","detail":"Use the paw icon later to feed your dog or practice a command.","label":"Find my dog","version":1},"pet.meal":{"kicker":"Pet Trainer · Steps 3 and 4","title":"Check status and feed","text":"Look at your dog’s status. If your dog is hungry, choose Feed and watch the bowl appear. Your first meal is free.","detail":"If your dog already ate, choose Continue to start practicing the command.","label":"Check my dog","version":1},"pet.practice":{"kicker":"Pet Trainer · Practice","title":"Give a cue, then a treat","text":"Choose Give command. Wait for your dog to finish the move, then choose Reward. Repeat until you’ve earned three successes.","detail":"Practice the learned command from the paw menu three times, eight seconds apart. Return to the trainer after the one-minute break.","label":"Start practicing","version":1},"kai.resume":{"kicker":"Kai · Return to the water","title":"Get back on your board","text":"Your place is saved. Follow the arrow to the gold ring at the water’s edge and choose Relaunch board.","detail":"The arrow will point to your next objective once you launch.","label":"Find the landing","version":1},"kai.landing":{"kicker":"Kai · Return to the beach","title":"Check in on the beach","text":"Your progress is saved. Go to the gold ring at the water’s edge and choose Step ashore.","detail":"After that, follow the arrow to Kai.","label":"Find the landing","version":1}}, storage=(uid,key)=>'read149:'+uid+':'+key;
  let visit;
  const valid=(v)=>v===visit&&v.s.inside&&v.s.id===A.me()&&!v.s.ac.signal.aborted&&!window.__VCHK?.pending;
  const here=(v,task)=>{
@@ -32570,7 +32841,9 @@ const BWK = (function () {
     }
     if (name !== "bw_equip" || ["bait-basic","rod-common"].includes(args.p_key)) return;
     const seq = ++wearing;
-    if (typeof wearNeed === "function") await wearNeed([who], true);
+    // The confirmed equip reply already includes every authoritative slot.
+    if(typeof WEAR!=="undefined"&&data.wear&&typeof data.wear==="object"&&!Array.isArray(data.wear))WEAR.of.set(who,data.wear);
+    else if (typeof wearNeed === "function") await wearNeed([who], true);
     if (who !== api.me() || seq !== wearing) return;
     const wear = typeof wearOf === "function" ? wearOf(who) : data.wear;
     if (!wear) return;
@@ -32918,6 +33191,7 @@ const BWK = (function () {
     api.on("net",m=>{
       if (m.t==="sw" && panel?.data && !panel.busy) refresh();
     });
+    document.addEventListener("bw:wardrobe150",({detail})=>{if(panel&&!panel.busy&&detail.id===api.me())refresh()});
     api.key("Tab",e=>{ if (!e?.repeat) open(); });
     api.pad(3,()=>open());
   }
@@ -34411,14 +34685,14 @@ const BWSocial = (function (A) {
  };
  function mark(key){const n=el("span","t14-icon");n.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';return n}
  const lessons={
-  tiki:["Tiki Bar","Take the beach stairs on the surfboard side of the pier. Walk around to the ramp facing the water.","compass","Ask Coco for a fruit drink. Spend 5, 10 or 15 tickets for a cup you carry for 3 minutes."],
+  tiki:["Tiki Bar","Take the beach stairs on the surfboard side of the pier. Walk around to the ramp facing the water.","compass","Cups cost 5, 10 or 15 tickets. Tap Drink or left-click open space within 3 minutes to start a 30-second boost."],
   market:["Pier Supply","Walk to the round pier. Facing The Vault, look for Pip at the first tent on your left.","game","Buy basic décor, pet supplies or bait refills. Earn Prize Counter levels to unlock more décor."],
   starter:["Free Studio","Cross the street and turn right. Walk up to the FREE sign and select Enter home.","home","Open the vault inside to put a favorite item on display."],
   cottage:["Cottage","Head left across Shore Street and walk up to the Cottage sign.","home","Try the front steps and find the small balcony upstairs."],
   beach_house:["Beach House","Head straight across the street to the central FOR RENT sign.","home","Walk past the dining table and follow the Upstairs sign to the lounge. The terrace overlooks the pier."],
   trainer:["Pet Trainer","On the round pier, find the green canopy between Bait & Tackle and The Vault.","paw","Try a lesson with the trainer’s Shepherd. Then walk, feed and teach your dog Sit, Shake, Spin and Lie Down."],
   bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Hook at the dip. Pull in gold on each of three passes. One miss loses the fish. Sell catches and claim quests for Pearls to spend on gear and bait."],
-  sand:["Sand contest","Go down the beach stairs beside the pier.","flag","Build a new sculpture, enter it and vote for a favorite."],
+  sand:["Sand contest","Facing the ocean, take the stairs on the right of the pier. Look for the Sand Sculptures sign beside the boardwalk.","flag","Build a new sculpture, enter it and vote for a favorite."],
   rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Win 10, 20 or 30 tickets. Land six and score eight for three stars. Hit all nine for 15 more. A miss ends your run. Replay after 10 seconds."],
   cans:["Can Knockdown","Find the stack of cans on the round dock.","game","Aim low. Knock down 10 cans for three stars. Win 5, 10 or 15 tickets."],
   hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim ahead of the moving hoop. Release in gold. Four baskets earn three stars. Win 7, 15 or 22 tickets."],
@@ -34781,15 +35055,22 @@ const BWSocial = (function (A) {
    ["hat","Hats","hatColor"],["glasses","Glasses","glassesColor"],["extras","Extras","jewelColor"]
   ];
   const extras=[["neck","Neck"],["earrings","Earrings"],["watch","Watch"],["bracelet","Bracelet"],["wrist","Wrist"]];
-  const fair={"angler-hat":"hat","sand-crown":"hat","ringmaster-hat":"hat","carnival-sunglasses":"glasses","striped-jacket":"top","balloon-pin":"neck"};
+  const fair={"angler-hat":"hat","sand-crown":"hat","ringmaster-hat":"hat","carnival-sunglasses":"glasses","striped-jacket":"top","balloon-pin":"neck","mastery-cape":"back"};
   const portrait=box("wc46-avatar"),tabs=box("wc46-tabs"),tools=box("wc46-tools"),status=el("p","wc46-status");
   status.setAttribute("role","status");
   const items=btn("My items",()=>choose(-1),"wc46-items");
   const reset=btn("Reset",()=>{if(!busy){draft=avFix(ME.avatar);choose(page);preview()}}),save=btn("Save outfit",submit,"primary");
   const root=box("wc46-root",box("wc46-left",portrait,items),box("wc46-right",tabs,tools),box("wc46-footer",status,box("wc46-actions",reset,save)));
-  const w=show("Wardrobe",[root],null,()=>{AV3D.unmount(portrait)});
+  const w=show("Wardrobe",[root],null,()=>{document.removeEventListener("bw:wardrobe150",external);AV3D.unmount(portrait)});
   if(!w)return;
   w.el.classList.add("wc46");
+  function external({detail}){
+   if(detail.id!==uid||!active()||busy)return;
+   collection=null;
+   if(page===-1)edit();
+   preview()
+  }
+  document.addEventListener("bw:wardrobe150",external);
   const active=()=>live(s)&&s.panel===w&&here()===h;
   const equipped=()=>wearOf(uid)||{};
   let draft=avFix(ME.avatar),page=0,kind="neck",busy=false,loading=false,collection=null,missing=false;
@@ -34972,6 +35253,7 @@ const BWSocial = (function (A) {
  }
  function guide(){
   const h=here(),out=!h,items=[];
+  const drink=sipOption150(S);if(drink)items.push(drink);
   if(h){
    if(h.preview)items.push(lead("Free preview","Walk around as long as you like. Nothing in this room is saved."),btn("End preview",leave,"primary"));
    else{
@@ -35013,7 +35295,7 @@ const BWSocial = (function (A) {
   t.aim148=null;b.classList.remove("nav148-track","p146-pin");b.hidden=!allow;
   s.exit.hidden=!h||!allow||!!h.preview;
 
-  s.bell?.tick();
+  s.bell?.tick();sipHud150(s);
   if(s.waiting&&Date.now()>=s.waitEnd){s.waiting=null;wire("unknock");close();A.say("Request expired.")}
   if(s.request&&Date.now()>=s.request.expiry){s.request=null;s.review?.close()}
   if(!s.request)while(s.queue.length&&!s.request){
@@ -35369,22 +35651,69 @@ const BWSocial = (function (A) {
   r.setPaint(walls[d.prefs?.wall]||walls[0]);r.setFloor(floors[d.prefs?.floor]||floors[0]);r.setLight(d.prefs?.light||0);
   r.setDisplays(S.shows.map(it=>({slot:String(it.spot),title:it.item,rarity:it.tier,src:artwork(it)})))
  }
- function gallery(){
-  const r=here();if(!r||r.preview)return;
-  const grid=box("t14-grid");
-  for(const a of r.slots){
-   const it=S.shows.find(x=>+x.spot===+a.id);
-   const b=card(spotName(a),it?.item||"Empty",()=>display(+a.id),it&&image(it));grid.append(b)
-  }
-  show(own()?"My Vault":"On display",[label(S.shows.length+" / "+r.slots.length+" spots filled"),text(own()?"Choose a spot, then pick an item. It stays in your vault. Selling it clears the display.":"Select a display to inspect it."),grid],guide)
+ // The physical slot number and the inventory key stay independent of display order.
+ function panel150(w){
+  if(!w)return;
+  w.el.classList.add("home150");
+  const back=w.el.querySelector(".t14-back");
+  if(back)w.el.querySelector("header").prepend(back)
  }
- function display(i){
+ const tier150=it=>String(it.tier||"Prize").toLowerCase();
+ const title150=it=>it.name||(it.src==="bag"?String(it.item).replace(/[-_]+/g," ").replace(/\b[a-z]/g,c=>c.toUpperCase()):it.item);
+ function slot150(it,top,description,fn){
+  const b=btn("",fn,"s150-cell"),body=box("s150-label",el("strong","",top),el("small","",description));
+  if(it){
+   b.dataset.grade=tier150(it);
+   const art=image(it);
+   art.setAttribute("aria-hidden","true");
+   b.append(art)
+  }else{
+   b.classList.add("s150-empty");
+   const symbol=el("span","s150-emptyIcon",own()?"+":"–");symbol.setAttribute("aria-hidden","true");b.append(symbol)
+  }
+  b.title=top+" · "+description;b.append(body);
+  return b
+ }
+ function gallery(active="All",from=null){
+  const r=here();if(!r||r.preview)return;
+  const matches={
+   All:()=>true,Empty:(a,it)=>!it,Filled:(a,it)=>!!it,Frames:a=>a.kind==="frame","3D":a=>a.kind!=="frame"
+  };
+  if(typeof active!=="string"||!Object.hasOwn(matches,active))active="All";
+  const grid=box("s150-grid"),filters=box("s150-filters");
+  const status=label("");status.setAttribute("role","status");
+  const hint=text(own()?"Pick a spot. Selling an item clears its display.":"Choose a spot to inspect it.");
+  const readout=box("s150-readout",status,hint);
+  function draw(){
+   const placed=new Map(S.shows.map(x=>[+x.spot,x]));
+   status.textContent=placed.size+" / "+r.slots.length+" filled";
+   for(const b of filters.children)b.setAttribute("aria-pressed",String(b.textContent===active));
+   grid.replaceChildren();
+   for(const a of r.slots){
+    const id=+a.id,it=placed.get(id);
+    if(!matches[active](a,it))continue;
+    const b=slot150(it,spotName(a),it?title150(it):a.kind==="frame"?"Empty":"Empty · 3D",()=>display(id,()=>gallery(active,id)));
+    b.dataset.spot=String(id);grid.append(b)
+   }
+   if(!grid.children.length)grid.append(text(active==="Empty"?"Every spot is filled.":"No matching displays."))
+  }
+  filters.setAttribute("role","group");filters.setAttribute("aria-label","Filter display spots");
+  for(const k of Object.keys(matches)){
+   const b=btn(k,()=>{active=k;draw()});
+   if(k==="3D")b.title="Tables and plinths";
+   filters.append(b)
+  }
+  draw();
+  const w=show(own()?"My Vault":"On display",[readout,filters,grid],guide);panel150(w);
+  if(from!==null)grid.querySelector('[data-spot="'+Number(from)+'"]')?.focus()
+ }
+ function display(i,back=gallery){
   const a=here()?.slots.find(x=>+x.id===i);if(!a)return;
   const current=S.shows.find(x=>+x.spot===i);
-  if(!current&&own())return inventory(i);
-  show(spotName(a),[current?box("t14-hero",image(current),lead(current.item,current.tier||"Boardwalk prize")):text("This display is empty."),
-   own()&&btn("Choose another item",()=>inventory(i),"primary"),
-   own()&&current&&btn("Remove from display",()=>placeItem(i,null))],gallery)
+  if(!current&&own())return inventory(i,back);
+  show(spotName(a),[current?box("t14-hero",image(current),lead(title150(current),current.tier||"Boardwalk prize")):text("This display is empty."),
+   own()&&btn("Choose another item",()=>inventory(i,()=>display(i,back)),"primary"),
+   own()&&current&&btn("Remove from display",()=>placeItem(i,null))],back)
  }
  function placeItem(i,it){
   if(!own())return;
@@ -35401,26 +35730,80 @@ const BWSocial = (function (A) {
   }
   return [...index.values()]
  }
- function inventory(i){
-  const s=S,f=el("input","t14-field");f.placeholder="Search My Vault";f.type="search";f.setAttribute("aria-label",f.placeholder);
-  const results=box("t14-grid"),vault=myItems();
-  let list=vault,prizes=null,n=24;
-  const pick=it=>show("Set display",[box("t14-hero",image(it),lead(it.item,it.tier||"Boardwalk prize")),text("Show this item on "+spotName(here().slots.find(a=>+a.id===i))+"?"),btn("Put on display",()=>placeItem(i,it),"primary")],()=>inventory(i));
-  const render=()=>{
-   const rows=list.filter(x=>x.item.toLowerCase().includes(f.value.trim().toLowerCase()));
-   results.replaceChildren(...rows.slice(0,n).map(it=>card(it.item,(it.tier||"Prize")+" × "+it.qty,()=>pick(it),image(it))));
-   if(!rows.length)results.append(text(f.value?"No matches.":"No items to display yet."));
-   if(rows.length>n)results.append(btn("Show more",()=>{n+=24;render()}))
-  };
-  f.oninput=()=>{n=24;render()};
-  const tab=(data,placeholder)=>{f.value="";f.placeholder=placeholder;f.setAttribute("aria-label",placeholder);list=data;n=24;render()};
-  const w=show("Choose an item",[box("t14-grid",btn("My Vault",()=>tab(vault,"Search My Vault")),btn("Bag prizes",async()=>{
+
+ function inventory(i,back=gallery,restore={}){
+  const s=S,room=here(),a=room?.slots.find(x=>+x.id===i);
+  if(!a||!own())return;
+  const vault=myItems(),f=el("input","t14-field"),results=box("s150-grid"),size=24;
+  let prizes=restore.prizes||null,bag=!!restore.bag&&!!prizes,page=restore.page||0,loading=false;
+  const current=()=>live(s)&&here()===room&&own()&&s.panel===w;
+  const fromVault=btn("My Vault",()=>{if(bag)tab(false)});
+  const fromBag=btn("Bag prizes",async()=>{
+   if(bag||loading)return;
+   loading=true;fromBag.disabled=true;fromBag.textContent="Loading…";
    try{
-    if(!prizes)prizes=(await window.BWBag.state()).items.filter(x=>x.qty>0&&x.kind==="cosmetic").map(x=>({item:x.key,src:"bag",tier:x.rarity,qty:x.qty}));
-    if(live(s)&&w===s.panel)tab(prizes,"Search prizes")
-   }catch{if(live(s)&&w===s.panel)tell("Couldn’t read your bag.")}
-  })),f,results],gallery);
-  render()
+    if(!prizes)prizes=(await window.BWBag.state()).items.filter(x=>x.qty>0&&x.kind==="cosmetic")
+      .map(x=>({item:x.key,name:x.name,src:"bag",tier:x.rarity,qty:x.qty}));
+    if(current())tab(true)
+   }catch{if(current())tell("Couldn’t read your bag.")}
+   finally{loading=false;fromBag.disabled=false;fromBag.textContent="Bag prizes";if(current())fromBag.focus({preventScroll:true})}
+  });
+  const sources=box("s150-sources",fromVault,fromBag);
+  sources.setAttribute("role","group");sources.setAttribute("aria-label","Item source");
+  f.type="search";f.value=restore.query||"";
+  const levels=["mythic","legendary","epic","rare","uncommon","common"];
+  const rank=it=>{const n=levels.indexOf(tier150(it));return n<0?levels.length:n};
+  const selector=(name,opts)=>{
+   const n=el("select","t14-field");n.setAttribute("aria-label",name);
+   for(const [val,label] of opts){const option=el("option","",label);option.value=val;n.append(option)}
+   return n
+  };
+  const rarity=selector("Filter rarity",[["","All rarities"],...levels.map(k=>[k,k[0].toUpperCase()+k.slice(1)])]);
+  const sort=selector("Sort items",[["rare","Rarest first"],["name","Name A–Z"],["qty","Most owned"]]);
+  rarity.value=restore.rarity||"";sort.value=restore.sort||"rare";
+  const filters=box("s150-search",f,rarity,sort);
+  const status=el("span","");status.setAttribute("role","status");
+  const prev=btn("‹",()=>jump(-1)),next=btn("›",()=>jump(1));
+  prev.setAttribute("aria-label","Previous items");next.setAttribute("aria-label","Next items");
+  const count=label(spotName(a)),pager=box("s150-pager",count,prev,status,next);
+  function pick(it){
+   if(!current())return;
+   const state={prizes,bag,page,query:f.value,rarity:rarity.value,sort:sort.value,item:it.item};
+   show("Set display",[box("t14-hero",image(it),lead(title150(it),it.tier||"Boardwalk prize")),
+    text("Show this item on "+spotName(a)+"?"),
+    btn("Put on display",()=>{if(live(s)&&here()===room&&own())placeItem(i,it)},"primary")],()=>inventory(i,back,state))
+  }
+  function draw(){
+   const q=f.value.toLowerCase().trim(),list=bag?prizes:vault;
+   const rows=list.filter(it=>(!rarity.value||tier150(it)===rarity.value)&&
+    (!q||title150(it).toLowerCase().includes(q)||it.item.toLowerCase().includes(q)));
+   rows.sort((a,b)=>(sort.value==="rare"?rank(a)-rank(b):sort.value==="qty"?b.qty-a.qty:0)||title150(a).localeCompare(title150(b)));
+   page=Math.min(page,Math.max(0,Math.ceil(rows.length/size)-1));
+   const start=page*size;
+   prev.disabled=page===0;next.disabled=start+size>=rows.length;
+   prev.hidden=next.hidden=rows.length<=size;
+   status.textContent=rows.length>size?(start+1)+"–"+Math.min(start+size,rows.length)+" of "+num(rows.length):num(rows.length)+(rows.length===1?" item":" items");
+   results.replaceChildren();
+   for(const it of rows.slice(start,start+size)){
+    const tier=tier150(it),caption=tier[0].toUpperCase()+tier.slice(1)+" × "+num(it.qty);
+    const b=slot150(it,title150(it),caption,()=>pick(it));b.dataset.item=it.item;results.append(b)
+   }
+   if(!rows.length)results.append(text(q||rarity.value?"No matches. Change the search or rarity.":bag?"No prizes to display yet.":"No items to display yet."))
+  }
+  function jump(dir){
+   page+=dir;draw();
+   results.querySelector("button")?.focus({preventScroll:true});w.body.scrollTop=0
+  }
+  function tab(useBag,initial=false){
+   bag=useBag;fromVault.setAttribute("aria-pressed",String(!bag));fromBag.setAttribute("aria-pressed",String(bag));
+   f.placeholder=bag?"Search prizes":"Search My Vault";f.setAttribute("aria-label",f.placeholder);
+   if(!initial){page=0;f.value="";rarity.value="";w.alert.textContent=""}
+   draw()
+  }
+  f.oninput=rarity.onchange=sort.onchange=()=>{page=0;draw()};
+  const w=show("Choose an item",[sources,filters,pager,results],back);if(!w)return;
+  panel150(w);tab(bag,true);
+  if(restore.item)[...results.children].find(b=>b.dataset.item===restore.item)?.focus()
  }
  function swatches(name,colors,initial,fn){
   const row=box("t14-swatches");colors.forEach((c,i)=>{
@@ -35926,22 +36309,113 @@ const BWSocial = (function (A) {
   icon.innerHTML='<svg width="46" height="54" aria-hidden="true" viewBox="0 0 60 72"><path fill="none" stroke="#faf1dc" stroke-width="3" d="M28 40L20 13M36 35l8-26 11-4"/><path fill="'+u+'" d="M1 20Q5 7 17 5Q28 4 38 12Z"/><path fill="'+c+'" stroke="#fff1ca" stroke-width="2" d="M12 26H48L42 65H18Z"/><path fill="'+b+'" d="M16 40q7 5 14 3t14-1l-3 21H19Z"/><path fill="white" d="M15 29h3l4 31h-2Z" opacity=".7"/><path fill="none" stroke="#fff1ca" stroke-width="2" d="M11 27H49M18 65H42"/><circle cx="45" cy="26" r="10" fill="#dbff8a" stroke="#5dcb6d" stroke-width="3"/><path stroke="#72b846" stroke-width="1.4" d="M45 18v16m-7-12 14 8m-14 0 14-8"/></svg>';
   return icon
  }
+ // The order ID is issued by the server. The same cup can only be sipped once.
+ const perks150={
+  lime:{short:"Land speed",desc:"Walk & jog 20% faster",v:20},
+  mango:{short:"Swim speed",desc:"Swim 35% faster",v:35},
+  sunset:{short:"Jump height",desc:"Jump 25% higher",v:25}
+ };
+ const findDrink150=id=>tikiDrinks149.find(a=>a.id===id);
  function tikiApply149(s,d){
-  const now=Number(d.now_ms)||Date.now(),remaining=Math.min(180000,Math.max(0,d.until_ms-now))||0;
-  s.tikiUntil=Date.now()+remaining;
-  s.tikiCurrent=remaining?tikiDrinks149.find(a=>a.id===d.drink):null;
-  s.town.bar?.set({drink:s.tikiCurrent?.id,until_ms:s.tikiUntil})
+  if(!live(s))return;
+  const now=Number(d.now_ms)||Date.now();
+  if(now<s.cupStamp150)return;
+  s.cupStamp150=now;
+  const until=(ms,max)=>ms>now?Date.now()+Math.min(max,ms-now):0;
+  s.tikiUntil=until(d.until_ms,180000);
+  s.tikiCurrent=s.tikiUntil?findDrink150(d.drink):null;
+  s.cupOrder=s.tikiCurrent?d.order_id:null;
+  s.perkUntil=until(d.effect_until_ms,30000);
+  s.perk=s.perkUntil?findDrink150(d.effect):null;
+  s.town.bar?.set({drink:s.tikiCurrent?.id,until_ms:s.tikiUntil,effect:s.perk?.id,effectUntil:s.perkUntil});
+  sipHud150(s)
  }
- function tikiRestore149(s){
-  if(!s.town.bar)return;
+ async function tikiRestore149(s){
+  if(!s.town.bar||s.sipping||s.buyingCup)return;
   const seq=s.tikiSeq=(s.tikiSeq||0)+1;
-  window.BWBag.rpc("bw_tiki_state").then(d=>{
+  try{
+   const d=await window.BWBag.rpc("bw_tiki_state");
    if(live(s)&&seq===s.tikiSeq)tikiApply149(s,d)
-  }).catch(()=>{})
+  }catch{}
  }
+ function canSip150(s){
+  return live(s)&&!s.panel&&!s.busy&&!s.sipping&&s.cupOrder&&Date.now()<s.tikiUntil&&
+   !document.hidden&&!window.__VCHK?.pending&&!s.request&&!s.town.entering&&!s.town.training&&!s.town.demo&&
+   !s.petGuide&&A.free()&&!A.flag("fishing")&&!document.querySelector("dialog[open],.rd149:not([hidden])")&&
+   (!s.town.bar?.ready||s.town.bar.ready())
+ }
+ async function drink150(s){
+  if(!canSip150(s))return;
+  s.sipping=true;s.tikiSeq++;sipHud150(s);
+  const id=s.cupOrder;
+  let check=false;
+  try{
+   const d=await window.BWBag.rpc("bw_tiki_sip",{p_order:id});
+   if(!live(s))return;
+   const active=d.effect_order===id&&d.effect_until_ms>d.now_ms;
+   if(active&&!d.replayed)s.town.bar?.sip?.();
+   tikiApply149(s,d);
+   if(active)A.say(perks150[d.effect].desc+" · "+Math.ceil((d.effect_until_ms-d.now_ms)/1000)+"s",2000)
+  }catch(e){
+   if(!live(s))return;
+   check=true;A.say(e.why==="stale"?"That cup was used, replaced or expired.":"Checking your drink. If it’s still in hand, try again.")
+  }finally{
+   s.sipping=false;
+   if(live(s)){sipHud150(s);if(check||s.cupPending){s.cupPending=false;tikiRestore149(s)}}
+  }
+ }
+ function sipOption150(s){
+  if(!s.cupOrder||!s.tikiCurrent||s.tikiUntil<=Date.now())return null;
+  const order=s.cupOrder,d=s.tikiCurrent;
+  return btn("Drink "+d.title+" now",()=>{
+   if(!live(s)||s.cupOrder!==order||s.tikiUntil<=Date.now()){tell("That cup is no longer available.");return}
+   close();
+   requestAnimationFrame(()=>{if(live(s)&&s.cupOrder===order&&!s.town.sip150?.())A.say("Stand still and press Drink when you’re ready.")})
+  })
+ }
+ function sipHud150(s){
+  if(!s.sipTray)return;
+  const now=Date.now(),show=!!(s.tikiCurrent&&s.cupOrder&&s.tikiUntil>now),perk=s.perkUntil>now?s.perk:null;
+  const active=!!(show||perk)&&!s.panel&&A.free()&&!A.flag("fishing")&&!s.request&&!s.petGuide&&!s.town.entering&&!s.town.training;
+  const h=s.sipTray;
+  h.hidden=!active;if(!active)return;
+  const seconds=ms=>Math.max(0,Math.ceil((ms-now)/1000));
+  const stamp=[show&&s.cupOrder,show&&seconds(s.tikiUntil),perk?.id,perk&&seconds(s.perkUntil),s.sipping,show&&!!canSip150(s)].join("/");
+  if(stamp===s.hudStamp150)return;
+  s.hudStamp150=stamp;
+  const b=s.sipButton,tag=s.sipEffect;
+  b.hidden=!show;tag.hidden=!perk;
+  if(show){
+   const d=s.tikiCurrent,l=seconds(s.tikiUntil);
+   b.disabled=!canSip150(s);
+   if(b.dataset.key!==d.id){
+    b.dataset.key=d.id;b.setAttribute("aria-label","Drink "+d.title);
+    b.replaceChildren(tikiIcon149(d),box("",el("b","","Drink"),el("small","","")))
+   }
+   b.querySelector("b").textContent=s.sipping?"Drinking…":"Drink";
+   b.querySelector("small").textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");
+   b.title=d.title+" · "+perks150[d.id].desc+" for 30 seconds"
+  }
+  if(perk){
+   const p=perks150[perk.id];
+   tag.style.setProperty("--flavor",perk.palette[0]);
+   tag.replaceChildren(el("b","",p.short+" +"+p.v+"%"),el("span","",seconds(s.perkUntil)+"s"));
+   tag.style.setProperty("--left",100*Math.min(1,(s.perkUntil-now)/30000)+"%")
+  }
+ }
+ function installSip150(s){
+  s.sipButton=btn("",()=>drink150(s),"sip150-button");s.sipEffect=box("sip150-effect");
+  s.sipTray=box("sip150",s.sipButton,s.sipEffect);s.sipTray.hidden=true;s.v.el.append(s.sipTray);
+  s.town.sip150=()=>{if(!canSip150(s))return false;drink150(s);return true};
+  s.town.syncDrink150=()=>{if(!live(s))return;if(s.sipping||s.buyingCup){s.cupPending=true;return}return tikiRestore149(s)};
+  s.refreshCup150=()=>{if(!document.hidden&&live(s)&&(s.cupOrder||s.perk))s.town.syncDrink150()};
+  document.addEventListener("visibilitychange",s.refreshCup150)
+ }
+
+
  async function tikiMenu149(){
   const s=S;
-  if(!s||s.busy||here())return;
+  if(!s||s.busy||s.sipping||here())return;
   const bar=s.town.bar;
   const valid=()=>live(s)&&!here()&&w&&s.panel===w;
   let w=show("Tiki Bar",[text("Coco is checking the ice bucket…")]);
@@ -35968,7 +36442,7 @@ const BWSocial = (function (A) {
    input.value="";
    for(const n of list.children)n.classList.remove("tkChoice");
    if(/duration|how long|minutes?|buff|bonus|effect|boost|stamina|time/.test(q))
-    return speak("Hold your cup for 3 minutes. It’s just for looks. You put it away for activities and it comes back if there’s still time.");
+    return speak("Tap Drink or left-click open space within 3 minutes. Lime boosts land speed, mango boosts swimming and sunset boosts jumps for 30 seconds. The next sip replaces your boost.");
    if(/booze|alcohol|beer|wine|rum\b|vodka|whisk|tequila/.test(q))return speak("All fruit, no alcohol. My ice cubes are the only ones on the rocks.");
    if(/where|surf|kai|quest|buoy|fish|earn|pearls?/.test(q)){
     if(/surf|kai|buoy/.test(q))return speak("Face the ocean and head left along the beach. Kai is beside the colorful surfboards.");
@@ -35994,10 +36468,10 @@ const BWSocial = (function (A) {
   for(const d of tikiDrinks149){
    const select=btn("",()=>review(d),"tkCard");
    select.dataset.drink=d.id;
-   select.append(tikiIcon149(d),box("tkName",el("b","",d.title),el("small","",d.note)),box("tkPrice",el("b","",d.price),el("small","","tickets")));
+   select.append(tikiIcon149(d),box("tkName",el("b","",d.title),el("small","",d.note),el("small","sip150-benefit",perks150[d.id].desc+" · 30s")),box("tkPrice",el("b","",d.price),el("small","","tickets")));
    list.appendChild(select)
   }
-  const holder=box("tkMenu",offer,btns,askRow,list,text("Each drink lasts 3 minutes. One cup at a time."));
+  const holder=box("tkMenu",offer,btns,askRow,list,text("Hold one cup for up to 3 minutes. Each sip replaces your last boost."));
   w=show("Tiki Bar",[holder]);
   if(!w)return;
   speak(currentDrink()?"Back for another? You’re holding a "+s.tikiCurrent.title+". A fresh cup replaces it.":"Welcome! I’m Coco. Tell me your budget or pick a flavor. Every drink is alcohol-free.");
@@ -36006,12 +36480,12 @@ const BWSocial = (function (A) {
   function review(d,req=null){
    if(!valid()||s.busy)return;
    const old=currentDrink(),enough=state.tickets>=d.price;
-   const msg=old?"Replaces your "+old.title+". Unused time won’t carry over.":"You’ll carry this drink for 3 minutes. It’s just for looks.";
+   const msg=old?"Replaces your "+old.title+". Unused time won’t carry over.":"Tap Drink or left-click open space within 3 minutes. Your next sip replaces your current boost.";
    const yes=guarded(btn(req?"Retry purchase":"Confirm purchase",submit,"primary"));
    const args={p_drink:d.id,p_price:d.price,p_req:req||crypto.randomUUID()};
    const alt=btn("Cancel",tikiMenu149,"nav148-cancel");
    bar?.speak();
-   w=show(d.title,[label("One drink  ·  3 minutes"),box("tkReview",tikiIcon149(d),lead(d.price+" tickets",d.note)),
+   w=show(d.title,[label(perks150[d.id].desc+" · 30 seconds"),box("tkReview",tikiIcon149(d),lead(d.price+" tickets",d.note)),
     text(msg),text(enough?"Balance  ·  "+num(state.tickets)+" to "+num(state.tickets-d.price)+" tickets":"You need "+num(d.price-state.tickets)+" more tickets."),
     enough?yes:btn("Find Can Knockdown",()=>track("cans"),"primary"),alt],tikiMenu149);
    const panel=w;
@@ -36019,6 +36493,7 @@ const BWSocial = (function (A) {
     if(!valid()||panel!==s.panel||s.busy||yes.disabled)return;
     s.busy=true;yes.disabled=true;panel.el.setAttribute("aria-busy","true");
     try{
+     s.buyingCup=true;++s.tikiSeq;
      const result=await window.BWBag.rpc("bw_tiki_buy",args);
      if(!live(s))return;
      tikiApply149(s,result);
@@ -36026,15 +36501,15 @@ const BWSocial = (function (A) {
      if(valid()&&panel===s.panel){
       bar?.speak();
       show(result.replayed?"Order checked":"Enjoy your drink!",[
-       lead(currentDrink()?.title||"Order received",currentDrink()?"You’re holding this cup until the timer runs out.":"The previous order has finished."),
-       text("Balance  ·  "+num(result.tickets)+" tickets"),btn("Back to the beach",close,"primary"),btn("View menu",tikiMenu149)])
+       lead(currentDrink()?.title||"Order received",currentDrink()?"Tap Drink or left-click open space within 3 minutes. Your 30-second boost starts when you sip.":"The previous order has finished."),
+       text("Balance  ·  "+num(result.tickets)+" tickets"),sipOption150(s),btn("Back to the beach",close,"primary"),btn("View menu",tikiMenu149)])
      }
     }catch(e){
      if(!valid()||s.panel!==panel)return;
      const net=e.why==="network";
      w=show("Tiki Bar",[text(net?"No confirmation came back. Retry the same order to check it without a second charge.":e.message||"Check your balance."),
       net&&btn("Review same order",()=>review(d,args.p_req),"primary"),btn("View menu",tikiMenu149)])
-    }finally{s.busy=false;panel.el.removeAttribute("aria-busy")}
+    }finally{s.busy=false;s.buyingCup=false;panel.el.removeAttribute("aria-busy");if(s.cupPending&&live(s)){s.cupPending=false;tikiRestore149(s)}}
    }
   }
  }
@@ -36268,7 +36743,7 @@ const BWSocial = (function (A) {
  }
  function start({again,first},v){
   if(!v?.world?.town)return;
-  if(again&&S){first.people.forEach(arrival);load();S.surf?.refresh();return}
+  if(again&&S){first.people.forEach(arrival);load();S.surf?.refresh();tikiRestore149(S);return}
   stop();
   const t=v.world.town;
   const compass=btn("Guide",openGuide,"t14-guide"),paw=btn("",()=>{if(A.free()&&!here()?.preview&&!A.flag("fishing"))withState(()=>current()?pet(current()):kennel())},"t14-paw");
@@ -36299,7 +36774,7 @@ const BWSocial = (function (A) {
   t.homeCommand=homeCommand;
   A.flag("premiumItems",premiumInventory);A.flag("town514",t);s.surf=surfQuest(s);
   v.people.forEach(arrival);
-  s.timer=setInterval(tickHUD,125);load(s);tikiRestore149(s)
+  installSip150(s);s.timer=setInterval(tickHUD,125);load(s);tikiRestore149(s)
  }
  // Keyboard, controller and Quick share the same ownership and visit checks.
  function homeCommand(id){
@@ -36337,6 +36812,8 @@ const BWSocial = (function (A) {
   if(!S)return;stopRadio147();const s=S;s.bell?.end();clearInterval(s.timer);s.surf?.stop();s.panel?.close();
   endGuide(s);
   s.town.needle148=null;s.town.aim148=null;
+  document.removeEventListener("visibilitychange",s.refreshCup150);
+  s.sipTray?.remove();s.town.sip150=s.town.syncDrink150=null;
   [s.exit,s.tip,s.paw,s.compass].forEach(n=>n.remove());
   s.v.el.classList.remove("t14-preview");s.v.el.querySelector(".bw-room b").textContent="The Boardwalk";
   A.flag("preview514",false);A.flag("premiumItems",null);A.flag("town514",null);S=null
@@ -36748,6 +37225,11 @@ async function ownBoardwalk(game=null) {
         request.sending=sending=false;
         const known=typeof result?.data?.ok==="boolean";
         if(known)pending.delete(sig);
+        if(known&&result.data.ok&&take&&rpc==="owner_bw_give"&&ME?.id===user){
+          const clear=c.key==="mastery-cape"&&result.data.after===0&&!request.retried150;
+          document.dispatchEvent(new CustomEvent("bw:removed150",{detail:{id,clear}}))
+        }
+        if(!known)request.retried150=true;
         if(!valid()||review!==card)return;
         if(!known||!result.data.ok){
           save.disabled=cancel.disabled=false;

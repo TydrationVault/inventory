@@ -140,7 +140,8 @@ export function actions(v,r,group){
   }
   if(cup){
    // Keep the left arm in its walking cycle while the right hand steadies the cup.
-   k=1;arm('Right',[-.323,1.156+.021*Math.sin(3*v.life),.294],[.24,.076,1],1.27);
+   const sip=group.userData.sip150||0;
+   k=1;arm('Right',[-.323+.165*sip,1.156+.021*Math.sin(3*v.life)+.128*sip,.294+.052*sip],[.24+.34*sip,.076+.25*sip,1],1.27);
    group.userData.showCup149=true;return
   }
   if(low&&!active){

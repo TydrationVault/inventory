@@ -1,7 +1,7 @@
-// The existing beach bar mesh is centered on (19.5, 9.5). Local +Z is the ramp.
+// The existing beach bar mesh is centered on (19.5, 3.5). Local +Z is the ramp.
 // Each static batch draws once. Coco uses separate head, bill and wing pivots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=5e737daa';
+import {batch,signInk} from './tackle.js?v=14bd4bd3';
 
 const deep=0x092b43,ink=0x112033,teal=0x007f75,leaf=0x13b984,lime=0x98d83b,cream=0xfff3cb,
       amber=0xffba36,coral=0xf35142,red=0xaf3931,plum=0xa6205a,pink=0xff6681,white=0xfffffe,pi=Math.PI;
@@ -189,7 +189,7 @@ function bartender(root){
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let talking=0,near=false;
  return {speak(){talking=2.9},animate(t,dt,m){
-  const x=m.x-19.5,z=m.z-10.9,close=z>0&&Math.hypot(x,z)<6;
+  const x=m.x-19.5,z=m.z-4.9,close=z>0&&Math.hypot(x,z)<6;
   if(!near&&close)talking=2.2;
   near=close;talking=Math.max(0,talking-dt);
   const a=calm?0:t;
@@ -203,35 +203,118 @@ function bartender(root){
   wings[1].rotation.z=.061+wave*(1.26+.254*Math.sin(7.32*a))
  }}
 }
-export function tiki({scene,player,m}){
- const root=new T.Group();root.name="Coco’s Tiki Bar";root.position.set(19.5,0,9.5);scene.add(root);
+export function tiki({scene,player,m,me,others,views,audio}){
+ const root=new T.Group();root.name="Coco’s Tiki Bar";root.position.set(19.5,0,3.5);scene.add(root);
  barArt(root);const coco=bartender(root);
  let glass=null,until=0,prev=null,held=null;
+ // Only the owner receives a receipt. Viewers receive the color of a held cup
+ // and the end of a high-jump window. A late response cannot resurrect a cup.
+ const peers=new Map(),seen=new Map(),props=new Map();
+ let ended=false,effect=null,deadline=0,sipAt=0,sipPose=false;
+ const active=()=>deadline>Date.now()?effect:null;
+ const jump=id=>(peers.get(id)?.jump||0)>Date.now();
+ const ready=()=>!!glass&&!sipPose&&!player.air?.flying&&!player.low&&!player.kind&&player.pivot.visible;
+ function sip(){
+  if(!glass||sipPose)return;
+  sipAt=performance.now();sipPose=true;audio?.slurp150?.()
+ }
+ function clearHand(record){
+  if(record.rig){record.rig.userData.cup149=false;record.rig.userData.sip150=0}
+  release(record.glass)
+ }
+ function clearPeer(id){
+  const r=props.get(id);
+  if(r){clearHand(r);props.delete(id)}
+ }
+ function forget(id){
+  clearPeer(id);seen.delete(id);peers.delete(id)
+ }
+ async function sync(ids){
+  const players=[...new Set(ids)].filter(id=>id!==me).slice(0,6);
+  if(ended||!players.length||!window.BWBag?.rpc)return;
+  const token={};
+  for(const id of players)seen.set(id,token);
+  try{
+   const d=await window.BWBag.rpc("bw_cups150",{p_ids:players});
+   if(ended||!Array.isArray(d.cups)||!Number.isFinite(d.now_ms))return;
+   const stamp=Date.now();
+   for(const id of players){
+    if(seen.get(id)!==token)continue;
+    seen.delete(id);
+    const cup=d.cups.find(c=>c.id===id),hop=d.jumps?.find(c=>c.id===id);
+    const until=stamp+Math.max(0,Math.min(180000,(cup?.until_ms||0)-d.now_ms));
+    const jump=stamp+Math.max(0,Math.min(30000,(hop?.until_ms||0)-d.now_ms));
+    const key=until>stamp&&Object.hasOwn(colors,cup?.drink)?cup.drink:null;
+    if(props.get(id)?.key!==key)clearPeer(id);
+    if(!key&&jump<=stamp)peers.delete(id);else peers.set(id,{key,until,jump})
+   }
+  }catch{for(const id of players)if(seen.get(id)===token)seen.delete(id)}
+ }
+ function peersTick(){
+  for(const [id,state] of peers){
+   if(state.until<=Date.now()){
+    clearPeer(id);
+    if(state.jump<=Date.now())peers.delete(id);
+    continue
+   }
+   const p=others?.get(id),actor=p?.pivot.visible&&!p.touring?p:views?.get(id);
+   const rig=actor?.model?.group;
+   let prop=props.get(id);
+   if(prop&&prop.rig!==rig){clearPeer(id);prop=null}
+   if(!rig||!actor.model.grip||!state.key)continue;
+   if(!prop){
+    const b=batch();cup(b,state.key);const item=b.mesh(scene);
+    item.name="Friend · "+state.key;item.visible=false;
+    props.set(id,prop={rig,key:state.key,glass:item})
+   }
+   const show=actor.pivot.visible&&!actor.kind&&!actor.air?.flying&&!actor.low&&(!actor.sea||actor.sea==='idle');
+   rig.userData.cup149=!!show;
+   prop.glass.visible=!!(show&&rig.userData.showCup149);
+   if(prop.glass.visible){
+    actor.model.grip(prop.glass.position);prop.glass.rotation.y=actor.pivot.rotation.y;
+    prop.glass.position.y+=.02
+   }
+  }
+ }
  function release(node){
   if(!node)return;
   node.removeFromParent();node.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})
  }
+ function drop(){
+  release(glass);glass=null;held=null;sipPose=false;
+  if(prev){prev.userData.sip150=0;prev.userData.cup149=false}
+ }
  function set(d){
+  effect=d?.effect;deadline=d?.effectUntil||0;
   until=Number(d?.until_ms)||0;
   const key=d?.drink;
+  if(sipPose&&!key)return;
   if(key===held&&glass&&until>Date.now())return;
-  release(glass);glass=null;held=null;
+  drop();
   if(!Object.hasOwn(colors,key)||until<=Date.now())return;
   const b=batch();cup(b,key);glass=b.mesh(scene);glass.visible=false;glass.name='Coco '+key;held=key
  }
  function tick(t,dt,busy){
+  peersTick();
   if(root.position.distanceToSquared(player.pivot.position)<32*32)coco.animate(t,dt,m);
   const rig=player.model?.group;
-  if(prev&&rig!==prev)prev.userData.cup149=false;
+  if(prev&&rig!==prev){prev.userData.cup149=false;prev.userData.sip150=0}
   prev=rig;
+  const age=sipPose?performance.now()-sipAt:0;
+  if(sipPose?age>=830:glass&&until<=Date.now())drop();
   if(!glass){if(rig)rig.userData.cup149=false;return}
-  if(until<=Date.now()){set(null);if(rig)rig.userData.cup149=false;return}
   glass.visible=!!(rig&&player.pivot.visible&&player.model?.grip&&!busy&&!player.kind&&!player.air?.flying&&!player.low);
   if(!rig)return;
+  const h=Math.min(1,age/215,Math.max(0,(830-age)/190));
+  const amount=rig.userData.sip150=h*h*(3-2*h);
   rig.userData.cup149=glass.visible;
   if(!glass.visible||!rig.userData.showCup149){glass.visible=false;return}
-  player.model.grip(glass.position);glass.rotation.y=player.pivot.rotation.y;
+  player.model.grip(glass.position);glass.rotation.order="YXZ";glass.rotation.y=player.pivot.rotation.y;
+  glass.rotation.x=-.32*amount;
   glass.position.y+=.02
  }
- return {tick,set,speak:coco.speak,dispose(){if(prev)prev.userData.cup149=false;release(glass);release(root)}}
+ return {tick,set,active,jump,ready,sip,sync,forget,speak:coco.speak,dispose(){
+  ended=true;drop();for(const prop of props.values())clearHand(prop);
+  peers.clear();props.clear();seen.clear();release(root)
+ }}
 }

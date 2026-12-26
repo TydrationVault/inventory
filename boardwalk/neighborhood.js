@@ -1,11 +1,11 @@
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
-import {tiki} from './tiki.js?v=5e737daa';
-import {supply} from './supply.js?v=5e737daa';
-import {directions,bearing148} from './directions.js?v=5e737daa';
+import {tiki} from './tiki.js?v=14bd4bd3';
+import {supply} from './supply.js?v=14bd4bd3';
+import {directions,bearing148} from './directions.js?v=14bd4bd3';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=5e737daa';
-import {homeRoom} from './home-room.js?v=5e737daa';
-import {companions,lesson,collars,breeds} from './companions.js?v=5e737daa';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=14bd4bd3';
+import {homeRoom} from './home-room.js?v=14bd4bd3';
+import {companions,lesson,collars,breeds} from './companions.js?v=14bd4bd3';
 import {kiosks} from './layout.js?v=5e737daa';
 
 const keys=['','starter','cottage','beach_house'];
@@ -14,9 +14,9 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
-const points={tiki:[19.5,13.47],market:supplyArc.at(0,1.45),
+const points={tiki:[19.5,7.47],market:supplyArc.at(0,1.45),
  vaultlive:[0,67.57],
- starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[-9.4,5.6],bait:[12.5,60],welcome:[0,-2.3],
+ starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[-19.5,7.47],bait:[12.5,60],welcome:[0,-2.3],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -91,7 +91,7 @@ export function neighborhood(env){
    if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
    return null
   }
-  if(m.z>11.96&&m.z<15.2&&Math.abs(m.x-19.5)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
+  if(m.z>5.96&&m.z<9.2&&Math.abs(m.x-19.5)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
   if(supplyArc.near(m,2.16,2.93))return station('market','Pier Supply');
   if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer','Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
@@ -215,9 +215,15 @@ export function neighborhood(env){
    const tier=keys.indexOf(a.key);
    if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
   }
-  else if(a?.id==='tiki'&&hit({x:19.5,y:0,z:10.87},130,2.15))stationHit=a;
+  else if(a?.id==='tiki'&&hit({x:19.5,y:0,z:4.87},130,2.15))stationHit=a;
   else if(a?.id==='market'&&hit({x:supplyArc.x,y:2,z:supplyArc.z},122,1.35))stationHit=a;
   else if(a?.id==='trainer'&&hit({x:petArc.x,y:2,z:petArc.z},115,1))stationHit=a;
+  // A mouse down/up without a drag may drink. Never steal a pet, home,
+  // trainer, player or menu interaction, and keep touch look independent.
+  if(e.pointerType==='mouse'&&e.button===0&&!document.pointerLockElement&&(!stationHit||stationHit.id==='tiki')&&town.sip150){
+   const onPeer=[...env.others.values()].some(p=>p.pivot?.visible&&hit(p.pivot.position,50,.98));
+   if(!onPeer&&town.sip150())return
+  }
   if(stationHit)town.onTap?.(stationHit)
  },{signal,capture:true});
  function dispose(){

@@ -1,4 +1,4 @@
-import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=18a1fb25";
+import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=14bd4bd3";
 import {fairSolids} from './layout.js?v=5e737daa';
 import {dockSolids} from './dock.js?v=5e737daa';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
@@ -72,10 +72,13 @@ export default [
  [2.43,2.93,2.52,3.02,2,7.7],
  [2.69,3.38,1.09,1.59,2,4.08], // welcome sign
  [3.38,4.07,.71,1.21,2,4.08],
+ // Posts line up with the edge of the sculpture sign.
+ ...[-21.5,-17.5].map(x=>[x-.11,x+.11,2.54,2.76,0,4]),
  // Beach bar and stools
- [15.5,23.5,6.5,12,0,3.76],
- [15.92,18.38,11.95,12.46,0,1.2],
- [20.62,23.08,11.95,12.46,0,1.2],
+ [15.5,23.5,.5,6,0,3.76],
+ [15.92,18.38,5.95,6.46,0,1.2],
+ [20.62,23.08,5.95,6.46,0,1.2],
+ ...[15.65,23.35].map(x=>[x-.202,x+.202,6.15,6.55,0,4.52]),
  // Umbrella poles
  [-32.04,-31.62,7.94,8.06,0,3.19],
  [-40.04,-39.62,24.54,24.66,0,3.19],
@@ -112,7 +115,9 @@ export const roofs=[
  [-15,-9,-16.4,-13,3.38,5.38],
  [9.18,14.82,-15.82,-10.18,3.44,5.86],
  // Beach bar
- [14.95,24.05,5.82,13.18,3.38,5.97],
+ [14.95,24.05,-.18,7.18,3.38,5.97],
+ // Sand marquee and pennants
+ [-21.82,-17.18,2.57,2.73,2.6,3.73],
  // Umbrella fabric
  [-32.67,-30.67,7,9,2.61,3.19],
  [-40.67,-38.67,23.6,25.6,2.61,3.19],

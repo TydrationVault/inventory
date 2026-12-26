@@ -3,7 +3,7 @@ import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737da
 // Tour cameras never relocate the player or issue an account request.
 import {kiosks} from './layout.js?v=5e737daa';
 import {counter,castingAngles,centerZ} from './dock.js?v=5e737daa';
-import {podiums} from './beach.js?v=18a1fb25';
+import {podiums} from './beach.js?v=14bd4bd3';
 
 const pi=Math.PI,mark=castingAngles[1],[sandX,sandZ]=podiums[0];
 const shot=(x,y,z,yaw,range,rise,wide)=>({x,y,z,yaw,range,rise,wide});
@@ -32,10 +32,10 @@ export const tourStops=[
   serviceCamera(supplyArc)),
  stop('sand','Sand Studio','Build a sandcastle',
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
-  shot(sandX,1.3,sandZ-1.1,pi,8.5,4.8,9.4),'50 tickets per entry'),
+  shot(sandX,1.42,sandZ+1.4,0,12.8,4.3,11.2),'50 tickets per entry'),
  stop('tiki','Beach · Tiki Bar','Order a drink from Coco',
-  'Find the thatched roof beside the beach stairs. Walk to the counter and ask Coco for a recommendation. Pick a drink and confirm the ticket price.',
-  shot(19.5,2.1,10.8,0,11.1,1.65,8.8),'From 5 tickets'),
+  'Find Coco beside the beach stairs. Buy a cup, then tap Drink or left-click open space within 3 minutes. Boost your speed, swimming or jump for 30 seconds.',
+  shot(19.5,2.1,4.8,0,11.1,1.65,8.8),'From 5 tickets'),
  stop('trainer','Pet Trainer','Meet your dog',
   'Find the trainer between Bait & Tackle and The Vault. Finish the adoption lesson and preview the five breeds. Use My dogs to dismiss or retrieve your dog for free.',
   trainer,'2,000 tickets'),

@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign,signInk} from './tackle.js?v=5e737daa';
-import {podiums} from './beach.js?v=18a1fb25';
+import {batch,sign,signInk} from './tackle.js?v=14bd4bd3';
+import {podiums} from './beach.js?v=14bd4bd3';
 import {sandExample,sculpture} from './sand-model.js?v=18a1fb25';
 
 const gold=0xffb846, dark=0x133b50, cyan=0x25878b, cream=0xffe4a0, wood=0xa35a37;
@@ -24,18 +24,22 @@ export function sandBeach(scene){
   b.tube(x,h-.04,z,x,h,z,r-.035,r-.04,i?cyan:dark,48);
   b.tube(x,h,z,x,h+.055,z,r-.04,r-.1,0xf7cd88,48);
  }
- for(const x of [-13,-9]){
-  b.tube(x,0,13.6,x,3.85,13.6,.078,.057,wood);
-  b.tube(x,3.82,13.6,x,4,13.6,.093,.014,gold);
-  b.tube(x,.1,13.6,x,.61,13.6,.11,.11,cyan)
- }
- b.box(-11,3.33,13.6,4.64,.8,.15,dark);
- sign(fixtures,4.63,.79,-11,3.33,13.515,'Sand Sculptures');
- for(let i=0;i<13;i++){
-  const x=-12.86+i*.31;
-  b.tri([x-.147,2.9,13.61],[x+.147,2.9,13.61],[x,2.6,13.61],[0xff644d,cream,cyan][i%3])
- }
+ // Face the sand and sea. Keep the bylines in world space for billboarding.
  b.mesh(base);
+ const marquee=batch();
+ fixtures.position.set(-19.5,0,3.5);fixtures.rotation.y=Math.PI;
+ for(const x of [-2,2]){
+  marquee.tube(x,0,.85,x,3.85,.85,.078,.057,wood);
+  marquee.tube(x,3.82,.85,x,4,.85,.093,.014,gold);
+  marquee.tube(x,.1,.85,x,.61,.85,.11,.11,cyan)
+ }
+ marquee.box(0,3.33,.85,4.64,.8,.15,dark);
+ sign(fixtures,4.63,.79,0,3.33,.765,'Sand Sculptures');
+ for(let i=0;i<13;i++){
+  const x=-1.86+i*.31;
+  marquee.tri([x-.147,2.9,.851],[x+.147,2.9,.851],[x,2.6,.851],[0xff644d,cream,cyan][i%3])
+ }
+ marquee.mesh(fixtures);
  const label=new T.Group();fixtures.add(label);
  const last=[];let title='';
  // Create only one camera-facing plate per visible public entry. Use text
@@ -71,7 +75,7 @@ export function sandBeach(scene){
   const entries=data?.on?data.entries||[]:[],winner=data?.on?data.winner:null;
   const wording=winner?'★ '+String(winner.username||'Featured winner').slice(0,22):'Build & vote';
   if(wording!==title){
-   clear(label);title=wording;sign(label,2.22,.36,-11,.29,11.108,title)
+   clear(label);title=wording;sign(label,2.22,.36,0,.29,-1.716,title)
   }
   const slots=light?4:podiums.length-1;
   const start=entries.length>slots?Math.floor(Date.now()/45000)*slots%entries.length:0;
@@ -87,7 +91,7 @@ export function sandBeach(scene){
    // An example, never a vote target, on an otherwise empty feature platform.
    const design=entry?.design||sandExample;
    const obj=sculpture(design),[x,z]=podiums[i];
-   obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<-11?1.82:-1.82):Math.PI;
+   obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<-19.5?1.08:-1.08):0;
    obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj);
    if(username)last[i].plate=byline(obj,username)
   }

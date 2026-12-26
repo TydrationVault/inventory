@@ -1,5 +1,5 @@
 import {centerZ,radius,walkRadius} from './dock.js?v=5e737daa';
-import boxes,{roofs} from './solids.js?v=5e737daa';
+import boxes,{roofs} from './solids.js?v=14bd4bd3';
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
@@ -25,8 +25,8 @@ export function surface(x,z){
  }
  if(z>=-1.4&&((Math.abs(x)<=3.24&&z<=centerZ)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2,'wood'];
  if(z>-.63&&z<33.15&&Math.abs(x)>(z<7.4?5.38:4.38)){
-  if(x>15.45&&x<23.55&&z>6.46&&z<12.54)return [.45,'wood'];
-  if(x>18.70&&x<20.30&&z>=12.54&&z<14.90)return [.45*(14.9-z)/2.36,'wood'];
+  if(x>15.45&&x<23.55&&z>.46&&z<6.54)return [.45,'wood'];
+  if(x>18.70&&x<20.30&&z>=6.54&&z<8.90)return [.45*(8.9-z)/2.36,'wood'];
   return [0,'sand']
  }
  return null
@@ -79,6 +79,16 @@ export function support(x,z){
   floor[0]=box[5];floor[1]=box[6];floor[2]=true
  }
  return floor
+}
+// A checkpoint predating the beach move can be inside the new shell.
+ // Preserve the former position and heading whenever the spot is still open.
+export function recoverShore150(p){
+ if(!p||!Number.isFinite(p.x+p.z)||Math.abs(Math.abs(p.x)-19.5)>5||p.z<-.63||p.z>10||support(p.x,p.z))return p;
+ for(let n=1;n<=28;n++)for(let j=0;j<24;j++){
+  const a=j*Math.PI/12,x=p.x+.17*n*Math.sin(a),z=p.z+.17*n*Math.cos(a);
+  if(valid(x,z)&&surface(x,z)?.[0]<1)return {...p,x,z}
+ }
+ return p
 }
 export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  const count=Math.ceil(Math.hypot(dx,dz)/.06);

@@ -1,5 +1,5 @@
 import {BWPad} from './pad.js?v=18a1fb25';
-import {clamp} from './land.js?v=5e737daa';
+import {clamp} from './land.js?v=14bd4bd3';
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');

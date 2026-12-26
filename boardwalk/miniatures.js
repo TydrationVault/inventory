@@ -1,7 +1,7 @@
 // Display models are built once per slot, in tabletop coordinates. Use a
 // separate vertex batch for each moving part, never an image-facing plane.
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=5e737daa';
+import {batch} from './tackle.js?v=14bd4bd3';
 const turn=2*Math.PI, sides=[-1,1];
 const gold=0xf6bd59,navy=0x172538,trim=0x3c5066,glass=0x447599,white=0xfff3cd,steel=0xb6c9d4;
 function oval(b,x,y,z,w,h,d,c,n=12){

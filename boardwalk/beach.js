@@ -2,15 +2,20 @@
 // Both the packed models and the collision volumes use these offsets.
 export const towerShift=[-10,9],chairShift=[-9,2];
 export function shifted([x,z],[l,r,t,b,y,h]){return [l+x,r+x,t+z,b+z,y,h]}
-export const podiums=[[-11,12.75],[-14.3,5.25],[-7.3,5.25],[-14.3,8.7],[-7.3,8.7],[-14.3,12.15],[-7.3,12.15]];
-export const sandSolids=podiums.map(([x,z],i)=>{
- const r=i?.91:1.29;
- return [x-r,x+r,z-r,z+r,0,2.3]
+// Winner and six building slots, kept in front-to-back display order.
+export const podiums=[[-19.5,3.5],[-23,8.15],[-16,8.15],[-23,4.85],[-16,4.85],[-23,1.55],[-16,1.55]];
+export const sandSolids=podiums.flatMap(([x,z],i)=>{
+ const r=i?1.16:1.66;
+ // Narrow strips approximate the round plinth, so the center aisle stays open.
+ return Array.from({length:12},(_,j)=>{
+  const lo=(j-6)*r/6,hi=(j-5)*r/6,d=Math.sqrt(r*r-Math.min(lo*lo,hi*hi));
+  return [x-d,x+d,z+lo,z+hi,0,2.3]
+ })
 });
 export function shoreAction(p){
  if(!p)return null;
  const {x,z}=p;
  if(z>=-5.9&&z<=6.4&&Math.abs(x)<3.5)return {id:'welcome',name:'Welcome Center'};
- if(x>=-16.8&&x<=-5.2&&z>=2.1&&z<=15.1)return {id:'sand',name:'Sand sculptures'};
+ if(x>=-25.45&&x<=-13.55&&z>=0&&z<=10.2)return {id:'sand',name:'Sand sculptures'};
  return null
 }

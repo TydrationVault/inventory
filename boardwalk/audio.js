@@ -28,6 +28,17 @@ export function soundscape(signal,settings,ctx,places=null){
  for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
+ const gulp=load('slurp150').catch(()=>{});
+ function slurp150(){
+  const can=()=>!dead&&!signal.aborted&&settings.effects>0&&settings.master>0&&!settings.muted&&!document.hidden;
+  if(!can())return;
+  resume();
+  const now=performance.now();
+  gulp.then(()=>{
+   if(can()&&ac.state==='running'&&clips.slurp150&&performance.now()-now<700)
+    play('slurp150',feet,0,clips.slurp150.duration,.002,.025,1,1.12)
+  })
+ }
  const unlockReady=load('unlock').catch(()=>{});
  function unlock148(valid){
   const enabled=()=>!dead&&!signal.aborted&&settings.effects>0&&settings.master>0&&!settings.muted&&!document.hidden;
@@ -63,7 +74,7 @@ export function soundscape(signal,settings,ctx,places=null){
   for(const p of spots)add('tackle-shop',p.x,p.z,1.53,2.30);
   // Beach sound fades in from the edge of Coco's stools. Keep the
   // approach to the stairs and the other counters on their own tracks.
-  add('tiki-reggae',19.5,12.3,4.3,8.1);
+  add('tiki-reggae',19.5,6.3,4.3,8.1);
   add('pet-lesson',...petArc.at(0,1.22),1.92,2.84);
   for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*.90,k.z+k.c*.90,1.67,2.61)
  }
@@ -119,11 +130,11 @@ export function soundscape(signal,settings,ctx,places=null){
    loops.set(key,{src,bus,target:0,until:t+4});src.start()
   }
   for(const [id,l] of loops){
-   const target=id===key?volume*(key==='tiki-reggae'?.49:1):0;
+   const target=id===key?volume*(key==='tiki-reggae'?.84:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
-    if(!target)l.until=t+4
+    if(!target)l.until=t+5.5
    }
    if(!target&&t>=l.until){loops.delete(id);l.src.stop()}
   }
@@ -223,5 +234,5 @@ export function soundscape(signal,settings,ctx,places=null){
  function splash(){
   if(!dead&&clips.surf&&ac.state==='running')play('surf',feet,2.5,1.34,.018,.57,1.46,1.15)
  }
- return {unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,radio147:b=>radio147=!!b,menuMusic}
+ return {slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,radio147:b=>radio147=!!b,menuMusic}
 }
