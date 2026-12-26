@@ -10,6 +10,7 @@ export const flights=[
  [-53.7,-42.3,-1,2.4],[-10.9,-5.5,-1,2.4],
  [5.5,10.9,-1,2.4],[30.3,41.7,-1,3.3]
 ];
+export const lift517=z=>1.15*Math.max(0,Math.min(1,(z-1)/7,(39-z)/7));
 export function surface(x,z){
  if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>centerZ+walkRadius)return null;
  if(z< -27.33)return null;
@@ -24,7 +25,7 @@ export function surface(x,z){
   // Keep the camera on a continuous ramp rather than snapping at every riser.
   return [2*clamp(1-t,0,1),'wood']
  }
- if(z>=-1.4&&((Math.abs(x)<=3.24&&z<=centerZ)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2,'wood'];
+ if(z>=-1.4&&((Math.abs(x)<=(z>1.6&&z<6.7?4.8:3.24)&&z<=centerZ)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2+lift517(z),'wood'];
  if(z>-.63&&z<33.15&&Math.abs(x)>(z<7.4?5.38:4.38)){
   if(x>15.45&&x<23.55&&z>.46&&z<6.54)return [.45,'wood'];
   if(x>18.70&&x<20.30&&z>=6.54&&z<8.90)return [.45*(8.9-z)/2.36,'wood'];

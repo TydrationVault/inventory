@@ -25,7 +25,7 @@ const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim with the left stick. H
 export const tourStops=[
  stop('gate','Welcome Center','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Use the left stick to move and the right to look. Press {interact} at a station. Press {menu} for controls.':
-  touch?'Hold the left stick up for 1 second, then lift to auto-run. Swipe to steer. Tap the stick to stop. Pinch to zoom out, spread to zoom in.':
+  touch?'Push gently to walk, fully up to run. Double-tap the stick to auto-run. Swipe to steer. Tap to stop.':
   'Move with WASD, hold Shift to jog and drag to look around. Walk up to any station and press E. Press Esc for controls.',gate),
  stop('market','Round pier · Left side','Pier Supply',
   'Find Pip at the first tent on the left. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Directions for other shops.',
@@ -85,7 +85,7 @@ export const tourStops=[
   'Ride the ATV along the white tracks between the checkered flags under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back under the pier to Mack.',
   shot(-25.8,.98,15.7,1.95,5.6,1.36,5.25),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
-  'Take the jet ski at the water’s edge beyond the tower. Follow the buoys around the round dock. Pick up the waving swimmer, return to the launch and check in with Mack.',
+  'Take the jet ski at the water’s edge beyond the tower. Follow the buoys around the round dock. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
   shot(-31,.71,33.54,pi-.75,5.58,1.67,6.25),'300 tickets'),
  stop('starter','Shore Street · Level 1','Claim your free studio',
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',

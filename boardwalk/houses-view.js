@@ -2,8 +2,8 @@ import {playerAsset} from './player-asset.js?v=5e737daa';
 // Boardwalk 5.14 • Survey line z=-27.4. All house and shop geometry sits on
 // the land side of the boundary. Entrances and rental boards face the sea.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=e83d9f95';
-import {dispose} from './person.js?v=e83d9f95';
+import {batch,signInk} from './tackle.js?v=f4b22521';
+import {dispose} from './person.js?v=f4b22521';
 
 const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
       gold=0xf0b459,wood=0xb37a51,pine=0x865033,blue=0x347197;

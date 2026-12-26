@@ -520,6 +520,23 @@ function crown515(d,P,N,I,U){
        x.A=thread515(x.A,d);x.t=[W1,W1];x.shine=x.slot==='glasses'?.44:.08;
        x.e={...x.e,twoSided:x.slot==='hat'||x.e.twoSided};x.pierId=d.id;
       }
+      for(const piece of on){
+       if(piece.slot!=='shoes'||!piece.A.skin||!/sneaker|runner|hightop|high-top|lightup|flame-walker|skate/.test(piece.k))continue;
+       const A=piece.A,p=A.pos.slice();
+       let high=0,lo=Infinity;
+       for(let i=1;i<p.length;i+=3){high=Math.max(high,p[i]);lo=Math.min(lo,p[i])}
+       for(let i=0;i<p.length;i+=3){
+        const h=p[i+1]-lo;
+        const ankle=Math.sign(p[i])*.106;
+        const cuff=Math.max(0,Math.min(1,(h-.116)/.072));
+        p[i]=ankle+(p[i]-ankle)*(1-.205*cuff);
+        p[i+2]*=1-.16*cuff;
+        p[i]=ankle+(p[i]-ankle)*.85;
+        p[i+1]=lo+h*.92-Math.max(0,h-.083)*Math.max(0,(high-lo-.147)/(high-lo-.083||1))*.94;
+        p[i+2]*=.944
+       }
+       piece.A={...A,pos:p};
+      }
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
       shapeHair(v.cfg);refineFace(v.cfg);
       v.dirty = true; return true; };
@@ -538,7 +555,17 @@ function crown515(d,P,N,I,U){
   function seat(v, x) {                                                                             // a hard part on its bone; on the other wrist it is the mirror picture of the place, not of the part
     const B = v.body, r = rig(B), n = x.e.bone || "Head", other = x.e.mirror && !v.cfg.left && (x.slot === "watch"), wr = x.e.mirror && x.slot === "bracelet" && v.cfg.left && v.cfg.parts.some(q => q.slot === "watch"), mir = other || wr, i = r.f(mir ? x.e.mirror : n); if (i < 0) return null; const key = B.url + mir; let L = x.L && x.Lk === key ? x.L : null;
     if (!L) { L = local(x.e); if (mir) { const a = mm(bindOf(B, r.f(n)), L), F = new Float32Array(a); for (let c = 0; c < 4; c++) { F[c * 4] = -a[c * 4]; } for (let q = 0; q < 3; q++) F[q] = -F[q]; L = mm(inv(bindOf(B, i)), F); } x.L = L; x.Lk = key; }
-    const M = new Float32Array(16), W = v.W, K = v.K; for (let c = 0; c < 4; c++) for (let q = 0; q < 4; q++) M[c * 4 + q] = W[i * 16 + c * 4 + q] * (c < 3 ? K[i * 3 + c] : 1); return mm(M, L);
+    const M = new Float32Array(16), W = v.W, K = v.K; for (let c = 0; c < 4; c++) for (let q = 0; q < 4; q++) M[c * 4 + q] = W[i * 16 + c * 4 + q] * (c < 3 ? K[i * 3 + c] : 1); const out=mm(M,L);
+    if(x.slot==='watch'||x.slot==='bracelet'){
+      const hand=r.f((B.names[i].includes('Left')?'Left':'Right')+'Hand');
+      if(hand>=0)for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86
+    }
+    if(x.slot==='neck'||x.slot==='back'){
+     const thick=/hoodie|jacket|coat|puffer/.test(v.cfg.c.top);
+     const offset=x.slot==='neck'?(thick?.025:.007):-(thick?.026:.008);
+     for(let q=0;q<3;q++)out[12+q]+=W[16*i+8+q]*offset
+    }
+    return out;
   }
 function visibleIndices(A,e,hide){
  if(!hide.length) return A.idx

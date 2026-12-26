@@ -1,5 +1,6 @@
-import {signInk} from './tackle.js?v=e83d9f95';
-import {upgradeCoast} from './architecture.js?v=e83d9f95';
+import {lift517} from './land.js?v=f4b22521';
+import {signInk} from './tackle.js?v=f4b22521';
+import {upgradeCoast} from './architecture.js?v=f4b22521';
 import {centerZ} from './dock.js?v=e83d9f95';
 import * as T from './three.js?v=18a1fb25';
 export async function coast(scene,renderer,signal){
@@ -14,6 +15,11 @@ export async function coast(scene,renderer,signal){
  for(let i=0;i<c.length;i++){xyz[i]=pos[i]/128;c[i]=Math.pow(colors[i]/255,2.2)}
  const normals=new Int8Array(bytes,8+n*6,n*3);
  const triangles=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
+ for(let i=0;i<xyz.length;i+=3){
+  const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
+  if(Math.abs(x)<=(z<7?5.1:4.16)&&z>1&&z<39&&y>.04)xyz[i+1]+=lift517(z);
+  if(y<0&&y>-.014&&z===34)xyz[i+2]=33.1
+ }
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(xyz,3));
  geo.setAttribute('normal',new T.BufferAttribute(normals,3,true));
@@ -130,7 +136,7 @@ export async function coast(scene,renderer,signal){
  col=mix(col,vec3(1.,1.,.9),1.-smoothstep(.043,.045,r));
  gl_FragColor=vec4(col,1.);}`}));
  sky.renderOrder=100;scene.add(sky);
- const ocean=new T.Mesh(new T.PlaneGeometry(620,290),new T.ShaderMaterial({
+ const ocean=new T.Mesh(new T.PlaneGeometry(620,290),new T.ShaderMaterial({side:T.DoubleSide,
  uniforms:uniform,vertexShader:vert,fragmentShader:`
  varying vec3 wp;uniform float time;uniform bool lightMode;
  float hash(vec2 p){return fract(sin(dot(p,vec2(13.3,87.9)))*12584.21);}
@@ -141,6 +147,9 @@ export async function coast(scene,renderer,signal){
  float w=lightMode ? .64*n+.18+.16*sin(q.y*3.2+t*.9) : noise(q*vec2(.65,2.)+vec2(-.1*t,.65*t)+n*.45);
  float e=q.y-32.95+.50*sin(t*1.04+q.x*.37)+.28*w;
  if(e<0.)discard;
+ if(cameraPosition.y<-.035){
+  gl_FragColor=vec4(mix(vec3(.03,.28,.39),vec3(.44,.94,.93),.42+.28*n+.28*w),1.);return;
+ }
  vec3 c=mix(vec3(.22,.76,.74),vec3(.055,.29,.49),smoothstep(0.,38.,e));
  c+=vec3(.12,.11,.1)*(n+w-.89);
  float f=smoothstep(.71,.92,n*.35+w*.65);
@@ -159,6 +168,51 @@ export async function coast(scene,renderer,signal){
  c=mix(c,vec3(1.,.85,.69),smoothstep(46.,152.,dist));gl_FragColor=vec4(c,1.);}`}));
  ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,176);ocean.renderOrder=90;scene.add(ocean);
  const update=t=>uniform.time.value=t;
+ const bottom=new T.PlaneGeometry(250,108,120,108);bottom.rotateX(-Math.PI/2);
+ const seabed=z=>-Math.min(9,Math.max(0,(z-33.09)*.39))-.035;
+ const attr=bottom.attributes.position;
+ for(let i=0;i<attr.count;i++){const z=attr.getZ(i)+87;attr.setZ(i,z);attr.setY(i,seabed(z))}
+ const reef=new T.Group();scene.add(reef);
+ const bed=new T.Mesh(bottom,new T.ShaderMaterial({uniforms:uniform,vertexShader:vert,fragmentShader:`
+ varying vec3 wp;uniform float time;
+ void main(){
+ vec2 p=wp.xz;float d=distance(wp,cameraPosition);
+ float light=sin(p.x*3.+time)+sin(p.y*3.+sin(p.x+time*.3))+cos(p.x*4.-p.y*2.-time);
+ float ray=pow(max(0.,1.-abs(light)*.6),5.);
+ vec3 sand=mix(vec3(.86,.74,.49),vec3(.13,.55,.56),smoothstep(33.,56.,p.y));
+ gl_FragColor=vec4(mix(sand+ray*.23+.042*sin(p.y*13.+sin(p.x*2.)),vec3(.015,.24,.33),smoothstep(3.,32.,d)),1.);
+ }`}));
+ reef.add(bed);
+ const pts=[],rgb=[];let seed=175;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let i=0;i<240;i++){
+  const x=rnd()*138-69,z=39+48*rnd(),c=new T.Color([0x208478,0x40ae88,0xe37457,0xdfae57][i%4]);
+  for(let j=0;j<7;j++){
+   const h=.24+rnd()*.85,a=x+rnd()-.5,b=z+rnd()-.5,y=seabed(b)-.1;
+   pts.push(a-.1,y,b,a+.1,y,b,a+rnd()-.5,y+h,b+.1);
+   for(let k=0;k<3;k++)rgb.push(c.r,c.g,c.b)
+  }
+ }
+ const grass=new T.BufferGeometry();
+ grass.setAttribute('position',new T.BufferAttribute(new Float32Array(pts),3));
+ grass.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));
+ reef.add(new T.Mesh(grass,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})));
+ const fish=new T.SphereGeometry(.23,7,5),shoal=Array.from({length:48},(_,i)=>{
+  const o=new T.Mesh(fish,new T.MeshLambertMaterial({color:i%2?0xffbb38:0x30deed}));
+  o.scale.set(1.35,.58,.36);reef.add(o);return o
+ });
+ const haze=new T.Color(0x086481);
+ const veil=new T.Mesh(new T.SphereGeometry(32,24,12),new T.MeshBasicMaterial({color:haze,side:T.BackSide,fog:false}));reef.add(veil);
+ const daylight=scene.fog.color.clone();
+ update.depth517=(camera,t)=>{
+  const sub=camera.position.y<-.04&&camera.position.z>33;
+  reef.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=sub?.063:.0088;
+  if(!sub)return;
+  veil.position.copy(camera.position);
+  for(let i=0;i<shoal.length;i++){
+   const a=i*.9+t*.23,k=i%9;
+   const o=shoal[i];o.position.set(53*Math.sin(k*13)+8*Math.sin(a*.12+k)+i%4, -2.4-k*.41+.39*Math.sin(a),47+4*k+3*Math.sin(a*.32));o.rotation.z=.16*Math.sin(a*5);
+  }
+ };
  update.setLight=on=>{
   if(on===uniform.lightMode.value)return;
   uniform.lightMode.value=on;

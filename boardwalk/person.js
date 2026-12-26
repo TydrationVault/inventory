@@ -1,7 +1,7 @@
 import {mastery} from './mastery.js?v=d4719300';
-import {actions} from './poses.js?v=e83d9f95';
+import {actions} from './poses.js?v=f4b22521';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=d4719300';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=f4b22521';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -198,6 +198,10 @@ export async function person(avatar,signal){
  const v={name:'idle',life:0,t:0,fingers:new Float32Array(4)},group=new T.Group(),pieces=[];
  await dress(v,avatar||{},9,signal);signal?.throwIfAborted();const cfg=v.cfg,r=rig(v.body);
  if(!cfg.parts.find(x=>x.slot==='top')||!cfg.parts.find(x=>x.slot==='bottom'))throw Error('Outfit unavailable');
+ if(avatar?.guard517){
+  cfg.hide.push('top');
+  cfg.cover=cfg.parts.filter(x=>!cfg.hide.includes(x.slot)).flatMap(x=>x.e.covers||[]);
+ }
  const scale=1.83*cfg.h/(r.hi-r.lo);group.scale.setScalar(scale);
  group.position.y=.016-r.lo*scale;
  function part(x,hide){
@@ -230,6 +234,17 @@ export async function person(avatar,signal){
  }
  const anchor={slot:'back',e:{bone:'Spine2'}};
  const gestures=actions(v,r,group);
+ const boots=cfg.parts.find(x=>x.slot==='shoes'&&/sneaker|runner|hightop|high-top|boot|walker|skate|lightup/.test(x.k));
+ const cuffs=boots?['Left','Right'].map(side=>{
+  const ankle=new T.Mesh(new T.SphereGeometry(1,12,10),new T.MeshLambertMaterial({color:boots.k.includes('holo')?0x554194:cfg.c.shoeColor||0x343547}));
+  group.add(ankle);
+  const axis=new T.Vector3(0,1,0),dir=new T.Vector3();
+  return ()=>{
+   const f=at(v.W,r.i[side+'Foot']),leg=at(v.W,r.i[side+'Leg']);
+   dir.fromArray(leg).sub(ankle.position.fromArray(f)).normalize();
+   ankle.position.addScaledVector(dir,.026);ankle.scale.set(.059,.084,.061);ankle.quaternion.setFromUnitVectors(axis,dir)
+  }
+ }):[];
  const floorY=group.position.y;
  let surfStage='',surfTime=0,prone=false;
  // The actor's pivot stays at the waterline. Roll only the rig into the
@@ -245,9 +260,9 @@ export async function person(avatar,signal){
   const water=surfStage==='paddle'||surfStage==='swim';
   if(water){
    distance=blend=0;air=null;
-   group.rotation.x=Math.PI/2;
+   group.rotation.x=Math.PI/2+(group.userData.dive517||0);
    group.position.y=(surfStage==='paddle'?.092+.157*scale:.01)+.016*Math.sin(surfTime*2.6);
-   group.position.z=-.94*scale;
+   group.position.y-=.94*scale*Math.cos(group.rotation.x);group.position.z=-.94*scale*Math.sin(group.rotation.x);
   }else if(prone){
    group.rotation.x=0;group.position.y=floorY;group.position.z=0
   }
@@ -271,8 +286,14 @@ export async function person(avatar,signal){
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
   stride(v,phase,weight*(1-lift),run,span,pace);
   jumpPose(v,air,lift,lead);
-  gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
+  gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);for(const fit of cuffs)fit();
   for(const s of ['Left','Right']){const j=r.i[s+'UpLeg']*3;v.KB[j]*=.87;v.KB[j+2]*=.85}
+  if(avatar?.guard517){
+   for(const side of ['Left','Right'])for(const name of ['Arm','ForeArm']){
+    const i=r.i[side+name]*3;v.KB[i]*=1.33;v.KB[i+2]*=1.33
+   }
+   group.scale.set(scale*1.19,scale*1.07,scale*1.16)
+  }
   if(wearingMastery)(cloth??=mastery(group))(seat(v,anchor),v.life,weight,run,lift,low,water||mounted515,wearingMastery);
   const shut=blink&&v.life%4.2>4.06;
   for(const {mesh,x} of pieces){

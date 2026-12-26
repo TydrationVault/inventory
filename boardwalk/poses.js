@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=d4719300';
+import {at,turn} from './wardrobe.js?v=f4b22521';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -39,7 +39,8 @@ export function actions(v,r,group){
   group.userData.showCup149=false;
   const cup=group.userData.cup149&&(!surfStage||surfStage==='idle')&&!low&&!kind;
   const mounted515=['atv','ski','rescue'].includes(surfStage);
-  const surfing=mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const chore=group.userData.work517,pull=group.userData.pull517;
+  const surfing=chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -111,6 +112,28 @@ export function actions(v,r,group){
   }
   if(surfing){
    k=1;
+   if(pull){
+    const r=Math.min(1,Math.max(0,(pull.age-.32)*2.4),Math.max(0,(1.39-pull.age)*4));
+    const angle=.81*pull.pull*pull.pull-.262;
+    if(r>0){
+     body(.1*r,.12*r,0,-.2*r);
+     arm('Right',[-.31,1.01+(.77-1.19*sin(angle))*r,.08+.4*r],[0,.3,1],1.35*r)
+    }
+    return
+   }
+   if(surfStage==='rescueCarry'){
+    body(.21,0,0,-.14);
+    for(const [side,g] of both)arm(side,[.26*g,.94,-.23],[0,1,0],1.14);
+    return
+   }
+   if(chore){
+    const wave=sin(surfTime*7.56),sewing=chore==='patch_sail',haul=chore.includes('swimmer')||chore==='return_ski';
+    if(!mounted515&&surfStage!=='paddle')crouch(sewing?.045:.18);
+    body(sewing?.12:.37+.09*wave,.11*wave,0,.15);
+    arm('Left',[.18,sewing?1.36:haul?.84:.96,.47],[0,1,0],.98);
+    arm('Right',[-.15-.13*wave,sewing?1.34+.12*wave:1.04+.16*wave,.41+.18*cos(surfTime*7.56)],[0,.2,1],1.18);
+    return
+   }
    if(mounted515){
     // Settle onto the saddle and solve the shoulders, handlebars and
     // footrests as two-link chains, keeping the wrists together on turns.
@@ -136,19 +159,19 @@ export function actions(v,r,group){
    // After the rig pitches forward, +Y leads and +Z points into the sea.
    // Recover with a high elbow, then reach out and pull down past the hip.
    const swim=surfStage==='swim',drive=Math.min(1,Math.max(0,speed*.65));
-   const cycle=surfTime*(swim?5.6:4.45);
-   body(swim?-.34:-.265,(swim?.23:.12)*Math.sin(cycle)*drive,0,-.87);
+   const cycle=surfTime*(swim?4.7+.65*drive:4.45);
+   body(swim?-.34:-.265,(swim?.36:.12)*Math.sin(cycle)*drive,0,-.87);
    for(const [side,g] of both){
     const a=cycle+(g>0?Math.PI:0),stroke=sin(a),lead=cos(a);
     const base=side+'Arm',hand=side+'Hand';
     const x=g*((swim?.32:.40)+.13*Math.abs(stroke)+.06*(1-drive));
-    const y=1.35+drive*.44*lead;
+    const y=1.29+drive*.63*lead;
     const z=.19+drive*((swim?.415:.34)*stroke-.157);
     reach(base,side+'ForeArm',hand,[x,y,z],[g,-.36,-.84]);
     direct(hand,hand+'Middle4',[.12*g,.85*lead*drive,.98-.44*stroke]);
     const kick=g*sin(cycle*2);
-    rot(side+'UpLeg',X,swim?.13*kick*drive-.062:.075+.052*kick);
-    rot(side+'Leg',X,swim?.13+.14*kick*drive:.09);
+    rot(side+'UpLeg',X,swim?.23*kick*drive-.085:.075+.052*kick);
+    rot(side+'Leg',X,swim?.18+.18*g*sin(cycle*2-.82)*drive:.09);
     rot(side+'Foot',X,.86)
    }
    return

@@ -1,11 +1,11 @@
 import {BWPad} from './pad.js?v=18a1fb25';
-import {clamp} from './land.js?v=e83d9f95';
+import {clamp} from './land.js?v=f4b22521';
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
- stick.style.cssText='position:absolute;left:clamp(16px,7%,66px);bottom:calc(40px + env(safe-area-inset-bottom));width:106px;height:106px;box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
+ stick.style.cssText='position:absolute;left:clamp(16px,7%,66px);bottom:calc(40px + env(safe-area-inset-bottom));width:146px;height:146px;box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
  const dot=document.createElement('div');
- dot.style.cssText='width:42px;height:42px;border-radius:50%;margin:31px;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
+ dot.style.cssText='width:42px;height:42px;border-radius:50%;margin:49px;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
  // These indicators share the existing stick's non-interactive layer. They never
  // capture a second finger needed for looking around, jumping or interacting.
  const ring=document.createElement('div'),hint=document.createElement('span');
@@ -35,24 +35,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   running=false;forwardAt=null;
   releaseStick();indicate('idle')
  }
- // Use elapsed wall time, not accumulated frame deltas (which are capped by the world).
- function holdForward(){
-  if(running)return;
-  if(!thumb||dy>-.82||Math.abs(dx)>.38){
-   forwardAt=null;indicate('idle');return
-  }
-  const now=performance.now();
-  forwardAt??=now;
-  const elapsed=now-forwardAt;
-  if(elapsed>=1000){
-   indicate('ready');return
-  }
-  indicate('holding');
-  const tick=Math.floor(elapsed/20);
-  if(tick!==progress){
-   progress=tick;ring.style.background='conic-gradient(#ffe39b '+tick*2+'%,transparent 0)'
-  }
- }
+ let lastTap=-Infinity,water=false,down=false,up=false,diveTap=false,riseTap=false;
+ function holdForward(){if(thumb&&Math.hypot(dx,dy)>.21)thumb.dragged=true}
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  let crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
  let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
@@ -66,6 +50,22 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  root.append(button);
  const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=touch&&!paused?'flex':'none'};show();
  const on=(obj,k,fn)=>obj.addEventListener(k,fn,{signal});
+ const dive=button.cloneNode(false);
+ delete dive.dataset.bwJump;dive.dataset.dive517='';dive.setAttribute('aria-label','Dive');
+ dive.style.bottom='calc(144px + env(safe-area-inset-bottom))';dive.style.display='none';root.append(dive);
+ const caption=button.querySelector('span');
+ on(dive,'pointerdown',ev=>{ev.preventDefault();dive.setPointerCapture(ev.pointerId);diveTap=down=true});
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])on(dive,t,()=>down=false);
+ signal.addEventListener('abort',()=>dive.remove());
+ function swim(wet){
+  water=wet;dive.style.display=wet&&!paused?'flex':'none';
+  if(!wet){down=up=diveTap=false}
+  const label=wet?'Rise':'Jump';if(caption.textContent!==label){caption.textContent=label;button.setAttribute('aria-label',label)}
+  const pad=BWPad.current(),txt=touch?'↓ Dive':pad?'Dive · '+BWPad.prompt('crouch'):'Dive · C';
+  if(wet&&dive.textContent!==txt)dive.textContent=txt;
+  const tap=diveTap;diveTap=false;
+  return !wet||paused?0:jumpID!==null||pressed.has('Space')||BWPad.pressed('jump',pad)?1:down||pressed.has('KeyC')||BWPad.pressed('crouch',pad)?-1:tap?-2:0
+ }
  const unpress=()=>{jumpID=null;button.style.transform='';button.style.backgroundColor='#071e39a8'};
  on(button,'pointerdown',e=>{
   if(paused||e.button!==0)return;
@@ -113,7 +113,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  });
  on(window,'mouseup',e=>{if(e.button===0&&drag&&!drag.touch)endLook()});
  on(window,'gamepaddisconnected',e=>{if(e.gamepad?.index===padIndex)releasePad()});
- const reset=()=>{cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
+ const reset=()=>{lastTap=-Infinity;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
  const amount=v=>Math.pow(2,(v-50)/32);
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
@@ -140,7 +140,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   }
   if(e.code==='KeyC'){
    e.preventDefault();
-   if(!e.repeat){cancelRun();crouch=!crouch;padJog=false}
+   if(water){if(!e.repeat)diveTap=true;pressed.add(e.code);return}if(!e.repeat){cancelRun();crouch=!crouch;padJog=false}
    return
   }
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'){pressed.add(e.code);return}
@@ -167,8 +167,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    return
   }
   if(thumb?.id===e.pointerId){
-   const x=e.clientX-thumb.x,y=e.clientY-thumb.y,n=Math.max(34,Math.hypot(x,y));dx=x/n;dy=y/n;
-   dot.style.transform='translate('+dx*34+'px,'+dy*34+'px)';
+   const x=e.clientX-thumb.x,y=e.clientY-thumb.y,n=Math.max(51,Math.hypot(x,y));dx=x/n;dy=y/n;
+   dot.style.transform='translate('+dx*51+'px,'+dy*51+'px)';
    // A full ring arms auto-run. The thumb still has manual control until lift.
    holdForward()
   }else if(drag?.id===e.pointerId){
@@ -204,8 +204,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   // through the stick (including its bounding-box corners) stays a swipe.
   const stickHit=t&&pos.width>0&&radius<=Math.min(pos.width,pos.height)/2;
   if(stickHit&&!thumb){
-   if(running)cancelRun();
-   else {m.x=cx;m.y=cy}
+   m.stop=running;if(running)cancelRun();m.start=performance.now();m.x=cx;m.y=cy
    thumb=m
   }else if(!drag)drag=m;
   else if(e.pointerType==='touch'&&drag.touch&&!pinch){
@@ -218,9 +217,9 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const left=e.pointerId===thumb?.id,right=e.pointerId===drag?.id;
   if(left){
    if(k==='pointerup')shift(e);
-   if(k==='pointerup'&&forwardAt!==null&&stick.dataset.bwStick==='ready'&&!paused&&!document.hidden){
-    releaseStick();running=true;forwardAt=null;indicate('running')
-   }else cancelRun()
+   const now=performance.now(),tap=k==='pointerup'&&!thumb.dragged&&!thumb.stop&&now-thumb.start<270&&!paused&&!document.hidden;
+   const twice=tap&&now-lastTap<335;cancelRun();lastTap=tap&&!twice?now:-Infinity;
+   if(twice){running=true;indicate('running')}
   }
   if(pinch&&(right||e.pointerId===pinch.id)){
    if(right)drag=pinch;
@@ -245,7 +244,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
     if(b&&!menu){cancelRun();endLook();onMenu()}
     else if(!b){
      if(south&&!padHeld)jump=true;
-     if(low&&!crouchHeld){cancelRun();crouch=!crouch;padJog=false}
+     if(!water&&low&&!crouchHeld){cancelRun();crouch=!crouch;padJog=false}
      if(j&&!jogHeld){padJog=!padJog;crouch=false}
      // Releasing the triggers arms zoom again after a pause or remap.
      if(!closer&&!farther)zoomReady=true;
@@ -278,9 +277,9 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   // changes both the view and the running direction in the same frame.
   if(running){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||running)crouch=false;
-  const jog=!crouch&&(running||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
+  const jog=!crouch&&(running||thumb&&dy<-.85||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }
- return {poll,cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
+ return {swim,poll,cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

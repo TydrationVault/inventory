@@ -1,11 +1,11 @@
-import {patrol515} from './patrol515.js?v=e83d9f95';
-import {freeSea,onSea} from './seas.js?v=e83d9f95';
+import {patrol515} from './patrol515.js?v=f4b22521';
+import {freeSea,onSea} from './seas.js?v=f4b22521';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
 import {directions,bearing148} from './directions.js?v=e83d9f95';
-import * as street from './land.js?v=e83d9f95';
-import {surfer} from './surfer.js?v=e83d9f95';
+import * as street from './land.js?v=f4b22521';
+import {surfer} from './surfer.js?v=f4b22521';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
 const launchZ=33.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -109,7 +109,7 @@ export function surfRoute(env){
   if(taking()){to={x:39.4,z:m.z>12.5?13.6:11.38};label='Surfboard rack'}
   if(carrying()||riding()||landing()||afloat){to=launch;label='Beach launch'}
   if(riding()&&afloat){to=target();label=beacon()<0?'Compass by the red boat':'Rescue buoy '+(beacon()+1)+' of 3'}
-  const dest=sea.wet?{x:m.x<0?-20:20,z:32,hint:"Swim around the pier to shore"}:afloat?to:direct(m,stage+label,to.x,to.z);
+  const dest=sea.wet?{x:m.x<0?-20:20,z:32,hint:"Head back to the beach"}:afloat?to:direct(m,stage+label,to.x,to.z);
   return {...to,label,hint:dest.hint||label,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(dist(m,to))}
  }
  function tick(t,dt){
@@ -136,11 +136,11 @@ export function surfRoute(env){
    ['report','lights','rescued','atv','kit','drive','patrol','ski','swimmer','dock','saved','hero','sailed'].includes(stage)?'done':stage==='done'?'idle':stage;
   const progress=env.touring?.()?0:!here?-1:beacon()>=0?beacon():
    ['rescue','rescue_carry'].includes(stage)?0:['sail_home','report','rescued'].includes(stage)?3:-1;
-  art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet,api.sailFixed515?'sailed':stage,here?api.lit516||0:0)
+  art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet&&!sea.wading&&sea.depth<.45,api.sailFixed515?'sailed':stage,here?api.lit516||0:0)
  }
  const api={set,near,goal,tick,advance,sea,patrol,relaunch:pushOff,resume:pushOff,
   get rejoin(){return riding()&&!afloat},get stage(){return stage},
-  get wet(){return patrol.riding||afloat||sea.wet},get pose(){return inside()?'idle':patrol.pose|| (sea.wet?'swim':afloat?riding()||stage==='sail_home'?'paddle':'swim':carrying()||this.rejoin?'carry':'idle')},
+  get wet(){return patrol.riding||afloat||sea.wet},get pose(){return inside()?'idle':patrol.pose|| (sea.wet?sea.wading?'wade':'swim':afloat?riding()||stage==='sail_home'?'paddle':'swim':carrying()||this.rejoin?'carry':'idle')},
   peer(a,s,t){art.peer?.(a,s,t);patrol.peer(a,s,t)},remove(a){art.remove?.(a);patrol.remove(a)},dispose(){patrol.dispose();art.dispose()}
  };
  return api

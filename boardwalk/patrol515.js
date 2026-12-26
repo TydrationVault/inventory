@@ -1,9 +1,9 @@
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=e83d9f95';
-import {dispose} from './person.js?v=e83d9f95';
-import * as street from './land.js?v=e83d9f95';
+import {batch,sign} from './tackle.js?v=f4b22521';
+import {person,dispose} from './person.js?v=f4b22521';
+import * as street from './land.js?v=f4b22521';
 import {directions,bearing148} from './directions.js?v=e83d9f95';
 const mack={x:-30,z:16.3},atv={x:-25.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -101,6 +101,7 @@ function pilot516(){
  }
 }
 function markers516(parent){
+ const flags=node(parent,'ATV course');
  const b=batch();
  // Two checkered standards at either end of the clear gap between piles.
  for(const side of [-1,1]){
@@ -115,7 +116,7 @@ function markers516(parent){
     b.panel([x,h,start],[x,h+.12,start],[x,h+.12,start+f*.12],[x,h,start+f*.12],(i+j)%2?white:red)
    }
   }
-  const entrance=node(parent,'Quad crossing',4.04*side,2.24,23.02);
+  const entrance=node(flags,'Quad crossing',4.04*side,2.24,23.02);
   entrance.rotation.y=-side*PI/2;
   sign(entrance,2.58,.274,0,0,0,'ATV   •   UNDERPASS')
  }
@@ -138,59 +139,28 @@ function markers516(parent){
   h.tube(0,.866,0,0,.978,0,.089,.087,gold);
   h.mesh(n);markers.push(n)
  }
- b.mesh(parent,true);
- return t=>markers.forEach((n,i)=>{n.position.y=.028+.039*sin(2*t+i);n.rotation.z=.077*cos(2.2*t+i)})
+ b.mesh(flags,true);
+ return (t,on)=>{flags.visible=on;markers.forEach((n,i)=>{n.position.y=.028+.039*sin(2*t+i);n.rotation.z=.077*cos(2.2*t+i)})}
 }
 
 
 
 
-function guard(parent){
+function guard(parent,signal){
  const figure=node(parent,'Mack · Lifeguard',mack.x,1.804,21.47);
- const body=node(figure,'Captain of the beach'),b=batch();
- const skin=0xd98958,bronze=0xaf5635,hair=0x582c29;
- b.tube(0,.9,0,0,1.45,0,.17,.327,skin,12);
- for(const g of [-1,1]){
-  oval(b,.103*g,.105,.06,.096,.077,.179,ink);
-  oval(b,.103*g,.144,.065,.089,.068,.17,skin);
-  b.box(.103*g,.193,.096,.18,.035,.065,red);
-  b.tube(.104*g,.153,0,.111*g,.49,0,.065,.088,skin,10);
-  b.tube(.111*g,.49,0,.099*g,.76,0,.089,.12,skin);
-  b.tube(.123*g,.61,0,.1*g,.953,0,.124,.135,red,12);
-  b.box(.234*g,.751,0,.023,.267,.085,white);
-  oval(b,.171*g,1.402,.134,.203,.128,.161,skin);
-  oval(b,.335*g,1.449,0,.163,.155,.145,skin);
-  b.tube(.374*g,1.405,0,.498*g,1.165,.107,.108,.094,skin);
-  oval(b,.438*g,1.3,.07,.127,.145,.12,skin);
-  b.tube(.497*g,1.165,.107,.285*g,1.011,.166,.093,.065,skin);
-  oval(b,.279*g,1.009,.169,.091,.093,.079,skin);
-  b.tube(.416*g,1.103,.132,.37*g,1.063,.139,.082,.079,g>0?ink:gold);
-  b.tube(.177*g,1.527,.115,0,1.216,.329,.014,.014,ink,5)
- }
- b.tube(0,.921,0,0,.972,0,.226,.222,white,12);cross(b,.121,.739,.132,.07,white);
- b.box(0,1.19,.334,.052,.092,.044,gold);b.tube(0,1.41,0,0,1.693,0,.157,.139,skin);
- b.mesh(body);
- const head=node(body,'The quiff',0,1.741,.03),f=batch();
- oval(f,0,0,0,.197,.243,.191,skin,14);oval(f,0,.151,-.036,.222,.159,.202,hair);
- for(const g of [-1,1]){
-  oval(f,.19*g,-.005,0,.038,.063,.029,skin);
-  oval(f,.088*g,.011,.158,.104,.077,.05,gold);
-  oval(f,.088*g,.011,.165,.098,.071,.054,ink);
-  f.tube(.125*g,.041,.214,.077*g,.049,.217,.01,.006,aqua,5);
-  f.tube(0,-.071,.195,.127*g,-.10,.165,.039,.02,hair)
- }
- f.box(0,.028,.181,.061,.028,.038,ink);oval(f,0,-.039,.19,.042,.047,.037,skin);
- oval(f,0,-.116,.154,.093,.033,.019,white);
- oval(f,-.05,.199,.091,.211,.122,.146,hair);oval(f,-.121,.26,.088,.147,.087,.107,bronze);
- f.mesh(head);
+ let model,clock=0;
+ person({guard517:true,body:'masc',build:'athletic',hair:'wavy',skin:'#bc764d',hairColor:'#613422',mouth:'grin',top:'tank',bottom:'shorts',bottomColor:'#de2436',glasses:'shades',glassesColor:'#091935',shoes:'sandals',shoeColor:'#172535',neck:'pendant'},signal).then(v=>{
+  if(signal?.aborted)return dispose(v.group);
+  figure.add(v.group);model=v;
+  const badge=batch();cross(badge,.138,.718,.154,.064,white);badge.mesh(figure,true)
+ }).catch(()=>{});
  const label=node(parent,'Mack sign',mack.x,4.26,21.1);sign(label,2.31,.433,0,0,0,'Mack · Missions');
  return (m,t,dt,cam)=>{
   const angle=Math.atan2(m.x-mack.x,m.z-21.47),d=distance(m,mack);
   const diff=(d<17?angle:1.91)-figure.rotation.y;
   figure.rotation.y+=Math.atan2(sin(diff),cos(diff))*(1-Math.exp(-dt*5));
-  body.scale.y=1+.007*sin(3*t);
-  head.rotation.x=.074*sin(t*2)+.095*Math.max(0,sin(t*5.8))*(d<4?1:0);
-  head.rotation.y=.105*sin(t*1.91);
+  clock+=dt;
+  if(model){model.act(d<5&&clock%6<1.56?'wave':null,clock%6);model.update(dt,0,0)}
   label.scale.setScalar(Math.min(2.9,1+.066*Math.max(0,d-5)));label.position.y=4.26+(label.scale.y-1)*.95;
   label.rotation.y=PI+Math.atan2(cam.position.x-mack.x,cam.position.z-21.1)
  }
@@ -327,11 +297,18 @@ export function patrol515(env){
  const {scene,player,m,inside,face,cam,changed,audio}=env,root=node(scene,'Beach patrol');
  const guide=pilot516(),float=markers516(root);
  let velocity=0,previousX=m.x,previousZ=m.z;
- const direct=directions(street),updateGuard=guard(root),mark=tracker(root),lost=survivor(root,false);
+ const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,false);
  lost.position.set(swimmer.x,0,swimmer.z);
  const garage=vehicle(root,false),mooring=vehicle(root,true),riders=new Map();
  garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=1.22;
  mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=-.81;
+ const carried=new Map();
+ function carry(a,on,t){
+  let girl=carried.get(a);
+  if(!on){if(girl)girl.visible=false;return}
+  if(!girl){girl=survivor(a.pivot,true);carried.set(a,girl)}
+  girl.visible=true;girl.rotation.set(-.11,0,.08*sin(t*3));girl.position.set(0,1.23+.023*sin(t*8),-.245)
+ }
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski by the water'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
  let stage='idle',mount=null;
@@ -402,6 +379,7 @@ export function patrol515(env){
   dispose(ride.base);riders.delete(a)
  }
  function peer(a,s,t,dt=.016){
+  carry(a,s==="rescueCarry"||a===player&&stage==="saved",t);
   if(!a?.pivot)return;
   if(!['atv','ski','rescue'].includes(s)){remove(a);return}
   const boat=s!=='atv';
@@ -412,7 +390,7 @@ export function patrol515(env){
   ride.animate(t,speed,s==='rescue'||(a===player?stage==='drive':!!a.medic515));
  }
  function tick(t,dt){
-  root.visible=!inside();float(t);
+  root.visible=!inside();float(t,bike()||stage==='atv');
   velocity=mount&&dt>0?Math.min(api.speed,Math.hypot(m.x-previousX,m.z-previousZ)/dt):0;
   previousX=m.x;previousZ=m.z;
   if(!root.visible){remove(player);return}
@@ -438,8 +416,8 @@ export function patrol515(env){
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
   get vehicle(){return mount},get velocity(){return velocity},
   get speed(){return mount==='atv'?3.54:3.89},
-  get pose(){return mount==='ski'&&stage==='dock'?'rescue':mount},
-  dispose(){for(const a of riders.keys())remove(a);dispose(root)}
+  get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
+  dispose(){for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);dispose(root)}
  };
  return api
 }
