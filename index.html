@@ -5868,6 +5868,11 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
  .ob-desk .ob147-players button{padding:8px}
 }
 </style>
+<style>
+@media(max-width:640px){
+ #bw:not(:has(.bw-win)) .bw5142-receipt{top:calc(env(safe-area-inset-top,0px) + 80px);max-width:calc(100vw - 126px);line-height:1.25;padding:8px 11px}
+}
+</style>
 </head>
 <body>
 <a class="sh2-skip" href="#sh2main" id="sh2skip">Skip to the page</a>
@@ -5935,9 +5940,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261247'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261247'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261247'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261248'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261248'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261248'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5952,9 +5957,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261247'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261247'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261247'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261248'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261248'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261248'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -13362,7 +13367,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612261247";
+const HERO_PIC_V = "202612261248";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -15112,6 +15117,8 @@ async function pvpPoll(afterAnswer = false) {
     else if (g.kind === "declined" && PVP.lastMine !== g.id + "declined") { PVP.lastMine = g.id + "declined"; pvpBoxClose(); toast("\u274C " + esc(g.who || "They") + " declined your " + what + ".", true); } }
   if (PVP.fw !== data.friendly_wins) { PVP.fw = data.friendly_wins || 0; if (!$("battle").classList.contains("hidden") && BMODES[BMODE].pvp === "friendly" && !document.activeElement.closest("#bminfo")) renderBMode(); }
   const mine = data.mine, inFight = $("arena").classList.contains("open");
+  PVP.refreshHold=mine&&(mine.status==="active"||mine.status==="countered"&&mine.mode==="wager")
+    ?{id:mine.id,until:Date.now()+9000}:null;
   // a battle of mine has started: go to the beach
   if (mine && mine.status === "active") {
     if (!mine.a || !mine.b || PVP.startedFor === mine.id || (ARENA && ARENA.pvp && ARENA.id === mine.id)) return;
@@ -17600,13 +17607,15 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612261247";
+const TYD_BUILD = "202612261248";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
   const f0 = window.fetch; if (!f0 || f0.__vc) return;
   const f = function (u) { const s = String(u && u.url || u || ""), watch = /supabase\.co\/(rest|functions|auth)\//.test(s) || /\/rest\/v1\/rpc\//.test(s);
-    if (!watch) return f0.apply(this, arguments); VCHK.inflight++; let p;try{p=f0.apply(this, arguments)}catch(e){VCHK.inflight--;throw e} const dn = () => { VCHK.inflight = Math.max(0, VCHK.inflight - 1); }; p.then(dn, dn); return p; };
+    if (!watch) return f0.apply(this, arguments);
+    if(s.includes("/rpc/pvp_confirm")||s.includes("/rpc/pvp_answer"))VCHK.answerUntil=Date.now()+6500;
+    VCHK.inflight++; let p;try{p=f0.apply(this, arguments)}catch(e){VCHK.inflight--;throw e} const dn = () => { VCHK.inflight = Math.max(0, VCHK.inflight - 1); }; p.then(dn, dn); return p; };
   f.__vc = true; window.fetch = f;
 })();
 // Existing prompts and gifts also consult vBusy(). Updates bypass it.
@@ -17663,6 +17672,15 @@ async function vLatest(){
 }
 function vTry(){
   if(!VCHK.pending||VCHK.locked)return;
+  // A refresh must never stop the heartbeat that protects an active stake.
+  // This does not defer Boardwalk activity checkpoints or single-player games.
+  const match=typeof ARENA!=="undefined"&&ARENA?.pvp?ARENA:null;
+  const hold=typeof PVP!=="undefined"&&PVP?.refreshHold;
+  const settling=match?!match.over&&!match.stop:hold&&Date.now()<hold.until;
+  if(settling||Date.now()<(VCHK.answerUntil||0)){
+    clearTimeout(VCHK.tryAfterFight);
+    VCHK.tryAfterFight=setTimeout(vTry,350);return
+  }
   VCHK.locked=true;VCHK.blockAt=Date.now();
   const safe=fn=>{try{return fn()}catch{}};
   const dialog=document.createElement("dialog");
@@ -31692,7 +31710,7 @@ const BWK = (function () {
       const M = mod(); M.catch(() => {}); const m = await got; if (!ok()) return; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, ".bw-load .t2-bar").hidden = false; bar(v, .25); await looks([v.id, ...m.people.map(p => p.id)]); if (!ok()) return; bar(v, .35);
       const W = v.W = await M; if (!ok()) return; bar(v, .5); if (m.people.length + 1 > 1) q(v, ".bw-say").textContent = "Finding your friends on the pier\u2026";
       const me = Object.assign(who(v.id, m.n), { slot: m.spot });
-      const w = await W.mountWorld({ container: q(v, ".bw-world"), me, players: [...v.people.values()].map(p => Object.assign(who(p.id, p.n), at(p), { slot: p.spot })), settings: Object.assign({}, v.set), signal: sig, audioContext: v.audio || undefined, onProgress: f => { if (ok()) bar(v, .5 + .48 * f); }, onMove: p => { if (ok() && v.net) v.net.move(p); }, onMenu: () => { if (ok()) v.menu ? shut(v) : menu(v); }, onCancel: k => { if (ok()) fire("cancel", { kind: k }); }, onError: () => { if (ok()) fail(v, "world"); } });
+      const w = await W.mountWorld({ container: q(v, ".bw-world"), me, players: [...v.people.values()].map(p => Object.assign(who(p.id, p.n), at(p), { slot: p.spot })), settings: Object.assign({}, v.set), signal: sig, audioContext: v.audio || undefined, onProgress: f => { if (ok()) bar(v, .5 + .48 * f); }, onMove: p => { if (ok() && v.inside && v.world && v.net) v.net.move(p); }, onMenu: () => { if (ok()) v.menu ? shut(v) : menu(v); }, onCancel: k => { if (ok()) fire("cancel", { kind: k }); }, onError: () => { if (ok()) fail(v, "world"); } });
       if (!ok()) { try { w.destroy(); } catch (e) {} return; }
       v.world = w;v.rodLooks=rodLooks147(v,w,sig); terraceViews(v,sig); if (w.refreshWear) { const rw = w.refreshWear; 
         // The room accepts one appearance notification per 1.5 seconds.
@@ -31717,6 +31735,9 @@ const BWK = (function () {
         }
        }      // something put on or taken off: the others look again
       const on = new Set(v.people.keys()); m.people.forEach(p => { if (!on.has(p.id)) w.remove(p.id); }); v.people.forEach((p, i) => { if (!m.people.some(x => x.id === i)) come(p); else up(v, Object.assign({ id: i }, at(p))); });      // who came, went or walked while it loaded
+      // The server establishes its movement envelope on the first packet.
+      // The 3D loader calls onMove before it returns, while the spawn is provisional.
+      try{window.bwEarlyPosition147?.(v,w)}catch{}
       try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false, jump: s.jump, y: s.y }, true); } catch (e) {}
       bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = false; if (mouse()||window.BWPad?.current()) { const h = q(v, ".bw-hint"); if(window.BWPad?.current())h.textContent=padName(window.BWPad.button("menu"))+" · Menu   "+padName(window.BWPad.button("interact"))+" · Interact   "+padName(window.BWPad.button("jog"))+" · Jog"; h.hidden = false; setTimeout(() => { h.hidden = true; }, 7000); } const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); v.inside = true; hold(v, "", false); fire("in", { again: false, first: m });
     } catch (e) { if (ok()) { console.warn("boardwalk", e); fail(v, "world"); } }
@@ -37111,6 +37132,12 @@ const NEWS = (function () {
     }catch{}
     return null
   }
+  window.bwEarlyPosition147=(v,w)=>{
+    const save=read(v.id);
+    v.restoredAt147=null;
+    if(save?.pos&&v.id===A.me()&&Number.isFinite(save.pos.x)&&Number.isFinite(save.pos.z)&&
+       w.relocate(save.pos))v.restoredAt147=save.time
+  };
   window.bwCheckpoint145=v=>{
     if(!v?.inside||v.id!==A.me())return "";
     let pos=null,arcade=null,fish=null,swim=null;
@@ -37150,8 +37177,9 @@ const NEWS = (function () {
       return
     }
     const clear=()=>{try{if(read(uid)?.time===save.time)sessionStorage.removeItem(key(uid))}catch{}};
-    let restored=false;
-    if(save.pos&&Number.isFinite(save.pos.x+save.pos.z)){
+    let restored=v.restoredAt147===save.time;
+    v.restoredAt147=null;
+    if(!restored&&save.pos&&Number.isFinite(save.pos.x+save.pos.z)){
       try{
         restored=v.world.relocate(save.pos);
         if(restored)v.net.move(v.world.snapshot(),true)
