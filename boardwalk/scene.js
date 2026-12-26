@@ -1,6 +1,7 @@
-import {upgradeCoast} from './architecture.js?v=f78a1983';
-import {centerZ} from './dock.js?v=f78a1983';
-import * as T from './three.js?v=f78a1983';
+import {signInk} from './tackle.js?v=2443e9bd';
+import {upgradeCoast} from './architecture.js?v=2443e9bd';
+import {centerZ} from './dock.js?v=2443e9bd';
+import * as T from './three.js?v=2443e9bd';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');
@@ -26,7 +27,8 @@ export async function coast(scene,renderer,signal){
     vec3 p3=fract(floor(loc.xzx*38.)*.1031);
     p3+=dot(p3,p3.yzx+33.33);
     float grain=fract((p3.x+p3.y)*p3.z);
-    diffuseColor.rgb *= (0.94+grain*.10)*(1.-.27*smoothstep(29.5,34.,loc.z));
+    float pixel=max(fwidth(loc.x),fwidth(loc.z));
+    diffuseColor.rgb *= (.99+(grain-.5)*.10*(1.-smoothstep(.008,.04,pixel)))*(1.-.27*smoothstep(29.5,34.,loc.z));
   }
   if (abs(loc.y-2.)<.012 && loc.z>=44. && dot(loc.xz-vec2(0.,${centerZ}.),loc.xz-vec2(0.,${centerZ}.))<224.95){
     // Long staggered timber boards. Filter the seams and timber grain as
@@ -49,7 +51,11 @@ export async function coast(scene,renderer,signal){
     vec2 g=loc.z< -1.?loc.xz:loc.zx;
     diffuseColor.rgb*=vec3(1.05,.98,.96);
     float b=fract(g.x*3.);
-    diffuseColor.rgb*=.81+.15*smoothstep(.0,.025,b)+.048*sin(floor(g.x*3.)*231.7)+.023*sin(g.x*180.+3.*sin(g.y*3.));
+    float px=max(fwidth(g.x),.0001);
+    float seam=(1.-smoothstep(0.,.014+px*3.,min(b,1.-b)))*min(1.,.009/px);
+    float shade=.048*sin(floor(g.x*3.)*231.7)*(1.-smoothstep(.07,.25,px));
+    float grain=.023*sin(g.x*180.+3.*sin(g.y*3.))*(1.-smoothstep(.008,.023,px));
+    diffuseColor.rgb*=.96-.19*seam+shade+grain;
   }`);
  };
  // Split the static coast by triangle centroid. Shared vertex buffers, one index
@@ -94,8 +100,8 @@ export async function coast(scene,renderer,signal){
  ctx.lineWidth=7;ctx.strokeStyle='#ffd880';ctx.strokeRect(10,10,1004,268);
  ctx.textAlign='center';ctx.fillStyle='#ffe29c';ctx.font='bold 55px Georgia,serif';
  ctx.fillText('T Y D R A T I O N',512,84);ctx.font='bold 119px Georgia,serif';ctx.fillText('Boardwalk',512,218);
- const ink=new T.CanvasTexture(sign);ink.colorSpace=T.SRGBColorSpace;
- for(const side of [-1,1]){const plaque=new T.Mesh(new T.PlaneGeometry(3.35,.92),new T.MeshBasicMaterial({map:ink}));
+ const ink=signInk(sign);
+ for(const side of [-1,1]){const plaque=new T.Mesh(new T.PlaneGeometry(3.35,.92),ink);
   plaque.position.set(0,8.55,2.77+side*.214);plaque.rotation.y=side<0?Math.PI:0;scene.add(plaque)}
  const uniform={time:{value:0},lightMode:{value:false}};
  const vert=`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;

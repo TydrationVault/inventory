@@ -4405,6 +4405,72 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 .bw-use { position: absolute; z-index: 2; right: clamp(20px, 8vw, 72px); bottom: calc(146px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 @media (hover: none), (pointer: coarse) { .bw-low { bottom: calc(262px + env(safe-area-inset-bottom)); } }
 
+/* 5.13 · Compact in-game settings. The tab strip and the exit controls stay
+   outside the only scrolling region, including when text is enlarged. */
+#bw .bw-settings {
+  align-items:center;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:#00142791;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)
+}
+#bw .bw-settings .bw-card {
+  width:min(100%,566px);max-width:566px;max-height:100%;padding:0;
+  border:1px solid #679cb885;border-radius:24px;
+  background:radial-gradient(ellipse at 6% 0%,#19546b88,transparent 65%),linear-gradient(150deg,#0e2d4d,#071b35 86%);
+  box-shadow:0 20px 65px #00102688,inset 0 1px #caf7ff22
+}
+#bw .bw-settings :is(header,footer,.bw-tabs){flex:none}
+#bw .bw-settings header{padding:15px 20px 12px;border:0}
+#bw .bw-settings h2{color:#ffe19d;font:700 29px/1.2 var(--t2-serif,Georgia,serif);letter-spacing:-.025em}
+#bw .bw-settings [data-p=def]{font-size:14px;min-height:42px;padding:0 13px;color:#ceebfb;border-color:#a4d1f333;background:#06193159}
+#bw .bw-settings [data-p=def] svg{width:17px;height:17px}
+#bw .bw-settings [data-confirm]{color:#ffde89;border-color:currentColor}
+#bw .bw-settings .bw-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 20px;padding:5px;background:#04182dbf;border-radius:16px;border:1px solid #90b6d32e}
+#bw .bw-tabs button{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 3px;min-height:48px;border-radius:12px;border:1px solid transparent;background:transparent;color:#c3ddee;font:700 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#bw .bw-tabs svg{flex:none;width:21px;height:21px}
+#bw .bw-tabs button:hover{background:#2a55757a}
+#bw .bw-tabs [aria-selected=true]{color:#ffe3a0;background:linear-gradient(#23506b,#14364e);border-color:#ffdb81c7;box-shadow:0 3px 6px #00132255}
+#bw .bw-settings .bw-scroll{padding:8px 25px;flex:auto;height:294px;overscroll-behavior:contain}
+#bw .bw-settings [role=tabpanel]{display:grid;align-content:center;min-height:100%}
+#bw .bw-settings .bw-r{min-height:54px;gap:15px;font-size:16px}
+#bw .bw-settings .bw-r+.bw-r{border-top:1px solid #9cd1fa1e}
+#bw .bw-settings .bw-r output{font-weight:700;color:#ffdf91}
+#bw .bw-settings .bw-c{padding:9px 0}
+#bw .bw-settings .bw-c small{max-width:36ch;font-size:14px;line-height:1.34;margin-top:4px}
+#bw .bw-settings input[type=checkbox]{height:28px;width:48px;box-sizing:border-box;appearance:none;-webkit-appearance:none;border:1px solid #a3c7e37d;border-radius:25px;background:#203b54;position:relative;cursor:pointer}
+#bw .bw-settings input[type=checkbox]::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#dbeefe;border-radius:50%;box-shadow:0 1px 4px #07132299}
+#bw .bw-settings input[type=checkbox]:checked{background:#198580;border-color:#6be6cc}
+#bw .bw-settings input[type=checkbox]:checked::before{left:23px;background:white}
+#bw .bw-settings input[type=range]{height:44px;min-width:0;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,#ffcf6f var(--level),#43617b var(--level)) center / 100% 6px no-repeat}
+#bw .bw-settings input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:21px;height:21px;border:2px solid #ffdf88;background:#fff6d3;box-shadow:0 2px 6px #03172e88;border-radius:50%}
+#bw .bw-settings input[type=range]::-moz-range-thumb{width:18px;height:18px;border:2px solid #ffdf88;background:#fff6d3;border-radius:50%}
+#bw .bw-settings .bw-how{margin:0;grid-template-columns:minmax(105px,35%) auto;row-gap:0;align-items:center;font-size:15px;line-height:1.32}
+#bw .bw-settings :is(dt,dd){padding:9px 0}
+#bw .bw-settings footer{gap:10px;padding:14px 20px 18px;background:#02132744;border-color:#a3cff033}
+#bw .bw-settings footer .t2-btn{display:flex;align-items:center;justify-content:center;gap:0;min-height:49px;font-size:16px;font-weight:750;line-height:1.2;white-space:normal}
+#bw .bw-settings footer [data-p=out]{background:#153551;color:#d7e9fa;border:1px solid #9bc9ef55}
+#bw .bw-settings footer [data-p=out] span{margin-left:.25em}
+#bw .bw-settings :is(button,input):focus-visible{outline:3px solid #83e6f1;outline-offset:1px}
+@media(max-width:570px) {
+ #bw .bw-settings .bw-card{border-radius:20px}
+ #bw .bw-settings header{padding:10px 13px}
+ #bw .bw-settings h2{font-size:25px}
+ #bw .bw-settings .bw-tabs{margin:0 10px;padding:4px;gap:2px}
+ #bw .bw-tabs button{flex-direction:column;min-height:58px;font-size:clamp(11px,3.2vw,14px);gap:5px}
+ #bw .bw-settings .bw-scroll{padding:7px 16px;height:286px}
+ #bw .bw-settings .bw-r:not(.bw-c){grid-template-columns:32% minmax(0,1fr) 39px}
+ #bw .bw-settings .bw-r{gap:9px;font-size:14px}
+ #bw .bw-settings .bw-c small{font-size:13px}
+ #bw .bw-settings .bw-how{grid-template-columns:31% auto;font-size:14px}
+ #bw .bw-settings footer{padding:12px}
+ #bw .bw-settings footer [data-p=out] span{display:none}
+}
+@media(max-height:600px) {
+ #bw .bw-settings .bw-scroll{height:251px;padding-block:4px}
+ #bw .bw-settings .bw-r{min-height:47px}
+ #bw .bw-settings :is(dt,dd){padding:6px 0}
+ #bw .bw-settings footer{padding-block:10px}
+}
+@media(forced-colors:active){#bw .bw-settings input{appearance:auto!important}#bw .bw-settings input::before{display:none}}
+
 /* Boardwalk bag — the shell supplies the modal, safe areas and controls. */
 .bb-window .bw-card { max-width: 540px; background: linear-gradient(153deg,#112e50,#071936 70%); }
 .bb-window .bw-scroll { padding: 0 clamp(12px,3.9vw,18px) 18px; }
@@ -4511,6 +4577,71 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
  .bf510-catch { font-size:12px; }
 }
 
+/* Screen-space fishing controls. The challenge never inherits the camera's zoom. */
+#bw .bw-reeling,#bw .bf510-catch {
+ box-sizing:border-box; position:relative; left:50%; translate:-50% 0; margin:0;
+ width:min(clamp(370px,28vw,490px),calc(100vw - 30px)); border-radius:22px;
+ padding:clamp(15px,1.1vw,23px) clamp(18px,1.3vw,30px); color:#f8fcff; text-align:center;
+ background:linear-gradient(155deg,#123f58fa,#06172efa 72%); border:1px solid #71c1d4;
+ box-shadow:0 8px 34px #00152a61,inset 0 1px 0 #b2edff40;
+ font:650 clamp(16px,1.1vw,21px)/1.25 Inter,system-ui,sans-serif;
+}
+#bw .bw-reeling {top:clamp(16px,10vh,110px)}
+#bw .br-header {display:flex;justify-content:space-between;align-items:center}
+#bw .br-header strong,#bw .bf510-catch b {color:#fff2cb;font:750 clamp(21px,1.5vw,30px)/1.24 var(--t2-serif,Georgia,serif)}
+#bw .br-time {min-width:3em;border-radius:16px;background:#041631b0;padding:4px 8px;color:#bfebff;font-variant-numeric:tabular-nums}
+#bw .br-steps {display:flex; gap:6px; margin:12px 0 14px}
+#bw .br-steps i {flex:1;height:7px;background:#427089;border-radius:6px}
+#bw .br-steps .br-ok {background:#7cf4ce;box-shadow:0 0 8px #7cf4ce70}
+#bw .br-slip .br-status {color:#ffb0a0}
+#bw .br-rail {position:relative;margin:14px 2px 18px;height:20px;border-radius:20px;background:#19617b;box-shadow:inset 0 0 7px #031934c0,0 0 0 1px #6997b3}
+#bw .br-target {position:absolute;height:100%;background:repeating-linear-gradient(120deg,#ffdd7a 0 6px,#ffbb43 6px 11px);border-radius:5px;box-shadow:0 0 9px #ffc34275}
+#bw .br-line {position:absolute;top:-6px;height:calc(100% + 12px);width:6px;translate:-50% 0;border-radius:5px;background:white;box-shadow:0 0 0 2px #061b36,0 1px 7px #0009}
+#bw .br-button,#bw .bf513-next {box-sizing:border-box;border:1px solid #80b8ce;pointer-events:auto;touch-action:manipulation;
+ display:flex;align-items:center;justify-content:center;gap:12px;background:#163d59;border-radius:15px;cursor:pointer;
+ color:#f1faff;font:750 clamp(18px,1.25vw,23px)/1 Inter,system-ui,sans-serif;width:100%;min-height:54px;padding:8px}
+#bw .br-button small {color:inherit;font:700 .76em/1 Inter,sans-serif;opacity:.92;border:1px solid;border-radius:6px;padding:5px 8px}
+#bw .br-ready .br-button {background:linear-gradient(#fff2ac,#ffbf46);color:#0b243a;border-color:#fff4bd}
+#bw :is(.br-button,.bf513-next):focus-visible {outline:3px solid #8af4ff;outline-offset:3px}
+#bw .bf510-catch {width:min(360px,calc(100vw - 38px))}
+#bw .bf510-catch img {width:min(188px,22vh);margin:0 auto}
+#bw .bf510-catch strong {font-size:14px}
+#bw .bf510-catch small {font-size:16px;margin-top:6px}
+#bw .bf510-catch.bf510-rare {background:linear-gradient(150deg,#125957fa,#061c36fc);border-color:#75efbe}
+#bw .bf513-next {margin-top:14px;font-size:16px;min-height:44px;color:#ffdd8b}
+@media(pointer:coarse){#bw .br-button small {display:none}}
+@media(max-height:660px){
+ #bw .bw-reeling {top:12px}
+ #bw .bf510-catch img {width:min(146px,17vh)}
+}
+@media(max-width:350px){#bw .bw-reeling, #bw .bf510-catch {font-size:15px}}
+/* 5.13. The booth stays in view while the game owns the controls. */
+#bw .bw513-live {position:absolute; inset:0; padding:0; background:none; z-index:12; overflow:hidden}
+#bw .bw513-live .bw511-load {background:#03193282; backdrop-filter:blur(3px); font-size:18px}
+#bw:has(.bw513-live)>:is(.bw-hint,.bw-top,.bw-left,.bw-tools,.bw-mid,.bw-low,.bw-use,.bw-over){visibility:hidden}
+#bw .bw-use {left:50%;right:auto;translate:-50% 50%;bottom:max(24%,calc(90px + env(safe-area-inset-bottom)));align-items:center;width:max-content;max-width:94%;pointer-events:none}
+#bw .bf510-use {box-sizing:border-box;pointer-events:auto;max-width:min(90vw,590px);min-height:clamp(56px,4.15vw,78px);min-width:clamp(174px,14vw,274px);padding:10px clamp(18px,1.5vw,32px);
+ border:2px solid #ffe0a5;border-radius:40px;box-shadow:0 4px 0 #48290770,0 8px 24px #07183254;
+ font:750 clamp(18px,1.22vw,26px)/1.14 Inter,system-ui,sans-serif;gap:14px;text-align:center}
+#bw .bf510-use small {font:750 clamp(14px,.9vw,19px)/1 Inter,system-ui,sans-serif;white-space:nowrap;border-radius:8px;padding:7px 10px}
+#bw .bf510-use:active {translate:0 2px;box-shadow:0 2px 0 #48290770}
+#bw .bf510-use:focus-visible {outline:3px solid #fff;outline-offset:3px}
+#bw .bw-low {font-size:clamp(15px,1.05vw,21px);bottom:max(8%,calc(40px + env(safe-area-inset-bottom)))}
+@media (min-width:850px) {
+ #bw .bw-top {padding:16px 18px 0;gap:12px}
+ #bw .bw-room {padding:8px 16px}
+ #bw .bw-room b {font-size:clamp(18px,1.25vw,26px)}
+ #bw .bw-room span {font-size:clamp(14px,.94vw,20px)}
+ #bw .bw-tools {right:18px;top:clamp(93px,5.4vw,115px);gap:11px}
+ #bw :is(.bw-tools,.bw-top) .bw-b {min-width:clamp(54px,3.55vw,76px);min-height:clamp(54px,3.55vw,76px);font-size:clamp(17px,1.02vw,23px);border-radius:16px}
+ #bw :is(.bw-tools,.bw-top) .bw-b svg {width:clamp(24px,1.52vw,32px);height:auto}
+ #bw .bw-hint {font-size:clamp(15px,1vw,20px)}
+}
+@media(max-width:849px),(pointer:coarse) {
+ #bw .bw-use {bottom:max(29%,calc(184px + env(safe-area-inset-bottom)))}
+ #bw .bw-low {bottom:auto;top:calc(80px + env(safe-area-inset-top));max-width:calc(100% - 160px);padding:8px 12px}
+ #bw .bf510-use {min-width:min(182px,85vw)}
+}
 /* 5.11 Midway. The arcade and the base world share one input owner. */
 #bw .bw511-arcade {position:absolute; inset:0; padding:0; margin:0; background:#092738; z-index:12; overflow:hidden}
 .bw511-stage,.bw511-load {position:absolute; inset:0; width:100%; height:100%; overflow:hidden}
@@ -4553,6 +4684,64 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 #bw:has(.bw512-tour)>:is(.bw-hint,.bw-top,.bw-left,.bw-tools,.bw-mid,.bw-low,.bw-use){visibility:hidden}
 #bw .bw512-tour .bw511-stage{pointer-events:auto}
 
+/* 5.13 bait guide and quests */
+.bf510-body .bf513-lead {margin:0 2px 2px; padding:10px 12px; border-radius:12px; background:#123258; border:1px solid #3a679a; color:#dcebff; font-size:13.5px; line-height:1.45}
+.bf513-lead b {color:#ffe08d}
+.bf513-ways {display:grid; gap:6px; padding:11px 12px; border:1px solid #2f5279; border-radius:15px; background:#0d2645}
+.bf513-ways b {color:#ffe08d; font-size:14px}
+.bf513-ways small {font-size:12.5px; line-height:1.4; color:#c3dcf5}
+.bf513-ways .t2-btn {justify-self:start}
+.bf513-active {border-color:#ffc968; background:linear-gradient(128deg,#1c4474,#15365c)}
+.bf513-locked .bf510-info {opacity:.72}
+.bf513-bar {display:block; width:100%; height:9px; margin-top:7px; appearance:none; border:0; border-radius:6px; overflow:hidden; background:#071c36}
+.bf513-bar::-webkit-progress-bar {background:#071c36}
+.bf513-bar::-webkit-progress-value {background:#ffc34f; border-radius:6px}
+.bf513-bar::-moz-progress-bar {background:#ffc34f}
+
+#bw .bf510-catch {pointer-events:auto}
+#bw .bf513-progress {margin-top:10px;color:#88efdf;font-weight:750;font-size:clamp(16px,1vw,19px)}
+
+/* One thumb-sized proximity button anchored to the screen, separate from the move stick. */
+@media (pointer:coarse), (max-width:849px) {
+ #bw .bw-use{left:50%;right:auto;translate:-50% 0;bottom:max(29%,calc(206px + env(safe-area-inset-bottom)))}
+ #bw .bf510-use[data-station]:not([data-station=""]) {
+   min-height:66px;width:clamp(280px,78vw,346px);max-width:92vw;
+   padding:7px 17px 7px 8px;gap:9px;white-space:normal;line-height:1.08;
+   font-size:clamp(17px,5.12vw,22px);font-weight:800;text-shadow:0 1px #fff7c779;
+   color:#092540;border:2px solid #fff3bf;border-radius:42px;
+   background:linear-gradient(178deg,#fff3b4,#ffcb54 67%,#ffb542);
+   box-shadow:0 0 0 3px #08233cec,0 5px 0 2px #482809ab,0 9px 24px #03172961;
+ }
+ #bw .bf510-use[data-station]:not([data-station=""]) span{flex:1;min-width:0;text-wrap:balance}
+ #bw .bf510-use[data-station]:not([data-station=""])::before{
+   content:"";box-sizing:border-box;flex:none;width:47px;height:47px;border-radius:50%;
+   background:#0c314c var(--stamp) center/36px 36px no-repeat;
+   box-shadow:inset 0 2px 4px #0215297d,0 1px 0 1px #fff3af;
+ }
+ #bw .bf510-use[data-station]:not([data-station=""])::after{
+   content:"";width:8px;height:8px;flex:none;border-right:3px solid currentColor;
+   border-top:3px solid currentColor;transform:rotate(45deg);border-radius:1px
+ }
+ #bw .bf510-use[data-station]:not([data-station=""]) small{display:none}
+ #bw .bf510-use.bf510-bite{min-width:min(246px,85vw);min-height:68px;font-size:23px}
+ #bw .bf510-use[data-station="rings"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M17%204h6v10l4%207v13H13V21l4-7Z%22%20fill=%22%2324bab3%22/%3E%3Cpath%20d=%22M18%207h4%22%20stroke=%22%23ffe3aa%22%20stroke-width=%223%22/%3E%3Cpath%20d=%22M13%2020c-13%200-13%2010%207%2010s20-10%207-10%22%20stroke=%22%23511c0f%22%20fill=%22none%22%20stroke-width=%226%22/%3E%3Cpath%20d=%22M13%2020c-13%200-13%2010%207%2010s20-10%207-10%22%20stroke=%22%23ffcd57%22%20fill=%22none%22%20stroke-width=%224%22/%3E%3Cpath%20d=%22M5%2023c-1%203%205%205%209%205.5%22%20stroke=%22white%22%20fill=%22none%22/%3E%3C/svg%3E")}
+ #bw .bf510-use[data-station="cans"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cg%20fill=%22%23ff7558%22%20stroke=%22%23ffd99e%22%3E%3Crect%20x=%2214%22%20y=%224%22%20width=%2212%22%20height=%2214%22%20rx=%222%22/%3E%3Crect%20x=%226%22%20y=%2221%22%20width=%2212%22%20height=%2214%22%20rx=%222%22/%3E%3Crect%20x=%2222%22%20y=%2221%22%20width=%2212%22%20height=%2214%22%20rx=%222%22/%3E%3C/g%3E%3Cpath%20d=%22M14%2011h12M6%2028h12M22%2028h12%22%20stroke=%22%23fff4ce%22%20stroke-width=%224%22/%3E%3C/svg%3E")}
+ #bw .bf510-use[data-station="hoops"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cg%20stroke=%22%23502219%22%20stroke-width=%221.9%22%20fill=%22none%22%20transform=%22rotate%28-29%2020%2020%29%22%3E%3Ccircle%20cx=%2220%22%20cy=%2220%22%20r=%2217%22%20fill=%22%23fc873e%22/%3E%3Cpath%20d=%22M3%2020h34M20%203v34M9%207q15%2013%200%2026M31%207Q16%2020%2031%2033%22/%3E%3C/g%3E%3Cpath%20d=%22M7%2016q1-6%208-9%22%20stroke=%22%23ffda98%22%20fill=%22none%22%20stroke-width=%222%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E")}
+ #bw .bf510-use[data-station="sand"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M6%2034l2-18H6v-5h4v3h3v-3h4v5h-1v5h8v-5h-1v-5h4v3h3v-3h4v5h-2l2%2018Z%22%20fill=%22%23ffd591%22/%3E%3Cpath%20d=%22M20%2019V3%22%20stroke=%22%23fff4dd%22%20stroke-width=%222%22/%3E%3Cpath%20d=%22M21%203l10%203-10%204%22%20fill=%22%23ff735a%22/%3E%3Cpath%20d=%22M16%2034v-6a4%204%200%200%201%208%200v6%22%20fill=%22%236b3a26%22/%3E%3C/svg%3E")}
+ #bw .bf510-use[data-station="prizes"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Crect%20x=%227%22%20y=%2216%22%20width=%2226%22%20height=%2219%22%20rx=%222%22%20fill=%22%23ef6753%22/%3E%3Cpath%20d=%22M20%2015C0-2%204%2024%2020%2015C40-2%2036%2024%2020%2015Z%22%20fill=%22none%22%20stroke=%22%23ffda66%22%20stroke-width=%223%22/%3E%3Crect%20x=%224%22%20y=%2214%22%20width=%2232%22%20height=%226%22%20rx=%221%22%20fill=%22%23ff9079%22/%3E%3Cpath%20d=%22M20%2014v21%22%20stroke=%22%23ffe47e%22%20stroke-width=%226%22/%3E%3C/svg%3E")}
+ #bw .bf510-use[data-station="welcome"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M6%2013l14-6%2014%206v16l-14%205-14-5Z%22%20fill=%22%2342b8c8%22/%3E%3Cpath%20d=%22M16%2013l12%207-12%207Z%22%20fill=%22%23fff3c4%22/%3E%3C/svg%3E")}
+ #bw .bf510-use[data-station="bait"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M9%206h22v24H20l-8%206v-6H9a5%205%200%200%201-5-5V11a5%205%200%200%201%205-5%22%20fill=%22%236ed6d6%22/%3E%3Cpath%20d=%22M35%2012v12a6%206%200%200%201-6%206H20l-8%206v-6%22%20fill=%22none%22%20stroke=%22%236ed6d6%22%20stroke-width=%222%22/%3E%3Cpath%20d=%22M11%2018h18%22%20stroke=%22%230d3650%22%20stroke-width=%224%22%20stroke-linecap=%22round%22%20stroke-dasharray=%22.1%208.9%22/%3E%3C/svg%3E")}
+ #bw .bf510-use[data-station="fish"]{--stamp:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M4%2020Q13%203%2029%2017L37%2011v18l-8-6Q13%2037%204%2020%22%20fill=%22%2374e9e1%22/%3E%3Cpath%20d=%22M8%2024q8%202%2021-1Q17%2035%208%2024%22%20fill=%22%23ffe193%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2219%22%20r=%222%22%20fill=%22%23072139%22/%3E%3C/svg%3E")}
+}
+@media (prefers-reduced-motion:no-preference) and (pointer:coarse){
+ #bw .bf510-use[data-station]:not([data-station=""]){animation:bw-arrive .24s ease-out both}
+ @keyframes bw-arrive{from{transform:translateY(7px) scale(.96)}to{transform:none}}
+}
+/* On a narrow screen the catch card and the reel get the room of the side buttons */
+@media(max-width:849px){#bw:has(:is(.bw-reeling,.bf510-catch:not([hidden]))) .bw-tools{visibility:hidden}}
+/* The wider desktop badge at the top left keeps clear of the chat window */
+@media(min-width:850px) and (pointer:fine){#bw .bw-left{left:18px;top:clamp(93px,5.4vw,115px)}}
+
 /* Boardwalk social controls share the shell's HUD and modal stacking. */
 .bws-radial.bw-pan { align-items:center; justify-content:center }
 .bws-radial .bw-card { max-width:390px; border-radius:24px; background:linear-gradient(170deg,#163c60fa,#061833fa) }
@@ -4586,6 +4775,45 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 .bws-compose input::placeholder { color:#94b0c6 }
 .bws-compose .bw-b { color:#112744; background:#ffda7c; border:none }
 .bws-unread { position:absolute; right:-5px; top:-5px; border-radius:14px; line-height:21px; min-width:21px; padding:0 4px; font-size:12px; background:#ffda7c; color:#062144; box-shadow:0 1px 4px #031830 }
+
+/* Mobile lobby. Leave the two lower corners free for movement and jumping. */
+@media (pointer:coarse) {
+ #bw .bw-left {
+  --bws-gap:calc(156px + env(safe-area-inset-bottom));
+  top:auto;left:50%;translate:-50% 0;
+  bottom:max(var(--bws-gap),calc(8px + var(--bws-keyboard,0px)));
+  width:min(436px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+ }
+ #bw .bw-left:has(.bws-chat input:focus) {--bws-gap:calc(8px + env(safe-area-inset-bottom))}
+ #bw .bw-left:has(.bws-chat:not([hidden])) ~ .bw-use {visibility:hidden}
+ #bw .bws-chat {
+  height:clamp(166px,25dvh,238px);
+  max-height:max(58px,calc(var(--bws-height,100dvh) - 76px - env(safe-area-inset-top)));
+  background:rgb(3 19 38 / 68%);border-color:#c8eaff59;box-shadow:0 4px 18px #02132730;
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)
+ }
+ #bw .bws-head {background:#173d5a42;border-color:#c5ecff33}
+ #bw .bws-head .bw-b {color:#d0f2ff}
+ #bw .bws-log .bws-line {font-size:15px;padding:4px;line-height:1.3}
+ #bw .bws-chat :is(.bws-head,.bws-log,.bws-note) {text-shadow:0 1px 3px #031321}
+ #bw .bws-compose input {background:#06142ab0;border-color:#a5cbe078}
+ #bw .bws-compose input::placeholder {color:#c3d5e6}
+ #bw .bws-compose button:disabled {opacity:.7}
+ #bw .bws-short:has(.bws-chat input:focus) ~ .bw-tools {visibility:hidden}
+ /* Keep the composer and its close button in view above a tall landscape keyboard. */
+ #bw .bws-compact .bws-chat:has(input:focus) {position:relative}
+ #bw .bws-compact .bws-chat:has(input:focus) .bws-head {position:absolute;bottom:4px;left:1px;border:0;padding:0;background:none}
+ #bw .bws-compact .bws-chat:has(input:focus) .bws-head :not(:last-child) {display:none}
+ #bw .bws-compact .bws-chat:has(input:focus) .bws-compose {padding-left:46px}
+ #bw .bws-compact .bws-note:not(:empty) {min-height:0;overflow:auto;padding:0 6px}
+}
+@media (pointer:coarse) and (max-width:580px) and (max-height:665px) {
+ #bw .bw-left:has(.bws-chat:not([hidden])) ~ .bw-tools {flex-direction:row}
+}
+@media (pointer:coarse) and (max-height:399px) and (min-width:500px) {
+ /* In landscape the space between the thumb controls is taller than the space above them. */
+ #bw .bw-left {--bws-gap:calc(14px + env(safe-area-inset-bottom));width:min(406px,calc(86% - 240px))}
+}
 
 /* 5.10.0: Owner Panel, the Boardwalk */
 #ownbody > .t2-panel + .t2-panel { margin-top: 14px; }
@@ -4803,9 +5031,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252324'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252324'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252324'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260008'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260008'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260008'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -4820,9 +5048,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612252324'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612252324'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612252324" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612252324'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260008'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260008'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260008'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -12218,7 +12446,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612252324";
+const HERO_PIC_V = "202612260008";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -16453,7 +16681,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612252324";
+const TYD_BUILD = "202612260008";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -30123,20 +30351,120 @@ const BWK = (function () {
   const SL = [["Sound", [["master", "Master"], ["music", "Music"], ["ocean", "Ocean"], ["effects", "Sound effects"]], [["muted", "Mute all"]]], ["Camera", [["mouse", "Mouse speed"], ["stick", "Controller speed"], ["touch", "Touch speed"], ["deadzone", "Stick dead zone", 40]], [["invertY", "Invert up and down"]]], ["Picture", [], [["light", "Light graphics", "Smoother on older phones. Works best after you leave and come back in."], ["showFps", "Show frames per second"]]]];
   // how to move, for the device in your hands
   const mouse = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const HOW = () => mouse() ? [["Walk", "W A S D"], ["Play or interact", "E or controller X"], ["Jog", "Hold Shift"], ["Jump", "Space"], ["Look around", "Drag the mouse or use the arrow keys"], ["Zoom", "Scroll"], ["Settings", "Esc"]] : [["Walk", "Left side of the screen"], ["Look around", "Drag on the right side"], ["Jump", "Button at the bottom right"]];
+  // Same preference keys and live subscriptions as the world. Keep dynamically
+  // registered options (e.g. chat bubbles) together with the display settings.
+  const HOW = () => mouse() ? [
+    ["Walk / jog", "W A S D · hold Shift to jog"], ["Jump", "Space"],
+    ["Interact", "E or controller X"], ["Look around", "Drag or use arrow keys"],
+    ["Zoom", "Scroll wheel"], ["Bag / chat", "Tab / Enter"], ["Settings", "Esc"]
+  ] : [
+    ["Walk", "Drag the left stick"], ["Auto-run", "Hold forward for 2 seconds. Tap the stick to stop."],
+    ["Look around", "Drag on the right"], ["Jump", "Tap Jump"], ["Interact", "Tap the button at a station"]
+  ];
+  const settingMarks = [
+    "M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12",
+    "M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+    "M3 4h18v13H3zM12 17v4M8 21h8M6 13l4-4 3 3 2-2 3 3",
+    "M7 6h10q3 0 4 5l1 6q-.5 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5M6 10.5h4M8 8.5v4M15 11.5h.2M17.5 9h.2"
+  ];
   function menu(v) {
-    if (S !== v || v.menu || !v.world) return; if (v.win) return v.win.close(); v.menu = true; hold(v, "menu", true); const d = v.panel = document.createElement("div"); d.className = "bw-pan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Settings");
-    d.innerHTML = '<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="go">Resume</button></header><div class="bw-scroll">' + SL.map(([h, L, c]) => "<section><h3>" + h + "</h3>" + L.map(([k, t, m]) => '<label class="bw-r"><span>' + t + '</span><input type="range" min="0" max="' + (m || 100) + '" step="1" data-k="' + k + '" aria-label="' + t + '"><output></output></label>').join("") + c.map(x => '<label class="bw-r bw-c"><span>' + x[1] + (x[2] ? "<small>" + x[2] + "</small>" : "") + '</span><input type="checkbox" data-k="' + x[0] + '" aria-label="' + x[1] + '"></label>').join("") + "</section>").join("") + "<section><h3>Controls</h3><dl class=\"bw-how\">" + HOW().map(([a, b]) => "<dt>" + a + "</dt><dd>" + b + "</dd>").join("") + "</dl></section>" + '<button type="button" class="t2-btn" data-p="def">Reset to defaults</button></div><footer><button type="button" class="t2-btn gold" data-p="go">Resume</button><button type="button" class="t2-btn" data-p="out">Leave the Boardwalk</button></footer></div>';
-    const show = () => d.querySelectorAll("[data-k]").forEach(i => { const x = v.set[i.dataset.k]; if (i.type === "checkbox") i.checked = x; else { i.value = x; i.parentNode.querySelector("output").textContent = x + (i.max === "40" ? "%" : i.closest("section").querySelector("h3").textContent === "Sound" ? "%" : ""); } }); show();
-    const put = () => { save(v.set); try { v.world.configure(Object.assign({}, v.set)); } catch (e) {} show(); fire("set", v.set); };
-    d.addEventListener("input", e => { const i = e.target, k = i.dataset.k; if (!k) return; v.set[k] = i.type === "checkbox" ? i.checked : +i.value; put(); });
-    d.addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (e.target === d) return shut(v); if (!b) return; if (b.dataset.p === "go") shut(v); else if (b.dataset.p === "out") leave(v); else { v.set = clean(); put(); } });
-    v.el.appendChild(d); const F = () => [...d.querySelectorAll("button, input")]; d.querySelector("footer .gold").focus({ preventScroll: true });
-    d.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return shut(v); } if (e.key === "Tab") { const f = F(), i = f.indexOf(document.activeElement), n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1); e.preventDefault(); f[n].focus(); } e.stopPropagation(); });
-    // controller: up and down choose, left and right change, A presses, B or Menu goes back
-    let held = null, t0 = 0, armed = false; const step = () => { if (!v.menu || v.panel !== d) return; requestAnimationFrame(step); let g = null; try { g = [...navigator.getGamepads()].find(x => x && x.connected); } catch (e) {} if (!g) return; const B = i => !!(g.buttons[i] && g.buttons[i].pressed), y = g.axes[1] || 0, x = g.axes[0] || 0;
-      const k = B(12) || y < -.6 ? "up" : B(13) || y > .6 ? "down" : B(14) || x < -.6 ? "left" : B(15) || x > .6 ? "right" : B(0) ? "a" : B(1) || B(9) ? "b" : null, n = performance.now(); if (!armed) { armed = !k; return; } if (k === held && (k === null || k === "a" || k === "b" || n < t0)) return; t0 = n + (k === held ? (k === "left" || k === "right" ? 45 : 130) : 340); held = k; if (!k) return;
-      const f = F(), i = Math.max(0, f.indexOf(document.activeElement)), c = f[i]; if (k === "b") return shut(v); if (k === "a") return c.click(); if (k === "up" || k === "down") { const o = f[(i + (k === "up" ? -1 : 1) + f.length) % f.length]; o.focus(); o.scrollIntoView({ block: "nearest" }); return; } if (c.type === "range") { c.value = +c.value + (k === "left" ? -2 : 2); c.dispatchEvent(new Event("input", { bubbles: true })); } }; requestAnimationFrame(step);
+    if (S!==v || v.menu || !v.world) return;
+    if (v.win) return v.win.close();
+    v.menu=true; hold(v,"menu",true);
+    const d=v.panel=document.createElement("div");
+    d.className="bw-pan bw-settings";
+    d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","Settings");
+    const icon=path=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+    const fields=([group,ranges,toggles])=>
+      ranges.map(([key,text,max])=>'<label class="bw-r"><span>'+text+'</span><input type="range" min="0" max="'+(max||100)+'" step="1" data-k="'+key+'" data-unit="'+(group==="Sound"||max===40?"%":"")+'" aria-label="'+text+'"><output></output></label>').join("")+
+      toggles.map(([key,text,sub])=>'<label class="bw-r bw-c"><span>'+text+(sub?'<small>'+sub+'</small>':'')+'</span><input type="checkbox" data-k="'+key+'" aria-label="'+text+'"></label>').join("");
+    const titles=["Sound","Camera","Display","Controls"];
+    const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
+      '<dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl>'];
+    d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
+      '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i])+t+'</button>').join("")+'</div>'+
+      '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
+      '<footer><button type="button" class="t2-btn gold" data-p="go">Resume</button><button type="button" class="t2-btn" data-p="out" aria-label="Leave the Boardwalk">Leave<span> the Boardwalk</span></button></footer></div>';
+    const tabs=[...d.querySelectorAll('[role="tab"]')],panels=d.querySelectorAll('[role="tabpanel"]');
+    const scroll=d.querySelector(".bw-scroll"),reset=d.querySelector('[data-p="def"]'),resume=d.querySelector('[data-p="go"]');
+    const disarm=()=>{delete reset.dataset.confirm;reset.lastChild.textContent="Reset all"};
+    reset.addEventListener("blur",disarm);
+    function select(index,focus=true) {
+      const active=(index+tabs.length)%tabs.length;
+      tabs.forEach((button,i)=>{
+        button.setAttribute("aria-selected",String(i===active));button.tabIndex=i===active?0:-1;
+        panels[i].hidden=i!==active
+      });
+      scroll.scrollTop=0;disarm();
+      if(focus)tabs[active].focus({preventScroll:true})
+    }
+    tabs.forEach((button,i)=>button.onclick=()=>select(i));
+    const show=()=>d.querySelectorAll("[data-k]").forEach(i=>{
+      const value=v.set[i.dataset.k];
+      if(i.type==="checkbox")i.checked=value;
+      else{
+        i.value=value;
+        i.style.setProperty("--level",100*value/Number(i.max)+"%");
+        i.parentNode.querySelector("output").textContent=value+i.dataset.unit
+      }
+    });
+    const put=()=>{save(v.set);try{v.world.configure({...v.set})}catch{}show();fire("set",v.set)};
+    d.addEventListener("input",e=>{
+      const i=e.target,k=i.dataset.k;if(!k)return;
+      v.set[k]=i.type==="checkbox"?i.checked:+i.value;disarm();put()
+    });
+    d.addEventListener("click",e=>{
+      if(e.target===d)return shut(v);
+      const b=e.target.closest("[data-p]");if(!b)return;
+      if(b.dataset.p==="go")return shut(v);
+      if(b.dataset.p==="out")return leave(v);
+      if(!reset.dataset.confirm){
+        reset.focus({preventScroll:true});reset.dataset.confirm="1";reset.lastChild.textContent="Reset all?";return
+      }
+      v.set=clean();put();disarm();resume.focus({preventScroll:true})
+    });
+    select(0,false);show();v.el.appendChild(d);resume.focus({preventScroll:true});
+    // The selected tab is the only tab stop in the strip. Hidden controls
+    // never receive gamepad focus or edits.
+    const F=()=>[...d.querySelectorAll("button,input")].filter(n=>n.tabIndex>=0&&!n.disabled&&!n.closest("[hidden]"));
+    function cycle(direction) {
+      const nodes=F(),i=nodes.indexOf(document.activeElement);
+      const to=nodes[(Math.max(0,i)+direction+nodes.length)%nodes.length];
+      to.focus({preventScroll:true});to.scrollIntoView({block:"nearest"})
+    }
+    d.addEventListener("keydown",e=>{
+      e.stopPropagation();
+      if(e.key==="Escape"){e.preventDefault();return shut(v)}
+      if(e.key==="Tab"){e.preventDefault();return cycle(e.shiftKey?-1:1)}
+      const i=tabs.indexOf(e.target);
+      if(i>=0){
+        const to={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:tabs.length-1}[e.key];
+        if(to!==undefined){e.preventDefault();select(to)}
+      }
+    });
+    let held=null,t0=0,armed=false;
+    function step(){
+      if(!v.menu||v.panel!==d)return;
+      requestAnimationFrame(step);
+      let g=null;try{g=[...navigator.getGamepads()].find(x=>x&&x.connected)}catch{}
+      if(!g){armed=false;held=null;return}
+      const B=i=>!!g.buttons[i]?.pressed,y=g.axes[1]||0,x=g.axes[0]||0;
+      const k=B(12)||y<-.6?"up":B(13)||y>.6?"down":B(14)||x<-.6?"left":B(15)||x>.6?"right":B(0)?"a":B(1)||B(9)?"b":B(4)?"prev":B(5)?"next":null;
+      if(!armed){armed=!k;return}
+      const now=performance.now(),c=F().find(n=>n===document.activeElement)||resume;
+      if(k===held&&(!k||["a","b","prev","next"].includes(k)||now<t0))return;
+      t0=now+(k!==held?340:c.type==="range"&&["left","right"].includes(k)?45:155);
+      held=k;if(!k)return;
+      if(k==="b")return shut(v);
+      if(k==="a")return c.click();
+      if(k==="prev"||k==="next")return select(tabs.findIndex(t=>t.tabIndex===0)+(k==="prev"?-1:1));
+      const dir=k==="left"||k==="up"?-1:1;
+      if(k==="up"||k==="down")return cycle(dir);
+      if(tabs.includes(c))return select(tabs.indexOf(c)+dir);
+      if(c.type==="range"){c.value=+c.value+dir*2;c.dispatchEvent(new Event("input",{bubbles:true}))}
+      else if(c.closest("footer"))d.querySelector(c===resume?'[data-p="out"]':'[data-p="go"]').focus({preventScroll:true})
+    }
+    requestAnimationFrame(step)
   }
   function shut(v) { if (!v.menu) return; v.menu = false; const d = v.panel; v.panel = null; if (d) d.remove(); hold(v, "menu", false); const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); }
 
@@ -30485,9 +30813,36 @@ const BWK = (function () {
       if (!src) return el("span","bf510-token",key === "angler-hat" ? "⚓" : "✦");
       img.src = src; img.alt = ""; return img;
     }
-    const errorText = e => ({kit:e.message || "Get a free rod and bait at Bait & Tackle.",bait:"Out of bait. Visit Bait & Tackle.",full:"Cooler full. Sell your fish at Bait & Tackle.",off:"Fishing is closed right now."})[e.why] || e.message || "Could not reach the pier. Try again.";
+    const errorText = e => ({kit:e.message || "Get your free rod and 30 bait at Bait & Tackle first.",bait:needs(tackle)||"No bait left. Buy bait with tickets at Bait & Tackle.",full:"Your cooler is full. Sell fish for tickets at Bait & Tackle.",off:"Fishing is closed right now."})[e.why] || e.message || "Could not reach the pier. Try again.";
+    // 5.13 bait guide and quests. One sentence that says what is missing before a cast and how to get it; null = ready.
+    let tackle=null;
+    const baitOf=s=>Number(s.items?.find(i=>i.key==="bait-basic")?.qty||0);
+    const packOf=s=>s.shop?.find(i=>i.key==="bait-basic")||{pack:25,tickets:20};
+    function needs(s){
+      if(!s)return null;
+      const p=packOf(s),price=money(p.pack)+" bait cost "+money(p.tickets)+" tickets",short=p.tickets-s.tickets;
+      if(s.on?.fishing===false)return "Fishing is closed right now.";
+      if(!s.kit)return "Get your free rod and 30 bait at Bait & Tackle first.";
+      if(s.fish?.length>=s.cooler_max)return "Your cooler is full. Sell fish for tickets at Bait & Tackle.";
+      if(baitOf(s)>0)return null;
+      if(s.daily?.ready)return "No bait left. Your "+s.daily.qty+" free bait for today are waiting at Bait & Tackle.";
+      if(short<=0)return "No bait left. "+price+" at Bait & Tackle. You have "+money(s.tickets)+".";
+      return "No bait left. "+price+", you need "+money(short)+" more. "+(s.fish?.length?"Sell your fish at Bait & Tackle.":s.on?.games===false||s.games?.left===0?"Free bait comes back at midnight Eastern.":"Earn tickets at the carnival games.");
+    }
+    function castLabel(){
+      if(!tackle)return "Cast";
+      if(!tackle.kit)return "Get a free rod first";
+      if(tackle.fish?.length>=tackle.cooler_max)return "Cooler full";
+      const n=baitOf(tackle);return n?"Cast · "+money(n)+" bait":"No bait";
+    }
+    async function lookTackle(){
+      const t=visit;
+      try{const s=await bag().state();if(t===visit)tackle=s;return s}catch(e){return null}
+    }
+    // What the active quest says, for the catch card: "Quest 1 · 3/5"
+    const questLine=o=>{const q=o?.list?.find(x=>x.state==="active");return q?"Quest "+q.slot+" · "+q.have+"/"+q.need:""};
     let line = null, hud, card, poll, fade, visit = 0, enabled = true, store;
-    const label = {equip:"Get ready",cast:"Casting…",wait:"Wait for a bite",bite:"Reel in!",reel:"Reeling…",catch:"Caught!",miss:"Missed",unequip:"Packing up"};
+    const label = {equip:"Get ready",cast:"Casting…",wait:"Wait for the dip",bite:"Hook now!",reel:"Reeling…",catch:"Caught!",miss:"Missed",unequip:"Packing up"};
     // Carnival games share the same E / X / touch action as the fisherman.
     // Keep movement paused and the avatar connected through every replay.
     let booth=null;
@@ -30499,7 +30854,7 @@ const BWK = (function () {
       let tidy;
       const win=A.win({title:"Boardwalk tour",full:true,cls:"bw512-tour",node:host,onClose(){
         booth=null;tidy?.();
-        const hint=document.querySelector("#bw .bw-hint");if(hint)hint.hidden=false;
+        const hint=matchMedia("(hover: hover) and (pointer: fine)").matches&&document.querySelector("#bw .bw-hint");if(hint)hint.hidden=false;
         if(hint)setTimeout(()=>hint.hidden=true,4200);
         refresh()
       }});
@@ -30576,10 +30931,10 @@ const BWK = (function () {
       if(k.id==="prizes"){openPrizes();return}
       const world=A.world(),owner=A.me(),host=el("div","bw511-stage");
       const pending=el("div","bw511-load","Opening "+k.name+"…");
-      let cleanup,active=true,round=null;
-      const win=A.win({title:k.name,cls:"bw511-arcade",full:true,node:host,onClose(){
+      let cleanup,court,active=true,round=null;
+      const win=A.win({title:k.name,cls:"bw513-live",full:true,node:host,onClose(){
         active=false;booth=null;
-        try{cleanup?.()}finally{world.setArcade?.(false)}
+        try{cleanup?.()}finally{court?.dispose();refresh()}
       }});
       if(!win)return;
       booth=win;
@@ -30621,8 +30976,9 @@ const BWK = (function () {
       try{
         const game=await A.W().loadGame();if(!valid())return;
         pending.remove();
-        cleanup=game.playGame({id:k.id,container:host,light:A.get("light"),cue:key=>world.fairCue?.(key),close:win.close,onStart,onFinish});
-        if(valid())world.setArcade?.(true);else cleanup?.()
+        court=world.court(k.id);
+        cleanup=game.playGame({id:k.id,container:host,court,light:A.get("light"),cue:key=>world.fairCue?.(key),close:win.close,onStart,onFinish});
+        if(!valid())cleanup?.()
       }catch(e){
         if(valid()){win.close();A.say("Couldn’t open the game. Try again.",3500)}
       }
@@ -30722,9 +31078,12 @@ const BWK = (function () {
       const w = A.world(), near = w?.nearby();
       const kiosk = !line && atBooth();
       const txt = kiosk ? (kiosk.id==="welcome"?"Watch tour":kiosk.id==="sand"?"Build & vote":kiosk.id==="prizes" ? "Prizes" : "Play "+kiosk.name)
-        : line ? label[line.k] : near?.shop ? "Talk" : near?.occupied ? "Spot in use" : near?.spot >= 0 ? "Cast" : "";
+        : line ? label[line.k] : near?.shop ? "Talk" : near?.occupied ? "Spot in use" : near?.spot >= 0 ? castLabel() : "";
+      const station=kiosk?.id||(!line&&near?.shop?"bait":!line&&near?.spot>=0&&!near.occupied?"fish":"");
+      if (hud.dataset.station!==station) hud.dataset.station=station;
       hud.classList.toggle("bw511-play",!!kiosk);
-      hud.hidden = (!kiosk && !enabled && !line) || !txt || !A.free();
+      if (!card.hidden && !line && !(near?.spot>=0)) card.hidden=true;
+      hud.hidden = !!line?.fight || !card.hidden || (!kiosk && !enabled && !line) || !txt || !A.free();
       if (hud.hidden) return;
       if (hud.firstChild.textContent !== txt) hud.firstChild.textContent = txt;
       hud.classList.toggle("bf510-bite",line?.k==="bite");
@@ -30737,7 +31096,7 @@ const BWK = (function () {
     }
     function later(c, delay, fn) {
       const id = setTimeout(() => { if (line === c) fn(); }, Math.max(0,delay));
-      c.timers.push(id);
+      c.timers.push(id); return id;
     }
     function discard(cast) {
       if (cast != null) bag().rpc("fish_cancel",{p_cast:cast}).catch(()=>{});
@@ -30745,26 +31104,55 @@ const BWK = (function () {
     function stop() {
       const c = line; if (!c) return;
       line = null;
+      c.fight?.destroy();
       c.timers.forEach(clearTimeout);
       if (!c.settled) discard(c.cast);
       A.flag("fishing",false);
       if (A.world()) pose(null);
     }
-    function reveal(f) {
+    function reveal(f,orders) {
       clearTimeout(fade);
       const rare = String(f.rarity).toLowerCase()==="uncommon";
       const tag = f.first ? "New species" : f.best ? "Personal best" : "In your cooler";
       if(rare)A.world()?.catchAccent?.();
       card.classList.toggle("bf510-rare",rare);
       card.replaceChildren(el("strong","",rare ? "Uncommon" : "Common"),picture(f.k),
-        el("b","",f.name),el("div","",f.w+" lb  ·  "+f.l+" in  ·  "+money(f.v)+" tickets"),el("small","",tag));
-      card.hidden = false;
-      fade = setTimeout(()=>{card.hidden=true;},rare?2500:1950);
+        el("b","",f.name),el("div","",f.w+" lb  ·  "+f.l+" in  ·  "+money(f.v)+(Number(f.v)===1?" ticket":" tickets")),el("small","",tag));
+      const progress = questLine(orders);
+      if(progress)card.append(el("div","bf513-progress",progress));
+      card.append(button("Continue",()=>{card.hidden=true;refresh()},"bf513-next"));
+      card.hidden = false; refresh();
+      fade = setTimeout(()=>{card.hidden=true;refresh();},rare?6500:5500);
     }
     function failed(c,e) {
       if (line !== c) return;
       if (e.why==="off") enabled=false;
+      if (["kit","bait","full"].includes(e.why)) lookTackle().then(refresh);
       stop(); A.say(errorText(e),3500);
+    }
+    // The original reaction time is sent only after a successful fight.
+    // fish_reel allows 20s for delivery. 8.9s leaves time for network latency.
+    function fight(c,ms) {
+      if (line!==c || c.settled || c.fight) return;
+      if (ms<0 || ms>c.window) return reel(c,ms);
+      clearTimeout(c.biteTimer);
+      const fail=()=>{
+        if (line!==c || c.settled) return;
+        c.fight=null; c.settled=true; discard(c.cast);
+        pose("miss"); A.say("The fish slipped away. Time three pulls in gold.");
+        later(c,600,()=>pose("unequip")); later(c,1000,stop);
+      };
+      try {
+        c.fight=A.W().reelChallenge({host:A.hud("mid"),use,
+          onPull:n=>n?A.world()?.pullLine?.(n):A.world()?.fairCue?.("miss"),
+          finish:landed=>{
+            if (line!==c || c.settled) return;
+            c.fight=null;
+            if (landed) reel(c,ms); else fail();
+          }
+        });
+        refresh();
+      } catch(e){ failed(c,e); }
     }
     function reel(c,ms) {
       if (line!==c || c.settled) return;
@@ -30772,11 +31160,16 @@ const BWK = (function () {
       const miss = ms<0 || ms>c.window;
       pose(miss?"miss":"reel");
       const start = now();
+      const angler=visit;
       bag().rpc("fish_reel",{p_cast:c.cast,p_ms:ms}).then(result=>{
+        if (result.caught && result.fish && tackle && angler===visit) {
+          if (!result.fish.id || !tackle.fish?.some(f=>f.id===result.fish.id)) tackle.fish?.push(result.fish);
+          tackle.orders=result.orders||tackle.orders;
+        }
         if (line!==c) return;
         if (result.caught && result.fish) {
           later(c,1000-(now()-start),()=>{
-            pose("catch"); reveal(result.fish);
+            pose("catch"); reveal(result.fish,result.orders);
             later(c,850,()=>pose("unequip")); later(c,1250,stop);
           });
         } else {
@@ -30787,6 +31180,13 @@ const BWK = (function () {
       }).catch(e=>failed(c,e));
     }
     async function cast(spot) {
+      // Say what is missing before anything is cast. The answer of a moment ago may be old, so ask again before saying no.
+      if (needs(tackle)) {
+        if (cast.asking) return; cast.asking=true;
+        const t=visit,s=await lookTackle();cast.asking=false;
+        if (t!==visit || line || !A.free() || A.world()?.nearby()?.spot!==spot) return;
+        const missing=needs(s||tackle);if (missing) {A.say(missing,5000);refresh();return;}
+      }
       if (A.world()?.act(A.me(),"equip")===false) return;
       card.hidden = true; A.flag("fishing",true);
       const c = line = {k:"equip",timers:[],settled:false,pressed:false};
@@ -30797,13 +31197,14 @@ const BWK = (function () {
         const r = await bag().rpc("fish_cast",{p_spot:spot,p_req:request()});
         if (line!==c) { discard(r.cast); return; }
         c.cast=r.cast; c.window=Number(r.window_ms);
+        const b=tackle?.items?.find(i=>i.key==="bait-basic");if(b && Number.isFinite(r.bait))b.qty=r.bait;
         if (c.pressed) return reel(c,-1);
         const due=now()+Number(r.bite_ms);
         later(c,r.bite_ms,()=>{
           if (c.settled) return;
           if (document.hidden || now()>=due+c.window) return reel(c,99999);
           c.shown=now();pose("bite");
-          later(c,c.window,()=>reel(c,99999));
+          c.biteTimer=later(c,c.window,()=>reel(c,99999));
         });
       } catch(e) { failed(c,e); }
     }
@@ -30814,9 +31215,10 @@ const BWK = (function () {
       if(!enabled && !line)return false;
       const c=line;
       if (c) {
+        if (c.fight) return c.fight.press();
         if (c.settled || c.pressed) return;
         c.pressed=true;
-        if (c.cast!=null) reel(c,c.shown==null?-1:Math.round(now()-c.shown));
+        if (c.cast!=null) fight(c,c.shown==null?-1:Math.round(now()-c.shown));
         return;
       }
       const near=A.world()?.nearby();
@@ -30834,11 +31236,11 @@ const BWK = (function () {
       const tabs=el("div","bf510-tabs"),note=el("div","bf510-note"),body=el("div","bf510-body");
       note.setAttribute("role","status");
       root.append(summary,tabs,note,body);
-      const win=A.win({title:"Bait & Tackle",node:root,cls:"bf510-shop",onClose:()=>{store=null;}});
+      const win=A.win({title:"Bait & Tackle",node:root,cls:"bf510-shop",onClose:()=>{store=null;lookTackle().then(refresh);}});
       if (!win) return;
       store=win;
       const active=()=>store===win;
-      for(const name of ["Shop","Sell","Orders","How to"]) tabs.append(button(name,()=>{
+      for(const name of ["Shop","Sell","Quests","How to"]) tabs.append(button(name,()=>{
         if (busy || !state) return;
         tab=name;note.textContent="";draw();win.body.scrollTop=0;
       }));
@@ -30848,7 +31250,7 @@ const BWK = (function () {
           const next=await bag().state();
           if (!active()) return;
           if (next.on?.fishing===false) {enabled=false;win.close();A.say("Fishing is closed right now.");return;}
-          state=next; busy=false; picked.clear(); note.textContent=message; draw();
+          state=tackle=next; busy=false; picked.clear(); note.textContent=message; draw();
         } catch(e) {
           if (!active()) return;
           busy=false; state=null; note.textContent=message+" "+errorText(e);
@@ -30878,6 +31280,10 @@ const BWK = (function () {
         body.append(r); return r;
       }
       function shop() {
+        const pack=packOf(state),short=pack.tickets-state.tickets,left=state.games?.left;
+        const lead=el("p","bf513-lead");
+        lead.append(el("b","","Bait costs tickets."),document.createTextNode(" Each cast uses 1 bait. "+money(pack.pack)+" bait cost "+money(pack.tickets)+" tickets, and you have "+money(state.tickets)+"."));
+        body.append(lead);
         if (!state.kit) {
           row("rod","Starter set","Common rod + 30 bait",button("Get free",()=>trade("fish_kit",{},()=>"Rod and bait added. Walk to a fish mark to cast."),"t2-btn gold"));
         }
@@ -30885,7 +31291,7 @@ const BWK = (function () {
         if (state.kit && daily) {
           const b=button(daily.ready?"Collect":"Collected",()=>trade("bait_daily",{p_req:request()},()=>"Daily bait added."));
           b.disabled=!daily.ready;
-          row("bait","Daily bait",daily.qty+" free each day",b);
+          row("bait","Daily bait",daily.qty+" free every day, no tickets needed",b);
         }
         for (const item of state.shop || []) {
           if(prizes.includes(item.key)||item.key===titleKey)continue;
@@ -30903,10 +31309,10 @@ const BWK = (function () {
               count=n;
               const total=count*unit, cost=count*item.tickets;
               detail.textContent=money(total)+" bait · "+money(cost)+" tickets";
-              hint.textContent=current+" / "+max+" bait held · "+unit+" per pack";
+              hint.textContent="You keep "+money(state.tickets-cost)+" tickets · "+current+" / "+max+" bait held";
               buy.disabled=!state.kit || current+total>max || cost>state.tickets;
               if (current+total>max) hint.textContent="Not enough space · "+current+" / "+max+" bait held";
-              else if (cost>state.tickets) hint.textContent="You need "+money(cost-state.tickets)+" more tickets.";
+              else if (cost>state.tickets) hint.textContent="Costs "+money(cost)+" tickets. You have "+money(state.tickets)+", so you need "+money(cost-state.tickets)+" more.";
               else if (!state.kit) hint.textContent="Get your free starter set first.";
               [...choices.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(sizes[i]===count)));
             };
@@ -30924,8 +31330,16 @@ const BWK = (function () {
           const owned=!!item.have;
           const buy=button(owned?"Owned":"Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:1,p_req:request()},()=>item.name+" added to your bag."));
           buy.disabled=owned || state.tickets<item.tickets;
-          row(item.key,item.name,money(item.tickets)+" tickets"+(item.key==="angler-hat"?" · Cosmetic":""),buy);
+          row(item.key,item.name,money(item.tickets)+" tickets"+(item.key==="angler-hat"?" · Cosmetic":"")+(!owned&&state.tickets<item.tickets?" · "+money(item.tickets-state.tickets)+" more needed":""),buy);
         }
+        // Where tickets come from. Always here, and first in line when they are missing.
+        const ways=el("div","bf513-ways"),worth=state.fish.reduce((n,f)=>n+Number(f.v),0);
+        ways.append(el("b","",short>0?"Need tickets?":"How to earn tickets"));
+        const go=state.fish.length?button("Sell "+state.fish.length+" fish · "+money(worth)+" tickets",()=>{if(busy)return;tab="Sell";note.textContent="";draw();win.body.scrollTop=0;},"t2-btn"+(short>0?" gold":"")):null;
+        ways.append(el("small","",state.fish.length?"Your cooler is worth "+money(worth)+" tickets.":"Catch fish and sell them here."));if(go)ways.append(go);
+        ways.append(el("small","",state.on?.games===false?"The carnival games are closed right now.":left===0?"You earned all game tickets for today. They come back at midnight Eastern.":"Play the carnival games"+(Number.isFinite(left)?": up to "+money(left)+" tickets left today.":".")));
+        ways.append(el("small","","Tydraters can’t buy bait."));
+        if(short>0&&state.kit)body.insertBefore(ways,lead.nextSibling);else body.append(ways);
       }
       function sell() {
         if(!state.fish.length) {body.append(el("p","","Your cooler is empty. Look for a fish mark by the railing."));return;}
@@ -30967,14 +31381,21 @@ const BWK = (function () {
         }
         update();
       }
-      function orders() {
-        const o=state.orders;
-        const end=new Date(o.ends);
-        body.append(el("p","","Daily orders pay Tydraters."+(isNaN(+end)?"":" Resets "+end.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".")));
-        for(const order of [...o.list,{...o.bonus,slot:0}]) {
-          const b=button(order.claimed?"Paid":order.done?"Claim":"Pending",()=>trade("order_claim",{p_slot:order.slot,p_req:request()},r=>"Received "+money(r.paid)+" Tydraters."));
-          b.disabled=!order.done || order.claimed;
-          row(null,order.slot?order.text:"Complete all three", (order.slot?order.have+"/"+order.need+" · ":"Bonus · ")+money(order.pay)+" Tydraters",b);
+      function quests() {
+        const o=state.orders,end=new Date(o.ends),list=o.list;
+        // An older server has no state: then the first unfinished one is the active one
+        const first=list.find(q=>!q.done)?.slot,stateOf=q=>q.state||(q.claimed?"claimed":q.done?"done":q.slot===first?"active":"locked");
+        body.append(el("p","","One quest at a time. Finish it to unlock the next one. Quests pay Tydraters."+(isNaN(+end)?"":" New ones at "+end.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".")));
+        for(const q of [...list,{...o.bonus,slot:0}]) {
+          const st=q.slot?stateOf(q):q.claimed?"claimed":q.done?"done":"locked",pay=money(q.pay)+" Tydraters";
+          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_claim",{p_slot:q.slot,p_req:request()},r=>"Received "+money(r.paid)+" Tydraters."),"t2-btn"+(st==="done"?" gold":""));
+          b.disabled=st!=="done";
+          const r=row(null,q.slot?"Quest "+q.slot+" · "+q.text:"Bonus for all three quests",st==="active"?q.have+"/"+q.need+" · "+pay:st==="locked"?(q.slot?"Finish quest "+(q.slot-1)+" first · ":"Finish all three first · ")+pay:st==="done"?"Finished · "+pay:pay,b);
+          r.classList.add("bf513-quest","bf513-"+st);b.setAttribute("aria-label",(q.slot?"Quest "+q.slot:"Bonus")+" · "+b.textContent);
+          if(st==="active"){
+            const bar=el("progress","bf513-bar");bar.max=q.need;bar.value=q.have;bar.setAttribute("aria-label",q.have+" of "+q.need);
+            r.querySelector(".bf510-info").append(bar);
+          }
         }
       }
       function draw() {
@@ -30983,12 +31404,12 @@ const BWK = (function () {
         body.replaceChildren();
         if(tab==="Shop")shop();
         else if(tab==="Sell")sell();
-        else if(tab==="Orders")orders();
+        else if(tab==="Quests")quests();
         else {
           row("rod","1. Pick up your starter set","Take the free rod and bait. You can collect more bait every day.");
-          row("bait","2. Cast from a fish mark","Press E, controller X or tap Cast at the railing. Each cast uses one bait. Moving cancels your cast.");
-          row("croaker","3. Wait for the dip","When the bobber goes under, press again to reel. Holding the button won’t work.");
-          row(null,"4. Bring back your catch","Sell fish for tickets here. Claim Tydraters in Orders and track new species in your bag.");
+          row("bait","2. Cast from a fish mark","Press E, controller X or tap Cast at the railing. Each cast uses 1 bait. More bait costs tickets. Moving cancels your cast.");
+          row("croaker","3. Wait for the dip","Press E, controller X or tap Hook when the bobber dips. Then press again each time the moving line crosses gold. Land three pulls before time runs out. Three slips lose the fish.");
+          row(null,"4. Bring back your catch","Sell fish for tickets here. Claim Tydraters in Quests and track new species in your bag.");
         }
       }
       load();
@@ -31013,6 +31434,7 @@ const BWK = (function () {
       hud.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)use();}};
       card=el("div","bf510-catch");card.setAttribute("role","status");card.hidden=true;
       A.hud("use").append(hud); A.hud("mid").append(card);
+      tackle=null;lookTackle().then(refresh);
       refresh(); poll=setInterval(refresh,120);
       exhibits();
       if(!again&&A.world()?.tour){
@@ -31048,6 +31470,7 @@ const BWSocial = (function (A) {
  const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
  const mine=id=>String(id)===String(A.me());
  const people=()=>Array.from(A.people().values()).filter(p=>!mine(p.id));
+ const mobile=matchMedia("(pointer: coarse)");
  let s=null,wheel=null;
  function tool(label,d,run){
   const b=button("",run);b.title=label;b.setAttribute("aria-label",label);b.innerHTML=svg(d);
@@ -31154,11 +31577,41 @@ const BWSocial = (function (A) {
   const log=s.log;log.scrollTop=log.scrollHeight;
   log.querySelectorAll("[data-new]").forEach(b=>delete b.dataset.new);badge()
  }
+ // The onscreen keyboard often resizes only the visual viewport, especially in Safari.
+ function positionChat(){
+  if(!s||s.panel.hidden||!mobile.matches)return;
+  const v=window.visualViewport,h=v?.height||innerHeight,dock=s.panel.parentElement;
+  const bottom=Math.max(0,innerHeight-h-(v?.offsetTop||0));
+  dock.style.setProperty("--bws-keyboard",bottom+"px");
+  dock.style.setProperty("--bws-height",h+"px");
+  dock.classList.toggle("bws-short",h<460);
+  dock.classList.toggle("bws-compact",h<234);
+  const log=s.log;
+  if(log.scrollHeight-log.scrollTop-log.clientHeight<24)log.scrollTop=log.scrollHeight
+ }
  function toggle(open,focus){
   if(!s)return;
+  if(open&&mobile.matches&&(A.flag("fishing")||A.hud("mid")?.querySelector(".bf510-catch:not([hidden]),.bw-reeling"))){
+   A.say("Finish fishing to chat.");return
+  }
   s.panel.hidden=!open;s.chat.setAttribute("aria-expanded",String(open));
+  s.activity.disconnect();
   if(!open){s.input.blur();s.chat.blur();return}
-  bottom();if(focus&&!s.input.disabled)s.input.focus({preventScroll:true})
+  // A hardware key or controller can start a cast while the player is reading.
+  if(mobile.matches)s.activity.observe(A.hud("use"),{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+  positionChat();bottom();if(focus&&!s.input.disabled)s.input.focus({preventScroll:true})
+ }
+ // Socket send only means queued. A room echo confirms delivery, while nosay
+ // means the player should be able to edit the same draft and retry.
+ // Match the room's whitespace and Unicode cleanup. A delayed older echo
+ // must never clear a different message submitted after the retry timeout.
+ const messageKey=x=>x.replace(/[\s\u2800\u3164\u115F\u1160\uFFA0]+/g," ").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\uFFFD]/gu,"").normalize("NFC").replace(/(\p{M}{2})\p{M}+/gu,"$1").replace(/ +/g," ").trim();
+ function finishSend(error){
+  const pending=s.pending;if(!pending)return;
+  clearTimeout(pending.timer);s.pending=null;s.send.disabled=s.input.disabled;
+  s.note.textContent=error||"";
+  if(error||s.input.value!==pending.value)return;
+  s.input.value="";s.send.blur();toggle(false)
  }
  function line(m,live){
   if(!s||s.off||!m||typeof m.x!=="string")return;
@@ -31175,10 +31628,11 @@ const BWSocial = (function (A) {
   if(live&&!pin&&!self)row.dataset.new="1";
   log.append(row);while(log.children.length>60)log.firstChild.remove();
   if(pin)bottom();else badge();
-  if(live&&A.get("chatBubbles")!==false)A.world()?.say(m.id,x)
+  if(live&&A.get("chatBubbles")!==false)A.world()?.say(m.id,x);
+  if(live&&self&&s.pending&&messageKey(s.pending.value)===x)finishSend()
  }
  function access(why,until){
-  s.off=why==="off";s.input.disabled=s.send.disabled=!!why;
+  s.off=why==="off";s.input.disabled=!!why;s.send.disabled=!!why||!!s.pending;
   s.note.textContent=why?(reasons[why]||"Connecting to chat…"):"";
   if(why==="muted" && until && Number.isFinite(Date.parse(until))){
    const end=new Date(until);
@@ -31207,18 +31661,19 @@ const BWSocial = (function (A) {
    case "rep":A.say(m.ok?"Report sent. Thank you.":"Couldn’t send the report.");break;
    case "hush":s.queue=s.queue.filter(([x])=>String(x.id)!==String(m.id));forget(m.id);if(mine(m.id)){access("muted");check()}break;
    case "sw":if(typeof m.chat==="boolean"){++s.seq;clearTimeout(s.timer);if(!m.chat)access("off");else{s.off=false;check()}}break;
-   case "nosay":A.say(reasons[m.why]||"Message not sent.");if(["off","new","muted"].includes(m.why)){access(m.why,m.until);if(m.why!=="off")check()}break;
+   case "nosay":if(s.pending)finishSend(reasons[m.why]||"Message not sent.");else A.say(reasons[m.why]||"Message not sent.");if(["off","new","muted"].includes(m.why)){access(m.why,m.until);if(m.why!=="off")check()}break;
   }
  });
  A.option("Social","chatBubbles","Chat bubbles",true,"See messages above nearby players.");
  A.on("set",()=>{if(s&&A.get("chatBubbles")===false)silence()});
  function close(){
   if(!s)return;
-  clearTimeout(s.timer);clearTimeout(s.retry);s.input.blur();A.hold("chat",false);
+  clearTimeout(s.timer);clearTimeout(s.retry);clearTimeout(s.pending?.timer);s.activity.disconnect();s.viewport.abort();s.input.blur();A.hold("chat",false);
   s.panel.remove();s.chat.remove();s.emote.remove();s=null;wheel?.close()
  }
  A.on("out",close);
- A.on("in",async({first})=>{
+ A.on("in",async({first,again})=>{
+  const draft=again&&s&&mobile.matches&&s.key==="bw_mutes_"+A.me()?s.input.value:"";
   close();
   const panel=node("section","bws-chat"),head=node("div","bws-head"),log=node("div","bws-log"),form=node("form","bws-compose"),input=node("input"),note=node("div","bws-note");
   const emote=tool("Emotes","M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 9v1m8-1v1M7.5 14Q12 20 16.5 14",openWheel);
@@ -31230,16 +31685,34 @@ const BWSocial = (function (A) {
   log.onscroll=()=>{if(!panel.hidden&&log.scrollHeight-log.scrollTop<=log.clientHeight+5)bottom()};
   input.type="text";input.maxLength=120;input.placeholder="Say something…";input.setAttribute("aria-label","Lobby message");input.enterKeyHint="send";input.autocomplete="off";
   const send=button("Send");send.type="submit";form.append(input,send);
+  note.setAttribute("role","status");input.value=draft;
+  // Keep the input focused until the tap completes, even as the keyboard moves.
+  send.onpointerdown=e=>{if(mobile.matches&&document.activeElement===input)e.preventDefault()};
   panel.append(head,log,note,form);panel.hidden=true;A.hud("left").append(panel);
   const key="bw_mutes_"+A.me(),muted=new Set();
   try{JSON.parse(localStorage.getItem(key)||"[]").forEach(id=>muted.add(String(id)))}catch{}
-  const visit=s={emote,chat,panel,form,log,input,send,note,badge:unread,key,muted,blocks:new Set(),actions:new Map(),seq:0,queue:[],ready:false};
+  const visit=s={emote,chat,panel,form,log,input,send,note,viewport:new AbortController(),badge:unread,key,muted,blocks:new Set(),actions:new Map(),seq:0,queue:[],ready:false};
   access(first?.chat===false?"off":"loading");chat.setAttribute("aria-expanded","false");
-  input.onfocus=()=>A.hold("chat",true);input.onblur=()=>A.hold("chat",false);
+  visit.activity=new MutationObserver(()=>{if(s===visit&&A.flag("fishing"))toggle(false)});
+  const options={signal:visit.viewport.signal};
+  window.visualViewport?.addEventListener("resize",positionChat,options);
+  window.visualViewport?.addEventListener("scroll",positionChat,options);
+  window.addEventListener("resize",positionChat,options);
+  input.onfocus=()=>{A.hold("chat",true);if(mobile.matches){positionChat();bottom()}};
+  input.onblur=()=>A.hold("chat",false);
   input.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();input.blur()}};
   form.onsubmit=e=>{
    e.preventDefault();const x=input.value.trim();
-   if(!x||input.disabled)return;
+   if(!x||input.disabled||visit.pending)return;
+   if(mobile.matches){
+    if(!messageKey(x))return;
+    note.textContent="";send.disabled=true;
+    visit.pending={value:input.value,timer:setTimeout(()=>{
+     if(s===visit)finishSend("No confirmation yet. Check the lobby before trying again.")
+    },9000)};
+    if(A.send({t:"say",x})===false)finishSend("Waiting for a connection.");
+    return
+   }
    if(A.send({t:"say",x})===false)return A.say("Waiting for a connection.");
    input.value="";input.blur();send.blur()
   };
@@ -31266,7 +31739,7 @@ const BWSocial = (function (A) {
 })(BWK.api);
 
 /* ================= OWNER PANEL: THE BOARDWALK (5.12.0) =================
-   Contest moderation, activity switches, chat reports, mutes, what the daily orders paid, and tickets or gear for one player. The server checks the owner on every request;
+   Contest moderation, activity switches, chat reports, mutes, what the daily quests paid, and tickets or gear for one player. The server checks the owner on every request;
    the reports come from the room server, with the messages as they were really sent. */
 async function ownBoardwalk() {
   const box = $("ownbody"), my = ++OWN_LQ, ok = () => my === OWN_LQ && box.isConnected && OWN.tab === "boardwalk";
@@ -31281,7 +31754,7 @@ async function ownBoardwalk() {
   async function week() {
     const r = await call("owner_bw_week"); if (!ok()) return; if (r.bad) { $("obsw").innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; $("obday").innerHTML = $("obmut").innerHTML = ""; return; }
     const row = (k, t, s) => { const on = !!r.switches[k]; return '<div class="ob-row"><div><b>' + t + "</b><small>" + s + '</small></div><button type="button" role="switch" aria-checked="' + on + '" aria-label="' + t + '" class="ob-sw" data-s="' + k + '"><i></i><span>' + (on ? "Open" : "Closed") + "</span></button></div>"; };
-    $("obsw").innerHTML = row("fishing", "Fishing", "Casting, the shop, selling and orders. Nobody loses anything while it is closed.") + (r.switches.games===undefined?"":row("games","Carnival games","Players can finish a round already in progress. The Prize Counter stays open.")) + row("chat", "Chat", "Typing on the Boardwalk. Walking and emotes always work.") + '<p class="ob-note">A change reaches everybody within a minute.</p>';
+    $("obsw").innerHTML = row("fishing", "Fishing", "Casting, the shop, selling and quests. Nobody loses anything while it is closed.") + (r.switches.games===undefined?"":row("games","Carnival games","Players can finish a round already in progress. The Prize Counter stays open.")) + row("chat", "Chat", "Typing on the Boardwalk. Walking and emotes always work.") + '<p class="ob-note">A change reaches everybody within a minute.</p>';
     $("obsw").querySelectorAll("[data-s]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_bw_switch", { p_what: b.dataset.s, p_on: b.getAttribute("aria-checked") !== "true" }); if (x.bad) toast(x.bad, true); else if (typeof BWK !== "undefined") BWK.api.send({ t: "switch" }); if (ok()) week(); });
     $("obmut").innerHTML = r.muted.length ? r.muted.map(m => '<div class="ob-row"><div><b>' + esc(m.name) + "</b><small>" + long(m.until) + (m.reason ? " \u00b7 " + esc(m.reason) : "") + "</small></div>" + btn('data-u="' + m.id + '" data-n="' + esc(m.name) + '"', "Unmute") + "</div>").join("") : '<p class="pe2-empty">Nobody is muted.</p>';
     $("obmut").querySelectorAll("[data-u]").forEach(b => b.onclick = () => mute(b.dataset.u, b.dataset.n, 0));
@@ -31308,7 +31781,7 @@ async function ownBoardwalk() {
     p.innerHTML = ownWho(name, r.muted_until ? "Muted " + long(r.muted_until) : "Can write in the chat") + '<dl class="ob-n">' + [["Tickets", r.tickets], ["Bait", q("bait-basic")], ["Fish in the cooler", r.cooler], ["Fish caught", r.caught], ["Kinds of fish", r.species + " of 14"], ["Rod", q("rod-common") ? "Yes" : "No"], ["Fishing hat", q("angler-hat") ? "Yes" : "No"]].map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + (typeof b === "number" ? fmt(b) : b) + "</dd></div>").join("") + "</dl>" +
       '<form id="obg" class="ob-g" novalidate><label class="pe2-f">What<select class="t2-in" id="obk"><option value="tickets">Tickets</option><option value="bait-basic">Bait</option><option value="rod-common">Rod</option><option value="angler-hat">Fishing hat</option></select></label><label class="pe2-f">Amount<input class="t2-in" id="oba" type="number" inputmode="numeric" step="1" placeholder="Minus takes away"></label><label class="pe2-f wide">Reason for the log<input class="t2-in" id="obw" type="text" maxlength="300"></label><button type="submit" class="t2-btn gold wide">Save</button></form>' +
       '<div class="ob-b">' + (r.muted_until ? btn('data-m="0"', "Unmute") : btn('data-m="60"', "Mute 1 hour") + btn('data-m="1440"', "Mute 1 day") + btn('data-m="5256000"', "Mute for good")) + "</div>" +
-      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : "tickets"), esc(l.why) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
+      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Bonus for all three quests").replace(/^order (\d)$/, "Quest $1")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
     p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { b.disabled = true; mute(id, name, +b.dataset.m).finally(() => { b.disabled = false; }); });
     let tok = ownTok(); $("obg").onsubmit = async e => { e.preventDefault(); const b = $("obg").querySelector("button"), n = Math.trunc(+$("oba").value || 0); if (!n) return toast("Type an amount", true); b.disabled = true; const x = await call("owner_bw_give", { p_token: tok, p_user: id, p_key: $("obk").value, p_qty: n, p_reason: $("obw").value }); b.disabled = false; if (x.bad) return toast(x.bad, true); tok = ownTok(); toast("Saved for " + name); player(id, name); };
   }

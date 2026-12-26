@@ -1,10 +1,11 @@
 // Left as you approach the circle. Both banks have three unshared casting marks.
-import * as T from './three.js?v=f78a1983';
-import {person} from './person.js?v=f78a1983';
-export const spots=[-.56,-.40,-.24,.24,.40,.56].map(a=>({
- x:14.8*Math.cos(a),z:60+14.8*Math.sin(a),yaw:Math.PI/2+a
+import * as T from './three.js?v=2443e9bd';
+import {person} from './person.js?v=2443e9bd';
+import {counter,castingAngles} from './dock.js?v=2443e9bd';
+export const spots=castingAngles.map(a=>({
+ x:14.8*Math.cos(a),z:counter.z+14.8*Math.sin(a),yaw:Math.PI/2+a
 }));
-export const shop={x:9.7,z:60};
+export const shop=counter;
 const tau=2*Math.PI,navy=0x112f45,teal=0x167470,amber=0xffba40,white=0xfff6db,red=0xfa432e;
 const sat=x=>Math.min(1,Math.max(0,x)),ease=x=>(x=sat(x),x*x*(3-2*x));
 const V=T.Vector3;
@@ -42,14 +43,27 @@ export function batch(){
  }
  return {box,tube,panel,tri,mesh}
 }
+// Keep mipmaps for stability when moving down the pier. Anisotropy
+// preserves fine lettering on boards approached at an oblique angle.
+export function signInk(canvas,settings={}){
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+ const ink=new T.MeshBasicMaterial({map,...settings});
+ ink.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+   'diffuseColor *= texture2D(map, vMapUv, -0.48);');
+ };
+ return ink
+}
 export function sign(parent,w,h,x,y,z,label){
- const c=document.createElement('canvas');c.width=768;c.height=Math.round(c.width*h/w);
+ const c=document.createElement('canvas');c.width=1024;c.height=Math.round(c.width*h/w);
  const g=c.getContext('2d');g.fillStyle='#0d3749';g.fillRect(0,0,c.width,c.height);
- g.strokeStyle='#fbc469';g.lineWidth=6;g.strokeRect(9,9,c.width-18,c.height-18);
- g.font='bold '+Math.round(c.height*.59)+'px Georgia,serif';g.fillStyle='#ffe1a2';g.textAlign='center';g.textBaseline='middle';
- g.fillText(label,384,c.height*.52,690);
- const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
- const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture}));
+ g.strokeStyle='#fbc469';g.lineWidth=7;g.strokeRect(10,10,c.width-20,c.height-20);
+ g.font='900 '+Math.round(c.height*.67)+'px Arial,sans-serif';g.fillStyle='#fff3cb';g.textAlign='center';g.textBaseline='middle';
+ // Avoid stretching long place names vertically into spindly letters.
+ const fit=c.width*.904/g.measureText(label).width;
+ if(fit<.8)g.font='900 '+Math.round(c.height*Math.max(.42,.67*fit/.8))+'px Arial,sans-serif';
+ g.fillText(label,c.width*.5,c.height*.537,c.width*.904);
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),signInk(c));
  m.position.set(x,y,z);m.rotation.y=Math.PI;parent.add(m)
 }
 // Two double-edged arrowboards share a texture. They hang from the awning
@@ -67,19 +81,18 @@ function entries(stand,b){
    g.beginPath();for(const [i,j] of [[0,0],[53,-61],[78,-61],[32,0],[78,61],[53,61]])g.lineTo(x+i,105+j);g.closePath();g.fill()
   }
   g.restore();
-  g.textAlign='center';g.textBaseline='middle';g.font='bold 132px Arial,sans-serif';
+  g.textAlign='center';g.textBaseline='middle';g.font='900 138px Arial,sans-serif';
   g.fillStyle='#f8f0d8';g.fillText('FISHING',side?325:475,112+210*side,551);
  }
- const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
- const material=new T.MeshBasicMaterial({map:texture,alphaTest:.3});
+ const material=signInk(c,{alphaTest:.35,alphaToCoverage:true});
  for(const side of [1,-1]){
-  const geo=new T.PlaneGeometry(1.94,.51);
+  const geo=new T.PlaneGeometry(2.04,.56);
   const uv=geo.getAttribute('uv');
   for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*.5+(side===1?.5:0));
   const arrow=new T.Mesh(geo,material);
-  arrow.rotation.y=Math.PI;arrow.position.set(side*2.35,2.62,-.2);stand.add(arrow);
-  b.box(side*1.9,2.60,-.04,1.45,.09,.14,navy);
-  b.tube(side*1.29,2.10,.08,side*2.04,2.60,-.04,.032,.032,amber);
+  arrow.rotation.y=Math.PI;arrow.position.set(side*2.59,2.68,-.2);stand.add(arrow);
+  b.box(side*2.1,2.66,-.04,1.45,.09,.14,navy);
+  b.tube(side*1.29,2.10,.08,side*2.04,2.66,-.04,.032,.032,amber);
  }
 }
 export async function pier(scene,signal){
@@ -100,8 +113,8 @@ export async function pier(scene,signal){
   b.panel([l,2.43,-.26],[l,2.89,1.8],[r,2.89,1.8],[r,2.43,-.26],c);
   b.box(l+.14,2.36,-.26,.28,.17,.055,c)
  }
- b.box(0,2.75,-.06,2.62,.53,.1,wood);
- sign(stand,2.56,.47,0,2.75,-.119,'Bait & Tackle');
+ b.box(0,2.81,-.06,3.07,.66,.1,wood);
+ sign(stand,3.03,.62,0,2.81,-.124,'Bait & Tackle');
  entries(stand,b);
  // Inlaid brass fish on the counter.
  for(let i=0;i<20;i++){
@@ -219,7 +232,8 @@ function build(pivot){
   if(painted)r*=1.36;
   quad(i*2,p,r);quad(i*2+1,p,r)
  }
- return (kind,t,model,special=false)=>{
+ return (kind,t,model,special=false,haul=0,stroke=1)=>{
+  const beat=stroke<1?Math.sin(stroke*Math.PI):0;
   all.visible=!!kind&&!!model?.grip;if(!all.visible)return;
   if(painted!==special){
    painted=special;color.array.set(painted?striped:normal);color.needsUpdate=true
@@ -232,7 +246,7 @@ function build(pivot){
   const pump=Math.sin(t*10);
   let degrees=30,bend=.09;
   if(cast){degrees+=80*ease(t/.25)-95*swing+15*ease((t-.44)/.44);bend+=.32*Math.sin(swing*Math.PI)}
-  if(bite){degrees=30-18*ease(t/.15)+2*pump;bend=.09+.28*ease(t/.135)}
+  if(bite){degrees=30-18*ease(t/.15)+2*pump+19*beat;bend=.09+.28*ease(t/.135)+.22*beat}
   if(reeling){degrees=12+48*ease(t/.22)+6*pump*Math.sin(Math.PI*sat(t));bend=.37+.29*Math.sin(Math.PI*sat(t))}
   if(caught){degrees=60+15*ease(t/.17);bend=.37-.26*ease(t/.4)}
   if(miss)degrees=12+18*ease(t/.42);
@@ -248,7 +262,10 @@ function build(pivot){
   const flying=cast?ease((t-.44)/.44):1,pull=reeling?ease(t):caught?1:0;
   const tucked=kind==='equip'||kind==='unequip'||miss;
   const sink=bite?ease(t/.13):reeling?1-ease(t/.12):0;
-  end.set(-.36,-1.935+.033*Math.sin(t*4)-.5*sink,7.4);
+  // Each timed pull draws the float closer without lifting the fish out of the
+  // water until the final pull. Its position is retained at the hand-off to reel.
+  const reach=7.4-1.48*haul;
+  end.set(-.36,-1.935+.033*Math.sin(t*4)-.5*sink+.49*beat,reach);
   if(cast){
    tmp.copy(tip);tmp.y-=.46;
    end.lerp(tmp,1-flying);end.y+=1.35*Math.sin(flying*Math.PI)
@@ -266,17 +283,23 @@ function build(pivot){
   float.position.copy(end);float.rotation.z=.12*Math.sin(t*6);float.visible=!caught&&pull<.45;
   fish.position.copy(end);fish.visible=reeling||caught;
   fish.rotation.set(.28*Math.sin(t*19),t*6,.35*Math.cos(t*17));
-  const ripple=kind==='wait'?t/.44:bite?t/.55:reeling?(t-.35)/.35:-1;
+  const ripple=kind==='wait'?t/.44:bite?(stroke<1?stroke:t/.55):reeling?(t-.35)/.35:-1;
   spray.visible=ripple>=0&&ripple<1;
-  if(spray.visible){spray.position.set(-.36,-1.953,7.4);spray.scale.set(.16+ripple,Math.sin(Math.PI*ripple),.16+ripple)}
+  if(spray.visible){spray.position.set(-.36,-1.953,reach);spray.scale.set(.16+ripple,Math.sin(Math.PI*ripple),.16+ripple)}
  }
 }
 const phases=new Set(['equip','cast','wait','bite','reel','catch','miss','unequip']);
 export function rod(pivot){
- let animate;
- return (kind,seconds,model,striped=false)=>{
+ let animate,age=0,at=0,count=0;
+ const update=(kind,seconds,model,striped=false)=>{
   const state=phases.has(kind)?kind:null;
   if(state&&!animate)animate=build(pivot);
-  animate?.(state,Number.isFinite(seconds)?Math.max(0,seconds):0,model,striped)
- }
+  if(state!=='bite'&&state!=='reel'&&state!=='miss')count=0;
+  age=Number.isFinite(seconds)?Math.max(0,seconds):0;
+  const phase=count&&state==='bite'?sat((age-at)/.55):1;
+  const haul=count?count-1+ease(phase):0;
+  animate?.(state,age,model,striped,haul,phase)
+ };
+ update.pull=n=>{if(n===1||n===2){count=n;at=age}};
+ return update
 }

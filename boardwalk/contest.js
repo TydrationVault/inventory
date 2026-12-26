@@ -1,6 +1,7 @@
-import {preview,names} from './preview.js?v=f78a1983';
-import {sandExample} from './sand-model.js?v=f78a1983';
-import {openStudio} from './sand-studio.js?v=f78a1983';
+import {preview,names} from './preview.js?v=2443e9bd';
+import {sandExample} from './sand-model.js?v=2443e9bd';
+import {setBeach} from './sand-themes.js?v=2443e9bd';
+import {openStudio} from './sand-studio.js?v=2443e9bd';
 
 const layout=`<style>
 :host{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#176474,#0a2741 60%,#051728);font:15px/1.35 Arial,sans-serif;color:#fff;text-align:left;overflow:auto;overscroll-behavior:contain;padding:calc(9px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));pointer-events:auto}
@@ -20,8 +21,8 @@ nav button{border:0;background:none;flex:1;min-height:40px;padding:7px}
 #vote:disabled,#build:disabled{opacity:1;background:#153b4c;border-color:#88adc15c;color:#b9ddd9}
 #close,#refresh,.browse button{padding:0;font-size:24px;line-height:1}
 section{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;text-align:center}
-#scene{position:relative;flex:1;min-height:130px;overflow:hidden;background:radial-gradient(ellipse 38% 14% at 50% 73%,#8d502970,transparent),linear-gradient(#4eb3d1,#fff1c8 44%,#39b2be 44.5%,#8fe4db 54%,#fff7df 55%,#f6d099 57%,#e4af73);border:1px solid #ace0d9a8;border-radius:22px}
-#art{position:absolute;inset:0}#count,#turn{position:absolute;pointer-events:none;padding:6px 11px;background:#082338cd;border-radius:30px;color:white;font-size:12px}#count{top:12px;left:12px}#turn{bottom:10px;right:12px}
+#scene{position:relative;flex:1;min-height:130px;overflow:hidden;background:#46a8bf;border:1px solid #ace0d9a8;border-radius:22px}
+#art{position:absolute;inset:0;background:radial-gradient(ellipse 41% 15% at 50% 71%,#03264099,transparent)}#count,#turn{position:absolute;pointer-events:none;padding:6px 11px;background:#082338cd;border-radius:30px;color:white;font-size:12px}#count{top:12px;left:12px}#turn{bottom:10px;right:12px}
 .browse div{flex:1;min-width:0;overflow-wrap:anywhere}
 #meta,#message{font-size:14px;color:#b7d7e5}
 #message{min-height:1.35em;text-align:center;color:#ffe39a}
@@ -40,7 +41,9 @@ footer{justify-content:center}
 </section>
 <article id="rules" hidden tabindex="0">
 <h2>A new contest every 48 hours</h2>
-<b>Enter</b>Build a sculpture and show it on the beach. Confirming locks your entry. One valid entry earns <strong>10 tickets</strong> at the end of the contest, on top of any prize.
+<b>Build</b>Try the practice steps, then start with fresh sand. Choose Mound and tap the sand to raise it. Pick a tower or decoration and tap where you want it. Use Undo to try again.
+<b>Choose a beach</b>The arrows change the scenery and title. Your sculpture stays as you made it. Gallery pieces are for viewing only.
+<b>Enter</b>Confirming locks your sculpture for this round. One valid entry earns <strong>10 tickets</strong> at the end of the contest, on top of any prize.
 <b>Vote</b>Pick your favorite sculpture. You can change your vote until the end. You can’t vote for your own entry. Names and vote totals stay hidden until voting closes.
 <b>Prizes</b>First place wins <strong>250 tickets</strong>, the permanent Sand Master title, the featured spot on the beach and the Golden Sand Crown until the next winner. Find the crown and title in your Bag.
 <p>Second place earns <strong>150 tickets</strong>. Third place earns <strong>75 tickets</strong>.</p>
@@ -76,13 +79,14 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   el('report').disabled=!enabled||reported.has(item?.id);
   el('report').textContent=reported.has(item?.id)?'Reported':confirm?'Confirm report':'Report';
   if(rules){clear();return}
-  el('count').textContent=item?(gallery?'Entry ':item.place?'Podium ':'Champion ')+(index+1)+' / '+entries.length:'Example';
+  el('count').textContent=item?(gallery?'Entry ':item.place?'Podium ':'Champion ')+(index+1)+' / '+entries.length:'View only · Example';
   el('name').textContent=item?names[item.name]:!data?'Sand gallery':!data.on?'Contest paused':gallery?(data.submitted?'No entries on display':'Be the first to build'):'No winners yet';
   el('meta').textContent=item?gallery?(mine?'Your sculpture is on display.':chosen?'You can change your vote until the end.':'Vote for your favorite sculpture.')
     :(item.place?['','1st','2nd','3rd'][item.place]+' · '+item.username+' · '+item.votes+(item.votes===1?' vote':' votes')+' · '+item.tickets+' tickets':'Reigning champion · '+item.username)
-    :!data?'':!data.on?'Check back later.':gallery?'Enter for 10 tickets. First place wins 250 more.':'Results appear after voting closes.';
+    :!data?'':!data.on?'Check back later.':gallery?(data.submitted?'Your entry is locked for this round.':'Choose Build to practice and start with fresh sand.'):'Results appear after voting closes.';
   const key=item?.id||'sample';
   if(key!==shown){
+   setBeach(el('scene'),item?.name??0);
    const design=item?.design||sandExample;
    try{if(view)view.show(design);else view=preview(el('art'),design,light);shown=key}
    catch{clear();say('Preview unavailable. Reopen the gallery to retry.')}
@@ -135,7 +139,7 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   let posted;
   editing=true;panel.hidden=true;clear();
   try{
-   editor=openStudio({container:host,player,cue,light,
+   editor=openStudio({container:host,player,round,cue,light,
     submit:async(name,design)=>{
      const res=await rpc('sand_enter',{p_round:round,p_name:name,p_design:design});
      if(dead)return;

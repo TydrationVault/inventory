@@ -1,4 +1,4 @@
-import {impacts,renderImpact} from './impacts.js?v=f78a1983';
+import {impacts,renderImpact} from './impacts.js?v=2443e9bd';
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
 export function soundscape(signal,settings,ctx){
  let ac=ctx,dead=false;
@@ -12,7 +12,7 @@ export function soundscape(signal,settings,ctx){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  const last={wood:-1,sand:-1};
  let wave=0,song=0,bag=[],recent=-1;
  const playing=new Set();
@@ -86,5 +86,19 @@ export function soundscape(signal,settings,ctx){
   const buf=clips[name] ||= renderImpact(ac,key);
   play(name,feet,0,buf.duration,.001,.018,.975+.05*Math.random(),key==='finish'?.65:.87)
  }
- return {tick,step,cue,fairCue,destroy}
+ // A direct visit earns one greeting. Walking behind the stall, lingering
+ // near the boundary and reopening its menu should not repeat the line.
+ let welcomed=false,nextHello=-1;
+ function greet(p,shop){
+  const dx=shop.x-p.x,dz=shop.z+.45-p.z,dist=Math.hypot(dx,dz);
+  if(dist>3.65){welcomed=false;return}
+  if(welcomed||dead||dx<0||dx>2.38||Math.abs(dz)>1.32||dist>2.56)return;
+  if((Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)<.32*dist&&dx>1.18)return;
+  if(!clips['angler-hello']||document.hidden||ac.state!=='running')return;
+  welcomed=true;
+  if(settings.muted||!settings.effects||!settings.master||ac.currentTime<nextHello)return;
+  nextHello=ac.currentTime+11;
+  play('angler-hello',feet,0,clips['angler-hello'].duration,.008,.042,1,1.65)
+ }
+ return {tick,step,cue,fairCue,destroy,greet}
 }

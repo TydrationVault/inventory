@@ -1,10 +1,10 @@
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
-import * as T from './three.js?v=f78a1983';
-import {kiosks} from './layout.js?v=f78a1983';
-import {batch,shop} from './tackle.js?v=f78a1983';
-import {lampPositions,centerZ} from './dock.js?v=f78a1983';
-import {bulbs} from './fair-stage.js?v=f78a1983';
-export const loadGame=()=>import('./games.js?v=f78a1983');
+import * as T from './three.js?v=2443e9bd';
+import {kiosks} from './layout.js?v=2443e9bd';
+import {batch,shop,signInk} from './tackle.js?v=2443e9bd';
+import {lampPositions,centerZ} from './dock.js?v=2443e9bd';
+import {bulbs} from './fair-stage.js?v=2443e9bd';
+export const loadGame=()=>import('./games.js?v=2443e9bd');
 
 const ivory=0xfff0ce,gold=0xffb744,pale=0xffea88,navy=0x12364c,wood=0x985036,cedar=0xd58448,red=0xdb4338,blue=0x3194b8,mint=0x42b9ab;
 const tau=Math.PI*2;
@@ -35,8 +35,7 @@ function sign(group,k){
  g.fillStyle='#e99c37';g.fillText(k.name,448,89,664);
  g.shadowBlur=0;
  g.fillStyle='#fff1c9';g.fillText(k.name,448,84,664);
- const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace;
- const text=new T.Mesh(new T.PlaneGeometry(3.96,.707),new T.MeshBasicMaterial({map}));
+ const text=new T.Mesh(new T.PlaneGeometry(3.96,.707),signInk(board));
  text.position.set(0,3.18,.36);group.add(text)
 }
 function ring(b,x,y,z,r,w,color,vertical=false,n=20){
@@ -165,13 +164,18 @@ function build(scene,k,lamps){
  }
  // Enamel medallion with an eight-point star and brass side pinstripes.
  for(const y of [.23,.78])b.box(0,y,.05,4.47,.025,.03,gold);
- b.tube(0,.5,.047,0,.5,.076,.34,.34,gold,24);
- b.tube(0,.5,.076,0,.5,.084,.3,.30,navy,24);
+ // Hide the medallion behind the throwing hand during Ring Toss.
+ const props=batch(),badge=k.id==='rings'?props:b;
+ badge.tube(0,.5,.047,0,.5,.076,.34,.34,gold,24);
+ badge.tube(0,.5,.076,0,.5,.084,.3,.30,navy,24);
  for(let i=0;i<16;i++){
   const pt=m=>{const a=m*tau/16,r=m%2?.103:m%4?.181:.26;return [r*Math.cos(a),.5+r*Math.sin(a),.087]};
-  lit.tri([0,.5,.087],pt(i),pt(i+1),i%2?ivory:gold)
+  (k.id==='rings'?props:lit).tri([0,.5,.087],pt(i),pt(i+1),i%2?ivory:gold)
  }
- games(b,k);sign(group,k);
+ // Keep the arcade props independent so a live round can reuse the stand.
+ games(props,k);sign(group,k);
+ const display=props.mesh(group);display.name='Display';display.castShadow=true;
+ group.userData.display=display;
  const booth=b.mesh(group);booth.castShadow=true;booth.receiveShadow=true;
  lit.mesh(group,true);
  return group
@@ -211,10 +215,11 @@ function festoons(scene,lamps){
 }
 export function fairground(scene,prefs={}){
  const lamps=[];
- for(const k of kiosks)build(scene,k,lamps);
+ const stands=new Map();
+ for(const k of kiosks)stands.set(k.id,build(scene,k,lamps));
  festoons(scene,lamps);
  const updateLights=bulbs(scene,lamps);
  // The welcome tour can be at the games while the player is still at spawn.
  // Let the camera frustum determine visibility.
- return {update(dt,t){updateLights(t,prefs.light)},dispose(){/* Released by the scene. */}}
+ return {stand:id=>stands.get(id),update(dt,t){updateLights(t,prefs.light)},dispose(){/* Released by the scene. */}}
 }

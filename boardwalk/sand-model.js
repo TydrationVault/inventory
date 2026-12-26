@@ -1,6 +1,6 @@
 // Sand entries carry only bounded numeric tool strokes. Build one fresh mesh
 // per design so a row of beach exhibits stays cheap and easy to dispose.
-import * as T from './three.js?v=f78a1983';
+import * as T from './three.js?v=2443e9bd';
 export const names=['Coral Keep','Turtle Cay','Moonrise Bay','Fort Seashell','Sandy Shores','The Driftwood Isles','Mermaid Cove','Hidden Lagoon','High Tide','Pearl Palace','Seabreeze','Golden Coast','Castaway Castle','Sunset Retreat','Starfish Point','Dune Kingdom'];
 export const palette=[0xffb449,0x2dc6cb,0xfb6756,0x9591ef,0x9dcc54,0xfff9de];
 const ta=Math.PI*2, sin=Math.sin,cos=Math.cos,clamp=(v,x,y)=>Math.max(x,Math.min(v,y));
@@ -11,9 +11,12 @@ export function place(part){
  const f=Math.min(step,(1.48-r*footprints[k])/(Math.hypot(x,z)||1));
  return {k,x:x*f,z:z*f,h,r,a:yaw*ta/16,c:palette[color]}
 }
-export function sculpture(design){
+// Optional editor metadata stays local. Beach displays still use the same single mesh.
+// A ghost uses the full design for elevation/flag anchoring but emits just one piece.
+export function sculpture(design,studio){
  const ds=design.map(place),positions=[],colors=[],cache=new Map(),group=new T.Group();
  let tx=0,ty=0,tz=0,C=1,S=0,seed=59523;
+ if(studio?.ghost)ds.push(place(studio.ghost));
  const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
  const sand=0xf3c787,rim=0xffe0a3,dark=0xc58a4f,hole=0x694432,white=0xfff7ce;
  const P=([x,y,z])=>[tx+C*x+S*z,ty+y,tz-S*x+C*z];
@@ -41,17 +44,24 @@ export function sculpture(design){
   const p=(i,a)=>[x+w*sin(ta*i/n)*cos(a),y+h*sin(a),z+d*cos(ta*i/n)*cos(a)];
   for(let i=0;i<n;i++)for(let j=-1;j<3;j++)quad(p(i,j*.48),p(i+1,j*.48),p(i+1,(j+1)*.48),p(i,(j+1)*.48),t)
  }
- function field(x,z){
+ function shape(p,y,q){
+  const u=(1-q)**2;
+  if(p.k===2)return y+(.055+.012*p.h-y)*u;
+  return y+(p.k===0?1:-.37)*(.08+p.h*.032)*u
+ }
+ function field(x,z,brush){
   const r=Math.hypot(x,z),fade=clamp((1.49-r)*2.9,0,1);
   let y=.106+.016*cos(x*5)*sin(z*7),color=sand,shadow=0;
   for(const p of ds){
    const q=((x-p.x)**2+(z-p.z)**2)/(p.r*footprints[p.k])**2;
    if(p.k<3&&q<1){
-    const u=(1-q)**2;
-    if(p.k===2)y+=(.055+.012*p.h-y)*u;
-    else y+=(p.k===0?1:-.37)*(.08+p.h*.032)*u;
+    y=shape(p,y,q);
     if(y<.055)color=dark;
    }else if(p.k>=3&&q<1.8)shadow=Math.max(shadow,1-q/1.8);
+  }
+  if(brush){
+   const q=((x-brush.x)**2+(z-brush.z)**2)/(brush.r*footprints[brush.k])**2;
+   if(q<1)y=shape(brush,y,q)
   }
   return [clamp(y,.026,.56)*fade,color,shadow]
  }
@@ -61,20 +71,28 @@ export function sculpture(design){
   const a=i*ta/n,r=1.49*j/m,x=r*sin(a),z=r*cos(a),[h,c,o]=field(x,z);
   return {v:[x,h,z],t:c===dark?dark:o>.77?0xbe8047:o>.4?0xe2ac69:c}
  }
- let inner=Array.from({length:n},(_,i)=>ground(i,0));
- for(let j=1;j<=m;j++){
-  const outer=inner.map((_,i)=>ground(i,j));
-  for(let i=0;i<n;i++){
-   const k=(i+1)%n;
-   tri(inner[i].v,outer[i].v,outer[k].v,outer[i].t,.083);
-   if(j>1)tri(inner[i].v,outer[k].v,inner[k].v,inner[k].t,.083);
+ if(!studio?.ghost){
+  let inner=Array.from({length:n},(_,i)=>ground(i,0));
+  for(let j=1;j<=m;j++){
+   const outer=inner.map((_,i)=>ground(i,j));
+   for(let i=0;i<n;i++){
+    const k=(i+1)%n;
+    tri(inner[i].v,outer[i].v,outer[k].v,outer[i].t,.083);
+    if(j>1)tri(inner[i].v,outer[k].v,inner[k].v,inner[k].t,.083);
+   }
+   inner=outer
   }
-  inner=outer
+  if(studio)studio.surface=positions.length;
+  // A few chips of pale, tamped sand.
+  for(let i=0;i<85;i++){
+   const a=rnd()*ta,d=.36+rnd()*.96,x=d*cos(a),z=d*sin(a),y=field(x,z)[0]+.003,r=.004+rnd()*.015;
+   tri([x-r,y,z],[x,y+r*.45,z+r*.55],[x+r,y,z-r*.35],i%4?rim:dark)
+  }
  }
- // A few chips of pale, tamped sand.
- for(let i=0;i<85;i++){
-  const a=rnd()*ta,d=.36+rnd()*.96,x=d*cos(a),z=d*sin(a),y=field(x,z)[0]+.003,r=.004+rnd()*.015;
-  tri([x-r,y,z],[x,y+r*.45,z+r*.55],[x+r,y,z-r*.35],i%4?rim:dark)
+ if(studio){
+  studio.heightAt=(x,z,brush)=>field(x,z,brush)[0];
+  studio.footprints=footprints;
+  studio.offsets=[];
  }
  function arch(x,y,z,r,h){
   box(x,y+h/2,z,r*2,h,.004,hole);
@@ -83,7 +101,8 @@ export function sculpture(design){
    tri([x,y+h,z+.003],p(i),p(i+1),hole)
   }
  }
- for(const o of ds){
+ for(const o of studio?.ghost?[ds[ds.length-1]]:ds){
+  if(studio)studio.offsets.push(positions.length);
   const {k,x,z,r,h,a,c}=o;
   if(k<3)continue;
   tx=x;tz=z;ty=field(x,z)[0];C=cos(a);S=sin(a);
@@ -169,11 +188,12 @@ export function sculpture(design){
    }
   }
  }
+ if(studio)studio.offsets.push(positions.length);
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(positions),3));
  geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(colors),3));
  geometry.computeVertexNormals();geometry.computeBoundingBox();
- const obj=new T.Mesh(geometry,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+ const obj=new T.Mesh(geometry,studio?.material||new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
  group.add(obj);
  return group
 }

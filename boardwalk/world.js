@@ -1,25 +1,27 @@
-import {sandBeach} from './sand-beach.js?v=f78a1983';
-import {tourPanel} from './tour.js?v=f78a1983';
-export {shoreAction} from './beach.js?v=f78a1983';
-export const loadSand=()=>import('./contest.js?v=f78a1983');
-export {activity} from './activity.js?v=f78a1983';
-export {nearestGame} from './layout.js?v=f78a1983';
-export {loadGame} from './fair.js?v=f78a1983';
-import {fairground} from './fair.js?v=f78a1983';
-import {separate,fishingAccess,castYaw} from './spacing.js?v=f78a1983';
+import {enterCourt} from './court.js?v=2443e9bd';
+export {reelChallenge} from './reeling.js?v=2443e9bd';
+import {sandBeach} from './sand-beach.js?v=2443e9bd';
+import {tourPanel} from './tour.js?v=2443e9bd';
+export {shoreAction} from './beach.js?v=2443e9bd';
+export const loadSand=()=>import('./contest.js?v=2443e9bd');
+export {activity} from './activity.js?v=2443e9bd';
+export {nearestGame} from './layout.js?v=2443e9bd';
+export {loadGame} from './fair.js?v=2443e9bd';
+import {fairground} from './fair.js?v=2443e9bd';
+import {separate,fishingAccess,castYaw} from './spacing.js?v=2443e9bd';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=f78a1983';
-import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=f78a1983';
-import {icon} from './catch-art.js?v=f78a1983';
+import {pier,rod,spots,shop} from './tackle.js?v=2443e9bd';
+import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=2443e9bd';
+import {icon} from './catch-art.js?v=2443e9bd';
 export {spots,shop,icon,emotes,fishing};
-import * as T from './three.js?v=f78a1983';
-import {life} from './life.js?v=f78a1983';
-import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=f78a1983';
-import {clearWardrobe} from './wardrobe.js?v=f78a1983';
-import {person,dispose} from './person.js?v=f78a1983';
-import {coast} from './scene.js?v=f78a1983';
-import {controls} from './controls.js?v=f78a1983';
-import {soundscape} from './audio.js?v=f78a1983';
+import * as T from './three.js?v=2443e9bd';
+import {life} from './life.js?v=2443e9bd';
+import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=2443e9bd';
+import {clearWardrobe} from './wardrobe.js?v=2443e9bd';
+import {person,dispose} from './person.js?v=2443e9bd';
+import {coast} from './scene.js?v=2443e9bd';
+import {controls} from './controls.js?v=2443e9bd';
+import {soundscape} from './audio.js?v=2443e9bd';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=4.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -72,7 +74,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
- let tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
+ let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
  const meId=idOf(me),m=prepare(me);m.moving=false;
  m.jump=validJump(me.jump)?me.jump:0;
  m.y=surface(m.x,m.z)[0];
@@ -99,6 +101,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
  function relocate(at){
   if(dead||!valid(at?.x,at?.z))return false;
+  input?.cancelRun?.();
   Object.assign(m,{x:at.x,z:at.z,y:surface(at.x,at.z)[0],moving:false});
   if(validJump(at.jump))m.jump=at.jump;
   player.air=jumpState(m.y);cancelAction();
@@ -107,7 +110,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function destroy(){
   if(dead)return;dead=true;
-  tour?.cancel();cancelAnimationFrame(frame);outside?.removeEventListener('abort',destroy);
+  current?.dispose();tour?.cancel();cancelAnimationFrame(frame);outside?.removeEventListener('abort',destroy);
   ac.abort();resize?.disconnect();audio?.destroy();fair?.dispose?.();dispose(scene);
   renderer?.dispose();renderer?.forceContextLoss();root.remove();others.clear();clearWardrobe()
  }
@@ -209,6 +212,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(Math.abs(pitch-.58)<.002)restorePitch=castPitch;
    castPitch=null
   }
+  if(a===player&&kind)input?.cancelRun?.();
   a.kind=kind||null;a.elapsed=Number.isFinite(elapsed)?clamp(elapsed,0,3600):0;
   if(has(fishing,kind)){
    a.target.yaw=castYaw(a.target,spots);
@@ -257,7 +261,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(!self&&a.kind&&(a.air.flying||t.moving&&step>.001))a.kind=null;
   if(self&&a.kind==='cast'&&a.elapsed<.87&&a.elapsed+dt>=.87)audio.cue?.('land');
   transition(a,dt);
-  a.model?.act(a.kind||null,a.elapsed||0);
+  a.model?.act(self&&current?current.state:a.kind||null,a.elapsed||0);
   const contact=a.model?.update(dt,step,a.speed,a.air);
   if(a.model){
    if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
@@ -352,6 +356,16 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     m.moving=moved;delay=.10;onMove(snapshot())
    }
    const p=player.pivot.position;
+   if(current){
+    current.frame();
+    for(const a of crowd){
+     // Do not let a passing player or chat bubble cover the throwing lane.
+     if(a!==player)a.pivot.visible=Math.hypot(a.position.x-cam.position.x,a.position.z-cam.position.z)>6;
+     if(a.tag)a.tag.style.display='none';
+     a.anchor=null
+    }
+    layoutSpeech(crowd,width,height,[])
+   }else{
    D.copy(p);D.y+=1.23-.5*player.air.lift;
    if(!radius)radius=baseRadius();
    if(!paused)radius=approach(radius,desired||baseRadius(),1-Math.exp(-dt*14));
@@ -377,6 +391,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
     layoutSpeech(crowd,width,height,[])
    }else{tags();bubbles()}
+   }
+   if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    stall(dt,time,p);fair?.update?.(dt,time,m);water(time);ambient?.(time,dt,cam,p,others);
    if(!arcade)renderer.render(scene,cam);
    if(prefs.showFps)countFrame(now);
@@ -385,18 +401,25 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  try{
   container.append(root);report(.03);signal.throwIfAborted();
-  renderer=new T.WebGLRenderer({antialias:!prefs.light,powerPreference:'high-performance',alpha:false});
+  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
   canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
   const size=()=>{
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
-   const dpr=prefs.light?Math.min(devicePixelRatio*.85,1.08,Math.sqrt(900000/(w*h))):Math.min(devicePixelRatio,1.65,Math.sqrt(1850000/(w*h)));
+   // Match the display up to native 4K on desktop. Keep a smaller backing
+   // buffer on phones and let Light mode explicitly trade detail for speed.
+   const compact=matchMedia('(pointer: coarse)').matches||w<760;
+   const budget=prefs.light?1100000:compact?2350000:8294400;
+   const dpr=Math.min(devicePixelRatio||1,prefs.light?1.15:compact?2.5:2,
+     Math.sqrt(budget/(w*h)),renderer.capabilities.maxTextureSize/Math.max(w,h));
    renderer.setDrawingBufferSize(w,h,dpr);
    width=w;height=h;
    if(player)player.mid=0;for(const a of others.values())a.mid=0;
-   cam.aspect=w/h;cam.fov=w<h?64:54;cam.updateProjectionMatrix();
+   cam.aspect=w/h;if(!current)cam.fov=w<h?64:54;cam.updateProjectionMatrix();
   };
   resize=new ResizeObserver(size);resize.observe(root);size();
+  // A monitor change can alter devicePixelRatio without changing CSS size.
+  window.addEventListener('resize',size,{signal});
   applyMeter();
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
   input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext);
@@ -421,6 +444,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const current=tour=tourPanel(host,close,()=>{tour=null});
     return ()=>current.cancel()
    },
+   court(id){
+    if(dead||tour||current||arcade)throw Error('Station busy');
+    return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0})
+   },
+   pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
    setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
  }catch(e){destroy();throw e}

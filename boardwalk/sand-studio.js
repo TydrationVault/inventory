@@ -1,14 +1,10 @@
 // A local sand table. No server calls until the player confirms their entry.
-import * as T from './three.js?v=f78a1983';
-import {names,sculpture,place,palette,step} from './sand-model.js?v=f78a1983';
+import {setBeach} from './sand-themes.js?v=2443e9bd';
+import * as T from './three.js?v=2443e9bd';
+import {names,sculpture,place,palette,step} from './sand-model.js?v=2443e9bd';
 const tools=['Mound','Carve','Smooth','Tower','Gate','Spire','Shell','Flag','Starfish','Palm','Turtle','Steps'];
 const swatches=['Honey','Lagoon','Coral','Orchid','Leaf','Pearl'];
-const defaults=[[5,5,0],[4,7,0],[5,5,0],[3,5,0],[4,4,0],[3,6,1],[2,3,2],[3,5,2],[2,2,0],[4,5,4],[4,4,1],[3,3,0]];
-const templates=[
- [[0,0,-3,3,6,0,0],[5,-3,-4,7,3,0,1],[3,0,-3,9,4,0,0],[5,3,-4,7,3,0,1],[7,0,-3,3,3,0,2],[4,0,2,4,4,0,0],[3,-5,2,4,3,0,0],[3,5,2,4,3,0,0],[11,0,5,2,2,0,0],[8,-4,7,2,2,1,2],[6,6,6,3,2,14,5]],
- [[0,-3,-3,5,6,0,0],[0,4,-5,3,5,0,0],[9,-5,-4,9,5,2,4],[9,-2,-5,6,4,0,4],[9,5,-5,6,6,1,1],[10,0,2,4,6,2,1],[10,-5,5,3,3,3,4],[10,2,7,4,2,1,1],[6,7,4,4,2,1,2],[8,-8,1,3,2,0,0],[8,6,-1,3,2,0,2]],
- []
-];
+const defaults=[[6,8,0],[6,9,0],[6,4,0],[3,5,0],[4,4,0],[3,6,1],[2,3,2],[3,5,2],[2,2,0],[4,5,4],[4,4,1],[3,3,0]];
 const glyphs=[
  '<path d="M2 19q2-5 5-6c2-7 8-11 12 1l3 5z" fill="#efc17e"/><path d="M7 13q3-7 7-5l-2 3-2 1-1 3z" fill="#fff2bd"/>',
  '<path stroke="#f6ce88" stroke-width="2.9" d="m9 15 7-8m-2-2 4 4 3-4-3-3Z" fill="none"/><path d="m4 11 8 8c-9 4-11 1-8-8" fill="#99e5e7"/>',
@@ -46,7 +42,6 @@ main{display:grid;position:absolute;inset:0;grid-template-rows:auto 1fr auto;gri
 header{grid-area:top;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:linear-gradient(to right,#143c54,#081e34);border-bottom:1px solid var(--edge)}
 h1{font:700 23px Georgia,Arial,sans-serif;letter-spacing:-.03em;color:#ffdd96}header p{margin-left:auto;text-align:right;color:#bbdbed;font-size:11px;max-width:110px}header button{width:42px;height:42px;border-radius:50%}
 #stage{grid-area:stage;position:relative;overflow:hidden;min-height:0;background:radial-gradient(circle at 20% 27%,#fff8c4 0 4%,#ffe89480 4.5%,transparent 19%),linear-gradient(#479fce,#cce6e8 24%,#ffe7bb 39%,#f7c491 44%,#3198ac 44.3%,#166881 63%,#183e58 98%);isolation:isolate}
-#stage:before{content:'';position:absolute;inset:44% 0 5%;background:repeating-linear-gradient(-1deg,transparent 0 6px,#8bdfe91a 7px 8px),linear-gradient(98deg,transparent 6%,#fff9be77 19%,transparent 30%);mask-image:linear-gradient(black,transparent)}
 #stage:after{content:'';position:absolute;bottom:7%;left:7%;width:86%;height:39%;background:radial-gradient(ellipse at center,#021a2dbb 0 34%,transparent 71%);z-index:-1}
 canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none;position:absolute;inset:0}
 #turn{position:absolute;inset:auto 0 7px;display:flex;justify-content:center;align-items:center;gap:10px;padding:0 6px;pointer-events:none}
@@ -90,58 +85,231 @@ article{width:min(395px,100%);padding:22px;display:grid;gap:13px;border-radius:2
 `;
 function table(canvas,light){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!light,powerPreference:'low-power'});
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.05,80),key=new T.DirectionalLight(0xffebc8,2.36);
- key.position.set(-4,7,2);scene.add(key,new T.HemisphereLight(0xfffaff,0xedbbb0,1.74));
- const V=(...args)=>new T.Vector3(...args);
- const ring=new T.Mesh(new T.CircleGeometry(1.505,56),new T.MeshBasicMaterial({color:0xe2ad6e,side:T.DoubleSide}));
- scene.add(ring);ring.position.y=-.006;ring.rotation.x=-Math.PI/2;
- let work,width=1,height=1,yaw=.3,dim=1;
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,80);
+ const key=new T.DirectionalLight(0xffe8bf,2.55),fill=new T.DirectionalLight(0xbbe8ff,.64);
+ key.position.set(-6,5,3);fill.position.set(3,3,-5);
+ scene.add(key,fill,new T.HemisphereLight(0xfffaff,0xf2b08e,1.32));
+ const base=new T.Mesh(new T.CircleGeometry(1.505,64),new T.MeshBasicMaterial({color:0xd09456,side:T.DoubleSide}));
+ base.position.y=-.006;base.rotation.x=-Math.PI/2;scene.add(base);
+ const depth=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false,transparent:true});
+ const brush={value:new T.Vector3(0,0,-1)},ink={value:new T.Color()};
+ // Keep shader programs and depth pass alive while a fingertip moves between cells.
+ const solid=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ const land=solid.clone();land.flatShading=true;land.onBeforeCompile=coat;
+ const tint=solid.clone();tint.transparent=true;tint.opacity=.66;tint.depthWrite=false;
+ tint.forceSinglePass=true;tint.emissive.setHex(0x073432);
+ tint.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float rim=1.-smoothstep(.08,.46,abs(dot(normal,normalize(vViewPosition))));
+   outgoingLight=mix(outgoingLight,vec3(.16,.93,1.),.78*rim);
+   #include <opaque_fragment>`)
+ };
+ const V=(...v)=>new T.Vector3(...v);
+ let work,meta,ground,parts=[],tops=[],ghost,aim,aimKey='',changed=false;
+ let width=1,height=1,yaw=.3,frame=0,cy=.25,d=7;
+ const pitch=.635,sp=Math.sin(pitch),cp=Math.cos(pitch);
  const project=(x,y,z)=>{const v=V(x,y,z).project(cam);return [(v.x+1)*width*.5,(1-v.y)*height*.5]};
  function draw(){
   if(!work)return;
-  const pitch=.535,sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
-  // Fit even tall towers and wide designs between the name and rotation strip.
-  const y=Math.max(.23,dim*.33),fov=Math.tan(cam.fov*Math.PI/360);
-  const hv=fov*clamp((height-(height>400?150:95))/height,.5,.92),hw=fov*cam.aspect*.93;
-  let d=0;
-  const pos=work.children[0].geometry.attributes.position.array;
-  for(let i=0;i<pos.length;i+=3){
-   const x=pos[i],v=pos[i+1]-y,z=pos[i+2],w=x*sy+z*cy;
-   d=Math.max(d,w*cp+v*sp+Math.max(Math.abs(x*cy-z*sy)/hw,Math.abs(v*cp-w*sp)/hv))
-  }
-  cam.position.set(d*sy*cp,y+d*sp,d*cy*cp);
-  cam.lookAt(0,y,0);cam.updateMatrixWorld();renderer.render(scene,cam)
+  cam.position.set(d*Math.sin(yaw)*cp,cy+d*sp,d*Math.cos(yaw)*cp);
+  cam.lookAt(0,cy,0);cam.updateMatrixWorld();
+  if(!frame)frame=requestAnimationFrame(()=>{frame=0;renderer.render(scene,cam)})
  }
- function clear(){if(work){scene.remove(work);work.children[0].geometry.dispose();work.children[0].material.dispose()}}
- function update(design){clear();work=sculpture(design);dim=work.children[0].geometry.boundingBox.max.y;scene.add(work);draw()}
+ // Fit the turntable over a full orbit. Pre-fit a tool when it is chosen,
+ // so moving a tall ghost cannot change where the fingertip will land.
+ function fit(){
+  if(!work)return;
+  const f=Math.tan(cam.fov*Math.PI/360),hw=f*cam.aspect*.935;
+  const hv=f*clamp(1-(height>500?146:height>380?116:96)/height,.53,.94);
+  const across=Math.hypot(cp,1/hw);
+  let wide=1.51*across,top=1.12*(cp/hv+sp)+.77*(sp/hv-cp);
+  function include(r,y){
+   wide=Math.max(wide,r*across+y*sp);
+   top=Math.max(top,y*(cp/hv+sp)+r*(sp/hv-cp))
+  }
+  const pos=work.geometry.attributes.position.array;
+  for(let i=meta.offsets[0];i<pos.length;i+=3)include(Math.hypot(pos[i],pos[i+2]),pos[i+1]);
+  if(meta.tool){
+   const p=place(meta.tool),probe=sculpture([],{ghost:meta.tool,material:solid}).children[0];
+   const lift=probe.geometry.boundingBox.max.y-.106;
+   drop(probe);
+   const radius=p.r*meta.footprints[p.k];
+   // Check each valid snap point once, rather than refitting at pointer frequency.
+   for(let i=-10;i<=10;i++)for(let j=-10;j<=10;j++){
+    const s=Math.min(step,(1.48-radius)/(Math.hypot(i,j)||1)),x=i*s,z=j*s;
+    include(Math.hypot(x,z)+radius,lift+meta.heightAt(x,z))
+   }
+   if(p.k===7)parts.forEach((a,i)=>{
+    const t=place(a);
+    if(t.k===3||t.k===5)include(Math.min(1.48,Math.hypot(t.x,t.z)+radius+.65*t.r),Math.min(1.992,tops[i]+lift))
+   })
+  }
+  meta.top=top;meta.wide=wide;meta.hw=hw;meta.hv=hv;
+  reframe()
+ }
+ function toolKey(a){return a&&a[0]>=3?a[0]+'/'+a[3]+'/'+a[4]:''}
+ function prepare(part){
+  if(!work||toolKey(part)===toolKey(meta.tool))return;
+  if(aim&&toolKey(part)!==toolKey(aim))preview(null);
+  meta.tool=toolKey(part)?[part[0],0,0,...part.slice(3)]:null;
+  fit()
+ }
+ function reframe(){
+  let {wide,top,hw,hv}=meta;
+  const bottom=1.51*(cp+sp/hv);
+  if(ghost&&toolKey(aim)!==toolKey(meta.tool)){
+   const h=ghost.geometry.boundingBox.max.y;
+   wide=Math.max(wide,1.49*Math.hypot(cp,1/hw)+h*sp);
+   top=Math.max(top,h*(cp/hv+sp)+1.49*(sp/hv-cp))
+  }
+  cy=Math.max(.22,(top-bottom)*hv/(2*cp));
+  d=Math.max(wide-cy*sp,bottom+cy*(cp/hv-sp));
+  draw()
+ }
+ // Draw the brush on the actual surface so its edge follows the slope at every zoom.
+ function coat(shader){
+  shader.uniforms.uBrush=brush;shader.uniforms.uInk=ink;
+  shader.vertexShader='varying vec3 sandXYZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsandXYZ=position;');
+  shader.fragmentShader='varying vec3 sandXYZ;uniform vec3 uBrush,uInk;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 cell=fract(floor(sandXYZ*168.)*.1031);
+   cell+=dot(cell,cell.yzx+33.33);
+   float fleck=fract((cell.x+cell.y)*cell.z);
+   outgoingLight*=mix(.94,1.055,fleck);
+   // Add depth in hollows and a sunlit ridge to raised sand, even at phone scale.
+   float lift=smoothstep(.125,.45,sandXYZ.y);
+   float low=(1.-smoothstep(.03,.095,sandXYZ.y))*(1.-smoothstep(1.1,1.18,length(sandXYZ.xz)));
+   outgoingLight*=vec3(1.)+vec3(.13,.18,.24)*lift-vec3(.33,.45,.53)*low;
+   if(uBrush.z>0.) {
+    float r=length(sandXYZ.xz-uBrush.xy),px=max(.001,fwidth(r)),edge=abs(r-uBrush.z)/px;
+    float fill=1.-smoothstep(uBrush.z-px,uBrush.z+px,r);
+    float bands=abs(fract(sandXYZ.y*12.5+.5)-.5)/max(.001,12.5*fwidth(sandXYZ.y));
+    float contour=(1.-smoothstep(.08,.9,bands))*smoothstep(.12,.22,sandXYZ.y);
+    outgoingLight=mix(outgoingLight,uInk,.19*fill);
+    outgoingLight*=1.-.24*contour*fill;
+    outgoingLight=mix(outgoingLight,vec3(.008,.065,.09),.91*(1.-smoothstep(1.5,3.,edge)));
+    outgoingLight=mix(outgoingLight,mix(uInk,vec3(1.),.55),1.-smoothstep(.45,1.35,edge));
+   }
+   #include <opaque_fragment>`)
+ }
+ function drop(mesh){
+  if(!mesh)return;
+  scene.remove(mesh);mesh.geometry.dispose();
+ }
+ function update(design){
+  drop(work);parts=design;meta={material:solid};
+  work=sculpture(parts,meta).children[0];scene.add(work);
+  const g=work.geometry,a=g.attributes.position.array,n=meta.offsets[0];
+  ground=a.slice(0,n);changed=false;
+  // Only the terrain receives the brush. Towers and flags remain clear in front of it.
+  g.addGroup(0,n/3,0);g.addGroup(n/3,(a.length-n)/3,1);
+  work.material=[land,solid];
+  tops=parts.map((part,j)=>{
+   let y=0;for(let i=meta.offsets[j]+1;i<meta.offsets[j+1];i+=3)y=Math.max(y,a[i]);
+   return y
+  });
+  fit();aimKey='!';preview(aim)
+ }
+ function sculpt(p){
+  const attr=work.geometry.attributes.position,a=attr.array;
+  a.set(ground);
+  if(p){
+   const R=brush.value.z;
+   for(let i=0;i<meta.surface;i+=3){
+    const x=a[i],z=a[i+2];
+    if(Math.abs(x-p.x)<=R&&Math.abs(z-p.z)<=R)a[i+1]=meta.heightAt(x,z,p)
+   }
+   // Keep decorative sand chips on the forecast surface too.
+   for(let i=meta.surface;i<ground.length;i+=9){
+    const delta=meta.heightAt(a[i+3],a[i+2],p)+.003-ground[i+1];
+    for(let j=1;j<=7;j+=3)a[i+j]+=delta
+   }
+  }
+  attr.clearUpdateRanges();attr.addUpdateRange(0,ground.length);attr.needsUpdate=true;changed=!!p
+ }
+ function preview(part){
+  aim=part;
+  const k=part?part.join(','):'';
+  if(!work||aimKey===k)return;
+  aimKey=k;
+  const p=part&&place(part);
+  brush.value.set(p?.x||0,p?.z||0,p?p.r*meta.footprints[p.k]:-1);
+  if(p)ink.value.set([0xffbc32,0xff6349,0x35bfee][p.k]||0x18dad0);
+  const terrain=p&&p.k<3?p:null;
+  if(changed||terrain)sculpt(terrain);
+  if(!p||terrain){drop(ghost);ghost=null}
+  else{
+   const next=sculpture(parts,{ghost:part,material:tint}).children[0];
+   const g=ghost?.geometry,src=next.geometry;
+   if(g&&g.attributes.position.count===src.attributes.position.count){
+    // Same topology: update existing GPU buffers instead of reallocating on every move.
+    for(const name of ['position','color','normal']){
+     g.attributes[name].array.set(src.attributes[name].array);g.attributes[name].needsUpdate=true
+    }
+    g.boundingBox.copy(src.boundingBox);g.boundingSphere=null;src.dispose()
+   }else{
+    drop(ghost);ghost=next;
+    // A depth prepass keeps the far side of a translucent piece from bleeding through.
+    const shell=new T.Mesh(ghost.geometry,depth);shell.renderOrder=1;
+    ghost.renderOrder=2;ghost.add(shell);scene.add(ghost)
+   }
+  }
+  reframe()
+ }
+ function marker(part){
+  const p=place(part),i=parts.indexOf(part);
+  const y=i>=0&&p.k>=3?tops[i]:part===aim&&ghost?ghost.geometry.boundingBox.max.y:
+   meta.heightAt(p.x,p.z,part===aim&&p.k<3?p:null);
+  return project(p.x,y,p.z)
+ }
+ // Intersect the actual triangles, not a flat plane. The original surface stays
+ // pickable during a preview, so the hovered mound cannot move its own cursor.
+ function hit(x,y,a,start,end){
+  const o=cam.position,v=V(2*x/width-1,1-2*y/height,.5).unproject(cam).sub(o);
+  let best=Infinity,index=-1;
+  for(let i=start;i<end;i+=9){
+   const ax=a[i],ay=a[i+1],az=a[i+2],bx=a[i+3]-ax,by=a[i+4]-ay,bz=a[i+5]-az;
+   const cx=a[i+6]-ax,cy=a[i+7]-ay,cz=a[i+8]-az;
+   const px=v.y*cz-v.z*cy,py=v.z*cx-v.x*cz,pz=v.x*cy-v.y*cx,det=bx*px+by*py+bz*pz;
+   if(Math.abs(det)<1e-12)continue;
+   const sx=o.x-ax,sy=o.y-ay,sz=o.z-az,u=(sx*px+sy*py+sz*pz)/det;
+   if(u< -1e-6||u>1.000001)continue;
+   const qx=sy*bz-sz*by,qy=sz*bx-sx*bz,qz=sx*by-sy*bx,w=(v.x*qx+v.y*qy+v.z*qz)/det;
+   if(w< -1e-6||u+w>1.000001)continue;
+   const t=(cx*qx+cy*qy+cz*qz)/det;
+   if(t>0&&t<best){best=t;index=i}
+  }
+  const t=index<0?-o.y/v.y:best;
+  return {index,xx:o.x+v.x*t,zz:o.z+v.z*t}
+ }
  function coords(clientX,clientY){
   const rect=canvas.getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top;
-  const v=V(2*x/width-1,1-2*y/height,.5).unproject(cam).sub(cam.position);
-  const k=(.105-cam.position.y)/v.y;
-  const xx=cam.position.x+v.x*k,zz=cam.position.z+v.z*k;
-  return {x,z:y,xx:xx/step,zz:zz/step,inside:k>0&&Math.hypot(xx,zz)<=1.52}
+  const {index,xx,zz}=hit(x,y,ground,0,meta.surface);
+  return {x,z:y,xx:xx/step,zz:zz/step,inside:index>=0||Math.hypot(xx,zz)<=1.52}
  }
  function pick(design,p){
+  const {index}=hit(p.x,p.z,work.geometry.attributes.position.array,0,work.geometry.attributes.position.array.length);
+  if(index>=meta.offsets[0])return meta.offsets.findIndex(i=>i>index)-1;
   let best=Infinity,idx=-1;
   design.forEach((a,i)=>{
-   const part=place(a),[x,y]=project(part.x,.11,part.z);
-   const top=project(part.x,.11+(part.k<3?.14:part.h*.061+.55*part.r),part.z)[1];
+   const q=place(a),h=meta.heightAt(q.x,q.z),[x,y]=project(q.x,h,q.z);
+   const top=q.k>=3?project(q.x,tops[i],q.z)[1]:y;
    const d=Math.hypot(p.x-x,p.z-clamp(p.z,top,y));
-   const range=Math.max(20,Math.hypot(...project(part.x+part.r*Math.cos(yaw),.11,part.z-part.r*Math.sin(yaw)).map((v,j)=>v-(j?y:x))));
-   if(d<range&&d<=best){best=d;idx=i}
+   const radius=q.r*meta.footprints[q.k];
+   const reach=project(q.x+radius*Math.cos(yaw),h,q.z-radius*Math.sin(yaw))[0]-x;
+   if(d<=Math.max(22,q.k<3?reach:12)&&d<=best){best=d;idx=i}
   });return idx
  }
  function resize(){
   width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);
-  const dpr=Math.min(light?1:1.75,window.devicePixelRatio||1,Math.sqrt(1350000/(width*height)));
+  const dpr=Math.min(light?1.25:2,window.devicePixelRatio||1,Math.sqrt(1550000/(width*height)));
   renderer.setDrawingBufferSize(width,height,dpr);
-  cam.aspect=width/height;cam.updateProjectionMatrix();draw()
+  cam.aspect=width/height;cam.updateProjectionMatrix();fit()
  }
- return {update,coords,resize,pick,project,turn(angle){yaw+=angle;draw()},get yaw(){return yaw},
-  dispose(){clear();ring.geometry.dispose();ring.material.dispose();renderer.dispose();renderer.forceContextLoss()}}
+ return {update,coords,resize,pick,project,preview,prepare,marker,turn(angle){yaw+=angle;draw()},get yaw(){return yaw},
+  dispose(){cancelAnimationFrame(frame);drop(work);drop(ghost);drop(base);[base.material,solid,land,tint,depth].forEach(m=>m.dispose());renderer.dispose();renderer.forceContextLoss()}}
 }
 
-export function openStudio({container,player,submit,close,cue,light=false}){
+export function openStudio({container,player,round=0,submit,close,cue,light=false}){
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  const $=s=>root.querySelector(s);
  const on=(el,name,cb,capture=false)=>el.addEventListener(name,cb,{signal:ac.signal,capture});
@@ -149,70 +317,205 @@ export function openStudio({container,player,submit,close,cue,light=false}){
  const meter=(id,label)=>'<div>'+button(id+'Dn','minus','Less '+label)+'<span>'+label+'<b id="'+id+'"></b></span>'+button(id+'Up','plus','More '+label)+'</div>';
  container.append(host);
  root.innerHTML=`<style>${css}
- #pointer{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:33px;height:22px;border-radius:50%;background:#31ded455;box-shadow:0 0 0 2px #05334f93,inset 0 0 0 3px #fff;display:grid;place-items:center;color:#082644;font:800 15px Arial,sans-serif}
+ #pointer{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#123a47da;box-shadow:0 0 0 2px #0529347a,inset 0 0 0 3px #fff9d4;display:grid;place-items:center;color:white;font:600 24px Arial,sans-serif}
+ #pointer.placed{width:21px;height:21px;margin-top:-8px;font-size:14px;background:#086057}
+ #pointer.preview{font-size:12px;color:white;background:#062c43c9;border-radius:12px;box-shadow:none;width:auto;height:auto;padding:3px 7px;transform:translate(-50%,-145%)}
+ #pointer.guide{background:#0a605c;color:#ffe990}
+ #pointer.guide:after{content:"";position:absolute;inset:-4px;border:3px solid #fff;border-radius:50%;animation:guide 1.6s infinite}
+ @keyframes guide{from{transform:scale(.7);opacity:1}to{transform:scale(1.6);opacity:0}}
+ #callout{position:absolute;pointer-events:none;transform:translate(-50%,-115%);color:#fff6c9;background:#11354beb;border-radius:14px;font-size:14px;padding:6px 10px;white-space:nowrap;box-shadow:0 4px 15px #0023303b}
+ #callout:not([hidden]){animation:rise .92s both}
+ @keyframes rise{0%{transform:translate(-50%,-65%);opacity:0}22%,77%{opacity:1}100%{opacity:0;transform:translate(-50%,-180%)}}
+ #guide,#try{display:none}
+ main.practice #guide{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px}
+ #guide>span{width:64px;height:64px;background:#082136;display:grid;place-items:center;border-radius:18px;border:1px solid #7edce459}
+ #guide svg{width:48px;height:48px}
+ #guide h2{font:bold 24px/1.18 Georgia,serif;color:#ffe19e;margin:3px 0}
+ #guide p{grid-column:1/-1;font:500 16px/1.45 Arial,sans-serif;color:#d8f2ff;padding:6px 0}
+ #dots{display:flex;gap:7px;grid-column:1/-1;margin:0 0 10px}
+ #dots i{height:5px;flex:1;border-radius:8px;background:#37586c}
+ #dots .on{background:#ffc955}
+ .practice #desk>:not(#guide):not(#try):not(#skip){display:none}
+ .practice :is(#nameplate,#left,#right,#help){display:none}
+ .practice #try{display:flex;min-height:49px;font-size:16px}
+ .practice #skip{min-height:41px;background:transparent;border:none;color:#b8e4ed}
+ #skip[hidden],main:not(.practice) #skip{display:none}
+ #help{font:800 20px Georgia,serif;color:#ffdb83}
+ #nameplate>span{display:grid;flex:1;min-width:0;text-align:center;padding:1px 5px;gap:1px}
+ #nameplate small{font-size:9px;letter-spacing:.18em}
+ #nameplate button{min-width:42px;min-height:40px}
+ #nameplate{min-width:min(250px,90%)}
+ #primary{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ #primary button{min-height:44px;font-size:14px;line-height:1.05}
+ #place{background:#116763;border-color:#65bfb4}
+ #place:hover{background:#187979}
+ #place svg{width:23px;height:23px}
+ #turn{align-items:center}#hint{min-width:140px;max-width:min(66%,460px);padding:8px 12px}
+ .practice #hint{max-width:95%;font-size:15px}
+ #kit button[aria-pressed="true"]{background:#2b5366}
+ #topline small{font-size:11px}
+ #topline span{font-size:12px}
+ @container(min-width:840px){
+  .practice #desk{padding:34px;gap:20px}
+  #guide h2{font-size:29px}#guide p{font-size:18px}
+  #primary button{font-size:16px;min-height:52px}
+  #hint{font-size:16px;padding:11px 18px}
+ }
+ @container(max-width:380px){
+  header{gap:6px;padding-left:9px;padding-right:9px}header p{font-size:10px;max-width:80px}
+  h1{font-size:19px}#nameplate{padding:0}#primary button{font-size:13px}
+  #topline small{font-size:10px}#guide h2{font-size:22px}
+  #hint{padding:6px 8px}
+ }
+ @container(max-height:710px){
+  .practice #desk{gap:5px}#guide h2{font-size:22px}#guide p{font-size:14px;padding:0 0 4px}
+  #guide>span{width:45px;height:45px}#guide svg{width:32px;height:32px}
+  #dots{margin:0 0 3px}#nameplate{padding:0}#nameplate button{min-height:37px}#primary button{min-height:40px}
+ }
+ @media(prefers-reduced-motion:reduce){#pointer.guide:after{animation:none}#callout:not([hidden]){animation:none}}
  </style>
  <main role="dialog" aria-modal="true" aria-label="Sand Studio">
- <header><div><small>Boardwalk • Beach</small><h1>Sand Studio</h1></div><p id="saved" role="status"></p>${button('leave','close','Close studio')}</header>
+ <header><div><small>Boardwalk • Beach</small><h1>Sand Studio</h1></div><p id="saved" role="status"></p><button id="help" aria-label="Practice building" title="Practice building">?</button>${button('leave','close','Close studio')}</header>
  <div id="stage">
- <canvas tabindex="0" aria-label="Sculpture. Use arrows to aim and Space to place."></canvas>
- <div id="pointer" hidden>+</div>
- <div id="nameplate">${button('prev','prev','Previous sculpture name')}<b id="title"></b>${button('next','next','Next sculpture name')}</div>
+ <canvas tabindex="0" aria-label="Sand. Aim with the arrows and place with Space."></canvas>
+ <div id="pointer" hidden aria-hidden="true">+</div><div id="callout" hidden></div>
+ <div id="nameplate">${button('prev','prev','Previous beach theme')}<span><small>Beach theme</small><b id="title"></b></span>${button('next','next','Next beach theme')}</div>
  <div id="turn">${button('left','rotate','Turn view left')}<div id="hint" role="status"></div>${button('right','rotate','Turn view right')}</div>
  </div>
  <section id="tools" aria-label="Sculpture tools"><div id="desk">
+ <div id="guide" aria-live="polite">
+ <div id="dots"><i></i><i></i><i></i></div><span></span>
+ <div><small></small><h2></h2></div><p></p>
+ </div><button id="try" class="gold"></button><button id="skip" hidden>Skip practice</button>
  <div id="topline"><small id="mode">Sculpt & decorate</small><span id="count"></span></div>
  <div id="kit">${tools.map((t,i)=>button('tool'+i,i,t,t)).join('')}</div>
  <div id="tone">${palette.map((c,i)=>'<button id="tone'+i+'" aria-label="'+swatches[i]+'" title="'+swatches[i]+'"><i style="--color:#'+c.toString(16)+'"></i></button>').join('')}</div>
  <div class="tune">${meter('size','Size')}${meter('rise','Height')}${button('rotate','rotate','Rotate piece','Turn')}</div>
- <div class="actions">${button('move','move','Move and edit pieces','Edit')}${button('delete','delete','Delete selected piece','Delete')}${button('undo','undo','Undo change','Undo')}${button('new','new','New or blank design','New')}</div>
- <button id="publish" class="gold">Enter contest</button>
+ <div class="actions">${button('move','move','Move and edit pieces','Edit')}${button('delete','delete','Delete selected piece','Delete')}${button('undo','undo','Undo change','Undo')}${button('new','new','New blank design','New')}</div>
+ <div id="primary"><button id="place"></button><button id="publish" class="gold">Enter contest</button></div>
  </div></section>
  <div id="cover" hidden><article aria-label="Studio confirmation" role="dialog"><h2></h2><p></p><div id="options" style="display:grid;gap:8px"></div><button id="cancel">Keep editing</button></article></div>
  </main>`;
  const canvas=$('canvas'),pointer=$('#pointer'),cover=$('#cover'),saveStatus=$('#saved'),options=$('#options'),hint=$('#hint');
- const storageKey='bw.sand.studio.v1.'+String(player),history=[];
- let current={name:0,parts:clone(templates[0])},empty=true;
+ // Each round has one personal workbench. The illustrated demo, old template
+ // drafts and public gallery entries never supply the contest design.
+ const playerKey=String(player),storageKey='bw.sand.draft.v2.'+playerKey,guideKey='bw.sand.lesson.v2.'+playerKey,history=[];
+ const blank=()=>({name:0,parts:[]});
+ let current=blank(),draft=null,trained=false;
  try{
   const d=JSON.parse(localStorage.getItem(storageKey));
-  if(d&&valid(d.parts)&&Number.isInteger(d.name)&&names[d.name]){current=d;empty=false}
+  if(d&&d.round===round&&valid(d.parts)&&d.parts.length&&Number.isInteger(d.name)&&names[d.name])
+   draft={name:d.name,parts:clone(d.parts)};
+  trained=localStorage.getItem(guideKey)==='done'
  }catch{}
  let view;
  try{view=table(canvas,light)}catch(err){host.remove();throw err}
- let edit=false,sel=-1,tool=3,recipe=[3,0,0,5,3,0,0],keyX=0,keyZ=6,cursor=false;
+ let edit=false,sel=-1,tool=0,recipe=[0,0,0,8,6,0,0],keyX=0,keyZ=0,cursor=false;
  let killed=false,busy=false,pending=null,frame=0,notice,armed=false,padMode=false,padFocus=null,padBefore=[],repeat=0,prior=0,stepped=0,orbited=0;
+ let practice=-1,returnTo=null,beach=-1,calloutTimer,showGhost=false;
  const sound=key=>{try{cue?.(key)}catch{}};
  const setPress=(node,b)=>node.setAttribute('aria-pressed',String(b));
  const selected=()=>sel<0?recipe:current.parts[sel];
+ const coarse=matchMedia('(pointer:coarse)').matches;
+ const lesson=[
+  ['Raise a mound','Mound is selected. Try the glowing spot to lift the sand. You can change its size and height in your build.','Raise sand',[0,0,0,8,6,0,0]],
+  ['Build a tower','Place a tower on the mound. When you build your own, choose Tower and tap anywhere on the sand.','Place tower',[3,0,0,7,4,0,0]],
+  ['Plant a flag','Plant a flag on the tower. In your build, pick a color or use Edit to move a piece.','Plant flag',[7,0,0,3,4,0,2]]
+ ];
+ function showLesson(){
+  const done=practice===lesson.length;
+  const [title,body,action,part]=done?['Ready to build',returnTo?'Practice ends here. Your own work is just as you left it.':'This was practice. Your own beach starts empty. Try a new theme, then add your first piece.',returnTo?'Back to my build':'Start my build',lesson[2][3]]:lesson[practice];
+  $('#guide h2').textContent=title;$('#guide p').textContent=body;
+  $('#guide small').textContent=done?'Practice complete':'Practice • '+(practice+1)+' of 3';
+  $('#guide span').innerHTML=svg(part[0]);
+  root.querySelectorAll('#dots i').forEach((n,i)=>n.classList.toggle('on',i<=practice));
+  $('#try').textContent=action;
+  $('#skip').hidden=done;$('#skip').textContent=returnTo?'Back to my build':'Skip practice';
+  saveStatus.textContent='Practice only';
+  pointer.hidden=done;
+  if(!done){
+   const [x,y]=view.marker(practice===2?current.parts[1]:[0,0,0,0,3,0,0]);
+   pointer.style.left=x+'px';pointer.style.top=y+'px';
+  }
+  hint.textContent=done?'Your practice pieces stay here':padMode?'Press A to try it':(coarse?'Tap':'Click')+' the glowing +';
+ }
+ function setLesson(on){
+  $('main').classList.toggle('practice',on);
+  pointer.className=on?'guide':'';pointer.textContent='+';
+  clearTimeout(notice);$('#callout').hidden=true;pending=null;
+  view.preview(null);
+ }
+ function startLesson(replay=false){
+  if(replay)returnTo=current;
+  practice=0;current=blank();sel=-1;edit=cursor=showGhost=false;
+  setLesson(true);view.resize();sync();focus(null)
+ }
+ function endLesson(){
+  if(practice<0)return;
+  try{localStorage.setItem(guideKey,'done')}catch{}
+  practice=-1;setLesson(false);view.resize();
+  if(returnTo){
+   current=returnTo;returnTo=null;saveStatus.textContent='Your build';
+   sync();tip();focus(null)
+  }else {current=blank();keyX=keyZ=0;changeTool(0,false);begin()}
+ }
+ function practiceStep(){
+  if(practice<0)return;
+  if(practice===lesson.length){endLesson();return}
+  const piece=lesson[practice][3].slice();
+  current.parts.push(piece);practice++;sound('point');sync();flash(piece,tools[piece[0]]+' added');focus(null)
+ }
  function store(){
-  try{localStorage.setItem(storageKey,JSON.stringify(current));saveStatus.textContent='Draft saved here'}
-  catch{saveStatus.textContent='Draft not saved'}
+  if(practice>=0)return;
+  try{
+   if(!current.parts.length){localStorage.removeItem(storageKey);saveStatus.textContent='Fresh sand';return}
+   localStorage.setItem(storageKey,JSON.stringify({...current,round}));saveStatus.textContent='Draft saved here'
+  }catch{saveStatus.textContent='Draft not saved'}
  }
  function checkpoint(){
+  if(practice>=0)return;
   history.push({name:current.name,parts:clone(current.parts)});if(history.length>45)history.shift()
  }
  function tip(text){
   clearTimeout(notice);
-  const help=padMode?'Stick to aim · A to place · D-pad for tools':matchMedia('(pointer:coarse)').matches?'Tap sand to add · Edit to move':'Click sand to add · Edit to move';
-  hint.textContent=text||(edit?(sel>=0?'Drag the selected piece to move':'Select a piece on the sand'):help);
+  if(practice>=0){showLesson();return}
+  const help=padMode?'Aim with stick • A to place • D-pad for tools':
+    (coarse?'Tap':'Click')+' sand to '+(['raise a mound','dig a hollow','smooth the surface'][tool]||'place '+tools[tool].toLowerCase());
+  hint.textContent=text||(edit?(sel>=0?'Drag to move • Adjust below':'Pick a piece on the sand'):help);
   if(text)notice=setTimeout(()=>tip(),2400)
  }
+ function flash(piece,text){
+  const n=$('#callout'),[x,y]=view.marker(piece);
+  clearTimeout(calloutTimer);n.hidden=true;n.textContent=text;
+  n.style.left=clamp(x,82,canvas.clientWidth-82)+'px';
+  n.style.top=clamp(y,74,canvas.clientHeight-20)+'px';
+  void n.offsetWidth;n.hidden=false;
+  calloutTimer=setTimeout(()=>n.hidden=true,930)
+ }
  function pointerAt(){
-  pointer.hidden=sel<0&&!cursor;
+  if(practice>=0){showLesson();return}
+  const placed=sel>=0&&!cursor;
+  const preview=cursor&&!edit&&showGhost&&current.parts.length<24?[tool,keyX,keyZ,...recipe.slice(3)]:null;
+  view.preview(preview);
+  pointer.hidden=!placed&&!cursor&&current.parts.length>0;
   if(pointer.hidden)return;
-  const loc=sel>=0?place(selected()):place([tool,keyX,keyZ,...recipe.slice(3)]);
-  const [x,y]=view.project(loc.x,.115,loc.z);
-  pointer.style.left=x+'px';pointer.style.top=y+'px';
-  pointer.style.backgroundColor=sel<0?'#31ded455':'#ffde6de6'
+  const [x,y]=view.marker(placed?selected():preview||[0,keyX,keyZ,0,3,0,0]);
+  pointer.className=placed?'placed':preview?'preview':current.parts.length?'':'guide';
+  pointer.textContent=placed?'✓':preview?'Preview':'+';
+  pointer.style.left=clamp(x,38,canvas.clientWidth-38)+'px';pointer.style.top=Math.max(preview?84:24,y)+'px';
  }
  function sync(rebuild=true){
-  if(rebuild)view.update(current.parts);
+  if(current.name!==beach){beach=current.name;setBeach($('#stage'),beach)}
+  if(rebuild){view.preview(null);view.update(current.parts)}
+  view.prepare(practice>=0||edit||current.parts.length>=24?null:recipe)
+  if(practice>=0){showLesson();return}
   const p=selected(),k=p[0],canEdit=!edit||sel>=0;
   $('#count').textContent=current.parts.length+' / 24 pieces';
   $('#title').textContent=names[current.name];
-  $('#mode').textContent=edit?(sel<0?'Select a piece':'Edit '+tools[k]):'Sculpt & decorate';
+  $('#mode').textContent=edit?(sel<0?'Select a piece':'Edit '+tools[k]):(sel>=0?'Adjust ':'Place ')+tools[k];
   tools.forEach((_,i)=>setPress($('#tool'+i),i===k&&canEdit));
   swatches.forEach((_,i)=>{const b=$('#tone'+i);b.disabled=!canEdit||![5,6,7,8,9,10].includes(k);setPress(b,i===p[6]&&!b.disabled)});
-  setPress($('#move'),edit);
+  setPress($('#move'),edit);$('#move').disabled=!current.parts.length;
   $('#size').textContent=p[4];$('#rise').textContent=p[3];
   for(const [id,j,min,max] of [['size',4,1,6],['rise',3,0,10]]){
    $('#'+id+'Dn').disabled=!canEdit||p[j]<=min;
@@ -220,33 +523,41 @@ export function openStudio({container,player,submit,close,cue,light=false}){
   }
   $('#undo').disabled=!history.length;$('#delete').disabled=sel<0;
   $('#publish').disabled=current.parts.length===0;
+  $('#place').innerHTML=edit?'Finish editing':svg(tool)+(['Raise sand','Dig sand','Smooth sand'][tool]||'Add '+tools[tool].toLowerCase());
+  $('#place').disabled=!edit&&current.parts.length>=24;
   $('#rotate').disabled=!canEdit||k<3;
   pointerAt()
  }
- function changeTool(k){
+ function changeTool(k,show=true){
   edit=false;sel=-1;tool=k;
   const [size,h,c]=defaults[k];
-  recipe=[k,0,0,h,size,0,c];tip(k<3?['Tap to raise the sand','Tap to dig a hollow','Tap to soften the sand'][k]:'Place '+tools[k].toLowerCase()+' on the sand');sync(false)
+  recipe=[k,0,0,h,size,0,c];cursor=show;showGhost=show;
+  tip();sync(false)
  }
  function mutate(j,v){
-  if(edit&&sel<0)return;
+  if(practice>=0||edit&&sel<0)return;
   const p=selected();
   if(p[j]===v)return;
   if(sel>=0)checkpoint();
   p[j]=v;
-  if(sel>=0)store();
+  if(sel>=0){store();if(!edit)recipe[j]=v;cursor=false}
+  else cursor=showGhost=true;
   sync(sel>=0);
-  if(sel<0&&j===5)tip('Turned '+v*22.5+'°')
+  if(j===5)tip('Turned '+v*22.5+'°')
  }
  function undo(){
-  if(!history.length)return;
-  current=history.pop();sel=-1;edit=false;store();sync();tip('Change undone')
+  if(practice>=0||!history.length)return;
+  current=history.pop();sel=-1;edit=cursor=showGhost=false;store();sync();tip('Change undone')
  }
  function add(x,z){
+  if(practice>=0){practiceStep();return}
   if(current.parts.length>=24){tip('24 pieces • Edit or undo to make space');return}
   const p=[tool,x,z,...recipe.slice(3)];
-  if(current.parts.some(q=>q.every((v,i)=>p[i]===v))&&tool>2){tip('That piece is already there');return}
-  checkpoint();current.parts.push(p);sound('toss');store();sync();tip()
+  if(current.parts.some(q=>q.every((v,i)=>p[i]===v))&&tool>2){tip('Already placed • Choose another spot');return}
+  checkpoint();current.parts.push(p);sel=current.parts.length-1;
+  keyX=x;keyZ=z;cursor=showGhost=false;
+  sound('toss');store();sync();flash(p,['Sand raised','Hollow dug','Sand smoothed'][tool]||tools[tool]+' added');
+  tip('Adjust this piece or '+(coarse?'tap':'click')+' to add another')
  }
  function modal(title,body,items){
   $('article h2').textContent=title;$('article p').textContent=body;options.replaceChildren();
@@ -258,13 +569,20 @@ export function openStudio({container,player,submit,close,cue,light=false}){
  }
  function dismiss(){
   if(busy)return;
-  cover.hidden=true;$('#tools').inert=false;$('#stage').inert=false;$('header').inert=false;focus(null)
+  $('#cancel').textContent='Keep editing';cover.hidden=true;$('#tools').inert=false;$('#stage').inert=false;$('header').inert=false;focus(null)
  }
- function fresh(i){
-  checkpoint();current={parts:clone(templates[i]),name:i===2?4:i};sel=-1;edit=false;store();dismiss();sync();tip()
+ function fresh(){
+  dismiss();history.length=0;draft=null;current=blank();keyX=keyZ=0;
+  changeTool(0,false);store();sync();focus(null)
+ }
+ function begin(){
+  saveStatus.textContent='Fresh sand';sync();tip();focus(null);
+  if(draft)modal('Finish your draft?', 'You have an unfinished build from this round on this device. Starting fresh clears that draft.',
+    [['Resume my draft',()=>{current=draft;draft=null;saveStatus.textContent='Draft restored';dismiss();sync();tip()}],['Start fresh',fresh]]);
+  if(draft)$('#cancel').textContent='Back to gallery'
  }
  async function publish(){
-  if(busy||killed||!current.parts.length||!valid(current.parts))return;
+  if(practice>=0||busy||killed||!current.parts.length||!valid(current.parts))return;
   busy=true;$('#cancel').disabled=true;
   const go=options.firstElementChild;go.disabled=true;go.textContent='Submitting…';
   try{
@@ -274,10 +592,11 @@ export function openStudio({container,player,submit,close,cue,light=false}){
    busy=false;$('#cancel').disabled=false;go.disabled=false;go.textContent='Try again';
    $('article p').textContent=err?.message||'Couldn’t submit. Try again.';focus($('#cancel'));return
   }
+  try{const d=JSON.parse(localStorage.getItem(storageKey));if(d?.round===round)localStorage.removeItem(storageKey)}catch{}
   if(!killed){busy=false;sound('point');leave()}
  }
  function leave(){if(killed)return;cleanup();close?.()}
- function back(){if(!cover.hidden)dismiss();else leave()}
+ function back(){if(draft&&!cover.hidden){leave();return}if(!cover.hidden)dismiss();else if(practice>=0&&returnTo)endLesson();else leave()}
  function focus(el){
   padFocus?.classList.remove('pad');padFocus=el;
   if(!padFocus){canvas.focus({preventScroll:true});return}
@@ -297,23 +616,25 @@ export function openStudio({container,player,submit,close,cue,light=false}){
     const axis=[-dy,dy,-dx,dx][d],cost=axis+Math.abs(d<2?dx:dy)*2;
     if(axis>4&&cost<dist){best=b;dist=cost}
    }
-  }else best=cover.hidden?$('#tool'+tool):$('#cancel');
+  }else best=cover.hidden?(practice>=0?$('#try'):$('#tool'+tool)):$('#cancel');
   if(best)focus(best)
  }
  const click=(id,action)=>on($('#'+id),'click',action);
- tools.forEach((_,i)=>click('tool'+i,()=>{changeTool(i);cursor=padMode;focus(null);pointerAt()}));
+ tools.forEach((_,i)=>click('tool'+i,()=>{changeTool(i);focus(null)}));
  swatches.forEach((_,i)=>click('tone'+i,()=>mutate(6,i)));
  for(const sign of [-1,1]){
   click('size'+(sign>0?'Up':'Dn'),()=>mutate(4,clamp(selected()[4]+sign,1,6)));
   click('rise'+(sign>0?'Up':'Dn'),()=>mutate(3,clamp(selected()[3]+sign,0,10)));
-  click(sign>0?'next':'prev',()=>{checkpoint();current.name=(current.name+sign+names.length)%names.length;store();sync(false)});
+  click(sign>0?'next':'prev',()=>{checkpoint();current.name=(current.name+sign+names.length)%names.length;store();sync(false);tip('Beach theme • '+names[current.name])});
   click(sign>0?'right':'left',()=>{view.turn(sign*Math.PI/8);pointerAt()})
  }
  click('rotate',()=>mutate(5,(selected()[5]+1)%16));
  click('move',()=>{edit=!edit;sel=-1;cursor=padMode;focus(null);sync(false);tip()});
- click('delete',()=>{if(sel>=0){checkpoint();current.parts.splice(sel,1);sel=-1;store();sync();tip('Piece removed')}});
- click('undo',undo);click('leave',back);click('cancel',dismiss);
- click('new',()=>modal('Start a sculpture','Choose a starting point. Undo brings back this design.',[['Blank sand',()=>fresh(2)],['Coral Keep',()=>fresh(0)],['Turtle Cay',()=>fresh(1)]]));
+ click('place',()=>{if(edit){$('#move').click();return}add(keyX,keyZ);focus(null)});
+ click('try',practiceStep);click('skip',endLesson);click('help',()=>startLesson(true));
+ click('delete',()=>{if(sel>=0){checkpoint();current.parts.splice(sel,1);sel=-1;edit=cursor=false;store();sync();tip('Piece removed')}});
+ click('undo',undo);click('leave',back);click('cancel',back);
+ click('new',()=>modal('Start fresh?', 'This clears your current draft. The new beach will have no pieces.',[['Clear and start fresh',fresh]]));
  click('publish',()=>modal('Enter “'+names[current.name]+'”?','One entry per 48-hour round. Everyone can see it on the beach. Your design locks when you submit.',[['Confirm entry',publish]]));
  function roundGrid(x,z){
   const f=Math.min(1,11.6/(Math.hypot(x,z)||1));
@@ -330,48 +651,85 @@ export function openStudio({container,player,submit,close,cue,light=false}){
   if(first)checkpoint();p[1]=keyX=x;p[2]=keyZ=z;
   store();sync()
  }
+ function choosePosition(e){
+  const q=view.coords(e.clientX,e.clientY);
+  if(!q.inside||!Number.isFinite(q.xx+q.zz))return false;
+  const [x,z]=roundGrid(q.xx,q.zz);
+  if(!cursor||keyX!==x||keyZ!==z||!showGhost){
+   keyX=x;keyZ=z;cursor=showGhost=true;pointerAt()
+  }
+  return true
+ }
  on(canvas,'contextmenu',e=>e.preventDefault());
  on(canvas,'pointerdown',e=>{
-  if(pending||!cover.hidden)return;
-  focus(null);cursor=false;
-  const pos=view.coords(e.clientX,e.clientY);
-  const grab=edit&&e.button===0?view.pick(current.parts,pos):-1;
-  if(edit&&e.button===0)select(grab);
-  pending={id:e.pointerId,x:e.clientX,y:e.clientY,pos,grab,moved:false,turn:e.button===2||e.shiftKey||!pos.inside&&grab<0};
+  if(pending||!cover.hidden||e.button!==0&&e.button!==2)return;
+  focus(null);
+  const pos=view.coords(e.clientX,e.clientY),turn=e.button===2||e.shiftKey;
+  // A finger on a tall translucent piece should confirm the shown location.
+  // Reprojecting its tip onto the ground would put the piece behind the ghost.
+  let pin=false;
+  if(practice<0&&!edit&&!turn&&cursor&&showGhost&&e.pointerType!=='mouse'){
+   const [x,y]=view.marker([0,keyX,keyZ,0,3,0,0]),cap=pointer.getBoundingClientRect();
+   const top=cap.bottom-canvas.getBoundingClientRect().top;
+   pin=Math.abs(pos.x-x)<=Math.max(20,canvas.clientWidth*.045)&&pos.z>=top-cap.height-4&&pos.z<=y+10
+  }
+  cursor=pin;
+  const grab=edit&&!turn?view.pick(current.parts,pos):-1;
+  if(edit&&!turn)select(grab);
+  if(practice<0&&!edit&&!turn&&pos.inside&&!pin)choosePosition(e);
+  pending={id:e.pointerId,x:e.clientX,y:e.clientY,pos,grab,pin,moved:false,turn:turn||!pin&&!pos.inside&&grab<0};
   canvas.setPointerCapture(e.pointerId)
  });
  on(canvas,'pointermove',e=>{
   const p=pending;
-  if(!p||p.id!==e.pointerId)return;
+  if(!cover.hidden||practice>=0)return;
+  if(!p){
+   if(!edit&&e.pointerType==='mouse'&&!choosePosition(e)&&cursor){cursor=false;pointerAt()}
+   return
+  }
+  if(p.id!==e.pointerId)return;
   const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(Math.hypot(dx,dy)<6&&!p.moved)return;
-  if(p.grab<0||p.turn){
-   p.turn=true;view.turn(-dx*.011);p.x=e.clientX;p.y=e.clientY;pointerAt()
-  }else{
+  if(p.turn){
+   view.turn(-dx*.011);p.x=e.clientX;p.y=e.clientY;pointerAt()
+  }else if(p.grab>=0&&sel>=0){
    const q=view.coords(e.clientX,e.clientY),[x,z]=roundGrid(q.xx,q.zz);
    if(q.inside&&Number.isFinite(x+z)&&(selected()[1]!==x||selected()[2]!==z)){
     movePiece(x,z,!p.moved);p.moved=true
    }
-  }
+  }else if(!edit){p.moved=true;choosePosition(e)}
  });
  on(canvas,'pointerup',e=>{
   const p=pending;if(!p||p.id!==e.pointerId)return;
   pending=null;
-  if(!p.turn&&!edit&&p.pos.inside)add(...roundGrid(p.pos.xx,p.pos.zz))
+  if(practice>=0){
+   if(practice===lesson.length)return;
+   const r=pointer.getBoundingClientRect();
+   if(p.pos.inside||Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)<50)practiceStep();
+   return
+  }
+  if(p.pin&&!p.moved){add(keyX,keyZ);return}
+  if(!p.turn&&!edit&&(p.pos.inside||p.pin)){
+   if(choosePosition(e))add(keyX,keyZ);
+   else{cursor=false;pointerAt();tip('Drop on the sand to place')}
+  }
  });
- on(canvas,'lostpointercapture',()=>pending=null);
+ on(canvas,'pointerleave',()=>{if(!pending&&!padMode&&practice<0){cursor=false;pointerAt()}});
+ on(canvas,'lostpointercapture',()=>{if(pending){pending=null;cursor=false;pointerAt()}});
  function nudge(dx,dz){
-  cursor=true;focus(null);
+  if(practice>=0)return;
+  cursor=showGhost=true;focus(null);
   const c=Math.cos(view.yaw),s=Math.sin(view.yaw);
   [keyX,keyZ]=roundGrid(keyX+dx*c+dz*s,keyZ+dz*c-dx*s);
-  if(sel>=0)movePiece(keyX,keyZ,true);
+  if(edit&&sel>=0)movePiece(keyX,keyZ,true);
   pointerAt()
  }
  function action(){
+  if(practice>=0){practiceStep();return}
   if(!cover.hidden){if(padFocus?.isConnected)padFocus.click();return}
   if(edit){
    if(sel>=0){select(-1);return}
-   const [x,z]=view.project(keyX*step,.12,keyZ*step);
+   const [x,z]=view.marker([0,keyX,keyZ,0,3,0,0]);
    select(view.pick(current.parts,{x,z}));
    if(sel<0)tip('Aim at a piece to edit it')
   }else add(keyX,keyZ)
@@ -415,7 +773,7 @@ export function openStudio({container,player,submit,close,cue,light=false}){
   if(!padMode){padMode=true;cursor=true;tip();pointerAt()}
   if(edge(1)){back();padBefore=currentButtons;return}
   if(d>=0&&repeat<=now){moveFocus(d);repeat=now+(edge(12+d)?340:160)}
-  if(cover.hidden){
+  if(cover.hidden&&practice<0){
    if(step&&stepped<=now){nudge(Math.abs(x)>.44?Math.sign(x):0,Math.abs(y)>.44?Math.sign(y):0);stepped=now+147}
    if(Math.abs(u)>.45&&orbited<=now){view.turn(u*.125);pointerAt();orbited=now+62}
    if(edge(4)||edge(5)){changeTool((tool+(edge(4)?-1:1)+tools.length)%tools.length);focus(null)}
@@ -429,12 +787,12 @@ export function openStudio({container,player,submit,close,cue,light=false}){
  const resize=new ResizeObserver(()=>{if(!killed){view.resize();pointerAt()}});
  function cleanup(){
   if(killed)return;
-  killed=true;clearTimeout(notice);cancelAnimationFrame(frame);ac.abort();resize.disconnect();view.dispose();host.remove()
+  killed=true;clearTimeout(notice);clearTimeout(calloutTimer);cancelAnimationFrame(frame);ac.abort();resize.disconnect();view.dispose();host.remove()
  }
  try{
-  resize.observe(canvas);view.resize();sync();
-  if(empty)saveStatus.textContent='Try a starter or New';else saveStatus.textContent='Draft restored';
-  tip();focus(null);frame=requestAnimationFrame(pad)
+  resize.observe(canvas);view.resize();
+  if(trained||draft)begin();else startLesson();
+  frame=requestAnimationFrame(pad)
  }catch(err){cleanup();throw err}
  return cleanup
 }

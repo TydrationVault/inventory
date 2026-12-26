@@ -1,5 +1,6 @@
-// Standalone close-up of the midway. Geometry is batched by moving part.
-import * as T from './three.js?v=f78a1983';
+// Movable props share the booth's own coordinate frame, lighting and camera.
+// Projection and picking are mutual inverses, including rotated stands on the pier.
+import * as T from './three.js?v=2443e9bd';
 const pi=Math.PI,tau=2*pi,V=(...v)=>new T.Vector3(...v),ivory=0xfff5d8,gold=0xf9ad37,blue=0x144061;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function batch(){
@@ -42,41 +43,6 @@ function texture(w,h,draw){
  const el=document.createElement('canvas');el.width=w;el.height=h;
  const c=el.getContext('2d');draw(c,w,h);
  const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace;return map
-}
-function sea(c,w,h){
- let seed=215;const random=()=>((seed=seed*16807%2147483647)/2147483647);
- const sky=c.createLinearGradient(0,0,0,h);
- for(const [t,v] of [[0,'#345aa2'],[.34,'#dea2a2'],[.51,'#ffc393'],[.54,'#ffd799'],[.541,'#db9c89'],[.6,'#1489a4'],[.8,'#269999'],[1,'#006888']])sky.addColorStop(t,v);
- c.fillStyle=sky;c.fillRect(0,0,w,h);
- for(let i=0;i<14;i++){
-  const x=w*random(),y=(.18+random()*.34)*h;
-  c.fillStyle=i%2?'#fff9dd88':'#ffdfc090';c.beginPath();
-  for(let k=-3;k<=3;k++){
-   const d=x+k*w*.025;c.moveTo(d,y);
-   c.ellipse(d,y,w*(.022+random()*.039),h*(.002+random()*.009)*(4-Math.abs(k)),0,0,tau)
-  }
-  c.fill()
- }
- for(let i=0;i<625;i++){
-  const y=(.544+random()*.456)*h;
-  c.fillStyle=i%3?'#e5fffa78':'#014f8144';c.fillRect(random()*w,y,random()*(y/h-.45)*.1*w,1+random()*2)
- }
- const halo=c.createRadialGradient(.21*w,.47*h,0,.21*w,.47*h,.21*h);
- halo.addColorStop(0,'#fff6a8');halo.addColorStop(1,'#ffa86500');
- c.fillStyle=halo;c.fillRect(0,0,w,h);
- c.fillStyle='#fffadd';c.beginPath();c.arc(.21*w,.47*h,.035*h,0,tau);c.fill();
- for(let i=0;i<105;i++){
-  c.fillStyle=i%3?'#ffeeadac':'#ffb07280';
-  c.fillRect((.207+(random()-.5)*.115)*w,(.543+random()**2*.38)*h,random()*w*.039,1+2*random())
- }
- c.fillStyle='#20647d';
- for(const f of [.095,.83,.907]){
-  const x=f*w,y=h*(.535+.018*f),s=.5+f*.6;
-  c.save();c.translate(x,y);c.scale(s,s);
-  c.beginPath();c.moveTo(-22,0);c.lineTo(28,-2);c.lineTo(18,6);c.lineTo(-14,6);c.fill();
-  c.fillStyle='#fff3da';c.beginPath();c.moveTo(-21,-5);c.lineTo(0,-56);c.lineTo(0,-5);c.fill();
-  c.fillStyle='#e37946';c.beginPath();c.moveTo(5,-48);c.lineTo(24,-6);c.lineTo(5,-6);c.fill();c.restore()
- }
 }
 function makeBall(basket){
  const map=texture(1024,512,(c,w,h)=>{
@@ -124,7 +90,7 @@ function goal(){
  for(const y of [1.64,2.14])b.box(0,y,-.38,.78,.04,.018,0xd94b2d);
  for(const x of [-.69,.69])for(const y of [1.64,2.33])b.rod([x,y,-.39],[x,y,-.368],.025,0x84929d);
  b.box(0,1.607,-.358,.21,.106,.1,0xd24424);
- b.ring(0,1.65,0,.302,.021,0xf7541d);
+ b.ring(0,1.65,0,.308,.021,0xf7541d);
  for(const x of [-.088,.088])b.rod([x,1.58,-.36],[x,1.645,-.207],.013,0xd7471b);
  b.box(0,.73,-.6,.16,1.48,.2,blue);g.add(b.mesh());
  const rope=batch(),pivot=new T.Group();pivot.position.y=1.65;g.add(pivot);
@@ -134,72 +100,15 @@ function goal(){
  }
  pivot.add(rope.mesh());return {g,pivot}
 }
-function booth(scene,id){
- const lamps=[];
- const b=batch(),h=id==='hoops'?3.68:id==='rings'?2.33:2.37;
- const accent=id==='rings'?0xdb4942:id==='cans'?0x0b9890:0x2366a1;
- // Painted wainscot and overhanging wooden counter.
- for(let i=-10;i<=10;i++)b.box(i*.198,-.49,0,.194,.78,2.4,i%2?0x116777:0x147787);
- for(let i=-7;i<=7;i++)b.box(0,-.065,i*.178,4.29,.13,.1778,[0xe2ac71,0xc88952,0xe7b578,0xd99859][(i+17)%4]);
- b.box(0,-.15,1.29,4.31,.065,.064,gold);b.box(0,-.85,1.22,4.29,.1,.08,ivory);
- for(const x of [-1.89,1.89]){
-  for(let i=0;i<7;i++)lamps.push([x,.48+(h-.82)*i/6,-.93,.22,i*.8,0xffae37]);
-  b.box(x,h/2,-1.04,.132,h+.35,.155,accent);
-  for(const y of [.17,h-.4])b.box(x,y,-1.04,.167,.16,.184,gold);
-  b.box(x,.08,.02,.11,.18,2.57,blue);b.box(x,.172,.02,.135,.028,2.59,gold)
- }
- b.box(0,h+.46,-.51,4.25,1.04,1.32,blue);
- for(let i=-8;i<=8;i++){
-  const x=i*.25,t=i%2?ivory:accent;
-  b.box(x,h-.114,.107,.25,.22,.12,t);
-  for(let k=0;k<8;k++){
-   const p=j=>[x+.125*Math.cos(j*pi/8),h-.219-.113*Math.sin(j*pi/8),.17];
-   b.tri([x,h-.215,.17],p(k+1),p(k),t)
-  }
-  lamps.push([x,h-.06,.215,.19,i*.74,0xffac40],[x,-.16,1.34,.17,-i*.74,0xffb740]);
-  b.rod([x,h-.06,.163],[x,h-.06,.186],.033,gold,12);
-  b.rod([x,h-.06,.186],[x,h-.06,.19],.026,0xfff6c0,12);
-  for(let j=0;j<12;j++){const p=i=>[x+.026*Math.cos(tau*i/12),h-.06+.026*Math.sin(tau*i/12),.191];b.tri(p(j),p(j+1),[x,h-.06,.198],0xfff7c6)}
- }
- // Strung carnival pennants between side posts.
- for(let i=-11;i<11;i++){
-  const a=i*.425,z=-1.85,y=(id==='rings'?.87:.19+h*.63)+.023*a*a,Y=(id==='rings'?.87:.19+h*.63)+.023*(a+.425)**2;
-  b.rod([a,y,z],[a+.425,Y,z],.011,blue,5);
-  b.tri([a+.04,y,z],[a+.22,y-.29,z],[a+.385,Y,z],[gold,ivory,0xe95749,0x10a4a1][(i+12)%4])
- }
- // Teal backstop with fine bands, no obstruction of the horizon.
- b.box(0,.27,-1.15,3.79,.55,.12,blue);
- b.box(0,.56,-1.15,3.79,.06,.15,gold);b.box(0,.485,-1.15,3.79,.025,.15,ivory);
-
- scene.add(b.mesh());
- return bulbs(scene,lamps)
-}
-export function makeStage(el,id){
+export function makeStage(court,id){
+ const {root:scene,cam}=court;
  const rings=id==='rings',cans=id==='cans',hoops=id==='hoops';
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.04,40);
- const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));el.append(renderer.domElement);
- scene.background=texture(1024,1024,sea);
- scene.add(new T.HemisphereLight(0xfff9ed,0xb7abb2,1.9));
- const light=new T.DirectionalLight(0xfff0cf,2.02);light.position.set(-3,6,4);scene.add(light);
- cam.position.set(0,rings?3.55:cans?1.73:2.14,5.24);
- const focus=V(0,rings?.38:cans?.66:1.49,0);cam.lookAt(focus);cam.updateMatrixWorld();
- const screen=p=>p.clone().project(cam);
+ const screen=p=>scene.localToWorld(p.clone()).project(cam);
  function atZ(x,y,z){
-  const v=V(x,y,.5).unproject(cam).sub(cam.position).normalize();return v.multiplyScalar((z-cam.position.z)/v.z).add(cam.position)
+  const eye=scene.worldToLocal(cam.getWorldPosition(V()));
+  const v=scene.worldToLocal(V(x,y,.5).unproject(cam)).sub(eye);
+  return v.multiplyScalar((z-eye.z)/Math.min(-1e-6,v.z)).add(eye)
  }
- function atY(x,y,h){
-  const v=V(x,y,.5).unproject(cam).sub(cam.position).normalize();return v.multiplyScalar((h-cam.position.y)/Math.min(-.1,v.y)).add(cam.position)
- }
- function size(){
-  const [w,h]=[Math.max(1,el.clientWidth),Math.max(1,el.clientHeight)];renderer.setSize(w,h,false);
-  cam.aspect=w/h;
-  const height=Math.max(hoops?4.36:3.75,(rings?2.5:hoops?2.72:2.22)/cam.aspect);
-  cam.fov=Math.atan(height*.5/cam.position.distanceTo(focus))*360/pi;cam.updateProjectionMatrix()
- }
- size();
- const resize=new ResizeObserver(size);resize.observe(el);
- const lights=booth(scene,id);
  const shade=texture(64,64,c=>{const g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'#13090ad0');g.addColorStop(1,'#170b0100');c.fillStyle=g;c.fillRect(0,0,64,64)});
  function shadow(x,z,r){
   const m=new T.Mesh(new T.PlaneGeometry(r,r),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:shade}));
@@ -217,7 +126,8 @@ export function makeStage(el,id){
  let projectile;
  if(!rings)projectile=makeBall(hoops);
  else {
-  const m=batch();m.ring(0,0,0,.163,.023,0xef3929);m.ring(0,.013,0,.162,.009,0xff9b49);projectile=m.mesh()
+  const m=batch();// The 151 mm inner radius clears a 45 mm lip at exactly 106 mm error.
+  m.ring(0,0,0,.174,.023,0xf03938);m.ring(0,.015,0,.174,.009,0xffca60);projectile=m.mesh()
  }
  scene.add(projectile);
  const ballShadow=shadow(0,0,.46),cans3d=[],rings3d=[];
@@ -233,12 +143,15 @@ export function makeStage(el,id){
   if(ballShadow.visible){ballShadow.position.set(pos.x,.005,pos.z);ballShadow.material.opacity=clamp(1-pos.y*.4,.12,.95)}
  }
  function destroy(){
-  resize.disconnect();
-  const garbage=new Set([scene.background]);scene.traverse(o=>{if(o.geometry){garbage.add(o.geometry);garbage.add(o.material);if(o.material.map)garbage.add(o.material.map)}});
+  const garbage=new Set();
+  scene.traverse(o=>{
+   if(o.geometry){garbage.add(o.geometry);garbage.add(o.material);if(o.material.map)garbage.add(o.material.map)}
+  });
+  scene.clear();
   for(const item of garbage)item.dispose();
-  renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()
+  court.dispose()
  }
- return {V,bottles,screen,atZ,atY,size,ball,projectile,cans3d,rings3d,net,draw:(t=0,low=false)=>{lights(t,low);renderer.render(scene,cam)},destroy}
+ return {V,ballShadow,bottles,screen,atZ,ball,projectile,cans3d,rings3d,net,destroy}
 }
 
 // One draw call for hundreds of warm lamps. Billboards keep the halo soft

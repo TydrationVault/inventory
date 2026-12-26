@@ -1,6 +1,6 @@
-import {actions} from './poses.js?v=f78a1983';
-import * as T from './three.js?v=f78a1983';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=f78a1983';
+import {actions} from './poses.js?v=2443e9bd';
+import * as T from './three.js?v=2443e9bd';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=2443e9bd';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -208,7 +208,7 @@ export async function person(avatar,signal){
   if(A.skin){attribute('ids',A.jidx,4);attribute('weights',A.wts,4)}
   g.setIndex(new T.BufferAttribute(indices,1));
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
-  tex.flipY=false;tex.needsUpdate=true;
+  tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
   const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,defines:slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{},side:e.twoSided?T.DoubleSide:T.FrontSide,uniforms:{
     map:{value:tex},bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:.23*(LAYER[slot]||0)}
   }});

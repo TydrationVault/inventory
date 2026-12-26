@@ -1,13 +1,56 @@
-import {clamp} from './land.js?v=f78a1983';
+import {clamp} from './land.js?v=2443e9bd';
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
  stick.style.cssText='position:absolute;left:clamp(16px,7%,66px);bottom:calc(40px + env(safe-area-inset-bottom));width:106px;height:106px;box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
  const dot=document.createElement('div');
  dot.style.cssText='width:42px;height:42px;border-radius:50%;margin:31px;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
- stick.append(dot);root.append(stick);
+ // These indicators share the existing stick's non-interactive layer. They never
+ // capture a second finger needed for looking around, jumping or interacting.
+ const ring=document.createElement('div'),hint=document.createElement('span');
+ stick.dataset.bwStick='idle';
+ ring.style.cssText='position:absolute;inset:-3px;border-radius:50%;mask:radial-gradient(closest-side,transparent 90%,black 93%);-webkit-mask:radial-gradient(closest-side,transparent 90%,black 93%)';
+ hint.setAttribute('role','status');
+ hint.style.cssText='position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px/15px Arial,sans-serif;letter-spacing:0;padding:4px 8px;border-radius:14px;box-shadow:0 2px 8px #08294438;background:#061e35e8;color:#ffe39b';
+ dot.innerHTML='<svg aria-hidden="true" width="26" height="26" style="margin:8px;display:none" viewBox="0 0 24 24" fill="none" stroke="#083c49" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg>';
+ hint.hidden=ring.hidden=true;stick.append(ring,dot,hint);root.append(stick);
+ let running=false,forwardAt=null,progress=-1;
+ function indicate(mode){
+  if(mode===stick.dataset.bwStick)return;
+  stick.dataset.bwStick=mode;
+  const auto=mode==='running';
+  hint.hidden=ring.hidden=mode==='idle';
+  hint.textContent=auto?'Auto-run · tap to stop':mode==='holding'?'Hold to auto-run':'';
+  hint.style.color=auto?'#93ffe6':'#ffe39b';
+  dot.firstChild.style.display=auto?'block':'none';
+  dot.style.backgroundColor=auto?'#9bf8df':'#fffc';
+  if(auto)ring.style.background='#7aefda';
+  progress=-1
+ }
+ function cancelRun(){
+  running=false;forwardAt=null;thumb=null;dx=dy=0;
+  dot.style.transform='';indicate('idle')
+ }
+ // Use elapsed wall time, not accumulated frame deltas (which are capped by the world).
+ function holdForward(){
+  if(running)return;
+  if(!thumb||dy>-.82||Math.abs(dx)>.38){
+   forwardAt=null;indicate('idle');return
+  }
+  const now=performance.now();
+  forwardAt??=now;
+  const elapsed=now-forwardAt;
+  if(elapsed>=2000){
+   running=true;forwardAt=null;indicate('running');return
+  }
+  indicate('holding');
+  const tick=Math.floor(elapsed/40);
+  if(tick!==progress){
+   progress=tick;ring.style.background='conic-gradient(#ffe39b '+tick*2+'%,transparent 0)'
+  }
+ }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
- let jump=false,padHeld=true;
+ let jump=false,padHeld=true,jumpID=null;
  const button=document.createElement('button');
  button.type='button';button.setAttribute('aria-label','Jump');button.dataset.bwJump='true';
  button.style.cssText='position:absolute;right:clamp(20px,8vw,72px);bottom:calc(53px + env(safe-area-inset-bottom));width:78px;height:78px;min-width:0;min-height:0;box-sizing:border-box;padding:0;margin:0;border-radius:50%;border:1.5px solid #fff6cbec;box-shadow:inset 0 0 0 5px #ffffff1a,0 3px 10px #06193536;background:#071e39a8;color:white;font:700 13px/16px Arial,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;flex-direction:column;align-items:center;justify-content:center;gap:2px';
@@ -15,15 +58,19 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  root.append(button);
  const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=touch&&!paused?'flex':'none'};show();
  const on=(obj,k,fn)=>obj.addEventListener(k,fn,{signal});
- const unpress=()=>{button.style.transform='';button.style.backgroundColor='#071e39a8'};
+ const unpress=()=>{jumpID=null;button.style.transform='';button.style.backgroundColor='#071e39a8'};
  on(button,'pointerdown',e=>{
   if(paused||e.button!==0)return;
-  e.preventDefault();jump=true;button.style.transform='scale(.92)';button.style.backgroundColor='#195279e0';
+  e.preventDefault();jump=true;jumpID=e.pointerId;button.style.transform='scale(.92)';button.style.backgroundColor='#195279e0';
   button.setPointerCapture?.(e.pointerId)
  });
- for(const k of ['pointerup','pointercancel','lostpointercapture'])on(button,k,unpress);
+ for(const k of ['pointerup','pointercancel','lostpointercapture'])on(button,k,e=>{
+  if(jumpID!==e.pointerId)return;
+  if(k!=='pointerup'){cancelRun();jump=false}
+  unpress()
+ });
  on(button,'click',e=>{if(!paused&&e.detail===0)jump=true});
- const reset=()=>{jump=false;padHeld=true;unpress();pressed.clear();drag=thumb=null;dx=dy=rx=ry=0;dot.style.transform=''};
+ const reset=()=>{cancelRun();jump=false;padHeld=true;unpress();pressed.clear();drag=null;rx=ry=0};
  const amount=v=>Math.pow(2,(v-50)/32);
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
@@ -38,7 +85,9 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(e.cancelable)e.preventDefault();
   onZoom(clamp(delta*units,-180,180)*.00145)
  },{signal,passive:false,capture:true});
- on(window,'blur',reset);on(document,'visibilitychange',reset);
+ on(window,'blur',reset);on(window,'pagehide',reset);on(document,'visibilitychange',reset);
+ on(document,'focusin',e=>{if(e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]'))cancelRun()});
+ signal.addEventListener('abort',()=>{paused=true;reset();stick.remove();button.remove()},{once:true});
  on(window,'keydown',e=>{
   if(paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
   if(e.code==='Space'){
@@ -47,7 +96,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    pressed.add('Space');return
   }
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'){pressed.add(e.code);return}
-  if(e.code==='Escape'&&!e.repeat){e.preventDefault();onMenu();return}
+  if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();onMenu();return}
+  if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
   if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){pressed.add(e.code);e.preventDefault()}
  });
  on(window,'keyup',e=>pressed.delete(e.code));
@@ -55,6 +105,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(thumb?.id===e.pointerId){
    const x=e.clientX-thumb.x,y=e.clientY-thumb.y,n=Math.max(34,Math.hypot(x,y));dx=x/n;dy=y/n;
    dot.style.transform='translate('+dx*34+'px,'+dy*34+'px)';
+   if(running&&dy>.25)cancelRun();else holdForward()
   }else if(drag?.id===e.pointerId){
    const f=drag.touch?.005*amount(s.touch):.004*amount(s.mouse);
    rx+=(e.clientX-drag.x)*f;ry+=(e.clientY-drag.y)*f;drag.x=e.clientX;drag.y=e.clientY;
@@ -65,17 +116,30 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const t=e.pointerType!=='mouse',r=canvas.getBoundingClientRect();
   if(t){touch=true;show()}
   const m={id:e.pointerId,x:e.clientX,y:e.clientY,touch:t};
-  if(t&&m.x-r.left<r.width*.5&&!thumb){
-   const pos=stick.getBoundingClientRect();
-   if(Math.hypot(m.x-pos.left-53,m.y-pos.top-53)<72){m.x=pos.left+53;m.y=pos.top+53}
+  if(t&&m.x-r.left<r.width*.5&&(!thumb||running)){
+   // A stop press starts neutral even if it lands near the top of the stick.
+   // A subsequent drag still steers normally without requiring another tap.
+   if(running)cancelRun();
+   else{
+    const pos=stick.getBoundingClientRect();
+    if(Math.hypot(m.x-pos.left-53,m.y-pos.top-53)<72){m.x=pos.left+53;m.y=pos.top+53}
+   }
    thumb=m
   }else if(!drag)drag=m;else return;
   canvas.setPointerCapture(e.pointerId);shift(e)
  });
  on(canvas,'pointermove',shift);
  for(const k of ['lostpointercapture','pointerup','pointercancel'])on(canvas,k,e=>{
-  if(e.pointerId===thumb?.id){thumb=null;dx=dy=0;dot.style.transform=''}
-  if(e.pointerId===drag?.id)drag=null
+  const left=e.pointerId===thumb?.id,right=e.pointerId===drag?.id;
+  // Normal pointerup is followed by an implicit lostpointercapture. Only a
+  // capture lost while the pointer is still down cancels the latched run.
+  if(k==='pointercancel'||k==='lostpointercapture'&&(left||right))cancelRun();
+  else if(left){
+   holdForward();
+   if(running){thumb=null;dx=dy=0;dot.style.transform=''}
+   else cancelRun()
+  }
+  if(right)drag=null
  });
  function radial(x,y,d){
   const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
@@ -85,23 +149,26 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   let pad;
   try{pad=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected)}catch{}
   const b=!!pad?.buttons[9]?.pressed;
-  if(b&&!menu&&!paused)onMenu();menu=b;
+  if(b&&!menu&&!paused){cancelRun();onMenu()}menu=b;
   const south=!!pad?.buttons[0]?.pressed;
   if(!paused&&south&&!padHeld)jump=true;
   padHeld=south;
-  if(paused||document.hidden){jump=false;return [0,0,0,0,0,0]}
+  if(paused||document.hidden){if(thumb||running)cancelRun();jump=false;return [0,0,0,0,0,0]}
+  if(forwardAt!==null)holdForward();
   let [x,y]=radial(dx,dy,.08);
   const key=k=>+pressed.has(k);
-  x+=key('KeyD')-key('KeyA');y+=key('KeyS')-key('KeyW');
+  let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
   rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));ry+=dt*(key('ArrowDown')-key('ArrowUp'));
   if(pad){
    const a=pad.axes,d=s.deadzone/100;
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
-   x+=j;y+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
+   mx+=j;my+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
-  const jog=pressed.has('ShiftLeft')||pressed.has('ShiftRight');
+  if((mx||my)&&(running||forwardAt!==null)){cancelRun();x=y=0}
+  if(running){x=0;y=-1}else{x+=mx;y+=my}
+  const jog=running||pressed.has('ShiftLeft')||pressed.has('ShiftRight');
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,clamp(rx,-1,1),clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }
- return {poll,pause(b){paused=!!b;reset();show()}}
+ return {poll,cancelRun,pause(b){paused=!!b;reset();show()}}
 }

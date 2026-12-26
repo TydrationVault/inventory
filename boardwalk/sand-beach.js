@@ -1,7 +1,7 @@
-import * as T from './three.js?v=f78a1983';
-import {batch,sign} from './tackle.js?v=f78a1983';
-import {podiums} from './beach.js?v=f78a1983';
-import {sandExample,sculpture} from './sand-model.js?v=f78a1983';
+import * as T from './three.js?v=2443e9bd';
+import {batch,sign} from './tackle.js?v=2443e9bd';
+import {podiums} from './beach.js?v=2443e9bd';
+import {sandExample,sculpture} from './sand-model.js?v=2443e9bd';
 
 const gold=0xffb846, dark=0x133b50, cyan=0x25878b, cream=0xffe4a0, wood=0xa35a37;
 export function sandBeach(scene){
@@ -19,9 +19,10 @@ export function sandBeach(scene){
  props.mesh(welcome);
  for(let i=0;i<podiums.length;i++){
   const [x,z]=podiums[i],r=i?1.16:1.66,h=i?.19:.44;
-  b.tube(x,.006,z,x,h,z,r,r-.06,i?cyan:dark,32);
-  b.tube(x,h-.085,z,x,h-.04,z,r-.025,r-.035,i?cream:gold,32);
-  b.tube(x,h,z,x,h+.055,z,r-.04,r-.1,0xf7cd88,32);
+  b.tube(x,.006,z,x,h-.085,z,r,r-.025,i?cyan:dark,48);
+  b.tube(x,h-.085,z,x,h-.04,z,r-.025,r-.035,i?cream:gold,48);
+  b.tube(x,h-.04,z,x,h,z,r-.035,r-.04,i?cyan:dark,48);
+  b.tube(x,h,z,x,h+.055,z,r-.04,r-.1,0xf7cd88,48);
  }
  for(const x of [-13,-9]){
   b.tube(x,0,13.6,x,3.85,13.6,.078,.057,wood);

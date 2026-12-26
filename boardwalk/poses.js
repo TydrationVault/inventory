@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=f78a1983';
+import {at,turn} from './wardrobe.js?v=2443e9bd';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -16,9 +16,11 @@ const socials=new Set(['wave','dance','laugh','clap','cheer','point','thumbs','s
 
 export function actions(v,r,group){
  const W=v.W, pos=n=>at(W,r.i[n]);
- let kind=null,time=0,strength=0,active=false;
+ let shot=null,kind=null,time=0,strength=0,active=false;
  function act(name,seconds){
-  active=angler.has(name)||socials.has(name);
+  shot=name?.phase ? name : null;
+  if(shot)name='throw';
+  active=!!shot||angler.has(name)||socials.has(name);
   if(!active)return;
   if(name!==kind&&!(angler.has(kind)&&angler.has(name)))strength=0;
   kind=name;time=Number.isFinite(seconds)?Math.max(0,seconds):0
@@ -38,7 +40,7 @@ export function actions(v,r,group){
   if(moving)active=false;
   const seated=kind==='sit';
   const fishing=angler.has(kind);
-  if(active)strength=seated?smooth(time/.73):fishing&&kind!=='equip'?1:smooth(time/(kind==='equip'?.38:.26));
+  if(active)strength=shot?1:seated?smooth(time/.73):fishing&&kind!=='equip'?1:smooth(time/(kind==='equip'?.38:.26));
   else strength=Math.max(0,strength-dt/(seated?.42:.22));
   if(!active&&!strength){kind=null;return}
   let k=active?strength:smooth(strength);
@@ -70,7 +72,7 @@ export function actions(v,r,group){
    reach(s+'Arm',s+'ForeArm',n,target,[.62*g,-1,-.55]);
    direct(n,n+'Middle4',hand);
    // Keep the thumb up on a closed hand and the palm outward in a wave.
-   if(kind==='thumbs'||kind==='point'||kind==='wave'||fishing||kind==='clap'){
+   if(kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
     const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
     const thumb=[W[i+8],W[i+9],W[i+10]];
     const target=kind==='wave'?X:Y;
@@ -101,6 +103,38 @@ export function actions(v,r,group){
     direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
    }
    k=weight
+  }
+  if(shot){
+   // The aiming stance, wind-up, release and recovery share the same palm
+   // transform as the projectile. Plant both feet, then drive the throw
+   // with the legs, torso and elbow before letting the fingers open.
+   const {id,phase,progress=0,x=0,y=0}=shot;
+   const hoop=id==='hoops',ring=id==='rings';
+   const aim=Math.min(1,Math.max(-1,x)),high=Math.min(1,Math.max(-1,y));
+   const p=phase==='wind'?progress:phase==='follow'?1:0;
+   const f=phase==='follow'?progress:0,recover=smooth((f-.34)/.66);
+   const draw=smooth(p/.42)*(1-smooth((p-.42)/.58));
+   const drive=smooth((p-.4)/.6)*(1-recover);
+   const snap=smooth((p-.81)/.19)*(1-recover);
+   const follow=smooth(f/.34)*(1-recover);
+   const grip=(1-snap)*1.35;
+   const aimX=.11*aim,aimY=.075*high;
+   crouch(.03+.082*draw-.028*drive,.027*drive);
+   body(.048+.083*draw+(hoop?-.086:.102)*drive,
+        -.08-.24*draw+.22*drive-.096*aim,.045*draw-.03*drive,hoop?-.18:.045-.087*drive);
+   if(hoop){
+    const z=.318-.089*draw+.17*drive;
+    const h=1.34+.14*draw+.447*drive+aimY;
+    arm('Right',[-.20-aimX,h,z],[.21,.88-.98*snap-.75*follow,.54+.4*snap],.64*grip);
+    arm('Left',[.096-aimX*.67+.12*follow,h-.042-.28*follow,z-.036],[-.54,.67,.45],.4*grip)
+   }else{
+    // Underhand for rings, an overhand pitch for the can game.
+    const wrist=ring?[-.307-.11*draw-aimX,1.115-.174*draw+.254*drive+aimY,.284-.444*draw+.246*drive]:
+        [-.34-.095*draw-aimX,1.316+.235*draw+.151*drive-.254*follow+aimY,.225-.401*draw+.318*drive];
+    arm('Right',wrist,[.12,.06+(ring?.42:-.18)*snap-.55*follow,1],grip);
+    arm('Left',[.292+.103*drive,1.05+.21*draw-.027*drive,.227+.143*draw-.29*drive],[-.55,-.64,.5],.48)
+   }
+   return
   }
   if(fishing){
    const wind=kind==='cast'?smooth(t/.25)*(1-smooth((t-.25)/.19)):0;

@@ -1,0 +1,64 @@
+// A station owns only its live targets. Reuse the visit's camera, renderer,
+// avatar, lighting and pier. The server still sees the player at the counter.
+import * as T from './three.js?v=2443e9bd';
+
+export function enterCourt(id,stand,player,cam,leave){
+ const scale={rings:1,cans:.94,hoops:.56}[id];
+ if(!stand||!Number.isFinite(scale)||!player?.model)throw Error('The station is not ready.');
+ const root=new T.Group(),stance=new T.Group(),target=new T.Vector3();
+ const hoop=id==='hoops',ring=id==='rings';
+ const props=stand.userData.display;
+ props.visible=false;
+ root.name='Live targets';root.position.set(0,1.045,-1.24);root.scale.setScalar(scale);
+ stance.name='Throwing stance';stance.rotation.y=Math.PI-.113;
+ stand.add(root,stance);
+ const originalZoom=cam.zoom,originalFov=cam.fov;
+ let state={phase:'hold',id,progress:0,x:0,y:0},done=false,lastAspect=0;
+ function frame(){
+  if(done)return;
+  const a=cam.aspect,portrait=a<.88;
+  if(lastAspect!==a){
+   lastAspect=a;
+   // Keep the targets in front of the aiming hand on a narrow screen.
+   stance.position.set(portrait?(ring?-.1:hoop?-.232:-.34):-.50,0,hoop?1.36:1.18);
+   const width=ring?2.47:hoop?2.37:2.54;
+   const d=portrait?Math.max(ring?5.16:4.66,width/(2*a*Math.tan(.49))):4.92;
+   const z=d-1.24,focus=hoop?1.65:ring?(portrait?1.055:1.14):1.35;
+   const rise=ring?.414:hoop?.134:.219;
+   cam.position.set(ring?(portrait?.84:1.23):portrait?.18:.58,focus+d*rise,z);
+   stand.localToWorld(cam.position);
+   target.set(0,focus,-1.24);stand.localToWorld(target);
+   cam.zoom=1;cam.fov=portrait?56:hoop?39:41;cam.updateProjectionMatrix();
+   cam.lookAt(target);cam.updateMatrixWorld();
+  }
+  if(player.model.group.parent!==stance)stance.add(player.model.group);
+  player.pivot.visible=false
+ }
+ function pose(data){
+  if(done)return;
+  state=data;
+  // The input callback runs between animation frames. Solve the hand now
+  // so release starts exactly at the new wrist position even at low FPS.
+  player.model.act(state,0);player.model.update(0,0,0)
+ }
+ function hand(){
+  const v=player.model.grip(new T.Vector3());
+  root.worldToLocal(v);
+  // Hold the outer edge of the ring and cup the balls from below.
+  if(ring){v.z-=.159;v.y+=.007}
+  else if(hoop){v.x-=.097/scale;v.y+=.069/scale;v.z-=.066/scale}
+  else {v.z-=.055;v.y+=.037}
+  return v
+ }
+ function dispose(){
+  if(done)return;
+  done=true;props.visible=true;
+  player.pivot.add(player.model.group);player.pivot.visible=true;
+  player.model.act(null,0);player.model.update(0,0,0);
+  stance.removeFromParent();root.removeFromParent();
+  cam.zoom=originalZoom;cam.fov=cam.aspect===lastAspect?originalFov:(cam.aspect<.9?64:54);
+  cam.updateProjectionMatrix();leave()
+ }
+ frame();pose(state);
+ return {root,cam,pose,hand,dispose,frame,get state(){return state}}
+}

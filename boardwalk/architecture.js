@@ -1,7 +1,8 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=f78a1983';
-import {buildDock} from './dock.js?v=f78a1983';
+import {flights,risers} from './land.js?v=2443e9bd';
+import {towerShift} from './beach.js?v=2443e9bd';
+import {buildDock} from './dock.js?v=2443e9bd';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -25,6 +26,8 @@ export function upgradeCoast(p,color,norm,idx){
  raise(172243,176816,1.16,1.87,1.55); // ice cream
  raise(176816,180480,1.04,2.00,1.38); // shelter
  raise(180480,185681,1.32,2.08,1.36); // café
+ // Whole lifeguard tower, including stair and roof flag, in coast.bin.
+ move(295868,300520,...towerShift);
  // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
  move(300520,303126,-19,0);
  raise(306992,310427,1.72,2.41,1.41); // beach bar
@@ -87,6 +90,11 @@ export function upgradeCoast(p,color,norm,idx){
    }
    for(const h of [.4,.91])beam(x,.105,lo+.08,hi-.08,height(lo+.08)+h,height(hi-.08)+h,h>.5?.105:.065,h>.5?[214,178,126]:[50,120,149])
   }
+ }
+ // Dark timber under the physical plank gaps. Keep the seams, without
+ // flickering strips of sky or sand between the planks on low camera angles.
+ for(const [r,z,Z] of [[65.99,-5.99,-1.01],[4.98,-1.02,7],[3.98,7,44]]){
+  quad([-r,1.976,z],[r,1.976,z],[r,1.976,Z],[-r,1.976,Z],1,1,[95,64,47])
  }
  // Terminate the original pier at the new tangent. The final spans of
  // handrail still have both end caps and meet the circular perimeter.
