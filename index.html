@@ -5873,6 +5873,87 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
  #bw:not(:has(.bw-win)) .bw5142-receipt{top:calc(env(safe-area-inset-top,0px) + 80px);max-width:calc(100vw - 126px);line-height:1.25;padding:8px 11px}
 }
 </style>
+<style>
+/* A late confirmation can arrive after the shop closes. Keep the controls clear. */
+@media (min-width:641px){
+ #bw:not(:has(.bw-win)) .bw5142-receipt{top:calc(env(safe-area-inset-top,0px) + 90px);max-width:calc(100% - 220px)}
+}
+@media (max-width:1299px),(pointer:coarse){
+ #bw:has(.bw5142-receipt:not([hidden])) .t14-tip{visibility:hidden}
+}
+#bw .bw5142-receipt[data-paid=true]{border-color:#65eab2;background:linear-gradient(112deg,#075040,#063533);box-shadow:0 3px 16px #001b2a77,inset 0 1px 0 #adffda3d}
+</style>
+<style>
+/* The compass stays in the HUD. Only the needle rotates. */
+#bw .t14-tip.nav148-track{position:absolute;z-index:3;left:50%;right:auto;top:calc(74px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:max-content;max-width:min(374px,calc(100% - 178px));box-sizing:border-box;line-height:1.24;gap:10px;padding:8px 14px;border-radius:16px;color:#efffff;border:1px solid #70d2c8ba;background:linear-gradient(108deg,#082743f7,#0d354ff2);box-shadow:0 5px 16px #011c3c40}
+#bw .nav148-track .t14-arrow{width:35px;height:35px;flex:none;display:grid;place-items:center;box-sizing:border-box;border-radius:50%;background:#0b4751;box-shadow:inset 0 0 0 1.5px #85f4df96;color:#94ffee;transform-origin:center;line-height:1;transition:none}
+#bw .t14-tip.nav148-track.p146-pin{white-space:normal;border-color:#ffcf73}
+#bw .nav148-track div{min-width:0}
+#bw .nav148-track div span,#bw .nav148-track b{overflow-wrap:anywhere}
+#bw .t14-pin{display:none!important}
+#bw .t14-tip.nav148-track b{font-size:14.5px;margin-block:0 2px}
+@media(min-width:1300px){
+ #bw .t14-tip.nav148-track{top:calc(10px + env(safe-area-inset-top,0px));max-width:min(370px,calc(100% - 910px))}
+}
+@media(max-width:849px),(pointer:coarse){
+ #bw .t14-tip.nav148-track{top:calc(69px + env(safe-area-inset-top,0px));left:calc(9px + env(safe-area-inset-left,0px));transform:none;max-width:calc(100% - 88px - env(safe-area-inset-right,0px) - env(safe-area-inset-left,0px));padding:8px 10px;gap:8px}
+ #bw .nav148-track .t14-arrow{height:31px;width:31px}
+ #bw .t14-tip.nav148-track div span{font-size:12.5px}
+ #bw:has(.t14-exit:not([hidden])) .t14-tip.nav148-track{max-width:calc(100% - 139px)}
+}
+#bw .bw-win :is(button,input,summary,select,textarea,a[href],[tabindex="0"]){scroll-margin:6px}
+#bw[data-pad-nav] .bw-win :is(summary,a[href]):focus{outline:3px solid #84fff0;outline-offset:-2px}
+#bw .bf510-main .nav148-return{border:1px solid #43858b;border-radius:12px;font-size:14px;min-height:42px;align-self:flex-start;background:#10424f;color:#bcfff4;padding:8px 11px}
+#bw .bf510-main .nav148-selected{outline:2px solid #78f6df;outline-offset:-2px;background:#154856}
+#bw .pipTabs button,#bw .pipSteps button{min-height:44px}
+#bw .bw-pad-keys button[data-command=Link]{color:#b2fff1}
+</style>
+<style>
+/* Premium provenance is a text badge, independent of item class and icon loading. */
+.p148-seal,#bw .p148-seal,.he2-pick .p148-seal,#grid .card .p148-seal,.pt5 .p148-seal{
+ display:inline-flex;align-items:center;justify-content:center;gap:.26em;align-self:center;
+ width:auto;max-width:100%;min-width:0;min-height:18px;box-sizing:border-box;padding:3px 7px;margin:3px auto;
+ border:1px solid #f4c578;border-radius:12px;color:#fff2bf;background:linear-gradient(130deg,#623476,#292058);
+ font:800 clamp(10px,1.4vw,12px)/1.2 Inter,system-ui,sans-serif;letter-spacing:0;white-space:normal;
+ overflow-wrap:anywhere;pointer-events:none;text-align:center
+}
+.p148-seal::before,#bw .p148-seal::before{content:"";background:#ffda87;clip-path:polygon(50% 0,88% 30%,100% 53%,50% 100%,0 53%,12% 30%);width:10px;height:11px;flex:none}
+#grid .card .p148-seal,.he2-pick .p148-seal{margin:5px auto 0}
+#pt5-item>.p148-seal{margin:3px auto 6px}
+.v9frame .p148-seal{position:absolute;z-index:5;left:50%;top:4%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(12px,2.4vw,18px);padding:4px 10px;box-shadow:0 3px 15px #020d2752}
+.p148-keep{margin:0;border-radius:10px;line-height:1.4;font-size:14px;color:#ffe3ae;background:#503922;padding:10px 12px;overflow-wrap:anywhere}
+.p148-product{position:relative;min-width:0;border-radius:15px;display:flex;flex-direction:column;background:#113055;border:1px solid #396186;overflow:hidden;scroll-margin-bottom:120px}
+.p148-product.p148-selected{background:#104347;border-color:#80ead4;box-shadow:inset 0 0 0 1px #80ead4}
+.p148-product .p146-card{margin:0;padding:12px 7px;border:none;border-radius:12px;min-width:0;width:100%;flex:1;background:transparent}
+.p148-product .p146-card:focus-visible{outline-offset:-4px}
+.p148-product .p146-card strong{font-size:13px;margin-top:auto}
+.p148-pick{display:flex;justify-content:center;align-items:center;color:#d8eaff;font-size:13px;border-radius:9px;background:#0b1d34;min-height:33px;width:100%}
+.p148-selected .p148-pick{color:#a6fff0;background:#063438}
+.p148-amount{padding:0 6px 10px;display:grid;grid-template-columns:1fr 1fr 1fr;min-width:0;align-items:center;gap:3px}
+.p148-amount button,.p148-controls button{background:#12325a;color:#effbff;min-width:0;border:1px solid #356690;border-radius:9px;min-height:40px;font:700 17px/1.2 Inter,system-ui,sans-serif;padding:4px;cursor:pointer}
+.p148-amount [data-op="max"]{grid-column:1/-1;font-size:13px;min-height:37px}
+.p148-amount output{font:700 14px/1.25 Inter,system-ui,sans-serif;color:#eeffff;overflow-wrap:anywhere}
+.p148-amount button:disabled,.p148-also:disabled{opacity:.52;cursor:default}
+.p148-controls button{padding:6px 14px;font-size:14px}
+.p148-checkout{position:sticky;bottom:calc(var(--t2-dock,0px) + 9px);z-index:7;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;padding:10px 12px;margin:8px auto;border:1px solid #519690;border-radius:16px;background:#082441;color:#e2f7ff;box-shadow:0 6px 20px #0008;font:700 14px/1.3 Inter,system-ui,sans-serif}
+.p148-checkout span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.p148-checkout .t2-btn,.he2-go .p148-also.t2-btn{background:#8becd6;color:#092f38;border:1px solid #9cf8db}
+.he2-go:has(.p148-also){flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.he2-go:has(.p148-also) button{min-width:0;white-space:normal;padding:6px 10px;font-size:14px}
+#bw .vi44-notes .p148-seal,#bw .vi44-item .p148-seal{margin-top:4px}
+#bw .vi44-item:has(.p148-seal){height:auto}
+#bw .vi44 .p148-seal{font-size:11px}
+@media(max-width:680px){
+ .he2-go:has(.p148-also){display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+ .he2-go:has(.p148-also) button{font-size:13px;padding:5px 4px;line-height:1.18;min-height:42px;height:100%}
+ .he2-go:has(.p148-also):not(:has([data-op=trade])) button[data-op=clear]{grid-column:1/-1;min-height:33px}
+ .p148-checkout{gap:5px;padding:6px;bottom:calc(var(--t2-dock,0px) + 4px)}
+ .p148-checkout .t2-btn{width:100%;min-height:44px;font-size:14px}
+ .p148-checkout .t2-quiet{padding:6px 8px;font-size:14px;min-height:37px}
+ .he2-bar:has(.p148-also) .he2-stacks{max-height:min(120px,17vh)}
+}
+@media(max-width:420px){#grid .card .p148-seal,.he2-pick .p148-seal,#bw .vi44-item .p148-seal{font-size:10px;padding:3px 4px;gap:3px}#grid .card .p148-seal::before,.he2-pick .p148-seal::before,#bw .vi44-item .p148-seal::before{display:none}}
+</style>
 </head>
 <body>
 <a class="sh2-skip" href="#sh2main" id="sh2skip">Skip to the page</a>
@@ -5940,9 +6021,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261248'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261248'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261248'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261348" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261348'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261348" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261348'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261348" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261348'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5957,9 +6038,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261248'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261248'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261248" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261248'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261348" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261348'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261348" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261348'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261348" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261348'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -13367,7 +13448,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612261248";
+const HERO_PIC_V = "202612261348";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -17607,7 +17688,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612261248";
+const TYD_BUILD = "202612261348";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -21851,7 +21932,7 @@ function v9Reveal(parent, r) {
       if (chip) { layer.append(canvas); cleanup.push(() => { canvas.remove(); canvas.width = canvas.height = 2; }); }   // (site, 29.6: always the same canvas, its big picture memory is given back in between)
       canvas.setAttribute('aria-hidden', 'true');
       canvas.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;inset:0;display:block;max-width:none;max-height:none;width:100%;height:100%;pointer-events:none;will-change:opacity;';
-      const award = (options.reveal || global.v9Reveal)(layer, {tier, label, name, src:art, note:options.note || '', price:options.price});   // (site: the prize and everything around it)
+      const award = (options.reveal || global.v9Reveal)(layer, {tier, label, name, src:art, premium:options.premium===true, note:options.note || '', price:options.price});   // (site: the prize and everything around it)
       award.root.style.visibility = 'hidden';
       let artState = 0, waitArt = 0;
       cleanup.push(() => clearTimeout(waitArt));
@@ -22228,7 +22309,7 @@ function v9Result(data, tier, art, note) {                                      
     e.preventDefault(); e.stopImmediatePropagation(); protect = now + 600;
   }, true);
   m.appendChild(l); m.classList.add("open", "v9over");
-  const rv = v9Reveal(l, { tier, label: TIER_LABEL[tier] || tier, name: data.item, src: art || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", note, price: v9Price(data.item) }); const bar = document.createElement("div"), slot = (c, f) => { const b = document.createElement("button"); b.type = "button"; b.className = c; b.onclick = f; bar.appendChild(b); return b; }; bar.className = "v9dock"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Vault controls"); slot("v9skip").style.visibility = "hidden"; v9AutoBtn(bar); const mute = slot("v9volume", () => { audSet({ on: !AUD.on }); mute.textContent = AUD.on ? "Mute" : "Unmute"; }); mute.textContent = AUD.on ? "Mute" : "Unmute"; slot("v9exit").style.visibility = "hidden"; l.appendChild(bar); l.appendChild(VACTS); VACTS.classList.add("v9in"); if (!art) rv.root.classList.add("v9noart");
+  const rv = v9Reveal(l, { tier, premium:isPrem(V9.kind), label: TIER_LABEL[tier] || tier, name: data.item, src: art || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", note, price: v9Price(data.item) }); const bar = document.createElement("div"), slot = (c, f) => { const b = document.createElement("button"); b.type = "button"; b.className = c; b.onclick = f; bar.appendChild(b); return b; }; bar.className = "v9dock"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Vault controls"); slot("v9skip").style.visibility = "hidden"; v9AutoBtn(bar); const mute = slot("v9volume", () => { audSet({ on: !AUD.on }); mute.textContent = AUD.on ? "Mute" : "Unmute"; }); mute.textContent = AUD.on ? "Mute" : "Unmute"; slot("v9exit").style.visibility = "hidden"; l.appendChild(bar); l.appendChild(VACTS); VACTS.classList.add("v9in"); if (!art) rv.root.classList.add("v9noart");
   const lay = () => { if (!l.isConnected) return; const p = v9DockPlace(l.clientWidth, l.clientHeight, parseFloat(getComputedStyle(l).paddingBottom) || 0, bar.offsetHeight); bar.style.top = p.top + "px"; v9DockActs(bar, VACTS); rv.layout(l.clientWidth, p.top, 0, null, null, true); }; V9.plain = { l, lay }; rv.play(1); rv.ready.then(lay); addEventListener("resize", lay); if (window.visualViewport) visualViewport.addEventListener("resize", lay); V9.plain.off = () => { removeEventListener("resize", lay); if (window.visualViewport) visualViewport.removeEventListener("resize", lay); };
   if (VAULT_APPLY) VAULT_APPLY(); lay();
 }
@@ -22289,14 +22370,14 @@ openSiteVault = (function (_old) { return async function (kind) {
       : [["Get more vaults", "btn-gold", () => { closeVaultModal(); if (premium) AS2.buy.v = "premium"; openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]); else freeNextActs(); };
     const note = boost ? p9What(boost.kind, boost.tier) + " It\u2019s in your Boosts." : data.held || !ME.tiktok_key ? "It\u2019s saved on your account. Link TikTok to add it to your vault."
       : have > 0 ? "It\u2019s in your vault. You have " + (have + 1) + " of these now." : "It\u2019s in your vault.";
-    const fill = () => { next(); }, acts = () => { VOPEN.busy = false; delete VACTS.dataset.hide; VACTS.inert = false; VACTS.style.visibility = ""; fill(); if(kind==='premium'&&!boost&&!V9A.on&&typeof pt5142Reveal==='function')pt5142Reveal(data,my); v9AutoArm(my); if (boost) p9Pull(boost); };
+    const fill = () => { next(); }, acts = () => { VOPEN.busy = false; delete VACTS.dataset.hide; VACTS.inert = false; VACTS.style.visibility = ""; fill(); if(premium&&!V9A.on&&typeof pt5142Reveal==='function')pt5142Reveal(data,my); v9AutoArm(my); if (boost) p9Pull(boost); };
     handed = true;                                                                                // from here the show runs on its own; the page behind carries on
     (async () => {
       let shown = false, out = "unavailable", art = null;
       try {
         window.TyVault && TyVault.hurry && TyVault.hurry(true);                                                                     // (someone is waiting: no more pauses)
         const ready = await Promise.all([v9Art(data.item), Promise.race([v9Prime().then(() => fx && fx.prepare ? fx.prepare(tier) : true), vSleep(1500).then(() => false)]), Promise.race([Promise.resolve(v9Decode(tier)).catch(() => {}), vSleep(400)]), Promise.race([v9Prime().then(() => look()), vSleep(2500)])]); art = ready[0]; if (!v9Current(my)) return;
-        if (fx && art) v9Quiet(true); if (fx && art) out = await fx.show({ rarity: tier, name: data.item, artURL: art }, { muted: !AUD.on, onMute: v => audSet({ on: !v }), hold: true, sound: v9Sound, note, price: v9Price(data.item), acts: VACTS, onControls: (bar, before) => v9AutoBtn(bar, before), onOpen: layer => { v9Room(layer); $("vaultmodal").classList.add("v9over"); },
+        if (fx && art) v9Quiet(true); if (fx && art) out = await fx.show({ rarity: tier, name: data.item, artURL: art }, { muted: !AUD.on, onMute: v => audSet({ on: !v }), hold: true, sound: v9Sound, premium, note, price: v9Price(data.item), acts: VACTS, onControls: (bar, before) => v9AutoBtn(bar, before), onOpen: layer => { v9Room(layer); $("vaultmodal").classList.add("v9over"); },
           onReveal: layer => { shown = true; v9Quiet(false); if (!v9Current(my)) return; if (VAULT_APPLY) VAULT_APPLY(); if (VACTS.parentNode !== layer) layer.appendChild(VACTS); VACTS.classList.add("v9in"); acts(); } });
       } catch (e) { out = "render-error"; } finally { if (V9.own === my) { v9Quiet(false); window.TyVault && TyVault.hurry && TyVault.hurry(false); } }
       VOPEN.log.push(["show", out, shown]); if (VOPEN.log.length > 40) VOPEN.log.shift();
@@ -23688,6 +23769,7 @@ function saleBar(host, shown, extra) {
   const stacks = L.filter(x => x.r.c > 1).sort((a, b) => order.indexOf(b.n) - order.indexOf(a.n)).map(x => ({ n: x.n, t: x.t, q: x.q, cap: saleCap(x.r), each: fmt(sellValueOf(x.r, 1)) + " each", v: x.v }));                                  // the one you ticked last is on top
   pickBar(host, Object.assign({ stacks, n: sum(L, "q"), total: fmt(sum(L, "v")) + " Tydraters", hidden: sum(hid, "q"), busy: SALE.busy, label: "Review sale", unhide: () => { hid.forEach(x => delete SALE.pick[x.n]); saleRepaint(); }, clear: () => { SALE.pick = {}; saleRepaint(); }, go: () => saleReview(),
     qty: (n, op) => { const r = saleRows().find(x => x.n === n); if (r) saleSet(n, op === "max" ? saleCap(r) : (SALE.pick[n] || 1) + (op === "inc" ? 1 : -1)); } }, extra || {}));
+  window.vaultMulti148?.(host,L);
 }
 // My Vault's bar (it hangs over the grid, above the phone's bottom bar)
 function vselBar() {
@@ -24252,7 +24334,7 @@ function pvpStakeForm(id) {
   const pick = (cls, name, none, rows) => '<details class="ar2-box ' + cls + '"><summary><span>' + name + "</span><b>" + none + "</b>" + T2.ic("ChevronDown", 17) + '</summary><div class="ar2-rows">' + rows + "</div></details>";
   return '<div class="ar2-stake" id="' + id + '"><label class="ar2-fl"><span>Tydraters <small>' + pvpFmt(HWAL) + ' available</small></span><input type="number" class="t2-in pvtyd" min="0" max="' + HWAL + '" step="1" inputmode="numeric" placeholder="0"></label><div class="ar2-offer">' +
     (MYH.length > 1 ? pick("hs", "Heroes to wager", "No heroes", MYH.filter(u => HMAP[u.hero_id]).map(u => '<label class="ar2-pr pvh" data-uh="' + u.id + '"><input type="checkbox" value="' + u.id + '"><span>' + esc(HMAP[u.hero_id].name) + " <small>" + H_RLAB[HMAP[u.hero_id].rarity] + " \u00b7 Level " + u.level + '</small></span><em class="ar2-mine">Fights for you</em><button type="button" class="ar2-swap">Change</button></label>').join("")) : "") +
-    (mine.length ? pick("it", "Vault items to wager", "No items", mine.map(r => '<div class="ar2-pr"><span>' + esc(r.n) + (isPremItem(r.n) ? ' <i class="p9in" title="Only in the Premium Vault"></i>' : "") + " <small>You have " + r.c + '</small></span><span class="ar2-q"><button type="button" class="t2-icb" data-d="-1" aria-label="One less ' + esc(r.n) + '">\u2212</button><input type="number" class="t2-in pvitem" data-n="' + esc(r.n) + '" min="0" max="' + r.c + '" step="1" value="0" inputmode="numeric" aria-label="How many ' + esc(r.n) + '"><button type="button" class="t2-icb" data-d="1" aria-label="One more ' + esc(r.n) + '">' + T2.ic("Plus", 18) + "</button></span></div>").join("")) : "") + "</div></div>";
+    (mine.length ? pick("it", "Vault items to wager", "No items", mine.map(r => '<div class="ar2-pr"><span>' + esc(r.n) + " <small>You have " + r.c + '</small></span><span class="ar2-q"><button type="button" class="t2-icb" data-d="-1" aria-label="One less ' + esc(r.n) + '">\u2212</button><input type="number" class="t2-in pvitem" data-n="' + esc(r.n) + '" min="0" max="' + r.c + '" step="1" value="0" inputmode="numeric" aria-label="How many ' + esc(r.n) + '"><button type="button" class="t2-icb" data-d="1" aria-label="One more ' + esc(r.n) + '">' + T2.ic("Plus", 18) + "</button></span></div>").join("")) : "") + "</div></div>";
 }
 function ar2Fighter() {                                                                            // hot fix 2: "You fight with" and the hero card on the left are the same choice
   const s = $("pvfighter"); if (!s) return; const k = JSON.stringify(MYH.map(u => [u.id, u.level])); if (s.dataset.k !== k) { s.dataset.k = k; s.innerHTML = pvpHeroOpts(HTRAIN.uh); } if (s.value !== String(HTRAIN.uh)) s.value = String(HTRAIN.uh || "");
@@ -29627,23 +29709,23 @@ iconUrls = (function (_u) { return function (name) {
 // the reveal takes the large picture of a boost when there is one (the items' large ones: p6_items.js)
 v9Art = (function (_a) { return function (n) { const b = boostOf(n), s = b && b.kind + "-" + b.tier, small = _a.apply(this, arguments); return b && P9_PIC.has(s + "-big") ? p6Load("boost/" + s + "-big.webp", 1200).then(u => u || small) : small; }; })(v9Art);
 
-/* ---------- 3. the Premium badge: icons/premium-badge.svg in the corner of everything that only comes from the Premium Vault (items, accessories, level ups; an XP boost is also in the shop) ----------
-   setIcon() draws the pictures of the whole site, so the badge follows it: the box around the picture gets the class, and loses it when another prize is shown in the same place. */
+// Premium badges follow a vault opening or an owned copy ledger, never a catalogue name.
 const p9Prem = n => { const b = boostOf(n); return b ? b.kind === "level" : isPremItem(n); };
-function p9Mark(im, name) { const p = im.parentElement; if (p && p.classList.contains("p9b") !== p9Prem(name)) p.classList.toggle("p9b"); }
-setIcon = (function (_s) { return function (im, name) { const r = _s.apply(this, arguments), p = im.parentElement; if (p) p9Mark(im, name); else if (p9Prem(name)) queueMicrotask(() => p9Mark(im, name)); return r; }; })(setIcon);
-v9Reveal = (function (_r) { return function (layer, r) { const o = _r.apply(this, arguments); if (r && p9Prem(r.name) && o && o.frame) { const b = document.createElement("i"); b.className = "p9big"; b.setAttribute("aria-hidden", "true"); o.frame.appendChild(b); } return o; }; })(v9Reveal);
-openItem = (function (_o) { return function (it) {
-  const r = _o.apply(this, arguments), on = isPremItem(it.n); let e = $("p9only"); if (on && !e) { e = document.createElement("p"); e.id = "p9only"; e.className = "p9only"; $("mdesc").after(e); }
-  if (e) { e.hidden = !on; if (on) e.textContent = "Only in the Premium Vault" + (PREM_SLOT[it.n] ? " \u00b7 for your avatar" : ""); } return r;
-}; })(openItem);
-const p9Pic = n => '<span class="p9pic' + (p9Prem(n) ? " p9b" : "") + '"><img alt="" src="' + iconUrls(n)[0].u + '"></span>', p9Rar = t => '<span class="ar2-r r-' + t + '">' + TIER_LABEL[t] + "</span>";
+v9Reveal = (function (_r) { return function (layer,r) {
+  const o=_r.apply(this,arguments);
+  if(r?.premium===true&&o?.frame){
+    const seal=document.createElement("span");
+    seal.className="p148-seal";seal.textContent="Premium";o.frame.append(seal)
+  }
+  return o
+}; })(v9Reveal);
+const p9Pic = n => '<span class="p9pic"><img alt="" src="' + iconUrls(n)[0].u + '"></span>', p9Rar = t => '<span class="ar2-r r-' + t + '">' + TIER_LABEL[t] + "</span>";
 
 /* ---------- 4. the Premium Vault in the shop, and "Prizes & odds" ---------- */
 const P9_SHOW = [["Legendary Level Up", "Level up"], ["Planet Tydra", "Item"], ["Golden Captain's Watch", "Accessory"], ["Epic XP Boost", "XP boost"]];
 function p9Shop() {
   if (!P9.on) return "";
-  return '<section class="p9shop"><h3>Inside the Premium Vault</h3><div class="p9four">' + P9_SHOW.map(([n, k]) => '<button type="button" class="p9card" data-p9see>' + p9Pic(n) + "<b>" + esc(n) + "</b>" + p9Rar(tierOf(n)) + "<small>" + k + (p9Prem(n) ? " · Premium only" : " · Also in the shop") + "</small></button>").join("") + '</div><p>Everything with this badge <i class="p9in" aria-hidden="true"></i> can\u2019t come out of a normal vault.</p></section>' + p9Share();
+  return '<section class="p9shop"><h3>Inside the Premium Vault</h3><div class="p9four">' + P9_SHOW.map(([n, k]) => '<button type="button" class="p9card" data-p9see>' + p9Pic(n) + "<b>" + esc(n) + "</b>" + p9Rar(tierOf(n)) + "<small>" + k + (p9Prem(n) ? " · Premium only" : " · Also in the shop") + "</small></button>").join("") + '</div><p>In My Vault the Premium badge counts copies from Premium Vaults. You can sell available Premium copies for tickets.</p></section>' + p9Share();
 }
 function p9Catalog() {
   if (!P9.on) return ""; const all = Object.keys(PREM_SLOT).sort((a, b) => ORDER[tierOf(a)] - ORDER[tierOf(b)] || priceOf(b) - priceOf(a));
@@ -29736,7 +29818,7 @@ function p9Open(from) {                                                         
   if (!ME) return; const w = T2.sheet({ title: "Boosts", cls: "p9sheet p9all", from, html: "" }), draw = () => {
     w.body.innerHTML = (P9.run ? '<div class="p9act"><span class="p9now">' + p9Now() + "</span><small>For all your heroes. The time runs on when you leave the site.</small></div>" : "") + (P9.own.length ? '<div class="p9list">' + P9.own.map(b => '<button type="button" class="p9own" data-k="' + b.kind + '" data-t="' + b.tier + '">' + p9Pic(p9Name(b.kind, b.tier)) + '<span class="p9tx"><b>' + p9Name(b.kind, b.tier) + (b.qty > 1 ? " <em>\u00d7" + b.qty + "</em>" : "") + "</b><small>" + p9What(b.kind, b.tier) + '</small></span><i class="p9go">' + (b.kind === "xp" ? "Activate" : "Use") + "</i></button>").join("") + "</div>" : '<p class="as2-note">' + (P9.run ? "No more boosts waiting." : "No boosts yet.") + "</p>") + '<div class="ar2-two">' + (p9Sale() ? T2.btn("p9shop", "Get XP boosts", "ShoppingBag", "") : "") + T2.btn("p9prem", "Premium Vault", "ArrowRight", "") + "</div>";
     w.body.querySelectorAll(".p9own").forEach(b => b.onclick = () => { w.close(true); p9Use(b.dataset.k, b.dataset.t); }); if ($("p9shop")) $("p9shop").onclick = () => { w.close(true); siteGo("boostshop"); }; $("p9prem").onclick = () => { w.close(true); AS2.buy.v = "premium"; siteGo("store"); }; p9Clock(); };
-  draw(); p9Load().then(() => { if (w.el.isConnected) draw(); });
+  draw(); p9Load().then(() => { if (w.el.isConnected) { draw(); window.premiumBoosts148?.(w); } });
 }
 
 /* "Level up ready": the green sign at every hero below the highest level while you own a level up (battle page, My Heroes, the hero's own window). A tap opens the choice with that hero */
@@ -31645,7 +31727,7 @@ const BWK = (function () {
     timer=setInterval(()=>{try{tick()}catch{clear()}},240);
     sig.addEventListener("abort",()=>{clearInterval(timer);clear()},{once:true})
   }
-  // 5.14.7. A room look event only invalidates the cached appearance.
+  // 5.14.8. A room look event only invalidates the cached appearance.
   // Read the actual rod level in one small batch for the visible players.
   function rodLooks147(v,w,sig) {
     let timer,dirty=new Set(),revision=new Map(),readAt=new Map();
@@ -31776,16 +31858,17 @@ const BWK = (function () {
   // Modal text entry for players without a keyboard. Edits remain local until Done.
   function padText(v,field,chat=false){
     if(v.padText||field.disabled||field.readOnly||!field.isConnected)return;
-    const num=field.type==="number",pad=document.createElement("div");
+    const num=field.type==="number",url=field.type==="url",pad=document.createElement("div");
     pad.setAttribute("aria-modal","true");pad.className="bw-pad-keys";pad.setAttribute("role","dialog");pad.setAttribute("aria-label","Controller keyboard");
     pad.innerHTML='<div><h3></h3><output aria-live="polite"></output><section></section><p>D-pad to move · '+padName(0)+' select · '+padName(2)+' delete · '+padName(1)+' cancel</p></div>';
     pad.querySelector("h3").textContent=field.getAttribute("aria-label")||field.placeholder||"Type";
-    let text=field.value,upper=!text,done=false,at=0,held="",repeat=0,ready=false;
+    let text=field.value,upper=!text&&!url,done=false,at=0,held="",repeat=0,ready=false;
     const out=pad.querySelector("output"),row=pad.querySelector("section"),columns=num?5:10;
     row.style.gridTemplateColumns="repeat("+columns+",minmax(0,1fr))";
-    const letters=num?"1234567890":"1234567890qwertyuiopasdfghjkl'zxcvbnm.,-";
+    const letters=num?"1234567890":"1234567890qwertyuiopasdfghjkl'zxcvbnm.,-"+(url?":/?=_&%#+@":"");
     if(num)row.dataset.numeric="";
-    const keys=[...letters,...(num?["Del","Clear","Back","Done"]:["Shift","Space","Del","Clear","Back",chat?"Send":"Done"])];
+    const keys=[...letters,...(num?["Del","Clear","Back","Done"]:["Shift",url?"Link":"Space","Del","Clear","Back",chat?"Send":"Done"])];
+    if(url)pad.querySelector("p").textContent="Link starts https://youtu.be/ · Shift for uppercase · "+padName(1)+" cancel";
     const slots=keys.flatMap((k,i)=>Array(i<letters.length?1:!num&&i===keys.length-1?10:num&&i===keys.length-1?3:2).fill(i));
     function end(accept){
       if(done)return;done=true;pad.remove();v.padText=null;hold(v,"padText",false);
@@ -31809,13 +31892,14 @@ const BWK = (function () {
       if(k==="Done"||k==="Send")return end(true);
       if(k==="Del")text=Array.from(text).slice(0,-1).join("");
       else if(k==="Clear")text="";
+      else if(k==="Link"){text="https://youtu.be/";upper=false}
       else if(k==="Shift")upper=!upper;
       else if(text.length<(field.maxLength>0?field.maxLength:num?5:70)){
         text+=k==="Space"?" ":upper?k.toUpperCase():k;upper=false
       }
       paint()
     }
-    keys.forEach((k,i)=>{const b=document.createElement("button");b.type="button";if(i>=letters.length)b.dataset.command=k;b.onclick=()=>{at=i;key(k)};row.append(b)});
+    keys.forEach((k,i)=>{const b=document.createElement("button");b.type="button";if(i>=letters.length)b.dataset.command=k;if(k==="Link")b.title="Start a YouTube link";b.onclick=()=>{at=i;key(k)};row.append(b)});
     v.padText={end};v.el.append(pad);hold(v,"padText",true);paint();
     pad.onkeydown=e=>{
       e.stopPropagation();
@@ -31847,13 +31931,14 @@ const BWK = (function () {
     if(S!==v||!v.inside)return;
     if(v.menu)shut(v);
     if(!free())return;
+    if(id==="stopRadio")return q(v,".pipPlayer button")?.click();
     if(id==="owner"&&typeof openBoardwalkOwner==="function")return openBoardwalkOwner();
     if(id==="players")return q(v,".bws-head button")?.click();
     if(id==="guide")return q(v,".t14-guide")?.click();
     if(id==="pets"){
       const b=q(v,".t14-paw");return b&&!b.hidden?b.click():say("Meet the Pet Trainer on the pier to adopt a dog.")
     }
-    if(["homes","vault","door","style","guests","bed","wardrobe"].includes(id))return v.world?.town?.homeCommand?.(id);
+    if(["homes","vault","door","style","guests","bed","wardrobe","extras","market","bait","prizes"].includes(id))return v.world?.town?.homeCommand?.(id);
     if(id==="chat"){
       let panel=q(v,".bws-chat");
       if(!panel||panel.hidden)PADS[13]?.down();
@@ -31886,21 +31971,26 @@ const BWK = (function () {
       const town=v.world.town;
       const atHome=[["door","Leave home"],["vault",town.owner?"My Vault":"Displays"]];
       atHome.push(["wardrobe","Wardrobe"]);
+      if(town.owner||town.room.extras147?.radio)atHome.push(["extras",town.owner?"Home shelves":"Boombox"]);
+      if(q(v,".pipPlayer"))atHome.push(["stopRadio","Close player"]);
       if(town.owner)atHome.push(["style","Room style"],["guests","Guests & privacy"]);
       if(!town.offPets&&town.dogs.mine)atHome.push(["bed","Pet bed"]);
       quick.unshift(...atHome)
-    }else if(!v.world?.town?.offHomes)quick.push(["homes","Homes & visits"]);
+    }else{
+      if(!v.world?.town?.offHomes)quick.push(["homes","Homes & visits"]);
+      quick.push(["market","Pier Supply"],["bait","Bait & Tackle"],["prizes","Prize Counter"])
+    }
     if(typeof canManageBoardwalk==="function"&&canManageBoardwalk())quick.push(["owner","Owner panel"]);
     const housing=["homes","vault","door","interact","pets"];
     const bindings=keys=>'<div class="bw-binds">'+keys.map(k=>'<button type="button" class="bw-b" data-bind="'+k+'"><span>'+padActionNames[k]+'</span><b></b></button>').join("")+'</div>';
-    const padHelp=map?'<h3>Controller bindings</h3><p>Left stick to walk. Push fully forward or click Jog to run. Right stick to look. Click Crouch again to stand.</p><p>Choose an action and press a button, or use left / right to cycle. Used buttons swap. In menus '+padName(0)+' selects and '+padName(1)+' goes back.</p>'+
+    const padHelp=map?'<h3>Controller bindings</h3><p>Left stick to walk. Push fully forward or click Jog to run. Right stick to look. Click Crouch again to stand.</p><p>In menus use the D-pad to move, '+padName(0)+' to choose and '+padName(1)+' to go back. '+padName(4)+' and '+padName(5)+' step through all controls in order. Scroll with the right stick.</p><p>Choose an action and press a button, or use left / right to cycle. Used buttons swap. In menus '+padName(0)+' selects and '+padName(1)+' goes back.</p>'+
       bindings(Object.keys(map.defaults).filter(k=>!housing.includes(k)))+
       '<h3>Housing & pets</h3><p>Use the door to enter or leave. Open your vault to place items. Interact works on nearby displays, pets and stations. Find style and guest options under Quick.</p>'+bindings(housing)+
       '<h3>Sand Studio</h3><p>Left stick to aim, right stick to turn the view. '+padName(0)+' selects or places, '+padName(1)+' goes back and D-pad moves through tools. These stay fixed. Other buttons swap only within the studio.</p>'+
       bindings(Object.keys(map.studio||{}))+'<button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
     const actionGrid='<p>D-pad to move · '+padName(0)+' select · '+padName(1)+' back · '+padName(4)+' / '+padName(5)+' tabs</p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.7</p>',actionGrid];
+      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.8</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -32097,39 +32187,136 @@ const BWK = (function () {
       w.addEventListener("keydown",e=>{if(e.key==="Escape" && w.querySelector(".bw511-load")){e.preventDefault();api.close()}});
       return api;
     }
-    const F = () => [...w.querySelectorAll('button, input, select, textarea, summary, [tabindex="0"]')].filter(e => !e.disabled && e.offsetWidth);
-    const step = d => { const f = F(), a = f.indexOf(document.activeElement), R = f.map(e => e.getBoundingClientRect()), c = R[a]; if (!c) return f[0] && f[0].focus(); let best = -1, bd = 1e9; R.forEach((r, i) => { if (i === a) return; const x = (r.left + r.right - c.left - c.right) / 2, y = (r.top + r.bottom - c.top - c.bottom) / 2, m = d === "l" ? -x : d === "r" ? x : d === "u" ? -y : y, s = d === "l" || d === "r" ? Math.abs(y) : Math.abs(x); if (m < 4) return; const n = m + s * 2.2; if (n < bd) { bd = n; best = i; } }); if(best<0&&f.length)best=(a+f.length+((d==="u"||d==="l")?-1:1))%f.length; if (best >= 0) { f[best].focus(); f[best].scrollIntoView({ block: "nearest" }); } };
-    w.addEventListener("click", e => { if (e.target === w || e.target.closest("[data-x]")) api.close(); });
-    w.addEventListener("keydown", e => { e.stopPropagation(); const t = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName); if (e.key === "Escape" || (o.closeKey && e.code === o.closeKey && !t)) { e.preventDefault(); return api.close(); } const d = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d" }[e.key]; if (d && !t) { e.preventDefault(); return step(d); } if (e.key === "Tab") { const f = F(), i = f.indexOf(document.activeElement); if (!f.length) return; e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
-    let armed = false, held = null, t0 = 0; (function gp() { if (v.win !== api) return; requestAnimationFrame(gp); if(v.padText||document.hidden){armed=false;held=null;return} let g = null; try { g = [...navigator.getGamepads()].find(x => x && x.connected); } catch (e) {} if (!g) return; const B = i => !!(g.buttons[i] && g.buttons[i].pressed), x = g.axes[0] || 0, y = g.axes[1] || 0, k = B(4)?"prev":B(5)?"next":B(12) || y < -.6 ? "u" : B(13) || y > .6 ? "d" : B(14) || x < -.6 ? "l" : B(15) || x > .6 ? "r" : B(0) ? "a" : B(1) || B(9) ? "b" : null, n = performance.now(); if (!armed) { armed = !k; return; } if(!k&&Math.abs(g.axes[3])>.25){held=null;body.scrollTop+=g.axes[3]*9;return} if (k === held && (!k || k === "a" || k === "b" || n < t0)) return; t0 = n + (k === held ? 130 : 380); held = k;
-    if(k==="prev"||k==="next"){
-      const opts=F(),i=opts.indexOf(document.activeElement);
-      if(opts.length)opts[(i+(k==="prev"?-1:1)+opts.length)%opts.length].focus();
-      return
+    // Only this window can take focus. Exclude hidden details, stale controls
+    // and hidden tabs before considering geometry. LB/RB always step through
+    // the remaining controls in DOM order, even on a narrow scrolling grid.
+    const choices='button, a[href], input, select, textarea, summary, [tabindex="0"]';
+    const usable=n=>!!n&&w.contains(n)&&n.matches(choices)&&!n.matches(":disabled,[aria-disabled=true]")&&
+      !n.closest("[inert],[hidden],[aria-hidden=true]")&&n.getClientRects().length&&
+      n.offsetWidth&&n.offsetHeight&&getComputedStyle(n).visibility==="visible"&&
+      (!n.closest("details:not([open])")||n.tagName==="SUMMARY");
+    const F=()=>[...w.querySelectorAll(choices)].filter(usable);
+    const x=w.querySelector("[data-x]");
+    function focusChoice(node){
+      if(!usable(node))return;
+      node.focus({preventScroll:true});
+      node.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"})
     }
-    if (k === "b") {
-      const back=w.querySelector(".t14-back:not(:disabled)");
-      return back?back.click():api.close()
+    function initial(f){
+      return f.find(n=>n.matches('.pipTabs [aria-pressed=true],.bf510-tabs [aria-pressed=true],.bb-tabs [aria-selected=true]'))||
+       f.find(n=>n!==x)||x
     }
-    if (k === "a") {
-      const c = document.activeElement;
-      if(c&&w.contains(c)&&c.matches("input:is([type=text],[type=number],[type=search],:not([type])),textarea"))return padText(v,c);
-      if(c&&w.contains(c)&&c.tagName==="SELECT"){c.selectedIndex=(c.selectedIndex+1)%c.options.length;return c.dispatchEvent(new Event("change",{bubbles:true}))}
-      if(!c||!w.contains(c)||c.disabled)return step("d");
-      return c.click()
-    } if (k === "l" || k === "r") {
-      const c = document.activeElement;
-      if (w.contains(c) && c.matches("input[type=number],input[type=range]")) {
-        if(k==="l")c.stepDown();else c.stepUp();c.dispatchEvent(new Event("input",{bubbles:true}));return
+    function sequence(dir){
+      const f=F(),i=f.indexOf(document.activeElement);
+      if(f.length)focusChoice(i<0?initial(f):f[(i+dir+f.length)%f.length])
+    }
+    function step(d){
+      const f=F(),active=document.activeElement;
+      if(!f.includes(active)||active===x&&d==="d")return focusChoice(initial(f));
+      const c=active.getBoundingClientRect(),horizontal=d==="l"||d==="r",sign=d==="u"||d==="l"?-1:1;
+      const cx=(c.right+c.left)/2,cy=(c.top+c.bottom)/2;
+      let best=null,score=Infinity;
+      for(const n of f){
+        if(n===active)continue;
+        const r=n.getBoundingClientRect(),dx=(r.left+r.right)/2-cx,dy=(r.top+r.bottom)/2-cy;
+        const sameRow=Math.abs(dy)<Math.max(6,Math.min(r.height,c.height)*.45);
+        if(horizontal!==sameRow)continue;
+        const forward=sign*(horizontal?dx:dy),side=Math.abs(horizontal?dy:dx);
+        if(forward<3)continue;
+        // Favor the adjacent row, then the nearest column. This makes short
+        // price buttons reachable from a full-width row on either side.
+        const distance=forward+.28*side;
+        if(distance<score){score=distance;best=n}
       }
-      if (w.contains(c) && c.tagName === "SELECT") {
-        const index = Math.min(c.options.length - 1, Math.max(0, c.selectedIndex + (k === "l" ? -1 : 1)));
-        if (c.selectedIndex !== index) { c.selectedIndex = index; c.dispatchEvent(new Event("change", { bubbles: true })); }
-        return;
-      }
+      if(best)focusChoice(best);else sequence(sign)
     }
-    if (k) step(k);
+    function back148(){
+      const back=F().find(n=>n.matches(".ang-confirm .t14-back,.nav148-cancel"))||
+       F().find(n=>n.matches(".t14-back,[data-return148]"));
+      if(back)back.click();else api.close()
+    }
+    let previous=null;
+    w.addEventListener("focusin",e=>{
+      if(!e.target.matches(choices))return;
+      const item=e.target;
+      previous={node:item,key:item.getAttribute("aria-label")||item.textContent.trim()}
+    });
+    const restore=new MutationObserver(()=>{
+      if(!previous||v.win!==api||v.padText||document.hidden||!w.isConnected)return;
+      if(usable(document.activeElement)||(!w.contains(document.activeElement)&&document.activeElement!==document.body))return;
+      const f=F(),same=f.find(n=>previous.key&&(n.getAttribute("aria-label")||n.textContent.trim())===previous.key);
+      focusChoice(same||initial(f))
+    });
+    restore.observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:["disabled","hidden","inert","aria-hidden"]});
+    const leave=api.close;
+    api.close=()=>{restore.disconnect();leave()};
+    w.addEventListener("click",e=>{if(e.target===w||e.target.closest("[data-x]"))api.close()});
+    w.addEventListener("keydown",e=>{
+      e.stopPropagation();
+      if(e.defaultPrevented||v.padText||e.isComposing)return;
+      const t=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if(e.key==="Escape"){e.preventDefault();if(!e.repeat)back148();return}
+      if(o.closeKey&&o.closeKey!=="Tab"&&e.code===o.closeKey&&!t){e.preventDefault();return api.close()}
+      const d={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d"}[e.key];
+      if(d&&(!t||e.target.matches('input[type="checkbox"],input[type="radio"]'))){
+        e.preventDefault();return step(d)
+      }
+      if(e.key==="Tab"){e.preventDefault();return sequence(e.shiftKey?-1:1)}
+      if((e.key==="Enter"||e.key===" ")&&e.repeat&&!t)e.preventDefault()
+    });
+    let armed=false,wasA=false,held=null,t0=0;
+    (function gp(){
+      if(v.win!==api)return;
+      requestAnimationFrame(gp);
+      if(v.padText||document.hidden){armed=false;held=null;return}
+      let g=null;try{g=[...navigator.getGamepads()].find(x=>x&&x.connected)}catch{}
+      if(!g){armed=false;held=null;return}
+      const B=i=>!!g.buttons[i]?.pressed,y=g.axes[1]||0,x=g.axes[0]||0;
+      const k=B(1)||B(9)?"b":B(4)?"prev":B(5)?"next":B(12)||y<-.6?"u":B(13)||y>.6?"d":B(14)||x<-.6?"l":B(15)||x>.6?"r":B(0)?"a":null;
+      const n=performance.now();
+      const freshA=B(0)&&!wasA;wasA=B(0);
+      if(!armed){armed=!k;return}
+      if(!k&&Math.abs(g.axes[3])>.25){
+        held=null;
+        let zone=document.activeElement;
+        while(zone&&zone!==body&&zone!==w&&!(zone.scrollHeight>zone.clientHeight+1&&/auto|scroll/.test(getComputedStyle(zone).overflowY)))zone=zone.parentElement;
+        (zone&&body.contains(zone)?zone:body).scrollTop+=g.axes[3]*9;return
+      }
+      if(k===held&&(!k||k==="a"||k==="b"||n<t0))return;
+      t0=n+(k===held?135:370);held=k;
+      if(!k)return;
+      if(k==="prev"||k==="next")return sequence(k==="prev"?-1:1);
+      if(k==="b")return back148();
+      const c=document.activeElement;
+      if(!usable(c))return focusChoice(initial(F()));
+      if(k==="a"){
+        if(!freshA)return;
+        if(c.matches("input:is([type=text],[type=number],[type=search],[type=url],[type=email],[type=tel],:not([type])),textarea"))return padText(v,c);
+        if(c.tagName==="SELECT"){
+          const available=[...c.options].filter(o=>!o.disabled&&!o.hidden);
+          if(!available.length)return;
+          c.selectedIndex=available[(available.indexOf(c.selectedOptions[0])+1)%available.length].index;
+          return c.dispatchEvent(new Event("change",{bubbles:true}))
+        }
+        return c.click()
+      }
+      if(k==="l"||k==="r"){
+        if(c.matches('input[type=number],input[type=range]')&&!c.readOnly&&c.step!=="any"){
+          if(k==="l")c.stepDown();else c.stepUp();
+          c.dispatchEvent(new Event("input",{bubbles:true}));c.dispatchEvent(new Event("change",{bubbles:true}));return
+        }
+        if(c.tagName==="SELECT"){
+          const by=k==="l"?-1:1;
+          let index=c.selectedIndex+by;
+          while(c.options[index]?.disabled||c.options[index]?.hidden)index+=by;
+          if(c.options[index]){
+            c.selectedIndex=index;c.dispatchEvent(new Event("change",{bubbles:true}));return
+          }
+        }
+      }
+      step(k)
     })();
+
     v.el.appendChild(w); w.querySelector("[data-x]").focus({ preventScroll: true }); return api;
   }
   // a line of text at the bottom for a moment ("The fish got away.")
@@ -32181,11 +32368,12 @@ const BWK = (function () {
   // Render above the shop sheet, independently of a second inventory fetch.
   // A failed fetch, quote, cancelled checkout or denied purchase never earns a check.
   const receipts146=[];
-  function receipt(message) {
+  const paid148=new Set();
+  function receipt(message,unlock=false) {
     const board=document.getElementById("bw");if(!board)return;
     const previous=board.querySelector(".bw5142-receipt");
     if(previous){
-      receipts146.push(message);
+      receipts146.push([message,unlock]);
       if(receipts146.length===1){
         clearTimeout(receiptTimer);receiptTimer=setTimeout(()=>advance(previous),1350)
       }
@@ -32193,32 +32381,46 @@ const BWK = (function () {
     }
     function advance(node){
       node.remove();
-      if(receipts146.length)receipt(receipts146.shift())
+      if(receipts146.length)receipt(...receipts146.shift())
     }
     const box=el("div","bw5142-receipt");
     box.setAttribute("role","status");box.setAttribute("aria-atomic","true");
     const check=el("span","","✓");check.setAttribute("aria-hidden","true");
     board.append(box);box.append(check,document.createTextNode(message));
-    receiptTimer=setTimeout(()=>advance(box),receipts146.length?1600:3700)
+    receiptTimer=setTimeout(()=>advance(box),receipts146.length?1600:3700);
+    if(unlock){
+      box.dataset.paid="true";
+      try{api.world()?.unlock148?.(()=>box.isConnected)}catch{}
+    }
   }
   function confirmPurchase(name,p,data) {
+    // Only a server-accepted purchase unlocks. The transport can replay
+    // a request after a dropped response, even while other receipts are queued.
+    const spending=["bw_purchase","fish_upgrade","pier_buy","hm_ticket_buy","food_buy","collar_ticket_buy"].includes(name);
+    if(spending&&p.p_req){
+      const id=name+":"+p.p_req;
+      if(paid148.has(id))return;
+      paid148.add(id);
+      if(paid148.size>128)paid148.delete(paid148.values().next().value)
+    }
+    const notify=message=>receipt(message,spending);
     const price=(n,unit="tickets")=>Number(n)>0?" · "+number(n)+" "+unit:"";
-    if(name==="fish_upgrade")receipt(data.name+" equipped"+(data.added?" · +"+data.added+" bait":"")+price(data.paid,"Pearls"));
-    else if(name==="pier_buy")receipt("Bought "+data.name+price(data.paid)+" · Guide → Home shelves indoors");
-    else if(name==="pier_set")receipt(p.p_item?"Shelf updated":"Put away");
+    if(name==="fish_upgrade")notify(data.name+" equipped"+(data.added?" · +"+data.added+" bait":"")+price(data.paid,"Pearls"));
+    else if(name==="pier_buy")notify("Bought "+data.name+price(data.paid)+" · Guide → Home shelves indoors");
+    else if(name==="pier_set")notify(p.p_item?"Shelf updated":"Put away");
     else if(name==="bw_purchase"){
       const item=data.items?.find(i=>i.key===p.p_key);
       const count=Number(p.p_packs)||1;
       const cost=price(data.paid,data.currency==="pearls"?"Pearls":"tickets");
-      if(p.p_key==="bait-basic")receipt("Bought "+count+(count===1?" bait pack":" bait packs")+" · "+number(data.got)+" "+(data.bait_name||"bait")+cost);
-      else receipt("Bought "+(item?.name||p.p_key.replace(/-/g," "))+cost+(data.champion?" · Champion title unlocked!":""))
+      if(p.p_key==="bait-basic")notify("Bought "+count+(count===1?" bait pack":" bait packs")+" · "+number(data.got)+" "+(data.bait_name||"bait")+cost);
+      else notify("Bought "+(item?.name||p.p_key.replace(/-/g," "))+cost+(data.champion?" · Champion title unlocked!":""))
     }else if(name==="hm_ticket_buy"){
       const [type,key]=p.p_sku.split(":");
       const label=type==="home"?(key==="beach_house"?"Beach House":"Cottage"):
         data.state?.breeds?.find(d=>d.key===key)?.name||({german_shepherd:"German Shepherd",golden_retriever:"Golden Retriever",french_bulldog:"French Bulldog",labrador:"Labrador",rottweiler:"Rottweiler"})[key]||"dog";
-      receipt((type==="home"?"Bought ":"Adopted ")+label+price(p.p_tickets))
-    }else if(name==="food_buy")receipt("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food"+price(data.state?.food?.tickets*p.p_packs));
-    else if(name==="collar_ticket_buy")receipt("Bought a collar for "+p.p_name+price(p.p_tickets));
+      notify((type==="home"?"Bought ":"Adopted ")+label+price(p.p_tickets))
+    }else if(name==="food_buy")notify("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food"+price(data.state?.food?.tickets*p.p_packs));
+    else if(name==="collar_ticket_buy")notify("Bought a collar for "+p.p_name+price(p.p_tickets));
     else if(name==="order_pearl_claim"&&data.currency==="pearls")receipt((p.p_slot?"Quest "+p.p_slot:"Quest bonus")+" claimed · +"+number(data.paid)+" Pearls");
     else if(name==="fish_sell_pearls")receipt("Sold "+number(data.sold)+" fish · +"+number(data.got)+" Pearls");
     else if(name==="ticket_exchange")receipt("Exchange complete · +"+number(data.got||data.added||20*p.p_steps)+" tickets");
@@ -32430,7 +32632,7 @@ const BWK = (function () {
       });
       p.node.append(label,payout)
     }
-    if(premium&&!book&&p.tab!=="Fish")p.node.append(btn("Paid Premium items  ›","bb-premium",()=>{
+    if(premium&&!book&&p.tab!=="Fish")p.node.append(btn("Premium items  ›","bb-premium",()=>{
       if(p!==panel||p.busy)return;p.window.close();premium(true)
     }));
     if (d.on?.fishing===false) p.node.append(info("Fishing is paused. You can still browse your bag."));
@@ -32491,7 +32693,7 @@ const BWK = (function () {
       host.prepend(button);
       if (panel && !panel.busy) refresh();
     });
-    api.on("out",()=>{ clearTimeout(receiptTimer); receipts146.length=0; document.querySelector("#bw .bw5142-receipt")?.remove(); visit++; panel?.window.close(); panel=null; button?.remove(); button=null; });
+    api.on("out",()=>{ clearTimeout(receiptTimer); receipts146.length=0; paid148.clear(); document.querySelector("#bw .bw5142-receipt")?.remove(); visit++; panel?.window.close(); panel=null; button?.remove(); button=null; });
     api.on("net",m=>{
       if (m.t==="sw" && panel?.data && !panel.busy) refresh();
     });
@@ -32785,6 +32987,7 @@ const BWK = (function () {
 
     const prizes=["lagoon-bubble","sunset-bubble","orchid-bubble","carnival-sunglasses","balloon-pin","striped-rod","striped-jacket","ringmaster-hat","mastery-cape"];
     const titleKey="boardwalk-champion";
+    A.on("in",()=>A.flag("counter148",openPrizes));
     function openPrizes(){
       const root=el("div","bw511-prizes"),status=el("p","bw511-status","Checking your tickets…");
       const win=A.win({title:"Prize Counter",node:root,cls:"bw511-shop",onClose(){booth=null}});
@@ -32818,7 +33021,7 @@ const BWK = (function () {
           }else{
             const result=await bag().rpc("bw_purchase",{p_key:item.key,p_packs:1,p_req:request(),p_cost:item.tickets,p_currency:"tickets"});
             msg=result.champion?"Full collection! Equip your Boardwalk Champion title above.":item.name+" added to your bag.";
-            A.world()?.fairCue?.("point")
+            // The confirmed purchase receipt plays the same unlock cue as every shop.
           }
         }catch(e){msg=e.message}
         busy=false;
@@ -33131,10 +33334,11 @@ const BWK = (function () {
     }
 
     // Bait & Tackle and Pier Supply share the same wallet and fishing inventory.
-    function openShop(initial="Shop") {
+    function openShop(initial="Shop",source) {
       if (store||line||booth||!A.world()) return false;
       const names=["Shop","Gear","Sell","Quests","Guide"];
-      let tab=names.includes(initial)?initial:"Shop",sub="",state,busy=false;
+      let tab=names.includes(initial)?initial:"Shop",sub=initial==="Gear"&&source?.key?"All tiers":"",state,busy=false;
+      let highlight=source?.key;
       let filter="all",page=0,sort="recent";
       const picked=new Set(), root=el("div","bf510-main"), summary=el("div","bf510-total");
       const tabs=el("div","bf510-tabs"),note=el("div","bf510-note"),body=el("div","bf510-body");
@@ -33146,6 +33350,10 @@ const BWK = (function () {
       store=win;A.world()?.menuMusic?.("tackle-shop");
       const active=()=>store===win;
       const currentTab=()=>tabs.children[names.indexOf(tab)];
+      if(source?.back){
+        const back=button("‹ Pier Supply",()=>{if(!busy&&active()){win.close();source.back()}},"nav148-return");
+        back.dataset.return148="";root.prepend(back)
+      }
       function navigate(name,section=""){
         if(busy||!state||!active())return;
         if(name!=="Sell")picked.clear();
@@ -33180,6 +33388,15 @@ const BWK = (function () {
           if (next.on?.fishing===false) {enabled=false;win.close();A.say("Fishing is closed right now.");return;}
           state=tackle=next; rodLook(state.angler); busy=false;picked.clear();page=0;
           if(!message)receiptNote("");draw();
+          if(highlight){
+            const r=[...body.querySelectorAll("[data-gear148]")].find(n=>n.dataset.gear148===highlight);
+            highlight=null;
+            if(r){
+              r.classList.add("nav148-selected");
+              r.querySelector("button:enabled")?.focus({preventScroll:true});
+              r.scrollIntoView({block:"center",behavior:"instant"})
+            }
+          }
         } catch(e) {
           if (!active()) return;
           busy=false; state=null; receiptNote(message);note.append(el("small","",errorText(e)));
@@ -33201,7 +33418,7 @@ const BWK = (function () {
       function row(key,title,detail,call) {
         const r=el("div","bf510-row"),info=el("div","bf510-info");
         info.append(el("b","",title),el("small","",detail));
-        if(key) r.append(picture(key)); r.append(info);
+        if(key){r.dataset.gear148=key;r.append(picture(key))} r.append(info);
         if(call) r.append(call);
         body.append(r); return r;
       }
@@ -33371,7 +33588,7 @@ const BWK = (function () {
           b.title=size+(size===1?" pack":" packs")+" · "+cost+(full?" · Over bait limit":"");
           b.setAttribute("aria-label",b.title);b.append(el("small","",full?"Full":cost));choices.append(b)
         }
-        group.append(refill,choices,hint);body.append(group);choose(1);
+        refill.dataset.gear148="bait-basic";group.append(refill,choices,hint);body.append(group);choose(1);
         const next=a.gear.find(g=>g.kind==="bait"&&g.level===a.bait+1);
         heading("Upgrade bait");
         if(next){
@@ -33980,16 +34197,31 @@ const BWSocial = (function (A) {
  const title=k=>lessons[k]?.[0]||"Home";
  const here=()=>S.town.room;
  function close(){S?.panel?.close()}
+ // One lesson owns one continuous loop, even while its dialog closes
+ // for walking, selecting a companion or practicing between timed cues.
+ function petMusic148(s){
+  if(!s||s!==S||!live(s))return;
+  if(s.field148&&(s.town.room||s.surf?.atSea||s.town.offPets||s.v.win||performance.now()>=s.field148))s.field148=0;
+  const active=!!(s.panel?.pet148||s.petGuide||s.field148);
+  if(active===!!s.petTune148)return;
+  const w=A.world();
+  s.petTune148=active;
+  if(active)w?.menuMusic?.("pet-lesson");
+  else if(w?.endLesson148)w.endLesson148();
+  else w?.menuMusic?.(null)
+ }
  function show(name,parts,back,cleanup){
   if(!S)return;
   const s=S;close();
-  const themed=!!s.petGuide||name==="Congratulations!"||!!(current()&&dogName(current())===name)||/^(Pet Trainer|Ready to adopt!|Adopt a dog|My dogs|Pet status|Your pet lesson|Dinner time|Food bowls|Name & collar|Teach |Meet |(Sit|Shake|Spin|Lie Down|Lie down) (lesson|learned!))/.test(name);
+  const themed=!!s.petGuide||name==="Congratulations!"||name==="Pet preview"||name.startsWith("Learn ")||
+   (name==="Checking account"&&s.petTune148)||s.data?.breeds?.some(b=>b.name===name)||
+   (s.petTune148&&(/^[0-9,]+ bowls$/.test(name)||name.startsWith("Naming collar for ")))||!!(current()&&dogName(current())===name)||/^(Pet Trainer|Ready to adopt!|Adopt a dog|My dogs|Pet status|Your pet lesson|Dinner time|Food bowls|Name & collar|Teach |Meet |(Sit|Shake|Spin|Lie Down|Lie down) (lesson|learned!))/.test(name);
   const node=box("t14",...parts);
   if(back)node.prepend(btn("‹  Back",back,"t14-back"));
   const alert=el("p","t14-error");alert.setAttribute("role","alert");node.prepend(alert);
-  const w=A.win({title:name,cls:"bw514",node,onClose(){if(s.panel===w)s.panel=null;cleanup?.();if(themed&&!s.petGuide)A.world()?.menuMusic?.(null)}});
+  const w=A.win({title:name,cls:"bw514",node,onClose(){if(s.panel===w)s.panel=null;cleanup?.();if(themed)queueMicrotask(()=>petMusic148(s))}});
   if(!w)return;
-  s.panel=w;w.alert=alert;if(themed)A.world()?.menuMusic?.("pet-lesson");
+  s.panel=w;w.alert=alert;w.pet148=!!themed;petMusic148(s);
   return w
  }
  function tell(msg){
@@ -34035,7 +34267,9 @@ const BWSocial = (function (A) {
   load(s).then(ok=>{if(live(s)&&s.panel===w){if(ok)cb();else show("Homes & pets",[text("We couldn’t open your account right now."),btn("Try again",()=>withState(cb))],guide)}})
  }
  // A vector marker stays readable even when a device font omits arrow glyphs.
- function directionArrow(s,arrived,angle){
+ function directionArrow(s,arrived,angle,aim){
+  s.town.aim148=arrived?null:aim;
+  s.tip.classList.add("nav148-track");
   const shape=arrived?"M4 12l5 5L20 6":"M12 3l8 17-8-4-8 4z";
   const icon=s.arrow.firstElementChild;
   if(!icon||icon.firstElementChild.getAttribute("d")!==shape){
@@ -34128,7 +34362,7 @@ const BWSocial = (function (A) {
    const distance=Number.isFinite(d?.meters)?Math.round(d.meters):"",wait=Math.ceil((readyAt-Date.now())/1000);
    s.hint.textContent=title+(arrived?" · Here":distance!==""?" · "+distance+" m":"");
    s.next.textContent=pending?"Saving…":arrived&&wait>0?"Ready in "+wait+"s":arrived?(pad?pad.prompt("interact")+" · ":"")+a.label:d?.hint||sub;
-   directionArrow(s,arrived,d?.angle)
+   directionArrow(s,arrived,d?.angle,d?.aim)
   }
   function banner(title,desc){
    return box("t14-surf-banner",mark("compass"),lead(title,desc))
@@ -34490,6 +34724,7 @@ const BWSocial = (function (A) {
     items.push(btn("Leave home",leave,"primary"))
    }
   }else{
+   if(S.petGuide)items.push(card("Your pet lesson","Continue or end this lesson",guideTip,mark("paw")));
    const destination=(k,t)=>card(title(k),t,()=>lesson(k),mark(lessons[k][2]));
    items.push(lead("Where to first?","Pick a destination for walking directions and a short lesson."),
     box("t14-grid",...(!S.town.offHomes?[destination("starter","Claim & decorate")]:[]),...(!S.town.offPets?[destination("trainer","Adopt & train")]:[]),
@@ -34512,10 +34747,11 @@ const BWSocial = (function (A) {
   show(name,[label("1  ·  Get there"),text(desc),label("2  ·  At the station"),text(next),btn("Show me the way",()=>track(key),"primary")],guide)
  }
  function tickHUD(){
+  if(S?.field148)petMusic148(S);
   if(S?.radio147&&(document.hidden||window.__VCHK?.pending||A.world()?.radioMuted147?.()))stopRadio147();
   if(!S)return;const s=S,k=s.target,t=s.town,h=t.room,b=s.tip;
   s.arrow.style.transform='';const allow=A.free()&&!A.flag("fishing");
-  s.pin.hidden=true;b.hidden=!allow;
+  t.aim148=null;b.classList.remove("nav148-track","p146-pin");b.hidden=!allow;
   s.exit.hidden=!h||!allow||!!h.preview;
 
   if(s.waiting&&Date.now()>=s.waitEnd){s.waiting=null;close();A.say("Request expired.")}
@@ -34523,7 +34759,7 @@ const BWSocial = (function (A) {
   if(!s.request)while(s.queue.length&&!s.request){
    const req=s.queue.shift();if(req.expiry>Date.now())s.request=req
   }
-  if(s.dogPin)s.dogPin.hidden=true;
+
   if(!allow)return;
   if(s.request){
    s.hint.textContent=s.request.n+(s.request.k==="ask"?" invited you":" wants to visit");s.next.textContent="Review request";s.arrow.textContent="›";return
@@ -34546,8 +34782,8 @@ const BWSocial = (function (A) {
   const arrived=(k==="vaultlive"&&!!A.flag("live144")?.prompt())||a?.key===k||a?.id===k||(k==="bait"&&A.world()?.nearby()?.shop)||A.W()?.nearestGame?.(A.world().snapshot())?.id===k||(k==="sand"&&A.W()?.shoreAction?.(A.world().snapshot())?.id===k);
   s.hint.textContent=title(k)+(arrived?"  ·  Here":"  ·  "+d.meters+" m");
   s.next.textContent=k==="vault"?(pad?bind("vault")+" · Open My Vault":"Tap to open My Vault"):arrived?"Tap the station action or press E / "+(window.BWPad?.label("interact")||"X"):d.hint||"Follow the arrow";
-  directionArrow(s,arrived,d.angle);
-  if(!arrived&&d.front&&Math.abs(d.x)<.82&&Math.abs(d.y)<.55){s.pin.hidden=false;s.pin.style.left=50+d.x*50+"%";s.pin.style.top=50-d.y*50+"%"}
+  directionArrow(s,arrived,d.angle,d.aim);
+
   if(arrived)s.arrived=k;
   else if(s.arrived===k){s.arrived=null;track(null)}
  }
@@ -34570,7 +34806,7 @@ const BWSocial = (function (A) {
   show(name,[label("One-time purchase"),lead(num(price)+" "+unit,"Balance  ·  "+num(balance)+" "+unit),
    enough?text("After purchase  ·  "+num(balance-price)+" "+unit):text("You need "+num(price-balance)+" more. "+(unit==="tickets"?"Earn tickets at the carnival.":"Sell items from My Vault.")),
    enough?guarded(btn("Confirm purchase",action,"primary")):btn("Find "+(unit==="tickets"?"the carnival":"fishing"),()=>track(unit==="tickets"?"rings":"bait"),"primary"),
-   btn("Cancel",back)])
+   btn("Cancel",back,"nav148-cancel")])
  }
  // Prices and available methods always come from the account service.
  const cost=item=>item.price==null?"Coming soon":num(item.price)+" tickets";
@@ -34582,13 +34818,13 @@ const BWSocial = (function (A) {
   if(!s||s.busy)return;
   const back=ctx.back||(fromBag?()=>{close();window.BWBag.open()}:()=>withState(wallet));
   const reload=()=>premiumInventory(fromBag,{...ctx,item:null,currency});
-  const loading=show("Paid Premium items",[text("Checking purchased vaults…")],back);
+  const loading=show("Premium items",[text("Checking Premium copies…")],back);
   let data;
   try{data=await window.BWBag.rpc("premium_ticket_options")}
-  catch(e){if(live(s)&&s.panel===loading)show("Paid Premium items",[text(e.message),btn("Try again",reload)],back);return}
+  catch(e){if(live(s)&&s.panel===loading)show("Premium items",[text(e.message),btn("Try again",reload)],back);return}
   if(!live(s)||s.panel!==loading)return;
-  const parts=[lead(num(data.tickets)+" tickets · "+num(data.wallet)+" Tydraters","Choose one payout for each copy. Free vaults, gifts, pack bonuses and boosts don’t qualify.")];
-  if(!data.items.length)parts.push(text("No eligible items right now. Items from purchased Premium Vaults appear here while you own them."));
+  const parts=[lead(num(data.tickets)+" tickets · "+num(data.wallet)+" Tydraters","Choose one payout for each copy. Only Premium copies earn tickets. Premium boosts sell for tickets only.")];
+  if(!data.items.length)parts.push(text("No eligible items right now. Items from Premium Vaults appear here while you own them."));
   function art(name){
    if(typeof setIcon!=="function")return mark("vault");
    const pic=el("img","t14-prize");pic.alt="";
@@ -34596,22 +34832,23 @@ const BWSocial = (function (A) {
    return pic
   }
   const list=el("div","p146-bag");
-  const render=()=>list.replaceChildren(...data.items.map(item=>{
+  const render=()=>list.replaceChildren(...data.items.filter(item=>currency==="tickets"||item.cash>0).map(item=>{
    const {item:name,qty,pay,cash}=item;
    const price=currency==="tickets"?num(pay)+" tickets":num(cash)+" Tydraters";
-   return card(name+(qty>1?" × "+num(qty):""),price+" each",()=>choose(item),art(name))
+   const c=card(name+(qty>1?" × "+num(qty):""),price+" each",()=>choose(item),art(name));
+   c.querySelector(".t14-title").append(el("span","p148-seal","Premium"));return c
   }));
   render();
   parts.push(window.vaultPayout146(currency,k=>{currency=k;render()}),list);
   const chosen=ctx.item&&data.items.find(r=>r.item===ctx.item);
-  if(chosen)return confirm(chosen,currency==="tickets");
+  if(chosen)return confirm(chosen,currency==="tickets"||!chosen.cash);
   if(ctx.item)parts.push(text("That copy is no longer available. Choose another item or go back."));
-  show("Paid Premium items",parts,back);
+  show("Premium items",parts,back);
   function choose(item){
    if(!live(s))return;
    show(item.item,[label("One copy · Choose your payout"),
     btn(num(item.pay)+" tickets",()=>confirm(item,true),currency==="tickets"?"primary":""),
-    btn(num(item.cash)+" Tydraters",()=>confirm(item,false),currency==="wallet"?"primary":""),
+    ...(item.cash?[btn(num(item.cash)+" Tydraters",()=>confirm(item,false),currency==="wallet"?"primary":"")]:[]),
     btn("Keep item",reload)],reload)
   }
   function confirm(item,forTickets){
@@ -34620,7 +34857,7 @@ const BWSocial = (function (A) {
    const req={p_item:item.item,p_pull:item.pull,p_pay:pay,p_req:crypto.randomUUID()};
    const name=forTickets?"premium_ticket_redeem":"premium_tydrater_redeem";
    const cancel=()=>choose(item);
-   const w=show("Confirm exchange",[lead(item.item,"One copy will permanently leave your vault. This may also remove it from your avatar or display."),
+   const w=show("Confirm exchange",[lead(item.item,!item.cash?"You’ll permanently lose one unused boost. You can’t undo this exchange.":"One copy will permanently leave your vault. This may also remove it from your avatar or display."),
     label("You get "+num(pay)+" "+unit),text("New balance · "+num(total)+" "+unit),
     btn("Cancel",cancel),guarded(btn("Exchange 1 copy",()=>run(w),"primary"))],cancel);
    async function run(panel){
@@ -34633,11 +34870,13 @@ const BWSocial = (function (A) {
      const message=(res.replayed?"Already credited · ":"+")+num(res.paid)+" "+unit;
      if(panel===s.panel)show("Exchange confirmed",[el("p","p146-ok","Sold"),lead(message,item.item+" · One copy exchanged"),
        text("Balance after exchange · "+num(res.tickets)+" tickets · "+num(res.wallet)+" Tydraters"),
-       btn("Done",back,"primary"),btn("View paid Premium items",reload)]);
+       btn("Done",back,"primary"),btn("View Premium items",reload)]);
      else A.say("✓ "+message,3600);
      try{if(typeof LOCAL_SEQ!=="undefined")LOCAL_SEQ++;
       if(typeof SALE!=="undefined"){delete SALE.pick[item.item];delete SALE.lim[item.item]}
       if(typeof HWAL!=="undefined")HWAL=res.wallet;
+      if(typeof p9Load==="function"&&P9.on&&boostOf(item.item))p9Load(true).catch(()=>{});
+      window.refreshPayout146?.();
       if(typeof saleFresh==="function")saleFresh([item.item]).then(()=>{if(live(s))saleGridSync()}).catch(()=>{});
       if(typeof wearNeed==="function")wearNeed([s.id],true).then(()=>{if(live(s))s.v.world.refreshWear?.(wearOf(s.id)||{})}).catch(()=>{});
      }catch{}
@@ -34658,7 +34897,7 @@ const BWSocial = (function (A) {
   show("Boardwalk wallet",[
    lead(num(d.tickets)+" tickets","Use tickets for homes, dogs, collars, pet food and prizes. Fishing uses Pearls. Find your Pearl balance in your bag."),
    box("t14-grid",btn("Find games",games),btn("Find fishing",()=>track("bait"))),
-   btn("Paid Premium items",()=>premiumInventory(false)),
+   btn("Premium items",()=>premiumInventory(false)),
    btn("Leave & shop for tickets",packs,"primary"),
    lead(num(d.wallet)+" Tydraters","Sell items from My Vault. Your balance is shared with the website."),
    r&&btn("Exchange "+num(r.cost)+" for "+num(r.tickets)+" tickets",exchange),
@@ -34697,10 +34936,10 @@ const BWSocial = (function (A) {
     short>0&&d.exchange&&btn("Exchange Tydraters",exchange),btn("Cancel",back)
   ],back)?.el.classList.add("t14-quote")
  }
- function front(key){
+ function front(key,fromShop){
   const d=S.data,h=catalog(key),near=()=>S.town.near()?.key===key;
   if(!h||S.town.offHomes)return tell("These homes are closed right now.");
-  const back=()=>front(key);
+  const back=()=>front(key,fromShop);
   function enter(){
    if(!near())return track(key);
    if(wire("in")){close();A.say("Opening your home…")}
@@ -34713,7 +34952,7 @@ const BWSocial = (function (A) {
      if(!near())return track(key);
      if(!S.town.open(key,true))return tell("Couldn’t start the preview.");
      track(null);S.town.owner=false;S.v.el.classList.add("t14-preview");A.flag("preview514",true)
-    }),btn("Request a visit",()=>search(false))],houses)
+    }),btn("Request a visit",()=>search(false))],fromShop||houses)
  }
  function leave(){
   if(here()?.preview){
@@ -34950,7 +35189,7 @@ const BWSocial = (function (A) {
   const b=btn(compact?"360°":"View in 3D · 360°",()=>dogStudio(d.breed,d,back),"dp46-view");
   b.setAttribute("aria-label","View "+dogName(d)+" in 3D");return b
  }
- function adopt(b){
+ function adopt(b,fromShop){
   const d=S.data;
   if(b.price==null||d.dogs.length>=d.dogs_max)return tell(b.price==null?"This dog isn’t available yet.":"You have all the dogs you can keep.");
   const adopted=()=>{
@@ -34963,7 +35202,7 @@ const BWSocial = (function (A) {
     };
     if(current()?.id===dog.id)yay();else mutate("dog_call",{p_dog:dog.id},yay)
   };
-  dogStudio(b.key,null,trainer,[text("Walk together and teach four commands for 280 tickets. The first meal is free."),btn("Adopt · "+cost(b),()=>offer("dog:"+b.key,b,b.name,adopted,()=>adopt(b)),"primary")])
+  dogStudio(b.key,null,fromShop||trainer,[text("Walk together and teach four commands for 280 tickets. The first meal is free."),btn("Adopt · "+cost(b),()=>offer("dog:"+b.key,b,b.name,adopted,()=>adopt(b,fromShop)),"primary")])
  }
  function kennel(){
   const d=S.data;
@@ -35050,6 +35289,9 @@ const BWSocial = (function (A) {
    A.say(g.key==="sit"||g.key==="lie"?"Walk away to call your dog back.":"Good dog! · "+g.label,2500);
    return
   }
+  // Field practice closes the panel while the dog performs the command.
+  // Carry the theme through the eight-second rest and the next interaction.
+  s.field148=performance.now()+12500;
   const wait=practiceWait(g);
   if(wait)return A.say(g.label+" · "+g.uses+"/"+g.need+" · Practice again in "+wait+"s",2400);
   mutate("dog_practice",{p_dog:d.id,p_cmd:g.key},res=>{
@@ -35122,8 +35364,8 @@ const BWSocial = (function (A) {
  }
  function endGuide(s=S){
   if(!s)return;
-  if(s.petGuide)A.world()?.menuMusic?.(null);s.petGuide=null;s.town.petLesson=false;
-  s.dogPin?.remove();s.dogPin=null;
+  s.petGuide=null;s.town.petLesson=false;queueMicrotask(()=>petMusic148(s));
+  s.tip.classList.remove("nav148-track","p146-pin");
   s.tip.classList.remove("p146-task")
  }
  function training(){
@@ -35134,7 +35376,7 @@ const BWSocial = (function (A) {
   const start=btn("Walk with "+dogName(d),()=>{
    close();endGuide(s);track(null);
    s.town.dogs.action("");
-   A.world()?.menuMusic?.("pet-lesson");s.petGuide={id:d.id,cmd:g.key,origin:A.world().snapshot(),walked:false};
+   s.petGuide={id:d.id,cmd:g.key,origin:A.world().snapshot(),walked:false};petMusic148(s);
    tickHUD()
   },"primary");
   const w=show("Teach "+g.label,[lead(g.label+" · +"+g.reward+" tickets","Walk a few steps, select your dog, check status and feed. Then practice "+g.label+" three times and reward each success."),
@@ -35158,19 +35400,13 @@ const BWSocial = (function (A) {
   const p=A.world().snapshot(),walk=Math.hypot(p.x-lesson.origin.x,p.z-lesson.origin.z);
   if(walk>=1.4)lesson.walked=true;
   s.town.petLesson=lesson.walked;
-  s.tip.classList.add("p146-task");
+  s.tip.classList.add("p146-task","nav148-track");
   s.arrow.textContent=lesson.walked?"✓":"➜";
   s.hint.textContent=lesson.walked?"2 / 4 · Select "+dogName(d):"1 / 4 · Walk with your dog";
   s.next.textContent=lesson.walked?(window.BWPad?.current()?"Press "+window.BWPad.prompt("interact")+" to select your dog":"Click or tap your dog to see its status."):"Move a few steps · "+Math.min(100,Math.floor(walk/1.4*100))+"%";
-  if(lesson.walked&&!s.dogPin){
-   const pin=s.dogPin=btn("Select dog ▾",()=>selectPet(),"p146-pin");
-   s.v.el.append(pin)
-  }
-  if(s.dogPin){
-   const point=s.town.dogs.screen?.();
-   s.dogPin.hidden=!point;
-   if(point){s.dogPin.style.left=point.x+"%";s.dogPin.style.top=point.y+"%"}
-   else if(!window.BWPad?.current())s.next.textContent="Turn toward your dog or press E to select."
+  if(lesson.walked){
+   s.tip.classList.add("p146-pin");
+   if(!window.BWPad?.current())s.next.textContent="Select your dog here, tap your pet or press E."
   }
   return true
  }
@@ -35237,15 +35473,17 @@ const BWSocial = (function (A) {
    },3500)
   }
  }
- function food(){
+ function food(fromShop){
+  if(typeof fromShop!=="function")fromShop=null;
   const {food:f,tickets}=S.data;
-  const again=()=>food();
+  const again=()=>food(fromShop);
   show("Food bowls",[lead(num(f.have)+" bowls","Collect "+f.free+" free each day. Extra bowls are optional."),
    f.free_ready?btn("Collect free bowls",()=>mutate("food_daily",{},again,true),"primary"):text("Today’s free bowls have been collected."),
    btn("Buy "+f.pack+" · "+num(f.tickets)+" tickets",()=>purchase(f.pack+" bowls",f.tickets,tickets,"tickets",()=>mutate("food_buy",{p_packs:1},again,true),again)),
-   current()&&btn("Back to my dog",()=>pet(current()))],current()?()=>pet(current()):trainer)
+   current()&&btn("Back to my dog",()=>pet(current()))],fromShop||(current()?()=>pet(current()):trainer))
  }
- function collar(){
+ function collar(fromShop){
+  if(typeof fromShop!=="function")fromShop=null;
   const d=current(),data=S.data;if(!d)return kennel();
   const first=d.collar==null,price=data.collar_price;
   if(first&&price==null)return tell("Collars aren’t for sale right now.");
@@ -35257,9 +35495,9 @@ const BWSocial = (function (A) {
    const args={p_dog:d.id,p_name:n,p_collar:c};
    if(!first)return mutate("dog_name",args,()=>pet(current()));
    purchase("Naming collar for "+n,price,data.tickets,"tickets",
-    ()=>mutate("collar_ticket_buy",{...args,p_tickets:price},()=>pet(current()),true),collar)
+    ()=>mutate("collar_ticket_buy",{...args,p_tickets:price},()=>pet(current()),true),()=>collar(fromShop))
   };
-  show("Name & collar",[first&&text("Buy a collar once for this dog. Later name and color changes are free."),field,text("2–14 letters. Spaces, apostrophes and hyphens are welcome."),label("Collar color"),swatches("Collar",S.town.collars,c,i=>{c=i}),btn(first?"Buy collar · "+num(price)+" tickets":"Save name & color",save,"primary")],()=>pet(d))
+  show("Name & collar",[first&&text("Buy a collar once for this dog. Later name and color changes are free."),field,text("2–14 letters. Spaces, apostrophes and hyphens are welcome."),label("Collar color"),swatches("Collar",S.town.collars,c,i=>{c=i}),btn(first?"Buy collar · "+num(price)+" tickets":"Save name & color",save,"primary")],fromShop||(()=>pet(d)))
  }
  function use(k){
   if(!A.free()||A.flag("fishing"))return;
@@ -35306,7 +35544,7 @@ const BWSocial = (function (A) {
   }
   const c=card(name,detail,fn,art);c.dataset.supply=key;return c
  }
- async function market(initial="Home"){
+ async function market(initial="Home",productToFocus){
   if(!S||S.busy||here())return;
   const s=S,w=show("Pier Supply",[text("Pip is checking the shelves…")]),valid=()=>live(s)&&s.panel===w&&!here();
   try{
@@ -35322,7 +35560,9 @@ const BWSocial = (function (A) {
    field.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();answer()}};
    const categories=["Home","Pets","Prizes","Fishing"];
    let tab=initial;
-   const back=()=>market(tab);
+   let selected="";
+   list.addEventListener("click",ev=>selected=ev.target.closest("[data-supply]")?.dataset.supply||"",true);
+   const back=()=>market(tab,selected);
    const next=prizePath147.find(key=>!bag.has(key)),offer=(b.prizes||[]).find(i=>i.key===next);
    function answer(){
     const q=field.value.toLowerCase().trim();
@@ -35351,16 +35591,16 @@ const BWSocial = (function (A) {
       list.append(product147(g.key,g.name,(g.owned?"✓ Owned · Go home":num(g.price)+" tickets")+" · "+goods147[g.key][1],()=>g.owned?track(d.home||"starter"):action()))
      }
      list.append(label("Shore Street"));
-     for(const h of d.homes)list.append(product147(h.key,h.name,h.owned?"Owned · Find my home":h.price?cost(h):"Claim for free",()=>front(h.key),mark("home")));
+     for(const h of d.homes)list.append(product147(h.key,h.name,h.owned?"Owned · Find my home":h.price?cost(h):"Claim for free",()=>front(h.key,back),mark("home")));
      list.append(label("Prize Counter  /  Included rewards"));
      for(const g of shop.goods.filter(g=>g.level))list.append(product147(g.key,g.name,g.owned?"✓ Unlocked · Find my home":"Finish prize level "+g.level,()=>g.owned?track(d.home||"starter"):draw("Prizes")))
     }else if(tab==="Pets"){
      if(d.adoption_step!==3)list.append(btn("Find the trainer · Free lesson",()=>track("trainer"),"primary"));
-     list.append(product147("food","Food bowls",d.food.pack+" for "+num(d.food.tickets)+" tickets · "+d.food.free+" free daily",food,mark("paw")),
-      product147("collar","Naming collar",num(d.collar_price)+" tickets per dog · Change colors free",()=>current()?collar():d.dogs.length?kennel():track("trainer"),mark("paw")));
+     list.append(product147("food","Food bowls",d.food.pack+" for "+num(d.food.tickets)+" tickets · "+d.food.free+" free daily",()=>food(back),mark("paw")),
+      product147("collar","Naming collar",num(d.collar_price)+" tickets per dog · Change colors free",()=>current()?collar(back):d.dogs.length?kennel():track("trainer"),mark("paw")));
      for(const petInfo of d.breeds){
       const dog=d.dogs.find(i=>i.breed===petInfo.key);
-      list.append(product147(petInfo.key,petInfo.name,dog?"My dog":cost(petInfo)+" · Preview",()=>dog?pet(dog):d.adoption_step===3?adopt(petInfo):dogStudio(petInfo.key,null,back,[btn("Find the trainer first",()=>track("trainer"),"primary")]),portrait(petInfo.key)))
+      list.append(product147(petInfo.key,petInfo.name,dog?"My dog":cost(petInfo)+" · Preview",()=>dog?pet(dog):d.adoption_step===3?adopt(petInfo,back):dogStudio(petInfo.key,null,back,[btn("Find the trainer first",()=>track("trainer"),"primary")]),portrait(petInfo.key)))
      }
     }else if(tab==="Prizes"){
      list.append(label("Prize level "+shop.level+" / 5  ·  "+(offer?"Next up — "+offer.name:"Mastery")));
@@ -35373,15 +35613,20 @@ const BWSocial = (function (A) {
      }
      list.append(label("Earned titles & awards"),card("Boardwalk Champion",bag.has("boardwalk-champion")?"✓ In your bag":"Complete the first eight prizes",()=>track("prizes"),mark("flag")),card("Sand Master & Sand Crown","Win the sand contest",()=>track("sand"),mark("flag")))
     }else{
-     const go=to=>()=>{const fn=A.flag("tackle147");if(!fn)return tell("Bait & Tackle is closed right now.");close();fn(to)};
+     const go=(to,key)=>()=>{const fn=A.flag("tackle147");if(!fn)return tell("Bait & Tackle is closed right now.");close();fn(b.kit?to:"Shop",{back,key:b.kit?key:null})};
      list.append(btn(b.kit?"Bait & Tackle · Sell fish & level up":"Get a free fishing kit",go("Shop"),"primary"));
-     for(const a of b.shop)list.append(product147(a.key,a.name+(a.pack>1?" × "+a.pack:""),a.have&&a.pack===1?"Owned":num(a.pearls)+" Pearls",go("Shop"),mark("fish")));
+     for(const a of b.shop)list.append(product147(a.key,a.name+(a.pack>1?" × "+a.pack:""),a.have&&a.pack===1?"Owned":num(a.pearls)+" Pearls",go("Shop",a.key),mark("fish")));
      list.append(label("Rods & bait  /  Also free at level"));
-     for(const g of b.angler?.gear||[])list.append(product147(g.kind+g.level,g.name,"Lv "+g.level+" · "+(g.active?"Equipped":g.owned?"Owned":num(g.price)+" Pearls"),go("Gear"),mark("fish")))
+     for(const g of b.angler?.gear||[])list.append(product147(g.kind+g.level,g.name,"Lv "+g.level+" · "+(g.active?"Equipped":g.owned?"Owned":num(g.price)+" Pearls"),go("Gear","tackle-"+g.kind+"-"+g.level),mark("fish")))
     }
    }
    for(const k of categories)tabs.append(btn(k,()=>draw(k)));
-   draw(tab);show("Pier Supply",[intro,tabs,ask,list])
+   draw(tab);show("Pier Supply",[intro,tabs,ask,list]);
+   const pick=[...list.querySelectorAll("button[data-supply]")].find(n=>n.dataset.supply===productToFocus&&!n.disabled);
+   if(pick){
+    pick.focus({preventScroll:true});
+    pick.scrollIntoView({block:"nearest",behavior:"instant"})
+   }
   }catch(e){if(valid())show("Pier Supply",[text(e.message||"Pip lost the price list."),btn("Try again",()=>market(initial))])}
  }
  function video147(input){
@@ -35516,7 +35761,7 @@ const BWSocial = (function (A) {
   const exit=btn("Leave home",leave,"t14-exit");exit.hidden=true;
   const tip=btn("",()=>{
    if(S.request)return openGuide();
-   if(S.petGuide)return guideTip();
+   if(S.petGuide)return S.petGuide.walked?selectPet():guideTip();
    if(here()?.preview)return leave();
    if(!here()&&S.target==="vaultlive"&&A.flag("live144")?.prompt())return A.flag("live144").open();
    if(!here()&&S.surf&&(S.target==="surfer"||(!S.target&&S.surf.near())))return S.surf.menu();
@@ -35528,10 +35773,10 @@ const BWSocial = (function (A) {
   },"t14-tip");
   const arrow=el("span","t14-arrow","↑"),hint=el("b"),next=el("span");
   tip.append(arrow,box("",hint,next));
-  const pin=el("div","t14-pin","◆");pin.hidden=tip.hidden=true;
-  const s=S={v,town:t,id:A.me(),started:Date.now(),seq:0,tip,exit,pin,hint,next,arrow,paw,compass,fresh:true,queue:[],shows:[],panel:null};
+  t.needle148=arrow;tip.hidden=true;
+  const s=S={v,town:t,id:A.me(),started:Date.now(),seq:0,tip,exit,hint,next,arrow,paw,compass,fresh:true,queue:[],shows:[],panel:null};
   try{s.fresh=!localStorage.getItem("bw_seen514_"+s.id);const k=localStorage.getItem("bw_guide514_"+s.id);if(Object.hasOwn(t.points,k)||k==="surfer"&&v.world.surf)s.target=k}catch{}
-  v.el.querySelector(".bw-room").after(compass,paw);v.el.append(tip,exit,pin);
+  v.el.querySelector(".bw-room").after(compass,paw);v.el.append(tip,exit);
   t.use=t.onTap=use;t.sendPet=(d,a)=>A.send({t:"pet",d,a});t.sendPosition=p=>v.net.move(t.local(p));
   t.markTour=p=>v.net.move(p,true);
   t.restBed=restBed;
@@ -35544,6 +35789,12 @@ const BWSocial = (function (A) {
  function homeCommand(id){
   if(!S||!A.free()||A.flag("fishing")||S.busy)return;
   const t=S.town,h=here();
+  if(!h&&["market","bait","prizes"].includes(id)){
+   if(id==="market"&&t.near()?.id==="market")return market();
+   if(id==="bait"&&A.world()?.nearby()?.shop)return A.flag("tackle147")?.("Shop");
+   if(id==="prizes"&&A.W()?.nearestGame?.(A.world().snapshot())?.id==="prizes")return A.flag("counter148")?.();
+   return track(id)
+  }
   if(id==="door"&&h)return leave();
   if(id==="homes"&&S.request)return review();
   if(!h){
@@ -35555,6 +35806,7 @@ const BWSocial = (function (A) {
   }
   if(h.preview)return guide();
   if(id==="wardrobe")return openWardrobe();
+  if(id==="extras")return extras147();
   if(id==="vault")return gallery();
   if(id==="bed")return t.restBed?.();
   if(own()&&id==="style")return withState(style);
@@ -35567,7 +35819,8 @@ const BWSocial = (function (A) {
  function stop(){
   if(!S)return;stopRadio147();const s=S;clearInterval(s.timer);s.surf?.stop();s.panel?.close();
   endGuide(s);
-  [s.exit,s.tip,s.pin,s.paw,s.compass].forEach(n=>n.remove());
+  s.town.needle148=null;s.town.aim148=null;
+  [s.exit,s.tip,s.paw,s.compass].forEach(n=>n.remove());
   s.v.el.classList.remove("t14-preview");s.v.el.querySelector(".bw-room b").textContent="The Boardwalk";
   A.flag("preview514",false);A.flag("premiumItems",null);A.flag("town514",null);S=null
  }
@@ -35950,7 +36203,7 @@ async function ownBoardwalk(game=null) {
       add("b",summary);
       add("small",c.group+" · Player ID "+id.slice(0,8));
       if(reason)add("span","Reason · "+reason);
-      if(c.path==="item"||c.key==="premium")add("small","Owner gifts do not count as paid Premium pulls.");
+      if(c.path==="item"||c.key==="premium")add("small","Direct item gifts do not receive a Premium badge.");
       if(c.path==="home"&&c.key==="beach_house")add("small","The Beach House includes the Cottage.");
       if(c.group==="Fish")add("small","Gifted fish go into the cooler without advancing fishing quests.");
       let typed;
@@ -36188,7 +36441,7 @@ const NEWS = (function () {
  const pending=new Map();
  const unit=type=>type==="wallet"?"Tydraters":"tickets";
  const payout=(r,type)=>type==="wallet"?r.cash:r.pay;
- const rate="Choose one payout per copy. Only items from paid Premium pulls can earn tickets.";
+ const rate="Choose one payout per copy. Only items from Premium pulls can earn tickets.";
  function readPending(uid){
    if(pending.has(uid))return pending.get(uid);
    try{const old=JSON.parse(sessionStorage.getItem("pt5-"+uid));if(old&&typeof old.p_item==="string"&&typeof old.p_req==="string"&&old.p_pull&&Number.isInteger(old.p_pay)&&(old.type==="tickets"||old.type==="wallet"||old.type===undefined))return {type:"tickets",...old}}catch{}
@@ -36200,13 +36453,14 @@ const NEWS = (function () {
  const options=async()=>{
    const {data,error}=await sb.rpc("premium_ticket_options",{});
    if(error||!data?.ok||!Array.isArray(data.items)||!Number.isSafeInteger(data.tickets)||!Number.isSafeInteger(data.wallet))throw Error(data?.reason||"Couldn’t check your Premium pulls. Please try again.");
-   return {...data,items:data.items.filter(r=>r.pull&&typeof r.item==="string"&&Number.isInteger(r.qty)&&r.qty>0&&Number.isSafeInteger(r.pay)&&r.pay>0&&Number.isSafeInteger(r.cash)&&r.cash>0)}
+   return {...data,items:data.items.filter(r=>r.pull&&typeof r.item==="string"&&Number.isInteger(r.qty)&&r.qty>0&&Number.isSafeInteger(r.pay)&&r.pay>0&&Number.isSafeInteger(r.cash)&&(r.cash>0||r.cash===0&&!!boostOf(r.item)))}
  };
  let active=null;
  async function syncVault(uid,key,item,result){
    if(uid!==user()||key!==saleKey())return false;
    // Read the authoritative count. A recovered receipt may already be reflected locally.
-   LOCAL_SEQ++;delete SALE.pick[item];delete SALE.lim[item];
+   LOCAL_SEQ++;if(item!=null){delete SALE.pick[item];delete SALE.lim[item]}
+   if(P9.on&&(!item||boostOf(item)))p9Load(true).catch(()=>{});
    try{
      const totals=result.replayed?await options().catch(()=>null):result;
      if(uid!==user()||key!==saleKey())return false;
@@ -36229,12 +36483,184 @@ const NEWS = (function () {
      return !!totals
    }catch{return false}
  }
+ // Every count comes from the authenticated receipt ledger. No item names
+ // or rarity thresholds confer eligibility. A repeat reuses the same request.
+ const stamp148=(n,total)=>{
+   const badge=node("span","p148-seal","Premium"+(total>1?" ×"+num(n):""));
+   const label=num(n)+" of "+num(total)+" "+(total===1?"copy":"copies")+" from a Premium Vault";
+   badge.title=label;badge.setAttribute("aria-label",label);
+   return badge
+ };
+ const ledger148=data=>new Map((Array.isArray(data.badges)?data.badges:data.items||[])
+  .filter(b=>b&&typeof b.item==="string"&&Number.isSafeInteger(b.qty)&&b.qty>0)
+  .map(b=>[b.item,b.qty]));
+ const requests148=new Map();
+ const uid148=()=>user()+"|"+saleKey();
+ function pending148(){
+   const id=uid148();
+   if(requests148.has(id))return requests148.get(id);
+   try{
+     const q=JSON.parse(sessionStorage.getItem("ticketBatch148:"+id));
+     if(q&&typeof q.p_req==="string"&&q.p_items?.length&&Array.isArray(q.p_items)&&q.p_items.every(i=>
+      typeof i.item==="string"&&typeof i.pull==="string"&&Number.isSafeInteger(i.pay)&&i.pay>0&&Number.isSafeInteger(i.qty)&&i.qty>0))return q
+   }catch{}
+ }
+ function keep148(id,args){
+   if(args)requests148.set(id,args);else requests148.delete(id);
+   try{if(args)sessionStorage.setItem("ticketBatch148:"+id,JSON.stringify(args));else sessionStorage.removeItem("ticketBatch148:"+id)}catch{}
+ }
+ const copies148=n=>num(n)+(n===1?" copy":" copies");
+ function quote148(raw,d){
+   const byName=new Map(d.items.map(r=>[r.item,r]));
+   const picked=[],skipped=[];
+   let pay=0,n=0;
+   for(const x of raw){
+     const r=byName.get(x.item),qty=Math.max(0,Math.min(x.qty,r?.qty||0));
+     if(qty){
+       picked.push({item:x.item,pull:String(r.pull),qty,pay:r.pay});
+       n+=qty;pay+=qty*r.pay
+     }
+     if(x.qty>qty)skipped.push({item:x.item,qty:x.qty-qty})
+   }
+   return {picked,skipped,pay,n}
+ }
+ function batch148(raw){
+   if(!linked()||active||SALE.busy)return;
+   if(readPending(user()))return show();
+   const uid=user(),key=saleKey(),id=uid148();
+   let busy=false,sequence=0;
+   const sh=active=T2.sheet({title:"Sell for tickets",cls:"pt5 p148-sheet",busy:()=>busy,onClose(){sequence++;active=null}});
+   const same=()=>uid===user()&&saleKey()===key;
+   const live=()=>active===sh&&same()&&sh.el.isConnected;
+   const close=()=>sh.close(),back=(label="Back")=>button(label,"t2-btn pt5-back",close);
+   const msg=t=>{const p=node("p","pt5-message",t);p.setAttribute("role","status");return p};
+   function paint(...parts){if(live()){sh.body.replaceChildren(...parts.filter(Boolean));sh.body.scrollTop=0;sh.el.focus({preventScroll:true})}}
+   function summary(lines){
+     const list=node("div","pt5-list");
+     for(const i of lines){
+       const row=node("div","pt5-row"),art=node("span","pt5-art"),pic=node("img"),name=node("span","pt5-name");
+       pic.alt="";art.append(pic);
+       const fallback=()=>art.replaceChildren(tickets());
+       pic.addEventListener("error",()=>queueMicrotask(()=>{if(!pic.onerror&&pic.complete&&!pic.naturalWidth)fallback()}));
+       try{setIcon(pic,i.item)}catch{fallback()}
+       name.append(node("b",null,i.item),node("small",null,num(i.qty)+" × "+num(i.pay)+" tickets"));
+       row.append(art,name,node("strong",null,"+"+num(i.qty*i.pay)));list.append(row)
+     }
+     return list
+   }
+   function unresolved(args){
+     paint(msg("This sale may already be complete. Check the same receipt before starting another sale."),summary(args.p_items),
+      button("Check ticket sale","t2-btn pt5-confirm",()=>redeem(args)),back("Close"))
+   }
+   async function redeem(args){
+     if(!live()||busy||SALE.busy)return;
+     const expected=args.p_items.reduce((s,i)=>s+i.qty*i.pay,0);
+     busy=SALE.busy=true;sequence++;
+     const x=sh.el.querySelector(".t2-x");x.disabled=true;
+     keep148(id,args);paint(msg("Confirming your sale…"));
+     let receipt;
+     try{
+       for(let i=0;i<2&&same();i++){
+         try{
+           const {error,data}=await sb.rpc("premium_ticket_batch",args);
+           if(error||typeof data?.ok!=="boolean")continue;
+           if(data.ok&&(data.paid!==expected||!Number.isSafeInteger(data.tickets)))continue;
+           receipt=data;break
+         }catch{}
+       }
+       if(!receipt)return unresolved(args);
+       keep148(id,null);
+       if(!same())return;
+       if(!receipt.ok){
+         window.refreshPayout146?.();
+         return paint(msg(receipt.reason||"Your inventory changed. Review it before trying again."),back("Back to inventory"))
+       }
+       for(const i of args.p_items){
+         delete SALE.lim[i.item];
+         if(SALE.pick[i.item]>i.qty)SALE.pick[i.item]-=i.qty;else delete SALE.pick[i.item]
+       }
+       for(const s of shelves.values())s.clearDraft?.();
+       const fresh=await syncVault(uid,key,null,receipt);
+       if(!live())return;
+       window.refreshPayout146?.();
+       const total=node("div","pt5-heading pt5-ok");
+       total.append(node("small",null,receipt.replayed?"Already credited":"Sale confirmed"),node("h3",null,"+"+num(receipt.paid)+" tickets"));
+       paint(total,msg(copies148(args.p_items.reduce((n,r)=>n+r.qty,0))+" sold. Balance after sale · "+num(receipt.tickets)+" tickets."+(fresh?"":" Refresh to update your inventory.")),back("Done"))
+     }finally{
+       busy=SALE.busy=false;x.disabled=false;
+       if(active===sh&&!same())close();
+       if(same())saleRepaint()
+     }
+   }
+   async function review(){
+     if(!live()||busy)return;
+     const earlier=pending148();if(earlier)return unresolved(earlier);
+     const rev=++sequence;
+     paint(msg("Checking your selected copies…"));
+     try{
+       const d=await options();
+       if(!live()||rev!==sequence)return;
+       const q=quote148(raw,d);
+       if(!q.n){window.refreshPayout146?.();return paint(msg("No eligible Premium copies remain in this selection. Only available Premium copies can sell for tickets."),back())}
+       const title=node("div","pt5-heading");
+       title.append(node("small",null,copies148(q.n)+" · Premium"),node("h3",null,"Get "+num(q.pay)+" tickets"));
+       const balance=node("div","pt5-bal");
+       balance.append(node("span",null,"Ticket balance"),node("b",null,num(d.tickets)+" to "+num(d.tickets+q.pay)));
+       const foot=node("div","pt5-buttons"),cancel=back(),yes=button("Confirm for tickets","t2-btn pt5-confirm",()=>{
+         if(!live()||busy||SALE.busy||!yes.isConnected)return;
+         redeem({p_items:q.picked,p_req:crypto.randomUUID()})
+       });
+       as2Calm(yes);foot.append(cancel,yes);
+       const excluded=q.skipped.length?node("p","p148-keep","Staying in your vault · "+q.skipped.map(r=>r.item+" ×"+num(r.qty)).join(", ")):null;
+       paint(title,summary(q.picked),excluded,balance,msg("Only the listed Premium copies will be sold. This sale is permanent."),foot);
+       cancel.focus({preventScroll:true})
+     }catch{
+       if(live())paint(msg("Couldn’t confirm the ticket prices."),button("Try again","t2-btn pt5-confirm",review),back())
+     }finally{if(active===sh&&!same())close()}
+   }
+   review()
+ }
+ // The regular Tydrater grid remains fully selectable. A second review path
+ // shows only the backed quantities from that selection, including partial stacks.
+ function multi148(host,selection){
+   const row=host?.querySelector(".he2-go");if(!row)return;
+   const key=host.id==="vselbar"?"vault":"sell",s=shelves.get(key);
+   let b=row.querySelector(".p148-also");
+   if(!s||!s.live()||!linked()||!selection.length||!s.wallet()){b?.remove();return}
+   const d=s.prices(),raw=selection.map(i=>({item:i.n,qty:i.q}));
+   const q=d&&quote148(raw,d);
+   if(!b){
+     b=button("","t2-btn p148-also",()=>{});
+     row.append(b)
+   }
+   b.onclick=e=>{e.stopPropagation();if(s.live()&&!SALE.busy&&!b.disabled)batch148(raw)};
+   b.textContent=pending148()?"Check ticket sale":q&&!q.n?"Tickets · Premium only":q?"Review "+num(q.pay)+" tickets":"Review tickets";
+   b.disabled=SALE.busy||(!pending148()&&!!q&&!q.n);
+   b.title=q?.n?copies148(q.n)+" eligible for tickets":"Only eligible Premium copies can sell for tickets";
+   const cash=row.querySelector('[data-op="go"]');if(cash)cash.textContent="Review Tydraters";
+ }
+ window.vaultMulti148=multi148;
+ window.premiumBoosts148=async w=>{
+   const id=uid148();
+   try{
+     const d=await options();
+     if(id!==uid148()||!w.el.isConnected)return;
+     const ledger=ledger148(d);
+     for(const b of w.body.querySelectorAll('.p9own')){
+       const k=b.dataset.k,t=b.dataset.t,item=p9Name(k,t);
+       const qty=P9.own.find(r=>r.kind===k&&r.tier===t)?.qty||0,n=Math.min(qty,ledger.get(item)||0);
+       if(n)b.querySelector('.p9tx').append(stamp148(n,qty))
+     }
+   }catch{}
+ };
+
  function show(name,preferred){
    if(!linked()||active||SALE.busy)return;
+   if(pending148()&&!readPending(user()))return batch148([]);
    let currency=preferred||"tickets";
    const uid=user(),key=saleKey();
    let busy=false,turn=0;
-   const sh=active=T2.sheet({title:"Paid Premium exchange",cls:"pt5",busy:()=>busy,onClose(){turn++;active=null}});
+   const sh=active=T2.sheet({title:"Premium exchange",cls:"pt5",busy:()=>busy,onClose(){turn++;active=null}});
    const same=()=>uid===user()&&key===saleKey();
    const live=()=>active===sh&&sh.el.isConnected&&same();
    const ready=(...parts)=>{sh.body.replaceChildren(...parts);sh.body.scrollTop=0;sh.el.focus({preventScroll:true})};
@@ -36249,7 +36675,7 @@ const NEWS = (function () {
      const art=node("span","pt5-art"),img=node("img"),text=node("span","pt5-name");img.alt="";art.append(img);
      img.addEventListener("error",()=>{if(!img.complete||img.naturalWidth)return;setTimeout(()=>{if(img.complete&&!img.naturalWidth)art.replaceChildren(tickets())},75)});
      try{setIcon(img,r.item)}catch{art.replaceChildren(tickets())}
-     text.append(node("b",null,r.item),node("small",null,fn?r.qty+" eligible · exchange one":"1 copy · Paid Premium Vault"));
+     text.append(node("b",null,r.item),node("small",null,fn?r.qty+" eligible · exchange one":"1 copy · Premium Vault"));
      if(fn)text.append(node("strong",null,num(payout(r,currency))+" "+unit(currency)+" each"));
      b.append(art,text);if(fn)b.append(node("span","pt5-next","›"));return b
    };
@@ -36257,6 +36683,7 @@ const NEWS = (function () {
      if(!live()||busy)return;
      const choices=node("div","pt5-choices");
      for(const type of [currency,currency==="wallet"?"tickets":"wallet"]){
+       if(type==="wallet"&&!r.cash)continue;
        const b=button("","pt5-choice pt5-"+type,()=>review(r,d,fromList,type));
        b.append(node("b",null,num(payout(r,type))+" "+unit(type)),node("span",null,"Review ›"));
        choices.append(b)
@@ -36321,19 +36748,19 @@ const NEWS = (function () {
      if(!live()||busy)return;
      const earlier=readPending(uid);if(earlier)return unresolved(earlier);
      const stamp=++turn;
-     ready(msg("Checking paid Premium pulls…"));
+     ready(msg("Checking Premium pulls…"));
      try{
        const d=await options();
        if(stamp!==turn||!live())return;
        const chosen=selected&&d.items.find(x=>x.item===selected);
-       if(chosen)return preferred?review(chosen,d,false,preferred):choose(chosen,d,false);
+       if(chosen)return preferred?review(chosen,d,false,chosen.cash?preferred:"tickets"):choose(chosen,d,false);
        const list=node("div","pt5-list");
-       const render=()=>list.replaceChildren(...d.items.map(r=>row(r,()=>choose(r,d,true))));
+       const render=()=>list.replaceChildren(...d.items.filter(r=>currency==="tickets"||r.cash>0).map(r=>row(r,()=>choose(r,d,true))));
        const mode=window.vaultPayout146(currency,k=>{currency=k;render()});
        render();
        ready(heading("Your balances",num(d.tickets)+" tickets · "+num(d.wallet)+" Tydraters"),
-         msg(selected?"That pull is no longer available.":d.items.length?"Choose an item to exchange for tickets or Tydraters.":"No eligible paid Premium items right now."),
-         mode,list,node("p","pt5-rule","Only untraded items from Premium Vaults you bought qualify. Free pulls, pack bonuses, boosts and level ups are excluded."),back())
+         msg(selected?"That pull is no longer available.":d.items.length?"Choose an item to exchange for tickets or Tydraters.":"No eligible Premium items right now."),
+         mode,list,node("p","pt5-rule","All Premium Vaults count, including free Premium and bonus openings. Only Premium copies earn tickets. Premium boosts sell for tickets only."),back())
      }catch(e){if(live()&&stamp===turn)ready(msg(e.message),button("Try again","t2-btn pt5-confirm",()=>load(selected)),back())}
      finally{if(active===sh&&!same())close()}
    }
@@ -36346,7 +36773,7 @@ const NEWS = (function () {
  function entry(){
    const anchor=$("nxduo");if(!anchor||$("pt5-enter"))return;
    const b=button("","pt5-enter",()=>{if(saleMine())show()});b.id="pt5-enter";b.setAttribute("aria-haspopup","dialog");
-   b.append(tickets(),node("b",null,"Paid Premium items for tickets or Tydraters"),node("strong",null,"›"));anchor.after(b)
+   b.append(tickets(),node("b",null,"Premium items for tickets or Tydraters"),node("strong",null,"›"));anchor.after(b)
  }
  if($("result")){new MutationObserver(entry).observe($("result"),{childList:true});entry()}
  const original=openItem;
@@ -36368,8 +36795,10 @@ const NEWS = (function () {
    box.append(control,hint,pane);anchor.before(box);
    options().then(d=>{
      if(!same())return;
+     const tagged=Math.min(it.c,ledger148(d).get(it.n)||0);
+     if(tagged)box.prepend(stamp148(tagged,it.c));
      const r=d.items.find(x=>x.item===it.n),stock=saleRows().find(x=>x.n===it.n);
-     if(!r||!stock||saleCap(stock)<1){hint.textContent="Only available paid Premium copies can sell for tickets.";return}
+     if(!r||!stock||saleCap(stock)<1){hint.textContent="Only available Premium copies can sell for tickets.";return}
      const qty=Math.min(r.qty,saleCap(stock));
      const price=num(r.pay)+" tickets each · "+num(qty)+" eligible";
      hint.textContent=price;ticketsButton.disabled=false;
@@ -36380,37 +36809,96 @@ const NEWS = (function () {
    }).catch(()=>{if(same())hint.textContent="Reopen this item to check ticket offers."});
    return result
  };
- // Keep the existing Tydrater quantity controls and selection draft intact.
- // Tickets use one server-verified Premium receipt per confirmation.
  const shelves=new Map();
  function installShelf(where){
    const vault=where==="vault",parent=$(vault?"result":"sellbody");
-   if(!parent)return;
-   if(!vault&&!$("sellp"))return;
+   if(!parent||(!vault&&!$("sellp")))return;
    const anchor=vault?($("vact285")||$("grid")):parent.querySelector(".he2-list");
-   const visible=linked()&&(vault?parent.contains(anchor)&&saleMine()&&!parent.classList.contains("hidden")&&!parent.classList.contains("vh"):$("sellp")&&!$("sellp").classList.contains("hidden")&&SELL.tab==="items"&&anchor);
+   const mine=()=>linked()&&(vault?saleMine()&&!parent.classList.contains("hidden")&&!parent.classList.contains("vh"):!$("sellp").classList.contains("hidden")&&SELL.tab==="items");
+   const visible=!!(anchor&&parent.contains(anchor)&&mine());
+   const cards=()=>parent.querySelectorAll(vault?"#grid .card":"button.he2-pick[data-n]");
+   const host=()=>$(vault?"vselbar":"sellbar");
    let prev=shelves.get(where);
    if(prev&&(!visible||prev.uid!==user()||prev.key!==saleKey()||!prev.box.isConnected)){
-     prev.box.remove();shelves.delete(where);parent.classList.remove("p146-ticket-mode");prev=null
+     prev.box.remove();shelves.delete(where);parent.classList.remove("p146-ticket-mode");prev=null;
+     for(const item of cards())item.querySelector(".p148-seal")?.remove();
+     host()?.querySelector(".p148-also")?.remove()
    }
    if(!visible)return;
    if(prev){prev.refresh();return}
    const box=node("div","p146-shelf"),note=node("div","p146-hint"),grid=node("div","p146-grid");
+   const actions=node("div","p148-controls"),checkout=node("div","p148-checkout");
+   const pill=node("span"),draft=new Map();
    box.id="p146-"+where;note.setAttribute("role","status");
-   let mode="wallet",serial=0,data=null,signature="",loading=false;
+   let mode="wallet",serial=0,data=null,signature="",loading=false,subset=[],first=true;
    const control=window.vaultPayout146(mode,k=>{
-     mode=k;data=null;signature=k==="wallet"?"wallet-repaint":"";loading=false;serial++;
-     refresh()
+     mode=k;refresh(true);
+     if(k==="wallet"){
+       if(!vault)sellPaint();else vselBar()
+     }
    });
-   box.append(control,note,grid);anchor.before(box);
-   const s={uid:user(),key:saleKey(),box,refresh};
+   const all=button("Select all","t2-btn",()=>{
+     if(!same()||!data||SALE.busy)return;
+     const full=subset.length&&subset.every(r=>draft.get(r.item)===r.qty);
+     for(const r of subset)if(full)draft.delete(r.item);else draft.set(r.item,r.qty);
+     update()
+   });
+   const clear=button("Clear","t2-quiet",()=>{draft.clear();update()});
+   const review=button("Review tickets","t2-btn gold",()=>{
+     if(!same()||SALE.busy||mode!=="tickets")return;
+     if(draft.size||pending148())batch148(Array.from(draft,([item,qty])=>({item,qty})))
+   });
+   pill.setAttribute("role","status");actions.append(all);checkout.append(pill,clear,review);
+   box.append(control,note,actions,grid,checkout);anchor.before(box);
+   const s={uid:user(),key:saleKey(),box,refresh,live:same,wallet:()=>mode==="wallet",prices:()=>data,clearDraft:()=>draft.clear()};
    shelves.set(where,s);
-   function same(){return box.isConnected&&shelves.get(where)===s&&s.uid===user()&&s.key===saleKey()}
+   function same(){return box.isConnected&&shelves.get(where)===s&&s.uid===user()&&s.key===saleKey()&&mine()}
+   function badges(){
+     if(!same())return;
+     const claims=data?ledger148(data):new Map();
+     const rows=new Map((vault?rowsOf(CUR):sellItems()).map(r=>[r.n,r]));
+     for(const c of cards()){
+       const item=c.dataset.n||c.querySelector(".iname")?.textContent,r=rows.get(item);
+       const n=r&&Math.min(r.c,claims.get(item)||0),key=n?n+"/"+r.c:"";
+       const old=c.querySelector(".p148-seal");
+       if(old&&old.dataset.claims===key)continue;
+       old?.remove();
+       if(!n)continue;
+       const badge=stamp148(n,r.c);badge.dataset.claims=key;c.append(badge)
+     }
+     if(mode==="wallet"&&host()?.classList.contains("on"))multi148(host(),saleList(SALE.pick))
+   }
+   function update(){
+     if(!same()||mode!=="tickets"||!data)return;
+     const raw=Array.from(draft,([item,qty])=>({item,qty})),q=quote148(raw,data);
+     const shown=new Set(subset.map(r=>r.item));
+     const hidden=q.picked.filter(r=>!shown.has(r.item)).reduce((n,r)=>n+r.qty,0);
+     for(const c of grid.querySelectorAll(".p148-product")){
+       const a=c.querySelector("button"),count=draft.get(c.dataset.item)||0;
+       a.setAttribute("aria-pressed",String(!!count));
+       c.classList.toggle("p148-selected",count>0);
+       c.querySelector(".p148-pick").textContent=count?"✓ Selected":"Select";
+       const amount=c.querySelector(".p148-amount");
+       if(amount){
+         amount.hidden=!count;
+         const output=amount.querySelector("output");
+         output.textContent=num(count);
+         amount.querySelector('[data-op="dec"]').disabled=count<=1;
+         amount.querySelector('[data-op="inc"]').disabled=amount.querySelector('[data-op="max"]').disabled=count>=Number(c.dataset.cap)
+       }
+     }
+     actions.hidden=!subset.length;
+     all.textContent=subset.every(r=>draft.get(r.item)===r.qty)?"Clear shown":"Select all shown";
+     checkout.hidden=!q.n&&!pending148();
+     pill.textContent=q.n?num(q.n)+" selected"+(hidden?" · "+num(hidden)+" hidden":""):"Confirmation pending";
+     review.textContent=pending148()?"Check ticket sale":"Review "+num(q.pay)+" tickets";
+     clear.hidden=!q.n
+   }
    function redraw(){
      if(!same()||mode!=="tickets"||!data)return;
      const filter=vault?FILTER:SF.items.rar,sort=vault?VSORT:SF.items.sort;
      const order=new Map(vault?(CUR.items||[]).map((r,i)=>[Array.isArray(r)?r[0]:r?.n,i]):[]);
-     const current=data.filter(r=>!filter||filter==="all"||filter===(r.tier||tierOf(r.item)));
+     const list=data.items.filter(r=>!filter||filter==="all"||filter===(r.tier||tierOf(r.item)));
      const cmp=(a,b)=>{
        if(sort==="name")return 0;
        if(sort==="new")return (order.get(b.item)??-1)-(order.get(a.item)??-1);
@@ -36418,17 +36906,38 @@ const NEWS = (function () {
        if(sort==="value"||sort==="val")return b.pay-a.pay;
        return rarRank(a.tier||tierOf(a.item))-rarRank(b.tier||tierOf(b.item))||b.pay-a.pay
      };
-     current.sort((a,b)=>cmp(a,b)||a.item.localeCompare(b.item));
+     list.sort((a,b)=>cmp(a,b)||a.item.localeCompare(b.item));
+     if(subset.length&&list.length===subset.length&&list.every((r,i)=>r===subset[i])){update();return}
+     subset=list;
      grid.replaceChildren();
-     note.textContent=current.length?"Only eligible paid Premium copies are shown. Choose one to review its sale.":data.length?"No ticket offers match this rarity.":"No items eligible for tickets. Free pulls can still sell for Tydraters.";
-     for(const r of current){
-       const b=button("","p146-card",()=>{if(same()&&mode==="tickets"&&!SALE.busy)show(r.item,"tickets")});
+     note.textContent=list.length?"Select Premium copies, then review your ticket total.":data.items.length?"No ticket offers match this rarity.":"No Premium copies available to sell for tickets.";
+     for(const r of list){
+       const product=node("div","p148-product");product.dataset.item=r.item;product.dataset.cap=r.qty;
+       const b=button("","p146-card",()=>{
+         if(!same()||mode!=="tickets"||SALE.busy)return;
+         if(draft.has(r.item))draft.delete(r.item);else draft.set(r.item,1);update()
+       });
        const img=node("img"),art=node("span","p146-art");img.alt="";img.loading="lazy";art.append(img);
        const fallback=()=>art.replaceChildren(tickets());
        img.addEventListener("error",()=>queueMicrotask(()=>{if(!img.onerror&&img.complete&&!img.naturalWidth)fallback()}));
        try{setIcon(img,r.item)}catch{fallback()}
-       b.append(art,node("b",null,r.item),node("small",null,num(r.qty)+" eligible"),node("strong",null,num(r.pay)+" tickets each"));grid.append(b)
+       b.append(art,node("b",null,r.item),stamp148(r.qty,r.qty),node("strong",null,num(r.pay)+" tickets each"),node("span","p148-pick","Select"));product.append(b);
+       if(r.qty>1){
+         const amount=node("div","p148-amount");
+         const op=(key,text,label)=>{
+           const b=button(text,"",()=>{
+             if(!same()||mode!=="tickets"||!draft.has(r.item)||SALE.busy)return;
+             const n=draft.get(r.item);
+             draft.set(r.item,key==="max"?r.qty:Math.min(r.qty,Math.max(1,n+(key==="inc"?1:-1))));update()
+           });
+           b.dataset.op=key;b.setAttribute("aria-label",label+" "+r.item+" quantity");return b
+         };
+         const count=node("output");count.setAttribute("aria-live","polite");
+         amount.append(op("dec","−","Decrease"),count,op("inc","+","Increase"),op("max","Max","Use maximum"));product.append(amount)
+       }
+       grid.append(product)
      }
+     update()
    }
    function refresh(force=false){
      if(!same())return;
@@ -36436,33 +36945,35 @@ const NEWS = (function () {
      parent.classList.toggle("p146-ticket-mode",tickets);
      grid.hidden=!tickets;
      if(tickets&&!vault&&$("sellbar"))pickBar($("sellbar"),{n:0});
-     if(!tickets){
-       note.textContent="";grid.replaceChildren();
-       if(!vault&&signature==="wallet-repaint"){signature="";sellPaint()}
-       return
-     }
      const list=vault?rowsOf(CUR):sellItems();
      const sig=JSON.stringify(list.map(r=>[r.n,r.c,r.w,saleCap(r)]));
-     if(!force&&sig===signature&&(data||loading)){if(data)redraw();return}
-     signature=sig;loading=true;data=null;
-     const stamp=++serial;note.textContent="Checking eligible items…";grid.replaceChildren();
+     if(!force&&sig===signature&&(data||loading)){
+       if(data){badges();redraw()}return
+     }
+     signature=sig;loading=true;data=null;subset=[];
+     const stamp=++serial;actions.hidden=checkout.hidden=true;
+     note.textContent=tickets?"Checking eligible copies…":"";grid.replaceChildren();badges();
      options().then(d=>{
-       if(stamp!==serial||!same()||mode!=="tickets")return;
+       if(stamp!==serial||!same())return;
        loading=false;
        const mine=new Map(list.map(r=>[r.n,saleCap(r)]));
-       data=d.items.filter(r=>mine.get(r.item)>0).map(r=>({...r,qty:Math.min(r.qty,mine.get(r.item))}));redraw()
+       data={...d,items:d.items.filter(r=>boostOf(r.item)||mine.get(r.item)>0).map(r=>({...r,qty:boostOf(r.item)?r.qty:Math.min(r.qty,mine.get(r.item))}))};
+       const available=new Map(data.items.map(r=>[r.item,r.qty]));
+       if(first&&mode==="tickets"){first=false;for(const [n,q] of Object.entries(SALE.pick))draft.set(n,q)}
+       for(const [n,q] of draft){
+         if(!available.get(n))draft.delete(n);else draft.set(n,Math.min(q,available.get(n)))
+       }
+       badges();redraw()
      }).catch(()=>{
        if(stamp!==serial||!same())return;
-       loading=false;note.textContent="Ticket offers couldn’t load.";
-       grid.replaceChildren(button("Try again","t2-btn",()=>refresh(true)))
+       loading=false;
+       if(tickets){note.textContent="Ticket offers couldn’t load.";grid.replaceChildren(button("Try again","t2-btn",()=>refresh(true)))}
      })
    }
    refresh()
  }
  const syncShelves=()=>{installShelf("vault");installShelf("sell")};
  window.refreshPayout146=()=>{for(const s of shelves.values())s.refresh(true)};
- // Watch only direct list replacement and ownership changes. Updating the
- // ticket grid itself never causes another network request.
  let queue=false;
  const later=()=>{if(!queue){queue=true;queueMicrotask(()=>{queue=false;syncShelves()})}};
  for(const id of ["result","sellp","sellbody","grid"]){
@@ -36475,15 +36986,15 @@ const NEWS = (function () {
  later();
 
  window.pt5142Reveal=(data,run)=>{
-   if(!linked()||data.held||data.bought!==true||V9.kind!=='premium'||V9A.on||V9.run!==run||V9.uid!==user()||!data.item)return;
-   const b=button("Tickets or Tydraters","btn-ghost pt5-reveal",()=>{
+   if(!linked()||data.held||!isPrem(V9.kind)||V9A.on||V9.run!==run||V9.uid!==user()||!data.item)return;
+   const b=button(boostOf(data.item)?"Sell for tickets":"Tickets or Tydraters","btn-ghost pt5-reveal",()=>{
      if(V9A.on||V9.run!==run||V9.uid!==user())return;
      closeVaultModal();show(data.item)
    });
    b.setAttribute("aria-haspopup","dialog");
    options().then(d=>{
      const r=d.items.find(x=>x.item===data.item);
-     if(!r||d.latest!==data.item||V9.run!==run||V9.uid!==user()||V9A.on||!VACTS.lastElementChild||VACTS.querySelector(".pt5-reveal"))return;
+     if(!r||V9.run!==run||V9.uid!==user()||V9A.on||!VACTS.lastElementChild||VACTS.querySelector(".pt5-reveal"))return;
      VACTS.insertBefore(b,VACTS.lastElementChild)
    }).catch(()=>{})
  };
@@ -36540,7 +37051,7 @@ const NEWS = (function () {
     return frame;
   }
   window.bwVaultInventory144=({back,currency="all",fromBag=false}={})=>{
-    let offers=new Map(),selling=false,offersMissing=false;
+    let offers=new Map(),badges=new Map(),selling=false,offersMissing=false;
     const uid=ME?.id,key=keyOf(),s=BWK._.S;
     if(!uid||!s?.inside||s.id!==uid||s.ac.signal.aborted)return null;
     let ended=false,loading=false,generation=0,items=[],partial="",limit=30,selected=null,scroll=0,watch,summaryText="";
@@ -36633,17 +37144,22 @@ const NEWS = (function () {
     up.focus({preventScroll:true});
     const reset=()=>{query.value=tier.value="";filter();query.focus()};
     const label=r=>fmt(r.c)+(r.c===1?" copy":" copies");
+    function addBadge(host,r){
+      const count=Math.min(r.c,badges.get(r.n)||0);
+      if(count>0)host.append(el("span","p148-seal","Premium"+(r.c>1?" ×"+fmt(count):"")))
+    }
     function card(r){
       const b=btn("vi44-item","",()=>inspect(r,b));
       b.dataset.tier=r.t;
       b.append(art(r),el("span","vi44-qty","×"+fmt(r.c)),el("b","",r.n),el("small","",TIER_LABEL[r.t]));
+      addBadge(b,r);
       if(currency!=="all")b.append(el("small","p146-price",currency==="tickets"?fmt(r.offer.pay)+" tickets each":fmt(r.value)+" Tydraters total"));
       return b;
     }
     function paint(){
       const q=query.value.trim().toLocaleLowerCase(),f=tier.value;
       const result=items.filter(r=>(!f||(f==="boost"?r.boost:r.t===f))&&r.n.toLocaleLowerCase().includes(q))
-        .filter(r=>currency==="all"||(!r.boost&&r.c>r.held&&(currency==="wallet"||offers.has(r.n))))
+        .filter(r=>currency==="all"||(r.c>r.held&&(currency==="wallet"?!r.boost:offers.has(r.n))))
         .map(r=>{
           if(currency==="all")return r;
           const offer=offers.get(r.n);
@@ -36656,7 +37172,7 @@ const NEWS = (function () {
       status.textContent=currency==="tickets"&&offersMissing?"Ticket offers couldn’t load. Try Refresh.":partial;
       grid.replaceChildren(...result.slice(0,limit).map(card));
       if(!result.length){
-        const msg=currency==="tickets"&&!q&&!f?(offersMissing?"":"No eligible paid Premium copies right now."):items.length?"No matching items.":partial?"":"Open a vault at the station to see your first prize here.";
+        const msg=currency==="tickets"&&!q&&!f?(offersMissing?"":"No eligible Premium copies right now."):items.length?"No matching items.":partial?"":"Open a vault at the station to see your first prize here.";
         if(msg)grid.append(el("p","vi44-empty",msg));
         if(items.length)grid.append(btn("vi44-action","Clear filters",reset));
       }
@@ -36673,7 +37189,8 @@ const NEWS = (function () {
       detail.dataset.tier=r.t;
       const notes=el("div","vi44-notes");
       notes.append(el("small","",TIER_LABEL[r.t]),el("strong","",r.n));
-      if(r.boost){
+      addBadge(notes,r);
+      if(r.boost&&currency!=="tickets"){
         notes.append(el("p","",p9What(r.boost.kind,r.boost.tier)+" Use it in Boosts on the website."));
       }else{
         if(Object.hasOwn(DESC,r.n))notes.append(el("p","",DESC[r.n]));
@@ -36682,7 +37199,7 @@ const NEWS = (function () {
         if(!tickets&&r.w.length)notes.append(el("p","","Includes the reduced value of traded copies."));
         if(r.offer&&BWK.api.flag?.("premiumItems")){
           const quote=tickets?fmt(r.offer.pay)+" tickets":fmt(r.offer.cash)+" Tydraters";
-          notes.append(btn("p146-go","Review 1 paid copy · "+quote,()=>{
+          notes.append(btn("p146-go","Review 1 Premium copy · "+quote,()=>{
             const exchange=BWK.api.flag("premiumItems");
             if(!live()||!exchange||selling)return;
             selling=true;w.close();
@@ -36725,7 +37242,8 @@ const NEWS = (function () {
         if((key&&stock.status==="rejected")||(!key&&reserved.status==="rejected"))throw Error("No vault");
         const opts=paid.value?.data;
         offersMissing=!!paid.value?.error||!opts?.ok||!Array.isArray(opts.items);
-        offers=new Map(offersMissing?[]:opts.items.filter(r=>r.pull&&typeof r.item==="string"&&Number.isInteger(r.qty)&&r.qty>0&&Number.isSafeInteger(r.pay)&&r.pay>0&&Number.isSafeInteger(r.cash)&&r.cash>0).map(r=>[r.item,r]));
+        offers=new Map(offersMissing?[]:opts.items.filter(r=>r.pull&&typeof r.item==="string"&&Number.isInteger(r.qty)&&r.qty>0&&Number.isSafeInteger(r.pay)&&r.pay>0&&Number.isSafeInteger(r.cash)&&(r.cash>0||r.cash===0&&!!boostOf(r.item))).map(r=>[r.item,r]));
+        badges=new Map(offersMissing?[]:(Array.isArray(opts.badges)?opts.badges:opts.items).filter(r=>Number.isSafeInteger(r.qty)&&r.qty>0).map(r=>[r.item,r.qty]));
         const stash=reserved.value||[];
         const heldCounts=new Map();
         for(const [name] of stash)heldCounts.set(name,(heldCounts.get(name)||0)+1);
@@ -37024,7 +37542,7 @@ const NEWS = (function () {
    const next=button("Open next","vl-next vl-direct",open),row=node("div","vl-actions");
    next.dataset.last=e.kind;next.dataset.private=e.private?"1":"0";
    row.append(button("Choose vault","",open),button("My Vault","",inventory));
-   panel.body.append(node("div","vl-line",e.item+" · "+(e.boost?"Saved in Boosts":"Saved in My Vault")),next,row);
+   panel.body.append(node("div","vl-line",(e.premium?"Premium · ":"")+e.item+" · "+(e.boost?"Saved in Boosts":"Saved in My Vault")),next,row);
    nextLabel();next.focus({preventScroll:true})
   }
   function remember(q){
@@ -37097,7 +37615,7 @@ const NEWS = (function () {
     const t=now();
     if(panel&&mode==="show"&&t>=myEvent.reveal){
      const line=panel.body.querySelector(".vl-line");
-     if(line)line.textContent=myEvent.item+" · "+(myEvent.boost?"Saved in Boosts":"Saved in My Vault")
+     if(line)line.textContent=(myEvent.premium?"Premium · ":"")+myEvent.item+" · "+(myEvent.boost?"Saved in Boosts":"Saved in My Vault")
     }
     if(t>=myEvent.end){receipt();resetOwn()}
    }

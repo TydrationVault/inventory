@@ -1,5 +1,5 @@
 import {supply} from './supply.js?v=218c7a88';
-import {directions} from './directions.js?v=18a1fb25';
+import {directions,bearing148} from './directions.js?v=7a2216f9';
 import * as T from './three.js?v=18a1fb25';
 import {housesView,signOffsets,walkIn} from './houses-view.js?v=218c7a88';
 import {homeRoom} from './home-room.js?v=218c7a88';
@@ -104,10 +104,14 @@ export function neighborhood(env){
   const {x,z,hint}=room?{x:tx,z:tz,hint:""}:direct(m,key,tx,tz);
   const vec=new T.Vector3(x,(a?a.y:street.surface(x,z)?.[0]||0)+1.4,z);
   const v=vec.clone().applyMatrix4(cam.matrixWorldInverse);vec.project(cam);
-  return {x:vec.x,y:vec.y,angle:Math.atan2(v.x,-v.z),front:v.z<0,meters:Math.round(Math.hypot(tx-m.x,tz-m.z)),hint}
+  return {x:vec.x,y:vec.y,aim:{x,z},angle:bearing148(cam,m,{x,z}),front:v.z<0,meters:Math.round(Math.hypot(tx-m.x,tz-m.z)),hint}
  }
  function tick(t,dt,b){
   blocked=b;
+  if(!b&&town.aim148&&town.needle148){
+   const rad=bearing148(cam,m,town.aim148);
+   if(Number.isFinite(rad))town.needle148.style.transform="rotate("+rad+"rad)"
+  }
   if(entry){
    if(!b&&entry.frame(dt)){
     for(const a of [env.player,...env.others.values()]){

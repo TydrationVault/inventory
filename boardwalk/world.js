@@ -1,15 +1,15 @@
-import {vaultStage} from './vault-stage.js?v=218c7a88';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=218c7a88';
+import {vaultStage} from './vault-stage.js?v=7a2216f9';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=7a2216f9';
 import {enterCourt} from './court.js?v=18a1fb25';
 export {previewDog} from './pet-preview.js?v=8d3e1957';
 export {dogPortrait} from './player-asset.js?v=18a1fb25';
 export {reelChallenge} from './reeling.js?v=218c7a88';
 import {sandBeach} from './sand-beach.js?v=218c7a88';
-import {tourPanel} from './tour.js?v=218c7a88';
+import {tourPanel} from './tour.js?v=7a2216f9';
 export {shoreAction} from './beach.js?v=18a1fb25';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
 export {activity} from './activity.js?v=218c7a88';
-export {nearestGame} from './layout.js?v=7dd02151';
+import {kiosks,nearestGame} from './layout.js?v=7dd02151';
 export {loadGame} from './fair.js?v=218c7a88';
 import {fairground} from './fair.js?v=218c7a88';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
@@ -22,13 +22,13 @@ import * as T from './three.js?v=18a1fb25';
 import {life} from './life.js?v=218c7a88';
 import * as street from './land.js?v=218c7a88';
 import {valid,slots,clamp,surface} from './land.js?v=218c7a88';
-import {neighborhood,tourHeight} from './neighborhood.js?v=218c7a88';
+import {neighborhood,tourHeight} from './neighborhood.js?v=7a2216f9';
 import {clearWardrobe} from './wardrobe.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=218c7a88';
 import {coast} from './scene.js?v=218c7a88';
 import {controls} from './controls.js?v=218c7a88';
-import {soundscape} from './audio.js?v=218c7a88';
-export {slots};
+import {soundscape} from './audio.js?v=7a2216f9';
+export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
 const GRAVITY=13.4,TAKEOFF=6.15;
@@ -389,7 +389,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    m.y=p.y;
    if(landed&&wet)audio.splash?.();
    if(!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
-   audio.tick(p.x,p.z,current?.state?.id);
+   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets);
   }
   return landed
  }
@@ -633,7 +633,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   window.addEventListener('resize',size,{signal});
   applyMeter();
   refreshQuality=()=>{if(!dead){size();water?.setLight(prefs.light)}};
-  input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext);
+  input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
   fair=fairground(scene,prefs);beach=sandBeach(scene);
@@ -676,7 +676,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    },
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
-   radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
+   radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
    correctHome:at=>!!room&&!room.preview&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&relocate(town.world({x:at.x,z:at.z,yaw:at.r})),
    relocate:at=>!room&&relocate(at)}
  }catch(e){destroy();throw e}

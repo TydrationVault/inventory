@@ -50,7 +50,7 @@ export const tourStops=[
   'Open a vault at the gold stage. The first player gets the spotlight for up to 10 minutes. Others can open privately. Press Open Next to keep going. Legendary and Mythic drops start a dance.',
   stage),
  stop('inventory','The Vault','Choose what to sell',
-  'Open your collection here or from your bag. Filter by tickets or Tydraters. Only items from paid Premium draws can be sold for tickets. Check the payout before confirming.',
+  'Open your collection here or from your bag. Filter by tickets or Tydraters. Only copies with the Premium badge can sell for tickets. Check your payout before confirming.',
   {...stage,range:10.7,rise:1.48,yaw:pi+.35,wide:9.3}),
  stop('bait','Bait & Tackle','Pick up your free rod',
   'Collect a starter rod and 30 bait, then claim 20 more bait each day. Each cast uses one. Sell fish and claim daily quests for Pearls. Spend Pearls here on fishing supplies.',

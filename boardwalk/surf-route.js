@@ -2,7 +2,7 @@ import {freeSea,onSea} from './seas.js?v=218c7a88';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
-import {directions} from './directions.js?v=18a1fb25';
+import {directions,bearing148} from './directions.js?v=7a2216f9';
 import * as street from './land.js?v=218c7a88';
 import {surfer} from './surfer.js?v=218c7a88';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
@@ -88,8 +88,7 @@ export function surfRoute(env){
   if(carrying()||riding()||landing()||afloat){to=launch;label='Beach launch'}
   if(riding()&&afloat){to=target();label=beacon()<0?'Compass by the red boat':'Rescue buoy '+(beacon()+1)+' of 3'}
   const dest=sea.wet?{x:m.x<0?-20:20,z:32,hint:"Swim around the pier to shore"}:afloat?to:direct(m,stage+label,to.x,to.z);
-  const v=new T.Vector3(dest.x,1.05,dest.z).applyMatrix4(cam.matrixWorldInverse);
-  return {...to,label,hint:dest.hint||label,angle:Math.atan2(v.x,-v.z),meters:Math.round(dist(m,to))}
+  return {...to,label,hint:dest.hint||label,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(dist(m,to))}
  }
  function tick(t,dt){
   const here=!inside(),d=dist(m,npc);

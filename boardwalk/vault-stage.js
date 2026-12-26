@@ -44,7 +44,7 @@ function marquee(layer,who,own){
  text(g,own?'Your vault':who||'Open or watch',512,146,92,782,'#fff6df');
  layer.commit()
 }
-function paintPrize(card,item,tier,art){
+function paintPrize(card,item,tier,art,premium=false){
  const {g}=card,rim=colors[tier];
  g.clearRect(0,0,768,768);
  const glow=g.createRadialGradient(384,305,15,384,305,343);
@@ -63,6 +63,10 @@ function paintPrize(card,item,tier,art){
   g.drawImage(art,384-w/2,276-h/2,w,h)
  }else text(g,'✦',384,302,283,402,rim);
  g.restore();
+ if(premium){
+  badge(g,245,40,278,66,32,'#341957','#ffda84',5);
+  text(g,'PREMIUM',384,74,38,236,'#ffecab')
+ }
  badge(g,190,499,388,93,39,'#0b1933',rim,7);
  text(g,tier.toUpperCase(),384,550,47,352,rim);
  badge(g,16,613,736,127,23,'#0b1933',rim,7);
@@ -287,13 +291,13 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   row.anchor.visible=true;if(row===main)standby.last=-Infinity;
   if(!e.private&&e.name)setHost(e.name);
   prepare(row,event);
-  paintPrize(row.card,event.item,tier);
+  paintPrize(row.card,event.item,tier,null,event.look==='premium');
   Promise.resolve(e.art).then(src=>{
    if(over||row.event!==event||!src)return;
    const url=new URL(src,document.baseURI);
    if(url.origin!==location.origin&&!['blob:','data:'].includes(url.protocol))return;
    const art=new Image();art.decoding='async';
-   art.onload=()=>{if(!over&&row.event===event&&art.naturalWidth&&art.naturalHeight)paintPrize(row.card,event.item,tier,art)};
+   art.onload=()=>{if(!over&&row.event===event&&art.naturalWidth&&art.naturalHeight)paintPrize(row.card,event.item,tier,art,event.look==='premium')};
    art.src=url.href
   }).catch(()=>{})
  }

@@ -11,6 +11,12 @@ const nodes=[
  [36.1,11],[36.1,13.75],[37.72,11.3],[37.72,13.75],[41.85,11.3],[41.85,13.75],[45.9,26.6],[48.8,31.3]
 ].map(([x,z])=>({x,z}));
 const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
+// Compass headings use the avatar as the origin and the camera's right
+// axis on the ground. Changing zoom or pitch cannot reverse the arrow.
+export function bearing148(cam,m,to){
+ const r=cam.matrixWorld.elements,dx=to.x-m.x,dz=to.z-m.z;
+ return Math.atan2(dx*r[0]+dz*r[2],dx*r[2]-dz*r[0])
+}
 export function directions(land){
  let graph,path=[],key,origin,check;
  function clear(a,b){

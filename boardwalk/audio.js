@@ -11,7 +11,7 @@ export function oceanLevel(z,playing=false,x=0){
  return original*(1-.75*pier*pier*(3-2*pier))
 }
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
-export function soundscape(signal,settings,ctx){
+export function soundscape(signal,settings,ctx,places=null){
  let ac=ctx,dead=false;
  try {ac ||= new AudioContext()}catch{return {step(){},tick(){},destroy(){}}}
  const gain=(parent,v=1)=>{const g=ac.createGain();g.gain.value=v;g.connect(parent);return g};
@@ -25,6 +25,21 @@ export function soundscape(signal,settings,ctx){
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
  for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ // One short clip for the whole visit. If the first receipt beats
+ // decoding, let that receipt ring only while it is still on screen.
+ const unlockReady=load('unlock').catch(()=>{});
+ function unlock148(valid){
+  const enabled=()=>!dead&&!signal.aborted&&settings.effects>0&&settings.master>0&&!settings.muted&&!document.hidden;
+  if(!enabled())return;
+  resume();
+  function sound(){
+   if(!enabled()||ac.state!=='running'||!valid())return;
+   if(!clips.unlock){fairCue('point');return}
+   play('unlock',feet,0,clips.unlock.duration,.002,.035,1,1.1)
+  }
+  if(clips.unlock&&ac.state==='running')sound();
+  else unlockReady.then(sound)
+ }
  const last={wood:-1,sand:-1};
  let wave=0,song=0,bag=[],recent=-1;
  const playing=new Set();
@@ -37,58 +52,90 @@ export function soundscape(signal,settings,ctx){
   playing.add(src);src.onended=()=>{playing.delete(src);src.disconnect();g.disconnect()};src.start(now,offset,len);return end
  }
  const parts=[[0,28],[26,29],[53,28],[79,32]];
- // Load only the booth the player entered. Late responses never start a
- // previous song. Stop and release the source when the court is disposed.
- let wanted=null,live=null,menu=null,smoothUntil=0;
- let radio147=false;
+ // Share each theme across the counter, its menu and the activity.
+ // The outer band fades toward the coast. Hysteresis prevents switching
+ // back and forth between neighboring games as a player turns or strafes.
+ const zones=[],add=(key,x,z,inner,outer)=>zones.push({key,x,z,inner,outer});
+ if(places){
+  const {shop,spots,kiosks}=places;
+  add('tackle-shop',shop.x,shop.z,4.8,7.6);
+  for(const p of spots)add('tackle-shop',p.x,p.z,2.35,3.75);
+  add('pet-lesson',-2.25,23,3.5,5.9);
+  for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*.75,k.z+k.c*.75,2.25,3.8)
+ }
+ let nearby=null,amount=0,menu=null,radio147=false;
+ function vicinity(x,z,outside,trainer){
+  let next=null,best=Infinity;
+  amount=0;
+  if(outside)for(const p of zones){
+   if(!trainer&&p.key==='pet-lesson')continue;
+   const d=Math.hypot(x-p.x,z-p.z),hold=p.key===nearby?.key;
+   if(d>=p.outer-(hold?0:.24))continue;
+   const score=(d-p.inner)/(p.outer-p.inner)-(hold?.28:0);
+   if(score>=best)continue;
+   next=p;best=score;
+   const u=Math.max(0,Math.min(1,(p.outer-d)/(p.outer-p.inner)));
+   amount=u*u*(3-2*u)
+  }
+  nearby=next;
+  return next?.key
+ }
  function menuMusic(id){
   menu=['pet-lesson','tackle-shop'].includes(id)?id:null;
   if(menu&&!settings.muted&&settings.music)resume()
  }
- const loading=new Map();
- function choose(id){
-  if(id!==wanted){
-   const slow=!!menu||wanted==='tackle-shop'||wanted==='pet-lesson';
-   if(slow)smoothUntil=ac.currentTime+3.6;
-   wanted=id;
-   if(live){
-    const {src,bus}=live;
-    bus.gain.setTargetAtTime(0,ac.currentTime,slow?.60:.07);
-    src.stop(ac.currentTime+(slow?3.5:.36));live=null
-   }
-   if(id&&!clips[id]&&!loading.has(id)){
-    loading.set(id,load(id).catch(()=>{}).finally(()=>loading.delete(id)))
-   }
+ const loops=new Map(),loading=new Set(),retryAt=new Map();
+ function mix(key,volume,t){
+  if(key&&!clips[key]&&!loading.has(key)&&t>=(retryAt.get(key)||0)){
+   loading.add(key);
+   load(key).catch(()=>retryAt.set(key,t+20)).finally(()=>loading.delete(key))
   }
-  if(!id||live||!clips[id]||ac.state!=='running')return;
-  const src=ac.createBufferSource(),bus=gain(arcade,0);
-  src.buffer=clips[id];src.loop=true;
-  src.connect(bus);playing.add(src);
-  src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect()};
-  if(menu)smoothUntil=ac.currentTime+3.6;
-  bus.gain.setTargetAtTime(1,ac.currentTime,menu?.75:.135);src.start();
-  live={src,bus}
+  // Stay on the map mix while a download is pending. A response for
+  // an attraction we've left can only fill its cache, never start music.
+  if(!clips[key]||ac.state!=='running')key=null;
+  if(key&&!loops.has(key)){
+   const src=ac.createBufferSource(),bus=gain(arcade,0);
+   src.buffer=clips[key];src.loop=true;src.connect(bus);playing.add(src);
+   src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect()};
+   loops.set(key,{src,bus,target:0,until:t+4});src.start()
+  }
+  for(const [id,l] of loops){
+   const target=id===key?volume:0;
+   if(target!==l.target){
+    l.target=target;
+    l.bus.gain.setTargetAtTime(target,t,.54);
+    if(!target)l.until=t+4
+   }
+   if(!target&&t>=l.until){loops.delete(id);l.src.stop()}
+  }
+  return key?volume:0
  }
- function tick(x,z,game=null){
-  if(dead)return;
+ function tick(x,z,game=null,fishing=false,outside=true,trainer=true){
+  if(dead||signal.aborted)return;
   const t=ac.currentTime;
   const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
   set(master,settings.muted||document.hidden?0:settings.master/100);
   const booth=['rings','cans','hoops'].includes(game);
-  choose(settings.music&&!settings.muted?(booth?'pier-'+game:menu):null);
-  music.gain.setTargetAtTime(live||radio147?0:settings.music/100,t,t<smoothUntil?.62:.12);set(arcade,settings.music/100);
+  const near=vicinity(x,z,outside,trainer);
+  const active=booth?'pier-'+game:fishing?'tackle-shop':menu;
+  const level=settings.music&&!settings.muted&&!radio147?settings.music/100:0;
+  const theme=mix(level?(active||near):null,active?1:amount,t);
+  music.gain.setTargetAtTime(level*(1-theme),t,level?.54:.12);
+  set(arcade,level);
   set(feet,settings.effects*.007);
   set(surf,settings.ocean*.01*oceanLevel(z,booth,x));
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
    wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;
   }
-  if(!live&&clips.dunes&&t>=song){
+  // Keep the coastal bed moving under a long cast so there is a
+  // phrase ready immediately on return, even after several full loops.
+  if(clips.dunes&&t>=song){
    if(!bag.length)bag=[0,1,2,3];
    const ok=bag.filter(i=>i!==recent),pick=ok[Math.floor(Math.random()*ok.length)];
    bag.splice(bag.indexOf(pick),1);recent=pick;
    const [start,len]=parts[pick];
-   song=play('dunes',music,start,len,3,3)+(bag.length&&Math.random()>.28?-2.9:6+Math.random()*15)
+   song=play('dunes',music,start,len,3,3)-2.9
   }
  }
  function step(material,speed=0,landed=false){
@@ -161,5 +208,5 @@ export function soundscape(signal,settings,ctx){
  function splash(){
   if(!dead&&clips.surf&&ac.state==='running')play('surf',feet,2.5,1.34,.018,.57,1.46,1.15)
  }
- return {splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,radio147:b=>radio147=!!b,menuMusic}
+ return {unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,radio147:b=>radio147=!!b,menuMusic}
 }
