@@ -1,7 +1,7 @@
 // Five throws per round. Shots contain only aim and power. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
-import {makeStage} from './fair-stage.js?v=48cf753a';
-import {swipe,shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=48cf753a';
+import {makeStage} from './fair-stage.js?v=c4d8affa';
+import {swipe,shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=c4d8affa';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const shotsPerRound=5,rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
 const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
@@ -93,6 +93,7 @@ h2{font-size:30px;margin:6px 0 13px}
 #receipt{display:block;padding:10px 0 14px;color:#bce9ed;font-size:16px}
 #again,#back{display:block;width:100%;margin-top:8px}
 #back{color:#fff;background:transparent;box-shadow:none}
+#over.pad button:focus{outline:3px solid #82fff0;outline-offset:3px}
 /* Keep the throwing wrist visible to the left of the instruction strip. */
 @container (min-aspect-ratio:9/10){
  footer{left:67%;width:min(58%,538px);gap:7px;padding:10px 16px 14px}
@@ -132,6 +133,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  let mouse=null,ringGoal=null;
  let offset=0,loading=true,epoch=0,dead=false,frame,prev=0,score,shots,standing,flight,ended=false,charge=null,padHeld=false,backHeld=false,padArmed=false;
  let pitch=0,position=0,mode=matchMedia('(pointer:coarse)').matches?'touch':'desktop',started;
+ let resultDir=false,resultReady=false;
  const keys=new Set();
  const play=k=>{try{cue?.(k)}catch{}};
  const on=(el,name,f,capture=false)=>el.addEventListener(name,f,{signal:ac.signal,capture});
@@ -151,7 +153,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
    return
   }
   $('#help').textContent=
-   charge?'Release when the marker is in gold':mode==='pad'?'Aim with the left stick. Hold A and release in gold.':
+   charge?'Release when the marker is in gold':mode==='pad'?'Aim with the left stick or D-pad. Hold '+(window.BWPad?.prompt(0)||'A')+' and release in gold.':
    mode==='touch'?'Drag to aim. Lift your finger in gold.':
    mode==='keys'?'Aim with arrows. Hold Space and release in gold.':'Move to aim. Hold the mouse button and release in gold.';
   button.textContent=charge?'Release!':'Hold to throw'
@@ -185,6 +187,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   aim.hidden=rings
  }
  async function finish(){
+  resultDir=false;resultReady=false;over.classList.toggle('pad',mode==='pad');
   const turn=epoch;ended=true;over.hidden=false;aim.hidden=true;projectile.visible=false;tip.hidden=true;
   function show(total,stars,confirmed=false){
    if(stars===3&&confirmed&&!light&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -418,12 +421,26 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   if(!a&&!b)padArmed=true;
   if(padArmed&&b&&!backHeld){leave();return}
   const axis=i=>{const v=g?.axes[i]||0;return Math.abs(v)>.18?v:0};
+  // Wait for the last aim to be released before navigating round results.
+  if(ended){
+   const dir=pressed(12)||pressed(13)||pressed(14)||pressed(15)||Math.abs(axis(1))>.6||Math.abs(axis(0))>.6;
+   if(!dir&&!a&&!b)resultReady=true;
+   if(resultReady&&dir&&!resultDir&&!$('#again').disabled){
+    over.classList.add('pad');
+    (root.activeElement===$('#back')?$('#again'):$('#back')).focus()
+   }
+   if(resultReady&&a&&!padHeld){
+    if(root.activeElement===$('#back'))return leave();
+    if(!$('#again').disabled)start()
+   }
+   resultDir=dir;padHeld=a;backHeld=b;return
+  }
   const k=(c,n)=>keys.has(c)||keys.has(n)?1:0;
   const dx=axis(0)+Number(pressed(15))-Number(pressed(14))+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft');
   const dy=axis(1)+Number(pressed(13))-Number(pressed(12))+k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
   if((a||dx||dy)&&g&&mode!=='pad'&&!keys.size&&!charge?.direct&&!charge?.origin){mode='pad';if(!flight&&!ended)help()}
   if(!loading&&!flight&&!ended&&!charge?.origin&&!charge?.direct&&(dx||dy))target(position+dx*dt*1.11,pitch+(rings?1:-1)*dy*dt*1.11);
-  if(padArmed&&a&&!padHeld){if(ended){if(!$('#again').disabled)start()}else down('pad')}
+  if(padArmed&&a&&!padHeld)down('pad')
   if(!a&&padHeld){if(g)release('pad');else if(charge?.source==='pad')cancel()}
   padHeld=a;backHeld=b
  }
@@ -492,8 +509,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   keys.add(e.code);if(!charge&&!flight){mode='keys';help()}if(e.code==='Space'||e.code==='Enter')down('key')
  },true);
  on(window,'keyup',e=>{keys.delete(e.code);if(e.code==='Space'||e.code==='Enter')release('key')},true);
- on(window,'blur',()=>{keys.clear();cancel()});
- on(document,'visibilitychange',()=>{keys.clear();cancel();prev=0});
+ on(window,'blur',()=>{keys.clear();padArmed=resultReady=false;cancel()});
+ on(document,'visibilitychange',()=>{keys.clear();padArmed=resultReady=false;cancel();prev=0});
  on($('#close'),'click',leave);on($('#back'),'click',leave);on($('#again'),'click',start);
  on(host,'keydown',e=>{if(e.key==='Tab'){
   e.preventDefault();const buttons=[...root.querySelectorAll('button')].filter(el=>el.offsetWidth&&!el.disabled&&(!ended||over.contains(el)));

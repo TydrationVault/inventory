@@ -1,8 +1,8 @@
 // Boardwalk companions. +Z forward and Y up, dimensions in metres.
-// Original local rigs render immediately. Optional Unity exports use the
-// same skeleton reader as our avatars and never change game state.
-import * as T from './three.js?v=48cf753a';
-import {parseSkinGLB,mul,trs,sample} from './wardrobe.js?v=48cf753a';
+// Local rigs render immediately while the mobile breeds stream in on demand.
+import {playerAsset} from './player-asset.js?v=c4d8affa';
+import * as T from './three.js?v=c4d8affa';
+import {parseSkinGLB,mul,trs,sample} from './wardrobe.js?v=c4d8affa';
 
 const PACK=null; // Offline preview substitutes the generated pets.local.json object in memory.
 const BREEDS={
@@ -261,9 +261,17 @@ function pup(id){
 function makeTag(){
  const tag=segment(),band=new T.Mesh(new T.SphereGeometry(1,18,8),
     new T.MeshLambertMaterial({color:0x2388bf}));
- band.scale.set(.164,.043,.155);
+ // Flatten the sides and leave a small, rounded bevel on both edges.
+ const pos=band.geometry.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const y=pos.getY(i),r=hypot(pos.getX(i),pos.getZ(i));
+  const f=r<.0001?0:r**(-.79);
+  pos.setXYZ(i,pos.getX(i)*f,Math.sign(y)*Math.abs(y)**.44,pos.getZ(i)*f)
+ }
+ band.geometry.computeVertexNormals();
+ band.scale.set(.164,.025,.15);
  const coin=new T.Mesh(new T.SphereGeometry(.035,12,7),new T.MeshLambertMaterial({color:0xffcb53}));
- coin.position.set(0,-.043,.155);coin.scale.z=.2;
+ coin.position.set(0,-.025,.165);coin.scale.z=.27;
  tag.add(band,coin);tag.visible=false;
  function collar(name,c){
   tag.visible=!!c;tag.userData.name=String(name||'').slice(0,32);
@@ -299,21 +307,63 @@ export function petArt(breed,opts={}){
  }
  function dispose(){if(!dead){dead=true;release(group)}}
  update(0);
- if(PACK?.revision&&PACK.breeds?.includes(id))loadPacked(id,height).then(exported=>{
-   if(dead)return release(exported.mesh);
-   release(active.mesh);active=exported;pivot.add(active.mesh);update(0,action);
- }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message)});
- return {group,height,collar,update,dispose}
+ const ready=(!PACK||PACK.revision&&PACK.breeds?.includes(id))?loadPacked(id,height).then(exported=>{
+   if(dead||opts.signal?.aborted){release(exported.mesh);return false}
+   release(active.mesh);active=exported;pivot.add(active.mesh);update(0,action);return true;
+ }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
+ return {group,height,collar,update,dispose,ready}
 }
 
-// Optional, local-only Red Deer pipeline. The exporter bakes in-place tracks
-// onto the low-poly bones in metres and writes one skinned primitive per dog.
+// TDP1 compact game geometry. Frames use signed 16-bit local transforms.
+// Each breed keeps its own skeleton, weights, neck and paw attachment points.
+async function readDog(buf,id){
+ const d=new DataView(buf),end=8+d.getUint32(4,true);
+ if(d.getUint32(0)!==0x54445031||end>32768||end%4)throw Error('Unexpected dog data');
+ const {id:which,p,v,i,links,clips}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,end-8)));
+ const n=p.length,order=Array.from(p.keys());
+ if(which!==id||!v||v>8000||!i||i>32000||n>72||!n||p.some((x,j)=>x>=j||x< -1))throw Error('Invalid dog rig');
+ const F=k=>new Float32Array(k);
+ const a={n,parent:p,order,joints:order,names:order.map(()=>''),clips:{},T:F(n*3),R:F(n*4),S:F(n*3).fill(1),
+  pos:F(v*3),nrm:F(v*3),uv:F(v*2),jidx:new Uint8Array(v*4),wts:F(v*4),front:links[2],tail:links[3]};
+ a.names[links[0]]='neck';a.names[links[1]]='head';
+ let at=end;
+ for(let j=0;j<v;j++,at+=22){
+  for(let k=0;k<3;k++){a.pos[j*3+k]=d.getInt16(at+k*2,true)/16384;a.nrm[j*3+k]=d.getInt8(at+6+k)/127}
+  for(let k=0;k<2;k++)a.uv[j*2+k]=d.getUint16(at+10+k*2,true)/65535;
+  for(let k=0;k<4;k++){a.jidx[j*4+k]=d.getUint8(at+14+k);a.wts[j*4+k]=d.getUint8(at+18+k)/255}
+ }
+ a.idx=new Uint16Array(buf,at,i);at=(at+i*2+3)&~3;
+ a.ibm=new Float32Array(buf,at,n*16);at+=n*64;
+ for(const [name,[count,dur,offsets,angles]] of Object.entries(clips)){
+  if(!(count>1&&count<500&&dur>0&&dur<10))throw Error('Invalid dog action');
+  const times=F(count),ch=[],base=[];
+  for(let k=0;k<count;k++)times[k]=k*dur/(count-1);
+  for(const [path,list] of [offsets,angles].entries()){
+   const dim=3+path,scale=path?32767:16384,first=F(dim*n);
+   for(let k=0;k<dim*n;k++,at+=2)first[k]=d.getInt16(at,true)/scale;
+   base.push(first);
+   const moving=list.map(node=>{
+    const vals=F(dim*count);
+    vals.set(first.subarray(node*dim,node*dim+dim));
+    ch.push({path,node,times,vals});return vals
+   });
+   for(let frame=1;frame<count;frame++)for(const vals of moving)
+    for(let k=0;k<dim;k++,at+=2)vals[frame*dim+k]=d.getInt16(at,true)/scale;
+  }
+  a.clips[name]={dur,ch,base}
+ }
+ const url=URL.createObjectURL(new Blob([new Uint8Array(buf,at)],{type:'image/webp'}));
+ try{a.img=new Image();a.img.src=url;await a.img.decode()}finally{URL.revokeObjectURL(url)}
+ return a
+}
 const imported=new Map();
 async function loadPacked(id,height){
  if(!imported.has(id)){
-  imported.set(id,fetch(new URL('./dog-'+id+'.glb?v='+encodeURIComponent(PACK.revision),import.meta.url))
-    .then(r=>{if(!r.ok)throw Error('Local dog '+id+' missing');return r.arrayBuffer()})
-    .then(parseSkinGLB));
+  const url=new URL('./dog-'+id+(PACK?'.glb?v='+encodeURIComponent(PACK.revision):'.bin'),import.meta.url);
+  if(!PACK)url.search=new URL(import.meta.url).search;
+  imported.set(id,(PACK?fetch(url):playerAsset('dog-'+id+'-5141c.bin',url)).then(r=>{if(!r.ok)throw Error('Dog missing');return r.arrayBuffer()})
+   .then(buf=>PACK?parseSkinGLB(buf):readDog(buf,id))
+   .catch(e=>{imported.delete(id);throw e}));
  }
  const A=await imported.get(id),J=A.joints.length,clips=A.clips;
  if(!A.img||J<1||J>72||A.ibm.length!==16*J||!clips.idle||!clips.walk||!clips.sit)throw Error('Incomplete dog export');
@@ -344,19 +394,22 @@ async function loadPacked(id,height){
  const mesh=new T.Mesh(g,material);mesh.scale.setScalar(scale);mesh.frustumCulled=false;
  const W=new Float32Array(A.n*16),local=new Float32Array(16),skin=new Float32Array(16);
  const base=[A.T,A.R,A.S],pose=base.map(v=>v.slice()),target=base.map(v=>v.slice());
+ const collarWidth={shepherd:.78,golden:.965,labrador:.79,frenchie:.91,rottweiler:.92}[id];
+ const collarDepth={shepherd:.96,golden:1.09,labrador:.87,frenchie:.93,rottweiler:.93}[id];
  const neck=A.names.findIndex(n=>/neck/i.test(n)),head=A.names.findIndex(n=>/head/i.test(n)&&!/end/i.test(n));
- let started=false,phase=0,prev=null,frontLeg=-1,pawLift=0;
+ let started=false,phase=0,prev=null,frontLeg=A.front??-1,pawLift=0,tailSwing=0;
  function update(dt,action,speed,t,age,tag){
   const spinning=action==='spin'&&age<1.25;
   const substitute=action==='run'||action==='trot'?clips.trot||clips.walk:
     action==='paw'||action==='lie'?clips.sit:clips.idle;
-  const clip=spinning?clips.trot||clips.walk:action==='spin'?clips.idle:
+  const settling=action==='sit'&&age<.65&&clips.lower;
+  const clip=settling?clips.lower:spinning?clips.trot||clips.walk:action==='spin'?clips.idle:
    Object.hasOwn(clips,action)?clips[action]:substitute;
   if(clip!==prev){phase=0;prev=clip}
-  const rate=action==='run'?4:action==='trot'?2:1;
+  const rate=size*(action==='run'?4:action==='trot'?2:1);
   phase+=dt*(speed>0?max(.65,min(1.7,speed/rate)):1);
-  const time=phase%clip.dur;
-  for(let i=0;i<3;i++)target[i].set(base[i]);
+  const time=settling?clip.dur*age/.65:phase%clip.dur;
+  for(let i=0;i<3;i++)target[i].set(clip.base?.[i]||base[i]);
   for(const ch of clip.ch)sample(ch,time,target[ch.path],ch.node*(ch.path===1?4:3));
   const k=started?1-exp(-dt*22):1;started=true;
   // Some in-place sets omit a shake. Locate the front leg on the bind
@@ -379,6 +432,7 @@ async function loadPacked(id,height){
    }
   }
   pawLift=mix(pawLift,action==='paw'?1+.09*sin(t*10):0,1-exp(-dt*9));
+  tailSwing=mix(tailSwing,action==='happy'?1:0,1-exp(-dt*9));
   const [P,R,S]=pose,[tp,tr,ts]=target;
   for(const i of A.order){
    const j=i*3,r=i*4,p=A.parent[i];
@@ -390,6 +444,13 @@ async function loadPacked(id,height){
    for(let f=r;f<r+4;f++)R[f]/=norm;
    trs(local,0,P,j,R,r,S,j);
    if(p<0)W.set(local,16*i);else mul(W,16*i,W,16*p,local,0);
+   if(i===A.tail&&tailSwing>.002){
+    const a=.58*tailSwing*sin(t*18);
+    for(let c=0;c<3;c++){
+     const o=i*16+c*4,x=W[o],z=W[o+2];
+     W[o]=x*cos(a)-z*sin(a);W[o+2]=x*sin(a)+z*cos(a);
+    }
+   }
    if(i===frontLeg&&pawLift>.002){
     const a=-1.02*pawLift;
     for(let c=0;c<3;c++){
@@ -402,7 +463,7 @@ async function loadPacked(id,height){
    mul(skin,0,W,A.joints[i]*16,A.ibm,i*16);
    for(let r=0;r<3;r++)for(let c=0;c<4;c++)bones[12*i+4*r+c]=skin[4*c+r];
   }
-  mesh.position.y=-bottom*scale+(action==='happy'&&!clips.happy?max(0,sin(t*11))*.047*size:0);
+  mesh.position.y=-bottom*scale;
   if(neck>=0&&head>=0){
    const a=neck*16+12,b=head*16+12,h=scale/size;
    tag.position.set(mix(W[a],W[b],.45)*h,mix(W[a+1],W[b+1],.45)*h+mesh.position.y/size,mix(W[a+2],W[b+2],.45)*h);
@@ -410,7 +471,7 @@ async function loadPacked(id,height){
   }else{
    tag.position.set(0,height*.65/size,.28);tag.rotation.x=.56;
   }
-  tag.scale.set(BREEDS[id][2],1,1);
+  tag.scale.set(collarWidth,1,collarDepth);
  }
  return {mesh,update}
 }

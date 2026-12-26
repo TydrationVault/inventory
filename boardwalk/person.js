@@ -1,6 +1,6 @@
-import {actions} from './poses.js?v=48cf753a';
-import * as T from './three.js?v=48cf753a';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=48cf753a';
+import {actions} from './poses.js?v=c4d8affa';
+import * as T from './three.js?v=c4d8affa';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=c4d8affa';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -42,7 +42,7 @@ function stride(v,phase,k,run,span,pace){
   const l2=Math.hypot(j[0]-f[0],j[1]-f[1],j[2]-f[2]);
   // Walk uses double support. The jog leaves the ground before the
   // opposite foot strikes, with a higher heel recovery and knee drive.
-  const stance=.535-.235*run,rock=.30-.19*run;
+  const stance=.535-.235*run-.036*run*ease((span-2.75)/.46),rock=.30-.19*run;
   const flight=Math.max(0,(p-stance)/(1-stance));
   const rise=ease((p-rock)/(stance-rock))*(1-ease((p-.59+.1*run)/(.21+.07*run)));
   const heel=1-ease(p/.09)+ease((p-.87)/.13);
@@ -115,7 +115,7 @@ function jumpPose(v,air,k,lead){
  if(drop)for(let i=0;i<v.body.n;i++)W[16*i+13]-=drop;
  rotate('Spine',X,.12*k+.33*bend);
  rotate('Neck',X,-.11*k-.25*bend);
- const rise=Math.max(-1,Math.min(1,air.v/4.8));
+ const rise=Math.max(-1,Math.min(1,air.v/6.15));
  for(const [s,sign] of [['Left',1],['Right',-1]]){
   const front=sign===lead;
   rotate(s+'UpLeg',X,-bend-(front?.80:.22)*k);
@@ -229,7 +229,9 @@ export async function person(avatar,signal){
    run=mix(run,ease((speed-2.75)/1.35),1-Math.exp(-dt*13));
    pace=mix(pace,ease(speed/1.95),blend===0?1:1-Math.exp(-dt*12))
   }
-  const span=1.84*(.35+.65*pace)+.91*run;
+  // Lengthen the stride at top jog speed so the faster pace still
+  // tracks each foot's support phase instead of spinning the legs.
+  const span=1.84*(.35+.65*pace)+(.91+.46*ease((speed-4.1)/1.21))*run;
   const oldHalf=Math.floor(phase*2);
   phase=(phase+distance/(span*scale))%1;
   const contact=Math.floor(phase*2)!==oldHalf;

@@ -1,5 +1,5 @@
-import {centerZ,radius,walkRadius} from './dock.js?v=48cf753a';
-import boxes,{roofs} from './solids.js?v=48cf753a';
+import {centerZ,radius,walkRadius} from './dock.js?v=c4d8affa';
+import boxes,{roofs} from './solids.js?v=c4d8affa';
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
@@ -37,18 +37,56 @@ export function headroom(x,z){
  for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
  return h
 }
-export function valid(x,z){
- const ground=surface(x,z); if(!ground)return null;
- for(const [l,r,t,b,y,Y] of boxes)if(x>l-.29&&x<r+.29&&z>t-.29&&z<b+.29&&ground[0]<Y&&ground[0]+1.7>y)return null;
- return ground;
+// Index padded world-space boxes once. Short swept steps use the same
+// circular capsule for the promenade, furniture, and diagonal booth corners.
+const cells=new Map(),empty=[],radiusBody=.265;
+const cell=(x,z)=>Math.floor(x/4)+64*Math.floor(z/4);
+for(const box of boxes){
+ for(let x=Math.floor((box[0]-.32)/4);x<=Math.floor((box[1]+.32)/4);x++){
+  for(let z=Math.floor((box[2]-.32)/4);z<=Math.floor((box[3]+.32)/4);z++){
+   const key=x+64*z;
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(box)
+  }
+ }
 }
-export function advance(p,dx,dz){
- const count=Math.ceil(Math.hypot(dx,dz)/.09);
- if(!Number.isFinite(count)||count>100)return;
+function intersects(x,z,box,r){
+ const dx=Math.max(box[0]-x,0,x-box[1]),dz=Math.max(box[2]-z,0,z-box[3]);
+ return dx*dx+dz*dz<r*r
+}
+// Ground navigation and pets call valid with no height. Only a jumping
+// player or one already standing on the prop can move across a raised top.
+export function valid(x,z,feet=-Infinity,height=1.7){
+ const floor=surface(x,z);if(!floor)return null;
+ const y=Math.max(floor[0],feet);
+ for(const box of cells.get(cell(x,z))||empty){
+  if(floor[0]>=box[5]||y+height<=box[4]||!intersects(x,z,box,radiusBody))continue;
+  if(!box[6]||y+.00001<box[5])return null;
+  if(floor[0]<box[5]){floor[0]=box[5];floor[1]=box[6];floor[2]=true}
+ }
+ if(y>0)for(const box of roofs){
+  if(box[4]<y+height-.00001&&intersects(x,z,box,.32))return null
+ }
+ return floor
+}
+// Sample the top under feet independently of the horizontal movement test.
+// This also keeps remote players visible when their feet are above an object.
+export function support(x,z){
+ const floor=surface(x,z);if(!floor)return null;
+ for(const box of cells.get(cell(x,z))||empty){
+  if(floor[0]>=box[5]||floor[0]+1.7<=box[4]||!intersects(x,z,box,radiusBody))continue;
+  if(!box[6])return null;
+  floor[0]=box[5];floor[1]=box[6];floor[2]=true
+ }
+ return floor
+}
+export function advance(p,dx,dz,feet=-Infinity,height=1.7){
+ const count=Math.ceil(Math.hypot(dx,dz)/.06);
+ if(!Number.isFinite(count)||count>150)return;
  for(let i=0;i<count;i++){
   const x=p.x+dx/count,z=p.z+dz/count;
-  if(valid(x,p.z))p.x=x;
-  if(valid(p.x,z))p.z=z;
+  if(valid(x,p.z,feet,height))p.x=x;
+  if(valid(p.x,z,feet,height))p.z=z;
  }
 }
 // Clip the camera segment to solids including the underside of the raised walkway.

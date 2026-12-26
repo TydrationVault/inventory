@@ -1,7 +1,7 @@
 // A local sand table. No server calls until the player confirms their entry.
-import {setBeach} from './sand-themes.js?v=48cf753a';
-import * as T from './three.js?v=48cf753a';
-import {names,sculpture,place,palette,step} from './sand-model.js?v=48cf753a';
+import {setBeach} from './sand-themes.js?v=c4d8affa';
+import * as T from './three.js?v=c4d8affa';
+import {names,sculpture,place,palette,step} from './sand-model.js?v=c4d8affa';
 const tools=['Mound','Carve','Smooth','Tower','Gate','Spire','Shell','Flag','Starfish','Palm','Turtle','Steps'];
 const swatches=['Honey','Lagoon','Coral','Orchid','Leaf','Pearl'];
 const defaults=[[6,8,0],[6,9,0],[6,4,0],[3,5,0],[4,4,0],[3,6,1],[2,3,2],[3,5,2],[2,2,0],[4,5,4],[4,4,1],[3,3,0]];
@@ -422,6 +422,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   ['Build a tower','Place a tower on the mound. When you build your own, choose Tower and tap anywhere on the sand.','Place tower',[3,0,0,7,4,0,0]],
   ['Plant a flag','Plant a flag on the tower. In your build, pick a color or use Edit to move a piece.','Plant flag',[7,0,0,3,4,0,2]]
  ];
+ const padName=i=>window.BWPad?.prompt(i)||({0:'A',1:'B',2:'X',3:'Y',4:'LB',5:'RB',6:'LT',7:'RT',9:'Start'})[i];
  function showLesson(){
   const done=practice===lesson.length;
   const [title,body,action,part]=done?['Ready to build',returnTo?'Practice ends here. Your own work is just as you left it.':'This was practice. Your own beach starts empty. Try a new theme, then add your first piece.',returnTo?'Back to my build':'Start my build',lesson[2][3]]:lesson[practice];
@@ -437,7 +438,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
    const [x,y]=view.marker(practice===2?current.parts[1]:[0,0,0,0,3,0,0]);
    pointer.style.left=x+'px';pointer.style.top=y+'px';
   }
-  hint.textContent=done?'Your practice pieces stay here':padMode?'Press A to try it':(coarse?'Tap':'Click')+' the glowing +';
+  hint.textContent=padMode?'Press '+padName(0)+(done?' to start':' to try it'):done?'Your practice pieces stay here':(coarse?'Tap':'Click')+' the glowing +';
  }
  function setLesson(on){
   $('main').classList.toggle('practice',on);
@@ -479,9 +480,9 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
  function tip(text){
   clearTimeout(notice);
   if(practice>=0){showLesson();return}
-  const help=padMode?'Aim with stick • A to place • D-pad for tools':
+  const help=padMode?'Left stick to aim · '+padName(0)+' to place · D-pad for tools · '+padName(6)+' / '+padName(7)+' to cycle':
     (coarse?'Tap':'Click')+' sand to '+(['raise a mound','dig a hollow','smooth the surface'][tool]||'place '+tools[tool].toLowerCase());
-  hint.textContent=text||(edit?(sel>=0?'Drag to move • Adjust below':'Pick a piece on the sand'):help);
+  hint.textContent=text||(edit?(padMode?(sel>=0?'Left stick to move · '+padName(0)+' to drop':'Aim at a piece · '+padName(0)+' to select'):(sel>=0?'Drag to move • Adjust below':'Pick a piece on the sand')):help);
   if(text)notice=setTimeout(()=>tip(),2400)
  }
  function flash(piece,text){
@@ -557,7 +558,7 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   checkpoint();current.parts.push(p);sel=current.parts.length-1;
   keyX=x;keyZ=z;cursor=showGhost=false;
   sound('toss');store();sync();flash(p,['Sand raised','Hollow dug','Sand smoothed'][tool]||tools[tool]+' added');
-  tip('Adjust this piece or '+(coarse?'tap':'click')+' to add another')
+  tip(padMode?'D-pad to adjust · '+padName(2)+' undo · '+padName(3)+' edit · '+padName(9)+' enter contest':'Adjust this piece or '+(coarse?'tap':'click')+' to add another')
  }
  function modal(title,body,items){
   $('article h2').textContent=title;$('article p').textContent=body;options.replaceChildren();
@@ -603,10 +604,16 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   if(padMode)el.classList.add('pad');
   el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'})
  }
- function moveFocus(d){
+ function moveFocus(d,cycle=0){
   const nodes=[...(cover.hidden?root:cover).querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetWidth);
   if(!nodes.length)return;
   const cur=padFocus||root.activeElement;
+  // Trigger cycling makes every enabled tool, color and confirmation reachable
+  // even when a compact or scrolled grid changes the nearest directional item.
+  if(cycle){
+   const i=nodes.indexOf(cur);
+   return focus(nodes[i<0?(cycle<0?nodes.length-1:0):(i+cycle+nodes.length)%nodes.length])
+  }
   let best=null,dist=Infinity;
   if(nodes.includes(cur)){
    const loc=b=>{const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
@@ -617,7 +624,8 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
     if(axis>4&&cost<dist){best=b;dist=cost}
    }
   }else best=cover.hidden?(practice>=0?$('#try'):$('#tool'+tool)):$('#cancel');
-  if(best)focus(best)
+  if(best)focus(best);
+  else moveFocus(d,d===0||d===2?-1:1)
  }
  const click=(id,action)=>on($('#'+id),'click',action);
  tools.forEach((_,i)=>click('tool'+i,()=>{changeTool(i);focus(null)}));
@@ -759,7 +767,8 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
  function pad(now){
   if(killed)return;
   frame=requestAnimationFrame(pad);
-  if(document.hidden||busy||now-prior<30)return;
+  if(document.hidden||busy){armed=false;return}
+  if(now-prior<30)return;
   prior=now;
   let g;try{g=[...(navigator.getGamepads?.()||[])].find(x=>x&&x.connected!==false)}catch{}
   if(!g){armed=false;return}
@@ -770,9 +779,10 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
   const d=[12,13,14,15].findIndex(i=>currentButtons[i]);
   const step=Math.hypot(x,y)>.48;
   if(!currentButtons.some(Boolean)&&!step&&Math.abs(u)<.46){padBefore=currentButtons;repeat=stepped=0;return}
-  if(!padMode){padMode=true;cursor=true;tip();pointerAt()}
+  if(!padMode){padMode=true;cursor=true;tip();pointerAt();if(padFocus)focus(padFocus)}
   if(edge(1)){back();padBefore=currentButtons;return}
-  if(d>=0&&repeat<=now){moveFocus(d);repeat=now+(edge(12+d)?340:160)}
+  if(edge(6)||edge(7)){moveFocus(-1,edge(6)?-1:1);padBefore=currentButtons;return}
+  if(d>=0&&(edge(12+d)||repeat<=now)){moveFocus(d);repeat=now+(edge(12+d)?340:160)}
   if(cover.hidden&&practice<0){
    if(step&&stepped<=now){nudge(Math.abs(x)>.44?Math.sign(x):0,Math.abs(y)>.44?Math.sign(y):0);stepped=now+147}
    if(Math.abs(u)>.45&&orbited<=now){view.turn(u*.125);pointerAt();orbited=now+62}
@@ -781,7 +791,11 @@ export function openStudio({container,player,round=0,submit,close,cue,light=fals
    if(edge(3))$('#move').click();
    if(edge(9)&&current.parts.length)$('#publish').click();
   }
-  if(edge(0)){if(padFocus?.isConnected&&!padFocus.disabled)padFocus.click();else if(cover.hidden)action()}
+  if(edge(0)){
+   if(padFocus?.isConnected&&!padFocus.disabled&&padFocus.offsetWidth)padFocus.click();
+   else if(!padFocus&&cover.hidden)action();
+   else moveFocus(-1,1)
+  }
   padBefore=currentButtons
  }
  const resize=new ResizeObserver(()=>{if(!killed){view.resize();pointerAt()}});

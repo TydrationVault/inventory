@@ -10,7 +10,11 @@ export const castingAngles=[-.87,-.56,-.26,.26,.56,.87];
 export const lampPositions=lamps.map(i=>polar(railR,i*turn,5.39));
 export const dockSolids=[
  [counter.x-.07,counter.x+1.66,centerZ-1.4,centerZ+1.4,2,5.04],
- ...benches.map(x=>[x-1.34,x+1.34,seatZ-.4,seatZ+.42,2,2.97]),
+ ...benches.flatMap(x=>[
+  [x-1.29,x+1.29,seatZ-.356,seatZ+.256,2,2.507,'wood'],
+  [x-1.29,x+1.29,seatZ+.237,seatZ+.36,2,2.973,'wood'],
+  ...[-1.11,1.11].map(t=>[x+t-.048,x+t+.048,seatZ-.33,seatZ+.35,2,2.73,'wood'])
+ ]),
  ...lamps.map(i=>{const [x,,z]=polar(railR,i*turn,0);return [x-.12,x+.12,z-.12,z+.12,2,5.94]})
 ];
 

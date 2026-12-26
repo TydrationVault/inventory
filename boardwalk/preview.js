@@ -1,5 +1,5 @@
-import * as T from './three.js?v=48cf753a';
-import {sculpture} from './sand-model.js?v=48cf753a';
+import * as T from './three.js?v=c4d8affa';
+import {sculpture} from './sand-model.js?v=c4d8affa';
 // Re-render on drag and resize only. The same inspection view is used by moderators.
 export function preview(container,design,light=false){
  const r=new T.WebGLRenderer({antialias:!light,alpha:true,powerPreference:'low-power'});
@@ -38,4 +38,4 @@ export function preview(container,design,light=false){
  };
  return cleanup
 }
-export {names} from './sand-model.js?v=48cf753a';
+export {names} from './sand-model.js?v=c4d8affa';

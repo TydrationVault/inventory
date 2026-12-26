@@ -1,33 +1,33 @@
-import {enterCourt} from './court.js?v=48cf753a';
-export {reelChallenge} from './reeling.js?v=48cf753a';
-import {sandBeach} from './sand-beach.js?v=48cf753a';
-import {tourPanel} from './tour.js?v=48cf753a';
-export {shoreAction} from './beach.js?v=48cf753a';
-export const loadSand=()=>import('./contest.js?v=48cf753a');
-export {activity} from './activity.js?v=48cf753a';
-export {nearestGame} from './layout.js?v=48cf753a';
-export {loadGame} from './fair.js?v=48cf753a';
-import {fairground} from './fair.js?v=48cf753a';
-import {separate,fishingAccess,castYaw} from './spacing.js?v=48cf753a';
+import {enterCourt} from './court.js?v=c4d8affa';
+export {reelChallenge} from './reeling.js?v=c4d8affa';
+import {sandBeach} from './sand-beach.js?v=c4d8affa';
+import {tourPanel} from './tour.js?v=c4d8affa';
+export {shoreAction} from './beach.js?v=c4d8affa';
+export const loadSand=()=>import('./contest.js?v=c4d8affa');
+export {activity} from './activity.js?v=c4d8affa';
+export {nearestGame} from './layout.js?v=c4d8affa';
+export {loadGame} from './fair.js?v=c4d8affa';
+import {fairground} from './fair.js?v=c4d8affa';
+import {separate,fishingAccess,castYaw} from './spacing.js?v=c4d8affa';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=48cf753a';
-import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=48cf753a';
-import {icon} from './catch-art.js?v=48cf753a';
+import {pier,rod,spots,shop} from './tackle.js?v=c4d8affa';
+import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=c4d8affa';
+import {icon} from './catch-art.js?v=c4d8affa';
 export {spots,shop,icon,emotes,fishing};
-import * as T from './three.js?v=48cf753a';
-import {life} from './life.js?v=48cf753a';
-import * as street from './land.js?v=48cf753a';
-import {valid,slots,clamp,surface} from './land.js?v=48cf753a';
-import {neighborhood} from './neighborhood.js?v=48cf753a';
-import {clearWardrobe} from './wardrobe.js?v=48cf753a';
-import {person,dispose} from './person.js?v=48cf753a';
-import {coast} from './scene.js?v=48cf753a';
-import {controls} from './controls.js?v=48cf753a';
-import {soundscape} from './audio.js?v=48cf753a';
+import * as T from './three.js?v=c4d8affa';
+import {life} from './life.js?v=c4d8affa';
+import * as street from './land.js?v=c4d8affa';
+import {valid,slots,clamp,surface} from './land.js?v=c4d8affa';
+import {neighborhood} from './neighborhood.js?v=c4d8affa';
+import {clearWardrobe} from './wardrobe.js?v=c4d8affa';
+import {person,dispose} from './person.js?v=c4d8affa';
+import {coast} from './scene.js?v=c4d8affa';
+import {controls} from './controls.js?v=c4d8affa';
+import {soundscape} from './audio.js?v=c4d8affa';
 export {slots};
-const WALK_SPEED=2.65,JOG_SPEED=4.25;
+const WALK_SPEED=2.65,JOG_SPEED=5.3125;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
-const GRAVITY=13.4,TAKEOFF=4.8;
+const GRAVITY=13.4,TAKEOFF=6.15;
 function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
 function beginJump(air){
  if(air.flying)return false;
@@ -50,7 +50,7 @@ const idOf=p=>String(p?.id??'');
 const angle=v=>Number.isFinite(v)?v:Math.PI;
 function prepare(p){
  const slot=Number.isInteger(p.slot)&&slots[p.slot]?p.slot:0;
- const [x,z]=valid(p.x,p.z)?[p.x,p.z]:slots[slot];
+ const [x,z]=street.support(p.x,p.z)?[p.x,p.z]:slots[slot];
  return {x,z,yaw:angle(p.yaw),moving:!!p.moving}
 }
 function shadow(){
@@ -83,9 +83,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  const headroom=(...p)=>(room||street).headroom(...p);
  const fraction=(...p)=>(room||street).fraction(...p);
  const advance=(...p)=>(room||street).advance(...p);
+ const support=(x,z)=>room?room.valid(x,z):street.support(x,z);
  const meId=idOf(me),m=prepare(me);m.moving=false;
  m.jump=validJump(me.jump)?me.jump:0;
- m.y=surface(m.x,m.z)[0];
+ m.y=support(m.x,m.z)[0];
  let castPitch=null,restorePitch=null;
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
@@ -120,9 +121,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  let progress=0;
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
  function relocate(at){
-  if(dead||!valid(at?.x,at?.z))return false;
+  if(dead||!support(at?.x,at?.z))return false;
   input?.cancelRun?.();
-  Object.assign(m,{x:at.x,z:at.z,y:surface(at.x,at.z)[0],moving:false});
+  Object.assign(m,{x:at.x,z:at.z,y:support(at.x,at.z)[0],moving:false});
   if(validJump(at.jump))m.jump=at.jump;
   player.air=jumpState(m.y);cancelAction();
   if(Number.isFinite(at.yaw))yaw=m.yaw=at.yaw;
@@ -177,7 +178,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const target=self?m:room&&!room.preview?{...(valid(p.x,p.z)?p:room.spawn),moving:!!p.moving,yaw:angle(p.yaw)}:prepare(p),pivot=new T.Group(),spot=shadow();
   scene.add(pivot);pivot.add(spot);
   const a={id:idOf(p),position:pivot.position,target,pivot,spot,username:String(p.username||'').slice(0,36),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
-  pivot.position.set(target.x,(surface(target.x,target.z)||street.surface(target.x,target.z)||[0])[0],target.z);
+  pivot.position.set(target.x,(support(target.x,target.z)||street.surface(target.x,target.z)||[0])[0],target.z);
   a.air=jumpState(pivot.position.y);
   a.counter=validJump(p.jump)?p.jump:null;
   attach(a,p);return a
@@ -200,7 +201,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.username=String(p.username).slice(0,36);nameplate(rec)
   }
   if(p.avatar||p.wear!==undefined)attach(rec,p).catch(()=>{});
-  if((room&&!room.preview?valid:street.valid)(p.x,p.z)){
+  if((room&&!room.preview?valid:street.support)(p.x,p.z)){
    // Spread moves over one measured packet interval. Using an exponential
    // approach for each packet made arms surge and stop at the room tick rate.
    const elapsed=time-rec.received;
@@ -259,8 +260,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const p=a.position,t=a.target;
   if(!self){
    if(!present(a)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';if(a.speech)clearSpeech(a);return}
-   if(!valid(p.x,p.z)){p.x=t.x;p.z=t.z}
-   if(!valid(t.x,t.z)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';return}
+   if(!support(p.x,p.z)){p.x=t.x;p.z=t.z}
+   if(!support(t.x,t.z)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';return}
   }
   a.priority=isFishing(a.kind)?0:(self?intent:t.moving)?2:1;
   crowd.push(a);
@@ -269,18 +270,25 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const w=a.travel>0?Math.min(1,dt/a.travel):1;
    a.travel=Math.max(0,a.travel-dt);
    const nx=approach(p.x,t.x,w),nz=approach(p.z,t.z,w);
-   if(valid(nx,nz)){p.x=nx;p.z=nz}else{p.x=t.x;p.z=t.z}
+   if(support(nx,nz)){p.x=nx;p.z=nz}else{p.x=t.x;p.z=t.z}
   }
  }
  function body(a,dt,self){
   const p=a.position,t=a.target;
-  const floor=surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
-  const space=a.air.flying?headroom(p.x,p.z):Infinity;
+  const floor=support(p.x,p.z)||surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
+  // Leaving a bench or low rail is a short fall. Stairs keep their
+  // continuous ramp, and the airborne capsule never snaps to a lower top.
+  if(a.air.onProp&&!a.air.flying&&a.air.y>floor[0]+.001){
+   a.air.flying=true;a.air.v=a.air.age=a.air.land=0
+  }
+  a.air.onProp=!!floor[2];
+  const overhead=floor[2]?floor[0]-surface(p.x,p.z)[0]:0;
+  const space=a.air.flying?headroom(p.x,p.z)-overhead:Infinity;
   const available=Math.max(0,space-(a.model?.clearance||2.22));
   const landed=integrateJump(a.air,dt,floor[0],floor[0]+available);
   p.y=a.air.y;a.lastX=p.x;a.lastZ=p.z;
   a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*15));a.pivot.rotation.y=Math.PI-a.face;
-  const step=dist>.75?0:dist;
+  const step=self&&town?.entering?town.entrySpeed*dt:dist>.75?0:dist;
   const speed=dt>0?Math.min(step/dt,JOG_SPEED):0;
   a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
   if(!self&&a.kind&&(a.air.flying||t.moving&&step>.001))a.kind=null;
@@ -297,7 +305,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   a.spot.scale.setScalar(1-.18*Math.min(1,a.air.lift));
   if(self){
    m.y=p.y;
-   if(landed||contact&&!a.air.flying&&!a.air.land)audio.step(floor[1]);
+   if(landed||contact&&!a.air.flying&&!a.air.land)audio.step(floor[1],a.speed,landed);
    audio.tick(p.x,p.z);
   }
   return landed
@@ -346,7 +354,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(dead)return;
   try{
    const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
-   const [x,z,dx,dy,jog,jump]=input.poll(dt);yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
+   const [x,z,dx,dy,jog,jump]=input.poll(dt);
+   if(town?.entering&&(x||z||jump||dx||dy||paused))town.skipEntry();
+   yaw+=dx;pitch=clamp(pitch+dy,-.14,.96);
    // Leave the low angle on the bobber while fishing, then gently return to
    // eye level. A manual camera adjustment always takes precedence.
    if(dy)restorePitch=null;
@@ -356,7 +366,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
    const s=Math.sin(yaw),c=Math.cos(yaw),ax=x*c-z*s,az=x*s+z*c;
    const oldX=m.x,oldZ=m.z;
-   const tookOff=!paused&&jump&&!player.air.land&&headroom(m.x,m.z)>player.model.clearance+.08&&beginJump(player.air);
+   const tookOff=!paused&&jump&&!player.air.land&&headroom(m.x,m.z)+surface(m.x,m.z)[0]>m.y+player.model.clearance+.08&&beginJump(player.air);
    if(tookOff||ax||az)cancelAction();
    if(tookOff)m.jump=(m.jump+1)%10000;
    if(!paused&&(ax||az)){
@@ -365,7 +375,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     drive=approach(drive,target,1-Math.exp(-dt*17));
     const turn=Math.cos(delta(player.face,Math.atan2(ax,-az)));
     const distance=dt*drive*(.24+.76*clamp((turn+.2)/1.2,0,1));
-    advance(m,ax*distance,az*distance)
+    advance(m,ax*distance,az*distance,player.air.y,player.model.clearance)
    }else drive=0;
    const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    crowd.length=0;position(player,dt,true,walking);

@@ -1,7 +1,7 @@
-import * as T from './three.js?v=48cf753a';
-import {batch,sign} from './tackle.js?v=48cf753a';
-import {podiums} from './beach.js?v=48cf753a';
-import {sandExample,sculpture} from './sand-model.js?v=48cf753a';
+import * as T from './three.js?v=c4d8affa';
+import {batch,sign} from './tackle.js?v=c4d8affa';
+import {podiums} from './beach.js?v=c4d8affa';
+import {sandExample,sculpture} from './sand-model.js?v=c4d8affa';
 
 const gold=0xffb846, dark=0x133b50, cyan=0x25878b, cream=0xffe4a0, wood=0xa35a37;
 export function sandBeach(scene){

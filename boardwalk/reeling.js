@@ -11,6 +11,7 @@ export function reelChallenge({host,use,onPull,finish}){
     <div class="br-status" role="status">Pull when the line is in gold</div>
     <div class="br-rail" aria-hidden="true"><div class="br-target"></div><div class="br-line"></div></div>
     <button type="button" class="br-button">Pull <small>E / X</small></button>`;
+ panel.querySelector(".br-button small").textContent="E / "+(window.BWPad?.prompt("interact")||"X");
  host.append(panel);
  const q=cls=>panel.querySelector('.br-'+cls),timer=q('time'),target=q('target'),marker=q('line'),
        status=q('status'),button=q('button'),steps=q('steps').children;

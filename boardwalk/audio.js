@@ -1,4 +1,4 @@
-import {impacts,renderImpact} from './impacts.js?v=48cf753a';
+import {impacts,renderImpact} from './impacts.js?v=c4d8affa';
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
 export function soundscape(signal,settings,ctx){
  let ac=ctx,dead=false;
@@ -46,10 +46,13 @@ export function soundscape(signal,settings,ctx){
    song=play('dunes',music,start,len,3,3)+(bag.length&&Math.random()>.28?-2.9:6+Math.random()*15)
   }
  }
- function step(material){
+ function step(material,speed=0,landed=false){
   const k=material==='sand'?'sand':'wood';if(dead||!clips[k]||ac.state!=='running')return;
   const i=last[k]=(last[k]+1+Math.floor(Math.random()*5))%6;
-  play(k,feet,i+(k==='wood'?.155:.258),.36,.007,.11,.92+.14*Math.random(),material==='street'?.46:.85)
+  const run=landed?0:Math.max(0,Math.min(1,(speed-2.65)/2.66));
+  // Fades finish before the opposite foot plants at full stride.
+  play(k,feet,i+(k==='wood'?.155:.258),.33-.071*run,.007,.09,.96+.085*Math.random()+.038*run,
+    (material==='street'?.46:.85)*(landed?1.08:1))
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){

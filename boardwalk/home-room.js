@@ -1,7 +1,8 @@
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
-import * as T from './three.js?v=48cf753a';
-import {icon} from './catch-art.js?v=48cf753a';
+import * as T from './three.js?v=c4d8affa';
+import {icon} from './catch-art.js?v=c4d8affa';
+import {batch as part} from './tackle.js?v=c4d8affa';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,
@@ -40,6 +41,154 @@ function batch(parent){
  return {face,finish}
 }
 
+// Bespoke figures use moving parts, including both regular and golden
+// T-Rex collectibles. The shape functions are local to each figure.
+const ring=(x,y,w,d,t)=>[x,y+w*Math.cos(t),d*Math.sin(t)];
+function shape(b,sections,top,belly=top,n=12){
+ for(let j=1;j<sections.length;j++)for(let i=0;i<n;i++){
+  const at=(k,u)=>ring(...sections[k],tau*u/n);
+  const hue=Math.cos((i+.5)*tau/n)<-.47?belly:top;
+  b.panel(at(j-1,i),at(j-1,i+1),at(j,i+1),at(j,i),hue);
+ }
+}
+function bead(b,x,y,z,a,c,d,color,n=8){
+ const point=(i,j)=>{
+  const u=tau*i/n,v=Math.PI*j/6;
+  return [x+a*Math.cos(u)*Math.sin(v),y+c*Math.cos(v),z+d*Math.sin(u)*Math.sin(v)]
+ };
+ for(let j=0;j<6;j++)for(let i=0;i<n;i++)b.panel(point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),color)
+}
+function dinosaur(parent,gold){
+ const skin=gold?0xf3b146:0x709345,shade=gold?0xa85e23:0x38593b,belly=gold?0xffeb95:0xd5be80;
+ const amber=gold?0xfef4ab:0xffae26,ink=0x201b26,teeth=0xfff6d0;
+ const body=part(),head=part(),jaw=part(),tail=part(),feet=[];
+ shape(body,[[-.59,.61,.01,.01],[-.41,.62,.185,.17],[-.25,.64,.257,.235],[.017,.689,.28,.238],[.24,.795,.24,.192],[.36,.942,.21,.161],[.45,1.01,.14,.149],[.51,1.04,0,0]],skin,belly);
+ shape(tail,[[-.978,-.21,0,0],[-.85,-.245,.032,.041],[-.578,-.158,.075,.084],[-.35,-.091,.117,.114],[-.135,-.045,.17,.153],[.085,0,.201,.19],[.17,0,.053,.04]],skin,belly);
+ for(let j=0;j<10;j++){
+  const x=-.45+j*.083,y=.836+j*.038+.035*Math.cos(j*.45);
+  body.tube(x,y-.076,0,x-.034,y+.012,0,.041,.006,shade,6)
+ }
+ shape(head,[[-.104,.038,0,0],[-.02,.091,.155,.156],[.11,.134,.205,.202],[.23,.109,.167,.171],[.476,.1,.124,.143],[.562,.103,.126,.121],[.608,.087,.088,.069],[.631,.081,0,0]],skin,belly,16);
+ shape(jaw,[[-.025,.038,0,0],[.067,.005,.066,.127],[.373,-.008,.055,.114],[.513,.01,.053,.089],[.563,.027,0,0]],belly,skin);
+ bead(jaw,.304,.042,0,.22,.021,.101,0xb14946);
+ bead(head,.32,-.018,0,.268,.018,.131,0x702d32);
+ for(const s of [-1,1]){
+  bead(head,.107,.17,s*.194,.067,.063,.031,shade);
+  bead(head,.122,.17,s*.212,.041,.04,.022,amber);
+  bead(head,.133,.17,s*.232,.017,.031,.009,ink);
+  bead(head,.139,.183,s*.24,.008,.008,.005,0xffffff);
+  head.tube(.033,.246,s*.154,.213,.211,s*.175,.039,.025,skin);
+  bead(head,.525,.147,s*.125,.026,.015,.01,ink);
+  for(let j=0;j<8;j++){
+   const x=.181+j*.053,z=s*(.133-.025*(j/7)**3);
+   head.tube(x,-.012,z,x-.009,j%2?-.079:-.1,z,.024,.002,teeth,6);
+   jaw.tube(x-.039,.034,z*.82,x-.049,.098,z*.82,.019,.001,teeth,6)
+  }
+  // Small two-fingered arms, heavy thighs, raised heels, three forward toes.
+  body.tube(.205,.713,s*.163,.172,.57,s*.212,.055,.032,skin);
+  body.tube(.172,.57,s*.212,.286,.554,s*.226,.036,.022,skin);
+  for(const j of [-1,1])body.tube(.279,.556,s*.226,.329,.522,s*.226+j*.019,.014,.003,teeth);
+  const leg=part();
+  bead(leg,.018,-.064,0,.158,.238,.12,skin,10);
+  leg.tube(.085,-.191,0,-.061,-.389,0,.107,.061,skin);
+  leg.tube(-.061,-.388,0,-.003,-.543,0,.064,.046,belly);
+  bead(leg,.043,-.544,0,.119,.051,.076,skin);
+  for(let j=-1;j<=1;j++){
+   leg.tube(.015,-.541,j*.032,.149,-.56,j*.067,.042,.026,skin);
+   leg.tube(.138,-.557,j*.064,.193,-.584,j*.077,.03,.002,ink)
+  }
+  for(let j=0;j<4;j++)bead(leg,-.07+.05*j,-.01-.05*(j%2),s*.113,.026,.038,.011,shade,6);
+  const foot=leg.mesh(parent);foot.position.set(-.17,.618,s*.174);feet.push(foot)
+ }
+ const trunk=body.mesh(parent),neck=head.mesh(trunk),mouth=jaw.mesh(neck),tip=tail.mesh(trunk);
+ neck.position.set(.305,.957,0);mouth.position.set(.012,-.079,0);tip.position.set(-.372,.626,0);
+ parent.scale.setScalar(.425);parent.position.x=.07;
+ return t=>{
+  const roar=Math.pow(Math.max(0,Math.cos(1.42*t)),6),step=Math.sin(3.85*t);
+  trunk.position.y=.014*Math.sin(t*3.2);
+  neck.rotation.z=.045*Math.sin(2.7*t)+.18*roar;
+  neck.rotation.y=.16*Math.sin(t*1.56);
+  mouth.rotation.z=-.135-.046*Math.sin(3.2*t)-.39*roar;
+  tip.rotation.y=.29*Math.sin(2.55*t);tip.rotation.z=.066*Math.cos(2.55*t);
+  feet[0].rotation.z=.19*step;feet[1].rotation.z=-.19*step
+ }
+}
+
+function releaseFigure(p){
+ if(!p.figure)return;
+ p.figure.removeFromParent();
+ p.figure.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
+ p.figure=p.pose=null
+}
+
+// Vault artwork is supplied as cutout images. Use its alpha mask to build
+// a rounded, double-sided relief. A distance field gives the thickest parts
+// to the middle and pinches the silhouette down to a polished rim. Up to
+// three table items per room. Build once on change, only transform per frame.
+function relief(g,img,tint,width){
+ const w=g.canvas.width,n=44,size=n*n;
+ g.clearRect(0,0,w,w);
+ if(img){
+  const s=(w-20)/Math.max(img.width,img.height);
+  g.drawImage(img,(w-img.width*s)/2,(w-img.height*s)/2,img.width*s,img.height*s)
+ }else{
+  g.save();g.translate(w/2,w/2);
+  for(let i=0;i<8;i++){
+   g.rotate(pi/4);g.fillStyle=i%2?'#ffdf87':tint;
+   g.beginPath();g.moveTo(-.102*w,0);g.lineTo(0,i%2?-.43*w:-.36*w);g.lineTo(.102*w,0);g.closePath();g.fill()
+  }
+  g.restore()
+ }
+ const small=canvas(n);
+ small.drawImage(g.canvas,0,0,n,n);
+ const mask=small.getImageData(0,0,n,n).data,depth=new Float32Array(size);
+ let l=n,t=n,r=0,b=0;
+ for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){
+  const i=y*n+x;
+  if(mask[4*i+3]<80)continue;
+  depth[i]=Math.min(depth[i-1]+1,depth[i-n]+1,depth[i-n-1]+1.414,depth[i-n+1]+1.414);
+  l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+ }
+ if(r<l||b<t)return img?relief(g,null,tint,width):new T.BufferGeometry();
+ for(let i=size-n-1;i>=n;i--)if(depth[i])depth[i]=Math.min(depth[i],depth[i+1]+1,depth[i+n]+1,depth[i+n+1]+1.414,depth[i+n-1]+1.414);
+ // Back-paint the transparent margin. Only a hairline bevel samples it.
+ g.save();g.globalCompositeOperation='destination-over';g.fillStyle=tint;g.fillRect(0,0,w,w);g.restore();
+ const pos=[],uv=[],rgb=[],idx=[],pitch=width/Math.max(b-t+1,r-l+1);
+ const ids=new Int16Array((n+1)**2);ids.fill(-1);
+ function corner(x,y){
+  const key=y*(n+1)+x;
+  if(ids[key]!==-1)return ids[key];
+  const i=y*n+x;
+  const A=depth[i-n-1],B=depth[i-n],C=depth[i-1],D=depth[i];
+  const edge=Math.min(A,B,C,D)===0;
+  // Pull stepped edges in by part of one grid unit to smooth their outline.
+  const dx=.16*(!!B+!!D-!!A-!!C),dy=.16*(!!C+!!D-!!A-!!B);
+  const X=(x+dx-(l+r+1)*.5)*pitch,Y=((t+b+1)*.5-y-dy)*pitch;
+  const z=width*(edge?.024:.035+.112*Math.sqrt(Math.min(1,(A+B+C+D)*.029)));
+  const brightness=clamp(.89+(C+D-A-B)*.09+.04*(A+C-B-D),.61,1.15);
+  const q=ids[key]=pos.length/3;
+  for(const side of [1,-1]){
+   pos.push(X,Y,z*side);uv.push((x+dx)/n,1-(y+dy)/n);
+   rgb.push(brightness,brightness,brightness)
+  }
+  return q
+ }
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
+  const i=y*n+x;if(!depth[i])continue;
+  const a=corner(x,y),c=corner(x+1,y),d=corner(x+1,y+1),e=corner(x,y+1);
+  idx.push(a,e,d,d,c,a,a+1,c+1,d+1,d+1,e+1,a+1);
+  if(!depth[i-1])idx.push(a,a+1,e+1,e+1,e,a);
+  if(!depth[i+1])idx.push(d,d+1,c+1,c+1,c,d);
+  if(!depth[i-n])idx.push(c,c+1,a+1,a+1,a,c);
+  if(!depth[i+n])idx.push(e,e+1,d+1,d+1,d,e)
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
+ geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ geo.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));geo.setIndex(idx);
+ return geo
+}
+
 // The staircase occupies its own strip in plan view. The landing and balcony
 // have distinct XZ bounds, so remote visitors don't need a second Y channel.
 export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={}){
@@ -50,7 +199,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  const rise=3.12,H=villa?4.25:loft?rise+3.55:3.6,stepIn=2.85,stepOut=-2.25;
  const stairsL=.65, stairsR=2.35,solids=[],clips=[],slots=[],paintings=[];
  let gone=false,curY=0;
- const fixed=batch(group),walls=batch(group);
+ const fixed=batch(group),walls=batch(group),floating=[];
+ const quiet=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  // Local coordinate frames let one sofa, frame or counter face any wall.
  let px=0,pz=0,th=0,s=0,c=1;
  const pt=(x,y,z)=>[px+c*x+s*z,curY+y,pz-s*x+c*z];
@@ -167,14 +317,21 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   grad.addColorStop(0,'#29161266');grad.addColorStop(1,'#23151000');g.fillStyle=grad;g.fillRect(0,0,384,320);
   picture(g,x,.011,z,w,d,true);shade(x,z,w,d,.22)
  }
- // Framed prints fill empty slots. Vault images replace the print rather than
- // creating extra meshes. Reject off-site URLs including protocol-relative ones.
+ // Frames remain flush prints. The same inventory item on a table gets
+ // its own animated 3D relief, sharing one material across all its faces.
  function exhibit(id,kind,x,y,z,w,h,accent){
-  const k=w<.7?224:w<1?288:384;
-  const g=canvas(k,Math.round(k*h/w)),tex=picture(g,x,y,z,w,h);
   id=({coffee:"1",dining:"4",pedestal:"10"})[id]||id;
-  const slot={id,kind,...anchor(x,0,z,y+h*.55)};
-  slots.push(slot);paintings.push({g,tex,id,accent});
+  const table=kind!=='frame',k=table?288:w<1?384:512;
+  const g=canvas(k,Math.round(k*h/w));
+  const slot={id,kind,...anchor(x,0,z,y+h*.55),center:y,width:w,span:h,angle:th};
+  slots.push(slot);
+  if(!table){paintings.push({g,tex:picture(g,x,y,z,w,h),id,accent});return}
+  const tex=new T.CanvasTexture(g.canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  const material=new T.MeshBasicMaterial({map:tex,vertexColors:true,side:T.DoubleSide});
+  const mesh=new T.Mesh(new T.BufferGeometry(),material);
+  mesh.name='Tabletop '+id;mesh.visible=false;mesh.position.set(...pt(x,y,z));mesh.rotation.y=th;group.add(mesh);
+  const record={g,tex,id,mesh,width:w,base:mesh.position.y,angle:th};
+  paintings.push(record);floating.push(record)
  }
  function seascape(g,W,H,accent,variant){
   if(variant===2||variant===4){
@@ -241,16 +398,23 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  }
  function printArt(record,item,img){
   const {g,tex,accent,id}=record,W=384,H=g.canvas.height*W/g.canvas.width;
+  const tint=({mythic:'#db5851',legendary:'#e8a63d',epic:'#9857c2',rare:'#278bcc',uncommon:'#1ba986'})[String(item?.rarity||'').toLowerCase()]||'#72b1bf';
+  if(record.mesh){
+   const m=record.mesh;
+   let geo;
+   try{geo=item?relief(g,img,tint,record.width):new T.BufferGeometry()}
+   catch{g.canvas.width=g.canvas.width;geo=relief(g,null,tint,record.width)}
+   m.geometry.dispose();m.geometry=geo;m.visible=!!item;tex.needsUpdate=true;return
+  }
   g.save();g.scale(g.canvas.width/W,g.canvas.width/W);
   if(!item)seascape(g,W,H,accent,id==null?3:(+id)%5);
   else{
-   const tint=({mythic:'#db5851',legendary:'#e8a63d',epic:'#9857c2',rare:'#278bcc',uncommon:'#1ba986'})[String(item.rarity||'').toLowerCase()]||'#72b1bf';
    g.fillStyle='#0a233a';g.fillRect(0,0,W,H);
    const glow=g.createRadialGradient(W/2,H*.45,0,W/2,H*.45,W*.57);glow.addColorStop(0,tint);glow.addColorStop(1,'#122038');g.fillStyle=glow;g.fillRect(0,0,W,H);
    g.strokeStyle=tint;g.lineWidth=6;g.strokeRect(7,7,W-14,H-14);
    if(img&&img.width&&img.height){
-    const sc=Math.min((W-42)/img.width,(H-78)/img.height);
-    g.drawImage(img,(W-img.width*sc)*.5,(H-42-img.height*sc)*.5,img.width*sc,img.height*sc)
+    const sc=Math.min((W-42)/img.width,(H-88)/img.height);
+    g.drawImage(img,(W-img.width*sc)*.5,(H-58-img.height*sc)*.5,img.width*sc,img.height*sc)
    }else{
     g.save();g.translate(W/2,H*.4);
     const r=Math.min(H*.29,85);
@@ -265,6 +429,22 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   }
   g.restore();tex.needsUpdate=true
  }
+ function tick(t,eye){
+  for(const a of floating)if(a.figure||a.mesh.visible){
+   // Turn the relief gently through a viewing arc so the item never
+   // disappears edge-on and artwork with lettering stays readable.
+   const v=quiet?.matches?0:t;
+   if(a.figure){
+    a.figure.position.y=a.base-a.width*.42+.039*Math.sin(2.35*v);
+    a.figure.rotation.y=a.angle+v*.65;
+    a.pose(v);continue
+   }
+   const point=a.mesh.position;
+   const facing=eye?Math.atan2(eye.x-ox-point.x,eye.z-oz-point.z):a.angle;
+   point.y=a.base+.038*Math.sin(2.35*v);
+   a.mesh.rotation.y=facing+.68*Math.sin(v*1.13)
+  }
+ }
  function setDisplays(items=[]){
   if(gone)return;
   for(const p of paintings){
@@ -273,6 +453,15 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    if(p.signature===signature&&p.url===it?.src&&typeof it?.src!=='object')continue;
    p.signature=signature;p.url=it?.src;
    if(p.pending){p.pending.onload=p.pending.onerror=null;p.pending=null}
+   releaseFigure(p);
+   if(p.mesh&&/^(?:golden )?t[- ]?rex$/i.test(it?.title||it?.name)){
+    printArt(p,null);
+    const figure=p.figure=new T.Group(),skeleton=new T.Group();
+    figure.name='Sculpture '+p.id;figure.add(skeleton);group.add(figure);
+    figure.position.copy(p.mesh.position);figure.scale.setScalar(p.width*1.16);
+    p.pose=dinosaur(skeleton,/gold/i.test(it.title||it.name));
+    tick(0);continue
+   }
    printArt(p,it);
    if(!it?.src)continue;
    if(it.src instanceof HTMLCanvasElement||it.src instanceof HTMLImageElement){
@@ -302,8 +491,9 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  function tabletop(id,y,r=.28){
   cyl(0,y+.037,0,r,.074,ink);cyl(0,y+.084,0,r*.92,.026,brass);
   cyl(0,y+.103,0,r*.89,.015,gilt);cyl(0,y+.12,0,r*.85,.022,ocean);
-  const w=r*1.45;box(0,y+.14+w/2,0,w+.055,w+.055,.045,brass);
-  exhibit(id,id,0,y+.14+w/2,.026,w,w,true)
+  cyl(0,y+.133,0,r*.72,.007,ink);
+  const w=r*2.15;
+  exhibit(id,id,0,y+.221+w/2,0,w,w,true)
  }
  function plant(x,z,k=1,y=0){
   at(x,y,z,0,()=>{
@@ -463,7 +653,14 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   box(x,1.26,z,1.473,2.512,.282,ivory);box(x,1.211,z+.035,1.31,2.414,.293,ink);
   for(const i of [-1,1])for(const j of [.626,1.762])box(x+.294*i,j,z+.186,.516,.943,.052,ocean);
   rod(x+.479,1.137,z+.195,x+.479,1.137,z+.321,.07,brass);box(x+.36,1.137,z+.321,.298,.054,.063,gilt);
-  box(x,.024,z+.189,1.515,.047,.381,oak);shade(x,z+.335,1.682,.487,.292)
+  box(x,.024,z+.189,1.515,.047,.381,oak);shade(x,z+.335,1.682,.487,.292);
+  // An eye-level brass sign faces the inside of every home.
+  const g=canvas(512,182);
+  g.fillStyle='#072a3a';g.fillRect(0,0,512,182);
+  g.strokeStyle='#ffce73';g.lineWidth=8;g.strokeRect(6,6,500,170);
+  g.textAlign='center';g.fillStyle='#fff6df';g.font='900 91px Arial';g.fillText('EXIT',256,94);
+  g.fillStyle='#ffce73';g.font='700 42px Arial';g.fillText('BOARDWALK',256,151);
+  picture(g,x,1.839,z+.224,1.18,.42)
  }
  function rail(l,r,z){
   const len=r-l,mid=(l+r)/2;
@@ -555,7 +752,10 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    block(-4.345,0,2.593,.16,.674,H-.674,false);
    box(2.253,H/2+1.467,0,2.451,H-2.934,.16,wallColor);
    block(2.253,0,2.451,.16,H-2.934,2.934,false);
-   for(const i of [-1,1])curtains(2.253+i*1.396,.147,2.996)
+   for(const i of [-1,1])curtains(2.253+i*1.396,.147,2.996);
+   // Keep the centre lane open onto the porch. The exit itself sits in
+   // the adjacent wall, clear of the dog bed and the staircase.
+   door(4.497,0)
   });
   deck(-5.35,.05,6.85);
   for(const j of [-5.29,-.018]){
@@ -563,11 +763,11 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   }
   box(-2.65,3.119,5.96,5.56,.114,2.012,wood);block(-2.65,5.96,5.56,2.012,.114,3.062,false);
   plant(-4.621,5.88,.934);
-  spawn={...anchor(-2.25,0,2.15),yaw:0};exit=anchor(-2.25,0,6.707,1.24);
+  spawn={...anchor(-2.25,0,2.15),yaw:0};exit=anchor(-4.497,0,Z-.245,2.37);
   vault=safe(-2.25,-Z+.09);kitchen(-4.741,-Z+.09,2.682);
   sofa(-X+.68,1.52,pi/2,'0');coffee(-4.174,1.52);
   dining(-.443,-1.737);bed=dogBed(-.336,4.184);
-  plant(-5.606,-2.957,1.165);plant(-5.6,4.031);
+  plant(-5.606,-2.957,1.165);plant(-5.775,4.031);
   pendant(-4.174,1.52,2.59);pendant(-2.25,3.471,4.28);
   at(-X+.082,0,-1.34,pi/2,()=>{
    frame('2',-.536,1.912,0,.737,.99,true);frame('3',.536,1.912,0,.737,.99)
@@ -723,9 +923,10 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  function dispose(){
   if(gone)return;
   gone=true;group.removeFromParent();
+  for(const p of floating)releaseFigure(p);
   for(const p of paintings)if(p.pending)p.pending.onload=p.pending.onerror=null;
   for(const m of group.children){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
-  group.clear();paintings.length=floors.length=0
+  group.clear();paintings.length=floors.length=floating.length=0
  }
- return {group,spawn,exit,vault,slots,bed,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,dispose}
+ return {group,spawn,exit,vault,slots,bed,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
 }

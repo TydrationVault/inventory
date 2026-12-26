@@ -1,4 +1,5 @@
-import {clamp} from './land.js?v=48cf753a';
+import {BWPad} from './pad.js?v=c4d8affa';
+import {clamp} from './land.js?v=c4d8affa';
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
@@ -54,6 +55,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  let jump=false,padHeld=true,jumpID=null;
+ let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
+ function releasePad(){
+  padIndex=null;padHeld=menu=jogHeld=true;padJog=fullForward=zoomReady=false
+ }
  const button=document.createElement('button');
  button.type='button';button.setAttribute('aria-label','Jump');button.dataset.bwJump='true';
  button.style.cssText='position:absolute;right:clamp(20px,8vw,72px);bottom:calc(53px + env(safe-area-inset-bottom));width:78px;height:78px;min-width:0;min-height:0;box-sizing:border-box;padding:0;margin:0;border-radius:50%;border:1.5px solid #fff6cbec;box-shadow:inset 0 0 0 5px #ffffff1a,0 3px 10px #06193536;background:#071e39a8;color:white;font:700 13px/16px Arial,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;flex-direction:column;align-items:center;justify-content:center;gap:2px';
@@ -73,7 +78,42 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   unpress()
  });
  on(button,'click',e=>{if(!paused&&e.detail===0)jump=true});
- const reset=()=>{cancelRun();jump=false;padHeld=true;unpress();pressed.clear();drag=null;rx=ry=0};
+ // Mouse look starts only after a drag, so clicking a pet, door or display
+ // never captures the cursor. Touch look keeps its own absolute coordinates.
+ let pending=null;
+ const locked=()=>document.pointerLockElement===canvas;
+ function endLook(){
+  const d=drag;drag=null;
+  if(!d?.looking)return;
+  canvas.style.cursor=d.cursor;
+  if(locked())document.exitPointerLock()
+ }
+ function startLook(d){
+  d.looking=true;d.cursor=canvas.style.cursor;canvas.style.cursor='none';
+  if(pending||document.pointerLockElement||!canvas.requestPointerLock)return;
+  pending=d;
+  // Some browsers return a promise and some report only a document event.
+  // Keep this pair until the attempt settles, even if the game closes first.
+  function finish(){
+   if(pending!==d)return;
+   pending=null;
+   document.removeEventListener('pointerlockchange',finish);
+   document.removeEventListener('pointerlockerror',finish);
+   if(!locked())return; // Normal captured drag remains available if denied.
+   if(d!==drag||paused||signal.aborted)document.exitPointerLock();
+   else d.locked=true
+  }
+  document.addEventListener('pointerlockchange',finish);
+  document.addEventListener('pointerlockerror',finish);
+  try{canvas.requestPointerLock()?.then(finish,finish)}catch{finish()}
+ }
+ on(document,'pointerlockchange',()=>{
+  // Esc can release the OS cursor without a keydown reaching the page.
+  if(drag?.locked&&!locked())endLook()
+ });
+ on(window,'mouseup',e=>{if(e.button===0&&drag&&!drag.touch)endLook()});
+ on(window,'gamepaddisconnected',e=>{if(e.gamepad?.index===padIndex)releasePad()});
+ const reset=()=>{cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
  const amount=v=>Math.pow(2,(v-50)/32);
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
@@ -89,7 +129,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   onZoom(clamp(delta*units,-180,180)*.00145)
  },{signal,passive:false,capture:true});
  on(window,'blur',reset);on(window,'pagehide',reset);on(document,'visibilitychange',reset);
- on(document,'focusin',e=>{if(e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]'))cancelRun()});
+ on(document,'focusin',e=>{if(e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]')){cancelRun();endLook()}});
  signal.addEventListener('abort',()=>{paused=true;reset();stick.remove();button.remove()},{once:true});
  on(window,'keydown',e=>{
   if(paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
@@ -99,7 +139,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    pressed.add('Space');return
   }
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'){pressed.add(e.code);return}
-  if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();onMenu();return}
+  if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();endLook();onMenu();return}
   if(!running&&['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
   if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){pressed.add(e.code);e.preventDefault()}
  });
@@ -113,6 +153,17 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    if(running&&(dy>.25||Math.hypot(x,y)<=14))cancelRun();else holdForward()
   }else if(drag?.id===e.pointerId){
    const f=drag.touch?.005*amount(s.touch):.004*amount(s.mouse);
+   if(!drag.touch){
+    // Ignore the synthetic recenter events some browsers generate at lock.
+    if(!(e.buttons&1))return;
+    if(locked()){
+     rx+=e.movementX*f;ry+=e.movementY*f;return
+    }
+    if(!drag.looking){
+     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=5)return;
+     startLook(drag)
+    }
+   }
    rx+=(e.clientX-drag.x)*f;ry+=(e.clientY-drag.y)*f;drag.x=e.clientX;drag.y=e.clientY;
   }
  }
@@ -143,20 +194,35 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    if(running)releaseStick();
    else cancelRun()
   }
-  if(right)drag=null
+  // Acquiring pointer lock implicitly releases pointer capture.
+  if(right&&!(k==='lostpointercapture'&&!drag.touch&&(pending===drag||locked())))endLook()
  });
  function radial(x,y,d){
   const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
   const a=Math.min(1,(n-d)/(1-d))/n;return [x*a,y*a]
  }
  function poll(dt){
-  let pad;
-  try{pad=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected)}catch{}
-  const b=!!pad?.buttons[9]?.pressed;
-  if(b&&!menu&&!paused){cancelRun();onMenu()}menu=b;
-  const south=!!pad?.buttons[0]?.pressed;
-  if(!paused&&south&&!padHeld)jump=true;
-  padHeld=south;
+  const pad=BWPad.current(),index=pad?(pad.index??0):null;
+  if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
+  padIndex=index;padRevision=BWPad.revision;
+  if(pad){
+   const b=BWPad.pressed('menu',pad),south=BWPad.pressed('jump',pad),j=BWPad.pressed('jog',pad);
+   const closer=BWPad.pressed('zoomin',pad),farther=BWPad.pressed('zoomout',pad);
+   if(!paused&&!document.hidden){
+    if(b&&!menu){cancelRun();endLook();onMenu()}
+    else if(!b){
+     if(south&&!padHeld)jump=true;
+     if(j&&!jogHeld)padJog=!padJog;
+     // Releasing the triggers arms zoom again after a pause or remap.
+     if(!closer&&!farther)zoomReady=true;
+     else if(zoomReady&&closer!==farther&&!drag&&!thumb&&jumpID===null&&
+             !document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')){
+      onZoom((closer?-1:1)*dt*1.3)
+     }
+    }
+   }
+   menu=b;padHeld=south;jogHeld=j
+  }
   if(paused||document.hidden){if(thumb||running)cancelRun();jump=false;return [0,0,0,0,0,0]}
   if(forwardAt!==null)holdForward();
   let [x,y]=radial(dx,dy,.08);
@@ -164,8 +230,12 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
   rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));ry+=dt*(key('ArrowDown')-key('ArrowUp'));
   if(pad){
-   const a=pad.axes,d=s.deadzone/100;
+   const a=pad.axes||[],d=s.deadzone/100;
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
+   // Click L3 while moving to jog until recentering or clicking again.
+   // A full forward push also jogs. A small release margin avoids flicker.
+   if(!j&&!k&&!jogHeld)padJog=false;
+   fullForward=k<0&&a[1]<=(fullForward?-.83:-.92);
    mx+=j;my+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
   const look=clamp(rx,-1,1);
@@ -176,7 +246,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    lookTurn=(lookTurn+look)%(2*Math.PI);
    x=-Math.sin(lookTurn)||0;y=-Math.cos(lookTurn)
   }else{x+=mx;y+=my}
-  const jog=running||pressed.has('ShiftLeft')||pressed.has('ShiftRight');
+  const jog=running||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight');
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }

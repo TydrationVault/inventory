@@ -1,9 +1,9 @@
-import {directions} from './directions.js?v=48cf753a';
-import * as T from './three.js?v=48cf753a';
-import {housesView} from './houses-view.js?v=48cf753a';
-import {homeRoom} from './home-room.js?v=48cf753a';
-import {companions,lesson,collars,breeds} from './companions.js?v=48cf753a';
-import {kiosks} from './layout.js?v=48cf753a';
+import {directions} from './directions.js?v=c4d8affa';
+import * as T from './three.js?v=c4d8affa';
+import {housesView,signOffsets,walkIn} from './houses-view.js?v=c4d8affa';
+import {homeRoom} from './home-room.js?v=c4d8affa';
+import {companions,lesson,collars,breeds} from './companions.js?v=c4d8affa';
+import {kiosks} from './layout.js?v=c4d8affa';
 
 const keys=['','starter','cottage','beach_house'];
 const sx=[0,43,-43,0],sy=[0,0,0,7],sz=-36;
@@ -17,8 +17,10 @@ export function neighborhood(env){
  const {scene,cam,m,me,street,changeRoom,refresh,root,signal}=env;
  const direct=directions(street);
  const block=housesView(scene,{signal,refresh}),coach=lesson(env);
+ let entry=null;
  let room=null,returnTo=null,offset=null,stopped=false,blocked=false;
- const town={near,open,close,tick,dispose,route,collars,breeds,points,
+ const town={facadesReady:block.ready,near,open,close,tick,dispose,route,collars,breeds,points,
+  get entering(){return !!entry},get entrySpeed(){return entry?.speed||0},skipEntry,
   get room(){return room},
   present(id){return !room?.preview||id===me},
   local:p=>shift(p,-1),world:p=>shift(p,1)
@@ -28,7 +30,16 @@ export function neighborhood(env){
   if(!offset||room?.preview)return p;
   return {...p,x:p.x+k*offset.x,z:p.z+k*sz,y:(p.y||0)+k*offset.y}
  }
+ function skipEntry(){
+  if(!entry)return;
+  entry.dispose();entry=null;
+  room.group.visible=true;block.groups[room.tier].visible=false;
+  env.player.pivot.position.set(m.x,m.y,m.z);
+  env.player.pivot.rotation.y=Math.PI-m.yaw;
+  refresh()
+ }
  function open(key,preview=false,guest=0){
+  skipEntry();
   const tier=keys.indexOf(key);
   if(tier<1||stopped)return false;
   const next=homeRoom(scene,{tier,x:sx[tier],y:sy[tier],z:sz});
@@ -39,27 +50,35 @@ export function neighborhood(env){
   if(!spawn.length||!changeRoom(next,spawn[guest%spawn.length])){next.dispose();return false}
   if(room){block.groups[room.tier].visible=true;room.dispose()}
   room=next;offset={x:sx[tier],y:sy[tier]};returnTo=before;
-  block.groups[tier].visible=false;dogs.reset();refresh();return true
+  block.groups[tier].visible=false;dogs.reset();
+  if(env.player?.model&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   entry=walkIn(env,block,tier,dogs);
+   room.group.visible=false;block.groups[tier].visible=true
+  }
+  refresh();return true
  }
  function close(at){
+  skipEntry();
   if(!room)return;
   const a=at&&street.valid(at.x,at.z)?{x:at.x,z:at.z,yaw:at.r??at.yaw??returnTo.yaw}:returnTo;
   block.groups[room.tier].visible=true;room.dispose();room=null;offset=null;returnTo=null;
   changeRoom(null,a);dogs.reset();refresh()
  }
  function near(){
+  if(entry)return null;
   if(room){
    const closeTo=(a,d)=>distance(a,m)<=d&&Math.abs(m.y-a.y)<1.15;
-   if(closeTo(room.exit,1.42))return station('door',room.preview?'End preview':'Leave home');
+   const porch=room.tier===2&&m.z>=sz+5&&m.x>=sx[2]-5.35&&m.x<=sx[2]+.05&&m.y<1.15;
+   if(porch||closeTo(room.exit,1.72))return station('door',room.preview?'End preview':'Leave home');
    if(room.preview)return null;
-   if(closeTo(room.vault,1.9))return station('vault',town.owner?'My Vault':'View collection');
+   if(closeTo(room.vault,2.26))return station('vault',town.owner?'My Vault':'View collection');
    const s=room.slots.filter(p=>closeTo(p,p.kind==='frame'?1.95:1.64)).sort((a,b)=>distance(a,m)-distance(b,m))[0];
    if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
    return null
   }
   if(!town.offPets&&Math.hypot(m.x+2.25,m.z-23)<3.45)return station('trainer','Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
-   for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6)return station('house',i===1?'Free studio':i===2?'Cottage':'Beach House',{key:keys[i]})
+   for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6||Math.abs(m.x-sx[i]-signOffsets[i])<1.7)return station('house',i===1?'Free studio':i===2?'Cottage':'Beach House',{key:keys[i]})
   }
   return null
  }
@@ -75,7 +94,19 @@ export function neighborhood(env){
   return {x:vec.x,y:vec.y,angle:Math.atan2(v.x,-v.z),front:v.z<0,meters:Math.round(Math.hypot(tx-m.x,tz-m.z)),hint}
  }
  function tick(t,dt,b){
-  blocked=b;coach.tick(t,dt,b);dogs.tick(t,dt);
+  blocked=b;
+  if(entry){
+   if(!b&&entry.frame(dt)){
+    for(const a of [env.player,...env.others.values()]){
+     if(a!==env.player)a.pivot.visible=false;
+     if(a.tag)a.tag.style.display='none';
+     if(a.speech?.bubble)a.speech.bubble.style.visibility='hidden'
+    }
+    return
+   }
+   skipEntry()
+  }
+  room?.tick(t,cam.position);coach.tick(t,dt,b);dogs.tick(t,dt);
   if(!town.training||!dogs.mine?.visible||room)return;
   // An unobstructed view at the dog's eye height, above the lesson controls.
   const p=dogs.mine.position,a=Math.atan2(m.x-p.x,m.z-p.z);
@@ -86,10 +117,46 @@ export function neighborhood(env){
    cam.position.copy(q);cam.lookAt(focus);cam.updateMatrixWorld();break
   }
  }
+ // Intersect the touch ray with the door, vault face and displays. This
+ // works at any zoom and lets players tap the safe before reaching it.
+ function roomHit(e,rect){
+  const cursor=new T.Vector3(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height,.5);
+  const o=cam.position,ray=cursor.unproject(cam).sub(o).normalize();
+  let d=Infinity,result=null;
+  function test(p,y,w,h,action,angle=0,round=false){
+   if(Math.abs(m.y-p.y)>1.8)return;
+   const sa=Math.sin(angle),ca=Math.cos(angle);
+   const dx=p.x-o.x,dz=p.z-o.z;
+   const depth=round?(dx*ray.x+dz*ray.z)/(ray.x**2+ray.z**2):(sa*dx+ca*dz)/(sa*ray.x+ca*ray.z);
+   if(!(depth>.02&&depth<d))return;
+   const u=ray.x*depth-dx,v=ray.z*depth-dz;
+   // Keep small displays comfortably tappable at a distance.
+   const pad=Math.min(.14,depth*24/rect.height);
+   if(Math.hypot(u,v)>w*.5+pad||Math.abs(o.y+depth*ray.y-p.y-y)>h*.5+pad)return;
+   const hit=o.clone().addScaledVector(ray,depth);
+   if(room.fraction(o,hit,0)<1-.18/depth)return;
+   d=depth;result=action
+  }
+  test(room.exit,1.26,1.56,2.58,station('door',room.preview?'End preview':'Leave home'));
+  if(!room.preview){
+   test(room.vault,1.21,1.88,2.46,station('vault',town.owner?'My Vault':'View collection'));
+   for(const p of room.slots){
+    test(p,p.center,p.width,p.span,station('display',town.owner?'Set display':'View display',{slot:+p.id}),p.angle,p.kind!=='frame')
+   }
+  }
+  return result
+ }
  let tap;
+ document.addEventListener('pointerlockchange',()=>{tap=null},{signal});
+ root.addEventListener('pointercancel',()=>{tap=null},{signal,capture:true});
+ root.addEventListener('pointermove',e=>{
+  if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>(e.pointerType==='mouse'?5:10))tap=null
+ },{signal,capture:true});
  root.addEventListener('pointerdown',e=>{tap=null;if(e.target.tagName!=="CANVAS"||e.button!==0||e.isPrimary===false)return;tap={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.timeStamp}},{signal,capture:true});
  root.addEventListener('pointerup',e=>{
-  if(blocked||!tap||tap.id!==e.pointerId||e.timeStamp-tap.t>525||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)return;
+  if(entry){skipEntry();tap=null;return}
+  if(blocked||!tap||tap.id!==e.pointerId||e.timeStamp-tap.t>525||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>(e.pointerType==='mouse'?5:10))return;
+  tap=null;
   const rect=root.getBoundingClientRect();
   const hit=(p,r,h)=>{
    const q=new T.Vector3(p.x,p.y+h,p.z).project(cam);
@@ -97,12 +164,16 @@ export function neighborhood(env){
   };
   let stationHit;const a=near(),dog=dogs.mine;
   if(!room?.preview&&dog?.visible&&hit(dog.position,54,.42))stationHit=station('companion','My dog');
-  else if(a?.key&&hit({x:sx[keys.indexOf(a.key)],z:-27.35,y:0},105,2.18))stationHit=a;
+  else if(room)stationHit=roomHit(e,rect);
+  else if(a?.key){
+   const tier=keys.indexOf(a.key);
+   if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
+  }
   else if(a?.id==='trainer'&&hit({x:-2.25,y:2,z:23},115,1))stationHit=a;
   if(stationHit)town.onTap?.(stationHit)
  },{signal,capture:true});
  function dispose(){
-  stopped=true;room?.dispose();block.dispose();coach.dispose();dogs.dispose()
+  skipEntry();stopped=true;room?.dispose();block.dispose();coach.dispose();dogs.dispose()
  }
  return town
 }
