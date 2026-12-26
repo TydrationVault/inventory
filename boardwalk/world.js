@@ -1,36 +1,36 @@
-import {arenaFacade} from './arena516.js?v=2d9651e653';
-import {mountWheel516} from './wheel516.js?v=2d9651e653';
-import {vaultStage} from './vault-stage.js?v=2d9651e653';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=2d9651e653';
+import {arenaFacade} from './arena516.js?v=7f56554600';
+import {mountWheel516} from './wheel516.js?v=7f56554600';
+import {vaultStage} from './vault-stage.js?v=7f56554600';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=7f56554600';
 import {enterCourt} from './court.js?v=18a1fb25';
-export {previewDog} from './pet-preview.js?v=2d9651e653';
+export {previewDog} from './pet-preview.js?v=7f56554600';
 export {dogPortrait} from './player-asset.js?v=5e737daa';
 export {reelChallenge} from './reeling.js?v=430d7eecf9';
-import {sandBeach} from './sand-beach.js?v=2d9651e653';
-import {tourPanel} from './tour.js?v=2d9651e653';
-export {shoreAction} from './beach.js?v=18f5be870a';
+import {sandBeach} from './sand-beach.js?v=7f56554600';
+import {tourPanel} from './tour.js?v=7f56554600';
+export {shoreAction} from './beach.js?v=7f56554600';
 export const loadSand=()=>import('./contest.js?v=430d7eecf9');
 export {activity} from './activity.js?v=430d7eecf9';
-import {kiosks,nearestGame} from './layout.js?v=18f5be870a';
-export {loadGame} from './fair.js?v=2d9651e653';
-import {fairground} from './fair.js?v=2d9651e653';
+import {kiosks,nearestGame} from './layout.js?v=7f56554600';
+export {loadGame} from './fair.js?v=7f56554600';
+import {fairground} from './fair.js?v=7f56554600';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=2d9651e653';
+import {pier,rod,spots,shop} from './tackle.js?v=7f56554600';
 import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=95408f1d';
 import {icon} from './catch-art.js?v=d4719300';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=2d9651e653';
-import boxes516 from './solids.js?v=18f5be870a';
-import * as street from './land.js?v=18f5be870a';
-import {valid,slots,clamp,surface} from './land.js?v=18f5be870a';
-import {neighborhood,tourHeight} from './neighborhood.js?v=2d9651e653';
-import {clearWardrobe} from './wardrobe.js?v=2d9651e653';
-import {person,dispose} from './person.js?v=2d9651e653';
-import {coast} from './scene.js?v=2d9651e653';
-import {controls} from './controls.js?v=430d7eecf9';
-import {soundscape} from './audio.js?v=430d7eecf9';
+import {life} from './life.js?v=7f56554600';
+import boxes516 from './solids.js?v=7f56554600';
+import * as street from './land.js?v=7f56554600';
+import {valid,slots,clamp,surface} from './land.js?v=7f56554600';
+import {neighborhood,tourHeight} from './neighborhood.js?v=7f56554600';
+import {clearWardrobe} from './wardrobe.js?v=7f56554600';
+import {person,dispose} from './person.js?v=7f56554600';
+import {coast} from './scene.js?v=7f56554600';
+import {controls} from './controls.js?v=7f56554600';
+import {soundscape} from './audio.js?v=7f56554600';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
@@ -140,7 +140,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const packet=snapshot();
    // The server echoes a signed height. Only pose hints travel on this
    // channel. Ground height, inventory, progress and rewards are independent.
-   const code=surf?.sea?.wet&&!surf.sea.diving?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,rescue:-3.75}[surf?.pose];
+   const code=surf?.sea?.wet&&!surf.sea.diving?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,rescue:-3.75}[surf?.pose];
    if(code){packet.y=code;packet.crouching=false}
    onMove(packet)
   }};
@@ -159,15 +159,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
  function relocate(at){
   if(!room)at=street.recoverShore150(at);
-  // A saved game from an earlier layout can be under a newly moved
-  // stall. Resolve the nearest clear plaza-facing point before broadcasting.
-  if(!room&&at?.z>=44&&Math.hypot(at.x,at.z-60)<15.31&&!street.valid(at.x,at.z)){
-   for(let r=.22;r<=7;r+=.22){
-    const k=r/Math.max(1,Math.hypot(at.x,at.z-60));
-    const x=at.x*(1-k),z=at.z+(60-at.z)*k;
-    if(street.valid(x,z)){at={...at,x,z};break}
-   }
-  }
   if(dead||!support(at?.x,at?.z))return false;
   surf?.sea?.clear();input?.cancelRun?.();
   Object.assign(m,{x:at.x,z:at.z,y:support(at.x,at.z)[0],moving:false});
@@ -286,7 +277,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.touring=open&&p.y===tourHeight;
    rec.medic515=open&&p.y===-1.5;
    rec.deep517=open&&p.y< -4.09&&seaFloor(p.x,p.z)?Math.min(8.35,(-p.y-4.1)*10):0;
-   rec.sea=open?(p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':seaFloor(p.x,p.z)?(p.y===-3.25?'ski':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
+   rec.sea=open?(p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':seaFloor(p.x,p.z)?(p.y===-2.75?'sail':p.y===-3.25?'ski':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
   }
   if(validJump(p.jump)){
    // First sample is only a baseline. Repeated packets cannot restart a jump.
@@ -351,7 +342,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function stop(){drive=0;if(m.moving){m.moving=false;broadcast()}}
  function pauseInput(b=true){paused=!!b;input.pause(paused);if(paused)stop()}
- let restore517=null,wheel516,beforeDepth517=0,job=null,spin=null,spinQueue=[];
+ let restore517=null,wheel516,job=null,spin=null,spinQueue=[];
  function job517(action,ms,title){
   if(dead||job)return Promise.resolve(false);
   const box=document.createElement('div'),bar=document.createElement('progress'),label=document.createElement('div');
@@ -490,12 +481,32 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   a.low=approach(a.low||0,+!!low,1-Math.exp(-dt*13));
   if(a.low<.001)a.low=0;
   if(a.model?.group)a.model.group.userData.under516=pose==='atv'?clamp((7.5-Math.abs(p.x))*.4,0,1):0;
-  if(a.model?.group)a.model.group.userData.dive517=self?clamp((surf.sea.depth-beforeDepth517)*6,-.48,.48):0;
-  if(self)beforeDepth517=surf.sea.depth;
-  a.model?.surf?.(wet&&a.air.flying?'idle':pose,time);
+  // Pitch the rig about its centre, not the collision capsule. Measure depth
+  // per second so the dive looks the same on a phone and at 144 Hz.
+  if(a.model?.group){
+   const data=a.model.group.userData;
+   if(pose!=='swim'||a.air.flying){
+    a.swimSample=null;data.dive517=0;
+   }else{
+    const d=self?surf.sea.depth:a.deep517||0;
+    const last=a.swimSample??(self?0:d);
+    const smoothed=self?d:approach(last,d,1-Math.exp(-12*dt));
+    a.swimSample=smoothed;
+    const vertical=dt>0?clamp((smoothed-last)/dt,-3.5,3.5):0;
+    const move=Math.atan2(vertical,Math.max(1.2,a.speed));
+    // Face up a little when treading at the surface. Keep the head
+    // clear of the seabed as a dive flattens out.
+    const tread=d<.35?-.17*(1-clamp(d/.35,0,1))*(1-clamp(a.speed/2,0,1)):0;
+    const bottom=clamp((p.z-33.09)*.39,0,9)-d;
+    const limit=clamp((bottom-.40)*1.4,.19,1.22);
+    const target=clamp(move+tread,-1.22,limit);
+    data.dive517=approach(data.dive517||0,target,1-Math.exp(-dt*11))
+   }
+  }
+  a.model?.surf?.(wet&&a.air.flying?'idle':pose==='sail'?'ski':pose,time);
   // A tiny interpolation correction should not reset the dance rig.
   wheelActor(a,dt);
-  const contact=a.model?.update(dt,a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,pose==='swim'&&self&&Math.abs(a.model?.group?.userData?.dive517||0)>.03?2:a.speed,a.air,a.low);
+  const contact=a.model?.update(dt,a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,a.air,a.low);
   if(a.model){
    if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
    if(a.line){
@@ -526,7 +537,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
-   B.copy(p);B.y+=a.sea==='ski'||a.sea==='rescue'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
+   B.copy(p);B.y+=a.sea==='ski'||a.sea==='rescue'||a.sea==='sail'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
    const d=cam.position.distanceTo(B),blocked=d>=36||(!a.view||room)&&fraction(cam.position,B,0)<.995;
    B.project(cam);
    if(blocked||!a.model||B.z>1||B.z< -1||Math.abs(B.x)>1||Math.abs(B.y)>1){tag.style.display='none';continue}
@@ -647,7 +658,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(surf.sea.diving)surf.sea.fly(dt);
    else if(!paused&&(ax||az||boost)){
     const perk=town?.bar.active();
-    const target=surf.stage==='saved'?2.18:surf.patrol.riding?surf.patrol.speed:surf.wet?(surf.pose==='paddle'?3.75:2.85*(perk==='mango'?1.35:1)):m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
+    const target=surf.stage==='saved'?2.18:surf.patrol.riding?surf.patrol.speed:surf.voyage?.riding?6.25:surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?3.75:2.85*(perk==='mango'?1.35:1)):m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
     // Blend Shift changes and let the feet turn before a full reversal.
     const stick=Math.hypot(ax,az);
     drive=stick?approach(drive,target,1-Math.exp(-dt*17)):0;
@@ -689,14 +700,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     }
     layoutSpeech(crowd,width,height,[])
    }else{
-   D.copy(p);D.y+=surf.sea.wading?1.1:surf.sea.depth>.3?.16:surf.patrol.riding?1.32:surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
+   D.copy(p);D.y+=surf.sea.wading?1.1:surf.sea.depth>.3?.16:surf.voyage.riding?2.1:surf.patrol.riding?1.32:surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
    if(!radius)radius=baseRadius();
-   if(!paused)radius=approach(radius,desired||baseRadius()+(surf.patrol.riding?1.55:0),1-Math.exp(-dt*14));
+   if(!paused)radius=approach(radius,desired||baseRadius()+(surf.voyage.riding?4.32:surf.patrol.riding?1.55:0),1-Math.exp(-dt*14));
    // At full pinch zoom leave room for the phone cutout, prompts and tall hats.
    if(touchPrompt?.matches&&!room&&!surf.wet)D.y+=.14*clamp((2.25-radius)/.6,0,1);
    // Keep the desired distance while a wall shortens the actual boom.
-   const tilt=Math.max(pitch,-Math.asin((surf.wet?.42:1)/radius));
+   const tilt=surf.sea.depth>.42?pitch:Math.max(pitch,-Math.asin((surf.wet?.42:1)/radius));
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
+   if(surf.voyage.riding){B.x-=c*1.45;B.z-=s*1.45}
    // Prefer the shoulder away from the Bait & Tackle sign. A nearby
    // tent or lamp can occupy that lane at the outside marks. Compare
    // camera clearance before shifting the focus, never move the player.

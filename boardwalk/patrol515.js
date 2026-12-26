@@ -1,10 +1,11 @@
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=2d9651e653';
-import {person,dispose} from './person.js?v=2d9651e653';
-import * as street from './land.js?v=18f5be870a';
-import {directions,bearing148} from './directions.js?v=2d9651e653';
+import {batch,sign} from './tackle.js?v=7f56554600';
+import {person,dispose} from './person.js?v=7f56554600';
+import {rentals} from './beach.js?v=7f56554600';
+import * as street from './land.js?v=7f56554600';
+import {directions,bearing148} from './directions.js?v=7f56554600';
 const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
@@ -32,7 +33,7 @@ const routePoints=path=>path.map(([x,z])=>({x,z})),road=routePoints(atvPath),cha
 const obstacle516=[
  // Original tower, chairs, shade poles, dinghy, sculpture at the water,
  // surf rack, Kai. Include tire clearance and the rear equipment box.
- [-28,-24,11.65,13.41],[-37.19,-32.8,17.55,27.44],[10.45,12.18,20.35,21.01],[-22.26,-19.52,20.66,23.04],
+ [rentals.x-2,rentals.x+2,rentals.z-.9,rentals.z+.86],[-37.19,-32.8,17.55,27.44],[10.45,12.18,20.35,21.01],[-22.26,-19.52,20.66,23.04],
  [-10.58,-9.42,25.61,27.58],[20.84,23.16,16.5,18.95],
  [12.84,15.16,28.47,30.95],[32.96,33.38,26.54,26.66],
  [36.8,37.2,12.05,12.45],[38.28,40.99,12.05,12.95]
@@ -47,7 +48,7 @@ function channelLane(x,z){
  // The round platform ends at z=76, with the beach at z=33.
  // Keep clear of hulls, dock supports and casting points.
  return x>=-35.4&&x<=35.4&&z>=33.49&&z<=82.79&&
-  (z>59.9||Math.abs(x)>5.47)&&x*x+(z-60)**2>18.14**2
+  (z>59.9||Math.abs(x)>5.47)&&x*x+(z-60)**2>18.14**2&&(x-32)**2+(z-61)**2>3.93**2
 }
 function travel516(p,dx,dz,water){
  const valid=water?channelLane:bikeLane;
@@ -140,7 +141,7 @@ function markers516(parent){
   h.mesh(n);markers.push(n)
  }
  b.mesh(flags,true);
- return (t,on)=>{flags.visible=on;markers.forEach((n,i)=>{n.position.y=.028+.039*sin(2*t+i);n.rotation.z=.077*cos(2.2*t+i)})}
+ return (t,on,water)=>{flags.visible=on;markers.forEach((n,i)=>{n.visible=water;if(!water)return;n.position.y=.028+.039*sin(2*t+i);n.rotation.z=.077*cos(2.2*t+i)})}
 }
 
 
@@ -148,7 +149,7 @@ function markers516(parent){
 
 function rentalStand(parent){
  // Canopy, cedar counter, painted fins, spare helmets and two life rings.
- const kiosk=node(parent,'Beach Rentals',-26,0,12.55),b=batch();
+ const kiosk=node(parent,'Beach Rentals',rentals.x,0,rentals.z),b=batch();
  const pine=0xaa6744,wood=0xdb9860;
  b.box(0,.11,0,3.96,.22,1.57,pine);
  for(let i=0;i<24;i++)b.box((i-11.5)*.161,.52,0,.154,.88,1.38,i%2?teal:0x188d93);
@@ -468,7 +469,7 @@ export function patrol515(env){
  function set(next){
   if(next===stage)return;
   if(rental){
-   if(['idle','done','sailed','hero','lights','rescued','patrol'].includes(next)){stage=next;return}
+   if(['idle','done','sailed','hero','lights','rescued','patrol','voyager','diver'].includes(next)){stage=next;return}
    dismount()
   }
   const previous=stage;stage=next;
@@ -504,7 +505,7 @@ export function patrol515(env){
  }
  function tick(t,dt){
   if(rental&&timeLeft()<=0)dismount(true);
-  root.visible=!inside();float(t,bike()||stage==='atv');
+  root.visible=!inside();float(t,bike()||stage==='atv',jet()||stage==='ski'||mount==='ski');
   velocity=mount&&dt>0?Math.min(api.speed,Math.hypot(m.x-previousX,m.z-previousZ)/dt):0;
   previousX=m.x;previousZ=m.z;
   if(!root.visible){remove(player);return}

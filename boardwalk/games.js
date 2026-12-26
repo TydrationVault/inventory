@@ -1,6 +1,6 @@
 // Ring Toss ends on the second miss or ninth throw. Other games last five throws. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
-import {makeStage} from './fair-stage.js?v=9d365ffc';
+import {makeStage} from './fair-stage.js?v=7f56554600';
 import {shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=dda5d428';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rims=[0,-.51,.44,-.37,.57],ringHeight=.684;

@@ -719,6 +719,7 @@ const atelier516=new Map([["N001","Day Trip Sack","back","-","b86947","6aede3","
  const key=!b||b==='-'?'':(slot==='head'?'hat':slot)+'/'+b;
  return [name,{id,name,slot,key,solid:b==='-',newDesign:!!b,premium:id[0]==='P',num:Number(id.slice(1)),colors:[a,c,e]}]
 }));
+export function wearableSlot516(title){return atelier516.get(title)?.slot}
 const atelierCache516=new WeakMap(),socketCache516=new Map();
 function style516(v,av){
  const on=v.cfg.parts;

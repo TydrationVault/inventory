@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign,signInk} from './tackle.js?v=2d9651e653';
-import {podiums} from './beach.js?v=18f5be870a';
+import {batch,sign,signInk} from './tackle.js?v=7f56554600';
+import {podiums,welcome as welcomePoint} from './beach.js?v=7f56554600';
 import {sandExample,sculpture} from './sand-model.js?v=18f5be870a';
 
 const gold=0xffb846, dark=0x133b50, cyan=0x25878b, cream=0xffe4a0, wood=0xa35a37;
@@ -9,7 +9,7 @@ export function sandBeach(scene){
  scene.add(base);base.add(art,fixtures);
  const b=batch(), props=batch();
  // Narrow wayfinding board on the gate's side, outside the walkable lane.
- const welcome=new T.Group();welcome.position.set(3.38,2,1.15);welcome.rotation.y=.52;scene.add(welcome);
+ const welcome=new T.Group();welcome.position.set(welcomePoint.x,2,welcomePoint.z);scene.add(welcome);
  for(const x of [-.69,.69]){
   props.box(x,1,0,.074,2,.094,wood);props.tube(x,1.95,0,x,2.08,0,.08,.016,gold)
  }
@@ -81,7 +81,7 @@ export function sandBeach(scene){
   const start=entries.length>slots?Math.floor(Date.now()/45000)*slots%entries.length:0;
   for(let i=0;i<podiums.length;i++){
    const entry=i?(i<=Math.min(slots,entries.length)?entries[(start+i-1)%entries.length]:null):winner;
-   const key=entry?.id||(!i?'sample':'');
+   const key=entry?.id||(!i?'sample':i>slots?null:'');
    const username=String(entry?.username||'').trim().slice(0,36);
    if(last[i]?.key===key&&last[i].username===username)continue;
    if(last[i]?.plate)remove(last[i].plate);
@@ -89,7 +89,7 @@ export function sandBeach(scene){
    last[i]={key,username};
    // Unclaimed slots carry a tiny shell or turtle, never a username or vote action.
    if(!key){
-    if(i>4)continue;
+    if(i>slots)continue;
     const mini=sculpture(i%2?[[10,0,0,6,8,1,i===1?4:1]]:[[6,-2,-1,4,6,15,5],[8,3,4,2,4,2,2]]);
     const [x,z]=podiums[i];mini.position.set(x,.25,z);mini.rotation.y=(i%2?1:-1)*.15;
     last[i].obj=mini;art.add(mini);continue
@@ -97,7 +97,7 @@ export function sandBeach(scene){
    // An example, never a vote target, on an otherwise empty feature platform.
    const design=entry?.design||sandExample;
    const obj=sculpture(design),[x,z]=podiums[i];
-   obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<-28?.13:-.13):0;
+   obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<podiums[0][0]?.13:-.13):0;
    obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj);
    if(username)last[i].plate=byline(obj,username)
   }

@@ -1,11 +1,11 @@
-import {lift517} from './land.js?v=18f5be870a';
+import {etch} from './signcraft.js?v=7f56554600';
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
 import * as T from './three.js?v=18a1fb25';
-import {kiosks} from './layout.js?v=18f5be870a';
-import {batch,shop,signInk,sign as plaque} from './tackle.js?v=2d9651e653';
-import {lampPositions,centerZ} from './dock.js?v=18f5be870a';
-import {bulbs} from './fair-stage.js?v=9d365ffc';
-export const loadGame=()=>import('./games.js?v=430d7eecf9');
+import {kiosks} from './layout.js?v=7f56554600';
+import {batch,shop,signInk,sign as plaque} from './tackle.js?v=7f56554600';
+import {lampPositions,centerZ} from './dock.js?v=7f56554600';
+import {bulbs} from './fair-stage.js?v=7f56554600';
+export const loadGame=()=>import('./games.js?v=7f56554600');
 
 const ivory=0xfff0ce,gold=0xffb744,pale=0xffea88,navy=0x12364c,wood=0x985036,cedar=0xd58448,red=0xdb4338,blue=0x3194b8,mint=0x42b9ab;
 const tau=Math.PI*2;
@@ -25,11 +25,8 @@ function sign(group,k){
  g.strokeStyle='#f8bb57';g.lineWidth=5;g.beginPath();g.roundRect(7,7,882,146,16);g.stroke();
  g.lineWidth=2;g.beginPath();g.roundRect(16,16,864,128,10);g.stroke();
  g.fillStyle='#ffdc76';g.shadowBlur=15;g.shadowColor='#ffc53a';
- for(const x of [64,832]){
-  g.beginPath();
-  for(let i=0;i<10;i++){const t=(i-2.5)*Math.PI/5,r=i%2?13:31;g.lineTo(x+r*Math.cos(t),80+r*Math.sin(t))}
-  g.closePath();g.fill()
- }
+ const glyph=({hoops:'ball',rings:'ring',prizes:'star',cans:'cans'})[k.id];
+ for(const x of [72,824])etch(g,glyph,x,80,44,'#ffda87');
  g.font='900 94px Georgia,serif';g.textBaseline='middle';g.textAlign='center';
  g.shadowColor='#100d29';g.shadowBlur=9;g.lineWidth=8;g.strokeStyle='#221634';
  g.strokeText(k.name,448,87,664);
@@ -190,29 +187,29 @@ function build(scene,k,lamps){
 // entrance open. They share one mesh and one animated light pass.
 function festoons(scene,lamps){
  const wire=batch();
- // Both sides of the welcome arch and the double lamps beside the posts.
- for(const side of [-1,1]){
-  lamps.push([side*3.1,5.59+lift517(2.77),2.77,.93,0,0xffbc58]);
-  for(const z of [2.43,3.57])lamps.push([side*4.55,5.55+lift517(3.02),z,.95,0,0xffbd54]);
-  for(let z=11.02;z<=43.1;z+=8)for(const dz of [-.60,.60]){
-   lamps.push([side*3.55,5.54+lift517(z),z+dz,.96,z*.25,0xffbd54])
-  }
- }
+ const glass=batch();
  for(const [i,[x,y,z]] of lampPositions.entries()){
-  lamps.push([x,y,z,1.1,i,0xffbf56]);
+
   if(!i||i===2)continue;
   const [X,,Z]=lampPositions[i-1],count=Math.ceil(Math.hypot(x-X,z-Z)/.72);
-  const at=t=>[x+t*(X-x),y-.22-1.96*t*(1-t),z+t*(Z-z)];
+  // Carry the string around the outside of the booths. A straight chord
+  // through a long section of the circle would run through the new roofs.
+  const at=t=>{
+   const u=x+t*(X-x),v=z-centerZ+t*(Z-z);
+   const r=(Math.hypot(x,z-centerZ)+1.45*t*(1-t))/Math.hypot(u,v);
+   return [u*r,y-.22-1.96*t*(1-t),centerZ+v*r]
+  };
   for(let j=1;j<=count;j++){
    const a=at((j-1)/count),b=at(j/count);
    wire.tube(...a,...b,.012,.012,navy,4);
    if(j===count)continue;
    const [u,v,w]=b;
    wire.tube(...b,u,v-.089,w,.023,.029,navy,5);
-   lamps.push([u,v-.139,w,.342,i+j*.43,j%3?0xffbb54:0xff8348])
+   glass.tube(u,v-.215,w,u,v-.083,w,.043,.053,j%3?0xffdf89:0xff9754,6);
+   wire.tube(u,v-.226,w,u,v-.204,w,.05,.05,navy,6)
   }
  }
- wire.mesh(scene);
+ wire.mesh(scene);glass.mesh(scene,true);
  for(let i=0;i<11;i++)lamps.push([shop.x-.31,4.36,shop.z+1.4-.28*i,.16,i*.75,0xffbc49]);
  for(let i=0;i<32;i++){
   const a=i*2.39996,r=6+(i*7%13)*.64;

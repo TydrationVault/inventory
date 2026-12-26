@@ -1,7 +1,7 @@
 // The existing beach bar mesh is centered on (19.5, 3.5). Local +Z is the ramp.
 // Each static batch draws once. Coco uses separate head, bill and wing pivots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=2d9651e653';
+import {batch,signInk} from './tackle.js?v=7f56554600';
 
 const deep=0x092b43,ink=0x112033,teal=0x007f75,leaf=0x13b984,lime=0x98d83b,cream=0xfff3cb,
       amber=0xffba36,coral=0xf35142,red=0xaf3931,plum=0xa6205a,pink=0xff6681,white=0xfffffe,pi=Math.PI;
@@ -44,28 +44,89 @@ function cup(b,key,x=0,y=0,z=0,s=1){
  b.tube(x+.086*s,y+.146*s,z+.073*s,x+.086*s,y+.146*s,z+.09*s,.054*s,.054*s,leaf,10);
  b.tube(x+.086*s,y+.146*s,z+.09*s,x+.086*s,y+.146*s,z+.096*s,.044*s,.044*s,0xdfff86,10)
 }
-function board(parent,front){
- const c=document.createElement('canvas');c.width=1024;c.height=240;
- const g=c.getContext('2d');
- g.fillStyle='#082b3b';g.fillRect(0,0,1024,240);
- for(const [x,col,w] of [[6,'#ffa845',11],[22,'#16ac92',4]]){
-  g.strokeStyle=col;g.lineWidth=w;g.strokeRect(x,x,1024-2*x,240-2*x)
+// Three real menu faces. The ocean side has a wide frieze over the
+// opening. Suspended chalkboards face the two approaches along the sand.
+function barSigns(root){
+ const menu=[['Lime Fizz',5,'#ceff84'],['Mango Splash',10,'#ffcf61'],['Sunset Swirl',15,'#ff9085']];
+ function paint(front){
+  const c=document.createElement('canvas');c.width=front?1664:1152;c.height=front?448:608;
+  const g=c.getContext('2d'),w=c.width,h=c.height,mid=w/2;
+  const bg=g.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#11312e');bg.addColorStop(.51,'#064847');bg.addColorStop(1,'#0b2432');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  for(let y=4;y<h;y+=12){
+   g.fillStyle='rgba(210,255,208,'+(.019+.018*Math.sin(y*17))+')';
+   g.fillRect(0,y,w,2)
+  }
+  g.fillStyle='#062936';g.fillRect(0,0,w,front?213:190);
+  const band=(x,y,W,H,k)=>{g.fillStyle=k;g.fillRect(x,y,W,H)};
+  band(16,front?211:189,w-32,5,'#f5b665');
+  g.textAlign='center';g.textBaseline='middle';
+  function text(v,x,y,font,fill,max){
+   g.font=font;g.fillStyle='#071c23';g.fillText(v,x,y+5,max);
+   g.fillStyle=fill;g.fillText(v,x,y,max)
+  }
+  for(let a=0;a<2;a++){
+   g.save();g.translate(mid+(a?-1:1)*(front?462:392),front?117:96);
+   if(a)g.scale(-1,1);
+   for(let j=0;j<7;j++){
+    g.save();g.translate(73,18);g.rotate(.25*j-.87);
+    g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(53,-41,100+(j%2)*29,-10);g.quadraticCurveTo(36,-7,0,0);
+    g.fillStyle=j%2?'#28765c':'#4c9978';g.fill();g.restore()
+   }
+   g.strokeStyle='#ff8770';g.lineWidth=11;g.beginPath();g.moveTo(0,-15);g.lineTo(15,-75);g.lineTo(49,-82);g.stroke();
+   g.beginPath();g.arc(-31,-35,36,0,2*pi);g.fillStyle='#baed65';g.fill();g.strokeStyle='#518e47';g.lineWidth=5;g.stroke();
+   g.fillStyle='#f49749';g.beginPath();g.moveTo(-55,-29);g.lineTo(55,-29);g.lineTo(38,68);g.lineTo(-38,68);g.closePath();g.fill();
+   band(-37,17,74,47,'#ff6a37');band(-58,-34,116,12,'#fff2c6');
+   g.restore()
+  }
+  g.font='bold '+(front?183:154)+'px Georgia,serif';
+  g.fillStyle='#a24d21';g.fillText('TIKI BAR',mid,front?126:111,front?760:620);
+  g.fillStyle='#ffe39a';g.fillText('TIKI BAR',mid,front?116:102,front?760:620);
+  menu.forEach(([drink,price,tint],i)=>{
+   if(front){
+    const x=mid+(i-1)*525;
+    if(i)band(x-262,249,3,134,'#48766b');
+    text(drink,x,286,'bold 70px Georgia,serif',tint,480);
+    text(price+' tickets',x,370,'bold 56px Arial,sans-serif','#fff3d7',452)
+   }else{
+    const y=273+121*i;
+    if(i)band(65,y-62,w-130,2,'#528078');
+    g.textAlign='left';text(drink,76,y,'bold 83px Georgia,serif',tint,610);
+    g.textAlign='right';text(price+' tickets',w-76,y,'bold 66px Arial,sans-serif','#ffefc8',352)
+   }
+  });
+  return signInk(c)
  }
- g.textAlign='center';g.textBaseline='middle';g.font='900 155px Georgia,serif';
- g.fillStyle='#9f4225';g.fillText('TIKI BAR',512,108,686);
- g.fillStyle='#ffdb7e';g.fillText('TIKI BAR',512,99,686);
- g.font='bold 36px sans-serif';g.fillStyle='#adffee';
- g.fillText(front?'C O C O ’ S    •    F R E S H    F R U I T':'D R I N K S    A R O U N D    F R O N T',512,193,699);
- for(const x of [99,925]){
-  g.strokeStyle='#fe7059';g.lineWidth=10;g.beginPath();g.moveTo(x,129);g.lineTo(x+16,58);g.lineTo(x+43,47);g.stroke();
-  g.fillStyle='#18ae91';g.beginPath();g.arc(x-20,92,35,0,pi*2);g.fill();
-  g.fillStyle='#e9ff89';g.beginPath();g.arc(x-20,92,27,0,pi*2);g.fill();
-  g.fillStyle='#ffc145';g.beginPath();g.moveTo(x-44,97);g.lineTo(x+44,97);g.lineTo(x+30,188);g.lineTo(x-30,188);g.fill();
-  g.fillStyle='#ff814d';g.beginPath();g.moveTo(x-36,139);g.lineTo(x+36,139);g.lineTo(x+30,188);g.lineTo(x-30,188);g.fill();
-  g.fillStyle='#fff3da';g.fillRect(x-47,92,94,11)
+ const frontInk=paint(true),sideInk=paint(false);
+ for(const dir of [0,-1,1]){
+  const front=dir===0,w=front?6.13:4.07,h=front?1.65:2.15;
+  const stand=new T.Group(),carve=batch();
+  stand.name='Tiki menu • '+(front?'ocean':dir<0?'pier':'beach');
+  stand.position.set(dir*4.59,front?3.637:3.18,front?3.665:0);
+  stand.rotation.y=dir*pi/2;root.add(stand);
+  const face=new T.Mesh(new T.PlaneGeometry(w,h),front?frontInk:sideInk);
+  face.position.z=.065;stand.add(face);
+  carve.box(0,0,0,w+.156,h+.15,.123,0x6d361f);
+  for(const s of [-1,1]){
+   carve.box(0,s*(h*.5+.042),.041,w+.21,.088,.154,0xb7672b);
+   carve.box(s*(w*.5+.04),0,.044,.092,h,.144,0x964729);
+   carve.box(0,s*(h*.5-.012),.092,w,.029,.048,amber);
+   carve.box(s*(w*.5-.011),0,.092,.026,h,.048,amber);
+   for(const t of [-1,1]){
+    const x=t*w*.5,y=s*h*.5;
+    carve.tube(x,y,.11,x,y,.142,.05,.044,amber,8)
+   }
+   const x=s*(w*.5-.24);
+   carve.tube(x,h*.5,-.015,x,4.74-stand.position.y,-.29,.033,.033,0xbd8748,7);
+   for(let j=0;j<3;j++)carve.tube(x,h*.5+.077+j*.041,-.056,x,h*.5+.111+j*.041,-.07,.048,.05,0xe2be78,7);
+   if(front){
+    flower(carve,s*(w*.5+.033),.43,.151,.197);
+    flower(carve,s*(w*.5+.17),.16,.152,.113)
+   }
+  }
+  carve.mesh(stand).castShadow=true
  }
- const mesh=new T.Mesh(new T.PlaneGeometry(4.16,.975),signInk(c));
- mesh.position.set(0,3.9,front?3.625:-3.625);if(!front)mesh.rotation.y=pi;parent.add(mesh)
 }
 function barArt(root){
  const b=batch(),lit=batch();
@@ -104,18 +165,6 @@ function barArt(root){
    b.tri([x-.185,h,3.046],[x+.185,h,3.046],[x,h+.238,3.046],teal);
    b.tri([x-.113,h+.062,3.049],[x+.113,h+.062,3.049],[x,h+.182,3.049],amber)
   }
-  for(const z of [3.56,-3.56]){
-   b.box(side*1.68,4.25,z,.087,.66,.073,0x873a22);
-   b.box(0,3.9,z,4.24,1.037,.108,red);
-   // Hand-cut palm fans tucked behind the sign.
-   for(let n=0;n<6;n++){
-    const a=-.43+n*.34,c=Math.cos(a)*side,s=Math.sin(a),p=[1.86*side,3.84,z],len=n%2?.872:1.095;
-    const tip=[p[0]+len*c,p[1]+len*s*.78,z],up=[p[0]+.56*c-s*.123,p[1]+.41*s+c*.123*side,z-.05*Math.sign(z)],down=[p[0]+.56*c+s*.123,p[1]+.41*s-c*.123*side,z-.05*Math.sign(z)];
-    b.tri(p,up,tip,n%2?0x079969:lime);b.tri(p,tip,down,n%2?0x0b7054:leaf)
-   }
-  }
-  flower(b,side*2.16,3.778,3.673,.217);
-  flower(b,side*2.46,3.961,3.672,.14);
   for(const [i,c] of [[0,0xffa53f],[1,0xff6a50],[2,0x4feab8]]){
    const X=side*(2.56+.425*i),y=3.265+.157*i;
    b.tube(X,4.48,2.87,X,y,2.87,.017,.017,deep);
@@ -133,25 +182,7 @@ function barArt(root){
    oval(lit,i*.546,y(i)-.052,2.815,.053,.07,.053,0xffe298,6,4)
   }
  }
- board(root,true);board(root,false);
- // The stairs face the back of the bar. Let players read prices and find
- // the serving side without walking all the way around first.
- const canvas=document.createElement('canvas');canvas.width=768;canvas.height=380;
- const ctx=canvas.getContext('2d');
- ctx.fillStyle='#103e45';ctx.fillRect(0,0,768,380);
- ctx.strokeStyle='#ffc551';ctx.lineWidth=7;ctx.strokeRect(10,10,748,360);
- ctx.fillStyle='#ffe7a4';ctx.textAlign='center';ctx.font='bold 43px sans-serif';
- ctx.fillText('FRUIT DRINKS',384,72);
- ['Lime Fizz','Mango Splash','Sunset Swirl'].forEach((name,i)=>{
-  const y=142+i*68;ctx.fillStyle=['#c5fc7f','#ffca56','#ff8994'][i];
-  ctx.font='bold 51px Georgia, serif';ctx.textAlign='left';ctx.fillText(name,66,y);
-  ctx.font='bold 38px sans-serif';ctx.textAlign='right';ctx.fillText((i+1)*5+' tickets',695,y)
- });
- ctx.fillStyle='#c7fff3';ctx.textAlign='center';ctx.font='bold 32px sans-serif';
- ctx.fillText('ORDER ON THE OCEAN SIDE',384,341);
- const card=new T.Mesh(new T.PlaneGeometry(3.45,1.71),signInk(canvas));
- card.position.set(0,1.916,-3.073);card.rotation.y=pi;root.add(card);
- b.box(0,1.916,-3.008,3.56,1.81,.116,0xc08447);
+ barSigns(root);
  b.mesh(root).castShadow=true;lit.mesh(root,true)
 }
 function bartender(root){

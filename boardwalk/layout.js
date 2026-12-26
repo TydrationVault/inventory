@@ -1,8 +1,9 @@
 // The counter origin is the middle of the front edge. Local +Z points toward the plaza.
 // Matching endcaps across the north-south axis. Each booth shares its
 // transform with the action zone, physics, camera, audio and walking guide.
-function service(sign){
- const x=11.9*Math.cos(.775),z=60+sign*11.9*Math.sin(.775),yaw=Math.atan2(-x,60-z),s=Math.sin(yaw),c=Math.cos(yaw);
+const plazaZ=60;
+function service(sign,r){
+ const x=r*Math.cos(1),z=plazaZ+sign*r*Math.sin(1),yaw=Math.atan2(-x,60-z),s=Math.sin(yaw),c=Math.cos(yaw);
  const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
  const near=(m,width,range)=>{
   const dx=m.x-x,dz=m.z-z,f=dx*s+dz*c;
@@ -10,14 +11,18 @@ function service(sign){
  };
  return {x,z,yaw,at,near,s,c}
 }
-export const market149=service(-1),trainer149=service(1);
+// Set each back wall just inside the rail. Different counter depths give
+// the same service clearance and keep fishing bays clear of the endcaps.
+export const market149=service(-1,13.73),trainer149=service(1,13.35);
+export const vaultCenter=Object.freeze({x:0,z:73.2});
 export const kiosks = [
- ['rings','Ring Toss',-8.3,52.04,0xb2453e,0xef7154],
- ['cans','Can Knockdown',-11.13,57.10,0x106762,0x27b6a4],
- ['hoops','Hoop Shot',-11.13,62.90,0x2c5388,0x4b91ce],
- ['prizes','Prize Counter',-8.3,67.96,0x753953,0xce6075]
-].map(([id,name,x,z,paint,trim])=>{
- const yaw=Math.atan2(-x,60-z);
+ ['rings','Ring Toss',-.824,0xb2453e,0xef7154],
+ ['cans','Can Knockdown',-.268,0x106762,0x27b6a4],
+ ['hoops','Hoop Shot',.268,0x2c5388,0x4b91ce],
+ ['prizes','Prize Counter',.824,0x753953,0xce6075]
+].map(([id,name,angle,paint,trim])=>{
+ const x=-12.77*Math.cos(angle),z=plazaZ+12.77*Math.sin(angle);
+ const yaw=Math.atan2(-x,plazaZ-z);
  return {id,name,x,z,paint,trim,yaw,s:Math.sin(yaw),c:Math.cos(yaw)}
 });
 export function nearestGame(pos){

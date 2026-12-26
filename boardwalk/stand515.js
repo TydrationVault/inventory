@@ -1,5 +1,5 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=2d9651e653';
+import {batch} from './tackle.js?v=7f56554600';
 
 const ranks={common:'#d3e2ea',uncommon:'#63f2ac',rare:'#62caff',epic:'#ca96ff',legendary:'#ffca53',mythic:'#ff647b'};
 function free(group){
@@ -45,17 +45,38 @@ export function armorStand(parent,x,z,angle){
   g.mesh(view,true);
   if(!id)return label(view,null,color,'ARMOR STAND');
   try{
-   const {position,normal,index,uv,img}=await window.armorFigure515(id);
+   const figure=await window.armorFigure515(id);
    if(dead||stamp!==n)return;
-   const geo=new T.BufferGeometry();
-   geo.setIndex(new T.BufferAttribute(index,1));
-   for(const [key,data,size] of [['position',position,3],['normal',normal,3],['uv',uv,2]])geo.setAttribute(key,new T.BufferAttribute(data,size));
-   geo.computeBoundingBox();const {min,max}=geo.boundingBox;
-   const scale=1.84/(max.y-min.y);
-   const map=new T.Texture(img);map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
-   const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}));mesh.name='Statue '+id;
-   mesh.scale.setScalar(scale);mesh.position.set(-scale*(max.x+min.x)/2,.294-scale*min.y,-scale*(max.z+min.z)/2);
-   view.add(mesh);label(view,h,color,h.rarity.toUpperCase()+'  •  LV '+h.level)
+   const statue=new T.Group();statue.name='Statue '+id;
+   function model({position,normal,index,uv,img},name){
+    const geo=new T.BufferGeometry();
+    geo.setIndex(new T.BufferAttribute(index,1));
+    for(const [key,data,size] of [['position',position,3],['normal',normal,3],['uv',uv,2]])if(data)geo.setAttribute(key,new T.BufferAttribute(data,size));
+    const map=new T.Texture(img);map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
+    const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}));
+    mesh.name=name;mesh.matrixAutoUpdate=false;statue.add(mesh);return mesh
+   }
+   const body=model(figure,'Hero '+id);
+   body.material.color.setRGB(...figure.tint);body.matrix.fromArray(figure.matrix);
+   body.geometry.computeBoundingBox();
+   const {min,max}=body.geometry.boundingBox.clone().applyMatrix4(body.matrix);
+   let top=max.y;
+   for(const part of figure.equipment){
+    const mesh=model(part,'Equipment '+id),k=part.scale,V=T.Vector3;
+    const y=new V(...part.dir),z=new V(...part.up),x=new V().crossVectors(y,z);
+    const [gx,gy,gz]=part.grip;
+    const t=new V(...part.point).addScaledVector(x,-gx*k).addScaledVector(y,-gy*k).addScaledVector(z,-gz*k);
+    mesh.matrix.makeBasis(x.multiplyScalar(k),y.multiplyScalar(k),z.multiplyScalar(k)).setPosition(t);
+    mesh.geometry.computeBoundingBox();
+    const bounds=mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrix);
+    top=Math.max(top,bounds.max.y)
+   }
+   // Keep the feet on the plinth while allowing headroom for tall tridents.
+   const scale=Math.min(1.84/(max.y-min.y),2.42/(top-min.y));
+   statue.scale.setScalar(scale);statue.position.set(-scale*(max.x+min.x)/2,.294-scale*min.y,-scale*(max.z+min.z)/2);
+   view.add(statue);
+   if(figure.incomplete)showing=null;
+   label(view,h,color,figure.incomplete?'GEAR UNAVAILABLE':h.rarity.toUpperCase()+'  •  LV '+h.level)
   }catch(e){
    if(!dead&&stamp===n){showing=null;label(view,h,color,'MODEL UNAVAILABLE');console.warn('Hero display',e.message)}
   }

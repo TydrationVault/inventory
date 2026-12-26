@@ -1,9 +1,9 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=18f5be870a';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=7f56554600';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
 // Tour cameras never relocate the player or issue an account request.
-import {kiosks} from './layout.js?v=18f5be870a';
-import {counter,castingAngles,centerZ} from './dock.js?v=18f5be870a';
-import {podiums} from './beach.js?v=18f5be870a';
+import {kiosks,vaultCenter} from './layout.js?v=7f56554600';
+import {counter,castingAngles,centerZ,castingRadius} from './dock.js?v=7f56554600';
+import {podiums,rentals} from './beach.js?v=7f56554600';
 
 const pi=Math.PI,mark=castingAngles[1],[sandX,sandZ]=podiums[0];
 const shot=(x,y,z,yaw,range,rise,wide)=>({x,y,z,yaw,range,rise,wide});
@@ -19,7 +19,7 @@ function serviceCamera(arc){
 }
 const trainer=serviceCamera(petArc);
 const angler=shot(counter.x+.28,3.14,counter.z,-pi/2,6.1,1.35,5.3);
-const stage=shot(0,4.45,70.45,pi,11.1,2.4,9.4);
+const stage=shot(vaultCenter.x,4.45,vaultCenter.z,pi,11.1,2.4,9.4);
 const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim with the left stick. Hold {A}, then release in gold.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
  pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
@@ -71,16 +71,19 @@ export const tourStops=[
   {...angler,range:6.1,rise:2.1,yaw:-1.98},'9 levels'),
  stop('cast','Fishing spots','Reel in a catch',
   (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. '+(touch?'Tap Hook':'Use the same button to hook')+' when the bobber dips. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
-  shot(14.8*Math.cos(mark),2.1,centerZ+14.8*Math.sin(mark),-pi/2-mark,5.4,4.25,4.5)),
+  shot(castingRadius*Math.cos(mark),2.1,centerZ+castingRadius*Math.sin(mark),-pi/2-mark,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
   'Meet Kai by the surfboards. Carry a board to the gold ring and launch. Paddle to the red boat, grab his compass and swim back to Kai.',
   shot(38.2,1.44,12.58,pi-.4,6.3,1.62,6.55),'100 tickets'),
  stop('sailboat','Kai · Quest 2','Patch the sail',
   'Take a patch from Kai. Walk to the small sailboat on the sand. Choose Patch sail beside the mast and tell Kai you fixed it.',
   shot(43.9,1.65,30.2,pi-.51,9,2.4,8.6),'150 tickets'),
+ stop('voyage','Kai · Quest 3','Beacon Run',
+  'Launch the repaired sailboat by the mast. Steer through three gold pennants around the striped beacon. Mark Mack’s lost gear and sail home.',
+  shot(32,2.86,61,pi-.41,11.25,2.72,10.28),'350 tickets'),
  stop('rentals','Beach Rentals','Ride the shoreline',
-  'Look for the striped canopy beside Mack. Rent an ATV for 25 tickets or a jet ski for 50. Five minutes start when you board. Vehicles on Mack’s missions are free.',
-  shot(-26,1.83,12.55,0,7.1,1.37,6.3)),
+  'Look for the striped canopy between the pier and Mack. Rent an ATV for 25 tickets or a jet ski for 50. Five minutes start when you board. Vehicles on Mack’s missions are free.',
+  shot(rentals.x,1.83,rentals.z,0,7.1,1.37,6.3)),
  stop('buoys','Mack · Quest 1','Light the way',
   'Meet Mack on the lifeguard tower steps past the sand sculptures. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
   shot(-35,2.61,21.47,pi-.35,9.65,.56,8.9),'200 tickets'),
@@ -90,6 +93,9 @@ export const tourStops=[
  stop('ski','Mack · Quest 3','Rescue run',
   'Take the jet ski at the water’s edge beyond the tower. Follow the buoys around the round dock. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
   shot(-31,.71,33.54,pi-.75,5.58,1.67,6.25),'300 tickets'),
+ stop('recovery','Mack · Quest 4','Deep Recovery',
+  'Finish Beacon Run and Mack’s rescue jobs. Swim to the red boat, put on scuba gear, then dive for the radio case, the line reel and the recorder.',
+  shot(59.86,1.4,52.12,pi-.4,7.5,2.8,8.14),'400 tickets'),
  stop('starter','Shore Street · Level 1','Claim your free studio',
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
   shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),

@@ -1,11 +1,12 @@
-import {patrol515} from './patrol515.js?v=2d9651e653';
-import {freeSea,onSea} from './seas.js?v=18f5be870a';
+import {expedition} from './voyage5163.js?v=7f56554600';
+import {patrol515} from './patrol515.js?v=7f56554600';
+import {freeSea,onSea} from './seas.js?v=7f56554600';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
-import {directions,bearing148} from './directions.js?v=2d9651e653';
-import * as street from './land.js?v=18f5be870a';
-import {surfer} from './surfer.js?v=2d9651e653';
+import {directions,bearing148} from './directions.js?v=7f56554600';
+import * as street from './land.js?v=7f56554600';
+import {surfer} from './surfer.js?v=7f56554600';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
 const launchZ=33.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -16,7 +17,7 @@ const swimLine=z=>Math.max(0,z-33)*.318+49;
 export function seaFloor(x,z){
  if(onSea(x,z)||x>=45.2&&x<=63.5&&z>=32.25&&z<=51.58)return [0,'water']
 }
-export const waterPose=pose=>pose==='ski'||pose==='rescue'||pose==='swim'||pose==='paddle';
+export const waterPose=pose=>pose==='sail'||pose==='ski'||pose==='rescue'||pose==='swim'||pose==='paddle';
 export function surfRoute(env){
  const {m,cam,blocked,inside,face,audio,changed}=env;
  const lights=[{x:43.2,z:40},{x:61.8,z:43.8},{x:49.5,z:52.75}];
@@ -32,7 +33,8 @@ export function surfRoute(env){
  const carrying=()=>stage==='carry'||stage==='rescue_carry';
  const taking=()=>stage==='accepted'||stage==='rescue';
  const target=()=>lights[beacon()]||compass;
- const sea=freeSea(env,()=>!afloat&&!riding()&&!landing()&&!carrying(),()=>stage==='rescue'||stage==='report'?lights:[]);
+ const sea=freeSea(env,()=>!afloat&&!riding()&&!landing()&&!carrying()&&!voyage.riding,()=>[]);
+ const voyage=expedition(env,sea,direct);
  function focus(p){
   const a=Math.atan2(p.x-m.x,m.z-p.z);
   m.yaw=a;face(a)
@@ -46,7 +48,7 @@ export function surfRoute(env){
  function set(next){
   patrol.set(next);
   if(next===stage)return;
-  const hadBoard=carrying();stage=next;
+  const hadBoard=carrying();stage=next;voyage.set(next);
   if(riding()&&hadBoard&&pushOff())return;
   if(afloat&&(landing()||beacon()>=0)){
    focus(landing()?launch:target());audio.cue?.('accent')
@@ -57,6 +59,7 @@ export function surfRoute(env){
   changed()
  }
  function advance(p,dx,dz){
+  if(voyage.riding)return voyage.move(p,dx,dz);
   if(patrol.riding)return patrol.advance(p,dx,dz);
   if(sea.wet)return sea.move(dx,dz);
   const toward=riding();
@@ -69,7 +72,8 @@ export function surfRoute(env){
   const right=relay?Math.min(64.4,51.65+(z-33)*1.65,64.4-Math.max(0,z-47.9)*2.4):Math.min(63,center+radius);
   let x=clip(p.x+dx,left,right);
   let nextZ=toward&&p.z>=launchZ?Math.max(z,launchZ):z;
-  if(beacon()>=0||stage==='sail_home')for(const b of lights){
+  for(let i=beacon();i>=0&&i<lights.length;i++){
+   const b=lights[i];
    // Slide round the mooring. Stop close enough to reach the switch.
    const ax=x-b.x,az=nextZ-b.z,d=Math.hypot(ax,az);
    if(d<1.18&&d>.0001){x=b.x+1.18*ax/d;nextZ=b.z+1.18*az/d}
@@ -81,6 +85,7 @@ export function surfRoute(env){
  }
  function near(){
   if(inside())return null;
+  const job=voyage.near();if(job||voyage.riding)return job||null;
   const offer=patrol.near();
   if(patrol.riding)return offer;
   if(sea.wet)return null;
@@ -100,6 +105,7 @@ export function surfRoute(env){
  }
  function goal(){
   if(inside())return null;
+  const trip=voyage.goal();if(trip)return trip;
   let to={x:36.18,z:11.86},label='Kai by the surfboards';
   if(['lights','report','rescued','patrol','saved','hero','atv','kit','drive','ski','swimmer','dock'].includes(stage)&&!sea.wet){
    const route=patrol.goal();if(route)return route
@@ -113,7 +119,7 @@ export function surfRoute(env){
   return {...to,label,hint:dest.hint||label,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(dist(m,to))}
  }
  function tick(t,dt){
-  patrol.tick(t,dt);
+  patrol.tick(t,dt);voyage.tick(t);
   audio.engine516?.(inside()?null:patrol.vehicle,patrol.velocity/Math.max(1,patrol.speed));
   const here=!inside(),d=dist(m,npc);
   const gap=patrol.atMack(3.75)?0:patrol.atMack(5)?4:6;
@@ -131,17 +137,16 @@ export function surfRoute(env){
   if(here&&ashore&&!landed&&landing()&&!blocked()){
    landed=true;api.landed?.()
   }
-  const pose=!here?'idle':api.rejoin||carrying()?'carry':taking()?'accepted':
+  const pose=!here?'idle':voyage.inMission||stage==='voyager'||stage==='diver'?'done':api.rejoin||carrying()?'carry':taking()?'accepted':
    landing()&&!afloat?(ashore?'return':'shore'):beacon()>=0||stage==='sail_home'?'paddle':
    ['report','lights','rescued','atv','kit','drive','patrol','ski','swimmer','dock','saved','hero','sailed'].includes(stage)?'done':stage==='done'?'idle':stage;
-  const progress=env.touring?.()?0:!here?-1:beacon()>=0?beacon():
-   ['rescue','rescue_carry'].includes(stage)?0:['sail_home','report','rescued'].includes(stage)?3:-1;
-  art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet&&!sea.wading&&sea.depth<.45,api.sailFixed515?'sailed':stage,here?api.lit516||0:0)
+  const progress=here&&!env.touring?.()&&beacon()>=0&&afloat?beacon():stage==='sail_home'&&afloat?3:-1;
+  art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet&&!sea.wading&&sea.depth<.45,api.sailFixed515?'sailed':stage,voyage.riding)
  }
- const api={set,near,goal,tick,set navigation(v){env.navigation=!!v;art.navigation=!!v},advance,sea,patrol,relaunch:pushOff,resume:pushOff,
+ const api={set,near,goal,tick,set navigation(v){env.navigation=!!v;art.navigation=!!v},advance,sea,patrol,voyage,relaunch:pushOff,resume:pushOff,
   get rejoin(){return riding()&&!afloat},get stage(){return stage},
-  get wet(){return patrol.riding||afloat||sea.wet},get pose(){return inside()?'idle':patrol.pose|| (sea.wet?sea.wading?'wade':'swim':afloat?riding()||stage==='sail_home'?'paddle':'swim':carrying()||this.rejoin?'carry':'idle')},
-  peer(a,s,t){art.peer?.(a,s,t);patrol.peer(a,s,t)},remove(a){art.remove?.(a);patrol.remove(a)},dispose(){patrol.dispose();art.dispose()}
+  get wet(){return voyage.riding||patrol.riding||afloat||sea.wet},get pose(){return inside()?'idle':voyage.riding?'sail':patrol.pose|| (sea.wet?sea.wading?'wade':'swim':afloat?riding()||stage==='sail_home'?'paddle':'swim':carrying()||this.rejoin?'carry':'idle')},
+  peer(a,s,t){voyage.peer(a,s,t);art.peer?.(a,s,t);patrol.peer(a,s,t)},remove(a){voyage.remove(a);art.remove?.(a);patrol.remove(a)},dispose(){voyage.dispose();patrol.dispose();art.dispose()}
  };
  return api
 }

@@ -1,5 +1,5 @@
-import {centerZ,radius,walkRadius} from './dock.js?v=18f5be870a';
-import boxes,{roofs} from './solids.js?v=18f5be870a';
+import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
+import boxes,{roofs} from './solids.js?v=7f56554600';
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
@@ -12,12 +12,12 @@ export const flights=[
 ];
 export const lift517=z=>1.15*Math.max(0,Math.min(1,(z-1)/7,(39-z)/7));
 // The entrance fans gently into the promenade. Keep this profile shared
-// by the deck mesh, the unrailed walking edge and the sand passage.
+// by the deck mesh, the guarded walking edge and the sand passage.
 export const entranceWidth=z=>5-clamp((z-1)/6,0,1);
-export const walkEdge=z=>z>1.6&&z<6.7?entranceWidth(z)-.2:3.24;
+export const walkEdge=z=>entranceWidth(z)-.56;
 export function surface(x,z){
  if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>centerZ+walkRadius)return null;
- if(z< -27.33)return null;
+ if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
  if(Math.abs(x+35)<.482&&z>=17.59&&z<=21.21)return [2*(z-17.59)/4.5,'wood'];
  if(z<=-9.4)return [0,'street'];
  if(z>=-6&&z<=-1.4)return [2,'wood'];
@@ -86,14 +86,29 @@ export function support(x,z){
  }
  return floor
 }
-// A checkpoint predating the beach move can be inside the new shell.
- // Preserve the former position and heading whenever the spot is still open.
+// Apply the same recovery on initial load and explicit relocation. Leave
+// valid checkpoints and their headings alone. If a stall moved over a save,
+// emerge on the counter side rather than inside the rail behind the stall.
 export function recoverShore150(p){
-
- if(!p||!Number.isFinite(p.x+p.z)||p.x< -47||p.x>25||p.z<-.63||p.z>28||support(p.x,p.z))return p;
+ if(!p||!Number.isFinite(p.x+p.z))return p;
+ const deck=p.z>=-1.4&&p.z<44&&Math.abs(p.x)<entranceWidth(p.z);
+ const plaza=p.z>=44&&Math.hypot(p.x,p.z-centerZ)<walkRadius+.01;
+ if(!plaza&&!deck&&(p.z< -27.4||p.z>28||Math.abs(p.x)>65.5)||support(p.x,p.z))return p;
+ if(plaza){
+  const d=Math.max(1,Math.hypot(p.x,p.z-centerZ));
+  for(let r=.22;r<=7;r+=.22){
+   const x=p.x*(1-r/d),z=p.z+(centerZ-p.z)*r/d;
+   if(valid(x,z))return {...p,x,z}
+  }
+  return p
+ }
+ // Keep upper and lower approaches separate, including the tapered stretch
+ // where an older client may have saved a position over the edge.
+ const upper=deck||p.z>=-6&&p.z<=-1.4;
  for(let n=1;n<=28;n++)for(let j=0;j<24;j++){
   const a=j*Math.PI/12,x=p.x+.17*n*Math.sin(a),z=p.z+.17*n*Math.cos(a);
-  if(valid(x,z)&&surface(x,z)?.[0]<1)return {...p,x,z}
+  const floor=valid(x,z);
+  if(floor&&(floor[0]>=1)===upper)return {...p,x,z}
  }
  return p
 }

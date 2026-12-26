@@ -1,9 +1,9 @@
 // This is a renderer only. The server decides whose opening is public and
 // which item was won. There is no award or wallet operation in this module.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=2d9651e653';
+import {batch,signInk} from './tackle.js?v=7f56554600';
 
-const coords=Object.freeze({x:0,z:70.45});
+import {vaultCenter as coords} from './layout.js?v=7f56554600';
 const tau=Math.PI*2,baseY=2,navy=0x10254a,blue=0x164a79,deep=0x071d3b,
  brass=0xc68836,gold=0xffcb62,light=0xfff2bb,cyan=0x65f6ff,teal=0x16b4bf;
 const colors={common:'#ADBBD0',uncommon:'#26DD8C',rare:'#248BFF',epic:'#CD86FF',legendary:'#FFB844',mythic:'#FFD45C'};
@@ -421,7 +421,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const span=pair?9.32:8.52;
   const focal=Math.tan(cam.fov*Math.PI/360)/cam.zoom;
   const range=Math.max(4.57/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
-  target.set(pair?coords.x-1.14:coords.x,4.21+(pair?.18:0)+(reducing.matches?0:lift*1.27),pair?70.15:coords.z);
+  target.set(pair?coords.x-1.14:coords.x,4.21+(pair?.18:0)+(reducing.matches?0:lift*1.27),pair?coords.z-.3:coords.z);
   if(pair)normal.set(-.105,0,-.994);
   else{
    const a=yaw+.225;

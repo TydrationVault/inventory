@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=2d9651e653';
-import {person,dispose} from './person.js?v=2d9651e653';
+import {batch,sign} from './tackle.js?v=7f56554600';
+import {person,dispose} from './person.js?v=7f56554600';
 
 const {PI,sin,cos}=Math,TAU=PI*2;
 const sun=0xffc84d,white=0xfff7dd,coral=0xfa573a,teal=0x05989a,ink=0x07364b;
@@ -92,7 +92,7 @@ function trail(parent){
 }
 
 // Numbered rescue beacons. A moving amber ring marks the current mooring.
-// A steady aqua lamp and a check mark distinguish every completed one.
+// Remove completed moorings immediately. Free swimming uses the open sea.
 function rescueBeacon(parent,p,i,m){
  const obj=group(parent,'Rescue buoy '+(i+1),p.x,0,p.z),b=batch();
  const tube=(y,h,r,R,c)=>b.tube(0,y,0,0,h,0,r,R,c,20);
@@ -116,7 +116,7 @@ function rescueBeacon(parent,p,i,m){
  const tower=batch();tower.tube(0,-.155,0,0,.155,0,.16,.16,0xffffff,16);
  const lens=tower.mesh(obj,true);
  lens.position.y=1.185;
- const glow=new T.Mesh(new T.SphereGeometry(.285,16,10),new T.MeshBasicMaterial({color:sun,transparent:true,opacity:.3,depthWrite:false}));
+ const glow=new T.Mesh(new T.SphereGeometry(.159,12,8),new T.MeshBasicMaterial({color:sun,transparent:true,opacity:.3,depthWrite:false}));
  glow.position.y=1.185;obj.add(glow);
  const c=document.createElement('canvas');c.width=c.height=128;
  const ink2=new T.CanvasTexture(c);ink2.colorSpace=T.SRGBColorSpace;
@@ -128,31 +128,26 @@ function rescueBeacon(parent,p,i,m){
  function label(status){
   const g=c.getContext('2d');g.clearRect(0,0,128,128);
   g.beginPath();g.arc(64,64,57,0,TAU);
-  g.fillStyle=status==='lit'?'#047640':'#09354b';g.fill();g.lineWidth=8;
-  g.strokeStyle=g.fillStyle=status==='lit'?'#61ff84':status==='now'?'#ffcf5d':'#e4f6fc';g.stroke();
-  if(status==='lit'){
-   g.strokeStyle='white';g.beginPath();g.lineWidth=15;g.lineCap='round';g.lineJoin='round';
-   g.moveTo(33,64);g.lineTo(54,86);g.lineTo(96,42);g.stroke()
-  }else{
-   g.font='900 84px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
-   g.fillText(String(i+1),64,69)
-  }
+  g.fillStyle='#09354b';g.fill();g.lineWidth=8;
+  g.strokeStyle=g.fillStyle=status==='now'?'#ffcf5d':'#e4f6fc';g.stroke();
+  g.font='900 84px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(String(i+1),64,69);
   ink2.needsUpdate=true;
-  lens.material.color.setHex(status==='lit'?0x72ffde:status==='now'?0xffca38:0x3b5666);
+  lens.material.color.setHex(status==='now'?0xffca38:0x3b5666);
   glow.material.color.copy(lens.material.color);
   glow.visible=status!=='off'
  }
  return (time,progress)=>{
-  obj.visible=progress>=0;circle.visible=progress===i;
+  obj.visible=progress>=0&&progress<=i;circle.visible=progress===i;
   if(!obj.visible)return;
-  const status=progress>i?'lit':progress===i?'now':'off';
+  const status=progress===i?'now':'off';
   if(mode!==status){label(status);mode=status}
   const size=Math.min(2.35,Math.max(.96,.044*Math.hypot(m.x-p.x,m.z-p.z)));
   badge.position.y=1.58+size*.52;badge.scale.set(size,size,1);
   badge.rotation.y=Math.atan2(m.x-p.x,m.z-p.z);
   const bob=time*2.44+i*1.93;
   obj.position.y=.03+.05*sin(bob);obj.rotation.z=.048*sin(bob*.76);obj.rotation.x=.044*cos(bob*.91);
-  glow.material.opacity=mode==='lit'?.5:.55+.33*sin(time*4);
+  glow.material.opacity=.55+.33*sin(time*4);
   circle.rotation.y=-time*.6;circle.scale.setScalar(1+.1*sin(time*3))
  }
 }
@@ -274,13 +269,13 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
    wake.children[0].material.opacity=Math.min(.8,(a.speed||0)*.4)*(.84+.16*sin(time*10))
   }else if(props.wake)props.wake.visible=false
  }
- function tick(time,dt,stage,progress=-1,touring=false,swimming=false,checkpoint='',lit516=0){
-  mend.visible=checkpoint==='mended'||checkpoint==='sailed';cloth.visible=mend.visible;
+ function tick(time,dt,stage,progress=-1,touring=false,swimming=false,checkpoint='',sailing=false){
+  mend.visible=!sailing&&(checkpoint==='mended'||checkpoint==='sailed');cloth.visible=mend.visible;
   // The tour camera visits Kai while the avatar stays at the entrance.
   // Keep distance-scaled labels and remote mission numbers out of his shot.
   name.visible=!touring;
   const portrait=touring&&cam?.position?.distanceTo(kai.position)<14;
-  for(const update of buoys)update(time,portrait?-1:lit516?Math.max(progress,lit516):progress);
+  for(const update of buoys)update(time,portrait||progress>=3?-1:progress);
   peer(player,swimming?'swim':stage,time);
   const dx=m.x-npc.x,dz=m.z-npc.z,d=Math.hypot(dx,dz);
   const look=(x,z)=>Math.atan2(m.x-x,m.z-z);
@@ -296,7 +291,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
    wave=Math.max(0,wave-dt);model.update(dt,0,0)
   }
   name.rotation.y=approach+PI;
-  name.scale.setScalar(Math.min(2.9,1+.066*Math.max(0,d-5)));name.position.y=2.42+(name.scale.y-1)*.5;
+  name.scale.setScalar(Math.min(1.85,1+.066*Math.max(0,d-5)));name.position.y=2.42+(name.scale.y-1)*.5;
   const relay=touring||progress>=0&&stage==='paddle';
   const beacon=relay?lights[progress]:null;
   const water=stage==='paddle'&&!relay,shore=stage==='carry'||stage==='swim'||stage==='shore'||relay&&!beacon,grab=stage==='accepted';

@@ -1,8 +1,10 @@
-import {decor515} from './decor515.js?v=2d9651e653';
+import {marine} from './marine5163.js?v=7f56554600';
+import {mythic} from './mythic5163.js?v=7f56554600';
+import {decor515} from './decor515.js?v=7f56554600';
 // Display models are built once per slot, in tabletop coordinates. Use a
 // separate vertex batch for each moving part, never an image-facing plane.
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=2d9651e653';
+import {batch} from './tackle.js?v=7f56554600';
 const turn=2*Math.PI, sides=[-1,1];
 const gold=0xf6bd59,navy=0x172538,trim=0x3c5066,glass=0x447599,white=0xfff3cd,steel=0xb6c9d4;
 function oval(b,x,y,z,w,h,d,c,n=12){
@@ -119,6 +121,7 @@ export function miniature(root,title){
  const special=decor515(root,title);
  if(special)return special;
  const key=String(title||'').toLowerCase().replace(/[-_]/g,' ');
+ const sea=marine(root,key)||mythic(root,key);if(sea)return sea;
  if(/^(jumbo jet|private jet|seaplane|space shuttle)$/.test(key))return aircraft(root,key);
  if(/^(sailboat|speedboat|luxury yacht|diamond mega yacht|cruise ship|pirate ship|ghost ship|golden galleon|ferry boat)$/.test(key))return vessel(root,key);
  if(key==='treasure chest')return chest(root);

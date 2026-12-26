@@ -1,6 +1,6 @@
 // Quiet, local scenery. Guests don't have accounts or compete for room slots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=2d9651e653';
+import {batch,signInk} from './tackle.js?v=7f56554600';
 
 
 const tau=2*Math.PI;
@@ -94,38 +94,74 @@ function flock(scene){
   }
  })
 }
-// Signs share existing lamp and gateway posts, leaving all walking lanes open.
-function directory(scene,x,y,z,side,name,rows){
- const c=document.createElement('canvas');c.width=768;c.height=436;
- const ctx=c.getContext('2d');
- if(!ctx.roundRect)ctx.roundRect=(x,y,w,h)=>ctx.rect(x,y,w,h);
- const outline=(l,r,color)=>{ctx.beginPath();ctx.roundRect(l,l,c.width-2*l,c.height-2*l,r);ctx.fillStyle=color;ctx.fill()};
- outline(0,36,'#0e2738');outline(7,31,'#ffcd78');outline(15,24,'#103650');
- ctx.fillStyle='#0d716d';ctx.beginPath();ctx.roundRect(22,22,724,92,[17,17,3,3]);ctx.fill();
- ctx.textAlign='center';ctx.fillStyle='#ffe3a1';ctx.font='bold 58px Georgia, serif';ctx.fillText(name,384,87);
- for(const [i,[text,dir]] of rows.entries()){
-  const v=167+i*99;
-  if(i){ctx.fillStyle='#417183';ctx.fillRect(42,v-49,684,3)}
-  ctx.fillStyle='#fff7dd';ctx.font='bold 60px Arial, sans-serif';ctx.fillText(text,384,v+21,534);
-  ctx.save();ctx.translate(dir<0?79:689,v);ctx.rotate(dir*Math.PI/2);
-  ctx.strokeStyle='#ffce65';ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=13;
-  ctx.beginPath();ctx.moveTo(0,28);ctx.lineTo(0,-27);ctx.moveTo(-27,-1);ctx.lineTo(0,-28);ctx.lineTo(27,-1);ctx.stroke();ctx.restore()
+// Timber fingerboards hang on a pair of bronze rails. The two faces
+// have opposite points because the same silhouette is seen from behind.
+function directory(scene,x,y,z,side,rows,gateway=false){
+ const unit=gateway?.41:.362, w=gateway?3.04:2.58, d=gateway?.068:.167;
+ const group=new T.Group();group.position.set(x,y,z);group.rotation.y=side===1?0:Math.PI;
+ group.name='Wayfinding • '+rows.map(r=>r[0]).join(' / ');scene.add(group);
+ const c=document.createElement('canvas');c.width=1440;c.height=660;
+ const g=c.getContext('2d');const step=220;
+ const frame=batch(),p=[],uv=[];
+ const palette=[['#134060','#071f35','#ffd782'],['#08776d','#0d4546','#bcffe3'],['#b85730','#7a2e21','#ffe3a7']];
+ for(const [i,[text,dir,style]] of rows.entries()){
+  const y=(1-i)*unit*1.16,l=-w*.5,r=w*.5;
+  const [a,b,tint]=palette[style];
+  const pts=[[l+(dir<0?.218:.05),.5],[r-(dir>0?.218:.05),.5],[r,0],[r-(dir>0?.218:.05),-.5],[l+(dir<0?.218:.05),-.5],[l,0]];
+  for(let k=0;k<pts.length;k++){
+   const a=pts[k],b=pts[(k+1)%pts.length];
+   const face=(v,t)=>[v[0],y+unit*v[1],d+t];
+   frame.panel(face(a,-.106),face(b,-.106),face(b,0),face(a,0),k===0?0xd49950:0x784126);
+   frame.tri(face(a,-.105),face(b,-.105),[0,y,d-.105],0x623b26);
+   for(const v of [[0,0],b,a]){p.push(...face(v,.001));uv.push(.5+v[0]/w,1-(i+.5-v[1])/3)}
+  }
+  g.save();g.translate(0,step*i);
+  const grad=g.createLinearGradient(0,0,0,step);grad.addColorStop(0,a);grad.addColorStop(1,b);
+  g.fillStyle=grad;g.fillRect(0,0,1440,step);
+  for(let j=0;j<2;j++){
+   g.strokeStyle=j?'#fff3d4':tint;g.lineWidth=j?3:13;g.beginPath();
+   for(const [x,Y] of pts)g.lineTo(720+(j?.963:.986)*x*1440/w,110-Y*(j?175:204));
+   g.closePath();g.stroke()
+  }
+  const x=dir<0?180:1260;
+  g.save();g.translate(x,110);g.rotate(dir*Math.PI/2);
+  g.strokeStyle=tint;g.lineWidth=24;g.lineJoin='round';g.lineCap='round';
+  g.beginPath();g.moveTo(0,57);g.lineTo(0,-55);g.moveTo(-53,-3);g.lineTo(0,-56);g.lineTo(53,-3);g.stroke();g.restore();
+  g.textAlign='center';g.textBaseline='middle';g.font='bold 137px Georgia,serif';
+  g.fillStyle='#071929';g.fillText(text,dir<0?798:642,121,966);
+  g.fillStyle='#fff4d8';g.fillText(text,dir<0?798:642,113,966);g.restore();
+  for(const j of [-1,1])frame.tube(j*(w/2-.24),y+.126,d-.006,j*(w/2-.24),y+.126,d+.017,.024,.021,0xffce74,7)
  }
- const plate=new T.Mesh(new T.PlaneGeometry(2.22,1.26),signInk(c,{alphaTest:.44}));
- plate.name=name+' • directions';plate.position.set(x,y,z);plate.rotation.y=side===1?0:Math.PI;scene.add(plate)
+ for(const a of [-.86,.86]){
+  frame.box(a,.029,d-.128,.069,unit*3.83,.06,0x70402a);
+  if(!gateway)frame.box(a*.5,0,d-.115,.96,.12,.098,0x204455)
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));
+ geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ group.add(new T.Mesh(geometry,signInk(c)));
+ frame.mesh(group).castShadow=true
 }
 function wayfinding(scene){
  const frame=batch();
- for(const x of [-.89,.89]){
-  frame.tube(x,6.51,2.77,x,8.47,2.77,.022,.022,0x29404c);
-  frame.tube(x,6.73,2.77,x,6.86,2.77,.046,.046,0xe9b258)
+ for(const x of [-.86,.86]){
+  frame.tube(x,6.18,2.77,x,8.47,2.77,.033,.033,0x4b3429);
+  for(const y of [6.23,7.52,8.06])frame.tube(x,y,2.77,x,y+.101,2.77,.059,.059,0xd99e51)
  }
- frame.box(0,6.14,2.77,2.17,1.20,.116,0x12334a);frame.mesh(scene);
- directory(scene,0,6.14,2.705,-1,'PIER & BEACH',[['Games & Vault',0],['Tiki Bar · Kai',-1],['Sand · Mack',1]]);
- directory(scene,0,6.14,2.835,1,'SHORE STREET',[['Beach House',0],['Cottage',-1],['Arena · Studio',1]]);
- for(const x of [-22,7,24]){
-  directory(scene,x,2.58,-16.94,1,'SHORE STREET',[['Beach House',x>0?-1:1],['Cottage',-1],['Arena · Studio',1]]);
-  directory(scene,x,2.58,-17.46,-1,'BOARDWALK',[['Pier & Games',x>0?1:-1],['Tiki Bar · Kai',-1],['Sand · Mack',1]])
+ frame.mesh(scene);
+ directory(scene,0,6.86,2.694,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sculptures  ·  Mack',1,2]],true);
+ directory(scene,0,6.86,2.846,1,[['Beach House',0,0],['Studio  ·  Arena',1,2],['Cottage',-1,1]],true);
+ // Give each street junction its nearest destinations instead of
+ // repeating a full directory every few steps.
+ for(const x of [-22,7,34.95]){
+  const town=x<0?[['Cottage',-1,0],['Beach House',1,1],['Arena',1,2]]:
+   x>20?[['Boxing Arena',-1,2],['Free Studio',1,0],['Beach House',-1,1]]:
+   [['Beach House',-1,0],['Arena  ·  Studio',1,2],['Cottage',-1,1]];
+  const sea=x<0?[['Beach Rentals',-1,2],['Mack  ·  Sand',1,1],['Pier Games',-1,0]]:
+   x>20?[['Tiki Bar',1,1],['Kai  ·  Surfing',0,2],['Pier Games',1,0]]:
+   [['Pier & Vault',1,0],['Tiki Bar  ·  Kai',-1,1],['Rentals  ·  Mack',1,2]];
+  directory(scene,x,2.86,-17.2,1,town);
+  directory(scene,x,2.86,-17.2,-1,sea)
  }
 }
 

@@ -1,7 +1,10 @@
-import {lift517} from './land.js?v=18f5be870a';
-import {signInk} from './tackle.js?v=2d9651e653';
-import {upgradeCoast} from './architecture.js?v=18f5be870a';
-import {centerZ} from './dock.js?v=18f5be870a';
+import {metalType} from './metal-type.js?v=7f56554600';
+import {moveFleet} from './voyage5163.js?v=7f56554600';
+import {lightPier} from './lanterns.js?v=7f56554600';
+import {lift517} from './land.js?v=7f56554600';
+import {batch} from './tackle.js?v=7f56554600';
+import {upgradeCoast} from './architecture.js?v=7f56554600';
+import {centerZ} from './dock.js?v=7f56554600';
 import * as T from './three.js?v=18a1fb25';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
@@ -14,7 +17,9 @@ export async function coast(scene,renderer,signal){
  const xyz=new Float32Array(n*3),c=new Float32Array(n*3);
  for(let i=0;i<c.length;i++){xyz[i]=pos[i]/128;c[i]=Math.pow(colors[i]/255,2.2)}
  const normals=new Int8Array(bytes,8+n*6,n*3);
- const triangles=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
+ const oldCoast=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
+ const triangles=lightPier(scene,xyz,oldCoast);
+ moveFleet(xyz,c,normals,triangles,scene);
  // The sea is transparent. Carry the timber piles down through the sloping sand.
  const seabed=z=>-Math.min(9,Math.max(0,(z-33.09)*.39))-.035;
  for(let i=0;i<xyz.length;i+=3){
@@ -115,15 +120,27 @@ export async function coast(scene,renderer,signal){
  light.shadow.camera.updateProjectionMatrix(); light.shadow.mapSize.set(2048,2048);light.shadow.bias=-.00032;light.shadow.normalBias=.087;
  scene.add(light,light.target,new T.HemisphereLight(0xfff3ff,0xffccbd,1.60));
  scene.fog=new T.FogExp2(0xffd7bf,.0088);
- // Paint the blank pier arch on both sides.
- const sign=document.createElement('canvas');sign.width=1024;sign.height=288;
- const ctx=sign.getContext('2d');ctx.fillStyle='#0c3650';ctx.fillRect(0,0,1024,288);
- ctx.lineWidth=7;ctx.strokeStyle='#ffd880';ctx.strokeRect(10,10,1004,268);
- ctx.textAlign='center';ctx.fillStyle='#ffe29c';ctx.font='bold 55px Georgia,serif';
- ctx.fillText('T Y D R A T I O N',512,84);ctx.font='bold 119px Georgia,serif';ctx.fillText('Boardwalk',512,218);
- const ink=signInk(sign);
- for(const side of [-1,1]){const plaque=new T.Mesh(new T.PlaneGeometry(3.35,.92),ink);
-  plaque.position.set(0,8.55+lift517(2.77),2.77+side*.214);plaque.rotation.y=side<0?Math.PI:0;scene.add(plaque)}
+ // Two enamel faces and relief lettering can be read from the beach
+ // and from the top of the walkway without mirrored text.
+ for(const side of [-1,1]){
+  const face=new T.Group();scene.add(face);
+  face.position.set(0,8.55+lift517(2.77),2.77+side*.214);face.rotation.y=side<0?Math.PI:0;
+  const panel=batch(),type=batch();
+  panel.box(0,0,-.018,3.44,.956,.061,0x092b48);
+  for(const k of [-1,1]){
+   panel.box(0,k*.456,.034,3.39,.028,.042,0xf3bd68);
+   panel.box(k*1.682,0,.034,.027,.91,.042,0xf3bd68);
+   panel.box(k*1.008,.215,.039,.455,.012,.032,0xe4964b);
+   const x=k*1.451,y=.199;
+   for(const j of [-1,1]){
+    type.tri([x-.12,y,.05],[x,y+j*.046,.055],[x+.12,y,.05],0x66dcd5);
+    type.tri([x,y-.138,.05],[x+j*.04,y,.06],[x,y+.138,.05],0xffde9e)
+   }
+  }
+  metalType(type,'TYDRATION',0,.212,.021,1.33,.119,.03,.286,true);
+  metalType(type,'BOARDWALK',0,-.117,.028,3.03,.333,.073,.079,false);
+  panel.mesh(face);type.mesh(face,true)
+ }
  const uniform={time:{value:0},lightMode:{value:false}};
  const vert=`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
  const sky=new T.Mesh(new T.SphereGeometry(240,32,16),new T.ShaderMaterial({

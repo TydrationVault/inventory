@@ -1,13 +1,14 @@
-import {decor515} from './decor515.js?v=2d9651e653';
-import {armorStand} from './stand515.js?v=2d9651e653';
+import {wearable,isWearable} from './wearable5163.js?v=7f56554600';
+import {decor515} from './decor515.js?v=7f56554600';
+import {armorStand} from './stand515.js?v=7f56554600';
 import {playerAsset} from './player-asset.js?v=5e737daa';
-import {shelves} from './shelf.js?v=2d9651e653';
+import {shelves} from './shelf.js?v=7f56554600';
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
 import * as T from './three.js?v=18a1fb25';
-import {miniature} from './miniatures.js?v=2d9651e653';
+import {miniature} from './miniatures.js?v=7f56554600';
 import {icon} from './catch-art.js?v=d4719300';
-import {batch as part} from './tackle.js?v=2d9651e653';
+import {batch as part} from './tackle.js?v=7f56554600';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,
@@ -120,21 +121,22 @@ function dinosaur(parent,gold){
 }
 
 function releaseFigure(p){
+ p.request?.abort();p.request=null;
  if(!p.figure)return;
  p.figure.removeFromParent();
- p.figure.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
+ p.figure.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.uniforms?.map?.value?.dispose();o.material.dispose()}});
  p.figure=p.pose=null
 }
 
-// Build a solid from the union of balls along the medial axis of the art.
-// This keeps holes and fine details while giving each lobe its own round
-// cross-section. No facing transform, plane or uniform extrusion.
+// Items with only catalog artwork get two enamel faces and a machined
+// perimeter. Use planar UVs at the source aspect on both sides. Never wrap
+// a drawing over a sphere. The rim has its own texel outside the art.
 function solidFromArt(g,img,tint,width){
- const w=g.canvas.width,n=64,size=n*n;
+ const w=g.canvas.width,n=160;
  g.clearRect(0,0,w,w);
  if(img){
-  const s=(w-20)/Math.max(img.width,img.height);
-  g.drawImage(img,(w-img.width*s)/2,(w-img.height*s)/2,img.width*s,img.height*s)
+  const scale=(w-64)/Math.max(img.width,img.height);
+  g.drawImage(img,(w-img.width*scale)/2,(w-img.height*scale)/2,img.width*scale,img.height*scale)
  }else{
   g.save();g.translate(w/2,w/2);
   for(let i=0;i<8;i++){
@@ -145,81 +147,47 @@ function solidFromArt(g,img,tint,width){
  }
  const small=canvas(n);
  small.drawImage(g.canvas,0,0,n,n);
- const mask=small.getImageData(0,0,n,n).data,depth=new Float32Array(size);
+ const pixels=small.getImageData(0,0,n,n).data,mask=(x,y)=>pixels[4*(y*n+x)+3];
  let l=n,t=n,r=0,b=0;
- for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){
-  const i=y*n+x;
-  if(mask[4*i+3]<80)continue;
-  depth[i]=Math.min(depth[i-1]+1,depth[i-n]+1,depth[i-n-1]+1.414,depth[i-n+1]+1.414);
-  l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+ for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++)if(mask(x,y)>90){
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
  }
  if(r<l||b<t)return img?solidFromArt(g,null,tint,width):new T.BufferGeometry();
- for(let i=size-n-1;i>=n;i--)if(depth[i])depth[i]=Math.min(depth[i],depth[i+1]+1,depth[i+n]+1,depth[i+n+1]+1.414,depth[i+n-1]+1.414);
- // At each interior pixel, combine spheres from local distance ridges.
- // xy is the original drawing plane and z is the depth of the solid.
- const volume=new Float32Array(size);
- let widest=0;
- for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
-  const i=x+n*y,d=depth[i];if(!d)continue;
-  const higher=Math.max(depth[i-1],depth[i+1],depth[i-n],depth[i+n]);
-  if(higher>d+.45&&d>1)continue;
-  const radius=d-.35,ext=Math.ceil(radius);
-  for(let dy=-ext;dy<=ext;dy++)for(let dx=-ext;dx<=ext;dx++){
-   const j=i+dy*n+dx,val=radius*radius-dx*dx-dy*dy;
-   if(val>0&&depth[j])volume[j]=Math.max(volume[j],val)
+ const unit=width*.94/Math.max(1,r-l+1,b-t+1),depth=width*.083;
+ const geom=new T.BufferGeometry(),pos=[],uv=[],col=[],idx=[];
+ const point=(x,y,z,color)=>{
+  pos.push((x-(l+r)/2)*unit,((t+b)/2-y)*unit,z);
+  if(color){uv.push(.024,.976);col.push(color.r,color.g,color.b)}
+  else {uv.push((x+.5)/n,1-(y+.5)/n);col.push(1,1,1)}
+ };
+ // Constant samples keep the brass band independent of dark silhouettes.
+ g.fillStyle='white';g.fillRect(0,0,29,29);
+ const brass=new T.Color(0xffce79),edge=new T.Color(0x8f5226),inlay=new T.Color(tint);
+ function quad(a,b,c,d){
+  const j=pos.length/3;for(const p of [a,b,c,d])point(...p);
+  idx.push(j,j+1,j+2,j,j+2,j+3)
+ }
+ for(const d of [depth,-depth])quad([l-1,b+1,d],[r+1,b+1,d],[r+1,t-1,d],[l-1,t-1,d]);
+ // March the alpha contour at subpixel precision, retaining inner holes.
+ for(let y=t-1;y<=b;y++)for(let x=l-1;x<=r;x++){
+  const q=[mask(x,y),mask(x+1,y),mask(x+1,y+1),mask(x,y+1)];
+  if(q.every(v=>v>90)||q.every(v=>v<=90))continue;
+  const sides=[],xs=[0,1,1,0],ys=[0,0,1,1];
+  for(let i=0;i<4;i++){
+   const j=(i+1)%4;
+   if((q[i]>90)===(q[j]>90))continue;
+   const f=(90.5-q[i])/(q[j]-q[i]);
+   sides.push([x+xs[i]*(1-f)+xs[j]*f,y+ys[i]*(1-f)+ys[j]*f])
   }
-  widest=Math.max(widest,radius)
- }
- const span=Math.max(r-l+1,b-t+1);
- const scale=Math.min(2.25,Math.max(.88,span*.31/Math.max(widest,1)));
- for(let i=0;i<size;i++)if(depth[i])volume[i]=Math.sqrt(Math.max(volume[i],.55*depth[i]**2));
- // Extend the last opaque texel to the edge for clean mipmapping.
- const image=g.getImageData(0,0,w,w),data=image.data;
- for(let pass=0;pass<5;pass++){
-  const prev=data.slice();
-  for(let k=w+1;k<w*w-w-1;k++)if(prev[k*4+3]<80){
-   for(const j of [k-1,k+1,k-w,k+w])if(prev[4*j+3]>=80){
-    for(let c=0;c<4;c++)data[4*k+c]=prev[4*j+c];break
-   }
+  for(let i=0;i<sides.length;i+=2){
+   const a=sides[i],b=sides[i+1];
+   const band=(p,d)=>[p[0],p[1],depth*d];
+   for(const [z,k,c] of [[-1,-.76,brass],[-.76,-.53,edge],[-.53,.53,inlay],[.53,.76,edge],[.76,1,brass]])
+    quad([...band(a,z),c],[...band(b,z),c],[...band(b,k),c],[...band(a,k),c])
   }
  }
- g.putImageData(image,0,0);
- g.save();g.globalCompositeOperation='destination-over';g.fillStyle=tint;g.fillRect(0,0,w,w);g.restore();
- const pos=[],uv=[],rgb=[],idx=[],pitch=width/Math.max(b-t+1,r-l+1);
- const ids=new Int16Array((n+1)**2);ids.fill(-1);
- function corner(x,y){
-  const key=y*(n+1)+x;
-  if(ids[key]!==-1)return ids[key];
-  const i=y*n+x;
-  const A=depth[i-n-1],B=depth[i-n],C=depth[i-1],D=depth[i];
-  const edge=Math.min(A,B,C,D)===0;
-  // Pull stepped edges in by part of one grid unit to smooth their outline.
-  const dx=.16*(!!B+!!D-!!A-!!C),dy=.16*(!!C+!!D-!!A-!!B);
-  const X=(x+dx-(l+r+1)*.5)*pitch,Y=((t+b+1)*.5-y-dy)*pitch;
-  const rad=(volume[i-n-1]+volume[i-n]+volume[i-1]+volume[i])*.25;
-  const z=pitch*(edge?.35:Math.max(.6,Math.min(rad*scale,span*.49)));
-  const brightness=clamp(.89+(C+D-A-B)*.09+.04*(A+C-B-D),.61,1.15);
-  const q=ids[key]=pos.length/3;
-  for(const side of [1,-1]){
-   pos.push(X,Y,z*side);uv.push((x+dx)/n,1-(y+dy)/n);
-   rgb.push(brightness,brightness,brightness)
-  }
-  return q
- }
- for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){
-  const i=y*n+x;if(!depth[i])continue;
-  const a=corner(x,y),c=corner(x+1,y),d=corner(x+1,y+1),e=corner(x,y+1);
-  idx.push(a,e,d,d,c,a,a+1,c+1,d+1,d+1,e+1,a+1);
-  if(!depth[i-1])idx.push(a,a+1,e+1,e+1,e,a);
-  if(!depth[i+1])idx.push(d,d+1,c+1,c+1,c,d);
-  if(!depth[i-n])idx.push(c,c+1,a+1,a+1,a,c);
-  if(!depth[i+n])idx.push(e,e+1,d+1,d+1,d,e)
- }
- const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
- geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
- geo.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));geo.setIndex(idx);geo.computeVertexNormals();
- return geo
+ for(const [name,data,size] of [['position',pos,3],['uv',uv,2],['color',col,3]])geom.setAttribute(name,new T.BufferAttribute(new Float32Array(data),size));
+ geom.setIndex(idx);geom.computeVertexNormals();return geom
 }
 
 // The staircase occupies its own strip in plan view. The landing and balcony
@@ -358,13 +326,13 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  // a rotating figure or a closed, lit, textured solid.
  function exhibit(id,kind,x,y,z,w,h,accent){
   id=({coffee:"1",dining:"4",pedestal:"10"})[id]||id;
-  const table=kind!=='frame',k=table?288:w<1?384:512;
+  const table=kind!=='frame',k=table?640:w<1?384:512;
   const g=canvas(k,Math.round(k*h/w));
   const slot={id,kind,...anchor(x,0,z,y+h*.55),center:y,width:w,span:h,angle:th};
   slots.push(slot);
   if(!table){paintings.push({g,tex:picture(g,x,y,z,w,h),id,accent,mount515:{position:pt(x,y,z+.065),w,h,angle:th}});return}
   const tex=new T.CanvasTexture(g.canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  const material=new T.MeshLambertMaterial({map:tex,vertexColors:true,side:T.DoubleSide});
+  const material=new T.MeshLambertMaterial({map:tex,alphaTest:.35,vertexColors:true,side:T.DoubleSide});
   const mesh=new T.Mesh(new T.BufferGeometry(),material);
   mesh.name='Tabletop '+id;mesh.visible=false;mesh.position.set(...pt(x,y,z));mesh.rotation.y=th;group.add(mesh);
   const record={g,tex,id,mesh,width:w,base:mesh.position.y,angle:th};
@@ -504,7 +472,23 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    }
    if(p.mesh&&it){
     const title=it.title||it.name||'',figure=new T.Group(),skeleton=new T.Group();
-    const pose=/^(?:golden )?t[- ]?rex$/i.test(title)?dinosaur(skeleton,/gold/i.test(title)):miniature(skeleton,title);
+    // Keep an enamel copy visible while the detailed piece streams.
+    // Invalidate both network completions when a slot changes or a guest exits.
+    if(isWearable(title)){
+     const request=p.request=new AbortController();
+     wearable(skeleton,title,request.signal).then(ok=>{
+      if(!ok)return;
+      if(gone||request.signal.aborted||request!==p.request){
+       releaseFigure({figure:skeleton});return
+      }
+      if(p.pending){p.pending.onload=p.pending.onerror=null;p.pending=null}
+      printArt(p,null);p.figure=figure;figure.name='Wardrobe piece '+p.id;
+      figure.add(skeleton);group.add(figure);
+      figure.position.copy(p.mesh.position);figure.scale.setScalar(p.width*1.16);
+      figure.position.y=p.base-p.width*.42;figure.rotation.y=p.angle;
+     });
+    }
+    const pose=isWearable(title)?null:/^(?:golden )?t[- ]?rex$/i.test(title)?dinosaur(skeleton,/gold/i.test(title)):miniature(skeleton,title);
     if(pose){
      printArt(p,null);
      p.figure=figure;figure.name='Sculpture '+p.id;
@@ -619,17 +603,27 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  }
  function bedSet(x,z,frameID){
   at(x,0,z,0,()=>{
-   const w=villa?2.72:loft?2.31:1.93;
-   shade(0,1.19,w+.27,2.58);block(0,1.21,w,2.42,1.13);
-   soft(0,.641,.14,w+.065,1.234,.221,wood);
-   soft(0,.46,1.292,w,.315,2.203,ivory,.124);
-   soft(0,.235,1.272,w+.044,.288,2.204,oak);
-   soft(0,.597,1.64,w+.104,.267,1.538,linen,.124);
-   box(0,.737,1.963,w-.032,.022,.509,ocean);
+   const w=villa?3.17:loft?2.65:2.16,d=villa?3.21:loft?2.94:2.73;
+   shade(0,d/2,w+.31,d+.24);block(0,d/2,w+.11,d,1.28);
+   soft(0,.71,.14,w+.12,1.37,.221,wood);
+   for(const i of [-1,0,1])soft(i*w*.319,1.037,.256,w*.304,.557,.095,ocean,.048);
+   soft(0,.488,d/2+.097,w,.338,d-.205,ivory,.124);
+   soft(0,.235,d/2+.082,w+.044,.288,d-.17,oak);
+   soft(0,.625,(d+.893)/2,w+.104,.267,d-.893,linen,.124);
+   box(0,.766,d-.536,w-.032,.023,.664,ocean);
    for(const j of [-1,1]){
-    box(0,.75,1.963+j*.18,w-.055,.01,.026,mint);
-    soft(j*w*.234,.739,.54,w*.421,.22,.528,ivory,.163);
-    soft(j*w*.234,.821,.799,w*.305,.187,.28,clay,.103)
+    box(0,.781,d-.536+j*.269,w-.055,.012,.023,mint);
+    soft(j*w*.234,.766,.595,w*.421,.224,.588,ivory,.153);
+    soft(j*w*.234,.864,.86,w*.29,.218,.28,clay,.103);
+    if(villa){
+     const k=j*(w/2+.512);
+     block(k,.57,.734,.7,1.47);
+     soft(k,.368,.57,.691,.586,.644,oak,.061);
+     box(k,.663,.57,.729,.067,.687,ivory);
+     box(k,.466,.897,.603,.275,.032,wood);box(k,.463,.931,.214,.034,.051,gilt);
+     cyl(k,.771,.57,.154,.15,ocean,.135);cyl(k,.956,.57,.038,.261,brass);
+     cyl(k,1.211,.57,.264,.331,ivory,.183);cyl(k,1.055,.57,.268,.024,brass,.262)
+    }
    }
    frame(frameID,0,2.17,0,w*.757,.822,true)
   })
@@ -930,7 +924,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   closet=wardrobe(-1.956,Z-.089,pi);
   bedSet(2.398,-Z+.09);bed=dogBed(3.09,1.516);
   sofa(-X+.68,.348,pi/2,'0');coffee(-1.832,.348);
-  plant(-3.323,2.762,1.04);plant(3.621,-2.981,.615);pendant(-1.832,.348,2.599);
+  plant(-3.323,2.762,1.04);pendant(-1.832,.348,2.599);
   at(X-.082,0,.557,-pi/2,()=>{
    frame('2',-.68,1.786,0,.864,1.14,true);frame('3',.69,1.786,0,.864,1.14)
   })
@@ -966,9 +960,9 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   // A line of small art pieces leads up to the landing.
   frame('5',-.194,1.747,-Z+.082,1.02,1.181,true);
   at(0,rise,0,0,()=>{
-   closet=wardrobe(2.857,-Z+.092);
-   deck(2.85,5.9,6.56);bedSet(4.656,-Z+.092);plant(5.623,4.29);
-   frame('6',1.588,1.723,-Z+.082,1.056,1.347,true);
+   closet=wardrobe(1.55,-Z+.092);
+   deck(2.85,5.9,6.56);bedSet(4.602,-Z+.092);plant(5.623,4.29);
+   at(X-.082,0,-2.318,-pi/2,()=>frame('6',0,1.872,0,.938,1.347,true));
    at(X-.082,0,.392,-pi/2,()=>{
     for(let i=0;i<3;i++)frame(String(7+i),(i-1)*1.32,1.82,0,.86,1.118,!!(i%2));
     box(0,.704,.268,3.61,.172,.451,oak);block(0,.281,3.61,.526,.79);
@@ -1011,9 +1005,9 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   for(const i of [-1,0,1])pendant(-5.837+1.222*i,-3.098,2.628,.345);
   plant(-7.285,-3.071,.588,1.082);
   sofa(-X+.68,1.711,pi/2,'0');coffee(-6.442,1.711);
-  closet=wardrobe(X-.088,-3.19,-pi/2);
-  dining(5.301,2.508);bedSet(5.747,-Z+.091);bed=dogBed(1.783,-4.772);
-  plant(7.832,-4.747,1.276);plant(3.697,-4.753,.946);
+  closet=wardrobe(X-.088,-1.56,-pi/2);
+  dining(5.301,2.508);bedSet(5.656,-Z+.091);bed=dogBed(1.783,-4.772);
+
   // Corbelled slat wall separates the sleeping alcove and public gallery.
   for(let i=0;i<14;i++)box(2.873,H/2,-5.435+i*.313,.145,H,.132,wood);
   block(2.873,-3.389,.154,4.208,H);
@@ -1026,12 +1020,12 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    frame('2',-.547,1.712,0,.781,1.147,true);frame('3',.547,1.712,0,.781,1.147)
   });
   frame('5',1.833,1.834,-Z+.082,1.194,1.11,true);
-  at(X-.082,0,.423,-pi/2,()=>{
-   for(let i=0;i<4;i++)frame(String(i+6),(i-1.5)*1.338,1.926,0,1.013,1.629,i%2);
-   box(0,.625,.36,5.398,.156,.497,oak);
-   for(const l of [-2.548,-1.321,1.321,2.548])box(l,.284,.374,.076,.565,.373,wood);
-   block(0,.38,5.401,.55,.74);
-   for(const x of [-2.29,2.29])plant(x,.344,.578,.702)
+  at(X-.082,0,1.38,-pi/2,()=>{
+   for(let i=0;i<4;i++)frame(String(i+6),(i-1.5)*.904,1.846,0,.635,1.125,i%2);
+   box(0,.625,.36,3.64,.156,.497,oak);
+   for(const l of [-1.693,-.87,.87,1.693])box(l,.284,.374,.076,.565,.373,wood);
+   block(0,.38,3.64,.55,.74);
+   plant(1.55,.344,.496,.702)
   });
   // Five prints and four miniatures on the gallery side of the screen.
   at(2.792,0,-3.416,-pi/2,()=>{

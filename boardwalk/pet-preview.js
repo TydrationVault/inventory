@@ -1,5 +1,5 @@
 import * as T from './three.js?v=18a1fb25';
-import {petArt} from './pet-art.js?v=2d9651e653';
+import {petArt} from './pet-art.js?v=7f56554600';
 
 // Keep the actual player's companion in the scene. This is its own rig and
 // renderer, using the same verified breed asset and collar as the Boardwalk.

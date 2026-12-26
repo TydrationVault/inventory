@@ -1,7 +1,7 @@
 import {mastery} from './mastery.js?v=d4719300';
-import {actions} from './poses.js?v=2d9651e653';
+import {actions} from './poses.js?v=7f56554600';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=2d9651e653';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=7f56554600';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -398,5 +398,5 @@ export async function person(avatar,signal){
    clearance=Math.max(clearance,group.position.y+scale*top+.06)
   }
  }
- return {group,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},grip:gestures.grip,surf};
+ return {group,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,surf};
 }

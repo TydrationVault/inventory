@@ -1,10 +1,12 @@
-// Left as you approach the circle. Both banks have five unshared casting marks.
+import {shopMark} from './signcraft.js?v=7f56554600';
+// Eight perimeter bays and two at the straight end of the bridge.
 import * as T from './three.js?v=18a1fb25';
-import {person} from './person.js?v=2d9651e653';
-import {counter,castingAngles} from './dock.js?v=18f5be870a';
-export const spots=castingAngles.map(a=>({
- x:14.8*Math.cos(a),z:counter.z+14.8*Math.sin(a),yaw:Math.PI/2+a
-}));
+import {person} from './person.js?v=7f56554600';
+import {counter,castingAngles,castingRadius} from './dock.js?v=7f56554600';
+export const spots=[
+ ...castingAngles.map(a=>({x:castingRadius*Math.cos(a),z:counter.z+castingRadius*Math.sin(a),yaw:Math.PI/2+a})),
+ ...[-1,1].map(side=>({x:2.91*side,z:42.32,yaw:side*Math.PI/2}))
+];
 export const shop=counter;
 const tau=2*Math.PI,navy=0x112f45,teal=0x167470,amber=0xffba40,white=0xfff6db,red=0xfa432e;
 const sat=x=>Math.min(1,Math.max(0,x)),ease=x=>(x=sat(x),x*x*(3-2*x));
@@ -55,16 +57,17 @@ export function signInk(canvas,settings={}){
  return ink
 }
 export function sign(parent,w,h,x,y,z,label){
- const c=document.createElement('canvas');c.width=1024;c.height=Math.round(c.width*h/w);
- const g=c.getContext('2d');g.fillStyle='#0d3749';g.fillRect(0,0,c.width,c.height);
- g.strokeStyle='#fbc469';g.lineWidth=7;g.strokeRect(10,10,c.width-20,c.height-20);
- g.font='900 '+Math.round(c.height*.67)+'px Arial,sans-serif';g.fillStyle='#fff3cb';g.textAlign='center';g.textBaseline='middle';
- // Avoid stretching long place names vertically into spindly letters.
- const fit=c.width*.904/g.measureText(label).width;
- if(fit<.8)g.font='900 '+Math.round(c.height*Math.max(.42,.67*fit/.8))+'px Arial,sans-serif';
- g.fillText(label,c.width*.5,c.height*.537,c.width*.904);
+ const c=shopMark(label,w,h);
+ const frame=new T.Group();frame.name='Sign • '+label;frame.position.set(x,y,z);frame.rotation.y=Math.PI;parent.add(frame);
  const m=new T.Mesh(new T.PlaneGeometry(w,h),signInk(c));
- m.position.set(x,y,z);m.rotation.y=Math.PI;parent.add(m)
+ m.position.z=.014;frame.add(m);
+ const rim=batch(),lip=Math.min(.033,h*.058);
+ rim.box(0,0,-.027,w+.045,h+.048,.074,0x6a3623);
+ for(const v of [-1,1]){
+  rim.box(0,v*(h*.5+.008),.007,w+.042,lip,.04,0xcc914c);
+  rim.box(v*(w*.5+.008),0,.007,lip,h+.01,.04,0x89512a)
+ }
+ rim.mesh(frame)
 }
 // Put the direction markers on the counter. Both are within its
 // solid footprint, away from the adjacent casting marks and camera.
@@ -75,6 +78,61 @@ function entries(stand,b){
   b.box(side*1.316,.61,.71,.04,.43,1.38,navy);
   sign(board,1.31,.38,0,0,-.012,'FISHING')
  }
+}
+// One etched brass plate design. All ten bays share its texture and a
+// single draw call, with the point of the crest facing open water.
+function fishingPlates(scene){
+ const tile=document.createElement('canvas');tile.width=tile.height=256;
+ const g=tile.getContext('2d'),ink='#0a2533';
+ const ramp=(a,b,...stops)=>{
+  const grad=g.createLinearGradient(0,a,0,b);
+  stops.forEach((c,i)=>grad.addColorStop(i/(stops.length-1),c));
+  return grad
+ };
+ const brass=ramp(6,246,'#ffebac','#be802e','#fff1b7','#dd993f','#8a501d');
+ const enamel=ramp(25,234,'#16857d','#0b5363','#082c42','#081d2b');
+ const silver=ramp(76,182,'#e9fffc','#6bcac3','#effef1','#a4dbd0');
+ const path=(d,fill,stroke,w)=>{
+  const p=new Path2D(d);
+  if(fill){g.fillStyle=fill;g.fill(p)}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p)}
+ };
+ g.lineJoin='round';g.lineCap='round';
+ const crest='M128 8 L155 33 Q225 46 242 128 Q217 206 128 236 Q39 206 14 128 Q31 46 101 33Z';
+ path(crest,brass,ink,8);
+ g.translate(128,126);g.scale(.89,.89);g.translate(-128,-126);
+ path(crest,enamel,ink,3);
+ path('M40 104 Q60 55 106 52 M150 52 Q196 55 216 104 M53 167 Q84 204 128 215 Q172 204 203 167',null,'#d9aa58',3.4);
+ path('M112 52 L128 28 L144 52 L128 46Z',brass);
+ path('M39 126 L44 133 L39 140 L34 133Z M217 126 L222 133 L217 140 L212 133Z',brass);
+ // A leaping bonito with a deeply forked tail, raised fin and silver flank.
+ path('M58 104 Q75 121 91 119 Q111 98 126 96 L110 78 Q142 79 155 91 Q181 89 204 104 Q183 150 139 154 L118 171 L125 152 Q109 151 93 139 Q79 142 66 166 L68 134Z',silver,ink,4);
+ path('M89 128 Q148 78 203 105 Q156 97 118 130Z','#177681');
+ path('M156 123 Q127 124 114 144 Q143 138 156 123 M111 80 Q131 82 144 94 L126 99Z',brass);
+ path('M166 107 Q155 120 169 141 M202 108 L187 117',null,ink,3);
+ g.beginPath();g.arc(180,108,4.4,0,tau);g.fillStyle=ink;g.fill();
+ path('M80 173 Q95 162 109 173 T138 173 T167 173 L176 171 M104 188 Q114 181 126 188 T151 188',null,'#76ede3',5);
+ const pos=[],uv=[],idx=[];
+ for(const {x,z,yaw} of spots){
+  const u=Math.sin(yaw),v=-Math.cos(yaw),i=pos.length/3;
+  for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
+   const w=(a-.5)*1.33,h=(b-.5)*1.33;
+   pos.push(x-v*w+u*h,2.027,z+u*w+v*h);uv.push(a,b)
+  }
+  idx.push(i,i+1,i+2,i,i+2,i+3)
+ }
+ // Repeat the insignia on the front of the bait counter.
+ const i=pos.length/3;
+ for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
+  pos.push(shop.x-.044,2.54+(b-.5)*.77,shop.z+(a-.5)*.77);uv.push(a,b)
+ }
+ idx.push(i,i+1,i+2,i,i+2,i+3);
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
+ geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ geo.setIndex(idx);
+ const mesh=new T.Mesh(geo,signInk(tile,{alphaTest:.48,toneMapped:false}));
+ mesh.name='Casting marks';scene.add(mesh)
 }
 export async function pier(scene,signal){
  const stand=new T.Group();stand.position.set(shop.x,2,shop.z);stand.rotation.y=Math.PI/2;scene.add(stand);stand.name='Bait and tackle';
@@ -97,13 +155,10 @@ export async function pier(scene,signal){
  b.box(0,2.81,-.06,3.07,.66,.1,wood);
  sign(stand,3.03,.62,0,2.81,-.124,'‹ Bait & Tackle ›');
  entries(stand,b);
- // Inlaid brass fish on the counter.
- for(let i=0;i<20;i++){
-  const edge=t=>[Math.cos(t)*.48-.07,.54+Math.sin(t)*.215,-.035];
-  b.tri([-.07,.54,-.035],edge(tau*i/20),edge(tau*(i+1)/20),amber)
+ for(const side of [-1,1]){
+  for(const k of [-1,0,1])b.box(side*.71,.54+k*.073,-.025,k?.46:.61,k?.014:.023,.025,0xe7b15d);
+  b.tube(side*1.116,.54,-.012,side*1.116,.54,-.044,.059,.048,0xffdc82,10)
  }
- b.tri([.30,.54,-.035],[.63,.70,-.035],[.63,.38,-.035],amber);
- b.tube(-.34,.58,-.036,-.34,.58,-.05,.037,.037,navy,10);
  for(const x of [-.92,.88]){
   b.tube(x,1.04,.22,x,1.32,.22,.116,.15,navy,12);
   b.tube(x,1.3,.22,x,1.35,.22,.16,.16,amber,12);
@@ -119,28 +174,7 @@ export async function pier(scene,signal){
  b.box(.46,1.18,.004,.055,.08,.025,amber);
  b.box(0,.135,1.07,2.41,.27,.94,wood); // raised service floor
  b.mesh(stand).castShadow=true;
- const paint=batch();
- for(const [slot,{x,z,yaw}] of spots.entries()){
-  // Four group emblems, with a brass casting stud on each adjacent spot.
-  if(![1,4,6,7].includes(slot)){
-   paint.tube(x,2.012,z,x,2.019,z,.243,.243,navy,22);
-   paint.tube(x,2.02,z,x,2.022,z,.212,.212,amber,22);
-   paint.tube(x,2.023,z,x,2.025,z,.145,.145,navy,22);
-   continue
-  }
-  paint.tube(x,2.012,z,x,2.018,z,.64,.64,amber,36);
-  paint.tube(x,2.019,z,x,2.021,z,.59,.59,navy,36);
-  const outX=Math.sin(yaw),outZ=-Math.cos(yaw);
-  const p=(a,h)=>[x+outZ*a+outX*h,2.024,z-outX*a+outZ*h];
-  for(let i=0;i<20;i++){
-   const pt=a=>p(.142*Math.sin(a),.246*Math.cos(a)+.065);
-   paint.tri(p(0,.065),pt(i*tau/20),pt((i+1)*tau/20),white)
-  }
-  paint.tri(p(0,-.11),p(-.16,-.32),p(.16,-.32),amber);
-  const [X,,Z]=p(.03,.185);
-  paint.tube(X,2.025,Z,X,2.029,Z,.027,.027,navy)
- }
- paint.mesh(scene,true).name='Casting marks';
+ fishingPlates(scene);
  const npc=await person({body:'masc',hat:'cap',hatColor:'#e18d33',hair:'short',facial:'none',hairColor:'#463122',skin:'#ca8e67',top:'hoodie',topColor:'#136779',bottom:'jeans',shoes:'sneakers'},signal);
  signal.throwIfAborted();
  const keeper=new T.Group();keeper.position.set(-.45,.27,1);keeper.rotation.y=Math.PI;

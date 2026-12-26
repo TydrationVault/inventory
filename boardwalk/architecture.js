@@ -1,8 +1,8 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers,lift517,entranceWidth} from './land.js?v=18f5be870a';
-import {towerShift} from './beach.js?v=18f5be870a';
-import {buildDock} from './dock.js?v=18f5be870a';
+import {flights,risers,lift517,entranceWidth} from './land.js?v=7f56554600';
+import {towerShift} from './beach.js?v=7f56554600';
+import {buildDock} from './dock.js?v=7f56554600';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -14,9 +14,17 @@ export function upgradeCoast(p,color,norm,idx){
  function raise(a,b,low,high,up){
   for(let i=a*3+1;i<b*3;i+=3)p[i]+=up*Math.min(1,Math.max(0,(p[i]-low)/(high-low)))
  }
+ // Five crossings line up with the five rail openings and the doorways.
+ // The other three paint groups would lead straight into the rail.
+ move(15350,15428,-3.95,0);
+ move(15428,15506,-.2,0);
+ move(15506,15584,8,0);
+ move(15662,15740,-2,0);
+ move(15740,15818,4,0);
  // Keep the balcony sightline open from the central promenade.
  // This contiguous coast.bin block includes the post, both lights and finial.
  move(162294,163635,7,0);
+ move(163635,164976,10.95,0); // clear the arena crossing and marquee
  // Shops, including signs and striped awnings. Keep pavement displays intact.
  for(const [a,b] of [[81293,86077],[86664,90936],[91370,95965],[97085,101858],[102530,107410],[108806,109484]])raise(a,b,1.18,3.54,1.36);
  for(const [a,b] of [[84743,85239],[90114,90706],[95143,95735],[101036,101628],[106588,107180]]){
@@ -60,7 +68,11 @@ export function upgradeCoast(p,color,norm,idx){
   }
  }
  for(let i=255207;i<258372;i++)p[3*i+1]+=lift517(2.77);
- for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]<36?35:37);
+ // Flat viewing points midway between lamps. Keep the wheel and the
+ // descent to the two fishing bays clear of telescope bases.
+ move(262668,264151,.37,-4);
+ move(264151,265634,-.37,-14);
+ for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]);
  // Whole lifeguard tower, including stair and roof flag, in coast.bin.
  move(295868,300520,...towerShift);
  // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
@@ -69,13 +81,17 @@ export function upgradeCoast(p,color,norm,idx){
  move(305754,311033,4.5,-8.5);
  raise(306992,310427,1.72,2.41,1.41); // beach bar
  for(const [a,b] of [[300520,301884],[303126,304490],[312725,314089]])raise(a,b,.25,1.4,1);
+ // Anchor sidewalk seats against fenced stretches between the crossings.
+ move(185681,186561,-5,-.6);
+ move(186561,187441,13.5,-.6);
+ move(187441,188321,3.5,-.6);
  // Re-seat the five original benches and lamps along rail sections. The
  // town-side approach now remains clear across the full length of the deck.
- for(const [a,b,dx] of [[192751,193120,-10],[201332,201701,-8],[206706,207075,10],[212080,212449,12],[217732,218101,0]])move(a,b,dx,3.44);
- for(const [a,b,dx] of [[193120,193695,-1.10],[198403,198978,0],[203777,204352,-9.50],[209429,210004,0],[214803,215378,1.10]])move(a,b,dx,4.02);
+ for(const [a,b,dx] of [[192751,193120,-10],[201332,201701,-25.4],[206706,207075,16.16],[212080,212449,12],[217732,218101,0]])move(a,b,dx,3.44);
+ for(const [a,b,dx] of [[193120,193695,-1.10],[198403,198978,0],[203777,204352,-9.50],[209429,210004,7.7],[214803,215378,1.10]])move(a,b,dx,4.02);
  move(201054,201332,-7.5,0,7/12); // rail opening west of the pier arch
  move(206428,206706,7.5,0,7/12);
- move(226041,227524,-3,0); // telescope
+ move(226041,227524,-12,0); // telescope
  let vertex=218101,cursor=300840;
  function quad(a,b,c,d,axis,sign,col){
   if(vertex+4>226041||cursor+6>311688)throw Error('Stair mesh too large');
@@ -101,7 +117,7 @@ export function upgradeCoast(p,color,norm,idx){
  }
  for(const [l,r,top,end] of flights){
   const dir=Math.sign(end-top),dz=(end-top)/risers;
-  const sections=Math.ceil((r-l)/4.8);
+  const sections=Math.ceil((r-l)/5.4);
   for(let i=0;i<risers;i++){
    const z=top+i*dz,Z=z+dz,y=2-(i+.5)*2/risers,Y=i===risers-1?0:y-2/risers;
    for(let j=0;j<sections;j++){
@@ -126,6 +142,19 @@ export function upgradeCoast(p,color,norm,idx){
     beam(x,.145,z-.071,z+.071,y+1.075,y+1.075,.05,[196,160,106])
    }
    for(const h of [.4,.91])beam(x,.105,lo+.08,hi-.08,height(lo+.08)+h,height(hi-.08)+h,h>.5?.105:.065,h>.5?[214,178,126]:[50,120,149])
+  }
+ }
+ // Return the stair rails into the pier. Follow both the taper and
+ // the rising deck, finishing flush with the old rail at the second span.
+ for(const side of [-1,1]){
+  const x=z=>side*(entranceWidth(z)-.1),deck=z=>2+lift517(z);
+  for(const z of [-.95,1,3,5,7.02]){
+   const post=z<0?side*4.99:x(z);
+   beam(post,z<0?.32:.154,z-.077,z+.077,deck(z),deck(z),1.05,[42,104,150])
+  }
+  for(const [z,Z] of [[-.95,1],[1,7.02]]){
+   beam(x(z),.115,z,Z,deck(z)+.46,deck(Z)+.46,.081,[50,128,167],x(Z));
+   beam(x(z),.145,z,Z,deck(z)+.95,deck(Z)+.95,.096,[239,218,182],x(Z))
   }
  }
  // Dark timber under the physical plank gaps. Keep the seams, without
@@ -159,6 +188,11 @@ export function upgradeCoast(p,color,norm,idx){
  let end=0;
  for(let i=0;i<cursor;i+=3){
   const a=idx[i],b=idx[i+1],c=idx[i+2];
+  // Omit the two low steps at the viewers. Their eyepieces are at
+  // standing height and the promenade stays clear across six metres.
+  if(a>=263969&&a<264151||a>=265452&&a<265634)continue;
+  if(a>=15272&&a<15350||a>=15584&&a<15662||a>=15818&&a<15896)continue;
+  if(a>=257182&&a<257208)continue; // remaining ticket-booth foot in front of the arch
   if(a>=11980&&a<=135455&&Math.max(p[a*3+2],p[b*3+2],p[c*3+2])< -25.1 && Math.max(p[a*3+1],p[b*3+1],p[c*3+1])>.034)continue;
   if(a>=229007&&a<241119&&spans.some(base=>a>=base+260&&a<base+380||a>=base+800&&a<base+968&&(Math.floor((a-base-800)/28)%3===1)))continue;
   idx[end++]=a;idx[end++]=b;idx[end++]=c

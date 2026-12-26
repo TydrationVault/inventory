@@ -192,8 +192,6 @@ export function bulbs(parent,points){
    }
    vec4 mv=modelViewMatrix*vec4(p,1.);
    brightness=wave*(1.-smoothstep(33.,65.,-mv.z))*smoothstep(.2,.75,-mv.z);
-   // Keep large lamp glows just in front of their glass housings.
-   if(params.x>.8)mv.xyz-=normalize(mv.xyz)*.23;
    mv.xy+=uv*params.x;
    gl_Position=projectionMatrix*mv;
    offset=uv;colour=tint;

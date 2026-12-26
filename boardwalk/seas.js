@@ -1,7 +1,7 @@
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
-import * as land from './land.js?v=18f5be870a';
-import {centerZ,radius,walkRadius} from './dock.js?v=18f5be870a';
-import boxes from './solids.js?v=18f5be870a';
+import * as land from './land.js?v=7f56554600';
+import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
+import boxes from './solids.js?v=7f56554600';
 const shore=33.09,edge=4.59,rim=radius+.62,far=83;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
@@ -12,8 +12,8 @@ export function onSea(x,z){
 // Waterline capsules along the four hulls, moored floats and marker.
 const hulls=[
  [59.8,53.8,54.1,64.1,2.69],[-53.3,55.75,-50.67,63.68,2.46],
- [-43.18,54.98,-45.16,57.54,1.62],[43.02,56.21,44.75,59.4,1.42],
- [40,50,40,50,1.32],[-40,50,-40,50,1.32],[-60,34.5,-60,34.5,.87]
+ [-43.18,54.98,-45.16,57.54,1.62],[46.02,72.21,47.75,75.4,1.42],
+ [32,61,32,61,2.22],[-50,44,-50,44,1.32],[58.73,51.56,60.93,52.73,1.04],[-60,34.5,-60,34.5,.87]
 ];
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 // The round pier uses every second post on its 50-segment perimeter.
@@ -54,7 +54,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   depth=Math.min(bed()-.65,depth+clamp(goal-depth,-dt*3.5,dt*2.95))
  }
  function passage(x,z){
-  if(z<.42||z>shore||Math.abs(x)>5.52)return false;
+  if(z<2.84||z>shore||Math.abs(x)>5.52)return false;
   for(const a of (z<7.02?[1.5,4.5].map(w=>w*land.entranceWidth(z<3?1.02:5.02)/5):[1.17,3.5]))if(Math.abs(Math.abs(x)-a)<.443&&Math.abs(z-1-4*Math.round((z-1)/4))<.44)return false;
   return true
  }
@@ -74,9 +74,6 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  function tryWater(dx,dz,dt){
   if(wet||inside()||!canEnter())return false;
   const x=m.x+dx,z=m.z+dz,air=player.air;
-  if(m.z>1.6&&m.z<6.7&&m.y>=1.95&&Math.abs(x)>land.walkEdge(m.z)&&Math.abs(m.x)<=land.walkEdge(m.z)+.001){
-    landward=true;enter();m.x=x;m.z=z;air.flying=true;air.v=0;air.y=m.y;return true
-  }
   if(m.z<shore&&m.y<.65&&Math.abs(x)<5.51&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
    landward=true;enter();lower(dx,dz);return true
   }

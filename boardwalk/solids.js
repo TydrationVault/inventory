@@ -1,17 +1,18 @@
-import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=18f5be870a";
-import {fairSolids} from './layout.js?v=18f5be870a';
-import {dockSolids} from './dock.js?v=18f5be870a';
+import {sandSolids,podiums,rentals,welcome,towerShift,chairShift,shifted} from "./beach.js?v=7f56554600";
+import {fairSolids,vaultCenter} from './layout.js?v=7f56554600';
+import {dockSolids} from './dock.js?v=7f56554600';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 const streetBench=x=>[
- [x-.9,x+.9,-16.635,-16.15,0,.45,'wood'],
- [x-.9,x+.9,-16.69,-16.58,0,.91,'wood'],
- ...[-.75,.75].map(t=>[x+t-.034,x+t+.034,-16.60,-16.21,0,.68,'wood'])
+ [x-.9,x+.9,-17.235,-16.75,0,.45,'wood'],
+ [x-.9,x+.9,-17.29,-17.18,0,.91,'wood'],
+ ...[-.75,.75].map(t=>[x+t-.034,x+t+.034,-17.20,-16.81,0,.68,'wood'])
 ];
 const deckBench=x=>[
  [x-.75,x+.75,-2.14,-1.677,2,2.46,'wood'],
  [x-.75,x+.75,-2.155,-2.09,2,2.86,'wood']
 ];
+const [marqueeX,marqueeZ]=podiums[0];
 export default [
  ...dockSolids,...fairSolids,...sandSolids,
  // Match the stage rim with narrow world-space strips. The deck
@@ -22,7 +23,7 @@ export default [
   for(let i=0;i<=500;i++){
    const angle=(i/500-.5)*Math.PI;
    for(const [x,z] of [[4.11*Math.sin(angle),-1.54+3.61*Math.cos(angle)],[(i/500-.5)*8.22,-1.72]]){
-    const X=c*x+s*z,Z=70.45+c*z-s*x,k=Math.floor(X*10);
+    const X=c*x+s*z,Z=vaultCenter.z+c*z-s*x,k=Math.floor(X*10);
     const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,2,7.7];
     r[2]=Math.min(r[2],Z);r[3]=Math.max(r[3],Z);
     bounds.set(k,r)
@@ -39,7 +40,7 @@ export default [
  [-46.24,-45.76,-17.44,-16.96,0.0,4.99],
  [-22.24,-21.76,-17.44,-16.96,0.0,4.99],
  [6.76,7.24,-17.44,-16.96,0.0,4.99],
- [23.76,24.24,-17.44,-16.96,0.0,4.99],
+ [34.71,35.19,-17.44,-16.96,0.0,4.99],
  [47.76,48.24,-17.44,-16.96,0.0,4.99],
  // Bandstand, kiosks, shelter and café. The extended roofs are independent of the bases.
  [-56.6,-51.4,-16.55,-11.35,0,4.2],
@@ -54,29 +55,32 @@ export default [
  [9.275,9.445,-10.445,-10.275,0,3.8],
  [14.555,14.725,-15.725,-15.555,0,3.8],
  [14.555,14.725,-10.445,-10.275,0,3.8],
- ...[-27,3,29].flatMap(streetBench),
+ ...[-32,16.5,32.5].flatMap(streetBench),
  // Deck seating, lamps and telescopes
- ...[-58,-20,22,48,60].flatMap(deckBench),
+ ...[-58,-37.4,28.16,48,60].flatMap(deckBench),
  [-55.01,-54.59,-1.89,-1.47,1.99,5.97],
  [-29.91,-29.49,-1.89,-1.47,1.99,5.97],
  [-15.41,-14.99,-1.89,-1.47,1.99,5.97],
- [18.09,18.51,-1.89,-1.47,1.99,5.97],
+ [25.79,26.21,-1.89,-1.47,1.99,5.97],
  [43.19,43.61,-1.89,-1.47,1.99,5.97],
- [-13.26,-12.74,-2.4,-1.59,2,3.67],
+ [-22.26,-21.74,-2.4,-1.59,2,3.67],
  [13.74,14.26,-2.4,-1.59,2.0,3.67],
  // Telescopes, beach prop and gate
- [2.7,3.51,34.74,35.26,2.0,3.67],
- [-3.51,-2.7,36.74,37.26,2.0,3.67],
+ [3.29,3.89,30.74,31.26,3.15,4.82],
+ [-3.89,-3.29,22.74,23.26,3.15,4.82],
+ // Only the four paired lamps remaining on the straight spans have posts.
+ ...[11.02,19.02,27.02,35.02].flatMap(z=>[-3.55,3.55].map(x=>[
+  x-.19,x+.19,z-.19,z+.19,z>32?2.65:3.15,9.3
+ ])),
  // Keep the original stair open up to Mack, with the hut and rails solid.
  shifted(towerShift,[-22.16,-17.84,12.21,18.36,0.0,6.01]),
  [-35.534,-35.479,17.59,21.42,0,3.06],[-34.521,-34.466,17.59,21.42,0,3.06],
  [-2.93,-2.43,2.52,3.02,2,7.7],
  [2.43,2.93,2.52,3.02,2,7.7],
- [2.69,3.38,1.09,1.59,2,4.08], // welcome sign
- [3.38,4.07,.71,1.21,2,4.08],
+ [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,2,4.08],
  // Posts line up with the edge of the sculpture sign.
- ...[-30,-26].map(x=>[x-.11,x+.11,2.54,2.76,0,4]),
- [-28,-24,11.76,13.34,0,3.26], // Beach rentals
+ ...[-2,2].map(t=>[marqueeX+t-.11,marqueeX+t+.11,marqueeZ-.96,marqueeZ-.74,0,4]),
+ [rentals.x-2,rentals.x+2,rentals.z-.79,rentals.z+.79,0,3.26], // Beach rentals
  // Beach bar and stools
  [15.5,23.5,.5,6,0,3.76],
  [15.92,18.38,5.95,6.46,0,1.2],
@@ -119,9 +123,9 @@ export const roofs=[
  [9.18,14.82,-15.82,-10.18,3.44,5.86],
  // Beach bar
  [14.95,24.05,-.18,7.18,3.38,5.97],
- [-28.32,-23.68,11.34,13.74,2.44,3.46],
+ [rentals.x-2.32,rentals.x+2.32,rentals.z-1.21,rentals.z+1.19,2.44,3.46],
  // Sand marquee and pennants
- [-30.32,-25.68,2.57,2.73,2.6,3.73],
+ [marqueeX-2.32,marqueeX+2.32,marqueeZ-.93,marqueeZ-.77,2.6,3.73],
  // Umbrella fabric
  [-32.67,-30.67,7,9,2.61,3.19],
  [-40.67,-38.67,23.6,25.6,2.61,3.19],
