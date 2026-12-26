@@ -5428,6 +5428,19 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
 @media(min-width:900px){#bw .vl44:is([data-mode=menu],[data-mode=review]){align-items:center;justify-content:flex-end;padding-right:clamp(16px,3.5vw,70px);background:linear-gradient(270deg,#0711248c,transparent 56%)}#bw .vl44:is([data-mode=menu],[data-mode=review]) .bw-card{max-width:min(39vw,420px)}}
 @media(max-width:435px),(max-height:675px){#bw .vl44 .bw-scroll{gap:8px;padding:10px 12px 12px}#bw .vl44 .vl-tile{padding:7px 4px;gap:5px;font-size:12px;min-height:61px}#bw .vl44 .vl-tile small{font-size:11px}#bw .vl44 .vl-info{font-size:13px}#bw .vl44 .vl-actions button{font-size:13px;padding:6px}}
 
+#bw .vl-clock{position:absolute;z-index:6;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,360px);text-align:center;pointer-events:none;display:grid;justify-items:center;gap:6px}
+#bw .vl-clock[hidden],#bw .vl-clock [hidden]{display:none}
+#bw .vl-clock .vl-digits,#bw .vl-clock .vl-notice{padding:7px 13px;background:#061c36ed;border:1px solid #80eddb8c;color:#92ffe7;border-radius:19px;font:700 14px/1.3 system-ui;box-shadow:0 4px 14px #0004;font-variant-numeric:tabular-nums}
+#bw .vl-clock.vl-short .vl-digits{border-color:#ffc360;color:#ffdc92}
+#bw .vl-clock .vl-notice{color:#fff0ce;border-color:#ffc7627c;border-radius:12px;font-size:13px}
+#bw .vl44 .vl-direct{display:flex;gap:4px 14px;flex-wrap:wrap;padding:8px 10px;min-height:48px}
+#bw .vl44 .vl-direct b{font-size:16px}
+#bw .vl44 .vl-direct small{font-size:12px;line-height:1.2}
+#bw .vl44[data-mode=receipt] .bw-scroll{gap:7px;padding:10px}
+@media(min-width:900px){#bw:has(.vl44:is([data-mode=review],[data-mode=menu])) .vl-clock{left:30%}}
+@media(max-width:899px){#bw .vl44[data-mode=menu]{padding-top:max(59px,env(safe-area-inset-top))}}
+@media(max-width:899px) and (max-height:680px){#bw .vl44[data-mode=menu]{padding-top:116px}#bw .vl-clock .vl-notice{font-size:12px}}
+
 /* Station inventory. All controls live inside the existing Boardwalk window. */
 #bw .vi44 .bw-card {
   width:min(100%,720px);
@@ -5497,6 +5510,46 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
 }
 
 </style>
+<style>
+.bf510-shop .bf510-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bf510-shop .bf510-tabs .t2-btn{min-width:0;font-size:clamp(11px,3.1vw,14px);min-height:42px;letter-spacing:0;line-height:1.15}
+.bf510-shop .bf510-tabs [data-ready]{position:relative}
+.bf510-shop .bf510-tabs [data-ready]::after{position:absolute;right:3px;top:3px}
+.ang-hero,.ang-goal,.ang-confirm{margin:10px 0 12px;border-radius:15px;border:1px solid #5192ac;padding:13px}
+.ang-hero{display:flex;align-items:center;gap:8px;background:radial-gradient(circle at 88% 15%,#24667788,transparent 52%),linear-gradient(105deg,#123854,#0c2b4c);color:white}
+.ang-copy{flex:1;min-width:0;display:grid;gap:5px;font-size:13px}
+.ang-copy strong,.ang-title{color:#ffe098;font:700 19px/1.16 Georgia,serif}
+.ang-copy small,.ang-goal small,.ang-confirm small{color:#d0e8f9;font-size:13px;line-height:1.3}
+.ang-copy span{color:#85f6dd;font-weight:700}
+.ang-progress{width:100%;height:7px;accent-color:#63efd2;border:none;background:#051830;border-radius:10px;overflow:hidden}
+.ang-progress::-webkit-progress-bar{background:#051830}.ang-progress::-webkit-progress-value{background:#63efd2}
+.ang-hero img{width:clamp(66px,18vw,99px);filter:drop-shadow(0 5px 4px #00264899)}
+.ang-title{margin:15px 0 7px}.ang-sub{display:flex;justify-content:space-between;align-items:center;gap:4px;margin:10px 0}
+.ang-sub .ang-title{margin:0}.ang-sub button{font-size:12px;padding:6px 10px}
+.bf510-body p.ang-note{font-size:13px;color:#c5e0f9;line-height:1.44;margin:6px 0 12px}
+.ang-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ang-stat,.ang-gear,.bf510-catch{--tier:#cfe6fa;--deep:#1a4267}
+[data-tier=uncommon]{--tier:#85f7b1;--deep:#155957}
+[data-tier=rare]{--tier:#6ad7ff;--deep:#115689}
+[data-tier=epic]{--tier:#d8afff;--deep:#4c347d}
+[data-tier=legendary]{--tier:#ffda71;--deep:#825021}
+[data-tier=mythic]{--tier:#ff98bb;--deep:#782f57}
+.ang-stat{min-width:0;display:grid;justify-items:center;align-content:center;gap:2px;background:linear-gradient(160deg,var(--deep),#091e38);padding:6px 1px 9px;border-radius:12px;border:1px solid var(--deep)}
+.ang-stat img{width:clamp(45px,15vw,74px);margin:-4px 0;filter:drop-shadow(0 3px 4px #010b1c80)}
+.ang-stat span{font-size:clamp(11px,3vw,13px);color:var(--tier);font-weight:800}
+.ang-stat b{font-size:clamp(14px,4.1vw,18px);color:white;font-variant-numeric:tabular-nums}
+.ang-goal,.ang-confirm{display:grid;grid-template-columns:1fr auto;gap:5px 10px;background:#122f50;font-size:14px}
+.ang-goal b,.ang-goal span,.ang-check{color:#80f3d4}.ang-goal span{font-size:13px}
+.ang-goal small,.ang-goal span,.ang-confirm strong,.ang-confirm small{grid-column:1/-1}
+.ang-goal.done{border-color:#2f826e}.ang-goal.locked{border-color:#36577b}.ang-goal.locked span,.ang-goal.locked b{color:#b3cdea}
+.ang-confirm{grid-template-columns:1fr 1.23fr;border-color:#c79645}
+.ang-confirm .t2-btn{min-width:0;padding-inline:2px;font-size:13px}
+.ang-gear .bf510-info b{color:var(--tier)}.ang-check{font-size:21px;margin-right:10px}
+.bf510-catch.bf510-rare[data-tier]{background:radial-gradient(ellipse at 50% 32%,var(--deep),#081f35fa 80%);border-color:var(--tier);box-shadow:0 10px 32px #02112266}
+.bf510-catch[data-tier] strong{color:var(--tier)}.bf510-catch[data-tier]{max-height:78dvh;overflow:auto;pointer-events:auto}
+@media(max-width:380px){.bf510-shop .bw-scroll{padding-inline:8px}.ang-gear .t2-btn,.ang-hero .t2-btn,.ang-sub .t2-btn{padding-inline:8px;font-size:12px}.ang-gear img{width:36px;height:36px}.ang-hero,.ang-goal,.ang-confirm{padding:9px}.ang-copy strong,.ang-title{font-size:17px}.bf510-shop .bf510-tabs{gap:2px}}
+
+</style>
 </head>
 <body>
 <a class="sh2-skip" href="#sh2main" id="sh2skip">Skip to the page</a>
@@ -5564,9 +5617,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260944'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260944'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260944'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261045'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261045'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261045'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5581,9 +5634,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260944'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260944'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260944" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260944'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261045'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261045'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261045'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -12979,7 +13032,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612260944";
+const HERO_PIC_V = "202612261045";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -17216,13 +17269,13 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612260944";
+const TYD_BUILD = "202612261045";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
   const f0 = window.fetch; if (!f0 || f0.__vc) return;
   const f = function (u) { const s = String(u && u.url || u || ""), watch = /supabase\.co\/(rest|functions|auth)\//.test(s) || /\/rest\/v1\/rpc\//.test(s);
-    if (!watch) return f0.apply(this, arguments); VCHK.inflight++; const p = f0.apply(this, arguments); const dn = () => { VCHK.inflight = Math.max(0, VCHK.inflight - 1); }; p.then(dn, dn); return p; };
+    if (!watch) return f0.apply(this, arguments); VCHK.inflight++; let p;try{p=f0.apply(this, arguments)}catch(e){VCHK.inflight--;throw e} const dn = () => { VCHK.inflight = Math.max(0, VCHK.inflight - 1); }; p.then(dn, dn); return p; };
   f.__vc = true; window.fetch = f;
 })();
 // Existing prompts and gifts also consult vBusy(). Updates bypass it.
@@ -17236,29 +17289,50 @@ function vBusy() {
   return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value?"typing":"";
 }
 async function vCheck(force) {
-  if(document.hidden||navigator.onLine===false||VCHK.checking||VCHK.pending)return;
+  if(VCHK.checking||VCHK.pending)return;
   const t=Date.now();
-  if(!force&&t-VCHK.last<2500)return;
+  if(!force&&t-VCHK.last<3000)return;
   VCHK.last=t;VCHK.checking=true;
   try{
     const v=await vLatest();
     VCHK.log.push([t,v]);if(VCHK.log.length>20)VCHK.log.shift();
     if(!v||Number(v)<=Number(TYD_BUILD))return;
     VCHK.pending=v;
-    vTry();
+    try{VCHK.channel?.postMessage(v)}catch{}
+    vTry()
   }finally{VCHK.checking=false}
 }
 async function vLatest(){
-  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),8000);
-  try{
-    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store",signal:ctl.signal});
-    if(r.ok){const v=String((await r.json())?.v||"");if(/^\d{10,14}$/.test(v))return v}
-  }catch{}finally{clearTimeout(timeout)}
-  return "";
+  async function read(path){
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),4500);
+    try{
+      const url=new URL(path,document.baseURI);
+      url.searchParams.set("t",Date.now()+"-"+Math.floor(Math.random()*1e6));
+      const r=await fetch(url.href,{cache:"no-store",signal:ctl.signal,credentials:"omit"});
+      if(r.ok){
+        const v=String((await r.json())?.v||"");
+        if(/^\d{10,14}$/.test(v))return v
+      }
+    }catch{}finally{clearTimeout(timer)}
+    return ""
+  }
+  // Use two independently cached paths. The second path also catches a
+  // valid but stale response. Do not wait for a stalled mirror on update.
+  const now=Date.now(),both=!!VCHK.pending||!VCHK.backup||now-VCHK.backup>=20000;
+  if(!both){
+    const v=await read("version.json");
+    if(v)return v;
+    return read("boardwalk/version.json")
+  }
+  VCHK.backup=now;
+  const latest=Number(VCHK.pending||(+TYD_BUILD+1));
+  const calls=["version.json","boardwalk/version.json"].map(read);
+  try{return await Promise.any(calls.map(async c=>{const v=await c;if(+v>=latest)return v;throw Error()}))}
+  catch{return (await Promise.all(calls)).sort((a,b)=>Number(b)-Number(a))[0]||""}
 }
 function vTry(){
   if(!VCHK.pending||VCHK.locked)return;
-  VCHK.locked=true;
+  VCHK.locked=true;VCHK.blockAt=Date.now();
   const safe=fn=>{try{return fn()}catch{}};
   const dialog=document.createElement("dialog");
   dialog.id="tyd-refresh";dialog.setAttribute("role","alertdialog");
@@ -17268,7 +17342,7 @@ function vTry(){
   const button=dialog.querySelector("button"),note=dialog.querySelector("div"),padHelp=dialog.querySelector("small");
   let checking=false,failed=false;
   function status(){
-    const saving=VCHK.inflight>0;
+    const saving=VCHK.inflight>0&&Date.now()-VCHK.blockAt<15000;
     const text=saving?"Finishing your last request…":checking?"Loading the update…":
       navigator.onLine===false?"Reconnect to the internet to refresh.":failed?"Update unavailable. Check your connection and try again.":"A new version is ready. Refresh your browser to continue.";
     if(note.textContent!==text)note.textContent=text;
@@ -17296,7 +17370,9 @@ function vTry(){
   safe(()=>v9AutoSet(false));
   safe(()=>{if(ARENA){ARENA.stop=true;ARENA.auto=false;ARENA.off?.();ARENA.timers?.forEach(clearTimeout);ARENA.v?.destroy?.()}});
   safe(()=>heroAudioStop());
-  safe(()=>BWK.forceUpdate());
+  if(document.fullscreenElement)safe(()=>document.exitFullscreen().catch(()=>{}));
+  const saved=safe(()=>BWK.forceUpdate());
+  if(saved){const msg=document.createElement("p");msg.className="v145-saved";msg.textContent=saved;note.after(msg)}
   document.querySelectorAll('audio,video').forEach(el=>safe(()=>el.pause()));
   // No fresh account mutations during the lock. Preserve already-sent fetches
   // and authentication renewal. Browser reload replaces this guard.
@@ -17328,7 +17404,7 @@ function vTry(){
   document.documentElement.classList.add("tyd-locked");
   const show=()=>{
     if(!dialog.isConnected)document.body.append(dialog);
-    if(!dialog.open){if(dialog.showModal)dialog.showModal();else dialog.setAttribute("open","")}
+    if(!dialog.open){safe(()=>dialog.showModal());if(!dialog.open)dialog.setAttribute("open","")}
     status()
   };
   show();
@@ -17352,14 +17428,21 @@ function vTry(){
 }
 (function(){
   const wake=()=>{if(!document.hidden)vCheck(false)};
-  document.addEventListener("visibilitychange",wake);
-  window.addEventListener("pageshow",e=>vCheck(e.persisted));
-  window.addEventListener("online",()=>vCheck(true));
+  // Validate a sibling tab's signal with our own release manifest.
+  try{
+    VCHK.channel=new BroadcastChannel("tydration-version");
+    VCHK.channel.onmessage=({data})=>{if(Number(data)>Number(TYD_BUILD)&&!VCHK.pending){VCHK.backup=0;vCheck(true)}};
+    VCHK.channel.postMessage(TYD_BUILD)
+  }catch{}
+  const resume=()=>{VCHK.backup=0;vCheck(true)};
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)resume()});
+  document.addEventListener("resume",resume);
+  window.addEventListener("pageshow",e=>e.persisted?resume():wake());
+  window.addEventListener("online",resume);
   window.addEventListener("focus",wake);
-  setInterval(()=>vCheck(true),12000);
-  // An activity can run without a page navigation, including in a restored tab.
-  window.addEventListener("pageshow",()=>vCheck(false));
-  document.addEventListener("resume",()=>vCheck(true));
+  const overdue=()=>{if(Date.now()-VCHK.last>7800)wake()};
+  for(const key of ["pointerdown","keydown","touchstart"])window.addEventListener(key,overdue,{capture:true,passive:true});
+  setInterval(()=>vCheck(true),8000);
   if(document.readyState==="complete")wake();else window.addEventListener("load",wake,{once:true})
 })();
 
@@ -31287,7 +31370,7 @@ const BWK = (function () {
       bindings(Object.keys(map.studio||{}))+'<button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
     const actionGrid='<p>D-pad to move · '+padName(0)+' select · '+padName(1)+' back · '+padName(4)+' / '+padName(5)+' tabs</p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.4</p>',actionGrid];
+      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.5</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -31524,7 +31607,7 @@ const BWK = (function () {
   const part = { over: ".bw-over", left: ".bw-left", tools: ".bw-tools", mid: ".bw-mid", low: ".bw-low", use: ".bw-use" };
   const API = { url, on, key: (c, down, up) => { KEYS[c] = { down, up }; }, pad: (i, down, up) => { PADS[i] = { down, up }; }, win, say, free, hold: (why, b) => { if (S) hold(S, why, b); }, flag: (k, x) => { if (x !== undefined) FLAG[k] = x; return FLAG[k]; },
     hud: k => S && part[k] ? q(S, part[k]) : null, world: () => S && S.inside ? S.world : null, W: () => S && S.W, me: () => ME ? ME.id : null, people: () => S ? S.people : new Map(), send: m => !!(S && S.net && S.net.send(m)), upsert: p => { if (S) up(S, p); }, audio: () => S && S.audio, option: (h, k, t, d, sub) => { DEF[k] = d; let s = SL.find(x => x[0] === h); if (!s) SL.push(s = [h, [], []]); s[2].push([k, t, sub]); }, get: k => S ? S.set[k] : load()[k], onSet: f => on("set", f) };
-  return { forceUpdate(){ if(S)leave(S,true) }, enter, get on() { return !!S; }, api: API, _: { room, clean, get S() { return S; }, ask, reset() { may = { id: null, ok: true }; } } };
+  return { forceUpdate(){ if(!S)return;let saved;try{saved=window.bwCheckpoint145?.(S)}finally{leave(S,true)}return saved }, enter, get on() { return !!S; }, api: API, _: { room, clean, get S() { return S; }, ask, reset() { may = { id: null, ok: true }; } } };
 })();
 
 /* Boardwalk bag. No separate local balance or inventory, including after re-entry. */
@@ -31579,7 +31662,9 @@ const BWK = (function () {
   }
   function confirmPurchase(name,p,data) {
     if((name==="bw_buy"||name==="order_ticket_claim")&&document.querySelector("#bw .bf510-main"))return;
-    if(name==="bw_buy"){
+    if(name==="fish_upgrade"){
+      if(!document.querySelector("#bw .bf510-main"))receipt(data.name+" equipped · "+number(data.paid)+" tickets")
+    }else if(name==="bw_buy"){
       const item=data.items?.find(i=>i.key===p.p_key);
       const count=Number(p.p_packs)||1;
       if(p.p_key==="bait-basic")receipt("Bought "+count+(count===1?" bait pack":" bait packs")+
@@ -31659,7 +31744,7 @@ const BWK = (function () {
       return wrap
     }
     const img = el("img", "bb-art");
-    const key = row.k || (row.key === "rod-common" ? "rod" : row.key === "bait-basic" ? "bait" : row.key);
+    const key = row.gearArt || row.k || (row.key === "rod-common" ? "rod" : row.key === "bait-basic" ? "bait" : row.key);
     const src = api.W()?.icon?.(key);
     if (!src) return el("span","bb-art bb-placeholder","◇");
     img.loading = "lazy"; img.src = src; img.alt = ""; img.draggable = false;
@@ -31675,6 +31760,11 @@ const BWK = (function () {
     const records = new Map(data.book.map(x => [x.k, x]));
     const fish = data.fish.map(f => ({ ...species.get(f.k), ...f, kind:"fish" }));
     const gear = data.items.filter(x => x.qty > 0 || x.kind === "bait" && data.kit);
+    for(const g of data.angler?.gear||[]){
+      if(!g.active)continue;
+      const i=gear.findIndex(x=>x.key===(g.kind==="rod"?"rod-common":"bait-basic"));
+      if(i>=0)gear[i]={...gear[i],name:g.name,rarity:g.rarity,gearArt:"tackle-"+g.kind+"-"+g.level}
+    }
     if(api.flag("surf5142")?.compass)gear.unshift({key:"kai-compass",name:"Kai’s compass",kind:"quest",qty:1,rarity:"rare"});
     const book = data.species.map(s => ({...s, ...records.get(s.k), kind:"entry"}));
     return { All:[...gear, ...fish], Gear:gear, Fish:fish, "Fish book":book };
@@ -31762,8 +31852,8 @@ const BWK = (function () {
     const track = el("div",""), fill = el("i","");
     fill.style.width = Math.min(100,count*100/(max||1))+"%"; track.append(fill);
     meter.append(el("span","",(book ? "Species" : "Cooler")+" "+count+" / "+max),track);
-    const choices = book ? ["All species","Caught","Missing"] : p.tab === "Gear" ?
-      ["All gear","Rod","Bait","Equipment","Cosmetic","Title",...(groups.Gear.some(x=>x.kind==="quest")?["Quest item"]:[])] : ["All rarities","Common","Uncommon","Rare","Epic"];
+    const choices = book ? ["All species","Caught","Missing","Common","Uncommon","Rare","Epic","Legendary","Mythic"] : p.tab === "Gear" ?
+      ["All gear","Rod","Bait","Equipment","Cosmetic","Title",...(groups.Gear.some(x=>x.kind==="quest")?["Quest item"]:[])] : ["All rarities","Common","Uncommon","Rare","Epic","Legendary","Mythic"];
     const orders = book ? ["Species","Most caught","Name"] : p.tab === "Gear" ?
       ["Type","Name","Equipped"] : p.tab==="All" ? ["Gear first","Recent","Heaviest","Value","Name"] : ["Recent","Heaviest","Value","Name"];
     const cycle = (field, items) => () => {
@@ -31774,7 +31864,7 @@ const BWK = (function () {
     const sort = btn("Sort · "+orders[p.order],"",cycle("order",orders));
     tools.append(filter,sort);
     const grid = el("div","bb-grid");
-    let items = groups[p.tab].filter(x=>!p.filter || (book ? !!x.n === (p.filter===1) :
+    let items = groups[p.tab].filter(x=>!p.filter || (book && p.filter<=2 ? !!x.n === (p.filter===1) :
       p.tab==="Gear" ? label(x.kind)===choices[p.filter] : rarity(x)===choices[p.filter].toLowerCase()));
     const order = orders[p.order];
     if (order==="Name") items.sort((a,b)=>a.name.localeCompare(b.name));
@@ -31903,7 +31993,7 @@ const BWK = (function () {
     }
     async function lookTackle(){
       const t=visit;
-      try{const s=await bag().state();if(t===visit)tackle=s;return s}catch(e){return null}
+      try{const s=await bag().state();if(t===visit){tackle=s;rodLook(s.angler)}return s}catch(e){return null}
     }
     // What the active quest says, for the catch card: "Quest 1 · 3/5"
     const questLine=o=>{const q=o?.list?.find(x=>x.state==="active");return q?"Quest "+q.slot+" · "+q.have+"/"+q.need:""};
@@ -32003,13 +32093,26 @@ const BWK = (function () {
       const world=A.world(),owner=A.me(),host=el("div","bw511-stage");
       const pending=el("div","bw511-load","Opening "+k.name+"…");
       let cleanup,court,active=true,round=null;
+      // Save only the current user's shot inputs. A receipt, offset, stars,
+      // cooldown and every ticket always come from the account service.
+      const saveKey="bw_arcade145_"+owner;
+      let recovery=k.resume145||null;
+      let run=recovery||{game:k.id,owner,shots:[]};
+      const checkpoint={game:k.id,save(){
+        if(!valid())return null;
+        try{sessionStorage.setItem(saveKey,JSON.stringify({...run,savedAt:Date.now()}));return k.id}
+        catch{return null}
+      }};
+      const onShot=shots=>{if(valid())run.shots=shots.map(s=>({...s}))};
       const win=A.win({title:k.name,cls:"bw513-live",full:true,node:host,onClose(){
         active=false;booth=null;
+        if(A.flag?.("arcade145")===checkpoint)A.flag("arcade145",null);
         try{cleanup?.()}finally{court?.dispose();refresh()}
       }});
       if(!win)return;
       booth=win;
       const valid=()=>active&&A.me()===owner&&A.world()===world;
+      A.flag?.("arcade145",checkpoint);
       const skip=button("Back to the pier",win.close,"bw-b");pending.append(skip);host.append(pending);
       const summary=({left})=>left>0?money(left)+" game tickets left today":"Daily limit reached · Play for fun";
       // Keep the same round, throws and request key across a timing retry.
@@ -32032,17 +32135,37 @@ const BWK = (function () {
       async function onStart(progress){
         round=null;
         if(!valid())return;
+        const saved=recovery;recovery=null;
+        if(!saved)run={game:k.id,owner,shots:[]};
+        run.startReq ||= request();run.finishReq ||= request();
         try{
-          const r=await timed("game_start",{p_game:k.id,p_req:request()},progress);
+          let r;
+          if(saved){
+            progress?.("Restoring your round…");
+            if(saved.practice)return {offset:0,note:"Practice · Restored",shots:saved.shots,restored:true};
+            if(!saved.round){
+              const pending=await timed("game_start",{p_game:k.id,p_req:run.startReq},progress);
+              if(!valid())return;
+              run.round=pending.round
+            }
+            r=await bag().rpc("game_resume",{p_round:run.round});
+            if(r.game!==k.id)throw Error("This round belongs to a different game.");
+          }else r=await timed("game_start",{p_game:k.id,p_req:run.startReq},progress);
           if(!valid())return;
           if(!r.round && r.left!==0)throw Error();
+          run.round=r.round;
           round={...r,readyAt:now()+Math.max(0,Math.min(30000,Number(r.min_ms)||0))};
-          return {offset:Number(r.offset)||0,note:summary(r)}
+          return {offset:Number(r.offset)||0,note:summary(r),shots:run.shots,restored:!!saved,receipt:r.receipt}
         }catch(e){
-          if(e.why==="off" && valid()){
-            win.close();A.say("The games are closed right now. You can still visit the Prize Counter.");
-            return;
+          if(!valid())return;
+          if(e.why==="off"){
+            win.close();A.say("The games are closed right now. You can still visit the Prize Counter.");return
           }
+          if(saved){
+            const message=e.why==="late"?"Your round expired after 30 minutes.":e.why==="gone"?"That round already ended. Check your bag.":"Couldn’t restore the round. Check your bag.";
+            win.close();A.say(message,5500);return
+          }
+          run.practice=true;
           return {offset:0,note:"Practice · No tickets this round"}
         }
       }
@@ -32059,11 +32182,18 @@ const BWK = (function () {
             if(!valid())return
           }
           progress?.("Checking result…");
-          const res=await timed("game_finish",{p_round:r.round,p_shots:shots,p_req:request()},progress);
+          const res=r.receipt||await timed("game_finish",{p_round:r.round,p_shots:shots,p_req:run.finishReq},progress);
           if(!valid())return;
           const earned=Number(res.tickets),bonus=Number(res.bonus)||0;
           const msg=earned>0?"+"+money(earned)+" tickets"+(bonus>0?" (includes "+money(bonus)+" bonus)":"")+" · "+money(res.balance)+" in bag":
             res.left===0?"Daily limit reached · Play for fun":"Aim for one star to earn tickets";
+          if(k.id==="rings"){
+            const perfect=Number(res.perfect_bonus)||0;
+            const detail=[bonus&&"+"+bonus+" daily",perfect&&"+"+perfect+" perfect"].filter(Boolean).join(" · ");
+            const line=earned>0?"+"+money(earned)+" tickets"+(detail?" (includes "+detail+")":""):msg;
+            return {score:Number(res.score),stars:Number(res.stars),message:line,landed:res.landed,
+              cooldown:r.receipt?r.cooldown_ms:res.cooldown_ms}
+          }
           return {score:Number(res.score),stars:Number(res.stars),message:msg}
         }catch(e){
           return e.why==="network"?"Connection lost. Check your bag for the result.":e.message||"Couldn't verify this round."
@@ -32073,12 +32203,29 @@ const BWK = (function () {
         const game=await A.W().loadGame();if(!valid())return;
         pending.remove();
         court=world.court(k.id);
-        cleanup=game.playGame({id:k.id,container:host,court,light:A.get("light"),cue:key=>world.fairCue?.(key),close:win.close,onStart,onFinish});
+        cleanup=game.playGame({id:k.id,container:host,court,light:A.get("light"),cue:key=>world.fairCue?.(key),close:win.close,onStart,onFinish,onShot});
         if(!valid())cleanup?.()
       }catch(e){
         if(valid()){win.close();A.say("Couldn’t open the game. Try again.",3500)}
       }
     }
+
+    function resumeArcade145(){
+      const owner=A.me(),key="bw_arcade145_"+owner;
+      if(!owner||!A.free()||booth||line)return false;
+      let saved;
+      try{saved=JSON.parse(sessionStorage.getItem(key));sessionStorage.removeItem(key)}catch{return false}
+      if(!saved||saved.owner!==owner)return false;
+      const names={rings:"Ring Toss",hoops:"Hoop Shot",cans:"Can Knockdown"};
+      if(!Object.hasOwn(names,saved.game)||!Number.isFinite(saved.savedAt)||
+         !Array.isArray(saved.shots)||saved.shots.length>(saved.game==="rings"?9:5)||
+         !saved.shots.every(s=>s&&[s.x,s.y,s.p].every(x=>Number.isFinite(x)&&Math.abs(x)<=2)))return false;
+      if(Date.now()-saved.savedAt>1800000){A.say("Your saved round expired after 30 minutes.",5500);return false}
+      launch({id:saved.game,name:names[saved.game],resume145:saved});
+      return true
+    }
+    A.on?.("in",()=>A.flag("resumeArcade145",resumeArcade145));
+
     const prizes=["lagoon-bubble","sunset-bubble","orchid-bubble","carnival-sunglasses","balloon-pin","striped-rod","striped-jacket","ringmaster-hat"];
     const titleKey="boardwalk-champion";
     function openPrizes(){
@@ -32196,8 +32343,52 @@ const BWK = (function () {
       const id = setTimeout(() => { if (line === c) fn(); }, Math.max(0,delay));
       c.timers.push(id); return id;
     }
+    const tierName=t=>t.charAt(0).toUpperCase()+t.slice(1);
+    const rodLook=a=>A.world()?.setRodLevel?.(a?.rod||1);
+    const gearNames=(a,n)=>a.gear.filter(g=>n?g.level===n:g.active).map(g=>g.name).join(" + ");
+    let recovering=false;
+    async function recover(save){
+      const id=A.me(),epoch=visit,valid=()=>epoch===visit&&id===A.me()&&!window.__VCHK?.pending;
+      if(!valid()||line||!bag())return false;
+      recovering=true;
+      try{
+        let r;
+        for(let i=0;i<4&&valid();i++){
+          try{r=await bag().rpc("fish_recover",{p_cast:save?.cast||null,p_req:save?.req||null});break}
+          catch(e){
+            if(e.why!=="gone")throw e;
+            if(!save?.req||save.cast||i===3){
+              if(valid()&&save)A.say("Your last cast is closed. Your cooler and bait are up to date.",4300);
+              return true
+            }
+            await new Promise(done=>setTimeout(done,500*(i+1)))
+          }
+        }
+        if(!valid()||!r)return false;
+        if(!r.recovered&&!save)return true;
+        await lookTackle();
+        if(!valid())return false;
+        if(r.caught&&r.fish){
+          reveal(r.fish,r.orders,r.completed_quest);
+          A.say("Catch saved · "+r.fish.name+" is in your cooler.",5000)
+        }else if(r.refunded)A.say("Cast interrupted · 1 bait returned. Cast again when ready.",5300);
+        else if(save&&r.why==="cancel")A.say("Cast closed · Your bait is up to date.",4000);
+        else if(save)A.say("Your last cast finished. Your fishing progress is up to date.",4000);
+        return true
+      }catch(e){
+        if(save&&valid())A.say("Couldn’t verify your cast. Rejoin to check it again.",6000);
+        return false
+      }finally{if(epoch===visit)recovering=false}
+    }
     function discard(cast) {
-      if (cast != null) bag().rpc("fish_cancel",{p_cast:cast}).catch(()=>{});
+      if(window.__VCHK?.pending)return;
+      if(cast==null)return;
+      const t=visit;
+      bag().rpc("fish_cancel",{p_cast:cast}).then(r=>{
+        if(t!==visit||line||!Number.isFinite(r.bait))return;
+        const b=tackle?.items?.find(i=>i.key==="bait-basic");
+        if(b)b.qty=r.bait;refresh()
+      }).catch(()=>{});
     }
     function stop() {
       const c = line; if (!c) return;
@@ -32208,14 +32399,22 @@ const BWK = (function () {
       A.flag("fishing",false);
       if (A.world()) pose(null);
     }
-    function reveal(f,orders,finished) {
+    function reveal(f,orders,finished,levelUp) {
       clearTimeout(fade);
-      const rare = String(f.rarity).toLowerCase()==="uncommon";
+      const tier=String(f.rarity||"common").toLowerCase(),rare=tier!=="common";
+      card.dataset.tier=tier;
       const tag = f.first ? "New species" : f.best ? "Personal best" : "In your cooler";
       if(rare)A.world()?.catchAccent?.();
       card.classList.toggle("bf510-rare",rare);
-      card.replaceChildren(el("strong","",rare ? "Uncommon" : "Common"),picture(f.k),
+      card.replaceChildren(el("strong","",tierName(tier)),picture(f.k),
         el("b","",f.name),el("div","",f.w+" lb  ·  "+f.l+" in  ·  "+money(f.v)+(Number(f.v)===1?" ticket":" tickets")),el("small","",tag));
+      if(levelUp){
+        const msg="Angler level "+levelUp.level+" · "+gearNames(levelUp,levelUp.level)+" unlocked";
+        card.append(el("div","bf5142-ready",msg));A.say(msg,6000);A.world()?.fairCue?.("point")
+      }else{
+        const goal=tackle?.angler?.quests.find(q=>!q.done);
+        if(goal)card.append(el("div","bf513-progress",goal.name+" · "+goal.have+"/"+goal.need));
+      }
       const progress = questLine(orders);
       const complete=orders?.list?.find(q=>q.slot===finished&&q.done&&!q.claimed);
       if(complete){
@@ -32227,7 +32426,7 @@ const BWK = (function () {
       const shortcut=window.BWPad?.current()?" · "+window.BWPad.prompt("interact"):"";
       card.append(button("Continue"+shortcut,()=>{card.hidden=true;refresh()},"bf513-next"));
       card.hidden = false; refresh();
-      fade = setTimeout(()=>{card.hidden=true;refresh();},complete?10000:rare?6500:5500);
+      fade = setTimeout(()=>{card.hidden=true;refresh();},(complete||levelUp)?10000:rare?6500:5500);
     }
     function failed(c,e) {
       if (line !== c) return;
@@ -32243,7 +32442,7 @@ const BWK = (function () {
       clearTimeout(c.biteTimer);
       const fail=()=>{
         if (line!==c || c.settled) return;
-        c.fight=null; c.settled=true; discard(c.cast);
+        c.fight=null; c.settled=true; bag().rpc("fish_reel",{p_cast:c.cast,p_ms:99999}).catch(()=>{});
         pose("miss"); A.say("The fish slipped away. Time three pulls in gold.");
         later(c,600,()=>pose("unequip")); later(c,1000,stop);
       };
@@ -32262,6 +32461,7 @@ const BWK = (function () {
     function reel(c,ms) {
       if (line!==c || c.settled) return;
       c.settled=true;
+      if(typeof vCheck==="function")vCheck(false);
       const miss = ms<0 || ms>c.window;
       pose(miss?"miss":"reel");
       const start = now();
@@ -32269,17 +32469,19 @@ const BWK = (function () {
       bag().rpc("fish_reel",{p_cast:c.cast,p_ms:ms}).then(result=>{
         // fish_reel marks the exact quest advanced by this catch, even if
         // the next quest is already active when the response arrives.
+        const levelUp=result.angler?.level>tackle?.angler?.level?result.angler:null;
         const prev=tackle?.orders,finished=result.completed_quest??(
           prev?.day===result.orders?.day&&result.orders?.currency==="tickets"?
            result.orders.list.find(q=>q.done&&!q.claimed&&prev?.list?.some(x=>x.slot===q.slot&&!x.done))?.slot:null);
         if (result.caught && result.fish && tackle && angler===visit) {
           if (!result.fish.id || !tackle.fish?.some(f=>f.id===result.fish.id)) tackle.fish?.push(result.fish);
           tackle.orders=result.orders||tackle.orders;
+          if(result.angler){tackle.angler=result.angler;rodLook(result.angler)}
         }
         if (line!==c) return;
         if (result.caught && result.fish) {
           later(c,1000-(now()-start),()=>{
-            pose("catch"); reveal(result.fish,result.orders,finished);
+            pose("catch"); reveal(result.fish,result.orders,finished,levelUp);
             later(c,850,()=>pose("unequip")); later(c,1250,stop);
           });
         } else {
@@ -32290,6 +32492,9 @@ const BWK = (function () {
       }).catch(e=>failed(c,e));
     }
     async function cast(spot) {
+      if(window.__VCHK?.pending)return;
+      if(recovering){A.say("Checking your last cast…");return}
+      if(typeof vCheck==="function")vCheck(false);
       // Say what is missing before anything is cast. The answer of a moment ago may be old, so ask again before saying no.
       if (needs(tackle)) {
         if (cast.asking) return; cast.asking=true;
@@ -32299,13 +32504,14 @@ const BWK = (function () {
       }
       if (A.world()?.act(A.me(),"equip")===false) return;
       card.hidden = true; A.flag("fishing",true);
-      const c = line = {k:"equip",timers:[],settled:false,pressed:false};
+      const c = line = {k:"equip",req:request(),timers:[],settled:false,pressed:false};
       A.send({t:"act",k:"equip"}); refresh();
       later(c,450,()=>{if (c.k==="equip") pose("cast");});
       later(c,1350,()=>{if (c.k==="cast") pose("wait");});
       try {
-        const r = await bag().rpc("fish_cast",{p_spot:spot,p_req:request()});
+        const r = await bag().rpc("fish_cast",{p_spot:spot,p_req:c.req});
         if (line!==c) { discard(r.cast); return; }
+        if(r.angler&&tackle){tackle.angler=r.angler;rodLook(r.angler)}
         c.cast=r.cast; c.window=Number(r.window_ms);
         const b=tackle?.items?.find(i=>i.key==="bait-basic");if(b && Number.isFinite(r.bait))b.qty=r.bait;
         if (c.pressed) return reel(c,-1);
@@ -32313,6 +32519,7 @@ const BWK = (function () {
         later(c,r.bite_ms,()=>{
           if (c.settled) return;
           if (document.hidden || now()>=due+c.window) return reel(c,99999);
+          if(typeof vCheck==="function")vCheck(false);
           c.shown=now();pose("bite");
           c.biteTimer=later(c,c.window,()=>reel(c,99999));
         });
@@ -32353,7 +32560,7 @@ const BWK = (function () {
       if (!win) return;
       store=win;
       const active=()=>store===win;
-      for(const name of ["Shop","Sell","Quests","How to"]) tabs.append(button(name,()=>{
+      for(const name of ["Shop","Gear","Sell","Quests","How to"]) tabs.append(button(name,()=>{
         if (busy || !state) return;
         tab=name;receiptNote("");win.body.scrollTop=0;
         if(Date.parse(state.orders?.ends)<=Date.now())load();else draw();
@@ -32371,7 +32578,7 @@ const BWK = (function () {
           const next=await bag().state();
           if (!active()) return;
           if (next.on?.fishing===false) {enabled=false;win.close();A.say("Fishing is closed right now.");return;}
-          state=tackle=next; busy=false; picked.clear(); if(!message)receiptNote(""); draw();
+          state=tackle=next; rodLook(state.angler); busy=false; picked.clear(); if(!message)receiptNote(""); draw();
         } catch(e) {
           if (!active()) return;
           busy=false; state=null; receiptNote(message);note.append(el("small","",errorText(e)));
@@ -32400,7 +32607,79 @@ const BWK = (function () {
         if(call) r.append(call);
         body.append(r); return r;
       }
+      function summaryCard(link){
+        const a=state.angler,goal=a.quests.find(q=>!q.done);
+        const box=el("section","ang-hero"),info=el("div","ang-copy");
+        info.append(el("strong","","Angler level "+a.level+ " / 5"),el("small","",state.kit?gearNames(a):"Get your free starter set in Shop"));
+        if(goal){
+          info.append(el("span","",goal.name+" · "+goal.have+"/"+goal.need));
+          const bar=el("progress","ang-progress");bar.value=0;bar.max=goal.need;bar.value=goal.have;
+          bar.setAttribute("aria-label",goal.desc+" "+goal.have+" of "+goal.need);info.append(bar)
+        }else info.append(el("span","","All gear quests complete"));
+        box.append(info);
+        if(link)box.append(button("Gear ›",()=>tabs.children[1].click()));
+        else box.append(picture("leviathan"));
+        body.append(box)
+      }
+      function goals(){
+        const a=state.angler;
+        body.append(el("h4","ang-title","Lifetime gear quests"),el("p","ang-note","Your fish book counts even after you sell a catch. Finish these in order to unlock each pair for free."));
+        for(const q of a.quests){
+          const box=el("section","ang-goal"+(q.done?" done":q.locked?" locked":""));
+          box.append(el("strong","","Lv "+q.level+" · "+q.name),el("b","",q.done?"✓ Earned":q.have+" / "+q.need),
+            el("small","",q.desc+(q.locked?" Finish level "+(q.level-1)+" first.":"")),el("span","",gearNames(a,q.level)));
+          body.append(box)
+        }
+      }
+      function gear(){
+        const a=state.angler;
+        if(!a){body.append(el("p","","Gear is loading. Reopen Bait & Tackle to try again."));return}
+        summaryCard(false);
+        const head=el("div","ang-sub"),btn=button("Gear quests",()=>{
+          const q=body.querySelector(".ang-goal:not(.done)")||body.querySelector(".ang-goal");
+          q.tabIndex=-1;q.focus({preventScroll:true});q.scrollIntoView({block:"center"})
+        });
+        head.append(el("h4","ang-title","Your catch odds"),btn);body.append(head);
+        const grid=el("div","ang-odds");
+        for(const t of ["common","uncommon","rare","epic","legendary","mythic"]){
+          const pool=state.species.filter(f=>f.rarity===t),item=el("div","ang-stat");
+          item.dataset.tier=t;
+          const pick=pool.find(f=>f.k===({legendary:"kraken",mythic:"leviathan",epic:"ghost_marlin",rare:"prism_ray"})[t])||pool[0];
+          if(pick)item.append(picture(pick.k));
+          item.append(el("span","",tierName(t)),el("b","",Number(a.odds[t])+"%"));
+          grid.append(item)
+        }
+        body.append(grid,el("p","ang-note","All 26 species can bite from day one. Every fish in a tier has the same chance. Look for Kraken and Moby Dick in Legendary, and Leviathan in Mythic."));
+        body.append(el("h4","ang-title","Rods & bait"),el("p","ang-note","Earn these through quests or spend tickets to equip them early. Your best rod and bait stay active. Each cast still uses one bait."));
+        if(!state.kit)body.append(button("Get the free starter set",()=>tabs.children[0].click(),"t2-btn gold"));
+        let prompt=null,trigger=null;
+        for(const g of a.gear){
+          if(g.level===1&&!g.active)continue;
+          const cost=money(g.price),short=g.price-state.tickets;
+          const why=g.active?(state.kit?"Equipped":"Starter set"):g.owned?"Unlocked":short>0?money(short)+" tickets short":"Free at level "+g.level;
+          const detail=g.owned?"Level "+g.level+" · "+why:cost+" tickets · "+why;
+          const action=g.owned?null:button("Unlock",()=>{
+            if(busy||!active())return;
+            if(trigger)trigger.disabled=false;
+            prompt?.remove();trigger=action;trigger.disabled=true;
+            const ask=prompt=el("div","ang-confirm"),req=request();
+            const ok=button("Spend "+cost,()=>{
+              if(ask!==prompt||!ask.isConnected||busy)return;
+              trade("fish_upgrade",{p_kind:g.kind,p_level:g.level,p_price:g.price,p_req:req},r=>r.name+" equipped · "+money(r.paid)+" tickets spent.")
+            },"t2-btn gold");
+            const cancel=button("Cancel",()=>{ask.remove();prompt=null;trigger=null;action.disabled=false;action.focus()});
+            ask.append(el("strong","","Spend "+cost+" tickets on "+g.name+"?"),el("small","","You’ll have "+money(state.tickets-g.price)+" left. Your quest level stays the same."),cancel,ok);
+            r.after(ask);cancel.focus({preventScroll:true});ask.scrollIntoView({block:"nearest"})
+          },"t2-btn gold");
+          if(action){action.disabled=!state.kit||short>0;action.setAttribute("aria-label","Unlock "+g.name+" for "+cost+" tickets")}
+          const r=row("tackle-"+g.kind+"-"+g.level,g.name,detail,action);
+          r.classList.add("ang-gear");r.dataset.tier=g.rarity;
+          if(g.active&&state.kit)r.append(el("span","ang-check","✓"))
+        }
+        goals()
+      }
       function shop() {
+        if(state.angler)summaryCard(true);
         const pack=packOf(state),short=pack.tickets-state.tickets,left=state.games?.left;
         const lead=el("p","bf513-lead");
         lead.append(el("b","","Bait costs tickets."),document.createTextNode(" Each cast uses 1 bait. "+money(pack.pack)+" bait cost "+money(pack.tickets)+" tickets, and you have "+money(state.tickets)+"."));
@@ -32521,6 +32800,8 @@ const BWK = (function () {
         update();
       }
       function quests() {
+        if(state.angler)summaryCard(true);
+        body.append(el("h4","ang-title","Daily ticket quests"));
         const o=state.orders;
         if(o?.currency!=="tickets"||!o.day){body.append(el("p","","Ticket quests are updating. Reopen Bait & Tackle shortly."));return}
         const list=o.list;
@@ -32537,6 +32818,7 @@ const BWK = (function () {
             r.querySelector(".bf510-info").append(bar);
           }
         }
+        if(state.angler)goals();
       }
       function draw() {
         summary.textContent=money(state.tickets)+" tickets  ·  "+state.fish.length+"/"+state.cooler_max+" fish  ·  "+(state.items.find(i=>i.key==="bait-basic")?.qty||0)+" bait";
@@ -32550,6 +32832,7 @@ const BWK = (function () {
         }
         body.replaceChildren();
         if(tab==="Shop")shop();
+        else if(tab==="Gear")gear();
         else if(tab==="Sell")sell();
         else if(tab==="Quests")quests();
         else {
@@ -32557,6 +32840,7 @@ const BWK = (function () {
           row("bait","2. Cast from a fish mark","Press E, use Interact or tap Cast at the railing. Each cast uses 1 bait. More bait costs tickets. Moving cancels your cast.");
           row("croaker","3. Wait for the dip","Press E, use Interact or tap Hook when the bobber dips. Then press again each time the moving line crosses gold. Land three pulls before time runs out. Three slips lose the fish.");
           row(null,"4. Bring back your catch","Sell fish for tickets here. Claim tickets in Quests and track new species in your bag.");
+          row("leviathan","5. Chase the Leviathan","Level up through lifetime quests to improve your rod and bait. Check Gear for exact odds or to unlock upgrades early with tickets.");
         }
       }
       load();
@@ -32568,6 +32852,7 @@ const BWK = (function () {
     }
     A.on("in",({first,again}={})=>{
       A.flag("tour514",beginTour);
+      A.flag("angler145",{save:()=>line?{cast:line.cast||null,req:line.req||null}:null,recover});
       leave();
       const ticket=visit;
       enabled=first?.fishing!==false;
@@ -32582,7 +32867,7 @@ const BWK = (function () {
       hud.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)use();}};
       card=el("div","bf510-catch");card.setAttribute("role","status");card.hidden=true;
       A.hud("use").append(hud); A.hud("mid").append(card);
-      tackle=null;lookTackle().then(refresh);
+      recovering=false;tackle=null;lookTackle().then(refresh);
       refresh(); poll=setInterval(refresh,120);
       exhibits();
       if(!again&&A.world()?.tour){
@@ -32980,9 +33265,9 @@ const BWSocial = (function (A) {
   cottage:["Cottage","Head left across Shore Street. Use the rent sign for a free tour.","home","Try the front steps and find the small balcony upstairs."],
   beach_house:["Beach House","Head straight across the street to the central FOR RENT sign.","home","Take a free tour and walk out onto the terrace."],
   trainer:["Pet Trainer","Look for the green canopy halfway along the pier.","paw","Try three free steps with the trainer’s Shepherd. Then choose your dog and teach Sit."],
-  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Get your rod and bait. Cast at a marked spot, wait for the dip, then reel in the fish."],
+  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Cast at a marked spot and hook on the dip. Check Gear for odds, lifetime quests and upgrades."],
   sand:["Sand contest","Go down the beach stairs beside the pier.","flag","Build a new sculpture, enter it and vote for a favorite."],
-  rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Watch the gold dot sway. Release when it crosses a bottle top."],
+  rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Release over a bottle. Land nine in a row for 15 extra tickets. A miss ends your run. Replay after 10 seconds."],
   cans:["Can Knockdown","Find the stack of cans on the round dock.","game","Aim near the bottom of the stack to topple more cans."],
   hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim up and across. Release as the power reaches the narrow gold mark."],
   vaultlive:["The Vault","Walk to the round end of the pier. Face the game booths and look left for the gold vault.","vault","Use Interact to open a vault, watch the live show or view your collection. The first player keeps the stage until they step off. Other players can open privately."],
@@ -34732,6 +35017,10 @@ const NEWS = (function () {
   const uid=A.me(),session=vReqId(),audio=A.audio(),sources=new Map(),cache=new Map();
   let current=true,online=true,host=null,mine=false,publicId=null,panel=null,mode="",stock=null,err="",myEvent=null,serial=0;
   let polling=false,next=0,renew=0,opening=false,pending=null,reading=0,lastStage=0,preferPrivate=false;
+  let personalEnd=0,hostEnd=0,restEnd=0,noticeEnd=0,turnWarned=false,closing=false,cooling=false;
+  const hud=node("div","vl-clock"),digits=node("span","vl-digits"),notice=node("div","vl-notice");
+  hud.hidden=digits.hidden=notice.hidden=true;
+  notice.setAttribute("role","status");digits.setAttribute("role","timer");hud.append(digits,notice);v.el.append(hud);
   const valid=()=>current&&A.me()===uid&&BWK._.S===v&&v.inside&&!v.ac.signal.aborted;
   const closeBy=()=>valid()&&online&&!v.world.town?.room&&stage.near();
   const nameOf=id=>id===uid?ME?.username||"You":A.people().get(id)?.n||v.lobby?.find(x=>x.id===id)?.n||"A player";
@@ -34774,11 +35063,46 @@ const NEWS = (function () {
    const ev={...e,tier:tierOf(e.tier),name:priv?nameOf(uid):showPlayer(),private:priv,art:Promise.resolve().then(()=>v9Art(e.item)).catch(()=>null)};
    stage.play(ev);sound(ev,priv?"own":"live")
   }
+  function announce(message){
+   if(!closeBy())return;
+   notice.textContent=message;noticeEnd=now()+5;
+   if(!panel)A.say(message,5000)
+  }
+  function tickClock(){
+   const t=now(),wasCooling=cooling,wasClosing=closing;
+   const until=personalEnd>0&&personalEnd<=t?personalEnd+30:restEnd;
+   cooling=until>t;
+   if(!wasCooling&&cooling)announce("Your turn ended. Open privately while others get the stage for 30 seconds.")
+   closing=personalEnd>t&&personalEnd-t<9.7;
+   const remaining=Math.max(0,Math.ceil(hostEnd-t));
+   const fmt=sec=>Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+   if(mine&&remaining>0&&remaining<=30&&!turnWarned){
+    turnWarned=true;announce("Your live turn ends soon. Other players get the next 30 seconds.")
+   }
+   if(wasCooling&&!cooling)announce("You can go live again when the stage is free.");
+   if((wasCooling!==cooling||wasClosing!==closing)&&mode==="menu")paint();
+   if((wasCooling!==cooling||wasClosing!==closing)&&mode==="receipt")nextLabel();
+   const message=cooling?"Live cooldown · "+fmt(Math.ceil(until-t)):mine?"Your live turn · "+fmt(remaining):host?"Live · "+fmt(remaining):personalEnd>t?"Live time left · "+fmt(Math.ceil(personalEnd-t)):"";
+   if(digits.textContent!==message)digits.textContent=message;
+   digits.hidden=!message;notice.hidden=noticeEnd<=t;
+   hud.hidden=!panel||!online||(digits.hidden&&notice.hidden);
+   hud.classList.toggle("vl-short",cooling||mine&&remaining<=30);
+   if((mine&&remaining===0||wasCooling&&!cooling)&&next>t+.3)next=t+.3
+  }
   function accept(row,stamp,lag=0){
    if(!row||!valid()||stamp<lastStage)return;
    lastStage=stamp;
-   const was=host,oldMine=mine;
+   const was=host,oldMine=mine,t=now(),oldDeadline=hostEnd;
    host=row.host||null;mine=!!row.mine;stage.setHost(showPlayer());
+   personalEnd=row.turn_left>0?t+row.turn_left-lag:0;
+   hostEnd=row.host_left>0?t+row.host_left-lag:0;
+   restEnd=row.cooldown>0?t+row.cooldown-lag:0;
+   if(mine&&!oldMine){
+    turnWarned=false;announce("You’re live. Your turn lasts up to 10 minutes.")
+   }else if(was&&!host&&oldDeadline>0&&oldDeadline<=t+1&&!oldMine){
+    announce("The stage is open. You can go live now.")
+   }
+   stage.party?.(row.party,lag);tickClock();
    const e=row.event;
    if(e?.id&&e.id!==publicId){
     publicId=e.id;play({...e,age:Number(e.age)+lag},false)
@@ -34786,19 +35110,23 @@ const NEWS = (function () {
     publicId=null;stage.clear("public");stopSound("live")
    }
    if((was!==host||oldMine!==mine)&&mode==="menu")paint();
+   if(mode==="receipt"&&(was!==host||oldMine!==mine))nextLabel();
    if(mode==="watch")watchLabel()
   }
   const call=(op,params,ms=6500)=>vTimed(sb.rpc(op,params),ms);
   async function sync(force=false){
-   if(!valid()||!online||document.hidden||polling||opening||(!force&&now()<next))return;
+   if(!valid()||!online||document.hidden||polling||(!force&&now()<next))return;
    const p=v.world.snapshot();
    if(v.world.town?.room||p.z<40)return;
-   const at=now(),pulse=mine&&closeBy()&&at>=renew,stamp=++serial;
-   next=at+(mine?2.3:publicId?1.5:1.12);polling=true;
+   const at=now(),pulse=mine&&!opening&&closeBy()&&at>=renew,stamp=++serial;
+   next=at+(mine||publicId?1.47:1.12);polling=true;
    try{
     const {data,error}=await call("bw_stage_state",{p_session:session,p_action:pulse?"pulse":"watch"},4800);
     if(error||!data)throw Error();
     if(stamp<lastStage||!online)return;
+    // A private opening can take seconds to settle. Keep the public show
+    // and dances flowing, then let the receipt update only its own state.
+    if(opening&&data.mine&&!mine&&!data.event){stage.party?.(data.party,Math.min(.42,(now()-at)/2));return}
     if(pulse)renew=at+4;
     accept(data,stamp,Math.min(.42,(now()-at)/2))
    }catch{next=now()+1.8}
@@ -34817,7 +35145,8 @@ const NEWS = (function () {
     if(!valid()||id!==reading)return;
     if(error||!d?.ok)throw Error();
     stock={daily:+d.ready||0,paid:+d.credits||0,premium:+d.premium||0,premium_free:d.premium_free?.ready?1:0};
-    if(mode==="menu")paint()
+    if(mode==="menu")paint();
+    if(mode==="receipt")nextLabel()
    }catch{
     if(valid()&&id===reading&&mode==="menu"){err="Couldn’t load vaults. Try again.";stock=null;paint()}
    }
@@ -34827,7 +35156,7 @@ const NEWS = (function () {
    myEvent=null;stopSound("own")
   }
   function close(){
-   panel=null;mode="";stage.focus(false);v.el.classList.remove("vl-on");
+   panel=null;mode="";hud.hidden=true;stage.focus(false);v.el.classList.remove("vl-on");
    if(!myEvent||now()>=myEvent.end)resetOwn()
   }
   function view(kind){
@@ -34837,7 +35166,7 @@ const NEWS = (function () {
     v.el.classList.add("vl-on");
     panel.el.querySelector("[data-x]").setAttribute("aria-label","Back to the pier")
    }
-   mode=kind;panel.el.dataset.mode=kind;stage.focus(true,kind);
+   mode=kind;panel.el.dataset.mode=kind;stage.focus(true,kind);tickClock();
    panel.body.replaceChildren();panel.body.scrollTop=0;panel.el.querySelector("[data-x]").focus({preventScroll:true});
    return true
   }
@@ -34859,15 +35188,15 @@ const NEWS = (function () {
    if(!panel||mode!=="menu")return;
    const body=panel.body,active=document.activeElement?.dataset?.vl;
    body.replaceChildren();
-   const occupied=!!host&&!mine;
+   const occupied=!!host&&!mine,restricted=cooling||closing;
    const h=node("div","vl-status");
-   h.append(node("b","vl-lamp",mine?"You’re live":occupied?"Live · "+showPlayer():"Stage open"));
+   h.append(node("b","vl-lamp",restricted?"Private openings only":mine?"You’re live":occupied?"Live · "+showPlayer():"Stage open"));
    if(mine)h.append(button("Step off","vl-link",()=>{leave();panel.close()}));
    else if(host)h.append(button("Watch","vl-link",watch));
    body.append(h);
-   const explain=mine?"The crowd sees your drops until you step off or walk away.":occupied?"Your vault opens beside the show. Only you see your animation.":"Open for the crowd or choose a private drop.";
+   const explain=cooling?"Your live turn ended. Others have 30 seconds to join. You can keep opening privately.":closing?"No time left for another full live show. You can open privately.":mine?"Your drops are live until you step off, walk away or reach 10 minutes.":occupied?"Your vault opens beside the show. Only you see your animation.":"Go live for up to 10 minutes, then give others 30 seconds. Private drops are always available.";
    body.append(node("p","vl-info",explain));
-   if(!occupied&&!mine){
+   if(!occupied&&!mine&&!restricted){
     const choice=node("div","vl-mode");
     for(const [label,privateOnly] of [["Open live",false],["Private",true]]){
      const b=button(label,"",()=>{preferPrivate=privateOnly;paint()});
@@ -34885,7 +35214,7 @@ const NEWS = (function () {
     const grid=node("div","vl-grid");
     for(const [kind,label] of Object.entries(kinds)){
      const n=stock[kind],prem=kind.startsWith("premium");
-     const b=button("","vl-tile"+(prem?" vl-prem":""),()=>review(kind,occupied||preferPrivate));
+     const b=button("","vl-tile"+(prem?" vl-prem":""),()=>review(kind,occupied||restricted||preferPrivate));
      b.disabled=!n;b.dataset.vl=kind;
      const art=node("img","vl-art");art.alt="";art.src="vault-opening/safe"+(prem?"-premium":"")+".webp";
      const title=node("span","");title.append(node("b","",label),node("small","",n?n+" ready":"None ready"));
@@ -34921,13 +35250,38 @@ const NEWS = (function () {
    label.setAttribute("role","status");panel.body.append(label);
    panel.el.querySelector("[data-x]").focus({preventScroll:true})
   }
+  function nextLabel(){
+   if(!panel||mode!=="receipt")return;
+   const btn=panel.body.querySelector(".vl-direct");if(!btn)return;
+   const last=btn.dataset.last;
+   const kind=stock?.[last]>0?last:Object.keys(kinds).find(k=>stock?.[k]>0);
+   const priv=btn.dataset.private==="1"||!!host&&!mine||cooling||closing;
+   if(kind){
+    const n=stock[kind];
+    const key=kind+"-"+n+"-"+priv;
+    if(btn.dataset.offer!==key){
+     btn.dataset.offer=key;
+     btn.replaceChildren(node("b","","Open next"),node("small","",kinds[kind]+" · "+n+" left · "+(priv?"Private":"Live")));
+     btn.onclick=()=>{
+      if(panel&&mode==="receipt"&&btn.isConnected)pull({kind,priv,req:vReqId()})
+     }
+    }
+   }else{
+    btn.dataset.offer="none";btn.textContent="Vault options";btn.onclick=open
+   }
+   const actions=panel.body.querySelector(".vl-actions");
+   const exit=actions.querySelector(".vl-off");
+   if(mine&&!exit)actions.append(button("Step off","vl-off",()=>{leave();panel.close()}));
+   if(!mine&&exit)exit.remove()
+  }
   function receipt(){
    if(!panel||mode!=="show")return;
    const e=myEvent;view("receipt");
-   const next=button("Open another","vl-next",open),row=node("div","vl-actions");
-   row.append(next,button("My Vault","",inventory));
-   if(mine)row.append(button("Step off","",()=>{leave();panel.close()}));
-   panel.body.append(node("div","vl-line",e.item+" · "+(e.boost?"Saved in Boosts":"Saved in My Vault")),row);next.focus({preventScroll:true})
+   const next=button("Open next","vl-next vl-direct",open),row=node("div","vl-actions");
+   next.dataset.last=e.kind;next.dataset.private=e.private?"1":"0";
+   row.append(button("Choose vault","",open),button("My Vault","",inventory));
+   panel.body.append(node("div","vl-line",e.item+" · "+(e.boost?"Saved in Boosts":"Saved in My Vault")),next,row);
+   nextLabel();next.focus({preventScroll:true})
   }
   function remember(q){
    pending=q;
@@ -34959,7 +35313,8 @@ const NEWS = (function () {
     if(ME?.id!==uid)return;
     if(data&&!error){
      if(!data.ok)retire(q);
-     if(valid()&&online)accept(data.stage,stamp,lag)
+     if(valid()&&online&&data.stage&&stamp>=lastStage)accept(data.stage,stamp,lag);
+     else if(valid()&&online&&data.stage?.mine&&data.live&&data.show_id===data.stage.event?.id&&publicId!==data.show_id)accept(data.stage,++serial,lag)
     }
     if(error||!data?.ok||!data?.item){
      if(!valid())return;
@@ -34981,10 +35336,12 @@ const NEWS = (function () {
      return
     }
     retire(q);renew=now()+4;next=now()+1.1;
+    if(stock)stock[kind]=Math.max(0,stock[kind]-1);
+    counts();
     const shared=data.live&&data.show_id&&data.stage?.event?.id===data.show_id;
     const age=shared?Number(data.stage.event.age)+lag:-.10;
     const t=now()-age;
-    myEvent={id:req,private:!shared,tier,item:data.item,boost,premium:kind.startsWith("premium"),age,end:t+8,reveal:t+5.24};
+    myEvent={id:req,kind,private:!shared,tier,item:data.item,boost,premium:kind.startsWith("premium"),age,end:t+8,reveal:t+5.24};
     if(!shared)play(myEvent,true);
     if(panel)showing()
    }finally{opening=false;VOPEN.busy=false}
@@ -35000,7 +35357,7 @@ const NEWS = (function () {
     }
     if(t>=myEvent.end){receipt();resetOwn()}
    }
-   volume();sync()
+   volume();tickClock();sync()
   }
   const timer=setInterval(tick,180);
   function wake(){if(!document.hidden)sync(true)}
@@ -35009,13 +35366,106 @@ const NEWS = (function () {
    online=false;leave();panel?.close();resetOwn();publicId=host=null;stage.clear();stage.setHost("");stopSound("live")
   }
   state={v,connect(){online=true;next=0;sync(true)},lost,stop(){
-   current=false;clearInterval(timer);lost()
+   current=false;clearInterval(timer);lost();hud.remove()
   }};
   A.flag("live144",{open,prompt:()=>closeBy()?{id:"vaultlive",label:"The Vault",name:"The Vault"}:null});
   tick()
  }
  A.on("in",start);A.on("lost",()=>state?.lost());
  A.on("out",()=>{state?.stop();state=null})
+})();
+
+
+;(()=>{
+  // Only temporary position and activity references live in this tab.
+  // The account service is the authority for prizes, progress and balances.
+  const A=BWK.api,key=id=>"tyd-boardwalk-resume-145:"+id;
+  function read(id){
+    try{
+      const save=JSON.parse(sessionStorage.getItem(key(id))||"null");
+      if(save&&save.uid===id&&Date.now()-save.time>=0&&Date.now()-save.time<1800000&&
+         Number(save.next)<=Number(TYD_BUILD))return save
+    }catch{}
+    return null
+  }
+  window.bwCheckpoint145=v=>{
+    if(!v?.inside||v.id!==A.me())return "";
+    let pos=null,arcade=null,fish=null;
+    try{
+      const p=v.world.snapshot();
+      if(!p.inside&&!v.world.surf?.wet&&Number.isFinite(p.x+p.z))pos={x:p.x,z:p.z,yaw:p.yaw}
+    }catch{}
+    try{arcade=A.flag("arcade145")?.save()||null}catch{}
+    try{fish=A.flag("angler145")?.save()||null}catch{}
+    try{
+      const uid=v.id,time=Date.now(),next=VCHK.pending;
+      sessionStorage.setItem(key(uid),JSON.stringify({uid,time,next,pos,arcade,fish}));
+      return fish?"We’ll check your cast and recover your catch or unused bait when you rejoin.":
+        arcade?"Your round is saved in this tab. Rejoin within 30 minutes to continue.":
+        pos?"Your Boardwalk spot is saved in this tab.":"Your account keeps your completed progress."
+    }catch{return "Your account keeps completed progress. This browser couldn’t save your spot."}
+  };
+  A.on("in",({again},v)=>queueMicrotask(()=>{
+    if(again||!v?.inside||BWK._.S!==v)return;
+    const uid=v.id,save=read(uid),f=A.flag("angler145");
+    if(!save){
+      // A tab on the previous release could leave a pending cast without
+      // a local receipt. Check once on the first visit following the update.
+      const legacy="bw:checked-cast-145:"+uid;
+      try{
+        const old=JSON.parse(sessionStorage.getItem(key(uid))||"null");
+        if(old?.uid===uid&&Date.now()-old.time>=1800000){
+          sessionStorage.removeItem(key(uid));
+          if(old.arcade){sessionStorage.removeItem("bw_arcade145_"+uid);A.say("Your saved round expired after 30 minutes.",5300)}
+          if(old.fish&&f?.recover){f.recover(old.fish).catch(()=>{});return}
+        }
+        if(new URL(location.href).searchParams.get("v")===TYD_BUILD&&!sessionStorage.getItem(legacy)&&f?.recover)f.recover(null).then(ok=>{if(ok)sessionStorage.setItem(legacy,"1")}).catch(()=>{})
+      }catch{}
+      return
+    }
+    const clear=()=>{try{if(read(uid)?.time===save.time)sessionStorage.removeItem(key(uid))}catch{}};
+    let restored=false;
+    if(save.pos&&Number.isFinite(save.pos.x+save.pos.z)){
+      try{
+        restored=v.world.relocate(save.pos);
+        if(restored)v.net.move(v.world.snapshot(),true)
+      }catch{}
+    }
+    if(save.fish&&f?.recover){
+      f.recover(save.fish).then(ok=>{if(ok)clear()}).catch(()=>{});
+      return
+    }
+    if(save.arcade){
+      let attempts=0;
+      const open=()=>{
+        if(BWK._.S!==v||!v.inside||A.me()!==uid||VCHK.pending)return;
+        if(!A.free()&&attempts++<50)return setTimeout(open,120);
+        try{if(A.free()&&A.flag("resumeArcade145")?.()){clear();return}}catch{}
+        clear();A.say("Your round could not resume. Visit the booth to play again.",5000)
+      };
+      setTimeout(open,250);return
+    }
+    clear();if(restored)A.say("Welcome back · Position restored",3400)
+  }));
+  // Restore the same Boardwalk session only on a page loaded by an update.
+  let tries=0;
+  function returnToPier(){
+    if(BWK.on||window.__VCHK?.pending||tries++>=100)return;
+    try{
+      if(typeof ME!=="undefined"&&ME?.id){
+        if(!read(ME.id))return;
+        if(!document.hidden&&(!document.querySelector(".modal.open,dialog[open],.arena.open"))){
+          BWK.enter();return
+        }
+      }
+    }catch{}
+    setTimeout(returnToPier,350)
+  }
+  try{
+    for(let i=0;i<sessionStorage.length;i++){
+      if(sessionStorage.key(i)?.startsWith("tyd-boardwalk-resume-145:")){setTimeout(returnToPier,600);break}
+    }
+  }catch{}
 })();
 
 </script>

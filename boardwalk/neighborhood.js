@@ -1,8 +1,8 @@
 import {directions} from './directions.js?v=18a1fb25';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn} from './houses-view.js?v=7dd02151';
-import {homeRoom} from './home-room.js?v=7dd02151';
-import {companions,lesson,collars,breeds} from './companions.js?v=7dd02151';
+import {housesView,signOffsets,walkIn} from './houses-view.js?v=9d365ffc';
+import {homeRoom} from './home-room.js?v=9d365ffc';
+import {companions,lesson,collars,breeds} from './companions.js?v=9d365ffc';
 import {kiosks} from './layout.js?v=7dd02151';
 
 const keys=['','starter','cottage','beach_house'];

@@ -1,7 +1,7 @@
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18a1fb25';
 import {petArt} from './pet-art.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=7dd02151';
+import {batch,sign} from './tackle.js?v=9d365ffc';
 
 export const breeds={german_shepherd:'shepherd',golden_retriever:'golden',labrador:'labrador',french_bulldog:'frenchie',rottweiler:'rottweiler'};
 export const collars=['#F05948','#F5AC35','#18B7A0','#3092E0','#B675D5','#F485A5','#344053','#F3E8D6'];

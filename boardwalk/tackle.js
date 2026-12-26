@@ -236,7 +236,16 @@ function build(pivot){
   const beat=stroke<1?Math.sin(stroke*Math.PI):0;
   all.visible=!!kind&&!!model?.grip;if(!all.visible)return;
   if(painted!==special){
-   painted=special;color.array.set(painted?striped:normal);color.needsUpdate=true
+   painted=special;color.array.set(painted?striped:normal);
+   if(typeof special==="number"&&special>1){
+    const [pole,trim]=[[0,0],[navy,amber],[0x086956,0x91ffd8],[0xd84450,0xffda8f],[0x573092,0x98efff],[0x163657,0xffac27]][special];
+    const core=new T.Color(pole),band=new T.Color(trim);
+    for(let i=0;i<34;i++){
+     const c=i%8<2||i>=31?band:core;
+     for(let j=0;j<4;j++)color.setXYZ(4*i+j,c.r,c.g,c.b)
+    }
+   }
+   color.needsUpdate=true
   }
   model.grip(grip);pivot.worldToLocal(grip);
   const cast=kind==='cast',reeling=kind==='reel',caught=kind==='catch',bite=kind==='bite',miss=kind==='miss';

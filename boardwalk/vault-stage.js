@@ -1,7 +1,7 @@
 // This is a renderer only. The server decides whose opening is public and
 // which item was won. There is no award or wallet operation in this module.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=7dd02151';
+import {batch,signInk} from './tackle.js?v=9d365ffc';
 
 const coords=Object.freeze({x:-3.5,z:70.45});
 const tau=Math.PI*2,baseY=2,navy=0x10254a,blue=0x164a79,deep=0x071d3b,
@@ -236,7 +236,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  const api=globalThis.TyVaultFullscreen;
  const clock=api?.clock;
  const reveal=clock?.seconds(4.51)??3.95652;
- let focused=false,host='',warming=null,until=0,now=0,over=false,blend=0,side=0,menu=false,offset=false;
+ let focused=false,host='',warming=null,now=0,over=false,blend=0,side=0,menu=false,offset=false;
  const reducing=matchMedia('(prefers-reduced-motion: reduce)');
  const slot=personal=>{
   const anchor=group(root,personal?-6.45:coords.x,personal?2.60:baseY,personal?69.71:coords.z);
@@ -299,6 +299,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  }
  function clear(which=false){
   if(over)return;
+  if(!which)parties.length=0;
   if(which!==true&&which!=='private')main.event=null;
   if(own&&which!=='public'){own.event=null;own.anchor.visible=false}
  }
@@ -357,21 +358,37 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   }
   row.pop(event?.rare&&!reducing.matches?age-reveal:-1)
  }
+ // The same server clock drives every avatar. Private awards carry only
+ // a timestamp, never the owner's name, item or request identifier.
+ const parties=[];
+ function enqueue(start){
+  if(!Number.isFinite(start)||parties.some(s=>Math.abs(s-start)<.25))return;
+  parties.push(start);
+ }
+ function party(ages,lag=0){
+  if(over||!Array.isArray(ages))return;
+  const t=performance.now()/1000;
+  for(const age of ages)if(Number.isFinite(age)&&age>=-5&&age<4.2)enqueue(t-age-lag)
+ }
  let warmed=false;
  function begin(){
   if(offset){cam.clearViewOffset();offset=false}
   now=performance.now()/1000;
-  const e=main.event;if(e?.rare)until=Math.max(until,e.start+reveal+4.2);
+  for(let i=parties.length-1;i>=0;i--)if(now-parties[i]>=4.2)parties.splice(i,1);
+  const e=main.event;
+  if(e?.rare&&now<e.start+reveal+4.2)enqueue(e.start+reveal);
   if(!warmed&&allowed()&&Math.hypot(m.x-coords.x,m.z-coords.z)<15){warmed=true;warm()}
  }
  function dance(p,self){
-  if(!allowed()||reducing.matches)return -1;
-  const a=now-until+4.2;
-  if(a>=0&&a<4.2&&Math.hypot(p.x-coords.x,p.z-coords.z)<=9)return a;
+  if(!allowed()||reducing.matches||Math.hypot(p.x-coords.x,p.z-coords.z)>14)return -1;
+  let elapsed=Infinity;
+  for(const t of parties)if(now>=t)elapsed=Math.min(elapsed,now-t);
+  // Retain local feedback on a lost party poll.
   if(self&&own?.event?.rare){
-   const b=now-own.event.start-reveal;if(b>=0&&b<4.2)return b
+   const age=now-own.event.start-reveal;
+   if(age>=0&&age<4.2)elapsed=Math.min(elapsed,age)
   }
-  return -1
+  return elapsed<4.2?elapsed:-1
  }
  const target=new T.Vector3(),point=new T.Vector3(),normal=new T.Vector3(),rotation=cam.quaternion.clone(),look=cam.matrix.clone(),up=new T.Vector3(0,1,0);
  function camera(dt){
@@ -423,5 +440,5 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   render(main);if(own?.event)render(own)
  }
  signal.addEventListener('abort',()=>{over=true;main.event=null;if(own)own.event=null},{once:true});
- return {coords,near,warm,focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review';if(focused)warm()},setHost,play,clear,begin,camera,frame,dance}
+ return {coords,near,warm,focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review';if(focused)warm()},setHost,play,clear,begin,camera,frame,dance,party}
 }

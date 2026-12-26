@@ -1,9 +1,14 @@
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
 // Shore wash builds from the sand to the outer rail. Small additional lift
 // at the three booths. No discontinuity at the old z=34 cut-off.
-export function oceanLevel(z,playing=false){
+export function oceanLevel(z,playing=false,x=0){
  const u=Math.max(0,Math.min(1,(z+5)/80));
- return .095+.475*u*u*(3-2*u)+(playing?.055:0)
+ const original=.095+.475*u*u*(3-2*u)+(playing?.055:0);
+ // Keep beach volume unchanged. Ease into the quieter mix by the pier arch.
+ const path=Math.min((6-Math.abs(x))/2,(z+1.4)/4.4,(64-z)/3);
+ const deck=(19-Math.hypot(x,z-60))/3;
+ const pier=Math.max(0,Math.min(1,Math.max(deck,path)));
+ return original*(1-.75*pier*pier*(3-2*pier))
 }
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
 export function soundscape(signal,settings,ctx){
@@ -65,7 +70,7 @@ export function soundscape(signal,settings,ctx){
   choose(booth&&settings.music&&!settings.muted?'pier-'+game:null);
   set(music,live?0:settings.music/100);set(arcade,settings.music/100);
   set(feet,settings.effects*.007);
-  set(surf,settings.ocean*.01*oceanLevel(z,booth));
+  set(surf,settings.ocean*.01*oceanLevel(z,booth,x));
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
    wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;

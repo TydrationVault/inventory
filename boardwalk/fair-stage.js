@@ -143,7 +143,7 @@ export function makeStage(court,id){
   const base=can();
   for(let i=0;i<6;i++){const m=base.clone();scene.add(m);cans3d.push({m,shade:shadow(0,0,.77)})}
  }
- if(rings)for(let i=0;i<5;i++){const m=projectile.clone();m.visible=false;scene.add(m);rings3d.push(m)}
+ if(rings)for(let i=0;i<9;i++){const m=projectile.clone();m.visible=false;scene.add(m);rings3d.push(m)}
  const net=hoops?goal():null;if(net)scene.add(net.g);
  function ball(pos){
   projectile.position.copy(pos);

@@ -1,13 +1,13 @@
-// Five throws per round. Shots contain only aim and power. Account tickets are
+// Ring Toss ends on the first miss or ninth throw. Other games last five throws. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
-import {makeStage} from './fair-stage.js?v=18a1fb25';
+import {makeStage} from './fair-stage.js?v=9d365ffc';
 import {swipe,shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=18a1fb25';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const shotsPerRound=5,rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
+const rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
 const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
 const names={rings:'Ring Toss',cans:'Can Knockdown',hoops:'Hoop Shot'};
 const tiers={rings:[1,4,8],cans:[4,9,14],hoops:[2,6,8]};
-const rules={rings:'Land around a bottle. Gold is worth 3.',cans:'Aim low to topple the stack.',hoops:'Aim high or low, left or right. Baskets score 2.'};
+const rules={rings:'First miss ends your run. Land all 9 for +15.',cans:'Aim low to topple the stack.',hoops:'Aim high or low, left or right. Baskets score 2.'};
 // Match bw_score's integer hit planes. Convert back to metres only for drawing.
 const rimX=rims.map(v=>Math.round(v*1e6));
 const canXY=stack.map(row=>row.map(v=>Math.round(v*1e6)));
@@ -112,7 +112,7 @@ h2{font-size:30px;margin:6px 0 13px}
 @container (max-width:370px){#note{font-size:11px}h1{font-size:16px}header{gap:6px}aside div{font-size:17px}aside{gap:5px}aside div+div{padding-left:5px}}
 @container (max-height:640px){header{padding-block:5px}#tip{top:calc(var(--top) + 66px);padding-block:5px}footer{gap:5px;padding-block:6px 10px}}
 `;
-export function playGame({id,container,close,cue,onStart,onFinish,court,light=false}){
+export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,light=false}){
  if(!Object.hasOwn(names,id))throw new Error('Unknown midway game');
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  container.append(host);
@@ -125,7 +125,10 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  <div id="over" hidden><article><small>Round complete</small><div id="stars" role="img">${'<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 23 12 34 14 26 22 28 33 18 27 8 33 10 22 2 14 13 12Z"/></svg>'.repeat(3)}</div><h2></h2><p id="result"></p><span id="receipt" role="status"></span><button id="again">Play again</button><button id="back">Back to the pier</button></article></div></main>`;
  const $=s=>root.querySelector(s),view=$('#stage'),aim=$('#aim'),tip=$('#tip'),bar=$('#needle'),button=$('#throw'),over=$('#over');
  const main=$('main');
- const rings=id==='rings',hoops=id==='hoops',cans=id==='cans';
+ const rings=id==='rings',hoops=id==='hoops',cans=id==='cans',shotsPerRound=rings?9:5;
+ let landed=0,replayDeadline=0;
+ const again=$('#again');
+ const roundTag=$('article small');
  let stage;
  try{stage=makeStage(court,id)}catch(e){court?.dispose();host.remove();throw e}
  const {V,projectile,net,cans3d,rings3d}=stage;
@@ -164,6 +167,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  }
  async function start(){
   if(dead)return;
+  landed=0;replayDeadline=0;again.textContent='Play again';roundTag.textContent='Round complete';
   const turn=++epoch;keys.clear();ended=false;projectile.visible=false;stage.ballShadow.visible=false;score=0;shots=[];flight=null;charge=null;pitch=rings?0:hoops?1.65:.66;position=0;
   loading=true;offset=0;mouse=ringGoal=null;resetCans();for(const m of rings3d)m.visible=false;
   if(net){net.g.position.x=0;net.pivot.scale.setScalar(1)}
@@ -175,7 +179,28 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   const options=await started;if(turn!==epoch)return;
   offset=Number.isFinite(options?.offset)?clamp(options.offset,-.12,.12):0;
   $('#note').textContent=options?.note||(onFinish?'':'Practice round');
-  stage.bottles.position.x=offset;resetCans();loading=false;hint(rules[id]);ready();
+  stage.bottles.position.x=offset;resetCans();loading=false;
+  // Rebuild the released throws, including a ring or ball in flight at refresh.
+  // The authority for the final result is always the server's stored round.
+  if(options?.restored&&Array.isArray(options.shots)){
+   for(const shot of options.shots){
+    if(!standing.some(Boolean))resetCans();
+    const h=judge(id,shots.length,shot,standing,offset);
+    shots.push({...shot});score+=h.points;
+    if(cans)for(const i of h.fall){
+     standing[i]=false;cans3d[i].m.visible=false;cans3d[i].shade.visible=false
+    }
+    if(rings&&h.points){
+     const n=rings3d.filter(m=>m.visible&&Math.hypot(m.position.x-h.u,m.position.z-h.v)<.2).length;
+     const m=rings3d[landed++];m.position.set(h.u,.023+n*.049,h.v);m.visible=true
+    }
+    if(rings&&!h.points||shots.length===shotsPerRound)break
+   }
+   if(options.receipt||shots.length===shotsPerRound||rings&&shots.length!==landed){
+    $('#round').textContent=shots.length+' / '+shotsPerRound;$('footer').hidden=true;finish();return
+   }
+  }
+  hint(options?.restored?'Round restored · Throw '+(shots.length+1)+' of '+shotsPerRound:rules[id]);ready();
  }
  function ready(){
   flight=null;charge=null;button.disabled=false;button.classList.remove('held');projectile.visible=true;
@@ -189,7 +214,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  async function finish(){
   resultDir=false;resultReady=false;over.classList.toggle('pad',mode==='pad');
   const turn=epoch;ended=true;over.hidden=false;aim.hidden=true;projectile.visible=false;tip.hidden=true;
-  function show(total,stars,confirmed=false){
+  function show(total,stars,confirmed=false,hitCount=landed){
    if(stars===3&&confirmed&&!light&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     const shower=document.createElement('div');shower.className='confetti';shower.setAttribute('aria-hidden','true');
     for(let i=0;i<44;i++){
@@ -207,6 +232,11 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
    $('#stars').querySelectorAll('svg').forEach((el,i)=>el.classList.toggle('won',i<stars));
    $('#result').textContent=stars===3?'All three stars!':tiers[id][stars]+' points for '+(stars===0?'your first star':(stars+1)+' stars');
    if(!stars&&tiers[id][0]===1)$('#result').textContent='1 point for your first star';
+   if(rings){
+    roundTag.textContent=hitCount===9?'Perfect run!':'First miss · Run over';
+    $('h2').textContent=hitCount+' / 9 landed';
+    $('#result').textContent=total+' point'+(total===1?'':'s')+' · '+stars+' of 3 stars'
+   }
   }
   const localStars=tiers[id].filter(t=>score>=t).length;
   show(score,localStars,!onFinish);
@@ -217,9 +247,15 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   let outcome;
   try{await started;if(turn!==epoch)return;outcome=await onFinish(shots.map(s=>({...s})),message=>{if(turn===epoch&&!dead)receipt.textContent=message})}catch{}
   if(turn!==epoch||dead)return;
-  if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true);
+  if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true,outcome.landed);
   else $('#result').textContent=localStars+' of 3 stars · Local score';
-  receipt.textContent=typeof outcome==='string'&&outcome?outcome:outcome?.message||'Practice round';$('#again').disabled=false;$('#again').focus({preventScroll:true})
+  receipt.textContent=typeof outcome==='string'&&outcome?outcome:outcome?.message||'Practice round';
+  if(rings&&outcome?.cooldown>0){
+   replayDeadline=performance.now()+Math.min(outcome.cooldown,10000);
+   again.disabled=true;again.textContent='Next run in '+Math.ceil(outcome.cooldown/1000)+'s';
+   // A or Escape can leave during the countdown. No automatic throw.
+   $('#back').focus({preventScroll:true})
+  }else{again.disabled=false;again.focus({preventScroll:true})}
  }
  function target(x,y){
   position=clamp(x,rings?-.88:cans?-.94:-1.15,rings?.88:cans?.94:1.15);
@@ -282,7 +318,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   const shot=rings?(same&&charge.sample||sampleRing(event,timing)):shotFor(id,position,pitch,timing);
   if(!shot){cancel();hint(mode==='touch'?'Swipe up. A tap keeps your ring.':'Release near the bottles to toss.');return}
   charge=null;main.classList.remove('tracking');button.classList.remove('held');button.disabled=true;button.textContent='In flight';aim.hidden=true;
-  const h=rings?(ringGoal=ringImpact(shot)):judge(id,shots.length,shot,standing,offset);shots.push(shot);
+  const h=rings?(ringGoal=ringImpact(shot)):judge(id,shots.length,shot,standing,offset);shots.push(shot);onShot?.(shots);
   bar.style.left=(rings?shot.p:timing)*100+'%';
   // Each shot begins in the live rig's hand. The launch point is sampled at
   // the release keyframe, so no screen-space approximation drives the throw.
@@ -298,7 +334,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  }
  function mark(f){
   if(f.marked)return;
-  const h=f.hit;f.marked=true;score+=h.points;$('#score').textContent=score;tip.hidden=false;
+  const h=f.hit;f.marked=true;if(rings&&h.points)landed++;score+=h.points;$('#score').textContent=score;tip.hidden=false;
   let miss='Missed it. Try again.';
   if(rings){
    if(f.ring.glass)miss='Clipped the bottle. Aim for the neck.';
@@ -415,7 +451,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   mark(f);
   f.fall.forEach(({m})=>m.visible=false);
   flight=null;
-  if(shots.length>=shotsPerRound){stage.ballShadow.visible=false;finish()}else ready()
+  if(shots.length>=shotsPerRound||rings&&!f.hit.points){stage.ballShadow.visible=false;finish()}else ready()
  }
  const keyboard=['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter','Escape'];
  function input(dt){
@@ -450,6 +486,15 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  function loop(t){
   const dt=prev?clamp((t-prev)*.001,0,.09):0;prev=t;
   input(dt);if(dead)return;
+  if(ended&&replayDeadline){
+   const remain=Math.ceil((replayDeadline-performance.now())/1000);
+   if(remain>0){
+    const label='Next run in '+remain+'s';
+    if(again.textContent!==label)again.textContent=label
+   }else if(!document.hidden){
+    replayDeadline=0;start()
+   }
+  }
   if(!ended&&!loading){
    if(flight)animate(dt);
    else {

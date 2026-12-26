@@ -1,32 +1,32 @@
-import {vaultStage} from './vault-stage.js?v=7dd02151';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=7dd02151';
+import {vaultStage} from './vault-stage.js?v=9d365ffc';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=9d365ffc';
 import {enterCourt} from './court.js?v=18a1fb25';
 export {dogPortrait} from './player-asset.js?v=18a1fb25';
 export {reelChallenge} from './reeling.js?v=18a1fb25';
-import {sandBeach} from './sand-beach.js?v=7dd02151';
-import {tourPanel} from './tour.js?v=7dd02151';
+import {sandBeach} from './sand-beach.js?v=9d365ffc';
+import {tourPanel} from './tour.js?v=9d365ffc';
 export {shoreAction} from './beach.js?v=18a1fb25';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
-export {activity} from './activity.js?v=18a1fb25';
+export {activity} from './activity.js?v=9d365ffc';
 export {nearestGame} from './layout.js?v=7dd02151';
-export {loadGame} from './fair.js?v=7dd02151';
-import {fairground} from './fair.js?v=7dd02151';
+export {loadGame} from './fair.js?v=9d365ffc';
+import {fairground} from './fair.js?v=9d365ffc';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=7dd02151';
+import {pier,rod,spots,shop} from './tackle.js?v=9d365ffc';
 import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=18a1fb25';
-import {icon} from './catch-art.js?v=18a1fb25';
+import {icon} from './catch-art.js?v=9d365ffc';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
 import {life} from './life.js?v=18a1fb25';
 import * as street from './land.js?v=7dd02151';
 import {valid,slots,clamp,surface} from './land.js?v=7dd02151';
-import {neighborhood,tourHeight} from './neighborhood.js?v=7dd02151';
+import {neighborhood,tourHeight} from './neighborhood.js?v=9d365ffc';
 import {clearWardrobe} from './wardrobe.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18a1fb25';
-import {coast} from './scene.js?v=7dd02151';
+import {coast} from './scene.js?v=9d365ffc';
 import {controls} from './controls.js?v=7dd02151';
-import {soundscape} from './audio.js?v=18a1fb25';
+import {soundscape} from './audio.js?v=9d365ffc';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -108,6 +108,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    meter.textContent=Math.round(frames*1000/(now-meterStart))+' FPS';meterStart=now;frames=0
   }
  }
+ let rodTier=1;
  const snapshot=()=>({...m,inside:!!room});
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
@@ -315,16 +316,21 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(!self&&a.kind&&(a.air.flying||t.moving&&step>.001))a.kind=null;
   if(self&&a.kind==='cast'&&a.elapsed<.87&&a.elapsed+dt>=.87)audio.cue?.('land');
   transition(a,dt);
-  const dance=pose==='idle'&&!a.kind&&!a.air.flying&&!t.moving&&a.speed<.18?vaultStation.dance(p,self):-1;
+  // Remote 'moving' can lag its final movement packet. Judge the
+  // avatar by its actual displacement. A standing emote can yield to a
+  // celebration without cancelling another person's game or fishing.
+  const dancing=pose==='idle'&&!isFishing(a.kind)&&!a.air.flying&&a.speed<.30&&step<.018;
+  const dance=dancing?vaultStation.dance(self?p:t,self):-1;
   a.model?.act(self&&current?current.state:dance>=0?'dance':a.kind||null,dance>=0?dance:a.elapsed||0);
   const low=dance<0&&pose==='idle'&&t.crouching&&!a.air.flying&&!a.kind&&!(self&&(current||town?.entering));
   a.low=approach(a.low||0,+!!low,1-Math.exp(-dt*13));
   if(a.low<.001)a.low=0;
   a.model?.surf?.(pose,time);
-  const contact=a.model?.update(dt,step,a.speed,a.air,a.low);
+  // A tiny interpolation correction should not reset the dance rig.
+  const contact=a.model?.update(dt,dance>=0?0:step,a.speed,a.air,a.low);
   if(a.model){
    if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
-   a.line?.(a.kind,a.elapsed,a.model,a.striped)
+   a.line?.(a.kind,a.elapsed,a.model,a.striped||(self&&rodTier>1?rodTier:false))
   }
   a.spot.visible=!wet&&(!!room||floor[0]===0||floor[0]===2);
   a.spot.position.y=.019-a.air.lift;
@@ -547,7 +553,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   town,surf,vaultStation,
+   town,surf,vaultStation,setRodLevel:n=>{rodTier=Math.max(1,Math.min(5,Number(n)||1))},
    tour(host,close){
     if(dead||tour||room||surf.wet)return;
     const current=tour=tourPanel(host,close,()=>{tour=null});
