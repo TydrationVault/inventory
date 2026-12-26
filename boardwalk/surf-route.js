@@ -2,7 +2,7 @@
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
 import {directions} from './directions.js?v=18a1fb25';
-import * as street from './land.js?v=7dd02151';
+import * as street from './land.js?v=8d3e1957';
 import {surfer} from './surfer.js?v=9d365ffc';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
 const launchZ=33.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

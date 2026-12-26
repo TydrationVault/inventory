@@ -14,14 +14,14 @@ export function shotFor(id,x,y,power){
  // The official basketball contract takes lateral aim and a single
  // depth value. Combine vertical aim and timing BEFORE simulating the arc.
  const hoop=id==='hoops';
- return {x:round(x),y:hoop?0:round(y),p:round(hoop?clamp(.5+(power-.5)*3.1+(y-1.65)*.67,0,1):power)}
+ return {x:round(x),y:hoop?0:round(y),p:round(hoop?clamp(.5+(power-.5)*1.12+(y-1.65)*.45,0,1):power)}
 }
 
 // Gentle hand movement in metres at the bottles. The clocks run throughout
 // the round, including between attempts. No adjustment on release.
 export function ringShot(x,y,power,seconds){
- const dx=.100*Math.sin(seconds*.83)+.026*Math.sin(seconds*1.31+.9);
- const dz=.112*Math.sin(seconds*.71+1.27)+.030*Math.sin(seconds*1.06-.32);
+ const dx=.136*Math.sin(seconds*.83)+.037*Math.sin(seconds*1.31+.9);
+ const dz=.149*Math.sin(seconds*.71+1.27)+.041*Math.sin(seconds*1.06-.32);
  return shotFor('rings',clamp(x+dx,-.88,.88),clamp(y+dz,-.89,.89),power)
 }
 

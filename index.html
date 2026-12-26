@@ -5550,6 +5550,180 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
 @media(max-width:380px){.bf510-shop .bw-scroll{padding-inline:8px}.ang-gear .t2-btn,.ang-hero .t2-btn,.ang-sub .t2-btn{padding-inline:8px;font-size:12px}.ang-gear img{width:36px;height:36px}.ang-hero,.ang-goal,.ang-confirm{padding:9px}.ang-copy strong,.ang-title{font-size:17px}.bf510-shop .bf510-tabs{gap:2px}}
 
 </style>
+<style>
+#bw .p146-tricks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+#bw .p146-tricks button{padding-inline:5px;background:#145859;border-color:#5ec6b7}
+#bw .p146-row{display:flex;justify-content:space-between;gap:5px;align-items:center;border-radius:12px;padding:12px;background:#102f4c;color:#f8fbff}
+#bw .p146-row span{font-size:13px;color:#85efdc}
+#bw .p146-task{border-color:#ffe194}
+#bw .p146-pin{position:absolute;z-index:3;transform:translate(-50%,-100%);padding:7px 12px;min-height:40px;background:#102943;color:#ffe499;border:2px solid #ffcd58;box-shadow:0 3px 10px #061c3477;font-size:13px;white-space:nowrap}
+#bw:has(.bw-pan) .p146-pin,#bw:has(.bws-chat:not([hidden])) .p146-pin{display:none}
+#bw .p146-train .t14,#bw .p146-meal .t14{gap:8px}
+#bw .p146-train .bw-card,#bw .p146-meal .bw-card{max-height:48dvh}
+#bw .p146-train .t14-copy{min-height:2.7em}
+#bw .p146-train .t14-progress{height:10px}
+@media(max-height:670px){#bw .p146-train .bw-scroll{padding-top:4px}#bw .p146-train .t14{gap:4px}#bw .p146-train .t14-copy{font-size:13px}}
+#bw .p146-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#bw .p146-row{padding:10px;min-width:0}
+#bw .p146-row b{font-size:14px}
+#bw .p146-row small{display:block;margin-top:4px;color:#d5e9fe;font-weight:500}
+#bw .p146-row span{color:#fdd879;text-align:right}
+#bw .p146-row.p146-next{background:#124852;box-shadow:inset 0 0 0 1px #62d8c7}
+@media(max-width:540px){#bw .p146-line{grid-template-columns:1fr}#bw .p146-tricks{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* In-home outfit editor */
+#bw .wc46 .bw-card{width:min(100%,706px)}
+#bw .wc46-root{display:grid;grid-template-columns: minmax(180px, .77fr) minmax(0, 1.23fr);gap:14px}
+#bw .wc46-root .t14-btn{font-size:14px;padding:8px;min-height:42px;border-radius:12px}
+#bw .wc46-left{position:relative;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;min-height:402px}
+#bw .wc46-avatar{width:100%;height:100%;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse 35% 3% at 50% 92%,#04111f99,transparent),radial-gradient(ellipse at 50% 45%,#397982,#123550 75%);border:1px solid #477989;box-sizing:border-box;pointer-events:auto}
+#bw .wc46-avatar canvas{touch-action:none}
+#bw .wc46-root .t14-btn[aria-pressed=true]{background:#1c525b;border-color:#73e9d9;color:#a9fff0}
+#bw .wc46-tabs,#bw .wc46-actions,#bw .wc46-fabric,#bw .wc46-cycle{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#bw .wc46-root .wc46-items{color:#ffdf95}
+#bw .wc46-actions,#bw .wc46-fabric{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bw .wc46-actions .t14-btn{min-height:46px}
+#bw .wc46-right{display:flex;flex-direction:column;min-width:0}
+#bw .wc46-root .wc46-tools{display:grid;align-content:start;gap:12px;margin-top:17px}
+#bw .wc46-tools .t14-label{padding-top:8px}
+#bw .wc46-cycle{grid-template-columns:44px minmax(0,1fr) 44px}
+#bw .wc46-cycle .t14-btn{font:500 25px/1 system-ui;padding:0}
+#bw .wc46-select{min-width:0;width:100%;appearance:auto;padding:3px 10px;background:#0b2640;border-radius:12px;border:1px solid #587e96;color:#fff;font:700 16px/1.2 system-ui;text-align:center;pointer-events:auto}
+#bw .wc46-select:focus-visible{outline:3px solid #ffce69;outline-offset:1px}
+#bw .wc46-palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px 7px;justify-items:center;align-items:center}
+#bw .wc46-palette .wc46-dye{position:relative;width:100%;min-height:40px;padding:0;border:0;background:none}
+#bw .wc46-dye:before{content:"";width:clamp(30px,7vw,34px);height:clamp(30px,7vw,34px);border-radius:50%;box-shadow:inset 0 1px 2px #fff6,0 0 0 1px #ffffff4a;background:var(--fabric)}
+#bw .wc46-dye[aria-pressed=true]:before{box-shadow:0 0 0 2px #0b2540,0 0 0 4px #96ffe8}
+#bw .wc46-dye[aria-pressed=true]:after{content:"✓";position:absolute;display:grid;place-items:center;width:18px;height:18px;line-height:1;font:900 13px/1 system-ui;color:white;background:#08283bdf;border-radius:50%}
+#bw .wc46-root .wc46-dye[aria-pressed=true]{background:none}
+#bw .wc46-root .wc46-cover{color:#ffdf95;white-space:normal;overflow-wrap:anywhere}
+#bw .wc46-footer{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(260px,.89fr);gap:12px;align-items:center;border-top:1px solid #345772;padding-top:14px}
+#bw .wc46-status{font-size:13px;color:#d5eaf9;line-height:1.4;margin:0}
+#bw .wc46-status.bad{color:#ffc09f}
+#bw .wc46-list{display:grid;align-content:start;gap:7px;max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding:5px;scrollbar-width:thin;scroll-padding-block:6px}
+#bw .wc46-list .wc46-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;text-align:left}
+#bw .wc46-row img{width:40px;height:40px;object-fit:contain}
+#bw .wc46-title{grid-column:2;display:grid;overflow-wrap:anywhere}
+#bw .wc46-title small{font-size:12px;font-weight:500;color:#b2d4ea}
+#bw .wc46-working :is(.wc46-left,.wc46-right){opacity:.72;pointer-events:none}
+#bw .wc46-root .t14-btn:disabled{opacity:.6}
+@media(max-width:640px){
+ #bw .wc46-root{grid-template-columns:minmax(0,1fr);gap:11px}
+ #bw .wc46 .bw-scroll{padding:12px}
+ #bw .wc46-left{height:clamp(133px,28dvh,245px);min-height:0;display:block}
+ #bw .wc46-root .wc46-items{position:absolute;right:7px;bottom:7px;background:#071e38cc}
+ #bw .wc46-root .wc46-tools{gap:8px;margin-top:9px}
+ #bw .wc46-root .t14-btn:not(.wc46-dye){font-size:13px;padding:6px}
+ #bw .wc46-root .wc46-cycle .t14-btn{font-size:22px}
+ #bw .wc46-tabs,#bw .wc46-actions,#bw .wc46-fabric,#bw .wc46-cycle{gap:6px}
+ #bw .wc46-footer{grid-template-columns:minmax(0,1fr);gap:6px;padding-top:9px}
+ #bw .wc46-status{text-align:center;font-size:12px}
+ #bw .wc46-list{max-height:clamp(155px,32dvh,290px)}
+ #bw .wc46 .wc46-palette{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+}
+@media(max-width:360px),(max-width:640px) and (max-height:690px){
+ #bw .wc46 .bw-scroll{padding:8px}
+ #bw .wc46 .wc46-root{gap:7px}
+ #bw .wc46-root .t14-btn{min-height:36px}
+ #bw .wc46 .wc46-left{height:clamp(116px,22dvh,150px)}
+ #bw .wc46-dye:before{height:26px;width:26px}
+ #bw .wc46-root .wc46-items{font-size:12px;padding:5px 6px;right:4px;bottom:4px}
+ #bw .wc46 .wc46-tools{gap:7px}
+ #bw .wc46-footer{padding-top:6px}
+ #bw .wc46 header{padding:6px 10px}
+}
+
+@media(max-width:640px) and (max-height:605px){
+ #bw .wc46 header{padding-block:4px}
+ #bw .wc46 header .bw-b{width:38px;height:38px;min-height:38px}
+ #bw .wc46 .wc46-left{height:19dvh}
+ #bw .wc46 .wc46-root{gap:5px}
+ #bw .wc46 .wc46-footer{gap:4px;padding-top:4px}
+ #bw .wc46 .wc46-tools{margin-top:6px;gap:5px}
+}
+/* Private companion preview */
+#bw .dp46-line{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:8px}
+#bw .dp46-view{color:#97f5e9;padding-inline:6px}
+#bw .dp46-stage{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;height:clamp(174px,35dvh,338px);max-height:75vw;border-radius:16px;overflow:hidden;border:1px solid #477f91;background:radial-gradient(ellipse at 50% 42%,#6497a1,#1b526c 72%,#0a304a)}
+#bw .dp46-stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#bw .dp46-stage canvas:active{cursor:grabbing}
+#bw .dp46-heading{font:700 clamp(19px,4.4vw,24px)/1.16 var(--t2-serif,Georgia,serif);color:#ffdf95;text-align:center;overflow-wrap:anywhere;margin:0}
+#bw .dp46-controls{display:grid;gap:8px;grid-template-columns:1fr 1.45fr 1fr}
+#bw .dp46-controls .t14-btn{min-height:44px;padding:4px 5px;white-space:nowrap}
+#bw .dp46-controls .t14-btn:not(:nth-child(2)){font:700 14px/1 system-ui;color:#ffdd8b;gap:5px}
+#bw .dp46-controls button:last-child svg{transform:scaleX(-1);order:1}
+#bw .dp46-loading{margin:0;display:block;text-align:center;padding:4px}
+#bw .dp46-loading[hidden],#bw .dp46-hint[hidden]{display:none}
+#bw .dp46-hint{position:absolute;right:8px;top:8px;font:600 12px/1.3 system-ui;color:white;padding:4px 7px;border-radius:11px;background:#0c2646b3;pointer-events:none}
+#bw .dp46 .t14-copy{text-align:center}
+@media(max-height:710px){
+ #bw .dp46 header{padding:5px 10px}
+ #bw .dp46 .t14{gap:7px}
+ #bw .dp46 .bw-scroll{padding:9px}
+ #bw .dp46 .dp46-stage{height:clamp(135px,27dvh,198px)}
+ #bw .dp46 .t14-copy{font-size:13px}
+ #bw .dp46 .dp46-hint{font-size:10px;padding:3px 6px;top:5px;right:5px}
+}
+
+#bw .bw5142-receipt{z-index:2147483500;animation:bw146-in .17s ease-out;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:min(470px,calc(100vw - 24px))}
+@keyframes bw146-in{from{opacity:.2;transform:translate(-50%,-5px)}}
+#bw .bw511-offer{position:relative;gap:6px}
+#bw .bw511-offer.b146-next{border-color:#f3c65b;box-shadow:inset 0 0 0 1px #f3c65b;background:linear-gradient(#244966,#102443)}
+#bw .bw511-offer.b146-lock{border-color:#34526d;background:#10243b}
+#bw .bw511-offer.b146-lock img{opacity:.68;filter:grayscale(.28)}
+#bw .bw511-offer.b146-lock button:disabled,#bw .ang-gear .t2-btn:disabled{opacity:1;color:#bed5e7;background:#183550;border-color:#37536b}
+#bw .b146-label{font:700 11.5px/1.3 Inter,sans-serif;color:#c9ddf4;text-align:center}
+#bw .b146-next .b146-label{color:#ffdd86}
+#bw .b146-owned .b146-label{color:#7ff1b8}
+#bw .bb-funds{flex-wrap:wrap;justify-content:space-between;gap:5px 10px}
+#bw .bb-funds .pearl146,#bw .bf510-total{color:#c6f6ff}
+#bw .bb-funds .pearl146:before,#bw .bf510-total:before{content:"";display:inline-block;vertical-align:-.08em;margin-right:5px;width:.93em;height:.93em;border-radius:50%;box-shadow:0 0 7px #59e5fc75;background:radial-gradient(circle at 34% 26%,white 0 19%,#bcfcff 32%,#89b9e4 56%,#9074bd 75%,#fcc9ff 87%)}
+#bw .ang-gear.b146-lock .bf510-info small{color:#d4e2ef}
+#bw .bw511-status.b146-good{color:#87f7b9;font-weight:700}
+@media(max-width:420px){#bw .bw511-offer{padding:9px 6px}#bw .bw511-offer button{font-size:12px;padding-inline:4px}#bw .bb-funds{font-size:12px}#bw .bw5142-receipt{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#bw .bw5142-receipt{animation:none}}
+#bw .bf510-row.b146-bait{border-color:#f6c55b99;background:linear-gradient(110deg,#13385e,#122643)}
+#bw .b146-bait .bf510-info .b146-chance{color:#85efcf;font-weight:650}
+#bw .b146-bait .t2-btn{max-width:94px;white-space:normal;line-height:1.22;padding:7px}
+@media(max-width:640px){#bw:has(.bw-win) .bw5142-receipt{max-width:calc(100vw - 114px);font-size:12px;line-height:1.25;padding:7px 9px}}
+
+</style>
+<style id="payout146">
+.p146-mode,#bw .p146-mode{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #476488;background:#061b34;border-radius:16px;max-width:480px;width:100%;margin:8px auto 12px;box-sizing:border-box}
+.p146-mode button,#bw .p146-mode button{box-sizing:border-box;min-height:42px;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;box-shadow:none;cursor:pointer;border:1px solid transparent;border-radius:12px;background:transparent;font:700 14px/1.2 Inter,system-ui,sans-serif;padding:6px 4px;color:#c9e2f9}
+.p146-mode button[aria-pressed=true],#bw .p146-mode button[aria-pressed=true]{background:#ffd17c;color:#17273c;border-color:#ffdd93}
+.p146-mode button[data-currency=tickets][aria-pressed=true],#bw .p146-mode button[data-currency=tickets][aria-pressed=true]{background:#81e8cf;color:#082e33;border-color:#b1f7e5}
+.p146-mode button:focus-visible,#bw .p146-mode button:focus-visible,.p146-card:focus-visible,.p146-go:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.p146-mode button:disabled{opacity:.5;cursor:default}
+.p146-shelf,.p146-modal{min-width:0;margin:10px 0;display:block;text-align:center}
+.p146-mode[hidden],.p146-modal [hidden],.p146-shelf[hidden],.p146-shelf [hidden],#msell[hidden],#pt5-item[hidden]{display:none!important}
+.p146-hint,.p146-modal small{display:block;font-size:13px;line-height:1.45;color:#b8d1ec;margin:5px auto 9px;max-width:560px}
+.p146-hint:empty{display:none}
+.p146-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,152px),1fr));gap:10px;margin-top:12px}
+.p146-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(145deg,#153456,#09203c);padding:12px 8px;border-radius:16px;border:1px solid #44678b;cursor:pointer;color:#eef9ff;font:700 15px/1.25 Inter,sans-serif;text-align:center;min-width:0;overflow-wrap:anywhere}
+.p146-art{width:86px;max-width:78%;height:77px;display:grid;place-items:center;color:#81e8cf}
+.p146-card img{width:100%;height:77px;object-fit:contain}
+#bw .p146-bag{display:grid;gap:10px}
+#result.p146-ticket-mode #nxti2 .nxfs{flex:1}
+.p146-card b{max-width:100%}.p146-card strong,.p146-modal strong{color:#8ff1d8}
+.p146-card small{font-size:12px;margin-top:auto;color:#b7d0e9}
+.p146-go,#bw .vi44 .p146-go{width:100%;padding:10px 11px;color:#07312f;background:#83edd0;min-height:44px;border:1px solid #a3f7e2;border-radius:12px;font:750 15px/1.2 Inter,sans-serif;cursor:pointer}
+.p146-modal strong{display:block;padding:6px 0}
+#result.p146-ticket-mode :is(#grid,#vact285,#tapitem,#nxall,#nxtu),body:has(#result.p146-ticket-mode:not(.hidden)) #vselbar,#sellbody.p146-ticket-mode .he2-list,#sellbody.p146-ticket-mode .he2-all,#sellbody.p146-ticket-mode ~ #sellbar{display:none!important}
+.p146-ok,.pt5-ok small,.salenote.p146-paid b,.p3-paid.p146-paid,#bw .p146-ok{color:#88f2b6!important}
+#bw .p146-ok{font:800 15px/1.4 Inter,sans-serif;text-align:center}
+#bw .vi44-item .p146-price{color:#94f6df;margin:0;font:700 13px/1.25 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+@media(max-width:500px){.p146-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.p146-card{font-size:13px}.p146-mode button,#bw .p146-mode button{font-size:13px}}
+#bw .vi44-notes.p146-review{display:flex;flex-direction:column;align-items:stretch;gap:9px}
+#bw .vi44-notes .p146-go{margin-top:9px}
+#bw .vi44-notes .p146-go:disabled{opacity:.65}
+#bw .bb-root .p146-label{margin:14px auto 4px;text-align:center;font:700 14px/1.25 Inter,system-ui,sans-serif;color:#e3edff}
+#bw .bb-root .p146-mode{margin:6px auto 8px}
+#bw .bb-root .p146-mode button{width:auto;background:#183659;color:#d3edff;border:1px solid #385679}
+#bw .bb-root .p146-mode button[data-currency=tickets]{color:#95f5d7;background:#113840;border-color:#35857e}
+#bw .bb-root .p146-mode button[data-currency=wallet]{color:#ffe099}
+.p146-ok::before,.pt5-ok small::before,.p3-paid.p146-paid::before,.salenote.p146-paid b::before{content:"";display:inline-block;width:.64em;height:.32em;border:solid #76f4b4;border-width:0 0 .16em .16em;transform:translateY(-.16em) rotate(-45deg);margin-right:.5em;vertical-align:middle}
+</style>
 </head>
 <body>
 <a class="sh2-skip" href="#sh2main" id="sh2skip">Skip to the page</a>
@@ -5617,9 +5791,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261045'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261045'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261045'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261146'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261146'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261146'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5634,9 +5808,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261045'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261045'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261045" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261045'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261146'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261146'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261146'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -8781,18 +8955,30 @@ async function afterPaid(kind) {                            // back from Stripe:
   if (!/^\?[\w=&%.\-+]*$/.test(ret) || /store=|paid=/.test(ret)) ret = "";
   history.replaceState({}, "", location.pathname + ret);
   if (ret) route(); else goHome(false);
-  for (let i = 0; i < 20; i++) {                         // Stripe tells us a moment after the payment (usually already done)
-    await loadClaimState();
-    if (have() >= Math.max(1, qty)) break;
-    await new Promise(r => setTimeout(r, 1000));
+  const uid=ME.id,type=premium?"premium":"vault",key="vault146."+uid;
+  let pending=null,confirmed=null;
+  try{pending=JSON.parse(sessionStorage.getItem(key))}catch{}
+  if(pending?.kind!==type)pending=null;
+  for(let attempt=0;attempt<12&&ME?.id===uid;attempt++){
+    try{
+      let q=sb.from("purchases").select("qty,bonus,created_at").eq("user_id",uid).eq("kind",type).gt("amount_cents",0);
+      if(pending?.sid)q=q.eq("session_id",pending.sid);
+      else if(pending?.at&&pending.qty)q=q.eq("qty",pending.qty).gte("created_at",new Date(pending.at).toISOString());
+      else break;
+      const {data}=await q.order("created_at",{ascending:false}).limit(1).maybeSingle();
+      if(data){confirmed=data;break}
+    }catch{}
+    await new Promise(r=>setTimeout(r,1000))
   }
+  if(ME?.id!==uid)return;
+  await loadClaimState();
+  if(ME?.id!==uid)return;
   refreshDailyCards();
-  let bonus = 0;
-  try {                                                    // the server rolled a bonus when Stripe confirmed the payment
-    const { data } = await sb.from("purchases").select("qty,bonus,created_at").eq("user_id", ME.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (data && Date.now() - Date.parse(data.created_at) < 30 * 60e3) { bonus = +data.bonus || 0; if (!qty) qty = +data.qty || 0; }
-  } catch (e) {}
-  if (have() > 0) {
+  if(!confirmed)return toast("Waiting for purchase confirmation. Check My Vault before buying again.");
+  try{sessionStorage.removeItem(key)}catch{}
+  const bonus=+confirmed.bonus||0;
+  qty=+confirmed.qty||0;
+  if(have()>0){
     const n = qty || have();
     const ok = await askBox({ top: true, cls: premium ? "cong prem" : "cong", title: "Congratulations! You got " + n + " " + vWord(kind, n) + "!",
       html: '<span class="tk5142-check" aria-hidden="true">✓</span> Thanks for your purchase.' +
@@ -8802,7 +8988,7 @@ async function afterPaid(kind) {                            // back from Stripe:
       yes: "\ud83c\udf81 Open my vaults", no: "Save for later" });
     if (ok) openSiteVault(premium ? "premium" : "paid");
     else toast("Saved! Open them any time in My Vault.");
-  } else toast("Thanks for your purchase! Your vaults will show up in a minute. Refresh if they don't.");
+  } else toast("✓ Purchase confirmed. Check My Vault for your openings.");
 }
 // bought vaults: "Open now" shows the closed vault with Open / Close, and after each prize: Open another (N left) / Close
 function vaultActs(btns) {
@@ -13032,7 +13218,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612261045";
+const HERO_PIC_V = "202612261146";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -17002,6 +17188,7 @@ function brNext(n, of) { const left = of - n; return left <= 0 ? "" : left === 1
 function saleNotice(title, sub) {
   document.querySelectorAll(".salenote").forEach(e => e.remove());
   const n = document.createElement("div"); n.className = "salenote"; n.setAttribute("role", "status");
+  if (/^Sold /.test(sub||"")) {n.classList.add("p146-paid")}
   n.innerHTML = '<b>' + title + "</b><span>" + esc(sub || "") + "</span>";
   document.body.appendChild(n); requestAnimationFrame(() => n.classList.add("show"));
   const out = () => { n.classList.remove("show"); setTimeout(() => n.remove(), 300); }; n.onclick = out; setTimeout(out, 3600);
@@ -17269,7 +17456,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612261045";
+const TYD_BUILD = "202612261146";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -23476,7 +23663,7 @@ function sellShown() {
 }
 function sellPaint() {
   const box = $("sellbody"), bar = $("sellbar"); if (!box || !ME) return; const it = SELL.tab === "items", f = SF[SELL.tab], st = it ? sellState() : SELL.hqState === "loading" && !SELL.hq.length ? "loading" : SELL.hqState === "err" ? "error" : "ready"; document.title = (it ? "Sell items" : "Sell heroes") + " | TYdration Vault";
-  if (box.dataset.tab !== SELL.tab) { box.dataset.tab = SELL.tab; box.innerHTML = HE2.head(it ? "Sell items" : "Sell heroes", "Choose what to sell. You\u2019ll review the total in Tydraters before confirming.", it ? "My Vault" : "My Heroes", it ? "myvault" : "hmine") + '<div class="he2-tabs"></div><div class="he2-tools"></div><div class="he2-list"></div>';
+  if (box.dataset.tab !== SELL.tab) { box.dataset.tab = SELL.tab; box.innerHTML = HE2.head(it ? "Sell items" : "Sell heroes", "Choose what to sell and review the total before confirming.", it ? "My Vault" : "My Heroes", it ? "myvault" : "hmine") + '<div class="he2-tabs"></div><div class="he2-tools"></div><div class="he2-list"></div>';
     box.querySelector(".he2-back").onclick = e => HE2.back(e.currentTarget.dataset.go); const tab = t => () => { if (SELL.tab === t) return; SELL.tab = t; go({ sell: t }); sellPaint(); if (t === "heroes") sellQuotes().then(sellPaint); };
     box.querySelector(".he2-tabs").replaceWith(T2.tabs([{ label: "Vault items", on: it, go: tab("items") }, { label: "Heroes", on: !it, go: tab("heroes") }], "What to sell")); }
   const tools = box.querySelector(".he2-tools"), list = box.querySelector(".he2-list");
@@ -23961,7 +24148,7 @@ function ticketStore5141(box) {
  const receipt=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(request||"")?request:null;
  body.innerHTML='<section class="t2-panel tk51-banner"><div><small>THE BOARDWALK</small><h2>Ticket shop</h2><p>Earn tickets by playing or buy a pack. Choose your home or dog in the game.</p></div><div class="tk51-balance"><span>Available tickets</span><strong id="tk51Balance">—</strong></div></section>'+
  '<div class="tk51-status" role="status"></div><div class="tk51-packs"></div>'+
- '<section class="t2-panel tk51-guide"><h3>Earn on the pier</h3><p>Play carnival games, sell fish or enter a sand contest. To trade 100,000 Tydraters for 20 tickets, open the Boardwalk wallet in your Guide. Exchanges are one way.</p><button type="button" class="t2-btn">Go to the Boardwalk</button></section>'+as2Terms("tickets");
+ '<section class="t2-panel tk51-guide"><h3>Earn on the pier</h3><p>Play carnival games or enter a sand contest for tickets. Fishing has its own currency, Pearls. To trade 100,000 Tydraters for 20 tickets, open the Boardwalk wallet in your Guide. Exchanges are one way.</p><button type="button" class="t2-btn">Go to the Boardwalk</button></section>'+as2Terms("tickets");
  const grid=body.querySelector(".tk51-packs"),status=body.querySelector(".tk51-status"),balance=body.querySelector("#tk51Balance");
  const active=()=>status.isConnected&&STORE_MODE==="tickets"&&uid===ME?.id&&!box.closest(".hidden");
  body.querySelector(".tk51-guide button").onclick=()=>{
@@ -24209,7 +24396,12 @@ async function as2Pay(body, save) {                                             
   try { r = await Promise.race([ask(), new Promise(ok => { t = setTimeout(() => ok({ late: true }), AS2PAY.limit); })]); } catch (e) { console.warn("Checkout failed:", e); } clearTimeout(t);
   if (my !== AS2PAY.n) return; const left = AS2PAY.gone || (ME && ME.id) !== who; if (left) return void as2PayFree();
   const stay = m => { as2PayFree(); if (AS2PAY.ui) AS2PAY.ui(false, m); else toast(m, true); return m; };
-  if (r.url) { AS2PAY.t = setTimeout(() => { if (my === AS2PAY.n) AS2PAY.gone ? as2PayFree() : stay("The payment page didn't open. Please try again."); }, AS2PAY.limit); location.href = r.url; return true; }
+  if (r.url) {
+    if(body.kind==null||body.premium)try{
+      const u=new URL(r.url),sid=u.pathname.split("/").find(x=>/^cs_(test|live)_[a-zA-Z0-9]+$/.test(x));
+      sessionStorage.setItem("vault146."+who,JSON.stringify({sid,qty:body.qty,at:Date.now(),kind:body.premium?"premium":"vault"}))
+    }catch{}
+    AS2PAY.t = setTimeout(() => { if (my === AS2PAY.n) AS2PAY.gone ? as2PayFree() : stay("The payment page didn't open. Please try again."); }, AS2PAY.limit); location.href = r.url; return true; }
   if (r.stop) return stay(r.stop);
   return stay(r.late ? "Checkout is taking too long. Nothing was charged. Please try again." : r.why ? "Checkout didn't open: " + r.why : "Checkout didn't open - please try again in a minute.");
 }
@@ -25636,15 +25828,16 @@ const PQ = (() => {
     const note = document.createElement("div");
     note.className = "p3-paid"; note.setAttribute("role", "status");
     document.body.appendChild(note);
-    note.textContent = "+" + fmt(value) + " Tydraters";
+    note.classList.add("p146-paid");note.textContent = "+" + fmt(value) + " Tydraters";
     setTimeout(() => note.remove(), 1850);
   }
-  async function sell(b) {
+  async function sell(b,station=null) {
+    const notify=(message,bad)=>{if(station)station.notice=message;else toast(message,bad)};
     const n = b.dataset.item, key = saleKey(), id = ME.id, pending = active() && SALE.pending;
     const same = () => ME && ME.id === id && saleKey() === key;
-    const here = () => same() && own();
-    const r = row(n), popup = !!b.closest("#msell");
-    if (!pending && (!r || saleCap(r) < 1)) return toast("This copy isn’t available to sell.", true);
+    const here = () => same() && (station?station.live():own());
+    const r = station?station.row:row(n), popup = !!b.closest("#msell");
+    if (!pending && (!r || saleCap(r) < 1)) return notify("This copy isn’t available to sell.", true);
     const value = r && sellValueOf(r, 1);
     if (!pending && ["legendary", "mythic"].includes(r.t) && b.dataset.confirm !== String(value)) {
       reset(b); b.dataset.confirm = String(value); label(b);
@@ -25658,22 +25851,22 @@ const PQ = (() => {
     let close = false;
     try {
       try { await saleFresh([pending ? pending.name : n]); }
-      catch (_) { if (same()) toast(pending ? "We couldn’t confirm your sale. Reconnect to check." : "Couldn't check your vault. Nothing was sold.", true); return; }
+      catch (_) { if (same()) notify(pending ? "We couldn’t confirm your sale. Reconnect to check." : "Couldn't check your vault. Nothing was sold.", true); return; }
       if (!same()) return;
       if (pending) {
         if (pending !== SALE.pending) return;
         const gone = saleHave(pending.name) <= pending.before - pending.qty;
-        if (!gone && Date.now() < pending.until) return toast("Your sale may still be saving. Check again in a few seconds.", true);
+        if (!gone && Date.now() < pending.until) return notify("Your sale may still be saving. Check again in a few seconds.", true);
         delete SALE.pick[pending.name]; SALE.pending = null; LOCAL_SEQ++;
         close = true;
         await heroLoad(true).catch(() => {});
-        if (same()) toast(gone ? pending.name + " already left your vault." : "Vault checked. Check your balance before selling again.");
+        if (same()) notify(gone ? pending.name + " already left your vault." : "Vault checked. Check your balance before selling again.");
         return; // a retry is always a read, never a new sell_item call
       }
       if (!here() || !b.isConnected || (popup && !$("modal").classList.contains("open"))) return;
-      const fresh = row(n), before = saleHave(n);
+      const fresh = station?sellItems().find(x=>x.n===n):row(n), before = saleHave(n);
       if (!fresh || !before || saleCap(fresh) < 1 || fresh.c !== r.c || fresh.t !== r.t || sellValueOf(fresh, 1) !== value) {
-        close = true; return toast("Your vault or the price changed. Check the item again. Nothing was sold.", true);
+        close = true; return notify("Your vault or the price changed. Check the item again. Nothing was sold.", true);
       }
       let answer;
       try { answer = await sb.rpc("sell_item", { p_item:n, p_qty:1 }); }
@@ -25682,12 +25875,12 @@ const PQ = (() => {
       const { data, error } = answer || {};
       if (!data || error) {
         SALE.pending = { key, name:n, qty:1, before, until:Date.now() + LATE_MS };
-        return toast("The reply was lost. Choose Check sale to refresh your vault.", true);
+        return notify("The reply was lost. Choose Check sale to refresh your vault.", true);
       }
       if (!data.ok) {
         const m = /only have (\d+) to sell/i.exec(data.reason || "");
         if (m) SALE.lim[n] = { max:+m[1], c:before };
-        return toast(data.reason || "This item couldn’t be sold.", true);
+        return notify(data.reason || "This item couldn’t be sold.", true);
       }
       close = true;
       saleTake(n, 1);
@@ -25697,12 +25890,13 @@ const PQ = (() => {
       else await heroLoad(true).catch(() => {});
       if (!same()) return;
       if ($("hwal")) $("hwal").textContent = hNum(HWAL);
-      if (Number.isFinite(+data.value) && data.value != null) paid(+data.value);
+      if(station){station.done=true;station.amount=data.value!=null?+data.value:NaN}
+      else if (Number.isFinite(+data.value) && data.value != null) paid(+data.value);
       else toast("Sale accepted. Check your balance.");
     } finally {
       SALE.busy = false;
       b.removeAttribute("aria-busy");
-      if (here()) {
+      if (!station && here()) {
         if (popup && close && b.isConnected) closeItem();
         saleGridSync();
         document.querySelectorAll(".p3-sell").forEach(reset);
@@ -25710,6 +25904,14 @@ const PQ = (() => {
       }
     }
   }
+  window.boardSale146={
+    available:()=>!!(saleKey()&&sb),
+    pending:()=>active()?SALE.pending:null,
+    run(b,ctx){
+      if(!saleKey()||!sb||!ctx.live()||SALE.busy){ctx.notice="A sale is already in progress. Check your vault.";return}
+      return sell(b,ctx)
+    }
+  };
 })();
 
 /* 29.3. Animate the exact number aPop has already drawn. No second hit,
@@ -31068,6 +31270,21 @@ function payAsk(r, act) {
 /* ================= THE BOARDWALK (5.9.0) =================
    The way in, the room, the settings and the way out. The 3D world itself is boardwalk/world.js and everything it needs: loaded only when somebody goes in.
    Everybody who is signed in may go in (the room server can close the doors: then the banner says "Coming soon"). One lobby of six; when it is full the next player waits. Walking has nothing to do with items, Tydraters or rewards. */
+// Only the authenticated options response can enable a ticket sale.
+window.vaultPayout146=function(initial,change,all=false){
+ const box=document.createElement("div");
+ box.className="p146-mode";box.setAttribute("role","group");box.setAttribute("aria-label","Show items by payout");
+ const modes=all?["all","wallet","tickets"]:["wallet","tickets"];
+ const names={all:"All items",wallet:"Tydraters",tickets:"Tickets"};
+ const select=k=>{for(const b of box.children)b.setAttribute("aria-pressed",String(k===b.dataset.currency))};
+ for(const k of modes){
+  const b=document.createElement("button");b.type="button";b.textContent=names[k];b.dataset.currency=k;
+  b.onclick=e=>{e.stopPropagation();if(!b.disabled&&b.getAttribute("aria-pressed")!=="true"){select(k);change(k)}};
+  box.append(b)
+ }
+ select(initial);return box
+};
+
 const BWK = (function () {
   const HOST = "boardwalk.tydration.workers.dev", V = typeof TYD_BUILD !== "undefined" ? TYD_BUILD : "1";
   const DEF = { master: 80, music: 15, ocean: 70, effects: 55, muted: false, mouse: 50, touch: 50, stick: 50, invertY: false, deadzone: 16, light: false, showFps: false };
@@ -31173,12 +31390,99 @@ const BWK = (function () {
   const note = (v, t) => { const n = q(v, ".bw-note"); n.textContent = t; n.hidden = !t; };
   const count = v => { q(v, ".bw-room span").textContent = (v.lobby?.length || v.people.size + 1) + "/" + v.max + " players"; };      // people the room knows: real players, never the figures of the world
   // name and look of a player: the public profile, and what the server says they wear
-  async function looks(ids) { try { await Promise.all([loadProfiles(ids.filter(i => !PROF[i])), wearNeed(ids.filter(i => !wearOf(i)))]); } catch (e) {} }
+  // A room only announces a change. Re-read appearance from the account
+  // service, even for peers cached before a home visit. Ignore stale replies.
+  const lookReads=new Map();
+  async function freshClothes(ids){
+    ids=ids.filter(id=>id&&id!==ME?.id);
+    if(!ids.length||!sb)return;
+    const stamp={};
+    for(const id of ids)lookReads.set(id,stamp);
+    try{
+      const {data}=await sb.from("profiles").select("id,avatar").in("id",ids);
+      for(const p of data||[])if(lookReads.get(p.id)===stamp&&PROF[p.id]&&p.id!==ME?.id)PROF[p.id].avatar=p.avatar
+    }catch{}
+    finally{for(const id of ids)if(lookReads.get(id)===stamp)lookReads.delete(id)}
+  }
+  async function looks(ids) {
+    const known=ids.filter(i=>PROF[i]);
+    try{await Promise.all([loadProfiles(ids.filter(i=>!PROF[i])),freshClothes(known),wearNeed(ids,true)])}catch{}
+  }
+
   const who = (id, n) => { const p = id === (ME && ME.id) ? ME : PROF[id] || { id, username: n }; let a = null; try { a = avOf(p); } catch (e) {} return { id, username: n || p.username, avatar: a, wear: wearOf(id) || {} }; };
   // 0, 0 is somebody who has not walked in yet: they wait at their own starting spot
   const at = p => S?.world?.town?.room && !S.world.town.room.preview
     ? S.world.town.world({crouching:p.y===-2,x:p.x??0,z:p.z??0,y:p.y===-2?0:p.y||0,yaw:p.r,moving:!!p.s,jump:p.j})
     : p.x || p.z ? { x: p.x, z: p.z, y:p.y, jump:p.j, yaw: p.r, moving: !!p.s, crouching:p.y===-2 } : {}, up = (v, p) => { if (v.world) try { v.world.upsert(p); } catch (e) {} };
+  // The room server isolates private visits. Only public terrace silhouettes and
+  // the facing stretch of Shore Street cross that boundary, never room contents.
+  function terraceViews(v,sig){
+    if(typeof sb?.channel!=="function")return;
+    let group="",streams=new Map(),timer,prev="",last=0,rejoin=0;
+    const uid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+    function clear(){
+      const old=streams;streams=new Map();group=prev="";last=0;
+      for(const [id,s] of old){
+        if(id!==v.id)v.world?.dropView?.(id);
+        try{Promise.resolve(sb.removeChannel(s.ch)).catch(()=>{})}catch{}
+      }
+    }
+    function join(ids,key){
+      group=key;
+      for(const id of ids){
+        const ch=sb.channel("balcony146:"+id+":"+key,{config:{private:true,broadcast:{self:false}}});
+        const s={ch,ready:false,until:0};streams.set(id,s);
+        if(id!==v.id)ch.on("broadcast",{event:"pose"},({payload:d})=>{
+          if(streams.get(id)!==s||sig.aborted||!v.world||!v.lobby)return;
+          const person=v.lobby.find(p=>p.id===id);
+          if(!person||!d||d.zone==="away"){
+            s.until=0;v.world.dropView?.(id);return
+          }
+          if(![d.x,d.z,d.yaw].every(Number.isFinite)||Math.abs(d.yaw)>7)return;
+          if(d.zone==="rail"?Math.abs(d.x)>8.5||d.z< -30.4||d.z> -27:
+            d.zone!=="street"||person.at!=="pier"||Math.abs(d.x)>27||d.z< -28||d.z>2)return;
+          if(s.until&&s.until-performance.now()>5450)return;
+          const p={...who(id,person.n),x:d.x,z:d.z,zone:d.zone,yaw:d.yaw,moving:!!d.moving};
+          s.until=performance.now()+5500;
+          v.world.viewPeer?.(p);
+          if(!s.loaded){
+            s.loaded=true;
+            looks([id]).then(()=>{if(streams.get(id)===s&&s.until)v.world?.viewLook?.(who(id,person.n))}).catch(()=>{})
+          }
+        });
+        ch.subscribe((status)=>{
+          if(streams.get(id)!==s)return;
+          s.ready=status==="SUBSCRIBED";
+          if(s.ready){if(id===v.id)last=-Infinity}
+          else if(status==="CLOSED"||status==="CHANNEL_ERROR"||status==="TIMED_OUT")rejoin=performance.now()+6000
+        })
+      }
+    }
+    function tick(){
+      if(sig.aborted)return;
+      const now=performance.now(),w=v.world,h=w?.town?.room,m=w?.snapshot?.();
+      const ids=(v.lobby||[]).map(p=>p.id).sort();
+      const nearby=m&&!document.hidden&&(h?h.tier===3:Math.abs(m.x)<32&&m.z<6);
+      const key=nearby&&ids.length>=2&&ids.length<=6&&ids.includes(v.id)&&ids.every(i=>uid.test(i))?ids.join(","):"";
+      if(rejoin&&now>=rejoin){clear();rejoin=0}
+      if(key!==group){
+        clear();rejoin=0;
+        if(key)join(ids,key)
+      }
+      for(const [id,s] of streams)if(s.until&&s.until<=now){s.until=0;w?.dropView?.(id)}
+      const me=streams.get(v.id);if(!me?.ready)return;
+      const zone=w.town.entering?"away":h?(m.z>=-30.35&&m.z<=-27.1&&Math.abs(m.x)<=8.42?"rail":"away"):
+        Math.abs(m.x)<=27&&m.z>=-28&&m.z<=2?"street":"away";
+      const round=x=>Math.round(x*100)/100;
+      const d=zone==="away"?{zone}:{zone,x:round(m.x),z:round(m.z),yaw:round(Math.atan2(Math.sin(m.yaw),Math.cos(m.yaw))),moving:!!m.moving};
+      const text=JSON.stringify(d);
+      if(prev===text&&(zone==="away"||now-last<1650))return;
+      prev=text;last=now;
+      Promise.resolve(me.ch.send({type:"broadcast",event:"pose",payload:d})).catch(()=>{})
+    }
+    timer=setInterval(()=>{try{tick()}catch{clear()}},240);
+    sig.addEventListener("abort",()=>{clearInterval(timer);clear()},{once:true})
+  }
   async function begin(v) {
     if (S !== v) return; stop(v); v.ac = new AbortController(); v.pct = 0; v.max = 6; const sig = v.ac.signal, ok = () => S === v && !sig.aborted;
     q(v, ".bw-load").hidden = false; q(v, ".bw-load .t2-bar").hidden = false; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, '[data-a="retry"]').hidden = true; q(v, '.bw-load [data-a="leave"]').textContent = "Cancel"; bar(v, .06);
@@ -31195,10 +31499,17 @@ const BWK = (function () {
         if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); if (v.inside) fire("in", { again: true, first: m }); } },
       gone: (n, why) => { if(v.inside) fire("lost",{}); if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
       come: p => { come(p); fire("come", p); }, go: id => { v.people.delete(id); fire("go", id); if (v.world) { v.world.remove(id); count(v); } },
-      move: m => { const p = v.people.get(m.id); if (!p) return; if(m.d)v.world?.town?.dogs.recv(m.id,m.d); Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => { if (v.world && v.world.relocate && (m.x || m.z)) try { v.world.relocate({ x: m.x, z: m.z, yaw: m.r }); } catch (e) {} },
+      move: m => { const p = v.people.get(m.id); if (!p) return; if(m.d)v.world?.town?.dogs.recv(m.id,m.d); Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => {
+        const w=v.world;if(!w)return;
+        if(w.town?.room&&!w.town.room.preview){
+          // The worker sends corrections relative to this home, including (0,0).
+          // Drop any queued move based on the position it just rejected.
+          if(w.correctHome?.(m))v.net.reset();
+        }else if(m.x||m.z)w.relocate?.({x:m.x,z:m.z,yaw:m.r})
+      },
       other: m => { if (!ok()) return;
         if(m.t==="lobby"&&Array.isArray(m.list)){v.lobby=m.list;count(v)}
-        if(m.t==="home" && !v.inside)return; if (m.t === "look") { const c = v.people.get(m.id); if (c) wearNeed([m.id], true).then(() => { if (ok() && v.people.has(m.id)) up(v, who(m.id, c.n)); }); return; } fire("net", m); }
+        if(m.t==="home" && !v.inside)return; if (m.t === "look") { const c = v.people.get(m.id); if (c) looks([m.id]).then(() => { if (ok() && v.people.has(m.id)) up(v, who(m.id, c.n)); }); return; } fire("net", m); }
     });
     const come = p => { v.people.set(p.id, p); if (!v.world) return; count(v); looks([p.id]).then(() => { const c = v.people.get(p.id); if (ok() && c && v.world) up(v, Object.assign(who(p.id, c.n), at(c), { slot: c.spot })); }); };
     try {
@@ -31207,7 +31518,21 @@ const BWK = (function () {
       const me = Object.assign(who(v.id, m.n), { slot: m.spot });
       const w = await W.mountWorld({ container: q(v, ".bw-world"), me, players: [...v.people.values()].map(p => Object.assign(who(p.id, p.n), at(p), { slot: p.spot })), settings: Object.assign({}, v.set), signal: sig, audioContext: v.audio || undefined, onProgress: f => { if (ok()) bar(v, .5 + .48 * f); }, onMove: p => { if (ok() && v.net) v.net.move(p); }, onMenu: () => { if (ok()) v.menu ? shut(v) : menu(v); }, onCancel: k => { if (ok()) fire("cancel", { kind: k }); }, onError: () => { if (ok()) fail(v, "world"); } });
       if (!ok()) { try { w.destroy(); } catch (e) {} return; }
-      v.world = w; if (w.refreshWear) { const rw = w.refreshWear; w.refreshWear = x => { if (v.net) v.net.send({ t: "look" }); return rw(x); }; }      // something put on or taken off: the others look again
+      v.world = w; terraceViews(v,sig); if (w.refreshWear) { const rw = w.refreshWear; 
+        // The room accepts one appearance notification per 1.5 seconds.
+        // Render immediately and send one final refresh after a quick series.
+        let after=0,timer;
+        const announce=()=>{
+          if(!ok()||!v.net)return;
+          clearTimeout(timer);
+          const wait=after-performance.now();
+          if(wait>0){timer=setTimeout(announce,Math.ceil(wait));return}
+          after=performance.now()+1750;
+          v.net.send({t:"look"})
+        };
+        sig.addEventListener("abort",()=>clearTimeout(timer),{once:true});
+        w.refreshWear=(wear,avatar)=>{announce();return rw(wear,avatar)};
+       }      // something put on or taken off: the others look again
       const on = new Set(v.people.keys()); m.people.forEach(p => { if (!on.has(p.id)) w.remove(p.id); }); v.people.forEach((p, i) => { if (!m.people.some(x => x.id === i)) come(p); else up(v, Object.assign({ id: i }, at(p))); });      // who came, went or walked while it loaded
       try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false, jump: s.jump, y: s.y }, true); } catch (e) {}
       bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = false; if (mouse()||window.BWPad?.current()) { const h = q(v, ".bw-hint"); if(window.BWPad?.current())h.textContent=padName(window.BWPad.button("menu"))+" · Menu   "+padName(window.BWPad.button("interact"))+" · Interact   "+padName(window.BWPad.button("jog"))+" · Jog"; h.hidden = false; setTimeout(() => { h.hidden = true; }, 7000); } const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); v.inside = true; hold(v, "", false); fire("in", { again: false, first: m });
@@ -31324,7 +31649,7 @@ const BWK = (function () {
     if(id==="pets"){
       const b=q(v,".t14-paw");return b&&!b.hidden?b.click():say("Meet the Pet Trainer on the pier to adopt a dog.")
     }
-    if(["homes","vault","door","style","guests","bed"].includes(id))return v.world?.town?.homeCommand?.(id);
+    if(["homes","vault","door","style","guests","bed","wardrobe"].includes(id))return v.world?.town?.homeCommand?.(id);
     if(id==="chat"){
       let panel=q(v,".bws-chat");
       if(!panel||panel.hidden)PADS[13]?.down();
@@ -31356,6 +31681,7 @@ const BWK = (function () {
     else if(v.world?.town?.room){
       const town=v.world.town;
       const atHome=[["door","Leave home"],["vault",town.owner?"My Vault":"Displays"]];
+      atHome.push(["wardrobe","Wardrobe"]);
       if(town.owner)atHome.push(["style","Room style"],["guests","Guests & privacy"]);
       if(!town.offPets&&town.dogs.mine)atHome.push(["bed","Pet bed"]);
       quick.unshift(...atHome)
@@ -31370,7 +31696,7 @@ const BWK = (function () {
       bindings(Object.keys(map.studio||{}))+'<button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
     const actionGrid='<p>D-pad to move · '+padName(0)+' select · '+padName(1)+' back · '+padName(4)+' / '+padName(5)+' tabs</p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.5</p>',actionGrid];
+      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.6</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -31650,36 +31976,50 @@ const BWK = (function () {
   let receiptTimer;
   // Render above the shop sheet, independently of a second inventory fetch.
   // A failed fetch, quote, cancelled checkout or denied purchase never earns a check.
+  const receipts146=[];
   function receipt(message) {
     const board=document.getElementById("bw");if(!board)return;
-    clearTimeout(receiptTimer);
-    board.querySelector(".bw5142-receipt")?.remove();
+    const previous=board.querySelector(".bw5142-receipt");
+    if(previous){
+      receipts146.push(message);
+      if(receipts146.length===1){
+        clearTimeout(receiptTimer);receiptTimer=setTimeout(()=>advance(previous),1350)
+      }
+      return
+    }
+    function advance(node){
+      node.remove();
+      if(receipts146.length)receipt(receipts146.shift())
+    }
     const box=el("div","bw5142-receipt");
     box.setAttribute("role","status");box.setAttribute("aria-atomic","true");
     const check=el("span","","✓");check.setAttribute("aria-hidden","true");
     board.append(box);box.append(check,document.createTextNode(message));
-    receiptTimer=setTimeout(()=>box.remove(),3700)
+    receiptTimer=setTimeout(()=>advance(box),receipts146.length?1600:3700)
   }
   function confirmPurchase(name,p,data) {
-    if((name==="bw_buy"||name==="order_ticket_claim")&&document.querySelector("#bw .bf510-main"))return;
-    if(name==="fish_upgrade"){
-      if(!document.querySelector("#bw .bf510-main"))receipt(data.name+" equipped · "+number(data.paid)+" tickets")
-    }else if(name==="bw_buy"){
+    const price=(n,unit="tickets")=>Number(n)>0?" · "+number(n)+" "+unit:"";
+    if(name==="fish_upgrade")receipt(data.name+" equipped"+(data.added?" · +"+data.added+" bait":"")+price(data.paid,"Pearls"));
+    else if(name==="bw_purchase"){
       const item=data.items?.find(i=>i.key===p.p_key);
       const count=Number(p.p_packs)||1;
-      if(p.p_key==="bait-basic")receipt("Bought "+count+(count===1?" bait pack":" bait packs")+
-        (data.got?" · "+number(data.got)+" bait":""));
-      else receipt("Bought "+number(data.got||count)+" × "+(item?.name||p.p_key.replace(/-/g," ")))
+      const cost=price(data.paid,data.currency==="pearls"?"Pearls":"tickets");
+      if(p.p_key==="bait-basic")receipt("Bought "+count+(count===1?" bait pack":" bait packs")+" · "+number(data.got)+" "+(data.bait_name||"bait")+cost);
+      else receipt("Bought "+(item?.name||p.p_key.replace(/-/g," "))+cost+(data.champion?" · Champion title unlocked!":""))
     }else if(name==="hm_ticket_buy"){
       const [type,key]=p.p_sku.split(":");
       const label=type==="home"?(key==="beach_house"?"Beach House":"Cottage"):
         data.state?.breeds?.find(d=>d.key===key)?.name||({german_shepherd:"German Shepherd",golden_retriever:"Golden Retriever",french_bulldog:"French Bulldog",labrador:"Labrador",rottweiler:"Rottweiler"})[key]||"dog";
-      receipt((type==="home"?"Bought ":"Adopted ")+label)
-    }else if(name==="food_buy")receipt("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food");
-    else if(name==="collar_ticket_buy")receipt("Bought 1 collar for "+p.p_name);
-    else if(name==="order_ticket_claim"&&data.currency==="tickets")receipt((p.p_slot?"Quest "+p.p_slot:"Quest bonus")+" claimed · +"+number(data.paid)+" tickets")
+      receipt((type==="home"?"Bought ":"Adopted ")+label+price(p.p_tickets))
+    }else if(name==="food_buy")receipt("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food"+price(data.state?.food?.tickets*p.p_packs));
+    else if(name==="collar_ticket_buy")receipt("Bought a collar for "+p.p_name+price(p.p_tickets));
+    else if(name==="order_pearl_claim"&&data.currency==="pearls")receipt((p.p_slot?"Quest "+p.p_slot:"Quest bonus")+" claimed · +"+number(data.paid)+" Pearls");
+    else if(name==="fish_sell_pearls")receipt("Sold "+number(data.sold)+" fish · +"+number(data.got)+" Pearls");
+    else if(name==="ticket_exchange")receipt("Exchange complete · +"+number(data.got||data.added||20*p.p_steps)+" tickets");
+    else if(name==="fish_kit")receipt("Starter rod and bait added");
+    else if(name==="bait_daily")receipt("Daily bait collected");
+    else if(name==="food_daily")receipt("Daily food collected")
   }
-
   async function rpc(name, args = {}) {
     const who = api.me(), epoch = visit;
     if (!who) throw cancelled();
@@ -31752,7 +32092,7 @@ const BWK = (function () {
   }
   function describe(row) {
     if (row.kind === "entry") return row.n ? number(row.n) + " caught" : "Not caught yet";
-    if (row.kind === "fish") return number(row.w) + " lb · " + number(row.v) + " tickets";
+    if (row.kind === "fish") return number(row.w) + " lb · " + number(row.v) + " Pearls";
     return row.on ? "Equipped" : row.kind === "bait" ? number(row.qty) + " left" : label(row.kind);
   }
   function rows(p) {
@@ -31792,7 +32132,7 @@ const BWK = (function () {
       note="You picked up Kai’s brass compass at the boat. Return it to him by the surfboard rack to finish Quest 1.";
     } else if (row.kind === "fish") {
       stat("Weight",number(row.w)+" lb"); stat("Length",number(row.l)+" in");
-      stat("Sell value",number(row.v)+" tickets");
+      stat("Sell value",number(row.v)+" Pearls");
       if (when(row.at)) stat("Caught",when(row.at));
       note = p.data.fish_sales&&p.data.fish_sales.left<row.v?"This fish is worth more than your remaining sale limit. Keep it until midnight Eastern.":"Sell this catch to the fisherman at the pier.";
     } else if (row.kind === "entry") {
@@ -31836,7 +32176,7 @@ const BWK = (function () {
   function draw(p, selected, top) {
     const d = p.data, groups = rows(p), tabs = el("div","bb-tabs");
     const balances = el("div","bb-funds");
-    balances.append(el("b","",number(d.tickets)+" tickets"),el("span","",number(d.wallet)+" Tydraters"));
+    balances.append(el("b","",number(d.tickets)+" tickets"),el("span","pearl146",number(d.pearls)+" Pearls"),el("span","",number(d.wallet)+" Tydraters"));
     const book = p.tab === "Fish book";
     let active;
     for (const name of Object.keys(groups)) {
@@ -31875,6 +32215,15 @@ const BWK = (function () {
     }
     p.node.replaceChildren(balances,tabs,meter,tools);
     const premium=api.flag("premiumItems");
+    if(!book&&p.tab!=="Fish"&&window.bwVaultInventory144){
+      const label=el("p","p146-label","Sell vault items for");
+      const payout=window.vaultPayout146("",currency=>{
+        if(p!==panel||p.busy)return;
+        p.window.close();
+        window.bwVaultInventory144({currency,fromBag:true,back:()=>window.BWBag.open()})
+      });
+      p.node.append(label,payout)
+    }
     if(premium&&!book&&p.tab!=="Fish")p.node.append(btn("Paid Premium items  ›","bb-premium",()=>{
       if(p!==panel||p.busy)return;p.window.close();premium(true)
     }));
@@ -31936,7 +32285,7 @@ const BWK = (function () {
       host.prepend(button);
       if (panel && !panel.busy) refresh();
     });
-    api.on("out",()=>{ clearTimeout(receiptTimer); document.querySelector("#bw .bw5142-receipt")?.remove(); visit++; panel?.window.close(); panel=null; button?.remove(); button=null; });
+    api.on("out",()=>{ clearTimeout(receiptTimer); receipts146.length=0; document.querySelector("#bw .bw5142-receipt")?.remove(); visit++; panel?.window.close(); panel=null; button?.remove(); button=null; });
     api.on("net",m=>{
       if (m.t==="sw" && panel?.data && !panel.busy) refresh();
     });
@@ -31969,27 +32318,28 @@ const BWK = (function () {
       if (!src) return el("span","bf510-token",key === "angler-hat" ? "⚓" : "✦");
       img.src = src; img.alt = ""; return img;
     }
-    const errorText = e => ({kit:e.message || "Get your free rod and 30 bait at Bait & Tackle first.",bait:needs(tackle)||"No bait left. Buy bait with tickets at Bait & Tackle.",full:"Your cooler is full. Sell fish for tickets at Bait & Tackle.",off:"Fishing is closed right now."})[e.why] || e.message || "Could not reach the pier. Try again.";
+    const errorText = e => ({kit:e.message || "Get your free rod and 30 bait at Bait & Tackle first.",bait:needs(tackle)||"No bait left. Buy bait with Pearls at Bait & Tackle.",full:"Your cooler is full. Sell fish for Pearls at Bait & Tackle.",off:"Fishing is closed right now."})[e.why] || e.message || "Could not reach the pier. Try again.";
     // 5.13 bait guide and quests. One sentence that says what is missing before a cast and how to get it; null = ready.
     let tackle=null;
+    const lureOf=s=>s?.angler?.gear?.find(g=>g.kind==="bait"&&g.active);
     const baitOf=s=>Number(s.items?.find(i=>i.key==="bait-basic")?.qty||0);
-    const packOf=s=>s.shop?.find(i=>i.key==="bait-basic")||{pack:25,tickets:20};
+    const packOf=s=>s.shop?.find(i=>i.key==="bait-basic")||{pack:25,pearls:20};
     function needs(s){
       if(!s)return null;
-      const p=packOf(s),price=money(p.pack)+" bait cost "+money(p.tickets)+" tickets",short=p.tickets-s.tickets;
+      const p=packOf(s),price=money(p.pack)+" bait cost "+money(p.pearls)+" Pearls",short=p.pearls-s.pearls;
       if(s.on?.fishing===false)return "Fishing is closed right now.";
       if(!s.kit)return "Get your free rod and 30 bait at Bait & Tackle first.";
-      if(s.fish?.length>=s.cooler_max)return "Your cooler is full. Sell fish for tickets at Bait & Tackle.";
+      if(s.fish?.length>=s.cooler_max)return "Your cooler is full. Sell fish for Pearls at Bait & Tackle.";
       if(baitOf(s)>0)return null;
       if(s.daily?.ready)return "No bait left. Your "+s.daily.qty+" free bait for today are waiting at Bait & Tackle.";
-      if(short<=0)return "No bait left. "+price+" at Bait & Tackle. You have "+money(s.tickets)+".";
-      return "No bait left. "+price+", you need "+money(short)+" more. "+(s.fish?.length?"Sell your fish at Bait & Tackle.":s.on?.games===false||s.games?.left===0?"Free bait comes back at midnight Eastern.":"Earn tickets at the carnival games.");
+      if(short<=0)return "No bait left. "+price+" at Bait & Tackle. You have "+money(s.pearls)+".";
+      return "No bait left. "+price+", you need "+money(short)+" more. "+(s.fish?.length?"Sell your fish at Bait & Tackle.":"Claim a fishing quest or collect free bait after midnight Eastern.");
     }
     function castLabel(){
       if(!tackle)return "Cast";
       if(!tackle.kit)return "Get a free rod first";
       if(tackle.fish?.length>=tackle.cooler_max)return "Cooler full";
-      const n=baitOf(tackle);return n?"Cast · "+money(n)+" bait":"No bait";
+      const n=baitOf(tackle);return n?"Cast · "+(lureOf(tackle)?.name||"Bait")+" ×"+money(n):"No bait";
     }
     async function lookTackle(){
       const t=visit;
@@ -32155,7 +32505,7 @@ const BWK = (function () {
           if(!r.round && r.left!==0)throw Error();
           run.round=r.round;
           round={...r,readyAt:now()+Math.max(0,Math.min(30000,Number(r.min_ms)||0))};
-          return {offset:Number(r.offset)||0,note:summary(r),shots:run.shots,restored:!!saved,receipt:r.receipt}
+          return {offset:Number(r.offset)||0,note:summary(r),arcade:r.arcade,elapsed:r.elapsed_ms,shots:run.shots,restored:!!saved,receipt:r.receipt}
         }catch(e){
           if(!valid())return;
           if(e.why==="off"){
@@ -32185,12 +32535,12 @@ const BWK = (function () {
           const res=r.receipt||await timed("game_finish",{p_round:r.round,p_shots:shots,p_req:run.finishReq},progress);
           if(!valid())return;
           const earned=Number(res.tickets),bonus=Number(res.bonus)||0;
-          const msg=earned>0?"+"+money(earned)+" tickets"+(bonus>0?" (includes "+money(bonus)+" bonus)":"")+" · "+money(res.balance)+" in bag":
+          const msg=earned>0?"✓ +"+money(earned)+" tickets"+(bonus>0?" (includes "+money(bonus)+" bonus)":"")+" · "+money(res.balance)+" in bag":
             res.left===0?"Daily limit reached · Play for fun":"Aim for one star to earn tickets";
           if(k.id==="rings"){
             const perfect=Number(res.perfect_bonus)||0;
             const detail=[bonus&&"+"+bonus+" daily",perfect&&"+"+perfect+" perfect"].filter(Boolean).join(" · ");
-            const line=earned>0?"+"+money(earned)+" tickets"+(detail?" (includes "+detail+")":""):msg;
+            const line=earned>0?"✓ +"+money(earned)+" tickets"+(detail?" (includes "+detail+")":""):msg;
             return {score:Number(res.score),stars:Number(res.stars),message:line,landed:res.landed,
               cooldown:r.receipt?r.cooldown_ms:res.cooldown_ms}
           }
@@ -32219,7 +32569,7 @@ const BWK = (function () {
       const names={rings:"Ring Toss",hoops:"Hoop Shot",cans:"Can Knockdown"};
       if(!Object.hasOwn(names,saved.game)||!Number.isFinite(saved.savedAt)||
          !Array.isArray(saved.shots)||saved.shots.length>(saved.game==="rings"?9:5)||
-         !saved.shots.every(s=>s&&[s.x,s.y,s.p].every(x=>Number.isFinite(x)&&Math.abs(x)<=2)))return false;
+         !saved.shots.every(s=>s&&(s.ms==null||Number.isInteger(s.ms)&&s.ms>=0&&s.ms<=1800000)&&[s.x,s.y,s.p].every(x=>Number.isFinite(x)&&Math.abs(x)<=2)))return false;
       if(Date.now()-saved.savedAt>1800000){A.say("Your saved round expired after 30 minutes.",5500);return false}
       launch({id:saved.game,name:names[saved.game],resume145:saved});
       return true
@@ -32259,7 +32609,7 @@ const BWK = (function () {
             await bag().rpc("bw_equip",{p_key:item.key,p_on:!own.on});
             msg=(own.on?"Removed ":"Equipped ")+item.name+"."
           }else{
-            const result=await bag().rpc("bw_buy",{p_key:item.key,p_packs:1,p_req:request()});
+            const result=await bag().rpc("bw_purchase",{p_key:item.key,p_packs:1,p_req:request(),p_cost:item.tickets,p_currency:"tickets"});
             msg=result.champion?"Full collection! Equip your Boardwalk Champion title above.":item.name+" added to your bag.";
             A.world()?.fairCue?.("point")
           }
@@ -32275,6 +32625,7 @@ const BWK = (function () {
         const owned=new Map(state.items.filter(it=>it.qty>0).map(it=>[it.key,it]));
         const offers=new Map((state.prizes||[]).map(it=>[it.key,it]));
         const total=prizes.filter(key=>owned.has(key)).length;
+        const next=prizes.find(k=>!owned.has(k)),need=offers.get(next);
         const head=el("div","bw511-summary");
         const bal=el("div","bw511-balance");bal.append(picture("ticket"),el("b","",money(state.tickets)+" tickets"));
         head.append(bal,el("div","","Permanent cosmetics · "+total+" / 8"));
@@ -32282,31 +32633,38 @@ const BWK = (function () {
         const award=el("div","bw511-title");
         const info=el("div","");info.append(el("b","","Boardwalk Champion"),el("small","",owned.has(titleKey)?"Your title is unlocked":"Collect all eight to unlock this title"));
         award.append(picture(titleKey),info);
-        status.textContent=message||"Earn tickets here or by selling fish. Choose a prize, then confirm its price.";
+        status.textContent=message||"Collect prizes in order. Earn tickets at the carnival.";
+        status.classList.toggle("b146-good",message.endsWith("added to your bag.")||message.startsWith("Full collection!"));
+        if(!message&&need)status.textContent="Next · "+need.name+" for "+money(need.tickets)+" tickets. "+(state.tickets<need.tickets?money(need.tickets-state.tickets)+" more needed.":"Collect all seven before buying the Ringmaster Hat.");
+        else if(!message&&!next)status.textContent="Collection complete! Equip your Boardwalk Champion title above.";
         const make=(item,own)=>{
           const cost=Number(item.tickets),marked=confirm===item.key;
-          const label=own?(own.on?"Unequip":"Equip"):(marked?"Confirm · ":"")+money(cost)+" tickets";
+          const locked=!own&&item.key!==next;
+          const label=own?(own.on?"Unequip":"Equip"):locked?"Locked · "+money(cost):(marked?"Confirm · ":"")+money(cost)+" tickets";
           const b=button(label,()=>trade(item,own),"bw-b"+(marked?" bw511-confirm":""));
-          b.dataset.prize=item.key;b.disabled=!own && (state.tickets<cost||!Number.isFinite(cost));
-          b.setAttribute("aria-label",item.name+" · "+label);return b
+          b.dataset.prize=item.key;b.disabled=locked||!own && (state.tickets<cost||!Number.isFinite(cost));
+          b.setAttribute("aria-label",item.name+" · "+label+(locked?" tickets · Get "+(need?.name||"earlier prizes")+" first":""));return b
         };
         if(owned.has(titleKey))award.append(make(owned.get(titleKey),owned.get(titleKey)));
         for(const key of prizes){
           const own=owned.get(key),item=offers.get(key)||own;
           if(!item)continue;
           const group=el("div","bw511-offer"+(own?.on?" bw511-on":""));
-          group.append(picture(key),el("b","",item.name),make(item,own));grid.append(group)
+          group.classList.add(own?"b146-owned":key===next?"b146-next":"b146-lock");
+          const label=el("small","b146-label",(prizes.indexOf(key)+1)+" / 8 · "+(own?"✓ Owned":key===next?"Next prize":"Locked"));
+          group.append(label,picture(key),el("b","",item.name),make(item,own));grid.append(group)
         }
         if(grid.childElementCount===0)status.textContent="The prize counter is closed right now. Your tickets are safe.";
-        const help=el("p","bw511-help","1, 2 or 3 stars earn 10, 17 or 24 tickets. Your first 3-star round at each game each day earns up to 30 extra. Games and fish sales each have a 5,000-ticket daily limit. Both reset at midnight Eastern. Quest tickets are separate.");
+        const help=el("p","bw511-help","Tickets for 1, 2 and 3 stars · Cans 5 / 10 / 15 · Hoop Shot 7 / 15 / 22 · Ring Toss 10 / 20 / 30. Land all nine rings for 15 more. Your first 3-star round in each game earns up to 30 extra daily. The 5,000-ticket game limit resets at midnight Eastern. Fishing earns Pearls.");
         const guide=el("details","bw511-guide");
         const games=state.games;
         const summary=el("summary","",state.on?.games===false?"Games are paused":games?money(games.left)+" of "+money(games.max)+" game tickets left today":"How to earn tickets");
         guide.append(summary);
         for(const row of games?.list||[]){
+          const base={cans:15,hoops:22,rings:30}[row.key]||0;
           const line=el("div","bw511-record");
           line.append(el("b","",row.key==="hoops"?"Hoop Shot":row.name),el("span","","Best "+row.best+" / "+row.max),
-            el("small","",row.bonus?(games.left>24?"Up to +"+Math.min(30,games.left-24)+" bonus":"Daily limit"):"Bonus claimed"));
+            el("small","",row.bonus?(games.left>base?"Up to +"+Math.min(30,games.left-base)+" bonus":"Daily limit"):"Bonus claimed"));
           guide.append(line)
         }
         guide.append(help);
@@ -32407,7 +32765,7 @@ const BWK = (function () {
       if(rare)A.world()?.catchAccent?.();
       card.classList.toggle("bf510-rare",rare);
       card.replaceChildren(el("strong","",tierName(tier)),picture(f.k),
-        el("b","",f.name),el("div","",f.w+" lb  ·  "+f.l+" in  ·  "+money(f.v)+(Number(f.v)===1?" ticket":" tickets")),el("small","",tag));
+        el("b","",f.name),el("div","",f.w+" lb  ·  "+f.l+" in  ·  "+money(f.v)+(Number(f.v)===1?" Pearl":" Pearls")),el("small","",tag));
       if(levelUp){
         const msg="Angler level "+levelUp.level+" · "+gearNames(levelUp,levelUp.level)+" unlocked";
         card.append(el("div","bf5142-ready",msg));A.say(msg,6000);A.world()?.fairCue?.("point")
@@ -32420,7 +32778,7 @@ const BWK = (function () {
       if(complete){
         const note=el("div","bf5142-ready");
         note.append(el("span","","Quest "+finished+" complete!"),
-          document.createTextNode("Claim "+money(complete.pay)+" tickets"+(finished===3&&orders.bonus?.done?" and the "+money(orders.bonus.pay)+"-ticket bonus":"")+" in Quests at Bait & Tackle."));
+          document.createTextNode("Claim "+money(complete.pay)+" Pearls"+(finished===3&&orders.bonus?.done?" and the "+money(orders.bonus.pay)+"-Pearl bonus":"")+" in Quests at Bait & Tackle."));
         card.append(note); A.world()?.fairCue?.("point")
       }else if(progress)card.append(el("div","bf513-progress",progress));
       const shortcut=window.BWPad?.current()?" · "+window.BWPad.prompt("interact"):"";
@@ -32471,7 +32829,7 @@ const BWK = (function () {
         // the next quest is already active when the response arrives.
         const levelUp=result.angler?.level>tackle?.angler?.level?result.angler:null;
         const prev=tackle?.orders,finished=result.completed_quest??(
-          prev?.day===result.orders?.day&&result.orders?.currency==="tickets"?
+          prev?.day===result.orders?.day&&result.orders?.currency==="pearls"?
            result.orders.list.find(q=>q.done&&!q.claimed&&prev?.list?.some(x=>x.slot===q.slot&&!x.done))?.slot:null);
         if (result.caught && result.fish && tackle && angler===visit) {
           if (!result.fish.id || !tackle.fish?.some(f=>f.id===result.fish.id)) tackle.fish?.push(result.fish);
@@ -32556,9 +32914,9 @@ const BWK = (function () {
       const tabs=el("div","bf510-tabs"),note=el("div","bf510-note"),body=el("div","bf510-body");
       note.setAttribute("role","status");
       root.append(summary,tabs,note,body);
-      const win=A.win({title:"Bait & Tackle",node:root,cls:"bf510-shop",onClose:()=>{store=null;lookTackle().then(refresh);}});
+      const win=A.win({title:"Bait & Tackle",node:root,cls:"bf510-shop",onClose:()=>{store=null;A.world()?.menuMusic?.(null);lookTackle().then(refresh);}});
       if (!win) return;
-      store=win;
+      store=win;A.world()?.menuMusic?.("tackle-shop");
       const active=()=>store===win;
       for(const name of ["Shop","Gear","Sell","Quests","How to"]) tabs.append(button(name,()=>{
         if (busy || !state) return;
@@ -32650,40 +33008,72 @@ const BWK = (function () {
           grid.append(item)
         }
         body.append(grid,el("p","ang-note","All 26 species can bite from day one. Every fish in a tier has the same chance. Look for Kraken and Moby Dick in Legendary, and Leviathan in Mythic."));
-        body.append(el("h4","ang-title","Rods & bait"),el("p","ang-note","Earn these through quests or spend tickets to equip them early. Your best rod and bait stay active. Each cast still uses one bait."));
+        body.append(el("h4","ang-title","Rods & bait"),el("p","ang-note","Unlock both upgrades free with each quest, or spend Pearls to get the next rod or bait early. Each cast uses one bait."));
         if(!state.kit)body.append(button("Get the free starter set",()=>tabs.children[0].click(),"t2-btn gold"));
         let prompt=null,trigger=null;
         for(const g of a.gear){
           if(g.level===1&&!g.active)continue;
-          const cost=money(g.price),short=g.price-state.tickets;
-          const why=g.active?(state.kit?"Equipped":"Starter set"):g.owned?"Unlocked":short>0?money(short)+" tickets short":"Free at level "+g.level;
-          const detail=g.owned?"Level "+g.level+" · "+why:cost+" tickets · "+why;
-          const action=g.owned?null:button("Unlock",()=>{
+          const cost=money(g.price),short=g.price-state.pearls;
+          const locked=g.level>a[g.kind]+1,prior=a.gear.find(x=>x.kind===g.kind&&x.level===g.level-1);
+          const why=g.active?(state.kit?"Equipped":"Starter set"):g.owned?"Unlocked":locked?"Get "+prior.name+" first":short>0?money(short)+" Pearls short":"Free at level "+g.level;
+          const detail=g.owned?"Level "+g.level+" · "+why:cost+" Pearls · "+why;
+          const action=g.owned?null:button(locked?"Locked":"Unlock",()=>{
             if(busy||!active())return;
             if(trigger)trigger.disabled=false;
             prompt?.remove();trigger=action;trigger.disabled=true;
             const ask=prompt=el("div","ang-confirm"),req=request();
             const ok=button("Spend "+cost,()=>{
               if(ask!==prompt||!ask.isConnected||busy)return;
-              trade("fish_upgrade",{p_kind:g.kind,p_level:g.level,p_price:g.price,p_req:req},r=>r.name+" equipped · "+money(r.paid)+" tickets spent.")
+              trade("fish_upgrade",{p_kind:g.kind,p_level:g.level,p_price:g.price,p_req:req},r=>r.name+" equipped · "+money(r.paid)+" Pearls spent.")
             },"t2-btn gold");
             const cancel=button("Cancel",()=>{ask.remove();prompt=null;trigger=null;action.disabled=false;action.focus()});
-            ask.append(el("strong","","Spend "+cost+" tickets on "+g.name+"?"),el("small","","You’ll have "+money(state.tickets-g.price)+" left. Your quest level stays the same."),cancel,ok);
+            ask.append(el("strong","","Spend "+cost+" Pearls on "+g.name+"?"),el("small","",(g.kind==="bait"?"All your bait and refills become "+g.name+". Includes up to 25 extra bait if space allows. ":"")+"You’ll have "+money(state.pearls-g.price)+" left. Your quest level stays the same."),cancel,ok);
             r.after(ask);cancel.focus({preventScroll:true});ask.scrollIntoView({block:"nearest"})
           },"t2-btn gold");
-          if(action){action.disabled=!state.kit||short>0;action.setAttribute("aria-label","Unlock "+g.name+" for "+cost+" tickets")}
+          if(action){action.disabled=locked||!state.kit||short>0;action.setAttribute("aria-label","Unlock "+g.name+" for "+cost+" Pearls")}
           const r=row("tackle-"+g.kind+"-"+g.level,g.name,detail,action);
-          r.classList.add("ang-gear");r.dataset.tier=g.rarity;
+          r.classList.add("ang-gear");if(locked)r.classList.add("b146-lock");r.dataset.tier=g.rarity;
           if(g.active&&state.kit)r.append(el("span","ang-check","✓"))
         }
         goals()
       }
+      function baitUpgrade(){
+        const a=state.angler,activeBait=lureOf(state);
+        const next=a?.gear?.find(g=>g.kind==="bait"&&g.level===a.bait+1);
+        if(!state.kit||!activeBait)return;
+        const title=el("h4","ang-title",activeBait.name+" · "+money(baitOf(state))+" left");
+        body.append(title);
+        if(!next){body.append(el("p","ang-note","Best bait equipped. Every refill gives you Star Chum."));return}
+        const bonus=Math.max(0,Math.min(packOf(state).pack,state.bait_max-baitOf(state)));
+        const chance=n=>Number(n.toFixed(4))+"%";
+        const before=["rare","epic","legendary","mythic"].reduce((n,k)=>n+Number(a.odds[k]),0);
+        const cost=money(next.price),short=next.price-state.pearls;
+        const act=button("Buy & equip",()=>{
+          if(busy||!active()||act.disabled)return;
+          act.disabled=true;
+          const ask=el("div","ang-confirm"),req=request();
+          const cancel=button("Cancel",()=>{ask.remove();act.disabled=false;act.focus()});
+          const ok=button("Spend "+cost,()=>{
+            if(!active()||busy||!ask.isConnected)return;
+            trade("fish_upgrade",{p_kind:"bait",p_level:next.level,p_price:next.price,p_req:req},r=>r.name+" equipped for every cast. "+(r.added?"+"+r.added+" bait. ":"")+money(r.paid)+" Pearls spent.")
+          },"t2-btn gold");
+          ask.append(el("strong","","Upgrade to "+next.name+" for "+cost+" Pearls?"),el("small","","Your current bait and every refill become "+next.name+". "+(bonus?"Includes "+bonus+" extra bait. ":"Your bait box is full. ")+money(state.pearls-next.price)+" Pearls left."),cancel,ok);
+          card.after(ask);cancel.focus({preventScroll:true});ask.scrollIntoView({block:"nearest"})
+        },"t2-btn gold");
+        act.disabled=short>0;
+        act.setAttribute("aria-label","Buy "+next.name+" for "+cost+" Pearls");
+        const card=row("tackle-bait-"+next.level,next.name,cost+" Pearls · Free at level "+next.level,act);
+        card.classList.add("ang-gear","b146-bait");card.dataset.tier=next.rarity;
+        card.children[1].append(el("small","b146-chance","Rare or better  "+chance(before)+" → "+chance(before+2.125)));
+        if(short>0)card.children[1].append(el("small","",money(short)+" Pearls short"));
+      }
       function shop() {
         if(state.angler)summaryCard(true);
-        const pack=packOf(state),short=pack.tickets-state.tickets,left=state.games?.left;
+        const pack=packOf(state),short=pack.pearls-state.pearls;
         const lead=el("p","bf513-lead");
-        lead.append(el("b","","Bait costs tickets."),document.createTextNode(" Each cast uses 1 bait. "+money(pack.pack)+" bait cost "+money(pack.tickets)+" tickets, and you have "+money(state.tickets)+"."));
-        body.append(lead);
+        const lure=lureOf(state);
+        lead.textContent=state.kit?"Better bait improves your odds on every cast. An upgrade changes all the bait in your box and future refills. Each cast uses one.":"Get your free starter set to begin fishing.";
+        body.append(lead);baitUpgrade();
         if (!state.kit) {
           row("rod","Starter set","Common rod + 30 bait",button("Get free",()=>trade("fish_kit",{},()=>"Rod and bait added. Walk to a fish mark to cast."),"t2-btn gold"));
         }
@@ -32691,7 +33081,7 @@ const BWK = (function () {
         if (state.kit && daily) {
           const b=button(daily.ready?"Collect":"Collected",()=>trade("bait_daily",{p_req:request()},()=>"Daily bait added."));
           b.disabled=!daily.ready;
-          row("bait","Daily bait",daily.qty+" free every day, no tickets needed",b);
+          row("tackle-bait-"+(lure?.level||1),"Daily refill",daily.qty+" free "+(lure?.name||"bait")+" each day",b);
         }
         for (const item of state.shop || []) {
           if(prizes.includes(item.key)||item.key===titleKey)continue;
@@ -32699,27 +33089,27 @@ const BWK = (function () {
             const current=Number(state.items.find(i=>i.key===item.key)?.qty||0);
             const max=Number(state.bait_max??250), unit=Number(item.pack);
             const group=el("div","bf510-pack"),choices=el("div","bf510-choices");
-            const buy=button("Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:count,p_req:request()},r=>"Bought "+count+(count===1?" bait pack":" bait packs")+" · "+money(r.got||count*unit)+" bait"),"t2-btn gold");
-            const head=row(item.key,item.name,"",buy),detail=head.querySelector("small");
+            const buy=button("Buy",()=>trade("bw_purchase",{p_key:item.key,p_packs:count,p_req:request(),p_currency:"pearls",p_cost:count*item.pearls},r=>"Bought "+count+(count===1?" bait pack":" bait packs")+" · "+money(r.got||count*unit)+" "+(r.bait_name||lure?.name||"bait")),"t2-btn gold");
+            const head=row("tackle-bait-"+(lure?.level||1),(lure?.name||"Bait")+" refill","",buy),detail=head.querySelector("small");
             const hint=el("small","bf510-limit");
             choices.setAttribute("role","group"); choices.setAttribute("aria-label","Bait packs");
             let count=1;
             const sizes=[1,2,5,10];
             const choose=n=>{
               count=n;
-              const total=count*unit, cost=count*item.tickets;
-              detail.textContent=money(total)+" bait · "+money(cost)+" tickets";
-              hint.textContent="You keep "+money(state.tickets-cost)+" tickets · "+current+" / "+max+" bait held";
-              buy.disabled=!state.kit || current+total>max || cost>state.tickets;
+              const total=count*unit, cost=count*item.pearls;
+              detail.textContent=money(total)+" bait · "+money(cost)+" Pearls";
+              hint.textContent="You keep "+money(state.pearls-cost)+" Pearls · "+current+" / "+max+" bait held";
+              buy.disabled=!state.kit || current+total>max || cost>state.pearls;
               if (current+total>max) hint.textContent="Not enough space · "+current+" / "+max+" bait held";
-              else if (cost>state.tickets) hint.textContent="Costs "+money(cost)+" tickets. You have "+money(state.tickets)+", so you need "+money(cost-state.tickets)+" more.";
+              else if (cost>state.pearls) hint.textContent="Costs "+money(cost)+" Pearls. You have "+money(state.pearls)+", so you need "+money(cost-state.pearls)+" more.";
               else if (!state.kit) hint.textContent="Get your free starter set first.";
               [...choices.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(sizes[i]===count)));
             };
             for (const size of sizes) {
-              const full=current+unit*size>max, cost=money(size*item.tickets)+" tickets";
+              const full=current+unit*size>max, cost=money(size*item.pearls)+" Pearls";
               const b=button(size+"×",()=>choose(size));
-              b.disabled=full || size*item.tickets>state.tickets;
+              b.disabled=full || size*item.pearls>state.pearls;
               b.title=size+(size===1?" pack":" packs")+" · "+cost+(full?" · Over bait limit":"");
               b.setAttribute("aria-label",b.title);
               b.append(el("small","",full?"Too full":cost));
@@ -32728,26 +33118,26 @@ const BWK = (function () {
             group.append(head,hint,choices);body.append(group);choose(1);continue;
           }
           const owned=!!item.have;
-          const buy=button(owned?"Owned":"Buy",()=>trade("bw_buy",{p_key:item.key,p_packs:1,p_req:request()},()=>"Bought 1 × "+item.name+"."));
-          buy.disabled=owned || state.tickets<item.tickets;
-          row(item.key,item.name,money(item.tickets)+" tickets"+(item.key==="angler-hat"?" · Cosmetic":"")+(!owned&&state.tickets<item.tickets?" · "+money(item.tickets-state.tickets)+" more needed":""),buy);
+          const buy=button(owned?"Owned":"Buy",()=>trade("bw_purchase",{p_key:item.key,p_packs:1,p_req:request(),p_currency:"pearls",p_cost:item.pearls},()=>"Bought 1 × "+item.name+"."));
+          buy.disabled=owned || state.pearls<item.pearls;
+          row(item.key,item.name,money(item.pearls)+" Pearls"+(item.key==="angler-hat"?" · Cosmetic":"")+(!owned&&state.pearls<item.pearls?" · "+money(item.pearls-state.pearls)+" more needed":""),buy);
         }
-        // Where tickets come from. Always here, and first in line when they are missing.
+        // Where Pearls come from. Always here, and first in line when they are missing.
         const ways=el("div","bf513-ways"),worth=state.fish.reduce((n,f)=>n+Number(f.v),0);
         const room=state.fish_sales?.left??Infinity;
-        ways.append(el("b","",short>0?"Need tickets?":"How to earn tickets"));
-        const go=state.fish.length?button(worth>room?"Review cooler":"Sell "+state.fish.length+" fish · "+money(worth)+" tickets",()=>{if(busy)return;tab="Sell";receiptNote("");draw();win.body.scrollTop=0;},"t2-btn"+(short>0?" gold":"")):null;
-        ways.append(el("small","",state.fish.length?"Your cooler is worth "+money(worth)+" tickets.":"Catch fish and sell them here."));if(go)ways.append(go);
-        ways.append(el("small","",state.on?.games===false?"The carnival games are closed right now.":left===0?"You earned all game tickets for today. They come back at midnight Eastern.":"Play the carnival games"+(Number.isFinite(left)?": up to "+money(left)+" tickets left today.":".")));
-        if(state.fish_sales)ways.append(el("small","",money(room)+" of "+money(state.fish_sales.max)+" fish sale tickets left today. Quest rewards are separate."));
-        ways.append(el("small","","Tydraters can’t buy bait."));
-        if(short>0&&state.kit)body.insertBefore(ways,lead.nextSibling);else body.append(ways);
+        ways.append(el("b","",short>0?"Need Pearls?":"How to earn Pearls"));
+        const go=state.fish.length?button(worth>room?"Review cooler":"Sell "+state.fish.length+" fish · "+money(worth)+" Pearls",()=>{if(busy)return;tab="Sell";receiptNote("");draw();win.body.scrollTop=0;},"t2-btn"+(short>0?" gold":"")):null;
+        ways.append(el("small","",state.fish.length?"Your cooler is worth "+money(worth)+" Pearls.":"Catch fish and sell them here."));if(go)ways.append(go);
+        ways.append(el("small","","Sell your catch or claim your daily fishing quests to earn Pearls."));
+        if(state.fish_sales)ways.append(el("small","",money(room)+" of "+money(state.fish_sales.max)+" Pearls left from fish sales today. Quest rewards are separate."));
+        ways.append(el("small","","Tickets and Tydraters can’t be spent here."));
+        body.append(ways);
       }
       function sell() {
         const room=state.fish_sales?.left??Infinity;
         if(state.fish_sales){
           const cap=el("p","bf5142-cap");
-          cap.append(el("strong","",money(room)+" of "+money(state.fish_sales.max)+" fish sale tickets left today"),
+          cap.append(el("strong","",money(room)+" of "+money(state.fish_sales.max)+" Pearls left from fish sales today"),
            document.createTextNode("Resets at midnight Eastern. Keep any unsold fish. Quest rewards are separate."));
           if(room<state.fish_sales.max && !state.fish.some(f=>f.v<=room))cap.append(button("Refresh limit",()=>{if(!busy)load()}));
           body.append(cap)
@@ -32765,11 +33155,11 @@ const BWK = (function () {
         const action=button("",()=>{
           if (!picked.size || busy || value()>room) return;
           const ids=[...picked];
-          const submit=()=>trade("fish_sell",{p_ids:ids,p_req:request()},r=>"Sold "+r.sold+" for "+money(r.got)+" tickets.");
+          const submit=()=>trade("fish_sell_pearls",{p_ids:ids,p_req:request()},r=>"Sold "+r.sold+" for "+money(r.got)+" Pearls.");
           if (ids.length===1) return submit();
           const cancel=button("Cancel",()=>{draw();body.querySelector(".bf510-sell").focus();});
           const confirm=button("Confirm sale",submit,"t2-btn gold");
-          body.replaceChildren(el("b","","Sell "+ids.length+" fish for "+money(value())+" tickets?"),
+          body.replaceChildren(el("b","","Sell "+ids.length+" fish for "+money(value())+" Pearls?"),
             el("p","","This removes the selected fish from your cooler. You can’t undo this sale."),cancel,confirm);
           win.body.scrollTop=0;cancel.focus();
         },"t2-btn gold bf510-sell");
@@ -32779,7 +33169,7 @@ const BWK = (function () {
           clear.disabled=!picked.size;
           const total=value();
           action.disabled=!picked.size||total>room;
-          action.textContent=picked.size?"Sell "+picked.size+" for "+money(total)+" tickets":all.disabled?(room?"No fish fit today's limit":"Daily limit reached"):"Select fish to sell";
+          action.textContent=picked.size?"Sell "+picked.size+" for "+money(total)+" Pearls":all.disabled?(room?"No fish fit today's limit":"Daily limit reached"):"Select fish to sell";
           buttons.forEach((b,id)=>{
             const on=picked.has(id);
             b.disabled=!on&&Number(fishById.get(id).v)>room-total;
@@ -32795,21 +33185,21 @@ const BWK = (function () {
             update();
           });
           buttons.set(f.id,b);
-          row(f.k,species.get(f.k)||f.k,f.w+" lb · "+f.l+" in · "+money(f.v)+" tickets",b);
+          row(f.k,species.get(f.k)||f.k,f.w+" lb · "+f.l+" in · "+money(f.v)+" Pearls",b);
         }
         update();
       }
       function quests() {
         if(state.angler)summaryCard(true);
-        body.append(el("h4","ang-title","Daily ticket quests"));
+        body.append(el("h4","ang-title","Daily fishing quests"));
         const o=state.orders;
-        if(o?.currency!=="tickets"||!o.day){body.append(el("p","","Ticket quests are updating. Reopen Bait & Tackle shortly."));return}
+        if(o?.currency!=="pearls"||!o.day){body.append(el("p","","Pearl quests are updating. Reopen Bait & Tackle shortly."));return}
         const list=o.list;
 
-        body.append(el("p","","Finish one quest to unlock the next. Claim ticket rewards before midnight Eastern. These rewards are separate from fish sales."));
+        body.append(el("p","","Finish one quest to unlock the next. Claim Pearl rewards before midnight Eastern. These rewards are separate from fish sales."));
         for(const q of [...list,{...o.bonus,slot:0}]) {
-          const st=q.slot?q.state:q.claimed?"claimed":q.done?"done":"locked",pay=st==="claimed"?"Reward collected":money(q.pay)+" tickets";
-          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_ticket_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Quest "+q.slot:"Quest bonus")+" claimed · +"+money(r.paid)+" tickets."),"t2-btn"+(st==="done"?" gold":""));
+          const st=q.slot?q.state:q.claimed?"claimed":q.done?"done":"locked",pay=st==="claimed"?"Reward collected":money(q.pay)+" Pearls";
+          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_pearl_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Quest "+q.slot:"Quest bonus")+" claimed · +"+money(r.paid)+" Pearls."),"t2-btn"+(st==="done"?" gold":""));
           b.disabled=st!=="done";
           const r=row(null,q.slot?"Quest "+q.slot+" · "+q.text:"Bonus for all three quests",st==="active"?q.have+"/"+q.need+" · "+pay:st==="locked"?(q.slot?"Finish quest "+(q.slot-1)+" first · ":"Finish all three first · ")+pay:st==="done"?"Finished · "+pay:pay,b);
           r.classList.add("bf513-quest","bf513-"+st);b.setAttribute("aria-label",(q.slot?"Quest "+q.slot:"Bonus")+" · "+b.textContent);
@@ -32821,7 +33211,7 @@ const BWK = (function () {
         if(state.angler)goals();
       }
       function draw() {
-        summary.textContent=money(state.tickets)+" tickets  ·  "+state.fish.length+"/"+state.cooler_max+" fish  ·  "+(state.items.find(i=>i.key==="bait-basic")?.qty||0)+" bait";
+        summary.textContent=money(state.pearls)+" Pearls  ·  "+state.fish.length+"/"+state.cooler_max+" fish  ·  "+(state.items.find(i=>i.key==="bait-basic")?.qty||0)+" bait";
         const pending=[...(state.orders?.list||[]),state.orders?.bonus].filter(q=>q?.done&&!q.claimed).length;
         for(const b of tabs.children){
           b.setAttribute("aria-pressed",String(b.textContent===tab));
@@ -32837,10 +33227,10 @@ const BWK = (function () {
         else if(tab==="Quests")quests();
         else {
           row("rod","1. Pick up your starter set","Take the free rod and bait. You can collect more bait every day.");
-          row("bait","2. Cast from a fish mark","Press E, use Interact or tap Cast at the railing. Each cast uses 1 bait. More bait costs tickets. Moving cancels your cast.");
+          row("bait","2. Cast from a fish mark","Press E, use Interact or tap Cast at the railing. Buy better bait in Shop to improve all your casts. Refills add more of your best bait. Moving cancels your cast.");
           row("croaker","3. Wait for the dip","Press E, use Interact or tap Hook when the bobber dips. Then press again each time the moving line crosses gold. Land three pulls before time runs out. Three slips lose the fish.");
-          row(null,"4. Bring back your catch","Sell fish for tickets here. Claim tickets in Quests and track new species in your bag.");
-          row("leviathan","5. Chase the Leviathan","Level up through lifetime quests to improve your rod and bait. Check Gear for exact odds or to unlock upgrades early with tickets.");
+          row(null,"4. Bring back your catch","Sell fish for Pearls here. Claim Pearls in Quests and track new species in your bag.");
+          row("leviathan","5. Chase the Leviathan","Level up through lifetime quests to improve your rod and bait. Check Gear for exact odds or to unlock upgrades early with Pearls.");
         }
       }
       load();
@@ -33251,6 +33641,7 @@ const BWSocial = (function (A) {
   b.append(...[icon,box("t14-title",el("b","",title),el("small","",sub)),el("span","t14-chev","›")].filter(Boolean));return b
  };
  const paths={
+  clothes:"M9 3L4 5 1 10l4 3 2-2v10h10V11l2 2 4-3-3-5-5-2a3 3 0 01-6 0Z",
   compass:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7z",
   home:"M2 11l10-8 10 8M5 9v12h5v-7h4v7h5V9",
   paw:"M6 9a2 3 0 1 1-4 0 2 3 0 1 1 4 0M11 5a2 3 0 1 1-4 0 2 3 0 1 1 4 0M17 5a2 3 0 1 1-4 0 2 3 0 1 1 4 0M22 9a2 3 0 1 1-4 0 2 3 0 1 1 4 0M5 18q7-14 14 0c1 6-4 2-7 2s-8 4-7-2z",
@@ -33264,14 +33655,14 @@ const BWSocial = (function (A) {
   starter:["Free studio","Cross the street and turn right. Walk up to the FREE sign and select Enter home.","home","Open the vault inside to put a favorite item on display."],
   cottage:["Cottage","Head left across Shore Street. Use the rent sign for a free tour.","home","Try the front steps and find the small balcony upstairs."],
   beach_house:["Beach House","Head straight across the street to the central FOR RENT sign.","home","Take a free tour and walk out onto the terrace."],
-  trainer:["Pet Trainer","Look for the green canopy halfway along the pier.","paw","Try three free steps with the trainer’s Shepherd. Then choose your dog and teach Sit."],
-  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Cast at a marked spot and hook on the dip. Check Gear for odds, lifetime quests and upgrades."],
+  trainer:["Pet Trainer","Look for the green canopy halfway along the pier.","paw","Try a lesson with the trainer’s Shepherd. Then walk, feed and teach your dog Sit, Shake, Spin and Lie Down."],
+  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Hook on the dip. Sell catches and complete fishing quests for Pearls. Spend Pearls on tackle, rods and bait."],
   sand:["Sand contest","Go down the beach stairs beside the pier.","flag","Build a new sculpture, enter it and vote for a favorite."],
-  rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Release over a bottle. Land nine in a row for 15 extra tickets. A miss ends your run. Replay after 10 seconds."],
-  cans:["Can Knockdown","Find the stack of cans on the round dock.","game","Aim near the bottom of the stack to topple more cans."],
-  hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim up and across. Release as the power reaches the narrow gold mark."],
-  vaultlive:["The Vault","Walk to the round end of the pier. Face the game booths and look left for the gold vault.","vault","Use Interact to open a vault, watch the live show or view your collection. The first player keeps the stage until they step off. Other players can open privately."],
-  prizes:["Prize Counter","Walk to the far edge of the round dock.","game","Spend tickets on cosmetics here or save them for a home or a dog."],
+  rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Win 10, 20 or 30 tickets. Land six and score eight for three stars. Hit all nine for 15 more. A miss ends your run. Replay after 10 seconds."],
+  cans:["Can Knockdown","Find the stack of cans on the round dock.","game","Aim low. Knock down 10 cans for three stars. Win 5, 10 or 15 tickets."],
+  hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim ahead of the moving hoop. Release in gold. Four baskets earn three stars. Win 7, 15 or 22 tickets."],
+  vaultlive:["The Vault","Walk straight past the compass toward the gold Vault stage at the center of the far railing.","vault","Use Interact to open a vault, watch the live show or view your collection. The first player keeps the stage until they step off. Other players can open privately."],
+  prizes:["Prize Counter","Walk to the far edge of the round dock.","game","Buy each prize in order. The eighth and final prize is the Ringmaster Hat."],
   vault:["My Vault","Find the gold vault inside your home.","vault","Choose a frame or table. Tap an item from your vault, then confirm."],
   door:["Return outside","Walk back to the door or use Leave home in the Guide.","home","Guests return to the pier when the owner leaves."]
  };
@@ -33288,12 +33679,13 @@ const BWSocial = (function (A) {
  function show(name,parts,back,cleanup){
   if(!S)return;
   const s=S;close();
+  const themed=!!s.petGuide||name==="Congratulations!"||!!(current()&&dogName(current())===name)||/^(Pet Trainer|Ready to adopt!|Adopt a dog|My dogs|Pet status|Your pet lesson|Dinner time|Food bowls|Name & collar|Teach |Meet |(Sit|Shake|Spin|Lie Down|Lie down) (lesson|learned!))/.test(name);
   const node=box("t14",...parts);
   if(back)node.prepend(btn("‹  Back",back,"t14-back"));
   const alert=el("p","t14-error");alert.setAttribute("role","alert");node.prepend(alert);
-  const w=A.win({title:name,cls:"bw514",node,onClose(){if(s.panel===w)s.panel=null;cleanup?.()}});
+  const w=A.win({title:name,cls:"bw514",node,onClose(){if(s.panel===w)s.panel=null;cleanup?.();if(themed&&!s.petGuide)A.world()?.menuMusic?.(null)}});
   if(!w)return;
-  s.panel=w;w.alert=alert;
+  s.panel=w;w.alert=alert;if(themed)A.world()?.menuMusic?.("pet-lesson");
   return w
  }
  function tell(msg){
@@ -33301,6 +33693,10 @@ const BWSocial = (function (A) {
   if(S.panel){S.panel.alert.textContent=msg;S.panel.body.scrollTop=0}else A.say(msg,3600)
  }
  function putState(s,d){
+  for(const pet of d.dogs||[]){
+   pet.readyTime=performance.now()+Math.max(0,Number(pet.ready_in)||0)*1000;
+   for(const command of pet.commands||[])command.nextUse=performance.now()+Math.max(0,Number(command.use_in)||0)*1000
+  }
   s.data=d;s.town.offHomes=d.on?.homes===false;s.town.offPets=d.on?.pets===false;
   const dog=current();
   s.town.dogs.set(s.id,!s.town.offPets&&dog?{id:dog.id,k:dog.breed,n:dog.name,c:dog.collar}:null);
@@ -33541,12 +33937,214 @@ const BWSocial = (function (A) {
   try{localStorage.setItem("bw_guide514_"+S.id,key||"")}catch{}
   tickHUD()
  }
+ // Each visitor edits their own profile. No outfit, inventory or draft is sent
+ // over the room socket. Only the existing appearance refresh signal is sent.
+ let wardrobeSaving=false;
+ function openWardrobe(){
+  const s=S,h=here(),uid=s?.id;
+  if(!uid||!h||h.preview||!live(s))return;
+  if(wardrobeSaving){A.say("Finishing your previous change…");return}
+  const parts=[
+   ["top","Tops","topColor"],["bottom","Bottoms","bottomColor"],["shoes","Shoes","shoeColor"],
+   ["hat","Hats","hatColor"],["glasses","Glasses","glassesColor"],["extras","Extras","jewelColor"]
+  ];
+  const extras=[["neck","Neck"],["earrings","Earrings"],["watch","Watch"],["bracelet","Bracelet"],["wrist","Wrist"]];
+  const fair={"angler-hat":"hat","sand-crown":"hat","ringmaster-hat":"hat","carnival-sunglasses":"glasses","striped-jacket":"top","balloon-pin":"neck"};
+  const portrait=box("wc46-avatar"),tabs=box("wc46-tabs"),tools=box("wc46-tools"),status=el("p","wc46-status");
+  status.setAttribute("role","status");
+  const items=btn("My items",()=>choose(-1),"wc46-items");
+  const reset=btn("Reset",()=>{if(!busy){draft=avFix(ME.avatar);choose(page);preview()}}),save=btn("Save outfit",submit,"primary");
+  const root=box("wc46-root",box("wc46-left",portrait,items),box("wc46-right",tabs,tools),box("wc46-footer",status,box("wc46-actions",reset,save)));
+  const w=show("Wardrobe",[root],null,()=>{AV3D.unmount(portrait)});
+  if(!w)return;
+  w.el.classList.add("wc46");
+  const active=()=>live(s)&&s.panel===w&&here()===h;
+  const equipped=()=>wearOf(uid)||{};
+  let draft=avFix(ME.avatar),page=0,kind="neck",busy=false,loading=false,collection=null,missing=false;
+  const notice=(t,fail=false)=>{
+   status.textContent=t;status.classList.toggle("bad",fail);
+  };
+  function actions(){
+   const dirty=JSON.stringify(avFix(ME.avatar))!==JSON.stringify(draft);
+   save.disabled=reset.disabled=busy||!dirty;
+   root.classList.toggle("wc46-working",busy);
+   root.setAttribute("aria-busy",String(busy))
+  }
+  function preview(){
+   if(!active())return;
+   AV3D.set(portrait,draft,equipped());actions()
+  }
+  function cycle(values,key,description,rerender){
+   const sel=el("select","wc46-select");sel.setAttribute("aria-label",description);
+   for(const [id,name] of values)sel.append(new Option(name,id));
+   sel.value=key?draft[key]:kind;
+   const accept=()=>{
+    if(busy)return;
+    if(key){draft[key]=sel.value;preview()}else kind=sel.value;
+    if(rerender){edit();tools.querySelector("select")?.focus({preventScroll:true})}
+   };
+   const shift=d=>{
+    if(busy)return;
+    sel.selectedIndex=(sel.selectedIndex+d+values.length)%values.length;accept()
+   };
+   const prev=btn("‹",()=>shift(-1)),next=btn("›",()=>shift(1));
+   prev.setAttribute("aria-label","Previous "+description);next.setAttribute("aria-label","Next "+description);
+   sel.onchange=accept;
+   tools.append(box("wc46-cycle",prev,sel,next))
+  }
+  function colors(key){
+   const palette=box("wc46-palette"),names=["White","Cloud","Slate","Smoke","Charcoal","Black","Red","Wine","Orange","Gold","Cream","Green","Emerald","Olive","Blue","Sky","Navy","Purple","Pink","Blush","Brown","Sand","Bronze","Turquoise"];
+   for(const [i,color] of AV_COLORS.entries()){
+    const b=btn("",()=>{
+     if(busy)return;
+     draft[key]=color;
+     for(const c of palette.children)c.setAttribute("aria-pressed",String(c===b));
+     preview()
+    },"wc46-dye");
+    b.style.setProperty("--fabric",color);b.setAttribute("aria-label",names[i]||color);
+    b.title=names[i]||color;b.setAttribute("aria-pressed",String(draft[key].toLowerCase()===color.toLowerCase()));
+    palette.append(b)
+   }
+   tools.append(palette)
+  }
+  let accent=false;
+  function edit(){
+   tools.replaceChildren();
+   if(page===-1)return owned();
+   const [key,name,dye]=parts[page],slot=key==="extras"?kind:key;
+   const cover=equipped()[slot];
+   if(cover)tools.append(btn(cover+" is on · Manage",()=>choose(-1),"wc46-cover"));
+   if(key==="extras")cycle(extras,null,"accessory group",true);
+   cycle(AV_OPTIONS[slot],slot,key==="extras"?"accessory style":name.toLowerCase()+" style");
+   if(slot==="wrist")return;
+   if(key==="top"){
+    const choices=box("wc46-fabric");
+    for(const opt of [false,true]){
+     const b=btn(opt?"Accent":"Main color",()=>{
+      if(busy)return;
+      accent=opt;edit();tools.querySelector(".wc46-fabric [aria-pressed=true]")?.focus({preventScroll:true})
+     });
+     b.setAttribute("aria-pressed",String(opt===accent));choices.append(b)
+    }
+    tools.append(choices)
+   }else tools.append(label(key==="extras"?"Jewelry color":name+" color"));
+   colors(key==="top"&&accent?"accent":dye)
+  }
+  function choose(n){
+   if(busy)return;
+   page=n;items.setAttribute("aria-pressed",String(page===-1));
+   Array.from(tabs.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===page)));
+   notice(page===-1?"Worn items update immediately.":"Save to wear this look on the Boardwalk.");
+   edit();actions()
+  }
+  function owned(){
+   if(!collection){
+    tools.append(text("Checking your bag and vault…"));
+    if(!loading)loadItems();
+    return
+   }
+   const list=box("wc46-list");
+   if(missing)list.append(btn("Couldn’t load all items · Retry",()=>{collection=null;edit()}));
+   if(!collection.length&&!missing)list.append(text("Find wearable items at the Prize Counter, Bait & Tackle or in your vault."));
+   for(const row of collection){
+    const on=Object.values(equipped()).includes(row.name);
+    const b=btn("",()=>equip(row,on),"wc46-row");
+    b.setAttribute("aria-pressed",String(on));
+    b.setAttribute("aria-label",(on?"Take off ":"Wear ")+row.name);
+    const im=el("img");im.alt="";im.loading="lazy";im.onerror=()=>im.hidden=true;
+    if(row.key)im.src=A.W()?.icon?.(row.key)||"art/"+(row.key==="angler-hat"?"fishing":"fair")+"/"+row.key+".webp";
+    else if(typeof setIcon==="function")setIcon(im,row.name);else im.hidden=true;
+    b.append(im,box("wc46-title",el("b","",row.name),el("small","",row.key?"Boardwalk":"My Vault")),el("span","",on?"Take off":"Wear"));
+    list.append(b)
+   }
+   tools.append(list)
+  }
+  async function loadItems(){
+   loading=true;missing=false;
+   const rows=new Map();
+   try{
+    const [bag,stock]=await Promise.allSettled([BWBag.state(),wearList(),wearNeed([uid],true)]);
+    if(!active())return;
+    if(bag.status==="fulfilled"){
+     for(const g of bag.value.items)if(fair[g.key]&&g.qty>0)rows.set(g.name,{key:g.key,name:g.name,slot:fair[g.key]})
+    }else missing=true;
+    if(stock.status==="fulfilled"){
+     for(const g of myItems()){
+      const x=stock.value.get(g.item);
+      if(x&&!rows.has(x.name))rows.set(x.name,{name:x.name,slot:x.slot})
+     }
+    }else missing=true;
+    for(const [slot,name] of Object.entries(equipped()))if(WEAR_SLOT[slot]&&!rows.has(name))rows.set(name,{name,slot})
+   }catch{missing=true}
+   finally{
+    loading=false;
+    if(active()){
+     collection=[...rows.values()];
+     if(page===-1)edit();preview()
+    }
+   }
+  }
+  async function publish(){
+   const avatar=ME.avatar,wear=equipped();
+   try{renderNav();document.dispatchEvent(new CustomEvent("avatar:saved",{detail:{avatar,wear}}))}catch{}
+   try{await A.world()?.refreshWear?.(wear,avatar);return true}catch{return false}
+  }
+  async function perform(fn){
+   if(!active()||busy||wardrobeSaving)return;
+   wardrobeSaving=busy=true;actions();notice("Saving…");
+   try{
+    const message=await fn();
+    if(uid!==A.me()||!message)return;
+    if(active())notice("✓ "+message);
+    if(typeof window.BWBag?.receipt==="function")BWBag.receipt(message);else A.say(message)
+   }catch(e){
+    if(active())notice(e.message||"Couldn’t save your changes. Try again.",true);
+    else if(uid===A.me())A.say("Couldn’t save that outfit. Try again.",4200)
+   }finally{
+    wardrobeSaving=busy=false;
+    if(active())preview()
+   }
+  }
+  function equip(row,on){
+   perform(async()=>{
+    if(row.key)await BWBag.rpc("bw_equip",{p_key:row.key,p_on:!on});
+    else{
+     const reply=await BWBag.rpc(on?"wear_off":"wear_set",on?{p_slot:row.slot}:{p_item:row.name});
+     if(uid!==A.me())return;
+     WEAR.of.set(uid,reply.wear||{});await publish()
+    }
+    if(uid!==A.me())return;
+    if(active()&&page===-1){
+     const pos=tools.firstElementChild?.scrollTop||0;
+     edit();tools.firstElementChild.scrollTop=pos;
+     tools.querySelectorAll(".wc46-row")[collection.indexOf(row)]?.focus({preventScroll:true})
+    }
+    return row.name+(on?" removed":" equipped")
+   })
+  }
+  function submit(){
+   if(save.disabled)return;
+   perform(async()=>{
+    const look=avFix(draft);
+    const {data,error}=await sb.from("profiles").update({avatar:look}).eq("id",uid).select("id,avatar").single();
+    if(uid!==A.me())return;
+    if(error||data?.id!==uid||!data.avatar)throw Error("Outfit not saved. Check your connection and try again.");
+    ME.avatar=data.avatar;PROF[uid]=ME;draft=avFix(data.avatar);
+    const visible=await publish();
+    return visible?"Outfit saved":"Outfit saved. Rejoin to refresh your look."
+   })
+  }
+  for(const [i,p] of parts.entries())tabs.append(btn(p[1],()=>choose(i)));
+  AV3D.mount(portrait,draft,{wear:equipped(),frame:"full",yaw:-.21,label:"Your outfit. Drag to turn."});
+  choose(0);tabs.firstElementChild.focus({preventScroll:true})
+ }
  function guide(){
   const h=here(),out=!h,items=[];
   if(h){
    if(h.preview)items.push(lead("Free preview","Walk around as long as you like. Nothing in this room is saved."),btn("End preview",leave,"primary"));
    else{
     items.push(lead(own()?"Welcome home":S.hostName+"’s home",own()?"Visit your vault to display items. Open the door settings to manage guests.":"Look around and inspect the owner’s collection."));
+    items.push(card("Wardrobe","Change your outfit and equip your items",openWardrobe,mark("clothes")));
     if(own())items.push(card("My Vault","Choose an item to display",gallery,mark("vault")),card("Room style","Walls, floor and lighting",style,mark("home")),card("Guests & privacy","Invite, remove or close the door",guests,mark("compass")));
     items.push(btn("Leave home",leave,"primary"))
    }
@@ -33582,13 +34180,18 @@ const BWSocial = (function (A) {
   if(!s.request)while(s.queue.length&&!s.request){
    const req=s.queue.shift();if(req.expiry>Date.now())s.request=req
   }
+  if(s.dogPin)s.dogPin.hidden=true;
   if(!allow)return;
   if(s.request){
    s.hint.textContent=s.request.n+(s.request.k==="ask"?" invited you":" wants to visit");s.next.textContent="Review request";s.arrow.textContent="›";return
   }
+  if(petHint(s))return;
   const a=t.near(),pad=window.BWPad?.current()?window.BWPad:null;
   const bind=id=>pad?pad.prompt(id):({door:"L",homes:"H",vault:"V"})[id];
   if(h?.preview){s.hint.textContent=title(h.key)+" · Preview";s.next.textContent=pad?bind("door")+" · End preview":"End preview";s.arrow.textContent="‹";return}
+  if(h&&a?.id==="wardrobe"){
+   s.hint.textContent="Wardrobe";s.next.textContent=pad?pad.prompt("interact")+" · Change outfit":"Tap to change your outfit";s.arrow.textContent="›";return
+  }
   if(!k){
    if(h){s.hint.textContent=t.owner?"Your home":s.hostName+"’s home";s.next.textContent=pad?bind("homes")+" Menu · "+bind("vault")+" Displays · "+bind("door")+" Exit":t.owner&&a?.id==="vault"?"Open My Vault":t.owner?"Decorate or invite friends":"Guest menu · Leave";s.arrow.textContent="›";return}
    if(!h&&s.surf?.near())return s.surf.hint(pad);
@@ -33630,11 +34233,12 @@ const BWSocial = (function (A) {
  const cost=item=>item.price==null?"Coming soon":num(item.price)+" tickets";
  const packs=()=>location.assign("?store=tickets");
  // Both ways into the same inventory share the server quote and confirmed sale.
- async function premiumInventory(fromBag=false){
+ async function premiumInventory(fromBag=false,ctx={}){
+  let currency=ctx.currency||"tickets";
   const s=S;
   if(!s||s.busy)return;
-  const back=fromBag?()=>{close();window.BWBag.open()}:()=>withState(wallet);
-  const reload=()=>premiumInventory(fromBag);
+  const back=ctx.back||(fromBag?()=>{close();window.BWBag.open()}:()=>withState(wallet));
+  const reload=()=>premiumInventory(fromBag,{...ctx,item:null,currency});
   const loading=show("Paid Premium items",[text("Checking purchased vaults…")],back);
   let data;
   try{data=await window.BWBag.rpc("premium_ticket_options")}
@@ -33648,17 +34252,23 @@ const BWSocial = (function (A) {
    try{setIcon(pic,name)}catch{return mark("vault")}
    return pic
   }
-  for(const item of data.items){
+  const list=el("div","p146-bag");
+  const render=()=>list.replaceChildren(...data.items.map(item=>{
    const {item:name,qty,pay,cash}=item;
-   parts.push(card(name+(qty>1?" × "+num(qty):""),num(pay)+" tickets or "+num(cash)+" Tydraters",()=>choose(item),art(name)))
-  }
-  parts.push(text("Every 4,000 Tydraters of item value earns 1 ticket, rounded up. Minimum 20 tickets per item."));
+   const price=currency==="tickets"?num(pay)+" tickets":num(cash)+" Tydraters";
+   return card(name+(qty>1?" × "+num(qty):""),price+" each",()=>choose(item),art(name))
+  }));
+  render();
+  parts.push(window.vaultPayout146(currency,k=>{currency=k;render()}),list);
+  const chosen=ctx.item&&data.items.find(r=>r.item===ctx.item);
+  if(chosen)return confirm(chosen,currency==="tickets");
+  if(ctx.item)parts.push(text("That copy is no longer available. Choose another item or go back."));
   show("Paid Premium items",parts,back);
   function choose(item){
    if(!live(s))return;
    show(item.item,[label("One copy · Choose your payout"),
-    btn(num(item.pay)+" tickets",()=>confirm(item,true),"primary"),
-    btn(num(item.cash)+" Tydraters",()=>confirm(item,false)),
+    btn(num(item.pay)+" tickets",()=>confirm(item,true),currency==="tickets"?"primary":""),
+    btn(num(item.cash)+" Tydraters",()=>confirm(item,false),currency==="wallet"?"primary":""),
     btn("Keep item",reload)],reload)
   }
   function confirm(item,forTickets){
@@ -33678,10 +34288,10 @@ const BWSocial = (function (A) {
      if(!live(s))return;
      if(s.data){s.data.tickets=res.tickets;s.data.wallet=res.wallet}
      const message=(res.replayed?"Already credited · ":"+")+num(res.paid)+" "+unit;
-     if(panel===s.panel)show("Exchange confirmed",[lead(message,item.item+" · One copy exchanged"),
+     if(panel===s.panel)show("Exchange confirmed",[el("p","p146-ok","Sold"),lead(message,item.item+" · One copy exchanged"),
        text("Balance after exchange · "+num(res.tickets)+" tickets · "+num(res.wallet)+" Tydraters"),
        btn("Done",back,"primary"),btn("View paid Premium items",reload)]);
-     else A.say(message,3600);
+     else A.say("✓ "+message,3600);
      try{if(typeof LOCAL_SEQ!=="undefined")LOCAL_SEQ++;
       if(typeof SALE!=="undefined"){delete SALE.pick[item.item];delete SALE.lim[item.item]}
       if(typeof HWAL!=="undefined")HWAL=res.wallet;
@@ -33703,7 +34313,7 @@ const BWSocial = (function (A) {
  function wallet(){
   const d=S.data,r=d.exchange;
   show("Boardwalk wallet",[
-   lead(num(d.tickets)+" tickets","Use tickets for homes, pets, prizes, bait and food. Play carnival games, sell fish, claim fishing quests or enter a sand contest."),
+   lead(num(d.tickets)+" tickets","Use tickets for homes, dogs, collars, pet food and prizes. Fishing uses Pearls. Find your Pearl balance in your bag."),
    box("t14-grid",btn("Find games",games),btn("Find fishing",()=>track("bait"))),
    btn("Paid Premium items",()=>premiumInventory(false)),
    btn("Leave & shop for tickets",packs,"primary"),
@@ -33911,12 +34521,25 @@ const BWSocial = (function (A) {
   ][step];
   if(!part)return tell("Refresh the Boardwalk to start the lesson.");
   const [action,name,description,verb]=part;
+  const s=S;
+  let timer;
+  const practice=btn(verb,()=>{
+   if(s.busy)return;
+   practice.disabled=true;
+   const frame=s.panel;
+   practice.textContent=["The Shepherd is saying hello…","Watch the Shepherd sit…","Giving the treat…"][step];
+   s.town.demo={action,started:performance.now()};frame?.el.classList.add("t14-lesson");
+   timer=setTimeout(()=>{
+    if(!live(s)||s.panel!==frame)return;
+    mutate("trainer_lesson",{p_action:action},()=>{
+     if(S.data.adoption_step!==3)return firstLesson();
+     show("Ready to adopt!",[lead("Lesson complete","Choose a companion for 2,000 tickets. Your dog’s first bowl is free."),btn("Meet the dogs",trainer,"primary")])
+    },true).then(()=>{if(live(s)&&s.panel===frame){s.town.demo=null;practice.disabled=false;practice.textContent=verb;frame.el.classList.remove("t14-lesson")}})
+   },[2100,3500,2700][step])
+  },"primary");
   show("Pet Trainer",[label("Free adoption lesson · "+(step+1)+" of 3"),
    box("t14-hero",portrait("german_shepherd"),lead(name,description)),
-   btn(verb,()=>mutate("trainer_lesson",{p_action:action},()=>{
-     if(S.data.adoption_step!==3)return firstLesson();
-     show("Ready to adopt!",[lead("Lesson complete","Choose a dog for 2,000 tickets. You can earn tickets or buy a pack. Teach your own dog Sit after adoption."),btn("Meet the dogs",trainer,"primary")])
-   },true),"primary"),text("Complete this lesson once. Your progress is saved.")],guide)
+   practice,text("Complete this lesson once. Your progress is saved.")],guide,()=>{clearTimeout(timer);s.town.demo=null})
  }
  function trainer(){
   const d=S.data;
@@ -33928,12 +34551,58 @@ const BWSocial = (function (A) {
    grid.append(card(b.name,dog?"My dog":cost(b),()=>dog?pet(dog):adopt(b),portrait(b.key)))
   }
   show("Pet Trainer",[
-   current()?card("Teach Sit",current().sit.learned?"Learned · Give command":current().sit.step+" of "+current().sit.steps+" tries",()=>training(),mark("paw")):
-   lead("Meet your companion","Choose a dog. You can teach Sit right away and add a name later."),
+   ...(current()?[...questList(current()),btn("Manage "+dogName(current()),()=>pet(current()))]:
+    d.dogs.length?[btn("Retrieve a dog",kennel,"primary"),...questList(d.dogs[0])]:
+    [lead("Meet your companion","Adopt a dog for four quests and 280 tickets in rewards. Dismiss and retrieve your dog for free."),
+     text("1 · Sit +40   /   2 · Shake +60   /   3 · Spin +80   /   4 · Lie Down +100")]),
    d.dogs.length&&btn("My dogs · "+d.dogs.length,kennel),
    label("Choose a dog  ·  "+num(d.tickets)+" tickets"),grid,
    btn("Food & daily bowls",food),current()&&btn("Naming collar",collar)
   ],guide)
+ }
+ // Never show a different dog when a private asset is still loading.
+ function dogStudio(key,d,back,additional=[]){
+  let view;
+  const breedName=breed(key),title=d?dogName(d):breedName;
+  const area=box("dp46-stage"),wait=el("p","dp46-loading","Loading "+breedName+"…");
+  wait.setAttribute("role","status");
+  const left=btn("Left",()=>view?.turn(-Math.PI/4)),right=btn("Right",()=>view?.turn(Math.PI/4));
+  const play=btn("Pause turn",()=>view?.toggle());
+  left.setAttribute("aria-label","Turn left 45 degrees");right.setAttribute("aria-label","Turn right 45 degrees");
+  for(const b of [left,right])b.insertAdjacentHTML("afterbegin",'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M4 11a8.5 8.5 0 11.8 5"/></svg>');
+  const controls=box("dp46-controls",left,play,right);
+  const retry=btn("Reload preview",mount,"dp46-retry");retry.hidden=true;
+  const hint=el("span","dp46-hint","360°  ·  Drag to turn");
+  area.append(wait,retry,hint);
+  const heading=el("h3","dp46-heading",d&&title!==breedName?title+" · "+breedName:breedName);
+  const panel=show(d?"Pet preview":"Adopt a dog",[heading,area,controls,...additional],back,()=>view?.stop());
+  if(!panel)return;
+  panel.el.classList.add("dp46");
+  function mount(){
+   view?.stop();view=null;
+   wait.hidden=false;retry.hidden=hint.hidden=true;
+   wait.textContent="Loading "+breedName+"…";
+   for(const x of controls.children)x.disabled=true;
+   function onError(){
+    wait.textContent="This preview couldn’t load.";retry.hidden=false;hint.hidden=true;
+    for(const x of controls.children)x.disabled=true
+   }
+   const id=S.town.breeds[key];
+   if(!id||!A.W()?.previewDog)return onError();
+   try{
+    view=A.W().previewDog(area,id,{
+     name:title,color:d?.collar==null?null:S.town.collars[d.collar],
+     onReady(){wait.hidden=true;hint.hidden=false;for(const x of controls.children)x.disabled=false},
+     onSpin(active){play.textContent=active?"Pause turn":"Auto-turn"},
+     onError
+    })
+   }catch{onError()}
+  }
+  mount()
+ }
+ function dogStudioButton(d,back,compact=false){
+  const b=btn(compact?"360°":"View in 3D · 360°",()=>dogStudio(d.breed,d,back),"dp46-view");
+  b.setAttribute("aria-label","View "+dogName(d)+" in 3D");return b
  }
  function adopt(b){
   const d=S.data;
@@ -33948,14 +34617,13 @@ const BWSocial = (function (A) {
     };
     if(current()?.id===dog.id)yay();else mutate("dog_call",{p_dog:dog.id},yay)
   };
-  show("Adopt a dog",[box("t14-hero",portrait(b.key),lead(b.name,"One companion can follow you at a time. Food is optional.")),
-   btn("Adopt · "+cost(b),()=>offer("dog:"+b.key,b,b.name,adopted,()=>adopt(b)),"primary")],trainer)
+  dogStudio(b.key,null,trainer,[text("Walk together and teach four commands for 280 tickets. The first meal is free."),btn("Adopt · "+cost(b),()=>offer("dog:"+b.key,b,b.name,adopted,()=>adopt(b)),"primary")])
  }
  function kennel(){
   const d=S.data;
   if(S.town.offPets)return tell("Pets are resting right now.");
-  show("My dogs",[text("Call a dog to your side. Dismiss it whenever you like and call it back here."),
-   ...d.dogs.map(x=>card(dogName(x),x.id===d.dog?"With you":"Call or manage",()=>pet(x),portrait(x.breed))),
+  show("My dogs",[text("Dismiss and retrieve are always free. Each dog keeps its own quests."),
+   ...d.dogs.map(x=>box("dp46-line",card(x.id===d.dog?dogName(x):"Retrieve "+dogName(x),x.id===d.dog?"With you · Manage":tricks(x).filter(c=>c.learned).length+" of "+tricks(x).length+" commands",()=>x.id===d.dog?pet(x):retrieve(x),portrait(x.breed)),dogStudioButton(x,kennel,true))),
    !here()&&btn("Find the Pet Trainer",()=>track("trainer"))],guide)
  }
  function restBed(){
@@ -33971,61 +34639,256 @@ const BWSocial = (function (A) {
   close();
   A.say(dogName(d)+(dogs.resting?" is going to bed. Use the paw to call your dog back.":" is following you again."),3800)
  }
+ // New dog lessons go through movement and a real interaction with the companion.
+ // A replay always reuses the server's completed steps and meal status.
+ function tricks(d){
+  return d.commands||[{...d.sit,key:"sit",label:"Sit",reward:40}]
+ }
+ const nextTrick=d=>tricks(d).find(x=>!x.learned);
+ const cooldown=d=>Math.max(0,Math.ceil((d.readyTime-performance.now())/1000)||0);
+ const mealHours=d=>(Date.parse(d.fed_until||"")-Date.now())/36e5;
+ function mood(d){
+  const h=mealHours(d);
+  return h>0?"Happy · "+Math.ceil(h)+"h of energy":d.first_meal?"Ready for a first meal":"Ready for food"
+ }
+ function feedText(d){
+  const h=mealHours(d);
+  return h>12?"Full · Try again in "+Math.ceil(h-12)+"h":d.first_meal?"Give free first meal":S.data.food.have?"Feed · "+num(S.data.food.have)+(S.data.food.have===1?" bowl":" bowls"):"Get food bowls"
+ }
+ function mealBtn(d,lesson){
+  const b=btn(feedText(d),()=>feed(d,lesson),lesson?"primary":"");
+  b.disabled=mealHours(d)>12;
+  return b
+ }
+ function mealMovie(d,lesson){
+  const s=S;
+  let timeout;
+  const b=btn(lesson?"Continue to practice":"Back to my dog",()=>lesson?practice():pet(current()),"primary");
+  b.disabled=true;
+  const copy=text("Setting down a bowl…");
+  const frame=show("Dinner time",[copy,b],null,()=>{clearTimeout(timeout);s.town.training=false});
+  if(!frame)return;
+  frame.el.classList.add("t14-lesson","p146-meal");
+  s.town.training=true;s.town.dogs.action("eat",4.4);
+  timeout=setTimeout(()=>{
+   if(!live(s)||s.panel!==frame)return;
+   copy.textContent=dogName(d)+" is enjoying the food.";
+   timeout=setTimeout(()=>{
+    if(!live(s)||s.panel!==frame)return;
+    copy.textContent="✓ Fed · Happy for 24 hours. "+num(s.data.food.have)+" bowls left.";
+    s.town.dogs.action("wag",2);
+    b.disabled=false;b.focus({preventScroll:true});
+   },3000)
+  },1400)
+ }
+ function feed(d,lesson=false){
+  if(mealHours(d)>12)return tell("Your dog is full and happy.");
+  if(!d.first_meal&&!S.data.food.have)return food();
+  if(S.surf?.atSea)return tell("Head back to dry land to feed your dog.");
+  const dogs=S.town.dogs;
+  if(dogs.resting)dogs.action("");
+  mutate("dog_feed",{p_dog:d.id},()=>mealMovie(current(),lesson),true)
+ }
+ // Each quest belongs to one dog. Only ordinary, learned commands advance
+ // field practice. Trainer demonstrations and repeat lesson clicks never do.
+ const practiceDue=d=>tricks(d).find(g=>g.learned&&g.uses<g.need);
+ const practiceWait=g=>Math.max(0,Math.ceil((g.nextUse-performance.now())/1000)||0);
+ function issue(d,g){
+  const s=S;
+  if(!g.learned||s.busy||current()?.id!==d.id||s.town.offPets)return;
+  if(s.surf?.atSea)return tell("Come ashore to practice with your dog.");
+  close();
+  s.town.dogs.action(g.key,g.key==="sit"||g.key==="lie"?120:g.key==="paw"?4:2);
+  const next=nextTrick(d);
+  if(!next||practiceDue(d)?.key!==g.key){
+   A.say(g.key==="sit"||g.key==="lie"?"Walk away to call your dog back.":"Good dog! · "+g.label,2500);
+   return
+  }
+  const wait=practiceWait(g);
+  if(wait)return A.say(g.label+" · "+g.uses+"/"+g.need+" · Practice again in "+wait+"s",2400);
+  mutate("dog_practice",{p_dog:d.id,p_cmd:g.key},res=>{
+   const n=res.uses;
+   if(n>=g.need){
+    A.say("✓ "+g.label+" "+n+"/"+g.need+" · Return to the Pet Trainer for "+next.label+"!",5400);
+    if(!here()&&!S.target&&S.town.near()?.id!=="trainer")track("trainer")
+   }else A.say("✓ "+g.label+" "+n+"/"+g.need+" · Use the paw again in 8s to unlock "+next.label,4700)
+  },true).then(()=>{if(live(s)&&current()===d)load(s)})
+ }
+ function questList(d){
+  const list=tricks(d),next=nextTrick(d),due=practiceDue(d),n=list.filter(t=>t.learned).length;
+  const rows=[label("Pet Trainer quests · "+n+"/"+list.length)];
+  if(d.id!==S.data.dog)rows.push(text("Retrieve "+dogName(d)+" to continue these quests."));
+  else if(!next)rows.push(text("✓ All commands learned. Use the paw to give a command any time."));
+  else if(due){
+   const b=card("Practice "+due.label+" · "+due.uses+"/"+due.need,"",()=>issue(d,due),mark("paw"));
+   const sub=b.querySelector("small");
+   const update=()=>{
+    const wait=practiceWait(due);
+    sub.textContent=wait?"Next practice in "+wait+"s · Commands still work":"Give "+due.label+" every 8s, then return to learn "+next.label;
+    if(wait)setTimeout(()=>{if(b.isConnected)update()},300)
+   };
+   update();rows.push(b)
+  }else rows.push(card("Teach "+next.label,"Quest "+(n+1)+" · "+next.step+"/"+next.steps+" tries · +"+next.reward+" tickets",training,mark("paw")));
+  const line=box("p146-line");
+  list.forEach((g,i)=>{
+   const done=g.learned,ready=g===next&&!due,prior=list[i-1];
+   const desc=done?"✓ Learned":ready?g.step+"/"+g.steps+" tries":prior?"Locked · "+prior.label+" "+(prior.uses||0)+"/"+prior.need:"Locked";
+   const row=box("p146-row"+(ready?" p146-next":""),
+    box("",el("b","",(i+1)+" · "+g.label),el("small","",desc)),el("span","","+"+g.reward+" tickets"));
+   line.append(row)
+  });
+  rows.push(line);return rows
+ }
+ function retrieve(d){
+  if(S.busy)return;
+  endGuide();
+  mutate("dog_call",{p_dog:d.id},()=>{A.say("✓ Retrieved "+dogName(d),2500);pet(current())})
+ }
+ function dismiss(d){
+  if(S.busy)return;
+  endGuide();
+  mutate("dog_call",{p_dog:null},()=>{close();A.say("✓ Dismissed "+dogName(d)+" · Tap the paw to retrieve.",4000)})
+ }
  function pet(d){
   if(!d)return kennel();
-  if(d.id!==S.data.dog)return show(dogName(d),[box("t14-hero",portrait(d.breed),lead(breed(d.breed),"Resting at home")),btn("Call to me",()=>mutate("dog_call",{p_dog:d.id},()=>pet(current())),"primary")],kennel);
-  const elapsed=(Date.now()-(S.started||Date.now()))/36e5;
-  const remaining=d.fed_until?(new Date(d.fed_until).getTime()-Date.now())/36e5:-elapsed;
-  const mood=remaining>0?"😊  Happy · Just fed":remaining> -.5?"😔  Peckish":"😤  Hungry";
-  show(dogName(d),[box("t14-hero",portrait(d.breed),lead(mood,"A bowl makes your dog happy for a day. Missing a meal has no penalty.")),
-   here()?.bed&&!here().preview&&btn(S.town.dogs.resting?"Wake up & follow me":"Rest in pet bed",restBed,"primary"),
-   d.sit.learned?btn("Sit",()=>{S.town.dogs.action("sit",120);close();A.say("Walk away to call your dog back.")},"primary"):btn("Teach Sit · "+d.sit.step+"/"+d.sit.steps,training,"primary"),
-   btn("Feed · "+num(S.data.food.have)+(S.data.food.have===1?" bowl":" bowls"),()=>{if(!S.data.food.have)return food();mutate("dog_feed",{p_dog:d.id},()=>{close();S.town.dogs.action("eat",2.4);A.say("Happy for 24 hours!")},true)}),
-   box("t14-grid",btn("Food",food),btn("Name & collar",collar)),
-   btn("Dismiss dog",()=>mutate("dog_call",{p_dog:null},()=>{close();A.say("Tap the paw to call your dog back.")}))
-  ],kennel)
+  if(d.id!==S.data.dog)return show(dogName(d),[box("t14-hero",portrait(d.breed),lead(breed(d.breed),"Resting at home")),dogStudioButton(d,()=>pet(d)),
+   btn("Retrieve "+dogName(d),()=>retrieve(d),"primary"),...questList(d)],kennel);
+  const list=tricks(d),learned=list.filter(g=>g.learned);
+  if(S.petGuide?.id===d.id)return guideTip();
+  const parts=[box("t14-hero",portrait(d.breed),lead(mood(d),learned.length+" of "+list.length+" commands learned")),
+   box("t14-grid",btn("Check status",()=>status(d)),btn("Dismiss dog",()=>dismiss(d))),
+   here()?.bed&&!here().preview&&btn(S.town.dogs.resting?"Wake up & follow me":"Rest in pet bed",restBed,"primary")];
+  if(learned.length)parts.push(box("p146-tricks",...learned.map(g=>btn(g.label,()=>issue(d,g)))));
+  show(dogName(d),[...parts,dogStudioButton(d,()=>pet(d)),mealBtn(d),...questList(d),box("t14-grid",btn("Food",food),btn("Name & collar",collar))],kennel)
+ }
+ function status(d,lesson=false){
+  const list=tricks(d),next=nextTrick(d),full=mealHours(d)>0;
+  const parts=[label(lesson?"Pet care · Step 3 of 4":"Your companion"),
+   box("t14-hero",portrait(d.breed),lead(dogName(d),mood(d))),
+   text(full?"Your dog has eaten. You can practice right away.":"A bowl keeps your dog happy for 24 hours. Missing a meal has no penalty.")];
+  if(lesson){
+   parts.push(label("Step 4 · Feeding"),full?btn("Already fed · Continue to "+next.label,practice,"primary"):d.first_meal||S.data.food.have?mealBtn(d,true):btn("Continue to practice",practice,"primary"));
+   if(!full&&!d.first_meal&&!S.data.food.have)parts.push(text("You’ve already given the first meal. Another bowl is optional."),btn("Get food bowls",food))
+  }else{
+   parts.push(mealBtn(d),...questList(d));
+  }
+  show("Pet status",parts,lesson?()=>selectPet():()=>pet(d))
+ }
+ function endGuide(s=S){
+  if(!s)return;
+  if(s.petGuide)A.world()?.menuMusic?.(null);s.petGuide=null;s.town.petLesson=false;
+  s.dogPin?.remove();s.dogPin=null;
+  s.tip.classList.remove("p146-task")
  }
  function training(){
-  const s=S,d=current();
-  if(!d)return kennel();
-  if(d.sit.learned)return pet(d);
-  if(s.town.near()?.id!=="trainer")return show("Learn Sit",[text("Start with your dog beside the Pet Trainer on the pier."),!here()?btn("Find the trainer",()=>track("trainer"),"primary"):btn("Leave home",leave)],kennel);
-  const cue=btn("Give command · Sit",begin,"primary"),hint=text("Give the command. When your dog sits, tap Reward."),progress=el("progress","t14-progress");
-  progress.max=d.sit.steps;progress.value=d.sit.step;
+  const s=S,d=current();if(!d)return kennel();
+  const g=nextTrick(d);if(!g)return pet(d);
+  if(practiceDue(d))return pet(d);
+  if(s.town.near()?.id!=="trainer")return show("Learn "+g.label,[text("Visit the Pet Trainer halfway along the pier with your dog."),!here()?btn("Find the trainer",()=>track("trainer"),"primary"):btn("Leave home",leave)],kennel);
+  const start=btn("Walk with "+dogName(d),()=>{
+   close();endGuide(s);track(null);
+   s.town.dogs.action("");
+   A.world()?.menuMusic?.("pet-lesson");s.petGuide={id:d.id,cmd:g.key,origin:A.world().snapshot(),walked:false};
+   tickHUD()
+  },"primary");
+  const w=show("Teach "+g.label,[lead(g.label+" · +"+g.reward+" tickets","Walk a few steps, select your dog, check status and feed. Then practice "+g.label+" three times and reward each success."),
+   text("Wait 8 seconds between tries and a minute before teaching another command. Learned commands are always available."),start],trainer);
+  let timer;
+  function update(){
+   if(!live(s)||s.panel!==w)return;
+   const n=cooldown(d);
+   start.disabled=n>0;start.textContent=n?"Training break · "+n+"s":"Walk with "+dogName(d);
+   if(n>0)timer=setTimeout(update,380)
+  }
+  update()
+ }
+ function petHint(s){
+  const lesson=s.petGuide;
+  if(!lesson)return false;
+  const d=current();
+  if(s.town.room||s.town.offPets||d?.id!==lesson.id||s.surf?.atSea||lesson.cmd!==nextTrick(d)?.key){
+   endGuide(s);return false
+  }
+  const p=A.world().snapshot(),walk=Math.hypot(p.x-lesson.origin.x,p.z-lesson.origin.z);
+  if(walk>=1.4)lesson.walked=true;
+  s.town.petLesson=lesson.walked;
+  s.tip.classList.add("p146-task");
+  s.arrow.textContent=lesson.walked?"✓":"➜";
+  s.hint.textContent=lesson.walked?"2 / 4 · Select "+dogName(d):"1 / 4 · Walk with your dog";
+  s.next.textContent=lesson.walked?(window.BWPad?.current()?"Press "+window.BWPad.prompt("interact")+" to select your dog":"Click or tap your dog to see its status."):"Move a few steps · "+Math.min(100,Math.floor(walk/1.4*100))+"%";
+  if(lesson.walked&&!s.dogPin){
+   const pin=s.dogPin=btn("Select dog ▾",()=>selectPet(),"p146-pin");
+   s.v.el.append(pin)
+  }
+  if(s.dogPin){
+   const point=s.town.dogs.screen?.();
+   s.dogPin.hidden=!point;
+   if(point){s.dogPin.style.left=point.x+"%";s.dogPin.style.top=point.y+"%"}
+   else if(!window.BWPad?.current())s.next.textContent="Turn toward your dog or press E to select."
+  }
+  return true
+ }
+ function guideTip(){
+  const s=S,l=s.petGuide;if(!l)return;
+  const w=show("Your pet lesson",[text(l.walked?"Tap the dog beside you, or use Interact to select your dog.":"Walk a few steps so your dog follows you."),
+   btn("Continue",close,"primary"),btn("End lesson",()=>{endGuide();close()})]);
+  if(w)w.el.classList.add("p146-guide")
+ }
+ function selectPet(){
+  const s=S,l=s.petGuide,d=current();
+  if(!l)return pet(d);
+  if(!l.walked)return tell("Walk a few steps with your dog first.");
+  if(!d||l.id!==d.id||!nextTrick(d)){endGuide();return pet(d)}
+  show("Meet "+dogName(d),[label("Step 2 complete · You selected your dog"),
+   box("t14-hero",portrait(d.breed),lead("Check on your companion","Select your dog or use the paw button any time to feed, train or give commands.")),
+   btn("3 · Check status",()=>status(d,true),"primary")])
+ }
+ function practice(){
+  const s=S,d=current(),g=d&&nextTrick(d);
+  endGuide();
+  if(!g)return pet(d);
+  const name=g.label;
+  const cue=btn("Give command · "+name,begin,"primary"),hint=text("Give the cue, watch "+dogName(d)+" and reward the command."),progress=el("progress","t14-progress");
+  progress.max=g.steps;progress.value=g.step;
   let timer,waiting=false;
-  const w=show("Sit lesson",[
-   label("Practice  ·  "+d.sit.step+" / "+d.sit.steps),progress,hint,cue
-  ],trainer,()=>{clearTimeout(timer);s.town.training=false});
-  s.town.training=!!w;
-  w?.el.classList.add("t14-lesson");
+  const w=show(name+" lesson",[label("Practice "+g.step+" / "+g.steps+" · +"+g.reward+" tickets"),progress,hint,cue],null,
+    ()=>{clearTimeout(timer);s.town.training=false});
+  if(!w)return;
+  s.town.training=true;w.el.classList.add("t14-lesson","p146-train");
+  const valid=()=>live(s)&&s.panel===w;
+  function ready(){
+   if(!valid())return;
+   const n=cooldown(d);
+   waiting=false;cue.onclick=begin;cue.disabled=n>0;cue.textContent=n?"Rest · "+n+"s":"Give command · "+name;
+   hint.textContent=n?"Good work. Take a short break before the next cue.":"Give the cue, watch "+dogName(d)+" and reward the command.";
+   if(n>0)timer=setTimeout(ready,250);
+   else cue.focus({preventScroll:true})
+  }
+  ready();
   function begin(){
-   if(waiting)return;
-   // dog_train enforces three seconds between successful rewards for one dog.
-   // Keep the dog visible during the cue, then allow the next valid reward.
-   const readyIn=s.trainedDog===d.id?s.nextReward-performance.now():0;
+   if(waiting||!valid()||cooldown(d)>0||document.hidden)return;
    waiting=true;cue.disabled=true;cue.textContent="Watch your dog…";
-   s.town.dogs.action("sit",Math.max(6,readyIn/1000+4.8));
+   s.town.dogs.action(g.key,g.key==="sit"?60:4.8);
+   hint.textContent={sit:"Wait until your dog is sitting still.",paw:"Watch for a raised paw.",spin:"Watch your dog turn all the way around.",lie:"Wait for your dog to lie down on the ground."}[g.key];
    timer=setTimeout(()=>{
-    if(!live(s)||w!==s.panel)return;
-    hint.textContent="That’s a sit! Reward your dog now.";cue.textContent="Reward";cue.disabled=false;
+    if(!valid())return;
+    hint.textContent="Nice "+name.toLowerCase()+"! Give a training treat. It won’t use a food bowl.";cue.textContent="Reward";cue.disabled=false;cue.focus({preventScroll:true});
     cue.onclick=()=>{
-     if(document.hidden||s.busy)return;
-     clearTimeout(timer);cue.disabled=true;cue.textContent="Saving…";
-     s.town.dogs.action("wag",1.5);
-     mutate("dog_train",{p_dog:d.id,p_cmd:"sit"},res=>{
-      s.trainedDog=d.id;s.nextReward=performance.now()+3050;
-      if(res.learned||current()?.sit.learned)show("Sit unlocked!",[box("t14-hero t14-yay",portrait(d.breed),lead("Good work!","Your dog knows Sit. Tap your dog or the paw to use it anywhere.")),btn("Try Sit",()=>pet(current()),"primary")]);
-      else training()
-     },true).then(()=>{
-      if(live(s)&&w===s.panel){
-       // A rejected or offline reward must not strand the player in this step.
-       waiting=false;cue.onclick=begin;cue.textContent="Give command · Sit";cue.disabled=false;
-       hint.textContent="Try the command again when your dog is ready."
-      }
-     })
-    };
-    timer=setTimeout(()=>{if(live(s)&&w===s.panel&&!s.busy){waiting=false;cue.onclick=begin;cue.textContent="Try again";hint.textContent="Give the reward while your dog is sitting."}},4600)
-   },Math.max(890,readyIn))
+     if(document.hidden||s.busy||!valid())return;
+     cue.disabled=true;cue.textContent="Saving…";
+     mutate("dog_train",{p_dog:d.id,p_cmd:g.key},res=>{
+      s.town.dogs.action("wag",2);
+      if(res.learned){
+       const next=nextTrick(current());
+       const reward=res.reward?"✓ +"+num(res.reward)+" tickets":"Learned";
+       A.say(name+" learned · "+reward,4400);
+       show(name+" learned!",[box("t14-hero t14-yay",portrait(d.breed),lead(reward,num(S.data.tickets)+" tickets now in your balance.")),
+         text(next?"Give "+name+" three times, at least 8 seconds apart. Use the paw, then return to learn "+next.label+" after a 60-second break.":"All four quests complete! Select your dog or the paw to try every command."),
+         btn("Try "+name,()=>issue(current(),tricks(current()).find(t=>t.key===g.key)),"primary"),btn("My dog",()=>pet(current()))])
+      }else practice()
+     },true).then(()=>{if(valid())ready()})
+    }
+   },3500)
   }
  }
  function food(){
@@ -34054,12 +34917,14 @@ const BWSocial = (function (A) {
  }
  function use(k){
   if(!A.free()||A.flag("fishing"))return;
+  if(S.petGuide&&k.id!=="companion"&&k.id==="trainer")return guideTip();
   switch(k.id){
    case "door":return leave();
+   case "wardrobe":return openWardrobe();
    case "vault":return gallery();
    case "display":return display(k.slot);
    case "bed":return withState(restBed);
-   case "companion":return pet(current());
+   case "companion":return selectPet();
    case "trainer":return withState(trainer);
    case "house":return withState(()=>front(k.key))
   }
@@ -34141,9 +35006,11 @@ const BWSocial = (function (A) {
   const exit=btn("Leave home",leave,"t14-exit");exit.hidden=true;
   const tip=btn("",()=>{
    if(S.request)return openGuide();
+   if(S.petGuide)return guideTip();
    if(here()?.preview)return leave();
    if(!here()&&S.target==="vaultlive"&&A.flag("live144")?.prompt())return A.flag("live144").open();
    if(!here()&&S.surf&&(S.target==="surfer"||(!S.target&&S.surf.near())))return S.surf.menu();
+   if(here()&&S.town.near()?.id==="wardrobe")return openWardrobe();
    if(own()&&here()&&(S.target==="vault"||S.town.near()?.id==="vault"))return gallery();
    openGuide()
   },"t14-tip");
@@ -34175,6 +35042,7 @@ const BWSocial = (function (A) {
    return withState(houses)
   }
   if(h.preview)return guide();
+  if(id==="wardrobe")return openWardrobe();
   if(id==="vault")return gallery();
   if(id==="bed")return t.restBed?.();
   if(own()&&id==="style")return withState(style);
@@ -34186,6 +35054,7 @@ const BWSocial = (function (A) {
  }
  function stop(){
   if(!S)return;const s=S;clearInterval(s.timer);s.surf?.stop();s.panel?.close();
+  endGuide(s);
   [s.exit,s.tip,s.pin,s.paw,s.compass].forEach(n=>n.remove());
   s.v.el.classList.remove("t14-preview");s.v.el.querySelector(".bw-room b").textContent="The Boardwalk";
   A.flag("preview514",false);A.flag("premiumItems",null);A.flag("town514",null);S=null
@@ -34651,7 +35520,7 @@ const NEWS = (function () {
  const pending=new Map();
  const unit=type=>type==="wallet"?"Tydraters":"tickets";
  const payout=(r,type)=>type==="wallet"?r.cash:r.pay;
- const rate="Paid Premium items earn 1 ticket per 4,000 Tydraters of value, rounded up to a minimum of 20 tickets.";
+ const rate="Choose one payout per copy. Only items from paid Premium pulls can earn tickets.";
  function readPending(uid){
    if(pending.has(uid))return pending.get(uid);
    try{const old=JSON.parse(sessionStorage.getItem("pt5-"+uid));if(old&&typeof old.p_item==="string"&&typeof old.p_req==="string"&&old.p_pull&&Number.isInteger(old.p_pay)&&(old.type==="tickets"||old.type==="wallet"||old.type===undefined))return {type:"tickets",...old}}catch{}
@@ -34692,8 +35561,9 @@ const NEWS = (function () {
      return !!totals
    }catch{return false}
  }
- function show(name){
+ function show(name,preferred){
    if(!linked()||active||SALE.busy)return;
+   let currency=preferred||"tickets";
    const uid=user(),key=saleKey();
    let busy=false,turn=0;
    const sh=active=T2.sheet({title:"Paid Premium exchange",cls:"pt5",busy:()=>busy,onClose(){turn++;active=null}});
@@ -34712,13 +35582,13 @@ const NEWS = (function () {
      img.addEventListener("error",()=>{if(!img.complete||img.naturalWidth)return;setTimeout(()=>{if(img.complete&&!img.naturalWidth)art.replaceChildren(tickets())},75)});
      try{setIcon(img,r.item)}catch{art.replaceChildren(tickets())}
      text.append(node("b",null,r.item),node("small",null,fn?r.qty+" eligible · exchange one":"1 copy · Paid Premium Vault"));
-     if(fn)text.append(node("strong",null,num(r.pay)+" tickets or "+num(r.cash)+" Tydraters"));
+     if(fn)text.append(node("strong",null,num(payout(r,currency))+" "+unit(currency)+" each"));
      b.append(art,text);if(fn)b.append(node("span","pt5-next","›"));return b
    };
    function choose(r,d,fromList){
      if(!live()||busy)return;
      const choices=node("div","pt5-choices");
-     for(const type of ["tickets","wallet"]){
+     for(const type of [currency,currency==="wallet"?"tickets":"wallet"]){
        const b=button("","pt5-choice pt5-"+type,()=>review(r,d,fromList,type));
        b.append(node("b",null,num(payout(r,type))+" "+unit(type)),node("span",null,"Review ›"));
        choices.append(b)
@@ -34771,6 +35641,7 @@ const NEWS = (function () {
        }
        const fresh=await syncVault(uid,key,args.p_item,result);
        if(live()){
+         window.refreshPayout146?.();
          const success=heading("Exchange confirmed","+"+num(result.paid)+" "+unit(type));
          success.classList.add("pt5-ok");
          ready(success,row({item:result.item,pay:result.paid}),
@@ -34787,12 +35658,14 @@ const NEWS = (function () {
        const d=await options();
        if(stamp!==turn||!live())return;
        const chosen=selected&&d.items.find(x=>x.item===selected);
-       if(chosen)return choose(chosen,d,false);
+       if(chosen)return preferred?review(chosen,d,false,preferred):choose(chosen,d,false);
        const list=node("div","pt5-list");
-       for(const r of d.items)list.append(row(r,()=>choose(r,d,true)));
+       const render=()=>list.replaceChildren(...d.items.map(r=>row(r,()=>choose(r,d,true))));
+       const mode=window.vaultPayout146(currency,k=>{currency=k;render()});
+       render();
        ready(heading("Your balances",num(d.tickets)+" tickets · "+num(d.wallet)+" Tydraters"),
          msg(selected?"That pull is no longer available.":d.items.length?"Choose an item to exchange for tickets or Tydraters.":"No eligible paid Premium items right now."),
-         list,node("p","pt5-rule","Only untraded items from Premium Vaults you bought qualify. Free pulls, pack bonuses, boosts and level ups are excluded."),back())
+         mode,list,node("p","pt5-rule","Only untraded items from Premium Vaults you bought qualify. Free pulls, pack bonuses, boosts and level ups are excluded."),back())
      }catch(e){if(live()&&stamp===turn)ready(msg(e.message),button("Try again","t2-btn pt5-confirm",()=>load(selected)),back())}
      finally{if(active===sh&&!same())close()}
    }
@@ -34812,18 +35685,127 @@ const NEWS = (function () {
  openItem=function(it){
    const result=original.apply(this,arguments);
    $("pt5-item")?.remove();
-   const anchor=$("msell"),uid=user();
+   const anchor=$("msell"),uid=user(),key=saleKey();
+   if(anchor)anchor.hidden=false;
    if(!anchor||!$("sqgo")||!linked()||!it?.c||!saleMine())return result;
-   const b=button("","pt5-enter",()=>{if(uid===user()&&saleMine()){closeItem();show(it.n)}});
-   b.id="pt5-item";b.hidden=true;anchor.before(b);
+   const box=node("div","p146-modal"),pane=node("div"),hint=node("small",null,"Checking ticket eligibility…");
+   box.id="pt5-item";pane.hidden=true;hint.setAttribute("role","status");
+   const same=()=>box.isConnected&&uid===user()&&saleKey()===key&&saleMine();
+   const control=window.vaultPayout146("wallet",k=>{
+     if(!same())return;
+     anchor.hidden=k==="tickets";pane.hidden=!anchor.hidden;hint.hidden=anchor.hidden
+   });
+   const ticketsButton=control.querySelector('[data-currency="tickets"]');
+   ticketsButton.disabled=true;
+   box.append(control,hint,pane);anchor.before(box);
    options().then(d=>{
-     if(!b.isConnected||user()!==uid)return;
-     const r=d.items.find(x=>x.item===it.n);
-     if(!r)return;
-     b.append(tickets(),node("b",null,"Trade 1 for "+num(r.pay)+" tickets or "+num(r.cash)+" Tydraters"),node("strong",null,"›"));b.hidden=false
-   }).catch(()=>{});
+     if(!same())return;
+     const r=d.items.find(x=>x.item===it.n),stock=saleRows().find(x=>x.n===it.n);
+     if(!r||!stock||saleCap(stock)<1){hint.textContent="Only available paid Premium copies can sell for tickets.";return}
+     const qty=Math.min(r.qty,saleCap(stock));
+     const price=num(r.pay)+" tickets each · "+num(qty)+" eligible";
+     hint.textContent=price;ticketsButton.disabled=false;
+     pane.append(node("strong",null,price),button("Review 1 copy","p146-go",()=>{
+       if(!same()||SALE.busy||pane.hidden)return;
+       closeItem();show(it.n,"tickets")
+     }))
+   }).catch(()=>{if(same())hint.textContent="Reopen this item to check ticket offers."});
    return result
  };
+ // Keep the existing Tydrater quantity controls and selection draft intact.
+ // Tickets use one server-verified Premium receipt per confirmation.
+ const shelves=new Map();
+ function installShelf(where){
+   const vault=where==="vault",parent=$(vault?"result":"sellbody");
+   if(!parent)return;
+   if(!vault&&!$("sellp"))return;
+   const anchor=vault?($("vact285")||$("grid")):parent.querySelector(".he2-list");
+   const visible=linked()&&(vault?parent.contains(anchor)&&saleMine()&&!parent.classList.contains("hidden")&&!parent.classList.contains("vh"):$("sellp")&&!$("sellp").classList.contains("hidden")&&SELL.tab==="items"&&anchor);
+   let prev=shelves.get(where);
+   if(prev&&(!visible||prev.uid!==user()||prev.key!==saleKey()||!prev.box.isConnected)){
+     prev.box.remove();shelves.delete(where);parent.classList.remove("p146-ticket-mode");prev=null
+   }
+   if(!visible)return;
+   if(prev){prev.refresh();return}
+   const box=node("div","p146-shelf"),note=node("div","p146-hint"),grid=node("div","p146-grid");
+   box.id="p146-"+where;note.setAttribute("role","status");
+   let mode="wallet",serial=0,data=null,signature="",loading=false;
+   const control=window.vaultPayout146(mode,k=>{
+     mode=k;data=null;signature=k==="wallet"?"wallet-repaint":"";loading=false;serial++;
+     refresh()
+   });
+   box.append(control,note,grid);anchor.before(box);
+   const s={uid:user(),key:saleKey(),box,refresh};
+   shelves.set(where,s);
+   function same(){return box.isConnected&&shelves.get(where)===s&&s.uid===user()&&s.key===saleKey()}
+   function redraw(){
+     if(!same()||mode!=="tickets"||!data)return;
+     const filter=vault?FILTER:SF.items.rar,sort=vault?VSORT:SF.items.sort;
+     const order=new Map(vault?(CUR.items||[]).map((r,i)=>[Array.isArray(r)?r[0]:r?.n,i]):[]);
+     const current=data.filter(r=>!filter||filter==="all"||filter===(r.tier||tierOf(r.item)));
+     const cmp=(a,b)=>{
+       if(sort==="name")return 0;
+       if(sort==="new")return (order.get(b.item)??-1)-(order.get(a.item)??-1);
+       if(sort==="count"||sort==="qty")return b.qty-a.qty||b.pay-a.pay;
+       if(sort==="value"||sort==="val")return b.pay-a.pay;
+       return rarRank(a.tier||tierOf(a.item))-rarRank(b.tier||tierOf(b.item))||b.pay-a.pay
+     };
+     current.sort((a,b)=>cmp(a,b)||a.item.localeCompare(b.item));
+     grid.replaceChildren();
+     note.textContent=current.length?"Only eligible paid Premium copies are shown. Choose one to review its sale.":data.length?"No ticket offers match this rarity.":"No items eligible for tickets. Free pulls can still sell for Tydraters.";
+     for(const r of current){
+       const b=button("","p146-card",()=>{if(same()&&mode==="tickets"&&!SALE.busy)show(r.item,"tickets")});
+       const img=node("img"),art=node("span","p146-art");img.alt="";img.loading="lazy";art.append(img);
+       const fallback=()=>art.replaceChildren(tickets());
+       img.addEventListener("error",()=>queueMicrotask(()=>{if(!img.onerror&&img.complete&&!img.naturalWidth)fallback()}));
+       try{setIcon(img,r.item)}catch{fallback()}
+       b.append(art,node("b",null,r.item),node("small",null,num(r.qty)+" eligible"),node("strong",null,num(r.pay)+" tickets each"));grid.append(b)
+     }
+   }
+   function refresh(force=false){
+     if(!same())return;
+     const tickets=mode==="tickets";
+     parent.classList.toggle("p146-ticket-mode",tickets);
+     grid.hidden=!tickets;
+     if(tickets&&!vault&&$("sellbar"))pickBar($("sellbar"),{n:0});
+     if(!tickets){
+       note.textContent="";grid.replaceChildren();
+       if(!vault&&signature==="wallet-repaint"){signature="";sellPaint()}
+       return
+     }
+     const list=vault?rowsOf(CUR):sellItems();
+     const sig=JSON.stringify(list.map(r=>[r.n,r.c,r.w,saleCap(r)]));
+     if(!force&&sig===signature&&(data||loading)){if(data)redraw();return}
+     signature=sig;loading=true;data=null;
+     const stamp=++serial;note.textContent="Checking eligible items…";grid.replaceChildren();
+     options().then(d=>{
+       if(stamp!==serial||!same()||mode!=="tickets")return;
+       loading=false;
+       const mine=new Map(list.map(r=>[r.n,saleCap(r)]));
+       data=d.items.filter(r=>mine.get(r.item)>0).map(r=>({...r,qty:Math.min(r.qty,mine.get(r.item))}));redraw()
+     }).catch(()=>{
+       if(stamp!==serial||!same())return;
+       loading=false;note.textContent="Ticket offers couldn’t load.";
+       grid.replaceChildren(button("Try again","t2-btn",()=>refresh(true)))
+     })
+   }
+   refresh()
+ }
+ const syncShelves=()=>{installShelf("vault");installShelf("sell")};
+ window.refreshPayout146=()=>{for(const s of shelves.values())s.refresh(true)};
+ // Watch only direct list replacement and ownership changes. Updating the
+ // ticket grid itself never causes another network request.
+ let queue=false;
+ const later=()=>{if(!queue){queue=true;queueMicrotask(()=>{queue=false;syncShelves()})}};
+ for(const id of ["result","sellp","sellbody","grid"]){
+   const parent=$(id);if(parent)new MutationObserver(later).observe(parent,{childList:true,attributes:true,attributeFilter:["class"]})
+ }
+ const origFilter=setFilter,origPaint=sellPaint,origGrid=saleGridSync;
+ setFilter=function(){const result=origFilter.apply(this,arguments);later();return result};
+ sellPaint=function(){const result=origPaint.apply(this,arguments);later();return result};
+ saleGridSync=function(){const result=origGrid.apply(this,arguments);later();return result};
+ later();
+
  window.pt5142Reveal=(data,run)=>{
    if(!linked()||data.held||data.bought!==true||V9.kind!=='premium'||V9A.on||V9.run!==run||V9.uid!==user()||!data.item)return;
    const b=button("Tickets or Tydraters","btn-ghost pt5-reveal",()=>{
@@ -34889,7 +35871,8 @@ const NEWS = (function () {
     try{setIcon(img,row.n)}catch{fallback()}
     return frame;
   }
-  window.bwVaultInventory144=({back}={})=>{
+  window.bwVaultInventory144=({back,currency="all",fromBag=false}={})=>{
+    let offers=new Map(),selling=false,offersMissing=false;
     const uid=ME?.id,key=keyOf(),s=BWK._.S;
     if(!uid||!s?.inside||s.id!==uid||s.ac.signal.aborted)return null;
     let ended=false,loading=false,generation=0,items=[],partial="",limit=30,selected=null,scroll=0,watch,summaryText="";
@@ -34897,14 +35880,15 @@ const NEWS = (function () {
     const w=BWK.api.win({title:"My Vault",cls:"vi44",onClose(){
       ended=true;generation++;clearInterval(watch);
       // stop(), opening settings, or replacing this dialog must never reopen the station.
-      queueMicrotask(()=>{if(same()&&!s.win&&!s.menu)back?.()});
+      queueMicrotask(()=>{if(!selling&&same()&&!s.win&&!s.menu)back?.()});
     }});
     if(!w)return null;
     const live=()=>!ended&&same()&&w.el.isConnected&&s.win===w;
     watch=setInterval(()=>{if(!live()){clearInterval(watch);w.close()}},300);
     const title=w.el.querySelector("h2"),badge=el("span","vi44-badge","Private view");
     title.after(badge);
-    const up=btn("t14-back vi44-up","‹ Station",()=>selected?browse():w.close());
+    const backTitle=fromBag?"‹ Bag":"‹ Station";
+    const up=btn("t14-back vi44-up",backTitle,()=>selected?browse():w.close());
     const sync=btn("vi44-sync","Refresh",load);
     const bar=el("div","vi44-bar"),summary=el("span","vi44-summary");
     bar.append(up,summary,sync);
@@ -34916,7 +35900,66 @@ const NEWS = (function () {
     tools.append(query,tier,sort);
     const grid=el("div","vi44-grid"),status=el("div","vi44-status"),detail=el("div","vi44-detail");
     status.setAttribute("role","status");
-    list.append(tools,status,grid);
+        // Reuse the website sale, including its account lock and read-only Check sale.
+    // A lost reply never causes a second write, even if the user reopens the bag.
+    const ordinary=window.boardSale146;
+    let refreshOnBack=false;
+    const check=btn("vi44-action","Check previous sale",()=>{
+      const pending=ordinary?.pending();
+      if(!pending||!live()){check.hidden=true;return}
+      scroll=w.body.scrollTop;selected=check;list.hidden=sync.hidden=true;detail.hidden=false;
+      up.textContent="‹ All items";reviewOrdinary(null,pending)
+    });
+    check.hidden=!ordinary?.pending();
+    function reviewOrdinary(item,pending=null){
+      if(!live()||!ordinary)return;
+      if(!item&&!pending){browse();return}
+      const name=pending?pending.name:item.n;
+      const panel=el("div","vi44-notes p146-review"),heading=el("strong","",name),message=el("p",""),summaryPrice=el("b","vi44-value");
+      const yes=btn("p146-go",pending?"Check sale":"Confirm sale",submit);
+      const cancel=btn("vi44-action",pending?"Back":"Keep item",browse);
+      const price=pending?0:sellValueOf(item,1);
+      yes.dataset.item=name;yes.dataset.confirm=String(price);
+      message.setAttribute("role","status");
+      summaryPrice.textContent=pending?"Waiting for confirmation":"You get "+fmt(price)+" Tydraters";
+      message.textContent=pending?"Check your inventory before selling anything else. This only reads your vault.":"One copy will permanently leave your vault. This may remove it from your avatar or a home display.";
+      panel.append(heading,summaryPrice,message,yes,cancel);
+      detail.replaceChildren(art({n:name}),panel);w.body.scrollTop=0;cancel.focus({preventScroll:true});
+      if(!pending&&typeof as2Calm==="function")as2Calm(yes);
+      async function submit(){
+        if(!live()||!yes.isConnected||yes.disabled)return;
+        if((ordinary.pending()||null)!==pending){
+          message.textContent="Your sale status changed. Go back and check your vault.";
+          yes.disabled=true;refreshOnBack=true;return
+        }
+        const ctx={row:item,live:()=>live()&&yes.isConnected,notice:"",done:false};
+        yes.disabled=true;cancel.disabled=true;up.disabled=true;refreshOnBack=true;
+        message.textContent=pending?"Checking your vault…":"Selling one copy…";
+        try{await ordinary.run(yes,ctx)}
+        catch{ctx.notice="Reopen your vault to check the sale."}
+        finally{up.disabled=false;cancel.disabled=false}
+        if(!ctx.live())return;
+        check.hidden=!ordinary.pending();
+        yes.remove();summaryPrice.remove();
+        if(ctx.done){
+          message.classList.add("p146-ok");
+          message.textContent=Number.isFinite(ctx.amount)?"Sold · +"+fmt(ctx.amount)+" Tydraters":"Sale confirmed. Check your balance.";
+          cancel.textContent="Done"
+        }else{
+          message.textContent=ctx.notice||"Go back and refresh your vault.";
+          cancel.textContent="Back";
+          if(ordinary.pending()){
+            const again=btn("p146-go","Check sale",()=>{
+              const p=ordinary.pending();if(p)reviewOrdinary(null,p);else browse()
+            });
+            cancel.before(again)
+          }
+        }
+        cancel.focus({preventScroll:true})
+      }
+    }
+
+    list.append(window.vaultPayout146(currency,k=>{currency=k;filter()},true),check,tools,status,grid);
     detail.hidden=true;
     w.body.append(bar,list,detail);
     up.focus({preventScroll:true});
@@ -34926,18 +35969,26 @@ const NEWS = (function () {
       const b=btn("vi44-item","",()=>inspect(r,b));
       b.dataset.tier=r.t;
       b.append(art(r),el("span","vi44-qty","×"+fmt(r.c)),el("b","",r.n),el("small","",TIER_LABEL[r.t]));
+      if(currency!=="all")b.append(el("small","p146-price",currency==="tickets"?fmt(r.offer.pay)+" tickets each":fmt(r.value)+" Tydraters total"));
       return b;
     }
     function paint(){
       const q=query.value.trim().toLocaleLowerCase(),f=tier.value;
-      const result=items.filter(r=>(!f||(f==="boost"?r.boost:r.t===f))&&r.n.toLocaleLowerCase().includes(q));
+      const result=items.filter(r=>(!f||(f==="boost"?r.boost:r.t===f))&&r.n.toLocaleLowerCase().includes(q))
+        .filter(r=>currency==="all"||(!r.boost&&r.c>r.held&&(currency==="wallet"||offers.has(r.n))))
+        .map(r=>{
+          if(currency==="all")return r;
+          const offer=offers.get(r.n);
+          const c=currency==="tickets"?Math.min(offer.qty,r.c-r.held):r.c-r.held;
+          return {...r,c,offer,held:0,value:currency==="tickets"?offer.pay*c:rowValue({...r,c})}
+        });
       result.sort((a,b)=>(sort.value==="name"?0:sort.value==="count"?b.c-a.c:sort.value==="value"?b.value-a.value:ORDER[a.t]-ORDER[b.t]||b.value-a.value)||a.n.localeCompare(b.n));
       const count=result.reduce((n,r)=>n+r.c,0);
       summaryText=fmt(count)+(count===1?" item":" items");if(!selected)summary.textContent=summaryText;
-      status.textContent=partial;
+      status.textContent=currency==="tickets"&&offersMissing?"Ticket offers couldn’t load. Try Refresh.":partial;
       grid.replaceChildren(...result.slice(0,limit).map(card));
       if(!result.length){
-        const msg=items.length?"No matching items.":partial?"":"Open a vault at the station to see your first prize here.";
+        const msg=currency==="tickets"&&!q&&!f?(offersMissing?"":"No eligible paid Premium copies right now."):items.length?"No matching items.":partial?"":"Open a vault at the station to see your first prize here.";
         if(msg)grid.append(el("p","vi44-empty",msg));
         if(items.length)grid.append(btn("vi44-action","Clear filters",reset));
       }
@@ -34958,19 +36009,40 @@ const NEWS = (function () {
         notes.append(el("p","",p9What(r.boost.kind,r.boost.tier)+" Use it in Boosts on the website."));
       }else{
         if(Object.hasOwn(DESC,r.n))notes.append(el("p","",DESC[r.n]));
-        notes.append(el("b","vi44-value",fmt(r.value)+" Tydraters total"));
-        if(r.w.length)notes.append(el("p","","Includes the reduced value of traded copies."));
+        const tickets=currency==="tickets";
+        notes.append(el("b","vi44-value",fmt(r.value)+(tickets?" tickets total":" Tydraters total")));
+        if(!tickets&&r.w.length)notes.append(el("p","","Includes the reduced value of traded copies."));
+        if(r.offer&&BWK.api.flag?.("premiumItems")){
+          const quote=tickets?fmt(r.offer.pay)+" tickets":fmt(r.offer.cash)+" Tydraters";
+          notes.append(btn("p146-go","Review 1 paid copy · "+quote,()=>{
+            const exchange=BWK.api.flag("premiumItems");
+            if(!live()||!exchange||selling)return;
+            selling=true;w.close();
+            exchange(false,{item:r.n,currency,back:()=>{
+              if(!same())return;
+              BWK._.S?.win?.close();
+              if(same())window.bwVaultInventory144({back,currency,fromBag})
+            }})
+          }))
+        }else if(currency==="wallet"){
+          if(!ordinary?.available())notes.append(el("p","","Link your vault before selling."));
+          else if(ordinary.pending())notes.append(btn("p146-go","Check previous sale",()=>reviewOrdinary(null,ordinary.pending())));
+          else if(saleCap(r)>0&&sellValueOf(r,1)>0)notes.append(btn("p146-go","Review 1 copy · "+fmt(sellValueOf(r,1))+" Tydraters",()=>reviewOrdinary(r)));
+          else notes.append(el("p","","This copy isn’t currently available to sell."))
+        }
         if(r.held)notes.append(el("p","",fmt(r.held)+" saved on your account until your vault is linked."));
       }
       detail.replaceChildren(art(r),notes);w.body.scrollTop=0;up.focus({preventScroll:true});
     }
     function browse(){
       const origin=selected;selected=null;
-      detail.hidden=true;list.hidden=sync.hidden=false;up.textContent="‹ Station";summary.textContent=summaryText;
+      detail.hidden=true;list.hidden=sync.hidden=false;up.textContent=backTitle;summary.textContent=summaryText;
+      check.hidden=!ordinary?.pending();
+      if(refreshOnBack){refreshOnBack=false;grid.replaceChildren();load()}
       w.body.scrollTop=scroll;(origin?.isConnected?origin:up).focus({preventScroll:true});
     }
     w.el.addEventListener("keydown",e=>{
-      if(e.key==="Escape"&&selected){e.preventDefault();e.stopPropagation();browse()}
+      if(e.key==="Escape"&&selected){e.preventDefault();e.stopPropagation();if(!up.disabled)browse()}
     },true);
     async function load(){
       if(loading||!live())return;
@@ -34979,9 +36051,13 @@ const NEWS = (function () {
       let timer;
       try{
         const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("timeout")),10000)});
-        const [stock,reserved,extras]=await Promise.race([Promise.allSettled([owned(key),held(uid,live),boosts()]),timeout]);
+        const [stock,reserved,extras,paid]=await Promise.race([Promise.allSettled([owned(key),held(uid,live),boosts(),
+          Promise.resolve().then(()=>sb.rpc("premium_ticket_options",{}))]),timeout]);
         if(!live()||turn!==generation)return;
         if((key&&stock.status==="rejected")||(!key&&reserved.status==="rejected"))throw Error("No vault");
+        const opts=paid.value?.data;
+        offersMissing=!!paid.value?.error||!opts?.ok||!Array.isArray(opts.items);
+        offers=new Map(offersMissing?[]:opts.items.filter(r=>r.pull&&typeof r.item==="string"&&Number.isInteger(r.qty)&&r.qty>0&&Number.isSafeInteger(r.pay)&&r.pay>0&&Number.isSafeInteger(r.cash)&&r.cash>0).map(r=>[r.item,r]));
         const stash=reserved.value||[];
         const heldCounts=new Map();
         for(const [name] of stash)heldCounts.set(name,(heldCounts.get(name)||0)+1);

@@ -3,7 +3,7 @@
 import * as T from './three.js?v=18a1fb25';
 import {batch,signInk} from './tackle.js?v=9d365ffc';
 
-const coords=Object.freeze({x:-3.5,z:70.45});
+const coords=Object.freeze({x:0,z:70.45});
 const tau=Math.PI*2,baseY=2,navy=0x10254a,blue=0x164a79,deep=0x071d3b,
  brass=0xc68836,gold=0xffcb62,light=0xfff2bb,cyan=0x65f6ff,teal=0x16b4bf;
 const colors={common:'#ADBBD0',uncommon:'#26DD8C',rare:'#248BFF',epic:'#CD86FF',legendary:'#FFB844',mythic:'#FFD45C'};
@@ -69,7 +69,7 @@ function paintPrize(card,item,tier,art){
  text(g,item,384,682,70,670,'#fff');card.commit()
 }
 // Batched machined rings with edge lighting and two rows of brass fittings.
-const yaw=Math.atan2(3.5,-10.45);
+const yaw=Math.atan2(0,-10.45);
 function theatre(parent){
  const stage=group(parent);stage.rotation.y=yaw;
  const b=batch(),lights=batch();
@@ -239,7 +239,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  let focused=false,host='',warming=null,now=0,over=false,blend=0,side=0,menu=false,offset=false;
  const reducing=matchMedia('(prefers-reduced-motion: reduce)');
  const slot=personal=>{
-  const anchor=group(root,personal?-6.45:coords.x,personal?2.60:baseY,personal?69.71:coords.z);
+  const anchor=group(root,personal?coords.x-3.20:coords.x,personal?2.60:baseY,personal?coords.z-.45:coords.z);
   anchor.name=personal?'Private opening':'Featured opening';
   const billboard=group(anchor);
   if(!personal)theatre(anchor);
@@ -415,8 +415,8 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const span=pair?9.32:8.52;
   const focal=Math.tan(cam.fov*Math.PI/360)/cam.zoom;
   const range=Math.max(4.57/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
-  target.set(pair?-4.54:coords.x,4.21+(pair?.18:0)+(reducing.matches?0:lift*1.27),pair?70.15:coords.z);
-  if(pair)normal.set(.224,0,-.975);
+  target.set(pair?coords.x-1.14:coords.x,4.21+(pair?.18:0)+(reducing.matches?0:lift*1.27),pair?70.15:coords.z);
+  if(pair)normal.set(-.105,0,-.994);
   else{
    const a=yaw+.225;
    normal.set(Math.sin(a),0,Math.cos(a))

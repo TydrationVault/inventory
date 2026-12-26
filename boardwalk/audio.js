@@ -39,15 +39,21 @@ export function soundscape(signal,settings,ctx){
  const parts=[[0,28],[26,29],[53,28],[79,32]];
  // Load only the booth the player entered. Late responses never start a
  // previous song. Stop and release the source when the court is disposed.
- let wanted=null,live=null;
+ let wanted=null,live=null,menu=null,smoothUntil=0;
+ function menuMusic(id){
+  menu=['pet-lesson','tackle-shop'].includes(id)?id:null;
+  if(menu&&!settings.muted&&settings.music)resume()
+ }
  const loading=new Map();
  function choose(id){
   if(id!==wanted){
+   const slow=!!menu||wanted==='tackle-shop'||wanted==='pet-lesson';
+   if(slow)smoothUntil=ac.currentTime+3.6;
    wanted=id;
    if(live){
     const {src,bus}=live;
-    bus.gain.setTargetAtTime(0,ac.currentTime,.07);
-    src.stop(ac.currentTime+.36);live=null
+    bus.gain.setTargetAtTime(0,ac.currentTime,slow?.60:.07);
+    src.stop(ac.currentTime+(slow?3.5:.36));live=null
    }
    if(id&&!clips[id]&&!loading.has(id)){
     loading.set(id,load(id).catch(()=>{}).finally(()=>loading.delete(id)))
@@ -58,7 +64,8 @@ export function soundscape(signal,settings,ctx){
   src.buffer=clips[id];src.loop=true;
   src.connect(bus);playing.add(src);
   src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect()};
-  bus.gain.setTargetAtTime(1,ac.currentTime,.135);src.start();
+  if(menu)smoothUntil=ac.currentTime+3.6;
+  bus.gain.setTargetAtTime(1,ac.currentTime,menu?.75:.135);src.start();
   live={src,bus}
  }
  function tick(x,z,game=null){
@@ -67,8 +74,8 @@ export function soundscape(signal,settings,ctx){
   const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
   set(master,settings.muted||document.hidden?0:settings.master/100);
   const booth=['rings','cans','hoops'].includes(game);
-  choose(booth&&settings.music&&!settings.muted?'pier-'+game:null);
-  set(music,live?0:settings.music/100);set(arcade,settings.music/100);
+  choose(settings.music&&!settings.muted?(booth?'pier-'+game:menu):null);
+  music.gain.setTargetAtTime(live?0:settings.music/100,t,t<smoothUntil?.62:.12);set(arcade,settings.music/100);
   set(feet,settings.effects*.007);
   set(surf,settings.ocean*.01*oceanLevel(z,booth,x));
   if(ac.state!=='running')return;
@@ -146,5 +153,5 @@ export function soundscape(signal,settings,ctx){
   if(!clips[key]||dead||settings.muted||document.hidden||!settings.effects||!settings.master||ac.state!=='running')return false;
   play(key,feet,0,clips[key].duration,.008,.04,1,1.65);return true
  }
- return {tick,step,cue,fairCue,destroy,greet,trainer,kai}
+ return {tick,step,cue,fairCue,destroy,greet,trainer,kai,menuMusic}
 }

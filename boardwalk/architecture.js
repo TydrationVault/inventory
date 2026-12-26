@@ -1,6 +1,6 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=7dd02151';
+import {flights,risers} from './land.js?v=8d3e1957';
 import {towerShift} from './beach.js?v=18a1fb25';
 import {buildDock} from './dock.js?v=7dd02151';
 
@@ -14,6 +14,9 @@ export function upgradeCoast(p,color,norm,idx){
  function raise(a,b,low,high,up){
   for(let i=a*3+1;i<b*3;i+=3)p[i]+=up*Math.min(1,Math.max(0,(p[i]-low)/(high-low)))
  }
+ // Keep the balcony sightline open from the central promenade.
+ // This contiguous coast.bin block includes the post, both lights and finial.
+ move(162294,163635,7,0);
  // Shops, including signs and striped awnings. Keep pavement displays intact.
  for(const [a,b] of [[81293,86077],[86664,90936],[91370,95965],[97085,101858],[102530,107410],[108806,109484]])raise(a,b,1.18,3.54,1.36);
  for(const [a,b] of [[84743,85239],[90114,90706],[95143,95735],[101036,101628],[106588,107180]]){

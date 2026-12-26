@@ -40,11 +40,22 @@ export function lesson({scene,m,signal,audio,refresh}){
   bag.mesh(p.group);p.group.rotation.y=2.564;booth.add(p.group);refresh()
  }).catch(e=>{if(!signal.aborted)console.warn('Trainer',e.message)});
  return {
-  tick(time,dt,quiet){
+  tick(time,dt,quiet,demo){
    const r=Math.hypot(m.x+2.25,m.z-23);
    if(r>30||!trainer){treat.visible=false;return}
    const old=clock;clock=(clock+dt)%12;
    if(r<7&&!quiet&&time-last>35&&(old>clock||old===0)&&audio.trainer?.())last=time;
+   // Run each free demonstration on its own cue, independent of the idle loop.
+   const phase=demo?Math.max(0,(performance.now()-demo.started)/1000):0;
+   if(demo){
+    const sit=demo.action==='sit',reward=demo.action==='reward';
+    trainer.act('train',reward?5+phase:sit?Math.min(2.2,phase):.12);
+    trainer.update(dt,0,0);
+    shep.update(dt,reward?(phase>1?'eat':'sit'):sit?(phase>.45?'sit':'idle'):'happy');
+    treat.visible=reward&&phase<1.65;
+    if(treat.visible)treat.position.copy(trainer.grip(hand));
+    return
+   }
    trainer.act('train',clock);trainer.update(dt,0,0);
    shep.update(dt,clock<.72?'idle':clock<2.95?'sit':clock<4.23?'spin':clock<5.9?'happy':clock<7.45?'eat':clock<9.2?'sit':'idle');
    treat.visible=clock>=4.92&&clock<6.35;
@@ -56,10 +67,29 @@ export function lesson({scene,m,signal,audio,refresh}){
 
 // World-space rendering, per-place metre coordinates on the wire. Appearance
 // comes only from a checked account record, never from movement packets.
-export function companions({scene,signal,me,m,others,valid,surface,street},town){
+function feedingBowl(scene){
+ const bowl=new T.Group(),food=new T.Group(),rim=batch(),bites=batch();
+ scene.add(bowl);bowl.add(food);bowl.visible=false;bowl.name='Pet dinner';
+ rim.tube(0,0,0,0,.036,0,.20,.20,0x113b51,24);
+ rim.tube(0,.031,0,0,.139,0,.199,.163,0x26b9ad,24);
+ rim.tube(0,.108,0,0,.130,0,.175,.171,0xffc647,24);
+ rim.tube(0,.135,0,0,.148,0,.17,.17,0xfff3c8,24);
+ rim.tube(0,.148,0,0,.149,0,.148,.148,0x254a58,24);
+ rim.mesh(bowl);
+ for(let i=0;i<29;i++){
+  const t=i*2.399963,r=.124*Math.sqrt(i/29),h=.067-.056*r/.124;
+  bites.box(Math.sin(t)*r,h,Math.cos(t)*r,.035,.034,.03,[0xffb145,0xba6330,0xe08738,0xf8d281][i%4])
+ }
+ bites.mesh(food);food.position.y=.15;
+ return {bowl,food}
+}
+const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>unit(n)**2*(3-2*unit(n));
+const yaw=r=>Math.atan2(Math.sin(r),Math.cos(r));
+const tau=Math.PI*2;
+export function companions({scene,signal,me,m,others,valid,surface,street,player,cam},town){
  const pets=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  let last=-1,prior='',until=0,cmd='',seconds=0,anchor;
- function remove(id){const p=pets.get(id);if(p){p.rig.dispose();pets.delete(id)}}
+ function remove(id){const p=pets.get(id);if(p){p.rig.dispose();if(p.bowl)dispose(p.bowl);pets.delete(id)}}
  function set(id,d){
   id=String(id);
   if(!Object.hasOwn(breeds,d?.k)){remove(id);return}
@@ -85,8 +115,19 @@ export function companions({scene,signal,me,m,others,valid,surface,street},town)
   if(p.bedded&&!sleeping)p.g.visible=false;
   p.bedded=sleeping;
   if(sleeping&&pets.get(me)?.rest&&String(id)<me)action('');
-  p.aim={...pos,r:d[3],g:d[4]};
-  if(a!==undefined){p.a=a;p.end=seconds+(a==='sit'?120:2)}
+  // The room protocol accepts Sit, Wag and Eat. Whole turns preserve
+  // direction for older viewers. New clients recognize the variants.
+  if(d[4]===0&&!sleeping){
+   const turns=Math.round((d[3]-yaw(d[3]))/tau);
+   if(turns>=9&&turns<=11&&a==='sit')a='paw';
+   if(turns>=11&&turns<=13&&a==='wag')a='spin';
+   if(turns>=13&&turns<=15&&a==='sit')a='lie'
+  }
+  p.aim={...pos,r:yaw(d[3]),g:d[4]};
+  if(a!==undefined){
+   if(p.a!==a||p.end<=seconds)p.cueAt=seconds;
+   p.a=a;p.end=p.cueAt+(a==='sit'||a==='lie'?120:a==='eat'?4.4:a==='paw'?4:2)
+  }
  }
  function action(a,duration=2){
   const p=pets.get(me);
@@ -94,6 +135,7 @@ export function companions({scene,signal,me,m,others,valid,surface,street},town)
    if(p.rest.onBed)p.g.visible=false;
    p.rest=null;p.trail.length=0
   }
+  if(p)p.cueAt=seconds;
   cmd=a;until=seconds+duration;anchor={...m};prior=''
  }
  // A destination can be close in plan view but behind the staircase
@@ -174,10 +216,50 @@ export function companions({scene,signal,me,m,others,valid,surface,street},town)
   if(dist(q,o)>2.75){p.g.visible=false;return goal}
   return {x:q.x,z:q.z,r:goal.r}
  }
+ // Owner gestures are applied to the avatar before its skeleton updates.
+ // The bowl uses that same animated palm position in the current frame.
+ function gesture(actor,t){
+  const p=pets.get(actor.id);
+  if(!p?.g.visible||p.rest||p.bedded)return;
+  const a=actor.id===me?cmd:p.a,age=t-p.cueAt;
+  if(!a||actor.speed>.38||age<0||age>4.4||dist(p.g.position,actor.position)>2.5)return;
+  if(a!=='eat'&&a!=='paw'&&a!=='spin'&&a!=='sit'&&a!=='lie')return;
+  const g=actor.pivot,q=p.g.position,o=actor.position;
+  const align=ease(age/.44)*(1-ease((age-3.1)/1.25));
+  g.rotation.y+=yaw(Math.atan2(q.x-o.x,q.z-o.z)-g.rotation.y)*align;
+  if(a==='eat')return 4.9+age;
+  if(age>2.1)return;
+  return a==='spin'?2.55+age*.98:age
+ }
+ const hand=new T.Vector3();
+ function meal(p,o,model,t){
+  if(!p.bowl)Object.assign(p,feedingBowl(scene));
+  const {bowl,food,g}=p,q=g.position,age=t-p.cueAt;
+  bowl.visible=g.visible&&age<4.4&&age>=0;
+  if(!bowl.visible)return;
+  const bearing=Math.atan2(o.x-q.x,o.z-q.z);
+  const reach=Math.min(p.key==='french_bulldog'?.43:.67,dist(o,q)*.67);
+  const x=q.x+reach*Math.sin(bearing),z=q.z+reach*Math.cos(bearing);
+  if(model?.grip)model.grip(hand);else hand.set(o.x,o.y+.86,o.z);
+  hand.y+=.015;
+  const down=ease((age-.83)/.59);
+  bowl.position.set(hand.x+(x-hand.x)*down,hand.y+(q.y+.009-hand.y)*down,hand.z+(z-hand.z)*down);
+  bowl.scale.setScalar(ease(age/.24)*(1-ease((age-4.05)/.35)));
+  const fill=1-ease((age-1.75)/2.1);
+  food.scale.set(.45+.55*fill,fill,.45+.55*fill);food.visible=fill>.035
+ }
+ function screen(){
+  const p=pets.get(me);
+  if(!p?.g.visible||!cam)return null;
+  const v=p.g.position.clone();v.y+=p.rig.height+.08;v.project(cam);
+  if(Math.abs(v.z)>=1||Math.abs(v.x)>1||Math.abs(v.y)>1)return null;
+  return {x:Math.min(83,Math.max(17,(v.x+1)*50)),y:Math.max(23,(1-v.y)*50)}
+ }
  function tick(t,dt){
   seconds=t;
   for(const [id,p] of pets){
    const self=id===me,o=self?m:others.get(id)?.position,g=p.g,q=g.position;
+   if(p.bowl)p.bowl.visible=false;
    if(!o||!town.present(id)){g.visible=false;continue}
    const outside=!self&&town.room?.preview;
    const floor=outside?street.surface:surface,footing=outside?street.valid:valid;
@@ -196,7 +278,13 @@ export function companions({scene,signal,me,m,others,valid,surface,street},town)
     // beside its owner rather than between the camera and the owner.
     goal=!outside&&town.room?.tier===1?{x:o.x-.52*c+.29*s,z:o.z-.52*s-.29*c,r:Math.PI-face}:
      {x:o.x-.71*c-.81*s,z:o.z-.71*s+.81*c,r:Math.PI-face};
-    if(self&&cmd&&g.visible)goal={x:q.x,z:q.z,r:Math.atan2(o.x-q.x,o.z-q.z)};
+    if(self&&cmd&&g.visible&&dist(q,o)<1.8){
+     goal={x:q.x,z:q.z,r:Math.atan2(o.x-q.x,o.z-q.z)};
+     if(cmd==='eat'&&dist(q,o)<.9){
+      const r=goal.r,target={x:o.x-1.08*Math.sin(r),z:o.z-1.08*Math.cos(r),r};
+      if(footing(target.x,target.z)&&path(o,target))goal=target
+     }
+    }
     if(!footing(goal.x,goal.z))goal={x:o.x+.69*c-.55*s,z:o.z+.69*s+.55*c,r:Math.PI-face};
     if(!footing(goal.x,goal.z))goal={x:o.x,z:o.z,r:Math.PI-face}
    }
@@ -222,11 +310,15 @@ export function companions({scene,signal,me,m,others,valid,surface,street},town)
    const pose=sleeping?'lie':self?cmd:t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
    // Keep the existing wire gait codes while matching the stride to follow speed.
    const gaitName=gait===2?'run':speed>1.68?'trot':gait===1?'walk':null;
-   p.rig.update(dt,gaitName||(pose==='wag'?'happy':pose||'idle'),speed);
+   const dining=pose==='eat';
+   if(dining)meal(p,o,(self?player:others.get(id))?.model,t);
+   p.rig.update(dt,gaitName||(dining&&t-p.cueAt<1.25?'idle':pose==='wag'?'happy':pose||'idle'),speed);
    if(self&&t-last>=.21&&!town.room?.preview&&(!p.rest?.onBed||sleeping)){
-    const l=town.local(q),d=[l.x,l.y,l.z,g.rotation.y,gait].map(x=>Math.round(x*100)/100);
+    const turns=pose==='paw'?10:pose==='spin'?12:pose==='lie'&&!sleeping?14:0;
+    const l=town.local(q),d=[l.x,l.y,l.z,yaw(g.rotation.y)+turns*tau,gait].map(x=>Math.round(x*100)/100);
+    const wire=pose==='paw'||pose==='lie'?'sit':pose==='spin'?'wag':pose;
     const msg=d.join('/')+pose;
-    if((msg!==prior||sleeping&&t-last>4)&&town.sendPet?.(d,sleeping?'sit':pose||null)){last=t;prior=msg}
+    if((msg!==prior||sleeping&&t-last>4)&&town.sendPet?.(d,sleeping?'sit':wire||null)){last=t;prior=msg}
    }
   }
  }
@@ -240,6 +332,6 @@ export function companions({scene,signal,me,m,others,valid,surface,street},town)
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {set,recv,remove,action,rest,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.g.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
+ return {set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.g.visible=false;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
  dispose(){for(const id of pets.keys())remove(id)}}
 }

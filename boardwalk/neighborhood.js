@@ -1,8 +1,8 @@
 import {directions} from './directions.js?v=18a1fb25';
 import * as T from './three.js?v=18a1fb25';
 import {housesView,signOffsets,walkIn} from './houses-view.js?v=9d365ffc';
-import {homeRoom} from './home-room.js?v=9d365ffc';
-import {companions,lesson,collars,breeds} from './companions.js?v=9d365ffc';
+import {homeRoom} from './home-room.js?v=8d3e1957';
+import {companions,lesson,collars,breeds} from './companions.js?v=8d3e1957';
 import {kiosks} from './layout.js?v=7dd02151';
 
 const keys=['','starter','cottage','beach_house'];
@@ -12,7 +12,7 @@ const keys=['','starter','cottage','beach_house'];
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,7],sz=-36;
 const points={
- vaultlive:[-2.56,67.65],
+ vaultlive:[0,67.57],
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:[-1,22.8],sand:[-9.4,5.6],bait:[12.5,60],welcome:[0,-2.3],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
@@ -72,9 +72,11 @@ export function neighborhood(env){
  }
  function near(){
   if(entry)return null;
+  if(!room&&!town.offPets&&town.petLesson&&dogs.mine?.visible)return station('companion','Select dog');
   if(room){
    const closeTo=(a,d)=>distance(a,m)<=d&&Math.abs(m.y-a.y)<1.15;
    const porch=room.tier===2&&m.z>=sz+5&&m.x>=sx[2]-5.35&&m.x<=sx[2]+.05&&m.y<1.15;
+   if(!room.preview&&closeTo(room.closet,1.55)&&distance(room.closet,m)<distance(room.exit,m))return station('wardrobe','Wardrobe');
    if(porch||closeTo(room.exit,1.72))return station('door',room.preview?'End preview':'Leave home');
    if(room.preview)return null;
    if(closeTo(room.vault,2.26))return station('vault',town.owner?'My Vault':'View collection');
@@ -113,15 +115,20 @@ export function neighborhood(env){
    }
    skipEntry()
   }
-  room?.tick(t,cam.position);coach.tick(t,dt,b);dogs.tick(t,dt);
-  if(!town.training||!dogs.mine?.visible||room)return;
+  room?.tick(t,cam.position);coach.tick(t,dt,b,town.demo);dogs.tick(t,dt);
+  if(town.demo&&!room){
+   cam.position.set(.85,3.34,20.83);cam.lookAt(-2.05,2.13,22.75);cam.updateMatrixWorld();return
+  }
+  if(!town.training||!dogs.mine?.visible||room?.preview)return;
   // An unobstructed view at the dog's eye height, above the lesson controls.
   const p=dogs.mine.position,a=Math.atan2(m.x-p.x,m.z-p.z);
-  const focus=new T.Vector3(p.x,p.y+.06,p.z);
-  for(const d of [.76,-.76,1.25,-1.25,0]){
-   const q=new T.Vector3(p.x+1.86*Math.sin(a+d),p.y+1.14,p.z+1.86*Math.cos(a+d));
-   if(street.fraction(focus,q,.03)<.98||distance(q,m)<.68)continue;
-   cam.position.copy(q);cam.lookAt(focus);cam.updateMatrixWorld();break
+  const focus=new T.Vector3(p.x+.35*(m.x-p.x),p.y+.27,p.z+.35*(m.z-p.z));
+  // Trace from above deck level before tilting the camera for the controls.
+  for(const r of [cam.aspect<.8?3.6:4.1,3.15,2.15,1.65])for(const d of [1.39,-1.39,1,-1,1.84,-1.84,.64,-.64,0]){
+   const q=new T.Vector3(focus.x+r*Math.sin(a+d),p.y+r*.48+.31,focus.z+r*Math.cos(a+d));
+   if((room||street).fraction(focus,q,.03)<.98||distance(q,m)<.68)continue;
+   focus.y=p.y-(cam.aspect<.8?.085:.025)*r;
+   cam.position.copy(q);cam.lookAt(focus);cam.updateMatrixWorld();return
   }
  }
  // Intersect the touch ray with the door, vault face and displays. This
@@ -146,6 +153,7 @@ export function neighborhood(env){
   }
   test(room.exit,1.26,1.56,2.58,station('door',room.preview?'End preview':'Leave home'));
   if(!room.preview){
+   test(room.closet,1.25,room.closet.width,2.42,station('wardrobe','Wardrobe'),room.closet.angle);
    test(room.vault,1.21,1.88,2.46,station('vault',town.owner?'My Vault':'View collection'));
    if(!town.offPets)test(room.bed,.23,1.52,.59,station('bed','Pet bed'),0,true);
    for(const p of room.slots){

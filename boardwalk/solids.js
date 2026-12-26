@@ -17,12 +17,12 @@ export default [
  // Match the stage rim with narrow world-space strips. The deck
  // itself is never a landing zone.
  ...(()=>{
-  const yaw=Math.atan2(3.5,-10.45),c=Math.cos(yaw),s=Math.sin(yaw);
+  const yaw=Math.PI,c=Math.cos(yaw),s=Math.sin(yaw);
   const bounds=new Map();
   for(let i=0;i<=500;i++){
    const angle=(i/500-.5)*Math.PI;
    for(const [x,z] of [[4.11*Math.sin(angle),-1.54+3.61*Math.cos(angle)],[(i/500-.5)*8.22,-1.72]]){
-    const X=-3.5+c*x+s*z,Z=70.45+c*z-s*x,k=Math.floor(X*10);
+    const X=c*x+s*z,Z=70.45+c*z-s*x,k=Math.floor(X*10);
     const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,2,7.7];
     r[2]=Math.min(r[2],Z);r[3]=Math.max(r[3],Z);
     bounds.set(k,r)
@@ -41,7 +41,7 @@ export default [
  ]),
  [-46.24,-45.76,-17.44,-16.96,0.0,4.99],
  [-22.24,-21.76,-17.44,-16.96,0.0,4.99],
- [-0.24,0.24,-17.44,-16.96,0.0,4.99],
+ [6.76,7.24,-17.44,-16.96,0.0,4.99],
  [23.76,24.24,-17.44,-16.96,0.0,4.99],
  [47.76,48.24,-17.44,-16.96,0.0,4.99],
  // Bandstand, kiosks, shelter and café. The extended roofs are independent of the bases.

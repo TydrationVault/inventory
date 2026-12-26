@@ -644,6 +644,44 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    box(w*.374,1.948,.38,w*.255,.056,.461,oak);box(0,1.909,.284,w,.029,.109,0xffedaa)
   })
  }
+ // Brass-handled wardrobe. The front plane is also the touch target.
+ function wardrobe(x,z,angle=0){
+  const w=loft?1.12:villa?1.74:1.52,h=2.46;
+  let point;
+  at(x,0,z,angle,()=>{
+   block(0,.37,w,.74,h);shade(0,.41,w+.18,.92);
+   for(const j of [-1,1])for(const k of [.13,.56])cyl(j*(w/2-.113),.088,k,.055,.176,wood,.074);
+   box(0,1.255,.334,w-.06,2.18,.646,wood);
+   for(const y of [.17,.554,2.17,2.384]){
+    const cap=y>2.3||y<.2;
+    soft(0,y,.367,cap?w:w-.053,cap?.116:.054,cap?.734:.674,cap?oak:brass,.042)
+   }
+   for(const j of [-1,1]){
+    const mid=j*(w-.079)/4,dw=(w-.112)/2;
+    box(mid,.373,.66,dw,.281,.061,oak);
+    box(mid,.379,.709,.168,.032,.058,gilt);
+    box(mid,1.365,.66,dw,1.537,.06,ink);
+    box(mid,1.365,.692,dw-.083,1.448,.018,ocean);
+    for(let i=-2;i<=2;i++)box(mid+i*(dw-.128)/5,1.365,.705,(dw-.128)/5-.012,1.327,.016,i%2?0x216272:0x207082);
+    const x=j*.083;
+    for(const q of [-1,1])rod(x,1.299+q*.11,.697,x,1.299+q*.11,.756,.027,brass);
+    cyl(x,1.299,.76,.021,.292,gilt)
+   }
+   const g=canvas(544,88);g.fillStyle='#112c46';g.fillRect(0,0,544,88);
+   g.textAlign='center';g.fillStyle='#ffe198';g.font='bold 58px Georgia';g.fillText('WARDROBE',272,66);
+   picture(g,0,2.266,.661,w-.13,.151);
+   // A raised brass hanger reads even at low resolution.
+   const bar=(x,y,X,Y)=>rod(x,y,.726,X,Y,.726,.013,gilt,.013,6);
+   bar(-.214,1.635,.214,1.635);for(const j of [-1,1])bar(j*.214,1.635,0,1.748);
+   bar(0,1.748,0,1.81);
+   for(let i=0;i<12;i++){
+    const a=-pi/2+i*pi/8,b=a+pi/8;
+    bar(.061*Math.cos(a),1.871+.061*Math.sin(a),.061*Math.cos(b),1.871+.061*Math.sin(b))
+   }
+   point={...anchor(0,0,.765,h),angle:th,width:w}
+  });
+  return point
+ }
  function safe(x,z){
   at(x,0,z,0,()=>{
    block(0,.482,1.603,.951,1.82);shade(0,.65,1.88,1.28);
@@ -757,7 +795,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  }
  wall(-X,X,-Z);
  for(const side of [-1,1])at(side*X,0,0,-pi/2*side,()=>wall(-Z,Z,0));
- let exit,bed,vault,spawn;
+ let exit,bed,vault,spawn,closet;
  if(tier===1){
   // One window and a compact dinette-free plan.
   at(0,0,Z,pi,()=>{
@@ -770,6 +808,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   // Leave the VAULT sign in view beside the owner on a phone as well.
   spawn={...anchor(1,0,.8),yaw:0};exit=anchor(-.205,0,Z-.274,2.37);
   vault=safe(0,-Z+.09);kitchen(-2.432,-Z+.091,2.66);
+  closet=wardrobe(-1.956,Z-.089,pi);
   bedSet(2.398,-Z+.09);bed=dogBed(3.09,1.516);
   sofa(-X+.68,.348,pi/2,'0');coffee(-1.832,.348);
   plant(-3.323,2.762,1.04);plant(3.621,-2.981,.615);pendant(-1.832,.348,2.599);
@@ -808,6 +847,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   // A line of small art pieces leads up to the landing.
   frame('5',-.194,1.747,-Z+.082,1.02,1.181,true);
   at(0,rise,0,0,()=>{
+   closet=wardrobe(2.857,-Z+.092);
    deck(2.85,5.9,6.56);bedSet(4.656,-Z+.092);plant(5.623,4.29);
    frame('6',1.588,1.723,-Z+.082,1.056,1.347,true);
    at(X-.082,0,.392,-pi/2,()=>{
@@ -852,6 +892,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   for(const i of [-1,0,1])pendant(-5.837+1.222*i,-3.098,2.628,.345);
   plant(-7.285,-3.071,.588,1.082);
   sofa(-X+.68,1.711,pi/2,'0');coffee(-6.442,1.711);plant(-7.832,4.359,1.277);
+  closet=wardrobe(X-.088,-3.19,-pi/2);
   dining(5.301,2.508);bedSet(5.747,-Z+.091);bed=dogBed(1.783,-4.772);
   plant(7.832,-4.747,1.276);plant(3.697,-4.753,.946);plant(7.802,4.389,1.36);
   // Corbelled slat wall separates the sleeping alcove and public gallery.
@@ -961,5 +1002,5 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   for(const m of group.children){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
   group.clear();paintings.length=floors.length=floating.length=0
  }
- return {group,spawn,exit,vault,slots,bed,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
+ return {group,spawn,exit,vault,slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
 }

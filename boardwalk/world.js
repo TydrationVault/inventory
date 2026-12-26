@@ -1,16 +1,17 @@
-import {vaultStage} from './vault-stage.js?v=9d365ffc';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=9d365ffc';
+import {vaultStage} from './vault-stage.js?v=8d3e1957';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=8d3e1957';
 import {enterCourt} from './court.js?v=18a1fb25';
+export {previewDog} from './pet-preview.js?v=8d3e1957';
 export {dogPortrait} from './player-asset.js?v=18a1fb25';
 export {reelChallenge} from './reeling.js?v=18a1fb25';
 import {sandBeach} from './sand-beach.js?v=9d365ffc';
-import {tourPanel} from './tour.js?v=9d365ffc';
+import {tourPanel} from './tour.js?v=8d3e1957';
 export {shoreAction} from './beach.js?v=18a1fb25';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
 export {activity} from './activity.js?v=9d365ffc';
 export {nearestGame} from './layout.js?v=7dd02151';
-export {loadGame} from './fair.js?v=9d365ffc';
-import {fairground} from './fair.js?v=9d365ffc';
+export {loadGame} from './fair.js?v=8d3e1957';
+import {fairground} from './fair.js?v=8d3e1957';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
 import {pier,rod,spots,shop} from './tackle.js?v=9d365ffc';
@@ -19,14 +20,14 @@ import {icon} from './catch-art.js?v=9d365ffc';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
 import {life} from './life.js?v=18a1fb25';
-import * as street from './land.js?v=7dd02151';
-import {valid,slots,clamp,surface} from './land.js?v=7dd02151';
-import {neighborhood,tourHeight} from './neighborhood.js?v=9d365ffc';
+import * as street from './land.js?v=8d3e1957';
+import {valid,slots,clamp,surface} from './land.js?v=8d3e1957';
+import {neighborhood,tourHeight} from './neighborhood.js?v=8d3e1957';
 import {clearWardrobe} from './wardrobe.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18a1fb25';
-import {coast} from './scene.js?v=9d365ffc';
-import {controls} from './controls.js?v=7dd02151';
-import {soundscape} from './audio.js?v=9d365ffc';
+import {coast} from './scene.js?v=8d3e1957';
+import {controls} from './controls.js?v=8d3e1957';
+import {soundscape} from './audio.js?v=8d3e1957';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -185,14 +186,55 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.model=obj;rec.pivot.add(obj.group)
   })
  }
- function actor(p,self=false){
-  const target=self?m:room&&!room.preview?{...(valid(p.x,p.z)?p:room.spawn),moving:!!p.moving,yaw:angle(p.yaw)}:prepare(p),pivot=new T.Group(),spot=shadow();
+ function actor(p,self=false,view=false){
+  const target=self?m:view?{...p}:room&&!room.preview?{...(valid(p.x,p.z)?p:room.spawn),moving:!!p.moving,yaw:angle(p.yaw)}:prepare(p),pivot=new T.Group(),spot=shadow();
   scene.add(pivot);pivot.add(spot);
   const a={id:idOf(p),position:pivot.position,target,pivot,spot,username:String(p.username||'').slice(0,36),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
   pivot.position.set(target.x,(support(target.x,target.z)||street.surface(target.x,target.z)||[0])[0],target.z);
   a.air=jumpState(pivot.position.y);
   a.counter=validJump(p.jump)?p.jump:null;
   attach(a,p);return a
+ }
+ // Secondary figures are visual only. Keep them away from collision, nearby
+ // actions, house permissions, dog handlers and the private room roster.
+ const views=new Map();
+ function dropView(id){
+  const a=views.get(id);if(!a)return;
+  a.removed=true;views.delete(id);a.tag?.remove();dispose(a.pivot)
+ }
+ function viewLook(p){const a=views.get(p.id);if(a&&!dead)attach(a,p).catch(()=>{})}
+ function viewPeer(p){
+  if(dead||p.id===meId||!['rail','street'].includes(p.zone))return;
+  if(p.zone==='street'&&(!room||room.preview||room.tier!==3))return dropView(p.id);
+  if(others.has(p.id)&&!others.get(p.id).touring)return dropView(p.id);
+  let a=views.get(p.id);
+  if(!a){
+   if(views.size>=5)return;
+   a=actor(p,false,true);a.load.catch(()=>{});views.set(p.id,a);
+   a.view=true;a.pivot.visible=false
+  }
+  a.target={...p};a.timeLeft=.24;
+ }
+ function projectViews(dt){
+  for(const [id,a] of views){
+   const t=a.target,p=a.position,rail=t.zone==='rail';
+   if(town?.entering||room&&room.tier!==3||others.has(id)&&!others.get(id).touring||
+       !rail&&(!room||room.preview)||current||tour){a.pivot.visible=false;a.tag.style.display='none';continue}
+   const foot=rail?null:street.support(t.x,t.z);
+   if(!rail&&!foot){a.pivot.visible=false;a.tag.style.display='none';continue}
+   // The purchased facade has a slightly narrower balcony than the walkable one.
+   const x=rail&&!room?t.x*.78:t.x,y=rail?(room?7:6.84):foot[0],
+     z=rail&&!room?-28.84+(t.z+27.18)*.34:t.z;
+   const distance=Math.hypot(x-p.x,z-p.z);
+   const k=distance>2.5||Math.abs(p.y-y)>2||a.timeLeft<=0?1:Math.min(1,dt/a.timeLeft);
+   a.timeLeft=Math.max(0,a.timeLeft-dt);
+   p.set(approach(p.x,x,k),y,approach(p.z,z,k));
+   a.face+=delta(a.face,t.yaw)*(1-Math.exp(-16*dt));a.pivot.rotation.y=Math.PI-a.face;
+   const step=distance>2.5?0:distance*k;
+   a.speed=approach(a.speed,Math.min(JOG_SPEED,step/Math.max(.001,dt)),1-Math.exp(-dt*13));
+   a.air.y=y;a.model?.update(dt,step,a.speed,a.air,0);
+   a.spot.visible=!rail||!!room;crowd.push(a)
+  }
  }
  function upsert(p){
   const id=idOf(p);if(!id||dead||id===meId)return;
@@ -321,7 +363,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // celebration without cancelling another person's game or fishing.
   const dancing=pose==='idle'&&!isFishing(a.kind)&&!a.air.flying&&a.speed<.30&&step<.018;
   const dance=dancing?vaultStation.dance(self?p:t,self):-1;
-  a.model?.act(self&&current?current.state:dance>=0?'dance':a.kind||null,dance>=0?dance:a.elapsed||0);
+  const lessonTime=dancing&&!a.kind&&!current&&dance<0?town?.dogs.gesture?.(a,time):undefined;
+  if(lessonTime!=null)a.model?.act('train',lessonTime);
+  else a.model?.act(self&&current?current.state:dance>=0?'dance':a.kind||null,dance>=0?dance:a.elapsed||0);
   const low=dance<0&&pose==='idle'&&t.crouching&&!a.air.flying&&!a.kind&&!(self&&(current||town?.entering));
   a.low=approach(a.low||0,+!!low,1-Math.exp(-dt*13));
   if(a.low<.001)a.low=0;
@@ -355,7 +399,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
    B.copy(p);B.y+=(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
-   const d=cam.position.distanceTo(B),blocked=d>=36||fraction(cam.position,B,0)<.995;
+   const d=cam.position.distanceTo(B),blocked=d>=36||(!a.view||room)&&fraction(cam.position,B,0)<.995;
    B.project(cam);
    if(blocked||!a.model||B.z>1||B.z< -1||Math.abs(B.x)>1||Math.abs(B.y)>1){tag.style.display='none';continue}
    tag.style.display='block';tag.style.opacity=String(clamp((36-d)/9,0,1));
@@ -381,7 +425,43 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   layoutSpeech(crowd,width,height,labels)
  }
- let offset=0,resizeDisplay;
+ let offset=0,resizeDisplay,shoulder=0;
+ const sideView=new T.Vector3(),peerChest=new T.Vector3();
+ // An avatar directly ahead can disappear behind the local rig. Ease the
+ // private villa camera to one shoulder without changing input or facing.
+ function frameGuests(p,s,c,distance,dt,lean){
+  if(room?.tier!==3||room.preview||lean||tour||town.entering||distance<.88){shoulder=0;return}
+  let nearest=Infinity,lateral=0,amount=0;
+  for(const a of crowd){
+   if(a===player||!a.model)continue;
+   const dx=a.position.x-p.x,dz=a.position.z-p.z,front=s*dx-c*dz,side=c*dx+s*dz;
+   if(front<.65||front>12||front>=nearest||Math.abs(side)>1.35||Math.abs(a.position.y-p.y)>1.35)continue;
+   peerChest.copy(a.position);peerChest.y+=1.17;
+   if(fraction(D,peerChest,.03)<.997)continue;
+   nearest=front;lateral=side
+  }
+  if(Number.isFinite(nearest)){
+   const width=Math.min(2.1,distance*.64,distance*cam.aspect*.88,.51+1.02*distance/nearest);
+   // Prefer the same shoulder until the sightline clears. At the handrail
+   // choose the inside if the other side or a piece of furniture blocks it.
+   const alongRail=room.overlook!=null&&p.z>room.overlook-2.8&&Math.abs(s)>.68;
+   const preferred=alongRail?-Math.sign(s):Math.abs(shoulder)>.12?Math.sign(shoulder):Math.abs(lateral)>.08?Math.sign(lateral):s>0?-1:1;
+   const value=dir=>{
+    const shift=dir*width;
+    sideView.copy(cam.position);sideView.x+=c*shift;sideView.z+=s*shift;
+    const f=Math.min(fraction(cam.position,sideView),fraction(D,sideView),fraction(peerChest,sideView,.04));
+    return f>.999?shift:0
+   };
+   amount=(value(preferred)||value(-preferred))*clamp((1.35-Math.abs(lateral))/.7,0,1)
+  }
+  shoulder=approach(shoulder,amount,1-Math.exp(-dt*8));
+  if(Math.abs(shoulder)<.003){shoulder=0;return}
+  sideView.copy(cam.position);sideView.x+=c*shoulder;sideView.z+=s*shoulder;
+  if(fraction(D,sideView)<.999||fraction(cam.position,sideView)<.999){shoulder=0;return}
+  cam.position.copy(sideView);
+  const center=shoulder*(Number.isFinite(nearest)?.5*nearest/(nearest+distance):.24);
+  D.x+=c*center;D.z+=s*center
+ }
  function tick(now){
   if(dead)return;
   try{
@@ -395,9 +475,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    yaw+=dx;
    // At the villa railing, looking down eases the camera toward eye level
    // so even a friend standing at the foot of the building can be seen.
-   const rail=room?.preview&&room.overlook!=null?
+   const rail=room?.overlook!=null?
     clamp((m.z-room.overlook+1.32)/.72,0,1)*clamp((-Math.cos(yaw)-.48)/.4,0,1):0;
-   pitch=clamp(pitch+dy,-.14,.96+.44*rail);
+   const lookUp=!room&&Math.abs(m.x)<23&&m.z< -5&&Math.cos(yaw)>.22;
+   pitch=clamp(pitch+dy,lookUp?-.99:-.14,.96+.44*rail);
    // Leave the low angle on the bobber while fishing, then gently return to
    // eye level. A manual camera adjustment always takes precedence.
    if(dy)restorePitch=null;
@@ -440,6 +521,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     m.moving=moved;delay=.10;broadcast()
    }
    const p=player.pivot.position;
+   for(const a of views.values()){a.pivot.visible=false;a.tag.style.display="none"}
    if(current){
     current.frame();
     for(const a of crowd){
@@ -475,8 +557,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     cam.position.lerp(B.set(p.x,p.y+1.62,room.overlook+.12),lean*lean*(3-2*lean));
     D.add(cam.position)
    }
+   if(lookUp&&pitch<tilt){
+    const lift=clamp((tilt-pitch)/.42,0,1);
+    cam.position.lerp(B.set(p.x,p.y+1.64,p.z),lift);
+    D.copy(cam.position).add(B.set(s*Math.cos(pitch),-Math.sin(pitch),-c*Math.cos(pitch)))
+   }
+   frameGuests(p,s,c,distance,dt,lean);
    cam.lookAt(D);cam.updateMatrixWorld();
-   player.pivot.visible=distance>.78&&lean<.7;
+   player.pivot.visible=distance>.78&&lean<.7&&!(lookUp&&pitch<tilt-.24);
    if(!tour&&vaultStation.camera(dt)){
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
     layoutSpeech(crowd,width,height,[])
@@ -484,7 +572,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     tour.move(Math.min(.24,sceneDelta),cam,D,cam.aspect<.9);
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
     layoutSpeech(crowd,width,height,[])
-   }else{tags();bubbles()}
+   }else{projectViews(dt);tags();bubbles()}
    }
    // Hysteresis avoids repeated allocation on phones during short stalls.
    if(!prefs.light&&width<850&&!document.hidden&&sceneDelta>0&&sceneDelta<.25){
@@ -565,6 +653,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    },
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
-   setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate:at=>!room&&relocate(at)}
+   menuMusic:id=>audio.menuMusic?.(id),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
+   correctHome:at=>!!room&&!room.preview&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&relocate(town.world({x:at.x,z:at.z,yaw:at.r})),
+   relocate:at=>!room&&relocate(at)}
  }catch(e){destroy();throw e}
 }

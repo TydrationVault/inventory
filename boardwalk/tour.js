@@ -6,10 +6,10 @@ import {counter,castingAngles} from './dock.js?v=7dd02151';
 import {podiums} from './beach.js?v=18a1fb25';
 
 const captions={
- rings:'Hit nine in a row for a bonus. The first miss ends your run.',
+ rings:'Land six and score eight for three stars. Hit nine for a bonus.',
  cans:'Aim low to knock the stack down. Each star earns tickets.',
- hoops:'Aim across and up. Time your release to sink the shot.',
- prizes:'Spend tickets on new looks for your avatar, fishing rod and chat.'
+ hoops:'Aim ahead of the moving hoop. Release in gold.',
+ prizes:'Buy all eight prizes in order. Save the Ringmaster Hat for last.'
 };
 const [sandX,sandZ]=podiums[0],mark=castingAngles[1];
 export const tourStops=[
@@ -21,9 +21,9 @@ export const tourStops=[
   x:sandX,z:sandZ-1.1,y:1.1,yaw:Math.PI,range:8.5,rise:4.25,wide:9.4},
  ...kiosks.map(k=>({title:k.name,text:k.tourText||captions[k.id]||'Walk up to this station to try it.',
   x:k.x-.6*k.s,z:k.z-.6*k.c,y:3.22,yaw:k.yaw,range:7.8,rise:2.55,wide:6.2})),
- {title:'The Vault',text:'At the left of the arcade, open a vault for the crowd or watch a friend. You can check your own collection here too.',
-  x:-3.5,z:70.45,y:3.62,yaw:Math.atan2(3.5,-10.45),range:8.6,rise:2.3,wide:7.6},
- {title:'Bait & Tackle',text:'Get a free rod. Check Gear for odds and unlock upgrades through quests or tickets.',
+ {title:'The Vault',text:'At the center of the far railing, open a vault for the crowd or watch a friend. You can check your own collection here too.',
+  x:0,z:70.45,y:3.62,yaw:Math.PI,range:8.6,rise:2.3,wide:7.6},
+ {title:'Bait & Tackle',text:'Get a free rod. Check Gear for odds and unlock upgrades through quests or Pearls.',
   x:counter.x+.28,z:counter.z,y:3.1,yaw:-Math.PI/2,range:7.1,rise:2.1,wide:9.1},
  {title:'Fishing',text:'Stand on one of the six fish marks. Cast and watch for a bite.',
   x:14.8*Math.cos(mark),z:counter.z+14.8*Math.sin(mark),y:2.1,yaw:-Math.PI/2-mark,range:6.95,rise:5,wide:6.5}
