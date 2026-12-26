@@ -3538,11 +3538,11 @@ html.wasin #h286, html.wasin #landing, html.wasin #navsignin, html.wasin #navmor
 html.inarena body > .modal:not(.open) { display: none; }
 
 /* 29.3 Friends */
-#navinbox.hidden + #fr3phone { display: none; }
+.sh2-util:has(#navsignin:not(.hidden)) #fr3phone { display: none; }
 /* Keep the tops of both icons readable even with two 99+ counters. */
 @media (max-width: 760px) {
-  :is(#navinbox, #fr3phone):has(.sh2-badge:not(.hidden)) > .t2i { transform: translateY(7px); }
-  :is(#navinbox, #fr3phone) .sh2-badge { top: 0; right: 1px; pointer-events: none; }
+  #fr3phone:has(.sh2-badge:not(.hidden)) > .t2i { transform: translateY(7px); }
+  #fr3phone .sh2-badge { top: 0; right: 1px; pointer-events: none; }
 }
 #fr3battle { margin-left: auto; }
 .fr3 .t2-shbody { padding-top: 4px; }
@@ -3578,8 +3578,8 @@ html.inarena body > .modal:not(.open) { display: none; }
 
 .fr3 [hidden] { display: none !important; }
 @media (max-width: 387px) {
-  .sh2-top:has(#navinbox:not(.hidden)) .sh2-find { flex: 0 0 44px; padding: 0; margin: 0 0 0 auto; justify-content: center; border: 0; background: none; color: var(--t2-text); }
-  .sh2-top:has(#navinbox:not(.hidden)) .sh2-find span { display: none; }
+  .sh2-top:has(#navavatar:not(.hidden)) .sh2-find { flex: 0 0 44px; padding: 0; margin: 0 0 0 auto; justify-content: center; border: 0; background: none; color: var(--t2-text); }
+  .sh2-top:has(#navavatar:not(.hidden)) .sh2-find span { display: none; }
 }
 
 #msell .p3-sell {
@@ -3821,7 +3821,7 @@ html.inarena body > .modal:not(.open) { display: none; }
 }
 /* The toolbar has one total. The menu still has both destination counts. */
 #navinbox .sh2-badge, #fr3phone .sh2-badge { display: none; }
-:is(#navinbox, #fr3phone):has(.sh2-badge:not(.hidden)) > .t2i { transform: none; }
+#fr3phone:has(.sh2-badge:not(.hidden)) > .t2i { transform: none; }
 #newForYou {
   margin: 12px 12px 0; padding: 12px; background: #0b1c35;
   border: 1px solid #355276; border-radius: 12px;
@@ -6404,22 +6404,98 @@ html:has(#wvDialog516[open]){overflow:hidden}
 .pad-tip-copy svg{color:#83ecd7}.pad-tip-copy strong{color:#ffe39c;font-size:clamp(19px,5vw,23px)}
 .pad-tip-copy p{margin:0;max-width:32ch}.pad-tip-copy span{color:#9cddf6}
 #bw .pad-tip-copy button{width:100%;min-height:46px;margin-top:4px;background:#ffd878;color:#122444;border-radius:14px;font-weight:800}
-#as2vaults{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 16px}
-#as2vaults button{padding:12px 5px;align-items:center;justify-content:flex-start;gap:3px}
-#as2vaults b{font-size:clamp(14px,1.65vw,18px);margin:auto 0 0;text-wrap:balance}
-#as2vaults .wv-art img{margin:0;width:clamp(62px,10vh,94px);height:clamp(62px,10vh,94px);object-fit:contain}
+/* Product navigation stays on one row. Vault class is a local choice below. */
+html:not(.ah516) .as2>.store-tabs5162.t2-tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 18px;gap:0;border-bottom:1px solid #415876;background:#091b30;border-radius:12px 12px 0 0}
+.as2>.store-tabs5162.t2-tabs .t2-tab{padding:6px 4px;min-height:49px;font:650 16px/1.2 Inter,system-ui,sans-serif;white-space:normal;background:none;color:#b7cde4;border:0;border-radius:10px 10px 0 0;box-shadow:none}
+.as2>.store-tabs5162.t2-tabs .t2-tab[aria-current]{background:linear-gradient(#fed47807,#fed4781a);color:#ffe19a;box-shadow:inset 0 -3px #f7ca6b}
+.as2>.store-tabs5162.t2-tabs .t2-tab:hover{color:#fff3cd}
+.as2>.as2-head:has(.store-open5162){margin-bottom:10px;gap:4px}
+.store-open5162{background:#0b203a;border:1px solid #405c7a;border-radius:10px;color:#f9de99;min-height:44px;cursor:pointer;padding:4px 15px;font:650 14px/1.2 Inter,system-ui,sans-serif}
+.store-open5162:hover{border-color:#ffdb75}
+#as2vaults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 18px}
+#as2vaults button{position:relative;flex-direction:row;align-items:center;justify-content:center;gap:clamp(16px,2vw,32px);border:1px solid #3a5473;background:radial-gradient(ellipse at 30% 0%,#1e4162,transparent 80%),#0b1d34;padding:12px 18px;text-align:left}
+#as2vaults button.prem{background:radial-gradient(ellipse at 30% 0%,#433554,transparent 82%),#151931}
+#as2vaults button[aria-pressed=true]{border-color:#f3c767;box-shadow:inset 0 0 0 1px #f3c767}
+#as2vaults button[aria-pressed=true]::after{content:"";position:absolute;right:14px;top:14px;width:9px;height:5px;border:solid #ffdf85;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+#as2vaults button:hover{border-color:#ffdf85}
+#as2vaults b,#as2vaults strong{display:block;margin:0;color:#fff5db;font-size:20px}
+#as2vaults strong{color:#ffdb86;font-size:18px;margin-top:3px}
+#as2vaults small{font:500 14px/1.35 Inter,system-ui,sans-serif;color:#c6d9f2}
+#as2vaults .wv-art{margin:0}
+#as2vaults .wv-art img{margin:0;width:clamp(76px,10vh,100px);height:clamp(76px,10vh,100px);object-fit:contain}
 #as2vaults .wv-hanger{color:#9bfcef;bottom:2px;right:-9px}
-#as2vaults button:disabled{cursor:default;opacity:.83}
-#as2vaults .offer-label{color:#adebdc;font:600 13px/1.35 system-ui}
-#as2vaults button:disabled .offer-label{color:#c2cfe1}
-#as2vaults [aria-pressed=true] .offer-label{color:#ffe39c}
-.vault-heading5161{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.vault-heading5161 button{min-height:38px;color:#a1ecff;font-weight:700}
-@media(max-width:740px){#as2vaults{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#as2vaults button{padding:7px 3px}#as2vaults .offer-label{font-size:12px}#as2vaults .wv-art img{height:clamp(50px,8.5vh,74px);width:clamp(50px,8.5vh,74px)}#as2vaults .wv-hanger{width:23px;height:23px}#as2vaults .wv-hanger svg{width:17px;height:17px}}
+#storebody .as2-split.buy .t2-panel,#storebody .tk51-tile,#storebody .tk51-guide{background:linear-gradient(158deg,#112943,#091b31);border:1px solid #2e4967;min-width:0}
+#storebody #as2packs{gap:8px;margin-bottom:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#storebody #as2packs .as2-pack{background:#081a30;border:1px solid #385575;padding:11px 4px;gap:3px}
+#storebody #as2packs .as2-pack b{color:#d2e2f7;font-size:14px}
+#storebody #as2packs .as2-pack span{color:#9ce5d3}
+#storebody #as2packs .as2-pack strong{font-size:20px;color:#fff3d1}
+#storebody #as2packs .as2-pack[aria-pressed=true],#storebody #as2packs .as2-pack:hover{border-color:#f8c96d;background:#1a3451}
+#storebody .as2-split.buy .as2-row{padding:7px 0}
+#storebody .as2-custom{padding:8px 0}
+#storebody .as2-safe{height:98px;margin-bottom:16px}
+#storebody .as2-table th,#storebody .as2-table td{padding:8px 0}
+.store-terms5162 summary{cursor:pointer;font:600 14px/44px system-ui;color:#bfd8f5}
+:is(#storebuy516,.odds5162) .wv-preview h3{font:700 20px/1.2 Inter,system-ui,sans-serif;margin:0 0 12px;color:var(--t2-text)}
+:is(#storebuy516,.odds5162) .wv-preview,:is(#storebuy516,.odds5162) .wv-prize{min-width:0}
+#storebuy516 .t2-btn+.t2-btn{margin-top:10px}
+:is(#storebuy516,.odds5162) .wv-note{font-size:14px}
+:is(#storebuy516,.odds5162) .wv-odds:has(>.wv-tier:nth-child(3):last-child){grid-template-columns:1fr}
+@media(min-width:761px) and (max-width:900px){:is(#storebuy516,.odds5162) .wv-tier{font-size:13px;padding:7px 5px;gap:2px 3px}}
+@media(max-width:355px){:is(#storebuy516,.odds5162) .wv-tier{font-size:12px;padding:7px 4px;gap:2px 3px}}
+:is(#storebuy516,.odds5162) .wv-prize img{width:74px;height:74px;max-width:100%;object-fit:contain}
+:is(#storebuy516,.odds5162) .wv-btn,:is(#storebuy516,.odds5162) :is(.wv-search,.wv-sort){padding:8px 10px;min-height:44px;background:#06172e;border:1px solid #446785;color:white;border-radius:10px;font:500 16px/1.3 system-ui;width:100%;min-width:0;color-scheme:dark;box-sizing:border-box}
+:is(#storebuy516,.odds5162) .wv-btn{cursor:pointer;background:#16395a;font-weight:650;font-size:15px}
+:is(#storebuy516,.odds5162) .wv-btn:hover{border-color:#ffdc91}
+#storebody :is(button,input,select,summary):focus-visible,.store-open5162:focus-visible{outline:3px solid #8adcf5;outline-offset:2px}
+#storebody .tk51-banner{background:linear-gradient(112deg,#152b45,#143e50);border-color:#396079}
+#storebody .tk51-guide p{font-size:15px;line-height:1.55}
+#storebody .tk51-tag{font-size:14px}
+@media(max-width:760px){
+ .as2>.as2-head:has(.store-open5162) .t2-h1{font-size:clamp(21px,5.5vw,25px)}
+ .store-open5162{font-size:13px;padding:4px 10px}
+ html:not(.ah516) .as2>.store-tabs5162.t2-tabs{margin-bottom:12px}
+ .as2>.store-tabs5162.t2-tabs .t2-tab{font-size:clamp(12px,3.4vw,15px);min-height:46px;padding:4px 1px;text-wrap:balance}
+ #as2vaults{gap:8px;margin-bottom:12px}
+ #as2vaults button{padding:10px 6px;gap:12px}
+ #as2vaults b{font-size:16px}
+ #as2vaults strong{font-size:16px;margin-top:1px}
+ #as2vaults small{font-size:12px}
+ #as2vaults .wv-art img{height:54px;width:54px}
+ #as2vaults .wv-hanger{height:20px;width:20px;right:-5px;bottom:0}
+ #as2vaults .wv-hanger svg{height:16px;width:16px}
+ #as2vaults button[aria-pressed=true]::after{right:8px;top:8px;width:7px;height:4px}
+ #storebody #as2packs .as2-pack{padding:8px 2px;font-size:12px}
+ #storebody #as2packs .as2-pack b{font-size:12px}
+ #storebody #as2packs .as2-pack strong{font-size:17px}
+ #storebody .as2-split.buy .as2-row{font-size:14px}
+ #storebody .as2-split.buy .t2-panel{padding:14px}
+ #storebody .as2-custom>div{gap:5px}
+ #storebody .as2-custom .t2-btn{width:44px}
+ #storebody .as2-custom .t2-in{width:58px;padding-inline:5px}
+ #storebody .as2-custom label{font-size:14px}
+ #storebody .as2-split.buy .t2-panel>p:not([class]){font-size:14px;margin-bottom:10px}
+}
+@media(max-width:435px){
+ #as2vaults button{flex-direction:column;gap:4px;text-align:center;padding-block:7px}
+ #as2vaults .wv-art img{height:48px;width:48px}
+ #as2vaults b{font-size:15px}
+ #as2vaults small{display:block}
+ #as2vaults strong small{display:inline}
+}
+@media(max-width:355px){
+ #storebody #as2packs{gap:5px}
+ #storebody #as2packs .as2-pack b{font-size:11px}
+ #storebody .as2-custom label{max-width:80px}
+ #storebody .as2-custom{gap:5px}
+ #storebody .tk51-tag{padding-inline:9px;font-size:12px}
+ #storebody .tk51-tile h3{font-size:15px}
+ .store-open5162{font-size:12px;padding-inline:6px}
+}
+
 #bw .pad-tip5161{align-items:center;padding:12px}
 #bw .pad-tip5161 .bw-card{border-radius:20px;padding-bottom:0}
 #bw .pad-tip5161 .bw-scroll{padding-bottom:4px}
-@media(max-height:620px) and (max-width:420px){#as2vaults{margin-top:4px}#as2vaults button{padding-block:5px;gap:2px}#as2vaults .wv-art img{width:46px;height:46px}}
 #bw .vl44 .vl-tile .wv-art{display:inline-grid;margin:0}
 #bw .vl44 .vl-tile .wv-art img{width:clamp(34px,10vw,49px);height:clamp(34px,10vw,49px)}
 #bw .vl44 .wv-hanger{width:19px;height:19px;right:-3px;bottom:-2px}
@@ -6497,42 +6573,81 @@ html.ashop516 body>.wrap{display:block!important;visibility:visible!important;co
 #sh2home .lead516,#sh2home .bw-soon{color:#fff7e3;font:500 16px/1.45 Inter,system-ui,sans-serif;letter-spacing:.005em;text-transform:none;text-shadow:0 2px 4px #0009;text-wrap:balance}
 #bwban .bw-enter{min-height:56px;padding:12px 34px;font:750 17px/1.3 Inter,system-ui,sans-serif;gap:13px;border:1px solid #ffe7a8;border-radius:16px;box-shadow:inset 0 1px 0 #fff5c8,0 4px 0 #ae620e,0 8px 25px #03080d77;background:linear-gradient(#ffe994,#ffbf39);margin-top:19px;transition:filter .2s}
 #bwban .bw-enter::before{content:"";width:14px;height:16px;background:#3a2107;clip-path:polygon(0 0,100% 50%,0 100%)}
-.deck-nav{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.deck-action{--light:#2891cc;--fg:#91effc;position:relative;display:flex;align-items:center;gap:clamp(8px,1vw,15px);border:1px solid #a6d2fa40;border-radius:19px;padding:17px 18px 17px 12px;background:radial-gradient(ellipse 68% 145% at 6% -18%,var(--light),transparent),linear-gradient(145deg,#152f50,#0c1c32);text-align:left;color:white;cursor:pointer;min-width:0;box-shadow:inset 0 1px 0 #ffffff1a,0 10px 28px #0002}
-.deck-action:nth-child(2){--light:#775ac8;--fg:#ceb9ff}
-.deck-action:nth-child(3){--light:#c68236;--fg:#ffdc83}
-.deck-action span{flex:1;min-width:0}
-.deck-action b{display:block;color:#fff9ec;font:700 23px/1.3 var(--t2-serif);letter-spacing:-.4px}
-.deck-action small{display:block;color:#d0dfee;font:400 14px/1.35 Inter,system-ui,sans-serif;margin-top:2px}
-.deck-action .coast-icon{width:min(28%,91px);flex:none;height:auto;filter:drop-shadow(0 3px 5px #060c2199)}
-.deck-action .t2i{color:var(--fg);flex:none}
+#navbrand img{width:45px;height:50px;object-fit:contain;filter:drop-shadow(0 2px 7px #ffb93230);margin-right:6px}
+#navlb{margin-top:14px;border-top:1px solid #435873;font-size:14px;color:#ffde94}
+#sh2home .deck-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0 0;gap:18px}
+#sh2home .deck-action{display:flex;gap:clamp(8px,1.5vw,18px);align-items:center;min-width:0;overflow:hidden;position:relative;padding:10px 22px 10px 4px;color:#fcf8eb;border-radius:18px;background:linear-gradient(109deg,#154773cf,#0c2441f5 66%,#0b203a);border:1px solid #94c5e549;text-decoration:none;box-shadow:0 6px 17px #030b1b40,inset 0 1px #e2f5ff0f;transition:border-color .18s,filter .18s}
+#sh2home #store516{background:linear-gradient(109deg,#443266c9,#182442 70%,#151f39);border-color:#eac78061}
+.deck-action img{display:block;width:30%;height:clamp(84px,9vw,112px);object-fit:cover;object-position:50% 53%;mask-image:linear-gradient(90deg,transparent,black 16% 86%,transparent);pointer-events:none}
+.deck-action b,.deck-action small{display:block}
+.deck-action b{font:700 clamp(21px,2vw,28px)/1.2 Georgia,serif;color:#ffdf8e;letter-spacing:-.5px}
+.deck-action small{color:#c5d7e8;font:500 14px/1.4 Inter,system-ui,sans-serif;margin-top:5px;text-wrap:balance}
+.deck-action .t2i{margin-left:auto;flex:none;color:#ffe09c}
 .deck-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;color:#b7cde3;margin:10px 3px 0;font:500 14px/1.5 Inter,system-ui,sans-serif}
 .deck-foot span{min-width:0;overflow-wrap:anywhere}
 .deck-foot button{font:600 14px/1.25 Inter,system-ui,sans-serif;color:#93ddf6;background:none;border:none;min-height:44px;flex:none;cursor:pointer;padding:0}
-#sh2home button:focus-visible{outline:3px solid #ffeaaa;outline-offset:4px}
-@media(hover:hover){.deck-action:hover{border-color:var(--fg);filter:brightness(1.12)}#bwban .bw-enter:hover{filter:brightness(1.07)}.deck-foot button:hover{text-decoration:underline}}
-@media(max-width:930px) and (min-width:761px){.deck-action{padding:12px 8px}.deck-action small{font-size:12px}.deck-action b{font-size:20px}.deck-nav{gap:10px}.deck-action .t2i{display:none}}
+#sh2home .deck-action:focus-visible,#sh2home button:focus-visible{outline:3px solid #88eaff;outline-offset:3px}
+@media(hover:hover){#sh2home .deck-nav .deck-action:hover{border-color:#ffde90;filter:brightness(1.13)}#bwban .bw-enter:hover{filter:brightness(1.07)}.deck-foot button:hover{text-decoration:underline}}
+.locker5162{display:flex;align-items:center;padding:9px 18px 9px 6px;gap:16px;border:1px solid #426380;border-radius:16px;background:linear-gradient(110deg,#183e62,#0b2340 75%);margin:8px 0 18px;text-align:left}
+.locker5162 img{width:clamp(100px,20%,152px);height:80px;object-fit:cover}
+#nxready,#nxfree{display:block;color:#f6faff;font:700 19px/1.3 Inter,system-ui}
+#nxfree{font-size:14px;font-weight:500;color:#c3d8ef;margin-top:4px}
+.locker5162 button{margin-left:auto;min-height:46px}
+#bw .private5162 .bw-card{max-width:980px;padding:0;min-height:0}
+#bw .private5162 .bw-scroll{padding:0;overflow:auto;min-height:0}
+#bw .private5162 .pe2-mailw{margin:0;max-width:none;padding:0;text-align:left}
+#bw .private5162 .pe2-mail{height:min(72dvh,690px);border:0;border-radius:0;min-height:0}
+#bw .private5162 .pe2-msgs{user-select:text;-webkit-user-select:text}
+#bw .private5162 .pe2-mailw.kb .pe2-mail{height:100%}
+#bw .private5162 .pe2-list{overflow:auto;max-height:100%}
+#bw .private5162 #tvault,#bw .private5162 #mailw>h1{display:none}
+#bw .private5162 input{font-size:16px;user-select:text;-webkit-user-select:text}
+#bw .private5162 .pe2-lh{position:sticky}
+body:has(.private5162)>.t2-cover,body:has(.private5162) .askwrap,body:has(.private5162) .toast{z-index:9600}
+#bw .bws-head #privateChat5162{display:inline-flex;justify-content:center;align-items:center;gap:3px;color:#ffe09a;min-width:50px}
+#mailUnread5162,#quickMail5162{padding:1px 5px;border-radius:10px;background:#ffda78;color:#07182b;font:700 12px/1.25 Inter,sans-serif}
+#bw .bws-head:has(#privateChat5162){gap:0;padding-left:5px}
+#bw .bws-head:has(#privateChat5162) .bw-b{padding:5px 7px}
+#bw .vi44-notes .vi44-action{width:100%;min-height:44px;padding:8px 12px}
+@media(max-width:1000px){.deck-action small{font-size:13px}#sh2home .deck-action{padding-right:12px;gap:9px}.deck-action img{height:80px}}
 @media(max-width:760px){
- #sh2home #bwban{height:clamp(270px,43svh,410px);min-height:0;border-radius:18px}
+ #navbrand img{width:36px;height:42px;margin:0}
+ #tnlinks.sh2-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sh2home #bwban{height:clamp(285px,46svh,485px);min-height:0;border-radius:18px}
  .deck-photo{object-position:47% 44%}
- #sh2home .deck-title{padding:0 12px 21px}
+ #sh2home .deck-title{padding:0 12px 23px}
  #sh2home .deck-title h1{margin-bottom:6px}
- #sh2home .lead516{font-size:13px;line-height:1.4;max-width:326px}
+ #sh2home .lead516{font-size:14px;line-height:1.4;max-width:326px}
  #bwban .bw-enter{padding:11px 20px;min-height:46px;font-size:15px;margin-top:14px;border-radius:13px}
- .deck-nav{margin-top:12px;grid-template-columns:1fr;gap:9px}
- .deck-action{padding:7px 15px 7px 9px;gap:13px;border-radius:15px;background:radial-gradient(ellipse 49% 116% at 0% -8%,var(--light),transparent),linear-gradient(145deg,#152f50,#0c1c32)}
- .deck-action .coast-icon{width:62px}.deck-action b{font-size:19px}.deck-action small{font-size:13px}
+ #sh2home .deck-nav{margin-top:12px;grid-template-columns:1fr;gap:10px}
+ #sh2home .deck-action{border-radius:14px;padding:7px 14px 7px 0;gap:8px}
+ .deck-action img{height:68px;width:27%;max-width:115px}
+ .deck-action b{font-size:20px}
+ .deck-action small{margin-top:2px;font-size:12.5px}
  .deck-foot{font-size:12px;gap:10px;margin:7px 3px 0}.deck-foot button{font-size:13px}
+ .locker5162{margin:12px 0;padding:12px;gap:8px}.locker5162 img{display:none}#nxready{font-size:16px}#nxfree{font-size:12px}
+ #nx .locker5162 button{padding:7px 12px;flex-shrink:0;font-size:14px}
+ #bw .private5162 .pe2-mail{height:calc(87dvh - 70px)}
 }
-@media(max-height:680px) and (max-width:760px){#sh2home #bwban{height:231px}.deck-action .coast-icon{width:46px}.deck-action{padding:4px 10px}.deck-action b{font-size:17px}.deck-action small{font-size:12px}#sh2home .lead516{display:none}.deck-nav{gap:6px}}
+@media(max-width:362px){#bw .bws-head:has(#privateChat5162) strong{font-size:11px}#bw .bws-head:has(#privateChat5162) .bw-b{padding:4px;font-size:12px}.deck-action small{font-size:12px}.deck-action b{font-size:18px}#nx .locker5162 button svg{display:none}}
+@media(max-height:680px) and (max-width:760px){#sh2home #bwban{height:235px}.deck-action img{height:53px}#sh2home .deck-action{padding-block:5px}#sh2home .lead516{display:none}#sh2home .deck-nav{gap:6px}}
+#navbrand img{transform:translateX(-3px) scale(1.72);pointer-events:none}
+.deck-action img,#nx .locker5162 img{object-position:11% 50%;mask-image:linear-gradient(90deg,transparent,black 14% 82%,transparent)}
+#nx .locker5162 img{object-position:0 50%}
+#p146-vault{display:none!important}
+#bw .private5162 .pe2-mail .pe2-comp{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:760px){#navbrand img{transform:translateX(-2px) scale(1.65)}}
+.as2-body .t2-tabs.pool5162{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.as2-body .pool5162 .t2-tab{font-size:14px;min-height:44px;white-space:normal;line-height:1.3}
+.as2-body .odds5162 .t2-btn{margin-top:16px}
+@media(max-width:700px){.as2-body .t2-tabs.pool5162{grid-template-columns:repeat(2,minmax(0,1fr))}.as2-body .pool5162 .t2-tab{font-size:13px;padding:6px}}
+
 #home>#landing,#home>#dash,#home>#intro,#home>#rp9,#home>#h286{display:none!important}
 html:not(.ah516) :is(#set-gameplay,#mereplay,#measc,#pevasc,#ascvault,#p4band,#p4outcome,#p9bo,#nxasc,#nxth,#nxth2,#p9home,#vheroes,#heroes,#herotu,#battle){display:none!important}
 html:not(.ah516) .as2>.t2-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 #mestats{grid-template-columns:1fr}
 #nx .nxtl{grid-template-columns:1fr}
-#navbrand .coast-mark516{width:38px;height:44px;margin-right:5px;filter:drop-shadow(0 0 8px #e8a63242)}
 html:not(.ah516) :is(#set-controls,#set-audio),html.ah516 #deck-input516{display:none!important}
-@media(max-width:760px){#navbrand .coast-mark516{width:32px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -6540,26 +6655,22 @@ html:not(.ah516) :is(#set-controls,#set-audio),html.ah516 #deck-input516{display
 <header class="sh2-top" id="topnav">
   <div class="sh2-mast">
     <a class="sh2-brand" id="navbrand" href="./" data-go="home" aria-label="TYdration Vault home">
-      <svg class="coast-mark516" viewBox="0 0 48 54" fill="none" aria-hidden="true">
-        <defs><linearGradient id="coast-trident516" x1=".4" x2=".58" y2="1"><stop stop-color="#fffbca"/><stop offset=".5" stop-color="#ffd15c"/><stop offset="1" stop-color="#de8120"/></linearGradient></defs>
-        <path fill="url(#coast-trident516)" stroke="#ffeeb3" stroke-width=".6" d="M24 2l7 12-4-1v13q9-2 10-11l-5 1 10-10 1 15-3-3q-1 10-13 14v9l-3 10-3-10v-9Q9 28 8 18l-3 3 1-15 10 10-5-1q1 9 10 11V13l-4 1z"/>
-        <path d="M4 38q6-6 13-3l7 3q12 5 20-4M8 44q4-4 10-2m12 2q5 1 10-2" stroke="#71dcf1" stroke-width="2.8" stroke-linecap="round"/>
-      </svg><span>TYDRATION <b>VAULT</b></span>
+      <img src="home/trident.webp" alt="" draggable="false" fetchpriority="high"><span>TYDRATION <b>VAULT</b></span>
     </a>
 
     <!-- one list of links: a row at the top on a computer, the fixed bar at the bottom on a phone (760 px and below) -->
     <nav class="sh2-links" id="tnlinks" aria-label="Main">
       <a id="navhome" href="./" data-go="home" data-ic="House"><span class="nl">Home</span></a>
-      <a id="navopen516" href="?vaults=1" data-go="openvault" data-ic="Gift"><span class="nl">Vaults</span></a>
+
       <a id="navvaults" href="?myvault=1" data-go="myvault" data-ic="Vault"><span class="nl">My Vault</span></a>
       <a id="navshop" href="?store=1" data-go="store" data-ic="ShoppingBag"><span class="nl">Store</span></a>
-      <a id="navaccount516" href="?me=1" data-go="me" data-ic="UserRound"><span class="nl">Account</span></a>
-      <a id="navlb" class="sh2-wide" href="?board=1" data-go="board" data-ic="Trophy"><span class="nl">Leaderboard</span></a>
+
+
     </nav>
     <div class="sh2-util">
       <button class="sh2-find" id="navfind" type="button" data-ic="Search" aria-label="Find a vault" aria-haspopup="dialog"><span>Find a vault</span></button>
-      <a class="sh2-ub sh2-phone" id="navlbp" href="?board=1" data-go="board" data-ic="Trophy" aria-label="Leaderboard"></a>
-      <a class="sh2-ub hidden" id="navinbox" href="?inbox=1" data-go="inbox" data-ic="Mail" aria-label="Inbox"><b class="sh2-badge hidden" id="inboxbadge"></b></a>
+
+
       <button class="t2-btn gold sh2-in" id="navsignin" type="button">Sign in</button>
       <button class="sh2-ub hidden" id="navmore" type="button" data-ic="Ellipsis" aria-haspopup="dialog" aria-label="Help and more"></button>
       <button class="sh2-av hidden" id="navavatar" type="button" aria-haspopup="dialog" aria-label="Account menu"><span class="avpic sm" id="navpic"></span><span class="sh2-car" data-ic="ChevronDown"></span></button>
@@ -6572,17 +6683,18 @@ html:not(.ah516) :is(#set-controls,#set-audio),html.ah516 #deck-input516{display
     <input class="t2-in" id="nq" type="search" placeholder="Search by player name" aria-label="Player name" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-controls="nres">
     <div class="sh2-res" id="nres" role="listbox" aria-label="Vaults"></div>
     <p class="sh2-say" id="nsay" role="status"></p>
+    <button type="button" id="navlb" class="t2-row" data-ic="Trophy">Vault rankings by collection value</button>
   </div>
   <div class="sh2-menu" id="navmenu">
     <button type="button" class="t2-row" data-go="avatar" id="navavedit" data-ic="Pencil">Edit avatar</button>
-    <button type="button" class="t2-row" data-go="myvault" data-ic="Vault">My Vault</button>
-    <button type="button" class="t2-row" data-go="inbox" data-ic="Mail">Inbox<b class="sh2-badge hidden" id="inboxbadge2"></b></button>
+
+
     <button type="button" class="t2-row" data-go="me" data-ic="UserRound">My Account</button>
     <button type="button" class="t2-row" data-go="redeem" data-ic="Ticket">Redeem code</button>
     <button type="button" class="t2-row" data-go="settings" id="navset" data-ic="Settings">Settings</button>
     <hr>
     <button type="button" class="t2-row" data-go="how" data-ic="BookOpen">How it works</button>
-    <button type="button" class="t2-row" data-go="help" data-ic="CircleHelp">Help &amp; support</button>
+    <button type="button" class="t2-row" data-go="support" data-ic="CircleHelp">Help &amp; support</button>
     <div class="sh2-staff" id="navstaff"></div>
     <hr>
     <button type="button" class="t2-row danger uout" data-go="signout" data-ic="LogOut" data-end="1">Sign out</button>
@@ -6591,7 +6703,7 @@ html:not(.ah516) :is(#set-controls,#set-audio),html.ah516 #deck-input516{display
     <button type="button" class="t2-row" data-go="login" data-ic="UserRound">Sign in or create an account</button>
     <hr>
     <button type="button" class="t2-row" data-go="how" data-ic="BookOpen">How it works</button>
-    <button type="button" class="t2-row" data-go="help" data-ic="CircleHelp">Help &amp; support</button>
+    <button type="button" class="t2-row" data-go="support" data-ic="CircleHelp">Help &amp; support</button>
     <button type="button" class="t2-row" data-go="terms" data-ic="Signature">Terms of Use</button>
   </div>
 </div>
@@ -6707,7 +6819,7 @@ html:not(.ah516) :is(#set-controls,#set-audio),html.ah516 #deck-input516{display
   </section>
 
   <section id="boardp" class="hidden acct pe2">
-    <div class="t2-head"><div><h1 class="t2-h1">Leaderboard</h1><p>Ranked by inventory value. Unspent Tydraters don&rsquo;t count.</p></div><span class="pe2-rank" id="bdrank" hidden></span></div>
+    <div class="t2-head"><div><h1 class="t2-h1">Vault rankings</h1><p>Ranked by inventory value. Unspent Tydraters don&rsquo;t count.</p></div><span class="pe2-rank" id="bdrank" hidden></span></div>
     <div id="bdbody"></div>
   </section>
 
@@ -6881,7 +6993,7 @@ html:not(.ah516) :is(#set-controls,#set-audio),html.ah516 #deck-input516{display
       <p>Don't buy vault openings if paid random rewards are not allowed where you live. We may limit buying in some places.</p>
       <h4>13. Contact</h4>
       <p>Questions, problems or account deletion: use <b>Help &amp; Support</b> in the menu.</p>
-      <p class="lcopy">&copy; 2026 Tydration Vault&trade;. All rights reserved. Tydration&trade;, Tydration Vault&trade; and Tydraters&trade; are trademarks of Tydration.</p>
+      <p class="lcopy">&copy; 2026 TYdration Vault&trade;. All rights reserved. Tydration&trade;, Tydration Vault&trade; and Tydraters&trade; are trademarks of Tydration.</p>
     </div>
   </section>
 
@@ -7236,7 +7348,7 @@ function showFoot() {
 
 /* new pulls show up without reloading the page */
 function fillNames() {
-  $("names").innerHTML = Object.values(DATA.players).map(p => p.name).sort((a, b) => a.localeCompare(b))
+  $("names").innerHTML = Object.values(DATA.players).map(p => p?.name).filter(n=>typeof n==="string").sort((a, b) => a.localeCompare(b))
     .map(n => '<option value="' + n.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;") + '"></option>').join("");
 }
 let refreshing = false;
@@ -7369,7 +7481,7 @@ document.readyState === "loading" ? addEventListener("DOMContentLoaded", oddsPai
 let CAT_BUILT = false, CFILTER = null;                                             // (the page itself, "Prizes & odds": acct/p2_arena.js)
 function openCatalog(push) {
   closeItem();
-  if (typeof buildCatalog === "function") { if(!CAT_BUILT||$("catbody").dataset.inHall!==String(!!window.hall516?.inside))buildCatalog(); setCFilter(null); }      // (opened straight from its address: p2_arena.js fills it a moment later)
+  if (typeof buildCatalog === "function") { if(!window.hall516?.inside||!CAT_BUILT||$("catbody").dataset.inHall!==String(!!window.hall516?.inside))buildCatalog(); setCFilter(null); }      // (opened straight from its address: p2_arena.js fills it a moment later)
   $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("howto").classList.add("hidden"); $("catalog").classList.remove("hidden");
   if (push) history.pushState({ all: 1 }, "", "?all=1");
   window.scrollTo(0, 0);
@@ -7516,12 +7628,14 @@ function route() {
 }
 
 (async () => {
+  const entryURL=location.href, entryLength=history.length;
   await load();
   rank();
   if (typeof boardOn === "function" && boardOn()) boardPaint();
   fillNames();
   try { const saved = localStorage.getItem("tyd_name"); if (saved) $("q").value = saved; } catch (e) {}
-  route();
+  if(location.href===entryURL&&history.length===entryLength&&!document.querySelector(".t2-cover,dialog[open],#bw")&&
+      (!document.getElementById("topnav")||location.search||!document.getElementById("sh2home")))route();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
@@ -8420,9 +8534,6 @@ function fpTake(d) {
  WV516.uid=ME?.id||null;
  WV516.counts={clothing:+w?.normal||0,clothing_daily:+w?.ready||0,premium_clothing:+w?.premium||0};
  WV516.next=w?.next_in!=null?Date.now()+w.next_in*1000:null;
- const b=document.getElementById('wv-nx');
- const label='Wardrobe · '+(WV516.counts.clothing_daily+WV516.counts.clothing+WV516.counts.premium_clothing)+' ready · See all vaults';
- if(b&&b.textContent!==label)b.textContent=label;
  if(w)document.dispatchEvent(new CustomEvent('vaults516:counts',{detail:d}))
 }
 function fpOpen(){openWardrobe516('premium')}
@@ -8590,9 +8701,10 @@ async function refreshMe() {
 /* ---------- top bar ---------- */
 function renderNav() {
   $("navsignin").classList.toggle("hidden", !!ME);
+  if($("fpw")){$("fpw").lastChild.textContent=ME?"Recovery email":"Reset password";$("fpw").href=ME?"?me=1":"?forgot=1"}
   $("navavatar").classList.toggle("hidden", !ME);
   $("navmore").classList.toggle("hidden", !!ME);
-  $("navinbox").classList.toggle("hidden", !ME);
+
   if (ME) { $("navpic").outerHTML = picHTML(ME, "sm").replace('class="avpic', 'id="navpic" class="avpic'); $("navavatar").setAttribute("aria-label", "Account menu, " + ME.username); }
   if (!sb) $("navsignin").title = "Accounts are not available right now";
 }
@@ -8618,8 +8730,8 @@ function acctIsMine(p) { return !!(ME && p && ((p.uid && p.uid === ME.id) || (ME
 
 function openTerms(push) { show("terms"); if (push) go({ terms: 1 }); }
 (function legalFoot() {                                    // the footer: big enough to read and to press
-  const f = document.createElement("footer"); f.className = "sh2-foot"; const L = [["fhow", "how", "How it works", "?how=1", "BookOpen"], ["fsupport", "support", "Help & support", "?support=1", "CircleHelp"], ["fpw", "reset", "Password reset email", "?forgot=1", "Mail"], ["termsbtn", "terms", "Terms of Use", "?terms=1", "Signature"]];
-  f.innerHTML = '<nav aria-label="Help and legal">' + L.map(x => '<a id="' + x[0] + '" data-go="' + x[1] + '" href="' + x[3] + '" data-ic="' + x[4] + '">' + x[2].replace("&", "&amp;") + "</a>").join("") + '</nav><div class="sh2-fine"><span>&copy; 2026 Tydration Vault&trade;. All rights reserved.</span> <span>Virtual items have no cash value.</span></div>';
+  const f = document.createElement("footer"); f.className = "sh2-foot"; const L = [["fhow", "how", "How it works", "?how=1", "BookOpen"], ["fsupport", "support", "Help & support", "?support=1", "CircleHelp"], ["fpw", "reset", "Reset password", "?forgot=1", "Mail"], ["termsbtn", "terms", "Terms of Use", "?terms=1", "Signature"]];
+  f.innerHTML = '<nav aria-label="Help and legal">' + L.map(x => '<a id="' + x[0] + '" data-go="' + x[1] + '" href="' + x[3] + '" data-ic="' + x[4] + '">' + x[2].replace("&", "&amp;") + "</a>").join("") + '</nav><div class="sh2-fine"><span>&copy; 2026 TYdration Vault&trade;. All rights reserved.</span> <span>Virtual items have no cash value.</span></div>';
   const live = $("foot"); live.after(f); f.querySelector(".sh2-fine").prepend(live);
 })();
 
@@ -8687,7 +8799,22 @@ function setMode(m) {
 $("tabin").onclick = () => setMode("in");
 $("tabup").onclick = () => setMode("up");
 $("pwshow").onclick = () => { const t = $("ap").type === "password"; $("ap").type = $("ap2").type = t ? "text" : "password"; $("pwshow").textContent = t ? "Hide" : "Show"; };
+let afterLogin5162=null;
+function resumeLogin5162(){
+  const r=afterLogin5162; afterLogin5162=null;
+  if(!r||!ME)return false;
+  if(r.to==="play"){goHome(true);sh2Home();BWK.enter()}
+  else if(r.to==="vault")openMyVault(true);
+  else if(r.to==="open"){goHome(true);openWardrobe516(r.v)}
+  else if(r.to==="store"){
+    if(r.tickets){STORE_MODE="tickets";openStore(false);go({store:"tickets"})}
+    else window.storeVaultChoice5162(r.v)
+  }
+  else return false;
+  return true
+}
 function openLogin(push, mode) {
+  if(!ME)afterLogin5162=!$("store").classList.contains("hidden")?{to:"store",v:AS2.buy.v||"paid",tickets:STORE_MODE==="tickets"}:null;
   if (!sb) { toast("Accounts aren't available right now", true); return; }
   if (ME) { openMine(push); return; }
   setMode(mode || "in"); show("login"); if (push) go({ login: 1 });
@@ -8712,7 +8839,7 @@ $("authform").addEventListener("submit", async e => {
       let rsv = null; try { rsv = await sb.rpc("name_reserved", { p_name: u }); } catch (e) {} if (rsv && !rsv.error && rsv.data === true) throw new Error(NAME_TAKEN);
       const { data, error } = await sb.auth.signUp({ email, password: p, options: { data: { username: u } } });
       if (error) throw /Database error/i.test(error.message || "") ? new Error("This account couldn't be made with that name. Try another name.") : error;
-      if (!data.session) throw new Error("Account made, but sign-in is waiting for an email check. (Owner: turn off 'Confirm email' in Supabase.)");
+      if (!data.session) throw new Error("Your account needs confirmation before sign-in. Contact support if you can’t sign in.");
       await refreshMe(); renderNav(); startPresence(); startInbox();
       const em = $("aem").value.trim();
       if (em) await saveRecoveryEmail(em, true);
@@ -8726,7 +8853,7 @@ $("authform").addEventListener("submit", async e => {
       if (error) throw error;
       await refreshMe(); renderNav(); startPresence(); startInbox();
       toast("Welcome back " + ME.username + "!");
-      openMine(true);
+      if(!$("login").classList.contains("hidden")&&!resumeLogin5162())openMine(true);
     }
     $("ap").value = $("ap2").value = "";
   } catch (er) { $("aerr").textContent = nice(er); }
@@ -8876,7 +9003,7 @@ async function renderEarned() {                         // on your own vault pag
 }
 $("meedit").onclick = () => openAvatar(true);
 function openMyVault(push) {
-  if (!ME) { openLogin(push); return; }
+  if (!ME) { openLogin(push);afterLogin5162={to:"vault"}; return; }
   if (!ME.tiktok_key) { heldLoad().then(() => { const p = { key: null, uid: ME.id, name: ME.username, items: HELD.slice(), held: true, empty: !HELD.length }; openVault(p, push); }); return; }
   const p = DATA.players[ME.tiktok_key] || { uid: ME.id, name: ME.tiktok_name || ME.username, items: [], empty: true };                  // yours, also before the first prize
   openVault(p, push);
@@ -9171,7 +9298,7 @@ function renderOwner(p) {
         + actBtn("votu", "purple", "&#128142;", "Item Trade Up", "Turn 5 prizes into 1 better one")
         + '<div class="vo-minis"><button type="button" class="vo-mini" id="voinbox"><span>&#9993;&#65039;</span>Inbox</button><button type="button" class="vo-mini" id="vovshop"><span>&#128176;</span>Vault Shop</button></div></div></div>';
   bindTurns(box); renderEarned();
-  $("vovshop").onclick=()=>openStore(true); $("voinbox").onclick=()=>openInbox(true);
+  $("vovshop").onclick=()=>openStore(true); $("voinbox").onclick=()=>boardMailLink5162();
   $("voedit").onclick = () => openAvatar(true); $("votu").onclick = () => openTradeUp(); if ($("voopenv")) $("voopenv").onclick = () => openPaidPrompt(); if ($("voget")) $("voget").onclick = () => openStore(true);
 }
 
@@ -9237,7 +9364,7 @@ function offerPopup(t) {
   const close = () => { w.classList.remove("open"); setTimeout(() => w.remove(), 250); };
   w._close = close;
   box.querySelector(".mclose").onclick = close; foot.querySelector(".olater").onclick = close;
-  foot.querySelector(".ochat").onclick = () => { close(); openThread(t.from_user, true); };
+  foot.querySelector(".ochat").onclick = () => { close(); boardMailLink5162(t.from_user); };
   w.onclick = e => { if (e.target === w) close(); };
   requestAnimationFrame(() => w.classList.add("open"));
 }
@@ -9252,7 +9379,7 @@ function tradeBanner(kind, title, sub, other) {
     '<button type="button" class="tbx" aria-label="Close">&times;</button>';
   const close = () => w.classList.remove("open");
   w.querySelector(".tbx").onclick = close;
-  const v = w.querySelector(".tbview"); if (v) v.onclick = () => { close(); openThread(other, true); };
+  const v = w.querySelector(".tbview"); if (v) v.onclick = () => { close(); boardMailLink5162(other); };
   requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add("open")));
   clearTimeout(w._t); w._t = setTimeout(close, 5000);
   try { localStorage.setItem("tyd_tseen_" + ME.id, new Date().toISOString()); } catch (e) {}
@@ -9291,11 +9418,49 @@ async function countUnread() {
     sb.from("trades").select("id,expires_at").eq("to_user", ME.id).eq("status", "pending").limit(100)]);
   setBadge(((m.data || []).length) + ((t.data || []).filter(x => !tradeExpired(x)).length));
 }
-function setBadge(n) { UNREAD = n; for (const id of ["inboxbadge", "inboxbadge2"]) { const b = $(id); if (b) { b.textContent = n > 99 ? "99+" : n; b.classList.toggle("hidden", !n); } } }
+function setBadge(n) { UNREAD = n; for (const id of ["mailUnread5162"]) { const b = $(id); if (b) { b.textContent = n > 99 ? "99+" : n; b.classList.toggle("hidden", !n); } } }
 /* 29.2: the list and the conversation stand side by side on a computer and take turns on a phone. Both live in #mailw (p2_people.js shows it when one of them is open). */
+let inGameMail5162=null;
+function boardMail5162(uid){
+  const A=BWK.api, owner=ME?.id, v=BWK._.S;
+  if(!owner||!sb||!v?.inside||!v.world||v.id!==owner)return;
+  if(inGameMail5162)return uid?openThread(uid,false):openInbox(false);
+  const pane=$("mailw"), anchor=document.createComment("private inbox");
+  pane.before(anchor);
+  const win=A.win({title:"Private inbox",cls:"private5162",node:pane,onClose(){
+    if(inGameMail5162!==win)return;
+    inGameMail5162=null; ++IB_SEQ; CUR_CHAT=null; MAIL.from=null;
+    anchor.replaceWith(pane);closeMenus();$("thread").classList.add("hidden");$("inbox").classList.add("hidden");
+    pane.hidden=true;pane.classList.remove("reading","kb");
+    $("msgs").replaceChildren();delete $("msgs").dataset.k;
+    $("convs").replaceChildren();$("cmsg").value="";
+  }});
+  if(!win){anchor.replaceWith(pane);return}
+  inGameMail5162=win;
+  $("tback").setAttribute("data-return148","");
+  openInbox(false);
+  if(uid)openThread(uid,false);
+}
+function boardMailLink5162(uid){
+  if(!ME)return needSignIn("Sign in to read your Boardwalk inbox");
+  if(!sb)return toast("Your inbox is unavailable. Please try again.",true);
+  if(BWK.on)return boardMail5162(uid);
+  BWK.enter();
+  const v=BWK._.S;
+  if(!v)return;
+  let attempts=0;
+  function showWhenReady(){
+    if(BWK._.S!==v||!ME||ME.id!==v.id||v.ac.signal.aborted||attempts++>300)return;
+    if(BWK.api.free()&&!v.el.querySelector(".bw-pan,.bw512-tour,.rd149:not([hidden])"))return boardMail5162(uid);
+    setTimeout(showWhenReady,200)
+  }
+  setTimeout(showWhenReady,400)
+}
 function openInbox(push) {
   if (!ME) { needSignIn("Sign in to see your inbox"); return; }
-  const from = CUR_CHAT; CUR_CHAT = null; show("inbox"); if (push) go({ inbox: 1 });
+  const from = CUR_CHAT; CUR_CHAT = null;
+  if(inGameMail5162){$("thread").classList.add("hidden");$("inbox").classList.remove("hidden");$("mailw").hidden=false;$("mailw").classList.remove("reading")}
+  else {show("inbox"); if (push) go({ inbox: 1 });}
   renderInbox().then(() => mailReturn(from));
 }
 const TR_WORD = { pending: ["Trade offer", "ArrowLeftRight"], accepted: ["Trade accepted", "Check"], done: ["Trade completed", "Check"], declined: ["Trade declined", "X"], cancelled: ["Trade offer cancelled", "X"], failed: ["Trade didn't go through", "X"], expired: ["Trade offer expired", "Clock"] };
@@ -9484,10 +9649,14 @@ function chalCard(c) {
 const DRAFT = {};                                              // what you started typing, per player
 async function openThread(uid, push) {
   if (!ME) { needSignIn(); return; }
-  const me0 = ME.id; await loadProfiles([uid]); if (!ME || ME.id !== me0) return;
+  const pendingMail=inGameMail5162, me0 = ME.id; await loadProfiles([uid]);
+  if (!ME || ME.id !== me0 || pendingMail!==inGameMail5162) return;
   const p = PROF[uid]; if (!p) { toast("Couldn't find that person", true); return; }
   if (CUR_CHAT !== uid) { $("msgs").innerHTML = '<p class="pe2-empty">Loading\u2026</p>'; delete $("msgs").dataset.k; }
-  mailFrom(push, uid); CUR_CHAT = uid; show("thread"); if (push) go({ chat: p.username });
+  if(inGameMail5162){
+    CUR_CHAT=uid;$("inbox").classList.add("hidden");$("thread").classList.remove("hidden");
+    $("mailw").hidden=false;$("mailw").classList.add("reading");
+  }else{mailFrom(push, uid); CUR_CHAT = uid; show("thread"); if (push) go({ chat: p.username });}
   $("tpic").outerHTML = picHTML(p, "md").replace('class="avpic', 'id="tpic" class="avpic');
   nameTo($("tname"), p.username, p.id); $("cmsg").value = DRAFT[uid] || ""; $("cmsg").setAttribute("aria-label", "Message " + p.username); $("cmerr").textContent = "";
   renderThreadStatus();
@@ -9765,7 +9934,7 @@ async function afterPaid(kind) {                            // back from Stripe:
   await loadClaimState();
   if(ME?.id!==uid)return;
   refreshDailyCards();
-  if(!confirmed)return toast("Waiting for purchase confirmation. Check My Vault before buying again.");
+  if(!confirmed)return toast("Waiting for confirmation. Check My Vault → Open vaults before buying again.");
   try{sessionStorage.removeItem(key)}catch{}
   const bonus=+confirmed.bonus||0;
   qty=+confirmed.qty||0;
@@ -9775,11 +9944,11 @@ async function afterPaid(kind) {                            // back from Stripe:
       html: '<span class="tk5142-check" aria-hidden="true">✓</span> Thanks for your purchase.' +
         (bonus ? '<div class="vbonus">\ud83c\udf40 <b>Lucky!</b> You pulled <b>' + bonus + " FREE</b> bonus " + vWord(kind, bonus) + "!</div>" : "") +
         "<br>You have <b>" + have() + "</b> " + vWord(kind, have()) + " ready to open." +
-        "<br><small>Open them any time in <b>My Vault</b>.</small>",
+        "<br><small>Find them in <b>My Vault → Open vaults</b>.</small>",
       yes: "\ud83c\udf81 Open my vaults", no: "Save for later" });
     if (ok) openSiteVault(premium ? "premium" : "paid");
-    else toast("Saved! Open them any time in My Vault.");
-  } else toast("✓ Purchase confirmed. Check My Vault for your openings.");
+    else toast("Saved in My Vault → Open vaults.");
+  } else toast("✓ Purchase confirmed. Go to My Vault → Open vaults.");
 }
 // bought vaults: "Open now" shows the closed vault with Open / Close, and after each prize: Open another (N left) / Close
 function vaultActs(btns) {
@@ -9987,7 +10156,7 @@ function addPending(key, name, item, tier) {                     // shows right 
 
 /* ---------- store: buy vault openings ---------- */
 let RETURN_TO = "";                                       // the page you were on before the store, to come back to after paying
-function openStore(push) { if (push) STORE_MODE = "vault"; if (!/[?&]store=/.test(location.search) && !/[?&]paid=/.test(location.search)) RETURN_TO = location.search; show("store"); if (push) go({ store: 1 }); renderStore(); }
+function openStore(push) { if (push) STORE_MODE = "vault"; if (!/[?&]store=/.test(location.search) && !/[?&]paid=/.test(location.search)) RETURN_TO = location.search; show("store"); if (push) go({ store: AS2.buy.v || 1 }); renderStore(); }
 function money(n) { return "$" + n.toFixed(2); }
 async function buy(qty, pack, kind) {
   if (!ME) { needSignIn("Sign in to buy vaults"); return; }
@@ -10040,12 +10209,12 @@ route = function () {
   if (q.get("myvault")) return openMyVault(false);
   if (q.get("avatar")) return openAvatar(false);
   if (q.get("link")) return openLink(false);
-  if (q.get("inbox")) return openInbox(false);
-  if (q.get("store")) { STORE_MODE = q.get("store") === "tickets" ? "tickets" : q.get("store") === "train" ? "skips" : q.get("store") === "boost" ? "boost" : "vault"; return openStore(false); }
+  if (q.get("inbox")) { goHome(false); return boardMailLink5162(); }
+  if (q.get("store")) { const v=q.get("store"); if (!["tickets","train","boost"].includes(v)) AS2.buy = {q:1,pack:true,v:["clothing","premium_clothing","premium"].includes(v)?v:""}; STORE_MODE = q.get("store") === "tickets" ? "tickets" : q.get("store") === "train" ? "skips" : q.get("store") === "boost" ? "boost" : "vault"; return openStore(false); }
   if (q.get("chat")) {
     if (!ME) return openLogin(false);
     return sb.from("profiles").select("id,username,avatar,tiktok_key,tiktok_name,verified").ilike("username", q.get("chat")).maybeSingle()
-      .then(({ data }) => { if (data) { PROF[data.id] = data; openThread(data.id, false); } else openInbox(false); });
+      .then(({ data }) => { if (data) { PROF[data.id] = data; goHome(false); boardMailLink5162(data.id); } else {goHome(false);boardMailLink5162()} });
   }
   ACCT_IDS.forEach(k => $(k).classList.add("hidden"));
   _route();
@@ -14023,7 +14192,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612262245";
+const HERO_PIC_V = "202612262330";
 function heroPicUrl(x, dir) { if(Object.hasOwn(HERO_ALIAS516,x))x=HERO_ALIAS516[x];
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -14441,8 +14610,8 @@ function siteGo(g) {
   if (g === "home") return goHome(true);
   if (g === "openvault") return openWardrobe516();
   if (g === "myvault") return openMyVault(true);
-  if (g === "store") return sb ? openStore(true) : toast("Buying vaults isn't available right now", true);
-  if (g === "inbox") return ME ? openInbox(true) : needSignIn("Sign in to see your inbox");
+  if (g === "store") return openStore(true);
+  if (g === "inbox") return ME ? boardMailLink5162() : needSignIn("Sign in to see your inbox");
   if (g === "me") return ME ? openMine(true) : needSignIn("Sign in to see your account");
   if (g === "avatar") return ME ? openAvatar(true) : needSignIn("Sign in to edit your avatar");
   if (g === "link") return ME ? openLink(true) : needSignIn("Sign in to see your vault");
@@ -14516,14 +14685,6 @@ function openWelcome(kind) {
   w.querySelector("#wback").onclick = closeHeroModal;
   if (w.querySelector("#wsign")) w.querySelector("#wsign").onclick = () => { closeHeroModal(); openLogin(true, "in"); };
 }
-setTimeout(() => {                                             // only for someone who has never been here, isn't signed in, and landed on the home page
-  let seen = false; try { seen = !!localStorage.getItem("tyd_welcomed"); } catch (e) { seen = true; }
-  if (seen || ME || $("home").classList.contains("hidden") || document.querySelector(".modal.open, .askwrap.open, .hdwrap")) return;
-  if ($("landing") && document.body.classList.contains("signedout")) return;     // the landing page already says what to do: no extra popup over it
-  openWelcome();
-}, 2500);
-
-
 /* ================= REAL-TIME FIGHTS: move, jump, attack, defend, ultimate =================
    Your hero moves the moment you press. A few times a second the website tells the server where you are standing and
    which button you pressed; the server decides everything that counts (reach, damage, stamina, the ultimate clock,
@@ -18284,7 +18445,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612262245";
+const TYD_BUILD = "202612262330";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -19238,7 +19399,7 @@ function gtCleanVault() { const R = $("result"); if (R) R.classList.remove("g28d
 let gtTour = async () => {};                                  // drawn in update290.js
 function gtGlowSignup() { setTimeout(() => { const s = $("asubmit"); if (s) s.classList.add("g28glow"); const p = $("aperks"); if (p) p.innerHTML = "&#127873; Start your collection with <b>5 free vaults</b>."; }, 80); }
 // the sign-up form always says what a new player gets (U26 box, new numbers)
-(function () { const _ol = openLogin; openLogin = function (push, mode) { const r = _ol.apply(this, arguments); setTimeout(() => { const p = $("aperks"); if (p) p.innerHTML = "&#127873; Join the Boardwalk and get <b>5 free vaults</b>."; }, 40); return r; }; })();
+(function () { const _ol = openLogin; openLogin = function (push, mode) { const r = _ol.apply(this, arguments); setTimeout(() => { const p = $("aperks"); if (p) p.innerHTML = "Play the Boardwalk for free. New accounts get <b>5 vaults</b>."; }, 40); return r; }; })();
 
 /* ---- 13-14. the new account: 1 Common hero + 5 vaults, straight to My Vault ---- */
 async function gtNewAccount() {
@@ -19258,7 +19419,7 @@ async function gtNewAccount() {
   if (ME?.id !== uid) return;
   try { if (typeof loadClaimState === "function") await loadClaimState(); } catch (e) {}
   if (ME?.id !== uid) return;
-  goHome(true);sh2Home();
+  if(!$("login").classList.contains("hidden")&&!resumeLogin5162()){goHome(true);sh2Home()}
   if (d && d.ok && d.new) gtWelcomeBox(d);
   else if (d && d.ok === false && d.eligible === false) {}                                    // an older account: nothing new to give
   else if (!d) setTimeout(() => { if (ME?.id === uid) gtRecover(); }, 4000);                                                   // the connection dropped: try again shortly (the server never gives it twice)
@@ -20698,8 +20859,8 @@ function tydIconize(root) {
 
 // the website tour also shows the new Leaderboard button (an extra tip, after the main steps)
 (function () { if (typeof TOUR === "undefined" || TOUR.some(s => s.lb286)) return;
-  const i = TOUR.findIndex(s => s.adv); const step = { lb286: true, t: "&#127942; Leaderboard", adv: 1, parts: [{ prep: () => { tCloseAll(); window.scrollTo(0, 0); }, target: ["#navlb", "#navlbp"], tap: true,
-    text: "<b>Leaderboard</b> shows the Top Vaults, the richest Tydraters. Tap a name there to open their vault." }] };
+  const i = TOUR.findIndex(s => s.adv); const step = { lb286: true, t: "&#127942; Leaderboard", adv: 1, parts: [{ prep: () => { tCloseAll(); window.scrollTo(0, 0); }, target: "#navfind", tap: true,
+    text: "Open <b>Find a vault → Vault rankings</b> to browse public collections." }] };
   if (i >= 0) TOUR.splice(i, 0, step); else TOUR.push(step); })();
 
 /* ================= 28.6: sound after switching apps, locking the phone or changing tabs =================
@@ -22951,7 +23112,7 @@ openSiteVault = (function (_old) { return async function (kind) {
       }
       const extra = boost ? [[boost.kind === "xp" ? "Activate" : "Use now", "btn-ghost p9use", () => { closeVaultModal(); p9Use(boost.kind, boost.tier); }]] : wearIt ? [["Put it on", "btn-ghost p9use", e => p9Wear(data.item, e.currentTarget)]] : []; if (extra.length) return vaultActs(vLeft(kind) > 0 ? [["Open another (" + vLeft(kind) + " left)", "btn-gold", () => openSiteVault("premium")], extra[0], [boost ? "Keep for later" : "Close", "btn-ghost", closeVaultModal]] : [[extra[0][0], "btn-gold p9use", extra[0][2]], [boost ? "Keep for later" : "Close", "btn-ghost", closeVaultModal]]);
       if (kind === "paid" || premium) vaultActs(vLeft(kind) > 0 ? [["Open another (" + vLeft(kind) + " left)", "btn-gold", () => openSiteVault(premium ? "premium" : "paid")], ["Close", "btn-ghost", closeVaultModal]]
-      : [["Get more vaults", "btn-gold", () => { closeVaultModal(); if (premium) AS2.buy.v = "premium"; openStore(true); }], ["Close", "btn-ghost", closeVaultModal]]); else freeNextActs(); };
+      : [["Get more vaults", "btn-gold", () => { closeVaultModal(); window.storeVaultChoice5162(premium?"premium":"paid"); }], ["Close", "btn-ghost", closeVaultModal]]); else freeNextActs(); };
     const note = boost ? p9What(boost.kind, boost.tier) + " It\u2019s in your Boosts." : data.held || !ME.tiktok_key ? "It\u2019s saved on your account. Link TikTok to add it to your vault."
       : have > 0 ? "It\u2019s in your vault. You have " + (have + 1) + " of these now." : "It\u2019s in your vault.";
     const fill = () => { next(); }, acts = () => { VOPEN.busy = false; delete VACTS.dataset.hide; VACTS.inert = false; VACTS.style.visibility = ""; fill(); if(premium&&!V9A.on&&typeof pt5142Reveal==='function')pt5142Reveal(data,my); v9AutoArm(my); if (boost) p9Pull(boost); };
@@ -23886,15 +24047,13 @@ rpPaint = function () {
     const fs = '<button type="button" class="nxb nxfs" aria-haspopup="dialog">' + IC.slide + "<span>Filter &amp; sort</span></button>";
     d.innerHTML = '<div class="nxtop"><button type="button" class="nxl" id="nxback">' + IC.back + 'Back</button><span class="nxsp"></span><button type="button" class="nxl gd" id="nxodds">' + IC.gift + 'Prizes &amp; odds</button><i class="nxv"></i><button type="button" class="nxl gd" id="nxhow">' + IC.help + "How it works</button></div>" +
       '<div class="nxhead"><div class="nxname"><h1 id="nxname"></h1><span class="nxrank" id="nxrank" hidden>' + IC.cup + '<b></b></span><span id="nxasc"></span></div><button type="button" class="nxl nxhelp" id="nxhelp" aria-haspopup="dialog">' + IC.help + 'Help</button><div class="nxbal"><div><span class="nxem" aria-hidden="true">&#128142;</span><p><small>Inventory value</small><b id="nxval"></b></p></div><i class="nxv"></i><div><span class="nxem" aria-hidden="true">&#128167;</span><p><small>Available Tydraters</small><b class="bl" id="nxtyd"></b></p></div></div></div>' +
-      '<div class="vduo" id="nxduo"><section class="vcard" aria-label="Your vaults"><img class="vc-art" src="vault-wave.webp" alt="" decoding="async"><b class="vc-n" id="nxready" role="status"></b><p class="vc-f" id="nxfree"><span class="vc-t"><u></u> <strong></strong></span></p><div class="vc-b"><button type="button" class="vc-go" id="nxopen"><span></span>' + IC.go + '</button><button type="button" class="vc-fr" id="nxfo" hidden>Open free</button></div></section>' +
-      '<section class="vcard prem" id="nxprem" aria-label="Your Premium Vaults" hidden><img class="vc-art" src="vault-wave-premium.webp" alt="" decoding="async"><b class="vc-n" role="status"></b><p class="vc-f"><span class="vc-t"><u></u> <strong></strong></span></p><div class="vc-b"><button type="button" class="vc-go"><span></span>' + IC.go + '</button><button type="button" class="vc-fr" hidden>Open free</button></div></section></div>' +
-      '<button type="button" class="wv-enter" id="wv-nx" onclick="openWardrobe516()">Wardrobe · See all vaults</button>' +
+      '<div class="locker5162"><img src="vault-wave.webp" alt=""><div><b id="nxready">Item &amp; Clothing Vaults</b><small id="nxfree"></small></div><button type="button" id="nxopen" class="t2-btn gold">Open vaults '+IC.go+'</button></div>' +
       '<button type="button" class="p9bo" id="p9bo" aria-haspopup="dialog" hidden></button>' +
       '<div class="nxtabs"><div class="nxtl" role="tablist" aria-label="Your collection"><button type="button" role="tab" id="nxti">' + IC.box + '<b><i>Vault </i>Items</b><em></em></button></div><button type="button" class="nxcol" id="nxcol" aria-expanded="false" aria-controls="nxcolp">' + IC.book + "<b>Collection</b><span></span><s><i></i></s><em></em>" + IC.dn + '</button></div><div class="nxcolp collect" id="nxcolp" hidden></div>' +
       '<div class="nxtools" id="nxti2"><button type="button" class="nxb" id="nxall" role="checkbox" aria-checked="false"><i class="nxck" aria-hidden="true"></i><span></span></button>' + sel("nxrar", IC.lines, "Rarity") + sel("nxsort", IC.sort, "Sort by") + fs + '<span class="nxsp"></span><button type="button" class="nxb nxtu" id="nxtu">' + IC.up2 + "<span><i>Item </i>Trade Up</span></button></div>" +
       '<div class="nxtools" id="nxth2">' + sel("nxhrar", IC.lines, "Rarity") + sel("nxhsort", IC.sort, "Sort by") + fs + '<span class="nxsp"></span><div class="nxact"><button type="button" class="nxb" id="nxact" aria-haspopup="menu" aria-expanded="false"><span>Actions</span>' + IC.dn + '</button><div class="nxmenu" id="nxmenu" role="menu" hidden></div></div></div>';
-    const c = s => d.querySelector(s); c("#nxback").onclick = () => press("#pbback"); c("#nxodds").onclick = () => press("#allbtn"); c("#nxhow").onclick = () => press("#howbtn"); c("#nxhelp").onclick = () => sheet("Vault help", rows([["gift", "All prizes & odds", () => press("#allbtn")], ["help", "How vaults work", () => press("#howbtn")]]));
-    c("#nxprem .vc-go").onclick = e => pvView().go(e.currentTarget); c("#nxprem .vc-fr").onclick = e => fpOpen(e.currentTarget); c("#nxopen").onclick=()=>openWardrobe516(+CREDITS>0?"paid":undefined); c("#nxfo").onclick = async e => { const b = e.currentTarget; if (b.dataset.busy) return; b.dataset.busy = 1; try { await fvOpenOne(b); } finally { delete b.dataset.busy; go(); } };
+    const c = s => d.querySelector(s); c("#nxback").onclick = () => sh2Back("home"); c("#nxodds").onclick = () => openWardrobe516(); c("#nxhow").onclick = () => press("#howbtn"); c("#nxhelp").onclick = () => sheet("Vault help", rows([["gift", "All prizes & odds", () => openWardrobe516()], ["help", "How vaults work", () => press("#howbtn")]]));
+    c("#nxopen").onclick=()=>openWardrobe516();
     c("#nxti").onclick=()=>c("#nxti2").scrollIntoView({block:"nearest"});
 
     c("#nxcol").onclick = () => { COL = !COL; go(); }; c("#nxall").onclick = () => { press('#vact285 [data-a="all"]'); go(); }; c("#nxtu").onclick = () => siteGo("tradeup");
@@ -23943,9 +24102,11 @@ rpPaint = function () {
     const slot = c("#nxasc"), av = [...document.querySelectorAll("#ascvault")].pop(); if (av && av.parentNode !== slot) { slot.innerHTML = ""; slot.appendChild(av); }
     txt(c("#nxval"), fmt(statsOf(CUR).total)); txt(c("#nxtyd"), hNum(typeof HWAL !== "undefined" ? HWAL : 0));
     if (window.hall516?.inside&&typeof p9Vault==="function")p9Vault(c("#p9bo"));
-    if(WV516.uid===ME?.id)txt(c("#wv-nx"),"Wardrobe · "+Object.values(WV516.counts).reduce((a,v)=>a+v,0)+" ready · See all vaults");
-    const cr = Math.max(0, +CREDITS || 0); txt(c("#nxready"), cr ? fmt(cr) + " saved Item" + (cr === 1 ? "" : "s") : "Normal Item"); txt(c("#nxopen span"), cr ? "Open Item" : "All vaults"); const pv = pvView(); hid(c("#nxprem"), !pv.on); c("#nxduo").classList.toggle("two", pv.on); if (pv.on) { txt(c("#nxprem .vc-n"), pv.title); txt(c("#nxprem u"), pv.sub); txt(c("#nxprem strong"), pv.time); txt(c("#nxprem .vc-go span"), pv.main); hid(c("#nxprem .vc-fr"), !pv.free); }
-    const st = fvState(), fb = c("#nxfree"), b = c("#nxfo"); if (st) { txt(fb.querySelector("u"), st.full ? "Full. Open one to restart" : "Next in"); txt(fb.querySelector("strong"), st.full ? "" : st.left == null ? "--:--:--" : hms(st.left)); hid(b, !(st.ready > 0)); txt(b, "Open free" + (st.ready > 1 ? " (" + st.ready + ")" : "")); fb.classList.toggle("rdy", st.ready > 0); fb.classList.toggle("full", !!st.full); if (!b.dataset.busy) b.disabled = false; } else { txt(b, "Open free"); txt(fb.querySelector("u"), "One every 3 hours"); txt(fb.querySelector("strong"), ""); hid(b, true); }
+    const st=fvState(),ready=WV516.uid===ME?.id&&st;
+    const items=(st?.ready||0)+Math.max(0,+CREDITS||0)+Math.max(0,+PREM||0);
+    const clothes=ready?Object.values(WV516.counts).reduce((a,v)=>a+v,0):0;
+    txt(c("#nxready"),ready?fmt(items+clothes)+" opening"+(items+clothes===1?"":"s")+" ready":"Item & Clothing Vaults");
+    txt(c("#nxfree"),ready?fmt(items)+" Item  ·  "+fmt(clothes)+" Clothing":"View free and saved openings");
     const h=false,ni=statsOf(CUR).items.reduce((n,r)=>n+(r.c||1),0),itemtab=c("#nxti");
     itemtab.classList.add("on");itemtab.setAttribute("aria-selected","true");txt(itemtab.querySelector("em"),fmt(ni));
     const col = $("collect"), pc = col && col.querySelector(".cpct283"), cn = col && col.querySelector(".cn283"), cb = c("#nxcol"), cp = c("#nxcolp"); if (pc) { txt(cb.querySelector("em"), pc.textContent); cb.querySelector("s i").style.width = pc.textContent; txt(cb.querySelector("span"), (cn ? cn.textContent : "").replace(/ gifts found/, "")); }
@@ -24080,12 +24241,12 @@ function sh2Page() {
   if (id === "store") return STORE_MODE === "skips" ? "skips" : STORE_MODE === "boost" ? "boostshop" : "store";
   return { catalog: "gifts", howto: "how", mine: "me", setp: "settings", avatared: "avatar", promos: "promos", ownerp: "owner", boardp: "board", redeemp: "redeem", linkp: "myvault" }[id] || id;
 }
-const SH2_LIT = { home: "navhome", me:"navaccount516", login:"navaccount516", settings:"navaccount516", avatar:"navaccount516", myvault: "navvaults", sell: "navvaults", hmine: "navheroesdd", sellheroes: "navheroesdd", battle: "navheroes", hshop: "navshop", store: "navshop", skips: "navshop", boostshop: "navshop", gifts: "navshop", board: "navlb", player: "navlb", inbox: "navinbox", thread: "navinbox" };
+const SH2_LIT = { home: "navhome", me:"navavatar", login:"navsignin", settings:"navavatar", avatar:"navavatar", myvault: "navvaults", sell: "navvaults", hmine: "navheroesdd", sellheroes: "navheroesdd", battle: "navheroes", hshop: "navshop", store: "navshop", skips: "navshop", boostshop: "navshop", gifts: "navshop", board: "navlb", player: "navlb" };
 // pages with one way back that they don't draw themselves: [where to, what it says]
 const SH2_RET = { avatar: ["me", "My Account"], terms: ["how", "How it works"] };
 function sh2Sync() {
   const p = sh2Page(), lit = SH2_LIT[p];
-  document.querySelectorAll("#topnav [data-go]").forEach(a => { const on = a.id === lit || (a.id === "navlbp" && lit === "navlb"); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("#topnav [data-go]").forEach(a => { const on = a.id === lit; if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   document.documentElement.dataset.page = p;
   const r = SH2_RET[p], bar = $("pagebar"), b = $("pbback"); bar.hidden = !r; const t = r ? r[1] : "Back"; if (b.lastElementChild.textContent !== t) b.lastElementChild.textContent = t; b.dataset.to = r ? r[0] : "";
 }
@@ -24102,6 +24263,7 @@ function sh2Sync() {
   const win = (id, o) => { const node = $(id); sh2Shut(); const s = T2.sheet(Object.assign({ node, onClose: () => { $("sh2hold").appendChild(node); if (SH2.open === s) SH2.open = null; } }, o)); SH2.open = s; return s; };
   $("navavatar").onclick = e => { e.stopPropagation(); closeMenus(); const s = win("navmenu", { title: ME ? ME.username : "Account", cls: "sh2-prof", from: $("navavatar") }); if (ME) nameTo(s.el.querySelector(".t2-shtop h2"), ME.username, ME.id); };
   $("navmore").onclick = e => { e.stopPropagation(); closeMenus(); win("moremenu", { title: "TYdration Vault", cls: "sh2-prof", from: $("navmore") }); };
+  $("navlb").onclick = () => { sh2Shut(); siteGo("board") };
   $("navfind").onclick = e => { e.stopPropagation(); closeMenus(); $("nq").value = ""; win("nfind", { title: "Find a vault", cls: "sh2-findw", focus: "#nq", from: $("navfind") }); navFindRender(); };
   // buttons and links with data-go on the pages this file draws
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-go]"); if (!b || !b.closest("#sh2home, #howto, #support, .sh2-foot")) return; if (b.tagName === "A" && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button)) return; e.preventDefault(); siteGo(b.dataset.go); });
@@ -24141,6 +24303,7 @@ const SH2H = { i: 0, at: {}, hold: 0 };
   const arena = () => $("arena") && $("arena").classList.contains("open");
   function top() {
     if (arena() || document.querySelector(".askwrap.open, .xpwrap.open, #vaultmodal.open, #g28, .trroot")) return null;
+    const vault = $("wvDialog516"); if(vault?.open)return ()=>vault.close();
     const t = T2.open(); if (t) return () => t.close(); if ($("nxsheet")) return () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     if ($("modal").classList.contains("open")) return closeItem; if (typeof HD !== "undefined" && HD) return closeHeroModal; if (document.querySelector(".menu:not(.hidden)")) return closeMenus; return null;
   }
@@ -24185,26 +24348,14 @@ function sh2Home(){
  let w=$("sh2home");
  if(!w){
   w=document.createElement("main");w.id="sh2home";w.className="deck516";
-  const pic=(key,body)=>'<svg aria-hidden="true" class="coast-icon" viewBox="0 0 98 88" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs>'+
-  '<linearGradient id="s-g-'+key+'" x2=".5" y2="1"><stop stop-color="#fff8c1"/><stop offset=".45" stop-color="#ffce57"/><stop offset="1" stop-color="#e37b1e"/></linearGradient>'+
-  '<linearGradient id="s-b-'+key+'" x2=".36" y2="1"><stop stop-color="#81effd"/><stop offset=".43" stop-color="#2986bc"/><stop offset="1" stop-color="#143e84"/></linearGradient>'+
-  '<ellipse id="s-star-'+key+'" rx="1" ry="1"/></defs><ellipse cx="49" cy="78" rx="32" ry="5" fill="#010f27" opacity=".54"/>'+
-  body.replaceAll("GOLD","url(#s-g-"+key+")").replaceAll("SEA","url(#s-b-"+key+")")+
-  '<path d="M13 12l2 5 5 2-5 1-2 6-2-6-5-1 5-2zM80 1l1.8 6 5 2-5 1.5L80 16l-1.6-5.5L73 9l5.4-2z" fill="#fff6ba"/></svg>';
-  const vault=pic("safe",'<g transform="rotate(-6 49 43)" stroke="#072757" stroke-width="2.4"><rect x="20" y="14" width="63" height="63" rx="10" fill="#17467d"/><rect x="15" y="10" width="63" height="63" rx="10" fill="SEA"/><rect x="22" y="17" width="49" height="49" rx="6" fill="#163c71" stroke="#a7e2ff"/><circle cx="46" cy="42" r="17" fill="GOLD"/><circle cx="46" cy="42" r="12" fill="#142d59"/><path d="M46 32v10l8 5m-8-5-8 5" stroke="#fff4af" stroke-width="3.2"/><circle cx="46" cy="42" r="5" fill="GOLD"/><rect x="18" y="23" width="7" height="12" rx="2" fill="GOLD"/><rect x="18" y="49" width="7" height="12" rx="2" fill="GOLD"/></g>');
-  const bag=pic("bag",'<g transform="rotate(5 49 43)" stroke="#172154" stroke-width="2.3"><path d="M36 24V15q0-7 12-7t12 7v9" stroke="#edb34a" stroke-width="5"/><path d="M24 49h-8v18q0 5 8 5h49q8 0 8-5V49h-8" fill="#fa8862"/><path d="M21 64V39q0-22 27-22t27 22v25q0 12-11 12H32q-11 0-11-12Z" fill="#aa70f5"/><path d="M25 42c0-28 47-28 47 0v27H25Z" fill="#673ccc"/><rect x="26" y="46" width="45" height="25" rx="7" fill="#40499e"/><path d="M28 53h40m-7 1v5" stroke="#ffe5ad" stroke-width="3"/><path d="m48 24 4 7 8 2-6 6 1 8-7-4-8 4 1-8-6-6 8-2Z" fill="GOLD"/></g>');
-  const shop=pic("store",'<g transform="rotate(-10 49 43)" stroke="#452c4f" stroke-width="2.3"><path d="M19 20h61v13q-10 5 0 12v14H19V45q9-5 0-12Z" fill="#df7041" transform="rotate(25 50 40)"/><path d="M13 29h67v15q-10 5 0 11v15H13V55q9-5 0-11Z" fill="GOLD"/><path d="M20 35h53v5q-11 9 0 19v5H20v-5q10-9 0-19Z" stroke="#fff2bb"/><path d="M60 34v31" stroke="#8a4616" stroke-dasharray="3 4"/><path d="m40 37 4 8 9 1-7 7 2 9-8-4-8 4 2-9-7-7 9-1Z" fill="#fc8e32" stroke="#af5014"/></g>');
-  const item=(id,ic,title,detail)=>'<button type="button" class="deck-action" id="'+id+'">'+ic+'<span><b>'+title+'</b><small>'+detail+'</small></span>'+T2.ic('ChevronRight',20)+'</button>';
+  const item=(id,go,art,title,detail)=>'<a class="deck-action" id="'+id+'" href="?'+go+'=1" data-go="'+go+'"><img src="'+art+'" alt="" draggable="false"><span><b>'+title+'</b><small>'+detail+'</small></span>'+T2.ic('ChevronRight',20)+'</a>';
   w.innerHTML='<section id="bwban" aria-label="The Boardwalk"><img class="deck-photo" src="home/boardwalk.webp" fetchpriority="high" alt="A lantern-lit pier at sunset">'+
-   '<div class="deck-title"><h1><img src="home/boardwalk-title.webp" alt="The Boardwalk"></h1><p class="lead516">Meet friends, play the arcade and explore the coast together.</p><p class="bw-soon" hidden>The pier is closed right now. Please check back soon.</p></div></section>'+
-   '<nav class="deck-nav" aria-label="Your shortcuts">'+item("openVaults516",vault,"Vaults","Choose an opening")+item("inventory516",bag,"My Vault","See your collection")+item("store516",shop,"Store","Vaults and tickets")+'</nav>'+
+   '<div class="deck-title"><h1><img src="home/boardwalk-title.webp" alt="The Boardwalk"></h1><p class="lead516">Fish off the pier, play the arcade or meet friends on the beach.</p><p class="bw-soon" hidden>The pier is closed right now. Please check back soon.</p></div></section>'+
+   '<nav class="deck-nav" aria-label="Vault and shop">'+item("inventory516","myvault","vault-wave.webp","My Vault","Open vaults and view your collection")+item("store516","store","vault-wave-premium.webp","Store","Shop vaults and Boardwalk tickets")+'</nav>'+
    '<div class="deck-foot"><span id="hi516"></span><button type="button" data-go="how">How to play</button></div>';
   home.prepend(w);
-  $("openVaults516").onclick=()=>window.openWardrobe516();
-  $("inventory516").onclick=()=>openMyVault(true);
-  $("store516").onclick=()=>siteGo("store");
  }
- const ui=$("hi516"),user=ME?.username||"",label=user?"Welcome back, "+user:"New here? Create a free account to play.";
+ const ui=$("hi516"),user=ME?.username||"",label=user?"Welcome back, "+user:"Free to play with a TYdration account.";
  if(ui.textContent!==label)ui.textContent=label;
  if(user)try{if(localStorage.getItem("tyd_name")!==user)localStorage.setItem("tyd_name",user)}catch{}
  w.hidden=false
@@ -24231,15 +24382,17 @@ function sh2Gift(h, data) {                                                     
   const Q = [
     ["Getting started","How do I join the Boardwalk?","<p>Select <b>Play the Boardwalk</b> on Home. Sign in or create a free account, then meet Kai at the surfboards or explore on your own.</p>","home","Go home"],
     ["Getting started","How do I find my way?","<p>Use <b>Map</b> to choose a stop. The gold arrow points to the next turn. Tap <b>Guide</b> to hide or show it. Map also lets you pause or resume Kai’s introduction.</p>","home","Go home"],
-    ["Getting started","How do I change my look?","<p>Choose Edit avatar from your account menu. Clothing from your openings stays in your collection.</p>","avatar","Edit avatar"],
-    ["Vaults", "How do I get more vaults?", "<p>Choose Vaults and open a free Normal Item or Normal Clothing Vault. Each earns one opening every 3 hours, up to 28 each. Open one from a full stack to restart its timer. You can also buy single openings or Item packs.</p>", "openvault", "View vaults"],
-    ["Vaults", "What can I pull?", "<p>Item Vaults contain collectibles. Premium Item also includes boosts. Normal Clothing and Premium Clothing each have 150 different wearables. Check a vault to see its exact prize list and rarity chances. A Premium receipt makes that copy eligible for ticket resale.</p>", "openvault", "View prizes and odds"],
+    ["Getting started","How do I change my look?","<p>Choose <b>Edit avatar</b> in your account menu or open <b>Bag → My Vault</b> on the Boardwalk. Pick clothing and choose <b>Wear now</b>.</p>","avatar","Edit avatar"],
+    ["Vaults", "How do I get more vaults?", "<p>Choose <b>My Vault → Open vaults</b> and open a free Normal Item or Normal Clothing Vault. Each earns one opening every 3 hours, up to 28 each. Open one from a full stack to restart its timer. You can also buy single openings or Item packs.</p>", "openvault", "View vaults"],
+    ["Vaults", "What can I pull?", "<p>Item Vaults contain collectibles. Premium Item can also give an Arena boost. It never gives clothing. Normal Clothing and Premium Clothing each have 150 different wearables. Check a vault to see its exact prize list and rarity chances. Premium Clothing gives one wearable of Epic rarity or better. Only eligible Premium copies can be sold for tickets.</p>", "openvault", "View prizes and odds"],
     ["Vaults", "What\u2019s the difference between value and balance?", "<p><b>Inventory value</b> is what your prizes would sell for. <b>Available Tydraters</b> are the ones you can already spend. Prizes and Tydraters are just for fun and have no cash value.</p>", "myvault", "My Vault"],
     ["Vaults", "How do I redeem a code?", "<p>Open the menu under your picture and choose <b>Redeem code</b>. Type the code exactly as it was shared. You see right away what you got.</p>", "redeem", "Redeem code"],
-    ["Trading","How do I sell items?","<p>Choose your items in My Vault, check their quantities and confirm the payout. Only copies marked Premium can be sold for tickets.</p>","myvault","My Vault"],
-    ["Trading", "Can I trade with another player?", "<p>Open their vault and tap <b>Trade</b>. Pick what you give and what you want. They get it in their Inbox to accept or decline. You can send messages there too.</p>", "inbox", "Inbox"],
+    ["Trading","How do I sell items?","<p>On the Boardwalk, open <b>Bag → My Vault</b>. Choose a copy and review the payout before you sell. Only eligible Premium copies can earn tickets. Selling removes the copy.</p>","myvault","My Vault"],
+    ["Trading", "Can I trade with another player?", "<p>Open their vault and tap <b>Trade</b>. Pick what you give and what you want. On the Boardwalk, go to <b>Chat → Inbox</b> to read private messages and respond to offers.</p>", "home", "Boardwalk home"],
     ["Trading","How does Trade Up work?","<p>Exchange five eligible items of one rarity for a random item of the next rarity. You lose the five originals. Items promised in a trade or waiting to be sold are unavailable.</p>","tradeup","Item Trade Up"],
-    ["Community", "How do I visit a ranked vault?", "<p>Vaults are ranked by total value. Open the <b>Leaderboard</b> and choose a player. You can also search for any player with <b>Find a vault</b> at the top.</p>", "board", "Leaderboard"],
+    ["Boardwalk","What can I spend?","<p><b>Tickets</b> buy homes, dog adoptions, rentals and prizes. Earn them in pier games or buy a ticket pack. Finish the trainer’s lesson before adopting a dog.</p><p><b>Pearls</b> come from selling fish and pay for bait and fishing gear. <b>Tydraters</b> come from selling collectibles and can be spent at the Arena hero shop. Open your Bag to see all three balances.</p>","home","Boardwalk home"],
+    ["Boardwalk","Where are my private messages?","<p>Open <b>Chat → Inbox</b> or <b>Settings → Quick → Inbox</b> in the game. Lobby chat is public. Only the selected player receives a private message.</p>","home","Boardwalk home"],
+    ["Community", "How do I visit a ranked vault?", "<p>Vaults are ranked by total value. Open <b>Find a vault → Vault rankings</b> and choose a player. You can also search for any player with <b>Find a vault</b> at the top.</p>", "board", "Vault rankings"],
     ["Community", "I can\u2019t sign in", "<p>Ask for a new password with the email on your account.</p>", "reset", "Password reset email"],
     ["Community", "How can I get help?", "<p>Send us a message and tell us what happened. Leave out passwords and payment details.</p>", "support", "Help & support"]
   ];
@@ -24661,7 +24814,7 @@ function openTrade(other, pre) {                                              //
   async function send() {
     if (busy || step !== "review") return; busy = true; note = ""; paintSend(); let error = null; try { ({ error } = await sb.from("trades").insert({ to_user: other.id, offer: Object.entries(A[0].pick).filter(e => e[1] > 0), want: Object.entries(A[1].pick).filter(e => e[1] > 0), expires_at: new Date(Date.now() + mins * 60000).toISOString() })); } catch (e) { error = e; } busy = false;
     if (error) { if (/trade_new_account/.test((error.message || "") + (error.details || "") + (error.hint || ""))) { sh.close(true); if (typeof tradeLockPopup === "function" && tradeLockPopup(error)) return; } note = nice(error); return paintSend(); }
-    sh.close(true); toast("Trade offer sent!"); openThread(other.id, true); }
+    sh.close(true); if(inGameMail5162)openThread(other.id,false);else toast("Trade sent. Replies appear in Boardwalk chat → Private inbox."); }
   (async () => { try { const { data } = await sb.from("trades").select("updated_at").eq("from_user", ME.id).eq("to_user", other.id).eq("status", "declined").order("updated_at", { ascending: false }).limit(1); wait = data && data[0] ? new Date(data[0].updated_at).getTime() + 60000 : 0; if (open && wait > Date.now()) { tick = setInterval(paintSend, 1000); paintSend(); } } catch (e) {} })();      // a minute's wait after they declined your last offer
   pickView();
 }
@@ -24950,12 +25103,12 @@ const AS2 = { sig: false, saved: false, afford: false, q: "", buy: { q: 1, pack:
 function ticketStore5141(box) {
  const body=as2Frame(box,"tickets"), uid=ME?.id;
  body.tk51User=uid;
- const packs=[[2000,999,"Enough for one dog","Finish the free trainer lesson before adopting."],[10000,4999,"Enough for a Cottage","Or upgrade a Cottage to a Beach House."],[20000,9999,"Enough for a Beach House","The Beach House comes with a Cottage."]];
+ const packs=[[2000,999,"Enough for one dog","Finish the free trainer lesson before adopting."],[10000,4999,"Enough for a Cottage","Or upgrade a Cottage to a Beach House."],[20000,9999,"Enough for a Beach House","Includes the Cottage upgrade if you need it."]];
  const url=new URL(location.href), request=url.searchParams.get("receipt");
  const receipt=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(request||"")?request:null;
- body.innerHTML='<section class="t2-panel tk51-banner"><div><small>THE BOARDWALK</small><h2>Ticket shop</h2><p>Earn tickets by playing or buy a pack. Choose your home or dog in the game.</p></div><div class="tk51-balance"><span>Available tickets</span><strong id="tk51Balance">—</strong></div></section>'+
+ body.innerHTML='<section class="t2-panel tk51-banner"><div><small>BOARDWALK</small><h2>Ticket packs</h2><p>Buy tickets here or earn them in the game. Visit the Boardwalk to adopt a dog or upgrade your home.</p></div><div class="tk51-balance"><span>Available tickets</span><strong id="tk51Balance">—</strong></div></section>'+
  '<div class="tk51-status" role="status"></div><div class="tk51-packs"></div>'+
- '<section class="t2-panel tk51-guide"><h3>Earn on the pier</h3><p>Play carnival games or enter a sand contest for tickets. Fishing has its own currency, Pearls. To trade 100,000 Tydraters for 20 tickets, open the Boardwalk wallet in your Guide. Exchanges are one way.</p><button type="button" class="t2-btn">Go to the Boardwalk</button></section>'+as2Terms("tickets");
+ '<section class="t2-panel tk51-guide"><h3>Earn tickets by playing</h3><p>Play carnival games, enter a sand contest or spin the free Prize Wheel every three hours. Sell items for Tydraters in My Vault. Check the one-way exchange rate for tickets in Guide → Boardwalk wallet. Fishing uses Pearls for bait and gear.</p><button type="button" class="t2-btn">Go to the Boardwalk</button></section>'+as2Terms("tickets");
  const grid=body.querySelector(".tk51-packs"),status=body.querySelector(".tk51-status"),balance=body.querySelector("#tk51Balance");
  const active=()=>status.isConnected&&STORE_MODE==="tickets"&&uid===ME?.id&&!box.closest(".hidden");
  body.querySelector(".tk51-guide button").onclick=()=>{
@@ -24972,7 +25125,7 @@ function ticketStore5141(box) {
  for(const [qty,cents,name,hint] of packs){
   const tile=document.createElement("article"),total=money(cents/100);
   tile.className="t2-panel tk51-tile";
-  tile.innerHTML='<div class="tk51-tag"><b>'+fmt(qty)+'</b> tickets</div><h3>'+name+'</h3><p>'+hint+'</p><button type="button" class="t2-btn gold wide">Review · '+total+'</button>';
+  tile.innerHTML='<div class="tk51-tag"><b>'+fmt(qty)+'</b> tickets</div><h3>'+name+'</h3><p>'+hint+'</p><button type="button" class="t2-btn gold wide">Review · '+total+' USD</button>';
   const button=tile.querySelector("button");button.setAttribute("aria-label","Review "+qty+" tickets for "+total);
   button.onclick=()=>{
    if(!ME||uid!==ME.id)return needSignIn("Sign in to buy tickets");
@@ -25048,12 +25201,47 @@ function ticketStore5141(box) {
 })();
 
 const AS2_TABS = [["shop", "Hero Shop", "hshop"], ["buy", "Buy Vaults", "store"], ["tickets","Tickets","tickets"], ["skips", "Training Skips", "skips"], ["odds", "Prizes & odds", "gifts"]];
-function as2Frame(box, cur) {                                                                      // the title and the tabs once, then a body that only changes when it has to
-  const L = !window.hall516?.inside ? AS2_TABS.filter(t=>["buy","tickets","odds"].includes(t[0])) : typeof p9Sale === "function" && p9Sale() ? AS2_TABS.slice(0, 2).concat([["boost", "XP and Boost", "boostshop"]], AS2_TABS.slice(2)) : AS2_TABS, k = cur + L.length;      // 5.8.0: the fifth tab once the server sells XP boosts
-  let b = box.querySelector(":scope > .as2-body"); if (b && box.dataset.cur === k) return b; box.dataset.cur = k; box.innerHTML = '<div class="t2-head as2-head"><h1 class="t2-h1">Shop</h1></div>'; box.classList.add("as2");
-  const tabs = T2.tabs(L.map(([id, label, g]) => ({ id: "as2t-" + id + "-" + cur, label, on: id === cur, go: () => { if(id===cur)return; if(g==="tickets"){STORE_MODE="tickets";openStore(false);go({store:"tickets"});window.scrollTo(0,0)}else siteGo(g); } })), "Shop"); tabs.classList.toggle("p9five", L.length === 5);tabs.classList.toggle("tk51-six",L.length===6); box.appendChild(tabs); b = document.createElement("div"); b.className = "as2-body"; box.appendChild(b); return b;
+// Product navigation selects a view. No balance, opening or checkout is committed here.
+window.storeVaultChoice5162 = function(k) {
+  if (as2PayPending || !["", "paid", "daily", "premium", "clothing", "clothing_daily", "premium_clothing"].includes(k)) return;
+  AS2.buy = { q: 1, pack: true, v: clothing516(k) ? (isPrem(k) ? "premium_clothing" : "clothing") : (isPrem(k) ? "premium" : "") };
+  openStore(true);
+};
+function as2Frame(box, cur) {
+  const hall=!!window.hall516?.inside;
+  const L = !hall ? [["buy","Items","store"],["wear","Clothing","wear"],["tickets","Tickets","tickets"],["odds","Prizes & odds","gifts"]]
+    : typeof p9Sale === "function" && p9Sale() ? AS2_TABS.slice(0,2).concat([["boost","XP and Boost","boostshop"]],AS2_TABS.slice(2)) : AS2_TABS;
+  const selected=!hall && cur==="buy" && clothing516(AS2.buy.v) ? "wear" : cur;
+  const key = selected + L.length;
+  let b = box.querySelector(":scope > .as2-body");
+  if (b && box.dataset.cur === key) return b;
+  box.dataset.cur = key;
+  box.innerHTML = '<div class="t2-head as2-head"><h1 class="t2-h1">'+(hall?"Arena Store":"Boardwalk Store")+'</h1></div>';
+  box.classList.add("as2");
+  if (!hall) {
+    const open=document.createElement("button");
+    open.type="button"; open.className="store-open5162"; open.textContent="Open vaults";
+    open.title="Free and saved openings"; open.onclick=()=>openWardrobe516();
+    box.firstElementChild.append(open);
+  }
+  const tabs=T2.tabs(L.map(([id,label,g])=>({
+    id:"as2t-"+id+"-"+cur,label,on:id===selected,
+    go:()=>{
+      if (id===selected || as2PayPending) return;
+      if (g==="tickets"){STORE_MODE="tickets";openStore(false);go({store:"tickets"})}
+      else if (!hall && (id==="wear"||id==="buy")) window.storeVaultChoice5162(id==="wear"?"clothing":"paid");
+      else siteGo(g);
+      const destination=id==="odds"?$("catbody"):id==="shop"?$("hbody"):$("storebody");
+      destination?.querySelector(".t2-tabs [aria-current]")?.focus({preventScroll:true});
+    }
+  })), "Store");
+  tabs.classList.toggle("store-tabs5162", !hall);
+  tabs.classList.toggle("p9five",L.length===5);
+  tabs.classList.toggle("tk51-six",L.length===6);
+  box.appendChild(tabs);
+  b=document.createElement("div"); b.className="as2-body"; box.appendChild(b); return b;
 }
-const as2Drop = '<span class="as2-drop" aria-hidden="true">\uD83D\uDCA7</span>', as2Tyd = n => as2Drop + fmt(n), as2Row = (l, v, c) => '<div class="as2-row' + (c ? " " + c : "") + '"><span>' + l + "</span><b>" + v + "</b></div>";
+const as2Drop = '<span class="as2-drop" aria-hidden="true"><svg width="14" height="17" viewBox="0 0 14 17" fill="none" stroke="#68ceff" stroke-width="1.65"><path d="M7 1.5C5 5 1.5 7.2 1.5 10.5a5.5 5.5 0 0 0 11 0C12.5 7.2 9 5 7 1.5Z"/><path d="M4 10q0 3 3 3"/></svg></span>', as2Tyd = n => as2Drop + fmt(n), as2Row = (l, v, c) => '<div class="as2-row' + (c ? " " + c : "") + '"><span>' + l + "</span><b>" + v + "</b></div>";
 
 /* ---------- Hero Shop ---------- */
 (function () { const _oh = openHeroes; openHeroes = function (push, tab) { const r = _oh.apply(this, arguments); if (HTAB === "shop") { const b = $("hbody"); delete b.dataset.cur; b.innerHTML = ""; if (HLOADED && HEROES.length) renderShop(); else as2Frame(b, "shop").innerHTML = '<p class="as2-load">Loading heroes\u2026</p>'; } else { const b = $("hbody"); delete b.dataset.cur; b.classList.remove("as2"); } return r; }; })();
@@ -25137,7 +25325,7 @@ function heroReview(h, pr) {                                                    
 /* ---------- Buy Vaults and Training Skips (real money): the packs, prices, bonus chances, terms and the checkout are the ones that were there ---------- */
 /* The Premium Vault (Ty, 23 December): a second vault with its own odds and prices. It is offered once the server knows it: its odds are in the server's table, and the checkout can sell it */
 const STORE_N = STORE, PV = { odds: false, sale: null, asked: "" };
-const pvOn = () => PV.odds && (!ME || PV.sale === true), as2P = () => AS2.buy.v === "premium" && pvOn(), as2S = () => as2P() ? STORE_P : STORE, as2Nm = n => n + (as2P() ? " Premium Vault" : " vault") + (n === 1 ? "" : "s");
+const pvOn = () => PV.odds && (!ME || PV.sale === true), as2P = () => AS2.buy.v === "premium" && pvOn(), as2S = () => as2P() ? STORE_P : STORE, as2Nm = n => n + (as2P() ? " Premium Item" : " Normal Item") + (n === 1 ? " Vault" : " Vaults");
 function pvPaint() { const s = $("store"); if (s && !s.classList.contains("hidden") && STORE_MODE !== "skips" && !as2PayPending) renderStore(); }
 async function pvAsk() {
   if (!PV.odds || !ME || PV.sale === true || PV.asked === ME.id) return; const id = PV.asked = ME.id;
@@ -25149,7 +25337,7 @@ const as2Terms = what => '<p class="sfine as2-terms">' + (what === "skips"
   ? "Skips are added to your account when your payment goes through. They work for every hero you own and never expire. Skips are virtual, have no cash value and can't be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian's permission."
   : what === "wardrobe516" ? "Your purchase gives one opening. Duplicates are possible. No particular prize is guaranteed. Vaults and wearables are virtual and have no cash value. Purchases are final once credited, except where a refund is required by law. You must be 18+, or 13–17 with a parent or guardian’s permission."
   : what === "tickets" ? "Tickets are virtual, have no cash value and cannot be exchanged for money. Purchases are final once credited, except where a refund is required by law. You must be 18+, or 13–17 with a parent or guardian’s permission." : what === "boosts" ? "XP boosts are added to your account when your payment goes through. You choose when to activate them, and they don't expire before that. Once activated, the time runs on when you leave the site. They are used on your account and can't be traded or sold. XP boosts are virtual, have no cash value and can't be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian's permission."
-  : "Every vault you buy gives one random prize, straight into your vault. " + (as2P() ? "A Premium Vault holds no Common and no Uncommon prizes. Every other prize can come every time," : "Every prize can come every time,") + " also one you already own. Bonus vaults are the same kind as the ones you buy, are rolled by the server when your payment goes through and are added to your vaults automatically. The odds shown here are the same for every opening of this vault, however many you buy; you are paying for the opening, not for any particular item. Vault openings, items and Tydraters are virtual, have no cash value and can't be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian's permission.") +
+  : "Each opening gives one random prize. " + (as2P() ? "A Premium Item Vault gives Rare or better. Any eligible prize can appear," : "Any eligible prize can appear,") + " including one you already own. Bonus vaults are the same kind as the ones you buy, are rolled by the server when your payment goes through and are added to your vaults automatically. The odds shown here are the same for every opening of this vault, however many you buy. You pay for an opening. A specific prize is never guaranteed. Vault openings, items and Tydraters are virtual, have no cash value and can't be exchanged for money. All purchases are final once added to your account, except where the law requires a refund. You must be 18+, or 13\u201317 with a parent or guardian's permission.") +
   ' By buying you agree to the <button type="button" class="linkbtn" data-terms>Terms of Use</button>.</p>';
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".as2-terms [data-terms]")) { T2.closeSheet(true); openTerms(true); } });
 const as2Bonus = q => q === 1 ? "50% chance of 1 free bonus vault" : "75% chance of " + Math.min(50, Math.max(1, Math.floor(q / 4 + 0.5))) + " free bonus vault" + (Math.max(1, Math.floor(q / 4 + 0.5)) > 1 ? "s" : "");
@@ -25161,63 +25349,124 @@ const as2Odds = kind => { const pr = kind === "premium", K = pr ? [["premium", "
 function as2Order() {                                                                              // the order as it stands: the same prices the checkout works out again on the server
   const { q, pack } = AS2.buy, STORE = as2S(), p = pack ? (q === 1 ? STORE.unit : (STORE.packs.find(k => k[0] === q) || [])[1]) : null; if (p) return { q, pack: true, c: Math.round(p * 100) }; return Object.assign(bestVaultPrice(q, STORE), { q, pack: false });
 }
-function as2Buy(box) {
-  const body = as2Frame(box, "buy"), P = as2P(), STORE = as2S(), key = (P ? "premium" : "normal") + pvOn() + (ME?.id || "");
-  if (!$("as2packs") || !body.contains($("as2packs")) || body.dataset.v !== key) {
-    body.dataset.v = key;
-    const card = (q, p) => { const save = Math.round((1 - p / (q * STORE.unit)) * 100), tag = q === 50 ? "Best value" : q === 10 ? "Popular" : ""; return '<button type="button" class="pack as2-pack" data-q="' + q + '" aria-pressed="false"><b>' + q + (P ? " Premium" : " vault" + (q === 1 ? "" : "s")) + "</b><strong>" + money(p) + "</strong><span>" + (q === 1 ? "One opening" : money(p / q) + " each") + "</span>" + (save > 0 ? "<em>Save " + save + "%</em>" : "<em></em>") + (tag ? '<i class="as2-tag">' + tag + "</i>" : "") + "</button>"; };
-    body.innerHTML = '<div class="vault-heading5161"><h2 class="t2-h2">Choose a vault</h2><button type="button" class="linkbtn" onclick="openWardrobe516()">Preview all four</button></div><div class="as2-vaults" id="as2vaults" role="group" aria-label="Which vault"></div><div class="as2-split buy' + (P ? " prem" : "") + '"><section class="t2-panel"><h2 class="t2-h2">' + (P ? "Premium Item" : "Normal Item") + ' · Choose a quantity</h2><p>' + (P ? "Each Premium Vault holds one random prize: Rare, Epic, Legendary or Mythic." : "Each vault holds one random prize. Open them here whenever you like.") + '</p><div class="as2-packs" id="as2packs" role="group" aria-label="Vault packs">' + card(1, STORE.unit) + STORE.packs.map(([q, p]) => card(q, p)).join("") + "</div>" +
-        '<div class="as2-custom"><label for="qn">Custom amount<small>1 to ' + STORE.max + '</small></label><div><button type="button" class="t2-btn" id="qm" aria-label="One less">\u2212</button><input class="t2-in" id="qn" type="number" min="1" max="' + STORE.max + '" inputmode="numeric"><button type="button" class="t2-btn" id="qp" aria-label="One more">' + T2.ic("Plus", 18) + "</button></div></div>" +
-        '<div class="as2-order" id="ctot" aria-live="polite"></div><button type="button" class="t2-btn gold wide" id="cbuy">Review purchase</button>' + as2Terms("vaults") + '</section><section class="t2-panel as2-side"><img class="as2-safe" src="' + (P ? "vault-wave-premium.webp" : "vault-wave.webp") + '" alt="" width="460" height="156"><h2 class="t2-h2">' + (P ? "Premium Vault odds" : "Vault odds") + "</h2><p>" + (P ? "The chance of each rarity from one Premium Vault. No Common, no Uncommon." : "The chance of each rarity from one vault. " + (pvOn() ? "Normal Item odds are identical whether free or bought." : "Every vault has the same odds.")) + "</p>" + as2Odds(P ? "premium" : "") + (P && typeof p9Shop === "function" ? p9Shop() : "") +
-        '<div class="as2-links">' + T2.btn("as2toodds", "Every prize", "Gift", "") + T2.btn("sopen", "My Vault", "Vault", "") + "</div></section></div>";
-    const set = (q, pack) => { AS2.buy = { q: Math.max(1, Math.min(STORE.max, Math.floor(+q) || 1)), pack, v: AS2.buy.v }; as2BuyPaint(); }, i = $("qn");
-    const choices=$("as2vaults");
-    function probe(b,buy=false){
-      const k=b.dataset.v,label=b.querySelector(".offer-label");
-      b.disabled=true;label.textContent="Checking…";
-      wardrobePay516.check(k,b,enabled=>{
-        b.disabled=!enabled;label.textContent=enabled?"Review purchase":"Unavailable";
-        if(buy&&enabled&&choices.isConnected&&!$("store").classList.contains("hidden"))window.buyWardrobe516(k,1)
-      })
-    }
-    for(const [k,title,unit] of [["","Normal Item",STORE_N.unit],["premium","Premium Item",STORE_P.unit],["clothing","Normal Clothing",1.99],["premium_clothing","Premium Clothing",6.99]]){
-      const clothing=k.includes("clothing"),premium=k.startsWith("premium"),b=document.createElement("button");
-      b.type="button";b.className="as2-vault"+(premium?" prem":"");b.dataset.v=k;
-      const name=document.createElement("b"),price=document.createElement("strong"),label=document.createElement("span");
-      name.textContent=title;price.textContent=money(unit);label.className="offer-label";
-      b.append(vaultHub516.cover(k||"paid"),name,price,label);choices.append(b);
-      if(clothing){
-        if(!ME)label.textContent="Sign in to buy";
-        else probe(b);
-      }else{
-        const selected=premium===P;
-        b.setAttribute("aria-pressed",String(selected));
-        b.disabled=premium&&!pvOn();
-        label.textContent=b.disabled?"Unavailable":selected?"✓ Selected":"See packs";
+function storePicker516(box, kind) {
+  const wear=clothing516(kind), picker=document.createElement("div");
+  const row=document.createElement("div");
+  row.id="as2vaults"; row.className="as2-vaults";
+  row.setAttribute("role","group"); row.setAttribute("aria-label", wear?"Clothing vaults":"Item vaults");
+  if(window.hall516?.inside) {
+    const tabs=T2.tabs([["paid","Items"],["clothing","Clothing"]].map(([k,label])=>({
+      label,on:clothing516(k)===wear,go:()=>window.storeVaultChoice5162(k)
+    })),"Vault type");
+    picker.append(tabs);
+  }
+  for (const k of (wear ? ["clothing","premium_clothing"] : ["paid","premium"])) {
+    const b=document.createElement("button"), premium=isPrem(k);
+    b.type="button"; b.dataset.v=k==="paid"?"":k;
+    b.className="as2-vault"+(premium?" prem":"");
+    b.setAttribute("aria-pressed",String(k===kind));
+    const copy=document.createElement("span");
+    copy.innerHTML='<b>'+(premium?"Premium":"Normal")+'</b><small>'+(premium?(wear?"Epic or better":"Rare or better"):"Common to Mythic")+'</small><strong>'+vaultHub516.price(k)+' <small>each</small></strong>';
+    b.append(vaultHub516.cover(k),copy);
+    b.onclick=()=>{
+      if (as2PayPending || k===kind) return;
+      AS2.buy={q:1,pack:true,v:b.dataset.v};
+      if (!window.hall516?.inside) {
+        const next=new URL(location.href);
+        next.searchParams.set("store",b.dataset.v||"1");
+        history.replaceState({...history.state,store:b.dataset.v||1},"",next);
       }
-    }
-    choices.onclick=e=>{
-      const b=e.target.closest("button[data-v]");if(!b||b.disabled||as2PayPending)return;
-      const k=b.dataset.v;
-      if(k.includes("clothing")){
-        if(!ME)return needSignIn("Sign in to buy clothing vaults");
-        if(!wardrobePay516.ready(k))return probe(b,true);
-        return window.buyWardrobe516(k,1)
-      }
-      if(k==="premium"&&!pvOn()||k===(AS2.buy.v||""))return;
-      AS2.buy.v=k;as2Buy(box);$("as2vaults").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})
+      as2Buy(box);
+      $("as2vaults").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
     };
+    row.append(b);
+  }
+  picker.append(row);
+  return picker;
+}
+// Clothing is sold one opening at a time. Never send it to the Item pack checkout.
+function storeDetail516(body, kind) {
+  const uid = ME?.id, wear = clothing516(kind), free = kind === "clothing";
+  const title = vaultHub516.names(kind) + " Vault";
+  const detail = document.createElement("div");
+  detail.className = "as2-split buy";
+  detail.id = "storebuy516";
+  detail.innerHTML = '<section class="t2-panel"><h2 class="t2-h2">' + title + '</h2><p>' +
+    (wear ? "One random wearable from 150 designs. " + (free ? "Earn one free opening every three hours, up to 28." : "Wear it, or sell an eligible copy for tickets or Tydraters in your Bag.") : "Rare, Epic, Legendary or Mythic. Item packs are unavailable right now.") +
+    '</p><div class="as2-order">' + as2Row("One opening", vaultHub516.price(kind) + " USD", "gold") + '</div>' +
+    '<button type="button" class="t2-btn gold wide" id="storeReview516" aria-live="polite" disabled>Checkout unavailable</button>' +
+    '<button type="button" class="t2-btn wide" id="storeOpen516">' + (free ? "Free &amp; saved openings" : "View saved openings") + '</button>' +
+    (wear ? as2Terms("wardrobe516") : "") + '</section>';
+  const preview = vaultHub516.preview(kind);
+  preview.classList.add("t2-panel");
+  detail.append(preview);
+  body.append(detail);
+  const review = $("storeReview516");
+  $("storeOpen516").onclick = () => openWardrobe516(kind);
+  if (!uid) {
+    review.disabled = false;
+    review.textContent = "Sign in to buy";
+    review.onclick = () => needSignIn("Sign in to view vault availability");
+    return;
+  }
+  if (!wear || !sb?.functions) return;
+  let probe=0;
+  const current = () => review.isConnected && !$("store").classList.contains("hidden") && uid === ME?.id && AS2.buy.v === kind;
+  async function availability() {
+    const token=++probe;
+    review.disabled = true;
+    review.textContent = "Checking checkout…";
+    try {
+      const {data, error} = await vTimed(sb.rpc("free_vault_status"), 7000);
+      if (!current() || token!==probe) return;
+      if (error || !data?.ok || !data.wardrobe) throw Error();
+      await wardrobePay516.check(kind, review, enabled => {
+        if (!current() || token!==probe) return;
+        review.disabled = !enabled;
+        review.textContent = enabled ? "Review purchase · " + vaultHub516.price(kind) : "Checkout unavailable";
+      });
+    } catch {
+      if (current() && token===probe) review.textContent = "Checkout unavailable";
+    }
+  }
+  review.onclick = () => {
+    if (!current() || as2PayPending || review.disabled) return;
+    if (!wardrobePay516.ready(kind)) return availability();
+    wardrobePay516.buy(kind, 1);
+  };
+  detail.refreshAvailability = availability;
+  availability();
+}
+function as2Buy(box) {
+  const body = as2Frame(box, "buy"), kind = AS2.buy.v || "paid";
+  const detail = clothing516(kind) || (kind === "premium" && !pvOn());
+  const key = [kind,detail,ME?.id||"",!!WV516.odds].join("/");
+  if (body.dataset.v !== key || !body.querySelector("#as2vaults")) {
+    body.dataset.v = key;
+    body.replaceChildren(storePicker516(box, kind));
+    if (detail) return storeDetail516(body, kind);
+    const P = as2P(), STORE = as2S();
+    const card = (q,p) => {
+      const save=Math.round((1-p/(q*STORE.unit))*100);
+      return '<button type="button" class="pack as2-pack" data-q="'+q+'" aria-pressed="false"><b>'+q+(q===1?" opening":" openings")+'</b><strong>'+money(p)+'</strong><span>'+(save?"Save "+save+"%":"Single")+'</span></button>';
+    };
+    body.insertAdjacentHTML("beforeend", '<div class="as2-split buy' + (P ? " prem" : "") + '"><section class="t2-panel"><h2 class="t2-h2">' + vaultHub516.names(kind) + ' Vault</h2><p>' + (P ? "One random collectible or Arena boost. For wearables, choose Clothing." : "One random collectible. Get a free opening every 3 hours, up to 28.") + '</p><div class="as2-packs" id="as2packs" role="group" aria-label="Vault packs">' + card(1, STORE.unit) + STORE.packs.map(([q, p]) => card(q, p)).join("") + "</div>" +
+        '<div class="as2-custom"><label for="qn">Custom amount<small>1 to ' + STORE.max + '</small></label><div><button type="button" class="t2-btn" id="qm" aria-label="One less">\u2212</button><input class="t2-in" id="qn" type="number" min="1" max="' + STORE.max + '" inputmode="numeric"><button type="button" class="t2-btn" id="qp" aria-label="One more">' + T2.ic("Plus", 18) + "</button></div></div>" +
+        '<div class="as2-order" id="ctot" aria-live="polite"></div><button type="button" class="t2-btn gold wide" id="cbuy">Review purchase</button>' + '<details class="store-terms5162"><summary>Purchase terms</summary>'+as2Terms("vaults")+'</details>' + '</section><section class="t2-panel as2-side"><img class="as2-safe" src="' + (P ? "vault-wave-premium.webp" : "vault-wave.webp") + '" alt="" width="460" height="156"><h2 class="t2-h2">' + "Chance per opening</h2>" + as2Odds(P ? "premium" : "") + (P && typeof p9Shop === "function" ? p9Shop() : "") +
+        '<div class="as2-links">' + T2.btn("as2toodds", "All prizes", "", "") + T2.btn("sopen", "Open vaults", "", "") + "</div></section></div>");
+    const set = (q, pack) => { AS2.buy = { q: Math.max(1, Math.min(STORE.max, Math.floor(+q) || 1)), pack, v: AS2.buy.v }; as2BuyPaint(); }, i = $("qn");
     $("as2packs").onclick = e => { const b = e.target.closest(".as2-pack"); if (b) { set(+b.dataset.q, true); i.value = AS2.buy.q; } };
     $("qm").onclick = () => { set(AS2.buy.q - 1, false); i.value = AS2.buy.q; }; $("qp").onclick = () => { set(AS2.buy.q + 1, false); i.value = AS2.buy.q; }; i.oninput = () => set(i.value, false); i.onblur = () => { i.value = AS2.buy.q; }; i.onfocus = () => i.select(); i.value = AS2.buy.q;
-    $("cbuy").onclick = as2BuyReview; $("as2toodds").onclick = () => siteGo("gifts"); $("sopen").onclick = () => P && PREM > 0 ? openPaidPrompt("premium") : !P && +CREDITS > 0 ? openPaidPrompt() : ME ? openMyVault(true) : needSignIn("Sign in to open your vault");
+    $("cbuy").onclick = as2BuyReview; $("as2toodds").onclick = () => siteGo("gifts"); $("sopen").onclick = () => openWardrobe516(kind);
   }
-  as2BuyPaint();
+  if (!detail) { if ($("qn") && document.activeElement!==$("qn")) $("qn").value=AS2.buy.q; as2BuyPaint(); }
+  else body.querySelector("#storebuy516")?.refreshAvailability?.();
 }
 function as2BuyPaint() {
   if (!$("as2packs")) return; const o = as2Order(), P = as2P(), STORE = as2S(), left = vLeft(P ? "premium" : ""), full = Math.round(o.q * STORE.unit * 100), mix = o.mix ? Object.keys(o.mix).map(Number).sort((x, y) => y - x).map(s => s === 1 ? o.mix[s] + " single" + (o.mix[s] > 1 ? "s" : "") : o.mix[s] + " \u00d7 " + s + "-pack").join(" + ") : "";
   $("as2packs").querySelectorAll(".as2-pack").forEach(b => b.setAttribute("aria-pressed", String(o.pack && +b.dataset.q === o.q))); $("qm").disabled = o.q <= 1; $("qp").disabled = o.q >= STORE.max;
   $("ctot").innerHTML = as2Row("Quantity", as2Nm(o.q)) + as2Row("Bonus", as2Bonus(o.q)) + (o.c < full && mix && !o.cheaperAt ? as2Row("Best price", mix) : "") + (o.cheaperAt ? '<p class="as2-note">Same price as ' + o.cheaperAt + ' vaults. <button type="button" class="linkbtn" id="cup">Get ' + o.cheaperAt + " instead</button></p>" : "") + as2Row("Total", (o.c < full ? "<s>" + money(full / 100) + "</s> " : "") + money(o.c / 100) + " USD", "gold");
-  if ($("cup")) $("cup").onclick = () => { AS2.buy = { q: o.cheaperAt, pack: STORE.packs.some(k => k[0] === o.cheaperAt), v: AS2.buy.v }; $("qn").value = o.cheaperAt; as2BuyPaint(); }; const b = $("sopen").lastChild, t = ME && left > 0 ? (P ? "Open Premium (" : "Open a vault (") + left + ")" : "My Vault"; if (b.textContent !== t) b.textContent = t;
+  if ($("cup")) $("cup").onclick = () => { AS2.buy = { q: o.cheaperAt, pack: STORE.packs.some(k => k[0] === o.cheaperAt), v: AS2.buy.v }; $("qn").value = o.cheaperAt; as2BuyPaint(); }; const b = $("sopen").lastChild, t = ME && left > 0 ? "Saved ("+left+")" : P ? "View vault" : "Free & saved"; if (b.textContent !== t) b.textContent = t;
 }
 /* One checkout at a time, for vaults and skips together. While the first answer is on its way nothing else can be asked, and the review says "Opening checkout".
    An error, an answer that takes too long, or a page that never left gives the button back. An answer that comes after that, or after the review was left, is thrown away. */
@@ -25265,7 +25514,9 @@ function as2Checkout(title, rows, note, what, go) {                             
   no.onclick = () => w.close(); pay.onclick = async () => { if (as2PayPending) return; ui(true); let r; try { r = await go(); } catch (e) { r = "Checkout didn't open. Please try again."; if (AS2PAY.ui === ui) ui(false, r); } if (r === undefined && !as2PayPending && w.el.isConnected) w.close(true); };      // (nothing came back: it went to sign in, or to another page)
 }
 function as2BuyReview() {
-  if (!ME) return needSignIn("Sign in to buy vaults"); const o = as2Order(), kind = as2P() ? "premium" : "";
+  if (!ME) return needSignIn("Sign in to buy vaults");
+  if (clothing516(AS2.buy.v) || (AS2.buy.v==="premium"&&!pvOn())) return renderStore();
+  const o = as2Order(), kind = as2P() ? "premium" : "";
   as2Checkout("Review purchase", as2Row("You buy", as2Nm(o.q)) + as2Row("Price each", money(o.c / 100 / o.q)) + as2Row("Bonus", as2Bonus(o.q)) + as2Row("Total", money(o.c / 100) + " USD", "gold"), "", "vaults", () => buy(o.q, o.pack, kind));
 }
 function as2Skips(box) {
@@ -25296,9 +25547,23 @@ async function as2SkipBuy(k) {
 /* ---------- Prizes & odds: the odds of both kinds of vault (the server's own table) and every prize there is ---------- */
 function buildCatalog() {
   $("catbody").dataset.inHall=String(!!window.hall516?.inside);
+  if(!window.hall516?.inside){
+    const box=$("catbody");delete box.dataset.cur;
+    const body=as2Frame(box,"odds");
+    const family=AS2.buy.v||"paid";
+    function display(k){
+      const h=document.createElement("section"); h.className="t2-panel odds5162";
+      const title=document.createElement("h2");title.className="t2-h2";title.textContent=vaultHub516.names(k)+" Vault";
+      const go=document.createElement("button");go.type="button";go.className="t2-btn";go.textContent="View in Store";go.onclick=()=>window.storeVaultChoice5162(k);
+      h.append(title,vaultHub516.preview(k),go);
+      const tabs=T2.tabs(["paid","premium","clothing","premium_clothing"].map(key=>({id:"prize-"+key,label:vaultHub516.names(key),on:key===k,go:()=>{display(key);$("prize-"+key)?.focus({preventScroll:true})}})),"Prize pool");
+      tabs.classList.add("pool5162");body.replaceChildren(tabs,h);
+    }
+    display(family);CAT_BUILT=true;return
+  }
   const all = itemPool().concat([CUP]).map(n => ({ n, t: tierOf(n), c: 1 })).sort((a, b) => ORDER[a.t] - ORDER[b.t] || priceOf(b.n) - priceOf(a.n) || a.n.localeCompare(b.n)), cnt = {}; all.forEach(it => cnt[it.t] = (cnt[it.t] || 0) + 1); const box = $("catbody"); delete box.dataset.cur;
   const body = as2Frame(box, "odds"), pick = (k, l, n) => '<button type="button" class="t2-btn as2-pick' + (k ? " ar2-r r-" + k : "") + '" data-t="' + k + '" aria-pressed="false">' + l + " <small>" + n + "</small></button>";
-  body.innerHTML = '<button type="button" class="wv-enter" onclick="openWardrobe516()">All four vaults · View the 300 clothing designs</button><div class="as2-split two"><section class="t2-panel as2-side"><h2 class="t2-h2">Normal Item odds</h2><p>One collectible per opening. The Cup has its own chance within Mythic. All other prizes of the same rarity have equal odds.</p>' + as2Odds() + (pvOn() ? '<h2 class="t2-h2 as2-ph">Premium Vault odds</h2><p>No Common and no Uncommon prizes. Wearables have separate Clothing Vaults.</p>' + as2Odds("premium") + (typeof p9Share === "function" ? p9Share() : "") : "") + '<p class="as2-note"><b>Any prize can come every time.</b> What you already own changes nothing, so you can get the same prize again.</p><div class="as2-links">' + T2.btn("as2how2", "How vaults work", "BookOpen", "") + T2.btn("as2tobuy", "Buy Vaults", "ShoppingBag", "") + "</div></section>" +
+  body.innerHTML = '<button type="button" class="wv-enter" onclick="openWardrobe516()">Browse all vaults and 300 clothing designs</button><div class="as2-split two"><section class="t2-panel as2-side"><h2 class="t2-h2">Normal Item odds</h2><p>One collectible per opening. The Cup has its own chance within Mythic. All other prizes of the same rarity have equal odds.</p>' + as2Odds() + (pvOn() ? '<h2 class="t2-h2 as2-ph">Premium Item odds</h2><p>Rare or better. For wearables, choose Clothing.</p>' + as2Odds("premium") + (typeof p9Share === "function" ? p9Share() : "") : "") + '<p class="as2-note"><b>Any prize can come every time.</b> What you already own changes nothing, so you can get the same prize again.</p><div class="as2-links">' + T2.btn("as2how2", "How vaults work", "BookOpen", "") + T2.btn("as2tobuy", "Buy Vaults", "ShoppingBag", "") + "</div></section>" +
     '<section class="t2-panel"><h2 class="t2-h2">Normal Item prizes</h2><p>Values are in Tydraters. Tap a prize to look closer.</p><div class="as2-tiers" id="cchips" role="group" aria-label="Show one rarity">' + pick("", "All", all.length) + TIER_KEYS.filter(k => cnt[k]).map(k => pick(k, TIER_LABEL[k], cnt[k])).join("") + '</div><div class="as2-prizes" id="cgrid"></div></section></div>' + (typeof p9Catalog === "function" ? p9Catalog() : "");
   const g = $("cgrid"); for (const it of all) { const d = document.createElement("button"); d.type = "button"; d.className = "as2-prize"; d.dataset.t = it.t; d.innerHTML = '<img alt=""><b></b><span class="ar2-r r-' + it.t + '">' + TIER_LABEL[it.t] + "</span><small>" + as2Tyd(priceOf(it.n)) + "</small>"; d.querySelector("b").textContent = it.n; setIcon(d.querySelector("img"), it.n); d.onclick = () => openItem(it); g.appendChild(d); }
   $("cchips").onclick = e => { const b = e.target.closest("button"); if (b) setCFilter(b.dataset.t || null); }; $("as2how2").onclick = () => $("howbtn").click(); $("as2tobuy").onclick = () => siteGo("store"); CAT_BUILT = true;
@@ -25893,7 +26158,7 @@ function acctWipe() {
 const MAIL = { from: null };
 function mailFrom(push, uid) { if (!push) { MAIL.from = null; return; } const list = !$("inbox").classList.contains("hidden"), chat = !$("thread").classList.contains("hidden"); if (chat && uid === CUR_CHAT) return; MAIL.from = list ? 1 : chat && MAIL.from ? MAIL.from + 1 : null; }      // how many steps back the list is
 const mailTouch = () => T2.phone() || matchMedia("(pointer: coarse)").matches;                   // a phone, also on its side: no keyboard pops up by itself
-function mailBack() { const n = MAIL.from; MAIL.from = null; if (n) history.go(-n); else { history.replaceState({ inbox: 1 }, "", "?inbox=1"); openInbox(false); } }
+function mailBack() { if(inGameMail5162)return openInbox(false);const n = MAIL.from; MAIL.from = null; if (n) history.go(-n); else { history.replaceState({ inbox: 1 }, "", "?inbox=1"); openInbox(false); } }
 function mailReturn(uid) { if (!uid || $("inbox").classList.contains("hidden")) return; const b = [...$("convs").children].find(e => e.dataset.o === uid); if (b) b.focus({ preventScroll: true }); }
 (function () {
   const w = $("mailw"), I = $("inbox"), T = $("thread"), sync = () => { const t = !T.classList.contains("hidden"); w.hidden = !t && I.classList.contains("hidden"); w.classList.toggle("reading", t); if (!t) kb(); };
@@ -25943,9 +26208,9 @@ function visHead(p) {
     '<div class="t2-head"><div><h1 class="t2-h1">' + (o ? obdg(o.id) : "") + esc(p.name + (/s$/i.test(p.name) ? "\u2019" : "\u2019s")) + " vault</h1><p>Public collection</p></div>" + (pos >= 0 ? '<span class="pe2-rank">' + T2.ic("Trophy", 15) + " Rank #" + (pos + 1) + "</span>" : "") + '</div><div id="pevasc"></div>' +
     '<div class="t2-panel pe2-vis"><div class="pe2-av">' + (o ? avFace(o) : '<b aria-hidden="true">' + esc((p.name || "?").slice(0, 1).toUpperCase()) + "</b>") + '</div><div class="pe2-vv"><span>Inventory value</span><strong><i class="pe2-gem" aria-hidden="true" data-noicon>\u{1F48E}</i>' + fmt(statsOf(p).total) + "</strong>" +
       (o ? '<span class="vo-st" data-st="' + esc(o.id) + '">' + (ONLINE.has(o.id) ? '<span class="dot"></span>Online now' : "Offline") + "</span>" : "") + "</div>" +
-      (o ? '<div class="pe2-btns"><button type="button" class="t2-btn gold" id="vomsg">' + T2.ic("MessageCircle", 18) + '<span>Message</span></button><button type="button" class="t2-btn" id="votrade">' + T2.ic("ArrowLeftRight", 18) + '<span>Trade</span></button></div>' : "") + "</div>";
+      (o ? '<div class="pe2-btns"><button type="button" class="t2-btn gold" id="vomsg">' + T2.ic("MessageCircle", 18) + '<span>Message in game</span></button><button type="button" class="t2-btn" id="votrade">' + T2.ic("ArrowLeftRight", 18) + '<span>Trade</span></button></div>' : "") + "</div>";
   $("pevback").onclick = () => { if (before) history.back(); else siteGo("board"); }; bindTurns(v);
-  if (o) { $("vomsg").onclick = () => ME ? openThread(o.id, true) : needSignIn("Sign in to send messages"); $("votrade").onclick = () => ME ? openTrade(o) : needSignIn("Sign in to trade"); }
+  if (o) { $("vomsg").onclick = () => ME ? boardMailLink5162(o.id) : needSignIn("Sign in to send messages"); $("votrade").onclick = () => ME ? openTrade(o) : needSignIn("Sign in to trade"); }
   else if (sb && key && !(Date.now() - OWNER_MISS[key] < 60000)) {      // maybe they joined a moment ago
     OWNER_MISS[key] = Date.now(); sb.from("profiles").select("id,username,avatar,tiktok_key,tiktok_name,verified").eq("tiktok_key", key).maybeSingle().then(({ data }) => { if (data) { PROF[data.id] = data; PROF_BY_KEY[key] = data; if (CUR === p) renderOwner(p); } }); }
 }
@@ -26448,10 +26713,10 @@ const PQ = (() => {
 
 /* 29.3 Friends. Keep all names, timers and requests scoped to one signed-in visit. */
 (function () {
-  const how = $("ar2how"), menu = $("navmenu"), inbox = $("navinbox");
+  const how = $("ar2how"), menu = $("navmenu"), inbox = $("navfind");
   if (!how || !menu || !inbox || $("fr3battle")) return;
   how.insertAdjacentHTML("beforebegin", T2.btn("fr3battle", "Friends", "Users", ""));
-  menu.querySelector('[data-go="inbox"]').insertAdjacentHTML("afterend",
+  menu.querySelector('[data-go="me"]').insertAdjacentHTML("afterend",
     '<button type="button" class="t2-row" id="fr3menu" data-ic="Users">Friends</button>');
   inbox.insertAdjacentHTML("afterend", '<button type="button" class="sh2-ub sh2-phone" id="fr3phone" aria-label="Friends" data-ic="Users"></button>');
   sh2Icons(menu); sh2Icons(inbox.parentNode);
@@ -29719,15 +29984,15 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
     // The Friends badges are mirrors of the same list. Count only one.
     const incoming = friends && !friends.classList.contains("hidden")
       ? (friends.textContent === "99+" ? 100 : Number(friends.textContent) || 0) : 0;
-    const total = ME && ME.id === owner ? UNREAD + incoming : 0;
+    const total = ME && ME.id === owner ? incoming : 0;
     const value = total ? cap(total) : "";
     if (badge.textContent !== value) badge.textContent = value;
     badge.classList.toggle("hidden", !total);
     if (total) badge.setAttribute("aria-label", value + " new");
     else badge.removeAttribute("aria-label");
     label(avatar, ME ? "Account menu, " + ME.username : "Account menu", total);
-    label($("navinbox"), "Inbox", UNREAD);
-    label($("inboxbadge2").parentElement, "Inbox", UNREAD);
+
+
   }
 
   // Count each live challenge once, even when its chat message arrives first.
@@ -30915,7 +31180,7 @@ const AV3D = (() => {
   /* ---------- body areas: skin under the clothes is not drawn. Ranges from parts.json, or worked out from the bones ---------- */
   const AREA = n => /Hand/.test(n) ? "hands" : /ForeArm|LeftArm|RightArm/.test(n) ? "arms" : /Foot|Toe/.test(n) ? "feet" : /UpLeg|LeftLeg|RightLeg/.test(n) ? "legs" : /Hips/.test(n) ? "hips" : /Head|headfront|Neck/.test(n) ? "head" : "torso";
   function areaOf(A, e) {
-    if (A.area) return A.area; const n = A.idx.length / 3, o = new Array(n).fill(""); const R = e && e.areaRanges;
+    if (A.area) return A.area; const n = A.idx.length / 3, o = new Array(n).fill(""); const R = A.fittedAreas || (e && e.areaRanges);
     if (R) for (const k in R) for (const r of Array.isArray(R[k][0]) ? R[k] : [R[k]]) for (let i = r[0]; i < Math.min(n, r[0] + r[1]); i++) o[i] = k;
     else if (A.skin) for (let i = 0; i < n; i++) { const c = {}; for (let k = 0; k < 3; k++) { const v = A.idx[i * 3 + k]; for (let q = 0; q < 4; q++) { const w = A.wts[v * 4 + q]; if (w) { const a = AREA(A.names[A.joints[A.jidx[v * 4 + q]]]); c[a] = (c[a] || 0) + w; } } } o[i] = Object.keys(c).reduce((a, b) => c[b] > c[a] ? b : a); }
     return A.area = o;
@@ -30955,7 +31220,7 @@ const AV3D = (() => {
   /* ---------- the movements. A body file may bring its own clips (idle, wave, happy, sad, cheer); these are used when it doesn't ---------- */
   const DUR = { wave: 2.6, happy: 2.4, sad: 3.2, cheer: 2.8 };
   const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const REST = { u: [.20, -1, .02], f: [.08, -1, .26], h: [0, -1, .16] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
+  const REST = { u: [.165, -1, -.117], f: [.018, -1, .315], h: [-.092, -1, .156] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
   function moves(name, t) {                                                                         // -> how much, both arms, spine, head, how high
     const k = DUR[name] ? sm(t / .35) * sm((DUR[name] - t) / .45) : 0, o = { k, L: REST, R: REST, sp: [0, 0, 0], hd: [0, 0, 0], y: 0 }; if (!k) return o; const s = Math.sin;
     if (name === "wave") { const q = s(t * 9.5) * .34; o.R = { u: [.60, -.50, .42], f: [.14 + q, 1, .22], h: [.10 + q * 1.5, 1, .15] }; o.hd = [0, 0, -.07]; o.sp = [0, 0, .035]; }
@@ -30974,21 +31239,37 @@ const AV3D = (() => {
       bend("Spine", [m.sp[0] * k * .5, sw * .012, m.sp[2] * k * .5 + sw * .010]); bend("Spine2", [m.sp[0] * k * .5 - br * .010, sw * .014, m.sp[2] * k * .5]); bend("Neck", [m.hd[0] * k * .4, m.hd[1] * k * .4, 0]); bend("Head", [m.hd[0] * k * .6 + br * .006, m.hd[1] * k * .6 - sw * .05 + (v.film ? 0 : Math.sin(v.life * .27) * .04), m.hd[2] * k + sw * .012]);
       for (const [s, g, a] of [["Left", 1, m.L], ["Right", -1, m.R]]) { const d = n => { const x = mix(REST[n], a[n], k); return [x[0] * g, x[1], x[2]]; }, u = d("u"); u[0] += g * br * .006 + sw * .008; aim(W, r, s + "Arm", s + "ForeArm", u); aim(W, r, s + "ForeArm", s + "Hand", d("f")); aim(W, r, s + "Hand", s + "HandMiddle4", d("h")); }
       if (k && m.y) for (let i = 0; i < A.n; i++) W[i * 16 + 13] += m.y * k * (r.hi - r.lo) / 1.75; }
+    // Relax the stance and turn each foot a few degrees away from
+    // the midline. Stride IK and seated poses can still place the foot.
+    for(const side of ["Left","Right"]){
+      const i=r.i[side+"Foot"];
+      if(i>=0)turn(W,r.kids[i],at(W,i),[0,1,0],side==="Left"?.089:-.089)
+    }
     // breathing (the chest gets a little deeper) and the body shape: only the skin around a bone, never the bones after it
-    const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.55); x = C.f[0] * e; y = C.f[1] * e; z = C.f[2] * e; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
+    const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.48); x = C.f[0] * e * .896; y = C.f[1] * e * .926; z = C.f[2] * e * .925; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
     for(const s of ["Left","Right"]){
       const i=r.i[s+"UpLeg"]*3;
-      v.KB[i]*=.87;v.KB[i+2]*=.85
+      v.KB[i]*=.975;v.KB[i+2]*=.957
+    }
+    if(C.shortSleeve){
+      for(const name of ["LeftArm","RightArm"]){
+        const i=r.i[name];if(i<0)continue;
+        v.KB[i*3]*=.865;v.KB[i*3+2]*=.865
+      }
+      for(const name of ["LeftForeArm","RightForeArm"]){
+        const i=r.i[name];if(i<0)continue;
+        v.KB[i*3]*=.945;v.KB[i*3+2]*=.945
+      }
     }
     if(C.cover?.includes("arms")){
-      const sleeve = C.c.body==="fem" ? .949 : .907;
+      const sleeve = C.c.body==="fem" ? .955 : .915;
       for(const name of ["LeftArm","RightArm","LeftForeArm","RightForeArm"]){
         const i=r.i[name]; if(i<0)continue;
-        const scale=name.includes("ForeArm")?.984:sleeve;
+        const scale=name.includes("ForeArm")?.966:sleeve;
         v.K[i*3]*=scale; v.K[i*3+2]*=scale;
         // The hands include the full wrist. Minimize the hidden extension
         // under long sleeves to avoid punching through the elbow and cuffs.
-        if(name.includes("ForeArm")){v.KB[i*3]*=.70;v.KB[i*3+2]*=.70}
+        if(name.includes("ForeArm")){v.KB[i*3]*=.805;v.KB[i*3+2]*=.805}
       }
     }
   }
@@ -31219,6 +31500,10 @@ function tailor516(A,url){
  if(!shirt&&!pants)return;
  const p=A.pos,n=A.nrm,gauss=(y,r)=>Math.exp(-(y*y)/(r*r));
  const names=Array.from(A.joints,i=>A.names[i].split(':').pop());
+ const tee=/\/(?:tee|jersey|polo|vneck)(?:-fem)?\.glb$/.test(url);
+ const knit=tee||/hoodie|sweater|flannel|zipup/.test(url);
+ const arms=[names.indexOf('LeftArm'),names.indexOf('RightArm')];
+ const elbows=[names.indexOf('LeftForeArm'),names.indexOf('RightForeArm')];
  for(let i=0,j=0;i<p.length;i+=3,j+=4){
   const x=p[i],s=x<0?-1:1,X=Math.abs(x),y=p[i+1],z=p[i+2];
   if(pants){
@@ -31226,28 +31511,85 @@ function tailor516(A,url){
     const taper=((/baggy|cargo|sweats/.test(url)?.072:.147)*gauss(y-.275,.196)+.065*gauss(y-.552,.058));
     p[i]=x-s*taper*(X-(.12-.021*Math.max(0,y-.23)));
     p[i+2]=z*(1-taper);
+    if(/shorts|bball/.test(url)){
+     const hem=sm((.87-y)/.177);
+     p[i]=s*(.101+(Math.abs(p[i])-.101)*(1-.104*hem));
+     p[i+2]*=1-.095*hem;
+    }
    }
    continue
   }
   let sleeve=0;
   for(let k=0;k<4;k++)if(/Arm|Hand/.test(names[A.jidx[j+k]]))sleeve+=A.wts[j+k];
-  const neck=sm((1.49-y)/.132),waist=gauss(y-1.128,.155);
-  // Sleeves had two overlapping puffs. Fit each radial ring to the elbow,
-  // preserve its trim and reduce surplus fabric towards the wrist.
-  const u=sm((1.40-y)/.23),towardHand=sm((1.178-y)/.158);
+  // Relax the shoulder line across the shirt and cap. Both pieces
+  // share the same slope so that the torso meets the upper arm.
+  const shoulder=sm((y-1.304)/.132)*sm((X-.038)/.216);
+  const waist=gauss(y-1.118,.15),neck=sm((1.49-y)/.123);
   const ax=.2504+(1.1755-y)*(y<1.1755?.19:.261),az=.008+(1.1755-y)*(y<1.1755?.192:.033);
-  const taper=1-.158*neck-.145*u-.063*towardHand-.074*gauss(y-1.146,.085)+.079*gauss(y-1.028,.045);
-  const puffy=/puffer|hoodie/.test(url)?.045:0;
-  const chest=1-.043*neck-.059*waist+.044*gauss(y-.97,.065);
   const w=sm((sleeve-.03)/.76);
-  p[i]=s*(X*chest*(1-w)+(ax+(X-ax)*(taper+puffy))*w);
-  p[i+2]=z*(1-.063*waist)*(1-w)+(az+(z-az)*(taper+puffy))*w;
+  const thickness=/puffer/.test(url)?.088:/hoodie|sweater|coat/.test(url)?.042:0;
+  const chest=1-.054*neck+.058*waist+.035*gauss(y-.98,.071);
+  // Reduce the shoulder cap and taper down to a fitted cuff.
+  // Keep the jacket's different trims, pocket panels and UV seams.
+  const elbow=gauss(y-1.173,.057),cuff=sm((1.108-y)/.085);
+  const fit=.806-.105*sm((1.34-y)/.13)-.018*elbow-.055*cuff+thickness;
+  p[i]=s*(X*chest*(1-w)+(ax+(X-ax)*fit)*w);
+  p[i+1]=y-.029*shoulder;
+  // Curve the yoke down towards the shoulder, overlapping the sleeve
+  // even on narrow fits. Ease the waist and retain the jacket hem.
+  if(w<.6){
+   const seam=sm((y-1.375)/.071)*sm((X-.062)/.087);
+   p[i+1]+=.013*seam-.011*sm((X-.081)/.145)*sm((y-1.348)/.123);
+   p[i]*=1-.016*seam;
+   if(knit)p[i+1]+=.012*seam*(1-sm((X-.142)/.052))
+  }
+  p[i+2]=z*(1-.025*waist)*(1-w)+(az+(z-az)*(fit+.046))*w;
+  if(w>.99){
+   // Both panels follow the same elbow bend. Tuck each hidden
+   // extension into the neighbouring sleeve to avoid a second bulge.
+   const index=s>0?0:1,upper=arms[index],fore=elbows[index],side=A.jidx[j]===fore;
+   if(upper<0||fore<0)continue;
+   const u=sm((1.242-y)/.132);
+   const taper=1-.195*(side?sm((y-1.141)/.059):sm((1.186-y)/.062));
+   p[i]=s*ax+(p[i]-s*ax)*taper;
+   p[i+2]=az+(p[i+2]-az)*taper;
+   A.jidx[j]=upper;A.jidx[j+1]=fore;
+   A.wts[j]=1-u;A.wts[j+1]=u;A.wts[j+2]=A.wts[j+3]=0;
+   // Gradual change of circumference from biceps to the wrist band.
+   // Project wide rings around the arm axis, retaining the cuff seam.
+   const length=Math.hypot(p[i]-s*ax,p[i+2]-az);
+   const radius=.044+.016*sm((y-1.173)/.112)-.009*sm((1.131-y)/.093)+thickness*.055;
+   const t=sm((1.345-y)/.104)*sm((length/radius-.70)/.33);
+   const m=1+.82*t*(radius/Math.max(length,.001)-1);
+   p[i]=s*ax+(p[i]-s*ax)*m;p[i+2]=az+(p[i+2]-az)*m;
+   // Fit knits in an arm-aligned frame, independent of sleeve
+   // length. The cuff follows the biceps, then falls toward the outside.
+   if(knit&&y>1.18){
+    const along=(X-.187)*.25-(y-1.42)*.968;
+    const lateral=(X-.187)*.968+(y-1.42)*.25;
+    const sweep=sm((along+.067)/.123)*(1-sm((along-.164)/.065));
+    const armLine=.187+.25*along,zLine=along*.0318;
+    const r0=Math.hypot(lateral,z-zLine);
+    const r1=(tee?.068:.07)-.008*sm((along-.039)/.148);
+    const drape=1+sweep*(r1/Math.max(r0,.022)-1);
+    const x=armLine+.968*lateral*drape,z1=zLine+(z-zLine)*drape;
+    const edge=sm((lateral+.079)/.156);
+    const weight=sm((along+.079)/.102)*(1-sm((along-.153)/.071));
+    const low=sm((along+.01)/.123)*(tee?.031:.021);
+    const y1=1.42-.968*along+.25*lateral*drape-.025*(1-sm((along+.023)/.18))-(.14+.81*edge)*low;
+    p[i]+=weight*(s*x-p[i]);p[i+1]+=weight*(y1-p[i+1]);p[i+2]+=weight*(z1-p[i+2]);
+   }
+   // Smooth the highlight over the two underlying sleeve meshes.
+   const f=.93*gauss(y-1.167,.105),dx=p[i]-s*ax,dz=p[i+2]-az;
+   const dy=.203*s*dx+.12*dz,r=Math.hypot(dx,dy,dz)||1;
+   n[i]=n[i]*(1-f)+dx*f/r;n[i+1]=n[i+1]*(1-f)+dy*f/r;n[i+2]=n[i+2]*(1-f)+dz*f/r
+  }
   // Mark the original GLB's inner fabric panel, preserving its shaded UV.
   // A positive U offset identifies the panel to both shaders.
   const k=i/3,m=url.match(/^top\/(jacket|suit|leather|denim)(?:-fem)?\.glb$/);
   if(m){
    const [start,count]=({jacket:[720,45],denim:[680,45],leather:[680,20],suit:[664,30]})[m[1]];
-   if(k>=start&&k<start+count){A.uv[2*k]+=2;A.shirtPanel=true}
+   if(k>=start&&k<start+count){p[i+2]+=.0022;A.uv[2*k]+=2;A.shirtPanel=true}
   }
  }
 }
@@ -31262,8 +31604,9 @@ function sculpt516(A,e){
   if(y<.969||X<.092)continue;
   const ax=.2504+(1.1755-y)*(y<1.1755?.19:.261),az=.008+(1.1755-y)*(y<1.1755?.192:.033);
   const shoulder=G(y-1.433,.043),biceps=G(y-1.289,.047),joint=G(y-1.18,.029),forearm=G(y-1.106,.04),wrist=G(y-1.019,.057);
-  const fall=sm((y-.964)/.062),k=.865+.028*shoulder+.04*biceps-.074*joint+.065*forearm-.135*wrist;
-  const depth=k+.043*shoulder+.084*biceps-.035*joint+.034*forearm;
+  const fall=sm((y-.964)/.062),k=.815+.018*shoulder+.021*biceps-.015*joint-.02*forearm-.007*wrist;
+  const depth=k+.043*shoulder+.062*biceps-.02*joint+.016*forearm;
+  p[i+1]=y-.032*sm((y-1.325)/.103)*sm((X-.06)/.224);
   p[i]=s*(X+fall*(1-k)*(ax-X));
   p[i+2]=z+fall*((1-depth)*(az-z)+.004*biceps-.006*joint+.004*forearm)
  }
@@ -31280,9 +31623,9 @@ function calf516(A,e){
  const both=[],profile=[
  // y, lateral centre, depth centre, lateral and depth radii, skin weight on thigh
  [132,120,0,36,39,0],[174,120,0,34,37,0],[221,119,0,36,40,0],[265,118,-2,40,45,0],
- [307,117,-5,47,53,0],[355,116,-9,54,64,0],[392,115,-10,56,66,0],[424,114,-7,53,62,.02],
- [467,112,0,47,52,.045],[500,111,8,44,48,.16],[526,111,14,45,49,.30],[554,110,18,49,52,.46],
- [579,109,14,50,53,.67],[611,108,9,52,56,.84],[646,107,6,56,61,.945],[691,105,3,63,69,.985],
+ [307,117,-5,49,54,0],[355,116,-9,55,63,0],[392,115,-10,57,65,0],[424,114,-7,55,62,.02],
+ [467,112,0,51,55,.045],[500,111,8,48,51,.16],[526,111,14,49,52,.30],[554,110,18,53,54,.46],
+ [579,109,14,54,57,.67],[611,108,9,56,61,.84],[646,107,6,60,66,.945],[691,105,3,66,73,.985],
  [735,102,1,71,75,1]];
  for(const sign of [-1,1]){
   const at0=start+(sign>0?104:0),tr=Array.from(A.idx.slice(at0*3,(at0+104)*3));
@@ -31315,23 +31658,32 @@ function calf516(A,e){
   }
   I.push(...tr.slice(72*3));
  }
- R.legs[1]=I.length/3-start;R.feet[0]=I.length/3;
+ A.fittedAreas={...R,legs:[start,I.length/3-start],feet:[I.length/3,R.feet[1]]};
  A.pos=new Float32Array(P);A.nrm=new Float32Array(N);A.uv=new Float32Array(U);
  A.jidx=new Uint8Array(J);A.wts=new Float32Array(W);A.idx=new Uint16Array(I.concat(rest));
 }
-// Shoe retargeting from 5.15.2. Apply the same low-top proportions in
-// the wardrobe and world, before the new custom sole attachments are added.
+// Keep the outsole planted and preserve the original distance
+// between the laces, padded collar and pull tab on high-tops. Fit
+// shoes once in bind space, ahead of the animated attachments.
+const fittedShoes=new WeakMap();
 function lowShoe516(piece){
  if(piece.slot!=='shoes'||!piece.A.skin||!/sneaker|runner|hightop|high-top|lightup|flame-walker|skate/.test(piece.k))return;
- const A=piece.A,p=A.pos.slice();
- let high=0,lo=Infinity;
- for(let i=1;i<p.length;i+=3){high=Math.max(high,p[i]);lo=Math.min(lo,p[i])}
+ const A=piece.A;
+ if(fittedShoes.has(A)){piece.A=fittedShoes.get(A);return}
+ const p=A.pos.slice(),tall=/hightop|high-top|flame-walker/.test(piece.k);
+ let lo=Infinity;
+ for(let i=1;i<p.length;i+=3)lo=Math.min(lo,p[i]);
  for(let i=0;i<p.length;i+=3){
-  const h=p[i+1]-lo,ankle=Math.sign(p[i])*.106,cuff=Math.max(0,Math.min(1,(h-.116)/.072));
-  p[i]=ankle+(p[i]-ankle)*(1-.205*cuff)*.85;p[i+2]*=(1-.16*cuff)*.944;
-  p[i+1]=lo+h*.92-Math.max(0,h-.083)*Math.max(0,(high-lo-.147)/(high-lo-.083||1))*.94
+  const h=p[i+1]-lo,ankle=Math.sign(p[i])*.120,cuff=sm((h-.108)/.093);
+  p[i]=ankle+(p[i]-ankle)*(.809-.166*cuff);
+  p[i+2]*=1.005-.215*cuff;
+  // Thin the chunky outsole without flattening the laces or folding
+  // down the padded tongue. Keep low skate shoes snug at the ankle.
+  const arch=sm((h-.027)/.095);
+  p[i+1]=lo+h*(tall?.690:.805)+.006*arch+(piece.k.includes("skate")?.011*arch:0);
  }
- piece.A={...A,pos:p}
+ piece.A={...A,pos:p};
+ fittedShoes.set(A,piece.A)
 }
 
 // 5.16 • tailored garments. Custom hardware is appended in bind space and
@@ -31891,6 +32243,7 @@ function sew516(a,d){
       }
       for(const piece of on)lowShoe516(piece);
       style516(v,av);
+      v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right"; AV59Looks.shapeHair(v.cfg); AV59Looks.refineFace(v.cfg); bounds(v); v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }
@@ -31910,7 +32263,11 @@ function sew516(a,d){
     const M = new Float32Array(16), W = v.W, K = v.K; for (let c = 0; c < 4; c++) for (let q = 0; q < 4; q++) M[c * 4 + q] = W[i * 16 + c * 4 + q] * (c < 3 ? K[i * 3 + c] : 1); const out=mm(M,L);
     if(x.slot==='watch'||x.slot==='bracelet'){
       const hand=r.f((B.names[i].includes('Left')?'Left':'Right')+'Hand');
-      if(hand>=0)for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86
+      if(hand>=0){
+       for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86;
+       const snug=x.slot==='watch'?.884:.795;
+       for(let t=0;t<12;t++)out[t]*=snug
+      }
     }
     if(x.slot==='neck'||x.slot==='back'){
      const thick=/hoodie|jacket|coat|puffer|zipup|denim/.test(v.cfg.parts.find(p=>p.slot==='top')?.k||v.cfg.c.top);
@@ -32048,7 +32405,7 @@ function sew516(a,d){
   function trim() { const now = new Set(); LIVE.forEach(v => { if (v.vis !== false && v.cfg) { now.add(v.body); v.cfg.parts.forEach(p => now.add(p.A)); } }); FILES.forEach(f => { if (f.A && !now.has(f.A)) down(f.A); }); const L = [...FILES].filter(([, f]) => f.A && !now.has(f.A)).sort((a, b) => a[1].used - b[1].used); while (L.length > 24) FILES.delete(L.shift()[0]); if (FB) { const gl = S.gl(); if (gl && FB.gl === gl) { gl.deleteFramebuffer(FB.f); gl.deleteTexture(FB.t); gl.deleteRenderbuffer(FB.d); } FB = null; } const C = S.canvas(); if (C && S.idle() && !S.shown() && !now.size) C.width = C.height = 4; }
 
   /* ---------- the round picture: one drawing for each different avatar, one after the other, when the page has a moment ---------- */
-  const PH = new Map(), KEYS = ["body", "build", "skin", "face", "eyes", "eyeColor", "brows", "mouth", "lips", "facial", "hair", "hairColor", "hat", "hatColor", "glasses", "glassesColor", "top", "topColor", "accent", "earrings", "neck", "jewelColor"]; let chain = Promise.resolve();
+  const PH = new Map(), KEYS = ["body", "build", "skin", "face", "eyes", "eyeColor", "brows", "mouth", "lips", "facial", "hair", "hairColor", "hat", "hatColor", "glasses", "glassesColor", "top", "topColor", "accent", "shirtColor", "earrings", "neck", "jewelColor"]; let chain = Promise.resolve();
   // a picture made once stays on this device until the next version of the site: a list of players costs nothing the second time
   const BOX = "tyd-avatar-style3-" + (VER.slice(3) || "0"), addr = k => { let a = 2166136261, b = 5381; for (let i = 0; i < k.length; i++) { a = Math.imul(a ^ k.charCodeAt(i), 16777619); b = Math.imul(b, 33) ^ k.charCodeAt(i); } return BASE + "photo/" + (a >>> 0).toString(36) + (b >>> 0).toString(36) + k.length; }; let boxP = null;
   const box = () => boxP || (boxP = (async () => { if (!window.caches) return null; for (const n of await caches.keys()) if (n.startsWith("tyd-avatar-") && n !== BOX) await caches.delete(n); const c = await caches.open(BOX), L = await c.keys(); for (let i = 0; i < L.length - 400; i++) await c.delete(L[i]); return c; })().catch(() => null));
@@ -32493,7 +32850,7 @@ const BWK = (function () {
   const mod = () => import(new URL("boardwalk/world.js?v=" + V, document.baseURI).href);
   function enter() {
     if(typeof vCheck==="function")vCheck(false);
-    if (!ME) return openLogin(true,SH2_BEEN?"in":"up"); if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
+    if (!ME) {openLogin(true,SH2_BEEN?"in":"up");afterLogin5162={to:"play"};return} if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
     const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
     el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><button type="button" class="bw-room" title="See players in this session" aria-haspopup="dialog"><b>The Boardwalk</b><span></span></button><button type="button" class="bw-b" data-a="menu" aria-label="Settings" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave" aria-label="Leave Boardwalk">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden></p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
     el.addEventListener("pointerdown",()=>delete el.dataset.padNav,true);
@@ -32950,6 +33307,7 @@ const BWK = (function () {
     if(id==="stopRadio")return q(v,".pipPlayer button")?.click();
     if(id==="owner"&&typeof openBoardwalkOwner==="function")return openBoardwalkOwner();
     if(id==="players")return q(v,".bws-head button")?.click();
+    if(id==="private")return boardMail5162();
     if(id==="map516")return q(v,".map516")?.click();
     if(id==="guide")return q(v,".t14-guide")?.click();
     if(id==="pets"){
@@ -32982,7 +33340,7 @@ const BWK = (function () {
       toggles.map(([key,text,sub])=>'<label class="bw-r bw-c"><span>'+text+(sub?'<small>'+sub+'</small>':'')+'</span><input type="checkbox" data-k="'+key+'" aria-label="'+text+'"></label>').join("");
     const map=window.BWPad,gamepad=map?.active();
     const titles=["Sound","Camera","Display","Controls","Quick"];
-    const quick=[["guide","Guide"],["bag","Bag"],["pets","My dogs"],["emote","Emotes"],["chat","Chat"],["players","Players"],["interact","Interact"]];
+    const quick=[["guide","Guide"],["bag","Bag"],["pets","My dogs"],["emote","Emotes"],["chat","Lobby chat"],["private", "Inbox"+(UNREAD?" ("+Math.min(99,UNREAD)+")":"")],["players","Players"],["interact","Interact"]];
     if(v.world?.town?.room?.preview)quick.splice(0,quick.length,["door","End preview"],["guide","Guide"],["players","Players"]);
     else if(v.world?.town?.room){
       const town=v.world.town;
@@ -33010,7 +33368,7 @@ const BWK = (function () {
     const localHelp='<h3>'+(mouse()?'Keyboard &amp; mouse':'Touch controls')+'</h3><dl class="bw-how">'+
       HOW().map(([a,b])=>'<dt>'+a+'</dt><dd><span>'+b.split('|').map(line=>'<span class="bw-line150">'+line+'</span>').join('')+'</span></dd>').join("")+'</dl>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.16.1</p>',actionGrid];
+      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.16.2</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -33301,7 +33659,7 @@ const BWK = (function () {
     (function gp(){
       if(v.win!==api)return;
       requestAnimationFrame(gp);
-      if(v.door149||v.read149||v.padText||document.hidden){armed=false;held=null;return}
+      if(v.door149||v.read149||v.padText||document.hidden||(inGameMail5162&&(T2.open()||document.querySelector(".askwrap.open")))){armed=false;held=null;return}
       const g=window.BWPad?.current();
       if(!g){armed=false;held=null;return}
       const B=i=>!!g.buttons[i]?.pressed,y=g.axes[1]||0,x=g.axes[0]||0;
@@ -33601,6 +33959,8 @@ const BWK = (function () {
   function confirmPurchase(name,p,data) {
     // Never confuse tickets earned in a game with the new wallet balance.
     if(name==="game_finish")api.flag("coast516")?.balance(data.balance);
+    else if(name==="bw_wheel516")api.flag("coast516")?.wheel?.(data);
+    else if(["bw_tiki_buy","surf_step"].includes(name))api.flag("coast516")?.balance(data.tickets);
     else if(data.state||["bw_state","home_state","bw_purchase","pier_buy","ticket_exchange"].includes(name))api.flag("coast516")?.balance(data.state?.tickets??data.tickets);
     // Only a server-accepted purchase unlocks. The transport can replay
     // a request after a dropped response, even while other receipts are queued.
@@ -33850,19 +34210,15 @@ const BWK = (function () {
       if (key) items.sort((a,b)=>(+b[key]||0)-(+a[key]||0));
     }
     p.node.replaceChildren(balances,tabs,meter,tools);
-    const premium=api.flag("premiumItems");
-    if(!book&&p.tab!=="Fish"&&window.bwVaultInventory144){
-      const label=el("p","p146-label","Sell vault items for");
-      const payout=window.vaultPayout146("",currency=>{
+    if(window.bwVaultInventory144){
+      const vault=btn("My Vault","bb-premium",()=>{
         if(p!==panel||p.busy)return;
         p.window.close();
-        window.bwVaultInventory144({currency,fromBag:true,back:()=>window.BWBag.open()})
+        window.bwVaultInventory144({fromBag:true,back:()=>window.BWBag.open()})
       });
-      p.node.append(label,payout)
+      vault.append(el("small","","Wear or sell prizes   ›"));
+      tabs.after(vault)
     }
-    if(premium&&!book&&p.tab!=="Fish")p.node.append(btn("Premium items  ›","bb-premium",()=>{
-      if(p!==panel||p.busy)return;p.window.close();premium(true)
-    }));
     if (d.on?.fishing===false) p.node.append(info("Fishing is paused. You can still browse your bag."));
     if (!d.kit && !book && p.tab!=="Fish") p.node.append(info("Ask the fisherman on the pier for your free rod and bait."));
     else if (!book && count>=max) p.node.append(info("Cooler full. Sell fish at the pier to make room."));
@@ -34001,13 +34357,16 @@ const BWK = (function () {
     // Keep movement paused and the avatar connected through every replay.
     let booth=null;
     let exhibitionTimer,sceneVersion=0,tourHidden152=true;
-    function beginTour(){
+    function beginTour(firstTrip){
       const w=A.world();
       if(!w?.tour||w.snapshot?.()?.inside||!A.free()||booth||line)return;
       const host=el("div","bw511-stage");
+      if(firstTrip)host.dataset.trip="first";
       let tidy;
       const win=A.win({title:"Boardwalk tour",full:true,cls:"bw512-tour",node:host,onClose(){
         booth=null;tidy?.();
+        if(A.world()!==w)return;
+        if(firstTrip)firstTrip(host.dataset.route==="kai");
         A.showMoveHint();
         refresh()
       }});
@@ -34016,8 +34375,9 @@ const BWK = (function () {
       try{
         tidy=w.tour(host,win.close);
         if(!tidy)return win.close();
-        tourHidden152=true;window.bwTour152?.remember();
-
+        tourHidden152=true;
+        if(!firstTrip)window.bwTour152?.remember();
+        return true
       }catch(e){win.close()}
     }
     function exhibits(){
@@ -34360,6 +34720,8 @@ function wheelFace516(c){
         turn(-d.slot*step);
         result.textContent=won?"You won "+won+" tickets!":d.remaining?"Last spin  ·  +"+d.last+" tickets":"Win 25, 50 or 100 tickets";
         detail.textContent="Your balance  ·  "+money(d.tickets)+" tickets";
+        const next=A.flag("coast516")?.wheelNext?.();
+        if(next&&d.remaining)detail.textContent+=" · "+next;
         if(won){announced=true;w.wheel516?.(won);result.classList.add("wh516-wintext")}
         if(d.remaining){
           mode="wait";tick()
@@ -35431,6 +35793,7 @@ const BWSocial = (function (A) {
   if(!s||mine(id))return;
   const k=String(id),mute=s.muted.has(k),blocked=s.blocks.has(k),visit=s;
   const opts=[];
+  if(!blocked)opts.push(["Private message",()=>boardMail5162(id)]);
   if(!blocked)opts.push([mute?"Unmute for me":"Mute for me",()=>{
    if(mute)s.muted.delete(k);else{s.muted.add(k);forget(id)}
    remember();A.say(mute?"Unmuted.":"Muted on this device.")
@@ -35627,7 +35990,11 @@ const BWSocial = (function (A) {
   const chat=tool("Lobby chat","M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-2-3V7a3 3 0 0 1 4-3ZM7 9h10M7 13h6",()=>toggle(panel.hidden,false));
   const unread=node("span","bws-unread");unread.hidden=true;chat.append(unread);
   const min=button("−",()=>toggle(false));min.setAttribute("aria-label","Minimize chat");
-  head.append(node("strong","","Lobby"),button("Players",players),min);
+  const mail=button("Inbox",()=>{toggle(false);boardMail5162()});
+  mail.setAttribute("aria-label","Private inbox");mail.id="privateChat5162";
+  const badgeMail=node("b","hidden");badgeMail.id="mailUnread5162";mail.append(badgeMail);
+  head.append(node("strong","","Lobby"),button("Players",players),mail,min);
+  setBadge(UNREAD);
   log.setAttribute("role","log");log.setAttribute("aria-label","Lobby messages");
   log.onscroll=()=>{if(!panel.hidden&&log.scrollHeight-log.scrollTop<=log.clientHeight+5)bottom()};
   input.type="text";input.maxLength=120;input.placeholder="Say something…";input.setAttribute("aria-label","Lobby message");input.enterKeyHint="send";input.autocomplete="off";
@@ -35906,7 +36273,9 @@ const BWSocial = (function (A) {
    get atSea(){return !!(sea.wet||sea.patrol?.riding)},
    get compass(){return stage==="swim"||stage==="return"},
    get kit(){return stage==="drive"},get patch(){return stage==="mend"},
-   get active(){return activeStage(stage)},get stage(){return stage},near,use,hint,menu,refresh,stop};
+   get active(){return activeStage(stage)},get stage(){return stage},
+   get fresh(){return revision===0&&stage==="idle"&&guides.mack.stage==="lights"},
+   near,use,hint,menu,refresh,stop};
   function brief(repeat=false){
    if(!outside()||!q.active)return;
    const expected=stage,resume=rejoin();
@@ -36417,10 +36786,11 @@ const BWSocial = (function (A) {
   const panels=box("coast-tabs",...Object.keys(groups).map(key=>{
    const tab=btn(key,()=>directions518(key));tab.setAttribute("aria-pressed",String(area===key));return tab
   }));
-  const items=[panels,box("t14-grid",...choices.map(k=>btn(title(k),()=>track(k),S.target===k?"primary":"")))];
-  if(S.surf?.active)items.push(btn("Track current quest",()=>track("surfer")));
-  if(S.target)items.push(btn("Stop directions",()=>track(null)));
+  const items=[];
+  if(S.surf?.active)items.push(btn("Track current quest",()=>track("surfer"),"primary"));
   S.coast?.extras(items);
+  items.push(panels,box("t14-grid",...choices.map(k=>btn(title(k),()=>track(k),S.target===k?"primary":""))));
+  if(S.target)items.push(btn("Stop directions",()=>track(null)));
   items.push(btn("Activities, wallet & tour",guide));
   show("Map · Choose a stop",items)
  }
@@ -37806,6 +38176,7 @@ const BWSocial = (function (A) {
     if(/trainer|breed|adopt|shepherd|labra|retriever|bulldog|rottweiler/.test(q))return draw("Directions","Adopt at the Pet Trainer after the care lesson.");
     if(/cape|mastery|prize|champion|hat|bubble|level|earn|jacket/.test(q))return draw("Directions","Buy prizes in order. Each pair raises your level through 4. Each cape raises it once after that.");
     if(/house|studio|cottage|home|rent|penthouse/.test(q))return draw("Directions","Visit a property sign on Shore Street to tour or buy a home.");
+    if(/twine|spool|kai|repair/.test(q))return draw("Home",s.coast?.twine?"You have the twine. Bring it to Kai at the surfboards.":s.coast?.questShelf?"Choose Sail twine on this shelf. One spool costs 10 tickets.":"Find Kai on the beach. Choose his introduction in Map.");
     if(/cheap|afford|budget|recommend/.test(q)){
      const pick=goods.filter(g=>unlocked(g)&&!g.owned&&g.price<=d.tickets).sort((a,b)=>a.price-b.price)[0];
      return draw("Home",pick?"Try the "+pick.name+" for "+num(pick.price)+" tickets.":"No new décor in your budget at this level. Try Can Knockdown for tickets.")
@@ -37816,7 +38187,7 @@ const BWSocial = (function (A) {
     tab=key;
     bank.textContent=key==="Bait"?num(b.pearls)+" Pearls":num(d.tickets)+" tickets";
     reply.textContent=line||({
-     Home:"Welcome! We stock the basics. I’m keeping the fries. More décor unlocks at the Prize Counter.",
+     Home:s.coast?.questShelf?"Kai’s sail needs a repair. Choose Sail twine below, then take the spool back to him.":"Welcome! We stock the basics. I’m keeping the fries. More décor unlocks at the Prize Counter.",
      Pets:"Share a treat with another player’s dog. Bowls and collars are for your dog.",
      Bait:"One refill tops up your equipped bait. Visit Bait & Tackle for gear upgrades.",
      Directions:"Pick a destination and follow the arrow. Each specialist handles their own upgrades."
@@ -38017,7 +38388,21 @@ const BWSocial = (function (A) {
   }
   visible(!s.navOff);
   const hasRide=()=>data?.rental&&(!data.active||until>Date.now());
-  const next=()=>data?.errand==="accepted"?(data.tickets>=10?"market":"cans"):"kaiGuide";
+  // A new visitor can use one free spin or play the arcade to earn the twine.
+  // Neither path advances the quest until the account confirms the balance.
+  let cooldown=0,offerNumber=0,firstShown=false;
+  const earn=()=>s.target==="wheel516"&&cooldown<=Date.now()?"wheel516":"cans";
+  const next=()=>data?.errand==="accepted"?(data.tickets>=10?"market":earn()):"kaiGuide";
+  function wheel(d){
+   if(!live(s)||!data)return;
+   cooldown=Date.now()+Math.max(0,d.remaining||0);
+   balance(d.tickets);
+   if(running()&&s.target==="wheel516"&&data.errand==="accepted"&&d.remaining&&d.tickets<10)move("cans")
+  }
+  function wheelNext(){
+   if(!running()||data.errand!=="accepted")return "";
+   return s.target==="market"?"Next, find Pip at Pier Supply":s.target==="cans"?"Next, play Can Knockdown":""
+  }
   function running(){return !s.surf?.active&&data&&data.errand!=="done"&&(data.guide==="on"||data.guide==="new"&&seeded)}
   function move(key){
    s.target=key;s.arrived=null;
@@ -38036,9 +38421,11 @@ const BWSocial = (function (A) {
    if(!Number.isFinite(value)||!live(s)||!data)return;
    data.tickets=value;
    if(s.data)s.data.tickets=value;
-   if(running()&&data.errand==="accepted"&&s.target==="cans"&&value>=10){
-    move("market");
-    if(!s.navOff)A.say("Enough tickets! Find Pip at Pier Supply.")
+   if(running()&&data.errand==="accepted"){
+    if(["cans","wheel516"].includes(s.target)&&value>=10){
+     move("market");
+     if(!s.navOff&&A.free())A.say("Enough tickets! Find Pip at Pier Supply.")
+    }else if(s.target==="market"&&value<10)move("cans")
    }
   }
   function receive(d){
@@ -38065,11 +38452,36 @@ const BWSocial = (function (A) {
   function begin(){
    if(!waiting||!data||!ready()||!s.surf?.stage||!A.free())return;
    waiting=false;
-   if(s.surf.active||s.target)return;
+   if(s.surf.active)return;
+   if(data.guide==="new"&&!s.surf.fresh)seeded=false;
+   if(s.target){
+    // Recover the right quest step after a lost receipt or another device.
+    if(running()&&["kaiGuide","market","cans","wheel516"].includes(s.target))move(next());
+    return
+   }
    if(hasRide())move(craft[data.rental].target);
    else if(running()){
+    // Don't take over a returning character, a swim or an activity that
+    // started while the initial account request was in flight.
+    const first=data.guide==="new"&&seeded&&data.errand==="offer"&&!firstShown;
+    if(first&&s.surf.fresh&&!s.v.ac.signal.aborted&&!s.navOff&&!sea?.wet&&
+        !s.request&&!A.flag("fishing")&&!window.hall516?.inside&&!world.snapshot()?.moving&&Date.now()-s.started<10000){
+     firstShown=true;
+     const started=A.flag("tour514")?.(follow=>{
+      if(!ready()||s.v.ac.signal.aborted||s.surf?.active||s.target||!running())return;
+      window.bwTour152?.remember();
+      if(follow){
+       visible(true);move("kaiGuide");
+       act("on",0,()=>{})
+      }else{
+       seeded=false;
+       act("paused",0,()=>{if(A.free())A.say("Start Kai’s errand anytime in Map.")})
+      }
+     });
+     if(started||!seeded)return
+    }
     move(next());
-    if(data.guide==="new"&&!s.navOff)A.say("Kai needs a hand by the surfboards.",3500)
+    if(first&&!s.navOff)A.say("Kai needs a hand by the surfboards.",3500)
    }
   }
   async function act(key,cost,success,booking=null){
@@ -38092,7 +38504,7 @@ const BWSocial = (function (A) {
   function pause(end=false){
    act(end?"off":"paused",0,()=>{
     seeded=false;
-    if(["kaiGuide","market","cans"].includes(s.target))move(null);
+    if(["kaiGuide","market","cans","wheel516"].includes(s.target))move(null);
     close();A.say(end?"Introduction closed · Resume in Map":"Progress saved · Resume in Map")
    })
   }
@@ -38102,26 +38514,47 @@ const BWSocial = (function (A) {
   }
   function offer(){
    if(!running()||s.surf?.near()?.id!=="surfer")return false;
-   const list=[];
+   const list=[],serial=++offerNumber;
+   let free;
    if(data.errand==="purchased"){
     list.push(lead("You found the twine!","“That’s just what I needed for the sail. You’ve got a place on my crew.”"),
+     text("Spool cost 10 tickets · Reward 15 tickets · Net gain 5 tickets"),
      btn("Give Kai the twine · +15 tickets",()=>{
       if(s.surf?.near()?.id!=="surfer")return tell("Move closer to Kai.");
       act("deliver",0,d=>{
-       move(null);close();window.BWBag.receipt("Kai’s errand complete · +15 tickets",true);
+       move(null);close();
+       const payout=d.replay?"Reward confirmed":"You earned 15 tickets";
        show("Welcome to the crew",[
-        lead("You earned 15 tickets","Talk to Kai for his compass quest, or explore the Boardwalk."),
-        btn("Talk to Kai",()=>s.surf.menu("kai"),"primary"),btn("Explore",close)])
+        lead(payout,"Your balance is now "+num(d.tickets)+" tickets. After the 10 tickets you spent on twine, you’re 5 tickets ahead."),
+        text(s.surf.captionFor("kai").startsWith("✓")?"You’ve finished both of Kai’s missions. Open Map to find your next stop.":"Next with Kai · "+s.surf.captionFor("kai")),
+        btn("Talk to Kai",()=>s.surf.menu("kai"),"primary"),btn("Explore",close)]);
+       if(!d.replay)try{world.unlock148?.(()=>live(s)&&!!s.panel)}catch{}
       })
      },"primary"))
    }else{
     const enough=data.tickets>=10,accepted=data.errand==="accepted";
-    list.push(lead("A spool for the sail","“Think you can get me some sail twine? Pip has it for 10 tickets at Pier Supply. I’ll give you 15 when you come back.”"),
-     text(enough?"You already have enough. Look for Sail twine on the Home shelf.":"Try Can Knockdown. Aim low and earn 5–15 tickets per winning round. You have "+num(data.tickets)+"."),
-     btn((accepted?"Continue":"Help Kai")+" · "+(enough?"Pier Supply":"Can Knockdown"),()=>accepted?track(next()):act("accept",0,()=>track(next())),"primary"))
+    const start=k=>{
+     if(s.surf?.near()?.id!=="surfer")return tell("Move closer to Kai.");
+     const go=()=>track(data.tickets>=10?"market":k==="market"?"cans":k);
+     if(accepted)go();else act("accept",0,go)
+    };
+    list.push(lead("A spool for the sail","“Can you bring me some sail twine? Pip sells it for 10 tickets at Pier Supply. I’ll pay you 15 when you get back.”"),
+     text(enough?"You have "+num(data.tickets)+" tickets. Find Sail twine on Pip’s Home shelf.":"You have "+num(data.tickets)+" of 10 tickets. Aim low at Can Knockdown to earn 5–15 per win, or take a free spin if it’s ready."),
+     btn((accepted?"Continue":"Help Kai")+" · "+(enough?"Pier Supply":"Can Knockdown"),()=>start(enough?"market":"cans"),"primary"));
+    if(!enough){
+     free=btn("Checking free spin…",()=>start("wheel516"));free.disabled=true;list.push(free)
+    }
    }
    list.push(btn("Pause for later",()=>pause()),btn("Skip introduction",()=>pause(true)));
-   show("Kai · First errand",list);return true
+   const panel=show("Kai · First errand",list);
+   if(free&&panel){
+    window.BWBag.rpc("bw_wheel516",{p_req:null}).then(d=>{
+     if(serial!==offerNumber||!live(s)||s.panel!==panel)return;
+     free.disabled=!(d.remaining===0&&Number.isFinite(d.tickets));
+     free.textContent=free.disabled?"Free spin available later":"Use free spin · 25–100 tickets"
+    }).catch(()=>{if(free.isConnected)free.hidden=true})
+   }
+   return true
   }
   function shelf(list,back,balance){
    if(data?.errand!=="accepted")return;
@@ -38134,7 +38567,7 @@ const BWSocial = (function (A) {
   }
   function navLabel(key){
    if(!running()||key!==next())return null;
-   return data.errand==="purchased"?"Return to Kai":data.errand==="offer"?"Meet Kai":key==="market"?"Buy twine at Pier Supply":"Can Knockdown · "+num(data.tickets)+"/10"
+   return data.errand==="purchased"?"4/4 · Return to Kai":data.errand==="offer"?"1/4 · Meet Kai":key==="market"?"3/4 · Buy twine at Pier Supply":key==="wheel516"?"2/4 · Free Prize Wheel":"2/4 · Can Knockdown · "+num(data.tickets)+"/10"
   }
   function extras(list){
    if(!s.surf?.active&&data&&data.errand!=="done"){
@@ -38256,7 +38689,8 @@ const BWSocial = (function (A) {
   function wake(){if(!document.hidden)refresh()}
   document.addEventListener("visibilitychange",wake);
   refresh();
-  return {near,use,offer,shelf,rentalMenu,extras,navLabel,toggle,visible,refresh,balance,tick,
+  return {near,use,offer,shelf,rentalMenu,extras,navLabel,toggle,visible,refresh,balance,wheel,wheelNext,tick,
+   get questShelf(){return running()&&data.errand==="accepted"},
    get twine(){return data?.errand==="purchased"},
    stop(){++read;map.remove();document.removeEventListener("visibilitychange",wake)}}
  }
@@ -38274,6 +38708,10 @@ const BWSocial = (function (A) {
    if(S.petGuide)return S.petGuide.walked?selectPet():guideTip();
    if(here()?.preview)return leave();
    if(!here()&&S.surf&&((S.target==="kaiGuide"&&S.surf.near()?.id==="surfer")||(S.target==="mackGuide"&&S.surf.near()?.id==="mack")))return S.surf.menu(S.target==="kaiGuide"?"kai":"mack");
+   if(!here()&&["cans","rings","hoops","prizes","wheel516","sand","bait"].includes(S.target)){
+    const action=S.v.el.querySelector('[data-station="'+S.target+'"]:not([hidden])');
+    if(action&&!action.disabled&&action.offsetWidth)return action.click()
+   }
    if(!here()&&S.target==="vaultlive"&&A.flag("live144")?.prompt())return A.flag("live144").open();
    if(!here()&&S.surf&&(S.target==="surfer"||(!S.target&&S.surf.near())))return S.surf.menu();
    if(!here()&&S.town.near()?.id==="tiki")return tikiMenu149();
@@ -39296,12 +39734,6 @@ const NEWS = (function () {
  const priorScope=padNavScope,priorBack=padBack;
  padNavScope=function(){return active?.el.isConnected?active.el:priorScope.apply(this,arguments)};
  padBack=function(scope){if(active&&scope===active.el)return active.el.querySelector(".t2-x").click();return priorBack.apply(this,arguments)};
- function entry(){
-   const anchor=$("nxduo");if(!anchor||$("pt5-enter"))return;
-   const b=button("","pt5-enter",()=>{if(saleMine())show()});b.id="pt5-enter";b.setAttribute("aria-haspopup","dialog");
-   b.append(tickets(),node("b",null,"Premium items for tickets or Tydraters"),node("strong",null,"›"));anchor.after(b)
- }
- if($("result")){new MutationObserver(entry).observe($("result"),{childList:true});entry()}
  const original=openItem;
  openItem=function(it){
    const result=original.apply(this,arguments);
@@ -39376,6 +39808,7 @@ const NEWS = (function () {
    });
    pill.setAttribute("role","status");actions.append(all);checkout.append(pill,clear,review);
    box.append(control,note,actions,grid,checkout);anchor.before(box);
+   if(vault)box.hidden=true;
    const s={uid:user(),key:saleKey(),box,refresh,live:same,wallet:()=>mode==="wallet",prices:()=>data,clearDraft:()=>draft.clear()};
    shelves.set(where,s);
    function same(){return box.isConnected&&shelves.get(where)===s&&s.uid===user()&&s.key===saleKey()&&mine()}
@@ -39593,7 +40026,7 @@ const NEWS = (function () {
     watch=setInterval(()=>{if(!live()){clearInterval(watch);w.close()}},300);
     const title=w.el.querySelector("h2"),badge=el("span","vi44-badge","Private view");
     title.after(badge);
-    const backTitle=fromBag?"‹ Bag":"‹ Station";
+    const backTitle=fromBag?"‹ Bag":back?"‹ Station":"‹ Boardwalk";
     const up=btn("t14-back vi44-up",backTitle,()=>selected?browse():w.close());
     const sync=btn("vi44-sync","Refresh",load);
     const bar=el("div","vi44-bar"),summary=el("span","vi44-summary");
@@ -39665,7 +40098,10 @@ const NEWS = (function () {
       }
     }
 
-    list.append(window.vaultPayout146(currency,k=>{currency=k;filter()},true),check,tools,status,grid);
+    const payout=window.vaultPayout146(currency,k=>{currency=k;filter()},true);
+    payout.setAttribute("aria-label","Browse or sell");
+    for (const n of payout.children)n.textContent=({all:"Collection",wallet:"Sell for Tydraters",tickets:"Sell for tickets"})[n.dataset.currency];
+    list.append(payout,check,tools,status,grid);
     detail.hidden=true;
     w.body.append(bar,list,detail);
     up.focus({preventScroll:true});
@@ -39717,6 +40153,39 @@ const NEWS = (function () {
       const notes=el("div","vi44-notes");
       notes.append(el("small","",TIER_LABEL[r.t]),el("strong","",r.n));
       addBadge(notes,r);
+      const slot=PREM_SLOT[r.n];
+      if(slot&&!r.boost&&r.c>r.held&&currency==="all"&&!avBagHat(r.n)){
+        const equip=btn("vi44-action","",async()=>{
+          if(!live()||equip.disabled||!equip.isConnected||selling)return;
+          const worn=wearOf(uid)?.[slot]===r.n;
+          equip.disabled=true;equipStatus.textContent="Saving…";
+          try{
+            const reply=await BWBag.rpc(worn?"wear_off":"wear_set",worn?{p_slot:slot}:{p_item:r.n});
+            if(!same())return;
+            WEAR.of.set(uid,reply.wear||{});
+            renderNav();document.dispatchEvent(new CustomEvent("avatar:saved",{detail:{avatar:ME.avatar,wear:reply.wear}}));
+            try{await BWK.api.world()?.refreshWear?.(reply.wear,ME.avatar)}catch{if(live())BWK.api.say("Outfit saved. Rejoin to refresh your look.")}
+            if(live()){equipStatus.textContent=worn?"Removed":"Equipped";labelWear()}
+          }catch(e){if(live())equipStatus.textContent=e.message||"Couldn’t update your outfit. Try again."}
+          finally{if(live())equip.disabled=false}
+        });
+        const labelWear=()=>equip.textContent=wearOf(uid)?.[slot]===r.n?"Take off":"Wear now";
+        const equipStatus=el("p","");equipStatus.setAttribute("role","status");labelWear();
+        notes.append(equip,equipStatus)
+      }
+      if(currency==="all"){
+        const left=r.c-r.held;
+        if(left>0&&offers.has(r.n))notes.append(btn("vi44-action","Sell for tickets",()=>{currency="tickets";selected=null;loadMode()}));
+        if(left>0&&!r.boost&&ordinary?.available())notes.append(btn("vi44-action","Sell for Tydraters",()=>{currency="wallet";selected=null;loadMode()}));
+        function loadMode(){
+          const mode=list.querySelector('[data-currency="'+currency+'"]');
+          if(mode)mode.click();else paint();
+          if(!live())return;
+          limit=Math.max(limit,items.length);paint();
+          const chosen=[...grid.querySelectorAll(".vi44-item")].find(x=>x.querySelector("b")?.textContent===r.n);
+          if(chosen)chosen.click();else browse()
+        }
+      }
       if(r.boost&&currency!=="tickets"){
         notes.append(el("p","",p9What(r.boost.kind,r.boost.tier)+" Use it at the Arena trainer."));
       }else{
@@ -39923,11 +40392,8 @@ const vaultHub516=(()=>{
      },'wv-main')
    }
    function shop(){
-     if(!uid){close();needSignIn('Sign in to see your vaults');return}
-     if(wardrobe(k)){
-       if(!wardrobePay516.ready(k)){draw();return}
-       close();window.buyWardrobe516(k,1)
-     }else{if(isPrem(k)&&!pvOn())return;close();AS2.buy.v=isPrem(k)?'premium':'';openStore(true)}
+     if(!uid){close();needSignIn('Sign in to see your vaults');afterLogin5162={to:"open",v:k};return}
+     close();window.storeVaultChoice5162(k)
    }
    function draw(focus=false){
      const top=focus?0:body.scrollTop,at=host.contains(document.activeElement)&&document.activeElement?.dataset?.vault;
@@ -39943,7 +40409,7 @@ const vaultHub516=(()=>{
           const previewBtn=button('',()=>{k=f;draw(true)},'wv-option'+(isPrem(f)?' wv-gold':''));
           previewBtn.dataset.vault=f;
           const title=node('b','',names(f));
-          previewBtn.append(cover(f),title,node('strong','',state(f)),clock(f),node('small','',price(f)+' each · Preview ›'));
+          previewBtn.append(cover(f),title,node('strong','',state(f)),clock(f),node('small','','Prizes & odds ›'));
           grid.append(previewBtn)
         }
        }
@@ -39951,17 +40417,12 @@ const vaultHub516=(()=>{
        else footer.append(button('Sign in to open',shop,'wv-main'))
      }else{
        const card=node('div','wv-summary'+(isPrem(k)?' wv-gold':'')),copy=node('div');
-       copy.append(node('strong','',state(k)),clock(k),node('small','',price(k)+' USD per single opening'));card.append(cover(k),copy);
+       copy.append(node('strong','',state(k)),clock(k),node('small','',wardrobe(k)?'Wear on your avatar':isPrem(k)?'Collectible or Arena boost':'Collectible'));card.append(cover(k),copy);
        body.append(back,card,preview(k));const q=stock(data||{});
        if(uid){
         if(free(k)&&q[free(k)])footer.append(claim(free(k),q[free(k)]));
         if(q[k])footer.append(claim(k,q[k]));
-        const ok=wardrobe(k)?wardrobePay516.ready(k):!isPrem(k)||pvOn();
-        const buy=button(ok?(wardrobe(k)?'Review purchase · '+price(k):'See item packs'):'Checkout unavailable',shop,'wv-link');
-        buy.disabled=!ok||!data;footer.append(buy);
-        if(wardrobe(k)&&data&&!ok)wardrobePay516.check(k,buy,enabled=>{
-          buy.disabled=!enabled;buy.textContent=enabled?'Review purchase · '+price(k):'Checkout unavailable'
-        })
+        footer.append(button('View in Store',shop,'wv-link'));
        }else footer.append(button('Sign in to open',shop,'wv-main'))
      }
      if(failed)footer.prepend(button('Retry balance',refresh,'wv-main'));
@@ -40004,7 +40465,7 @@ const wardrobePay516=(()=>{
    const premium=k==='premium_clothing',tip=premium?'The Premium copy qualifies for the ticket exchange.':'Normal copies do not qualify for the ticket exchange.';
    const title=vaultHub516.names(k)+' Vault';
    as2Checkout('Review purchase',as2Row('One opening',title)+as2Row('Total',money(price(k)/100)+' USD','gold'),
-    'One random wearable from 150 designs. '+odds+'. '+tip+' Your opening will be saved in Vaults.','wardrobe516',
+    'One random wearable from 150 designs. '+odds+'. '+tip+' Find your opening in My Vault → Open vaults.','wardrobe516',
     ()=>ME?.id===id?as2Pay(configure(k,{request_id}),()=>{}):undefined)
  }
  // A return URL can show a receipt but cannot credit an opening or trigger a new payment.
@@ -40016,21 +40477,24 @@ const wardrobePay516=(()=>{
    history.replaceState(history.state,'',clean);
    for(let i=0;i<40&&!ME;i++)await vSleep(500);
    if(!ME||!sb)return;
-   const owner=ME.id;if(!ok){toast('Checkout closed.');return}
+   const owner=ME.id;if(!ok){
+     if (!location.search && !$("home").classList.contains("hidden") && !BWK.on) window.storeVaultChoice5162(back);
+     toast('Checkout closed.');return
+   }
    for(let n=0;n<8;n++){
      if(ME?.id!==owner)return;
      try{
       const {data,error}=await vTimed(sb.rpc('wardrobe_order_status516',{p_request:receipt}),4500);
       if(ME?.id!==owner)return;
       if(!error&&data?.received===true&&price(data.kind)){
-       toast('✓ '+vaultHub516.names(data.kind)+' opening delivered. Choose Vaults when you’re ready.');
+       toast('✓ '+vaultHub516.names(data.kind)+' opening delivered. Go to My Vault → Open vaults.');
        loadClaimState().then(refreshDailyCards).catch(()=>{});return
       }
      }catch{}
      if(n===0)toast('Checking your clothing order. Please wait before buying again.');
      await vSleep(1700)
    }
-   if(ME?.id===owner)toast('Delivery is unconfirmed. Check Vaults later or contact Support before purchasing again.',true)
+   if(ME?.id===owner)toast('Delivery is unconfirmed. Check My Vault → Open vaults or contact Support before purchasing again.',true)
  }
  setTimeout(()=>onReturn().catch(()=>{}),500);
  return {buy,check,ready}

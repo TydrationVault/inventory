@@ -1,11 +1,11 @@
-import {patrol515} from './patrol515.js?v=18f5be870a';
+import {patrol515} from './patrol515.js?v=2d9651e653';
 import {freeSea,onSea} from './seas.js?v=18f5be870a';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
-import {directions,bearing148} from './directions.js?v=18f5be870a';
+import {directions,bearing148} from './directions.js?v=2d9651e653';
 import * as street from './land.js?v=18f5be870a';
-import {surfer} from './surfer.js?v=18f5be870a';
+import {surfer} from './surfer.js?v=2d9651e653';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
 const launchZ=33.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));

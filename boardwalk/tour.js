@@ -61,7 +61,7 @@ export const tourStops=[
   'Open a vault at the gold stage. The first player gets the spotlight for up to 10 minutes. Others can open privately. Press Open Next to keep going. Legendary and Mythic drops start a dance.',
   stage),
  stop('inventory','The Vault','Choose what to sell',
-  'Open your collection here or from your bag. Filter by tickets or Tydraters. Only copies with the Premium badge can sell for tickets. Check your payout before confirming.',
+  'Open your collection here or from your bag. Look for the Premium badge to find items you can sell for tickets. Check the payout before confirming.',
   {...stage,range:10.7,rise:1.48,yaw:pi+.35,wide:9.3}),
  stop('bait','Bait & Tackle','Pick up your free rod',
   'Get your free rod and 30 bait in Shop. Follow First Haul and catch 10 fish. Shop shows your current gear quest. Visit Bait refills for more bait.',
@@ -128,11 +128,24 @@ function pan(from,to,t){
   lerp(from[2],to[2],u),turn(from[3],to[3],u),lerp(from[4],to[4],u)+.1*arc]
 }
 
+// New arrivals practice the controls in the game after two camera shots.
+// Keep every location available on the full tour in Map.
+const firstTrip=[
+ stop('gate','First steps  /  1 of 2','Welcome to the Boardwalk',
+  (pad,touch)=>pad?'Move with the left stick. Look around with the right stick. Press {jog} to jog and {interact} to talk or play.':
+  touch?'Move with the stick on the left. Push all the way to run. Swipe on the right to look around. Tap the action that appears near a person or game.':
+  'Move with WASD. Hold Shift to jog and drag to look around. Press E near a person or game to interact.',gate),
+ stop('surfer','First steps  /  2 of 2','Meet Kai on the beach',
+  (pad,touch)=>'Follow the gold arrow to the surfboards. '+(pad?'Press {interact}':touch?'Tap Talk to Kai':'Press E')+' to start the errand. Earn tickets on the pier, spend 10 on sail twine and bring it back for 15. Check Map for your next stop.',
+  shot(37.39,1.09,12.4,-2.43,4.48,.89,4.03))
+];
 export function tourPanel(host,close,finish){
+ const starting=host.dataset.trip==='first';
+ const stopsList=starting?firstTrip:tourStops;
  const root=host.attachShadow({mode:'open'}),ac=new AbortController(),signal=ac.signal;
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const coarse=matchMedia('(pointer: coarse)');
- const total=tourStops.length;
+ const total=stopsList.length;
  root.innerHTML=`<style>
  :host{position:absolute;inset:0;display:block;isolation:isolate;font:500 16px/1.4 system-ui,sans-serif;color:#f4fbff;background:linear-gradient(#09223d35,transparent 18%,transparent 59%,#04142585);pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--safe:env(safe-area-inset-bottom,0px);--inset:clamp(10px,2.4vw,26px)}
  *,*::before,*::after{box-sizing:border-box}
@@ -208,6 +221,16 @@ export function tourPanel(host,close,finish){
  .progress{margin:6px 0 4px}
  .meta{font-size:10px}
  }
+ :host([data-trip="first"]) header{justify-content:flex-end}
+ :host([data-trip="first"]) section{top:auto;bottom:calc(var(--inset) + var(--safe));transform:translateX(-50%);cursor:default;width:min(536px,calc(100% - 2*var(--inset)));background:linear-gradient(110deg,#0c2c47fa,#06192dfc);border:1px solid #e5c47b91;box-shadow:0 12px 40px #00122566;max-height:calc(52% - var(--safe))}
+ :host([data-trip="first"]) .progress{margin-top:13px;gap:5px}
+ :host([data-trip="first"]) .here{flex:1}
+ :host([data-trip="first"]) .hint{font-size:12px}
+ :host([data-trip="first"]) .next{flex:1}
+ :host([data-trip="first"]) .auto{margin:0}
+ :host([data-trip="first"]) .meta{letter-spacing:1.8px;font-size:11px;color:#97e8db}
+ :host([data-trip="first"]) h2{font-family:Georgia,serif;font-weight:normal}
+ @media(max-width:420px){:host([data-trip="first"]) .auto span{display:none}}
  </style>
  <header>
   <button type="button" class="stops" aria-expanded="false" aria-controls="index"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M17 7l-3 7-7 3 3-7z"/><circle cx="12" cy="12" r=".65"/></svg><span></span></button>
@@ -228,11 +251,16 @@ export function tourPanel(host,close,finish){
  </section>
  <div class="list" id="index" hidden><h2>Choose a stop</h2><nav aria-label="Boardwalk stops"></nav></div>`;
  const $=q=>root.querySelector(q),btn=$('.next'),stops=$('.stops'),list=$('.list'),card=$('section');
+ if(starting){
+  stops.hidden=true;
+  $('.skip').firstChild.textContent='Explore on my own';
+  $('.skip svg').remove();
+ }
  const bars=[...root.querySelectorAll('i')],numbers=n=>String(n+1).padStart(2,'0');
  let page=0,done=false,viewing=false,previous=null,elapsed=0,dwell=0,travel=0,take=null,cut=false,jumpIndex=0;
  let device='',padIndex=null,buttons=[];
  const currentPad=()=>window.BWPad?.current?.()||null;
- const route=tourStops.map(({key,title},i)=>{
+ const route=stopsList.map(({key,title},i)=>{
   const b=document.createElement('button'),num=document.createElement('b');
   b.type='button';b.dataset.stop=key;num.textContent=numbers(i);b.append(num,title);
   b.onclick=()=>{select(i);picker(false)};
@@ -248,6 +276,7 @@ export function tourPanel(host,close,finish){
  $('.auto path').setAttribute('d','M2 12Q12 -2 22 12Q12 26 2 12M15 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0');
  $('.auto').setAttribute('aria-label','Look at the scene');
  function picker(open){
+  if(starting)return;
   viewing=false;$('.scene149').hidden=true;list.hidden=!open;card.hidden=open;stops.setAttribute('aria-expanded',String(open));
   $('.stops span').textContent=open?'Close stops':'Stops  ·  '+(page+1)+' / '+total;
   jumpIndex=page;
@@ -258,26 +287,26 @@ export function tourPanel(host,close,finish){
   route[jumpIndex].focus({preventScroll:true});route[jumpIndex].scrollIntoView({block:'nearest'})
  }
  function caption(pad){
-  const s=tourStops[page],mode=window.BWPad?.mode(),touch=mode?mode==='touch':coarse.matches;
+  const s=stopsList[page],mode=window.BWPad?.mode(),touch=mode?mode==='touch':coarse.matches;
   if(mode!=='pad')pad=null;
   const icon=k=>window.BWPad?.prompt(k==='A'?0:k,pad)||'A';
   const msg=typeof s.text==='function'?s.text(!!pad,touch):s.text;
   $('p').textContent=msg.replace(/\{(\w+)\}/g,(_,k)=>icon(k));
-  $('.hint').textContent=pad?icon('A')+' next  ·  D-pad left to go back  ·  '+icon(1)+' skip':
+  $('.hint').textContent=starting&&!pad?'Find the full tour in Map whenever you want.':pad?icon('A')+' next  ·  D-pad left to go back  ·  '+icon(1)+' skip':
    touch?'Tap Next to continue · Look shows the view':'Click Next to continue · Look shows the view';
   dwell=Math.max(6.7,1.8+msg.split(/\s+/).length*.32)
  }
  function select(i,continuous=false){
   if(done||i<0)return;
-  if(i>=total)return close();
+  if(i>=total){if(starting)host.dataset.route='kai';return close()}
   page=i;elapsed=0;cut=!continuous;take=null;
-  const s=tourStops[i];$('.new').hidden=i!==0;
+  const s=stopsList[i];$('.new').hidden=i!==0||starting;
   host.dataset.stop=s.key;
   $('.stops span').textContent='Stops  ·  '+(i+1)+' / '+total;
   $('.place').textContent=s.place;$('.earn').textContent=s.award;
   $('h2').textContent=s.title;caption(currentPad());
   $('.back').disabled=!i;
-  $('.next span').textContent=i===total-1?'Play':'Next';
+  $('.next span').textContent=i===total-1?(starting?'Find Kai':'Play'):'Next';
   bars.forEach((bar,n)=>{
    bar.className=n<i?'past':n===i?'here':'';
    route[n].setAttribute('aria-current',n===i?'step':'false')
@@ -288,12 +317,12 @@ export function tourPanel(host,close,finish){
  const advance=()=>select(page+1);
  const back=()=>{if(page)select(page-1)};
  const pause=()=>preview(!viewing);
- $('.new').onclick=()=>{select(tourStops.findIndex(s=>s.key==='buoys'));btn.focus({preventScroll:true})};
+ $('.new').onclick=()=>{select(stopsList.findIndex(s=>s.key==='buoys'));btn.focus({preventScroll:true})};
  btn.onclick=advance;$('.back').onclick=back;$('.skip').onclick=close;
  $('.auto').onclick=pause;stops.onclick=()=>picker(list.hidden);
  root.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.target.closest('button'))return;
-  if(!list.hidden)return;advance()
+  if(!list.hidden||starting)return;advance()
  },{signal});
  // Empty space between the card and skip control is the shadow host itself.
  host.addEventListener('click',e=>{
@@ -344,13 +373,13 @@ export function tourPanel(host,close,finish){
    if(key>=0)action(({1:'skip',9:'skip',0:'next',2:'pause',3:'stops',14:'left',15:'right',12:'up',13:'down'})[key])
   }else padIndex=null;
   if(done)return;
-  const s=tourStops[page],step=Math.min(.12,Math.max(0,dt));
+  const s=stopsList[page],step=Math.min(.12,Math.max(0,dt));
   if(!take){
    take=previous||frame(s,cam,0);
    // Only glide across short open routes. Across town, cut between shots
    // rather than flying through architecture, walls, or the far edge of land.
    const target=frame(s,cam,0),span=Math.hypot(target[0]-take[0],target[2]-take[2]);
-   travel=cut||still||s.key==='market'||tourStops[page-1]?.key==='market'||span>14||span<.2?0:Math.min(1.25,.28+span*.09)
+   travel=cut||still||s.key==='market'||stopsList[page-1]?.key==='market'||span>14||span<.2?0:Math.min(1.25,.28+span*.09)
   }
   if(list.hidden)elapsed+=step;
   const shown=Math.max(0,elapsed-travel),progress=Math.min(1,shown/dwell);

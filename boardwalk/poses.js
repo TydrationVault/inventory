@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=18f5be870a';
+import {at,turn} from './wardrobe.js?v=2d9651e653';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -40,7 +40,7 @@ export function actions(v,r,group){
   const cup=group.userData.cup149&&(!surfStage||surfStage==='idle')&&!low&&!kind;
   const mounted515=['atv','ski','rescue'].includes(surfStage);
   const chore=group.userData.work517,pull=group.userData.pull517;
-  const surfing=group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const surfing=group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -109,6 +109,33 @@ export function actions(v,r,group){
     direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
    }
    k=weight
+  }
+  if(group.userData.rescuePose){
+   // The same swimmer keeps a full rig through the ring, the passenger
+   // saddle and the piggyback walk. Targets are in the rig's own space.
+   const {mode,age}=group.userData.rescuePose;
+   const pulse=sin(age*2.7);k=1;
+   if(mode==='float'){
+    const wave=sin(age*6);
+    body(.04+.025*pulse,-.08,.03*wave,-.06);
+    arm('Right',[-.38+.114*wave,1.815-.047*wave*wave,.129],[.48*wave,1,.1]);
+    arm('Left',[.317,1.307,.267],[-.45,-.43,.87],.32);
+    for(const [s,g] of both){
+     direct(s+'UpLeg',s+'Leg',[g*.16,-1,.16+g*.18*pulse]);
+     direct(s+'Leg',s+'Foot',[g*.03,-1,-.32+g*.24*pulse]);
+     direct(s+'Foot',s+'ToeBase',[g*.04,-1,.25]);
+    }
+   }else{
+    const seated=mode==='ski';
+    body(seated?.16:.285,.045*pulse,.017*pulse,seated?-.039:-.073);
+    rot('Neck',Y,.092*pulse);
+    for(const [s,g] of both){
+     reach(s+'UpLeg',s+'Leg',s+'Foot',seated?[g*.34,.436,.105]:[g*.305,.51,.055],[g*.59,-.11,1]);
+     direct(s+'Foot',s+'ToeBase',[g*.08,seated?-.46:-.88,.9]);
+     arm(s,seated?[g*.201,1.21,.614]:[g*.256,1.411,.402],[-g*.9,seated?-.15:-.49,.6],.83)
+    }
+   }
+   return
   }
   if(group.userData.beachPose){
    k=1;

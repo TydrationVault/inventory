@@ -212,7 +212,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   }
   const AREA = n => /Hand/.test(n) ? "hands" : /ForeArm|LeftArm|RightArm/.test(n) ? "arms" : /Foot|Toe/.test(n) ? "feet" : /UpLeg|LeftLeg|RightLeg/.test(n) ? "legs" : /Hips/.test(n) ? "hips" : /Head|headfront|Neck/.test(n) ? "head" : "torso";
   function areaOf(A, e) {
-    if (A.area) return A.area; const n = A.idx.length / 3, o = new Array(n).fill(""); const R = e && e.areaRanges;
+    if (A.area) return A.area; const n = A.idx.length / 3, o = new Array(n).fill(""); const R = A.fittedAreas || (e && e.areaRanges);
     if (R) for (const k in R) for (const r of Array.isArray(R[k][0]) ? R[k] : [R[k]]) for (let i = r[0]; i < Math.min(n, r[0] + r[1]); i++) o[i] = k;
     else if (A.skin) for (let i = 0; i < n; i++) { const c = {}; for (let k = 0; k < 3; k++) { const v = A.idx[i * 3 + k]; for (let q = 0; q < 4; q++) { const w = A.wts[v * 4 + q]; if (w) { const a = AREA(A.names[A.joints[A.jidx[v * 4 + q]]]); c[a] = (c[a] || 0) + w; } } } o[i] = Object.keys(c).reduce((a, b) => c[b] > c[a] ? b : a); }
     return A.area = o;
@@ -246,7 +246,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   /* ---------- the movements. A body file may bring its own clips (idle, wave, happy, sad, cheer); these are used when it doesn't ---------- */
   const DUR = { wave: 2.6, happy: 2.4, sad: 3.2, cheer: 2.8 };
   const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const REST = { u: [.20, -1, .02], f: [.08, -1, .26], h: [0, -1, .16] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
+  const REST = { u: [.165, -1, -.117], f: [.018, -1, .315], h: [-.092, -1, .156] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
   function moves(name, t) {                                                                         // -> how much, both arms, spine, head, how high
     const k = DUR[name] ? sm(t / .35) * sm((DUR[name] - t) / .45) : 0, o = { k, L: REST, R: REST, sp: [0, 0, 0], hd: [0, 0, 0], y: 0 }; if (!k) return o; const s = Math.sin;
     if (name === "wave") { const q = s(t * 9.5) * .34; o.R = { u: [.60, -.50, .42], f: [.14 + q, 1, .22], h: [.10 + q * 1.5, 1, .15] }; o.hd = [0, 0, -.07]; o.sp = [0, 0, .035]; }
@@ -265,21 +265,37 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
       bend("Spine", [m.sp[0] * k * .5, sw * .012, m.sp[2] * k * .5 + sw * .010]); bend("Spine2", [m.sp[0] * k * .5 - br * .010, sw * .014, m.sp[2] * k * .5]); bend("Neck", [m.hd[0] * k * .4, m.hd[1] * k * .4, 0]); bend("Head", [m.hd[0] * k * .6 + br * .006, m.hd[1] * k * .6 - sw * .05 + (v.film ? 0 : Math.sin(v.life * .27) * .04), m.hd[2] * k + sw * .012]);
       for (const [s, g, a] of [["Left", 1, m.L], ["Right", -1, m.R]]) { const d = n => { const x = mix(REST[n], a[n], k); return [x[0] * g, x[1], x[2]]; }, u = d("u"); u[0] += g * br * .006 + sw * .008; aim(W, r, s + "Arm", s + "ForeArm", u); aim(W, r, s + "ForeArm", s + "Hand", d("f")); aim(W, r, s + "Hand", s + "HandMiddle4", d("h")); }
       if (k && m.y) for (let i = 0; i < A.n; i++) W[i * 16 + 13] += m.y * k * (r.hi - r.lo) / 1.75; }
+    // Relax the stance and turn each foot a few degrees away from
+    // the midline. Stride IK and seated poses can still place the foot.
+    for(const side of ["Left","Right"]){
+      const i=r.i[side+"Foot"];
+      if(i>=0)turn(W,r.kids[i],at(W,i),[0,1,0],side==="Left"?.089:-.089)
+    }
     // breathing (the chest gets a little deeper) and the body shape: only the skin around a bone, never the bones after it
-    const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.55); x = C.f[0] * e; y = C.f[1] * e; z = C.f[2] * e; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
+    const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.48); x = C.f[0] * e * .896; y = C.f[1] * e * .926; z = C.f[2] * e * .925; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
     for(const s of ["Left","Right"]){
       const i=r.i[s+"UpLeg"]*3;
-      v.KB[i]*=.87;v.KB[i+2]*=.85
+      v.KB[i]*=.975;v.KB[i+2]*=.957
+    }
+    if(C.shortSleeve){
+      for(const name of ["LeftArm","RightArm"]){
+        const i=r.i[name];if(i<0)continue;
+        v.KB[i*3]*=.865;v.KB[i*3+2]*=.865
+      }
+      for(const name of ["LeftForeArm","RightForeArm"]){
+        const i=r.i[name];if(i<0)continue;
+        v.KB[i*3]*=.945;v.KB[i*3+2]*=.945
+      }
     }
     if(C.cover?.includes("arms")){
-      const sleeve = C.c.body==="fem" ? .949 : .907;
+      const sleeve = C.c.body==="fem" ? .955 : .915;
       for(const name of ["LeftArm","RightArm","LeftForeArm","RightForeArm"]){
         const i=r.i[name]; if(i<0)continue;
-        const scale=name.includes("ForeArm")?.984:sleeve;
+        const scale=name.includes("ForeArm")?.966:sleeve;
         v.K[i*3]*=scale; v.K[i*3+2]*=scale;
         // The hands include the full wrist. Minimize the hidden extension
         // under long sleeves to avoid punching through the elbow and cuffs.
-        if(name.includes("ForeArm")){v.KB[i*3]*=.70;v.KB[i*3+2]*=.70}
+        if(name.includes("ForeArm")){v.KB[i*3]*=.805;v.KB[i*3+2]*=.805}
       }
     }
   }
@@ -510,6 +526,10 @@ function tailor516(A,url){
  if(!shirt&&!pants)return;
  const p=A.pos,n=A.nrm,gauss=(y,r)=>Math.exp(-(y*y)/(r*r));
  const names=Array.from(A.joints,i=>A.names[i].split(':').pop());
+ const tee=/\/(?:tee|jersey|polo|vneck)(?:-fem)?\.glb$/.test(url);
+ const knit=tee||/hoodie|sweater|flannel|zipup/.test(url);
+ const arms=[names.indexOf('LeftArm'),names.indexOf('RightArm')];
+ const elbows=[names.indexOf('LeftForeArm'),names.indexOf('RightForeArm')];
  for(let i=0,j=0;i<p.length;i+=3,j+=4){
   const x=p[i],s=x<0?-1:1,X=Math.abs(x),y=p[i+1],z=p[i+2];
   if(pants){
@@ -517,28 +537,85 @@ function tailor516(A,url){
     const taper=((/baggy|cargo|sweats/.test(url)?.072:.147)*gauss(y-.275,.196)+.065*gauss(y-.552,.058));
     p[i]=x-s*taper*(X-(.12-.021*Math.max(0,y-.23)));
     p[i+2]=z*(1-taper);
+    if(/shorts|bball/.test(url)){
+     const hem=sm((.87-y)/.177);
+     p[i]=s*(.101+(Math.abs(p[i])-.101)*(1-.104*hem));
+     p[i+2]*=1-.095*hem;
+    }
    }
    continue
   }
   let sleeve=0;
   for(let k=0;k<4;k++)if(/Arm|Hand/.test(names[A.jidx[j+k]]))sleeve+=A.wts[j+k];
-  const neck=sm((1.49-y)/.132),waist=gauss(y-1.128,.155);
-  // Sleeves had two overlapping puffs. Fit each radial ring to the elbow,
-  // preserve its trim and reduce surplus fabric towards the wrist.
-  const u=sm((1.40-y)/.23),towardHand=sm((1.178-y)/.158);
+  // Relax the shoulder line across the shirt and cap. Both pieces
+  // share the same slope so that the torso meets the upper arm.
+  const shoulder=sm((y-1.304)/.132)*sm((X-.038)/.216);
+  const waist=gauss(y-1.118,.15),neck=sm((1.49-y)/.123);
   const ax=.2504+(1.1755-y)*(y<1.1755?.19:.261),az=.008+(1.1755-y)*(y<1.1755?.192:.033);
-  const taper=1-.158*neck-.145*u-.063*towardHand-.074*gauss(y-1.146,.085)+.079*gauss(y-1.028,.045);
-  const puffy=/puffer|hoodie/.test(url)?.045:0;
-  const chest=1-.043*neck-.059*waist+.044*gauss(y-.97,.065);
   const w=sm((sleeve-.03)/.76);
-  p[i]=s*(X*chest*(1-w)+(ax+(X-ax)*(taper+puffy))*w);
-  p[i+2]=z*(1-.063*waist)*(1-w)+(az+(z-az)*(taper+puffy))*w;
+  const thickness=/puffer/.test(url)?.088:/hoodie|sweater|coat/.test(url)?.042:0;
+  const chest=1-.054*neck+.058*waist+.035*gauss(y-.98,.071);
+  // Reduce the shoulder cap and taper down to a fitted cuff.
+  // Keep the jacket's different trims, pocket panels and UV seams.
+  const elbow=gauss(y-1.173,.057),cuff=sm((1.108-y)/.085);
+  const fit=.806-.105*sm((1.34-y)/.13)-.018*elbow-.055*cuff+thickness;
+  p[i]=s*(X*chest*(1-w)+(ax+(X-ax)*fit)*w);
+  p[i+1]=y-.029*shoulder;
+  // Curve the yoke down towards the shoulder, overlapping the sleeve
+  // even on narrow fits. Ease the waist and retain the jacket hem.
+  if(w<.6){
+   const seam=sm((y-1.375)/.071)*sm((X-.062)/.087);
+   p[i+1]+=.013*seam-.011*sm((X-.081)/.145)*sm((y-1.348)/.123);
+   p[i]*=1-.016*seam;
+   if(knit)p[i+1]+=.012*seam*(1-sm((X-.142)/.052))
+  }
+  p[i+2]=z*(1-.025*waist)*(1-w)+(az+(z-az)*(fit+.046))*w;
+  if(w>.99){
+   // Both panels follow the same elbow bend. Tuck each hidden
+   // extension into the neighbouring sleeve to avoid a second bulge.
+   const index=s>0?0:1,upper=arms[index],fore=elbows[index],side=A.jidx[j]===fore;
+   if(upper<0||fore<0)continue;
+   const u=sm((1.242-y)/.132);
+   const taper=1-.195*(side?sm((y-1.141)/.059):sm((1.186-y)/.062));
+   p[i]=s*ax+(p[i]-s*ax)*taper;
+   p[i+2]=az+(p[i+2]-az)*taper;
+   A.jidx[j]=upper;A.jidx[j+1]=fore;
+   A.wts[j]=1-u;A.wts[j+1]=u;A.wts[j+2]=A.wts[j+3]=0;
+   // Gradual change of circumference from biceps to the wrist band.
+   // Project wide rings around the arm axis, retaining the cuff seam.
+   const length=Math.hypot(p[i]-s*ax,p[i+2]-az);
+   const radius=.044+.016*sm((y-1.173)/.112)-.009*sm((1.131-y)/.093)+thickness*.055;
+   const t=sm((1.345-y)/.104)*sm((length/radius-.70)/.33);
+   const m=1+.82*t*(radius/Math.max(length,.001)-1);
+   p[i]=s*ax+(p[i]-s*ax)*m;p[i+2]=az+(p[i+2]-az)*m;
+   // Fit knits in an arm-aligned frame, independent of sleeve
+   // length. The cuff follows the biceps, then falls toward the outside.
+   if(knit&&y>1.18){
+    const along=(X-.187)*.25-(y-1.42)*.968;
+    const lateral=(X-.187)*.968+(y-1.42)*.25;
+    const sweep=sm((along+.067)/.123)*(1-sm((along-.164)/.065));
+    const armLine=.187+.25*along,zLine=along*.0318;
+    const r0=Math.hypot(lateral,z-zLine);
+    const r1=(tee?.068:.07)-.008*sm((along-.039)/.148);
+    const drape=1+sweep*(r1/Math.max(r0,.022)-1);
+    const x=armLine+.968*lateral*drape,z1=zLine+(z-zLine)*drape;
+    const edge=sm((lateral+.079)/.156);
+    const weight=sm((along+.079)/.102)*(1-sm((along-.153)/.071));
+    const low=sm((along+.01)/.123)*(tee?.031:.021);
+    const y1=1.42-.968*along+.25*lateral*drape-.025*(1-sm((along+.023)/.18))-(.14+.81*edge)*low;
+    p[i]+=weight*(s*x-p[i]);p[i+1]+=weight*(y1-p[i+1]);p[i+2]+=weight*(z1-p[i+2]);
+   }
+   // Smooth the highlight over the two underlying sleeve meshes.
+   const f=.93*gauss(y-1.167,.105),dx=p[i]-s*ax,dz=p[i+2]-az;
+   const dy=.203*s*dx+.12*dz,r=Math.hypot(dx,dy,dz)||1;
+   n[i]=n[i]*(1-f)+dx*f/r;n[i+1]=n[i+1]*(1-f)+dy*f/r;n[i+2]=n[i+2]*(1-f)+dz*f/r
+  }
   // Mark the original GLB's inner fabric panel, preserving its shaded UV.
   // A positive U offset identifies the panel to both shaders.
   const k=i/3,m=url.match(/^top\/(jacket|suit|leather|denim)(?:-fem)?\.glb$/);
   if(m){
    const [start,count]=({jacket:[720,45],denim:[680,45],leather:[680,20],suit:[664,30]})[m[1]];
-   if(k>=start&&k<start+count){A.uv[2*k]+=2;A.shirtPanel=true}
+   if(k>=start&&k<start+count){p[i+2]+=.0022;A.uv[2*k]+=2;A.shirtPanel=true}
   }
  }
 }
@@ -553,8 +630,9 @@ function sculpt516(A,e){
   if(y<.969||X<.092)continue;
   const ax=.2504+(1.1755-y)*(y<1.1755?.19:.261),az=.008+(1.1755-y)*(y<1.1755?.192:.033);
   const shoulder=G(y-1.433,.043),biceps=G(y-1.289,.047),joint=G(y-1.18,.029),forearm=G(y-1.106,.04),wrist=G(y-1.019,.057);
-  const fall=sm((y-.964)/.062),k=.865+.028*shoulder+.04*biceps-.074*joint+.065*forearm-.135*wrist;
-  const depth=k+.043*shoulder+.084*biceps-.035*joint+.034*forearm;
+  const fall=sm((y-.964)/.062),k=.815+.018*shoulder+.021*biceps-.015*joint-.02*forearm-.007*wrist;
+  const depth=k+.043*shoulder+.062*biceps-.02*joint+.016*forearm;
+  p[i+1]=y-.032*sm((y-1.325)/.103)*sm((X-.06)/.224);
   p[i]=s*(X+fall*(1-k)*(ax-X));
   p[i+2]=z+fall*((1-depth)*(az-z)+.004*biceps-.006*joint+.004*forearm)
  }
@@ -571,9 +649,9 @@ function calf516(A,e){
  const both=[],profile=[
  // y, lateral centre, depth centre, lateral and depth radii, skin weight on thigh
  [132,120,0,36,39,0],[174,120,0,34,37,0],[221,119,0,36,40,0],[265,118,-2,40,45,0],
- [307,117,-5,47,53,0],[355,116,-9,54,64,0],[392,115,-10,56,66,0],[424,114,-7,53,62,.02],
- [467,112,0,47,52,.045],[500,111,8,44,48,.16],[526,111,14,45,49,.30],[554,110,18,49,52,.46],
- [579,109,14,50,53,.67],[611,108,9,52,56,.84],[646,107,6,56,61,.945],[691,105,3,63,69,.985],
+ [307,117,-5,49,54,0],[355,116,-9,55,63,0],[392,115,-10,57,65,0],[424,114,-7,55,62,.02],
+ [467,112,0,51,55,.045],[500,111,8,48,51,.16],[526,111,14,49,52,.30],[554,110,18,53,54,.46],
+ [579,109,14,54,57,.67],[611,108,9,56,61,.84],[646,107,6,60,66,.945],[691,105,3,66,73,.985],
  [735,102,1,71,75,1]];
  for(const sign of [-1,1]){
   const at0=start+(sign>0?104:0),tr=Array.from(A.idx.slice(at0*3,(at0+104)*3));
@@ -606,23 +684,32 @@ function calf516(A,e){
   }
   I.push(...tr.slice(72*3));
  }
- R.legs[1]=I.length/3-start;R.feet[0]=I.length/3;
+ A.fittedAreas={...R,legs:[start,I.length/3-start],feet:[I.length/3,R.feet[1]]};
  A.pos=new Float32Array(P);A.nrm=new Float32Array(N);A.uv=new Float32Array(U);
  A.jidx=new Uint8Array(J);A.wts=new Float32Array(W);A.idx=new Uint16Array(I.concat(rest));
 }
-// Shoe retargeting from 5.15.2. Apply the same low-top proportions in
-// the wardrobe and world, before the new custom sole attachments are added.
+// Keep the outsole planted and preserve the original distance
+// between the laces, padded collar and pull tab on high-tops. Fit
+// shoes once in bind space, ahead of the animated attachments.
+const fittedShoes=new WeakMap();
 function lowShoe516(piece){
  if(piece.slot!=='shoes'||!piece.A.skin||!/sneaker|runner|hightop|high-top|lightup|flame-walker|skate/.test(piece.k))return;
- const A=piece.A,p=A.pos.slice();
- let high=0,lo=Infinity;
- for(let i=1;i<p.length;i+=3){high=Math.max(high,p[i]);lo=Math.min(lo,p[i])}
+ const A=piece.A;
+ if(fittedShoes.has(A)){piece.A=fittedShoes.get(A);return}
+ const p=A.pos.slice(),tall=/hightop|high-top|flame-walker/.test(piece.k);
+ let lo=Infinity;
+ for(let i=1;i<p.length;i+=3)lo=Math.min(lo,p[i]);
  for(let i=0;i<p.length;i+=3){
-  const h=p[i+1]-lo,ankle=Math.sign(p[i])*.106,cuff=Math.max(0,Math.min(1,(h-.116)/.072));
-  p[i]=ankle+(p[i]-ankle)*(1-.205*cuff)*.85;p[i+2]*=(1-.16*cuff)*.944;
-  p[i+1]=lo+h*.92-Math.max(0,h-.083)*Math.max(0,(high-lo-.147)/(high-lo-.083||1))*.94
+  const h=p[i+1]-lo,ankle=Math.sign(p[i])*.120,cuff=sm((h-.108)/.093);
+  p[i]=ankle+(p[i]-ankle)*(.809-.166*cuff);
+  p[i+2]*=1.005-.215*cuff;
+  // Thin the chunky outsole without flattening the laces or folding
+  // down the padded tongue. Keep low skate shoes snug at the ankle.
+  const arch=sm((h-.027)/.095);
+  p[i+1]=lo+h*(tall?.690:.805)+.006*arch+(piece.k.includes("skate")?.011*arch:0);
  }
- piece.A={...A,pos:p}
+ piece.A={...A,pos:p};
+ fittedShoes.set(A,piece.A)
 }
 
 // 5.16 • tailored garments. Custom hardware is appended in bind space and
@@ -1183,6 +1270,7 @@ function sew516(a,d){
       }
       for(const piece of on)lowShoe516(piece);
       style516(v,av);
+      v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
       shapeHair(v.cfg);refineFace(v.cfg);
       v.dirty = true; return true; };
@@ -1204,7 +1292,11 @@ function sew516(a,d){
     const M = new Float32Array(16), W = v.W, K = v.K; for (let c = 0; c < 4; c++) for (let q = 0; q < 4; q++) M[c * 4 + q] = W[i * 16 + c * 4 + q] * (c < 3 ? K[i * 3 + c] : 1); const out=mm(M,L);
     if(x.slot==='watch'||x.slot==='bracelet'){
       const hand=r.f((B.names[i].includes('Left')?'Left':'Right')+'Hand');
-      if(hand>=0)for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86
+      if(hand>=0){
+       for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86;
+       const snug=x.slot==='watch'?.884:.795;
+       for(let t=0;t<12;t++)out[t]*=snug
+      }
     }
     if(x.slot==='neck'||x.slot==='back'){
      const thick=/hoodie|jacket|coat|puffer|zipup|denim/.test(v.cfg.parts.find(p=>p.slot==='top')?.k||v.cfg.c.top);

@@ -1,5 +1,5 @@
 import {lift517} from './land.js?v=18f5be870a';
-import {signInk} from './tackle.js?v=18f5be870a';
+import {signInk} from './tackle.js?v=2d9651e653';
 import {upgradeCoast} from './architecture.js?v=18f5be870a';
 import {centerZ} from './dock.js?v=18f5be870a';
 import * as T from './three.js?v=18a1fb25';
@@ -177,7 +177,10 @@ export async function coast(scene,renderer,signal){
  float w=lightMode ? .64*n+.18+.16*sin(q.y*3.2+t*.9) : noise(q*vec2(.65,2.)+vec2(-.1*t,.65*t)+n*.45);
  if(cameraPosition.y<-.035){
   if(q.y-32.95+.50*sin(t*1.04+q.x*.37)+.28*w<0.)discard;
-  gl_FragColor=vec4(mix(vec3(.03,.28,.39),vec3(.44,.94,.93),.42+.28*n+.28*w),1.);return;
+  vec3 tint=mix(vec3(.02,.235,.357),vec3(.60,1.,.98),.29+.33*n+.34*w);
+  vec3 eye=normalize(wp-cameraPosition);
+  tint+=vec3(.58,.53,.32)*pow(max(0.,dot(eye,normalize(vec3(-.45,.76,.46)))),16.);
+  gl_FragColor=vec4(mix(tint,vec3(.062,.428,.548),smoothstep(3.,26.,dist)),1.);return;
  }
  float shore=q.y-33.09;
  float wash=shore+.30+.22*sin(t*1.17+.27*q.x+sin(.4*q.x))+.15*(n+w-.65);
@@ -237,48 +240,100 @@ export async function coast(scene,renderer,signal){
    sand+=vec3(.09,.14,.11)*ray+.035*sin(p.y*12.+2.5*sin(p.x*1.2+p.y*.37));
    gl_FragColor=vec4(mix(sand,vec3(.03,.253,.35),smoothstep(5.,31.,d)),1.);return;
  }
- gl_FragColor=vec4(mix(sand+ray*.23+.042*sin(p.y*13.+sin(p.x*2.)),vec3(.015,.24,.33),smoothstep(3.,32.,d)),1.);
+ float ripple=sin(p.y*12.4+1.6*sin(p.x*2.)+.3*sin(p.y*4.));
+ float grain=fract(17.33*fract(19.27*fract(dot(floor(wp.xz*284.),vec2(.32811,.01777)))));
+ sand*=.91+.10*grain+.067*ripple;
+ float cool=smoothstep(34.,53.,p.y);
+ sand=mix(sand,vec3(.14,.51,.51),cool*.26);
+ gl_FragColor=vec4(mix(sand+ray*.19,vec3(.021,.314,.44),smoothstep(2.,23.,d)),1.);
  }`}));
  reef.add(bed);
- const pts=[],rgb=[];let seed=175;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
- for(let i=0;i<240;i++){
-  const x=rnd()*138-69,z=39+48*rnd(),c=new T.Color([0x208478,0x40ae88,0xe37457,0xdfae57][i%4]);
-  for(let j=0;j<7;j++){
-   const h=.24+rnd()*.85,a=x+rnd()-.5,b=z+rnd()-.5,y=seabed(b)-.1;
-   pts.push(a-.1,y,b,a+.1,y,b,a+rnd()-.5,y+h,b+.1);
-   for(let k=0;k<3;k++)rgb.push(c.r,c.g,c.b)
+ // Ribbon kelp with rooted stems and a flexible, phase-shifted tip.
+ const pts=[],rgb=[],motion=[],indices=[];let seed=175;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ function v(x,y,z,c,tone,s){
+  pts.push(x,y,z);rgb.push(c.r*tone,c.g*tone,c.b*tone);motion.push(s);return motion.length-1
+ }
+ for(let i=0;i<335;i++){
+  const x=rnd()*138-69,z=39+48*rnd(),c=new T.Color([0x208478,0x46b083,0x42bd8b,0xad724d,0xa8c054][i%5]),size=.54+rnd()*.98;
+  for(let j=0;j<8;j++){
+   const h=size*(.26+rnd()*.78),a=x+rnd()*.76-.38,b=z+rnd()*.76-.38,y=seabed(b)-.07,k=rnd()*6.28,lean=.14+rnd()*.38;
+   for(let row=0;row<=5;row++){
+    const f=row/5,w=(.012+.057*Math.sin(.4+f*2.72))*size,sway=lean*f*f+.044*Math.sin(f*5.3);
+    const X=a+sway*Math.cos(k),Z=b+sway*Math.sin(k),u=Math.sin(k+f),q=Math.cos(k+f);
+    const p=v(X-w*u,y+h*f,Z+w*q,c,.22+.98*f,h*f),r=v(X+w*u,y+h*f,Z-w*q,c,.16+.62*f,h*f);
+    if(row)indices.push(p-2,r-2,p,r-2,r,p)
+   }
+  }
+  // Flat sandstone clusters break the smooth slope. Place the basal ring below the sand.
+  if(i%3)continue;
+  for(let b=0;b<5;b++){
+   const X=x+rnd()*2-1,Z=z+rnd()*2-1,Y=seabed(Z)-.02,w=.17+rnd()*.56,h=(.3+rnd()*.7)*w;
+   const tint=new T.Color(b%2?0x517b74:0x6a8f8a);
+   const start=motion.length;
+   for(let k=0;k<4;k++){
+    for(let j=0;j<8;j++){
+     const a=j*.785398,wave=w*[.9,1,.71,.08][k]*(.88+rnd()*.24);
+     const p=v(X+wave*Math.cos(a)+k*.04,Y+h*[-1,.21,.73,.9][k]+.04*rnd(),Z+.72*wave*Math.sin(a),tint,.23+.27*k+rnd()*.13,0);
+     const n=start+k*8+(j+1)%8;
+     if(k)indices.push(p-8,n-8,p,n-8,n,p);
+     if(k===3&&j>1)indices.push(start+24,p,p-1)
+    }
+   }
   }
  }
  const grass=new T.BufferGeometry();
- grass.setAttribute('position',new T.BufferAttribute(new Float32Array(pts),3));
- grass.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));
- // Fade the reef into the water column at oblique angles.
+ const beds=new Map();
+ for(let i=0;i<indices.length;i+=3){
+  const p=indices[i]*3,id=Math.floor(pts[p]/18)*32+Math.floor(pts[p+2]/18);
+  if(!beds.has(id))beds.set(id,[]);
+  beds.get(id).push(indices[i],indices[i+1],indices[i+2])
+ }
+ for(const [key,array,size] of [['position',pts,3],['color',rgb,3],['sway',motion,1]])
+  grass.setAttribute(key,new T.BufferAttribute(new Float32Array(array),size));
  const weed=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
  weed.onBeforeCompile=s=>{
-  s.vertexShader='varying vec3 plant;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nplant=position;');
+  s.uniforms.time=uniform.time;
+  s.vertexShader='uniform float time;attribute float sway;varying vec3 plant;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   transformed.x+=sway*sway*(.121*sin(1.67*time+position.z*2.+position.x+.52*sway)+.091);
+   plant=transformed;`);
   s.fragmentShader='varying vec3 plant;\n'+s.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
    if(cameraPosition.y>=-.04){
     float falloff=smoothstep(4.,28.,distance(plant,cameraPosition));
     gl_FragColor.rgb=mix(gl_FragColor.rgb*vec3(.74,.87,.91),vec3(.03,.253,.35),falloff);
    }`);
  };
- reef.add(new T.Mesh(grass,weed));
- const fish=new T.SphereGeometry(.23,7,5),shoal=Array.from({length:48},(_,i)=>{
-  const o=new T.Mesh(fish,new T.MeshLambertMaterial({color:i%2?0xffbb38:0x30deed}));
-  o.scale.set(1.35,.58,.36);reef.add(o);return o
- });
- const haze=new T.Color(0x086481);
- const veil=new T.Mesh(new T.SphereGeometry(32,24,12),new T.MeshBasicMaterial({color:haze,side:T.BackSide,fog:false}));reef.add(veil);
+ const fronds=[];
+ for(const [id,triangles] of beds){
+  const geo=new T.BufferGeometry();
+  for(const [key,attr] of Object.entries(grass.attributes))geo.setAttribute(key,attr);
+  geo.setIndex(triangles);geo.computeBoundingSphere();
+  const x=Math.floor(id/32),z=id-32*x;
+  geo.boundingSphere.center.set(x*18+9,-5,z*18+9);geo.boundingSphere.radius=15;
+  const tile=new T.Mesh(geo,weed);reef.add(tile);fronds.push(tile)
+ }
+ const swim=reefSchool(reef,uniform);
+ const haze=new T.Color(0x085a79);
+ const veil=new T.Mesh(new T.SphereGeometry(32,48,24),new T.ShaderMaterial({
+   uniforms:uniform,side:T.BackSide,vertexShader:vert,fragmentShader:`
+   varying vec3 wp;uniform float time;
+   void main(){
+    vec3 v=normalize(wp-cameraPosition);
+    float u=smoothstep(-.18,.19,v.y);
+    float sun=dot(v,normalize(vec3(-.45,.76,.46)));
+    float bend=atan(v.z+.1,v.x-.15)+v.y*.42;
+    float beam=pow(max(0.,sin(bend*31.+time*.04+sin(7.*bend))),4.);
+    vec3 col=mix(vec3(.021,.314,.44),vec3(.062,.428,.548),u);
+    col+=vec3(.13,.27,.26)*u*(.72*max(0.,sun)+.13*beam);
+    gl_FragColor=vec4(col,1.);
+   }`}));reef.add(veil);
  const daylight=scene.fog.color.clone();
  update.depth517=(camera,t)=>{
   const sub=camera.position.y<-.04&&camera.position.z>33;
   veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=sub?.063:.0088;
 
   veil.position.copy(camera.position);
-  for(let i=0;i<shoal.length;i++){
-   const a=i*.9+t*.23,k=i%9;
-   const o=shoal[i];o.position.set(53*Math.sin(k*13)+8*Math.sin(a*.12+k)+i%4, -2.4-k*.41+.39*Math.sin(a),47+4*k+3*Math.sin(a*.32));o.rotation.z=.16*Math.sin(a*5);o.visible=sub||camera.position.distanceToSquared(o.position)<625;
-  }
+  for(const tile of fronds)tile.visible=tile.geometry.boundingSphere.center.distanceToSquared(camera.position)<1849;
+  swim(camera,t,sub);
  };
  update.setLight=on=>{
   if(on===uniform.lightMode.value)return;
@@ -289,4 +344,159 @@ export async function coast(scene,renderer,signal){
   renderer.shadowMap.needsUpdate=true
  };
  return update;
+}
+
+// Reef fish share one indexed mesh per species. Distances are in body lengths.
+// Stations run from the caudal peduncle to the lips (x, centre, height, beam).
+function reefSchool(parent,seaLevel){
+ const reef=new T.Group();reef.name='Reef fish';parent.add(reef);
+ const stock=[],tau=Math.PI*2;
+ let seed=11127;
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ function model(species){
+  const deep=species===2,swift=species===0,h=deep?1.52:swift?.77:1;
+  const pos=[],idx=[],details=[];
+  const pt=(x,y,z,type=0,r=0,s=0)=>{pos.push(x,y*h,z);details.push(type,r,s);return pos.length/3-1};
+  const N=16,stations=[
+   [-.354, .018,.025,.017],[-.313,.017,.034,.021],[-.249,.018,.057,.029],
+   [-.188,.015,.093,.043],[-.101,.009,.133,.062],[0,.007,.156,.079],
+   [.092,.006,.16,.083],[.17,.003,.148,.081],[.24,.001,.122,.076],
+   [.304,-.004,.095,.066],[.351,-.009,.073,.054],[.402,-.013,.048,.039],
+   [.444,-.023,.029,.023],[.46,-.025,.015,.014],[.465,-.025,.002,.003]
+  ];
+  for(let i=0;i<stations.length;i++){
+   const [x,y,a,b]=stations[i];
+   for(let j=0;j<N;j++){
+    const q=tau*j/N,sa=Math.sin(q),cx=deep?x-(x>.25?(x-.25)*.23:0):x;
+    const v=pt(cx,y+a*sa,b*Math.cos(q),0,x,y+a*sa);
+    const next=i*N+(j+1)%N;
+    if(i)idx.push(v-N,next-N,v,next-N,next,v)
+   }
+  }
+  // Each soft fin spans several folded rays. The forked tail bends with the spine.
+  function ribs(lines,type=1){
+   for(let j=0;j<lines.length;j++){
+    const [x,y,z,X,Y,Z]=lines[j],fold=j%2?.006:0;
+    const a=pt(x,y,z,type,0,j),b=pt(X*.46+x*.54,Y*.46+y*.54,Z*.46+z*.54+fold,type,.46,j);
+    const c=pt(X,Y,Z,type,1,j);
+    if(j)idx.push(a-3,a,b,a-3,b,b-3,b-3,b,c,b-3,c,c-3)
+   }
+  }
+  const l=swift?.649:deep?.551:.59;
+  for(let sign of [-1,1]){
+   const y=a=>a*sign*(deep?.8:swift?1.13:1)+.018;
+   ribs([[-.305,y(.027),0,-l,y(.183),0],[-.326,y(.024),0,-l+.012,y(.152),0],[-.342,y(.019),0,-l+.037,y(.104),0],[-.348,y(.014),0,-l+.072,y(.065),0],[-.348,y(.01),0,-l+.099,y(.025),0],[-.35,.018,0,-l+.10,.018,0]]);
+   const a=deep?.125:swift?.146:.097;
+   ribs([[a,.003,sign*.077,a-.025,.028,sign*.095],[a,-.007,sign*.077,-.08,-.043,sign*.164],[a,-.024,sign*.077,-.042,-.082,sign*.143],[a,-.043,sign*.073,.015,-.084,sign*.127],[a-.01,-.06,sign*.067,.055,-.063,sign*.081]],2);
+   ribs([[.13,-.111,sign*.037,.096,-.16,sign*.05],[.083,-.126,sign*.03,.002,-.209,sign*.055],[.058,-.139,sign*.023,.001,-.185,sign*.042],[.024,-.133,sign*.014,-.015,-.14,sign*.022]]);
+  }
+  const tip=deep?-.033:.03;
+  ribs([[.174,.134,0,.165,.156,0],[.115,.135,0,tip,.26,0],[.056,.151,0,tip-.035,.237,0],[0,.144,0,-.081,.189,0],[-.076,.128,0,-.151,.166,0],[-.127,.106,0,-.204,.142,0],[-.158,.083,0,-.255,.11,0],[-.19,.062,0,-.278,.059,0],[-.24,.036,0,-.276,.045,0]]);
+  ribs([[-.009,-.126,0,-.068,-.194,0],[-.058,-.117,0,-.167,-.179,0],[-.113,-.095,0,-.212,-.115,0],[-.165,-.072,0,-.234,-.089,0],[-.191,-.058,0,-.255,-.042,0]]);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
+  geo.setAttribute('details',new T.BufferAttribute(new Float32Array(details),3));
+  geo.setIndex(idx);geo.computeVertexNormals();geo.computeBoundingSphere();geo.boundingSphere.radius+=.05;
+  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:seaLevel.time,species:{value:species},aspect:{value:h}},
+   vertexShader:`
+   uniform float time,species;
+   attribute vec3 details;
+   varying vec3 loc,normalW,wp;
+   void main(){
+    loc=details;
+    float t=time*(8.4+1.4*species)+modelMatrix[3].z*1.1;
+    vec3 p=position,n=normal;
+    float sway=t+position.x*6.1,tail=max(0.,.24-p.x);
+    p.z+=.26*tail*tail*sin(sway)+.008*sin(t+1.);
+    n.x-=n.z*(1.58*tail*tail*cos(sway)-.52*tail*sin(sway));
+    if(details.x>1.5)p.z+=sign(position.z)*.037*details.y*sin(t*.5);
+    wp=(modelMatrix*vec4(p,1.)).xyz;
+    normalW=normalize(mat3(modelMatrix)*n);
+    gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
+   }`,
+   fragmentShader:`
+   uniform float time,species,aspect;
+   varying vec3 loc,normalW,wp;
+   void main(){
+    vec3 N=normalize(normalW)*(gl_FrontFacing?1.:-1.),V=normalize(cameraPosition-wp);
+    vec3 gold=vec3(.97,.69,.16),mid=vec3(.07,.43,.55),bone=vec3(.85,.98,.92),ink=vec3(.026,.092,.16);
+    vec3 albedo;
+    float x=loc.y,y=loc.z;
+    if(loc.x<.5){
+     float edge=clamp(fwidth(x)+fwidth(y),.002,.032);
+     float back=smoothstep(-.105,.121,y);
+     if(species<.5){
+      albedo=mix(bone,vec3(.045,.28,.45),back);
+      albedo=mix(albedo,gold,(1.-smoothstep(.012,.014+edge,abs(y-.017-.015*sin(x*9.))))*(1.-smoothstep(.19,.26,x)));
+     }else if(species<1.5){
+      albedo=mix(vec3(1.,.79,.27),vec3(.93,.29,.045),back);
+      float band=abs(sin(85.*(y+.12*x*x-.012*cos(6.*x))));
+      albedo=mix(albedo,vec3(.22,.76,.94),.96*(1.-smoothstep(.21,.31+edge*26.,band))*smoothstep(-.13,-.035,y)*(1.-smoothstep(.26,.34,x)));
+      albedo=mix(albedo,bone,.93*(1.-smoothstep(-.125,-.04,y)));
+     }else{
+      float band=abs(cos((x-.32+.78*y*y)*19.8));
+      albedo=mix(mix(bone,vec3(.17,.72,.84),back),ink,smoothstep(.68,.76+edge*4.,band)*.92);
+      albedo=mix(albedo,gold,smoothstep(.27,.42,x));
+     }
+     vec2 scale=vec2(x*58.,y*aspect*80.);
+     float shimmer=.5+.5*cos(scale.y*6.283+1.75*cos(scale.x*6.283));
+     albedo*=1.+(shimmer-.5)*.19*(1.-smoothstep(.004,.013,edge))*(1.-smoothstep(.18,.28,x));
+     float gill=abs(x-.208-y*.26-y*y*4.2);
+     albedo*=1.-.4*(1.-smoothstep(.002,.003+edge,gill))*(1.-smoothstep(.084,.115,abs(y)));
+     float r=length(vec2(x-.34,(y-.016)*aspect));
+     albedo=mix(albedo,ink,1.-smoothstep(.032,.035+edge*.5,r));
+     albedo=mix(albedo,gold,1.-smoothstep(.025,.026+edge*.45,r));
+     albedo=mix(albedo,ink*.37,1.-smoothstep(.018,.019+edge*.4,r));
+     albedo+=vec3(1.)*(1.-smoothstep(.004,.006+edge*.45,length(vec2(x-.349,(y-.025)*aspect))));
+     albedo*=1.-.64*smoothstep(.378,.408,x)*(1.-smoothstep(.002,.003+edge,abs(y+.028+.057*(x-.456))));
+    }else{
+     vec3 base=species>1.5?vec3(.06,.52,.81):gold;
+     albedo=mix(base*.73,base,smoothstep(.15,.65,x))*(.83+.16*cos(y*6.283));
+     albedo=mix(albedo,ink,smoothstep(.83,1.,x)*.78);
+    }
+    vec3 light=normalize(vec3(-.48,.92,-.21));
+    float shine=pow(max(0.,dot(N,normalize(V+light))),15.);
+    float ripple=sin(5.*wp.x+time)+cos(4.*wp.z-time)+.45*sin(17.*wp.y+wp.z*3.);
+    albedo=albedo*(.83+.27*max(0.,dot(light,N))+.16*exp(-2.5*abs(ripple)))+vec3(.52,.84,.99)*.43*shine;
+    float d=length(cameraPosition-wp),fog=1.-exp(-.0048*d*d);
+    if(cameraPosition.y>-.04)fog=max(fog,.32);
+    gl_FragColor=vec4(mix(albedo,vec3(.03,.355,.474),fog),1.);
+   }`});
+  return {geo,mat}
+ }
+ const models=[0,1,2].map(model);
+ for(let row=0;row<4;row++)for(let col=0;col<7;col++){
+  const species=(col+row*2)%3,{geo,mat}=models[species],phase=rnd()*tau,speed=.119+.049*rnd();
+  const ox=18*(col-3)+rnd()*2-1,oz=42.8+12*row+rnd()*2;
+  for(let i=0;i<5;i++){
+   const body=new T.Mesh(geo,mat);
+   body.name=['Yellowtail','Striped grunt','Spadefish'][species];
+   body.scale.setScalar([1.04,.67,.75][species]*(.84+.36*rnd()));
+   reef.add(body);
+   stock.push({body,ox,oz,phase:phase+i*.134,speed,radius:5.4+1.2*(i%3),depth:.83+row*1.18+rnd()*.86+(i%3)*.55,lean:rnd()*tau})
+  }
+ }
+ return function swim(camera,t,under){
+  const p=camera.position;reef.visible=p.z>11&&Math.abs(p.x)<94;
+  if(!reef.visible)return;
+  for(const {body,ox,oz,phase,speed,radius,depth,lean} of stock){
+   body.visible=Math.abs(p.x-ox)<34&&Math.abs(p.z-oz)<31;
+   if(!body.visible)continue;
+   const u=t*speed+phase,a=radius*Math.cos(u),b=radius*.47*Math.sin(u);
+   const x=ox+a,z=oz+b,y=Math.max(-depth+.33*Math.sin(.74*t+lean),.43-Math.min(9,(z-33.09)*.39));
+   body.position.set(x,y,z);
+   // Slip to either side of the piles as a school passes below the pier.
+   const q=Math.hypot(x,z-centerZ);
+   if(Math.abs(q-15.48)<1.7){
+    const theta=Math.round(Math.atan2(x,centerZ-z)*25/tau)*tau/25;
+    const dx=x-15.48*Math.sin(theta),dz=z-centerZ+15.48*Math.cos(theta);
+    const away=Math.max(0,1-Math.hypot(dx,dz)/1.65);
+    // Fixed side for the entire pass prevents flicker at the centreline.
+    const side=(oz>z-dz?1:-1)*Math.sin(away*1.57);
+    body.position.z+=side;
+   }
+   body.rotation.set(.1*Math.sin(u),Math.atan2(-.47*a,-b/.47),.133*Math.cos(.74*t+lean),'YZX');
+   body.visible=p.distanceToSquared(body.position)<(under?580:265)
+  }
+ }
 }

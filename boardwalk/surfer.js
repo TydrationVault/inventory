@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=18f5be870a';
-import {person,dispose} from './person.js?v=18f5be870a';
+import {batch,sign} from './tackle.js?v=2d9651e653';
+import {person,dispose} from './person.js?v=2d9651e653';
 
 const {PI,sin,cos}=Math,TAU=PI*2;
 const sun=0xffc84d,white=0xfff7dd,coral=0xfa573a,teal=0x05989a,ink=0x07364b;
@@ -189,7 +189,7 @@ function spray(parent,p,time,high){
  }}
 }
 
-export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,lights=[]}){
+export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,lights=[],cam}){
  const stageRoot=group(scene,'Surf quest');
  const kai=group(stageRoot,'Kai',npc.x,0,npc.z);
  const name=group(kai,'Surfer sign',0,2.28,0);
@@ -276,7 +276,11 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
  }
  function tick(time,dt,stage,progress=-1,touring=false,swimming=false,checkpoint='',lit516=0){
   mend.visible=checkpoint==='mended'||checkpoint==='sailed';cloth.visible=mend.visible;
-  for(const update of buoys)update(time,lit516?Math.max(progress,lit516):progress);
+  // The tour camera visits Kai while the avatar stays at the entrance.
+  // Keep distance-scaled labels and remote mission numbers out of his shot.
+  name.visible=!touring;
+  const portrait=touring&&cam?.position?.distanceTo(kai.position)<14;
+  for(const update of buoys)update(time,portrait?-1:lit516?Math.max(progress,lit516):progress);
   peer(player,swimming?'swim':stage,time);
   const dx=m.x-npc.x,dz=m.z-npc.z,d=Math.hypot(dx,dz);
   const look=(x,z)=>Math.atan2(m.x-x,m.z-z);
@@ -307,7 +311,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   if(shore){landing.position.set(launch.x,.034,launch.z);landing.rotation.y=time*.54}
   const goal=stage==='mend'?{x:42.1,z:29.9}:beacon||(grab?rack:water?compass:shore?launch:npc);
   const size=Math.min(2,1+Math.max(0,Math.hypot(goal.x-m.x,goal.z-m.z)-8)*.04);
-  target.visible=navigation&&(!!beacon||stage!=='done');
+  target.visible=!touring&&navigation&&(!!beacon||stage!=='done');
   target.position.set(goal.x,(beacon?2.65:grab?2.7:water?1.13:shore?.69:3.13+(name.scale.y-1)*.86)+.108*sin(time*3.2)+.22*(size-1),goal.z);
   target.rotation.y=look(goal.x,goal.z);
   target.scale.setScalar(size)

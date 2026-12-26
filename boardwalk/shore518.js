@@ -1,6 +1,6 @@
 // Quiet, local scenery. Guests don't have accounts or compete for room slots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=18f5be870a';
+import {batch,signInk} from './tackle.js?v=2d9651e653';
 
 
 const tau=2*Math.PI;

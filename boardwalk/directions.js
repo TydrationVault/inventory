@@ -81,10 +81,15 @@ export function directions(land){
    else if(p.x>35&&p.z>10&&m.z>6)hint=p.z>19?"Follow the sand past the dinghy":"Go around the surfboard rack";
    else if(p.x< -13&&p.x> -26&&p.z>=0&&p.z<=11)hint=id==="sand"?"Follow the sand to the sculpture sign":"Walk around the sand sculptures";
    else if(p.x>12&&p.x<26&&p.z>6&&p.z<12)hint=id==="tiki"?"Find the ramp facing the ocean":"Go around the Tiki Bar";
+   else if(m.z>0&&p.z<m.z&&z>6&&z<20&&Math.abs(m.x)<12)hint="Follow the pier back to the entrance";
    else if(p.z>35)hint="Walk toward the round dock";
-   else if(Math.abs(p.x)===8)hint="Use the beach stairs";
+   else if(Math.abs(p.x)===8)hint=p.z<0&&m.z>0?"Climb the beach stairs":"Use the beach stairs";
+   else if(z>35&&m.z<8)hint="Head for the Boardwalk arch";
    else hint=p.z<m.z?"Head toward Shore Street":"Follow the boardwalk"
-  }
+  }else if(id==="kaiGuide")hint="Find Kai beside the surfboard rack";
+  else if(id==="wheel516")hint="Look for the wheel before the round dock";
+  else if(id==="market")hint="Find Pip under the Pier Supply sign";
+  else if(id==="cans")hint="Look for the stack of cans at the arcade";
   check={x:m.x,z:m.z,result:{...p,hint}};return check.result
  }
 }

@@ -1,10 +1,10 @@
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=18f5be870a';
-import {person,dispose} from './person.js?v=18f5be870a';
+import {batch,sign} from './tackle.js?v=2d9651e653';
+import {person,dispose} from './person.js?v=2d9651e653';
 import * as street from './land.js?v=18f5be870a';
-import {directions,bearing148} from './directions.js?v=18f5be870a';
+import {directions,bearing148} from './directions.js?v=2d9651e653';
 const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
@@ -201,42 +201,35 @@ function guard(parent,signal){
   label.rotation.y=PI+Math.atan2(cam.position.x-mack.x,cam.position.z-21.1)
  }
 }
-function survivor(parent,aboard){
- const group=node(parent,aboard?'Rescued swimmer':'Stranded swimmer'),b=batch(),skin=0x9e5636;
- if(!aboard)buoy(b,0,.015,0,.36,true);
- b.tube(0,-.198,0,0,.236,0,.137,.195,brass);
- for(const g of [-1,1]){
-  b.box(g*.074,.111,.116,.124,.26,.129,gold);
-  b.box(g*.074,.058,.184,.138,.039,.01,white);
-  if(aboard){
-   b.tube(g*.16,.203,0,g*.218,.025,.235,.067,.052,skin);
-   b.tube(g*.218,.025,.235,g*.174,.041,.46,.054,.036,skin);
-   oval(b,g*.174,.041,.46,.051,.049,.066,skin,8);
-   b.tube(g*.083,-.179,0,g*.241,-.237,.305,.097,.081,ink);
-   b.tube(g*.241,-.237,.305,g*.295,-.543,.181,.077,.051,skin);
-   oval(b,g*.295,-.546,.222,.049,.052,.092,ink,8)
-  }
+// Load one jointed swimmer per visible rescue. Idle rental vehicles
+// never allocate a passenger or update an invisible skeleton.
+function survivor(parent,mode,signal){
+ const floating=mode==='float',group=node(parent,floating?'Stranded swimmer':'Rescued swimmer');
+ if(floating){const b=batch();buoy(b,0,.015,0,.36,true);b.mesh(group)}
+ const pose={mode,age:0};
+ let model,last=0,loading=false,retry=-1;
+ function load(){
+  loading=true;
+  person({body:'fem',build:'average',skin:'#975635',hair:'ponytail',hairColor:'#23181b',top:'jersey',topColor:'#ffa026',accent:'#ffe681',bottom:'shorts',bottomColor:'#172944',shoes:'sandals',shoeColor:'#102c47'},signal).then(v=>{
+   if(signal?.aborted||!group.parent||!parent.parent)return dispose(v.group);
+   model=v;
+   v.group.userData.rescuePose=pose;
+   v.group.position.y-=v.height*(floating?.628:.548);
+   v.update(0,0,0);
+   group.add(v.group)
+  }).catch(e=>{
+   if(!signal?.aborted){loading=false;retry=performance.now()+4000;console.warn('Patrol swimmer',e.message)}
+  });
  }
- b.tube(0,.21,0,0,.36,0,.077,.069,skin);
- oval(b,0,.422,.007,.155,.183,.144,skin);
- oval(b,0,.529,-.014,.168,.125,.164,ink);
- oval(b,.067,.622,-.05,.088,.101,.077,ink);
- for(const g of [-1,1])oval(b,g*.056,.428,.139,.015,.027,.017,ink,6);
- oval(b,0,.36,.142,.039,.017,.012,white);
- b.mesh(group);
- if(!aboard){
-  const f=batch(),arm=node(group,'Wave',-.166,.198,0);
-  f.tube(0,0,0,-.12,.24,0,.055,.049,skin);
-  f.tube(-.12,.24,0,-.093,.456,0,.051,.034,skin);
-  oval(f,-.093,.477,0,.052,.073,.039,skin);
-  f.mesh(arm);
-  const c=batch();c.tube(.154,.182,.007,.318,.034,.187,.059,.044,skin);c.mesh(group);
-  group.userData.wave=arm
- }
+ group.userData.tick=t=>{
+  if(!model&&!loading&&!signal?.aborted&&performance.now()>retry)load();
+  if(!model||t-last<1/45&&t>=last)return;
+  pose.age=t;model.update(Math.max(0,Math.min(.08,t-last)),0,0);last=t
+ };
  return group
 }
 
-function vehicle(parent,boat){
+function vehicle(parent,boat,signal){
  const base=node(parent,boat?'Patrol jet ski':'Medic ATV'),b=batch(),wheels=[],y=boat?.63:.68;
  const offset=boat?-.055:0;
  // Tapered nose, moulded two-person saddle, footwells and bumpers.
@@ -333,7 +326,7 @@ function vehicle(parent,boat){
  caseB.box(0,.292,0,.204,.055,.056,ink);caseB.mesh(cargo);cargo.visible=false;
  let rear,wake,spray;
  if(boat){
-  rear=survivor(base,true);rear.position.set(0,.907,-.664);rear.visible=false;
+  rear=survivor(base,'ski',signal);rear.position.set(0,.761,-.556);rear.visible=false;
   wake=node(base,'Foam');const foam=batch();
   for(const g of [-1,1])for(let i=0;i<21;i++){
    const x=g*(.432+.031*i+.056*sin(i*4.1)),z=.372-i*.18,h=.032+.09*Math.max(0,.6-i*.029);
@@ -364,7 +357,8 @@ function vehicle(parent,boat){
     }
     pts.needsUpdate=true
    }
-   rear.visible=passenger
+   if(passenger)rear.userData.tick(t);
+   rear.visible=!!passenger
   }else cargo.visible=passenger
  }}
 }
@@ -383,7 +377,7 @@ export function patrol515(env){
  rentalStand(root);
  const guide=pilot516(),float=markers516(root);
  let velocity=0,previousX=m.x,previousZ=m.z;
- const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,false);
+ const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,'float',env.signal);
  lost.position.set(swimmer.x,0,swimmer.z);
  const garage=vehicle(root,false),mooring=vehicle(root,true),riders=new Map();
  garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=1.22;
@@ -391,9 +385,9 @@ export function patrol515(env){
  const carried=new Map();
  function carry(a,on,t){
   let girl=carried.get(a);
-  if(!on){if(girl)girl.visible=false;return}
-  if(!girl){girl=survivor(a.pivot,true);carried.set(a,girl)}
-  girl.visible=true;girl.rotation.set(-.11,0,.08*sin(t*3));girl.position.set(0,1.23+.023*sin(t*8),-.245)
+  if(!on){if(girl){dispose(girl);carried.delete(a)}return}
+  if(!girl){girl=survivor(a.pivot,'carry',env.signal);carried.set(a,girl)}
+  girl.visible=true;girl.userData.tick(t);girl.rotation.set(-.08,0,.033*sin(t*3));girl.position.set(0,1.07+.016*sin(t*8),-.30)
  }
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski by the water'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
@@ -499,7 +493,7 @@ export function patrol515(env){
   if(!['atv','ski','rescue'].includes(s)){remove(a);return}
   const boat=s!=='atv';
   if(riders.has(a)&&riders.get(a).boat!==boat)remove(a);
-  if(!riders.has(a))riders.set(a,vehicle(a.pivot,boat));
+  if(!riders.has(a))riders.set(a,vehicle(a.pivot,boat,env.signal));
   const ride=riders.get(a),speed=a.speed||0,base=ride.base;
   const heading=a.pivot.rotation.y,turn=heading-(base.userData.prevYaw??heading);
   base.userData.prevYaw=heading;
@@ -521,7 +515,7 @@ export function patrol515(env){
   if(lost.visible){
    lost.position.y=.055+.073*sin(3*t);
    lost.rotation.y=Math.atan2(m.x-swimmer.x,m.z-swimmer.z);
-   lost.userData.wave.rotation.z=.48*sin(6*t)
+   lost.userData.tick(t)
   }
   peer(player,api.pose,t,dt);
   mark.visible=!rental&&env.navigation!==false&&!!stageTarget[stage]&&stage!=='hero'&&!env.touring?.();
@@ -532,7 +526,7 @@ export function patrol515(env){
    mark.scale.setScalar(Math.min(2.5,1+.028*distance(m,q)))
   }
  }
- const api={near,goal,set,tick,pickup,board,dismount,timeLeft,get rented(){return !!rental},resume,peer,remove,advance,atMack,
+ const api={near,goal,set,tick,pickup,board,dismount,timeLeft,get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},advance,atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
   get vehicle(){return mount},get velocity(){return velocity},
   get speed(){return rental?(mount==='atv'?5.27:6.65):mount==='atv'?3.54:3.89},

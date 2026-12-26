@@ -1,7 +1,7 @@
 import {mastery} from './mastery.js?v=d4719300';
-import {actions} from './poses.js?v=18f5be870a';
+import {actions} from './poses.js?v=2d9651e653';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=18f5be870a';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=2d9651e653';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -164,6 +164,7 @@ vec3 move516(vec3 p) {
 
  varying vec2 tex;
  varying vec3 N;
+ varying vec3 toEye;
  uniform float bias;
  #ifdef HANDS
  // Both starter bodies share the same bind mesh. The rig supplies one
@@ -208,9 +209,12 @@ vec3 move516(vec3 p) {
  }
  #endif
  N=mat3(modelMatrix*m)*n;
+ toEye=cameraPosition-(modelMatrix*m*vec4(local,1.)).xyz;
  tex=uv;
  gl_Position=projectionMatrix*modelViewMatrix*m*vec4(local,1.);
- gl_Position.z-=bias/gl_Position.w;
+ // Convert the clothing layer (metres) to the camera's depth range.
+ // A fixed clip-space offset pulled shirts over the arms in profile.
+ gl_Position.z+=projectionMatrix[3][2]*bias/gl_Position.w;
  }`;
 const fs=`
 uniform vec3 lining516;
@@ -233,14 +237,24 @@ vec3 enamel516(vec3 lit,vec3 raw,vec2 uv,vec3 n){
 
  varying vec2 tex;
  varying vec3 N;
+ varying vec3 toEye;
  uniform sampler2D map;
  uniform vec3 base,accent;
  void main(){
  vec2 coord=vec2(tex.x>1.5?tex.x-2.:tex.x,tex.y); vec4 c=texture2D(map,coord);
  vec3 tint=c.a>.74?base:(c.a>.37?accent:vec3(1.));
- float sun=max(dot(normalize(N),normalize(vec3(-.73,.91,.62))),0.);
- vec3 lit=vec3(.82,.84,.9)+sun*vec3(.39,.32,.21);
- vec3 b=tex.x>1.5?lining516:c.rgb*tint;gl_FragColor=vec4(enamel516(b*lit,b,coord,normalize(N)),1.);
+ vec3 n=normalize(N),eye=normalize(toEye);
+ vec3 key=normalize(vec3(-.64,.92,.68));
+ float d=max(dot(n,key)*.74+.26,0.);
+ float up=.5+.5*n.y;
+ vec3 sky=mix(vec3(.53,.52,.58),vec3(.66,.73,.84),up);
+ vec3 light=sky+vec3(.55,.47,.38)*d*(.81+.19*d);
+ float f=1.-clamp(abs(dot(eye,n)),0.,1.);
+ vec3 rim=f*f*f*(.29+.71*up)*mix(vec3(.43,.55,.72),vec3(.88,.7,.43),.5+.5*n.x);
+ vec3 b=tex.x>1.5?lining516:c.rgb*tint;
+ vec3 lit=b*light+(.097+.39*b)*rim;
+ vec3 high=max(lit-.83,0.);lit-=high*high/(high+.23);
+ gl_FragColor=vec4(enamel516(lit,b,coord,n),1.);
  }`;
 export function dispose(root){
  root.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m){m.uniforms?.map?.value.dispose();m.map?.dispose();m.dispose()}o.shadow?.dispose()});
@@ -255,7 +269,14 @@ export async function person(avatar,signal){
   cfg.cover=cfg.parts.filter(x=>!cfg.hide.includes(x.slot)).flatMap(x=>x.e.covers||[]);
  }
  const scale=1.83*cfg.h/(r.hi-r.lo);group.scale.setScalar(scale);
- group.position.y=.016-r.lo*scale;
+ // Align the sole or wheel tread to the floor. Moving ornaments
+ // do not count as part of the contact surface.
+ const shoe=cfg.parts.find(p=>p.slot==='shoes')?.A;
+ let sole=shoe?0:r.lo;
+ if(shoe)for(let i=1,j=0;i<shoe.pos.length;i+=3,j+=4){
+  if(!shoe.motion516?.[j])sole=Math.min(sole,shoe.pos[i])
+ }
+ group.position.y=.001-sole*scale;
  function part(x,hide){
   const {A,e,t,slot}=x;
   const indices=visibleIndices(A,e,hide);if(!indices.length)return;
@@ -269,7 +290,7 @@ export async function person(avatar,signal){
   const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,defines:slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{},side:e.twoSided?T.DoubleSide:T.FrontSide,uniforms:{
     lining516:{value:new T.Vector3(...cfg.c.shirtColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255))},
     time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
-    map:{value:tex},bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:.23*(LAYER[slot]||0)}
+    map:{value:tex},bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}
   }});
   mat.defaultAttributeValues.motion516=[0,0,0,0];
   if(slot==='body')mat.uniforms.fingers={value:v.fingers};
@@ -289,17 +310,6 @@ export async function person(avatar,signal){
  }
  const anchor={slot:'back',e:{bone:'Spine2'}};
  const gestures=actions(v,r,group);
- const boots=cfg.parts.find(x=>x.slot==='shoes'&&/sneaker|runner|hightop|high-top|boot|walker|skate|lightup/.test(x.k));
- const cuffs=boots?['Left','Right'].map(side=>{
-  const ankle=new T.Mesh(new T.SphereGeometry(1,12,10),new T.MeshLambertMaterial({color:boots.k.includes('holo')?0x554194:cfg.c.shoeColor||0x343547}));
-  group.add(ankle);
-  const axis=new T.Vector3(0,1,0),dir=new T.Vector3();
-  return ()=>{
-   const f=at(v.W,r.i[side+'Foot']),leg=at(v.W,r.i[side+'Leg']);
-   dir.fromArray(leg).sub(ankle.position.fromArray(f)).normalize();
-   ankle.position.addScaledVector(dir,.004);ankle.scale.set(.042,.054,.045);ankle.quaternion.setFromUnitVectors(axis,dir)
-  }
- }):[];
  const floorY=group.position.y;
  let landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -343,13 +353,10 @@ export async function person(avatar,signal){
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
   stride(v,phase,weight*(1-lift),run,span,pace);
   jumpPose(v,air,lift,lead);
-  gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);for(const fit of cuffs)fit();
+  gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
 
   if(avatar?.guard517){
-   for(const side of ['Left','Right'])for(const name of ['Arm','ForeArm']){
-    const i=r.i[side+name]*3;v.KB[i]*=1.33;v.KB[i+2]*=1.33
-   }
-   group.scale.set(scale*1.19,scale*1.07,scale*1.16)
+   group.scale.set(scale*1.095,scale*1.07,scale*1.08)
   }
   if(wearingMastery)(cloth??=mastery(group))(seat(v,anchor),v.life,weight,run,lift,low,water||mounted515,wearingMastery);
   const yaw516=group.parent?.rotation?.y||0;
