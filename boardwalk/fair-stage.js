@@ -1,6 +1,6 @@
 // Movable props share the booth's own coordinate frame, lighting and camera.
 // Projection and picking are mutual inverses, including rotated stands on the pier.
-import * as T from './three.js?v=2443e9bd';
+import * as T from './three.js?v=48cf753a';
 const pi=Math.PI,tau=2*pi,V=(...v)=>new T.Vector3(...v),ivory=0xfff5d8,gold=0xf9ad37,blue=0x144061;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function batch(){
@@ -109,6 +109,14 @@ export function makeStage(court,id){
   const v=scene.worldToLocal(V(x,y,.5).unproject(cam)).sub(eye);
   return v.multiplyScalar((z-eye.z)/Math.min(-1e-6,v.z)).add(eye)
  }
+ // A tossed ring meets a horizontal plane, unlike the vertical can/hoop
+ // target. Use the real booth transform and current projection on resize.
+ function atY(x,y,height){
+  const eye=scene.worldToLocal(cam.getWorldPosition(V()));
+  const ray=scene.worldToLocal(V(x,y,.5).unproject(cam)).sub(eye);
+  if(ray.y>=-1e-6)return null;
+  return ray.multiplyScalar((height-eye.y)/ray.y).add(eye)
+ }
  const shade=texture(64,64,c=>{const g=c.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'#13090ad0');g.addColorStop(1,'#170b0100');c.fillStyle=g;c.fillRect(0,0,64,64)});
  function shadow(x,z,r){
   const m=new T.Mesh(new T.PlaneGeometry(r,r),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:shade}));
@@ -151,7 +159,7 @@ export function makeStage(court,id){
   for(const item of garbage)item.dispose();
   court.dispose()
  }
- return {V,ballShadow,bottles,screen,atZ,ball,projectile,cans3d,rings3d,net,destroy}
+ return {V,ballShadow,bottles,screen,atZ,atY,ball,projectile,cans3d,rings3d,net,destroy}
 }
 
 // One draw call for hundreds of warm lamps. Billboards keep the halo soft

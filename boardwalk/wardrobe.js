@@ -1,5 +1,5 @@
-import {shapeHair,hairChoices} from './hair.js?v=2443e9bd';
-import {refineFace} from './face.js?v=2443e9bd';
+import {shapeHair,hairChoices} from './hair.js?v=48cf753a';
+import {refineFace} from './face.js?v=48cf753a';
 // TYdration Vault 5.8.3 avatar reader and dressing logic, isolated from the battle renderer.
 // Reuses parts.json, rig, shape, covers, wardrobe seats, masks and tints.
 const AV_SKINS = ["#ffe3cf", "#f8d2b0", "#efc095", "#e2aa7d", "#cf9366", "#b97a4e", "#9c623b", "#7d4a2b", "#5e3520", "#46271a"];
@@ -333,3 +333,5 @@ function visibleIndices(A,e,hide){
  return new Uint16Array(out)
 }
 export {aim,dress, joints, pose, rig, turn, seat, at, visibleIndices, LAYER}
+
+export {parse as parseSkinGLB,mul,trs,sample};

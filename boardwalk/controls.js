@@ -1,4 +1,4 @@
-import {clamp} from './land.js?v=2443e9bd';
+import {clamp} from './land.js?v=48cf753a';
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
@@ -14,7 +14,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  hint.style.cssText='position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px/15px Arial,sans-serif;letter-spacing:0;padding:4px 8px;border-radius:14px;box-shadow:0 2px 8px #08294438;background:#061e35e8;color:#ffe39b';
  dot.innerHTML='<svg aria-hidden="true" width="26" height="26" style="margin:8px;display:none" viewBox="0 0 24 24" fill="none" stroke="#083c49" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg>';
  hint.hidden=ring.hidden=true;stick.append(ring,dot,hint);root.append(stick);
- let running=false,forwardAt=null,progress=-1;
+ let running=false,forwardAt=null,progress=-1,lookTurn=0;
  function indicate(mode){
   if(mode===stick.dataset.bwStick)return;
   stick.dataset.bwStick=mode;
@@ -27,9 +27,12 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(auto)ring.style.background='#7aefda';
   progress=-1
  }
+ function releaseStick(){
+  thumb=null;dx=dy=0;dot.style.transform=''
+ }
  function cancelRun(){
-  running=false;forwardAt=null;thumb=null;dx=dy=0;
-  dot.style.transform='';indicate('idle')
+  running=false;forwardAt=null;lookTurn=0;
+  releaseStick();indicate('idle')
  }
  // Use elapsed wall time, not accumulated frame deltas (which are capped by the world).
  function holdForward(){
@@ -66,7 +69,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  });
  for(const k of ['pointerup','pointercancel','lostpointercapture'])on(button,k,e=>{
   if(jumpID!==e.pointerId)return;
-  if(k!=='pointerup'){cancelRun();jump=false}
+  if(k!=='pointerup')jump=false;
   unpress()
  });
  on(button,'click',e=>{if(!paused&&e.detail===0)jump=true});
@@ -97,7 +100,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   }
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'){pressed.add(e.code);return}
   if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();onMenu();return}
-  if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
+  if(!running&&['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
   if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){pressed.add(e.code);e.preventDefault()}
  });
  on(window,'keyup',e=>pressed.delete(e.code));
@@ -105,7 +108,9 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(thumb?.id===e.pointerId){
    const x=e.clientX-thumb.x,y=e.clientY-thumb.y,n=Math.max(34,Math.hypot(x,y));dx=x/n;dy=y/n;
    dot.style.transform='translate('+dx*34+'px,'+dy*34+'px)';
-   if(running&&dy>.25)cancelRun();else holdForward()
+   // After latching, small drift and side motion are harmless. Pull back
+   // or return the thumb to the central dead zone to stop without tapping.
+   if(running&&(dy>.25||Math.hypot(x,y)<=14))cancelRun();else holdForward()
   }else if(drag?.id===e.pointerId){
    const f=drag.touch?.005*amount(s.touch):.004*amount(s.mouse);
    rx+=(e.clientX-drag.x)*f;ry+=(e.clientY-drag.y)*f;drag.x=e.clientX;drag.y=e.clientY;
@@ -116,14 +121,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const t=e.pointerType!=='mouse',r=canvas.getBoundingClientRect();
   if(t){touch=true;show()}
   const m={id:e.pointerId,x:e.clientX,y:e.clientY,touch:t};
-  if(t&&m.x-r.left<r.width*.5&&(!thumb||running)){
-   // A stop press starts neutral even if it lands near the top of the stick.
-   // A subsequent drag still steers normally without requiring another tap.
+  const pos=t&&stick.getBoundingClientRect();
+  const cx=t&&pos.left+pos.width/2,cy=t&&pos.top+pos.height/2;
+  const radius=t&&Math.hypot(m.x-cx,m.y-cy);
+  // The floating movement zone is free for looking around after latch.
+  // Only a new touch on the actual stick (including its ring) stops it.
+  if(t&&(running?radius<=pos.width/2+3:!thumb&&m.x-r.left<r.width*.5)){
    if(running)cancelRun();
-   else{
-    const pos=stick.getBoundingClientRect();
-    if(Math.hypot(m.x-pos.left-53,m.y-pos.top-53)<72){m.x=pos.left+53;m.y=pos.top+53}
-   }
+   else if(radius<72){m.x=cx;m.y=cy}
    thumb=m
   }else if(!drag)drag=m;else return;
   canvas.setPointerCapture(e.pointerId);shift(e)
@@ -131,12 +136,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  on(canvas,'pointermove',shift);
  for(const k of ['lostpointercapture','pointerup','pointercancel'])on(canvas,k,e=>{
   const left=e.pointerId===thumb?.id,right=e.pointerId===drag?.id;
-  // Normal pointerup is followed by an implicit lostpointercapture. Only a
-  // capture lost while the pointer is still down cancels the latched run.
-  if(k==='pointercancel'||k==='lostpointercapture'&&(left||right))cancelRun();
-  else if(left){
-   holdForward();
-   if(running){thumb=null;dx=dy=0;dot.style.transform=''}
+  // A released or interrupted finger stops owning the thumb, not the run.
+  // Blur, chat focus, gameplay pauses and teardown still clear everything.
+  if(left){
+   if(k==='pointerup')holdForward();
+   if(running)releaseStick();
    else cancelRun()
   }
   if(right)drag=null
@@ -164,10 +168,16 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
    mx+=j;my+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
-  if((mx||my)&&(running||forwardAt!==null)){cancelRun();x=y=0}
-  if(running){x=0;y=-1}else{x+=mx;y+=my}
+  const look=clamp(rx,-1,1);
+  if((mx||my)&&forwardAt!==null){cancelRun();x=y=0}
+  if(running){
+   // world.js rotates movement by camera yaw *after* applying this frame's
+   // look step. Undo that exact change to keep the latched boardwalk heading.
+   lookTurn=(lookTurn+look)%(2*Math.PI);
+   x=-Math.sin(lookTurn)||0;y=-Math.cos(lookTurn)
+  }else{x+=mx;y+=my}
   const jog=running||pressed.has('ShiftLeft')||pressed.has('ShiftRight');
-  const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,clamp(rx,-1,1),clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
+  const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }
  return {poll,cancelRun,pause(b){paused=!!b;reset();show()}}

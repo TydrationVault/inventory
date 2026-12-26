@@ -1,27 +1,29 @@
-import {enterCourt} from './court.js?v=2443e9bd';
-export {reelChallenge} from './reeling.js?v=2443e9bd';
-import {sandBeach} from './sand-beach.js?v=2443e9bd';
-import {tourPanel} from './tour.js?v=2443e9bd';
-export {shoreAction} from './beach.js?v=2443e9bd';
-export const loadSand=()=>import('./contest.js?v=2443e9bd');
-export {activity} from './activity.js?v=2443e9bd';
-export {nearestGame} from './layout.js?v=2443e9bd';
-export {loadGame} from './fair.js?v=2443e9bd';
-import {fairground} from './fair.js?v=2443e9bd';
-import {separate,fishingAccess,castYaw} from './spacing.js?v=2443e9bd';
+import {enterCourt} from './court.js?v=48cf753a';
+export {reelChallenge} from './reeling.js?v=48cf753a';
+import {sandBeach} from './sand-beach.js?v=48cf753a';
+import {tourPanel} from './tour.js?v=48cf753a';
+export {shoreAction} from './beach.js?v=48cf753a';
+export const loadSand=()=>import('./contest.js?v=48cf753a');
+export {activity} from './activity.js?v=48cf753a';
+export {nearestGame} from './layout.js?v=48cf753a';
+export {loadGame} from './fair.js?v=48cf753a';
+import {fairground} from './fair.js?v=48cf753a';
+import {separate,fishingAccess,castYaw} from './spacing.js?v=48cf753a';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=2443e9bd';
-import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=2443e9bd';
-import {icon} from './catch-art.js?v=2443e9bd';
+import {pier,rod,spots,shop} from './tackle.js?v=48cf753a';
+import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=48cf753a';
+import {icon} from './catch-art.js?v=48cf753a';
 export {spots,shop,icon,emotes,fishing};
-import * as T from './three.js?v=2443e9bd';
-import {life} from './life.js?v=2443e9bd';
-import {advance,valid,slots,clamp,fraction,surface,headroom} from './land.js?v=2443e9bd';
-import {clearWardrobe} from './wardrobe.js?v=2443e9bd';
-import {person,dispose} from './person.js?v=2443e9bd';
-import {coast} from './scene.js?v=2443e9bd';
-import {controls} from './controls.js?v=2443e9bd';
-import {soundscape} from './audio.js?v=2443e9bd';
+import * as T from './three.js?v=48cf753a';
+import {life} from './life.js?v=48cf753a';
+import * as street from './land.js?v=48cf753a';
+import {valid,slots,clamp,surface} from './land.js?v=48cf753a';
+import {neighborhood} from './neighborhood.js?v=48cf753a';
+import {clearWardrobe} from './wardrobe.js?v=48cf753a';
+import {person,dispose} from './person.js?v=48cf753a';
+import {coast} from './scene.js?v=48cf753a';
+import {controls} from './controls.js?v=48cf753a';
+import {soundscape} from './audio.js?v=48cf753a';
 export {slots};
 const WALK_SPEED=2.65,JOG_SPEED=4.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -75,6 +77,12 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
  let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
+ let town,room=null,adaptive=1,lag=0,easy=0;
+ const surface=(...p)=>(room||street).surface(...p);
+ const valid=(...p)=>(room||street).valid(...p);
+ const headroom=(...p)=>(room||street).headroom(...p);
+ const fraction=(...p)=>(room||street).fraction(...p);
+ const advance=(...p)=>(room||street).advance(...p);
  const meId=idOf(me),m=prepare(me);m.moving=false;
  m.jump=validJump(me.jump)?me.jump:0;
  m.y=surface(m.x,m.z)[0];
@@ -96,7 +104,19 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    meter.textContent=Math.round(frames*1000/(now-meterStart))+' FPS';meterStart=now;frames=0
   }
  }
- const snapshot=()=>({...m});
+ const snapshot=()=>({...m,inside:!!room});
+ const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else onMove(snapshot())};
+ function changeRoom(next,at){
+  // Resolve the spawn before mutating world state. No interior coordinate
+  // goes to the legacy outdoor movement channel.
+  if(!(next||street).valid(at.x,at.z))return false;
+  room=next;input.cancelRun?.();pitch=.16;restorePitch=null;desired=radius=0;
+  if(!relocate(at))return false;
+  for(const a of others.values()){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';clearSpeech(a)}
+  if(!room)broadcast();
+  return true
+ }
+ function present(a){return town?.present(a.id)??true}
  let progress=0;
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
  function relocate(at){
@@ -110,7 +130,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function destroy(){
   if(dead)return;dead=true;
-  current?.dispose();tour?.cancel();cancelAnimationFrame(frame);outside?.removeEventListener('abort',destroy);
+  town?.dispose();current?.dispose();tour?.cancel();cancelAnimationFrame(frame);outside?.removeEventListener('abort',destroy);
   ac.abort();resize?.disconnect();audio?.destroy();fair?.dispose?.();dispose(scene);
   renderer?.dispose();renderer?.forceContextLoss();root.remove();others.clear();clearWardrobe()
  }
@@ -154,10 +174,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   })
  }
  function actor(p,self=false){
-  const target=self?m:prepare(p),pivot=new T.Group(),spot=shadow();
+  const target=self?m:room&&!room.preview?{...(valid(p.x,p.z)?p:room.spawn),moving:!!p.moving,yaw:angle(p.yaw)}:prepare(p),pivot=new T.Group(),spot=shadow();
   scene.add(pivot);pivot.add(spot);
   const a={id:idOf(p),position:pivot.position,target,pivot,spot,username:String(p.username||'').slice(0,36),seq:-1,speed:0,received:-1,travel:0,face:target.yaw,lastX:target.x,lastZ:target.z};
-  pivot.position.set(target.x,surface(target.x,target.z)[0],target.z);
+  pivot.position.set(target.x,(surface(target.x,target.z)||street.surface(target.x,target.z)||[0])[0],target.z);
   a.air=jumpState(pivot.position.y);
   a.counter=validJump(p.jump)?p.jump:null;
   attach(a,p);return a
@@ -180,7 +200,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.username=String(p.username).slice(0,36);nameplate(rec)
   }
   if(p.avatar||p.wear!==undefined)attach(rec,p).catch(()=>{});
-  if(valid(p.x,p.z)){
+  if((room&&!room.preview?valid:street.valid)(p.x,p.z)){
    // Spread moves over one measured packet interval. Using an exponential
    // approach for each packet made arms surge and stop at the room tick rate.
    const elapsed=time-rec.received;
@@ -199,10 +219,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  function say(id,text){
   const a=actorFor(id);
-  return !!(!dead&&a&&speak(root,a,text))
+  return !!(!dead&&a&&present(a)&&speak(root,a,text))
  }
  const isFishing=kind=>has(fishing,kind);
- function nearby(){return fishingAccess(m,meId,others,spots,shop,isFishing)}
+ function nearby(){return room?{spot:-1}:fishingAccess(m,meId,others,spots,shop,isFishing)}
  function act(id,kind,elapsed=0){
   const a=actorFor(id);
   if(!a||dead||kind!=null&&(typeof kind!=='string'||!has(emotes,kind)&&!has(fishing,kind)))return false;
@@ -231,12 +251,17 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const kind=player.kind;
   act(meId,null);onCancel(kind)
  }
- function stop(){drive=0;if(m.moving){m.moving=false;onMove(snapshot())}}
+ function stop(){drive=0;if(m.moving){m.moving=false;broadcast()}}
  function pauseInput(b=true){paused=!!b;input.pause(paused);if(paused)stop()}
  const D=new T.Vector3(),B=new T.Vector3();
  const crowd=[];
  function position(a,dt,self,intent){
   const p=a.position,t=a.target;
+  if(!self){
+   if(!present(a)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';if(a.speech)clearSpeech(a);return}
+   if(!valid(p.x,p.z)){p.x=t.x;p.z=t.z}
+   if(!valid(t.x,t.z)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';return}
+  }
   a.priority=isFishing(a.kind)?0:(self?intent:t.moving)?2:1;
   crowd.push(a);
   if(self){p.x=m.x;p.z=m.z}
@@ -267,7 +292,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
    a.line?.(a.kind,a.elapsed,a.model,a.striped)
   }
-  a.spot.visible=floor[0]===0||floor[0]===2;
+  a.spot.visible=!!room||floor[0]===0||floor[0]===2;
   a.spot.position.y=.019-a.air.lift;
   a.spot.scale.setScalar(1-.18*Math.min(1,a.air.lift));
   if(self){
@@ -316,7 +341,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   layoutSpeech(crowd,width,height,labels)
  }
- let offset=0;
+ let offset=0,resizeDisplay;
  function tick(now){
   if(dead)return;
   try{
@@ -350,10 +375,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    const moved=walking&&displaced;
    if(moved)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
-   const landed=body(player,dt,true);for(const a of others.values())body(a,dt,false);
+   const landed=body(player,dt,true);for(const a of crowd)if(a!==player)body(a,dt,false);
    delay-=dt;
    if(tookOff||landed||displaced&&!walking||moved!==m.moving||((moved||player.air.flying)&&delay<=0)){
-    m.moving=moved;delay=.10;onMove(snapshot())
+    m.moving=moved;delay=.10;broadcast()
    }
    const p=player.pivot.position;
    if(current){
@@ -392,6 +417,16 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     layoutSpeech(crowd,width,height,[])
    }else{tags();bubbles()}
    }
+   // Hysteresis avoids repeated allocation on phones during short stalls.
+   if(!prefs.light&&width<850&&!document.hidden&&sceneDelta>0&&sceneDelta<.25){
+    lag=sceneDelta>.037?lag+sceneDelta:Math.max(0,lag-2*sceneDelta);
+    easy=sceneDelta<.023?easy+sceneDelta:0;
+    if((lag>3&&adaptive>.62)||(easy>18&&adaptive<1)){
+     adaptive=lag>3?Math.max(.62,adaptive-.14):Math.min(1,adaptive+.07);
+     easy=lag=0;resizeDisplay()
+    }
+   }
+   town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    stall(dt,time,p);fair?.update?.(dt,time,m);water(time);ambient?.(time,dt,cam,p,others);
    if(!arcade)renderer.render(scene,cam);
@@ -404,7 +439,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
   canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
-  const size=()=>{
+  const size=resizeDisplay=()=>{
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
    // Match the display up to native 4K on desktop. Keep a smaller backing
    // buffer on phones and let Light mode explicitly trade detail for speed.
@@ -412,7 +447,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const budget=prefs.light?1100000:compact?2350000:8294400;
    const dpr=Math.min(devicePixelRatio||1,prefs.light?1.15:compact?2.5:2,
      Math.sqrt(budget/(w*h)),renderer.capabilities.maxTextureSize/Math.max(w,h));
-   renderer.setDrawingBufferSize(w,h,dpr);
+   renderer.setDrawingBufferSize(w,h,prefs.light?dpr:Math.max(.7,dpr*adaptive));
    width=w;height=h;
    if(player)player.mid=0;for(const a of others.values())a.mid=0;
    cam.aspect=w/h;if(!current)cam.fov=w<h?64:54;cam.updateProjectionMatrix();
@@ -435,12 +470,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    task(life(scene,signal).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
    ...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);
+  town=neighborhood({scene,cam,signal,root,me:meId,m,others,player,changeRoom,street,audio,prefs,
+    renderer,refresh(){renderer.shadowMap.needsUpdate=true},valid,surface});
   position(player,0,true,false);for(const a of others.values())position(a,0,false);
   separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
+   town,
    tour(host,close){
-    if(dead||tour)return;
+    if(dead||tour||room)return;
     const current=tour=tourPanel(host,close,()=>{tour=null});
     return ()=>current.cancel()
    },
@@ -450,6 +488,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    },
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
-   setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate}
+   setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:wear=>dead?false:attach(player,{avatar:me.avatar,wear:wear||{}}),act,say,nearby,icon,upsert,remove,configure,pauseInput,destroy,snapshot,relocate:at=>!room&&relocate(at)}
  }catch(e){destroy();throw e}
 }

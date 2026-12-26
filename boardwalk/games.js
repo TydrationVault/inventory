@@ -1,9 +1,9 @@
 // Five throws per round. Shots contain only aim and power. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
-import {makeStage} from './fair-stage.js?v=2443e9bd';
-import {swipe,shotFor,ringContact,dropRing,arc} from './throws.js?v=2443e9bd';
+import {makeStage} from './fair-stage.js?v=48cf753a';
+import {swipe,shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=48cf753a';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const shotsPerRound=5,rims=[0,-.51,.44,-.37,.57];
+const shotsPerRound=5,rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
 const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
 const names={rings:'Ring Toss',cans:'Can Knockdown',hoops:'Hoop Shot'};
 const tiers={rings:[1,4,8],cans:[4,9,14],hoops:[2,6,8]};
@@ -22,7 +22,7 @@ export function judge(id,n,{x,y,p},standing,offset){
   const b=Y-P*132;
   const i=clamp(Math.round(a/540000),-1,1),j=clamp(Math.round(b/550000),-1,1);
   const points=(a-540000*i)**2+(b-550000*j)**2<=106000**2?(i||j?1:3):0;
-  return {x,y:.684,z:b/1e6,u:i*.54+offset,v:j*.55,points}
+  return {x,y:ringHeight,z:b/1e6,u:i*.54+offset,v:j*.55,points}
  }
  const b=Y+P*160,fall=[];
  let up=0,hits=0;
@@ -63,8 +63,10 @@ button:disabled{filter:saturate(.5);opacity:.8}
 #close{width:46px;min-width:46px;box-shadow:none;background:#062039;color:white;border:1px solid #6b97ac;display:grid;place-items:center;border-radius:50%}
 #aim{position:absolute;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 1px 2px #112840c9,inset 0 0 1px 1px #112840c9;width:27px;height:27px;border-radius:50%;pointer-events:none;display:grid;place-items:center}
 #aim:after{content:"";border-radius:50%;width:4px;height:4px;background:#ffda65;box-shadow:0 0 0 1px #162437}
-#stroke{position:absolute;transform-origin:center top;height:0;width:4px;border-radius:10px;background:linear-gradient(#ffda6555,#fffcd4);box-shadow:0 0 5px #ffde91;pointer-events:none}
-#stroke:after{content:"";width:14px;height:14px;border:solid #fffcd4;border-width:0 4px 4px 0;position:absolute;left:50%;bottom:0;transform:translateX(-50%) rotate(45deg)}
+.rings #stage{cursor:default}
+.rings.tracking #stage,.rings.tracking #throw.held{cursor:none}
+.rings #aim{border-color:#fffce8;width:clamp(22px,3.5cqh,32px);height:clamp(22px,3.5cqh,32px)}
+.rings #aim:after{width:6px;height:6px;background:#ffdb52}
 #tip{top:calc(var(--top) + 84px);width:max-content;max-width:94%;padding:8px 17px;font-size:clamp(14px,3.65cqw,18px);text-align:center}
 #tip.good{color:#ffe27b;background:#014d45}
 #note{margin-top:2px;font-size:14px;color:#c0dfeb}
@@ -114,19 +116,20 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  container.append(host);
  root.innerHTML=`<style>${css}</style><main class="${id}" role="application" aria-label="${names[id]}">
- <div id="stage" tabindex="-1"></div><div id="aim" hidden></div><div id="stroke" hidden></div>
+ <div id="stage" tabindex="-1"></div><div id="aim" hidden></div>
  <header><div><h1>${names[id]}</h1><div id="note"></div></div><aside><div><small>Score</small><b id="score">0</b></div><div><small>Throw</small><b id="round"></b></div></aside>
  <button id="close" aria-label="Leave game"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m6 6 12 12M6 18 18 6"/></svg></button></header>
  <div id="tip" role="status"></div>
  <footer><p id="help"></p><div id="bar"><div id="track"><div id="needle"></div></div><button id="throw">Hold to aim</button></div></footer>
  <div id="over" hidden><article><small>Round complete</small><div id="stars" role="img">${'<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 23 12 34 14 26 22 28 33 18 27 8 33 10 22 2 14 13 12Z"/></svg>'.repeat(3)}</div><h2></h2><p id="result"></p><span id="receipt" role="status"></span><button id="again">Play again</button><button id="back">Back to the pier</button></article></div></main>`;
  const $=s=>root.querySelector(s),view=$('#stage'),aim=$('#aim'),tip=$('#tip'),bar=$('#needle'),button=$('#throw'),over=$('#over');
- const stroke=$('#stroke');
+ const main=$('main');
  const rings=id==='rings',hoops=id==='hoops',cans=id==='cans';
  let stage;
  try{stage=makeStage(court,id)}catch(e){court?.dispose();host.remove();throw e}
  const {V,projectile,net,cans3d,rings3d}=stage;
  const pos=V(),vel=V(),goal=V();
+ let mouse=null,ringGoal=null;
  let offset=0,loading=true,epoch=0,dead=false,frame,prev=0,score,shots,standing,flight,ended=false,charge=null,padHeld=false,backHeld=false,padArmed=false;
  let pitch=0,position=0,mode=matchMedia('(pointer:coarse)').matches?'touch':'desktop',started;
  const keys=new Set();
@@ -139,12 +142,19 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  function hint(text,good=false){tip.textContent=text;tip.classList.toggle('good',good)}
  function help(){
   const flick=rings&&(mode==='touch'||mode==='desktop');
-  $('main').classList.toggle('flick',flick);
-  $('#help').textContent=flick?(mode==='touch'?'Swipe up toward a bottle. A faster swipe goes farther.':'Flick forward to throw. Faster goes farther. Angle to steer.'):
+  main.classList.toggle('flick',flick);
+  if(flick){
+   const touch=mode==='touch';
+   $('#help').textContent=charge?(touch?'Steer left or right. Lift when the dot lines up.':'Release when the drifting dot is over a bottle top.'):
+    touch?'Swipe up to aim. Faster goes farther. Watch the drifting dot.':'Move the dot over a bottle top. Click to toss as it sways.';
+   button.textContent=charge?'Release to toss':touch?'Swipe up to toss':'Drag to a bottle';
+   return
+  }
+  $('#help').textContent=
    charge?'Release when the marker is in gold':mode==='pad'?'Aim with the left stick. Hold A and release in gold.':
    mode==='touch'?'Drag to aim. Lift your finger in gold.':
    mode==='keys'?'Aim with arrows. Hold Space and release in gold.':'Move to aim. Hold the mouse button and release in gold.';
-  button.textContent=flick?(charge?'Release to toss':mode==='touch'?'Swipe to toss':'Flick to toss'):charge?'Release!':'Hold to throw'
+  button.textContent=charge?'Release!':'Hold to throw'
  }
  function resetCans(){
   standing=stack.map(()=>true);
@@ -153,7 +163,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  async function start(){
   if(dead)return;
   const turn=++epoch;keys.clear();ended=false;projectile.visible=false;stage.ballShadow.visible=false;score=0;shots=[];flight=null;charge=null;pitch=rings?0:hoops?1.65:.66;position=0;
-  loading=true;offset=0;resetCans();for(const m of rings3d)m.visible=false;
+  loading=true;offset=0;mouse=ringGoal=null;resetCans();for(const m of rings3d)m.visible=false;
   if(net){net.g.position.x=0;net.pivot.scale.setScalar(1)}
   over.querySelector('.confetti')?.remove();
   over.hidden=true;$('footer').hidden=false;tip.hidden=false;view.focus({preventScroll:true});hint('Setting up…');help();
@@ -171,7 +181,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   if(!standing.some(Boolean))resetCans();
   if(net){net.g.position.x=rims[shots.length]+offset;net.pivot.scale.setScalar(1)}
   bar.style.left='0%';$('footer').hidden=false;help();
-  aim.hidden=rings&&$('main').classList.contains('flick')
+  if(rings&&mode==='touch')position=pitch=0;
+  aim.hidden=rings
  }
  async function finish(){
   const turn=epoch;ended=true;over.hidden=false;aim.hidden=true;projectile.visible=false;tip.hidden=true;
@@ -210,32 +221,49 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  }
  function point(e){
   const r=view.getBoundingClientRect(),x=2*(e.clientX-r.left)/r.width-1,y=1-2*(e.clientY-r.top)/r.height;
+  if(rings){
+   const v=stage.atY(x,y,ringHeight);
+   const inRange=!!v&&Math.abs(v.x)<=.88&&Math.abs(v.z)<=.89;
+   main.classList.toggle('tracking',inRange);
+   if(v)target(v.x,v.z);
+   return inRange
+  }
   const p=stage.atZ(x,y,cans?.171:0);target(p.x,p.y)
  }
  function down(source,event){
   if(loading||charge||flight||ended||dead||document.hidden)return;
   charge={source,t:performance.now()};
-  if(rings&&event){
-   charge.origin=[event.clientX,event.clientY,event.timeStamp];
+  if(rings&&event&&mode==='touch'){
+   charge.origin=[event.clientX,event.clientY];
    charge.rect=view.getBoundingClientRect();
-   position=pitch=0;aim.hidden=true;
-   hint('Flick toward a bottle and release')
+   position=pitch=0;
+   hint('Follow the dot. Gold scores 3.')
+  }else if(rings&&event){
+   charge.direct=true;mouse=event;
+   hint(rules.rings)
   }else hint('Release in the gold zone');
   button.classList.add('held');help()
  }
- function readSwipe(e){
-  charge.last=e;
-  const [x,y,time]=charge.origin,r=charge.rect,dx=e.clientX-x,up=y-e.clientY;
-  const shot=swipe(dx,up,e.timeStamp-time,r.height);
-  const length=Math.hypot(dx,up);
-  stroke.hidden=!shot;
-  if(shot){
-   stroke.style.left=(x-r.left-2)+'px';stroke.style.top=(y-r.top)+'px';
-   stroke.style.height=length+'px';stroke.style.transform='rotate('+Math.atan2(-dx,-up)+'rad)';
-   const landing=judge(id,shots.length,shot,standing,offset);
-   target(landing.x,landing.z);aim.hidden=false
-  }else aim.hidden=true;
-  return shot
+ // Single source of truth for the reticle, hand and submitted shot. Mouse
+ // picks a depth directly; a swipe or timed throw also contributes power.
+ function sampleRing(event,timing){
+  const now=performance.now();
+  let p=timing;
+  if(charge?.origin){
+   if(!event)return null;
+   const [x,y]=charge.origin;
+   const raw=swipe(event.clientX-x,y-event.clientY,now-charge.t,charge.rect.height);
+   if(!raw)return null;
+   target(raw.x,raw.y);p=raw.p
+  }else if(mode==='desktop'){
+   if(!mouse||!point(event||mouse))return null;
+   p=.5
+  }else main.classList.remove('tracking');
+  return ringShot(position,pitch,p,now*.001)
+ }
+ function ringImpact(shot){
+  const h=judge(id,shots.length,shot,standing,offset);
+  h.wall=h.z<-.89;h.z=clamp(h.z,-.89,1.13);return h
  }
  function power(){
   const f=(performance.now()-charge.t)/1180%2;
@@ -243,14 +271,13 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  }
  function release(source,event){
   if(!charge||charge.source!==source||dead)return;
-  const timing=power(),shot=charge.origin?readSwipe(event):shotFor(id,position,pitch,timing);
-  if(!shot){cancel();hint('Swipe upward to throw. A tap keeps your ring.');return}
-  charge=null;stroke.hidden=true;button.classList.remove('held');button.disabled=true;button.textContent='In flight';aim.hidden=true;
-  const h=judge(id,shots.length,shot,standing,offset);shots.push(shot);
-  // The cabinet's rear wall stops overthrows beyond the last row. The wall
-  // is more than a ring diameter from any successful shot.
-  if(rings){h.wall=h.z<-.89;h.z=clamp(h.z,-.89,1.13)}
-  bar.style.left=timing*100+'%';
+  const timing=power();
+  const same=!event||event.clientX===charge.clientX&&event.clientY===charge.clientY;
+  const shot=rings?(same&&charge.sample||sampleRing(event,timing)):shotFor(id,position,pitch,timing);
+  if(!shot){cancel();hint(mode==='touch'?'Swipe up. A tap keeps your ring.':'Release near the bottles to toss.');return}
+  charge=null;main.classList.remove('tracking');button.classList.remove('held');button.disabled=true;button.textContent='In flight';aim.hidden=true;
+  const h=rings?(ringGoal=ringImpact(shot)):judge(id,shots.length,shot,standing,offset);shots.push(shot);
+  bar.style.left=(rings?shot.p:timing)*100+'%';
   // Each shot begins in the live rig's hand. The launch point is sampled at
   // the release keyframe, so no screen-space approximation drives the throw.
   flight={age:0,hit:h,impact:false,fall:[],bounced:false,marked:false};
@@ -258,7 +285,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  }
  function cancel(){
   if(charge){
-   charge=null;stroke.hidden=true;bar.style.left='0%';button.classList.remove('held');
+   charge=null;main.classList.remove('tracking');bar.style.left='0%';button.classList.remove('held');
    if(rings)position=pitch=0;
    help();hint(rules[id])
   }
@@ -269,7 +296,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   let miss='Missed it. Try again.';
   if(rings){
    if(f.ring.glass)miss='Clipped the bottle. Aim for the neck.';
-   else if(h.z>.66)miss='Short throw. Try a longer flick.';
+   else if(h.z>.66)miss='Short throw. Aim farther back.';
    else if(h.z<-.66)miss='Too far. Ease up on the throw.';
    else miss='Between bottles. Adjust your angle.'
   }
@@ -306,7 +333,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   }
  }
  function pose(phase,progress){
-  court.pose({phase,progress,id,x:position,y:pitch})
+  court.pose({phase,progress,id,x:ringGoal?.x??position,y:ringGoal?.z??pitch})
  }
  function animate(dt){
   const f=flight;f.age+=dt;
@@ -394,8 +421,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   const k=(c,n)=>keys.has(c)||keys.has(n)?1:0;
   const dx=axis(0)+Number(pressed(15))-Number(pressed(14))+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft');
   const dy=axis(1)+Number(pressed(13))-Number(pressed(12))+k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
-  if((a||dx||dy)&&g&&mode!=='pad'&&!keys.size){mode='pad';if(!flight&&!ended)help()}
-  if(!loading&&!flight&&!ended&&!charge?.origin&&(dx||dy))target(position+dx*dt*1.11,pitch+(rings?1:-1)*dy*dt*1.11);
+  if((a||dx||dy)&&g&&mode!=='pad'&&!keys.size&&!charge?.direct&&!charge?.origin){mode='pad';if(!flight&&!ended)help()}
+  if(!loading&&!flight&&!ended&&!charge?.origin&&!charge?.direct&&(dx||dy))target(position+dx*dt*1.11,pitch+(rings?1:-1)*dy*dt*1.11);
   if(padArmed&&a&&!padHeld){if(ended){if(!$('#again').disabled)start()}else down('pad')}
   if(!a&&padHeld){if(g)release('pad');else if(charge?.source==='pad')cancel()}
   padHeld=a;backHeld=b
@@ -406,14 +433,25 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   if(!ended&&!loading){
    if(flight)animate(dt);
    else {
-    if(charge?.origin&&charge.last){
-     const {clientX,clientY}=charge.last;
-     readSwipe({clientX,clientY,timeStamp:charge.origin[2]+performance.now()-charge.t})
+    const timing=charge?power():.5;
+    if(rings){
+     const e=charge?.origin?charge.last:mouse;
+     const shot=sampleRing(e,timing);
+     ringGoal=shot?ringImpact(shot):null;
+     if(charge){
+      charge.sample=shot;charge.clientX=e?.clientX;charge.clientY=e?.clientY;
+      if(charge.origin||charge.direct){
+       const msg=shot?'Release to toss':charge.origin?'Swipe up to aim':'Drag to a bottle';
+       if(button.textContent!==msg)button.textContent=msg
+      }
+     }
     }
-    const p=rings?V(position,.661,pitch):V(position,pitch,cans?.171:0),s=stage.screen(p);
-    aim.hidden=rings&&$('main').classList.contains('flick')&&(!charge||stroke.hidden);
-    aim.style.left=(s.x+1)*50+'%';aim.style.top=(1-s.y)*50+'%';
-    if(charge)bar.style.left=power()*100+'%';
+    aim.hidden=rings&&!ringGoal;
+    if(!aim.hidden){
+     const p=rings?V(ringGoal.x,ringGoal.y,ringGoal.z):V(position,pitch,cans?.171:0),s=stage.screen(p);
+     aim.style.left=(s.x+1)*50+'%';aim.style.top=(1-s.y)*50+'%'
+    }
+    if(charge)bar.style.left=timing*100+'%';
     projectile.rotation.set(rings?.06:0,0,0);
     pose('hold',0);stage.ball(court.hand())
    }
@@ -430,9 +468,17 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
  for(const el of [view,button]){
   on(el,'pointerdown',pointer);
   on(el,'pointermove',e=>{
-   if(loading||flight||ended)return;
-   if(charge?.source===e.pointerId){if(rings)readSwipe(e);else if(el===view)point(e)}
-   else if(!charge&&!rings&&e.pointerType==='mouse'&&el===view)point(e)
+   if(loading||ended)return;
+   if(flight){if(rings&&e.pointerType==='mouse')mouse=e;return}
+   if(charge?.source===e.pointerId){
+    if(charge.origin)charge.last=e;
+    else if(charge.direct)mouse=e;
+    else if(el===view)point(e)
+   }else if(!charge&&e.pointerType==='mouse'&&el===view){
+    if(rings){
+     mouse=e;if(mode!=='desktop'){mode='desktop';help()}
+    }else point(e)
+   }
   });
   on(el,'pointerup',e=>release(e.pointerId,e));
   on(el,'pointercancel',e=>{if(charge?.source===e.pointerId)cancel()});on(el,'lostpointercapture',e=>{if(charge?.source===e.pointerId)cancel()});

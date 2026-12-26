@@ -1,7 +1,7 @@
-import {preview,names} from './preview.js?v=2443e9bd';
-import {sandExample} from './sand-model.js?v=2443e9bd';
-import {setBeach} from './sand-themes.js?v=2443e9bd';
-import {openStudio} from './sand-studio.js?v=2443e9bd';
+import {preview,names} from './preview.js?v=48cf753a';
+import {sandExample} from './sand-model.js?v=48cf753a';
+import {setBeach} from './sand-themes.js?v=48cf753a';
+import {openStudio} from './sand-studio.js?v=48cf753a';
 
 const layout=`<style>
 :host{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#176474,#0a2741 60%,#051728);font:15px/1.35 Arial,sans-serif;color:#fff;text-align:left;overflow:auto;overscroll-behavior:contain;padding:calc(9px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));pointer-events:auto}
@@ -43,7 +43,7 @@ footer{justify-content:center}
 <h2>A new contest every 48 hours</h2>
 <b>Build</b>Try the practice steps, then start with fresh sand. Choose Mound and tap the sand to raise it. Pick a tower or decoration and tap where you want it. Use Undo to try again.
 <b>Choose a beach</b>The arrows change the scenery and title. Your sculpture stays as you made it. Gallery pieces are for viewing only.
-<b>Enter</b>Confirming locks your sculpture for this round. One valid entry earns <strong>10 tickets</strong> at the end of the contest, on top of any prize.
+<b>Enter</b>Confirming locks your sculpture for this round. One valid entry earns <strong>20 tickets</strong> at the end of the contest, on top of any prize.
 <b>Vote</b>Pick your favorite sculpture. You can change your vote until the end. You can’t vote for your own entry. Names and vote totals stay hidden until voting closes.
 <b>Prizes</b>First place wins <strong>250 tickets</strong>, the permanent Sand Master title, the featured spot on the beach and the Golden Sand Crown until the next winner. Find the crown and title in your Bag.
 <p>Second place earns <strong>150 tickets</strong>. Third place earns <strong>75 tickets</strong>.</p>

@@ -4815,6 +4815,133 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
  #bw .bw-left {--bws-gap:calc(14px + env(safe-area-inset-bottom));width:min(406px,calc(86% - 240px))}
 }
 
+/* 5.14 • Shore Street. Keep game actions in thumb reach, away from chat. */
+#bw .t14-btn,#bw .t14-field{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;min-width:0;padding:11px 14px;background:#133454;border:1px solid #577592;border-radius:14px;color:#f8fbff;font:700 15px/1.28 Inter,system-ui,sans-serif;pointer-events:auto;touch-action:manipulation;overflow-wrap:anywhere;cursor:pointer}
+#bw .t14-btn[hidden],#bw .t14-pin[hidden]{display:none}
+#bw .t14-btn:focus-visible,#bw .t14-field:focus-visible{outline:3px solid #ffce69;outline-offset:1px}
+#bw .t14-btn.primary,#bw .t14-guide{color:#17283a;border-color:#ffe196;background:linear-gradient(#ffe79d,#ffbf43);box-shadow:0 2px 8px #00112430}
+#bw .t14-guide,#bw .t14-paw{height:46px;flex:none;padding:0 12px;gap:6px}
+#bw .t14-paw{width:46px;color:#92eddd;background:#083446ed;border-color:#70cfbc}
+#bw .t14-icon{flex:none;display:inline-grid;place-items:center;line-height:1}
+#bw .t14-tip{position:absolute;z-index:3;top:calc(74px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));max-width:min(340px,calc(100% - 90px));padding:9px 13px;text-align:left;justify-content:flex-start;gap:12px;background:#071c35ed;border:1px solid #89cfcf96;box-shadow:0 4px 14px #00132c26}
+#bw .t14-arrow{font-size:25px;color:#7cf1da;min-width:26px;text-align:center}
+#bw .t14-tip b{display:block;color:#ffdd8e;font-size:15px;margin-bottom:2px}
+#bw .t14-tip div span{font-size:13px;font-weight:550}
+#bw .t14-pin{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:#083651e8;border:2px solid #fff1c3;color:#ffd44e;font-size:17px;text-align:center;width:30px;line-height:30px;box-shadow:0 4px 10px #0006}
+#bw:has(.bw-pan) :is(.t14-tip,.t14-pin),#bw.t14-preview :is(.bw-left,.bw-tools){visibility:hidden}
+#bw .bw514{background:#0111247a}
+#bw .bw514 .bw-card{width:min(100%,552px);max-width:none;background:linear-gradient(150deg,#113855,#091b34 64%);border-color:#4e7993;box-shadow:0 16px 70px #0006;color:#f8faff}
+#bw .bw514 header{flex:none;padding:10px 14px 10px 20px;border-bottom:1px solid #42617c;gap:8px}
+#bw .bw514 header h2{font:700 clamp(21px,4.8vw,26px)/1.16 var(--t2-serif,Georgia,serif);color:#ffdf95;overflow-wrap:anywhere}
+#bw .bw514 header .bw-b{flex:none;width:46px;padding:0}
+#bw .bw514 .bw-scroll{padding:16px;scrollbar-color:#587586 transparent;scrollbar-width:thin;touch-action:pan-y}
+#bw .bw514[aria-busy=true] .t14{opacity:.68;pointer-events:none}
+#bw .t14,#bw .t14-list{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;color:#fff;text-align:left;font:500 15px/1.46 Inter,system-ui,sans-serif}
+#bw .t14-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#bw .t14-card{justify-content:flex-start;gap:10px;background:#153858;border-color:#426785;padding:12px;text-align:left}
+#bw .t14-card .t14-icon{color:#7de2d1}
+#bw .t14-title{min-width:0;display:grid;gap:4px}
+#bw .t14-title small{color:#b9d4e9;font-size:13px;font-weight:550}
+#bw .t14-title b{color:#fff;font-size:16px}
+#bw .t14-chev{font:500 26px/1 system-ui;margin-left:auto;color:#ffd57e}
+#bw .t14-label{color:#83ddcf;font-size:12px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;margin:4px 0 0}
+#bw .t14-lead h3{margin:0 0 3px;color:#fff;font:750 19px/1.24 Inter,system-ui,sans-serif}
+#bw .t14-copy{color:#d6e6f7;margin:0}
+#bw .t14-error{margin:0;background:#612d36;padding:12px;color:#ffe3bc;border-radius:12px}
+#bw .t14-error:empty{display:none}
+#bw .t14-back{justify-self:start;color:#8ce0db;background:none;margin:-9px 0 -4px;border-color:transparent;padding:5px 12px}
+#bw .t14-field{width:100%;font-size:16px;cursor:text;background:#071c34}
+#bw .t14-field::placeholder{color:#c3d3e9}
+#bw .t14-hero{display:flex;align-items:center;gap:16px;background:linear-gradient(115deg,#226365,#143856);border:1px solid #4b8089;border-radius:17px;min-height:110px;padding:10px 13px}
+#bw .t14-dog,#bw .t14-item,#bw .t14 .art{display:block;flex:none;width:49px;height:49px;object-fit:contain;position:relative;filter:drop-shadow(0 3px 3px #03122945)}
+#bw .t14 .art img{width:100%;height:100%;object-fit:contain}
+#bw .t14-hero :is(.art,.t14-item,.t14-dog){width:100px;height:100px}
+#bw .t14-swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#bw .t14-color{border-radius:14px;padding:4px;min-height:44px;background:none;border:2px solid transparent}
+#bw .t14-color:before{content:"";display:block;width:100%;height:32px;background:var(--tone);border-radius:10px}
+#bw .t14-color[aria-pressed=true]{border-color:#ffdf91}
+#bw .t14-progress{width:100%;height:16px;accent-color:#5cd2b9}
+#bw .t14-lesson,#bw .t14-style{background:none;align-items:flex-end;justify-content:flex-end}
+#bw .t14-lesson .bw-card,#bw .t14-style .bw-card{width:min(430px,100%);max-height:min(95%,550px)}
+#bw .t14-lesson{justify-content:center}
+#bw .t14-lesson .bw-card{max-height:48%}
+#bw .t14-btn:disabled{color:#f5f6f7;background:#243d57}
+#bw .bf510-use:is([data-station="vault"],[data-station="display"],[data-station="house"],[data-station="door"]){--stamp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcf73' d='M1 15 16 2l15 13-4 1v14h-9V20h-5v10H5V16Z'/%3E%3C/svg%3E")}
+#bw .bf510-use[data-station="trainer"]{--stamp:url("boardwalk/dog-shepherd.webp")}
+@media(hover:hover){#bw .t14-btn:hover{border-color:#ffdb88;filter:brightness(1.14)}}
+@media(prefers-reduced-motion:no-preference){
+ #bw .t14-yay .t14-dog{animation:t14pop .65s ease-out both}
+ @keyframes t14pop{0%{transform:scale(.25) rotate(-14deg);opacity:.2}60%{transform:scale(1.17) rotate(5deg)}100%{transform:scale(1)}}
+}
+@media(max-width:760px){
+ #bw .bw-top{gap:5px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
+ #bw .bw-top :is(.bw-b,.t14-paw){width:44px;min-width:44px;padding:0}
+ #bw .bw-top .bw-b span{display:none}
+ #bw .bw-top .t14-guide{font-size:14px;padding:0 9px}
+ #bw .bw-room{padding:6px 8px}
+ #bw .bw-room b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+ #bw .bw-room span{font-size:12px;white-space:nowrap}
+ #bw .bw514 .bw-card{width:100%;border-radius:23px 23px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ #bw .bw514 .bw-scroll{padding:13px}
+ #bw .t14-grid{gap:8px}
+ #bw .t14-card{padding:10px;gap:7px}
+ #bw .t14-grid .t14-card{flex-direction:column;align-items:flex-start;justify-content:center}
+ #bw .t14-grid .t14-chev{display:none}
+ #bw .t14-title b{font-size:15px}
+ #bw .t14-grid .t14-dog{height:66px;width:66px;align-self:center}
+ #bw .t14-grid .t14-card:has(.t14-dog){text-align:center;align-items:center;background:linear-gradient(165deg,#256164,#123250)}
+ #bw .t14-hero :is(.art,.t14-item,.t14-dog){width:74px;height:74px}
+ #bw .t14-tip{top:calc(65px + env(safe-area-inset-top));left:9px}
+ #bw .t14-style .bw-card{max-height:64%}
+}
+@media(max-width:364px){
+ #bw .t14-guide .t14-icon{display:none}
+ #bw .t14-grid .t14-title b{font-size:14px}
+ #bw .bw514 .bw-scroll{padding:10px}
+ #bw .t14-title small{font-size:12px}
+ #bw .t14-grid .t14-card{padding:8px}
+}
+#bw:has(.bws-chat:not([hidden])) :is(.t14-tip,.t14-pin){visibility:hidden}
+#bw:has(.bw514) .bw-low{visibility:hidden}
+#bw .t14-lead h3{text-transform:none;letter-spacing:normal}
+#bw .t14-guide,#bw .t14-paw,#bw .t14-tip{touch-action:manipulation}
+@media(min-width:850px) and (pointer:fine){#bw .t14-tip{left:18px;top:clamp(93px,5.4vw,115px)}}
+@media(max-height:620px){#bw .t14-lesson .bw-card{max-height:58%}#bw .t14-lesson .t14{gap:6px}}
+
+#bw.t14-preview .t14-paw{display:none}
+#bw:has(.t14-lesson) :is(.bw-tools,.bw-top,.bw-low,.bw-hint){visibility:hidden}
+@media(max-width:849px),(pointer:coarse){
+ #bw:has(.t14-tip:not([hidden])) .bw-low{top:calc(154px + env(safe-area-inset-top));bottom:auto;max-width:calc(100% - 156px)}
+ #bw:has(.bw-note:not([hidden])) .t14-tip{visibility:hidden}
+}
+#authform .known514{display:grid;gap:2px;margin:10px 0;color:inherit;font:500 14px/1.4 Inter,system-ui,sans-serif}
+#authform .known514[hidden],#authform .known514 [hidden]{display:none}
+#authform .known514 label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+#authform .known514 input[type=checkbox]{flex:none;appearance:auto;width:20px;height:20px;margin:0;accent-color:#efb647;cursor:pointer}
+#authform .known514 small{font-size:13px;color:inherit;opacity:.86}
+#authform .known514 button{min-height:44px;justify-self:start;padding:0 6px;border:none;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+#bw .t14-cost{display:grid;gap:8px;background:#082039;padding:14px;border-radius:14px;border:1px solid #3f6582}
+#bw .t14-cost .t14-total{font-size:18px;color:#ffdd8e}
+#bw .t14-cost progress{height:9px;width:100%;accent-color:#82e5c8}
+#bw .t14-cost p{font-size:14px}
+#bw .t14 select.t14-field{cursor:pointer;display:block;text-overflow:ellipsis;padding-inline:9px}
+.t14-return{position:fixed;z-index:2147480000;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(430px,100% - 24px);padding:16px;border:1px solid #477591;border-radius:16px;background:#071c35;box-shadow:0 12px 45px #0007;font:600 16px/1.4 system-ui;color:#fff;display:flex;gap:10px;flex-wrap:wrap;box-sizing:border-box}
+.t14-return p{margin:0;width:100%}
+.t14-return button{font:inherit;background:#16405e;color:white;min-height:46px;padding:9px 12px;border:0;border-radius:12px;cursor:pointer;flex:auto}
+.t14-return button.primary{background:#ffda7e;color:#071c35}
+@media(max-height:680px){
+ #bw .t14-quote .t14{gap:6px;font-size:14px;line-height:1.3}
+ #bw .t14-quote .bw-scroll{padding:10px 12px}
+ #bw .t14-quote .t14-label{margin:0;font-size:11px}
+ #bw .t14-quote .t14-cost{padding:9px;gap:5px}
+ #bw .t14-quote .t14-total{font-size:16px}
+ #bw .t14-quote .t14-btn{padding:8px;min-height:44px}
+ #bw .t14-quote .t14-back{margin:-6px 0}
+ #bw .t14-quote header{padding:5px 12px}
+}
+#bw .t14-terms{margin:0;color:#c6d9e8;font:500 13px/1.45 system-ui}
+#bw .t14-terms a{color:#93eeea;text-decoration:underline}
+
 /* 5.10.0: Owner Panel, the Boardwalk */
 #ownbody > .t2-panel + .t2-panel { margin-top: 14px; }
 .ob-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid #344f713b; } .ob-row:first-child { border-top: 0; } .ob-row > div { min-width: 0; } .ob-row b, .ob-rep header b { display: block; overflow-wrap: anywhere; } .ob-row small, .ob-rep small, .ob-note { color: var(--t2-dim, #b9cbe4); font-size: 13.5px; line-height: 1.4; } .ob-row > button { flex: none; } .ob-note { margin: 8px 0 0; }
@@ -5031,9 +5158,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260008'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260008'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260008'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260614" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260614'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260614" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260614'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260614" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260614'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5048,9 +5175,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260008'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260008'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260008" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260008'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260614" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260614'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260614" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260614'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260614" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260614'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -12446,7 +12573,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612260008";
+const HERO_PIC_V = "202612260614";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -16681,7 +16808,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612260008";
+const TYD_BUILD = "202612260614";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -30272,21 +30399,45 @@ const BWK = (function () {
   const WHY = { signin: "Sign in again, then try once more.", testers: "The Boardwalk isn't open yet.", closed: "The Boardwalk is closed right now.", elsewhere: "You opened the Boardwalk in another window.", later: "We couldn't check your sign-in. Try again in a moment.", quiet: "You were away for a while.", fast: "The connection was closed. Try again.", net: "We couldn't reach the Boardwalk. Check your connection.", world: "The Boardwalk didn't load. Try again." };
   const FINAL = new Set(["signin", "testers", "closed", "elsewhere", "fast"]);
   function room(v, on) {
-    let ws = null, dead = false, tries = 0, ping = 0, wait = 0, last = null, sent = 0, late = 0, inside = false; const R = { room: 0 };
+    let ws = null, dead = false, tries = 0, ping = 0, wait = 0, last = null, sent = 0, late = 0, inside = false; const R = { room: 0, place: 0 };
+    let lastToken = "", renewing = false, retryAfter = 0;
+    // A refresh can arrive through both the auth event and the worker request.
+    R.renew = session => {
+      if (!session?.access_token || session.user?.id !== v.id || me() !== v.id || session.access_token === lastToken) return;
+      if (R.send({ t: "tok", token: session.access_token })) lastToken = session.access_token;
+    };
+    async function refresh(w) {
+      if (!inside || renewing || Date.now() < retryAfter || me() !== v.id) return;
+      renewing = true; retryAfter = Date.now() + 30000;
+      try {
+        const before = lastToken;
+        const session = (await sb.auth.getSession()).data?.session;
+        if (dead || w !== ws || me() !== v.id || before !== lastToken || session?.user?.id !== v.id) return;
+        const fresh = session.access_token !== before ? session : (await sb.auth.refreshSession()).data?.session;
+        if (!dead && w === ws && before === lastToken) R.renew(fresh);
+      } catch (_) { /* Offline. The next auth event or room request can retry. */ }
+      finally { renewing = false; }
+    }
     const off = () => { clearInterval(ping); clearTimeout(wait); clearTimeout(late); late = 0; };
     const lost = why => { if (dead) return; off(); inside = false; const w = ws; ws = null; if (w) { w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch (e) {} } if (FINAL.has(why)) { dead = true; return on.end(why); } if (why === "full") { tries = 0; on.gone(0, why); wait = setTimeout(open, window.__BWFULL || 8000); return; } if (++tries > 6) { dead = true; return on.end(why === "later" ? why : "net"); } on.gone(tries); wait = setTimeout(open, Math.min(8000, 500 * 2 ** (tries - 1))); };
     async function open() {
       if (dead) return; let token = ""; try { const { data } = await sb.auth.getSession(); token = data && data.session && data.session.access_token || ""; } catch (e) {} if (dead) return; if (!token) return lost("signin");
       let w; try { w = ws = new WebSocket(url(true, "/room")); } catch (e) { return lost("net"); }
-      wait = setTimeout(() => lost("net"), 10000); w.onopen = () => w.send(JSON.stringify({ t: "hi", token })); w.onerror = () => {}; w.onclose = () => { if (ws === w) lost("net"); };
+      lastToken = token;
+      wait = setTimeout(() => lost("net"), 10000); w.onopen = () => w.send(JSON.stringify({ t: "hi", token, v: 514 })); w.onerror = () => {}; w.onclose = () => { if (ws === w) lost("net"); };
       w.onmessage = e => { if (ws !== w || dead || e.data === "pong") return; let m; try { m = JSON.parse(e.data); } catch (x) { return; }
-        if (m.t === "no") return lost(m.why); if (m.t === "in") { clearTimeout(wait); tries = 0; inside = true; R.room = m.room; ping = setInterval(() => { try { w.send("ping"); } catch (x) {} }, 20000); on.in(m); if (last) R.move(last, true); return; }
+        if (m.t === "tok") return void refresh(w);
+        if (m.t === "no") return lost(m.why); if (m.t === "in") { clearTimeout(wait); tries = 0; inside = true; R.room = m.room; R.place = m.e || 0; ping = setInterval(() => { try { w.send("ping"); } catch (x) {} }, 20000); on.in(m); if (last) R.move(last, true); return; }
+        if(m.t==="home" && (m.k==="in"||m.k==="out")){
+          R.reset(); R.place=Number.isSafeInteger(m.e)?m.e:0;
+        }
         if (m.t === "+") on.come(m.p); else if (m.t === "-") on.go(m.id); else if (m.t === "m") on.move(m); else if (m.t === "at") on.at(m); else on.other(m); };
     }
-    const put = p => { sent = performance.now(); late = 0; try { ws.send(JSON.stringify({ t: "m", x: p.x, y: p.j == null ? 0 : p.y || 0, z: p.z, r: p.yaw, s: p.moving ? 1 : 0, j: p.j })); } catch (e) {} };
+    const put = p => { sent = performance.now(); late = 0; try { ws.send(JSON.stringify({ t: "m", e: R.place, x: p.x, y: p.j == null ? 0 : p.y || 0, z: p.z, r: p.yaw, s: p.moving ? 1 : 0, j: p.j })); } catch (e) {} };
     R.move = (p, now) => { if (dead || ![p.x, p.z, p.yaw].every(Number.isFinite)) return; const stop = last && last.moving && !p.moving, j = Number.isInteger(p.jump) ? Math.abs(p.jump) % 10000 : undefined, hop = !!last && j !== last.j; last = { j, y: j != null && Number.isFinite(p.y) ? +Math.min(40, Math.max(-5, p.y)).toFixed(3) : 0, x: +p.x.toFixed(3), z: +p.z.toFixed(3), yaw: +(p.yaw % (2 * Math.PI)).toFixed(3), moving: !!p.moving }; if (!inside || !ws) return;   // about five a second, and always the last one
       const left = 200 - (performance.now() - sent); if (now || stop || hop || left <= 0) { clearTimeout(late); return put(last); } if (!late) late = setTimeout(() => { late = 0; if (inside && ws) put(last); }, left); };
-    R.send = m => { if (dead || !inside || !ws) return false; try { ws.send(JSON.stringify(m)); return true; } catch (e) { return false; } };
+    R.reset = () => { clearTimeout(late); late = 0; last = null; sent = 0; };
+    R.send = m => { if (m.t==="pet" || m.t==="say" || m.t==="act")m={...m,e:R.place}; if (dead || !inside || !ws) return false; try { ws.send(JSON.stringify(m)); return true; } catch (e) { return false; } };
     R.close = () => { if (dead) return; dead = true; off(); const w = ws; ws = null; if (w) { w.onmessage = w.onclose = w.onerror = null; try { if (w.readyState === 1) w.send('{"t":"bye"}'); w.close(); } catch (e) {} } };
     open(); return R;
   }
@@ -30296,7 +30447,7 @@ const BWK = (function () {
   function enter() {
     if (!ME) return openLogin(true); if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
     const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
-    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden>Shift to jog. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
+    el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><p class="bw-room" role="status"><b>The Boardwalk</b><span></span></p><button type="button" class="bw-b" data-a="menu" aria-label="Settings" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave" aria-label="Leave Boardwalk">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden>Shift to jog. Space to jump. Scroll to zoom.</p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
     document.body.appendChild(el); document.documentElement.classList.add("inarena", "bwon"); try { history.pushState({ bw: 1 }, ""); v.pushed = true; } catch (e) {}     // no address on purpose: a step with the same address would not count as a step
     try { v.audio = new (window.AudioContext || window.webkitAudioContext)(); v.audio.resume().catch(() => {}); } catch (e) { v.audio = null; }     // phones only allow sound that starts with a tap
     el.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || S !== v) return; ({ menu: () => menu(v), leave: () => leave(v), retry: () => begin(v) })[b.dataset.a](); });
@@ -30307,25 +30458,36 @@ const BWK = (function () {
   function fail(v, why) { if (S !== v) return; stop(v); q(v, ".bw-load").hidden = false; q(v, ".bw-top").hidden = true; note(v, ""); q(v, ".bw-say").textContent = WHY[why] || WHY.net; q(v, ".bw-load .t2-bar").hidden = true; const r = q(v, '[data-a="retry"]'), c = q(v, '.bw-load [data-a="leave"]'); r.hidden = why === "testers" || why === "closed"; c.textContent = "Return Home"; (r.hidden ? c : r).focus({ preventScroll: true }); }
   // walking stops while any of these is true: the settings, a window, typing
   function hold(v, why, on) { v.hold = v.hold || new Set(); on ? v.hold.add(why) : v.hold.delete(why); if (v.world) try { v.world.pauseInput(v.hold.size > 0); } catch (e) {} }
-  function stop(v) { v.ac.abort(); if (v.win) v.win.close(); shut(v); if (v.inside) { v.inside = false; fire("out", {}); } v.hold = new Set(); q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = true; q(v, ".bw-hint").hidden = true; if (v.net) v.net.close(); v.net = null; const w = v.world; v.world = null; if (w) try { w.destroy(); } catch (e) {} v.people.clear(); q(v, ".bw-world").textContent = ""; }
+  function stop(v) { v.lobby=null; v.ac.abort(); if (v.win) v.win.close(); shut(v); if (v.inside) { v.inside = false; fire("out", {}); } v.hold = new Set(); q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = true; q(v, ".bw-hint").hidden = true; if (v.net) v.net.close(); v.net = null; const w = v.world; v.world = null; if (w) try { w.destroy(); } catch (e) {} v.people.clear(); q(v, ".bw-world").textContent = ""; }
   const note = (v, t) => { const n = q(v, ".bw-note"); n.textContent = t; n.hidden = !t; };
-  const count = v => { q(v, ".bw-room span").textContent = (v.people.size + 1) + "/" + v.max + " players"; };      // people the room knows: real players, never the figures of the world
+  const count = v => { q(v, ".bw-room span").textContent = (v.lobby?.length || v.people.size + 1) + "/" + v.max + " players"; };      // people the room knows: real players, never the figures of the world
   // name and look of a player: the public profile, and what the server says they wear
   async function looks(ids) { try { await Promise.all([loadProfiles(ids.filter(i => !PROF[i])), wearNeed(ids.filter(i => !wearOf(i)))]); } catch (e) {} }
   const who = (id, n) => { const p = id === (ME && ME.id) ? ME : PROF[id] || { id, username: n }; let a = null; try { a = avOf(p); } catch (e) {} return { id, username: n || p.username, avatar: a, wear: wearOf(id) || {} }; };
   // 0, 0 is somebody who has not walked in yet: they wait at their own starting spot
-  const at = p => p.x || p.z ? Object.assign({ x: p.x, z: p.z, yaw: p.r, moving: !!p.s }, p.j == null ? null : { jump: p.j, y: p.y }) : {}, up = (v, p) => { if (v.world) try { v.world.upsert(p); } catch (e) {} };
+  const at = p => S?.world?.town?.room && !S.world.town.room.preview
+    ? S.world.town.world({x:p.x??0,z:p.z??0,y:p.y||0,yaw:p.r,moving:!!p.s,jump:p.j})
+    : p.x || p.z ? Object.assign({ x: p.x, z: p.z, yaw: p.r, moving: !!p.s }, p.j == null ? null : { jump: p.j, y: p.y }) : {}, up = (v, p) => { if (v.world) try { v.world.upsert(p); } catch (e) {} };
   async function begin(v) {
     if (S !== v) return; stop(v); v.ac = new AbortController(); v.pct = 0; v.max = 6; const sig = v.ac.signal, ok = () => S === v && !sig.aborted;
     q(v, ".bw-load").hidden = false; q(v, ".bw-load .t2-bar").hidden = false; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, '[data-a="retry"]').hidden = true; q(v, '.bw-load [data-a="leave"]').textContent = "Cancel"; bar(v, .06);
     let first; const got = new Promise(r => first = r);
+    v.lobby = null;
+    v.swap = msg => {
+      for (const id of v.people.keys()) { v.world?.remove(id); fire("go",id); }
+      v.people.clear();
+      for(const p of msg.people || []) if(p.id !== v.id) { come(p); fire("come",p); }
+      count(v); fire("place",msg);
+    };
     v.net = room(v, {
-      in: m => { v.max = m.max || 6; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); if (v.world) v.world.remove(i); } });
+      in: m => { v.max = m.max || 6; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); fire("go",i); if (v.world) v.world.remove(i); } });
         if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); if (v.inside) fire("in", { again: true, first: m }); } },
-      gone: (n, why) => { if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
+      gone: (n, why) => { if(v.inside) fire("lost",{}); if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
       come: p => { come(p); fire("come", p); }, go: id => { v.people.delete(id); fire("go", id); if (v.world) { v.world.remove(id); count(v); } },
-      move: m => { const p = v.people.get(m.id); if (!p) return; Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => { if (v.world && v.world.relocate && (m.x || m.z)) try { v.world.relocate({ x: m.x, z: m.z, yaw: m.r }); } catch (e) {} },
-      other: m => { if (!ok()) return; if (m.t === "look") { const c = v.people.get(m.id); if (c) wearNeed([m.id], true).then(() => { if (ok() && v.people.has(m.id)) up(v, who(m.id, c.n)); }); return; } fire("net", m); }
+      move: m => { const p = v.people.get(m.id); if (!p) return; if(m.d)v.world?.town?.dogs.recv(m.id,m.d); Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => { if (v.world && v.world.relocate && (m.x || m.z)) try { v.world.relocate({ x: m.x, z: m.z, yaw: m.r }); } catch (e) {} },
+      other: m => { if (!ok()) return;
+        if(m.t==="lobby"&&Array.isArray(m.list)){v.lobby=m.list;count(v)}
+        if(m.t==="home" && !v.inside)return; if (m.t === "look") { const c = v.people.get(m.id); if (c) wearNeed([m.id], true).then(() => { if (ok() && v.people.has(m.id)) up(v, who(m.id, c.n)); }); return; } fire("net", m); }
     });
     const come = p => { v.people.set(p.id, p); if (!v.world) return; count(v); looks([p.id]).then(() => { const c = v.people.get(p.id); if (ok() && c && v.world) up(v, Object.assign(who(p.id, c.n), at(c), { slot: c.spot })); }); };
     try {
@@ -30472,7 +30634,7 @@ const BWK = (function () {
   const _h = sh2Home; sh2Home = function () { const r = _h.apply(this, arguments); paint(); ask(); return r; };
   setInterval(() => { if (S && (!ME || ME.id !== S.id)) leave(S); }, 1500);
   // the sign-in renews itself about once an hour: the room gets the new one, or the chat would stop on a long visit
-  try { sb.auth.onAuthStateChange((e, s) => { if (e === "TOKEN_REFRESHED" && s && S && S.net) S.net.send({ t: "tok", token: s.access_token }); }); } catch (e) {}
+  try { sb.auth.onAuthStateChange((e, s) => { if (e === "TOKEN_REFRESHED") S?.net?.renew(s); }); } catch (e) {}
   /* ---------- what the other parts of the Boardwalk use (5.10.0: p12_*.js; see docs/5100-CONTRACT.md) ---------- */
   const EV = {}, KEYS = {}, PADS = {}, FLAG = {}; function fire(ev, x) { (EV[ev] || []).forEach(f => { try { f(x, S); } catch (e) { console.warn("boardwalk", ev, e); } }); if (ev === "out") for (const k in FLAG) delete FLAG[k]; }
   const on = (ev, f) => { (EV[ev] = EV[ev] || []).push(f); };
@@ -30498,7 +30660,15 @@ const BWK = (function () {
     const step = d => { const f = F(), a = f.indexOf(document.activeElement), R = f.map(e => e.getBoundingClientRect()), c = R[a]; if (!c) return f[0] && f[0].focus(); let best = -1, bd = 1e9; R.forEach((r, i) => { if (i === a) return; const x = (r.left + r.right - c.left - c.right) / 2, y = (r.top + r.bottom - c.top - c.bottom) / 2, m = d === "l" ? -x : d === "r" ? x : d === "u" ? -y : y, s = d === "l" || d === "r" ? Math.abs(y) : Math.abs(x); if (m < 4) return; const n = m + s * 2.2; if (n < bd) { bd = n; best = i; } }); if (best >= 0) { f[best].focus(); f[best].scrollIntoView({ block: "nearest" }); } };
     w.addEventListener("click", e => { if (e.target === w || e.target.closest("[data-x]")) api.close(); });
     w.addEventListener("keydown", e => { e.stopPropagation(); const t = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName); if (e.key === "Escape" || (o.closeKey && e.code === o.closeKey && !t)) { e.preventDefault(); return api.close(); } const d = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d" }[e.key]; if (d && !t) { e.preventDefault(); return step(d); } if (e.key === "Tab") { const f = F(), i = f.indexOf(document.activeElement); if (!f.length) return; e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
-    let armed = false, held = null, t0 = 0; (function gp() { if (v.win !== api) return; requestAnimationFrame(gp); let g = null; try { g = [...navigator.getGamepads()].find(x => x && x.connected); } catch (e) {} if (!g) return; const B = i => !!(g.buttons[i] && g.buttons[i].pressed), x = g.axes[0] || 0, y = g.axes[1] || 0, k = B(12) || y < -.6 ? "u" : B(13) || y > .6 ? "d" : B(14) || x < -.6 ? "l" : B(15) || x > .6 ? "r" : B(0) ? "a" : B(1) || B(9) ? "b" : null, n = performance.now(); if (!armed) { armed = !k; return; } if (k === held && (!k || k === "a" || k === "b" || n < t0)) return; t0 = n + (k === held ? 130 : 380); held = k; if (k === "b") return api.close(); if (k === "a") { const c = document.activeElement; return c && w.contains(c) && c.click(); } if (k) step(k); })();
+    let armed = false, held = null, t0 = 0; (function gp() { if (v.win !== api) return; requestAnimationFrame(gp); let g = null; try { g = [...navigator.getGamepads()].find(x => x && x.connected); } catch (e) {} if (!g) return; const B = i => !!(g.buttons[i] && g.buttons[i].pressed), x = g.axes[0] || 0, y = g.axes[1] || 0, k = B(12) || y < -.6 ? "u" : B(13) || y > .6 ? "d" : B(14) || x < -.6 ? "l" : B(15) || x > .6 ? "r" : B(0) ? "a" : B(1) || B(9) ? "b" : null, n = performance.now(); if (!armed) { armed = !k; return; } if (k === held && (!k || k === "a" || k === "b" || n < t0)) return; t0 = n + (k === held ? 130 : 380); held = k; if (k === "b") return api.close(); if (k === "a") { const c = document.activeElement; return c && w.contains(c) && c.click(); } if (k === "l" || k === "r") {
+      const c = document.activeElement;
+      if (w.contains(c) && c.tagName === "SELECT") {
+        const index = Math.min(c.options.length - 1, Math.max(0, c.selectedIndex + (k === "l" ? -1 : 1)));
+        if (c.selectedIndex !== index) { c.selectedIndex = index; c.dispatchEvent(new Event("change", { bubbles: true })); }
+        return;
+      }
+    }
+    if (k) step(k); })();
     v.el.appendChild(w); w.querySelector("[data-x]").focus({ preventScroll: true }); return api;
   }
   // a line of text at the bottom for a moment ("The fish got away.")
@@ -30518,7 +30688,7 @@ const BWK = (function () {
     /network|failed to fetch|fetch failed|load failed|timed? ?out|offline|connection/i.test(e.message || "");
   const cancelled = () => failure("signin", "Please sign in again.");
   async function syncAccount(name, args, data, who) {
-    if (name === "order_claim") {
+    if (["order_claim","hm_redeem","home_buy","dog_buy","dog_collar","collar_buy"].includes(name)) {
       if (typeof loadWallet === "function") await loadWallet();
       else {
         if (typeof HWAL !== "undefined" && Number.isFinite(data.wallet)) HWAL = data.wallet;
@@ -30849,7 +31019,7 @@ const BWK = (function () {
     let exhibitionTimer,sceneVersion=0;
     function beginTour(){
       const w=A.world();
-      if(!w?.tour||!A.free()||booth||line)return;
+      if(!w?.tour||w.snapshot?.()?.inside||!A.free()||booth||line)return;
       const host=el("div","bw511-stage");
       let tidy;
       const win=A.win({title:"Boardwalk tour",full:true,cls:"bw512-tour",node:host,onClose(){
@@ -30922,10 +31092,13 @@ const BWK = (function () {
       }catch(e){if(active()){win.close();A.say("Couldn't open the beach. Please try again.")}}
     }
     function atBooth(){
-      const p=A.world()?.snapshot?.();return A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p);
+      const p=A.world()?.snapshot?.(),town=A.flag("town514");
+      if(town){const k=town.near();if(k||p?.inside)return k}
+      return A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p);
     }
     async function launch(k){
       if(booth || line || !A.free())return;
+      if(k.town){A.flag("town514")?.use(k);return}
       if(k.id==="welcome"){beginTour();return}
       if(k.id==="sand"){openSand();return}
       if(k.id==="prizes"){openPrizes();return}
@@ -31055,7 +31228,7 @@ const BWK = (function () {
           group.append(picture(key),el("b","",item.name),make(item,own));grid.append(group)
         }
         if(grid.childElementCount===0)status.textContent="The prize counter is closed right now. Your tickets are safe.";
-        const help=el("p","bw511-help","1, 2 or 3 stars earn 4, 8 or 12 tickets. Your first 3-star round at each game earns 30 extra. The 600-ticket daily game limit resets at midnight Eastern. Fishing is separate.");
+        const help=el("p","bw511-help","1, 2 or 3 stars earn 8, 16 or 24 tickets. Your first 3-star round at each game each day earns up to 30 extra. The 600-ticket daily game limit resets at midnight Eastern. Fishing is separate.");
         const guide=el("details","bw511-guide");
         const games=state.games;
         const summary=el("summary","",state.on?.games===false?"Games are paused":games?money(games.left)+" of "+money(games.max)+" game tickets left today":"How to earn tickets");
@@ -31063,7 +31236,7 @@ const BWK = (function () {
         for(const row of games?.list||[]){
           const line=el("div","bw511-record");
           line.append(el("b","",row.key==="hoops"?"Hoop Shot":row.name),el("span","","Best "+row.best+" / "+row.max),
-            el("small","",row.bonus?(games.left?"+30 available":"Daily limit"):"Bonus claimed"));
+            el("small","",row.bonus?(games.left>24?"Up to +"+Math.min(30,games.left-24)+" bonus":"Daily limit"):"Bonus claimed"));
           guide.append(line)
         }
         guide.append(help);
@@ -31077,7 +31250,7 @@ const BWK = (function () {
       if (!hud) return;
       const w = A.world(), near = w?.nearby();
       const kiosk = !line && atBooth();
-      const txt = kiosk ? (kiosk.id==="welcome"?"Watch tour":kiosk.id==="sand"?"Build & vote":kiosk.id==="prizes" ? "Prizes" : "Play "+kiosk.name)
+      const txt = kiosk ? kiosk.label || (kiosk.id==="welcome"?"Watch tour":kiosk.id==="sand"?"Build & vote":kiosk.id==="prizes" ? "Prizes" : "Play "+kiosk.name)
         : line ? label[line.k] : near?.shop ? "Talk" : near?.occupied ? "Spot in use" : near?.spot >= 0 ? castLabel() : "";
       const station=kiosk?.id||(!line&&near?.shop?"bait":!line&&near?.spot>=0&&!near.occupied?"fish":"");
       if (hud.dataset.station!==station) hud.dataset.station=station;
@@ -31420,6 +31593,7 @@ const BWK = (function () {
       store?.close(); hud?.remove(); card?.remove(); hud=card=null;
     }
     A.on("in",({first,again}={})=>{
+      A.flag("tour514",beginTour);
       leave();
       const ticket=visit;
       enabled=first?.fishing!==false;
@@ -31482,6 +31656,7 @@ const BWSocial = (function (A) {
   if(A.send({t:"act",k})===false){w.act(A.me(),null);A.say("Waiting for a connection.")}
  }
  function openWheel(e){
+  if(A.flag("preview514"))return;
   if(!s||e?.repeat)return;
   if(A.flag("fishing"))return A.say("Finish fishing to emote.");
   const box=node("div","bws-wheel"),start=performance.now();
@@ -31571,7 +31746,7 @@ const BWSocial = (function (A) {
  function badge(){
   const n=s.log.querySelectorAll("[data-new]").length;
   s.badge.textContent=n?String(n):"";s.badge.hidden=!n;
-  s.chat.setAttribute("aria-label","Lobby chat"+(n?", "+n+" unread":""))
+  s.chat.setAttribute("aria-label",(s.inside?"Home chat":"Lobby chat")+(n?", "+n+" unread":""))
  }
  function bottom(){
   const log=s.log;log.scrollTop=log.scrollHeight;
@@ -31590,6 +31765,7 @@ const BWSocial = (function (A) {
   if(log.scrollHeight-log.scrollTop-log.clientHeight<24)log.scrollTop=log.scrollHeight
  }
  function toggle(open,focus){
+  if(open&&A.flag("preview514"))return;
   if(!s)return;
   if(open&&mobile.matches&&(A.flag("fishing")||A.hud("mid")?.querySelector(".bf510-catch:not([hidden]),.bw-reeling"))){
    A.say("Finish fishing to chat.");return
@@ -31672,6 +31848,15 @@ const BWSocial = (function (A) {
   s.panel.remove();s.chat.remove();s.emote.remove();s=null;wheel?.close()
  }
  A.on("out",close);
+ A.on("place",m=>{
+  if(!s)return;
+  toggle(false);silence();s.input.value="";s.log.replaceChildren();s.queue.length=0;
+  clearTimeout(s.pending?.timer);s.pending=null;s.send.disabled=s.input.disabled;
+  s.inside=m.k==="in";s.input.setAttribute("aria-label",s.inside?"Home message":"Lobby message");s.actions.clear();badge();
+  s.panel.querySelector("strong").textContent=m.k==="in"?"Home chat":"Lobby";
+  s.log.setAttribute("aria-label",m.k==="in"?"Home messages":"Lobby messages");
+  if(!s.off)(m.log||[]).slice(-30).forEach(x=>line(x,false));
+ });
  A.on("in",async({first,again})=>{
   const draft=again&&s&&mobile.matches&&s.key==="bw_mutes_"+A.me()?s.input.value:"";
   close();
@@ -31738,7 +31923,808 @@ const BWSocial = (function (A) {
  return {open:()=>toggle(true,true),wheel:openWheel,players};
 })(BWK.api);
 
-/* ================= OWNER PANEL: THE BOARDWALK (5.12.0) =================
+/* Boardwalk • field guide, homes and companions. One session per account visit. */
+(function(A){
+ "use strict";
+ const el=(tag,cls="",txt)=>{const n=document.createElement(tag);n.className=cls;if(txt!=null)n.textContent=txt;return n};
+ const box=(cls,...children)=>{const n=el("div",cls);n.append(...children.filter(Boolean));return n};
+ const btn=(label,fn,cls="")=>{const b=el("button","t14-btn "+cls,label);b.type="button";b.onclick=fn;return b};
+ const num=x=>Number(x||0).toLocaleString("en-US");
+ const label=s=>el("p","t14-label",s),text=s=>el("p","t14-copy",s);
+ const lead=(title,desc)=>box("t14-lead",el("h3","",title),text(desc));
+ const card=(title,sub,fn,icon=null)=>{
+  const b=btn("",fn,"t14-card");
+  b.append(...[icon,box("t14-title",el("b","",title),el("small","",sub)),el("span","t14-chev","›")].filter(Boolean));return b
+ };
+ const paths={
+  compass:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7z",
+  home:"M2 11l10-8 10 8M5 9v12h5v-7h4v7h5V9",
+  paw:"M6 9a2 3 0 1 1-4 0 2 3 0 1 1 4 0M11 5a2 3 0 1 1-4 0 2 3 0 1 1 4 0M17 5a2 3 0 1 1-4 0 2 3 0 1 1 4 0M22 9a2 3 0 1 1-4 0 2 3 0 1 1 4 0M5 18q7-14 14 0c1 6-4 2-7 2s-8 4-7-2z",
+  fish:"M2 6l5 4q9-9 15 2-6 11-15 2l-5 4 1-6zM17 11h.3M13 7q-3 5 0 10",
+  flag:"M5 22V3q3-2 7 0t8 0v10q-3 2-7 0t-8 0",
+  game:"M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2",
+  vault:"M3 3h18v18H3zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 6v2m0 8v2m-6-6h2m8 0h2"
+ };
+ function mark(key){const n=el("span","t14-icon");n.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';return n}
+ const lessons={
+  starter:["Free studio","Cross the street and turn right. Walk up to the FREE sign and select Enter home.","home","Open the vault inside to put a favorite item on display."],
+  cottage:["Cottage","Head left across Shore Street. Use the rent sign for a free tour.","home","Try the front steps and find the small balcony upstairs."],
+  beach_house:["Beach House","Head straight across the street to the central FOR RENT sign.","home","Take a free tour and walk out onto the terrace."],
+  trainer:["Pet Trainer","Look for the green canopy halfway along the pier.","paw","Choose a dog. The trainer will help you practise Sit."],
+  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Get your rod and bait. Cast at a marked spot, wait for the dip, then reel in the fish."],
+  sand:["Sand contest","Go down the beach stairs beside the pier.","flag","Build a new sculpture, enter it and vote for a favorite."],
+  rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Watch the gold dot sway. Release when it crosses a bottle top."],
+  cans:["Can Knockdown","Find the stack of cans on the round dock.","game","Aim near the bottom of the stack to topple more cans."],
+  hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim up and across. Release as the power reaches the narrow gold mark."],
+  prizes:["Prize Counter","Walk to the far edge of the round dock.","game","Spend tickets on cosmetics here or save them for a home or a dog."],
+  vault:["My Vault","Find the gold vault inside your home.","vault","Choose a frame or table. Tap an item from your vault, then confirm."],
+  door:["Return outside","Walk back to the door or use Leave home in the Guide.","home","Guests return to the pier when the owner leaves."]
+ };
+ const walls=["#E3D4B9","#BCDAD7","#A7C5DB","#D5DAB9","#E7ADA2","#D4BAD7","#F3CF8D","#F4F1E8","#719989","#6584A6","#A56B56","#505A73"];
+ const floors=["#B8804A","#D3AE77","#845337","#AC754F","#D8C1A8","#9F846E","#7B624A","#5A3A31","#C19C73","#90705B","#68554C","#57514F"];
+ let S;
+ const live=s=>s===S&&s.id===A.me()&&A.world()===s.v.world;
+ const own=()=>S.town.owner&&!S.town.room?.preview;
+ const current=()=>S.data?.dogs?.find(d=>d.id===S.data.dog);
+ const catalog=k=>S.data?.homes?.find(x=>x.key===k);
+ const title=k=>lessons[k]?.[0]||"Home";
+ const here=()=>S.town.room;
+ function close(){S?.panel?.close()}
+ function show(name,parts,back,cleanup){
+  if(!S)return;
+  const s=S;close();
+  const node=box("t14",...parts);
+  if(back)node.prepend(btn("‹  Back",back,"t14-back"));
+  const alert=el("p","t14-error");alert.setAttribute("role","alert");node.prepend(alert);
+  const w=A.win({title:name,cls:"bw514",node,onClose(){if(s.panel===w)s.panel=null;cleanup?.()}});
+  if(!w)return;
+  s.panel=w;w.alert=alert;
+  return w
+ }
+ function tell(msg){
+  if(!S)return;
+  if(S.panel){S.panel.alert.textContent=msg;S.panel.body.scrollTop=0}else A.say(msg,3600)
+ }
+ function putState(s,d){
+  s.data=d;s.town.offHomes=d.on?.homes===false;s.town.offPets=d.on?.pets===false;
+  const dog=current();
+  s.town.dogs.set(s.id,!s.town.offPets&&dog?{id:dog.id,k:dog.breed,n:dog.name,c:dog.collar}:null);
+  s.paw.hidden=s.town.offPets||!d.dogs?.length;
+  if(own()&&here()&&d.home===here().key)decorate(d)
+ }
+ async function load(s=S){
+  const n=++s.seq;
+  try{
+   const d=await window.BWBag.rpc("home_state");
+   if(live(s)&&n===s.seq){putState(s,d);return true}
+  }catch(e){if(live(s)&&n===s.seq)s.error=e.message}
+ }
+ async function mutate(name,args,done,once=false){
+  const s=S;if(!s||s.busy)return;
+  const w=s.panel;s.busy=true;++s.seq;
+  w?.el.setAttribute("aria-busy","true");
+  try{
+   if(once)args.p_req=crypto.randomUUID();
+   const res=await window.BWBag.rpc(name,args);
+   if(!live(s))return;
+   if(res.state)putState(s,res.state);else await load(s);
+   if(!live(s))return;
+   A.send({t:"home",k:"new"});
+   if(w===s.panel){s.busy=false;done?.(res)}else A.say("Saved to your account.")
+  }catch(e){if(live(s)){tell(e.message||"Couldn’t save. Try again.");if(e.why==="price"||e.why==="have")load(s)}}
+  finally{s.busy=false;w?.el.removeAttribute("aria-busy")}
+ }
+ function withState(cb){
+  if(S?.busy)return tell("Saving…");
+  const s=S,w=show("Checking account",[text("Looking for your homes and pets…")]);
+  load(s).then(ok=>{if(live(s)&&s.panel===w){if(ok)cb();else show("Homes & pets",[text("We couldn’t open your account right now."),btn("Try again",()=>withState(cb))],guide)}})
+ }
+ function track(key){
+  close();S.target=key;S.arrived=null;
+  try{localStorage.setItem("bw_guide514_"+S.id,key||"")}catch{}
+  tickHUD()
+ }
+ function guide(){
+  const h=here(),out=!h,items=[];
+  if(h){
+   if(h.preview)items.push(lead("Free preview","Walk around as long as you like. Nothing in this room is saved."),btn("End preview",leave,"primary"));
+   else{
+    items.push(lead(own()?"Welcome home":S.hostName+"’s home",own()?"Visit your vault to display items. Open the door settings to manage guests.":"Look around and inspect the owner’s collection."));
+    if(own())items.push(card("Find My Vault","Show a vault item",()=>track("vault"),mark("vault")),card("Room style","Walls, floor and lighting",style,mark("home")),card("Guests & privacy","Invite, remove or close the door",guests,mark("compass")));
+    items.push(btn("Leave home",leave,"primary"))
+   }
+  }else{
+   const destination=(k,t)=>card(title(k),t,()=>lesson(k),mark(lessons[k][2]));
+   items.push(lead("Where to first?","Pick a destination for walking directions and a short lesson."),
+    box("t14-grid",...(!S.town.offHomes?[destination("starter","Claim & decorate")]:[]),...(!S.town.offPets?[destination("trainer","Adopt & train")]:[]),
+     destination("bait","Rod & bait"),destination("sand","Build & vote"),
+     card("Carnival","3 ticket games",games,mark("game")),destination("prizes","Spend tickets")));
+   if(!S.town.offHomes)items.push(card("Shore Street","Compare homes or visit a player",()=>withState(houses),mark("home")));
+   items.push(card("Boardwalk wallet","Balances, savings & ways to earn",()=>withState(wallet),mark("vault")));
+   items.push(btn("Replay the Boardwalk tour",()=>{track(null);A.flag("tour514")?.()}))
+  }
+  if(!h?.preview&&S.data?.dogs?.length&&!S.town.offPets)items.push(btn("My dogs",()=>withState(kennel)));
+  if(S.target)items.push(btn("Stop directions",()=>track(null)));
+  show(out?"Boardwalk Guide":title(h.key),items)
+ }
+ function games(){show("Carnival games",["rings","cans","hoops","prizes"].map(k=>card(title(k),lessons[k][3],()=>lesson(k),mark("game"))),guide)}
+ function lesson(key){
+  const [name,desc,icon,next]=lessons[key];
+  show(name,[label("1  ·  Get there"),text(desc),label("2  ·  At the station"),text(next),btn("Show me the way",()=>track(key),"primary")],guide)
+ }
+ function tickHUD(){
+  if(!S)return;const s=S,k=s.target,t=s.town,h=t.room,b=s.tip;
+  s.arrow.style.transform='';const allow=A.free()&&!A.flag("fishing");
+  s.pin.hidden=true;b.hidden=!allow;
+  if(s.waiting&&Date.now()>=s.waitEnd){s.waiting=null;close();A.say("Request expired.")}
+  if(s.request&&Date.now()>=s.request.expiry){s.request=null;s.review?.close()}
+  if(!s.request)while(s.queue.length&&!s.request){
+   const req=s.queue.shift();if(req.expiry>Date.now())s.request=req
+  }
+  if(!allow)return;
+  if(s.request){
+   s.hint.textContent=s.request.n+(s.request.k==="ask"?" invited you":" wants to visit");s.next.textContent="Review request";s.arrow.textContent="›";return
+  }
+  const a=t.near();
+  if(h?.preview){s.hint.textContent=title(h.key)+" · Preview";s.next.textContent="End preview";s.arrow.textContent="‹";return}
+  if(!k){
+   if(h){s.hint.textContent=t.owner?"Your home":s.hostName+"’s home";s.next.textContent=t.owner?"Decorate or invite friends":"Guest menu · Leave";s.arrow.textContent="›";return}
+   if(s.fresh){s.hint.textContent="New here?";s.next.textContent="Choose your first stop";s.arrow.textContent="›";return}
+   b.hidden=true;return
+  }
+  const d=t.route(k);if(!d){b.hidden=true;return}
+  const arrived=a?.key===k||a?.id===k||(k==="bait"&&A.world()?.nearby()?.shop)||A.W()?.nearestGame?.(A.world().snapshot())?.id===k||(k==="sand"&&A.W()?.shoreAction?.(A.world().snapshot())?.id===k);
+  s.hint.textContent=title(k)+(arrived?"  ·  Here":"  ·  "+d.meters+" m");
+  s.next.textContent=arrived?"Tap the station action or press E / X":d.hint||"Follow the arrow";
+  s.arrow.textContent=arrived?"✓":"↑";s.arrow.style.transform=arrived?"":"rotate("+d.angle+"rad)";
+  if(!arrived&&d.front&&Math.abs(d.x)<.82&&Math.abs(d.y)<.55){s.pin.hidden=false;s.pin.style.left=50+d.x*50+"%";s.pin.style.top=50-d.y*50+"%"}
+  if(arrived)s.arrived=k;
+  else if(s.arrived===k){s.arrived=null;track(null)}
+ }
+ function wire(k,id){
+  if(!A.send({t:"home",k,...(id!=null?{id}:{})})){tell("Waiting for a connection.");return false}
+  return true
+ }
+ function houses(){
+  show("Shore Street",[
+   text("Walk up to a sign to enter, preview or upgrade. You can request a visit from here."),
+   ...S.data.homes.map(h=>card(title(h.key),num(h.spots)+" displays  ·  "+(h.owned?"Owned":cost(h)),()=>lesson(h.key),mark("home"))),
+   btn("Visit a player",()=>search(false),"primary")
+  ],guide)
+ }
+ // Use the same pointer double-tap protection as the Vault store.
+ function guarded(b){if(typeof as2Calm==="function")as2Calm(b);return b}
+ function purchase(name,price,balance,unit,action,back){
+  const enough=price!=null&&balance>=price;
+  show(name,[label("One-time purchase"),lead(num(price)+" "+unit,"Balance  ·  "+num(balance)+" "+unit),
+   enough?text("After purchase  ·  "+num(balance-price)+" "+unit):text("You need "+num(price-balance)+" more. "+(unit==="tickets"?"Earn tickets at the carnival.":"Complete fishing quests or sell vault items.")),
+   enough?guarded(btn("Confirm purchase",action,"primary")):btn("Find "+(unit==="tickets"?"the carnival":"fishing"),()=>track(unit==="tickets"?"rings":"bait"),"primary"),
+   btn("Cancel",back)])
+ }
+ // Prices and available methods always come from the account service.
+ const dollars=cents=>"$"+(cents/100).toFixed(2);
+ const canPay=item=>Number.isSafeInteger(item.usd_cents)&&item.usd_cents>0&&typeof sb?.functions?.invoke==="function";
+ const cost=item=>item.price==null?"Coming soon":num(item.price)+" Tydraters"+(canPay(item)?" or "+dollars(item.usd_cents):"");
+ function wallet(){
+  const d=S.data,r=d.discount;
+  show("Boardwalk wallet",[
+   ...pendingCards(d),
+   lead(num(d.wallet)+" Tydraters","Sell items in My Vault on the website or complete fishing quests. Your balance follows you here."),
+   btn("Find fishing quests",()=>track("bait")),
+   typeof openSell==="function"&&btn("Leave & open Vault sales",()=>location.assign("?sell=items")),
+   lead(num(d.tickets)+" tickets","Play carnival games, sell your catch or enter the sand contest. Use tickets for prizes, bait and food."),
+   r&&text("Spend "+num(r.step)+" tickets to save "+num(r.saving)+" Tydraters on a home or dog, up to "+r.pct+"% off. You choose how many to use."),
+   btn("Find the carnival",games),
+   [...d.homes,...d.breeds].some(canPay)&&text("You can also buy a listed home or dog directly in USD. You get the item you choose and keep all your tickets and Tydraters.")
+  ],guide)
+ }
+ function offer(sku,item,name,done,back){
+  const d=S.data,r=d.discount,tickets=d.tickets||0,price=item.price;
+  const home=sku.startsWith("home:"),pending=d.checkouts?.find(o=>o.sku.split(":")[0]===sku.split(":")[0]);
+  if(pending)return reviewCheckout(pending,back,true);
+  if(item.pending)return tell("Check your open checkout in the Boardwalk wallet.");
+  const max=r&&r.step>0&&r.saving>0?Math.min(Math.floor(tickets/r.step),Math.floor(price*r.pct/(100*r.saving))):0;
+  const select=el("select","t14-field");select.setAttribute("aria-label","Tickets to spend");
+  select.append(new Option("Keep all tickets","0"));
+  for(let i=1;i<=max;i++)select.append(new Option(num(i*r.step)+" tickets · Save "+num(i*r.saving),i));
+  const line=el("b","t14-total"),remain=text(""),bar=el("progress","t14-progress");
+  bar.setAttribute("aria-label","Tydraters saved toward this purchase");
+  const summary=box("t14-cost",line,bar,remain);summary.setAttribute("aria-live","polite");
+  const confirm=guarded(btn("",null,"primary"));
+  function update(){
+   const count=Number(select.value),spend=count*(r?.step||0),total=price-count*(r?.saving||0);
+   const short=total-d.wallet;
+   line.textContent=num(total)+" Tydraters"+(spend?" + "+num(spend)+" tickets":"");
+   bar.max=total||1;bar.value=Math.min(d.wallet,total);
+   remain.textContent=short>0?num(short)+" Tydraters to go. Sell Vault items or finish fishing quests.":"After purchase · "+num(d.wallet-total)+" Tydraters · "+num(tickets-spend)+" tickets";
+   confirm.textContent=short>0?"Find fishing quests":"Confirm purchase";
+   confirm.onclick=short>0?()=>track("bait"):()=>{
+    const args=home?{p_key:item.key}:{p_breed:item.key};
+    mutate(spend?"hm_redeem":home?"home_buy":"dog_buy",
+     {...(spend?{p_sku:sku,p_tickets:spend}:args),p_price:price},done,true)
+   }
+  }
+  select.onchange=update;update();
+  const credit=sku==="home:beach_house"&&Array.isArray(d.checkouts)?(catalog("cottage")?.owned?"Cottage credit applied. Keep both homes.":"Includes the Cottage. Both homes stay yours."):null;
+  const w=show(name,[credit&&text(credit),
+    label("Your balance"),text(num(d.wallet)+" Tydraters · "+num(tickets)+" tickets"),
+    r&&label("Ticket savings · Up to "+r.pct+"%"),r&&(max?select:text(num(r.step)+" tickets saves "+num(r.saving)+" Tydraters. Earn "+num(r.step-tickets)+" more tickets at the carnival.")),
+    label("One-time price"),summary,confirm,
+    canPay(item)&&btn("Or pay "+dollars(item.usd_cents)+" USD",()=>reviewCheckout({sku,cents:item.usd_cents},()=>offer(sku,item,name,done,back),false)),
+    btn("How to earn more",()=>withState(wallet))
+  ],back);
+  w?.el.classList.add("t14-quote")
+ }
+ const orderName=o=>o.sku.startsWith("home:")?title(o.sku.slice(5)):breed(o.sku.slice(4));
+ function pendingCards(d){
+  return (d.checkouts||[]).map(o=>card("Review checkout",orderName(o)+" · "+dollars(o.cents),()=>reviewCheckout(o,()=>withState(wallet),true),mark("vault")))
+ }
+ function reviewCheckout(o,back,pending){
+  const usd=dollars(o.cents)+" USD",name=orderName(o);
+  const reqKey="bw_checkout514_"+S.id+"_"+o.sku+"_"+o.cents;
+  const order={sku:o.sku,cents:o.cents,request_id:o.request_id};
+  if(!order.request_id)try{order.request_id=localStorage.getItem(reqKey)}catch{}
+  if(!order.request_id)order.request_id=crypto.randomUUID();
+  const run=action=>checkout(order,action,reqKey);
+  const terms=el("p","t14-terms","This virtual purchase has no cash value. You must be 18+ or 13–17 with permission from a parent or guardian. Purchases are final once delivered, except where the law requires a refund. By buying you agree to the ");
+  const link=el("a","","Terms of Use");link.href="?terms=1";link.target="_blank";link.rel="noopener noreferrer";terms.append(link,".");
+  show(pending?"Open checkout":"Review purchase",[
+   lead(name+" · "+usd,"One-time purchase through Stripe. All Tydraters and tickets stay in your account."),
+   text("Continuing leaves the Boardwalk and opens Stripe. You’ll review the total there."),terms,
+   pending&&btn("Check payment status",()=>run("status"),"primary"),
+   guarded(btn((pending?"Resume checkout":"Continue to Stripe")+" · "+usd,()=>run("start"),pending?"":"primary")),
+   pending&&btn("Cancel unpaid checkout",()=>show("Cancel checkout?",[text(name+" · "+usd+". Completed payments stay on your account."),btn("Cancel checkout",()=>run("cancel"),"primary")],()=>reviewCheckout(o,back,true)))
+  ],back);
+ }
+ async function askCheckout(body){
+  let timeout;
+  try{
+   return await Promise.race([sb.functions.invoke("boardwalk-checkout",{body}),new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(Error("Checkout timed out")),20000)
+   })])
+  }finally{clearTimeout(timeout)}
+ }
+ async function checkout(o,action,key){
+  const s=S,w=s?.panel;if(!w||s.busy||!live(s))return;
+  s.busy=true;w.el.setAttribute("aria-busy","true");
+  let message="Couldn’t check this payment. Reopen the Boardwalk wallet to try again.";
+  try{
+   if(action==="start")try{localStorage.setItem(key,o.request_id)}catch{}
+   const {data,error}=await askCheckout({action,...o});
+   if(!live(s))return;
+   if(error||!data?.ok){
+    if(!error&&typeof data?.error==="string")message=data.error.slice(0,180);
+    throw Error()
+   }
+   if(data.status==="paid"||data.status==="expired"){
+    try{localStorage.removeItem(key)}catch{}
+    const paid=data.status==="paid";
+    const ok=await load(s);
+    if(!live(s))return;
+    if(paid)A.send({t:"home",k:"new"});
+    if(s.panel!==w)return A.say(paid?"Purchase confirmed.":"Checkout closed.");
+    const home=o.sku.startsWith("home:"),dest=home?o.sku.slice(5):"trainer";
+    show(paid?"Payment confirmed":"Checkout closed",[
+     text(paid?orderName(o)+" is yours. Your account has been updated.":"This checkout expired without a payment."),
+     paid&&ok&&btn(home?"Find my home":"Meet my dog",()=>home?track(dest):withState(kennel),"primary"),
+     btn("Boardwalk wallet",()=>withState(wallet))],guide);
+    return
+   }
+   if(s.panel!==w)return;
+   if(data.status==="open"&&action==="start"){
+    const url=new URL(data.url);
+    if(url.protocol!=="https:"||url.origin!=="https://checkout.stripe.com"||url.username||url.password)throw Error();
+    location.assign(url.href);return
+   }
+   tell(data.status==="open"?"Still open. Resume or cancel this checkout.":"Waiting for confirmation. Check again shortly.")
+  }catch{
+   if(live(s)){
+    await load(s);
+    if(live(s)&&s.panel===w){
+     const pending=s.data?.checkouts?.find(x=>x.request_id===o.request_id);
+     if(pending)reviewCheckout(pending,()=>withState(wallet),true);
+     tell(message)
+    }
+   }
+  }finally{s.busy=false;w.el.removeAttribute("aria-busy")}
+ }
+ // Return URLs are navigation hints only. The wallet fetches the authenticated
+ // state, even after a browser restart. Never grant or cancel from a query.
+ function afterCheckout(){
+  const u=new URL(location.href);
+  const id=u.searchParams.get("bw_purchase")||u.searchParams.get("bw_cancel");
+  if(!id||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))return;
+  u.searchParams.delete("bw_purchase");u.searchParams.delete("bw_cancel");
+  history.replaceState(history.state,"",u);
+  const msg=text("Back from checkout? Check the payment before starting another.");
+  const note=box("t14-return",msg);
+  const dismiss=()=>note.remove();
+  const check=btn("Check payment",async()=>{
+   const uid=A.me();
+   if(!uid){msg.textContent="Sign in to the account used for this purchase, then check again.";return}
+   check.disabled=true;
+   try{
+    const {data,error}=await askCheckout({action:"status",request_id:id});
+    if(uid!==A.me()||!note.isConnected)return;
+    if(error||!data?.ok)throw Error();
+    if(data.status==="paid"){
+     check.remove();
+     msg.textContent=data.sku?.startsWith("dog:")?"Payment confirmed! Go to the Boardwalk and choose My dogs in the Guide.":"Payment confirmed! Find your new home on Shore Street in the Guide."
+    }else if(data.status==="expired"){
+     check.remove();msg.textContent="Checkout closed. No payment was collected."
+    }else msg.textContent=data.status==="open"?"Checkout is still open. Resume or cancel it in Guide → Boardwalk wallet.":"Awaiting payment confirmation. Check again shortly."
+   }catch{msg.textContent="Couldn’t confirm payment. Check again or open Guide → Boardwalk wallet."}
+   finally{check.disabled=false}
+  },"primary");
+  note.append(check,btn("Go to Boardwalk",()=>{dismiss();BWK.enter()},"primary"),btn("Dismiss",dismiss));
+  note.setAttribute("role","status");document.body.append(note);
+  A.on("in",dismiss)
+ }
+ afterCheckout();
+ function front(key){
+  const d=S.data,h=catalog(key),near=()=>S.town.near()?.key===key;
+  if(!h||S.town.offHomes)return tell("These homes are closed right now.");
+  const back=()=>front(key);
+  function enter(){
+   if(!near())return track(key);
+   if(wire("in")){close();A.say("Opening your home…")}
+  }
+  const details={starter:"Sandpiper Studio has one furnished room and your own vault.",cottage:"Driftwood Cottage has two floors, a front porch and a private balcony.",beach_house:"Bayview Villa has an open living room and a terrace overlooking the pier."};
+  show(title(key),[label((h.owned?"Owned":h.price==null?"Coming soon":"For rent")+"  ·  "+h.spots+" displays"),text(details[key]),
+    h.owned?btn("Enter home",()=>{if(d.home===key)enter();else mutate("home_use",{p_key:key},enter)},"primary"):
+     h.price!=null?btn(h.pending?"Review checkout":"Unlock · "+cost(h),()=>offer("home:"+key,h,title(key),()=>{back();tell("Unlocked. You can now enter your home.")},back),"primary"):null,
+    btn("Free walking preview",()=>{
+     if(!near())return track(key);
+     if(!S.town.open(key,true))return tell("Couldn’t start the preview.");
+     track(null);S.town.owner=false;S.v.el.classList.add("t14-preview");A.flag("preview514",true)
+    }),btn("Request a visit",()=>search(false))],houses)
+ }
+ function leave(){
+  if(here()?.preview){
+   close();const k=here().key;S.town.close();S.v.el.classList.remove("t14-preview");A.flag("preview514",false);front(k)
+  }else if(wire("out"))close()
+ }
+ function guests(){
+  if(!own())return guide();
+  const d=S.data,closed=d.prefs.door==="closed";
+  show("Guests & privacy",[lead(closed?"Door closed":"Ask to enter",closed?"Visitors can’t request entry.":"Choose who to let in. Leaving returns all guests outside."),
+   btn(closed?"Allow requests":"Close the door",()=>mutate("home_prefs",{p:{door:closed?"ask":"closed"}},guests)),
+   !closed&&btn("Invite a player",()=>search(true),"primary"),
+   ...[...A.people().values()].filter(p=>p.id!==S.id).map(p=>card(p.n,"Guest · Manage",()=>show("Remove guest?",[text(p.n+" will return to the pier and can’t request entry for 10 minutes."),btn("Remove guest",()=>{if(wire("kick",p.id))close()},"primary")],guests)))],guide)
+ }
+ function search(invite){
+  const f=el("input","t14-field");f.type="search";f.placeholder="Type a player name";f.setAttribute("aria-label",f.placeholder);
+  const results=box("t14-list");
+  const render=()=>{
+   const list=(S.v.lobby||[]).filter(p=>p.id!==S.id&&p.at===(invite?"pier":"home")&&String(p.n).toLowerCase().includes(f.value.trim().toLowerCase()));
+   results.replaceChildren(...list.map(p=>card(p.n,invite?"Invite inside":"Request entry",()=>{
+    if(!wire(invite?"ask":"knock",p.id))return;
+    if(invite){close();A.say("Invitation sent to "+p.n)}
+    else{S.waiting=p.id;S.waitEnd=Date.now()+30000;show("Waiting for "+p.n,[text("They have 30 seconds to answer."),btn("Cancel request",close)],null,()=>{if(S?.waiting===p.id){S.waiting=null;wire("unknock")}})}
+   })));
+   if(!list.length)results.append(text(f.value?"No matching players.":invite?"Nobody is waiting outside right now.":"Nobody in this lobby is at home yet."))
+  };
+  render();f.oninput=render;S.search=render;
+  show(invite?"Invite a player":"Visit a player",[text(invite?"Choose someone on the pier.":"Only players at home in your lobby appear here."),f,results],invite?guests:houses,()=>{if(S?.search===render)S.search=null})
+ }
+ function review(){
+  const r=S.request;if(!r)return;
+  const ask=r.k==="ask";
+  const answer=k=>{if(S.request===r&&Date.now()<r.expiry)wire(k,r.id);S.request=null;close()};
+  S.review=show(ask?"Invitation":"At your door",[text(r.n+(ask?" invited you inside.":" would like to visit your home.")),btn(ask?"Visit":"Let in",()=>answer(ask?"yes":"let"),"primary"),btn("Decline",()=>answer(ask?"no":"deny"))],null,()=>{if(S)S.review=null})
+ }
+ const kinds={frame:"Frame",coffee:"Coffee table",dining:"Dining table",pedestal:"Plinth"};
+ const spotName=a=>kinds[a.kind]+" · "+(+a.id+1);
+ function artwork(it){
+  if(it.src==="bag")return A.W()?.icon?.(it.item);
+  try{return iconUrls(it.item)[0].u}catch{return ""}
+ }
+ function image(it){
+  if(it.src==="vault"){try{return makeArt(it.item,it.tier||"common",false)}catch{}}
+  const n=el("img","t14-item");n.alt="";const src=artwork(it);if(src)n.src=src;return n
+ }
+ function decorate(d){
+  const r=here();if(!r||r.preview)return;
+  S.shows=d.shows||[];
+  r.setPaint(walls[d.prefs?.wall]||walls[0]);r.setFloor(floors[d.prefs?.floor]||floors[0]);r.setLight(d.prefs?.light||0);
+  r.setDisplays(S.shows.map(it=>({slot:String(it.spot),title:it.item,rarity:it.tier,src:artwork(it)})))
+ }
+ function gallery(){
+  const r=here();if(!r||r.preview)return;
+  const grid=box("t14-grid");
+  for(const a of r.slots){
+   const it=S.shows.find(x=>+x.spot===+a.id);
+   const b=card(spotName(a),it?.item||"Empty",()=>display(+a.id),it&&image(it));grid.append(b)
+  }
+  show(own()?"My Vault":"On display",[label(S.shows.length+" / "+r.slots.length+" spots filled"),text(own()?"Choose a spot, then pick an item. It stays in your vault. Selling it clears the display.":"Select a display to inspect it."),grid],guide)
+ }
+ function display(i){
+  const a=here()?.slots.find(x=>+x.id===i);if(!a)return;
+  const current=S.shows.find(x=>+x.spot===i);
+  if(!current&&own())return inventory(i);
+  show(spotName(a),[current?box("t14-hero",image(current),lead(current.item,current.tier||"Boardwalk prize")):text("This display is empty."),
+   own()&&btn("Choose another item",()=>inventory(i),"primary"),
+   own()&&current&&btn("Remove from display",()=>placeItem(i,null))],gallery)
+ }
+ function placeItem(i,it){
+  if(!own())return;
+  mutate("home_show",{p_spot:i,p_src:it?.src||S.shows.find(x=>+x.spot===i)?.src||"vault",p_item:it?.item??null},()=>{close();A.say(it?"On display in your home.":"Display cleared.")})
+ }
+ function myItems(){
+  const key=ME?.tiktok_key||ME?.site_key;
+  const rows=typeof DATA!=="undefined"&&key&&DATA.players?.[key]&&typeof rowsOf==="function"
+   ? rowsOf(DATA.players[key]).filter(x=>x.c>0):typeof sellItems==="function"?sellItems():[];
+  const index=new Map(rows.map(x=>[x.n,{item:x.n,tier:x.t,qty:x.c,src:"vault"}]));
+  if(typeof HELD!=="undefined" && Array.isArray(HELD))for(const [name,tier,count] of HELD){
+   const row=index.get(name)||{item:name,tier,qty:0,src:"vault"};
+   row.qty+=count;index.set(name,row)
+  }
+  return [...index.values()]
+ }
+ function inventory(i){
+  const s=S,f=el("input","t14-field");f.placeholder="Search My Vault";f.type="search";f.setAttribute("aria-label",f.placeholder);
+  const results=box("t14-grid"),vault=myItems();
+  let list=vault,prizes=null,n=24;
+  const pick=it=>show("Set display",[box("t14-hero",image(it),lead(it.item,it.tier||"Boardwalk prize")),text("Show this item on "+spotName(here().slots.find(a=>+a.id===i))+"?"),btn("Put on display",()=>placeItem(i,it),"primary")],()=>inventory(i));
+  const render=()=>{
+   const rows=list.filter(x=>x.item.toLowerCase().includes(f.value.trim().toLowerCase()));
+   results.replaceChildren(...rows.slice(0,n).map(it=>card(it.item,(it.tier||"Prize")+" × "+it.qty,()=>pick(it),image(it))));
+   if(!rows.length)results.append(text(f.value?"No matches.":"No items to display yet."));
+   if(rows.length>n)results.append(btn("Show more",()=>{n+=24;render()}))
+  };
+  f.oninput=()=>{n=24;render()};
+  const tab=(data,placeholder)=>{f.value="";f.placeholder=placeholder;f.setAttribute("aria-label",placeholder);list=data;n=24;render()};
+  const w=show("Choose an item",[box("t14-grid",btn("My Vault",()=>tab(vault,"Search My Vault")),btn("Bag prizes",async()=>{
+   try{
+    if(!prizes)prizes=(await window.BWBag.state()).items.filter(x=>x.qty>0&&x.kind==="cosmetic").map(x=>({item:x.key,src:"bag",tier:x.rarity,qty:x.qty}));
+    if(live(s)&&w===s.panel)tab(prizes,"Search prizes")
+   }catch{if(live(s)&&w===s.panel)tell("Couldn’t read your bag.")}
+  })),f,results],gallery);
+  render()
+ }
+ function swatches(name,colors,initial,fn){
+  const row=box("t14-swatches");colors.forEach((c,i)=>{
+   const b=btn("",()=>{for(const x of row.children)x.setAttribute("aria-pressed",String(x===b));fn(i)},"t14-color");
+   b.style.setProperty("--tone",c);b.setAttribute("aria-label",name+" "+(i+1));b.setAttribute("aria-pressed",String(i===initial));row.append(b)
+  });return row
+ }
+ function style(){
+  const s=S,r=here(),draft={...s.data.prefs};delete draft.door;
+  const preview=()=>{
+   r.setPaint(walls[draft.wall]);r.setFloor(floors[draft.floor]);r.setLight(draft.light)
+  };
+  const light=el("select","t14-field");light.setAttribute("aria-label","Lighting");
+  for(const n of ["Daylight","Warm","Cool","Evening"])light.append(new Option(n));
+  light.selectedIndex=draft.light;light.onchange=()=>{draft.light=light.selectedIndex;preview()};
+  const w=show("Room style",[label("Wall color"),swatches("Wall",walls,draft.wall,i=>{draft.wall=i;preview()}),label("Floor"),swatches("Floor",floors,draft.floor,i=>{draft.floor=i;preview()}),label("Lighting"),light,btn("Save style",()=>mutate("home_prefs",{p:draft},()=>{close();A.say("Style saved.")}),"primary")],guide,()=>{if(live(s)&&r===here())decorate(s.data)});
+  w?.el.classList.add("t14-style")
+ }
+ const breed=k=>S.data?.breeds.find(b=>b.key===k)?.name||k.replaceAll("_"," ");
+ const dogName=d=>d.name||breed(d.breed);
+ function portrait(key){
+  const n=el("img","t14-dog");n.alt=breed(key);
+  n.src=new URL("boardwalk/dog-"+S.town.breeds[key]+".webp",document.baseURI).href;return n
+ }
+ function trainer(){
+  const d=S.data;
+  if(S.town.offPets)return tell("The trainer is on a break.");
+  const grid=box("t14-grid");
+  for(const b of d.breeds){
+   const dog=d.dogs.find(x=>x.breed===b.key);
+   grid.append(card(b.name,dog?"My dog":cost(b),()=>dog?pet(dog):adopt(b),portrait(b.key)))
+  }
+  show("Pet Trainer",[
+   current()?card("Teach Sit",current().sit.learned?"Learned · Give command":current().sit.step+" of "+current().sit.steps+" tries",()=>training(),mark("paw")):
+   lead("Meet your companion","Choose a dog. You can teach Sit right away and add a name later."),
+   d.dogs.length&&btn("My dogs · "+d.dogs.length,kennel),
+   label("Choose a dog  ·  "+num(d.wallet)+" Tydraters"),grid,
+   btn("Food & daily bowls",food),current()&&btn("Naming collar",collar)
+  ],guide)
+ }
+ function adopt(b){
+  const d=S.data;
+  if(b.price==null||d.dogs.length>=d.dogs_max)return tell(b.price==null?"This dog isn’t available yet.":"You have all the dogs you can keep.");
+  const adopted=()=>{
+    const dog=S.data.dogs.find(x=>x.breed===b.key);
+    if(!dog)return kennel();
+    const yay=()=>{
+     S.town.dogs.action("wag",3);
+     show("Congratulations!",[box("t14-hero t14-yay",portrait(b.key),lead(b.name,"Your new companion is here. Tap your dog or the paw to give commands.")),
+      btn("First lesson · Sit",training,"primary"),btn("Meet my dog",()=>pet(current()))])
+    };
+    if(current()?.id===dog.id)yay();else mutate("dog_call",{p_dog:dog.id},yay)
+  };
+  show("Adopt a dog",[box("t14-hero",portrait(b.key),lead(b.name,"One companion can follow you at a time. Food is optional.")),
+   btn(b.pending?"Review checkout":"Adopt · "+cost(b),()=>offer("dog:"+b.key,b,b.name,adopted,()=>adopt(b)),"primary")],trainer)
+ }
+ function kennel(){
+  const d=S.data;
+  if(S.town.offPets)return tell("Pets are resting right now.");
+  show("My dogs",[text("Call a dog to your side. Dismiss it whenever you like and call it back here."),
+   ...d.dogs.map(x=>card(dogName(x),x.id===d.dog?"With you":"Call or manage",()=>pet(x),portrait(x.breed))),
+   !here()&&btn("Find the Pet Trainer",()=>track("trainer"))],guide)
+ }
+ function pet(d){
+  if(!d)return kennel();
+  if(d.id!==S.data.dog)return show(dogName(d),[box("t14-hero",portrait(d.breed),lead(breed(d.breed),"Resting at home")),btn("Call to me",()=>mutate("dog_call",{p_dog:d.id},()=>pet(current())),"primary")],kennel);
+  const elapsed=(Date.now()-(S.started||Date.now()))/36e5;
+  const remaining=d.fed_until?(new Date(d.fed_until).getTime()-Date.now())/36e5:-elapsed;
+  const mood=remaining>0?"😊  Happy · Just fed":remaining> -.5?"😔  Peckish":"😤  Hungry";
+  show(dogName(d),[box("t14-hero",portrait(d.breed),lead(mood,"A bowl makes your dog happy for a day. Missing a meal has no penalty.")),
+   d.sit.learned?btn("Sit",()=>{S.town.dogs.action("sit",120);close();A.say("Walk away to call your dog back.")},"primary"):btn("Teach Sit · "+d.sit.step+"/"+d.sit.steps,training,"primary"),
+   btn("Feed · "+num(S.data.food.have)+(S.data.food.have===1?" bowl":" bowls"),()=>{if(!S.data.food.have)return food();mutate("dog_feed",{p_dog:d.id},()=>{close();S.town.dogs.action("eat",2.4);A.say("Happy for 24 hours!")},true)}),
+   box("t14-grid",btn("Food",food),btn("Name & collar",collar)),
+   btn("Dismiss dog",()=>mutate("dog_call",{p_dog:null},()=>{close();A.say("Tap the paw to call your dog back.")}))
+  ],kennel)
+ }
+ function training(){
+  const s=S,d=current();
+  if(!d)return kennel();
+  if(d.sit.learned)return pet(d);
+  if(s.town.near()?.id!=="trainer")return show("Learn Sit",[text("Start with your dog beside the Pet Trainer on the pier."),!here()?btn("Find the trainer",()=>track("trainer"),"primary"):btn("Leave home",leave)],kennel);
+  const cue=btn("Give command · Sit",begin,"primary"),hint=text("Give the command. When your dog sits, tap Reward."),progress=el("progress","t14-progress");
+  progress.max=d.sit.steps;progress.value=d.sit.step;
+  let timer,waiting=false;
+  const w=show("Sit lesson",[
+   label("Practice  ·  "+d.sit.step+" / "+d.sit.steps),progress,hint,cue
+  ],trainer,()=>{clearTimeout(timer);s.town.training=false});
+  s.town.training=!!w;
+  w?.el.classList.add("t14-lesson");
+  function begin(){
+   if(waiting)return;
+   waiting=true;cue.disabled=true;cue.textContent="Watch your dog…";
+   s.town.dogs.action("sit",6);
+   timer=setTimeout(()=>{
+    if(!live(s)||w!==s.panel)return;
+    hint.textContent="That’s a sit! Reward your dog now.";cue.textContent="Reward";cue.disabled=false;
+    cue.onclick=()=>{
+     if(document.hidden)return;
+     clearTimeout(timer);
+     s.town.dogs.action("wag",1.5);
+     mutate("dog_train",{p_dog:d.id,p_cmd:"sit"},res=>{
+      if(res.learned||current()?.sit.learned)show("Sit unlocked!",[box("t14-hero t14-yay",portrait(d.breed),lead("Good work!","Your dog knows Sit. Tap your dog or the paw to use it anywhere.")),btn("Try Sit",()=>pet(current()),"primary")]);
+      else training()
+     },true)
+    };
+    timer=setTimeout(()=>{if(live(s)&&w===s.panel&&!s.busy){waiting=false;cue.onclick=begin;cue.textContent="Try again";hint.textContent="Give the reward while your dog is sitting."}},4600)
+   },890)
+  }
+ }
+ function food(){
+  const {food:f,tickets}=S.data;
+  const again=()=>food();
+  show("Food bowls",[lead(num(f.have)+" bowls","Collect "+f.free+" free each day. Extra bowls are optional."),
+   f.free_ready?btn("Collect free bowls",()=>mutate("food_daily",{},again,true),"primary"):text("Today’s free bowls have been collected."),
+   btn("Buy "+f.pack+" · "+num(f.tickets)+" tickets",()=>purchase(f.pack+" bowls",f.tickets,tickets,"tickets",()=>mutate("food_buy",{p_packs:1},again,true),again)),
+   current()&&btn("Back to my dog",()=>pet(current()))],current()?()=>pet(current()):trainer)
+ }
+ function collar(){
+  const d=current(),data=S.data;if(!d)return kennel();
+  const first=d.collar==null,price=data.collar_price;
+  if(first&&price==null)return tell("Collars aren’t for sale right now.");
+  let c=d.collar??0;
+  const field=el("input","t14-field");field.setAttribute("aria-label","Dog name");field.placeholder="Dog name";field.value=d.name||"";field.maxLength=14;
+  const save=()=>{
+   const n=field.value.trim();
+   if(!/^[\p{L} '\-]{2,14}$/u.test(n))return tell("Use 2–14 letters, spaces, apostrophes or hyphens.");
+   const args={p_dog:d.id,p_name:n,p_collar:c};
+   if(!first)return mutate("dog_name",args,()=>pet(current()));
+   purchase("Naming collar for "+n,price,data.wallet,"Tydraters",
+    ()=>mutate("collar_buy",{...args,p_price:price},()=>pet(current()),true),collar)
+  };
+  show("Name & collar",[first&&text("Buy a collar once for this dog. Later name and color changes are free."),field,text("2–14 letters. Spaces, apostrophes and hyphens are welcome."),label("Collar color"),swatches("Collar",S.town.collars,c,i=>{c=i}),btn(first?"Buy collar · "+num(price)+" Tydraters":"Save name & color",save,"primary")],()=>pet(d))
+ }
+ function use(k){
+  if(!A.free()||A.flag("fishing"))return;
+  switch(k.id){
+   case "door":return leave();
+   case "vault":return gallery();
+   case "display":return display(k.slot);
+   case "companion":return pet(current());
+   case "trainer":return withState(trainer);
+   case "house":return withState(()=>front(k.key))
+  }
+ }
+ function place(m){
+  const s=S,t=s.town,inside=m.k==="in";
+  s.waiting=null;s.request=null;s.queue=[];s.review=null;s.v.win?.close();
+  s.v.net.reset?.();s.v.el.classList.remove("t14-preview");A.flag("preview514",false);
+  const key=m.home?.key||m.home;
+  if(inside){
+   A.say("");t.owner=String(m.own)===String(s.id);s.hostName=m.n||"Host";
+   if(!t.open(key,false,t.owner?0:Math.max(1,(m.people||[]).length))){
+    wire("out");A.say("Couldn’t open that home. Returning outside.");return
+   }
+   decorate(m);
+   s.v.net.move(t.local(A.world().snapshot()),true);
+   track(t.owner&&!(m.shows||[]).length?"vault":null)
+  }else{
+   t.owner=false;s.shows=[];t.close(m.at);track(null);
+   A.say(({owner:"The host left. You’re back on the Boardwalk.",kicked:"Your visit has ended.",closed:"The home is closed."})[m.why]||"Welcome back to the Boardwalk.")
+  }
+  s.v.swap(m);
+  s.v.el.querySelector(".bw-room b").textContent=inside?title(key):"The Boardwalk";
+  tickHUD()
+ }
+ function net(m){
+  if(!S)return;
+  const s=S,t=s.town;
+  if(m.t==="dog"){
+   t.dogs.set(m.id,m.d);if(m.d?.hidden || m.hidden)tell("Other players will see the breed instead of that name.")
+  }
+  if(m.t==="pet")t.dogs.recv(m.id,m.d,m.a);
+  if(m.t==="name"&&m.why==="fast")tell("Please wait a moment and check the name again.");
+  if(m.t==="lobby"){
+   s.search?.();
+   if(Array.isArray(m.list)){
+    const valid=r=>m.list.some(p=>p.id===r.id&&p.at===(r.k==="ask"?"home":"pier"));
+    s.queue=s.queue.filter(valid);
+    if(s.request&&!valid(s.request)){s.request=null;s.review?.close()}
+   }
+  }
+  if(m.t==="sw"&&(typeof m.homes==="boolean"||typeof m.pets==="boolean"))load();
+  if(m.t!=="home")return;
+  if(m.k==="in"||m.k==="out")return place(m);
+  if(m.k==="set"&&t.room&&!t.room.preview){decorate(m);return}
+  if(m.k==="knock"||m.k==="ask"){
+   if(m.id!==s.request?.id&&!s.queue.some(q=>q.id===m.id)&&s.queue.length<6)s.queue.push({...m,expiry:Date.now()+30000});tickHUD();return
+  }
+  if(m.k==="unknock")s.queue=s.queue.filter(q=>q.id!==m.id);
+  if(m.k==="unknock"&&m.id===s.request?.id){s.request=null;s.review?.close()}
+  if(m.k==="no"){
+   if(m.why==="away"&&m.id){
+    s.queue=s.queue.filter(q=>q.id!==m.id);
+    if(s.request?.id===m.id){s.request=null;s.review?.close()}
+   }
+   if(s.waiting&&(!m.id||m.id===s.waiting)){s.waiting=null;close()}
+   tell(({denied:"The player declined.",closed:"The door is closed.",away:"This player isn’t available right now.",full:"That home is full.",off:"Homes are closed.",wait:"Please wait a moment before trying again."})[m.why]||"This visit isn’t available right now.")
+  }
+ }
+ function arrival(p){
+  if(!S||!p?.id||p.id===S.id)return;
+  S.town.dogs.set(p.id,p.dog);
+  S.town.dogs.recv(p.id,p.pet,p.pa)
+ }
+ function openGuide(){
+  if(!S||!A.free()||A.flag("fishing"))return;
+  S.fresh=false;try{localStorage.setItem("bw_seen514_"+S.id,"1")}catch{}
+  if(S.request)return review();
+  guide()
+ }
+ function start({again,first},v){
+  if(!v?.world?.town)return;
+  if(again&&S){first.people.forEach(arrival);load();return}
+  stop();
+  const t=v.world.town;
+  const compass=btn("Guide",openGuide,"t14-guide"),paw=btn("",()=>{if(A.free()&&!here()?.preview&&!A.flag("fishing"))withState(()=>current()?pet(current()):kennel())},"t14-paw");
+  compass.prepend(mark("compass"));paw.append(mark("paw"));paw.setAttribute("aria-label","My dogs");paw.hidden=true;
+  const tip=btn("",()=>here()?.preview&&!S.request?leave():openGuide(),"t14-tip");
+  const arrow=el("span","t14-arrow","↑"),hint=el("b"),next=el("span");
+  tip.append(arrow,box("",hint,next));
+  const pin=el("div","t14-pin","◆");pin.hidden=tip.hidden=true;
+  const s=S={v,town:t,id:A.me(),started:Date.now(),seq:0,tip,pin,hint,next,arrow,paw,compass,fresh:true,queue:[],shows:[],panel:null};
+  try{s.fresh=!localStorage.getItem("bw_seen514_"+s.id);const k=localStorage.getItem("bw_guide514_"+s.id);if(Object.hasOwn(t.points,k))s.target=k}catch{}
+  v.el.querySelector(".bw-room").after(compass,paw);v.el.append(tip,pin);
+  t.use=t.onTap=use;t.sendPet=(d,a)=>A.send({t:"pet",d,a});t.sendPosition=p=>v.net.move(t.local(p));
+  A.flag("town514",t);
+  v.people.forEach(arrival);
+  s.timer=setInterval(tickHUD,125);load(s)
+ }
+ function stop(){
+  if(!S)return;const s=S;clearInterval(s.timer);s.panel?.close();
+  [s.tip,s.pin,s.paw,s.compass].forEach(n=>n.remove());
+  s.v.el.classList.remove("t14-preview");s.v.el.querySelector(".bw-room b").textContent="The Boardwalk";
+  A.flag("preview514",false);A.flag("town514",null);S=null
+ }
+ A.on("in",start);A.on("out",stop);A.on("net",net);A.on("come",arrival);
+ A.on("go",id=>S?.town.dogs.remove(id));
+ A.on("lost",()=>{if(!S)return;S.v.lobby=null;S.queue=[];S.request=null;S.review?.close();if(S.waiting){S.waiting=null;close()}if(here())place({k:"out",why:"closed",people:[],log:[]});S.v.net.reset?.()});
+ A.key("KeyG",openGuide);A.pad(14,openGuide);
+})(BWK.api);
+
+/* 5.14. The existing auth client stays the sole owner of the session.
+   A known browser plus network can suggest a username, never a password. */
+;(function familiar(A){
+ const form=document.getElementById("authform"),input=document.getElementById("au");
+ if(!form||!input||!globalThis.crypto?.subtle||!sb?.auth?.onAuthStateChange)return;
+ const storageKey="tyd_username514",ttl=30*86400000,utf=new TextEncoder();
+ const token=n=>crypto.getRandomValues(new Uint8Array(n));
+ const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
+ const read=()=>{try{
+  const r=JSON.parse(localStorage.getItem(storageKey));
+  if(r?.end>Date.now()&&r.end<=Date.now()+ttl&&/^[a-f0-9]{48}$/.test(r.salt)&&Array.isArray(r.iv)&&r.iv.length===12&&Array.isArray(r.cipher)&&r.cipher.length<=48)return r;
+ }catch{}
+ try{localStorage.removeItem(storageKey)}catch{}return null};
+ const entered=()=>input.value.trim().replace(/^@/,"").replace(/\s+/g," ");
+ let pending,revision=0,shown="",active=false;
+ const wrap=document.createElement("div");wrap.className="known514";wrap.hidden=true;
+ wrap.innerHTML='<label><input type="checkbox">Remember my username here</label><small>On this browser and network for 30 days. Your password stays with your browser’s password manager.</small><button type="button" hidden>Forget username</button><small role="status"></small>';
+ const box=wrap.querySelector("input"),forget=wrap.querySelector("button"),status=wrap.lastChild;
+ form.querySelector("#aerr").before(wrap);
+ const visible=()=>!document.getElementById("login")?.classList.contains("hidden")&&document.getElementById("tabin")?.getAttribute("aria-selected")==="true";
+ async function network(salt){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),2800);
+  try{
+   const r=await fetch(A.url(false,"/network-hint"),{method:salt?"POST":"HEAD",body:salt||undefined,signal:ctrl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
+   if(!r.ok)throw Error();
+   if(!salt)return true;
+   const data=await r.arrayBuffer();if(data.byteLength!==32)throw Error();
+   return await crypto.subtle.importKey("raw",data,"AES-GCM",false,["encrypt","decrypt"])
+  }finally{clearTimeout(timer)}
+ }
+ function clear(){
+  revision++;pending=null;box.checked=false;forget.hidden=true;
+  if(input.value===shown)input.value="";shown="";
+  try{localStorage.removeItem(storageKey)}catch{}
+ }
+ forget.onclick=()=>{clear();status.textContent="Forgotten on this browser.";input.focus()};
+ // Consent belongs to the suggested name. Typing another name or using a
+ // password manager to switch accounts must not opt that player in.
+ function changed(){
+  if(shown&&entered()!==shown){shown="";box.checked=false;status.textContent=""}
+ }
+ input.addEventListener("input",changed);
+ async function refresh(){
+  const open=visible();
+  if(open===active)return;
+  active=open;wrap.hidden=true;
+  if(!open){if(input.value===shown)input.value="";shown="";return}
+  const r=read(),seq=++revision;
+  box.checked=false;status.textContent="";forget.hidden=!r;
+  try{
+   const key=await network(r?.salt);
+   if(!active||seq!==revision)return;
+   wrap.hidden=false;
+   if(!r)return;
+   const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(r.iv),additionalData:utf.encode(String(r.end))},key,new Uint8Array(r.cipher));
+   const name=new TextDecoder().decode(raw);
+   if(!active||seq!==revision||!visible()||!USER_OK(name)||input.value&&input.value!==name)return;
+   shown=input.value=name;box.checked=true;status.textContent="Username filled. Sign in to continue."
+  }catch{
+   if(r&&active&&seq===revision){wrap.hidden=false;status.textContent="Saved name unavailable here. Sign in normally."}
+  }
+ }
+ new MutationObserver(refresh).observe(document.getElementById("login"),{attributes:true,subtree:true,attributeFilter:["class","aria-selected"]});
+ form.addEventListener("submit",()=>{
+  pending=null;
+  if(!visible()||wrap.hidden)return;
+  changed();
+  const name=entered();
+  // A normal sign-in on another network leaves the cached name alone.
+  // Explicit opt-out of a filled name and Forget still remove it.
+  if((box.checked||shown)&&USER_OK(name))pending={name,save:box.checked,seq:++revision,time:Date.now()}
+ },true);
+ const err=document.getElementById("aerr");
+ new MutationObserver(()=>{if(err.textContent.trim())pending=null}).observe(err,{childList:true,characterData:true,subtree:true});
+ async function save(p){
+  if(!p.save){clear();return}
+  const salt=hex(token(24)),iv=token(12),end=Date.now()+ttl;
+  try{
+   const key=await network(salt);
+   const cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:utf.encode(String(end))},key,utf.encode(p.name)));
+   if(p.seq===revision)localStorage.setItem(storageKey,JSON.stringify({salt,iv:[...iv],cipher:[...cipher],end}))
+  }catch{if(p.seq===revision&&typeof toast==="function")toast("Signed in. Username couldn’t be saved on this network.")}
+ }
+ sb.auth.onAuthStateChange((ev,session)=>{
+  if(ev==="SIGNED_OUT"){
+   pending=null;revision++;
+   // The site's login form is reused between visits. Don't let a typed name
+   // survive logout in that hidden form and bypass the next network check.
+   if(document.getElementById("login").classList.contains("hidden"))input.value="";
+   else if(visible()){
+    if(input.value===shown)input.value="";
+    shown="";active=false;refresh()
+   }
+   return
+  }
+  if(ev!=="SIGNED_IN"||!pending||Date.now()-pending.time>60000)return;
+  const p=pending;pending=null;
+  if(p.seq===revision&&session?.user?.email?.toLowerCase()===userEmail(p.name).toLowerCase())void save(p)
+ });
+ refresh()
+})(BWK.api);
+
+/* ================= OWNER PANEL: THE BOARDWALK (5.14.0) =================
    Contest moderation, activity switches, chat reports, mutes, what the daily quests paid, and tickets or gear for one player. The server checks the owner on every request;
    the reports come from the room server, with the messages as they were really sent. */
 async function ownBoardwalk() {
@@ -31754,7 +32740,7 @@ async function ownBoardwalk() {
   async function week() {
     const r = await call("owner_bw_week"); if (!ok()) return; if (r.bad) { $("obsw").innerHTML = '<p class="pe2-empty">' + r.bad + "</p>"; $("obday").innerHTML = $("obmut").innerHTML = ""; return; }
     const row = (k, t, s) => { const on = !!r.switches[k]; return '<div class="ob-row"><div><b>' + t + "</b><small>" + s + '</small></div><button type="button" role="switch" aria-checked="' + on + '" aria-label="' + t + '" class="ob-sw" data-s="' + k + '"><i></i><span>' + (on ? "Open" : "Closed") + "</span></button></div>"; };
-    $("obsw").innerHTML = row("fishing", "Fishing", "Casting, the shop, selling and quests. Nobody loses anything while it is closed.") + (r.switches.games===undefined?"":row("games","Carnival games","Players can finish a round already in progress. The Prize Counter stays open.")) + row("chat", "Chat", "Typing on the Boardwalk. Walking and emotes always work.") + '<p class="ob-note">A change reaches everybody within a minute.</p>';
+    $("obsw").innerHTML = row("fishing", "Fishing", "Casting, the shop, selling and quests. Nobody loses anything while it is closed.") + (r.switches.games===undefined?"":row("games","Carnival games","Players can finish a round already in progress. The Prize Counter stays open.")) + (r.switches.homes === undefined ? "" : row("homes", "Homes", "Buying, decorating and visiting. While it is closed, everybody inside goes back to the pier and keeps everything.")) + (r.switches.pets === undefined ? "" : row("pets", "Pets", "Dogs, collars, food and training. While it is closed, dogs stay at home and everybody keeps theirs.")) + row("chat", "Chat", "Typing on the Boardwalk. Walking and emotes always work.") + '<p class="ob-note">A change reaches everybody within a minute.</p>';
     $("obsw").querySelectorAll("[data-s]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_bw_switch", { p_what: b.dataset.s, p_on: b.getAttribute("aria-checked") !== "true" }); if (x.bad) toast(x.bad, true); else if (typeof BWK !== "undefined") BWK.api.send({ t: "switch" }); if (ok()) week(); });
     $("obmut").innerHTML = r.muted.length ? r.muted.map(m => '<div class="ob-row"><div><b>' + esc(m.name) + "</b><small>" + long(m.until) + (m.reason ? " \u00b7 " + esc(m.reason) : "") + "</small></div>" + btn('data-u="' + m.id + '" data-n="' + esc(m.name) + '"', "Unmute") + "</div>").join("") : '<p class="pe2-empty">Nobody is muted.</p>';
     $("obmut").querySelectorAll("[data-u]").forEach(b => b.onclick = () => mute(b.dataset.u, b.dataset.n, 0));
@@ -31781,9 +32767,18 @@ async function ownBoardwalk() {
     p.innerHTML = ownWho(name, r.muted_until ? "Muted " + long(r.muted_until) : "Can write in the chat") + '<dl class="ob-n">' + [["Tickets", r.tickets], ["Bait", q("bait-basic")], ["Fish in the cooler", r.cooler], ["Fish caught", r.caught], ["Kinds of fish", r.species + " of 14"], ["Rod", q("rod-common") ? "Yes" : "No"], ["Fishing hat", q("angler-hat") ? "Yes" : "No"]].map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + (typeof b === "number" ? fmt(b) : b) + "</dd></div>").join("") + "</dl>" +
       '<form id="obg" class="ob-g" novalidate><label class="pe2-f">What<select class="t2-in" id="obk"><option value="tickets">Tickets</option><option value="bait-basic">Bait</option><option value="rod-common">Rod</option><option value="angler-hat">Fishing hat</option></select></label><label class="pe2-f">Amount<input class="t2-in" id="oba" type="number" inputmode="numeric" step="1" placeholder="Minus takes away"></label><label class="pe2-f wide">Reason for the log<input class="t2-in" id="obw" type="text" maxlength="300"></label><button type="submit" class="t2-btn gold wide">Save</button></form>' +
       '<div class="ob-b">' + (r.muted_until ? btn('data-m="0"', "Unmute") : btn('data-m="60"', "Mute 1 hour") + btn('data-m="1440"', "Mute 1 day") + btn('data-m="5256000"', "Mute for good")) + "</div>" +
-      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Bonus for all three quests").replace(/^order (\d)$/, "Quest $1")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
+      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Bonus for all three quests").replace(/^order (\d)$/, "Quest $1").replace(/^dog food$/, "Dog food")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
+    pets(id, name);
     p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { b.disabled = true; mute(id, name, +b.dataset.m).finally(() => { b.disabled = false; }); });
     let tok = ownTok(); $("obg").onsubmit = async e => { e.preventDefault(); const b = $("obg").querySelector("button"), n = Math.trunc(+$("oba").value || 0); if (!n) return toast("Type an amount", true); b.disabled = true; const x = await call("owner_bw_give", { p_token: tok, p_user: id, p_key: $("obk").value, p_qty: n, p_reason: $("obw").value }); b.disabled = false; if (x.bad) return toast(x.bad, true); tok = ownTok(); toast("Saved for " + name); player(id, name); };
+  }
+  // 5.14: homes and dogs of one player. Only looking, and taking a rude name off a collar
+  async function pets(id, name) {
+    const p = $("obp"), at = p.querySelector("#obg"); if (!at) return; const { data: r } = await sb.rpc("owner_pets", { p_user: id }).then(x => x, () => ({})); if (!ok() || p.dataset.id !== id || !at.isConnected || !r || !r.ok || r.none) return;
+    const what = { home: "Home", dog: "Dog", collar: "Collar" }, breed = k => (r.breeds.find(b => b.key === k) || { name: k }).name, homes = r.homes.filter(h => h.owned).map(h => h.name).join(", ");
+    const box = document.createElement("div"); box.className = "ob-pets"; box.innerHTML = '<div class="ob-row"><div><b>Homes</b><small>' + esc(homes) + "</small></div></div>" + r.dogs.map(d => '<div class="ob-row"><div><b>' + esc(d.name || breed(d.breed)) + "</b><small>" + esc(breed(d.breed)) + (d.id === r.dog ? " \u00b7 with the player" : "") + (d.sit.learned ? " \u00b7 knows Sit" : "") + "</small></div>" + (d.name ? btn('data-dog="' + d.id + '"', "Remove name") : "") + "</div>").join("") +
+      (r.paid.length ? '<details class="pe2-adj"><summary>Homes and pets bought' + T2.ic("ChevronDown", 18) + "</summary>" + r.paid.map(l => ownEv(fmt(l.delta) + " Tydraters", esc(what[l.why] || l.why) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
+    at.before(box); box.querySelectorAll("[data-dog]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_dog_name", { p_dog: +b.dataset.dog, p_name: null, p_reason: "Name removed" }); if (x.bad) { b.disabled = false; return toast(x.bad, true); } toast("Name removed"); if (ok()) player(id, name); });
   }
   // Keep the report list and all player information inside this owner tab.
   // Only one entry loads a renderer, and only while its preview is open.

@@ -1,8 +1,8 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=2443e9bd';
-import {towerShift} from './beach.js?v=2443e9bd';
-import {buildDock} from './dock.js?v=2443e9bd';
+import {flights,risers} from './land.js?v=48cf753a';
+import {towerShift} from './beach.js?v=48cf753a';
+import {buildDock} from './dock.js?v=48cf753a';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -107,5 +107,13 @@ export function upgradeCoast(p,color,norm,idx){
   idx.copyWithin(cursor,a,b);cursor+=b-a;
  }
  cursor=buildDock(p,color,norm,idx,cursor);
- return idx.subarray(0,cursor)
+ // Replace only the rear block. Keep the road, crosswalk, and pavement.
+ // Whole faces rather than a Y clip, so no floating windows or old posts.
+ let end=0;
+ for(let i=0;i<cursor;i+=3){
+  const a=idx[i],b=idx[i+1],c=idx[i+2];
+  if(a>=11980&&a<=135455&&Math.max(p[a*3+2],p[b*3+2],p[c*3+2])< -25.1 && Math.max(p[a*3+1],p[b*3+1],p[c*3+1])>.034)continue;
+  idx[end++]=a;idx[end++]=b;idx[end++]=c
+ }
+ return idx.subarray(0,end)
 }

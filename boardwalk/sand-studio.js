@@ -1,7 +1,7 @@
 // A local sand table. No server calls until the player confirms their entry.
-import {setBeach} from './sand-themes.js?v=2443e9bd';
-import * as T from './three.js?v=2443e9bd';
-import {names,sculpture,place,palette,step} from './sand-model.js?v=2443e9bd';
+import {setBeach} from './sand-themes.js?v=48cf753a';
+import * as T from './three.js?v=48cf753a';
+import {names,sculpture,place,palette,step} from './sand-model.js?v=48cf753a';
 const tools=['Mound','Carve','Smooth','Tower','Gate','Spire','Shell','Flag','Starfish','Palm','Turtle','Steps'];
 const swatches=['Honey','Lagoon','Coral','Orchid','Leaf','Pearl'];
 const defaults=[[6,8,0],[6,9,0],[6,4,0],[3,5,0],[4,4,0],[3,6,1],[2,3,2],[3,5,2],[2,2,0],[4,5,4],[4,4,1],[3,3,0]];

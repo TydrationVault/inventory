@@ -1,10 +1,10 @@
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
-import * as T from './three.js?v=2443e9bd';
-import {kiosks} from './layout.js?v=2443e9bd';
-import {batch,shop,signInk} from './tackle.js?v=2443e9bd';
-import {lampPositions,centerZ} from './dock.js?v=2443e9bd';
-import {bulbs} from './fair-stage.js?v=2443e9bd';
-export const loadGame=()=>import('./games.js?v=2443e9bd');
+import * as T from './three.js?v=48cf753a';
+import {kiosks} from './layout.js?v=48cf753a';
+import {batch,shop,signInk} from './tackle.js?v=48cf753a';
+import {lampPositions,centerZ} from './dock.js?v=48cf753a';
+import {bulbs} from './fair-stage.js?v=48cf753a';
+export const loadGame=()=>import('./games.js?v=48cf753a');
 
 const ivory=0xfff0ce,gold=0xffb744,pale=0xffea88,navy=0x12364c,wood=0x985036,cedar=0xd58448,red=0xdb4338,blue=0x3194b8,mint=0x42b9ab;
 const tau=Math.PI*2;

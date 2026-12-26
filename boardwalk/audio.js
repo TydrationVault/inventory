@@ -1,4 +1,4 @@
-import {impacts,renderImpact} from './impacts.js?v=2443e9bd';
+import {impacts,renderImpact} from './impacts.js?v=48cf753a';
 // One soundscape per visit. An early resume from the Enter gesture is best on iOS.
 export function soundscape(signal,settings,ctx){
  let ac=ctx,dead=false;
@@ -12,7 +12,7 @@ export function soundscape(signal,settings,ctx){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello','trainer'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  const last={wood:-1,sand:-1};
  let wave=0,song=0,bag=[],recent=-1;
  const playing=new Set();
@@ -100,5 +100,6 @@ export function soundscape(signal,settings,ctx){
   nextHello=ac.currentTime+11;
   play('angler-hello',feet,0,clips['angler-hello'].duration,.008,.042,1,1.65)
  }
- return {tick,step,cue,fairCue,destroy,greet}
+ function trainer(){if(!clips.trainer||dead||settings.muted||!settings.effects||!settings.master||document.hidden||ac.state!=='running')return false; play('trainer',feet,0,clips.trainer.duration,.008,.042,1,1.1);return true}
+ return {tick,step,cue,fairCue,destroy,greet,trainer}
 }

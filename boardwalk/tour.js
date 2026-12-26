@@ -1,9 +1,9 @@
 // Route coordinates are in world space. Every kiosk in layout.js receives a
 // flight stop automatically. Add other attractions to tourStops, supplying
 // their focal point, camera bearing, framing distance and caption.
-import {kiosks} from './layout.js?v=2443e9bd';
-import {counter,castingAngles} from './dock.js?v=2443e9bd';
-import {podiums} from './beach.js?v=2443e9bd';
+import {kiosks} from './layout.js?v=48cf753a';
+import {counter,castingAngles} from './dock.js?v=48cf753a';
+import {podiums} from './beach.js?v=48cf753a';
 
 const captions={
  rings:'Flick forward to toss a ring. Land it around the gold bottle for three points.',
@@ -13,6 +13,10 @@ const captions={
 };
 const [sandX,sandZ]=podiums[0],mark=castingAngles[1];
 export const tourStops=[
+ {title:'Homes on Shore Street',text:'Cross the street and turn right for your free studio. Walk up to a sign to look inside or visit a friend.',
+  x:43,z:-27,y:2,yaw:0,range:11,rise:3,wide:12},
+ {title:'Pet Trainer',text:'Meet five dogs here. Pick a companion, teach Sit and use the paw menu to call your dog.',
+  x:-2.15,z:22.6,y:3.02,yaw:1.96,range:4.4,rise:1.18,wide:4.6},
  {title:'Sand Sculptures',text:'Take the beach stairs to build a sculpture and vote in the 48-hour contest.',
   x:sandX,z:sandZ-1.1,y:1.1,yaw:Math.PI,range:8.5,rise:4.25,wide:9.4},
  ...kiosks.map(k=>({title:k.name,text:k.tourText||captions[k.id]||'Walk up to this station to try it.',
@@ -22,7 +26,7 @@ export const tourStops=[
  {title:'Fishing',text:'Stand on one of the six fish marks. Cast and watch for a bite.',
   x:14.8*Math.cos(mark),z:counter.z+14.8*Math.sin(mark),y:2.1,yaw:-Math.PI/2-mark,range:6.95,rise:5,wide:6.5}
 ];
-const welcome={title:'Enjoy the Boardwalk!',text:'Visit the Welcome Center to fly the tour again.'};
+const welcome={title:'Enjoy the Boardwalk!',text:'Open Guide for directions and a quick lesson at any stop.'};
 const chapters=[...tourStops,welcome];
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>t*t*(3-2*t);

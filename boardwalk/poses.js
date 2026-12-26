@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=2443e9bd';
+import {at,turn} from './wardrobe.js?v=48cf753a';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -12,7 +12,7 @@ const sub=(a,b)=>a.map((x,i)=>x-b[i]);
 const plus=(a,b)=>a.map((x,i)=>x+b[i]);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const angler=new Set(['equip','cast','wait','bite','reel','catch','miss','unequip']);
-const socials=new Set(['wave','dance','laugh','clap','cheer','point','thumbs','sit']);
+const socials=new Set(['train','wave','dance','laugh','clap','cheer','point','thumbs','sit']);
 
 export function actions(v,r,group){
  const W=v.W, pos=n=>at(W,r.i[n]);
@@ -104,7 +104,19 @@ export function actions(v,r,group){
    }
    k=weight
   }
-  if(shot){
+  if(kind==='train'){
+   // One quiet training cycle. Keep the trainer's feet planted and reach to
+   // the dog's nose with the same two-link solver used for throwing.
+   const dip=smooth((t-5.3)/.9)*(1-smooth((t-8.2)/.85));
+   const spin=smooth((t-2.55)/.48)*(1-smooth((t-4.15)/.4));
+   const cue=smooth((t-.25)/.32)*(1-smooth((t-1.45)/.5));
+   const pet=smooth((t-6.5)/.42)*dip;
+   const a=(t-2.75)*4.4;
+   crouch(.31*dip,.02*dip);
+   body(.09+dip*.63,.055*spin,0,.22+.13*dip);
+   arm('Right',[-.23+.18*spin*cos(a)+.14*dip,1.04+.32*cue-.37*dip+.05*pet*sin(t*8),.24+.20*spin+.16*sin(a)*spin+.44*dip],[0,-.46,dip+.35],.27);
+   arm('Left',[.22,.96+.16*dip,.17+.21*dip],[.1,-.95,.4],.45)
+  }else if(shot){
    // The aiming stance, wind-up, release and recovery share the same palm
    // transform as the projectile. Plant both feet, then drive the throw
    // with the legs, torso and elbow before letting the fingers open.
