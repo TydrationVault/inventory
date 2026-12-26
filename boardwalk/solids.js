@@ -1,6 +1,6 @@
-import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=f8164f9c";
-import {fairSolids} from './layout.js?v=f8164f9c';
-import {dockSolids} from './dock.js?v=f8164f9c';
+import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=18a1fb25";
+import {fairSolids} from './layout.js?v=18a1fb25';
+import {dockSolids} from './dock.js?v=18a1fb25';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 const streetBench=x=>[

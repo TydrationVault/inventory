@@ -5391,9 +5391,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260745'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260745'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260745'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612260805" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260805'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260805" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260805'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612260805" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260805'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5408,9 +5408,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260745'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260745'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260745" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260745'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612260805" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612260805'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612260805" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612260805'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612260805" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612260805'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -12806,7 +12806,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612260745";
+const HERO_PIC_V = "202612260805";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -17051,7 +17051,7 @@ function cintroPlay(run) {
    request is still on its way, while a window is open or while you are typing. It waits and tries again a few seconds later.
    The reload uses a fresh address (?v=<build>), so the phone can't hand back the old cached page; your login is kept (it lives in the
    browser's storage, not the page). It tries each new build once only, so it can never loop. Offline: it simply does nothing. */
-const TYD_BUILD = "202612260745";
+const TYD_BUILD = "202612260805";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -31351,7 +31351,11 @@ const BWK = (function () {
       if (who !== api.me()) throw cancelled();
       // Supabase returns {data,error}. Some test clients unwrap data first.
       const data = result?.data ?? result;
-      if (!data?.ok) throw failure(data?.why || "server", data?.reason || "Please try again.");
+      if (!data?.ok) {
+        const err=failure(data?.why || "server", data?.reason || "Please try again.");
+        if(Number.isFinite(data?.wait_ms))err.wait_ms=Math.max(0,Math.min(30000,data.wait_ms));
+        throw err;
+      }
       // Never repeat an accepted purchase or claim if a display update fails.
       try { if(epoch===visit)confirmPurchase(name,params,data); await syncAccount(name, params, data, who); }
       catch (_) { api.say("Saved. Rejoin to refresh your account."); }
@@ -31732,12 +31736,29 @@ const BWK = (function () {
       booth=win;
       const valid=()=>active&&A.me()===owner&&A.world()===world;
       const skip=button("Back to the pier",win.close,"bw-b");pending.append(skip);host.append(pending);
-      const summary=({left})=>left>0?money(left)+" tickets left today":"Daily limit reached · Play for fun";
-      async function onStart(){
+      const summary=({left})=>left>0?money(left)+" game tickets left today":"Daily limit reached · Play for fun";
+      // Keep the same round, throws and request key across a timing retry.
+      // A perfect fast round pays immediately. Any pacing falls between games.
+      async function timed(name,args,progress){
+        const starting=name==="game_start";
+        for(let attempt=0;valid();attempt++){
+          try{return await bag().rpc(name,args)}
+          catch(e){
+            if(e.why!==(starting?"wait":"early") || attempt>=3)throw e;
+            const end=now()+Math.min(30000,Math.max(100,Number(e.wait_ms)||600))+75;
+            while(valid()&&now()<end){
+              const remaining=Math.max(1,end-now());
+              progress?.(starting?"Next round in "+Math.ceil(remaining/1000)+"s":"Confirming your score…");
+              await new Promise(resolve=>setTimeout(resolve,Math.min(1000,remaining+5)));
+            }
+          }
+        }
+      }
+      async function onStart(progress){
         round=null;
         if(!valid())return;
         try{
-          const r=await bag().rpc("game_start",{p_game:k.id,p_req:request()});
+          const r=await timed("game_start",{p_game:k.id,p_req:request()},progress);
           if(!valid())return;
           if(!r.round && r.left!==0)throw Error();
           round={...r,readyAt:now()+Math.max(0,Math.min(30000,Number(r.min_ms)||0))};
@@ -31763,7 +31784,7 @@ const BWK = (function () {
             if(!valid())return
           }
           progress?.("Checking result…");
-          const res=await bag().rpc("game_finish",{p_round:r.round,p_shots:shots,p_req:request()});
+          const res=await timed("game_finish",{p_round:r.round,p_shots:shots,p_req:request()},progress);
           if(!valid())return;
           const earned=Number(res.tickets),bonus=Number(res.bonus)||0;
           const msg=earned>0?"+"+money(earned)+" tickets"+(bonus>0?" (includes "+money(bonus)+" bonus)":"")+" · "+money(res.balance)+" in bag":
@@ -31855,7 +31876,7 @@ const BWK = (function () {
           group.append(picture(key),el("b","",item.name),make(item,own));grid.append(group)
         }
         if(grid.childElementCount===0)status.textContent="The prize counter is closed right now. Your tickets are safe.";
-        const help=el("p","bw511-help","1, 2 or 3 stars earn 10, 17 or 24 tickets. Your first 3-star round at each game each day earns up to 30 extra. The 3,000-ticket daily game limit resets at midnight Eastern. Fishing is separate.");
+        const help=el("p","bw511-help","1, 2 or 3 stars earn 10, 17 or 24 tickets. Your first 3-star round at each game each day earns up to 30 extra. Games and fish sales each have a 5,000-ticket daily limit. Both reset at midnight Eastern. Quest tickets are separate.");
         const guide=el("details","bw511-guide");
         const games=state.games;
         const summary=el("summary","",state.on?.games===false?"Games are paused":games?money(games.left)+" of "+money(games.max)+" game tickets left today":"How to earn tickets");

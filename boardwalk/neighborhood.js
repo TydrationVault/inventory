@@ -1,9 +1,9 @@
-import {directions} from './directions.js?v=f8164f9c';
-import * as T from './three.js?v=f8164f9c';
-import {housesView,signOffsets,walkIn} from './houses-view.js?v=f8164f9c';
-import {homeRoom} from './home-room.js?v=f8164f9c';
-import {companions,lesson,collars,breeds} from './companions.js?v=f8164f9c';
-import {kiosks} from './layout.js?v=f8164f9c';
+import {directions} from './directions.js?v=18a1fb25';
+import * as T from './three.js?v=18a1fb25';
+import {housesView,signOffsets,walkIn} from './houses-view.js?v=18a1fb25';
+import {homeRoom} from './home-room.js?v=18a1fb25';
+import {companions,lesson,collars,breeds} from './companions.js?v=18a1fb25';
+import {kiosks} from './layout.js?v=18a1fb25';
 
 const keys=['','starter','cottage','beach_house'];
 // Free tours stay on the public socket. A stopped sample at the original

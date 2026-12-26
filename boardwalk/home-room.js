@@ -1,9 +1,9 @@
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
-import * as T from './three.js?v=f8164f9c';
-import {miniature} from './miniatures.js?v=f8164f9c';
-import {icon} from './catch-art.js?v=f8164f9c';
-import {batch as part} from './tackle.js?v=f8164f9c';
+import * as T from './three.js?v=18a1fb25';
+import {miniature} from './miniatures.js?v=18a1fb25';
+import {icon} from './catch-art.js?v=18a1fb25';
+import {batch as part} from './tackle.js?v=18a1fb25';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,

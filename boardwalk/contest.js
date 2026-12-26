@@ -1,7 +1,7 @@
-import {preview,names} from './preview.js?v=f8164f9c';
-import {sandExample} from './sand-model.js?v=f8164f9c';
-import {setBeach} from './sand-themes.js?v=f8164f9c';
-import {openStudio} from './sand-studio.js?v=f8164f9c';
+import {preview,names} from './preview.js?v=18a1fb25';
+import {sandExample} from './sand-model.js?v=18a1fb25';
+import {setBeach} from './sand-themes.js?v=18a1fb25';
+import {openStudio} from './sand-studio.js?v=18a1fb25';
 
 const layout=`<style>
 :host{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#176474,#0a2741 60%,#051728);font:15px/1.35 Arial,sans-serif;color:#fff;text-align:left;overflow:auto;overscroll-behavior:contain;padding:calc(9px + env(safe-area-inset-top)) 10px calc(9px + env(safe-area-inset-bottom));pointer-events:auto}

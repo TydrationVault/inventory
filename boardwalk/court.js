@@ -1,6 +1,6 @@
 // A station owns only its live targets. Reuse the visit's camera, renderer,
 // avatar, lighting and pier. The server still sees the player at the counter.
-import * as T from './three.js?v=f8164f9c';
+import * as T from './three.js?v=18a1fb25';
 
 export function enterCourt(id,stand,player,cam,leave){
  const scale={rings:1,cans:.94,hoops:.56}[id];

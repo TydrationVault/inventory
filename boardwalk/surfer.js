@@ -1,6 +1,6 @@
-import * as T from './three.js?v=f8164f9c';
-import {batch,sign} from './tackle.js?v=f8164f9c';
-import {person,dispose} from './person.js?v=f8164f9c';
+import * as T from './three.js?v=18a1fb25';
+import {batch,sign} from './tackle.js?v=18a1fb25';
+import {person,dispose} from './person.js?v=18a1fb25';
 
 const {PI,sin,cos}=Math,TAU=PI*2;
 const sun=0xffc84d,white=0xfff7dd,coral=0xfa573a,teal=0x05989a,ink=0x07364b;

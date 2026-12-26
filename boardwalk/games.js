@@ -1,7 +1,7 @@
 // Five throws per round. Shots contain only aim and power. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
-import {makeStage} from './fair-stage.js?v=f8164f9c';
-import {swipe,shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=f8164f9c';
+import {makeStage} from './fair-stage.js?v=18a1fb25';
+import {swipe,shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=18a1fb25';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const shotsPerRound=5,rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
 const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
@@ -171,7 +171,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
   over.hidden=true;$('footer').hidden=false;tip.hidden=false;view.focus({preventScroll:true});hint('Setting up…');help();
   $('#score').textContent='0';$('#round').textContent='1 / '+shotsPerRound;
   $('#note').textContent='';button.disabled=true;aim.hidden=true;bar.style.left='0%';
-  started=Promise.resolve().then(()=>onStart?.()).catch(()=>false);
+  started=Promise.resolve().then(()=>onStart?.(message=>{if(turn===epoch&&!dead)hint(message)})).catch(()=>false);
   const options=await started;if(turn!==epoch)return;
   offset=Number.isFinite(options?.offset)?clamp(options.offset,-.12,.12):0;
   $('#note').textContent=options?.note||(onFinish?'':'Practice round');
@@ -208,14 +208,17 @@ export function playGame({id,container,close,cue,onStart,onFinish,court,light=fa
    $('#result').textContent=stars===3?'All three stars!':tiers[id][stars]+' points for '+(stars===0?'your first star':(stars+1)+' stars');
    if(!stars&&tiers[id][0]===1)$('#result').textContent='1 point for your first star';
   }
-  show(score,tiers[id].filter(t=>score>=t).length,!onFinish);
+  const localStars=tiers[id].filter(t=>score>=t).length;
+  show(score,localStars,!onFinish);
+  if(onFinish)$('#result').textContent='Checking your score…';
   play('finish');
   const receipt=$('#receipt');receipt.textContent=onFinish?'Checking result…':'Practice round';$('#again').disabled=!!onFinish;
   if(!onFinish){$('#again').focus();return}
   let outcome;
   try{await started;if(turn!==epoch)return;outcome=await onFinish(shots.map(s=>({...s})),message=>{if(turn===epoch&&!dead)receipt.textContent=message})}catch{}
-  if(turn!==epoch)return;
+  if(turn!==epoch||dead)return;
   if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true);
+  else $('#result').textContent=localStars+' of 3 stars · Local score';
   receipt.textContent=typeof outcome==='string'&&outcome?outcome:outcome?.message||'Practice round';$('#again').disabled=false;$('#again').focus({preventScroll:true})
  }
  function target(x,y){

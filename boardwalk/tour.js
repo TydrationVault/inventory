@@ -1,9 +1,9 @@
 // Route coordinates are in world space. Every kiosk in layout.js receives a
 // flight stop automatically. Add other attractions to tourStops, supplying
 // their focal point, camera bearing, framing distance and caption.
-import {kiosks} from './layout.js?v=f8164f9c';
-import {counter,castingAngles} from './dock.js?v=f8164f9c';
-import {podiums} from './beach.js?v=f8164f9c';
+import {kiosks} from './layout.js?v=18a1fb25';
+import {counter,castingAngles} from './dock.js?v=18a1fb25';
+import {podiums} from './beach.js?v=18a1fb25';
 
 const captions={
  rings:'Flick forward to toss a ring. Land it around the gold bottle for three points.',
