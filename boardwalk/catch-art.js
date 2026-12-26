@@ -190,6 +190,31 @@ draw['tackle-bait-7']=()=>fxDefs('#7ee9ff','#a897ff','#fcffdd')+
  stripe('M138 115Q160 164 121 158Q107 154 113 137',ink,12,1)+stripe('M138 115Q160 164 121 158Q107 154 113 137',gold,6,1)+
  glimmer(113,92,17,pearl)+glowStars(9,23)+crownRim(7,'#ffe27e');
 
+// Keep the same badges in the bag, home wardrobe and shops.
+const sparks152=(n,c)=>repeat(n,i=>glimmer(96+(i-(n-1)/2)*18,178,8,c));
+draw['tackle-rod-8']=()=>pole().replaceAll('#547d94','#d22c1d').replaceAll('#ff5837','#fe9e37').replaceAll('#8cdaff','#ffd057')+
+ repeat(12,i=>{const a=i*Math.PI/6,x=Math.cos(a),y=Math.sin(a);return stripe('M'+(131+x*26)+' '+(104+y*26)+'l'+x*12+' '+y*12,gold,6,1)})+
+ dot(131,104,26,ink)+dot(131,104,21,'#fe4f25')+dot(131,104,15,'#ffe35f')+glowStars(40,61)+sparks152(8,gold);
+draw['tackle-rod-9']=()=>pole().replaceAll('#547d94','#6c46cd').replaceAll('#ff5837','#e092ff').replaceAll('#8cdaff','#a0ffff')+
+ stripe('M84 85Q111 128 169 67','#d6a0ff',6,1)+glimmer(131,101,39,'#79f6ff')+glimmer(131,101,19,pearl)+glowStars(67,29)+sparks152(9,'#e29aff');
+draw['tackle-bait-8']=()=>fxDefs('#f12a4b','#ff8727','#ffdf5e')+
+ repeat(5,i=>stripe('M'+(58+i*19)+' 108q19 17 0 26t4 24',i%2?'#ff7035':gold,10,1))+
+ path('M44 99Q51 58 79 41L97 9L115 38Q152 64 148 99Q99 144 44 99Z',shade,ink,6)+eye(78,82,11,pearl)+eye(117,82,11,pearl)+glowStars(33,43)+sparks152(8,gold);
+draw['tackle-bait-9']=()=>fxDefs('#18e2f4','#a980fc','#ffceef')+
+ path('M48 87Q65 38 174 17L132 46L154 42L121 81L150 71L105 111Z',shade,ink,5)+
+ stripe('M86 126q4 43-29 32q-18 -7 -11 -20',gold,7,1)+
+ dot(76,99,44,ink)+dot(76,99,39,shade)+glimmer(76,99,30,pearl)+glowStars(36,36)+sparks152(9,'#9bfffc');
+draw['glass-bubble']=()=>fxDefs('#0ba79e','#68ecc1','#d7ffff')+
+ path('M41 39H151Q175 39 175 69V109Q175 133 150 133H77L37 157L44 132Q17 128 17 101V69Q17 39 41 39Z',shade,ink,7)+
+ repeat(3,i=>dot(61+i*35,86,9,ink))+glowStars(107,24);
+function cloak152(color,lite,mark){
+ return fxDefs('#171838',color,'#29193b')+path('M53 15Q96 39 139 15L173 150L129 166L96 157L63 166L19 150Z',shade,lite,6)+
+ path('M53 15Q96 39 139 15L146 50Q96 73 46 50Z',color,lite,5)+dot(96,41,14,ink)+glimmer(96,41,11,pearl)+mark+glimmer(49,127,9,lite)+glimmer(144,139,8,pearl)
+}
+draw['manta-cape']=()=>cloak152('#096786','#56ffdc',path('M36 72Q58 89 83 78L89 69L96 75L104 69L110 78Q134 89 156 72Q154 93 120 109L96 133L72 109Q38 93 36 72Z',ink,pearl,4)+glimmer(96,98,17,'#56ffdc'));
+draw['phoenix-cape']=()=>cloak152('#e24421','#ffc144',path('M96 90L85 69L101 77L109 95L153 61L137 96L149 93L116 119L126 141L96 127L66 141L76 119L43 93L55 96L39 61L83 95Z',gold,pearl,3));
+draw['eclipse-cape']=()=>cloak152('#7033ca','#ffb6f0',dot(96,103,36,pearl)+dot(102,98,31,ink)+glimmer(102,101,24,'#ffaefd')+stripe('M48 128Q114 121 145 83','#b4eeff',6,1));
+
 export const keys=Object.freeze([...Object.keys(species),...Object.keys(draw)]);
 const cache=new Map();
 export function icon(key){

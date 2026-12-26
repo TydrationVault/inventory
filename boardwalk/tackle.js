@@ -1,6 +1,6 @@
 // Left as you approach the circle. Both banks have three unshared casting marks.
 import * as T from './three.js?v=18a1fb25';
-import {person} from './person.js?v=14bd4bd3';
+import {person} from './person.js?v=95408f1d';
 import {counter,castingAngles} from './dock.js?v=5e737daa';
 export const spots=castingAngles.map(a=>({
  x:14.8*Math.cos(a),z:counter.z+14.8*Math.sin(a),yaw:Math.PI/2+a
@@ -222,18 +222,19 @@ function build(pivot){
  const shaft=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
  shaft.frustumCulled=false;all.add(shaft);
  const grip=new V(),tip=new V(),end=new V(),tmp=new V();
- // The same shaft, line and grip underlie all seven rods. Each level has
+ // The same shaft, line and grip underlie all nine rods. Each level has
  // its own lacquer, ferrule, reel rim, finial and marking on the foregrip.
  let painted=0,level=1,trim,gem;
  const styles=[
   null,['Common',navy,amber,0xeeeecc],['Tide',0x0cab82,0x98ffbc,0x096f65],
   ['Coral',0xe64354,0xffb352,0xffedba],['Storm',0x6743bb,0x80f1ff,0xeabaff],
   ['Abyss',0x17396a,0xffa82b,0xffec87],['Aurora',0xe244c7,0x68ffe6,0x775bff],
-  ['Leviathan',0xffae28,0x0f365f,0x70faff]
+  ['Leviathan',0xffae28,0x0f365f,0x70faff],['Sunflare',0xd62b13,0xff851b,0xffff71],
+  ['Starfall',0x5125a4,0xe0aaff,0x89ffff]
  ];
  function upgrade(special){
   const skin=special===true||special<0;
-  level=Number.isInteger(special)?Math.max(1,Math.min(Math.abs(special),7)):1;
+  level=Number.isInteger(special)?Math.max(1,Math.min(Math.abs(special),9)):1;
   const [label,pole,band,edge]=styles[level];
   painted=special;
   all.userData.rod=label;all.userData.striped=skin;
@@ -279,6 +280,20 @@ function build(pivot){
    }
   }else if(level===5){
    for(const s of [-1,1])for(let i=0;i<3;i++)barb([0,z+i*.084],[s*(.188-i*.039),z-.089+i*.105],[0,z+.112+i*.084],i===1?edge:band)
+  }else if(level===8){
+   for(let i=0;i<12;i++){
+    const a=i*tau/12,x=Math.sin(a),y=Math.cos(a);
+    spike(.05*x,.05*y,z,.18*x,.18*y,z+(i%2?.19:.055),.035,i%2?band:edge)
+   }
+   for(const j of [1,2,3])b.tube(0,0,z+.072*j,0,0,z+.072*j+.022,.055,.061,edge,12)
+  }else if(level===9){
+   for(let i=0;i<8;i++){
+    const a=i*tau/8,x=Math.sin(a),y=Math.cos(a),r=i%2?.13:.22;
+    spike(0,0,z+.12,x*r,y*r,z+.11,.046,i%2?band:edge);
+    spike(x*r,y*r,z+.11,0,0,z+.39,.022,i%2?edge:band)
+   }
+   b.tube(0,0,z,0,0,z+.25,.06,.073,pole,6);
+   spike(0,0,z+.25,0,0,z+.47,.073,edge)
   }else if(level===6){
    for(let i=0;i<9;i++){
     const a=i*tau/9;

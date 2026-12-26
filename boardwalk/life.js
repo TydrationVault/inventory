@@ -2,7 +2,7 @@
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
 import {chairShift} from './beach.js?v=14bd4bd3';
-import {person,dispose} from './person.js?v=14bd4bd3';
+import {person,dispose} from './person.js?v=95408f1d';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const smooth=t=>t*t*(3-2*t);

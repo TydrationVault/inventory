@@ -20,12 +20,12 @@ function serviceCamera(arc){
 const trainer=serviceCamera(petArc);
 const angler=shot(counter.x+.28,3.14,counter.z,-pi/2,6.1,1.35,5.3);
 const stage=shot(0,4.45,70.45,pi,11.1,2.4,9.4);
-const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim with the left stick. Hold {A}, then release in gold.':touch?'Swipe up, steer, then lift over a bottle. Swipe faster for distance.':'Aim the swaying dot at a bottle top and release over it.'):
- pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Drag to aim, then lift your finger in gold.':'Aim, hold the mouse button and release in gold.';
+const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim with the left stick. Hold {A}, then release in gold.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
+ pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
  stop('gate','Welcome Center','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Use the left stick to move and the right to look. Press {interact} at a station. Press {menu} for controls.':
-  touch?'Use the left stick to walk and drag on the right to look around. Walk up to any station and tap its action button.':
+  touch?'Hold the left stick up for 2 seconds, then lift to auto-run. Swipe to steer. Tap the stick to stop. Pinch to zoom out, spread to zoom in.':
   'Move with WASD, hold Shift to jog and drag to look around. Walk up to any station and press E. Press Esc for controls.',gate),
  stop('market','Round pier · Left side','Pier Supply',
   'Find Pip at the first tent on the left. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Directions for other shops.',
@@ -34,7 +34,7 @@ export const tourStops=[
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
   shot(sandX,1.42,sandZ+1.4,0,12.8,4.3,11.2),'50 tickets per entry'),
  stop('tiki','Beach · Tiki Bar','Order a drink from Coco',
-  'Find Coco beside the beach stairs. Buy a cup, then tap Drink or left-click open space within 3 minutes. Boost your speed, swimming or jump for 30 seconds.',
+  'Find Coco beside the beach stairs. Buy a cup and press Drink within 3 minutes. Boost your speed, swimming or jump for 30 seconds.',
   shot(19.5,2.1,4.8,0,11.1,1.65,8.8),'From 5 tickets'),
  stop('trainer','Pet Trainer','Meet your dog',
   'Find the trainer between Bait & Tackle and The Vault. Finish the adoption lesson and preview the five breeds. Use My dogs to dismiss or retrieve your dog for free.',
@@ -49,11 +49,11 @@ export const tourStops=[
   (pad,touch)=>shotAction(pad,touch)+' Aim low on the stack. Knock down 10 cans in five throws to earn three stars.',
   kiosk('cans'),'5 / 10 / 15 tickets'),
  stop('hoops','Carnival · Medium','Hoop Shot',
-  'Lead the moving basket. Release in gold and sink four of five shots for three stars. Each game pays up to 30 extra tickets on your first three-star round of the day.',
+  (pad,touch)=>touch&&!pad?'Use the left stick to aim ahead of the hoop. Tap on the right in gold. Make four of five shots for three stars.':'Lead the moving basket. Release in gold and sink four of five shots for three stars. Each game pays up to 30 extra tickets on your first three-star round of the day.',
   kiosk('hoops'),'7 / 15 / 22 tickets'),
- stop('prizes','Prize Counter','Climb five prize levels',
-  'Buy prizes in order. Each pair unlocks décor at levels 1–4. After the Ringmaster Hat, get the Level 5 Mastery Cape for 10,000 tickets. Both capes add five feet of glide per jump.',
-  kiosk('prizes'),'9 prizes'),
+ stop('prizes','Prize Counter','Climb seven prize levels',
+  'Buy prizes in order. Each pair unlocks décor at levels 1–4. After the Ringmaster Hat come Mastery, Phoenix and Eclipse capes. Equip one to glide five feet per jump.',
+  kiosk('prizes'),'11 prizes'),
  stop('vaultlive','The Vault','Put on a show',
   'Open a vault at the gold stage. The first player gets the spotlight for up to 10 minutes. Others can open privately. Press Open Next to keep going. Legendary and Mythic drops start a dance.',
   stage),
@@ -63,9 +63,9 @@ export const tourStops=[
  stop('bait','Bait & Tackle','Pick up your free rod',
   'Collect a starter rod and 30 bait, then claim 20 more bait each day. Each cast uses one. Sell fish and claim daily quests for Pearls. Spend Pearls here on fishing supplies.',
   angler),
- stop('gear','Bait & Tackle','Reach fishing level 7',
-  'Check Gear for catch odds. Lifetime quests unlock both rod and bait upgrades for free. For a head start, upgrade either one in order. Better bait applies to your whole box and every refill.',
-  {...angler,range:6.1,rise:2.1,yaw:-1.98},'7 levels'),
+ stop('gear','Bait & Tackle','Reach fishing level 9',
+  'See catch odds under Gear. Lifetime quests unlock rod and bait pairs. Spend Pearls for an early upgrade or save for the Manta Cape. Better bait improves every refill.',
+  {...angler,range:6.1,rise:2.1,yaw:-1.98},'9 levels'),
  stop('cast','Fishing spots','Reel in a catch',
   (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. Hook at the dip. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
   shot(14.8*Math.cos(mark),2.1,centerZ+14.8*Math.sin(mark),-pi/2-mark,5.4,4.25,4.5)),
@@ -97,7 +97,7 @@ function frame(s,camera,phase){
  const base=Math.max(s.range*Math.max(1,camera.zoom||1),s.wide/Math.max(.28,w));
  const r=Math.min(s.key==='villa'?24.8:Infinity,base*(compact?1.22:1));
  const a=s.yaw+phase*.105,h=s.rise+.14*(r-s.range);
- const pitch=Math.atan2(h,r)+(compact?.2:.125);
+ const pitch=Math.atan2(h,r)+(compact?.171:.125);
  return [s.x+r*Math.sin(a),s.y+h,s.z+r*Math.cos(a),a,pitch]
 }
 const turn=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
@@ -164,6 +164,32 @@ export function tourPanel(host,close,finish){
  }
  @media(max-width:365px){section{padding:12px}.auto{font-size:12.5px;padding-inline:8px}.back{padding-inline:7px}.next{font-size:15px;min-width:102px}.hint{font-size:11.5px}}
  @media(max-height:530px){section{max-height:calc(100% - var(--safe) - env(safe-area-inset-top,0px) - 2*var(--inset) - 54px);overflow:auto}.hint{display:none}p{font-size:14px}}
+ @media(pointer:coarse) and (max-width:720px){
+ :host{--inset:10px}
+ header button{min-height:36px;padding:5px 11px;font-size:12px;gap:5px}
+ header button:before{content:"";position:absolute;inset:-4px -2px}
+ header button{position:relative}
+ .stops svg{width:18px;height:18px}
+ section{top:auto;bottom:calc(var(--safe) + var(--inset));transform:translateX(-50%);padding:11px 13px 9px;border-radius:17px;max-height:calc(46% - var(--safe));border-color:#a4cbe066;overflow:auto;touch-action:pan-y}
+ .meta{font-size:10.5px;letter-spacing:.65px;gap:4px}
+ h2{font-size:21px;margin:4px 0}
+ p{font-size:14px;line-height:1.34}
+ .earn{font-size:11px;padding:2px 5px}
+ .new{padding:5px 7px;min-height:29px;margin:-3px 0;font-size:11.5px}
+ .progress{margin:9px 0 5px} i{height:3px}
+ .hint{display:none}
+ footer{gap:8px}
+ footer button{border-radius:12px;min-height:44px;min-width:44px;font-size:13px;padding:7px 9px}
+ .auto,.back{padding-inline:9px}
+ .next{min-width:90px;font-size:14px}
+ .scene149{font-size:12px}
+ }
+ @media(pointer:coarse) and (max-width:355px){
+ section{padding:9px 11px 7px;max-height:calc(48% - var(--safe))}
+ p{font-size:13px;line-height:1.31}h2{font-size:18.5px}
+ .progress{margin:6px 0 4px}
+ .meta{font-size:10px}
+ }
  </style>
  <header>
   <button type="button" class="stops" aria-expanded="false" aria-controls="index"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M17 7l-3 7-7 3 3-7z"/><circle cx="12" cy="12" r=".65"/></svg><span></span></button>

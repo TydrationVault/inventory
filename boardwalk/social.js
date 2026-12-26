@@ -16,13 +16,14 @@ export function transition(a,dt){
 const bubbles={
  'Lagoon Bubble':['#e2fffa','#9aeee1','#073644','#138d8c'],
  'Sunset Bubble':['#fff1ce','#ffbf99','#542035','#c4563a'],
+ 'Sea Glass Bubble':['#f7ffff','#67efe3','#092c41','#19d1ae'],
  'Orchid Bubble':['#f7eaff','#dbbaff','#40205d','#975ebf']
 };
 export function paintSpeech(a){
  if(!a.speech)return;
  const {bubble}=a.speech;
  const [hi,lo,text,edge]=has(bubbles,a.bubble)?bubbles[a.bubble]:['#fff','#e9f6ff','#0a2540','#d8e7f1'];
- bubble.style.background='linear-gradient('+hi+','+lo+')';
+ bubble.style.background=a.bubble==='Sea Glass Bubble'?'linear-gradient(120deg,#dcfff8 12%,#7ceee2 32%,#f0fff9 44%,#9be6fb 64%,#b6fff0 85%)':'linear-gradient('+hi+','+lo+')';
  bubble.style.color=text;bubble.style.borderColor=edge;
 }
 export function speak(root,a,value){

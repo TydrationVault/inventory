@@ -1,4 +1,4 @@
-import {mastery} from './mastery.js?v=218c7a88';
+import {mastery} from './mastery.js?v=95408f1d';
 import {actions} from './poses.js?v=14bd4bd3';
 import * as T from './three.js?v=18a1fb25';
 import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=18a1fb25';
@@ -223,9 +223,9 @@ export async function person(avatar,signal){
  const capeTilt=group.matrix.clone();
  // The Mastery Cape is a separate procedural mesh. Toggle it on this
  // rig immediately, even if the rest of a new outfit is still loading.
- let cloth=null,wearingMastery=avatar?.wear?.back==='Mastery Cape';
+ let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
  function setMastery(on){
-  wearingMastery=on;
+  wearingMastery=on===true?"Mastery Cape":on;
   if(!on&&cloth)cloth(null)
  }
  const anchor={slot:'back',e:{bone:'Spine2'}};
@@ -271,7 +271,7 @@ export async function person(avatar,signal){
   jumpPose(v,air,lift,lead);
   gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
   for(const s of ['Left','Right']){const j=r.i[s+'UpLeg']*3;v.KB[j]*=.87;v.KB[j+2]*=.85}
-  if(wearingMastery)(cloth??=mastery(group))(seat(v,anchor),v.life,weight,run,lift,low,water);
+  if(wearingMastery)(cloth??=mastery(group))(seat(v,anchor),v.life,weight,run,lift,low,water,wearingMastery);
   const shut=blink&&v.life%4.2>4.06;
   for(const {mesh,x} of pieces){
    mesh.visible=x.slot==='face/closed'?shut:x.slot==='face/eyes'?!shut:true;

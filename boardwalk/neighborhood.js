@@ -1,11 +1,11 @@
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
-import {tiki} from './tiki.js?v=14bd4bd3';
-import {supply} from './supply.js?v=14bd4bd3';
+import {tiki} from './tiki.js?v=95408f1d';
+import {supply} from './supply.js?v=95408f1d';
 import {directions,bearing148} from './directions.js?v=14bd4bd3';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=14bd4bd3';
-import {homeRoom} from './home-room.js?v=14bd4bd3';
-import {companions,lesson,collars,breeds} from './companions.js?v=14bd4bd3';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=95408f1d';
+import {homeRoom} from './home-room.js?v=95408f1d';
+import {companions,lesson,collars,breeds} from './companions.js?v=95408f1d';
 import {kiosks} from './layout.js?v=5e737daa';
 
 const keys=['','starter','cottage','beach_house'];
@@ -198,7 +198,12 @@ export function neighborhood(env){
  root.addEventListener('pointermove',e=>{
   if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>(e.pointerType==='mouse'?5:10))tap=null
  },{signal,capture:true});
- root.addEventListener('pointerdown',e=>{tap=null;if(e.target.tagName!=="CANVAS"||e.button!==0||e.isPrimary===false)return;tap={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.timeStamp}},{signal,capture:true});
+ root.addEventListener('pointerdown',e=>{tap=null;if(e.target.tagName!=="CANVAS"||e.button!==0||e.isPrimary===false)return;
+  if(e.pointerType==='touch'){
+   const pad=root.querySelector('[data-bw-stick]')?.getBoundingClientRect();
+   if(pad?.width&&Math.hypot(e.clientX-pad.left-pad.width/2,e.clientY-pad.top-pad.height/2)<=Math.min(pad.width,pad.height)/2)return
+  }
+  tap={x:e.clientX,y:e.clientY,id:e.pointerId,t:e.timeStamp}},{signal,capture:true});
  root.addEventListener('pointerup',e=>{
   if(entry){skipEntry();tap=null;return}
   if(blocked||!tap||tap.id!==e.pointerId||e.timeStamp-tap.t>525||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>(e.pointerType==='mouse'?5:10))return;

@@ -1,39 +1,40 @@
-import {vaultStage} from './vault-stage.js?v=14bd4bd3';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=14bd4bd3';
+import {vaultStage} from './vault-stage.js?v=95408f1d';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=95408f1d';
 import {enterCourt} from './court.js?v=18a1fb25';
 export {previewDog} from './pet-preview.js?v=5e737daa';
 export {dogPortrait} from './player-asset.js?v=5e737daa';
 export {reelChallenge} from './reeling.js?v=218c7a88';
-import {sandBeach} from './sand-beach.js?v=14bd4bd3';
-import {tourPanel} from './tour.js?v=14bd4bd3';
+import {sandBeach} from './sand-beach.js?v=95408f1d';
+import {tourPanel} from './tour.js?v=95408f1d';
 export {shoreAction} from './beach.js?v=14bd4bd3';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
-export {activity} from './activity.js?v=218c7a88';
+export {activity} from './activity.js?v=95408f1d';
 import {kiosks,nearestGame} from './layout.js?v=5e737daa';
-export {loadGame} from './fair.js?v=14bd4bd3';
-import {fairground} from './fair.js?v=14bd4bd3';
+export {loadGame} from './fair.js?v=95408f1d';
+import {fairground} from './fair.js?v=95408f1d';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=14bd4bd3';
-import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=18a1fb25';
-import {icon} from './catch-art.js?v=218c7a88';
+import {pier,rod,spots,shop} from './tackle.js?v=95408f1d';
+import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=95408f1d';
+import {icon} from './catch-art.js?v=95408f1d';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=14bd4bd3';
+import {life} from './life.js?v=95408f1d';
 import * as street from './land.js?v=14bd4bd3';
 import {valid,slots,clamp,surface} from './land.js?v=14bd4bd3';
-import {neighborhood,tourHeight} from './neighborhood.js?v=14bd4bd3';
+import {neighborhood,tourHeight} from './neighborhood.js?v=95408f1d';
 import {clearWardrobe} from './wardrobe.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=14bd4bd3';
-import {coast} from './scene.js?v=14bd4bd3';
-import {controls} from './controls.js?v=14bd4bd3';
+import {person,dispose} from './person.js?v=95408f1d';
+import {coast} from './scene.js?v=95408f1d';
+import {controls} from './controls.js?v=95408f1d';
 import {soundscape} from './audio.js?v=14bd4bd3';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
 const GRAVITY=13.4,TAKEOFF=6.15;
 const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
-function hasCape(wear){return wear?.back==='Mastery Cape'||wear?.back==='Cape of Stars'}
+const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape'].includes(name)?name:false;
+function hasCape(wear){return !!cloth152(wear?.back)||wear?.back==='Cape of Stars'}
 function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
 function beginJump(air,up=false){
  if(air.flying)return false;
@@ -189,8 +190,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   rec.bubble=wear.bubble;rec.striped=wear.rodskin==='Striped Rod';
   nameplate(rec);paintSpeech(rec);
   const modelWear={...wear};
-  rec.model?.setMastery?.(wear.back==='Mastery Cape');
-  if(modelWear.back==='Mastery Cape')delete modelWear.back;
+  rec.model?.setMastery?.(cloth152(wear.back));
+  if(cloth152(modelWear.back))delete modelWear.back;
   for(const k of ['bubble','title','rodskin'])delete modelWear[k];
   const avatar={...rec.avatar,wear:modelWear};
   const serial=JSON.stringify(avatar);if(serial===rec.serial)return rec.load;
@@ -198,7 +199,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   return rec.load=person(avatar,signal).then(obj=>{
    if(dead||rec.removed||serial!==rec.serial){dispose(obj.group);return}
    if(rec.model)dispose(rec.model.group);
-   obj.setMastery?.(rec.wear.back==='Mastery Cape');
+   obj.setMastery?.(cloth152(rec.wear.back));
    rec.model=obj;rec.pivot.add(obj.group)
   })
  }
@@ -684,9 +685,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    },
    setPeerRod:(id,n)=>{
     if(id===meId)return;
-    if(Number.isInteger(n)&&n>=1&&n<=7)peerRods.set(id,n);else peerRods.delete(id)
+    if(Number.isInteger(n)&&n>=1&&n<=9)peerRods.set(id,n);else peerRods.delete(id)
    },
-   town,surf,vaultStation,setRodLevel:n=>{rodTier=Math.max(1,Math.min(7,Math.trunc(Number(n))||1))},
+   town,surf,vaultStation,setRodLevel:n=>{rodTier=Math.max(1,Math.min(9,Math.trunc(Number(n))||1))},
    tour(host,close){
     if(dead||tour||room||surf.wet)return;
     const current=tour=tourPanel(host,close,()=>{tour=null});

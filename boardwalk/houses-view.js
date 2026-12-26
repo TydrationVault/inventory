@@ -2,8 +2,8 @@ import {playerAsset} from './player-asset.js?v=5e737daa';
 // Boardwalk 5.14 • Survey line z=-27.4. All house and shop geometry sits on
 // the land side of the boundary. Entrances and rental boards face the sea.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=14bd4bd3';
-import {dispose} from './person.js?v=14bd4bd3';
+import {batch,signInk} from './tackle.js?v=95408f1d';
+import {dispose} from './person.js?v=95408f1d';
 
 const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
       gold=0xf0b459,wood=0xb37a51,pine=0x865033,blue=0x347197;
@@ -47,7 +47,7 @@ function board(lot,tier,name,tint){
   g.fillStyle='#ffdf99';g.font='bold 35px Arial';g.fillText('T I E R   '+tier,w/2,53);
   for(const x of [114,539])g.fillRect(x,51,211,3);
   g.font='900 127px Arial';g.fillStyle='#fff7e4';
-  g.fillText(tier===1?'FREE HOME':'FOR RENT',w/2,156,752);
+  g.fillText(tier===1?'FREE HOME':'FOR SALE',w/2,156,752);
   g.font='bold 59px Georgia,serif';g.fillText(name,w/2,258,760);
  });
  plane(parent,mat,3.09,1.16,0,2.18,-.145);

@@ -15,24 +15,24 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  hint.style.cssText='position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px/15px Arial,sans-serif;letter-spacing:0;padding:4px 8px;border-radius:14px;box-shadow:0 2px 8px #08294438;background:#061e35e8;color:#ffe39b';
  dot.innerHTML='<svg aria-hidden="true" width="26" height="26" style="margin:8px;display:none" viewBox="0 0 24 24" fill="none" stroke="#083c49" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg>';
  hint.hidden=ring.hidden=true;stick.append(ring,dot,hint);root.append(stick);
- let running=false,forwardAt=null,progress=-1,lookTurn=0;
+ let running=false,forwardAt=null,progress=-1,pinch=null;
  function indicate(mode){
   if(mode===stick.dataset.bwStick)return;
   stick.dataset.bwStick=mode;
-  const auto=mode==='running';
+  const auto=mode==='running',ready=mode==='ready';
   hint.hidden=ring.hidden=mode==='idle';
-  hint.textContent=auto?'Auto-run · tap to stop':mode==='holding'?'Hold to auto-run':'';
-  hint.style.color=auto?'#93ffe6':'#ffe39b';
+  hint.textContent=auto?'Auto-run · tap to stop':ready?'Lift to auto-run':mode==='holding'?'Hold up for 2s':'';
+  hint.style.color=auto||ready?'#93ffe6':'#ffe39b';
   dot.firstChild.style.display=auto?'block':'none';
   dot.style.backgroundColor=auto?'#9bf8df':'#fffc';
-  if(auto)ring.style.background='#7aefda';
+  if(auto||ready)ring.style.background='#7aefda';
   progress=-1
  }
  function releaseStick(){
   thumb=null;dx=dy=0;dot.style.transform=''
  }
  function cancelRun(){
-  running=false;forwardAt=null;lookTurn=0;
+  running=false;forwardAt=null;
   releaseStick();indicate('idle')
  }
  // Use elapsed wall time, not accumulated frame deltas (which are capped by the world).
@@ -45,7 +45,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   forwardAt??=now;
   const elapsed=now-forwardAt;
   if(elapsed>=2000){
-   running=true;forwardAt=null;indicate('running');return
+   indicate('ready');return
   }
   indicate('holding');
   const tick=Math.floor(elapsed/40);
@@ -83,7 +83,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let pending=null;
  const locked=()=>document.pointerLockElement===canvas;
  function endLook(){
-  const d=drag;drag=null;
+  const d=drag;drag=pinch=null;
   if(!d?.looking)return;
   canvas.style.cursor=d.cursor;
   if(locked())document.exitPointerLock()
@@ -145,18 +145,38 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   }
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'){pressed.add(e.code);return}
   if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();endLook();onMenu();return}
-  if(!running&&['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
+  if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
   if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){pressed.add(e.code);e.preventDefault()}
  });
  on(window,'keyup',e=>pressed.delete(e.code));
+ // Only two fingers on the scenery can zoom. The stick and Jump are
+ // independent. On iOS, keep native page magnification off the game canvas.
+ for(const type of ['gesturestart','gesturechange']){
+  canvas.addEventListener(type,e=>{if(!paused&&e.cancelable)e.preventDefault()},{signal,passive:false})
+ }
+ const span=(a,b)=>Math.max(20,Math.hypot(b.x-a.x,b.y-a.y));
  function shift(e){
+  if(pinch&&(e.pointerId===drag.id||e.pointerId===pinch.id)){
+   const finger=e.pointerId===drag.id?drag:pinch;
+   finger.x=e.clientX;finger.y=e.clientY;
+   const next=span(drag,pinch);
+   if(Math.abs(pinch.length-next)>=1){
+    // The world's camera radius is multiplied by exp(amount).
+    onZoom(Math.log(pinch.length/next));pinch.length=next
+   }
+   return
+  }
   if(thumb?.id===e.pointerId){
    const x=e.clientX-thumb.x,y=e.clientY-thumb.y,n=Math.max(34,Math.hypot(x,y));dx=x/n;dy=y/n;
    dot.style.transform='translate('+dx*34+'px,'+dy*34+'px)';
-   // After latching, small drift and side motion are harmless. Pull back
-   // or return the thumb to the central dead zone to stop without tapping.
-   if(running&&(dy>.25||Math.hypot(x,y)<=14))cancelRun();else holdForward()
+   // A full ring arms auto-run. The thumb still has manual control until lift.
+   holdForward()
   }else if(drag?.id===e.pointerId){
+   // Staggered lifts at the end of a pinch must not turn the avatar.
+   if(drag.afterPinch){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<12)return;
+    drag.afterPinch=false;drag.x=e.clientX;drag.y=e.clientY;return
+   }
    const f=drag.touch?.005*amount(s.touch):.004*amount(s.mouse);
    if(!drag.touch){
     // Ignore the synthetic recenter events some browsers generate at lock.
@@ -174,30 +194,37 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  }
  on(canvas,'pointerdown',e=>{
   if(paused||e.button!==0)return;
-  const t=e.pointerType!=='mouse',r=canvas.getBoundingClientRect();
+  const t=e.pointerType!=='mouse';
   if(t){touch=true;show()}
   const m={id:e.pointerId,x:e.clientX,y:e.clientY,touch:t};
   const pos=t&&stick.getBoundingClientRect();
   const cx=t&&pos.left+pos.width/2,cy=t&&pos.top+pos.height/2;
   const radius=t&&Math.hypot(m.x-cx,m.y-cy);
-  // The floating movement zone is free for looking around after latch.
-  // Only a new touch on the actual stick (including its ring) stops it.
-  if(t&&(running?radius<=pos.width/2+3:!thumb&&m.x-r.left<r.width*.5)){
+  // Pick the role once, by the initial contact point. A view swipe
+  // through the stick (including its bounding-box corners) stays a swipe.
+  const stickHit=t&&pos.width>0&&radius<=Math.min(pos.width,pos.height)/2;
+  if(stickHit&&!thumb){
    if(running)cancelRun();
-   else if(radius<72){m.x=cx;m.y=cy}
+   else {m.x=cx;m.y=cy}
    thumb=m
-  }else if(!drag)drag=m;else return;
+  }else if(!drag)drag=m;
+  else if(e.pointerType==='touch'&&drag.touch&&!pinch){
+   pinch=m;pinch.length=span(drag,m)
+  }else return;
   canvas.setPointerCapture(e.pointerId);shift(e)
  });
  on(canvas,'pointermove',shift);
  for(const k of ['lostpointercapture','pointerup','pointercancel'])on(canvas,k,e=>{
   const left=e.pointerId===thumb?.id,right=e.pointerId===drag?.id;
-  // A released or interrupted finger stops owning the thumb, not the run.
-  // Blur, chat focus, gameplay pauses and teardown still clear everything.
   if(left){
-   if(k==='pointerup')holdForward();
-   if(running)releaseStick();
-   else cancelRun()
+   if(k==='pointerup')shift(e);
+   if(k==='pointerup'&&forwardAt!==null&&stick.dataset.bwStick==='ready'&&!paused&&!document.hidden){
+    releaseStick();running=true;forwardAt=null;indicate('running')
+   }else cancelRun()
+  }
+  if(pinch&&(right||e.pointerId===pinch.id)){
+   if(right)drag=pinch;
+   pinch=null;drag.afterPinch=true;return
   }
   // Acquiring pointer lock implicitly releases pointer capture.
   if(right&&!(k==='lostpointercapture'&&!drag.touch&&(pending===drag||locked())))endLook()
@@ -246,13 +273,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    mx+=j;my+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
   const look=clamp(rx,-1,1);
-  if((mx||my)&&forwardAt!==null){cancelRun();x=y=0}
-  if(running){
-   // world.js rotates movement by camera yaw *after* applying this frame's
-   // look step. Undo that exact change to keep the latched boardwalk heading.
-   lookTurn=(lookTurn+look)%(2*Math.PI);
-   x=-Math.sin(lookTurn)||0;y=-Math.cos(lookTurn)
-  }else{x+=mx;y+=my}
+  if((mx||my)&&(running||forwardAt!==null)){cancelRun();x=y=0}
+  // Movement is rotated by the new camera yaw in world.js, so a swipe
+  // changes both the view and the running direction in the same frame.
+  if(running){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||running)crouch=false;
   const jog=!crouch&&(running||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
