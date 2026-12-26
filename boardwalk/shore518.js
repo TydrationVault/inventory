@@ -1,7 +1,7 @@
 // Quiet, local scenery. Guests don't have accounts or compete for room slots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=f4b22521';
-import {surface} from './land.js?v=f4b22521';
+import {batch,signInk} from './tackle.js?v=18f5be870a';
+
 
 const tau=2*Math.PI;
 const people=[
@@ -122,48 +122,14 @@ function wayfinding(scene){
  }
  frame.box(0,6.14,2.77,2.17,1.20,.116,0x12334a);frame.mesh(scene);
  directory(scene,0,6.14,2.705,-1,'PIER & BEACH',[['Games & Vault',0],['Tiki Bar · Kai',-1],['Sand · Mack',1]]);
- directory(scene,0,6.14,2.835,1,'SHORE STREET',[['Beach House',0],['Cottage',-1],['Free Studio',1]]);
+ directory(scene,0,6.14,2.835,1,'SHORE STREET',[['Beach House',0],['Cottage',-1],['Arena · Studio',1]]);
  for(const x of [-22,7,24]){
-  directory(scene,x,2.58,-16.94,1,'SHORE STREET',[['Beach House',x>0?-1:1],['Cottage',-1],['Free Studio',1]]);
+  directory(scene,x,2.58,-16.94,1,'SHORE STREET',[['Beach House',x>0?-1:1],['Cottage',-1],['Arena · Studio',1]]);
   directory(scene,x,2.58,-17.46,-1,'BOARDWALK',[['Pier & Games',x>0?1:-1],['Tiki Bar · Kai',-1],['Sand · Mack',1]])
- }
- const trail=[];
- for(let i=0;i<3;i++){
-  const b=batch();
-  for(const [size,y,col] of [[1,0,0x104154],[.81,.009,0xffdb79]]){
-   for(const s of [-1,1]){
-    const P=(x,z)=>[s*x*size,y,z*size];
-    b.panel(P(0,.24),P(.34,-.05),P(.34,-.23),P(0,.033),col)
-   }
-  }
-  const m=b.mesh(scene,true),pair=new T.Mesh(m.geometry,m.material);scene.add(pair);
-  m.name=pair.name='Guide • next turn';pair.visible=m.visible=false;trail.push([m,pair])
- }
- return (t,me,aim,cam)=>{
-  const dx=aim?.x-me.x,dz=aim?.z-me.z,d=Math.hypot(dx,dz);
-  for(let i=0;i<trail.length;i++){
-   const [o,pair]=trail[i];o.visible=pair.visible=false;
-   const travel=1.27+.96*i;
-   if(!Number.isFinite(d)||d<travel+.14)continue;
-   const right=cam.matrixWorld.elements;
-   const straight=Math.abs((dx*right[0]+dz*right[2])/d)<.22;
-   const offset=straight?.54:0;
-   for(const side of (straight?[1,-1]:[1])){
-    const mesh=side>0?o:pair;
-    const x=me.x+(dx*travel+side*dz*offset)/d,z=me.z+(dz*travel-side*dx*offset)/d;
-    const deck=surface(x,z);
-    if(!deck||Math.abs(me.y-deck[0])>2.25)continue;
-    const h=deck[0],steps=h>0&&h<2&&z<3.4;
-    const rise=(surface(x,z+.22)?.[0]??h)-(surface(x,z-.22)?.[0]??h);
-    mesh.visible=true;mesh.position.set(x,h+(steps?.16:.062)+.014*Math.sin(t*4-1.4*i),z);
-    mesh.rotation.set(-Math.atan2(rise,.44),Math.atan2(dx,dz),0,'XYZ');
-    mesh.scale.setScalar((straight?.82:1)*(1+.085*Math.cos(t*4-1.4*i))*(1-.095*i))
-   }
-  }
  }
 }
 
 export function seaside(scene,signal,person,dispose,contact){
- const guests=beachGuests(scene,signal,person,dispose,contact),birds=flock(scene),trail=wayfinding(scene);
- return (t,dt,cam,me,aim)=>{guests(t,dt,cam);birds(t,cam);trail(t,me,aim,cam)}
+ const guests=beachGuests(scene,signal,person,dispose,contact),birds=flock(scene);wayfinding(scene);
+ return (t,dt,cam,me,aim)=>{guests(t,dt,cam);birds(t,cam)}
 }

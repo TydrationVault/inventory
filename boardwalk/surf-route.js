@@ -1,11 +1,11 @@
-import {patrol515} from './patrol515.js?v=f4b22521';
-import {freeSea,onSea} from './seas.js?v=ef6b99b9';
+import {patrol515} from './patrol515.js?v=18f5be870a';
+import {freeSea,onSea} from './seas.js?v=18f5be870a';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
-import {directions,bearing148} from './directions.js?v=e83d9f95';
-import * as street from './land.js?v=f4b22521';
-import {surfer} from './surfer.js?v=f4b22521';
+import {directions,bearing148} from './directions.js?v=18f5be870a';
+import * as street from './land.js?v=18f5be870a';
+import {surfer} from './surfer.js?v=18f5be870a';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
 const launchZ=33.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -24,7 +24,7 @@ export function surfRoute(env){
  const direct=directions(street);
  const patrol=patrol515(env);
  let stage='idle',afloat=false,welcomed=false,lastHello=-100,landed=false,ashore=false;
- const mast={x:42.1,z:29.9},mack={x:-30,z:16.3};
+ const mast={x:42.1,z:29.9},mack={x:-35,z:16.3};
  let hailed=false,lastHail=-120;
  const beacon=()=>['lamp1','lamp2','lamp3'].indexOf(stage);
  const riding=()=>stage==='paddle'||beacon()>=0;
@@ -138,7 +138,7 @@ export function surfRoute(env){
    ['rescue','rescue_carry'].includes(stage)?0:['sail_home','report','rescued'].includes(stage)?3:-1;
   art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet&&!sea.wading&&sea.depth<.45,api.sailFixed515?'sailed':stage,here?api.lit516||0:0)
  }
- const api={set,near,goal,tick,advance,sea,patrol,relaunch:pushOff,resume:pushOff,
+ const api={set,near,goal,tick,set navigation(v){env.navigation=!!v;art.navigation=!!v},advance,sea,patrol,relaunch:pushOff,resume:pushOff,
   get rejoin(){return riding()&&!afloat},get stage(){return stage},
   get wet(){return patrol.riding||afloat||sea.wet},get pose(){return inside()?'idle':patrol.pose|| (sea.wet?sea.wading?'wade':'swim':afloat?riding()||stage==='sail_home'?'paddle':'swim':carrying()||this.rejoin?'carry':'idle')},
   peer(a,s,t){art.peer?.(a,s,t);patrol.peer(a,s,t)},remove(a){art.remove?.(a);patrol.remove(a)},dispose(){patrol.dispose();art.dispose()}

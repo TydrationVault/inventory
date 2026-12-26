@@ -1,7 +1,7 @@
 // This is a renderer only. The server decides whose opening is public and
 // which item was won. There is no award or wallet operation in this module.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=f4b22521';
+import {batch,signInk} from './tackle.js?v=18f5be870a';
 
 const coords=Object.freeze({x:0,z:70.45});
 const tau=Math.PI*2,baseY=2,navy=0x10254a,blue=0x164a79,deep=0x071d3b,
@@ -44,7 +44,7 @@ function marquee(layer,who,own){
  text(g,own?'Your vault':who||'Open or watch',512,146,92,782,'#fff6df');
  layer.commit()
 }
-function paintPrize(card,item,tier,art,premium=false){
+function paintPrize(card,item,tier,art,premium=false,wardrobe=false){
  const {g}=card,rim=colors[tier];
  g.clearRect(0,0,768,768);
  const glow=g.createRadialGradient(384,305,15,384,305,343);
@@ -63,9 +63,11 @@ function paintPrize(card,item,tier,art,premium=false){
   g.drawImage(art,384-w/2,276-h/2,w,h)
  }else text(g,'✦',384,302,283,402,rim);
  g.restore();
- if(premium){
-  badge(g,245,40,278,66,32,'#341957','#ffda84',5);
-  text(g,'PREMIUM',384,74,38,236,'#ffecab')
+ if(premium||wardrobe){
+  const label=wardrobe?(premium?'PREMIUM · WARDROBE':'WARDROBE'):'PREMIUM';
+  const w=premium&&wardrobe?405:284;
+  badge(g,384-w/2,40,w,66,32,premium?'#341957':'#0a344d',premium?'#ffda84':'#8feadd',5);
+  text(g,label,384,74,36,w-32,premium?'#ffecab':'#9dffec')
  }
  badge(g,190,499,388,93,39,'#0b1933',rim,7);
  text(g,tier.toUpperCase(),384,550,47,352,rim);
@@ -285,19 +287,19 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   let tier=String(e.tier||'').trim().toLowerCase();
   if(tier==='gold')tier='legendary';
   if(!Object.hasOwn(colors,tier))tier='common';
-  const event=row.event={id:String(e.id),tier,item:String(e.item||'Vault prize').slice(0,110),
+  const event=row.event={id:String(e.id),tier,wardrobe:!!e.wardrobe,item:String(e.item||'Vault prize').slice(0,110),
    start:performance.now()/1000-(Number.isFinite(e.age)?e.age:0),
    rare:tier==='legendary'||tier==='mythic',look:e.premium?'premium':'normal',last:-Infinity};
   row.anchor.visible=true;if(row===main)standby.last=-Infinity;
   if(!e.private&&e.name)setHost(e.name);
   prepare(row,event);
-  paintPrize(row.card,event.item,tier,null,event.look==='premium');
+  paintPrize(row.card,event.item,tier,null,event.look==='premium',event.wardrobe);
   Promise.resolve(e.art).then(src=>{
    if(over||row.event!==event||!src)return;
    const url=new URL(src,document.baseURI);
    if(url.origin!==location.origin&&!['blob:','data:'].includes(url.protocol))return;
    const art=new Image();art.decoding='async';
-   art.onload=()=>{if(!over&&row.event===event&&art.naturalWidth&&art.naturalHeight)paintPrize(row.card,event.item,tier,art,event.look==='premium')};
+   art.onload=()=>{if(!over&&row.event===event&&art.naturalWidth&&art.naturalHeight)paintPrize(row.card,event.item,tier,art,event.look==='premium',event.wardrobe)};
    art.src=url.href
   }).catch(()=>{})
  }

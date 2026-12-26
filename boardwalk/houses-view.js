@@ -2,8 +2,8 @@ import {playerAsset} from './player-asset.js?v=5e737daa';
 // Boardwalk 5.14 • Survey line z=-27.4. All house and shop geometry sits on
 // the land side of the boundary. Entrances and rental boards face the sea.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=f4b22521';
-import {dispose} from './person.js?v=f4b22521';
+import {batch,signInk} from './tackle.js?v=18f5be870a';
+import {dispose} from './person.js?v=18f5be870a';
 
 const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
       gold=0xf0b459,wood=0xb37a51,pine=0x865033,blue=0x347197;
@@ -285,7 +285,7 @@ function boulevard(parent){
    box(x,1.34,-5.85,3.32,2.68+Math.sin(i)*.24,3.33,i%2?0x528060:0x497c57);
    palm(b,x,-6.72+i*.29,4.8+2*Math.sin(i*2))
   }
-  for(const [x,z,h] of [[11.5,-3.21,7.6],[33.82,-3.11,6.29],[52.4,-3.28,7.18],[15.88,-14,10.4],[48,-15.1,11.35]])palm(b,x*side,z,h);
+  for(const [x,z,h] of [[11.5,-3.21,7.6],[33.82,-3.11,6.29],[52.4,-3.28,7.18],[15.88,-14,10.4],[48,-15.1,11.35]])if(side<0||x!==15.88)palm(b,x*side,z,h);
   for(const [x,w] of [[7.3,6.33],[12.03,1.74],[33.02,2.61],[38.35,4.5],[48.12,3.58],[51.24,1.79],[60.35,10.88]])planter(b,x*side,-.63,w)
  }
  finish(b,parent);
@@ -293,7 +293,7 @@ function boulevard(parent){
   g.fillStyle='#fcedcb';g.fillRect(0,0,w,h);
   g.fillStyle='#293f54';g.font='bold 78px Georgia,serif';g.fillText('Opening soon',w*.5,h*.48,w*.93)
  });
- for(const s of [-1,1])shopRow(parent,s,shopInk)
+ shopRow(parent,-1,shopInk)
 }
 
 // Baked streetscape replaces the fallback without changing door anchors,

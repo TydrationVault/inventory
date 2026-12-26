@@ -1,5 +1,5 @@
-import {centerZ,radius,walkRadius} from './dock.js?v=e83d9f95';
-import boxes,{roofs} from './solids.js?v=e83d9f95';
+import {centerZ,radius,walkRadius} from './dock.js?v=18f5be870a';
+import boxes,{roofs} from './solids.js?v=18f5be870a';
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
@@ -7,14 +7,18 @@ export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const risers=12;
 export const flights=[
  [-66,66,-6,-9.4],
- [-53.7,-42.3,-1,2.4],[-10.9,-5.5,-1,2.4],
- [5.5,10.9,-1,2.4],[30.3,41.7,-1,3.3]
+ [-53.7,-42.3,-1,2.4],[-10.9,-5.02,-1,2.4],
+ [5.02,10.9,-1,2.4],[30.3,41.7,-1,3.3]
 ];
 export const lift517=z=>1.15*Math.max(0,Math.min(1,(z-1)/7,(39-z)/7));
+// The entrance fans gently into the promenade. Keep this profile shared
+// by the deck mesh, the unrailed walking edge and the sand passage.
+export const entranceWidth=z=>5-clamp((z-1)/6,0,1);
+export const walkEdge=z=>z>1.6&&z<6.7?entranceWidth(z)-.2:3.24;
 export function surface(x,z){
  if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>centerZ+walkRadius)return null;
  if(z< -27.33)return null;
- if(Math.abs(x+30)<.482&&z>=17.59&&z<=21.21)return [2*(z-17.59)/4.5,'wood'];
+ if(Math.abs(x+35)<.482&&z>=17.59&&z<=21.21)return [2*(z-17.59)/4.5,'wood'];
  if(z<=-9.4)return [0,'street'];
  if(z>=-6&&z<=-1.4)return [2,'wood'];
  for(const [l,r,a,b] of flights){
@@ -25,8 +29,8 @@ export function surface(x,z){
   // Keep the camera on a continuous ramp rather than snapping at every riser.
   return [2*clamp(1-t,0,1),'wood']
  }
- if(z>=-1.4&&((Math.abs(x)<=(z>1.6&&z<6.7?4.8:3.24)&&z<=centerZ)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2+lift517(z),'wood'];
- if(z>-.63&&z<33.15&&Math.abs(x)>(z<7.4?5.38:4.38)){
+ if(z>=-1.4&&((Math.abs(x)<=walkEdge(z)&&z<=centerZ)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2+lift517(z),'wood'];
+ if(z>-.63&&z<33.15&&Math.abs(x)>entranceWidth(z)+.38){
   if(x>15.45&&x<23.55&&z>.46&&z<6.54)return [.45,'wood'];
   if(x>18.70&&x<20.30&&z>=6.54&&z<8.90)return [.45*(8.9-z)/2.36,'wood'];
   return [0,'sand']
@@ -86,7 +90,7 @@ export function support(x,z){
  // Preserve the former position and heading whenever the spot is still open.
 export function recoverShore150(p){
 
- if(!p||!Number.isFinite(p.x+p.z)||Math.abs(Math.abs(p.x)-19.5)>5||p.z<-.63||p.z>16.4||support(p.x,p.z))return p;
+ if(!p||!Number.isFinite(p.x+p.z)||p.x< -47||p.x>25||p.z<-.63||p.z>28||support(p.x,p.z))return p;
  for(let n=1;n<=28;n++)for(let j=0;j<24;j++){
   const a=j*Math.PI/12,x=p.x+.17*n*Math.sin(a),z=p.z+.17*n*Math.cos(a);
   if(valid(x,z)&&surface(x,z)?.[0]<1)return {...p,x,z}

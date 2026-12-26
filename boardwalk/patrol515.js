@@ -1,11 +1,11 @@
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=f4b22521';
-import {person,dispose} from './person.js?v=f4b22521';
-import * as street from './land.js?v=f4b22521';
-import {directions,bearing148} from './directions.js?v=e83d9f95';
-const mack={x:-30,z:16.3},atv={x:-25.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
+import {batch,sign} from './tackle.js?v=18f5be870a';
+import {person,dispose} from './person.js?v=18f5be870a';
+import * as street from './land.js?v=18f5be870a';
+import {directions,bearing148} from './directions.js?v=18f5be870a';
+const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
  teal=0x097b8b,aqua=0x57e5ea,gold=0xffc335,brass=0xf59223,steel=0x849ca6;
@@ -26,19 +26,19 @@ function buoy(b,x,y,z,r,flat=false){
 // The new sand route is separate from the deck above it. Only an ATV
 // uses this layer, so a rider and a pedestrian can cross at the same X/Z.
 const atvPath=[
- [-30,16.3],[-25.8,15.7],[-25.4,17.38],[-18.66,17.57],[-6.8,23],[-5.2,23],[5.2,23],[6.8,23],[18,21.7],[25.5,20.8],[35,12]
+ [-35,16.3],[-30.8,15.7],[-25.4,17.38],[-18.66,17.57],[-6.8,23],[-5.2,23],[5.2,23],[6.8,23],[18,21.7],[25.5,20.8],[35,12]
 ],seaPath=[[-31,33.54],[-24,55],[-20,68],[-13.5,75.4],[-6.5,79.3],[4,80.1],[18,81]];
 const routePoints=path=>path.map(([x,z])=>({x,z})),road=routePoints(atvPath),channel=routePoints(seaPath);
 const obstacle516=[
  // Original tower, chairs, shade poles, dinghy, sculpture at the water,
  // surf rack, Kai. Include tire clearance and the rear equipment box.
- [-24.19,-14.81,10.27,15.94],[-32.19,-27.8,17.55,27.44],[-22.26,-19.52,20.66,23.04],
- [-10.58,-9.42,26.42,27.58],[20.84,23.16,16.5,18.95],
+ [-28,-24,11.65,13.41],[-37.19,-32.8,17.55,27.44],[10.45,12.18,20.35,21.01],[-22.26,-19.52,20.66,23.04],
+ [-10.58,-9.42,25.61,27.58],[20.84,23.16,16.5,18.95],
  [12.84,15.16,28.47,30.95],[32.96,33.38,26.54,26.66],
  [36.8,37.2,12.05,12.45],[38.28,40.99,12.05,12.95]
 ];
 function bikeLane(x,z){
- if(x< -36||x>36||z<10.7||z>31.89)return false;
+ if(x< -38||x>36||z<10.7||z>31.89)return false;
  if(Math.abs(x)<5.15)return z>22.16&&z<23.86;
  for(const [a,b,c,d] of obstacle516)if(x>a-.94&&x<b+.94&&z>c-.94&&z<d+.94)return false;
  return true
@@ -63,7 +63,7 @@ function travel516(p,dx,dz,water){
 // Navigation recomputes on deviation so missing a gate doesn't cost a restart.
 function pilot516(){
  let last;
- const detours=routePoints([[-34,15.2],[-34,29.7],[-25,29.7],[-19,29.7],[-12,24.5],[-13.8,30],[-7.6,29.9],
+ const detours=routePoints([[-37,15.2],[-32,29.7],[-25,29.7],[-19,29.7],[-12,24.5],[-13.8,30],[-7.6,29.9],
   [9,30],[9,25],[18,30],[17,14],[27,14],[28,25],[30,30],[35,30],
   [-25.2,42],[25,42],[26,66],[-28,69],[17,40],[-17,40]]);
  return (m,stage)=>{
@@ -145,6 +145,42 @@ function markers516(parent){
 
 
 
+
+function rentalStand(parent){
+ // Canopy, cedar counter, painted fins, spare helmets and two life rings.
+ const kiosk=node(parent,'Beach Rentals',-26,0,12.55),b=batch();
+ const pine=0xaa6744,wood=0xdb9860;
+ b.box(0,.11,0,3.96,.22,1.57,pine);
+ for(let i=0;i<24;i++)b.box((i-11.5)*.161,.52,0,.154,.88,1.38,i%2?teal:0x188d93);
+ b.box(0,.97,0,4,.114,1.58,wood);
+ b.box(0,2.89,0,4.07,.68,.135,ink);
+ const back=node(kiosk,'Waterfront');
+ back.rotation.y=PI;
+ for(const face of [kiosk,back]){
+  sign(face,4.02,.624,0,2.89,-.07,'BEACH RENTALS');
+  sign(face,2.36,.38,0,.557,-.71,'ATVs    •    JET SKIS');
+  const ring=batch();buoy(ring,-1.56,.55,-.713,.263);ring.mesh(face)
+ }
+ for(const g of [-1,1]){
+  for(const x of [-1.85,1.85]){
+   b.tube(x,.96,.62*g,x,2.58,.62*g,.073,.063,pine);
+   for(let j=0;j<3;j++)b.tube(x,1.97+j*.068,.62*g,x,2.03+j*.068,.62*g,.074,.074,white)
+  }
+  for(let i=0;i<14;i++){
+   const x=(i-7)*.317,X=x+.318,c=i%2?0xf07446:white;
+   b.panel([x,2.534,0],[X,2.534,0],[X,2.373,g*1.135],[x,2.373,g*1.135],c);
+   b.panel([x,2.38,g*1.135],[X,2.38,g*1.135],[X,2.246,g*1.135],[x,2.246,g*1.135],c)
+  }
+  const x=g*1.25;
+  oval(b,x,1.257,.07,.24,.27,.241,g>0?gold:red);
+  oval(b,x,1.241,.212,.221,.12,.16,ink);
+  b.tube(x-.176,1.28,.309,x+.063,1.28,.373,.013,.008,aqua)
+ }
+ b.box(0,1.07,0,.69,.13,.51,ink);
+ b.box(0,1.32,.03,.54,.378,.063,teal);
+ for(const g of [-1,1])b.box(0,1.32,g*.035+.03,.47,.31,.015,0x68d5cc);
+ b.mesh(kiosk).castShadow=true
+}
 
 function guard(parent,signal){
  const figure=node(parent,'Mack · Lifeguard',mack.x,1.804,21.47);
@@ -247,12 +283,43 @@ function vehicle(parent,boat){
  b.box(0,y-.032,boat?-.438:-.036,.363,.114,boat?1.378:.63,ink);
  oval(b,0,y+.016,0,.178,.066,.33,rubber,12);
  if(boat){
+  // Flared chines taper from the broad rear swim platform to the bow.
+  // Rounded bump strip wraps around the bow above a deep V-shaped hull.
+  const chines=[[-1.49,.407,.185],[-1.38,.493,.204],[-1,.536,.21],[-.44,.545,.219],[.18,.55,.26],[.67,.528,.333],[.9,.468,.39],[1.12,.354,.446],[1.34,.175,.463],[1.41,0,.47]];
+  for(const g of [-1,1]){
+   const section=([z,w,h])=>[[0,-.216+Math.max(0,z-.75)*.66,z],[w*g*.91,h-.131,z],[w*g,h-.048,z],[w*g,h,z],[w*g*.79,h+.056,z]];
+   for(let i=1;i<chines.length;i++){
+    const a=section(chines[i-1]),c=section(chines[i]);
+    for(let k=0;k<4;k++)b.panel(a[k],a[k+1],c[k+1],c[k],[ink,white,ink,red][k]);
+    b.tube(...a[3],...c[3],.017,.017,rubber,7);
+    if(i===1)b.panel(a[0],a[3],[0,a[3][1],a[3][2]],[0,.04,a[3][2]],ink)
+   }
+   b.panel([0,.779,.921],[g*.258,.743,.922],[g*.185,.937,.741],[0,.996,.694],0x1d4d61);
+   b.tube(g*.185,.937,.741,0,.996,.694,.014,.014,steel);
+   b.tube(g*.176,.809,.873,g*.331,.815,.75,.02,.031,ink);
+   oval(b,g*.327,.827,.75,.092,.047,.054,red);
+   oval(b,g*.327,.827,.729,.076,.038,.043,0x75abbd);
+   b.panel([g*.432,.385,.51],[g*.426,.366,.603],[g*.339,.485,1.127],[g*.377,.487,.882],gold);
+   b.tube(g*.386,.258,-.811,g*.416,.305,-.379,.028,.028,rubber);
+   b.tube(g*.348,.373,-1.23,g*.24,.567,-.994,.024,.024,ink)
+  }
+  b.tube(0,.167,-1.381,0,.16,-1.53,.112,.101,rubber,14);
+  b.tube(0,.167,-1.528,0,.167,-1.539,.079,.079,steel,14);
+  oval(b,0,.654,-.752,.202,.087,.391,ink,18);
   b.tube(0,.233,.806,0,.755,.784,.344,.224,red);
   b.tube(0,.724,.774,0,.906,.661,.214,.162,ink);
   b.tube(0,.875,.672,0,.921,.655,.15,.131,aqua);
   b.box(0,.379,-1.293,.55,.07,.12,steel);
   b.box(0,.138,-1.387,.203,.101,.045,red)
  }else{
+  for(const g of [-1,1]){
+   b.tube(.323*g,.687,.621,.38*g,.51,.994,.041,.041,ink);
+   b.tube(.32*g,.686,.76,.32*g,.686,.982,.09,.085,rubber,12);
+   b.tube(.32*g,.686,.98,.32*g,.686,.997,.075,.074,white,12);
+   b.tube(g*.376,.767,-.968,g*.376,.82,-.51,.021,.021,steel);
+   b.tube(g*.395,.368,-.238,g*.402,.367,.378,.037,.037,steel)
+  }
+  b.tube(-.376,.767,-.968,.376,.767,-.968,.021,.021,steel);
   b.box(0,.765,-.733,.706,.17,.45,ink);
   b.tube(-.41,.42,.988,.41,.42,.988,.055,.055,steel);
   b.box(0,.566,1.005,.355,.181,.022,red);cross(b,0,.567,1.025,.092,white);
@@ -264,7 +331,7 @@ function vehicle(parent,boat){
  caseB.box(0,.166,0,.576,.028,.37,white);
  cross(caseB,0,.054,-.181,.106,white);
  caseB.box(0,.292,0,.204,.055,.056,ink);caseB.mesh(cargo);cargo.visible=false;
- let rear,wake;
+ let rear,wake,spray;
  if(boat){
   rear=survivor(base,true);rear.position.set(0,.907,-.664);rear.visible=false;
   wake=node(base,'Foam');const foam=batch();
@@ -272,13 +339,31 @@ function vehicle(parent,boat){
    const x=g*(.432+.031*i+.056*sin(i*4.1)),z=.372-i*.18,h=.032+.09*Math.max(0,.6-i*.029);
    foam.tri([x-.055,h,z],[x+.057,h,z+.14],[x+g*.055,h+.035,z-.17],i%2?0xbaeeff:0xffffff)
   }
-  foam.mesh(wake,true);wake.visible=false
+  foam.mesh(wake,true);wake.visible=false;
+  // One dynamic spray buffer for the whole wake, with ballistic droplet arcs.
+  const pts=new T.BufferGeometry();
+  pts.setAttribute('position',new T.BufferAttribute(new Float32Array(64*3*3),3));
+  spray=new T.Mesh(pts,new T.MeshBasicMaterial({side:T.DoubleSide,color:0xe6ffff,transparent:true,opacity:.74,depthWrite:false}));
+  spray.frustumCulled=false;wake.add(spray)
  }
  return {base,boat,animate(t,speed,passenger){
   for(const w of wheels)w.rotation.x=base.userData.roll||0;
   if(boat){
-   base.position.y=.027*sin(t*3.75);base.rotation.z=.025*cos(t*1.75);base.rotation.x=-.044*Math.min(speed/7,1);
+   const f=Math.min(1,speed/4.9);
+   base.position.y=.027*sin(t*3.75)+f*(.042+.023*sin(t*6.6));
+   base.rotation.z=.025*cos(t*1.75)+f*(base.userData.bank||0);
+   base.rotation.x=-.061*f;
    wake.visible=speed>.6;wake.position.z=.1*sin(t*19);
+   if(wake.visible){
+    wake.scale.set(.8+f*.4,.88+f*.21,.75+.52*f);
+    const pts=spray.geometry.attributes.position;
+    for(let i=0;i<pts.count/3;i++){
+     const a=(t*(1.07+f)+i*.317)%1;
+     const x=(i%2?1:-1)*(.44+(.63+.14*cos(i*7))*a),y=.12+f*(.91+.38*sin(i*7))*a*(1-a)*2.4,z=a*(-1.46-.6*f)-.215-.64*sin(i*3.47);
+     const r=.012+.026*(1-a);pts.setXYZ(i*3,x-r,y,z-r);pts.setXYZ(i*3+1,x+r,y,z+r);pts.setXYZ(i*3+2,x,y+r*2,z)
+    }
+    pts.needsUpdate=true
+   }
    rear.visible=passenger
   }else cargo.visible=passenger
  }}
@@ -295,6 +380,7 @@ function tracker(parent){
 
 export function patrol515(env){
  const {scene,player,m,inside,face,cam,changed,audio}=env,root=node(scene,'Beach patrol');
+ rentalStand(root);
  const guide=pilot516(),float=markers516(root);
  let velocity=0,previousX=m.x,previousZ=m.z;
  const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,false);
@@ -311,13 +397,38 @@ export function patrol515(env){
  }
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski by the water'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
- let stage='idle',mount=null;
- const atMack=(r=2.57)=>distance(m,mack)<r||(Math.abs(m.x+30)<.49&&m.z>=17.59&&m.z<21.21);
+ let stage='idle',mount=null,rental=null;
+ // The existing mission vehicle remains free. Bookings never advance its stage.
+ function pickup(kind){
+  return !inside()&&!mount&&!player.air?.flying&&(kind==='ski'?distance(m,ski)<2.18&&m.z>30.94:kind==='atv'&&distance(m,atv)<2.38)
+ }
+ function board(kind,remaining,finish){
+  if(!(remaining>0&&remaining<=300000)||!pickup(kind)||rejoin())return false;
+  rental={finish,end:performance.now()+remaining,clock:Date.now()+remaining};
+  mount=kind;
+  const start=mount==='ski'?dock:atv;
+  previousX=m.x=start.x;previousZ=m.z=start.z;m.y=0;
+  steerTo(mount==='ski'?channel[1]:road[2]);
+  audio.cue?.('land');if(mount==='ski')audio.splash?.();
+  changed();return true
+ }
+ function timeLeft(){
+  return rental?Math.max(0,Math.min(rental.end-performance.now(),rental.clock-Date.now())):0
+ }
+ function dismount(expired=false){
+  if(!rental)return;
+  const {finish}=rental,water=mount==='ski';
+  mount=null;rental=null;velocity=0;
+  finish(water,expired);changed()
+ }
+
+ const atMack=(r=2.57)=>distance(m,mack)<r||(Math.abs(m.x+35)<.49&&m.z>=17.59&&m.z<21.21);
  const bike=()=>stage==='kit'||stage==='drive',jet=()=>stage==='swimmer'||stage==='dock';
  const rejoin=()=>!mount&&(bike()||jet());
  const target=()=>rejoin()?(bike()?atv:ski):stageTarget[stage]||mack;
  function near(){
   if(inside())return null;
+  if(rental)return null;
   const action=(id,label)=>({id,name:label,label,surf:true});
   if(mount==='atv'){
    if(stage==='kit'&&distance(m,{x:37,z:12.25})<3.38)return action('surfer','Pick up kit');
@@ -362,6 +473,10 @@ export function patrol515(env){
  }
  function set(next){
   if(next===stage)return;
+  if(rental){
+   if(['idle','done','sailed','hero','lights','rescued','patrol'].includes(next)){stage=next;return}
+   dismount()
+  }
   const previous=stage;stage=next;
   if(mount==='atv'&&!bike()||mount==='ski'&&!jet()){
    if(mount==='ski'){m.x=ski.x;m.z=ski.z;m.y=0;steerTo(mack)}
@@ -386,10 +501,15 @@ export function patrol515(env){
   if(riders.has(a)&&riders.get(a).boat!==boat)remove(a);
   if(!riders.has(a))riders.set(a,vehicle(a.pivot,boat));
   const ride=riders.get(a),speed=a.speed||0,base=ride.base;
+  const heading=a.pivot.rotation.y,turn=heading-(base.userData.prevYaw??heading);
+  base.userData.prevYaw=heading;
+  const bank=Math.max(-.22,Math.min(.22,Math.atan2(sin(turn),cos(turn))*.092/Math.max(.005,dt)));
+  base.userData.bank=(base.userData.bank||0)*.76+.24*bank;
   base.userData.roll=((base.userData.roll||0)+speed*Math.min(dt,.08)/.313)%tau;
   ride.animate(t,speed,s==='rescue'||(a===player?stage==='drive':!!a.medic515));
  }
  function tick(t,dt){
+  if(rental&&timeLeft()<=0)dismount(true);
   root.visible=!inside();float(t,bike()||stage==='atv');
   velocity=mount&&dt>0?Math.min(api.speed,Math.hypot(m.x-previousX,m.z-previousZ)/dt):0;
   previousX=m.x;previousZ=m.z;
@@ -404,7 +524,7 @@ export function patrol515(env){
    lost.userData.wave.rotation.z=.48*sin(6*t)
   }
   peer(player,api.pose,t,dt);
-  mark.visible=!!stageTarget[stage]&&stage!=='hero'&&!env.touring?.();
+  mark.visible=!rental&&env.navigation!==false&&!!stageTarget[stage]&&stage!=='hero'&&!env.touring?.();
   if(mark.visible){
    const point=target(),q=mount&&distance(m,point)>6?guide(m,stage):point===ski?dock:point;
    mark.position.set(q.x,(q===mack?5.16+.99*Math.min(2.3,.083*Math.max(0,distance(m,q)-5)):q===kai?3.22+.99*Math.min(1.9,.066*Math.max(0,distance(m,q)-5)):q===swimmer?1.47:1.78)+.12*sin(4*t),q===mack?21.3:q.z);
@@ -412,10 +532,10 @@ export function patrol515(env){
    mark.scale.setScalar(Math.min(2.5,1+.028*distance(m,q)))
   }
  }
- const api={near,goal,set,tick,resume,peer,remove,advance,atMack,
+ const api={near,goal,set,tick,pickup,board,dismount,timeLeft,get rented(){return !!rental},resume,peer,remove,advance,atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
   get vehicle(){return mount},get velocity(){return velocity},
-  get speed(){return mount==='atv'?3.54:3.89},
+  get speed(){return rental?(mount==='atv'?5.27:6.65):mount==='atv'?3.54:3.89},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
   dispose(){for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);dispose(root)}
  };

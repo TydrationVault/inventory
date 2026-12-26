@@ -1,4 +1,4 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=e83d9f95';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=18f5be870a';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
 // Shore wash builds from the sand to the outer rail. Small additional lift
 // at the three booths. No discontinuity at the old z=34 cut-off.
@@ -74,6 +74,7 @@ export function soundscape(signal,settings,ctx,places=null){
   for(const p of spots)add('tackle-shop',p.x,p.z,1.53,2.30);
   // Beach sound fades in from the edge of Coco's stools. Keep the
   // approach to the stairs and the other counters on their own tracks.
+  add('../arena/tide-rush',22,-26,2.1,6.8);
   add('tiki-reggae',19.5,6.3,4.3,8.1);
   add('pet-lesson',...petArc.at(0,1.22),1.92,2.84);
   for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*.90,k.z+k.c*.90,1.67,2.61)
@@ -130,7 +131,7 @@ export function soundscape(signal,settings,ctx,places=null){
    loops.set(key,{src,bus,target:0,until:t+4});src.start()
   }
   for(const [id,l] of loops){
-   const target=id===key?volume*(key==='tiki-reggae'?.84:1):0;
+   const target=id===key?volume*(key==='tiki-reggae'?.84:key==='../arena/tide-rush'?.4:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
@@ -205,6 +206,15 @@ export function soundscape(signal,settings,ctx,places=null){
    src.start()
   }
   const speed=Math.max(0,Math.min(1,v||0)),jet=kind==='ski',t=ac.currentTime;
+  // A quiet bow wash builds into faster, shorter bursts at planing speed.
+  if(jet&&clips.surf&&speed>.11&&t>=(motor.foamAt||0)){
+   play('surf',feet,1.5+Math.random()*8,.92-speed*.33,.038,.37,1.15+.58*speed,.28+.58*speed);
+   if(t>=(motor.waveAt||0)){
+    play('surf',feet,1+Math.random()*5,2.1,.31,.81,.83+.08*speed,.19+.25*speed);
+    motor.waveAt=t+1.59
+   }
+   motor.foamAt=t+.67-.37*speed
+  }
   motor.src.playbackRate.setTargetAtTime((jet?.72:.82)+speed*(jet?.48:.59),t,.105);
   motor.g.gain.setTargetAtTime((jet?.165:.215)+speed*(jet?.19:.26),t,.085)
  }

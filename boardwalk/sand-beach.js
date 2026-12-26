@@ -1,7 +1,7 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign,signInk} from './tackle.js?v=f4b22521';
-import {podiums} from './beach.js?v=e83d9f95';
-import {sandExample,sculpture} from './sand-model.js?v=18a1fb25';
+import {batch,sign,signInk} from './tackle.js?v=18f5be870a';
+import {podiums} from './beach.js?v=18f5be870a';
+import {sandExample,sculpture} from './sand-model.js?v=18f5be870a';
 
 const gold=0xffb846, dark=0x133b50, cyan=0x25878b, cream=0xffe4a0, wood=0xa35a37;
 export function sandBeach(scene){
@@ -15,7 +15,7 @@ export function sandBeach(scene){
  }
  props.box(0,1.5,0,1.74,.63,.09,dark);
  sign(welcome,1.76,.62,0,1.5,-.05,'Welcome Center');
- sign(welcome,1.48,.30,0,.95,-.05,'Boardwalk tour');
+ sign(welcome,1.48,.30,0,.95,-.05,'Map · Tour');
  props.mesh(welcome);
  for(let i=0;i<podiums.length;i++){
   const [x,z]=podiums[i],r=i?1.16:1.66,h=i?.19:.44;
@@ -27,7 +27,7 @@ export function sandBeach(scene){
  // Face the sand and sea. Keep the bylines in world space for billboarding.
  b.mesh(base);
  const marquee=batch();
- fixtures.position.set(-19.5,0,3.5);fixtures.rotation.y=Math.PI;
+ fixtures.position.set(podiums[0][0],0,podiums[0][1]);fixtures.rotation.y=Math.PI;
  for(const x of [-2,2]){
   marquee.tube(x,0,.85,x,3.85,.85,.078,.057,wood);
   marquee.tube(x,3.82,.85,x,4,.85,.093,.014,gold);
@@ -87,11 +87,17 @@ export function sandBeach(scene){
    if(last[i]?.plate)remove(last[i].plate);
    if(last[i]?.obj)remove(last[i].obj);
    last[i]={key,username};
-   if(!key)continue;
+   // Unclaimed slots carry a tiny shell or turtle, never a username or vote action.
+   if(!key){
+    if(i>4)continue;
+    const mini=sculpture(i%2?[[10,0,0,6,8,1,i===1?4:1]]:[[6,-2,-1,4,6,15,5],[8,3,4,2,4,2,2]]);
+    const [x,z]=podiums[i];mini.position.set(x,.25,z);mini.rotation.y=(i%2?1:-1)*.15;
+    last[i].obj=mini;art.add(mini);continue
+   }
    // An example, never a vote target, on an otherwise empty feature platform.
    const design=entry?.design||sandExample;
    const obj=sculpture(design),[x,z]=podiums[i];
-   obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<-19.5?1.08:-1.08):0;
+   obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<-28?.13:-.13):0;
    obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj);
    if(username)last[i].plate=byline(obj,username)
   }

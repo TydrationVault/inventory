@@ -2,7 +2,7 @@
 // Matching endcaps across the north-south axis. Each booth shares its
 // transform with the action zone, physics, camera, audio and walking guide.
 function service(sign){
- const x=8.3,z=60+sign*7.96,yaw=Math.atan2(-x,60-z),s=Math.sin(yaw),c=Math.cos(yaw);
+ const x=11.9*Math.cos(.775),z=60+sign*11.9*Math.sin(.775),yaw=Math.atan2(-x,60-z),s=Math.sin(yaw),c=Math.cos(yaw);
  const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
  const near=(m,width,range)=>{
   const dx=m.x-x,dz=m.z-z,f=dx*s+dz*c;

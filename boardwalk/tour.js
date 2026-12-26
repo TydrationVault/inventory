@@ -1,9 +1,9 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=e83d9f95';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=18f5be870a';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
 // Tour cameras never relocate the player or issue an account request.
-import {kiosks} from './layout.js?v=e83d9f95';
-import {counter,castingAngles,centerZ} from './dock.js?v=e83d9f95';
-import {podiums} from './beach.js?v=e83d9f95';
+import {kiosks} from './layout.js?v=18f5be870a';
+import {counter,castingAngles,centerZ} from './dock.js?v=18f5be870a';
+import {podiums} from './beach.js?v=18f5be870a';
 
 const pi=Math.PI,mark=castingAngles[1],[sandX,sandZ]=podiums[0];
 const shot=(x,y,z,yaw,range,rise,wide)=>({x,y,z,yaw,range,rise,wide});
@@ -28,11 +28,11 @@ export const tourStops=[
   touch?'Push gently to walk, fully up to run. Double-tap the stick to auto-run. Swipe to steer. Tap to stop.':
   'Move with WASD, hold Shift to jog and drag to look around. Walk up to any station and press E. Press Esc for controls.',gate),
  stop('market','Round pier · Left side','Pier Supply',
-  'Find Pip at the first tent on the left. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Directions for other shops.',
+  'Find Pip at the first tent on the left. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Map for other shops.',
   serviceCamera(supplyArc)),
  stop('sand','Sand Studio','Build a sandcastle',
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
-  shot(sandX,1.42,sandZ+1.4,0,12.8,4.3,11.2),'50 tickets per entry'),
+  shot(sandX,1.42,sandZ+1.4,0,14.2,5.2,11.6),'50 tickets per entry'),
  stop('tiki','Beach · Tiki Bar','Order a drink from Coco',
   'Find Coco beside the beach stairs. Buy a cup and press Drink within 3 minutes. Boost your speed, swimming or jump for 30 seconds.',
   shot(19.5,2.1,4.8,0,11.1,1.65,8.8),'From 5 tickets'),
@@ -78,18 +78,24 @@ export const tourStops=[
  stop('sailboat','Kai · Quest 2','Patch the sail',
   'Take a patch from Kai. Walk to the small sailboat on the sand. Choose Patch sail beside the mast and tell Kai you fixed it.',
   shot(43.9,1.65,30.2,pi-.51,9,2.4,8.6),'150 tickets'),
+ stop('rentals','Beach Rentals','Ride the shoreline',
+  'Look for the striped canopy beside Mack. Rent an ATV for 25 tickets or a jet ski for 50. Five minutes start when you board. Vehicles on Mack’s missions are free.',
+  shot(-26,1.83,12.55,0,7.1,1.37,6.3)),
  stop('buoys','Mack · Quest 1','Light the way',
   'Meet Mack on the lifeguard tower steps past the sand sculptures. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
-  shot(-30,2.61,21.47,pi-.35,9.65,.56,8.9),'200 tickets'),
+  shot(-35,2.61,21.47,pi-.35,9.65,.56,8.9),'200 tickets'),
  stop('atv','Mack · Quest 2','The missing kit',
   'Ride the ATV along the white tracks between the checkered flags under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back under the pier to Mack.',
-  shot(-25.8,.98,15.7,1.95,5.6,1.36,5.25),'250 tickets'),
+  shot(-30.8,.98,15.7,1.95,5.6,1.36,5.25),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
   'Take the jet ski at the water’s edge beyond the tower. Follow the buoys around the round dock. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
   shot(-31,.71,33.54,pi-.75,5.58,1.67,6.25),'300 tickets'),
  stop('starter','Shore Street · Level 1','Claim your free studio',
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
   shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),
+ stop('arena','Shore Street · The Arena','Take a ringside seat',
+  'Step through the doors between the studio and the Beach House. Meet the trainer, challenge another fighter or watch from the stands.',
+  shot(22,4.1,-27.5,0,16.2,.64,14.6)),
  stop('villa','Shore Street · Level 3','Visit the penthouse',
   'Try the Beach House before buying. Walk past the dining table to the Upstairs sign and climb to the lounge. Return to the terrace to wave to friends below. Use Guests & privacy to invite them in.',
   shot(0,6.6,-30,0,24,1.4,11.5)),
@@ -97,7 +103,7 @@ export const tourStops=[
   'Preview the Cottage before buying. Buy a boombox from Pip. In your own home, open Guide, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
   shot(-43,3.6,-28,0,13.4,2.6,13.25)),
  stop('play','Back at the entrance','Where to first?',
-  (pad,touch)=>(pad?'Press {guide} for your Guide. ':touch?'Tap Guide. ':'Press G for your Guide. ')+'Choose a stop for directions, track Kai or Mack or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
+  (pad,touch)=>(pad?'Press {guide} to hide or show directions. ':touch?'Tap Guide to toggle directions. ':'Press G to hide or show directions. ')+'Choose Map to track a stop, find rentals or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
   {...gate,range:15.2,rise:5.7})
 ];
 

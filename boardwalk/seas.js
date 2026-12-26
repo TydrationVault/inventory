@@ -1,7 +1,7 @@
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
-import * as land from './land.js?v=f4b22521';
-import {centerZ,radius,walkRadius} from './dock.js?v=e83d9f95';
-import boxes from './solids.js?v=e83d9f95';
+import * as land from './land.js?v=18f5be870a';
+import {centerZ,radius,walkRadius} from './dock.js?v=18f5be870a';
+import boxes from './solids.js?v=18f5be870a';
 const shore=33.09,edge=4.59,rim=radius+.62,far=83;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
@@ -55,7 +55,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  }
  function passage(x,z){
   if(z<.42||z>shore||Math.abs(x)>5.52)return false;
-  for(const a of (z<7.02?[1.5,4.5]:[1.17,3.5]))if(Math.abs(Math.abs(x)-a)<.443&&Math.abs(z-1-4*Math.round((z-1)/4))<.44)return false;
+  for(const a of (z<7.02?[1.5,4.5].map(w=>w*land.entranceWidth(z<3?1.02:5.02)/5):[1.17,3.5]))if(Math.abs(Math.abs(x)-a)<.443&&Math.abs(z-1-4*Math.round((z-1)/4))<.44)return false;
   return true
  }
  function lower(dx,dz){
@@ -74,7 +74,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  function tryWater(dx,dz,dt){
   if(wet||inside()||!canEnter())return false;
   const x=m.x+dx,z=m.z+dz,air=player.air;
-  if(m.z>1.6&&m.z<6.7&&m.y>=1.95&&Math.abs(x)>4.8&&Math.abs(m.x)<=4.8){
+  if(m.z>1.6&&m.z<6.7&&m.y>=1.95&&Math.abs(x)>land.walkEdge(m.z)&&Math.abs(m.x)<=land.walkEdge(m.z)+.001){
     landward=true;enter();m.x=x;m.z=z;air.flying=true;air.v=0;air.y=m.y;return true
   }
   if(m.z<shore&&m.y<.65&&Math.abs(x)<5.51&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
@@ -135,5 +135,11 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    }
   }
  }
- return {vertical,swim,get depth(){return depth},get lower(){return landward},get wading(){return wet&&!arc&&!swim()},get level(){return landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get diving(){return !!arc}}
+ // A timed rental ends right where the rider is, even over deep water
+ // or on the sand under the pier. Preserve the separate lower layer.
+ function dismount(water){
+  clear();landward=!water&&land.valid(m.x,m.z)?.[1]!=='sand';wet=water||landward;
+  m.y=0;if(water)audio.splash?.();changed()
+ }
+ return {dismount,vertical,swim,get depth(){return depth},get lower(){return landward},get wading(){return wet&&!arc&&!swim()},get level(){return landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get diving(){return !!arc}}
 }

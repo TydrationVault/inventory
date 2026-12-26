@@ -1,8 +1,8 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers,lift517} from './land.js?v=f4b22521';
-import {towerShift} from './beach.js?v=e83d9f95';
-import {buildDock} from './dock.js?v=e83d9f95';
+import {flights,risers,lift517,entranceWidth} from './land.js?v=18f5be870a';
+import {towerShift} from './beach.js?v=18f5be870a';
+import {buildDock} from './dock.js?v=18f5be870a';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -37,8 +37,10 @@ export function upgradeCoast(p,color,norm,idx){
   for(let i=base;i<end;i++){
    const q=3*i,y=p[q+1],z=p[q+2],part=i-base;
    const pileZ=(j*8)+(z<j*8+3?1.02:5.02);
+   if(!j&&part<380)p[q]*=entranceWidth(z)/5;
    if(part>=380&&part<800){
     // Cap timbers and piling heads move together. Feet remain on the sand.
+    if(!j)p[q]*=entranceWidth(pileZ)/5;
     if(y>0)p[q+1]+=lift517(pileZ)
    }else if(part>=800&&part<968){
     // Short knee braces under the side girders, clear of the centre lane.
@@ -48,7 +50,7 @@ export function upgradeCoast(p,color,norm,idx){
     const side=strip===0?-1:1;
     const near=Math.abs(p[q])>(leg+inner)/2;
     const u=Math.abs(p[q])-(near?leg:inner);
-    p[q]=side*((near?leg:leg-.66)+u);
+    p[q]=side*((near?leg:leg-.66)+u)*(j?1:entranceWidth(pileZ)/5);
     p[q+1]=lift517(pileZ)+(near?.98:1.56)+y-(y>.8?1.355:.245)
    }else{
     // Keep lamp heads level and both ends of every timber at deck height.
@@ -89,10 +91,10 @@ export function upgradeCoast(p,color,norm,idx){
   }
   for(const i of flip?[0,2,1,0,3,2]:[0,1,2,0,2,3])idx[cursor++]=first+i;
  }
- function beam(x,w,z,Z,y,Y,h,c){
+ function beam(x,w,z,Z,y,Y,h,c,X=x){
   const l=x-w*.5,r=x+w*.5;
-  const a=[l,y,z],b=[r,y,z],d=[l,Y,Z],e=[r,Y,Z];
-  const A=[l,y+h,z],B=[r,y+h,z],D=[l,Y+h,Z],E=[r,Y+h,Z];
+  const a=[l,y,z],b=[r,y,z],d=[X-w*.5,Y,Z],e=[X+w*.5,Y,Z];
+  const A=[l,y+h,z],B=[r,y+h,z],D=[X-w*.5,Y+h,Z],E=[X+w*.5,Y+h,Z];
   quad(A,B,E,D,1,1,c);quad(a,b,e,d,1,-1,c);
   quad(a,A,D,d,0,-1,c);quad(b,B,E,e,0,1,c);
   quad(a,b,B,A,2,-1,c);quad(d,e,E,D,2,1,c)
@@ -131,10 +133,14 @@ export function upgradeCoast(p,color,norm,idx){
  // Do not interpolate a single face across a change in grade.
  for(const [r,z,Z] of [[65.99,-5.99,-1.01],[4.99,-1.02,1],[4.99,1,7.02],[3.99,7.02,8],[3.99,8,32],[3.99,32,39],[3.99,39,44]]){
   const h=1.976+lift517(z),H=1.976+lift517(Z);
-  quad([-r,h,z],[r,h,z],[r,H,Z],[-r,H,Z],1,1,[95,64,47]);
+  const R=r===4.99?entranceWidth(Z)-.01:r;
+  quad([-r,h,z],[r,h,z],[R,H,Z],[-R,H,Z],1,1,[95,64,47]);
   if(r>5)continue;
-  for(const x of [0,r-.15,-r+.15]){
-   beam(x,.18,z,Z,h-.34,H-.34,.29,[94,62,44])
+  beam(0,.18,z,Z,h-.34,H-.34,.29,[94,62,44]);
+  for(const side of [-1,1]){
+   const x=side*(r-.076),X=side*(R-.076);
+   beam(x,.18,z,Z,h-.34,H-.34,.342,[119,78,54],X);
+   quad([x+side*.092,h-.052,z],[x+side*.092,h+.005,z],[X+side*.092,H+.005,Z],[X+side*.092,H-.052,Z],0,side,[185,126,78])
   }
  }
  // Terminate the original pier at the new tangent. The final spans of

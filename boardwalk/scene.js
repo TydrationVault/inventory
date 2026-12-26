@@ -1,7 +1,7 @@
-import {lift517} from './land.js?v=f4b22521';
-import {signInk} from './tackle.js?v=f4b22521';
-import {upgradeCoast} from './architecture.js?v=805ee372';
-import {centerZ} from './dock.js?v=e83d9f95';
+import {lift517} from './land.js?v=18f5be870a';
+import {signInk} from './tackle.js?v=18f5be870a';
+import {upgradeCoast} from './architecture.js?v=18f5be870a';
+import {centerZ} from './dock.js?v=18f5be870a';
 import * as T from './three.js?v=18a1fb25';
 export async function coast(scene,renderer,signal){
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});

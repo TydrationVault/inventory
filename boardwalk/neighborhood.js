@@ -1,12 +1,12 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=e83d9f95';
-import {tiki} from './tiki.js?v=f4b22521';
-import {supply} from './supply.js?v=f4b22521';
-import {directions,bearing148} from './directions.js?v=e83d9f95';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=18f5be870a';
+import {tiki} from './tiki.js?v=18f5be870a';
+import {supply} from './supply.js?v=18f5be870a';
+import {directions,bearing148} from './directions.js?v=18f5be870a';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=f4b22521';
-import {homeRoom} from './home-room.js?v=f4b22521';
-import {companions,lesson,collars,breeds} from './companions.js?v=f4b22521';
-import {kiosks} from './layout.js?v=e83d9f95';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=18f5be870a';
+import {homeRoom} from './home-room.js?v=18f5be870a';
+import {companions,lesson,collars,breeds} from './companions.js?v=18f5be870a';
+import {kiosks} from './layout.js?v=18f5be870a';
 
 const keys=['','starter','cottage','beach_house'];
 // Free tours stay on the public socket. A stopped sample at the original
@@ -14,9 +14,9 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
-const points={kaiGuide:[36.1,11.0],mackGuide:[-30,16.3],tiki:[19.5,7.47],market:supplyArc.at(0,1.45),
+const points={arena:[22,-26.2],kaiGuide:[36.1,11.0],mackGuide:[-35,16.3],rentals:[-26,14.45],quad:[-30.8,15.7],skiLaunch:[-31,32.04],tiki:[19.5,7.47],market:supplyArc.at(0,1.45),
  wheel516:[-1.76,39],vaultlive:[0,67.57],
- starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[-19.5,7.47],bait:[12.5,60],welcome:[0,-2.3],
+ starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[-28,6.23],bait:[10.45,60],welcome:[0,-2.3],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -102,6 +102,8 @@ export function neighborhood(env){
    return null
   }
   if(m.z>5.96&&m.z<9.2&&Math.abs(m.x-19.5)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
+  if(m.z< -23&&Math.abs(m.x-22)<4.1)return station('arena','Enter The Arena');
+  if(Math.abs(m.x+26)<2.65&&Math.abs(m.z-12.55)<2.86)return station('rentals','Beach Rentals');
   if(supplyArc.near(m,2.16,2.93))return station('market','Pier Supply');
   if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer','Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
@@ -245,6 +247,8 @@ export function neighborhood(env){
    const tier=keys.indexOf(a.key);
    if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
   }
+  else if(a?.id==='rentals'&&hit({x:-26,y:0,z:12.6},112,1.35))stationHit=a;
+  else if(a?.id==='arena'&&hit({x:22,y:0,z:-27.5},160,1.82))stationHit=a;
   else if(a?.id==='tiki'&&hit({x:19.5,y:0,z:4.87},130,2.15))stationHit=a;
   else if(a?.id==='market'&&hit({x:supplyArc.x,y:2,z:supplyArc.z},122,1.35))stationHit=a;
   else if(a?.id==='trainer'&&hit({x:petArc.x,y:2,z:petArc.z},115,1))stationHit=a;

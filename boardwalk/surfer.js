@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=f4b22521';
-import {person,dispose} from './person.js?v=f4b22521';
+import {batch,sign} from './tackle.js?v=18f5be870a';
+import {person,dispose} from './person.js?v=18f5be870a';
 
 const {PI,sin,cos}=Math,TAU=PI*2;
 const sun=0xffc84d,white=0xfff7dd,coral=0xfa573a,teal=0x05989a,ink=0x07364b;
@@ -221,7 +221,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   patch.box(0,.29*side,.154*i,.05,.023,.096,0x492f32)
  }
  patch.mesh(mend,true);mend.visible=false;
- const target=waypoint(stageRoot),landing=ring(stageRoot,1.36);
+ let navigation=true;const target=waypoint(stageRoot),landing=ring(stageRoot,1.36);
  const jewel=medallion(stageRoot),halo=ring(stageRoot,.79);
  const buoys=lights.map((p,i)=>rescueBeacon(stageRoot,p,i,m));
  const riders=new Map();
@@ -307,12 +307,12 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   if(shore){landing.position.set(launch.x,.034,launch.z);landing.rotation.y=time*.54}
   const goal=stage==='mend'?{x:42.1,z:29.9}:beacon||(grab?rack:water?compass:shore?launch:npc);
   const size=Math.min(2,1+Math.max(0,Math.hypot(goal.x-m.x,goal.z-m.z)-8)*.04);
-  target.visible=!!beacon||stage!=='done';
+  target.visible=navigation&&(!!beacon||stage!=='done');
   target.position.set(goal.x,(beacon?2.65:grab?2.7:water?1.13:shore?.69:3.13+(name.scale.y-1)*.86)+.108*sin(time*3.2)+.22*(size-1),goal.z);
   target.rotation.y=look(goal.x,goal.z);
   target.scale.setScalar(size)
  }
- return {tick,peer,remove,dispose(){
+ return {tick,peer,remove,set navigation(v){navigation=v},dispose(){
   stopped=true;
   for(const a of riders.keys())remove(a);
   dispose(stageRoot)

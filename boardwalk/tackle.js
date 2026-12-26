@@ -1,7 +1,7 @@
 // Left as you approach the circle. Both banks have five unshared casting marks.
 import * as T from './three.js?v=18a1fb25';
-import {person} from './person.js?v=f4b22521';
-import {counter,castingAngles} from './dock.js?v=e83d9f95';
+import {person} from './person.js?v=18f5be870a';
+import {counter,castingAngles} from './dock.js?v=18f5be870a';
 export const spots=castingAngles.map(a=>({
  x:14.8*Math.cos(a),z:counter.z+14.8*Math.sin(a),yaw:Math.PI/2+a
 }));
@@ -120,7 +120,14 @@ export async function pier(scene,signal){
  b.box(0,.135,1.07,2.41,.27,.94,wood); // raised service floor
  b.mesh(stand).castShadow=true;
  const paint=batch();
- for(const {x,z,yaw} of spots){
+ for(const [slot,{x,z,yaw}] of spots.entries()){
+  // Four group emblems, with a brass casting stud on each adjacent spot.
+  if(![1,4,6,7].includes(slot)){
+   paint.tube(x,2.012,z,x,2.019,z,.243,.243,navy,22);
+   paint.tube(x,2.02,z,x,2.022,z,.212,.212,amber,22);
+   paint.tube(x,2.023,z,x,2.025,z,.145,.145,navy,22);
+   continue
+  }
   paint.tube(x,2.012,z,x,2.018,z,.64,.64,amber,36);
   paint.tube(x,2.019,z,x,2.021,z,.59,.59,navy,36);
   const outX=Math.sin(yaw),outZ=-Math.cos(yaw);

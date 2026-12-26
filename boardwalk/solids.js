@@ -1,6 +1,6 @@
-import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=e83d9f95";
-import {fairSolids} from './layout.js?v=e83d9f95';
-import {dockSolids} from './dock.js?v=e83d9f95';
+import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=18f5be870a";
+import {fairSolids} from './layout.js?v=18f5be870a';
+import {dockSolids} from './dock.js?v=18f5be870a';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 const streetBench=x=>[
@@ -69,13 +69,14 @@ export default [
  [-3.51,-2.7,36.74,37.26,2.0,3.67],
  // Keep the original stair open up to Mack, with the hut and rails solid.
  shifted(towerShift,[-22.16,-17.84,12.21,18.36,0.0,6.01]),
- [-30.534,-30.479,17.59,21.42,0,3.06],[-29.521,-29.466,17.59,21.42,0,3.06],
+ [-35.534,-35.479,17.59,21.42,0,3.06],[-34.521,-34.466,17.59,21.42,0,3.06],
  [-2.93,-2.43,2.52,3.02,2,7.7],
  [2.43,2.93,2.52,3.02,2,7.7],
  [2.69,3.38,1.09,1.59,2,4.08], // welcome sign
  [3.38,4.07,.71,1.21,2,4.08],
  // Posts line up with the edge of the sculpture sign.
- ...[-21.5,-17.5].map(x=>[x-.11,x+.11,2.54,2.76,0,4]),
+ ...[-30,-26].map(x=>[x-.11,x+.11,2.54,2.76,0,4]),
+ [-28,-24,11.76,13.34,0,3.26], // Beach rentals
  // Beach bar and stools
  [15.5,23.5,.5,6,0,3.76],
  [15.92,18.38,5.95,6.46,0,1.2],
@@ -118,8 +119,9 @@ export const roofs=[
  [9.18,14.82,-15.82,-10.18,3.44,5.86],
  // Beach bar
  [14.95,24.05,-.18,7.18,3.38,5.97],
+ [-28.32,-23.68,11.34,13.74,2.44,3.46],
  // Sand marquee and pennants
- [-21.82,-17.18,2.57,2.73,2.6,3.73],
+ [-30.32,-25.68,2.57,2.73,2.6,3.73],
  // Umbrella fabric
  [-32.67,-30.67,7,9,2.61,3.19],
  [-40.67,-38.67,23.6,25.6,2.61,3.19],

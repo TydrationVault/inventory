@@ -1,5 +1,5 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=f4b22521';
+import {batch} from './tackle.js?v=18f5be870a';
 
 const ranks={common:'#d3e2ea',uncommon:'#63f2ac',rare:'#62caff',epic:'#ca96ff',legendary:'#ffca53',mythic:'#ff647b'};
 function free(group){

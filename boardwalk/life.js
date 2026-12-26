@@ -1,10 +1,10 @@
-import {seaside} from './shore518.js?v=b95bb2e5';
-import {lift517} from './land.js?v=f4b22521';
+import {seaside} from './shore518.js?v=18f5be870a';
+import {lift517} from './land.js?v=18f5be870a';
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
-import {chairShift} from './beach.js?v=e83d9f95';
-import {person,dispose} from './person.js?v=e57801ac';
+import {chairShift} from './beach.js?v=18f5be870a';
+import {person,dispose} from './person.js?v=18f5be870a';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const smooth=t=>t*t*(3-2*t);

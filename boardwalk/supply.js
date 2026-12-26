@@ -1,9 +1,9 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=e83d9f95';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=18f5be870a';
 // Pier Supply · local +Z faces the promenade, local X runs along the counter.
 // All fixtures batch into a single draw per material. Pip's animated pieces
 // rotate around actual joints, independently of camera or view distance.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk,sign as plaque} from './tackle.js?v=f4b22521';
+import {batch,signInk,sign as plaque} from './tackle.js?v=18f5be870a';
 
 const navy=0x0d3244,teal=0x107672,mint=0x40c4ad,sea=0x126568,gold=0xffbd44,
  ivory=0xfff5da,wood=0xad5c35,cedar=0xe29d5c,red=0xed5140,white=0xffffff,
