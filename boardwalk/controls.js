@@ -21,7 +21,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   stick.dataset.bwStick=mode;
   const auto=mode==='running',ready=mode==='ready';
   hint.hidden=ring.hidden=mode==='idle';
-  hint.textContent=auto?'Auto-run · tap to stop':ready?'Lift to auto-run':mode==='holding'?'Hold up for 2s':'';
+  hint.textContent=auto?'Auto-run · tap to stop':ready?'Lift to auto-run':mode==='holding'?'Hold up for 1s':'';
   hint.style.color=auto||ready?'#93ffe6':'#ffe39b';
   dot.firstChild.style.display=auto?'block':'none';
   dot.style.backgroundColor=auto?'#9bf8df':'#fffc';
@@ -44,11 +44,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const now=performance.now();
   forwardAt??=now;
   const elapsed=now-forwardAt;
-  if(elapsed>=2000){
+  if(elapsed>=1000){
    indicate('ready');return
   }
   indicate('holding');
-  const tick=Math.floor(elapsed/40);
+  const tick=Math.floor(elapsed/20);
   if(tick!==progress){
    progress=tick;ring.style.background='conic-gradient(#ffe39b '+tick*2+'%,transparent 0)'
   }

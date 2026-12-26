@@ -19,10 +19,10 @@ export function shotFor(id,x,y,power){
 
 // Gentle hand movement in metres at the bottles. The clocks run throughout
 // the round, including between attempts. No adjustment on release.
-export function ringShot(x,y,power,seconds){
+export function ringShot(x,y,power,seconds,gain=1){
  const dx=.136*Math.sin(seconds*.83)+.037*Math.sin(seconds*1.31+.9);
  const dz=.149*Math.sin(seconds*.71+1.27)+.041*Math.sin(seconds*1.06-.32);
- return shotFor('rings',clamp(x+dx,-.88,.88),clamp(y+dz,-.89,.89),power)
+ return shotFor('rings',clamp(x+gain*dx,-.88,.88),clamp(y+gain*dz,-.89,.89),power)
 }
 
 // Cross section of a horizontal ring (R=.174, tube=.023) outside a bottle.

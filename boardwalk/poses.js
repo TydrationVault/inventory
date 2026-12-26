@@ -161,7 +161,26 @@ export function actions(v,r,group){
    }
    return
   }
-  if(kind==='train'){
+  if(kind==='train'&&t>=11&&group.userData.paw153){
+   // The dog is solved on its own rig. Match the palm to its measured
+   // pad in this actor's unscaled coordinates, keeping both feet planted.
+   const age=t-11,pad=group.userData.paw153;
+   const down=smooth((age-.15)/.84)*(1-smooth((age-2.60)/.95))*k;
+   const touch=smooth((age-.91)/.39)*(1-smooth((age-2.49)/.43));
+   const short=smooth((.36-pad[1])/.19);
+   const drop=down*(.505+.134*short);
+   crouch(drop,.035*down);
+   body((1.04+.225*short)*down,.105*down,.055*down,.23*down);
+   const offer=[-.17,.95-down*.46,.19+down*.37];
+   const meet=plus(pad,[-.012,-.066,-.068]);
+   const wrist=plus(offer,mul(sub(meet,offer),touch));
+   arm('Right',wrist,[.13,.14,1],.16);
+   // Rotate the palm toward the pad rather than leaving a vertical fist.
+   const n='RightHand',i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
+   const side=[W[i],W[i+1],W[i+2]],a=cross(axis,side),b=cross(axis,Y);
+   rot(n,axis,down*Math.atan2(dot(axis,cross(a,b)),dot(a,b)));
+   arm('Left',[.29,.92-.51*down,.14+.36*down],[.23,-.88,.43],.29)
+  }else if(kind==='train'){
    // One quiet training cycle. Keep the trainer's feet planted and reach to
    // the dog's nose with the same two-link solver used for throwing.
    const dip=smooth((t-5.3)/.9)*(1-smooth((t-8.2)/.85));

@@ -191,7 +191,7 @@ function pup(id){
   const gain=1-exp(-dt*10);
   sit=mix(sit,+(action==='sit'||action==='paw'),gain);
   lie=mix(lie,+(action==='lie'),gain);
-  paw=mix(paw,+(action==='paw'),gain);
+  paw=mix(paw,action==='paw'?ease((age-.68)/.55)*(1-ease((age-2.5)/.53)):0,gain);
   eat=mix(eat,+(action==='eat'),gain);
   joy=mix(joy,+(action==='happy'),gain);
   const spin=action==='spin'&&age<1.25;
@@ -238,7 +238,7 @@ function pup(id){
    const support=.52-.18*run,flight=max(0,(p-support)/(1-support));
    const rise=sin(PI*flight);
    const lift=(.088+.074*run)*rise*rise*gait;
-   const footY=lift+sidePaw*(.25+.027*sin(t*11))+spring;
+   const footY=lift+sidePaw*(.25+.021*sin(age*6))+spring;
    const footZ=(front?.218:-.252)+(front?.059:.143)*sit+(front?.251:.071)*lie
       +gait*2*step*(ease(flight)-p+support*.5)+sidePaw*.194;
    const wristY=footY+.043+((front?.058:.13)*leg)*(1-.86*lie-.69*(!front?sit:0));
@@ -297,11 +297,11 @@ export function petArt(breed,opts={}){
  let active=model,dead=false,age=0,action='idle',t=0;
  rig.scale.setScalar(size);rig.add(shadow(),tag);pivot.add(active.mesh);
  collar(opts.name,opts.color);
- function update(dt,next='idle',speed=0){
+ function update(dt,next='idle',speed=0,cueAge){
   if(dead)return;
   dt=max(0,min(dt,.25));t+=dt;
   if(next!==action){action=next;age=0}
-  age+=dt;
+  age=next==="paw"&&Number.isFinite(cueAge)?cueAge:age+dt;
   pivot.rotation.y=action==='spin'?TAU*ease(age/1.25):0;
   active.update(dt,action,speed,t,age,tag);
  }
@@ -311,7 +311,11 @@ export function petArt(breed,opts={}){
    if(dead||opts.signal?.aborted){release(exported.mesh);return false}
    release(active.mesh);active=exported;pivot.add(active.mesh);update(0,action);return true;
  }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
- return {group,height,collar,update,dispose,ready}
+ return {group,height,collar,update,dispose,ready,pad(out){
+  // Keep the training hand under the live paw, including collar/breed scale.
+  if(active.pad)return active.pad(out);
+  return group.localToWorld(out.set(.092*size,.274*size,.54*size))
+ }}
 }
 
 // TDP1 compact game geometry. Frames use signed 16-bit local transforms.
@@ -402,7 +406,7 @@ async function loadPacked(id,height){
   const spinning=action==='spin'&&age<1.25;
   const substitute=action==='run'||action==='trot'?clips.trot||clips.walk:
     action==='paw'||action==='lie'?clips.sit:clips.idle;
-  const settling=action==='sit'&&age<.65&&clips.lower;
+  const settling=(action==='sit'||action==='paw')&&age<.65&&clips.lower;
   const clip=settling?clips.lower:spinning?clips.trot||clips.walk:action==='spin'?clips.idle:
    Object.hasOwn(clips,action)?clips[action]:substitute;
   if(clip!==prev){phase=0;prev=clip}
@@ -431,7 +435,10 @@ async function loadPacked(id,height){
     if(d<best){best=d;frontLeg=A.joints[i]}
    }
   }
-  pawLift=mix(pawLift,action==='paw'?1+.09*sin(t*10):0,1-exp(-dt*9));
+  // Sit, offer a bent foreleg, two gentle pumps and set it back down.
+  const hold=ease((age-.68)/.56)*(1-ease((age-2.52)/.55));
+  const nod=ease((age-1.23)/.22)*(1-ease((age-2.32)/.20))*sin((age-1.23)*9.75);
+  pawLift=action==='paw'?hold:pawLift*exp(-dt*13);
   tailSwing=mix(tailSwing,action==='happy'?1:0,1-exp(-dt*9));
   const [P,R,S]=pose,[tp,tr,ts]=target;
   for(const i of A.order){
@@ -451,8 +458,10 @@ async function loadPacked(id,height){
      W[o]=x*cos(a)-z*sin(a);W[o+2]=x*sin(a)+z*cos(a);
     }
    }
-   if(i===frontLeg&&pawLift>.002){
-    const a=-1.02*pawLift;
+   if(frontLeg>=0&&i>=frontLeg&&i<=frontLeg+2&&pawLift>.002){
+    // The compact skeleton stores humerus, radius and wrist in chain order.
+    // Rotate in body space without changing bone lengths or the support leg.
+    const a=(i===frontLeg?-.68-.07*nod:i===frontLeg+1?-.89:.75)*pawLift;
     for(let c=0;c<3;c++){
      const o=i*16+c*4,y=W[o+1],z=W[o+2];
      W[o+1]=y*cos(a)-z*sin(a);W[o+2]=y*sin(a)+z*cos(a);
@@ -473,5 +482,9 @@ async function loadPacked(id,height){
   }
   tag.scale.set(collarWidth,1,collarDepth);
  }
- return {mesh,update}
+ return {mesh,update,pad(out){
+  if(frontLeg<0||frontLeg+4>=J)return null;
+  const a=(frontLeg+3)*16+12,b=a+16;
+  return mesh.localToWorld(out.set(mix(W[a],W[b],.48),mix(W[a+1],W[b+1],.48),mix(W[a+2],W[b+2],.48)))
+ }}
 }

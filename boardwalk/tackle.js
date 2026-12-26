@@ -1,6 +1,6 @@
 // Left as you approach the circle. Both banks have three unshared casting marks.
 import * as T from './three.js?v=18a1fb25';
-import {person} from './person.js?v=95408f1d';
+import {person} from './person.js?v=dda5d428';
 import {counter,castingAngles} from './dock.js?v=5e737daa';
 export const spots=castingAngles.map(a=>({
  x:14.8*Math.cos(a),z:counter.z+14.8*Math.sin(a),yaw:Math.PI/2+a

@@ -25,7 +25,7 @@ const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim with the left stick. H
 export const tourStops=[
  stop('gate','Welcome Center','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Use the left stick to move and the right to look. Press {interact} at a station. Press {menu} for controls.':
-  touch?'Hold the left stick up for 2 seconds, then lift to auto-run. Swipe to steer. Tap the stick to stop. Pinch to zoom out, spread to zoom in.':
+  touch?'Hold the left stick up for 1 second, then lift to auto-run. Swipe to steer. Tap the stick to stop. Pinch to zoom out, spread to zoom in.':
   'Move with WASD, hold Shift to jog and drag to look around. Walk up to any station and press E. Press Esc for controls.',gate),
  stop('market','Round pier · Left side','Pier Supply',
   'Find Pip at the first tent on the left. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Directions for other shops.',
@@ -43,7 +43,7 @@ export const tourStops=[
   'Walk a few steps, select your dog, check its status and feed it. Learn Sit, Shake, Spin and Lie Down. Use each command three times, eight seconds apart. Return after the one-minute break.',
   {...trainer,yaw:petArc.yaw-.25,range:7.5,rise:1.49},'280 tickets per dog'),
  stop('rings','Carnival · Expert','Ring Toss',
-  (pad,touch)=>shotAction(pad,touch,'rings')+' One miss ends the round. Land all nine for 15 extra tickets. Try again in 10 seconds.',
+  (pad,touch)=>shotAction(pad,touch,'rings')+' Two misses end the round. Hit all nine for +15. Replay in 10 seconds.',
   kiosk('rings'),'10 / 20 / 30 tickets'),
  stop('cans','Carnival · Easy','Can Knockdown',
   (pad,touch)=>shotAction(pad,touch)+' Aim low on the stack. Knock down 10 cans in five throws to earn three stars.',
@@ -61,10 +61,10 @@ export const tourStops=[
   'Open your collection here or from your bag. Filter by tickets or Tydraters. Only copies with the Premium badge can sell for tickets. Check your payout before confirming.',
   {...stage,range:10.7,rise:1.48,yaw:pi+.35,wide:9.3}),
  stop('bait','Bait & Tackle','Pick up your free rod',
-  'Collect a starter rod and 30 bait, then claim 20 more bait each day. Each cast uses one. Sell fish and claim daily quests for Pearls. Spend Pearls here on fishing supplies.',
+  'Get your free rod and 30 bait in Shop. Follow First Haul and catch 10 fish. Your next gear quest opens below it. Visit Bait refills for more bait.',
   angler),
- stop('gear','Bait & Tackle','Reach fishing level 9',
-  'See catch odds under Gear. Lifetime quests unlock rod and bait pairs. Spend Pearls for an early upgrade or save for the Manta Cape. Better bait improves every refill.',
+ stop('gear','Bait & Tackle','Unlock better gear',
+  'Gear shows everything you own. Complete quests in order for free upgrades or open Upgrades to spend Pearls early. Sell fish and claim daily quests for Pearls.',
   {...angler,range:6.1,rise:2.1,yaw:-1.98},'9 levels'),
  stop('cast','Fishing spots','Reel in a catch',
   (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. Hook at the dip. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',

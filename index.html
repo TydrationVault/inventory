@@ -4801,6 +4801,25 @@ body > #keysbox {position:fixed;z-index:9500}
 #bw .bf510-catch {pointer-events:auto}
 #bw .bf513-progress {margin-top:10px;color:#88efdf;font-weight:750;font-size:clamp(16px,1vw,19px)}
 
+@media (pointer:coarse) and (max-width:389px) {
+ #bw .bw-use:has(.bf510-use[data-station]:not([hidden]):not([data-station=""])) {--min-banner:108px;left:calc(50% - 21px)}
+ #bw .bw-use.tight153 .bf510-use[data-station]:not([data-station=""]) {
+  min-height:44px;padding-block:1px;font-size:15px
+ }
+}
+@media (pointer:coarse) {
+ #bw:has(.bw-use.tight153 .bf510-use[data-station]:not([hidden]):not([data-station=""])) .t14-tip {visibility:hidden}
+
+ #bw .bw-use:has(.bf510-use[data-station]:not([hidden]):not([data-station=""])) {
+  top:max(calc(var(--min-banner,120px) + env(safe-area-inset-top)),var(--above-head,34%)); bottom:auto!important;
+  translate:-50% -100%;
+ }
+ #bw .bw-use .bf510-use[data-station]:not([data-station=""]) {
+  min-height:54px;width:clamp(222px,68vw,315px);padding:5px 12px 5px 6px;gap:7px;
+  font-size:clamp(16px,4.6vw,20px);
+ }
+ #bw .bw-use .bf510-use[data-station]:not([data-station=""])::before {width:40px;height:40px;flex:0 0 40px}
+}
 /* One thumb-sized proximity button anchored to the screen, separate from the move stick. */
 @media (pointer:coarse), (max-width:849px) {
  #bw .bw-use{left:50%;right:auto;translate:-50% 0;bottom:max(29%,calc(206px + env(safe-area-inset-bottom)))}
@@ -5848,6 +5867,52 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
 </style>
 <style>
 /* The menu stays within reach as the player browses gear or the cooler. */
+/* Small Bait & Tackle overview. Keep the full inventory behind its own tab. */
+#bw .bf510-main .fish153-pair .fish147-equipped{display:flex;flex-direction:row;align-items:center;text-align:left;min-height:70px;border-color:#39617e;background:linear-gradient(110deg,#173d60,#102c4a);gap:8px}
+#bw .bf510-main .fish153-pair .fish147-equipped img{width:45px;height:45px;object-fit:contain;flex:none}
+#bw .bf510-main .fish153-pair .fish147-equipped small{font-size:11.5px}
+#bw .bf510-main .fish153-pair .fish147-equipped b{display:block;line-height:1.23;overflow-wrap:anywhere}
+#bw .fish153-step{display:grid;grid-template-columns:minmax(0,1fr);background:linear-gradient(120deg,#113958,#0c324c 65%,#0b4250);border:1px solid #43869d;border-radius:15px;overflow:hidden}
+#bw .fish153-toggle{appearance:none;background:none;border:0;color:#ffdc88;margin:0;padding:12px 14px 11px;width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;touch-action:manipulation;min-height:46px}
+#bw .bf510-main .fish153-toggle:focus-visible{outline-offset:-3px;border-radius:15px}
+#bw .fish153-toggle:hover{background:#81e9ff0c}
+#bw .fish153-chev{display:block;flex:none;width:10px;height:10px;border-bottom:2px solid #9ce8da;border-right:2px solid #9ce8da;transform:rotate(45deg);margin:0 4px}
+#bw .fish153-toggle[aria-expanded=true] .fish153-chev{transform:translateY(2px) rotate(225deg)}
+#bw .fish153-name{display:grid;gap:2px}
+#bw .fish153-name small{color:#96ecd7;font:800 11px/1.35 Inter,system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase}
+#bw .fish153-name strong{font:700 21px/1.14 var(--t2-serif,Georgia,serif)}
+#bw .fish153-details{padding:0 14px 13px;color:#f0f8ff;font-size:14px;line-height:1.3;gap:7px}
+#bw .fish153-details:not([hidden]){display:grid}
+#bw .fish153-details[hidden]{display:none}
+#bw .bf510-main .fish153-details .ang-progress{margin:1px 0;height:8px}
+#bw .fish153-details small{color:#c6e2f2;display:block;font-size:13px;line-height:1.4}
+#bw .fish153-meter{display:flex;align-items:start;justify-content:space-between;gap:8px}
+#bw .fish153-meter b{color:#91f1d7;white-space:nowrap;font-variant-numeric:tabular-nums}
+#bw .fish153-done{border-color:#315678;background:#112e49}
+#bw .fish153-done .fish153-name{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px}
+#bw .fish153-done .fish153-name strong{font:700 14px/1.3 Inter,system-ui,sans-serif;color:#deefff}
+#bw .fish153-done .fish153-name small{font-size:11px;letter-spacing:0;text-transform:none}
+#bw .fish153-row{border-top:1px solid #55829f77;padding:8px 0 0}
+#bw .fish153-row span,#bw .fish153-all{color:#9cefd9;font-size:13px}
+#bw .fish153-all{text-align:center}
+#bw .fish153-kit{font-size:15px}
+#bw .fish153-links .t2-btn{padding:8px 5px}
+#bw .fish153-back{background:#163451;border-color:#325e7e;font-size:13px;justify-self:start}
+@media(max-width:410px){
+ #bw .bf510-main .fish153-pair .fish147-equipped{min-height:63px;gap:6px;font-size:12.5px;padding:8px}
+ #bw .bf510-main .fish153-pair .fish147-equipped img{width:35px;height:35px}
+ #bw .bf510-main .fish153-pair .fish147-equipped small{font-size:11px}
+ #bw .fish153-details{font-size:13px}
+ #bw .fish153-details small{font-size:12.5px}
+}
+@media(max-width:345px){
+ #bw .bf510-main .fish153-pair .fish147-equipped{padding:7px 5px}
+ #bw .bf510-main .fish153-pair .fish147-equipped img{width:30px;height:30px}
+ #bw .fish153-name strong{font-size:19px}
+ #bw .fish153-toggle{padding:9px 11px}
+ #bw .fish153-details{padding:0 11px 11px}
+}
+
 #bw .bf510-shop .bw-card{max-width:525px;background:linear-gradient(159deg,#102c4b,#091c36 52%);border-color:#497da2}
 #bw .bf510-shop header{padding-block:7px;background:linear-gradient(124deg,#16466a,#102949)}
 #bw .bf510-shop .bw-scroll{scroll-padding:60px 0 24px;scrollbar-color:#5088a5 #0b213d}
@@ -6240,9 +6305,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261652" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261652'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261652" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261652'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261652" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261652'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261753" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261753'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261753" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261753'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261753" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261753'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -6257,9 +6322,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261652" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261652'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261652" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261652'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261652" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261652'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261753" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261753'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261753" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261753'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261753" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261753'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -13667,7 +13732,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612261652";
+const HERO_PIC_V = "202612261753";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -17925,7 +17990,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612261652";
+const TYD_BUILD = "202612261753";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -31970,6 +32035,7 @@ const BWK = (function () {
           if(typeof sb?.channel==="function"){
             s.ch=sb.channel("bw-look150:"+id,{config:{private:true}});
             s.ch.on("broadcast",{event:"wear"},()=>notify("wear"));
+            s.ch.on("broadcast",{event:"treat"},()=>{if(active()&&subs.get(id)===s)w.town?.snack153?.(id)});
             s.ch.on("broadcast",{event:"cup"},()=>notify("cup"));
             s.ch.subscribe(status=>{
               if(subs.get(id)!==s)return;
@@ -32085,7 +32151,7 @@ const BWK = (function () {
     timer=setInterval(()=>{try{tick()}catch{clear()}},240);
     sig.addEventListener("abort",()=>{clearInterval(timer);clear()},{once:true})
   }
-  // 5.14.12. A room look event only invalidates the cached appearance.
+  // 5.14.13. A room look event only invalidates the cached appearance.
   // Read the actual rod level in one small batch for the visible players.
   function rodLooks147(v,w,sig) {
     let timer,dirty=new Set(),revision=new Map(),readAt=new Map();
@@ -32205,7 +32271,7 @@ const BWK = (function () {
     ["Sand Studio", "Wheel or <kbd>Q</kbd> / <kbd>E</kbd> to turn|Arrow keys to aim · <kbd>Space</kbd> to place|<kbd>M</kbd> Edit · <kbd>Delete</kbd> Remove|<kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>Z</kbd> to undo"],
     ["Sand size / height", "<kbd>[</kbd> <kbd>]</kbd> Size · <kbd>−</kbd> <kbd>+</kbd> Height"]
   ] : [
-    ["Walk", "Drag the left stick"], ["Auto-run", "Hold the stick up for 2 seconds, then lift. Swipe to steer. Tap the stick to stop."],
+    ["Walk", "Drag the left stick"], ["Auto-run", "Hold the stick up for 1 second, then lift. Swipe to steer. Tap the stick to stop."],
     ["Look around", "Drag on the right"], ["Zoom", "Pinch to zoom out. Spread two fingers to zoom in."], ["Tiki drink", "Tap Drink while holding a cup"], ["Jump", "Tap Jump"], ["Interact", "Tap the button at a station"]
   ];
   const settingMarks = [
@@ -32353,7 +32419,7 @@ const BWK = (function () {
     const localHelp='<h3>'+(mouse()?'Keyboard &amp; mouse':'Touch controls')+'</h3><dl class="bw-how">'+
       HOW().map(([a,b])=>'<dt>'+a+'</dt><dd><span>'+b.split('|').map(line=>'<span class="bw-line150">'+line+'</span>').join('')+'</span></dd>').join("")+'</dl>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.14.12</p>',actionGrid];
+      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.14.13</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -32696,7 +32762,7 @@ const BWK = (function () {
 
 // Acknowledgements never mutate a quest, spend bait or start a round.
 (function (A){
- const seed={"visit.market":{"kicker":"Pier Supply","title":"Shop with Pip","text":"Choose Home for décor, Pets for dog supplies or Bait for refills. Select Directions to find a specialist.","detail":"Spend tickets on décor and pet supplies. Bait costs Pearls. Prize Counter levels 2 and 4 unlock more décor.","label":"See the shelves","version":1},"visit.tiki":{"kicker":"Tiki Bar","title":"Order a beach drink","text":"Choose a drink and confirm the ticket price. Press Drink within 3 minutes to finish your cup and start its 30-second effect.","detail":"Your next sip replaces the current effect. Buying a new drink replaces any cup you still hold.","label":"See the menu","version":2},"visit.bait":{"kicker":"Bait & Tackle","title":"Get ready to fish","text":"Collect your free rod and 30 bait in Shop. Leave the counter and walk to a gold fish mark beside the railing.","detail":"Earn all nine levels through catches or use Pearls to upgrade gear early. Find the Manta Cape in Shop.","label":"Open Bait & Tackle","version":2},"visit.vaultlive":{"kicker":"The Vault","title":"Choose who sees your drop","text":"Pick a vault to open on stage or choose a private opening. If someone is already live, their show stays on the stage.","detail":"Open My Vault to check your items. Viewing your collection doesn’t spend a vault.","label":"See my options","version":1},"visit.inventory":{"kicker":"My Vault","title":"Check your Premium copies","text":"Choose Tickets to see which copies can earn tickets. The Premium badge counts only copies pulled from a Premium vault.","detail":"Select an item and review the payout. Confirm only if you want to give up that copy.","label":"Browse my items","version":1},"visit.sand":{"kicker":"Sand Studio","title":"Sculpt your entry","text":"Start a sculpture and choose Mound. Drag across the sand to build it up, then place and rotate decorations.","detail":"Check your design before you enter. Confirming locks your sculpture for the round.","label":"Open Sand Studio","version":1},"visit.prizes":{"kicker":"Prize Counter","title":"Work up to the cape","text":"Start with the first unlocked prize. Each purchase opens the next one in line.","detail":"Get the Ringmaster Hat eighth, then the Mastery, Phoenix and Eclipse capes. Each cape adds five feet of glide to your jump.","label":"View my next prize","version":2},"visit.home":{"kicker":"Your home","title":"Make it yours","text":"Walk to your vault and interact with it. Pick a frame or a table, choose an item and confirm to put it on display.","detail":"Open Guide to change your outfit, invite friends or leave home.","label":"Explore my home","version":1},"play.rings":{"kicker":"Ring Toss · Expert","title":"Line up the moving dot","text":"Aim at a bottle top. You have nine rings and the first miss ends the round. Land all nine for 15 bonus tickets.","detail":"{ring}","label":"I’m ready","version":1},"play.hoops":{"kicker":"Hoop Shot · Medium","title":"Lead the moving basket","text":"Aim a little ahead of the hoop. You have five shots. Make four baskets for three stars.","detail":"{shot}","label":"I’m ready","version":1},"play.cans":{"kicker":"Can Knockdown · Easy","title":"Start with the bottom row","text":"Aim low at the stacked cans to bring the top ones down too. Knock down ten cans in five throws for three stars.","detail":"{shot}","label":"I’m ready","version":1},"fish.cast":{"kicker":"Fishing · First cast","title":"Watch the bobber","text":"Stand still and wait until it dips. Use {interact} to hook the fish. Then pull once in gold on each of three passes.","detail":"Your first miss loses the fish. Moving cancels the cast. This cast uses one bait.","label":"Cast with 1 bait","version":1},"fish.quests":{"kicker":"Bait & Tackle · Quests","title":"Find your next catch","text":"Look for the active quest under Daily. Catch what it asks for, return here and choose Claim before midnight Eastern.","detail":"Claim all three for bonus Pearls. Open Levels to see how many catches you need for your next free upgrade.","label":"Check my quests","version":1},"pet.walk":{"kicker":"Pet Trainer · Step 1 of 4","title":"Walk with your dog","text":"Move a few steps away from the trainer so your dog follows you. Watch the progress at the top of the screen.","detail":"Stop when you see the check mark. Next, you’ll select your dog.","label":"Start walking","version":1},"pet.select":{"kicker":"Pet Trainer · Step 2 of 4","title":"Select your dog","text":"Turn toward the dog beside you. {pet} Then choose Check status to see if your dog needs food.","detail":"Use the paw icon later to feed your dog or practice a command.","label":"Find my dog","version":1},"pet.meal":{"kicker":"Pet Trainer · Steps 3 and 4","title":"Check status and feed","text":"Look at your dog’s status. If your dog is hungry, choose Feed and watch the bowl appear. Your first meal is free.","detail":"If your dog already ate, choose Continue to start practicing the command.","label":"Check my dog","version":1},"pet.practice":{"kicker":"Pet Trainer · Practice","title":"Give a cue, then a treat","text":"Choose Give command. Wait for your dog to finish the move, then choose Reward. Repeat until you’ve earned three successes.","detail":"Practice the learned command from the paw menu three times, eight seconds apart. Return to the trainer after the one-minute break.","label":"Start practicing","version":1},"kai.resume":{"kicker":"Kai · Return to the water","title":"Get back on your board","text":"Your place is saved. Follow the arrow to the gold ring at the water’s edge and choose Relaunch board.","detail":"The arrow will point to your next objective once you launch.","label":"Find the landing","version":1},"kai.landing":{"kicker":"Kai · Return to the beach","title":"Check in on the beach","text":"Your progress is saved. Go to the gold ring at the water’s edge and choose Step ashore.","detail":"After that, follow the arrow to Kai.","label":"Find the landing","version":1}}, storage=(uid,key)=>'read149:'+uid+':'+key;
+ const seed={"visit.market":{"kicker":"Pier Supply","title":"Shop with Pip","text":"Choose Home for décor, Pets for dog supplies or Bait for refills. Select Directions to find a specialist.","detail":"Spend tickets on décor and pet supplies. Bait costs Pearls. Prize Counter levels 2 and 4 unlock more décor.","label":"See the shelves","version":1},"visit.tiki":{"kicker":"Tiki Bar","title":"Order a beach drink","text":"Choose a drink and confirm the ticket price. Press Drink within 3 minutes to finish your cup and start its 30-second effect.","detail":"Your next sip replaces the current effect. Buying a new drink replaces any cup you still hold.","label":"See the menu","version":2},"visit.bait":{"kicker":"Bait & Tackle","title":"Get ready to fish","text":"Get your free rod and 30 bait in Shop. Cast at a gold fish mark beside the railing.","detail":"Catch 10 fish to finish First Haul. The next gear quest will open below it.","label":"Open Bait & Tackle","version":3},"visit.vaultlive":{"kicker":"The Vault","title":"Choose who sees your drop","text":"Pick a vault to open on stage or choose a private opening. If someone is already live, their show stays on the stage.","detail":"Open My Vault to check your items. Viewing your collection doesn’t spend a vault.","label":"See my options","version":1},"visit.inventory":{"kicker":"My Vault","title":"Check your Premium copies","text":"Choose Tickets to see which copies can earn tickets. The Premium badge counts only copies pulled from a Premium vault.","detail":"Select an item and review the payout. Confirm only if you want to give up that copy.","label":"Browse my items","version":1},"visit.sand":{"kicker":"Sand Studio","title":"Sculpt your entry","text":"Start a sculpture and choose Mound. Drag across the sand to build it up, then place and rotate decorations.","detail":"Check your design before you enter. Confirming locks your sculpture for the round.","label":"Open Sand Studio","version":1},"visit.prizes":{"kicker":"Prize Counter","title":"Work up to the cape","text":"Start with the first unlocked prize. Each purchase opens the next one in line.","detail":"Get the Ringmaster Hat eighth, then the Mastery, Phoenix and Eclipse capes. Each cape adds five feet of glide to your jump.","label":"View my next prize","version":2},"visit.home":{"kicker":"Your home","title":"Make it yours","text":"Walk to your vault and interact with it. Pick a frame or a table, choose an item and confirm to put it on display.","detail":"Open Guide to change your outfit, invite friends or leave home.","label":"Explore my home","version":1},"play.rings":{"kicker":"Ring Toss · Expert","title":"Line up the moving dot","text":"Aim at a bottle top. Your first miss is free. A second miss ends the run. Land all nine rings for 15 bonus tickets.","detail":"{ring}","label":"I’m ready","version":2},"play.hoops":{"kicker":"Hoop Shot · Medium","title":"Lead the moving basket","text":"Aim a little ahead of the hoop. You have five shots. Make four baskets for three stars.","detail":"{shot}","label":"I’m ready","version":1},"play.cans":{"kicker":"Can Knockdown · Easy","title":"Start with the bottom row","text":"Aim low at the stacked cans to bring the top ones down too. Knock down ten cans in five throws for three stars.","detail":"{shot}","label":"I’m ready","version":1},"fish.cast":{"kicker":"Fishing · First cast","title":"Watch the bobber","text":"Stand still and wait until it dips. Use {interact} to hook the fish. Then pull once in gold on each of three passes.","detail":"Your first miss loses the fish. Moving cancels the cast. This cast uses one bait.","label":"Cast with 1 bait","version":1},"fish.quests":{"kicker":"Bait & Tackle · Quests","title":"Find your next catch","text":"Open Daily to see your next catch. Claim earned Pearls before midnight Eastern.","detail":"Levels shows your gear quest. Each completed step opens the next one.","label":"Check my quests","version":2},"pet.walk":{"kicker":"Pet Trainer · Step 1 of 4","title":"Walk with your dog","text":"Move a few steps away from the trainer so your dog follows you. Watch the progress at the top of the screen.","detail":"Stop when you see the check mark. Next, you’ll select your dog.","label":"Start walking","version":1},"pet.select":{"kicker":"Pet Trainer · Step 2 of 4","title":"Select your dog","text":"Turn toward the dog beside you. {pet} Then choose Check status to see if your dog needs food.","detail":"Use the paw icon later to feed your dog or practice a command.","label":"Find my dog","version":1},"pet.meal":{"kicker":"Pet Trainer · Steps 3 and 4","title":"Check status and feed","text":"Look at your dog’s status. If your dog is hungry, choose Feed and watch the bowl appear. Your first meal is free.","detail":"If your dog already ate, choose Continue to start practicing the command.","label":"Check my dog","version":1},"pet.practice":{"kicker":"Pet Trainer · Practice","title":"Give a cue, then a treat","text":"Choose Give command. Wait for your dog to finish the move, then choose Reward. Repeat until you’ve earned three successes.","detail":"Practice the learned command from the paw menu three times, eight seconds apart. Return to the trainer after the one-minute break.","label":"Start practicing","version":1},"kai.resume":{"kicker":"Kai · Return to the water","title":"Get back on your board","text":"Your place is saved. Follow the arrow to the gold ring at the water’s edge and choose Relaunch board.","detail":"The arrow will point to your next objective once you launch.","label":"Find the landing","version":1},"kai.landing":{"kicker":"Kai · Return to the beach","title":"Check in on the beach","text":"Your progress is saved. Go to the gold ring at the water’s edge and choose Step ashore.","detail":"After that, follow the arrow to Kai.","label":"Find the landing","version":1}}, storage=(uid,key)=>'read149:'+uid+':'+key;
  let visit;
  const valid=(v)=>v===visit&&v.s.inside&&v.s.id===A.me()&&!v.s.ac.signal.aborted&&!window.__VCHK?.pending;
  const here=(v,task)=>{
@@ -32930,7 +32996,7 @@ const BWK = (function () {
   function confirmPurchase(name,p,data) {
     // Only a server-accepted purchase unlocks. The transport can replay
     // a request after a dropped response, even while other receipts are queued.
-    const spending=["bw_purchase","fish_upgrade","pier_buy","hm_ticket_buy","food_buy","collar_ticket_buy","bw_tiki_buy"].includes(name);
+    const spending=["bw_purchase","fish_upgrade","pier_buy","hm_ticket_buy","food_buy","collar_ticket_buy","bw_tiki_buy","treat_buy153"].includes(name);
     if(spending&&p.p_req){
       const id=name+":"+p.p_req;
       if(paid148.has(id))return;
@@ -32957,7 +33023,8 @@ const BWK = (function () {
       const label=type==="home"?(key==="beach_house"?"Beach House":"Cottage"):
         data.state?.breeds?.find(d=>d.key===key)?.name||({german_shepherd:"German Shepherd",golden_retriever:"Golden Retriever",french_bulldog:"French Bulldog",labrador:"Labrador",rottweiler:"Rottweiler"})[key]||"dog";
       notify((type==="home"?"Bought ":"Adopted ")+label+price(p.p_tickets))
-    }else if(name==="food_buy")notify("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food"+price(data.state?.food?.tickets*p.p_packs));
+    }else if(name==="treat_buy153"&&!data.replayed)notify("Bought 5 dog treats · 10 tickets");
+    else if(name==="food_buy")notify("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food"+price(data.state?.food?.tickets*p.p_packs));
     else if(name==="collar_ticket_buy")notify("Bought a collar for "+p.p_name+price(p.p_tickets));
     else if(name==="order_pearl_claim"&&data.currency==="pearls")receipt((p.p_slot?"Quest "+p.p_slot:"Quest bonus")+" claimed · +"+number(data.paid)+" Pearls");
     else if(name==="fish_sell_pearls")receipt("Sold "+number(data.sold)+" fish · +"+number(data.got)+" Pearls");
@@ -33384,8 +33451,13 @@ const BWK = (function () {
     function atBooth(){
       if(A.world()?.surf?.wet)return A.flag("surf5142")?.near()||null;
       const p=A.world()?.snapshot?.(),town=A.flag("town514");
-      if(town){const k=town.near();if(k||p?.inside)return k}
+      const share153=()=>{
+        const nearby=town&&!town.petLesson&&town.dogs?.friends153?.()[0];
+        return nearby?{town:true,id:"friend153",label:"Give treat",owner:nearby.owner}:null
+      };
+      if(town){const k=town.near();if(k)return k;if(p?.inside)return share153()}
       const action=A.flag("surf5142")?.near()||A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p)||A.flag("live144")?.prompt();
+      if(!action&&town){const near=A.world()?.nearby?.();if(!near?.shop&&!(near?.spot>=0))return share153()}
       return tourHidden152&&action?.id==="welcome"?null:action;
     }
     async function launch(k){
@@ -33458,18 +33530,18 @@ const BWK = (function () {
             progress?.("Restoring your round…");
             if(saved.practice)return {offset:0,note:"Practice · Restored",shots:saved.shots,restored:true};
             if(!saved.round){
-              const pending=await timed("game_start",{p_game:k.id,p_req:run.startReq},progress);
+              const pending=await timed("game_start",{p_game:k.id==="rings"?"rings153":k.id,p_req:run.startReq},progress);
               if(!valid())return;
               run.round=pending.round
             }
             r=await bag().rpc("game_resume",{p_round:run.round});
             if(r.game!==k.id)throw Error("This round belongs to a different game.");
-          }else r=await timed("game_start",{p_game:k.id,p_req:run.startReq},progress);
+          }else r=await timed("game_start",{p_game:k.id==="rings"?"rings153":k.id,p_req:run.startReq},progress);
           if(!valid())return;
           if(!r.round && r.left!==0)throw Error();
           run.round=r.round;
           round={...r,readyAt:now()+Math.max(0,Math.min(30000,Number(r.min_ms)||0))};
-          return {offset:Number(r.offset)||0,note:summary(r),arcade:r.arcade,elapsed:r.elapsed_ms,shots:run.shots,restored:!!saved,receipt:r.receipt}
+          return {offset:Number(r.offset)||0,note:summary(r),arcade:r.arcade,missLimit:r.miss_limit,elapsed:r.elapsed_ms,shots:run.shots,restored:!!saved,receipt:r.receipt}
         }catch(e){
           if(!valid())return;
           if(e.why==="off"){
@@ -33897,7 +33969,7 @@ const BWK = (function () {
     function openShop(initial="Shop",source) {
       if (store||line||booth||!A.world()) return false;
       const names=["Shop","Gear","Sell","Quests","Guide"];
-      let tab=names.includes(initial)?initial:"Shop",sub=initial==="Gear"&&source?.key?"All tiers":"",state,busy=false;
+      let tab=names.includes(initial)?initial:"Shop",sub=initial==="Gear"&&source?.key?"Upgrades":initial==="Shop"&&source?.key?(source.key==="bait-basic"?"Refills":"Pearl shop"):"",state,busy=false;
       let highlight=source?.key;
       let filter="all",page=0,sort="recent";
       const picked=new Set(), root=el("div","bf510-main"), summary=el("div","bf510-total");
@@ -33920,7 +33992,7 @@ const BWK = (function () {
         if(name!=="Sell")picked.clear();
         tab=name;sub=section;receiptNote("");win.body.scrollTop=0;
         if(Date.parse(state.orders?.ends)<=Date.now())load();else draw();
-        const target=section&&body.querySelector(".fish147-pills [aria-pressed=true]");
+        const target=section&&body.querySelector(".fish147-pills [aria-pressed=true],.fish153-back");
         (target||currentTab()).focus({preventScroll:true})
       }
       for(const name of names) tabs.append(button(name,()=>navigate(name)));
@@ -33994,30 +34066,67 @@ const BWK = (function () {
         bar.setAttribute("aria-label",(goal.desc||goal.text)+" "+goal.have+" of "+goal.need);
         return bar
       }
-      function summaryCard(link=true){
-        const a=state.angler,goal=a.quests.find(q=>!q.done);
-        const box=el("section","ang-hero"),info=el("div","ang-copy");
-        info.append(el("strong","","Angler level "+a.level+" / "+a.max_level));
-        if(goal){
-          info.append(el("span","",goal.desc+" "+goal.have+"/"+goal.need),progress(goal),
-            el("small","","Free at level "+goal.level+" · "+gearNames(a,goal.level)));
-        }else info.append(el("span","","All gear quests complete"),el("small","",gearNames(a)));
-        box.append(info);
-        if(link)box.append(button("Levels ›",()=>navigate("Quests","Levels")));
-        else box.append(picture("leviathan"));
-        body.append(box)
+      // Present activity in order. Gear and quest status always come from the account.
+      function pair153(){
+        const pair=el("div","fish147-pair fish153-pair");
+        const gear=state.angler.gear.filter(g=>state.kit?g.active:g.level===1);
+        for(const g of gear){
+          const card=el("section","fish147-equipped"),info=el("div","");
+          info.append(el("small","",state.kit?"Level "+g.level+" "+(g.kind==="rod"?"rod":"bait"):g.kind==="rod"?"Free rod":"30 free uses"),el("b","",g.name));
+          card.append(picture(iconFor(g)),info);pair.append(card)
+        }
+        body.append(pair)
+      }
+      function panel153(key,heading,title,open,done=false){
+        const card=el("section","fish153-step"+(done?" fish153-done":""));
+        const box=el("div","fish153-details"),caption=el("div","fish153-name");
+        const toggle=button("",()=>{
+          const reveal=box.hidden;box.hidden=!reveal;
+          toggle.setAttribute("aria-expanded",String(reveal));
+          if(reveal)card.scrollIntoView({block:"nearest"})
+        },"fish153-toggle");
+        caption.append(el("small","",heading),el("strong","",title));
+        const icon=el("span","fish153-chev");icon.setAttribute("aria-hidden","true");
+        toggle.append(caption,icon);
+        box.id="fish153-"+key;box.hidden=!open;
+        toggle.setAttribute("aria-expanded",String(open));
+        toggle.setAttribute("aria-controls",box.id);
+        card.append(toggle,box);body.append(card);
+        return box
       }
       function goals(){
-        const a=state.angler;
-        summaryCard(false);
-        help("Your fish book counts even after a sale. Complete these goals in order to earn both upgrades automatically.");
-        for(const q of a.quests){
-          const box=el("section","ang-goal"+(q.done?" done":q.locked?" locked":""));
-          box.append(el("strong","","Lv "+q.level+" · "+q.name),el("b","",q.done?"✓ Earned":q.have+" / "+q.need),
-            el("small","",(q.kept?"Your earlier unlock carries over.":q.desc)+(q.locked?" Finish level "+(q.level-1)+" first.":"")),el("span","",gearNames(a,q.level)));
-          if(!q.done&&!q.locked)box.append(progress(q));
-          body.append(box)
+        const a=state.angler,completed=a.quests.filter(q=>q.done),goal=a.quests.find(q=>!q.done);
+        if(completed.length){
+          const history=panel153("history","✓  "+completed.length+" complete",completed.length===1?completed[0].name:"Finished quests",!goal&&tab==="Quests",true);
+          for(const q of completed){
+            const line=el("div","fish153-row");
+            line.append(el("b","","Quest "+(q.level-1)+" · "+q.name),el("small","",q.kept?"Earlier unlock kept":q.desc),el("span","",gearNames(a,q.level)));
+            history.append(line)
+          }
         }
+        if(goal){
+          const box=panel153("goal","Gear quest "+(goal.level-1),goal.name,true);
+          const meter=el("div","fish153-meter");
+          meter.append(el("span","",goal.desc),el("b","",money(goal.have)+" / "+money(goal.need)));
+          box.append(meter,progress(goal));
+          const tip=goal.level===2?"Cast at a gold fish mark on the pier.":"Sold fish count toward your goal.";
+          box.append(el("small","",tab==="Quests"?"Finish to earn "+gearNames(a,goal.level)+".":tip))
+        }else{
+          const done=el("b","fish153-all","All gear quests complete");body.prepend(done)
+        }
+      }
+      function overview153(){
+        pair153();goals();
+        if(!state.kit){
+          body.append(button("Get free rod & 30 bait",()=>trade("fish_kit",{},()=>"Starter set equipped. Walk to a fish mark to cast."),"t2-btn gold fish153-kit"));
+          return
+        }
+        const current=baitOf(state),free=state.daily?.ready&&current<state.bait_max;
+        if(state.fish.length===state.cooler_max)body.append(button("Cooler full · Sell fish",()=>navigate("Sell"),"t2-btn gold"));
+        if(ready().length)body.append(button("Claim "+money(ready().reduce((n,q)=>n+Number(q.pay),0))+" Pearls in Quests",()=>navigate("Quests","Daily"),"t2-btn fish147-ready"));
+        const links=el("div","fish147-pair fish153-links");
+        links.append(button(free?"Free refill":"Bait refills",()=>navigate("Shop","Refills"),"t2-btn"+(!current?" gold":"")),button("Pearl shop",()=>navigate("Shop","Pearl shop")));
+        body.append(links)
       }
       function odds(){
         const a=state.angler;
@@ -34074,42 +34183,37 @@ const BWK = (function () {
       }
       function gear(){
         const a=state.angler;
-        pills(["Upgrades","Odds","All tiers"]);
+        pills(["My gear","Upgrades","Odds"]);
         if(sub==="Odds")return odds();
         if(!state.kit){
+          pair153();
           body.append(button("Get the free starter set",()=>navigate("Shop"),"t2-btn gold"));
-          if(sub!=="All tiers")return
-        }
-        if(sub==="All tiers"){
-          for(let level=1;level<=a.max_level;level++){
-            heading("Level "+level);
-            for(const g of a.gear.filter(g=>g.level===level))gearRow(g)
-          }
           return
         }
-        heading("Equipped");
-        const pair=el("div","fish147-pair");body.append(pair);
-        for(const g of a.gear.filter(g=>g.active)){
-          const r=el("section","fish147-equipped"),info=el("div","");
-          info.append(el("small","","Lv "+g.level+" "+(g.kind==="rod"?"rod":"bait")),el("b","",g.name));
-          r.append(picture(iconFor(g)),info);pair.append(r)
+        if(sub==="My gear"){
+          heading("Equipped");pair153();
+          const owned=a.gear.filter(g=>g.owned&&!g.active);
+          if(owned.length){
+            heading("Also in your tackle box");
+            for(const g of owned)gearRow(g)
+          }
+          help("Your best gear equips automatically. Each refill uses your equipped bait.");
+          body.append(button("View gear quests",()=>navigate("Quests","Levels")));
+          return
         }
         const upcoming=a.gear.filter(g=>g.level===a[g.kind]+1);
         if(upcoming.length){
-          heading("Next upgrades");
-          help("Earn pairs through lifetime catches or spend Pearls for an early upgrade. Gear equips automatically.");
+          heading("Early upgrades");
+          help("Earn gear free by completing quests, or spend Pearls to equip your next upgrade now.");
           for(const g of upcoming)gearRow(g)
         }else help("Your best gear is equipped. You have a "+chance(rare())+" chance of Rare or better on each cast.");
-        summaryCard()
+        body.append(button("See equipped gear",()=>navigate("Gear","My gear")))
       }
       function shop(){
+        if(!state.kit||!["Refills","Pearl shop"].includes(sub))return overview153();
+        body.append(button("‹ Back to Shop",()=>navigate("Shop"),"t2-btn fish153-back t14-back"));
+        if(sub==="Pearl shop")return looks153();
         const a=state.angler,pack=packOf(state),current=baitOf(state),lure=lureOf(state);
-        if(!state.kit){
-          heading("Start fishing");
-          row("rod","Free starter set","Common Rod and 30 Basic Bait",button("Get free",()=>trade("fish_kit",{},()=>"Starter set equipped. Walk to a fish mark to cast."),"t2-btn gold"));
-          help("One bait per cast. Fish from a marked spot at the rail, then sell your catch here for Pearls.");
-          body.append(button("How to reel in a fish",()=>navigate("Guide")));return
-        }
         if(ready().length)body.append(button("Claim "+money(ready().reduce((n,q)=>n+Number(q.pay),0))+" Pearls in Quests",()=>navigate("Quests","Daily"),"t2-btn fish147-ready"));
         if(current===0||state.fish.length===state.cooler_max){
           if(state.fish.length===state.cooler_max)body.append(button("Cooler full · Review fish to sell",()=>navigate("Sell"),"t2-btn gold"));
@@ -34156,7 +34260,8 @@ const BWK = (function () {
           gearRow(next,true);
           help("An upgrade improves everything in your bait box and every future refill.")
         }else help("Best bait equipped. Every refill gives you "+lure.name+".");
-        summaryCard();
+      }
+      function looks153(){
         heading("Pearl exclusives");
         help("Keep these looks permanently. Equip one from your bag.");
         for(const it of state.shop.filter(x=>x.kind==="cosmetic")){
@@ -34263,11 +34368,12 @@ const BWK = (function () {
         if(sub==="Levels")return goals();
         const o=state.orders;
         if(o?.currency!=="pearls"||!o.day){help("Fishing quests are updating. Reopen Bait & Tackle shortly.");return}
-        const full=[...o.list,{...o.bonus,slot:0}],pay=full.reduce((n,q)=>n+Number(q.pay),0);
-        heading(money(pay)+" Pearls available daily");
-        help("Finish each quest in order. Claim rewards before midnight Eastern. Levels track your lifetime catches.");
+        const full=[...o.list,{...o.bonus,slot:0}];
+        heading("Daily quests");
+        help("Claim by midnight Eastern. Complete each quest to see the next.");
         for(const q of full){
           const st=q.slot?q.state:q.claimed?"claimed":q.done?"done":"locked";
+          if(st==="locked")continue;
           const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_pearl_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Quest "+q.slot:"Quest bonus")+" claimed · +"+money(r.paid)+" Pearls."),"t2-btn"+(st==="done"?" gold":""));
           b.disabled=st!=="done";
           const detail=(st==="active"?q.have+"/"+q.need:st==="done"?"Ready":st==="claimed"?"Collected":q.slot?"After quest "+(q.slot-1):"After all three")+" · "+money(q.pay)+" Pearls";
@@ -34285,18 +34391,18 @@ const BWK = (function () {
           const daily=(o?.list||[]).reduce((n,q)=>n+Number(q.pay),Number(o?.bonus?.pay||0));
           const pending=ready().reduce((n,q)=>n+Number(q.pay),0);
           heading("How to earn Pearls");
-          help("Fishing uses its own wallet. Spend Pearls here on gear, bait and the Angler Hat. Tickets and Tydraters stay separate.");
+          help("Fishing uses its own wallet. Spend Pearls on refills, early gear upgrades or items in the Pearl shop. Tickets and Tydraters stay separate.");
           row("fish-book","Sell your catch",state.fish.length?"Cooler value · "+money(worth)+" Pearls. "+money(state.fish_sales.left)+" left to earn today.":"Earn up to "+money(state.fish_sales.max)+" Pearls per day from fish sales.",button("Review fish",()=>navigate("Sell")));
           row("croaker","Daily quests",money(daily)+" Pearls outside the sale limit. "+(pending?money(pending)+" ready to claim.":"Resets at midnight Eastern."),button("View quests",()=>navigate("Quests")));
           row("rod","Free gear","Lifetime catch goals unlock both upgrades. Selling fish keeps your progress.",button("View levels",()=>navigate("Quests","Levels")));
           row("bait","Refill or upgrade","Refills add casts. Upgrades improve catch odds permanently, including for future refills.",button("View gear",()=>navigate("Gear")));
           return
         }
-        row("rod","1. Get set","Pick up the free rod and 30 bait in Shop. Claim up to 20 more bait each day.");
+        row("rod","1. Get set","Get the free rod and 30 bait in Shop. Use Bait refills to claim up to 20 more each day.");
         row("bait","2. Cast","Find a fish mark at the pier railing. Press E, use Interact or tap Cast. Each cast spends one bait. Moving cancels it.");
         row("croaker","3. Hook and reel","Hook when the bobber dips. Pull once in gold on each of three passes. An early pull, a missed band or a timeout loses the fish immediately.");
         row("fish-book","4. Sell and claim","Use Sell for fish and Quests for daily Pearl rewards. Claim before midnight Eastern.");
-        row("leviathan","5. Unlock stronger gear","Complete lifetime goals on the Levels tab in Quests or buy the next upgrade in Gear. Check Odds to see what changes.");
+        row("leviathan","5. Unlock stronger gear","Your current gear quest opens in Shop. For earlier upgrades, choose Gear and then Upgrades. Check Odds to see what changes.");
         body.append(button("See your catch odds",()=>navigate("Gear","Odds")))
       }
       function draw(){
@@ -34758,9 +34864,9 @@ const BWSocial = (function (A) {
   cottage:["Cottage","Head left across Shore Street and walk up to the Cottage sign.","home","Try the front steps and find the small balcony upstairs."],
   beach_house:["Beach House","Head straight across the street to the central FOR SALE sign.","home","Walk past the dining table and follow the Upstairs sign to the lounge. The terrace overlooks the pier."],
   trainer:["Pet Trainer","On the round pier, find the green canopy between Bait & Tackle and The Vault.","paw","Try a lesson with the trainer’s Shepherd. Then walk, feed and teach your dog Sit, Shake, Spin and Lie Down."],
-  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Hook at the dip. Pull in gold on each of three passes. One miss loses the fish. Sell catches and claim quests for Pearls to spend on gear and bait."],
+  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Start with your free kit in Shop. Catch 10 fish to unlock the next gear quest. Sell fish and claim daily quests for Pearls."],
   sand:["Sand contest","Facing the ocean, take the stairs on the right of the pier. Look for the Sand Sculptures sign beside the boardwalk.","flag","Build a new sculpture, enter it and vote for a favorite."],
-  rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Win 10, 20 or 30 tickets. Land six and score eight for three stars. Hit all nine for 15 more. A miss ends your run. Replay after 10 seconds."],
+  rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Win 10, 20 or 30 tickets. Land six and score eight for three stars. Hit all nine for 15 more. The second miss ends your run. Replay after 10 seconds."],
   cans:["Can Knockdown","Find Can Knockdown at the round dock. It’s the easiest way to start earning tickets.","game","Aim low. Knock down 10 cans for three stars. Win 5, 10 or 15 tickets."],
   hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim ahead of the moving hoop. Shoot in gold. Four baskets earn three stars. Win 7, 15 or 22 tickets."],
   vaultlive:["The Vault","Walk straight past the compass toward the gold Vault stage at the center of the far railing.","vault","Use Interact to open a vault, watch the live show or view your collection. Take the stage for up to 10 minutes. Step off or walk away to end early. After 10 minutes, others have 30 seconds to join. Private openings stay available."],
@@ -35320,6 +35426,7 @@ const BWSocial = (function (A) {
  }
  function guide(){
   const h=here(),out=!h,items=[];
+  if(!h?.preview&&!S.town.offPets&&(S.data?.treats153||S.town.dogs?.friends153?.().length))items.push(card("Dog treats","Share with a nearby dog",()=>withState(()=>treats153(guide)),mark("paw")));
   const drink=sipOption150(S);if(drink)items.push(drink);
   if(h){
    if(h.preview)items.push(lead("Free preview","Walk around as long as you like. Nothing in this room is saved."),btn("End preview",leave,"primary"));
@@ -35937,7 +36044,7 @@ const BWSocial = (function (A) {
   },"primary");
   show("Pet Trainer",[label("Free adoption lesson · "+(step+1)+" of 3"),
    box("t14-hero",portrait("german_shepherd"),lead(name,description)),
-   practice,text("Complete this lesson once. Your progress is saved.")],guide,()=>{clearTimeout(timer);s.town.demo=null})?.el.classList.add("read-lesson149")
+   practice,text("Complete this lesson once. Your progress is saved."),btn("Dog treats",()=>treats153(trainer))],guide,()=>{clearTimeout(timer);s.town.demo=null})?.el.classList.add("read-lesson149")
  }
  function trainer(){
   const d=S.data;
@@ -35955,6 +36062,7 @@ const BWSocial = (function (A) {
      text("1 · Sit +40   /   2 · Shake +60   /   3 · Spin +80   /   4 · Lie Down +100")]),
    d.dogs.length&&btn("My dogs · "+d.dogs.length,kennel),
    label("Choose a dog  ·  "+num(d.tickets)+" tickets"),grid,
+   btn("Dog treats · "+num(d.treats153||0),()=>treats153(trainer)),
    btn("Food & daily bowls",food),current()&&btn("Naming collar",collar)
   ],guide)
  }
@@ -36047,7 +36155,7 @@ const BWSocial = (function (A) {
  const mealHours=d=>(Date.parse(d.fed_until||"")-Date.now())/36e5;
  function mood(d){
   const h=mealHours(d);
-  return h>0?"Happy · "+Math.ceil(h)+"h of energy":d.first_meal?"Ready for a first meal":"Ready for food"
+  return Date.parse(d.snacked153||"")>Date.now()-30000?"Happy · Just enjoyed a treat":h>0?"Happy · "+Math.ceil(h)+"h of energy":d.first_meal?"Ready for a first meal":"Ready for food"
  }
  function feedText(d){
   const h=mealHours(d);
@@ -36096,7 +36204,7 @@ const BWSocial = (function (A) {
   if(!g.learned||s.busy||current()?.id!==d.id||s.town.offPets)return;
   if(s.surf?.atSea)return tell("Come ashore to practice with your dog.");
   close();
-  s.town.dogs.action(g.key,g.key==="sit"||g.key==="lie"?120:g.key==="paw"?4:2);
+  A.world()?.sayPet153?.(g.key);s.town.dogs.action(g.key,g.key==="sit"||g.key==="lie"?120:g.key==="paw"?4:2);
   const next=nextTrick(d);
   if(!next||practiceDue(d)?.key!==g.key){
    A.say(g.key==="sit"||g.key==="lie"?"Walk away to call your dog back.":"Good dog! · "+g.label,2500);
@@ -36143,7 +36251,7 @@ const BWSocial = (function (A) {
  function retrieve(d){
   if(S.busy)return;
   endGuide();
-  mutate("dog_call",{p_dog:d.id},()=>{A.say("✓ Retrieved "+dogName(d),2500);pet(current())})
+  mutate("dog_call",{p_dog:d.id},()=>{A.world()?.sayPet153?.("come");A.say("✓ Retrieved "+dogName(d),2500);pet(current())})
  }
  function dismiss(d){
   if(S.busy)return;
@@ -36271,7 +36379,7 @@ const BWSocial = (function (A) {
   function begin(){
    if(waiting||!valid()||cooldown(d)>0||document.hidden)return;
    waiting=true;cue.disabled=true;cue.textContent="Watch your dog…";
-   s.town.dogs.action(g.key,g.key==="sit"?60:4.8);
+   A.world()?.sayPet153?.(g.key);s.town.dogs.action(g.key,g.key==="sit"?60:4.8);
    hint.textContent={sit:"Wait until your dog is sitting still.",paw:"Watch for a raised paw.",spin:"Watch your dog turn all the way around.",lie:"Wait for your dog to lie down on the ground."}[g.key];
    timer=setTimeout(()=>{
     if(!valid())return;
@@ -36280,7 +36388,7 @@ const BWSocial = (function (A) {
      if(document.hidden||s.busy||!valid())return;
      cue.disabled=true;cue.textContent="Saving…";
      mutate("dog_train",{p_dog:d.id,p_cmd:g.key},res=>{
-      s.town.dogs.action("wag",2);
+      s.town.dogs.action("wag",2);A.world()?.sayPet153?.("good");
       if(res.learned){
        const next=nextTrick(current());
        const reward=res.reward?"✓ +"+num(res.reward)+" tickets":"Learned";
@@ -36293,6 +36401,66 @@ const BWSocial = (function (A) {
     }
    },3500)
   }
+ }
+ // Only the owner's client may invite currently nearby visitors. Lease
+ // updates stop on departure, hidden tabs, lessons and sleep.
+ function installTreats153(s){
+  const t=s.town;
+  let last="",next=0,pending=false,ended=false;
+  const clear=()=>window.BWBag.rpc("treat_near153",{p_dog:null,p_guests:[]}).catch(()=>{});
+  async function sync(){
+   if(pending||ended||!live(s)||!t.dogs?.guests153)return;
+   const {dog,guests}=t.dogs.guests153(),key=guests.length?[dog,...guests].join("/"):"";
+   if(last===key&&(!key||performance.now()<next))return;
+   pending=true;
+   try{
+    await window.BWBag.rpc("treat_near153",{p_dog:dog,p_guests:guests});
+    last=key;next=performance.now()+5900;
+    if(ended&&last)clear()
+   }catch{next=performance.now()+2300;last=key}
+   finally{pending=false}
+  }
+  t.snack153=id=>{
+   if(!live(s)||!t.dogs.treat153(id))return;
+   if(id===s.id){
+    A.say((current()?dogName(current()):"Your dog")+" got a treat!");
+    if(!s.busy&&current())current().snacked153=new Date().toISOString()
+   }
+  };
+  const timer=setInterval(sync,470);
+  document.addEventListener("visibilitychange",sync);
+  s.stopTreats153=()=>{
+   ended=true;clearInterval(timer);document.removeEventListener("visibilitychange",sync);
+   t.snack153=null;if(last&&!pending)clear()
+  }
+ }
+ function treats153(back,focus){
+  if(!S||S.town.offPets)return;
+  const s=S,stock=s.data.treats153||0,again=()=>treats153(back,focus);
+  const parts=[lead(num(stock)+(stock===1?" dog treat":" dog treats"),"Walk up to another player’s dog and choose Give treat. No dog of your own needed.")];
+  const nearby=s.town.dogs.friends153();
+  if(focus)nearby.sort((a,b)=>Number(b.owner===focus)-Number(a.owner===focus));
+  if(nearby.length&&stock>0){
+   parts.push(label("Nearby dogs · 1 treat each"));
+   for(const p of nearby){
+    const name=p.name||breed(p.breed),owner=s.v.people.get(p.owner)?.n||"Nearby player",request=crypto.randomUUID();
+    const give=()=>{
+     if(!s.town.dogs.friends153().some(d=>d.owner===p.owner&&d.dog===p.dog))return tell("Move closer to this dog and try again.");
+     mutate("treat_give153",{p_owner:p.owner,p_dog:p.dog,p_req:request},result=>{
+      if(!result.replayed)s.town.dogs.treat153(p.owner,p.dog);
+      close();A.say(name+" got a treat! · "+num(s.data.treats153)+" left")
+     })
+    };
+    parts.push(card("Give treat to "+name,owner+" · "+breed(p.breed),give,portrait(p.breed)))
+   }
+   parts.push(text("Dogs can enjoy one treat every 30 seconds. Their first meal stays free."))
+  }else if(stock>0)parts.push(text("No dogs nearby. Come closer to an awake dog to share."));
+  if(stock<=25)parts.push(btn("Buy 5 treats · 10 tickets",()=>{
+   const request=crypto.randomUUID();
+   purchase("5 dog treats",10,s.data.tickets,"tickets",()=>mutate("treat_buy153",{p_req:request},again),again)
+  },stock?"":"primary"));
+  else parts.push(text("Your bag holds 30 treats. Share a few before buying another pack."));
+  show("Dog treats",parts,back)
  }
  function food(fromShop){
   if(typeof fromShop!=="function")fromShop=null;
@@ -36332,6 +36500,7 @@ const BWSocial = (function (A) {
    case "vault":return gallery();
    case "display":return display(k.slot);
    case "bed":return withState(restBed);
+   case "friend153":return withState(()=>treats153(null,k.owner));
    case "companion":return selectPet();
    case "trainer":return withState(trainer);
    case "house":return withState(()=>front(k.key))
@@ -36617,7 +36786,7 @@ const BWSocial = (function (A) {
     const q=field.value.toLowerCase().trim();
     const item=goods.find(g=>q.length>1&&g.name.toLowerCase().includes(q)||q.includes(g.key)||q.includes(g.name.toLowerCase()));
     if(item)return draw("Home",!unlocked(item)?item.name+" unlocks at Prize Counter level "+gates[item.key]+". You’re at level "+level+".":item.owned?"You own the "+item.name+". Place it on your home shelf.":item.name+" · "+num(item.price)+" tickets. "+goods147[item.key][1]);
-    if(/dog|pet|puppy|collar|bowl|food/.test(q)&&!/adopt|breed|trainer/.test(q))return draw("Pets");
+    if(/dog|pet|puppy|collar|bowl|food|treat|biscuit/.test(q)&&!/adopt|breed|trainer/.test(q))return draw("Pets");
     if(/bait|refill/.test(q)&&!/better|upgrade|level|tackle|shrimp|squid|chum|grub/.test(q))return draw("Bait");
     if(/fish|rod|pearl|tackle|bait|hook|lure|shrimp|squid|chum|grub/.test(q))return draw("Directions","Follow the arrow to Bait & Tackle for fishing upgrades.");
     if(/trainer|breed|adopt|shepherd|labra|retriever|bulldog|rottweiler/.test(q))return draw("Directions","Adopt at the Pet Trainer after the care lesson.");
@@ -36634,7 +36803,7 @@ const BWSocial = (function (A) {
     bank.textContent=key==="Bait"?num(b.pearls)+" Pearls":num(d.tickets)+" tickets";
     reply.textContent=line||({
      Home:"Welcome! We stock the basics. I’m keeping the fries. More décor unlocks at the Prize Counter.",
-     Pets:"Pet supplies are for your own dog. The trainer handles adoptions.",
+     Pets:"Share a treat with another player’s dog. Bowls and collars are for your dog.",
      Bait:"One refill tops up your equipped bait. Visit Bait & Tackle for gear upgrades.",
      Directions:"Pick a destination and follow the arrow. Each specialist handles their own upgrades."
     })[key];
@@ -36650,10 +36819,11 @@ const BWSocial = (function (A) {
      const next=goods.filter(g=>!unlocked(g)).sort((a,b)=>gates[a.key]-gates[b.key])[0];
      if(next)list.append(text("More décor at Prize Counter level "+gates[next.key]+"."),find(0))
     }else if(key==="Pets"){
+     if(!s.town.offPets)list.append(product147("treats","Dog treats","5 for 10 tickets · Share with nearby dogs",()=>treats153(back),mark("paw")));
      if(d.dogs.length&&d.food&&!s.town.offPets){
       list.append(product147("food","Food bowls",d.food.pack+" for "+num(d.food.tickets)+" tickets · "+d.food.free+" free daily",()=>food(back),mark("paw")));
       if(current())list.append(product147("collar","Naming collar",current().collar!=null?"✓ Owned · Change name or color":num(d.collar_price)+" tickets per dog",()=>collar(back),mark("paw")))
-     }else list.append(text("Meet the trainer and adopt a dog first."));
+     }else list.append(text("Adopt your own dog to unlock bowls and collars."));
      list.append(find(2))
     }else if(key==="Bait"){
      const have=bag.get("bait-basic")?.qty||0;
@@ -36842,6 +37012,7 @@ const BWSocial = (function (A) {
   t.homeCommand=homeCommand;
   A.flag("premiumItems",premiumInventory);A.flag("town514",t);s.surf=surfQuest(s);
   v.people.forEach(arrival);
+  installTreats153(s);
   installSip150(s);s.timer=setInterval(tickHUD,125);load(s);tikiRestore149(s)
  }
  // Keyboard, controller and Quick share the same ownership and visit checks.
@@ -36877,7 +37048,7 @@ const BWSocial = (function (A) {
   A.key(key,e=>{if(!e?.repeat&&!e?.isComposing)homeCommand(id)})
  }
  function stop(){
-  if(!S)return;stopRadio147();const s=S;s.bell?.end();clearInterval(s.timer);s.surf?.stop();s.panel?.close();
+  if(!S)return;stopRadio147();const s=S;s.stopTreats153?.();s.bell?.end();clearInterval(s.timer);s.surf?.stop();s.panel?.close();
   endGuide(s);
   s.town.needle148=null;s.town.aim148=null;
   document.removeEventListener("visibilitychange",s.refreshCup150);

@@ -234,5 +234,21 @@ export function soundscape(signal,settings,ctx,places=null){
  function splash(){
   if(!dead&&clips.surf&&ac.state==='running')play('surf',feet,2.5,1.34,.018,.57,1.46,1.15)
  }
- return {slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,radio147:b=>radio147=!!b,menuMusic}
+ // Two mono voice tracks. Each cue has a one-second slot, including
+ // its own quiet lead and release. Do not restart or duck the location theme.
+ const voiceLoads=new Map();
+ let voiceSeq=0,voiceEnd=0;
+ function command153(cmd,body){
+  const slot=['sit','paw','spin','lie','come','good'].indexOf(cmd);
+  const ok=()=>!dead&&!signal.aborted&&settings.effects>0&&settings.master>0&&!settings.muted&&!document.hidden;
+  if(slot<0||!ok()||ac.currentTime<voiceEnd)return;
+  const key=body==='female'?'pet-female153':'pet-male153',seq=++voiceSeq,at=performance.now();
+  resume();
+  if(!clips[key]&&!voiceLoads.has(key))voiceLoads.set(key,load(key).catch(()=>{}).finally(()=>voiceLoads.delete(key)));
+  Promise.resolve(voiceLoads.get(key)).then(()=>{
+   if(!ok()||!clips[key]||seq!==voiceSeq||performance.now()-at>1200||ac.state!=='running')return;
+   voiceEnd=play(key,feet,slot,.995,.006,.018,1,1.3)-.035
+  })
+ }
+ return {command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,radio147:b=>radio147=!!b,menuMusic}
 }

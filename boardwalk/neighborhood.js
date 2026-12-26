@@ -1,11 +1,11 @@
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
-import {tiki} from './tiki.js?v=95408f1d';
-import {supply} from './supply.js?v=95408f1d';
+import {tiki} from './tiki.js?v=dda5d428';
+import {supply} from './supply.js?v=dda5d428';
 import {directions,bearing148} from './directions.js?v=14bd4bd3';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=95408f1d';
-import {homeRoom} from './home-room.js?v=95408f1d';
-import {companions,lesson,collars,breeds} from './companions.js?v=95408f1d';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=dda5d428';
+import {homeRoom} from './home-room.js?v=dda5d428';
+import {companions,lesson,collars,breeds} from './companions.js?v=dda5d428';
 import {kiosks} from './layout.js?v=5e737daa';
 
 const keys=['','starter','cottage','beach_house'];
@@ -214,7 +214,17 @@ export function neighborhood(env){
    return Math.abs(q.z)<1&&Math.hypot(rect.left+rect.width*(1+q.x)/2-e.clientX,rect.top+rect.height*(1-q.y)/2-e.clientY)<r
   };
   let stationHit;const a=near(),dog=dogs.mine;
-  if(!room?.preview&&dog?.visible&&hit(dog.position,54,.42))stationHit=station('companion','My dog');
+  const score153=p=>{
+   const q=new T.Vector3(p.x,p.y+.42,p.z).project(cam);
+   return Math.abs(q.z)<1?Math.hypot(rect.left+rect.width*(1+q.x)/2-e.clientX,rect.top+rect.height*(1-q.y)/2-e.clientY):Infinity
+  };
+  let best153=54;
+  if(!room?.preview&&dog?.visible&&(best153=Math.min(best153,score153(dog.position)))<54)stationHit=station('companion','My dog');
+  if(!town.petLesson)for(const p of dogs.friends153()){
+   const score=score153(p.position);
+   if(score<best153){best153=score;stationHit=station('friend153','Give treat',{owner:p.owner})}
+  }
+  if(stationHit){town.onTap?.(stationHit);return}
   else if(room)stationHit=roomHit(e,rect);
   else if(a?.key){
    const tier=keys.indexOf(a.key);

@@ -1,7 +1,7 @@
 // The existing beach bar mesh is centered on (19.5, 3.5). Local +Z is the ramp.
 // Each static batch draws once. Coco uses separate head, bill and wing pivots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=95408f1d';
+import {batch,signInk} from './tackle.js?v=dda5d428';
 
 const deep=0x092b43,ink=0x112033,teal=0x007f75,leaf=0x13b984,lime=0x98d83b,cream=0xfff3cb,
       amber=0xffba36,coral=0xf35142,red=0xaf3931,plum=0xa6205a,pink=0xff6681,white=0xfffffe,pi=Math.PI;

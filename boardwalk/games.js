@@ -1,13 +1,13 @@
-// Ring Toss ends on the first miss or ninth throw. Other games last five throws. Account tickets are
+// Ring Toss ends on the second miss or ninth throw. Other games last five throws. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
 import {makeStage} from './fair-stage.js?v=9d365ffc';
-import {shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=8d3e1957';
+import {shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=dda5d428';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
 const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
 const names={rings:'Ring Toss',cans:'Can Knockdown',hoops:'Hoop Shot'};
 const tiers={rings:[1,4,8],cans:[3,6,10],hoops:[2,6,8]};
-const rules={rings:'First miss ends the run. Land all 9 for +15.',cans:'Aim low. Knock down 10 cans for three stars.',hoops:'Lead the moving basket. Each shot is worth 2.'};
+const rules={rings:'Two misses end the run. Land all 9 for +15.',cans:'Aim low. Knock down 10 cans for three stars.',hoops:'Lead the moving basket. Each shot is worth 2.'};
 const prizes={cans:'5 / 10 / 15',hoops:'7 / 15 / 22',rings:'10 / 20 / 30'};
 // A complete sweep takes 20 s. The server repeats this calculation using
 // the recorded release time, including a 180 ms wind-up and 600 ms flight.
@@ -137,7 +137,7 @@ h2{font-size:30px;margin:6px 0 13px}
    stick uses the Boardwalk's thumb position, including the home inset. */
 #readout{display:contents}
 #thumb,#gesture,#aimLabel,#fireLabel{display:none}
-.twin{--edge:clamp(16px,7%,66px);--safe:env(safe-area-inset-bottom,0px)}
+.twin{--edge:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px),clamp(8px,3.2cqw,70px));--diameter:clamp(126px,min(39.5cqw,29cqh),176px);--lift:clamp(18px,4cqh,55px);--safe:env(safe-area-inset-bottom,0px)}
 .twin #readout{position:absolute;inset:var(--top) 0 auto;display:grid;justify-items:center;gap:7px;pointer-events:none}
 .twin #readout :is(header,#tip,#skill){position:relative;inset:auto;transform:none}
 .twin #tip{padding:6px 11px;text-align:center;text-wrap:balance;font-size:clamp(13px,3.35cqw,16px)}
@@ -152,9 +152,9 @@ h2{font-size:30px;margin:6px 0 13px}
 .twin #help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
 .twin #bar{position:absolute;inset:0}
 .twin :is(#thumb,#gesture){display:grid;place-items:center;position:absolute;top:0;width:106px;height:106px;border-radius:50%}
-.twin #thumb{left:var(--edge);border:2px solid #daffffc2;background:#0629419e;box-shadow:inset 0 0 0 6px #edffff13,0 2px 7px #082a4344}
-.twin #thumb svg{color:#bffcf3}
-.twin #knob{position:absolute;width:42px;height:42px;border-radius:50%;background:radial-gradient(ellipse at 40% 15%,white,#97f1e1);border:2px solid #ebffff;box-shadow:0 2px 7px #05253dcc,inset 0 -3px 3px #25919b55}
+.twin #thumb{left:var(--edge);top:auto;bottom:calc(40px + var(--lift));width:var(--diameter);height:var(--diameter);border:2px solid #daffffc2;background:#0629419e;box-shadow:inset 0 0 0 6px #edffff13,0 2px 7px #082a4344}
+.twin #thumb svg{width:95%;height:95%;color:#bffcf3}
+.twin #knob{position:absolute;width:34%;height:34%;border-radius:50%;background:radial-gradient(ellipse at 40% 15%,white,#97f1e1);border:2px solid #ebffff;box-shadow:0 2px 7px #05253dcc,inset 0 -3px 3px #25919b55}
 .twin :is(#gesture,#throw){right:var(--edge)}
 .twin #throw{position:absolute;top:7px;margin-right:7px;border-radius:50%;width:92px;min-width:0;height:92px;padding:0;color:transparent;overflow:hidden;background:linear-gradient(145deg,#ffe6a0,#ffb532);border:3px solid #ffedb1;box-shadow:0 4px 0 #ac5620,0 6px 14px #04223955,inset 0 -4px 8px #df821833}
 .twin #gesture{color:#082e46;pointer-events:none}
@@ -168,9 +168,9 @@ h2{font-size:30px;margin:6px 0 13px}
 @keyframes tapCue{0%,100%{transform:scale(.83)}42%{transform:scale(1.07)}}
 @media(prefers-reduced-motion:reduce){.twin #gesture .go,.twin #gesture .tap{animation:none}}
 .twin :is(#aimLabel,#fireLabel){position:absolute;display:grid;bottom:6px;height:29px;text-align:center;place-items:center;width:max-content;max-width:48%;font-size:clamp(13px,3.45cqw,16px);color:white;font-weight:800;white-space:nowrap;background:#06233aed;padding:3px 10px;border-radius:16px;border:1px solid #d9fffa77}
-.twin #aimLabel{left:calc(var(--edge) + 53px);transform:translateX(-50%);color:#adffef}
-.twin #fireLabel{right:calc(var(--edge) + 53px);transform:translateX(50%);color:#ffdc80}
-.twin #pay{position:absolute;top:12px;width:clamp(56px,calc(86% - 220px),82px);padding:7px 5px;font-size:clamp(12px,3.6cqw,15px);font-variant-numeric:tabular-nums;background:#061e35e8;border:1px solid #f9e4a462;border-radius:12px}
+.twin #aimLabel{bottom:calc(6px + var(--lift));left:calc(var(--edge) + var(--diameter)/2);transform:translateX(-50%);color:#adffef}
+.twin #fireLabel{right:max(84px,calc(var(--edge) + 53px));transform:translateX(50%);color:#ffdc80}
+.twin #pay{position:absolute;top:12px;left:calc((100% + var(--diameter) - 99px)/2);transform:translateX(-50%);width:clamp(56px,calc(100% - var(--diameter) - 2*var(--edge) - 111px),82px);padding:7px 5px;font-size:clamp(12px,3.6cqw,15px);font-variant-numeric:tabular-nums;background:#061e35e8;border:1px solid #f9e4a462;border-radius:12px}
 .twin #pay small{font-size:10px;line-height:1;color:#fff3cc;text-transform:uppercase;letter-spacing:.02em;margin-bottom:5px}
 .twin #pay span{display:grid;gap:3px}
 .twin #pay b{display:flex;align-items:center;justify-content:space-between;padding:0 3%;color:white}
@@ -201,6 +201,16 @@ h2{font-size:30px;margin:6px 0 13px}
 .twin.tight #readout{gap:3px}
 .twin.tight #skill{padding-block:4px}
 .twin.tight #readout header{padding-block:2px}
+/* In landscape keep the skill meter and scoreboard side by side. */
+@container (min-width:560px) and (max-height:535px){
+ .twin #readout{padding-inline:max(6px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));grid-template-columns:min(41%,260px) min(57%,385px);justify-content:center;align-items:center}
+ .twin #readout header{grid-area:1/2;width:100%;gap:6px}
+ .twin #readout #skill{grid-area:1/1;width:100%;gap:6px}
+ .twin #readout h1{font-size:17px}
+ .twin #readout aside{gap:6px}
+ .twin #readout aside div{font-size:18px}
+ .twin #readout aside div+div{padding-left:6px}
+}
 `;
 export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,light=false}){
  if(!Object.hasOwn(names,id))throw new Error('Unknown midway game');
@@ -232,6 +242,9 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  const $=s=>root.querySelector(s),view=$('#stage'),aim=$('#aim'),tip=$('#tip'),bar=$('#needle'),button=$('#throw'),over=$('#over');
  const main=$('main');
  const rings=id==='rings',hoops=id==='hoops',cans=id==='cans',shotsPerRound=rings?9:5;
+ // Only the server can select the earlier rule for an in-progress round.
+ let missLimit=2;
+ const outOfRings=()=>shots.length>=shotsPerRound||(rings&&shots.length-landed>=missLimit);
  let landed=0,replayDeadline=0,classic=false,roundOrigin=0;
  const skill=$('#skill'),caption=$('#caption'),pip=$('#pip');
  const elapsed=()=>Math.max(0,Math.floor(performance.now()-roundOrigin));
@@ -301,8 +314,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  }
  function twinMove(e){
   if(left?.id===e.pointerId){
-   const x=e.clientX-left.x,y=e.clientY-left.y,d=Math.hypot(x,y),k=Math.min(1,34/Math.max(1,d));
-   const f=Math.pow(clamp((d-4)/30,0,1),1.55)/Math.max(1,d);
+   const x=e.clientX-left.x,y=e.clientY-left.y,d=Math.hypot(x,y),k=Math.min(1,left.travel/Math.max(1,d));
+   const f=Math.pow(clamp((d-4)/(left.travel-4),0,1),1.55)/Math.max(1,d);
    left.dx=x*f;left.dy=y*f;
    knob.style.transform='translate('+x*k+'px,'+y*k+'px)'
   }else if(right?.id===e.pointerId&&!rings&&Math.hypot(e.clientX-right.x,e.clientY-right.y)>24){
@@ -316,10 +329,10 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   }
   const rect=view.getBoundingClientRect(),r=thumb.getBoundingClientRect();
   const x=e.clientX,y=e.clientY;
-  // Generous catchment below the avatar. Motions stay assigned to their
-  // original finger even when the two thumbs cross over the center line.
-  if(x<rect.left+rect.width*.47&&y>=r.top-24){
-   if(!left)left={id:e.pointerId,x,y,dx:0,dy:0};
+  // Only touches starting on the visible circular pad take control.
+  // A longer physical throw makes small thumb adjustments more precise.
+  if(Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)<=r.width/2){
+   if(!left)left={id:e.pointerId,x,y,travel:r.width*.322,dx:0,dy:0};
    return
   }
   if(right||y<rect.top+rect.height*.22||rings&&x<rect.left+rect.width*.48||!shown)return;
@@ -422,6 +435,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   started=Promise.resolve().then(()=>onStart?.(message=>{if(turn===epoch&&!dead)hint(message)})).catch(()=>false);
   const options=await started;if(turn!==epoch)return;
   classic=options?.arcade===145;
+  missLimit=options?.missLimit===1?1:2;
+  $('h1').textContent=names[id];
   roundOrigin=performance.now()-Math.max(0,Number(options?.elapsed)||0);
   if(hoops&&!classic&&options?.restored&&options.shots?.length){
    const latest=options.shots[options.shots.length-1].ms;
@@ -446,9 +461,9 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
      const n=rings3d.filter(m=>m.visible&&Math.hypot(m.position.x-h.u,m.position.z-h.v)<.2).length;
      const m=rings3d[landed++];m.position.set(h.u,.023+n*.049,h.v);m.visible=true
     }
-    if(rings&&!h.points||shots.length===shotsPerRound)break
+    if(outOfRings())break
    }
-   if(options.receipt||shots.length===shotsPerRound||rings&&shots.length!==landed){
+   if(options.receipt||outOfRings()){
     $('#round').textContent=shots.length+' / '+shotsPerRound;$('footer').hidden=true;finish();return
    }
   }
@@ -456,6 +471,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   hint(options?.restored?'Round restored · Throw '+(shots.length+1)+' of '+shotsPerRound:firstTip);ready();
  }
  function ready(){
+  if(rings&&shots.length>landed)$('h1').textContent='Last chance';
   flight=null;charge=null;button.disabled=false;button.classList.remove('held');projectile.visible=true;
   $('#score').textContent=score;$('#round').textContent=(shots.length+1)+' / '+shotsPerRound;
   if(!standing.some(Boolean))resetCans();
@@ -487,7 +503,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    $('#result').textContent=stars===3?'All three stars!':targets[stars]+' points for '+(stars===0?'your first star':(stars+1)+' stars');
    if(!stars&&targets[0]===1)$('#result').textContent='1 point for your first star';
    if(rings){
-    roundTag.textContent=hitCount===9?'Perfect run!':'First miss · Run over';
+    roundTag.textContent=hitCount===9?'Perfect run!':shots.length-hitCount<missLimit?'All nine thrown':missLimit===1?'Run over':'Second miss · Run over';
     $('h2').textContent=hitCount+' / 9 landed';
     $('#result').textContent=total+' point'+(total===1?'':'s')+' · '+stars+' of 3 stars'+(stars<3&&!classic?' · 6 hits and 8 points for 3 stars':'')
    }
@@ -547,7 +563,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    if(!mouse||!point(event||mouse))return null;
    p=.5
   }else main.classList.remove('tracking');
-  return ringShot(position,pitch,p,now*.001)
+  return ringShot(position,pitch,p,now*.001,mode==='touch' ? .9 : 1)
  }
  function ringImpact(shot){
   const h=judge(id,shots.length,shot,standing,offset);
@@ -584,7 +600,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const h=f.hit;f.marked=true;if(rings&&h.points)landed++;score+=h.points;$('#score').textContent=score;tip.hidden=false;
   let miss='Missed it. Try again.';
   if(rings){
-   if(f.ring.glass)miss='Clipped the bottle. Aim for the neck.';
+   if(!h.points&&!outOfRings())miss='First miss · Keep going! One more ends it.';
+   else if(f.ring.glass)miss='Clipped the bottle. Aim for the neck.';
    else if(h.z>.66)miss='Short throw. Aim farther back.';
    else if(h.z<-.66)miss='Too far. Ease up on the throw.';
    else miss='Between bottles. Adjust your angle.'
@@ -704,7 +721,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   mark(f);
   f.fall.forEach(({m})=>m.visible=false);
   flight=null;
-  if(shots.length>=shotsPerRound||rings&&!f.hit.points){stage.ballShadow.visible=false;finish()}else ready()
+  if(outOfRings()){stage.ballShadow.visible=false;finish()}else ready()
  }
  const keyboard=['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter','Escape'];
  function input(dt){

@@ -1,33 +1,33 @@
-import {vaultStage} from './vault-stage.js?v=95408f1d';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=95408f1d';
+import {vaultStage} from './vault-stage.js?v=dda5d428';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=dda5d428';
 import {enterCourt} from './court.js?v=18a1fb25';
-export {previewDog} from './pet-preview.js?v=5e737daa';
+export {previewDog} from './pet-preview.js?v=dda5d428';
 export {dogPortrait} from './player-asset.js?v=5e737daa';
 export {reelChallenge} from './reeling.js?v=218c7a88';
-import {sandBeach} from './sand-beach.js?v=95408f1d';
-import {tourPanel} from './tour.js?v=95408f1d';
+import {sandBeach} from './sand-beach.js?v=dda5d428';
+import {tourPanel} from './tour.js?v=dda5d428';
 export {shoreAction} from './beach.js?v=14bd4bd3';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
 export {activity} from './activity.js?v=95408f1d';
 import {kiosks,nearestGame} from './layout.js?v=5e737daa';
-export {loadGame} from './fair.js?v=95408f1d';
-import {fairground} from './fair.js?v=95408f1d';
+export {loadGame} from './fair.js?v=dda5d428';
+import {fairground} from './fair.js?v=dda5d428';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=95408f1d';
+import {pier,rod,spots,shop} from './tackle.js?v=dda5d428';
 import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=95408f1d';
 import {icon} from './catch-art.js?v=95408f1d';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=95408f1d';
+import {life} from './life.js?v=dda5d428';
 import * as street from './land.js?v=14bd4bd3';
 import {valid,slots,clamp,surface} from './land.js?v=14bd4bd3';
-import {neighborhood,tourHeight} from './neighborhood.js?v=95408f1d';
+import {neighborhood,tourHeight} from './neighborhood.js?v=dda5d428';
 import {clearWardrobe} from './wardrobe.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=95408f1d';
-import {coast} from './scene.js?v=95408f1d';
-import {controls} from './controls.js?v=95408f1d';
-import {soundscape} from './audio.js?v=14bd4bd3';
+import {person,dispose} from './person.js?v=dda5d428';
+import {coast} from './scene.js?v=dda5d428';
+import {controls} from './controls.js?v=dda5d428';
+import {soundscape} from './audio.js?v=dda5d428';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -437,7 +437,17 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    labels.push({l,r,t,b});tag.style.transform='translate3d('+Math.round(l)+'px,'+Math.round(t)+'px,0)' 
   }
  }
+ const touchPrompt=window.matchMedia?.('(pointer:coarse)');
+ const hud153=container.closest('#bw')?.querySelector('.bw-use');
+ let last153=-1;
  function bubbles(){
+  // Project the top of the local avatar through the current camera. Even
+  // while looking straight down, keep the lower half free for the thumbs.
+  if(hud153&&touchPrompt?.matches&&!hud153.hidden&&hud153.querySelector('[data-station]:not([hidden]):not([data-station=""])')){
+   B.copy(player.pivot.position);B.y+=(player.model?.height||1.83)+.24;B.project(cam);
+   const h=B.z<1&&B.z>-1&&player.pivot.visible?Math.round(Math.min(.46*height,height*.5*(1-B.y)-9)):Math.round(.34*height);
+   if(h!==last153){last153=h;hud153.classList.toggle('tight153',h<218);hud153.style.setProperty('--above-head',h+'px')}
+  }
   if(player.speech&&!player.tag){
    const p=player.pivot.position;
    B.copy(p);B.y+=(player.model?.height||1.8)+.22;B.project(cam);
@@ -568,6 +578,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    D.copy(p);D.y+=surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
    if(!radius)radius=baseRadius();
    if(!paused)radius=approach(radius,desired||baseRadius(),1-Math.exp(-dt*14));
+   // At full pinch zoom leave room for the phone cutout, prompts and tall hats.
+   if(touchPrompt?.matches&&!room&&!surf.wet)D.y+=.14*clamp((2.25-radius)/.6,0,1);
    // Keep the desired distance while a wall shortens the actual boom.
    const tilt=Math.max(pitch,-Math.asin((surf.wet?.42:1)/radius));
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
@@ -699,7 +711,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    },
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
-   radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
+   sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
    correctHome:at=>!!room&&!room.preview&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&relocate(town.world({x:at.x,z:at.z,yaw:at.r})),
    relocate:at=>!room&&relocate(at)}
  }catch(e){destroy();throw e}

@@ -1,5 +1,5 @@
 import {mastery} from './mastery.js?v=95408f1d';
-import {actions} from './poses.js?v=14bd4bd3';
+import {actions} from './poses.js?v=dda5d428';
 import * as T from './three.js?v=18a1fb25';
 import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=18a1fb25';
 
@@ -300,5 +300,5 @@ export async function person(avatar,signal){
    clearance=Math.max(clearance,group.position.y+scale*top+.06)
   }
  }
- return {group,update,setMastery,height,clearance,act:gestures.act,grip:gestures.grip,surf};
+ return {group,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:gestures.act,grip:gestures.grip,surf};
 }
