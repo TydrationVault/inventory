@@ -24,7 +24,7 @@ export function soundscape(signal,settings,ctx){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  const last={wood:-1,sand:-1};
  let wave=0,song=0,bag=[],recent=-1;
  const playing=new Set();
@@ -40,6 +40,7 @@ export function soundscape(signal,settings,ctx){
  // Load only the booth the player entered. Late responses never start a
  // previous song. Stop and release the source when the court is disposed.
  let wanted=null,live=null,menu=null,smoothUntil=0;
+ let radio147=false;
  function menuMusic(id){
   menu=['pet-lesson','tackle-shop'].includes(id)?id:null;
   if(menu&&!settings.muted&&settings.music)resume()
@@ -75,7 +76,7 @@ export function soundscape(signal,settings,ctx){
   set(master,settings.muted||document.hidden?0:settings.master/100);
   const booth=['rings','cans','hoops'].includes(game);
   choose(settings.music&&!settings.muted?(booth?'pier-'+game:menu):null);
-  music.gain.setTargetAtTime(live?0:settings.music/100,t,t<smoothUntil?.62:.12);set(arcade,settings.music/100);
+  music.gain.setTargetAtTime(live||radio147?0:settings.music/100,t,t<smoothUntil?.62:.12);set(arcade,settings.music/100);
   set(feet,settings.effects*.007);
   set(surf,settings.ocean*.01*oceanLevel(z,booth,x));
   if(ac.state!=='running')return;
@@ -148,10 +149,17 @@ export function soundscape(signal,settings,ctx){
   play('angler-hello',feet,0,clips['angler-hello'].duration,.008,.042,1,1.65)
  }
  function trainer(){if(!clips.trainer||dead||settings.muted||!settings.effects||!settings.master||document.hidden||ac.state!=='running')return false; play('trainer',feet,0,clips.trainer.duration,.008,.042,1,1.1);return true}
+ function pip(){
+  if(!clips.pip||dead||settings.muted||document.hidden||!settings.effects||!settings.master||ac.state!=='running')return false;
+  play('pip',feet,0,clips.pip.duration,.008,.04,1,1.3);return true
+ }
  function kai(){
   const key='kai-hello';
   if(!clips[key]||dead||settings.muted||document.hidden||!settings.effects||!settings.master||ac.state!=='running')return false;
   play(key,feet,0,clips[key].duration,.008,.04,1,1.65);return true
  }
- return {tick,step,cue,fairCue,destroy,greet,trainer,kai,menuMusic}
+ function splash(){
+  if(!dead&&clips.surf&&ac.state==='running')play('surf',feet,2.5,1.34,.018,.57,1.46,1.15)
+ }
+ return {splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,radio147:b=>radio147=!!b,menuMusic}
 }

@@ -1,6 +1,6 @@
 // Left as you approach the circle. Both banks have three unshared casting marks.
 import * as T from './three.js?v=18a1fb25';
-import {person} from './person.js?v=18a1fb25';
+import {person} from './person.js?v=218c7a88';
 import {counter,castingAngles} from './dock.js?v=7dd02151';
 export const spots=castingAngles.map(a=>({
  x:14.8*Math.cos(a),z:counter.z+14.8*Math.sin(a),yaw:Math.PI/2+a
@@ -222,31 +222,99 @@ function build(pivot){
  const shaft=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}));
  shaft.frustumCulled=false;all.add(shaft);
  const grip=new V(),tip=new V(),end=new V(),tmp=new V();
- let painted=false;
+ // The same shaft, line and grip underlie all seven rods. Each level has
+ // its own lacquer, ferrule, reel rim, finial and marking on the foregrip.
+ let painted=0,level=1,trim,gem;
+ const styles=[
+  null,['Common',navy,amber,0xeeeecc],['Tide',0x0cab82,0x98ffbc,0x096f65],
+  ['Coral',0xe64354,0xffb352,0xffedba],['Storm',0x6743bb,0x80f1ff,0xeabaff],
+  ['Abyss',0x17396a,0xffa82b,0xffec87],['Aurora',0xe244c7,0x68ffe6,0x775bff],
+  ['Leviathan',0xffae28,0x0f365f,0x70faff]
+ ];
+ function upgrade(special){
+  const skin=special===true||special<0;
+  level=Number.isInteger(special)?Math.max(1,Math.min(Math.abs(special),7)):1;
+  const [label,pole,band,edge]=styles[level];
+  painted=special;
+  all.userData.rod=label;all.userData.striped=skin;
+  color.array.set(skin?striped:normal);
+  if(level>1){
+   const core=new T.Color(pole),wrap=new T.Color(band),shine=new T.Color(edge);
+   for(let i=0;i<34;i++){
+    const segment=Math.max(0,(i-1)>>1);
+    if(skin&&segment>=7&&segment<14)continue;
+    const tone=segment===15||segment===4?shine:segment%5===0?wrap:core;
+    for(let j=0;j<4;j++)color.setXYZ(4*i+j,tone.r,tone.g,tone.b)
+   }
+  }
+  color.needsUpdate=true;
+  for(const m of [trim,gem])if(m){all.remove(m);m.material.dispose();m.geometry.dispose()}
+  trim=gem=null;
+  if(level===1)return;
+  const b=batch(),jewel=batch(),z=.39;
+  b.tube(0,0,.22,0,0,.38,.045,.052,pole,10);
+  b.tube(0,0,.36,0,0,.43,.054,.035,band,10);
+  b.tube(0,0,-.32,0,0,-.23,.055,.035,band,10);
+  b.tube(0,0,-.33,0,0,-.35,.049,.012,edge,10);
+  for(const side of [-1,1]){
+   const X=side*.095;
+   b.tube(side*.061,-.125,.015,X,-.125,.015,.081,.081,pole,12);
+   b.tube(X,-.125,.015,side*.108,-.125,.015,.061,.051,band,10);
+   b.tube(side*.108,-.125,.015,side*.118,-.125,.015,.036,.016,edge,6);
+  }
+  const spike=(x,y,Z,X,Y,E,r,col)=>b.tube(x,y,Z,X,Y,E,r,.002,col,5);
+  const barb=(p,q,r,col)=>b.tri([0,...p],[0,...q],[0,...r],col);
+  if(level===2){
+   for(let i=0;i<2;i++)barb([.02,z+i*.057],[.114,z-.04+i*.057],[.015,z+.095+i*.057],i?edge:band);
+  }else if(level===3){
+   for(const s of [-1,1]){
+    spike(0,0,z,0,s*.122,z+.10,.045,pole);
+    spike(0,s*.073,z+.06,0,s*.12,z+.016,.029,band);
+    spike(0,s*.08,z+.06,0,s*.047,z+.17,.028,edge)
+   }
+  }else if(level===4){
+   for(const s of [-1,1]){
+    const a=[0,s*.019,.31],c=[0,s*.116,.46],d=[0,s*.052,.46],e=[0,s*.128,.61];
+    b.tri(a,c,d,edge);b.tri(c,d,e,band)
+   }
+  }else if(level===5){
+   for(const s of [-1,1])for(let i=0;i<3;i++)barb([0,z+i*.084],[s*(.188-i*.039),z-.089+i*.105],[0,z+.112+i*.084],i===1?edge:band)
+  }else if(level===6){
+   for(let i=0;i<9;i++){
+    const a=i*tau/9;
+    spike(0,0,z,.106*Math.sin(a),.151*Math.cos(a),z+.193+.049*Math.sin(3*a),.038,[edge,band,pole][i%3])
+   }
+  }else{
+   for(const s of [-1,1]){
+    b.tube(0,0,z,0,s*.12,z+.12,.058,.034,pole,7);
+    spike(0,s*.12,z+.12,0,s*.119,z+.35,.037,edge);
+    for(let i=0;i<3;i++)barb([0,z+.093+i*.064],[s*(.202-i*.038),z-.039+i*.112],[0,z+.205+i*.064],i===1?edge:pole)
+   }
+   b.tube(0,0,.39,0,0,.75,.05,.032,band,8);
+   spike(0,0,.68,0,0,.86,.046,pole)
+  }
+  trim=b.mesh(all,true);trim.name=label+' fittings';
+  for(const s of [-1,1]){
+   const r=.032+.005*level;
+   jewel.tube(0,0,0,0,0,s*r*1.66,r,.001,s===1?edge:band,6);
+   if(level>=5)jewel.tube(0,0,0,0,s*r*1.82,0,r*.32,.001,pole,4)
+  }
+  gem=jewel.mesh(all,true);gem.name=label+' tip'
+ }
+
  function quad(i,p,r){
   attr.setXYZ(4*i,p.x-r,p.y,p.z);attr.setXYZ(4*i+1,p.x,p.y+r,p.z);
   attr.setXYZ(4*i+2,p.x+r,p.y,p.z);attr.setXYZ(4*i+3,p.x,p.y-r,p.z)
  }
  function ring(i,p,r){
   if(i>=17)return quad(i+17,p,r);
-  if(painted)r*=1.36;
+  if(level>1||painted<0||painted===true)r*=1.42+level*.083;
   quad(i*2,p,r);quad(i*2+1,p,r)
  }
  return (kind,t,model,special=false,haul=0,stroke=1)=>{
   const beat=stroke<1?Math.sin(stroke*Math.PI):0;
   all.visible=!!kind&&!!model?.grip;if(!all.visible)return;
-  if(painted!==special){
-   painted=special;color.array.set(painted?striped:normal);
-   if(typeof special==="number"&&special>1){
-    const [pole,trim]=[[0,0],[navy,amber],[0x086956,0x91ffd8],[0xd84450,0xffda8f],[0x573092,0x98efff],[0x163657,0xffac27]][special];
-    const core=new T.Color(pole),band=new T.Color(trim);
-    for(let i=0;i<34;i++){
-     const c=i%8<2||i>=31?band:core;
-     for(let j=0;j<4;j++)color.setXYZ(4*i+j,c.r,c.g,c.b)
-    }
-   }
-   color.needsUpdate=true
-  }
+  if(painted!==special)upgrade(special);
   model.grip(grip);pivot.worldToLocal(grip);
   const cast=kind==='cast',reeling=kind==='reel',caught=kind==='catch',bite=kind==='bite',miss=kind==='miss';
   const swing=cast?ease((t-.25)/.19):0;
@@ -262,11 +330,16 @@ function build(pivot){
   const angle=degrees*Math.PI/180;
   handle.position.copy(grip);handle.rotation.x=-angle;
   reel.position.copy(grip);crank.position.set(grip.x+.084,grip.y-.108,grip.z+.08);crank.rotation.x=reeling?10*t:0;
+  if(trim){trim.position.copy(grip);trim.rotation.x=-angle}
   tip.copy(grip);
   for(let i=0;i<=16;i++){
    const a=angle-bend*(i/16)**2,d=i?.117:.28;
    tip.y+=Math.sin(a)*d;tip.z+=Math.cos(a)*d;
    ring(i,tip,.023-i*.00089)
+  }
+  if(gem){
+   gem.position.copy(tip);gem.rotation.x=bend-angle;gem.rotation.z=t*1.8;
+   gem.scale.setScalar(level>4?1.12+.2*Math.sin(t*5):1)
   }
   const flying=cast?ease((t-.44)/.44):1,pull=reeling?ease(t):caught?1:0;
   const tucked=kind==='equip'||kind==='unequip'||miss;

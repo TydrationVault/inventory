@@ -1,5 +1,5 @@
 import {centerZ,radius,walkRadius} from './dock.js?v=7dd02151';
-import boxes,{roofs} from './solids.js?v=8d3e1957';
+import boxes,{roofs} from './solids.js?v=218c7a88';
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are

@@ -1,5 +1,5 @@
 // Opt-in UI. The room owns the bite schedule, membership, equipment and all rewards.
-import {icon} from './catch-art.js?v=9d365ffc';
+import {icon} from './catch-art.js?v=218c7a88';
 import {emotes} from './social.js?v=18a1fb25';
 
 const names=['Wave','Dance','Laugh','Clap','Cheer','Point','Thumbs up','Sit'];

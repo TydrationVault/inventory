@@ -1,6 +1,6 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=8d3e1957';
+import {flights,risers} from './land.js?v=218c7a88';
 import {towerShift} from './beach.js?v=18a1fb25';
 import {buildDock} from './dock.js?v=7dd02151';
 

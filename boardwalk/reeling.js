@@ -1,6 +1,6 @@
-// The first press sets the hook. Only three separately timed pulls can land it.
-// Scoring uses the last painted needle, never a position hidden by a dropped frame.
-const duration=8900;
+// A single visible pass per pull. Read the last painted line on input, even
+// when a touch event lands between animation frames. No hidden return trip.
+const duration=8900, sweep=2400;
 export function reelChallenge({host,use,onPull,finish}){
  const panel=document.createElement('div');
  panel.className='bw-reeling';
@@ -8,76 +8,79 @@ export function reelChallenge({host,use,onPull,finish}){
  panel.innerHTML=`
     <div class="br-header"><strong>Reel in · 0 of 3</strong><span class="br-time"></span></div>
     <div class="br-steps" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="br-status" role="status">Pull when the line is in gold</div>
+    <div class="br-status" role="status">Pull once in gold</div>
+    <div class="br-rule">One pass per pull. Miss it and the fish escapes.</div>
     <div class="br-rail" aria-hidden="true"><div class="br-target"></div><div class="br-line"></div></div>
-    <button type="button" class="br-button">Pull <small>E / X</small></button>`;
+    <button type="button" class="br-button"><span>Pull</span> <small>E / X</small></button>`;
  panel.querySelector(".br-button small").textContent="E / "+(window.BWPad?.prompt("interact")||"X");
  host.append(panel);
  const q=cls=>panel.querySelector('.br-'+cls),timer=q('time'),target=q('target'),marker=q('line'),
-       status=q('status'),button=q('button'),steps=q('steps').children;
- const started=performance.now(),step=1330;
- let frame,done=false,landed=0,misses=0,center,half;
- let lock=0,messageUntil=0,good=false;
+       status=q('status'),button=q('button'),label=button.querySelector('span'),steps=q('steps').children;
+ const started=performance.now();
+ let frame,done=false,landed=0,ready=false,begin,end,previous=started,elapsed=0;
  function zone(){
-  // The fish changes direction after a pull. The final window is a little tighter.
-  center=(landed===1?.30:.70)+(Math.random()-.5)*.18;
-  half=.155-.019*landed;
-  target.style.left=(center-half)*100+'%';
-  target.style.width=half*200+'%';
+  // Alternate directions. Even at the earliest positions these passes take
+  // over 4.3 seconds, inside the server's 2.9–20 second delivery window.
+  const width=[.31,.28,.25][landed];
+  begin=.50+Math.random()*.12;
+  end=begin+width;
+  target.style.left=(landed===1?1-end:begin)*100+'%';
+  target.style.width=width*100+'%';
+  marker.style.left=landed===1?'100%':'0%';
+  ready=false;
+  elapsed=landed?-210:-350;
+  previous=performance.now();
+  panel.classList.remove('br-ready');
+  label.textContent='Pull';
+  status.textContent=['Pull once in gold','Good! Two to go','One last pull'][landed];
  }
  function destroy(){
   if(done)return;
   done=true;
   cancelAnimationFrame(frame);clearTimeout(deadline);panel.remove()
  }
- function end(caught){
+ function resolveFight(caught,reason){
   if(done)return;
-  destroy();finish(caught)
+  destroy();
+  // A pending update owns the cast, including any applicable bait refund.
+  if(!window.__VCHK?.pending)finish(caught,reason)
  }
  function update(){
   if(done)return;
   const now=performance.now(),age=now-started;
-  if(age>=duration||document.hidden)return end(false);
-  const x=1-Math.abs(1-(age/step)%2);
-  marker.style.left=x*100+'%';
-  good=now>=lock&&Math.abs(x-center)<=half;
-  panel.classList.toggle('br-ready',good);
-  const seconds=Math.ceil((duration-age)/1000)+'s';
-  if(timer.textContent!==seconds)timer.textContent=seconds;
-  if(messageUntil&&now>=messageUntil){
-   messageUntil=0;status.textContent='Pull when the line is in gold';
-   panel.classList.remove('br-slip')
+  if(age>=duration||document.hidden)return resolveFight(false,'timeout');
+  // A dropped frame must not skip across an entire gold band on a slow phone.
+  elapsed+=Math.min(90,Math.max(0,now-previous));previous=now;
+  const x=Math.max(0,elapsed)/sweep;
+  if(x>end)return resolveFight(false,'passed');
+  marker.style.left=(landed===1?1-x:x)*100+'%';
+  if(!ready&&x>=begin){
+   ready=true;
+   panel.classList.add('br-ready');
+   label.textContent='Pull now!';
+   status.textContent='In gold · Pull now!';
   }
+  const remaining=Math.min(duration-age,end*sweep-elapsed);
+  const seconds=(Math.ceil(remaining/100)/10).toFixed(1)+'s';
+  if(timer.textContent!==seconds)timer.textContent=seconds;
   frame=requestAnimationFrame(update)
  }
  function press(){
-  const now=performance.now();
-  if(done||now<lock)return;
-  if(now-started>=duration||document.hidden)return end(false);
-  lock=now+340;messageUntil=now+610;
-  panel.classList.toggle('br-slip',!good);
-  panel.classList.remove('br-ready');
-  if(good){
-   steps[landed].className='br-ok';
-   landed++;
-   if(landed===3)return end(true);
-   panel.querySelector('strong').textContent='Reel in · '+landed+' of 3';
-   zone();status.textContent=landed===1?'Good pull! Two to go.':'One more pull!';
-   onPull(landed)
-  }else{
-   misses++;
-   if(misses===3)return end(false);
-   status.textContent=misses===1?'Slipped! Wait for gold.':'Careful! Last chance.';
-   onPull(0)
-  }
-  good=false
+  if(done)return;
+  if(performance.now()-started>=duration||document.hidden)return resolveFight(false,'timeout');
+  if(!ready)return resolveFight(false,'miss');
+  steps[landed++].className='br-ok';
+  if(landed===3)return resolveFight(true);
+  panel.querySelector('strong').textContent='Reel in · '+landed+' of 3';
+  zone();onPull(landed)
  }
- // Use the same event path as E and controller X. Suppress synthetic release taps.
+ // Pointer-down is the attempt. A synthetic click after touch release must
+ // never become a second pull, even when the next band is already visible.
  button.onpointerdown=e=>{if(e.button===0&&e.isPrimary!==false){e.preventDefault();use()}};
  button.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)use()}};
  button.onclick=e=>{if(!e.detail&&!e.pointerType)use()};
  button.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
- const deadline=setTimeout(()=>end(false),duration);
- zone();frame=requestAnimationFrame(update);
+ const deadline=setTimeout(()=>resolveFight(false,'timeout'),duration);
+ zone();update();
  return {press,destroy}
 }

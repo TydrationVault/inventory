@@ -1,9 +1,10 @@
+import {shelves} from './shelf.js?v=218c7a88';
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
 import * as T from './three.js?v=18a1fb25';
-import {miniature} from './miniatures.js?v=9d365ffc';
-import {icon} from './catch-art.js?v=9d365ffc';
-import {batch as part} from './tackle.js?v=9d365ffc';
+import {miniature} from './miniatures.js?v=218c7a88';
+import {icon} from './catch-art.js?v=218c7a88';
+import {batch as part} from './tackle.js?v=218c7a88';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,
@@ -459,7 +460,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   g.restore();tex.needsUpdate=true
  }
  function tick(t){
-  const v=quiet?.matches?0:t;
+  const v=quiet?.matches?0:t;rack.tick(v);
   for(const a of floating)if(a.figure||a.mesh.visible){
    const obj=a.figure||a.mesh;
    obj.position.y=a.base-(a.figure?a.width*.42:0)+.032*Math.sin(2.35*v);
@@ -923,8 +924,9 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    }
   })
  }
+ const shelfZ=[0,.348,1.52,1.711][tier],rack=shelves(group,X,shelfZ);
  const shell=fixed.finish(),plaster=walls.finish(),floorMaps=new Set(floors.filter(f=>!f.deck).map(f=>f.tex));
- const floorMats=group.children.filter(m=>floorMaps.has(m.material.map)).map(m=>m.material);
+ const floorMats=group.children.filter(m=>m.isMesh&&m.material&&floorMaps.has(m.material.map)).map(m=>m.material);
  const parse=(hex,fallback)=>typeof hex==='number'&&Number.isInteger(hex)&&hex>=0&&hex<=0xffffff?hex:
   /^#?[a-f0-9]{6}$/i.test(String(hex))?parseInt(String(hex).replace('#',''),16):fallback;
  let plasterColor=parse(paint,villa?0xecddc0:loft?0xb1d4cc:0xc5deec),woodColor=null,lighting=0;
@@ -996,11 +998,11 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  }
  function dispose(){
   if(gone)return;
-  gone=true;group.removeFromParent();
+  gone=true;rack.dispose();group.removeFromParent();
   for(const p of floating)releaseFigure(p);
   for(const p of paintings)if(p.pending)p.pending.onload=p.pending.onerror=null;
   for(const m of group.children){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
   group.clear();paintings.length=floors.length=floating.length=0
  }
- return {group,spawn,exit,vault,slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
+ return {group,spawn,exit,vault,setExtras:rack.set,extrasPoint:{x:ox-X+.6,y:oy,z:oz+shelfZ+1.29},slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
 }

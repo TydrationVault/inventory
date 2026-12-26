@@ -173,9 +173,27 @@ for(let i=1;i<=5;i++){
  draw['tackle-bait-'+i]=()=>bait().replaceAll('#5de5ef',tint).replaceAll('#b03155',tint)+rim()
 }
 
+// The upper-level lures have their own silhouettes. Keep the tier stars visible at bag size.
+const crownRim=(level,tint)=>repeat(level,j=>glimmer(96+(j-(level-1)/2)*22,178,9,tint));
+draw['tackle-rod-6']=()=>pole().replaceAll('#ffd469','#81ffda').replaceAll('#547d94','#867cfb').replaceAll('#ff5837','#0fc7d6')+
+ stripe('M39 66Q50 26 76 25T129 12','#5df6cb',5,.85)+stripe('M42 75Q59 36 78 33T124 19','#b388ff',3,.9)+glowStars(111,84)+crownRim(6,'#6effce');
+draw['tackle-rod-7']=()=>pole().replaceAll('#547d94','#f6ac1a').replaceAll('#ff5837','#c94ded').replaceAll('#8cdaff','#ffc54a')+
+ path('M98 124L92 89 111 103 123 73 136 102 157 86 146 123Z',shade,ink,4)+
+ path('M100 113H147V124H100Z',metal,ink,3)+dot(123,105,9,ink)+dot(123,104,6,'#22f5df')+glowStars(30,27)+crownRim(7,'#ffe27e');
+draw['tackle-bait-6']=()=>fxDefs('#6041dc','#63d4ff','#8dffda')+
+ repeat(5,i=>{const x=47+i*24,stroke='M'+x+' 83c-22 32 30 28 1 64q-5 6 4 12';return stripe(stroke,ink,12,1)+stripe(stroke,i%2?'#e798ff':'#6df2ef',6,1)})+
+ path('M22 89C10 9 130-20 165 57Q176 79 167 95Q148 116 126 95Q113 119 95 96Q74 116 57 96Q35 115 22 89Z',shade,ink,5)+
+ path('M45 55Q53 20 108 22Q68 33 61 62Z',pearl,'none',0,.65)+glimmer(137,66,11,'#fff7c0')+glowStars(15,20)+crownRim(6,'#6effce');
+draw['tackle-bait-7']=()=>fxDefs('#7ee9ff','#a897ff','#fcffdd')+
+ repeat(14,i=>{const a=i*Math.PI/7,x=96+56*Math.cos(a),y=85+56*Math.sin(a);return stripe('M'+x+' '+y+'l'+20*Math.cos(a)+' '+20*Math.sin(a),gold,7,.96)})+
+ dot(96,85,55,ink)+dot(96,85,50,metal)+dot(96,85,42,ink)+dot(96,85,39,shade)+dot(82,70,14,pearl,.9)+
+ stripe('M138 115Q160 164 121 158Q107 154 113 137',ink,12,1)+stripe('M138 115Q160 164 121 158Q107 154 113 137',gold,6,1)+
+ glimmer(113,92,17,pearl)+glowStars(9,23)+crownRim(7,'#ffe27e');
+
 export const keys=Object.freeze([...Object.keys(species),...Object.keys(draw)]);
 const cache=new Map();
 export function icon(key){
+ if(key==='mastery-cape')return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="t" x2="0" y2="1"><stop stop-color="#132a54"/><stop offset=".48" stop-color="#0d9289"/><stop offset="1" stop-color="#092443"/></linearGradient></defs><path fill="url(#t)" stroke="#ffcb58" stroke-width="3" d="M24 9 Q48 20 72 9 L87 78 69 86 48 82 26 86 9 78Z"/><path stroke="#41eed8" stroke-width="3" fill="none" d="M14 66q16 15 34 0 18 15 34 0M15 72q16 15 33 0 17 15 33 0"/><circle cx="48" cy="42" r="16" fill="#072b49" stroke="#ffcb58" stroke-width="2"/><path fill="#ffe07e" d="M48 19l5 17 17 6-17 5-5 17-5-17-17-5 17-6Z"/><circle cx="48" cy="42" r="5" fill="#28ddce"/></svg>');
  if(["lagoon-bubble","sunset-bubble","orchid-bubble","striped-rod","boardwalk-champion","sand-master"].includes(key))return "art/fair/"+key+".svg";
  if(["carnival-sunglasses","balloon-pin","striped-jacket","ringmaster-hat","sand-crown"].includes(key))return "art/fair/"+key+".webp";
  if(!keys.includes(key))return '';

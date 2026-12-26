@@ -1,3 +1,4 @@
+import {mastery} from './mastery.js?v=218c7a88';
 import {actions} from './poses.js?v=18a1fb25';
 import * as T from './three.js?v=18a1fb25';
 import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=18a1fb25';
@@ -220,6 +221,8 @@ export async function person(avatar,signal){
  for(const x of cfg.parts)if(!cfg.hide.includes(x.slot))part(x,cfg.hide);
  const blink=pieces.some(p=>p.x.slot==='face/closed');
  const capeTilt=group.matrix.clone();
+ const cloth=avatar?.wear?.back==='Mastery Cape'?mastery(group):null;
+ const anchor={slot:'back',e:{bone:'Spine2'}};
  const gestures=actions(v,r,group);
  const floorY=group.position.y;
  let surfStage='',surfTime=0,prone=false;
@@ -262,6 +265,7 @@ export async function person(avatar,signal){
   jumpPose(v,air,lift,lead);
   gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
   for(const s of ['Left','Right']){const j=r.i[s+'UpLeg']*3;v.KB[j]*=.87;v.KB[j+2]*=.85}
+  if(cloth)cloth(seat(v,anchor),v.life,weight,run,lift,low,water);
   const shut=blink&&v.life%4.2>4.06;
   for(const {mesh,x} of pieces){
    mesh.visible=x.slot==='face/closed'?shut:x.slot==='face/eyes'?!shut:true;

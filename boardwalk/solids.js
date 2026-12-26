@@ -30,6 +30,7 @@ export default [
   }
   return [...bounds.values()]
  })(),
+ [1.68,3.33,8.72,12.28,2,5.8],
  // The trainer, companion and canvas awning stay on the west side of the pier.
  [-2.75,-1.86,22.6,23.4,2,4.1],[-2.2,-1.45,21.72,22.45,2,2.9],
  [-3.36,-2.92,21,24.6,2,4.6],

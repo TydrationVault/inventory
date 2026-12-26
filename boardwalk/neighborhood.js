@@ -1,8 +1,9 @@
+import {supply} from './supply.js?v=218c7a88';
 import {directions} from './directions.js?v=18a1fb25';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn} from './houses-view.js?v=9d365ffc';
-import {homeRoom} from './home-room.js?v=8d3e1957';
-import {companions,lesson,collars,breeds} from './companions.js?v=8d3e1957';
+import {housesView,signOffsets,walkIn} from './houses-view.js?v=218c7a88';
+import {homeRoom} from './home-room.js?v=218c7a88';
+import {companions,lesson,collars,breeds} from './companions.js?v=218c7a88';
 import {kiosks} from './layout.js?v=7dd02151';
 
 const keys=['','starter','cottage','beach_house'];
@@ -11,7 +12,7 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,7],sz=-36;
-const points={
+const points={market:[.58,10.5],
  vaultlive:[0,67.57],
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:[-1,22.8],sand:[-9.4,5.6],bait:[12.5,60],welcome:[0,-2.3],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
@@ -20,7 +21,7 @@ const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const station=(id,label,p)=>({id,label,name:label,town:true,...p});
 export function neighborhood(env){
  const {scene,cam,m,me,street,changeRoom,refresh,root,signal}=env;
- const direct=directions(street);
+ const direct=directions(street),pip=supply(scene);let hello=false,nextHello=0;
  const block=housesView(scene,{signal,refresh}),coach=lesson(env);
  let entry=null;
  let room=null,returnTo=null,offset=null,stopped=false,blocked=false;
@@ -76,15 +77,18 @@ export function neighborhood(env){
   if(room){
    const closeTo=(a,d)=>distance(a,m)<=d&&Math.abs(m.y-a.y)<1.15;
    const porch=room.tier===2&&m.z>=sz+5&&m.x>=sx[2]-5.35&&m.x<=sx[2]+.05&&m.y<1.15;
+   if(!room.preview&&room.tier===1&&room.extras147?.radio&&closeTo(room.extrasPoint,1.9)&&distance(room.extrasPoint,m)<Math.min(distance(room.closet,m),distance(room.exit,m)))return station('extras','Boombox');
    if(!room.preview&&closeTo(room.closet,1.55)&&distance(room.closet,m)<distance(room.exit,m))return station('wardrobe','Wardrobe');
    if(porch||closeTo(room.exit,1.72))return station('door',room.preview?'End preview':'Leave home');
    if(room.preview)return null;
    if(closeTo(room.vault,2.26))return station('vault',town.owner?'My Vault':'View collection');
    const s=room.slots.filter(p=>closeTo(p,p.kind==='frame'?1.95:1.64)).sort((a,b)=>distance(a,m)-distance(b,m))[0];
+   if(room.extras147?.radio&&closeTo(room.extrasPoint,1.9)&&(!s||distance(room.extrasPoint,m)<distance(s,m)))return station('extras','Boombox');
    if(!town.offPets&&closeTo(room.bed,1.55)&&(!s||distance(room.bed,m)<distance(s,m)))return station('bed',dogs.resting?'Call dog back':'Pet bed');
    if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
    return null
   }
+  if(m.x<1.76&&m.x>-.88&&Math.abs(m.z-10.5)<2.1&&Math.abs(m.y-2)<1.2)return station('market','Pier Supply');
   if(!town.offPets&&Math.hypot(m.x+2.25,m.z-23)<3.45)return station('trainer','Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
    for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6||Math.abs(m.x-sx[i]-signOffsets[i])<1.7)return station('house',i===1?'Free studio':i===2?'Cottage':'Beach House',{key:keys[i]})
@@ -115,6 +119,14 @@ export function neighborhood(env){
    }
    skipEntry()
   }
+  const approach=!room&&!b&&Math.hypot(m.x-1.75,m.z-10.5)<3.8&&Math.abs(m.y-2)<1.2;
+  let spoke=false;
+  if(approach&&!hello){
+   if(t<nextHello)hello=true;
+   else if(env.audio?.pip?.()){nextHello=t+28;hello=true;spoke=true}
+  }
+  pip.tick(t,dt,approach,spoke);
+  if(!approach)hello=false;
   room?.tick(t,cam.position);coach.tick(t,dt,b,town.demo);dogs.tick(t,dt);
   if(town.demo&&!room){
    cam.position.set(.85,3.34,20.83);cam.lookAt(-2.05,2.13,22.75);cam.updateMatrixWorld();return
@@ -153,6 +165,7 @@ export function neighborhood(env){
   }
   test(room.exit,1.26,1.56,2.58,station('door',room.preview?'End preview':'Leave home'));
   if(!room.preview){
+   if(room.extras147?.radio)test(room.extrasPoint,1.78,.86,.77,station('extras','Boombox'),Math.PI/2);
    test(room.closet,1.25,room.closet.width,2.42,station('wardrobe','Wardrobe'),room.closet.angle);
    test(room.vault,1.21,1.88,2.46,station('vault',town.owner?'My Vault':'View collection'));
    if(!town.offPets)test(room.bed,.23,1.52,.59,station('bed','Pet bed'),0,true);
@@ -185,11 +198,12 @@ export function neighborhood(env){
    const tier=keys.indexOf(a.key);
    if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
   }
+  else if(a?.id==='market'&&hit({x:2.34,y:2,z:10.5},122,1.35))stationHit=a;
   else if(a?.id==='trainer'&&hit({x:-2.25,y:2,z:23},115,1))stationHit=a;
   if(stationHit)town.onTap?.(stationHit)
  },{signal,capture:true});
  function dispose(){
-  skipEntry();stopped=true;room?.dispose();block.dispose();coach.dispose();dogs.dispose()
+  skipEntry();stopped=true;room?.dispose();pip.dispose();block.dispose();coach.dispose();dogs.dispose()
  }
  return town
 }

@@ -1,7 +1,7 @@
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
 import * as T from './three.js?v=18a1fb25';
 import {kiosks} from './layout.js?v=7dd02151';
-import {batch,shop,signInk} from './tackle.js?v=9d365ffc';
+import {batch,shop,signInk} from './tackle.js?v=218c7a88';
 import {lampPositions,centerZ} from './dock.js?v=7dd02151';
 import {bulbs} from './fair-stage.js?v=9d365ffc';
 export const loadGame=()=>import('./games.js?v=8d3e1957');

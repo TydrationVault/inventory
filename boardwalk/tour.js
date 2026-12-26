@@ -1,139 +1,307 @@
-// Route coordinates are in world space. Every kiosk in layout.js receives a
-// flight stop automatically. Add other attractions to tourStops, supplying
-// their focal point, camera bearing, framing distance and caption.
+// 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
+// Tour cameras never relocate the player or issue an account request.
 import {kiosks} from './layout.js?v=7dd02151';
-import {counter,castingAngles} from './dock.js?v=7dd02151';
+import {counter,castingAngles,centerZ} from './dock.js?v=7dd02151';
 import {podiums} from './beach.js?v=18a1fb25';
 
-const captions={
- rings:'Land six and score eight for three stars. Hit nine for a bonus.',
- cans:'Aim low to knock the stack down. Each star earns tickets.',
- hoops:'Aim ahead of the moving hoop. Release in gold.',
- prizes:'Buy all eight prizes in order. Save the Ringmaster Hat for last.'
+const pi=Math.PI,mark=castingAngles[1],[sandX,sandZ]=podiums[0];
+const shot=(x,y,z,yaw,range,rise,wide)=>({x,y,z,yaw,range,rise,wide});
+const kiosk=id=>{
+ const k=kiosks.find(k=>k.id===id);
+ return shot(k.x-.6*k.s,3.46,k.z-.6*k.c,k.yaw,7.7,1.66,5.9)
 };
-const [sandX,sandZ]=podiums[0],mark=castingAngles[1];
+const stop=(key,place,title,text,camera,award='')=>({key,place,title,text,...camera,award});
+const gate=shot(0,5.8,2.8,pi,14.8,2.2,11);
+const trainer=shot(-2.15,3.14,22.6,1.96,5.65,1.22,5.4);
+const angler=shot(counter.x+.28,3.14,counter.z,-pi/2,6.1,1.35,5.3);
+const stage=shot(0,4.45,70.45,pi,11.1,2.4,9.4);
+const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim with the left stick. Hold {A}, then release in gold.':touch?'Swipe up, steer, then lift over a bottle. Swipe faster for distance.':'Aim the swaying dot at a bottle top and release over it.'):
+ pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Drag to aim, then lift your finger in gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
- {title:'Homes on Shore Street',text:'Cross the street and turn right for your free studio. Walk up to a sign to look inside or visit a friend.',
-  x:43,z:-27,y:2,yaw:0,range:11,rise:3,wide:12},
- {title:'Pet Trainer',text:'Meet five dogs here. Pick a companion, teach Sit and use the paw menu to call your dog.',
-  x:-2.15,z:22.6,y:3.02,yaw:1.96,range:4.4,rise:1.18,wide:4.6},
- {title:'Sand Sculptures',text:'Take the beach stairs to build a sculpture and vote in the 48-hour contest.',
-  x:sandX,z:sandZ-1.1,y:1.1,yaw:Math.PI,range:8.5,rise:4.25,wide:9.4},
- ...kiosks.map(k=>({title:k.name,text:k.tourText||captions[k.id]||'Walk up to this station to try it.',
-  x:k.x-.6*k.s,z:k.z-.6*k.c,y:3.22,yaw:k.yaw,range:7.8,rise:2.55,wide:6.2})),
- {title:'The Vault',text:'At the center of the far railing, open a vault for the crowd or watch a friend. You can check your own collection here too.',
-  x:0,z:70.45,y:3.62,yaw:Math.PI,range:8.6,rise:2.3,wide:7.6},
- {title:'Bait & Tackle',text:'Get a free rod. Check Gear for odds and unlock upgrades through quests or Pearls.',
-  x:counter.x+.28,z:counter.z,y:3.1,yaw:-Math.PI/2,range:7.1,rise:2.1,wide:9.1},
- {title:'Fishing',text:'Stand on one of the six fish marks. Cast and watch for a bite.',
-  x:14.8*Math.cos(mark),z:counter.z+14.8*Math.sin(mark),y:2.1,yaw:-Math.PI/2-mark,range:6.95,rise:5,wide:6.5}
+ stop('gate','Welcome Center','Welcome to the Boardwalk',
+  (pad,touch)=>pad?'Use the left stick to move and the right to look. Press {interact} at a station. Press {menu} for controls.':
+  touch?'Use the left stick to walk and drag on the right to look around. Walk up to any station and tap its action button.':
+  'Move with WASD, hold Shift to jog and drag to look around. Walk up to any station and press E. Press Esc for controls.',gate),
+ stop('market','Pier entrance','Pier Supply',
+  'Ask Pip for prices or a suggestion. Play games and finish quests for tickets to spend on pets, prizes and décor. Fishing supplies use Pearls.',
+  shot(2.65,3.57,10.5,-1.81,7.9,.76,4.55)),
+ stop('sand','Sand Studio','Build a sandcastle',
+  'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
+  shot(sandX,1.3,sandZ-1.1,pi,8.5,4.8,9.4),'50 tickets per entry'),
+ stop('trainer','Pet Trainer','Meet your dog',
+  'Finish the trainer’s first lesson and rotate all five breeds in the 3D viewer. Choose a dog to adopt. Use My dogs to dismiss or retrieve your companion for free.',
+  trainer,'2,000 tickets'),
+ stop('lessons','Pet Trainer','Teach four commands',
+  'Walk a few steps, select your dog, check its status and feed it. Learn Sit, Shake, Spin and Lie Down. Use each command three times, eight seconds apart. Return after the one-minute break.',
+  {...trainer,yaw:1.36,range:6,rise:1.64},'280 tickets per dog'),
+ stop('rings','Carnival · Expert','Ring Toss',
+  (pad,touch)=>shotAction(pad,touch,'rings')+' One miss ends the round. Land all nine for 15 extra tickets. Try again in 10 seconds.',
+  kiosk('rings'),'10 / 20 / 30 tickets'),
+ stop('cans','Carnival · Easy','Can Knockdown',
+  (pad,touch)=>shotAction(pad,touch)+' Aim low on the stack. Knock down 10 cans in five throws to earn three stars.',
+  kiosk('cans'),'5 / 10 / 15 tickets'),
+ stop('hoops','Carnival · Medium','Hoop Shot',
+  'Lead the moving basket. Release in gold and sink four of five shots for three stars. Each game pays up to 30 extra tickets on your first three-star round of the day.',
+  kiosk('hoops'),'7 / 15 / 22 tickets'),
+ stop('prizes','Prize Counter','Climb five prize levels',
+  'Buy prizes in order. Each pair unlocks décor at levels 1–4. After the Ringmaster Hat, get the Level 5 Mastery Cape for 10,000 tickets. Both capes add five feet of glide per jump.',
+  kiosk('prizes'),'9 prizes'),
+ stop('vaultlive','The Vault','Put on a show',
+  'Open a vault at the gold stage. The first player gets the spotlight for up to 10 minutes. Others can open privately. Press Open Next to keep going. Legendary and Mythic drops start a dance.',
+  stage),
+ stop('inventory','The Vault','Choose what to sell',
+  'Open your collection here or from your bag. Filter by tickets or Tydraters. Only items from paid Premium draws can be sold for tickets. Check the payout before confirming.',
+  {...stage,range:10.7,rise:1.48,yaw:pi+.35,wide:9.3}),
+ stop('bait','Bait & Tackle','Pick up your free rod',
+  'Collect a starter rod and 30 bait, then claim 20 more bait each day. Each cast uses one. Sell fish and claim daily quests for Pearls. Spend Pearls here on fishing supplies.',
+  angler),
+ stop('gear','Bait & Tackle','Reach fishing level 7',
+  'Check Gear for catch odds. Lifetime quests unlock both rod and bait upgrades for free. For a head start, upgrade either one in order. Better bait applies to your whole box and every refill.',
+  {...angler,range:6.1,rise:2.1,yaw:-1.98},'7 levels'),
+ stop('cast','Fishing spots','Reel in a catch',
+  (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. Hook at the dip. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
+  shot(14.8*Math.cos(mark),2.1,centerZ+14.8*Math.sin(mark),-pi/2-mark,5.4,4.25,4.5)),
+ stop('surfer','Kai · Quest 1','Find Kai’s compass',
+  'Talk to Kai. Carry a board to the launch and paddle to the red boat. Swim back with his compass. For a free swim, walk into the water at either beach or jump off the pier.',
+  shot(38.2,1.44,12.58,pi-.4,6.3,1.62,6.55),'150 tickets'),
+ stop('buoys','Kai · Quest 2','Light the Way',
+  'After returning the compass, talk to Kai again. Launch another board and light the three numbered buoys in order. Paddle back to shore, then report to Kai to collect your reward.',
+  shot(52.2,1.36,43.7,pi-.24,16.1,8.6,15.5),'300 tickets'),
+ stop('starter','Shore Street · Level 1','Claim your free studio',
+  'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
+  shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),
+ stop('villa','Shore Street · Level 3','Visit the penthouse',
+  'Preview a home at its sign before spending tickets. Step onto the terrace to see friends below. In your own home, open Guide and choose Guests & privacy to invite friends or close the door.',
+  shot(0,6.6,-30,0,24,1.4,11.5)),
+ stop('cottage','Shore Street · Level 2','Set up a boombox',
+  'Tour the cottage for free. Buy a boombox from Pip. In your own home, open Guide, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
+  shot(-43,3.6,-28,0,13.4,2.6,13.25)),
+ stop('play','Back at the entrance','Where to first?',
+  (pad,touch)=>(pad?'Press {guide} for your Guide. ':touch?'Tap Guide. ':'Press G for your Guide. ')+'Choose a stop for directions, find Kai’s quests or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
+  {...gate,range:15.2,rise:5.7})
 ];
-const welcome={title:'Enjoy the Boardwalk!',text:'Open Guide for directions and a quick lesson at any stop.'};
-const chapters=[...tourStops,welcome];
-const lerp=(a,b,t)=>a+(b-a)*t;
-const smooth=t=>t*t*(3-2*t);
-const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
-const range=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
-const pose=(x,y,z,yaw,pitch)=>[x,y,z,yaw,pitch];
 
-function frame(stop,phase,screen,still){
- // Use vertical AND horizontal field of view. A narrow display backs away
- // sufficiently to show the entire attraction and its sign above the card.
- const narrow=screen.aspect<.9;
- const width=2*Math.tan(screen.fov*Math.PI/360)*screen.aspect/(screen.zoom||1);
- const distance=Math.max(stop.range*Math.max(1,screen.zoom||1),stop.wide/Math.max(.32,width));
- const sweep=still?0:(phase-.5);
- const a=stop.yaw+sweep*.29,r=distance*(1-sweep*.14);
- const h=stop.rise*(1-.18*sweep)+.19*(r-stop.range);
- const dip=Math.atan2(h,r)+(narrow?.1:.084);
- return pose(stop.x+r*Math.sin(a),stop.y+h,stop.z+r*Math.cos(a),a,dip)
+// Keep the sign and the action in the open area above the instruction card.
+// Camera-only travel runs in its own timeline, independent of movement ticks.
+function frame(s,camera,phase){
+ const w=2*Math.tan(camera.fov*pi/360)*camera.aspect/(camera.zoom||1);
+ const compact=innerHeight<660&&camera.aspect<.8;
+ const base=Math.max(s.range*Math.max(1,camera.zoom||1),s.wide/Math.max(.28,w));
+ const r=Math.min(s.key==='villa'?24.8:Infinity,base*(compact?1.22:1));
+ const a=s.yaw+phase*.105,h=s.rise+.14*(r-s.range);
+ const pitch=Math.atan2(h,r)+(compact?.2:.125);
+ return [s.x+r*Math.sin(a),s.y+h,s.z+r*Math.cos(a),a,pitch]
 }
-function fly(a,b,u,lift,guide,returning){
- const w=smooth(u),arc=16*u*u*(1-u)*(1-u);
- let yaw=angle(a[3],b[3],w),pitch=lerp(a[4],b[4],w);
- if(guide){
-  // A long leg follows the boardwalk before looking down at the next
-  // attraction. Interpolate the bearing, never an aim point behind the eye.
-  const [bearing,down]=guide;
-  const turn=u<.5?smooth(u*2):smooth(u*2-1);
-  yaw=u<.5?angle(a[3],bearing,turn):angle(bearing,b[3],turn);
-  pitch=lerp(pitch,down,arc)
- }else pitch+=.09*arc;
- // Stay aloft until clear of the entrance arch on the return flight.
- const climb=returning?Math.pow(arc,.68):arc;
- return pose(lerp(a[0],b[0],w),lerp(a[1],b[1],w)+lift*climb,lerp(a[2],b[2],w),yaw,pitch)
+const turn=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
+const lerp=(a,b,t)=>a+t*(b-a);
+const ease=t=>t*t*(3-2*t);
+function pan(from,to,t){
+ const u=ease(t),arc=16*t*t*(1-t)*(1-t),
+   span=Math.hypot(from[0]-to[0],from[2]-to[2]);
+ return [lerp(from[0],to[0],u),lerp(from[1],to[1],u)+Math.min(4,.19*span)*arc,
+  lerp(from[2],to[2],u),turn(from[3],to[3],u),lerp(from[4],to[4],u)+.1*arc]
 }
-function fromCamera(camera,aim){
- const p=camera.position;
- return pose(p.x,p.y,p.z,Math.atan2(p.x-aim.x,p.z-aim.z),
-  Math.atan2(p.y-aim.y,Math.hypot(p.x-aim.x,p.z-aim.z)))
-}
-export function shotPath(home,screen,still=false){
- const segments=[];let previous=home,total=0;
- const add=(duration,i,get)=>{
-  segments.push({start:total,end:total+=duration,i,get});
- };
- for(let i=0;i<chapters.length;i++){
-  const chapter=chapters[i],last=chapter===welcome;
-  // A replay can begin with the player's camera directly under the arch.
-  // In that case approach from the open side, then glide underneath it.
-  const underGate=last&&Math.abs(home[0])<4.1&&home[2]>-2.6&&home[2]<5.1;
-  const a=previous,b=last?(underGate?pose(0,4,home[2]>2.77?7.2:-4.5,home[3],home[4]):home):frame(chapter,0,screen,still);
-  const span=range(a,b),long=span>26;
-  const travel=long?5:Math.min(3.3,1.48+.1*span);
-  const lift=long?(last?13.2:11.8):i===0?6.3:Math.min(4.5,.48+.24*span)*(still?.43:1);
-  const guide=long?[Math.atan2(a[0]-b[0],a[2]-b[2]),.61]:null;
-  add(travel,i,v=>fly(a,b,v,lift,guide,last));
-  if(underGate)add(1.4,i,v=>fly(b,home,v,0,null,false));
-  add(last?1.65:2.9,i,v=>last?home:frame(chapter,smooth(v),screen,still));
-  previous=last?home:frame(chapter,1,screen,still)
- }
- return {total,at(time){
-  const s=segments.find(o=>time<=o.end)||segments.at(-1);
-  const u=Math.max(0,Math.min(1,(time-s.start)/(s.end-s.start)));
-  return {index:s.i,pose:s.get(u)}
- }}
-}
-export function tourPanel(host,stop,finish){
+
+export function tourPanel(host,close,finish){
  const root=host.attachShadow({mode:'open'}),ac=new AbortController(),signal=ac.signal;
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const coarse=matchMedia('(pointer: coarse)');
+ const total=tourStops.length;
  root.innerHTML=`<style>
- :host{position:absolute;inset:0;display:block;font:500 16px/1.38 system-ui,sans-serif;color:white;background:linear-gradient(#0825465e,transparent 23%,transparent 60%,#06192c91);pointer-events:auto}
- button{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));font:700 15px system-ui;border:1px solid #fff9;border-radius:30px;color:white;background:#062339ed;min-width:90px;min-height:46px;cursor:pointer}
- button:focus-visible{outline:3px solid #ffdc87;outline-offset:3px}
- section{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(510px,calc(100% - 28px));box-sizing:border-box;border:1px solid #ffdd9388;border-radius:20px;background:linear-gradient(125deg,#0c3454f7,#05182cf2);text-align:center;padding:16px 18px;box-shadow:0 10px 36px #00142550}
- h2{font:bold clamp(22px,5vw,30px)/1.12 Georgia,serif;color:#ffe19e;margin:4px 0 7px}p{margin:0 auto;font-size:clamp(14px,3.8vw,17px);max-width:37ch}small{font-size:10px;font-weight:800;letter-spacing:.18em;color:#96eced}
- nav{display:flex;gap:5px;margin:14px auto 0;width:75%}i{display:block;flex:1;height:3px;border-radius:5px;background:#fff3}i.on{background:#ffd478}
- </style><button type="button">Skip tour</button><section aria-live="polite"><small></small><h2></h2><p></p><nav aria-hidden="true">${'<i></i>'.repeat(chapters.length)}</nav></section>`;
- const btn=root.querySelector('button');btn.onclick=stop;btn.focus({preventScroll:true});
- window.addEventListener('keydown',e=>{if(['Escape','Space','Enter','Tab'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&e.code!=='Tab')stop()}},{capture:true,signal});
- let path,lastScreen='',t=0,done=false,page=-1,armed=false;
- const show=i=>{
-  if(i===page)return;page=i;const {title,text}=chapters[i];
-  root.querySelector('small').textContent='BOARDWALK TOUR   ·   '+(i+1)+' / '+chapters.length;
-  root.querySelector('h2').textContent=title;root.querySelector('p').textContent=text;
-  root.querySelectorAll('i').forEach((e,n)=>e.classList.toggle('on',n<=i));
-  if(i===chapters.length-1)btn.textContent='Play'
- };
- show(0);
- function move(dt,camera,aim){
+ :host{position:absolute;inset:0;display:block;isolation:isolate;font:500 16px/1.4 system-ui,sans-serif;color:#f4fbff;background:linear-gradient(#09223d35,transparent 18%,transparent 59%,#04142585);pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--safe:env(safe-area-inset-bottom,0px);--inset:clamp(10px,2.4vw,26px)}
+ *,*::before,*::after{box-sizing:border-box}
+ button{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;gap:7px;font:700 14px/1.25 system-ui,sans-serif;border:1px solid #bcddff4d;color:#fff;border-radius:13px;background:#1b405e;min-width:45px;min-height:45px;padding:8px 14px;margin:0;cursor:pointer;touch-action:manipulation}
+ button:disabled{opacity:.44;cursor:default}
+ button:hover:not(:disabled){filter:brightness(1.12)}
+ button:focus-visible{outline:3px solid #fff1b5;outline-offset:2px}
+ button:active:not(:disabled){transform:translateY(1px)}
+ button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ header{display:flex;justify-content:space-between;position:absolute;top:calc(env(safe-area-inset-top,0px) + var(--inset));left:max(env(safe-area-inset-left),var(--inset));right:max(env(safe-area-inset-right),var(--inset))}
+ header button{border-color:#ffffff66;background:#082641f2;box-shadow:0 4px 12px #051c3240;border-radius:28px}
+ .stops svg{color:#ffdc89;width:22px;height:22px;stroke-width:1.65}
+ .skip svg{width:15px}
+ section,.list{position:absolute;bottom:calc(var(--inset) + var(--safe));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 2*var(--inset)));border-radius:21px;background:linear-gradient(116deg,#133b5dfc,#061c34fc);border:1px solid #a2ddf277;box-shadow:0 10px 28px #07172960;overflow:hidden}
+ section{padding:18px 22px;cursor:pointer}
+ .meta{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#90eee5;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:1.15px}
+ .earn{color:#ffe3a4;text-transform:none;letter-spacing:.12px;background:#92672538;padding:3px 8px;border-radius:6px;font-size:12px;text-align:center}
+.new{min-height:36px;margin:-7px -5px -7px 0;background:#13545b;border:1px solid #46a49d;color:#adfff2;font-size:12.5px;padding:7px 10px;border-radius:10px}
+ .earn:empty{display:none}
+ h2{font:bold clamp(21px,5vw,29px)/1.14 Georgia,serif;color:#ffdf96;margin:6px 0}
+ p{margin:0;font-size:clamp(14px,3.9vw,16px);line-height:1.41;letter-spacing:.04px;color:#ecf6ff}
+ .progress{margin:14px 0;display:flex;gap:3px}
+ i{flex:1;display:block;height:4px;border-radius:3px;background:#81bdde40}
+ i.past{background:#f9cf76}
+ i.here{background:#fcd3764a;flex:3;overflow:hidden}
+ i.here::before{content:"";display:block;height:100%;transform-origin:0 50%;background:#ffda7f;transform:scaleX(var(--phase,1))}
+ footer{display:flex;align-items:center;gap:8px}
+ .back{padding-inline:10px}
+ .auto{margin-right:auto;font-size:13px}
+ .next{font-size:16px;padding-inline:17px;min-width:124px;color:#0c2742;background:linear-gradient(#ffe6a5,#ffbe42);border-color:#ffdf84;box-shadow:0 2px 0 #bb7f2a}
+ .hint{font-size:12.5px;font-weight:600;color:#b6daef;display:block;margin:10px 0 0;text-align:center}
+ .list{display:flex;inset:auto auto calc(var(--safe) + var(--inset)) 50%;max-height:calc(100% - var(--safe) - env(safe-area-inset-top,0px) - 2*var(--inset) - 60px);flex-direction:column;padding:15px 10px 13px 16px}
+ .list h2{font-size:22px;margin:0 0 12px}
+ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;gap:6px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6fa0c4 #0c2742;padding:3px 8px 4px 3px;touch-action:pan-y}
+ nav button{justify-content:flex-start;text-align:left;gap:10px;font-size:13.5px;padding:8px;touch-action:pan-y}
+ nav b{color:#93ddd6;font-size:12px}
+ nav button[aria-current=step]{background:#4b4025;border-color:#ffd983;color:#ffe3a2}
+ [hidden]{display:none!important}
+ @media(max-width:520px),(max-height:645px){
+ section{padding:13px 15px}.meta{font-size:10.5px;letter-spacing:.9px}.earn,.new{font-size:11px}.new{padding-inline:7px}
+ header button{font-size:13px;padding-inline:12px}.progress{margin:11px 0}
+ .hint{font-size:12px;margin:9px 0 0}.next{min-width:108px;padding-inline:12px}
+ .auto{padding-inline:11px}footer{gap:6px}
+ nav{grid-template-columns:1fr}nav button{font-size:14.5px}
+ }
+ @media(max-width:365px){section{padding:12px}.auto{font-size:12.5px;padding-inline:8px}.back{padding-inline:7px}.next{font-size:15px;min-width:102px}.hint{font-size:11.5px}}
+ @media(max-height:530px){section{max-height:calc(100% - var(--safe) - env(safe-area-inset-top,0px) - 2*var(--inset) - 54px);overflow:auto}.hint{display:none}p{font-size:14px}}
+ </style>
+ <header>
+  <button type="button" class="stops" aria-expanded="false" aria-controls="index"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M17 7l-3 7-7 3 3-7z"/><circle cx="12" cy="12" r=".65"/></svg><span></span></button>
+  <button type="button" class="skip">Skip tour<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 7 6-7 6m9-12 7 6-7 6"/></svg></button>
+ </header>
+ <section>
+  <div aria-live="polite" aria-atomic="true">
+   <div class="meta"><span class="place"></span><span class="earn"></span><button type="button" class="new">New · Kai’s Quest 2</button></div><h2></h2><p></p>
+  </div>
+  <div class="progress" aria-hidden="true">${'<i></i>'.repeat(total)}</div>
+  <footer>
+   <button type="button" class="back" aria-label="Previous stop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+   <button type="button" class="auto"><svg aria-hidden="true" viewBox="0 0 24 24"><path/></svg><span></span></button>
+   <button type="button" class="next"><span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </footer>
+  <small class="hint"></small>
+ </section>
+ <div class="list" id="index" hidden><h2>Choose a stop</h2><nav aria-label="Boardwalk stops"></nav></div>`;
+ const $=q=>root.querySelector(q),btn=$('.next'),stops=$('.stops'),list=$('.list'),card=$('section');
+ const bars=[...root.querySelectorAll('i')],numbers=n=>String(n+1).padStart(2,'0');
+ let page=0,done=false,auto=!still,previous=null,elapsed=0,dwell=0,travel=0,take=null,cut=false,jumpIndex=0;
+ let device='',padIndex=null,buttons=[];
+ const currentPad=()=>window.BWPad?.current?.()||null;
+ const route=tourStops.map(({key,title},i)=>{
+  const b=document.createElement('button'),num=document.createElement('b');
+  b.type='button';b.dataset.stop=key;num.textContent=numbers(i);b.append(num,title);
+  b.onclick=()=>{select(i);picker(false)};
+  $('nav').append(b);return b
+ });
+ function toggle(){
+  $('.auto span').textContent=auto?'Pause':'Auto';
+  $('.auto path').setAttribute('d',auto?'M8 5v14m8-14v14':'M6 4v16l13-8z');
+  $('.auto').setAttribute('aria-label',auto?'Pause automatic tour':'Play automatic tour');
+  $('.auto').setAttribute('aria-pressed',String(auto))
+ }
+ function picker(open){
+  list.hidden=!open;card.hidden=open;stops.setAttribute('aria-expanded',String(open));
+  $('.stops span').textContent=open?'Close stops':'Stops  ·  '+(page+1)+' / '+total;
+  jumpIndex=page;
+  if(open)focusStop(page);else btn.focus({preventScroll:true})
+ }
+ function focusStop(i){
+  jumpIndex=Math.max(0,Math.min(total-1,i));
+  route[jumpIndex].focus({preventScroll:true});route[jumpIndex].scrollIntoView({block:'nearest'})
+ }
+ function caption(pad){
+  const s=tourStops[page],touch=coarse.matches;
+  const icon=k=>window.BWPad?.prompt(k==='A'?0:k,pad)||'A';
+  const msg=typeof s.text==='function'?s.text(!!pad,touch):s.text;
+  $('p').textContent=msg.replace(/\{(\w+)\}/g,(_,k)=>icon(k));
+  $('.hint').textContent=pad?icon('A')+' next  ·  D-pad left to go back  ·  '+icon(1)+' skip':
+   touch?'Tap the card to continue · Stops opens the list':'Left-click for next · Left arrow to go back · Esc to skip';
+  dwell=Math.max(6.7,1.8+msg.split(/\s+/).length*.32)
+ }
+ function select(i,continuous=false){
+  if(done||i<0)return;
+  if(i>=total)return close();
+  page=i;elapsed=0;cut=!continuous;take=null;
+  const s=tourStops[i];$('.new').hidden=i!==0;
+  host.dataset.stop=s.key;
+  $('.stops span').textContent='Stops  ·  '+(i+1)+' / '+total;
+  $('.place').textContent=s.place;$('.earn').textContent=s.award;
+  $('h2').textContent=s.title;caption(currentPad());
+  $('.back').disabled=!i;
+  $('.next span').textContent=i===total-1?'Play':'Next';
+  bars.forEach((bar,n)=>{
+   bar.className=n<i?'past':n===i?'here':'';
+   route[n].setAttribute('aria-current',n===i?'step':'false')
+  });
+  card.style.setProperty('--phase',auto?'.08':'1');
+  card.scrollTop=0
+ }
+ const advance=()=>select(page+1);
+ const back=()=>{if(page){auto=false;toggle();select(page-1)}};
+ const pause=()=>{auto=!auto;toggle()};
+ $('.new').onclick=()=>{select(tourStops.findIndex(s=>s.key==='buoys'));btn.focus({preventScroll:true})};
+ btn.onclick=advance;$('.back').onclick=back;$('.skip').onclick=close;
+ $('.auto').onclick=pause;stops.onclick=()=>picker(list.hidden);
+ root.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button!==0||e.target.closest('button'))return;
+  if(!list.hidden)return;advance()
+ },{signal});
+ // Empty space between the card and skip control is the shadow host itself.
+ host.addEventListener('click',e=>{
+  if(e.composedPath()[0]===host&&e.button===0&&list.hidden)advance()
+ },{signal});
+ function action(which){
   if(done)return;
-  const g=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected),down=[0,1,9].some(i=>g?.buttons[i]?.pressed);
-  if(!down)armed=true;else if(armed){stop();return}
-  // world.js restores the player's camera before this call on every frame.
-  const shape=[camera.aspect,camera.fov,camera.zoom].join('/');
-  if(!path||shape!==lastScreen){
-   const elapsed=path?t/path.total:0;
-   path=shotPath(fromCamera(camera,aim),{aspect:camera.aspect,fov:camera.fov,zoom:camera.zoom},still);
-   t=elapsed*path.total;lastScreen=shape
+  if(!list.hidden){
+   const cols=getComputedStyle($('nav')).gridTemplateColumns.split(' ').length;
+   if(which==='skip'||which==='stops')picker(false);
+   else if(which==='next')route[jumpIndex].click();
+   else if(['up','down','left','right'].includes(which))
+    focusStop(jumpIndex+({up:-cols,down:cols,left:-1,right:1}[which]));
+   return
   }
-  // Do not advance through a whole flight on a tab switch or loading stall.
-  t+=Math.min(.09,Math.max(0,dt));
-  if(t>=path.total){stop();return}
-  const {index,pose:[x,y,z,a,pitch]}=path.at(t);show(index);
-  camera.position.set(x,y,z);
-  camera.lookAt(x-Math.sin(a)*Math.cos(pitch),y-Math.sin(pitch),z-Math.cos(a)*Math.cos(pitch));
-  camera.updateMatrixWorld()
+  if(which==='next'||which==='right')advance();
+  else if(which==='skip')close();
+  else if(which==='left')back();
+  else if(which==='pause')pause();
+  else if(which==='stops')picker(true)
+ }
+ const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'next',Enter:'next',Escape:'skip',KeyP:'pause',KeyT:'stops'};
+ window.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||done||window.__VCHK?.pending)return;
+  if(e.code==='Tab'){
+   const visible=[...root.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled);
+   const i=visible.indexOf(root.activeElement),n=(i+(e.shiftKey?-1:1)+visible.length)%visible.length;
+   e.preventDefault();e.stopImmediatePropagation();visible[n]?.focus();return
+  }
+  if(!keys[e.code])return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.repeat)return;
+  if((e.code==='Enter'||e.code==='Space')&&root.activeElement?.matches('button:focus-visible')&&root.activeElement!==btn)
+   return root.activeElement.click();
+  action(keys[e.code])
+ },{capture:true,signal});
+ $('nav').addEventListener('focusin',e=>{const i=route.indexOf(e.target);if(i>=0)jumpIndex=i},{signal});
+ toggle();select(0);btn.focus({preventScroll:true});
+ function move(dt,cam){
+  if(done||document.hidden||window.__VCHK?.pending)return;
+  const pad=currentPad(),signature=[pad?.id||'',window.BWPad?.revision,coarse.matches].join('/');
+  if(signature!==device){device=signature;caption(pad)}
+  if(pad){
+   const now=Array.from(pad.buttons||[],b=>!!b?.pressed);
+   const key=padIndex===pad.index?[1,9,0,2,3,14,15,12,13].find(k=>now[k]&&!buttons[k]):-1;
+   padIndex=pad.index;buttons=now;
+   if(key>=0)action(({1:'skip',9:'skip',0:'next',2:'pause',3:'stops',14:'left',15:'right',12:'up',13:'down'})[key])
+  }else padIndex=null;
+  if(done)return;
+  const s=tourStops[page],step=Math.min(.12,Math.max(0,dt));
+  if(!take){
+   take=previous||frame(s,cam,0);
+   // Only glide across short open routes. Across town, cut between shots
+   // rather than flying through architecture, walls, or the far edge of land.
+   const target=frame(s,cam,0),span=Math.hypot(target[0]-take[0],target[2]-take[2]);
+   travel=cut||still||s.key==='market'||tourStops[page-1]?.key==='market'||span>14||span<.2?0:Math.min(1.25,.28+span*.09)
+  }
+  if(auto&&list.hidden)elapsed+=step;
+  const shown=Math.max(0,elapsed-travel),progress=Math.min(1,shown/dwell);
+  const view=frame(s,cam,still?0:ease(progress)-.5);
+  const p=elapsed<travel?pan(take,view,elapsed/travel):view;
+  const [x,y,z,a,dip]=previous=p;
+  cam.position.set(x,y,z);
+  cam.lookAt(x-Math.sin(a)*Math.cos(dip),y-Math.sin(dip),z-Math.cos(a)*Math.cos(dip));
+  cam.updateMatrixWorld();
+  card.style.setProperty('--phase',auto?String(.08+.92*progress):'1');
+  if(auto&&list.hidden&&progress>=1)select(page+1,true)
  }
  return {move,cancel(){if(done)return;done=true;ac.abort();finish()}}
 }

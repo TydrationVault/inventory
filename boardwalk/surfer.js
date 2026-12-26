@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=9d365ffc';
-import {person,dispose} from './person.js?v=18a1fb25';
+import {batch,sign} from './tackle.js?v=218c7a88';
+import {person,dispose} from './person.js?v=218c7a88';
 
 const {PI,sin,cos}=Math,TAU=PI*2;
 const sun=0xffc84d,white=0xfff7dd,coral=0xfa573a,teal=0x05989a,ink=0x07364b;
@@ -91,7 +91,103 @@ function trail(parent){
  return obj
 }
 
-export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass}){
+// Numbered rescue beacons. A moving amber ring marks the current mooring.
+// A steady aqua lamp and a check mark distinguish every completed one.
+function rescueBeacon(parent,p,i,m){
+ const obj=group(parent,'Rescue buoy '+(i+1),p.x,0,p.z),b=batch();
+ const tube=(y,h,r,R,c)=>b.tube(0,y,0,0,h,0,r,R,c,20);
+ tube(-.19,.095,.29,.49,ink);
+ tube(.095,.20,.49,.5,coral);
+ tube(.20,.29,.5,.475,white);
+ tube(.29,.39,.475,.375,coral);
+ tube(.39,.47,.375,.275,ink);
+ tube(.47,.6,.20,.18,sun);
+ tube(.6,.98,.155,.155,coral);
+ tube(.675,.824,.159,.159,white);
+ tube(.98,1.035,.232,.232,ink);
+ tube(1.334,1.39,.232,.20,ink);
+ tube(1.39,1.48,.2,.035,sun);
+ for(let k=0;k<4;k++){
+  const x=.19*cos(k*PI/2),z=.19*sin(k*PI/2);
+  b.tube(x,1.03,z,x,1.35,z,.018,.018,ink,6);
+  b.tube(2*x,.31,2*z,2*x,.43,2*z,.024,.024,sun,6)
+ }
+ b.mesh(obj);
+ const tower=batch();tower.tube(0,-.155,0,0,.155,0,.16,.16,0xffffff,16);
+ const lens=tower.mesh(obj,true);
+ lens.position.y=1.185;
+ const glow=new T.Mesh(new T.SphereGeometry(.285,16,10),new T.MeshBasicMaterial({color:sun,transparent:true,opacity:.3,depthWrite:false}));
+ glow.position.y=1.185;obj.add(glow);
+ const c=document.createElement('canvas');c.width=c.height=128;
+ const ink2=new T.CanvasTexture(c);ink2.colorSpace=T.SRGBColorSpace;
+ const badge=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:ink2,transparent:true,depthWrite:false,side:T.DoubleSide}));
+ badge.position.y=1.91;badge.scale.set(.73,.73,1);obj.add(badge);
+ const circle=ring(parent,1.11);
+ circle.position.set(p.x,.032,p.z);
+ let mode;
+ function label(status){
+  const g=c.getContext('2d');g.clearRect(0,0,128,128);
+  g.beginPath();g.arc(64,64,57,0,TAU);
+  g.fillStyle='#09354b';g.fill();g.lineWidth=8;
+  g.strokeStyle=g.fillStyle=status==='lit'?'#67ffcb':status==='now'?'#ffcf5d':'#e4f6fc';g.stroke();
+  if(status==='lit'){
+   g.beginPath();g.lineWidth=13;g.lineCap='round';g.lineJoin='round';
+   g.moveTo(33,64);g.lineTo(54,86);g.lineTo(96,42);g.stroke()
+  }else{
+   g.font='900 84px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+   g.fillText(String(i+1),64,69)
+  }
+  ink2.needsUpdate=true;
+  lens.material.color.setHex(status==='lit'?0x72ffde:status==='now'?0xffca38:0x3b5666);
+  glow.material.color.copy(lens.material.color);
+  glow.visible=status!=='off'
+ }
+ return (time,progress)=>{
+  obj.visible=progress>=0;circle.visible=progress===i;
+  if(!obj.visible)return;
+  const status=progress>i?'lit':progress===i?'now':'off';
+  if(mode!==status){label(status);mode=status}
+  badge.rotation.y=Math.atan2(m.x-p.x,m.z-p.z);
+  const bob=time*2.44+i*1.93;
+  obj.position.y=.03+.05*sin(bob);obj.rotation.z=.048*sin(bob*.76);obj.rotation.x=.044*cos(bob*.91);
+  glow.material.opacity=mode==='lit'?.5:.55+.33*sin(time*4);
+  circle.rotation.y=-time*.6;circle.scale.setScalar(1+.1*sin(time*3))
+ }
+}
+
+// One short world-space spray per entry, never tied to the swimmer's head.
+function spray(parent,p,time,high){
+ const g=group(parent,'Sea splash',p.x,.031,p.z);
+ const foam=batch();
+ const arc=(i,r)=>[r*cos(i*TAU/44),0,r*sin(i*TAU/44)];
+ for(let i=0;i<44;i++)if(i%7!==3)foam.panel(arc(i,.9),arc(i+1,.9),arc(i+1,1),arc(i,1),i%2?0xe9ffff:0xcbffff);
+ const rim=foam.mesh(g,true);rim.material.transparent=true;rim.material.depthWrite=false;
+ const geo=new T.BufferGeometry(),xyz=new T.BufferAttribute(new Float32Array(32*12*3),3);
+ geo.setAttribute('position',xyz);
+ const drops=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xeaffff,side:T.DoubleSide,transparent:true,depthWrite:false}));
+ drops.frustumCulled=false;g.add(drops);
+ return {g,update(t){
+  const age=t-time,duration=high?.91:.54,u=Math.min(1,age/duration);
+  rim.scale.setScalar(.18+(high?1.35:.78)*(1-(1-u)**2));rim.material.opacity=.84*(1-u);
+  drops.material.opacity=Math.min(1,(1-u)*2);
+  for(let i=0;i<32;i++){
+   const a=i*2.4,r=.24+(.56+i%5*.26)*u;
+   const y=(high?1:.37)*(2.7+i%7*.46)*u*(1-u)-.33*u;
+   const x=r*cos(a),z=r*sin(a),w=.028*(1-.38*u),h=w*1.72;
+   let k=i*12;
+   for(let j=0;j<2;j++){
+    const dx=j?w:0,dz=j?0:w;
+    xyz.setXYZ(k++,x,y+h,z);xyz.setXYZ(k++,x+dx,y,z+dz);xyz.setXYZ(k++,x,y-h,z);
+    xyz.setXYZ(k++,x,y+h,z);xyz.setXYZ(k++,x-dx,y,z-dz);xyz.setXYZ(k++,x,y-h,z)
+   }
+  }
+  xyz.needsUpdate=true;
+  if(u>=1){dispose(g);return false}
+  return true
+ }}
+}
+
+export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,lights=[]}){
  const stageRoot=group(scene,'Surf quest');
  const kai=group(stageRoot,'Kai',npc.x,0,npc.z);
  const name=group(kai,'Surfer sign',0,2.28,0);
@@ -107,6 +203,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass}){
  }).catch(e=>{if(!signal?.aborted)console.warn('Surfer',e.message)});
  const target=waypoint(stageRoot),landing=ring(stageRoot,1.36);
  const jewel=medallion(stageRoot),halo=ring(stageRoot,.79);
+ const buoys=lights.map((p,i)=>rescueBeacon(stageRoot,p,i,m));
  const riders=new Map();
  const armBoard=board(stageRoot);
  const placeOnRack=()=>{
@@ -120,6 +217,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass}){
   if(props.deck===armBoard){stageRoot.add(armBoard);placeOnRack()}
   else if(props.deck)dispose(props.deck);
   if(props.wake)dispose(props.wake);
+  if(props.spray)dispose(props.spray.g);
   riders.delete(a)
  }
  function peer(a,stage,time){
@@ -145,14 +243,20 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass}){
   }else if(props.deck)props.deck.visible=false;
   if(stage!=='carry'){
    const wake=props.wake||(props.wake=trail(a.pivot));
-   wake.visible=(a.speed||0)>.05;
+   wake.visible=!a.air?.flying&&(a.speed||0)>.05;
+   if(stage==='swim'&&!a.air?.flying&&!props.splashed){
+    props.splashed=true;
+    props.spray=spray(stageRoot,a.pivot.position,time,!!a.air?.land)
+   }
+   if(props.spray&&!props.spray.update(time))props.spray=null;
    wake.position.set(0,.033,.12*cos(time*5));
    wake.scale.x=(stage==='swim'?.9:1)+.064*sin(time*9);
    wake.children[0].material.opacity=Math.min(.8,(a.speed||0)*.4)*(.84+.16*sin(time*10))
   }else if(props.wake)props.wake.visible=false
  }
- function tick(time,dt,stage){
-  peer(player,stage,time);
+ function tick(time,dt,stage,progress=-1,touring=false,swimming=false){
+  for(const update of buoys)update(time,progress);
+  peer(player,swimming?'swim':stage,time);
   const dx=m.x-npc.x,dz=m.z-npc.z,d=Math.hypot(dx,dz);
   const look=(x,z)=>Math.atan2(m.x-x,m.z-z);
   const approach=look(npc.x,npc.z);
@@ -167,8 +271,10 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass}){
    wave=Math.max(0,wave-dt);model.update(dt,0,0)
   }
   name.rotation.y=approach+PI;
-  const water=stage==='paddle',shore=stage==='carry'||stage==='swim'||stage==='shore',grab=stage==='accepted';
-  armBoard.visible=stage!=='shore'&&stage!=='swim'&&stage!=='return';
+  const relay=touring||progress>=0&&stage==='paddle';
+  const beacon=relay?lights[progress]:null;
+  const water=stage==='paddle'&&!relay,shore=stage==='carry'||stage==='swim'||stage==='shore'||relay&&!beacon,grab=stage==='accepted';
+  armBoard.visible=(!swimming||armBoard.parent===stageRoot)&&stage!=='shore'&&stage!=='swim'&&stage!=='return';
   jewel.visible=halo.visible=water;
   if(water){
    jewel.position.set(compass.x,.56+.072*sin(time*3),compass.z);
@@ -177,10 +283,10 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass}){
   }
   landing.visible=shore;
   if(shore){landing.position.set(launch.x,.034,launch.z);landing.rotation.y=time*.54}
-  const goal=grab?rack:water?compass:shore?launch:npc;
+  const goal=beacon||(grab?rack:water?compass:shore?launch:npc);
   const size=Math.min(2,1+Math.max(0,Math.hypot(goal.x-m.x,goal.z-m.z)-8)*.04);
-  target.visible=stage!=='done';
-  target.position.set(goal.x,(grab?2.7:water?1.13:shore?.69:2.78)+.108*sin(time*3.2)+.22*(size-1),goal.z);
+  target.visible=!!beacon||stage!=='done';
+  target.position.set(goal.x,(beacon?2.65:grab?2.7:water?1.13:shore?.69:2.78)+.108*sin(time*3.2)+.22*(size-1),goal.z);
   target.rotation.y=look(goal.x,goal.z);
   target.scale.setScalar(size)
  }

@@ -4650,7 +4650,9 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 #bw .br-steps {display:flex; gap:6px; margin:12px 0 14px}
 #bw .br-steps i {flex:1;height:7px;background:#427089;border-radius:6px}
 #bw .br-steps .br-ok {background:#7cf4ce;box-shadow:0 0 8px #7cf4ce70}
-#bw .br-slip .br-status {color:#ffb0a0}
+#bw .br-rule {margin-top:5px;font-size:.84em;line-height:1.28;font-weight:600;color:#b9ddef}
+#bw .br-ready .br-status {color:#ffda73}
+#bw .br-line {left:0}
 #bw .br-rail {position:relative;margin:14px 2px 18px;height:20px;border-radius:20px;background:#19617b;box-shadow:inset 0 0 7px #031934c0,0 0 0 1px #6997b3}
 #bw .br-target {position:absolute;height:100%;background:repeating-linear-gradient(120deg,#ffdd7a 0 6px,#ffbb43 6px 11px);border-radius:5px;box-shadow:0 0 9px #ffc34275}
 #bw .br-line {position:absolute;top:-6px;height:calc(100% + 12px);width:6px;translate:-50% 0;border-radius:5px;background:white;box-shadow:0 0 0 2px #061b36,0 1px 7px #0009}
@@ -4737,7 +4739,8 @@ html.bwon, html.bwon body { overflow: hidden; overscroll-behavior: none; }
 .bw511-record b {color:#f9faf7}
 .bw511-record small {color:#ffde88; font-size:11px}
 
-#bw .bw512-tour{position:absolute;inset:0;padding:0;margin:0;background:none;z-index:13}
+#bw .bw512-tour{position:absolute;inset:0;padding:0;margin:0;background:none;z-index:160}
+#bw:has(.bw512-tour)>:is(.t14-tip,.t14-pin,.t14-paw,.t14-exit,.bw-room,.bws-chat,.bws-preview){visibility:hidden}
 #bw:has(.bw512-tour)>:is(.bw-hint,.bw-top,.bw-left,.bw-tools,.bw-mid,.bw-low,.bw-use){visibility:hidden}
 #bw .bw512-tour .bw511-stage{pointer-events:auto}
 
@@ -5724,6 +5727,147 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
 #bw .bb-root .p146-mode button[data-currency=wallet]{color:#ffe099}
 .p146-ok::before,.pt5-ok small::before,.p3-paid.p146-paid::before,.salenote.p146-paid b::before{content:"";display:inline-block;width:.64em;height:.32em;border:solid #76f4b4;border-width:0 0 .16em .16em;transform:translateY(-.16em) rotate(-45deg);margin-right:.5em;vertical-align:middle}
 </style>
+<style>
+/* The menu stays within reach as the player browses gear or the cooler. */
+#bw .bf510-shop .bw-card{max-width:525px;background:linear-gradient(159deg,#102c4b,#091c36 52%);border-color:#497da2}
+#bw .bf510-shop header{padding-block:7px;background:linear-gradient(124deg,#16466a,#102949)}
+#bw .bf510-shop .bw-scroll{scroll-padding:60px 0 24px;scrollbar-color:#5088a5 #0b213d}
+#bw .bf510-main *{box-sizing:border-box}
+#bw .bf510-total{font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:7px;border:0;padding-block:10px}
+#bw .bf510-total span{font-weight:600;color:#c5dff2;padding-left:10px;margin-left:3px;border-left:1px solid #4c708a}
+#bw .bf510-total b{font-size:15px;color:#baffee}
+#bw .bf510-shop .bf510-tabs{position:sticky;z-index:3;top:0;gap:2px;padding:4px;background:#081932;box-shadow:0 5px 16px #04152978;border-radius:13px;outline:1px solid #31547b}
+#bw .bf510-shop .bf510-tabs .t2-btn{font-size:14px;border:1px solid transparent;min-height:44px;border-radius:10px;background:transparent;color:#cee7ff;min-width:0;box-shadow:none;white-space:nowrap}
+#bw .bf510-shop .bf510-tabs .t2-btn[aria-pressed=true]{background:linear-gradient(#ffdf81,#f6b735);color:#273042;border-color:#ffe09e}
+#bw .bf510-shop .bf510-tabs .t2-btn[data-ready]::after{top:4px;right:4px;box-shadow:0 0 4px #7ef1aa}
+#bw .bf510-shop .bf510-tabs .t2-btn[aria-pressed=true]::after{background:#0f7243;box-shadow:none}
+#bw .bf510-shop .bf510-tabs button:hover:not([aria-pressed=true]){background:#194368}
+#bw .bf510-main button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#bw .bf510-main .ang-hero{margin:3px 0;padding:13px;position:relative}
+#bw .bf510-main .ang-hero .ang-copy{min-width:0;gap:6px}
+#bw .bf510-main .ang-copy small{color:#daedff;font-size:12px}
+#bw .bf510-main .ang-progress{width:100%;min-width:0;grid-column:1/-1;display:block;margin-top:5px}
+#bw .bf510-main .ang-goal{margin:0;grid-template-columns:minmax(0,1fr) auto;align-content:start}
+#bw .bf510-main .ang-stat small{font-size:11px;color:#d1ebff}
+#bw .bf510-main .ang-title{margin:6px 0 0;font-size:19px}
+#bw .bf510-main .ang-sub{margin:0}
+#bw .bf510-main .ang-sub .ang-title{margin:0}
+#bw .bf510-main .ang-sub button{color:#a4f6e8;border-color:#459592;background:#0d4149}
+#bw .bf510-main p.ang-note{margin:0 1px 3px;font-size:13px;line-height:1.42}
+#bw .bf510-main .bf510-info b{font-size:14px}
+#bw .bf510-main .bf510-info .b146-chance{color:#99f5df;font-weight:700}
+#bw .bf510-main .fish147-short{color:#ffda98}
+#bw .bf510-main .bf510-limit{margin:8px 2px 0}
+#bw .bf510-main .bf510-choices small{font-size:11px}
+#bw .bf510-main .bf510-choices button[aria-pressed=true]:enabled{background:#145255;color:#c5ffed;border-color:#7cead6}
+#bw .bf510-main .bf510-choices button[aria-pressed=true]:disabled{opacity:.8;background:#143052;color:#d5eafa;border-color:#40618b}
+#bw .bf510-main .fish147-pills,#bw .bf510-main .fish147-pair,#bw .bf510-main .fish147-select{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+#bw .bf510-main .fish147-pills button{min-width:0;background:#0f2a49;border:1px solid #33577a;color:#daedff;box-shadow:none;padding:6px 2px}
+#bw .bf510-main .fish147-pills button[aria-pressed=true]{background:#154854;border-color:#71eed0;color:#b6fff0}
+#bw .bf510-main .fish147-equipped{display:flex;align-items:center;min-width:0;gap:8px;padding:10px 8px;font-size:14px;border:1px solid #3b6683;background:#123453;border-radius:12px}
+#bw .bf510-main .fish147-equipped img{width:43px;flex:none}
+#bw .bf510-main .fish147-equipped small{display:block;color:#8ce9d7;font:650 12px/1.5 Inter,sans-serif}
+#bw .bf510-main .fish147-ready,#bw .bf510-main .bf513-done{color:#b6ffdb;background:linear-gradient(105deg,#045348,#134750);border-color:#5be3c1}
+#bw .bf510-main .fish147-cap{display:grid;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid #386282;background:#112d4a;color:#fce299;font-size:14px}
+#bw .bf510-main .fish147-cap small{color:#cae6ff;font-size:12px}
+#bw .bf510-main .fish147-select select{width:100%;font-size:16px;min-width:0;height:44px;padding:0 6px;border-radius:10px;background:#143658;color:#ecf6ff;border:1px solid #416a87}
+#bw .bf510-main .bf510-sellbar{top:51px;background:#0b213d;box-shadow:0 6px 9px #03132755;border-radius:0 0 11px 11px;padding:6px 3px}
+#bw .bf510-main .fish147-pages{display:flex;justify-content:space-between;align-items:center}
+#bw .bf510-main .fish147-empty{display:grid;gap:7px;text-align:center;justify-items:center;padding:12px;color:#fff2cd;font-size:18px}
+#bw .bf510-main .fish147-empty img{width:75px}
+#bw .bf510-main .fish147-empty small{color:#c2dff7;font-size:13px}
+#bw .bf510-main .bf510-sellbar .t2-btn{min-width:0;white-space:normal;line-height:1.2}
+#bw .bf510-shop .bw-scroll:has(.bf510-sellbar){scroll-padding-top:170px}
+@media(max-width:460px){
+ #bw .bf510-shop .bw-scroll{padding-inline:10px}
+ #bw .bf510-main .fish147-equipped{font-size:13px;padding:8px;gap:6px}
+ #bw .bf510-main .fish147-equipped img{width:36px}
+ #bw .bf510-main .bf510-tabs .t2-btn{font-size:13px}
+ #bw .bf510-main .bf510-info b{font-size:13.5px}
+ #bw .bf510-main .bf510-row small{font-size:12px}
+ #bw .bf510-main .bf510-row .t2-btn{font-size:12px;padding:7px 8px;min-width:0;max-width:84px;white-space:normal;line-height:1.22}
+ #bw .bf510-main .bf510-row img{width:37px;height:37px}
+ #bw .bf510-main .fish147-select select{font-size:16px;padding-inline:3px}
+ #bw .bf510-main .fish147-cap{font-size:13px}
+ #bw .bf510-main .ang-goal{padding:11px}
+}
+@media(max-width:356px){
+ #bw .bf510-shop{padding-inline:7px}
+ #bw .bf510-shop .bw-scroll{padding-inline:8px}
+ #bw .bf510-main .bf510-total{font-size:11px;gap:4px}
+ #bw .bf510-main .bf510-total span{padding-left:5px}
+ #bw .bf510-main .bf510-total b{font-size:13px}
+ #bw .bf510-main .bf510-tabs .t2-btn{font-size:12px}
+ #bw .bf510-main .fish147-pills .t2-btn{font-size:12px}
+ #bw .bf510-main .bf510-choices small{font-size:10px}
+ #bw .bf510-main .bf510-sellbar .t2-btn{font-size:12px;padding-inline:3px}
+ #bw .bf510-main .ang-sub .ang-title{font-size:17px}
+ #bw .bf510-main .fish147-equipped{flex-direction:column;text-align:center}
+ #bw .bf510-main .bf510-row img{width:30px;height:30px}
+ #bw .bf510-main .bf510-row{gap:6px;padding:8px 6px}
+ #bw .bf510-main .bf510-row .t2-btn{padding:6px;max-width:77px}
+ #bw .bf510-main .fish147-select select{font-size:14px}
+}
+@media(max-height:520px){#bw .bf510-main .bf510-sellbar{position:static}}
+
+</style>
+<style>
+#bw .pipBubble,#bw .pipTiers{background:linear-gradient(126deg,#0d505a,#10365a);border:1px solid #418482;padding:14px;border-radius:15px;color:#f4fcff;line-height:1.45}
+#bw .pipTop,#bw .pipAsk{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+#bw .pipTop b{color:#ffe49b;font:800 12px/1.3 Inter,sans-serif;letter-spacing:.07em}
+#bw .pipBank{font-weight:800;color:#a8fff0}
+#bw .pipLine{font-size:14px;margin-top:6px}
+#bw .pipAsk input{min-width:0;width:0;flex:1;font-size:16px}
+#bw .pipTabs,#bw .pipSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#bw .pipSteps{grid-template-columns:repeat(5,minmax(0,1fr));margin:6px 0}
+#bw .pipTabs button,#bw .pipSteps button{font:750 14px/1.1 Inter,sans-serif;padding:6px 2px;min-width:0;min-height:43px;width:100%}
+#bw .pipSteps button[aria-pressed=true],#bw .pipTabs button[aria-pressed=true]{background:linear-gradient(#ffe699,#ffc74d);color:#192e44;border-color:#fff0a7}
+#bw .pipList{display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#bw .pipList .t14-title{overflow-wrap:anywhere}
+#bw .pipList .t14-label{margin-top:6px}
+#bw .pipList .t14-card:disabled{opacity:.73}
+#bw .pipArt{display:grid;place-content:center;width:48px;height:48px;font:700 29px Georgia,serif;color:#ffdc80;border-radius:14px;flex:none;background:linear-gradient(145deg,#164558,#041c37);object-fit:contain}
+#bw .pip-jelly,#bw .pip-pearl,#bw .pip-sail{color:#97fff5}
+#bw .pip-radio{background:linear-gradient(140deg,#0e9186,#0b3e4d);color:#ffedba}
+#bw .pipTiers{margin:6px 0;padding:12px;font-size:14px}
+#bw .pipTiers p{margin:0;color:#f2faff;font-size:13px}
+#bw .pipTarget{border-color:#65d9cb}
+#bw .pipPlayer{pointer-events:auto;position:absolute;z-index:12;left:max(8px,env(safe-area-inset-left));top:max(75px,env(safe-area-inset-top));background:#0c2643;border-radius:13px;padding:7px;box-shadow:0 6px 26px #001b32aa}
+#bw .pipPlayer iframe{width:min(356px,75vw);height:201px;min-width:200px;display:block;border:0}
+#bw .pipPlayer .pipTop{padding:0 0 6px 7px}
+#bw .pipPlayer button{min-height:37px;width:auto;padding:6px 12px}
+@media(max-width:400px){#bw .pipTabs button{font-size:12px}#bw .pipBubble{padding:10px}#bw .pipArt{width:38px;height:38px;font-size:24px}#bw .pipPlayer{top:85px}}
+</style>
+<style>
+.ob-desk .ob147-here{display:grid;gap:8px;margin:14px auto;text-align:left;color:#b8f1e5;font:700 14px/1.3 Inter,Arial,sans-serif}
+.ob-desk .ob147-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:7px}
+.ob-desk .ob147-players button{border:1px solid #427491;background:linear-gradient(135deg,#153954,#0d2746);color:#f6fcff;border-radius:12px;padding:9px 11px;min-width:0;display:grid;gap:4px;align-content:center;text-align:left;cursor:pointer}
+.ob-desk .ob147-players button:is(:hover,:focus-visible),.ob-desk .ob147-players button[aria-pressed=true]{border-color:#79ebd3;background:#154759}
+.ob-desk .ob147-players button strong{font:700 14px/1.24 Inter,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob-desk .ob147-players button small{color:#a7e8d9;font:600 12px/1.15 Inter,Arial,sans-serif}
+.ob-desk .ob147-players button small:before{display:inline-block;content:"";width:7px;height:7px;border-radius:50%;background:#68eac6;margin:0 6px 1px 0}
+.ob-desk .ob147-picker,.ob-desk .ob147-review{border:1px solid #467997;background:linear-gradient(165deg,#103353,#0c2340);padding:14px;box-sizing:border-box;border-radius:15px;font:500 14px/1.45 Inter,Arial,sans-serif;text-align:left;color:#e9f8ff;margin-block:14px;overflow-wrap:anywhere;min-width:0}
+.ob-desk .ob147-picker label,.ob-desk .ob147-review label{font:650 14px/1.35 Inter,Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;color:#c4daf5;min-width:0}
+.ob-desk .ob147-picker .t2-in,.ob-desk .ob147-review .t2-in{font-size:16px;width:100%;margin:0;text-overflow:ellipsis;min-height:44px}
+.ob-desk .ob147-picker .t2-in:disabled,.ob-desk .ob147-picker .t2-in:read-only:not(select){opacity:.76}
+.ob-desk .ob147-picker small,.ob-desk .ob147-review small{margin:0;color:#97edd6;font:650 13px/1.4 Inter,Arial,sans-serif}
+.ob-desk .ob147-picker button,.ob-desk .ob147-review button{min-height:44px}
+.ob-desk .ob147-review{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;scroll-margin:10px}
+.ob-desk .ob147-review>b{font:700 19px/1.24 Georgia,serif;color:#ffdc95}
+.ob-desk .ob147-review button{flex:1 1 auto}
+.ob-desk .ob147-review .ob147-remove{color:#fff0d5;background:#903441;border-color:#e18585}
+.ob-desk .ob147-alert{border:1px solid #e88d89;background:#532b35;color:#ffded1;padding:10px;margin:0;line-height:1.4;border-radius:10px}
+.ob-desk .ob147-details{margin-block:10px}
+.ob-desk .ob147-details>summary{cursor:pointer;color:#c7e0fa;padding-block:12px;font-weight:650}
+.ob-desk .ob147-wallet{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ob-desk .ob147-wallet b{font:700 14px/1.3 Inter,Arial,sans-serif;color:#ffdd91;background:#133755;padding:7px 10px;border-radius:9px}
+.ob-desk .ob147-wallet b+b{color:#c5f6ff}
+@media(max-width:550px){
+ .ob-desk .ob147-players{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ob-desk .ob147-picker,.ob-desk .ob147-review{padding:11px}
+ .ob-desk .ob147-players button{padding:8px}
+}
+</style>
 </head>
 <body>
 <a class="sh2-skip" href="#sh2main" id="sh2skip">Skip to the page</a>
@@ -5791,9 +5935,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <div class="ld-links">
       </div>
       <div class="ld-art">
-        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261146'}" alt="Winston">
-        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261146'}" alt="Poseidon">
-        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261146'}" alt="Bruce">
+        <img src="heropics/winston-god-of-the-four-winds.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261247'}" alt="Winston">
+        <img class="mid" src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261247'}" alt="Poseidon">
+        <img src="heropics/bruce-god-of-the-abyss.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261247'}" alt="Bruce">
       </div>
       <h2 class="sechead ld-howh">How it works</h2>
       <div class="ld-how">
@@ -5808,9 +5952,9 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
       <h1 class="in-title"><small>Introducing</small>Hero Battles</h1>
       <p class="in-sub">Collect ocean heroes, level them up, and battle other Tydraters in seven arenas. Open vaults, sell your prizes for Tydraters, and spend them on heroes.</p>
       <div class="trio" id="introtrio">
-        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261146'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
-        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261146'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
-        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261146" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261146'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
+        <div class="tr"><img src="heropics/winston-god-of-the-four-winds.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/winston-god-of-the-four-winds.webp?v=202612261247'}" alt="Winston, God of the Four Winds"><b>Winston</b></div>
+        <div class="tr mid"><img src="heropics/poseidon-sovereign-of-the-endless-sea.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/poseidon-sovereign-of-the-endless-sea.webp?v=202612261247'}" alt="Poseidon, Sovereign of the Endless Sea"><b>Poseidon</b></div>
+        <div class="tr"><img src="heropics/bruce-god-of-the-abyss.webp?v=202612261247" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='heroes/bruce-god-of-the-abyss.webp?v=202612261247'}" alt="Bruce, God of the Abyss"><b>Bruce</b></div>
       </div>
       <div class="in-cta"><button class="btn-gold" id="ctabattle" type="button">&#9876;&#65039; Enter Hero Battles</button><button class="btn-ghost" id="ctavault" type="button">&#127873; Open a vault</button></div>
       <h2 class="sechead">How it works</h2>
@@ -13218,7 +13362,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612261146";
+const HERO_PIC_V = "202612261247";
 function heroPicUrl(x, dir) {
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -17456,7 +17600,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612261146";
+const TYD_BUILD = "202612261247";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -31483,22 +31627,53 @@ const BWK = (function () {
     timer=setInterval(()=>{try{tick()}catch{clear()}},240);
     sig.addEventListener("abort",()=>{clearInterval(timer);clear()},{once:true})
   }
+  // 5.14.7. A room look event only invalidates the cached appearance.
+  // Read the actual rod level in one small batch for the visible players.
+  function rodLooks147(v,w,sig) {
+    let timer,dirty=new Set(),revision=new Map(),readAt=new Map();
+    const active=id=>!sig.aborted&&v.world===w&&v.people.has(id)&&id!==v.id;
+    async function flush(){
+      timer=null;
+      const ids=Array.from(dirty).filter(active).slice(0,6);dirty.clear();
+      if(!ids.length)return;
+      const checks=ids.map(id=>revision.get(id));
+      try{
+        const {data,error}=await sb.rpc("bw_rod_looks147",{p_users:ids});
+        if(error||!data)return;
+        ids.forEach((id,i)=>{
+          const n=data.rods?.[id];
+          if(active(id)&&revision.get(id)===checks[i]&&Number.isInteger(n)&&n>0&&n<=7){
+            w.setPeerRod?.(id,n);readAt.set(id,performance.now())
+          }
+        })
+      }catch{}
+    }
+    function read(id,force=false){
+      if(!active(id)||!force&&readAt.has(id))return;
+      dirty.add(id);revision.set(id,{});
+      if(timer==null)timer=setTimeout(flush,28)
+    }
+    function leave(id){dirty.delete(id);revision.delete(id);readAt.delete(id);w.setPeerRod?.(id,null)}
+    sig.addEventListener("abort",()=>{clearTimeout(timer);dirty.clear();readAt.clear();revision.clear()},{once:true});
+    for(const id of v.people.keys())read(id);
+    return {read,leave}
+  }
   async function begin(v) {
     if (S !== v) return; stop(v); v.ac = new AbortController(); v.pct = 0; v.max = 6; const sig = v.ac.signal, ok = () => S === v && !sig.aborted;
     q(v, ".bw-load").hidden = false; q(v, ".bw-load .t2-bar").hidden = false; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, '[data-a="retry"]').hidden = true; q(v, '.bw-load [data-a="leave"]').textContent = "Cancel"; bar(v, .06);
     let first; const got = new Promise(r => first = r);
-    v.lobby = null;
+    v.lobby = null;v.rodLooks=null;
     v.swap = msg => {
-      for (const id of v.people.keys()) { v.world?.remove(id); fire("go",id); }
+      for (const id of v.people.keys()) { v.world?.remove(id); v.rodLooks?.leave(id);fire("go",id); }
       v.people.clear();
       for(const p of msg.people || []) if(p.id !== v.id) { come(p); fire("come",p); }
       count(v); fire("place",msg);
     };
     v.net = room(v, {
-      in: m => { v.max = m.max || 6; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); fire("go",i); if (v.world) v.world.remove(i); } });
+      in: m => { v.max = m.max || 6; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); v.rodLooks?.leave(i);fire("go",i); if (v.world) v.world.remove(i); } });
         if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); if (v.inside) fire("in", { again: true, first: m }); } },
       gone: (n, why) => { if(v.inside) fire("lost",{}); if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
-      come: p => { come(p); fire("come", p); }, go: id => { v.people.delete(id); fire("go", id); if (v.world) { v.world.remove(id); count(v); } },
+      come: p => { come(p); fire("come", p); }, go: id => { v.people.delete(id); v.rodLooks?.leave(id);fire("go", id); if (v.world) { v.world.remove(id); count(v); } },
       move: m => { const p = v.people.get(m.id); if (!p) return; if(m.d)v.world?.town?.dogs.recv(m.id,m.d); Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => {
         const w=v.world;if(!w)return;
         if(w.town?.room&&!w.town.room.preview){
@@ -31509,16 +31684,17 @@ const BWK = (function () {
       },
       other: m => { if (!ok()) return;
         if(m.t==="lobby"&&Array.isArray(m.list)){v.lobby=m.list;count(v)}
-        if(m.t==="home" && !v.inside)return; if (m.t === "look") { const c = v.people.get(m.id); if (c) looks([m.id]).then(() => { if (ok() && v.people.has(m.id)) up(v, who(m.id, c.n)); }); return; } fire("net", m); }
+        if(m.t==="home" && !v.inside)return; if(m.t==="act"&&(m.k==="equip"||m.k==="cast"))v.rodLooks?.read(m.id);
+        if (m.t === "look") {v.rodLooks?.read(m.id,true); const c = v.people.get(m.id); if (c) looks([m.id]).then(() => { if (ok() && v.people.has(m.id)) up(v, who(m.id, c.n)); }); return; } fire("net", m); }
     });
-    const come = p => { v.people.set(p.id, p); if (!v.world) return; count(v); looks([p.id]).then(() => { const c = v.people.get(p.id); if (ok() && c && v.world) up(v, Object.assign(who(p.id, c.n), at(c), { slot: c.spot })); }); };
+    const come = p => { v.people.set(p.id, p);v.rodLooks?.read(p.id,true); if (!v.world) return; count(v); looks([p.id]).then(() => { const c = v.people.get(p.id); if (ok() && c && v.world) up(v, Object.assign(who(p.id, c.n), at(c), { slot: c.spot })); }); };
     try {
       const M = mod(); M.catch(() => {}); const m = await got; if (!ok()) return; q(v, ".bw-say").textContent = "Getting the beach ready\u2026"; q(v, ".bw-load .t2-bar").hidden = false; bar(v, .25); await looks([v.id, ...m.people.map(p => p.id)]); if (!ok()) return; bar(v, .35);
       const W = v.W = await M; if (!ok()) return; bar(v, .5); if (m.people.length + 1 > 1) q(v, ".bw-say").textContent = "Finding your friends on the pier\u2026";
       const me = Object.assign(who(v.id, m.n), { slot: m.spot });
       const w = await W.mountWorld({ container: q(v, ".bw-world"), me, players: [...v.people.values()].map(p => Object.assign(who(p.id, p.n), at(p), { slot: p.spot })), settings: Object.assign({}, v.set), signal: sig, audioContext: v.audio || undefined, onProgress: f => { if (ok()) bar(v, .5 + .48 * f); }, onMove: p => { if (ok() && v.net) v.net.move(p); }, onMenu: () => { if (ok()) v.menu ? shut(v) : menu(v); }, onCancel: k => { if (ok()) fire("cancel", { kind: k }); }, onError: () => { if (ok()) fail(v, "world"); } });
       if (!ok()) { try { w.destroy(); } catch (e) {} return; }
-      v.world = w; terraceViews(v,sig); if (w.refreshWear) { const rw = w.refreshWear; 
+      v.world = w;v.rodLooks=rodLooks147(v,w,sig); terraceViews(v,sig); if (w.refreshWear) { const rw = w.refreshWear; 
         // The room accepts one appearance notification per 1.5 seconds.
         // Render immediately and send one final refresh after a quick series.
         let after=0,timer;
@@ -31532,6 +31708,13 @@ const BWK = (function () {
         };
         sig.addEventListener("abort",()=>clearTimeout(timer),{once:true});
         w.refreshWear=(wear,avatar)=>{announce();return rw(wear,avatar)};
+        if(w.setRodLevel){
+          const setRod=w.setRodLevel;let shown=1;
+          w.setRodLevel=n=>{
+            setRod(n);
+            if(Number.isInteger(n)&&n>=1&&n<=7&&shown!==n){shown=n;announce()}
+          }
+        }
        }      // something put on or taken off: the others look again
       const on = new Set(v.people.keys()); m.people.forEach(p => { if (!on.has(p.id)) w.remove(p.id); }); v.people.forEach((p, i) => { if (!m.people.some(x => x.id === i)) come(p); else up(v, Object.assign({ id: i }, at(p))); });      // who came, went or walked while it loaded
       try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false, jump: s.jump, y: s.y }, true); } catch (e) {}
@@ -31696,7 +31879,7 @@ const BWK = (function () {
       bindings(Object.keys(map.studio||{}))+'<button type="button" class="bw-b" data-pad-reset>Reset controller</button>':"";
     const actionGrid='<p>D-pad to move · '+padName(0)+' select · '+padName(1)+' back · '+padName(4)+' / '+padName(5)+' tabs</p><div class="bw-quick">'+quick.map(([k,t])=>'<button type="button" class="bw-b" data-quick="'+k+'">'+t+'</button>').join("")+'</div><p>Change controller bindings under Controls.</p>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.6</p>',actionGrid];
+      padHelp+'<h3>Other controls</h3><dl class="bw-how">'+HOW().map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join("")+'</dl><p class="bw-release">TYdration Vault · 5.14.7</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -32000,6 +32183,8 @@ const BWK = (function () {
   function confirmPurchase(name,p,data) {
     const price=(n,unit="tickets")=>Number(n)>0?" · "+number(n)+" "+unit:"";
     if(name==="fish_upgrade")receipt(data.name+" equipped"+(data.added?" · +"+data.added+" bait":"")+price(data.paid,"Pearls"));
+    else if(name==="pier_buy")receipt("Bought "+data.name+price(data.paid)+" · Guide → Home shelves indoors");
+    else if(name==="pier_set")receipt(p.p_item?"Shelf updated":"Put away");
     else if(name==="bw_purchase"){
       const item=data.items?.find(i=>i.key===p.p_key);
       const count=Number(p.p_packs)||1;
@@ -32369,7 +32554,7 @@ const BWK = (function () {
       try{
         tidy=w.tour(host,win.close);
         if(!tidy)return win.close();
-        try{localStorage.setItem("bw_intro_512_"+A.me(),"1")}catch{}
+
       }catch(e){win.close()}
     }
     function exhibits(){
@@ -32428,6 +32613,7 @@ const BWK = (function () {
       }catch(e){if(active()){win.close();A.say("Couldn't open the beach. Please try again.")}}
     }
     function atBooth(){
+      if(A.world()?.surf?.wet)return A.flag("surf5142")?.near()||null;
       const p=A.world()?.snapshot?.(),town=A.flag("town514");
       if(town){const k=town.near();if(k||p?.inside)return k}
       return A.flag("surf5142")?.near()||A.W()?.shoreAction?.(p)||A.W()?.nearestGame?.(p)||A.flag("live144")?.prompt();
@@ -32576,7 +32762,7 @@ const BWK = (function () {
     }
     A.on?.("in",()=>A.flag("resumeArcade145",resumeArcade145));
 
-    const prizes=["lagoon-bubble","sunset-bubble","orchid-bubble","carnival-sunglasses","balloon-pin","striped-rod","striped-jacket","ringmaster-hat"];
+    const prizes=["lagoon-bubble","sunset-bubble","orchid-bubble","carnival-sunglasses","balloon-pin","striped-rod","striped-jacket","ringmaster-hat","mastery-cape"];
     const titleKey="boardwalk-champion";
     function openPrizes(){
       const root=el("div","bw511-prizes"),status=el("p","bw511-status","Checking your tickets…");
@@ -32628,14 +32814,14 @@ const BWK = (function () {
         const next=prizes.find(k=>!owned.has(k)),need=offers.get(next);
         const head=el("div","bw511-summary");
         const bal=el("div","bw511-balance");bal.append(picture("ticket"),el("b","",money(state.tickets)+" tickets"));
-        head.append(bal,el("div","","Permanent cosmetics · "+total+" / 8"));
+        head.append(bal,el("div","","Permanent cosmetics · "+total+" / 9"));
         const grid=el("div","bw511-grid");
         const award=el("div","bw511-title");
-        const info=el("div","");info.append(el("b","","Boardwalk Champion"),el("small","",owned.has(titleKey)?"Your title is unlocked":"Collect all eight to unlock this title"));
+        const info=el("div","");info.append(el("b","","Boardwalk Champion"),el("small","",owned.has(titleKey)?"Your title is unlocked":"Collect the first eight to unlock this title"));
         award.append(picture(titleKey),info);
         status.textContent=message||"Collect prizes in order. Earn tickets at the carnival.";
         status.classList.toggle("b146-good",message.endsWith("added to your bag.")||message.startsWith("Full collection!"));
-        if(!message&&need)status.textContent="Next · "+need.name+" for "+money(need.tickets)+" tickets. "+(state.tickets<need.tickets?money(need.tickets-state.tickets)+" more needed.":"Collect all seven before buying the Ringmaster Hat.");
+        if(!message&&need)status.textContent="Next · "+need.name+" for "+money(need.tickets)+" tickets. "+(state.tickets<need.tickets?money(need.tickets-state.tickets)+" more needed.":"Buy in order. The cape follows the Ringmaster Hat.");
         else if(!message&&!next)status.textContent="Collection complete! Equip your Boardwalk Champion title above.";
         const make=(item,own)=>{
           const cost=Number(item.tickets),marked=confirm===item.key;
@@ -32651,7 +32837,7 @@ const BWK = (function () {
           if(!item)continue;
           const group=el("div","bw511-offer"+(own?.on?" bw511-on":""));
           group.classList.add(own?"b146-owned":key===next?"b146-next":"b146-lock");
-          const label=el("small","b146-label",(prizes.indexOf(key)+1)+" / 8 · "+(own?"✓ Owned":key===next?"Next prize":"Locked"));
+          const label=el("small","b146-label",(prizes.indexOf(key)+1)+" / 9 · "+(own?"✓ Owned":key===next?"Next prize":"Locked"));
           group.append(label,picture(key),el("b","",item.name),make(item,own));grid.append(group)
         }
         if(grid.childElementCount===0)status.textContent="The prize counter is closed right now. Your tickets are safe.";
@@ -32668,7 +32854,23 @@ const BWK = (function () {
           guide.append(line)
         }
         guide.append(help);
-        root.replaceChildren(head,award,guide,status,grid);
+        const tiers=el("div","pipTiers");
+        const completed=next?Math.floor(prizes.indexOf(next)/2):5;
+        const current=Math.min(completed+1,5);
+        const names=["Sunset Neon","Glass Sailboat","Pearl Fountain","Royal Carousel","Mastery Cape"];
+        const title=el("b","",completed===5?"Mastery complete":"Level "+current+" / 5  ·  "+names[current-1]);
+        const steps=el("div","pipSteps"),line=el("p","");
+        const view=i=>{
+          for(const n of steps.children)n.setAttribute("aria-pressed",n.dataset.rank===String(i)?"true":"false");
+          line.textContent=i===5?"After prize 8, buy the Mastery Cape for 10,000 tickets. Equip it to glide 5 ft on every jump.":(i<=completed?"Unlocked · ":"Complete prizes "+(i*2-1)+" and "+(i*2)+" for ")+names[i-1]+". Place it under Home shelves indoors.";
+          for(const n of grid.children)n.classList.toggle("pipTarget",Math.ceil((prizes.indexOf(n.querySelector("button").dataset.prize)+1)/2)===i)
+        };
+        for(let i=1;i<=5;i++){
+          const n=button((i<=completed?"✓ ":"")+i,()=>view(i),"bw-b");
+          n.dataset.rank=i;n.setAttribute("aria-label","Level "+i+" · "+names[i-1]);steps.append(n)
+        }
+        tiers.append(title,steps,line);view(current);
+        root.replaceChildren(head,tiers,award,guide,status,grid);
         if(selected)focus(selected)
       }
       load();
@@ -32798,19 +33000,20 @@ const BWK = (function () {
       if (line!==c || c.settled || c.fight) return;
       if (ms<0 || ms>c.window) return reel(c,ms);
       clearTimeout(c.biteTimer);
-      const fail=()=>{
-        if (line!==c || c.settled) return;
+      const fail=reason=>{
+        if (line!==c || c.settled || window.__VCHK?.pending) return;
         c.fight=null; c.settled=true; bag().rpc("fish_reel",{p_cast:c.cast,p_ms:99999}).catch(()=>{});
-        pose("miss"); A.say("The fish slipped away. Time three pulls in gold.");
+        pose("miss"); A.world()?.fairCue?.("miss");
+        A.say(reason==="miss"?"Pulled outside gold. The fish got away.":reason==="passed"?"You missed the gold band. The fish got away.":"Time ran out. The fish got away.");
         later(c,600,()=>pose("unequip")); later(c,1000,stop);
       };
       try {
         c.fight=A.W().reelChallenge({host:A.hud("mid"),use,
-          onPull:n=>n?A.world()?.pullLine?.(n):A.world()?.fairCue?.("miss"),
-          finish:landed=>{
+          onPull:n=>A.world()?.pullLine?.(n),
+          finish:(landed,reason)=>{
             if (line!==c || c.settled) return;
             c.fight=null;
-            if (landed) reel(c,ms); else fail();
+            if (landed) reel(c,ms); else fail(reason);
           }
         });
         refresh();
@@ -32906,23 +33109,41 @@ const BWK = (function () {
       else return false;
     }
 
-    // One panel, four views. No changes to the displayed account until the server confirms.
-    function openShop() {
-      if (store) return;
-      let tab="Shop",state,busy=false;
+    // Bait & Tackle and Pier Supply share the same wallet and fishing inventory.
+    function openShop(initial="Shop") {
+      if (store||line||booth||!A.world()) return false;
+      const names=["Shop","Gear","Sell","Quests","Guide"];
+      let tab=names.includes(initial)?initial:"Shop",sub="",state,busy=false;
+      let filter="all",page=0,sort="recent";
       const picked=new Set(), root=el("div","bf510-main"), summary=el("div","bf510-total");
       const tabs=el("div","bf510-tabs"),note=el("div","bf510-note"),body=el("div","bf510-body");
       note.setAttribute("role","status");
+      tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Tackle menu");
       root.append(summary,tabs,note,body);
       const win=A.win({title:"Bait & Tackle",node:root,cls:"bf510-shop",onClose:()=>{store=null;A.world()?.menuMusic?.(null);lookTackle().then(refresh);}});
-      if (!win) return;
+      if (!win) return false;
       store=win;A.world()?.menuMusic?.("tackle-shop");
       const active=()=>store===win;
-      for(const name of ["Shop","Gear","Sell","Quests","How to"]) tabs.append(button(name,()=>{
-        if (busy || !state) return;
-        tab=name;receiptNote("");win.body.scrollTop=0;
+      const currentTab=()=>tabs.children[names.indexOf(tab)];
+      function navigate(name,section=""){
+        if(busy||!state||!active())return;
+        if(name!=="Sell")picked.clear();
+        tab=name;sub=section;receiptNote("");win.body.scrollTop=0;
         if(Date.parse(state.orders?.ends)<=Date.now())load();else draw();
-      }));
+        const target=section&&body.querySelector(".fish147-pills [aria-pressed=true]");
+        (target||currentTab()).focus({preventScroll:true})
+      }
+      for(const name of names) tabs.append(button(name,()=>navigate(name)));
+      function pills(choices){
+        const group=el("div","fish147-pills");
+        group.setAttribute("role","group");group.setAttribute("aria-label",tab+" sections");
+        if(!choices.includes(sub))sub=choices[0];
+        for(const section of choices){
+          const b=button(section,()=>navigate(tab,section));
+          b.setAttribute("aria-pressed",String(sub===section));group.append(b)
+        }
+        body.append(group)
+      }
       function receiptNote(message){
         note.classList.toggle("bf5142-success",message.startsWith("✓ "));
         if(note.classList.contains("bf5142-success")){
@@ -32936,7 +33157,8 @@ const BWK = (function () {
           const next=await bag().state();
           if (!active()) return;
           if (next.on?.fishing===false) {enabled=false;win.close();A.say("Fishing is closed right now.");return;}
-          state=tackle=next; rodLook(state.angler); busy=false; picked.clear(); if(!message)receiptNote(""); draw();
+          state=tackle=next; rodLook(state.angler); busy=false;picked.clear();page=0;
+          if(!message)receiptNote("");draw();
         } catch(e) {
           if (!active()) return;
           busy=false; state=null; receiptNote(message);note.append(el("small","",errorText(e)));
@@ -32946,10 +33168,7 @@ const BWK = (function () {
       async function trade(name,args,receipt) {
         if (busy || !active()) return;
         busy=true;receiptNote("One moment…");
-        // Closing the focused purchase button leaves the controller outside
-        // the dialog. Keep the current tab focused through the fresh read.
-        Array.from(tabs.children).find(b=>b.textContent===tab)?.focus({preventScroll:true});
-        win.body.scrollTop=0;
+        currentTab().focus({preventScroll:true});win.body.scrollTop=0;
         body.querySelectorAll("button").forEach(b=>b.disabled=true);
         try {
           const result=await bag().rpc(name,args);
@@ -32965,254 +33184,315 @@ const BWK = (function () {
         if(call) r.append(call);
         body.append(r); return r;
       }
-      function summaryCard(link){
+      const heading=text=>body.append(el("h4","ang-title",text));
+      const help=text=>body.append(el("p","ang-note",text));
+      const iconFor=g=>"tackle-"+g.kind+"-"+g.level;
+      const chance=n=>Number(n.toFixed(4))+"%";
+      const rare=()=>["rare","epic","legendary","mythic"].reduce((n,k)=>n+Number(state.angler.odds[k]),0);
+      const ready=()=>[...(state.orders?.list||[]),state.orders?.bonus].filter(q=>q?.done&&!q.claimed);
+      function progress(goal) {
+        const bar=el("progress","ang-progress");bar.max=goal.need;bar.value=goal.have;
+        bar.setAttribute("aria-label",(goal.desc||goal.text)+" "+goal.have+" of "+goal.need);
+        return bar
+      }
+      function summaryCard(link=true){
         const a=state.angler,goal=a.quests.find(q=>!q.done);
         const box=el("section","ang-hero"),info=el("div","ang-copy");
-        info.append(el("strong","","Angler level "+a.level+ " / 5"),el("small","",state.kit?gearNames(a):"Get your free starter set in Shop"));
+        info.append(el("strong","","Angler level "+a.level+" / "+a.max_level));
         if(goal){
-          info.append(el("span","",goal.name+" · "+goal.have+"/"+goal.need));
-          const bar=el("progress","ang-progress");bar.value=0;bar.max=goal.need;bar.value=goal.have;
-          bar.setAttribute("aria-label",goal.desc+" "+goal.have+" of "+goal.need);info.append(bar)
-        }else info.append(el("span","","All gear quests complete"));
+          info.append(el("span","",goal.desc+" "+goal.have+"/"+goal.need),progress(goal),
+            el("small","","Free at level "+goal.level+" · "+gearNames(a,goal.level)));
+        }else info.append(el("span","","All gear quests complete"),el("small","",gearNames(a)));
         box.append(info);
-        if(link)box.append(button("Gear ›",()=>tabs.children[1].click()));
+        if(link)box.append(button("Levels ›",()=>navigate("Quests","Levels")));
         else box.append(picture("leviathan"));
         body.append(box)
       }
       function goals(){
         const a=state.angler;
-        body.append(el("h4","ang-title","Lifetime gear quests"),el("p","ang-note","Your fish book counts even after you sell a catch. Finish these in order to unlock each pair for free."));
+        summaryCard(false);
+        help("Your fish book counts even after a sale. Complete these goals in order to earn both upgrades automatically.");
         for(const q of a.quests){
           const box=el("section","ang-goal"+(q.done?" done":q.locked?" locked":""));
           box.append(el("strong","","Lv "+q.level+" · "+q.name),el("b","",q.done?"✓ Earned":q.have+" / "+q.need),
             el("small","",q.desc+(q.locked?" Finish level "+(q.level-1)+" first.":"")),el("span","",gearNames(a,q.level)));
+          if(!q.done&&!q.locked)box.append(progress(q));
           body.append(box)
+        }
+      }
+      function odds(){
+        const a=state.angler;
+        heading("Your catch odds");
+        help((state.kit?gearNames(a):"Starter gear")+" · "+chance(rare())+" Rare or better.");
+        const grid=el("div","ang-odds");
+        for(const t of ["common","uncommon","rare","epic","legendary","mythic"]){
+          const pool=state.species.filter(f=>f.rarity===t),item=el("div","ang-stat");item.dataset.tier=t;
+          const pick=pool.find(f=>f.k===({legendary:"kraken",mythic:"leviathan",epic:"ghost_marlin",rare:"prism_ray"})[t])||pool[0];
+          if(pick)item.append(picture(pick.k));
+          item.append(el("span","",tierName(t)),el("b","",chance(Number(a.odds[t]))),el("small","",pool.length+" species"));
+          grid.append(item)
+        }
+        body.append(grid);
+        help("All "+state.species.length+" species can bite from day one. Fish in the same tier share its chance equally. Look for Kraken and Moby Dick in Legendary and Leviathan in Mythic.");
+        body.append(button("View upgrades",()=>navigate("Gear","Upgrades")))
+      }
+      function confirm(title,line,action,commit,source){
+        const top=win.body.scrollTop;
+        const ask=el("div","ang-confirm"),req=request();
+        const cancel=button("Cancel",()=>{
+          if(busy||!ask.isConnected)return;
+          draw();win.body.scrollTop=top;
+          const list=[...body.querySelectorAll("button")];
+          const back=list.find(b=>source?.getAttribute("aria-label")&&b.getAttribute("aria-label")===source.getAttribute("aria-label"))||
+            list.find(b=>b.textContent===source?.textContent)||currentTab();
+          back.focus({preventScroll:true})
+        },"t2-btn t14-back");
+        const ok=button(action,()=>{if(ask.isConnected&&!busy&&active())commit(req)},"t2-btn gold");
+        ask.append(el("strong","",title),el("small","",line),cancel,ok);
+        body.replaceChildren(ask);receiptNote("");win.body.scrollTop=0;cancel.focus({preventScroll:true})
+      }
+      function gearRow(g,quick=false){
+        const a=state.angler,cost=money(g.price),short=g.price-state.pearls;
+        const locked=g.level>a[g.kind]+1,prior=a.gear.find(x=>x.kind===g.kind&&x.level===g.level-1);
+        const extra=Math.max(0,Math.min(packOf(state).pack,state.bait_max-baitOf(state)));
+        const action=g.owned||!state.kit?null:button(locked?"Locked":quick?"Buy & equip":"Unlock",()=>{
+          if(busy||!active()||action.disabled)return;
+          const bonus=g.kind==="bait"?"All your bait and refills become "+g.name+". "+(extra?"Includes "+extra+" extra bait. ":"Your bait box is full. "):"";
+          confirm("Spend "+cost+" Pearls on "+g.name+"?",bonus+"You’ll have "+money(state.pearls-g.price)+" Pearls left. Your angler level stays the same.","Spend "+cost,
+            id=>trade("fish_upgrade",{p_kind:g.kind,p_level:g.level,p_price:g.price,p_req:id},r=>r.name+" equipped · "+money(r.paid)+" Pearls spent."),action)
+        },"t2-btn gold");
+        if(action){action.disabled=locked||!state.kit||short>0;action.setAttribute("aria-label",(quick?"Buy ":"Unlock ")+g.name+" for "+cost+" Pearls")}
+        const detail=!state.kit&&g.level===1?"Free starter set":g.owned?"Level "+g.level+" · "+(g.active?"Equipped":g.earned?"Earned":"Owned"):cost+" Pearls · Free at level "+g.level;
+        const r=row(iconFor(g),g.name,detail,action),info=r.querySelector(".bf510-info");
+        r.classList.add("ang-gear");if(locked)r.classList.add("b146-lock");r.dataset.tier=g.rarity;
+        if(g.active&&state.kit)r.append(el("span","ang-check","✓"));
+        if(quick)r.classList.add("b146-bait");
+        if(!g.owned&&state.kit){
+          if(locked)info.append(el("small","","Get "+prior.name+" first"));
+          else info.append(el("small","b146-chance","Rare or better · "+chance(rare())+" to "+chance(Number(g.rare_plus))));
+          if(short>0&&!locked)info.append(el("small","fish147-short",money(short)+" Pearls short"))
         }
       }
       function gear(){
         const a=state.angler;
-        if(!a){body.append(el("p","","Gear is loading. Reopen Bait & Tackle to try again."));return}
-        summaryCard(false);
-        const head=el("div","ang-sub"),btn=button("Gear quests",()=>{
-          const q=body.querySelector(".ang-goal:not(.done)")||body.querySelector(".ang-goal");
-          q.tabIndex=-1;q.focus({preventScroll:true});q.scrollIntoView({block:"center"})
-        });
-        head.append(el("h4","ang-title","Your catch odds"),btn);body.append(head);
-        const grid=el("div","ang-odds");
-        for(const t of ["common","uncommon","rare","epic","legendary","mythic"]){
-          const pool=state.species.filter(f=>f.rarity===t),item=el("div","ang-stat");
-          item.dataset.tier=t;
-          const pick=pool.find(f=>f.k===({legendary:"kraken",mythic:"leviathan",epic:"ghost_marlin",rare:"prism_ray"})[t])||pool[0];
-          if(pick)item.append(picture(pick.k));
-          item.append(el("span","",tierName(t)),el("b","",Number(a.odds[t])+"%"));
-          grid.append(item)
+        pills(["Upgrades","Odds","All tiers"]);
+        if(sub==="Odds")return odds();
+        if(!state.kit){
+          body.append(button("Get the free starter set",()=>navigate("Shop"),"t2-btn gold"));
+          if(sub!=="All tiers")return
         }
-        body.append(grid,el("p","ang-note","All 26 species can bite from day one. Every fish in a tier has the same chance. Look for Kraken and Moby Dick in Legendary, and Leviathan in Mythic."));
-        body.append(el("h4","ang-title","Rods & bait"),el("p","ang-note","Unlock both upgrades free with each quest, or spend Pearls to get the next rod or bait early. Each cast uses one bait."));
-        if(!state.kit)body.append(button("Get the free starter set",()=>tabs.children[0].click(),"t2-btn gold"));
-        let prompt=null,trigger=null;
-        for(const g of a.gear){
-          if(g.level===1&&!g.active)continue;
-          const cost=money(g.price),short=g.price-state.pearls;
-          const locked=g.level>a[g.kind]+1,prior=a.gear.find(x=>x.kind===g.kind&&x.level===g.level-1);
-          const why=g.active?(state.kit?"Equipped":"Starter set"):g.owned?"Unlocked":locked?"Get "+prior.name+" first":short>0?money(short)+" Pearls short":"Free at level "+g.level;
-          const detail=g.owned?"Level "+g.level+" · "+why:cost+" Pearls · "+why;
-          const action=g.owned?null:button(locked?"Locked":"Unlock",()=>{
-            if(busy||!active())return;
-            if(trigger)trigger.disabled=false;
-            prompt?.remove();trigger=action;trigger.disabled=true;
-            const ask=prompt=el("div","ang-confirm"),req=request();
-            const ok=button("Spend "+cost,()=>{
-              if(ask!==prompt||!ask.isConnected||busy)return;
-              trade("fish_upgrade",{p_kind:g.kind,p_level:g.level,p_price:g.price,p_req:req},r=>r.name+" equipped · "+money(r.paid)+" Pearls spent.")
-            },"t2-btn gold");
-            const cancel=button("Cancel",()=>{ask.remove();prompt=null;trigger=null;action.disabled=false;action.focus()});
-            ask.append(el("strong","","Spend "+cost+" Pearls on "+g.name+"?"),el("small","",(g.kind==="bait"?"All your bait and refills become "+g.name+". Includes up to 25 extra bait if space allows. ":"")+"You’ll have "+money(state.pearls-g.price)+" left. Your quest level stays the same."),cancel,ok);
-            r.after(ask);cancel.focus({preventScroll:true});ask.scrollIntoView({block:"nearest"})
-          },"t2-btn gold");
-          if(action){action.disabled=locked||!state.kit||short>0;action.setAttribute("aria-label","Unlock "+g.name+" for "+cost+" Pearls")}
-          const r=row("tackle-"+g.kind+"-"+g.level,g.name,detail,action);
-          r.classList.add("ang-gear");if(locked)r.classList.add("b146-lock");r.dataset.tier=g.rarity;
-          if(g.active&&state.kit)r.append(el("span","ang-check","✓"))
-        }
-        goals()
-      }
-      function baitUpgrade(){
-        const a=state.angler,activeBait=lureOf(state);
-        const next=a?.gear?.find(g=>g.kind==="bait"&&g.level===a.bait+1);
-        if(!state.kit||!activeBait)return;
-        const title=el("h4","ang-title",activeBait.name+" · "+money(baitOf(state))+" left");
-        body.append(title);
-        if(!next){body.append(el("p","ang-note","Best bait equipped. Every refill gives you Star Chum."));return}
-        const bonus=Math.max(0,Math.min(packOf(state).pack,state.bait_max-baitOf(state)));
-        const chance=n=>Number(n.toFixed(4))+"%";
-        const before=["rare","epic","legendary","mythic"].reduce((n,k)=>n+Number(a.odds[k]),0);
-        const cost=money(next.price),short=next.price-state.pearls;
-        const act=button("Buy & equip",()=>{
-          if(busy||!active()||act.disabled)return;
-          act.disabled=true;
-          const ask=el("div","ang-confirm"),req=request();
-          const cancel=button("Cancel",()=>{ask.remove();act.disabled=false;act.focus()});
-          const ok=button("Spend "+cost,()=>{
-            if(!active()||busy||!ask.isConnected)return;
-            trade("fish_upgrade",{p_kind:"bait",p_level:next.level,p_price:next.price,p_req:req},r=>r.name+" equipped for every cast. "+(r.added?"+"+r.added+" bait. ":"")+money(r.paid)+" Pearls spent.")
-          },"t2-btn gold");
-          ask.append(el("strong","","Upgrade to "+next.name+" for "+cost+" Pearls?"),el("small","","Your current bait and every refill become "+next.name+". "+(bonus?"Includes "+bonus+" extra bait. ":"Your bait box is full. ")+money(state.pearls-next.price)+" Pearls left."),cancel,ok);
-          card.after(ask);cancel.focus({preventScroll:true});ask.scrollIntoView({block:"nearest"})
-        },"t2-btn gold");
-        act.disabled=short>0;
-        act.setAttribute("aria-label","Buy "+next.name+" for "+cost+" Pearls");
-        const card=row("tackle-bait-"+next.level,next.name,cost+" Pearls · Free at level "+next.level,act);
-        card.classList.add("ang-gear","b146-bait");card.dataset.tier=next.rarity;
-        card.children[1].append(el("small","b146-chance","Rare or better  "+chance(before)+" → "+chance(before+2.125)));
-        if(short>0)card.children[1].append(el("small","",money(short)+" Pearls short"));
-      }
-      function shop() {
-        if(state.angler)summaryCard(true);
-        const pack=packOf(state),short=pack.pearls-state.pearls;
-        const lead=el("p","bf513-lead");
-        const lure=lureOf(state);
-        lead.textContent=state.kit?"Better bait improves your odds on every cast. An upgrade changes all the bait in your box and future refills. Each cast uses one.":"Get your free starter set to begin fishing.";
-        body.append(lead);baitUpgrade();
-        if (!state.kit) {
-          row("rod","Starter set","Common rod + 30 bait",button("Get free",()=>trade("fish_kit",{},()=>"Rod and bait added. Walk to a fish mark to cast."),"t2-btn gold"));
-        }
-        const daily=state.daily;
-        if (state.kit && daily) {
-          const b=button(daily.ready?"Collect":"Collected",()=>trade("bait_daily",{p_req:request()},()=>"Daily bait added."));
-          b.disabled=!daily.ready;
-          row("tackle-bait-"+(lure?.level||1),"Daily refill",daily.qty+" free "+(lure?.name||"bait")+" each day",b);
-        }
-        for (const item of state.shop || []) {
-          if(prizes.includes(item.key)||item.key===titleKey)continue;
-          if (item.key==="bait-basic") {
-            const current=Number(state.items.find(i=>i.key===item.key)?.qty||0);
-            const max=Number(state.bait_max??250), unit=Number(item.pack);
-            const group=el("div","bf510-pack"),choices=el("div","bf510-choices");
-            const buy=button("Buy",()=>trade("bw_purchase",{p_key:item.key,p_packs:count,p_req:request(),p_currency:"pearls",p_cost:count*item.pearls},r=>"Bought "+count+(count===1?" bait pack":" bait packs")+" · "+money(r.got||count*unit)+" "+(r.bait_name||lure?.name||"bait")),"t2-btn gold");
-            const head=row("tackle-bait-"+(lure?.level||1),(lure?.name||"Bait")+" refill","",buy),detail=head.querySelector("small");
-            const hint=el("small","bf510-limit");
-            choices.setAttribute("role","group"); choices.setAttribute("aria-label","Bait packs");
-            let count=1;
-            const sizes=[1,2,5,10];
-            const choose=n=>{
-              count=n;
-              const total=count*unit, cost=count*item.pearls;
-              detail.textContent=money(total)+" bait · "+money(cost)+" Pearls";
-              hint.textContent="You keep "+money(state.pearls-cost)+" Pearls · "+current+" / "+max+" bait held";
-              buy.disabled=!state.kit || current+total>max || cost>state.pearls;
-              if (current+total>max) hint.textContent="Not enough space · "+current+" / "+max+" bait held";
-              else if (cost>state.pearls) hint.textContent="Costs "+money(cost)+" Pearls. You have "+money(state.pearls)+", so you need "+money(cost-state.pearls)+" more.";
-              else if (!state.kit) hint.textContent="Get your free starter set first.";
-              [...choices.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(sizes[i]===count)));
-            };
-            for (const size of sizes) {
-              const full=current+unit*size>max, cost=money(size*item.pearls)+" Pearls";
-              const b=button(size+"×",()=>choose(size));
-              b.disabled=full || size*item.pearls>state.pearls;
-              b.title=size+(size===1?" pack":" packs")+" · "+cost+(full?" · Over bait limit":"");
-              b.setAttribute("aria-label",b.title);
-              b.append(el("small","",full?"Too full":cost));
-              choices.append(b);
-            }
-            group.append(head,hint,choices);body.append(group);choose(1);continue;
+        if(sub==="All tiers"){
+          for(let level=1;level<=a.max_level;level++){
+            heading("Level "+level);
+            for(const g of a.gear.filter(g=>g.level===level))gearRow(g)
           }
-          const owned=!!item.have;
-          const buy=button(owned?"Owned":"Buy",()=>trade("bw_purchase",{p_key:item.key,p_packs:1,p_req:request(),p_currency:"pearls",p_cost:item.pearls},()=>"Bought 1 × "+item.name+"."));
-          buy.disabled=owned || state.pearls<item.pearls;
-          row(item.key,item.name,money(item.pearls)+" Pearls"+(item.key==="angler-hat"?" · Cosmetic":"")+(!owned&&state.pearls<item.pearls?" · "+money(item.pearls-state.pearls)+" more needed":""),buy);
+          return
         }
-        // Where Pearls come from. Always here, and first in line when they are missing.
-        const ways=el("div","bf513-ways"),worth=state.fish.reduce((n,f)=>n+Number(f.v),0);
-        const room=state.fish_sales?.left??Infinity;
-        ways.append(el("b","",short>0?"Need Pearls?":"How to earn Pearls"));
-        const go=state.fish.length?button(worth>room?"Review cooler":"Sell "+state.fish.length+" fish · "+money(worth)+" Pearls",()=>{if(busy)return;tab="Sell";receiptNote("");draw();win.body.scrollTop=0;},"t2-btn"+(short>0?" gold":"")):null;
-        ways.append(el("small","",state.fish.length?"Your cooler is worth "+money(worth)+" Pearls.":"Catch fish and sell them here."));if(go)ways.append(go);
-        ways.append(el("small","","Sell your catch or claim your daily fishing quests to earn Pearls."));
-        if(state.fish_sales)ways.append(el("small","",money(room)+" of "+money(state.fish_sales.max)+" Pearls left from fish sales today. Quest rewards are separate."));
-        ways.append(el("small","","Tickets and Tydraters can’t be spent here."));
-        body.append(ways);
+        heading("Equipped");
+        const pair=el("div","fish147-pair");body.append(pair);
+        for(const g of a.gear.filter(g=>g.active)){
+          const r=el("section","fish147-equipped"),info=el("div","");
+          info.append(el("small","","Lv "+g.level+" "+(g.kind==="rod"?"rod":"bait")),el("b","",g.name));
+          r.append(picture(iconFor(g)),info);pair.append(r)
+        }
+        const upcoming=a.gear.filter(g=>g.level===a[g.kind]+1);
+        if(upcoming.length){
+          heading("Next upgrades");
+          help("Earn each pair through quests or unlock one early with Pearls. New gear equips automatically.");
+          for(const g of upcoming)gearRow(g)
+        }else help("Your best gear is equipped. You have a "+chance(rare())+" chance of Rare or better on each cast.");
+        summaryCard()
       }
-      function sell() {
-        const room=state.fish_sales?.left??Infinity;
-        if(state.fish_sales){
-          const cap=el("p","bf5142-cap");
-          cap.append(el("strong","",money(room)+" of "+money(state.fish_sales.max)+" Pearls left from fish sales today"),
-           document.createTextNode("Resets at midnight Eastern. Keep any unsold fish. Quest rewards are separate."));
-          if(room<state.fish_sales.max && !state.fish.some(f=>f.v<=room))cap.append(button("Refresh limit",()=>{if(!busy)load()}));
-          body.append(cap)
+      function shop(){
+        const a=state.angler,pack=packOf(state),current=baitOf(state),lure=lureOf(state);
+        if(!state.kit){
+          heading("Start fishing");
+          row("rod","Free starter set","Common Rod and 30 Basic Bait",button("Get free",()=>trade("fish_kit",{},()=>"Starter set equipped. Walk to a fish mark to cast."),"t2-btn gold"));
+          help("One bait per cast. Fish from a marked spot at the rail, then sell your catch here for Pearls.");
+          body.append(button("How to reel in a fish",()=>navigate("Guide")));return
         }
-        if(!state.fish.length) {body.append(el("p","","Your cooler is empty. Look for a fish mark by the railing."));return;}
+        if(ready().length)body.append(button("Claim "+money(ready().reduce((n,q)=>n+Number(q.pay),0))+" Pearls in Quests",()=>navigate("Quests","Daily"),"t2-btn fish147-ready"));
+        if(current===0||state.fish.length===state.cooler_max){
+          if(state.fish.length===state.cooler_max)body.append(button("Cooler full · Review fish to sell",()=>navigate("Sell"),"t2-btn gold"));
+          if(current===0&&!state.daily?.ready&&state.pearls<pack.pearls)help(needs(state))
+        }
+        const head=el("div","ang-sub");
+        head.append(el("h4","ang-title","Bait box · "+current+" / "+state.bait_max),button("Get Pearls",()=>navigate("Guide","Pearls")));
+        body.append(head);
+        const daily=state.daily;
+        if(daily){
+          const room=Math.min(daily.qty,Math.max(0,state.bait_max-current));
+          const b=button(!daily.ready?"Collected":room?"Collect":"Full",()=>trade("bait_daily",{p_req:request()},r=>"Daily refill · +"+money(r.bait-current)+" bait."),"t2-btn"+(daily.ready&&room?" gold":""));
+          b.disabled=!daily.ready||!room;
+          row(iconFor(lure),"Daily refill",daily.ready?(room?room+" free "+lure.name+(room<daily.qty?" · Make room to get all "+daily.qty:""):"Use some bait to make room"):"Next "+daily.qty+" "+lure.name+" at midnight Eastern",b)
+        }
+        const item=pack,unit=Number(item.pack),max=Number(state.bait_max);
+        const group=el("div","bf510-pack"),choices=el("div","bf510-choices");
+        const buy=button("Buy",()=>trade("bw_purchase",{p_key:item.key,p_packs:count,p_req:request(),p_currency:"pearls",p_cost:count*item.pearls},r=>"Bought "+count+(count===1?" bait pack":" bait packs")+" · "+money(r.got||count*unit)+" "+(r.bait_name||lure.name)),"t2-btn gold");
+        const refill=row(iconFor(lure),lure.name+" refill","",buy),detail=refill.querySelector("small"),hint=el("small","bf510-limit");
+        choices.setAttribute("role","group");choices.setAttribute("aria-label","Bait packs");
+        let count=1;
+        const sizes=[1,2,5,10];
+        const choose=n=>{
+          count=n;
+          const total=count*unit,cost=count*item.pearls;
+          detail.textContent=money(total)+" bait · "+money(cost)+" Pearls";
+          hint.textContent=money(state.pearls-cost)+" Pearls left after purchase · 1 bait per cast";
+          buy.disabled=current+total>max||cost>state.pearls;
+          if(current+total>max)hint.textContent="Use "+(current+total-max)+" bait to make room for this refill.";
+          else if(cost>state.pearls)hint.textContent=money(cost-state.pearls)+" Pearls short. Sell fish or claim a daily quest.";
+          [...choices.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(sizes[i]===count)))
+        };
+        for(const size of sizes){
+          const full=current+unit*size>max,cost=money(size*item.pearls)+" Pearls";
+          const b=button("+"+money(size*unit),()=>choose(size));
+          b.disabled=full||size*item.pearls>state.pearls;
+          b.title=size+(size===1?" pack":" packs")+" · "+cost+(full?" · Over bait limit":"");
+          b.setAttribute("aria-label",b.title);b.append(el("small","",full?"Full":cost));choices.append(b)
+        }
+        group.append(refill,choices,hint);body.append(group);choose(1);
+        const next=a.gear.find(g=>g.kind==="bait"&&g.level===a.bait+1);
+        heading("Upgrade bait");
+        if(next){
+          gearRow(next,true);
+          help("An upgrade improves everything in your bait box and every future refill.")
+        }else help("Best bait equipped. Every refill gives you "+lure.name+".");
+        summaryCard();
+        for(const it of state.shop.filter(x=>x.kind==="cosmetic")){
+          const owned=!!it.have;
+          const b=button(owned?"Owned":"Buy",()=>trade("bw_purchase",{p_key:it.key,p_packs:1,p_req:request(),p_currency:"pearls",p_cost:it.pearls},()=>"Bought 1 × "+it.name+"."));
+          b.disabled=owned||state.pearls<it.pearls;
+          row(it.key,it.name,money(it.pearls)+" Pearls · Cosmetic",b)
+        }
+      }
+      function sell(){
+        const room=state.fish_sales.left,limit=state.fish_sales.max;
+        const cap=el("div","fish147-cap");
+        cap.append(el("strong","",money(room)+" of "+money(limit)+" Pearls left from fish sales today"),
+          el("small","","Resets at midnight Eastern. Daily quest rewards are separate."));
+        if(room<limit&&!state.fish.some(f=>f.v<=room))cap.append(button("Refresh limit",()=>{if(!busy)load()}));
+        body.append(cap);
+        if(!state.fish.length){
+          const empty=el("section","fish147-empty");
+          empty.append(picture("fish-book"),el("b","","Your cooler is empty."),el("small","","Cast from a fish mark at the railing, then return here to sell."),button("Fishing guide",()=>navigate("Guide")));
+          body.append(empty);return
+        }
+        const byKey=new Map(state.species.map(f=>[f.k,f]));
+        const tiers=["common","uncommon","rare","epic","legendary","mythic"];
+        const control=el("div","fish147-select");
+        function select(label,options,value,change){
+          const box=el("select","t2-in");box.setAttribute("aria-label",label);
+          for(const [key,name] of options)box.add(new Option(name,key,false,value===key));
+          box.onchange=()=>{if(!busy){change(box.value);page=0;win.body.scrollTop=0;draw();body.querySelector('[aria-label="'+label+'"]')?.focus({preventScroll:true})}};
+          control.append(box)
+        }
+        const available=tiers.filter(t=>state.fish.some(f=>byKey.get(f.k)?.rarity===t));
+        if(!available.includes(filter))filter="all";
+        select("Rarity",[["all","All rarities"],...available.map(t=>[t,tierName(t)])],filter,x=>{filter=x;picked.clear()});
+        select("Sort cooler",[["recent","Newest"],["value","Most Pearls"],["light","Least Pearls"]],sort,x=>sort=x);
+        body.append(control);
+        const fish=state.fish.filter(f=>filter==="all"||byKey.get(f.k)?.rarity===filter);
+        if(sort!=="recent")fish.sort((a,b)=>(a.v-b.v)*(sort==="light"?1:-1));
         const bar=el("div","bf510-sellbar"),buttons=new Map();
-        const fits=state.fish.reduce((n,f)=>n+Number(f.v),0)<=room;
+        const fits=fish.reduce((n,f)=>n+Number(f.v),0)<=room;
         const all=button(fits?"Select all":"Select within limit",()=>{
-          picked.clear();let available=room;
-          for(const f of state.fish)if(Number(f.v)<=available){picked.add(f.id);available-=Number(f.v)}
-          update();clear.focus();
+          picked.clear();let rest=room;
+          for(const f of fish)if(Number(f.v)<=rest){picked.add(f.id);rest-=Number(f.v)}
+          update();clear.focus({preventScroll:true});
         });
-        const clear=button("Clear selection",()=>{picked.clear();update();all.focus();});
-        const value=()=>state.fish.reduce((n,f)=>n+(picked.has(f.id)?Number(f.v):0),0);
+        const clear=button("Clear selection",()=>{picked.clear();update();all.focus({preventScroll:true})});
+        const value=()=>fish.reduce((n,f)=>n+(picked.has(f.id)?Number(f.v):0),0);
         const action=button("",()=>{
-          if (!picked.size || busy || value()>room) return;
-          const ids=[...picked];
-          const submit=()=>trade("fish_sell_pearls",{p_ids:ids,p_req:request()},r=>"Sold "+r.sold+" for "+money(r.got)+" Pearls.");
-          if (ids.length===1) return submit();
-          const cancel=button("Cancel",()=>{draw();body.querySelector(".bf510-sell").focus();});
-          const confirm=button("Confirm sale",submit,"t2-btn gold");
-          body.replaceChildren(el("b","","Sell "+ids.length+" fish for "+money(value())+" Pearls?"),
-            el("p","","This removes the selected fish from your cooler. You can’t undo this sale."),cancel,confirm);
-          win.body.scrollTop=0;cancel.focus();
+          if(!picked.size||busy||value()>room)return;
+          const ids=[...picked],precious=fish.filter(f=>picked.has(f.id)&&["legendary","mythic"].includes(byKey.get(f.k)?.rarity)).length;
+          const guard=precious?money(precious)+" Legendary or Mythic included. ":"";
+          confirm("Sell "+ids.length+" fish for "+money(value())+" Pearls?",guard+"You keep your fish book progress. Sold fish leave the cooler permanently.","Confirm sale",
+            id=>trade("fish_sell_pearls",{p_ids:ids,p_req:id},r=>"Sold "+r.sold+" for "+money(r.got)+" Pearls."),action)
         },"t2-btn gold bf510-sell");
         bar.append(all,clear,action);body.append(bar);
-        function update() {
-          all.disabled=picked.size===state.fish.length||!state.fish.some(f=>f.v<=room);
+        function update(){
+          all.disabled=picked.size===fish.length||!fish.some(f=>f.v<=room);
           clear.disabled=!picked.size;
           const total=value();
           action.disabled=!picked.size||total>room;
           action.textContent=picked.size?"Sell "+picked.size+" for "+money(total)+" Pearls":all.disabled?(room?"No fish fit today's limit":"Daily limit reached"):"Select fish to sell";
-          buttons.forEach((b,id)=>{
-            const on=picked.has(id);
-            b.disabled=!on&&Number(fishById.get(id).v)>room-total;
-            if (b.getAttribute("aria-pressed")===String(on))return;
+          for(const [f,b] of buttons){
+            const on=picked.has(f.id);
+            b.disabled=!on&&Number(f.v)>room-total;
             b.textContent=on?"Remove":"Select";b.setAttribute("aria-pressed",String(on));
-          });
-        }
-        const species=new Map(state.species.map(f=>[f.k,f.name])),fishById=new Map(state.fish.map(f=>[f.id,f]));
-        for (const f of state.fish) {
-          const b=button("Select",()=>{
-            if (busy) return;
-            if(picked.has(f.id))picked.delete(f.id);else picked.add(f.id);
-            update();
-          });
-          buttons.set(f.id,b);
-          row(f.k,species.get(f.k)||f.k,f.w+" lb · "+f.l+" in · "+money(f.v)+" Pearls",b);
-        }
-        update();
-      }
-      function quests() {
-        if(state.angler)summaryCard(true);
-        body.append(el("h4","ang-title","Daily fishing quests"));
-        const o=state.orders;
-        if(o?.currency!=="pearls"||!o.day){body.append(el("p","","Pearl quests are updating. Reopen Bait & Tackle shortly."));return}
-        const list=o.list;
-
-        body.append(el("p","","Finish one quest to unlock the next. Claim Pearl rewards before midnight Eastern. These rewards are separate from fish sales."));
-        for(const q of [...list,{...o.bonus,slot:0}]) {
-          const st=q.slot?q.state:q.claimed?"claimed":q.done?"done":"locked",pay=st==="claimed"?"Reward collected":money(q.pay)+" Pearls";
-          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_pearl_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Quest "+q.slot:"Quest bonus")+" claimed · +"+money(r.paid)+" Pearls."),"t2-btn"+(st==="done"?" gold":""));
-          b.disabled=st!=="done";
-          const r=row(null,q.slot?"Quest "+q.slot+" · "+q.text:"Bonus for all three quests",st==="active"?q.have+"/"+q.need+" · "+pay:st==="locked"?(q.slot?"Finish quest "+(q.slot-1)+" first · ":"Finish all three first · ")+pay:st==="done"?"Finished · "+pay:pay,b);
-          r.classList.add("bf513-quest","bf513-"+st);b.setAttribute("aria-label",(q.slot?"Quest "+q.slot:"Bonus")+" · "+b.textContent);
-          if(st==="active"){
-            const bar=el("progress","bf513-bar");bar.max=q.need;bar.value=q.have;bar.setAttribute("aria-label",q.have+" of "+q.need);
-            r.querySelector(".bf510-info").append(bar);
           }
         }
-        if(state.angler)goals();
+        const size=8,number=Math.ceil(fish.length/size);
+        page=Math.min(page,number-1);
+        if(number>1){
+          const change=delta=>{
+            if(busy)return;
+            page+=delta;draw();win.body.scrollTop=0;
+            body.querySelector(".fish147-pages button:not(:disabled)")?.focus({preventScroll:true})
+          };
+          const nav=el("div","fish147-pages"),prev=button("Previous",()=>change(-1)),next=button("Next",()=>change(1));
+          prev.disabled=!page;next.disabled=page+1>=number;
+          nav.append(prev,el("b","",page+1+" / "+number),next);
+          body.append(nav);
+          help("Select all covers all "+fish.length+" fish that match this filter across all pages.")
+        }
+        for(const f of fish.slice(page*size,(page+1)*size)){
+          const info=byKey.get(f.k),key=info?.rarity||"common";
+          const b=button("Select",()=>{
+            if(busy)return;
+            if(picked.has(f.id))picked.delete(f.id);else picked.add(f.id);
+            update()
+          });
+          buttons.set(f,b);
+          const r=row(f.k,info?.name||f.k,tierName(key)+" · "+f.w+" lb · "+money(f.v)+" Pearls",b);
+          r.classList.add("ang-gear");r.dataset.tier=key;
+        }
+        update()
       }
-      function draw() {
-        summary.textContent=money(state.pearls)+" Pearls  ·  "+state.fish.length+"/"+state.cooler_max+" fish  ·  "+(state.items.find(i=>i.key==="bait-basic")?.qty||0)+" bait";
-        const pending=[...(state.orders?.list||[]),state.orders?.bonus].filter(q=>q?.done&&!q.claimed).length;
+      function quests(){
+        pills(["Daily","Levels"]);
+        if(sub==="Levels")return goals();
+        const o=state.orders;
+        if(o?.currency!=="pearls"||!o.day){help("Fishing quests are updating. Reopen Bait & Tackle shortly.");return}
+        const full=[...o.list,{...o.bonus,slot:0}],pay=full.reduce((n,q)=>n+Number(q.pay),0);
+        heading(money(pay)+" Pearls available daily");
+        help("Finish each quest in order. Claim rewards before midnight Eastern. Levels track your lifetime catches.");
+        for(const q of full){
+          const st=q.slot?q.state:q.claimed?"claimed":q.done?"done":"locked";
+          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_pearl_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Quest "+q.slot:"Quest bonus")+" claimed · +"+money(r.paid)+" Pearls."),"t2-btn"+(st==="done"?" gold":""));
+          b.disabled=st!=="done";
+          const detail=(st==="active"?q.have+"/"+q.need:st==="done"?"Ready":st==="claimed"?"Collected":q.slot?"After quest "+(q.slot-1):"After all three")+" · "+money(q.pay)+" Pearls";
+          const title=q.slot?"Quest "+q.slot+" · "+q.text:"Complete all three for a bonus";
+          const r=row(null,title,detail,b);
+          r.classList.add("bf513-quest","bf513-"+st);
+          b.setAttribute("aria-label",(q.slot?"Quest "+q.slot:"Bonus")+" · "+b.textContent);
+          if(st==="active")r.querySelector(".bf510-info").append(progress(q));
+        }
+      }
+      function guide(){
+        pills(["Fishing","Pearls"]);
+        if(sub==="Pearls"){
+          const worth=state.fish.reduce((n,f)=>n+Number(f.v),0),o=state.orders;
+          const daily=(o?.list||[]).reduce((n,q)=>n+Number(q.pay),Number(o?.bonus?.pay||0));
+          const pending=ready().reduce((n,q)=>n+Number(q.pay),0);
+          heading("How to earn Pearls");
+          help("Fishing uses its own wallet. Spend Pearls here on gear, bait and the Angler Hat. Tickets and Tydraters stay separate.");
+          row("fish-book","Sell your catch",state.fish.length?"Cooler value · "+money(worth)+" Pearls. "+money(state.fish_sales.left)+" left to earn today.":"Earn up to "+money(state.fish_sales.max)+" Pearls per day from fish sales.",button("Review fish",()=>navigate("Sell")));
+          row("croaker","Daily quests",money(daily)+" Pearls outside the sale limit. "+(pending?money(pending)+" ready to claim.":"Resets at midnight Eastern."),button("View quests",()=>navigate("Quests")));
+          row("rod","Free gear","Lifetime catch goals unlock both upgrades. Selling fish keeps your progress.",button("View levels",()=>navigate("Quests","Levels")));
+          row("bait","Refill or upgrade","Refills add casts. Upgrades improve catch odds permanently, including for future refills.",button("View gear",()=>navigate("Gear")));
+          return
+        }
+        row("rod","1. Get set","Pick up the free rod and 30 bait in Shop. Claim up to 20 more bait each day.");
+        row("bait","2. Cast","Find a fish mark at the pier railing. Press E, use Interact or tap Cast. Each cast spends one bait. Moving cancels it.");
+        row("croaker","3. Hook and reel","Hook when the bobber dips. Pull once in gold on each of three passes. An early pull, a missed band or a timeout loses the fish immediately.");
+        row("fish-book","4. Sell and claim","Use Sell for fish and Quests for daily Pearl rewards. Claim before midnight Eastern.");
+        row("leviathan","5. Unlock stronger gear","Complete lifetime goals on the Levels tab in Quests or buy the next upgrade in Gear. Check Odds to see what changes.");
+        body.append(button("See your catch odds",()=>navigate("Gear","Odds")))
+      }
+      function draw(){
+        summary.replaceChildren(el("b","",money(state.pearls)+" Pearls"),el("span","",state.fish.length+"/"+state.cooler_max+" fish"),el("span","",money(baitOf(state))+" bait"));
+        const pending=ready().length;
         for(const b of tabs.children){
           b.setAttribute("aria-pressed",String(b.textContent===tab));
           if(b.textContent==="Quests"){
@@ -33225,15 +33505,9 @@ const BWK = (function () {
         else if(tab==="Gear")gear();
         else if(tab==="Sell")sell();
         else if(tab==="Quests")quests();
-        else {
-          row("rod","1. Pick up your starter set","Take the free rod and bait. You can collect more bait every day.");
-          row("bait","2. Cast from a fish mark","Press E, use Interact or tap Cast at the railing. Buy better bait in Shop to improve all your casts. Refills add more of your best bait. Moving cancels your cast.");
-          row("croaker","3. Wait for the dip","Press E, use Interact or tap Hook when the bobber dips. Then press again each time the moving line crosses gold. Land three pulls before time runs out. Three slips lose the fish.");
-          row(null,"4. Bring back your catch","Sell fish for Pearls here. Claim Pearls in Quests and track new species in your bag.");
-          row("leviathan","5. Chase the Leviathan","Level up through lifetime quests to improve your rod and bait. Check Gear for exact odds or to unlock upgrades early with Pearls.");
-        }
+        else guide()
       }
-      load();
+      load();return true
     }
 
     function leave() {
@@ -33242,6 +33516,7 @@ const BWK = (function () {
     }
     A.on("in",({first,again}={})=>{
       A.flag("tour514",beginTour);
+      A.flag("tackle147",openShop);
       A.flag("angler145",{save:()=>line?{cast:line.cast||null,req:line.req||null}:null,recover});
       leave();
       const ticket=visit;
@@ -33260,9 +33535,16 @@ const BWK = (function () {
       recovering=false;tackle=null;lookTackle().then(refresh);
       refresh(); poll=setInterval(refresh,120);
       exhibits();
-      if(!again&&A.world()?.tour){
-        let seen=false;try{seen=localStorage.getItem("bw_intro_512_"+A.me())==="1"}catch{}
-        if(!seen)beginTour()
+      // A deliberate new visit always gets the guide. Reconnects and
+      // saved activity recovery are continuations of the same visit.
+      if(!again&&A.world()?.tour&&!window.__VCHK?.pending){
+        let resume=false;
+        try{
+          const uid=A.me(),save=JSON.parse(sessionStorage.getItem("tyd-boardwalk-resume-145:"+uid));
+          const age=Date.now()-save?.time;
+          resume=save?.uid===uid&&age>=0&&age<1800000&&Number(save.next)<=Number(TYD_BUILD)
+        }catch{}
+        if(!resume)beginTour()
       }
       if (first?.fishing==null && bag()) bag().state().then(s=>{
         if (ticket===visit && s.on?.fishing===false) toggle(false);
@@ -33652,17 +33934,18 @@ const BWSocial = (function (A) {
  };
  function mark(key){const n=el("span","t14-icon");n.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';return n}
  const lessons={
+  market:["Pier Supply","Look for Pip on the right as you walk onto the pier.","game","Shop for homes, pets and prizes. Ask Pip about prices or switch to fishing for Pearl upgrades."],
   starter:["Free studio","Cross the street and turn right. Walk up to the FREE sign and select Enter home.","home","Open the vault inside to put a favorite item on display."],
   cottage:["Cottage","Head left across Shore Street. Use the rent sign for a free tour.","home","Try the front steps and find the small balcony upstairs."],
   beach_house:["Beach House","Head straight across the street to the central FOR RENT sign.","home","Take a free tour and walk out onto the terrace."],
   trainer:["Pet Trainer","Look for the green canopy halfway along the pier.","paw","Try a lesson with the trainer’s Shepherd. Then walk, feed and teach your dog Sit, Shake, Spin and Lie Down."],
-  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Hook on the dip. Sell catches and complete fishing quests for Pearls. Spend Pearls on tackle, rods and bait."],
+  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Hook at the dip. Pull in gold on each of three passes. One miss loses the fish. Sell catches and claim quests for Pearls to spend on gear and bait."],
   sand:["Sand contest","Go down the beach stairs beside the pier.","flag","Build a new sculpture, enter it and vote for a favorite."],
   rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Win 10, 20 or 30 tickets. Land six and score eight for three stars. Hit all nine for 15 more. A miss ends your run. Replay after 10 seconds."],
   cans:["Can Knockdown","Find the stack of cans on the round dock.","game","Aim low. Knock down 10 cans for three stars. Win 5, 10 or 15 tickets."],
   hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim ahead of the moving hoop. Release in gold. Four baskets earn three stars. Win 7, 15 or 22 tickets."],
   vaultlive:["The Vault","Walk straight past the compass toward the gold Vault stage at the center of the far railing.","vault","Use Interact to open a vault, watch the live show or view your collection. The first player keeps the stage until they step off. Other players can open privately."],
-  prizes:["Prize Counter","Walk to the far edge of the round dock.","game","Buy each prize in order. The eighth and final prize is the Ringmaster Hat."],
+  prizes:["Prize Counter","Walk to the far edge of the round dock.","game","Collect eight prizes in order for the Ringmaster Hat and Champion title. The Mastery Cape costs 10,000 tickets after that."],
   vault:["My Vault","Find the gold vault inside your home.","vault","Choose a frame or table. Tap an item from your vault, then confirm."],
   door:["Return outside","Walk back to the door or use Leave home in the Guide.","home","Guests return to the pier when the owner leaves."]
  };
@@ -33751,19 +34034,40 @@ const BWSocial = (function (A) {
    paddle:  ["boat","grab","Paddle to the boat","Get close to take the compass.","Grab compass"],
    swim:    ["shore","land","Swim ashore","The compass is safe in your bag.","Step ashore"],
    return:  ["surfer","give","Return to Kai","Hand him the compass.","Give compass"],
-   done:    ["surfer",null,"Quest 1 complete","Quest 2 · Coming soon","Talk to Kai"]
+   done:    ["surfer","accept_lights","Quest 2 · Light the Way","Meet Kai again at the surfboards.","Talk to Kai"],
+   rescue:  ["rack","take_lights","Take a board","Pick a surfboard from Kai’s rack.","Take surfboard"],
+   rescue_carry:["launch","launch_lights","Carry your board","Head to the water’s edge.","Launch board"],
+   lamp1:   ["lamp1","light1","Light buoy 1 of 3","Paddle to the gold ring and switch on the first light.","Light buoy 1"],
+   lamp2:   ["lamp2","light2","Light buoy 2 of 3","Turn toward the second buoy and light it.","Light buoy 2"],
+   lamp3:   ["lamp3","light3","Light buoy 3 of 3","Follow the arrow to the last buoy.","Light buoy 3"],
+   sail_home:["shore","beach","Paddle ashore","All three lights are on. Take the board back to shore.","Step ashore"],
+   report:  ["surfer","finish_lights","Report to Kai","Tell Kai the rescue route is lit.","Report to Kai"],
+   rescued: ["surfer",null,"Both quests complete","The rescue route is lit.","Talk to Kai"]
   };
   const sequence=Object.keys(steps),checks={
    accepted:"Quest 1 accepted · Kai’s compass",carry:"Surfboard picked up",paddle:"Board launched · Paddle to the boat",
-   swim:"Kai’s compass added to your bag",return:"Back on shore · Find Kai"
+   swim:"Kai’s compass added to your bag",return:"Back on shore · Find Kai",
+   rescue:"Quest 2 accepted · Light the Way",rescue_carry:"Board picked up · Carry it to the beach",
+   lamp1:"Launched · Paddle to buoy 1",lamp2:"1 of 3 lit · Follow the gold ring",
+   lamp3:"2 of 3 lit · One more to go",sail_home:"3 of 3 lit · Paddle ashore",
+   report:"Board returned · Report to Kai"
   };
   let stage=null,reading=0,pending=false,readyAt=0,retry,failed=false,reward=150,landed=false;
   const active=()=>live(s)&&s.v.world.surf===sea;
   const outside=()=>active()&&!s.town.room;
-  const rejoin=()=>stage==="paddle"&&sea.rejoin;
+  const second=()=>sequence.indexOf(stage)>=6;
+  const ended=()=>stage==="done"||stage==="rescued";
+  const rejoin=()=>["paddle","lamp1","lamp2","lamp3"].includes(stage)&&sea.rejoin;
+  const beach=()=>stage==="sail_home"?"beach":"land";
+  const returning=()=>stage==="swim"||stage==="sail_home";
   const goal=()=>rejoin()?["launch",null,"Resume paddling","Return to the water’s edge.","Relaunch board"]:
-   stage==="swim"&&sea.wet===false?["shore","land","Beach landing","Check in at the water’s edge.","Step ashore"]:steps[stage||"idle"];
-  const q={get atSea(){return sea.wet??(!rejoin()&&["paddle","swim"].includes(stage))},get compass(){return stage==="swim"||stage==="return"},get stage(){return stage},near,use,hint,menu,refresh,stop};
+   returning()&&sea.wet===false?["shore",beach(),"Beach landing","Check in at the water’s edge.","Step ashore"]:steps[stage||"idle"];
+  const q={get caption(){
+   if(stage==="rescued")return "✓ Both quests complete";
+   if(stage==="done")return "New · Quest 2 · Light the Way";
+   if(second())return "Quest 2 · "+steps[stage][2];
+   return q.compass?"Kai’s compass · In your bag":"Quest 1 · Kai’s compass"
+  },get atSea(){return sea.wet??(!rejoin()&&["paddle","swim","lamp1","lamp2","lamp3","sail_home"].includes(stage))},get compass(){return stage==="swim"||stage==="return"},get stage(){return stage},near,use,hint,menu,refresh,stop};
   function apply(d){
    if(!Object.hasOwn(steps,d?.stage))throw Error("Couldn’t read the surf quest.");
    if(stage&&sequence.indexOf(d.stage)<sequence.indexOf(stage))return;
@@ -33775,10 +34079,10 @@ const BWSocial = (function (A) {
    clearTimeout(retry);landed=false;
    sea.set(stage);
    if(s.v.el.querySelector(".bb-window")&&(stage==="done"||q.compass))window.BWBag.refresh();
-   if(stage==="done"){if(s.target==="surfer")s.target=null}
+   if(ended()){if(s.target==="surfer")s.target=null}
    else if(stage!=="idle")s.target="surfer";
-   if(s.target==="surfer"||stage==="done")try{localStorage.setItem("bw_guide514_"+s.id,s.target||"")}catch{}
-   if(stage==="done"&&s.data&&Number.isFinite(d.tickets))s.data.tickets=d.tickets;
+   if(s.target==="surfer"||ended())try{localStorage.setItem("bw_guide514_"+s.id,s.target||"")}catch{}
+   if(ended()&&s.data&&Number.isFinite(d.tickets))s.data.tickets=d.tickets;
    tickHUD()
   }
   async function refresh(){
@@ -33814,11 +34118,18 @@ const BWSocial = (function (A) {
    return w
   }
   function complete(paid=0){
+   if(stage==="rescued"){
+    return dialog("Kai the surfer",[
+     banner("✓  Light the Way complete",paid>0?"+"+num(paid)+" tickets added to your bag":"All three rescue lights are on."),
+     text("“See that line of green lights? Now the rescue boat can find the channel after dark. You just saved my night shift, man!”"),
+     label("Both surf quests complete"),btn("Back to the beach",close,"primary")
+    ])
+   }
    const details=paid>0?"+"+num(paid)+" tickets added to your bag":"You returned the compass to Kai.";
    dialog("Kai the surfer",[
     banner("✓  Quest 1 complete",details),
     text("“There it is! Dad taught me to find my way home with this thing. You saved the day, man.”"),
-    label("Quest 2 · Coming soon"),btn("Back to the beach",close,"primary")
+    label("Quest 2 · Light the Way · "+num(reward)+" tickets"),btn("See Quest 2",menu,"primary"),btn("Back to the beach",close)
    ])
   }
   function menu(){
@@ -33831,10 +34142,18 @@ const BWSocial = (function (A) {
      menu()
     });return
    }
-   if(stage==="done")return complete();
+   if(stage==="rescued")return complete();
    const [id,action,title,desc]=goal(),arrived=near()?.id===id;
-   const parts=[banner("Kai’s compass","Quest 1 · "+num(reward)+" tickets")];
-   if(stage==="idle"&&arrived){
+   const parts=[banner(second()?"Light the Way":"Kai’s compass",(second()?"Quest 2":"Quest 1")+" · "+num(reward)+" tickets")];
+   if(stage==="done"){
+    parts.push(text("“That compass got me home. Now the rescue crew needs a hand. Last night’s swell knocked out all three lights in the channel.”"),
+     text("“Grab a board and paddle to the gold ring. Switch on buoys 1, 2 and 3 in order. Each light turns green. Paddle back, then come tell me the channel’s clear.”"),
+     arrived?btn("Start Quest 2",()=>advance(action),"primary"):btn("Show me the way",()=>track("surfer"),"primary"),
+     btn("Maybe later",close))
+   }else if(stage==="report"&&arrived){
+    parts.push(text("“Three steady green lights! Did you get them all?”"),
+     btn("Report to Kai · +"+num(reward)+" tickets",()=>advance(action),"primary"))
+   }else if(stage==="idle"&&arrived){
     parts.push(text("“Wassssup mannnn! See that boat? I left my dad’s brass compass aboard when I caught the last wave in. Think you can get it back?”"),
      text("“Grab a board from the rack, carry it to the water and paddle out. Leave the board by the boat, tuck the compass in your bag and swim back to me.”"),
      btn("Accept quest",()=>advance(action),"primary"),btn("Maybe later",close))
@@ -33844,7 +34163,7 @@ const BWSocial = (function (A) {
     parts.push(lead(title,desc));
     if(stage!=="idle"){
      const list=el("ol","t14-surf-steps");
-     for(const k of sequence.slice(1,-1)){
+     for(const k of (second()?sequence.slice(7,-1):sequence.slice(1,6))){
       const i=el("li","",steps[k][2]);
       if(sequence.indexOf(k)<sequence.indexOf(stage))i.className="checked";
       if(k===stage)i.setAttribute("aria-current","step");
@@ -33861,7 +34180,7 @@ const BWSocial = (function (A) {
    close();
    const go=sea.resume||sea.relaunch;
    if(go?.call(sea)!==false){
-    s.target="surfer";window.BWBag.receipt("Back on board · Paddle to the boat")
+    s.target="surfer";window.BWBag.receipt(second()?"Back on board · "+steps[stage][2]:"Back on board · Paddle to the boat")
    }
   }
   function use(){
@@ -33872,20 +34191,20 @@ const BWSocial = (function (A) {
    advance(steps[stage][1])
   }
   function landing(){
-   if(!outside()||stage!=="swim")return;
+   if(!outside()||!returning())return;
    landed=true;
    clearTimeout(retry);
    const wait=readyAt-Date.now();
    if(wait>0)retry=setTimeout(landing,wait+50);
-   else if(!pending)advance("land")
+   else if(!pending)advance(beach())
   }
   async function advance(action){
    if(!outside()||pending||!stage||!action)return;
    const [id,want]=steps[stage];
-   if(action!==want||(!(action==="land"&&landed)&&near()?.id!==id))return tell("Move a little closer.");
+   if(action!==want||(!((action==="land"||action==="beach")&&landed)&&near()?.id!==id))return tell("Move a little closer.");
    const wait=readyAt-Date.now();
    if(wait>0){
-    if(action==="land")return landing();
+    if((action==="land"||action==="beach"))return landing();
     return tell("Ready in "+Math.ceil(wait/1000)+"s. Stay nearby and try again.")
    }
    const before=stage,w=s.panel;
@@ -33898,9 +34217,9 @@ const BWSocial = (function (A) {
     apply(d);
     if(stage===before)return;
     if(w&&s.panel===w)close();
-    if(stage==="done"){
-     if(outside()&&A.free())complete(d.paid);
-     if(d.paid>0&&!d.replayed)window.BWBag.receipt("Quest 1 complete · +"+num(d.paid)+" tickets")
+    if(ended()){
+     if(outside()&&A.free())complete(d.replayed?0:d.paid);
+     if(d.paid>0&&!d.replayed)window.BWBag.receipt((stage==="done"?"Quest 1":"Quest 2")+" complete · +"+num(d.paid)+" tickets")
     }else if(checks[stage])window.BWBag.receipt(checks[stage]);
    }catch(e){
     if(!active())return;
@@ -33908,11 +34227,11 @@ const BWSocial = (function (A) {
     if(!active())return;
     if(stage!==before){
      if(w&&s.panel===w)close();
-     if(stage==="done"&&outside()&&A.free())complete();
+     if(ended()&&outside()&&A.free())complete();
      else if(checks[stage])window.BWBag.receipt(checks[stage]);
      return
     }
-    if(action==="land"&&e.why==="wait"&&!failed&&readyAt>Date.now())return landing();
+    if((action==="land"||action==="beach")&&e.why==="wait"&&!failed&&readyAt>Date.now())return landing();
     tell(e.message||"Couldn’t save the quest. Try again.")
    }finally{pending=false;if(active())A.hold("kai",false);w?.el.removeAttribute("aria-busy")}
   }
@@ -34144,6 +34463,7 @@ const BWSocial = (function (A) {
    if(h.preview)items.push(lead("Free preview","Walk around as long as you like. Nothing in this room is saved."),btn("End preview",leave,"primary"));
    else{
     items.push(lead(own()?"Welcome home":S.hostName+"’s home",own()?"Visit your vault to display items. Open the door settings to manage guests.":"Look around and inspect the owner’s collection."));
+    if(own()||h.extras147?.radio)items.push(card(own()?"Home shelves":"House boombox",own()?"Place a decoration or set up your boombox":"Listen to a shared video",extras147,mark("home")));
     items.push(card("Wardrobe","Change your outfit and equip your items",openWardrobe,mark("clothes")));
     if(own())items.push(card("My Vault","Choose an item to display",gallery,mark("vault")),card("Room style","Walls, floor and lighting",style,mark("home")),card("Guests & privacy","Invite, remove or close the door",guests,mark("compass")));
     items.push(btn("Leave home",leave,"primary"))
@@ -34154,8 +34474,9 @@ const BWSocial = (function (A) {
     box("t14-grid",...(!S.town.offHomes?[destination("starter","Claim & decorate")]:[]),...(!S.town.offPets?[destination("trainer","Adopt & train")]:[]),
      destination("bait","Rod & bait"),destination("sand","Build & vote"),
      card("Carnival","3 ticket games",games,mark("game")),destination("prizes","Spend tickets")));
+   items.push(destination("market","Shop with Pip · Home, pets, prizes & fishing"));
    items.push(destination("vaultlive","Open a vault or watch a live drop"));
-   if(S.surf)items.push(card("Kai the surfer",S.surf.stage==="done"?"Quest 2 · Coming soon":S.surf.compass?"Kai’s compass · In your bag":"Quest 1 · Kai’s compass",S.surf.menu,mark("compass")));
+   if(S.surf)items.push(card("Kai the surfer",S.surf.caption,S.surf.menu,mark("compass")));
    if(!S.town.offHomes)items.push(card("Shore Street","Compare homes or visit a player",()=>withState(houses),mark("home")));
    items.push(card("Boardwalk wallet","Earn, exchange or buy tickets",()=>withState(wallet),mark("vault")));
    items.push(btn("Replay the Boardwalk tour",()=>{track(null);A.flag("tour514")?.()}))
@@ -34170,6 +34491,7 @@ const BWSocial = (function (A) {
   show(name,[label("1  ·  Get there"),text(desc),label("2  ·  At the station"),text(next),btn("Show me the way",()=>track(key),"primary")],guide)
  }
  function tickHUD(){
+  if(S?.radio147&&(document.hidden||window.__VCHK?.pending||A.world()?.radioMuted147?.()))stopRadio147();
   if(!S)return;const s=S,k=s.target,t=s.town,h=t.room,b=s.tip;
   s.arrow.style.transform='';const allow=A.free()&&!A.flag("fishing");
   s.pin.hidden=true;b.hidden=!allow;
@@ -34418,6 +34740,9 @@ const BWSocial = (function (A) {
  }
  function decorate(d){
   const r=here();if(!r||r.preview)return;
+  const shelves=d.extras147||d.prefs?.extras147||{};
+  if(S.radio147&&(!shelves.radio||shelves.video!==S.radio147.dataset.video))stopRadio147();
+  r.extras147=shelves;r.setExtras?.(shelves);
   S.shows=d.shows||[];
   r.setPaint(walls[d.prefs?.wall]||walls[0]);r.setFloor(floors[d.prefs?.floor]||floors[0]);r.setLight(d.prefs?.light||0);
   r.setDisplays(S.shows.map(it=>({slot:String(it.spot),title:it.item,rarity:it.tier,src:artwork(it)})))
@@ -34920,6 +35245,8 @@ const BWSocial = (function (A) {
   if(S.petGuide&&k.id!=="companion"&&k.id==="trainer")return guideTip();
   switch(k.id){
    case "door":return leave();
+   case "extras":return extras147();
+   case "market":return market();
    case "wardrobe":return openWardrobe();
    case "vault":return gallery();
    case "display":return display(k.slot);
@@ -34929,7 +35256,169 @@ const BWSocial = (function (A) {
    case "house":return withState(()=>front(k.key))
   }
  }
+ // Pier Supply shares the same offers, receipts and ownership checks as the individual booths.
+ const goods147={
+  radio:["♫","Add a YouTube link at home. Play it from your own shelf."],
+  jelly:["☂","A luminous jelly pulses above a brass stand."],
+  orbit:["☀","Watch a tiny solar system revolve on your wall."],
+  wheel:["✳","Turn your living room into a miniature fair."],
+  sun:["☼","A glowing reminder of sunset at the dock."],
+  sail:["◢","A little glass boat on a rolling sea."],
+  pearl:["◉","A pearl floats above a fountain of mist."],
+  crown:["♛","A miniature merry-go-round with a striped canopy."]
+ };
+ const prizePath147=["lagoon-bubble","sunset-bubble","orchid-bubble","carnival-sunglasses","balloon-pin","striped-rod","striped-jacket","ringmaster-hat","mastery-cape"];
+ function product147(key,name,detail,fn,icon){
+  const art=goods147[key]?el("span","pipArt pip-"+key):icon||mark("game");
+  if(goods147[key]){
+   const paths={
+    radio:'<path d="M13 14v-4h14v4M28 14l6-9"/><rect x="4" y="14" width="32" height="18" rx="3" fill="#123258"/><circle cx="12" cy="23" r="5" fill="#39ceb8"/><circle cx="28" cy="23" r="5" fill="#39ceb8"/><path d="M19 21h2m-2 4h2"/>',
+    jelly:'<path d="M6 21a14 14 0 0 1 28 0Q28 18 23 21T13 21Q10 19 6 21Z" fill="#437cc7"/><path d="M10 23c5 4-3 7 2 10m5-10c5 4-3 8 2 12m5-12c5 4-3 6 2 9m4-9c5 3-3 6 1 8M12 15l3-3"/><circle cx="27" cy="7" r="2" fill="#fff"/>',
+    orbit:'<circle cx="20" cy="20" r="7" fill="#ff9b34"/><ellipse cx="20" cy="20" rx="18" ry="10" transform="rotate(-42 20 20)" stroke="#83e6ff"/><ellipse cx="20" cy="20" rx="17" ry="9" transform="rotate(48 20 20)" stroke="#45c9b4"/><circle cx="27" cy="7" r="3" fill="#09bfb6"/><circle cx="10" cy="29" r="3" fill="#f26555"/>',
+    wheel:'<path d="M9 36h22M12 35l8-18 8 18M20 4v26M7 17h26M11 8l18 18M11 26 29 8" stroke="#59e5d9"/><circle cx="20" cy="17" r="13"/><circle cx="20" cy="17" r="3" fill="#f07358"/>'+[0,1,2,3,4,5,6,7].map(i=>'<rect x="17.5" y="2" width="5" height="5" rx="2" fill="#e65648" transform="rotate('+i*45+' 20 17)"/>').join(""),
+    sail:'<path d="M6 27h28l-6 7H12ZM20 23V5L8 23Zm3-14v14h10Z" fill="#128db3"/>',
+    sun:'<circle cx="20" cy="18" r="10" fill="#e76643"/><path d="M3 26h34M6 30h28M9 34h22" stroke="#80fff1"/>',
+    pearl:'<circle cx="20" cy="15" r="11" fill="#849ce9"/><path d="M12 13l5-5M6 23l14 12 14-12Z"/>',
+    crown:'<path d="M7 27h26v6H7zM5 10l8 8 7-11 7 11 8-8-2 15H7Z" fill="#cd5c48"/>'
+   };
+   art.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40" width="35" height="35" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[key]+'</svg>'
+  }
+  const c=card(name,detail,fn,art);c.dataset.supply=key;return c
+ }
+ async function market(initial="Home"){
+  if(!S||S.busy||here())return;
+  const s=S,w=show("Pier Supply",[text("Pip is checking the shelves…")]),valid=()=>live(s)&&s.panel===w&&!here();
+  try{
+   const [shop,b,ok]=await Promise.all([window.BWBag.rpc("pier_shop"),window.BWBag.state(),load(s)]);
+   if(!valid())return;
+   if(!ok)throw Error(s.error||"Please try again.");
+   const d=s.data,bag=new Map(b.items.filter(i=>i.qty>0).map(i=>[i.key,i]));
+   const tabs=box("pipTabs"),list=box("pipList"),bank=el("span","pipBank"),reply=el("div","pipLine");
+   const intro=box("pipBubble",box("pipTop",el("b","","PIP  /  PIER SUPPLY"),bank),reply);
+   reply.setAttribute("role","status");
+   const field=el("input","t14-field");field.type="search";field.maxLength=64;field.placeholder="Ask Pip about items or prices";field.setAttribute("aria-label",field.placeholder);
+   const ask=box("pipAsk",field,btn("Ask",answer));
+   field.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();answer()}};
+   const categories=["Home","Pets","Prizes","Fishing"];
+   let tab=initial;
+   const back=()=>market(tab);
+   const next=prizePath147.find(key=>!bag.has(key)),offer=(b.prizes||[]).find(i=>i.key===next);
+   function answer(){
+    const q=field.value.toLowerCase().trim();
+    const item=[...shop.goods,...d.breeds,...d.homes,...(b.prizes||[]),...b.shop,...(b.angler?.gear||[])].find(i=>q.length>1&&(q.includes(i.name.toLowerCase())||i.name.toLowerCase().includes(q)));
+    const route=/fish|bait|pearl|rod|tackle|hook|lure/.test(q)?"Fishing":/dog|pet|puppy|collar|bowl|adopt|food/.test(q)||d.breeds.includes(item)?"Pets":/level|prize|cape|hat|mastery|champion|bubble|win|ticket|earn/.test(q)||prizePath147.includes(item?.key)?"Prizes":"Home";
+    if(/cheap|afford|budget|recommend/.test(q)){
+     const available=shop.goods.filter(g=>!g.owned&&g.price&&g.price<=d.tickets);
+     if(offer&&offer.tickets<=d.tickets)available.push({...offer,price:offer.tickets});
+     const pick=available.sort((a,b)=>b.price-a.price)[0];
+     return draw(pick&&prizePath147.includes(pick.key)?"Prizes":"Home",pick?"I’d pick the "+pick.name+" for "+num(pick.price)+" tickets. You’d have "+num(d.tickets-pick.price)+" left.":"Try the free studio, then play Can Knockdown for tickets.")
+    }
+    const tips={Home:"Find the boombox here. Once you own it, open Guide → Home shelves indoors to place it and add a link.",Pets:d.adoption_step===3?"Pick a breed for a 360° preview. Collect free bowls every day.":"Start with the trainer’s free lesson. Save 2,000 tickets for your first dog.",Fishing:"Sell your catch for Pearls. Upgrade bait for better odds. Each cast still uses one serving.",Prizes:offer?"Play Cans to start. Your next prize is "+offer.name+" at "+num(offer.tickets)+" tickets.":"You’ve mastered the counter. Equip the cape in your bag and jump to glide!"};
+    const price=item?.price??item?.pearls??item?.tickets;
+    draw(item?.currency==="pearls"?"Fishing":route,item&&price!=null?item.name+" · "+(item.owned||item.have?"already yours":price?num(price)+(item.currency==="pearls"?" Pearls":" tickets"):"free")+". "+(goods147[item.key]?.[1]||""):tips[route])
+   }
+   function draw(key,line){
+    tab=key;const pearl=key==="Fishing";
+    bank.textContent=num(pearl?b.pearls:b.tickets)+(pearl?" Pearls":" tickets");
+    reply.textContent=line||({Home:"Welcome! Buy anything here. Except my fries.",Pets:"I’m a bird person myself. Meet the trainer before you adopt.",Prizes:"Pick up each prize in order. Every two unlock a new decoration.",Fishing:"Pearls only. Keep your tickets for the carnival."})[key];
+    for(const n of tabs.children)n.setAttribute("aria-pressed",n.textContent===key?"true":"false");
+    list.replaceChildren();
+    if(tab==="Home"){
+     list.append(label("Collectibles  /  Place in any home"));
+     for(const g of shop.goods.filter(g=>g.price!=null)){
+      const action=()=>purchase(g.name,g.price,d.tickets,"tickets",()=>mutate("pier_buy",{p_key:g.key,p_price:g.price},back,true),back);
+      list.append(product147(g.key,g.name,(g.owned?"✓ Owned · Go home":num(g.price)+" tickets")+" · "+goods147[g.key][1],()=>g.owned?track(d.home||"starter"):action()))
+     }
+     list.append(label("Shore Street"));
+     for(const h of d.homes)list.append(product147(h.key,h.name,h.owned?"Owned · Find my home":h.price?cost(h):"Claim for free",()=>front(h.key),mark("home")));
+     list.append(label("Prize Counter  /  Included rewards"));
+     for(const g of shop.goods.filter(g=>g.level))list.append(product147(g.key,g.name,g.owned?"✓ Unlocked · Find my home":"Finish prize level "+g.level,()=>g.owned?track(d.home||"starter"):draw("Prizes")))
+    }else if(tab==="Pets"){
+     if(d.adoption_step!==3)list.append(btn("Find the trainer · Free lesson",()=>track("trainer"),"primary"));
+     list.append(product147("food","Food bowls",d.food.pack+" for "+num(d.food.tickets)+" tickets · "+d.food.free+" free daily",food,mark("paw")),
+      product147("collar","Naming collar",num(d.collar_price)+" tickets per dog · Change colors free",()=>current()?collar():d.dogs.length?kennel():track("trainer"),mark("paw")));
+     for(const petInfo of d.breeds){
+      const dog=d.dogs.find(i=>i.breed===petInfo.key);
+      list.append(product147(petInfo.key,petInfo.name,dog?"My dog":cost(petInfo)+" · Preview",()=>dog?pet(dog):d.adoption_step===3?adopt(petInfo):dogStudio(petInfo.key,null,back,[btn("Find the trainer first",()=>track("trainer"),"primary")]),portrait(petInfo.key)))
+     }
+    }else if(tab==="Prizes"){
+     list.append(label("Prize level "+shop.level+" / 5  ·  "+(offer?"Next up — "+offer.name:"Mastery")));
+     for(const k of prizePath147){
+      const item=b.prizes.find(i=>i.key===k),own=bag.get(k);if(!item)continue;
+      const img=el("img","pipArt");img.alt="";img.src=A.W()?.icon?.(k)||A.world().icon(k);
+      const take=()=>purchase(item.name,item.tickets,b.tickets,"tickets",()=>mutate("bw_purchase",{p_key:k,p_packs:1,p_cost:item.tickets,p_currency:"tickets"},back,true),back);
+      const c=product147(k,item.name,own?"✓ Owned · Open bag":(k===next?"Next · ":"Locked · ")+num(item.tickets)+" tickets"+(k==="mastery-cape"?" · Glide 5 ft on jumps":""),()=>own?(close(),window.BWBag.open()):take(),img);
+      c.disabled=!own&&k!==next;list.append(c)
+     }
+     list.append(label("Earned titles & awards"),card("Boardwalk Champion",bag.has("boardwalk-champion")?"✓ In your bag":"Complete the first eight prizes",()=>track("prizes"),mark("flag")),card("Sand Master & Sand Crown","Win the sand contest",()=>track("sand"),mark("flag")))
+    }else{
+     const go=to=>()=>{const fn=A.flag("tackle147");if(!fn)return tell("Bait & Tackle is closed right now.");close();fn(to)};
+     list.append(btn(b.kit?"Bait & Tackle · Sell fish & level up":"Get a free fishing kit",go("Shop"),"primary"));
+     for(const a of b.shop)list.append(product147(a.key,a.name+(a.pack>1?" × "+a.pack:""),a.have&&a.pack===1?"Owned":num(a.pearls)+" Pearls",go("Shop"),mark("fish")));
+     list.append(label("Rods & bait  /  Also free at level"));
+     for(const g of b.angler?.gear||[])list.append(product147(g.kind+g.level,g.name,"Lv "+g.level+" · "+(g.active?"Equipped":g.owned?"Owned":num(g.price)+" Pearls"),go("Gear"),mark("fish")))
+    }
+   }
+   for(const k of categories)tabs.append(btn(k,()=>draw(k)));
+   draw(tab);show("Pier Supply",[intro,tabs,ask,list])
+  }catch(e){if(valid())show("Pier Supply",[text(e.message||"Pip lost the price list."),btn("Try again",()=>market(initial))])}
+ }
+ function video147(input){
+  try{
+   const u=new URL(input.trim());if(u.protocol!=="https:"||u.username||u.password||u.port)return null;
+   const host=u.hostname.replace(/^www\./,""),path=u.pathname;
+   const id=host==="youtu.be"?/^\/([\w-]{11})\/?$/.exec(path)?.[1]:
+    ["youtube.com","m.youtube.com","music.youtube.com","youtube-nocookie.com"].includes(host)?(path==="/watch"?u.searchParams.get("v"):/^\/(?:embed|shorts|live)\/([\w-]{11})\/?$/.exec(path)?.[1]):null;
+   return /^[a-zA-Z0-9_-]{11}$/.test(id||"")?id:null
+  }catch{return null}
+ }
+ function stopRadio147(){
+  if(!S?.radio147)return;S.radio147.remove();S.radio147=null;A.world()?.radio147?.(false)
+ }
+ function playRadio147(id){
+  if(!/^[\w-]{11}$/.test(id||"")||here()?.extras147?.video!==id)return;
+  if(A.world()?.radioMuted147?.())return tell("Enable music and sound in Settings first.");
+  stopRadio147();close();
+  const f=el("iframe");f.title="Boardwalk Boombox · YouTube";f.referrerPolicy="strict-origin-when-cross-origin";
+  f.src="https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1&controls=1";
+  f.allow="encrypted-media; picture-in-picture";f.allowFullscreen=true;
+  const player=box("pipPlayer",box("pipTop",el("b","","Boombox"),btn("Close",stopRadio147)),f);
+  player.dataset.video=id;
+  player.onpointerdown=player.onmousedown=player.onwheel=e=>e.stopPropagation();
+  S.radio147=player;S.v.el.append(player);A.world()?.radio147?.(true)
+ }
+ async function extras147(){
+  const s=S,r=here();if(!r||r.preview||s.busy)return;
+  const data=r.extras147||{};
+  const listen=()=>[text("Playback is just for you. Open the YouTube player, then press Play. Some videos may be unavailable."),btn("Open YouTube player",()=>playRadio147(data.video),"primary")];
+  if(!own())return show("House boombox",data.radio&&data.video?listen():[text("The owner hasn’t set a video yet.")],guide);
+  const w=show("Home shelves",[text("Checking your collection…")]),valid=()=>live(s)&&here()===r&&s.panel===w&&own();
+  try{
+   const shop=await window.BWBag.rpc("pier_shop");if(!valid())return;
+   const save=(slot,item,video=null)=>mutate("pier_set",{p_home:r.key,p_slot:slot,p_item:item,p_video:video},extras147,true);
+   const parts=[text("Your shelves are on either side of the picture above the sofa. Changes are saved for this home.")];
+   const radio=shop.goods.find(g=>g.key==="radio");
+   if(radio?.owned){
+    const field=el("input","t14-field");field.type="url";field.placeholder="https://youtu.be/…";field.setAttribute("aria-label","YouTube video link");field.maxLength=1024;
+    if(data.video)field.value="https://youtu.be/"+data.video;
+    parts.push(label("Boombox  /  "+(data.radio?"Placed":"Ready to place")),text("Optional YouTube link · Visible to visitors. Share videos you’re allowed to play."),field,
+      btn(data.radio?"Save link":"Place boombox",()=>{const id=video147(field.value);if(field.value.trim()&&!id)return tell("Enter an HTTPS YouTube video link or leave it blank.");save("radio","radio",id)},"primary"));
+    if(data.radio&&data.video)parts.push(...listen());
+    if(data.radio)parts.push(btn("Put away boombox & clear link",()=>save("radio",null)))
+   }else parts.push(lead("Boardwalk Boombox","Pick one up at Pier Supply for 800 tickets."));
+   parts.push(label("Display shelf  /  Choose one"));
+   for(const g of shop.goods.filter(g=>g.slot==="art"&&g.owned)){
+    const active=g.key===data.art;
+    parts.push(product147(g.key,g.name,active?"✓ On display · Put away":"Place on shelf",()=>save("art",active?null:g.key)))
+   }
+   parts.push(text("Buy decorations at Pier Supply or earn them at the Prize Counter."));
+   show("Home shelves",parts,guide)
+  }catch(e){if(valid())tell(e.message)}
+ }
+
+
  function place(m){
+  stopRadio147();
   const s=S,t=s.town,inside=m.k==="in";
   s.waiting=null;s.request=null;s.queue=[];s.review=null;s.v.win?.close();
   s.v.net.reset?.();s.v.el.classList.remove("t14-preview");A.flag("preview514",false);
@@ -34943,7 +35432,7 @@ const BWSocial = (function (A) {
    s.v.net.move(t.local(A.world().snapshot()),true);
    track(t.owner&&!(m.shows||[]).length?"vault":null)
   }else{
-   t.owner=false;s.shows=[];t.close(m.at);track(s.surf?.stage&&!["done","idle"].includes(s.surf.stage)?"surfer":null);s.surf?.refresh();
+   t.owner=false;s.shows=[];t.close(m.at);track(s.surf?.stage&&!["done","rescued","idle"].includes(s.surf.stage)?"surfer":null);s.surf?.refresh();
    A.say(({owner:"The host left. You’re back on the Boardwalk.",kicked:"Your visit has ended.",closed:"The home is closed."})[m.why]||"Welcome back to the Boardwalk.")
   }
   s.v.swap(m);
@@ -35010,6 +35499,8 @@ const BWSocial = (function (A) {
    if(here()?.preview)return leave();
    if(!here()&&S.target==="vaultlive"&&A.flag("live144")?.prompt())return A.flag("live144").open();
    if(!here()&&S.surf&&(S.target==="surfer"||(!S.target&&S.surf.near())))return S.surf.menu();
+   if(!here()&&S.town.near()?.id==="market")return market();
+   if(here()&&S.town.near()?.id==="extras")return extras147();
    if(here()&&S.town.near()?.id==="wardrobe")return openWardrobe();
    if(own()&&here()&&(S.target==="vault"||S.town.near()?.id==="vault"))return gallery();
    openGuide()
@@ -35053,7 +35544,7 @@ const BWSocial = (function (A) {
   A.key(key,e=>{if(!e?.repeat&&!e?.isComposing)homeCommand(id)})
  }
  function stop(){
-  if(!S)return;const s=S;clearInterval(s.timer);s.surf?.stop();s.panel?.close();
+  if(!S)return;stopRadio147();const s=S;clearInterval(s.timer);s.surf?.stop();s.panel?.close();
   endGuide(s);
   [s.exit,s.tip,s.pin,s.paw,s.compass].forEach(n=>n.remove());
   s.v.el.classList.remove("t14-preview");s.v.el.querySelector(".bw-room b").textContent="The Boardwalk";
@@ -35200,7 +35691,7 @@ async function ownBoardwalk(game=null) {
     groups.map(([id,name])=>'<button type="button" data-group="'+id+'">'+name+'</button>').join("")+'</div>'+
     '<p role="status" class="ob-result" id="obstatus" hidden></p>'+
     '<section class="t2-panel" data-pane="player"><h2 class="t2-h2">Find a player</h2>'+
-    '<p class="ob-note">Search all accounts, online or offline. Start with one letter.</p>'+
+    '<div id="obhere" class="ob147-here"></div><p class="ob-note">Search online or offline accounts with one letter.</p>'+
     '<form class="pe2-find" id="obf" role="search" autocomplete="off"><div class="pe2-s">'+T2.ic("Search",18)+
     '<input class="t2-in" id="obq" type="search" placeholder="Username, vault name or ID" maxlength="60" autocapitalize="none" spellcheck="false" aria-label="Find a player"></div>'+
     '<button class="t2-btn" type="submit">Find</button></form><div id="obresults" aria-live="polite"></div><div id="obp" aria-live="polite"></div></section>'+
@@ -35223,12 +35714,45 @@ async function ownBoardwalk(game=null) {
     const n=$("obstatus");n.hidden=false;n.classList.toggle("ob-bad",bad);n.textContent=(bad?"":"✓ ")+value;
   };
   const field=$("obq"),results=$("obresults"),detail=$("obp");
+  const roster=$("obhere");
+  if(game){
+    let signature="";
+    function populate(){
+      if(!ok())return;
+      const list=BWK._?.S?.lobby;
+      const people=Array.isArray(list)?list:([{id:user,n:ME.username||"You",at:"pier"},...BWK.api.people().values()]);
+      const key=JSON.stringify(people.map(p=>[p.id,p.n,p.at]));
+      if(signature!==key){
+        signature=key;
+        const label=document.createElement("b"),buttons=document.createElement("div");
+        label.textContent="In this instance · "+people.length;
+        buttons.className="ob147-players";
+        for(const p of people){
+          if(!p?.id)continue;
+          const b=document.createElement("button"),n=document.createElement("strong"),at=document.createElement("small");
+          b.type="button";b.dataset.person=p.id;
+          n.textContent=p.n||p.username||"Player";
+          at.textContent=(p.id===user?"You · ":"")+(p.at==="home"?"At home":p.at==="visit"?"Visiting":"Boardwalk");
+          b.append(n,at);
+          b.onclick=()=>{
+            if(!ok()||!b.isConnected)return;
+            $("obstatus").hidden=true;player(p.id,n.textContent)
+          };
+          buttons.append(b)
+        }
+        roster.replaceChildren(label,buttons)
+      }
+      setTimeout(populate,1200)
+    }
+    populate()
+  }else roster.hidden=true;
   let revision=0,timer;
   function search(submit=false){
     if(!ok())return;
     clearTimeout(timer);
     const q=field.value.trim(),turn=++revision;
     detail.replaceChildren();delete detail.dataset.id;
+    for(const b of roster.querySelectorAll("[data-person]"))b.setAttribute("aria-pressed","false");
     results.replaceChildren();$("obstatus").hidden=true;
     if(!q)return;
     results.textContent="Looking…";
@@ -35297,33 +35821,156 @@ async function ownBoardwalk(game=null) {
     clearTimeout(timer);results.replaceChildren();field.value=name;
     p.dataset.id=id;p.textContent="Loading player…";
     const current=()=>ok()&&turn===revision&&detail.dataset.id===id;
-    const r=await call("owner_bw_player",{p_user:id});
+    for(const b of roster.querySelectorAll("[data-person]"))b.setAttribute("aria-pressed",String(b.dataset.person===id));
+    const [r,catalog]=await Promise.all([call("owner_bw_player",{p_user:id}),call("owner_catalog147",{p_user:id})]);
     if(!current())return;
     if(r.bad){p.innerHTML='<p class="pe2-empty">'+r.bad+'</p>';return}
-    const q=k=>r.items.find(x=>x.key===k)?.qty||0;
-    p.innerHTML = identify(ownWho(name, r.muted_until ? "Muted " + long(r.muted_until) : "Can write in the chat") + '<dl class="ob-n">' + [["Tickets", r.tickets], ["Bait", q("bait-basic")], ["Fish in the cooler", r.cooler], ["Fish caught", r.caught], ["Kinds of fish", r.species + " of 14"], ["Rod", q("rod-common") ? "Yes" : "No"], ["Fishing hat", q("angler-hat") ? "Yes" : "No"]].map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + (typeof b === "number" ? fmt(b) : b) + "</dd></div>").join("") + "</dl>" +
-      '<form id="obg" class="ob-g" novalidate><label class="pe2-f">What<select class="t2-in" id="obk"><option value="tickets">Tickets</option><option value="bait-basic">Bait</option><option value="rod-common">Rod</option><option value="angler-hat">Fishing hat</option></select></label><label class="pe2-f">Amount<input class="t2-in" id="oba" type="number" inputmode="numeric" step="1" placeholder="Minus takes away"></label><label class="pe2-f wide">Reason for the log<input class="t2-in" id="obw" type="text" maxlength="300"></label><button type="submit" class="t2-btn gold wide">Save</button></form>' +
+    const q=k=>r.items?.find(x=>x.key===k)?.qty||0;
+    const fishCount=catalog.list?.filter(c=>c.path==="gift"&&c.key.startsWith("fish:")).length;
+    const wallet='<div class="ob147-wallet"><b>'+fmt(r.tickets)+' tickets</b>'+(Number.isFinite(catalog.pearls)?'<b>'+fmt(catalog.pearls)+' Pearls</b>':'')+'</div>';
+    const editor='<form id="obg" class="ob-g ob147-picker" autocomplete="off" novalidate></form>';
+    const history='<details class="ob147-details"><summary>Gear, pets &amp; activity</summary><div class="ob147-pets"></div>';
+    p.innerHTML = identify(ownWho(name, r.muted_until ? "Muted " + long(r.muted_until) : "Can write in the chat") + wallet + editor + history + '<dl class="ob-n">' + [["Bait", q("bait-basic")], ["Fish in the cooler", r.cooler], ["Fish caught", r.caught], ["Kinds of fish", Number(r.species||0) + (fishCount?" of "+fishCount:"")], ["Rod", q("rod-common") ? "Yes" : "No"], ["Fishing hat", q("angler-hat") ? "Yes" : "No"]].map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + (typeof b === "number" ? fmt(b) : b) + "</dd></div>").join("") + "</dl>" +
+      '</details>' +
       '<div class="ob-b">' + (r.muted_until ? btn('data-m="0"', "Unmute") : btn('data-m="60"', "Mute 1 hour") + btn('data-m="1440"', "Mute 1 day") + btn('data-m="5256000"', "Mute for good")) + "</div>" +
-      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Bonus for all three quests").replace(/^order (\d)$/, "Quest $1").replace(/^dog food$/, "Dog food")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : ""));
+      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : l.what === "pearls" ? "Pearls" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Bonus for all three quests").replace(/^order (\d)$/, "Quest $1").replace(/^dog food$/, "Dog food")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : ""));
     pets(id, name);
     p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { b.disabled = true; mute(id, name, +b.dataset.m).finally(() => { b.disabled = false; }); });
-    const form=$("obg"),save=form.querySelector("button");
-    let sending=false,signature="",token="";
-    form.onsubmit=async e=>{
+    const form=$("obg");
+    const valid=()=>current()&&form.isConnected;
+    const choices=(catalog?.list||[]).filter(o=>o&&["bag","home","dog","item","account","gift"].includes(o.path)&&typeof o.key==="string"&&o.name&&o.group&&Number.isSafeInteger(o.max)&&o.max>0);
+    if(catalog?.bad||!choices.length){
+      const retry=document.createElement("button");retry.type="button";retry.className="t2-btn";retry.textContent="Reload items";
+      retry.onclick=()=>{if(valid())player(id,name)};
+      form.replaceChildren(document.createTextNode(catalog.bad||"Items are currently unavailable."),retry);
+      return
+    }
+    form.innerHTML=identify(
+      '<label class="pe2-f">Category<select class="t2-in" id="obgroup" aria-label="Category"></select></label>'+
+      '<label class="pe2-f">Quick filter<input type="search" autocomplete="off" maxlength="100" id="obfilter" class="t2-in" placeholder="e.g. koi or collar"></label>'+
+      '<label class="pe2-f wide">Item<select class="t2-in" id="obk" aria-label="Item"></select></label>'+
+      '<small id="obhint" class="wide" role="status"></small>'+
+      '<label class="pe2-f">Action<select id="obmode" class="t2-in"><option value="give">Give</option><option value="take">Remove</option></select></label>'+
+      '<label class="pe2-f">Amount<input class="t2-in" id="oba" type="number" inputmode="numeric" min="1" step="1" value="1"></label>'+
+      '<label class="pe2-f wide">Reason for log<input class="t2-in" id="obw" type="text" maxlength="300" placeholder="Optional for small gifts"></label>'+
+      '<p class="ob147-alert wide" role="alert" hidden></p>'+
+      '<button type="submit" class="t2-btn gold wide">Review gift</button>');
+    const filter=$("obfilter"),group=$("obgroup"),pick=$("obk"),qty=$("oba"),why=$("obw"),hint=$("obhint"),mode=$("obmode");
+    const submit=form.querySelector('button[type=submit]'),alert=form.querySelector("[role=alert]");
+    const option=(text,value)=>new Option(text,value);
+    const groups=new Map(),lower=x=>String(x).toLowerCase().trim();
+    choices.forEach((c,i)=>{if(!groups.has(c.group))groups.set(c.group,[]);groups.get(c.group).push(i)});
+    group.append(option("All items ("+choices.length+")",""));
+    for(const [key,items] of groups)group.append(option(key+" ("+items.length+")",key));
+    const choice=()=>pick.value!==""?choices[Number(pick.value)]:null;
+    function update(){
+      const c=choice();
+      submit.disabled=!c;alert.hidden=true;mode.value="give";submit.textContent="Review gift";
+      mode.disabled=c?.path!=="bag";mode.options[1].disabled=mode.disabled;
+      qty.value=1;qty.max=c?.max||1;qty.readOnly=qty.max==="1";
+      hint.textContent=!c?"Try another name or category.":c.group+" · "+c.name+" · "+(c.max===1?"One at a time":"Up to "+fmt(c.max));
+    }
+    function options(){
+      const query=lower(filter.value).split(/\s+/);
+      pick.replaceChildren();
+      let match=null;
+      for(const [key,items] of groups){
+        if(group.value&&key!==group.value)continue;
+        const g=document.createElement("optgroup");g.label=key;
+        for(const i of items){
+          const c=choices[i],text=lower([key,c.name,c.key].join(" "));
+          if(!query.every(word=>text.includes(word)))continue;
+          const o=option(c.name,String(i));g.append(o);
+          if(lower(c.name)===lower(filter.value))match=o;
+        }
+        if(g.children.length)pick.append(g)
+      }
+      if(match)match.selected=true;
+      if(!pick.options.length)pick.append(option("No matching items",""));
+      pick.disabled=!pick.value;update()
+    }
+    filter.oninput=options;group.onchange=options;pick.onchange=update;
+    mode.onchange=()=>{submit.textContent=mode.value==="take"?"Review removal":"Review gift"};
+    options();
+    let review=null,sending=false;
+    function warn(node,text){node.hidden=false;node.textContent=text;node.scrollIntoView({block:"nearest"})}
+    form.onsubmit=e=>{
       e.preventDefault();
-      if(sending||!current()||!form.isConnected)return;
-      const qty=Number($("oba").value),key=$("obk").value,reason=$("obw").value.trim();
-      if(!Number.isSafeInteger(qty)||!qty||Math.abs(qty)>1000000)return toast("Use a nonzero whole number up to 1,000,000.",true);
-      const next=JSON.stringify([id,key,qty,reason]);
-      if(next!==signature){signature=next;token=ownTok()}
-      sending=true;save.disabled=true;form.inert=true;
-      try{
-        const x=await call("owner_bw_give",{p_token:token,p_user:id,p_key:key,p_qty:qty,p_reason:reason});
-        if(!current())return;
-        if(x.bad)return toast(x.bad,true);
-        toast("Saved for "+name);await player(id,name);
-      }finally{sending=false;save.disabled=false;form.inert=false}
+      if(!valid()||sending||review)return;
+      const c=choice(),n=Number(qty.value),reason=why.value.trim(),take=mode.value==="take";
+      if(!c||take&&c.path!=="bag")return warn(alert,"Choose an available item.");
+      if(!Number.isSafeInteger(n)||n<1||n>c.max)return warn(alert,"Use a whole amount from 1 to "+fmt(c.max)+".");
+      const total=c.path==="item"&&typeof priceOf==="function"?Number(priceOf(c.key))*n:0;
+      const strict=take||(c.path==="item"?n>=10||total>=1000000:c.key==="premium"?n>=15:c.key==="vaults"?n>=50:c.key==="tydraters"?n>=100000:n>=5000);
+      if(strict&&!reason)return warn(alert,"Add a reason for removals and large gifts.");
+      const amount=take?-n:n;
+      const payload={p_user:id,p_reason:reason||null};
+      let rpc;
+      if(c.path==="home"||c.path==="dog"){
+        if(n!==1)return warn(alert,"Give one at a time.");
+        rpc="owner_home_give";Object.assign(payload,{p_key:c.key,p_what:c.path,p_on:true})
+      }else if(c.path==="item"||c.path==="account"){
+        rpc="owner_apply";Object.assign(payload,{p_action:"give",p_asset:c.path==="item"?"item":c.key,p_ref:c.path==="item"?c.key:null,p_qty:n})
+      }else{
+        rpc=c.path==="bag"?"owner_bw_give":"owner_gift147";Object.assign(payload,{p_key:c.key,p_qty:amount})
+      }
+      const sig=JSON.stringify([user,rpc,payload]);
+      // A lost reply can be retried without paying twice, even after a panel is reopened.
+      const pending=OWN.pendingBoardwalkGifts??=new Map();
+      const request=pending.get(sig)||{token:ownTok()};
+      payload.p_token=request.token;
+      alert.hidden=true;
+      const card=review=document.createElement("div");
+      card.className="ob147-review";card.tabIndex=-1;
+      function add(tag,content,cls){
+        const el=document.createElement(tag);el.textContent=content;if(cls)el.className=cls;card.append(el);return el
+      }
+      const summary=(take?"Remove ":"Give ")+fmt(n)+" × "+c.name+(take?" from ":" to ")+name;
+      add("b",summary);
+      add("small",c.group+" · Player ID "+id.slice(0,8));
+      if(reason)add("span","Reason · "+reason);
+      if(c.path==="item"||c.key==="premium")add("small","Owner gifts do not count as paid Premium pulls.");
+      if(c.path==="home"&&c.key==="beach_house")add("small","The Beach House includes the Cottage.");
+      if(c.group==="Fish")add("small","Gifted fish go into the cooler without advancing fishing quests.");
+      let typed;
+      if(strict){
+        const prompt=add("label","Type "+name+" to confirm.","pe2-f");typed=document.createElement("input");typed.type="text";typed.className="t2-in";typed.autocomplete="off";typed.spellcheck=false;typed.autocapitalize="none";prompt.append(typed)
+      }
+      const error=add("p","","ob147-alert");error.hidden=true;error.setAttribute("role","alert");
+      const buttons=add("div","","ob-b");
+      const cancel=document.createElement("button"),save=document.createElement("button");
+      cancel.className="t2-btn";cancel.type=save.type="button";cancel.textContent="Edit";
+      save.className="t2-btn "+(take?"ob147-remove":"gold");save.textContent=take?"Confirm removal":"Confirm gift";
+      buttons.append(cancel,save);
+      form.after(card);form.hidden=true;card.scrollIntoView({block:"nearest"});(typed||cancel).focus({preventScroll:true});
+      cancel.onclick=()=>{if(!sending&&valid()){card.remove();form.hidden=false;review=null;submit.focus()}};
+      save.onclick=async()=>{
+        if(!valid()||review!==card||sending||!card.isConnected)return;
+        if(strict&&typed.value.trim()!==name)return warn(error,"Type the selected username exactly.");
+        if(request.sending)return warn(error,"That request is already saving.");
+        if(pending.has(sig)&&pending.get(sig)!==request)return warn(error,"Reopen this player to check the latest change.");
+        sending=request.sending=save.disabled=cancel.disabled=true;
+        pending.set(sig,request);
+        save.textContent="Saving…";error.hidden=true;
+        let result;
+        try{result=await sb.rpc(rpc,payload)}catch{}
+        request.sending=sending=false;
+        const known=typeof result?.data?.ok==="boolean";
+        if(known)pending.delete(sig);
+        if(!valid()||review!==card)return;
+        if(!known||!result.data.ok){
+          save.disabled=cancel.disabled=false;
+          save.textContent=known?"Try again":"Retry safely";
+          return warn(error,known?(result.data.reason||result.data.message||"That change was declined. Check the player and amount."):"No confirmed reply. Retry safely with the same request.")
+        }
+        const message=(take?"Removed ":"Gave ")+fmt(n)+" × "+c.name+(take?" from ":" to ")+name;
+        toast(message);$("obstatus").scrollIntoView({block:"nearest"});
+        if(game)window.BWBag?.receipt?.(message);
+        if(id===user&&typeof refreshMe==="function")Promise.resolve(refreshMe()).catch(()=>{});
+        await player(id,name)
+      }
     };
+    detail.querySelector(".pe2-who")?.scrollIntoView({block:"start"});
   }
   // 5.14: homes and dogs of one player. Only looking, and taking a rude name off a collar
   async function pets(id, name) {
@@ -35331,7 +35978,7 @@ async function ownBoardwalk(game=null) {
     const what = { home: "Home", dog: "Dog", collar: "Collar" }, breed = k => (r.breeds.find(b => b.key === k) || { name: k }).name, homes = r.homes.filter(h => h.owned).map(h => h.name).join(", ");
     const box = document.createElement("div"); box.className = "ob-pets"; box.innerHTML = '<div class="ob-row"><div><b>Homes</b><small>' + esc(homes) + "</small></div></div>" + r.dogs.map(d => '<div class="ob-row"><div><b>' + esc(d.name || breed(d.breed)) + "</b><small>" + esc(breed(d.breed)) + (d.id === r.dog ? " \u00b7 with the player" : "") + (d.sit.learned ? " \u00b7 knows Sit" : "") + "</small></div>" + (d.name ? btn('data-dog="' + d.id + '"', "Remove name") : "") + "</div>").join("") +
       (r.paid.length ? '<details class="pe2-adj"><summary>Tydrater activity' + T2.ic("ChevronDown", 18) + "</summary>" + r.paid.map(l => ownEv(fmt(l.delta) + " Tydraters", esc(what[l.why] || l.why) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : "");
-    at.before(box); box.querySelectorAll("[data-dog]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_dog_name", { p_dog: +b.dataset.dog, p_name: null, p_reason: "Name removed" }); if (x.bad) { b.disabled = false; return toast(x.bad, true); } toast("Name removed"); if (ok()&&p.dataset.id===id&&at.isConnected) player(id, name); });
+    p.querySelector(".ob147-pets").append(box); box.querySelectorAll("[data-dog]").forEach(b => b.onclick = async () => { b.disabled = true; const x = await call("owner_dog_name", { p_dog: +b.dataset.dog, p_name: null, p_reason: "Name removed" }); if (x.bad) { b.disabled = false; return toast(x.bad, true); } toast("Name removed"); if (ok()&&p.dataset.id===id&&at.isConnected) player(id, name); });
   }
   // Keep the report list and all player information inside this owner tab.
   // Only one entry loads a renderer, and only while its preview is open.
@@ -36466,18 +37113,21 @@ const NEWS = (function () {
   }
   window.bwCheckpoint145=v=>{
     if(!v?.inside||v.id!==A.me())return "";
-    let pos=null,arcade=null,fish=null;
+    let pos=null,arcade=null,fish=null,swim=null;
     try{
       const p=v.world.snapshot();
-      if(!p.inside&&!v.world.surf?.wet&&Number.isFinite(p.x+p.z))pos={x:p.x,z:p.z,yaw:p.yaw}
+      if(v.world.surf?.wet)swim=v.world.surf.sea?.wet?"free":"kai";
+      else if(!p.inside&&Number.isFinite(p.x+p.z))pos={x:p.x,z:p.z,yaw:p.yaw}
     }catch{}
     try{arcade=A.flag("arcade145")?.save()||null}catch{}
     try{fish=A.flag("angler145")?.save()||null}catch{}
     try{
       const uid=v.id,time=Date.now(),next=VCHK.pending;
-      sessionStorage.setItem(key(uid),JSON.stringify({uid,time,next,pos,arcade,fish}));
+      sessionStorage.setItem(key(uid),JSON.stringify({uid,time,next,pos,arcade,fish,swim}));
       return fish?"We’ll check your cast and recover your catch or unused bait when you rejoin.":
         arcade?"Your round is saved in this tab. Rejoin within 30 minutes to continue.":
+        swim==="free"?"You’ll return to the entrance. Jump from the pier or walk in at either beach to swim again.":
+        swim==="kai"?"You’ll return to the entrance. Follow the marker to the launch to continue Kai’s quest from your saved step.":
         pos?"Your Boardwalk spot is saved in this tab.":"Your account keeps your completed progress."
     }catch{return "Your account keeps completed progress. This browser couldn’t save your spot."}
   };
@@ -36521,7 +37171,10 @@ const NEWS = (function () {
       };
       setTimeout(open,250);return
     }
-    clear();if(restored)A.say("Welcome back · Position restored",3400)
+    clear();
+    if(restored)A.say("Position restored · Replay the tour from Guide",4500);
+    else if(save.swim==="free")A.say("Back at the entrance · Jump from the pier or walk in at either beach to swim again.",6000);
+    else if(save.swim==="kai")A.say("Kai’s quest · Follow the marker back to the beach launch to resume.",6000)
   }));
   // Restore the same Boardwalk session only on a page loaded by an update.
   let tries=0;
