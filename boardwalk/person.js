@@ -1,7 +1,7 @@
-import {mastery} from './mastery.js?v=95408f1d';
-import {actions} from './poses.js?v=dda5d428';
+import {mastery} from './mastery.js?v=d4719300';
+import {actions} from './poses.js?v=d4719300';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=18a1fb25';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=d4719300';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -223,7 +223,7 @@ export async function person(avatar,signal){
  const capeTilt=group.matrix.clone();
  // The Mastery Cape is a separate procedural mesh. Toggle it on this
  // rig immediately, even if the rest of a new outfit is still loading.
- let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
+ let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
  function setMastery(on){
   wearingMastery=on===true?"Mastery Cape":on;
   if(!on&&cloth)cloth(null)
@@ -240,6 +240,8 @@ export async function person(avatar,signal){
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
  function update(dt,distance,speed=dt>0?distance/dt:0,air,low=0){
   v.life+=dt;v.t=v.life;pose(v);
+  const mounted515=['atv','ski','rescue'].includes(surfStage);
+  if(mounted515){distance=blend=0;air=null}
   const water=surfStage==='paddle'||surfStage==='swim';
   if(water){
    distance=blend=0;air=null;
@@ -271,7 +273,7 @@ export async function person(avatar,signal){
   jumpPose(v,air,lift,lead);
   gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
   for(const s of ['Left','Right']){const j=r.i[s+'UpLeg']*3;v.KB[j]*=.87;v.KB[j+2]*=.85}
-  if(wearingMastery)(cloth??=mastery(group))(seat(v,anchor),v.life,weight,run,lift,low,water,wearingMastery);
+  if(wearingMastery)(cloth??=mastery(group))(seat(v,anchor),v.life,weight,run,lift,low,water||mounted515,wearingMastery);
   const shut=blink&&v.life%4.2>4.06;
   for(const {mesh,x} of pieces){
    mesh.visible=x.slot==='face/closed'?shut:x.slot==='face/eyes'?!shut:true;

@@ -1,39 +1,39 @@
-import {vaultStage} from './vault-stage.js?v=dda5d428';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=dda5d428';
+import {vaultStage} from './vault-stage.js?v=d4719300';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=d4719300';
 import {enterCourt} from './court.js?v=18a1fb25';
-export {previewDog} from './pet-preview.js?v=dda5d428';
+export {previewDog} from './pet-preview.js?v=d4719300';
 export {dogPortrait} from './player-asset.js?v=5e737daa';
 export {reelChallenge} from './reeling.js?v=218c7a88';
-import {sandBeach} from './sand-beach.js?v=dda5d428';
-import {tourPanel} from './tour.js?v=dda5d428';
+import {sandBeach} from './sand-beach.js?v=d4719300';
+import {tourPanel} from './tour.js?v=d4719300';
 export {shoreAction} from './beach.js?v=14bd4bd3';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
-export {activity} from './activity.js?v=95408f1d';
+export {activity} from './activity.js?v=d4719300';
 import {kiosks,nearestGame} from './layout.js?v=5e737daa';
-export {loadGame} from './fair.js?v=dda5d428';
-import {fairground} from './fair.js?v=dda5d428';
+export {loadGame} from './fair.js?v=d4719300';
+import {fairground} from './fair.js?v=d4719300';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=dda5d428';
+import {pier,rod,spots,shop} from './tackle.js?v=d4719300';
 import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=95408f1d';
-import {icon} from './catch-art.js?v=95408f1d';
+import {icon} from './catch-art.js?v=d4719300';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=dda5d428';
-import * as street from './land.js?v=14bd4bd3';
-import {valid,slots,clamp,surface} from './land.js?v=14bd4bd3';
-import {neighborhood,tourHeight} from './neighborhood.js?v=dda5d428';
-import {clearWardrobe} from './wardrobe.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=dda5d428';
-import {coast} from './scene.js?v=dda5d428';
-import {controls} from './controls.js?v=dda5d428';
-import {soundscape} from './audio.js?v=dda5d428';
+import {life} from './life.js?v=d4719300';
+import * as street from './land.js?v=d4719300';
+import {valid,slots,clamp,surface} from './land.js?v=d4719300';
+import {neighborhood,tourHeight} from './neighborhood.js?v=d4719300';
+import {clearWardrobe} from './wardrobe.js?v=d4719300';
+import {person,dispose} from './person.js?v=d4719300';
+import {coast} from './scene.js?v=d4719300';
+import {controls} from './controls.js?v=d4719300';
+import {soundscape} from './audio.js?v=d4719300';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
 const GRAVITY=13.4,TAKEOFF=6.15;
 const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
-const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape'].includes(name)?name:false;
+const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
 function hasCape(wear){return !!cloth152(wear?.back)||wear?.back==='Cape of Stars'}
 function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
 function beginJump(air,up=false){
@@ -119,7 +119,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const packet=snapshot();
    // The server echoes a signed height. Only pose hints travel on this
    // channel. Ground height, inventory, progress and rewards are independent.
-   const code={carry:-1,paddle:-3,swim:-3.5}[surf?.pose];
+   const code={carry:-1,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,rescue:-3.75}[surf?.pose];
    if(code){packet.y=code;packet.crouching=false}
    onMove(packet)
   }};
@@ -263,7 +263,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(Number.isFinite(p.x)&&Number.isFinite(p.z)){
    const open=!room||room.preview;
    rec.touring=open&&p.y===tourHeight;
-   rec.sea=open?(p.y===-1?'carry':seaFloor(p.x,p.z)?(p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
+   rec.medic515=open&&p.y===-1.5;
+   rec.sea=open?(p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':seaFloor(p.x,p.z)?(p.y===-3.25?'ski':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
   }
   if(validJump(p.jump)){
    // First sample is only a baseline. Repeated packets cannot restart a jump.
@@ -418,7 +419,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
-   B.copy(p);B.y+=waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
+   B.copy(p);B.y+=a.sea==='ski'||a.sea==='rescue'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
    const d=cam.position.distanceTo(B),blocked=d>=36||(!a.view||room)&&fraction(cam.position,B,0)<.995;
    B.project(cam);
    if(blocked||!a.model||B.z>1||B.z< -1||Math.abs(B.x)>1||Math.abs(B.y)>1){tag.style.display='none';continue}
@@ -533,7 +534,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(surf.sea.diving)surf.sea.fly(dt);
    else if(!paused&&(ax||az||boost)){
     const perk=town?.bar.active();
-    const target=surf.wet?(surf.pose==='paddle'?3.75:2.85*(perk==='mango'?1.35:1)):m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
+    const target=surf.patrol.riding?surf.patrol.speed:surf.wet?(surf.pose==='paddle'?3.75:2.85*(perk==='mango'?1.35:1)):m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
     // Blend Shift changes and let the feet turn before a full reversal.
     const stick=Math.hypot(ax,az);
     drive=stick?approach(drive,target,1-Math.exp(-dt*17)):0;
@@ -575,9 +576,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     }
     layoutSpeech(crowd,width,height,[])
    }else{
-   D.copy(p);D.y+=surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
+   D.copy(p);D.y+=surf.patrol.riding?1.32:surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
    if(!radius)radius=baseRadius();
-   if(!paused)radius=approach(radius,desired||baseRadius(),1-Math.exp(-dt*14));
+   if(!paused)radius=approach(radius,desired||baseRadius()+(surf.patrol.riding?1.55:0),1-Math.exp(-dt*14));
    // At full pinch zoom leave room for the phone cutout, prompts and tall hats.
    if(touchPrompt?.matches&&!room&&!surf.wet)D.y+=.14*clamp((2.25-radius)/.6,0,1);
    // Keep the desired distance while a wall shortens the actual boom.

@@ -173,15 +173,13 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   /* what lies over what: an outer layer is taken a few millimetres nearer when two are almost at the same place, so trousers never show through a hem and skin never through a sleeve (in heights of a person: .0056 = 1 cm). The .2 in the two shaders is twice the near plane of the camera (.1) */
   const LAYER = { shoes: .0015, bottom: .0045, top: .0095, neck: .0125, hat: .006, glasses: .003, watch: .003, bracelet: .003, earrings: .002, back: 0 };
   /* body shape: how thick each group of bones is (across, front to back), and how wide shoulders and hips are set */
-  // Shape comes from the torso and joint spacing. Outerwear has its own ease
-  // in the mesh, so keep its sleeve radius independent of shoulder width.
-  const BUILD = {
-    slim: { Hips:[.87,.88], Spine:[.84,.83], Spine1:[.85,.86], Spine2:[.88,.88], Neck:[.91,.91], Shoulder:[.90,.90], Arm:[.83,.85], ForeArm:[.88,.88], Hand:[.94,.94], UpLeg:[.83,.85], Leg:[.85,.86], sh:.91, hp:.93 },
-    average: {},
-    athletic: { Hips:[.94,.96], Spine:[.86,.91], Spine1:[.96,.98], Spine2:[1.12,1.06], Neck:[1.06,1.05], Shoulder:[1.07,1.05], Arm:[1.09,1.07], ForeArm:[1.04,1.03], UpLeg:[1.06,1.07], Leg:[1.05,1.06], sh:1.15, hp:.98 },
-    broad: { Hips:[1.18,1.19], Spine:[1.20,1.24], Spine1:[1.22,1.23], Spine2:[1.18,1.18], Neck:[1.13,1.12], Shoulder:[1.12,1.11], Arm:[1.15,1.14], ForeArm:[1.10,1.10], Hand:[1.04,1.04], UpLeg:[1.17,1.20], Leg:[1.13,1.14], sh:1.19, hp:1.11 },
-    curvy: { Hips:[1.21,1.21], Spine:[.95,1], Spine1:[1,1.04], Spine2:[1.07,1.10], Neck:[1,1], Shoulder:[1.02,1.03], Arm:[1.04,1.05], ForeArm:[1.01,1.01], UpLeg:[1.23,1.20], Leg:[1.12,1.12], sh:1.04, hp:1.13 }
-  };
+  // Thickness is a skinning transform. The rig, hip spacing and sleeve
+  // length remain fixed across every build of the same body type.
+  function fullness515(t) {
+   const p=(r=1)=>[1+(t-1)*r,1+(t-1)*r];
+   return {torso:p(),hips:p(),arms:p(.85),legs:p(.85),Neck:p(.45)};
+  }
+  const BUILD={slim:fullness515(.87),average:fullness515(1),athletic:fullness515(1.085),broad:fullness515(1.175),curvy:fullness515(1.175)};
   const FACE = { oval:[1,1,1], round:[1.105,.94,1.025], square:[1.105,1.025,1.025], heart:[.968,.94,1], long:[.94,1.075,.99] };
   /* the body type: the same for the body and everything on it (the parts are made on the masculine one). Across and front to back for each bone, shoulders and hips set in or out, height. Multiplied with the shape above */
   const FEM = { Hips: [1.10, 1.04], Spine: [.77, .86], Spine1: [.79, .88], Spine2: [.84, .92], Neck: [.76, .80], Shoulder: [.80, .84], Arm: [.73, .77], ForeArm: [.77, .78], Hand: [.84, .84], HandMiddle4: [.84, .84], UpLeg: [1.04, 1.0], Leg: [.91, .91], Foot: [.90, 1], ToeBase: [.90, 1], sh: .80, hp: 1.07, h: .95 }, half = x => Array.isArray(x) ? x.map(half) : (1 + x) / 2;
@@ -259,7 +257,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   function pose(v, now) {
     const A = v.body, r = rig(A), W = v.W, C = v.cfg, name = v.name, t = v.t, clip = A.clips[name] || (DUR[name] ? null : A.clips.idle), own = !!A.clips[name], T = v.T, R = v.R; T.set(A.T); R.set(A.R); v.S.set(A.S);
     if (clip) { const c = clip, tt = own && DUR[name] ? Math.min(t, c.dur) : v.life % c.dur; for (const q of c.ch) S.sample(q, tt, q.path === 0 ? T : q.path === 1 ? R : v.S, q.node * (q.path === 1 ? 4 : 3)); }
-    const b = C.b, gap = [(C.own ? 1 : b.sh || 1) * (C.sex.sh || 1), (C.own ? 1 : b.hp || 1) * (C.sex.hp || 1)], wide = (n, k) => { const i = r.i[n]; if (i >= 0 && k && k !== 1) { T[i * 3] *= k; } }; wide("LeftShoulder", gap[0]); wide("RightShoulder", gap[0]); wide("LeftUpLeg", gap[1]); wide("RightUpLeg", gap[1]); if (gap[0]) for (const n of ["LeftArm", "RightArm"]) { const i = r.i[n]; if (i >= 0) T[i * 3 + 1] *= gap[0]; }
+    const b = C.b, gap = [C.sex.sh || 1, C.sex.hp || 1], wide = (n, k) => { const i = r.i[n]; if (i >= 0 && k && k !== 1) { T[i * 3] *= k; } }; wide("LeftShoulder", gap[0]); wide("RightShoulder", gap[0]); wide("LeftUpLeg", gap[1]); wide("RightUpLeg", gap[1]); if (gap[0]) for (const n of ["LeftArm", "RightArm"]) { const i = r.i[n]; if (i >= 0) T[i * 3 + 1] *= gap[0]; }
     for (const i of A.order) { const p = A.parent[i]; if (p < 0) S.trs(W, i * 16, T, i * 3, R, i * 4, v.S, i * 3); else { S.trs(v.m, 0, T, i * 3, R, i * 4, v.S, i * 3); S.mul(W, i * 16, W, p * 16, v.m, 0); } }
     for (let i = 0; i < A.n; i++) { S.mul(v.m, 0, r.pre, 0, W, i * 16); W.set(v.m, i * 16); }                       // into the space of the mesh: Y up, looking along +Z
     if (!clip) { const m = moves(name, t), br = Math.sin(v.life * 1.75), sw = v.film ? Math.sin(v.life * 1.75 + 1) * .5 : Math.sin(v.life * .62), sp = r.i, bend = (n, a) => { const i = sp[n]; if (i < 0) return; const q = at(W, i); turn(W, r.kids[i], q, [1, 0, 0], a[0]); turn(W, r.kids[i], q, [0, 1, 0], a[1]); turn(W, r.kids[i], q, [0, 0, 1], a[2]); }, k = m.k;
@@ -272,7 +270,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
       const sleeve = C.c.body==="fem" ? .81 : .76;
       for(const name of ["LeftArm","RightArm","LeftForeArm","RightForeArm"]){
         const i=r.i[name]; if(i<0)continue;
-        const scale=name.includes("ForeArm")?sleeve-.08:sleeve;
+        const scale=name.includes("ForeArm")?(C.c.body==="masc"?.89:sleeve-.08):sleeve;
         v.K[i*3]*=scale; v.K[i*3+2]*=scale;
       }
     }
@@ -284,12 +282,220 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   function near(page, opt, id) {                                                                    // the options are listed in an order where neighbours look alike: the closest one that has a file
     const key = o => page === "face" ? "face/" + opt + "-" + o : page + "/" + o; if (has(key(id))) return key(id); const L = (AV_OPTIONS[opt] || []).map(x => x[0]).filter(o => !EMPTY[o]), i = L.indexOf(id); let best = null, bd = 1e9; L.forEach((o, k) => { if (has(key(o))) { const d = Math.abs(k - (i < 0 ? 0 : i)); if (d < bd) { bd = d; best = key(o); } } }); return best;
   }
+// The pier collection. Print the design on the rest mesh before skinning,
+// so the seams move with the elbows, knees and feet. Both renderers share this.
+const piers515=new Map([["Pinchy Crab Cap","hat","cap","dc4727 ffc445 fff8da 482438","crab",0],["Crab Shack Baseball Jersey","top","jersey","dc4727 ffc445 fff8da 482438","crab",1],["Dockhand Drawstrings","bottom","shorts","dc4727 ffc445 fff8da 482438","crab",2],["Hot Butter Skaters","shoes","skate","dc4727 ffc445 fff8da 482438","crab",3],["Butter Me Up Bucket","hat","bucket","dc4727 ffc445 fff8da 482438","crab",4],["Jellyfish Bucket Hat","hat","bucket","7424b2 54eaff ff88fa 2c175b","jelly",5],["Jelly Jam Windbreaker","top","zipup","7424b2 54eaff ff88fa 2c175b","jelly",6],["Ultraviolet Track Pants","bottom","track","7424b2 54eaff ff88fa 2c175b","jelly",7],["Moon Jelly Runners","shoes","runners","7424b2 54eaff ff88fa 2c175b","jelly",8],["Deep Disco Visor","glasses","visor","7424b2 54eaff ff88fa 2c175b","jelly",9],["Extra Cheese Chef Hat","hat","chef","e94b39 ffb831 fff2cd 65292a","pizza",10],["Slice Club Hoodie","top","hoodie","e94b39 ffb831 fff2cd 65292a","pizza",11],["Pizza Party Shorts","bottom","bball","e94b39 ffb831 fff2cd 65292a","pizza",12],["Pepperoni High Tops","shoes","hightops","e94b39 ffb831 fff2cd 65292a","pizza",13],["Order Up Overcoat","top","flannel","e94b39 ffb831 fff2cd 65292a","pizza",14],["Rubber Duck Crown","hat","cap","ffc531 ff7423 fffbd4 205f91","duck",15],["Duck Patrol Raincoat","top","puffer","ffc531 ff7423 fffbd4 205f91","duck",16],["Puddle Jumpers","bottom","cargo","ffc531 ff7423 fffbd4 205f91","duck",17],["Quack Pack Boots","shoes","boots","ffc531 ff7423 fffbd4 205f91","duck",18],["Floatie Fleece","top","sweater","ffc531 ff7423 fffbd4 205f91","duck",19],["Midnight Bat Beanie","hat","beanie","342f66 ff60a1 ad99ff 170f2a","bat",20],["After Hours Biker","top","leather","342f66 ff60a1 ad99ff 170f2a","bat",21],["Night Shift Jeans","bottom","ripped","342f66 ff60a1 ad99ff 170f2a","bat",22],["Batwing Platforms","shoes","platform","342f66 ff60a1 ad99ff 170f2a","bat",23],["Moonlight Cat Eyes","glasses","catseye","342f66 ff60a1 ad99ff 170f2a","bat",24],["Shark Bite Snapback","hat","snapback","1679aa 53f5da f8f6d5 11304e","shark",25],["Great White Lifeguard Tee","top","tee","1679aa 53f5da f8f6d5 11304e","shark",26],["Riptide Board Shorts","bottom","shorts","1679aa 53f5da f8f6d5 11304e","shark",27],["Shark Tooth Clogs","shoes","clogs","1679aa 53f5da f8f6d5 11304e","shark",28],["Sea Patrol Fleece","top","hoodie","1679aa 53f5da f8f6d5 11304e","shark",29],["Coconut Cabana","hat","fedora","137b75 ffd767 ff93b1 123c50","palm",30],["Palm Royale Resort Shirt","top","polo","137b75 ffd767 ff93b1 123c50","palm",31],["Cabana Stripe Chinos","bottom","chinos","137b75 ffd767 ff93b1 123c50","palm",32],["Lagoon Loafers","shoes","loafers","137b75 ffd767 ff93b1 123c50","palm",33],["Pina Colada Fedora","hat","fedora","137b75 ffd767 ff93b1 123c50","palm",34],["Storm Chaser Headset","hat","headset","25375f f7dd20 68e4ff 13152b","bolt",35],["Thunder Run Racing Jacket","top","jacket","25375f f7dd20 68e4ff 13152b","bolt",36],["Voltage Joggers","bottom","joggers","25375f f7dd20 68e4ff 13152b","bolt",37],["Flashpoint Trainers","shoes","lightup","25375f f7dd20 68e4ff 13152b","bolt",38],["Speed Trap Shades","glasses","sport","25375f f7dd20 68e4ff 13152b","bolt",39],["Orbiting Saturn Halo","hat","halo","5624a0 49e8de fdba65 14124a","planet",40],["Cosmic Flight Bomber","top","puffer","5624a0 49e8de fdba65 14124a","planet",41],["Starfield Cargos","bottom","cargo","5624a0 49e8de fdba65 14124a","planet",42],["Zero Gravity Boots","shoes","combat","5624a0 49e8de fdba65 14124a","planet",43],["Astronaut Bucket","hat","bucket","5624a0 49e8de fdba65 14124a","planet",44],["Maraschino Beret","hat","beret","fa5085 80f5dd fff6ef 842f69","cherry",45],["Cherry Bomb Varsity","top","jacket","fa5085 80f5dd fff6ef 842f69","cherry",46],["Soda Pop Skirt","bottom","skirt","fa5085 80f5dd fff6ef 842f69","cherry",47],["Bubblegum Platforms","shoes","platform","fa5085 80f5dd fff6ef 842f69","cherry",48],["Sugar Heart Shades","glasses","heart","fa5085 80f5dd fff6ef 842f69","cherry",49],["Sunset Sheriff Stetson","hat","cowboy","ad4433 fbb741 fff0b8 532741","sun",50],["Desert Sun Denim","top","denim","ad4433 fbb741 fff0b8 532741","sun",51],["Painted Canyon Jeans","bottom","jeans","ad4433 fbb741 fff0b8 532741","sun",52],["High Noon Spurs","shoes","cowboy","ad4433 fbb741 fff0b8 532741","sun",53],["Gilded Outlaw Vest","top","vneck","ad4433 fbb741 fff0b8 532741","sun",54],["Fly Agaric Bonnet","hat","beanie","168760 ff704d fdf1a0 123935","mushroom",55],["Forest Sprite Sweater","top","sweater","168760 ff704d fdf1a0 123935","mushroom",56],["Wild Fern Baggy Jeans","bottom","baggy","168760 ff704d fdf1a0 123935","mushroom",57],["Toadstool Stompers","shoes","combat","168760 ff704d fdf1a0 123935","mushroom",58],["Tiny Frog Friend","hat","backcap","168760 ff704d fdf1a0 123935","mushroom",59],["Ghost Captain Tricorn","hat","fedora","21385a f5b638 edebe3 0e1026","skull",60],["Blackwater Officer Coat","top","suit","21385a f5b638 edebe3 0e1026","skull",61],["Ghost Ship Pinstripes","bottom","chinos","21385a f5b638 edebe3 0e1026","skull",62],["Davy Jones Dress Boots","shoes","chelsea","21385a f5b638 edebe3 0e1026","skull",63],["Gold Doubloon Monocle","glasses","monocle","21385a f5b638 edebe3 0e1026","skull",64],["Glacier Horns","hat","viking","1874ae 49f6fc e1faff 203967","ice",65],["Iceberg Expedition Coat","top","puffer","1874ae 49f6fc e1faff 203967","ice",66],["Snowdrift Pants","bottom","sweats","1874ae 49f6fc e1faff 203967","ice",67],["Permafrost High Tops","shoes","hightops","1874ae 49f6fc e1faff 203967","ice",68],["Frost Festival Crown","hat","crown","1874ae 49f6fc e1faff 203967","ice",69],["Sunwing Diadem","hat","crown","be2637 ff8a23 fff188 3c173f","bird",70],["Emberwing Jacket","top","leather","be2637 ff8a23 fff188 3c173f","bird",71],["Cinder Trail Pants","bottom","track","be2637 ff8a23 fff188 3c173f","bird",72],["Solar Flare Sneakers","shoes","sneakers","be2637 ff8a23 fff188 3c173f","bird",73],["Firebird Flight Suit","top","zipup","be2637 ff8a23 fff188 3c173f","bird",74]].map(([name,slot,key,palette,theme,id])=>[name,{name,slot,key,palette,theme,id}]));
+const pierMeshes515=new WeakMap();
+function thread515(a,d){
+ let cache=pierMeshes515.get(a);
+ if(!cache)pierMeshes515.set(a,cache=new Map());
+ if(cache.has(d.id))return cache.get(d.id);
+ const hat=d.slot==='hat',legs=d.slot==='bottom',shoe=d.slot==='shoes',top=d.slot==='top',glass=d.slot==='glasses';
+ const img=document.createElement('canvas');img.width=img.height=top||legs?256:128;
+ const g=img.getContext('2d'),C=d.palette.split(' ').map(x=>'#'+x); C.push('#fff5d4','#160f23','#ffffff');
+ g.scale(img.width/256,img.height/256);g.lineCap='round';g.lineJoin='round';
+ const tone=k=>typeof k==='number'?C[k]:k;
+ function plate(x,y,w,h,k){g.fillStyle=tone(k);g.fillRect(x,y,w,h)}
+ function dot(x,y,r,k,ry=r){g.beginPath();g.ellipse(x,y,r,ry,0,0,Math.PI*2);g.fillStyle=tone(k);g.fill()}
+ function line(k,w,...v){
+  g.beginPath();for(let i=0;i<v.length;i+=2)g[i?'lineTo':'moveTo'](v[i],v[i+1]);
+  if(!w){g.closePath();g.fillStyle=tone(k);g.fill()}else{g.strokeStyle=tone(k);g.lineWidth=w;g.stroke()}
+ }
+ function rays(x,y,r,k,n=4,a=0,b=.42){const v=[];for(let j=0;j<2*n;j++){const t=a+j*Math.PI/n,s=j%2?r*b:r;v.push(x+s*Math.sin(t),y-s*Math.cos(t))}line(k,0,...v)}
+ function gradient(from,to,h=225){const f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,tone(from));f.addColorStop(1,tone(to));return f}
+ const draw=(x,y,s,member=d.theme)=>{
+  g.save();g.translate(x,y);g.scale(s,s);
+  const eyes=(k=3,y=-1)=>{for(const i of [-1,1])dot(6*i,y,2.35,k,3)};
+  switch(member){
+   case 'crab':
+    for(const i of [-1,1]){
+     line(1,4,9*i,4,19*i,0,22*i,-7);line(2,0,18*i,1,15*i,-12,22*i,-7,25*i,-16,30*i,-6,27*i,0);
+     for(let j=0;j<3;j++)line(2,2.5,9*i,4+j*2,(18-j*2)*i,5+j*3,(21-j*2)*i,9+j*3)
+    }
+    dot(0,4,15,1,9);for(const i of [-1,1])dot(i*6,-2,4,6);eyes(3,-2);break;
+   case 'jelly':
+    for(let i=-2;i<=2;i++)line(i%2?2:1,4,i*7,0,i*7-2,7,i*7+1,13,i*7-1,17+3*(i%2));
+    dot(0,-5,19,1,16);dot(-6,-11,7,6,3);eyes(0);break;
+   case 'pizza':
+    line(1,0,-20,-14,20,-14,1,23);line(2,8,-20,-15,20,-15);
+    for(const [x,y] of [[-8,-6],[6,-6],[1,5]])dot(x,y,4,0);break;
+   case 'duck':
+    dot(0,7,19,1,11);dot(8,-8,11,1);dot(19,-6,8,0,4);dot(12,-11,2.6,5);dot(-4,6,11,2,6);break;
+   case 'bat':
+    line(2,0,-27,1,-25,-14,-13,-8,-8,-4,-6,-16,0,-9,6,-16,8,-4,14,-9,25,-14,27,1,18,0,18,8,8,6,0,19,-8,6,-18,8,-18,0);eyes(3);break;
+   case 'shark':
+    line(1,0,-22,5,-10,-1,-17,-21,-6,-17,6,-6,14,-1,25,5,13,10,-8,9);
+    for(let i=-2;i<3;i++)line(2,3,-23,13+i*0,-17,10,-7,14,2,10,11,14,21,10);
+    dot(11,1,1.7,5);break;
+   case 'palm':
+    dot(0,0,21,2);plate(-21,2,42,3,3);plate(-19,11,38,3,3);
+    line(3,4,-6,18,-2,6,-3,-6);
+    for(const i of [-1,1]){line(3,0,-3,-6,6*i,-12,16*i,-10,18*i,-5,9*i,-8);line(3,0,-3,-6,7*i,-5,13*i,4,4*i,-1)}break;
+   case 'bolt':line(1,0,0,-24,17,-24,4,-4,13,-4,-12,25,-6,4,-16,4);break;
+   case 'planet':
+    dot(0,0,16,1);dot(-6,-6,4,4);g.rotate(-.45);g.beginPath();g.ellipse(0,0,26,6,0,0,Math.PI*2);g.lineWidth=3;g.strokeStyle=C[2];g.stroke();break;
+   case 'cherry':
+    line(1,3,-9,7,2,-16,10,6);line(1,0,1,-12,7,-20,22,-19,14,-11);for(const i of [-1,1]){dot(10*i,8,9,'#fe3448');dot(10*i-2,5,3,6)}break;
+   case 'sun':
+    rays(0,0,23,1,9,0,.64);dot(0,0,12,3);dot(0,0,9,2);break;
+   case 'mushroom':
+    dot(0,6,9,2,14);dot(0,-6,20,1,12);
+    for(const [x,y] of [[-12,-4],[0,-11],[12,-4]])dot(x,y,4,2);break;
+   case 'skull':
+    line(1,4,-17,17,17,-11);line(1,4,17,17,-17,-11);
+    dot(0,-4,15,2,14);plate(-8,3,16,11,2);for(const i of [-1,1]){dot(i*6,-3,4,3,5);plate(i*3,10,1.6,5,3)}break;
+   case 'ice':
+    for(let i=0;i<6;i++){g.rotate(Math.PI/3);line(2,3,0,0,0,-22);line(1,3,-6,-17,0,-11,6,-17)}dot(0,0,5,6);break;
+   case 'bird':
+    for(const i of [-1,1])line(1,0,0,4,5*i,-5,25*i,-18,17*i,-3,21*i,-3,11*i,6,4*i,10,8*i,20,0,15);
+    line(2,0,0,13,-6,-10,1,-14,8,-10,4,-9);break;
+  }
+  g.restore()
+ };
+ const flavor=d.id%5,vary=Math.floor(d.id/5)%5;
+ plate(0,0,256,256,gradient(0,3));
+ if(top){
+  // Sleeve braid, waist ribbing and embroidered chest/back crests.
+  for(const x of [0,192]){plate(x,39,64,162,d.id%2?3:0);for(let i=0;i<3;i++)plate(x,60+i*10,64,4,i===1?2:1)}
+  if(vary===0){for(let j=0;j<13;j++)plate(68+j*10,12,1.4,198,2)}
+  if(vary===1){for(const k of [1,2])line(k,7,58,76+11*k,128,127+11*k,199,76+11*k)}
+  if(vary===2){for(let y=42;y<211;y+=23)for(let x=77;x<185;x+=22)rays(x+(y%2?8:0),y,3.5,2)}
+  if(vary===3){line(1,15,66,167,190,48);line(2,5,66,181,190,62)}
+  if(vary===4){for(let x=65;x<191;x+=12)for(let y=61;y<185;y+=12)if(((x-65)/12+(y-61)/12)%2===0)plate(x,y,12,12,3)}
+  for(const x of [74,180])plate(x,30,2,168,1);
+  for(const y of [197,205,211])plate(0,y,256,y===205?5:2,y===205?1:2);
+  plate(0,10,256,14,1);
+  const zipper=['suit','puffer','jacket','zipup','leather','denim','flannel'].includes(d.key);
+  if(zipper){plate(124,17,8,185,3);plate(127,17,2,185,1);for(let i=0;i<7;i++)dot(122,37+24*i,2.2,2)}
+  const x=zipper?153:128,r=zipper?21:36;
+  dot(x,90,r+2,3);dot(x,90,r,1);dot(x,90,r-2,3);draw(x,90,r/29);
+  if(zipper){plate(88,84,19,7,2);plate(88,94,19,3,1)}
+  for(const x of [38,218])draw(x,108,.7);
+ }else if(legs){
+  plate(0,148,256,107,gradient(0,3,218));
+  for(const i of [-1,1]){
+   const x=128+i*54;
+   for(let j=0;j<3;j++)plate(128+i*(82+j*8)-2,0,j===0?6:3,236,j===1?2:1);
+   if(vary===0){for(let j=0;j<4;j++)plate(x-27+j*16,0,2,222,1)}
+   if(vary===1){for(let j=0;j<5;j++)line(j%2?2:1,3,x-31,70+29*j,x,89+29*j,x+31,70+29*j)}
+   if(vary===2)for(let j=0;j<6;j++)rays(x+9*(j%3),97+j*21,7,1,4);
+   if(vary===3){for(let j=0;j<5;j++)plate(x-40+19*j,98+8*j,13,11,2)}
+   if(vary===4)for(let j=1;j<12;j++)plate(x-32,20+j*17,64,2,3);
+   dot(x,64,24,1);dot(x,64,21,3);draw(x,64,.72)
+  }
+  plate(0,0,256,25,3);plate(0,25,256,4,1);plate(0,204,256,8,1);plate(0,216,256,3,2)
+ }else if(shoe){
+  plate(0,0,256,255,gradient(0,3));
+  for(let j=0;j<4;j++)line(j%2===0?2:1,8,16,98+j*20,99,130+j*18,216,106+j*14);
+  line(1,12,86,68,97,113,165,149,226,129);line(2,10,45,176,69,146,100,168,144,134);
+  plate(0,184,256,9,1);plate(0,193,256,21,2);plate(0,214,256,36,3);
+  for(let j=0;j<8;j++)plate(j*35,195,22,9,j%2?1:0);
+  dot(74,138,37,3);dot(74,138,34,1);dot(74,138,30,3);draw(74,138,1.02)
+ }else if(glass){
+  plate(0,0,256,256,gradient(2,3,160));plate(0,76,256,15,1);
+  for(const x of [0,132]){line(6,6,x+8,133,x+52,87);line(1,3,x+23,133,x+67,87);rays(x+85,109,15,2);rays(x+96,97,7,6)}
+ }else{
+  for(let i=0;i<3;i++)plate(0,139+i*6,256,4,[1,2,1][i]);dot(128,116,23,1);dot(128,116,21,3);draw(128,116,.73);
+ }
+ // Reserve a strip for solid hardware, beaks, pearls and jewels.
+ for(let j=0;j<C.length;j++)plate(32*j,242,32,14,j);
+ const pos=Array.from(a.pos),nrm=Array.from(a.nrm),idx=Array.from(a.idx),uv=[];
+ for(let j=0;j<pos.length;j+=3){
+  const [x,y,z]=[pos[j],pos[j+1],pos[j+2]];
+  const u=shoe?(z+.10)*816:128+x*(top?326:glass?1000:hat?580:490);
+  const v=shoe?228-y*820:top?(1.57-y)*351:legs?(1.065-y)*217:glass?196-y*879:226-y*520;
+  uv.push(Math.max(1,Math.min(254,u))/256,Math.max(1,Math.min(235,v))/256)
+ }
+ if(hat)crown515(d,pos,nrm,idx,uv);
+ const out={...a,url:''+(a.url||'pier')+'#'+d.id,pos:new Float32Array(pos),nrm:new Float32Array(nrm),idx:new Uint16Array(idx),uv:new Float32Array(uv),img,mask:null,area:null,g:null};
+ cache.set(d.id,out);
+ return out
+}
+
+// Small hard-surface attachments, in the same head-bone space as the base hat.
+// Use closed rings and smooth normals, never flat cards pointing at the camera.
+function crown515(d,P,N,I,U){
+ const {sin,cos,PI,hypot}=Math;
+ function vertex(x,y,z,a,b,c,t){
+  const i=P.length/3,s=hypot(a,b,c)||1;
+  P.push(x*.001,y*.001,z*.001);N.push(a/s,b/s,c/s);
+  U.push((t*32+16)/256,.975);return i
+ }
+ function link(a,b,c,e){I.push(a,b,c,b,e,c)}
+ function ball(k,x,y,z,w,h=w,v=w,n=10){
+  const first=P.length/3;
+  for(let j=0;j<=6;j++)for(let i=0;i<n;i++){
+   const a=i*2*PI/n,b=(j/6-.5)*PI,l=cos(b)*sin(a),m=sin(b),r=cos(a)*cos(b);
+   const q=vertex(x+l*w,y+m*h,z+r*v,l/w,m/h,r/v,k);
+   if(j){const next=i==n-1?q+1-n:q+1;link(q-n,next-n,q,next)}
+  }
+ }
+ function spike(k,x,y,z,r,X,Y,Z,R=.6,n=8){
+  const a=X-x,b=Y-y,c=Z-z,s=hypot(a,b,c)||1;
+  const l=hypot(a,b),e=l===0?1:b/l,f=l===0?0:-a/l;
+  const h=-c*f/s,g=c*e/s,j=(a*f-b*e)/s;
+  const start=P.length/3;
+  for(let i=0;i<n;i++){
+   const u=i*2*PI/n,A=e*cos(u)+h*sin(u),B=f*cos(u)+g*sin(u),C=j*sin(u);
+   for(const [x0,y0,z0,r0] of [[x,y,z,r],[X,Y,Z,R]])vertex(x0+r0*A,y0+r0*B,z0+r0*C,A,B,C,k);
+   const q=start+i*2,m=start+((i+1)%n)*2;link(q,m,q+1,m+1)
+  }
+ }
+ const both=fn=>{fn(1);fn(-1)};
+ const eye=(x,y,z,r=12)=>{ball(6,x,y,z,r);ball(5,x,y,z+r*.6,r*.69);ball(6,x-2,y+3,z+r*1.19,r*.24)};
+ const point=(x,y,z,r,k=1)=>{spike(k,x,y,z,r,x,y+r*1.7,z);spike(k,x,y,z,r,x,y-r*1.2,z)};
+ const palm=(x,z)=>{
+  spike(3,x,230,z,9,x+12,330,z+12,6);
+  for(let i=0;i<6;i++){const a=i*PI/3;spike(0,x+12,329,z+12,16,x+12+cos(a)*72,302+23*(i%2),z+sin(a)*60)}
+  for(let i=-1;i<2;i++)ball(1,x+12+i*12,316,z+24,9)
+ };
+ const bat=(i,k=0)=>{
+  spike(k,i*87,215,10,20,i*192,312,-22);
+  spike(k,i*114,236,0,32,i*193,250,-23);spike(k,i*118,217,2,18,i*171,199,-18);
+  spike(1,i*112,233,16,7,i*179,294,-5)
+ };
+ switch(d.id){
+  case 0:
+   both(i=>{spike(0,38*i,229,76,12,45*i,273,76,8);eye(45*i,275,82,18);
+    spike(0,83*i,186,-15,20,148*i,215,-19,13);ball(0,157*i,231,-18,28,24,16);
+    spike(0,i*144,232,-18,18,i*129,275,-16);spike(0,i*170,231,-18,17,i*174,283,-15);
+    for(let j=0;j<3;j++)spike(0,i*96,180,-52+j*35,11,i*154,165,-84+j*50)
+   });break;
+  case 4:ball(1,0,268,0,81,29,66);for(let i=-2;i<3;i++)ball(1,39*i,245,70,17,22+12*(i%2),26);break;
+  case 5:ball(1,0,246,0,115,70,119,16);both(i=>{eye(i*43,256,106);for(let j=-2;j<3;j++){let h=94+25*(j%2);spike(j%2?2:1,i*141,156,j*31,8,i*147,h,j*32,8);ball(1,i*147,h,j*32,10)}});break;
+  case 10:for(let j=0;j<6;j++)ball(0,84*sin(j*PI/3),327,86*cos(j*PI/3),27,18,26);ball(1,0,375,0,41,13,43);break;
+  case 15:ball(0,0,258,-18,87,62,83);ball(0,0,310,46,61,54,56);ball(1,0,298,99,40,12,28);
+   both(i=>{eye(23*i,321,94,10);ball(0,84*i,244,0,30,24,52)});break;
+  case 20:both(i=>{bat(i);spike(3,53*i,235,38,38,77*i,329,30);eye(i*40,210,106)});break;
+  case 25:spike(0,0,241,0,45,0,346,-65);both(i=>{ball(5,i*60,217,93,9);spike(0,i*98,194,-10,29,i*187,158,-58);for(let j=0;j<4;j++)spike(6,i*(12+j*25),164,148-j*13,12,i*(12+j*25),140,150-j*13)});break;
+  case 30:palm(12,-20);ball(2,-60,271,28,32);break;
+  case 34:ball(1,0,302,-15,51,63,54);for(let i=-2;i<=2;i++)spike(0,0,342,-21,19,22*i,413-10*Math.abs(i),i*3);
+   spike(2,34,260,25,6,84,371,34,6);break;
+  case 35:both(i=>{spike(1,126*i,128,12,20,172*i,231,1);spike(1,146*i,174,9,14,205*i,194,-5)});break;
+  case 40:ball(0,0,314,0,79,81,80,14);for(let j=0;j<6;j++)ball(j%2?1:2,sin(j*PI/3)*153,311+j*4,145*cos(j*PI/3),j%2?12:20);break;
+  case 44:spike(1,79,235,10,6,98,335,12,5);ball(2,99,338,12,17);both(i=>ball(1,i*130,157,0,29,32,30));break;
+  case 45:both(i=>{ball(0,i*36,306,0,34);spike(1,i*36,316,0,4,0,370,0,3)});spike(1,1,366,0,16,67,379,11);break;
+  case 50:both(i=>{spike(2,i*134,182,4,17,i*166,264,-29);point(i*93,185,123,14)});point(0,188,128,24);break;
+  case 55:ball(1,0,251,0,162,96,164,18);for(let i=0;i<9;i++)ball(2,125*cos(i*.698),294,126*sin(i*.698),24,13,24);ball(2,0,341,15,36,10,36);break;
+  case 59:ball(0,0,265,3,81,46,75);both(i=>{ball(0,38*i,301,20,34);eye(i*38,308,43,17);ball(0,i*76,244,11,24,16,43)});break;
+  case 60:both(i=>{spike(3,i*129,178,30,42,i*183,264,-77);spike(1,i*124,197,96,8,i*166,242,-23,4)});
+   for(let j=0;j<3;j++)spike(j%2?2:1,81,218,-54,21,160+j*15,372-j*32,-112);
+   break;
+  case 65:case 69:for(let j=-3;j<=3;j++){const a=j*.43,h=(d.id===69?326:286)+24*(j%2===0);
+     spike(j%2?2:1,126*sin(a),201,132*cos(a),27,151*sin(a),h,146*cos(a));point(131*sin(a),213,137*cos(a),11,0)}break;
+  case 70:both(i=>{for(let j=0;j<5;j++)spike(j%2?2:1,i*92,193,25-j*22,21,i*(175+j*6),354-j*21,-19-j*32);point(53*i,211,121,17)});point(0,224,143,33,2);break
+ }
+}
+
+
   function plan(av) {
-    const c = avFix(av || AV_DEFAULT), out = {}, wear = (av && av.wear) || {}; const shape = "body/" + c.body + "-" + c.build, L = Object.keys(LIST).filter(k => k.startsWith("body/")), bodies = [...new Set([shape, "body/" + c.body, ...AV_OPTIONS.body.map(x => "body/" + x[0]), ...L])].filter(has), body = bodies[0];    // a body made for this shape (body/fem-curvy) comes first; without one the usual body is shaped by its bones
+    const c = avFix(av || AV_DEFAULT), out = {}, wear = (av && av.wear) || {}; const shape = "body/" + c.body + "-" + c.build, L = Object.keys(LIST).filter(k => k.startsWith("body/")), bodies = [...new Set(["body/" + c.body, ...AV_OPTIONS.body.map(x => "body/" + x[0]), ...L])].filter(has), body = bodies[0];    // a body made for this shape (body/fem-curvy) comes first; without one the usual body is shaped by its bones
     for (const [page, opt] of PAGES) { const id = c[opt]; if (!id || EMPTY[id]) continue; const k = near(page, opt, id); if (k) out[page === "face" ? "face/" + opt : page] = k; }
     if(hairChoices.some(([id])=>id===c.hair))delete out.hair;
     if(['smile','neutral','grin','laugh','teeth','smirk','frown','open','pout'].includes(c.mouth)&&has('face/mouth-smile'))out['face/mouth']='face/mouth-smile';
-    for (const slot in wear) { if (!wear[slot]) continue; const k = "premium/" + slug(wear[slot]), e = has(k); if (e) out[e.slot || slot] = k; else if (!out[slot] && AV_OPTIONS[slot]) { const n = near(slot, slot, (AV_OPTIONS[slot][1] || [])[0]); if (n) out[slot] = n; } }    // an accessory without a file yet: the nearest free one of that place
+    for (const slot in wear) { if (!wear[slot]) continue;
+     const item=piers515.get(wear[slot]);
+     if(item?.slot===slot&&has(slot+'/'+item.key)){out[slot]=slot+'/'+item.key;continue} const k = "premium/" + slug(wear[slot]), e = has(k); if (e) out[e.slot || slot] = k; else if (!out[slot] && AV_OPTIONS[slot]) { const n = near(slot, slot, (AV_OPTIONS[slot][1] || [])[0]); if (n) out[slot] = n; } }    // an accessory without a file yet: the nearest free one of that place
     if (out["face/eyes"] && has("face/eyes-closed")) out["face/closed"] = "face/eyes-closed"; for (const k in out) if (has(out[k] + "-" + c.body)) out[k] += "-" + c.body;                         // a file made for this body type (top/hoodie-fem) comes first
     return { c, body, bodies, shape, parts: out };
   }
@@ -307,7 +513,14 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     const load1 = async ([slot, k]) => { const s0 = slot.split("/"), page = s0[0], opt = s0[1] || page; try { return [slot, k, await get(k, CORE.test(k) ? 3 : 1)]; } catch (e) {                      // broken or missing file: once more with the nearest other one
         const bt = new RegExp("-" + p.c.body + "$"), L = (bt.test(k) ? [k.replace(bt, "")] : []).concat((AV_OPTIONS[opt] || []).map(x => page === "face" ? "face/" + opt + "-" + x[0] : page + "/" + x[0])).filter(q => q !== k && has(q)); for (const q of L) try { return [slot, q, await get(q, 1)]; } catch (z) {} return null; } };
     const core = need.filter(([s]) => CORE.test(s + "/")), rest = need.filter(([s]) => !CORE.test(s + "/")); const put = L => { signal?.throwIfAborted(); if (v.run !== my || v.dead) return false; const c = p.c; v.cfg = { c, b: BUILD[c.build] || {}, f: FACE[c.face] || FACE.oval, sex: SEX[c.body] || {}, h: .96 * c.height * ((SEX[c.body] || {}).h || 1), parts: L.filter(Boolean).map(([slot, k, A]) => { const e = Object.assign({}, LIST[k], (LIST[k].on || {})[c.body], (LIST[k].on || {})[p.body.slice(5)]); return { slot, k, A, e, t: tints(slot, k, e, c), shine: e.shine != null ? e.shine : k.startsWith("premium/") ? (SHINE[slot] || .3) : SHINE[slot] || 0 }; }) };
-      v.cfg.eb = LIST[p.body]; v.cfg.own = p.body === p.shape && !!LIST[p.body].shaped; v.cfg.skin = hex(c.skin); if (v.body !== B) { v.body = B; v.W = new Float32Array(B.n * 16); v.T = new Float32Array(B.T); v.R = new Float32Array(B.R); v.S = new Float32Array(B.S); v.K = new Float32Array(B.n * 3).fill(1); v.KB = new Float32Array(B.n * 3).fill(1); v.m = new Float32Array(16); } const on = v.cfg.parts; v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
+      v.cfg.eb = LIST[p.body]; v.cfg.own = false; v.cfg.skin = hex(c.skin); if (v.body !== B) { v.body = B; v.W = new Float32Array(B.n * 16); v.T = new Float32Array(B.T); v.R = new Float32Array(B.R); v.S = new Float32Array(B.S); v.K = new Float32Array(B.n * 3).fill(1); v.KB = new Float32Array(B.n * 3).fill(1); v.m = new Float32Array(16); } const on = v.cfg.parts;
+      for(const x of on){
+       const d=piers515.get(av?.wear?.[x.slot]);
+       if(!d||x.slot!==d.slot)continue;
+       x.A=thread515(x.A,d);x.t=[W1,W1];x.shine=x.slot==='glasses'?.44:.08;
+       x.e={...x.e,twoSided:x.slot==='hat'||x.e.twoSided};x.pierId=d.id;
+      }
+      v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
       shapeHair(v.cfg);refineFace(v.cfg);
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;

@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=18a1fb25';
+import {at,turn} from './wardrobe.js?v=d4719300';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -38,7 +38,8 @@ export function actions(v,r,group){
   v.fingers.fill(0);
   group.userData.showCup149=false;
   const cup=group.userData.cup149&&(!surfStage||surfStage==='idle')&&!low&&!kind;
-  const surfing=surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const mounted515=['atv','ski','rescue'].includes(surfStage);
+  const surfing=mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -110,6 +111,19 @@ export function actions(v,r,group){
   }
   if(surfing){
    k=1;
+   if(mounted515){
+    // Settle onto the saddle and solve the shoulders, handlebars and
+    // footrests as two-link chains, keeping the wrists together on turns.
+    const sea=surfStage!=='atv',bob=(sea?.014:.007)*sin(surfTime*(sea?4:11));
+    for(let i=0;i<v.body.n;i++)W[16*i+13]-=.096-bob+(sea?.032:0);
+    body(.24+.026*cos(4*surfTime),0,.01*sin(surfTime),-.07);
+    for(const [side,g] of both){
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[.27*g,sea?.29:.36,.133],[.28*g,.05,1]);
+     direct(side+'Foot',side+'ToeBase',[.05*g,-.44,.88]);
+     arm(side,[.307*g,sea?1.025:1.064,.46],[.034*g,-.2,1],1.25)
+    }
+    return
+   }
    if(surfStage==='carry'){
     // Tuck the rail under the right arm. The left arm keeps its walk
     // cycle, while the wrist wraps underneath the lower edge of the deck.

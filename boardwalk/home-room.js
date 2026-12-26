@@ -1,11 +1,13 @@
+import {decor515} from './decor515.js?v=d4719300';
+import {armorStand} from './stand515.js?v=d4719300';
 import {playerAsset} from './player-asset.js?v=5e737daa';
-import {shelves} from './shelf.js?v=dda5d428';
+import {shelves} from './shelf.js?v=d4719300';
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
 import * as T from './three.js?v=18a1fb25';
-import {miniature} from './miniatures.js?v=dda5d428';
-import {icon} from './catch-art.js?v=95408f1d';
-import {batch as part} from './tackle.js?v=dda5d428';
+import {miniature} from './miniatures.js?v=d4719300';
+import {icon} from './catch-art.js?v=d4719300';
+import {batch as part} from './tackle.js?v=d4719300';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,
@@ -360,7 +362,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   const g=canvas(k,Math.round(k*h/w));
   const slot={id,kind,...anchor(x,0,z,y+h*.55),center:y,width:w,span:h,angle:th};
   slots.push(slot);
-  if(!table){paintings.push({g,tex:picture(g,x,y,z,w,h),id,accent});return}
+  if(!table){paintings.push({g,tex:picture(g,x,y,z,w,h),id,accent,mount515:{position:pt(x,y,z+.065),w,h,angle:th}});return}
   const tex=new T.CanvasTexture(g.canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   const material=new T.MeshLambertMaterial({map:tex,vertexColors:true,side:T.DoubleSide});
   const mesh=new T.Mesh(new T.BufferGeometry(),material);
@@ -484,6 +486,22 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    p.signature=signature;p.url=it?.src;
    if(p.pending){p.pending.onload=p.pending.onerror=null;p.pending=null}
    releaseFigure(p);
+   if(p.mount515&&(it?.title||it?.name)==='Afterglow Surfboard'){
+    // Frame coordinates are recorded when the room is built, before the
+    // local wall transform is popped. The deck stays fixed for visitors.
+    printArt(p,null);
+    p.g.fillStyle='#176269';p.g.fillRect(0,0,p.g.canvas.width,p.g.canvas.height);
+    p.g.strokeStyle='#d4a754';p.g.lineWidth=5;p.g.strokeRect(9,9,p.g.canvas.width-18,p.g.canvas.height-18);
+    p.tex.needsUpdate=true;
+    const figure=new T.Group(),skeleton=new T.Group(),a=p.mount515;
+    figure.name='Wall surfboard '+p.id;figure.add(skeleton);group.add(figure);
+    decor515(skeleton,'Afterglow Surfboard',true);
+    figure.position.set(...a.position);
+    figure.rotation.order='YXZ';figure.rotation.y=a.angle;
+    if(a.w>a.h)figure.rotation.z=-Math.PI*.5;
+    figure.scale.setScalar(Math.min(.88*Math.max(a.w,a.h),2.4*Math.min(a.w,a.h)));
+    p.figure=figure;continue
+   }
    if(p.mesh&&it){
     const title=it.title||it.name||'',figure=new T.Group(),skeleton=new T.Group();
     const pose=/^(?:golden )?t[- ]?rex$/i.test(title)?dinosaur(skeleton,/gold/i.test(title)):miniature(skeleton,title);
@@ -940,7 +958,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   vault=safe(-2.25,-Z+.09);kitchen(-4.741,-Z+.09,2.682);
   sofa(-X+.68,1.52,pi/2,'0');coffee(-4.174,1.52);
   dining(-.443,-1.737);bed=dogBed(-.336,4.184);
-  plant(-5.606,-2.957,1.165);plant(-5.775,4.031);
+  plant(-5.775,4.031);
   pendant(-4.174,1.52,2.59);pendant(-2.25,3.471,4.28);
   at(-X+.082,0,-1.34,pi/2,()=>{
    frame('2',-.536,1.912,0,.737,.99,true);frame('3',.536,1.912,0,.737,.99)
@@ -992,7 +1010,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   }
   for(const i of [-1,0,1])pendant(-5.837+1.222*i,-3.098,2.628,.345);
   plant(-7.285,-3.071,.588,1.082);
-  sofa(-X+.68,1.711,pi/2,'0');coffee(-6.442,1.711);plant(-7.832,4.359,1.277);
+  sofa(-X+.68,1.711,pi/2,'0');coffee(-6.442,1.711);
   closet=wardrobe(X-.088,-3.19,-pi/2);
   dining(5.301,2.508);bedSet(5.747,-Z+.091);bed=dogBed(1.783,-4.772);
   plant(7.832,-4.747,1.276);plant(3.697,-4.753,.946);
@@ -1023,6 +1041,12 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     frame(String(i+11),(i-(tiny?6.5:2))*(tiny?.991:.813),tiny?2.461:1.442,.133,tiny?.661:.523,tiny?.694:.748,!!(i%2))
    }
   })
+ }
+ let armor,statue;
+ if(tier>1){
+  const x=loft?-5.396:-7.58,z=loft?-2.91:4.36,a=loft?1.15:2.07;
+  statue=armorStand(group,x,z,a);
+  armor={...anchor(x,0,z,2.2),angle:a};block(x,z,1.18,1.18,2.12);
  }
  const shelfZ=[0,.348,1.52,1.711][tier],rack=shelves(group,X,shelfZ);
  const shell=fixed.finish(),plaster=walls.finish(),floorMaps=new Set(floors.filter(f=>!f.deck).map(f=>f.tex));
@@ -1101,13 +1125,13 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  }
  function dispose(){
   if(gone)return;
-  gone=true;stairRequest.abort();rack.dispose();group.removeFromParent();
-  for(const p of floating)releaseFigure(p);
+  gone=true;stairRequest.abort();statue?.dispose();rack.dispose();group.removeFromParent();
+  for(const p of paintings)releaseFigure(p);
   for(const p of paintings)if(p.pending)p.pending.onload=p.pending.onerror=null;
   for(const m of group.children){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
   group.clear();paintings.length=floors.length=floating.length=0
  }
- return {group,spawn,exit,vault,setExtras:rack.set,extrasPoint:{x:ox-X+.6,y:oy,z:oz+shelfZ+1.29},slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
+ return {group,spawn,exit,vault,armor,setArmor:statue?.set,setExtras:rack.set,extrasPoint:{x:ox-X+.6,y:oy,z:oz+shelfZ+1.29},slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
 }
 
 // Swap only the stair visuals. Movement, stair cameras and safety rails use

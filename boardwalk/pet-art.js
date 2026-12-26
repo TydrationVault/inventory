@@ -2,7 +2,7 @@
 // Local rigs render immediately while the mobile breeds stream in on demand.
 import {playerAsset} from './player-asset.js?v=5e737daa';
 import * as T from './three.js?v=18a1fb25';
-import {parseSkinGLB,mul,trs,sample} from './wardrobe.js?v=18a1fb25';
+import {parseSkinGLB,mul,trs,sample} from './wardrobe.js?v=d4719300';
 
 const PACK=null; // Offline preview substitutes the generated pets.local.json object in memory.
 const BREEDS={

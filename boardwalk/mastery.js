@@ -73,6 +73,109 @@ function special(c,kind,paint,poly,disc,frame,gem){
  for(let j=0;j<9;j++){disc(48+j*52,940,23,mid);gem(48+j*52,940,19)}
  disc(256,940,43,edge);disc(256,940,33,ink);gem(256,940,26)
 }
+// Four skill crests woven into the same cloth and collar as the prize capes.
+const crests515={
+ 'Fishing Mastery Cape':['#021738','#0d4580','#00a8a4','#5cffee','#f6ffff'],
+ 'Ring Toss Mastery Cape':['#220a49','#57096c','#f23ea9','#ff82ea','#fff1ff'],
+ 'Can Knockdown Mastery Cape':['#211136','#941333','#ff4649','#ffbb53','#fffdcc'],
+ 'Hoop Shot Mastery Cape':['#0b1643','#182b88','#236dff','#5acfff','#f4fdff']
+};
+function embroidered515(c,name,paint,poly,disc,frame,gem){
+ const [ink,base,mid,edge,silk]=crests515[name],gold='#ffce56';
+ paint(ink,base,ink,mid,ink);
+ const path=(d,color,w,fill)=>{
+  const p=new Path2D(d);c.lineJoin='round';c.lineCap='round';
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  c.strokeStyle=color;c.lineWidth=w;c.stroke(p)
+ };
+ const rim=(x,y,r,color,w,b=1)=>{
+  c.beginPath();c.ellipse(x,y,r,r*b,0,0,Math.PI*2);c.strokeStyle=color;c.lineWidth=w;c.stroke()
+ };
+ // Split chevron trim and sequins, with the crest centered below the hood.
+ frame(11,12,490,844,23,edge);frame(12,12,488,842,6,silk);
+ c.save();c.translate(256,422);
+ for(const sign of [-1,1]){
+  c.save();c.scale(sign,1);
+  for(let i=0;i<6;i++){
+   const y=-340+i*114;
+   poly(ink,[237,y-46],[251,y],[237,y+46],[218,y]);poly(edge,[237,y-28],[245,y],[237,y+28],[226,y]);
+   gem(237,y,12)
+  }
+  for(let i=0;i<4;i++){
+   const y=246+46*i;
+   poly(i===1?edge:ink,[0,y],[228,y-107],[228,y-76],[0,y+24]);
+   path('M0 '+y+'l228 -107',i===1?silk:edge,i===1?7:3)
+  }
+  for(let j=0;j<3;j++){
+   poly(ink,[0,-255-j*33],[229,-349-j*19],[229,-339-j*19],[0,-238-j*33]);
+   path('M0 '+(-255-j*33)+'L229 '+(-349-j*19),edge,4)
+  }
+  for(let j=0;j<6;j++)gem(195-37*(j%3),j<3?-208-(j%3)*29:192+(j%3)*30,14-(j%3)*2);
+  c.restore()
+ }
+ c.shadowColor=edge;c.shadowBlur=37;
+ disc(0,0,185,edge);disc(0,0,176,base);disc(0,0,160,ink);c.shadowBlur=0;
+ rim(0,0,187,silk,5);
+ for(let i=0;i<56;i++){
+  disc(0,-170,i%7===0?7:2.8,i%7===0?silk:edge);
+  c.rotate(Math.PI/28)
+ }
+ for(let i=0;i<4;i++){
+  poly(ink,[0,-173],[24,-198],[0,-243],[-24,-198]);
+  poly(edge,[0,-173],[18,-198],[0,-235],[-18,-198]);gem(0,-198,19);c.rotate(Math.PI/2)
+ }
+ c.shadowColor=edge;c.shadowBlur=13;
+ if(name==='Hoop Shot Mastery Cape'){
+  // Hexagonal net with a fireball above the illuminated rim.
+  path('M-102 43L-62 142H62L102 43M-82 43L-4 142M-30 43L44 142M30 43L76 105M82 43L4 142M30 43L-44 142M-30 43L-76 105',silk,7);
+  rim(0,40,121,'#ff6320',17,.115);rim(0,38,121,'#fff6bd',5,.115);
+  disc(0,-41,92,ink);disc(0,-41,86,'#ff8f24');c.shadowBlur=0;
+  rim(0,-41,86,'#ffdf70',7);
+  c.save();c.translate(0,-41);c.rotate(-.39);
+  path('M-85 0H85M0 -85V85M-52 -65C-21 -36 -21 36 -52 65M52 -65C21 -36 21 36 52 65',ink,10);
+  path('M-68 -26Q-63 -43 -55 -45M-28 -63L-18 -66',silk,7);c.restore()
+ }else if(name==='Ring Toss Mastery Cape'){
+  // Glass bottle through two tilted golden hoops.
+  path('M-28 -136H28V-67C28 -24 56 -36 56 18V113Q56 133 33 133H-33Q-56 133 -56 113V18C-56 -36 -28 -24 -28 -67Z',silk,6,'#029995');
+  path('M-33 -132H33V-114H-33Z',silk,5,'#13eac5');
+  path('M-16 -94V-66Q-16 -40 -32 -33M-45 85V110','#80ffea',9);
+  c.shadowBlur=0;gem(0,26,40);
+  for(const [y,angle] of [[-57,-.33],[60,.21]]){
+   c.save();c.translate(0,y);c.rotate(angle);
+   const d='M-54 -24 C-176 -24 -176 27 0 27 C176 27 176 -24 54 -24';
+   path(d,ink,26);path(d,gold,18);path(d,'#fffbc3',6);c.restore()
+  }
+ }else if(name==='Can Knockdown Mastery Cape'){
+  // Toppling silver cans and a comet trail.
+  for(let i=0;i<13;i++){
+    poly(gold,[-16,90],[0,153],[16,87]);c.rotate(Math.PI*2/13)
+  }
+  c.shadowBlur=0;
+  for(const [x,y,angle] of [[-55,53,-.16],[55,54,.16],[14,-69,.43]]){
+   c.save();c.translate(x,y);c.rotate(angle);
+   path('M-46 -53H46V53H-46Z',ink,10,silk);
+   path('M-46 -36H46V36H-46Z',ink,6,mid);
+   path('M-36 -25V22',edge,7);
+   rim(0,-54,45,ink,6,.136);gem(0,0,25);c.restore()
+  }
+ }else{
+  // Silver leaping fish, crescent tail and breaking wave.
+  path('M-137 50Q-81 11 -11 66Q67 126 144 11Q130 100 21 134Q-90 150 -137 50Z',edge,7,base);
+  path('M-91 88Q-43 60 2 95Q53 128 109 74',silk,7);
+  path('M-86 -7Q-72 -41 -48 -64L-92 -97Q-39 -119 14 -91Q59 -114 130 -93L109 -68L140 -54Q105 4 43 15L13 51L-7 17Q-52 20 -78 6Q-115 33 -113 58Q-154 33 -139 -51Q-120 -18 -86 -7Z',silk,7,edge);
+  c.shadowBlur=0;
+  path('M-68 -1Q-5 -76 101 -71Q50 -45 23 -13Z',base,3,base);
+  path('M57 -77Q30 -41 69 -13',ink,7);
+  disc(82,-71,14,ink);disc(85,-75,5,silk);gem(-23,-19,24);
+  for(const [x,y,r] of [[-91,-62,8],[-119,-83,12],[85,39,9],[98,13,5]])rim(x,y,r,edge,5)
+ }
+ c.restore();
+ // A clasp and four needlework stars on the short top layer.
+ c.fillStyle=ink;c.fillRect(0,878,512,146);frame(0,881,512,126,16,edge);
+ for(const sign of [-1,1])for(let j=1;j<=4;j++)gem(256+sign*51*j,939,27-j*3)
+ disc(256,940,46,edge);disc(256,940,37,base);gem(256,940,31)
+}
+
 function stitch(name){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=1024;
  const c=canvas.getContext('2d');
@@ -94,6 +197,7 @@ function stitch(name){
  function gem(x,y,r){
   poly('#fffab8',[x,y-r],[x+r*.21,y-r*.17],[x+r*.75,y],[x+r*.21,y+r*.17],[x,y+r],[x-r*.21,y+r*.17],[x-r*.75,y],[x-r*.21,y-r*.17])
  }
+ if(Object.hasOwn(crests515,name)){embroidered515(c,name,paint,poly,disc,frame,gem);return canvas}
  if(name!=='Mastery Cape'){special(c,name,paint,poly,disc,frame,gem);return canvas}
  paint('#071e38','#00887f','#095479','#0b254c');
  const gold='#ffca54',bright='#fff1a0',deep='#092844';
@@ -144,7 +248,7 @@ function stitch(name){
 }
 export function mastery(group){
  const tex=new T.CanvasTexture(textile("Mastery Cape"));tex.anisotropy=4;
- const mat=new T.ShaderMaterial({uniforms:{map:{value:tex},clock:{value:0},spread:{value:0},flying:{value:0},fold:{value:0}},
+ const mat=new T.ShaderMaterial({uniforms:{aura515:{value:new T.Vector3()},map:{value:tex},clock:{value:0},spread:{value:0},flying:{value:0},fold:{value:0}},
   side:T.DoubleSide,
   vertexShader:`
   uniform float clock,spread,flying,fold;
@@ -168,6 +272,7 @@ export function mastery(group){
   }`,
   fragmentShader:`
   uniform sampler2D map;
+  uniform vec3 aura515;
   uniform float clock,flying;
   varying vec2 st;varying float shade;
   void main(){
@@ -175,6 +280,13 @@ export function mastery(group){
    float t=fract(clock*.24),beam=1.-smoothstep(.01,.066,abs(st.x*.24+st.y-(t*1.5-.10)));
    float thread=smoothstep(.44,.92,c.r);
    c*=mix(shade,1.,.45*thread);
+   // An animated edge light and breathing insignia, independent of daylight.
+   vec2 crest=vec2((st.x-.5)*.5,st.y-.585);
+   float r=length(crest),pulse=.71+.28*sin(clock*3.-r*18.);
+   float rim=1.-smoothstep(.0,.046,abs(r-.185));
+   float edge=1.-smoothstep(.02,.10,min(st.x,1.-st.x));
+   float embroidery=smoothstep(.37,.96,max(c.r,max(c.g,c.b)));
+   c+=aura515*(.23*rim+.18*edge+.20*embroidery+.10*flying)*pulse;
    gl_FragColor=vec4(c+vec3(1.,.88,.64)*(thread*(.09*flying+beam*.36)),1.);
   }`});
  const p=[],uv=[],index=[];
@@ -190,7 +302,10 @@ export function mastery(group){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(index);
  const cape=new T.Mesh(g,mat);cape.matrixAutoUpdate=cape.frustumCulled=false;cape.name='Mastery Cape';group.add(cape);
  return (spine,time,walk,run,lift,crouched,water,name='Mastery Cape')=>{
-  if(spine&&cape.name!==name){cape.name=name;tex.image=textile(name);tex.needsUpdate=true}
+  if(spine&&cape.name!==name){cape.name=name;tex.image=textile(name);tex.needsUpdate=true;
+   const rgb=crests515[name]?.[3],u=mat.uniforms.aura515.value;
+   if(rgb)u.set(...[1,3,5].map(i=>parseInt(rgb.slice(i,i+2),16)/255));else u.set(0,0,0)
+  }
   cape.visible=!!spine&&!water;if(!cape.visible)return;
   cape.matrix.fromArray(spine);cape.matrixWorldNeedsUpdate=true;
   const u=mat.uniforms;u.clock.value=time;u.spread.value=walk*(.5+.5*run);u.flying.value=lift;u.fold.value=crouched

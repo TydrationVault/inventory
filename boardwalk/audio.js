@@ -25,7 +25,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip'])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip',...Array.from({length:5},(_,i)=>'mack515-'+i)])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
  const gulp=load('slurp150').catch(()=>{});
@@ -250,5 +250,9 @@ export function soundscape(signal,settings,ctx,places=null){
    voiceEnd=play(key,feet,slot,.995,.006,.018,1,1.3)-.035
   })
  }
- return {command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,radio147:b=>radio147=!!b,menuMusic}
+ return {command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+   const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
+     ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;
+   return sayOnce('mack515-'+i,1.39)
+  },radio147:b=>radio147=!!b,menuMusic}
 }

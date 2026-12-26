@@ -1,7 +1,8 @@
+import {decor515} from './decor515.js?v=d4719300';
 // Display models are built once per slot, in tabletop coordinates. Use a
 // separate vertex batch for each moving part, never an image-facing plane.
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=dda5d428';
+import {batch} from './tackle.js?v=d4719300';
 const turn=2*Math.PI, sides=[-1,1];
 const gold=0xf6bd59,navy=0x172538,trim=0x3c5066,glass=0x447599,white=0xfff3cd,steel=0xb6c9d4;
 function oval(b,x,y,z,w,h,d,c,n=12){
@@ -115,6 +116,8 @@ function gem(root,key){
  b.mesh(root);return t=>root.rotation.z=.1*Math.sin(t*1.24)
 }
 export function miniature(root,title){
+ const special=decor515(root,title);
+ if(special)return special;
  const key=String(title||'').toLowerCase().replace(/[-_]/g,' ');
  if(/^(jumbo jet|private jet|seaplane|space shuttle)$/.test(key))return aircraft(root,key);
  if(/^(sailboat|speedboat|luxury yacht|diamond mega yacht|cruise ship|pirate ship|ghost ship|golden galleon|ferry boat)$/.test(key))return vessel(root,key);

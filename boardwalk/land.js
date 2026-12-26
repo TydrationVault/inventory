@@ -41,7 +41,8 @@ export function headroom(x,z){
 // circular capsule for the promenade, furniture, and diagonal booth corners.
 const cells=new Map(),empty=[],radiusBody=.265;
 const cell=(x,z)=>Math.floor(x/4)+64*Math.floor(z/4);
-for(const box of boxes){
+const patrolHut515=[-36.04,-32.96,2.44,6.76,0,3.64];
+for(const box of [...boxes,patrolHut515,[-30.19,-29.81,6.81,7.19,0,2.05]]){
  for(let x=Math.floor((box[0]-.32)/4);x<=Math.floor((box[1]+.32)/4);x++){
   for(let z=Math.floor((box[2]-.32)/4);z<=Math.floor((box[3]+.32)/4);z++){
    const key=x+64*z;
@@ -83,6 +84,7 @@ export function support(x,z){
 // A checkpoint predating the beach move can be inside the new shell.
  // Preserve the former position and heading whenever the spot is still open.
 export function recoverShore150(p){
+ if(p&&((Math.abs(p.x+34.5)<1.94&&p.z>2&&p.z<7.2)||(Math.abs(p.x+30)<.59&&Math.abs(p.z-7)<.6))&&!support(p.x,p.z))return {...p,z:1.32};
  if(!p||!Number.isFinite(p.x+p.z)||Math.abs(Math.abs(p.x)-19.5)>5||p.z<-.63||p.z>10||support(p.x,p.z))return p;
  for(let n=1;n<=28;n++)for(let j=0;j<24;j++){
   const a=j*Math.PI/12,x=p.x+.17*n*Math.sin(a),z=p.z+.17*n*Math.cos(a);
@@ -100,7 +102,7 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  }
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
-const cameraBoxes=[...boxes,...roofs,[-66,66,-6,-1,.05,1.98],[-4,4,-1,44.5,.05,1.98]];
+const cameraBoxes=[patrolHut515,...boxes,...roofs,[-66,66,-6,-1,.05,1.98],[-4,4,-1,44.5,.05,1.98]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;

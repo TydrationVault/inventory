@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=dda5d428';
-import {person,dispose} from './person.js?v=dda5d428';
+import {batch,sign} from './tackle.js?v=d4719300';
+import {person,dispose} from './person.js?v=d4719300';
 
 const {PI,sin,cos}=Math,TAU=PI*2;
 const sun=0xffc84d,white=0xfff7dd,coral=0xfa573a,teal=0x05989a,ink=0x07364b;
@@ -191,7 +191,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
  const stageRoot=group(scene,'Surf quest');
  const kai=group(stageRoot,'Kai',npc.x,0,npc.z);
  const name=group(kai,'Surfer sign',0,2.28,0);
- sign(name,1.72,.354,0,0,0,'Kai · Surfer');
+ sign(name,2.17,.404,0,0,0,'Kai · Missions');
  const shadow=new T.Mesh(new T.CircleGeometry(.36,16),new T.MeshBasicMaterial({color:ink,opacity:.27,transparent:true,depthWrite:false}));
  shadow.position.y=.016;shadow.rotation.x=-PI/2;shadow.scale.y=.79;kai.add(shadow);
  let model,stopped=false,near=false,wave=0;
@@ -201,6 +201,24 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   if(stopped||signal?.aborted){dispose(p.group);return}
   model=p;kai.add(p.group);refresh?.()
  }).catch(e=>{if(!signal?.aborted)console.warn('Surfer',e.message)});
+ // A pair of stitched gold panels on the shore side of the dinghy's sail.
+ const mend=group(stageRoot,'Sail patch',43.9,2.92,30.20),patch=batch();
+ const sail=batch();
+ const seam=(u,v)=>[0,2.185+v*4.76,.04-.815+u*(1-v)*2.23];
+ const bands=[0,.043,.124,.161,.62,.67,.75,.83,1];
+ for(let j=1;j<bands.length;j++){
+  const a=bands[j-1],c=bands[j];
+  sail.panel(seam(0,a),seam(1,a),seam(1,c),seam(0,c),
+   [0,0x11455b,0x30c7cb,0x11455b,0xfff4cf,0xeba534,0xdb4e35,0x15506a,0xfdf0c8][j])
+ }
+ const cloth=group(stageRoot,'Kai’s mainsail',43.9,0,30.2);
+ sail.mesh(cloth,true);
+ patch.box(0,0,0,.032,.69,.85,0xffb649);
+ for(const side of [-1,1])for(let i=-2;i<=2;i++){
+  patch.box(0,.135*i,.37*side,.05,.078,.025,0x492f32);
+  patch.box(0,.29*side,.154*i,.05,.023,.096,0x492f32)
+ }
+ patch.mesh(mend,true);mend.visible=false;
  const target=waypoint(stageRoot),landing=ring(stageRoot,1.36);
  const jewel=medallion(stageRoot),halo=ring(stageRoot,.79);
  const buoys=lights.map((p,i)=>rescueBeacon(stageRoot,p,i,m));
@@ -254,7 +272,8 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
    wake.children[0].material.opacity=Math.min(.8,(a.speed||0)*.4)*(.84+.16*sin(time*10))
   }else if(props.wake)props.wake.visible=false
  }
- function tick(time,dt,stage,progress=-1,touring=false,swimming=false){
+ function tick(time,dt,stage,progress=-1,touring=false,swimming=false,checkpoint=''){
+  mend.visible=checkpoint==='mended'||checkpoint==='sailed';cloth.visible=mend.visible;
   for(const update of buoys)update(time,progress);
   peer(player,swimming?'swim':stage,time);
   const dx=m.x-npc.x,dz=m.z-npc.z,d=Math.hypot(dx,dz);
@@ -262,7 +281,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   const approach=look(npc.x,npc.z);
   if(d<7&&!near)wave=1.94;
   near=d<7;
-  kai.visible=d<56;
+  kai.visible=d<92;
   if(model&&kai.visible){
    const yaw=near?approach:-1.93;
    const turn=yaw-model.group.rotation.y;
@@ -271,6 +290,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
    wave=Math.max(0,wave-dt);model.update(dt,0,0)
   }
   name.rotation.y=approach+PI;
+  name.scale.setScalar(Math.min(2.9,1+.066*Math.max(0,d-5)));name.position.y=2.42+(name.scale.y-1)*.5;
   const relay=touring||progress>=0&&stage==='paddle';
   const beacon=relay?lights[progress]:null;
   const water=stage==='paddle'&&!relay,shore=stage==='carry'||stage==='swim'||stage==='shore'||relay&&!beacon,grab=stage==='accepted';
@@ -283,10 +303,10 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   }
   landing.visible=shore;
   if(shore){landing.position.set(launch.x,.034,launch.z);landing.rotation.y=time*.54}
-  const goal=beacon||(grab?rack:water?compass:shore?launch:npc);
+  const goal=stage==='mend'?{x:42.1,z:29.9}:beacon||(grab?rack:water?compass:shore?launch:npc);
   const size=Math.min(2,1+Math.max(0,Math.hypot(goal.x-m.x,goal.z-m.z)-8)*.04);
   target.visible=!!beacon||stage!=='done';
-  target.position.set(goal.x,(beacon?2.65:grab?2.7:water?1.13:shore?.69:2.78)+.108*sin(time*3.2)+.22*(size-1),goal.z);
+  target.position.set(goal.x,(beacon?2.65:grab?2.7:water?1.13:shore?.69:3.13+(name.scale.y-1)*.86)+.108*sin(time*3.2)+.22*(size-1),goal.z);
   target.rotation.y=look(goal.x,goal.z);
   target.scale.setScalar(size)
  }

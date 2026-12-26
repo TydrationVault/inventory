@@ -1,11 +1,11 @@
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
-import {tiki} from './tiki.js?v=dda5d428';
-import {supply} from './supply.js?v=dda5d428';
-import {directions,bearing148} from './directions.js?v=14bd4bd3';
+import {tiki} from './tiki.js?v=d4719300';
+import {supply} from './supply.js?v=d4719300';
+import {directions,bearing148} from './directions.js?v=d4719300';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=dda5d428';
-import {homeRoom} from './home-room.js?v=dda5d428';
-import {companions,lesson,collars,breeds} from './companions.js?v=dda5d428';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=d4719300';
+import {homeRoom} from './home-room.js?v=d4719300';
+import {companions,lesson,collars,breeds} from './companions.js?v=d4719300';
 import {kiosks} from './layout.js?v=5e737daa';
 
 const keys=['','starter','cottage','beach_house'];
@@ -81,6 +81,7 @@ export function neighborhood(env){
    const closeTo=(a,d)=>distance(a,m)<=d&&Math.abs(m.y-a.y)<1.15;
    const porch=room.tier===2&&m.z>=sz+5&&m.x>=sx[2]-5.35&&m.x<=sx[2]+.05&&m.y<1.15;
    if(!room.preview&&room.tier===1&&room.extras147?.radio&&closeTo(room.extrasPoint,1.9)&&distance(room.extrasPoint,m)<Math.min(distance(room.closet,m),distance(room.exit,m)))return station('extras','Boombox');
+   if(!room.preview&&room.armor&&closeTo(room.armor,1.85))return station('armor','Armor stand');
    if(!room.preview&&closeTo(room.closet,1.55)&&distance(room.closet,m)<distance(room.exit,m))return station('wardrobe','Wardrobe');
    if(porch||closeTo(room.exit,1.72))return station('door',room.preview?'End preview':'Leave home');
    if(room.preview)return null;
@@ -183,6 +184,11 @@ export function neighborhood(env){
   test(room.exit,1.26,1.56,2.58,station('door',room.preview?'End preview':'Leave home'));
   if(!room.preview){
    if(room.extras147?.radio)test(room.extrasPoint,1.78,.86,.77,station('extras','Boombox'),Math.PI/2);
+   if(room.armor){
+    const p=room.armor;
+    const d=Math.max(Math.abs(o.x-p.x),Math.abs(o.z-p.z),.001);
+    test({...p,x:p.x+.60*(o.x-p.x)/d,z:p.z+.60*(o.z-p.z)/d},1.1,1.28,2.24,station('armor','Armor stand'),p.angle,true)
+   }
    test(room.closet,1.25,room.closet.width,2.42,station('wardrobe','Wardrobe'),room.closet.angle);
    test(room.vault,1.21,1.88,2.46,station('vault',town.owner?'My Vault':'View collection'));
    if(!town.offPets)test(room.bed,.23,1.52,.59,station('bed','Pet bed'),0,true);

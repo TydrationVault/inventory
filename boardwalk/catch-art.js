@@ -215,6 +215,11 @@ draw['manta-cape']=()=>cloak152('#096786','#56ffdc',path('M36 72Q58 89 83 78L89 
 draw['phoenix-cape']=()=>cloak152('#e24421','#ffc144',path('M96 90L85 69L101 77L109 95L153 61L137 96L149 93L116 119L126 141L96 127L66 141L76 119L43 93L55 96L39 61L83 95Z',gold,pearl,3));
 draw['eclipse-cape']=()=>cloak152('#7033ca','#ffb6f0',dot(96,103,36,pearl)+dot(102,98,31,ink)+glimmer(102,101,24,'#ffaefd')+stripe('M48 128Q114 121 145 83','#b4eeff',6,1));
 
+draw['hoops-skill-cape']=()=>cloak152('#1845c3','#70e0ff',dot(96,95,30,'#ff9528')+stripe('M67 95H125M96 66V124M77 74Q98 95 77 116M115 74Q94 95 115 116',ink,4,1)+stripe('M58 126H134',pearl,6,1));
+draw['cans-skill-cape']=()=>cloak152('#b92536','#ffbf42',[[96,83],[76,119],[116,119]].map(([x,y])=>path('M'+(x-16)+' '+(y-18)+'h32v36h-32Z',pearl,ink,3)+path('M'+(x-15)+' '+(y-11)+'h30v22h-30Z','#fb484f')+glimmer(x,y,9,pearl)).join(''));
+draw['rings-skill-cape']=()=>cloak152('#ab2281','#ff92db',path('M88 66H104V86L111 96V137H81V96L88 86Z','#11c6b8',pearl,3)+stripe('M72 85C31 95 65 108 114 94Q155 80 119 80M70 109C29 123 72 130 124 119Q154 112 125 106',gold,7,1));
+draw['fishing-skill-cape']=()=>cloak152('#005777','#52ffec',path('M68 105Q98 57 149 88Q137 117 100 116L87 125L82 115L68 110L49 123V89Z','#3ff7df',pearl,3)+dot(125,92,6,ink)+stripe('M54 137Q76 121 103 135Q129 146 147 117',pearl,4,1));
+
 export const keys=Object.freeze([...Object.keys(species),...Object.keys(draw)]);
 const cache=new Map();
 export function icon(key){

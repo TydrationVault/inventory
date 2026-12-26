@@ -52,7 +52,7 @@ export const tourStops=[
   (pad,touch)=>touch&&!pad?'Use the left stick to aim ahead of the hoop. Tap on the right in gold. Make four of five shots for three stars.':'Lead the moving basket. Release in gold and sink four of five shots for three stars. Each game pays up to 30 extra tickets on your first three-star round of the day.',
   kiosk('hoops'),'7 / 15 / 22 tickets'),
  stop('prizes','Prize Counter','Climb seven prize levels',
-  'Buy prizes in order. Each pair unlocks décor at levels 1–4. After the Ringmaster Hat come Mastery, Phoenix and Eclipse capes. Equip one to glide five feet per jump.',
+  'Buy cosmetic prizes in order. Open Skill capes for four quest rewards. Play three rounds, then beat two goals, or earn fishing level 9. Capes glide five feet per jump.',
   kiosk('prizes'),'11 prizes'),
  stop('vaultlive','The Vault','Put on a show',
   'Open a vault at the gold stage. The first player gets the spotlight for up to 10 minutes. Others can open privately. Press Open Next to keep going. Legendary and Mythic drops start a dance.',
@@ -70,11 +70,20 @@ export const tourStops=[
   (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. Hook at the dip. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
   shot(14.8*Math.cos(mark),2.1,centerZ+14.8*Math.sin(mark),-pi/2-mark,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
-  'Take a board from the rack beside Kai. Carry it to the gold ring on the beach. Launch it, paddle to the red boat, grab the compass and swim back to Kai.',
+  'Meet Kai by the surfboards. Carry a board to the gold ring and launch. Paddle to the red boat, grab his compass and swim back to Kai.',
   shot(38.2,1.44,12.58,pi-.4,6.3,1.62,6.55),'100 tickets'),
- stop('buoys','Kai · Quest 2','Light the Way',
-  'Talk to Kai after returning his compass. Take another board from his rack and launch from the gold ring. Light buoys 1, 2 and 3 in order. Paddle back and report to Kai.',
-  shot(52.5,1.36,45.7,pi-.12,21.2,12.6,25.1),'200 tickets'),
+ stop('sailboat','Kai · Quest 2','Patch the sail',
+  'Take a patch from Kai. Walk to the small sailboat on the sand. Choose Patch sail beside the mast and tell Kai you fixed it.',
+  shot(43.9,1.65,30.2,pi-.51,9,2.4,8.6),'150 tickets'),
+ stop('buoys','Mack · Quest 1','Light the way',
+  'Find Mack by the sand sculptures. Borrow a board from Kai’s rack, launch at the gold ring and light buoys 1 to 3 in order. Paddle ashore and return to Mack.',
+  shot(-30,1.55,7,.34,8.5,2.6,8.3),'200 tickets'),
+ stop('atv','Mack · Quest 2','The missing kit',
+  'Follow the arrows up the stairs, across the pier and down to Kai’s beach. Pull up beside Kai at the surfboards and take the rescue kit. Drive it back to Mack.',
+  shot(-28,1,10,.73,5.5,1.9,5.25),'250 tickets'),
+ stop('ski','Mack · Quest 3','Rescue run',
+  'Take the jet ski at the water’s edge. Follow the marker to the swimmer, bring them back to the launch and report the rescue to Mack.',
+  shot(-31,1.1,32,pi-.64,6.3,2.1,6.25),'300 tickets'),
  stop('starter','Shore Street · Level 1','Claim your free studio',
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
   shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),
@@ -85,7 +94,7 @@ export const tourStops=[
   'Preview the Cottage before buying. Buy a boombox from Pip. In your own home, open Guide, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
   shot(-43,3.6,-28,0,13.4,2.6,13.25)),
  stop('play','Back at the entrance','Where to first?',
-  (pad,touch)=>(pad?'Press {guide} for your Guide. ':touch?'Tap Guide. ':'Press G for your Guide. ')+'Choose a stop for directions, find Kai’s quests or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
+  (pad,touch)=>(pad?'Press {guide} for your Guide. ':touch?'Tap Guide. ':'Press G for your Guide. ')+'Choose a stop for directions, track Kai or Mack or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
   {...gate,range:15.2,rise:5.7})
 ];
 
@@ -198,7 +207,7 @@ export function tourPanel(host,close,finish){
  <button type="button" class="scene149" hidden>Show instructions</button>
  <section>
   <div aria-live="polite" aria-atomic="true">
-   <div class="meta"><span class="place"></span><span class="earn"></span><button type="button" class="new">New · Kai’s Quest 2</button></div><h2></h2><p></p>
+   <div class="meta"><span class="place"></span><span class="earn"></span><button type="button" class="new">New · Meet Mack</button></div><h2></h2><p></p>
   </div>
   <div class="progress" aria-hidden="true">${'<i></i>'.repeat(total)}</div>
   <footer>
