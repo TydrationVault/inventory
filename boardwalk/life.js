@@ -1,9 +1,10 @@
+import {seaside} from './shore518.js?v=b95bb2e5';
 import {lift517} from './land.js?v=f4b22521';
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
 import {chairShift} from './beach.js?v=e83d9f95';
-import {person,dispose} from './person.js?v=f4b22521';
+import {person,dispose} from './person.js?v=e57801ac';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const smooth=t=>t*t*(3-2*t);
@@ -185,7 +186,9 @@ export async function life(scene,signal){
  for(const p of people)if(p.status==='fulfilled'){
   scene.add(p.value.pivot);walkers.push(p.value)
  }else console.warn('Boardwalk pedestrian unavailable',p.reason?.message);
- return function update(time,dt,cam,me,others){
+ const shore=seaside(scene,signal,person,dispose,contact);
+ return function update(time,dt,cam,me,others,aim){
+  shore(time,dt,cam,me,aim);
   drive?.(dt,me,others);
   for(const w of walkers)w.update(epoch+time,dt,cam,me,others)
  }

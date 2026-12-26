@@ -16,6 +16,11 @@ const hulls=[
  [40,50,40,50,1.32],[-40,50,-40,50,1.32],[-60,34.5,-60,34.5,.87]
 ];
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+// The round pier uses every second post on its 50-segment perimeter.
+const piles=Array.from({length:25},(_,i)=>{
+ const angle=2*Math.PI*i/25;
+ return [15.48*Math.sin(angle),centerZ-15.48*Math.cos(angle)]
+});
 const obstacles=boxes.filter(b=>b[3]>=32&&b[5]>3.07);
 function blocked(x,z){
  if(Math.abs(Math.abs(x)-3.46)<.62&&(Math.abs(z-35)<.69||Math.abs(z-43)<.69))return true;
@@ -112,7 +117,9 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   for(let j=0;j<n;j++){
    const sign=Math.sign(m.x)||1;
    m.x=clamp(m.x+dx,-65.4,65.4);m.z=Math.min(far,m.z+dz);
-   if(m.z<45)for(const side of [-1,1])for(const x of [1.17,3.5])slide(m,x*side,1+4*Math.round((m.z-1)/4),.45,dx,dz);
+   if(m.z<45.56)for(const side of [-1,1])for(const x of [1.17,3.5])slide(m,x*side,1+4*Math.round((m.z-1)/4),.45,dx,dz);
+   if(m.z>43.9&&Math.abs(distance(m.x,m.z)-15.48)<.65)
+    for(const [px,pz] of piles)slide(m,px,pz,.51,dx,dz);
    if(depth<1.7)
    for(const [a,b,c,d,r] of hulls){
     const vx=c-a,vz=d-b,t=clamp(((m.x-a)*vx+(m.z-b)*vz)/(vx*vx+vz*vz||1),0,1);

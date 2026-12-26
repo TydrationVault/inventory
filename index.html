@@ -18085,7 +18085,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612262052";
+const TYD_BUILD = "202612262053";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -32749,7 +32749,7 @@ const BWK = (function () {
     const localHelp='<h3>'+(mouse()?'Keyboard &amp; mouse':'Touch controls')+'</h3><dl class="bw-how">'+
       HOW().map(([a,b])=>'<dt>'+a+'</dt><dd><span>'+b.split('|').map(line=>'<span class="bw-line150">'+line+'</span>').join('')+'</span></dd>').join("")+'</dl>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.15.2a</p>',actionGrid];
+      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.15.3</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -35462,6 +35462,8 @@ const BWSocial = (function (A) {
  };
  function mark(key){const n=el("span","t14-icon");n.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';return n}
  const lessons={
+  kaiGuide:["Kai the surfer","Take the stairs on the Tiki Bar side and look for the colorful boards.","compass","Walk up and talk to Kai."],
+  mackGuide:["Mack the lifeguard","Follow the beach past the sand contest to the lifeguard tower.","flag","Walk up and talk to Mack."],
   tiki:["Tiki Bar","Take the beach stairs on the surfboard side of the pier. Walk around to the ramp facing the water.","compass","Cups cost 5, 10 or 15 tickets. Press Drink within 3 minutes to start a 30-second boost."],
   market:["Pier Supply","Walk to the round pier. Facing The Vault, look for Pip at the first tent on your left.","game","Buy basic décor, pet supplies or bait refills. Earn Prize Counter levels to unlock more décor."],
   starter:["Free Studio","Cross the street and turn right. Walk up to the FREE sign and select Enter home.","home","Open the vault inside to put a favorite item on display."],
@@ -36115,6 +36117,21 @@ const BWSocial = (function (A) {
   AV3D.mount(portrait,draft,{wear:equipped(),frame:"full",yaw:-.21,label:"Your outfit. Drag to turn."});
   choose(0);tabs.firstElementChild.focus({preventScroll:true})
  }
+ function directions518(){
+  const groups=[
+   ["Pier",["wheel516","vaultlive","market","bait","trainer","prizes","cans","hoops","rings"]],
+   ["Beach",["tiki","sand","kaiGuide","mackGuide"]],
+   ["Shore Street",["starter","beach_house","cottage"]]
+  ];
+  const items=[text("Choose a stop. The compass points to your next turn. Gold arrows show the path on land.")];
+  if(S.target)items.push(btn("Stop directions",()=>track(null)));
+  for(const [area,keys] of groups){
+   if(area==="Shore Street"&&S.town.offHomes)continue;
+   const choices=keys.filter(k=>!(S.town.offPets&&k==="trainer")&&(S.surf||!k.endsWith("Guide")));
+   items.push(label(area),box("t14-grid",...choices.map(k=>btn(title(k),()=>track(k),S.target===k?"primary":""))))
+  }
+  show("Quick directions",items,guide)
+ }
  function guide(){
   const h=here(),out=!h,items=[];
   if(!h?.preview&&!S.town.offPets&&(S.data?.treats153||S.town.dogs?.friends153?.().length))items.push(card("Dog treats","Share with a nearby dog",()=>withState(()=>treats153(guide)),mark("paw")));
@@ -36132,7 +36149,8 @@ const BWSocial = (function (A) {
   }else{
    if(S.petGuide)items.push(card("Your pet lesson","Continue or end this lesson",guideTip,mark("paw")));
    const destination=(k,t)=>card(title(k),t,()=>lesson(k),mark(lessons[k][2]));
-   items.push(lead("Where to first?","Pick a destination for walking directions and a short lesson."),
+   items.push(card("Quick directions","Choose a stop and follow the gold arrows",directions518,mark("compass")),
+    lead("Explore the Boardwalk","Pick a stop below for a short lesson."),
     box("t14-grid",...(!S.town.offHomes?[destination("starter","Claim & decorate")]:[]),...(!S.town.offPets?[destination("trainer","Adopt & train")]:[]),
      destination("bait","Rod & bait"),destination("sand","Build & vote"),
      card("Carnival","3 ticket games",games,mark("game")),destination("prizes","Spend tickets")));
@@ -36190,7 +36208,7 @@ const BWSocial = (function (A) {
   }
   if(!h&&k==="surfer"&&s.surf)return s.surf.hint(pad);
   const d=t.route(k);if(!d){b.hidden=true;return}
-  const arrived=(k==="vaultlive"&&!!A.flag("live144")?.prompt())||a?.key===k||a?.id===k||(k==="bait"&&A.world()?.nearby()?.shop)||A.W()?.nearestGame?.(A.world().snapshot())?.id===k||(k==="sand"&&A.W()?.shoreAction?.(A.world().snapshot())?.id===k);
+  const arrived=(k==="kaiGuide"&&s.surf?.near()?.id==="surfer")||(k==="mackGuide"&&s.surf?.near()?.id==="mack")||(k==="vaultlive"&&!!A.flag("live144")?.prompt())||a?.key===k||a?.id===k||(k==="bait"&&A.world()?.nearby()?.shop)||A.W()?.nearestGame?.(A.world().snapshot())?.id===k||(k==="sand"&&A.W()?.shoreAction?.(A.world().snapshot())?.id===k);
   s.hint.textContent=title(k)+(arrived?"  ·  Here":"  ·  "+d.meters+" m");
   s.next.textContent=k==="vault"?(pad?bind("vault")+" · Open My Vault":"Tap to open My Vault"):arrived?"Tap the station action or press E / "+(window.BWPad?.label("interact")||"X"):d.hint||"Follow the arrow";
   directionArrow(s,arrived,d.angle,d.aim);
@@ -37690,6 +37708,7 @@ const BWSocial = (function (A) {
    if(S.request)return openGuide();
    if(S.petGuide)return S.petGuide.walked?selectPet():guideTip();
    if(here()?.preview)return leave();
+   if(!here()&&S.surf&&((S.target==="kaiGuide"&&S.surf.near()?.id==="surfer")||(S.target==="mackGuide"&&S.surf.near()?.id==="mack")))return S.surf.menu(S.target==="kaiGuide"?"kai":"mack");
    if(!here()&&S.target==="vaultlive"&&A.flag("live144")?.prompt())return A.flag("live144").open();
    if(!here()&&S.surf&&(S.target==="surfer"||(!S.target&&S.surf.near())))return S.surf.menu();
    if(!here()&&S.town.near()?.id==="tiki")return tikiMenu149();

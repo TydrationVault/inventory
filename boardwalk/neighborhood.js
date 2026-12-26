@@ -14,7 +14,7 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
-const points={tiki:[19.5,7.47],market:supplyArc.at(0,1.45),
+const points={kaiGuide:[36.1,11.0],mackGuide:[-30,16.3],tiki:[19.5,7.47],market:supplyArc.at(0,1.45),
  wheel516:[-1.76,39],vaultlive:[0,67.57],
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[-19.5,7.47],bait:[12.5,60],welcome:[0,-2.3],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))

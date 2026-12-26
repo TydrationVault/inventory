@@ -40,7 +40,7 @@ export function actions(v,r,group){
   const cup=group.userData.cup149&&(!surfStage||surfStage==='idle')&&!low&&!kind;
   const mounted515=['atv','ski','rescue'].includes(surfStage);
   const chore=group.userData.work517,pull=group.userData.pull517;
-  const surfing=chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const surfing=group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -109,6 +109,34 @@ export function actions(v,r,group){
     direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
    }
    k=weight
+  }
+  if(group.userData.beachPose){
+   k=1;
+   const {role,age:t}=group.userData.beachPose;
+   if(role==='lounger'){
+    body(.064+.009*sin(t*1.4),0,0,.132);
+    rot('Neck',Y,.23*sin(.68*t));
+    for(const [side,g] of both){
+     direct(side+'UpLeg',side+'Leg',[g*.065,-1,g===1?.18:.035]);
+     direct(side+'Leg',side+'Foot',[g*.054,-1,g===1?-.163:-.038]);
+     direct(side+'Foot',side+'ToeBase',[g*.28,-.73,.76]);
+     arm(side,g<0?[-.233,.875,.012]:[.073,1.015,.158+.007*sin(t*1.4)],g<0?[0,-1,.2]:[-1,-.27,0],.09)
+    }
+   }else if(role==='builder'){
+    const scoop=.5+.5*sin(2.4*t),pat=.5+.5*sin(5.6*t);
+    crouch(.57+.052*scoop,.018);
+    body(.86+.29*scoop,.14*cos(2.4*t),-.046,.29);
+    arm('Left',[.265,.43,.44],[.16,-.69,.7],.12);
+    arm('Right',[-.204+.14*pat,.35-.212*scoop+.06*pat,.68-.24*scoop],[.2,-.61,.81],.19)
+   }else{
+    // The listener nods while the other gestures, then they trade places.
+    const speak=smooth(.5+1.2*sin(t*.78)),beat=sin(t*3.85);
+    body(.017+.035*speak,.084*sin(t*1.84),.023*sin(t),.067*beat*(1.-speak)-.043*speak);
+    rot('Neck',Y,.136*sin(t*1.23));
+    arm('Right',[-.27-.084*beat*speak,.875+(.32+.106*beat)*speak,.075+.385*speak],[.27,-.95+1.36*speak,.28+.72*speak],.2);
+    arm('Left',[.224,.85+.151*speak,.04+.23*speak],[-.19,-.92,.34+.37*speak],.16)
+   }
+   return
   }
   if(surfing){
    k=1;

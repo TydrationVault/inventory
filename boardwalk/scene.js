@@ -15,8 +15,11 @@ export async function coast(scene,renderer,signal){
  for(let i=0;i<c.length;i++){xyz[i]=pos[i]/128;c[i]=Math.pow(colors[i]/255,2.2)}
  const normals=new Int8Array(bytes,8+n*6,n*3);
  const triangles=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
+ // The sea is transparent. Carry the timber piles down through the sloping sand.
+ const seabed=z=>-Math.min(9,Math.max(0,(z-33.09)*.39))-.035;
  for(let i=0;i<xyz.length;i+=3){
   const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
+  if(z>35&&Math.abs(x)<17&&(y===0||Math.abs(y+.23)<.001))xyz[i+1]=seabed(z)-.15;
   if(y<0&&y>-.014&&z===34)xyz[i+2]=33.1
  }
  const geo=new T.BufferGeometry();
@@ -148,8 +151,23 @@ export async function coast(scene,renderer,signal){
  col=mix(col,vec3(1.,1.,.9),1.-smoothstep(.043,.045,r));
  gl_FragColor=vec4(col,1.);}`}));
  sky.renderOrder=100;scene.add(sky);
- const ocean=new T.Mesh(new T.PlaneGeometry(620,290),new T.ShaderMaterial({side:T.DoubleSide,
- uniforms:uniform,vertexShader:vert,fragmentShader:`
+ // A fine grid where swimmers are, with longer intervals out to the skyline.
+ const waterGrid=new T.PlaneGeometry(620,290,192,116),grid=waterGrid.attributes.position;
+ for(let i=0;i<grid.count;i++){
+  const u=grid.getX(i)/310,v=(145-grid.getY(i))/290;
+  grid.setXY(i,85*u+225*u**9,145-(74*v+216*v**9));
+ }
+ const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
+ uniforms:uniform,vertexShader:`
+ varying vec3 wp;uniform float time;
+ void main(){
+  wp=(modelMatrix*vec4(position,1.)).xyz;
+  vec2 p=wp.xz;
+  float roll=.047*sin(p.y*1.72+p.x*.28+1.83*time)+.026*sin(p.y*1.17-p.x*.65+1.48*time)
+           +.013*cos(p.y*2.8+p.x*1.14+2.3*time);
+  wp.y+=roll*smoothstep(33.1,35.7,p.y)*(1.-smoothstep(80.,122.,p.y));
+  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
+ }`,fragmentShader:`
  varying vec3 wp;uniform float time;uniform bool lightMode;
  float hash(vec2 p){return fract(sin(dot(p,vec2(13.3,87.9)))*12584.21);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -157,31 +175,52 @@ export async function coast(scene,renderer,signal){
  float t=time; vec2 q=wp.xz;float dist=length(wp-cameraPosition);
  float n=noise(q*vec2(1.8,6.)+vec2(t*.38,t*1.12));
  float w=lightMode ? .64*n+.18+.16*sin(q.y*3.2+t*.9) : noise(q*vec2(.65,2.)+vec2(-.1*t,.65*t)+n*.45);
- float e=q.y-32.95+.50*sin(t*1.04+q.x*.37)+.28*w;
- if(e<0.)discard;
  if(cameraPosition.y<-.035){
+  if(q.y-32.95+.50*sin(t*1.04+q.x*.37)+.28*w<0.)discard;
   gl_FragColor=vec4(mix(vec3(.03,.28,.39),vec3(.44,.94,.93),.42+.28*n+.28*w),1.);return;
  }
- vec3 c=mix(vec3(.22,.76,.74),vec3(.055,.29,.49),smoothstep(0.,38.,e));
- c+=vec3(.12,.11,.1)*(n+w-.89);
- float f=smoothstep(.71,.92,n*.35+w*.65);
- vec3 rd=normalize(wp-cameraPosition);
- float sun=pow(max(0.,dot(normalize(rd.xz),normalize(vec2(-.49,.865)))),55.);
- // Amber trail under the sun and broken reflections off the ripples.
- float sparkle=smoothstep(.48,.78,.6*w+.4*n);
- c=mix(c,vec3(.99,.66,.58),.33*smoothstep(18.,78.,dist));
- c+=vec3(.39,.45,.48)*f+sun*vec3(1.,.62,.32)*(.22+1.19*sparkle);
- if(!lightMode && abs(q.x)<24. && abs(q.y-60.)<24.){
-  float quay=length(q-vec2(0.,60.));
-  float line=sin(atan(q.x,q.y-60.)*22.+n*1.4+w);
-  c+=vec3(.83,.46,.17)*smoothstep(.71,.99,line)*sparkle*(1.-smoothstep(16.,24.,quay));
+ float shore=q.y-33.09;
+ float wash=shore+.30+.22*sin(t*1.17+.27*q.x+sin(.4*q.x))+.15*(n+w-.65);
+ if(wash<0.)discard;
+ vec3 eye=normalize(cameraPosition-wp);
+ float gaze=clamp(eye.y,0.,1.);
+ float clarity=smoothstep(.025,.54,gaze);
+ float depth=smoothstep(0.,23.,shore);
+ // Tilt the reflection with both swells and smaller crossing wavelets.
+ float a=cos(q.y*1.72+q.x*.28+1.83*t),b=cos(q.y*1.17-q.x*.65+1.48*t);
+ float fine=1.-smoothstep(15.,66.,dist);
+ float f=lightMode?n:noise(q*vec2(3.4,13.5)+vec2(-.86,1.43)*t+1.56*w);
+ vec2 slope=vec2(.013*a-.017*b,.081*a+.03*b)
+    +vec2(w-.5,n-.5)*.22+fine*vec2(f-.5,f+n-1.)*.14;
+ vec3 r=reflect(-eye,normalize(vec3(-slope.x,1.,-slope.y)));
+ float fresnel=pow(1.-gaze,3.);
+ float ridge=pow(clamp(w*.45+n*.36+f*.19,0.,1.),4.);
+ vec3 color=mix(vec3(.035,.755,.716),vec3(.02,.292,.475),depth);
+ color+=vec3(.046,.088,.10)*(.34*a+.3*b+.75*(n+w-1.));
+ vec3 sky=mix(vec3(1.,.74,.55),vec3(.38,.67,.87),smoothstep(-.09,.28,r.y));
+ color=mix(color,sky,.10+fresnel*.35);
+ color+=ridge*vec3(.25,.46,.48)*fine;
+ vec3 sun=normalize(vec3(-.49,.099,.865));
+ float gold=clamp(dot(r,sun),0.,1.);
+ float shine=pow(gold,300.)*.66+pow(gold,1600.);
+ color+=vec3(1.,.72,.38)*(shine+.23*pow(gold,24.));
+ float haze=smoothstep(38.,139.,dist);
+ color=mix(color,vec3(1.,.85,.69),haze);
+ // Longer sight lines lose contrast. Keep the background opaque at the outer grid.
+ float opacity=mix(.24,.61,depth)+.42*(1.-clarity)+.5*shine+.16*ridge;
+ opacity=mix(min(opacity,1.),1.,max(smoothstep(23.,60.,dist),smoothstep(65.,103.,q.y)));
+ if(shore<5.){
+  float lace=.48*n+.32*w+.2*f;
+  float edge=1.-smoothstep(.03,.155+.18*lace,wash);
+  float swell=shore*2.+1.8*t+.49*sin(q.x*.93)+.34*sin(q.x*1.95)+.8*w;
+  float foam=edge+.93*smoothstep(.39,.76,lace)*pow(.5+.5*cos(swell),9.)*(1.-smoothstep(.1,4.5,shore));
+  color=mix(color,vec3(.958,1.,.995),min(1.,foam)); opacity=max(opacity,min(.91,.89*foam));
  }
- c=mix(c,vec3(.95,1.,.98),1.-smoothstep(.06,.52,e-.24*n));
- c=mix(c,vec3(1.,.85,.69),smoothstep(46.,152.,dist));gl_FragColor=vec4(c,1.);}`}));
- ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,176);ocean.renderOrder=90;scene.add(ocean);
+ gl_FragColor=vec4(color,opacity);}`}));
+ ocean.material.forceSinglePass=true;
+ ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,176);ocean.renderOrder=-1;scene.add(ocean);
  const update=t=>uniform.time.value=t;
  const bottom=new T.PlaneGeometry(250,108,120,108);bottom.rotateX(-Math.PI/2);
- const seabed=z=>-Math.min(9,Math.max(0,(z-33.09)*.39))-.035;
  const attr=bottom.attributes.position;
  for(let i=0;i<attr.count;i++){const z=attr.getZ(i)+87;attr.setZ(i,z);attr.setY(i,seabed(z))}
  const reef=new T.Group();scene.add(reef);
@@ -192,6 +231,12 @@ export async function coast(scene,renderer,signal){
  float light=sin(p.x*3.+time)+sin(p.y*3.+sin(p.x+time*.3))+cos(p.x*4.-p.y*2.-time);
  float ray=pow(max(0.,1.-abs(light)*.6),5.);
  vec3 sand=mix(vec3(.86,.74,.49),vec3(.13,.55,.56),smoothstep(33.,56.,p.y));
+ if(cameraPosition.y>=-.04){
+   float depth=smoothstep(33.,53.,p.y);
+   sand=mix(sand,vec3(.035,.45,.49),depth*.83);
+   sand+=vec3(.09,.14,.11)*ray+.035*sin(p.y*12.+2.5*sin(p.x*1.2+p.y*.37));
+   gl_FragColor=vec4(mix(sand,vec3(.03,.253,.35),smoothstep(5.,31.,d)),1.);return;
+ }
  gl_FragColor=vec4(mix(sand+ray*.23+.042*sin(p.y*13.+sin(p.x*2.)),vec3(.015,.24,.33),smoothstep(3.,32.,d)),1.);
  }`}));
  reef.add(bed);
@@ -207,7 +252,17 @@ export async function coast(scene,renderer,signal){
  const grass=new T.BufferGeometry();
  grass.setAttribute('position',new T.BufferAttribute(new Float32Array(pts),3));
  grass.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));
- reef.add(new T.Mesh(grass,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})));
+ // Fade the reef into the water column at oblique angles.
+ const weed=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
+ weed.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 plant;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nplant=position;');
+  s.fragmentShader='varying vec3 plant;\n'+s.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
+   if(cameraPosition.y>=-.04){
+    float falloff=smoothstep(4.,28.,distance(plant,cameraPosition));
+    gl_FragColor.rgb=mix(gl_FragColor.rgb*vec3(.74,.87,.91),vec3(.03,.253,.35),falloff);
+   }`);
+ };
+ reef.add(new T.Mesh(grass,weed));
  const fish=new T.SphereGeometry(.23,7,5),shoal=Array.from({length:48},(_,i)=>{
   const o=new T.Mesh(fish,new T.MeshLambertMaterial({color:i%2?0xffbb38:0x30deed}));
   o.scale.set(1.35,.58,.36);reef.add(o);return o
@@ -217,12 +272,12 @@ export async function coast(scene,renderer,signal){
  const daylight=scene.fog.color.clone();
  update.depth517=(camera,t)=>{
   const sub=camera.position.y<-.04&&camera.position.z>33;
-  reef.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=sub?.063:.0088;
-  if(!sub)return;
+  veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=sub?.063:.0088;
+
   veil.position.copy(camera.position);
   for(let i=0;i<shoal.length;i++){
    const a=i*.9+t*.23,k=i%9;
-   const o=shoal[i];o.position.set(53*Math.sin(k*13)+8*Math.sin(a*.12+k)+i%4, -2.4-k*.41+.39*Math.sin(a),47+4*k+3*Math.sin(a*.32));o.rotation.z=.16*Math.sin(a*5);
+   const o=shoal[i];o.position.set(53*Math.sin(k*13)+8*Math.sin(a*.12+k)+i%4, -2.4-k*.41+.39*Math.sin(a),47+4*k+3*Math.sin(a*.32));o.rotation.z=.16*Math.sin(a*5);o.visible=sub||camera.position.distanceToSquared(o.position)<625;
   }
  };
  update.setLight=on=>{
