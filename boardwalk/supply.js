@@ -1,8 +1,9 @@
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
 // Pier Supply · local +Z faces the promenade, local X runs along the counter.
 // All fixtures batch into a single draw per material. Pip's animated pieces
 // rotate around actual joints, independently of camera or view distance.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=218c7a88';
+import {batch,signInk,sign as plaque} from './tackle.js?v=5e737daa';
 
 const navy=0x0d3244,teal=0x107672,mint=0x40c4ad,sea=0x126568,gold=0xffbd44,
  ivory=0xfff5da,wood=0xad5c35,cedar=0xe29d5c,red=0xed5140,white=0xffffff,
@@ -117,12 +118,16 @@ function booth(parent){
  b.box(0,3.379,-.462,3.42,.652,.102,navy);
  b.box(0,.53,-.003,1.47,.465,.052,navy);
  board(parent,'PIER SUPPLY',3.38,.623,0,3.38,-.407);
+ // Match the Ring Toss endcap from the pier approach.
+ const side=new T.Group();side.position.set(-1.849,2.67,-.79);side.rotation.y=pi/2;parent.add(side);
+ b.box(-1.795,2.67,-.79,.104,.54,2.32,navy);
+ plaque(side,2.28,.51,0,0,-.01,'Pier Supply');
  board(parent,'PIP',1.426,.426,0,.53,.025);
  stock(b);
  b.mesh(parent);lit.mesh(parent,true)
 }
 export function supply(scene){
- const root=new T.Group();root.name='Pier Supply';root.position.set(1.72,2,10.5);root.rotation.y=-pi/2;scene.add(root);
+ const root=new T.Group();root.name='Pier Supply';root.position.set(supplyArc.x,2,supplyArc.z);root.rotation.y=supplyArc.yaw;scene.add(root);
  booth(root);
  const pip=new T.Group();pip.name='Pip the gull';pip.position.set(0,1.036,-.486);root.add(pip);
  const feet=batch();

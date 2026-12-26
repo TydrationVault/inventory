@@ -1,6 +1,6 @@
 import {sandSolids,towerShift,chairShift,shifted} from "./beach.js?v=18a1fb25";
-import {fairSolids} from './layout.js?v=7dd02151';
-import {dockSolids} from './dock.js?v=7dd02151';
+import {fairSolids} from './layout.js?v=5e737daa';
+import {dockSolids} from './dock.js?v=5e737daa';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 const streetBench=x=>[
@@ -30,10 +30,6 @@ export default [
   }
   return [...bounds.values()]
  })(),
- [1.68,3.33,8.72,12.28,2,5.8],
- // The trainer, companion and canvas awning stay on the west side of the pier.
- [-2.75,-1.86,22.6,23.4,2,4.1],[-2.2,-1.45,21.72,22.45,2,2.9],
- [-3.36,-2.92,21,24.6,2,4.6],
  [-66,66,-55,-27.42,0,14],
  // The horizontal rail is at one metre. Its end caps and uprights peak at 1.10.
  ...[-60.1,-36,-12.1,11.9,36,59.9].flatMap(x=>[
@@ -77,9 +73,9 @@ export default [
  [2.69,3.38,1.09,1.59,2,4.08], // welcome sign
  [3.38,4.07,.71,1.21,2,4.08],
  // Beach bar and stools
- [11,19,9,14.5,0,3.7],
- [11.42,13.88,14.45,14.96,0,1.2],
- [16.12,18.58,14.45,14.96,0,1.2],
+ [15.5,23.5,6.5,12,0,3.76],
+ [15.92,18.38,11.95,12.46,0,1.2],
+ [20.62,23.08,11.95,12.46,0,1.2],
  // Umbrella poles
  [-32.04,-31.62,7.94,8.06,0,3.19],
  [-40.04,-39.62,24.54,24.66,0,3.19],
@@ -112,12 +108,11 @@ export default [
 export const roofs=[
  // Bandstand, street canopies, ice cream, shelter, café
  [-56.91,-51.09,-16.86,-11.04,4.2,8.3],
- [-3.36,-1.47,21,24.6,4.64,5.3],
  [-40.63,-35.37,-15.1,-10.42,3.42,7.05],
  [-15,-9,-16.4,-13,3.38,5.38],
  [9.18,14.82,-15.82,-10.18,3.44,5.86],
  // Beach bar
- [10.45,19.55,8.45,15.55,3.83,5.97],
+ [14.95,24.05,5.82,13.18,3.38,5.97],
  // Umbrella fabric
  [-32.67,-30.67,7,9,2.61,3.19],
  [-40.67,-38.67,23.6,25.6,2.61,3.19],

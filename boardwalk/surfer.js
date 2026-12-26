@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=218c7a88';
-import {person,dispose} from './person.js?v=218c7a88';
+import {batch,sign} from './tackle.js?v=5e737daa';
+import {person,dispose} from './person.js?v=5e737daa';
 
 const {PI,sin,cos}=Math,TAU=PI*2;
 const sun=0xffc84d,white=0xfff7dd,coral=0xfa573a,teal=0x05989a,ink=0x07364b;
@@ -121,8 +121,8 @@ function rescueBeacon(parent,p,i,m){
  const c=document.createElement('canvas');c.width=c.height=128;
  const ink2=new T.CanvasTexture(c);ink2.colorSpace=T.SRGBColorSpace;
  const badge=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:ink2,transparent:true,depthWrite:false,side:T.DoubleSide}));
- badge.position.y=1.91;badge.scale.set(.73,.73,1);obj.add(badge);
- const circle=ring(parent,1.11);
+ badge.position.y=1.91;badge.scale.set(.92,.92,1);obj.add(badge);
+ const circle=ring(parent,1.98);
  circle.position.set(p.x,.032,p.z);
  let mode;
  function label(status){

@@ -1,9 +1,21 @@
 // The counter origin is the middle of the front edge. Local +Z points toward the plaza.
+// Matching endcaps across the north-south axis. Each booth shares its
+// transform with the action zone, physics, camera, audio and walking guide.
+function service(sign){
+ const x=8.3,z=60+sign*7.96,yaw=Math.atan2(-x,60-z),s=Math.sin(yaw),c=Math.cos(yaw);
+ const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
+ const near=(m,width,range)=>{
+  const dx=m.x-x,dz=m.z-z,f=dx*s+dz*c;
+  return f>-.08&&f<range&&Math.abs(dx*c-dz*s)<width&&Math.abs(m.y-2)<1.2
+ };
+ return {x,z,yaw,at,near,s,c}
+}
+export const market149=service(-1),trainer149=service(1);
 export const kiosks = [
- ['rings','Ring Toss',-6.741,51.371,0xb2453e,0xef7154],
- ['cans','Can Knockdown',-9.924,55.372,0x106762,0x27b6a4],
- ['hoops','Hoop Shot',-10.943,60.382,0x2c5388,0x4b91ce],
- ['prizes','Prize Counter',-9.577,65.309,0x753953,0xce6075]
+ ['rings','Ring Toss',-8.3,52.04,0xb2453e,0xef7154],
+ ['cans','Can Knockdown',-11.13,57.10,0x106762,0x27b6a4],
+ ['hoops','Hoop Shot',-11.13,62.90,0x2c5388,0x4b91ce],
+ ['prizes','Prize Counter',-8.3,67.96,0x753953,0xce6075]
 ].map(([id,name,x,z,paint,trim])=>{
  const yaw=Math.atan2(-x,60-z);
  return {id,name,x,z,paint,trim,yaw,s:Math.sin(yaw),c:Math.cos(yaw)}
@@ -19,13 +31,16 @@ export function nearestGame(pos){
  return best;
 }
 // Narrow slices keep corners of rotated booths navigable.
-export const fairSolids=kiosks.flatMap(({x,z,c,s})=>{
+export const fairSolids=[...kiosks,
+  {...market149,width:3.56,depth:1.62},
+  {...trainer149,width:3.28,depth:2}
+ ].flatMap(({x,z,c,s,width=4.5,depth=2.50})=>{
  const out=[],n=Math.abs(s*c)<.01?1:8;
  for(let i=0;i<n;i++){
-  const u=4.5*((i+.5)/n-.5);
+  const u=width*((i+.5)/n-.5);
   for(let j=0;j<n;j++){
-   const v=-2.50*(j+.5)/n,dx=c*u+s*v,dz=c*v-s*u;
-   const l=(2.25*Math.abs(c)+1.25*Math.abs(s))/n,h=(2.25*Math.abs(s)+1.25*Math.abs(c))/n;
+   const v=-depth*(j+.5)/n,dx=c*u+s*v,dz=c*v-s*u;
+   const l=(width*Math.abs(c)+depth*Math.abs(s))/(2*n),h=(width*Math.abs(s)+depth*Math.abs(c))/(2*n);
    out.push([x+dx-l,x+dx+l,z+dz-h,z+dz+h,2,5.7])
   }
  }

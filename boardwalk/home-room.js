@@ -1,10 +1,11 @@
-import {shelves} from './shelf.js?v=218c7a88';
+import {playerAsset} from './player-asset.js?v=5e737daa';
+import {shelves} from './shelf.js?v=5e737daa';
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
 import * as T from './three.js?v=18a1fb25';
-import {miniature} from './miniatures.js?v=218c7a88';
+import {miniature} from './miniatures.js?v=5e737daa';
 import {icon} from './catch-art.js?v=218c7a88';
-import {batch as part} from './tackle.js?v=218c7a88';
+import {batch as part} from './tackle.js?v=5e737daa';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,
@@ -227,9 +228,13 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  group.name='Seaside home '+tier;group.position.set(ox,oy,oz);scene.add(group);
  const X=villa?8.6:loft?6.3:3.95,Z=villa?5.65:loft?5:3.5;
  const rise=3.12,H=villa?4.25:loft?rise+3.55:3.6,stepIn=2.85,stepOut=-2.25;
+ // A second wing gives each step its own x/z address for room guests,
+ // pet pathing and reconnection. The street-facing terrace stays put.
+ const loungeX=17,edgeX=11.1,up=3.36,startZ=3.08,endZ=-2.5;
  const stairsL=.65, stairsR=2.35,solids=[],clips=[],slots=[],paintings=[];
  let gone=false,curY=0;
- const fixed=batch(group),walls=batch(group),floating=[];
+ const fixed=batch(group),walls=batch(group),floating=[],stairRequest=new AbortController();
+ let temporary=null;
  const quiet=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  // Local coordinate frames let one sofa, frame or counter face any wall.
  let px=0,pz=0,th=0,s=0,c=1;
@@ -246,7 +251,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   const [a,b,k]=pt(x,base,z),dx=(Math.abs(c*w)+Math.abs(s*d))/2,dz=(Math.abs(c*d)+Math.abs(s*w))/2;
   const bounds=[a-dx,a+dx,k-dz,k+dz,b,b+h];clips.push(bounds);if(walk)solids.push(bounds)
  }
- function face(color,...p){if(color===wallColor)walls.face(0xffffff,...p);else fixed.face(color,...p)}
+ function face(color,...p){if(color===wallColor)walls.face(0xffffff,...p);else (temporary||fixed).face(color,...p)}
  function box(x,y,z,w,h,d,color){
   if(w<=0||h<=0||d<=0)return;
   const p=Array.from({length:8},(_,i)=>pt(x+(i&1?w:-w)*.5,y+(i&2?h:-h)*.5,z+(i&4?d:-d)*.5));
@@ -755,6 +760,100 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   wall(l,r,z,h);
   box(l,.5*h,z,.165,h,.192,ivory);box(r,.5*h,z,.165,h,.192,ivory)
  }
+ function oceanLounge(){
+  const top=up+3.88,mid=(X+edgeX)/2,w=edgeX-X,length=startZ-endZ;
+  // Open the end of the gallery beyond the four frames.
+  at(X,0,0,-pi/2,()=>{
+   wall(-Z,3.34,0,top);
+   box(4.49,(top+3.21)/2,0,2.32,top-3.21,.16,wallColor);
+   block(4.49,0,2.32,.16,top-3.21,3.21,false);
+   for(const a of [3.34,5.56]){
+    box(a,1.61,0,.129,3.22,.262,oak);block(a,0,.129,.258,3.22)
+   }
+   box(4.45,3.15,0,2.36,.17,.27,oak);
+   const g=canvas(640,170);
+   g.fillStyle='#10364a';g.fillRect(0,0,640,170);
+   g.strokeStyle='#f5c771';g.lineWidth=9;g.strokeRect(8,8,624,154);
+   g.fillStyle='#ffe5a4';g.textAlign='center';g.font='900 91px Georgia,serif';
+   g.fillText('UPSTAIRS',320,118,565);
+   picture(g,4.45,3.504,.116,1.94,.516)
+  });
+  // Top and bottom landings lead into a single uninterrupted flight.
+  parquet(X,edgeX,startZ,Z,0);parquet(X,edgeX,-Z,endZ,up);
+  parquet(edgeX,loungeX,-Z,Z,up);
+  temporary=batch(group);
+  const steps=21,d=length/steps;
+  for(let i=0;i<steps;i++){
+   const z=startZ-(i+.5)*d,h=(i+.5)*up/steps;
+   box(mid,h/2,z,w,h,d+.001,ivory);box(mid,h-.022,z,w,.044,d+.035,oak);
+   box(mid,h-.03,z+d*.5+.018,w-.05,.024,.016,gilt);
+   box(mid,h+.004,z,1.47,.009,d+.024,ocean);
+   for(const side of [-1,1])box(mid+side*.655,h+.01,z,.024,.006,d+.024,linen);
+   block(mid,z,w,d,h,0,false)
+  }
+  at(edgeX,up,endZ,-pi/2,()=>rail(0,Z-endZ,0)); // temporary guard
+  const fallback=temporary.finish();temporary=null;
+  showStairs149(group,stairRequest.signal,fallback).catch(()=>{
+   if(!gone)console.warn("Staircase model unavailable. Using the local stairs.")
+  });
+  for(const x of [X+.088,edgeX-.088]){
+   for(let j=0;j<=steps;j+=2)box(x,.528+up*j/steps,startZ-j*d,.065,1.07,.071,ink);
+   for(const h of [.5,1.075])rod(x,h,startZ,x,h+up,endZ,.044,h>1?oak:brass);
+   block(x,(startZ+endZ)/2,.082,length,up+1.08)
+  }
+  box(edgeX,up/2,(Z+endZ)/2,.139,up,Z-endZ,wallColor);
+  block(edgeX,(Z+endZ)/2,.142,Z-endZ,up);
+  wall(X,loungeX,-Z,top);
+  at(loungeX,0,0,-pi/2,()=>wall(-Z,Z,0,top));
+  box((X+loungeX)/2,top+.09,0,loungeX-X,.18,Z*2,ivory);
+  block((X+loungeX)/2,0,loungeX-X,Z*2,.18,top,false);
+  for(const x of [9.85,12.35,14.24,16.13]){
+   box(x,top-.09,0,.156,.18,2*Z,oak);block(x,0,.156,2*Z,.18,top-.18,false)
+  }
+  // Full-height sea windows look directly out on the animated pier.
+  block((X+loungeX)/2,Z,loungeX-X,.142,top);
+  box(mid,.542,Z,w,1.084,.16,wallColor);
+  box(mid,1.088,Z,w,.098,.246,oak);
+  box((X+loungeX)/2,top-.17,Z,loungeX-X,.34,.201,ivory);
+  for(const x of [X,edgeX,13.06,15.02,loungeX])box(x,top/2,Z,.112,top,.161,ink);
+  box(mid,up,Z,w,.155,.166,oak);
+  box((loungeX+edgeX)/2,up+.325,Z,loungeX-edgeX,.65,.194,ivory);
+  box((loungeX+edgeX)/2,up+.668,Z,loungeX-edgeX,.06,.26,oak);
+  // The new furnishings are permanent and do not consume any display slots.
+  at(0,up,0,0,()=>{
+   curtains(16.6,Z-.18,3.63);curtains(11.55,Z-.18,3.63);
+   rug(14.49,1.43,3.95,3.84,'#296775');
+   sofa(16.31,1.258,-pi/2);sofa(14.264,-.29,0);
+   cyl(14.41,.245,1.28,.342,.47,ink,.23);
+   cyl(14.41,.49,1.28,.684,.089,oak,.684,32);
+   cyl(14.41,.538,1.28,.652,.029,ivory,.652,32);
+   shade(14.41,1.28,1.45,1.45);
+   block(14.41,1.28,1.34,1.34,.654);
+   for(let i=0;i<3;i++)box(14.18,.578+.047*i,1.16,.371,.047,.284,[ink,linen,clay][i]);
+   plant(14.65,1.41,.268,.556);plant(16.15,4.446,1.47);plant(16.28,-4.69,1.36);
+   block(16.15,4.446,1.24,1.27,2.196,0,false);
+   block(16.28,-4.69,1.18,1.18,2.06,0,false);
+   // Brass reading lamp and oak bookcase with a framed print.
+   const x=16.31,z=-.302;
+   cyl(x,.04,z,.28,.08,ink);cyl(x,.91,z,.029,1.78,brass);
+   cyl(x,1.715,z,.384,.429,linen,.226,20);cyl(x,1.489,z,.385,.034,gilt);
+   block(x,z,.57,.57,1.94);
+   at(13.58,0,-Z+.1,0,()=>{
+    block(0,.23,4.02,.501,1.02);shade(0,.3,4,.94);
+    box(0,.529,.04,4.01,.926,.074,wood);
+    for(const y of [.137,.547,.957])box(0,y,.261,4.088,.073,.504,oak);
+    for(const x of [-1.992,-.997,.012,.996,1.992])box(x,.546,.257,.053,.874,.502,wood);
+    for(let i=0;i<4;i++)for(let j=0;j<6;j++)for(let k=0;k<2;k++){
+     const x=i-1.893+j*.132,h=.235+.031*((i+j+k)%4),y=.175+k*.41;
+     box(x,y+h/2,.253,.117,h,.311,[clay,ink,gilt,ocean,ivory,mint][(i+j+3*k)%6]);
+     box(x,y+.074,.412,.089,.014,.012,linen)
+    }
+    frame(null,0,2.144,0,2.792,1.433,true);
+    plant(1.637,.234,.537,1);plant(-1.618,.234,.432,1);
+    for(const x of [-1.618,1.637])block(x,.25,.698,.646,1.88,0,false)
+   })
+  })
+ }
  function staircase(){
   const len=stepIn-stepOut,stairW=stairsR-stairsL;
   const slope=(z)=>rise*clamp((stepIn-z)/len,0,1);
@@ -795,7 +894,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   box(x,H-.082,0,.162,.164,Z*2,oak);block(x,0,.162,Z*2,.164,H-.164,false)
  }
  wall(-X,X,-Z);
- for(const side of [-1,1])at(side*X,0,0,-pi/2*side,()=>wall(-Z,Z,0));
+ for(const side of villa?[-1]:[-1,1])at(side*X,0,0,-pi/2*side,()=>wall(-Z,Z,0));
+ if(villa)oceanLounge();
  let exit,bed,vault,spawn,closet;
  if(tier===1){
   // One window and a compact dinette-free plan.
@@ -895,12 +995,12 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   sofa(-X+.68,1.711,pi/2,'0');coffee(-6.442,1.711);plant(-7.832,4.359,1.277);
   closet=wardrobe(X-.088,-3.19,-pi/2);
   dining(5.301,2.508);bedSet(5.747,-Z+.091);bed=dogBed(1.783,-4.772);
-  plant(7.832,-4.747,1.276);plant(3.697,-4.753,.946);plant(7.802,4.389,1.36);
+  plant(7.832,-4.747,1.276);plant(3.697,-4.753,.946);
   // Corbelled slat wall separates the sleeping alcove and public gallery.
   for(let i=0;i<14;i++)box(2.873,H/2,-5.435+i*.313,.145,H,.132,wood);
   block(2.873,-3.389,.154,4.208,H);
   at(1.851,0,1.296,0,()=>{
-   shade(0,0,.962,.967);block(0,0,.852,.852,1.938);
+   shade(0,0,.962,.967);block(0,0,.852,.852,1.032);
    cyl(0,.488,0,.342,.933,ink,.275);cyl(0,.075,0,.442,.126,oak);
    cyl(0,.967,0,.482,.123,ivory);tabletop('pedestal',1.032,.394)
   });
@@ -908,12 +1008,12 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    frame('2',-.547,1.712,0,.781,1.147,true);frame('3',.547,1.712,0,.781,1.147)
   });
   frame('5',1.833,1.834,-Z+.082,1.194,1.11,true);
-  at(X-.082,0,.836,-pi/2,()=>{
-   for(let i=0;i<4;i++)frame(String(i+6),(i-1.5)*1.53,1.926,0,1.103,1.629,i%2);
-   box(0,.625,.36,5.998,.156,.497,oak);
-   for(const l of [-2.829,-1.321,1.321,2.829])box(l,.284,.374,.076,.565,.373,wood);
-   block(0,.38,6.001,.55,.74);
-   for(const x of [-2.59,2.59])plant(x,.344,.578,.702)
+  at(X-.082,0,.423,-pi/2,()=>{
+   for(let i=0;i<4;i++)frame(String(i+6),(i-1.5)*1.338,1.926,0,1.013,1.629,i%2);
+   box(0,.625,.36,5.398,.156,.497,oak);
+   for(const l of [-2.548,-1.321,1.321,2.548])box(l,.284,.374,.076,.565,.373,wood);
+   block(0,.38,5.401,.55,.74);
+   for(const x of [-2.29,2.29])plant(x,.344,.578,.702)
   });
   // Five prints and four miniatures on the gallery side of the screen.
   at(2.792,0,-3.416,-pi/2,()=>{
@@ -948,7 +1048,10 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  tones();setDisplays(displays);
  function surface(x,z){
   x-=ox;z-=oz;
-  if(!Number.isFinite(x+z)||Math.abs(x)>X||z< -Z)return null;
+  if(!Number.isFinite(x+z)||x< -X||z< -Z)return null;
+  if(villa&&x>X&&x<=loungeX&&z<=Z)
+   return [oy+up*(x>=edgeX?1:clamp((startZ-z)/(startZ-endZ),0,1)),'wood'];
+  if(x>X)return null;
   if(z>Z){
    if(villa&&Math.abs(x)<=8.41&&z<=terraceEnd)return [oy,'wood'];
    if(loft&&x>=-5.35&&x<=.05&&z<=6.85)return [oy,'wood'];
@@ -998,11 +1101,43 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  }
  function dispose(){
   if(gone)return;
-  gone=true;rack.dispose();group.removeFromParent();
+  gone=true;stairRequest.abort();rack.dispose();group.removeFromParent();
   for(const p of floating)releaseFigure(p);
   for(const p of paintings)if(p.pending)p.pending.onload=p.pending.onerror=null;
   for(const m of group.children){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}
   group.clear();paintings.length=floors.length=floating.length=0
  }
  return {group,spawn,exit,vault,setExtras:rack.set,extrasPoint:{x:ox-X+.6,y:oy,z:oz+shelfZ+1.29},slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
+}
+
+// Swap only the stair visuals. Movement, stair cameras and safety rails use
+// the same local bounds whether the account asset is loaded or streaming.
+async function showStairs149(group,signal,fallback){
+ const response=await playerAsset('stairs-5149.bin',null,signal);
+ const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ if(signal.aborted)return;
+ const view=new DataView(bytes);
+ if(view.getUint32(0)!==0x42573439)throw Error('Stair data');
+ let offset=4;
+ const parts=['Treads','Stringers','Balustrade_Rail','Balustrade_Glass'].map((key,i)=>{
+  const n=view.getUint32(offset,true);offset+=4;
+  if(n!==[756,72,144,180][i])throw Error('Stair data');
+  const a=new Float32Array(n*3);
+  for(let k=0;k<a.length;k++,offset+=2)a[k]=view.getInt16(offset,true)/2048;
+  return {key,a}
+ });
+ if(offset!==bytes.byteLength)throw Error('Stair data');
+ const meshes=parts.map(({key,a},i)=>{
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(a,3));g.computeVertexNormals();
+  const color=new T.Color([oak,ink,brass,0x8bdedc][i]),rgb=new Float32Array(a.length),norm=g.attributes.normal.array;
+  for(let k=0;k<rgb.length;k+=3){
+   const light=.76+.23*norm[k+1]+.13*norm[k+2]+.09*norm[k];
+   rgb[k]=light*color.r;rgb[k+1]=light*color.g;rgb[k+2]=light*color.b
+  }
+  g.setAttribute('color',new T.BufferAttribute(rgb,3));
+  const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:i===3,opacity:i===3?.26:1,depthWrite:i!==3});
+  const mesh=new T.Mesh(g,mat);mesh.name='OD_Stair_'+key;return mesh
+ });
+ group.add(...meshes);fallback.visible=false
 }

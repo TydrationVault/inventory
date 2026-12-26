@@ -1,7 +1,8 @@
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
 // Tour cameras never relocate the player or issue an account request.
-import {kiosks} from './layout.js?v=7dd02151';
-import {counter,castingAngles,centerZ} from './dock.js?v=7dd02151';
+import {kiosks} from './layout.js?v=5e737daa';
+import {counter,castingAngles,centerZ} from './dock.js?v=5e737daa';
 import {podiums} from './beach.js?v=18a1fb25';
 
 const pi=Math.PI,mark=castingAngles[1],[sandX,sandZ]=podiums[0];
@@ -12,7 +13,11 @@ const kiosk=id=>{
 };
 const stop=(key,place,title,text,camera,award='')=>({key,place,title,text,...camera,award});
 const gate=shot(0,5.8,2.8,pi,14.8,2.2,11);
-const trainer=shot(-2.15,3.14,22.6,1.96,5.65,1.22,5.4);
+function serviceCamera(arc){
+ const [x,z]=arc.at(0,-.7);
+ return shot(x,3.67,z,arc.yaw,7.62,.99,5.4)
+}
+const trainer=serviceCamera(petArc);
 const angler=shot(counter.x+.28,3.14,counter.z,-pi/2,6.1,1.35,5.3);
 const stage=shot(0,4.45,70.45,pi,11.1,2.4,9.4);
 const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim with the left stick. Hold {A}, then release in gold.':touch?'Swipe up, steer, then lift over a bottle. Swipe faster for distance.':'Aim the swaying dot at a bottle top and release over it.'):
@@ -22,18 +27,21 @@ export const tourStops=[
   (pad,touch)=>pad?'Use the left stick to move and the right to look. Press {interact} at a station. Press {menu} for controls.':
   touch?'Use the left stick to walk and drag on the right to look around. Walk up to any station and tap its action button.':
   'Move with WASD, hold Shift to jog and drag to look around. Walk up to any station and press E. Press Esc for controls.',gate),
- stop('market','Pier entrance','Pier Supply',
-  'Ask Pip for prices or a suggestion. Play games and finish quests for tickets to spend on pets, prizes and décor. Fishing supplies use Pearls.',
-  shot(2.65,3.57,10.5,-1.81,7.9,.76,4.55)),
+ stop('market','Round pier · Left side','Pier Supply',
+  'Find Pip at the first tent on the left. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Directions for other shops.',
+  serviceCamera(supplyArc)),
  stop('sand','Sand Studio','Build a sandcastle',
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
   shot(sandX,1.3,sandZ-1.1,pi,8.5,4.8,9.4),'50 tickets per entry'),
+ stop('tiki','Beach · Tiki Bar','Order a drink from Coco',
+  'Find the thatched roof beside the beach stairs. Walk to the counter and ask Coco for a recommendation. Pick a drink and confirm the ticket price.',
+  shot(19.5,2.1,10.8,0,11.1,1.65,8.8),'From 5 tickets'),
  stop('trainer','Pet Trainer','Meet your dog',
-  'Finish the trainer’s first lesson and rotate all five breeds in the 3D viewer. Choose a dog to adopt. Use My dogs to dismiss or retrieve your companion for free.',
+  'Find the trainer between Bait & Tackle and The Vault. Finish the adoption lesson and preview the five breeds. Use My dogs to dismiss or retrieve your dog for free.',
   trainer,'2,000 tickets'),
  stop('lessons','Pet Trainer','Teach four commands',
   'Walk a few steps, select your dog, check its status and feed it. Learn Sit, Shake, Spin and Lie Down. Use each command three times, eight seconds apart. Return after the one-minute break.',
-  {...trainer,yaw:1.36,range:6,rise:1.64},'280 tickets per dog'),
+  {...trainer,yaw:petArc.yaw-.25,range:7.5,rise:1.49},'280 tickets per dog'),
  stop('rings','Carnival · Expert','Ring Toss',
   (pad,touch)=>shotAction(pad,touch,'rings')+' One miss ends the round. Land all nine for 15 extra tickets. Try again in 10 seconds.',
   kiosk('rings'),'10 / 20 / 30 tickets'),
@@ -62,19 +70,19 @@ export const tourStops=[
   (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. Hook at the dip. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
   shot(14.8*Math.cos(mark),2.1,centerZ+14.8*Math.sin(mark),-pi/2-mark,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
-  'Talk to Kai. Carry a board to the launch and paddle to the red boat. Swim back with his compass. For a free swim, walk into the water at either beach or jump off the pier.',
-  shot(38.2,1.44,12.58,pi-.4,6.3,1.62,6.55),'150 tickets'),
+  'Take a board from the rack beside Kai. Carry it to the gold ring on the beach. Launch it, paddle to the red boat, grab the compass and swim back to Kai.',
+  shot(38.2,1.44,12.58,pi-.4,6.3,1.62,6.55),'100 tickets'),
  stop('buoys','Kai · Quest 2','Light the Way',
-  'After returning the compass, talk to Kai again. Launch another board and light the three numbered buoys in order. Paddle back to shore, then report to Kai to collect your reward.',
-  shot(52.2,1.36,43.7,pi-.24,16.1,8.6,15.5),'300 tickets'),
+  'Talk to Kai after returning his compass. Take another board from his rack and launch from the gold ring. Light buoys 1, 2 and 3 in order. Paddle back and report to Kai.',
+  shot(52.5,1.36,45.7,pi-.12,21.2,12.6,25.1),'200 tickets'),
  stop('starter','Shore Street · Level 1','Claim your free studio',
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
   shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),
  stop('villa','Shore Street · Level 3','Visit the penthouse',
-  'Preview a home at its sign before spending tickets. Step onto the terrace to see friends below. In your own home, open Guide and choose Guests & privacy to invite friends or close the door.',
+  'Try the Beach House before buying. Walk past the dining table to the Upstairs sign and climb to the lounge. Return to the terrace to wave to friends below. Use Guests & privacy to invite them in.',
   shot(0,6.6,-30,0,24,1.4,11.5)),
  stop('cottage','Shore Street · Level 2','Set up a boombox',
-  'Tour the cottage for free. Buy a boombox from Pip. In your own home, open Guide, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
+  'Preview the Cottage before buying. Buy a boombox from Pip. In your own home, open Guide, choose Home shelves and place it. Paste a YouTube link you have permission to play.',
   shot(-43,3.6,-28,0,13.4,2.6,13.25)),
  stop('play','Back at the entrance','Where to first?',
   (pad,touch)=>(pad?'Press {guide} for your Guide. ':touch?'Tap Guide. ':'Press G for your Guide. ')+'Choose a stop for directions, find Kai’s quests or replay this tour. Select the player count to see who’s here. Use Chat to invite a friend to play.',
@@ -121,7 +129,9 @@ export function tourPanel(host,close,finish){
  .stops svg{color:#ffdc89;width:22px;height:22px;stroke-width:1.65}
  .skip svg{width:15px}
  section,.list{position:absolute;bottom:calc(var(--inset) + var(--safe));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 2*var(--inset)));border-radius:21px;background:linear-gradient(116deg,#133b5dfc,#061c34fc);border:1px solid #a2ddf277;box-shadow:0 10px 28px #07172960;overflow:hidden}
- section{padding:18px 22px;cursor:pointer}
+ section{top:50%;bottom:auto;transform:translate(-50%,-50%);padding:18px 22px;cursor:pointer;max-height:calc(100% - var(--safe) - 2*var(--inset) - 116px);overflow:auto}
+ .scene149{position:absolute;left:50%;bottom:calc(var(--safe) + var(--inset));transform:translateX(-50%);background:#133b5dfc;color:#ffdf96}
+ .list{top:50%!important;bottom:auto!important;transform:translate(-50%,-50%);max-height:calc(100% - var(--safe) - 2*var(--inset) - 116px)!important}
  .meta{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#90eee5;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:1.15px}
  .earn{color:#ffe3a4;text-transform:none;letter-spacing:.12px;background:#92672538;padding:3px 8px;border-radius:6px;font-size:12px;text-align:center}
 .new{min-height:36px;margin:-7px -5px -7px 0;background:#13545b;border:1px solid #46a49d;color:#adfff2;font-size:12.5px;padding:7px 10px;border-radius:10px}
@@ -159,6 +169,7 @@ export function tourPanel(host,close,finish){
   <button type="button" class="stops" aria-expanded="false" aria-controls="index"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M17 7l-3 7-7 3 3-7z"/><circle cx="12" cy="12" r=".65"/></svg><span></span></button>
   <button type="button" class="skip">Skip tour<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 7 6-7 6m9-12 7 6-7 6"/></svg></button>
  </header>
+ <button type="button" class="scene149" hidden>Show instructions</button>
  <section>
   <div aria-live="polite" aria-atomic="true">
    <div class="meta"><span class="place"></span><span class="earn"></span><button type="button" class="new">New · Kai’s Quest 2</button></div><h2></h2><p></p>
@@ -174,7 +185,7 @@ export function tourPanel(host,close,finish){
  <div class="list" id="index" hidden><h2>Choose a stop</h2><nav aria-label="Boardwalk stops"></nav></div>`;
  const $=q=>root.querySelector(q),btn=$('.next'),stops=$('.stops'),list=$('.list'),card=$('section');
  const bars=[...root.querySelectorAll('i')],numbers=n=>String(n+1).padStart(2,'0');
- let page=0,done=false,auto=!still,previous=null,elapsed=0,dwell=0,travel=0,take=null,cut=false,jumpIndex=0;
+ let page=0,done=false,viewing=false,previous=null,elapsed=0,dwell=0,travel=0,take=null,cut=false,jumpIndex=0;
  let device='',padIndex=null,buttons=[];
  const currentPad=()=>window.BWPad?.current?.()||null;
  const route=tourStops.map(({key,title},i)=>{
@@ -183,14 +194,17 @@ export function tourPanel(host,close,finish){
   b.onclick=()=>{select(i);picker(false)};
   $('nav').append(b);return b
  });
- function toggle(){
-  $('.auto span').textContent=auto?'Pause':'Auto';
-  $('.auto path').setAttribute('d',auto?'M8 5v14m8-14v14':'M6 4v16l13-8z');
-  $('.auto').setAttribute('aria-label',auto?'Pause automatic tour':'Play automatic tour');
-  $('.auto').setAttribute('aria-pressed',String(auto))
+ function preview(on){
+  viewing=on;
+  card.hidden=on;$('.scene149').hidden=!on;
+  (on?$('.scene149'):btn).focus({preventScroll:true})
  }
+ $('.scene149').onclick=()=>preview(false);
+ $('.auto span').textContent='Look';
+ $('.auto path').setAttribute('d','M2 12Q12 -2 22 12Q12 26 2 12M15 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0');
+ $('.auto').setAttribute('aria-label','Look at the scene');
  function picker(open){
-  list.hidden=!open;card.hidden=open;stops.setAttribute('aria-expanded',String(open));
+  viewing=false;$('.scene149').hidden=true;list.hidden=!open;card.hidden=open;stops.setAttribute('aria-expanded',String(open));
   $('.stops span').textContent=open?'Close stops':'Stops  ·  '+(page+1)+' / '+total;
   jumpIndex=page;
   if(open)focusStop(page);else btn.focus({preventScroll:true})
@@ -205,7 +219,7 @@ export function tourPanel(host,close,finish){
   const msg=typeof s.text==='function'?s.text(!!pad,touch):s.text;
   $('p').textContent=msg.replace(/\{(\w+)\}/g,(_,k)=>icon(k));
   $('.hint').textContent=pad?icon('A')+' next  ·  D-pad left to go back  ·  '+icon(1)+' skip':
-   touch?'Tap the card to continue · Stops opens the list':'Left-click for next · Left arrow to go back · Esc to skip';
+   touch?'Tap Next to continue · Look shows the view':'Click Next to continue · Look shows the view';
   dwell=Math.max(6.7,1.8+msg.split(/\s+/).length*.32)
  }
  function select(i,continuous=false){
@@ -223,12 +237,12 @@ export function tourPanel(host,close,finish){
    bar.className=n<i?'past':n===i?'here':'';
    route[n].setAttribute('aria-current',n===i?'step':'false')
   });
-  card.style.setProperty('--phase',auto?'.08':'1');
+  card.style.setProperty('--phase','1');
   card.scrollTop=0
  }
  const advance=()=>select(page+1);
- const back=()=>{if(page){auto=false;toggle();select(page-1)}};
- const pause=()=>{auto=!auto;toggle()};
+ const back=()=>{if(page)select(page-1)};
+ const pause=()=>preview(!viewing);
  $('.new').onclick=()=>{select(tourStops.findIndex(s=>s.key==='buoys'));btn.focus({preventScroll:true})};
  btn.onclick=advance;$('.back').onclick=back;$('.skip').onclick=close;
  $('.auto').onclick=pause;stops.onclick=()=>picker(list.hidden);
@@ -238,10 +252,11 @@ export function tourPanel(host,close,finish){
  },{signal});
  // Empty space between the card and skip control is the shadow host itself.
  host.addEventListener('click',e=>{
-  if(e.composedPath()[0]===host&&e.button===0&&list.hidden)advance()
+  if(e.composedPath()[0]===host&&e.button===0&&viewing)preview(false)
  },{signal});
  function action(which){
   if(done)return;
+  if(viewing)return preview(false);
   if(!list.hidden){
    const cols=getComputedStyle($('nav')).gridTemplateColumns.split(' ').length;
    if(which==='skip'||which==='stops')picker(false);
@@ -272,7 +287,7 @@ export function tourPanel(host,close,finish){
   action(keys[e.code])
  },{capture:true,signal});
  $('nav').addEventListener('focusin',e=>{const i=route.indexOf(e.target);if(i>=0)jumpIndex=i},{signal});
- toggle();select(0);btn.focus({preventScroll:true});
+ select(0);btn.focus({preventScroll:true});
  function move(dt,cam){
   if(done||document.hidden||window.__VCHK?.pending)return;
   const pad=currentPad(),signature=[pad?.id||'',window.BWPad?.revision,coarse.matches].join('/');
@@ -292,7 +307,7 @@ export function tourPanel(host,close,finish){
    const target=frame(s,cam,0),span=Math.hypot(target[0]-take[0],target[2]-take[2]);
    travel=cut||still||s.key==='market'||tourStops[page-1]?.key==='market'||span>14||span<.2?0:Math.min(1.25,.28+span*.09)
   }
-  if(auto&&list.hidden)elapsed+=step;
+  if(list.hidden)elapsed+=step;
   const shown=Math.max(0,elapsed-travel),progress=Math.min(1,shown/dwell);
   const view=frame(s,cam,still?0:ease(progress)-.5);
   const p=elapsed<travel?pan(take,view,elapsed/travel):view;
@@ -300,8 +315,6 @@ export function tourPanel(host,close,finish){
   cam.position.set(x,y,z);
   cam.lookAt(x-Math.sin(a)*Math.cos(dip),y-Math.sin(dip),z-Math.cos(a)*Math.cos(dip));
   cam.updateMatrixWorld();
-  card.style.setProperty('--phase',auto?String(.08+.92*progress):'1');
-  if(auto&&list.hidden&&progress>=1)select(page+1,true)
  }
  return {move,cancel(){if(done)return;done=true;ac.abort();finish()}}
 }

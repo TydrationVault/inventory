@@ -1,8 +1,8 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
-import {flights,risers} from './land.js?v=218c7a88';
+import {flights,risers} from './land.js?v=5e737daa';
 import {towerShift} from './beach.js?v=18a1fb25';
-import {buildDock} from './dock.js?v=7dd02151';
+import {buildDock} from './dock.js?v=5e737daa';
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -33,6 +33,8 @@ export function upgradeCoast(p,color,norm,idx){
  move(295868,300520,...towerShift);
  // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
  move(300520,303126,-19,0);
+ // Move floor, ramp, roof, shell, stock and stools as one unit.
+ move(305754,311033,4.5,-2.5);
  raise(306992,310427,1.72,2.41,1.41); // beach bar
  for(const [a,b] of [[300520,301884],[303126,304490],[312725,314089]])raise(a,b,.25,1.4,1);
  // Re-seat the five original benches and lamps along rail sections. The

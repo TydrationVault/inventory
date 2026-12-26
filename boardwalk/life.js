@@ -2,7 +2,7 @@
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
 import {chairShift} from './beach.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=218c7a88';
+import {person,dispose} from './person.js?v=5e737daa';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const smooth=t=>t*t*(3-2*t);
@@ -116,7 +116,7 @@ const routes=[
  [-1.15,58.1, 4.5,58.1, 2,.2,1.14, {body:'masc',top:'hoodie',topColor:'#f2a04b',bottomColor:'#183047',hair:'short',skin:'#dda076'}],
  [-7.5,-13.6, 7.9,-13.6, 0,.6,1.34, {body:'fem',top:'hoodie',hair:'bob',topColor:'#597cc1',bottomColor:'#e8dcc4',hairColor:'#38241c',skin:'#b77b55'}],
  [17,-13.1, 42,-13.1, 0,.12,1.61, {body:'masc',hair:'short',topColor:'#344058',bottomColor:'#b99772',skin:'#efbf93'}],
- [8.1,6.4, 32.6,6.4, 0,.48,1.38, {body:'fem',hair:'ponytail',hairColor:'#b9804d',topColor:'#368691',bottom:'shorts',bottomColor:'#f6e8c9',skin:'#e4ab7c'}],
+ [8.1,4.48, 32.6,4.48, 0,.48,1.38, {body:'fem',hair:'ponytail',hairColor:'#b9804d',topColor:'#368691',bottom:'shorts',bottomColor:'#f6e8c9',skin:'#e4ab7c'}],
  [-39,29.9, -8,29.9, 0,.25,1.42, {body:'masc',hair:'short',hat:'cap',hatColor:'#183758',topColor:'#e18c37',bottom:'shorts',bottomColor:'#355284',skin:'#895338'}]
 ];
 

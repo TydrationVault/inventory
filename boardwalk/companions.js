@@ -1,13 +1,16 @@
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
 import * as T from './three.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=218c7a88';
-import {petArt} from './pet-art.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=218c7a88';
+import {person,dispose} from './person.js?v=5e737daa';
+import {petArt} from './pet-art.js?v=5e737daa';
+import {batch,sign} from './tackle.js?v=5e737daa';
 
 export const breeds={german_shepherd:'shepherd',golden_retriever:'golden',labrador:'labrador',french_bulldog:'frenchie',rottweiler:'rottweiler'};
 export const collars=['#F05948','#F5AC35','#18B7A0','#3092E0','#B675D5','#F485A5','#344053','#F3E8D6'];
 export function lesson({scene,m,signal,audio,refresh}){
  const booth=new T.Group(),shep=petArt('shepherd',{signal}),hand=new T.Vector3();
- booth.position.set(-2.25,2,23);scene.add(booth);booth.add(shep.group);
+ // The handler faces local +X and the mat center sits 27 cm off-axis.
+ const [tx,tz]=petArc.at(-.27,-1.02);
+ booth.position.set(tx,2,tz);booth.rotation.y=petArc.yaw-Math.PI/2;scene.add(booth);booth.add(shep.group);
  shep.collar('','#1c9185');shep.group.position.set(.60,0,-.92);shep.group.rotation.y=-.578;
  const b=batch(),wood=0x996338,sun=0xffba47;
  for(const i of [-1,1]){
@@ -17,12 +20,29 @@ export function lesson({scene,m,signal,audio,refresh}){
   const g=new T.Group();g.rotation.y=i===1?Math.PI:0;g.position.set(.14,2.39,i*1.55-.27);
   booth.add(g);sign(g,1.76,.40,0,0,0,'PET TRAINER')
  }
- for(let i=0;i<10;i++)b.box(.06,2.83,i*.31-1.67,2.05,.12,.31,i%2?0x24958c:0xfef5d8);
+ // Striped peak, folded valance and illuminated paw-print marquee.
+ for(let i=0;i<11;i++){
+  const z=-2.05+i*3.56/11,e=z+3.56/11,c=i%2?0xffefd3:0x26998b;
+  b.panel([-1,2.72,z],[-1,2.72,e],[.03,3.08,e],[.03,3.08,z],c);
+  b.panel([.03,3.08,z],[.03,3.08,e],[1.1,2.72,e],[1.1,2.72,z],c);
+  b.box(1.08,2.66,(z+e)/2,.045,.15,e-z,c);
+  b.tube(1.08,2.576,(z+e)/2,1.108,2.576,(z+e)/2,.073,.073,c,12)
+ }
+ const board=new T.Group();board.position.set(.55,3.385,-.27);board.rotation.y=-Math.PI/2;booth.add(board);
+ for(const z of [-1.36,.82])b.box(.45,3.02,z,.09,.39,.075,wood);
+ b.box(.515,3.385,-.27,.068,.67,3.46,0xd99733);
+ sign(board,3.4,.62,0,0,-.017,'PET TRAINER');
+ const lights=batch();
+ for(const side of [-1,1]){
+  const z=-.27+side*1.5;
+  b.box(1.023,1.29,z,.078,2.58,.078,wood);
+  for(const y of [.15,1.08,2.33])b.box(1.023,y,z,.11,.117,.11,sun);
+  for(const y of [2.41,1.84,1.27,.7])lights.tube(1.067,y,z,1.124,y,z,.052,.037,0xffdb78,8)
+ }
+ lights.mesh(booth,true);
  b.box(-.84,1.38,-.27,.085,2.65,2.97,0x116261);
  b.box(.12,.013,-.28,1.83,.025,2.74,0x33787b);
  for(const x of [-.7,.94])b.box(x,.03,-.28,.03,.015,2.61,sun);
- const logo=new T.Group();logo.rotation.y=-Math.PI/2;logo.position.set(-.78,2.03,-.27);booth.add(logo);
- sign(logo,2.56,.52,0,0,0,'PET TRAINER');
  // Brass paw prints flank the training mat.
  for(const z of [-1.32,.77]){
   const pad=(y,w,r)=>b.tube(-.792,y,z+w,-.775,y,z+w,r,r,sun,14);
@@ -41,10 +61,10 @@ export function lesson({scene,m,signal,audio,refresh}){
  }).catch(e=>{if(!signal.aborted)console.warn('Trainer',e.message)});
  return {
   tick(time,dt,quiet,demo){
-   const r=Math.hypot(m.x+2.25,m.z-23);
+   const r=Math.hypot(m.x-tx,m.z-tz);
    if(r>30||!trainer){treat.visible=false;return}
    const old=clock;clock=(clock+dt)%12;
-   if(r<7&&!quiet&&time-last>35&&(old>clock||old===0)&&audio.trainer?.())last=time;
+   if(petArc.near(m,2.02,2.86)&&!quiet&&time-last>35&&(old>clock||old===0)&&audio.trainer?.())last=time;
    // Run each free demonstration on its own cue, independent of the idle loop.
    const phase=demo?Math.max(0,(performance.now()-demo.started)/1000):0;
    if(demo){

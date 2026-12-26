@@ -1,7 +1,7 @@
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
-import * as land from './land.js?v=218c7a88';
-import {centerZ,radius,walkRadius} from './dock.js?v=7dd02151';
-import boxes from './solids.js?v=218c7a88';
+import * as land from './land.js?v=5e737daa';
+import {centerZ,radius,walkRadius} from './dock.js?v=5e737daa';
+import boxes from './solids.js?v=5e737daa';
 const shore=33.09,edge=4.59,rim=radius+.62,far=83;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){

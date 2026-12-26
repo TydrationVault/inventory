@@ -1,33 +1,33 @@
-import {vaultStage} from './vault-stage.js?v=7a2216f9';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=7a2216f9';
+import {vaultStage} from './vault-stage.js?v=5e737daa';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=5e737daa';
 import {enterCourt} from './court.js?v=18a1fb25';
-export {previewDog} from './pet-preview.js?v=8d3e1957';
-export {dogPortrait} from './player-asset.js?v=18a1fb25';
+export {previewDog} from './pet-preview.js?v=5e737daa';
+export {dogPortrait} from './player-asset.js?v=5e737daa';
 export {reelChallenge} from './reeling.js?v=218c7a88';
-import {sandBeach} from './sand-beach.js?v=218c7a88';
-import {tourPanel} from './tour.js?v=7a2216f9';
+import {sandBeach} from './sand-beach.js?v=5e737daa';
+import {tourPanel} from './tour.js?v=5e737daa';
 export {shoreAction} from './beach.js?v=18a1fb25';
 export const loadSand=()=>import('./contest.js?v=18a1fb25');
 export {activity} from './activity.js?v=218c7a88';
-import {kiosks,nearestGame} from './layout.js?v=7dd02151';
-export {loadGame} from './fair.js?v=218c7a88';
-import {fairground} from './fair.js?v=218c7a88';
+import {kiosks,nearestGame} from './layout.js?v=5e737daa';
+export {loadGame} from './fair.js?v=5e737daa';
+import {fairground} from './fair.js?v=5e737daa';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=218c7a88';
+import {pier,rod,spots,shop} from './tackle.js?v=5e737daa';
 import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=18a1fb25';
 import {icon} from './catch-art.js?v=218c7a88';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=218c7a88';
-import * as street from './land.js?v=218c7a88';
-import {valid,slots,clamp,surface} from './land.js?v=218c7a88';
-import {neighborhood,tourHeight} from './neighborhood.js?v=7a2216f9';
+import {life} from './life.js?v=5e737daa';
+import * as street from './land.js?v=5e737daa';
+import {valid,slots,clamp,surface} from './land.js?v=5e737daa';
+import {neighborhood,tourHeight} from './neighborhood.js?v=5e737daa';
 import {clearWardrobe} from './wardrobe.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=218c7a88';
-import {coast} from './scene.js?v=218c7a88';
-import {controls} from './controls.js?v=218c7a88';
-import {soundscape} from './audio.js?v=7a2216f9';
+import {person,dispose} from './person.js?v=5e737daa';
+import {coast} from './scene.js?v=5e737daa';
+import {controls} from './controls.js?v=5e737daa';
+import {soundscape} from './audio.js?v=5e737daa';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
@@ -135,6 +135,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  let progress=0;
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
  function relocate(at){
+  // A saved game from an earlier layout can be under a newly moved
+  // stall. Resolve the nearest clear plaza-facing point before broadcasting.
+  if(!room&&at?.z>=44&&Math.hypot(at.x,at.z-60)<15.31&&!street.valid(at.x,at.z)){
+   for(let r=.22;r<=7;r+=.22){
+    const k=r/Math.max(1,Math.hypot(at.x,at.z-60));
+    const x=at.x*(1-k),z=at.z+(60-at.z)*k;
+    if(street.valid(x,z)){at={...at,x,z};break}
+   }
+  }
   if(dead||!support(at?.x,at?.z))return false;
   surf?.sea?.clear();input?.cancelRun?.();
   Object.assign(m,{x:at.x,z:at.z,y:support(at.x,at.z)[0],moving:false});
@@ -224,9 +233,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
        !rail&&(!room||room.preview)||current||tour){a.pivot.visible=false;a.tag.style.display='none';continue}
    const foot=rail?null:street.support(t.x,t.z);
    if(!rail&&!foot){a.pivot.visible=false;a.tag.style.display='none';continue}
-   // The purchased facade has a slightly narrower balcony than the walkable one.
-   const x=rail&&!room?t.x*.78:t.x,y=rail?(room?7:6.84):foot[0],
-     z=rail&&!room?-28.84+(t.z+27.18)*.34:t.z;
+   const {x,y,z}=rail?town.railPoint(t):{x:t.x,y:foot[0],z:t.z};
    const distance=Math.hypot(x-p.x,z-p.z);
    const k=distance>2.5||Math.abs(p.y-y)>2||a.timeLeft<=0?1:Math.min(1,dt/a.timeLeft);
    a.timeLeft=Math.max(0,a.timeLeft-dt);
@@ -484,8 +491,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // so even a friend standing at the foot of the building can be seen.
    const rail=room?.overlook!=null?
     clamp((m.z-room.overlook+1.32)/.72,0,1)*clamp((-Math.cos(yaw)-.48)/.4,0,1):0;
-   const lookUp=!room&&Math.abs(m.x)<23&&m.z< -5&&Math.cos(yaw)>.22;
-   pitch=clamp(pitch+dy,lookUp?-.99:-.14,.96+.44*rail);
+   const lookUp=!room&&Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22;
+   pitch=clamp(pitch+dy,lookUp?-1.21:-.14,.96+.44*rail);
    // Leave the low angle on the bobber while fishing, then gently return to
    // eye level. A manual camera adjustment always takes precedence.
    if(dy)restorePitch=null;
@@ -583,7 +590,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
    frameGuests(p,s,c,distance,dt,lean);
    cam.lookAt(D);cam.updateMatrixWorld();
-   player.pivot.visible=distance>.78&&lean<.7&&!(lookUp&&pitch<tilt-.24);
+   // Ease into the close view earlier when the stairwell shortens the
+   // boom. Otherwise our own back covers the guest ahead at the landing.
+   const nearRig=room?.tier===3&&p.x>7.5?(player.pivot.visible?1.89:2.02):.78;
+   player.pivot.visible=distance>nearRig&&lean<.7&&!(lookUp&&pitch<tilt-.24);
    if(!tour&&vaultStation.camera(dt)){
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
     layoutSpeech(crowd,width,height,[])

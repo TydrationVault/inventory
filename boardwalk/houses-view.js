@@ -1,18 +1,21 @@
-import {playerAsset} from './player-asset.js?v=18a1fb25';
+import {playerAsset} from './player-asset.js?v=5e737daa';
 // Boardwalk 5.14 • Survey line z=-27.4. All house and shop geometry sits on
 // the land side of the boundary. Entrances and rental boards face the sea.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=218c7a88';
-import {dispose} from './person.js?v=218c7a88';
+import {batch,signInk} from './tackle.js?v=5e737daa';
+import {dispose} from './person.js?v=5e737daa';
 
 const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
       gold=0xf0b459,wood=0xb37a51,pine=0x865033,blue=0x347197;
 // Offset each sign toward the garden so it never hides the entrance.
+// Top of the furnished penthouse balcony in homes-5141c.bin (1/512 m).
+// The lower dark handrail at 6.82 m belongs to the floor below.
+export const penthouseDeck=5174/512;
 export const signOffsets=[0,-4.55,4.55,4.55];
 const lots=[
- [1,43,'Sandpiper Studio',0x168283],
- [2,-43,'Driftwood Cottage',0x33608c],
- [3,0,'Bayview Villa',0x16314b]
+ [1,43,'Free Studio',0x168283],
+ [2,-43,'Cottage',0x33608c],
+ [3,0,'Beach House',0x16314b]
 ];
 function finish(b,parent){
  const m=b.mesh(parent);m.castShadow=m.receiveShadow=true;return m
@@ -176,8 +179,8 @@ function villa(root){
  crown(b,0,12.7,-1.11,20.06,15.33,1.24,slate);
  for(const side of [-1,1]){
   for(const x of [7.22,8.1,8.98])box(x*side,9.55,-1.48,.17,5.53,.27,wood);
-  box(side*4.73,9.99,-2.75,2.55,.63,.86,0x127c87);
-  box(side*4.73,10.39,-3.14,2.55,.63,.17,0xf3c578);
+  box(side*4.73,9.99,-3.29,2.55,.63,.86,0x127c87);
+  box(side*4.73,10.39,-3.68,2.55,.63,.17,0xf3c578);
  }
  return finish(b,root)
 }
@@ -313,6 +316,20 @@ async function replaceFacades(url,signal,originals,groups,refresh,closed){
    if(Math.abs(pos[k])<2.1&&pos[k+2]>-3.12&&pos[k+1]>2.24&&pos[k+1]<2.5)
     pos[k+1]=2.51+(pos[k+1]-2.24)*.44
   }
+  // The walkable balcony has a clear lane along the railing. Draw the
+  // small dining set at the east end and tuck both loungers against the
+  // glazing so friends walking past cannot stand inside the furniture.
+  if(tier===3)for(let k=0;k<pos.length;k+=9){
+   let furnishing=true;
+   for(let j=k;j<k+9;j+=3){
+    const x=pos[j],y=pos[j+1],z=pos[j+2];
+    if(x<=-4.9||x>=5.3||y<penthouseDeck||y>11.1||z<=-3.57||z>=-1.46){furnishing=false;break}
+   }
+   if(furnishing){
+    const table=pos[k]>2;
+    for(let j=k;j<k+9;j+=3)if(table)pos[j]+=3.39;else pos[j+2]-=.57
+   }
+  }
   offset+=6*n;
   const rgb=new Uint8Array(data,offset,3*n);
   const color=Float32Array.from(rgb,x=>(x/255)**2.2);
@@ -326,7 +343,7 @@ async function replaceFacades(url,signal,originals,groups,refresh,closed){
   geo.setAttribute('color',new T.BufferAttribute(color,3));
   geo.computeVertexNormals();
   const m=new T.Mesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
-  m.name=['','Shore Street · Studio','Shore Street · Cottage','Shore Street · Villa'][tier];
+  m.name=['','Shore Street · Studio','Shore Street · Cottage','Shore Street · Beach House'][tier];
   m.castShadow=m.receiveShadow=true;groups[tier].add(m);dispose(originals[tier]);
   if(tier===1){
    const b=batch();rail(b,-1.55,.18,-1.77,3.65,cream,true);
@@ -371,7 +388,16 @@ export function housesView(scene,{signal,refresh,modelURL=new URL('shore5141.bin
    tier===2?(packed?[0,.122,-3.025]:[0,.26,-2.39]):[0,.48,-1.12];
   return {x:groups[tier].position.x+x,y,z:root.position.z+z,packed}
  }
- return {groups,ready,entrance,dispose(){if(dead)return;dead=true;dispose(root)}}
+ // The public wire only carries x/z and facing. Interpret those coordinates
+ // using the actual upper balcony in the model loaded on this client.
+ function railPoint(p){
+  const depth=Math.max(0,Math.min(1,(-27.18-p.z)/3.17));
+  const x=Math.max(-8.41,Math.min(8.41,p.x))*.735;
+  return !originals[3].parent?
+   {x,y:penthouseDeck,z:root.position.z-1.76-.55*depth}:
+   {x,y:9.67,z:root.position.z-2.28-.22*depth}
+ }
+ return {groups,ready,entrance,railPoint,dispose(){if(dead)return;dead=true;dispose(root)}}
 }
 
 

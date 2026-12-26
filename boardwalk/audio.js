@@ -1,3 +1,4 @@
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
 // Shore wash builds from the sand to the outer rail. Small additional lift
 // at the three booths. No discontinuity at the old z=34 cut-off.
@@ -58,12 +59,30 @@ export function soundscape(signal,settings,ctx,places=null){
  const zones=[],add=(key,x,z,inner,outer)=>zones.push({key,x,z,inner,outer});
  if(places){
   const {shop,spots,kiosks}=places;
-  add('tackle-shop',shop.x,shop.z,4.8,7.6);
-  for(const p of spots)add('tackle-shop',p.x,p.z,2.35,3.75);
-  add('pet-lesson',-2.25,23,3.5,5.9);
-  for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*.75,k.z+k.c*.75,2.25,3.8)
+  add('tackle-shop',shop.x,shop.z,3.8,6.5);
+  for(const p of spots)add('tackle-shop',p.x,p.z,1.53,2.30);
+  // Beach sound fades in from the edge of Coco's stools. Keep the
+  // approach to the stairs and the other counters on their own tracks.
+  add('tiki-reggae',19.5,12.3,4.3,8.1);
+  add('pet-lesson',...petArc.at(0,1.22),1.92,2.84);
+  for(const k of kiosks)if(k.id!=='prizes')add('pier-'+k.id,k.x+k.s*.90,k.z+k.c*.90,1.67,2.61)
  }
  let nearby=null,amount=0,menu=null,radio147=false;
+ // Brief passes through another booth's fringe stay on the map mix.
+ // A cast, game or lesson always wins without a delay.
+ let candidate=null,presentAt=0,focusKey=null,voiceFree=0;
+ function settle(key,t,active){
+  if(active){candidate=active;presentAt=t;return active}
+  if(candidate!==key){candidate=key;presentAt=t+.27}
+  return t>=presentAt?key:null
+ }
+ function sayOnce(key,volume){
+  if(dead||!clips[key]||settings.muted||document.hidden||!settings.effects||!settings.master||
+     ac.state!=='running'||voiceFree>ac.currentTime||focusKey)return false;
+  const len=clips[key].duration;
+  voiceFree=ac.currentTime+len+.24;
+  play(key,feet,0,len,.008,.04,1,volume);return true
+ }
  function vicinity(x,z,outside,trainer){
   let next=null,best=Infinity;
   amount=0;
@@ -100,7 +119,7 @@ export function soundscape(signal,settings,ctx,places=null){
    loops.set(key,{src,bus,target:0,until:t+4});src.start()
   }
   for(const [id,l] of loops){
-   const target=id===key?volume:0;
+   const target=id===key?volume*(key==='tiki-reggae'?.49:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
@@ -119,7 +138,9 @@ export function soundscape(signal,settings,ctx,places=null){
   const near=vicinity(x,z,outside,trainer);
   const active=booth?'pier-'+game:fishing?'tackle-shop':menu;
   const level=settings.music&&!settings.muted&&!radio147?settings.music/100:0;
-  const theme=mix(level?(active||near):null,active?1:amount,t);
+  focusKey=active;
+  const zone=settle(near,t,active);
+  const theme=mix(level?zone:null,active?1:amount,t);
   music.gain.setTargetAtTime(level*(1-theme),t,level?.54:.12);
   set(arcade,level);
   set(feet,settings.effects*.007);
@@ -190,21 +211,15 @@ export function soundscape(signal,settings,ctx,places=null){
   if(welcomed||dead||dx<0||dx>2.38||Math.abs(dz)>1.32||dist>2.56)return;
   if((Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)<.32*dist&&dx>1.18)return;
   if(!clips['angler-hello']||document.hidden||ac.state!=='running')return;
+  if(focusKey||voiceFree>ac.currentTime)return;
   welcomed=true;
   if(settings.muted||!settings.effects||!settings.master||ac.currentTime<nextHello)return;
   nextHello=ac.currentTime+11;
-  play('angler-hello',feet,0,clips['angler-hello'].duration,.008,.042,1,1.65)
+  sayOnce('angler-hello',1.65)
  }
- function trainer(){if(!clips.trainer||dead||settings.muted||!settings.effects||!settings.master||document.hidden||ac.state!=='running')return false; play('trainer',feet,0,clips.trainer.duration,.008,.042,1,1.1);return true}
- function pip(){
-  if(!clips.pip||dead||settings.muted||document.hidden||!settings.effects||!settings.master||ac.state!=='running')return false;
-  play('pip',feet,0,clips.pip.duration,.008,.04,1,1.3);return true
- }
- function kai(){
-  const key='kai-hello';
-  if(!clips[key]||dead||settings.muted||document.hidden||!settings.effects||!settings.master||ac.state!=='running')return false;
-  play(key,feet,0,clips[key].duration,.008,.04,1,1.65);return true
- }
+ function trainer(){return sayOnce('trainer',1.1)}
+ function pip(){return sayOnce('pip',1.3)}
+ function kai(key='kai-hello'){return key==='kai-hello'&&sayOnce(key,1.65)}
  function splash(){
   if(!dead&&clips.surf&&ac.state==='running')play('surf',feet,2.5,1.34,.018,.57,1.46,1.15)
  }

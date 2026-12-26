@@ -1,33 +1,36 @@
-import {supply} from './supply.js?v=218c7a88';
-import {directions,bearing148} from './directions.js?v=7a2216f9';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=5e737daa';
+import {tiki} from './tiki.js?v=5e737daa';
+import {supply} from './supply.js?v=5e737daa';
+import {directions,bearing148} from './directions.js?v=5e737daa';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn} from './houses-view.js?v=218c7a88';
-import {homeRoom} from './home-room.js?v=218c7a88';
-import {companions,lesson,collars,breeds} from './companions.js?v=218c7a88';
-import {kiosks} from './layout.js?v=7dd02151';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=5e737daa';
+import {homeRoom} from './home-room.js?v=5e737daa';
+import {companions,lesson,collars,breeds} from './companions.js?v=5e737daa';
+import {kiosks} from './layout.js?v=5e737daa';
 
 const keys=['','starter','cottage','beach_house'];
 // Free tours stay on the public socket. A stopped sample at the original
 // street X/Z with this below-ground height marks the rig absent, even to a
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
-const sx=[0,43,-43,0],sy=[0,0,0,7],sz=-36;
-const points={market:[.58,10.5],
+const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
+const points={tiki:[19.5,13.47],market:supplyArc.at(0,1.45),
  vaultlive:[0,67.57],
- starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:[-1,22.8],sand:[-9.4,5.6],bait:[12.5,60],welcome:[0,-2.3],
+ starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[-9.4,5.6],bait:[12.5,60],welcome:[0,-2.3],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const station=(id,label,p)=>({id,label,name:label,town:true,...p});
 export function neighborhood(env){
  const {scene,cam,m,me,street,changeRoom,refresh,root,signal}=env;
- const direct=directions(street),pip=supply(scene);let hello=false,nextHello=0;
+ const direct=directions(street),pip=supply(scene),bar=tiki(env);let hello=false,nextHello=0;
  const block=housesView(scene,{signal,refresh}),coach=lesson(env);
  let entry=null;
  let room=null,returnTo=null,offset=null,stopped=false,blocked=false;
- const town={facadesReady:block.ready,near,open,close,tick,dispose,route,collars,breeds,points,
+ const town={bar,facadesReady:block.ready,near,open,close,tick,dispose,route,collars,breeds,points,
   get entering(){return !!entry},get entrySpeed(){return entry?.speed||0},skipEntry,
   get room(){return room},
+  railPoint(p){return room?.tier===3?{x:p.x,y:sy[3],z:p.z}:block.railPoint(p)},
   present(id){return id===me||(!room?.preview||env.others.has(id))&&!env.others.get(id)?.touring},
   local:p=>shift(p,-1),world:p=>shift(p,1)
  };
@@ -88,10 +91,11 @@ export function neighborhood(env){
    if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
    return null
   }
-  if(m.x<1.76&&m.x>-.88&&Math.abs(m.z-10.5)<2.1&&Math.abs(m.y-2)<1.2)return station('market','Pier Supply');
-  if(!town.offPets&&Math.hypot(m.x+2.25,m.z-23)<3.45)return station('trainer','Pet Trainer');
+  if(m.z>11.96&&m.z<15.2&&Math.abs(m.x-19.5)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
+  if(supplyArc.near(m,2.16,2.93))return station('market','Pier Supply');
+  if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer','Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
-   for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6||Math.abs(m.x-sx[i]-signOffsets[i])<1.7)return station('house',i===1?'Free studio':i===2?'Cottage':'Beach House',{key:keys[i]})
+   for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6||Math.abs(m.x-sx[i]-signOffsets[i])<1.7)return station('house',i===1?'Free Studio':i===2?'Cottage':'Beach House',{key:keys[i]})
   }
   return null
  }
@@ -107,7 +111,7 @@ export function neighborhood(env){
   return {x:vec.x,y:vec.y,aim:{x,z},angle:bearing148(cam,m,{x,z}),front:v.z<0,meters:Math.round(Math.hypot(tx-m.x,tz-m.z)),hint}
  }
  function tick(t,dt,b){
-  blocked=b;
+  blocked=b;bar.tick(t,dt,b||!!entry||town.training||!!town.demo||!!town.surf&&town.surf.pose!=='idle');
   if(!b&&town.aim148&&town.needle148){
    const rad=bearing148(cam,m,town.aim148);
    if(Number.isFinite(rad))town.needle148.style.transform="rotate("+rad+"rad)"
@@ -123,7 +127,7 @@ export function neighborhood(env){
    }
    skipEntry()
   }
-  const approach=!room&&!b&&Math.hypot(m.x-1.75,m.z-10.5)<3.8&&Math.abs(m.y-2)<1.2;
+  const approach=!room&&!b&&supplyArc.near(m,2.46,3.55);
   let spoke=false;
   if(approach&&!hello){
    if(t<nextHello)hello=true;
@@ -133,7 +137,16 @@ export function neighborhood(env){
   if(!approach)hello=false;
   room?.tick(t,cam.position);coach.tick(t,dt,b,town.demo);dogs.tick(t,dt);
   if(town.demo&&!room){
-   cam.position.set(.85,3.34,20.83);cam.lookAt(-2.05,2.13,22.75);cam.updateMatrixWorld();return
+   // Keep the pair above the bottom lesson card even on small phones.
+   // Hide only local render groups while the camera is in the audience.
+   for(const a of [env.player,...env.others.values()]){
+    a.pivot.visible=false;
+    if(a.tag)a.tag.style.display='none';
+    if(a.speech?.bubble)a.speech.bubble.style.visibility='hidden'
+   }
+   const tight=cam.aspect<.62||innerHeight<=620;
+   const [x,z]=petArc.at(-1.65,tight?5.58:4.66),[ax,az]=petArc.at(.16,-.85);
+   cam.position.set(x,3.74,z);cam.lookAt(ax,tight?1.04:1.53,az);cam.updateMatrixWorld();return
   }
   if(!town.training||!dogs.mine?.visible||room?.preview)return;
   // An unobstructed view at the dog's eye height, above the lesson controls.
@@ -202,12 +215,13 @@ export function neighborhood(env){
    const tier=keys.indexOf(a.key);
    if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
   }
-  else if(a?.id==='market'&&hit({x:2.34,y:2,z:10.5},122,1.35))stationHit=a;
-  else if(a?.id==='trainer'&&hit({x:-2.25,y:2,z:23},115,1))stationHit=a;
+  else if(a?.id==='tiki'&&hit({x:19.5,y:0,z:10.87},130,2.15))stationHit=a;
+  else if(a?.id==='market'&&hit({x:supplyArc.x,y:2,z:supplyArc.z},122,1.35))stationHit=a;
+  else if(a?.id==='trainer'&&hit({x:petArc.x,y:2,z:petArc.z},115,1))stationHit=a;
   if(stationHit)town.onTap?.(stationHit)
  },{signal,capture:true});
  function dispose(){
-  skipEntry();stopped=true;room?.dispose();pip.dispose();block.dispose();coach.dispose();dogs.dispose()
+  skipEntry();stopped=true;room?.dispose();pip.dispose();bar.dispose();block.dispose();coach.dispose();dogs.dispose()
  }
  return town
 }

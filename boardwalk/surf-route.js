@@ -1,10 +1,10 @@
-import {freeSea,onSea} from './seas.js?v=218c7a88';
+import {freeSea,onSea} from './seas.js?v=5e737daa';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
-import {directions,bearing148} from './directions.js?v=7a2216f9';
-import * as street from './land.js?v=218c7a88';
-import {surfer} from './surfer.js?v=218c7a88';
+import {directions,bearing148} from './directions.js?v=5e737daa';
+import * as street from './land.js?v=5e737daa';
+import {surfer} from './surfer.js?v=5e737daa';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
 const launchZ=33.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -18,7 +18,7 @@ export function seaFloor(x,z){
 export const waterPose=pose=>pose==='swim'||pose==='paddle';
 export function surfRoute(env){
  const {m,cam,blocked,inside,face,audio,changed}=env;
- const lights=[{x:48,z:38},{x:57,z:43},{x:51,z:49}];
+ const lights=[{x:43.2,z:40},{x:61.8,z:43.8},{x:49.5,z:52.75}];
  const art=surfer({...env,rack,npc,launch,boat,compass,lights});
  const direct=directions(street);
  let stage='idle',afloat=false,welcomed=false,lastHello=-100,landed=false,ashore=false;
@@ -54,9 +54,14 @@ export function surfRoute(env){
  function advance(p,dx,dz){
   if(sea.wet)return sea.move(dx,dz);
   const toward=riding();
-  const z=clip(p.z+dz,32.5,51.4);
+  // Open the rescue channel past the old swim lane. The near edge
+  // narrows towards the launch. Stay clear of the red boat and dinghy.
+  const relay=beacon()>=0||stage==='sail_home';
+  const z=clip(p.z+dz,32.5,relay?54.25:51.4);
   const center=swimLine(z),radius=3.1+Math.min(4.4,(z-32)*.45);
-  let x=clip(p.x+dx,Math.max(45.8,center-radius),Math.min(63,center+radius));
+  const left=relay?Math.max(41.25,46.35-(z-33)*1.35,41.25+Math.max(0,z-50)*1.05):Math.max(45.8,center-radius);
+  const right=relay?Math.min(64.4,51.65+(z-33)*1.65,64.4-Math.max(0,z-47.9)*2.4):Math.min(63,center+radius);
+  let x=clip(p.x+dx,left,right);
   let nextZ=toward&&p.z>=launchZ?Math.max(z,launchZ):z;
   if(beacon()>=0||stage==='sail_home')for(const b of lights){
    // Slide round the mooring. Stop close enough to reach the switch.
@@ -93,8 +98,10 @@ export function surfRoute(env){
  function tick(t,dt){
   const here=!inside(),d=dist(m,npc);
   if(!here||d>5)welcomed=false;
-  if(here&&!blocked()&&!welcomed&&d<3.3&&t-lastHello>9){
-   welcomed=true;lastHello=t;audio.kai?.();api.greet?.()
+  if(here&&!blocked()&&!welcomed&&d<3.3&&t-lastHello>2.5){
+   // Never guess which quest a returning player is on before the RPC arrives.
+   const cue=api.greet?.();
+   if(cue){welcomed=true;lastHello=t;audio.kai?.(cue.voice,cue.greeting)}
   }
   if(here&&ashore&&!landed&&landing()&&!blocked()){
    landed=true;api.landed?.()

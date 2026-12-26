@@ -1,8 +1,8 @@
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
 import * as T from './three.js?v=18a1fb25';
-import {kiosks} from './layout.js?v=7dd02151';
-import {batch,shop,signInk} from './tackle.js?v=218c7a88';
-import {lampPositions,centerZ} from './dock.js?v=7dd02151';
+import {kiosks} from './layout.js?v=5e737daa';
+import {batch,shop,signInk,sign as plaque} from './tackle.js?v=5e737daa';
+import {lampPositions,centerZ} from './dock.js?v=5e737daa';
 import {bulbs} from './fair-stage.js?v=9d365ffc';
 export const loadGame=()=>import('./games.js?v=8d3e1957');
 
@@ -173,6 +173,11 @@ function build(scene,k,lamps){
   (k.id==='rings'?props:lit).tri([0,.5,.087],pt(i),pt(i+1),i%2?ivory:gold)
  }
  // Keep the arcade props independent so a live round can reuse the stand.
+ if(k.id==='rings'){
+  const side=new T.Group();side.position.set(2.449,2.71,-1.15);side.rotation.y=-Math.PI/2;group.add(side);
+  b.box(2.395,2.71,-1.15,.104,.54,2.32,navy);
+  plaque(side,2.28,.51,0,0,-.01,k.name)
+ }
  games(props,k);sign(group,k);
  const display=props.mesh(group);display.name='Display';display.castShadow=true;
  group.userData.display=display;

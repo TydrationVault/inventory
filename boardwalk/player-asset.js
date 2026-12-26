@@ -1,6 +1,7 @@
 // Only cache a known, verified game variant. No source art or account tokens.
 // Cache Storage is optional (private browsing, quota, http previews).
 const files={
+ "stairs-5149.bin":[1605,"0a4291a7ce3e082e991527d984afcef32a4deb5d3b0d03bfac3858224a9037bb"],
  "dog-shepherd-5141c.bin": [
   233630,
   "ef86be655be6a67ec8dc0a3fbed59eeb3056e9a29b9c1009546ca946c3b8ee22"

@@ -36,15 +36,17 @@ export function actions(v,r,group){
  }
  function apply(dt,moving,low=0,surfStage='',surfTime=0,speed=0){
   v.fingers.fill(0);
+  group.userData.showCup149=false;
+  const cup=group.userData.cup149&&(!surfStage||surfStage==='idle')&&!low&&!kind;
   const surfing=surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
-  if(!kind&&!low&&!surfing)return;
+  if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
   const seated=kind==='sit';
   const fishing=angler.has(kind);
   if(active)strength=shot?1:seated?smooth(time/.73):fishing&&kind!=='equip'?1:smooth(time/(kind==='equip'?.38:.26));
   else strength=Math.max(0,strength-dt/(seated?.42:.22));
-  if(!active&&!strength){kind=null;if(!low&&!surfing)return}
+  if(!active&&!strength){kind=null;if(!low&&!surfing&&!cup)return}
   let k=active?strength:smooth(strength);
   if(kind==='unequip')k*=1-smooth(time/.4);
   const t=time;
@@ -74,7 +76,7 @@ export function actions(v,r,group){
    reach(s+'Arm',s+'ForeArm',n,target,[.62*g,-1,-.55]);
    direct(n,n+'Middle4',hand);
    // Keep the thumb up on a closed hand and the palm outward in a wave.
-   if(kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
+   if(cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
     const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
     const thumb=[W[i+8],W[i+9],W[i+10]];
     const target=kind==='wave'?X:Y;
@@ -135,6 +137,11 @@ export function actions(v,r,group){
     rot(side+'Foot',X,.86)
    }
    return
+  }
+  if(cup){
+   // Keep the left arm in its walking cycle while the right hand steadies the cup.
+   k=1;arm('Right',[-.323,1.156+.021*Math.sin(3*v.life),.294],[.24,.076,1],1.27);
+   group.userData.showCup149=true;return
   }
   if(low&&!active){
    // Apply the low stance after the gait. Both legs keep their walking

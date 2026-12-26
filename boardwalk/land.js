@@ -1,5 +1,5 @@
-import {centerZ,radius,walkRadius} from './dock.js?v=7dd02151';
-import boxes,{roofs} from './solids.js?v=218c7a88';
+import {centerZ,radius,walkRadius} from './dock.js?v=5e737daa';
+import boxes,{roofs} from './solids.js?v=5e737daa';
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
@@ -25,8 +25,8 @@ export function surface(x,z){
  }
  if(z>=-1.4&&((Math.abs(x)<=3.24&&z<=centerZ)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2,'wood'];
  if(z>-.63&&z<33.15&&Math.abs(x)>(z<7.4?5.38:4.38)){
-  if(x>10.95&&x<19.05&&z>8.96&&z<15.04)return [.45,'wood'];
-  if(x>14.20&&x<15.80&&z>=15.04&&z<17.40)return [.45*(17.4-z)/2.36,'wood'];
+  if(x>15.45&&x<23.55&&z>6.46&&z<12.54)return [.45,'wood'];
+  if(x>18.70&&x<20.30&&z>=12.54&&z<14.90)return [.45*(14.9-z)/2.36,'wood'];
   return [0,'sand']
  }
  return null
