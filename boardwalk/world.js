@@ -811,7 +811,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   layoutSpeech(crowd,width,height,labels)
  }
- let offset=0,resizeDisplay,shoulder=0;
+ let offset=0,resizeDisplay,shoulder=0,hallBuffer517=false;
  const sideView=new T.Vector3(),peerChest=new T.Vector3();
  // An avatar directly ahead can disappear behind the local rig. Ease the
  // private villa camera to one shoulder without changing input or facing.
@@ -854,6 +854,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(recovering517?.()){prev=now;frame=requestAnimationFrame(tick);return}
   try{
    const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
+   if(fitting517&&hallBuffer517!==!!window.hall516?.inside)resizeDisplay();
    vaultStation.begin();
    // Sample the dive clock before positioning the actor. On landing
    // the normal swim controller takes over on this same frame.
@@ -1083,17 +1084,23 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    fitting517=fittingFrames517(renderer,signal);
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
   if(fitting517&&(/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<650))
-   recovering517=watchGraphics517(canvas,signal,fail,()=>size());
+   recovering517=watchGraphics517(canvas,signal,fail,()=>size(true));
   else canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
-  const size=resizeDisplay=()=>{
+  const size=resizeDisplay=(restored=false)=>{
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
    // Match the display up to native 4K on desktop. Keep a smaller backing
    // buffer on phones and let Light mode explicitly trade detail for speed.
    const compact=matchMedia('(pointer: coarse)').matches||w<760;
-   const budget=prefs.light?1100000:compact?2350000:8294400;
-   const dpr=Math.min(devicePixelRatio||1,prefs.light?1.15:compact?2.5:2,
+   // Reserve space for the second WebGL context before the invitation,
+   // including while the phone keyboard changes the visual viewport.
+   hallBuffer517=!!window.hall516?.inside;
+   const duel=hallBuffer517&&!!fitting517;
+   const budget=duel?850000:prefs.light?1100000:compact?2350000:8294400;
+   const dpr=Math.min(devicePixelRatio||1,prefs.light?1.15:duel?1.5:compact?2.5:2,
      Math.sqrt(budget/(w*h)),renderer.capabilities.maxTextureSize/Math.max(w,h));
-   renderer.setDrawingBufferSize(w,h,prefs.light?dpr:Math.max(.7,dpr*adaptive));
+   const ratio=prefs.light?dpr:Math.max(.7,dpr*adaptive);
+   if(restored===true||width!==w||height!==h||renderer.getPixelRatio()!==ratio)
+    renderer.setDrawingBufferSize(w,h,ratio);
    width=w;height=h;
    if(player)player.mid=0;for(const a of others.values())a.mid=0;
    cam.aspect=w/h;if(!current)cam.fov=w<h?64:54;cam.updateProjectionMatrix();

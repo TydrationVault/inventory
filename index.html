@@ -11354,7 +11354,11 @@ var ARENA_ON = false;   // Update 28.1: true while the battle screen is open (se
 const ACTIVE516={"winston": "common", "bruce": "common", "wobble-wally": "common", "captain-winston": "rare", "ironjaw-bruce": "rare", "poseidon-warden-of-the-reef": "rare", "sabine-sounding": "rare", "winston-admiral-of-the-dawn": "legendary", "bruce-the-gilded-maw": "legendary", "poseidon-king-of-the-seven-seas": "legendary", "winston-god-of-the-four-winds": "mythic", "bruce-god-of-the-abyss": "mythic", "poseidon-sovereign-of-the-endless-sea": "mythic", "poseidon-keeper-of-the-shoals": "common", "sabine-sounding-apprentice": "common", "sabine-captain-of-the-sound": "legendary", "sabine-siren-of-the-deep": "mythic", "maela-crescent-scout": "common", "maela-moontide-star-reader": "rare", "maela-keeper-of-the-eclipse": "legendary", "maela-empress-of-moonlight": "mythic", "wobble-wally-ice-breaker": "rare", "wally-heavyweight-of-the-north": "legendary", "wobble-wally-polar-titan": "mythic"},HERO_ALIAS516={"poseidon-keeper-of-the-shoals": "poseidon-warden-of-the-reef", "sabine-sounding-apprentice": "sabine-sounding", "sabine-captain-of-the-sound": "sabine-sounding", "sabine-siren-of-the-deep": "sabine-sounding", "maela-crescent-scout": "maela-moontide", "maela-moontide-star-reader": "maela-moontide", "maela-keeper-of-the-eclipse": "maela-moontide", "maela-empress-of-moonlight": "maela-moontide", "wobble-wally-ice-breaker": "wobble-wally", "wally-heavyweight-of-the-north": "wobble-wally", "wobble-wally-polar-titan": "wobble-wally"};
 const H3D = (() => {
   let gl = null, glc = null, prog = null, gprog = null, sprog = null, dead = false, raf = 0, last = 0;
-  const DIRECT = /Android/i.test(navigator.userAgent);          // 29.3: on Android the battle shows the 3D picture itself instead of a copy of it (one full-screen copy per picture less, and never a slow copy through the main memory)
+  // The ring already owns a Three.js surface. Composite the fighter layer
+  // directly on phones, including iPads that request the desktop site.
+  const appleTouch = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (/Mac/i.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
+  const DIRECT = appleTouch || /Android/i.test(navigator.userAgent);
   let aniso = null, taps = 1;
   const assets = {}, views = new Set();
   const CT = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
@@ -11388,7 +11392,7 @@ const H3D = (() => {
     if (gl || dead) return !!gl;
     try {
       if (glc && glc.parentNode) glc.remove(); glc = document.createElement("canvas"); glc.width = glc.height = 4;
-      gl = glc.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: !DIRECT }) || glc.getContext("experimental-webgl");
+      gl = glc.getContext("webgl", { alpha: true, antialias: !DIRECT, premultipliedAlpha: true, preserveDrawingBuffer: !DIRECT }) || glc.getContext("experimental-webgl");
       if (!gl) throw new Error("no webgl");
       glc.addEventListener("webglcontextlost", e => { e.preventDefault(); gl = null;   // Update 28.5: iPhones drop the 3D context under memory pressure; start a fresh one instead of
         setTimeout(() => { if (gl) return; if ((H3D.lost = (H3D.lost || 0) + 1) > 4) { dead = true; views.forEach(v => v.fail && v.fail()); return; }   // falling back to flat pictures for good
@@ -13753,7 +13757,9 @@ const H3D = (() => {
       if (!cv.isConnected) { if (v.wasIn) { v.destroy(); continue; } } else v.wasIn = true;
       const cssW = cv.clientWidth, cssH = cv.clientHeight;
       const dpr = ARENA_ON && typeof PQ !== "undefined" && PQ.heroDpr && cv.id === "a3d"
-        ? PQ.heroDpr(cssW, cssH) : Math.min(window.devicePixelRatio || 1, 2);
+        ? Math.min(PQ.heroDpr(cssW, cssH), DIRECT ? (appleTouch ? 1.5 : 2) : Infinity,
+            DIRECT ? Math.sqrt(900000 / Math.max(1, cssW * cssH)) : Infinity)
+        : Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.round(cssW * dpr), h = Math.round(cssH * dpr);
       if (!gl || w < 8 || h < 8 || document.hidden) continue;
       // Update 28.1: during a battle only the battle is drawn; pictures on the page behind it (hero cards, the vault) wait. Off-screen pictures wait too.
@@ -13768,9 +13774,14 @@ const H3D = (() => {
         step(a, frozen ? 0 : dt * (v.speed || 1) * (v.timeScale == null ? 1 : v.timeScale));
       }   // timeScale: 0 = freeze (the K.O. hit-stop), 0.3 = slow motion
       if (v.onFrame) v.onFrame(dt);
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      if (glc.width !== w || glc.height !== h) { glc.width = w; glc.height = h; }
       const own = DIRECT && ARENA_ON && cv.id === "a3d" && !H3D.copy;
+      // Retain the CSS anchor for camera projection and effects. It only
+      // needs a backing store if more than one hero view is visible.
+      if (own) {
+        if (cv.width !== 4 || cv.height !== 4) cv.width = cv.height = 4;
+      } else if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      if (glc.width !== w) glc.width = w;
+      if (glc.height !== h) glc.height = h;
       if (own) { if (glc.parentNode !== cv.parentNode) { glc.className = "a3d a3dgl"; glc.setAttribute("aria-hidden", "true"); cv.after(glc); cv.style.visibility = "hidden"; } }
       else if (glc.parentNode) { glc.remove(); const o = $("a3d"); if (o) o.style.visibility = ""; }
       try { draw(v, w, h); if (own) continue; const c2 = v.ctx || (v.ctx = cv.getContext("2d")); c2.clearRect(0, 0, w, h); c2.drawImage(glc, 0, 0); } catch (e) { v.destroy(); if (v.fail) v.fail(e); }
@@ -14798,7 +14809,9 @@ const EL_COL = { storm: ["#fff6a8", "#8fd3ff"], tide: ["#7df9ff", "#1e90ff"], st
   spirit: ["#e0a8ff", "#8a2be2"], magma: ["#ffd24a", "#ff4d00"], frost: ["#e8fbff", "#7fd8ff"] };
 function ufxCanvas() {
   if (!UFX.cv) { const c = document.createElement("canvas"); c.id = "ufx"; c.className = "ufx"; $("arena").insertBefore(c, $("abanner")); UFX.cv = c; UFX.ctx = c.getContext("2d"); }
-  const A = $("arena"), d = typeof PQ !== "undefined" ? PQ.dpr() : Math.min(2, devicePixelRatio || 1), w = A.clientWidth, h = A.clientHeight;
+  const A = $("arena"), w = A.clientWidth, h = A.clientHeight;
+  const scale = typeof PQ !== "undefined" ? PQ.dpr() : Math.min(2, devicePixelRatio || 1);
+  const d = window.hall516?.inside && H3D.share.direct ? Math.min(scale, 1.5, Math.sqrt(850000 / Math.max(1, w * h))) : scale;
   if (UFX.W !== w || UFX.H !== h || UFX.dpr !== d) { UFX.W = w; UFX.H = h; UFX.dpr = d; UFX.cv.width = Math.round(w * d); UFX.cv.height = Math.round(h * d); }
   return UFX.ctx;
 }
@@ -15723,6 +15736,15 @@ async function closeArena() { $("ringChamp")?.remove();
   if (typeof PZ !== "undefined" && PZ.open) pauseToggle(false);
   if (ARENA) { ARENA.stop = true; if (ARENA.off) ARENA.off(); ARENA.timers.forEach(clearTimeout); if (ARENA.v) ARENA.v.destroy(); ARENA = null; }
   try { if (H3D.releaseArena) H3D.releaseArena(); } catch (e) {}                 // 29.6: the big drawings give their memory back
+  if (window.UFX) {
+    if (UFX.raf) cancelAnimationFrame(UFX.raf);
+    UFX.raf = 0;
+    UFX.list.length = 0;
+    if (UFX.cv) {
+      UFX.cv.width = UFX.cv.height = 4;
+      UFX.W = UFX.H = 0;
+    }
+  }
   const A = $("arena"); A.classList.remove("open", "play", "is3d", "over", "rt"); A.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; if (typeof closeKeys === "function") closeKeys(); $("avs").textContent = "VS"; $("avs").classList.remove("low"); { const fp = $("fprints"); if (fp) fp.innerHTML = ""; } { const ac = $("acount"); if (ac) ac.className = "acount"; }
   heroAudioStop();
   heroLoad().then(() => { if (!$("heroes").classList.contains("hidden")) heroRender(); });
@@ -16465,6 +16487,8 @@ function fightPrints(run, x0, x1, pct) {
   run.wasAir = airNow;
   if (run.ojt > 0) run.oAir = true; else if (run.oAir) { run.oAir = false; const dir = (run.mdir || [1, -1])[1]; fightMark(run, x1, "print", { i: 1, side: 1, dir, land: true }); fightMark(run, x1 + 0.02, "print", { i: 1, side: -1, dir, land: true }); fightMark(run, x1, "puff", { n: 14, spread: 1.6 }); }
   // draw
+  // Keep timed footstep sounds above, but don't allocate a hidden sand canvas.
+  if (window.hall516?.inside) return;
   const L = footLayer(run); if (!run.prints.length && !run.sand.length && !run.stop) { if (L._ink) { L._ink = false; const g = L.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, L.width, L.height); } return; }      // 29.3: nothing on the ground: nothing to wipe or draw
   L._ink = true; const dpr = typeof PQ !== "undefined" ? PQ.dpr() : Math.min(2, window.devicePixelRatio || 1), W = A.clientWidth, H = A.clientHeight;
   if (L.width !== Math.round(W * dpr) || L.height !== Math.round(H * dpr)) { L.width = Math.round(W * dpr); L.height = Math.round(H * dpr); }
@@ -16745,6 +16769,7 @@ function finishFight(run, d) {
   const skip = e => { if (e.target.closest("button")) return; if (performance.now() - t0 > (run.v?.finish5166?.still===false?2120:1400)) go(); };
   const t0 = performance.now(); A.addEventListener("pointerdown", skip, true); run.off = () => A.removeEventListener("pointerdown", skip, true);   /* 29: also when you leave before the results: it used to stay behind, and kept the whole finished battle in memory */
   run.timers.push(setTimeout(go, tRes));
+  if(run.pvp)duelReturn517.clear();
 }
 /* where the K.O. (and TIME!) goes: between the health panels and the heads, never over the heroes */
 function endBand(run) {
@@ -17151,7 +17176,7 @@ function a3dBaseH() { const cv = $("a3d"), h = Math.max(1, cv ? cv.clientHeight 
   window.bgReady = function () { return window.bgPreload(); };
   const _open = openFight;
   openFight = function () {
-    if (typeof AR !== "undefined" && (AR.cur !== "beach" || AR.wait)) return _open.apply(this, arguments);
+    if (window.hall516?.inside || (typeof AR !== "undefined" && (AR.cur !== "beach" || AR.wait))) return _open.apply(this, arguments);
     window.bgPreload(true).then(() => { if ($("arena").classList.contains("hasbg") && AR.cur === "beach") v.play().catch(() => {}); });
     return _open.apply(this, arguments);
   };
@@ -17295,7 +17320,20 @@ function fightSfx(group, fallback, el) {
   if (IMPACT_VOICE[group]) return fightImpact(group);
   if (fallback) heroSound(fallback);                                                        // Update 28: the Sound effects bus sets the volume
 }
-(function () { const _open = openFight; openFight = function () { sfxProbe(); return _open.apply(this, arguments); }; })();
+(function () {
+  const _open = openFight;
+  openFight = function (d) {
+    if (window.hall516?.inside && H3D.share.direct) {
+      // Decode only the two fighters' effects once. The legacy probe creates
+      // sixteen additional audio players before the first network tick.
+      for (const el of new Set([d?.me?.el, d?.opp?.el])) {
+        if (!Object.hasOwn(EL_WAV, el)) continue;
+        for (const k of ["attack", "ultimate"]) sfxDecode(k + "-" + el, "arena/" + k + "_" + el + ".mp3");
+      }
+    } else sfxProbe();
+    return _open.apply(this, arguments);
+  };
+})();
 
 
 /* ================= hero voices: a short line now and then on an attack, and on every ultimate when nobody is talking =================
@@ -17443,6 +17481,21 @@ const pvpFighterLine = f => f ? '<div class="pvfighter">' + heroArt(HMAP[f.hero]
 // A successful answer supersedes an older inbox read, never a fight tick.
 // A pre-answer snapshot must not reopen the invitation or block the new match.
 let pvpRead = 0, pvpReader = null;
+// Keep the invitation and its first active inbox read together. The Supabase
+// client may have bound fetch before the site's version checker was installed.
+async function duelRequest517(name,args) {
+  const owner=ME?.id;
+  PVP.requestUntil=Date.now()+30000;
+  try {
+    const response=await sb.rpc(name,args);
+    if (ME?.id===owner && response?.data?.ok) PVP.requestUntil=Date.now()+9000;
+    else PVP.requestUntil=0;
+    return response;
+  } catch(e) {
+    PVP.requestUntil=0;
+    throw e;
+  }
+}
 async function pvpPoll(afterAnswer = false) {if(!window.hall516?.inside)return;
   if (!ME || !sb || (PVP.busy && pvpReader === ME.id && afterAnswer !== true)) return;
   const owner = pvpReader = ME.id, ticket = ++pvpRead;
@@ -17461,8 +17514,12 @@ async function pvpPoll(afterAnswer = false) {if(!window.hall516?.inside)return;
     else if (g.kind === "declined" && PVP.lastMine !== g.id + "declined") { PVP.lastMine = g.id + "declined"; pvpBoxClose(); toast("\u274C " + esc(g.who || "They") + " declined your " + what + ".", true); } }
   if (PVP.fw !== data.friendly_wins) { PVP.fw = data.friendly_wins || 0; if (!$("battle").classList.contains("hidden") && BMODES[BMODE].pvp === "friendly" && !document.activeElement.closest("#bminfo")) renderBMode(); }
   const mine = data.mine, inFight = $("arena").classList.contains("open");
-  PVP.refreshHold=mine&&(mine.status==="active"||mine.status==="countered"&&mine.mode==="wager")
-    ?{id:mine.id,until:Date.now()+9000}:null;
+  if(mine?.mode==="friendly"&&(mine.status==="active"||mine.status==="pending"&&mine.iam==="a"))duelReturn517.mark(owner,mine.id);
+  else duelReturn517.clear();
+  const waiting=mine?.status==="pending"&&mine.iam==="a";
+  PVP.refreshHold=mine&&(waiting||mine.status==="active"||mine.status==="countered"&&mine.mode==="wager")
+    ?{id:mine.id,until:Date.now()+(waiting?Math.min(65,Math.max(9,(+mine.left||0)+4))*1000:9000)}:null;
+  if(PVP.refreshHold)PVP.requestUntil=0;
   // a battle of mine has started: go to the beach
   if (mine && mine.status === "active") {
     if (!mine.a || !mine.b || PVP.startedFor === mine.id || (ARENA && ARENA.pvp && ARENA.id === mine.id)) return;
@@ -17478,14 +17535,14 @@ async function pvpPoll(afterAnswer = false) {if(!window.hall516?.inside)return;
   if (mine && mine.status === "pending" && mine.iam === "a") {
     const w = pvpBox("wait" + mine.id, "<h3>\u23F3 Waiting for " + obdg(mine.b_id, mine.b_name) + esc(mine.b_name) + '</h3><p class="asktxt">They have <b class="pvleft"></b> to answer your ' + (mine.mode === "wager" ? "wager" : "Tyde Battle challenge") + ".</p>" +
       (mine.mode === "wager" ? '<p class="pvline">You put up: ' + pvpStakeText(mine.stake_a) + "</p>" : "") + '<div class="askbtns"><button type="button" class="btn-ghost pvcancel">Take it back</button></div>',
-      el => { el.querySelector(".pvcancel").onclick = async () => { pvpBoxClose(); await sb.rpc("pvp_leave", { p_id: mine.id }); toast("Challenge taken back"); }; });
+      el => { el.querySelector(".pvcancel").onclick = async () => { duelReturn517.clear(); pvpBoxClose(); await sb.rpc("pvp_leave", { p_id: mine.id }); toast("Challenge taken back"); }; });
     pvpLeft(w, mine.left); return;
   }
   if (mine && mine.status === "countered" && mine.iam === "a") {
     const w = pvpBox("conf" + mine.id, "<h3>\uD83D\uDCB0 " + obdg(mine.b_id, mine.b_name) + esc(mine.b_name) + " answered your wager</h3>" + pvpFighterLine(mine.b) +
       '<p class="pvline">They put up: ' + pvpStakeText(mine.stake_b) + '</p><p class="pvline">' + (mine.a ? "You fight with <b>" + esc(mine.a.name) + "</b> (level " + mine.a.level + ") and put up: " : "You put up: ") + pvpStakeText(mine.stake_a) + '</p><p class="asktxt">Winner takes both. A draw returns both. Accept within <b class="pvleft"></b>.</p>' +
       '<div class="askbtns"><button type="button" class="btn-ghost pvno">No thanks</button><button type="button" class="btn-gold pvyes">Accept and fight</button></div>',
-      el => { const go = async ok => { el.querySelectorAll("button").forEach(b => b.disabled = true); const { data: d, error } = await sb.rpc("pvp_confirm", { p_id: mine.id, p_ok: ok });
+      el => { const go = async ok => { el.querySelectorAll("button").forEach(b => b.disabled = true); const { data: d, error } = await duelRequest517("pvp_confirm", { p_id: mine.id, p_ok: ok });
           pvpBoxClose(); if (error || !d || !d.ok) toast(error ? nice(error) : (d && d.reason) || "That didn't work", true); pvpPoll(); };
         el.querySelector(".pvyes").onclick = () => go(true); el.querySelector(".pvno").onclick = () => go(false); });
     pvpLeft(w, mine.left); return;
@@ -17520,7 +17577,7 @@ async function pvpPoll(afterAnswer = false) {if(!window.hall516?.inside)return;
             if (!(await liveWarnGate()) || !valid()) return;
             if (wager && typeof autoWagerAsk === "function") await autoWagerAsk();
             if (!valid()) return;
-            const { data: d, error } = await sb.rpc("pvp_answer", { p_id: inc.id, p_accept: true, p_hero: hero, p_stake: wager ? pvpReadStake("pvinstake", hero) : {} });
+            const { data: d, error } = await duelRequest517("pvp_answer", { p_id: inc.id, p_accept: true, p_hero: hero, p_stake: wager ? pvpReadStake("pvinstake", hero) : {} });
             if (!ME || ME.id !== owner) return;
             if (!valid()) { if (d && d.ok) pvpPoll(true); return; }
             if (d && d.rest) {
@@ -17539,6 +17596,7 @@ async function pvpPoll(afterAnswer = false) {if(!window.hall516?.inside)return;
             }
             if (d && d.tutorial) { pvpBoxClose(); TUT.done = false; tutGate(); return; }
             if (error || !d || !d.ok) { el.querySelector(".pverr2").textContent = error ? nice(error) : (d && d.reason) || "That didn't work"; return; }
+            if(d.started&&!wager)duelReturn517.mark(owner,inc.id);
             p4Remember(inc.id, hero); HTRAIN.uh = hero; pvpBoxClose(); pvpPoll(true);
           } catch (e) {
             if (valid()) el.querySelector(".pverr2").textContent = "Couldn’t confirm the battle. Check your connection and try again.";
@@ -17599,7 +17657,7 @@ closeArena = async function () {
     run.asking = true;
     const ok = await askBox({ title: run.live ? "Quit and forfeit?" : "Leave the battle?", html: run.live ? "The battle has started, so quitting is a <b>forfeit</b>: it counts as a loss" + (run.pvp.mode === "wager" ? " and <b>your wager goes to the other player</b>" : "") + ". You get no XP for it." : "The battle hasn't started. Leaving now cancels it.", yes: run.live ? "Forfeit and quit" : "Leave", no: "Cancel" });
     run.asking = false; if (!ok || ARENA !== run) return;
-    run.over = true; try { await sb.rpc("pvp_leave", { p_id: run.id }); } catch (e) {}
+    duelReturn517.clear(); run.over = true; try { await sb.rpc("pvp_leave", { p_id: run.id }); } catch (e) {}
   } else if (wasPvp) return;
   $("pvchat").classList.remove("open"); $("pvlog").innerHTML = ""; $("arena").classList.remove("pvp");
   return _closeArenaPvp.apply(this, arguments);
@@ -19983,7 +20041,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612271143";
+const TYD_BUILD = "202612271214";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -20004,6 +20062,13 @@ function vBusy() {
   const a=document.activeElement;
   return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value?"typing":"";
 }
+function vDuelBusy517(){
+  const now=Date.now();
+  if(typeof ARENA!=="undefined"&&ARENA?.pvp&&!ARENA.over&&!ARENA.stop)return true;
+  if(now<(VCHK.answerUntil||0))return true;
+  if(typeof PVP==="undefined")return false;
+  return now<(PVP.requestUntil||0)||now<(PVP.refreshHold?.until||0);
+}
 async function vCheck(force) {
   if(VCHK.checking||VCHK.pending)return;
   const t=Date.now();
@@ -20013,6 +20078,10 @@ async function vCheck(force) {
     const v=await vLatest();
     VCHK.log.push([t,v]);if(VCHK.log.length>20)VCHK.log.shift();
     if(!v||Number(v)<=Number(TYD_BUILD))return;
+    // A version read can finish between tapping Challenge and the first
+    // tick. Don't set the app-wide lock or stop the room during that gap.
+    // Revalidate on the next regular check after the duel ends.
+    if(vDuelBusy517()){VCHK.backup=0;return}
     VCHK.pending=v;
     try{VCHK.channel?.postMessage(v)}catch{}
     vTry()
@@ -20050,10 +20119,7 @@ function vTry(){
   if(!VCHK.pending||VCHK.locked)return;
   // A refresh must never stop the heartbeat that protects an active stake.
   // This does not defer Boardwalk activity checkpoints or single-player games.
-  const match=typeof ARENA!=="undefined"&&ARENA?.pvp?ARENA:null;
-  const hold=typeof PVP!=="undefined"&&PVP?.refreshHold;
-  const settling=match?!match.over&&!match.stop:hold&&Date.now()<hold.until;
-  if(settling||Date.now()<(VCHK.answerUntil||0)){
+  if(vDuelBusy517()){
     clearTimeout(VCHK.tryAfterFight);
     VCHK.tryAfterFight=setTimeout(vTry,350);return
   }
@@ -25026,8 +25092,16 @@ function arAmb() {
   const _br = window.bgReady; window.bgReady = function () { return Promise.resolve(AR.wait).then(() => AR.cur === "beach" ? _br() : Promise.race([AR.ready || Promise.resolve(), new Promise(r => setTimeout(r, 1500))])); };
   const _bp = window.bgPreload; window.bgPreload = function (force) { if (!force && !ARENA && arPeek() !== "beach") { const id = arPeek(); if (AR.pre !== id) { AR.pre = id; new Image().src = arPic(id, "poster.webp"); } return Promise.resolve(false); } return _bp(); };    // on the Battle page only the next arena's picture is fetched
   const _fit = beachFit; beachFit = function (run, A) { arFit(run, A); return _fit.apply(this, arguments); };
-  const _fm = fightMark; fightMark = function (run, x, kind) { if (kind === "print" && AR.cur !== "beach") return; return _fm.apply(this, arguments); };                                    // no footprints in stone or wood
+  const _fm = fightMark; fightMark = function (run, x, kind) { if (window.hall516?.inside || (kind === "print" && AR.cur !== "beach")) return; return _fm.apply(this, arguments); };                                    // no footprints in stone or wood
   const _of = openFight; openFight = function (d) {
+    // The Boardwalk hall already draws a live 3D ring. The legacy flat
+    // stage is hidden here, so never choose or decode a second arena.
+    if (window.hall516?.inside) {
+      AR.wait = null;
+      arShow("beach");
+      arAmbStop(true);
+      return _of.apply(this, arguments);
+    }
     AR.wait = null; const go = id => { arShow(id); };
     if (d && d.pvp && sb) {                                                                      // a player battle: one arena, chosen once by the server, the same for both players
       const key = "pvp:" + d.id, had = arLoad().fights.find(f => f[0] === key), n = d.id; if (had) go(had[1]);
@@ -25036,7 +25110,7 @@ function arAmb() {
     else { $("arena").classList.remove("ar29wait"); go(arPick(d && d.id !== "practice" && d.id != null ? "fight:" + d.id : null)); }
     const r = _of.apply(this, arguments); if (AR.cur !== "beach") { arBeachHush(); arMusic(); arAmb(); try { $("abg").pause(); } catch (e) {} } else { arAmbStop(); if (!AR.wait && !AWAVE) try { _ha(); } catch (e) {} } return r; };
   const _ca = closeArena; closeArena = function () { const r = _ca.apply(this, arguments); Promise.resolve(r).then(() => { if (!ARENA && AR.box) { AR.n++; arQuiet(AR.box.querySelector("video")); arAmbStop(); $("arena").classList.remove("ar29wait"); } }); return r; };
-  const _ff = finishFight; finishFight = function () { const r = _ff.apply(this, arguments); try { if (!(ARENA && ARENA.pvp)) { const id = arPeek(); new Image().src = arArt(id); } } catch (e) {} return r; };       // the next picture, during the results
+  const _ff = finishFight; finishFight = function () { const r = _ff.apply(this, arguments); try { if (!window.hall516?.inside && !(ARENA && ARENA.pvp)) { const id = arPeek(); new Image().src = arArt(id); } } catch (e) {} return r; };       // the next picture, during the results
   // pause, and going to another tab: the moving picture stops with everything else
   const still = on => { const v = AR.box && AR.box.querySelector("video"); if (!v || !v.getAttribute("src") || AR.cur === "beach") return; if (on) try { v.pause(); } catch (e) {} else if (AR.box.classList.contains("vid")) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
   if (typeof pz28Freeze === "function") { const _f = pz28Freeze, _t = pz28Thaw; pz28Freeze = function (run) { const r = _f.apply(this, arguments); if (run && run.pz28) still(true); return r; }; pz28Thaw = function (run) { const r = _t.apply(this, arguments); still(false); if (AR.cur !== "beach") try { $("abg").pause(); } catch (e) {} return r; }; }
@@ -26715,7 +26789,7 @@ async function ar2Send(mode) {
       if (JSON.stringify(pvpReadStake("pvmystake", hero)) !== JSON.stringify(stake) || +$("pvhero").value !== hero) return err("Your wager changed. Review it again before you send it."); }
     if (!(await liveWarnGate())) return;                                                           // the "live battles do not pause" warning comes first, then it goes on by itself
     if (wager && typeof autoWagerAsk === "function") await autoWagerAsk(); pickPaint();
-    const { data, error } = await sb.rpc("pvp_challenge", { p_to: to, p_mode: mode, p_hero: hero, p_stake: stake });
+    const { data, error } = await duelRequest517("pvp_challenge", { p_to: to, p_mode: mode, p_hero: hero, p_stake: stake });
     if (data && data.rest) { await trainLoad(); const p = $("restp"); if (p) p.scrollIntoView({ block: "center" }); return err(data.reason || ""); }
     if (data && data.tutorial) { TUT.done = false; tutGate(); return; }
     if (error || !data || !data.ok) return err(error ? nice(error) : (data && data.reason) || "That didn't work");
@@ -27683,7 +27757,7 @@ async function re2Rematch(run) {
   const S = run.re; if (S.start || S.sent) return; if (REQ9.w && REQ9.inc && REQ9.w.textContent.includes(run.pvp.oppName)) return reqMount();                                  // they asked first: answer theirs
   const u = run.u; if (!u) { S.err = "Choose your fighter at the trainer."; return re2Paint(run); }
   if (run.pvp.mode === "wager") { await closeArena(); setActiveHero(u.id); openChallenge(run.pvp.oppName, "wager"); toast("Set the wager again: nothing carries over from the last battle."); return; }
-  S.start = true; S.err = ""; re2Paint(run); let r; try { r = await sb.rpc("pvp_challenge", { p_to: run.pvp.oppName, p_mode: "friendly", p_hero: u.id, p_stake: {} }); } catch (e) { r = { error: e }; } S.start = false; const d = r.data;
+  S.start = true; S.err = ""; re2Paint(run); let r; try { r = await duelRequest517("pvp_challenge", { p_to: run.pvp.oppName, p_mode: "friendly", p_hero: u.id, p_stake: {} }); } catch (e) { r = { error: e }; } S.start = false; const d = r.data;
   if (d && d.rest) { await closeArena(); await trainLoad(); HTRAIN.uh = u.id; openTrainOut(); return; } if (r.error || !d || !d.ok) { S.err = r.error ? nice(r.error) : (d && d.reason) || "That didn't work"; if (re2Ok(run)) re2Paint(run, "rem"); return; }
   p4Remember(d.id, u.id); S.sent = true; if (re2Ok(run)) re2Paint(run); pvpPoll(); const t = setInterval(() => { if (!re2Ok(run)) return clearInterval(t); if (!REQ9.w && !PVP.box) { clearInterval(t); S.sent = false; S.armAt = performance.now(); if (S.view === "sum") re2Paint(run); } }, 1500);
 }
@@ -31172,6 +31246,14 @@ for(const [id,base] of Object.entries(HERO_ALIAS516))if(Object.hasOwn(HERO_ULTS,
   }
   arShow = function (id) {
     clear();
+    if (window.hall516?.inside) {
+      ++AR.n;
+      AR.ready = null;
+      AR.cur = arena.dataset.arena = "beach";
+      arena.classList.remove("hasbg", "ar29wait", "ar29on");
+      beach.pause();
+      return;
+    }
     const d = arBox(), img = d.querySelector("img"), v = d.querySelector("video");
     const s = scene = { n: ++AR.n, id, d, img, v, up: arUp(), attempt: 0, held: !!(ULT.light || document.hidden) };
     AR.cur = arena.dataset.arena = id;
@@ -31196,6 +31278,7 @@ for(const [id,base] of Object.entries(HERO_ALIAS516))if(Object.hasOwn(HERO_ULTS,
   // The old beach hook calls bgPreload(true) even on a portrait phone.
   // Give it the active stage's readiness without starting another decoder.
   window.bgPreload = function (force) {
+    if (window.hall516?.inside) return Promise.resolve(false);
     if (force || scene || ARENA) return scene ? AR.ready : Promise.resolve(false);
     const url = arArt(arPeek());
     if (AR.pre !== url) { AR.pre = url; new Image().src = url; }
@@ -36424,13 +36507,13 @@ const BWK = (function () {
 
   /* ---------- a visit ---------- */
   const mod = () => import(new URL("boardwalk/world.js?v=" + V, document.baseURI).href);
-  function enter() {
+  function enter(resumeDuel=false) {
     if(typeof vCheck==="function")vCheck(false);
     if (!ME) {openLogin(true,SH2_BEEN?"in":"up");afterLogin5162={to:"play"};return} if (S || !sb || (typeof ARENA !== "undefined" && ARENA)) return; const v = S = { id: ME.id, people: new Map(), set: load(), ac: new AbortController(), back: document.activeElement, world: null, net: null, menu: false, room: null };
     const el = v.el = document.createElement("div"); el.id = "bw"; el.setAttribute("role", "region"); /* not a dialog: the world leaves scrolling in dialogs alone, and here it means zoom */ el.setAttribute("aria-label", "The Boardwalk");
     el.innerHTML = '<div class="bw-world"></div><div class="bw-top" hidden><button type="button" class="bw-room" title="See players in this session" aria-haspopup="dialog"><b>The Boardwalk</b><span></span></button><button type="button" class="bw-b" data-a="menu" aria-label="Settings" aria-haspopup="dialog">' + (T2.ic("Settings", 20) || "") + '<span>Settings</span></button><button type="button" class="bw-b" data-a="leave" aria-label="Leave Boardwalk">' + (T2.ic("LogOut", 20) || "") + '<span>Leave</span></button></div><p class="bw-note" role="status" hidden></p><div class="bw-over" aria-hidden="true"></div><div class="bw-left"></div><div class="bw-tools" hidden></div><div class="bw-mid"></div><div class="bw-low" role="status"></div><div class="bw-use" hidden></div><p class="bw-hint" hidden></p><div class="bw-load"><img src="home/boardwalk-title.webp" alt="The Boardwalk"><p class="bw-say" role="status">Getting the beach ready\u2026</p><div class="t2-bar"><i></i></div><div class="bw-lb"><button type="button" class="t2-btn gold" data-a="retry" hidden>Try again</button><button type="button" class="t2-btn" data-a="leave">Cancel</button></div></div>';
     el.addEventListener("pointerdown",()=>delete el.dataset.padNav,true);
-    document.body.appendChild(el); document.documentElement.classList.add("inarena", "bwon"); try { history.pushState({ bw: 1 }, ""); v.pushed = true; } catch (e) {}     // no address on purpose: a step with the same address would not count as a step
+    document.body.appendChild(el); document.documentElement.classList.add("inarena", "bwon"); try { if(resumeDuel!==true||history.state?.bw!==1)history.pushState({ bw: 1 }, ""); v.pushed = true; } catch (e) {}     // no address on purpose: a step with the same address would not count as a step
     try { v.audio = new (window.AudioContext || window.webkitAudioContext)(); v.audio.resume().catch(() => {}); } catch (e) { v.audio = null; }     // phones only allow sound that starts with a tap
     el.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || S !== v) return; ({ menu: () => menu(v), leave: () => leave(v), retry: () => begin(v) })[b.dataset.a](); });
     el.querySelector('.bw-load [data-a="leave"]').focus({ preventScroll: true }); begin(v);
@@ -46624,6 +46707,57 @@ window.buyWardrobe516=wardrobePay516.buy;
 })();
 
 
+
+// Safari can discard a tab without pagehide. Save an id before allocating either
+// fighter. On recovery the authenticated inbox, never this hint, owns the duel.
+const duelReturn517 = (() => {
+  const key="bw-duel-5171";
+  let spent=null;
+  function clear(){try{sessionStorage.removeItem(key)}catch{}}
+  function mark(uid,id){
+    if(!uid||!id||!window.hall516?.inside||spent?.uid===uid&&spent.id===id)return;
+    try{sessionStorage.setItem(key,JSON.stringify({uid,id,time:Date.now()}))}catch{}
+  }
+  function recover(saved){
+    const {uid,id,time}=saved;
+    const fresh=()=>Date.now()>=time&&Date.now()-time<25000;
+    const address=location.href;
+    const nav=performance.getEntriesByType?.("navigation")?.[0]?.type;
+    if(!uid||!id||!fresh()||history.state?.bw!==1||(!document.wasDiscarded&&nav!=="reload"&&performance.navigation?.type!==1))return;
+    if(location.hash||/(?:^|[?&])(?:paid|trained|login|forgot|receipt|code|checkout|cancel|payment|reset)=/.test(location.search))return;
+    spent=saved;
+    const cancel=new AbortController();
+    for(const type of ["pointerdown","keydown","popstate","pagehide"])
+      window.addEventListener(type,()=>cancel.abort(),{signal:cancel.signal,capture:true});
+    const safe=()=>fresh()&&location.href===address&&history.state?.bw===1&&
+      !window.__VCHK?.pending&&!ARENA&&(!ME||ME.id===uid);
+    const ready=()=>!cancel.signal.aborted&&safe()&&!BWK.on&&!document.hidden&&!document.querySelector(".modal.open,dialog[open],.arena.open,.askwrap.open");
+    async function resume(){
+      if(cancel.signal.aborted||!safe()||BWK.on)return cancel.abort();
+      if(!ME||!sb||!ready())return setTimeout(resume,250);
+      try{
+        const {data,error}=await sb.rpc("pvp_inbox");
+        const mine=data?.mine;
+        if(error||!data?.ok||mine?.id!==id||mine.mode!=="friendly"||
+          !(mine.status==="active"&&mine.a&&mine.b||mine.status==="pending"&&mine.iam==="a"&&mine.left>0))return;
+        if(!ready()||ME?.id!==uid)return;
+        // Enter the world once. The regular hall startup reads the inbox again.
+        // Never resend a challenge, accept, or leave request during restoration.
+        BWK.enter(true);
+        const visit=BWK._.S;
+        if(!visit||visit.id!==uid)return;
+        visit.returnDuel517=()=>{if(safe()&&ME?.id===uid&&!document.hidden&&!visit.menu&&!window.A516?.busy())window.openArena516?.()};
+      }catch{}finally{cancel.abort()}
+    }
+    setTimeout(resume,100);
+  }
+  try{
+    const raw=sessionStorage.getItem(key);
+    if(raw){sessionStorage.removeItem(key);recover(JSON.parse(raw))}
+  }catch{}
+  return {mark,clear}
+})();
+
 ;(()=>{
   // Only temporary position and activity references live in this tab.
   // The account service is the authority for prizes, progress and balances.
@@ -46670,6 +46804,7 @@ window.buyWardrobe516=wardrobePay516.buy;
   };
   A.on("in",({again},v)=>queueMicrotask(()=>{
     if(again||!v?.inside||BWK._.S!==v)return;
+    if(v.returnDuel517){const resume=v.returnDuel517;delete v.returnDuel517;resume();return}
     const uid=v.id,save=read(uid),f=A.flag("angler145");
     if(!save){
       // A tab on the previous release could leave a pending cast without
@@ -46847,7 +46982,7 @@ window.buyWardrobe516=wardrobePay516.buy;
    heroAudioStop();arAmbStop(true);BWK.api.hold("arena516",true); BWK.api.world()?.radio147?.(true);
    if(sb?.channel)try{channel=sb.channel("bw-arena516",{config:{private:true}}).on("broadcast",{event:"refresh"},()=>ui()?.scores()).subscribe()}catch{}
   },
-  leave(){stopChampion12();back();pvpBoxClose();if(channel)try{sb.removeChannel(channel)}catch{}channel=null;BWK.api.hold("arena516",false);BWK.api.world()?.radio147?.(false)},
+  leave(){PVP.requestUntil=0;PVP.refreshHold=null;duelReturn517.clear();stopChampion12();back();pvpBoxClose();if(channel)try{sb.removeChannel(channel)}catch{}channel=null;BWK.api.hold("arena516",false);BWK.api.world()?.radio147?.(false)},
   busy:()=>!!BWK._.S?.win||!!BWK._.S?.door149||!!BWK._.S?.read149,
   board:async()=>{const r=await sb.rpc("arena_board516");if(r.error)throw Error("Standings offline");return r.data},
   players:()=>BWSocial.players(),list12:()=>BWSocial.list12(),
@@ -46883,10 +47018,10 @@ window.buyWardrobe516=wardrobePay516.buy;
    if(REQ9.w&&REQ9.key)throw Error("Finish your current invitation first.");
    await liveWarnGate();
    if(!owner||ME?.id!==owner||!ui()?.inside||ARENA||(valid&&!valid()))throw Error("The arena session changed.");
-   const {data:d,error}=await sb.rpc("pvp_challenge",{p_to:target,p_mode:"friendly",p_hero:u.id,p_stake:{}});
+   const {data:d,error}=await duelRequest517("pvp_challenge",{p_to:target,p_mode:"friendly",p_hero:u.id,p_stake:{}});
    if(d?.tutorial)TUT.done=false;
    if(error||!d?.ok)throw Error(d?.reason||"Couldn’t send challenge");
-   if(ME?.id===owner){p4Remember(d.id,u.id);pvpPoll(true)}
+   if(ME?.id===owner){duelReturn517.mark(owner,d.id);p4Remember(d.id,u.id);pvpPoll(true)}
   },
   poll(){if(!ARENA&&!PVP.busy)pvpPoll()},
   valid:id=>typeof id==='string'&&Object.hasOwn(HMAP,id)&&/^[a-z0-9-]{1,85}$/.test(id),
