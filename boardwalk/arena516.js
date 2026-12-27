@@ -1,4 +1,4 @@
-import {ringside,saluteRig} from './ringside.js?v=a2b5714a53';
+import {ringside,saluteRig} from './ringside.js?v=6e00a677e9';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
@@ -515,7 +515,15 @@ function bowl(){
   for(let i=2-halfX;i<halfX-2;i+=2)steel.tube(i,13.4,z,i+1,14.7,z,.058,.058,rim,5),steel.tube(i+1,14.7,z,i+2,13.4,z,.058,.058,rim,5)
  }
  steel.box(0,15.6,0,2*halfX,.22,2*halfZ,0x0f1323);
- floor.box(0,-.53,0,14.6,1,13,0x141c36);
+ // A single stretched canvas meets the apron. Build only the vertical
+ // perimeter below it, so the underside never pokes through at an angle.
+ for(const side of [-1,1]){
+  for(const [lo,hi,color] of [[-1.02,-.077,0x141c36],[-.077,.005,0x36486a]]){
+   const x=7.3*side,z=6.5*side;
+   floor.panel([-x,lo,z],[x,lo,z],[x,hi,z],[-x,hi,z],color);
+   floor.panel([x,lo,z],[x,lo,-z],[x,hi,-z],[x,hi,z],color)
+  }
+ }
  // Trim strips follow the apron. A solid luminous slab through the middle
  // of the platform used to appear as a gold block in portrait battles.
  for(const y of [.12,.72,.84])for(const edge of [-1,1]){
@@ -523,7 +531,7 @@ function bowl(){
   apron.box(0,y,edge*6.514,14.682,.036,.044,tint);
   apron.box(edge*7.318,y,0,.046,.036,13.071,tint)
  }
- floor.box(0,-.043,0,14.6,.084,13,0x36486a);
+
  apron.mesh(frame,true);corners(frame,masks);
  floor.mesh(ring);
  
@@ -566,7 +574,8 @@ function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=f
  const c=document.createElement('canvas');[c.width,c.height]=dims;
  const g=c.getContext('2d');bake(g,...dims);
  const ink=signInk(c,{transparent,depthWrite:!transparent});
- const mesh=new T.Mesh(new T.PlaneGeometry(w,h),ink);
+ const segments=flat&&w>12?12:1;
+ const mesh=new T.Mesh(new T.PlaneGeometry(w,h,segments,segments),ink);
  mesh.position.set(...at);mesh.rotation.y=yaw;if(flat)mesh.rotateX(-pi/2);
  parent.add(mesh);return mesh
 }
@@ -795,7 +804,7 @@ function groundPaint(room,ring,map){
   g.fillStyle='#d9b271';g.fill(new Path2D('M-116 -172 L0 -270 116 -172 0 -210 Z'))
  },[1024,768],true,true);
  pad.name='1v1 challenge mat';
- painted(ring,[0,.005,0],14.59,12.99,0,(g,w,h)=>{
+ painted(ring,[0,.005,0],14.6,13,0,(g,w,h)=>{
   const gold='#d9bb7f',white='#eee4ca';
   g.translate(w/2,h/2);
   const wash=g.createRadialGradient(0,-90,60,0,0,900);
@@ -1217,7 +1226,9 @@ function seatSections(parent){
 // Broadcasts are display snapshots. They carry no authority over scores, HP, rewards or wearables.
 // Map authoritative combat units to the larger stage equally for both
 // cameras. Physics and cast timing stay in the match coordinate system.
-const scale=1.93, deck=.96;
+// Keep even the diagonal corner posts beyond the fighters’ soles. The
+// foreground model and its camera use this same uniform world scale.
+const scale=1.85, deck=.96;
 function verify(d,api){
  if(!d||typeof d.id!=='string'||!/^(duel|training)\d{1,18}$/.test(d.id)||!Array.isArray(d.fighters)||d.fighters.length!==2)return null;
  for(const o of d.fighters)if(!api.valid(o?.hero)||!/^[\w -]{0,35}$/.test(o.name)||![o.x,o.y,o.z??0,o.yaw,o.size,o.hp,o.t,o.flash].every(Number.isFinite)||Math.abs(o.x)>4.4||Math.abs(o.y)>3||Math.abs(o.z??0)>4.25||o.size<.2||o.size>2.6||Math.abs(o.t)>1000)return null;
@@ -1293,12 +1304,22 @@ function spectator(hall,api){
   dt=Math.min(last,.12);last=0;
   actors.forEach(({mesh,a,halo,M},i)=>{
    const o=d.fighters[i],newMove=o.name!==a.name;
+   // A freshly witnessed result gets one salute. A champion loaded from a
+   // previous result or a late-joining spectator stays in a quiet pose.
+   const salute=d.ceremony12&&performance.now()-d.ceremony12<2200;
+   if(salute&&!a.saluted12){
+    a.saluted12=true;H.play(a,'victory',{blend:.12})
+   }
    if(d.podium){halo.material.color.setHex(gold);halo.material.opacity=.52}
-   if(newMove)H.play(a,o.name,{loop:/^(walk|idle|rest|block)$/.test(o.name),blend:.06});
+   if(newMove&&!salute)H.play(a,o.name,{loop:/^(walk|idle|rest|block)$/.test(o.name),blend:.06});
    if(!d.podium&&(newMove||Math.abs(a.t-o.t)>.18))a.t=Math.max(0,o.t);
    const alpha=1-Math.exp(-dt*23),turn=o.yaw-a.yaw;
    for(const k of ['x','y','z','size'])a[k]+=((o[k]??0)-a[k])*alpha;
    a.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*alpha;
+   if(!d.podium){
+    a.plane11={x:Math.sin(a.yaw),z:Math.cos(a.yaw)};
+    a.baseX11=a.x;a.baseZ11=a.z;a._to=a.yaw
+   }
    a.guard=!!o.guard;H.step(a,dt);E.skinCPU(a);E.modelM(a,M);
    mesh.geometry.attributes.position.needsUpdate=true;
    mesh.matrix.fromArray(M);mesh.matrixWorldNeedsUpdate=true;
@@ -1358,10 +1379,10 @@ export function arenaFacade(env){
   completed.add(id);
   if(completed.size>96)completed.delete(completed.values().next().value)
  }
- function finish66(id,hero,relay=true){
+ function finish66(id,hero,relay=true,celebrate=false){
   retire(id);openId='';
   if(!hero||!api.valid(hero)){podium=null;return}
-  podium={id:id||'solo'+(++localRound),podium:true,relay:!!id&&relay,
+  podium={ceremony12:celebrate?performance.now():0,id:id||'solo'+(++localRound),podium:true,relay:!!id&&relay,
    fighters:[{hero,x:0,y:0,yaw:0,size:1.378,t:0,name:'idle',flash:0,guard:false}],fx:[]}
  }
  function ground(){
@@ -1373,7 +1394,7 @@ export function arenaFacade(env){
   localPos(0,0,spawnZ,pi);hall.masks.visible=true;
   env.audio?.arena516?.('hall');scores()
  }
- function fight(){if(!inside)return;hide();stage.clear();retire(podium?.id);podium=null;openId="";fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=false}
+ function fight(){if(!inside)return;hide();stage.clear();retire(podium?.id);podium=null;openId="";fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=true}
  function leave(force=false){
   if(!inside||(!force&&fighting))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
@@ -1528,6 +1549,7 @@ export function arenaFacade(env){
    const text=node(label,'div'),name=node(text,'b'), title=node(text,'span'),tier=node(text,'small');
    const sel=node(label,'select');sel.id=label.htmlFor='hallFighter';sel.setAttribute('aria-label','Select fighter');
    for(const h of d.list){const o=node(sel,'option',null,h.name+' · '+h.rarity+' · Lv '+h.level);o.value=h.id;o.selected=String(h.id)===String(d.sel)}
+   node(play,'p','hReady','All fighters use equal stats. Level and rarity don’t affect combat.');
    const detail=node(play,'p','hReady','Checking trainer…');
    const run=async(mode,target)=>{
     if(n!==calls||fighting)return;
@@ -1831,7 +1853,7 @@ export function arenaFacade(env){
    podium=null;openId=(ongoing.find(d=>d.id===viewId)||ongoing[0]).id
   }else if(ended.length){
    const d=ended[0];
-   finish66(d.id,d.fighters[d.end-1]?.hero,false)
+   finish66(d.id,d.fighters[d.end-1]?.hero,false,true)
   }else openId='';
   return ongoing
  }
@@ -1924,7 +1946,7 @@ export function arenaFacade(env){
   const run=fighting?api.run:null;
   if(!fighting&&!mounted()&&api.run===null&&menu.hidden)layer.style.pointerEvents='auto';
   const event=watched||run&&{id:run.id,fighters:run.act,end:run.over,fx:run.v?.el},happening=!!(fighting||watched);
-  const key=event?.end?'finish':event?.fighters?.some(a=>a?.name==='ultimate'||a?.name==='ko')?'power':event?.fx?.length?'element':event?.fighters?.some(a=>a?.name==='hit')?'hit':now<actedAt?'cheer':happening?'fight':'';
+  const key=event?.end||!fighting&&podium?.ceremony12&&now-podium.ceremony12<2200?'finish':event?.fighters?.some(a=>a?.name==='ultimate'||a?.name==='ko')?'power':event?.fx?.length?'element':event?.fighters?.some(a=>a?.name==='hit')?'hit':now<actedAt?'cheer':happening?'fight':'';
   const label=watched?labels(watched):!fighting&&podium?'Champion  ·  '+api.name(podium.fighters[0].hero).split(',')[0]:'';if(summary.textContent!==label)summary.textContent=label;
   if(key!==lastBeat){
    lastBeat=key;
@@ -1937,16 +1959,17 @@ export function arenaFacade(env){
   if(clip)clip.muted=!!prefs.muted||!prefs.master||prefs.effects===0||document.hidden;
   mood=Math.max(0,mood-dt*.5);
   pointCamera(fighting,dt,watched);
-  if(run?.v?.finish5166&&!hall.salute)hall.salute=saluteRig(hall.room);
-  hall.salute?.(run?.v,scale,deck);
+  const localFinal=run?.v?.finish5166;
+  let ceremony=localFinal?run.v:null;
+  if(!fighting&&podium?.ceremony12&&now-podium.ceremony12<3400){
+   ceremony=podium.fx12??={actors:podium.fighters,finish5166:{start:podium.ceremony12,cheerAt:0,win:0,still:matchMedia('(prefers-reduced-motion: reduce)').matches}}
+  }
+  if(ceremony&&!hall.salute)hall.salute=saluteRig(hall.room);
+  hall.salute?.(ceremony,scale,deck);
   hall.anim(time,happening,Math.min(1,mood),camera);
   hall.masks.visible=true;
-  // Hide only the near-side obstructions. Keep the rear ropes and end
-  // pads connected when an offset camera tracks a fighter into a corner.
-  for(const part of hall.masks.children){
-   const {normal,corner}=part.userData,p=camera.position;
-   part.visible=!(happening||watching())||(normal?normal.dot(p)<2.5:corner[0]*p.x<2.5||corner[1]*p.z<2.5)
-  }
+  // All four ropes and all four posts stay connected at every angle.
+  // Local fighters render in front of this stage in a separate canvas.
   stage.draw(fighting?null:watched||podium,dt);
   for(const [id,o] of peers){
    const a=others.get(id);if(!a||o.busy)continue;
