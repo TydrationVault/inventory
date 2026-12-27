@@ -20133,7 +20133,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612271900";
+const TYD_BUILD = "202612271910";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -44326,12 +44326,6 @@ const BWSocial = (function (A) {
    if(!live(s)||pending)return;
    const n=++read;
    try{
-    if(key==="deliver"){
-     const stillHere=()=>live(s)&&s.panel===panel&&s.surf?.near()?.id==="surfer";
-     if(panel)panel.el.style.visibility="hidden";
-     try{if(!await A.world()?.job517("deliver",3400,"Handing Kai the sail twine",stillHere)||!stillHere())return}
-     finally{if(panel)panel.el.style.visibility=""}
-    }
     const d=await window.BWBag.rpc("bw_coast_action516");
     if(n!==read||!live(s)||pending)return;
     receive(d);
