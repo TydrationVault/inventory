@@ -17,7 +17,7 @@ const swimLine=z=>Math.max(0,z-33)*.318+49;
 export function seaFloor(x,z){
  if(onSea(x,z)||x>=45.2&&x<=63.5&&z>=32.25&&z<=51.58)return [0,'water']
 }
-export const waterPose=pose=>pose==='sail'||pose==='ski'||pose==='rescue'||pose==='swim'||pose==='paddle';
+export const waterPose=pose=>pose==='sail'||pose==='ski'||pose==='surfboard'||pose==='rescue'||pose==='swim'||pose==='paddle';
 export function surfRoute(env){
  const {m,cam,blocked,inside,face,audio,changed}=env;
  const lights=[{x:43.2,z:40},{x:61.8,z:43.8},{x:49.5,z:52.75}];

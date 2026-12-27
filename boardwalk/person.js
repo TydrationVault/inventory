@@ -446,7 +446,7 @@ export async function person(avatar,signal){
  const capeTilt=group.matrix.clone();
  // The Mastery Cape is a separate procedural mesh. Toggle it on this
  // rig immediately, even if the rest of a new outfit is still loading.
- let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
+ let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
  function setMastery(on){
   wearingMastery=on===true?"Mastery Cape":on;
   if(!on&&cloth)cloth(null)
@@ -456,7 +456,7 @@ export async function person(avatar,signal){
  const floorY=group.position.y;
  let landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- let surfStage='',surfTime=0,prone=false;
+ let surfStage='',surfTime=0,prone=false,standing173=false;
  // The actor's pivot stays at the waterline. Roll only the rig into the
  // prone pose so its heading, follow camera and board share one origin.
  function surf(stage,time){
@@ -465,15 +465,24 @@ export async function person(avatar,signal){
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
  function update(dt,distance,speed=dt>0?distance/dt:0,air,low=0){
   v.life+=dt;v.t=v.life;
-  const mounted515=['atv','ski','rescue'].includes(surfStage);
+  const mounted515=['atv','ski','rescue','surfboard'].includes(surfStage);
   if(mounted515){distance=blend=0;air=null}
   const water=surfStage==='paddle'||surfStage==='swim';
+  if(surfStage==='surfboard'){
+   // Keep soles on the same rolling deck as the hull, with a level head.
+   group.rotation.set(.012*Math.sin(3.58*surfTime)-Math.min(1,speed/4.4)*.03,0,
+    (group.userData.boardBank173||0)*.78+.018*Math.sin(surfTime*3.3));
+   group.position.set(0,floorY+.107+.022*Math.sin(surfTime*3.3),0);
+   standing173=true
+  }else if(standing173){
+   standing173=false;group.rotation.set(0,0,0);group.position.set(0,floorY,0);group.userData.boardBank173=0
+  }
   if(water){
    distance=blend=0;air=null;
    group.rotation.x=Math.PI/2+(group.userData.dive517||0);
    group.position.y=(surfStage==='paddle'?.092+.157*scale:.01)+.016*Math.sin(surfTime*2.6);
    group.position.y-=.94*scale*Math.cos(group.rotation.x);group.position.z=-.94*scale*Math.sin(group.rotation.x);
-  }else if(prone){
+  }else if(prone&&surfStage!=='surfboard'){
    group.rotation.x=0;group.position.y=floorY;group.position.z=0
   }
   prone=water;
@@ -495,7 +504,7 @@ export async function person(avatar,signal){
   if(air?.flying&&!wasFlying)lead=phase<.5?1:-1;
   wasFlying=!!air?.flying;
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
-  const stage=surfStage&&surfStage!=='idle',task=!!(stage||signal516||low||wasFlying||group.userData.cup149||group.userData.beachPose||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
+  const stage=surfStage&&surfStage!=='idle',task=!!(stage||signal516||low||wasFlying||group.userData.cup149||group.userData.scan173||group.userData.beachPose||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
   v.task67=mix(v.task67,task?1:0,1-Math.exp(-dt*(task?18:8)));
   if(task&&v.task67>.9999)v.task67=1;
   if(!task&&v.task67<.0001)v.task67=0;

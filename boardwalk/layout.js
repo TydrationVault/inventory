@@ -2,8 +2,8 @@
 // Matching endcaps across the north-south axis. Each booth shares its
 // transform with the action zone, physics, camera, audio and walking guide.
 const plazaZ=60;
-function service(sign,r){
- const x=r*Math.cos(1),z=plazaZ+sign*r*Math.sin(1),yaw=Math.atan2(-x,60-z),s=Math.sin(yaw),c=Math.cos(yaw);
+function service(angle,r){
+ const x=r*Math.cos(angle),z=plazaZ+r*Math.sin(angle),yaw=Math.atan2(-x,60-z),s=Math.sin(yaw),c=Math.cos(yaw);
  const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
  const near=(m,width,range)=>{
   const dx=m.x-x,dz=m.z-z,f=dx*s+dz*c;
@@ -13,7 +13,7 @@ function service(sign,r){
 }
 // Set each back wall just inside the rail. Different counter depths give
 // the same service clearance and keep fishing bays clear of the endcaps.
-export const market149=service(-1,13.73),trainer149=service(1,13.35);
+export const market149=service(-1.128,13.73),trainer149=service(1.108,13.35);
 export const vaultCenter=Object.freeze({x:0,z:73.2});
 // Looking at Ring Toss from the plaza, local right runs towards the bridge.
 function attraction(id,name,label,angle,r,width,depth){
@@ -21,14 +21,14 @@ function attraction(id,name,label,angle,r,width,depth){
  const yaw=Math.atan2(-x,plazaZ-z),s=Math.sin(yaw),c=Math.cos(yaw);
  return Object.freeze({id,name,label,x,z,yaw,s,c,width,depth,at:(u,v)=>[x+c*u+s*v,z-s*u+c*v]})
 }
-export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-1.175,12.66,1.98,2.62);
-export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',-.866,13.43,3.68,1.64);
-export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',1.084,13.43,3.68,1.64);
+export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',1.035,8.24,3.10,7.00);
+export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel', -1.128,13.43,3.68,1.64);
+export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',Math.PI-.775,13.43,3.68,1.64);
 export const kiosks = [
- ['rings','Ring Toss',-.49,0xb2453e,0xef7154],
+ ['rings','Ring Toss',-.627,0xb2453e,0xef7154],
  ['cans','Can Knockdown',-.091,0x106762,0x27b6a4],
- ['hoops','Hoop Shot',.314,0x2c5388,0x4b91ce],
- ['prizes','Prize Counter',.720,0x753953,0xce6075]
+ ['hoops','Hoop Shot',.445,0x2c5388,0x4b91ce],
+ ['prizes','Prize Shop',Math.PI+.773,0x753953,0xce6075]
 ].map(([id,name,angle,paint,trim])=>{
  const x=-12.77*Math.cos(angle),z=plazaZ+12.77*Math.sin(angle);
  const yaw=Math.atan2(-x,plazaZ-z);
@@ -41,7 +41,7 @@ export function nearestGame(pos){
  for(const k of attractions){
   const dx=pos.x-k.x,dz=pos.z-k.z,f=k.s*dx+k.c*dz;
   const d=dx*dx+dz*dz;
-  if(f>0 && f<3.05 && Math.abs(k.c*dx-k.s*dz)<(k===laserStand?1.24:k.width?1.82:2.48) && d<cost){best=k;cost=d}
+  if(f>0 && f<3.05 && Math.abs(k.c*dx-k.s*dz)<(k===laserStand?1.59:k.width?1.82:2.48) && d<cost){best=k;cost=d}
  }
  return best;
 }
@@ -50,7 +50,7 @@ export const fairSolids=[...attractions,
   {...market149,width:3.56,depth:1.62},
   {...trainer149,width:3.28,depth:2}
  ].flatMap(({x,z,c,s,width=4.5,depth=2.50})=>{
- const out=[],n=Math.abs(s*c)<.01?1:8;
+ const out=[],n=Math.abs(s*c)<.01?1:depth>5?16:8;
  for(let i=0;i<n;i++){
   const u=width*((i+.5)/n-.5);
   for(let j=0;j<n;j++){

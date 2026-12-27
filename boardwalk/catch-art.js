@@ -218,6 +218,8 @@ draw['eclipse-cape']=()=>cloak152('#7033ca','#ffb6f0',dot(96,103,36,pearl)+dot(1
 draw['hoops-skill-cape']=()=>cloak152('#1845c3','#70e0ff',dot(96,95,30,'#ff9528')+stripe('M67 95H125M96 66V124M77 74Q98 95 77 116M115 74Q94 95 115 116',ink,4,1)+stripe('M58 126H134',pearl,6,1));
 draw['cans-skill-cape']=()=>cloak152('#b92536','#ffbf42',[[96,83],[76,119],[116,119]].map(([x,y])=>path('M'+(x-16)+' '+(y-18)+'h32v36h-32Z',pearl,ink,3)+path('M'+(x-15)+' '+(y-11)+'h30v22h-30Z','#fb484f')+glimmer(x,y,9,pearl)).join(''));
 draw['rings-skill-cape']=()=>cloak152('#ab2281','#ff92db',path('M88 66H104V86L111 96V137H81V96L88 86Z','#11c6b8',pearl,3)+stripe('M72 85C31 95 65 108 114 94Q155 80 119 80M70 109C29 123 72 130 124 119Q154 112 125 106',gold,7,1));
+draw['tidefinder-cape']=()=>cloak152('#005153','#ffc751',dot(90,103,31,gold)+dot(90,103,25,ink)+stripe('M110 80L136 55',gold,8,1)+path('M70 99L80 89H100L110 99L90 119Z','#38ecd0',pearl,3)+stripe('M70 99H110',pearl,2,1));
+for(const [i,c] of ['#ffb531','#2de8d6'].entries())draw['finder'+(i+1)]=()=>stripe('M49 141L132 45L157 64',ink,17,1)+stripe('M49 141L132 45L157 64','#b5dbe3',9,1)+stripe('M85 101L130 46L159 66',c,14,1)+path('M90 46L115 23L142 46L114 73Z',ink,c,6)+stripe('M104 45L113 49L121 40',c,4,1)+path('M14 145a41 19 0 1 0 82 0a41 19 0 1 0 -82 0','none',ink,14)+path('M14 145a41 19 0 1 0 82 0a41 19 0 1 0 -82 0','none',c,6)+stripe('M124 93Q151 111 124 129M140 79Q177 111 140 144',c,5,1);
 draw['fishing-skill-cape']=()=>cloak152('#005777','#52ffec',path('M68 105Q98 57 149 88Q137 117 100 116L87 125L82 115L68 110L49 123V89Z','#3ff7df',pearl,3)+dot(125,92,6,ink)+stripe('M54 137Q76 121 103 135Q129 146 147 117',pearl,4,1));
 
 import {itemWheelRewards517} from './wheelrewards517.js?v=517wheel1';

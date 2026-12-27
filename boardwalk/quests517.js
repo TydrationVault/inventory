@@ -5,14 +5,15 @@ import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {sign} from './tackle.js?v=2612271115';
 import * as land from './land.js?v=2612271115';
+import {bayPoints} from './dock.js?v=7f56554600';
 import {market149,trainer149,kiosks} from './layout.js?v=0728212e06';
 
 const PI=Math.PI,ORDER=['kai','pip','marlow','dot','coco','mack','juniper','rosie','rook'];
 const prizes=kiosks.find(k=>k.id==='prizes');
 const beside=(k,u,v)=>[k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c];
-// Dot keeps to the Vault side of the Prize Counter. Her spot is outside the
+// Dot stands between the two shops, facing the plaza. Her spot is outside the
 // counter's own talk zone, so a visit to the counter works as before.
-const [dotX,dotZ]=beside(prizes,-1.95,5.2);
+const [dotX,dotZ]=beside(prizes,-1.55,5.35);
 // key: the arrow's stop. mark: the badge above the person. shop: titles of the
 // windows that belong to this person.
 export const folk={
@@ -36,7 +37,7 @@ const newcomers={
 // sea: out in the water, the arrow leads to the beach first. deck: only counts
 // up on the pier, never from the sand below it.
 export const stops={
- dotGuide:[...beside(prizes,-2.1,6.15),2.6,'Dot · Arcade host','On the round dock, in front of the gap between the Prize Counter and Item Wheel.'],
+ dotGuide:[...beside(prizes,-1.42,6.40),2.6,'Dot · Arcade host','On the round dock, in front of the gap between Pier Supply and the Prize Shop.'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the free Studio.'],
  beachEast:[30,31,4,'Water’s edge','The end of the sand on Kai’s side.'],
  beachWest:[-33,30,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
@@ -54,7 +55,7 @@ export const stops={
  gearEast:[50.6,53.2,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
  gearMid:[42.2,58.5,4,'Sunken gear 2','On the seabed past the red boat.','sea'],
  gearFar:[41.4,65,4,'Sunken gear 3','On the seabed, the farthest one.','sea'],
- ...Object.fromEntries([[10.53,50.29],[12.04,52.25],[13.2,54.44],[13.96,56.79],[13.96,63.21],[13.2,65.56],[12.04,67.75],[10.53,69.71]].map(([x,z],i)=>['bay'+(i+1),[x,z,2.2,'Fishing Bay '+(i+1),'Along the outer rail of the round pier.','deck']]))
+ ...Object.fromEntries(bayPoints.map(({x,z,number},i)=>['bay'+(i+1),[x,z,2.2,'Fishing Bay '+number,'Along the outer rail of the round pier.','deck']]))
 };
 
 const BOOK='Harbor Book';
@@ -198,7 +199,7 @@ function crew(env,onReady){
 const CALLS={
  fish_cast:'fish_cast',fish_reel:'fish_landed',fish_recover:'fish_landed',fish_kit:'fish_kit kit_taken',bait_daily:'bait_free',
  fish_sell_pearls:'fish_sold gear_level',order_pearl_claim:'goal_claimed gear_level',fish_upgrade:'gear_level gear_bought bait_bought',
- game_finish:'round_done',bw_laser_finish517:'round_done',bw_wheel516:'wheel',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
+ game_finish:'round_done',bw_laser_finish517:'round_done',bw_laser_finish5172:'round_done',bw_wheel516:'wheel',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
  trainer_lesson:'dog_lesson',dog_train:'trick',dog_practice:'trick trick_practice',dog_feed:'dog_fed',dog_name:'dog_named collar',
  collar_ticket_buy:'collar dog_named',hm_ticket_buy:'dog_adopted home_owned',treat_give153:'treat_given',treat_buy153:'treat_bought treats_bought',
  food_daily:'dog_food food_taken',food_buy:'dog_food food_taken',home_show:'shown unshown',home_armor515:'statue',home_prefs:'home_style',home_use:'home_moved home_owned',
@@ -989,7 +990,7 @@ export function quests517(kit,first){
   return hit
  }
  // What the player has open right now, by the names the stories use.
- const TITLES={'Map · Choose a stop':'map','Boardwalk Guide':'guide','Players':'players','Boardwalk wallet':'wallet','Activities':'howto','How to play':'howto','Pier Supply':'pipshop','Prize Counter':'prizes','Shore Street':'homes','Wardrobe':'wardrobe','Room style':'roomstyle','Home shelves':'shelves','Beach Rentals':'rentals','Food bowls':'dogfood','Dog treats':'treats','Adopt a dog':'dogs','Pet preview':'dogs','My Vault':'myvault','Displays':'displays','Private inbox':'inbox','Sand sculptures':'sand','Guests & privacy':'guests','Ticket exchange':'exchange','My bag':'bag','Name & collar':'collar'};
+ const TITLES={'Map · Choose a stop':'map','Boardwalk Guide':'guide','Players':'players','Boardwalk wallet':'wallet','Activities':'howto','How to play':'howto','Pier Supply':'pipshop','Prize Shop':'prizes','Shore Street':'homes','Wardrobe':'wardrobe','Room style':'roomstyle','Home shelves':'shelves','Beach Rentals':'rentals','Food bowls':'dogfood','Dog treats':'treats','Adopt a dog':'dogs','Pet preview':'dogs','My Vault':'myvault','Displays':'displays','Private inbox':'inbox','Sand sculptures':'sand','Guests & privacy':'guests','Ticket exchange':'exchange','My bag':'bag','Name & collar':'collar'};
  const TACKLE={Quests:'fishgoals',Guide:'fishguide',Gear:'gear',Sell:'sell'},SET=['voice','','','controls'];
  function windowsOpen(){
   const out=[],w=S.v.win;
@@ -1006,7 +1007,7 @@ export function quests517(kit,first){
     const k=w.body.querySelector('.bb-tabs [aria-pressed=true]')?.textContent;
     if(k==='Fish')out.push('cooler');if(k==='My Vault')out.push('myvault')
    }
-   if(t==='Prize Counter'&&w.body.querySelector('.crest515')?.offsetWidth)out.push('capes');
+   if(t==='Prize Shop'&&w.body.querySelector('.crest515')?.offsetWidth)out.push('capes');
    if(t==='The Vault'&&w.body.querySelector('.wv-odds,.wv-summary')?.offsetWidth)out.push('odds')
   }
   if(document.querySelector('#wvDialog516 :is(.wv-odds,.wv-summary)')?.offsetWidth)out.push('odds');
@@ -1154,7 +1155,7 @@ export function quests517(kit,first){
    if(!S.target||['kaiGuide','market','cans','wheel516'].includes(S.target))lead517(aim(t))
   },
   stops:()=>Object.keys(stops),
-  arrived:(k,m)=>k.startsWith('bay')&&stops[k]?A.world()?.nearby?.()?.spot>=0:!!stops[k]&&m<=Math.min(3,stops[k][2]),
+  arrived:(k,m)=>k.startsWith('bay')&&stops[k]?bayPoints[A.world()?.nearby?.()?.spot]?.number===bayPoints[Number(k.slice(3))-1]?.number:!!stops[k]&&m<=Math.min(3,stops[k][2]),
   // Most new stops have nothing to press. Null keeps the normal words.
   here(k){
    if(!stops[k]||k.startsWith('bay')||town.near())return null;

@@ -49,10 +49,10 @@ export function actions(v,r,group){
   v.fingers.fill(0);
   group.userData.showCup149=false;
   const cup=group.userData.cup149&&(!surfStage||surfStage==='idle')&&!low&&!kind;
-  const mounted515=['atv','ski','rescue'].includes(surfStage);
+  const mounted515=['atv','ski','rescue','surfboard'].includes(surfStage);
   const chore=group.userData.work517,pull=group.userData.pull517;
   const prep=group.userData.divePrep;
-  const surfing=prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const surfing=group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -96,7 +96,7 @@ export function actions(v,r,group){
    }
    direct(n,n+'Middle4',hand);
    // Keep the thumb up on a closed hand and the palm outward in a wave.
-   if(cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
+   if(group.userData.scan173||cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
     const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
     const thumb=[W[i+8],W[i+9],W[i+10]];
     const target=kind==='wave'?X:Y;
@@ -127,6 +127,12 @@ export function actions(v,r,group){
     direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
    }
    k=weight
+  }
+  if(group.userData.scan173){
+   const {u,v:reach}=group.userData.scan173;
+   k=1;body(.083,-.14*u,.016*u,.24);
+   arm('Right',[-.301-.167*u,.989-.038*reach,.332+.108*reach],[-.29*u,-.15,1],1.54);
+   return
   }
   if(group.userData.rescuePose){
    // The same swimmer keeps a full rig through the ring, the passenger
@@ -281,6 +287,23 @@ export function actions(v,r,group){
     body(sewing?.12:.37+.09*wave,.11*wave,0,.15);
     arm('Left',[.18,sewing?1.36:haul?.84:.96,.47],[0,1,0],.98);
     arm('Right',[-.15-.13*wave,sewing?1.34+.12*wave:1.04+.16*wave,.41+.18*cos(surfTime*7.56)],[0,.2,1],1.18);
+    return
+   }
+   if(surfStage==='surfboard'){
+    // Left foot forward, rear knee flexed and both arms counterbalancing the rail.
+    const bank=group.userData.boardBank173||0,drive=Math.min(1,speed/4.4);
+    const pulse=sin(3.3*surfTime),drop=.114+.075*drive+.023*pulse+.12*Math.abs(bank);
+    const feet=both.map(([side])=>pos(side+'Foot')[1]);
+    for(let i=0;i<v.body.n;i++){W[16*i+13]-=drop;W[16*i+12]-=bank*.19}
+    rot('Hips',Y,-.84);
+    body(.085+.071*drive,.46+.08*pulse,bank*.62,.015);
+    rot('Neck',Y,.53);
+    for(const [side,g] of both){
+     const front=g>0;
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[front?.039:.068,feet[+front],front?.266:-.31],[-.84,.05,front?.98:-.46]);
+     direct(side+'Foot',side+'ToeBase',[-.80,-.46,front?.56:.06]);
+     arm(side,[front?.25:-.48,1.022+.08*pulse+bank*g,.55*g-.055],[front?.18:-.4,-.49,.75*g],.19)
+    }
     return
    }
    if(mounted515){

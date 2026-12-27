@@ -80,7 +80,7 @@ export function soundscape(signal,settings,ctx,places=null){
  if(places){
   const {shop,spots,kiosks}=places;
   add('tackle-shop',shop.x,shop.z,3.8,6.5);
-  for(const p of spots)add('tackle-shop',p.x,p.z,1.53,2.30);
+  for(const p of spots)if(!p.retired)add('tackle-shop',p.x,p.z,1.53,2.30);
   // Beach sound fades in from the edge of Coco's stools. Keep the
   // approach to the stairs and the other counters on their own tracks.
   add('tiki-reggae',19.5,6.3,4.3,8.1);
@@ -285,6 +285,20 @@ export function soundscape(signal,settings,ctx,places=null){
   motor.src.playbackRate.setTargetAtTime((jet?.72:.82)+speed*(jet?.48:.59),t,.105);
   motor.g.gain.setTargetAtTime((jet?.165:.215)+speed*(jet?.19:.26),t,.085)
  }
+ function ping173(tier,n,deep){
+  if(dead||signal.aborted||settings.muted||document.hidden||ac.state!=='running'||!settings.effects)return;
+  const t=ac.currentTime,hz=(tier===1?490:deep?982:703)+n*23;
+  const pulse=(at,f,volume,kind)=>{
+   const osc=ac.createOscillator(),amp=ac.createGain();
+   osc.type=kind;osc.frequency.setValueAtTime(f,at);
+   amp.gain.setValueAtTime(0,at);amp.gain.linearRampToValueAtTime(volume,at+.005);
+   amp.gain.exponentialRampToValueAtTime(.0001,at+.083);
+   osc.connect(amp);amp.connect(feet);osc.start(at);osc.stop(at+.092);
+   osc.onended=()=>{amp.disconnect();osc.disconnect()}
+  };
+  pulse(t,hz,.073+n*.028,tier===1?'triangle':'sine');
+  if(tier===2)pulse(t+.024,hz*(deep?1.5:2),.032+.009*n,'sine')
+ }
  function wheel516(prize=0){
   if(dead||signal.aborted||settings.muted||document.hidden||ac.state!=='running'||!settings.effects)return;
   if(prize){
@@ -399,7 +413,7 @@ export function soundscape(signal,settings,ctx,places=null){
      settings.muted||!settings.effects||!settings.master||ac.state!=='running')return;
   visitorEnd=play(key,visitors,0,clips[key].duration,.005,.09,1,volume)
  }
- return {visitor,hushVisitors,arena516,wheel516,engine516,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {ping173,visitor,hushVisitors,arena516,wheel516,engine516,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

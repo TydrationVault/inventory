@@ -75,6 +75,7 @@ function special(c,kind,paint,poly,disc,frame,gem){
 }
 // Four skill crests woven into the same cloth and collar as the prize capes.
 const crests515={
+ 'Tidefinder Cape':['#071734','#073b46','#008f87','#ffcf60','#dbfff1'],
  'Fishing Mastery Cape':['#021738','#0d4580','#00a8a4','#5cffee','#f6ffff'],
  'Ring Toss Mastery Cape':['#220a49','#57096c','#f23ea9','#ff82ea','#fff1ff'],
  'Can Knockdown Mastery Cape':['#211136','#941333','#ff4649','#ffbb53','#fffdcc'],
@@ -125,7 +126,12 @@ function embroidered515(c,name,paint,poly,disc,frame,gem){
   poly(edge,[0,-173],[18,-198],[0,-235],[-18,-198]);gem(0,-198,19);c.rotate(Math.PI/2)
  }
  c.shadowColor=edge;c.shadowBlur=13;
- if(name==='Hoop Shot Mastery Cape'){
+ if(name==='Tidefinder Cape'){
+  rim(-26,28,93,edge,14);rim(-26,28,66,silk,6);
+  path('M45 -38L110 -126M-123 81Q-80 42 -35 81T76 81',edge,18);
+  poly('#51ffe4',[-81,7],[-54,-21],[0,-21],[26,7],[-26,56]);path('M-81 7H26M-54 -21L-26 56L0 -21',ink,6);
+  gem(93,-104,21)
+ }else if(name==='Hoop Shot Mastery Cape'){
   // Hexagonal net with a fireball above the illuminated rim.
   path('M-102 43L-62 142H62L102 43M-82 43L-4 142M-30 43L44 142M30 43L76 105M82 43L4 142M30 43L-44 142M-30 43L-76 105',silk,7);
   rim(0,40,121,'#ff6320',17,.115);rim(0,38,121,'#fff6bd',5,.115);

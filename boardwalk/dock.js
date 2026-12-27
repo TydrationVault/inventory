@@ -3,10 +3,18 @@ export const centerZ=60, radius=16, walkRadius=15.30;
 const railR=radius-.19, steps=50, turn=2*Math.PI/steps, seatZ=73.25;
 const benches=[], lamps=[3,6,19,22,28.4,33.1,37.5,41.9,46.55];
 const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
-// Four casting bays either side of the service counter. Leave room for
+// Three casting bays either side of the service counter. Leave room for
 // the rod swing and the full approach to both neighbouring stalls.
 export const counter={x:13.73,z:centerZ},castingRadius=14.32;
-export const castingAngles=[-.745,-.572,-.399,-.226,.226,.399,.572,.745];
+// Keep receipt IDs stable for in-flight catches and the daily tour. The
+// two retired IDs alias a neighbour only for guiding a saved older task.
+export const castingAngles=[-.525,-.373,-.221,.221,.373,.525];
+export const bayNumbers=[1,2,3,3,4,4,5,6],activeBays=[0,1,3,4,6,7];
+export const bayPoints=bayNumbers.map((number,id)=>{
+ const a=castingAngles[number-1];
+ return {x:castingRadius*Math.cos(a),z:counter.z+castingRadius*Math.sin(a),
+  yaw:Math.PI/2+a,number,retired:!activeBays.includes(id)}
+});
 export const lampPositions=lamps.map(i=>polar(railR,i*turn,5.39));
 export const dockSolids=[
  [counter.x-.07,counter.x+1.66,centerZ-1.4,centerZ+1.4,2,5.04],

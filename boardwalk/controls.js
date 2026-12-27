@@ -22,7 +22,15 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  // Only real input starts a hold. Check the clock on release as well as
  // on animation frames, so a slow frame cannot miss the three-second mark.
  const holdMs=3000;
- let holdStart=null,autoRun=false;
+ let holdStart=null,autoRun=false,padRun=0;
+ // The host exposes its API as a global lexical const in the classic script.
+ const visit=()=>typeof BWK==='undefined'?window.BWK?.api:BWK?.api;
+ function canAutoPad(){
+  if(root.dataset.shore173||water||boostMode||paused||document.hidden||crouch||thumb||window.hall516?.fighting)return false;
+  if(document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]'))return false;
+  const world=visit()?.world?.();
+  return !world?.surf?.wet&&!world?.town?.entering
+ }
  function indicate(){
   const mode=autoRun?'auto':thumb&&dy<-.85&&!sprint.hidden?'running':'idle';
   if(mode===stick.dataset.bwStick)return;
@@ -33,17 +41,19 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   dot.firstChild.style.display=mode!=='idle'?'block':'none';
   dot.style.backgroundColor=mode!=='idle'?'#9bf8df':'#fffc'
  }
- function disarm(){holdStart=null;autoRun=false;indicate()}
+ function disarm(){holdStart=null;autoRun=false;padRun=0;indicate()}
  function cancelRun(){
   thumb=null;dx=dy=0;dot.style.transform='';disarm()
  }
  function trackHold(){
+  if(root.dataset.shore173)return;
   if(autoRun||paused||document.hidden||boostMode||water||crouch)return;
   const forward=thumb?dy<-.85:pressed.has('KeyW')&&(pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   if(forward&&!pressed.has('KeyA')&&!pressed.has('KeyS')&&!pressed.has('KeyD'))holdStart??=performance.now();
   else holdStart=null
  }
  function checkHold(){
+  if(root.dataset.shore173)return;
   if(holdStart===null||performance.now()-holdStart<holdMs)return;
   holdStart=null;
   if(!paused&&!document.hidden&&!water&&!boostMode&&!crouch){autoRun=true;indicate()}
@@ -58,11 +68,12 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
  let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
  function releasePad(){
+  if(padRun)disarm();
   boostPad=false;padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;padJog=fullForward=zoomReady=false
  }
  const button=document.createElement('button');
  button.type='button';button.setAttribute('aria-label','Jump');button.dataset.bwJump='true';
- button.style.cssText='position:absolute;right:clamp(20px,8vw,72px);bottom:calc(53px + env(safe-area-inset-bottom));width:78px;height:78px;min-width:0;min-height:0;box-sizing:border-box;padding:0;margin:0;border-radius:50%;border:1.5px solid #fff6cbec;box-shadow:inset 0 0 0 5px #ffffff1a,0 3px 10px #06193536;background:#071e39a8;color:white;font:700 13px/16px Arial,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;flex-direction:column;align-items:center;justify-content:center;gap:2px';
+ button.dataset.jump173='';button.style.cssText='position:absolute;right:clamp(20px,8vw,72px);bottom:calc(53px + env(safe-area-inset-bottom));width:78px;height:78px;min-width:0;min-height:0;box-sizing:border-box;padding:0;margin:0;border-radius:50%;border:1.5px solid #fff6cbec;box-shadow:inset 0 0 0 5px #ffffff1a,0 3px 10px #06193536;background:#071e39a8;color:white;font:700 13px/16px Arial,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;flex-direction:column;align-items:center;justify-content:center;gap:2px';
  button.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffe29b" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.5 10 12 3.5 18.5 10M12 4v12M5 20h14"/></svg><span>Jump</span>';
  root.append(button);
  const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=touch&&!paused?'flex':'none'};show();
@@ -290,6 +301,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   });
  }
  function poll(dt){
+  let jogClick=false;
   const pad=BWPad.current(),index=pad?(pad.index??0):null;
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
   padIndex=index;padRevision=BWPad.revision;
@@ -303,7 +315,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
      if(south&&!padHeld)jump=true;
      if(!water&&low&&!crouchHeld){cancelRun();crouch=!crouch;padJog=false}
      boostPad=j;
-     if(j&&!jogHeld){boostTap=true;if(!boostMode)padJog=!padJog;crouch=false}
+     if(j&&!jogHeld&&!low){boostTap=true;jogClick=true}
      // Releasing the triggers arms zoom again after a pause or remap.
      if(!closer&&!farther)zoomReady=true;
      else if(zoomReady&&closer!==farther&&!drag&&!thumb&&jumpID===null&&
@@ -322,11 +334,24 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(pad){
    const a=pad.axes||[],d=s.deadzone/100;
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
-   // Click L3 while moving to jog until recentering or clicking again.
-   // A full forward push also jogs. A small release margin avoids flicker.
-   if(!j&&!k&&!jogHeld)padJog=false;
+   // A forward click latches sprint. Let the original push settle inside
+   // the configured deadzone before treating the next push as manual input.
+   // Keep the right stick free to steer the camera throughout.
+   const forward=k<0&&-k>Math.abs(j),centred=!j&&!k;
+   if(padRun){
+    if(jogClick||!canAutoPad()||(!centred&&(padRun===2||!forward)))disarm();
+    else if(centred)padRun=2
+   }else if(jogClick){
+    if(forward&&canAutoPad()&&!mx&&!my&&!pressed.has('ShiftLeft')&&!pressed.has('ShiftRight')){
+     padJog=false;holdStart=null;padRun=1;autoRun=true;indicate();
+     visit()?.say?.('Auto-run on · Move the left stick again or press '+BWPad.prompt('jog',pad)+' to stop.',3300)
+    }else if(!boostMode&&!water&&!root.dataset.shore173){
+     padJog=!padJog;crouch=false
+    }
+   }
+   if(centred&&!jogHeld)padJog=false;
    fullForward=k<0&&a[1]<=(fullForward?-.83:-.92);
-   if(j||k||jogHeld)disarm();
+   if(!padRun&&(j||k||jogHeld))disarm();
    mx+=j;my+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
   const look=clamp(rx,-1,1);

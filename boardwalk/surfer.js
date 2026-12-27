@@ -10,11 +10,12 @@ function group(parent,name,x=0,y=0,z=0){
 
 // Cambered deck, turned-up nose, pinstripes, tail grip and three fins.
 // Build it once per rider and move the same board from the rack to the sea.
-function board(parent){
+function board(parent,rental=false){
  const obj=group(parent,'Reef board'),b=batch();
  const widths=[.108,.179,.214,.238,.255,.271,.28,.289,.294,.299,.302,.304,.305,.305,.304,.301,.294,.283,.268,.247,.221,.186,.143,.089,.003];
  const ribs=[-1,-.88,-.82,-.58,-.52,-.075,.075,.52,.58,.82,.88,1];
- const pattern=[coral,white,teal,white,teal,sun,teal,white,teal,white,coral];
+ const pattern=rental?[0x00aeb4,white,ink,white,coral,sun,coral,white,ink,white,0x00aeb4]:
+  [coral,white,teal,white,teal,sun,teal,white,teal,white,coral];
  const lift=t=>.032*Math.pow(1-t,5)+.115*Math.pow(t,7);
  function p(i,a,face){
   const t=i/24;
@@ -42,6 +43,24 @@ function board(parent){
  b.tube(0,.054,.708,0,.073,.708,.112,.112,sun,22);
  for(let i=0;i<3;i++)b.box(0,.075,.645+.024*i,.206+.016*i,.005,.012,i===2?white:coral);
  b.mesh(obj);return obj
+}
+// A separate rental board leaves Kai’s mission rack and its quest state alone.
+export function rentalBoard173(parent,display=false){
+ const base=group(parent,'Sunbreak surfboard');
+ const deck=board(base,true);deck.scale.set(1.1,1,1.08);
+ if(display)return base;
+ const foam=trail(base);
+ return {base,board:true,boat:true,animate(t,speed){
+  const v=Math.min(1,speed/4.4);
+  deck.position.y=.06+.022*sin(t*3.3);
+  deck.rotation.set(.012*sin(3.58*t)-v*.03,0,(base.userData.bank||0)*.78+.018*sin(t*3.3));
+  foam.visible=speed>.1;
+  if(foam.visible){
+   foam.scale.set(1.03+v*.31+.039*sin(9*t),1,1.1+v*.55);
+   foam.position.set(-.65*deck.rotation.z,.035,-.26+.073*cos(10*t));
+   foam.children[0].material.opacity=v*(.81+.12*sin(13*t))
+  }
+ }}
 }
 function medallion(parent){
  const obj=group(parent,'Lost compass'),b=batch();

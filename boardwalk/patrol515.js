@@ -4,13 +4,16 @@ import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
 import {batch,sign,signInk} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
+import {rentalBoard173} from './surfer.js?v=2612271115';
 import {rentals} from './beach.js?v=7f56554600';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const boostFactor=2;
 export function rentalSpeed(kind,boosted){
- return (kind==='atv'?5.27:6.65)*(boosted?boostFactor:1)
+ return (kind==='surfboard'?4.72:kind==='atv'?5.27:6.65)*(boosted?boostFactor:1)
 }
+const boardShore173={x:-27.5,z:32.04},boardWater173={x:-27.5,z:33.89};
+const seaRide173=kind=>kind==='ski'||kind==='surfboard';
 const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
@@ -186,7 +189,7 @@ function rentalStand(parent){
  back.rotation.y=PI;
  for(const face of [kiosk,back]){
   sign(face,4.02,.624,0,2.89,-.07,'BEACH RENTALS');
-  sign(face,2.36,.38,0,.557,-.71,'ATVs    •    JET SKIS');
+  sign(face,2.36,.38,0,.557,-.71,'SURF    •    ATV    •    JET SKI');
   const ring=batch();buoy(ring,-1.56,.55,-.713,.263);ring.mesh(face)
  }
  for(const g of [-1,1]){
@@ -576,6 +579,9 @@ export function patrol515(env){
  const garage=vehicle(root,false),mooring=vehicle(root,true),riders=new Map();
  garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=1.22;
  mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=-.81;
+ const rentalDeck173=rentalBoard173(root,true);
+ rentalDeck173.position.set(boardShore173.x,1.14,boardShore173.z+.72);
+ rentalDeck173.rotation.set(-PI/2+.18,0,.08);
  const carried=new Map();
  function carry(a,on,t){
   let girl=carried.get(a);
@@ -594,11 +600,11 @@ export function patrol515(env){
    distance(m,deckReturn)<=2&&m.y>3&&street.valid(m.x,m.z)?.[1]==='wood'
  }
  function pickup(kind){
-  return !inside()&&!mount&&!player.air?.flying&&(kind==='ski'?distance(m,ski)<2.18&&m.z>30.94:kind==='atv'&&(distance(m,atv)<2.38||deckRetry()))
+  return !inside()&&!mount&&!player.air?.flying&&(kind==='surfboard'?distance(m,boardShore173)<1.8&&m.z>30.65:kind==='ski'?distance(m,ski)<2.18&&m.z>30.94:kind==='atv'&&(distance(m,atv)<2.38||deckRetry()))
  }
  function board(kind,remaining,finish,reboard=false){
   // The host calls reboard only after verifying a still-active booking.
-  if(!['atv','ski'].includes(kind)||!(remaining>0&&remaining<=300000)||rejoin()||
+  if(!['atv','ski','surfboard'].includes(kind)||!(remaining>0&&remaining<=300000)||rejoin()||
    inside()||mount||player.air?.flying||(!reboard&&!pickup(kind)))return false;
   rental={finish,held:false,end:performance.now()+remaining,clock:Date.now()+remaining};
   mount=kind;
@@ -617,26 +623,26 @@ export function patrol515(env){
  // puts the rider beside the vehicle, so they don't stand inside its mesh.
  function returnToStart(mounted){
   const boat=mount==='ski';
-  const start=mounted?(boat?dock:atv):boat?ski:{x:atv.x+1.6,z:atv.z};
+  const start=mount==='surfboard'?(mounted?boardWater173:boardShore173):mounted?(boat?dock:atv):boat?ski:{x:atv.x+1.6,z:atv.z};
   stunt=coast=deckReturn=null;
   velocity=0;rental.held=false;
   previousX=m.x=start.x;previousZ=m.z=start.z;m.y=0;m.moving=false;
   resetNumber++;
-  steerTo(mounted?(boat?channel[1]:road[2]):boat?dock:atv)
+  steerTo(mount==='surfboard'?{x:-27.5,z:45}:mounted?(boat?channel[1]:road[2]):boat?dock:atv)
  }
  function respawn(){
   if(!rental||!mount||inside())return false;
   if(timeLeft()<=0){dismount(true);return false}
   returnToStart(true);
-  audio.cue?.('land');if(mount==='ski')audio.splash?.();
+  audio.cue?.('land');if(seaRide173(mount))audio.splash?.();
   changed();return true
  }
  function dismount(expired=false,crossed=false,deck=false){
   if(!rental)return;
   const {finish}=rental;
-  const safe=mount==='ski'?channelLane:bikeLane;
+  const safe=seaRide173(mount)?channelLane:bikeLane;
   const recover=!crossed&&!deck&&(stunt||coast||!Number.isFinite(m.x+m.z)||!safe(m.x,m.z,true));
-  const water=!recover&&(crossed?mount==='atv':mount==='ski');
+  const water=!recover&&(crossed?mount==='atv':seaRide173(mount));
   if(recover)returnToStart(false);
   mount=null;rental=null;velocity=0;
   if((crossed&&!water)||recover)audio.cue?.('land');
@@ -818,8 +824,8 @@ export function patrol515(env){
  function advance(p,dx,dz){
   if(stunt||coast||!mount)return;
   if(rental&&timeLeft()<=0){dismount(true);return}
-  if(travel516(p,dx,dz,mount==='ski',!!rental,rental?launch:null)){
-   coast={age:0,z:p.z,end:beachLine+(mount==='ski'?-.95:1)}
+  if(travel516(p,dx,dz,seaRide173(mount),!!rental,rental&&mount!=='surfboard'?launch:null)){
+   coast={age:0,z:p.z,end:beachLine+(seaRide173(mount)?-.95:1)}
   }
  }
  function remove(a){
@@ -829,15 +835,16 @@ export function patrol515(env){
  function peer(a,s,t,dt=.016){
   carry(a,s==="rescueCarry"||a===player&&stage==="saved",t);
   if(!a?.pivot)return;
-  if(!['atv','ski','rescue'].includes(s)){remove(a);return}
+  if(!['atv','ski','rescue','surfboard'].includes(s)){remove(a);return}
   const boat=s!=='atv';
-  if(riders.has(a)&&riders.get(a).boat!==boat)remove(a);
-  if(!riders.has(a))riders.set(a,vehicle(a.pivot,boat,env.signal));
+  if(riders.has(a)&&(riders.get(a).boat!==boat||!!riders.get(a).board!==(s==='surfboard')))remove(a);
+  if(!riders.has(a))riders.set(a,s==='surfboard'?rentalBoard173(a.pivot):vehicle(a.pivot,boat,env.signal));
   const ride=riders.get(a),speed=a.speed||0,base=ride.base;
   const heading=a.pivot.rotation.y,turn=heading-(base.userData.prevYaw??heading);
   base.userData.prevYaw=heading;
   const bank=Math.max(-.22,Math.min(.22,Math.atan2(sin(turn),cos(turn))*.092/Math.max(.005,dt)));
   base.userData.bank=(base.userData.bank||0)*.76+.24*bank;
+  if(ride.board&&a.model?.group)a.model.group.userData.boardBank173=base.userData.bank;
   base.userData.roll=((base.userData.roll||0)+speed*Math.min(dt,.08)/.313)%tau;
   ride.animate(t,boat&&a.tilt12?0:speed,s==='rescue'||(a===player?stage==='drive':!!a.medic515));
  }
@@ -851,7 +858,7 @@ export function patrol515(env){
   previousX=m.x;previousZ=m.z;
   if(!root.visible){remove(player);return}
   updateGuard(m,t,dt,cam);
-  garage.base.visible=mount!=='atv';mooring.base.visible=mount!=='ski';
+  garage.base.visible=mount!=='atv';mooring.base.visible=mount!=='ski';rentalDeck173.visible=mount!=='surfboard';
   if(mooring.base.visible)mooring.animate(t,0,false);
   lost.visible=stage==='swimmer';
   if(lost.visible){

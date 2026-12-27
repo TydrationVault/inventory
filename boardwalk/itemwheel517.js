@@ -12,6 +12,14 @@ const odds=slot=>Number((100*(slot===grand?grandChance:(1-grandChance)/grand)).t
 const slotOK=n=>Number.isInteger(n)&&n>=0&&n<=grand;
 const unit=n=>Math.max(0,Math.min(n,1)),smooth=n=>{n=unit(n);return n*n*(3-2*n)};
 const wrap=a=>(a%tau+tau)%tau;
+// Cabinet and menu always land on the same wedge. With reduced motion
+// use eight distinct, spaced-out poses, without rapid turns or a camera cut.
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+function rotation173(t,distance,quiet){
+ if(quiet)return (tau+wrap(distance))*Math.floor(8*t)/8;
+ const tug=unit((t-.10)/.07),p=unit((t-.17)/.83);
+ return .81*tug*tug+(distance-.81)*(1-(1-p)**2.7)
+}
 const palette=[
  ['#1abcae','#035877'],['#755dec','#38267b'],['#16a5d0','#113675'],['#e04987','#7b184f'],
  ['#1abcae','#035877'],['#755dec','#38267b'],['#16a5d0','#113675'],['#e04987','#7b184f'],
@@ -106,9 +114,10 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
  const near=()=>closeTo(29);
  let spin=null,resetAt=0,nextAt=0;
  const queue=[],seen=new Map();
- const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  function start(event){
   spin=event;
+  if(event.view)Object.assign(event.view,{queued:false,start:event.start});
+  spin.quiet=reduced.matches;
   const from=wrap(-face.rotation.z),land=wrap(-middle(event.slot));
   spin.from=from;spin.distance=tau*5+wrap(land-from);spin.previous=from;
   show(spin)
@@ -116,12 +125,12 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
  function end(){
   const current=spin;
   spin=null;resetAt=performance.now()+4800;
-  current.done();nextAt=performance.now()+1650
+  current.view?.finish?.();current.done();nextAt=performance.now()+1650
  }
  signal.addEventListener('abort',()=>{
   spin?.done();spin=null;for(const p of queue.splice(0))p.done();seen.clear()
  },{once:true});
- function play(id,slot,age=0,display=''){
+ function play(id,slot,age=0,display='',view=null){
   if(signal.aborted||!slotOK(slot)||!Number.isFinite(age)||age<0||age>duration)return;
   const local=id==null,a=local?player:others.get(String(id)),uid=local?player.id:String(id);
   if(!uid||(!local&&uid===player.id))return;
@@ -134,8 +143,11 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   }
   const name=String(a?.username||display||'Player').slice(0,36);
   return new Promise(done=>{
-   const event={uid,name,slot,start:now-age,local,done};
-   if(spin||queue.length||now<nextAt)queue.push(event);
+   const event={uid,name,slot,start:now-age,local,done,view:local?view:null};
+   if(spin||queue.length||now<nextAt){
+    if(event.view)event.view.queued=true;
+    if(local)queue.unshift(event);else queue.push(event)
+   }
    else start(event)
   })
  }
@@ -152,10 +164,9 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
    return
   }
   const t=unit((now-spin.start)/duration);
-  const tug=unit((t-.10)/.07),p=unit((t-.17)/.83);
-  const travelled=.81*tug*tug+(spin.distance-.81)*(1-(1-p)**2.7);
-  const angle=spin.from+travelled;
-  if(!reduced.matches||t===1)face.rotation.z=-angle;
+  const angle=spin.from+rotation173(t,spin.distance,spin.quiet);
+  face.rotation.z=-angle;
+  if(spin.view)spin.view.frameAt=now;
   // Peg boundaries, including the two sides of the thin orange slice.
   // A dropped frame emits at most one tick instead of a burst.
   if(angle>spin.previous&&closeTo(9)){
@@ -184,7 +195,8 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   return ()=>{b.copy(old);a.pivot.rotation.y=yaw}
  }
  function camera(){
-  if(!onPier()||!spin?.local&&!queue.some(p=>p.local))return false;
+  if(!onPier()||!spin?.local||spin.quiet)return false;
+  if(spin.view)spin.view.cameraAt=performance.now();
   const range=2.40/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72;
   const [wx,wz]=stand.at(.52,range),[tx,tz]=stand.at(.16,0);
   cam.position.set(wx,4.10,wz);cam.lookAt(tx,4.05,tz);cam.updateMatrixWorld();
@@ -210,6 +222,8 @@ export function openItemWheel517(A,bag,closed){
  const pin=node('span','wh516-pin'),intro=node('div','wh516-intro','One free spin every 3 hours');
  const result=node('div','wh516-note','Checking your spin…'),detail=node('div','wh516-info','Only available at this wheel');
  const spin=button('Checking…',action,'bw-b wh516-btn'),view=button('View all 9 prizes and odds',toggle,'bw-b iw517-more');
+ const replay=button('Replay last spin',replayLast,'bw-b iw517-more');
+ replay.hidden=true;
  const ribbon=node('div','iw517-ribbon'),crown=prizes[grand],caption=node('div');
  caption.append(node('small','','GRAND PRIZE  ·  '+odds(grand)),node('strong','',crown.name));
  ribbon.append(image(crown),caption);
@@ -220,7 +234,7 @@ export function openItemWheel517(A,bag,closed){
   row.append(image(item),label);row.style.borderLeftColor=palette[i][0];
   if(i===grand)row.classList.add('iw517-crown');list.append(row)
  }
- let clock,busy=false,mode='check',due=0,current=true,award=null,duplicate=false;
+ let lastSlot=null,angle=0,clock,busy=false,mode='check',due=0,current=true,award=null,duplicate=false;
  const win=A.win({title:'Item Wheel',node:root,cls:'wh516-win iw517-win',onClose(){
   current=false;clearInterval(clock);closed();if(award)receipt()
  }});
@@ -230,7 +244,10 @@ export function openItemWheel517(A,bag,closed){
  canvas.setAttribute('role','img');result.setAttribute('role','status');
  view.setAttribute('aria-expanded','false');
  spin.disabled=true;
- art.append(canvas,pin);root.append(intro,art,ribbon,list,result,detail,spin,view);
+ art.append(canvas,pin);root.append(intro,art,ribbon,list,result,detail,spin,view,replay);
+ // The wheel itself is also a touch target. Keep the labelled button for
+ // keyboard and controller users and guard both paths with the same lock.
+ art.onclick=()=>{if(mode==='spin'&&!busy)action()};
  ready.then(()=>{if(valid())faceArt(canvas)});
  win.el.addEventListener('click',e=>{
   if(win.el.classList.contains('rolling517'))e.stopImmediatePropagation()
@@ -258,9 +275,75 @@ export function openItemWheel517(A,bag,closed){
   const txt='Free in '+[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map((n,i)=>String(n).padStart(2,'0')+'hms'[i]).join(' ');
   if(spin.textContent!==txt)spin.textContent=txt
  }
+ function present173(slot,preview=false){
+  if(!list.hidden)toggle();
+  win.body.scrollTop=0;view.hidden=replay.hidden=true;
+  art.style.cursor='';
+  const from=angle,travel=tau*5+wrap(-middle(slot)-from),quiet=reduced.matches;
+  const begin=performance.now();
+  return new Promise(resolve=>{
+   let raf,ended=false,prior=-1;
+   const state={start:begin,cameraAt:-Infinity,frameAt:-Infinity,queued:false,finish};
+   function finish(){
+    if(ended)return;
+    ended=true;cancelAnimationFrame(raf);
+    win.el.classList.remove('rolling517');
+    view.hidden=false;
+    angle=wrap(-middle(slot));canvas.style.transform='rotate('+angle+'rad)';
+    resolve()
+   }
+   // Do not hide the menu unless a 3D frame actually used the cabinet
+   // camera. A stalled or unavailable world keeps its own visible dial.
+   function draw(){
+    if(ended)return;
+    if(!valid())return finish();
+    const now=performance.now();
+    if(state.queued){
+     if(now-begin<7350){
+      result.textContent='Your spin is up next';
+      raf=requestAnimationFrame(draw);return
+     }
+     state.queued=false;state.start=now
+    }
+    const t=unit((now-state.start)/duration);
+    const onStage=now-state.cameraAt<350&&now-state.frameAt<350;
+    win.el.classList.toggle('rolling517',onStage);
+    if(!onStage){
+     const n=rotation173(t,travel,quiet);
+     canvas.style.transform='rotate('+(from+n)+'rad)';
+     const beat=Math.floor(n/step);
+     if(now-state.frameAt>350&&beat>0&&beat!==prior&&t<1)w.wheel516?.(0);
+     prior=beat;
+     const status=preview?'Replay · No new prize':'Spinning…';
+     if(result.textContent!==status)result.textContent=status
+    }
+    if(t>=1){
+     if(now-state.frameAt>350)w.wheel516?.(slot===grand?100:50);
+     return finish()
+    }
+    raf=requestAnimationFrame(draw)
+   }
+   if(!preview){
+    try{w.itemSpin517?.(null,slot,0,'',state)?.catch?.(()=>{})}
+    catch(_){/* The award is settled. Finish on the menu dial. */}
+   }
+   draw()
+  })
+ }
+ async function replayLast(){
+  if(busy||!valid()||mode!=='wait'||!slotOK(lastSlot))return;
+  busy=true;result.classList.remove('wh516-wintext');
+  detail.textContent='Replaying your last result.';
+  await present173(lastSlot,true);
+  if(!valid())return;
+  result.textContent='Last spin · '+prizes[lastSlot].name;
+  detail.textContent='Replay only · No new prize.';
+  replay.hidden=false;busy=false;tick()
+ }
  async function action(){
   if(busy||!valid()||mode==='wait')return;
   const claim=mode==='spin';busy=spin.disabled=true;
+  art.style.cursor='';replay.hidden=true;
   spin.textContent=claim?'Spinning…':'Checking…';
   result.classList.remove('wh516-wintext');
   result.textContent=claim?'Here we go!':'Checking your spin…';
@@ -282,20 +365,19 @@ export function openItemWheel517(A,bag,closed){
   if(claim&&d.paid){award=item;duplicate=!!d.duplicate}
   if(!valid()){if(award)receipt();return}
   if(award){
-   win.el.classList.add('rolling517');
-   await w.itemSpin517(null,d.slot);
+   await present173(d.slot);
    if(!valid())return;
-   win.el.classList.remove('rolling517');
-   if(!list.hidden)toggle();
    result.classList.add('wh516-wintext')
   }
-  canvas.style.transform='rotate('+(-middle(item?d.slot:0))+'rad)';
+  lastSlot=item?d.slot:null;
+  angle=wrap(-middle(lastSlot??0));
+  canvas.style.transform='rotate('+angle+'rad)';
   result.textContent=award?'You won '+item.name+'!':item&&d.remaining?'Last spin · '+item.name:'9 wheel exclusives';
   detail.textContent=award?'Added to your bag.':'Each spin is random. Repeats add another copy.';
   busy=false;
-  if(d.remaining){mode='wait';tick()}
+  if(d.remaining){mode='wait';replay.hidden=!item;tick()}
   else{
-   mode='spin';spin.disabled=false;spin.textContent='Spin for free';
+   mode='spin';spin.disabled=false;spin.textContent='Spin for free';art.style.cursor='pointer';
    if(win.el.contains(document.activeElement)&&document.activeElement?.matches('[data-x]'))spin.focus({preventScroll:true})
   }
   if(award)receipt()

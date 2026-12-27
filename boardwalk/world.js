@@ -1,3 +1,4 @@
+import {shoreTools} from './shoretools173.js?v=173';
 import {charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 import {loadInteriors} from './interiors5164.js?v=0728212e06';
 import {parcels} from './parcels5164.js?v=2612271115';
@@ -73,7 +74,7 @@ function plazaReach(a,end,length){
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
 const GRAVITY=13.4,TAKEOFF=6.15;
 const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
-const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
+const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
 function hasCape(wear){return !!cloth152(wear?.back)||wear?.back==='Cape of Stars'}
 function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
 function beginJump(air,up=false){
@@ -182,11 +183,11 @@ function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
  return ()=>pending
 }
 
-export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},signal:outside,audioContext}={}){
+export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
- let refreshQuality,applyMeter,fitting517,recovering517;
+ let tools173,refreshQuality,applyMeter,fitting517,recovering517;
  function configure(patch){
   const wasLight=prefs.light,wasMeter=prefs.showFps;
   for(const k of Object.keys(defaults)){
@@ -213,7 +214,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  m.y=support(m.x,m.z)[0];
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
- function zoom(amount){desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
+ function zoom(amount){if(tools173?.zoom(amount))return;desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
  const meter=document.createElement('div');
  meter.style.cssText='position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:1px solid #ffffff45;border-radius:9px;padding:6px 9px;background:#071f39dd;color:#acefda;pointer-events:none;font:bold 13px/16px monospace';
  let meterStart=0,frames=0;
@@ -233,22 +234,22 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // The wire and checkpoints stay on the room map. Only local physics
  // and camera use the unlimited coordinates of a boosted flight.
  const inMap12=p=>Number.isFinite(p.x+p.z)&&Math.abs(p.x)<=65.5&&p.z>=-27.33&&p.z<=83;
- const isRide12=pose=>pose==='atv'||pose==='ski';
+ const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard';
  const flightCode12=y=>y===-1.75||y===-1.76||y===-1.77;
  let outside12=false,reset12=0;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
    // The server echoes a signed height. Only pose hints travel on this
    // channel. Ground height, inventory, progress and rewards are independent.
-   const code=surf?.sea?.wet&&!surf.sea.diving?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,rescue:-3.75}[surf?.pose];
+   const code=surf?.sea?.wet&&!surf.sea.diving?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,surfboard:-3.15,rescue:-3.75}[surf?.pose];
    if(code){packet.y=code;packet.crouching=false}
    const patrol=surf?.patrol,stunt=patrol?.stunt;
    if(patrol?.rented&&!inMap12(packet)){
     // One existing away marker, with safe beach coordinates for reconnect.
     if(outside12)return;
     outside12=true;
-    const ski=patrol.vehicle==='ski';
-    onMove({x:ski?-31:-29.2,z:ski?32.04:15.7,y:tourHeight,
+    const ski=patrol.vehicle==='ski',board=patrol.vehicle==='surfboard';
+    onMove({x:board?-27.5:ski?-31:-29.2,z:board||ski?32.04:15.7,y:tourHeight,
       moving:false,yaw:packet.yaw,jump:m.jump,reset12:true});
     return
    }
@@ -424,14 +425,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(open&&flightCode12(p.y)&&(!inMap12(p)||!validJump(p.jump)))return;
    const flying=open&&flightCode12(p.y),free=flying&&p.y!==-1.75;
    // Teleports to a rental pickup must not sweep through the beach.
-   const pickup=p.z===15.7&&(p.x===-30.8||p.x===-29.2)||p.x===-31&&(p.z===33.54||p.z===32.04);
+   const pickup=p.z===15.7&&(p.x===-30.8||p.x===-29.2)||p.x===-31&&(p.z===33.54||p.z===32.04)||p.x===-27.5&&(p.z===33.89||p.z===32.04);
    resetRide=!!(rec.depart12||rec.touring||pickup&&isRide12(rec.sea)&&!flying);
    if(resetRide){rec.stunt12=null;rec.depart12=0;rec.counter=null;rec.speed=0}
 
    rec.touring=open&&p.y===tourHeight;
    rec.medic515=open&&p.y===-1.5;
    rec.deep517=open&&p.y< -4.09&&seaFloor(p.x,p.z)?Math.min(8.35,(-p.y-4.1)*10):0;
-   rec.sea=open?(p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':(p.y===-3.25?skiFloor:seaFloor)(p.x,p.z)?(p.y===-2.75?'sail':p.y===-3.25?'ski':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
+   rec.sea=open?(p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':(p.y===-3.25||p.y===-3.15?skiFloor:seaFloor)(p.x,p.z)?(p.y===-2.75?'sail':p.y===-3.25?'ski':p.y===-3.15?'surfboard':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
    if(flying){
     const y=free?Math.floor(p.jump/50)/2:Math.floor(p.jump/100)/11;
     const tilt=free?clamp((p.jump%50-24)/20,-1.2,1.2):clamp((p.jump%100-49)/44,-1.1,1.1);
@@ -458,7 +459,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.username=String(p.username).slice(0,36);nameplate(rec)
   }
   if(p.avatar||p.wear!==undefined)attach(rec,p).catch(()=>{});
-  if(rec.stunt12&&Number.isFinite(p.x+p.z)||rec.sea==='wade'||(room&&!room.preview?valid:rec.sea==='atv'?street.quadFloor:street.support)(p.x,p.z)||waterPose(rec.sea)&&(rec.sea==='ski'?skiFloor:seaFloor)(p.x,p.z)){
+  if(rec.stunt12&&Number.isFinite(p.x+p.z)||rec.sea==='wade'||(room&&!room.preview?valid:rec.sea==='atv'?street.quadFloor:street.support)(p.x,p.z)||waterPose(rec.sea)&&(rec.sea==='ski'||rec.sea==='surfboard'?skiFloor:seaFloor)(p.x,p.z)){
    // Spread moves over one measured packet interval. Using an exponential
    // approach for each packet made arms surge and stop at the room tick rate.
    const elapsed=time-rec.received;
@@ -645,7 +646,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(a.depart12&&time>=a.depart12){
    a.depart12=0;a.touring=true;a.sea='idle';a.stunt12=null
   }
-  const footing=a.stunt12||a.sea==='wade'?()=>true:a.sea==='atv'?street.quadFloor:a.sea==='ski'?skiFloor:waterPose(a.sea)?seaFloor:!self&&room?.preview?street.support:support;
+  const footing=a.stunt12||a.sea==='wade'?()=>true:a.sea==='atv'?street.quadFloor:a.sea==='ski'||a.sea==='surfboard'?skiFloor:waterPose(a.sea)?seaFloor:!self&&room?.preview?street.support:support;
   if(!self){
    if(!present(a)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';if(a.speech)clearSpeech(a);return}
    if(!footing(p.x,p.z)){p.x=t.x;p.z=t.z}
@@ -671,7 +672,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const p=a.position,t=a.target;
   const outside=!self&&room?.preview;
   const pose=(self?surf?.pose:a.sea)||'idle',wet=waterPose(pose);
-  const floor=self&&surf?.sea.wet&&!surf.sea.diving?[surf.sea.level,'sand']:pose==='wade'?[-clamp((p.z-33.09)*.39,0,.92),'sand']:pose==='swim'?[-(a.deep517||0),'water']:pose==='atv'?[Math.min(0,(33.09-p.z)*.28),'sand']:pose==='ski'&&p.z<33.09?[Math.min(.21,(33.09-p.z)*.23),'sand']:wet?[0,'water']:outside?street.support(p.x,p.z):support(p.x,p.z)||surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
+  const floor=self&&surf?.sea.wet&&!surf.sea.diving?[surf.sea.level,'sand']:pose==='wade'?[-clamp((p.z-33.09)*.39,0,.92),'sand']:pose==='swim'?[-(a.deep517||0),'water']:pose==='atv'?[Math.min(0,(33.09-p.z)*.28),'sand']:(pose==='ski'||pose==='surfboard')&&p.z<33.09?[Math.min(.21,(33.09-p.z)*.23),'sand']:wet?[0,'water']:outside?street.support(p.x,p.z):support(p.x,p.z)||surface(p.x,p.z),dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
   // Leaving a bench or low rail is a short fall. Stairs keep their
   // continuous ramp, and the airborne capsule never snaps to a lower top.
   if(a.air.onProp&&!a.air.flying&&a.air.y>floor[0]+.001){
@@ -735,8 +736,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   a.model?.surf?.((self&&job?.dive)||wet&&a.air.flying?'idle':pose==='sail'?'ski':pose,time);
   // A tiny interpolation correction should not reset the dance rig.
-  wheelActor(a,dt);
+  tools173.pose(a);wheelActor(a,dt);
   const contact=a.model?.update(dt,a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,a.air,a.low);
+  tools173.visual(a);
   if(a.model){
    if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
    if(a.line){
@@ -781,7 +783,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
-   B.copy(p);B.y+=a.sea==='ski'||a.sea==='rescue'||a.sea==='sail'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
+   B.copy(p);B.y+=a.sea==='ski'||a.sea==='surfboard'||a.sea==='rescue'||a.sea==='sail'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
    const d=cam.position.distanceTo(B),publicPeer=a!==player&&!room&&!a.view;
    const opacity=publicPeer?clamp((108-d)/18,0,1):clamp((36-d)/9,0,1);
    const blocked=!opacity||(!a.view||room)&&fraction(cam.position,B,0)<.995;
@@ -873,7 +875,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     yaw=player.face=m.yaw;pitch=.255;player.air=jumpState(0);
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
-   const [x,z,dx,dy,jog,jump]=input.poll(dt);
+   let [x,z,dx,dy,jog,jump]=input.poll(dt);
+   tools173.step(dt,x,z,dx,dy,jog,jump);
+   if(tools173.flying||tools173.scanning){
+    input.stand();jog=jump=0;
+    if(tools173.flying)x=z=dx=dy=0;
+    else {if(!tools173.looking)dx=dy=0;drive=Math.min(drive,1.7)}
+   }
    if(player.air.flying||player.kind||town?.entering||current||tour||surf.pose!=='idle')input.stand();
    const changedPose=!!m.crouching!==input.crouching;
    m.crouching=input.crouching;
@@ -912,7 +920,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    else if(surf.sea.diving)surf.sea.fly(dt);
    else if(!paused&&(ax||az||boost)){
     const perk=town?.bar.active();
-    const target=surf.stage==='saved'?2.18:surf.patrol.riding?surf.patrol.speed:surf.voyage?.riding?6.25:surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?3.75:2.85*(perk==='mango'?1.35:1)):m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
+    const target=tools173.scanning?1.7:surf.stage==='saved'?2.18:surf.patrol.riding?surf.patrol.speed:surf.voyage?.riding?6.25:surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?3.75:2.85*(perk==='mango'?1.35:1)):m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
     // Blend Shift changes and let the feet turn before a full reversal.
     const stick=Math.hypot(ax,az);
     drive=stick?approach(drive,target,1-Math.exp(-dt*17)):0;
@@ -923,7 +931,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     else if(!surf.sea.tryWater(ax*distance,az*distance,dt))advance(m,ax*distance,az*distance,player.air.y,player.model.clearance)
    }else drive=0;
    const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
-   itemStage517.frame();
+   tools173.resetVisual();itemStage517.frame();
    crowd.length=0;position(player,dt,true,walking);
    for(const a of others.values())position(a,dt,false);
    // Surface swimmers share the same water level. Keep their collision
@@ -935,6 +943,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    else separate(crowd,valid);
    const traffic=!room&&!surf.wet&&streetTraffic.get(scene);
    if(traffic)traffic.slide(player.position,valid,oldX,oldZ);
+   if(tools173.flying){player.position.x=oldX;player.position.z=oldZ}
    m.x=player.position.x;m.z=player.position.z;
    const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    const moved=walking&&displaced;
@@ -1024,7 +1033,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // A little optical zoom keeps the first notch visible even if the
    // boom is blocked by a kiosk at a previously saved spawn position.
    const optical=clamp(Math.pow(baseRadius()/radius,.26),.855,1.095)*(1-.09*velocityZoom12);
-   if(Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
+   if(!tools173.flying&&Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
    cam.position.copy(D).lerp(B,distance/radius);
    const lean=rail*clamp((pitch-.67)/.46,0,1);
    if(lean){
@@ -1053,6 +1062,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     restore517=()=>{pivot.position.copy(old);pivot.quaternion.copy(rotation);restoreOther?.()};
     job.dive.frame(job.age);pivot.visible=true;cam.updateMatrixWorld();
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
+   }else if(tools173.camera()){
+    player.pivot.visible=true;projectViews(dt);tags();bubbles()
    }else if(!tour&&!room&&!current&&itemStage517.camera()){
     player.pivot.visible=true;
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
@@ -1128,6 +1139,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   wheel516=mountWheel516(scene);
   fair=fairground(scene,prefs);beach=sandBeach(scene);
   player=actor(me,true);
+  tools173=shoreTools({scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,
+   available:()=>!dead&&!paused&&!current&&!tour&&!room&&!job&&!arcade&&!player.air.flying&&!player.kind&&!surf?.wet&&surf?.pose==='idle'&&!town?.entering&&!window.hall516?.inside});
   itemStage517=mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier:()=>!dead&&!room&&!window.hall516?.inside});
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.
@@ -1153,7 +1166,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   fitting517,questSpot:id=>dead?-1:course.set(id),
+   tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;
@@ -1190,12 +1203,12 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');
     return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0})
    },
-   itemSpin517(id,slot,age,name){
+   itemSpin517(id,slot,age,name,view){
     if(id!=null){
      const peer=others.get(String(id));
      if(!peer||!present(peer)||peer.touring||!(Math.hypot(peer.target.x-itemWheelStand.x,peer.target.z-itemWheelStand.z)<5))return
     }
-    return itemStage517.play(id,slot,age,name)
+    return itemStage517.play(id,slot,age,name,id==null?view:null)
    },itemWheelPacket517:itemStage517.packet,nearItemWheel517:itemStage517.near,
    spin517,nearWheel11,wheelPacket11,job517, wheelAngle516:a=>{if(!dead&&!spin)wheel516.rotation.z=-a},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},

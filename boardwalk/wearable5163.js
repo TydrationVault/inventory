@@ -27,6 +27,7 @@ for(const {key,name,slot} of itemWheelRewards517)prizes.set(key,[name,slot]);
 for(const row of [...prizes.values()])prizes.set(row[0],row);
 export function isWearable(title){return !!wearableSlot516(title)||prizes.has(title)}
 const capes=new Map([
+ ['tidefinder-cape','Tidefinder Cape'],
  ['hoops-skill-cape','Hoop Shot Mastery Cape'],
  ['cans-skill-cape','Can Knockdown Mastery Cape'],
  ['rings-skill-cape','Ring Toss Mastery Cape'],

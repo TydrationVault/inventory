@@ -622,7 +622,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(Number.isSafeInteger(outcome?.balance))balance(outcome.balance);
   if(lines&&outcome?.mastery)lines.won(outcome.mastery);
   if(line&&Number.isInteger(outcome?.score)){
-   roundTag.textContent=outcome.mastery?.wins===2?'Cape ready · Claim at Prize Counter':
+   roundTag.textContent=outcome.mastery?.wins===2?'Cape ready · Claim at Prize Shop':
     outcome.mastery?.wins===1?'Challenge 1 passed · Challenge 2 is open':
     lines&&lines.get().wins>=line?'Challenge '+line+' · Passed before':
     'Not yet · '+goals[id][line-1]

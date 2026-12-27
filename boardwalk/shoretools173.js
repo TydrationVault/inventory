@@ -1,0 +1,267 @@
+import * as T from './three.js?v=18a1fb25';
+import {icon} from './catch-art.js?v=173';
+const clip=(n,a,b)=>Math.min(b,Math.max(a,n));
+const node=(tag,txt='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el};
+const kitName=t=>t===2?'Deepwave Pro':'Sand Scout';
+const rpc=(p_action,p_data={})=>window.BWBag.rpc('bw_detect173',{p_action,p_data,p_req:['buy','dig','sell','claim'].includes(p_action)?crypto.randomUUID():null});
+const fmt=n=>n.toLocaleString('en-US');
+function card(where,key,title,detail){
+ const box=node('article','','finder-card173'),pic=node('img'),words=node('div');
+ pic.alt='';pic.src=icon(key);words.append(node('strong',title),node('p',detail));box.append(pic,words);where.append(box);return box
+}
+async function display(where,mode,options={}){
+ const wrap=node('div','','finder173');where.replaceChildren(wrap);
+ const note=node('span','Checking your gear.');note.setAttribute('role','status');wrap.append(note);
+ let h,processing=false;
+ function draw(){
+  wrap.replaceChildren();note.textContent='';const shop=mode==='shop',bag=mode==='bag',tier=h.tier;
+  const progress=h.east+h.west,earned=h.east>=15&&h.west>=15&&progress>=50;
+  function act(box,name,fn,disabled=false,confirm=false){
+   const b=node('button',name,'t2-btn gold');b.type='button';b.disabled=disabled;box.append(b);
+   b.onclick=async()=>{
+    if(processing||!wrap.isConnected)return;
+    if(confirm){confirm=false;b.textContent='Confirm · '+name;return}
+    processing=true;b.disabled=true;
+    try{await fn()}catch(e){if(b.isConnected){b.disabled=false;note.textContent=e.message}}
+    finally{processing=false}
+   };
+  }
+  async function trade(kind,args){
+   const res=await rpc(kind,args);if(!wrap.isConnected)return;
+   h=res;options.balance?.(h.tickets);draw();
+   if(kind==='sell'){note.textContent='Sold for '+fmt(h.value)+' tickets.';return}
+   const cape=kind==='claim';if(cape)options.onClaim?.()
+   if(!res.replayed&&(!cape||res.newCape))window.BWBag.celebrate10({kind:cape?'New skill cape':'Pier Supply',title:cape?'Tidefinder Cape':kitName(h.tier),art:cape?'tidefinder-cape':'finder'+h.tier,tryOn:cape?'tidefinder-cape':'',detail:cape?'You searched both shores. Equip to glide five feet.':'Open My bag → Gear on the beach to start a sweep.'})
+  }
+  if(shop){
+   for(const t of [1,2]){
+    const price=t===1?850:2400,owned=tier>=t;
+    const el=card(wrap,'finder'+t,kitName(t)+(owned?'  ✓':''),t===1?'Sweep either beach for coins, keys and rings. Listen for faster pulses.':'Upgrade for more range and a second tone over deep finds, including gold chains and diamond rings. Still finds shallow targets.');
+    if(!owned)act(el,(tier<t-1?'Scout required · ':t===1?'Buy · ':'Upgrade · ')+fmt(price)+' tickets',()=>trade('buy',{tier:t,price}),tier<t-1||h.tickets<price,true)
+   }
+  }
+  if(bag){
+   const el=card(wrap,'finder'+tier,kitName(tier),'Walk on dry sand. Sweep with the mouse, a swipe or the right stick. Drag with the mouse to look around. Hold steady at the fastest tone, then tap Dig or press Jump.');
+   act(el,'Start sweep',()=>options.start(h),h.today>=1500)
+  }
+  if((bag||shop)&&tier){
+   wrap.append(node('small','Daily finds · '+fmt(h.today)+' / 1,500 tickets · Resets at midnight Eastern'));
+   const el=card(wrap,'ticket','Finds pouch · '+fmt(h.owed)+' tickets',Object.entries(h.bag).map(([k,n])=>k+' × '+n).join('  ·  ')||(bag?'Sell your finds at Pier Supply.':'On the sand, open My bag → Gear and select your detector.'));
+   if(shop&&h.owed)act(el,'Sell all · '+fmt(h.owed)+' tickets',()=>trade('sell',{price:h.owed}),false,true);
+   if(bag&&h.owed)wrap.append(node('small','Sell at Pier Supply → Treasure.'))
+  }
+  const cape=card(wrap,'tidefinder-cape','Tidefinder Cape'+(h.cape?'  ✓ Earned':''),'Find 50 treasures, with at least 15 on each shore. '+(tier?'':'Get a detector at Pier Supply. '));
+  const meter=node('progress');meter.max=50;meter.value=progress;meter.setAttribute('aria-label','Treasures found');cape.append(meter,node('small',progress+' / 50 total  ·  West '+h.west+' / 15  ·  East '+h.east+' / 15'));
+  if(!h.cape&&earned)act(cape,'Claim cape',()=>trade('claim',{}));
+  wrap.append(note)
+ }
+ try{h=options.state||await rpc('status');if(wrap.isConnected)draw()}catch(e){note.textContent=e.message}
+}
+function buildRig(scene,tier,local){
+ const group=new T.Group();scene.add(group);
+ const pro=tier===2,accent=pro?0x34e7da:0xffb439,ink=0x102038;
+ const vec=(...xyz)=>new T.Vector3(...xyz),up=vec(0,1,0);
+ function add(geo,color,opacity){
+  const mat=opacity?new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide}):new T.MeshLambertMaterial({color});
+  const mesh=new T.Mesh(geo,mat);group.add(mesh);return mesh
+ }
+ // Boardwalk ships the compact Three bundle. Build these four shapes once
+ // per detector from its indexed geometry and rotate/scale them during play.
+ function geometry(points,faces){
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(points),3));
+  geo.setIndex(faces);geo.computeVertexNormals();return geo
+ }
+ function box(w,h,d){
+  const vertices=[],faces=[];
+  for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
+   const n=vertices.length/3;
+   for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+    const p=[];p[axis]=sign;p[(axis+1)%3]=sign*u;p[(axis+2)%3]=v;
+    vertices.push(p[0]*w/2,p[1]*h/2,p[2]*d/2)
+   }
+   faces.push(n,n+1,n+2,n,n+2,n+3)
+  }
+  return geometry(vertices,faces)
+ }
+ function shaft(r,color){
+  const vertices=[],faces=[];
+  for(let i=0;i<12;i++){
+   const a=Math.PI*i/6,x=r*Math.cos(a),z=r*Math.sin(a),n=i*2,b=(n+2)%24;
+   vertices.push(x,-.5,z,x,.5,z);
+   faces.push(n,n+1,b+1,n,b+1,b);
+   if(i>0&&i<11)faces.push(0,n,b,1,b+1,n+1)
+  }
+  return add(geometry(vertices,faces),color)
+ }
+ function loop(r,t,segments,sides=0){
+  // Without a cross-section, draw a flat annulus instead of a round coil.
+  const vertices=[],faces=[],m=sides||2;
+  for(let i=0;i<segments;i++){
+   const a=Math.PI*2*i/segments;
+   for(let j=0;j<m;j++){
+    const b=Math.PI*2*j/m,d=sides?r+t*Math.cos(b):j?t:r;
+    vertices.push(d*Math.cos(a),d*Math.sin(a),sides?t*Math.sin(b):0);
+    if(!sides&&j)continue;
+    const start=i*m,next=(i+1)%segments*m,k=(j+1)%m;
+    if(sides)faces.push(start+j,next+j,next+k,start+j,next+k,start+k);
+    else faces.push(start,start+1,next+1,start,next+1,next)
+   }
+  }
+  return geometry(vertices,faces)
+ }
+ const lower=shaft(.016,0xb3c7d2),upper=shaft(.025,ink),grip=shaft(.022,ink),collar=shaft(.028,accent);
+ const handle=add(box(.112,.074,.074),ink),screen=add(box(.09,.006,.053),accent);
+ const disk=add(loop(.155,.021,32,8),ink),hub=add(box(.044,.041,.297),accent);
+ const inside=add(loop(pro?.10:.064,.012,24,6),accent);
+ disk.rotation.x=inside.rotation.x=Math.PI/2;
+ const field=local?add(new T.CircleGeometry(.42,44),0xff263c,.21):null,ring=local?add(loop(.396,.42,44),0xff3848,.87):null;
+ const trace=local?add(loop(.403,.416,44),0xff4e4e,.31):null;
+ if(local){
+  field.rotation.x=ring.rotation.x=trace.rotation.x=-Math.PI/2;
+  trace.material.depthTest=false;trace.renderOrder=4;
+ }
+ const palm=vec(),elbow=vec(),end=vec(),p=vec(),q=vec(),dir=vec();
+ function connect(obj,a,b){
+  obj.position.lerpVectors(a,b,.5);obj.scale.y=dir.subVectors(b,a).length();obj.quaternion.setFromUnitVectors(up,dir.normalize())
+ }
+ return {tier,group,draw(a,s){
+   a.model.grip(palm);const ground=s.ground;
+   end.set(s.cx,ground+.061,s.cz);elbow.copy(palm);elbow.y-=.118;
+   connect(upper,elbow,p.lerpVectors(elbow,end,.46));connect(lower,p,end);connect(collar,p,q.lerpVectors(elbow,end,.51));
+   q.copy(palm);q.y+=.095;connect(grip,elbow,q);
+   handle.position.copy(q);handle.rotation.set(.34,a.pivot.rotation.y,0,'YXZ');handle.rotateX(-.7);
+   screen.position.copy(q);screen.quaternion.copy(handle.quaternion);screen.translateY(.038);
+   disk.position.copy(end);inside.position.copy(end);hub.position.copy(end);hub.rotation.y=a.pivot.rotation.y;
+   if(local){field.position.set(s.cx,ground+.018,s.cz);ring.position.copy(field.position);trace.position.copy(field.position)}
+  },dispose(){group.removeFromParent();group.children.forEach(o=>{o.geometry.dispose();o.material.dispose()})}}
+}
+
+export function shoreTools({scene,cam,root,canvas,signal,player,others,m,input,audio,surface,available,report,owner173}){
+ let hunt=null,flight=null,mouseX=0,mouseY=0,seq=0,looking=false;
+ const peers=new Map(),rigs=new Map(),held=new Set();
+ const hud=node('div','','shore173'),status=node('span'),stop=node('button','Stop'),dig=node('button','Dig');
+ hud.hidden=true;hud.append(status,dig,stop);root.append(hud);
+ stop.type=dig.type='button';stop.onclick=()=>end();dig.onclick=()=>digNow();
+ const sand=(x,z)=>Math.abs(x)>=4.25&&Math.abs(x)<=65.5&&z>=-.65&&z<=33.16&&surface(x,z)?.[1]==='sand';
+ const ok=()=>!signal.aborted&&!document.hidden&&available();
+ function end(message){
+  if(!flight&&!hunt)return;
+  if(flight){cam.zoom=flight.zoom;cam.updateProjectionMatrix()}
+  hunt=flight=null;looking=false;held.clear();seq++;hud.hidden=true;delete root.dataset.shore173;input.resetRide();
+  if(message)report(message)
+ }
+ function show(mode){
+  input.resetRide();root.dataset.shore173=mode;hud.hidden=false;dig.hidden=mode!=='hunt';dig.disabled=true;stop.textContent=mode==='hunt'?'Stow':'Return';mouseX=mouseY=0;
+ }
+ async function fly(){
+  if(flight){end();return}
+  const guard=++seq;if(!await owner173()||signal.aborted||guard!==seq)return;
+  end();if(!ok())return report('Stand outside on foot to fly.');
+  const d=cam.getWorldDirection(new T.Vector3());
+  flight={at:cam.position.clone(),yaw:Math.atan2(d.x,-d.z),pitch:Math.asin(-d.y),zoom:cam.zoom};
+  show('flight');status.textContent='Fly · WASD · Space / C · Shift boost · Scroll zoom'
+ }
+ function camera(){
+  if(!flight)return false;
+  const f=flight;cam.position.copy(f.at);cam.rotation.set(-f.pitch,-f.yaw,0,'YXZ');cam.updateMatrixWorld();return true
+ }
+ function flyStep(dt,x,z,dx,dy,jog,jump){
+  const f=flight;f.yaw+=dx;f.pitch=clip(f.pitch+dy,-1.51,1.51);
+  const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=Math.cos(f.pitch),speed=dt*(jog?31:7);
+  const vert=Number(held.has('Space')||!!jump)-Number(held.has('KeyC'));
+  f.at.x=clip(f.at.x+speed*(x*c-z*s*k),-110,110);f.at.z=clip(f.at.z+speed*(x*s+z*c*k),-80,190);
+  f.at.y=clip(f.at.y+speed*(vert+z*Math.sin(f.pitch)),.33,75)
+ }
+ function key(e){
+  if((flight||hunt)&&['Space','KeyC'].includes(e.code)){
+   if(e.type==='keydown'){held.add(e.code);if(!e.repeat&&hunt&&e.code==='Space')digNow()}else held.delete(e.code);
+   e.preventDefault();e.stopImmediatePropagation()
+  }
+ }
+ for(const name of ['keydown','keyup'])window.addEventListener(name,key,{signal,capture:true});
+ window.addEventListener('blur',()=>{held.clear();if(hunt)end()},{signal});
+ canvas.addEventListener('pointerdown',e=>{if(hunt&&e.pointerType==='mouse'&&e.button===0)looking=true},{signal});
+ for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{looking=false},{signal});
+ canvas.addEventListener('pointermove',e=>{
+  if(!hunt||e.pointerType!=='mouse'||e.buttons)return;
+  mouseX+=clip(e.movementX,-50,50);mouseY+=clip(e.movementY,-50,50)
+ },{signal});
+ function coords(a,g){
+  const right=g.u*.94-.09,forward=.99+g.v*.41,s=Math.sin(a.face),c=Math.cos(a.face);
+  g.cx=a.position.x+right*c+forward*s;g.cz=a.position.z+right*s-forward*c;
+  const fl=surface(g.cx,g.cz);g.ground=fl?.[1]==='sand'?fl[0]:a.position.y;
+  return {x:a.position.x,z:a.position.z,cx:g.cx,cz:g.cz,session:g.session}
+ }
+ async function sample(action){
+  const g=hunt;if(!g||g.busy)return;
+  const data=coords(player,g),start=performance.now();g.busy=true;
+  if(action==='dig'){g.ready=false;dig.disabled=true;status.textContent='Digging…'}
+  try{
+   const r=await rpc(action,data);if(hunt!==g)return;
+   if(action==='begin'){g.session=r.session;g.tier=r.tier;g.next=0;g.msg=0}
+   else if(action==='dig'){
+    g.tone=0;g.msg=performance.now()+2400;status.textContent=r.found+' · '+r.value+' tickets in pouch';audio.ping173?.(g.tier,6,false)
+   }else if(!r.skip){g.tone=r.tone;g.deep=r.deep;g.cooldown=r.cooldown;g.ready=r.ready;g.last=data}
+  }catch(e){
+   if(hunt!==g)return;
+   if(e.why==='miss')g.ready=false;else end(e.message)
+  }finally{
+   g.busy=false;g.nextScan=start+480;
+   if(g.queued&&hunt===g){g.queued=false;if(g.ready)sample('dig')}
+  }
+ }
+ function digNow(){if(!hunt?.ready)return;if(hunt.busy)hunt.queued=true;else sample('dig')}
+ function start(h){
+  end();if(!ok()||!sand(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Gear.');
+  show('hunt');status.textContent='Starting sweep…';
+  hunt={tier:h.tier,u:.67,v:0,tone:0,next:0,msg:0,seq:++seq};sample('begin')
+ }
+ function step(dt,x,z,dx,dy,jog,jump){
+  if(!flight&&!hunt)return;
+  if(!ok()){end();return}
+  if(flight){flyStep(dt,x,z,dx,dy,jog,jump);return}
+  if(!sand(m.x,m.z)){end('Detector stowed. Return to the sand to sweep.');return}
+  const g=hunt,now=performance.now();if(looking)dx=dy=0;
+  g.u=clip(g.u+mouseX*.009+dx*2.35,-1,1);g.v=clip(g.v-mouseY*.012-dy*3,-1,1);
+  mouseX=mouseY=0;coords(player,g);
+  if(!g.session)return;
+  if(g.last&&Math.hypot(g.last.cx-g.cx,g.last.cz-g.cz)>.31)g.ready=false;
+  if(jump)digNow();
+  if(!g.busy&&now>=g.nextScan)sample('scan');
+  if(now>=g.next){audio.ping173?.(g.tier,g.tone,g.deep);g.next=now+[1140,820,572,375,220,128][g.tone]}
+  dig.disabled=!g.ready;
+  if(now>g.msg){const message=g.ready?'Signal locked':g.tone===5?(g.cooldown?'Hold · '+g.cooldown+'s':'Hold steady'):g.tone?(g.deep?'Deep ':'')+'Signal '+'▰'.repeat(g.tone)+'▱'.repeat(5-g.tone):'Sweep slowly';
+   if(status.textContent!==message)status.textContent=message
+  }
+ }
+ function receive(id,p){
+  if(!others.has(id)||![1,2].includes(p?.tier)||![p.u,p.v].every(v=>Number.isFinite(v)&&Math.abs(v)<=1))return;
+  peers.set(id,{tier:p.tier,u:p.u,v:p.v,until:performance.now()+1800})
+ }
+ function pose(a){
+  if(!a.model?.group)return;
+  const g=a===player?hunt:peers.get(a.id);
+  a.model.group.userData.scan173=g&&(a===player||g.until>performance.now()&&!a.kind&&sand(a.position.x,a.position.z))?g:null
+ }
+ function visual(a){
+  const g=a.model?.group?.userData.scan173;
+  if(!g)return;
+  let rig=rigs.get(a);
+  if(!rig||rig.tier!==g.tier){rig?.dispose();rig=buildRig(scene,g.tier,a===player);rigs.set(a,rig)}
+  coords(a,g);rig.group.visible=true;rig.draw(a,g)
+ }
+ function resetVisual(){
+  for(const [a,rig] of rigs){
+   rig.group.visible=false;
+   if(a===player?!hunt:!others.has(a.id)||!(peers.get(a.id)?.until>performance.now())){rig.dispose();rigs.delete(a)}
+  }
+  for(const [id,s] of peers)if(s.until<performance.now())peers.delete(id)
+ }
+ signal.addEventListener('abort',()=>{end();hud.remove();for(const r of rigs.values())r.dispose();rigs.clear();peers.clear()},{once:true});
+ return {start,fly,end,display,step,camera,pose,visual,resetVisual,receive,
+  get looking(){return looking},get flying(){return !!flight},get scanning(){return !!hunt},
+  get packet(){return hunt?.session?{tier:hunt.tier,u:hunt.u,v:hunt.v}:null},
+  zoom(n){if(!flight)return false;cam.zoom=clip(cam.zoom*Math.exp(-n),.66,5);cam.updateProjectionMatrix();return true}
+ }
+}

@@ -1,11 +1,11 @@
 import {tourStops,moor,hullWidth,deckLevel} from './fishing-route5166.js?v=18cdd21ccb';
 import {shopMark} from './signcraft.js?v=2612271115';
-// All eight casting bays face the water along the outer rail.
+// All six casting bays face the water along the outer rail.
 import * as T from './three.js?v=18a1fb25';
 import {person} from './person.js?v=18cdd21ccb';
-import {counter,castingAngles,castingRadius} from './dock.js?v=7f56554600';
+import {counter,bayPoints,activeBays} from './dock.js?v=7f56554600';
 export const spots=[
- ...castingAngles.map(a=>({x:castingRadius*Math.cos(a),z:counter.z+castingRadius*Math.sin(a),yaw:Math.PI/2+a})),...tourStops
+ ...bayPoints,...tourStops
 ];
 export const shop=counter;
 const tau=2*Math.PI,navy=0x112f45,teal=0x167470,amber=0xffba40,white=0xfff6db,red=0xfa432e;
@@ -79,7 +79,7 @@ function entries(stand,b){
   sign(board,1.31,.38,0,0,-.012,'FISHING')
  }
 }
-// One etched brass plate design. All eight bays share its texture and a
+// One etched brass plate design. All six bays share its texture and a
 // single draw call, with the point of the crest facing open water.
 function fishingPlates(scene){
  const tile=document.createElement('canvas');tile.width=tile.height=256;
@@ -128,7 +128,7 @@ function fishingPlates(scene){
  }
  const pos=[],uv=[],idx=[];
  const cell=(n,a,b)=>uv.push((n%3+a)/3,(2-Math.floor(n/3)+b)/3);
- for(const [index,{x,z,yaw}] of spots.slice(0,castingAngles.length).entries()){
+ for(const [index,{x,z,yaw}] of activeBays.map(i=>spots[i]).entries()){
   const u=Math.sin(yaw),v=-Math.cos(yaw),i=pos.length/3;
   for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
    const w=(a-.5)*1.33,h=(b-.5)*1.33;
@@ -564,7 +564,7 @@ export function fishingTour(scene){
   g.fillStyle='#ffce6e';g.beginPath();g.moveTo(229,130);g.lineTo(256,167);g.lineTo(283,130);g.fill();
   g.beginPath();g.roundRect(5,5,502,133,28);g.fillStyle='#102941';g.fill();g.lineWidth=6;g.strokeStyle='#ffce6e';g.stroke();
   g.textAlign='center';g.fillStyle='#ffdd90';g.font='bold 27px system-ui';g.fillText('FISHING TOUR   ·   '+(n+1)+' / 4',256,46);
-  g.fillStyle='#fff9e7';g.font='bold 56px Georgia,serif';g.fillText(p.name||'Bay '+(id+1),256,108,464);
+  g.fillStyle='#fff9e7';g.font='bold 56px Georgia,serif';g.fillText(p.name||'Bay '+p.number,256,108,464);
   ink.map.needsUpdate=true;return active
  }
  return {set,get id(){return active},tick(t,cam,p,show){

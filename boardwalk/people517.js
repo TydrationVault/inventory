@@ -30,14 +30,14 @@ export const lines={
 };
 // Only things this page KNOWS the player has not done yet. near = where the line makes sense ([x,z,within metres]).
 const hints=[
- ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-12.8,59.8,17]],
- ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-11.5,65.6,17]],
- ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-11.3,54.1,17]],
- ['wheel','Your free Prize Wheel spin is waiting!',[-8.3,49.4,14]],
+ ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-12.72,58.84,17]],
+ ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-11.53,65.50,17]],
+ ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-10.34,52.51,17]],
+ ['wheel','Your free Prize Wheel spin is waiting!',[-5.75,47.87,14]],
  ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[13.7,60,14]],
  ['sell','You can sell your fish at the bait counter.',[13.7,60,14]],
- ['prize','Got tickets? Look at the Prize Counter!',[-7.8,70.1,14]],
- ['dog','You can meet a dog at the pet trainer!',[7.2,71.2,14]],
+ ['prize','Got tickets? Look at the Prize Shop!',[9.14,51.08,14]],
+ ['dog','You can meet a dog at the pet trainer!',[5.96,71.95,14]],
  ['kai','Kai has a job for you. He’s by the surfboards.',[0,-2,45]],
  ['mack','Mack could use a hand at the lifeguard tower.',[0,-2,45]]
 ];
