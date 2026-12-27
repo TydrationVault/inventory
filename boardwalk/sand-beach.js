@@ -18,20 +18,21 @@ export function sandBeach(scene){
  sign(welcome,1.76,.62,0,1.5,-.05,'Welcome Center');
  sign(welcome,1.48,.30,0,.95,-.05,'Map · Tour');
  props.mesh(welcome);
+ // Batch the bases and marquee in one frame facing the pier. Keep
+ // sculptures and bylines in world space so the labels can face the camera.
+ fixtures.position.set(podiums[0][0],0,podiums[0][1]);fixtures.rotation.y=-Math.PI/2;
  for(let i=0;i<podiums.length;i++){
-  const [x,z]=podiums[i],r=i?1.16:1.66,h=i?.19:.44;
-  b.tube(x,.006,z,x,h-.085,z,r,r-.025,i?cyan:dark,48);
-  b.tube(x,h-.085,z,x,h-.04,z,r-.025,r-.035,i?cream:gold,48);
-  b.tube(x,h-.04,z,x,h,z,r-.035,r-.04,i?cyan:dark,48);
-  b.tube(x,h,z,x,h+.055,z,r-.04,r-.1,0xf7cd88,48);
+  const x=podiums[i][1]-fixtures.position.z,z=fixtures.position.x-podiums[i][0];
+  const r=i?1.16:1.66,h=i?.19:.44;
+  b.tube(x,.006,z,x,h-.085,z,r,r-.025,i?cyan:dark,32);
+  b.tube(x,h-.085,z,x,h-.04,z,r-.025,r-.035,i?cream:gold,32);
+  b.tube(x,h-.04,z,x,h,z,r-.035,r-.04,i?cyan:dark,32);
+  b.tube(x,h,z,x,h+.055,z,r-.04,r-.1,0xf7cd88,32);
  }
- // Face the sand and sea. Keep the bylines in world space for billboarding.
- b.mesh(base);
  // Both sides share one texture. Refresh the artwork only when scores,
  // public names or portraits change. Empty rounds never show an old leader.
- const marquee=batch(),canvas=document.createElement('canvas');
+ const marquee=b,canvas=document.createElement('canvas');
  canvas.width=1536;canvas.height=422;
- fixtures.position.set(podiums[0][0],0,podiums[0][1]);fixtures.rotation.y=Math.PI;
  const W=5.36,H=1.47,Y=3.67,Z=.85;
  for(const x of [-2,2]){
   marquee.tube(x,0,Z,x,4.49,Z,.085,.066,wood);
@@ -44,17 +45,14 @@ export function sandBeach(scene){
   marquee.box(0,Y+side*(H/2+.012),Z,W+.08,.046,.205,gold);
   marquee.box(side*(W/2+.012),Y,Z,.046,H+.06,.205,gold)
  }
- const ink=signInk(canvas);
- for(const side of [-1,1]){
-  const panel=new T.Mesh(new T.PlaneGeometry(W,H),ink);
-  panel.name='Sand Sculptures · Live standings';
-  panel.position.set(0,Y,Z+.09*side);panel.rotation.y=side<0?Math.PI:0;fixtures.add(panel)
- }
+ const ink=signInk(canvas),panel=new T.Mesh(new T.PlaneGeometry(W,H),ink);
+ panel.name='Sand Sculptures · Live standings';
+ panel.position.set(0,Y,Z-.09);panel.rotation.y=Math.PI;fixtures.add(panel);
  for(let i=0;i<13;i++){
   const x=-1.86+i*.31;
   marquee.tri([x-.147,2.88,Z],[x+.147,2.88,Z],[x,2.64,Z],[0xff644d,cream,cyan][i%3])
  }
- marquee.mesh(fixtures);
+ marquee.staticMesh(fixtures);
  let drawn='',faces,leaders=[],headshots=[];
  function display(){
   const g=canvas.getContext('2d'),background=g.createLinearGradient(0,0,0,422);
@@ -121,19 +119,54 @@ export function sandBeach(scene){
   plate.position.y+=body.geometry.boundingBox.max.y*obj.scale.y+.38;
   art.add(plate);return plate
  }
+ // Viewed end-on, several names can occupy the same patch of screen.
+ // Compare the five possible labels in camera space, nearest first.
+ const labels=[],view=new T.Vector3();
+ let lightMode=false;
  function face(cam){
-  if(waiting&&fixtures.position.distanceTo(cam.position)<24)loadFaces();
+  const distance2=fixtures.position.distanceToSquared(cam.position);
+  if(waiting&&distance2<24*24)loadFaces();
+  // The opaque timber sign only needs its camera-facing print drawn.
+  const side=cam.position.x<fixtures.position.x-Z?1:-1;
+  panel.position.z=Z+.09*side;panel.rotation.y=side<0?Math.PI:0;
+  // Skip small lettering and detail that is unreadable at phone resolution.
+  label.visible=!lightMode||distance2<32*32;
+  welcome.visible=!lightMode||welcome.position.distanceToSquared(cam.position)<50*50;
+  const projection=cam.projectionMatrix.elements;
+  labels.length=0;
   for(const item of last){
+   // Empty stands have only a tiny shell or turtle. Keep real entries visible farther out.
+   if(item?.obj)item.obj.visible=!lightMode||item.obj.position.distanceToSquared(cam.position)<(item.key?60*60:18*18);
    const n=item?.plate;if(!n)continue;
    const d=n.position.distanceTo(cam.position);
-   n.visible=item.obj.visible&&d<24;
-   if(n.visible){
-    n.quaternion.copy(cam.quaternion);
-    n.scale.setScalar(Math.min(1.2,Math.max(.68,d*.154)))
+   n.visible=false;
+   if(!item.obj.visible||d>=24)continue;
+   view.copy(n.position).applyMatrix4(cam.matrixWorldInverse);
+   if(view.z>=-cam.near)continue;
+   n.quaternion.copy(cam.quaternion);
+   const width=n.geometry.parameters.width+.08;
+   item.depth=-view.z;
+   n.scale.setScalar(Math.min(1.2,Math.max(.68,d*.154),1.84*item.depth/(projection[0]*width)));
+   item.x=view.x/item.depth;item.y=view.y/item.depth;
+   item.w=width*n.scale.x/(2*item.depth);
+   item.h=.18*n.scale.y/item.depth;
+   if((Math.abs(item.x)+item.w)*projection[0]>1||(Math.abs(item.y)+item.h)*projection[5]>1)continue;
+   let i=labels.length;
+   while(i&&labels[i-1].depth>item.depth){labels[i]=labels[i-1];i--}
+   labels[i]=item
+  }
+  for(let i=0;i<labels.length;i++){
+   const a=labels[i];a.plate.visible=true;
+   for(let j=0;j<i;j++){
+    const b=labels[j];
+    if(b.plate.visible&&Math.abs(a.x-b.x)<a.w+b.w&&Math.abs(a.y-b.y)<a.h+b.h){
+     a.plate.visible=false;break
+    }
    }
   }
  }
  function update(data,light=false){
+  lightMode=light;
   const entries=data?.on?data.entries||[]:[],winner=data?.on?data.winner:null;
   const rows=liveRows(data),places=new Map(rows.map(r=>[r.id,r]));
   standings(data,rows);
@@ -141,16 +174,15 @@ export function sandBeach(scene){
   if(wording!==title){
    clear(label);title=wording;sign(label,2.22,.36,0,.29,-1.716,title)
   }
-  const slots=light?4:podiums.length-1;
+  const slots=podiums.length-1;
   const start=entries.length>slots?Math.floor(Date.now()/45000)*slots%entries.length:0;
   for(let i=0;i<podiums.length;i++){
    const entry=i?(i<=Math.min(slots,entries.length)?entries[(start+i-1)%entries.length]:null):winner;
-   const key=entry?.id||(!i?'sample':i>slots?null:'');
+   const key=entry?.id||(!i?'sample':'');
    const score=places.get(entry?.id);
    const username=(score?.rank?'#'+score.rank+'  ':'')+String(entry?.username||'').trim().slice(0,36)+(score?.rank?'  ·  '+votes(score.votes):'');
-   // The boardwalk is on the -Z side. Match the gallery's front when
-   // viewed from the steps and rotate the mesh without rebuilding the sand.
-   const front=Math.PI+(entry?.facing??0)*Math.PI/8;
+   // Preserve the rotation chosen by the builder relative to the new +X approach.
+   const front=Math.PI/2+(entry?.facing??0)*Math.PI/8;
    if(last[i]?.key===key&&last[i].username===username){
     if(key&&last[i].obj)last[i].obj.rotation.y=front;
     continue
@@ -160,9 +192,8 @@ export function sandBeach(scene){
    last[i]={key,username};
    // Unclaimed slots carry a tiny shell or turtle, never a username or vote action.
    if(!key){
-    if(i>slots)continue;
     const mini=sculpture(i%2?[[10,0,0,6,8,1,i===1?4:1]]:[[6,-2,-1,4,6,15,5],[8,3,4,2,4,2,2]]);
-    const [x,z]=podiums[i];mini.position.set(x,.25,z);mini.rotation.y=(i%2?1:-1)*.15;
+    const [x,z]=podiums[i];mini.position.set(x,.25,z);mini.rotation.y=Math.PI/2+(i%2?1:-1)*.15;
     last[i].obj=mini;art.add(mini);continue
    }
    // An example, never a vote target, on an otherwise empty feature platform.
@@ -172,8 +203,6 @@ export function sandBeach(scene){
    obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj);
    if(i&&username)last[i].plate=byline(obj,username)
   }
-  if(light){for(let i=1;i<last.length;i++)if(last[i]?.obj)last[i].obj.visible=i<=4;}
-  else for(const item of last)if(item?.obj)item.obj.visible=true
  }
  function remove(o){o.traverse(v=>{v.geometry?.dispose();v.material?.map?.dispose();v.material?.dispose()});o.removeFromParent()}
  function clear(g){for(const o of [...g.children])remove(o)}

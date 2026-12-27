@@ -25,7 +25,7 @@ export function surfRoute(env){
  const direct=directions(street);
  const patrol=patrol515(env);
  let stage='idle',afloat=false,welcomed=false,lastHello=-100,landed=false,ashore=false;
- const mast={x:74.7,z:58.8},mack={x:-45,z:43.3};
+ const mast={x:74.7,z:58.8},mack={x:-50,z:43.3};
  let hailed=false,lastHail=-120;
  const beacon=()=>['lamp1','lamp2','lamp3'].indexOf(stage);
  const riding=()=>stage==='paddle'||beacon()>=0;

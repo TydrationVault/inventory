@@ -20,7 +20,7 @@ const sites={
  logbook:point(62.18,44.86,'Kai · Surfboard rack'),
  scuba:boat,case:point(42,121,'Orange case',7.05),
  reel:point(48,126,'Yellow reel',8.12),recorder:point(54,131,'Red recorder',8.12),stow:boat,
- debrief:point(-45,43.3,'Mack · Lifeguard tower')
+ debrief:point(-50,43.3,'Mack · Lifeguard tower')
 };
 const sailing=['port','offshore','cargo','moor'],salvage=['case','reel','recorder'];
 const swimStops=['scuba',...salvage,'stow'],launch=sites.moor;

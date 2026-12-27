@@ -1,9 +1,13 @@
 // The packed models and their collision volumes share the same offsets.
-export const towerShift=[-25,36],chairShift=[-17,4];
+export const towerShift=[-30,36],chairShift=[-17,4];
 export function shifted([x,z],[l,r,t,b,y,h]){return [l+x,r+x,t+z,b+z,y,h]}
-export const rentals={x:-43,z:37},welcome={x:-12.54,z:-1.78};
-// Keep a central aisle and generous circulation all the way around each build.
-export const podiums=[[-32,16],[-22,12],[-12,16],[-32,41],[-22,45],[-12,41]];
+export const rentals={x:-10,z:49},welcome={x:-12.54,z:-1.78};
+// One straight promenade of displays faces the main pier. Keep the
+// walk around each sculpture clear as well as the aisle along the front.
+export const podiums=Array.from({length:6},(_,i)=>[-14,14+i*6]);
+// Paired bents under the two outer girders, with an extra-wide beach
+// crossing for the rescue run near z=55. Shared by geometry and collision.
+export const pierPiles=[9,17,25,33,41,49,59].flatMap(z=>[[-3.52,z],[3.52,z]]);
 export const sandSolids=podiums.flatMap(([x,z],i)=>{
  const r=i?1.16:1.66;
  // Narrow strips approximate the round plinth, so the center aisle stays open.

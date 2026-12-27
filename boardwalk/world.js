@@ -1,3 +1,4 @@
+import {watchPlayers} from './spectator518.js';
 import {shoreTools} from './shoretools173.js?v=173';
 import {charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 import {loadInteriors} from './interiors5164.js?v=0728212e06';
@@ -184,11 +185,11 @@ function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
  return ()=>pending
 }
 
-export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},send518=()=>false,onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
+export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},send518=()=>false,onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
- let tools173,refreshQuality,applyMeter,fitting517,recovering517;
+ let watch518,hostPaused=false,tools173,refreshQuality,applyMeter,fitting517,recovering517;
  function configure(patch){
   const wasLight=prefs.light,wasMeter=prefs.showFps;
   for(const k of Object.keys(defaults)){
@@ -435,6 +436,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function remove(id){
   peerRods.delete(String(id));const a=others.get(String(id));if(!a)return;
+  if(watch518?.target===a)watch518.end('That player left the Boardwalk.');
   surf?.remove(a);clearSpeech(a);a.removed=true;a.tag.remove();dispose(a.pivot);others.delete(String(id))
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
@@ -472,7 +474,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   act(meId,null);onCancel(kind)
  }
  function stop(){drive=0;if(m.moving){m.moving=false;broadcast()}}
- function pauseInput(b=true){paused=!!b;input.pause(paused);if(paused)stop()}
+ function freeze518(watching){
+  paused=hostPaused||watching;input.pause(paused);if(paused)stop()
+ }
+ function pauseInput(b=true){
+  hostPaused=!!b;
+  if(hostPaused&&watch518?.active)watch518.end();
+  else freeze518(!!watch518?.active)
+ }
  let restore517=null,wheel516,job=null,spin=null,spinQueue=[],itemStage517;
  function job517(action,ms,title){
   if(dead||job)return Promise.resolve(false);
@@ -727,6 +736,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const blocked=!opacity||(!a.view||room)&&fraction(cam.position,B,0)<.995;
    B.project(cam);
    if(blocked||!a.model||B.z>1||B.z< -1||Math.abs(B.x)>1||Math.abs(B.y)>1){tag.style.display='none';continue}
+   if(a!==player&&!a.view)watch518.label(a,watch518.can(a.id)&&!watch518.active);
    a.labelDistance11=d;a.labelX11=w*.5*(1+B.x);a.labelY11=h*.5*(1-B.y);
    tag.style.display='block';tag.style.opacity=String(opacity);
    tagOrder11.push(a)
@@ -875,7 +885,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(surf.wet)surf.advance(m,ax*distance,az*distance);
     else if(!surf.sea.tryWater(ax*distance,az*distance,dt))advance(m,ax*distance,az*distance,player.air.y,player.model.clearance)
    }else drive=0;
-   race.tick(dt,!!(paused||room||current||tour||arcade));
+   race.tick(dt,!!(paused||room||current||tour||arcade),watch518.target?.position);
    const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    tools173.resetVisual();itemStage517.frame();
    crowd.length=0;position(player,dt,true,walking);
@@ -883,7 +893,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    separateWalkers();
    const traffic=!room&&!surf.wet&&streetTraffic.get(scene);
    if(traffic)traffic.slide(player.position,valid,oldX,oldZ);
-   if(tools173.flying){player.position.x=oldX;player.position.z=oldZ}
+   if(tools173.flying||watch518.active){player.position.x=oldX;player.position.z=oldZ}
    m.x=player.position.x;m.z=player.position.z;
    const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    const moved=walking&&displaced;
@@ -895,8 +905,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     m.moving=moved;delay=.10;broadcast()
    }
    const p=player.pivot.position;
+   const watching=watch518.frame(dt);
    for(const a of views.values()){a.pivot.visible=false;a.tag.style.display="none"}
-   if(current){
+   if(watching){
+    player.pivot.visible=true;tags();bubbles()
+   }else if(current){
     current.frame();
     for(const a of crowd){
      // Do not let a passing player or chat bubble cover the throwing lane.
@@ -1034,9 +1047,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
-   course?.tick(time,cam,p,!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
-   stall(dt,time,p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
-   ambient?.(time,dt,cam,p,others,quiet?null:town?.aim148,quiet,self517);
+   course?.tick(time,cam,p,!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
+   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
+   ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!arcade){fitting517?.flush();vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
@@ -1106,11 +1119,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
+  watch518=watchPlayers({root,cam,others,signal,owner:showOwner518,authorize:owner173,freeze:freeze518,notice:notice173,
+   publicActor:a=>!room&&!window.hall516?.inside&&!window.hall516?.place12?.(a.id)&&!facade516?.hasVisitor(a.id)&&present(a),
+   available:()=>!dead&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
+     !player.air.flying&&!player.kind&&!surf.wet&&surf.pose==='idle'&&!town.entering&&!window.hall516?.inside});
   position(player,0,true,false);for(const a of others.values())position(a,0,false);
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;

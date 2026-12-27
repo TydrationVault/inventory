@@ -42,7 +42,7 @@ function track(scene,kind){
    const count=Math.ceil(len/(jet?6:3));
    for(let j=0;j<count;j++){
     const X=x+dx*(j+.5)/count,Z=z+dz*(j+.5)/count;
-    if(jet&&!closed)marker(X,Z,cyan);
+    if(jet&&!closed&&!(X< -49&&Z<66))marker(X,Z,cyan);
     else if(!jet)stripe(X-a*.55,Z-d*.55,a*1.1,d*1.1,.062,.032,white)
    }
    if(closed){
@@ -98,9 +98,9 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   }
   best=p.best||0
  }
- function tick(dt,hidden){
+ function tick(dt,hidden,viewer=m){
   const ride=patrol.rented&&courses[patrol.vehicle]?patrol.vehicle:null,now=performance.now();
-  tracks.atv.visible=m.x<4&&m.z<115;tracks.ski.visible=m.x<10&&m.z>4;
+  tracks.atv.visible=viewer.x<4&&viewer.z<115;tracks.ski.visible=viewer.x<10&&viewer.z>4;
   if(ride!==kind){
    kind=ride;last=next=entry=0;lap=1;best=0;confirmed=started=false;finish=null;left=3;why='';sync();retry=now+3500
   }

@@ -201,8 +201,8 @@ export function upgradeCoast(p,color,norm,idx){
   if(a>=11980&&a<=135455&&Math.max(p[a*3+2],p[b*3+2],p[c*3+2])< -25.1 && Math.max(p[a*3+1],p[b*3+1],p[c*3+1])>.034)continue;
   // Preserve the extended 66 m approach but retire the old end span.
   if(a>=241119&&a<243711||a>=317197&&a<318233)continue;
-  // Full-width clear span through the sand. The two abutments are
-  // landward of the passage and in the sea, beyond the ATV's limits.
+  // Retire the old mid-lane legs. The clear-span edge bents above the
+  // beach now come from buildHarbor and share the collision positions.
   if(a>=229007&&a<241119&&spans.some(base=>
    a>=base+260&&a<base+380||
    a>=base+380&&a<base+968&&(p[a*3+2]>3&&p[a*3+2]<62||

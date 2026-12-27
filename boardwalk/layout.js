@@ -20,7 +20,7 @@ export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Ite
 export const kiosks=[
  ['rings','Ring Toss',69,0xb2453e,0xef7154],
  ['cans','Can Knockdown',77,0x106762,0x27b6a4],
- ['hoops','Hoop Shot',83,0x2c5388,0x4b91ce],
+ ['hoops','Hoop Shot',85,0x2c5388,0x4b91ce],
  ['prizes','Prize Shop',69,0x753953,0xce6075]
 ].map(([id,name,z,paint,trim])=>({id,name,paint,trim,...service(id==='prizes'?5.8:-5.8,z,id==='prizes'?east:west)}));
 const attractions=[laserStand,wheelStand,...kiosks,itemWheelStand];

@@ -22,7 +22,7 @@ export const folk={
  marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[5.5,5.72,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,4.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[27.5,4.02,31.35],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
- mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-45,5.5,48.2],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
+ mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-50,5.5,48.2],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
  rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x,6.32,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
@@ -50,7 +50,7 @@ export const stops={
  beacon:[73,110,5,'Striped beacon','In the water between Kai’s beach and the round pier.','sea'],
  pierBack:[0,135,6,'Behind the round pier','Open water past The Vault.','sea'],
  westMark:[-31,89,4.5,'Open water off Mack’s beach','Straight out from the jet ski pickup.','sea'],
- mooredBoat:[-50,70.9,3,'Moored fishing boat','Follow the marina ramp to the second slip.'],
+ mooredBoat:[-55,70.9,3,'Moored fishing boat','Follow the marina ramp to the second slip.'],
  sailboat:[74.7,58.8,3.5,'Kai’s sailboat','On the sand near the water, past the surfboards.'],
  gearEast:[42,121,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
  gearMid:[48,126,4,'Sunken gear 2','On the seabed past the red boat.','sea'],

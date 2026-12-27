@@ -16,9 +16,9 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
-export const points={arena:[22,-26.2],kaiGuide:[62.1,44.0],mackGuide:[-45,43.3],rentals:[rentals.x,rentals.z+1.9],quad:[-66,35],skiLaunch:[-45.6,61],surfLaunch:[65,59.04],surfer:[62.18,44.86],marina:[-56,43],surfSchool:[65,43.85],atvShop:[-63,35],tiki:[27.5,31.47],market:supplyArc.at(0,1.45),
+export const points={arena:[22,-26.2],kaiGuide:[62.1,44.0],mackGuide:[-50,43.3],rentals:[rentals.x,rentals.z+1.9],quad:[-66,35],skiLaunch:[-54,61],surfLaunch:[65,59.04],surfer:[62.18,44.86],marina:[-61,43],surfSchool:[65,43.85],atvShop:[-63,35],tiki:[27.5,31.47],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:[vaultCenter.x,vaultCenter.z-2.88],
- starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[podiums[0][0],podiums[0][1]+2.73],bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
+ starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[podiums[0][0]+2.73,podiums[0][1]],bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -108,10 +108,10 @@ export function neighborhood(env){
   const friend517=town.people517?.near();if(friend517)return friend517;
   if(m.z>29.96&&m.z<33.2&&Math.abs(m.x-27.5)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
   if(m.z< -23&&Math.abs(m.x-22)<4.1)return station('arena','Enter The Arena');
-  if(Math.abs(m.x-65)<2.6&&m.z>=43.2&&m.z<44.95)return station('rentals','Surf School');
-  if(Math.abs(m.x+63)<2.8&&m.z>=34&&m.z<37)return station('rentals','ATV Rentals');
-  if(Math.abs(m.x+56)<2.8&&m.z>=42&&m.z<45)return station('rentals','Marina');
-  if(Math.abs(m.x-rentals.x)<2.65&&Math.abs(m.z-rentals.z)<2.86)return station('rentals','Beach Rentals');
+  if(Math.abs(m.x-65)<2.6&&m.z>=43.2&&m.z<44.95)return station('rentals','Surf School',{counter:'surfSchool'});
+  if(Math.abs(m.x+63)<2.8&&m.z>=34&&m.z<37)return station('rentals','ATV Rentals',{counter:'atvShop'});
+  if(Math.abs(m.x+61)<2.8&&m.z>=42&&m.z<45)return station('rentals','Marina',{counter:'marina'});
+  if(Math.abs(m.x-rentals.x)<2.65&&Math.abs(m.z-rentals.z)<2.86)return station('rentals','Beach Rentals',{counter:'rentals'});
   if(supplyArc.near(m,2.16,2.93))return station('market','Pier Supply');
   if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer',town.people517?'Pet Trainer · Rosie':'Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
@@ -260,7 +260,7 @@ export function neighborhood(env){
    if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
   }
   else if(a?.id==='rentals'){
-   const spot=({'Surf School':[65,42],'Marina':[-56,41],'ATV Rentals':[-63,33]})[a.label];
+   const spot=({'Surf School':[65,42],'Marina':[-61,41],'ATV Rentals':[-63,33]})[a.label];
    if(hit(spot?{x:spot[0],z:spot[1],y:0}:{...rentals,y:0},112,1.35))stationHit=a
   }
   else if(a?.id==='arena'&&hit({x:22,y:0,z:-27.5},160,1.82))stationHit=a;

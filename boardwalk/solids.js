@@ -1,4 +1,4 @@
-import {sandSolids,podiums,rentals,welcome,towerShift,chairShift,shifted} from "./beach.js?v=7f56554600";
+import {sandSolids,podiums,pierPiles,rentals,welcome,towerShift,chairShift,shifted} from "./beach.js?v=7f56554600";
 import {fairSolids,vaultCenter} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
@@ -23,6 +23,7 @@ export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.1
 export default [
  ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
  ...dockSolids,...fairSolids,...sandSolids,
+ ...pierPiles.map(([x,z])=>[x-.18,x+.18,z-.18,z+.18,0,1.96]),
  // Match the stage rim with narrow world-space strips. The deck
  // itself is never a landing zone.
  ...(()=>{
@@ -82,13 +83,13 @@ export default [
  ])),
  // Keep the original stair open up to Mack, with the hut and rails solid.
  shifted(towerShift,[-22.16,-17.84,12.21,18.36,0.0,6.01]),
- [-45.534,-45.479,44.59,48.42,0,3.06],[-44.521,-44.466,44.59,48.42,0,3.06],
+ [-50.534,-50.479,44.59,48.42,0,3.06],[-49.521,-49.466,44.59,48.42,0,3.06],
  ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,2,sill]),
  [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,2,4.08],
  // Posts line up with the edge of the sculpture sign.
- ...[-2,2].map(t=>[marqueeX+t-.11,marqueeX+t+.11,marqueeZ-.96,marqueeZ-.74,0,4]),
+ ...[-2,2].map(t=>[marqueeX-.96,marqueeX-.74,marqueeZ+t-.11,marqueeZ+t+.11,0,4.64]),
  [rentals.x-2,rentals.x+2,rentals.z-.79,rentals.z+.79,0,3.26], // Beach rentals
- ...[[-56,41],[-63,33],[65,42]].map(([x,z])=>[x-2,x+2,z-1,z+1,0,3.54]),
+ ...[[-61,41],[-63,33],[65,42]].map(([x,z])=>[x-2,x+2,z-1,z+1,0,3.54]),
  ...[[-36,24.5],[54,16],[48,31]].map(([x,z])=>[x-.3,x+.3,z-.3,z+.3,0,.4,'sand']),
  [10.45,12.18,20.35,21.01,0,1.74],
  // Beach bar and stools
@@ -136,12 +137,12 @@ export const roofs=[
  [-40.63,-35.37,-15.1,-10.42,3.42,7.05],
  [-15,-9,-16.4,-13,3.38,5.38],
  [9.18,14.82,-15.82,-10.18,3.44,5.86],
- ...[[-56,41],[-63,33],[65,42]].map(([x,z])=>[x-2.4,x+2.4,z-1.4,z+1.4,2.45,3.54]),
+ ...[[-61,41],[-63,33],[65,42]].map(([x,z])=>[x-2.4,x+2.4,z-1.4,z+1.4,2.45,3.54]),
  // Beach bar
  [22.95,32.05,23.82,31.18,3.38,5.97],
  [rentals.x-2.32,rentals.x+2.32,rentals.z-1.21,rentals.z+1.19,2.44,3.46],
  // Sand marquee and pennants
- [marqueeX-2.32,marqueeX+2.32,marqueeZ-.93,marqueeZ-.77,2.6,3.73],
+ [marqueeX-.96,marqueeX-.74,marqueeZ-2.74,marqueeZ+2.74,2.64,4.47],
  // Umbrella fabric
  [-32.67,-30.67,7,9,2.61,3.19],
  [-40.67,-38.67,23.6,25.6,2.61,3.19],

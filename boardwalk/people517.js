@@ -31,7 +31,7 @@ export const lines={
 // Only things this page KNOWS the player has not done yet. near = where the line makes sense ([x,z,within metres]).
 const hints=[
  ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-5.8,77,17]],
- ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-5.8,83,17]],
+ ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-5.8,85,17]],
  ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-5.8,69,17]],
  ['wheel','Your free Prize Wheel spin is waiting!',[-8,116,14]],
  ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[5.8,83,14]],

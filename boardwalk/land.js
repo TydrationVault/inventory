@@ -22,7 +22,7 @@ export const ladderLane=(x,z)=>ladders518.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<
 export function surface(x,z){
  if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>65.5&&z<0||z>centerZ+walkRadius)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
- if(Math.abs(x+45)<.482&&z>=44.59&&z<=48.21)return [2*(z-44.59)/4.5,'wood'];
+ if(Math.abs(x+50)<.482&&z>=44.59&&z<=48.21)return [2*(z-44.59)/4.5,'wood'];
  if(fishingDeck(x,z))return [2,"wood"];
  if(marinaDeck(x,z)||charterDeck(x,z))return [deckLevel(z),'wood'];
  if(mooringLimits(x,z))return null;
@@ -140,7 +140,7 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
 const crossing516=[-4,4,-1,66,.05,1.98];
 const cameraBoxes=[...boxes,...roofs,[moor.x-1.76,moor.x+1.76,moor.stern,moor.bow,-.45,moor.height],[-66,66,-6,-1,.05,1.98],crossing516,
  [-13.25,13.25,66,96,1.56,1.99],[-6.2,6.2,96,100,1.56,1.99],[4,33,86,90,1.56,1.99],[28,33,77,99,1.56,1.99],
- [-58.5,-55.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-57,z===73?-52.4:-45,z-1.1,z+1.1,.44,.85]),[-55.6,-48.4,114.4,121.6,-12,16]];
+ [-63.5,-60.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-62,z===73?-57.4:-50,z-1.1,z+1.1,.44,.85]),[-55.6,-48.4,114.4,121.6,-12,16]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;
@@ -187,7 +187,7 @@ const axes=[['x',0],['z',2],['y',4]];
 // Use the lower layer here, even where the deck is directly overhead.
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
 const stairs=flights.filter(f=>f[3]>0);
-const platform=[[-45.55,-44.45,44.59,48.42],[23.45,31.55,24.46,30.54],[26.7,28.3,30.54,32.9],[-58.5,-55.5,54,61]];
+const platform=[[-50.55,-49.45,44.59,48.42],[23.45,31.55,24.46,30.54],[26.7,28.3,30.54,32.9],[-63.5,-60.5,54,61]];
 function sandClear(x,z,r){
  for(const list of [stairs,platform,shoreBoxes])for(const b of list)if(intersects(x,z,b,r))return false;
  return true

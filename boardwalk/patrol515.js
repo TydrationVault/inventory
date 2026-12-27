@@ -12,7 +12,7 @@ import {rentals} from './beach.js?v=7f56554600';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const boardShore173={x:65,z:59.04},boardWater173={x:65,z:61.2};
-const mack={x:-45,z:43.3},atv={x:-66,z:35},ski={x:-45.6,z:61},swimmer={x:18,z:135},dock={x:-43,z:64},kai={x:61,z:45};
+const mack={x:-50,z:43.3},atv={x:-66,z:35},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:61,z:45};
 const pickups={atv,ski,surfboard:boardShore173},launches={atv,ski:dock,surfboard:boardWater173};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
@@ -34,7 +34,7 @@ function buoy(b,x,y,z,r,flat=false){
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
 const road=[atv,[-67,10],[-48,10],[-48,31],[-37,31],[-37,42],[-37,55],[5,55],[50,55],kai];
-const channel=[dock,[-27,74],[-23,118],[-15,132],[0,136],swimmer];
+const channel=[dock,[-43,64],[-27,74],[-23,118],[-15,132],[0,136],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
 const channelLane=(x,z)=>rideWater(x,z,'ski');
@@ -93,6 +93,20 @@ function markers516(parent){
  b.mesh(g);return (t,active)=>{g.visible=active;g.position.y=.039*sin(2*t)}
 }
 
+// The boarding point is on the dry finger. The hull floats in the slip
+// alongside it. Bake the gold trail into one unlit mesh so it reads at night.
+function boardingSpot(parent){
+ const b=batch();
+ function dot(x,z,r,y){
+  b.tube(x,y,z,x,y+.013,z,r+.048,r+.048,0x473620,20);
+  b.tube(x,y+.014,z,x,y+.021,z,r,r,0xffdb31,20)
+ }
+ for(let i=0;i<5;i++)dot(-62,54.7+i*1.28,.17,.068+Math.min(.86,(.7+i*1.28)*.86/6));
+ for(let i=0;i<6;i++)dot(-62+1.27*i,61,.19,.89);
+ dot(ski.x,ski.z,.59,.89);
+ const spot=b.mesh(parent,true);spot.name='Marina · yellow pickup dots';
+ return spot
+}
 function rentalStand(parent){
  // Canopy, cedar counter, painted fins, spare helmets and two life rings.
  const kiosk=node(parent,'Beach Rentals',rentals.x,0,rentals.z),b=batch();
@@ -105,7 +119,7 @@ function rentalStand(parent){
  back.rotation.y=PI;
  for(const face of [kiosk,back]){
   sign(face,4.02,.624,0,2.89,-.07,'BEACH RENTALS');
-  sign(face,2.36,.38,0,.557,-.71,'SURF    •    ATV    •    JET SKI');
+  sign(face,2.36,.38,0,.557,-.71,'ATV    •    JET SKI');
   const ring=batch();buoy(ring,-1.56,.55,-.713,.263);ring.mesh(face)
  }
  for(const g of [-1,1]){
@@ -423,13 +437,14 @@ function tracker(parent){
 export function patrol515(env){
  const {scene,player,m,inside,face,cam,changed,audio}=env,root=node(scene,'Beach patrol');
  rentalStand(root);
+ const boarding=boardingSpot(root);
  const guide=pilot516(),float=markers516(root);
  let state=null;
  const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,'float',env.signal);
  lost.position.set(swimmer.x,0,swimmer.z);
  const garage=vehicle(root,false),mooring=vehicle(root,true),riders=new Map();
  garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=-PI/2;
- mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=0;
+ mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=PI/2;
  const rentalDeck173=rentalBoard173(root,true);
  rentalDeck173.position.set(boardShore173.x,1.14,boardShore173.z+.72);
  rentalDeck173.rotation.set(-PI/2+.18,0,.08);
@@ -441,12 +456,12 @@ export function patrol515(env){
   girl.visible=true;girl.userData.tick(t);girl.rotation.set(-.08,0,.033*sin(t*3));girl.position.set(0,1.07+.016*sin(t*8),-.30)
  }
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
- const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski by the water'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
+ const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski · Yellow dock marker'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
  let stage='idle',mount=null,rental=null,resetNumber=0;
  function pickup(kind){
   const point=pickups[kind];
   return !!point&&!inside()&&!mount&&!player.air?.flying&&
-   distance(m,point)<(kind==='atv'?2.38:kind==='ski'?2.18:1.92)
+   (kind!=='ski'||street.valid(m.x,m.z)?.[1]==='wood')&&distance(m,point)<(kind==='atv'?2.38:kind==='ski'?2.18:1.92)
  }
  function board(kind,remaining,finish,reboard=false){
   // The host calls reboard only after verifying a still-active booking.
@@ -476,7 +491,7 @@ export function patrol515(env){
   if(!rental||!mount||inside())return false;
   if(timeLeft()<=0){dismount(true);return false}
   const start=gate&&Number.isFinite(gate.x+gate.z+gate.yaw)?gate:null;
-  place(start||launches[mount],start?start.yaw:mount==='atv'?-PI/2:PI);
+  place(start||launches[mount],start?start.yaw:mount==='atv'?-PI/2:mount==='ski'?PI/2:PI);
   rental.held=false;
   audio.cue?.('land');if(mount!=='atv')audio.splash?.();
   changed();return true
@@ -517,7 +532,7 @@ export function patrol515(env){
   const p=target(),name=label.get(p);
   // Route to an accessible shoulder instead of the collision under Mack.
   const entry=p;
-  const dest=mount?guide(m,stage):direct(m,'patrol'+stage+name,entry.x,entry.z);
+  const dest=mount?guide(m,stage):direct(m,p===ski?'skiLaunch':'patrol'+stage+name,entry.x,entry.z);
   return {...p,label:name,hint:dest.hint||name,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(distance(m,p))}
  }
  function steerTo(dest){
@@ -609,6 +624,7 @@ export function patrol515(env){
   root.visible=!inside();float(t,jet()||stage==='ski');
   if(!root.visible){remove(player);return}
   updateGuard(m,t,dt,cam);
+  boarding.visible=mount!=='ski'&&distance(m,ski)<68;
   garage.base.visible=mount!=='atv';mooring.base.visible=mount!=='ski';rentalDeck173.visible=mount!=='surfboard';
   if(mooring.base.visible)mooring.animate(t,0,false);
   lost.visible=stage==='swimmer';
@@ -620,7 +636,7 @@ export function patrol515(env){
   peer(player,api.pose,t,dt);
   mark.visible=!rental&&env.navigation!==false&&!!stageTarget[stage]&&stage!=='hero'&&!env.touring?.();
   if(mark.visible){
-   const point=target(),q=mount&&distance(m,point)>6?guide(m,stage):point===ski?dock:point;
+   const point=target(),q=mount&&distance(m,point)>6?guide(m,stage):point;
    mark.position.set(q.x,(q===mack?5.16+.99*Math.min(2.3,.083*Math.max(0,distance(m,q)-5)):q===kai?3.22+.99*Math.min(1.9,.066*Math.max(0,distance(m,q)-5)):q===swimmer?1.47:1.78)+.12*sin(4*t),q===mack?mack.z+5:q.z);
    mark.rotation.y=Math.atan2(cam.position.x-q.x,cam.position.z-q.z);
    mark.scale.setScalar(Math.min(2.5,1+.028*distance(m,q)))

@@ -218,8 +218,8 @@ export async function coast(scene,renderer,signal){
    }
    if(loc.y>12.16&&loc.y<13.82&&abs(p.x+52.)<1.1&&abs(z-118.)<1.1&&diffuseColor.r>.64)
      outgoingLight+=night518*vec3(1.5,.91,.34);
-   if(loc.y>.855&&loc.y<.932&&p.x< -44.9&&p.x> -58.55&&z>59.9&&z<78.2){
-    float d=max(0.,abs(p.x+57.)-1.4);
+   if(loc.y>.855&&loc.y<.932&&p.x< -49.9&&p.x> -63.55&&z>59.9&&z<78.2){
+    float d=max(0.,abs(p.x+62.)-1.4);
     outgoingLight+=night518*diffuseColor.rgb*vec3(.48,.26,.12)/(.96+.16*d);
     if(loc.y>.90&&diffuseColor.r>.86)outgoingLight+=night518*vec3(1.,.65,.32);
    }

@@ -1,3 +1,4 @@
+import {pierPiles} from './beach.js?v=7f56554600';
 import {ladders518} from './courses518.js';
 import {charterHulls,charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
@@ -25,7 +26,8 @@ export function rideWater(x,z,kind){
  if(kind==='surfboard')return x>=61&&x<=71&&z>=60.35&&z<75;
  if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>145||distance(x,z)<17.55)return false;
  if(z<100&&Math.abs(x)<(z<65?5.48:14.7)||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
- if(x> -60&&x< -44&&z<79.6)return false;
+ // The rental leaves the first slip parallel to the finger docks.
+ if(x> -65&&x< -49&&z<79.6&&!(x>=-56.25&&z>=62.8&&z<=65.2))return false;
  return hullFree(x,z,1.04)
 }
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
@@ -68,6 +70,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  }
  function passage(x,z){
   if(z<5.52||z>shore||Math.abs(x)>5.52)return false;
+  if(pierPiles.some(([px,pz])=>Math.abs(x-px)<.46&&Math.abs(z-pz)<.46))return false;
   return true
  }
  function lower(dx,dz){

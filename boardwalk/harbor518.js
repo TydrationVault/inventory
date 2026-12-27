@@ -1,6 +1,7 @@
 // Built into the coast tile buffers, including the lettering, so the
 // extended docks add no texture allocations or additional materials.
 import {fingers,moor} from './fishing-route5166.js?v=18cdd21ccb';
+import {pierPiles} from './beach.js?v=7f56554600';
 import {metalType} from './metal-type.js?v=7f56554600';
 
 const oak=0xc08b58,cedar=0x7e4831,ink=0x153954,sea=0x247195,
@@ -43,9 +44,26 @@ export function buildHarbor({face,box,post}){
    }
   }
  }
- // Shallow cross ties above the underpass, flush with the longitudinal
- // beams and clear of both riders and cameras.
+ // Beach bents carry the outside girders. The sloping knees sit above
+ // head height. No cross timber extends into a walking or driving lane.
  for(let z=9;z<59;z+=4)box(0,2.93,z,7.79,.281,.188,cedar);
+ box(0,2.9,59,7.79,.23,.24,cedar);
+ for(const [x,z] of pierPiles){
+  box(x,1.347,z,.36,2.994,.36,cedar);
+  box(x,.202,z,.372,.153,.372,ink);
+  box(x,2.154,z,.378,.105,.378,sea);
+  box(x,2.222,z,.382,.033,.382,brass);
+  // The last pair of knees follows the descending span at the water.
+  for(const s of [-1,1]){
+   const u=x+Math.sign(x)*.043,a=z+s*.061,b=z+s*1.215;
+   const h=z===59&&s>0?2.61:2.81;
+   const left=u-.103,right=u+.103;
+   const l=[left,2.27,a],r=[right,2.27,a],L=[left,2.48,a],R=[right,2.48,a];
+   const e=[left,h,b],f=[right,h,b],E=[left,h+.21,b],F=[right,h+.21,b];
+   const timber=(...pts)=>face(0x956043,...(s<0?pts.reverse():pts));
+   timber(l,r,f,e);timber(L,E,F,R);timber(l,e,E,L);timber(r,R,F,f);timber(e,f,F,E)
+  }
+ }
  const start=66.015625;
  deck(-13.25,13.25,start,96);
  deck(-6.2,6.2,96,99);
@@ -81,28 +99,32 @@ export function buildHarbor({face,box,post}){
 
  // Marina. Ramp uses the same grade and break points as deckLevel().
  const H=moor.height;
- deck(-58.5,-55.5,60,78.1,H);
+ const center=moor.x-7,left=center-1.5,right=center+1.5;
+ deck(left,right,60,78.1,H);
  for(let z=60.35;z<78.08;z+=.35){
-  face(cedar,[-58.49,H+.004,z],[-58.49,H+.004,z+.013],[-55.51,H+.004,z+.013],[-55.51,H+.004,z])
+  face(cedar,[left+.01,H+.004,z],[left+.01,H+.004,z+.013],[right-.01,H+.004,z+.013],[right-.01,H+.004,z])
  }
  for(const [z,X] of fingers){
   const end=z===67?moor.stern:z+1.1;
-  deck(-55.5,X,z-1.1,end,H);
-  pile(X-.25,z,H);pile(-57.4,z,H);
-  for(let x=-55.38;x<=X-.12;x+=.36)box(x,H+.005,(end+z-1.1)/2,.014,.01,end-z+1.06,cedar);
+  deck(right,X,z-1.1,end,H);
+  pile(X-.25,z,H);pile(center-.4,z,H);
+  // A single upward face per seam instead of buried edges and backs.
+  for(let x=right+.12;x<=X-.12;x+=.36){
+   const y=H+.005,a=z-1.08,b=end-.02;
+   face(cedar,[x,y,a],[x,y,b],[x+.014,y,b],[x+.014,y,a])
+  }
   for(const s of [-1,1]){
    box(X-.11,H+.022,z+s*.8,.126,.044,.33,brass);
    box(X-.11,H+.052,z+s*.8,.098,.020,.256,cream)
   }
  }
- const left=-58.5,right=-55.5;
  face(oak,[left,0,54],[left,H,60],[right,H,60],[right,0,54]);
  for(let i=1;i<24;i++){
   const z=54+i/4,y=H*i/24+.004;
   face(cedar,[left,y,z],[left,y+.002,z+.014],[right,y+.002,z+.014],[right,y,z])
  }
  for(const s of [-1,1]){
-  const x=-57+s*1.5;
+  const x=center+s*1.5;
   const a=[x,-.24,54],b=[x,0,54],c=[x,H,60],d=[x,H-.24,60];
   face(cedar,...(s===1?[a,b,c,d]:[d,c,b,a]));
   for(let i=0;i<=3;i++)box(x,(H*i/3+.88)/2,54+i*2,.115,H*i/3+.88,.115,ink);
@@ -123,7 +145,7 @@ export function buildHarbor({face,box,post}){
   for(let y=top-.16;y> -1.09;y-=.32)piece(0,y,.166,1.032,.084,.19,brass);
   for(let k=-2;k<=2;k++)piece(k*.14,top+.015,-.598,.078,.025,.27,cream)
  }
- ladder(-16,115,2,-1);ladder(16,115,2,1);ladder(24,90,2);ladder(-57,78.1,H);
+ ladder(-16,115,2,-1);ladder(16,115,2,1);ladder(24,90,2);ladder(center,78.1,H);
 
  // A masonry base and striped conical tower distinguish the western
  // lighthouse from the low quest beacon in Kai's channel.
@@ -202,7 +224,7 @@ export function buildHarbor({face,box,post}){
    box(X,1.572,z,.647,.093,.5,brass)
   }
  }
- hut(-56,41,'MARINA',0x246da0);
+ hut(center+1,41,'MARINA',0x246da0);
  hut(-63,33,'ATV RENTALS',0xe77f27);
  hut(65,42,'SURF SCHOOL',0x0b928c)
 }
