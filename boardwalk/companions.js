@@ -1,8 +1,8 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
+import {trainer149 as petArc} from './layout.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {petArt} from './pet-art.js?v=18cdd21ccb';
-import {batch,sign} from './tackle.js?v=2612271115';
+import {batch} from './tackle.js?v=2612271115';
 
 export const breeds={german_shepherd:'shepherd',golden_retriever:'golden',labrador:'labrador',french_bulldog:'frenchie',rottweiler:'rottweiler'};
 export const collars=['#F05948','#F5AC35','#18B7A0','#3092E0','#B675D5','#F485A5','#344053','#F3E8D6'];
@@ -12,43 +12,8 @@ export function lesson({scene,m,signal,audio,refresh}){
  const [tx,tz]=petArc.at(-.27,-1.02);
  booth.position.set(tx,2,tz);booth.rotation.y=petArc.yaw-Math.PI/2;scene.add(booth);booth.add(shep.group);
  shep.collar('','#1c9185');shep.group.position.set(.60,0,-.92);shep.group.rotation.y=Math.atan2(-shep.group.position.x,-shep.group.position.z);
- const b=batch(),wood=0x996338,sun=0xffba47;
- for(const i of [-1,1]){
-  b.box(-1.42,1.39,i*1.5-.27,.11,2.78,.11,wood);
-  b.box(-.235,2.75,i*1.5-.27,2.52,.09,.08,wood);
-  b.box(.14,2.39,i*1.5-.27,1.77,.41,.08,0x184b54);
-  const g=new T.Group();g.rotation.y=i===1?Math.PI:0;g.position.set(.14,2.39,i*1.55-.27);
-  booth.add(g);sign(g,1.76,.40,0,0,0,'PET TRAINER')
- }
- // Striped peak, folded valance and illuminated paw-print marquee.
- for(let i=0;i<11;i++){
-  const z=-2.05+i*3.56/11,e=z+3.56/11,c=i%2?0xffefd3:0x26998b;
-  b.panel([-1.59,2.72,z],[-1.59,2.72,e],[-.24,3.08,e],[-.24,3.08,z],c);
-  b.panel([-.24,3.08,z],[-.24,3.08,e],[1.1,2.72,e],[1.1,2.72,z],c);
-  b.box(1.08,2.66,(z+e)/2,.045,.15,e-z,c);
-  b.tube(1.08,2.576,(z+e)/2,1.108,2.576,(z+e)/2,.073,.073,c,12)
- }
- const board=new T.Group();board.position.set(.55,3.385,-.27);board.rotation.y=-Math.PI/2;booth.add(board);
- for(const z of [-1.36,.82])b.box(.45,3.02,z,.09,.39,.075,wood);
- b.box(.515,3.385,-.27,.068,.67,3.46,0xd99733);
- sign(board,3.4,.62,0,0,-.017,'PET TRAINER');
- const lights=batch();
- for(const side of [-1,1]){
-  const z=-.27+side*1.5;
-  b.box(1.023,1.29,z,.078,2.58,.078,wood);
-  for(const y of [.15,1.08,2.33])b.box(1.023,y,z,.11,.117,.11,sun);
-  for(const y of [2.41,1.84,1.27,.7])lights.tube(1.067,y,z,1.124,y,z,.052,.037,0xffdb78,8)
- }
- lights.mesh(booth,true);
- b.box(-1.43,1.38,-.27,.085,2.65,2.97,0x116261);
- b.box(-.175,.013,-.28,2.42,.025,2.74,0x33787b);
- for(const x of [-1.29,.94])b.box(x,.03,-.28,.03,.015,2.61,sun);
- // Brass paw prints flank the training mat.
- for(const z of [-1.32,.77]){
-  const pad=(y,w,r)=>b.tube(-1.382,y,z+w,-1.365,y,z+w,r,r,sun,14);
-  pad(1.34,0,.13);pad(1.49,-.158,.056);pad(1.565,-.054,.057);pad(1.565,.054,.057);pad(1.49,.158,.056)
- }
- b.mesh(booth);
+ // The kennel shell and its mat belong to the shared scenery batch.
+ const sun=0xffba47;
  const treat=new T.Group(),u=batch();scene.add(treat);treat.visible=false;
  u.box(0,0,0,.18,.046,.046,0xf5d192);
  for(const x of [-.09,.09])for(const y of [-.026,.026])u.box(x,y,0,.05,.048,.05,0xffe2a8);

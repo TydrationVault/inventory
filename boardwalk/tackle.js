@@ -100,16 +100,6 @@ export function sign(parent,w,h,x,y,z,label){
  }
  rim.mesh(frame)
 }
-// Put the direction markers on the counter. Both are within its
-// solid footprint, away from the adjacent casting marks and camera.
-function entries(stand,b){
- for(const side of [-1,1]){
-  const board=new T.Group();
-  board.position.set(side*1.33,.61,.70);board.rotation.y=-side*Math.PI/2;stand.add(board);
-  b.box(side*1.316,.61,.71,.04,.43,1.38,navy);
-  sign(board,1.31,.38,0,0,-.012,'FISHING')
- }
-}
 // One etched brass plate design. All six bays share its texture and a
 // single draw call, with the point of the crest facing open water.
 function fishingPlates(scene){
@@ -182,44 +172,8 @@ function fishingPlates(scene){
 }
 export async function pier(scene,signal){
  const stand=new T.Group();stand.position.set(shop.x,2,shop.z);stand.rotation.y=Math.PI/2;scene.add(stand);stand.name='Bait and tackle';
- const b=batch(),wood=0x9d5331;
- b.box(0,.49,.28,2.7,.98,.55,teal);
- for(let i=-5;i<=5;i++)b.box(i*.24,.5,0,.225,.89,.025,i%2?0x1f7770:0x23817c);
- b.box(0,.13,-.03,2.71,.1,.07,navy);
- b.box(0,.98,.26,2.8,.12,.66,wood);
- for(const x of [-1.27,1.27]){
-  for(const z of [.1,2.42])b.box(x,1.28,z,.1,2.56,.1,wood);
-  b.box(x,.5,1.44,.09,1,1.82,teal);
-  b.box(x,1,1.44,.14,.08,1.94,wood);
- }
- b.box(0,.54,2.45,2.62,1.08,.1,teal);
- for(let i=0;i<11;i++){
-  const l=-1.54+i*.28,r=l+.28,c=i%2?white:0x167a82;
-  b.panel([l,2.43,-.26],[l,2.89,2.62],[r,2.89,2.62],[r,2.43,-.26],c);
-  b.box(l+.14,2.36,-.26,.28,.17,.055,c)
- }
- b.box(0,2.81,-.06,3.07,.66,.1,wood);
- sign(stand,3.03,.62,0,2.81,-.124,'‹ Bait & Tackle ›');
- entries(stand,b);
- for(const side of [-1,1]){
-  for(const k of [-1,0,1])b.box(side*.71,.54+k*.073,-.025,k?.46:.61,k?.014:.023,.025,0xe7b15d);
-  b.tube(side*1.116,.54,-.012,side*1.116,.54,-.044,.059,.048,0xffdc82,10)
- }
- for(const x of [-.92,.88]){
-  b.tube(x,1.04,.22,x,1.32,.22,.116,.15,navy,12);
-  b.tube(x,1.3,.22,x,1.35,.22,.16,.16,amber,12);
-  for(let i=-1;i<=1;i++){
-   const X=x+i*.13,Y=1.56+.14*Math.cos(i*3+x);
-   b.tube(x,1.1,.22,X,Y,.22,.011,.007,wood);
-   b.tube(X,Y-.09,.22,X,Y,.22,.041,.005,i?red:white)
-  }
- }
- // Latched bait box on the counter
- b.box(.46,1.125,.14,.34,.17,.25,navy);
- b.box(.46,1.215,.14,.36,.05,.26,white);
- b.box(.46,1.18,.004,.055,.08,.025,amber);
- b.box(0,.135,1.49,2.41,.27,1.78,wood); // raised service floor
- b.staticMesh(stand).castShadow=true;
+ // The bait shed lives in coast-counters. Keep the badge with the casting
+ // marks and the keeper on his original 27 cm service platform.
  fishingPlates(scene);
  const npc=await person({body:'masc',hat:'cap',hatColor:'#e18d33',hair:'short',facial:'none',hairColor:'#463122',skin:'#ca8e67',top:'hoodie',topColor:'#136779',bottom:'jeans',shoes:'sneakers'},signal);
  signal.throwIfAborted();

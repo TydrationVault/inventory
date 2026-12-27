@@ -1,12 +1,12 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
+import {market149 as supplyArc} from './layout.js?v=0728212e06';
 // Pier Supply · local +Z faces the promenade, local X runs along the counter.
-// All fixtures batch into a single draw per material. Pip's animated pieces
-// rotate around actual joints, independently of camera or view distance.
+// The trading post and stock are in coast-counters. Pip and his animation
+// stay here so removing the actor never disposes the shared scenery atlas.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk,sign as plaque} from './tackle.js?v=2612271115';
+import {batch} from './tackle.js?v=2612271115';
 
-const navy=0x0d3244,teal=0x107672,mint=0x40c4ad,sea=0x126568,gold=0xffbd44,
- ivory=0xfff5da,wood=0xad5c35,cedar=0xe29d5c,red=0xed5140,white=0xffffff,
+const navy=0x0d3244,teal=0x107672,gold=0xffbd44,
+ red=0xed5140,white=0xffffff,
  grey=0xa8bdcb,dark=0x132233,orange=0xf58423,yellow=0xffce48,pi=Math.PI;
 
 // Lathe a low-poly ellipsoid directly into the parent batch.
@@ -26,111 +26,8 @@ function badge(b,x,y,z,r,c){
   b.tri([x,y,z],at(j),at(j+1),c)
  }
 }
-function board(parent,label,w,h,x,y,z){
- const c=document.createElement('canvas');c.width=1024;c.height=Math.round(c.width*h/w);
- const g=c.getContext('2d'),W=c.width,H=c.height;
- const fill=g.createLinearGradient(0,0,0,H);fill.addColorStop(0,'#165267');fill.addColorStop(1,'#061f36');
- g.fillStyle=fill;g.fillRect(0,0,W,H);
- g.strokeStyle='#ffc65b';g.lineWidth=7;g.beginPath();if(g.roundRect)g.roundRect(6,6,W-12,H-12,18);else g.rect(6,6,W-12,H-12);g.stroke();
- g.lineWidth=2;g.strokeRect(17,17,W-34,H-34);
- for(const i of [70,W-70]){
-  g.beginPath();
-  for(let j=0;j<10;j++){
-   const a=j*pi/5,R=j%2?15:34;g.lineTo(i+Math.sin(a)*R,H*.5-Math.cos(a)*R)
-  }
-  g.closePath();g.fillStyle='#ffc55b';g.fill()
- }
- g.textAlign='center';g.textBaseline='middle';
- g.font='900 '+Math.round(H*.66)+'px Georgia,serif';
- g.fillStyle='#b57124';g.fillText(label,W*.5,H*.55+6,W-243);
- g.fillStyle='#ffedb7';g.fillText(label,W*.5,H*.55,W-243);
- const m=new T.Mesh(new T.PlaneGeometry(w,h),signInk(c));
- m.position.set(x,y,z);parent.add(m)
-}
-function stock(b){
- // Boombox with twin woofers, brass knobs, handle and antenna.
- const x=-1.12,y=1.255,z=-.27;
- b.box(x,y,z,.737,.425,.29,navy);
- b.box(x,y,z+.15,.70,.39,.018,0x33898a);
- b.box(x,y+.31,z,.45,.04,.058,navy);
- for(const k of [-1,1]){
-  b.box(x+.209*k,y+.26,z,.038,.13,.05,navy);
-  b.box(x+.19*k,y-.225,z,.1,.06,.18,dark);
-  for(const [r,o,col] of [[.132,.166,gold],[.113,.178,dark],[.081,.19,0x30516a],[.039,.199,navy]]){
-   b.tube(x+.194*k,y,z+o,x+.194*k,y,z+o+.012,r,r,col,14)
-  }
- }
- b.box(x,y,z+.18,.09,.13,.02,navy);
- for(let i=-1;i<=1;i++)b.box(x,y+i*.037,z+.2,.066,.018,.012,i?ivory:gold);
- b.tube(x-.26,y+.22,z-.08,x-.38,y+.57,z-.08,.018,.009,grey);
- for(let i=0;i<3;i++)b.tube(x+i*.08-.06,y+.204,z+.087,x+i*.08-.06,y+.243,z+.087,.028,.025,i===0?red:gold);
- // A little top hat and a gift parcel.
- b.tube(1.16,1.045,z,1.16,1.105,z,.34,.32,navy,16);
- b.tube(1.16,1.1,z,1.16,1.56,z,.211,.26,navy,16);
- b.tube(1.16,1.11,z,1.16,1.24,z,.226,.24,red,16);
- b.tube(1.16,1.528,z,1.16,1.559,z,.265,.267,gold,16);
- badge(b,1.16,1.178,z+.243,.07,yellow);
- for(const [u,v,c] of [[-.92,1.55,red],[-1.32,1.55,mint],[1.07,1.55,gold],[1.31,1.9,red]]){
-  b.box(u,v+.166,-1.25,.328,.33,.32,c);
-  b.box(u,v+.17,-1.25,.065,.34,.327,ivory);
-  b.box(u,v+.309,-1.25,.347,.058,.34,ivory);
-  for(const k of [-1,1])oval(b,u+.05*k,v+.366,-1.25,.055,.034,.038,gold,6,4)
- }
-}
-function booth(parent){
- const b=batch(),lit=batch();
- // Keep Pip and the stock in reach. Extend the back and awning to
- // the same 2.50 m depth as the fair stands.
- b.box(0,.47,-1.26,3.41,.93,2.41,teal);
- for(let i=-8;i<=8;i++)b.box(i*.196,.48,-.045,.182,.82,.07,i%2?0x1f887d:teal);
- b.box(0,.09,-1.25,3.48,.15,2.49,navy);
- b.box(0,.181,-1.25,3.5,.044,2.497,gold);
- b.box(0,.89,-1.25,3.5,.126,2.496,wood);
- b.box(0,.97,-1.25,3.55,.12,2.5,cedar);
- b.box(0,.909,-1.25,3.55,.033,2.5,gold);
- b.box(0,1.91,-2.445,3.42,1.78,.067,sea);
- for(let k=-7;k<=7;k++)b.box(k*.221,1.826,-2.4,.21,1.61,.05,teal);
- for(const k of [-1,1]){
-  for(const v of [-2.39,-.124]){
-   b.box(k*1.666,1.85,v,.121,1.765,.115,navy);
-   for(const y of [1.1,2.41,2.54])b.box(k*1.666,y,v,.155,.074,.161,gold)
-  }
-  b.box(k*1.163,1.504,-1.687,1.018,.09,1.46,cedar);
-  b.box(k*1.163,1.467,-.946,1.018,.042,.035,gold);
-  b.tube(k*1.65,2.18,-.122,k*1.29,2.585,-.122,.036,.036,cedar);
-  b.box(1.15*k,.515,-.006,.73,.035,.028,gold);
-  badge(b,k*1.15,.52,.015,.148,gold);
- }
- // Striped wedge awning and individually scalloped valances.
- const N=11;
- for(let i=0;i<N;i++){
-  const a=3.56*(i/N-.5),d=a+3.56/N,col=i%2?ivory:mint;
-  b.panel([a,2.68,0],[d,2.68,0],[d,3.03,-1.22],[a,3.03,-1.22],col);
-  b.panel([a,3.03,-1.22],[d,3.03,-1.22],[d,2.68,-2.5],[a,2.68,-2.5],col);
-  const middle=(a+d)/2;
-  for(let n=0;n<6;n++){
-   const point=j=>[middle-(d-a)*.5*Math.cos(pi*j/6),2.57-.105*Math.sin(pi*j/6),-.002];
-   b.tri([middle,2.57,-.002],point(n),point(n+1),col)
-  }
-  b.box(middle,2.625,-.039,d-a,.11,.078,col);
-  oval(lit,middle,2.551,.014,.039,.039,.027,0xffdb7a,7,4)
- }
- for(const u of [-1.78,1.78])b.tri([u,2.68,0],[u,2.68,-2.5],[u,3.03,-1.22],ivory);
- for(const u of [-1.22,1.22])b.box(u,3.02,-.45,.087,.776,.085,navy);
- b.box(0,3.379,-.462,3.42,.652,.102,navy);
- b.box(0,.53,-.003,1.47,.465,.052,navy);
- board(parent,'PIER SUPPLY',3.38,.623,0,3.38,-.407);
- // Match the Ring Toss endcap from the pier approach.
- const side=new T.Group();side.position.set(-1.849,2.67,-1.24);side.rotation.y=pi/2;parent.add(side);
- b.box(-1.795,2.67,-1.24,.104,.54,2.32,navy);
- plaque(side,2.28,.51,0,0,-.01,'Pier Supply');
- board(parent,'PIP',1.426,.426,0,.53,.025);
- stock(b);
- b.mesh(parent);lit.mesh(parent,true)
-}
 export function supply(scene){
  const root=new T.Group();root.name='Pier Supply';root.position.set(supplyArc.x,2,supplyArc.z);root.rotation.y=supplyArc.yaw;scene.add(root);
- booth(root);
  const pip=new T.Group();pip.name='Pip the gull';pip.position.set(0,1.036,-.486);root.add(pip);
  const feet=batch();
  for(const k of [-1,1]){

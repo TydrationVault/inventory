@@ -410,7 +410,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  const roundTag=$('article small');
  let stage;
  try{stage=makeStage(court,id)}catch(e){court?.dispose();host.remove();throw e}
- const {V,projectile,net,cans3d,rings3d}=stage;
+ const {V,projectile,net,cans3d,rings3d}=stage,scoreDisplay=$('#score');
  const pos=V(),vel=V(),goal=V();
  let mouse=null,ringGoal=null;
  let offset=0,loading=true,epoch=0,dead=false,frame,prev=0,score,shots,standing,flight,ended=false,charge=null,padHeld=false,backHeld=false,padArmed=false;
@@ -1004,6 +1004,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
     pose('hold',0);stage.ball(court.hand())
    }
   }
+  stage.sync(scoreDisplay.textContent);
   frame=requestAnimationFrame(loop)
  }
  function pointer(e){
