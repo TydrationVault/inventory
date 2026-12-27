@@ -1,3 +1,4 @@
+import {actionProgress,narrows,recoveryHull,navigationMarkers,platform,cradle,recoveryGear,diveFloor} from './coast-dive.js';
 import {fleetModels,sailingModel} from './coast-boats.js';
 import {weather} from './coast-finish.js';
 import {moor} from './fishing-route5166.js?v=18cdd21ccb';
@@ -29,33 +30,18 @@ const swimStops=['scuba',...salvage,'stow'],launch=sites.moor;
 function node(parent,name,x=0,y=0,z=0){
  const g=new T.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g
 }
-// Remove only the four independent sailboat ranges before compactCoast.
-// The recovery launch, both beacons and the rest of the harbour stay put.
+// The last scenery block contains the two dive buoys, four sailboats
+// and the recovery launch. Remove the old faces before compactCoast.
 export function moveFleet(xyz,colors,normals,idx,scene){
  if(xyz.length!==330882*3)return idx;
- const move=(a,b,x,z)=>{for(let n=a*3;n<b*3;n+=3){xyz[n]+=x;xyz[n+2]+=z}};
- move(318233,319056,7,28);
- move(319056,319879,-18,56);
- move(326426,330882,-3,54);
  let cursor=0;
  for(let i=0;i<idx.length;i+=3){
   const a=idx[i];
-  if(a>=311033&&a<312725||a>=319879&&a<326426)continue;
+  if(a>=311033&&a<312725||a>=318233&&a<330882)continue;
   idx[cursor++]=a;idx[cursor++]=idx[i+1];idx[cursor++]=idx[i+2];
  }
- fleet.set(scene,fleetModels(scene));
+ fleet.set(scene,{dry:fleetModels(scene),boat:recoveryHull(scene),markers:navigationMarkers(scene)});
  return idx.subarray(0,cursor)
-}
-function braces(parent){
- const b=batch();for(const z of [-1.61,-.1,1.64]){
-  b.box(0,.076,z,1.53,.142,.151,wood);
-  for(const d of [-1,1]){
-   b.tube(.64*d,.076,z,.42*d,.65,z,.068,.068,wood,5);
-   b.box(.436*d,.63,z,.131,.091,.348,ink)
-  }
- }
- for(const d of [-1,1])b.box(d*.59,.137,0,.14,.13,3.9,wood);
- weather(b.mesh(node(parent,'Cradle',75,0,61.86)),'wood')
 }
 function skiff(actor){
  const deck=node(actor.pivot,'Beacon Run');
@@ -79,50 +65,6 @@ function bottle(b,x,y,z,scale=1){
  tube(.257,.281,.059,.024,steel);tube(.281,.318,.025,.025,steel);
  for(const h of [-.174,.125])tube(h,h+.047,.097,.097,ink);
  b.tube(x-.048*scale,y+.305*scale,z,x+.047*scale,y+.305*scale,z,.014*scale,.014*scale,red)
-}
-function diveBoat(parent){
- // A small black rubber transom platform, clamped to the red boat's stern.
- const rig=node(parent,'Dive ladder and tank rack',56.86,0,106.12);
- rig.rotation.y=-.515;
- // The coast mesh already contains a higher aft shelf under the rack.
- // Bring the planks flush with it; keep the bottom rung submerged.
- const b=batch();
- rig.position.y=.289;
- b.box(0,.033,0,2.73,.464,1.31,ink);
- for(let j=0;j<13;j++)b.box((j-6)*.2,.29,0,.185,.078,1.18,wood);
- for(const x of [-1.20,1.20]){
-  b.tube(x,.29,.48,x,1.33,.48,.044,.044,steel);
-  b.tube(x,1.33,.48,x,1.42,1.81,.033,.033,steel);
-  b.box(x,.3,.99,.18,.17,1.15,ink)
- }
- for(const x of [-.33,.33]){
-  b.tube(x,-1.508,-.64,x,.761,-.64,.036,.036,steel);
-  b.tube(x,.761,-.64,x,.761,-.248,.036,.036,steel);
-  b.tube(x,.761,-.248,x,.308,-.248,.036,.036,steel)
- }
- for(let i=0;i<7;i++)b.box(0,.242-.278*i,-.67,.7,.054,.158,cream);
- for(const x of [-.92,-.61,.61,.92])bottle(b,x,.713,.035,1.34);
- b.tube(1.11,.38,.36,1.11,2.42,.36,.024,.019,steel);
- b.box(.701,2.148,.36,.801,.53,.021,red);
- b.panel([.297,2.412,.338],[.386,2.412,.338],[1.108,1.88,.338],[1.009,1.88,.338],cream);
- weather(b.mesh(rig),'metal');return rig
-}
-function beacon(parent){
- const f=node(parent,'The Narrows',tower.x,0,tower.z),b=batch();
- const tube=(lo,hi,r,R,c)=>b.tube(0,lo,0,0,hi,0,r,R,c,18);
- tube(-.39,.36,1.96,1.83,ink);tube(.36,.52,1.91,1.88,cream);
- tube(.52,4.45,1.27,.94,red);
- for(let j=0;j<2;j++)tube(1.16+1.68*j,1.94+1.68*j,1.268-.139*j,1.199-.139*j,cream);
- tube(4.43,4.56,1.31,1.42,ink);tube(4.56,4.7,1.42,1.42,gold);
- tube(4.7,4.93,.766,.766,ink);tube(6,6.12,.776,.85,ink);tube(6.12,6.63,.91,.09,0x207171);
- tube(6.63,7,.057,.057,gold);
- for(let i=0;i<16;i++){
-  const a=tau*i/16,n=tau*(i+1)/16;
-  if(!(i%2))b.tube(.653*sin(a),4.92,.653*cos(a),.653*sin(a),6.04,.653*cos(a),.039,.039,ink);
-  b.tube(1.345*sin(a),4.7,1.345*cos(a),1.345*sin(a),5.32,1.345*cos(a),.025,.025,ink);
-  b.tube(1.345*sin(a),5.32,1.345*cos(a),1.345*sin(n),5.32,1.345*cos(n),.03,.03,ink)
- }
- b.mesh(f);const lamp=batch();lamp.tube(0,4.93,0,0,6,0,.61,.61,0xffdf8a,18);lamp.mesh(f,true)
 }
 function scuba(a){
  const b=batch(),h=batch(),black=0x05152b;
@@ -179,7 +121,7 @@ function scuba(a){
  const rig=b.mesh(a.group),mask=h.mesh(a.group),left=flipper(),right=flipper();
  rig.name='Twin scuba tanks';mask.name='Dive mask and snorkel';left.name='Left fin';right.name='Right fin';
  const anchors=[[left,'LeftFoot',2.62],[right,'RightFoot',3.7],[rig,'Spine2',4.21],[mask,'Head',4.71]];
- for(const [mesh] of anchors)mesh.matrixAutoUpdate=false;
+ for(const [mesh] of anchors){mesh.matrixAutoUpdate=false;weather(mesh,'rubber')}
  return {a,remove(){for(const [mesh] of anchors)dispose(mesh);a.group.userData.diveKit=false},update(age=10){
   for(const [mesh,bone,start] of anchors){
    const matrix=a.mount?.(bone);mesh.visible=!!matrix&&age>=start;
@@ -206,7 +148,7 @@ function boarding(env,rig,done){
   const a=j*2.4,r=.27+.47*(j%9)/9,h=.08+.57*(.5+.5*cos(j*3.61));
   foam.tube(r*sin(a),h,r*cos(a),1.08*r*sin(a),h+.057,1.08*r*cos(a),.022,.01,j%4?cream:air,5)
  }
- foam.mesh(splash,true);splash.visible=false;
+ weather(foam.mesh(splash),'glow');splash.visible=false;
  return {
   title(t){return t<1.89?'Boarding the red boat':t<4.16?'Fitting the fins':t<5.37?'Tanks, mask and snorkel':t<6.5?'Diving in':'Ready to explore'},
   pose(t){model.group.userData.divePrep=t;model.group.userData.diveKit=t>=4.71},
@@ -251,31 +193,6 @@ function boarding(env,rig,done){
   }
  }
 }
-function bottom(parent,k){
- const p=sites[k],g=node(parent,'Recovery · '+k,p.x,-Math.min(9,(p.z-60.09)*.39),p.z),b=batch();
- if(k==='case'){
-  b.box(0,.26,0,1.07,.467,.633,0xee6325);
-  for(const z of [-.325,.325]){
-   b.box(0,.359,z,1.09,.046,.03,ink);
-   for(const x of [-.32,.32])b.box(x,.333,z,.085,.17,.053,steel)
-  }
-  for(const x of [-.123,.123])b.box(x,.55,0,.044,.134,.064,ink);
-  b.box(0,.604,0,.27,.038,.063,ink)
- }else if(k==='reel'){
-  for(const h of [.086,.593])b.tube(0,h-.04,0,0,h+.035,0,.444,.444,ink,24);
-  for(let j=0;j<10;j++)b.tube(0,.11+j*.047,0,0,.149+j*.047,0,.36,.365,gold);
-  b.tube(0,.632,0,0,.64,0,.154,.154,steel)
- }else{
-  b.tube(0,.047,0,0,.624,0,.297,.225,red,18);
-  for(const h of [.132,.468])b.tube(0,h,0,0,h+.057,0,.31-.129*h,.31-.129*h,cream,18);
-  b.tube(0,.622,0,0,.69,0,.249,.219,ink,18);
-  b.tube(0,.665,0,0,.81,0,.112,.082,air,16)
- }
- b.mesh(g);
- const pulse=batch();pulse.tube(0,.93,0,0,1.05,0,.067,.062,air);const marker=pulse.mesh(g,true);
- g.rotation.y=p.x;
- return {g,marker}
-}
 function pennant(parent){
  const n=node(parent,'Bearing pennant'),b=batch();
  b.tube(0,.06,0,0,2.34,0,.029,.017,ink);
@@ -288,7 +205,7 @@ function pennant(parent){
   const a=tau*i/24,c=a+.193;
   b.panel(v(a,2.34),v(a,2.4),v(c,2.4),v(c,2.34),gold)
  }
- b.mesh(n,true);
+ weather(b.mesh(n),'paint');
  return n
 }
 function pointer(parent){
@@ -297,13 +214,16 @@ function pointer(parent){
   b.panel([0,0,0],[.292*f,.29,0],[.292*f,.476,0],[0,.182,0],ink);
   b.panel([0,.059,.012],[.277*f,.335,.012],[.277*f,.414,.012],[0,.14,.012],gold)
  }
- b.mesh(g,true);return g
+ weather(b.mesh(g),'glow');return g
 }
 export function expedition(env,sea,direct){
  const {scene,m,player,face,cam,changed,inside,audio}=env;
- const root=node(scene,'Beacon Run · Deep Recovery'),boats=new Map(),dry=fleet.get(scene);
- braces(root);const transom=diveBoat(root);beacon(root);
- const cargo=salvage.map(k=>bottom(root,k)),flag=pennant(root),arrow=pointer(root);
+ const root=node(scene,'Beacon Run · Deep Recovery'),boats=new Map(),ships=fleet.get(scene),dry=ships?.dry;
+ const stand=cradle(root),transom=platform(root),beacon=narrows(root,tower);
+ const cargo=salvage.map(k=>recoveryGear(root,k,sites[k])),flag=pennant(root),arrow=pointer(root);
+ const gear=Object.fromEntries(salvage.map((k,i)=>[k,cargo[i].g]));
+ const hooks=scene.userData.recovery518={sites,stand,transom,beacon,boat:ships?.boat,gear,flag};
+ let wreck;
  let active='',riding=false,equipment=null,episode=null,awaiting=false;
  const needsShip=()=>sailing.includes(active),rejoin=()=>needsShip()&&!riding;
  const suit=()=>salvage.includes(active)||active==='stow'||awaiting;
@@ -399,9 +319,18 @@ export function expedition(env,sea,direct){
    player.model.group.userData.diveKit=age==null||age>=4.71;
    equipment.update(age)
   }else unmount();
+  const nearBottom=sea.depth>.32&&Math.abs(m.x-45)<35&&Math.abs(m.z-130)<34;
+  if(!wreck&&nearBottom)wreck=hooks.wreck=diveFloor(root);
+  if(wreck)wreck.visible=nearBottom;
+  const index=salvage.indexOf(active);
   for(let j=0;j<cargo.length;j++){
-   cargo[j].g.visible=salvage.indexOf(active)===j;
-   cargo[j].marker.visible=sin(5*t)>.2
+   const part=cargo[j];
+   part.g.visible=index===j;
+   if(!part.g.visible)continue;
+   const u=actionProgress(part.key,salvage[j]);
+   part.g.position.set(part.x+(m.x-part.x)*u*.72,part.y+u*(8.64-sea.depth),part.z+(m.z-part.z)*u*.72);
+   part.g.rotation.set(-u*.27,part.x+u*.38,0);
+   part.marker.visible=u===0&&sin(5*t)>.2
   }
   const p=target(),nav=env.navigation!==false&&!env.touring?.();
   flag.visible=!!(riding&&nav);
@@ -414,5 +343,5 @@ export function expedition(env,sea,direct){
   arrow.position.y+=.09*sin(2.56*t);
   arrow.rotation.y=Math.atan2(cam.position.x-p.x,cam.position.z-p.z);arrow.scale.setScalar(size)
  }
- return {near,goal,set,startDive,settleDive,get episode(){return episode},resume:launchShip,move,peer,remove,tick,get rejoin(){return rejoin()},get riding(){return riding},get inMission(){return !!sites[active]},get gear(){return suit()},dispose(){unmount();for(const a of boats.keys())remove(a);dispose(root)}}
+ return {near,goal,set,startDive,settleDive,get episode(){return episode},resume:launchShip,move,peer,remove,tick,get rejoin(){return rejoin()},get riding(){return riding},get inMission(){return !!sites[active]},get gear(){return suit()},dispose(){if(scene.userData.recovery518===hooks)delete scene.userData.recovery518;unmount();for(const a of boats.keys())remove(a);dispose(root)}}
 }

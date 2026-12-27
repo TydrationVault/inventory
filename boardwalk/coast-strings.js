@@ -21,9 +21,9 @@ function globe(b){
  b.tube(0,-.078,0,0,-.103,0,.048,.049,copper,5);
  b.ball(0,-.179,0,.098,.098,.098,'glow:#fff2c6',8)
 }
-function strand(b,A,B,extra=0){
+function strand(b,A,B){
  const [x,z,,y]=A,[X,Z,,Y]=B,r=Math.hypot(X-x,Z-z),n=Math.max(3,2*Math.round((r/1.22-1)/2)+1);
- const sag=Math.min(.933,r*.059)+extra;
+ const sag=Math.min(.347,r*.026);
  // Solve a catenary through unequal end heights. Shift the low point
  // along the span when the deck climbs or the roof heights differ.
  const a=r*r/(8*sag),mid=r*.5-a*Math.asinh((Y-y)/(2*a*Math.sinh(.5*r/a)));
@@ -39,10 +39,9 @@ function strand(b,A,B,extra=0){
 function frame(b,nodes){
  for(const [x,z,h,H] of nodes)b.repeat('Oiled string-light posts',x,h,z,0,post,[1,H-h,1])
 }
-function cross(b,rows){
+function rails(b,rows){
  for(let i=1;i<rows.length;i++){
-  const [a,c]=rows[i-1],[d,e]=rows[i];
-  strand(b,a,e);strand(b,c,d,.285)
+  for(const side of [0,1])strand(b,rows[i-1][side],rows[i][side])
  }
 }
 function finish(b,kit){
@@ -86,24 +85,23 @@ export function hangLights(kit){
  const gate=[-1,1].map(s=>[s*pierGate.x,pierGate.z,0,pierGate.sill-.46]);
  for(const [index,rows] of [westStrings,eastStrings].entries()){
   const b=kit.build('Shore Street • G40 '+index);b.caster(false);
-  frame(b,rows.flat());cross(b,rows);
+  frame(b,rows.flat());rails(b,rows);
   const edge=index?rows[0]:rows[rows.length-1];
-  strand(b,edge[0],gate[index]);strand(b,edge[1],gate[index]);
+  strand(b,edge[0],gate[index]);
   finish(b,kit)
  }
  const pier=kit.build('Main pier • G40');pier.caster(false);
- frame(pier,pierStrings.flat());cross(pier,[gate,...pierStrings]);
+ frame(pier,pierStrings.flat());rails(pier,[gate,...pierStrings]);
  finish(pier,kit);
  const plaza=kit.build('Carnival • G40');plaza.caster(false);
  frame(plaza,gameStrings.flat());
- cross(plaza,[pierStrings[pierStrings.length-1],...gameStrings]);
+ rails(plaza,[pierStrings[pierStrings.length-1],...gameStrings]);
  const rim=lampPositions.map(([x,y,z])=>[x,z,2,y]);
  frame(plaza,rim);
- // Clear the Vault's sight line, both swim ladder cutouts and the
- // cabinets. Return to the same shoulders as the fifty-sided railing.
+ // Each run follows its own railing from the neck to the rear of
+ // the circle. Leave the central sky and the Vault marquee unobstructed.
  const last=gameStrings[gameStrings.length-1];
- const right=rim.slice(0,5),left=rim.slice(5).reverse();
- cross(plaza,[last,[left[0],right[0]],[left[1],right[1]],[left[2],right[2]]]);
- for(const side of [right,left])for(let i=1;i<side.length;i++)strand(plaza,side[i-1],side[i]);
+ const right=rim.slice(0,rim.length/2),left=rim.slice(rim.length/2).reverse();
+ rails(plaza,[last,...left.map((p,i)=>[p,right[i]])]);
  finish(plaza,kit)
 }

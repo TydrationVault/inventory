@@ -481,7 +481,7 @@ export async function person(avatar,signal){
   if(air?.flying&&!wasFlying)lead=phase<.5?1:-1;
   wasFlying=!!air?.flying;
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
-  const stage=surfStage&&surfStage!=='idle',task=!!(stage||signal516||low||wasFlying||group.userData.cup149||group.userData.scan173||group.userData.beachPose||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
+  const stage=surfStage&&surfStage!=='idle',task=!!(stage||signal516||low||group.userData.missionPose||wasFlying||group.userData.cup149||group.userData.scan173||group.userData.beachPose||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
   v.task67=mix(v.task67,task?1:0,1-Math.exp(-dt*(task?18:8)));
   if(task&&v.task67>.9999)v.task67=1;
   if(!task&&v.task67<.0001)v.task67=0;

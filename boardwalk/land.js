@@ -1,7 +1,7 @@
 import {flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 import {ramps518,ladders518,courses,beside} from "./courses518.js";
-import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor} from './fishing-route5166.js?v=18cdd21ccb';
+import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {tikiSpot,onHubWalk} from './hub-layout.js';
@@ -146,7 +146,7 @@ const crossing516=[
  [-pierPlan.stem,pierPlan.stem,rampEnd,59,2.78,3.14],
  ...Array.from({length:7},(_,i)=>[-pierPlan.stem,pierPlan.stem,59+i,60+i,rampHeight(60+i)-.39,rampHeight(59+i)-.01])];
 const overhead=new Set(crossing516.filter(box=>box[2]>=underpassStart));
-const cameraBoxes=[...boxes,...roofs,[moor.x-1.76,moor.x+1.76,moor.stern,moor.bow,-.45,moor.height],
+const cameraBoxes=[...boxes,...roofs,wheelhouse,[moor.x-1.98,moor.x+1.98,moor.stern,moor.bow,-.45,moor.height],
  [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
  [-pierPlan.edge,pierPlan.edge,66,96,1.56,1.99],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,1.56,1.99],
  [-pierPlan.stem,pierPlan.stem,96,100,1.56,1.99],[4,33,86,90,1.56,1.99],[28,33,77,99,1.56,1.99],

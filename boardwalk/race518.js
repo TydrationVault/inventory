@@ -1,3 +1,4 @@
+import {jetCourse} from './coast-channel.js';
 import {courses,beside} from './courses518.js';
 import {batch} from './tackle.js?v=2612271115';
 
@@ -13,34 +14,8 @@ export function countdown(kind,x,z,air,left,dt){
  if(!c||beside(c.gates,x,z,c.margin,true)||beside(c.entry,x,z,c.margin))return 3;
  return air?left:Math.max(0,left-dt)
 }
-function jetCourse(scene){
- const c=courses.ski,line=5,b=batch();
- const navy=0x102d46,white=0xfff5d5,orange=0xfe6c27,cyan=0x1cb2c2;
- const post=(x,z,r,y,h,color)=>b.tube(x,y,z,x,h,z,r,r*.83,color,6);
- function marker(x,z,primary){
-  post(x,z,.37,-.25,.41,primary);post(x,z,.26,.4,.53,white);post(x,z,.22,.52,.76,primary)
- }
- for(let i=0;i<c.entry.length-1;i++){
-  const [x,z]=c.entry[i],[X,Z]=c.entry[i+1],dx=X-x,dz=Z-z;
-  const count=Math.ceil(Math.hypot(dx,dz)/6);
-  for(let j=0;j<count;j++){
-   const u=x+dx*(j+.5)/count,v=z+dz*(j+.5)/count;
-   if(!(u< -49&&v<66))marker(u,v,cyan)
-  }
- }
- for(let i=0;i<c.gates.length;i++){
-  const n=c.gates.length,[x,z]=c.gates[i],[X,Z]=c.gates[(i+1)%n];
-  const [p,q]=c.gates[(i+n-1)%n],l=Math.hypot(X-p,Z-q);
-  for(const side of [-1,1])marker(x+side*(Z-q)*line/l,z-side*(X-p)*line/l,orange)
- }
- const [x,z]=c.gates[0],height=3.7;
- for(const side of [-1,1])post(x,z+line*side,.09,-.35,height+.63,navy);
- for(let i=0;i<20;i++)for(let j=0;j<2;j++)
-  b.box(x,height+.32*j,z-line+line*(i+.5)/10,.07,.32,line/10,(i+j)%2?navy:white);
- const mesh=b.mesh(scene);mesh.name='Marina • offshore circuit';return mesh
-}
 export function race518({scene,cam,root,signal,m,patrol,send}){
- const tracks={atv:scene.userData.dirt5182,ski:jetCourse(scene)};
+ const tracks={atv:scene.userData.dirt5182,ski:jetCourse(scene,signal)};
  const pointer=batch();
  for(const dx of [-1,1])pointer.panel([0,0,0],[dx*.92,.69,0],[dx*.92,1.15,0],[0,.49,0],0xffd354);
  const arrow=pointer.mesh(scene,true);arrow.visible=false;
@@ -84,7 +59,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    else for(let j=c.entry.length-1;j>=entry;j--){
     if(Math.hypot(c.entry[j][0]-m.x,c.entry[j][1]-m.z)<6){entry=j+1;break}
    }
-   if(entry<c.entry.length){target=c.entry[entry];guide=kind==='ski'?'Follow teal buoys':'Join the dirt track'}
+   if(entry<c.entry.length){target=c.entry[entry];guide=kind==='ski'?'Red left · green right':'Join the dirt track'}
   }
   // Follow the track in the direction of travel from the dirt access road
   // to the chequered line. A direct bearing would cut across open sand.
@@ -111,9 +86,8 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  signal.addEventListener('abort',()=>{hud.remove();warning.remove()},{once:true});
  return {packet,tick,sync,dispose(){
   hud.remove();warning.remove();
-  for(const mesh of [tracks.ski,arrow]){
-   mesh.removeFromParent();mesh.geometry.dispose();
-   for(const m of [mesh.material].flat())m?.dispose()
-  }
+  // Coast owns the instanced gate buffers and shared physical materials.
+  tracks.ski.removeFromParent();arrow.removeFromParent();arrow.geometry.dispose();
+  for(const m of [arrow.material].flat())m?.dispose()
  },get kind(){return kind}}
 }

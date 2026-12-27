@@ -1,3 +1,6 @@
+import {actionProgress,rescueFloat} from './coast-dive.js';
+import {weather,coastInk} from './coast-finish.js';
+import {MeshStandardMaterial} from './coast-pbr.js';
 import {sailRepair} from './coast-boats.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch,sign} from './tackle.js?v=2612271115';
@@ -43,7 +46,7 @@ function board(parent,rental=false){
  // Sunset crest on the nose, visible upright and in the water.
  b.tube(0,.054,.708,0,.073,.708,.112,.112,sun,22);
  for(let i=0;i<3;i++)b.box(0,.075,.645+.024*i,.206+.016*i,.005,.012,i===2?white:coral);
- b.mesh(obj);return obj
+ weather(b.mesh(obj),'paint');return obj
 }
 // A separate rental board leaves Kai’s mission rack and its quest state alone.
 export function rentalBoard173(parent,display=false){
@@ -79,7 +82,7 @@ function medallion(parent){
   b.tri([.019,.04,.069],[-.019,-.04,.069],[g*.12,-g*.057,.069],teal)
  }
  b.tube(0,0,.07,0,0,.085,.024,.024,sun);
- b.mesh(obj);return obj
+ weather(b.mesh(obj),'metal');return obj
 }
 function waypoint(parent){
  const obj=group(parent,'Surf objective'),b=batch();
@@ -90,13 +93,13 @@ function waypoint(parent){
   face(0,.299,.203,.196,ink);
   for(const g of [-1,1])face(g*.014,.254,.096,.142,sun)
  }
- b.mesh(obj,true);return obj
+ weather(b.mesh(obj),'glow');return obj
 }
 function ring(parent,radius){
  const obj=group(parent,'Surf marker'),b=batch();
  const p=(i,r)=>[cos(TAU*i/40)*r,0,sin(TAU*i/40)*r];
  for(let i=0;i<40;i++)if(i%5!==4)b.panel(p(i,radius),p(i+1,radius),p(i+1,radius-.066),p(i,radius-.066),i%5===0?white:sun);
- b.mesh(obj,true);return obj
+ weather(b.mesh(obj),'glow');return obj
 }
 function trail(parent,carve=false){
  const obj=group(parent,'Wake'),b=batch();
@@ -111,7 +114,7 @@ function trail(parent,carve=false){
   const a=i/22,x=g*(.29+.22*a+.065*sin(41*i)),z=.26-1.35*a,h=.075+.43*a*(1-a)*(1+.94*cos(17*i));
   b.tri([x,.03,z],[x+g*.034,h,z-.058],[x+.015,.02,z-.12],0xf1ffff)
  }
- const foam=b.mesh(obj,true);
+ const foam=b.mesh(obj);weather(foam,'glow');
  foam.material.transparent=true;foam.material.depthWrite=false;
  return obj
 }
@@ -119,33 +122,16 @@ function trail(parent,carve=false){
 // Numbered rescue beacons. A moving amber ring marks the current mooring.
 // Remove completed moorings immediately. Free swimming uses the open sea.
 function rescueBeacon(parent,p,i,m){
- const obj=group(parent,'Rescue buoy '+(i+1),p.x,0,p.z),b=batch();
- const tube=(y,h,r,R,c)=>b.tube(0,y,0,0,h,0,r,R,c,20);
- tube(-.19,.095,.29,.49,ink);
- tube(.095,.20,.49,.5,coral);
- tube(.20,.29,.5,.475,white);
- tube(.29,.39,.475,.375,coral);
- tube(.39,.47,.375,.275,ink);
- tube(.47,.6,.20,.18,sun);
- tube(.6,.98,.155,.155,coral);
- tube(.675,.824,.159,.159,white);
- tube(.98,1.035,.232,.232,ink);
- tube(1.334,1.39,.232,.20,ink);
- tube(1.39,1.48,.2,.035,sun);
- for(let k=0;k<4;k++){
-  const x=.19*cos(k*PI/2),z=.19*sin(k*PI/2);
-  b.tube(x,1.03,z,x,1.35,z,.018,.018,ink,6);
-  b.tube(2*x,.31,2*z,2*x,.43,2*z,.024,.024,sun,6)
- }
- b.mesh(obj);
+ const obj=group(parent,'Rescue buoy '+(i+1),p.x,0,p.z);
+ rescueFloat(obj,i);
  const tower=batch();tower.tube(0,-.155,0,0,.155,0,.16,.16,0xffffff,16);
- const lens=tower.mesh(obj,true);
+ const lens=tower.mesh(obj);weather(lens,'glow');
  lens.position.y=1.185;
- const glow=new T.Mesh(new T.SphereGeometry(.159,12,8),new T.MeshBasicMaterial({color:sun,transparent:true,opacity:.3,depthWrite:false}));
+ const glow=new T.Mesh(new T.SphereGeometry(.159,12,8),new MeshStandardMaterial({color:sun,emissive:sun,emissiveIntensity:.4,transparent:true,opacity:.3,depthWrite:false}));
  glow.position.y=1.185;obj.add(glow);
  const c=document.createElement('canvas');c.width=c.height=128;
  const ink2=new T.CanvasTexture(c);ink2.colorSpace=T.SRGBColorSpace;
- const badge=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:ink2,transparent:true,depthWrite:false,side:T.DoubleSide}));
+ const badge=new T.Mesh(new T.PlaneGeometry(1,1),coastInk(ink2,{transparent:true,depthWrite:false,side:T.DoubleSide}));
  badge.position.y=1.91;badge.scale.set(.92,.92,1);obj.add(badge);
  const circle=ring(parent,1.98);
  circle.position.set(p.x,.032,p.z);
@@ -162,7 +148,7 @@ function rescueBeacon(parent,p,i,m){
   glow.material.color.copy(lens.material.color);
   glow.visible=status!=='off'
  }
- return (time,progress)=>{
+ const tick=(time,progress)=>{
   obj.visible=progress>=0&&progress<=i;circle.visible=progress===i;
   if(!obj.visible)return;
   const status=progress===i?'now':'off';
@@ -172,9 +158,13 @@ function rescueBeacon(parent,p,i,m){
   badge.rotation.y=Math.atan2(m.x-p.x,m.z-p.z);
   const bob=time*2.44+i*1.93;
   obj.position.y=.03+.05*sin(bob);obj.rotation.z=.048*sin(bob*.76);obj.rotation.x=.044*cos(bob*.91);
+  const turn=progress===i?actionProgress('light'+(i+1),'lamp'+(i+1)):0;
   glow.material.opacity=.55+.33*sin(time*4);
+  lens.material.emissiveIntensity=status==='now'?.54+.96*turn:.022;
+  glow.scale.setScalar(1+.47*turn);
   circle.rotation.y=-time*.6;circle.scale.setScalar(1+.1*sin(time*3))
  }
+ tick.object=obj;return tick
 }
 
 // One short world-space spray per entry, never tied to the swimmer's head.
@@ -183,10 +173,13 @@ function spray(parent,p,time,high){
  const foam=batch();
  const arc=(i,r)=>[r*cos(i*TAU/44),0,r*sin(i*TAU/44)];
  for(let i=0;i<44;i++)if(i%7!==3)foam.panel(arc(i,.9),arc(i+1,.9),arc(i+1,1),arc(i,1),i%2?0xe9ffff:0xcbffff);
- const rim=foam.mesh(g,true);rim.material.transparent=true;rim.material.depthWrite=false;
+ const rim=foam.mesh(g);weather(rim,'glow');rim.material.transparent=true;rim.material.depthWrite=false;
  const geo=new T.BufferGeometry(),xyz=new T.BufferAttribute(new Float32Array(32*12*3),3);
  geo.setAttribute('position',xyz);
- const drops=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xeaffff,side:T.DoubleSide,transparent:true,depthWrite:false}));
+ const normal=new Float32Array(xyz.count*3);
+ for(let i=0;i<xyz.count;i++)normal[3*i+1]=1;
+ geo.setAttribute('normal',new T.BufferAttribute(normal,3));
+ const drops=new T.Mesh(geo,new MeshStandardMaterial({color:0xeaffff,emissive:0x3a6c80,side:T.DoubleSide,transparent:true,depthWrite:false}));
  drops.frustumCulled=false;g.add(drops);
  return {g,update(t){
   const age=t-time,duration=high?.91:.54,u=Math.min(1,age/duration);
@@ -214,7 +207,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
  const kai=group(stageRoot,'Kai',npc.x,0,npc.z);
  const name=group(kai,'Surfer sign',0,2.28,0);
  sign(name,2.17,.404,0,0,0,'Kai · Missions');
- const shadow=new T.Mesh(new T.CircleGeometry(.36,16),new T.MeshBasicMaterial({color:ink,opacity:.27,transparent:true,depthWrite:false}));
+ const shadow=new T.Mesh(new T.CircleGeometry(.36,16),new MeshStandardMaterial({color:ink,opacity:.27,transparent:true,depthWrite:false}));
  shadow.position.y=.016;shadow.rotation.x=-PI/2;shadow.scale.y=.79;kai.add(shadow);
  let model,stopped=false,near=false,wave=0;
  person({body:'masc',build:'athletic',skin:'#bd7950',hair:'wavy',hairColor:'#f6cf7a',mouth:'grin',
@@ -230,6 +223,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
  const buoys=lights.map((p,i)=>rescueBeacon(stageRoot,p,i,m));
  const riders=new Map();
  const armBoard=board(stageRoot);
+ const hooks=scene.userData.kai518={mast:cloth,compass:jewel,rack:armBoard,buoys:buoys.map(b=>b.object)};
  const placeOnRack=()=>{
   armBoard.position.set(rack.x,1.11,rack.z-.51);
   armBoard.rotation.set(-PI/2+.126,0,.025);armBoard.scale.setScalar(1)
@@ -279,13 +273,25 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   }else if(props.wake)props.wake.visible=false
  }
  function tick(time,dt,stage,progress=-1,touring=false,swimming=false,checkpoint='',sailing=false){
-  cloth.visible=!sailing&&(checkpoint==='mended'||checkpoint==='sailed');
+  const mending=actionProgress('patch_sail','mend');
+  cloth.visible=!sailing&&(mending>0||checkpoint==='mended'||checkpoint==='sailed');
+  cloth.scale.y=mending>0?.08+.92*mending:1;
+  cloth.position.y=2.189*(1-cloth.scale.y);
   // The tour camera visits Kai while the avatar stays at the entrance.
   // Keep distance-scaled labels and remote mission numbers out of his shot.
   name.visible=!touring;
   const portrait=touring&&cam?.position?.distanceTo(kai.position)<14;
   for(const update of buoys)update(time,portrait||progress>=3?-1:progress);
   peer(player,swimming?'swim':stage,time);
+  if(armBoard.parent===stageRoot){
+   const u=actionProgress('take','rack')||actionProgress('take_lights');
+   placeOnRack();
+   if(u){
+    armBoard.position.lerp(player.pivot.position,u*.85);
+    armBoard.position.y=1.11+.222*sin(PI*u);
+    armBoard.rotation.set(-1.445+1.4*u,0,.025-1.449*u)
+   }
+  }
   const dx=m.x-npc.x,dz=m.z-npc.z,d=Math.hypot(dx,dz);
   const look=(x,z)=>Math.atan2(m.x-x,m.z-z);
   const approach=look(npc.x,npc.z);
@@ -308,6 +314,10 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   jewel.visible=halo.visible=water;
   if(water){
    jewel.position.set(compass.x,.56+.072*sin(time*3),compass.z);
+   const grab=actionProgress('grab','compass');
+   jewel.position.x+=(m.x-compass.x)*grab*.75;
+   jewel.position.z+=(m.z-compass.z)*grab*.75;
+   jewel.position.y+=grab*.21;
    jewel.rotation.set(-.26,look(compass.x,compass.z),.17*sin(time*2));
    halo.position.set(compass.x,.031,compass.z);halo.rotation.y=-time*.65
   }
@@ -321,6 +331,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   target.scale.setScalar(size)
  }
  return {tick,peer,remove,set navigation(v){navigation=v},dispose(){
+  if(scene.userData.kai518===hooks)delete scene.userData.kai518;
   stopped=true;
   for(const a of riders.keys())remove(a);
   dispose(stageRoot)

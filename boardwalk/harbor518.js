@@ -107,7 +107,7 @@ export function buildHarbor(kit){
  const H=moor.height,center=moor.x-7,left=center-1.5,right=center+1.5;
  decking(b,left,right,60,78.1,H);
  for(const [z,X] of fingers){
-  const end=z===67?moor.stern:z+1.1;
+  const end=z===67?moor.pierEnd:z+1.1;
   // The narrow slips use short cross boards. Preserve the open launch
   // and the gangway leading to the charter boat at moor.stern.
   const l=z-1.1,w=X-right,length=end-l;

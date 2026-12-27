@@ -138,7 +138,7 @@ function buildRig(scene,tier,local){
   },dispose(){group.removeFromParent();group.children.forEach(o=>{o.geometry.dispose();o.material.dispose()})}}
 }
 
-export function shoreTools({scene,cam,root,canvas,signal,player,others,m,input,audio,surface,available,report,owner173}){
+export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,available,report,owner173}){
  let hunt=null,flight=null,mouseX=0,mouseY=0,seq=0,looking=false;
  const peers=new Map(),rigs=new Map(),held=new Set();
  const hud=node('div','','shore173'),status=node('span'),stop=node('button','Stop'),dig=node('button','Dig');
@@ -199,6 +199,10 @@ export function shoreTools({scene,cam,root,canvas,signal,player,others,m,input,a
   const data=coords(player,g),start=performance.now();g.busy=true;
   if(action==='dig'){g.ready=false;dig.disabled=true;status.textContent='Digging…'}
   try{
+   if(action==='dig'){
+    const valid=()=>hunt===g&&ok()&&Math.hypot(g.cx-data.cx,g.cz-data.cz)<.35;
+    if(!await job517('dig',3300,'Excavating the signal',valid,[data.cx,data.cz])||!valid())return
+   }
    const r=await rpc(action,data);if(hunt!==g)return;
    if(action==='begin'){g.session=r.session;g.tier=r.tier;g.next=0;g.msg=0}
    else if(action==='dig'){

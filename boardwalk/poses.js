@@ -1,3 +1,4 @@
+import {performMission,clearMission} from './mission-poses.js';
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
 import {at,turn} from './wardrobe.js?v=c4d75a3f08';
@@ -50,9 +51,11 @@ export function actions(v,r,group){
   group.userData.showCup149=false;
   const cup=(group.userData.cup149||group.userData.tasting)&&(!surfStage||surfStage==='idle')&&!low&&!kind;
   const mounted515=['atv','ski','rescue','surfboard'].includes(surfStage);
+  const job=!mounted515&&group.userData.missionPose;
+  if(!job)clearMission(group);
   const chore=group.userData.work517,pull=group.userData.pull517;
   const prep=group.userData.divePrep;
-  const surfing=group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const surfing=job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -96,7 +99,7 @@ export function actions(v,r,group){
    }
    direct(n,n+'Middle4',hand);
    // Keep the thumb up on a closed hand and the palm outward in a wave.
-   if(group.userData.scan173||cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
+   if(job||group.userData.scan173||cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
     const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
     const thumb=[W[i+8],W[i+9],W[i+10]];
     const target=kind==='wave'?X:Y;
@@ -127,6 +130,12 @@ export function actions(v,r,group){
     direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
    }
    k=weight
+  }
+  if(job){
+   const p=job.progress||0;
+   k=smooth(p/.125)*smooth((1-p)/.123);
+   performMission(group,job,{crouch,body,rot,arm,palm,water:surfStage==='swim'||surfStage==='paddle'});
+   return
   }
   if(group.userData.scan173){
    const {u,v:reach}=group.userData.scan173;

@@ -1,3 +1,4 @@
+import {work} from './mission-work.js';
 import {amenities} from './promenade-use.js';
 import {mobile,pixelRatio} from './coast-performance.js';
 import {watchPlayers} from './spectator518.js';
@@ -485,51 +486,21 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   else freeze518(!!watch518?.active)
  }
  let restore517=null,wheel516,job=null,spin=null,spinQueue=[],itemStage517;
- function job517(action,ms,title){
-  if(dead||job)return Promise.resolve(false);
+ function job517(action,ms,title,valid,point){
+  if(dead||job||signal.aborted||document.hidden||!player?.model||valid&&!valid())return Promise.resolve(false);
   const dive=action==='equip_scuba'?surf.voyage.startDive():null;
   if(action==='equip_scuba'&&!dive)return Promise.resolve(false);
-  const box=document.createElement('div'),bar=document.createElement('progress'),label=document.createElement('div');
-  box.style.cssText='position:absolute;top:23%;left:50%;transform:translateX(-50%);width:min(78%,310px);text-align:center;padding:13px 15px;color:#ffe7ac;background:#071d36ec;box-shadow:0 6px 30px #07182c55;border-radius:15px;font:bold 16px system-ui;pointer-events:none';
-  if(dive){box.style.top='auto';box.style.bottom='max(5%,env(safe-area-inset-bottom))';box.style.zIndex='5';box.setAttribute('role','status')}
-  bar.style.cssText='width:100%;height:12px;accent-color:#ffbf42';bar.max=1;bar.value=0;box.append(label,bar);root.append(box);
-  if(action==='patch_sail'){m.yaw=Math.atan2(75-m.x,m.z-60);yaw=m.yaw+.52;pitch=.22}
-  const stitches=[],seam=action==='patch_sail'?new T.Group():null;
-  if(seam){
-   player.pivot.add(seam);seam.position.set(0,1.32,.485);seam.rotation.x=-.19;
-   function cloth(w,h,c,x,y,z){
-    const patch=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));
-    patch.position.set(x,y,z);seam.add(patch);return patch
-   }
-   cloth(.57,.43,0xefe3c1,0,0,0);
-   for(const dir of [-1,1]){
-    cloth(.32,.26,0xf05238,0,0,dir*.004);
-    for(let i=0;i<12;i++){
-     const row=Math.floor(i/6),a=cloth(.034,.012,0xffefa0,((i%6)-2.5)*.05,row?.1:-.1,dir*.007);
-     a.visible=false;stitches.push([a,(i+1)/13])
-    }
-   }
-  }
-  const clip=action==='patch_sail'?['swish','woodHit','toss']:action.startsWith('light')?['metal','ring']:action.includes('swimmer')||action==='return_ski'?['swish','bounce']:action==='grab'?['glass','toss']:['woodHit','swish'];
-  return new Promise(resolve=>{
-   const visibility=()=>{if(job?.dive&&!document.hidden)job.start=performance.now()-job.age*1000};
-   if(dive)document.addEventListener('visibilitychange',visibility);
-   const finish=ok=>{if(dive){document.removeEventListener('visibilitychange',visibility);dive.end(ok)}if(seam){seam.removeFromParent();for(const a of seam.children){a.geometry.dispose();a.material.dispose()}}box.remove();job=null;signal.removeEventListener('abort',abort);resolve(ok)};
-   const abort=()=>finish(false);signal.addEventListener('abort',abort,{once:true});
-   job={action,dive,age:0,beat:-1,start:performance.now(),frame(){
-    const elapsed=performance.now()-this.start,f=Math.min(1,elapsed/ms),beat=Math.floor(elapsed/415);
-    if(document.hidden){this.start=performance.now()-bar.value*ms;return}
-    if(!dive&&beat!==this.beat){audio.fairCue(clip[beat%clip.length]);this.beat=beat}
-    for(const [a,q] of stitches)a.visible=f>=q;
-    this.age=elapsed*.001;
-    if(dive){
-     const caption=dive.title(this.age);
-     if(caption!==label.textContent)label.textContent=caption
-    }else label.textContent=title+'  ·  '+Math.ceil((ms-elapsed)/1000)+'s';
-    bar.value=f;
-    if(f===1){if(!dive)audio.fairCue('point');finish(true)}
-   }}
+  return new Promise((resolve,reject)=>{
+   try{job=work({action,ms,title,valid,point,scene,course,root,player,audio,m,dive,signal,
+    settled:ok=>{job=null;resolve(ok)}})}
+   catch(e){dive?.end(false);reject(e)}
   })
+ }
+ async function service518(){
+  const inReach=()=>!dead&&!paused&&!room&&town.near()?.id==='charter518'&&!player.kind;
+  if(!await job517('open_case',3050,'Opening the toolbox',inReach))return false;
+  try{return await job517('repair_engine',3750,'Servicing the launch engine',inReach)}
+  finally{if(course?.lid)course.lid.rotation.x=0}
  }
  function nearWheel11(){
   return !dead&&!room&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<29
@@ -554,7 +525,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   return new Promise(resolve=>{event.done=resolve;if(spin)spinQueue.push(event);else spin=event})
  }
  function perform517(){
-  if(!job?.dive)job?.frame();
+
   if(!spin)return false;
   const {a,slot,start}=spin,local=a===player;
   const seconds=(performance.now()-start)*.001;
@@ -673,6 +644,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // per second so the dive looks the same on a phone and at 144 Hz.
   if(a.model?.group){
    const data=a.model.group.userData;
+   data.missionPose=self?window.bwActionPose:null;
+   if(Number.isFinite(data.missionPose?.angle))a.pivot.rotation.y=data.missionPose.angle;
    if(pose!=='swim'||a.air.flying){
     a.swimSample=null;data.dive517=0;
    }else{
@@ -818,7 +791,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    vaultStation.begin();
    // Sample the dive clock before positioning the actor. On landing
    // the normal swim controller takes over on this same frame.
-   if(job?.dive)job.frame();
+   job?.frame();
    if(latestPickup12!==surf.patrol.resetNumber){
     latestPickup12=surf.patrol.resetNumber;
     input.resetRide();eye518=lookUntil518=velocityZoom12=drive=boom=radius=desired=0;
@@ -826,6 +799,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
    let [x,z,dx,dy,jog,jump]=input.poll(dt);
+   if(job&&(jump||Math.hypot(x,z)>.3))job.cancel();
    if(town.amenities.look(x,z,dx,dy,jump))dx=dy=0;
    tools173.step(dt,x,z,dx,dy,jog,jump);
    if(tools173.flying||tools173.scanning){
@@ -1101,8 +1075,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   wheel516=mountWheel516(scene,{signal});
   fair=fairground(scene,prefs);
   player=actor(me,true);
-  tools173=shoreTools({scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,
-   available:()=>!dead&&!paused&&!current&&!tour&&!room&&!job&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle')&&!town?.entering&&!window.hall516?.inside});
+  tools173=shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,
+   available:()=>!dead&&!paused&&!current&&!tour&&!room&&(!job||job.action==="dig")&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle')&&!town?.entering&&!window.hall516?.inside});
   itemStage517=mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier:()=>!dead&&!room&&!window.hall516?.inside});
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.
@@ -1181,7 +1155,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     }
     return itemStage517.play(id,slot,age,name,id==null?view:null)
    },itemWheelPacket517:itemStage517.packet,nearItemWheel517:itemStage517.near,
-   spin517,nearWheel11,wheelPacket11,job517, wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
+   spin517,nearWheel11,wheelPacket11,job517,service518, wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,

@@ -1,7 +1,6 @@
 import {coastInk,weather} from './coast-finish.js';
-import {launch,ripples} from './coast-boats.js';
-import {coastalKit} from './coast-kit.js';
-import {tourStops,moor,hullWidth} from './fishing-route5166.js?v=18cdd21ccb';
+import {charterBoat} from './coast-charter.js';
+import {tourStops} from './fishing-route5166.js?v=18cdd21ccb';
 import {shopMark} from './signcraft.js?v=2612271115';
 // All six casting bays face the water along the outer rail.
 import * as T from './three.js?v=18a1fb25';
@@ -432,106 +431,10 @@ export function rod(pivot){
  return update
 }
 
-// Hand-built open fishing launch. Ring stations follow the same taper and
-// waterline used by walking and swimming. All static fittings share one mesh.
-function charterBoat(scene){
- const {stern,bow,x,height:H}=moor,boat=new T.Group();
- boat.name='Fishing launch · Starling';boat.position.x=x;scene.add(boat);
- const b=coastalKit(boat).build('Marina double-chine launch');
- const sea='paint:#15868d',ink='paint:#15384e',cream='paint:#fff3ce',brass='metal:#de9e45',
-  steel='metal:#bdccd0',signal='paint:#f16939';
- const pole=(a,c,r,tint,n=8)=>b.tube(...a,...c,r,r,tint,n);
- function rope(a,c,sag,r=.023){
-  let last=a;
-  for(let i=1;i<=7;i++){
-   const t=i/7,next=a.map((v,k)=>v+(c[k]-v)*t-(k===1?sag*4*t*(1-t):0));
-   pole(last,next,r,'rope:#e5c994',5);last=next
-  }
- }
- b.caster(false);
- // The transom meets the marina finger directly. Two bollards flank
- // the central boarding gap without blocking the tour approach.
- for(const side of [-1.126,1.126]){
-  pole([side,H,stern-.04],[side,1.52,stern-.04],.073,ink);
-  pole([side,1.45,stern-.04],[side,1.54,stern-.04],.088,brass)
- }
- // Marine stripe, rub rail, flared topside, chine and keel.
- const sections=[0,.68,2.08,3.08,3.51,3.94,4.31,4.64,4.94,5.21,5.4].map(t=>stern+t);
- for(const s of [-1,1]){
-  const ring=z=>{
-   const w=s*hullWidth(z),rise=Math.max(0,z-(bow-2.32))*.076;
-   return [[0,-.62,z],[w*.74,-.37,z],[w*.91,.028,z],[w*.918,.12,z],[w*.978,.47,z],[w*.99,.594,z],
-    [w,.72,z],[w*1.02,H+.055+rise,z],[w*1.02,H+.143+rise,z],[w*.93,H+.143+rise,z],[w*.93,H,z]]
-  };
-  for(let i=1;i<sections.length;i++){
-   const z=sections[i-1],Z=sections[i],a=ring(z),c=ring(Z);
-   b.caster(true);
-   [ink,ink,signal,sea,cream,sea,cream,ink,brass,cream].forEach((color,k)=>b.quad(a[k],c[k],c[k+1],a[k+1],color));
-   b.caster(false);
-   // Thin stanchions and handrail leave the bow open for the cast.
-   for(const lift of [.35,.664]){
-    const point=(p)=>[p[0]*.982,p[1]+lift,p[2]];
-    const p=point(a[8]),q=point(c[8]);
-    pole(p,q,lift>.4?.032:.018,steel);
-    if(lift>.4&&(i<5||i%2===0))pole(a[8],p,.035,steel)
-   }
-  }
-  for(const z of [stern,bow]){
-   const pts=ring(z);
-   for(let k=0;k<7;k++)b.quad([0,pts[k][1],z],pts[k],pts[k+1],[0,pts[k+1][1],z],k===2?signal:k===4?cream:sea)
-  }
- }
- b.caster(true);
- // Cambers cut to the hull stations, with narrow dark caulk seams.
- for(let i=0;i<28;i++){
-  const z=stern+(bow-stern)*i/28,q=z+(bow-stern)/28;
-  for(const [a,c,tint] of [[z,q-.011,['wood:#d59a64','wood:#e1ad73','wood:#daa36b'][i%3]],[q-.011,q,'wood:#714222']]){
-   const u=hullWidth(a)*.956,v=hullWidth(c)*.956;
-   b.quad([-u,H,a],[-v,H,c],[v,H,c],[u,H,a],tint)
-  }
- }
- b.caster(false);
- for(const s of [-1,1]){
-  // Cleats, mooring ropes, paired cylindrical fenders and stern bench boxes.
-  const u=1.33*s;
-  b.box(u,H+.24,stern+.8,.52,.48,1.01,cream);
-  b.box(u,H+.466,stern+.8,.552,.076,1.043,ink);
-  b.box(u,H+.54,stern+.8,.54,.081,1.017,s>0?sea:signal);
-  for(const z of [stern+.53,stern+1.07])b.box(u-.276*s,H+.385,z,.027,.117,.085,steel);
-  for(const z of [stern+1.45,stern+2.92]){
-   const h=1.78*s;
-   pole([h,.942,z],[h,1.09,z],.04,steel);
-   pole([h,1.09,z-.16],[h,1.09,z+.16],.038,steel);
-   rope([h,1.09,z],[1.881*s,.725,z],.036,.015);
-   b.repeat('Charter fenders',1.881*s,.102,z,0,f=>{
-    f.tube(0,.068,0,0,.57,0,.107,.107,cream);
-    for(const y of [.053,.571]){
-     f.tube(0,y-.031,0,0,y+.031,0,.11,.11,ink);
-     f.ball(0,y,0,.092,.055,.092,cream,8)
-    }
-   })
-  }
-  rope([1.78*s,1.09,stern+1.45],[1.126*s,1.52,stern-.04],.25,.033);
-  // A ring buoy fixed to each aft quarter.
-  b.repeat('Charter life rings',1.793*s,1.133,stern+.6,0,f=>{
-   f.torus(0,0,0,.345,.068,signal,0,Math.PI/2,0,20);
-   for(let j=0;j<4;j++){
-    const a=tau*j/4+.71;
-    f.box(0,.345*Math.cos(a),.345*Math.sin(a),.141,.145,.114,cream,a)
-   }
-  })
- }
- // Centered bow roller and outboard fairleads.
- for(const s of [-1,1])pole([.134*s,H+.165,bow],[.134*s,H+.211,bow+.135],.039,steel);
- pole([-.134,H+.211,bow+.135],[.134,H+.211,bow+.135],.069,ink);
- launch(b);
- ripples(boat,sections.map(z=>[z,hullWidth(z)*.916]));
-}
-
 // One reusable tour pennant and a flush deck inlay. No extra numbered bays
 // in the standard pier atlas and no icon or casting action on inactive sand.
 export function fishingTour(scene){
- charterBoat(scene);
+ const boat=charterBoat(scene);
  const group=new T.Group();group.name='Fishing tour · active stop';scene.add(group);group.visible=false;
  const b=batch(),mark=new T.Group();group.add(mark);
  for(let i=0;i<64;i++){
@@ -562,7 +465,7 @@ export function fishingTour(scene){
   g.fillStyle='#fff9e7';g.font='bold 56px Georgia,serif';g.fillText(p.name||'Bay '+p.number,256,108,464);
   ink.map.needsUpdate=true;return active
  }
- return {set,get id(){return active},tick(t,cam,p,show){
+ return {...boat,set,get id(){return active},tick(t,cam,p,show){
   group.visible=active>=0&&show;
   if(!group.visible)return;
   const d=Math.hypot(p.x-group.position.x,p.z-group.position.z);

@@ -760,10 +760,22 @@ export function quests517(kit,first){
    throw Object.assign(Error('We’re still waiting for an answer. Nothing is lost. Check your connection, then try again.'),{why:'network'})
   }finally{busy=false;w?.el.removeAttribute('aria-busy');if(b){b.disabled=false;b.textContent=was}}
  }
+ async function storyAction(q,w,start){
+  const atDesk=()=>alive()&&panel===w&&S.panel===w&&(q.id==='showcase'||close2(q.person));
+  if(!w||!atDesk())return false;
+  busy=true;w.el.style.visibility='hidden';
+  try{
+   const target=folk[q.person].mark;
+   const ok=await A.world().job517(start?'story_start':'story_finish',start?3050:3300,
+    start?'Reading the story map':'Handing in the story',atDesk,target&&[target[0],target[2]]);
+   return ok&&atDesk()
+  }finally{busy=false;w.el.style.visibility=''}
+ }
  async function accept(q,b){
   if(busy)return;
   if(!close2(q.person))return tell('Move a little closer to '+nameOf(q.person)+'.');
   const w=panel;let r;
+  if(!await storyAction(q,w,true))return;
   try{r=await send('quest517_accept',{p_quest:q.id,p_req:request('a',q.id)},b,w)}
   catch(e){
    if(e.why!=='network')reqs.delete('a'+q.id);
@@ -788,6 +800,7 @@ export function quests517(kit,first){
   if(busy)return;
   if(q.id!=='showcase'&&!close2(q.person))return tell('Move a little closer to '+nameOf(q.person)+'.');
   const w=panel;let r;
+  if(!await storyAction(q,w,false))return;
   try{r=await send('quest517_claim',{p_quest:q.id,p_req:request('c',q.id)},b,w)}
   catch(e){
    if(e.why!=='network'&&e.why!=='done')reqs.delete('c'+q.id);

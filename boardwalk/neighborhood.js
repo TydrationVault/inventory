@@ -105,6 +105,7 @@ export function neighborhood(env){
    if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
    return null
   }
+  if(m.y>.6&&m.x< -55.14&&Math.hypot(m.x+56.48,m.z-69.15)<1.52)return station('charter518','Service engine');
   const friend517=town.people517?.near();if(friend517)return friend517;
   const amenity=town.amenities?.near();if(amenity)return amenity;
   if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-25)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
@@ -260,6 +261,7 @@ export function neighborhood(env){
    const tier=keys.indexOf(a.key);
    if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
   }
+  else if(a?.id==='charter518'&&hit({x:-56.48,z:69.15},94,1.44))stationHit=a;
   else if(a?.id==='amenity'){
    const q=a.fixture;
    if(hit(q,q.kind==='scope'?64:92,q.kind==='bench'?.6:q.kind==='scope'?1.5:1.08))stationHit=a
