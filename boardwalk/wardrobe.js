@@ -1243,6 +1243,87 @@ function sew516(a,d){
   const BELOW = ["bottom", "shoes", "watch", "bracelet"];
 // A single stitched shell ties the body, sleeve and underarm together.
 // In bind space +Z is the front. Dimensions here are in millimetres.
+// Fit the outfit once in bind space. The Spine2 matrix applies each body's
+// shoulder width, chest depth, height and animated breathing to both pieces.
+const outfitSurface10=(()=>{
+ const cache=new WeakMap(),chains=new WeakMap();
+ const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
+ const mix=(a,b,t)=>a+(b-a)*clamp(t);
+ function surface(A){
+  if(cache.has(A))return cache.get(A);
+  const p=A.pos,j=A.idx,sp=A.names?.findIndex(n=>/Spine2$/.test(n))??-1;
+  const h=sp>=0?bindOf(A,sp)[13]:1.353;
+  const width=27,rows=48,front=new Float32Array(width*rows),back=new Float32Array(width*rows);
+  for(let i=0;i<j.length;i+=3){
+   const a=3*j[i],b=3*j[i+1],c=3*j[i+2];
+   const ax=p[a]*100,ay=(p[a+1]-h)*100+27,az=p[a+2];
+   const bx=p[b]*100,by=(p[b+1]-h)*100+27,cx=p[c]*100,cy=(p[c+1]-h)*100+27;
+   const den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+   if(Math.abs(den)<1e-6)continue;
+   const minX=Math.max(-26,Math.ceil(Math.min(ax,bx,cx))),maxX=Math.min(26,Math.max(ax,bx,cx));
+   const minY=Math.max(0,Math.ceil(Math.min(ay,by,cy))),maxY=Math.min(47,Math.max(ay,by,cy));
+   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+    const u=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/den,v=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/den;
+    if(u<-.0001||v<-.0001||u+v>1.0001)continue;
+    const d=az*u+p[b+2]*v+p[c+2]*(1-u-v),k=y*width+Math.abs(x);
+    front[k]=Math.max(front[k],d);back[k]=Math.max(back[k],-d)
+   }
+  }
+  // Support a link across seams, lapels and buttons instead of folding it
+  // into every ridge. Coordinates in metres relative to the upper spine.
+  function sample(grid,x,y,floor){
+   let d=floor;
+   for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){
+    const X=Math.abs(Math.round(Math.abs(x)*100)+u),Y=27+Math.round(y*100)+v;
+    if(X<width&&Y>=0&&Y<rows)d=Math.max(d,grid[Y*width+X]-.002*(u*u+v*v))
+   }
+   return d
+  }
+  const rear=(x,y,d)=>sample(back,x,y,d);
+  const shoulders=[0,.09,.166].map((x,i)=>rear(x,.102-.025*i*i/4,[.092,.076,.052][i]));
+  const middle=[0,.09,.166].map((x,i)=>Math.max(rear(x,.035,.098-.014*i),rear(x,-.03,.111-.012*i)));
+  const lower=Math.max(rear(0,-.12,.118),rear(0,-.205,.111));
+  const profile={shoulders,middle,lower,front:(x,y,d)=>sample(front,x,y,d),rear};
+  cache.set(A,profile);return profile
+ }
+ function drape(A,fit,special){
+  let map=chains.get(A);if(!map)chains.set(A,map=new WeakMap());
+  if(map.has(fit))return map.get(fit);
+  const pos=A.pos.slice(),X=special?.82:.94;
+  // Move the pendant as a unit so stones and the compass keep their shape.
+  const shift=special?.162:.152;
+  const chest=Math.max(...[-.045,-.08,-.118,-.14].map(y=>fit.front(.02,y,.119)),fit.front(.044,-.064,.122));
+  const throat=fit.front(.087,.083,.074);
+  const clasp=Math.min(.094,fit.rear(0,.113,.078));
+  for(let i=0;i<pos.length;i+=3){
+   const x=pos[i],y=pos[i+1],z=pos[i+2],u=Math.abs(x);
+   const pendant=clamp((.005-y)/.054)*clamp((.091-u)/.035);
+   const w=mix(X,.91,pendant);
+   pos[i]=x*w;
+   const crown=clamp((y-.03)/.104);
+   const dy=special?mix(.023,.046,clamp((z+.085)/.168)):.018;
+   const Y=pos[i+1]=y-dy*crown+Math.max(0,-y)*.08;
+   const out=chest+(special?.016:.017)-shift;
+   const base=special?.109:.092;
+   const wrap=throat+.013-base;
+   const above=mix(wrap,out,clamp((.11-Y)/.134));
+   const tail=-clasp+.002+(special?.088:.066);
+   const delta=mix(tail,above,(z+.058)/.147);
+   pos[i+2]=z+mix(delta,out,pendant)
+  }
+  const fitted={...A,pos};map.set(fit,fitted);return fitted
+ }
+ return v=>{
+  const cfg=v.cfg,neck=cfg.parts.find(x=>x.slot==='neck'&&!x.A.skin);
+  const top=cfg.parts.find(x=>x.slot==='top'&&x.A.skin)?.A||v.body;
+  cfg.fit10=surface(top);
+  if(neck&&neck.e.bone==='Spine2'){
+   neck.A=drape(neck.A,cfg.fit10,neck.k.includes('chain-of-the-seven-seas'));
+   neck.draped10=true
+  }
+ }
+})();
+
 const tailoring7=(()=>{
  const {sin,cos,abs,min,max,PI,sqrt,exp,hypot}=Math,TAU=PI*2;
  const blend=(x,y,t)=>x+t*(y-x),sat=x=>max(0,min(1,x)),soft=x=>(x=sat(x),x*x*(3-2*x)),gauss=(x,w)=>exp(-x*x/(w*w));
@@ -1753,7 +1834,7 @@ const tailoring7=(()=>{
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
-      anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);portrait5165(v);
+      anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);outfitSurface10(v);portrait5165(v);
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }
@@ -1779,7 +1860,7 @@ const tailoring7=(()=>{
        for(let t=0;t<12;t++)out[t]*=snug
       }
     }
-    if(x.slot==='neck'||x.slot==='back'){
+    if((x.slot==='neck'&&!x.draped10)||(x.slot==='back'&&!x.mantle10)){
      const thick=/hoodie|jacket|coat|puffer|zipup|denim/.test(v.cfg.parts.find(p=>p.slot==='top')?.k||v.cfg.c.top);
      const offset=x.slot==='neck'?(thick?.025:.007):-(thick?.026:.008);
      for(let q=0;q<3;q++)out[12+q]+=W[16*i+8+q]*offset

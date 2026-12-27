@@ -1,7 +1,7 @@
-import {mastery} from './mastery.js?v=d4719300';
-import {actions} from './poses.js?v=18cdd21ccb';
+import {mastery} from './mastery.js?v=c4d75a3f08';
+import {actions} from './poses.js?v=c4d75a3f08';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=519c85d9ec';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=c4d75a3f08';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -380,7 +380,7 @@ export async function person(avatar,signal){
   wearingMastery=on===true?"Mastery Cape":on;
   if(!on&&cloth)cloth(null)
  }
- const anchor={slot:'back',e:{bone:'Spine2'}};
+ const anchor={mantle10:true,slot:'back',e:{bone:'Spine2'}};
  const gestures=actions(v,r,group);
  const floorY=group.position.y;
  let landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
@@ -442,7 +442,7 @@ export async function person(avatar,signal){
   if(avatar?.guard517){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)
   }
-  if(wearingMastery)(cloth??=mastery(group))(seat(v,anchor),v.life,weight,run,lift,low,water||mounted515,wearingMastery);
+  if(wearingMastery)(cloth??=mastery(group,cfg.fit10))(seat(v,anchor),v.life,weight,run,lift,low,water||mounted515||group.userData.divePrep!=null,wearingMastery);
   const yaw516=group.parent?.rotation?.y||0;
   turn516=Math.min(1,turn516*Math.exp(-dt*7)+Math.abs(Math.sin(yaw516-lastYaw516))*1.8);
   lastYaw516=yaw516;
@@ -455,6 +455,10 @@ export async function person(avatar,signal){
     U.time516.value.set([t,calm516?0:weight,calm516?0:aloft516,phase]);
     U.event516.value.set([calm516?0:landed516,turn516,water?1:0,signal516==='sit'?1:0]);
     U.glow516.value.set([x.fx516||0,t,calm516?0:weight*.62+turn516*.41,calm516?0:Math.max(landed516,aloft516,turn516,weight*.4)])
+   }
+   // The dive kit replaces conflicting accessories for this pose only.
+   if(group.userData.diveKit&&(x.slot==='back'||x.slot==='hat'||x.slot==='hair'||x.slot==='glasses')){
+    mesh.visible=false;continue
    }
    mesh.visible=x.slot==='face/closed' ?shut:x.slot==='face/eyes'?!shut:true;
    if(x.A.skin)mesh.material.uniforms.bones.value.set(joints(v,x.A));

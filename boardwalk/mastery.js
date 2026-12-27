@@ -246,26 +246,39 @@ function stitch(name){
  for(const x of [63,449]){disc(x,917,27,deep);disc(x,917,23,gold);disc(x,917,14,'#0a4261');disc(x,917,10,'#88ffe8')}
  return canvas
 }
-export function mastery(group){
+export function mastery(group,fit){
  const tex=new T.CanvasTexture(textile("Mastery Cape"));tex.anisotropy=4;
- const mat=new T.ShaderMaterial({uniforms:{aura515:{value:new T.Vector3()},map:{value:tex},clock:{value:0},spread:{value:0},flying:{value:0},fold:{value:0}},
+ const mat=new T.ShaderMaterial({uniforms:{
+  yoke:{value:new T.Vector3(...(fit?.shoulders||[.1,.085,.058]))},
+  back:{value:new T.Vector3(...(fit?.middle||[.125,.103,.08]))},
+  hem:{value:fit?.lower||.125},aura515:{value:new T.Vector3()},map:{value:tex},clock:{value:0},spread:{value:0},flying:{value:0},fold:{value:0}},
   side:T.DoubleSide,
   vertexShader:`
-  uniform float clock,spread,flying,fold;
+  uniform float clock,spread,flying,fold,hem;
+  uniform vec3 yoke,back;
+  float depthAt(vec3 p,float w){
+   return mix(mix(p.x,p.y,smoothstep(0.,.52,w)),p.z,smoothstep(.52,1.,w));
+  }
   varying vec2 st;varying float shade;
   void main(){
    float x=position.x, v=position.y, collar=position.z;
    float w=abs(x), f=sin(12.*x+v*3.+clock*2.);
    float a=clock*4.-v*5.+x*2.;
-   float trailing=(.14+.43*spread+.53*flying+.27*fold)+.077*sin(a)*v;
-   float length=mix(1.10-.19*w*w-.034*cos(8.*x),.22-.11*w*w,collar);
+   float trailing=(.093+.38*spread+.64*flying+.25*fold)+.046*sin(a)*v;
+   float length=mix(1.07-.13*w*w-.018*cos(8.*x),.146-.041*w*w,collar);
    float d=length*v;
-   float width=.226+mix(v*(.152+.055*spread+.23*flying),.073*v,collar);
-   float ripple=(.018+.01*flying)*f+.032*sin(a)*v;
-   float x1=x*width+v*v*.037*sin(a*.64);
-   float y=.109-d*cos(trailing)-.046*w*w;
-   float z=-.115-.115*smoothstep(0.,.29,v)-d*sin(trailing)+v*ripple+.052*w*w-.056*collar;
-   if(collar>.5)z+=.068*v;
+   float fall=smoothstep(.012,.40,d);
+   float width=.172+.137*smoothstep(0.,.84,d)+d*(.038*spread+.22*flying);
+   float ripple=(.011+.01*flying)*f+.023*sin(a)*v;
+   float x1=x*width+v*v*.023*sin(a*.64)*fall;
+   float y=.102-d*cos(trailing)-.025*w*w;
+   float surface=mix(depthAt(yoke,w),depthAt(back,w),smoothstep(0.,.074,d));
+   surface=mix(surface,hem+.014-.018*w*w,smoothstep(.128,.32,d));
+   float z=-surface-.015-d*sin(trailing)+fall*ripple;
+   z-=.010*(1.-smoothstep(.06,.17,d))+.014*(1.-smoothstep(.08,.17,d))*w*w;
+   z-=.011*smoothstep(.14,.17,back.x)*(1.-fall);
+   z+=.037*(1.-smoothstep(0.,.035,d));
+   z-=collar*(.004+.005*v);
    gl_Position=projectionMatrix*modelViewMatrix*vec4(x1,y,z,1.);
    shade=.915+.089*f+.021*cos(20.*x+v*2.);
    st=uv;
@@ -291,7 +304,7 @@ export function mastery(group){
   }`});
  const p=[],uv=[],index=[];
  for(const collar of [0,1]){
-  const rows=collar?6:20,cols=32;
+  const rows=collar?12:48,cols=32;
   for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
    const x=j/cols,y=i/rows,a=p.length/3;
    if(i&&j)index.push(a-cols-2,a-1,a,a-cols-2,a,a-cols-1);

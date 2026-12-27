@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script type="importmap">{"imports":{"./boardwalk/arena516.js?v=18cdd21ccb":"./boardwalk/arena516.js?v=519c85d9ec","./boardwalk/person.js?v=18cdd21ccb":"./boardwalk/person.js?v=519c85d9ec","./boardwalk/wardrobe.js?v=18cdd21ccb":"./boardwalk/wardrobe.js?v=7dc16866cf","./boardwalk/catch-art.js?v=d4719300":"./boardwalk/catch-art.js?v=7dc16866cf","./boardwalk/visitors5165.js?v=18cdd21ccb":"./boardwalk/visitors5165.js?v=7dc16866cf","./boardwalk/poses.js?v=18cdd21ccb":"./boardwalk/poses.js?v=7dc16866cf","./boardwalk/wardrobe.js?v=519c85d9ec":"./boardwalk/wardrobe.js?v=7dc16866cf","./boardwalk/games.js?v=0728212e06":"./boardwalk/games.js?v=7dc16866cf","./boardwalk/patrol515.js?v=18cdd21ccb":"./boardwalk/patrol515.js?v=7dc16866cf","./boardwalk/court.js?v=0728212e06":"./boardwalk/court.js?v=7dc16866cf"}}</script>
+<script type="importmap">{"imports":{"./boardwalk/arena516.js?v=18cdd21ccb":"./boardwalk/arena516.js?v=519c85d9ec","./boardwalk/person.js?v=18cdd21ccb":"./boardwalk/person.js?v=c4d75a3f08","./boardwalk/wardrobe.js?v=18cdd21ccb":"./boardwalk/wardrobe.js?v=c4d75a3f08","./boardwalk/catch-art.js?v=d4719300":"./boardwalk/catch-art.js?v=7dc16866cf","./boardwalk/visitors5165.js?v=18cdd21ccb":"./boardwalk/visitors5165.js?v=7dc16866cf","./boardwalk/poses.js?v=18cdd21ccb":"./boardwalk/poses.js?v=c4d75a3f08","./boardwalk/wardrobe.js?v=519c85d9ec":"./boardwalk/wardrobe.js?v=c4d75a3f08","./boardwalk/games.js?v=0728212e06":"./boardwalk/games.js?v=c4d75a3f08","./boardwalk/patrol515.js?v=18cdd21ccb":"./boardwalk/patrol515.js?v=7dc16866cf","./boardwalk/court.js?v=0728212e06":"./boardwalk/court.js?v=c4d75a3f08","./boardwalk/voyage5163.js?v=18cdd21ccb":"./boardwalk/voyage5163.js?v=c4d75a3f08","./boardwalk/directions.js?v=0728212e06":"./boardwalk/directions.js?v=c4d75a3f08","./boardwalk/mastery.js?v=d4719300":"./boardwalk/mastery.js?v=c4d75a3f08","./boardwalk/person.js?v=519c85d9ec":"./boardwalk/person.js?v=c4d75a3f08","./boardwalk/wardrobe.js?v=7dc16866cf":"./boardwalk/wardrobe.js?v=c4d75a3f08","./boardwalk/surf-route.js?v=18cdd21ccb":"./boardwalk/surf-route.js?v=c4d75a3f08","./boardwalk/fair.js?v=18cdd21ccb":"./boardwalk/fair.js?v=c4d75a3f08","./boardwalk/audio.js?v=18cdd21ccb":"./boardwalk/audio.js?v=c4d75a3f08"}}</script>
 <script>try{var u=new URL(location.href);if(/^\d{12}$/.test(u.searchParams.get("v")||"")){u.searchParams.delete("v");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}</script>
 <script>if(self!==top){try{window.stop()}catch(e){}document.documentElement.innerHTML="<body style=\"margin:0;background:#07132f;color:#fff;font:600 17px sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center\"><p>Tydration Vault opens in its own window.<br><br><a style=\"color:#f6c453\" target=\"_blank\" rel=\"noopener\" href=\"https://tydrationvault.com/\">Open Tydration Vault</a></p></body>"}</script>
 <meta charset="utf-8">
@@ -6189,6 +6189,44 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
 .ob8-profile{margin-bottom:16px}
 .ob8-profile>summary{color:#ffe09b;font-weight:750}
 .ob8-profile .ob147-picker{margin-bottom:0}
+/* Shared website and in-world owner inventory browser. */
+.ob-desk .ob10-find,.ob-desk .ob10-current{display:grid;min-width:0;gap:8px;container-type:inline-size}
+.ob-desk .ob10-filters,.ob-desk .ob10-tool{display:grid;gap:6px;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr)}
+.ob-desk .ob10-tool{grid-template-columns:minmax(0,1fr) 44px}
+.ob-desk .ob10-toggle{display:grid;place-items:center}
+.ob-desk .ob10-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.ob-desk .ob10-menu{background:#071c33;border:1px solid #467693;border-radius:14px;padding:6px;min-width:0}
+.ob-desk .ob10-header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px 4px}
+.ob-desk .ob10-header button[type=button]{font-size:13px;min-height:36px;padding:5px;background:none;border-color:transparent;color:#ffd983}
+.ob-desk .ob10-list{display:grid;gap:5px;overflow-y:auto;overscroll-behavior:contain;max-height:clamp(154px,35dvh,342px);scrollbar-color:#6686a4 #071c33;scrollbar-width:thin}
+.ob-desk .ob10-empty{padding:8px 10px;color:#c9dbf1}
+.ob-desk .ob10-current>div,.ob-desk .ob10-list .ob10-option[type=button]{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;text-align:left;background:#0f2b48;padding:8px;border:1px solid #2a4967;border-radius:11px;min-width:0}
+.ob-desk .ob147-picker .ob10-list :is(.ob10-focus,[aria-selected=true])[type=button],.ob-desk .ob10-current>div{background:#203d55;border-color:#ffd578;box-shadow:inset 0 0 0 1px #ffd578}
+.ob-desk .ob10-art{height:64px;width:64px;display:grid;place-items:center;background:radial-gradient(ellipse,#32536f,#07192c);border:1px solid #486686;border-radius:12px;color:#b8f8ed;font-size:20px;overflow:hidden}
+.ob-desk .ob10-art :is(img,svg){width:100%;height:100%;object-fit:contain;display:block;min-width:0;min-height:0}
+.ob-desk .ob10-info{display:grid;gap:6px;overflow-wrap:anywhere;min-width:0}
+.ob-desk .ob10-info b{font-size:15px;line-height:1.23;color:#f2f8ff}
+.ob-desk .ob10-qty{font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;color:#a5f4e1}
+.ob-desk .ob10-tags{display:flex;flex-wrap:wrap;align-items:center;color:#bfd3e9;gap:4px 7px;font-size:12px;line-height:1.3}
+.ob-desk .ob10-tier{font-size:12px;color:var(--ob10-color,#c1d6ee);border:1px solid currentColor;background:#091b31;border-radius:6px;padding:2px 6px;font-weight:800}
+.ob-desk [data-tier=Uncommon]{--ob10-color:#8df1c7}
+.ob-desk [data-tier=Rare]{--ob10-color:#76caff}
+.ob-desk [data-tier=Epic]{--ob10-color:#e3aaff}
+.ob-desk [data-tier=Legendary]{--ob10-color:#ffaf66}
+.ob-desk [data-tier=Mythic]{--ob10-color:#ffdc76}
+.ob-desk .ob10-current>div[hidden],.ob-desk .ob10-menu[hidden]{display:none}
+@container (max-width:410px){
+ .ob-desk .ob10-current>div,.ob-desk .ob10-list .ob10-option[type=button]{grid-template-columns:auto minmax(0,1fr);gap:4px 9px;padding:7px}
+ .ob-desk .ob10-art{grid-row:1/3;width:56px;height:56px}
+ .ob-desk .ob10-info b{font-size:14px}
+ .ob-desk .ob10-info{gap:4px}
+ .ob-desk .ob10-qty{grid-column:2;font-size:12px}
+ .ob-desk .ob10-find .ob8-bar button[type=button]{font-size:12px;padding:2px}
+ .ob-desk .ob10-filters select.t2-in{font-size:14px;padding-inline:7px}
+}
+@container (max-width:265px){
+ .ob-desk .ob10-find .ob8-bar{grid-auto-flow:row;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
 .ob-desk .ob147-here{display:grid;gap:8px;margin:14px auto;text-align:left;color:#b8f1e5;font:700 14px/1.3 Inter,Arial,sans-serif}
 .ob-desk .ob147-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:7px}
 .ob-desk .ob147-players button{border:1px solid #427491;background:linear-gradient(135deg,#153954,#0d2746);color:#f6fcff;border-radius:12px;padding:9px 11px;min-width:0;display:grid;gap:4px;align-content:center;text-align:left;cursor:pointer}
@@ -7140,6 +7178,89 @@ html:not(.ah516) :is(#set-controls,#set-audio),html.ah516 #deck-input516{display
 #bw .p146-train :is(.cue168,.trail168,button)[hidden]{display:none!important}
 #bw .t14-tip.p146-task:not([hidden]) .t14-arrow{font-size:14px;color:#91ffe3}
 #bw:not(:has(.bw-pan,.bws-chat:not([hidden]),.bw512-tour)):not(.clear515) .t14-tip.p146-task:not([hidden]){visibility:visible}
+
+</style><style>
+#bw .bb-window .bag10-dock{position:sticky;top:0;z-index:3;padding:6px 0 8px;background:#102844;border-bottom:1px solid #315170}
+#bw .bb-window .bb-tile{scroll-margin-top:126px}
+#bw .bb-window .bag10-trigger,#bw .bb-window.fitting10 .bb-premium{display:none}
+#bw .bb-window .bb-results{flex-wrap:wrap;padding:5px 0;gap:6px}
+#bw .bb-window .bag10-quick{display:flex;gap:5px;max-width:100%;margin-left:auto;overflow-x:auto;scrollbar-width:thin}
+#bw .bb-window .bag10-quick button{flex:none;min-height:35px;padding:6px 11px;border:1px solid #395779;border-radius:18px;background:#122e4b;color:#d7ebff;font:650 13px/1 Inter,system-ui,sans-serif}
+#bw .bb-window .bag10-quick button[aria-pressed=true]{background:#125457;border-color:#80e5d5;color:#aaffed}
+#bw .try10-bar{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#b4d4ed;font-size:14px;font-weight:600}
+#bw .try10-bar button:not(.bb-back){width:44px;height:44px;padding:0;line-height:1;font-size:25px}
+#bw .try10-bar .bb-back{margin:0 auto 0 0;font-size:14px;padding:0 5px}
+#bw .try10,#bw .vi44-fitting .vi44-detail:not([hidden]){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:center}
+#bw .fit10{min-width:0;position:relative;border-radius:16px;background:#0a2037;border:1px solid #375774;overflow:hidden}
+#bw .fit10::before{content:attr(data-look);pointer-events:none;position:absolute;top:10px;left:10px;z-index:2;padding:6px 10px;color:#a2ffea;font:700 12px/1.2 Inter,system-ui,sans-serif;border-radius:18px;background:#09243ee6;border:1px solid #578497}
+#bw .fit10-stage{position:relative;height:clamp(255px,52dvh,498px);overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(ellipse at 50% 78%,#5689a6 0%,#20466c 48%,#0c1d36 100%)}
+#bw .fit10-stage:not(.portrait)::after{content:"";position:absolute;left:15%;right:15%;bottom:1%;height:7%;border:1px solid #a1ede581;border-radius:50%;background:radial-gradient(ellipse,#152d41b8,#437496);box-shadow:0 1px 15px #6adede3b}
+#bw .fit10-stage:active{cursor:grabbing}
+#bw .fit10-stage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:none}
+#bw .fit10-wait:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;color:#deeeff;z-index:2}
+#bw .fit10-tools{display:grid;grid-template-columns:1.25fr .8fr 1fr;gap:5px;padding:6px}
+#bw .fit10-tools button,#bw .try10-actions button{min-height:44px;min-width:0;white-space:normal;color:#e5f3ff;border:1px solid #406587;border-radius:10px;background:#173654;padding:5px 4px;font:650 13px/1.3 Inter,system-ui,sans-serif}
+#bw .fit10-tools button[aria-pressed=true]{color:#9fffea;background:#12525c;border-color:#64dccc}
+#bw .try10-info{display:grid;gap:12px}
+#bw .try10-ident{display:flex;align-items:center;gap:10px}
+#bw .try10-ident .bb-art,#bw .vi44-fitting .vi44-notes .vi44-art{width:66px;height:66px;flex:none;object-fit:contain}
+#bw .try10-ident .bb-art img{width:100%;height:100%;object-fit:contain}
+#bw .try10-ident strong{display:block;font:700 23px/1.15 Georgia,serif;color:#f6faff;overflow-wrap:anywhere;margin-top:3px}
+#bw .try10-ident span[class^=bb-]:not(.bb-art){color:var(--bb-tone,#ffd578);font:750 12px/1.1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#bw .try10-info p{margin:0;text-align:left;font:550 14px/1.46 Inter,system-ui,sans-serif;color:#bdd4eb}
+#bw .try10-info p.try10-status{color:#9cf6e3;font-weight:650}
+#bw .try10-info button.bb-equip,#bw .vi44-fitting .vi44-notes .fit10-save{display:block;width:100%;min-height:48px;color:#261b0b;background:linear-gradient(#fff3bc,#ffc34f);border:1px solid #ffe295;border-radius:11px;font-size:16px;font-weight:750}
+#bw .try10-actions{display:flex;gap:7px}
+#bw .try10-actions button{flex:1}
+#bw .try10-info p.try10-note{padding-top:12px;border-top:1px solid #355470}
+#bw .vi44-fitting .vi44-notes .vi44-art{justify-self:center}
+@media(max-width:630px){
+ #bw .bb-window .bb-find{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 82px}
+ #bw .bb-window .bb-find input{grid-area:1/1/2/3}
+ #bw .bb-window .bag10-trigger{display:block;grid-area:1/3;padding:5px;font-size:13px}
+ #bw .bb-window .bb-find:not(.expanded10) select{display:none}
+ #bw .bb-window .bb-find select:last-of-type{grid-column:2/4}
+ #bw .bb-window .bag10-quick{margin-left:auto}
+ #bw .bb-window .bag10-quick button{padding:4px 10px;font-size:12px}
+ #bw .try10,#bw .vi44-fitting .vi44-detail:not([hidden]){grid-template-columns:minmax(0,1fr);gap:10px;text-align:left}
+ #bw .try10-bar{margin-bottom:7px}
+ #bw .fit10-stage{height:clamp(160px,34dvh,328px)}
+ #bw .try10-info{gap:7px}
+ #bw .try10-ident .bb-art{height:50px;width:50px}
+ #bw .try10-ident strong{font-size:19px}
+ #bw .try10-info p{font-size:13px}
+ #bw .vi44-fitting .vi44-notes .vi44-art{display:none}
+}
+@media(max-height:500px){
+ #bw .bb-window .bag10-dock{position:static}
+ #bw .fit10-stage{height:clamp(145px,42dvh,240px)}
+}
+
+</style>
+<style>
+#bw .pr10{position:fixed;inset:0;width:min(446px,94vw);max-width:none;max-height:92vh;max-height:92dvh;box-sizing:border-box;padding:0;margin:auto;border:1px solid #ffd677;border-radius:26px;color:#f3fcff;background:radial-gradient(ellipse at 50% 33%,#166d86 0,#103758 42%,#081930 76%);box-shadow:0 24px 85px #010717b3,inset 0 0 0 4px #173953;overflow:auto;overscroll-behavior:contain;text-align:center;pointer-events:auto;z-index:2147483646}
+#bw .pr10::backdrop{background:#020e21bd;backdrop-filter:blur(4px)}
+#bw .pr10-frame{display:flex;flex-direction:column;align-items:center;gap:10px;padding:clamp(18px,3.2vh,32px) clamp(15px,4.4vw,27px) 23px;overflow:hidden}
+#bw .pr10-congrats{font:bold clamp(27px,7vw,38px)/1.12 Georgia,serif;color:#ffdf8c;letter-spacing:-.03em;text-shadow:0 2px 10px #09213e}
+#bw .pr10-crest{position:relative;width:100%;height:clamp(94px,23vh,192px);display:grid;place-items:center;isolation:isolate}
+#bw .pr10-crest:before{content:"";position:absolute;inset:-32% -30%;background:repeating-conic-gradient(#ffc85633 0deg 7deg,transparent 7deg 17deg);mask-image:radial-gradient(ellipse,black 4%,transparent 66%);z-index:-1}
+#bw .pr10-crest img{position:absolute;height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 9px 10px #0017267d)}
+#bw .pr10-star{font-size:76px;color:#ffe58e}
+#bw .pr10-kind,#bw .pr10-next small{font:900 12px/1.1 system-ui;color:#72f7dc;letter-spacing:.14em;text-transform:uppercase}
+#bw .pr10 h2{margin:0;font:bold clamp(23px,5vw,30px)/1.08 Georgia,serif;color:#fff}
+#bw .pr10 p{margin:0 0 6px;color:#d3e7ff;font:550 15px/1.35 system-ui}
+#bw .pr10-next{width:100%;box-sizing:border-box;padding:13px;display:flex;gap:13px;align-items:center;text-align:left;background:#062237c9;border:1px solid #548296;border-radius:16px}
+#bw .pr10-next img{width:clamp(45px,13vw,64px);height:64px;object-fit:contain}
+#bw .pr10-next div{min-width:0;display:grid;gap:4px;font:500 14px/1.2 system-ui;color:#c4dcee}
+#bw .pr10-next strong{font-size:16px;color:white}
+#bw .pr10-actions{display:flex;width:100%;gap:10px;padding-top:6px}
+#bw .pr10-actions button{flex:1;min-width:0;min-height:48px;font-size:16px}
+#bw .pr10-paper{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+#bw .pr10-paper i{position:absolute;width:7px;height:12px;top:-20px;border-radius:2px;animation:prfall10 var(--fall) ease-in both}
+@keyframes prfall10{to{transform:translate(var(--drift),100vh) rotate(820deg) rotateY(600deg)}}
+@media(prefers-reduced-motion:no-preference){#bw .pr10-crest img{animation:prpop10 .57s cubic-bezier(.18,.94,.4,1.25) both}}
+@keyframes prpop10{from{transform:scale(.55) rotate(-11deg);opacity:.1}}
+@media(max-height:660px){#bw .pr10-frame{gap:6px;padding:15px}#bw .pr10-crest{height:100px}#bw .pr10-next{padding:8px}}
 
 </style></head>
 <body>
@@ -14955,7 +15076,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612270325";
+const HERO_PIC_V = "202612270410";
 function heroPicUrl(x, dir) { if(Object.hasOwn(HERO_ALIAS516,x))x=HERO_ALIAS516[x];
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -19263,7 +19384,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612270325";
+const TYD_BUILD = "202612270410";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -33649,6 +33770,87 @@ function crown515(d,P,N,I,U){
 // Retain the armature, attachment points and body size choices used in saved looks.
 // A single stitched shell ties the body, sleeve and underarm together.
 // In bind space +Z is the front. Dimensions here are in millimetres.
+// Fit the outfit once in bind space. The Spine2 matrix applies each body's
+// shoulder width, chest depth, height and animated breathing to both pieces.
+const outfitSurface10=(()=>{
+ const cache=new WeakMap(),chains=new WeakMap();
+ const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
+ const mix=(a,b,t)=>a+(b-a)*clamp(t);
+ function surface(A){
+  if(cache.has(A))return cache.get(A);
+  const p=A.pos,j=A.idx,sp=A.names?.findIndex(n=>/Spine2$/.test(n))??-1;
+  const h=sp>=0?bindOf(A,sp)[13]:1.353;
+  const width=27,rows=48,front=new Float32Array(width*rows),back=new Float32Array(width*rows);
+  for(let i=0;i<j.length;i+=3){
+   const a=3*j[i],b=3*j[i+1],c=3*j[i+2];
+   const ax=p[a]*100,ay=(p[a+1]-h)*100+27,az=p[a+2];
+   const bx=p[b]*100,by=(p[b+1]-h)*100+27,cx=p[c]*100,cy=(p[c+1]-h)*100+27;
+   const den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+   if(Math.abs(den)<1e-6)continue;
+   const minX=Math.max(-26,Math.ceil(Math.min(ax,bx,cx))),maxX=Math.min(26,Math.max(ax,bx,cx));
+   const minY=Math.max(0,Math.ceil(Math.min(ay,by,cy))),maxY=Math.min(47,Math.max(ay,by,cy));
+   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+    const u=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/den,v=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/den;
+    if(u<-.0001||v<-.0001||u+v>1.0001)continue;
+    const d=az*u+p[b+2]*v+p[c+2]*(1-u-v),k=y*width+Math.abs(x);
+    front[k]=Math.max(front[k],d);back[k]=Math.max(back[k],-d)
+   }
+  }
+  // Support a link across seams, lapels and buttons instead of folding it
+  // into every ridge. Coordinates in metres relative to the upper spine.
+  function sample(grid,x,y,floor){
+   let d=floor;
+   for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){
+    const X=Math.abs(Math.round(Math.abs(x)*100)+u),Y=27+Math.round(y*100)+v;
+    if(X<width&&Y>=0&&Y<rows)d=Math.max(d,grid[Y*width+X]-.002*(u*u+v*v))
+   }
+   return d
+  }
+  const rear=(x,y,d)=>sample(back,x,y,d);
+  const shoulders=[0,.09,.166].map((x,i)=>rear(x,.102-.025*i*i/4,[.092,.076,.052][i]));
+  const middle=[0,.09,.166].map((x,i)=>Math.max(rear(x,.035,.098-.014*i),rear(x,-.03,.111-.012*i)));
+  const lower=Math.max(rear(0,-.12,.118),rear(0,-.205,.111));
+  const profile={shoulders,middle,lower,front:(x,y,d)=>sample(front,x,y,d),rear};
+  cache.set(A,profile);return profile
+ }
+ function drape(A,fit,special){
+  let map=chains.get(A);if(!map)chains.set(A,map=new WeakMap());
+  if(map.has(fit))return map.get(fit);
+  const pos=A.pos.slice(),X=special?.82:.94;
+  // Move the pendant as a unit so stones and the compass keep their shape.
+  const shift=special?.162:.152;
+  const chest=Math.max(...[-.045,-.08,-.118,-.14].map(y=>fit.front(.02,y,.119)),fit.front(.044,-.064,.122));
+  const throat=fit.front(.087,.083,.074);
+  const clasp=Math.min(.094,fit.rear(0,.113,.078));
+  for(let i=0;i<pos.length;i+=3){
+   const x=pos[i],y=pos[i+1],z=pos[i+2],u=Math.abs(x);
+   const pendant=clamp((.005-y)/.054)*clamp((.091-u)/.035);
+   const w=mix(X,.91,pendant);
+   pos[i]=x*w;
+   const crown=clamp((y-.03)/.104);
+   const dy=special?mix(.023,.046,clamp((z+.085)/.168)):.018;
+   const Y=pos[i+1]=y-dy*crown+Math.max(0,-y)*.08;
+   const out=chest+(special?.016:.017)-shift;
+   const base=special?.109:.092;
+   const wrap=throat+.013-base;
+   const above=mix(wrap,out,clamp((.11-Y)/.134));
+   const tail=-clasp+.002+(special?.088:.066);
+   const delta=mix(tail,above,(z+.058)/.147);
+   pos[i+2]=z+mix(delta,out,pendant)
+  }
+  const fitted={...A,pos};map.set(fit,fitted);return fitted
+ }
+ return v=>{
+  const cfg=v.cfg,neck=cfg.parts.find(x=>x.slot==='neck'&&!x.A.skin);
+  const top=cfg.parts.find(x=>x.slot==='top'&&x.A.skin)?.A||v.body;
+  cfg.fit10=surface(top);
+  if(neck&&neck.e.bone==='Spine2'){
+   neck.A=drape(neck.A,cfg.fit10,neck.k.includes('chain-of-the-seven-seas'));
+   neck.draped10=true
+  }
+ }
+})();
+
 const tailoring7=(()=>{
  const {sin,cos,abs,min,max,PI,sqrt,exp,hypot}=Math,TAU=PI*2;
  const blend=(x,y,t)=>x+t*(y-x),sat=x=>max(0,min(1,x)),soft=x=>(x=sat(x),x*x*(3-2*x)),gauss=(x,w)=>exp(-x*x/(w*w));
@@ -34823,7 +35025,7 @@ function sew516(a,d){
       for(const piece of on)lowShoe516(piece);
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
-      v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right"; anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);portrait5165(v); bounds(v); v.dirty = true; return true; };
+      v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right"; anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);outfitSurface10(v);portrait5165(v); bounds(v); v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }
 
@@ -34848,7 +35050,7 @@ function sew516(a,d){
        for(let t=0;t<12;t++)out[t]*=snug
       }
     }
-    if(x.slot==='neck'||x.slot==='back'){
+    if((x.slot==='neck'&&!x.draped10)||(x.slot==='back'&&!x.mantle10)){
      const thick=/hoodie|jacket|coat|puffer|zipup|denim/.test(v.cfg.parts.find(p=>p.slot==='top')?.k||v.cfg.c.top);
      const offset=x.slot==='neck'?(thick?.025:.007):-(thick?.026:.008);
      for(let q=0;q<3;q++)out[12+q]+=W[16*i+8+q]*offset
@@ -35710,7 +35912,7 @@ const BWK = (function () {
     };
     v.net = room(v, {
       in: m => { v.max = m.max || 10; const now = new Set(m.people.map(p => p.id)); [...v.people.keys()].forEach(i => { if (!now.has(i)) { v.people.delete(i); v.rodLooks?.leave(i);fire("go",i); if (v.world) v.world.remove(i); } });
-        if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); v.look150?.reload(); if (v.inside) fire("in", { again: true, first: m }); } },
+        if (first) { m.people.forEach(p => v.people.set(p.id, p)); const f = first; first = null; f(m); } else { note(v, ""); m.people.forEach(come); count(v); v.look150?.reload(); if (v.inside) {fire("in", { again: true, first: m }); v.voice?.restore();} } },
       gone: (n, why) => { if(v.inside){v.voice?.stop("Voice paused after disconnect.");fire("lost",{})}; if (v.world) return note(v, why === "full" ? "The lobby is full. You go back in when a spot opens." : "Connection lost. Coming back\u2026"); if (why === "full" && ok()) { q(v, ".bw-say").textContent = "The lobby is full right now. Stay here and you go in when a spot opens."; q(v, ".bw-load .t2-bar").hidden = true; } }, end: why => { if (ok()) fail(v, why); },
       come: p => { come(p); fire("come", p); }, go: id => { v.people.delete(id); v.rodLooks?.leave(id);fire("go", id); if (v.world) { v.world.remove(id); count(v); } },
       move: m => { const p = v.people.get(m.id); if (!p) return; if(m.d)v.world?.town?.dogs.recv(m.id,m.d); Object.assign(p, { x: m.x, y: m.y, z: m.z, r: m.r, s: m.s, j: m.j }); up(v, Object.assign({ id: m.id }, at(m))); }, at: m => {
@@ -35762,7 +35964,7 @@ const BWK = (function () {
       // The 3D loader calls onMove before it returns, while the spawn is provisional.
       try{window.bwEarlyPosition147?.(v,w)}catch{}
       try { const s = w.snapshot(); if (s) v.net.move({ x: s.x, z: s.z, yaw: s.yaw, moving: false, jump: s.jump, y: s.y }, true); } catch (e) {}
-      bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = false; showMoveHint(v,7000); const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); v.inside = true; hold(v, "", false); fire("in", { again: false, first: m });
+      bar(v, 1); count(v); q(v, ".bw-load").hidden = true; q(v, ".bw-top").hidden = q(v, ".bw-tools").hidden = q(v, ".bw-use").hidden = false; showMoveHint(v,7000); const a = document.activeElement; if (a && v.el.contains(a)) a.blur(); v.inside = true; hold(v, "", false); fire("in", { again: false, first: m }); v.voice?.restore();
     } catch (e) { if (ok()) { console.warn("boardwalk", e); fail(v, "world"); } }
   }
   function leave(v, popped) {
@@ -35955,7 +36157,7 @@ function fishBinding5166(v,panel){
  show();
  return ()=>save('KeyE')
 }
-// Proximity voice is opt-in per visit. Persist keys, never microphone consent.
+// Proximity voice is off unless this account opted in on this device.
 function boardVoice5164(v){
  const A=BWK.api,world=v.world,id=v.id,signal=v.ac.signal,key='voice5164:'+id;
  const range=7.62,edge=10.67,max=8;
@@ -35971,6 +36173,23 @@ function boardVoice5164(v){
   if(o&&allowed(o.talk)&&allowed(o.toggle)&&o.toggle!==o.talk)cfg={talk:o.talk,toggle:o.toggle,device:String(o.device||''),mode:o.mode==='open'?'open':'hold'}
  }catch{}
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(cfg))}catch{}};
+ // Key bindings from earlier releases never count as permission to listen.
+ const pref='proximity51610:'+id;
+ function choice(){try{return localStorage.getItem(pref)}catch{return null}}
+ function remember(on){try{
+  if(!on)localStorage.removeItem(pref);
+  else localStorage.setItem(pref,cfg.mode==='open'&&muted?'muted':'on')
+ }catch{}}
+ function restore(){
+  if(!id||!valid()||online||starting)return;
+  const opt=choice();
+  if(opt==='on'||opt==='muted'){muted=opt==='muted';enable()}
+ }
+ function off(){remember(false);stop()}
+ const unlock=()=>{if(ctx?.state==='suspended')ctx.resume().catch(()=>{})};
+ for(const event of ['pointerdown','keydown','touchend'])window.addEventListener(event,unlock,{capture:true,signal});
+ window.addEventListener('storage',e=>{if((e.key===null||e.key===pref)&&!choice())stop()},{signal});
+ window.addEventListener('pageshow',e=>{if(e.persisted)restore()},{signal});
  const stamp=()=>performance.now(),valid=()=>!signal.aborted&&v.id===A.me()&&A.world()===world;
  let epoch=0,ctx,stream,channel,hud,form,inputs=[],capture,starting=false,online=false,held=false,muted=false,note='',timer;
  let list=new Set(),last=0,pending=false,roster='',next=0;
@@ -36133,7 +36352,7 @@ function boardVoice5164(v){
   if(!takes(e,c))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(e.repeat)return;
-  if(cfg.mode==='hold')held=true;else muted=!muted;
+  if(cfg.mode==='hold')held=true;else{muted=!muted;remember(true)}
   ctx?.resume().catch(()=>{});mic()
  }
  const opts={signal,capture:true};
@@ -36154,11 +36373,11 @@ function boardVoice5164(v){
   hud.onpointerdown=e=>{
    e.preventDefault();e.stopPropagation();hud.setPointerCapture(e.pointerId);
    ctx?.resume().catch(()=>{});
-   if(cfg.mode==='hold')held=true;else muted=!muted;
+   if(cfg.mode==='hold')held=true;else{muted=!muted;remember(true)}
    mic()
   };
   hud.onpointerup=hud.onpointercancel=hud.onlostpointercapture=pause;
-  hud.onclick=e=>{if(!e.detail&&cfg.mode==='open'){muted=!muted;mic()}};
+  hud.onclick=e=>{if(!e.detail&&cfg.mode==='open'){muted=!muted;remember(true);mic()}};
   mic()
  }
  const channelSend=async(p,body)=>{
@@ -36317,10 +36536,11 @@ function boardVoice5164(v){
     if(status!=='SUBSCRIBED'||online)return;
     await heartbeat([],rev);if(epoch!==rev||!valid())return;
     if(!last)return stop('Voice unavailable. Please try again.');
-    online=true;starting=false;note='';next=0;indicator();tick();timer=setInterval(tick,115);paint()
+    online=true;starting=false;remember(true);note='';next=0;indicator();tick();timer=setInterval(tick,115);paint()
    });
    setTimeout(()=>{if(epoch===rev&&starting)stop('Voice timed out. Please try again.')},14000)
   }catch(e){if(rev===epoch){
+   if(e.name==='NotAllowedError')remember(false);
    if(e.name==='OverconstrainedError'){cfg.device='';save()}
    stop(e.name==='NotAllowedError'?'Microphone access was denied. Allow access in your browser to retry.':'Check your microphone and selected input.')
   }}
@@ -36334,7 +36554,7 @@ function boardVoice5164(v){
   const msg=capture?feedback||'Press a key or middle / side mouse button. Esc cancels.':[feedback,sharedHint()].filter(Boolean).join(' ');
   if(f.hint.textContent!==msg)f.hint.textContent=msg;
   f.talk.textContent=capture==='talk'?'Press key…':name(cfg.talk);f.open.textContent=capture==='toggle'?'Press key…':name(cfg.toggle);
-  f.status.textContent=note||(online?Array.from(links.values()).filter(p=>p.pc.connectionState==='connected').length+' connected nearby · '+(cfg.mode==='hold'?'Hold '+name(cfg.talk)+' or the mic button to talk.':'Press '+name(cfg.toggle)+' to mute or unmute.'):'Off until you enable it for this visit.');
+  f.status.textContent=note||(online?Array.from(links.values()).filter(p=>p.pc.connectionState==='connected').length+' connected nearby · '+(cfg.mode==='hold'?'Hold '+name(cfg.talk)+' or the mic button to talk.':'Press '+name(cfg.toggle)+' to mute or unmute.'):'Off · You can’t hear or talk to nearby players.');
   const options=JSON.stringify(inputs.map(i=>[i.label,i.deviceId]));
   if(options!==f.options){f.options=options;f.devices.replaceChildren(new Option('System microphone',''));inputs.forEach((d,i)=>{if(d.deviceId!=='default')f.devices.add(new Option(d.label||'Microphone '+(i+1),d.deviceId))})}
   f.devices.value=cfg.device;if(f.devices.selectedIndex<0)f.devices.selectedIndex=0;
@@ -36351,8 +36571,8 @@ function boardVoice5164(v){
  function bind(panel){
   const root=make('div',null,'vc5164');panel.prepend(root);
   const row=make('div',root,'vcLine'),t=make('strong',row,'','Proximity voice');
-  const toggle=make('button',row,'bw-b');toggle.type='button';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Proximity voice');toggle.onclick=()=>starting||online?stop():enable();
-  make('p',root,'','Full volume to 25 ft, fading out by 35 ft. Nearby players can see the speaker icon when you speak, even with their voice chat off. Direct voice connections can share your IP address with nearby players.');
+  const toggle=make('button',row,'bw-b');toggle.type='button';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Proximity voice');toggle.onclick=()=>starting||online?off():enable();
+  make('p',root,'','Your choice is saved on this device. When on, voice reconnects when you enter the world. Full volume to 25 ft, fading out by 35 ft. Nearby players can see the speaker icon when you speak, even with their voice chat off. Direct voice connections can share your IP address with nearby players.');
   const status=make('p',root,'vcNote');status.setAttribute('role','status');
   const pane=make('div',root,'vcDetail');
   const field=(label,kind)=>{
@@ -36369,15 +36589,15 @@ function boardVoice5164(v){
    b.onclick=()=>{b.focus({preventScroll:true});capture=capture===action?null:action;feedback='';paint();if(capture)hint.scrollIntoView({block:'nearest'})};
    b.onblur=()=>{capture=null;feedback='';paint()}
   }
-  mode.onchange=()=>{cfg.mode=mode.value;muted=held=false;save();mic();paint()};
-  device.onchange=()=>{cfg.device=device.value;save();if(online||starting){stop();enable()}};
+  mode.onchange=()=>{cfg.mode=mode.value;muted=held=false;save();if(online)remember(true);mic();paint()};
+  device.onchange=()=>{cfg.device=device.value;save();if(online||starting){const quiet=muted;stop();muted=quiet;enable()}};
   pause();capture=null;paint();devices()
  }
- return {bind,stop,takes,assigned:c=>cfg.talk===c||cfg.toggle===c,reset(){capture=null;feedback='';cfg={...defaults};save();stop()},pause}
+ return {bind,stop,restore,takes,assigned:c=>cfg.talk===c||cfg.toggle===c,reset(){capture=null;feedback='';cfg={...defaults};save();off()},pause}
 }
 
   function menu(v) {
-    if (S!==v || v.menu || !v.world) return;
+    if (S!==v || v.menu || v.award10 || !v.world) return;
     if (v.win) return v.win.close();
     v.menu=true; hold(v,"menu",true);
     const d=v.panel=document.createElement("div");
@@ -36417,7 +36637,7 @@ function boardVoice5164(v){
     const localHelp='<h3>'+(mouse()?'Keyboard &amp; mouse':'Touch controls')+'</h3><dl class="bw-how">'+
       HOW().map(([a,b])=>'<dt>'+a+'</dt><dd><span>'+b.split('|').map(line=>'<span class="bw-line150">'+line+'</span>').join('')+'</span></dd>').join("")+'</dl>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.16.8</p>',actionGrid];
+      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.16.10</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -36576,7 +36796,7 @@ function boardVoice5164(v){
   const EV = {}, KEYS = {}, PADS = {}, FLAG = {}; function fire(ev, x) { (EV[ev] || []).forEach(f => { try { f(x, S); } catch (e) { console.warn("boardwalk", ev, e); } }); if (ev === "out") for (const k in FLAG) delete FLAG[k]; }
   const on = (ev, f) => { (EV[ev] = EV[ev] || []).push(f); };
   const typing = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
-  const free = () => !!(!window.hall516?.inside&& S && !S.door149 && !S.read149 && !S.padText && S.inside && S.world && !S.menu && !S.win && !typing());
+  const free = () => !!(!window.hall516?.inside&& S && !S.award10 && !S.door149 && !S.read149 && !S.padText && S.inside && S.world && !S.menu && !S.win && !typing());
   addEventListener("keydown", e => { if (!free() || e.ctrlKey || e.metaKey || e.altKey || S.voice?.takes(e)) return; const c=bindingCode5166(e);
     let f=KEYS[c];
     if(S.fishKey&&S.fishKey!=='KeyE'&&(c==='KeyE'||c===S.fishKey)&&FLAG.fishingHere5166?.()){
@@ -36605,6 +36825,13 @@ function boardVoice5164(v){
       if(edge(1))buttons.at(-1).click();
       else if(edge(0)&&buttons.includes(document.activeElement))document.activeElement.click();
       else if([12,13,14,15].some(edge))buttons.find(n=>n!==document.activeElement)?.focus();
+      return
+    }
+    if(S.award10){
+      const {dlg,cancel}=S.award10;
+      if(edge(1)||edge(9))cancel();
+      else if(edge(0)&&dlg.contains(document.activeElement))document.activeElement.click();
+      else if([12,13,14,15].some(edge))Array.from(dlg.querySelectorAll("button")).find(n=>n!==document.activeElement)?.focus();
       return
     }
     if(S.door149||S.padText||S.menu||S.read149)return;
@@ -36717,7 +36944,7 @@ function boardVoice5164(v){
     (function gp(){
       if(v.win!==api)return;
       requestAnimationFrame(gp);
-      if(v.door149||v.read149||v.padText||document.hidden||(inGameMail5162&&(T2.open()||document.querySelector(".askwrap.open")))){armed=false;held=null;return}
+      if(v.award10||v.door149||v.read149||v.padText||document.hidden||(inGameMail5162&&(T2.open()||document.querySelector(".askwrap.open")))){armed=false;held=null;return}
       const g=window.BWPad?.current();
       if(!g){armed=false;held=null;return}
       const B=i=>!!g.buttons[i]?.pressed,y=g.axes[1]||0,x=g.axes[0]||0;
@@ -37158,6 +37385,112 @@ function boardVoice5164(v){
       try{api.world()?.unlock148?.(()=>box.isConnected)}catch{}
     }
   }
+  const prizeLine10=["lagoon-bubble","sunset-bubble","orchid-bubble","carnival-sunglasses","balloon-pin","striped-rod","striped-jacket","ringmaster-hat","mastery-cape","phoenix-cape","eclipse-cape"],clothesLine10=["cove-club-cap","cove-club-jersey","cove-club-shorts","cove-club-skaters","stormline-beanie","stormline-hoodie","stormline-track-pants","stormline-high-tops"],goals10={
+      cans:["Can Knockdown","Long range · Drop 12 cans","Deep range · Drop 15 cans"],
+      hoops:["Hoop Shot","Long range · Sink 5 threes","Deep range · Sink 5 threes"],
+      rings:["Ring Toss","Long range · Land 7 rings","Deep range · Land 8 rings"],
+      fishing:["Fishing","Reach level 9"]
+    };
+  function suggestion10(data,key){
+    const own=new Set([key,...(data.items||[]).filter(i=>i.qty>0).map(i=>i.key)]);
+    function mastery(){
+      const candidates=[];
+      for(const [game,[name,long,deep]] of Object.entries(goals10)){
+        const id=game+'-skill-cape';if(own.has(id))continue;
+        const {rounds=0,wins=0}=data.mastery515?.[game]||{};
+        const level=data.angler?.level||1,n=(data.book||[]).filter(f=>f.n>0).length;
+        const goal=game==='fishing'?level<9?'Reach fishing level 9 · '+level+' / 9':!data.fishing_grace168&&n<26?'Catch 26 species · '+n+' / 26':'':
+          rounds<3?'Finish 3 rounds · '+rounds+' / 3':wins<1?long:wins<2?deep:'';
+        candidates.push({key:id,name:name+' Mastery Cape',goal:goal||'Ready to claim at the Prize Counter',rank:!goal?10:game==='fishing'?level/3:rounds/3+wins})
+      }
+      return candidates.sort((a,b)=>b.rank-a.rank)[0]
+    }
+    function prize(line){
+      const id=line.find(k=>!own.has(k));
+      const p=(data.prizes||[]).find(i=>i.key===id);
+      if(!p)return;
+      const need=p.tickets-data.tickets;
+      return {key:id,name:p.name,goal:number(p.tickets)+' tickets · '+(need>0?number(need)+' to go':'Available at the Prize Counter')}
+    }
+    return (key.endsWith('-skill-cape')&&mastery())||(clothesLine10.includes(key)&&prize(clothesLine10))||
+      prize(prizeLine10)||mastery()||prize(clothesLine10)||{key:'boardwalk-champion',name:'Complete collection',goal:'You’ve collected the prizes, outfits and all four skill capes.'}
+  }
+  function confetti10(host){
+    if(!host||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const wave=el('div','pr10-paper');wave.setAttribute('aria-hidden','true');
+    for(let i=1;i<=74;i++){
+      const bit=el('i','');bit.style.cssText='left:'+((i*37)%101)+'%;--fall:'+((i*11)%19/10+1.5)+'s;--drift:'+((i%2?-1:1)*(i%11)*8)+'px;animation-delay:'+(i%13*.067)+'s;background:'+['#7ffff0','#ffca52','#fe7696','#70a8ff','#fff8cc'][i%5];
+      wave.append(bit)
+    }
+    host.append(wave);setTimeout(()=>wave.remove(),4700)
+  }
+  function celebrate10({title,art='ticket',detail,kind='New reward',tryOn='',next}){
+    const v=BWK._.S,who=api.me();
+    if(!v?.inside||!who||v.ac.signal.aborted||!title)return;
+    if(v.award10){v.award10.pending.push(arguments[0]);return}
+    const dlg=el('dialog','pr10'),pending=[],prior=document.activeElement;
+    const frame=el('div','pr10-frame'),crest=el('div','pr10-crest'),more=el('div','pr10-next');
+    function image10(key){
+      const img=el('img',''),src=api.W()?.icon?.(key)||api.W()?.icon?.('boardwalk-champion')||api.W()?.icon?.('ticket');
+      if(!src)return el('span','pr10-star','★');
+      img.src=src;img.alt='';return img
+    }
+    function tip(info){
+      if(!info)return;
+      const words=el('div','');
+      words.append(el('small','','UP NEXT'),el('strong','',info.name),el('span','',info.goal));
+      more.replaceChildren(image10(info.key),words)
+    }
+    function close(openBag=false){
+      if(v.award10?.dlg!==dlg)return;
+      v.ac.signal.removeEventListener('abort',cancel);
+      delete v.award10;dlg.close?.();dlg.remove();
+      if(v!==BWK._.S||v.ac.signal.aborted||who!==api.me())return;
+      api.hold('prize10',false);
+      if(openBag){v.win?.close();window.BWBag.open({preview:tryOn})}
+      else if(prior?.isConnected&&!prior.disabled)prior.focus?.({preventScroll:true});
+      else v.win?.el?.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+      for(const item of pending)celebrate10(item)
+    }
+    function cancel(){close()}
+    const heading=el('h2','',title);heading.id='prize10-title';
+    dlg.setAttribute('aria-labelledby',heading.id);
+    const big=el('div','pr10-congrats','Congratulations!');
+    const actions=el('div','pr10-actions'),done=btn('Continue','bw-b',cancel);
+    actions.append(done);
+    if(tryOn)actions.append(btn('Try it on','t2-btn gold',()=>close(true)));
+    else done.className='t2-btn gold';
+    crest.append(image10(art));
+    frame.append(big,crest,el('div','pr10-kind',kind),heading,el('p','',detail),more,actions);
+    dlg.append(frame);
+    tip(next||{key:'ticket',name:'Prize Counter',goal:'Play boardwalk games to earn tickets and skill capes.'});
+    dlg.oncancel=e=>{e.preventDefault();cancel()};
+    dlg.onkeydown=e=>e.stopPropagation();
+    v.el.append(dlg);
+    try{if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
+    catch{dlg.remove();receipt(title,true);return}
+    v.award10={dlg,pending,cancel};api.hold('prize10',true);
+    v.ac.signal.addEventListener('abort',cancel,{once:true});
+    confetti10(dlg);done.focus({preventScroll:true});
+    try{api.world()?.unlock148?.(()=>dlg.open)}catch{}
+    if(!next)window.BWBag.state().then(d=>{
+      if(dlg.open&&v===BWK._.S&&who===api.me())tip(suggestion10(d,art))
+    }).catch(()=>{})
+  }
+  function reward10(name,p,d,message){
+    if(d.replayed||d.replay)return receipt(message);
+    const cape=name==='bw_claim_cape515',key=p.p_key||d.key||'';
+    const item=d.items?.find(i=>i.key===key);
+    const title=item?.name||d.name||message.split(' · ')[0].replace(/^(Bought |Adopted )/,'');
+    const tryOn=cape||item&&slot10(item)||Object.hasOwn(fairWear10,key)?key:'';
+    const kind=cape?'New skill cape':name==='hm_ticket_buy'&&p.p_sku?.startsWith('dog:')?'New companion':d.champion?'Boardwalk Champion':'Purchase complete';
+    const art=key==='bait-basic'?'bait':name==='fish_upgrade'?(d.added?'bait':'rod'):key||'ticket';
+    const detail=cape?'You earned a new skill cape! Equip it to glide five feet when you jump.':
+      d.champion?'You also unlocked the Boardwalk Champion title.':
+      message.includes(' · ')?message.split(' · ').slice(1).join(' · '):'Your purchase is saved.';
+    celebrate10({title,art,detail,kind,tryOn})
+  }
+
   function confirmPurchase(name,p,data) {
     // Never confuse tickets earned in a game with the new wallet balance.
     if(name==="game_finish")api.flag("coast516")?.balance(data.balance);
@@ -37173,7 +37506,10 @@ function boardVoice5164(v){
       paid148.add(id);
       if(paid148.size>128)paid148.delete(paid148.values().next().value)
     }
-    const notify=message=>receipt(message,spending);
+    const notify=message=>{
+      if(spending||name==="bw_claim_cape515")reward10(name,p,data,message);
+      else receipt(message)
+    };
     const price=(n,unit="tickets")=>Number(n)>0?" · "+number(n)+" "+unit:"";
     if(name==="bw_tiki_buy"){
       if(data.replayed)receipt("Order checked · "+data.name);
@@ -37197,7 +37533,11 @@ function boardVoice5164(v){
     else if(name==="food_buy")notify("Bought "+number((data.state?.food?.pack||10)*p.p_packs)+" bowls of dog food"+price(data.state?.food?.tickets*p.p_packs));
     else if(name==="collar_ticket_buy")notify("Bought a collar for "+p.p_name+price(p.p_tickets));
     else if(name==="bw_claim_cape515"&&data.added)notify(data.name+" unlocked");
-    else if(name==="order_pearl_claim"&&data.currency==="pearls")receipt((p.p_slot?"Daily quest "+p.p_slot:"Daily quest bonus")+" claimed · +"+number(data.paid)+" Pearls");
+    else if(name==="order_pearl_claim"&&data.currency==="pearls"&&data.paid&&!data.replayed){
+      const n=data.orders?.list?.find(q=>!q.claimed&&q.slot!==p.p_slot);
+      celebrate10({title:"+"+number(data.paid)+" Pearls",art:"pearl",kind:p.p_slot?"Daily quest "+p.p_slot:"Daily bonus",detail:"Added to your fishing balance.",
+        next:n?{name:n.text,goal:number(n.pay)+" Pearls · "+number(n.have)+" / "+number(n.need),key:"rod"}:null})
+    }
     else if(name==="fish_sell_pearls")receipt("Sold "+number(data.sold)+" fish · +"+number(data.got)+" Pearls");
     else if(name==="ticket_exchange")receipt("Exchange complete · +"+number(data.got||data.added||20*p.p_steps)+" tickets");
     else if(name==="fish_kit")receipt("Starter rod and bait added");
@@ -37303,6 +37643,193 @@ function boardVoice5164(v){
     if (row.kind === "fish") return number(row.w) + " lb · " + number(row.v) + " Pearls";
     return row.on ? "Equipped" : row.kind === "bait" ? number(row.qty) + " left" : label(row.kind);
   }
+  // The fitting room owns a private actor. Only an explicit wear action can
+  // update the signed-in avatar, player rig or inventory.
+  const fairWear10={"cove-club-cap":"hat","cove-club-jersey":"top","cove-club-shorts":"bottom","cove-club-skaters":"shoes","stormline-beanie":"hat","stormline-hoodie":"top","stormline-track-pants":"bottom","stormline-high-tops":"shoes","angler-hat":"hat","sand-crown":"hat","ringmaster-hat":"hat","carnival-sunglasses":"glasses","striped-jacket":"top","balloon-pin":"neck","mastery-cape":"back","phoenix-cape":"back","eclipse-cape":"back","manta-cape":"back","cans-skill-cape":"back","rings-skill-cape":"back","hoops-skill-cape":"back","fishing-skill-cape":"back"};
+  const slot10=r=>Object.hasOwn(fairWear10,r.key)?fairWear10[r.key]:Object.hasOwn(WEAR_SLOT,r.slot)?r.slot:"";
+  function mirror10(uid){
+    const root=el("div","fit10"),stage=el("div","fit10-stage"),load=el("span","fit10-wait","Loading avatar…");
+    const tools=el("div","fit10-tools"),compare=btn("Compare","",()=>{alt=!alt;show()}),
+      zoom=btn("Zoom in","",()=>{close=!close;resize()}),
+      turn=btn("Turn","",()=>{yaw+=Math.PI;draw()});
+    load.setAttribute("role","status");
+    stage.append(load);tools.append(compare,turn,zoom);root.append(stage,tools);
+    const ac=new AbortController(),signal=ac.signal;
+    let actor,scene,renderer,camera,engine,seq=0,close=false,alt=false,slot,name,yaw,worn,step=0;
+    const live=()=>!signal.aborted&&api.me()===uid&&root.isConnected;
+    function free(){
+      if(actor){engine.dispose(actor.group);actor=null}
+    }
+    function draw(){
+      if(!live()||!actor)return;
+      actor.group.rotation.y=yaw;
+      renderer.render(scene,camera)
+    }
+    function resize(){
+      stage.classList.toggle("portrait",close);
+      zoom.textContent=close?"Full look":"Zoom in";
+      zoom.setAttribute("aria-pressed",String(close));
+      if(!live()||!actor)return;
+      const x=stage.clientWidth,y=stage.clientHeight;if(!x||!y)return;
+      const h=actor.height,top=Math.max(actor.clearance,h*1.035),aspect=x/y;
+      const target={
+        top:[.667,.685],bottom:[.34,.69],shoes:[.115,.34],back:[.57,.82],
+        neck:[.807,.515],watch:[.454,.48],bracelet:[.454,.48],hat:[.94,.45],head:[.94,.45],earrings:[.924,.33],glasses:[.924,.34]
+      }[slot]||[.6,.9];
+      let dy=close?target[0]*h:top*.5;
+      const span=close?Math.max(h*target[1],h*(["watch","bracelet","top","back"].includes(slot)?.57:.38)/aspect):Math.max(top*1.095,h*.64/aspect);
+      const shift=slot==="shoes"&&close?.044*h:0;
+      renderer.setSize(x,y,false);
+      camera.aspect=aspect;camera.fov=2*Math.atan(span/8)*180/Math.PI;
+      camera.position.set(0,dy+shift,4);camera.lookAt(0,dy,0);camera.updateProjectionMatrix();draw()
+    }
+    let start=null;
+    const release=()=>{start=null};
+    stage.onpointerdown=e=>{if(e.button!==0)return;start=e.clientX;stage.setPointerCapture?.(e.pointerId)};
+    stage.onpointermove=e=>{if(start==null)return;yaw+=(e.clientX-start)*.018;start=e.clientX;draw()};
+    stage.onpointerup=stage.onlostpointercapture=stage.onpointercancel=release;
+    const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);
+    async function show(){
+      const request=++seq,valid=()=>live()&&seq===request;
+      compare.textContent=alt?(worn?"Current":"Try on"):(worn?"Without":"Compare");
+      compare.setAttribute("aria-pressed",String(alt));
+      root.dataset.look=worn?(alt?"Without item":"Wearing"):(alt?"Current":"Preview");
+      load.hidden=false;load.textContent="Loading avatar…";
+      stage.dataset.ready="false";cancelAnimationFrame(step);free();
+      if(renderer)renderer.clear();
+      try{
+        const [T,rig]=await Promise.all([import("./boardwalk/three.js?v=18a1fb25"),import("./boardwalk/person.js?v=18cdd21ccb")]);
+        if(!valid())return;
+        if(!renderer){
+          engine=rig;scene=new T.Scene();camera=new T.PerspectiveCamera(28,1,.05,11);
+          const key=new T.DirectionalLight(0xfff0d3,2.4);key.position.set(4,6,5);
+          scene.add(key,new T.HemisphereLight(0xf4f8ff,0xffcf9a,1.65));
+          renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
+          renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.domElement.setAttribute("aria-label","Your avatar. Drag to turn.");
+          stage.prepend(renderer.domElement);
+        }
+        const wear={...(wearOf(uid)||{})};
+        if(!alt)wear[slot]=name;else if(worn)delete wear[slot];
+        const obj=await rig.person({...avFix(ME.avatar),wear},signal);
+        if(!valid()){rig.dispose(obj.group);return}
+        actor=obj;scene.add(actor.group);actor.update(.02,0);
+        resize();load.hidden=true;stage.dataset.ready="true";
+        if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+        let last=performance.now();
+        function loop(t){
+          if(!valid())return;
+          if(t-last>=42&&!document.hidden){
+            actor.update(Math.min((t-last)/1000,.07),0);last=t;draw()
+          }
+          step=requestAnimationFrame(loop)
+        }
+        step=requestAnimationFrame(loop)
+      }catch{
+        if(!valid())return;
+        load.textContent="Preview unavailable";stage.dataset.ready="error"
+      }
+    }
+    function item(nextSlot,nextName,isOn){
+      slot=nextSlot;name=nextName;worn=!!isOn;alt=false;
+      yaw=slot==="back"?Math.PI-.29:slot==="earrings"?.94:-.28;
+      close=["watch","earrings","glasses","neck","bracelet","head","hat"].includes(slot);
+      show()
+    }
+    function stop(){
+      if(signal.aborted)return;
+      ac.abort();++seq;cancelAnimationFrame(step);resizeObserver.disconnect();free();
+      if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}
+      root.remove()
+    }
+    return {root,item,stop}
+  }
+  function release10(p){
+    p.fitting?.stop();p.fitting=null;
+    p.window.el.classList.remove("fitting10");
+  }
+  function fit10(p,items,row,index){
+    release10(p);
+    const {uid}=p,top=p.window.body.scrollTop;
+    const rack=items.filter(r=>slot10(r)),view=p.fitting=mirror10(uid);
+    const back=btn("‹ Back to bag","bb-back vi44-up",()=>{if(!p.busy)draw(p,index,top)});
+    back.dataset.return148="";
+    const bar=el("div","try10-bar"),page=el("span","",""),info=el("div","try10-info");
+    const prev=btn("‹","",()=>advance(-1)),next=btn("›","",()=>advance(1));
+    prev.setAttribute("aria-label","Previous wearable");next.setAttribute("aria-label","Next wearable");
+    const main=el("div","try10");main.append(view.root,info);
+    bar.append(back);
+    if(rack.length>1)bar.append(prev,page,next);
+    p.window.el.classList.add("fitting10");
+    p.node.replaceChildren(bar,main);p.window.body.scrollTop=0;
+    const active=()=>current(p)&&p.fitting===view;
+    let pos=rack.indexOf(row);
+    function advance(delta){
+      if(p.busy||!active())return;
+      pos=(pos+delta+rack.length)%rack.length;render();
+      p.window.body.scrollTop=0
+    }
+    function render(){
+      const r=rack[pos],slot=slot10(r),worn=wearOf(uid)?.[slot],on=worn?worn===r.name:!!r.on;
+      page.textContent=(pos+1)+" / "+rack.length;
+      view.item(slot,r.name,on);
+      const identity=el("div","try10-ident"),words=el("div",""),status=el("p","try10-status");
+      const currentName=on?"Currently equipped":worn?"Replaces "+worn:"Try it on before saving.";
+      const canWear=!r.vault||(!r.heldOnly&&!avBagHat(r.name));
+      status.setAttribute("role","status");
+      status.textContent=!canWear?"Link your vault to wear this item.":currentName;
+      const meta=el("span","",rarity(r)+" · "+(WEAR_SLOT[slot]||"Gear"));
+      meta.className="bb-"+rarity(r);
+      words.append(meta,el("strong","",r.name));
+      identity.append(art(r),words);
+      info.replaceChildren(identity,status);
+      if(canWear){
+        const equip=btn(on?"Take off":"Wear now","bb-equip",async()=>{
+          if(!active()||!equip.isConnected||p.busy)return;
+          p.busy=true;prev.disabled=next.disabled=back.disabled=equip.disabled=true;
+          status.textContent="Saving…";
+          try{
+            const result=r.vault?await rpc(on?"wear_off":"wear_set",on?{p_slot:slot}:{p_item:r.name}):
+              await rpc("bw_equip",{p_key:r.key,p_on:!on});
+            if(api.me()!==uid)return;
+            if(r.vault){
+              WEAR.of.set(uid,result.wear||{});
+              try{renderNav();document.dispatchEvent(new CustomEvent("avatar:saved",{detail:{avatar:ME.avatar,wear:result.wear}}));
+              await api.world()?.refreshWear?.(result.wear,ME.avatar)}catch{api.say("Saved. Rejoin to refresh your look.")}
+            }
+            if(!active())return;
+            if(!r.vault&&Array.isArray(result.items))p.data.items=result.items;
+            const confirmed=result.wear||wearOf(uid)||{};
+            for(const item of [...rack,...p.vault,...p.data.items]){
+              const key=slot10(item);
+              if(key)item.on=confirmed[key]===item.name;
+            }
+            render();
+            info.querySelector(".bb-equip")?.focus({preventScroll:true})
+          }catch(e){
+            if(active())status.textContent=e.message||"Couldn’t update your look."
+          }finally{
+            p.busy=false;prev.disabled=next.disabled=back.disabled=equip.disabled=false;
+          }
+        });
+        info.append(equip)
+      }
+      if(r.vault){
+        const actions=el("div","try10-actions");
+        actions.append(btn("Vault details & sale","",()=>toVault(p,r.name,index,top)));
+        if(canWear&&typeof window.boardDrop5164==="function"&&window.boardCanDrop5164?.(r.name)){
+          actions.append(btn("Drop for another player","bb-drop",()=>{
+            if(!active()||p.busy||!window.boardCanDrop5164(r.name))return;
+            const {tab,filter,order,query,limit}=p;
+            p.window.close();
+            window.boardDrop5164(r.name,{back:()=>{if(api.me()===uid)open({restore:{tab,filter,order,query,limit,index,top}})}})
+          }))
+        }
+        info.append(actions)
+      }else if(slot==="back")info.append(el("p","try10-note","Equip to glide five feet on each jump."));
+      if(r.vault&&Object.hasOwn(DESC,r.name))info.append(el("p","try10-note",DESC[r.name]));
+    }
+    render();back.focus({preventScroll:true})
+  }
   function rows(p) {
     const data = p.data, species = new Map(data.species.map(x => [x.k, x]));
     const records = new Map(data.book.map(x => [x.k, x]));
@@ -37325,12 +37852,12 @@ function boardVoice5164(v){
       stacks.get(f.k).catches.push(f);
     }
     const catches=[...stacks.values()];
-    const kit=gear.map(r=>({...r,category:label(r.kind)}));
+    const kit=gear.map(r=>({...r,slot:slot10(r),category:WEAR_SLOT[slot10(r)]||label(r.kind)}));
     const clothing=p.vault.filter(x=>x.slot);
     const supplies=window.bagSupplies5164?.()||[];
     const items=[...p.vault.filter(x=>!x.slot),...supplies];
-    const cosmetics=kit.filter(x=>x.kind==="cosmetic"||x.kind==="title");
-    return {All:[...kit,...p.vault,...supplies,...catches],Items:items,Wear:[...clothing,...cosmetics],Gear:kit,Fish:catches,"Fish book":book};
+    const cosmetics=kit.filter(x=>x.slot||x.kind==="cosmetic"||x.kind==="title");
+    return {All:[...kit,...p.vault,...supplies,...catches],Items:items,Wear:[...clothing,...cosmetics],Gear:kit.filter(r=>!cosmetics.includes(r)),Fish:catches,"Fish book":book};
   }
   function focus(p, node, top = 0) {
     if (panel !== p) return;
@@ -37402,14 +37929,14 @@ function boardVoice5164(v){
     p.node.replaceChildren(back,box); focus(p,back);
   }
   const books="Fish book";
-  const categories=["All","Items","Wear","Gear","Fish"];
+  const categories=["All","Wear","Items","Gear","Fish"];
   const ranks=["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
   const copies=r=>r.catches?.length??r.qty??1;
   const fold=s=>String(s||"").normalize("NFKD").replace(/[\u0300-\u036f’']/g,"").toLocaleLowerCase().trim();
   const current=p=>p===panel&&p.uid===api.me()&&p.window.el.isConnected;
-  function toVault(p,item,index){
+  function toVault(p,item,index,at){
     if(!current(p)||p.busy)return;
-    const {tab,filter,order,query,limit,uid}=p,top=p.window.body.scrollTop;
+    const {tab,filter,order,query,limit,uid}=p,top=at??p.window.body.scrollTop;
     p.window.close();
     const back=()=>{if(api.me()===uid)open({restore:{tab,filter,order,query,limit,index,top}})};
     if(!window.bwVaultInventory144({fromBag:true,back,item}))back();
@@ -37430,12 +37957,13 @@ function boardVoice5164(v){
     p.node.replaceChildren(back,box,list);focus(p,back);
   }
   function draw(p, selected, top) {
+    release10(p);
     const d=p.data,groups=rows(p),book=p.tab===books,fish=p.tab==="Fish";
     const tabs=el("div","bb-tabs"),balances=el("div","bb-funds"),tools=el("div","bb-find");
     balances.append(el("b","",number(d.tickets)+" tickets"),el("span","pearl146",number(d.pearls)+" Pearls"),el("span","",number(d.wallet)+" Tydraters"));
     function change(tab){
       if(!current(p))return;
-      p.tab=tab;p.order=p.filter="";p.limit=36;draw(p);
+      p.tab=tab;p.order=p.filter="";if(book||fish||tab==="Fish"||tab===books)p.query="";p.limit=36;draw(p);
     }
     let active;
     for (const name of categories){
@@ -37445,7 +37973,7 @@ function boardVoice5164(v){
     }
     const q=el("input","");
     q.type="search";q.autocomplete="off";q.spellcheck=false;q.maxLength=72;q.value=p.query;
-    q.placeholder=({All:"Search your bag",Wear:"Search clothing and accessories",Items:"Search collectibles and boosts",Gear:"Search gear and quest items"})[p.tab]||"Search fish";
+    q.placeholder=({All:"Search your bag",Wear:"Search outfits",Items:"Search items",Gear:"Search gear"})[p.tab]||"Search fish";
     q.setAttribute("aria-label","Search your bag");
     function field(name,opts,value){
       const node=el("select","");node.setAttribute("aria-label",name);
@@ -37475,6 +38003,12 @@ function boardVoice5164(v){
     }
     const grid=el("div","bb-grid");
     p.node.replaceChildren(balances,tabs,tools,output);
+    const dock=el("div","bag10-dock");
+    tabs.after(dock);dock.append(tabs,tools);
+    const foldTools=btn("Filters","bag10-trigger",()=>{
+      const open=tools.classList.toggle("expanded10");foldTools.setAttribute("aria-expanded",String(open))
+    });
+    foldTools.setAttribute("aria-expanded","false");tools.append(foldTools);
     if(p.partial&&!fish&&!book)p.node.append(info("Some vault items couldn’t load."));
     if(fish&&d.on?.fishing===false)p.node.append(info("Fishing is paused. You can still browse your catches."));
     else if(fish&&!d.kit)p.node.append(info("Ask the fisherman on the pier for your free rod and bait."));
@@ -37482,6 +38016,7 @@ function boardVoice5164(v){
     p.node.append(grid);
     function paint(){
       if(!current(p))return;
+      foldTools.textContent="Filters"+(filter.selectedIndex||sort.selectedIndex?" •":"");
       const f=filter.value,terms=fold(q.value).split(/\s+/).filter(Boolean),order=sort.value;
       const filtered=terms.length||filter.selectedIndex;
       const items=groups[p.tab].filter(r=>{
@@ -37510,6 +38045,18 @@ function boardVoice5164(v){
       if(filtered)label.after(btn("Clear","bb-clear",()=>{
         q.value=p.query=p.filter="";filter.selectedIndex=0;p.limit=36;paint();focus(p,active);
       }));
+      if(p.preview)list10=items;
+      output.querySelector(".bag10-quick")?.remove();
+      if(!book&&!fish){
+        const kinds=p.tab==="Wear"?["Equipped","Hat","Top","Bottoms","Shoes","Back"]:p.tab==="Items"?["Boost","Duplicates"]:p.tab==="Gear"?["Quest item","Equipped"]:["Equipped","Duplicates"];
+        const chips=el("div","bag10-quick");
+        for(const key of kinds){
+          if(![...filter.options].some(o=>o.value===key))continue;
+          const on=f===key,b=btn(key,"",()=>{filter.value=on?"All filters":key;filter.onchange();output.querySelectorAll(".bag10-quick button").forEach(n=>{if(n.textContent===key)n.focus({preventScroll:true})})});
+          b.setAttribute("aria-pressed",String(on));chips.append(b)
+        }
+        output.append(chips)
+      }
       grid.replaceChildren();
       if(!items.length){
         const message=filtered?"No matches. Try another search or category.":({All:"Your bag is empty. Collect a prize or start a quest.",Gear:"Gear and quest items will appear here.",Items:"Your collectibles and boosts will appear here.",Wear:"Clothing and accessories you own will appear here.",Fish:"Fish you catch will appear here."})[p.tab]||"No species available.";
@@ -37518,6 +38065,7 @@ function boardVoice5164(v){
       for(const [i,row] of items.slice(0,p.limit).entries()){
         const tile=btn("","bb-tile bb-"+rarity(row),()=>{
           if(!current(p))return;
+          if(slot10(row))return fit10(p,items,row,i);
           if(row.vault)return toVault(p,row.name,i);
           if(row.kind==="supply"){
             const {tab,filter,order,query,limit}=p,top=p.window.body.scrollTop;
@@ -37539,10 +38087,21 @@ function boardVoice5164(v){
       }));
     }
     q.oninput=filter.onchange=sort.onchange=()=>{
-      p.query=q.value;p.filter=filter.value;p.order=sort.value;p.limit=36;paint();
+      p.query=q.value;p.filter=filter.value;p.order=sort.value;p.limit=36;paint();p.window.body.scrollTop=0;
     };
     q.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();grid.querySelector("button")?.focus()}};
+    let list10;
     paint();
+    if(p.preview){
+      const want=list10.find(r=>r.key===p.preview||r.name===p.preview);
+      p.preview="";
+      if(want){
+        const i=list10.indexOf(want);
+        p.limit=Math.max(p.limit,i+1);
+        if(slot10(want))return fit10(p,list10,want,i);
+        return detail(p,want,i,0)
+      }
+    }
     focus(p,grid.children[selected]||active,top);
   }
 
@@ -37551,6 +38110,7 @@ function boardVoice5164(v){
     if (!p) return state();
     const serial = ++p.serial;
     p.node.replaceChildren(info("Loading your bag…"));
+    release10(p);
     p.window.el.querySelector("[data-x]")?.focus({preventScroll:true});
     try {
       const live=()=>current(p)&&serial===p.serial;
@@ -37570,10 +38130,13 @@ function boardVoice5164(v){
     if (api.flag("fishing")) { api.say("Finish your cast first."); return; }
     const p={node:el("div","bb-root"),serial:0,uid:api.me(),tab:"All",order:"",filter:"",query:"",limit:36,...options?.restore};
     p.window = api.win({title:"My bag",node:p.node,cls:"bb-window",closeKey:"Tab",onClose(){
+      release10(p);
       if (panel===p) panel=null;
     }});
     if (!p.window) return;
     panel = p;
+    p.preview=typeof options?.preview==="string"?options.preview:"";
+    if(p.preview)p.tab="Wear";
     const vault=btn("My Vault","bb-premium",()=>toVault(p));
     vault.append(el("span","","›"));
     p.window.el.querySelector("h2").after(vault);
@@ -37606,7 +38169,7 @@ function boardVoice5164(v){
     api.key("Tab",e=>{ if (!e?.repeat) open(); });
     api.pad(3,()=>open());
   }
-  window.BWBag = { state, rpc, open, refresh, receipt };
+  window.BWBag = { state, rpc, open, refresh, receipt, mirror10, celebrate10, confetti10 };
   window.bwGuideData149=async()=>{
     const r=await rpc("bw_guide_data149");
     return r.steps||{};
@@ -38064,7 +38627,7 @@ function wheelFace516(c){
       const rewards=[100,25,50,25,50,25,100,25,50,25,50,25],step=Math.PI/6;
       function receipt(){
         announced=true;
-        if(A.world()===w)bag().receipt("Prize Wheel  ·  +"+won+" tickets")
+        if(A.world()===w)bag().celebrate10({kind:"Prize Wheel",title:"+"+won+" tickets",detail:"Added to your ticket balance."})
       }
       function turn(a){
         angle=a;canvas.style.transform="rotate("+a+"rad)";if(!w.spin517)w.wheelAngle516?.(a)
@@ -38077,7 +38640,7 @@ function wheelFace516(c){
         detail.textContent="Your balance  ·  "+money(d.tickets)+" tickets";
         const next=A.flag("coast516")?.wheelNext?.();
         if(next&&d.remaining)detail.textContent+=" · "+next;
-        if(won){announced=true;w.wheel516?.(won);result.classList.add("wh516-wintext")}
+        if(won){announced=true;w.wheel516?.(won);if(!d.replayed)bag().celebrate10({kind:"Prize Wheel",title:"+"+won+" tickets",detail:detail.textContent});result.classList.add("wh516-wintext")}
         if(d.remaining){
           mode="wait";tick()
         }else{
@@ -38130,7 +38693,7 @@ function wheelFace516(c){
         due=Date.now()+d.remaining;
         won=d.paid||0;
         if(!valid()){if(won)receipt();return}
-        if(won)animate(d);else draw(d)
+        if(!requested||d.replayed)won=0;if(won)animate(d);else draw(d)
       }
       function tick(){
         if(mode!=="wait"||!valid()||busy)return;
@@ -39824,7 +40387,7 @@ const BWSocial = (function (A) {
    const distance=Number.isFinite(d?.meters)?Math.round(d.meters):"",wait=Math.ceil((readyAt-Date.now())/1000);
    const other=a&&station[a.id]&&!arrived&&!s.target;
    s.hint.textContent=other?names[station[a.id]]:title+(arrived?" · Here":distance!==""?" · "+distance+" m":"");
-   s.next.textContent=pending?"Saving…":arrived&&wait>0?"Ready in "+wait+"s":(arrived||other)?(key?key+" · ":"")+a.label:(id==="slip"||id==="sailboat")&&!sea.wet?"On sand · 7 m toward the pier from the surf launch":d?.hint||sub;
+   s.next.textContent=pending?"Saving…":arrived&&wait>0?"Ready in "+wait+"s":(arrived||other)?(key?key+" · ":"")+a.label:(id==="slip"||id==="sailboat")&&!sea.wet&&!d?.hint?.includes("under the pier")?"On sand · 7 m toward the pier from the surf launch":d?.hint||sub;
    directionArrow(s,arrived||other,d?.angle,d?.aim)
   }
   function banner(title,desc){
@@ -39846,7 +40409,9 @@ const BWSocial = (function (A) {
     if(!ended(guides[other].stage))parts.push(btn("Visit "+names[other],()=>menu(other),"primary"))
    }else parts.push(label("Quest "+g.quest+" · "+g.heading+" · "+num(reward(g))+" tickets"),btn("See Quest "+g.quest,()=>menu(g.npc),"primary"));
    parts.push(btn("Back to the beach",close,parts.length===4&&ended(g.stage)?"primary":""));
-   return dialog(names[g.npc],parts)
+   const panel=dialog(paid>0?"Congratulations!":names[g.npc],parts);
+   if(paid>0)window.BWBag.confetti10(panel?.el);
+   return panel
   }
   function menu(request){
    if(!outside()||pending)return;
@@ -39959,7 +40524,7 @@ const BWSocial = (function (A) {
    w?.el.setAttribute("aria-busy","true");
    let result;
    try{
-    const jobs={launch_sail:[1250,"Launching the sailboat"],dock_sail:[1250,"Securing the sailboat"],equip_scuba:[1250,"Checking the scuba gear"],lift_case:[950,"Lifting the radio case"],lift_reel:[950,"Freeing the line reel"],lift_recorder:[950,"Recovering the recorder"],stow_gear:[1100,"Securing the gear"],patch_sail:[6400,"Stitching the torn sail"],grab:[2200,"Freeing the compass"],grab_kit:[2000,"Securing the rescue kit"],finish_atv:[1800,"Unloading the kit"],light1:[2300,"Connecting buoy 1"],light2:[2300,"Connecting buoy 2"],light3:[2300,"Connecting buoy 3"],rescue_swimmer:[3200,"Lifting the swimmer aboard"],return_ski:[2400,"Helping her onto your back"],finish_ski:[2400,"Handing her to Mack"],take:[1350,"Lifting the board"],take_lights:[1350,"Lifting the board"],give:[1500,"Returning the compass"]};
+    const jobs={launch_sail:[1250,"Launching the sailboat"],dock_sail:[1250,"Securing the sailboat"],equip_scuba:[7250,"Boarding the red boat"],lift_case:[950,"Lifting the radio case"],lift_reel:[950,"Freeing the line reel"],lift_recorder:[950,"Recovering the recorder"],stow_gear:[1100,"Securing the gear"],patch_sail:[6400,"Stitching the torn sail"],grab:[2200,"Freeing the compass"],grab_kit:[2000,"Securing the rescue kit"],finish_atv:[1800,"Unloading the kit"],light1:[2300,"Connecting buoy 1"],light2:[2300,"Connecting buoy 2"],light3:[2300,"Connecting buoy 3"],rescue_swimmer:[3200,"Lifting the swimmer aboard"],return_ski:[2400,"Helping her onto your back"],finish_ski:[2400,"Handing her to Mack"],take:[1350,"Lifting the board"],take_lights:[1350,"Lifting the board"],give:[1500,"Returning the compass"]};
     if(jobs[action]&&s.v.world.job517){
      close();
      if(!await s.v.world.job517(action,...jobs[action])||!active()||stage!==before)return
@@ -39975,13 +40540,13 @@ const BWSocial = (function (A) {
      if((action==="land"||action==="beach")&&e.why==="wait"&&!failed&&readyAt>Date.now())return landing();
      tell(e.message||"Couldn’t save the quest. Try again.")
     }
-   }finally{pending=false;if(active())A.hold("kai",false);w?.el.removeAttribute("aria-busy")}
+   }finally{if(action==="equip_scuba")s.v?.world?.surf?.voyage?.settleDive?.();pending=false;if(active())A.hold("kai",false);w?.el.removeAttribute("aria-busy")}
    if(stage===before||!active())return;
    if(w&&s.panel===w)close();
    if(finish[stage]===before){
     const paid=result?.replayed?0:result?.paid||0;
     if(outside()&&A.free())complete(guide,paid);
-    if(paid>0)window.BWBag.receipt(catalog[before].heading+" complete · +"+num(paid)+" tickets")
+    else if(paid>0)window.BWBag.celebrate10({kind:catalog[before].heading,title:"+"+num(paid)+" tickets",detail:guide.short})
    }else if(!window.bwRead149)window.BWBag.receipt(guide.short)
   }
   let waking;
@@ -41448,7 +42013,7 @@ const BWSocial = (function (A) {
       if(res.learned){
        const next=nextTrick(current());
        const reward=res.reward?"✓ +"+num(res.reward)+" tickets":"Learned";
-       A.say(name+" learned · "+reward,4400);
+       if(!res.replayed)queueMicrotask(()=>window.BWBag.confetti10(s.panel?.el));
        show(name+" learned!",[box("t14-hero t14-yay",portrait(d.breed),lead(reward,num(S.data.tickets)+" tickets now in your balance.")),
          text(next?"Give "+name+" three times, at least 8 seconds apart. Use the paw, then return to learn "+next.label+" after a 60-second break.":"All four quests complete! Select your dog or the paw to try every command."),
          btn("Try "+name,()=>issue(current(),tricks(current()).find(t=>t.key===g.key)),"primary"),btn("My dog",()=>pet(current()))])
@@ -42219,7 +42784,7 @@ const BWSocial = (function (A) {
         lead(payout,"Your balance is now "+num(d.tickets)+" tickets. After the 10 tickets you spent on twine, you’re 5 tickets ahead."),
         text(s.surf.captionFor("kai").startsWith("✓")?"You’ve finished Kai’s missions. Open Map to find your next stop.":"Next with Kai · "+s.surf.captionFor("kai")),
         btn("Talk to Kai",()=>s.surf.menu("kai"),"primary"),btn("Explore",close)]);
-       if(!d.replay)try{world.unlock148?.(()=>live(s)&&!!s.panel)}catch{}
+       if(!d.replay){window.BWBag.confetti10(s.panel?.el);try{world.unlock148?.(()=>live(s)&&!!s.panel)}catch{}}
       })
      },"primary"))
    }else{
@@ -42252,7 +42817,7 @@ const BWSocial = (function (A) {
    list.append(label("Kai’s errand"),card("Sail twine","10 tickets · Bring one spool back to Kai",()=>{
     purchase("Sail twine",10,balance,"tickets",()=>{
      if(!at("market"))return tell("Come back to Pier Supply.");
-     act("twine",10,()=>{track("kaiGuide");window.BWBag.receipt("Sail twine in your bag · Return to Kai",true)})
+     act("twine",10,()=>{track("kaiGuide");window.BWBag.celebrate10({title:"Sail twine",kind:"Purchase complete",detail:"10 tickets · Added to your bag",next:{key:"ticket",name:"Return to Kai",goal:"Deliver the twine by the surfboards for 15 tickets."}})})
     },back)
    },mark("flag")))
   }
@@ -42364,7 +42929,7 @@ const BWSocial = (function (A) {
     if(!quiet()){standing=0;retryAt=0;return}
     const content=el("div","pad-tip-copy"),ok=btn("Got it",()=>panel.close(),"primary");
     content.innerHTML='<svg aria-hidden="true" width="96" height="62" viewBox="0 0 96 62" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M31 10h34c14 0 20 12 24 33 3 16-9 19-17 10L61 41H35L24 53C16 62 4 59 7 43 11 22 17 10 31 10Z" fill="#143c61"/><path d="M29 20v14m-7-7h14"/><circle cx="62" cy="30" r="3" fill="#ffd67b" stroke="none"/><circle cx="72" cy="22" r="3" fill="#ffd67b" stroke="none"/></svg>';
-    content.append(el("strong","","Play with a controller"),el("p","","Connect a controller on PC or phone. It’s still in beta, so message me if you spot a bug!"),el("strong","","Talk to nearby players"),el("p","","Voice is off by default. In Settings → Sound, choose your mic and push-to-talk or open mic. Voices fade beyond 25 feet."),el("span","","— Ty"),ok);
+    content.append(el("strong","","Play with a controller"),el("p","","Connect a controller on PC or phone. It’s still in beta, so message me if you spot a bug!"),el("strong","","Talk to nearby players"),el("p","","Voice starts off and remembers your choice on this device. In Settings → Sound, choose your mic and push-to-talk or open mic. Voices fade beyond 25 feet."),el("span","","— Ty"),ok);
     const panel=A.win({title:"Hey, did you know?",cls:"pad-tip5161",node:content,onClose:acknowledge});
     if(panel){tipDone=true;ok.focus({preventScroll:true})}
    }catch{}finally{checking=false}
@@ -42774,14 +43339,17 @@ async function ownBoardwalk(game=null,inventoryTarget=null) {
       return
     }
     form.innerHTML=identify(
-      '<div class="ob8-bar wide" role="group" aria-label="Quick categories">'+
-      '<button type="button" data-filter="Vaults">Vaults</button><button type="button" data-filter="Balances">Balances</button>'+
-      '<button type="button" data-filter="owned">Owned</button><button type="button" data-filter="">All items</button></div>'+
-      '<div class="ob8-search wide"><input type="search" autocomplete="off" maxlength="100" id="obfilter" class="t2-in" aria-label="Find an item" placeholder="Search items, heroes, pets…">'+
-      '<select class="t2-in" id="obgroup" aria-label="Category"></select></div>'+
-      '<div id="obk" class="ob8-list wide" role="group" aria-label="Inventory"></div>'+
-      '<div class="ob8-page wide"><button type="button" aria-label="Previous items">‹ Previous</button><small role="status"></small><button type="button" aria-label="Next items">Next ›</button></div>'+
-      '<div class="ob8-current wide"><b></b><small id="obhint" role="status"></small></div>'+
+      '<div class="ob10-find wide">'+
+      '<div class="ob8-bar" role="group" aria-label="Quick categories">'+
+      '<button type="button" data-filter="Vaults">Vaults</button><button type="button" data-filter="clothing">Clothing</button>'+
+      '<button type="button" data-filter="Balances">Currency</button><button type="button" data-filter="owned">Owned</button></div>'+
+      '<div class="ob10-filters"><select class="t2-in" id="obgroup" aria-label="Category"></select>'+
+      '<select class="t2-in" id="obrarity" aria-label="Rarity"></select></div>'+
+      '<div class="ob10-tool"><input type="search" autocomplete="off" spellcheck="false" maxlength="100" id="obfilter" class="t2-in" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Find an item" placeholder="Search by name, slot or rarity">'+
+      '<button type="button" class="ob10-toggle" aria-label="Browse items" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+
+      '<div class="ob10-menu" hidden><div class="ob10-header"><small role="status"></small><button type="button">Reset filters</button></div>'+
+      '<div id="obk" class="ob10-list" role="listbox" aria-label="Items"></div></div></div>'+
+      '<div class="ob10-current wide"><div></div><small id="obhint" role="status"></small></div>'+
       '<div class="ob8-actions wide"><div class="ob8-bar" role="group" aria-label="Action"><button type="button" data-mode="give">Give</button><button type="button" data-mode="take">Take</button></div>'+
       '<input aria-label="Amount" class="t2-in" id="oba" type="number" inputmode="numeric" min="1" step="1" value="1">'+
       '<div class="ob8-bar" role="group" aria-label="Quick amounts"><button type="button" data-qty="1">1</button><button type="button" data-qty="5">5</button><button type="button" data-qty="10">10</button><button type="button" data-qty="max">Max</button></div></div>'+
@@ -42791,13 +43359,78 @@ async function ownBoardwalk(game=null,inventoryTarget=null) {
     const filter=$("obfilter"),group=$("obgroup"),pick=$("obk"),qty=$("oba"),why=$("obw"),hint=$("obhint");
     const submit=form.querySelector('button[type=submit]'),alert=form.querySelector("[role=alert]");
     const bar=[...form.querySelectorAll("[data-filter]")],modes=[...form.querySelectorAll("[data-mode]")],amounts=[...form.querySelectorAll("[data-qty]")];
-    const pager=form.querySelector(".ob8-page"),[prev,count,next]=pager.children;
-    const lower=s=>String(s).trim().toLowerCase().replace(/[’'‘]/g,""),matches=(a,b)=>a?.key===b?.key&&a?.path===b?.path;
-    const groups=new Set([...choices.map(c=>c.family).filter(Boolean),...choices.map(c=>c.group)]);
-    group.append(new Option("All categories",""),new Option("Owned only","owned"));
-    for(const key of groups)group.append(new Option(key,key));
-    let selected=null,action=resume?.action||"give",page=resume?.page||0;
-    const size=6,choice=()=>selected,limit=()=>selected?.[action]||0;
+    const rarity=$("obrarity"),menu=form.querySelector(".ob10-menu"),count=menu.querySelector("small");
+    const toggle=form.querySelector(".ob10-toggle"),previewItem=hint.previousElementSibling;
+    const clean=s=>String(s||"").toLowerCase().replace(/[’'‘]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+    const tiers=["Common","Uncommon","Rare","Epic","Legendary","Mythic"];
+    const groups=new Set(),slots=new Set(),data=new Map();
+    for(const c of choices){
+      const hero=c.path==="hero"&&typeof HMAP!=="undefined"&&HMAP?.[c.key];
+      const tier=tiers.find(t=>clean(t)===clean(c.rarity||hero?.rarity||c.group?.split("·")[1]||(c.path==="boost"&&c.key.split(":")[1])))||"";
+      const slot=clean(c.slot),wear=c.path==="item"&&!!(c.family||slot&&slot!=="collectible");
+      const label=c.group==="Balances"?"Currency":c.path==="item"?(c.family||"Item Vault"):c.group;
+      const aliases=c.group==="Balances"?"money balance currency coins":wear?"clothing outfit wear gear "+({top:"tops shirt jacket coat",bottom:"bottoms pants trousers",hat:"hats headwear",neck:"chain necklace",shoes:"sneakers footwear",glasses:"eyewear sunglasses"}[slot]||""):"";
+      const text=clean([c.name,c.key,c.group,c.family,tier,slot,label,aliases].join(" "));
+      data.set(c,{tier,slot,wear,label,hero,text,name:clean(c.name)});
+      if(c.family)groups.add(c.family);
+      if(c.path!=="item")groups.add(c.group);
+      if(wear&&slot)slots.add(slot)
+    }
+    group.append(new Option("All items",""),new Option("All clothing","clothing"),new Option("Owned only","owned"),new Option("Vault items","items"));
+    for(const key of groups)group.append(new Option(key==="Balances"?"Currency":key,key));
+    if(slots.size){
+      const bySlot=document.createElement("optgroup");bySlot.label="Clothing slot";
+      for(const slot of [...slots].sort())bySlot.append(new Option(slot[0].toUpperCase()+slot.slice(1),"slot:"+slot));
+      group.append(bySlot)
+    }
+    rarity.append(new Option("All rarities",""));
+    for(const t of tiers)if(choices.some(c=>data.get(c).tier===t))rarity.append(new Option(t,t));
+
+    function element(tag,cls,text){
+      const node=document.createElement(tag);node.className=cls;if(text)node.textContent=text;return node
+    }
+    // Use the same item images as the Vault and Boardwalk. Currency has
+    // its own art and no rarity. Do not infer tiers from an item's price.
+    function art(c){
+      const tile=element("span","ob10-art");
+      tile.setAttribute("aria-hidden","true");
+      if(c.group==="Balances"){
+        const glyphs={
+          tickets:'<g transform="rotate(-20 32 32)"><path d="M4 14h56v12a6 6 0 000 12v12H4V38a6 6 0 000-12Z" fill="#ffbf40" stroke="#fff0a9" stroke-width="2.6"/><path d="M44 16v33" stroke="#955022" stroke-width="3" stroke-dasharray="4 3"/><path d="m25 20 4 8 9 1-7 7 2 9-8-5-9 5 2-9-6-7 9-1Z" fill="#0e3556"/></g>',
+          pearls:'<circle cx="32" cy="33" r="23" fill="#738de4" stroke="#b5f7ff" stroke-width="2"/><circle cx="29" cy="29" r="20" fill="#8ce2ff"/><circle cx="27" cy="27" r="16" fill="#d7f9ff"/><ellipse cx="22" cy="23" rx="9" ry="7" fill="white"/><path d="M49 7v15M42 14h14" stroke="white" stroke-width="3" stroke-linecap="round"/>',
+          tydraters:'<circle cx="32" cy="34" r="26" fill="#ce7b25"/><circle cx="32" cy="31" r="25" fill="#ffbc43" stroke="#fff3ae" stroke-width="3"/><circle cx="32" cy="31" r="19" fill="#146089" stroke="#78431a" stroke-width="1.8"/><path d="M21 21h22M32 22v20" stroke="#ffe183" stroke-width="6" stroke-linecap="round"/>'
+        };
+        if(Object.hasOwn(glyphs,c.key)){tile.innerHTML='<svg viewBox="0 0 64 64">'+glyphs[c.key]+'</svg>';return tile}
+      }
+      const img=element("img","");img.alt="";img.loading="lazy";img.draggable=false;img.decoding="async";
+      const fallback=()=>tile.replaceChildren(element("strong","",c.name.split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase()));
+      tile.append(img);
+      if((c.path==="item"||c.path==="boost")&&typeof setIcon==="function"){
+        setIcon(img,c.name);
+        img.addEventListener("error",()=>{if(!img.onerror&&!img.naturalWidth)fallback()});
+      }else{
+        img.onerror=fallback;
+        if(c.path==="vault")img.src="vault-opening/safe"+(c.key.startsWith("premium")?"-premium":"")+".webp";
+        else if(c.path==="hero"&&typeof heroPicUrl==="function")img.src=heroPicUrl(c.key);
+        else if(["bag","cape"].includes(c.path)||c.path==="gift"&&/^(fish|rod|bait):/.test(c.key)){
+          const key=({"rod-common":"rod","bait-basic":"bait"})[c.key]||c.key.replace(/^fish:/,"").replace(/^(rod|bait):/,"tackle-$1-");
+          const paint=mod=>{const src=mod?.icon?.(key);if(src)img.src=src;else fallback()};
+          const world=BWK.api.W?.();
+          if(world?.icon)paint(world);
+          else import("./boardwalk/catch-art.js?v=d4719300").then(paint).catch(fallback)
+        }else fallback()
+      }
+      return tile
+    }
+    function describe(c){
+      const {tier,label,slot}=data.get(c),detail=element("span","ob10-info"),tags=element("span","ob10-tags");
+      if(tier)tags.append(element("span","ob10-tier",tier));
+      tags.append(element("span","",label+(slot?" · "+slot:"")));
+      detail.append(element("b","",c.name),tags);
+      return [art(c),detail,element("span","ob10-qty","× "+fmt(c.have))]
+    }
+    let selected=null,action=resume?.action||"give",list=[],active=-1,shown=0;
+    const choice=()=>selected,limit=()=>selected?.[action]||0;
     const requiresReason=(c,n)=>action==="take"||n>=5000||c.path==="hero"||c.path==="item"&&(n>=10||Number(c.price||0)*n>=1000000)
       ||c.path==="vault"&&n>=(c.key.startsWith("premium")?15:50)||c.path==="boost"&&n>=5||c.path==="account"&&c.key==="skips"&&n>=100;
     function update(reset=true){
@@ -42807,7 +43440,6 @@ async function ownBoardwalk(game=null,inventoryTarget=null) {
       const n=Number(qty.value),validAmount=Number.isSafeInteger(n)&&n>=1&&n<=max;
       alert.hidden=true;submit.disabled=!max;submit.textContent=take?"Review removal":"Review gift";
       submit.classList.toggle("gold",!take);submit.classList.toggle("ob147-remove",take);
-      for(const b of pick.children)b.setAttribute("aria-pressed",String(choices[+b.dataset.index]===c));
       for(const b of modes)b.setAttribute("aria-pressed",String(b.dataset.mode===action));
       for(const b of amounts){
         const v=b.dataset.qty;
@@ -42816,53 +43448,103 @@ async function ownBoardwalk(game=null,inventoryTarget=null) {
       }
       const required=!!c&&requiresReason(c,n);
       why.required=required;why.placeholder=required?"Required for this change":"Optional for small gifts";
-      hint.previousElementSibling.textContent=c?c.name:"No matching items";
-      hint.textContent=!c?"Try another category or a shorter search.":!max?(c.note||(take?"None available to take.":"Already owned or at capacity.")):
+      hint.textContent=!c?"Select an item above to continue.":!max?(c.note||(take?"None available to take.":"Already owned or at capacity.")):
         (validAmount?fmt(c.have)+" → "+fmt(c.have+(take?-n:n))+" · ":"")+"Limit "+fmt(max)+" per change";
     }
-    function options(keep=null){
-      const query=lower(filter.value),tokens=query.split(/\s+/),g=group.value;
-      for(const b of bar)b.setAttribute("aria-pressed",String(g===b.dataset.filter));
-      const list=choices.filter(c=>{
-        if(g==="owned"?c.have<1:g&&c.group!==g&&c.family!==g)return false;
-        const text=lower([c.name,c.group,c.key,c.family,c.slot].join(" "));
-        return tokens.every(word=>text.includes(word))
-      });
-      if(query)list.sort((a,b)=>Number(lower(b.name)===query)-Number(lower(a.name)===query));
-      const at=list.findIndex(c=>matches(c,keep));
-      page=at>=0?Math.floor(at/size):Math.min(page,Math.max(0,Math.ceil(list.length/size)-1));
-      const start=page*size,shown=list.slice(start,start+size);
-      selected=at>=0?list[at]:shown[0]||null;
-      prev.disabled=!page;next.disabled=start+size>=list.length;pager.hidden=list.length<=size;
-      count.textContent=(start+1)+"–"+Math.min(start+size,list.length)+" of "+fmt(list.length);
-      pick.replaceChildren();
-      for(const c of shown){
-        const b=document.createElement("button"),t=document.createElement("b"),s=document.createElement("span");
-        b.type="button";b.dataset.index=choices.indexOf(c);
-        t.textContent=c.path==="vault"?c.name.replace(/ Vault$/,""):c.name;
-        s.textContent=(c.path==="vault"?"":(c.family||c.group)+" · ")+"× "+fmt(c.have);
-        b.append(t,s);pick.append(b);
-        b.onclick=()=>{selected=c;update()}
+    function choose(c){
+      if(c!==selected){
+        selected=c;previewItem.replaceChildren();
+        if(c){
+          previewItem.dataset.tier=data.get(c).tier;
+          previewItem.append(...describe(c))
+        }
+        previewItem.hidden=!c;
+        for(const node of pick.children)node.setAttribute("aria-selected",String(list[node.dataset.index]===c));
+        update()
       }
-      update()
     }
-    for(const b of bar)b.onclick=()=>{group.value=b.dataset.filter;filter.value="";page=0;options()};
-    prev.onclick=()=>{page--;options()};next.onclick=()=>{page++;options()};
-    filter.oninput=()=>{if(["Vaults","Balances"].includes(group.value))group.value="";page=0;options()};
-    group.onchange=()=>{page=0;options()};
+    function openMenu(open){
+      menu.hidden=!open;
+      for(const node of [filter,toggle])node.setAttribute("aria-expanded",String(open));
+      if(!open)filter.removeAttribute("aria-activedescendant");
+      else if(active>=0)filter.setAttribute("aria-activedescendant",pick.children[active].id)
+    }
+    function more(){
+      const fragment=document.createDocumentFragment(),end=Math.min(list.length,shown+16);
+      for(;shown<end;shown++){
+        const c=list[shown],b=element("button","ob10-option");
+        b.id=pick.id+"-"+shown;b.type="button";b.tabIndex=-1;b.dataset.index=shown;b.dataset.tier=data.get(c).tier;
+        b.setAttribute("role","option");b.setAttribute("aria-selected",String(c===selected));
+        b.setAttribute("aria-posinset",shown+1);b.setAttribute("aria-setsize",list.length);
+        b.append(...describe(c));fragment.append(b)
+      }
+      pick.append(fragment)
+    }
+    function highlight(index){
+      pick.children[active]?.classList.remove("ob10-focus");
+      active=index;
+      if(index<0){filter.removeAttribute("aria-activedescendant");return}
+      while(index>=shown&&shown<list.length)more();
+      const b=pick.children[index];b.classList.add("ob10-focus");
+      filter.setAttribute("aria-activedescendant",b.id);
+      b.scrollIntoView({block:"nearest"})
+    }
+    function options(keep=null){
+      const query=clean(filter.value),tokens=query.split(" "),g=group.value,t=rarity.value;
+      for(const b of bar)b.setAttribute("aria-pressed",String(g===b.dataset.filter));
+      list=choices.filter(c=>{
+        const d=data.get(c);
+        if(t&&d.tier!==t)return false;
+        if(g==="owned"?c.have<1:g==="clothing"?!d.wear:g==="items"?c.path!=="item":g.startsWith("slot:")?!d.wear||d.slot!==g.slice(5):g&&c.group!==g&&c.family!==g)return false;
+        return tokens.every(word=>tiers.some(t=>t.toLowerCase()===word)?clean(d.tier)===word:d.text.includes(word))
+      });
+      if(query){
+        const rank=c=>{const n=data.get(c).name;return n===query?0:n.startsWith(query)?1:n.includes(query)?2:3};
+        list.sort((a,b)=>rank(a)-rank(b))
+      }
+      active=-1;shown=0;filter.removeAttribute("aria-activedescendant");pick.replaceChildren();pick.scrollTop=0;
+      const previous=list.find(c=>c.path===keep?.path&&c.key===keep?.key);
+      choose(previous||null);more();
+      count.textContent=list.length?fmt(list.length)+(list.length===1?" match":" matches"):"No matches";
+      if(!list.length)pick.append(element("p","ob10-empty","Try another name or reset your filters."));
+      openMenu(!previous)
+    }
+    function accept(index){
+      if(!list[index])return;
+      choose(list[index]);openMenu(false);toggle.focus({preventScroll:true});
+      previewItem.scrollIntoView({block:"nearest"})
+    }
+    function reset(g=""){
+      group.value=g;filter.value=rarity.value="";options()
+    }
+    for(const n of [filter,toggle])n.setAttribute("aria-controls",pick.id);
+    for(const b of bar)b.onclick=()=>reset(group.value===b.dataset.filter?"":b.dataset.filter);
+    menu.querySelector("button").onclick=()=>reset();
+    toggle.onclick=()=>openMenu(menu.hidden);
+    filter.oninput=()=>options();filter.onclick=filter.onfocus=()=>openMenu(true);
+    group.onchange=()=>options();rarity.onchange=()=>options();
+    pick.onscroll=()=>{if(!menu.hidden&&pick.scrollTop+pick.clientHeight+150>=pick.scrollHeight)more()};
+    pick.onclick=e=>{const b=e.target.closest("[role=option]");if(b)accept(+b.dataset.index)};
     filter.onkeydown=e=>{
-      if(e.key==="Escape"&&filter.value){e.preventDefault();e.stopPropagation();filter.value="";filter.oninput()}
-      else if(e.key==="Enter"||e.key==="ArrowDown"){e.preventDefault();e.stopPropagation();pick.firstElementChild?.focus()}
+      if(e.isComposing)return;
+      const key=e.key;
+      if(!["ArrowDown","ArrowUp","Enter","Escape"].includes(key))return;
+      if(key==="Escape"&&menu.hidden)return;
+      e.preventDefault();e.stopPropagation();
+      if(key==="Escape"){openMenu(false);return}
+      if(menu.hidden){openMenu(true);if(key==="Enter")return}
+      if(!list.length)return;
+      if(key==="Enter")accept(Math.max(active,0));
+      else highlight(Math.min(list.length-1,Math.max(0,active+(key==="ArrowDown"?1:-1))))
     };
-    pick.onkeydown=e=>{
-      const move={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!move)return;
-      const b=move>0?e.target.nextElementSibling:e.target.previousElementSibling;
-      e.preventDefault();e.stopPropagation();if(b){b.focus();b.click()}else if(move<0)filter.focus()
-    };
+    form.querySelector(".ob10-find").addEventListener("focusout",e=>{
+      if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))openMenu(false)
+    });
     for(const b of modes)b.onclick=()=>{action=b.dataset.mode;update()};
     for(const b of amounts)b.onclick=()=>{qty.value=b.dataset.qty==="max"?qty.max:b.dataset.qty;update(false)};
     qty.oninput=()=>update(false);
-    group.value=resume?.group??"Vaults";filter.value=resume?.query||"";options(resume?.item);
+    group.value=resume?.group||"";filter.value=resume?.query||"";rarity.value=resume?.rarity||"";
+    previewItem.hidden=true;options(resume?.item);update();
     let review=null,sending=false;
     function warn(node,text){node.hidden=false;node.textContent=text;node.scrollIntoView({block:"nearest"})}
     form.onsubmit=e=>{
@@ -42886,6 +43568,7 @@ async function ownBoardwalk(game=null,inventoryTarget=null) {
         const el=document.createElement(tag);el.textContent=content;if(cls)el.className=cls;card.append(el);return el
       }
       const summary=(take?"Remove ":"Give ")+fmt(n)+" × "+c.name+(take?" from ":" to ")+name;
+      card.append(art(c));
       add("b",summary);
       add("small",c.group+" · Player ID "+id.slice(0,8));
       if(reason)add("span","Reason · "+reason);
@@ -42938,7 +43621,7 @@ async function ownBoardwalk(game=null,inventoryTarget=null) {
         toast(message);$("obstatus").scrollIntoView({block:"nearest"});
         if(game)window.BWBag?.receipt?.(message);
         if(id===user&&typeof refreshMe==="function")Promise.resolve(refreshMe()).catch(()=>{});
-        const nextView={action,group:group.value,query:filter.value,page,item:c};
+        const nextView={action,group:group.value,query:filter.value,rarity:rarity.value,item:c};
         if(inline){
           await ownLoadPlayer(id,message,nextView);
           if(valid())await player(id,name,nextView);
@@ -43772,10 +44455,11 @@ const NEWS = (function () {
       const result=await Promise.race([Promise.allSettled([owned(key),held(uid,()=>!expired&&live()),boosts()]),timeout]);
       if(!live())throw Error("Bag closed");
       const items=result.flatMap(x=>x.status==="fulfilled"?x.value:[]).filter(r=>Array.isArray(r)&&Number(r[2]??1)>0);
-      const worn=wearOf(uid)||{};
+      const worn=wearOf(uid)||{},counts=new Map();
+      for(const item of result[0].value||[])if(Array.isArray(item)&&Number(item[2]??1)>0)counts.set(item[0],true);
       const rows=rowsOf({items}).map(r=>{
         const slot=Object.hasOwn(PREM_SLOT,r.n)?PREM_SLOT[r.n]:"";
-        return {name:r.n,vault:true,slot,qty:r.c,rarity:r.t,on:!!slot&&worn[slot]===r.n,
+        return {name:r.n,vault:true,slot,qty:r.c,heldOnly:!counts.get(r.n),rarity:r.t,on:!!slot&&worn[slot]===r.n,
           category:slot?WEAR_SLOT[slot]||"Clothing":boostOf(r.n)?"Boost":"Collectible"};
       });
       return {rows,partial:result.some(x=>x.status==="rejected")};
@@ -43783,11 +44467,14 @@ const NEWS = (function () {
   };
   window.bwVaultInventory144=({back,currency="all",fromBag=false,item=null}={})=>{
     let offers=new Map(),badges=new Map(),selling=false,offersMissing=false;
+    let mirror;
+    function stopMirror(){mirror?.stop();mirror=null;w?.el.classList.remove("vi44-fitting")}
     const uid=ME?.id,key=keyOf(),s=BWK._.S;
     if(!uid||!s?.inside||s.id!==uid||s.ac.signal.aborted)return null;
     let ended=false,loading=false,generation=0,items=[],partial="",limit=30,selected=null,scroll=0,watch,summaryText="";
     const same=()=>s===BWK._.S&&s.inside&&!s.ac.signal.aborted&&uid===ME?.id&&key===keyOf();
     const w=BWK.api.win({title:"My Vault",cls:"vi44",onClose(){
+      stopMirror();
       ended=true;generation++;clearInterval(watch);document.removeEventListener("bw:inventory5164",changed);
       // stop(), opening settings, or replacing this dialog must never reopen the station.
       queueMicrotask(()=>{if(!selling&&same()&&!s.win&&!s.menu)back?.()});
@@ -43829,6 +44516,7 @@ const NEWS = (function () {
     });
     check.hidden=!ordinary?.pending();
     function reviewOrdinary(item,pending=null){
+      stopMirror();
       if(!live()||!ordinary)return;
       if(!item&&!pending){browse();return}
       const name=pending?pending.name:item.n;
@@ -43924,6 +44612,7 @@ const NEWS = (function () {
     function filter(){limit=30;paint()}
     query.oninput=tier.onchange=sort.onchange=filter;
     function inspect(r,origin){
+      stopMirror();
       selected=origin;scroll=w.body.scrollTop;
       list.hidden=sync.hidden=true;detail.hidden=false;
       up.textContent=item&&currency==="all"?backTitle:"‹ All items";summary.textContent=label(r);
@@ -43943,7 +44632,7 @@ const NEWS = (function () {
             WEAR.of.set(uid,reply.wear||{});
             renderNav();document.dispatchEvent(new CustomEvent("avatar:saved",{detail:{avatar:ME.avatar,wear:reply.wear}}));
             try{await BWK.api.world()?.refreshWear?.(reply.wear,ME.avatar)}catch{if(live())BWK.api.say("Outfit saved. Rejoin to refresh your look.")}
-            if(live()){equipStatus.textContent=worn?"Removed":"Equipped";labelWear()}
+            if(live()&&equip.isConnected){equipStatus.textContent=worn?"Removed":"Equipped";labelWear();mirror?.item(slot,r.n,!worn)}
           }catch(e){if(live())equipStatus.textContent=e.message||"Couldn’t update your outfit. Try again."}
           finally{if(live())equip.disabled=false}
         });
@@ -44001,9 +44690,17 @@ const NEWS = (function () {
         }
         if(r.held)notes.append(el("p","",fmt(r.held)+" saved on your account until your vault is linked."));
       }
-      detail.replaceChildren(art(r),notes);w.body.scrollTop=0;up.focus({preventScroll:true});
+      if(slot&&currency==="all"&&!r.boost){
+        mirror=BWBag.mirror10(uid);
+        w.el.classList.add("vi44-fitting");
+        notes.prepend(art(r));
+        notes.querySelector(".vi44-action:not(.bb-drop)")?.classList.toggle("fit10-save",!!notes.querySelector('[role="status"]'));
+        detail.replaceChildren(mirror.root,notes);mirror.item(slot,r.n,wearOf(uid)?.[slot]===r.n)
+      }else detail.replaceChildren(art(r),notes);
+      w.body.scrollTop=0;up.focus({preventScroll:true});
     }
     function browse(){
+      stopMirror();
       const origin=selected;selected=null;item=null;
       detail.hidden=true;list.hidden=sync.hidden=false;up.textContent=backTitle;summary.textContent=summaryText;
       check.hidden=!ordinary?.pending();

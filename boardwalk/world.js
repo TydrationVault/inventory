@@ -4,8 +4,8 @@ import {parcels} from './parcels5164.js?v=18cdd21ccb';
 import {arenaFacade,speakerBadge} from './arena516.js?v=18cdd21ccb';
 import {mountWheel516} from './wheel516.js?v=18cdd21ccb';
 import {vaultStage} from './vault-stage.js?v=18cdd21ccb';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=18cdd21ccb';
-import {enterCourt} from './court.js?v=0728212e06';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=c4d75a3f08';
+import {enterCourt} from './court.js?v=c4d75a3f08';
 export {previewDog} from './pet-preview.js?v=18cdd21ccb';
 export {dogPortrait} from './player-asset.js?v=0728212e06';
 export {reelChallenge,fishingTap} from './reeling.js?v=18cdd21ccb';
@@ -15,8 +15,8 @@ export {shoreAction} from './beach.js?v=7f56554600';
 export const loadSand=()=>import('./contest.js?v=0728212e06');
 export {activity} from './activity.js?v=430d7eecf9';
 import {kiosks,nearestGame,wheelStand} from './layout.js?v=0728212e06';
-export {loadGame} from './fair.js?v=18cdd21ccb';
-import {fairground} from './fair.js?v=18cdd21ccb';
+export {loadGame} from './fair.js?v=c4d75a3f08';
+import {fairground} from './fair.js?v=c4d75a3f08';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18cdd21ccb';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
 import {pier,rod,spots,shop,fishingTour} from './tackle.js?v=18cdd21ccb';
@@ -30,11 +30,11 @@ import boxes516 from './solids.js?v=0728212e06';
 import * as street from './land.js?v=18cdd21ccb';
 import {valid,slots,clamp,surface} from './land.js?v=18cdd21ccb';
 import {neighborhood,tourHeight} from './neighborhood.js?v=18cdd21ccb';
-import {clearWardrobe} from './wardrobe.js?v=18cdd21ccb';
-import {person,dispose} from './person.js?v=18cdd21ccb';
+import {clearWardrobe} from './wardrobe.js?v=c4d75a3f08';
+import {person,dispose} from './person.js?v=c4d75a3f08';
 import {coast} from './scene.js?v=18cdd21ccb';
 import {controls} from './controls.js?v=18cdd21ccb';
-import {soundscape} from './audio.js?v=18cdd21ccb';
+import {soundscape} from './audio.js?v=c4d75a3f08';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
@@ -350,8 +350,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  let restore517=null,wheel516,job=null,spin=null,spinQueue=[];
  function job517(action,ms,title){
   if(dead||job)return Promise.resolve(false);
+  const dive=action==='equip_scuba'?surf.voyage.startDive():null;
+  if(action==='equip_scuba'&&!dive)return Promise.resolve(false);
   const box=document.createElement('div'),bar=document.createElement('progress'),label=document.createElement('div');
   box.style.cssText='position:absolute;top:23%;left:50%;transform:translateX(-50%);width:min(78%,310px);text-align:center;padding:13px 15px;color:#ffe7ac;background:#071d36ec;box-shadow:0 6px 30px #07182c55;border-radius:15px;font:bold 16px system-ui;pointer-events:none';
+  if(dive){box.style.top='auto';box.style.bottom='max(5%,env(safe-area-inset-bottom))';box.style.zIndex='5';box.setAttribute('role','status')}
   bar.style.cssText='width:100%;height:12px;accent-color:#ffbf42';bar.max=1;bar.value=0;box.append(label,bar);root.append(box);
   if(action==='patch_sail'){m.yaw=Math.atan2(43.9-m.x,m.z-30.2);yaw=m.yaw+.52;pitch=.22}
   const stitches=[],seam=action==='patch_sail'?new T.Group():null;
@@ -372,15 +375,22 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   const clip=action==='patch_sail'?['swish','woodHit','toss']:action.startsWith('light')?['metal','ring']:action.includes('swimmer')||action==='return_ski'?['swish','bounce']:action==='grab'?['glass','toss']:['woodHit','swish'];
   return new Promise(resolve=>{
-   const finish=ok=>{if(seam){seam.removeFromParent();for(const a of seam.children){a.geometry.dispose();a.material.dispose()}}box.remove();job=null;signal.removeEventListener('abort',abort);resolve(ok)};
+   const visibility=()=>{if(job?.dive&&!document.hidden)job.start=performance.now()-job.age*1000};
+   if(dive)document.addEventListener('visibilitychange',visibility);
+   const finish=ok=>{if(dive){document.removeEventListener('visibilitychange',visibility);dive.end(ok)}if(seam){seam.removeFromParent();for(const a of seam.children){a.geometry.dispose();a.material.dispose()}}box.remove();job=null;signal.removeEventListener('abort',abort);resolve(ok)};
    const abort=()=>finish(false);signal.addEventListener('abort',abort,{once:true});
-   job={action,beat:-1,start:performance.now(),frame(){
+   job={action,dive,age:0,beat:-1,start:performance.now(),frame(){
     const elapsed=performance.now()-this.start,f=Math.min(1,elapsed/ms),beat=Math.floor(elapsed/415);
     if(document.hidden){this.start=performance.now()-bar.value*ms;return}
-    if(beat!==this.beat){audio.fairCue(clip[beat%clip.length]);this.beat=beat}
+    if(!dive&&beat!==this.beat){audio.fairCue(clip[beat%clip.length]);this.beat=beat}
     for(const [a,q] of stitches)a.visible=f>=q;
-    label.textContent=title+'  ·  '+Math.ceil((ms-elapsed)/1000)+'s';bar.value=f;
-    if(f===1){audio.fairCue('point');finish(true)}
+    this.age=elapsed*.001;
+    if(dive){
+     const caption=dive.title(this.age);
+     if(caption!==label.textContent)label.textContent=caption
+    }else label.textContent=title+'  ·  '+Math.ceil((ms-elapsed)/1000)+'s';
+    bar.value=f;
+    if(f===1){if(!dive)audio.fairCue('point');finish(true)}
    }}
   })
  }
@@ -392,7 +402,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   return new Promise(resolve=>{event.done=resolve;if(spin)spinQueue.push(event);else spin=event})
  }
  function perform517(){
-  job?.frame();
+  if(!job?.dive)job?.frame();
   if(!spin)return false;
   const {a,slot,start}=spin,local=a===player;
   const seconds=(performance.now()-start)*.001;
@@ -412,6 +422,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const info=a.model?.group?.userData;if(!info)return;
   info.work517=a===player?job?.action:null;
   info.pull517=null;
+  if(a===player&&job?.dive){job.dive.pose(job.age);return}
   if(!spin||spin.a!==a||room)return;
   const age=(performance.now()-spin.start)/1000;
   if(age>=7.75)return;
@@ -508,7 +519,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     data.dive517=approach(data.dive517||0,target,1-Math.exp(-dt*11))
    }
   }
-  a.model?.surf?.(wet&&a.air.flying?'idle':pose==='sail'?'ski':pose,time);
+  a.model?.surf?.((self&&job?.dive)||wet&&a.air.flying?'idle':pose==='sail'?'ski':pose,time);
   // A tiny interpolation correction should not reset the dance rig.
   wheelActor(a,dt);
   const contact=a.model?.update(dt,a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,a.air,a.low);
@@ -526,7 +537,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    m.y=p.y;
    if(landed&&wet)audio.splash?.();
    if(!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
-   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets);
+   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear);
   }
   return landed
  }
@@ -625,6 +636,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   try{
    const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
    vaultStation.begin();
+   // Sample the dive clock before positioning the actor. On landing
+   // the normal swim controller takes over on this same frame.
+   if(job?.dive)job.frame();
    const [x,z,dx,dy,jog,jump]=input.poll(dt);
    if(player.air.flying||player.kind||town?.entering||current||tour||surf.pose!=='idle')input.stand();
    const changedPose=!!m.crouching!==input.crouching;
@@ -780,7 +794,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const nearRig=room?.tier===3&&p.x>7.5?(player.pivot.visible?1.89:2.02):.78;
    player.pivot.visible=distance>nearRig&&lean<.7&&!(lookUp&&pitch<tilt-.24);
    const show517=perform517(time);
-   if(show517&&!tour&&!room&&!current){
+   if(job?.dive){
+    // Render the cinematic on the real avatar. Keep the saved swim
+    // position intact until the landing, even if the scene is closed.
+    const pivot=player.pivot,old=pivot.position.clone(),rotation=pivot.quaternion.clone();
+    const restoreOther=restore517;
+    restore517=()=>{pivot.position.copy(old);pivot.quaternion.copy(rotation);restoreOther?.()};
+    job.dive.frame(job.age);pivot.visible=true;cam.updateMatrixWorld();
+    for(const a of crowd)if(a.tag)a.tag.style.display='none'
+   }else if(show517&&!tour&&!room&&!current){
     const narrow=cam.aspect<.85;
     const [wx,wz]=wheelStand.at(1.05,narrow?8.12:5.87);cam.position.set(wx,4.02,wz);cam.lookAt(wheelStand.x,3.97,wheelStand.z);cam.updateMatrixWorld();player.pivot.visible=true;
     for(const a of crowd)if(a.tag)a.tag.style.display='none'

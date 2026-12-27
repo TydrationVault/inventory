@@ -3,8 +3,8 @@ import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 // Route stages and payouts are checkpointed by surf_step, not by these props.
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=18cdd21ccb';
-import {dispose} from './person.js?v=18cdd21ccb';
-import {bearing148} from './directions.js?v=0728212e06';
+import {dispose} from './person.js?v=c4d75a3f08';
+import {bearing148} from './directions.js?v=c4d75a3f08';
 
 const {cos,sin,PI}=Math, tau=2*PI, gold=0xffbd39, cream=0xfff7da,ink=0x092b45,
  air=0x56dadd,red=0xd33e37,wood=0x9e633c,steel=0x8097a2;
@@ -134,8 +134,11 @@ function diveBoat(parent){
  // A small black rubber transom platform, clamped to the red boat's stern.
  const rig=node(parent,'Dive ladder and tank rack',59.86,0,52.12);
  rig.rotation.y=-.515;
+ // The coast mesh already contains a higher aft shelf under the rack.
+ // Bring the planks flush with it; keep the bottom rung submerged.
  const b=batch();
- b.box(0,.17,0,2.73,.19,1.31,ink);
+ rig.position.y=.289;
+ b.box(0,.033,0,2.73,.464,1.31,ink);
  for(let j=0;j<13;j++)b.box((j-6)*.2,.29,0,.185,.078,1.18,wood);
  for(const x of [-1.20,1.20]){
   b.tube(x,.29,.48,x,1.33,.48,.044,.044,steel);
@@ -143,16 +146,16 @@ function diveBoat(parent){
   b.box(x,.3,.99,.18,.17,1.15,ink)
  }
  for(const x of [-.33,.33]){
-  b.tube(x,-1.23,-.64,x,.761,-.64,.036,.036,steel);
+  b.tube(x,-1.508,-.64,x,.761,-.64,.036,.036,steel);
   b.tube(x,.761,-.64,x,.761,-.248,.036,.036,steel);
   b.tube(x,.761,-.248,x,.308,-.248,.036,.036,steel)
  }
- for(let i=0;i<6;i++)b.box(0,.242-.278*i,-.67,.7,.054,.158,cream);
+ for(let i=0;i<7;i++)b.box(0,.242-.278*i,-.67,.7,.054,.158,cream);
  for(const x of [-.92,-.61,.61,.92])bottle(b,x,.713,.035,1.34);
  b.tube(1.11,.38,.36,1.11,2.42,.36,.024,.019,steel);
  b.box(.701,2.148,.36,.801,.53,.021,red);
  b.panel([.297,2.412,.338],[.386,2.412,.338],[1.108,1.88,.338],[1.009,1.88,.338],cream);
- b.mesh(rig)
+ b.mesh(rig);return rig
 }
 function beacon(parent){
  const f=node(parent,'The Narrows',tower.x,0,tower.z),b=batch();
@@ -172,29 +175,131 @@ function beacon(parent){
  b.mesh(f);const lamp=batch();lamp.tube(0,4.93,0,0,6,0,.61,.61,0xffdf8a,18);lamp.mesh(f,true)
 }
 function scuba(a){
- const b=batch(),h=batch();
+ const b=batch(),h=batch(),black=0x05152b;
  b.box(0,-.049,-.137,.347,.446,.081,ink);
+ // A fitted neoprene hood covers the hair cut-out of hats stowed on deck.
+ function hood(i,j){
+  const a=tau*i/28,w=j/11,b=(1.82-.52*cos(a))*w;
+  return [.119*sin(a)*sin(b),.117+.154*cos(b),-.014+.146*cos(a)*sin(b)]
+ }
+ for(let i=0;i<28;i++)for(let j=0;j<11;j++){
+  const edge=(i===0||i===27||i===13||i===14);
+  h.panel(hood(i,j),hood(i+1,j),hood(i+1,j+1),hood(i,j+1),j===10?black:edge?gold:ink)
+ }
  for(const k of [-1,1]){
   bottle(b,k*.099,-.042,-.219,.971);
-  b.tube(k*.143,.185,-.13,k*.151,.174,.112,.023,.023,ink);
-  b.tube(k*.151,.174,.112,k*.134,-.201,.146,.023,.023,ink);
-  h.box(.07*k,.102,.113,.135,.088,.038,ink);
-  h.box(.07*k,.101,.133,.106,.064,.01,0x318397);
-  h.tube(.114*k,.1,.116,.11*k,.093,-.104,.018,.018,ink)
+  b.tube(k*.143,.145,-.13,k*.15,.186,.02,.023,.023,ink);
+  b.tube(k*.15,.186,.02,k*.151,.147,.109,.023,.023,ink);
+  b.tube(k*.151,.147,.109,k*.136,.097,.142,.023,.023,ink);
+  b.tube(k*.136,.097,.142,k*.134,-.201,.146,.023,.023,ink);
+  b.box(k*.135,.041,.152,.056,.047,.041,steel);
+  b.tube(k*.134,-.201,.146,0,-.201,.17,.022,.022,ink);
+  // Each lens has a silicone seal, yellow bevel and blue mirrored glass.
+  const x=k*.061;
+  h.tube(x,.101,.087,x,.101,.124,.069,.071,black,12);
+  h.tube(x,.101,.124,x,.101,.136,.071,.066,gold,12);
+  h.tube(x,.101,.136,x,.101,.145,.06,.055,0x0b5974,12);
+  h.panel([x-.042,.112,.146],[x-.019,.134,.146],[x+.017,.134,.146],[x-.029,.088,.146],air);
+  h.tube(.117*k,.1,.116,.11*k,.093,-.104,.018,.018,ink)
  }
- h.tube(0,.019,.12,0,.017,.168,.041,.037,steel);
- h.tube(-.13,.14,-.123,-.16,.024,.065,.016,.016,ink);
- h.tube(-.16,.024,.065,0,.017,.167,.016,.016,ink);
- const rig=b.mesh(a.group),mask=h.mesh(a.group);
- rig.name='Twin scuba tanks';mask.name='Dive mask';
- for(const m of [rig,mask])m.matrixAutoUpdate=false;
- return {a,rig,mask,update(){
-  for(const [m,bone] of [[rig,'Spine2'],[mask,'Head']]){
-   const raw=a.mount?.(bone);
-   if(raw){m.matrix.fromArray(raw);m.matrixWorldNeedsUpdate=true}
-   else{m.matrix.makeTranslation(0,m===rig?1.28:1.54,0);m.matrixWorldNeedsUpdate=true}
+ h.tube(0,.019,.12,0,.017,.168,.041,.034,steel);
+ h.tube(0,.017,.168,0,.017,.177,.03,.029,black);
+ // Curved mouthpiece and a high-visibility dry tip above the temple.
+ const pipe=[[0,.017,.153],[-.088,.007,.147],[-.137,.026,.102],[-.149,.064,.052],[-.152,.267,-.027],[-.152,.324,-.068],[-.152,.382,-.077]];
+ for(let i=1;i<pipe.length;i++){
+  const r=i===6?.022:.016;
+  h.tube(...pipe[i-1],...pipe[i],r,r,i===6?red:i>=4?gold:ink,10)
+ }
+ h.tube(-.152,.367,-.075,-.152,.376,-.076,.023,.023,cream,10);
+ function flipper(){
+  const f=batch();
+  // Flexible, swept blades. The heel cup fits over the existing shoe.
+  f.tube(0,-.052,-.076,0,-.047,.204,.071,.086,ink,12);
+  f.tube(0,-.049,.109,0,-.049,.14,.088,.089,gold,12);
+  for(const k of [-1,1]){
+   const heel=[.073*k,-.104,.11],tip=[.128*k,-.083,.601],mid=[0,-.105,.551];
+   f.panel([0,-.11,.105],heel,tip,mid,0x1595ad);
+   f.tube(...heel,...tip,.013,.008,ink);
+   f.tube(...mid,...tip,.008,.01,gold);
+   f.tube(.032*k,-.101,.161,.059*k,-.096,.567,.011,.007,gold);
+   f.panel([.021*k,-.094,.175],[.056*k,-.079,.16],[.105*k,-.078,.534],[.079*k,-.088,.524],gold)
+  }
+  return f.mesh(a.group)
+ }
+ const rig=b.mesh(a.group),mask=h.mesh(a.group),left=flipper(),right=flipper();
+ rig.name='Twin scuba tanks';mask.name='Dive mask and snorkel';left.name='Left fin';right.name='Right fin';
+ const anchors=[[left,'LeftFoot',2.62],[right,'RightFoot',3.7],[rig,'Spine2',4.21],[mask,'Head',4.71]];
+ for(const [mesh] of anchors)mesh.matrixAutoUpdate=false;
+ return {a,remove(){for(const [mesh] of anchors)dispose(mesh);a.group.userData.diveKit=false},update(age=10){
+  for(const [mesh,bone,start] of anchors){
+   const matrix=a.mount?.(bone);mesh.visible=!!matrix&&age>=start;
+   if(!mesh.visible)continue;
+   mesh.matrix.fromArray(matrix);
+   const slide=clamp((start+.20-age)/.20,0,1)**2;
+   if(slide&&mesh!==mask)mesh.matrix.multiply(mesh.matrix.clone().makeTranslation(0,slide*(mesh===rig?.22:.04),slide*(mesh===rig?-.1:.094)));
+   mesh.matrixWorldNeedsUpdate=true
   }
  }}
+}
+// The landing is in open water and remains within the retry radius of
+// the tanks. Only surf_step advances the saved mission or awards items.
+function boarding(env,rig,done){
+ const {player,m,audio,cam}=env;
+ const pivot=player.pivot,origin=pivot.position.clone(),yaw=rig.rotation.y;
+ const at=(x,y,z)=>new T.Vector3(x*cos(yaw)+z*sin(yaw),y,z*cos(yaw)-x*sin(yaw)).add(rig.position).setY(y);
+ const floor=.329+rig.position.y;
+ const land=at(-1.15,0,-2.55),towardCase=-1.45;
+ let last=-1;
+ const model=player.model;
+ const splash=node(rig,'Dive spray',-1.11,-rig.position.y,-2.6),foam=batch();
+ for(let j=0;j<44;j++){
+  const a=j*2.4,r=.27+.47*(j%9)/9,h=.08+.57*(.5+.5*cos(j*3.61));
+  foam.tube(r*sin(a),h,r*cos(a),1.08*r*sin(a),h+.057,1.08*r*cos(a),.022,.01,j%4?cream:air,5)
+ }
+ foam.mesh(splash,true);splash.visible=false;
+ return {
+  title(t){return t<1.89?'Boarding the red boat':t<4.16?'Fitting the fins':t<5.37?'Tanks, mask and snorkel':t<6.5?'Diving in':'Ready to explore'},
+  pose(t){model.group.userData.divePrep=t;model.group.userData.diveKit=t>=4.71},
+  frame(t){
+   const ease=(a,b)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)};
+   const climb=ease(.45,1.81),turn=ease(1.62,2.17),prep=ease(1.86,2.41)*(1-ease(5.05,5.74));
+   const run=ease(5.29,6.16),u=clamp(t-5.89,0,1.19),strike=ease(6.65,7.24),step=ease(5.86,6.88);
+   // Turn out of the splash toward the first recovery marker. Returning
+   // control here keeps the follow camera clear of the red hull.
+   const h=.94*model.group.scale.y,angle=yaw+PI*turn+.425*step-(yaw+.425+towardCase)*strike;
+   const tip=1.87*ease(5.83,6.64)-.47*strike;
+   const center=floor+h+u*(2.08-4.905*u);
+   const y=t<5.89?-1.35+(1.35+floor)*climb:Math.max(-.36,center)*(1-strike)-h*cos(tip);
+   const z=-.987+1.08*ease(1.13,1.85)-.39*run;
+   const path=clamp(u,0,.85)+(u>.85?.15*ease(6.74,7.08):0);
+   const pos=at(-1.15*path,y,z-2.253*path);
+   pos.x-=h*sin(tip)*sin(angle);pos.z-=h*sin(tip)*cos(angle);
+   pivot.position.copy(origin).setY(-1.35).lerp(pos,ease(0,.48));
+   pivot.quaternion.setFromEuler(pivot.rotation.clone().set(tip,angle,0,'YXZ'));
+   // Frame the whole figure when stepping onto the stern, push in to
+   // see the mask go on, then track the jump from the side.
+   const f=clamp(.84/cam.aspect,1,1.91),rise=ease(.2,1.93),wide=ease(5.13,6.4);
+   const look=at(-.95*step,.33+(.94+rig.position.y)*rise-.13*prep-(1.26+rig.position.y)*ease(6.23,6.98),-.69+.69*rise-2.44*step);
+   look.lerp(origin,.65*(1-ease(0,1)));look.y+=.34*strike;
+   cam.position.copy(at((1.65-.66*prep+1.41*wide)*f,1.86+(.49+rig.position.y)*rise-(.93+rig.position.y)*step,-(2.94-.53*prep)*f-1.74*step));
+   cam.position.y+=.52*strike;
+   cam.lookAt(look);
+   if(t>=6.56&&last<6.56)audio.splash?.();
+   const spray=ease(6.53,7.21);
+   splash.visible=spray>0&&spray<1;
+   splash.scale.set(.34+spray,1.12*sin(spray*PI),.34+spray);
+   last=t
+  },
+  end(ok){
+   dispose(splash);delete model.group.userData.divePrep;
+   if(ok){
+    if(last<6.56)audio.splash?.();
+    Object.assign(m,{x:land.x,z:land.z,yaw:towardCase});
+    player.face=m.yaw;env.face(m.yaw);env.changed()
+   }
+   done(ok)
+  }
+ }
 }
 function bottom(parent,k){
  const p=sites[k],g=node(parent,'Recovery · '+k,p.x,-Math.min(9,(p.z-33.09)*.39),p.z),b=batch();
@@ -247,11 +352,16 @@ function pointer(parent){
 export function expedition(env,sea,direct){
  const {scene,m,player,face,cam,changed,inside,audio}=env;
  const root=node(scene,'Beacon Run · Deep Recovery'),boats=new Map(),dry=fleet.get(scene);
- braces(root);diveBoat(root);beacon(root);
+ braces(root);const transom=diveBoat(root);beacon(root);
  const cargo=salvage.map(k=>bottom(root,k)),flag=pennant(root),arrow=pointer(root);
- let active='',riding=false,equipment=null;
+ let active='',riding=false,equipment=null,episode=null,awaiting=false;
  const needsShip=()=>sailing.includes(active),rejoin=()=>needsShip()&&!riding;
- const suit=()=>salvage.includes(active)||active==='stow';
+ const suit=()=>salvage.includes(active)||active==='stow'||awaiting;
+ function startDive(){
+  if(episode||awaiting||active!=='scuba'||!player.model||near()?.id!=='scuba')return;
+  return episode=boarding(env,transom,ok=>{episode=null;awaiting=ok})
+ }
+ function settleDive(){awaiting=false}
  function target(){return sites[rejoin()?'slip':active]}
  function near(){
   const t=target();if(!t||inside())return;
@@ -271,7 +381,7 @@ export function expedition(env,sea,direct){
    // A saved run resumes from the beach. Guide the player past the
    // western face before steering north, so the light stays to starboard.
    aim=sites.port;hint='Keep the beacon to your right'
-  }else if(!riding&&!sea.wet){
+  }else if(!riding&&(!sea.wet||sea.lower)){
    const wets=swimStops.includes(active);
    const dest=wets?{x:49,z:32.81}:to;
    aim=wets&&gap(m,dest)<1.25?to:direct(m,'voyage '+active,dest.x,dest.z);
@@ -328,14 +438,16 @@ export function expedition(env,sea,direct){
  }
  function unmount(){
   if(!equipment)return;
-  dispose(equipment.rig);dispose(equipment.mask);equipment=null
+  equipment.remove();equipment=null
  }
  function tick(t){
   root.visible=!inside();
   peer(player,riding?'sail':'',t);
-  if(suit()&&sea.swim()&&player.model){
+  if((suit()||episode)&&sea.swim()&&player.model){
    if(equipment?.a!==player.model){unmount();equipment=scuba(player.model)}
-   equipment.update()
+   const age=player.model.group.userData.divePrep;
+   player.model.group.userData.diveKit=age==null||age>=4.71;
+   equipment.update(age)
   }else unmount();
   for(let j=0;j<cargo.length;j++){
    cargo[j].g.visible=salvage.indexOf(active)===j;
@@ -344,7 +456,7 @@ export function expedition(env,sea,direct){
   const p=target(),nav=env.navigation!==false&&!env.touring?.();
   flag.visible=!!(riding&&nav);
   if(flag.visible){flag.position.set(p.x,.018,p.z);flag.rotation.y=Math.atan2(cam.position.x-p.x,cam.position.z-p.z)}
-  arrow.visible=!!(p&&nav&&!riding);
+  arrow.visible=!!(p&&nav&&!riding&&!episode);
   if(!arrow.visible)return;
   const deep=p.depth>0&&sea.depth>.3;
   const size=clamp(1+.041*(gap(p,m)-6),.85,deep?1.35:2.6);
@@ -352,5 +464,5 @@ export function expedition(env,sea,direct){
   arrow.position.y+=.09*sin(2.56*t);
   arrow.rotation.y=Math.atan2(cam.position.x-p.x,cam.position.z-p.z);arrow.scale.setScalar(size)
  }
- return {near,goal,set,resume:launchShip,move,peer,remove,tick,get rejoin(){return rejoin()},get riding(){return riding},get inMission(){return !!sites[active]},get gear(){return suit()},dispose(){unmount();for(const a of boats.keys())remove(a);dispose(root)}}
+ return {near,goal,set,startDive,settleDive,get episode(){return episode},resume:launchShip,move,peer,remove,tick,get rejoin(){return rejoin()},get riding(){return riding},get inMission(){return !!sites[active]},get gear(){return suit()},dispose(){unmount();for(const a of boats.keys())remove(a);dispose(root)}}
 }

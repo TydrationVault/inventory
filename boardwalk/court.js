@@ -29,17 +29,25 @@ export function enterCourt(id,stand,player,cam,leave){
    lastAspect=a;
    // Keep the targets in front of the aiming hand on a narrow screen.
    stance.position.set(portrait?(ring?-.1:hoop?-.232:-.34):-.50,0,(hoop?1.36:1.18)+step);
-   const width=ring?2.47:hoop?2.37:2.54;
-   const d=step+(portrait?Math.max(ring?5.16:4.66,width/(2*a*Math.tan(.49))):4.92);
-   const z=d-1.24,focus=hoop?1.775:ring?(portrait?1.055:1.14):1.35;
-   // Keep the hand and head visible when the line moves away from the
-   // counter. A constant viewing angle pushes them below the frame.
-   const base=hoop?2.60:2.42,follow=base/(base+step);
-   const rise=(ring?.467:hoop?.134:.219)*follow;
-   cam.position.set((ring?(portrait?1.38:1.72):portrait?.18:.58)*follow,focus+d*rise,z);
-   stand.localToWorld(cam.position);
-   target.set(0,focus,-1.24);stand.localToWorld(target);
-   cam.zoom=1+.075*step;cam.fov=portrait?56:hoop?39:41;cam.updateProjectionMatrix();
+   if(ring){
+    // Look down over the throwing shoulder. Frame the necks and the
+    // throwing line together, even after the player steps back.
+    const pitch=.83-.064*step,depth=4.83+1.01*step;
+    const span=Math.max(portrait?5.96+1.47*step:4.24+1.07*step,2.34/a);
+    target.set(portrait?0:-.20,1.51,(portrait?-.24:-.39)+.48*step);
+    cam.position.copy(target).add(new T.Vector3(portrait?-.15:1.23,depth*Math.sin(pitch),depth*Math.cos(pitch)));
+    cam.zoom=1;cam.fov=360/Math.PI*Math.atan(.5*span/depth)
+   }else{
+    // A constant viewing angle would crop a long-range shooter.
+    const width=hoop?2.37:2.54;
+    const d=step+(portrait?Math.max(4.66,width/(2*a*Math.tan(.49))):4.92);
+    const base=hoop?2.60:2.42,follow=base/(base+step),focus=hoop?1.775:1.35;
+    cam.position.set((portrait?.18:.58)*follow,focus+d*(hoop?.134:.219)*follow,d-1.24);
+    target.set(0,focus,-1.24);
+    cam.zoom=1+.075*step;cam.fov=portrait?56:hoop?39:41
+   }
+   stand.localToWorld(cam.position);stand.localToWorld(target);
+   cam.updateProjectionMatrix();
    cam.lookAt(target);cam.updateMatrixWorld();
   }
   if(player.model.group.parent!==stance)stance.add(player.model.group);
@@ -53,12 +61,11 @@ export function enterCourt(id,stand,player,cam,leave){
   player.model.act(state,0);player.model.update(0,0,0)
  }
  function hand(){
-  const v=player.model.grip(new T.Vector3());
+  const v=player.model.grip(new T.Vector3(),id==='cans'?.1*scale:0);
   root.worldToLocal(v);
-  // Hold the outer edge of the ring and cup the balls from below.
+  // Hold the outer edge of the ring and cup the basketball from below.
   if(ring){v.z-=.159;v.y+=.007}
   else if(hoop){v.x-=.097/scale;v.y+=.069/scale;v.z-=.066/scale}
-  else {v.z-=.055;v.y+=.037}
   return v
  }
  function dispose(){

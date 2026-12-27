@@ -16,7 +16,16 @@ export function soundscape(signal,settings,ctx,places=null){
  let ac=ctx,dead=false;
  try {ac ||= new AudioContext()}catch{return {step(){},tick(){},destroy(){}}}
  const gain=(parent,v=1)=>{const g=ac.createGain();g.gain.value=v;g.connect(parent);return g};
- const master=gain(ac.destination,0),surf=gain(master,0),music=gain(master,0),feet=gain(master,0),clips={};
+ const master=gain(ac.destination,0),music=gain(master,0),clips={};
+ // Fold the coastal ambience and world effects down below the surface.
+ // Music and player microphones remain on their own paths.
+ const waterBus=gain(master),muffled=gain(master,0),bubbles=gain(master,0);
+ const shore=gain(waterBus),surf=gain(shore,0),feet=gain(shore,0);
+ const filter=ac.createBiquadFilter?.();
+ if(filter){
+  filter.type='lowpass';filter.frequency.value=660;filter.Q.value=-2;
+  shore.connect(filter);filter.connect(muffled)
+ }
  const arcade=gain(master,0),visitors=gain(feet,0);
  const resume=()=>{if(!dead&&ac.state!=='running')ac.resume().catch(()=>{})};
  resume();
@@ -156,11 +165,48 @@ export function soundscape(signal,settings,ctx,places=null){
   }
   return key?volume:0
  }
- function tick(x,z,game=null,fishing=false,outside=true,trainer=true){
+ // A regulator exhale built from short, rising resonances and filtered
+ // air. Keep one mono buffer and one active exhale per visit at most.
+ function exhale(){
+  const hz=ac.sampleRate,buf=ac.createBuffer(1,Math.ceil(hz*1.49),hz),out=buf.getChannelData(0);
+  let low=0,high=0;
+  for(let i=0;i<out.length;i++){
+   const noise=Math.random()*2-1;
+   low+=.038*(noise-low);high+=.115*(noise-high);
+   out[i]=(low*.72+high*.18)*Math.sin(Math.PI*i/out.length)**2
+  }
+  for(let j=0;j<42;j++){
+   const start=Math.floor(hz*(.05+Math.random()**1.36*1.2)),freq=141+Math.random()**2*820;
+   const length=.05+Math.random()*.14,level=.028+Math.random()*.115;
+   for(let i=0;i<hz*length;i++){
+    const t=i/hz,x=t/length;
+    out[i+start]+=level*Math.sin(Math.PI*x)*Math.exp(-2.2*x)*Math.sin(2*Math.PI*freq*t*(1+.26*x))
+   }
+  }
+  return buf
+ }
+ let submersed=false,nextBreath=0;
+ function depthMix(depth,gear,t){
+  const under=depth>.42&&!arenaMode;
+  if(under!==submersed){
+   submersed=under;
+   waterBus.gain.setTargetAtTime(under?(filter?0:.34):1,t,.072);
+   muffled.gain.setTargetAtTime(under?1.14:0,t,.072)
+  }
+  if(under&&filter)filter.frequency.setTargetAtTime(810-Math.min(9,depth)*39,t,.15);
+  const audible=under&&!settings.muted&&!document.hidden&&settings.master>0&&settings.effects>0;
+  bubbles.gain.setTargetAtTime(audible?settings.effects*(gear?.0078:.0052):0,t,.049);
+  if(!audible||ac.state!=='running'||t<nextBreath)return;
+  const breath=clips.diveBubbles??=exhale();
+  nextBreath=play('diveBubbles',bubbles,0,breath.duration,.028,.12,.83+Math.random()*.24)+
+   (gear?1.27:2.45)+Math.random()*.71
+ }
+ function tick(x,z,game=null,fishing=false,outside=true,trainer=true,depth=0,gear=false){
   if(dead||signal.aborted)return;
   const t=ac.currentTime;
   const set=(g,v)=>g.gain.setTargetAtTime(v,t,.12);
   set(master,settings.muted||document.hidden?0:settings.master/100);
+  depthMix(depth,gear,t);
   if(arenaMode){
    const level=arenaMode==='hall'&&!settings.muted&&t>=resumeHall?settings.music/100:0;
    mix(level?hallTheme:null,1,t);

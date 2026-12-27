@@ -66,7 +66,7 @@ export function directions(land){
   for(let j=end;j!=null;j=prev[j])list.unshift(nodes[j]);
   return list
  }
- return function(m,id,x,z){
+ function above(m,id,x,z){
   if(id===key&&check&&dist(m,check)<.45&&dist(m,check.result)>.42)return check.result;
   if(key!==id||!origin||dist(m,origin)>4||!path.length||dist(m,origin)>.65&&!clear(m,path[0])){
    key=id;origin={...m};path=solve(m,{x,z})
@@ -91,5 +91,34 @@ export function directions(land){
   else if(id==="market")hint="Find Pip under the Pier Supply sign";
   else if(id==="cans")hint="Look for the stack of cans at the arcade";
   check={x:m.x,z:m.z,result:{...p,hint}};return check.result
+ }
+
+ // The deck and beach share an X/Z footprint. Connect only sand to sand
+ // through the open bays between the piling rows at z = 1 + 4n.
+ let gate;
+ return function(m,id,x,z,allowUnder=true){
+  const side=Math.sign(x)||Math.sign(m.x)||1;
+  const low=m.y<.65&&m.z>=2.84&&m.z<33.1;
+  const below=low&&Math.abs(m.x)<5.52&&land.surface(m.x,m.z)?.[1]!=='sand';
+  const cross=allowUnder&&low&&m.x*side<0&&z>=0&&z<=33.1&&Math.abs(x)>4.38&&land.surface(m.x,m.z)?.[1]==='sand';
+  if(!below&&!cross){gate=null;return above(m,id,x,z)}
+  const target={x,z};
+  if(!gate||gate.id!==id||gate.side!==side||Math.abs(m.x)<5.5&&Math.abs(m.z-gate.z)>1.8){
+   let cost=Infinity;
+   for(const lane of [3.2,7.6,11,15,19,23,27,31]){
+    const entry={x:-5.3*side,z:lane},exit={x:5.3*side,z:lane};
+    if([entry,exit].some(p=>land.valid(p.x,p.z)?.[1]!=='sand'))continue;
+    const d=below?Math.abs(m.z-lane):dist(m,entry)+dist(exit,target)+(clear(m,entry)?0:2)+(clear(exit,target)?0:2);
+    if(d<cost){cost=d;gate={id,side,z:lane,entry,exit}}
+   }
+  }
+  if(!gate)return above(m,id,x,z);
+  if(!below&&dist(m,gate.entry)>.55&&Math.abs(m.x)>5.2){
+   const p=above(m,id+'-under-'+side+'-'+gate.z,gate.entry.x,gate.z);
+   return {...p,hint:'Follow the sand to the opening under the pier'}
+  }
+  // Align in the current aisle before turning sideways toward the exit.
+  if(Math.abs(m.z-gate.z)>.85)return {x:m.x,z:gate.z,hint:'Line up between the pier posts'};
+  return {...gate.exit,hint:'Walk under the pier to the other beach'}
  }
 }

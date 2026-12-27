@@ -195,6 +195,18 @@ h2{font-size:30px;margin:6px 0 13px}
 }
 .twin #pay i{display:flex}
 .twin #pay svg{width:clamp(9px,2.9cqw,13px);height:clamp(9px,2.9cqw,13px)}
+/* Preserve the throwing shoulder under the elevated Ring Toss camera. */
+@container (min-aspect-ratio:9/10){
+ .rings:not(.twin) footer{left:auto;right:2%;transform:none;width:min(44%,442px)}
+}
+@container (max-height:535px){
+ .rings:not(.twin) #tip{font-size:14px;padding-block:3px}
+ .rings:not(.twin) footer{bottom:6px;gap:4px;padding:5px 8px 10px}
+ .rings:not(.twin) footer p{font-size:13px}
+}
+@container (max-height:690px) and (max-aspect-ratio:9/10){
+ .twin.rings #pay{top:auto;bottom:38px}
+}
 /* Phone browser bars, camera cutouts and larger text can cost space. */
 .twin.tight #tip,.twin.tight #note{display:none}
 #readout #note.wallet{display:flex;align-items:center;gap:5px;color:#ffde8a;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}

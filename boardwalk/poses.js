@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=7dc16866cf';
+import {at,turn} from './wardrobe.js?v=c4d75a3f08';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -30,7 +30,18 @@ export function actions(v,r,group){
   const offset=side==='Right'?.024:-.024;
   return plus(plus(pos(n),mul(sub(pos(n+'Middle4'),pos(n)),.68)),mul([W[i],W[i+1],W[i+2]],offset))
  }
- function grip(out){
+ function grip(out,radius=0){
+  if(radius&&shot?.id==='cans'){
+   // The pitching hand cups the ball. Its axes follow the solved wrist
+   // throughout the windup, and the ball keeps its true world radius.
+   const i=r.i.RightHand*16;
+   const width=v.K[r.i.RightHand*3];
+   const side=.045+.064*(width-1)+radius/group.scale.x;
+   // Roll off the index finger before an across-body pitch can cross it.
+   const forward=.144+.078*smooth(((shot.progress||0)-.90)/.10);
+   const point=pos('RightHand').map((x,n)=>x+W[i+n]*side-W[i+4+n]*forward+W[i+8+n]*.024);
+   return group.localToWorld(out.set(...point))
+  }
   const p=palm('Right');
   return group.localToWorld(out.set(...p))
  }
@@ -40,7 +51,8 @@ export function actions(v,r,group){
   const cup=group.userData.cup149&&(!surfStage||surfStage==='idle')&&!low&&!kind;
   const mounted515=['atv','ski','rescue'].includes(surfStage);
   const chore=group.userData.work517,pull=group.userData.pull517;
-  const surfing=group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const prep=group.userData.divePrep;
+  const surfing=prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -206,6 +218,43 @@ export function actions(v,r,group){
   }
   if(surfing){
    k=1;
+   if(prep!=null){
+    // The stern rails are 66 cm apart. Pull up on both rails and
+    // lead with alternating knees before planting the feet on deck.
+    const ease=(a,b)=>smooth((prep-a)/(b-a)),lift=ease(.46,1.79);
+    if(prep<1.87){
+     const reachRail=1-ease(1.21,1.87),wave=sin(11*(prep-.44));
+     body(.34*reachRail,0,.067*wave,.17*lift);
+     for(const [s,g] of both){
+      const step=(.5+.5*g*wave)*(1-ease(1.35,1.78));
+      reach(s+'UpLeg',s+'Leg',s+'Foot',[g*.134,.115+.34*step,.225*step],[.3*g,0,1]);
+      direct(s+'Foot',s+'ToeBase',[g*.06,-.51,.86]);
+      arm(s,[g*(.28+.045*reachRail),.89+reachRail*(.74-.95*lift),.085+.32*reachRail],[-.2*g,-.95*lift,1],.91*reachRail)
+     }
+    }else if(prep<5.37){
+     // Bring each ankle up to meet the hands, then seat the mask.
+     const fit=a=>ease(a,a+.41)*(1-ease(a+.63,a+1.04));
+     const l=fit(2.17),r=fit(3.25),f=l+r,hands=ease(4.29,4.71)*(1-ease(5.02,5.37));
+     crouch(.249*f,.074*(r-l));
+     body(.87*f,.065*(r-l),.055*(r-l),.36*f+.12*hands);
+     for(const [s,g] of both){
+      const up=g>0?l:r;
+      reach(s+'UpLeg',s+'Leg',s+'Foot',[.136*g,.115+.29*up,.35*up],[g*(.17+up*.64),0,1]);
+      direct(s+'Foot',s+'ToeBase',[.056*g,-.51,.86]);
+      arm(s,[g*(.283-.137*hands-.17*f)+.125*(l-r),.87+.68*hands-.37*f,.087+.104*hands+.31*f+.214*sin(Math.PI*hands)],[-.48*g,-.97+1.43*hands,.19-.56*hands],.45*(hands+f))
+     }
+    }else{
+     const squat=ease(5.37,5.73)*(1-ease(5.73,5.98)),leap=ease(5.72,6.13),glide=ease(6.64,7.25);
+     crouch(.36*squat);
+     body(.68*squat-.25*glide,0,0,-.19*squat-.77*glide);
+     for(const [s,g] of both){
+      const start=.28+.105*sin(leap*Math.PI);
+      arm(s,[g*(start-.18*leap+.276*glide),.89+.13*squat+1.15*leap-.78*glide,.06-.46*squat+.59*sin(leap*Math.PI)+.14*glide],[.06*g,-1+2*leap-glide,.21+.82*glide]);
+      rot(s+'Foot',X,.92*leap)
+     }
+    }
+    return
+   }
    if(pull){
     const r=Math.min(1,Math.max(0,(pull.age-.32)*2.4),Math.max(0,(1.39-pull.age)*4));
     const angle=.81*pull.pull*pull.pull-.262;
@@ -337,7 +386,8 @@ export function actions(v,r,group){
    const drive=smooth((p-.4)/.6)*(1-recover);
    const snap=smooth((p-.81)/.19)*(1-recover);
    const follow=smooth(f/.34)*(1-recover);
-   const grip=(1-snap)*1.35;
+   // A large baseball leaves room between the palm and fingertips.
+   const grip=(1-snap)*(id==='cans'?.60:1.35);
    const aimX=.11*aim,aimY=.075*high;
    crouch(.03+.082*draw-.028*drive,.027*drive);
    body(.048+.083*draw+(hoop?-.086:.102)*drive,
@@ -350,7 +400,7 @@ export function actions(v,r,group){
    }else{
     // Underhand for rings, an overhand pitch for the can game.
     const wrist=ring?[-.307-.11*draw-aimX,1.115-.174*draw+.254*drive+aimY,.284-.444*draw+.246*drive]:
-        [-.34-.095*draw-aimX,1.316+.235*draw+.151*drive-.254*follow+aimY,.225-.401*draw+.318*drive];
+        [-.34-.095*draw-aimX*(1-draw),1.316+.235*draw+.151*drive-.254*follow+aimY,.225-.259*draw+.318*drive];
     arm('Right',wrist,[.12,.06+(ring?.42:-.18)*snap-.55*follow,1],grip);
     arm('Left',[.292+.103*drive,1.05+.21*draw-.027*drive,.227+.143*draw-.29*drive],[-.55,-.64,.5],.48)
    }

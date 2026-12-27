@@ -6,7 +6,7 @@ import {batch,shop,signInk,sign as plaque} from './tackle.js?v=18cdd21ccb';
 import {lampPositions,centerZ} from './dock.js?v=7f56554600';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {bulbs,dressCounter} from './fair-stage.js?v=0728212e06';
-export const loadGame=()=>import('./games.js?v=0728212e06');
+export const loadGame=()=>import('./games.js?v=c4d75a3f08');
 
 const ivory=0xfff0ce,gold=0xffb744,pale=0xffea88,navy=0x12364c,wood=0x985036,cedar=0xd58448,red=0xdb4338,blue=0x3194b8,mint=0x42b9ab;
 const tau=Math.PI*2;
@@ -203,12 +203,14 @@ function countertop(group,k){
 }
 function build(scene,k,lamps){
  const group=new T.Group();group.name=k.name;group.position.set(k.x,2,k.z);group.rotation.y=k.yaw;scene.add(group);
- const b=batch(),lit=batch(),display=new T.Group();
+ const display=new T.Group(),canopy=k.id==='rings'?display:group,roofLights=[];
+ let b=batch(),lit=batch();
  group.userData.display=display;display.name='Display';group.add(display);
- const lamp=(x,y,z,r,phase)=>{
+ const lamp=(x,y,z,r,phase,roof=false)=>{
   b.tube(x,y,z-.028,x,y,z,.048,.046,gold,10);
   lit.tube(x,y,z,x,y,z+.023,.036,.027,0xffefab,8);
-  lamps.push([k.x+x*k.c+(z+.025)*k.s,2+y,k.z-x*k.s+(z+.025)*k.c,r,phase,0xffbf56])
+  if(roof&&canopy===display)roofLights.push([x,y,z+.025,r,phase,0xffbf56]);
+  else lamps.push([k.x+x*k.c+(z+.025)*k.s,2+y,k.z-x*k.s+(z+.025)*k.c,r,phase,0xffbf56])
  };
  // Front edge is the approach line, never extend into the pier walkway.
  b.box(0,.48,-1.28,4.37,.91,2.40,k.paint);
@@ -248,6 +250,12 @@ function build(scene,k,lamps){
   for(const x of [-1.18,1.18])b.box(x,1.143,-1.63,.12,.198,.42,navy);
   for(const z of [-1.76,-1.50])b.tube(-1.18,1.143,z,1.18,1.143,z,.032,.032,ivory,10)
  }
+ // During Ring Toss, hide the overhead marquee with the idle props.
+ // Its canvas and lights would otherwise cut across the back row.
+ function bake(parent){
+  const booth=b.mesh(parent);booth.castShadow=true;booth.receiveShadow=true;lit.mesh(parent,true)
+ }
+ if(canopy===display){bake(group);b=batch();lit=batch()}
  const awning=k.id==='rings'||k.id==='prizes';
  // Stretched canvas with a rolled valance on the ring toss, peaked
  // competition canopies and square hems on the sporting stands.
@@ -271,12 +279,12 @@ function build(scene,k,lamps){
  }
  b.box(0,3.29,-.245,4.33,.82,.227,navy);
  for(const y of [2.935,3.668])b.box(0,y,-.184,4.36,.038,.155,gold);
- for(let i=0;i<19;i++)lamp((i-9)*.228,3.66,-.063,.168,.75*i);
+ for(let i=0;i<19;i++)lamp((i-9)*.228,3.66,-.063,.168,.75*i,true);
  for(const s of [-1,1]){
   b.box(s*2.089,2.947,-1.293,.19,.152,2.38,navy);
   b.box(s*2.086,2.863,-1.293,.2,.033,2.38,gold);
   // Side panels can be read from either path around the booths.
-  const side=new T.Group();side.position.set(s*2.161,3.119,-1.32);side.rotation.y=-s*Math.PI/2;group.add(side);
+  const side=new T.Group();side.position.set(s*2.161,3.119,-1.32);side.rotation.y=-s*Math.PI/2;canopy.add(side);
   plaque(side,1.26,.247,0,0,0,k.name);
   b.tube(s*1.89,3.4,-1.32,s*1.89,4.23,-1.32,.022,.016,gold);
   b.tri([s*1.89,4.196,-1.32],[s*1.89,3.85,-1.32],[s*1.26,4.022,-1.32],k.trim);
@@ -285,7 +293,8 @@ function build(scene,k,lamps){
  }
  if(k.id==='prizes'){const merch=batch();prizes(merch);merch.mesh(display).castShadow=true}
  else dressCounter(display,k.id);
- const booth=b.mesh(group);booth.castShadow=true;booth.receiveShadow=true;lit.mesh(group,true);
+ bake(canopy);
+ if(roofLights.length)group.userData.updateRoof=bulbs(canopy,roofLights);
  return group
 }
 // Catenaries between dock lamps leave the casting arc and boardwalk
@@ -326,8 +335,8 @@ export function fairground(scene,prefs={}){
  const stands=new Map();
  for(const k of kiosks)stands.set(k.id,build(scene,k,lamps));
  festoons(scene,lamps);
- const updateLights=bulbs(scene,lamps);
+ const updateLights=bulbs(scene,lamps),updateRoof=stands.get('rings')?.userData.updateRoof;
  // The welcome tour can be at the games while the player is still at spawn.
  // Let the camera frustum determine visibility.
- return {stand:id=>stands.get(id),update(dt,t){updateLights(t,prefs.light)},dispose(){/* Released by the scene. */}}
+ return {stand:id=>stands.get(id),update(dt,t){updateLights(t,prefs.light);updateRoof?.(t,prefs.light)},dispose(){/* Released by the scene. */}}
 }

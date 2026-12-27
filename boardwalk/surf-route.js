@@ -1,10 +1,10 @@
-import {expedition} from './voyage5163.js?v=18cdd21ccb';
+import {expedition} from './voyage5163.js?v=c4d75a3f08';
 import {patrol515} from './patrol515.js?v=18cdd21ccb';
 import {freeSea,onSea} from './seas.js?v=18cdd21ccb';
 // The rack and red-and-white launch are part of the original coast. Route
 // to the open side of each prop rather than walking into its collision box.
 import * as T from './three.js?v=18a1fb25';
-import {directions,bearing148} from './directions.js?v=0728212e06';
+import {directions,bearing148} from './directions.js?v=c4d75a3f08';
 import * as street from './land.js?v=18cdd21ccb';
 import {surfer} from './surfer.js?v=18cdd21ccb';
 export const rack={x:39.635,z:12.5},npc={x:37,z:12.25},launch={x:49,z:32.65},boat={x:57,z:59},compass={x:54.8,z:51.1};
@@ -33,7 +33,8 @@ export function surfRoute(env){
  const carrying=()=>stage==='carry'||stage==='rescue_carry';
  const taking=()=>stage==='accepted'||stage==='rescue';
  const target=()=>lights[beacon()]||compass;
- const sea=freeSea(env,()=>!afloat&&!riding()&&!landing()&&!carrying()&&!voyage.riding,()=>[]);
+ const canWade=()=>!afloat&&!riding()&&!landing()&&!carrying()&&!voyage.riding;
+ const sea=freeSea(env,canWade,()=>[]);
  const voyage=expedition(env,sea,direct);
  function focus(p){
   const a=Math.atan2(p.x-m.x,m.z-p.z);
@@ -107,7 +108,7 @@ export function surfRoute(env){
   if(inside())return null;
   const trip=voyage.goal();if(trip)return trip;
   let to={x:36.18,z:11.86},label='Kai by the surfboards';
-  if(['lights','report','rescued','patrol','saved','hero','atv','kit','drive','ski','swimmer','dock'].includes(stage)&&!sea.wet){
+  if(['lights','report','rescued','patrol','saved','hero','atv','kit','drive','ski','swimmer','dock'].includes(stage)&&(!sea.wet||sea.lower)){
    const route=patrol.goal();if(route)return route
   }
   if(['lights','report','rescued','patrol','saved','hero'].includes(stage)){to=mack;label='Mack · Lifeguard station'}
@@ -115,7 +116,7 @@ export function surfRoute(env){
   if(taking()){to={x:39.4,z:m.z>12.5?13.6:11.38};label='Surfboard rack'}
   if(carrying()||riding()||landing()||afloat){to=launch;label='Beach launch'}
   if(riding()&&afloat){to=target();label=beacon()<0?'Compass by the red boat':'Rescue buoy '+(beacon()+1)+' of 3'}
-  const dest=sea.wet?{x:m.x<0?-20:20,z:32,hint:"Head back to the beach"}:afloat?to:direct(m,stage+label,to.x,to.z);
+  const dest=sea.wet&&!sea.lower?{x:m.x<0?-20:20,z:32,hint:"Head back to the beach"}:afloat?to:direct(m,stage+label,to.x,to.z,canWade());
   return {...to,label,hint:dest.hint||label,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(dist(m,to))}
  }
  function tick(t,dt){
