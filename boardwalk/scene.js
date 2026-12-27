@@ -281,6 +281,7 @@ export async function coast(scene,renderer,signal){
  scene.fog=new T.FogExp2(0xffd7bf,.0088);
  entrance(scene);
  const shore=coastalKit(scene,signal);
+ scene[Symbol.for('boardwalk.shoreKit')]=shore; signal?.addEventListener('abort',()=>delete scene[Symbol.for('boardwalk.shoreKit')],{once:true});
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
  const trail=buildTrack(shore);
