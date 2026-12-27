@@ -1,4 +1,4 @@
-import {waveVertex518} from './waves518.js';
+import {waveVertex518,roomTime518} from './waves518.js';
 import {avenue} from './esplanade.js?v=2612271115';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {moveFleet} from './voyage5163.js?v=2612271115';
@@ -269,7 +269,7 @@ export async function coast(scene,renderer,signal){
  const phase={},daylight=new T.Color();
  const tones=[0xffe1b9,0xffa768,0x92b8ff, 0xfff9fa,0xffdfd7,0x9ab7fb, 0xffdfbf,0xffaf8d,0x796995, 0xffdfc3,0xff9b74,0x253455].map(c=>new T.Color(c));
  const update=(_,indoor=false)=>{
-  const t=(Date.now()*.001)%86400;
+  const t=(roomTime518())%86400;
   uniform.time.value=t;
   sun518(t,phase);
   const {night,twilight,height,east}=phase;

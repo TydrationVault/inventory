@@ -1,3 +1,4 @@
+import {roomTime518} from './waves518.js';
 import {paceRider} from './riders518.js';
 // Local visitors follow complete trips. They share player rigs and the
 // walking surface, but never acquire a player ID or call a game action.
@@ -472,7 +473,7 @@ function rider(scene,signal,contact,id,side,sea){
  vehicle.name='Course visitor · '+kind;scene.add(vehicle);
  const shade=sea?null:contact(1.58,2.55,.53);if(shade)vehicle.add(shade);
  return (t,dt,cam)=>{
-  const state=sample(Date.now()*.001);
+  const state=sample(roomTime518());
   const y=state.y-state.compression;
   actor.position.set(state.x,y,state.z);
   const animateNow=visible(g,cam,dt,1.62,85);

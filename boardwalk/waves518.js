@@ -1,6 +1,9 @@
 // Coordinates are in metres, +Z offshore. The break and the open-water chop
 // use the same phases on both sides of the WebGL boundary. Reuse the ocean
 // grid: no per-ride water, textures or vertex buffers.
+// Use the epoch from the current room handshake and a monotonic local
+// counter. The Date fallback also supports offline scene previews.
+export const roomTime518=()=>.001*(Number.isFinite(globalThis.bwClock518)?globalThis.bwClock518+performance.now():Date.now());
 const smooth=(lo,hi,x)=>{
  const u=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));
  return u*u*(3-2*u)

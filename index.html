@@ -10603,7 +10603,8 @@ let inboxCh = null, CUR_CHAT = null, UNREAD = 0;
 let liveDataCh = null, liveT = null;
 let announcement518=null,hide518=0,fit518=null;
 function showAnnouncement518(row){
-  const life=Math.min(10000,Number(row?.until)-Date.now());
+  const now=Number.isFinite(window.bwClock518)?window.bwClock518+performance.now():Date.now();
+  const life=Math.min(10000,Number(row?.until)-now);
   if(!(life>0)||!row.id||typeof row.text!=="string"||row.id===announcement518)return;
   announcement518=row.id;
   const banner=document.getElementById("notice518")||document.createElement("aside");
@@ -36741,6 +36742,8 @@ const BWK = (function () {
         if (m.t === "tok") return void refresh(w);
         if (m.t === "no") return lost(m.why); if (m.t === "in") {
           clearTimeout(wait); tries = 0; inside = true; R.room = m.room; R.place = m.e || 0; ping = setInterval(() => { try { w.send("ping"); } catch (x) {} }, 20000);
+          // Anchor the shared sun, waves and visitors even on an incorrectly set phone.
+          if(Number.isSafeInteger(m.clock518))window.bwClock518=m.clock518-performance.now();
           on.in(m);
           if(v.world?.race518?.kind)v.world.race518.sync();
           // last is already serialized (j, y), not a world snapshot (jump,
@@ -37015,7 +37018,7 @@ const BWK = (function () {
       if(sig.aborted)return;
       const now=performance.now(),w=v.world,h=w?.town?.room,m=w?.snapshot?.();
       const ids=(v.lobby||[]).map(p=>p.id).sort();
-      const nearby=m&&!w.surf?.patrol?.rented&&!document.hidden&&(h?h.tier===3:window.hall516?.inside||Math.abs(m.x)<32&&m.z<6||w.nearWheel11?.()||w.nearItemWheel517?.()||m.z>=-.7&&m.z<34&&Math.abs(m.x)>=4);
+      const nearby=m&&!w.surf?.patrol?.rented&&!document.hidden&&(h?h.tier===3:window.hall516?.inside||Math.abs(m.x)<32&&m.z<6||w.nearWheel11?.()||w.nearItemWheel517?.()||m.z>=-.7&&m.z<60.2&&Math.abs(m.x)>=4);
       const key=nearby&&ids.length>=2&&ids.length<=10&&ids.includes(v.id)&&ids.every(i=>uid.test(i))?ids.join(","):"";
       if(rejoin&&now>=rejoin){clear();rejoin=0}
       if(key!==group){
@@ -39697,7 +39700,7 @@ function boardVoice5164(v){
         // The contest panel refreshes its own scores and publishes to this sign.
         if(booth)return;
         const p=w.snapshot?.();
-        const nearby=p&&!p.inside&&Math.hypot(p.x+27,p.z-3.5)<22;
+        const nearby=p&&!p.inside&&Math.hypot(p.x+23,p.z-31)<26;
         if(nearby||performance.now()-lastPaint>43000)sync()
       },15000)
     }
@@ -46820,7 +46823,7 @@ window.buyWardrobe516=wardrobePay516.buy;
   async function sync(force=false){
    if(!valid()||!online||document.hidden||polling||(!force&&now()<next))return;
    const p=v.world.snapshot();
-   if(v.world.town?.room||p.z<40){detach152();return}
+   if(v.world.town?.room||p.z<stage.coords.z-68){detach152();return}
    watch152();queued152=false;
    const at=now(),pulse=mine&&!opening&&closeBy()&&at>=renew,stamp=++serial;
    next=at+(mine?3.5:ready152?(publicId||host||panel?2.75:3.85):publicId?1.47:1.12);polling=true;

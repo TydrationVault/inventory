@@ -1,6 +1,6 @@
 import {rideWater} from './seas.js';
 import {createRide,driveRide,packRide,readRide,rentalSpeed} from './ride518.js';
-import {waveHeight} from './waves518.js';
+import {waveHeight,roomTime518} from './waves518.js';
 export {rentalSpeed};
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
@@ -377,7 +377,7 @@ function vehicle(parent,boat,signal,paint){
   if(boat){
    const f=Math.min(1,speed/12.9);
    if(!motion){
-    base.position.y=waveHeight(base.position.x,base.position.z,Date.now()*.001%86400);
+    base.position.y=waveHeight(base.position.x,base.position.z,roomTime518()%86400);
     base.rotation.z=.025*cos(t*1.75);
     base.rotation.x=.016*sin(t*2.2)
    }
@@ -557,7 +557,7 @@ export function patrol515(env){
   if(!mount||!state)return;
   if(rental&&timeLeft()<=0){dismount(true);return}
   const {landings,falls}=state;
-  driveRide(state,dt,steer,gas,!!rental?.held,Date.now()*.001%86400,mount==='atv'?bikeLane:rideWater,street.quadRamps);
+  driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,mount==='atv'?bikeLane:rideWater,street.quadRamps);
   m.x=state.x;m.z=state.z;m.yaw=state.yaw;
   if(state.landings!==landings&&mount==='atv')audio.cue?.('land');
   if(state.falls!==falls)audio.splash?.();
@@ -587,7 +587,7 @@ export function patrol515(env){
    if(!readRide(motion,a.ride518,a.snap518?1:dt)){
     motion.speed=a.speed||0;
     motion.roll+=motion.speed*dt/.305;
-    motion.y=boat?waveHeight(a.position.x,a.position.z,Date.now()*.001%86400):0
+    motion.y=boat?waveHeight(a.position.x,a.position.z,roomTime518()%86400):0
    }
    a.snap518=false
   }
