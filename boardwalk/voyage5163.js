@@ -10,17 +10,17 @@ const {cos,sin,PI}=Math, tau=2*PI, gold=0xffbd39, cream=0xfff7da,ink=0x092b45,
  air=0x56dadd,red=0xd33e37,wood=0x9e633c,steel=0x8097a2;
 const fleet=new WeakMap(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const point=(x,z,desc,depth=0)=>({x,z,desc,depth});
-const tower={x:32,z:61},slip=point(42.1,29.9,'Beside the patched sailboat');
-const boat=point(58.7,50.6,'Surface at the yellow tanks');
+const tower={x:73,z:114},slip=point(74.7,58.8,'Beside the patched sailboat');
+const boat=point(55.7,104.6,'Surface at the yellow tanks');
 const sites={
- slip,port:point(24.3,58.4,'First pennant · Pier side'),
- offshore:point(31.6,70.2,'Second pennant · Seaward side'),
- cargo:point(41.4,62.5,'Last pennant · Lost gear'),
- moor:point(43.9,36.85,'Bring the boat to the landing'),
- logbook:point(36.18,11.86,'Kai · Surfboard rack'),
- scuba:boat,case:point(50.6,53.2,'Orange case',7.05),
- reel:point(42.2,58.5,'Yellow reel',8.12),recorder:point(41.4,65,'Red recorder',8.12),stow:boat,
- debrief:point(-35,16.3,'Mack · Lifeguard tower')
+ slip,port:point(43,92,'First pennant · Pier side'),
+ offshore:point(61,121,'Second pennant · Seaward side'),
+ cargo:point(43,116,'Last pennant · Lost gear'),
+ moor:point(73,65,'Bring the boat to the landing'),
+ logbook:point(62.18,44.86,'Kai · Surfboard rack'),
+ scuba:boat,case:point(42,121,'Orange case',7.05),
+ reel:point(48,126,'Yellow reel',8.12),recorder:point(54,131,'Red recorder',8.12),stow:boat,
+ debrief:point(-45,43.3,'Mack · Lifeguard tower')
 };
 const sailing=['port','offshore','cargo','moor'],salvage=['case','reel','recorder'];
 const swimStops=['scuba',...salvage,'stow'],launch=sites.moor;
@@ -32,13 +32,12 @@ function node(parent,name,x=0,y=0,z=0){
 export function moveFleet(xyz,colors,normals,idx,scene){
  const move=(a,b,x,z)=>{for(let n=a*3;n<b*3;n+=3){xyz[n]+=x;xyz[n+2]+=z}};
  if(xyz.length!==330882*3)return;
- move(318233,319056,-10,-6);    // west entrance marker
- move(319056,319879,-20,23);     // eastern shoal beacon
- move(319879,321374,5,28);      // east reach, beyond the beacon course
- move(321374,322869,16,18);     // west sail clear of the jet ski circuit
- move(322869,326426,-7,17);     // deep harbour mooring for the large yacht
- // Leave the red launch, tanks, compass, dive line and quest dinghy in
- // their authored positions, with the six recovery and sailing lanes clear.
+ move(318233,319056,7,28);    // west entrance marker
+ move(319056,319879,-18,56);     // eastern shoal beacon
+ move(319879,321374,34,28);      // east reach, beyond the beacon course
+ move(321374,322869,16,45);     // west sail clear of the jet ski circuit
+ move(322869,326426,-1,39);     // deep harbour mooring for the large yacht
+ move(326426,330882,-3,54); // red launch, aligned to the dive ladder
  const a=311033,b=312725,pos=xyz.slice(3*a,3*b),ids=[];
  for(let j=0;j<pos.length;j+=3){pos[j]-=43.9;pos[j+2]-=30.2}
  for(let i=0;i<idx.length;i+=3){
@@ -53,7 +52,7 @@ export function moveFleet(xyz,colors,normals,idx,scene){
  g.setAttribute('normal',new T.BufferAttribute(normals.slice(3*a,3*b),3,true));g.setIndex(ids);
  const hull=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
  hull.name='Kai’s dinghy';hull.castShadow=hull.receiveShadow=true;
- hull.position.set(43.9,0,30.2);scene.add(hull);
+ hull.position.set(75,0,61.86);scene.add(hull);
  fleet.set(scene,hull)
 }
 function braces(parent){
@@ -65,7 +64,7 @@ function braces(parent){
   }
  }
  for(const d of [-1,1])b.box(d*.59,.137,0,.14,.13,3.9,wood);
- b.mesh(node(parent,'Cradle',43.9,0,30.2))
+ b.mesh(node(parent,'Cradle',75,0,61.86))
 }
 function skiff(actor,source){
  const deck=node(actor.pivot,'Beacon Run');
@@ -132,7 +131,7 @@ function bottle(b,x,y,z,scale=1){
 }
 function diveBoat(parent){
  // A small black rubber transom platform, clamped to the red boat's stern.
- const rig=node(parent,'Dive ladder and tank rack',59.86,0,52.12);
+ const rig=node(parent,'Dive ladder and tank rack',56.86,0,106.12);
  rig.rotation.y=-.515;
  // The coast mesh already contains a higher aft shelf under the rack.
  // Bring the planks flush with it; keep the bottom rung submerged.
@@ -302,7 +301,7 @@ function boarding(env,rig,done){
  }
 }
 function bottom(parent,k){
- const p=sites[k],g=node(parent,'Recovery · '+k,p.x,-Math.min(9,(p.z-33.09)*.39),p.z),b=batch();
+ const p=sites[k],g=node(parent,'Recovery · '+k,p.x,-Math.min(9,(p.z-60.09)*.39),p.z),b=batch();
  if(k==='case'){
   b.box(0,.26,0,1.07,.467,.633,0xee6325);
   for(const z of [-.325,.325]){
@@ -377,17 +376,17 @@ export function expedition(env,sea,direct){
  function goal(){
   const to=target();if(!to)return;
   let aim=to,hint=to.desc;
-  if(riding&&active==='offshore'&&m.z<56.4){
+  if(riding&&active==='offshore'&&m.z<83.4){
    // A saved run resumes from the beach. Guide the player past the
    // western face before steering north, so the light stays to starboard.
    aim=sites.port;hint='Keep the beacon to your right'
   }else if(!riding&&(!sea.wet||sea.lower)){
    const wets=swimStops.includes(active);
-   const dest=wets?{x:49,z:32.81}:to;
+   const dest=wets?{x:72,z:59.81}:to;
    aim=wets&&gap(m,dest)<1.25?to:direct(m,'voyage '+active,dest.x,dest.z);
    hint=aim.hint||(wets?'Enter the sea beyond Kai’s launch':to.desc)
   }else if(sea.wet&&!swimStops.includes(active)){
-   aim={x:m.x<0?-24:46,z:32.01};hint='Swim back to the beach'
+   aim={x:m.x<0?-24:50,z:59.01};hint='Swim back to the beach'
   }else if(sea.wet){
    if(to.depth){
     const delta=to.depth-sea.depth;
@@ -421,9 +420,9 @@ export function expedition(env,sea,direct){
   const segments=Math.ceil(Math.hypot(dx,dz)/.09);
   if(segments>128||!segments)return;
   for(let n=0;n<segments;n++){
-   p.x=clamp(p.x+dx/segments,19.2,61.7);
-   p.z=clamp(p.z+dz/segments,36.1,79.85);
-   for(const [x,z,X,Z,r] of [[moor.x,moor.stern,moor.x,moor.bow-.97,4.58],[32,61,32,61,5.18],[59.8,52,54.1,64.1,5.78],[46.02,72.21,47.75,75.4,4.38]]){
+   p.x=clamp(p.x+dx/segments,36.5,84);
+   p.z=clamp(p.z+dz/segments,63.1,140);
+   for(const [x,z,X,Z,r] of [[moor.x,moor.stern,moor.x,moor.bow-.97,4.58],[73,114,73,114,5.18],[56.8,106,51.1,118.1,5.78],[75.02,72.21,76.75,75.4,4.38],[-52,118,-52,118,6.5]]){
     const u=clamp(((p.x-x)*(X-x)+(p.z-z)*(Z-z))/((X-x)**2+(Z-z)**2||1),0,1);
     const a=p.x-x-(X-x)*u,b=p.z-z-(Z-z)*u,d=Math.hypot(a,b);
     if(d<r&&d>.0001){p.x+=a*(r/d-1);p.z+=b*(r/d-1)}

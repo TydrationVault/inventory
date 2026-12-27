@@ -1,7 +1,7 @@
 // All measurements in metres. Gaps between the six sections of ironwork
 // line up with the dashed crossings, the curb ramps and the visitor routes.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=2612271115';
+import {batch,boxVisible,signInk} from './tackle.js?v=2612271115';
 import {streetBeds} from './solids.js?v=0728212e06';
 const ink=0x123247, blue=0x206073,brass=0xcb8842, ivory=0xffedd1, white=0xfff8ea;
 const walks=[-49,-25,0,23,50.9],tau=2*Math.PI;
@@ -254,7 +254,13 @@ export function avenue(scene,idx){
  const parent=new T.Group();parent.name='Shore Street';scene.add(parent);
  const b=batch();
  paving(parent,b);railing(b);landscape(b);backdrop(b);signage(parent,b);
- const street=b.mesh(parent);street.castShadow=street.receiveShadow=true;
+ const street=b.staticMesh(parent);street.castShadow=street.receiveShadow=true;
+ // The long street's bounding sphere extends halfway down the beach.
+ // Cull with the tight box instead when the town is behind the camera.
+ street.geometry.computeBoundingBox();
+ const bounds=street.geometry.boundingBox.clone().setFromObject(parent);
+ const c=bounds.getCenter(new T.Vector3()),r=bounds.getSize(new T.Vector3()).multiplyScalar(.5);
+ const showStreet=(cam,shadow)=>{parent.visible=shadow||boxVisible(cam,c.x,c.y,c.z,r.x,r.y,r.z)};
  let k=0;
  // Baked pavement, old paint, hedge rail and drainage stubs are replaced
  // by complete surfaces, never layered over the old crossing paint.
@@ -263,5 +269,5 @@ export function avenue(scene,idx){
   if(a>=104&&a<11788||a>=11996&&a<159612)continue;
   idx[k++]=a;idx[k++]=idx[i+1];idx[k++]=idx[i+2]
  }
- return idx.subarray(0,k)
+ return {triangles:idx.subarray(0,k),showStreet}
 }

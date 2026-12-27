@@ -1,4 +1,4 @@
-// The existing beach bar mesh is centered on (19.5, 3.5). Local +Z is the ramp.
+// The existing beach bar mesh is centered on (27.5, 27.5). Local +Z is the ramp.
 // Each static batch draws once. Coco uses separate head, bill and wing pivots.
 import * as T from './three.js?v=18a1fb25';
 import {batch,signInk} from './tackle.js?v=2612271115';
@@ -220,7 +220,7 @@ function bartender(root){
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let talking=0,near=false;
  return {speak(){talking=2.9},animate(t,dt,m){
-  const x=m.x-19.5,z=m.z-4.9,close=z>0&&Math.hypot(x,z)<6;
+  const x=m.x-27.5,z=m.z-28.9,close=z>0&&Math.hypot(x,z)<6;
   if(!near&&close)talking=2.2;
   near=close;talking=Math.max(0,talking-dt);
   const a=calm?0:t;
@@ -235,7 +235,7 @@ function bartender(root){
  }}
 }
 export function tiki({scene,player,m,me,others,views,audio}){
- const root=new T.Group();root.name="Coco’s Tiki Bar";root.position.set(19.5,0,3.5);scene.add(root);
+ const root=new T.Group();root.name="Coco’s Tiki Bar";root.position.set(27.5,0,27.5);scene.add(root);
  barArt(root);const coco=bartender(root);
  let glass=null,until=0,prev=null,held=null;
  // Only the owner receives a receipt. Viewers receive the color of a held cup

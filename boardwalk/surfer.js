@@ -49,16 +49,16 @@ export function rentalBoard173(parent,display=false){
  const base=group(parent,'Sunbreak surfboard');
  const deck=board(base,true);deck.scale.set(1.1,1,1.08);
  if(display)return base;
- const foam=trail(base);
- return {base,board:true,boat:true,animate(t,speed){
-  const v=Math.min(1,speed/4.4);
-  deck.position.y=.06+.022*sin(t*3.3);
-  deck.rotation.set(.012*sin(3.58*t)-v*.03,0,(base.userData.bank||0)*.78+.018*sin(t*3.3));
+ const foam=trail(base,true);
+ deck.position.y=.056;
+ return {base,board:true,boat:true,animate(t,speed,passenger,motion){
+  const v=Math.min(1,speed/5.8),edge=motion?.lean||0;
   foam.visible=speed>.1;
   if(foam.visible){
-   foam.scale.set(1.03+v*.31+.039*sin(9*t),1,1.1+v*.55);
-   foam.position.set(-.65*deck.rotation.z,.035,-.26+.073*cos(10*t));
-   foam.children[0].material.opacity=v*(.81+.12*sin(13*t))
+   foam.scale.set(1+v*.31+.04*sin(9*t),.27+1.91*Math.abs(edge),1.1+v*.55);
+   foam.position.set(-.23*edge,.035,-.26+.073*cos(10*t));
+   foam.rotation.z=-(motion?.bank||0)*.87;
+   foam.children[0].material.opacity=v*(.71+.12*sin(13*t))
   }
  }}
 }
@@ -97,13 +97,18 @@ function ring(parent,radius){
  for(let i=0;i<40;i++)if(i%5!==4)b.panel(p(i,radius),p(i+1,radius),p(i+1,radius-.066),p(i,radius-.066),i%5===0?white:sun);
  b.mesh(obj,true);return obj
 }
-function trail(parent){
+function trail(parent,carve=false){
  const obj=group(parent,'Wake'),b=batch();
  // Broken curls of foam on either side of the active swimmer.
  for(const g of [-1,1])for(let i=0;i<14;i++){
   const x=(.295+.028*i+.045*cos(i*17))*g,z=.46-.128*i;
   const w=.026+.015*sin(i*9),d=.075+.038*cos(i*11);
   b.panel([x-w,0,z],[x,0,z+d],[x+w,0,z],[x+.026*g,0,z-d],i%3?0xc7ffff:0xfbfff2)
+ }
+ // Rental-board rail spray shares a draw with the wake.
+ if(carve)for(const g of [-1,1])for(let i=0;i<22;i++){
+  const a=i/22,x=g*(.29+.22*a+.065*sin(41*i)),z=.26-1.35*a,h=.075+.43*a*(1-a)*(1+.94*cos(17*i));
+  b.tri([x,.03,z],[x+g*.034,h,z-.058],[x+.015,.02,z-.12],0xf1ffff)
  }
  const foam=b.mesh(obj,true);
  foam.material.transparent=true;foam.material.depthWrite=false;
@@ -218,7 +223,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   model=p;kai.add(p.group);refresh?.()
  }).catch(e=>{if(!signal?.aborted)console.warn('Surfer',e.message)});
  // A pair of stitched gold panels on the shore side of the dinghy's sail.
- const mend=group(stageRoot,'Sail patch',43.9,2.92,30.20),patch=batch();
+ const mend=group(stageRoot,'Sail patch',75,2.92,61.86),patch=batch();
  const sail=batch();
  const seam=(u,v)=>[0,2.185+v*4.76,.04-.815+u*(1-v)*2.23];
  const bands=[0,.043,.124,.161,.62,.67,.75,.83,1];
@@ -227,7 +232,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   sail.panel(seam(0,a),seam(1,a),seam(1,c),seam(0,c),
    [0,0x11455b,0x30c7cb,0x11455b,0xfff4cf,0xeba534,0xdb4e35,0x15506a,0xfdf0c8][j])
  }
- const cloth=group(stageRoot,'Kai’s mainsail',43.9,0,30.2);
+ const cloth=group(stageRoot,'Kai’s mainsail',75,0,61.86);
  sail.mesh(cloth,true);
  patch.box(0,0,0,.032,.69,.85,0xffb649);
  for(const side of [-1,1])for(let i=-2;i<=2;i++){
@@ -323,7 +328,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   }
   landing.visible=shore;
   if(shore){landing.position.set(launch.x,.034,launch.z);landing.rotation.y=time*.54}
-  const goal=stage==='mend'?{x:42.1,z:29.9}:beacon||(grab?rack:water?compass:shore?launch:npc);
+  const goal=stage==='mend'?{x:74.7,z:58.8}:beacon||(grab?rack:water?compass:shore?launch:npc);
   const size=Math.min(2,1+Math.max(0,Math.hypot(goal.x-m.x,goal.z-m.z)-8)*.04);
   target.visible=!touring&&navigation&&(!!beacon||stage!=='done');
   target.position.set(goal.x,(beacon?2.65:grab?2.7:water?1.13:shore?.69:3.13+(name.scale.y-1)*.86)+.108*sin(time*3.2)+.22*(size-1),goal.z);

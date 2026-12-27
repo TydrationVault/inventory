@@ -39,12 +39,16 @@ export function upgradeCoast(p,color,norm,idx){
  raise(180480,185681,1.32,2.08,1.36); // café
  // Use the original five pier sections. The first is ten metres wide
  // and its last plank extends to 7.015625, beyond the nominal 7 m joint.
+ // Extend the actual sand surface out to the new wash line. These are
+ // the four ground strips, spanning the full visible coast.
+ for(let i=11894;i<11996;i++)if(p[3*i+2]===34)p[3*i+2]=60.1;
  const spans=[229007,230751,233343,235935,238527];
  for(const [j,base] of spans.entries()){
   const end=spans[j+1]||241119;
+  if(j)move(base,end,0,27);
   for(let i=base;i<end;i++){
    const q=3*i,y=p[q+1],z=p[q+2],part=i-base;
-   const pileZ=(j*8)+(z<j*8+3?1.02:5.02);
+   const pileZ=(j?27:0)+j*8+(z<(j?27:0)+j*8+3?1.02:5.02);
    if(!j&&part<380)p[q]*=entranceWidth(z)/5;
    if(part>=380&&part<800){
     // Cap timbers and piling heads move together. Feet remain on the sand.
@@ -63,22 +67,23 @@ export function upgradeCoast(p,color,norm,idx){
    }else{
     // Keep lamp heads level and both ends of every timber at deck height.
     const lamp=part>=(j?1816:968);
-    p[q+1]+=lift517(lamp?j*8+3.02:z)
+    p[q+1]+=lift517(lamp?(j?27:0)+j*8+3.02:z)
    }
   }
  }
  for(let i=255207;i<258372;i++)p[3*i+1]+=lift517(2.77);
- // Flat viewing points midway between lamps. Keep the wheel and the
- // descent to the two fishing bays clear of telescope bases.
- move(262668,264151,.37,-4);
- move(264151,265634,-.37,-14);
+ // Keep the two viewing points on the flat section, between the lamps.
+ move(262668,264151,.37,23);
+ move(264151,265634,-.37,13);
  for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]);
  // Whole lifeguard tower, including stair and roof flag, in coast.bin.
  move(295868,300520,...towerShift);
  // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
  move(300520,303126,-19,0);
+ move(312725,314089,19,21);
+ move(315125,316161,50,1); // beach ball clear of the sand passage
  // Move floor, ramp, roof, shell, stock and stools as one unit.
- move(305754,311033,4.5,-8.5);
+ move(305754,311033,12.5,15.5);
  raise(306992,310427,1.72,2.41,1.41); // beach bar
  for(const [a,b] of [[300520,301884],[303126,304490],[312725,314089]])raise(a,b,.25,1.4,1);
  // Anchor sidewalk seats against fenced stretches between the crossings.
@@ -87,8 +92,9 @@ export function upgradeCoast(p,color,norm,idx){
  move(187441,188321,3.5,-.6);
  // Re-seat the five original benches and lamps along rail sections. The
  // town-side approach now remains clear across the full length of the deck.
- for(const [a,b,dx] of [[192751,193120,-10],[201332,201701,-25.4],[206706,207075,16.16],[212080,212449,12],[217732,218101,0]])move(a,b,dx,3.44);
+ for(const [a,b,dx] of [[192751,193120,-9],[201332,201701,-25.4],[206706,207075,16.16],[212080,212449,12],[217732,218101,0]])move(a,b,dx,3.44);
  for(const [a,b,dx] of [[193120,193695,-1.10],[198403,198978,0],[203777,204352,-9.50],[209429,210004,7.7],[214803,215378,1.10]])move(a,b,dx,4.02);
+ move(190397,190675,-31.5,0,5/12); // stair gap between -64 and -59
  move(201054,201332,-7.5,0,7/12); // rail opening west of the pier arch
  move(206428,206706,7.5,0,7/12);
  move(226041,227524,-12,0); // telescope
@@ -117,7 +123,7 @@ export function upgradeCoast(p,color,norm,idx){
  }
  for(const [l,r,top,end] of flights){
   const dir=Math.sign(end-top),dz=(end-top)/risers;
-  const sections=Math.ceil((r-l)/5.4);
+  const sections=Math.ceil((r-l)/(top===-6?8:5.4));
   for(let i=0;i<risers;i++){
    const z=top+i*dz,Z=z+dz,y=2-(i+.5)*2/risers,Y=i===risers-1?0:y-2/risers;
    for(let j=0;j<sections;j++){
@@ -160,10 +166,13 @@ export function upgradeCoast(p,color,norm,idx){
  // Dark timber under the physical plank gaps. Keep the seams, without
  // flickering strips of sky or sand between the planks on low camera angles.
  // Do not interpolate a single face across a change in grade.
- for(const [r,z,Z] of [[65.99,-5.99,-1.01],[4.99,-1.02,1],[4.99,1,7.02],[3.99,7.02,8],[3.99,8,32],[3.99,32,39],[3.99,39,44]]){
+ for(const [r,z,Z] of [[65.99,-5.99,-1.01],[4.99,-1.02,1],[4.99,1,7.02],[3.99,7.02,8],[3.99,8,59],[3.99,59,66.015625]]){
   const h=1.976+lift517(z),H=1.976+lift517(Z);
   const R=r===4.99?entranceWidth(Z)-.01:r;
   quad([-r,h,z],[r,h,z],[R,H,Z],[-R,H,Z],1,1,[95,64,47]);
+  // The underside faces the beach. A dedicated face keeps ordinary
+  // backface culling for the rest of the coast and seals the lamp bases.
+  quad([-r,h-.057,z],[r,h-.057,z],[R,H-.057,Z],[-R,H-.057,Z],1,-1,[160,111,72]);
   if(r>5)continue;
   beam(0,.18,z,Z,h-.34,H-.34,.29,[94,62,44]);
   for(const side of [-1,1]){
@@ -172,10 +181,6 @@ export function upgradeCoast(p,color,norm,idx){
    quad([x+side*.092,h-.052,z],[x+side*.092,h+.005,z],[X+side*.092,H+.005,Z],[X+side*.092,H-.052,Z],0,side,[185,126,78])
   }
  }
- // Terminate the original pier at the new tangent. The final spans of
- // handrail still have both end caps and meet the circular perimeter.
- for(let j=241275*3+2;j<241301*3;j+=3)p[j]=Math.min(44,p[j]);
- for(let j=242087*3+2;j<242875*3;j+=3)p[j]=39.023+(p[j]-39.023)*.69;
  // Keep the arch, its posts and arch bulbs. Omit both ticket windows,
  // their braces and trim, the striped booth farther along the pier, three
  // redundant planks, the square deck, pavilion and rides. Keep all boats.
@@ -194,7 +199,14 @@ export function upgradeCoast(p,color,norm,idx){
   if(a>=15272&&a<15350||a>=15584&&a<15662||a>=15818&&a<15896)continue;
   if(a>=257182&&a<257208)continue; // remaining ticket-booth foot in front of the arch
   if(a>=11980&&a<=135455&&Math.max(p[a*3+2],p[b*3+2],p[c*3+2])< -25.1 && Math.max(p[a*3+1],p[b*3+1],p[c*3+1])>.034)continue;
-  if(a>=229007&&a<241119&&spans.some(base=>a>=base+260&&a<base+380||a>=base+800&&a<base+968&&(Math.floor((a-base-800)/28)%3===1)))continue;
+  // Preserve the extended 66 m approach but retire the old end span.
+  if(a>=241119&&a<243711||a>=317197&&a<318233)continue;
+  // Full-width clear span through the sand. The two abutments are
+  // landward of the passage and in the sea, beyond the ATV's limits.
+  if(a>=229007&&a<241119&&spans.some(base=>
+   a>=base+260&&a<base+380||
+   a>=base+380&&a<base+968&&(p[a*3+2]>3&&p[a*3+2]<62||
+    a>=base+800&&Math.floor((a-base-800)/28)%3===1)))continue;
   idx[end++]=a;idx[end++]=b;idx[end++]=c
  }
  return idx.subarray(0,end)

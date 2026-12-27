@@ -1,3 +1,4 @@
+import {paceRider} from './riders518.js';
 // Local visitors follow complete trips. They share player rigs and the
 // walking surface, but never acquire a player ID or call a game action.
 import * as T from './three.js?v=18a1fb25';
@@ -147,7 +148,7 @@ export function itinerary(stop,booth,i){
  const centre=stop>0?1.14:stop<-10?-.96:.07;
  const x=centre+offset*.698;
  const steps=[[entry,-18.72],[entry,-17.12],[entry+offset*.55,-15.66],[entry+offset*.55,-9.72],
- [shore+offset*.55,-9.72],[shore+offset*.55,-9.4],[shore+offset*.55,-6],[shore+offset*.55,-4.85],[x,-3.56],[x,1],[x,8],[x,31.95],[x,39],[x,44.04],[x-.69,48],
+ [shore+offset*.55,-9.72],[shore+offset*.55,-9.4],[shore+offset*.55,-6],[shore+offset*.55,-4.85],[x,-3.56],[x,1],[x,8],[x,39],[x,59],[x,65],[x-.69,booth.z-3],
   local(booth,offset*.8,5.21),local(booth,[-1.14,1.14,-1.67,1.67][i],i<2?1.4:2.42)];
  return trail(steps)
 }
@@ -248,17 +249,17 @@ function steering(g,base,yaw,dt,locals,cam,door,crowd){
 // fishing bays and doors. 'taken' keeps two groups from choosing the same one.
 const west=kiosks[1],south=kiosks[0],north=kiosks[2];
 export const haunts={
- stage:{at:[[-.69,66.35],[.69,66.35],[-.7,64.96],[.7,64.96]],face:[[0,73.2]],stay:[16,25],say:'stage'},
- gull:{at:[[-9.1,61.1],[-9.1,56.8]],face:[[-16,63.3],[-16,56.3]],stay:[13,18],say:'gull'},
+ stage:{at:[[-.69,121.35],[.69,121.35],[-.7,119.96],[.7,119.96]],face:[[0,128.2]],stay:[16,25],say:'stage'},
+ gull:{at:[[-3.1,101.1],[-3.1,102.8]],face:[[-16,113.3],[-16,106.3]],stay:[13,18],say:'gull'},
  shop:{at:[market149.at(-1.16,3.68),market149.at(.36,3.51)],face:[[market149.x,market149.z]],stay:[12,20],say:'shop'},
- sit:{at:[[9.6,55.2],[10.3,56.5]],face:[[0,60]],stay:[16,26],say:'sit'},
- talk:{at:[[4.6,62.7],[5.55,63.4]],face:[[5.55,63.4],[4.6,62.7]],stay:[14,22],say:'talk'},
+ sit:{at:[[1.6,105.2],[2.3,106.5]],face:[[0,115]],stay:[16,26],say:'sit'},
+ talk:{at:[[2.1,89.7],[3.1,90.4]],face:[[3.1,90.4],[2.1,89.7]],stay:[14,22],say:'talk'},
  rings:{at:[local(south,1.9,5.9),local(south,2.8,5.5)],face:[[south.x,south.z]],stay:[14,20],say:'watch'},
  cans:{at:[local(west,-.95,6.3),local(west,.95,6.4)],face:[[west.x,west.z]],stay:[14,20],say:'watch'},
  hoops:{at:[local(north,-1.9,5.9),local(north,-1.05,6.9)],face:[[north.x,north.z]],stay:[14,20],say:'watch'}
 };
 export const beaches={
- drink:{at:[[17,7.35],[16,7.75]],face:[[17.2,5],[16.6,5]],stay:[13,17],say:'drink'},
+ drink:{at:[[25,31.35],[24,31.75]],face:[[25.2,29],[24.6,29]],stay:[13,17],say:'drink'},
  castle:{at:[[12.9,7.5],[13.75,6.75]],face:[[13.75,6.75],[12.9,7.5]],stay:[16,24],say:'sand'},
  cove:{at:[[-6.5,7.5],[-5.75,6.65]],face:[[-5.75,6.65],[-6.5,7.5]],stay:[16,24],say:'sand'}
 };
@@ -266,10 +267,10 @@ const taken=new Set();
 export function excursion(route,booth,i,kind,slot){
  const place=haunts[kind]||beaches[kind],spot=place.at[slot],face=place.face[slot%place.face.length],offset=i===0?0:i===1?.83:i===2?-.86:1.54;
  let steps,from=route.length;
- if(haunts[kind])steps=[route.walk(route.length),local(booth,offset*.8,5.3),spot];
+ if(haunts[kind])steps=[route.walk(route.length),local(booth,offset*.8,5.3),[0,spot[1]],spot];
  else{
   from=route.route.find(p=>p.z===-4.85).d;const x=spot[0]>0?8.1:-8;
-  steps=[route.walk(from),[x+offset*.7,-3.3],[x+offset*.7,3.4],[spot[0]>0?13+offset*.4:-7+offset*.3,spot[0]>0?9.4:5.4+offset*.3],spot]
+  steps=[route.walk(from),[x+offset*.7,-3.3],[x+offset*.7,3.4],[spot[0]>0?13+offset*.4:-7+offset*.3,spot[0]>0?9.4:5.4+offset*.3],...(kind==="drink"?[[20.3,31.8]]:[]),spot]
  }
  const t=trail(steps);
  // Back from an outing they wait clear of the throw line, where the walk home starts.
@@ -460,167 +461,31 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
  }
  return {size,stop,tick,serve,people,get ready(){return state==='arrive'||state==='wait'}}
 }
-// Local leisure traffic. Closed routes meet the same berth in the same
-// direction, so neither lap changes nor landings need a position reset.
-// Bake rounded corners and arc lengths once, not once per visitor per frame.
-function circuit(side,points){
- const path=[];
- let length=0,segment=1;
- function append(x,z){
-  x*=side;
-  const prev=path.at(-1);
-  if(prev)length+=Math.hypot(x-prev.x,z-prev.z);
-  path.push({x,z,d:length})
- }
- append(...points[0]);
- for(let i=1;i<points.length;i++){
-  const [x,z]=points[i],a=points[i-1],b=points[(i+1)%points.length];
-  const dist=p=>Math.hypot(p[0]-x,p[1]-z);
-  const r=.49*Math.min(dist(a),dist(b));
-  for(let k=0;k<=16;k++){
-   const t=k/16,l=r*(1-t)**2/dist(a),h=r*t*t/dist(b);
-   append(x+l*(a[0]-x)+h*(b[0]-x),z+l*(a[1]-z)+h*(b[1]-z))
-  }
- }
- append(...points[0]);
- function sample(d,object){
-  if(d<path[segment-1].d)segment=1;
-  while(segment<path.length-1&&path[segment].d<d)segment++;
-  const a=path[segment-1],b=path[segment],u=clamp((d-a.d)/(b.d-a.d));
-  object.x=a.x+u*(b.x-a.x);object.z=a.z+u*(b.z-a.z)
- }
- return {length,sample}
-}
-function trails(side,sea){
- // Leave the patrol launch, quest hull, fishing marks and rescue buoy
- // unobstructed. Each sand circuit stays on its own side of the pier.
- if(sea){
-  const x=side>0?26:23,exit=side>0?[31,35]:[27,39];
-  return [
-   [[x,34],[x+3,34],exit,[38,41],[38,48],[27,52],[21.5,46],[x-3,38],[x-3,34]],
-   [[x,34],[x+3,34],exit,[34,42],[29,44],[25,54],[18,50],[18,47],[x-3,47],[x-3,34]],
-   [[x,34],[x+3,34],exit,[39,40],[45,44],[39,53],[33,50],[30,43],[x-3,40],[x-3,34]]
-  ]
- }
- return side>0?[
-  [[26,25],[32,25],[32,15],[26,11],[16,13],[14,18],[18,25],[22,25]],
-  [[26,25],[30,25],[31,19],[28,16],[26,21],[17,22],[16,25],[22,25]],
-  [[26,25],[30,25],[32,17],[27,11],[14,11],[7,16],[8,25],[22,25]]
- ]:[
-  [[26,25],[31,25],[30,17],[24,13],[21,17],[15,19],[15,25],[23,25]],
-  [[26,25],[30,25],[30,19],[26,16],[20,18],[10,18],[9,22],[16,25],[23,25]],
-  [[26,25],[31,25],[29,19],[23,16],[20,10],[8,11],[7,19],[14,25],[23,25]]
- ]
-}
-function landing(scene,x,z,sea,color,tx,tz){
- const b=batch(),cream=0xfff5de;
- if(sea){
-  // A shore-parallel landing with clear water at both ends and low
-  // bumpers alongside the hull. No posts across the launch channel.
-  for(let i=-6;i<=6;i++)b.box(x+i*.283,.063,z-1.237,.274,.105,1.08,i%2?0xc6915f:0xe0b077);
-  for(const dx of [-1.54,1.54]){
-   b.tube(x+dx,-.32,z-1.04,x+dx,.39,z-1.04,.092,.092,0x5a4536,10);
-   b.tube(x+dx,.26,z-1.04,x+dx,.33,z-1.04,.099,.099,cream,10);
-   b.box(x+dx,.075,z-.678,.51,.144,.096,0x142d3d)
-  }
- }
- b.box(tx,.016,tz,1.27,.025,2.46,color);
- for(const s of [-1,1])for(const r of [.95,1.11])b.box(tx,.031,tz+s*r,1.25,.009,.077,cream);
- b.tube(tx-.45,.098,tz-.66,tx+.45,.098,tz-.66,.092,.092,cream,12);
- const mesh=b.mesh(scene);mesh.name=sea?'Beach landing':'Rider towel'
-}
+// These four actors are the existing beach visitors. They only draw when
+// near the camera. Riding the same fixed-step pilot lap never consumes a
+// player's local steering, contact, or race inputs.
 function rider(scene,signal,contact,id,side,sea){
  const g=character(scene,signal,id,null),actor=g.root;
  const paint=[0x0d95a2,0xe89b1e,0x2b70c1,0xb34c89][id-9];
  const vehicle=new T.Group(),craft=leisureCraft(vehicle,signal,paint,sea);
- actor.name='Leisure rider';actor.rotation.order='YXZ';
- vehicle.name=sea?'Leisure hull':'Leisure quad';scene.add(vehicle);
- const shadow=contact(.93,.74,.42);scene.add(shadow);
- if(!sea)vehicle.add(contact(1.58,2.55,.53));
- const roads=trails(side,sea),paths=roads.map(points=>circuit(side,points));
- const x=roads[0][0][0]*side,z=roads[0][0][1],yaw=side*PI*.5;
- const step=sea?-1.18:1.25,tx=sea?x+1.28:x-side*1.46,tz=sea?29.63:27.98;
- landing(scene,x,z,sea,paint,tx,tz);
- const stroll=Math.hypot(tx-x,tz-z-step)/1.24;
- const stride=Math.atan2(tx-x,tz-z-step);
- const point={},look={},pose={role:'recline',age:0,amount:0},rest=11.7+(id%4)*2.61;
- const stepOff={role:'dismount',side:sea?side:-side,sea,amount:0};
- let lap=id%3,path=paths[lap],distance=path.length*[.56,.19,.24,.68][id-9];
- let speed=sea?6.1:3.85,sideStep=0,bank=0,age=0,rounds=0;
- let mode='ride',roll=0;
- const change=next=>{mode=next;age=0;g.fresh=true};
- function cruise(t,dt,locals){
-  const left=path.length-distance,cruise=(sea?6.76:4.07)+.49*Math.sin(.81*t+id);
-  const stop=rounds===1,brake=sea?4.5:3.2;
-  let goal=stop?Math.min(cruise,Math.sqrt(2*brake*left)):cruise,offset=0;
-  path.sample(distance,point);
-  path.sample(Math.min(path.length,distance+1),look);
-  const heading=Math.atan2(look.x-point.x,look.z-point.z);
-  const u=Math.sin(heading),v=Math.cos(heading);
-  // Ease aside ahead of swimmers and walkers. Brake to a stop when
-  // the narrow approach to the dock or parking area is occupied.
-  const room=smooth(Math.min(distance,left)/5);
-  for(const p of locals){
-   if(!p||Math.abs(p.y)>1.36)continue;
-   const dx=p.x-point.x,dz=p.z-point.z,a=dx*u+dz*v,b=dx*v-dz*u;
-   if(a< -1.9||a>9||Math.abs(b)>2.18)continue;
-   const nudge=(b>0?-1:1)*(sea?2.48:1.02)*room*smooth((9-a)/6);
-   if(Math.abs(nudge)>Math.abs(offset))offset=nudge;
-   if(a>0&&Math.abs(b-nudge)<1.6)goal=Math.min(goal,Math.max(0,(a-2.12)*1.27));
-   else goal=Math.min(goal,(sea?2.61:1.53)+Math.max(0,a*.37))
-  }
-  sideStep+=(offset-sideStep)*(1-Math.exp(-3.6*dt));
-  speed+=clamp(goal-speed,-(goal<1?8:brake)*dt,2.69*dt);
-  const advance=Math.min(speed*dt,left);
-  distance+=advance;roll=(roll+advance/.31)%tau;
-  path.sample(distance,point);
-  path.sample(Math.min(path.length,distance+.75),look);
-  const a=distance>=path.length-.05?yaw:Math.atan2(look.x-point.x,look.z-point.z);
-  if(!sea&&sideStep&&!valid(point.x+v*sideStep,point.z-u*sideStep))sideStep=0;
-  vehicle.position.set(point.x+v*sideStep*room,0,point.z-u*sideStep*room);
-  const turn=around(a,vehicle.rotation.y);
-  bank+=(clamp(-turn*.63,-.23,.23)-bank)*(1-Math.exp(-5*dt));
-  vehicle.rotation.y+=turn*(1-Math.exp(-10*dt));
-  if(distance>=path.length){
-   vehicle.position.set(x,0,z);vehicle.rotation.y=yaw;
-   lap=(lap+1)%paths.length;path=paths[lap];distance=0;
-   if(stop){speed=0;rounds=0;change('dock')}
-   else rounds++
-  }
- }
- return (t,dt,cam,locals)=>{
-  age+=dt;
-  if(mode==='ride')cruise(t,dt,locals);
-  else if(mode==='dock'&&age>.73)change('dismount');
-  else if(mode==='dismount'&&age>1.01)change('walk');
-  else if(mode==='walk'&&age>=stroll)change('sunbathe');
-  else if(mode==='sunbathe'&&age>=rest)change('return');
-  else if(mode==='return'&&age>=stroll)change('mount');
-  else if(mode==='mount'&&age>1.01)change('ride');
-  vehicle.userData.route=lap;vehicle.userData.state=mode;
-  const p=vehicle.position;
-  vehicle.visible=!!g.model&&cam.position.distanceToSquared(p)<94*94;
-  craft.base.userData.roll=roll;craft.base.userData.bank=bank;
-  if(vehicle.visible)craft.animate(t,speed,false);
-  const transfer=mode==='mount'||mode==='dismount',walking=mode==='walk'||mode==='return';
-  const away=walking||mode==='sunbathe'?1:transfer?smooth(mode==='mount'?1-age:age):0;
-  const fraction=mode==='sunbathe'?1:walking?clamp(mode==='return'?1-age/stroll:age/stroll):0;
-  const lie=mode==='sunbathe'?clamp((Math.min(age,rest-age)-.36)/1.81):0;
-  const ride=1-away,height=sea?.115*smooth((z+step+(tz-z-step)*fraction-32.18)/.46):0;
-  const root=actor.position;
-  root.set(p.x+(tx-x)*fraction,craft.base.position.y*ride+height*away+.31*Math.sin(PI*away),
-   p.z+step*away+(tz-z-step)*fraction);
-  const face=mode==='sunbathe'?0:mode==='return'||mode==='mount'?stride+PI:stride;
-  const want=vehicle.rotation.y+around(face,vehicle.rotation.y)*away;
-  actor.rotation.y+=around(want,actor.rotation.y)*(away?1-Math.exp(-8.3*dt):1);
-  actor.rotation.x=craft.base.rotation.x*ride;
-  actor.rotation.z=craft.base.rotation.z*ride;
-  shadow.visible=away>.83&&!!g.model;
-  if(shadow.visible){shadow.position.set(root.x,height+.041,root.z);shadow.scale.y=1+1.66*lie}
-  if(!visible(g,cam,dt,1.62,94))return;
-  pose.age=t;pose.amount=lie;stepOff.amount=away;
-  g.model.group.userData.beachPose=transfer?stepOff:lie>0?pose:null;
-  animate(g,t,walking,null,away<.5?(sea?'ski':'atv'):'')
+ const kind=sea?'ski':'atv',sample=paceRider(kind,side>0?.07:.57);
+ vehicle.name='Course visitor · '+kind;scene.add(vehicle);
+ const shade=sea?null:contact(1.58,2.55,.53);if(shade)vehicle.add(shade);
+ return (t,dt,cam)=>{
+  const state=sample(Date.now()*.001);
+  const y=state.y-state.compression;
+  actor.position.set(state.x,y,state.z);
+  const animateNow=visible(g,cam,dt,1.62,85);
+  vehicle.visible=actor.visible;
+  if(!actor.visible)return;
+  vehicle.position.copy(actor.position);
+  actor.rotation.set(state.pitch,Math.PI-state.yaw,state.bank,'YXZ');
+  vehicle.rotation.copy(actor.rotation);
+  if(shade)shade.visible=y<.09;
+  if(!animateNow)return;
+  craft.animate(t,state.speed,false,state);
+  g.model.group.userData.ride518=state;
+  animate(g,t,false,null,kind)
  }
 }
 // Who notices the player, and how. Reads only what is on this screen: a wave, a splash, a catch, a perfect round, a cape, a dog.

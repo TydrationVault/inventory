@@ -290,33 +290,59 @@ export function actions(v,r,group){
     return
    }
    if(surfStage==='surfboard'){
-    // Left foot forward, rear knee flexed and both arms counterbalancing the rail.
-    const bank=group.userData.boardBank173||0,drive=Math.min(1,speed/4.4);
-    const pulse=sin(3.3*surfTime),drop=.114+.075*drive+.023*pulse+.12*Math.abs(bank);
+    const ride=group.userData.ride518;
+    const bank=ride?.bank||0,drive=Math.min(1,Math.abs(ride?.speed??speed)/4.4);
+    const upright=smooth(ride?.stance??1),paddle=1-upright;
+    const pulse=sin(3.3*surfTime),drop=(.097+.075*drive+.023*pulse+.12*Math.abs(bank))*upright;
     const feet=both.map(([side])=>pos(side+'Foot')[1]);
-    for(let i=0;i<v.body.n;i++){W[16*i+13]-=drop;W[16*i+12]-=bank*.19}
-    rot('Hips',Y,-.84);
-    body(.085+.071*drive,.46+.08*pulse,bank*.62,.015);
-    rot('Neck',Y,.53);
+    for(let i=0;i<v.body.n;i++){W[16*i+13]-=drop;W[16*i+12]+=bank*.14*upright}
+    rot('Hips',Y,-.84*upright);
+    body((.085+.071*drive)*upright-.205*paddle,(.46+.08*pulse)*upright,bank*.56*upright,.015-.57*paddle);
+    rot('Neck',Y,.53*upright);
     for(const [side,g] of both){
-     const front=g>0;
-     reach(side+'UpLeg',side+'Leg',side+'Foot',[front?.039:.068,feet[+front],front?.266:-.31],[-.84,.05,front?.98:-.46]);
-     direct(side+'Foot',side+'ToeBase',[-.80,-.46,front?.56:.06]);
-     arm(side,[front?.25:-.48,1.022+.08*pulse+bank*g,.55*g-.055],[front?.18:-.4,-.49,.75*g],.19)
+     const front=g>0,cycle=surfTime*(3.2+3*drive)+(front?0:Math.PI);
+     if(upright>.03){
+      reach(side+'UpLeg',side+'Leg',side+'Foot',[front?.039:.068,feet[+!front],(front?.266:-.31)*upright],[-.84,.05,front?.98:-.46]);
+      direct(side+'Foot',side+'ToeBase',[-.80,-.46,front?.56:.06])
+     }else{
+      rot(side+'Leg',X,.14+.08*g*pulse);rot(side+'Foot',X,.81)
+     }
+     const shoulder=front?.25:-.48;
+     const stroke=[g*(.38+.095*sin(cycle)),1.245+.512*cos(cycle),.158+.36*sin(cycle)];
+     const balance=[shoulder,1.022+.08*pulse+bank*g,.55*g-.055];
+     const target=stroke.map((x,i)=>x*paddle+balance[i]*upright);
+     arm(side,target,[.16*g,.61*cos(cycle)*paddle-.46*upright,.94*paddle+.75*g*upright],.19)
     }
     return
    }
    if(mounted515){
-    // Settle onto the saddle and solve the shoulders, handlebars and
-    // footrests as two-link chains, keeping the wrists together on turns.
-    const sea=surfStage!=='atv',bob=(sea?.014:.007)*sin(surfTime*(sea?4:11));
-    for(let i=0;i<v.body.n;i++)W[16*i+13]-=.096-bob+(sea?.032:0);
+    const jet=surfStage!=='atv',ride=group.userData.ride518;
+    const lean=ride?.lean||0,steer=-.43*(ride?.steer||0);
+    const pace=Math.min(1,Math.abs(ride?.speed||0)/10);
+    const leg=group.scale.y,seat=(jet?.766:.826);
+    const shift=(seat-group.position.y)/leg-pos('Hips')[1];
+    // Anchor hips to the saddle at every avatar height. Contact targets
+    // below are in chassis space, converted to rig units before solving.
+    for(let i=0;i<v.body.n;i++){
+     W[16*i+13]+=shift;
+     W[16*i+12]-=lean*.051;
+     W[16*i+14]+=.014+.049*pace
+    }
     const duck=group.userData.under516||0;
-    body(.24+.026*cos(4*surfTime)+.63*duck,0,.01*sin(surfTime),-.07-.12*duck);
+    const tuck=.24+.13*pace+.39*duck+(ride?.compression||0)*.62;
+    body(tuck,steer*.53,lean*(jet?.23:.44),-.07-.12*duck);
     for(const [side,g] of both){
-     reach(side+'UpLeg',side+'Leg',side+'Foot',[.27*g,sea?.29:.36,.133],[.28*g,.05,1]);
-     direct(side+'Foot',side+'ToeBase',[.05*g,-.44,.88]);
-     arm(side,[.307*g,sea?1.025:1.064,.46],[.034*g,-.2,1],1.25)
+     const ankle=side+'Foot',scale=group.scale.x;
+     const y=(jet?.201:.292)-group.position.y;
+     reach(side+'UpLeg',side+'Leg',ankle,[.295*g/scale,y/leg+pos(ankle)[1]-shift,.062/scale],[.38*g,.05,1]);
+     direct(ankle,side+'ToeBase',[.05*g,-.44,.88]);
+     const grip=[.307*g*cos(steer)/scale,((jet?.995:1.05)-group.position.y)/leg,(.522-.307*g*sin(steer))/scale];
+     const forward=[sin(steer),-.21,cos(steer)];
+     const wrist=sub(grip,mul(forward,.084/scale));
+     arm(side,wrist,forward,1.33);
+     // Correct the hand centre for different finger and palm sizes.
+     const offset=sub(grip,palm(side));
+     if(norm(offset)>.006)arm(side,plus(wrist,offset),forward,1.33)
     }
     return
    }

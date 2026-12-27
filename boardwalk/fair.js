@@ -298,14 +298,14 @@ function build(scene,k,lamps){
  if(roofLights.length)group.userData.updateRoof=bulbs(canopy,roofLights);
  return group
 }
-// Catenaries between dock lamps leave the casting arc and boardwalk
+// Catenaries between dock lamps leave the Vault stage and boardwalk
 // entrance open. They share one mesh and one animated light pass.
 function festoons(scene,lamps){
  const wire=batch();
  const glass=batch();
  for(const [i,[x,y,z]] of lampPositions.entries()){
 
-  if(!i||i===2)continue;
+  if(!i||i===5)continue;
   const [X,,Z]=lampPositions[i-1],count=Math.ceil(Math.hypot(x-X,z-Z)/.72);
   // Carry the string around the outside of the booths. A straight chord
   // through a long section of the circle would run through the new roofs.

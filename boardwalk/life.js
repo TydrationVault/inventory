@@ -45,6 +45,13 @@ async function scenery(signal){
     pos[j]+=chairShift[0];pos[j+2]+=chairShift[1]
    }
   }
+  // Move each complete accessory with its matching solid and sitter.
+  if(i===2||i===3)for(let j=0;j<pos.length;j+=3){
+   const x=pos[j],z=pos[j+2];
+   if(i===3&&z<17){pos[j]+=26;pos[j+2]+=33}
+   if(i===2&&x<18){pos[j]+=61;pos[j+2]+=24}
+   if(i===2&&x>=18&&x<26){pos[j]+=25;pos[j+2]+=7}
+  }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.BufferAttribute(pos,3));
   geo.setAttribute('normal',new T.BufferAttribute(normal,3,true));

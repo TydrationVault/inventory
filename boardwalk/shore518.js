@@ -7,8 +7,8 @@ import {between} from './traffic5165.js?v=2612271115';
 import {pierGate} from './land.js?v=2612271115';
 const tau=2*Math.PI;
 const people=[
- ['lounger',21.2,18,0,{body:'fem',height:1.01,skin:'#b07650',hair:'bob',hairColor:'#381e17',top:'tank',topColor:'#10b5ba',bottomColor:'#fff9e1',glasses:'shades'}],
- ['lounger',22.8,18,0,{body:'fem',height:.99,skin:'#ebad80',hair:'ponytail',hairColor:'#e0aa5a',topColor:'#fff4cd',bottomColor:'#34668e',glasses:'shades'}],
+ ['lounger',46.2,25,0,{body:'fem',height:1.01,skin:'#b07650',hair:'bob',hairColor:'#381e17',top:'tank',topColor:'#10b5ba',bottomColor:'#fff9e1',glasses:'shades'}],
+ ['lounger',47.8,25,0,{body:'fem',height:.99,skin:'#ebad80',hair:'ponytail',hairColor:'#e0aa5a',topColor:'#fff4cd',bottomColor:'#34668e',glasses:'shades'}],
  ['builder',-10,25.98,0,{body:'masc',height:.94,skin:'#cf8f64',hair:'short',hat:'cap',hatColor:'#009396',topColor:'#ffd95e',bottomColor:'#1b597a'}],
  ['talk',-17.8,-14.6,1.16,{body:'masc',top:'hoodie',hair:'short',topColor:'#205977',bottomColor:'#f1d6ab',skin:'#94583c'}],
  ['talk',-16.46,-14.48,-1.15,{body:'fem',hair:'wavy',hairColor:'#713a21',topColor:'#f1674c',bottom:'jeans',bottomColor:'#294464',skin:'#e1ab80'}],
@@ -88,7 +88,7 @@ function flock(scene){
  return (t,cam)=>birds.forEach(({g,wings},i)=>{
   const k=i%3,pod=i<3,a=t*(pod?.125:-.097)+i*.19+(pod?.18:2);
   const dx=34*Math.cos(a),dz=-14*Math.sin(a);
-  g.position.set((pod?-9:16)+34*Math.sin(a),8.3+1.54*k+1.1*Math.sin(a*2+i)+(pod?0:2.1),(pod?23:42)+14*Math.cos(a)-1.9*k);
+  g.position.set((pod?-9:16)+34*Math.sin(a),8.3+1.54*k+1.1*Math.sin(a*2+i)+(pod?0:2.1),(pod?32:69)+14*Math.cos(a)-1.9*k);
   g.visible=cam.position.y>-.04&&cam.position.distanceToSquared(g.position)<76*76;if(!g.visible)return;
   g.rotation.set(-.054*Math.cos(2*a+i),Math.atan2(dx,dz)+(pod?0:Math.PI),(pod?-1:1)*(.07+.32*Math.abs(Math.sin(a))),'YXZ');
   const beat=t*8.9+i*3.24,glide=Math.max(0,Math.sin(t*1.05+i*2));
@@ -155,7 +155,7 @@ function wayfinding(scene){
   for(const y of [mid-unit*1.74,mid+unit*1.64,sill-.2])frame.tube(x,y,z,x,y+.122,z,.079,.079,0xd99e51)
  }
  frame.mesh(scene);
- directory(scene,0,mid,z-.076,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sculptures  ·  Mack',1,2]],true);
+ directory(scene,0,mid,z-.076,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sand  ·  Marina',1,2]],true);
  directory(scene,0,mid,z+.076,1,[['Beach House',0,0],['Studio  ·  Arena',1,2],['Cottage',-1,1]],true);
  // Give each street junction its nearest destinations instead of
  // repeating a full directory every few steps.
@@ -163,8 +163,8 @@ function wayfinding(scene){
   const town=x<0?[['Cottage',-1,0],['Beach House',1,1],['Arena',1,2]]:
    x>20?[['Boxing Arena',-1,2],['Free Studio',1,0],['Beach House',-1,1]]:
    [['Beach House',-1,0],['Arena  ·  Studio',1,2],['Cottage',-1,1]];
-  const sea=x<0?[['Beach Rentals',-1,2],['Mack  ·  Sand',1,1],['Pier Games',-1,0]]:
-   x>20?[['Tiki Bar',1,1],['Kai  ·  Surfing',0,2],['Pier Games',1,0]]:
+  const sea=x<0?[['Marina  ·  ATV',1,2],['Mack  ·  Sand',1,1],['Pier Games',-1,0]]:
+   x>20?[['Tiki Bar',1,1],['Surf School',-1,2],['Pier Games',1,0]]:
    [['Pier & Vault',1,0],['Tiki Bar  ·  Kai',-1,1],['Rentals  ·  Mack',1,2]];
   directory(scene,x,2.86,-17.2,1,town);
   directory(scene,x,2.86,-17.2,-1,sea)

@@ -370,8 +370,8 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
    // A dog waits on the dry sand when its owner heads out to sea.
    if(!town.room||outside){
     const pose=self?town.surf?.pose:others.get(id)?.sea;
-    if(pose==='surfboard')goal={x:-27.5,z:31.37,r:0};
-    else if(pose==='paddle'||pose==='swim')goal={x:47.25,z:31.52,r:0}
+    if(pose==='surfboard')goal={x:65,z:58.37,r:0};
+    else if(pose==='paddle'||pose==='swim')goal={x:47.25,z:58.52,r:0}
    }
    if(town.room&&!outside)goal=atHome(p,q,o,goal,face);
    const d=dist(q,goal),snap=!g.visible||d>9;

@@ -13,22 +13,22 @@ const prizes=kiosks.find(k=>k.id==='prizes');
 const beside=(k,u,v)=>[k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c];
 // Dot stands between the two shops, facing the plaza. Her spot is outside the
 // counter's own talk zone, so a visit to the counter works as before.
-const [dotX,dotZ]=beside(prizes,-1.55,5.35);
+const [dotX,dotZ]=[3.95,73];
 // key: the arrow's stop. mark: the badge above the person. shop: titles of the
 // windows that belong to this person.
 export const folk={
- kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[37,3.72,12.25],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
+ kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[63,3.72,45.25],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
  pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x,6.32,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
- marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[13.4,5.72,60],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
+ marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[5.5,5.72,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,4.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
- coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[19.5,4.02,7.35],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
- mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-35,5.5,21.2],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
+ coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[27.5,4.02,31.35],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
+ mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-45,5.5,48.2],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
  rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x,6.32,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
 };
 const newcomers={
- dot:{x:dotX,z:dotZ,y:2,home:Math.atan2(-dotX,60-dotZ),talk:1.75,beside:[prizes.x,prizes.z],label:'Dot  ·  Arcade',
+ dot:{x:dotX,z:dotZ,y:2,home:-PI/2,talk:1.75,beside:[prizes.x,prizes.z],label:'Dot  ·  Arcade',
   look:{body:'fem',build:'average',skin:'#8d5a3b',hair:'pigtails',hairColor:'#2a1a22',mouth:'grin',top:'jersey',topColor:'#f04e6a',accent:'#ffd257',bottom:'shorts',bottomColor:'#1d3f74',shoes:'hightops',shoeColor:'#ffd257',hat:'headset',hatColor:'#19b0a8'}},
  juniper:{x:48.8,z:-26.6,y:0,home:-.42,talk:2.2,beside:[43,-27.2],label:'Juniper  ·  Homes',
   look:{body:'fem',build:'curvy',skin:'#e0a77d',hair:'bun',hairColor:'#8b3f22',mouth:'smile',top:'flannel',topColor:'#c4553c',accent:'#fff1d2',bottom:'overalls',bottomColor:'#365a7c',shoes:'boots',shoeColor:'#7a4a2c',glasses:'round',glassesColor:'#5a3a22'}}
@@ -37,25 +37,25 @@ const newcomers={
 // sea: out in the water, the arrow leads to the beach first. deck: only counts
 // up on the pier, never from the sand below it.
 export const stops={
- dotGuide:[...beside(prizes,-1.42,6.40),2.6,'Dot · Arcade host','On the round dock, in front of the gap between Pier Supply and the Prize Shop.'],
+ dotGuide:[2.75,73,2.6,'Dot · Arcade host','On the walkway between Pier Supply and the Prize Shop.'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the free Studio.'],
- beachEast:[30,31,4,'Water’s edge','The end of the sand on Kai’s side.'],
- beachWest:[-33,30,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
- beachFarWest:[-56,28,5,'Far end of the beach','Follow the sand past Mack’s tower to the very end.'],
- compassRose:[0,60,4,'The big compass','In the floor in the middle of the round pier.','deck'],
- pierMiddle:[0,20,3.5,'Middle of the pier','Walk through the arch and along the planks.','deck'],
- jumpSpot:[3.2,38,2.2,'Jump spot','At the pier rail on the Tiki Bar side.','deck'],
- buoy1:[43.2,41.5,4.5,'Buoy 1','In the water off Kai’s beach.','sea'],
- redBoat:[54.8,51.1,5,'The red boat','Swim out from Kai’s beach.','sea'],
- beacon:[32,57,5,'Striped beacon','In the water between Kai’s beach and the round pier.','sea'],
- pierBack:[0,79,6,'Behind the round pier','Open water past The Vault.','sea'],
- westMark:[-31,39,4.5,'Open water off Mack’s beach','Straight out from the jet ski pickup.','sea'],
- mooredBoat:[17.8,40.3,3,'Moored fishing boat','Walk up its ramp from the sand.'],
- sailboat:[40.8,28.9,3.5,'Kai’s sailboat','On the sand near the water, past the surfboards.'],
- gearEast:[50.6,53.2,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
- gearMid:[42.2,58.5,4,'Sunken gear 2','On the seabed past the red boat.','sea'],
- gearFar:[41.4,65,4,'Sunken gear 3','On the seabed, the farthest one.','sea'],
- ...Object.fromEntries(bayPoints.map(({x,z,number},i)=>['bay'+(i+1),[x,z,2.2,'Fishing Bay '+number,'Along the outer rail of the round pier.','deck']]))
+ beachEast:[30,58,4,'Water’s edge','The end of the sand on Kai’s side.'],
+ beachWest:[-40,57,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
+ beachFarWest:[-111,58.8,5,'Far end of the beach','Follow the sand past Mack’s tower to the very end.'],
+ compassRose:[0,115,4,'The big compass','In the floor in the middle of the round pier.','deck'],
+ pierMiddle:[0,38,3.5,'Middle of the pier','Walk through the arch and along the planks.','deck'],
+ jumpSpot:[5.2,97.5,2.2,'Jump spot','At the pier rail on the Tiki Bar side.','deck'],
+ buoy1:[47.5,85,4.5,'Buoy 1','In the water off Kai’s beach.','sea'],
+ redBoat:[51.8,105.1,5,'The red boat','Swim out from Kai’s beach.','sea'],
+ beacon:[73,110,5,'Striped beacon','In the water between Kai’s beach and the round pier.','sea'],
+ pierBack:[0,135,6,'Behind the round pier','Open water past The Vault.','sea'],
+ westMark:[-31,89,4.5,'Open water off Mack’s beach','Straight out from the jet ski pickup.','sea'],
+ mooredBoat:[-50,70.9,3,'Moored fishing boat','Follow the marina ramp to the second slip.'],
+ sailboat:[74.7,58.8,3.5,'Kai’s sailboat','On the sand near the water, past the surfboards.'],
+ gearEast:[42,121,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
+ gearMid:[48,126,4,'Sunken gear 2','On the seabed past the red boat.','sea'],
+ gearFar:[54,131,4,'Sunken gear 3','On the seabed, the farthest one.','sea'],
+ ...Object.fromEntries(bayPoints.map(({x,z,number},i)=>['bay'+(i+1),[x,z,2.2,'Fishing Bay '+number,'Take the fishing pier beside Bait & Tackle.','deck']]))
 };
 
 const BOOK='Harbor Book';
@@ -110,7 +110,7 @@ function crew(env,onReady){
   }).catch(e=>{if(!signal?.aborted)console.warn('Story figure',e.message)})
  }
  // The two keepers who had no name yet get a small plate under their awning.
- for(const [name,x,y,z,face] of [['Marlow',13.38,4.15,60,-PI/2],['Rosie',...trainer149.at(0,.2).flatMap((v,i)=>i?[v]:[v,4.58]),trainer149.yaw]]){
+ for(const [name,x,y,z,face] of [['Marlow',5.48,4.15,83,-PI/2],['Rosie',...trainer149.at(0,.2).flatMap((v,i)=>i?[v]:[v,4.58]),trainer149.yaw]]){
   const plate=new T.Group();plate.position.set(x,y,z);plate.rotation.y=face+PI;root.add(plate);
   sign(plate,.98,.27,0,0,0,name)
  }

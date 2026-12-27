@@ -1,10 +1,10 @@
 // Copper and enameled iron. Each of the six amber panes is bounded by
-// physical mullions, a skirt and a vented cap. No camera-facing light disks.
+// physical mullions, a skirt and a vented cap, with a soft glow at night.
 import {batch} from './tackle.js?v=2612271115';
 import {lift517,pierGate} from './land.js?v=2612271115';
 import {lampPositions} from './dock.js?v=7f56554600';
 const iron=0x122c40,blue=0x185169,bronze=0xb96c36,rim=0xefbb67;
-export function lightPier(scene,p,idx){
+export function lightPier(scene,p,idx,uniform){
  const b=batch(),pane=batch(),headings=[];
  const ring=(x,y,z,h,r,R,t,n=8)=>b.tube(x,y,z,x,y+h,z,r,R,t,n);
  const sleeve=(x,z,y,top)=>{
@@ -70,23 +70,40 @@ export function lightPier(scene,p,idx){
   b.tube(side*(x+.166),y-.35,z,X,y,z,.042,.029,bronze);
   lantern(X,y+.401,z,1.12)
  }
- for(const [j,end] of [233343,235935,238527,241119,243711].entries()){
-  replace(end-784,end);
-  if(j===4)continue;
-  const z=11.02+8*j,y=lift517(z);
+ for(const end of [233343,235935,238527,241119,243711])replace(end-784,end);
+ for(const z of [11.02,19.02,27.02,38.02,46.02,54.02,62.02]){
+  const y=lift517(z);
   for(const x of [-3.55,3.55]){
-   sleeve(x,z,y+2,y+5.07);
-   b.tube(x,y+5.055,z-.62,x,y+5.055,z+.62,.047,.047,iron);
-   ring(x,5.06+y,z,.125,.083,.04,rim);
-   for(const dz of [-.56,.56]){
-    b.tube(x,y+4.67,z,x,y+5.04,z+dz,.035,.033,bronze,6);
-    lantern(x,y+5.476,z+dz,1.105)
-   }
+   sleeve(x,z,y+2,y+5.07);lantern(x,y+5.476,z,1.105)
   }
  }
  for(const [x,y,z] of lampPositions)lantern(x,y,z,.98);
- const post=b.mesh(scene);post.name='Boardwalk • lantern frames';post.castShadow=true;
- const glass=pane.mesh(scene,true);glass.name='Boardwalk • inset glass';glass.userData.headings=headings;
+ const post=b.staticMesh(scene);post.name='Boardwalk • lantern frames';post.castShadow=true;
+ // Billboards for the glass glow reuse the existing pane draw. A red
+ // marker on six coincident vertices identifies each halo to the shader.
+ headings.push([-52,13.05,118]);
+ for(const p of headings)pane.panel(p,p,p,p,0xff0000);
+ const glass=pane.staticMesh(scene,true);glass.name='Boardwalk • inset glass';glass.userData.headings=headings;
+ const mat=glass.material;
+ mat.transparent=true;mat.depthWrite=false;mat.forceSinglePass=true;
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.night518=uniform.night518;
+  shader.vertexShader='varying vec2 aura;varying float halo;uniform float night518;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   halo=1.-step(.01,color.g);aura=vec2(0.);
+   if(halo>.5){
+    int k=gl_VertexID%6;
+    aura=vec2(k==0||k==3||k==5?-1.:1.,k==0||k==1||k==3?-1.:1.);
+    mvPosition.xy+=aura*night518*(position.y>11.?4.2:1.27);
+    gl_Position=projectionMatrix*mvPosition;
+   }`);
+  shader.fragmentShader='varying vec2 aura;varying float halo;uniform float night518;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   if(halo>.5){
+    float d=dot(aura,aura);
+    outgoingLight=vec3(1.,.46,.086);
+    diffuseColor.a=night518*.50*max(0.,1.-d)/(1.+9.*d);
+   }else outgoingLight+=vec3(.51,.22,.085)*night518;
+   #include <opaque_fragment>`);
+ };
  let j=0;
  for(let i=0;i<idx.length;i+=3){
   if(remove[idx[i]])continue;

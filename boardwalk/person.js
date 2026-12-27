@@ -469,10 +469,13 @@ export async function person(avatar,signal){
   if(mounted515){distance=blend=0;air=null}
   const water=surfStage==='paddle'||surfStage==='swim';
   if(surfStage==='surfboard'){
-   // Keep soles on the same rolling deck as the hull, with a level head.
-   group.rotation.set(.012*Math.sin(3.58*surfTime)-Math.min(1,speed/4.4)*.03,0,
-    (group.userData.boardBank173||0)*.78+.018*Math.sin(surfTime*3.3));
-   group.position.set(0,floorY+.107+.022*Math.sin(surfTime*3.3),0);
+   // The board and rider share the waterline pivot. Rotate about the
+   // pelvis when popping up, then keep the soles planted on the deck.
+   const ride=group.userData.ride518;
+   const proneAmount=1-(ride?.stance??1),spill=Math.min(1,Math.max(0,Math.min((ride?.wipe||0)*3,(1.57-(ride?.wipe||0))*5)));
+   const rock=proneAmount*Math.PI*.5;
+   group.rotation.set(rock,0,spill*.66);
+   group.position.set(.93*spill,floorY+.105+.205*proneAmount-.29*spill,.045-.98*scale*Math.sin(rock));
    standing173=true
   }else if(standing173){
    standing173=false;group.rotation.set(0,0,0);group.position.set(0,floorY,0);group.userData.boardBank173=0

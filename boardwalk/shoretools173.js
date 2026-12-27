@@ -1,3 +1,4 @@
+import {treasureSand} from './land.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
 import {icon} from './catch-art.js?v=173';
 const clip=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -143,7 +144,7 @@ export function shoreTools({scene,cam,root,canvas,signal,player,others,m,input,a
  const hud=node('div','','shore173'),status=node('span'),stop=node('button','Stop'),dig=node('button','Dig');
  hud.hidden=true;hud.append(status,dig,stop);root.append(hud);
  stop.type=dig.type='button';stop.onclick=()=>end();dig.onclick=()=>digNow();
- const sand=(x,z)=>Math.abs(x)>=4.25&&Math.abs(x)<=65.5&&z>=-.65&&z<=33.16&&surface(x,z)?.[1]==='sand';
+ const sand=treasureSand;
  const ok=()=>!signal.aborted&&!document.hidden&&available();
  function end(message){
   if(!flight&&!hunt)return;
@@ -170,7 +171,7 @@ export function shoreTools({scene,cam,root,canvas,signal,player,others,m,input,a
   const f=flight;f.yaw+=dx;f.pitch=clip(f.pitch+dy,-1.51,1.51);
   const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=Math.cos(f.pitch),speed=dt*(jog?31:7);
   const vert=Number(held.has('Space')||!!jump)-Number(held.has('KeyC'));
-  f.at.x=clip(f.at.x+speed*(x*c-z*s*k),-110,110);f.at.z=clip(f.at.z+speed*(x*s+z*c*k),-80,190);
+  f.at.x=clip(f.at.x+speed*(x*c-z*s*k),-135,110);f.at.z=clip(f.at.z+speed*(x*s+z*c*k),-80,190);
   f.at.y=clip(f.at.y+speed*(vert+z*Math.sin(f.pitch)),.33,75)
  }
  function key(e){
@@ -213,7 +214,7 @@ export function shoreTools({scene,cam,root,canvas,signal,player,others,m,input,a
  }
  function digNow(){if(!hunt?.ready)return;if(hunt.busy)hunt.queued=true;else sample('dig')}
  function start(h){
-  end();if(!ok()||!sand(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Gear.');
+  end();if(!ok()||m.y>.25||!sand(m.x,m.z))return report('Stand on dry beach sand, then choose your detector in Gear.');
   show('hunt');status.textContent='Starting sweep…';
   hunt={tier:h.tier,u:.67,v:0,tone:0,next:0,msg:0,seq:++seq};sample('begin')
  }
@@ -221,7 +222,7 @@ export function shoreTools({scene,cam,root,canvas,signal,player,others,m,input,a
   if(!flight&&!hunt)return;
   if(!ok()){end();return}
   if(flight){flyStep(dt,x,z,dx,dy,jog,jump);return}
-  if(!sand(m.x,m.z)){end('Detector stowed. Return to the sand to sweep.');return}
+  if(m.y>.25||!sand(m.x,m.z)){end('Detector stowed. Return to the sand to sweep.');return}
   const g=hunt,now=performance.now();if(looking)dx=dy=0;
   g.u=clip(g.u+mouseX*.009+dx*2.35,-1,1);g.v=clip(g.v-mouseY*.012-dy*3,-1,1);
   mouseX=mouseY=0;coords(player,g);
