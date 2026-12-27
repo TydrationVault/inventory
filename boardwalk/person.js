@@ -1,7 +1,7 @@
 import {mastery} from './mastery.js?v=d4719300';
-import {actions} from './poses.js?v=7f56554600';
+import {actions} from './poses.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=7f56554600';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=0728212e06';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -17,11 +17,11 @@ function stride(v,phase,k,run,span,pace){
  };
  // Lead with the pelvis, pass body weight over the planted foot, then
  // counter-rotate through the ribs and shoulders. Keep the head steady.
- const drive=.35+.65*pace,armBeat=a+run*.54;
+ const drive=.35+.65*pace,armBeat=a-.13+run*.38;
  const lead=Math.cos(a+.04),transfer=Math.sin(a+.08+run*.38);
  const roll=(.052-.016*run)*transfer;
- const twist=(.15-.02*run)*lead*drive, chest=(.176+.04*run)*Math.cos(armBeat-.07)*drive;
- const lean=(.115+.09*run+.022*Math.cos(2*a-.36))*drive;
+ const twist=(.106+.039*run)*lead*drive, chest=(.129+.094*run)*Math.cos(armBeat-.07)*drive;
+ const lean=(.065+.134*run+.022*Math.cos(2*a-.36))*drive;
  rotate('Hips',Y,-twist);rotate('Hips',Z,roll);
  rotate('Spine',Y,twist+.4*chest);rotate('Spine',Z,-roll-.046*transfer);
  rotate('Spine',X,.68*lean);
@@ -89,7 +89,12 @@ function stride(v,phase,k,run,span,pace){
   // ribs and bring each wrist back inward on the forward swing.
   const swing=sign*Math.cos(armBeat+.07);
   const forward=.5-.5*swing;
-  const u=(.12+.22*run+(.52+.21*run)*swing)*drive;
+  const u=(.107+.288*run+(.383+.31*run)*swing)*drive;
+  // The clavicle glides slightly forward on reach. Flex the wrist late
+  // and retain daylight between a broad chest and the inside of the elbow.
+  const girth=v.cfg.c.build==='broad'?.07:v.cfg.c.build==='curvy'?.065:v.cfg.c.build==='slim'?-.019:.015;
+  rotate(s+'Shoulder',Y,.077*sign*swing*drive);
+  rotate(s+'Hand',Y,.135*sign*forward*drive);
   const flex=.25+(.23+1.07*run-(.15-.145*run)*sign*Math.cos(armBeat-.29))*drive;
   const arm=(from,to,side,theta)=>{
    const b=at(W,r.i[s+from]),c=at(W,r.i[s+to]);
@@ -97,8 +102,8 @@ function stride(v,phase,k,run,span,pace){
    aim(W,r,s+from,s+to,[mix(dx/n,sign*side,k),mix(dy/n,-Math.cos(theta),k),mix(dz/n,-Math.sin(theta),k)])
   };
   rotate(s+'Shoulder',Z,sign*(.10+.045*run)*forward*drive);
-  arm('Arm','ForeArm',.26+.12*run+.07*swing,u);
-  arm('ForeArm','Hand',.102-(.305+.15*run)*forward,u-flex);
+  arm('Arm','ForeArm',.226+girth+.089*run+.045*swing,u);
+  arm('ForeArm','Hand',.06+girth-(.181+.185*run)*forward,u-flex);
   arm('Hand','HandMiddle4',.042-.22*forward,u-flex+.07+.108*sign*Math.sin(armBeat-.22));
  }
 }
@@ -167,8 +172,7 @@ vec3 move516(vec3 p) {
  varying vec3 toEye;
  uniform float bias;
  #ifdef HANDS
- // Both starter bodies share the same bind mesh. The rig supplies one
- // knuckle bone per hand. Bend distal joints in bind space before skinning.
+ attribute vec4 grasp;
  uniform vec4 fingers;
  void curl(inout vec3 point,inout vec3 normal0,float pivot,float radians0){
    float c=cos(radians0),s=sin(radians0);
@@ -193,19 +197,21 @@ vec3 move516(vec3 p) {
  #endif
  vec3 local=move516(position),n=normal;
  #ifdef HANDS
- float grip=position.x<0.?fingers.x:fingers.y;
- if(grip>0. && abs(position.x)>.24 && abs(position.x)<.34 && position.y>.77 && position.y<.92){
-   if(position.y<.874){
-     bool indexFinger=position.z+.25*position.y>.305;
-     float bend=-sign(position.x)*grip;
-     if(indexFinger&&position.x<0.)bend*=1.-fingers.z;
-     if(position.y<.826)curl(local,n,.826,.88*bend);
-     if(position.y<.846)curl(local,n,.846,1.31*bend);
-     if(fingers.z>0.)curl(local,n,.873,1.34*bend);
-   }else if(position.x<0.&&fingers.w>0.){
-     float thumb=smoothstep(.104,.135,position.z)*fingers.w;
-     local.zy+=vec2(.046,.033)*thumb;
-   }
+ float signHand=sign(position.x);
+ float grip=signHand<0.?fingers.x:fingers.y;
+ if(grasp.x>.5){
+  float f=grasp.w,len=grasp.z;
+  if(grasp.x<4.5){
+   float press=grip*(1.-(grasp.x<1.5&&signHand<0.?fingers.z:0.));
+   float bend=-signHand*press;
+   if(f>.75)curl(local,n,grasp.y-len*.75,.76*bend);
+   if(f>.5)curl(local,n,grasp.y-len*.5,1.18*bend);
+   if(f>.22)curl(local,n,grasp.y-len*.22,.96*bend);
+  }else{
+   local.x-=signHand*.022*grip*f;
+   local.z-=.045*grip*f*f;
+   if(signHand<0.)local.zy+=vec2(.036,.031)*f*fingers.w;
+  }
  }
  #endif
  N=mat3(modelMatrix*m)*n;
@@ -282,7 +288,7 @@ export async function person(avatar,signal){
   const indices=visibleIndices(A,e,hide);if(!indices.length)return;
   const g=new T.BufferGeometry();
   const attribute=(name,data,n)=>g.setAttribute(name,new T.BufferAttribute(data,n));
-  attribute('position',A.pos,3);attribute('normal',A.nrm,3);attribute('uv',A.uv,2);if(A.motion516)attribute('motion516',A.motion516,4);
+  if(A.grasp)attribute('grasp',A.grasp,4);attribute('position',A.pos,3);attribute('normal',A.nrm,3);attribute('uv',A.uv,2);if(A.motion516)attribute('motion516',A.motion516,4);
   if(A.skin){attribute('ids',A.jidx,4);attribute('weights',A.wts,4)}
   g.setIndex(new T.BufferAttribute(indices,1));
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
@@ -321,7 +327,7 @@ export async function person(avatar,signal){
  }
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
  function update(dt,distance,speed=dt>0?distance/dt:0,air,low=0){
-  v.life+=dt;v.t=v.life;pose(v);
+  v.life+=dt;v.t=v.life;v.locomotion=blend;pose(v);
   const mounted515=['atv','ski','rescue'].includes(surfStage);
   if(mounted515){distance=blend=0;air=null}
   const water=surfStage==='paddle'||surfStage==='swim';
@@ -355,6 +361,7 @@ export async function person(avatar,signal){
   jumpPose(v,air,lift,lead);
   gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
 
+  if(!surfStage&&!signal516){for(let j=0;j<2;j++)v.fingers[j]=Math.max(v.fingers[j],(.033+.06*weight+.405*run*weight)*(1-.05*Math.cos(phase*tau+j*Math.PI)))}
   if(avatar?.guard517){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)
   }

@@ -1,15 +1,16 @@
-import {furniture} from './interiors5164.js?v=60cea83301';
-import {wearable,isWearable} from './wearable5163.js?v=7f56554600';
-import {decor515} from './decor515.js?v=7f56554600';
-import {armorStand} from './stand515.js?v=7f56554600';
-import {playerAsset} from './player-asset.js?v=60cea83301';
-import {shelves} from './shelf.js?v=7f56554600';
+import {roomTile,finishRoom,planeFinish} from './villa-materials.js?v=0728212e06';
+import {furniture} from './interiors5164.js?v=0728212e06';
+import {wearable,isWearable} from './wearable5163.js?v=0728212e06';
+import {decor515} from './decor515.js?v=0728212e06';
+import {armorStand} from './stand515.js?v=0728212e06';
+import {playerAsset} from './player-asset.js?v=0728212e06';
+import {shelves} from './shelf.js?v=0728212e06';
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
 import * as T from './three.js?v=18a1fb25';
-import {miniature} from './miniatures.js?v=7f56554600';
+import {miniature} from './miniatures.js?v=0728212e06';
 import {icon} from './catch-art.js?v=d4719300';
-import {batch as part} from './tackle.js?v=7f56554600';
+import {batch as part} from './tackle.js?v=0728212e06';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,
@@ -22,18 +23,21 @@ function canvas(w,h=w){
 // Flat-shaded trim, furniture and tiny fittings are baked into one opaque
 // draw call. Paint has its own batch so a swatch change costs no geometry.
 function batch(parent){
- const pos=[],rgb=[],index=[],colors=new Map();
+ const pos=[],rgb=[],index=[],coords=[],colors=new Map();
  function face(c,a,b,d,e){
   const ax=b[0]-a[0],ay=b[1]-a[1],az=b[2]-a[2],bx=d[0]-a[0],by=d[1]-a[1],bz=d[2]-a[2];
   const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,len=Math.hypot(nx,ny,nz);
   if(len<1e-9)return;
   const light=.74+(.09*nx+.23*ny+.13*nz)/len;
-  const base=pos.length/3;
+  const base=pos.length/3,slot=roomTile(c);
+  const horizontal=Math.abs(ny)>.7*len,alongZ=Math.abs(nx)>Math.abs(nz);
+  const repeat=slot===3?1.58:slot===9?.72:slot===8?2.39:slot===5?3.516:2.45;
   let tint=colors.get(c);
   if(!tint){tint=new T.Color(c);colors.set(c,tint)}
   function point(p){
    const shade=light*(.88+.12*clamp(p[1]*1.6,0,1));
-   pos.push(...p);rgb.push(tint.r*shade,tint.g*shade,tint.b*shade)
+   pos.push(...p);rgb.push(tint.r*shade,tint.g*shade,tint.b*shade);
+   coords.push((horizontal||!alongZ?p[0]:p[2])/repeat,(horizontal?p[2]:-p[1])/repeat,slot)
   }
   point(a);point(b);point(d);index.push(base,base+1,base+2);
   if(e){point(e);index.push(base,base+2,base+3)}
@@ -43,7 +47,8 @@ function batch(parent){
   geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
   geo.setAttribute('color',new T.BufferAttribute(new Float32Array(rgb),3));geo.setIndex(index);
   const material=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
-  parent.add(new T.Mesh(geo,material));pos.length=rgb.length=index.length=0;colors.clear();return material
+  finishRoom(geo,material,coords);
+  parent.add(new T.Mesh(geo,material));pos.length=rgb.length=index.length=coords.length=0;colors.clear();return material
  }
  return {face,finish}
 }
@@ -268,7 +273,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  // once. No realtime shadow map, light source or additional draw per plank.
  const floors=[];
  function parquet(l,r,a,b,h,deck=false){
-  const w=r-l,d=b-a,g=canvas(Math.round(64*w),Math.round(64*d));
+  const w=r-l,d=b-a,density=Math.min(globalThis.matchMedia?.('(pointer:coarse)')?.matches?84:128,2048/Math.max(w,d));
+  const g=canvas(Math.round(density*w),Math.round(density*d));
   g.scale(g.canvas.width/w,g.canvas.height/d);g.translate(-l,-a);
   let seed=411;const rand=()=>(seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296;
   g.fillStyle='#875436';g.fillRect(l,a,w,d);
@@ -286,6 +292,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     x+=width
    }
   }
+  const tex=picture(g,(l+r)/2,h,(a+b)/2,w,d,true);
+  planeFinish(tex,g,deck?1:6,l,r,a,b,deck?2.36:3.14,.83);
   if(!deck){
    for(const [x,t,L,D] of [[l,a,l+.55,a],[r,a,r-.55,a],[l,a,l,a+.55],[l,b,l,b-.55]]){
     const grad=g.createLinearGradient(x,t,L,D);grad.addColorStop(0,'#301d1988');grad.addColorStop(1,'#301d1900');
@@ -298,7 +306,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     g.beginPath();g.moveTo(x,b);g.lineTo(x+W,b);g.lineTo(x+W+len*.46,b-len);g.lineTo(x+len*.46,b-len);g.closePath();g.fillStyle=glow;g.fill()
    }
   }
-  const tex=picture(g,(l+r)/2,h,(a+b)/2,w,d,true);floors.push({g,h:curY+h,tex,deck});
+  floors.push({g,h:curY+h,tex,deck});
   block((l+r)/2,(a+b)/2,w,d,.15,h-.15,false)
  }
  function shade(x,z,w,d,alpha=.56){
@@ -312,6 +320,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  function rug(x,z,w,d,color){
   const g=canvas(384,320);
   g.fillStyle=color;g.fillRect(0,0,384,320);
+  const tex=picture(g,x,.011,z,w,d,true);
+  planeFinish(tex,g,9,0,384,0,320,192,.78);
   g.strokeStyle='#ffedcc';g.lineWidth=3;g.strokeRect(9,9,366,302);g.strokeRect(15,15,354,290);
   for(let i=0;i<7;i++){
    const X=42+i*50;
@@ -322,7 +332,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   for(let i=0;i<320;i+=3){g.fillStyle='#fff5e023';g.fillRect(0,i,384,1)}
   const grad=g.createRadialGradient(192,165,42,192,165,158);
   grad.addColorStop(0,'#29161266');grad.addColorStop(1,'#23151000');g.fillStyle=grad;g.fillRect(0,0,384,320);
-  picture(g,x,.011,z,w,d,true);shade(x,z,w,d,.22)
+  shade(x,z,w,d,.22)
  }
  // Frames remain flush prints. The same inventory item on a table gets
  // a rotating figure or a closed, lit, textured solid.
@@ -637,7 +647,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     box(l,2.338,.241,w/4-.018,.793,.461,i===3?wood:oak);
     if(i!==3)box(l,2.041,.491,.199,.029,.052,brass)
    }
-   box(0,.971,.406,w+.062,.102,.838,ivory);
+   box(0,.971,.406,w+.062,.102,.838,0xfff4dd);
    for(let i=0;i<3;i++)for(let j=0;j<10;j++)box((j-4.5)*w*.1,1.159+i*.272,.034,w*.10-.008,.261,.056,i===1?mint:0xccede2);
    const sx=w*.219;
    box(sx,1.024,.422,.58,.021,.413,ink);
@@ -1108,7 +1118,30 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   spawn={...anchor(-2.25,0,1.66),yaw:0};exit=anchor(0,0,-Z+.332,2.337);
   door(0,-Z);vault=safe(-2.25,-Z+.09);
   at(-5.928,0,-Z+.439,0,()=>{
-   block(0,0,4.62,.66,2.4);furnish('kitchen')
+   block(0,0,4.62,.66,2.4);furnish('kitchen');
+   // Cabinet joinery and hardware fitted onto the source units. Leave the
+   // inset sink, extractor and cooktop unobstructed.
+   for(let i=0;i<6;i++){
+    const cx=-1.39+(i+.5)*3.7/6;
+    box(cx,.455,.317,.603,.782,.018,i===3?ink:ocean);
+    box(cx,.782,.344,.212,.018,.029,gilt);
+    if(i===3){
+     box(cx,.413,.329,.479,.416,.011,0x172432);
+     for(const dx of [-.142,0,.142])rod(cx+dx,.684,.323,cx+dx,.684,.352,.034,brass)
+    }
+    if(i!==3&&i!==4){
+     box(cx,1.951,.309,.602,.875,.021,wood);
+     box(cx,1.574,.334,.182,.021,.029,gilt)
+    }
+   }
+   for(const sign of [-1,1]){
+    box(-1.84+.218*sign,.998,.308,.423,1.964,.022,0xb3baba);
+    box(-1.84+.067*sign,1.155,.347,.031,.446,.059,ink)
+   }
+   for(const dx of [-.159,.159])for(const dz of [-.101,.125])
+    cyl(.911+dx,.912,dz,.081,.005,0x384553);
+   plant(1.992,.072,.332,.904)
+
   });
   at(-5.837,0,-3.171,0,()=>{
    block(0,0,3,1.3,.972);shade(0,0,3.26,1.61);furnish('island');
@@ -1117,6 +1150,9 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     pendant(x,0,2.65,.345);
     at(x,0,.883,0,()=>{block(0,0,.408,.41,.77);shade(0,0,.57,.57);furnish('stool')})
    }
+   for(let i=-9;i<=9;i++)box(i*.144,.447,.402,.129,.809,.023,wood);
+   box(0,.084,.412,2.73,.084,.036,ink);
+   box(0,.795,.413,2.74,.016,.037,brass);
    plant(-1.164,0,.526,.921)
   });
   sofa(-X+.68,1.711,pi/2,'0');coffee(-5.73,1.711);
@@ -1129,7 +1165,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   at(1.851,0,1.296,0,()=>{
    shade(0,0,.962,.967);block(0,0,.852,.852,1.032);
    cyl(0,.488,0,.342,.933,ink,.275);cyl(0,.075,0,.442,.126,oak);
-   cyl(0,.967,0,.482,.123,ivory);tabletop('pedestal',1.032,.394)
+   cyl(0,.967,0,.482,.123,0xfff4dd);tabletop('pedestal',1.032,.394)
   });
   at(-X+.082,0,-1.047,pi/2,()=>{
    frame('2',-.74,1.865,0,.89,1.15,true);frame('3',.73,1.865,0,.89,1.15)
@@ -1261,6 +1297,11 @@ async function showStairs149(group,signal,fallback){
   }
   g.setAttribute('color',new T.BufferAttribute(rgb,3));
   const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:i===3,opacity:i===3?.26:1,depthWrite:i!==3});
+  if(!i){
+   const coords=[];
+   for(let k=0;k<a.length;k+=3)coords.push(a[k]/2.1,(Math.abs(norm[k+1])>.7?a[k+2]:-a[k+1])/2.1,5);
+   finishRoom(g,mat,coords)
+  }
   const mesh=new T.Mesh(g,mat);mesh.name='OD_Stair_'+key;return mesh
  });
  group.add(...meshes);fallback.visible=false

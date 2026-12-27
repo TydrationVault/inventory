@@ -1,38 +1,38 @@
-import {loadInteriors} from './interiors5164.js?v=60cea83301';
-import {parcels} from './parcels5164.js?v=60cea83301';
-import {arenaFacade} from './arena516.js?v=60cea83301';
-import {mountWheel516} from './wheel516.js?v=7f56554600';
-import {vaultStage} from './vault-stage.js?v=7f56554600';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=60cea83301';
-import {enterCourt} from './court.js?v=18a1fb25';
-export {previewDog} from './pet-preview.js?v=60cea83301';
-export {dogPortrait} from './player-asset.js?v=60cea83301';
-export {reelChallenge} from './reeling.js?v=430d7eecf9';
-import {sandBeach} from './sand-beach.js?v=7f56554600';
-import {tourPanel} from './tour.js?v=7f56554600';
+import {loadInteriors} from './interiors5164.js?v=0728212e06';
+import {parcels} from './parcels5164.js?v=0728212e06';
+import {arenaFacade} from './arena516.js?v=0728212e06';
+import {mountWheel516} from './wheel516.js?v=0728212e06';
+import {vaultStage} from './vault-stage.js?v=0728212e06';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=0728212e06';
+import {enterCourt} from './court.js?v=0728212e06';
+export {previewDog} from './pet-preview.js?v=0728212e06';
+export {dogPortrait} from './player-asset.js?v=0728212e06';
+export {reelChallenge} from './reeling.js?v=0728212e06';
+import {sandBeach} from './sand-beach.js?v=0728212e06';
+import {tourPanel} from './tour.js?v=0728212e06';
 export {shoreAction} from './beach.js?v=7f56554600';
-export const loadSand=()=>import('./contest.js?v=430d7eecf9');
+export const loadSand=()=>import('./contest.js?v=0728212e06');
 export {activity} from './activity.js?v=430d7eecf9';
-import {kiosks,nearestGame} from './layout.js?v=7f56554600';
-export {loadGame} from './fair.js?v=7f56554600';
-import {fairground} from './fair.js?v=7f56554600';
+import {kiosks,nearestGame,wheelStand} from './layout.js?v=0728212e06';
+export {loadGame} from './fair.js?v=0728212e06';
+import {fairground} from './fair.js?v=0728212e06';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=7f56554600';
+import {pier,rod,spots,shop} from './tackle.js?v=0728212e06';
 import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=95408f1d';
 import {icon} from './catch-art.js?v=d4719300';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=60cea83301';
-import boxes516 from './solids.js?v=60cea83301';
-import * as street from './land.js?v=60cea83301';
-import {valid,slots,clamp,surface} from './land.js?v=60cea83301';
-import {neighborhood,tourHeight} from './neighborhood.js?v=60cea83301';
-import {clearWardrobe} from './wardrobe.js?v=7f56554600';
-import {person,dispose} from './person.js?v=7f56554600';
-import {coast} from './scene.js?v=60cea83301';
-import {controls} from './controls.js?v=60cea83301';
-import {soundscape} from './audio.js?v=7f56554600';
+import {life} from './life.js?v=0728212e06';
+import boxes516 from './solids.js?v=0728212e06';
+import * as street from './land.js?v=0728212e06';
+import {valid,slots,clamp,surface} from './land.js?v=0728212e06';
+import {neighborhood,tourHeight} from './neighborhood.js?v=0728212e06';
+import {clearWardrobe} from './wardrobe.js?v=0728212e06';
+import {person,dispose} from './person.js?v=0728212e06';
+import {coast} from './scene.js?v=0728212e06';
+import {controls} from './controls.js?v=0728212e06';
+import {soundscape} from './audio.js?v=0728212e06';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
@@ -398,7 +398,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const angle=.81*pull*pull+(end-.81)*(1-(1-f)**3);
   wheel516.rotation.z=-angle;
   const peg=Math.floor(angle/step+.5);
-  if(peg!==spin.last&&Math.hypot(m.x+3,m.z-39)<9&&!room){audio.wheel516(0);spin.last=peg}
+  if(peg!==spin.last&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<9&&!room){audio.wheel516(0);spin.last=peg}
   if(seconds>7.75){
    spin.done();spin=spinQueue.shift()||null;if(spin)spin.start=performance.now();
    return false
@@ -417,11 +417,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // Offsets only affect the rendered pose. The room coordinates remain authoritative.
   const old=b.clone(),angle=a.pivot.rotation.y;
   restore517=()=>{b.copy(old);a.pivot.rotation.y=angle};
-  const z=38.12-.95*side;
-  a.pivot.position.x+=(-2.82-b.x)*mix;
+  const [x,z]=wheelStand.at(.88+.91*side,.64+.56*side);
+  a.pivot.position.x+=(x-b.x)*mix;
   a.pivot.position.z+=(z-b.z)*mix;
   a.pivot.position.y=2;
-  a.pivot.rotation.y=-Math.PI/2;
+  a.pivot.rotation.y=wheelStand.yaw-Math.PI;
   info.pull517={age,side,pull:clamp((age-.78)/.34,0,1),walking:age<.5||side>0&&side<1||back>0}
  }
 
@@ -779,7 +779,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const show517=perform517(time);
    if(show517&&!tour&&!room&&!current){
     const narrow=cam.aspect<.85;
-    cam.position.set(narrow?4.7:2.45,4.02,37.95);cam.lookAt(-3,3.97,39);cam.updateMatrixWorld();player.pivot.visible=true;
+    const [wx,wz]=wheelStand.at(1.05,narrow?8.12:5.87);cam.position.set(wx,4.02,wz);cam.lookAt(wheelStand.x,3.97,wheelStand.z);cam.updateMatrixWorld();player.pivot.visible=true;
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!tour&&vaultStation.camera(dt)){
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
@@ -801,7 +801,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
-   stall(dt,time,p);fair?.update?.(dt,time,m);water(time);water.depth517(cam,time);ambient?.(time,dt,cam,p,others,room||current||tour||paused||arcade||surf?.wet?null:town?.aim148);
+   stall(dt,time,p);fair?.update?.(dt,time,m);water(time);water.depth517(cam,time);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
+   ambient?.(time,dt,cam,p,others,quiet?null:town?.aim148,quiet);
    if(!arcade){vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
@@ -842,7 +843,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const task=(promise,weight)=>promise.then(result=>{signal.throwIfAborted();report(weight);return result});
   const all=Array.from(others.values());
   [water,ambient,stall]=await Promise.all([task(coast(scene,renderer,signal),.31),
-   task(life(scene,signal).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
+   task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
    loadInteriors(signal),...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,

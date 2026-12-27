@@ -1,8 +1,9 @@
+import {avenue} from './esplanade.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
-import {moveFleet} from './voyage5163.js?v=7f56554600';
-import {lightPier} from './lanterns.js?v=60cea83301';
-import {lift517,pierGate} from './land.js?v=60cea83301';
-import {batch} from './tackle.js?v=7f56554600';
+import {moveFleet} from './voyage5163.js?v=0728212e06';
+import {lightPier} from './lanterns.js?v=0728212e06';
+import {lift517,pierGate} from './land.js?v=0728212e06';
+import {batch} from './tackle.js?v=0728212e06';
 import {upgradeCoast} from './architecture.js?v=7f56554600';
 import {centerZ} from './dock.js?v=7f56554600';
 import * as T from './three.js?v=18a1fb25';
@@ -95,7 +96,7 @@ export async function coast(scene,renderer,signal){
  for(let i=0;i<c.length;i++){xyz[i]=pos[i]/128;c[i]=Math.pow(colors[i]/255,2.2)}
  const normals=new Int8Array(bytes,8+n*6,n*3);
  const oldCoast=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
- const triangles=lightPier(scene,xyz,oldCoast);
+ const triangles=avenue(scene,lightPier(scene,xyz,oldCoast));
  moveFleet(xyz,c,normals,triangles,scene);
  // The sea is transparent. Carry the timber piles down through the sloping sand.
  const seabed=z=>-Math.min(9,Math.max(0,(z-33.09)*.39))-.035;

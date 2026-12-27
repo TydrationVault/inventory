@@ -1,10 +1,9 @@
 // Ring Toss ends on the second miss or ninth throw. Other games last five throws. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
-import {makeStage} from './fair-stage.js?v=7f56554600';
+import {makeStage,stack} from './fair-stage.js?v=0728212e06';
 import {shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=dda5d428';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
-const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
 const names={rings:'Ring Toss',cans:'Can Knockdown',hoops:'Hoop Shot'};
 const tiers={rings:[1,4,8],cans:[3,6,10],hoops:[2,6,8]};
 const rules={rings:'Two misses end the run. Land all 9 for +15.',cans:'Aim low. Knock down 10 cans for three stars.',hoops:'Lead the moving basket. Each shot is worth 2.'};
@@ -421,14 +420,14 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  }
  function resetCans(){
   standing=stack.map(()=>true);
-  cans3d.forEach(({m,shade},i)=>{m.visible=true;m.position.set(stack[i][0]+offset,stack[i][1],0);m.rotation.set(0,0,0);shade.position.x=m.position.x;shade.visible=i<3})
+  cans3d.forEach(({m,shade},i)=>{m.visible=true;m.position.set(stack[i][0]+offset,stack[i][1],0);m.rotation.set(0,0,0);shade.position.set(m.position.x,.005,0);shade.material.opacity=1;shade.visible=i<3})
  }
  async function start(){
   if(dead)return;
   resetHands();skill.hidden=true;landed=0;replayDeadline=0;again.textContent='Play again';roundTag.textContent='Round complete';
   const turn=++epoch;keys.clear();ended=false;projectile.visible=false;stage.ballShadow.visible=false;score=0;shots=[];flight=null;charge=null;pitch=rings?0:hoops?1.65:.66;position=0;
   loading=true;offset=0;mouse=ringGoal=null;resetCans();for(const m of rings3d)m.visible=false;
-  if(net){net.g.position.x=0;net.pivot.scale.setScalar(1)}
+  if(net){net.g.position.x=0;net.pivot.scale.setScalar(1);net.pivot.rotation.set(0,0,0)}
   over.querySelector('.confetti')?.remove();
   over.hidden=true;$('footer').hidden=false;tip.hidden=false;view.focus({preventScroll:true});hint('Setting up…');help();
   $('#score').textContent='0';$('#round').textContent='1 / '+shotsPerRound;
@@ -447,6 +446,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   $('#pay').hidden=!onFinish||!options||String(options.note||'').startsWith('Practice');
   offset=Number.isFinite(options?.offset)?clamp(options.offset,-.12,.12):0;
   $('#note').textContent=options?.note||(onFinish?'':'Practice round');
+  if(court.plate)court.plate.position.x=offset;
   stage.bottles.position.x=offset;resetCans();loading=false;
   // Rebuild the released throws, including a ring or ball in flight at refresh.
   // The authority for the final result is always the server's stored round.
@@ -476,7 +476,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   flight=null;charge=null;button.disabled=false;button.classList.remove('held');projectile.visible=true;
   $('#score').textContent=score;$('#round').textContent=(shots.length+1)+' / '+shotsPerRound;
   if(!standing.some(Boolean))resetCans();
-  if(net){if(classic)net.g.position.x=rims[shots.length]+offset;else moveRim(elapsed());net.pivot.scale.setScalar(1)}
+  if(net){if(classic)net.g.position.x=rims[shots.length]+offset;else moveRim(elapsed());net.pivot.scale.setScalar(1);net.pivot.rotation.set(0,0,0)}
   bar.style.left='0%';$('footer').hidden=false;help();
   cycle=performance.now();shown=null;
   aim.hidden=rings
@@ -616,15 +616,65 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   hint(h.points?(h.points===3&&rings?'Gold bottle! +3':hoops?'Swish! +2':cans?'Down! +'+h.points:'On the bottle! +1'):miss,h.points>0);
   play(h.points?'point':'miss')
  }
+ // Only cans in the authoritative collapse list can fall. Integrate
+ // their free motion in small steps so high refresh and mobile agree.
+ function topple(f,dt){
+  while(dt>1e-8){
+   const d=Math.min(1/120,dt);dt-=d;
+   for(const c of f.fall){
+    const {m,v,shade}=c,p=m.position;
+    v.y-=f.g*d;p.addScaledVector(v,d);
+    m.rotation.x+=c.spin*d;m.rotation.z+=c.roll*d;
+    // A rotating tin has a different contact height on its rim or side.
+    const cos=Math.abs(Math.cos(m.rotation.x)*Math.cos(m.rotation.z));
+    const height=.22*cos+.18*Math.sqrt(Math.max(0,1-cos*cos));
+    if(p.y<height&&v.y<=0){
+     p.y=height;const bounce=-v.y>.62;
+     v.y=bounce?-v.y*.36:0;
+     const drag=bounce?.8:Math.exp(-4.1*d);
+     v.x*=drag;v.z*=drag;c.spin*=drag;c.roll*=drag;
+     if(bounce&&!f.rattle){play('metal');f.rattle=true}
+    }
+    if(p.z<=-.875){p.z=-.875;v.z=Math.abs(v.z)*.48;c.spin*=-.61}
+    if(p.z>=1.02){p.z=1.02;v.z=-Math.abs(v.z)*.51}
+    if(Math.abs(p.x)>1.89){p.x=Math.sign(p.x)*1.89;v.x*=-.56}
+    shade.position.set(p.x,.005,p.z);shade.visible=true;
+    shade.material.opacity=clamp(1.22-p.y*1.13,.12,1)
+   }
+   // Separate neighbouring bodies and exchange normal velocity. A tin
+   // still supporting the stack is a rigid obstacle, never an extra hit.
+   for(const a of f.fall)for(let i=0;i<cans3d.length;i++){
+    const b=cans3d[i].m;
+    if(!b.visible||a.m===b)continue;
+    const other=standing[i]?null:f.fall.find(c=>c.m===b);
+    if(other&&a.i>i)continue;
+    let dx=a.m.position.x-b.position.x,dy=a.m.position.y-b.position.y,dz=a.m.position.z-b.position.z;
+    const len=Math.hypot(dx,dy,dz);
+    if(len>=.362||len<1e-7)continue;
+    dx/=len;dy/=len;dz/=len;
+    const depth=(.362-len)*(other?.5:1);
+    const normal=dx*(a.v.x-(other?.v.x||0))+dy*(a.v.y-(other?.v.y||0))+dz*(a.v.z-(other?.v.z||0));
+    const kick=-Math.min(0,normal)*(other?.69:1.25);
+    a.m.position.x+=dx*depth;a.m.position.y+=dy*depth;a.m.position.z+=dz*depth;
+    a.v.x+=dx*kick;a.v.y+=dy*kick;a.v.z+=dz*kick;
+    if(other){
+     b.position.x-=dx*depth;b.position.y-=dy*depth;b.position.z-=dz*depth;
+     other.v.x-=dx*kick;other.v.y-=dy*kick;other.v.z-=dz*kick
+    }
+   }
+  }
+ }
  function touch(f){
   const h=f.hit;
   f.impact=true;
   if(cans&&h.points){
    play('metal');vel.z*=-.3;vel.x*=.35;vel.y=.8;
    for(const i of h.fall){
-    standing[i]=false;const m=cans3d[i].m;cans3d[i].shade.visible=false;
+    standing[i]=false;const {m,shade}=cans3d[i];
     const dx=stack[i][0]+offset-h.x,dy=stack[i][1]-h.y;
-    f.fall.push({m,v:V(dx*3+(i%2?.3:-.3),1.38+dy*.7,-2.65+Math.abs(dy)*1.42),spin:(i%2?1:-1)*(5+i)})
+    const strength=Math.max(.12,1-Math.hypot(dx,dy)*1.22);
+    const sideways=dx*2.05+(i%2?.28:-.28);
+    f.fall.push({m,i,shade,v:V(sideways,.19+strength*1.26,-.58-strength*2.95),spin:-5-3.5*strength,roll:-sideways*4.7})
    }
   }else if(rings){
    const n=rings3d.filter(m=>m.visible&&Math.hypot(m.position.x-h.u,m.position.z-h.v)<.2).length;
@@ -659,6 +709,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    pose('wind',1);f.start=court.hand().clone();play('toss');
    const h=f.hit;
    goal.set(h.x,h.y,h.z);
+   // Stop the ball at first contact, before its centre enters the tin.
+   if(cans&&h.points)goal.z+=.1;
    if(hoops&&!h.points){
     const dx=h.x-h.u;
     if(Math.abs(dx)<1.05)goal.z=Math.max(h.z,-.225);
@@ -692,7 +744,9 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
     pos.addScaledVector(vel,d);pos.y-=.5*f.g*d*d;vel.y-=f.g*d;
     if(hoops&&f.hit.points){
      const wave=Math.sin(after*24)*Math.exp(-after*6);
-     net.pivot.scale.set(1+.2*wave,1+.45*wave,1+.2*wave);
+     net.pivot.scale.set(1+.079*wave,1+.58*wave,1+.079*wave);
+     net.pivot.rotation.x=.32*wave;
+     net.pivot.rotation.z=wave*2.5*(f.hit.x-f.hit.u);
      // The net redirects a made shot downwards away from the backboard.
      vel.x*=Math.exp(-d*28);vel.z*=Math.exp(-d*28);
      pos.x=net.g.position.x+(pos.x-net.g.position.x)*Math.exp(-d*19);pos.z*=Math.exp(-d*19)
@@ -704,12 +758,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
     if(Math.abs(pos.x)<2.1*depth&&pos.z<1.36*depth&&pos.y<r&&vel.y<0){
      pos.y=r;vel.y*=-.45;vel.z*=.61;vel.x*=.71;if(!f.bounced){play('bounce');f.bounced=true}
     }
-    for(const {m,v,spin} of f.fall){
-     m.position.addScaledVector(v,d);v.y-=9.81*d;
-     m.rotation.x+=spin*d;m.rotation.z+=v.x*2*d;
-     if(m.position.z<-.85&&v.z<0){m.position.z=-.85;v.z*=-.51;play('metal')}
-     if(m.position.z<1.25&&m.position.y<.20&&v.y<0){m.position.y=.20;v.y*=-.41}
-    }
+    if(f.fall.length)topple(f,d);
     if(after>.18)mark(f)
    }
   }
@@ -720,7 +769,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(after<(cans?.94:rings?.99:.77)||rings&&!f.ring.rest)return;
   if(rings&&f.ring.caught){const m=rings3d[shots.length-1];m.position.copy(pos);m.visible=true}
   mark(f);
-  f.fall.forEach(({m})=>m.visible=false);
+  f.fall.forEach(({m,shade})=>{m.visible=false;shade.visible=false});
   flight=null;
   if(outOfRings()){stage.ballShadow.visible=false;finish()}else ready()
  }

@@ -1,9 +1,10 @@
 // Quiet, local scenery. Guests don't have accounts or compete for room slots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=7f56554600';
+import {batch,signInk} from './tackle.js?v=0728212e06';
 
 
-import {pierGate} from './land.js?v=60cea83301';
+import {between} from './traffic5165.js?v=0728212e06';
+import {pierGate} from './land.js?v=0728212e06';
 const tau=2*Math.PI;
 const people=[
  ['lounger',21.2,18,0,{body:'fem',height:1.01,skin:'#b07650',hair:'bob',hairColor:'#381e17',top:'tank',topColor:'#10b5ba',bottomColor:'#fff9e1',glasses:'shades'}],
@@ -44,12 +45,14 @@ function beachGuests(scene,signal,person,dispose,contact){
   kit.tube(...pt(j),...pt(j+1),.009,.009,rust,5)
  }
  kit.mesh(scene);
- return (t,dt,cam)=>{
+ return (t,dt,cam,me,quiet)=>{
   for(const g of guests){
    g.elapsed+=dt;
    const d=Math.hypot(g.x-cam.position.x,g.z-cam.position.z);
    const v=g.sample.set(g.x,.81,g.z).applyMatrix4(cam.matrixWorldInverse);
-   g.root.visible=d<36&&v.z<.8&&Math.abs(v.x)<2.6-v.z/cam.projectionMatrix.elements[0]&&Math.abs(v.y)<3-v.z/cam.projectionMatrix.elements[5];
+   g.root.visible=d<36&&v.z<.8&&!between(cam,me,g.root.position,.54,.67,1.96)&&
+    (!me||Math.hypot(g.x-me.x,g.z-me.z)>(quiet?7:.85))&&
+    Math.abs(v.x)<2.6-v.z/cam.projectionMatrix.elements[0]&&Math.abs(v.y)<3-v.z/cam.projectionMatrix.elements[5];
    if(!g.root.visible||g.elapsed<(d>23?.16:d>11?.072:.027))continue;
    g.pose.age=t+g.phase+(g.z<0?3:0);
    g.a.update(Math.min(g.elapsed,.19),0,0);g.elapsed=0
@@ -170,5 +173,5 @@ function wayfinding(scene){
 
 export function seaside(scene,signal,person,dispose,contact){
  const guests=beachGuests(scene,signal,person,dispose,contact),birds=flock(scene);wayfinding(scene);
- return (t,dt,cam,me,aim)=>{guests(t,dt,cam);birds(t,cam)}
+ return (t,dt,cam,me,aim,quiet)=>{guests(t,dt,cam,me,quiet);birds(t,cam)}
 }

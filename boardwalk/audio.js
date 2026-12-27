@@ -1,4 +1,4 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=7f56554600';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
 // Shore wash builds from the sand to the outer rail. Small additional lift
 // at the three booths. No discontinuity at the old z=34 cut-off.
@@ -17,7 +17,7 @@ export function soundscape(signal,settings,ctx,places=null){
  try {ac ||= new AudioContext()}catch{return {step(){},tick(){},destroy(){}}}
  const gain=(parent,v=1)=>{const g=ac.createGain();g.gain.value=v;g.connect(parent);return g};
  const master=gain(ac.destination,0),surf=gain(master,0),music=gain(master,0),feet=gain(master,0),clips={};
- const arcade=gain(master,0);
+ const arcade=gain(master,0),visitors=gain(feet,0);
  const resume=()=>{if(!dead&&ac.state!=='running')ac.resume().catch(()=>{})};
  resume();
  for(const key of ['pointerdown','keydown','touchend'])window.addEventListener(key,resume,{signal,passive:true});
@@ -25,7 +25,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip','bob516','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i)])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip','bob516','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),...Array.from({length:4},(_,i)=>'visitor5165-'+i)])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
  const gulp=load('slurp150').catch(()=>{});
@@ -115,7 +115,7 @@ export function soundscape(signal,settings,ctx,places=null){
   if(menu&&!settings.muted&&settings.music)resume()
  }
  const loops=new Map(),loading=new Set(),retryAt=new Map();
- const hallTheme='../arena/tide-rush';
+ const hallTheme='breakwater5165';
  let arenaMode='',resumeHall=0;
  // The hall shares the unlocked Boardwalk AudioContext. The fight engine
  // owns its own music while in combat, including a 500 ms fade on return.
@@ -319,7 +319,24 @@ export function soundscape(signal,settings,ctx,places=null){
    voiceEnd=play(key,feet,slot,.995,.006,.018,1,1.3)-.035
   })
  }
- return {arena516,wheel516,engine516,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ // Ambient dialogue is optional. A game, cutscene or room change can
+ // immediately silence a line already in progress. No delayed playback.
+ let visitorOpen=false,visitorEnd=0,unmuteAt=0;
+ function hushVisitors(quiet){
+  quiet=quiet||voiceFree>ac.currentTime||!!focusKey||arenaMode;
+  if(dead||visitorOpen===!quiet)return;
+  if(quiet)unmuteAt=visitorEnd;
+  visitorOpen=!quiet;
+  visitors.gain.cancelScheduledValues(ac.currentTime);
+  visitors.gain.setTargetAtTime(quiet?0:1,quiet?ac.currentTime:Math.max(unmuteAt,ac.currentTime),.025);
+ }
+ function visitor(n,volume){
+  const key='visitor5165-'+n;
+  if(!visitorOpen||dead||!clips[key]||signal.aborted||document.hidden||arenaMode||voiceFree>ac.currentTime||focusKey||
+     settings.muted||!settings.effects||!settings.master||ac.state!=='running')return;
+  visitorEnd=play(key,visitors,0,clips[key].duration,.005,.09,1,volume)
+ }
+ return {visitor,hushVisitors,arena516,wheel516,engine516,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

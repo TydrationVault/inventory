@@ -1,50 +1,4 @@
 {
-  "body/masc": {
-    "file": "body/masc.glb",
-    "triangles": 5600,
-    "bytes": 349876,
-    "tint": "skin",
-    "skin": true,
-    "areaRanges": {
-      "head": [
-        0,
-        3380
-      ],
-      "torso": [
-        3380,
-        188
-      ],
-      "arms": [
-        3568,
-        502
-      ],
-      "hands": [
-        4070,
-        1110
-      ],
-      "hips": [
-        5180,
-        76
-      ],
-      "legs": [
-        5256,
-        208
-      ],
-      "feet": [
-        5464,
-        136
-      ]
-    },
-    "areas": [
-      "head",
-      "torso",
-      "arms",
-      "hands",
-      "hips",
-      "legs",
-      "feet"
-    ]
-  },
   "face/eyes-normal": {
     "file": "face/eyes-normal.glb",
     "triangles": 1256,
@@ -648,236 +602,6 @@
     ],
     "slot": "neck",
     "shine": 0.86
-  },
-  "body/masc-curvy": {
-    "file": "body/masc-curvy.glb",
-    "triangles": 5600,
-    "bytes": 349892,
-    "tint": "skin",
-    "skin": true,
-    "areaRanges": {
-      "head": [
-        0,
-        3380
-      ],
-      "torso": [
-        3380,
-        188
-      ],
-      "arms": [
-        3568,
-        502
-      ],
-      "hands": [
-        4070,
-        1110
-      ],
-      "hips": [
-        5180,
-        76
-      ],
-      "legs": [
-        5256,
-        208
-      ],
-      "feet": [
-        5464,
-        136
-      ]
-    },
-    "areas": [
-      "head",
-      "torso",
-      "arms",
-      "hands",
-      "hips",
-      "legs",
-      "feet"
-    ]
-  },
-  "body/neutral": {
-    "file": "body/neutral.glb",
-    "triangles": 5600,
-    "bytes": 349884,
-    "tint": "skin",
-    "skin": true,
-    "areaRanges": {
-      "head": [
-        0,
-        3380
-      ],
-      "torso": [
-        3380,
-        188
-      ],
-      "arms": [
-        3568,
-        502
-      ],
-      "hands": [
-        4070,
-        1110
-      ],
-      "hips": [
-        5180,
-        76
-      ],
-      "legs": [
-        5256,
-        208
-      ],
-      "feet": [
-        5464,
-        136
-      ]
-    },
-    "areas": [
-      "head",
-      "torso",
-      "arms",
-      "hands",
-      "hips",
-      "legs",
-      "feet"
-    ]
-  },
-  "body/neutral-curvy": {
-    "file": "body/neutral-curvy.glb",
-    "triangles": 5600,
-    "bytes": 349900,
-    "tint": "skin",
-    "skin": true,
-    "areaRanges": {
-      "head": [
-        0,
-        3380
-      ],
-      "torso": [
-        3380,
-        188
-      ],
-      "arms": [
-        3568,
-        502
-      ],
-      "hands": [
-        4070,
-        1110
-      ],
-      "hips": [
-        5180,
-        76
-      ],
-      "legs": [
-        5256,
-        208
-      ],
-      "feet": [
-        5464,
-        136
-      ]
-    },
-    "areas": [
-      "head",
-      "torso",
-      "arms",
-      "hands",
-      "hips",
-      "legs",
-      "feet"
-    ]
-  },
-  "body/fem": {
-    "file": "body/fem.glb",
-    "triangles": 5600,
-    "bytes": 349872,
-    "tint": "skin",
-    "skin": true,
-    "areaRanges": {
-      "head": [
-        0,
-        3380
-      ],
-      "torso": [
-        3380,
-        188
-      ],
-      "arms": [
-        3568,
-        502
-      ],
-      "hands": [
-        4070,
-        1110
-      ],
-      "hips": [
-        5180,
-        76
-      ],
-      "legs": [
-        5256,
-        208
-      ],
-      "feet": [
-        5464,
-        136
-      ]
-    },
-    "areas": [
-      "head",
-      "torso",
-      "arms",
-      "hands",
-      "hips",
-      "legs",
-      "feet"
-    ]
-  },
-  "body/fem-curvy": {
-    "file": "body/fem-curvy.glb",
-    "triangles": 5600,
-    "bytes": 349888,
-    "tint": "skin",
-    "skin": true,
-    "areaRanges": {
-      "head": [
-        0,
-        3380
-      ],
-      "torso": [
-        3380,
-        188
-      ],
-      "arms": [
-        3568,
-        502
-      ],
-      "hands": [
-        4070,
-        1110
-      ],
-      "hips": [
-        5180,
-        76
-      ],
-      "legs": [
-        5256,
-        208
-      ],
-      "feet": [
-        5464,
-        136
-      ]
-    },
-    "areas": [
-      "head",
-      "torso",
-      "arms",
-      "hands",
-      "hips",
-      "legs",
-      "feet"
-    ]
   },
   "face/eyes-almond": {
     "file": "face/eyes-almond.glb",
@@ -11970,10 +11694,133 @@
     "tint": "topColor",
     "accent": "skin"
   },
-  "premium/angler-hat": {"file": "premium/angler-hat.glb", "triangles": 1716, "bytes": 176396, "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "slot": "hat", "hides": ["hair-top"], "shine": 0.18},
-  "premium/ringmaster-hat": {"file": "premium/ringmaster-hat.glb", "triangles": 2198, "bytes": 160872, "slot": "hat", "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "hides": ["hair-top"], "shine": 0.28},
-  "premium/carnival-sunglasses": {"file": "premium/carnival-sunglasses.glb", "triangles": 1144, "bytes": 84856, "slot": "glasses", "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "shine": 0.45},
-  "premium/balloon-pin": {"file": "premium/balloon-pin.glb", "triangles": 834, "bytes": 63852, "slot": "neck", "bone": "Spine2", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "shine": 0.69, "on": {"fem": {"pos": [0, 0, 0.012]}}},
-  "premium/striped-jacket": {"file": "premium/striped-jacket.glb", "triangles": 1856, "bytes": 80924, "slot": "top", "skin": true, "covers": ["torso", "arms"], "shine": 0.16},
-  "premium/golden-sand-crown": {"file": "premium/golden-sand-crown.glb", "triangles": 3926, "bytes": 315252, "slot": "hat", "bone": "Head", "size": 1, "pos": [0, 0, 0], "rot": [0, 0, 0], "twoSided": true, "hides": ["hair-top"], "shine": 0.69}
+  "premium/angler-hat": {
+    "file": "premium/angler-hat.glb",
+    "triangles": 1716,
+    "bytes": 176396,
+    "bone": "Head",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "slot": "hat",
+    "hides": [
+      "hair-top"
+    ],
+    "shine": 0.18
+  },
+  "premium/ringmaster-hat": {
+    "file": "premium/ringmaster-hat.glb",
+    "triangles": 2198,
+    "bytes": 160872,
+    "slot": "hat",
+    "bone": "Head",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "twoSided": true,
+    "hides": [
+      "hair-top"
+    ],
+    "shine": 0.28
+  },
+  "premium/carnival-sunglasses": {
+    "file": "premium/carnival-sunglasses.glb",
+    "triangles": 1144,
+    "bytes": 84856,
+    "slot": "glasses",
+    "bone": "Head",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "twoSided": true,
+    "shine": 0.45
+  },
+  "premium/balloon-pin": {
+    "file": "premium/balloon-pin.glb",
+    "triangles": 834,
+    "bytes": 63852,
+    "slot": "neck",
+    "bone": "Spine2",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "twoSided": true,
+    "shine": 0.69,
+    "on": {
+      "fem": {
+        "pos": [
+          0,
+          0,
+          0.012
+        ]
+      }
+    }
+  },
+  "premium/striped-jacket": {
+    "file": "premium/striped-jacket.glb",
+    "triangles": 1856,
+    "bytes": 80924,
+    "slot": "top",
+    "skin": true,
+    "covers": [
+      "torso",
+      "arms"
+    ],
+    "shine": 0.16
+  },
+  "premium/golden-sand-crown": {
+    "file": "premium/golden-sand-crown.glb",
+    "triangles": 3926,
+    "bytes": 315252,
+    "slot": "hat",
+    "bone": "Head",
+    "size": 1,
+    "pos": [
+      0,
+      0,
+      0
+    ],
+    "rot": [
+      0,
+      0,
+      0
+    ],
+    "twoSided": true,
+    "hides": [
+      "hair-top"
+    ],
+    "shine": 0.69
+  }
 }

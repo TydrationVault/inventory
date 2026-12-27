@@ -1,5 +1,5 @@
 import {sandSolids,podiums,rentals,welcome,towerShift,chairShift,shifted} from "./beach.js?v=7f56554600";
-import {fairSolids,vaultCenter} from './layout.js?v=7f56554600';
+import {fairSolids,vaultCenter} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
@@ -19,7 +19,9 @@ const deckBench=x=>[
  [x-.75,x+.75,-2.155,-2.09,2,2.86,'wood']
 ];
 const [marqueeX,marqueeZ]=podiums[0];
+export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
 export default [
+ ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
  ...dockSolids,...fairSolids,...sandSolids,
  // Match the stage rim with narrow world-space strips. The deck
  // itself is never a landing zone.

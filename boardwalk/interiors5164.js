@@ -1,4 +1,4 @@
-import {playerAsset} from './player-asset.js?v=60cea83301';
+import {playerAsset} from './player-asset.js?v=0728212e06';
 // Keep the room and ring furnishing data behind the same authenticated
 // asset loader as the villa shells, dog models and staircase.
 let bundle;

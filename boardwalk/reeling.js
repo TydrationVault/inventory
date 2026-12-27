@@ -5,7 +5,7 @@ export function sweep516(earned,bonus){
  // Rate, not elapsed time. No scaling from purchased rod or bait levels.
  const level=Number.isInteger(earned)?Math.min(9,Math.max(1,earned)):1;
  const rarity=[225,450,675,900,1125].includes(bonus)?bonus:0;
- return 2400/(1+(125+(level-1)*150+rarity)/10000)
+ return 1200/(1+(125+(level-1)*150+rarity)/10000)
 }
 export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
  let sweep=sweep516(earned,bonus),waiting=typeof bonus?.then==='function';
@@ -38,8 +38,8 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
   waiting=false
  },()=>{waiting=false});
  function zone(){
-  // Alternate directions. Even at the earliest positions these passes take
-  // at least 3.66 seconds, inside the server's 2.9–20 second delivery window.
+  // Alternate directions at twice the original speed. The narrowest band
+  // still lasts over 240 ms at maximum level and rarity. Keep every lead-in.
   const width=[.31,.28,.25][landed];
   begin=.50+Math.random()*.12;
   end=begin+width;
@@ -70,7 +70,7 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
   const now=performance.now(),age=now-started;
   if(age>=duration||document.hidden)return resolveFight(false,'timeout');
   // A dropped frame must not skip across an entire gold band on a slow phone.
-  elapsed+=Math.min(90,Math.max(0,now-previous));previous=now;
+  elapsed+=Math.min(72,Math.max(0,now-previous));previous=now;
   if(waiting&&elapsed>=0){
    if(age<750)elapsed=0;
    else waiting=false

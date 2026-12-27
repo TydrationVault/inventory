@@ -1,11 +1,11 @@
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=7f56554600';
-import {person,dispose} from './person.js?v=7f56554600';
+import {batch,sign} from './tackle.js?v=0728212e06';
+import {person,dispose} from './person.js?v=0728212e06';
 import {rentals} from './beach.js?v=7f56554600';
-import * as street from './land.js?v=60cea83301';
-import {directions,bearing148} from './directions.js?v=7f56554600';
+import * as street from './land.js?v=0728212e06';
+import {directions,bearing148} from './directions.js?v=0728212e06';
 const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
@@ -230,7 +230,13 @@ function survivor(parent,mode,signal){
  return group
 }
 
-function vehicle(parent,boat,signal){
+// Civilian craft share the moulded hull and wake with the rental. They
+// never create a passenger, a rescue kit or a patrol interaction.
+export function leisureCraft(parent,signal,paint){
+ return vehicle(parent,true,signal,paint)
+}
+function vehicle(parent,boat,signal,paint){
+ const red=paint||0xe93438;
  const base=node(parent,boat?'Patrol jet ski':'Medic ATV'),b=batch(),wheels=[],y=boat?.63:.68;
  const offset=boat?-.055:0;
  // Tapered nose, moulded two-person saddle, footwells and bumpers.
@@ -320,24 +326,41 @@ function vehicle(parent,boat,signal){
   for(const x of [-.281,.281])b.box(x,.579,-1.027,.167,.081,.035,red)
  }
  b.mesh(base);
- const cargo=node(base,'Rescue kit',0,.863,-.737),caseB=batch();
+ let cargo;
+ if(!paint){
+ cargo=node(base,'Rescue kit',0,.863,-.737);const caseB=batch();
  caseB.box(0,.073,0,.56,.348,.353,scarlet);
  caseB.box(0,.166,0,.576,.028,.37,white);
  cross(caseB,0,.054,-.181,.106,white);
- caseB.box(0,.292,0,.204,.055,.056,ink);caseB.mesh(cargo);cargo.visible=false;
+ caseB.box(0,.292,0,.204,.055,.056,ink);caseB.mesh(cargo);cargo.visible=false
+ }
  let rear,wake,spray;
  if(boat){
-  rear=survivor(base,'ski',signal);rear.position.set(0,.761,-.556);rear.visible=false;
-  wake=node(base,'Foam');const foam=batch();
-  for(const g of [-1,1])for(let i=0;i<21;i++){
-   const x=g*(.432+.031*i+.056*sin(i*4.1)),z=.372-i*.18,h=.032+.09*Math.max(0,.6-i*.029);
-   foam.tri([x-.055,h,z],[x+.057,h,z+.14],[x+g*.055,h+.035,z-.17],i%2?0xbaeeff:0xffffff)
-  }
-  foam.mesh(wake,true);wake.visible=false;
-  // One dynamic spray buffer for the whole wake, with ballistic droplet arcs.
-  const pts=new T.BufferGeometry();
-  pts.setAttribute('position',new T.BufferAttribute(new Float32Array(64*3*3),3));
-  spray=new T.Mesh(pts,new T.MeshBasicMaterial({side:T.DoubleSide,color:0xe6ffff,transparent:true,opacity:.74,depthWrite:false}));
+  if(!paint){rear=survivor(base,'ski',signal);rear.position.set(0,.761,-.556);rear.visible=false}
+  // Each splash has a soft edge. One transparent draw combines
+  // propeller churn, bow ripples and the thin trailing spray.
+  wake=node(base,'Foam');wake.visible=false;
+  const pts=new T.BufferGeometry(),count=172,uv=[];
+  for(let i=0;i<count;i++)uv.push(-.96,-.56,.96,-.56,0,1.12);
+  pts.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+  pts.setAttribute('position',new T.BufferAttribute(new Float32Array(count*9),3));
+  pts.setAttribute('droplet',new T.BufferAttribute(new Float32Array(count*6),2));
+  spray=new T.Mesh(pts,new T.ShaderMaterial({
+   transparent:true,depthWrite:false,
+   vertexShader:`attribute vec2 droplet;
+    varying vec3 mist;
+    void main(){
+     vec4 p=modelViewMatrix*vec4(position,1.);
+     p.xy+=uv*droplet.x;
+     gl_Position=projectionMatrix*p;
+     mist=vec3(uv,droplet.y);
+    }`,
+   fragmentShader:`varying vec3 mist;
+    void main(){
+     float a=(1.-smoothstep(.085,.495,length(mist.xy)))*mist.z;
+     gl_FragColor=vec4(.85,.979,1.,a);
+    }`
+  }));
   spray.frustumCulled=false;wake.add(spray)
  }
  return {base,boat,animate(t,speed,passenger){
@@ -350,16 +373,27 @@ function vehicle(parent,boat,signal){
    wake.visible=speed>.6;wake.position.z=.1*sin(t*19);
    if(wake.visible){
     wake.scale.set(.8+f*.4,.88+f*.21,.75+.52*f);
-    const pts=spray.geometry.attributes.position;
+    const {position:pts,droplet}=spray.geometry.attributes;
     for(let i=0;i<pts.count/3;i++){
-     const a=(t*(1.07+f)+i*.317)%1;
-     const x=(i%2?1:-1)*(.44+(.63+.14*cos(i*7))*a),y=.12+f*(.91+.38*sin(i*7))*a*(1-a)*2.4,z=a*(-1.46-.6*f)-.215-.64*sin(i*3.47);
-     const r=.012+.026*(1-a);pts.setXYZ(i*3,x-r,y,z-r);pts.setXYZ(i*3+1,x+r,y,z+r);pts.setXYZ(i*3+2,x,y+r*2,z)
+     const m=i%2?-1:1;
+     if(i<80){
+      const a=(t*(1.07+f)*(.85+.15*cos(i*3.11))+i*.317)%1;
+      const x=m*(.36+(.48+.23*cos(i*7))*a),y=.12+f*(.87+.45*sin(i*7))*a*(1-a)*2.4,z=a*(-1.46-.6*f)-.215-.64*sin(i*3.47);
+      pts.setXYZ(i*3,x,y,z);
+      droplet.setXY(i*3,.043+.024*(1-a)+.019*cos(i*3.3),.8*(1-a*a))
+     }else{
+      const a=(t*.86+i*.381966)%1,tail=i>139;
+      const x=tail?m*(.036+a*(.34+.21*sin(i*23.46))):m*(.34+.89*a+.088*sin(i*2.16));
+      pts.setXYZ(i*3,x,.086+.04*cos(i*6.1+t*3),tail?-1.15-3.12*a:.057-3.88*a);
+      droplet.setXY(i*3,(tail?.22:.18)+a*.173,.52*(1-a)*(.71+.27*cos(i*1.44)))
+     }
+     for(let j=1;j<3;j++){
+      pts.copyAt(i*3+j,pts,i*3);droplet.copyAt(i*3+j,droplet,i*3)
+     }
     }
-    pts.needsUpdate=true
+    pts.needsUpdate=droplet.needsUpdate=true
    }
-   if(passenger)rear.userData.tick(t);
-   rear.visible=!!passenger
+   if(rear){if(passenger)rear.userData.tick(t);rear.visible=!!passenger}
   }else cargo.visible=passenger
  }}
 }

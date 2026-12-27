@@ -5966,6 +5966,37 @@ html.tyd-locked body>*:not(#tyd-refresh){pointer-events:none!important}
 </style>
 <style>
 /* The menu stays within reach as the player browses gear or the cooler. */
+/* 5.16.5. A single daily goal, compact claim queue and folded receipts. */
+#bw .fq5165-track,#bw .fq5165-goal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 10px;font-variant-numeric:tabular-nums}
+#bw .fq5165-track{padding:5px 3px;margin-bottom:1px}
+#bw .fq5165-track span,#bw .fq5165-goal em{font-size:13px;color:#acf8ea;font-weight:750;font-style:normal;text-align:right}
+#bw .fq5165-track small{grid-column:1/-1;font-size:12px;color:#c1dcec}
+#bw .fq5165-strip{display:flex;grid-column:1/-1;gap:3px;height:6px}
+#bw .fq5165-strip i{flex:1;background:#325577;border-radius:2px}
+#bw .fq5165-strip .completed{background:#69e7cd}
+#bw .fq5165-strip .current{background:#ffd078}
+#bw .fq5165-goal{padding:13px 14px;border-radius:15px;border:1px solid #468897;background:linear-gradient(130deg,#103554,#0d3c4c)}
+#bw .fq5165-goal span{color:#88edd6;font:800 12px/1.3 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+#bw .fq5165-goal b{font-size:13px;color:#ffe0a4;text-align:right}
+#bw .fq5165-goal strong{font:700 clamp(18px,4vw,21px)/1.22 Georgia,serif;color:#fff8dc;text-wrap:pretty;overflow-wrap:anywhere;grid-column:1/-1}
+#bw .fq5165-goal em{grid-row:3;grid-column:2}
+#bw .bf510-main .fq5165-goal .ang-progress{grid-column:1;grid-row:3;height:8px;margin:0}
+#bw .fq5165-goal button{grid-column:1/-1}
+#bw .fq5165-rewards{background:#10304a;border:1px solid #375c7e;border-radius:14px;padding:3px 11px;font-variant-numeric:tabular-nums}
+#bw .fq5165-rewards b{display:block;padding:7px 0;color:#a1f6df}
+#bw .fq5165-rewards div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid #375879}
+#bw .fq5165-rewards strong{color:#ffe0a4}
+#bw .fq5165-rewards .t2-btn{min-width:76px}
+#bw .bf510-catch{max-height:80dvh;overflow:auto;overscroll-behavior:contain}
+#bw .bf510-catch .bf513-progress{font-size:14px;line-height:1.35;text-wrap:pretty}
+@media(max-height:680px){
+ #bw .bf510-catch{padding:11px 13px}
+ #bw .bf510-catch:has(.bf5142-ready) img{max-height:11vh}
+ #bw .bf510-catch .bf5142-ready{font-size:13px;margin-top:5px;padding:5px}
+ #bw .bf510-catch .bf5142-ready span{font-size:15px}
+ #bw .bf510-catch .bf513-progress{font-size:13px;margin-top:6px}
+}
+#bw .fq5165-bays{grid-column:1/-1;color:#c5e4f8;font-size:13px}
 /* Small Bait & Tackle overview. Keep the full inventory behind its own tab. */
 #bw .bf510-main .fish153-pair .fish147-equipped{display:flex;flex-direction:row;align-items:center;text-align:left;min-height:70px;border-color:#39617e;background:linear-gradient(110deg,#173d60,#102c4a);gap:8px}
 #bw .bf510-main .fish153-pair .fish147-equipped img{width:45px;height:45px;object-fit:contain;flex:none}
@@ -14433,7 +14464,7 @@ function heroEmoji(h) {
    Browsers keep a picture for a long time under the same address, so the address carries the build: a new version of the site also shows its new pictures.
    heroPicUrl("winston")            heropics/winston.webp?v=<build>        heroPicUrl("winston", "heroes")   the second picture, if the first is missing
    heroPicUrl("heroes/winston.webp")  an address from the database: one of our own hero pictures gets the number, anything else stays exactly as it is */
-const HERO_PIC_V = "202612270015";
+const HERO_PIC_V = "202612270115";
 function heroPicUrl(x, dir) { if(Object.hasOwn(HERO_ALIAS516,x))x=HERO_ALIAS516[x];
   x = String(x == null ? "" : x); if (!/[\/.:?]/.test(x)) return (dir || "heropics") + "/" + encodeURIComponent(x) + ".webp?v=" + HERO_PIC_V;
   return /^(?:(?:https:\/\/(?:www\.)?tydrationvault\.com)?\/|\.\/)?(?:heropics|heroes)\/[\w%-]+\.webp$/i.test(x) ? x + "?v=" + HERO_PIC_V : x;
@@ -15887,13 +15918,13 @@ function a3dBaseH() { const cv = $("a3d"), h = Math.max(1, cv ? cv.clientHeight 
   };
 })();
 
-/* ================= fight music (only plays if arena/tide-rush.mp3 is on the site): loops during the fight, fades out when it ends ================= */
+/* ================= fight music (only plays if boardwalk/breakwater5165.mp3 is on the site): loops during the fight, fades out when it ends ================= */
 const FMUSIC = { a: null, bad: false, fade: 0, vol: 0.42 };
 let SFXVOL = 1;                                                   // the pause menu's volume sliders (0 to 1), remembered on this device
 try { const mv = localStorage.getItem("tyd_mvol"), sv = localStorage.getItem("tyd_svol"); if (mv !== null) FMUSIC.vol = 0.42 * Math.max(0, Math.min(1, +mv)); if (sv !== null) SFXVOL = Math.max(0, Math.min(1, +sv)); } catch (e) {}
 function musicStart() {
   if (FMUSIC.bad || AMUTE) return; FMUSIC.ok = true;
-  if (!FMUSIC.a) { const a = new Audio(); a.loop = true; a.preload = "auto"; a.addEventListener("error", () => { FMUSIC.bad = true; }); a.src = "arena/tide-rush.mp3"; FMUSIC.a = a; }
+  if (!FMUSIC.a) { const a = new Audio(); a.loop = true; a.preload = "auto"; a.addEventListener("error", () => { FMUSIC.bad = true; }); a.src = "boardwalk/breakwater5165.mp3"; FMUSIC.a = a; }
   musicWire(FMUSIC.a);
   clearInterval(FMUSIC.fade); FMUSIC.fade = 0; const a = FMUSIC.a; a.volume = FMUSIC.vol; try { a.currentTime = 0; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {});
 }
@@ -15907,7 +15938,7 @@ function musicWire(a) {
 }
 function musicUnlock() {
   if (FMUSIC.bad || FMUSIC.ok) return; FMUSIC.ok = true;
-  if (!FMUSIC.a) { const a = new Audio(); a.loop = true; a.preload = "auto"; a.addEventListener("error", () => { FMUSIC.bad = true; }); a.src = "arena/tide-rush.mp3"; FMUSIC.a = a; }
+  if (!FMUSIC.a) { const a = new Audio(); a.loop = true; a.preload = "auto"; a.addEventListener("error", () => { FMUSIC.bad = true; }); a.src = "boardwalk/breakwater5165.mp3"; FMUSIC.a = a; }
   musicWire(FMUSIC.a);
   const a = FMUSIC.a; if (!a.paused) return; a.muted = true; const p = a.play(); const done = () => { if (!(ARENA && !ARENA.over && $("arena").classList.contains("open"))) a.pause(); a.muted = false; };
   if (p && p.then) p.then(done, () => { a.muted = false; FMUSIC.ok = false; }); else done();
@@ -18686,7 +18717,7 @@ function cintroPlay(run) {
   const _ob = openBattle; openBattle = function () { const r = _ob.apply(this, arguments); try { aintroFetch(); cintroFetch(); } catch (e) {} return r; };   // asked ahead of the first fight
 })();
 
-const TYD_BUILD = "202612270015";
+const TYD_BUILD = "202612270115";
 const VCHK = { last: 0, pending: null, timer: 0, inflight: 0, log: [] };
 window.__VCHK = VCHK;
 (function () {   // count server requests still on their way (purchases, sales, Trade Ups, fights ...)
@@ -23635,8 +23666,8 @@ function arFit(run, A) {                                           // the same r
   Object.assign(d.style, { left: left + "px", top: top + "px", width: vw * s + "px", height: vh * s + "px" });
 }
 /* ---------- its own music and background sound, through the same sliders as before (Music, Background sound) ---------- */
-function arMusic() { const id = AR.cur, src = id === "beach" ? "arena/tide-rush.mp3" : arFile(id, "music.mp3"), a = FMUSIC.a || (FMUSIC.a = Object.assign(new Audio(), { loop: true, preload: "auto" }));
-  if (a._ar === id || (id === "beach" && !a._ar && a.getAttribute("src"))) { a._ar = id; return; } if (!a.paused) try { a.pause(); } catch (e) {} clearInterval(FMUSIC.fade); FMUSIC.fade = 0; a._ar = id; a._fight = null; FMUSIC.bad = false; FMUSIC.k = id === "beach" ? 1 : ARENA29[id].mus; a.onerror = () => { if (a._ar === id) FMUSIC.bad = true; }; a.src = src; a.volume = a.volume; }
+function arMusic() { const id = AR.cur, src = "boardwalk/breakwater5165.mp3", a = FMUSIC.a || (FMUSIC.a = Object.assign(new Audio(), { loop: true, preload: "auto" }));
+  if (a._ar === id || (id === "beach" && !a._ar && a.getAttribute("src"))) { a._ar = id; return; } if (!a.paused) try { a.pause(); } catch (e) {} clearInterval(FMUSIC.fade); FMUSIC.fade = 0; a._ar = id; a._fight = null; FMUSIC.bad = false; FMUSIC.k = 1; a.onerror = () => { if (a._ar === id) FMUSIC.bad = true; }; a.src = src; a.volume = a.volume; }
 function arAmbStop(fast) { const w = AR.amb; AR.amb = null; AR.ambId = null; if (!w || !AC) return; try { w.g.gain.cancelScheduledValues(AC.currentTime); w.g.gain.setTargetAtTime(0, AC.currentTime, fast ? .05 : .25); } catch (e) {} setTimeout(() => { try { w.src.stop(); } catch (e) {} }, fast ? 250 : 900); }
 function arAmb() {
   const id = AR.cur; if (id === "beach" || AMUTE || AR.ambId === id) return; const c = ac(); if (!c) return; arAmbStop(true); AR.ambId = id;
@@ -31342,6 +31373,808 @@ return function refineFace(cfg){
    One drawing context for heroes and avatars: H3D.share. Without 3D, or when the body can't load, the drawn avatar (avatarSVG) stays.
    ===================================================================================== */
 const AV3D = (() => {
+// Original procedural human meshes for Boardwalk players and visitors.
+// Measurements below are millimetres. Joint anchors remain compatible with
+// the wardrobe's bind coordinates and the fishing, surf and emote handles.
+const anatomy5165=(()=>{
+ const {sin,cos,PI,abs,max,min,exp,hypot}=Math;
+ const ease=t=>(t=min(1,max(0,t)),t*t*(3-2*t)), bell=(x,w)=>exp(-(x*x)/(w*w));
+ const blend=(a,b,t)=>[a,b,0,0,1-t,t,0,0];
+ let cached;
+ function skeleton(){
+  const names=[],joints=[],parent=[],xyz=[],n=28;
+  const add=(name,p,x,y,z)=>{joints.push(names.length);names.push(name);parent.push(p);xyz.push([x*.001,y*.001,z*.001])};
+  add('Hips',-1,0,975.9,0);add('Spine',0,0,1086.8,0);add('Spine1',1,0,1208.8,0);add('Spine2',2,0,1353,0);
+  add('Neck',3,0,1486.1,0);add('Head',4,0,1554.7,8.5);add('HeadTop_End',5,0,1804.4,1.6);add('headfront',5,0,1659.8,125.3);
+  for(const [s,d] of [['Left',1],['Right',-1]]){
+   const i=names.length;
+   add(s+'Shoulder',3,70*d,1430.6,0);add(s+'Arm',i,186.7*d,1419.5,0);add(s+'ForeArm',i+1,250.4*d,1175.5,8);
+   add(s+'Hand',i+2,292*d,957.1,50);add(s+'HandMiddle4',i+3,300*d,872.2,71)
+  }
+  for(const [s,d] of [['Left',1],['Right',-1]]){
+   const i=names.length;
+   add(s+'UpLeg',0,93.3*d,953.7,0);add(s+'Leg',i,110*d,554.5,15);
+   add(s+'Foot',i+1,120*d,110.9,0);add(s+'ToeBase',i+2,130*d,44.4,120);add(s+'Toe_End',i+3,136*d,44.4,180)
+  }
+  const f=k=>new Float32Array(n*k),T=f(3),R=f(4),S=f(3).fill(1),ibm=f(16);
+  xyz.forEach((pos,i)=>{
+   for(let j=0;j<3;j++){T[3*i+j]=pos[j]-(xyz[parent[i]]?.[j]||0);ibm[16*i+j*5]=1;ibm[16*i+12+j]=-pos[j]}
+   R[4*i+3]=ibm[16*i+15]=1
+  });
+  return {n,names,joints,parent,order:joints,T,R,S,ibm,clips:{},hips:0,skin:true,url:'coast-human-5165',limits:[0,1.80]}
+ }
+ function body(){
+  if(cached)return cached;
+  const A=skeleton(),p=[],u=[],j=[],w=[],i=[],area=[],grasp=[];
+  const img=document.createElement('canvas');img.width=256;img.height=4;
+  const ctx=img.getContext('2d');
+  for(let k=0;k<256;k++){
+   const a=.52+.48*k/255;ctx.fillStyle='rgb('+255*a+','+255*a*a**.18+','+255*a*a**.21+')';ctx.fillRect(k,0,1,4)
+  }
+  const triangle=(region,a,b,c)=>{
+   i.push(a,b,c);
+   area.push(region==='arms'&&p[a*3+1]>1.29?'upperArm':region)
+  };
+  // Each section is a smooth oval swept along a curved centreline. Wrist
+  // and palm share the same vertices; interpolate the skin weights at bends.
+  function section(region,s,rows,sides,skin,sculpt,flex){
+   let last;
+   for(let l=0;l<rows.length;l++){
+    const [y,cx,cz,rx,rz,shade=1]=rows[l],start=p.length/3;
+    for(let k=0;k<sides;k++){
+     const th=2*PI*k/sides,dx=sin(th),dz=cos(th);
+     let q=[cx+rx*dx,y,cz+rz*dz,shade];
+     if(sculpt)sculpt(q,dx,dz,th,l);
+     p.push(s*q[0]*.001,q[1]*.001,q[2]*.001);
+     u.push(min(.997,max(.002,(q[3]-.52)/.48)),.5);
+     const b=skin(y,dx,dz);
+     j.push(...b.slice(0,4));w.push(...b.slice(4));
+     grasp.push(...(flex?flex(y,l):[0,0,0,0]));
+     if(l){
+      const a=last+k,b=last+(k+1)%sides,c=start+k,d=start+(k+1)%sides;
+      if(s===1){triangle(region,a,c,b);triangle(region,b,c,d)}
+      else{triangle(region,a,b,c);triangle(region,b,d,c)}
+     }
+    }
+    last=start
+   }
+  }
+  const spine=y=>y<1090?blend(0,1,ease((y-970)/120)):y<1210?blend(1,2,ease((y-1090)/120)):y<1355?blend(2,3,ease((y-1210)/145)):blend(3,4,ease((y-1400)/104));
+  section('torso',1,[[1470,0,0,77,70],[1441,0,-3,156,87],[1403,0,-2,181,103],[1350,0,4,177,113],[1300,0,1,166,108],[1238,0,-1,148,98],[1170,0,-2,142,96],[1090,0,0,143,100],[1020,0,0,154,102],[950,0,-4,163,102],[891,0,-6,150,92],[840,0,-2,95,65]],28,spine,(q,x,z)=>{
+   q[2]+=max(0,z)*(6*bell(q[1]-1345,42)-5*bell(x,.1));q[3]-=.042*abs(x)**4
+  });
+  section('neck',1,[[1626,0,0,45,51,.82],[1602,0,-2,52,55,.82],[1566,0,-4,55,58,.81],[1541,0,-6,56,59,.87],[1510,0,-8,58,61,.93],[1490,0,-9,63,65,.94],[1472,0,-9,76,70,.95],[1450,0,-7,113,74,.94],[1434,0,-6,148,77,.9],[1412,0,-5,140,72,.89]],28,y=>y>1500?blend(4,5,ease((y-1500)/106)):blend(3,4,ease((y-1400)/100)),(q,x,z)=>{
+   q[2]+=max(z,0)*(2.5*bell(q[1]-1517,11)+3*bell(abs(x)-.52-(q[1]-1520)*.0025,.16));
+   q[3]-=.066*max(0,z)*bell(q[1]-1555,43)
+  });
+  for(const s of [1,-1]){
+   const arm=s===1?9:14,fore=arm+1,hand=arm+2,leg=s===1?18:23;
+   const elbow=y=>y>1300?blend(arm-1,arm,.51+.49*ease((1460-y)/101)):y>1040?blend(arm,fore,ease((1237-y)/126)):blend(fore,hand,ease((989-y)/66));
+   section('arms',s,[[1460,153,-3,7,10],[1450,164,-3,40,35],[1437,173,-4,55,52],[1414,181,-4,61,61],[1388,190,-3,60,62],[1365,196,-2,57,60],[1335,205,0,53,57],[1305,213,3,50,57],[1272,222,4,48,55],[1241,232,3,43,49],[1215,239,2,39,43],[1194,245,3,38,39],[1177,250,4,39,39],[1161,254,9,40,40],[1140,258,13,42,43],[1119,262,19,42,44],[1092,267,25,40,42],[1061,272,31,35,38],[1028,279,37,30,34],[1006,283,41,27,32],[989,286,44,25,31],[978,288,46,24,31]],20,elbow,(q,x,z)=>{
+    const y=q[1];q[2]+=3.7*bell(y-1300,47)*max(0,z)**3-4.3*bell(y-1173,18)*max(0,-z)**4;
+    q[0]+=2*bell(y-1127,54)*x*x+1.5*bell(y-1380,37)*x;q[3]-=.06*max(0,-x)**3+.048*bell(y-1182,13)*max(0,z)
+   });
+   // Ulnar styloid, heel of palm, thumb pad and deeply set metacarpals.
+   section('hands',s,[[1070,270,28,25,26,.77],[1043,276,34,27,30,.82],[1022,280,38,27,32,.91],[1007,283,41,26.1,30,.98],[989,286,44,25,31,.93],[978,288,46,24,31],[966,290,48,23.8,31],[961,291,49,24.6,32.1,.95],[955,292,50,23.5,31.6,.93],[949,293,51,23.2,32.5],[940,294,54,23.5,34.4],[927,295,58,22.1,39.5],[914,297,62,20.9,42.4],[899,298,66,18.6,42.8],[884,299,68,16.4,42.1],[875,299,70,15.1,40,.94],[869,298,71,12.6,37,.91],[865,298,72,8,31,.9],[864,298,72,1,24,.85]],26,elbow,(q,x,z)=>{
+    const y=q[1],pads=bell(y-918,26)*bell(z-.55,.42);
+    q[0]-=4.1*pads*max(0,-x);q[0]+=1.4*bell(y-883,23)*cos(z*12)*max(0,x);
+    q[1]+=6*max(0,-z)*ease((905-y)/33);q[3]-=.06*pads+.038*bell(y-955,3)
+   });
+   // Four independent finger rays, shorter little finger and divergent
+   // thumb. Curved resting fingers can flex individually around props.
+   for(let k=0;k<5;k++){
+    const thumb=k===4,z0=[100.7,80.1,59.8,41.8,95][k],y0=[890,889,889,894,942][k],
+      length=[88,97,91,76,76][k],width=[10.4,10.8,10.1,8.8,12.4][k],spread=[5,1,-3,-8,32][k],
+      rings=[[0,1.08,.92],[.16,1.045,.96],[.23,1,1],[.34,.93,1],[.47,.927,1],[.50,.96,.935],[.54,.95,1],[.65,.82,1],[.735,.80,1],[.755,.83,.94],[.79,.802,1],[.89,.77,1],[.943,.683,1],[.977,.46,1],[1,.015,.96]];
+    section('hands',s,rings.map(([t,b,h])=>{
+     const x=thumb?294-18*t-8*t*t:300-(k-1.4)**2*.9+1.9*sin(t*3.35)-t*t*(11+k*1.45);
+     const z=z0+spread*(thumb?sin(t*1.43)-.55*(1-t)**3:t);
+     return [y0-length*t,x,z,b*width*(thumb?1.05:1),b*width,h]
+    }),10,()=>blend(hand,hand,0),(q,x,z,a,l)=>{
+     if(l>9&&l<14&&x>.53){q[0]+=1;q[3]=.975}
+     if(thumb){q[0]-=bell(q[1]-916,15)*2;q[1]+=z*(l>4?6:10)}
+     q[3]-=.052*max(0,-x)
+    },(y,l)=>[k+1,y0*.001,length*.001,rings[l][0]])
+   }
+   const thigh=y=>y>=764?blend(0,leg,ease((962-y)/168)):y>=230?blend(leg,leg+1,ease((640-y)/171)):blend(leg+1,leg+2,ease((159-y)/94));
+   section('legs',s,[[935,91,0,76,85],[870,91,-2,81,93],[805,95,1,81,89],[760,99,4,76,82],[729,102,6,70,77],[689,104,7,66,74],[652,107,9,61,69],[613,108,12,58,64],[588,109,13,55,59],[562,110,15,51,56],[542,111,13,50,53],[516,112,10,47,51],[490,113,6,47,51],[445,114,0,52,58],[406,115,-7,55,64],[376,116,-10,55,65],[350,116,-10,54,63],[316,117,-8,49,55],[270,118,-4,41,46],[213,119,-2,34,39],[162,120,-2,31,36],[132,120,-3,32,37],[110,120,0,35,38],[85,120,5,33,37],[48,120,10,31,33]],22,thigh,(q,x,z)=>{
+    const y=q[1];q[0]+=3*bell(y-666,70)*x**2-4.4*bell(y-601,42)*max(0,-x);
+    q[2]+=6.2*bell(y-560,24)*max(0,z)**4+2*bell(y-341,117)*max(0,z)**9-5*bell(y-386,54)*max(0,-x)*max(0,-z);
+    q[3]-=.069*bell(y-530,16)*max(0,z)+.038*bell(y-560,37)*max(0,-z)+.065*max(0,-x)
+   });
+   section('feet',s,[[98,120,0,32,31],[74,122,16,38,65],[54,124,53,43,110],[35,125,66,46,124],[20,125,65,45,122],[10,125,64,41,114],[7,125,60,5,20]],18,(_,x,z)=>blend(leg+2,leg+3,ease((z-.24)/.55)))
+  }
+  A.pos=Float32Array.from(p);A.idx=Uint16Array.from(i);A.uv=Float32Array.from(u);A.jidx=Uint8Array.from(j);A.wts=Float32Array.from(w);
+  A.grasp=Float32Array.from(grasp);A.area=area;A.img=img;A.nrm=normals(A.pos,A.idx);
+  return cached=A
+ }
+ function normals(p,i){
+  const out=new Float32Array(p.length);
+  for(let n=0;n<i.length;n+=3){
+   const a=i[n]*3,b=i[n+1]*3,c=i[n+2]*3;
+   const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];
+   const nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;
+   for(const v of [a,b,c]){out[v]+=nx;out[v+1]+=ny;out[v+2]+=nz}
+  }
+  for(let j=0;j<out.length;j+=3){
+   const d=hypot(out[j],out[j+1],out[j+2])||1;
+   out[j]/=d;out[j+1]/=d;out[j+2]/=d
+  }
+  return out
+ }
+ // Each fit has its own chest, waist, pelvis, thigh, calf, upper arm and
+ // forearm section. Place shoulder sockets and hip joints with the profile.
+ const cuts={
+  slim:    [.875,.837,.852,.884,.898,.884,.92,.865,.90,.895],
+  average: [.959,.942,.928,.95,.954,.949,.96,.947,.96,.96],
+  athletic:[1.006,.961,.929,.952,1.015,1.006,1.03,.964,1.022,1.07],
+  broad:   [1.09,1.086,1.099,1.073,1.073,1.05,1.03,1.052,1.081,1.145],
+  curvy:   [1.02,.972,.964,1.077,1.107,1.047,1.013,1.036,1.056,1.036]
+ };
+ function fit(cfg){
+  const a=cuts[cfg.c.build]||cuts.average;
+  const [chest,ribs,waist,hips,thigh,calf,fore,upper,depth,socket]=a;
+  const fem=cfg.c.body==='fem'?1:cfg.c.body==='neutral'?.5:0;
+  const pair=(w,d=w)=>[w,d];
+  cfg.b={Spine2:pair(chest,depth),Spine1:pair(ribs,depth*.6+ribs*.4),Spine:pair(waist,.69*waist+.31*depth),
+    Hips:pair(hips,hips*.81+.19),UpLeg:pair(thigh),Leg:pair(calf),Shoulder:pair(upper),Arm:pair(upper,upper*1.02),
+    ForeArm:pair(fore),Hand:pair(.7+.3*fore),Neck:pair(.58+.42*chest)};
+  cfg.sex={...cfg.sex,sh:1+(socket-1)*1.48-.31*fem,hp:1+(hips-1)*.72+.058*fem,
+   Shoulder:pair(1-.16*fem),Arm:pair(1-.195*fem),ForeArm:pair(1-.15*fem),Hand:pair(1-.117*fem),Neck:pair(1-.193*fem)};
+  cfg.sex.Spine=pair(1-.12*fem,1-.105*fem);
+  cfg.sex.Hips=pair(1+.018*fem,1+.025*fem);
+  if(cfg.shortSleeve||cfg.cover.includes('arms'))cfg.cover.push('upperArm');
+  cfg.eb={skin:true,tint:'skin'};
+ }
+ // Keep the original jacket panels, embroidery and pockets. Replace the
+ // overlapping cap and two tube sections with a single articulated sleeve.
+ const tailored=new WeakMap();
+ function sleeves(piece){
+  const A=piece.A,short=/^top\/(tee|vneck|jersey|polo)\b/.test(piece.k);
+  if(!A?.skin||(!short&&!piece.e.covers?.includes('arms'))||!piece.k.startsWith('top/'))return;
+  if(tailored.has(A)){piece.A=tailored.get(A);return}
+  const p=Array.from(A.pos),u=Array.from(A.uv),idx=[],bone=Array.from(A.jidx),wt=Array.from(A.wts);
+  const order=A.joints.map(j=>A.names[j].split(':').pop()),armIndices=order.map(n=>/Arm$/.test(n));
+  const arm=v=>armIndices[bone[v*4]]&&p[v*3+1]>.94;
+  const groups=[[],[]];
+  for(let n=0;n<A.idx.length;n+=3){
+   const a=A.idx[n],b=A.idx[n+1],c=A.idx[n+2];
+   if([a,b,c].every(arm))groups[+(p[a*3]>0)].push(a,b,c);
+   else idx.push(a,b,c)
+  }
+  if(groups.some(v=>v.length<75))return;
+  const knit=/hoodie|zipup|sweater/.test(piece.k),extra=/puffer/.test(piece.k)?11:knit?4:0;
+  const rows=[[1463,138,0,8,18],[1457,151,0,33,39],[1444,160,0,49,54],[1428,169,-1,59,64],[1407,177,-2,64,67],[1384,186,-2,64,66],[1356,198,0,59,64],[1321,209,1,57,63],[1295,217,2,55,62]];
+  if(short)rows.push([1285,220,3,55,62],[1283,221,3,56,63],[1270,224,3,56,62],[1268,224,3,52,58],[1271,224,3,40,46]);
+  else rows.push([1260,227,3,52,58],[1229,235,3,48,53],[1211,241,2,47,50],[1199,244,2,49,51],[1186,247,3,47,50],[1176,250,5,46,49],[1159,254,9,48,51],[1136,258,14,48,50],[1110,263,21,46,49],[1076,269,28,43,45],[1054,274,32,41,44],[1039,276,34,42,43],[1030,278,36,41,41],[1027,279,36,37,39],[1025,280,37,37,39],[1009,283,40,36,38],[1006,283,40,36,38],[1004,283,40,32,34],[1007,283,40,23,28]);
+  // Follow the pelvis at the waistband as the arms and chest counter-rotate.
+  const pelvis=order.indexOf('Hips');
+  for(let j=0;j<p.length;j+=3){
+   if(p[j+1]>1.14||Math.abs(p[j])>.214||arm(j/3))continue;
+   const t=ease((1.14-p[j+1])/.14);
+   p[j]*=1+.026*t;p[j+2]*=1+.062*t;
+   if(pelvis<0||t<.02)continue;
+   const q=4*j/3,weights=new Map([[pelvis,t]]);
+   for(let k=q;k<q+4;k++)weights.set(bone[k],(weights.get(bone[k])||0)+(1-t)*wt[k]);
+   const list=[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4);
+   const total=list.reduce((sum,v)=>sum+v[1],0);
+   for(let k=0;k<4;k++){bone[q+k]=list[k]?.[0]??0;wt[q+k]=(list[k]?.[1]||0)/total}
+  }
+  const limit=p.length/3,circ=20;
+  for(const sign of [-1,1]){
+   const upper=order.indexOf((sign<0?'Right':'Left')+'Arm'),fore=order.indexOf((sign<0?'Right':'Left')+'ForeArm'),shoulder=order.indexOf((sign<0?'Right':'Left')+'Shoulder');
+   if(min(upper,fore,shoulder)<0)return;
+   const original=[...new Set(groups[+(sign>0)])];
+   for(let r=0;r<rows.length;r++){
+    const [y,cx,cz,w,h]=rows[r],base=p.length/3;
+    for(let k=0;k<circ;k++){
+     const a=2*PI*k/circ,x=sin(a),z=cos(a);
+     const cuff=r>=rows.length-5;
+     const drape=(cuff?.1:1)*extra;
+     const seam=.85*max(0,x)**12;
+     const fold=(1.9*sin(a*3+y*.047)+.86*sin(a*7-y*.026))*bell(y-1174,97);
+     const X=sign*(cx+x*(w+drape+seam+fold))*.001;
+     const Y=(y+x*(-9*bell(y-1435,53)+6*bell(y-1167,68))+z*3.5*bell(y-1187,81))*.001;
+     const Z=(cz+z*(h+drape+fold))*.001;
+     p.push(X,Y,Z);
+     // Preserve the source fabric swatch and its separate cuff on this side.
+     let pick=original[0],gap=Infinity;
+     for(const v of original){
+      const d=(p[v*3]-X)**2+(p[v*3+1]-Y-(cuff?.018:0))**2+(p[v*3+2]-Z)**2;
+      if(d<gap){pick=v;gap=d}
+     }
+     // Constant swatches get a clean, continuous band. Textured editions
+     // still follow the original wrap and retain the item's artwork.
+     if(!piece.design516&&!piece.pierId&&!/flannel/.test(piece.k)){
+      const ySwatch=cuff?1.052:1.323;
+      let cost=100;
+      for(const v of original){
+       const err=abs(p[v*3+1]-ySwatch)+.35*abs(p[v*3+2]-.056);
+       if(err<cost){cost=err;pick=v}
+      }
+     }
+     u.push(u[2*pick],u[2*pick+1]);
+     const b=y>1300?blend(shoulder,upper,.26+.74*ease((1468-y)/103)):blend(upper,fore,ease((1250-y)/150));
+     bone.push(...b.slice(0,4));wt.push(...b.slice(4));
+     if(!r)continue;
+     const u0=base+k,v0=base+(k+1)%circ;
+     if(sign>0)idx.push(u0-circ,u0,v0-circ,v0-circ,u0,v0);
+     else idx.push(u0-circ,v0-circ,u0,v0-circ,v0,u0)
+    }
+   }
+  }
+  const pos=Float32Array.from(p),nrm=normals(pos,idx);
+  nrm.set(A.nrm.subarray(0,limit*3));
+  const B={...A,pos,nrm,uv:Float32Array.from(u),idx:Uint16Array.from(idx),jidx:Uint8Array.from(bone),wts:Float32Array.from(wt),area:null,map:null,g:null};
+  if(A.motion516){B.motion516=new Float32Array(bone.length);B.motion516.set(A.motion516)}
+  tailored.set(A,B);piece.A=B
+ }
+ return {body,fit,normals,sleeves}
+})();
+
+// Head-local anatomy, in millimetres. All surfaces share the same skull
+// profile and bind to the Head joint, including the scalp under headwear.
+const portrait5165=(()=>{
+ const {PI,sin,cos,abs,exp,sqrt,max,min,hypot,asin}=Math,T=2*PI;
+ const clamp=(x,a=0,b=1)=>min(b,max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
+ const G=x=>exp(-x*x),smooth=t=>clamp(t)**2*(3-2*clamp(t));
+ const white=[1,1,1];
+ const mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+ const css=(rgb,t=1)=>"rgb("+rgb.map(v=>Math.round(clamp(v*t)*255)).join(",")+")";
+ function canvas(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext("2d")
+ }
+ function random(seed=197){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216}
+ function rows(points,t){
+  const n=points.length-1,u=clamp(t)*n,i=min(n-1,u|0),a=points[max(0,i-1)],b=points[i],c=points[i+1],d=points[min(n,i+2)],s=u-i;
+  return b.map((b,j)=>b+.5*s*(c[j]-a[j]+s*(2*a[j]-5*b+4*c[j]-d[j]+s*(-a[j]+3*b-3*c[j]+d[j]))))
+ }
+ function surface(){
+  const P=[],I=[],U=[],seams=[];
+  function patch(n,m,vertex,rev=false,join=false){
+
+   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+    const [x,y,z,u,v]=vertex(i/n,j/m,i,j);
+    const a=P.length/3,b=a+1,c=a+n+1,d=c+1;
+    P.push(x*.001,y*.001,z*.001);U.push(u,v);
+    if(join&&i===0)seams.push([a,a+n]);
+    if(i<n&&j<m){
+     if(rev)I.push(a,c,b,b,c,d);else I.push(a,b,c,b,d,c)
+    }
+   }
+  }
+  function finish(img){
+   const N=new Float32Array(P.length);
+   for(let j=0;j<I.length;j+=3){
+    const i=3*I[j],b=3*I[j+1],c=3*I[j+2],X=P[b]-P[i],Y=P[b+1]-P[i+1],Z=P[b+2]-P[i+2],x=P[c]-P[i],y=P[c+1]-P[i+1],z=P[c+2]-P[i+2];
+    for(let k=0;k<3;k++){const q=3*I[j+k];N[q]+=Y*z-Z*y;N[q+1]+=Z*x-X*z;N[q+2]+=X*y-Y*x}
+   }
+   for(const [a,b] of seams)for(let j=0;j<3;j++)N[3*a+j]=N[3*b+j]=N[3*a+j]+N[3*b+j];
+   for(let i=0;i<N.length;i+=3){
+    const r=hypot(N[i],N[i+1],N[i+2]);
+    if(r)for(let j=0;j<3;j++)N[i+j]/=r;else N[i+2]=1
+   }
+   return {pos:new Float32Array(P),nrm:N,idx:new Uint16Array(I),uv:new Float32Array(U),skin:false,img}
+  }
+  return {patch,finish}
+ }
+ function atlas(){
+  const g=canvas(128,128);let line=0;
+  return {g,swatch(color){
+   const y=line++*8;
+   for(let i=0;i<128;i++){g.fillStyle=css(color,i/80);g.fillRect(i,y,1,8)}
+   return (y+4)/128
+  }}
+ }
+ const value=x=>clamp(x*.625,.01,.99);
+ const lipShades={nude:"#c98a74",pink:"#e8738f",red:"#c8102e",berry:"#8a1f4a",coral:"#f2715a",plum:"#5e2340",black:"#26161c"};
+ // Height, transverse radius, front and occipital limits, fullness of the cheeks.
+ const planes=[
+  [-15,.4,69,68,.1],[-13,16,82,50,.12],[-9,28,89,32,.14],[-3,40,93,10,.18],
+  [4,51,94,-10,.2],[13,61,92,-30,.23],[22,68,93,-47,.24],[31,71,96,-62,.22],
+  [42,73,96,-76,.19],[53,76,93,-89,.16],[66,80,92,-100,.17],[81,85,91,-109,.21],
+  [96,87,92,-115,.22],[109,86,92,-119,.22],[120,86,96,-121,.21],[132,88,99,-122,.18],
+  [149,90,98,-120,.16],[170,91,94,-114,.13],[190,87,87,-104,.1],[208,77,74,-92,.07],
+  [224,62,59,-77,.04],[235,44,40,-58,.03],[241,24,17,-37,.02],[244,.5,-11,-12,0]
+ ];
+ function anatomy(cfg){
+  const c=cfg.c,f=c.body==='fem'?1:c.body==='neutral'?.5:0;
+  const jaw=c.face==='heart'?-6:c.face==='square'?5:c.face==='round'?1.8:0;
+  const shape=new Map();
+  function profile(y){
+   let q=shape.get(y);if(q)return q;
+   let i=1;while(i<planes.length-1&&planes[i][0]<y)i++;
+   const u=(i-1+(y-planes[i-1][0])/(planes[i][0]-planes[i-1][0]))/(planes.length-1);
+   let [,w,a,b,h]=rows(planes,u);
+   w+=(jaw-6*f)*G((y-17)/35)*smooth((y+15)/14);
+   a-=f*(1.8*G((y-124)/19)+2.1*G((y-4)/14));
+   h+=.012*jaw*G((y-32)/25);
+   q=[w,a,b,h];shape.set(y,q);return q
+  }
+  // The eye sockets, bridge, tip and ala are sculpted into the skin.
+  function features(x,y){
+   x=abs(x);
+   const socket=G((x-35)/22),root=G(x/(11.2-f));
+   const bridge=(14-2.3*f)*G((y-84)/27)+(16-2.8*f)*G((y-66)/10);
+   const wing=(10-f)*G((x-13.2+f*1.6)/5.9)*G((y-61)/7);
+   const septum=4*G(x/4)*G((y-57)/5);
+   const brow=(4.3-1.85*f)*G((y-123-.04*x)/9)*G((x-32)/28);
+   const cheek=(4.3+1.35*f)*G((x-50)/24)*G((y-80)/21);
+   const hollow=(1.5-.65*f)*G((x-63)/15)*G((y-49)/20);
+   const fold=1.28*G((x-(18+.62*(57-y)))/4.5)*G((y-44)/14);
+   const philtrum=(1.4*G((x-4.5)/2.3)-.7*G(x/2))*G((y-49)/7.2);
+   return bridge*root+wing+septum+brow-(6.7-f)*socket*G((y-104)/14)+cheek-hollow-fold+philtrum
+    -1.88*G((x-30)/5)*G((y-35)/5)-2.5*G(x/17)*G((y-17)/4.8)+1.7*G(x/24)*G((y-5)/9)
+  }
+  function section(a,y){
+   const [w,p,b,h]=profile(y),k=cos(a),x=w*sin(a);
+   const z=(p+b)*.5+(p-b)*.5*k*(1+h*(1-k*k));
+   return [x,y,z+(k>0?features(x,y)*smooth(k/.52):0)]
+  }
+  const depth=(x,y)=>section(asin(clamp(x/profile(y)[0],-.999,.999)),y)[2];
+  return {f,profile,section,depth}
+ }
+ function skinMesh(cfg,A){
+  const {section,profile,f}=A,skin=cfg.skin,mesh=surface();
+  const g=canvas(512,256),u=a=>.5+a/T,v=y=>(248-y)/268,red=[.79,.24,.18];
+  g.fillStyle=css(skin);g.fillRect(0,0,512,256);
+  function color(x,y,w,h,dye,opacity){
+   const theta=asin(clamp(x/profile(y)[0],-.99,.99));
+   const X=u(theta)*512,Y=v(y)*256;
+   g.save();g.translate(X,Y);g.scale(w,h);
+   const wash=g.createRadialGradient(0,0,0,0,0,1);
+   wash.addColorStop(0,css(dye));wash.addColorStop(1,css(dye).replace('rgb','rgba').replace(')',',0)'));
+   g.globalAlpha=opacity;g.fillStyle=wash;g.fillRect(-1,-1,2,2);g.restore()
+  }
+  for(const s of [-1,1]){
+   color(44*s,77,38,24,red,.13+.044*f);
+   color(38*s,105,38,23,[.17,.056,.053],.23);
+   color(34*s,98,26,12,[.29,.096,.089],.16);
+   color(38*s,123,25,9,[.28,.081,.05],.15);
+   color(66*s,139,33,19,[.32,.093,.05],.14);
+   color(11*s,57,10,7,[.2,.055,.03],.18);
+   color(27*s,35,7,8,[.3,.11,.09],.26);
+   color(65*s,52,18,32,[.31,.099,.07],.085)
+  }
+  color(0,65,16,12,red,.15);color(0,19,20,7,[.17,.04,.02],.15);
+  color(0,155,54,41,[1,.88,.79],.065);color(0,9,41,24,[.18,.095,.07],.10);
+  if(cfg.c.hat!=='none')color(0,160,173,52,[.11,.048,.044],.22);
+  const rand=random();
+  for(let i=0;i<1250;i++){
+   g.fillStyle=i%2?'rgba(255,236,198,.043)':'rgba(56,19,12,.038)';
+   g.fillRect(149+rand()*215,54+rand()*180,1,1)
+  }
+  // Variable density keeps silhouettes smooth and concentrates detail around
+  // the nostrils, nasolabial fold and the orbital rims.
+  const half=[0,.039,.079,.12,.16,.2,.246,.31,.39,.48,.59,.705,.82,.94,1.07,1.22,1.39,1.57,1.75,1.95,2.18,2.42,2.66,2.9,PI];
+  const angles=half.slice(1).reverse().map(a=>-a).concat(half);
+  const levels=[-15,-13,-9,-5,0,5,10,14,17,20,23,27,31,35,39,42,46,50,53,55,57,59,61,63,65,67,70,74,78,83,88,93,97,101,105,109,113,117,121,125,130,137,145,155,168,181,193,204,215,224,230,235,239,242,244];
+  mesh.patch(angles.length-1,levels.length-1,(_,t,i,j)=>{
+   const a=angles[i],y=levels[j];
+   return [...section(a,y),u(a),v(y)]
+  },false,true);
+  return mesh.finish(g.canvas)
+ }
+ // Separate pinna, antihelix, helix and concha on both sides of the head.
+ function ears(mesh,sw,A){
+  for(const s of [-1,1]){
+   mesh.patch(20,9,(u,v)=>{
+    const a=T*u,x=cos(a),y=sin(a),r=v*1.75;
+    const ring=sin(r),edge=cos(r);
+    const width=17.7+2*y,fold=4*G((r-.63)/.2)-4.6*G((r-.92)/.19)+3*G((r-1.24)/.18);
+    const relief=fold*smooth(v*5)+6.7*edge;
+    const X=x*ring*width+3.5*y*ring;
+    return [s*(89+X+relief*.42),89+31*y*ring,-10-X*.60-6*y*ring+relief,
+     value(.82+.16*ring+.05*fold-.24*G(v/.25)),sw]
+   },s===1);
+   mesh.patch(18,5,(u,v)=>{
+    const a=T*u,x=cos(a),y=sin(a),k=cos(v*1.65);
+    const X=k*(17.7*x+3.5*y);
+    return [s*(89+X),89+31*k*y*1.01,-12-X*.6-6*y*k-6*sin(v*1.65),value(.79+.14*k),sw]
+   },s===1)
+  }
+ }
+ const smile={
+  smile:[28.6,4.5,0,0,0],neutral:[27,.3,0,0,0],smirk:[28,2.9,0,0,3.5],
+  grin:[30,5.3,3.8,3.8,0],teeth:[31,6,6,6,0],laugh:[32,6.25,9.5,5,0],
+  frown:[27,-3.9,0,0,0],open:[19,1,13,2.1,0],pout:[21,0,0,0,0],whistle:[19,.4,4,0,0],
+  tongue:[28,4,9,2,0],bite:[25,.95,2.3,2.3,1.1],fangs:[29,4,6,3.2,0],braces:[31,5.8,7,7,0]
+ };
+ function lips(cfg,A,mesh,lip,base,inner,teeth,metal){
+  const {f,depth}=A,c=cfg.c,[w,lift,open,tooth,tilt]=smile[c.mouth]||smile.smile;
+  function point(t){
+   const x=(t*2-1),q=abs(x),k=1-x*x,b=sqrt(k),X=x*w;
+   const curve=32.3+lift*x*x+tilt*x-.39*cos(6*x)*k;
+   const lo=curve-.53*open*k,hi=lo+open*k;
+   const pout=c.mouth==='pout'||c.mouth==='whistle'?1.4:1;
+   const cupid=1.5*G((q-.25)/.16)-.6*G(q/.19);
+   const lower=lo-k*(6.5+1.1*f)*pout-1.12*b;
+   const upper=hi+k*((4.6+.9*f)*pout+cupid)+1.09*b;
+   return {k,b,X,lo,hi,lower,upper,pout}
+  }
+  for(const top of [false,true])mesh.patch(28,5,(t,v)=>{
+   const {X,b,lo,hi,lower,upper,pout}=point(t);
+   const y=top?lerp(hi,upper,v):lerp(lo,lower,v);
+   const rise=.84+1.97*G((v-.37)/.43)+.72*(1-v);
+   return [X,y,depth(X,y)+.47+rise*pout*b,value(.79+.2*sin(v*PI)+.08*!top-.25*G(v/.17)),lip]
+  },!top);
+  mesh.patch(28,4,(t,v)=>{
+   const {X,b,lo,hi}=point(t),y=lerp(lo-1.2*b,hi+1.1*b,v);
+   return [X,y,depth(X,y)+.56+2.36*b,value(.89+.14*v),inner]
+  });
+  if(tooth)mesh.patch(22,2,(t,v)=>{
+   const {X,k,b,lo,hi}=point(.07+.86*t);
+   const fang=c.mouth==='fangs'?2*G((abs(t-.5)-.31)/.048):0;
+   const y=hi-min(hi-lo,tooth*k+fang)*(1-v);
+   return [X,y,depth(X,y)+.72+2.49*b,value(.95-.14*cos(t*PI*9)**2-.1*v),teeth]
+  });
+  if(c.mouth==='braces'||c.mouth==='tongue')mesh.patch(16,3,(t,v)=>{
+   const {X,k,b,lo,hi}=point(.2+.6*t),tongue=c.mouth==='tongue',y=lo+((tongue?.06:.45)+v*(tongue?.42:.23))*k*open;
+   return [X,y,depth(X,y)+.89+2.55*b,value(.78+.23*sin(v*PI)),tongue?lip:metal]
+  });
+  for(const s of [-1,1])mesh.patch(14,3,(t,v)=>{
+   const x=s*(6+9.1*t),y=57.5+2*t+(1-2*v)*1.68*sin(t*PI);
+   return [x,y,depth(x,y)+.56,value(1+.23*v),inner]
+  },s===1)
+ }
+ function brows(cfg,A,mesh,hair){
+  const {f,depth}=A,kind=cfg.c.brows;
+  const thick=kind==='thick'?1.32:kind==='thin'?.57:1;
+  const browWidth=(7.88-1.87*f)*thick;
+  for(const s of [-1,1])mesh.patch(20,5,(t,v)=>{
+   const x=s*(14.5+t*(49-f*1.8));
+   const arch=kind==='straight'?2:kind==='arched'?10:6.2+f*1.9;
+   const steep=kind==='angry'?-7:kind==='raised'?6:0;
+   const edge=smooth(t*12+.33)*(1-t**2.7);
+   const y=121.2+3*f+arch*sin(PI*t*.91)-4*t**5+steep*(1-t)+(v-.5)*browWidth*edge+.29*sin(t*55);
+   return [x,y,depth(x,y)+1+1.46*sin(PI*v),value(1.12+.19*sin(PI*v)+.175*sin(t*52+v*2)),hair]
+  },s<0)
+ }
+ function iris(cfg,shut){
+  const g=canvas(256,128),skin=cfg.skin;
+  const eye=hex(cfg.c.eyeColor||'#573823');
+  
+  function disc(x,y,r,color){g.beginPath();g.arc(x,y,r,0,T);g.fillStyle=color;g.fill()}
+  const fill=g.createLinearGradient(0,0,0,128);
+  fill.addColorStop(0,css(shut?skin:[.88,.84,.82],.82));
+  fill.addColorStop(.45,css(shut?skin:[.97,.94,.92]));
+  fill.addColorStop(.9,css(shut?skin:[.87,.81,.78],.87));
+  g.fillStyle=fill;g.fillRect(0,0,256,128);
+  if(shut)return g.canvas;
+  const iris=g.createRadialGradient(128,64,10,128,64,48);
+  iris.addColorStop(0,css(eye,.48));iris.addColorStop(.36,css(eye,1.28));iris.addColorStop(.66,css(eye,.9));iris.addColorStop(.87,css(eye,.58));iris.addColorStop(1,'#241d22');
+  disc(128,64,48,iris);
+  const rand=random();
+  for(let i=0;i<116;i++){
+   const a=T*i/116,r=28+rand()*14;
+   g.strokeStyle=i%2?'rgba(255,241,185,.22)':'rgba(20,9,5,.36)';
+   g.beginPath();g.moveTo(128+cos(a)*20,64+sin(a)*20);g.lineTo(128+cos(a)*r,64+sin(a)*r);g.stroke()
+  }
+  disc(128,64,23,'#160e15');
+  const skyLight=g.createLinearGradient(0,34,0,87);skyLight.addColorStop(0,'#9abcd151');skyLight.addColorStop(1,'#bde8ff00');
+  disc(128,64,40,skyLight);
+  const shade=g.createLinearGradient(0,0,0,64);shade.addColorStop(0,'rgba(28,11,11,.91)');shade.addColorStop(1,'rgba(39,17,19,0)');
+  g.fillStyle=shade;g.fillRect(0,0,256,64);
+  disc(112,51,cfg.c.eyes==='sparkle'?15:8,'#fffef3');disc(142,79,4,'#ecfcffb3');
+  if(cfg.c.eyes==='sparkle')disc(159,57,6,'#eafaff');
+  return g.canvas
+ }
+ function eyes(cfg,A,shut){
+  const {f,depth}=A,kind=cfg.c.eyes,long=kind==='lashes',female=f>.5;
+  const eye=surface(),lid=surface(),{g,swatch}=atlas();
+  const lash=swatch(mix(hex(cfg.c.hairColor),[.078,.04,.035],.65));
+  const crease=swatch(mix(cfg.skin,[.19,.065,.056],.48));
+  const skin=swatch(mix(cfg.skin,[.47,.203,.165],.13));
+  const low=swatch(mix(cfg.skin,[.53,.168,.13],.30));
+  const lift=kind==='almond'?2.3:kind==='happy'?1.6:1.07;
+  const height=(kind==='wide'?1.24:kind==='round'?1.16:kind==='almond'?.86:kind==='sleepy'?.46:kind==='hooded'?.73:kind==='cool'?.64:kind==='angry'?.81:1)+f*.065;
+  const center=35.6,rx=(kind==='round'?15.55:16.6)+.9*f;
+  for(const s of [-1,1]){
+   const closed=shut||kind==='happy'||kind==='wink'&&s===1;
+   function eyeLine(t){
+    const q=t*2-1,h=1-q*q,b=sqrt(h),x=s*(center+rx*q);
+    const mid=103+q*lift+2.1*(kind==='angry'?q:0);
+    const top=mid+height*6.8*h**.78*(1-.07*q);
+    const bot=mid-height*4.72*h**.86*(1+.085*q);
+    const wink=mid+(kind==='happy'?4:-2.85)*h;
+    return {x,b,h,bot:closed?wink-.25*b:bot,top:closed?wink+.25*b:top}
+   }
+   function cornea(x,y,h){
+    return depth(x,y)+1.4+h*(7.45-.045*(y-104)**2)
+   }
+   if(!closed)eye.patch(22,8,(t,v)=>{
+    const {x,bot,top,h}=eyeLine(t),y=lerp(bot,top,v);
+    return [x,y,cornea(x,y,h),.5+(x-s*(center-1.9))/41,.5-(y-104.4)/20.5]
+   },s<0);
+   for(const upper of [true,false]){
+    const reverse=upper?s<0:s>0;
+    function lidPoint(t,v){
+     const {x,bot,top,b,h}=eyeLine(t),start=upper?top:bot;
+     const dh=upper?(closed?16:9.2):(closed?8:6.4);
+     const y=start+(upper?1:-1)*v*(dh*b+.06);
+     const z=lerp(cornea(x,start,h)+.4,depth(x,y)-.62,smooth(v))+sin(v*PI)*(upper?1.15:.9);
+     return [x,y,z]
+    }
+    lid.patch(22,6,(t,v)=>[...lidPoint(t,v),value((upper?.91:.96)+.14*sin(v*PI)-.13*G((v-.63)/.21)*upper),skin],reverse);
+    if(upper&&!closed)lid.patch(19,1,(t,v)=>{
+     const [x,y,z]=lidPoint(.04+.92*t,.48+.09*v);
+     return [x,y,z+.64,value(1.18),crease]
+    },reverse);
+    const width=upper?(long?3.1:female?2.08:1.45):closed?.64:.68;
+    lid.patch(22,2,(t,v)=>{
+     const {x,bot,top,b,h}=eyeLine(t),start=upper?top:bot;
+     const y=start+(upper?1:-1)*width*(v-.32)*(b+.15);
+     return [x,y,cornea(x,start,h)+1.09,value(.92+.16*v),upper?lash:low]
+    },reverse);
+    if(upper&&(long||female)&&!closed){
+     for(let j=0;j<(long?12:6);j++)lid.patch(1,2,(u,v)=>{
+      const t=.65+j*(long?.027:.052)+.024*(u-.5)*(1-v),{x,top,h}=eyeLine(t);
+      return [x+s*v*(long?5.2:2.9),top+v*v*(long?4:2.4),cornea(x,top,h)+.94+3*v,value(.9+v*.12),lash]
+     },reverse)
+    }
+   }
+  }
+  const a=lid.finish(g.canvas);
+  if(shut||kind==='happy'){
+   return a
+  }
+  // Share one atlas per open/closed state to keep blinking at one draw.
+  const b=eye.finish(iris(cfg,false)),ctx=canvas(256,256);
+  ctx.drawImage(b.img,0,0);ctx.drawImage(a.img,0,128,128,128);
+  const comb=(x,y)=>{const r=new x.constructor(x.length+y.length);r.set(x);r.set(y,x.length);return r};
+  for(let i=0;i<a.uv.length;i+=2){a.uv[i]*=.5;a.uv[i+1]=.5+.5*a.uv[i+1]}
+  for(let i=1;i<b.uv.length;i+=2)b.uv[i]*=.5;
+  return {pos:comb(a.pos,b.pos),idx:comb(a.idx,b.idx.map(i=>i+a.pos.length/3)),uv:comb(a.uv,b.uv),nrm:comb(a.nrm,b.nrm),skin:false,img:ctx.canvas}
+ }
+ // Directional fine fibres are drawn once, in UV space. They remain attached
+ // to the locks as the player turns the head and when headwear is fitted.
+ function fibres(color,short=false){
+  const g=canvas(512,256),rand=random();
+  g.fillStyle=css(color);g.fillRect(0,0,512,256);
+  for(let i=0;i<(short?3600:1600);i++){
+   const x=rand()*512,y=rand()*344-88,l=short?4+rand()*9:39+rand()*158;
+   const drift=short?1.5:5;
+   g.globalAlpha=.09+.22*rand();g.lineWidth=.45+rand()*.95;
+   g.strokeStyle=i%3===0?css(mix(color,[1,.89,.76],.30)):css(color,.46);
+   g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+drift,y+l*.3,x-drift,y+l*.6,x,y+l);g.stroke()
+  }
+  g.globalAlpha=1;
+  const wash=g.createLinearGradient(0,0,0,256);
+  for(const [p,c] of [[0,'#1009054a'],[.27,'#1009050d'],[.52,'#ffefcf15'],[.74,'#1009050f'],[1,'#130a0840']])wash.addColorStop(p,c);
+  g.fillStyle=wash;g.fillRect(0,0,512,256);
+  return g.canvas
+ }
+ function lock(mesh,keys,n=9,w=7,freq=1){
+  mesh.patch(w,n,(u,v)=>{
+   const [x,y,z,r,h]=rows(keys,1-v),a=u*T;
+   return [x+r*sin(a),y,z+h*cos(a),(.11+.78*u)*freq,1-v]
+  },false,true)
+ }
+ function beard(cfg,A){
+  const {section,depth}=A,style=cfg.c.facial;
+  const b=surface(),color=hex(cfg.c.hairColor);
+  const stubble=style==='stubble',viking=style==='viking',long=style==='longbeard'||viking;
+  const goatee=['circle','goatee','soulpatch'].includes(style);
+  const bareLip=['goatee','soulpatch','chinstrap','sideburns'].includes(style);
+  const width=goatee?(style==='soulpatch'?.184:.52):1.44;
+  const whiskers=['mustache','handlebar'].includes(style);
+  if(!whiskers){
+   for(const s of [-1,1]){
+    const side=style==='sideburns',start=side?.995:0;
+    const limit=side?1.27:width;
+    function cut(t,v){
+     const a=lerp(start,limit,t),turn=a/width;
+     const soul=style==='soulpatch';
+  
+     const fade=.19+.81*smooth((1-t)*9);
+     const cuff=style==='chinstrap'?18:0;
+     let top=side?102:goatee?18+10*t:19.1-2.35*G((a-.26)/.095)+43*smooth((a-.16)/.82)+53*smooth((a-.876)/.218)-cuff*G((a-.8)/.46);
+     let low=side?50:soul?7:-15+10*t*t+27*t**4;
+     if(!goatee&&!side){low+=21*smooth((a-1.20)/.27);top-=41*smooth((a-1.185)/.21)}
+     if(goatee&&!soul)low=-14+9*t**1.4;
+     top+=.68*sin(a*45)+.51*sin(23*a)-8*smooth((t-.915)/.086);
+     const y=lerp(low,top,v),[x0,_,z0]=section(a,y);
+     const jaw=long?13.8:stubble?.91:4.95;
+     const fall=long?30:stubble?.28:4.02;
+     const q=(.45+.55*sin(PI*v))*fade;
+     const length=q*(1-.65*t)*G((v-.05)/.51);
+     const d=.61+jaw*q*(1+.12*sin(a*24+v*3))*(.33+.67*smooth((1-v)*3));
+     const wrap=side||soul?0:(1-smooth(v*5))*(1-t*t*t);
+     const extra=goatee?0:smooth((a-1.05)/.4)*smooth((y-42)/33)*10;
+     return [s*(x0+sin(a)*d+sin(t*PI)*6*wrap),y-fall*length,z0+cos(a)*d+extra-4*wrap,t*.59+.04,.89-v*.79]
+    }
+    b.patch(side?7:28,side?6:16,cut,s<0);
+    if(!side&&style!=='soulpatch')b.patch(28,4,(t,v)=>{
+      const [x,y,z,u]=cut(t,0);
+      const span=(goatee?9:32)*(1-.52*t);
+      return [x*(1-.1*v),y+.116*span*v+v**2*(goatee?3.3:12)-sin(PI*v)*(long?8:1.3),z-span*v,u,.89+.096*v]
+    },s>0);
+   }
+  }
+  if(!bareLip)for(const s of [-1,1]){
+   const handle=style==='handlebar',connected=!whiskers&&!stubble;
+   b.patch(18,5,(t,v)=>{
+    const x=(handle?42:33)*t;
+    const bottom=39.1+2.95*G((x-9)/9)-(connected?21:stubble?13:8)*smooth((t-.61)/.39)+(handle?13*t**10:0);
+    const top=52.6-3.5*G(t/.12)-6*t**1.45-(connected?10:stubble?7:7)*t**5+(handle?12*t**10:0);
+    const y=lerp(bottom,top,v),z=depth(x,y)+1.26+(stubble?.2:2.77)*sin(v*PI)*(1+.17*sin(t*27));
+    return [s*x,y,z+.7,t*.58,.89-v*.79]
+   },s<0)
+  }
+  if(viking)for(const d of [-1,1]){
+   const points=Array.from({length:9},(_,i)=>[d*8*cos(i*PI*.68),-22-i*9,84+d*7*sin(i*PI*.68),13-1.4*i,13-1.4*i]);
+   lock(b,points,22,8)
+  }
+  const img=fibres(stubble?mix(color,cfg.skin,.6):color,true),g=img.getContext('2d');
+  const edge=g.createLinearGradient(0,19,0,stubble?107:61);edge.addColorStop(0,css(cfg.skin));edge.addColorStop(1,css(cfg.skin).replace('rgb','rgba').replace(')',',0)'));
+  g.globalAlpha=stubble?.96:.84;g.fillStyle=edge;g.fillRect(0,0,512,129);
+  g.fillStyle=css(color);g.globalAlpha=stubble?.2:.52;
+  const rand=random();for(let i=0;i<460;i++)g.fillRect(rand()*380,21+rand()*32,1,4+12*rand());
+  return b.finish(img)
+ }
+ function hair(cfg,A,hat){
+  const style=cfg.c.hair,mesh=surface(),{section,f}=A;
+  const short=['buzz','buzzline','fade','cornrows'].includes(style),straight=['bob','wavy','long','mullet'].includes(style);
+  const curly=['afro','curlyfade','curly'].includes(style),puff=style==='afro';
+  const bangs=['sidepart','swoop','emo','quiff','pixie','short','crop'].includes(style);
+  const side=style==='sidepart'||style==='pixie'||style==='swoop'||style==='emo';
+  const tie=['manbun','topknot','bun','spacebuns','ponytail','pigtails','braids'].includes(style);
+  function edge(a){
+   const q=abs(a);
+   return 170+6*sin(a*2)**2-15*G((q-.8)/.22)-66*smooth((q-.83)/.37)-23*G((q-1.17)/.094)
+     +17*G((q-1.59)/.31)-72*smooth((q-1.67)/.72)+1.24*sin(a*10-.4)+.8*sin(a*17)
+     +f*5+(style==='fade'||style==='curlyfade'?13:0)
+  }
+  const tone=hex(cfg.c.hairColor),height=hat?211:244;
+  mesh.patch(curly&&!hat?82:58,curly&&!hat?22:15,(u,v)=>{
+   const a=(u-.5)*T,q=abs(a);
+   const z=sin(v*PI*.5);
+   const line=edge(a);
+   const y=lerp(hat?min(line,147):line,height,z);
+   const wave=cos(9*a+z*3.5)+.6*cos(17*a-z*2)+.45*sin(a*31+6*z);
+   const frizz=sin(a*24+v*17)*sin(v*43+cos(a*13));
+   const brush=style==='cornrows'?3.38*cos(21*a):wave*(short?.31:1.18);
+   const volume=hat?3.6:short?1.4:tie?5.1:straight?8.2:9.7;
+   const split=style==='mohawk'?32*G(sin(a)/.27):0;
+   const styleLift=curly&&!hat?(puff?50:style==='curly'?22:17)+frizz*7:0;
+   const top=smooth((y-94)/111),ridge=(1.5+volume+brush+styleLift*top+split)*smooth(v*11+.25);
+   const [x,_,Z]=section(a,y),h=min(.998,smooth((y-137)/108));
+   const length=ridge*sqrt(1-h*h);
+   const lift=hat?0:style==='quiff'?18:style==='spiky'?8:short?0:6;
+   const bulk=hat?0:short?0:style==='mohawk'?8:tie?5:straight?8:9.7;
+   const crest=style==='mohawk'&&!hat?34*G(x/23):0;
+   const Y=y+h*lerp(ridge+lift,1.5+bulk+lift+(puff?50:curly?19:0)+crest,smooth((v-.68)/.32))+(!hat&&style==='spiky'?sin(a*14+v*4)*12*G((y-205)/28):0);
+   const U=.012+.976*u+.013*sin(a*3+v*3);
+   if(v===1&&!hat)return [0,Y,-11,U,.01];
+   return [x+length*sin(a),Y,Z+length*cos(a),U,.995-v*.985]
+  },false,true);
+  if(!hat&&bangs){
+   const swept=style==='emo'?42:style==='swoop'?25:style==='pixie'?21:style==='crop'?16:style==='short'?10:style==='quiff'?0:13;
+   // The hairline turns under at the temples so that its edge sits in skin.
+   mesh.patch(36,9,(u,v)=>{
+    const a=(u-.5)*2.30,peak=side?G((a-.33)/.45):G(a/.78);
+    const x=side?a-.5*smooth(v):a-.25*smooth(v);
+    const start=edge(a)-swept*peak-3.7*sin(14*a+.18)*peak-(style==='short'?6*G((a-.36)/.43):0);
+    const y=lerp(start,225,v),[X,_,Z]=section(x,y);
+    const length=style==='short'?14:style==='crop'?16:style==='pixie'?16:21.8;
+    const d=(1.1+length*sin(PI*v)**.59+2.88*sin(a*22+2*v)+(style==='quiff'?18:0)*G((v-.53)/.25))*sin(PI*u)**.48;
+    return [X+d*sin(x),y+5.7*sin(v*PI),Z+d*cos(x),.016+.95*u,.97-.89*v]
+   })
+  }
+  if(straight){
+   const wave=style==='wavy',bob=style==='bob',mullet=style==='mullet';
+   const length=bob?-22:mullet?-82:wave?-167:-193;
+   mesh.patch(44,18,(u,t)=>{
+    const v=1-t,start=mullet?1.72:1.09,edge=start+(.18+.26*f)*v**2;
+    const a=edge+(T-2*edge)*u,waveBend=wave?9*sin(v*13+cos(a)):0;
+    const spread=sin(v*PI*.86),fall=smooth(v*2);
+    const ripple=2.9*sin(a*21+v*3.1)+2*sin(a*9+v*4.7);
+    const R=(hat?86:92)+24*spread+ripple+waveBend+11*G((v-.24)/.155)-20*G(v/.11);
+    const y=lerp(hat?173:204,length,v)+v**6*(12*sin(a*4)+5*cos(a*9)+18*abs(sin(a)));
+    return [R*sin(a)+v*waveBend,y,-15-56*fall*v+cos(a)*(R+19),.01+.98*u,.01+.98*v]
+   });
+   if(!mullet)for(const s of [-1,1]){
+    const x=wave?18:0;
+    const keys=[[s*73,hat?152:172,35,7,8],[s*90,132,45,17,22],[s*98,79,52,16,24],[s*(97+x*.3),30,58,16,22]];
+    if(bob)keys.push([s*91,4,61,14,20],[s*79,-17,62,8,10],[s*75,-25,61,.5,1]);
+    else keys.push([s*(98-x*.42),-17,91,16,22],[s*(91+x*.34),-62,125,15,21],[s*(85+x),-108,139,11,17],[s*(74+x*.5),-148,143,.5,.5]);
+    lock(mesh,keys,19,10)
+   }
+  }
+  if(tie){
+   const raised=!hat&&['bun','manbun','topknot','spacebuns'].includes(style);
+   const pony=style==='ponytail',braid=style==='braids',double=braid||style==='pigtails'||style==='spacebuns';
+   for(const s of double?[-1,1]:[0]){
+    const Y=hat?108:raised?style==='topknot'?255:style==='manbun'?201:232:166,X=s*(raised?72:88),Z=hat?-103:raised?style==='topknot'?-22:style==='manbun'?-97:-58:-102;
+    if(raised||(!double&&!pony)){
+     const radius=style==='topknot'?30:44;
+     lock(mesh,[[X,Y+radius,Z,.1,.1],[X,Y+.7*radius,Z,.72*radius,.72*radius],[X,Y,Z,radius,radius],[X,Y-.7*radius,Z,.72*radius,.72*radius],[X,Y-radius,Z,.1,.1]],12,16);
+    }else{
+     const w=pony?47:29;
+     if(braid){
+      for(const q of [-1,1])lock(mesh,Array.from({length:14},(_,i)=>[s*(76+1.9*i)+q*8*cos(i*1.72),Y+13-i*23,Z+q*8*sin(i*1.72)-36*i/14+27*G(i/1.3),17-i*.95,16-i*.98]),32,7)
+     }else lock(mesh,[[X*.69,Y+23,Z*.71,w*.42,w*.8],[X,Y,Z,w*.67,w],[X*1.17,Y-28,Z-38,w,w],[X*1.25,Y-83,Z-68,w*1.2,w*1.16],[X*1.1+6,Y-149,Z-96,w,w],[X*1.3-2,Y-223,Z-93,w*.68,w*.6],[X*1.21+7,Y-284,Z-87,.5,.5]],21,12)
+    }
+   }
+  }
+  if(style==='locs'||style==='twists'){
+   for(let j=0;j<18;j++){
+    const a=(j+.5)*T/18,cut=style==='twists'?45:119,d=sin(a),e=cos(a),h=hat?164:197;
+    const Y=edge(a>PI?a-T:a)-cut*(1-.81*smooth(e*1.55))*(1-.23*sin(a*4))+max(0,e)*5;
+    lock(mesh,[[d*73,h,e*78-12,9,7],[d*94,h-29,e*111-12,11,11],[d*108,(Y+h)*.5,e*124-12,9,10],[d*109,Y+12*sin(a*7),e*123-12,7,7],[d*108,Y-8+12*sin(a*7),e*126-12,.6,.6]],9,5)
+   }
+  }
+  const img=fibres(tone,short),g=img.getContext('2d');
+  if(style==='buzzline'){
+   g.strokeStyle=css(cfg.skin,.92);g.globalAlpha=.85;g.lineWidth=3;g.beginPath();g.moveTo(159,194);g.bezierCurveTo(147,180,123,176,97,181);g.stroke()
+  }
+  if(style==='cornrows'){
+   g.strokeStyle=css(cfg.skin,.77);g.lineWidth=3;
+   for(let j=0;j<21;j++){
+    const x=6+500*(j+.5)/21;
+    g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+7,82,x-6,160,x,255);g.stroke()
+   }
+  }
+  if(style==='curlyfade'||style==='fade'){
+   const fade=g.createLinearGradient(0,146,0,262);
+   fade.addColorStop(0,css(tone).replace('rgb','rgba').replace(')',',0)'));fade.addColorStop(1,css(cfg.skin,.88));
+   g.globalAlpha=.78;g.fillStyle=fade;g.fillRect(0,136,512,120)
+  }
+  return mesh.finish(img)
+ }
+ const cache=new Map();
+ function make(cfg,hat){
+  const c=cfg.c,A=anatomy(cfg),parts=[];
+  function part(slot,kind,m,shine=.044){
+   parts.push({slot,k:slot+'/'+kind,A:m,t:[white,white],e:{bone:'Head',twoSided:true},shine})
+  }
+  part('face/skull',c.face,skinMesh(cfg,A));
+  const detail=surface(),{g,swatch}=atlas(),skin=cfg.skin,shade=hex(c.hairColor);
+  const lip=lipShades[c.lips]?hex(lipShades[c.lips]):mix(skin,[.61,.16,.20],.27+.25*A.f);
+  ears(detail,swatch(mix(skin,[.74,.205,.133],.11)),A);
+  lips(cfg,A,detail,swatch(lip),swatch(skin),swatch(mix(skin,[.12,.02,.03],.79)),swatch([.93,.895,.847]),swatch([.52,.55,.62]));
+  brows(cfg,A,detail,swatch(mix(shade,[.11,.052,.022],.17)));
+  part('face/detail',c.mouth,detail.finish(g.canvas));
+  part('face/eyes',c.eyes,eyes(cfg,A,false),.078);
+  part('face/closed',c.eyes,eyes(cfg,A,true));
+  if(c.facial!=='none')part('face/facial',c.facial,beard(cfg,A),.066);
+  if(c.hair!=='none')part('hair',c.hair,hair(cfg,A,hat),.109);
+  return parts
+ }
+ function fit(p,c,hat){
+  if(p.A.skin||p.e?.bone!=='Head')return;
+  const limited=c.hair==='none'||['buzz','buzzline','fade'].includes(c.hair);
+  const factors={
+   glasses:[.86,1,.925],earrings:[.913,1,1],hat:hat?[limited?.77:.805,1,limited?.87:.905]:[.945,1,.96],
+   head:[.941,1,.964]
+  };
+  const factor=factors[p.slot];if(!factor)return;
+  const size=p.e.size??1;
+  p.e={...p.e,size:factor.map((v,i)=>v*(Array.isArray(size)?size[i]:size))};
+  if(p.slot==='glasses'){
+   const [x,y,z]=p.e.pos||[0,0,0];p.e.pos=[x,y+.002,z];
+  }
+  if(p.slot==='earrings'){
+   const [x,y,z]=p.e.pos||[0,0,0];p.e.pos=[x,y,z+.006]
+  }
+ }
+ return function portrait5165(v){
+  const cfg=v.cfg,c=cfg.c;
+  const hat=cfg.hide.includes('hair-top');
+  cfg.parts=cfg.parts.filter(p=>p.k?.startsWith('premium/')||!(p.slot==='hair'||p.slot.startsWith('face/')));
+  const key=[c.skin,c.body,c.face,c.hair,c.hairColor,c.brows,c.eyes,c.eyeColor,c.mouth,c.lips,c.facial,c.hat,hat].join('|');
+  let pieces=cache.get(key);
+  if(!pieces){
+   pieces=make(cfg,hat);
+   if(cache.size>=24)cache.delete(cache.keys().next().value);
+   cache.set(key,pieces)
+  }
+  for(const p of cfg.parts)fit(p,c,hat);
+  for(const p of pieces)if(!cfg.parts.some(q=>q.slot===p.slot))cfg.parts.push({...p})
+ }
+})();
+
   const S = H3D.share, BASE = "avatar3d/", VER = typeof TYD_BUILD === "string" ? "?v=" + TYD_BUILD : "";
   const slug = n => String(n || "").toLowerCase().replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   /* ---------- which colour goes where: [base tint, accent tint] by page. Premium parts keep their own colours ---------- */
@@ -31355,12 +32188,7 @@ const AV3D = (() => {
   /* body shape: how thick each group of bones is (across, front to back), and how wide shoulders and hips are set */
   // Thickness is a skinning transform. The rig, hip spacing and sleeve
   // length remain fixed across every build of the same body type.
-  function fullness515(t) {
-   const p=(r=1)=>[1+(t-1)*r,1+(t-1)*r];
-   return {torso:p(),hips:p(),arms:p(.85),legs:p(.85),Neck:p(.45)};
-  }
-  const BUILD={slim:fullness515(.84),average:fullness515(.941),athletic:fullness515(1.02),broad:fullness515(1.118),curvy:fullness515(1.118)};
-  Object.assign(BUILD.athletic,{Spine:[.924,.964],Spine1:[.96,.99],Spine2:[1.028,1.04],Arm:[1.086,1.09]});
+  const BUILD = {};
   const FACE = { oval:[1,1,1], round:[1.105,.94,1.025], square:[1.105,1.025,1.025], heart:[.968,.94,1], long:[.94,1.075,.99] };
   /* the body type: the same for the body and everything on it (the parts are made on the masculine one). Across and front to back for each bone, shoulders and hips set in or out, height. Multiplied with the shape above */
   const FEM = { Hips: [1.038, 1.02], Spine: [.84, .87], Spine1: [.835, .878], Spine2: [.865, .92], Neck: [.76, .80], Shoulder: [.80, .84], Arm: [.73, .77], ForeArm: [.77, .78], Hand: [.84, .84], HandMiddle4: [.84, .84], UpLeg: [1.04, 1.0], Leg: [.91, .91], Foot: [.90, 1], ToeBase: [.90, 1], sh: .80, hp: 1.07, h: .95 }, half = x => Array.isArray(x) ? x.map(half) : (1 + x) / 2;
@@ -31450,7 +32278,7 @@ const AV3D = (() => {
     if (A.rig) return A.rig; const f = n => A.names.findIndex(x => new RegExp("(^|:)" + n + "$").test(x || "")), r = A.rig = { f, i: {} }; for (const n of ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "HeadTop_End", ...["Left", "Right"].flatMap(s => ["Shoulder", "Arm", "ForeArm", "Hand", "HandMiddle4", "UpLeg", "Leg", "Foot", "ToeBase", "Toe_End"].map(k => s + k))]) r.i[n] = f(n);
     r.kids = A.names.map((_, i) => { const o = [], go = k => { o.push(k); for (let c = 0; c < A.n; c++) if (A.parent[c] === k) go(c); }; go(i); return o; });
     r.pre = new Float32Array(16); { const j = A.joints[0], w = new Float32Array(A.n * 16), t = new Float32Array(16); for (const i of A.order) { const p = A.parent[i]; if (p < 0) S.trs(w, i * 16, A.T, i * 3, A.R, i * 4, A.S, i * 3); else { S.trs(t, 0, A.T, i * 3, A.R, i * 4, A.S, i * 3); S.mul(w, i * 16, w, p * 16, t, 0); } } const m = mm(w.subarray(j * 16, j * 16 + 16), A.ibm.subarray(0, 16)); r.pre = inv(m); }   // rest world -> mesh space
-    let lo = 1e9, hi = -1e9; for (let i = 1; i < A.pos.length; i += 3) { lo = Math.min(lo, A.pos[i]); hi = Math.max(hi, A.pos[i]); } r.lo = lo; r.hi = hi; return r;
+    let lo = 1e9, hi = -1e9; for (let i = 1; i < A.pos.length; i += 3) { lo = Math.min(lo, A.pos[i]); hi = Math.max(hi, A.pos[i]); } r.lo = A.limits?.[0] ?? lo; r.hi = A.limits?.[1] ?? hi; return r;
   }
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], nrm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   function turn(W, L, pv, ax, ang) { if (Math.abs(ang) < 1e-5) return; const [x, y, z] = ax, c = Math.cos(ang), s = Math.sin(ang), t = 1 - c, R = [t * x * x + c, t * x * y + s * z, t * x * z - s * y, t * x * y - s * z, t * y * y + c, t * y * z + s * x, t * x * z + s * y, t * y * z - s * x, t * z * z + c];
@@ -31461,7 +32289,7 @@ const AV3D = (() => {
   /* ---------- the movements. A body file may bring its own clips (idle, wave, happy, sad, cheer); these are used when it doesn't ---------- */
   const DUR = { wave: 2.6, happy: 2.4, sad: 3.2, cheer: 2.8 };
   const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const REST = { u: [.165, -1, -.117], f: [.018, -1, .315], h: [-.092, -1, .156] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
+  const REST = { u: [.199, -1, -.128], f: [.018, -1, .273], h: [-.04, -1, .109] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
   function moves(name, t) {                                                                         // -> how much, both arms, spine, head, how high
     const k = DUR[name] ? sm(t / .35) * sm((DUR[name] - t) / .45) : 0, o = { k, L: REST, R: REST, sp: [0, 0, 0], hd: [0, 0, 0], y: 0 }; if (!k) return o; const s = Math.sin;
     if (name === "wave") { const q = s(t * 9.5) * .34; o.R = { u: [.60, -.50, .42], f: [.14 + q, 1, .22], h: [.10 + q * 1.5, 1, .15] }; o.hd = [0, 0, -.07]; o.sp = [0, 0, .035]; }
@@ -31474,12 +32302,20 @@ const AV3D = (() => {
     const A = v.body, r = rig(A), W = v.W, C = v.cfg, name = v.name, t = v.t, clip = A.clips[name] || (DUR[name] ? null : A.clips.idle), own = !!A.clips[name], T = v.T, R = v.R; T.set(A.T); R.set(A.R); v.S.set(A.S);
     if (clip) { const c = clip, tt = own && DUR[name] ? Math.min(t, c.dur) : v.life % c.dur; for (const q of c.ch) S.sample(q, tt, q.path === 0 ? T : q.path === 1 ? R : v.S, q.node * (q.path === 1 ? 4 : 3)); }
     const b = C.b, gap = [C.sex.sh || 1, C.sex.hp || 1], wide = (n, k) => { const i = r.i[n]; if (i >= 0 && k && k !== 1) { T[i * 3] *= k; } }; wide("LeftShoulder", gap[0]); wide("RightShoulder", gap[0]); wide("LeftUpLeg", gap[1]); wide("RightUpLeg", gap[1]); if (gap[0]) for (const n of ["LeftArm", "RightArm"]) { const i = r.i[n]; if (i >= 0) T[i * 3 + 1] *= gap[0]; }
+    T[r.i.Head*3+1] -= .020; T[r.i.Head*3+2] += .005;
     for (const i of A.order) { const p = A.parent[i]; if (p < 0) S.trs(W, i * 16, T, i * 3, R, i * 4, v.S, i * 3); else { S.trs(v.m, 0, T, i * 3, R, i * 4, v.S, i * 3); S.mul(W, i * 16, W, p * 16, v.m, 0); } }
     for (let i = 0; i < A.n; i++) { S.mul(v.m, 0, r.pre, 0, W, i * 16); W.set(v.m, i * 16); }                       // into the space of the mesh: Y up, looking along +Z
     if (!clip) { const m = moves(name, t), br = Math.sin(v.life * 1.75), sw = v.film ? Math.sin(v.life * 1.75 + 1) * .5 : Math.sin(v.life * .62), sp = r.i, bend = (n, a) => { const i = sp[n]; if (i < 0) return; const q = at(W, i); turn(W, r.kids[i], q, [1, 0, 0], a[0]); turn(W, r.kids[i], q, [0, 1, 0], a[1]); turn(W, r.kids[i], q, [0, 0, 1], a[2]); }, k = m.k;
       bend("Spine", [m.sp[0] * k * .5, sw * .012, m.sp[2] * k * .5 + sw * .010]); bend("Spine2", [m.sp[0] * k * .5 - br * .010, sw * .014, m.sp[2] * k * .5]); bend("Neck", [m.hd[0] * k * .4, m.hd[1] * k * .4, 0]); bend("Head", [m.hd[0] * k * .6 + br * .006, m.hd[1] * k * .6 - sw * .05 + (v.film ? 0 : Math.sin(v.life * .27) * .04), m.hd[2] * k + sw * .012]);
-      for (const [s, g, a] of [["Left", 1, m.L], ["Right", -1, m.R]]) { const d = n => { const x = mix(REST[n], a[n], k); return [x[0] * g, x[1], x[2]]; }, u = d("u"); u[0] += g * br * .006 + sw * .008; aim(W, r, s + "Arm", s + "ForeArm", u); aim(W, r, s + "ForeArm", s + "Hand", d("f")); aim(W, r, s + "Hand", s + "HandMiddle4", d("h")); }
+      for (const [s, g, a] of [["Left", 1, m.L], ["Right", -1, m.R]]) { const d = n => { const x = mix(REST[n], a[n], k); return [x[0] * g, x[1], x[2]]; }, u = d("u"); u[0] += g * (br * .006 + (C.c.build==="broad"?.079:C.c.build==="curvy"?.072:C.c.build==="athletic"?.038:C.c.build==="slim"?-.023:0)) + sw * .008; aim(W, r, s + "Arm", s + "ForeArm", u); aim(W, r, s + "ForeArm", s + "Hand", d("f")); aim(W, r, s + "Hand", s + "HandMiddle4", d("h")); }
       if (k && m.y) for (let i = 0; i < A.n; i++) W[i * 16 + 13] += m.y * k * (r.hi - r.lo) / 1.75; }
+    const shift = Math.sin(v.life*.96)*.008*(1-(v.locomotion||0));
+    if(shift){
+     const bend=(name,n)=>{const i=r.i[name];turn(W,r.kids[i],at(W,i),[0,0,1],n)};
+     for(let i=0;i<A.n;i++) W[16*i+12]+=shift;
+     bend('LeftUpLeg',-1.18*shift);bend('RightUpLeg',-1.18*shift);
+     bend('Spine',.58*shift);bend('Spine2',-.95*shift);
+    }
     // Relax the stance and turn each foot a few degrees away from
     // the midline. Stride IK and seated poses can still place the foot.
     for(const side of ["Left","Right"]){
@@ -31488,31 +32324,6 @@ const AV3D = (() => {
     }
     // breathing (the chest gets a little deeper) and the body shape: only the skin around a bone, never the bones after it
     const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.48); x = C.f[0] * e * .896; y = C.f[1] * e * .926; z = C.f[2] * e * .925; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
-    for(const s of ["Left","Right"]){
-      const i=r.i[s+"UpLeg"]*3;
-      v.KB[i]*=.975;v.KB[i+2]*=.957
-    }
-    if(C.shortSleeve){
-      for(const name of ["LeftArm","RightArm"]){
-        const i=r.i[name];if(i<0)continue;
-        v.KB[i*3]*=.865;v.KB[i*3+2]*=.865
-      }
-      for(const name of ["LeftForeArm","RightForeArm"]){
-        const i=r.i[name];if(i<0)continue;
-        v.KB[i*3]*=.945;v.KB[i*3+2]*=.945
-      }
-    }
-    if(C.cover?.includes("arms")){
-      const sleeve = C.c.body==="fem" ? .955 : .915;
-      for(const name of ["LeftArm","RightArm","LeftForeArm","RightForeArm"]){
-        const i=r.i[name]; if(i<0)continue;
-        const scale=name.includes("ForeArm")?.966:sleeve;
-        v.K[i*3]*=scale; v.K[i*3+2]*=scale;
-        // The hands include the full wrist. Minimize the hidden extension
-        // under long sleeves to avoid punching through the elbow and cuffs.
-        if(name.includes("ForeArm")){v.KB[i*3]*=.805;v.KB[i*3+2]*=.805}
-      }
-    }
   }
   const ONE = [1, 1];
 
@@ -31732,11 +32543,7 @@ function crown515(d,P,N,I,U){
 // Retain the armature, attachment points and body size choices used in saved looks.
 function tailor516(A,url){
  if(!A.skin)return;
- if(url.startsWith('body/')){
-  const e=LIST[url.slice(0,-4)];
-  sculpt516(A,e);
-  return calf516(A,e)
- }
+
  const pants=url.startsWith('bottom/'),shirt=url.startsWith('top/')||/bomber|kimono|coat|jacket/.test(url);
  if(!shirt&&!pants)return;
  const p=A.pos,n=A.nrm,gauss=(y,r)=>Math.exp(-(y*y)/(r*r));
@@ -31833,75 +32640,6 @@ function tailor516(A,url){
    if(k>=start&&k<start+count){p[i+2]+=.0022;A.uv[2*k]+=2;A.shirtPanel=true}
   }
  }
-}
-// Subtle muscle breaks at deltoid, biceps, elbow and extensor, along
-// the rig's actual upper-arm and forearm axes. Preserve hand seams.
-function sculpt516(A,e){
- const p=A.pos,R=e?.areaRanges;if(!R?.arms||!R?.hands)return;
- const [start]=R.arms,[hand,count]=R.hands;
- const G=(y,r)=>Math.exp(-(y*y)/(r*r));
- for(const j of new Set(A.idx.slice(3*start,3*(hand+count)))){
-  const i=3*j,x=p[i],s=Math.sign(x),X=Math.abs(x),y=p[i+1],z=p[i+2];
-  if(y<.969||X<.092)continue;
-  const ax=.2504+(1.1755-y)*(y<1.1755?.19:.261),az=.008+(1.1755-y)*(y<1.1755?.192:.033);
-  const shoulder=G(y-1.433,.043),biceps=G(y-1.289,.047),joint=G(y-1.18,.029),forearm=G(y-1.106,.04),wrist=G(y-1.019,.057);
-  const fall=sm((y-.964)/.062),k=.815+.018*shoulder+.021*biceps-.015*joint-.02*forearm-.007*wrist;
-  const depth=k+.043*shoulder+.062*biceps-.02*joint+.016*forearm;
-  p[i+1]=y-.032*sm((y-1.325)/.103)*sm((X-.06)/.224);
-  p[i]=s*(X+fall*(1-k)*(ax-X));
-  p[i+2]=z+fall*((1-depth)*(az-z)+.004*biceps-.006*joint+.004*forearm)
- }
-}
-// The original leg has just six rings from hip to foot. Retopologize the lower
-// leg between the untouched ankle and thigh rings with a shaped calf, shin,
-// popliteal hollow, kneecap and quadriceps. The existing boundary loops and
-// their rig weights remain identical, including the seam into the shoe.
-function calf516(A,e){
- const R=e?.areaRanges;
- if(!R||R.legs?.[1]!==208)return;
- const [start,ct]=R.legs,P=Array.from(A.pos),N=Array.from(A.nrm),U=Array.from(A.uv),J=Array.from(A.jidx),W=Array.from(A.wts);
- const I=Array.from(A.idx.slice(0,3*start)),rest=Array.from(A.idx.slice(3*(start+ct)));
- const both=[],profile=[
- // y, lateral centre, depth centre, lateral and depth radii, skin weight on thigh
- [132,120,0,36,39,0],[174,120,0,34,37,0],[221,119,0,36,40,0],[265,118,-2,40,45,0],
- [307,117,-5,49,54,0],[355,116,-9,55,63,0],[392,115,-10,57,65,0],[424,114,-7,55,62,.02],
- [467,112,0,51,55,.045],[500,111,8,48,51,.16],[526,111,14,49,52,.30],[554,110,18,53,54,.46],
- [579,109,14,54,57,.67],[611,108,9,56,61,.84],[646,107,6,60,66,.945],[691,105,3,66,73,.985],
- [735,102,1,71,75,1]];
- for(const sign of [-1,1]){
-  const at0=start+(sign>0?104:0),tr=Array.from(A.idx.slice(at0*3,(at0+104)*3));
-  const ringAt=y=>[...new Set(tr)].filter(i=>Math.abs(A.pos[3*i+1]-y)<.002).sort((a,b)=>Math.atan2(A.pos[3*a]*sign-(y<.2?.12:.1),A.pos[3*a+2])-Math.atan2(A.pos[3*b]*sign-(y<.2?.12:.1),A.pos[3*b+2]));
-  const bottom=ringAt(.1),top=ringAt(.776);
-  if(bottom.length!==9||top.length!==9)return;
-  const leg=sign>0?18:23;
-  const rings=[bottom],angle=i=>(i-4)*2*Math.PI/9;
-  for(const [y,x,z,w,h,t] of profile){
-   const ring=[];
-   for(let k=0;k<9;k++){
-    const a=angle(k),sin=Math.sin(a),cos=Math.cos(a),inside=Math.max(0,-sin),behind=Math.max(0,-cos);
-    const head=Math.exp(-(((y-379)/64)**2)),patella=Math.exp(-(((y-551)/27)**2)),vastus=Math.exp(-(((y-613)/41)**2));
-    const b=bottom[k];
-    ring.push(P.length/3);
-    P.push(.001*sign*(x+(w+inside*(2.2*head+3.8*vastus))*sin),.001*y,.001*(z+cos*h+patella*6*Math.max(0,cos)**3-4.2*head*behind*inside));
-    U.push(U[2*b]+.026*(.9*cos-1),U[2*b+1]);
-    J.push(leg,leg+1,0,0);W.push(t,1-t,0,0);N.push(sign*sin,0,cos)
-   }
-   rings.push(ring)
-  }
-  rings.push(top);
-  for(let j=1;j<rings.length;j++)for(let k=0;k<9;k++){
-   const a=rings[j-1][k],b=rings[j-1][(k+1)%9],c=rings[j][k],d=rings[j][(k+1)%9];
-   if(sign===1)I.push(a,b,c,b,d,c);else I.push(a,c,b,b,c,d);
-   if(j===rings.length-1)continue;
-   const low=rings[j-1][k]*3,high=rings[j+1][k]*3;
-   const dy=P[high+1]-P[low+1],m=-((P[high]-P[low])*N[c*3]+(P[high+2]-P[low+2])*N[c*3+2])/dy,q=1/Math.hypot(1,m);
-   N[c*3]*=q;N[c*3+1]=m*q;N[c*3+2]*=q
-  }
-  I.push(...tr.slice(72*3));
- }
- A.fittedAreas={...R,legs:[start,I.length/3-start],feet:[I.length/3,R.feet[1]]};
- A.pos=new Float32Array(P);A.nrm=new Float32Array(N);A.uv=new Float32Array(U);
- A.jidx=new Uint8Array(J);A.wts=new Float32Array(W);A.idx=new Uint16Array(I.concat(rest));
 }
 // Keep the outsole planted and preserve the original distance
 // between the laces, padded collar and pull tab on high-tops. Fit
@@ -32446,7 +33184,7 @@ function sew516(a,d){
 }
 
   function plan(av) {
-    const c = avFix(av || AV_DEFAULT), out = {}, wear = (av && av.wear) || {}; const shape = "body/" + c.body + "-" + c.build, L = Object.keys(LIST).filter(k => k.startsWith("body/")), bodies = [...new Set(["body/" + c.body, ...AV_OPTIONS.body.map(x => "body/" + x[0]), ...L])].filter(has), body = bodies[0];    // a body made for this shape (body/fem-curvy) comes first; without one the usual body is shaped by its bones
+    const c = avFix(av || AV_DEFAULT), out = {}, wear = (av && av.wear) || {};
     for (const [page, opt] of PAGES) { const id = c[opt]; if (!id || EMPTY[id]) continue; const k = near(page, opt, id); if (k) out[page === "face" ? "face/" + opt : page] = k; }
     if (AV59Looks.hairChoices.some(([id]) => id === c.hair)) delete out.hair; if (["smile", "neutral", "grin", "laugh", "teeth", "smirk", "frown", "open", "pout"].includes(c.mouth) && has("face/mouth-smile")) out["face/mouth"] = "face/mouth-smile";      // 5.9.0: these are drawn by AV59Looks
     for (const slot in wear) { if (!wear[slot]) continue;
@@ -32459,7 +33197,7 @@ function sew516(a,d){
      const item=piers515.get(wear[slot]);
      if(item?.slot===slot&&has(slot+'/'+item.key)){out[slot]=slot+'/'+item.key;continue} const k = "premium/" + slug(wear[slot]), e = has(k); if (e) out[e.slot || slot] = k; else if (!out[slot] && AV_OPTIONS[slot]) { const n = near(slot, slot, (AV_OPTIONS[slot][1] || [])[0]); if (n) out[slot] = n; } }    // an accessory without a file yet: the nearest free one of that place
     if (out["face/eyes"] && has("face/eyes-closed")) out["face/closed"] = "face/eyes-closed"; for (const k in out) if (has(out[k] + "-" + c.body)) out[k] += "-" + c.body;                         // a file made for this body type (top/hoodie-fem) comes first
-    return { c, body, bodies, shape, parts: out };
+    return { c, parts: out };
   }
   const hex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); const n = m ? parseInt(m[1], 16) : 0xffffff; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }, W1 = [1, 1, 1];
   function tints(slot, k, e, c) {
@@ -32469,13 +33207,14 @@ function sew516(a,d){
   }
   const BELOW = ["bottom", "shoes", "watch", "bracelet"];
   async function dress(v, av, pri) {
-    await list(); const my = v.run = (v.run || 0) + 1, p = plan(av); if (v.pic) BELOW.forEach(k => delete p.parts[k]); if (!p.body) throw new Error("no body"); const need = Object.entries(p.parts);
-    const get = (k, x) => { const e = LIST[k]; return file(e.file || k + ".glb", !!e.skin || k.startsWith("body/"), pri + x); };
-    let B = null, bad = null; for (const k of p.bodies) try { B = await get(k, 5); p.body = k; break; } catch (e) { bad = e; } if (!B) throw bad;
+    await list(); const my = v.run = (v.run || 0) + 1, p = plan(av); if (v.pic) BELOW.forEach(k => delete p.parts[k]); for(const [slot,k] of Object.entries(p.parts))if(/^(?:face\/|hair$|facial$)/.test(slot)&&!k.startsWith("premium/"))delete p.parts[slot];
+    const need = Object.entries(p.parts);
+    const get = (k, x) => { const e = LIST[k]; return file(e.file || k + ".glb", !!e.skin, pri + x); };
+    const B=anatomy5165.body();
     const load1 = async ([slot, k]) => { const s0 = slot.split("/"), page = s0[0], opt = s0[1] || page; try { return [slot, k, await get(k, CORE.test(k) ? 3 : 1)]; } catch (e) {                      // broken or missing file: once more with the nearest other one
         const bt = new RegExp("-" + p.c.body + "$"), L = (bt.test(k) ? [k.replace(bt, "")] : []).concat((AV_OPTIONS[opt] || []).map(x => page === "face" ? "face/" + opt + "-" + x[0] : page + "/" + x[0])).filter(q => q !== k && has(q)); for (const q of L) try { return [slot, q, await get(q, 1)]; } catch (z) {} return null; } };
-    const core = need.filter(([s]) => CORE.test(s + "/")), rest = need.filter(([s]) => !CORE.test(s + "/")); const put = L => { if (v.run !== my || v.dead) return false; const c = p.c; v.cfg = { c, b: BUILD[c.build] || {}, f: FACE[c.face] || FACE.oval, sex: SEX[c.body] || {}, h: .96 * c.height * ((SEX[c.body] || {}).h || 1), parts: L.filter(Boolean).map(([slot, k, A]) => { const e = Object.assign({}, LIST[k], (LIST[k].on || {})[c.body], (LIST[k].on || {})[p.body.slice(5)]); return { slot, k, A, e, t: tints(slot, k, e, c), shine: e.shine != null ? e.shine : k.startsWith("premium/") ? (SHINE[slot] || .3) : SHINE[slot] || 0 }; }) };
-      v.cfg.eb = LIST[p.body]; v.cfg.own = false; v.cfg.skin = hex(c.skin); if (v.body !== B) { v.body = B; v.W = new Float32Array(B.n * 16); v.T = new Float32Array(B.T); v.R = new Float32Array(B.R); v.S = new Float32Array(B.S); v.K = new Float32Array(B.n * 3).fill(1); v.KB = new Float32Array(B.n * 3).fill(1); v.m = new Float32Array(16); } const on = v.cfg.parts;
+    const core = need.filter(([s]) => CORE.test(s + "/")), rest = need.filter(([s]) => !CORE.test(s + "/")); const put = L => { if (v.run !== my || v.dead) return false; const c = p.c; v.cfg = { c, b: BUILD[c.build] || {}, f: FACE[c.face] || FACE.oval, sex: SEX[c.body] || {}, h: .96 * c.height * ((SEX[c.body] || {}).h || 1), parts: L.filter(Boolean).map(([slot, k, A]) => { const e = Object.assign({}, LIST[k], (LIST[k].on || {})[c.body]); return { slot, k, A, e, t: tints(slot, k, e, c), shine: e.shine != null ? e.shine : k.startsWith("premium/") ? (SHINE[slot] || .3) : SHINE[slot] || 0 }; }) };
+      v.cfg.own = false; v.cfg.skin = hex(c.skin); if (v.body !== B) { v.body = B; v.W = new Float32Array(B.n * 16); v.T = new Float32Array(B.T); v.R = new Float32Array(B.R); v.S = new Float32Array(B.S); v.K = new Float32Array(B.n * 3).fill(1); v.KB = new Float32Array(B.n * 3).fill(1); v.m = new Float32Array(16); } const on = v.cfg.parts;
       for(const x of on){
        const d=piers515.get(av?.wear?.[x.slot]);
        if(!d||x.slot!==d.slot)continue;
@@ -32485,7 +33224,7 @@ function sew516(a,d){
       for(const piece of on)lowShoe516(piece);
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
-      v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right"; AV59Looks.shapeHair(v.cfg); AV59Looks.refineFace(v.cfg); bounds(v); v.dirty = true; return true; };
+      v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right"; anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)if(item.slot==="top")anatomy5165.sleeves(item);portrait5165(v); bounds(v); v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }
 
@@ -32506,7 +33245,7 @@ function sew516(a,d){
       const hand=r.f((B.names[i].includes('Left')?'Left':'Right')+'Hand');
       if(hand>=0){
        for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86;
-       const snug=x.slot==='watch'?.884:.795;
+       const snug=x.slot==='watch'?.822:.733;
        for(let t=0;t<12;t++)out[t]*=snug
       }
     }
@@ -32543,7 +33282,7 @@ function sew516(a,d){
   function bounds(v) {
     const B = v.body, r = rig(B), H = r.i.Head, c = v.cfg; v.box0 = null; if (H < 0) return; let lo = 1e9, hi = -1e9, x = 0, z0 = 1e9, z1 = -1e9; const s = c.h / (r.hi - r.lo), put = (a, b, d, low) => { if (low && b < lo) lo = b; if (b > hi) hi = b; if (Math.abs(a) > x) x = Math.abs(a); if (d < z0) z0 = d; if (d > z1) z1 = d; };
     const skin = (A, low) => { const h = Array.from(A.joints).findIndex(j => /(^|:)Head$/.test(A.names[j] || "")); for (let i = 0, n = A.pos.length / 3; i < n; i++) { let w = 0; for (let q = 0; q < 4; q++) if (A.jidx[i * 4 + q] === h) w += A.wts[i * 4 + q]; if (w > .9 && (low || A.pos[i * 3 + 1] > lo)) put(A.pos[i * 3], A.pos[i * 3 + 1], A.pos[i * 3 + 2], low); } };
-    skin(B, true); if (hi < lo) return; for (const p of c.parts) { if (!/^(hair|hat|head)$/.test(p.slot) || p.slot === "hair" && c.hide.includes("hair-top") || c.hide.includes(p.slot)) continue; if (p.A.skin) skin(p.A, false); else if ((p.e.bone || "Head") === "Head") { const M = mm(bindOf(B, H), local(p.e)), P = p.A.pos; for (let i = 0; i < P.length; i += 3) put(M[0] * P[i] + M[4] * P[i + 1] + M[8] * P[i + 2] + M[12], M[1] * P[i] + M[5] * P[i + 1] + M[9] * P[i + 2] + M[13], M[2] * P[i] + M[6] * P[i + 1] + M[10] * P[i + 2] + M[14]); } }
+    put(-.092,1.535,-.112,true); put(.092,1.80,.13,true); for (const p of c.parts) { if (!/^(hair|hat|head)$/.test(p.slot) || p.slot === "hair" && c.hide.includes("hair-top") || c.hide.includes(p.slot)) continue; if (p.A.skin) skin(p.A, false); else if ((p.e.bone || "Head") === "Head") { const M = mm(bindOf(B, H), local(p.e)), P = p.A.pos; for (let i = 0; i < P.length; i += 3) put(M[0] * P[i] + M[4] * P[i + 1] + M[8] * P[i + 2] + M[12], M[1] * P[i] + M[5] * P[i + 1] + M[9] * P[i + 2] + M[13], M[2] * P[i] + M[6] * P[i + 1] + M[10] * P[i + 2] + M[14]); } }
     v.wing = [0, 0]; for (const p of c.parts) if (p.slot === "back") { const P = p.A.pos, i = p.A.skin ? -1 : r.f(p.e.bone || "Spine2"), M = i < 0 ? null : mm(bindOf(B, i), local(p.e)); for (let q = 0; q < P.length; q += 3) { const a = M ? M[0] * P[q] + M[4] * P[q + 1] + M[8] * P[q + 2] + M[12] : P[q], b = M ? M[1] * P[q] + M[5] * P[q + 1] + M[9] * P[q + 2] + M[13] : P[q + 1]; v.wing[0] = Math.max(v.wing[0], Math.abs(a) * s); v.wing[1] = Math.max(v.wing[1], (b - r.lo) * s); } }
     const m = [0, (lo + hi) / 2, (z0 + z1) / 2], I = inv(bindOf(B, H)); v.box0 = { s, lo, hi, x, z: (z1 - z0) / 2, at: [0, 1, 2].map(k => I[k] * m[0] + I[4 + k] * m[1] + I[8 + k] * m[2] + I[12 + k]) };
   }
@@ -33870,7 +34609,7 @@ function boardVoice5164(v){
     const localHelp='<h3>'+(mouse()?'Keyboard &amp; mouse':'Touch controls')+'</h3><dl class="bw-how">'+
       HOW().map(([a,b])=>'<dt>'+a+'</dt><dd><span>'+b.split('|').map(line=>'<span class="bw-line150">'+line+'</span>').join('')+'</span></dd>').join("")+'</dl>';
     const views=[fields(SL[0]),fields(SL[1]),SL.slice(2).map(fields).join(""),
-      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.16.4</p>',actionGrid];
+      (gamepad?padHelp+localHelp:localHelp+padHelp)+'<p class="bw-release">TYdration Vault · 5.16.5</p>',actionGrid];
     d.innerHTML='<div class="bw-card"><header><h2>Settings</h2><button type="button" class="bw-b" data-p="def" title="Reset all settings to defaults">'+icon('M4 4v6h6M4 10a8 8 0 1 1 .5 6')+'<span>Reset all</span></button></header>'+
       '<div class="bw-tabs" role="tablist" aria-label="Settings categories">'+titles.map((t,i)=>'<button type="button" role="tab" id="bw-tab-'+i+'" aria-controls="bw-page-'+i+'">'+icon(settingMarks[i]||'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')+t+'</button>').join("")+'</div>'+
       '<div class="bw-scroll">'+views.map((s,i)=>'<section role="tabpanel" aria-labelledby="bw-tab-'+i+'" id="bw-page-'+i+'" hidden>'+s+'</section>').join("")+'</div>'+
@@ -34368,7 +35107,7 @@ function boardVoice5164(v){
 
 // Acknowledgements never mutate a quest, spend bait or start a round.
 (function (A){
- const seed={"visit.market":{"kicker":"Pier Supply","title":"Shop with Pip","text":"Choose Home for décor, Pets for dog supplies or Bait for refills. Select Directions to find a specialist.","detail":"Spend tickets on décor and pet supplies. Bait costs Pearls. Prize Counter levels 2 and 4 unlock more décor.","label":"See the shelves","version":1},"visit.tiki":{"kicker":"Tiki Bar","title":"Order a beach drink","text":"Choose a drink and confirm the ticket price. Press Drink within 3 minutes to finish your cup and start its 30-second effect.","detail":"Your next sip replaces the current effect. Buying a new drink replaces any cup you still hold.","label":"See the menu","version":2},"visit.bait":{"kicker":"Bait & Tackle","title":"Get ready to fish","text":"Get your free rod and 30 bait in Shop. Cast at a gold fish mark beside the railing.","detail":"Catch 10 fish to finish First Haul. The next gear quest will open below it.","label":"Open Bait & Tackle","version":3},"visit.vaultlive":{"kicker":"The Vault","title":"Choose who sees your drop","text":"Pick a vault to open on stage or choose a private opening. If someone is already live, their show stays on the stage.","detail":"Open My Vault to check your items. Viewing your collection doesn’t spend a vault.","label":"See my options","version":1},"visit.inventory":{"kicker":"My Vault","title":"Check your Premium copies","text":"Choose Tickets to see which copies can earn tickets. The Premium badge counts only copies pulled from a Premium vault.","detail":"Select an item and review the payout. Confirm only if you want to give up that copy.","label":"Browse my items","version":1},"visit.sand":{"kicker":"Sand Studio","title":"Sculpt your entry","text":"Start a sculpture and choose Mound. Drag across the sand to build it up, then place and rotate decorations.","detail":"Check your design before you enter. Confirming locks your sculpture for the round.","label":"Open Sand Studio","version":1},"visit.prizes":{"kicker":"Prize Counter","title":"Choose your reward","text":"Buy cosmetic prizes in order. The eighth is the Ringmaster Hat.","detail":"Skill capes are earned only. Play three rounds, then complete two challenges. Open Skill capes to see each goal.","label":"View prizes","version":3},"visit.home":{"kicker":"Your home","title":"Make it yours","text":"Walk to your vault and interact with it. Pick a frame or a table, choose an item and confirm to put it on display.","detail":"Open Guide to change your outfit, invite friends or leave home.","label":"Explore my home","version":1},"play.rings":{"kicker":"Ring Toss · Expert","title":"Line up the moving dot","text":"Aim at a bottle top. Your first miss is free. A second miss ends the run. Land all nine rings for 15 bonus tickets.","detail":"{ring}","label":"I’m ready","version":2},"play.hoops":{"kicker":"Hoop Shot · Medium","title":"Lead the moving basket","text":"Aim a little ahead of the hoop. You have five shots. Make four baskets for three stars.","detail":"{shot}","label":"I’m ready","version":1},"play.cans":{"kicker":"Can Knockdown · Easy","title":"Start with the bottom row","text":"Aim low at the stacked cans to bring the top ones down too. Knock down ten cans in five throws for three stars.","detail":"{shot}","label":"I’m ready","version":1},"fish.cast":{"kicker":"Fishing · First cast","title":"Watch the bobber","text":"Stand still and wait until it dips. Use {interact} to hook the fish. Then pull once in gold on each of three passes.","detail":"Your first miss loses the fish. Moving cancels the cast. This cast uses one bait.","label":"Cast with 1 bait","version":1},"fish.quests":{"kicker":"Bait & Tackle · Quests","title":"Find your next catch","text":"Open Daily to see your next catch. Claim earned Pearls before midnight Eastern.","detail":"Levels shows your gear quest. Each completed step opens the next one.","label":"Check my quests","version":2},"pet.walk":{"kicker":"Pet Trainer · Step 1 of 4","title":"Walk with your dog","text":"Move a few steps away from the trainer so your dog follows you. Watch the progress at the top of the screen.","detail":"Stop when you see the check mark. Next, you’ll select your dog.","label":"Start walking","version":1},"pet.select":{"kicker":"Pet Trainer · Step 2 of 4","title":"Select your dog","text":"Turn toward the dog beside you. {pet} Then choose Check status to see if your dog needs food.","detail":"Use the paw icon later to feed your dog or practice a command.","label":"Find my dog","version":1},"pet.meal":{"kicker":"Pet Trainer · Steps 3 and 4","title":"Check status and feed","text":"Look at your dog’s status. If your dog is hungry, choose Feed and watch the bowl appear. Your first meal is free.","detail":"If your dog already ate, choose Continue to start practicing the command.","label":"Check my dog","version":1},"pet.practice":{"kicker":"Pet Trainer · Practice","title":"Give a cue, then a treat","text":"Choose Give command. Wait for your dog to finish the move, then choose Reward. Repeat until you’ve earned three successes.","detail":"Practice the learned command from the paw menu three times, eight seconds apart. Return to the trainer after the one-minute break.","label":"Start practicing","version":1},"kai.resume":{"kicker":"Kai · Return to the water","title":"Get back on your board","text":"Your place is saved. Follow the arrow to the gold ring at the water’s edge and choose Relaunch board.","detail":"The arrow will point to your next objective once you launch.","label":"Find the landing","version":1},"kai.landing":{"kicker":"Kai · Return to the beach","title":"Check in on the beach","text":"Your progress is saved. Go to the gold ring at the water’s edge and choose Step ashore.","detail":"After that, follow the arrow to Kai.","label":"Find the landing","version":1}}, storage=(uid,key)=>'read149:'+uid+':'+key;
+ const seed={"visit.market":{"kicker":"Pier Supply","title":"Shop with Pip","text":"Choose Home for décor, Pets for dog supplies or Bait for refills. Select Directions to find a specialist.","detail":"Spend tickets on décor and pet supplies. Bait costs Pearls. Prize Counter levels 2 and 4 unlock more décor.","label":"See the shelves","version":1},"visit.tiki":{"kicker":"Tiki Bar","title":"Order a beach drink","text":"Choose a drink and confirm the ticket price. Press Drink within 3 minutes to finish your cup and start its 30-second effect.","detail":"Your next sip replaces the current effect. Buying a new drink replaces any cup you still hold.","label":"See the menu","version":2},"visit.bait":{"kicker":"Bait & Tackle","title":"Get ready to fish","text":"Collect your free rod and 30 bait in Shop. Choose a numbered fishing bay at the railing.","detail":"Catch 3 fish to reach level 2. Open Quests, then Levels to see your next goal.","label":"Open Bait & Tackle","version":4},"visit.vaultlive":{"kicker":"The Vault","title":"Choose who sees your drop","text":"Pick a vault to open on stage or choose a private opening. If someone is already live, their show stays on the stage.","detail":"Open My Vault to check your items. Viewing your collection doesn’t spend a vault.","label":"See my options","version":1},"visit.inventory":{"kicker":"My Vault","title":"Check your Premium copies","text":"Choose Tickets to see which copies can earn tickets. The Premium badge counts only copies pulled from a Premium vault.","detail":"Select an item and review the payout. Confirm only if you want to give up that copy.","label":"Browse my items","version":1},"visit.sand":{"kicker":"Sand Studio","title":"Sculpt your entry","text":"Start a sculpture and choose Mound. Drag across the sand to build it up, then place and rotate decorations.","detail":"Check your design before you enter. Confirming locks your sculpture for the round.","label":"Open Sand Studio","version":1},"visit.prizes":{"kicker":"Prize Counter","title":"Choose your reward","text":"Buy cosmetic prizes in order. The eighth is the Ringmaster Hat.","detail":"Skill capes are earned only. Play three rounds, then complete two challenges. Open Skill capes to see each goal.","label":"View prizes","version":3},"visit.home":{"kicker":"Your home","title":"Make it yours","text":"Walk to your vault and interact with it. Pick a frame or a table, choose an item and confirm to put it on display.","detail":"Open Guide to change your outfit, invite friends or leave home.","label":"Explore my home","version":1},"play.rings":{"kicker":"Ring Toss · Expert","title":"Line up the moving dot","text":"Aim at a bottle top. Your first miss is free. A second miss ends the run. Land all nine rings for 15 bonus tickets.","detail":"{ring}","label":"I’m ready","version":2},"play.hoops":{"kicker":"Hoop Shot · Medium","title":"Lead the moving basket","text":"Aim a little ahead of the hoop. You have five shots. Make four baskets for three stars.","detail":"{shot}","label":"I’m ready","version":1},"play.cans":{"kicker":"Can Knockdown · Easy","title":"Start with the bottom row","text":"Aim low at the stacked cans to bring the top ones down too. Knock down ten cans in five throws for three stars.","detail":"{shot}","label":"I’m ready","version":1},"fish.cast":{"kicker":"Fishing · First cast","title":"Watch the bobber","text":"Stand still and wait until it dips. Use {interact} to hook the fish. Then pull once in gold on each of three passes.","detail":"Your first miss loses the fish. Moving cancels the cast. This cast uses one bait.","label":"Cast with 1 bait","version":1},"fish.quests":{"kicker":"Bait & Tackle · Quests","title":"Find your next catch","text":"Daily shows one goal at a time. Complete all 15 for a bonus. Claim your Pearls before midnight Eastern.","detail":"Choose Levels for permanent gear upgrades. Selling your catch keeps your progress.","label":"Check my quests","version":3},"pet.walk":{"kicker":"Pet Trainer · Step 1 of 4","title":"Walk with your dog","text":"Move a few steps away from the trainer so your dog follows you. Watch the progress at the top of the screen.","detail":"Stop when you see the check mark. Next, you’ll select your dog.","label":"Start walking","version":1},"pet.select":{"kicker":"Pet Trainer · Step 2 of 4","title":"Select your dog","text":"Turn toward the dog beside you. {pet} Then choose Check status to see if your dog needs food.","detail":"Use the paw icon later to feed your dog or practice a command.","label":"Find my dog","version":1},"pet.meal":{"kicker":"Pet Trainer · Steps 3 and 4","title":"Check status and feed","text":"Look at your dog’s status. If your dog is hungry, choose Feed and watch the bowl appear. Your first meal is free.","detail":"If your dog already ate, choose Continue to start practicing the command.","label":"Check my dog","version":1},"pet.practice":{"kicker":"Pet Trainer · Practice","title":"Give a cue, then a treat","text":"Choose Give command. Wait for your dog to finish the move, then choose Reward. Repeat until you’ve earned three successes.","detail":"Practice the learned command from the paw menu three times, eight seconds apart. Return to the trainer after the one-minute break.","label":"Start practicing","version":1},"kai.resume":{"kicker":"Kai · Return to the water","title":"Get back on your board","text":"Your place is saved. Follow the arrow to the gold ring at the water’s edge and choose Relaunch board.","detail":"The arrow will point to your next objective once you launch.","label":"Find the landing","version":1},"kai.landing":{"kicker":"Kai · Return to the beach","title":"Check in on the beach","text":"Your progress is saved. Go to the gold ring at the water’s edge and choose Step ashore.","detail":"After that, follow the arrow to Kai.","label":"Find the landing","version":1}}, storage=(uid,key)=>'read149:'+uid+':'+key;
  let visit;
  const valid=(v)=>v===visit&&v.s.inside&&v.s.id===A.me()&&!v.s.ac.signal.aborted&&!window.__VCHK?.pending;
  const here=(v,task)=>{
@@ -35100,18 +35839,26 @@ function boardVoice5164(v){
       if(short<=0)return "No bait left. "+price+" at Bait & Tackle. You have "+money(s.pearls)+".";
       return "No bait left. "+price+", you need "+money(short)+" more. "+(s.fish?.length?"Sell your fish at Bait & Tackle.":"Claim a fishing quest or collect free bait after midnight Eastern.");
     }
-    function castLabel(){
-      if(!tackle)return "Cast";
-      if(!tackle.kit)return "Get a free rod first";
-      if(tackle.fish?.length>=tackle.cooler_max)return "Cooler full";
-      const n=baitOf(tackle);return n?"Cast · "+(lureOf(tackle)?.name||"Bait")+" ×"+money(n):"No bait";
+    function castLabel(spot){
+      const bay="Bay "+(spot+1);
+      if(!tackle)return "Cast · "+bay;
+      if(!tackle.kit)return bay+" · Get a free rod";
+      if(tackle.fish?.length>=tackle.cooler_max)return bay+" · Cooler full";
+      const n=baitOf(tackle);
+      return n?"Cast · "+bay+" · "+(lureOf(tackle)?.name||"Bait")+" ×"+money(n):bay+" · No bait";
     }
     async function lookTackle(){
       const t=visit;
       try{const s=await bag().state();if(t===visit){tackle=s;rodLook(s.angler)}return s}catch(e){return null}
     }
-    // What the active quest says, for the catch card: "Quest 1 · 3/5"
-    const questLine=o=>{const q=o?.list?.find(x=>x.state==="active");return q?"Daily quest "+q.slot+" · "+q.have+"/"+q.need:""};
+    // Read the requirement from the same account snapshot as its progress.
+    const dailyQuest=o=>o?.list?.find(q=>q.state==="active");
+    const bays5165=q=>Array.isArray(q?.bays)&&q.bays.length?"Visited bays · "+q.bays.join(", "):"";
+    const questLine=o=>{
+      const q=dailyQuest(o);
+      if(!q)return "";
+      return "Daily "+q.slot+"/"+o.list.length+" · "+q.text+" · "+money(q.have)+"/"+money(q.need)+(bays5165(q)?" · "+bays5165(q):"")
+    };
     let line = null, hud, card, poll, fade, visit = 0, enabled = true, store;
     const label = {equip:"Get ready",cast:"Casting…",wait:"Wait for the dip",bite:"Hook now!",reel:"Reeling…",catch:"Caught!",miss:"Missed",unequip:"Packing up"};
     // Carnival games and fishing share the player's Interact binding.
@@ -35144,19 +35891,19 @@ function boardVoice5164(v){
     function exhibits(){
       const w=A.world(),id=A.me(),n=++sceneVersion;
       if(!w?.displaySand||!bag())return;
-      let lastRound=null,pending=false,serial=0;
+      let lastRound=null,pending=false,serial=0,lastPaint=-Infinity;
       const active=()=>n===sceneVersion&&w===A.world()&&A.me()===id;
       async function sync(){
         if(!active()||document.hidden||pending)return;
         pending=true;
         try{
-          const turn=serial,state=await bag().rpc("sand_state");
+          const turn=serial,state=await bag().rpc("sand_state5165");
           if(active()&&turn===serial)paint(state)
         }catch{}finally{pending=false}
       }
       function paint(data){
         if(!active())return;
-        serial++;w.displaySand(data);
+        serial++;lastPaint=performance.now();w.displaySand(data);
         if(data.round!==lastRound && data.on){
           lastRound=data.round;
           // An old holder may have the crown equipped when the clock advances.
@@ -35173,7 +35920,13 @@ function boardVoice5164(v){
         }
       }
       publish=paint;
-      sync();exhibitionTimer=setInterval(sync,45000)
+      sync();exhibitionTimer=setInterval(()=>{
+        // The contest panel refreshes its own scores and publishes to this sign.
+        if(booth)return;
+        const p=w.snapshot?.();
+        const nearby=p&&!p.inside&&Math.hypot(p.x+27,p.z-3.5)<22;
+        if(nearby||performance.now()-lastPaint>43000)sync()
+      },15000)
     }
     let publish=()=>{};
     async function openSand(){
@@ -35710,7 +36463,7 @@ function wheelFace516(c){
     }
     function castHelp(){
       const key=interactKey();
-      return "Find a fish mark at the pier railing. "+(key?"Press "+key:"Tap Cast")+". Each cast spends one bait. Moving cancels it."
+      return "Choose one of the 8 numbered bays at the railing. Check the bay on the Cast prompt. "+(key?"Press "+key:"Tap Cast")+". Each cast spends one bait. Moving cancels it."
     }
     window.addEventListener("bwinputchange",()=>{
       if(!hud)return;
@@ -35725,7 +36478,7 @@ function wheelFace516(c){
       const w = A.world(), near = w?.nearby();
       const kiosk = !line && atBooth();
       const txt = kiosk ? kiosk.label || (kiosk.id==="welcome"?"Watch tour":kiosk.id==="sand"?"Build & vote":kiosk.id==="prizes" ? "Prizes" : "Play "+kiosk.name)
-        : line ? label[line.k] : near?.shop ? "Talk" : near?.occupied ? "Spot in use" : near?.spot >= 0 ? castLabel() : "";
+        : line ? label[line.k] : near?.shop ? "Talk" : near?.occupied ? (near.spot>=0?"Bay "+(near.spot+1)+" in use":"Spot in use") : near?.spot >= 0 ? castLabel(near.spot) : "";
       const station=kiosk?.id||(!line&&near?.shop?"bait":!line&&near?.spot>=0&&!near.occupied?"fish":"");
       if (hud.dataset.station!==station) hud.dataset.station=station;
       hud.classList.toggle("bw511-play",!!kiosk);
@@ -35815,18 +36568,15 @@ function wheelFace516(c){
       if(levelUp){
         const msg="Angler level "+levelUp.level+" · "+gearNames(levelUp,levelUp.level)+" unlocked";
         card.append(el("div","bf5142-ready",msg));A.say(msg,6000);A.world()?.fairCue?.("point")
-      }else{
-        const goal=tackle?.angler?.quests.find(q=>!q.done);
-        if(goal)card.append(el("div","bf513-progress","Gear quest "+(goal.level-1)+" · "+goal.name+" · "+goal.have+"/"+goal.need));
       }
-      const progress = questLine(orders);
-      const complete=orders?.list?.find(q=>q.slot===finished&&q.done&&!q.claimed);
+      const progress=questLine(orders),complete=orders?.list?.find(q=>q.slot===finished&&q.done&&!q.claimed);
       if(complete){
-        const note=el("div","bf5142-ready");
-        note.append(el("span","","Daily quest "+finished+" complete!"),
-          document.createTextNode("Claim "+money(complete.pay)+" Pearls"+(finished===3&&orders.bonus?.done?" and the "+money(orders.bonus.pay)+"-Pearl bonus":"")+" in Quests at Bait & Tackle."));
+        const note=el("div","bf5142-ready"),bonus=finished===orders.list.length&&orders.bonus?.done&&!orders.bonus.claimed;
+        note.append(el("span","","Daily "+finished+"/"+orders.list.length+" complete"),
+          document.createTextNode("Claim "+money(complete.pay)+" Pearls"+(bonus?" + "+money(orders.bonus.pay)+" bonus Pearls":"")+" in Quests."));
         card.append(note); A.world()?.fairCue?.("point")
-      }else if(progress)card.append(el("div","bf513-progress",progress));
+      }
+      if(progress)card.append(el("div","bf513-progress",progress));
       card.append(button(continueLabel(),()=>{card.hidden=true;refresh()},"bf513-next"));
       card.hidden = false; refresh();
       fade = setTimeout(()=>{card.hidden=true;refresh();},(complete||levelUp)?10000:rare?6500:5500);
@@ -35843,6 +36593,10 @@ function wheelFace516(c){
       if (line!==c || c.settled || c.fight) return;
       if (ms<0 || ms>c.window) return reel(c,ms);
       clearTimeout(c.biteTimer);
+      // The live verifier allows delivery 2.9–20s after the original hook.
+      // Very fast pulls can finish earlier. Use the reel-in pose to cover
+      // the remainder, with the same reaction time and one active cast.
+      c.earliestReel=now()+3000;
       const fail=reason=>{
         if (line!==c || c.settled || window.__VCHK?.pending) return;
         c.fight=null; c.settled=true; bag().rpc("fish_reel",{p_cast:c.cast,p_ms:99999}).catch(()=>{});
@@ -35865,11 +36619,19 @@ function wheelFace516(c){
     }
     function reel(c,ms) {
       if (line!==c || c.settled) return;
+      const miss = ms<0 || ms>c.window;
+      if(c.reelStart==null){
+        c.reelStart=now();
+        pose(miss?"miss":"reel");
+      }
+      const remaining=miss?0:(c.earliestReel||0)-now();
+      if(remaining>0){
+        later(c,Math.ceil(remaining),()=>{if(!window.__VCHK?.pending)reel(c,ms)});
+        return;
+      }
       c.settled=true;
       if(typeof vCheck==="function")vCheck(false);
-      const miss = ms<0 || ms>c.window;
-      pose(miss?"miss":"reel");
-      const start = now();
+      const start = c.reelStart;
       const angler=visit;
       bag().rpc("fish_reel",{p_cast:c.cast,p_ms:ms}).then(result=>{
         // fish_reel marks the exact quest advanced by this catch, even if
@@ -35955,7 +36717,7 @@ function wheelFace516(c){
       }
       const near=A.world()?.nearby();
       if (near?.shop) openShop();
-      else if (near?.occupied) A.say("Spot in use. Try another fish mark.");
+      else if (near?.occupied) A.say("This bay is in use. Try another numbered bay.");
       else if (near?.spot>=0) cast(near.spot);
       else return false;
     }
@@ -35976,7 +36738,7 @@ function wheelFace516(c){
       if (!win) return false;
       store=win;A.world()?.menuMusic?.("tackle-shop");
       const active=()=>store===win;
-      window.bwRead149({key:"visit.bait",valid:active});
+      window.bwRead149({key:"visit.bait",version:4,valid:active});
       const currentTab=()=>tabs.children[names.indexOf(tab)];
       if(source?.back){
         const back=button("‹ Pier Supply",()=>{if(!busy&&active()){win.close();source.back()}},"nav148-return");
@@ -36092,20 +36854,20 @@ function wheelFace516(c){
       function goals(){
         const a=state.angler,completed=a.quests.filter(q=>q.done),goal=a.quests.find(q=>!q.done);
         if(goal){
-          const box=panel153("goal","Gear quest "+(goal.level-1),goal.name,true);
+          const box=panel153("goal","Angler level "+a.level+"  →  "+goal.level,goal.name,true);
           const meter=el("div","fish153-meter");
           meter.append(el("span","",goal.desc),el("b","",money(goal.have)+" / "+money(goal.need)));
           box.append(meter,progress(goal));
-          const tip=goal.level===2?"Cast at a gold fish mark on the pier.":"Sold fish count toward your goal.";
-          box.append(el("small","",tab==="Quests"?"Finish to earn "+gearNames(a,goal.level)+".":tip))
+          box.append(el("small","","Unlocks "+gearNames(a,goal.level)+". Sold fish still count."));
+          if(!state.kit)box.append(button("Get the free starter set",()=>navigate("Shop"),"t2-btn gold"))
         }else{
-          const done=el("b","fish153-all","All gear quests complete");body.prepend(done)
+          const done=el("b","fish153-all","Angler level "+a.level+" · All gear unlocked");body.append(done)
         }
         if(tab==="Quests"&&completed.length){
-          const history=panel153("history","✓  "+completed.length+" complete","Finished gear quests",!goal&&tab==="Quests",true);
+          const history=panel153("history",completed.length+" complete","Previous levels",false,true);
           for(const q of completed){
             const line=el("div","fish153-row");
-            line.append(el("b","","Gear quest "+(q.level-1)+" · "+q.name),el("small","",q.kept?"Earlier unlock kept":q.desc),el("span","",gearNames(a,q.level)));
+            line.append(el("b","","Level "+q.level+" · "+q.name),el("small","",q.kept?"Earlier unlock kept":q.desc),el("span","",gearNames(a,q.level)));
             history.append(line)
           }
         }
@@ -36115,9 +36877,9 @@ function wheelFace516(c){
         }))
       }
       function overview153(){
-        pair153();goals();
+        pair153();
         if(!state.kit){
-          body.append(button("Get free rod & 30 bait",()=>trade("fish_kit",{},()=>"Starter set equipped. Walk to a fish mark to cast."),"t2-btn gold fish153-kit"));
+          body.append(button("Get free rod & 30 bait",()=>trade("fish_kit",{},()=>"Starter set equipped. Choose a numbered bay to cast."),"t2-btn gold fish153-kit"));
           return
         }
         const current=baitOf(state),free=state.daily?.ready&&current<state.bait_max;
@@ -36197,13 +36959,13 @@ function wheelFace516(c){
             for(const g of owned)gearRow(g)
           }
           help("Your best gear equips automatically. Each refill uses your equipped bait.");
-          body.append(button("View gear quests",()=>navigate("Quests","Levels")));
+          body.append(button("Quests · View levels",()=>navigate("Quests","Levels")));
           return
         }
         const upcoming=a.gear.filter(g=>g.level===a[g.kind]+1);
         if(upcoming.length){
           heading("Early upgrades");
-          help("Earn gear free by completing quests, or spend Pearls to equip your next upgrade now.");
+          help("Earn free gear in Quests under Levels, or spend Pearls to equip your next upgrade now.");
           for(const g of upcoming)gearRow(g)
         }else help("Your best gear is equipped. You have a "+chance(rare())+" chance of Rare or better on each cast.");
         body.append(button("See equipped gear",()=>navigate("Gear","My gear")))
@@ -36287,7 +37049,7 @@ function wheelFace516(c){
         body.append(cap);
         if(!state.fish.length){
           const empty=el("section","fish147-empty");
-          empty.append(picture("fish-book"),el("b","","Your cooler is empty."),el("small","","Cast from a fish mark at the railing, then return here to sell."),button("Fishing guide",()=>navigate("Guide")));
+          empty.append(picture("fish-book"),el("b","","Your cooler is empty."),el("small","","Cast from a numbered bay at the railing, then return here to sell."),button("Fishing guide",()=>navigate("Guide")));
           body.append(empty);return
         }
         const byKey=new Map(state.species.map(f=>[f.k,f]));
@@ -36366,21 +37128,62 @@ function wheelFace516(c){
         pills(["Daily","Levels"]);
         if(sub==="Levels")return goals();
         const o=state.orders;
-        if(o?.currency!=="pearls"||!o.day){help("Fishing quests are updating. Reopen Bait & Tackle shortly.");return}
-        const full=[...o.list,{...o.bonus,slot:0}];
-        heading("Daily quests");
-        help("Claim by midnight Eastern. Complete each quest to see the next.");
-        for(const q of full){
-          const st=q.slot?q.state:q.claimed?"claimed":q.done?"done":"locked";
-          if(st==="locked")continue;
-          const b=button({claimed:"Paid",done:"Claim",active:"Active",locked:"Locked"}[st],()=>trade("order_pearl_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>(q.slot?"Daily quest "+q.slot:"Daily quest bonus")+" claimed · +"+money(r.paid)+" Pearls."),"t2-btn"+(st==="done"?" gold":""));
-          b.disabled=st!=="done";
-          const detail=(st==="active"?q.have+"/"+q.need:st==="done"?"Ready":st==="claimed"?"Collected":q.slot? "After daily quest "+(q.slot-1):"After all three")+" · "+money(q.pay)+" Pearls";
-          const title=q.slot?"Daily quest "+q.slot+" · "+q.text:"Complete all three for a bonus";
-          const r=row(null,title,detail,b);
-          r.classList.add("bf513-quest","bf513-"+st);
-          b.setAttribute("aria-label",(q.slot?"Daily quest "+q.slot:"Daily bonus")+" · "+b.textContent);
-          if(st==="active")r.querySelector(".bf510-info").append(progress(q));
+        if(o?.currency!=="pearls"||!o.day||!o.list?.length){
+          help("Fishing quests are updating.");
+          body.append(button("Refresh",()=>{if(!busy)load()}));return
+        }
+        const goal=dailyQuest(o),total=o.list.length,done=o.list.filter(q=>q.done).length;
+        const bonus=o.bonus?{...o.bonus,slot:0}:null;
+        const all=bonus?[bonus,...o.list]:o.list;
+        const unpaid=all.filter(q=>q.done&&!q.claimed),paid=all.filter(q=>q.claimed);
+        const sum=rows=>money(rows.reduce((v,q)=>v+Number(q.pay),0));
+        const overview=el("div","fq5165-track");
+        overview.append(el("strong","","Today"),el("span","",done+" / "+total+" complete"));
+        const strip=el("div","fq5165-strip");strip.setAttribute("aria-hidden","true");
+        for(const q of o.list)strip.append(el("i",q.done?"completed":q===goal?"current":""));
+        overview.append(strip);
+        const clock=bonus&&!bonus.done?money(bonus.pay)+" bonus Pearls for all "+total+" · ":"";
+        overview.append(el("small","",clock+"Claim by midnight Eastern"));
+        body.append(overview);
+        if(goal){
+          const active=el("section","fq5165-goal");
+          active.append(el("span","","Quest "+goal.slot),el("b","","+"+money(goal.pay)+" Pearls"),
+            el("strong","",goal.text),el("em","",money(goal.have)+" / "+money(goal.need)),progress(goal));
+          if(bays5165(goal))active.append(el("small","fq5165-bays",bays5165(goal)));
+          if(!state.kit){
+            active.append(button("Get the free starter set",()=>navigate("Shop"),"t2-btn gold"))
+          }else{
+            const minBait=goal.slot===4?2:goal.slot===11?3:1;
+            if(state.angler.bait<minBait)active.append(button("Unlock "+(minBait===2?"Shrimp":"Glow Grubs")+" in Levels",()=>navigate("Quests","Levels")));
+          }
+          body.append(active)
+        }else if(done===total){
+          body.append(el("b","fish153-all",unpaid.length?"All "+total+" quests complete":"All rewards claimed · Come back tomorrow"))
+        }
+        if(unpaid.length){
+          const rewards=el("section","fq5165-rewards");
+          rewards.append(el("b","",sum(unpaid)+" Pearls ready"));
+          for(const q of unpaid){
+            const title=q.slot?"Quest "+q.slot:"Daily bonus";
+            const action=button("Claim",()=>{
+              if(!active()||busy||action.disabled)return;
+              trade("order_pearl_claim",{p_slot:q.slot,p_day:o.day,p_req:request()},r=>title+" claimed · +"+money(r.paid)+" Pearls")
+            },"t2-btn gold");
+            action.setAttribute("aria-label","Claim "+money(q.pay)+" Pearls · "+title);
+            const line=el("div","");
+            line.append(el("span","",title),el("strong","","+"+money(q.pay)),action);
+            rewards.append(line)
+          }
+          body.append(rewards)
+        }
+        if(paid.length){
+          const history=panel153("paid",paid.length+" claimed",sum(paid)+" Pearls collected",false,true);
+          for(const q of paid){
+            const line=el("div","fish153-row");
+            line.append(el("b","",(q.slot?"Quest "+q.slot:"Daily bonus")+" · +"+money(q.pay)+" Pearls"));
+            if(q.slot)line.append(el("small","",q.text));
+            history.append(line)
+          }
         }
       }
       function guide(){
@@ -36393,16 +37196,16 @@ function wheelFace516(c){
           help("Fishing uses its own wallet. Spend Pearls on refills, early gear upgrades or items in the Pearl shop. Tickets and Tydraters stay separate.");
           row("fish-book","Sell your catch",state.fish.length?"Cooler value · "+money(worth)+" Pearls. "+money(state.fish_sales.left)+" left to earn today.":"Earn up to "+money(state.fish_sales.max)+" Pearls per day from fish sales.",button("Review fish",()=>navigate("Sell")));
           row("croaker","Daily quests",money(daily)+" Pearls outside the sale limit. "+(pending?money(pending)+" ready to claim.":"Resets at midnight Eastern."),button("View quests",()=>navigate("Quests")));
-          row("rod","Free gear","Lifetime catch goals unlock both upgrades. Selling fish keeps your progress.",button("View levels",()=>navigate("Quests","Levels")));
+          row("rod","Free gear","Earn rods and bait in Quests under Levels. Sold fish still count.",button("View levels",()=>navigate("Quests","Levels")));
           row("bait","Refill or upgrade","Refills add casts. Upgrades improve catch odds permanently, including for future refills.",button("View gear",()=>navigate("Gear")));
           return
         }
         row("rod","1. Get set","Get the free rod and 30 bait in Shop. Use Bait refills to claim up to 20 more each day.");
         row("bait","2. Cast",castHelp()).querySelector(".bf510-info small").dataset.castHelp="";
         row("croaker","3. Hook and reel","Hook when the bobber dips. Pull once in gold on each of three passes. An early pull, a missed band or a timeout loses the fish immediately.");
-        row("fish-book","4. Sell and claim","Use Sell for fish and Quests for daily Pearl rewards. Claim before midnight Eastern.");
-        row("leviathan","5. Unlock stronger gear","Your current gear quest opens in Shop. For earlier upgrades, choose Gear and then Upgrades. Check Odds to see what changes.");
-        body.append(button("See your catch odds",()=>navigate("Gear","Odds")))
+        row("fish-book","4. Sell and claim","Sell fish for Pearls. In Quests, finish 15 daily goals for a bonus. Claim rewards by midnight Eastern.");
+        row("leviathan","5. Unlock stronger gear","Open Quests, then Levels. Catch 3 fish for Shrimp and discover 5 species for Glow Grubs. Check Gear for early upgrades.");
+        body.append(button("View levels",()=>navigate("Quests","Levels")),button("Catch odds",()=>navigate("Gear","Odds")))
       }
       function draw(){
         summary.replaceChildren(el("b","",money(state.pearls)+" Pearls"),el("span","",state.fish.length+"/"+state.cooler_max+" fish"),el("span","",money(baitOf(state))+" bait"));
@@ -36415,7 +37218,7 @@ function wheelFace516(c){
           }
         }
         body.replaceChildren();
-        if(tab==="Quests")window.bwRead149({key:"fish.quests",valid:()=>active()&&tab==="Quests"});
+        if(tab==="Quests")window.bwRead149({key:"fish.quests",version:3,valid:()=>active()&&tab==="Quests"});
         if(tab==="Shop")shop();
         else if(tab==="Gear")gear();
         else if(tab==="Sell")sell();
@@ -36889,12 +37692,12 @@ const BWSocial = (function (A) {
   cottage:["Cottage","Head left across Shore Street and walk up to the Cottage sign.","home","Try the front steps and find the small balcony upstairs."],
   beach_house:["Beach House","Head straight across the street to the central FOR SALE sign.","home","Walk past the dining table and follow the Upstairs sign to the lounge. The terrace overlooks the pier."],
   trainer:["Pet Trainer","On the round pier, find the green canopy between Bait & Tackle and The Vault.","paw","Try a lesson with the trainer’s Shepherd. Then walk, feed and teach your dog Sit, Shake, Spin and Lie Down."],
-  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Start with your free kit in Shop. Catch 10 fish to unlock the next gear quest. Sell fish and claim daily quests for Pearls."],
+  bait:["Fishing","Find Bait & Tackle on the left of the round dock.","fish","Get your free kit in Shop. Catch 3 fish for level 2, then discover 5 species for level 3. Open Quests for daily Pearls or choose Levels for gear."],
   sand:["Sand contest","Facing the ocean, take the stairs on the right of the pier. Look for the Sand Sculptures sign beside the boardwalk.","flag","Build a new sculpture, enter it and vote for a favorite."],
   rings:["Ring Toss","Head to the round dock and find Ring Toss.","game","Win 10, 20 or 30 tickets. Land six and score eight for three stars. Hit all nine for 15 more. The second miss ends your run. Replay after 10 seconds."],
   cans:["Can Knockdown","Find Can Knockdown at the round dock. It’s the easiest way to start earning tickets.","game","Aim low. Knock down 10 cans for three stars. Win 5, 10 or 15 tickets."],
   hoops:["Hoop Shot","Find the basketball booth at the far end.","game","Aim ahead of the moving hoop. Shoot in gold. Four baskets earn three stars. Win 7, 15 or 22 tickets."],
-  wheel516:["Prize Wheel","On the way out to the round dock, look for the big wheel on your right.","game","Spin for free every 3 hours. All twelve spaces pay 25, 50 or 100 tickets. Your own countdown starts when you spin."],
+  wheel516:["Prize Wheel","On the round dock, face Ring Toss. The wheel is to its right.","game","Spin for free every 3 hours. All twelve spaces pay 25, 50 or 100 tickets. Your own countdown starts when you spin."],
   vaultlive:["The Vault","Walk straight past the compass toward the gold Vault stage at the center of the far railing.","vault","Use Interact to open a vault, watch the live show or view your collection. Take the stage for up to 10 minutes. Step off or walk away to end early. After 10 minutes, others have 30 seconds to join. Private openings stay available."],
   prizes:["Prize Counter","Walk to the far edge of the round dock.","game","Buy cosmetic prizes in order. For earned capes, open Skill capes and finish the two steps per game or reach fishing level 9. No tickets needed."],
   vault:["My Vault","Find the gold vault inside your home.","vault","Choose a frame or table. Tap an item from your vault, then confirm."],
@@ -38252,8 +39055,8 @@ const BWSocial = (function (A) {
   if(!s.portraits.has(id))s.portraits.set(id,(async()=>{
     try{
      if(A.W()?.dogPortrait)return await A.W().dogPortrait(id);
-     const {data,error}=await sb.rpc("bw_asset",{p_key:"dog-"+id+"-5141.webp"});
-     if(!error&&typeof data==="string"&&data.length>0)return "data:image/webp;base64,"+data;
+     const art=await import("./boardwalk/player-asset.js?v=0728212e06");
+     return await art.dogPortrait(id)
     }catch{}
     return null
   })());
@@ -38978,7 +39781,7 @@ const BWSocial = (function (A) {
    if(/mack|buoy|rescue|lifeguard|jet ski|atv/.test(q))return speak("Find Mack on the lifeguard tower past the sand sculptures. He needs help with the buoys, his rescue kit and a stranded swimmer.");
    if(/where|surf|kai|sail|quest|fish|earn|pearls?/.test(q)){
     if(/surf|kai|sail/.test(q))return speak("Face the ocean and head left along the beach. Kai is beside the colorful surfboards.");
-    if(/fish/.test(q))return speak("Bait & Tackle is on the round pier. Bring Pearls there. I take tickets here.");
+    if(/fish/.test(q))return speak("At Bait & Tackle on the round pier, open Quests. Daily pays Pearls and Levels unlocks gear.");
     return speak("A round of Can Knockdown on the pier can earn 5 to 15 tickets. The first star buys a Lime Fizz.")
    }
    if(/hello|^hi\b|hey|who are you/.test(q))return speak("I’m Coco. My beak’s bigger than my blender. Do you like tart, creamy or sweet?");
@@ -39071,7 +39874,7 @@ const BWSocial = (function (A) {
    const pack=b.shop?.find(g=>g.key==="bait-basic"&&g.currency==="pearls");
    const destinations=[
     ["prizes","Prize Counter","Earn prizes in order and raise your Prize Counter level.","flag"],
-    ["bait","Bait & Tackle","Get a starter kit, sell fish and upgrade gear with Pearls.","fish"],
+    ["bait","Bait & Tackle","Pick up a free kit and sell fish. Open Quests for daily rewards and gear levels.","fish"],
     ["trainer","Pet Trainer","Learn pet care, preview breeds and adopt a dog.","paw"],
     ["starter","Free Studio","Start with a free home on Shore Street.","home"],
     ["cottage","Cottage","Tour the porch and upstairs bedroom.","home"],
@@ -39082,8 +39885,9 @@ const BWSocial = (function (A) {
     const item=goods.find(g=>q.length>1&&g.name.toLowerCase().includes(q)||q.includes(g.key)||q.includes(g.name.toLowerCase()));
     if(item)return draw("Home",!unlocked(item)?item.name+" unlocks at Prize Counter level "+gates[item.key]+". You’re at level "+level+".":item.owned?"You own the "+item.name+". Place it on your home shelf.":item.name+" · "+num(item.price)+" tickets. "+goods147[item.key][1]);
     if(/dog|pet|puppy|collar|bowl|food|treat|biscuit/.test(q)&&!/adopt|breed|trainer/.test(q))return draw("Pets");
+    if(/quest|fish.*level|rod.*level|bait.*level|gear|bay [1-8]/.test(q)&&!/dog|pet|kai|mack|cape|prize|decor|décor/.test(q))return draw("Directions","At Bait & Tackle, open Quests. Daily pays Pearls. Levels shows the goal for your next rod and bait.");
     if(/bait|refill/.test(q)&&!/better|upgrade|level|tackle|shrimp|squid|chum|grub/.test(q))return draw("Bait");
-    if(/fish|rod|pearl|tackle|bait|hook|lure|shrimp|squid|chum|grub/.test(q))return draw("Directions","Follow the arrow to Bait & Tackle for fishing upgrades.");
+    if(/fish|rod|pearl|tackle|bait|hook|lure|shrimp|squid|chum|grub/.test(q))return draw("Directions","Follow the arrow to Bait & Tackle. Choose Quests, then Levels to earn gear, or Gear to buy early upgrades.");
     if(/trainer|breed|adopt|shepherd|labra|retriever|bulldog|rottweiler/.test(q))return draw("Directions","Adopt at the Pet Trainer after the care lesson.");
     if(/cape|mastery|prize|champion|hat|bubble|level|earn|jacket/.test(q))return draw("Directions","Buy prizes in order. Each pair raises your level through 4. Each cape raises it once after that.");
     if(/house|studio|cottage|home|rent|penthouse/.test(q))return draw("Directions","Visit a property sign on Shore Street to tour or buy a home.");
@@ -39100,7 +39904,7 @@ const BWSocial = (function (A) {
     reply.textContent=line||({
      Home:s.coast?.questShelf?"Kai’s sail needs a repair. Choose Sail twine below, then take the spool back to him.":"Welcome! We stock the basics. I’m keeping the fries. More décor unlocks at the Prize Counter.",
      Pets:"Share a treat with another player’s dog. Bowls and collars are for your dog.",
-     Bait:"One refill tops up your equipped bait. Visit Bait & Tackle for gear upgrades.",
+     Bait:"Refills keep your bait tier. To earn stronger bait, visit Bait & Tackle and choose Quests, then Levels.",
      Directions:"Pick a destination and follow the arrow. Each specialist handles their own upgrades."
     })[key];
     for(const n of tabs.children)n.setAttribute("aria-pressed",n.textContent===key?"true":"false");
@@ -39981,7 +40785,7 @@ async function ownBoardwalk(game=null) {
     p.innerHTML = identify(ownWho(name, r.muted_until ? "Muted " + long(r.muted_until) : "Can write in the chat") + wallet + editor + history + '<dl class="ob-n">' + [["Bait", q("bait-basic")], ["Fish in the cooler", r.cooler], ["Fish caught", r.caught], ["Kinds of fish", Number(r.species||0) + (fishCount?" of "+fishCount:"")], ["Rod", q("rod-common") ? "Yes" : "No"], ["Fishing hat", q("angler-hat") ? "Yes" : "No"]].map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + (typeof b === "number" ? fmt(b) : b) + "</dd></div>").join("") + "</dl>" +
       '</details>' +
       '<div class="ob-b">' + (r.muted_until ? btn('data-m="0"', "Unmute") : btn('data-m="60"', "Mute 1 hour") + btn('data-m="1440"', "Mute 1 day") + btn('data-m="5256000"', "Mute for good")) + "</div>" +
-      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : l.what === "pearls" ? "Pearls" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Bonus for all three quests").replace(/^order (\d)$/, "Quest $1").replace(/^dog food$/, "Dog food")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : ""));
+      (r.ledger.length ? '<details class="pe2-adj"><summary>Last changes' + T2.ic("ChevronDown", 18) + "</summary>" + r.ledger.map(l => ownEv((l.delta > 0 ? "+" : "") + fmt(l.delta) + " " + (l.what === "tydraters" ? "Tydraters" : l.what === "pearls" ? "Pearls" : "tickets"), esc(String(l.why).replace(/^order 0$/, "Daily fishing bonus").replace(/^order (\d+)$/, "Quest $1").replace(/^dog food$/, "Dog food")) + " \u00b7 now " + fmt(l.after), l.at)).join("") + "</details>" : ""));
     pets(id, name);
     p.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { b.disabled = true; mute(id, name, +b.dataset.m).finally(() => { b.disabled = false; }); });
     const form=$("obg");

@@ -1,8 +1,8 @@
 // Boardwalk companions. +Z forward and Y up, dimensions in metres.
 // Local rigs render immediately while the mobile breeds stream in on demand.
-import {playerAsset} from './player-asset.js?v=60cea83301';
+import {playerAsset} from './player-asset.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
-import {parseSkinGLB,mul,trs,sample} from './wardrobe.js?v=7f56554600';
+import {parseSkinGLB,mul,trs,sample} from './wardrobe.js?v=0728212e06';
 
 const PACK=null; // Offline preview substitutes the generated pets.local.json object in memory.
 const BREEDS={
@@ -257,6 +257,114 @@ function pup(id){
  return {mesh:draw.mesh,height,update}
 }
 
+// Two skin-weighted contact loops, traced on the breed's actual neck during
+// export. They flex with the throat, shoulders and head in every animation.
+function fittedCollar(A,mesh){
+ const rings=A.band,count=rings[0].length,small=A.small ? .74 : 1;
+ const pos=[],ids=[],wts=[],uv=[],faces=[],vec=(...a)=>new T.Vector3(...a);
+ const point=u=>vec(...u.slice(0,3)).multiplyScalar(.00001);
+ function vertex(p,b,u,v){
+  pos.push(p.x,p.y,p.z);ids.push(...b.slice(3,7));
+  wts.push(...b.slice(7,11).map(n=>n/255));uv.push(u,v);
+  return pos.length/3-1
+ }
+ const center=i=>point(rings[0][i]).lerp(point(rings[1][i]),.5);
+ function frame(i,lower=false){
+  const x=center((i+1)%count).sub(center((i+count-1)%count)).normalize();
+  const up=point(rings[1][i]).sub(point(rings[0][i])).normalize();
+  const normal=vec().crossVectors(x,up).normalize();
+  const y=vec().crossVectors(normal,x);
+  const origin=lower?point(rings[0][i]):center(i);
+  return {normal,at:(u,v,w)=>origin.clone().addScaledVector(x,u*small).addScaledVector(y,v*small).addScaledVector(normal,w*small)}
+ }
+ // Rolled leather edges, with a thin darker lining.
+ const strips=[[0,-.0004],[0,.0032],[.08,.0044],[.92,.0044],[1,.0032],[1,-.0004]];
+ for(let n=0;n<=count;n++){
+  const i=n%count,{normal}=frame(i);
+  for(const [j,[t,lift]] of strips.entries()){
+   const b=rings[t<.5?0:1][i],a=rings[t<.5?1:0][i];
+   const p=point(b).lerp(point(a),min(t,1-t)).addScaledVector(normal,lift*small);
+   const k=vertex(p,b,n/count,t);
+   if(n&&j)faces.push(k-7,k-1,k,k-7,k,k-6)
+  }
+ }
+ // The keeper, buckle and rivets sit toward the nape, visible from behind.
+ function hardware(i,front){
+  const {at}=frame(i,front),anchor=rings[0][i];
+  function box(x,y,z,w,h,d,style=2){
+   const j=pos.length/3;
+   for(let v=0;v<8;v++)vertex(at(x+(v&1?w:-w)*.5,y+(v&2?h:-h)*.5,z+(v&4?d:-d)*.5),anchor,0,style);
+   for(const s of ['0231','4576','0462','1375','0154','2673']){
+    const [a,b,c,d]=[...s].map(e=>j+Number(e));faces.push(a,b,c,a,c,d)
+   }
+  }
+  function disc(x,y,z,r,style){
+   const j=vertex(at(x,y,z+.0015),anchor,0,style);
+   for(let k=0;k<=16;k++){
+    const a=TAU*k/16;
+    const t=vertex(at(x+cos(a)*r,y+sin(a)*r,z),anchor,0,style);
+    if(k)faces.push(j,t-1,t)
+   }
+  }
+  if(front){
+   // The rivet starts in the bottom seam. A brass jump ring connects
+   // it to a solid pendant with a raised enamel paw.
+   box(0,.002,.004,.005,.006,.006);
+   for(let j=0;j<=14;j++)for(let k=0;k<6;k++){
+    const a=j*TAU/14,b=k*TAU/6,r=.0055+.00125*cos(b);
+    const ix=vertex(at(.00125*sin(b),-.0038+r*cos(a),.007+r*sin(a)),anchor,0,2);
+    if(j){
+     const nx=k===5?ix-5:ix+1;
+     faces.push(ix-6,nx-6,nx,ix-6,nx,ix)
+    }
+   }
+   for(let j=0;j<=16;j++){
+    const a=TAU*j/16,x=.011*cos(a),y=-.018+.011*sin(a);
+    const ix=vertex(at(x,y,.006),anchor,0,2);
+    vertex(at(x,y,.010),anchor,0,2);
+    if(j)faces.push(ix-2,ix,ix+1,ix-2,ix+1,ix-1)
+   }
+   disc(0,-.018,.006,.011,2);disc(0,-.018,.010,.011,2);
+   disc(0,-.018,.012,.0087,3);
+   disc(0,-.020,.014,.003,2);
+   for(let k=-1;k<=1;k++)disc(.0039*k,-.014+.001*(1-Math.abs(k)),.014,.00145,2);
+  }else{
+   for(const k of [-1,1]){
+    box(k*.011,0,.0063,.0028,.021,.0029);
+    box(0,k*.010,.0063,.022,.0028,.0029)
+   }
+   box(.004,0,.0084,.015,.002,.002);
+   box(-.0195,0,.0045,.005,.019,.004,3);
+   disc(.019,0,.004,.0022,2)
+  }
+ }
+ hardware(0,true);hardware(Math.round(count*.58),false);
+ const g=geometry([['position',new Float32Array(pos),3],['uv',new Float32Array(uv),2],
+   ['ids',new Uint8Array(ids),4],['weights',new Float32Array(wts),4]]);
+ g.setIndex(faces);g.computeVertexNormals();
+ const mat=new T.ShaderMaterial({
+  side:T.DoubleSide,uniforms:{bones:mesh.material.uniforms.bones,dye:{value:new T.Color()}},
+  vertexShader:mesh.material.vertexShader,
+  fragmentShader:`
+    varying vec3 N;varying vec2 tex;uniform vec3 dye;
+    void main(){
+      vec3 n=normalize(N);
+      vec3 light=normalize(vec3(-.47,.81,.69));
+      float lit=.76+.27*dot(n,light)+.14*n.y;
+      float grain=sin(955.*tex.x+sin(tex.y*57.))*sin(71.*tex.y);
+      float edge=min(tex.y,1.-tex.y);
+      float seam=(1.-smoothstep(.012,.034,abs(edge-.165)))*smoothstep(.19,.32,fract(tex.x*84.));
+      vec3 leather=dye*(.72+.22*smoothstep(0.,.095,edge)+.027*grain);
+      leather=mix(leather,vec3(1.,.9,.69),seam*.74);
+      vec3 brass=vec3(.99,.74,.34)+.56*pow(max(0.,dot(n,light)),12.);
+      vec3 shade=tex.y>2.5?vec3(.19,.14,.088):tex.y>1.5?brass:leather;
+      gl_FragColor=vec4(shade*lit,1.);
+    }`
+ });
+ const belt=new T.Mesh(g,mat);belt.name='Fitted leather collar';belt.frustumCulled=false;
+ mesh.add(belt);return belt
+}
+
 // Separate collar band and brass ID tag are toggled when equipped.
 function makeTag(){
  const tag=segment(),band=new T.Mesh(new T.SphereGeometry(1,18,8),
@@ -269,15 +377,22 @@ function makeTag(){
   pos.setXYZ(i,pos.getX(i)*f,Math.sign(y)*Math.abs(y)**.44,pos.getZ(i)*f)
  }
  band.geometry.computeVertexNormals();
- band.scale.set(.164,.025,.15);
- const coin=new T.Mesh(new T.SphereGeometry(.035,12,7),new T.MeshLambertMaterial({color:0xffcb53}));
- coin.position.set(0,-.025,.165);coin.scale.z=.27;
+ band.scale.set(.143,.009,.145);
+ const coin=new T.Mesh(new T.SphereGeometry(.014,12,7),new T.MeshLambertMaterial({color:0xffcb53}));
+ coin.position.set(0,-.016,.147);coin.scale.z=.27;
  tag.add(band,coin);tag.visible=false;
+ let fitted;
+ function attach(belt){
+  if(!belt)return;
+  fitted=belt;band.visible=coin.visible=false;fitted.visible=tag.visible;
+  fitted.material.uniforms.dye.value.copy(band.material.color).convertLinearToSRGB()
+ }
  function collar(name,c){
   tag.visible=!!c;tag.userData.name=String(name||'').slice(0,32);
   if(tag.visible)band.material.color.set((typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))||Number.isInteger(c)?c:'#188bb5');
+  if(fitted)attach(fitted);
  }
- return {tag,collar}
+ return {tag,collar,attach}
 }
 function release(g){
  g.traverse(o=>{o.geometry?.dispose();o.material?.uniforms?.map?.value?.dispose();o.material?.dispose()});g.removeFromParent();
@@ -292,7 +407,7 @@ function shadow(){
 }
 export function petArt(breed,opts={}){
  const id=Object.hasOwn(BREEDS,breed)?breed:'shepherd',size=BREEDS[id][0];
- const group=segment(),pivot=segment(group),rig=segment(pivot),{tag,collar}=makeTag();
+ const group=segment(),pivot=segment(group),rig=segment(pivot),{tag,collar,attach}=makeTag();
  const model=pup(id),height=model.height;
  let active=model,dead=false,age=0,action='idle',t=0;
  rig.scale.setScalar(size);rig.add(shadow(),tag);pivot.add(active.mesh);
@@ -309,7 +424,7 @@ export function petArt(breed,opts={}){
  update(0);
  const ready=(!PACK||PACK.revision&&PACK.breeds?.includes(id))?loadPacked(id,height).then(exported=>{
    if(dead||opts.signal?.aborted){release(exported.mesh);return false}
-   release(active.mesh);active=exported;pivot.add(active.mesh);update(0,action);return true;
+   release(active.mesh);active=exported;attach(active.belt);pivot.add(active.mesh);update(0,action);return true;
  }).catch(e=>{if(!dead)console.warn('Using built-in dog.',e.message);return false}):Promise.resolve(false);
  return {group,height,collar,update,dispose,ready,pad(out){
   // Keep the training hand under the live paw, including collar/breed scale.
@@ -323,11 +438,11 @@ export function petArt(breed,opts={}){
 async function readDog(buf,id){
  const d=new DataView(buf),end=8+d.getUint32(4,true);
  if(d.getUint32(0)!==0x54445031||end>32768||end%4)throw Error('Unexpected dog data');
- const {id:which,p,v,i,links,clips}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,end-8)));
+ const {id:which,p,v,i,links,clips,band}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,end-8)));
  const n=p.length,order=Array.from(p.keys());
- if(which!==id||!v||v>8000||!i||i>32000||n>72||!n||p.some((x,j)=>x>=j||x< -1))throw Error('Invalid dog rig');
+ if(which!==id||!v||v>8000||!i||i>48000||n>72||!n||p.some((x,j)=>x>=j||x< -1))throw Error('Invalid dog rig');
  const F=k=>new Float32Array(k);
- const a={n,parent:p,order,joints:order,names:order.map(()=>''),clips:{},T:F(n*3),R:F(n*4),S:F(n*3).fill(1),
+ const a={n,band,small:id==="frenchie",parent:p,order,joints:order,names:order.map(()=>''),clips:{},T:F(n*3),R:F(n*4),S:F(n*3).fill(1),
   pos:F(v*3),nrm:F(v*3),uv:F(v*2),jidx:new Uint8Array(v*4),wts:F(v*4),front:links[2],tail:links[3]};
  a.names[links[0]]='neck';a.names[links[1]]='head';
  let at=end;
@@ -365,9 +480,20 @@ async function loadPacked(id,height){
  if(!imported.has(id)){
   const url=new URL('./dog-'+id+(PACK?'.glb?v='+encodeURIComponent(PACK.revision):'.bin'),import.meta.url);
   if(!PACK)url.search=new URL(import.meta.url).search;
-  imported.set(id,(PACK?fetch(url):playerAsset('dog-'+id+'-5141c.bin',url)).then(r=>{if(!r.ok)throw Error('Dog missing');return r.arrayBuffer()})
-   .then(buf=>PACK?parseSkinGLB(buf):readDog(buf,id))
-   .catch(e=>{imported.delete(id);throw e}));
+  const fetchRig=async key=>{
+   const res=PACK?await fetch(url):await playerAsset(key,url);
+   if(!res.ok)throw Error('Dog missing');
+   const buf=await res.arrayBuffer();
+   return PACK?parseSkinGLB(buf):readDog(buf,id)
+  };
+  // On a transient error or slow deployment, try the same purchased
+  // breed from the old mobile cache. Retry full detail on the next summon.
+  const job=fetchRig('rig/'+id).catch(async err=>{
+   if(imported.get(id)===job)imported.delete(id);
+   if(PACK||err?.name==='AbortError')throw err;
+   return fetchRig('dog-'+id+'-5141c.bin')
+  });
+  imported.set(id,job);
  }
  const A=await imported.get(id),J=A.joints.length,clips=A.clips;
  if(!A.img||J<1||J>72||A.ibm.length!==16*J||!clips.idle||!clips.walk||!clips.sit)throw Error('Incomplete dog export');
@@ -377,7 +503,7 @@ async function loadPacked(id,height){
  const scale=height/(top-bottom),size=BREEDS[id][0];
  const g=geometry([['position',A.pos,3],['normal',A.nrm,3],['uv',A.uv,2],['ids',A.jidx,4],['weights',A.wts,4]]);
  g.setIndex(new T.BufferAttribute(A.idx,1));
- const tex=new T.Texture(A.img);tex.flipY=false;tex.needsUpdate=true;
+ const tex=new T.Texture(A.img);tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
  const bones=new Float32Array(12*J);
  const material=new T.ShaderMaterial({uniforms:{map:{value:tex},bones:{value:bones}},
   vertexShader:`
@@ -396,6 +522,7 @@ async function loadPacked(id,height){
     .replace('pigment*k','texture2D(map,tex).rgb*k')
  });
  const mesh=new T.Mesh(g,material);mesh.scale.setScalar(scale);mesh.frustumCulled=false;
+ const belt=A.band?fittedCollar(A,mesh):null;
  const W=new Float32Array(A.n*16),local=new Float32Array(16),skin=new Float32Array(16);
  const base=[A.T,A.R,A.S],pose=base.map(v=>v.slice()),target=base.map(v=>v.slice());
  const collarWidth={shepherd:.78,golden:.965,labrador:.79,frenchie:.91,rottweiler:.92}[id];
@@ -482,7 +609,7 @@ async function loadPacked(id,height){
   }
   tag.scale.set(collarWidth,1,collarDepth);
  }
- return {mesh,update,pad(out){
+ return {mesh,belt,update,pad(out){
   if(frontLeg<0||frontLeg+4>=J)return null;
   const a=(frontLeg+3)*16+12,b=a+16;
   return mesh.localToWorld(out.set(mix(W[a],W[b],.48),mix(W[a+1],W[b+1],.48),mix(W[a+2],W[b+2],.48)))

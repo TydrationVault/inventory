@@ -1,5 +1,6 @@
+import {liveRows,portrait,drawFace,votes} from './sand-scores.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign,signInk} from './tackle.js?v=7f56554600';
+import {batch,sign,signInk} from './tackle.js?v=0728212e06';
 import {podiums,welcome as welcomePoint} from './beach.js?v=7f56554600';
 import {sandExample,sculpture} from './sand-model.js?v=18f5be870a';
 
@@ -26,20 +27,80 @@ export function sandBeach(scene){
  }
  // Face the sand and sea. Keep the bylines in world space for billboarding.
  b.mesh(base);
- const marquee=batch();
+ // Both sides share one texture. Refresh the artwork only when scores,
+ // public names or portraits change. Empty rounds never show an old leader.
+ const marquee=batch(),canvas=document.createElement('canvas');
+ canvas.width=1536;canvas.height=422;
  fixtures.position.set(podiums[0][0],0,podiums[0][1]);fixtures.rotation.y=Math.PI;
+ const W=5.36,H=1.47,Y=3.67,Z=.85;
  for(const x of [-2,2]){
-  marquee.tube(x,0,.85,x,3.85,.85,.078,.057,wood);
-  marquee.tube(x,3.82,.85,x,4,.85,.093,.014,gold);
-  marquee.tube(x,.1,.85,x,.61,.85,.11,.11,cyan)
+  marquee.tube(x,0,Z,x,4.49,Z,.085,.066,wood);
+  marquee.tube(x,4.42,Z,x,4.64,Z,.109,.012,gold);
+  marquee.tube(x,.1,Z,x,.61,Z,.11,.11,cyan);
+  for(const y of [.61,2.87,4.46])marquee.tube(x,y-.035,Z,x,y+.035,Z,.102,.102,gold)
  }
- marquee.box(0,3.33,.85,4.64,.8,.15,dark);
- sign(fixtures,4.63,.79,0,3.33,.765,'Sand Sculptures');
+ marquee.box(0,Y,Z,W+.12,H+.12,.15,0x632f1a);
+ for(const side of [-1,1]){
+  marquee.box(0,Y+side*(H/2+.012),Z,W+.08,.046,.205,gold);
+  marquee.box(side*(W/2+.012),Y,Z,.046,H+.06,.205,gold)
+ }
+ const ink=signInk(canvas);
+ for(const side of [-1,1]){
+  const panel=new T.Mesh(new T.PlaneGeometry(W,H),ink);
+  panel.name='Sand Sculptures · Live standings';
+  panel.position.set(0,Y,Z+.09*side);panel.rotation.y=side<0?Math.PI:0;fixtures.add(panel)
+ }
  for(let i=0;i<13;i++){
   const x=-1.86+i*.31;
-  marquee.tri([x-.147,2.9,.851],[x+.147,2.9,.851],[x,2.6,.851],[0xff644d,cream,cyan][i%3])
+  marquee.tri([x-.147,2.88,Z],[x+.147,2.88,Z],[x,2.64,Z],[0xff644d,cream,cyan][i%3])
  }
  marquee.mesh(fixtures);
+ let drawn='',faces,leaders=[],headshots=[];
+ function display(){
+  const g=canvas.getContext('2d'),background=g.createLinearGradient(0,0,0,422);
+  background.addColorStop(0,'#0b4658');background.addColorStop(1,'#04182f');
+  g.fillStyle=background;g.fillRect(0,0,1536,422);
+  g.strokeStyle='#f9bd60';g.lineWidth=4;g.strokeRect(13,13,1510,396);
+  g.fillStyle='#ffdfa0';g.font='bold 94px Georgia';g.textAlign='center';
+  g.fillText('Sand Sculptures',768,113,1070);
+  for(const side of [-1,1]){
+   const x=768+side*605;
+   g.fillRect(x-100,77,200,4);
+   g.save();g.translate(x,79);g.rotate(Math.PI/4);g.fillRect(-14,-14,28,28);g.restore()
+  }
+  g.font='bold 44px Arial';g.fillStyle='#88f1da';g.fillText(faces,768,178);
+  leaders.forEach((row,i)=>{
+   const w=Math.min(644,1491/leaders.length),x=768+w*(i-leaders.length/2);
+   const gold=i===0?'#ffde88':'#d1f2f7';
+   g.fillStyle=i===0?'#785129':'#143c54';
+   g.beginPath();g.roundRect(x+10,205,w-20,178,23);g.fill();
+   g.textAlign='center';g.font='bold 66px Georgia';g.fillStyle=gold;g.fillText(row.rank,x+50,315);
+   drawFace(g,x+150,294,66,row,headshots[i]);
+   g.textAlign='left';g.font='bold 54px Arial';g.fillStyle='#fff8df';
+   const chars=Array.from(row.username||'');
+   g.fillText(chars.length>13?chars.slice(0,12).join('')+'…':row.username,x+239,285,w-269);
+   g.font='bold 45px Arial';g.fillStyle=gold;g.fillText(votes(row.votes),x+239,342,w-269)
+  });
+  if(!leaders.length){
+   g.fillStyle='#fff5dc';g.font='bold 72px Georgia';
+   g.fillText(faces==='CONTEST PAUSED'?'Check back soon':faces==='VOTING OPEN'?'Cast the first vote':faces==='NEW ROUND'?'Build the first sculpture':'Build & vote',768,322)
+  }
+  ink.map.needsUpdate=true
+ }
+ let waiting=false;
+ function standings(data,rows){
+  const top=rows.filter(r=>r.rank).slice(0,3);
+  const status=!data?'SAND CONTEST':!data.on?'CONTEST PAUSED':top.length?'LIVE STANDINGS':rows.length?'VOTING OPEN':'NEW ROUND';
+  const key=JSON.stringify([status,top.map(r=>[r.id,r.username,r.votes,r.avatar,r.wear])]);
+  if(key===drawn)return;
+  drawn=key;faces=status;leaders=top;headshots=[];waiting=!!top.length;display()
+ }
+ function loadFaces(){
+  waiting=false;const snapshot=drawn;
+  Promise.all(leaders.map(portrait)).then(images=>{
+   if(drawn===snapshot){headshots=images;display()}
+  })
+ }
  const label=new T.Group();fixtures.add(label);
  const last=[];let title='';
  // Create only one camera-facing plate per visible public entry. Use text
@@ -61,6 +122,7 @@ export function sandBeach(scene){
   art.add(plate);return plate
  }
  function face(cam){
+  if(waiting&&fixtures.position.distanceTo(cam.position)<24)loadFaces();
   for(const item of last){
    const n=item?.plate;if(!n)continue;
    const d=n.position.distanceTo(cam.position);
@@ -73,7 +135,9 @@ export function sandBeach(scene){
  }
  function update(data,light=false){
   const entries=data?.on?data.entries||[]:[],winner=data?.on?data.winner:null;
-  const wording=winner?'★ '+String(winner.username||'Featured winner').slice(0,22):'Build & vote';
+  const rows=liveRows(data),places=new Map(rows.map(r=>[r.id,r]));
+  standings(data,rows);
+  const wording=(data&&!data.on)?'Contest paused':winner?'Champion · ' +String(winner.username||'Featured winner').slice(0,22):'Build & vote';
   if(wording!==title){
    clear(label);title=wording;sign(label,2.22,.36,0,.29,-1.716,title)
   }
@@ -82,7 +146,8 @@ export function sandBeach(scene){
   for(let i=0;i<podiums.length;i++){
    const entry=i?(i<=Math.min(slots,entries.length)?entries[(start+i-1)%entries.length]:null):winner;
    const key=entry?.id||(!i?'sample':i>slots?null:'');
-   const username=String(entry?.username||'').trim().slice(0,36);
+   const score=places.get(entry?.id);
+   const username=(score?.rank?'#'+score.rank+'  ':'')+String(entry?.username||'').trim().slice(0,36)+(score?.rank?'  ·  '+votes(score.votes):'');
    if(last[i]?.key===key&&last[i].username===username)continue;
    if(last[i]?.plate)remove(last[i].plate);
    if(last[i]?.obj)remove(last[i].obj);
@@ -99,7 +164,7 @@ export function sandBeach(scene){
    const obj=sculpture(design),[x,z]=podiums[i];
    obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<podiums[0][0]?.13:-.13):0;
    obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj);
-   if(username)last[i].plate=byline(obj,username)
+   if(i&&username)last[i].plate=byline(obj,username)
   }
   if(light){for(let i=1;i<last.length;i++)if(last[i]?.obj)last[i].obj.visible=i<=4;}
   else for(const item of last)if(item?.obj)item.obj.visible=true

@@ -87,7 +87,7 @@ export function directions(land){
    else if(z>35&&m.z<8)hint="Head for the Boardwalk arch";
    else hint=p.z<m.z?"Head toward Shore Street":"Follow the boardwalk"
   }else if(id==="kaiGuide")hint="Find Kai beside the surfboard rack";
-  else if(id==="wheel516")hint="Look for the wheel before the round dock";
+  else if(id==="wheel516")hint="Facing Ring Toss, look to the right";
   else if(id==="market")hint="Find Pip under the Pier Supply sign";
   else if(id==="cans")hint="Look for the stack of cans at the arcade";
   check={x:m.x,z:m.z,result:{...p,hint}};return check.result

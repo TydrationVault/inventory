@@ -1,5 +1,5 @@
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {clamp} from './land.js?v=60cea83301';
+import {clamp} from './land.js?v=0728212e06';
 export const amount=v=>Math.pow(2,(v-50)/32);
 export function radial(x,y,d){
   const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];

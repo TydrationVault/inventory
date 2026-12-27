@@ -1,9 +1,9 @@
 // Kai’s repaired sailboat and Mack’s recovery dive share the same landmark.
 // Route stages and payouts are checkpointed by surf_step, not by these props.
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=7f56554600';
-import {dispose} from './person.js?v=7f56554600';
-import {bearing148} from './directions.js?v=7f56554600';
+import {batch} from './tackle.js?v=0728212e06';
+import {dispose} from './person.js?v=0728212e06';
+import {bearing148} from './directions.js?v=0728212e06';
 
 const {cos,sin,PI}=Math, tau=2*PI, gold=0xffbd39, cream=0xfff7da,ink=0x092b45,
  air=0x56dadd,red=0xd33e37,wood=0x9e633c,steel=0x8097a2;
@@ -32,8 +32,12 @@ export function moveFleet(xyz,colors,normals,idx,scene){
  const move=(a,b,x,z)=>{for(let n=a*3;n<b*3;n+=3){xyz[n]+=x;xyz[n+2]+=z}};
  if(xyz.length!==330882*3)return;
  move(318233,319056,-10,-6);    // west entrance marker
- move(319056,319879,-8,11);     // eastern shoal beacon
- move(319879,321374,3,16);      // sailboat in deep water
+ move(319056,319879,-20,23);     // eastern shoal beacon
+ move(319879,321374,5,28);      // east reach, beyond the beacon course
+ move(321374,322869,16,18);     // west sail clear of the jet ski circuit
+ move(322869,326426,-7,17);     // deep harbour mooring for the large yacht
+ // Leave the red launch, tanks, compass, dive line and quest dinghy in
+ // their authored positions, with the six recovery and sailing lanes clear.
  const a=311033,b=312725,pos=xyz.slice(3*a,3*b),ids=[];
  for(let j=0;j<pos.length;j+=3){pos[j]-=43.9;pos[j+2]-=30.2}
  for(let i=0;i<idx.length;i+=3){

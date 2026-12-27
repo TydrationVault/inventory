@@ -2,8 +2,9 @@
 // avatar, lighting and pier. The server still sees the player at the counter.
 import * as T from './three.js?v=18a1fb25';
 
+import {scaleAt} from './fair-stage.js?v=0728212e06';
 export function enterCourt(id,stand,player,cam,leave){
- const scale={rings:1,cans:.94,hoops:.56}[id];
+ const scale=scaleAt[id];
  if(!stand||!Number.isFinite(scale)||!player?.model)throw Error('The station is not ready.');
  const root=new T.Group(),stance=new T.Group(),target=new T.Vector3();
  const hoop=id==='hoops',ring=id==='rings';
@@ -23,9 +24,9 @@ export function enterCourt(id,stand,player,cam,leave){
    stance.position.set(portrait?(ring?-.1:hoop?-.232:-.34):-.50,0,hoop?1.36:1.18);
    const width=ring?2.47:hoop?2.37:2.54;
    const d=portrait?Math.max(ring?5.16:4.66,width/(2*a*Math.tan(.49))):4.92;
-   const z=d-1.24,focus=hoop?1.65:ring?(portrait?1.055:1.14):1.35;
-   const rise=ring?.414:hoop?.134:.219;
-   cam.position.set(ring?(portrait?.84:1.23):portrait?.18:.58,focus+d*rise,z);
+   const z=d-1.24,focus=hoop?1.775:ring?(portrait?1.055:1.14):1.35;
+   const rise=ring?.467:hoop?.134:.219;
+   cam.position.set(ring?(portrait?1.38:1.72):portrait?.18:.58,focus+d*rise,z);
    stand.localToWorld(cam.position);
    target.set(0,focus,-1.24);stand.localToWorld(target);
    cam.zoom=1;cam.fov=portrait?56:hoop?39:41;cam.updateProjectionMatrix();
@@ -53,6 +54,7 @@ export function enterCourt(id,stand,player,cam,leave){
  function dispose(){
   if(done)return;
   done=true;props.visible=true;
+  if(stand.userData.plate)stand.userData.plate.position.x=0;
   player.pivot.add(player.model.group);player.pivot.visible=true;
   player.model.act(null,0);player.model.update(0,0,0);
   stance.removeFromParent();root.removeFromParent();
@@ -60,5 +62,5 @@ export function enterCourt(id,stand,player,cam,leave){
   cam.updateProjectionMatrix();leave()
  }
  frame();pose(state);
- return {root,cam,pose,hand,dispose,frame,get state(){return state}}
+ return {root,cam,pose,hand,dispose,frame,plate:stand.userData.plate,get state(){return state}}
 }

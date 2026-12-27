@@ -15,18 +15,26 @@ function service(sign,r){
 // the same service clearance and keep fishing bays clear of the endcaps.
 export const market149=service(-1,13.73),trainer149=service(1,13.35);
 export const vaultCenter=Object.freeze({x:0,z:73.2});
+// Looking at Ring Toss from the plaza, local right runs towards the bridge.
+export const wheelStand=Object.freeze((()=>{
+ const angle=-.909,r=13.43,x=-r*Math.cos(angle),z=plazaZ+r*Math.sin(angle);
+ const yaw=Math.atan2(-x,plazaZ-z),s=Math.sin(yaw),c=Math.cos(yaw);
+ return {x,z,yaw,s,c,width:3.68,depth:1.64,at:(u,v)=>[x+c*u+s*v,z-s*u+c*v]}
+})());
 export const kiosks = [
- ['rings','Ring Toss',-.824,0xb2453e,0xef7154],
- ['cans','Can Knockdown',-.268,0x106762,0x27b6a4],
- ['hoops','Hoop Shot',.268,0x2c5388,0x4b91ce],
- ['prizes','Prize Counter',.824,0x753953,0xce6075]
+ ['rings','Ring Toss',-.481,0xb2453e,0xef7154],
+ ['cans','Can Knockdown',-.014,0x106762,0x27b6a4],
+ ['hoops','Hoop Shot',.451,0x2c5388,0x4b91ce],
+ ['prizes','Prize Counter',.914,0x753953,0xce6075]
 ].map(([id,name,angle,paint,trim])=>{
  const x=-12.77*Math.cos(angle),z=plazaZ+12.77*Math.sin(angle);
  const yaw=Math.atan2(-x,plazaZ-z);
  return {id,name,x,z,paint,trim,yaw,s:Math.sin(yaw),c:Math.cos(yaw)}
 });
 export function nearestGame(pos){
- if(pos&&Math.abs(pos.y-2)<1.35&&pos.x<-.35&&pos.x>-3.45&&Math.abs(pos.z-39)<1.8)return {id:'wheel516',name:'Prize Wheel',label:'Free Prize Wheel'};
+ if(!pos||Math.abs(pos.y-2)>=1.35)return null;
+ const {x,z,c,s}=wheelStand,dx=pos.x-x,dz=pos.z-z,f=s*dx+c*dz;
+ if(f>.03&&f<3.05&&Math.abs(c*dx-s*dz)<1.82)return {id:'wheel516',name:'Prize Wheel',label:'Free Prize Wheel'};
  if(!pos || !Number.isFinite(pos.x+pos.z) || pos.z<48) return null;
  let best=null,cost=Infinity;
  for(const k of kiosks){
@@ -37,7 +45,7 @@ export function nearestGame(pos){
  return best;
 }
 // Narrow slices keep corners of rotated booths navigable.
-export const fairSolids=[...kiosks,
+export const fairSolids=[...kiosks,wheelStand,
   {...market149,width:3.56,depth:1.62},
   {...trainer149,width:3.28,depth:2}
  ].flatMap(({x,z,c,s,width=4.5,depth=2.50})=>{

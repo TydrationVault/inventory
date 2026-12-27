@@ -1,10 +1,10 @@
-import {interiorArt} from './interiors5164.js?v=60cea83301';
+import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {amount,radial} from './controls.js?v=60cea83301';
+import {amount,radial} from './controls.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=7f56554600';
-import {person} from './person.js?v=7f56554600';
+import {batch,signInk} from './tackle.js?v=0728212e06';
+import {person} from './person.js?v=0728212e06';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
 const accents=[0x2477ff,0xff486a],cut=(x,a,b)=>Math.min(b,Math.max(a,x)),round=x=>Math.round(x*100)/100;
 const group=(p,x=0,y=0,z=0)=>{let a=new T.Group();p.add(a);a.position.set(x,y,z);return a};

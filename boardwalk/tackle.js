@@ -1,11 +1,10 @@
 import {shopMark} from './signcraft.js?v=7f56554600';
-// Eight perimeter bays and two at the straight end of the bridge.
+// All eight casting bays face the water along the outer rail.
 import * as T from './three.js?v=18a1fb25';
-import {person} from './person.js?v=7f56554600';
+import {person} from './person.js?v=0728212e06';
 import {counter,castingAngles,castingRadius} from './dock.js?v=7f56554600';
 export const spots=[
- ...castingAngles.map(a=>({x:castingRadius*Math.cos(a),z:counter.z+castingRadius*Math.sin(a),yaw:Math.PI/2+a})),
- ...[-1,1].map(side=>({x:2.91*side,z:42.32,yaw:side*Math.PI/2}))
+ ...castingAngles.map(a=>({x:castingRadius*Math.cos(a),z:counter.z+castingRadius*Math.sin(a),yaw:Math.PI/2+a}))
 ];
 export const shop=counter;
 const tau=2*Math.PI,navy=0x112f45,teal=0x167470,amber=0xffba40,white=0xfff6db,red=0xfa432e;
@@ -79,7 +78,7 @@ function entries(stand,b){
   sign(board,1.31,.38,0,0,-.012,'FISHING')
  }
 }
-// One etched brass plate design. All ten bays share its texture and a
+// One etched brass plate design. All eight bays share its texture and a
 // single draw call, with the point of the crest facing open water.
 function fishingPlates(scene){
  const tile=document.createElement('canvas');tile.width=tile.height=256;
@@ -112,26 +111,41 @@ function fishingPlates(scene){
  path('M166 107 Q155 120 169 141 M202 108 L187 117',null,ink,3);
  g.beginPath();g.arc(180,108,4.4,0,tau);g.fillStyle=ink;g.fill();
  path('M80 173 Q95 162 109 173 T138 173 T167 173 L176 171 M104 188 Q114 181 126 188 T151 188',null,'#76ede3',5);
+ // Nine atlas cells keep the shop badge separate from the bay numbers.
+ const atlas=document.createElement('canvas');atlas.width=atlas.height=768;
+ const pen=atlas.getContext('2d');
+ for(let n=0;n<9;n++){
+  pen.save();pen.translate(256*(n%3),256*Math.floor(n/3));
+  pen.drawImage(tile,0,0);
+  if(n){
+   pen.beginPath();pen.arc(128,175,39,0,tau);
+   pen.fillStyle=ink;pen.fill();pen.lineWidth=4;pen.strokeStyle='#dcad5a';pen.stroke();
+   pen.font='900 63px system-ui,sans-serif';pen.fillStyle='#fff1be';pen.textAlign='center';
+   pen.fillText(String(n),128,197)
+  }
+  pen.restore()
+ }
  const pos=[],uv=[],idx=[];
- for(const {x,z,yaw} of spots){
+ const cell=(n,a,b)=>uv.push((n%3+a)/3,(2-Math.floor(n/3)+b)/3);
+ for(const [index,{x,z,yaw}] of spots.entries()){
   const u=Math.sin(yaw),v=-Math.cos(yaw),i=pos.length/3;
   for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
    const w=(a-.5)*1.33,h=(b-.5)*1.33;
-   pos.push(x-v*w+u*h,2.027,z+u*w+v*h);uv.push(a,b)
+   pos.push(x-v*w+u*h,2.027,z+u*w+v*h);cell(index+1,a,b)
   }
   idx.push(i,i+1,i+2,i,i+2,i+3)
  }
  // Repeat the insignia on the front of the bait counter.
  const i=pos.length/3;
  for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
-  pos.push(shop.x-.044,2.54+(b-.5)*.77,shop.z+(a-.5)*.77);uv.push(a,b)
+  pos.push(shop.x-.044,2.54+(b-.5)*.77,shop.z+(a-.5)*.77);cell(0,a,b)
  }
  idx.push(i,i+1,i+2,i,i+2,i+3);
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
  geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
  geo.setIndex(idx);
- const mesh=new T.Mesh(geo,signInk(tile,{alphaTest:.48,toneMapped:false}));
+ const mesh=new T.Mesh(geo,signInk(atlas,{alphaTest:.48,toneMapped:false}));
  mesh.name='Casting marks';scene.add(mesh)
 }
 export async function pier(scene,signal){

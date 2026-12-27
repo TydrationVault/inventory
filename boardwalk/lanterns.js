@@ -1,7 +1,7 @@
 // Copper and enameled iron. Each of the six amber panes is bounded by
 // physical mullions, a skirt and a vented cap. No camera-facing light disks.
-import {batch} from './tackle.js?v=7f56554600';
-import {lift517,pierGate} from './land.js?v=60cea83301';
+import {batch} from './tackle.js?v=0728212e06';
+import {lift517,pierGate} from './land.js?v=0728212e06';
 import {lampPositions} from './dock.js?v=7f56554600';
 const iron=0x122c40,blue=0x185169,bronze=0xb96c36,rim=0xefbb67;
 export function lightPier(scene,p,idx){

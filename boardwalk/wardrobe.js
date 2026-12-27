@@ -1,5 +1,6 @@
-import {shapeHair,hairChoices} from './hair.js?v=18a1fb25';
-import {refineFace} from './face.js?v=18a1fb25';
+import {anatomy5165} from './anatomy5165.js?v=0728212e06';
+import {portrait5165} from './portrait5165.js?v=0728212e06';
+import {hairChoices} from './hair.js?v=18a1fb25';
 // TYdration Vault 5.8.3 avatar reader and dressing logic, isolated from the battle renderer.
 // Reuses parts.json, rig, shape, covers, wardrobe seats, masks and tints.
 const AV_SKINS = ["#ffe3cf", "#f8d2b0", "#efc095", "#e2aa7d", "#cf9366", "#b97a4e", "#9c623b", "#7d4a2b", "#5e3520", "#46271a"];
@@ -175,12 +176,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   /* body shape: how thick each group of bones is (across, front to back), and how wide shoulders and hips are set */
   // Thickness is a skinning transform. The rig, hip spacing and sleeve
   // length remain fixed across every build of the same body type.
-  function fullness515(t) {
-   const p=(r=1)=>[1+(t-1)*r,1+(t-1)*r];
-   return {torso:p(),hips:p(),arms:p(.85),legs:p(.85),Neck:p(.45)};
-  }
-  const BUILD={slim:fullness515(.84),average:fullness515(.941),athletic:fullness515(1.02),broad:fullness515(1.118),curvy:fullness515(1.118)};
-  Object.assign(BUILD.athletic,{Spine:[.924,.964],Spine1:[.96,.99],Spine2:[1.028,1.04],Arm:[1.086,1.09]});
+  const BUILD = {};
   const FACE = { oval:[1,1,1], round:[1.105,.94,1.025], square:[1.105,1.025,1.025], heart:[.968,.94,1], long:[.94,1.075,.99] };
   /* the body type: the same for the body and everything on it (the parts are made on the masculine one). Across and front to back for each bone, shoulders and hips set in or out, height. Multiplied with the shape above */
   const FEM = { Hips: [1.038, 1.02], Spine: [.84, .87], Spine1: [.835, .878], Spine2: [.865, .92], Neck: [.76, .80], Shoulder: [.80, .84], Arm: [.73, .77], ForeArm: [.77, .78], Hand: [.84, .84], HandMiddle4: [.84, .84], UpLeg: [1.04, 1.0], Leg: [.91, .91], Foot: [.90, 1], ToeBase: [.90, 1], sh: .80, hp: 1.07, h: .95 }, half = x => Array.isArray(x) ? x.map(half) : (1 + x) / 2;
@@ -235,7 +231,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     if (A.rig) return A.rig; const f = n => A.names.findIndex(x => new RegExp("(^|:)" + n + "$").test(x || "")), r = A.rig = { f, i: {} }; for (const n of ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "HeadTop_End", ...["Left", "Right"].flatMap(s => ["Shoulder", "Arm", "ForeArm", "Hand", "HandMiddle4", "UpLeg", "Leg", "Foot", "ToeBase", "Toe_End"].map(k => s + k))]) r.i[n] = f(n);
     r.kids = A.names.map((_, i) => { const o = [], go = k => { o.push(k); for (let c = 0; c < A.n; c++) if (A.parent[c] === k) go(c); }; go(i); return o; });
     r.pre = new Float32Array(16); { const j = A.joints[0], w = new Float32Array(A.n * 16), t = new Float32Array(16); for (const i of A.order) { const p = A.parent[i]; if (p < 0) S.trs(w, i * 16, A.T, i * 3, A.R, i * 4, A.S, i * 3); else { S.trs(t, 0, A.T, i * 3, A.R, i * 4, A.S, i * 3); S.mul(w, i * 16, w, p * 16, t, 0); } } const m = mm(w.subarray(j * 16, j * 16 + 16), A.ibm.subarray(0, 16)); r.pre = inv(m); }   // rest world -> mesh space
-    let lo = 1e9, hi = -1e9; for (let i = 1; i < A.pos.length; i += 3) { lo = Math.min(lo, A.pos[i]); hi = Math.max(hi, A.pos[i]); } r.lo = lo; r.hi = hi; return r;
+    let lo = 1e9, hi = -1e9; for (let i = 1; i < A.pos.length; i += 3) { lo = Math.min(lo, A.pos[i]); hi = Math.max(hi, A.pos[i]); } r.lo = A.limits?.[0] ?? lo; r.hi = A.limits?.[1] ?? hi; return r;
   }
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], nrm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   function turn(W, L, pv, ax, ang) { if (Math.abs(ang) < 1e-5) return; const [x, y, z] = ax, c = Math.cos(ang), s = Math.sin(ang), t = 1 - c, R = [t * x * x + c, t * x * y + s * z, t * x * z - s * y, t * x * y - s * z, t * y * y + c, t * y * z + s * x, t * x * z + s * y, t * y * z - s * x, t * z * z + c];
@@ -246,7 +242,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   /* ---------- the movements. A body file may bring its own clips (idle, wave, happy, sad, cheer); these are used when it doesn't ---------- */
   const DUR = { wave: 2.6, happy: 2.4, sad: 3.2, cheer: 2.8 };
   const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const REST = { u: [.165, -1, -.117], f: [.018, -1, .315], h: [-.092, -1, .156] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
+  const REST = { u: [.199, -1, -.128], f: [.018, -1, .273], h: [-.04, -1, .109] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
   function moves(name, t) {                                                                         // -> how much, both arms, spine, head, how high
     const k = DUR[name] ? sm(t / .35) * sm((DUR[name] - t) / .45) : 0, o = { k, L: REST, R: REST, sp: [0, 0, 0], hd: [0, 0, 0], y: 0 }; if (!k) return o; const s = Math.sin;
     if (name === "wave") { const q = s(t * 9.5) * .34; o.R = { u: [.60, -.50, .42], f: [.14 + q, 1, .22], h: [.10 + q * 1.5, 1, .15] }; o.hd = [0, 0, -.07]; o.sp = [0, 0, .035]; }
@@ -259,12 +255,20 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     const A = v.body, r = rig(A), W = v.W, C = v.cfg, name = v.name, t = v.t, clip = A.clips[name] || (DUR[name] ? null : A.clips.idle), own = !!A.clips[name], T = v.T, R = v.R; T.set(A.T); R.set(A.R); v.S.set(A.S);
     if (clip) { const c = clip, tt = own && DUR[name] ? Math.min(t, c.dur) : v.life % c.dur; for (const q of c.ch) S.sample(q, tt, q.path === 0 ? T : q.path === 1 ? R : v.S, q.node * (q.path === 1 ? 4 : 3)); }
     const b = C.b, gap = [C.sex.sh || 1, C.sex.hp || 1], wide = (n, k) => { const i = r.i[n]; if (i >= 0 && k && k !== 1) { T[i * 3] *= k; } }; wide("LeftShoulder", gap[0]); wide("RightShoulder", gap[0]); wide("LeftUpLeg", gap[1]); wide("RightUpLeg", gap[1]); if (gap[0]) for (const n of ["LeftArm", "RightArm"]) { const i = r.i[n]; if (i >= 0) T[i * 3 + 1] *= gap[0]; }
+    T[r.i.Head*3+1] -= .020; T[r.i.Head*3+2] += .005;
     for (const i of A.order) { const p = A.parent[i]; if (p < 0) S.trs(W, i * 16, T, i * 3, R, i * 4, v.S, i * 3); else { S.trs(v.m, 0, T, i * 3, R, i * 4, v.S, i * 3); S.mul(W, i * 16, W, p * 16, v.m, 0); } }
     for (let i = 0; i < A.n; i++) { S.mul(v.m, 0, r.pre, 0, W, i * 16); W.set(v.m, i * 16); }                       // into the space of the mesh: Y up, looking along +Z
     if (!clip) { const m = moves(name, t), br = Math.sin(v.life * 1.75), sw = v.film ? Math.sin(v.life * 1.75 + 1) * .5 : Math.sin(v.life * .62), sp = r.i, bend = (n, a) => { const i = sp[n]; if (i < 0) return; const q = at(W, i); turn(W, r.kids[i], q, [1, 0, 0], a[0]); turn(W, r.kids[i], q, [0, 1, 0], a[1]); turn(W, r.kids[i], q, [0, 0, 1], a[2]); }, k = m.k;
       bend("Spine", [m.sp[0] * k * .5, sw * .012, m.sp[2] * k * .5 + sw * .010]); bend("Spine2", [m.sp[0] * k * .5 - br * .010, sw * .014, m.sp[2] * k * .5]); bend("Neck", [m.hd[0] * k * .4, m.hd[1] * k * .4, 0]); bend("Head", [m.hd[0] * k * .6 + br * .006, m.hd[1] * k * .6 - sw * .05 + (v.film ? 0 : Math.sin(v.life * .27) * .04), m.hd[2] * k + sw * .012]);
-      for (const [s, g, a] of [["Left", 1, m.L], ["Right", -1, m.R]]) { const d = n => { const x = mix(REST[n], a[n], k); return [x[0] * g, x[1], x[2]]; }, u = d("u"); u[0] += g * br * .006 + sw * .008; aim(W, r, s + "Arm", s + "ForeArm", u); aim(W, r, s + "ForeArm", s + "Hand", d("f")); aim(W, r, s + "Hand", s + "HandMiddle4", d("h")); }
+      for (const [s, g, a] of [["Left", 1, m.L], ["Right", -1, m.R]]) { const d = n => { const x = mix(REST[n], a[n], k); return [x[0] * g, x[1], x[2]]; }, u = d("u"); u[0] += g * (br * .006 + (C.c.build==="broad"?.079:C.c.build==="curvy"?.072:C.c.build==="athletic"?.038:C.c.build==="slim"?-.023:0)) + sw * .008; aim(W, r, s + "Arm", s + "ForeArm", u); aim(W, r, s + "ForeArm", s + "Hand", d("f")); aim(W, r, s + "Hand", s + "HandMiddle4", d("h")); }
       if (k && m.y) for (let i = 0; i < A.n; i++) W[i * 16 + 13] += m.y * k * (r.hi - r.lo) / 1.75; }
+    const shift = Math.sin(v.life*.96)*.008*(1-(v.locomotion||0));
+    if(shift){
+     const bend=(name,n)=>{const i=r.i[name];turn(W,r.kids[i],at(W,i),[0,0,1],n)};
+     for(let i=0;i<A.n;i++) W[16*i+12]+=shift;
+     bend('LeftUpLeg',-1.18*shift);bend('RightUpLeg',-1.18*shift);
+     bend('Spine',.58*shift);bend('Spine2',-.95*shift);
+    }
     // Relax the stance and turn each foot a few degrees away from
     // the midline. Stride IK and seated poses can still place the foot.
     for(const side of ["Left","Right"]){
@@ -273,31 +277,6 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     }
     // breathing (the chest gets a little deeper) and the body shape: only the skin around a bone, never the bones after it
     const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.48); x = C.f[0] * e * .896; y = C.f[1] * e * .926; z = C.f[2] * e * .925; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
-    for(const s of ["Left","Right"]){
-      const i=r.i[s+"UpLeg"]*3;
-      v.KB[i]*=.975;v.KB[i+2]*=.957
-    }
-    if(C.shortSleeve){
-      for(const name of ["LeftArm","RightArm"]){
-        const i=r.i[name];if(i<0)continue;
-        v.KB[i*3]*=.865;v.KB[i*3+2]*=.865
-      }
-      for(const name of ["LeftForeArm","RightForeArm"]){
-        const i=r.i[name];if(i<0)continue;
-        v.KB[i*3]*=.945;v.KB[i*3+2]*=.945
-      }
-    }
-    if(C.cover?.includes("arms")){
-      const sleeve = C.c.body==="fem" ? .955 : .915;
-      for(const name of ["LeftArm","RightArm","LeftForeArm","RightForeArm"]){
-        const i=r.i[name]; if(i<0)continue;
-        const scale=name.includes("ForeArm")?.966:sleeve;
-        v.K[i*3]*=scale; v.K[i*3+2]*=scale;
-        // The hands include the full wrist. Minimize the hidden extension
-        // under long sleeves to avoid punching through the elbow and cuffs.
-        if(name.includes("ForeArm")){v.KB[i*3]*=.805;v.KB[i*3+2]*=.805}
-      }
-    }
   }
   const ONE = [1, 1];
 
@@ -517,11 +496,7 @@ function crown515(d,P,N,I,U){
 // Retain the armature, attachment points and body size choices used in saved looks.
 function tailor516(A,url){
  if(!A.skin)return;
- if(url.startsWith('body/')){
-  const e=LIST[url.slice(0,-4)];
-  sculpt516(A,e);
-  return calf516(A,e)
- }
+
  const pants=url.startsWith('bottom/'),shirt=url.startsWith('top/')||/bomber|kimono|coat|jacket/.test(url);
  if(!shirt&&!pants)return;
  const p=A.pos,n=A.nrm,gauss=(y,r)=>Math.exp(-(y*y)/(r*r));
@@ -618,75 +593,6 @@ function tailor516(A,url){
    if(k>=start&&k<start+count){p[i+2]+=.0022;A.uv[2*k]+=2;A.shirtPanel=true}
   }
  }
-}
-// Subtle muscle breaks at deltoid, biceps, elbow and extensor, along
-// the rig's actual upper-arm and forearm axes. Preserve hand seams.
-function sculpt516(A,e){
- const p=A.pos,R=e?.areaRanges;if(!R?.arms||!R?.hands)return;
- const [start]=R.arms,[hand,count]=R.hands;
- const G=(y,r)=>Math.exp(-(y*y)/(r*r));
- for(const j of new Set(A.idx.slice(3*start,3*(hand+count)))){
-  const i=3*j,x=p[i],s=Math.sign(x),X=Math.abs(x),y=p[i+1],z=p[i+2];
-  if(y<.969||X<.092)continue;
-  const ax=.2504+(1.1755-y)*(y<1.1755?.19:.261),az=.008+(1.1755-y)*(y<1.1755?.192:.033);
-  const shoulder=G(y-1.433,.043),biceps=G(y-1.289,.047),joint=G(y-1.18,.029),forearm=G(y-1.106,.04),wrist=G(y-1.019,.057);
-  const fall=sm((y-.964)/.062),k=.815+.018*shoulder+.021*biceps-.015*joint-.02*forearm-.007*wrist;
-  const depth=k+.043*shoulder+.062*biceps-.02*joint+.016*forearm;
-  p[i+1]=y-.032*sm((y-1.325)/.103)*sm((X-.06)/.224);
-  p[i]=s*(X+fall*(1-k)*(ax-X));
-  p[i+2]=z+fall*((1-depth)*(az-z)+.004*biceps-.006*joint+.004*forearm)
- }
-}
-// The original leg has just six rings from hip to foot. Retopologize the lower
-// leg between the untouched ankle and thigh rings with a shaped calf, shin,
-// popliteal hollow, kneecap and quadriceps. The existing boundary loops and
-// their rig weights remain identical, including the seam into the shoe.
-function calf516(A,e){
- const R=e?.areaRanges;
- if(!R||R.legs?.[1]!==208)return;
- const [start,ct]=R.legs,P=Array.from(A.pos),N=Array.from(A.nrm),U=Array.from(A.uv),J=Array.from(A.jidx),W=Array.from(A.wts);
- const I=Array.from(A.idx.slice(0,3*start)),rest=Array.from(A.idx.slice(3*(start+ct)));
- const both=[],profile=[
- // y, lateral centre, depth centre, lateral and depth radii, skin weight on thigh
- [132,120,0,36,39,0],[174,120,0,34,37,0],[221,119,0,36,40,0],[265,118,-2,40,45,0],
- [307,117,-5,49,54,0],[355,116,-9,55,63,0],[392,115,-10,57,65,0],[424,114,-7,55,62,.02],
- [467,112,0,51,55,.045],[500,111,8,48,51,.16],[526,111,14,49,52,.30],[554,110,18,53,54,.46],
- [579,109,14,54,57,.67],[611,108,9,56,61,.84],[646,107,6,60,66,.945],[691,105,3,66,73,.985],
- [735,102,1,71,75,1]];
- for(const sign of [-1,1]){
-  const at0=start+(sign>0?104:0),tr=Array.from(A.idx.slice(at0*3,(at0+104)*3));
-  const ringAt=y=>[...new Set(tr)].filter(i=>Math.abs(A.pos[3*i+1]-y)<.002).sort((a,b)=>Math.atan2(A.pos[3*a]*sign-(y<.2?.12:.1),A.pos[3*a+2])-Math.atan2(A.pos[3*b]*sign-(y<.2?.12:.1),A.pos[3*b+2]));
-  const bottom=ringAt(.1),top=ringAt(.776);
-  if(bottom.length!==9||top.length!==9)return;
-  const leg=sign>0?18:23;
-  const rings=[bottom],angle=i=>(i-4)*2*Math.PI/9;
-  for(const [y,x,z,w,h,t] of profile){
-   const ring=[];
-   for(let k=0;k<9;k++){
-    const a=angle(k),sin=Math.sin(a),cos=Math.cos(a),inside=Math.max(0,-sin),behind=Math.max(0,-cos);
-    const head=Math.exp(-(((y-379)/64)**2)),patella=Math.exp(-(((y-551)/27)**2)),vastus=Math.exp(-(((y-613)/41)**2));
-    const b=bottom[k];
-    ring.push(P.length/3);
-    P.push(.001*sign*(x+(w+inside*(2.2*head+3.8*vastus))*sin),.001*y,.001*(z+cos*h+patella*6*Math.max(0,cos)**3-4.2*head*behind*inside));
-    U.push(U[2*b]+.026*(.9*cos-1),U[2*b+1]);
-    J.push(leg,leg+1,0,0);W.push(t,1-t,0,0);N.push(sign*sin,0,cos)
-   }
-   rings.push(ring)
-  }
-  rings.push(top);
-  for(let j=1;j<rings.length;j++)for(let k=0;k<9;k++){
-   const a=rings[j-1][k],b=rings[j-1][(k+1)%9],c=rings[j][k],d=rings[j][(k+1)%9];
-   if(sign===1)I.push(a,b,c,b,d,c);else I.push(a,c,b,b,c,d);
-   if(j===rings.length-1)continue;
-   const low=rings[j-1][k]*3,high=rings[j+1][k]*3;
-   const dy=P[high+1]-P[low+1],m=-((P[high]-P[low])*N[c*3]+(P[high+2]-P[low+2])*N[c*3+2])/dy,q=1/Math.hypot(1,m);
-   N[c*3]*=q;N[c*3+1]=m*q;N[c*3+2]*=q
-  }
-  I.push(...tr.slice(72*3));
- }
- A.fittedAreas={...R,legs:[start,I.length/3-start],feet:[I.length/3,R.feet[1]]};
- A.pos=new Float32Array(P);A.nrm=new Float32Array(N);A.uv=new Float32Array(U);
- A.jidx=new Uint8Array(J);A.wts=new Float32Array(W);A.idx=new Uint16Array(I.concat(rest));
 }
 // Keep the outsole planted and preserve the original distance
 // between the laces, padded collar and pull tab on high-tops. Fit
@@ -1232,7 +1138,7 @@ function sew516(a,d){
 }
 
   function plan(av) {
-    const c = avFix(av || AV_DEFAULT), out = {}, wear = (av && av.wear) || {}; const shape = "body/" + c.body + "-" + c.build, L = Object.keys(LIST).filter(k => k.startsWith("body/")), bodies = [...new Set(["body/" + c.body, ...AV_OPTIONS.body.map(x => "body/" + x[0]), ...L])].filter(has), body = bodies[0];    // a body made for this shape (body/fem-curvy) comes first; without one the usual body is shaped by its bones
+    const c = avFix(av || AV_DEFAULT), out = {}, wear = (av && av.wear) || {};
     for (const [page, opt] of PAGES) { const id = c[opt]; if (!id || EMPTY[id]) continue; const k = near(page, opt, id); if (k) out[page === "face" ? "face/" + opt : page] = k; }
     if(hairChoices.some(([id])=>id===c.hair))delete out.hair;
     if(['smile','neutral','grin','laugh','teeth','smirk','frown','open','pout'].includes(c.mouth)&&has('face/mouth-smile'))out['face/mouth']='face/mouth-smile';
@@ -1246,7 +1152,7 @@ function sew516(a,d){
      const item=piers515.get(wear[slot]);
      if(item?.slot===slot&&has(slot+'/'+item.key)){out[slot]=slot+'/'+item.key;continue} const k = "premium/" + slug(wear[slot]), e = has(k); if (e) out[e.slot || slot] = k; else if (!out[slot] && AV_OPTIONS[slot]) { const n = near(slot, slot, (AV_OPTIONS[slot][1] || [])[0]); if (n) out[slot] = n; } }    // an accessory without a file yet: the nearest free one of that place
     if (out["face/eyes"] && has("face/eyes-closed")) out["face/closed"] = "face/eyes-closed"; for (const k in out) if (has(out[k] + "-" + c.body)) out[k] += "-" + c.body;                         // a file made for this body type (top/hoodie-fem) comes first
-    return { c, body, bodies, shape, parts: out };
+    return { c, parts: out };
   }
   const hex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); const n = m ? parseInt(m[1], 16) : 0xffffff; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }, W1 = [1, 1, 1];
   function tints(slot, k, e, c) {
@@ -1256,13 +1162,14 @@ function sew516(a,d){
   }
   const BELOW = ["bottom", "shoes", "watch", "bracelet"];
   async function dress(v, av, pri, signal) {
-    await list(signal); signal?.throwIfAborted(); const my = v.run = (v.run || 0) + 1, p = plan(av); if (v.pic) BELOW.forEach(k => delete p.parts[k]); if (!p.body) throw new Error("no body"); const need = Object.entries(p.parts);
-    const get = (k, x) => { signal?.throwIfAborted(); const e = LIST[k]; return file(e.file || k + ".glb", !!e.skin || k.startsWith("body/"), pri + x, signal); };
-    let B = null, bad = null; for (const k of p.bodies) try { B = await get(k, 5); p.body = k; break; } catch (e) { bad = e; } if (!B) throw bad;
+    await list(signal); signal?.throwIfAborted(); const my = v.run = (v.run || 0) + 1, p = plan(av); if (v.pic) BELOW.forEach(k => delete p.parts[k]); for(const [slot,k] of Object.entries(p.parts))if(/^(?:face\/|hair$|facial$)/.test(slot)&&!k.startsWith("premium/"))delete p.parts[slot];
+    const need = Object.entries(p.parts);
+    const get = (k, x) => { signal?.throwIfAborted(); const e = LIST[k]; return file(e.file || k + ".glb", !!e.skin, pri + x, signal); };
+    const B=anatomy5165.body();
     const load1 = async ([slot, k]) => { const s0 = slot.split("/"), page = s0[0], opt = s0[1] || page; try { return [slot, k, await get(k, CORE.test(k) ? 3 : 1)]; } catch (e) {                      // broken or missing file: once more with the nearest other one
         const bt = new RegExp("-" + p.c.body + "$"), L = (bt.test(k) ? [k.replace(bt, "")] : []).concat((AV_OPTIONS[opt] || []).map(x => page === "face" ? "face/" + opt + "-" + x[0] : page + "/" + x[0])).filter(q => q !== k && has(q)); for (const q of L) try { return [slot, q, await get(q, 1)]; } catch (z) {} return null; } };
-    const core = need.filter(([s]) => CORE.test(s + "/")), rest = need.filter(([s]) => !CORE.test(s + "/")); const put = L => { signal?.throwIfAborted(); if (v.run !== my || v.dead) return false; const c = p.c; v.cfg = { c, b: BUILD[c.build] || {}, f: FACE[c.face] || FACE.oval, sex: SEX[c.body] || {}, h: .96 * c.height * ((SEX[c.body] || {}).h || 1), parts: L.filter(Boolean).map(([slot, k, A]) => { const e = Object.assign({}, LIST[k], (LIST[k].on || {})[c.body], (LIST[k].on || {})[p.body.slice(5)]); return { slot, k, A, e, t: tints(slot, k, e, c), shine: e.shine != null ? e.shine : k.startsWith("premium/") ? (SHINE[slot] || .3) : SHINE[slot] || 0 }; }) };
-      v.cfg.eb = LIST[p.body]; v.cfg.own = false; v.cfg.skin = hex(c.skin); if (v.body !== B) { v.body = B; v.W = new Float32Array(B.n * 16); v.T = new Float32Array(B.T); v.R = new Float32Array(B.R); v.S = new Float32Array(B.S); v.K = new Float32Array(B.n * 3).fill(1); v.KB = new Float32Array(B.n * 3).fill(1); v.m = new Float32Array(16); } const on = v.cfg.parts;
+    const core = need.filter(([s]) => CORE.test(s + "/")), rest = need.filter(([s]) => !CORE.test(s + "/")); const put = L => { signal?.throwIfAborted(); if (v.run !== my || v.dead) return false; const c = p.c; v.cfg = { c, b: BUILD[c.build] || {}, f: FACE[c.face] || FACE.oval, sex: SEX[c.body] || {}, h: .96 * c.height * ((SEX[c.body] || {}).h || 1), parts: L.filter(Boolean).map(([slot, k, A]) => { const e = Object.assign({}, LIST[k], (LIST[k].on || {})[c.body]); return { slot, k, A, e, t: tints(slot, k, e, c), shine: e.shine != null ? e.shine : k.startsWith("premium/") ? (SHINE[slot] || .3) : SHINE[slot] || 0 }; }) };
+      v.cfg.own = false; v.cfg.skin = hex(c.skin); if (v.body !== B) { v.body = B; v.W = new Float32Array(B.n * 16); v.T = new Float32Array(B.T); v.R = new Float32Array(B.R); v.S = new Float32Array(B.S); v.K = new Float32Array(B.n * 3).fill(1); v.KB = new Float32Array(B.n * 3).fill(1); v.m = new Float32Array(16); } const on = v.cfg.parts;
       for(const x of on){
        const d=piers515.get(av?.wear?.[x.slot]);
        if(!d||x.slot!==d.slot)continue;
@@ -1273,7 +1180,7 @@ function sew516(a,d){
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
-      shapeHair(v.cfg);refineFace(v.cfg);
+      anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)if(item.slot==="top")anatomy5165.sleeves(item);portrait5165(v);
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }
@@ -1295,7 +1202,7 @@ function sew516(a,d){
       const hand=r.f((B.names[i].includes('Left')?'Left':'Right')+'Hand');
       if(hand>=0){
        for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86;
-       const snug=x.slot==='watch'?.884:.795;
+       const snug=x.slot==='watch'?.822:.733;
        for(let t=0;t<12;t++)out[t]*=snug
       }
     }

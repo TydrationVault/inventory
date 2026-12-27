@@ -1,3 +1,4 @@
+import {liveRows,portrait,drawFace,votes} from './sand-scores.js?v=0728212e06';
 import {preview,names} from './preview.js?v=18f5be870a';
 import {sandExample} from './sand-model.js?v=18f5be870a';
 import {setBeach} from './sand-themes.js?v=18a1fb25';
@@ -31,20 +32,43 @@ section{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;text-ali
 footer{justify-content:center}
 #report{font-size:13px;background:transparent;color:#d3e6ee;padding:6px 9px}
 @media(max-width:480px),(max-height:650px){main,section{gap:7px}header,footer{gap:5px}button{padding:6px 9px;font-size:14px}#build{font-size:15px}#message,#meta{font-size:13px}h1{font-size:21px}small{font-size:11px}#count,#turn{font-size:11px;padding:5px 8px}}
+nav button{padding:7px 3px;font-size:clamp(12px,3.4vw,15px)}
+#live::before{content:"";display:inline-block;vertical-align:2px;width:7px;height:7px;border-radius:50%;background:#7bfad3;margin-right:5px}
+#leaders{flex:1;min-height:120px;display:flex;flex-direction:column;gap:10px;padding:clamp(9px,3vw,20px);border:1px solid #397288;border-radius:20px;background:linear-gradient(156deg,#103d51,#061b31 70%)}
+#leaders h2{color:#ffe3a9}
+#leaders p{font-size:13px;color:#bee3e8;line-height:1.45;margin-top:4px}
+#rows{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:4px;display:flex;flex-direction:column;gap:7px}
+.rank{display:grid;grid-template-columns:2.4em clamp(40px,10vw,54px) minmax(0,1fr) auto .6em;align-items:center;gap:clamp(4px,1.2vw,12px);padding:9px 12px;text-align:left;flex:none;background:#133850}
+.rank bdi,.rank em{display:block;font-style:normal;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;line-height:1.4}
+.rank em{color:#c4dfeb;font-size:.84em;font-weight:400}
+.rank canvas{width:100%;height:auto;display:block}
+.rank i{font-style:normal;text-align:center;color:#b8e5e8;font-variant-numeric:tabular-nums}
+.rank strong{font-size:1.1em;font-variant-numeric:tabular-nums;color:#8aefdb;text-align:center}
+.rank small{font-size:10px;letter-spacing:.03em;color:inherit}
+.rank>span:last-child{color:#b8e5e8;font-size:21px}
+.rank[data-rank="1"]{background:linear-gradient(122deg,#664722,#233b46);border-color:#ffce75}
+.rank[data-rank="1"] strong,.rank[data-rank="1"] i{color:#ffdf9d}
+#scoreEmpty{text-align:center;padding:16px 0}
+@media(max-width:400px){.rank{font-size:13px;padding:7px 5px;grid-template-columns:2em 37px minmax(0,1fr) auto .6em}#leaders{padding:8px 4px}#leaders div:first-child{padding:0 6px}}
 </style>
 <main>
 <header><div><h1>Sand Sculptures</h1><small id="timer">Checking the tide…</small></div><button id="refresh" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg></button><button id="close" aria-label="Close">×</button></header>
-<nav><button id="gallery">Gallery</button><button id="winners">Winners</button><button id="rulesTab">Rules</button></nav>
+<nav><button id="gallery">Gallery</button><button id="live" aria-label="Live standings">Live</button><button id="winners">Winners</button><button id="rulesTab">Rules</button></nav>
 <section>
 <div id="scene"><div id="art"></div><span id="count"></span><bdi id="builder" hidden></bdi><span id="turn">Drag to turn</span></div>
 <div class="browse"><button id="prev" aria-label="Previous">‹</button><div aria-live="polite"><h2 id="name"></h2><p id="meta"></p></div><button id="next" aria-label="Next">›</button></div>
 </section>
+<div id="leaders" hidden>
+<div><h2 id="scoreTitle">Live standings</h2><p id="scoreHint"></p></div>
+<p id="scoreEmpty" hidden></p>
+<div id="rows"></div>
+</div>
 <article id="rules" hidden tabindex="0">
 <h2>A new contest every 48 hours</h2>
 <b>Build</b>Try the practice steps, then start with fresh sand. Choose Mound and tap the sand to raise it. Pick a tower or decoration and tap where you want it. Use Undo to try again.
 <b>Choose a beach</b>The arrows change the scenery and title. Your sculpture stays as you made it. Gallery pieces are for viewing only.
 <b>Enter</b>Confirming locks your sculpture for this round. One valid entry earns <strong>50 tickets</strong> at the end of the contest, on top of any prize.
-<b>Vote</b>Pick your favorite sculpture. You can change your vote until the end. You can’t vote for your own entry. Each sculpture shows its builder. Vote totals stay hidden until voting closes.
+<b>Vote</b>Pick your favorite sculpture. You can change your vote until the end. You can’t vote for your own entry. Each sculpture shows its builder. Open Live to see the current votes and select a builder to view their sculpture. The results become final when voting closes.
 <b>Prizes</b>First place wins <strong>250 tickets</strong>, the permanent Sand Master title, the featured spot on the beach and the Golden Sand Crown until the next winner. Find the crown and title in your Bag.
 <p>Second place earns <strong>150 tickets</strong>. Third place earns <strong>75 tickets</strong>.</p>
 <b>Ties</b>The earlier entry wins. Every place needs at least one vote. If no one places, the crown stays with the last winner.
@@ -56,17 +80,61 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
  const panel=document.createElement('div'),root=panel.attachShadow({mode:'open'});
  root.innerHTML=layout;host.append(panel);
  const q=s=>root.querySelector(s),el=id=>q('#'+id),say=t=>el('message').textContent=t;
- const tabs=['gallery','winners','rulesTab'],ac=new AbortController(),reported=new Set();
+ const tabs=['gallery','winners','rulesTab','live'],ac=new AbortController(),reported=new Set();
  let page=0,index=0,data,until,loading=false,dead=false,editing=false,editor,view,shown,confirm=false,expired=false,frame;
  const list=()=>!data?.on?[]:page===0?data.entries:data.previous.length?data.previous:data.winner?[data.winner]:[];
  const current=()=>list()[index];
  function clear(){view?.();view=null;shown=null}
+ let rankKey='',seen;
+ function showRanks(){
+  const rows=liveRows(data),box=el('rows');
+  const title=!data?'Checking the tide…':!data.on?'Contest paused':!rows.length?'No entries yet':rows[0].rank?'Live standings':'Waiting for the first vote';
+  el('scoreTitle').textContent=title;
+  el('scoreHint').textContent=rows.length?'Select a builder to see their sculpture. Earlier entries win ties.':'';
+  el('scoreEmpty').hidden=!!rows.length;
+  el('scoreEmpty').textContent=!data||!data.on?'':'Build a sculpture to join this round.';
+  const key=JSON.stringify([data?.round,rows.map(r=>[r.id,r.username,r.votes,r.avatar,r.wear,r.mine,data.vote===r.id])]);
+  if(key===rankKey)return;rankKey=key;
+  const last=root.activeElement?.dataset?.entry,scroll=box.scrollTop;
+  seen?.disconnect();box.replaceChildren();
+  const portraits=new Map();
+  if(typeof IntersectionObserver==='function')seen=new IntersectionObserver(updates=>{
+   for(const e of updates)if(e.isIntersecting){seen.unobserve(e.target);portraits.get(e.target)?.()}
+  },{root:box,rootMargin:'80px'});
+  const node=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n};
+  for(const row of rows){
+   const b=node('button'),pic=node('canvas'),who=node('span'),score=node('strong',row.votes.toLocaleString());
+   b.className='rank';b.dataset.entry=row.id;b.dataset.rank=row.rank||'';
+   const desc=row.mine?'You · ':data.vote===row.id?'Your vote · ':'';
+   who.append(node('bdi',row.username),node('em',desc+names[row.name]));
+   score.append(node('small',row.votes===1?'vote':'votes'));
+   b.setAttribute('aria-label',(row.rank?'Rank '+row.rank+', ':'')+row.username+', '+desc+names[row.name]+', '+votes(row.votes)+'. View entry');
+   pic.width=pic.height=144;pic.setAttribute('aria-hidden','true');
+   const g=pic.getContext('2d');
+   drawFace(g,72,72,68,row);
+   const load=()=>portrait(row).then(img=>{
+    if(img&&b.isConnected&&key===rankKey){drawFace(g,72,72,68,row,img);pic.dataset.ready='yes'}
+   });
+   b.append(node('i',row.rank?'#'+row.rank:'—'),pic,who,score,node('span','›'));
+   box.append(b);
+   if(seen){portraits.set(pic,load);seen.observe(pic)}else load();
+   b.onclick=()=>{
+    const i=data.entries.findIndex(e=>e.id===row.id);if(i<0)return;
+    index=i;page=0;confirm=false;say('');draw();(el('vote').disabled?el('gallery'):el('vote')).focus()
+   };
+   if(last===row.id)b.focus({preventScroll:true})
+  }
+  box.scrollTop=scroll;
+  if(last&&!root.activeElement)el('live').focus()
+ }
  function draw(){
   if(dead||editing)return;
   const entries=list(),item=current(),gallery=page===0,rules=page===2;
   const enabled=data?.on&&!expired&&!loading;
   tabs.forEach((t,i)=>el(t).setAttribute('aria-pressed',String(i===page)));
-  el('rules').hidden=!rules;q('section').hidden=rules;
+  const board=page===3;
+  el('rules').hidden=!rules;q('section').hidden=rules||board;
+  el('leaders').hidden=!board;
   el('refresh').disabled=loading;
   el('prev').disabled=el('next').disabled=loading||entries.length<2;
   el('build').disabled=!enabled||data.submitted;
@@ -75,10 +143,10 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   el('vote').hidden=!gallery||!item;
   el('vote').disabled=!enabled||mine||chosen;
   el('vote').textContent=mine?'Your entry':chosen?'Your vote':data?.vote?'Change vote':'Vote';
-  el('report').hidden=rules||!item||mine;
+  el('report').hidden=rules||board||!item||mine;
   el('report').disabled=!enabled||reported.has(item?.id);
   el('report').textContent=reported.has(item?.id)?'Reported':confirm?'Confirm report':'Report';
-  if(rules){clear();return}
+  if(rules||board){clear();if(board)showRanks();return}
   el('builder').hidden=!item?.username;
   el('builder').textContent=item?.username?'By '+item.username:'';
   el('count').textContent=item?(gallery?'Entry ':item.place?'Podium ':'Champion ')+(index+1)+' / '+entries.length:'View only · Example';
@@ -86,6 +154,10 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   el('meta').textContent=item?gallery?(mine?'Your sculpture is on display.':chosen?'You can change your vote until the end.':'Vote for your favorite sculpture.')
     :(item.place?['','1st','2nd','3rd'][item.place]+' · '+item.username+' · '+item.votes+(item.votes===1?' vote':' votes')+' · '+item.tickets+' tickets':'Reigning champion · '+item.username)
     :!data?'':!data.on?'Check back later.':gallery?(data.submitted?'Your entry is locked for this round.':'Choose Build to practice and start with fresh sand.'):'Results appear after voting closes.';
+  if(gallery&&item){
+   const row=data.standings?.find(r=>r.id===item.id);
+   if(row)el('meta').textContent=(row.rank?'#'+row.rank+' · ':'')+votes(row.votes)+(mine?' · Your entry':chosen?' · Your vote':'')
+  }
   const key=item?.id||'sample';
   if(key!==shown){
    setBeach(el('scene'),item?.name??0);
@@ -100,24 +172,37 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   el('timer').textContent=!data.on?'Paused':!time?'Voting closed':Math.floor(time/3600)+'h '+Math.floor(time%3600/60)+'m '+time%60+'s left';
   if(data.on&&!time&&!expired&&!loading){expired=true;refresh()}
  }
- async function refresh(id=current()?.id,notice=''){
+ let refreshing=false,stamp=0;
+ async function refresh(id=current()?.id,notice='',quiet=false){
   if(dead||editing||loading)return;
-  loading=true;confirm=false;say('Loading…');draw();
+  if(quiet&&(refreshing||confirm||document.hidden||page===2))return;
+  const version=++stamp;
+  if(!quiet){loading=true;confirm=false;say('Loading…');draw()}
+  else refreshing=true;
   try{
-   const state=await rpc('sand_state',{});
-   if(dead)return;
+   const state=await rpc('sand_state5165',{});
+   if(dead||editing||version!==stamp||quiet&&confirm)return;
+   if(quiet)id=current()?.id;
    const changed=data&&state.round!==data.round;
    data=state;
    const rest=Date.parse(data.ends)-Date.parse(data.now);
    until=performance.now()+Math.max(0,rest);expired=rest<=0;
    if(expired&&data.on)notice='Round closing. Refresh to see results.';
    index=Math.max(0,list().findIndex(e=>e.id===id));
-   publish?.(data);say(changed?'A new contest has started.':notice)
-  }catch{if(!dead)say('Couldn’t load the contest. Use Refresh to retry.')}
-  finally{loading=false;draw();clock()}
+   publish?.(data);
+   if(changed||!quiet||el('message').dataset.retry)say(changed?'A new contest has started.':notice);
+   delete el('message').dataset.retry
+  }catch{if(!dead&&version===stamp){
+   el('message').dataset.retry='1';
+   say(quiet?'Updates paused. Retrying…':'Couldn’t load the contest. Use Refresh to retry.')
+  }}
+  finally{
+   if(quiet)refreshing=false;else loading=false;
+   if(!dead&&version===stamp&&!editing){draw();clock()}
+  }
  }
  function browse(n){
-  if(loading||page===2||list().length<2)return;
+  if(loading||page>=2||list().length<2)return;
   index=(index+n+list().length)%list().length;confirm=false;say('');draw()
  }
  function select(n){page=n;index=0;confirm=false;say('');draw()}
@@ -125,21 +210,21 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   const item=current();
   if(dead||!item||loading||expired||!data.on||page===2||(!page&&item.mine))return;
   if(report&&!confirm){confirm=true;say('Send this sculpture to a moderator for review?');draw();return}
-  loading=true;confirm=false;say('Saving…');draw();
-  let retry=false,note='';
+  stamp++;loading=true;confirm=false;say('Saving…');draw();
+  let retry=false,saved=false,note='';
   try{
    const res=await rpc(report?'sand_report':'sand_vote',{p_round:data.round,p_entry:item.id});
    if(dead)return;
    if(report){reported.add(item.id);note='Thanks. Your report was sent.'}
-   else{data.vote=res.vote;note='Vote saved.';cue?.('point')}
+   else{data.vote=res.vote;saved=true;note='Vote saved.';cue?.('point')}
   }catch(e){note=e.message||'Please try again.';retry=['missing','ended','off'].includes(e.why)}
-  finally{loading=false;if(!dead){if(retry)refresh(item.id,note);else{say(note);draw();clock()}}}
+  finally{loading=false;if(!dead){if(retry||saved)refresh(item.id,note);else{say(note);draw();clock()}}}
  }
  function build(){
   if(loading||!data?.on||expired||data.submitted||editing)return;
   const round=data.round;
   let posted;
-  editing=true;panel.hidden=true;clear();
+  stamp++;editing=true;panel.hidden=true;clear();
   try{
    editor=openStudio({container:host,player,round,cue,light,
     submit:async(name,design)=>{
@@ -190,10 +275,10 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   else if(press(12)||press(14))focus(-1,true);
   else if(press(13)||press(15))focus(1,true);
   if(dead||editing)return;
-  if(page===2)el('rules').scrollTop+=Math.abs(g.axes[3])>.2?g.axes[3]*9:0;
+  if(page>=2)el(page===3?'rows':'rules').scrollTop+=Math.abs(g.axes[3])>.2?g.axes[3]*9:0;
   else if(Math.abs(g.axes[2])>.2)view?.turn(g.axes[2]*.05);
   held=keys
  }
- const ticker=setInterval(clock,1000);refresh();el('gallery').focus();pad();
- return ()=>{dead=true;ac.abort();clearInterval(ticker);cancelAnimationFrame(frame);editor?.();clear();panel.remove()}
+ const ticker=setInterval(clock,1000),poll=setInterval(()=>refresh(undefined,'',true),12000);refresh();el('gallery').focus();pad();
+ return ()=>{dead=true;ac.abort();clearInterval(ticker);clearInterval(poll);seen?.disconnect();cancelAnimationFrame(frame);editor?.();clear();panel.remove()}
 }

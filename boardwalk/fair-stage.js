@@ -51,7 +51,7 @@ function makeBall(basket){
    c.fillStyle='#90402155';
    for(let j=0;j<h;j+=5)for(let i=(j%2)*2;i<w;i+=5)c.fillRect(i,j,2.4,2.4);
    c.strokeStyle='#40241f';c.lineWidth=6;
-   for(let i=0;i<w;i+=w/4)c.fillRect(i-3,0,6,h);
+   c.fillStyle='#331911';for(let i=0;i<=w;i+=w/2)c.fillRect(i-4,0,8,h);
    for(let j=-1;j<=1;j++){
     c.beginPath();for(let i=0;i<=w;i++)c.lineTo(i,h/2+j*(.19+.096*Math.sin(4*pi*i/w))*h);c.stroke()
    }
@@ -65,42 +65,159 @@ function makeBall(basket){
  });
  return new T.Mesh(new T.SphereGeometry(basket?.145:.1,36,24),new T.MeshLambertMaterial({map}))
 }
-function can(){
- const b=batch(),tin=0xbbcbd0,red=0xe74c3e;
- b.lathe(0,0,0,[[-.22,0],[-.22,.172,tin],[-.21,.18,tin],[-.193,.18,tin],[-.182,.171,tin],[-.138,.171,red],[-.126,.171,ivory],[-.08,.171,red],[.08,.171,ivory],[.126,.171,red],[.138,.171,ivory],[.18,.171,red],[.19,.18,tin],[.22,.18,tin],[.22,.16,ivory],[.21,.145,tin],[.21,0,0x92a6b5]]);
- for(let n=0;n<8;n++){
-  const a=n*tau/8,p=i=>{const th=i*pi/5,r=i%2?.032:.068;return [.174*Math.sin(a+r*Math.sin(th)/.17),r*Math.cos(th),.174*Math.cos(a+r*Math.sin(th)/.17)]};
-  for(let i=0;i<10;i++)b.tri(p(i),p(i+1),[.175*Math.sin(a),0,.175*Math.cos(a)],blue)
+// Printed wrap with its seam facing the back of the counter. Combine all
+// nine bottle wraps on a single atlas to keep the idle pier inexpensive.
+function labels(centers,y,h,r,soda){
+ const a=[],uv=[],n=32;
+ for(const [x,z,special] of centers){
+  const vert=(i,v)=>{
+   const t=(i/n-.5)*tau;
+   a.push(x+r*Math.sin(t),y+v*h,z+r*Math.cos(t));
+   uv.push(i/n,soda?((special?0:1)+.01+v*.98)/2:v)
+  };
+  for(let i=0;i<n;i++){vert(i,0);vert(i+1,0);vert(i+1,1);vert(i,0);vert(i+1,1);vert(i,1)}
  }
- b.ring(0,.217,.035,.041,.01,tin);return b.mesh()
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(a),3));
+ g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.computeVertexNormals();
+ const map=texture(768,256*(soda?2:1),c=>{
+  c.textAlign='center';c.textBaseline='middle';
+  for(let side=0;side<(soda?2:1);side++){
+   const primary=soda?(side?'#c36618':'#078b85'):'#b12338',dark=soda?(side?'#78320f':'#063c4d'):'#112544';
+   c.fillStyle=primary;c.fillRect(0,0,768,256);
+   c.fillStyle='#ffefcb';c.fillRect(0,40,768,176);
+   for(let k=0;k<768;k+=24){
+    c.fillStyle='#d29849';c.fillRect(k,48,12,3);c.fillRect(k,205,12,3)
+   }
+   for(const y of [14,242])c.fillRect(0,y,768,4);
+   if(soda){
+    c.translate(384,127);c.rotate(-.16);
+    c.font='bold italic 84px Georgia';c.fillStyle=dark;c.fillText(side?'Gold':'Soda',0,-14,208);
+    c.fillStyle=primary;c.font='900 33px sans-serif';c.fillText(side?'+ 3':'P I E R',0,42);
+    c.rotate(.16);c.translate(-384,-127);
+   }else{
+    for(const x of [0,192,384,576,768]){
+     const radius=x%384?62:108;
+     for(const [r,color] of [[1,dark],[.9,'#ffdc88'],[.85,primary],[.69,'#fff4cf'],[.57,dark]]){
+      c.beginPath();c.arc(x,128,r*radius,0,tau);c.fillStyle=color;c.fill()
+     }
+     c.beginPath();
+     for(let j=0;j<10;j++){const r=radius*(j%2?.215:.502);c.lineTo(x+r*Math.sin(j*pi/5),128-r*Math.cos(j*pi/5))}
+     c.fillStyle='#fff0b5';c.fill()
+    }
+   }
+   c.translate(0,256)
+  }
+ });map.anisotropy=4;
+ return new T.Mesh(g,new T.MeshLambertMaterial({map}))
+}
+function can(){
+ const b=batch(),tin=0xc5d5d9,steel=0x7a919f;
+ b.lathe(0,0,0,[[-.22,0],[-.22,.17,steel],[-.214,.18,tin],[-.2,.18,ivory],[-.19,.17,steel],[.184,.17,tin],[.19,.177,steel],[.208,.18,tin],[.217,.18,ivory],[.22,.175,tin],[.22,.164,ivory],[.208,.156,steel],[.205,.142,tin],[.205,.132,steel],[.209,.13,tin],[.209,0,tin]]);
+ b.rod([0,.209,-.055],[0,.21,-.055],.049,steel,20);
+ b.lathe(0,0,.03,[[.21,.026],[.211,.045,tin],[.216,.045,steel],[.217,.026,ivory],[.21,.026,steel]],20);
+ b.rod([0,.209,-.012],[0,.217,-.012],.02,steel);
+ const m=b.mesh();m.add(labels([[0,0]],-.191,.377,.1715,false));return m
 }
 function bottle(b,x,z,special){
  const [base,edge,trim]=special?[0xe38614,0xffce51,0xb85817]:[0x127c84,0x44d6bc,0x0b4e62];
- b.lathe(x,0,z,[[0,0],[.01,.098,trim],[.03,.104,base],[.049,.105,edge],[.095,.101,base],[.11,.103,trim],[.121,.103,ivory],[.19,.103,special?0xffb82c:0x15988c],[.205,.103,ivory],[.281,.101,ivory],[.29,.101,trim],[.357,.098,base],[.39,.094,edge],[.458,.048,base],[.473,.041,base],[.55,.037,base],[.56,.037,edge],[.627,.037,base],[.635,.045,trim],[.661,.045,edge],[.661,.03,ivory],[.627,.026,trim],[.627,0,blue]]);
+ b.lathe(x,0,z,[[0,0],[.01,.098,trim],[.03,.104,base],[.049,.105,edge],[.095,.101,base],[.11,.103,trim],[.12,.102,base],[.281,.102,base],[.29,.101,trim],[.357,.098,base],[.39,.094,edge],[.458,.048,base],[.473,.041,base],[.55,.037,base],[.56,.037,edge],[.627,.037,base],[.635,.045,trim],[.661,.045,edge],[.661,.03,ivory],[.627,.026,trim],[.627,0,blue]]);
  b.rod([x-.032,.472,z+.025],[x-.028,.622,z+.025],.005,ivory,4);
  b.rod([x-.073,.3,z+.068],[x-.067,.375,z+.068],.006,ivory,4)
 }
 function goal(){
  const g=new T.Group(),b=batch();
- b.box(0,1.98,-.46,1.91,1.17,.086,blue);
- b.box(0,1.98,-.407,1.84,1.1,.025,ivory);
- for(const x of [-.86,.86])b.box(x,1.98,-.385,.027,1,.018,0x146171);
- for(const y of [1.49,2.47])b.box(0,y,-.385,1.74,.027,.018,0x146171);
+ // A sliding, braced goal with translucent acrylic and a padded steel frame.
+ const pane=new T.Mesh(new T.PlaneGeometry(1.85,1.12),new T.MeshLambertMaterial({color:0xc1eafa,opacity:.88,transparent:true,depthWrite:false,side:T.DoubleSide}));
+ pane.position.set(0,1.98,-.404);g.add(pane);
+ for(const x of [-.925,.925])b.box(x,1.98,-.46,.06,1.17,.12,blue);
+ for(const y of [1.425,2.535])b.box(0,y,-.46,1.91,.06,.12,blue);
+ for(const x of [-.86,.86])b.box(x,1.98,-.385,.027,1,.018,ivory);
+ for(const y of [1.49,2.47])b.box(0,y,-.385,1.74,.027,.018,ivory);
  for(const x of [-.37,.37])b.box(x,1.89,-.38,.04,.53,.018,0xd94b2d);
  for(const y of [1.64,2.14])b.box(0,y,-.38,.78,.04,.018,0xd94b2d);
  for(const x of [-.69,.69])for(const y of [1.64,2.33])b.rod([x,y,-.39],[x,y,-.368],.025,0x84929d);
  b.box(0,1.607,-.358,.21,.106,.1,0xd24424);
  b.ring(0,1.65,0,.308,.021,0xf7541d);
  for(const x of [-.088,.088])b.rod([x,1.58,-.36],[x,1.645,-.207],.013,0xd7471b);
- b.box(0,.73,-.6,.16,1.48,.2,blue);g.add(b.mesh());
+ b.box(0,.73,-.6,.16,1.48,.2,blue);
+ b.box(0,.72,-.488,.077,1.3,.02,0xeb7440);
+ b.box(0,.13,-.58,.48,.26,.45,blue);
+ for(const x of [-.57,.57]){
+  b.rod([0,.97,-.61],[x,1.423,-.48],.034,0xb8c6ce);
+  b.box(x,1.42,-.388,.49,.087,.031,0xe3552b)
+ }
+ for(let i=0;i<14;i++){
+  const a=i*tau/14,x=Math.cos(a)*.302,z=Math.sin(a)*.302;
+  b.rod([x,1.65,z],[x,1.623,z],.011,0xe45024,5)
+ }
+ g.add(b.mesh());
  const rope=batch(),pivot=new T.Group();pivot.position.y=1.65;g.add(pivot);
  for(let i=0;i<14;i++){
-  const p=(i,k)=>{const a=i*tau/14,r=.3-.115*Math.min(1,k/3);return [r*Math.cos(a),-.093*k,r*Math.sin(a)]};
-  for(let k=0;k<5;k++)for(const d of [-1,1])rope.rod(p(i,k),p(i+d*.5,k+1),.007,ivory,5)
+  const p=(i,k)=>{const a=i*tau/14,r=.3-.115*Math.min(1,k/3);return [r*Math.cos(a),-.02-.098*k,r*Math.sin(a)]};
+  for(let k=0;k<5;k++)for(const d of [-1,1])rope.rod(p(i+(k%2)*.5,k),p(i+(k%2)*.5+d*.5,k+1),.009,ivory,5)
  }
  pivot.add(rope.mesh());return {g,pivot}
 }
-export function makeStage(court,id){
+// One set of dimensions for the street and for play. Never score against
+// a different shape than the one a player sees when walking up to a booth.
+export const scaleAt={rings:1,cans:.94,hoops:.65};
+export const stack=[[-.38,.22],[0,.22],[.38,.22],[-.19,.66],[.19,.66],[0,1.1]];
+// Group the static models by material. The active targets need independent
+// transforms, but idle bottles, rings and tins never move separately.
+function bakeDisplay(root){
+ root.updateMatrixWorld(true);
+ const inverse=root.matrixWorld.clone().invert(),groups=new Map();
+ root.traverse(m=>{
+  if(!m.isMesh||!m.visible)return;
+  const key=m.material.map||m.material;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(m)
+ });
+ for(const objects of groups.values()){
+  if(objects.length<2)continue;
+  const old=objects[0].geometry,geo=new T.BufferGeometry(),attrs=Object.keys(old.attributes);
+  const buffers=attrs.map(()=>[]);
+  const disposed=new Set();
+  for(const m of objects){
+   const g=m.geometry.clone();g.applyMatrix4(inverse.clone().multiply(m.matrixWorld));
+   attrs.forEach((name,i)=>{
+    const a=g.getAttribute(name),indexes=g.index?.array;
+    if(indexes)for(const j of indexes)for(let k=0;k<a.itemSize;k++)buffers[i].push(a.array[j*a.itemSize+k]);
+    else for(const v of a.array)buffers[i].push(v)
+   });
+   g.dispose();
+   disposed.add(m.geometry);
+   if(m.material!==objects[0].material)disposed.add(m.material);
+   m.removeFromParent()
+  }
+  attrs.forEach((name,i)=>geo.setAttribute(name,new T.BufferAttribute(Float32Array.from(buffers[i]),old.attributes[name].itemSize)));
+  const mesh=new T.Mesh(geo,objects[0].material);root.add(mesh);
+  for(const f of disposed)f.dispose()
+ }
+}
+export function dressCounter(display,id){
+ const root=new T.Group();root.position.set(0,1.045,-1.24);root.scale.setScalar(scaleAt[id]);display.add(root);
+ const s=makeStage({root},id,true);
+ s.ballShadow.removeFromParent();s.ballShadow.geometry.dispose();s.ballShadow.material.dispose();
+ s.cans3d.forEach(({m,shade},i)=>{
+  m.position.set(stack[i][0],stack[i][1],0);shade.position.x=m.position.x;if(i>=3){shade.removeFromParent();shade.geometry.dispose();shade.material.dispose()}
+ });
+ // A matched pair in the return trays. Reuse one set of materials.
+ for(const sign of [-1,1]){
+  const ball=sign===1?s.projectile:s.projectile.clone();
+  const r=id==='hoops'?.189:id==='rings'?.183:.115;
+  const factor=scaleAt[id];
+  ball.scale.setScalar(r/(factor*(id==='hoops'?.145:id==='rings'?.174:.1)));
+  ball.position.set(sign*1.605/factor,(.07+(id==='rings'?.023:r*.91))/factor,.77/factor);
+  ball.rotation.y=sign*.36;
+  if(id==='rings')for(let i=1;i<4;i++){
+   const next=ball.clone();next.position.y+=.049*i;root.add(next)
+  }
+  root.add(ball)
+ }
+ bakeDisplay(root)
+}
+export function makeStage(court,id,idle=false){
  const {root:scene,cam}=court;
  const rings=id==='rings',cans=id==='cans',hoops=id==='hoops';
  const screen=p=>scene.localToWorld(p.clone()).project(cam);
@@ -124,12 +241,12 @@ export function makeStage(court,id){
  }
  const bottles=new T.Group();scene.add(bottles);
  if(rings){
-  const b=batch();
+  const b=batch(),centers=[];
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
-   bottle(b,.54*i,.55*j,!i&&!j);
+   bottle(b,.54*i,.55*j,!i&&!j);centers.push([.54*i,.55*j,!i&&!j]);
    bottles.add(shadow(.54*i,.55*j,.43))
   }
-  bottles.add(b.mesh())
+  bottles.add(b.mesh(),labels(centers,.108,.19,.104,true))
  }
  let projectile;
  if(!rings)projectile=makeBall(hoops);
@@ -143,7 +260,7 @@ export function makeStage(court,id){
   const base=can();
   for(let i=0;i<6;i++){const m=base.clone();scene.add(m);cans3d.push({m,shade:shadow(0,0,.77)})}
  }
- if(rings)for(let i=0;i<9;i++){const m=projectile.clone();m.visible=false;scene.add(m);rings3d.push(m)}
+ if(rings&&!idle)for(let i=0;i<9;i++){const m=projectile.clone();m.visible=false;scene.add(m);rings3d.push(m)}
  const net=hoops?goal():null;if(net)scene.add(net.g);
  function ball(pos){
   projectile.position.copy(pos);

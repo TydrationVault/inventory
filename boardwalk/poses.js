@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=7f56554600';
+import {at,turn} from './wardrobe.js?v=0728212e06';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -378,7 +378,7 @@ export function actions(v,r,group){
    case 'sit':
     crouch(.815*k,0,k*.8);
     body(.12,0,.03,.11+.036*sin(t*2));
-    for(const [s,g] of both)arm(s,[.23*g,.30,.29],[-.15*g,-.58,1]);
+    for(const [s,g] of both)arm(s,[.251*g,.424,.353],[-.38*g,-.172,1]);
     break
   }
  }

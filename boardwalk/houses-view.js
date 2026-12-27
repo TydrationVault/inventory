@@ -1,9 +1,10 @@
-import {playerAsset} from './player-asset.js?v=60cea83301';
+import {loadVillaSurfaces,finishFacade,finishRoof,penthouse,glassGuard,terraceScreen} from './villa-materials.js?v=0728212e06';
+import {playerAsset} from './player-asset.js?v=0728212e06';
 // Boardwalk 5.14 • Survey line z=-27.4. All house and shop geometry sits on
 // the land side of the boundary. Entrances and rental boards face the sea.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=7f56554600';
-import {dispose} from './person.js?v=7f56554600';
+import {batch,signInk} from './tackle.js?v=0728212e06';
+import {dispose} from './person.js?v=0728212e06';
 
 const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
       gold=0xf0b459,wood=0xb37a51,pine=0x865033,blue=0x347197;
@@ -184,7 +185,7 @@ function villa(root){
  }
  return finish(b,root)
 }
-function shopRow(parent,side,paint){
+function shopRow(parent,side){
  const b=batch(),{box,panel,tri}=b;
  for(const [i,tint] of (side<0?[0xb66144,0x227677,0x375f92]:[0x368686,0xc55744,0xc77732]).entries()){
   const x=side*(16.15+i*6.45),h=i===1?8.33:6.94;
@@ -218,9 +219,39 @@ function shopRow(parent,side,paint){
     tri([a,2.66,-.66],[a,3.29,-2.08],[a,2.66,-2.08],tint)
    }
   }
-  for(const d of [-.78,.78])box(x+d,2.10,-1.56,.036,.59,.036,ink);
-  box(x,1.57,-1.56,2.27,.55,.09,wood);
-  plane(parent,paint,2.23,.49,x,1.57,-1.51);
+  // Fascias belong over the canopy. Keep the full door and the
+  // pavement clear and identify the closed storefronts from both lanes.
+  const paint=canvas(960,192,(g,w,h)=>{
+   g.fillStyle=['#743426','#105450','#1c3862'][i];g.fillRect(0,0,w,h);
+   g.strokeStyle='#ffc582';g.lineWidth=4;g.strokeRect(10,10,w-20,h-20);
+   g.fillStyle='#fff9df';g.font=['bold 106px Georgia','italic bold 106px Georgia','bold 92px Arial'][i];
+   g.fillText(['Bay Books','Coral & Co.','SEA GLASS'][i],w*.5,78,w*.78);
+   g.fillStyle='#ffda97';g.font='bold 35px Arial';g.fillText('O P E N I N G    S O O N',w*.5,151,w*.62);
+   for(const k of [-1,1])g.fillRect(w*.5+221*k-(k<0?135:0),149,135,4)
+  });
+  box(x,3.619,-1.57,4.17,.898,.178,wood);
+  plane(parent,paint,4.084,.817,x,3.619,-1.473);
+  // Display windows have shallow internal shelves behind a reflected
+  // strip of sky. Books, glazed pots and shells use separate profiles.
+  for(const v of [-1,1]){
+   const X=x+v*1.82;
+   box(X,.694,-1.839,2.12,.071,.143,wood);
+   for(let j=0;j<6;j++){
+    const a=X-.826+.303*j,h=.152+.155*(1.12+Math.sin(4.2*j+v));
+    const paint=[0xd2704e,0xf4ce87,0x1b7178,0xefdfba,0x528c87,0xffaf65][(j+v+6)%6];
+    if(!i){
+     box(a,.73+h*.5,-1.838,.225,h,.087,paint);
+     box(a,.73+h*.7,-1.788,.163,.024,.014,cream)
+    }else if(i===1){
+     b.tube(a,.73,-1.818,a,.79+h*.31,-1.818,.064,.117,paint,8);
+     b.tube(a,.79+h*.31,-1.818,a,.78+h,-1.818,.117,.042,paint,8);
+     b.tube(a,.773+h,-1.818,a,.794+h,-1.818,.061,.061,cream,8)
+    }else for(let r=0;r<6;r++){
+     const p=k=>[a+.12*Math.cos(k*Math.PI/6),.815+.55*h*Math.sin(k*Math.PI/6),-1.79];
+     tri([a,.73,-1.79],p(r),p(r+1),r%2?cream:paint)
+    }
+   }
+  }
  }
  finish(b,parent)
 }
@@ -257,7 +288,7 @@ function planter(b,x,z,w){
 function boulevard(parent){
  const b=batch(),{box,panel}=b;
  box(0,-.24,-23.875,159,.44,47.75,0xc7b797);
- box(0,-.044,-.58,132,.09,1.16,0xd2c2af);
+ // Shore Street paving continues to the garden border.
  // A low planted bank behind the roofs screens the edge of the map.
  box(0,.75,-20,154,1.51,.42,0xe3d6c5);
  let prev;
@@ -284,17 +315,16 @@ function boulevard(parent){
   for(const [x,w] of [[7.3,6.33],[12.03,1.74],[33.02,2.61],[38.35,4.5],[48.12,3.58],[51.24,1.79],[60.35,10.88]])planter(b,x*side,-.63,w)
  }
  finish(b,parent);
- const shopInk=canvas(640,140,(g,w,h)=>{
-  g.fillStyle='#fcedcb';g.fillRect(0,0,w,h);
-  g.fillStyle='#293f54';g.font='bold 78px Georgia,serif';g.fillText('Opening soon',w*.5,h*.48,w*.93)
- });
- shopRow(parent,-1,shopInk)
+ shopRow(parent,-1)
 }
 
 // Baked streetscape replaces the fallback without changing door anchors,
 // collision, visibility or the active room if someone enters during loading.
 async function replaceFacades(url,signal,originals,groups,refresh,closed){
- const res=await playerAsset('villas-5164.bin',url,signal);if(!res.ok)throw Error('House scenery unavailable');
+ // Fetch in parallel. Texture decode failure must never take the geometry
+ // or walk-in coordinates away from the player.
+ const [res]=await Promise.all([playerAsset('villas-5164.bin',url,signal),loadVillaSurfaces(signal).catch(()=>null)]);
+ if(!res.ok)throw Error('House scenery unavailable');
  const data=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  if(closed()||signal?.aborted)return;
  const header=new Uint32Array(data,0,4);
@@ -319,16 +349,23 @@ async function replaceFacades(url,signal,originals,groups,refresh,closed){
   geo.computeVertexNormals();
   const m=new T.Mesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
   m.name=['','Shore Street · Studio','Shore Street · Cottage','Shore Street · Beach House'][tier];
+  finishFacade(m,tier);
   m.castShadow=m.receiveShadow=true;
   // Keep the villa itself under its active rooftop apartment. Only the
   // simplified distant terrace is swapped out for the playable one.
   (tier===3?groups[tier].parent:groups[tier]).add(m);
   dispose(originals[tier]);
+  if(tier===2){
+   const clips=batch();
+   glassGuard(clips,groups[tier],-11.25,1.65,7.92,-1.17,-13.57);
+   finish(clips,groups[tier])
+  }
   if(tier===3){
    const b=batch(),y=penthouseDeck;
    // A full-depth service wing carries the upstairs lounge to the right
    // of the original roof. Keep this structure in the balcony camera too.
    const base=batch(),pillar=0xe9d6b6;
+   glassGuard(base,groups[tier].parent,-2.45,2.45,4.42,-.59,-2.90);
    base.box(11.19,4.88,-8.88,4.38,9.76,11.68,pillar);
    for(const h of [.16,4.296,7.52,9.6])base.box(11.19,h,-8.88,4.54,.197,11.87,cream);
    for(const h of [2.192,5.951,8.641]){
@@ -341,7 +378,8 @@ async function replaceFacades(url,signal,originals,groups,refresh,closed){
    base.box(0,y-.68,-8.95,16.112,1.16,11.42,0xe4d8c3);
    base.box(0,y-.354,-1.775,16.85,.151,3.239,cream);
    for(const x of [-7.4,-3.8,3.8,7.4])base.box(x,y-1.457,-2.216,.326,2.142,2.04,cream);
-   finish(base,groups[tier].parent);
+   terraceScreen(base,y);
+   finishRoof(finish(base,groups[tier].parent));
    b.box(11.09,y+1.776,-8.63,5.05,3.66,11.59,pillar);
    b.box(11.09,y+3.632,-8.63,5.24,.23,11.92,cream);
    for(const x of [9.66,11.08,12.51]){
@@ -352,9 +390,8 @@ async function replaceFacades(url,signal,originals,groups,refresh,closed){
    b.box(0,y-.17,-1.775,16.82,.317,3.239,cream);
    b.box(0,y-.042,-1.775,16.83,.082,3.208,wood);
    b.box(0,y-.063,-.155,16.92,.119,.14,wood);
-   b.box(0,y+2.09,-8.71,17.1,4.18,11.28,0xf2ddc4);
+   penthouse(b,groups[tier],y);
    b.box(0,y+4.31,-8.63,17.72,.28,11.83,cream);
-   windowBay(b,0,y+1.952,-3.062,14.5,3.77,8,ink);
    for(let i=-3;i<=3;i++)b.box(i*2.32,y+4.091,-8.56,.139,.204,11.91,wood);
    rail(b,0,y,-.219,16.71,ink);
    for(const side of [-1,1]){
@@ -365,7 +402,7 @@ async function replaceFacades(url,signal,originals,groups,refresh,closed){
    
    b.box(0,y-1.199,-8.924,16.53,.12,11.31,wood);
 
-   finish(b,groups[tier])
+   finishRoof(finish(b,groups[tier]))
   }
  }
  refresh?.()

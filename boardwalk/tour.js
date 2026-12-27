@@ -1,7 +1,7 @@
-import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=7f56554600';
+import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
 // Tour cameras never relocate the player or issue an account request.
-import {kiosks,vaultCenter} from './layout.js?v=7f56554600';
+import {kiosks,vaultCenter,wheelStand} from './layout.js?v=0728212e06';
 import {counter,castingAngles,centerZ,castingRadius} from './dock.js?v=7f56554600';
 import {podiums,rentals} from './beach.js?v=7f56554600';
 
@@ -52,8 +52,8 @@ export const tourStops=[
   (pad,touch)=>touch&&!pad?'Use the left stick to aim ahead of the hoop. Tap on the right in gold. Make four of five shots for three stars.':'Lead the moving basket. Release in gold and sink four of five shots for three stars. Each game pays up to 30 extra tickets on your first three-star round of the day.',
   kiosk('hoops'),'7 / 15 / 22 tickets'),
  stop('wheel516','Prize Wheel','A free spin every three hours',
-  'Look for the wheel on the right as you walk out to the round dock. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
-  shot(-3.35,4.04,39,pi/2,6.4,.46,6.2),'Free spin'),
+  'Head to the carnival on the round dock. The wheel stands to the right of Ring Toss. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
+  shot(wheelStand.x,4.04,wheelStand.z,wheelStand.yaw,6.4,.46,6.2),'Free spin'),
  stop('prizes','Prize Counter','Climb seven prize levels',
   'Buy cosmetic prizes in order. Open Skill capes for four quest rewards. Play three rounds, then beat two goals, or earn fishing level 9. Capes glide five feet per jump.',
   kiosk('prizes'),'11 prizes'),
@@ -64,13 +64,13 @@ export const tourStops=[
   'Open your collection here or from your bag. Look for the Premium badge to find items you can sell for tickets. Check the payout before confirming.',
   {...stage,range:10.7,rise:1.48,yaw:pi+.35,wide:9.3}),
  stop('bait','Bait & Tackle','Pick up your free rod',
-  'Get your free rod and 30 bait in Shop. Follow First Haul and catch 10 fish. Shop shows your current gear quest. Visit Bait refills for more bait.',
+  'Get your free rod and 30 bait in Shop. Catch 3 fish to earn the Tide Rod and Shrimp. Choose Quests, then Levels to check your next upgrade.',
   angler),
  stop('gear','Bait & Tackle','Unlock better gear',
-  'Gear shows everything you own. Complete quests in order for free upgrades or open Upgrades to spend Pearls early. Sell fish and claim daily quests for Pearls.',
+  'Earn Pearls through 15 daily quests. The first one takes a single catch. Claim your rewards before midnight Eastern. Gear shows your equipment and early upgrades.',
   {...angler,range:6.1,rise:2.1,yaw:-1.98},'9 levels'),
  stop('cast','Fishing spots','Reel in a catch',
-  (pad,touch)=>'Stand on a fish mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. '+(touch?'Tap Hook':'Use the same button to hook')+' when the bobber dips. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
+  (pad,touch)=>'Stand on a numbered fishing mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. '+(touch?'Tap Hook':'Use the same button to hook')+' when the bobber dips. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
   shot(castingRadius*Math.cos(mark),2.1,centerZ+castingRadius*Math.sin(mark),-pi/2-mark,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
   'Meet Kai by the surfboards. Carry a board to the gold ring and launch. Paddle to the red boat, grab his compass and swim back to Kai.',
