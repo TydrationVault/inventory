@@ -1,152 +1,35 @@
 // Laser Challenger. All distances are metres in the host pier's coordinate
 // system. Network receipts are derived from the input log by the account service.
 import * as T from './three.js?v=18a1fb25';
+import {laserMachine} from './coast-laser.js';
 // Meter dimensions. The collision slab is centred on the same mark as the feet.
 const HALF=1.38,DEPTH=7,LANE=.92,FLOOR=.143,MARK=-.80,EMIT=-6.65;
 const JUMP=810,SLIDE=210,LAST=60,STEP=8;
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),unit=t=>clamp(t,0,1);
 const ease=t=>(t=unit(t),t*t*(3-2*t));
-const ink=0x102338,shell=0x225170,steel=0x5592a6,gold=0xf2a940,white=0xffefd0;
-const blue=0x33e9ff,aqua=0x6cffca,hot=0xff1435,lemon=0xffdf78;
 const add=(parent,name)=>{const g=new T.Group();g.name=name;parent.add(g);return g};
-function logo(parent,signInk){
- const c=document.createElement('canvas');c.width=768;c.height=240;
- const g=c.getContext('2d'),w=c.width,h=c.height,grad=g.createLinearGradient(0,0,0,h);
- grad.addColorStop(0,'#12557a');grad.addColorStop(1,'#07152c');g.fillStyle=grad;g.fillRect(0,0,w,h);
- g.lineWidth=4;g.strokeStyle='#72e6f8';g.strokeRect(8,8,w-16,h-16);
- g.textAlign='center';g.fillStyle='#ffe087';g.font='italic 900 130px Arial,sans-serif';
- g.shadowColor='#811e2c';g.shadowOffsetY=6;g.fillText('LASER',w/2,132);
- g.shadowOffsetY=3;g.font='italic 900 78px Arial,sans-serif';g.fillStyle='#f7f8e4';g.fillText('CHALLENGER',w/2,211);
- g.shadowOffsetY=0;
- for(const side of [-1,1]){
-  g.save();g.translate(w/2+side*286,34);g.fillStyle='#ff5550';g.beginPath();
-  g.moveTo(-10,0);g.lineTo(45,0);g.lineTo(10,40);g.lineTo(39,40);g.lineTo(-36,109);g.lineTo(-9,59);g.lineTo(-42,59);g.closePath();g.fill();
-  g.restore()
- }
- const board=new T.Mesh(new T.PlaneGeometry(2.70,.844),signInk(c));
- board.position.set(0,3.10,-6.792);parent.add(board)
-}
-function beam(group,batch,vertical){
- const g=add(group,vertical?'Vertical safety gate':'Crossing beam');
- const light=batch(),fittings=batch(),haze=batch();
- const length=vertical?2.38:HALF*2;
- const point=v=>vertical?[0,v,0]:[v,0,0];
- const rod=(b,start,end,r,c)=>b.tube(...point(start),...point(end),r,r,c,10);
- rod(light,0,length,.032,hot);rod(haze,0,length,.071,hot);
- if(vertical)light.box(0,length/2,.031,.013,length,.008,0xffddd8);
- else light.box(length/2,.028,.012,length,.011,.02,0xffe5dc);
- for(const [a,d] of [[0,1],[length,-1]]){
-  rod(fittings,a-.06*d,a,.065,ink);rod(fittings,a-.044*d,a-.024*d,.074,gold);
-  rod(light,a,a+.026*d,.048,hot)
- }
- fittings.mesh(g);light.mesh(g,true);
- const mist=haze.mesh(g,true);
- Object.assign(mist.material,{transparent:true,opacity:.23,depthWrite:false,side:T.FrontSide});
- return g
-}
-export function laserStand517(scene,k,batch,signInk){
- const root=add(scene,'Laser Challenger'),h=batch(),lights=batch();
+export function laserStand517(scene,k){
+ const root=add(scene,'Laser Challenger');
  root.position.set(k.x,2,k.z);root.rotation.y=k.yaw;
- // Three full-width lanes on a 7 m deck. Insets and lamps are batched
- // so this remains a low draw-call booth while the player explores.
- h.box(0,.059,-3.50,3.08,.118,6.99,ink);
- h.box(0,.12,-3.50,3.048,.024,6.97,steel);
- for(let lane=-1;lane<=1;lane++){
-  const x=lane*LANE;
-  for(let i=0;i<15;i++){
-   const z=-.04-(i+.5)*.46;
-   h.box(x,.136,z,LANE-.014,.013,.445,(i+lane)%2?0x13364d:0x1a425a);
-   for(const d of [-1,1])h.box(x+d*.396,.144,z-.16,.026,.004,.026,steel)
-  }
-  for(const d of [-1,1]){
-   h.box(x+d*.36,.145,MARK,.023,.007,.42,gold);
-   for(const s of [-1,1])lights.box(x+d*.285,.148,MARK+.21*s,.17,.005,.024,lemon);
-   for(let i=0;i<6;i++){
-    const z=-1.63-.89*i;
-    h.panel([x,.145,z+.026],[x+d*.17,.145,z-.06],[x+d*.17,.145,z+.019],[x,.145,z+.105],0x307086)
-   }
-  }
- }
- for(const x of [-.46,.46])for(let n=0;n<24;n++)lights.box(x,.147,-.145-.284*n,.012,.004,.158,0x7bc5cd);
- // Low rails leave both side views open. The rear portal stays inside
- // the collision footprint and clears the high beams below the marquee.
- for(const d of [-1,1]){
-  const x=d*1.46;
-  h.box(x,.17,-3.495,.166,.137,6.955,shell);
-  h.box(x,.233,-3.495,.15,.025,6.94,ink);
-  h.box(x,.138,-.019,.16,.173,.031,gold);
-  h.box(x,1.764,-6.89,.168,3.52,.184,ink);
-  h.box(x,1.39,-6.78,.135,2.48,.047,shell);
-  lights.box(d*1.414,1.48,-6.742,.018,1.95,.012,blue);
-  h.box(d*1.53,.195,-3.5,.02,.035,6.92,gold);
-  for(let n=0;n<24;n++){
-   const z=-.14-n*.286;
-   lights.box(x,.249,z,.084,.008,.167,n%4===0?lemon:blue);
-   for(const s of [-1,1])h.box(x+s*.061,.249,z,.013,.009,.06,steel)
-  }
-  for(const z of [-.115,-6.58]){
-   h.box(x,.315,z,.168,.15,.17,ink);h.box(x,.375,z,.166,.031,.173,gold);
-   lights.box(x,.409,z,.11,.039,.098,hot)
-  }
-  for(let n=0;n<6;n++){
-   const y=.49+n*.35;
-   h.box(x,y,-6.741,.146,.109,.03,ink);lights.box(x,y,-6.716,.098,.028,.015,gold)
-  }
-  h.tube(x,.28,-5.8,x,1.47,-6.86,.042,.042,steel,8);
-  h.box(d*1.54,.083,-3.5,.014,.025,6.91,blue)
- }
- h.box(0,.32,-6.889,2.827,.35,.148,ink);lights.box(0,.39,-6.81,2.68,.036,.009,blue);
- h.box(0,3.10,-6.89,3.08,1.072,.163,ink);
- for(const y of [2.61,3.59]){
-  h.box(0,y,-6.792,3.075,.075,.048,gold);
-  for(let j=-10;j<=10;j++)lights.tube(.14*j,y,-6.76,.14*j,y,-6.733,.023,.027,0xfff0b7,8)
- }
- for(const x of [-1.464,1.464])h.box(x,3.10,-6.80,.079,.973,.057,gold);
- h.box(0,.078,-.01,2.75,.081,.02,0xf0ae43);
- for(let i=-11;i<=11;i++)h.box(i*.117,.079,-.004,.055,.073,.008,ink);
- h.mesh(root);lights.mesh(root,true);logo(root,signInk);
- function rig(){
-  const group=add(root,'Travelling lasers'),bar=beam(group,batch,false);
-  // Twin red columns span the unsafe portion of each lane. The head
-  // beam has emitter stalks so it cannot be mistaken for a floor beam.
-  const uprights=batch();
-  for(const d of [-1,1]){
-   const x=d*HALF;
-   uprights.tube(x,.078,0,x,1,0,.027,.027,steel,8);
-   uprights.box(x,.065,0,.148,.128,.19,gold)
-  }
-  const supports=uprights.mesh(group);
-  const columns=[-1,0,1].map(i=>{
-   const pair=add(group,'Gate');
-   for(const d of [-1,1]){
-    const g=beam(pair,batch,true);
-    g.position.set(i*LANE+d*.2,0,0)
-   }
-   return pair
-  });
-  // Project the beam's moving position onto the floor. In particular,
-  // an overhead beam should visibly float above its own shadow.
-  const ping=new T.Mesh(new T.PlaneGeometry(2*HALF,.084),new T.MeshBasicMaterial({color:0xfc223c,transparent:true,opacity:.36,depthWrite:false}));
-  ping.rotation.x=-Math.PI/2;ping.position.y=.01;group.add(ping);
+ const machine=laserMachine(scene,root,k,{HALF,DEPTH,LANE,FLOOR,MARK});
+ function rig(index){
+  const group=add(root,'Travelling lasers'),carriage=machine.carriage(group,index);
   group.visible=false;
-  return {group,draw(w,t,h){
+  return {group,hide(){group.visible=false;carriage.hide()},draw(w,t,h){
    const z=EMIT+(MARK-EMIT)*(t-w.start)/w.duration;
    group.visible=z<-.09;
    group.position.set(0,FLOOR,z);
-   if(!group.visible)return;
-   const height=w.duck?w.height*h/1.83:w.height;
-   bar.position.set(-HALF,height,0);bar.visible=ping.visible=!w.gate;
-   supports.visible=w.duck;supports.scale.y=height;
-   for(let i=0;i<3;i++)columns[i].visible=w.gate&&i-1!==w.lane
+   if(!group.visible){carriage.hide();return}
+   carriage.show(w,z,w.duck?w.height*h/1.83:w.height)
   }}
  }
- const current=rig();
+ const current=rig(0);
  let passed;
  const shadow=new T.Mesh(new T.CircleGeometry(.33,20),new T.MeshBasicMaterial({color:0x001321,transparent:true,opacity:.64,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.visible=false;root.add(shadow);
  let active=false,previous=null,cleared=null;
  root.userData.laser={
-  shadow,active(v){active=v;shadow.visible=v;current.group.visible=false;if(passed)passed.group.visible=false;previous=cleared=null},
+  shadow,score:machine.score,active(v){active=v;shadow.visible=v;machine.active(v);current.hide();passed?.hide();previous=cleared=null},
   idle(time){
    if(active)return;
    // The display resets just inside the front rail.
@@ -157,11 +40,11 @@ export function laserStand517(scene,k,batch,signInk){
     cleared=w?previous:null;previous=w
    }
    if(cleared){
-    (passed??=rig()).draw(cleared,t,height);
+    (passed??=rig(1)).draw(cleared,t,height);
     if(!passed.group.visible)cleared=null
-   }else if(passed)passed.group.visible=false;
+   }else passed?.hide();
    if(w)current.draw(w,t,height);
-   else current.group.visible=false
+   else current.hide()
   }
  };
  root.userData.laser.idle(0);
@@ -203,7 +86,7 @@ export function laserCourt517(stand,player,cam,leave){
   body.position.set(x,FLOOR+lift,MARK);
   body.rotation.set(0,Math.PI-.35*lean,.13*lean,'YXZ');
   rig.shadow.position.set(x,FLOOR+.012,MARK);rig.shadow.scale.set(1-lift*.3,.72-lift*.21,1);
-  rig.show(w,t,player.model.height||1.83)
+  rig.score(state.score,w?.n||0);rig.show(w,t,player.model.height||1.83)
  }
  function dispose(){
   if(done)return;
@@ -215,7 +98,7 @@ export function laserCourt517(stand,player,cam,leave){
   cam.updateProjectionMatrix();leave()
  }
  cam.userData.activeBooth='laser';frame();
- return {frame,state:null,pose,dispose,cam}
+ return {frame,state:null,pose,dispose,cam,score:rig.score}
 }
 
 // The avatar and the replay both use metre coordinates. No reaction cue
@@ -410,7 +293,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
   try{d=await onFinish?.(log.map(e=>({...e})),receipt)}catch(e){d=e?.message||'Connection lost. Check your bag.'}
   if(dead())return;
   if(Number.isInteger(d?.score)&&d.score!==state.score){
-   put(score,String(d.score));put(title,d.score+' waves cleared')
+   court.score?.(d.score,w.n);put(score,String(d.score));put(title,d.score+' waves cleared')
   }
   receipt(typeof d==='string'?d:d?.message||(Number.isInteger(d?.tickets)?'+'+d.tickets+' tickets':'Practice round · No tickets'));
   mode='over';button.disabled=false;

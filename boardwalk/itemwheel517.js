@@ -86,8 +86,9 @@ function faceArt(canvas){
 function marquee(canvas,event,landed){
  const g=canvas.getContext('2d'),special=landed&&event.slot===grand;
  const f=g.createLinearGradient(0,0,1024,0);
- f.addColorStop(0,special?'#862d0a':'#0b3450');f.addColorStop(.5,special?'#c5510c':'#1e3462');f.addColorStop(1,special?'#862d0a':'#0b3450');
+ f.addColorStop(0,special?'#862d0a':'#17415b');f.addColorStop(.5,special?'#c5510c':'#462865');f.addColorStop(1,special?'#862d0a':'#17415b');
  g.fillStyle=f;g.fillRect(0,0,1024,256);g.textBaseline='middle';g.textAlign='center';
+ g.lineWidth=5;g.strokeStyle=special?'#ebbb4c':'#67d3cd';g.strokeRect(8,8,1008,240);
  const name=event?.name||'Player',img=landed&&icons[event.slot];
  const hasIcon=img?.complete&&img.naturalWidth;
  if(hasIcon){
@@ -105,7 +106,7 @@ function marquee(canvas,event,landed){
 // by the ticket cabinet. Use real elapsed time, including late joins.
 export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier}){
  const canvas=faceArt(document.createElement('canvas'));
- const face=mountWheel516(scene,{stand,canvas,pegs:edges,title:'Item Wheel'});
+ const face=mountWheel516(scene,{stand,canvas,signal,pegs:edges,title:'Item Wheel'});
  const top=face.userData.marquee517.material.map;
  function show(event,landed=false){marquee(top.image,event,landed);top.needsUpdate=true}
  show();
@@ -165,7 +166,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   }
   const t=unit((now-spin.start)/duration);
   const angle=spin.from+rotation173(t,spin.distance,spin.quiet);
-  face.rotation.z=-angle;
+  face.userData.turn(angle,spin.quiet);
   if(spin.view)spin.view.frameAt=now;
   // Peg boundaries, including the two sides of the thin orange slice.
   // A dropped frame emits at most one tick instead of a burst.

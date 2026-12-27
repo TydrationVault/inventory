@@ -560,7 +560,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const f=clamp((seconds-1.12)/6.5,0,1),pull=clamp((seconds-.78)/.34,0,1);
   const step=Math.PI/6,end=(84-slot)*step;
   const angle=.81*pull*pull+(end-.81)*(1-(1-f)**3);
-  wheel516.rotation.z=-angle;
+  wheel516.userData.turn(angle);
   const peg=Math.floor(angle/step+.5);
   if(peg!==spin.last&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<9&&!room){audio.wheel516(0);spin.last=peg}
   if(seconds>7.75){
@@ -1093,7 +1093,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   input=controls(canvas,root,signal,prefs,onMenu,zoom);audio=soundscape(signal,prefs,audioContext,{shop,spots,kiosks});
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
-  wheel516=mountWheel516(scene);
+  wheel516=mountWheel516(scene,{signal});
   fair=fairground(scene,prefs);beach=sandBeach(scene);
   player=actor(me,true);
   tools173=shoreTools({scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,
@@ -1172,7 +1172,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     }
     return itemStage517.play(id,slot,age,name,id==null?view:null)
    },itemWheelPacket517:itemStage517.packet,nearItemWheel517:itemStage517.near,
-   spin517,nearWheel11,wheelPacket11,job517, wheelAngle516:a=>{if(!dead&&!spin)wheel516.rotation.z=-a},
+   spin517,nearWheel11,wheelPacket11,job517, wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,

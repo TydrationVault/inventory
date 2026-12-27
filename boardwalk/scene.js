@@ -1,3 +1,4 @@
+import {attachLaser} from './coast-laser.js';
 import {attachCarnival} from './coast-fair.js';
 import {buildCounters} from './coast-counters.js';
 import {pierPlan,wheelStand} from './layout.js?v=0728212e06';
@@ -281,7 +282,7 @@ export async function coast(scene,renderer,signal){
  entrance(scene);
  const shore=coastalKit(scene,signal);
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
- const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);
+ const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
  const trail=buildTrack(shore);
  trail.name='Sandbar • dirt circuit';
  // Both the world and the preview share this scenery. The race controller
