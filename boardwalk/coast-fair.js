@@ -96,6 +96,7 @@ function marquee(b,k,p,points,y){
   b.box(x,y,-.171,.145,.598,.252,p.base);
   for(let i=-1;i<=1;i++)button(b,x,y+i*.185,-.027,.046,brass,7);
   b.box(0,y+s*.343,-.143,length+.282,.053,.209,brass);
+  if(k.id==='rings')continue;
   b.box(s*2.17,y-.297,-1.31,.073,.355,1.99,p.ink);
   sign(s*2.213,y-.297,-1.31,1.94,.332,s*pi/2);
   // The route in from the shore and the return from the Vault both

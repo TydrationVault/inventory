@@ -1,3 +1,4 @@
+import {bezel,letter} from './label-art.js';
 // A single surface atlas shared by all five assets. Standard's height,
 // roughness and metalness samplers read R, G and B respectively, so those
 // three data maps can share one canvas and one GPU allocation.
@@ -126,8 +127,10 @@ function createAtlas(){
  function sign(text,bg,ink){
   const key=[text,bg,ink].join('|');
   if(signs.has(key))return signs.get(key);
-  const i=signs.size,w=size/2,h=size/16,x=i%2*w,y=size/2+Math.floor(i/2)*h;
-  if(i>=16)throw Error('Insufficient space in lettering atlas');
+  // Twenty nameplates share the lower half. Keep the strips aligned
+  // to whole texels even on the half-resolution emissive canvas.
+  const i=signs.size,w=size/2,h=2*Math.floor(size/40),x=i%2*w,y=size/2+Math.floor(i/2)*h;
+  if(i>=20)throw Error('Insufficient space in lettering atlas');
   const random=rng(594+i);
   for(const [ctx,scale] of [[color,1],[fields,1],[lit,.5]]){
    const base=ctx===color,relief=ctx===fields;
@@ -138,16 +141,10 @@ function createAtlas(){
     ctx.fillStyle=base?(random()>.5?'#ffffff13':'#0000001c'):'rgb(88,172,17)';
     ctx.fillRect(random()*512,random()*64,random()*46,.72)
    }
-   ctx.strokeStyle=base?'#ffcf7b':relief?'rgb(202,80,164)':'#98703f';
-   ctx.lineWidth=2.6;ctx.strokeRect(8,6,496,52);
-   for(const dx of [18,494])for(const dy of [15,49]){
-    ctx.beginPath();ctx.arc(dx,dy,2.5,0,tau);ctx.fillStyle=ctx.strokeStyle;ctx.fill()
-   }
-   ctx.font='900 43px "Trebuchet MS", sans-serif';
-   ctx.textAlign='center';ctx.textBaseline='middle';
-   if(base){ctx.fillStyle='#111d2c';ctx.fillText(text,257,36,450)}
-   ctx.fillStyle=base?ink:relief?'rgb(186,109,53)':'#ffe6b0';
-   ctx.fillText(text,256,33,450);ctx.restore()
+   bezel(ctx,512,64,4.8,3.75,base?'albedo':relief?'structure':'glow');
+   ctx.font='900 48px "Trebuchet MS", sans-serif';
+   letter(ctx,text,256,32,442,37,base?ink:relief?'rgb(186,109,53)':'#ffeabb',1.6);
+   ctx.restore()
   }
   const uv=tile(x,y,w,h,2);
   signs.set(key,uv);map.needsUpdate=packed.needsUpdate=emissiveMap.needsUpdate=true;

@@ -1,3 +1,4 @@
+import {flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 import {ramps518,ladders518,courses,beside} from "./courses518.js";
 import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor} from './fishing-route5166.js?v=18cdd21ccb';
@@ -9,15 +10,8 @@ const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
 const barRamp=[barX-.8,barX+.8,barZ+3.04,barZ+5.4];
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-// The geometry and the walking surface both use these flights. Dimensions are
-// [left, right, top Z, bottom Z]. Top elevation is two metres above sea level.
-export const risers=12;
-export const flights=[
- [-66,66,-6,-9.4],
- [-64,-59,-1,3],[-53.7,-42.3,-1,2.4],[-10.9,-5.02,-1,2.4],
- [5.02,10.9,-1,2.4],[30.3,41.7,-1,3.3]
-];
-export const lift517=z=>1.15*Math.max(0,Math.min(1,(z-1)/7,(66-z)/7));
+export {risers,flights,promenadeY,underpassStart};
+export const lift517=z=>rampHeight(z)-2;
 // The entrance fans gently into the promenade. Keep this profile shared
 // by the deck mesh, the guarded walking edge and the sand passage.
 export {entranceWidth,pierGate};
@@ -26,24 +20,24 @@ const arcadeFloor=(x,z)=>z>=66.39&&z<=95.61&&Math.abs(x)<=pierPlan.edge-.39;
 export const ladderLane=(x,z)=>ladders518.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<1.58);
 
 export function surface(x,z){
- if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>65.5&&z<0||z>centerZ+walkRadius)return null;
+ if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>centerZ+walkRadius)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
  if(Math.abs(x+50)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
  if(x>=-72.75&&x<=-63.75&&z>=55.25&&z<=62.75||x>=-64.3&&x<=-61.5&&z>=60.28&&z<=61.72)return [.86,'wood'];
  if(fishingDeck(x,z))return [2,"wood"];
  if(marinaDeck(x,z)||charterDeck(x,z))return [deckLevel(z),'wood'];
  if(mooringLimits(x,z))return null;
- if(z<=-9.4)return [0,'street'];
- if(z>=-6&&z<=-1.4)return [2,'wood'];
+ if(z<=curbZ)return [0,'street'];
+ if(z<=-1.38)return onPromenade(x,z);
  for(const [l,r,a,b] of flights){
   if(x<=l-.2||x>=r+.2)continue;
   const t=(z-a)/(b-a);
-  if(t<-.123||t>1)continue;
-  if(x<l+.4||x>r-.4)return null;
+  if(t<-.18||t>1)continue;
+  if(x<l+.44||x>r-.44)return null;
   // Keep the camera on a continuous ramp rather than snapping at every riser.
-  return [2*clamp(1-t,0,1),'wood']
+  return [promenadeY*clamp(1-t,0,1),'wood']
  }
- if(z>=-1.4&&((Math.abs(x)<=walkEdge(z)&&z<=centerZ)|| arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2+lift517(z),'wood'];
+ if(z>=-1.4&&((Math.abs(x)<=walkEdge(z)&&z<=centerZ)|| arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [rampHeight(z),'wood'];
  if(z>-.63&&z<60.15&&Math.abs(x)>entranceWidth(z)+.38){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
   if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
@@ -133,7 +127,7 @@ export function recoverShore150(p){
   }
  }
  const [x,z]=slots[p.slot]||slots[0];
- return {...p,x,z,y:2}
+ return {...p,x,z,y:surface(x,z)?.[0]??promenadeY}
 }
 export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  const count=Math.ceil(Math.hypot(dx,dz)/.06);
@@ -146,17 +140,21 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
 // The camera skips only the overhead deck during a beach crossing.
-const crossing516=[[-5,5,-1,4,.05,2.49],[-4.05,4.05,4,7,.05,3.09],
- [-pierPlan.stem,pierPlan.stem,7,59,2.74,3.14],
- ...Array.from({length:7},(_,i)=>[-pierPlan.stem,pierPlan.stem,59+i,60+i,1.57+lift517(60+i),1.99+lift517(59+i)])];
-const cameraBoxes=[...boxes,...roofs,[moor.x-1.76,moor.x+1.76,moor.stern,moor.bow,-.45,moor.height],[-66,66,-6,-1,.05,1.98],...crossing516,
+const crossing516=[
+ ...Array.from({length:rampEnd+1},(_,i)=>[-entranceWidth(i-1),entranceWidth(i-1),i-1,i,
+    i<underpassStart?.007:rampHeight(i-1)-.37,rampHeight(i)-.01]),
+ [-pierPlan.stem,pierPlan.stem,rampEnd,59,2.78,3.14],
+ ...Array.from({length:7},(_,i)=>[-pierPlan.stem,pierPlan.stem,59+i,60+i,rampHeight(60+i)-.39,rampHeight(59+i)-.01])];
+const overhead=new Set(crossing516.filter(box=>box[2]>=underpassStart));
+const cameraBoxes=[...boxes,...roofs,[moor.x-1.76,moor.x+1.76,moor.stern,moor.bow,-.45,moor.height],
+ [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
  [-pierPlan.edge,pierPlan.edge,66,96,1.56,1.99],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,1.56,1.99],
  [-pierPlan.stem,pierPlan.stem,96,100,1.56,1.99],[4,33,86,90,1.56,1.99],[28,33,77,99,1.56,1.99],
  [-63.5,-60.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-62,z===73?-57.4:-50,z-1.1,z+1.1,.44,.85]),[-55.6,-48.4,114.4,121.6,-12,16]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;
-  cameraBoxes.push([l,r,Math.min(z,Z),Math.max(z,Z),.01,2-(2*i+1)/risers])
+  cameraBoxes.push([l,r,Math.min(z,Z),Math.max(z,Z),.01,promenadeY*(1-(i+.5)/risers)])
  }
 }
 export const quadRamps=ramps518;
@@ -181,7 +179,7 @@ export function fraction(a,b,pad=.13,under=false){
   }
  }
  for(const box of cameraBoxes){
-  if(under&&crossing516.includes(box))continue;
+  if(under&&overhead.has(box))continue;
   if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
   let lo=0,hi=best;
   for(const [key,k] of axes){
@@ -198,20 +196,21 @@ const axes=[['x',0],['z',2],['y',4]];
 
 // Use the lower layer here, even where the deck is directly overhead.
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
-const stairs=flights.filter(f=>f[3]>0);
+const stairs=flights;
 const platform=[[-50.83,-49.17,49.4,54.8],barDeck,barRamp,[-63.5,-60.5,54,61]];
 function sandClear(x,z,r){
  for(const list of [stairs,platform,shoreBoxes])for(const b of list)if(intersects(x,z,b,r))return false;
  return true
 }
 export function quadClear(x,z,rounding=0){
- return Number.isFinite(x+z)&&x>=-123-rounding&&x<=89+rounding&&z>=2.85-rounding&&z<=59.82+rounding&&sandClear(x,z,.86-rounding)
+ return Number.isFinite(x+z)&&x>=-123-rounding&&x<=89+rounding&&z>=2.85-rounding&&z<=59.82+rounding&&
+  (z>=underpassStart+.78-rounding||Math.abs(x)>entranceWidth(z)+.84-rounding)&&sandClear(x,z,.86-rounding)
 }
 export function quadFloor(x,z){return quadClear(x,z,.04)?[0,'sand']:null}
 const beachToys=[[-34,-32,25.6,27.4],[27.3,29.3,20.5,22.3],[37.3,39.3,27.5,29.3],[-9.54,-9.20,26.01,26.35]];
 export function treasureSand(x,z){
  if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x< -100&&x> -112&&z>2&&z<11.5)return false;
- if(Math.abs(x)<entranceWidth(z)+.5&&z<5.52)return false;
+ if(Math.abs(x)<entranceWidth(z)+.5&&z<underpassStart+.15)return false;
  if(x< -59&&(beside(courses.atv.gates,x,z,5.8,true)||beside(courses.atv.entry,x,z,5.8)))return false;
  if(!sandClear(x,z,.47)||beachToys.some(b=>intersects(x,z,b,.47)))return false;
  return Math.abs(x)<entranceWidth(z)+.5||valid(x,z)?.[1]==='sand'

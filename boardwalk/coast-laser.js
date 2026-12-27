@@ -1,3 +1,4 @@
+import {letter} from './label-art.js';
 // The emitter deck lives in the original 3.10 × 7 m collision envelope.
 // Only the visual equipment moves. Laser Challenger owns time and hit tests.
 import * as T from './three.js?v=18a1fb25';
@@ -44,11 +45,11 @@ function marquee(arch){
   g.restore()
  }
  g.textAlign='center';g.font='italic 1000 151px sans-serif';
- g.fillStyle='#c02292';g.fillText('LASER',384,142,468);
+ g.fillStyle='#c02292';letter(g,'LASER',384,87,460,103,g.fillStyle);
  const shine=g.createLinearGradient(0,23,0,138);
  shine.addColorStop(0,'white');shine.addColorStop(.56,'#79fcff');shine.addColorStop(.57,'#2ca1fc');shine.addColorStop(1,'#9cf4ff');
- g.fillStyle=shine;g.fillText('LASER',384,132,468);
- g.font='italic 1000 81px sans-serif';g.fillStyle='#fff4ba';g.fillText('CHALLENGER',384,218,684);
+ g.fillStyle=shine;letter(g,'LASER',384,78,460,103,g.fillStyle);
+ g.font='italic 1000 81px sans-serif';g.fillStyle='#fff4ba';letter(g,'CHALLENGER',384,185,666,59,g.fillStyle);
  screen(arch,'Laser Challenger • entry',g,2.56,.80,3.01,-.047,.83)
 }
 function scorePanel(root){
@@ -62,9 +63,9 @@ function scorePanel(root){
    const x=320*i,accent=i?'#7df4ff':'#ffcc58',text=i?'WAVE':'SCORE';
    c.fillStyle=i?'#10214a':'#2b1644';c.fillRect(x+5,6,310,140);
    c.fillStyle=accent;c.fillRect(x+6,8,308,6);c.fillRect(x+6,138,308,6);
-   c.textAlign='center';c.font='900 51px sans-serif';c.fillText(text,x+88,94,151);
+   c.textAlign='center';c.font='900 51px sans-serif';letter(c,text,x+88,76,137,73,c.fillStyle);
    c.font='bold 118px monospace';c.fillStyle='#fff9ee';
-   c.fillText(String(i?wave:score).padStart(2,'0'),x+236,115,142)
+   letter(c,String(i?wave:score).padStart(2,'0'),x+236,76,128,94,c.fillStyle)
   }
   ink.map.needsUpdate=true
  }

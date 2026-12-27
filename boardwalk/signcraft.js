@@ -1,3 +1,4 @@
+import {bezel,letter} from './label-art.js';
 // Carved kiosk plaques share an edge and mounting hardware. Each business
 // has its own mark and paint finish. Ink is generated once at construction.
 const gold='#ffe09b',ivory='#fff5d8',ink='#102333';
@@ -66,18 +67,10 @@ export function shopMark(label,w,h){
   g.strokeStyle='rgba(255,229,142,.048)';g.lineWidth=1.7;g.beginPath();g.moveTo(0,y);
   g.bezierCurveTo(W*.31,y+12*Math.cos(j*2),W*.8,y+Math.sin(j)*11,W,y-2);g.stroke()
  }
- g.strokeStyle=trim;g.lineWidth=H*.025;g.beginPath();
- for(const [x,y] of [[.04,.2],[.2,.04],['r',.04],['f',.2],['f',.80],['r',.96],[.2,.96],[.04,.80]]){
-  g.lineTo(x==='r'?W-.2*H:x==='f'?W-.04*H:x*H,y*H)
- }
- g.closePath();g.stroke();
- for(const x of [.14*H,W-.14*H]){g.fillStyle=trim;g.beginPath();g.arc(x,H*.5,H*.032,0,2*Math.PI);g.fill()}
- const hasIcon=W/H>3.1,ox=hasIcon?.97*H:.17*H;
- if(hasIcon)etch(g,k,.527*H,H*.50,.343*H,trim);
- const width=W-ox-.225*H,center=ox+width*.5;
- g.textAlign='center';g.textBaseline='middle';
- g.font='bold '+Math.min(.624*H,width/Math.max(1,t.length)*1.685)+'px '+(main&&k!=='wheel'?'Georgia,serif':'Arial,sans-serif');
- g.fillStyle='#081a21';g.fillText(t,center,H*.57,width);
- g.fillStyle=ivory;g.fillText(t,center,H*.524,width);
+ bezel(g,W,H,.032*H,.046*H,'albedo',W/H>=3.1);
+ const icon=W/H>3.1,left=icon?1.10*H:.18*H,right=icon?.37*H:.18*H;
+ if(icon)etch(g,k,.662*H,H*.50,.304*H,trim);
+ g.font='bold '+.748*H+'px '+(main&&k!=='wheel'?'Georgia,serif':'Arial,sans-serif');
+ letter(g,t,(W+left-right)*.5,H*.5,W-left-right,.641*H,ivory,.038*H);
  return c
 }

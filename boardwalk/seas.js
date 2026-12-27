@@ -72,7 +72,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   depth=Math.min(bed()-.65,depth+clamp(goal-depth,-dt*3.5,dt*2.95))
  }
  function passage(x,z){
-  if(z<5.52||z>shore||Math.abs(x)>land.entranceWidth(z)+1.52)return false;
+  if(z<land.underpassStart||z>shore||Math.abs(x)>land.entranceWidth(z)+1.52)return false;
   if(pierPiles.some(([px,pz])=>Math.abs(x-px)<.46&&Math.abs(z-pz)<.46))return false;
   return true
  }

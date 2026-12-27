@@ -1,3 +1,4 @@
+import {bezel,letter} from './label-art.js';
 // All measurements in metres. Gaps between the six sections of ironwork
 // line up with the dashed crossings, the curb ramps and the visitor routes.
 import * as T from './three.js?v=18a1fb25';
@@ -224,7 +225,8 @@ function signage(parent,b){
  a.fillStyle='#ffffdd';a.beginPath();a.moveTo(180,93);a.lineTo(271,224);a.lineTo(180,224);a.fill();
  a.font='bold 64px Georgia';a.fillText('TYDRATION',309,132,423);a.font='bold 84px Georgia';a.fillText('PIER',306,214);
  a.font='bold 37px Arial';a.fillText('SAIL   /   SWIM   /   DIVE',310,303,418);
- a.strokeStyle='#fff4ca';a.lineWidth=6;a.strokeRect(11,11,746,388);
+ bezel(a,768,410,6,9,'albedo',false);
+ bezel(g,960,512,5,9,'albedo',false);
  const map=signInk(canvas),poster=signInk(ad);
  for(const s of [-1,1]){
   const x=-12+s*1.36;
@@ -237,8 +239,9 @@ function signage(parent,b){
  for(const [x,y,z,w,t,d] of [[-12,3.47,-16.394,4.28,'SHORE STREET',-1],[-38,2.74,-15.19,3.34,'THE SCOOP',-1],[12,3.01,-15.68,3.1,'MORNING TIDE',-1],[-54,3.35,-16.69,3.23,'BANDSTAND',-1]]){
   const c=document.createElement('canvas');c.width=960;c.height=150;
   const a=c.getContext('2d');a.fillStyle=x===-38?'#994a3d':x===12?'#235f55':'#0b3046';a.fillRect(0,0,960,150);
-  a.strokeStyle='#f7cd89';a.lineWidth=5;a.strokeRect(10,10,940,130);a.fillStyle='#fff4d9';a.font='bold 98px Georgia';a.textAlign='center';
-  a.fillText(t,480,111,875);
+  bezel(a,960,150,6,7);
+  a.font='bold 111px Georgia';
+  letter(a,t,480,75,839,91,'#fff4d9',4);
   b.box(x,y,z,w+.09,w*.156+.09,.118,0xb98645);
   for(const k of [-1,1]){
    // Anchor every sign into the eave, including the two tapered roofs.

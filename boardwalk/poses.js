@@ -48,7 +48,7 @@ export function actions(v,r,group){
  function apply(dt,moving,low=0,surfStage='',surfTime=0,speed=0){
   v.fingers.fill(0);
   group.userData.showCup149=false;
-  const cup=group.userData.cup149&&(!surfStage||surfStage==='idle')&&!low&&!kind;
+  const cup=(group.userData.cup149||group.userData.tasting)&&(!surfStage||surfStage==='idle')&&!low&&!kind;
   const mounted515=['atv','ski','rescue','surfboard'].includes(surfStage);
   const chore=group.userData.work517,pull=group.userData.pull517;
   const prep=group.userData.divePrep;
@@ -375,6 +375,13 @@ export function actions(v,r,group){
    return
   }
   if(cup){
+   const sample=group.userData.tasting;
+   if(sample){
+    const bite=Math.pow(.5-.5*cos(sample*3.04),2);
+    k=1;body(.062*bite,0,0,.142*bite);
+    arm('Right',[-.253+.14*bite,1.134+.222*bite,.255-.134*bite],[.43+.137*bite,.081+.199*bite,1],1.32);
+    return
+   }
    // Keep the left arm in its walking cycle while the right hand steadies the cup.
    const sip=group.userData.sip150||0;
    k=1;arm('Right',[-.323+.165*sip,1.156+.021*Math.sin(3*v.life)+.128*sip,.294+.052*sip],[.24+.34*sip,.076+.25*sip,1],1.27);
@@ -527,6 +534,23 @@ export function actions(v,r,group){
     arm('Right',[-.24,1.455+.037*sin(t*6),.394],[.05,.15,1],1.85);
     break;
    case 'sit':
+    if(group.userData.bench){
+     // Ease the hips onto the seat, keeping the feet below the knees.
+     // The network position remains on the pedestrian side of the bench.
+     const bench=group.userData.bench,p=group.parent.position,scale=group.scale;
+     const x=k*(bench.x+Math.max(-.546,Math.min(.546,p.x-bench.x))-p.x)/scale.x;
+     const z=k*(bench.z-p.z)/scale.z,dy=k*((.48-group.position.y)/scale.y+.124-pos('Hips')[1]);
+     for(let j=0;j<v.body.n;j++){
+      W[16*j+12]+=x;W[16*j+13]+=dy;W[16*j+14]+=z
+     }
+     body(.091+.168*sin(Math.PI*k),0,0,.053+.034*sin(t*2));
+     for(const [s,g] of both){
+      reach(s+'UpLeg',s+'Leg',s+'Foot',[x+.138*g,.109,z+.492],[g*.075,.32,1]);
+      direct(s+'Foot',s+'ToeBase',[.077*g,-.48,.846]);
+      arm(s,[x+.207*g,.711,z+.341],[-.29*g,-.411,1])
+     }
+     break
+    }
     crouch(.815*k,0,k*.8);
     body(.12,0,.03,.11+.036*sin(t*2));
     for(const [s,g] of both)arm(s,[.251*g,.424,.353],[-.38*g,-.172,1]);

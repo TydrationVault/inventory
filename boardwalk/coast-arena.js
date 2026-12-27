@@ -1,3 +1,4 @@
+import {letter} from './label-art.js';
 // All dimensions are in arena metres. The stage and hall crowd still own
 // their own poses and LODs. No spot in the rig creates a real light.
 import * as T from './three.js?v=18a1fb25';
@@ -222,16 +223,16 @@ function scores(room,small){
    const x=i===0?165:603,bright=i?'#ff705e':'#69e1ff';
    g.fillStyle=i?'#631633':'#0a406d';g.fillRect(x-164,2,328,152);
    g.fillStyle=bright;g.fillRect(x-164,2,328,6);
-   g.fillStyle='#fff2d4';g.font='900 34px Arial';g.fillText(lastNames[i],x,39,301);
+   g.fillStyle='#fff2d4';g.font='900 34px Arial';letter(g,lastNames[i],x,38,292,34,g.fillStyle);
    g.fillStyle=bright;g.font='900 46px Arial';
    const hp=health[i];
    const line=end?(end===3?'DRAW':end===i+1?'WINNER':'FINAL'):hp>=0?hp+'%':'READY';
-   g.fillText(line,x,92,298);
+   letter(g,line,x,92,289,42,g.fillStyle);
    g.fillStyle='#141b31';g.fillRect(x-145,128,290,13);g.fillStyle=bright;
    const width=hp<0?290:2.9*hp;
    g.fillRect(i?x+145-width:x-145,128,width,13)
   }
-  g.fillStyle='#ffcd72';g.font='900 49px Georgia';g.fillText('VS',384,77,87);
+  g.fillStyle='#ffcd72';g.font='900 49px Georgia';letter(g,'VS',384,78,82,55,g.fillStyle);
   ink.map.needsUpdate=true
  }
  draw(-1,null);return draw

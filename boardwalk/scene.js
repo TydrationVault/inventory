@@ -1,3 +1,6 @@
+import {coastalNeon} from './coast-neon.js';
+import {buildAmenities} from './coast-amenities.js';
+import {buildPromenade} from './coast-promenade.js';
 import {attachLaser} from './coast-laser.js';
 import {attachCarnival} from './coast-fair.js';
 import {buildCounters} from './coast-counters.js';
@@ -280,7 +283,10 @@ export async function coast(scene,renderer,signal){
  scene.add(light,light.target,fill);
  scene.fog=new T.FogExp2(0xffd7bf,.0088);
  entrance(scene);
+ const neon=coastalNeon(scene,uniform,signal);
  const shore=coastalKit(scene,signal);
+ buildPromenade(shore);
+ buildAmenities(shore);
  scene[Symbol.for('boardwalk.shoreKit')]=shore; signal?.addEventListener('abort',()=>delete scene[Symbol.for('boardwalk.shoreKit')],{once:true});
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
@@ -559,6 +565,7 @@ export async function coast(scene,renderer,signal){
  update.depth517=(camera,t,flying=false)=>{
   showStreet(camera,renderer.shadowMap.needsUpdate);
   shore.tick(camera.position,uniform.night518.value,uniform.lightMode.value,renderer.shadowMap.needsUpdate);
+  neon();
   if(flying){
    // World-space wave coordinates keep the ocean still as the horizon
    // mesh follows the camera. No new tiles are allocated while travelling.

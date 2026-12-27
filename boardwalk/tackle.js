@@ -1,3 +1,4 @@
+import {coastInk,weather} from './coast-finish.js';
 import {launch,ripples} from './coast-boats.js';
 import {coastalKit} from './coast-kit.js';
 import {tourStops,moor,hullWidth} from './fishing-route5166.js?v=18cdd21ccb';
@@ -79,8 +80,8 @@ export function batch(){
 // Keep mipmaps for stability when moving down the pier. Anisotropy
 // preserves fine lettering on boards approached at an oblique angle.
 export function signInk(canvas,settings={}){
- const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
- const ink=new T.MeshBasicMaterial({map,...settings});
+ const ink=coastInk(canvas,{emissiveIntensity:.52,roughness:.84,...settings});
+ ink.map.anisotropy=8;
  ink.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
    'diffuseColor *= texture2D(map, vMapUv, -0.48);');
@@ -98,7 +99,7 @@ export function sign(parent,w,h,x,y,z,label){
   rim.box(0,v*(h*.5+.008),.007,w+.042,lip,.04,0xcc914c);
   rim.box(v*(w*.5+.008),0,.007,lip,h+.01,.04,0x89512a)
  }
- rim.mesh(frame)
+ weather(rim.mesh(frame))
 }
 // One etched brass plate design. All six bays share its texture and a
 // single draw call, with the point of the crest facing open water.
@@ -166,7 +167,7 @@ function fishingPlates(scene){
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
  geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
- geo.setIndex(idx);
+ geo.setIndex(idx);geo.computeVertexNormals();
  const mesh=new T.Mesh(geo,signInk(atlas,{alphaTest:.48,toneMapped:false}));
  mesh.name='Casting marks';scene.add(mesh)
 }

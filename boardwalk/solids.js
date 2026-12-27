@@ -1,5 +1,8 @@
+import {amenitySolids,amenityRoofs} from './amenity-layout.js';
+import {stringSolids} from './light-layout.js';
+import {flights,promenadeY,rampHeight} from './promenade-layout.js';
 import {sandSolids,sandSign,pierPiles,rentals,welcome,loungeShifts,shifted} from "./beach.js?v=7f56554600";
-import {fairSolids,vaultCenter,pierPlan,approachLamps} from './layout.js?v=0728212e06';
+import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
 // Short strips follow the garage's 8 degree yaw. Keep the service
@@ -16,21 +19,18 @@ function bay(l,r,t,b,lo,hi){
 // One dimension for the taper, guardrails, gateway, and walk boundary.
 // The iron posts are centred on the handrail where it crosses the arch.
 export const entranceWidth=z=>5-(5-pierPlan.stem)*Math.max(0,Math.min(1,(z-1)/6));
-const gateZ=2.77;
-export const pierGate={z:gateZ,x:entranceWidth(gateZ)-.1,sill:7.76,board:4.38,unit:.577,mid:6.49,hanger:1.39};
+const gateZ=2.77,gateBase=rampHeight(gateZ),drop=2+1.15*(gateZ-1)/7-gateBase;
+export const pierGate={z:gateZ,x:entranceWidth(gateZ)-.1,sill:7.76-drop,board:4.38,unit:.577,mid:6.49-drop,hanger:1.39};
 const {x:gx,z:gz,sill,unit,mid,board}=pierGate;
 const streetBench=x=>[
  [x-.9,x+.9,-17.235,-16.75,0,.45,'wood'],
  [x-.9,x+.9,-17.29,-17.18,0,.91,'wood'],
  ...[-.75,.75].map(t=>[x+t-.034,x+t+.034,-17.20,-16.81,0,.68,'wood'])
 ];
-const deckBench=x=>[
- [x-.75,x+.75,-2.14,-1.677,2,2.46,'wood'],
- [x-.75,x+.75,-2.155,-2.09,2,2.86,'wood']
-];
 const [marqueeX,marqueeZ]=sandSign;
 export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
 export default [
+ ...amenitySolids,
  ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
  ...dockSolids,...fairSolids,...sandSolids,
  ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.696-.22,s*5.696+.22,z-.83,z+.83,2,2.95])) ,
@@ -57,11 +57,6 @@ export default [
   [x-6,x+6,-17.64,-17.56,0,1,'street'],
   ...[-6,-4,-2,0,2,4,6].map(t=>[x+t-.051,x+t+.051,-17.65,-17.55,0,1.1,'street'])
  ]),
- [-46.24,-45.76,-17.44,-16.96,0.0,4.99],
- [-22.24,-21.76,-17.44,-16.96,0.0,4.99],
- [6.76,7.24,-17.44,-16.96,0.0,4.99],
- [34.71,35.19,-17.44,-16.96,0.0,4.99],
- [47.76,48.24,-17.44,-16.96,0.0,4.99],
  // Bandstand, kiosks, shelter and café. The extended roofs are independent of the bases.
  [-56.6,-51.4,-16.55,-11.35,0,4.2],
  [-54.92,-53.08,-11.48,-10.16,0,1.08,'wood'],
@@ -76,22 +71,13 @@ export default [
  [14.555,14.725,-15.725,-15.555,0,3.8],
  [14.555,14.725,-10.445,-10.275,0,3.8],
  ...[-32,16.5,32.5].flatMap(streetBench),
- // Deck seating, lamps and telescopes
- ...[-57,-37.4,28.16,48,60].flatMap(deckBench),
- [-55.01,-54.59,-1.89,-1.47,1.99,5.97],
- [-29.91,-29.49,-1.89,-1.47,1.99,5.97],
- [-15.41,-14.99,-1.89,-1.47,1.99,5.97],
- [25.79,26.21,-1.89,-1.47,1.99,5.97],
- [43.19,43.61,-1.89,-1.47,1.99,5.97],
- [-22.26,-21.74,-2.4,-1.59,2,3.67],
- [13.74,14.26,-2.4,-1.59,2.0,3.67],
+ // Only the edges of the three shallow stairways are solid.
+ ...flights.flatMap(([l,r,a,b])=>[l+.085,r-.085].map(x=>[x-.074,x+.074,a-.064,b+.064,0,1.38])),
  // Telescopes, beach prop and gate
  [2.39,2.99,57.74,58.26,3.15,4.82],
  [-2.99,-2.39,49.74,50.26,3.15,4.82],
- // Lamp posts follow the long approach.
- ...approachLamps.flatMap(z=>[-pierPlan.lamp,pierPlan.lamp].map(x=>[
-  x-.19,x+.19,z-.19,z+.19,2+1.15*Math.min(1,(66-z)/7),9.3
- ])),
+ // Slim timber posts, roof sockets and the pier strings.
+ ...stringSolids,
  // The raised observation deck is accessed via the central stairs.
  [-52.2,-47.8,54.8,59.2,0,7.6],
  ...[-50.78,-49.22].map(x=>[x-.045,x+.045,49.4,54.8,0,3.64]),
@@ -107,8 +93,8 @@ export default [
  ...[55,62.88].map(z=>[-73,-63.5,z,z+.12,.86,1.93]),
  [-63.62,-63.5,55,60,.86,1.93],[-63.62,-63.5,62,63,.86,1.93],
  [-71.48,-67.76,56.23,61.07,.86,5.16],[-67.76,-66.12,58.04,60.76,.86,4.24],
- ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,2,sill]),
- [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,2,4.08],
+ ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,gateBase-.05,sill]),
+ [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,promenadeY,promenadeY+2.08],
  // Posts line up with the edge of the sculpture sign.
  ...[-2,2].map(t=>[marqueeX+t-.11,marqueeX+t+.11,marqueeZ-.11,marqueeZ+.11,0,4.64]),
  [rentals.x-2.5,rentals.x+2.5,rentals.z-1.65,rentals.z+1.65,0,3.3],
@@ -144,6 +130,7 @@ export default [
 
 // Overhangs stop the camera and constrain jumps while leaving the floor clear.
 export const roofs=[
+ ...amenityRoofs,
  // Lintel, suspended directions and curved corner knees. The full floor
  // and the two former post locations stay open for players and pets.
  [-gx-.315,gx+.315,gz-.325,gz+.325,sill-.084,sill+2.465],

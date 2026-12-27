@@ -223,6 +223,9 @@ function braceBolt(b){
 }
 
 function upright(b){
+ b.box(0,.081,0,.497,.189,.495,'stone:#dccaa1');
+ b.box(0,.194,0,.42,.063,.429,oak);
+
  b.box(0,1.99,0,.294,4.04,.29,timber);
  b.box(0,1.98,0,.31,2.99,.197,pine);
  b.box(0,.28,0,.36,.56,.36,iron);
@@ -240,7 +243,10 @@ function upright(b){
 
 function arch(b){
  const [x,z]=gates[0];
- for(const s of [-1,1])b.repeat('ATV gantry post',x,0,z+s*line,s<0?Math.PI:0,upright);
+ for(const s of [-1,1]){
+  b.repeat('ATV gantry post',x,0,z+s*line,s<0?Math.PI:0,upright);
+  b.repeat('ATV grass tuft',x-s*.19,0,z+s*(line+.37),s*.6,verge,.79)
+ }
  b.box(x,3.57,z,.18,.703,line*2,timber);
  for(const y of [3.196,3.94])b.box(x,y,z,.258,.091,line*2+.48,orange);
  for(let i=0;i<20;i++)for(let j=0;j<2;j++){

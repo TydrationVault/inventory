@@ -1,35 +1,15 @@
-import {pierPlan,arcadeRails,arcadePiles,approachLamps} from './layout.js?v=0728212e06';
+import {hangLights} from './coast-strings.js';
+import {pierPlan,arcadeRails,arcadePiles} from './layout.js?v=0728212e06';
 // Replacement piers. Keep the collision and interaction coordinates in
 // land, dock and fishing-route as the source of all walking heights.
-import {lift517,entranceWidth} from './land.js?v=2612271115';
+import {rampHeight as deck,rampEnd,underpassStart} from './promenade-layout.js';
+import {entranceWidth} from './land.js?v=2612271115';
 import {pierPiles} from './beach.js?v=7f56554600';
-import {centerZ,radius,railR,steps,turn,polar,lampPositions} from './dock.js?v=7f56554600';
+import {centerZ,radius,railR,steps,turn,polar} from './dock.js?v=7f56554600';
 import {buildHarbor,fishingPier,swimLadder,course,decking,pile,rail,span,baluster,
  oak,cedar,pine,navy,blue,iron,gold,cream,amber,dark} from './harbor518.js';
 
-const sides=[-1,1],pi=Math.PI,deck=z=>2+lift517(z);
-
-// All cut glass panes are emissive. This single instanced pattern is
-// dimensioned from the foot to the centre of the existing lamp halos.
-function lantern(b){
- const shaft=(y,Y,r,R,m,n=8)=>b.tube(0,y,0,0,Y,0,r,R,m,n);
- shaft(0,.13,.19,.19,iron);
- shaft(.13,.46,.158,.115,navy);
- shaft(.46,.518,.141,.135,gold);
- shaft(.518,3.031,.084,.062,navy);
- shaft(2.792,2.851,.099,.098,gold);
- shaft(3.02,3.153,.073,.203,iron,6);
- shaft(3.153,3.191,.231,.231,gold,6);
- shaft(3.19,3.711,.184,.228,'glow:#ffe2a3',6);
- shaft(3.709,3.764,.251,.271,navy,6);
- shaft(3.764,3.803,.306,.305,gold,6);
- shaft(3.803,3.994,.306,.091,navy,6);
- shaft(3.994,4.108,.092,.018,gold,6);
- for(let i=0;i<6;i++){
-  const a=pi*i/3,c=Math.cos(a),s=Math.sin(a);
-  b.tube(c*.186,3.184,s*.186,c*.231,3.72,s*.231,.018,.018,iron,4)
- }
-}
+const sides=[-1,1],pi=Math.PI;
 
 // +Z is the seat front. Stand the back against the rail and face inward.
 function bench(b){
@@ -58,16 +38,46 @@ function approach(kit){
  const b=kit.build('Pier • sand crossing');
  b.caster(false);
  // Every change of grade or width terminates one plank course.
- const cuts=[-1,1,7,8,59,66];
+ const cuts=[-1,1,7,underpassStart,rampEnd,59,66];
  let row=0;
  for(let j=1;j<cuts.length;j++){
   const a=cuts[j-1],length=cuts[j]-a,n=Math.round(length/.379);
+  const end=cuts[j],w=entranceWidth(a),W=entranceWidth(end);
+  const y=deck(a),Y=deck(end);
+  // The joist follows both the change of grade and the tapered entrance.
+  b.caster(true);
+  b.quad([-w,y-.077,a],[-W,Y-.077,end],[W,Y-.077,end],[w,y-.077,a],dark);
+  b.quad([-w,y-.311,a],[w,y-.311,a],[W,Y-.311,end],[-W,Y-.311,end],cedar);
+  b.caster(false);
+  for(const s of sides){
+   const x=s*w,X=s*W;
+   b.quad([x,y-.321,a],[X,Y-.321,end],[X,Y-.059,end],[x,y-.059,a],navy);
+   b.quad([x,y-.199,a],[X,Y-.199,end],[X,Y-.16,end],[x,y-.16,a],gold);
+   // Keep the low part of the incline closed to players and ATVs.
+   // Conforming cedar boards finish exactly where the underpass begins.
+   if(end<=underpassStart){
+    for(let i=0;i<n;i++){
+     const z=a+length*i/n+.003,Z=a+length*(i+1)/n-.003;
+     const u=s*(entranceWidth(z)-.068),v=s*(entranceWidth(Z)-.068);
+     b.quad([u,-.03,z],[v,-.03,Z],[v,deck(Z)-.28,Z],[u,deck(z)-.28,z],
+      i%3===0?'wood:#c27c43':i%3===1?cedar:'wood:#ba6f3a')
+    }
+    const pitch=-Math.atan2(length,X-x);
+    b.box((x+X)/2,.026,(a+end)/2,Math.hypot(X-x,length),.096,.156,dark,0,pitch)
+   }
+  }
   for(let i=0;i<n;i++){
    const z=a+i*length/n,Z=a+(i+1)*length/n;
-   const w=entranceWidth((z+Z)*.5);
-   course(b,-w,w,z,Z,deck(z),deck(Z),row++)
+   const width=entranceWidth((z+Z)*.5);
+   course(b,-width,width,z,Z,deck(z),deck(Z),row++)
   }
  }
+ const lip=deck(underpassStart)-.31;
+ b.caster(true);
+ b.box(0,lip/2-.016,underpassStart-.081,2*pierPlan.stem-.116,lip+.032,.158,navy);
+ b.caster(false);
+ for(let i=-8;i<=8;i++)b.box(.346*i,lip/2,underpassStart,.334,lip,.018,i%3?cedar:'wood:#b77543');
+ b.box(0,lip-.09,underpassStart,6.06,.176,.116,dark);
  // The paired edge bents leave the full middle of the underpass clear.
  // Their feet, including the wide ATV crossing, match the collision list.
  for(const [x,z] of pierPiles){
@@ -84,22 +94,26 @@ function approach(kit){
    b.box(x+s*.194,2.444,z,.044,.072,.072,gold)
   }
  }
- for(const z of [9,13,17,21,25,29,33,37,41,45,49,53,57,59])
-  b.box(0,2.931,z,2*pierPlan.stem-.2,.274,.204,cedar);
+ for(const z of [13,17,21,25,29,33,37,41,45,49,53,57,59])
+  b.box(0,deck(z)-.319,z,2*pierPlan.stem-.2,.149,.204,cedar);
  for(const s of sides){
   const x=pierPlan.rail*s;
-  // The entrance rails already present on the gate end at 7.02 m.
-  span(b,x,deck(7.02),7.02,x,deck(8),8);
-  rail(b,x,8,x,59,deck(8));
-  rail(b,x,59,x,66,deck(59),2);
-  pile(b,pierPlan.pile*s,64.81,deck(64.81));
-  for(const z of approachLamps){
-   b.repeat('Promenade lanterns',s*pierPlan.lamp,deck(z),z,0,lantern);
-   for(const d of sides){
-    const p=z+d*.627;
-    b.box(s*(pierPlan.rail-.02),deck(p)+.987,p,.178,.052,.115,amber,z>59?.163:0)
+  // Both axes and the height change along the first return. Run a
+  // local X beam along its true three-dimensional direction.
+  for(const [a,c] of [[-1,1],[1,7]]){
+   const u=s*(entranceWidth(a)-.1),v=s*(entranceWidth(c)-.1);
+   const dy=deck(c)-deck(a),h=Math.hypot(c-a,v-u);
+   for(const H of [.331,.612,.984]){
+    const cap=H>.9;
+    b.box((u+v)/2,(deck(a)+deck(c))/2+H,(c+a)/2,Math.hypot(h,dy)+.015,
+     cap?.098:.064,cap?.163:.074,cap?pine:oak,0,-Math.atan2(c-a,v-u),Math.atan2(dy,h))
    }
   }
+  for(const z of [-1,1,3.97,5.5])baluster(b,s*(entranceWidth(z)-.1),deck(z),z);
+  rail(b,x,7,x,rampEnd,deck(7),deck(rampEnd));
+  rail(b,x,rampEnd,x,59,deck(rampEnd));
+  rail(b,x,59,x,66,deck(59),2);
+  pile(b,pierPlan.pile*s,64.81,deck(64.81));
  }
  b.finish()
 }
@@ -171,8 +185,6 @@ function roundDeck(b){
   if(i===11||i===36||i===47)baluster(b,X,2,Z,-t);
   if(i%2===0)b.box(u,2.988,v,.192,.07,.18,amber,0,-(a+t)/2)
  }
- for(const [x,y,z] of lampPositions)
-  b.repeat('Compass lanterns',x,2,z,0,lantern,[.912,(y-2)/3.476,.912]);
  for(const i of [5.5,10.5,20.5,29.5,39.5,44.5]){
   const [x,y,z]=polar(15.501,turn*i,2);
   b.repeat('Roundhouse benches',x,y,z,-turn*i,bench)
@@ -228,5 +240,5 @@ export function buildPier(kit){
  const plaza=kit.build('Pier • compass landing');
  roundDeck(plaza);compass(plaza);
  plaza.finish();
- buildHarbor(kit)
+ buildHarbor(kit);hangLights(kit)
 }

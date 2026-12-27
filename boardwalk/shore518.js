@@ -1,3 +1,5 @@
+import {letter} from './label-art.js';
+import {weather} from './coast-finish.js';
 // Quiet, local scenery. Guests don't have accounts or compete for room slots.
 import * as T from './three.js?v=18a1fb25';
 import {batch,signInk} from './tackle.js?v=2612271115';
@@ -132,8 +134,8 @@ function directory(scene,x,y,z,side,rows,gateway=false){
   g.strokeStyle=tint;g.lineWidth=24;g.lineJoin='round';g.lineCap='round';
   g.beginPath();g.moveTo(0,57);g.lineTo(0,-55);g.moveTo(-53,-3);g.lineTo(0,-56);g.lineTo(53,-3);g.stroke();g.restore();
   g.textAlign='center';g.textBaseline='middle';g.font='bold 137px Georgia,serif';
-  g.fillStyle='#071929';g.fillText(text,dir<0?798:642,121,966);
-  g.fillStyle='#fff4d8';g.fillText(text,dir<0?798:642,113,966);g.restore();
+  letter(g,text,dir<0?798:642,110,949,125,'#fff4d8',6);
+  g.restore();
   for(const j of [-1,1])frame.tube(j*(w/2-.24),y+.126,d-.006,j*(w/2-.24),y+.126,d+.017,.024,.021,0xffce74,7)
  }
  const brace=gateway?pierGate.hanger:.86;
@@ -144,8 +146,9 @@ function directory(scene,x,y,z,side,rows,gateway=false){
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));
  geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ geometry.computeVertexNormals();
  group.add(new T.Mesh(geometry,signInk(c)));
- frame.mesh(group).castShadow=false
+ weather(frame.mesh(group)).castShadow=false
 }
 function wayfinding(scene){
  const frame=batch();

@@ -1,3 +1,4 @@
+import {bezel,letter} from './label-art.js';
 // Item Wheel · the server selects the award. Every surface uses the same
 // angular boundaries, including the narrow orange grand-prize sector.
 import {mountWheel516} from './wheel516.js?v=2612271115';
@@ -88,7 +89,7 @@ function marquee(canvas,event,landed){
  const f=g.createLinearGradient(0,0,1024,0);
  f.addColorStop(0,special?'#862d0a':'#17415b');f.addColorStop(.5,special?'#c5510c':'#462865');f.addColorStop(1,special?'#862d0a':'#17415b');
  g.fillStyle=f;g.fillRect(0,0,1024,256);g.textBaseline='middle';g.textAlign='center';
- g.lineWidth=5;g.strokeStyle=special?'#ebbb4c':'#67d3cd';g.strokeRect(8,8,1008,240);
+ bezel(g,1024,256,7,8,'albedo',false);
  const name=event?.name||'Player',img=landed&&icons[event.slot];
  const hasIcon=img?.complete&&img.naturalWidth;
  if(hasIcon){
@@ -96,11 +97,11 @@ function marquee(canvas,event,landed){
   g.strokeStyle='#ffdb83';g.lineWidth=5;g.stroke();
   g.drawImage(img,35,33,190,190)
  }
- const x=hasIcon?620:512,w=hasIcon?735:950;
+ const x=hasIcon?620:512,w=hasIcon?699:919;
  g.font=landed?'bold 70px Arial':'900 108px Georgia';g.fillStyle='#ffdf8c';
- g.fillText(landed?(special?'★ '+name+' WON ★':name+' won'):event?name:'ITEM WHEEL',x,78,w);
+ letter(g,landed?(special?'★ '+name+' WON ★':name+' won'):event?name:'ITEM WHEEL',x,82,w,89,g.fillStyle,4);
  g.font=landed?'900 82px Georgia':'bold 68px Arial';g.fillStyle=special?'#ffffeb':'#affff4';
- g.fillText(landed?prizes[event.slot].name:event?'SPINNING…':'FREE EVERY 3 HOURS',x,181,w)
+ letter(g,landed?prizes[event.slot].name:event?'SPINNING…':'FREE EVERY 3 HOURS',x,181,w,76,g.fillStyle)
 }
 // A five-second spin starts with the same reach, tug and sidestep used
 // by the ticket cabinet. Use real elapsed time, including late joins.

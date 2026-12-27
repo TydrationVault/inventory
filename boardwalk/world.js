@@ -1,3 +1,4 @@
+import {amenities} from './promenade-use.js';
 import {mobile,pixelRatio} from './coast-performance.js';
 import {watchPlayers} from './spectator518.js';
 import {shoreTools} from './shoretools173.js?v=173';
@@ -217,7 +218,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  m.y=support(m.x,m.z)[0];
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
- function zoom(amount){if(tools173?.zoom(amount))return;desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
+ function zoom(amount){if(town?.amenities?.zoom(amount)||tools173?.zoom(amount))return;desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
  const meter=document.createElement('div');
  meter.style.cssText='position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:1px solid #ffffff45;border-radius:9px;padding:6px 9px;background:#071f39dd;color:#acefda;pointer-events:none;font:bold 13px/16px monospace';
  let meterStart=0,frames=0;
@@ -692,7 +693,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   a.model?.surf?.((self&&job?.dive)||wet&&a.air.flying?'idle':pose==='sail'?'ski':pose,time);
   // A tiny interpolation correction should not reset the dance rig.
-  tools173.pose(a);wheelActor(a,dt);
+  tools173.pose(a);wheelActor(a,dt);town?.amenities?.pose(a,dt);
   const contact=a.model?.update(dt,a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,a.air,a.low);
   tools173.visual(a);
   if(a.model){
@@ -825,6 +826,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
    let [x,z,dx,dy,jog,jump]=input.poll(dt);
+   if(town.amenities.look(x,z,dx,dy,jump))dx=dy=0;
    tools173.step(dt,x,z,dx,dy,jog,jump);
    if(tools173.flying||tools173.scanning){
     input.stand();jog=jump=0;
@@ -910,6 +912,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    for(const a of views.values()){a.pivot.visible=false;a.tag.style.display="none"}
    if(watching){
     player.pivot.visible=true;tags();bubbles()
+   }else if(town.amenities.view()){
+    for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null}
+    layoutSpeech(crowd,width,height,[])
    }else if(current){
     current.frame();
     for(const a of crowd){
@@ -1046,7 +1051,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
      easy=lag=0;resizeDisplay()
     }
    }
-   town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);
+   town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);town.amenities.hold();
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    course?.tick(time,cam,p,!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
    stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
@@ -1094,7 +1099,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   window.addEventListener('blur',stop,{signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},{signal});
   wheel516=mountWheel516(scene,{signal});
-  fair=fairground(scene,prefs);beach=sandBeach(scene);
+  fair=fairground(scene,prefs);
   player=actor(me,true);
   tools173=shoreTools({scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,
    available:()=>!dead&&!paused&&!current&&!tour&&!room&&!job&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle')&&!town?.entering&&!window.hall516?.inside});
@@ -1107,7 +1112,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
    loadInteriors(signal),...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);
-  course=fishingTour(scene);
+  beach=sandBeach(scene);course=fishingTour(scene);
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,
     renderer,refresh(){renderer.shadowMap.needsUpdate=true},valid,surface});
   surf=surfRoute({scene,cam,signal,touring:()=>!!tour,root,m,player,audio,prefs,others,
@@ -1117,6 +1122,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    changed(){if(!dead){delay=0;broadcast()}}
   });
   town.surf=surf;
+  town.amenities=amenities({root,scene,cam,m,player,input,signal,act,
+   ready:()=>!dead&&!paused&&!room&&!tour&&!job&&!current&&!arcade&&!player.air.flying&&
+    !tools173.flying&&!tools173.scanning&&!town.entering&&!window.hall516?.inside&&
+    surf.pose==='idle'&&!surf.wet&&!window.bwActionPose});
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});

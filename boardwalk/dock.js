@@ -11,8 +11,8 @@ export const bayNumbers=[1,2,3,3,4,4,5,6],activeBays=[0,1,3,4,6,7];
 export const bayPoints=bayNumbers.map((number,id)=>({
  x:31.8,z:[79,82,85,91,94,97][number-1],yaw:Math.PI/2,number,retired:!activeBays.includes(id)
 }));
-export const lampPositions=lamps.map(i=>polar(railR,i*turn,5.39));
+export const lampPositions=lamps.map(i=>polar(railR,i*turn,7.644));
 export const dockSolids=[
  [counter.x-.07,counter.x+pierPlan.depth,counter.z-1.4,counter.z+1.4,2,5.04],
- ...lamps.map(i=>{const [x,,z]=polar(railR,i*turn,0);return [x-.12,x+.12,z-.12,z+.12,2,5.94]})
+ ...lamps.map(i=>{const [x,,z]=polar(railR,i*turn,0);return [x-.12,x+.12,z-.12,z+.12,2,7.78]})
 ];

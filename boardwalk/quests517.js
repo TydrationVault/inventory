@@ -3,7 +3,7 @@
 // shows them, reports the few things the server cannot see and points the way.
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
-import {sign} from './tackle.js?v=2612271115';
+import {sign,signInk} from './tackle.js?v=2612271115';
 import * as land from './land.js?v=2612271115';
 import {bayPoints} from './dock.js?v=7f56554600';
 import {market149,trainer149,kiosks} from './layout.js?v=0728212e06';
@@ -76,15 +76,19 @@ function badgeInk(kind){
   (new_?['#fff3bb','#ffc33f','#e08a1d']:['#dffff0','#5fe0b0','#168a72']).forEach((k,i)=>f.addColorStop(i/2,k));
   g.beginPath();g.arc(0,0,48,0,2*PI);g.fillStyle=f;g.fill();
   g.fillStyle='#07263b';g.font='900 84px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
-  g.fillText(new_?'!':'?',0,5)
+  const mark=new_?'!':'?',m=g.measureText(mark);
+  g.textBaseline='alphabetic';
+  g.fillText(mark,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)*.5)
  }else{
   g.beginPath();g.arc(0,0,40,0,2*PI);g.fillStyle='#0b2b42d9';g.fill();
   g.strokeStyle='#8fb0c4';g.lineWidth=5;g.stroke();
   g.fillStyle='#c6dbe8';g.fillRect(-16,-4,32,24);
   g.lineWidth=6;g.strokeStyle='#c6dbe8';g.beginPath();g.arc(0,-5,11,PI,0);g.stroke()
  }
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
- return new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})
+ const brass=g.createLinearGradient(0,-54,0,54);
+ brass.addColorStop(0,'#fff8d2');brass.addColorStop(.47,'#ffd26b');brass.addColorStop(1,'#aa611d');
+ g.strokeStyle=brass;g.lineWidth=4;g.beginPath();g.arc(0,0,lock?46:53,0,PI*2);g.stroke();
+ return signInk(c,{transparent:true,depthWrite:false,emissiveIntensity:.7})
 }
 function crew(env,onReady){
  const {scene,cam,m,signal,refresh}=env;

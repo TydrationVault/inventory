@@ -1,3 +1,4 @@
+import {bezel,letter} from './label-art.js';
 import {wheelStand} from './layout.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
@@ -51,9 +52,9 @@ export function mountWheel516(scene,options={}){
  const g=c.getContext('2d'),ink=g.createLinearGradient(0,0,0,256);
  ink.addColorStop(0,'#0b2c49');ink.addColorStop(.44,'#135579');ink.addColorStop(1,'#072640');
  g.fillStyle=ink;g.fillRect(0,0,1024,256);g.textAlign='center';
- g.font='900 111px Georgia';g.fillStyle='#ffdf8c';g.fillText('PRIZE WHEEL',512,125);
- g.font='bold 68px Arial';g.fillStyle='#affff4';g.fillText('FREE EVERY 3 HOURS',512,218);
- g.lineWidth=5;g.strokeStyle='#e8ab52';g.strokeRect(8,8,1008,240);
+ g.font='900 111px Georgia';g.fillStyle='#ffdf8c';letter(g,'PRIZE WHEEL',512,82,926,89,g.fillStyle,4);
+ g.font='bold 68px Arial';g.fillStyle='#affff4';letter(g,'FREE EVERY 3 HOURS',512,183,924,63,g.fillStyle);
+ bezel(g,1024,256,7,8,'albedo',false);
  const top=new T.Mesh(new T.PlaneGeometry(3.04,.762),coastInk(c,{emissiveIntensity:.34,bumpScale:.001}));top.position.set(0,3.65,.152);root.add(top);
  if(options.canvas)face.userData.marquee517=top;
  return face

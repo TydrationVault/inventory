@@ -1,3 +1,4 @@
+import {bezel,letter} from './label-art.js';
 import {coastalKit} from './coast-kit.js';
 import {buildHome,stoops} from './coast-homes.js';
 import {coastInk,weather} from './coast-finish.js';
@@ -45,12 +46,12 @@ function board(lot,tier,name,tint){
  for(const x of [-1.18,1.18])box(x,2.81,-.20,.07,.14,.08,gold);
  const mat=canvas(864,324,(g,w,h)=>{
   g.fillStyle='#'+tint.toString(16).padStart(6,'0');g.fillRect(0,0,w,h);
-  g.lineWidth=5;g.strokeStyle='#ffd683';g.strokeRect(10,10,w-20,h-20);
+  bezel(g,w,h,8,10,'albedo',false);
   g.fillStyle='#ffdf99';g.font='bold 35px Arial';g.fillText('T I E R   '+tier,w/2,53);
   for(const x of [114,539])g.fillRect(x,51,211,3);
   g.font='900 127px Arial';g.fillStyle='#fff7e4';
-  g.fillText(tier===1?'FREE HOME':'FOR SALE',w/2,156,752);
-  g.font='bold 59px Georgia,serif';g.fillText(name,w/2,258,760);
+  letter(g,tier===1?'FREE HOME':'FOR SALE',w/2,151,746,105,'#fff7e4',4);
+  g.font='bold 65px Georgia,serif';letter(g,name,w/2,255,720,57,'#fff4ce',2);
  });
  plane(parent,mat,3.09,1.16,0,2.18,-.145);
  weather(finish(b,parent),'paint')
@@ -127,10 +128,10 @@ function shopRow(parent,side){
   // pavement clear and identify the closed storefronts from both lanes.
   const paint=canvas(960,192,(g,w,h)=>{
    g.fillStyle=['#743426','#105450','#1c3862'][i];g.fillRect(0,0,w,h);
-   g.strokeStyle='#ffc582';g.lineWidth=4;g.strokeRect(10,10,w-20,h-20);
+   bezel(g,w,h,6,7);
    g.fillStyle='#fff9df';g.font=['bold 106px Georgia','italic bold 106px Georgia','bold 92px Arial'][i];
-   g.fillText(['Bay Books','Coral & Co.','SEA GLASS'][i],w*.5,78,w*.78);
-   g.fillStyle='#ffda97';g.font='bold 35px Arial';g.fillText('O P E N I N G    S O O N',w*.5,151,w*.62);
+   letter(g,['Bay Books','Coral & Co.','SEA GLASS'][i],w*.5,71,w*.78,90,'#fff9df',4);
+   g.fillStyle='#ffda97';g.font='bold 35px Arial';letter(g,'O P E N I N G    S O O N',w*.5,149,393,33,g.fillStyle);
    for(const k of [-1,1])g.fillRect(w*.5+221*k-(k<0?135:0),149,135,4)
   });
   box(x,3.619,-1.57,4.17,.898,.178,wood);

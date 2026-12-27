@@ -1,3 +1,4 @@
+import {letter} from './label-art.js';
 // Movable props share the booth's own coordinate frame, lighting and camera.
 // Projection and picking are mutual inverses, including rotated stands on the pier.
 import * as T from './three.js?v=18a1fb25';
@@ -274,13 +275,13 @@ function scoreBoard(scene,id){
   last=value;
   c.fillStyle='#08162c';c.fillRect(0,0,384,96);
   c.textAlign='center';c.textBaseline='middle';
-  c.font='900 51px sans-serif';c.fillStyle='#ffdc85';c.fillText('SCORE',110,52,184);
+  c.font='900 51px sans-serif';c.fillStyle='#ffdc85';letter(c,'SCORE',110,48,184,60,c.fillStyle);
   const digits=String(value).padStart(2,'0');
   for(let i=0;i<2;i++){
    const x=255+i*75;
    c.fillStyle='#28435c';c.fillRect(x-34,4,68,43);
    c.fillStyle='#1d314c';c.fillRect(x-34,49,68,43);
-   c.font='bold 92px monospace';c.fillStyle='#fff6ce';c.fillText(digits[i],x,54);
+   c.font='bold 92px monospace';c.fillStyle='#fff6ce';letter(c,digits[i],x,48,54,67,c.fillStyle);
    c.fillStyle='#0c172c91';c.fillRect(x-34,47,68,2)
   }
   map.needsUpdate=true
