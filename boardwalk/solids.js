@@ -1,11 +1,21 @@
-import {sandSolids,podiums,pierPiles,rentals,welcome,towerShift,chairShift,shifted} from "./beach.js?v=7f56554600";
-import {fairSolids,vaultCenter} from './layout.js?v=0728212e06';
+import {sandSolids,sandSign,pierPiles,rentals,welcome,loungeShifts,shifted} from "./beach.js?v=7f56554600";
+import {fairSolids,vaultCenter,pierPlan,approachLamps} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
+import {hubBoxes,hubRoofs} from './hub-layout.js';
+// Short strips follow the garage's 8 degree yaw. Keep the service
+// aisle and the space between parked machines open to pedestrians.
+function bay(l,r,t,b,lo,hi){
+ const s=Math.sin(-.14),c=Math.cos(-.14),n=Math.ceil((r-l)/.6);
+ return Array.from({length:n},(_,i)=>{
+  const a=l+(r-l)*i/n,h=l+(r-l)*(i+1)/n;
+  return [-106+a*c+b*s,-106+h*c+t*s,5.35+t*c-a*s,5.35+b*c-h*s,lo,hi]
+ })
+}
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 // One dimension for the taper, guardrails, gateway, and walk boundary.
 // The iron posts are centred on the handrail where it crosses the arch.
-export const entranceWidth=z=>5-Math.max(0,Math.min(1,(z-1)/6));
+export const entranceWidth=z=>5-(5-pierPlan.stem)*Math.max(0,Math.min(1,(z-1)/6));
 const gateZ=2.77;
 export const pierGate={z:gateZ,x:entranceWidth(gateZ)-.1,sill:7.76,board:4.38,unit:.577,mid:6.49,hanger:1.39};
 const {x:gx,z:gz,sill,unit,mid,board}=pierGate;
@@ -18,7 +28,7 @@ const deckBench=x=>[
  [x-.75,x+.75,-2.14,-1.677,2,2.46,'wood'],
  [x-.75,x+.75,-2.155,-2.09,2,2.86,'wood']
 ];
-const [marqueeX,marqueeZ]=podiums[0];
+const [marqueeX,marqueeZ]=sandSign;
 export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
 export default [
  ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
@@ -75,50 +85,56 @@ export default [
  [-22.26,-21.74,-2.4,-1.59,2,3.67],
  [13.74,14.26,-2.4,-1.59,2.0,3.67],
  // Telescopes, beach prop and gate
- [3.29,3.89,57.74,58.26,3.15,4.82],
- [-3.89,-3.29,49.74,50.26,3.15,4.82],
+ [2.39,2.99,57.74,58.26,3.15,4.82],
+ [-2.99,-2.39,49.74,50.26,3.15,4.82],
  // Lamp posts follow the long approach.
- ...[11.02,19.02,27.02,38.02,46.02,54.02,62.02].flatMap(z=>[-3.55,3.55].map(x=>[
+ ...approachLamps.flatMap(z=>[-pierPlan.lamp,pierPlan.lamp].map(x=>[
   x-.19,x+.19,z-.19,z+.19,2+1.15*Math.min(1,(66-z)/7),9.3
  ])),
- // Keep the original stair open up to Mack, with the hut and rails solid.
- shifted(towerShift,[-22.16,-17.84,12.21,18.36,0.0,6.01]),
- [-50.534,-50.479,44.59,48.42,0,3.06],[-49.521,-49.466,44.59,48.42,0,3.06],
+ // The raised observation deck is accessed via the central stairs.
+ [-52.2,-47.8,54.8,59.2,0,7.6],
+ ...[-50.78,-49.22].map(x=>[x-.045,x+.045,49.4,54.8,0,3.64]),
+ // Timber service bay, tool wall, tyres, rental counter and parked ATVs.
+ ...bay(-1.80,.80,1.02,1.8,0,1.045),
+ ...[-4.16,4.16].flatMap(x=>[-1.95,1.95].flatMap(z=>bay(x-.175,x+.175,z-.175,z+.175,0,3.13))),
+ ...bay(-4.01,.71,-2.14,-1.91,0,3.1),...bay(-3.85,-.13,-1.91,-1.12,0,1.03),
+ ...bay(-3.93,-2.54,.32,1,0,.91),...bay(1.17,3.83,-1.96,-1.15,0,1.63),
+ ...bay(2.81,3.81,.10,.72,0,1.14),
+ ...[[.8413,3.82],[3.3587,3.768]].flatMap(([x,z])=>bay(x-.625,x+.625,z-1.035,z+1.035,0,1.115)),
+ // Shore-side fascia and railings leave an open link to the ramp.
+ [-73,-63.5,55,63,-.45,.85],[-73,-72.86,55,63,.86,1.93],
+ ...[55,62.88].map(z=>[-73,-63.5,z,z+.12,.86,1.93]),
+ [-63.62,-63.5,55,60,.86,1.93],[-63.62,-63.5,62,63,.86,1.93],
+ [-71.48,-67.76,56.23,61.07,.86,5.16],[-67.76,-66.12,58.04,60.76,.86,4.24],
  ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,2,sill]),
  [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,2,4.08],
  // Posts line up with the edge of the sculpture sign.
- ...[-2,2].map(t=>[marqueeX-.96,marqueeX-.74,marqueeZ+t-.11,marqueeZ+t+.11,0,4.64]),
- [rentals.x-2,rentals.x+2,rentals.z-.79,rentals.z+.79,0,3.26], // Beach rentals
- ...[[-61,41],[-63,33],[65,42]].map(([x,z])=>[x-2,x+2,z-1,z+1,0,3.54]),
+ ...[-2,2].map(t=>[marqueeX+t-.11,marqueeX+t+.11,marqueeZ-.11,marqueeZ+.11,0,4.64]),
+ [rentals.x-2.5,rentals.x+2.5,rentals.z-1.65,rentals.z+1.65,0,3.3],
+ [rentals.x-4.33,rentals.x-2.88,rentals.z-1.6,rentals.z+1.6,0,2.37],
+ [rentals.x+2.94,rentals.x+5.17,rentals.z-2.13,rentals.z+2.13,0,.63],
+ ...hubBoxes,
  ...[[-36,24.5],[54,16],[48,31]].map(([x,z])=>[x-.3,x+.3,z-.3,z+.3,0,.4,'sand']),
  [10.45,12.18,20.35,21.01,0,1.74],
- // Beach bar and stools
- [23.5,31.5,24.5,30,0,3.76],
- [23.92,26.38,29.95,30.46,0,1.2],
- [28.62,31.08,29.95,30.46,0,1.2],
- ...[23.65,31.35].map(x=>[x-.202,x+.202,30.15,30.55,0,4.52]),
  // Umbrella poles
- [-32.04,-31.62,7.94,8.06,0,3.19],
- [-40.04,-39.62,24.54,24.66,0,3.19],
+ shifted(loungeShifts[1],[-13.04,-12.62,7.94,8.06,0,3.19]),
+ shifted(loungeShifts[3],[-40.04,-39.62,24.54,24.66,0,3.19]),
  [51.96,52.38,47.54,47.66,0,3.19],
- shifted(chairShift,[-13.04,-12.62,18.94,19.06,0,3.19]),
- [-40.04,-39.62,7.54,7.66,0,3.19],
+ shifted(loungeShifts[2],[-13.04,-12.62,18.94,19.06,0,3.19]),
+ shifted(loungeShifts[0],[-40.04,-39.62,7.54,7.66,0,3.19]),
  [46.96,47.38,23.54,23.66,0,3.19],
  [74.96,75.38,52.54,52.66,0,3.19],
- // Kai beside the surf rack.
- [62.8,63.2,45.05,45.45,0,1.83],
- // Beach furniture, surf rack, dinghy
- [-31.35,-30.65,8.36,9.72,0.0,0.95,'wood'],
- [-41.16,-40.44,25.05,26.95,0.0,0.48,'wood'],
+ // Beach furniture and dinghy.
+ shifted(loungeShifts[1],[-12.35,-11.65,8.36,9.72,0.0,0.95,'wood']),
+ shifted(loungeShifts[3],[-41.16,-40.44,25.05,26.95,0.0,0.48,'wood']),
  [74.16,75.84,59.55,64.18,0,7.7],
- [-41.16,-40.44,8.05,9.95,0.0,0.48,'wood'],
- [-39.56,-38.84,8.05,9.95,0.0,0.85,'wood'],
- [-30.52,-29.52,8.5,9.98,0.0,0.95,'wood'],
- shifted(chairShift,[-12.35,-11.65,19.36,20.72,0.0,0.95,'wood']),
- shifted(chairShift,[-11.52,-10.52,19.5,20.98,0.0,0.95,'wood']),
- [-39.56,-38.84,25.05,26.95,0.0,0.85,'wood'],
+ shifted(loungeShifts[0],[-41.16,-40.44,8.05,9.95,0.0,0.48,'wood']),
+ shifted(loungeShifts[0],[-39.56,-38.84,8.05,9.95,0.0,0.85,'wood']),
+ shifted(loungeShifts[1],[-11.52,-10.52,8.5,9.98,0.0,0.95,'wood']),
+ shifted(loungeShifts[2],[-12.35,-11.65,19.36,20.72,0.0,0.95,'wood']),
+ shifted(loungeShifts[2],[-11.52,-10.52,19.5,20.98,0.0,0.95,'wood']),
+ shifted(loungeShifts[3],[-39.56,-38.84,25.05,26.95,0.0,0.85,'wood']),
  [-10.58,-9.42,26.42,27.58,0.0,0.73,'wood'],
- [64.28,66.99,45.05,45.95,0.0,2.29],
  [45.84,46.56,24.05,25.95,0.0,0.48,'wood'],
  [47.44,48.16,24.05,25.95,0.0,0.48,'wood'],
  [73.84,74.56,53.05,54.95,0.0,0.48,'wood'],
@@ -137,18 +153,18 @@ export const roofs=[
  [-40.63,-35.37,-15.1,-10.42,3.42,7.05],
  [-15,-9,-16.4,-13,3.38,5.38],
  [9.18,14.82,-15.82,-10.18,3.44,5.86],
- ...[[-61,41],[-63,33],[65,42]].map(([x,z])=>[x-2.4,x+2.4,z-1.4,z+1.4,2.45,3.54]),
- // Beach bar
- [22.95,32.05,23.82,31.18,3.38,5.97],
- [rentals.x-2.32,rentals.x+2.32,rentals.z-1.21,rentals.z+1.19,2.44,3.46],
+ ...hubRoofs,
+ [rentals.x-2.95,rentals.x+2.95,rentals.z-2.22,rentals.z+2,2.59,4.35],
+ ...bay(-4.75,4.75,-2.44,2.44,2.78,5.03),
+ [-71.97,-67.27,55.82,61.48,3.55,5.85],[-67.76,-65.66,57.7,61.10,3.27,4.5],
  // Sand marquee and pennants
- [marqueeX-.96,marqueeX-.74,marqueeZ-2.74,marqueeZ+2.74,2.64,4.47],
+ [marqueeX-2.74,marqueeX+2.74,marqueeZ-.11,marqueeZ+.11,2.64,4.47],
  // Umbrella fabric
- [-32.67,-30.67,7,9,2.61,3.19],
- [-40.67,-38.67,23.6,25.6,2.61,3.19],
+ shifted(loungeShifts[1],[-13.67,-11.67,7,9,2.61,3.19]),
+ shifted(loungeShifts[3],[-40.67,-38.67,23.6,25.6,2.61,3.19]),
  [51.33,53.33,46.6,48.6,2.61,3.19],
- shifted(chairShift,[-13.67,-11.67,18,20,2.61,3.19]),
- [-40.67,-38.67,6.6,8.6,2.61,3.19],
+ shifted(loungeShifts[2],[-13.67,-11.67,18,20,2.61,3.19]),
+ shifted(loungeShifts[0],[-40.67,-38.67,6.6,8.6,2.61,3.19]),
  [46.33,48.33,22.6,24.6,2.61,3.19],
  [74.33,76.33,51.6,53.6,2.61,3.19],
 ];

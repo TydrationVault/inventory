@@ -146,11 +146,11 @@ export function itinerary(stop,booth,i){
  // when they reach the planks, then form a semicircle at the booth.
  const entry=stop+.54;
  const shore=stop>0?5.43:stop<-10?-19.36:-3.66;
- const centre=stop>0?1.14:stop<-10?-.96:.07;
- const x=centre+offset*.698;
+ const centre=stop>0?.97:stop<-10?-.81:.04;
+ const x=centre+offset*.57;
  const steps=[[entry,-18.72],[entry,-17.12],[entry+offset*.55,-15.66],[entry+offset*.55,-9.72],
  [shore+offset*.55,-9.72],[shore+offset*.55,-9.4],[shore+offset*.55,-6],[shore+offset*.55,-4.85],[x,-3.56],[x,1],[x,8],[x,39],[x,59],[x,65],[x-.69,booth.z-3],
-  local(booth,offset*.8,5.21),local(booth,[-1.14,1.14,-1.67,1.67][i],i<2?1.4:2.42)];
+  local(booth,offset*.8,3.61),local(booth,[-1.14,1.14,-1.67,1.67][i],i<2?1.4:2.42)];
  return trail(steps)
 }
 // A walk along straight pieces, measured once.
@@ -252,15 +252,15 @@ const west=kiosks[1],south=kiosks[0],north=kiosks[2];
 export const haunts={
  stage:{at:[[-.69,121.35],[.69,121.35],[-.7,119.96],[.7,119.96]],face:[[0,128.2]],stay:[16,25],say:'stage'},
  gull:{at:[[-3.1,101.1],[-3.1,102.8]],face:[[-16,113.3],[-16,106.3]],stay:[13,18],say:'gull'},
- shop:{at:[market149.at(-1.16,3.68),market149.at(.36,3.51)],face:[[market149.x,market149.z]],stay:[12,20],say:'shop'},
+ shop:{at:[market149.at(-1.47,1.97),market149.at(.63,2.27)],face:[[market149.x,market149.z]],stay:[12,20],say:'shop'},
  sit:{at:[[1.6,105.2],[2.3,106.5]],face:[[0,115]],stay:[16,26],say:'sit'},
- talk:{at:[[2.1,89.7],[3.1,90.4]],face:[[3.1,90.4],[2.1,89.7]],stay:[14,22],say:'talk'},
- rings:{at:[local(south,1.9,5.9),local(south,2.8,5.5)],face:[[south.x,south.z]],stay:[14,20],say:'watch'},
- cans:{at:[local(west,-.95,6.3),local(west,.95,6.4)],face:[[west.x,west.z]],stay:[14,20],say:'watch'},
- hoops:{at:[local(north,-1.9,5.9),local(north,-1.05,6.9)],face:[[north.x,north.z]],stay:[14,20],say:'watch'}
+ talk:{at:[[2,90.69],[2.85,91.13]],face:[[2.85,91.13],[2,90.69]],stay:[14,22],say:'talk'},
+ rings:{at:[local(south,1.9,3.96),local(south,2.5,3.15)],face:[[south.x,south.z]],stay:[14,20],say:'watch'},
+ cans:{at:[local(west,-1.63,3.94),local(west,1.47,3.78)],face:[[west.x,west.z]],stay:[14,20],say:'watch'},
+ hoops:{at:[local(north,-1.93,3.88),local(north,-1.02,4.44)],face:[[north.x,north.z]],stay:[14,20],say:'watch'}
 };
 export const beaches={
- drink:{at:[[25,31.35],[24,31.75]],face:[[25.2,29],[24.6,29]],stay:[13,17],say:'drink'},
+ drink:{at:[[22.5,14.85],[21.5,15.25]],face:[[22.7,12.5],[22.1,12.5]],stay:[13,17],say:'drink'},
  castle:{at:[[12.9,7.5],[13.75,6.75]],face:[[13.75,6.75],[12.9,7.5]],stay:[16,24],say:'sand'},
  cove:{at:[[-6.5,7.5],[-5.75,6.65]],face:[[-5.75,6.65],[-6.5,7.5]],stay:[16,24],say:'sand'}
 };
@@ -268,10 +268,10 @@ const taken=new Set();
 export function excursion(route,booth,i,kind,slot){
  const place=haunts[kind]||beaches[kind],spot=place.at[slot],face=place.face[slot%place.face.length],offset=i===0?0:i===1?.83:i===2?-.86:1.54;
  let steps,from=route.length;
- if(haunts[kind])steps=[route.walk(route.length),local(booth,offset*.8,5.3),[0,spot[1]],spot];
+ if(haunts[kind])steps=[route.walk(route.length),local(booth,offset*.8,3.58),[0,spot[1]],spot];
  else{
   from=route.route.find(p=>p.z===-4.85).d;const x=spot[0]>0?8.1:-8;
-  steps=[route.walk(from),[x+offset*.7,-3.3],[x+offset*.7,3.4],[spot[0]>0?13+offset*.4:-7+offset*.3,spot[0]>0?9.4:5.4+offset*.3],...(kind==="drink"?[[20.3,31.8]]:[]),spot]
+  steps=[route.walk(from),[x+offset*.7,-3.3],[x+offset*.7,3.4],[spot[0]>0?13+offset*.4:-7+offset*.3,spot[0]>0?9.4:5.4+offset*.3],...(kind==="drink"?[[15,15.55],[20.3,15.3]]:[]),spot]
  }
  const t=trail(steps);
  // Back from an outing they wait clear of the throw line, where the walk home starts.
@@ -400,7 +400,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    if(blend>0&&state!=='outing'&&state!=='beach'){
     // Walk around the camera before merging back into the plaza,
     // including at the farthest mastery shooting line.
-    const wing=local(booth,side*(i<2?2.78:2.59),(i<2?4.15:5.22)+(retreat?Math.min(3.42,d):0));
+    const wing=local(booth,side*(i<2?2.78:2.59),(i<2?2.21:3.28)+(retreat?Math.min(1.69,d):0));
     base[0]+=(wing[0]-base[0])*blend;base[1]+=(wing[1]-base[1])*blend
    }
    const stopped=state==='play'||!home&&progress>=len&&!away&&state!=='beach';

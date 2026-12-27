@@ -17,10 +17,10 @@ const sites={
  offshore:point(61,121,'Second pennant · Seaward side'),
  cargo:point(43,116,'Last pennant · Lost gear'),
  moor:point(73,65,'Bring the boat to the landing'),
- logbook:point(62.18,44.86,'Kai · Surfboard rack'),
+ logbook:point(42.18,13.86,'Kai · Surfboard rack'),
  scuba:boat,case:point(42,121,'Orange case',7.05),
  reel:point(48,126,'Yellow reel',8.12),recorder:point(54,131,'Red recorder',8.12),stow:boat,
- debrief:point(-50,43.3,'Mack · Lifeguard tower')
+ debrief:point(-50,48.3,'Mack · Lifeguard tower')
 };
 const sailing=['port','offshore','cargo','moor'],salvage=['case','reel','recorder'];
 const swimStops=['scuba',...salvage,'stow'],launch=sites.moor;

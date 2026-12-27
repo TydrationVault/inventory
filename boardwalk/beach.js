@@ -1,13 +1,18 @@
+import {pierPlan} from './layout.js?v=0728212e06';
 // The packed models and their collision volumes share the same offsets.
-export const towerShift=[-30,36],chairShift=[-17,4];
+// Each umbrella and chair set straddles the coast and life packs. Keep
+// their translations in west-to-east order for rendering and collision.
+export const loungeShifts=[[1,3.6],[-19,3.2],[-12,-7.8],[22,-13.4]];
 export function shifted([x,z],[l,r,t,b,y,h]){return [l+x,r+x,t+z,b+z,y,h]}
-export const rentals={x:-10,z:49},welcome={x:-12.54,z:-1.78};
-// One straight promenade of displays faces the main pier. Keep the
-// walk around each sculpture clear as well as the aisle along the front.
-export const podiums=Array.from({length:6},(_,i)=>[-14,14+i*6]);
+export const rentals={x:-39,z:56.6},welcome={x:-12.54,z:-1.78};
+// Display fronts run parallel to the retaining wall between the stair
+// landings. Keep the main approach on the seaward side of the champion.
+export const podiums=[-15.7,-20.1,-24.5,-28.9,-33.3,-37.7].map(x=>[x,3]);
+export const sandApproach=[podiums[0][0],podiums[0][1]+2.73];
+export const sandSign=[podiums[0][0],.68];
 // Paired bents under the two outer girders, with an extra-wide beach
 // crossing for the rescue run near z=55. Shared by geometry and collision.
-export const pierPiles=[9,17,25,33,41,49,59].flatMap(z=>[[-3.52,z],[3.52,z]]);
+export const pierPiles=[9,17,25,33,41,49,59].flatMap(z=>[[-pierPlan.pile,z],[pierPlan.pile,z]]);
 export const sandSolids=podiums.flatMap(([x,z],i)=>{
  const r=i?1.16:1.66;
  // Narrow strips approximate the round plinth, so the center aisle stays open.

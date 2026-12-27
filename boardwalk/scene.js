@@ -1,3 +1,4 @@
+import {pierPlan,wheelStand} from './layout.js?v=0728212e06';
 import {mobile} from './coast-performance.js';
 import {buildTiki} from './coast-tiki.js';
 import {buildSchool} from './coast-school.js';
@@ -213,13 +214,14 @@ export async function coast(scene,renderer,signal){
    vec2 p=loc.xz;float x=abs(p.x),z=p.y;
    if(loc.y>1.93&&loc.y<3.26&&z> -6.1){
     float u=z<32.?mod(z-7.,8.)-4.:mod(z-34.,8.)-4.;
-    float dx=x-(z<66.?3.55:5.3);
+    float dx=x-(z<66.?${pierPlan.lamp}:${pierPlan.front});
     float d=dx*dx+u*u;
     if(z<1.)d=pow(abs(z+1.9),2.)+5.;
     if(z>99.){
      vec2 q=p-vec2(0.,${centerZ}.);
      float rim=length(q)-14.2;
-     d=min(rim*rim+1.,min(dot(q,q)+3.,(x-8.)*(x-8.)+(q.y+1.)*(q.y+1.)));
+     vec2 wheel=vec2(x,z)-vec2(${Math.abs(wheelStand.x).toFixed(2)},${wheelStand.z.toFixed(2)});
+     d=min(rim*rim+1.,min(dot(q,q)+3.,dot(wheel,wheel)));
     }
     outgoingLight+=night518*diffuseColor.rgb*vec3(1.3,.62,.19)*(.12+.94/(1.+.26*d));
    }
@@ -411,7 +413,8 @@ export async function coast(scene,renderer,signal){
   float moon=max(0.,dot(r,normalize(vec3(.31,.261,.913))));
   vec3 blue=color*vec3(.19,.26,.42)+vec3(.47,.63,1.)*(.21*pow(moon,24.)+.8*pow(moon,420.));
   float rim=abs(length(q-vec2(0.,${centerZ}.))-16.);
-  float edge=abs(abs(q.x)-13.25)+max(0.,abs(q.y-81.)-15.);
+  float halfWidth=q.x<0.&&abs(q.y-93.1)<2.5?${pierPlan.laserEdge}:${pierPlan.edge};
+  float edge=abs(abs(q.x)-halfWidth)+max(0.,abs(q.y-81.)-15.);
   float lightpool=min(min(rim,edge),max(0.,length(q-vec2(-52.,118.))-3.6));
   blue+=vec3(.68,.32,.12)*max(0.,n+f-.74)/(1.+lightpool*.84);
   color=mix(color,mix(blue,vec3(.145,.204,.333),haze),night518);

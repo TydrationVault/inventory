@@ -13,16 +13,16 @@ const prizes=kiosks.find(k=>k.id==='prizes');
 const beside=(k,u,v)=>[k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c];
 // Dot stands between the two shops, facing the plaza. Her spot is outside the
 // counter's own talk zone, so a visit to the counter works as before.
-const [dotX,dotZ]=[3.95,73];
+const [dotX,dotZ]=[2.7,73];
 // key: the arrow's stop. mark: the badge above the person. shop: titles of the
 // windows that belong to this person.
 export const folk={
- kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[63,3.72,45.25],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
+ kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[43,3.72,14.25],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
  pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x,6.32,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
- marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[5.5,5.72,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
+ marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[3.10,5.72,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,4.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
- coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[27.5,4.02,31.35],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
- mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-50,5.5,48.2],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
+ coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[25,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
+ mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-50,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
  rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x,6.32,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
@@ -37,14 +37,14 @@ const newcomers={
 // sea: out in the water, the arrow leads to the beach first. deck: only counts
 // up on the pier, never from the sand below it.
 export const stops={
- dotGuide:[2.75,73,2.6,'Dot · Arcade host','On the walkway between Pier Supply and the Prize Shop.'],
+ dotGuide:[1.54,73,2.6,'Dot · Arcade host','On the walkway between Pier Supply and the Prize Shop.'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the free Studio.'],
  beachEast:[30,58,4,'Water’s edge','The end of the sand on Kai’s side.'],
- beachWest:[-40,57,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
+ beachWest:[-46,58.6,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
  beachFarWest:[-111,58.8,5,'Far end of the beach','Follow the sand past Mack’s tower to the very end.'],
  compassRose:[0,115,4,'The big compass','In the floor in the middle of the round pier.','deck'],
  pierMiddle:[0,38,3.5,'Middle of the pier','Walk through the arch and along the planks.','deck'],
- jumpSpot:[5.2,97.5,2.2,'Jump spot','At the pier rail on the Tiki Bar side.','deck'],
+ jumpSpot:[2.25,97.5,2.2,'Jump spot','At the pier rail on the Tiki Bar side.','deck'],
  buoy1:[47.5,85,4.5,'Buoy 1','In the water off Kai’s beach.','sea'],
  redBoat:[51.8,105.1,5,'The red boat','Swim out from Kai’s beach.','sea'],
  beacon:[73,110,5,'Striped beacon','In the water between Kai’s beach and the round pier.','sea'],
@@ -110,7 +110,7 @@ function crew(env,onReady){
   }).catch(e=>{if(!signal?.aborted)console.warn('Story figure',e.message)})
  }
  // The two keepers who had no name yet get a small plate under their awning.
- for(const [name,x,y,z,face] of [['Marlow',5.48,4.15,83,-PI/2],['Rosie',...trainer149.at(0,.2).flatMap((v,i)=>i?[v]:[v,4.58]),trainer149.yaw]]){
+ for(const [name,x,y,z,face] of [['Marlow',3.08,4.15,83,-PI/2],['Rosie',...trainer149.at(0,.2).flatMap((v,i)=>i?[v]:[v,4.58]),trainer149.yaw]]){
   const plate=new T.Group();plate.position.set(x,y,z);plate.rotation.y=face+PI;root.add(plate);
   sign(plate,.98,.27,0,0,0,name)
  }

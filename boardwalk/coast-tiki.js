@@ -1,5 +1,6 @@
 // Fixed scenery only. Coco, the drinks and the three working menu boards
 // are still mounted by tiki.js in the same coordinate system.
+import {tikiSpot} from './hub-layout.js';
 const pi=Math.PI,tau=2*pi,sides=[-1,1];
 const cedar='wood:#a7552d',palm='wood:#e2a259',honey='wood:#f9c36b',oak='wood:#bf733e',dark='wood:#673525';
 const ocean='paint:#125363',jade='paint:#109487',mint='paint:#59d9bb',sun='paint:#ffbb46';
@@ -36,14 +37,14 @@ function deck(b){
    b.box(x,.284,s*3.041,.052,.053,.015,gold)
   }
  }
- const angle=Math.atan2(.45,2.36),length=Math.hypot(2.36,.45);
+ const angle=Math.atan2(.423,2.36),length=Math.hypot(2.36,.423);
  for(let i=0;i<10;i++){
   const k=(i+.5)/10;
-  b.box(0,.45*(1-k)-.044,3.04+2.36*k-.008,1.599,.088,length/10-.008,i%2?oak:palm,angle)
+  b.box(0,.45-.423*k-.044,3.04+2.36*k-.008,1.599,.088,length/10-.008,i%2?oak:palm,angle)
  }
  for(const s of sides){
-  b.box(s*.731,.072,4.19,.121,.167,length*.988,dark,angle);
-  for(const t of [.14,.87])b.box(s*.705,.45*(1-t),3.04+2.36*t,.037,.014,.046,gold,angle)
+  b.box(s*.731,.089,4.19,.121,.167,length*.988,dark,angle);
+  for(const t of [.14,.87])b.box(s*.705,.45-.423*t,3.04+2.36*t,.037,.014,.046,gold,angle)
  }
 }
 
@@ -267,7 +268,7 @@ function grasses(b){
 }
 
 export function buildTiki(kit){
- const b=kit.build('Tiki Bar',27.5,0,27.5);
+ const b=kit.build('Tiki Bar',tikiSpot.x,0,tikiSpot.z);
  deck(b);posts(b);thatch(b);bar(b);stock(b);grasses(b);
  for(const s of sides){
   for(const [x,y,z] of [[3.47,3.302,3.051],[3.132,3.345,-2.957],[2.67,3.498,.082]]){

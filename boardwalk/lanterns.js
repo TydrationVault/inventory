@@ -1,3 +1,4 @@
+import {pierPlan,approachLamps} from './layout.js?v=0728212e06';
 // Copper and enameled iron. Each of the six amber panes is bounded by
 // physical mullions, a skirt and a vented cap, with a soft glow at night.
 import {batch} from './tackle.js?v=2612271115';
@@ -71,9 +72,9 @@ export function lightPier(scene,p,idx,uniform){
   lantern(X,y+.401,z,1.12)
  }
  for(const end of [233343,235935,238527,241119,243711])replace(end-784,end);
- for(const z of [11.02,19.02,27.02,38.02,46.02,54.02,62.02]){
+ for(const z of approachLamps){
   const y=lift517(z);
-  for(const x of [-3.55,3.55]){
+  for(const x of [-pierPlan.lamp,pierPlan.lamp]){
    sleeve(x,z,y+2,y+5.07);lantern(x,y+5.476,z,1.105)
   }
  }

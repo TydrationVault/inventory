@@ -1,19 +1,20 @@
+import {pierPlan} from './layout.js?v=0728212e06';
 import {buildHarbor} from './harbor518.js';
 // Offshore geometry shares the coast's indexed tiles, culling, lights and material.
 export const centerZ=115, radius=16, walkRadius=15.30;
 const railR=radius-.19, steps=50, turn=2*Math.PI/steps;
-const lamps=[4,8,14.5,18,22,28,32,35.5,42,46];
+const lamps=[4,8,16.5,18,22,28,32,33.5,42,46];
 const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Six positions on the outside of the fishing T. Keep the two retired
 // IDs as aliases so saved quests and in-flight receipts remain valid.
-export const counter={x:5.8,z:83};
+export const counter={x:pierPlan.front,z:83};
 export const bayNumbers=[1,2,3,3,4,4,5,6],activeBays=[0,1,3,4,6,7];
 export const bayPoints=bayNumbers.map((number,id)=>({
  x:31.8,z:[79,82,85,91,94,97][number-1],yaw:Math.PI/2,number,retired:!activeBays.includes(id)
 }));
 export const lampPositions=lamps.map(i=>polar(railR,i*turn,5.39));
 export const dockSolids=[
- [counter.x-.07,counter.x+1.66,counter.z-1.4,counter.z+1.4,2,5.04],
+ [counter.x-.07,counter.x+pierPlan.depth,counter.z-1.4,counter.z+1.4,2,5.04],
  ...lamps.map(i=>{const [x,,z]=polar(railR,i*turn,0);return [x-.12,x+.12,z-.12,z+.12,2,5.94]})
 ];
 
@@ -65,17 +66,17 @@ export function buildDock(p,color,norm,idx,cursor){
   }
  }
  buildHarbor({face,box,post});
- // The walkway meets the circle over three facets on each side. Fill the
- // fan outside the circle without duplicating the compass deck.
+ // Clip the last section to the exact intersection with the circle.
  for(const side of [-1,1]){
-  const a=[side*6.2,2,centerZ-radius];
-  for(let i=0;i<3;i++){
-   const A=polar(radius,i*turn*side,2),B=polar(radius,(i+1)*turn*side,2);
-   face(wood,a,...(side===1?[A,B]:[B,A]));
-   face(cedar,...[a,...(side===1?[B,A]:[A,B])].map(([x,,z])=>[x,1.50,z]))
+  const a=[side*pierPlan.stem,2,centerZ-radius];
+  const A=polar(radius,0,2),B=polar(radius,side*turn,2),C=polar(radius,side*turn*2,2);
+  const e=[a[0],2,B[2]+(a[0]-B[0])/(C[0]-B[0])*(C[2]-B[2])];
+  for(const [u,v] of [[A,B],[B,e]]){
+   face(wood,a,...(side===1?[u,v]:[v,u]));
+   face(cedar,...[a,...(side===1?[v,u]:[u,v])].map(([x,,z])=>[x,1.5,z]))
   }
-  const e=polar(radius,3*turn*side,2),f=[a[0],2,e[2]];
-  face(wood,a,...(side===1?[e,f]:[f,e]))
+  const sideFace=[a,e,[e[0],1.5,e[2]],[a[0],1.5,a[2]]];
+  face(ink,...(side===1?sideFace:sideFace.reverse()))
  }
  for(let i=0;i<steps;i++){
   const a=i*turn,b=(i+1)*turn,mid=(a+b)/2;
@@ -91,7 +92,7 @@ export function buildDock(p,color,norm,idx,cursor){
    box(X,1.42,Z,.45,.19,.45,wood,a);
    box(X,.36,Z,.36,.13,.36,ink,a);
   }
-  if(i<3||i>steps-4||i===12||i===37)continue; // open approach and both ladders
+  if(i<2||i>steps-3||i===12||i===37)continue; // open approach and both ladders
   // Chamfered edge, blue posts, two narrow rails and a blond handrail.
   const [X,,Z]=polar(railR,a,0);
   box(X,2.47,Z,.152,.98,.152,blue,a);
@@ -102,10 +103,10 @@ export function buildDock(p,color,norm,idx,cursor){
   for(const h of [2.33,2.62])box(u,h,w,span,.048,.048,blue,mid);
   box(u,1.86,w,span+.02,.12,.5,ink,mid);
  }
- const [endX,,endZ]=polar(railR,(steps-3)*turn,0);
- box(endX,2.47,endZ,.152,.98,.152,blue,(steps-3)*turn);
- box(endX,2.08,endZ,.216,.16,.216,ink,(steps-3)*turn);
- box(endX,2.89,endZ,.176,.08,.176,brass,(steps-3)*turn);
+ const [endX,,endZ]=polar(railR,(steps-2)*turn,0);
+ box(endX,2.47,endZ,.152,.98,.152,blue,(steps-2)*turn);
+ box(endX,2.08,endZ,.216,.16,.216,ink,(steps-2)*turn);
+ box(endX,2.89,endZ,.176,.08,.176,brass,(steps-2)*turn);
  ring(15,15.105,2,ink);ring(15.105,15.14,2,brass);
  // Eight-point compass rose: contrasting halves are cut from brass,
  // bleached timber and teal, with an open wood background.

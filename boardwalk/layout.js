@@ -8,21 +8,44 @@ function service(x,z,yaw){
  };
  return {x,z,yaw,at,near,s,c}
 }
+// Half widths measured from the middle of the walkway. The 7 m laser
+// gallery alone gets a deeper bay. Its counter stays on the same line.
+export const pierPlan=Object.freeze({
+ stem:3.10,front:3.40,depth:2.50,edge:6.15,laserEdge:10.65,
+ lamp:2.65,pile:2.62,rail:3,railEdge:6.03,railLaser:10.53
+});
+const {front,rail,railEdge:e,railLaser:l}=pierPlan;
+// Continuous outer rail, broken only for the neck and fishing pier.
+// Return to the 50-sided circle on its second facet at each shoulder.
+export const arcadeRails=[
+ [-rail,66.1,-e,66.1],[rail,66.1,e,66.1],
+ [-e,66.1,-e,90.7],[-e,90.7,-l,90.7],[-l,90.7,-l,95.5],
+ [-l,95.5,-e,95.5],[-e,95.5,-e,95.9],
+ [e,66.1,e,86.1],[e,89.9,e,95.9],
+ ...[-1,1].flatMap(s=>[[s*e,95.9,s*rail,95.9],[s*rail,95.9,s*rail,99.50],
+  [s*rail,99.50,s*3.932,99.69]])
+];
+export const arcadePiles=[
+ ...[66.45,73.5,80.5,87.5,95.5].flatMap(z=>[-5.7,5.7].map(x=>[x,z])),
+ [-10.2,91.05],[-10.2,95.15],
+ ...[10.7,15.8,21,26].flatMap(x=>[[x,86.4],[x,89.6]])
+];
+export const approachLamps=[11.02,19.02,27.02,38.02,46.02,54.02,62.02];
 const west=Math.PI/2,east=-west;
-export const market149=service(5.8,77,east),trainer149=service(5.8,93,east);
+export const market149=service(front,77,east),trainer149=service(front,93,east);
 export const vaultCenter=Object.freeze({x:0,z:128.2});
 function attraction(id,name,label,x,z,yaw,width,depth){
  return Object.freeze({id,name,label,width,depth,...service(x,z,yaw)})
 }
-export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-5.8,93,west,3.10,7);
-export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',-8,116,Math.PI,3.68,1.64);
-export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',8,116,Math.PI,3.68,1.64);
+export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-front,93,west,3.10,7);
+export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',-13.6,117.6,Math.atan2(13.6,-2.6),3.68,1.64);
+export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',13.6,117.6,Math.atan2(-13.6,-2.6),3.68,1.64);
 export const kiosks=[
  ['rings','Ring Toss',69,0xb2453e,0xef7154],
  ['cans','Can Knockdown',77,0x106762,0x27b6a4],
  ['hoops','Hoop Shot',85,0x2c5388,0x4b91ce],
  ['prizes','Prize Shop',69,0x753953,0xce6075]
-].map(([id,name,z,paint,trim])=>({id,name,paint,trim,...service(id==='prizes'?5.8:-5.8,z,id==='prizes'?east:west)}));
+].map(([id,name,z,paint,trim])=>({id,name,paint,trim,...service(id==='prizes'?front:-front,z,id==='prizes'?east:west)}));
 const attractions=[laserStand,wheelStand,...kiosks,itemWheelStand];
 export function nearestGame(pos){
  if(!pos||Math.abs(pos.y-2)>=1.35||!Number.isFinite(pos.x+pos.z)||pos.z<65)return null;
@@ -36,8 +59,8 @@ export function nearestGame(pos){
 }
 // Narrow slices keep corners of rotated booths navigable.
 export const fairSolids=[...attractions,
-  {...market149,width:3.56,depth:1.62},
-  {...trainer149,width:3.28,depth:2}
+  {...market149,width:3.56,depth:pierPlan.depth},
+  {...trainer149,width:3.28,depth:pierPlan.depth}
  ].flatMap(({x,z,c,s,width=4.5,depth=2.50})=>{
  const out=[],n=Math.abs(s*c)<.01?1:depth>5?16:8;
  for(let i=0;i<n;i++){

@@ -1,6 +1,8 @@
+import {pierPlan} from './layout.js?v=0728212e06';
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
 import {flights,risers,lift517,entranceWidth} from './land.js?v=2612271115';
+import {loungeShifts} from './beach.js?v=7f56554600';
 import {buildDock} from './dock.js?v=7f56554600';
 
 export function upgradeCoast(p,color,norm,idx){
@@ -36,48 +38,22 @@ export function upgradeCoast(p,color,norm,idx){
  raise(172243,176816,1.16,1.87,1.55); // ice cream
  raise(176816,180480,1.04,2.00,1.38); // shelter
  raise(180480,185681,1.32,2.08,1.36); // café
- // Use the original five pier sections. The first is ten metres wide
- // and its last plank extends to 7.015625, beyond the nominal 7 m joint.
- // Extend the actual sand surface out to the new wash line. These are
- // the four ground strips, spanning the full visible coast.
+ // Keep the tapered starter planks at the top stair.
+ // The rest of the approach is re-decked continuously in the harbour.
  for(let i=11894;i<11996;i++)if(p[3*i+2]===34)p[3*i+2]=60.1;
- const spans=[229007,230751,233343,235935,238527];
- for(const [j,base] of spans.entries()){
-  const end=spans[j+1]||241119;
-  if(j)move(base,end,0,27);
-  for(let i=base;i<end;i++){
-   const q=3*i,y=p[q+1],z=p[q+2],part=i-base;
-   const pileZ=(j?27:0)+j*8+(z<(j?27:0)+j*8+3?1.02:5.02);
-   if(!j&&part<380)p[q]*=entranceWidth(z)/5;
-   if(part>=380&&part<800){
-    // Cap timbers and piling heads move together. Feet remain on the sand.
-    if(!j)p[q]*=entranceWidth(pileZ)/5;
-    if(y>0)p[q+1]+=lift517(pileZ)
-   }else if(part>=800&&part<968){
-    // Short knee braces under the side girders, clear of the centre lane.
-    const leg=j?3.5:4.5,inner=j?1.17:1.5;
-    const strip=Math.floor((part-800)/28)%3;
-    if(strip===1){p[q+1]=-12;continue}
-    const side=strip===0?-1:1;
-    const near=Math.abs(p[q])>(leg+inner)/2;
-    const u=Math.abs(p[q])-(near?leg:inner);
-    p[q]=side*((near?leg:leg-.66)+u)*(j?1:entranceWidth(pileZ)/5);
-    p[q+1]=lift517(pileZ)+(near?.98:1.56)+y-(y>.8?1.355:.245)
-   }else{
-    // Keep lamp heads level and both ends of every timber at deck height.
-    const lamp=part>=(j?1816:968);
-    p[q+1]+=lift517(lamp?(j?27:0)+j*8+3.02:z)
-   }
-  }
+ for(let i=229007;i<229267;i++){
+  const q=i*3,z=p[q+2];
+  p[q]*=entranceWidth(z)/5;
+  p[q+1]+=lift517(z)
  }
- for(let i=255207;i<258372;i++)p[3*i+1]+=lift517(2.77);
  // Keep the two viewing points on the flat section, between the lamps.
- move(262668,264151,.37,23);
- move(264151,265634,-.37,13);
+ move(262668,264151,pierPlan.stem-3.63,23);
+ move(264151,265634,3.63-pierPlan.stem,13);
  for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]);
- // The coastal kit builds the replacement tower at towerShift.
+ // The coastal kit builds the replacement tower on its braced stilts.
  // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
- move(300520,303126,-19,0);
+ move(300520,303126,...loungeShifts[1]);
+ move(303126,305754,...loungeShifts[3]);
  move(312725,314089,19,21);
  move(315125,316161,50,1); // beach ball clear of the sand passage
  // Move floor, ramp, roof, shell, stock and stools as one unit.
@@ -163,7 +139,8 @@ export function upgradeCoast(p,color,norm,idx){
  // Dark timber under the physical plank gaps. Keep the seams, without
  // flickering strips of sky or sand between the planks on low camera angles.
  // Do not interpolate a single face across a change in grade.
- for(const [r,z,Z] of [[65.99,-5.99,-1.01],[4.99,-1.02,1],[4.99,1,7.02],[3.99,7.02,8],[3.99,8,59],[3.99,59,66.015625]]){
+ const width=pierPlan.stem-.01;
+ for(const [r,z,Z] of [[65.99,-5.99,-1.01],[4.99,-1.02,1],[4.99,1,7.02],[width,7.02,8],[width,8,59],[width,59,66.015625]]){
   const h=1.976+lift517(z),H=1.976+lift517(Z);
   const R=r===4.99?entranceWidth(Z)-.01:r;
   quad([-r,h,z],[r,h,z],[R,H,Z],[-R,H,Z],1,1,[95,64,47]);
@@ -193,19 +170,14 @@ export function upgradeCoast(p,color,norm,idx){
   if(a>=305754&&a<311033)continue; // Replaced beach bar.
   if(a>=295868&&a<300520)continue; // Original lookout, stairs and pennant.
   // Omit the two low steps at the viewers. Their eyepieces are at
-  // standing height and the promenade stays clear across six metres.
+  // standing height and the middle of the promenade stays clear.
   if(a>=263969&&a<264151||a>=265452&&a<265634)continue;
   if(a>=15272&&a<15350||a>=15584&&a<15662||a>=15818&&a<15896)continue;
   if(a>=257182&&a<257208)continue; // remaining ticket-booth foot in front of the arch
   if(a>=11980&&a<=135455&&Math.max(p[a*3+2],p[b*3+2],p[c*3+2])< -25.1 && Math.max(p[a*3+1],p[b*3+1],p[c*3+1])>.034)continue;
-  // Preserve the extended 66 m approach but retire the old end span.
-  if(a>=241119&&a<243711||a>=317197&&a<318233)continue;
-  // Retire the old mid-lane legs. The clear-span edge bents above the
-  // beach now come from buildHarbor and share the collision positions.
-  if(a>=229007&&a<241119&&spans.some(base=>
-   a>=base+260&&a<base+380||
-   a>=base+380&&a<base+968&&(p[a*3+2]>3&&p[a*3+2]<62||
-    a>=base+800&&Math.floor((a-base-800)/28)%3===1)))continue;
+  // Rails, posts, braces and lamps on the prebuilt wide stem are
+  // replaced together. Never leave an old piling in the ATV crossing.
+  if(a>=229267&&a<243711||a>=317197&&a<318233)continue;
   idx[end++]=a;idx[end++]=b;idx[end++]=c
  }
  return idx.subarray(0,end)

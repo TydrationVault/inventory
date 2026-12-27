@@ -1,7 +1,12 @@
+import {pierPlan} from './layout.js?v=0728212e06';
 import {ramps518,ladders518,courses,beside} from "./courses518.js";
 import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
+import {tikiSpot,onHubWalk} from './hub-layout.js';
+const barX=tikiSpot.x,barZ=tikiSpot.z;
+const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
+const barRamp=[barX-.8,barX+.8,barZ+3.04,barZ+5.4];
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // The geometry and the walking surface both use these flights. Dimensions are
@@ -16,13 +21,15 @@ export const lift517=z=>1.15*Math.max(0,Math.min(1,(z-1)/7,(66-z)/7));
 // The entrance fans gently into the promenade. Keep this profile shared
 // by the deck mesh, the guarded walking edge and the sand passage.
 export {entranceWidth,pierGate};
-export const walkEdge=z=>z<66?entranceWidth(z)-.56:5.8;
+export const walkEdge=z=>entranceWidth(z)-.51;
+const arcadeFloor=(x,z)=>z>=66.39&&z<=95.61&&Math.abs(x)<=pierPlan.edge-.39;
 export const ladderLane=(x,z)=>ladders518.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<1.58);
 
 export function surface(x,z){
  if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>65.5&&z<0||z>centerZ+walkRadius)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
- if(Math.abs(x+50)<.482&&z>=44.59&&z<=48.21)return [2*(z-44.59)/4.5,'wood'];
+ if(Math.abs(x+50)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
+ if(x>=-72.75&&x<=-63.75&&z>=55.25&&z<=62.75||x>=-64.3&&x<=-61.5&&z>=60.28&&z<=61.72)return [.86,'wood'];
  if(fishingDeck(x,z))return [2,"wood"];
  if(marinaDeck(x,z)||charterDeck(x,z))return [deckLevel(z),'wood'];
  if(mooringLimits(x,z))return null;
@@ -36,10 +43,11 @@ export function surface(x,z){
   // Keep the camera on a continuous ramp rather than snapping at every riser.
   return [2*clamp(1-t,0,1),'wood']
  }
- if(z>=-1.4&&((Math.abs(x)<=walkEdge(z)&&z<=centerZ)|| (z>=66&&z<=96&&Math.abs(x)<12.93)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2+lift517(z),'wood'];
+ if(z>=-1.4&&((Math.abs(x)<=walkEdge(z)&&z<=centerZ)|| arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [2+lift517(z),'wood'];
  if(z>-.63&&z<60.15&&Math.abs(x)>entranceWidth(z)+.38){
-  if(x>23.45&&x<31.55&&z>24.46&&z<30.54)return [.45,'wood'];
-  if(x>26.70&&x<28.30&&z>=30.54&&z<32.90)return [.45*(32.9-z)/2.36,'wood'];
+  if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
+  if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
+  if(onHubWalk(x,z))return [.027,'wood'];
   return [0,'sand']
  }
  return null
@@ -137,9 +145,13 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  }
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
-const crossing516=[-4,4,-1,66,.05,1.98];
-const cameraBoxes=[...boxes,...roofs,[moor.x-1.76,moor.x+1.76,moor.stern,moor.bow,-.45,moor.height],[-66,66,-6,-1,.05,1.98],crossing516,
- [-13.25,13.25,66,96,1.56,1.99],[-6.2,6.2,96,100,1.56,1.99],[4,33,86,90,1.56,1.99],[28,33,77,99,1.56,1.99],
+// The camera skips only the overhead deck during a beach crossing.
+const crossing516=[[-5,5,-1,4,.05,2.49],[-4.05,4.05,4,7,.05,3.09],
+ [-pierPlan.stem,pierPlan.stem,7,59,2.74,3.14],
+ ...Array.from({length:7},(_,i)=>[-pierPlan.stem,pierPlan.stem,59+i,60+i,1.57+lift517(60+i),1.99+lift517(59+i)])];
+const cameraBoxes=[...boxes,...roofs,[moor.x-1.76,moor.x+1.76,moor.stern,moor.bow,-.45,moor.height],[-66,66,-6,-1,.05,1.98],...crossing516,
+ [-pierPlan.edge,pierPlan.edge,66,96,1.56,1.99],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,1.56,1.99],
+ [-pierPlan.stem,pierPlan.stem,96,100,1.56,1.99],[4,33,86,90,1.56,1.99],[28,33,77,99,1.56,1.99],
  [-63.5,-60.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-62,z===73?-57.4:-50,z-1.1,z+1.1,.44,.85]),[-55.6,-48.4,114.4,121.6,-12,16]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
@@ -169,7 +181,7 @@ export function fraction(a,b,pad=.13,under=false){
   }
  }
  for(const box of cameraBoxes){
-  if(under&&box===crossing516)continue;
+  if(under&&crossing516.includes(box))continue;
   if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
   let lo=0,hi=best;
   for(const [key,k] of axes){
@@ -187,7 +199,7 @@ const axes=[['x',0],['z',2],['y',4]];
 // Use the lower layer here, even where the deck is directly overhead.
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
 const stairs=flights.filter(f=>f[3]>0);
-const platform=[[-50.55,-49.45,44.59,48.42],[23.45,31.55,24.46,30.54],[26.7,28.3,30.54,32.9],[-63.5,-60.5,54,61]];
+const platform=[[-50.83,-49.17,49.4,54.8],barDeck,barRamp,[-63.5,-60.5,54,61]];
 function sandClear(x,z,r){
  for(const list of [stairs,platform,shoreBoxes])for(const b of list)if(intersects(x,z,b,r))return false;
  return true
@@ -196,11 +208,11 @@ export function quadClear(x,z,rounding=0){
  return Number.isFinite(x+z)&&x>=-123-rounding&&x<=89+rounding&&z>=2.85-rounding&&z<=59.82+rounding&&sandClear(x,z,.86-rounding)
 }
 export function quadFloor(x,z){return quadClear(x,z,.04)?[0,'sand']:null}
-const beachToys=[[-34,-32,25.6,27.4],[27.3,29.3,17.5,19.3],[37.3,39.3,27.5,29.3],[-9.54,-9.20,26.01,26.35]];
+const beachToys=[[-34,-32,25.6,27.4],[27.3,29.3,20.5,22.3],[37.3,39.3,27.5,29.3],[-9.54,-9.20,26.01,26.35]];
 export function treasureSand(x,z){
- if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x< -59.5&&x> -68.5&&z>28&&z<39)return false;
- if(Math.abs(x)<4.5&&z<5.52)return false;
+ if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x< -100&&x> -112&&z>2&&z<11.5)return false;
+ if(Math.abs(x)<entranceWidth(z)+.5&&z<5.52)return false;
  if(x< -59&&(beside(courses.atv.gates,x,z,5.8,true)||beside(courses.atv.entry,x,z,5.8)))return false;
  if(!sandClear(x,z,.47)||beachToys.some(b=>intersects(x,z,b,.47)))return false;
- return Math.abs(x)<4.5||valid(x,z)?.[1]==='sand'
+ return Math.abs(x)<entranceWidth(z)+.5||valid(x,z)?.[1]==='sand'
 }

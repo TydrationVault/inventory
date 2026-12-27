@@ -1,6 +1,6 @@
 // All dimensions in metres. Both buildings are static. Mack, the mission
 // marker and his rotating nameplate still come from patrol515.
-import {rentals,towerShift} from './beach.js?v=7f56554600';
+import {rentals} from './beach.js?v=7f56554600';
 
 const sides=[-1,1],pi=Math.PI;
 const oak='wood:#d49055',pine='wood:#f2be78',cedar='wood:#a15e3c',endgrain='wood:#78432d',
@@ -23,356 +23,362 @@ function lamp(b,x,y,z){
  for(const s of sides)b.box(x+s*.083,y,z,.017,.224,.026,iron);
 }
 
-// The kayak is racked on its gunwale. Bow rocker, chine, deck and rim
-// share the same stations, so the two tapered ends stay closed.
-function kayak(b,y,colour,trim){
- const stations=[[-1.59,.025],[-1.32,.071],[-.74,.135],[-.12,.16],[.57,.144],[1.24,.074],[1.59,.015]];
- function section([x,r]){
-  const h=y+.047*x*x/2.53,d=.578;
-  return [[x,h-r,d],[x,h-.75*r,d+.55*r],[x,h+.75*r,d+.55*r],[x,h+r,d],
-          [x,h+.54*r,d-r],[x,h-.54*r,d-r]];
- }
- const sections=stations.map(section);
+// Each hull rests on its keel on the sand. The chine and the white seam
+// between the moulded shells follow the same rocker all the way to the bow.
+function kayak(b,x,z,paint,trim){
+ const cuts=[[-1.97,.014],[-1.78,.089],[-1.324,.268],[-.764,.4],[-.39,.441],
+  [0,.45],[.586,.424],[1.17,.316],[1.698,.137],[1.963,.023]];
+ const sections=cuts.map(([d,w])=>{
+  const rise=.056*d*d;
+  return [[0,.01],[.54,.055],[.91,.163],[1,.249],[1,.278],[.77,.347],[0,.375],
+   [-.77,.347],[-1,.278],[-1,.249],[-.91,.163],[-.54,.055]].map(([a,h])=>[x+a*w,h+rise,z+d]);
+ });
  for(let i=1;i<sections.length;i++){
   const a=sections[i-1],c=sections[i];
-  for(let k=0;k<6;k++){
-   const n=(k+1)%6;
-   b.quad(a[k],c[k],c[n],a[n],k>2?trim:colour);
+  for(let k=0;k<a.length;k++){
+   const n=(k+1)%a.length;
+   b.quad(a[k],c[k],c[n],a[n],k===3||k===8?ivory:k<3||k>8?trim:paint);
   }
  }
- for(const a of [sections[0],sections.at(-1)])
-  for(let j=1;j<5;j++)b.tri(a[0],a[j],a[j+1],colour);
- // Recessed cockpit, coaming and the retaining straps.
- b.ball(-.082,y,.665,.426,.114,.031,trim,8);
- b.ball(-.082,y,.682,.361,.083,.023,'rubber:#203548',8);
+ for(const ring of [sections[0],sections.at(-1)])
+  for(let j=1;j<ring.length-1;j++)b.tri(ring[0],ring[j],ring[j+1],paint);
+ // Coaming, recessed seat, and the elastic deck lacing.
+ b.ball(x,.383,z+.045,.338,.063,.671,trim,10);
+ b.ball(x,.41,z+.044,.289,.057,.583,'rubber:#172c40',10);
+ b.box(x,.477,z+.376,.416,.087,.114,blue,.553);
  for(const s of sides){
-  const x=s*.91;
-  b.box(x,y+.018,.655,.054,.22,.023,blue);
-  b.box(x,y+.018,.671,.065,.044,.012,brass);
+  for(let i=0;i<3;i++){
+   const a=.782+.218*i;
+   b.tube(x-s*(.244-.027*i),.373+.058*a*a,z-a,
+    x+s*(.214-.027*i),.373+.058*(a+.218)**2,z-a-.218,.011,.011,iron,4);
+  }
+  b.tube(x-.081,.423,z+s*1.628,x+.081,.423,z+s*1.628,.025,.025,iron,6);
  }
 }
 
-function board(b,x,z,lean,h,colour){
- const point=(v,w,d)=>[x+lean*v+w,1.06+v*h,z+d];
- const cut=[[0,.095],[.18,.151],[.52,.169],[.81,.124],[.955,.065],[1,0]];
- for(let i=1;i<cut.length;i++){
-  const [v,w]=cut[i-1],[V,W]=cut[i];
-  for(const s of sides){
-   // Crown along the centre stringer and a fine ivory rail.
-   const e=point(v,s*w,0),E=point(V,s*W,0);
-   for(const f of sides){
-    const a=point(v,s*w*.88,f*.031),A=point(V,s*W*.88,f*.031);
-    b.quad(e,E,A,a,ivory);
-    b.quad(a,A,point(V,0,f*.044),point(v,0,f*.044),i===3&&s===1?gold:colour);
+function boardRack(b){
+ // Longboards lie in pairs, supported by felt-lined timber arms.
+ for(const z of [-.96,.96])b.repeat('Longboard racks',-3.608,0,z,0,q=>{
+  q.box(0,1.157,0,.116,2.31,.142,cedar);
+  q.box(0,.106,0,1.406,.177,.212,oak);
+  q.box(0,2.305,0,.169,.091,.198,ivory);
+  for(let i=0;i<3;i++){
+   const h=.37+.671*i;
+   q.box(0,h,0,1.376,.076,.119,oak);
+   for(const s of sides){
+    q.box(s*.369,h+.057,0,.503,.046,.118,blue);
+    q.box(s*.657,h+.074,0,.066,.137,.115,ivory);
    }
   }
+ });
+ // A centre stringer, contrasting rails and a swept fin on each board.
+ const dims=[[-1.546,.016],[-1.36,.132],[-.82,.228],[-.133,.261],[.672,.244],[1.196,.199],[1.517,.126]];
+ for(const s of sides)for(let i=0;i<3;i++){
+  const x=-3.608+s*.367,y=.508+i*.671;
+  const color=[mint,gold,orange,sea,red,ivory][i+(s>0?3:0)];
+  for(let j=1;j<dims.length;j++){
+   const [d,w]=dims[j-1],[D,W]=dims[j];
+   const point=(z,k,h)=>[x+k,y+.029*z*z+h,z];
+   for(const t of sides){
+    const a=point(d,t*w,0),c=point(D,t*W,0);
+    b.quad(a,c,point(D,0,.053),point(d,0,.053),color);
+    b.quad(a,c,point(D,t*W,-.038),point(d,t*w,-.038),ivory);
+    b.quad(point(d,t*w,-.038),point(D,t*W,-.038),point(D,0,-.068),point(d,0,-.068),color);
+   }
+   b.quad(point(d,-.01,.056),point(D,-.01,.056),point(D,.01,.056),point(d,.01,.056),blue);
+  }
+  for(const [d,w] of [dims[0],dims.at(-1)]){
+   const h=y+.029*d*d;
+   b.quad([x-w,h,d],[x,h+.053,d],[x+w,h,d],[x,h-.068,d],color);
+  }
+  b.tri([x,y+.088,.95],[x,y+.311,1.38],[x,y+.099,1.273],blue);
  }
- for(const s of sides){
-  b.quad(point(0,s*.095,0),point(0,s*.095*.88,.031),point(0,0,.044),point(0,0,0),colour);
-  b.quad(point(0,s*.095,0),point(0,s*.095*.88,-.031),point(0,0,-.044),point(0,0,0),colour);
-  const a=point(0,0,s*.043),c=point(.99,0,s*.043);
-  beam(b,...a,...c,.013,.016,ivory);
-  b.tri(point(.07,0,s*.044),point(.025,.012,s*.142),point(.172,0,s*.044),blue);
- }
+ // One full-length paddle clipped to the upper bar.
+ b.tube(-3.608,2.171,-1.379,-3.608,2.171,1.379,.034,.034,iron);
+ for(const s of sides)b.ball(-3.608,2.171,s*1.25,.068,.137,.332,orange,7);
 }
 
-// Striped canvas follows eight bent ribs. The scalloped skirt hangs
-// clear of the counter and the boards rest behind it.
-function parasol(b,x,z,c){
- const r=.467,y=2.17;
- b.tube(x,1,z,x,y+.05,z,.025,.019,pine);
- b.tube(x,1.025,z,x,1.116,z,.094,.063,iron);
- const p=(a,k,h)=>[x+Math.cos(a)*k*r,y+h,z+Math.sin(a)*k*r];
- for(let i=0;i<8;i++){
-  const a=i*pi/4,A=a+pi/4,m=i%2?'fabric:#fff4cb':c;
-  b.tri([x,y,z],p(a,.55,-.059),p(A,.55,-.059),m);
-  b.quad(p(a,.55,-.059),p(a,1,-.17),p(A,1,-.17),p(A,.55,-.059),m);
-  b.tri(p(a,1,-.17),p(a+pi/8,.924,-.26),p(A,1,-.17),m);
+function canopy(b){
+ // A continuous, asymmetric wave of turquoise standing-seam metal.
+ // Different elevations on the leading and trailing edge shed rain seaward.
+ const y=(x,z)=>3.79+.378*Math.cos(x*1.06+1.074)-.065*z;
+ const panel=(x,z,h)=>[x,y(x,z)+h,z];
+ b.caster(true);
+ for(let i=0;i<18;i++){
+  const x=(i-9)*.32,X=x+.32;
+  for(const h of [0,-.104])b.quad(panel(x,-2.105,h),panel(X,-2.105,h),panel(X,1.89,h),panel(x,1.89,h),
+   h?oak:['metal:#159e9d','metal:#249ba2','metal:#37b8ad'][i%3]);
+  for(const z of [-2.105,1.89])b.quad(panel(x,z,0),panel(X,z,0),panel(X,z,-.104),panel(x,z,-.104),oak);
  }
- b.tube(x,y-.024,z,x,y+.053,z,.061,.029,brass);
+ b.caster(false);
+ for(let i=0;i<=18;i++){
+  const x=(i-9)*.32;
+  beam(b,x,y(x,-2.111)+.008,-2.111,x,y(x,1.895)+.008,1.895,.043,.047,'metal:#55d4c2');
+  if(i%3===0)beam(b,x,y(x,-2.09)-.161,-2.09,x,y(x,1.87)-.161,1.87,.123,.129,oak);
+ }
+ for(const s of sides){
+  const post=s*2.296;
+  beam(b,post,y(post,-1.719)-.164,-1.719,post,y(post,1.714)-.164,1.714,.188,.195,cedar);
+  const x=s*2.884;
+  beam(b,x,y(x,-2.162)-.053,-2.162,x,y(x,1.941)-.053,1.941,.116,.184,pine);
+ }
+ for(const z of [-2.139,1.925]){
+  for(let i=0;i<18;i++){
+   const x=(i-9)*.32,X=x+.32;
+   beam(b,x,y(x,z)-.063,z,X,y(X,z)-.063,z,.091,.184,ivory);
+   beam(b,x,y(x,z)-.179,z,X,y(X,z)-.179,z,.082,.065,sea);
+  }
+ }
+ // Painted hanging boards and lanterns clear of the service opening.
+ for(const s of sides){
+  const z=s>0?1.748:-1.891,h=s>0?2.829:2.902;
+  for(const x of [-1.345,1.345])b.tube(x,h+.17,z,x,y(x,z)-.064,z,.026,.026,iron);
+  b.box(0,h,z,3.279,s>0?.469:.565,.108,blue);
+  b.sign('BEACH RENTALS',0,h,z+s*.073,3.191,s>0?.419:.518,'#124663','#fff6db',s>0?0:pi);
+  const x=s*2.047;
+  for(const Z of [-1.686,1.627]){
+   b.tube(x,2.826,Z,x,y(x,Z)-.071,Z,.018,.018,iron,5);
+   lamp(b,x,2.684,Z);
+  }
+ }
 }
 
 function beachStand(kit){
  const b=kit.build('Beach Rentals',rentals.x,0,rentals.z);
- // A low board walk continues just past the kiosk on the walkable sand.
- for(let i=0;i<15;i++)b.box((i-7)*.266,.005,0,.258,.037,2.34,[pine,oak,'wood:#e5a964'][i%3]);
- b.box(0,.503,0,3.88,.947,.776,sea);
- b.box(0,.113,0,3.936,.143,.876,cedar);
- for(let i=0;i<18;i++)b.box((i-8.5)*.214,.541,0,.204,.743,.833,i%3?mint:sea);
- b.box(0,.947,0,3.968,.103,1.48,endgrain);
- b.box(0,1.02,0,4,.085,1.569,pine);
- for(const s of sides){
-  // End posts and cantilever braces carry the overhanging gable.
-  for(const f of sides){
-   const x=s*1.903,z=f*.668;
-   b.box(x,1.31,z,.136,2.56,.138,cedar);
-   b.box(x,.18,z,.174,.312,.174,sea);
-   b.box(x,1.136,z,.161,.138,.161,ivory);
-   beam(b,x,2.17,z,x,2.566,f*1.027,.088,.088,oak);
-  }
-  b.box(s*1.903,2.554,0,.168,.138,2.169,oak);
-  b.box(s*1.903,.529,0,.086,.738,1.34,blue);
-  for(let i=-2;i<=2;i++)b.box(s*1.959,.529,i*.212,.044,.697,.197,sea);
-  // Alternating ends keep both sides open for setting down a rental.
-  for(const y of [1.171,1.781])b.box(s*1.451,y,s*.095,.887,.087,.096,oak);
-  board(b,s*1.211,s*.204,-s*.093,1.443,s===1?orange:mint);
-  board(b,s*1.606,s*.246,s*.064,1.343,s===1?sea:red);
-  parasol(b,s*1.452,-s*.317,s===1?'fabric:#ff7356':'fabric:#ffb335');
-  b.box(s*1.45,1.103,s*.239,.884,.093,.236,cedar);
-  b.box(s*1.45,1.195,s*.37,.89,.067,.061,oak);
-  // Slim carved ledger and striped canvas valance below the eaves.
-  b.box(0,2.601,s*.936,4.416,.155,.123,cedar);
-  for(let i=-8;i<=8;i++){
-   const m=i%2?'fabric:#ff694b':'fabric:#fff3d0';
-   b.box(i*.259,2.504,s*1.058,.26,.219,.032,m);
-   b.tri([i*.259-.13,2.402,s*1.058],[i*.259,2.339,s*1.059],[i*.259+.13,2.402,s*1.058],m);
-  }
-  b.box(0,2.583,s*1.133,2.9,.54,.076,blue);
-  b.sign('BEACH RENTALS',0,2.583,s*1.18,2.851,.489,'#124663','#fff6db',s>0?0:pi);
-  for(const f of sides)b.box(f*1.451,2.582,s*1.14,.052,.506,.085,brass);
-  const x=s*.782,z=s*.71;
-  b.tube(x,2.598,z,x,2.267,z,.015,.015,iron,6);
-  lamp(b,x,2.135,z);
+ // A weathered platform and four timber uprights. No front wall.
+ b.box(0,.071,0,4.953,.146,3.226,cedar);
+ for(const s of sides)for(const t of sides){
+  const x=s*2.296,z=t*1.357;
+  const h=3.598+.378*Math.cos(x*1.06+1.074)-.065*z;
+  b.box(x,h*.5,z,.191,h,.193,oak);
+  b.caster(false);
+  b.box(x,.389,z,.234,.436,.23,sea);
+  for(const y of [.643,.7,2.172,2.238])b.tube(x,y,z,x,y+.051,z,.144,.144,line,9);
+  beam(b,x,h-.819,z,x-.511*s,h-.147,z,.119,.13,cedar);
+  b.caster(true);
  }
- // Two-tone stock racks and the working counter face both approaches.
  for(const s of sides){
-  b.box(s*.91,.53,.455,.079,.85,.097,cedar);
-  for(const y of [.165,.538])b.box(s*.91,y,.584,.092,.052,.346,oak);
+  b.box(0,.618,s*1.335,4.5,.922,.356,sea);
+  b.box(0,1.081,s*1.322,4.696,.149,.644,pine);
+  b.box(2.237*s,.587,0,.192,.881,2.544,sea);
+  b.box(2.237*s,1.059,0,.466,.154,2.457,oak);
  }
- kayak(b,.342,orange,ivory);
- kayak(b,.716,gold,red);
- b.sign('ATV   •   JET SKI',0,.553,-.434,2.509,.417,'#164764','#fff1cc',pi);
- b.sign('ATV   •   JET SKI',0,1.261,.325,1.535,.292,'#164764','#fff1cc');
- b.box(0,1.251,.291,1.574,.341,.052,blue);
- b.box(0,1.097,.269,1.589,.068,.156,oak);
- b.box(-.278,1.129,-.167,.558,.123,.377,iron);
- b.box(-.278,1.341,-.166,.545,.356,.074,blue,-.142);
- b.box(-.278,1.348,-.209,.49,.29,.016,'glass:#71e0dd',-.142);
- for(let i=0;i<3;i++)b.box(.418,1.086+i*.037,-.156,.442,.034,.28,[red,ivory,gold][i],0,i*.134);
- // Staggered courses of terracotta shingles over an exposed rafter roof.
- const roof=['shingle:#ee553d','shingle:#fc7951','shingle:#f46645','shingle:#e95139'];
+ b.caster(false);
+ for(let i=-10;i<=10;i++)b.box(i*.236,.158,0,.229,.061,3.235,[oak,pine,oak][(i+12)%3]);
  for(const s of sides){
-  b.tri([s*1.981,2.594,-1.032],[s*1.981,2.594,1.032],[s*1.981,3.295,0],sea);
-  for(let k=0;k<3;k++)b.box(s*1.999,2.752+k*.115,0,.032,.068,.807-k*.164,blue);
-  for(const x of [-2.194,-1.33,-.441,.441,1.33,2.194])
-   beam(b,x,3.285,0,x,2.568,s*1.11,.105,.129,oak);
-  beam(b,0,3.339,0,0,2.603,s*1.134,4.435,.087,cedar);
-  for(let i=0;i<4;i++){
-   const z=i*.282,Z=z+.282,Y=3.39-i*.183,step=4.45/10;
-   for(let j=0;j<10+i%2;j++){
-    const x=Math.max(-2.225,-2.225+(j-.5*(i%2))*step),X=Math.min(2.225,-2.225+(j+1-.5*(i%2))*step);
-    const a=[x,Y,s*z],c=[X,Y,s*z],d=[X,Y-.148,s*Z],e=[x,Y-.148,s*Z];
-    b.quad(a,c,d,e,roof[(j+i*3+(i*j)%3)%4]);
-    b.quad(e,d,[X,Y-.188,s*Z],[x,Y-.188,s*Z],'shingle:#be4233');
-   }
+  for(let i=-11;i<=11;i++)b.box(i*.188,.579,s*1.526,.178,.875,.059,i%3?mint:sea);
+  b.box(0,.213,s*1.573,4.369,.154,.067,cedar);
+  b.box(0,.972,s*1.57,4.369,.093,.068,blue);
+  b.sign('ATV   •   JET SKI',0,.624,s*1.589,2.108,.413,'#164764','#fff1cc',s>0?0:pi);
+  for(let i=-5;i<=5;i++)b.box(2.355*s,.611,i*.206,.065,.718,.186,i%2?mint:sea);
+  // Tall rack crate, spare paddle shafts and a rolled beach parasol.
+  const x=2.054*s,z=-.344*s;
+  for(const d of [-.14,0,.14])b.box(x+d,1.413,z,.129,.507,.46,cedar);
+  for(const d of [-.22,.22])b.box(x,1.396,z+d,.454,.069,.057,pine);
+  for(let j=0;j<2;j++){
+   const X=x+s*(-.12+j*.138);
+   b.tube(X,1.61,z-.081,X,2.598,z+.205,.028,.02,iron);
+   b.ball(X,2.469,z+.169,.084,.221,.046,j?gold:orange,7);
   }
-  for(const f of sides)beam(b,f*2.219,3.363,0,f*2.219,2.622,s*1.16,.113,.111,ivory);
+  const X=x+s*.25,Z=.569*s;
+  b.tube(X,1.13,Z,X,2.698,Z,.029,.019,oak);
+  b.tube(X,1.362,Z,X,2.702,Z,.179,.024,s>0?'fabric:#ff9247':'fabric:#ff5547',8);
+  b.tube(X,1.787,Z,X,1.926,Z,.141,.125,ivory);
+  b.ball(X,1.37,Z,.108,.048,.128,brass,7);
  }
- b.box(0,3.399,0,4.58,.121,.149,orange);
-
+ // Small register and fare cards, with a clear line of sight through the hut.
+ b.box(.749,1.219,-1.33,.551,.119,.384,iron);
+ b.box(.749,1.416,-1.309,.539,.359,.067,blue,-.15);
+ b.box(.749,1.42,-1.353,.475,.291,.022,'glass:#6ddbd7',-.15);
+ for(let i=0;i<3;i++)b.box(-.824,1.178+i*.044,-1.271,.536,.043,.324,[red,ivory,gold][i],0,i*.132);
+ canopy(b);
+ boardRack(b);
+ kayak(b,3.421,-.136,orange,red);
+ kayak(b,4.699,.117,gold,sea);
  b.finish();
 }
 
-// Local z=0 is the front edge of the tower. Match the walking surface
-// in land.js to the middle of each tread. The last rise meets Mack's deck.
-function staircase(b){
- const run=3.62/10,rise=run*2/4.5;
- for(let i=0;i<10;i++){
-  const y=(i+.5)*rise,z=-3.62+(i+.5)*run;
-  b.box(0,y-.041,z,1.016,.082,run+.012,i%3?oak:pine);
-  b.box(0,y-.021,z-run*.5,1.014,.042,.033,ivory);
+// The staircase and visible rails match the sloping support in land.js.
+// The platform's local origin is the centre of the front landing.
+function stairs(b){
+ const run=5.4/16;
+ b.caster(false);
+ for(let i=0;i<16;i++){
+  const h=(i+.5)*2.65/16,z=-5.4+(i+.5)*run;
+  b.box(0,h-.053,z,1.558,.106,run+.006,i%3?oak:pine);
+  b.box(0,h-.031,z-run*.5+.009,1.558,.056,.025,ivory);
  }
  for(const s of sides){
-  const x=s*.506;
-  beam(b,x,-.088,-3.58,x,1.562,.139,.067,.196,cedar);
-  for(const u of [0,.334,.667,1]){
-   const z=-3.557+3.593*u,y=(z+3.62)*2/4.5;
-   b.box(x,y+.382,z,.059,1.043,.082,white);
-   b.box(x,y+.935,z,.088,.077,.103,red);
+  const x=.78*s;
+  beam(b,x,-.102,-5.38,x,2.541,.042,.091,.192,cedar);
+  for(let i=0;i<5;i++){
+   const z=-5.345+i*1.346,h=(z+5.4)*2.65/5.4;
+   b.box(x,h+.403,z,.089,1.098,.094,ivory);
+   b.box(x,h+.931,z,.09,.075,.107,red);
   }
-  for(const h of [.402,.858]){
-   const mat=h>.5?red:ivory;
-   beam(b,x,.029+h,-3.557,x,1.625+h,.036,.066,.074,mat);
-   beam(b,x,1.625+h,.036,x,1.762+h,.161,.079,.074,mat);
-  }
+  for(const h of [.39,.871])beam(b,x,h+.033,-5.337,x,h+2.69,.082,.089,.078,h>.6?red:ivory);
  }
 }
 
 function platform(b){
- const legs=[.426,3.032,5.738];
- for(const s of sides){
-  for(const z of legs){
-   const x=s*1.766;
-   // A drift curls around the windward face of each stone footing.
-   b.ball(x-.051*s,-.027,z,.428,.116,.363,'sand:#e4b976',9);
-   b.ball(x+s*.232,.007,z-.17,.082,.063,.091,'stone:#bc9769',6);
-   b.box(x,.109,z,.429,.232,.45,'stone:#ac9482');
-   b.box(x,.926,z,.238,1.579,.238,oak);
-   for(const y of [.291,1.306])b.box(x,y,z,.257,.094,.26,iron);
-   b.box(x+s*.131,1.306,z,.026,.059,.062,brass);
+ // Four splayed timbers carry the square lookout. Both diagonals lean
+ // inward with each face of the support, keeping the ties on the piles.
+ b.caster(true);
+ const radius=y=>1.816-.219*(y-.125);
+ for(const s of sides)for(const t of sides){
+  const point=y=>[s*radius(y),y,2.2+t*radius(y)];
+  const x=s*1.816,z=2.2+t*1.816;
+  b.box(x,.112,z,.467,.234,.464,'stone:#b59c83');
+  b.tube(...point(.118),...point(2.452),.199,.167,oak,6);
+  b.caster(false);
+  for(const h of [.27,2.02]){
+   const r=h<1?.204:.186;
+   b.tube(...point(h),...point(h+.102),r,r,iron,6);
   }
-  for(let i=1;i<legs.length;i++){
-   const z=legs[i-1],Z=legs[i];
-   for(const f of sides){
-    const x=s*(1.766+f*.162);
-    beam(b,x,f===s?.269:1.399,z,x,f===s?1.399:.269,Z,.082,.164,f===1?cedar:oak);
-   }
-  }
-  const z=s===1?5.738:.426;
-  for(const f of sides)beam(b,-1.766,f===1?.279:1.394,z+s*f*.162,1.766,f===1?1.394:.279,z+s*f*.162,.082,.164,f===1?cedar:oak);
-  b.box(s*1.766,1.487,3.067,.201,.194,6.102,cedar);
-  b.box(s*2.045,1.644,3.067,.105,.169,6.075,ivory);
+  b.ball(x,-.014,z,.355,.128,.346,'sand:#e4b976',8);
+  b.caster(true);
  }
- for(const z of [.095,1.622,3.067,4.514,6.036])b.box(0,1.634,z,4.167,.174,.142,cedar);
- for(let i=0;i<24;i++)b.box(0,1.761,(i+.5)*.255,4.192,.086,.249,[oak,pine,oak,'wood:#df9f5b'][i%4]);
- for(const z of [.022,6.103])b.box(0,1.648,z,4.19,.166,.042,red);
- // Rails terminate on either side of the stair opening. The deck stays
- // open at the centre in front of the guard and his mission prompt.
  for(const s of sides){
-  const x=1.967*s;
-  for(const z of [.161,1.696,3.066,4.44,5.964]){
-   b.box(x,2.229,z,.108,.934,.108,white);
-   b.box(x,2.656,z,.132,.094,.132,red);
+  for(const t of sides){
+   const a=radius(.381),c=radius(2.148),tint=t===1?cedar:oak;
+   b.tube(t*a,.381,2.2+s*a+t*.08,-t*c,2.148,2.2+s*c+t*.08,.094,.088,tint,5);
+   b.tube(s*a+t*.08,.381,2.2+t*a,s*c+t*.08,2.148,2.2-t*c,.094,.088,tint,5);
   }
-  for(const z of [.161,5.964])b.box(.541*s,2.223,z,.099,.922,.12,white);
-  for(const y of [1.956,2.236,2.623]){
-   const mat=y>2.6?red:ivory,h=y>2.6?.093:.058;
-   b.box(x,y,3.062,.09,h,5.882,mat);
-   b.box(s*1.236,y,.161,1.426,h,.089,mat);
-   b.box(s*1.236,y,5.964,1.426,h,.089,mat);
+  b.box(1.335*s,2.289,2.2,.231,.243,4.318,cedar);
+  b.box(0,2.453,2.2+s*1.951,4.328,.225,.198,oak);
+  b.box(s*2.09,2.452,2.2,.135,.212,4.12,white);
+  b.box(0,2.489,2.2+s*2.136,4.334,.167,.109,red);
+ }
+ b.box(0,2.468,2.2,4.274,.209,4.111,cedar);
+ b.caster(false);
+ for(let i=0;i<18;i++)b.box(0,2.606,(i+.5)*4.4/18,4.398,.088,.238,i%3?oak:pine);
+ // Spaced posts on the wraparound deck, leaving the centre open for Mack.
+ for(const s of sides){
+  const x=s*2.061;
+  for(const z of [.142,1.51,2.89,4.258])b.repeat('Lookout rail posts',x,2.637,z,0,q=>{
+   q.box(0,.464,0,.107,.975,.107,white);
+   q.box(0,.936,0,.14,.084,.142,red);
+   q.box(0,.062,0,.135,.122,.136,blue);
+  });
+  for(const z of [.142,4.258])b.box(s*.78,3.109,z,.097,.963,.12,ivory);
+  for(const y of [2.794,3.101,3.531]){
+   const h=y>3.5?.098:.064,c=y>3.5?red:ivory;
+   b.box(x,y,2.2,.09,h,4.137,c);
+   b.box(1.415*s,y,.142,1.285,h,.09,c);
+   b.box(1.415*s,y,4.258,1.285,h,.09,c);
+   if(s===1)b.box(0,y,4.258,1.561,h,.09,c);
   }
  }
- for(const y of [1.956,2.236,2.623])b.box(0,y,5.964,1.084,.089,.083,y>2.6?red:ivory);
- staircase(b);
+ stairs(b);
 }
 
-// Four observation faces lean out over the sill. All share their corner
-// coordinates. The sunlight streaks stay on the glass as the camera orbits.
 function lookout(b){
- const z=3.242,sill=2.761,head=4.109,rx=1.246,rz=1.726;
- b.box(0,2.266,z,rx*2,.941,rz*2,ivory);
- for(let i=0;i<6;i++)b.box(0,1.908+i*.144,z,2.524,.131,3.491,i===3?red:white);
- b.box(0,1.877,z,2.593,.143,3.531,red);
- b.box(0,2.715,z,2.672,.105,3.654,oak);
+ const z=2.423,sill=3.781,head=5.072,r=1.066;
+ b.caster(true);
+ b.box(0,3.192,z,r*2,1.117,r*2,white);
+ b.box(0,3.734,z,2.317,.126,2.317,oak);
+ b.caster(false);
+ for(let i=0;i<7;i++)b.box(0,2.734+i*.145,z,2.174,.133,2.174,i===2||i===3?red:white);
+ b.box(0,2.701,z,2.238,.122,2.238,red);
  for(const s of sides){
-  for(const t of sides)b.box(s*1.232,2.265,z+t*1.709,.129,.907,.129,cedar);
-  // End wall and side wall. There is a safety stripe below the windows.
-  for(const long of [false,true]){
-   const N=long?4:3,d=long?rz:rx;
-   const at=(u,v,off=0)=>{
-    const h=sill+(head-sill)*v,l=u*(d+.195*v);
-    return long?[s*(rx+.195*v+off),h,z+l]:[l,h,z+s*(rz+.195*v+off)];
+  for(const t of sides)b.box(s*r,3.173,z+t*r,.118,1.027,.118,cedar);
+  for(const side of [false,true]){
+   const at=(u,v,d=0)=>{
+    const h=sill+(head-sill)*v,l=r+.198*v;
+    return side?[s*(l+d),h,z+u*l]:[u*l,h,z+s*(l+d)];
    };
-   for(let i=0;i<N;i++){
-    const u=i*2/N-1,U=(i+1)*2/N-1;
-    const pane=(p,q,a,c,m,off=0)=>{
-     b.quad(at(p,a,off),at(q,a,off),at(q,c,off),at(p,c,off),m);
-    };
-    pane(u,U,0,.62,'glass:#3b8b9e');
-    pane(u,U,.62,1,'glass:#215679');
-    pane(u+.012,U-.012,.052,.089,'glass:#7bc7cc',.009);
-    if(i%2===0){
-     const h=u+.173;
-     b.quad(at(h,.935,.012),at(h+.063,.935,.012),at(h-.083,.446,.012),at(h-.146,.446,.012),'glass:#9adce6');
-    }
-    if(i||!long)b.tube(...at(u,0,.008),...at(u,1,.008),.058,.05,white,5);
+   for(let i=0;i<3;i++){
+    const u=i*2/3-1,U=(i+1)*2/3-1;
+    const pane=(a,c,m,off=0)=>b.quad(at(u,a,off),at(U,a,off),at(U,c,off),at(u,c,off),m);
+    pane(0,.59,'glass:#39889f');
+    pane(.59,1,'glass:#215679');
+    pane(.052,.089,'glass:#7bc7cc',.009);
+    if(i!==1)b.quad(at(u+.246,.938,.013),at(u+.313,.938,.013),
+     at(u+.137,.451,.013),at(u+.069,.451,.013),'glass:#abe0ea');
+    if(i||!side)b.tube(...at(u,0,.008),...at(u,1,.008),.05,.053,white,5);
    }
-   if(!long)b.tube(...at(1,0,.008),...at(1,1,.008),.058,.05,white,5);
-   b.box(...at(0,.98),long?.097:2.973,.107,long?3.884:.097,ivory);
+   if(!side)b.tube(...at(1,0,.008),...at(1,1,.008),.05,.053,white,5);
+   b.box(...at(0,.973),side?.098:2.643,.107,side?2.643:.098,ivory);
   }
-  // Red lookout badges flanking the balcony.
-  b.box(s*1.278,2.298,z,.074,.669,.736,red);
-  b.box(s*1.321,2.298,z,.017,.489,.145,white);
-  b.box(s*1.321,2.298,z,.017,.143,.506,white);
+  b.box(s*1.125,3.183,z,.073,.753,.787,red);
+  b.box(s*1.17,3.183,z,.023,.529,.157,white);
+  b.box(s*1.17,3.183,z,.023,.158,.534,white);
  }
- // Sliding door set behind Mack with a small brass grab handle.
- const f=z-rz;
- b.box(0,2.868,f-.101,.833,2.126,.202,sea);
- b.box(0,3.229,f-.207,.661,1.19,.019,'glass:#27536b');
- for(const x of [-.431,.431])b.box(x,2.89,f-.117,.076,2.146,.276,ivory);
- b.box(0,3.917,f-.121,.947,.133,.286,red);
- b.tube(.303,2.653,f-.27,.303,2.927,f-.27,.026,.026,brass);
- for(const y of [2.67,2.91])b.box(.303,y,f-.244,.048,.056,.077,brass);
- // Slim ledge sign on the ocean-facing side, away from Mack's label.
- b.box(0,2.339,6.044,2.073,.456,.064,red);
- b.sign('LIFEGUARD',0,2.339,6.085,2.011,.402,'#cc282c','#fff7de');
+ // Sliding door behind the guard, clear of the landing and stair opening.
+ const f=z-r;
+ b.box(0,3.744,f-.121,.809,2.16,.242,sea);
+ b.box(0,4.157,f-.258,.652,1.197,.024,'glass:#215679');
+ for(const x of [-.443,.443])b.box(x,3.763,f-.144,.081,2.181,.288,white);
+ b.box(0,4.809,f-.134,.974,.119,.291,red);
+ b.tube(.286,3.517,f-.319,.286,3.815,f-.319,.03,.03,brass);
+ for(const h of [3.537,3.786])b.box(.286,h,f-.283,.049,.043,.084,brass);
+ b.box(0,3.164,4.333,2.127,.503,.059,red);
+ b.sign('LIFEGUARD',0,3.164,4.385,2.096,.45,'#cc282c','#fff7de');
 }
 
-function lookoutRoof(b){
- const z=3.242;
- b.box(0,4.241,z,3.565,.146,4.558,cedar);
+function roofAndFlag(b){
+ const z=2.423,R=1.539;
+ b.caster(true);
+ b.box(0,5.186,z,3.018,.188,3.018,cedar);
  for(const s of sides){
-  // Exposed tails, fascia and a rolled drip edge beneath each hip.
-  for(let i=-3;i<=3;i++)b.box(s*1.6,4.14,z+i*.573,.418,.134,.092,oak);
-  for(let i=-2;i<=2;i++)b.box(i*.652,4.14,z+s*2.066,.094,.132,.497,oak);
-  b.box(s*1.777,4.279,z,.119,.147,4.66,white);
-  b.box(0,4.279,z+s*2.263,3.644,.147,.118,white);
-  b.box(s*1.832,4.364,z,.106,.075,4.748,red);
-  b.box(0,4.364,z+s*2.346,3.69,.075,.088,red);
-  // Standing-seam panels meet the ridge at the two hip caps.
-  const A=[s*1.879,4.385,z-2.377],B=[s*1.879,4.385,z+2.377];
-  const C=[0,4.958,z+.498],D=[0,4.958,z-.498];
-  b.quad(A,B,C,D,'metal:#e84036');
-  b.tri([-1.879,4.385,z+s*2.377],[1.879,4.385,z+s*2.377],s===1?C:D,'metal:#fd5440');
-  for(let j=-5;j<=5;j++){
-   const a=j*.411,h=Math.max(0,Math.abs(a)-.498);
-   beam(b,s*h,4.967-h*.305,z+a,s*1.882,4.394,z+a,.044,.036,red);
-  }
-  for(let j=-4;j<=4;j++){
-   const x=j*.411,h=Math.abs(x);
-   beam(b,x,4.967-h*.305,z+s*(.498+h),x,4.394,z+s*2.377,.044,.036,red);
-  }
-  for(const f of sides)b.tube(0,4.962,z+s*.498,f*1.879,4.387,z+s*2.377,.048,.039,red,6);
+  b.tri([s*R,5.301,z-R],[s*R,5.301,z+R],[0,6.104,z],'metal:#df3734');
+  b.tri([-R,5.301,z+s*R],[R,5.301,z+s*R],[0,6.104,z],'metal:#ff5042');
  }
- b.tube(0,4.967,z-.519,0,4.967,z+.519,.061,.061,red);
-}
-
-function flag(b){
- const x=-1.263,z=3.552;
- b.tube(x,4.471,z,x,5.936,z,.048,.032,ivory);
- b.ball(x,5.94,z,.066,.066,.066,brass,7);
- // Curved red-and-yellow swimming flag with a lifting trailing edge.
- const p=(i,v)=>[x+i*.288,5.839-.609*v+.074*Math.sin(i*1.59+v*.438)+i*i*.0018,z+.137*Math.sin(i*1.426+v*.39)];
- for(let i=0;i<6;i++)for(const v of [0,.5]){
+ b.caster(false);
+ for(const s of sides){
+  for(let j=-2;j<=2;j++){
+   const x=j*.546;
+   b.box(s*1.419,5.095,z+x,.315,.113,.088,oak);
+   b.box(x,5.095,z+s*1.419,.088,.113,.315,oak);
+  }
+  b.box(s*1.518,5.231,z,.119,.158,3.127,white);
+  b.box(0,5.231,z+s*1.518,3.118,.158,.119,white);
+  b.box(s*1.542,5.307,z,.093,.081,3.141,red);
+  b.box(0,5.307,z+s*1.542,3.14,.081,.093,red);
+  for(let j=-3;j<=3;j++){
+   const a=j*.396,h=Math.abs(a),v=6.112-h*.522;
+   beam(b,s*h,v,z+a,s*R,5.319,z+a,.049,.038,red);
+   beam(b,a,v,z+s*h,a,5.319,z+s*R,.049,.038,red);
+  }
+  for(const t of sides)b.tube(0,6.128,z,s*R,5.322,z+t*R,.048,.041,red,6);
+ }
+ const x=-.956;
+ b.tube(x,5.439,z,x,7.519,z,.046,.034,ivory);
+ b.ball(x,7.527,z,.067,.066,.064,brass,7);
+ const p=(i,v)=>[x+i*.327,7.401-.717*v+.081*sinWave(i,v),z+.157*Math.sin(i*1.426)*(.88+.12*v)];
+ function sinWave(i,v){return Math.sin(i*1.59+v*.438)*Math.min(i,1)}
+ for(let i=0;i<6;i++)for(const v of [0,.5])
   b.quad(p(i,v),p(i+1,v),p(i+1,v+.5),p(i,v+.5),v?'fabric:#ffd145':'fabric:#fb3b33');
- }
 }
 
 function rescueGear(b){
- // Straps and a grab line fitted around a classic thrown ring.
- const x=-1.307,y=2.289,z=.106;
+ const x=-1.41,y=3.115,z=.098;
  b.torus(x,y,z,.309,.084,orange,0,0,0,20);
  b.torus(x,y,z-.019,.407,.014,line,0,0,0,20);
  for(let j=0;j<4;j++){
   const a=j*pi/2+.785;
   b.box(x+.329*Math.cos(a),y+.329*Math.sin(a),z,.211,.101,.171,ivory,0,0,a);
  }
- // A rescue can hangs on the other rail beneath its coiled shoulder strap.
- const r=1.31;
+ const r=1.435;
  b.tube(r-.409,y,z,r+.409,y,z,.116,.101,red);
  for(const s of sides){
   b.tube(r+s*.398,y,z,r+s*.562,y,z,.113,.026,orange);
   b.tube(r+s*.27,y,z,r+s*.32,y,z,.12,.12,white);
   b.box(r+s*.153,y+.133,z,.042,.112,.068,red);
+  b.tube(s*1.053,4.792,.957,s*1.053,5.132,.957,.016,.016,iron,6);
+  lamp(b,s*1.053,4.647,.957);
  }
  b.box(r,y+.186,z,.339,.042,.047,red);
  b.torus(r-.394,y-.2,z-.033,.136,.016,line,0,0,0,12);
  b.torus(r-.361,y-.211,z-.047,.122,.016,line,0,0,0,12);
- for(const s of sides){
-  const x=s*1.095;
-  b.tube(x,3.864,1.052,x,4.214,1.052,.016,.016,iron,6);
-  lamp(b,x,3.735,1.052);
- }
-
 }
 
 export function buildRescue(kit){
  beachStand(kit);
- const tower=kit.build('Lifeguard Shack',-20+towerShift[0],0,12.21+towerShift[1]);
+ const tower=kit.build('Lifeguard Shack',-50,0,54.8);
  platform(tower);
  lookout(tower);
- lookoutRoof(tower);
- flag(tower);
+ roofAndFlag(tower);
  rescueGear(tower);
  tower.finish();
 }

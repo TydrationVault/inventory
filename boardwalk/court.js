@@ -1,3 +1,4 @@
+import {pierPlan} from './layout.js?v=0728212e06';
 // A station owns only its live targets. Reuse the visit's camera, renderer,
 // avatar, lighting and pier. The server still sees the player at the counter.
 import * as T from './three.js?v=18a1fb25';
@@ -42,11 +43,15 @@ export function enterCourt(id,stand,player,cam,leave){
    }else{
     // A constant viewing angle would crop a long-range shooter.
     const width=hoop?2.37:2.54;
-    const d=step+(portrait?Math.max(4.66,width/(2*a*Math.tan(.49))):4.92);
+    // On a tall phone the far line can put the lens inside the
+    // opposite kiosk. Preserve target framing with zoom, without
+    // changing throw positions, the aim ray or any player inputs.
+    const requested=step+(portrait?Math.max(4.66,width/(2*a*Math.tan(.49))):4.92);
+    const d=Math.min(requested,2*pierPlan.front+.78);
     const base=hoop?2.60:2.42,follow=base/(base+step),focus=hoop?1.775:1.35;
     cam.position.set((portrait?.18:.58)*follow,focus+d*(hoop?.134:.219)*follow,d-1.24);
     target.set(0,focus,-1.24);
-    cam.zoom=1+.075*step;cam.fov=portrait?56:hoop?39:41
+    cam.zoom=(1+.075*step)*d/requested;cam.fov=portrait?56:hoop?39:41
    }
    stand.localToWorld(cam.position);stand.localToWorld(target);
    cam.updateProjectionMatrix();

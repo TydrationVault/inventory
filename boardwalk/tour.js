@@ -32,10 +32,10 @@ export const tourStops=[
   serviceCamera(supplyArc)),
  stop('sand','Sand Studio','Build a sandcastle',
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
-  shot(sandX,1.42,sandZ+5,pi*.64,8.4,3.2,7.5),'50 tickets per entry'),
+  shot(sandX-1.25,1.56,sandZ,.33,8.3,3.41,7.5),'50 tickets per entry'),
  stop('tiki','Beach · Tiki Bar','Order a drink from Coco',
   'Find Coco on the beach between the pier and Surf School. Buy a cup and press Drink within 3 minutes. Boost your speed, swimming or jump for 2 minutes.',
-  shot(27.5,2.1,28.3,0,11.1,1.65,8.8),'From 5 tickets'),
+  shot(25,2.1,11.8,0,11.1,1.65,8.8),'From 5 tickets'),
  stop('trainer','Pet Trainer','Meet your dog',
   'Find the trainer across from Laser Challenger. Finish the adoption lesson and preview the five breeds. Use My dogs to dismiss or retrieve your dog for free.',
   trainer,'2,000 tickets'),
@@ -80,7 +80,7 @@ export const tourStops=[
   shot(mark.x,2.1,mark.z,-mark.yaw,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
   'Meet Kai by the surfboards. Carry a board to the gold ring and launch. Paddle to the red boat, grab his compass and swim back to Kai.',
-  shot(64.2,1.44,45.58,pi-.4,6.3,1.62,6.55),'100 tickets'),
+  shot(44.2,1.44,14.58,.4,6.3,1.62,6.55),'100 tickets'),
  stop('sailboat','Kai · Quest 2','Patch the sail',
   'Take a patch from Kai. Walk to the small sailboat on the sand. Choose Patch sail beside the mast and tell Kai you fixed it.',
   shot(74.7,1.65,58.8,pi-.51,9,2.4,8.6),'150 tickets'),
@@ -89,13 +89,13 @@ export const tourStops=[
   shot(73,2.86,110,pi-.41,11.25,2.72,10.28),'350 tickets'),
  stop('rentals','Beach Rentals','Ride the shoreline',
   'Rent an ATV for 25 tickets or a jet ski for 50 at Beach Rentals. Rent and return surfboards at Surf School for 15 tickets. Five minutes start when you board. Vehicles on Mack’s missions are free.',
-  shot(rentals.x,1.83,rentals.z,0,7.1,1.37,6.3)),
+  shot(rentals.x,1.83,rentals.z,Math.PI,7.1,1.37,6.3)),
  stop('buoys','Mack · Quest 1','Light the way',
   'Meet Mack on the lifeguard tower steps past the sand sculptures. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
-  shot(-50,2.61,48.47,pi-.35,9.65,.56,8.9),'200 tickets'),
+  shot(-50,3.61,55.21,pi-.35,9.65,.56,8.9),'200 tickets'),
  stop('atv','Mack · Quest 2','The missing kit',
   'Pick up the ATV by the dirt track. Follow the arrow under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back under the pier to Mack.',
-  shot(-66,.98,35,1.95,5.6,1.36,5.25),'250 tickets'),
+  shot(-110.65,.98,9.2,.91,5.6,1.36,5.25),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
   'Follow the yellow dots along the marina ramp to the first slip. Follow the arrow around the circle. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
   shot(-54,.71,64,pi-.75,5.58,1.67,6.25),'300 tickets'),
@@ -152,7 +152,7 @@ const firstTrip=[
   'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact.',gate),
  stop('surfer','First steps  /  2 of 2','Meet Kai on the beach',
   (pad,touch)=>'Follow the gold arrow to the surfboards. '+(pad?'Press {interact}':touch?'Tap Talk to Kai':'Press E')+' to start the errand. Earn tickets on the pier, spend 10 on sail twine and bring it back for 15. Check Map for your next stop.',
-  shot(63.39,1.09,45.4,-2.43,4.48,.89,4.03))
+  shot(43.39,1.09,14.4,.38,4.48,.89,4.03))
 ];
 export function tourPanel(host,close,finish){
  const starting=host.dataset.trip==='first';

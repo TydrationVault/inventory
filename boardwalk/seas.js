@@ -1,3 +1,4 @@
+import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {ladders518} from './courses518.js';
 import {charterHulls,charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
@@ -5,7 +6,7 @@ import {charterHulls,charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 import * as land from './land.js?v=2612271115';
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
 import boxes from './solids.js?v=0728212e06';
-const shore=60.09,edge=4.59,rim=radius+.62,far=146;
+const shore=60.09,edge=pierPlan.stem+.59,rim=radius+.62,far=146;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
  // Include the arc from deck to sea and one packet of rounding at the waterline.
@@ -25,7 +26,9 @@ const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
 export function rideWater(x,z,kind){
  if(kind==='surfboard')return x>=61&&x<=71&&z>=60.35&&z<75;
  if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>145||distance(x,z)<17.55)return false;
- if(z<100&&Math.abs(x)<(z<65?5.48:14.7)||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
+ if(z<100&&Math.abs(x)<(z<64.5||z>97.5?pierPlan.stem+1.49:pierPlan.edge+1.49)||
+  z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
+ if(x> -74.1&&x< -62&&z<64.1)return false;
  // The rental leaves the first slip parallel to the finger docks.
  if(x> -65&&x< -49&&z<79.6&&!(x>=-56.25&&z>=62.8&&z<=65.2))return false;
  return hullFree(x,z,1.04)
@@ -38,7 +41,7 @@ const piles=Array.from({length:25},(_,i)=>{
 });
 const obstacles=boxes.filter(b=>b[3]>=59&&b[5]>3.07);
 function blocked(x,z){
- if(Math.abs(Math.abs(x)-3.46)<.62&&(Math.abs(z-62)<.69||Math.abs(z-70)<.69))return true;
+ if(Math.abs(Math.abs(x)-pierPlan.lamp)<.62&&Math.abs(z-62)<.69)return true;
  return obstacles.some(b=>x>b[0]-.3&&x<b[1]+.3&&z>b[2]-.3&&z<b[3]+.3)
 }
 // Push out along a contact normal, retaining lateral travel. At a head-on
@@ -69,16 +72,16 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   depth=Math.min(bed()-.65,depth+clamp(goal-depth,-dt*3.5,dt*2.95))
  }
  function passage(x,z){
-  if(z<5.52||z>shore||Math.abs(x)>5.52)return false;
+  if(z<5.52||z>shore||Math.abs(x)>land.entranceWidth(z)+1.52)return false;
   if(pierPiles.some(([px,pz])=>Math.abs(x-px)<.46&&Math.abs(z-pz)<.46))return false;
   return true
  }
  function lower(dx,dz){
-  const check=(x,z)=>passage(x,z)||Math.abs(x)>4&&land.valid(x,z)?.[1]==='sand';
+  const check=(x,z)=>passage(x,z)||Math.abs(x)>land.entranceWidth(z)&&land.valid(x,z)?.[1]==='sand';
   if(check(m.x+dx,m.z))m.x+=dx;
   if(m.z+dz>=shore){landward=false;m.z=shore+.01;return}
   if(check(m.x,m.z+dz))m.z+=dz;
-  if(Math.abs(m.x)>4&&land.valid(m.x,m.z)?.[1]==='sand'){clear();changed()}
+  if(Math.abs(m.x)>land.entranceWidth(m.z)&&land.valid(m.x,m.z)?.[1]==='sand'){clear();changed()}
  }
  const clear=()=>{climb=null;wet=false;landward=false;depth=goal=0;arc=null};
  function enter(){
@@ -90,10 +93,10 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(wet||inside()||!canEnter())return false;
   const x=m.x+dx,z=m.z+dz,air=player.air;
   if(charterDeck(m.x,m.z)||charterDeck(x,z))return false;
-  if(m.z<shore&&m.y<.65&&Math.abs(x)<5.51&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
+  if(m.z<shore&&m.y<.65&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
    landward=true;enter();lower(dx,dz);return true
   }
-  if(m.y<.55&&Math.abs(m.x)>4.38&&m.z<=60.16&&z>=shore&&dz>0){
+  if(m.y<.55&&Math.abs(m.x)>pierPlan.stem+.38&&m.z<=60.16&&z>=shore&&dz>0){
    // Sand meets the sea on each side of the pier. Kai's launch prompts
    // retain priority whenever a mission board or landing is active.
    if(!land.valid(m.x,Math.min(m.z,shore)))return false;
@@ -107,7 +110,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   const d=distance(m.x,m.z),round=d<=walkRadius+.001&&m.z>=99.49;
   const nx=round?m.x/d:Math.sign(m.x),nz=round?(m.z-centerZ)/d:0;
   const speed=Math.hypot(dx,dz);
-  if(!speed||nx*dx+nz*dz<.18*speed||(!round&&Math.abs(m.x)<2.58))return false;
+  if(!speed||nx*dx+nz*dz<.18*speed||(!round&&Math.abs(m.x)<pierPlan.stem-.66))return false;
   // Keep enough outward momentum to clear the fascia even if input stops.
   const time=(air.v+Math.sqrt(air.v*air.v+2*13.4*air.y))/13.4;
   const reach=clamp(speed/Math.max(.001,dt)*time,1.89,4.9);
@@ -140,7 +143,8 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
     }
    }
    if((m.x+52)**2+(m.z-118)**2<16)slide(m,-52,118,3.8,dx,dz);
-   if(m.z<66)for(const side of [-1,1])for(const x of [1.17,3.5])slide(m,x*side,1+4*Math.round((m.z-1)/4),.45,dx,dz);
+   if(Math.abs(m.z-64.81)<.52)for(const side of [-1,1])slide(m,pierPlan.pile*side,64.81,.49,dx,dz);
+   if(m.z>=65.9&&m.z<96.1)for(const [x,z] of arcadePiles)if(Math.abs(m.z-z)<.51)slide(m,x,z,.49,dx,dz);
    if(m.z>98.9&&Math.abs(distance(m.x,m.z)-15.48)<.65)
     for(const [px,pz] of piles)slide(m,px,pz,.51,dx,dz);
    if(depth<1.7)
@@ -158,9 +162,12 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
     else if(m.x-dx<=60.6)m.x=60.6;
     else if(m.x-dx>=71.35)m.x=71.35
    }
+   if(m.x> -73.3&&m.x< -63.2&&m.z<63.3){
+    if(m.x-dx<=-73.3)m.x=-73.3;else if(m.x-dx>=-63.2)m.x=-63.2;else m.z=63.3
+   }
    if(m.z<shore){
     m.z=shore;
-    if(dz<0&&!player.air.flying&&Math.abs(m.x)<=4.45&&passage(m.x,shore-.1)){landward=true;m.z=shore-.1;changed();return}
+    if(dz<0&&!player.air.flying&&Math.abs(m.x)<=pierPlan.stem+.45&&passage(m.x,shore-.1)){landward=true;m.z=shore-.1;changed();return}
     if(dz<0&&!player.air.flying&&land.valid(m.x,shore-.1)){
      m.z=shore-.1;clear();audio.cue?.('land');changed();return
     }

@@ -79,21 +79,23 @@ function stock(b){
 }
 function booth(parent){
  const b=batch(),lit=batch();
- b.box(0,.47,-.81,3.41,.93,1.51,teal);
+ // Keep Pip and the stock in reach. Extend the back and awning to
+ // the same 2.50 m depth as the fair stands.
+ b.box(0,.47,-1.26,3.41,.93,2.41,teal);
  for(let i=-8;i<=8;i++)b.box(i*.196,.48,-.045,.182,.82,.07,i%2?0x1f887d:teal);
- b.box(0,.09,-.8,3.48,.15,1.59,navy);
- b.box(0,.181,-.8,3.5,.044,1.597,gold);
- b.box(0,.89,-.8,3.5,.126,1.596,wood);
- b.box(0,.97,-.8,3.55,.12,1.6,cedar);
- b.box(0,.909,-.8,3.55,.033,1.6,gold);
- b.box(0,1.91,-1.545,3.42,1.78,.067,sea);
- for(let k=-7;k<=7;k++)b.box(k*.221,1.826,-1.5,.21,1.61,.05,teal);
+ b.box(0,.09,-1.25,3.48,.15,2.49,navy);
+ b.box(0,.181,-1.25,3.5,.044,2.497,gold);
+ b.box(0,.89,-1.25,3.5,.126,2.496,wood);
+ b.box(0,.97,-1.25,3.55,.12,2.5,cedar);
+ b.box(0,.909,-1.25,3.55,.033,2.5,gold);
+ b.box(0,1.91,-2.445,3.42,1.78,.067,sea);
+ for(let k=-7;k<=7;k++)b.box(k*.221,1.826,-2.4,.21,1.61,.05,teal);
  for(const k of [-1,1]){
-  for(const v of [-1.49,-.124]){
+  for(const v of [-2.39,-.124]){
    b.box(k*1.666,1.85,v,.121,1.765,.115,navy);
    for(const y of [1.1,2.41,2.54])b.box(k*1.666,y,v,.155,.074,.161,gold)
   }
-  b.box(k*1.163,1.504,-1.237,1.018,.09,.56,cedar);
+  b.box(k*1.163,1.504,-1.687,1.018,.09,1.46,cedar);
   b.box(k*1.163,1.467,-.946,1.018,.042,.035,gold);
   b.tube(k*1.65,2.18,-.122,k*1.29,2.585,-.122,.036,.036,cedar);
   b.box(1.15*k,.515,-.006,.73,.035,.028,gold);
@@ -103,8 +105,8 @@ function booth(parent){
  const N=11;
  for(let i=0;i<N;i++){
   const a=3.56*(i/N-.5),d=a+3.56/N,col=i%2?ivory:mint;
-  b.panel([a,2.68,0],[d,2.68,0],[d,3.03,-.77],[a,3.03,-.77],col);
-  b.panel([a,3.03,-.77],[d,3.03,-.77],[d,2.68,-1.6],[a,2.68,-1.6],col);
+  b.panel([a,2.68,0],[d,2.68,0],[d,3.03,-1.22],[a,3.03,-1.22],col);
+  b.panel([a,3.03,-1.22],[d,3.03,-1.22],[d,2.68,-2.5],[a,2.68,-2.5],col);
   const middle=(a+d)/2;
   for(let n=0;n<6;n++){
    const point=j=>[middle-(d-a)*.5*Math.cos(pi*j/6),2.57-.105*Math.sin(pi*j/6),-.002];
@@ -113,14 +115,14 @@ function booth(parent){
   b.box(middle,2.625,-.039,d-a,.11,.078,col);
   oval(lit,middle,2.551,.014,.039,.039,.027,0xffdb7a,7,4)
  }
- for(const u of [-1.78,1.78])b.tri([u,2.68,0],[u,2.68,-1.6],[u,3.03,-.77],ivory);
- for(const u of [-1.22,1.22])b.box(u,3.11,-.45,.087,.58,.085,navy);
+ for(const u of [-1.78,1.78])b.tri([u,2.68,0],[u,2.68,-2.5],[u,3.03,-1.22],ivory);
+ for(const u of [-1.22,1.22])b.box(u,3.02,-.45,.087,.776,.085,navy);
  b.box(0,3.379,-.462,3.42,.652,.102,navy);
  b.box(0,.53,-.003,1.47,.465,.052,navy);
  board(parent,'PIER SUPPLY',3.38,.623,0,3.38,-.407);
  // Match the Ring Toss endcap from the pier approach.
- const side=new T.Group();side.position.set(-1.849,2.67,-.79);side.rotation.y=pi/2;parent.add(side);
- b.box(-1.795,2.67,-.79,.104,.54,2.32,navy);
+ const side=new T.Group();side.position.set(-1.849,2.67,-1.24);side.rotation.y=pi/2;parent.add(side);
+ b.box(-1.795,2.67,-1.24,.104,.54,2.32,navy);
  plaque(side,2.28,.51,0,0,-.01,'Pier Supply');
  board(parent,'PIP',1.426,.426,0,.53,.025);
  stock(b);

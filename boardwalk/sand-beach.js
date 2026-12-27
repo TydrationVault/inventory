@@ -1,7 +1,7 @@
 import {liveRows,portrait,drawFace,votes} from './sand-scores.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
 import {batch,sign,signInk} from './tackle.js?v=2612271115';
-import {podiums,welcome as welcomePoint} from './beach.js?v=7f56554600';
+import {podiums,sandSign,welcome as welcomePoint} from './beach.js?v=7f56554600';
 import {sandExample,sculpture} from './sand-model.js?v=18f5be870a';
 
 const gold=0xffb846, dark=0x133b50, cyan=0x25878b, cream=0xffe4a0, wood=0xa35a37;
@@ -18,11 +18,28 @@ export function sandBeach(scene){
  sign(welcome,1.76,.62,0,1.5,-.05,'Welcome Center');
  sign(welcome,1.48,.30,0,.95,-.05,'Map · Tour');
  props.mesh(welcome);
- // Batch the bases and marquee in one frame facing the pier. Keep
+ // Batch the bases and marquee in one frame facing the sea. Keep
  // sculptures and bylines in world space so the labels can face the camera.
- fixtures.position.set(podiums[0][0],0,podiums[0][1]);fixtures.rotation.y=-Math.PI/2;
+ fixtures.position.set(podiums[0][0],0,podiums[0][1]);fixtures.rotation.y=Math.PI;
+ // Fit the retaining boards between the two stair stringers, wholly
+ // inside the existing promenade edge. Share the exhibit's static batch.
+ const left=fixtures.position.x+10.9,right=fixtures.position.x+42.3;
+ const back=fixtures.position.z+1.016,step=(right-left)/10;
+ b.panel([left,0,back],[left,1.98,back],[right,1.98,back],[right,0,back],0x603721);
+ for(let i=0;i<10;i++){
+  const x=left+i*step,X=x+step;
+  for(let j=0;j<8;j++){
+   const y=.242*j,Y=y+.226,z=back-.01;
+   const c=[0xb7794b,0xb27346,0xc38956,0xb7804c][(i*3+j)%4];
+   b.panel([x,y,z],[x,Y,z],[X,Y,z],[X,y,z],c)
+  }
+ }
+ for(let i=0;i<=10;i++){
+  const x=left+.084+i*(right-left-.168)/10;
+  b.box(x,.938,back-.055,.161,1.877,.114,0x835135)
+ }
  for(let i=0;i<podiums.length;i++){
-  const x=podiums[i][1]-fixtures.position.z,z=fixtures.position.x-podiums[i][0];
+  const x=fixtures.position.x-podiums[i][0],z=fixtures.position.z-podiums[i][1];
   const r=i?1.16:1.66,h=i?.19:.44;
   b.tube(x,.006,z,x,h-.085,z,r,r-.025,i?cyan:dark,32);
   b.tube(x,h-.085,z,x,h-.04,z,r-.025,r-.035,i?cream:gold,32);
@@ -33,7 +50,7 @@ export function sandBeach(scene){
  // public names or portraits change. Empty rounds never show an old leader.
  const marquee=b,canvas=document.createElement('canvas');
  canvas.width=1536;canvas.height=422;
- const W=5.36,H=1.47,Y=3.67,Z=.85;
+ const W=5.36,H=1.47,Y=3.67,Z=fixtures.position.z-sandSign[1];
  for(const x of [-2,2]){
   marquee.tube(x,0,Z,x,4.49,Z,.085,.066,wood);
   marquee.tube(x,4.42,Z,x,4.64,Z,.109,.012,gold);
@@ -52,7 +69,9 @@ export function sandBeach(scene){
   const x=-1.86+i*.31;
   marquee.tri([x-.147,2.88,Z],[x+.147,2.88,Z],[x,2.64,Z],[0xff644d,cream,cyan][i%3])
  }
- marquee.staticMesh(fixtures);
+ const stands=marquee.staticMesh(fixtures);
+ stands.name='Sand Sculptures · Podiums and leaderboard';
+ stands.castShadow=stands.receiveShadow=true;
  let drawn='',faces,leaders=[],headshots=[];
  function display(){
   const g=canvas.getContext('2d'),background=g.createLinearGradient(0,0,0,422);
@@ -127,7 +146,7 @@ export function sandBeach(scene){
   const distance2=fixtures.position.distanceToSquared(cam.position);
   if(waiting&&distance2<24*24)loadFaces();
   // The opaque timber sign only needs its camera-facing print drawn.
-  const side=cam.position.x<fixtures.position.x-Z?1:-1;
+  const side=cam.position.z<sandSign[1]?1:-1;
   panel.position.z=Z+.09*side;panel.rotation.y=side<0?Math.PI:0;
   // Skip small lettering and detail that is unreadable at phone resolution.
   label.visible=!lightMode||distance2<32*32;
@@ -181,8 +200,8 @@ export function sandBeach(scene){
    const key=entry?.id||(!i?'sample':'');
    const score=places.get(entry?.id);
    const username=(score?.rank?'#'+score.rank+'  ':'')+String(entry?.username||'').trim().slice(0,36)+(score?.rank?'  ·  '+votes(score.votes):'');
-   // Preserve the rotation chosen by the builder relative to the new +X approach.
-   const front=Math.PI/2+(entry?.facing??0)*Math.PI/8;
+   // Preserve the rotation chosen by the builder relative to the +Z approach.
+   const front=(entry?.facing??0)*Math.PI/8;
    if(last[i]?.key===key&&last[i].username===username){
     if(key&&last[i].obj)last[i].obj.rotation.y=front;
     continue
@@ -193,7 +212,7 @@ export function sandBeach(scene){
    // Unclaimed slots carry a tiny shell or turtle, never a username or vote action.
    if(!key){
     const mini=sculpture(i%2?[[10,0,0,6,8,1,i===1?4:1]]:[[6,-2,-1,4,6,15,5],[8,3,4,2,4,2,2]]);
-    const [x,z]=podiums[i];mini.position.set(x,.25,z);mini.rotation.y=Math.PI/2+(i%2?1:-1)*.15;
+    const [x,z]=podiums[i];mini.position.set(x,.25,z);mini.rotation.y=(i%2?1:-1)*.15;
     last[i].obj=mini;art.add(mini);continue
    }
    // An example, never a vote target, on an otherwise empty feature platform.

@@ -1,3 +1,4 @@
+import {pierPlan,arcadeRails,arcadePiles} from './layout.js?v=0728212e06';
 // Built into the coast tile buffers, including the lettering, so the
 // extended docks add no texture allocations or additional materials.
 import {fingers,moor} from './fishing-route5166.js?v=18cdd21ccb';
@@ -28,25 +29,35 @@ export function buildHarbor({face,box,post}){
   box(x,y-.473,z,.364,.18,.364,sea)
  }
 
- // The central thoroughfare remains clear all the way to the compass.
- // Additional spans above open sand. The backing and girders follow
- // lift517() in architecture.js, with unobstructed sand below them.
- for(const [a,b,A,B] of [[7.015625,8,2+1.15*(7.015625-1)/7,3.15],[8,34.015625,3.15,3.15]]){
-  face(oak,[-4,A,a],[-4,B,b],[4,B,b],[4,A,a]);
-  for(const s of [-1,1]) {
-   const x=s*3.9;
-   if(a===8)rail(x,a,x,b,3.15);
-   else for(const h of [.32,.6,.97]){
-    const c=h>.9?rope:sea;
-    face(c,[x,A+h,a],[x,A+h+.073,a],[x,B+h+.073,b],[x,B+h,b]);
-    face(c,[x,A+h,a],[x,B+h,b],[x,B+h+.073,b],[x,A+h+.073,a])
+ // Every change of grade ends a span. The deck face is continuous
+ // with the tapered entrance. Rails follow the same fall towards the sea.
+ const {stem,edge,laserEdge,rail:guard,railEdge}=pierPlan;
+ for(const [a,b,A,B] of [[7.015625,8,2+1.15*(7.015625-1)/7,3.15],[8,59,3.15,3.15],[59,66.015625,3.15,2]]){
+  face(oak,[-stem,A,a],[-stem,B,b],[stem,B,b],[stem,A,a]);
+  for(const s of [-1,1]){
+   const x=s*guard;
+   if(A===B){rail(x,a,x,b,A);continue}
+   const count=Math.ceil((b-a)/2.8);
+   for(let i=1;i<=count;i++){
+    const y=A+(B-A)*i/count,z=a+(b-a)*i/count;
+    box(x,y+.49,z,.135,1,.135,sea);
+    box(x,y+.885,z,.156,.079,.156,brass)
+   }
+   for(const h of [.32,.6,.97]){
+    const c=h>.9?rope:sea,w=h>.9?.074:.031,H=h>.9?.09:.046;
+    const l=x-w,r=x+w,y=A+h-H/2,Y=B+h-H/2;
+    face(c,[l,y,a],[l,Y,b],[l,Y+H,b],[l,y+H,a]);
+    face(c,[r,y,a],[r,y+H,a],[r,Y+H,b],[r,Y,b]);
+    face(c,[l,y+H,a],[l,Y+H,b],[r,Y+H,b],[r,y+H,a]);
+    face(c,[l,y,a],[r,y,a],[r,Y,b],[l,Y,b])
    }
   }
  }
+ for(const s of [-1,1])pile(s*pierPlan.pile,64.81,2.195);
  // Beach bents carry the outside girders. The sloping knees sit above
  // head height. No cross timber extends into a walking or driving lane.
- for(let z=9;z<59;z+=4)box(0,2.93,z,7.79,.281,.188,cedar);
- box(0,2.9,59,7.79,.23,.24,cedar);
+ for(let z=9;z<59;z+=4)box(0,2.93,z,2*stem-.21,.281,.188,cedar);
+ box(0,2.9,59,2*stem-.21,.23,.24,cedar);
  for(const [x,z] of pierPiles){
   box(x,1.347,z,.36,2.994,.36,cedar);
   box(x,.202,z,.372,.153,.372,ink);
@@ -64,26 +75,21 @@ export function buildHarbor({face,box,post}){
   }
  }
  const start=66.015625;
- deck(-13.25,13.25,start,96);
- deck(-6.2,6.2,96,99);
+ deck(-edge,edge,start,96);
+ deck(-laserEdge,-edge,90.6,95.6);
+ deck(-stem,stem,96,99);
+ for(const section of arcadeRails)rail(...section);
+ for(const [x,z] of arcadePiles)pile(x,z);
  for(const s of [-1,1]){
-  rail(3.9*s,start+.1,13.13*s,start+.1);
-  rail(13.13*s,start+.1,13.13*s,s===1?86.10:95.9);
-  if(s===1)rail(13.13,89.9,13.13,95.9);
-  rail(13.13*s,95.9,6.08*s,95.9);
-  rail(6.08*s,95.9,6.08*s,100.24);
-  for(const z of [66.45,73.5,80.5,87.5,95.5]){
-   pile(s*12.8,z);pile(s*4.55,z)
-  }
-  box(s*5.27,2.009,81,.078,.016,29.92,brass);
-  box(s*5.17,2.009,81,.064,.016,29.92,ink)
+  box(s*2.87,2.009,81,.078,.016,29.92,brass);
+  box(s*2.77,2.009,81,.064,.016,29.92,ink)
  }
 
- // T-shaped fishing pier. No cross-rail between the shop and the bays.
- deck(13.25,28,86,90);
+ // The fishing T joins the open space between the two shop counters.
+ deck(edge,28,86,90);
  deck(28,33,77,99);
- rail(13.13,86.1,28.12,86.1);
- rail(13.13,89.9,23.12,89.9);rail(24.88,89.9,28.12,89.9);
+ rail(railEdge,86.1,28.12,86.1);
+ rail(railEdge,89.9,23.12,89.9);rail(24.88,89.9,28.12,89.9);
  for(const z of [77.12,98.88]){
   rail(28.12,z,28.12,z<86?86.10:89.90);
   rail(28.12,z,32.87,z)
@@ -94,7 +100,7 @@ export function buildHarbor({face,box,post}){
   box(32.91,2.213,z,.176,.038,2.68,brass)
  }
  for(const z of [77.43,83,88,93,98.57])for(const x of [28.42,32.58])pile(x,z);
- for(const z of [86.4,89.6])for(const x of [17,22,26])pile(x,z);
+
 
  // Marina. Ramp uses the same grade and break points as deckLevel().
  const H=moor.height;

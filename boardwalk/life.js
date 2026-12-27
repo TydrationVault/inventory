@@ -3,7 +3,7 @@ import {visitors} from './visitors5165.js?v=2612271115';
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
-import {chairShift} from './beach.js?v=7f56554600';
+import {loungeShifts} from './beach.js?v=7f56554600';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 
 function contact(width,depth,alpha){
@@ -36,14 +36,13 @@ async function scenery(signal){
   offset+=12*n+6*t;
   const pos=new Float32Array(n*3),rgb=new Float32Array(n*3);
   for(let j=0;j<pos.length;j++){pos[j]=points[j]/q;rgb[j]=(colors[j]/255)**2.2}
-  // Move the paired deck chair alongside the relocated canopy.
-  if(i===0)for(let j=0;j<pos.length;j+=3){
-   if(pos[j]>-17&&pos[j]<-5&&pos[j+2]>2.5&&pos[j+2]<14.5)pos[j]-=19
-   // Clear the backdrop of the contest sign. The umbrella and both chairs
-   // occupy the second Z band in beach sector zero.
-   else if(pos[j+2]>15&&pos[j+2]<24){
-    pos[j]+=chairShift[0];pos[j+2]+=chairShift[1]
-   }
+  // West umbrellas share translation vectors with their coast.bin
+  // companions. These positions are interleaved in the accessory pack.
+  if(i===0||i===1)for(let j=0;j<pos.length;j+=3){
+   const x=pos[j],z=pos[j+2];
+   const index=i===0?(z<15?1:z<24?2:-1):x< -38?(z<15?0:3):-1;
+   if(index<0)continue;
+   pos[j]+=loungeShifts[index][0];pos[j+2]+=loungeShifts[index][1]
   }
   // Move each complete accessory with its matching solid and sitter.
   if(i===2||i===3)for(let j=0;j<pos.length;j+=3){
@@ -51,6 +50,7 @@ async function scenery(signal){
    if(i===3&&z<17){pos[j]+=26;pos[j+2]+=33}
    if(i===2&&x<18){pos[j]+=61;pos[j+2]+=24}
    if(i===2&&x>=18&&x<26){pos[j]+=25;pos[j+2]+=7}
+   if(i===2&&x>=26)pos[j+2]+=3; // Keep the sand toy off the crosswalk.
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.BufferAttribute(pos,3));

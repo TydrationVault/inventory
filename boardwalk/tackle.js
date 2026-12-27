@@ -186,14 +186,14 @@ export async function pier(scene,signal){
  b.box(0,.13,-.03,2.71,.1,.07,navy);
  b.box(0,.98,.26,2.8,.12,.66,wood);
  for(const x of [-1.27,1.27]){
-  for(const z of [.1,1.58])b.box(x,1.28,z,.1,2.56,.1,wood);
-  b.box(x,.5,1.02,.09,1,.98,teal);
-  b.box(x,1,1.02,.14,.08,1.1,wood);
+  for(const z of [.1,2.42])b.box(x,1.28,z,.1,2.56,.1,wood);
+  b.box(x,.5,1.44,.09,1,1.82,teal);
+  b.box(x,1,1.44,.14,.08,1.94,wood);
  }
- b.box(0,.54,1.61,2.62,1.08,.1,teal);
+ b.box(0,.54,2.45,2.62,1.08,.1,teal);
  for(let i=0;i<11;i++){
   const l=-1.54+i*.28,r=l+.28,c=i%2?white:0x167a82;
-  b.panel([l,2.43,-.26],[l,2.89,1.8],[r,2.89,1.8],[r,2.43,-.26],c);
+  b.panel([l,2.43,-.26],[l,2.89,2.62],[r,2.89,2.62],[r,2.43,-.26],c);
   b.box(l+.14,2.36,-.26,.28,.17,.055,c)
  }
  b.box(0,2.81,-.06,3.07,.66,.1,wood);
@@ -216,7 +216,7 @@ export async function pier(scene,signal){
  b.box(.46,1.125,.14,.34,.17,.25,navy);
  b.box(.46,1.215,.14,.36,.05,.26,white);
  b.box(.46,1.18,.004,.055,.08,.025,amber);
- b.box(0,.135,1.07,2.41,.27,.94,wood); // raised service floor
+ b.box(0,.135,1.49,2.41,.27,1.78,wood); // raised service floor
  b.staticMesh(stand).castShadow=true;
  fishingPlates(scene);
  const npc=await person({body:'masc',hat:'cap',hatColor:'#e18d33',hair:'short',facial:'none',hairColor:'#463122',skin:'#ca8e67',top:'hoodie',topColor:'#136779',bottom:'jeans',shoes:'sneakers'},signal);

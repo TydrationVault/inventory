@@ -317,7 +317,7 @@ function markers(b){
  for(const t of [1.7,2.55])for(const s of [-1,1])
   b.quad(mark(t,0),mark(t+.26,0),mark(t-.14,.64*s),mark(t-.4,.64*s),ivory);
  for(const [i,g] of stations.entries()){
-  for(const s of [-1,1])b.repeat('ATV gate flag',g.x-s*g.dz*line,0,g.z+s*g.dx*line,Math.atan2(-s*g.dz,s*g.dx),flag);
+  for(const s of [-1,1])if(i||s>0)b.repeat('ATV gate flag',g.x-s*g.dz*line,0,g.z+s*g.dx*line,Math.atan2(-s*g.dz,s*g.dx),flag);
   const next=stations[(i+1)%stations.length];
   const length=Math.hypot(next.x-g.x,next.z-g.z);
   const count=Math.ceil(length/4.85);
@@ -325,7 +325,7 @@ function markers(b){
    const {x,z,dx,dz}=sample(i+j/count);
    for(const s of [-1,1]){
     const X=x-s*dz*3.88,Z=z+s*dx*3.88;
-    if(beside(entry,X,Z,line+.32))continue;
+    if((X>-111&&X< -101&&Z<11.5)||beside(entry,X,Z,line+.32))continue;
     const top=.56+.23*random();
     b.repeat('ATV boundary stake',X,0,Z,random()*tau,stake,[1,top/.68,1]);
     if(random()<.72){

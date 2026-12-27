@@ -8,7 +8,7 @@ import {homeRoom} from './home-room.js?v=2612271115';
 import {companions,lesson,collars,breeds} from './companions.js?v=2612271115';
 import {kiosks,vaultCenter,wheelStand,itemWheelStand,laserStand} from './layout.js?v=0728212e06';
 
-import {rentals,welcome,podiums} from './beach.js?v=7f56554600';
+import {rentals,welcome,sandApproach} from './beach.js?v=7f56554600';
 import {counter} from './dock.js?v=7f56554600';
 const keys=['','starter','cottage','beach_house'];
 // Free tours stay on the public socket. A stopped sample at the original
@@ -16,9 +16,9 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
-export const points={arena:[22,-26.2],kaiGuide:[62.1,44.0],mackGuide:[-50,43.3],rentals:[rentals.x,rentals.z+1.9],quad:[-66,35],skiLaunch:[-54,61],surfLaunch:[65,59.04],surfer:[62.18,44.86],marina:[-61,43],surfSchool:[65,43.85],atvShop:[-63,35],tiki:[27.5,31.47],market:supplyArc.at(0,1.45),
+export const points={arena:[22,-26.2],kaiGuide:[42.1,13],mackGuide:[-50,48.3],rentals:[rentals.x,54.2],quad:[-110.65,9.2],skiLaunch:[-54,61],surfLaunch:[65,59.04],surfer:[42.18,13.86],marina:[-65.2,59.4],surfSchool:[45,12.85],atvShop:[-106.83,7.75],tiki:[25,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:[vaultCenter.x,vaultCenter.z-2.88],
- starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:[podiums[0][0]+2.73,podiums[0][1]],bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
+ starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:sandApproach,bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
 };
 const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -106,12 +106,12 @@ export function neighborhood(env){
    return null
   }
   const friend517=town.people517?.near();if(friend517)return friend517;
-  if(m.z>29.96&&m.z<33.2&&Math.abs(m.x-27.5)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
+  if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-25)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
   if(m.z< -23&&Math.abs(m.x-22)<4.1)return station('arena','Enter The Arena');
-  if(Math.abs(m.x-65)<2.6&&m.z>=43.2&&m.z<44.95)return station('rentals','Surf School',{counter:'surfSchool'});
-  if(Math.abs(m.x+63)<2.8&&m.z>=34&&m.z<37)return station('rentals','ATV Rentals',{counter:'atvShop'});
-  if(Math.abs(m.x+61)<2.8&&m.z>=42&&m.z<45)return station('rentals','Marina',{counter:'marina'});
-  if(Math.abs(m.x-rentals.x)<2.65&&Math.abs(m.z-rentals.z)<2.86)return station('rentals','Beach Rentals',{counter:'rentals'});
+  if(Math.abs(m.x-45)<2.6&&m.z>=12.2&&m.z<13.95)return station('rentals','Surf School',{counter:'surfSchool'});
+  if(Math.abs(m.x+106.83)<1.8&&m.z>6.95&&m.z<8.94)return station('rentals','ATV Rentals',{counter:'atvShop'});
+  if(m.x> -66.12&&m.x< -63.8&&Math.abs(m.z-59.4)<1.36&&m.y>.6)return station('rentals','Marina',{counter:'marina'});
+  if(Math.abs(m.x-rentals.x)<2.65&&m.z>rentals.z-3.65&&m.z<rentals.z-1.52)return station('rentals','Beach Rentals',{counter:'rentals'});
   if(supplyArc.near(m,2.16,2.93))return station('market','Pier Supply');
   if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer',town.people517?'Pet Trainer · Rosie':'Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
@@ -260,11 +260,11 @@ export function neighborhood(env){
    if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
   }
   else if(a?.id==='rentals'){
-   const spot=({'Surf School':[65,42],'Marina':[-61,41],'ATV Rentals':[-63,33]})[a.label];
-   if(hit(spot?{x:spot[0],z:spot[1],y:0}:{...rentals,y:0},112,1.35))stationHit=a
+   const spot=({'Surf School':[45,11],'Marina':[-66.12,59.4,.86],'ATV Rentals':[-106.65,6.98]})[a.label];
+   if(hit(spot?{x:spot[0],z:spot[1],y:spot[2]||0}:{...rentals,y:0},112,1.35))stationHit=a
   }
   else if(a?.id==='arena'&&hit({x:22,y:0,z:-27.5},160,1.82))stationHit=a;
-  else if(a?.id==='tiki'&&hit({x:27.5,y:0,z:28.87},130,2.15))stationHit=a;
+  else if(a?.id==='tiki'&&hit({x:25,y:0,z:12.37},130,2.15))stationHit=a;
   else if(a?.id==='market'&&hit({x:supplyArc.x,y:2,z:supplyArc.z},122,1.35))stationHit=a;
   else if(a?.id==='person517'&&hit(a,96,1.1))stationHit=a;
   else if(a?.id==='trainer'&&hit({x:petArc.x,y:2,z:petArc.z},115,1))stationHit=a;

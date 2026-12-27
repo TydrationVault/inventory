@@ -1,5 +1,7 @@
 // Surf School and the static part of Kai's rack share one draw. Kai's
 // movable board and its carry/paddle behaviour stay in surfer.js.
+import {schoolSpot} from './hub-layout.js';
+import {buildHub} from './coast-hub.js';
 const pi=Math.PI,sides=[-1,1];
 const pine='wood:#e8ad6e',ash='wood:#fac98a',teak='wood:#ac6540',cedar='wood:#77422e';
 const aqua='paint:#30c3bd',teal='paint:#129992',deep='paint:#12717b',ink='paint:#12354d';
@@ -268,7 +270,8 @@ function tuft(b){
 }
 
 export function buildSchool(kit){
- const b=kit.build('Surf School',65,0,42);
+ buildHub(kit);
+ const b=kit.build('Surf School',schoolSpot.x,0,schoolSpot.z);
  porch(b);roof(b);rack(b);beachMural(b);
  for(const s of sides){
   signage(b,s);

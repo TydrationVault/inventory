@@ -1,7 +1,7 @@
 // Gate zero is also the finish line. Coordinates in metres, +Z seaward.
 // Keep these in sync with the authoritative room course.
 export const courses = {
- atv:{laps:3,radius:4.75,margin:6.1,gates:[[-108,14],[-98,14],[-86,14],[-75,18],[-70,31],[-74,43],[-85,45],[-96,44],[-103,50],[-113,48],[-117,34],[-115,21]],entry:[[-66,35],[-72,40]]},
+ atv:{laps:3,radius:4.75,margin:6.1,gates:[[-108,14],[-98,14],[-86,14],[-75,18],[-70,31],[-74,43],[-85,45],[-96,44],[-103,50],[-113,48],[-117,34],[-115,21]],entry:[[-110.65,9.2],[-108,14]]},
  ski:{laps:2,radius:6,margin:8,gates:[[-91,66],[-79,67],[-69,72],[-66,82],[-72,90],[-84,94],[-90,104],[-99,110],[-110,106],[-115,96],[-116,82],[-110,71],[-101,66]],entry:[[-54,37],[-43,37],[-39,39],[-38,48],[-41,57],[-55,58],[-80,55],[-101,56],[-106,61],[-101,66]]}
 };
 for(const points of [courses.ski.entry,courses.ski.gates])for(const p of points)p[1]+=27;
