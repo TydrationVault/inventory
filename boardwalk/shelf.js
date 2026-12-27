@@ -1,3 +1,4 @@
+import {collectible,freeRoom} from './coast-rooms.js';
 import {batch} from './tackle.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
 const ink=0x092b44, gold=0xffbb40, light=0xffeda0, cyan=0x51ede6, jade=0x158083, coral=0xff684d, blue=0x398fee, white=0xfff9db;
@@ -7,7 +8,7 @@ export function shelves(parent,X,z){
  let last='',motion=[];
  function clear(){
   motion=[];
-  group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});
+  freeRoom(group);
   group.clear()
  }
  function make(key,side){
@@ -21,6 +22,14 @@ export function shelves(parent,X,z){
   const dot=(obj,x,y,z,r,c)=>obj.tube(x,y,z-r*.65,x,y,z+r*.65,r,r*.75,c,12);
   a.box(0,-.035,0,.81,.068,.47,ink);a.box(0,-.03,.235,.8,.016,.014,gold);
   for(const i of [-1,1])a.tube(i*.29,-.206,-.2,i*.29,-.065,.146,.02,.017,gold);
+  // Laminated front edge, stepped brass feet and mounting rosettes.
+  a.box(0,-.011,0,.814,.019,.472,0x98512f);
+  a.box(0,-.004,.222,.806,.009,.013,light);
+  for(const i of [-1,1]){
+   a.box(i*.29,-.157,-.199,.065,.205,.029,ink);
+   disc(i*.29,-.214,-.187,.02,.018,gold);
+   disc(i*.29,-.105,-.187,.02,.018,gold)
+  }
   let lift=0,animate;
   if(key==='radio'){
    a.box(0,.19,0,.68,.35,.255,ink);a.box(0,.19,.131,.657,.317,.02,jade);
@@ -31,6 +40,8 @@ export function shelves(parent,X,z){
    }
    a.tube(.254,.37,-.04,.37,.65,-.07,.009,.005,white);
    a.box(0,.21,.156,.114,.16,.035,ink);
+   for(const x of [-.034,.034])disc(x,.33,.144,.018,.018,gold);
+   for(let j=0;j<4;j++)a.box(0,.255+j*.011,.175,.079,.004,.005,white);
    for(let i=-2;i<=2;i++)b.box(i*.019,.029+Math.abs(i)*.008,.179,.012,.058+Math.abs(i)*.016,.012,i?gold:coral);
    lift=.151;animate=(m,t)=>m.scale.y=.87+.26*Math.sin(6*t)
   }else if(key==='wheel'){
@@ -92,7 +103,7 @@ export function shelves(parent,X,z){
    animate=(m,t)=>m.rotation.y=.96*t
   }
   a.mesh(part);const moving=b.mesh(part,true);moving.position.y=lift;
-  motion.push(t=>animate?.(moving,t))
+  collectible(part,'metal');motion.push(t=>animate?.(moving,t))
  }
  return {set(e){
   const id=[e.art,!!e.radio].join(':');if(last===id)return;

@@ -1,10 +1,11 @@
+import {collectible,roomInk,freeRoom} from './coast-rooms.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 
 const ranks={common:'#d3e2ea',uncommon:'#63f2ac',rare:'#62caff',epic:'#ca96ff',legendary:'#ffca53',mythic:'#ff647b'};
 function free(group){
  group.removeFromParent();
- group.traverse(n=>{n.geometry?.dispose();n.material?.map?.dispose();n.material?.dispose()});
+ freeRoom(group);
 }
 export function armorStand(parent,x,z,angle){
  const stand=new T.Group();stand.name='Hero gallery';stand.position.set(x,0,z);stand.rotation.y=angle;parent.add(stand);
@@ -17,7 +18,7 @@ export function armorStand(parent,x,z,angle){
   ctx.fillStyle='#fff4d5';ctx.font='bold 59px Georgia';ctx.textAlign='center';ctx.fillText(h?.name||'Hero display',384,70,719);
   ctx.fillStyle=color;ctx.font='bold 38px sans-serif';ctx.fillText(subtitle,384,126,708);
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
-  const plaque=new T.Mesh(new T.PlaneGeometry(.98,.2),new T.MeshBasicMaterial({map}));
+  const plaque=new T.Mesh(new T.PlaneGeometry(.98,.2),roomInk(map,'paint',{emissiveIntensity:.57}));
   plaque.position.set(0,.149,.627);plaque.rotation.x=-.36;view.add(plaque)
  }
  async function set(h){
@@ -42,7 +43,11 @@ export function armorStand(parent,x,z,angle){
     g.tube(0,1.01,0,i*.205,1.01,0,.036,.036,gold);
    }
   }
-  g.mesh(view,true);
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12,x=.639*Math.sin(a),z=.639*Math.cos(a);
+   g.tube(x,.111,z,x*.936,.19,z*.936,.012,.012,gold,6)
+  }
+  collectible(g.mesh(view,true),'metal');
   if(!id)return label(view,null,color,'ARMOR STAND');
   try{
    const figure=await window.armorFigure515(id);
@@ -53,7 +58,8 @@ export function armorStand(parent,x,z,angle){
     geo.setIndex(new T.BufferAttribute(index,1));
     for(const [key,data,size] of [['position',position,3],['normal',normal,3],['uv',uv,2]])if(data)geo.setAttribute(key,new T.BufferAttribute(data,size));
     const map=new T.Texture(img);map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
-    const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}));
+    if(!normal)geo.computeVertexNormals();
+    const mesh=new T.Mesh(geo,roomInk(map,'paint',{side:T.DoubleSide,emissiveIntensity:.22}));
     mesh.name=name;mesh.matrixAutoUpdate=false;statue.add(mesh);return mesh
    }
    const body=model(figure,'Hero '+id);
