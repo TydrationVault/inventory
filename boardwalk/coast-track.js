@@ -1,4 +1,4 @@
-import {terrain,bridgeXZ,bridgeUV} from './terrain518.js';
+import {terrain,bridgeXZ,bridgeUV,floods as lamps} from './terrain518.js';
 import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
 import {courses,ramps518,beside} from './courses518.js';
@@ -111,11 +111,6 @@ function dirtMaterial(kit){
 }
 const both=[-1,1],bronze='metal:#a76638',lit='glow:#fff1bf',soil='stone:#9c6342',tire='rubber:#383634';
 const diagonal=Math.SQRT1_2;
-const lamps=[
- [-123,23.6,-118,23.6],[-65,23.6,-70,23.6],
- ...[-118.7,-69.3].flatMap(x=>[8.12,43.88].map(z=>[x,z,x<-94?-115:-73,z<26?11.8:40.2])),
- ...both.map(k=>[...bridgeXZ(5.5*k,-4.05*k),...bridgeXZ(6.5*k,0)])
-];
 const floor=(x,z,high=false)=>terrain(x,z,high?4:0);
 function pool(x,y,z){
  let value=0;
@@ -148,35 +143,42 @@ function ribbon(){
   }
  }
  function bridge(u,skip=false){
-  row(...bridgeXZ(u,0),-diagonal,-diagonal,true,4.2,skip)
+  row(...bridgeXZ(u,0),-diagonal,diagonal,true,4.2,skip)
  }
  function table(r){
-  const sections=[[17,19,12],[19,r.lip,15],[r.lip,26.1,6],[26.1,32,15],[32,35,7]];
-  for(const [z,Z,n] of sections)for(let j=1;j<=n;j++)row(r.x,z+(Z-z)*j/n,0,1)
+  const sections=[[-107,r.x,12],[r.x,r.lip,15],[r.lip,r.lip+2.5,6],[r.lip+2.5,-92,15],[-92,-89,7]];
+  for(const [x,X,n] of sections)for(let j=1;j<=n;j++)row(x+(X-x)*j/n,r.z,1,0)
  }
- const nw=[-diagonal,-diagonal],ne=[diagonal,-diagonal];
- row(...gates[0],-1,0);
- bend(bridgeXZ(16.7,0),nw,16);
+ const sw=[-diagonal,diagonal],nw=[-diagonal,-diagonal];
+ row(...gates[0],0,1);
+ bend(bridgeXZ(16.7,0),sw,16);
  Object.assign(data.at(-1),{high:true,width:4.2});
  for(let j=1;j<=29;j++)bridge(16.7-10.7*j/29);
  bridge(-6,true);
  for(let j=1;j<=29;j++)bridge(-6-10.7*j/29);
- bend(gates[4],[-1,0],17);
- bend(gates[5],[0,1],32);
+ bend(gates[4],[0,1],17);
+ bend(gates[5],[1,0],32);
  table(ramps518[0]);
- bend(gates[8],[1,0],32);
- bend(gates[9],ne,26);
- for(let j=1;j<=32;j++)row(-103+j*18/32,35-j*18/32,...ne);
- bend(gates[12],[1,0],26);
- bend(gates[13],[0,1],32);
+ bend(gates[8],[0,-1],32);
+ bend(gates[9],nw,26);
+ for(let j=1;j<=32;j++)row(-89-j*18/32,39-j*18/32,...nw);
+ bend(gates[12],[0,-1],26);
+ bend(gates[13],[1,0],32);
  table(ramps518[1]);
- bend(gates[0],[-1,0],32);
+ bend(gates[0],[0,1],32);
  return data
 }
 function offset(row,u){
- const x=Math.max(-123.88,Math.min(-64.12,row.x-row.dz*u));
- const z=Math.max(4.01,Math.min(45.786,row.z+row.dx*u));
+ const x=Math.max(-120,Math.min(-76.17,row.x-row.dz*u));
+ const z=Math.max(.42,Math.min(59.58,row.z+row.dx*u));
  return [x,floor(x,z,row.high),z]
+}
+// Cubic easement from the pickup mat through the open side of the gantry.
+function pitCurve(t,d=0){
+ const [x,z]=entry[0],[X,Z]=gates[0],a=1-t;
+ const u=a*a*a*x+3*a*a*t*(x-4)+t*t*(3*a+t)*X,v=z+(Z-z)*t*t*t;
+ const dx=-12*a*a+6*a*t*(X-x+4),dz=3*t*t*(Z-z),r=Math.hypot(dx,dz);
+ return [u-d*dz/r,v+d*dx/r]
 }
 function road(kit,rows){
  const positions=[],uv=[],colors=[],indices=[],shine=[];
@@ -197,7 +199,7 @@ function road(kit,rows){
    const k=Math.abs(u),f=s.distance/distance;
    // The loose, banked shoulder extends to the foot of the raised berm,
    // never over the separate passing lane or the timber bridge sides.
-   const expand=smooth(saturate((Math.abs(s.x+94)-12)/3))*smooth(saturate((Math.abs(s.z-26)-7.44)/2.18));
+   const expand=smooth(saturate((Math.abs(s.z-30)-12)/3))*smooth(saturate((Math.abs(s.x+98)-7.44)/2.18));
    const ext=k<=1?k:1+(k-1)*expand;
    const [x,y,z]=offset(s,s.width*Math.sign(u)*ext);
    const fade=s.high?1:saturate((1-ext)*11+Math.min(.99,32*y)+Math.max(0,ext-1)*11*saturate(32*y));
@@ -210,9 +212,8 @@ function road(kit,rows){
  // the outside of the last turn. Never lay texture over the garage slab.
  const start=positions.length/3;
  for(let i=0;i<=27;i++)for(let j=-6;j<=6;j++){
-  const z=49-i*.279,k=j/6;
-  const x=entry[0][0]+(2.15+.68*i/27)*k-.72*smooth(saturate((i-16)/11));
-  vertex(x,floor(x,z)+.056,z,(k+1)/2,(49-z)/16,saturate(4*(1-Math.abs(k)))*saturate(i/4)*saturate((27-i)/11))
+  const k=j/6,t=i/27,[x,z]=pitCurve(t,(1.58+.92*t)*k);
+  vertex(x,floor(x,z)+.056,z,(k+1)/2,.75*t,saturate(4*(1-Math.abs(k)))*saturate(i/4)*saturate((27-i)/9))
  }
  for(let i=0;i<27;i++)for(let j=0;j<12;j++){
   const u=start+13*i+j;indices.push(u,u+1,u+13,u+1,u+14,u+13)
@@ -247,22 +248,19 @@ function upright(b){
 
 function arch(b){
  const [x,z]=gates[0];
- for(const s of [-1,1]){
-  b.repeat('ATV gantry post',x,0,z+s*line,s<0?Math.PI:0,upright);
-
- }
- b.box(x,3.57,z,.18,.703,line*2,timber);
- for(const y of [3.196,3.94])b.box(x,y,z,.258,.091,line*2+.48,orange);
+ for(const s of both)b.repeat('ATV gantry post',x+s*line,0,z,s*Math.PI/2,upright);
+ b.box(x,3.57,z,line*2,.703,.18,timber);
+ for(const y of [3.196,3.94])b.box(x,y,z,line*2+.48,.091,.258,orange);
  for(let i=0;i<20;i++)for(let j=0;j<2;j++){
-  const v=z-line+line*(i+.5)/10,mat=(i+j)%2?ink:ivory;
-  b.box(x,3.4+.32*j,v,.206,.32,line/10,mat);
+  const v=x-line+line*(i+.5)/10,mat=(i+j)%2?ink:ivory;
+  b.box(v,3.4+.32*j,z,line/10,.32,.206,mat);
   const mark=(u,V)=>[u,floor(u,V)+.054,V];
-  const l=x+j*.32-.16,r=l+.32;
-  b.quad(mark(l,v-.175),mark(l,v+.175),mark(r,v+.175),mark(r,v-.175),mat)
+  const l=z+j*.32-.16,r=l+.32;
+  b.quad(mark(v-.175,l),mark(v-.175,r),mark(v+.175,r),mark(v+.175,l),mat)
  }
- for(const s of [-1,1]){
-  b.box(x+s*.139,3.57,z,.065,.815,3.67,ink);
-  b.sign('START / FINISH',x+s*.178,3.57,z,3.64,.785,'#15354b','#fff1c7',s*Math.PI/2)
+ for(const s of both){
+  b.box(x,3.57,z+s*.139,3.67,.815,.065,ink);
+  b.sign('START / FINISH',x,3.57,z+s*.178,3.64,.785,'#15354b','#fff1c7',s<0?Math.PI:0)
  }
 }
 
@@ -424,22 +422,22 @@ function flood(p){
 function markJump(b,r){
  // Chevron paint beds into the moulded earthen lip, never a second ramp.
  const {x,z,lip}=r,tint='paint:#fff0b6';
- for(const t of [z+.89,z+2.13,lip-.981]){
+ for(const t of [x+.89,x+2.13,lip-.981]){
   for(const side of both)for(let i=0;i<6;i++){
    const p=(k,d)=>{
-    const a=x+side*.301*k,c=t+d-.121*k;
+    const a=t+d-.121*k,c=z-side*.301*k;
     return [a,floor(a,c)+.055,c]
    };
    b.quad(p(i,0),p(i,.251),p(i+1,.251),p(i+1,0),tint)
   }
  }
- for(const s of both)for(const v of [z,lip,lip+2.5,32]){
-  const X=x+s*3.897;
-  b.repeat('Tabletop stake',X,floor(X,v),v,0,stake)
+ for(const s of both)for(const u of [x,lip,lip+2.5,-92]){
+  const Z=z+s*3.897;
+  b.repeat('Tabletop stake',u,floor(u,Z),Z,Math.PI/2,stake)
  }
  for(let j=-10;j<=10;j++){
-  const X=x+j*.274;
-  b.box(X,floor(X,lip)+.029,lip,.265,.02,.114,j%2?orange:tint)
+  const Z=z+j*.274;
+  b.box(lip,floor(lip,Z)+.029,Z,.114,.02,.265,j%2?orange:tint)
  }
 }
 function markers(b,rows){
@@ -464,16 +462,16 @@ function markers(b,rows){
     const [x,y,z]=offset(q,s*3.958);
     const [u,v]=bridgeUV(x,z);
     if(Math.abs(v)<4.42&&Math.abs(u)<16.66||Math.abs(v)<6.65&&Math.abs(u)<5.95||
-      Math.abs(Math.abs(x+94)-24)<4.415&&z>18.5&&z<33||beside(entry,x,z,line+.372))continue;
+      Math.abs(Math.abs(z-30)-24)<4.415&&x> -105.5&&x< -91||beside(entry,x,z,line+.372))continue;
     const top=.57+.193*random();
     b.repeat('ATV boundary stake',x,y,z,random()*tau,stake,[1,top/.68,1]);
     const [X,Y,Z]=offset(q,s*(4.782+random()*.789));
-    if(Y<.116&&Z<45.32)b.repeat('ATV grass tuft',X,Y,Z,random()*tau,verge,.71+.31*random())
+    if(Y<.116&&Z>.86&&Z<59.14&&X< -76.6)b.repeat('ATV grass tuft',X,Y,Z,random()*tau,verge,.71+.31*random())
    }
   }
   if(d>=centre){
    centre=d+2.842;
-   if(Math.abs(Math.abs(q.x+94)-24)<1.4&&q.z>15.7&&q.z<33.05||q.skip)continue;
+   if(Math.abs(Math.abs(q.z-30)-24)<1.4&&q.x> -108.3&&q.x< -90.95||q.skip)continue;
    const p=(u,v)=>{
     const x=q.x+q.dx*u-q.dz*v,z=q.z+q.dz*u+q.dx*v;
     return [x,floor(x,z,q.high)+.052,z]
@@ -481,9 +479,9 @@ function markers(b,rows){
    b.quad(p(-.49,-.061),p(-.49,.058),p(.49,.059),p(.49,-.06),'paint:#ffe5b3')
   }
  }
- for(const z of [46.46,45.35])for(const s of both){
-  const p=(x,v)=>[-73+x*s,floor(-73+x*s,z+v)+.104,z+v];
-  b.quad(p(0,0),p(.66,.446),p(.66,.124),p(0,-.322),ivory)
+ for(const t of [.21,.32,.52,.63])for(const s of both){
+  const p=(v,d)=>{const [x,z]=pitCurve(t+v,s*d);return [x,floor(x,z)+.104,z]};
+  b.quad(p(0,0),p(-.042,.66),p(-.012,.66),p(.03,0),ivory)
  }
 }
 export function buildTrack(kit){
@@ -502,8 +500,8 @@ export function buildTrack(kit){
    shader.vertexShader='varying vec3 trackWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntrackWorld=(instanceMatrix*vec4(position,1.)).xyz;');
    shader.fragmentShader='uniform float atvNight;varying vec3 trackWorld;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
     if(atvNight>.001 && trackWorld.y>3.84 && trackWorld.y<4.08){
-     vec2 p=trackWorld.xz-vec2(-94.,26.);
-     float u=abs(p.x+p.y)*.707107,v=(p.x-p.y)*.707107;
+     vec2 p=trackWorld.xz-vec2(-98.,30.);
+     float u=abs(p.x-p.y)*.707107,v=(p.x+p.y)*.707107;
      float d=(u-5.5)*(u-5.5)+v*v;
      outgoingLight+=diffuseColor.rgb*atvNight*vec3(1.48,.835,.389)*max(0.,1.-d*.032);
     }

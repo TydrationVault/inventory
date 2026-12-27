@@ -1,5 +1,6 @@
 import {floatPose,floatInstances} from './sea-motion.js';
 import {coastalKit} from './coast-kit.js';
+import {pickup as pit,pitYaw} from './garage-layout.js';
 import {terrain} from './terrain518.js';
 import {tracks,tireDust} from './coast-trails.js';
 import {vehicleBody} from './coast-vehicles.js';
@@ -16,7 +17,7 @@ import {rentalBoard173} from './surfer.js?v=2612271115';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const boardShore173={x:65,z:59.04},boardWater173={x:65,z:61.2};
-const mack={x:-38,z:48.3},atv={x:-73,z:49},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:47,z:14};
+const mack={x:-38,z:48.3},atv={x:pit[0],z:pit[1]},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:47,z:14};
 const pickups={atv,ski,surfboard:boardShore173},launches={atv,ski:dock,surfboard:boardWater173};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,red=0xe93438,white=0xfff8df,gold=0xffc335;
@@ -32,7 +33,7 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-62,48],[-54,47],[-48,46],[-48,31],[-37,31],[-37,42],[-30,48],[-17,49],[-10,55],[5,55],[18,46],[35,30],[43,30],[43,21],[47,19],kai];
+const road=[atv,[-71,4.6],[-60,5],[-60,31],[-53,34],[-48,31],[-37,31],[-37,42],[-30,48],[-17,49],[-10,55],[5,55],[18,46],[35,30],[43,30],[43,21],[47,19],kai];
 const channel=[dock,[-43,64],[-27,74],[-23,118],[-15,131],[0,130],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
@@ -251,7 +252,7 @@ export function patrol515(env){
  const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,'float',env.signal);
  lost.position.set(swimmer.x,0,swimmer.z);
  const garage=vehicle(root,false,env.signal),mooring=vehicle(root,true,env.signal),riders=new Map();
- garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=Math.PI+.34;
+ garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=Math.PI-pitYaw;
  mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=PI/2;
  const rentalDeck173=rentalBoard173(root,true);
  rentalDeck173.position.set(boardShore173.x,1.14,boardShore173.z+.72);
@@ -300,7 +301,7 @@ state=mount?createRide(mount,m):null;
   if(!rental||!mount||inside())return false;
   if(timeLeft()<=0){dismount(true);return false}
   const start=gate&&Number.isFinite(gate.x+gate.z+gate.yaw)?gate:null;
-  place(start||launches[mount],start?start.yaw:mount==='atv'?-.34:mount==='ski'?PI/2:PI);
+  place(start||launches[mount],start?start.yaw:mount==='atv'?pitYaw:mount==='ski'?PI/2:PI);
   rental.held=false;
   audio.cue?.('land');if(mount!=='atv')audio.splash?.();
   changed();return true

@@ -1,5 +1,5 @@
 import {repairPoint} from './fishing-route5166.js?v=18cdd21ccb';
-import {atCounter,till} from './garage-layout.js';
+import {atCounter,till,pickup,service} from './garage-layout.js';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {tiki} from './tiki.js?v=2612271115';
 import {supply} from './supply.js?v=2612271115';
@@ -18,7 +18,7 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
-export const points={arena:[22,-26.2],kaiGuide:[48.1,13],mackGuide:[-38,48.3],rentals:[rentals.x,54.2],quad:[-73,49],skiLaunch:[-54,61],surfLaunch:[65,59.04],surfer:[48.18,13.86],marina:[-65.2,59.4],surfSchool:[51,12.85],atvShop:[-79.5,54.03],tiki:[22,14.97],market:supplyArc.at(0,1.45),
+export const points={arena:[22,-26.2],kaiGuide:[48.1,13],mackGuide:[-38,48.3],rentals:[rentals.x,54.2],quad:pickup,skiLaunch:[-54,61],surfLaunch:[65,59.04],surfer:[48.18,13.86],marina:[-65.2,59.4],surfSchool:[51,12.85],atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:[vaultCenter.x,vaultCenter.z-2.88],
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:sandApproach,bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))

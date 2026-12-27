@@ -1139,6 +1139,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
    loadInteriors(signal),...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);
+  water.setSky15(window.bwSky15||'auto');
+  window.addEventListener('boardwalk-sky15',e=>water.setSky15(e.detail),{signal});
   beach=sandBeach(scene);course=fishingTour(scene);
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,
     renderer,refresh(){renderer.shadowMap.needsUpdate=true},valid,surface});

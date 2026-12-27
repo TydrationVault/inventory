@@ -1,6 +1,6 @@
 import {terrain,bridgeClear,tables} from './terrain518.js';
 import {courses,beside} from './courses518.js';
-const dirt=(x,z)=>x< -63&&z>=4&&z<=52&&(beside(courses.atv.gates,x,z,4.34,true)||beside(courses.atv.entry,x,z,2.73));
+const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65&&(beside(courses.atv.gates,x,z,4.34,true)||beside(courses.atv.entry,x,z,2.73));
 import {waveHeight,surfSet} from './waves518.js';
 
 // Deterministic model shared by human and visitor riders. +yaw turns right
@@ -94,8 +94,8 @@ function quad(s,ramps){
  const roll=(height(s.x+.38*C,s.z+.38*S)-height(s.x-.38*C,s.z-.38*S))/.76;
  let tilt=-atan2(slope,1);
  if(!s.air)for(const q of ramps){
-  const d=road?s.z-q.lip:(s.x-q.lip)*q.side,along=road?s.vz:s.vx*q.side;
-  if(d<0||d>=along*STEP||along<1.7||(road?abs(s.x-q.x):abs(s.z-q.z))>q.width*.5)continue;
+  const d=(s.x-q.lip)*q.side,along=s.vx*q.side;
+  if(d<0||d>=along*STEP||along<1.7||abs(s.z-q.z)>q.width*.5)continue;
   s.air=true;s.airTime=0;s.y=ground;
   s.vy=along*q.height/q.length*(road?1.37:1);s.takeoffs++;break
  }

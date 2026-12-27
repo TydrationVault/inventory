@@ -1,5 +1,5 @@
 // Open service bay beside the start line. Distances below are in local
-// metres. +Z faces the beach. The open east bay faces the pickup.
+// metres. +Z faces the western stairs, with the pit on the track side.
 import {garage as location,parked} from './garage-layout.js';
 const pi=Math.PI,tau=2*pi,sides=[-1,1];
 const pine='wood:#ebaf66',oak='wood:#cb834d',cedar='wood:#975437',bark='wood:#743d2f';
@@ -319,7 +319,7 @@ function display(b){
 }
 
 // The live rental faces the entry spur. Keep a clear walking aisle
-// between the two forecourt machines, then guide riders out to the right.
+// between the three forecourt machines, then guide riders out to the right.
 function apron(b){
  function bay(k){
   k.box(0,.007,0,1.73,.022,2.615,iron);
@@ -333,8 +333,8 @@ function apron(b){
  for(const [x,z] of parked)b.repeat('Workshop • striped parking mats',x,0,z,0,bay);
  for(const s of sides)for(let j=0;j<4;j++){
   const x=4.44+.59*j;
-  b.box(x,.041,s*1.048,.477,.017,.112,j%2?cream:gold);
-  b.box(x,.034,s*1.048,.587,.014,.148,iron)
+  b.box(x,.041,2.475+s*.96,.477,.017,.112,j%2?cream:gold);
+  b.box(x,.034,2.475+s*.96,.587,.014,.148,iron)
  }
  // Chevron paint lies flush with the sand. Stay outside the space
  // between the service counter and the two front pillars.
@@ -343,10 +343,10 @@ function apron(b){
   for(const s of sides)for(const [w,a,r,h,m] of [[.38,.17,.095,.016,ink],[.315,.126,.081,.022,gold]])
    k.quad(p(.12+a,0,h),p(.12-a,0,h),p(-.14-r,s*w,h),p(-.14+r,s*w,h),m)
  }
- for(const [x,z,yaw] of [[.89,2.785,0],[1.49,2.785,0],[4.73,2.55,.63],[5.24,2.07,.93],[6,0,1.571],[6,-.6,1.571]])
+ for(const [x,z,yaw] of [[.89,2.785,0],[1.49,2.785,0],[2.15,2.73,.06],[2.84,2.68,.06],[3.52,2.59,.09],[4.24,2.51,.08]])
   b.repeat('Workshop • pickup directions',x,.044,z,yaw,paint);
  for(let j=0;j<4;j++){
-  const z=-1.34-j*.393;
+  const z=2.475+(j-1.5)*.35;
   for(const s of sides)b.box(6+s*.663,.044,z,.278,.017,.093,cream)
  }
 }

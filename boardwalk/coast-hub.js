@@ -1,6 +1,8 @@
 // One atlas for timber, hardware, woven canvas, plants and the warm shade
 // lamps. Each repeated assembly has its own shared instance buffer.
-import {paths,cabins,umbrellas,seats} from './hub-layout.js';
+import {sportsAndDunes} from './shore-games.js';
+import {sandRise} from './coast-tide.js';
+import {paths,stairLink,porchLink,mainWalk,cabins,umbrellas,seats} from './hub-layout.js';
 const pi=Math.PI,tau=pi*2,sides=[-1,1];
 const pine='wood:#eeb475',blond='wood:#f6cd8b',teak='wood:#a96943',oak='wood:#cc8651';
 const brass='metal:#d49e55',iron='metal:#384958',mint='paint:#1ab7a6',marine='paint:#134861';
@@ -86,7 +88,7 @@ function drape(b,s,d){
  b.tube(x+s*.054,1.177,z+d*.102,x+s*.133,1.013,z+d*.116,.014,.036,saffron,6)
 }
 
-function cabana(b){
+function cabana(b,style){
  for(const s of sides){
   b.box(s*1.387,2.455,0,.126,.151,2.693,teak);
   b.box(0,2.466,s*1.217,3.063,.145,.122,oak);
@@ -98,21 +100,53 @@ function cabana(b){
    b.box(x-s*.193,2.239,z,.07,.599,.076,teak,0,0,s*.749);
    drape(b,s,d)
   }
-  // Segmented canvas ridge. Amber lamps use the shared emissive atlas.
-  b.box(0,2.735,s*.697,3.105,.049,1.462,cream,s*.242);
-  b.box(0,2.458,s*1.394,3.115,.227,.035,turquoise);
-  b.box(0,2.381,s*1.409,3.131,.036,.015,saffron);
-  for(let j=-5;j<=5;j++)
-   b.box(.275*j,2.762,s*.704,.132,.012,1.421,coral,s*.242);
+  // All three roofs share the same frame, hanging lamps and footprint.
   b.tube(0,2.234,s*1.212,0,2.45,s*1.212,.014,.014,cord,6);
   b.tube(0,2.244,s*1.212,0,2.334,s*1.212,.139,.038,marine,8);
   b.ball(0,2.208,s*1.212,.084,.094,.084,lit,8)
  }
- b.tube(-1.563,2.911,0,1.563,2.911,0,.057,.057,teak,8);
- for(const s of sides){
-  const x=s*1.521;
-  b.tri([x,2.551,-1.397],[x,2.899,0],[x,2.551,1.397],cream);
-  b.box(x,2.519,0,.061,.098,2.794,turquoise)
+ if(style===0){
+  for(const s of sides){
+   b.box(0,2.735,s*.697,3.105,.049,1.462,cream,s*.242);
+   b.box(0,2.458,s*1.394,3.115,.227,.035,turquoise);
+   b.box(0,2.381,s*1.409,3.131,.036,.015,saffron);
+   for(let j=-5;j<=5;j++)b.box(.275*j,2.762,s*.704,.132,.012,1.421,coral,s*.242);
+   const x=s*1.521;
+   b.tri([x,2.551,-1.397],[x,2.899,0],[x,2.551,1.397],cream);
+   b.box(x,2.519,0,.061,.098,2.794,turquoise)
+  }
+  b.tube(-1.563,2.911,0,1.563,2.911,0,.057,.057,teak,8);
+ }else if(style===1){
+  // Arched ribs, twin navy selvages and a scalloped front and back.
+  const edge=(t,s,k=0)=>[t*1.567,2.551+.58*(1-t*t)-k,s*1.424];
+  for(let j=0;j<12;j++){
+   const a=j/6-1,c=(j+1)/6-1,m=(a+c)/2;
+   const dye=j%2?turquoise:cream;
+   b.quad(edge(a,-1),edge(a,1),edge(c,1),edge(c,-1),dye);
+   for(const s of sides){
+    b.tube(...edge(a,s),...edge(c,s),.022,.022,marine,5);
+    b.quad(edge(a,s),edge(m,s),edge(m,s,.192),edge(a,s,.118),dye);
+    b.quad(edge(m,s),edge(c,s),edge(c,s,.118),edge(m,s,.192),dye);
+    b.tube(...edge(a,s,.118),...edge(m,s,.192),.013,.013,coral,4);
+    b.tube(...edge(m,s,.192),...edge(c,s,.118),.013,.013,coral,4)
+   }
+  }
+  for(const s of sides)b.box(s*1.55,2.46,0,.045,.206,2.85,marine);
+ }else{
+  // Sunny hipped shade. Sloped panels meet at a short finial.
+  for(const s of sides){
+   const a=[-1.57,2.552,s*1.425],c=[1.57,2.552,s*1.425];
+   const left=[-.464,3.157,0],right=[.464,3.157,0],p=s>0?right:left;
+   b.quad(a,c,right,left,saffron);
+   b.tri([s*1.57,2.552,-1.425],[s*1.57,2.552,1.425],p,cream);
+   b.tube(...a,...left,.023,.023,coral,5);
+   b.tube(...c,...right,.023,.023,coral,5);
+   b.box(0,2.469,1.426*s,3.14,.165,.029,coral);
+   b.box(1.57*s,2.469,0,.029,.165,2.85,coral);
+   b.box(0,2.398,1.442*s,3.152,.029,.018,cream);
+   b.ball(s*.466,3.211,0,.063,.105,.063,brass,8)
+  }
+  b.tube(-.48,3.166,0,.48,3.166,0,.043,.043,teak,7)
  }
 }
 
@@ -137,35 +171,50 @@ function fringes(b){
    const v=j/(n-1)-.5;
    const X=x+dx*v+.22*(rand()-.5),Z=z+dz*v+.22*(rand()-.5),yaw=tau*rand(),scale=.66+.52*rand();
    if(paths.some(([l,r,a,b])=>X>=l-.34&&X<=r+.34&&Z>=a-.34&&Z<=b+.34))continue;
-   b.repeat('Beach oat clusters',X,0,Z,yaw,tuft,scale)
+   b.repeat('Beach oat clusters',X,sandRise(X,Z),Z,yaw,tuft,scale)
   }
  }
- for(const [x,z] of cabins){
-  patch(x,z-1.384,8,2.88,0);
-  for(const d of sides)patch(x+d*1.477,z,6,0,1.871)
+ for(const [x,z,a] of cabins){
+  const c=Math.cos(a),s=Math.sin(a);
+  patch(x-1.59*s,z-1.59*c,8,2.88*c,-2.88*s);
+  for(const d of sides)patch(x+d*1.61*c,z-d*1.61*s,5,1.871*s,1.871*c)
  }
- for(const [x,z,dx,dz] of [[56.65,24.22,.1,4.6],[60.05,22.4,.14,2.5],[65.7,30.93,3.9,.24],
-   [68.72,37.58,2.17,.11],[72.89,33.95,.11,3.27],[75.59,27.63,3.2,.13],
-   [64.23,40.67,3.16,.24],[82.62,40.83,2.02,.34],[52.1,46.52,2.7,.15],[58.24,35.04,3.72,.13]
-  ])patch(x,z,9,dx,dz);
- for(const [x,z] of umbrellas)patch(x,z-.84,5,1.802,0);
+ for(const [x,z,a] of umbrellas){
+  const c=Math.cos(a),s=Math.sin(a);
+  patch(x-.873*s,z-.873*c,5,1.802*c,-1.802*s)
+ }
  for(const [x,z,dx,dz] of [
   [27.1,9.283,.14,2.49],[25.592,15.741,2.361,.16],[17.1,14.3,1.427,.072],
-  [30.317,13.11,.091,2.312],[33.709,14.31,1.12,.078],[39.478,15.442,.951,.11],
   [48.283,8.783,.088,2.547],[52.621,15.947,1.667,.06],[54.337,13.753,.13,2.25],
-  [34.102,21.483,.05,2.09],[37.76,22.362,.451,.112],[40.829,8.403,.09,1.867]
- ])patch(x,z,5,dx,dz)
+  [34.11,11.382,.08,3.14],[37.99,9.432,.06,2.722],[32.812,20.56,3.64,.249],
+  [51.84,46.58,2.38,.16]
+ ])patch(x,z,6,dx,dz)
 }
-
+function beachLink(b){
+ walkway(b,stairLink);
+ walkway(b,porchLink);
+ const wood=[pine,blond,oak,pine,oak,pine,blond];
+ // Independent slats follow the sand around the cabanas. Batches are
+ // provided by the atlas kit's shared instanced detailing mesh.
+ for(const [i,[l,r,t,d]] of mainWalk.entries()){
+  const x=(l+r)/2,w=r-l-.008;
+  b.box(x,.004,(t+d)/2,w,.046,d-t-.007,wood[i%7]);
+  for(const z of [t+.092,d-.092]){
+   b.box(x,.028,z,w,.004,.031,teak);
+   if(i%2===0)b.box(x,.03,z,.027,.004,.028,brass)
+  }
+ }
+}
 export function buildHub(kit){
+ sportsAndDunes(kit,tuft);
  const b=kit.build('Beach walk • Coco and Kai');
  b.caster(false);
- for(const path of paths)walkway(b,path);
- for(const [x,z] of seats)b.repeat('Folding loungers',x,0,z,0,recliner);
- for(const [x,z] of cabins)b.repeat('Cabana',x,0,z,0,cabana);
- for(const [i,[x,z]] of umbrellas.entries()){
-  const cool=i===1||i===2||i===5;
-  b.repeat(cool?'Lagoon parasols':'Sunset parasols',x,0,z,i*.216,p=>parasol(p,cool?turquoise:coral))
+ beachLink(b);
+ for(const [x,z,a] of seats)b.repeat('Folding loungers',x,0,z,a,recliner);
+ for(const [x,z,a,k] of cabins)b.repeat(['Cabana','Lagoon arches','Mango shades'][k],x,0,z,a,p=>cabana(p,k));
+ for(const [i,[x,z,a]] of umbrellas.entries()){
+  const cool=i%3===0||i===2;
+  b.repeat(cool?'Lagoon parasols':'Sunset parasols',x,0,z,a,p=>parasol(p,cool?turquoise:coral))
  }
  fringes(b);
  return b.finish()

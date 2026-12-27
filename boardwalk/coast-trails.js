@@ -123,7 +123,7 @@ export function tracks(scene,parent){
 }
 const path=courses.atv;
 function onDirt(x,z){
- return x< -64&&z<53&&(beside(path.gates,x,z,4.22,true)||beside(path.entry,x,z,2.73))
+ return x< -66&&z<59.65&&(beside(path.gates,x,z,4.22,true)||beside(path.entry,x,z,2.73))
 }
 
 export function tireDust(base){

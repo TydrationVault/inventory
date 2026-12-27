@@ -6,6 +6,7 @@ import {sandSolids,sandSign,pierPiles,rentals,welcome,welcomeRise,loungeShifts,s
 import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
+import {floods,gantry} from './terrain518.js';
 import {bay,parked} from './garage-layout.js';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
@@ -23,7 +24,7 @@ const streetBench=x=>[
 const [marqueeX,marqueeZ]=sandSign;
 export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
 export default [
- ...[[-123,23.6],[-65,23.6],[-118.7,8.12],[-69.3,8.12],[-118.7,43.88],[-69.3,43.88],[-79,38.5],[-79,45.5]].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
+ ...[...floods.slice(0,6),...gantry].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
  ...amenitySolids,
  ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
  ...dockSolids,...fairSolids,...sandSolids,

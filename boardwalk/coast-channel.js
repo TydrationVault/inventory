@@ -1,11 +1,11 @@
 import {floatInstances} from './sea-motion.js';
-import {jumps,lip,heave} from './jet-course-layout.js';
+import {jumps,lip,heave,courseEdges,halfLane} from './jet-course-layout.js';
 import {coastalKit} from './coast-kit.js';
 import {courses} from './courses518.js';
 
 // The rental departs the sheltered slip broadside. From its turn into
 // open water there are six paired stations on two straight lines. The
-// glowing course gates alone mark the race, well beyond the last pair.
+// checkered arch is the only overhead span on the full offshore circuit.
 export function channelPairs(points=courses.ski.entry){
  const [x,z]=points[2],[X,Z]=points[4],dx=X-x,dz=Z-z;
  const k=2.82/Math.hypot(dx,dz);
@@ -31,8 +31,8 @@ function mark(b,x,z,color){
  })
 }
 const amber='paint:#ff782b',aqua='glow:#3effeb',yellow='glow:#ffe59d';
-function gate(p,start){
- const h=start?4.14:3.32,span=5.76;
+function gate(p){
+ const h=4.14,span=halfLane;
  for(const d of [-1,1]){
   const x=d*span;
   p.tube(x,-.39,0,x,.34,0,.55,.38,ink,10);
@@ -49,8 +49,8 @@ function gate(p,start){
    p.tube(x,1.81+side*.38,0,x-.46*d,1.81,0,.069,.073,yellow)
  }
  p.box(0,h,0,span*2-1.03,.155,.143,ink);
- p.box(0,h-.055,0,span*2-1.04,.073,.162,start?yellow:aqua);
- if(start)for(let i=0;i<30;i++)for(let j=0;j<2;j++)
+ p.box(0,h-.055,0,span*2-1.04,.073,.162,yellow);
+ for(let i=0;i<30;i++)for(let j=0;j<2;j++)
   p.box((i-14.5)*.35,h+.246+.35*j,0,.35,.35,.073,(i+j)%2?ink:cream);
 }
 function jump(p){
@@ -84,16 +84,35 @@ export function jetCourse(scene,signal){
  for(const {red,green} of pairs){
   mark(b,...red,'red');mark(b,...green,'green')
  }
- const marks=gates.map(([x,z],i)=>{
-  const [a,c]=i?gates[i-1]:courses.ski.entry[4],[u,v]=gates[(i+1)%gates.length];
-  const yaw=i?Math.atan2(u-a,v-c):Math.atan2(x-a,z-c);
-  b.repeat(i?'Slalom':'Finish',x,0,z,yaw,p=>gate(p,!i));
-  return [x,z,yaw]
- });
+ const [left,right]=courseEdges();
+ function boundary(p,warm){
+  const color=warm?'paint:#ff4820':'paint:#00c2a1';
+  const ring=warm?'glow:#ff5215':'glow:#03ffe0';
+  const tube=(y,Y,r,R,m)=>p.tube(0,y,0,0,Y,0,r,R,m,10);
+  tube(-.19,.143,.344,.427,ink);
+  tube(.14,.241,.43,.425,ring);
+  tube(.24,.47,.42,.339,color);
+  tube(.47,.55,.339,.313,cream);
+  tube(.55,.71,.313,.195,color);
+  tube(.71,.79,.212,.204,metal);
+  tube(.79,1.13,.174,.174,ring);
+  tube(1.13,1.184,.188,.182,ink);
+  p.ball(0,1.201,0,.139,.115,.139,ring,7)
+ }
+ for(const [x,z] of left)b.repeat('Port • coral',x,0,z,0,p=>boundary(p,true));
+ for(const [x,z] of right)b.repeat('Starboard • aqua',x,0,z,0,p=>boundary(p,false));
+ const [x,z]=gates[0],[a,c]=gates.at(-1),[u,v]=gates[1],yaw=Math.atan2(u-a,v-c);
+ b.repeat('Finish',x,0,z,yaw,gate);
  for(const {x,z,yaw} of jumps)b.repeat('Floating kickers',x,0,z,yaw,jump);
  const group=b.finish(),bob=(name,coords,gain)=>floatInstances(group.getObjectByName(name),coords,gain);
  const animate=[bob('red channel marks',pairs.map(p=>p.red),.87),bob('green channel marks',pairs.map(p=>p.green),.87),
-  bob('Slalom',marks.slice(1),.45),bob('Finish',marks.slice(0,1),.41)];
+  bob('Port • coral',left,.86),bob('Starboard • aqua',right,.86),bob('Finish',[[x,z,yaw]],.41)];
+ // Share the coast atlas but tint only these two emissive batches.
+ for(const [name,color] of [['Port • coral',0xff4b15],['Starboard • aqua',0x06ffd6]]){
+  const batch=group.getObjectByName(name),m=batch.material.clone();
+  m.emissive.setHex(color);m.emissiveIntensity=1.65;
+  batch.material=m;signal.addEventListener('abort',()=>m.dispose(),{once:true})
+ }
  const mat=group.getObjectByName('Floating kickers').instanceMatrix;
  group.userData.wave=t=>{
   for(const run of animate)run(t);

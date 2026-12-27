@@ -4,7 +4,7 @@
 import * as T from './three.js?v=18a1fb25';
 import {MeshStandardMaterial} from './coast-pbr.js';
 import solids,{roofs} from './solids.js?v=0728212e06';
-import {paths,beachToys} from './hub-layout.js';
+import * as beach from './hub-layout.js';
 
 const {min,max,abs,sin,cos,PI,imul}=Math,tau=2*PI;
 const ease=t=>(t=min(1,max(0,t)),t*t*(3-2*t));
@@ -21,24 +21,44 @@ export function omitFlatBeach(indices){
 }
 
 const x0=-128,z0=-2,cols=146,rows=40,pitch=1.55;
-const mask=[...solids,...roofs].filter(b=>b[3]>=0&&b[2]<shore&&b[4]<=4.1);
-mask.push(...paths,...beachToys);
+const rooted=new Set([...beach.duneTrees,...beach.duneLogs]);
+const mask=[...solids,...roofs].filter(b=>!rooted.has(b)&&b[3]>=0&&b[2]<shore&&b[4]<=4.1);
+mask.push(...beach.paths,...beach.beachToys,...beach.sandClearings);
+const crests=beach.duneCenters;
+// Eased descent into the same underwater bed the swimmer stands on.
+// The first metre is rounded and meets the existing slope tangentially.
+export const sandBottom=z=>{
+ const d=max(0,z-shore);
+ return base-min(9,.39*d*(d>=1?1:d*(2-d)))
+};
 function ripple(x,z){
  if(z<.5||z>56||abs(x)<6)return 0;
  // Flatten the service apron, race, huts, furniture, grass beds and
  // approaches. Outside the playable area the wind ridges can rise higher.
  let amp=ease((z-.5)/6)*ease((56-z)/6)*ease((abs(x)-6)/3);
- if(x< -56)amp*=ease(max(z-47,x+62)/6);
+ if(x< -73)return 0;
+ amp*=ease((x+73)/5);
+ if(x< -60)amp*=ease(max(z-22,x+62)/4);
  if(!amp)return 0;
  for(const b of mask){
   const d=max(b[0]-x,x-b[1],b[2]-z,z-b[3]);
   if(d<=1.65)return 0;
   if(d<4.5)amp=min(amp,ease((d-1.65)/2.85))
  }
- const breeze=.182*x+.354*z+.75*sin(z*.243)+.63*sin(x*.378-z*.11);
- const crest=.5+.5*sin(breeze);
- const tail=.5+.5*cos(.39*x-.71*z+sin(z*.31+x*.59));
- return amp*(.012+.093*crest*crest+.033*tail*crest)*(.79+.21*cos(.39*x+.17*z))
+ for(const b of beach.duneLogs){
+  const d=max(b[0]-x,x-b[1],b[2]-z,z-b[3]);
+  if(d<=.23)return 0;
+  if(d<1.52)amp=min(amp,ease((d-.23)/1.29))
+ }
+ const breeze=.127*x+.275*z+.66*sin(z*.219)+.52*sin(x*.29-z*.11);
+ const crest=.5+.5*sin(breeze),tail=.5+.5*cos(.225*x-.403*z+sin(z*.126+x*.29));
+ let rise=0;
+ for(const [cx,cz] of crests){
+  const u=(x-cx)*.165,v=(z-cz+.24*(x-cx))*.246;
+  const r=1-u*u-v*v;
+  if(r>0)rise=max(rise,.241*r*r)
+ }
+ return amp*(.013+.18*crest*crest+.079*tail*crest+rise)*(.86+.14*cos(.27*x+.146*z))
 }
 let field;
 function dunes(){
@@ -61,16 +81,20 @@ function geometry(){
  const pos=[],uv=[],indices=[],field=dunes();
  const vertex=(x,y,z)=>{
   pos.push(x,y+base,z);
-  uv.push((x+.59*sin(z*.57)+.19*sin(z*.34+x*.57))*.256,
-   (z+.315*sin(x*.41+z*.29)+.21*sin(x*.81-z*.26))*.256)
+  uv.push((x+.81*sin(z*.272)+.28*sin(z*.27+x*.33))*.158,
+   (z+.331*sin(.227*x+z*.183)+.22*sin(.517*x-.237*z))*.158)
  };
  const stride=cols+5;
- for(let j=-1;j<=rows+1;j++){
-  const z=j===-1?-6:j===rows+1?shore:z0+j*pitch;
+ const depths=[.09,.28,.53,.79,1.09,2.75,5.4,8.,13.,18.,.09+9/.39];
+ // The same physical sand mesh, texture and normal field continue
+ // underneath the foam. No lip or overlapping strip at the waterline.
+ for(let j=-1;j<=rows+depths.length;j++){
+  const z=j===-1?-6:j<=rows?z0+j*pitch:60+depths[j-rows-1];
+  const edge=sandBottom(z)-base;
   const swell=ease(z/6)*ease((53-z)/13);
-  vertex(-220,0,z);vertex(-148,.29*swell*(.7+.3*sin(.56*z)),z);
-  for(let i=0;i<=cols;i++)vertex(x0+i*pitch,j>=0&&j<=rows?field[j*(cols+1)+i]:0,z);
-  vertex(126,.49*swell*(.72+.28*sin(.43*z)),z);vertex(220,0,z);
+  vertex(-220,edge,z);vertex(-148,edge+.29*swell*(.7+.3*sin(.56*z)),z);
+  for(let i=0;i<=cols;i++)vertex(x0+i*pitch,j>=0&&j<=rows?field[j*(cols+1)+i]:edge,z);
+  vertex(126,edge+.49*swell*(.72+.28*sin(.43*z)),z);vertex(220,edge,z);
   if(j<0)continue;
   for(let i=0;i<stride-1;i++){
    const p=j*stride+i;indices.push(p,p+stride,p+1,p+1,p+stride,p+stride+1)
@@ -99,13 +123,13 @@ function driftPrint(){
    const v=tau*y/n;
    for(let x=0;x<n;x++){
     const u=tau*x/n,i=(y*n+x)*4;
-    const phase=19*v+2.5*sin(2*u+v)+1.9*sin(3*u-4*v)+.48*cos(6*u+3*v);
-    const crest=sin(phase)+.35*sin(2*phase+.72);
+    const phase=9*v+2.4*sin(u+v)+1.15*sin(2*u-2*v)+.35*cos(4*u+3*v);
+    const crest=(sin(phase)+.21*sin(2*phase+.72))*(.63+.32*cos(3*u+2*v));
     const flake=random(),grain=random()+random()-1;
     const fleck=flake<.005?-51:flake>.993?26:0;
-    const value=19*grain+fleck+crest*5.5+2*sin(5*u-4*v)+2*cos(3*u+v);
-    p[i]=239+value;p[i+1]=199+value;p[i+2]=137+value*.89;p[i+3]=255;
-    data[i]=125+51*crest+grain*26+fleck;
+    const value=14*grain+fleck+crest*2.85+1.4*sin(5*u-4*v)+1.6*cos(3*u+v);
+    p[i]=239+value;p[i+1]=205+value;p[i+2]=149+value*.89;p[i+3]=255;
+    data[i]=125+27*crest+grain*17+fleck;
     data[i+1]=213+grain*29-crest*11;data[i+2]=159;data[i+3]=255
    }
   }
@@ -118,13 +142,21 @@ function driftPrint(){
 // The swash and the dark wet margin follow the same curved edge. At the
 // shoreline the water grid is a few centimetres above the dry beach.
 export const swash=`
+ float front15(float x,float t){
+  return 1.267*t+.45*sin(.367*x)+.51*sin(.164*x+.28*t)+.172*cos(.757*x-.215*t);
+ }
  float swash14(float x,float t){
-  return .32+.21*sin(t*1.16+.27*x+sin(.4*x))+.135*sin(.92*x+.88*t)+.043*sin(3.12*x-1.73*t);
+  return .68+.461*cos(front15(x,t))+.137*sin(.713*x+.35*t)+.055*sin(1.912*x-.57*t);
+ }
+ float surging15(float d,float x,float t){
+  float wave=cos(front15(x,t)+1.19*d+.11*sin(.74*d+.13*x));
+  float set=.5+.5*cos(.366*t+.224*d+.171*x);
+  return (.58+.42*set)*pow(.5+.5*wave,2.7);
  }
 `;
 export function buildBeach(scene,uniform,signal){
  const {map,relief}=driftPrint();
- const material=new MeshStandardMaterial({map,bumpMap:relief,bumpScale:.033,roughnessMap:relief,roughness:1,metalness:0});
+ const material=new MeshStandardMaterial({map,bumpMap:relief,bumpScale:.015,roughnessMap:relief,roughness:1,metalness:0});
  material.name='Dune ripples • golden shell sand';
  material.onBeforeCompile=s=>{
   s.uniforms.beachNight=uniform.night518;s.uniforms.beachTime=uniform.time;
@@ -134,9 +166,9 @@ export function buildBeach(scene,uniform,signal){
    .replace('#include <color_fragment>',`#include <color_fragment>
    float coast14=beachSite.z-60.09;
    float drift14=.53*sin(beachSite.x*.39+beachSite.z*.66)+.47*sin(beachSite.z*.83-beachSite.x*.28);
-   float wet14=smoothstep(-3.35,-.43,coast14+.54*drift14+.36*swash14(beachSite.x,beachTime));
-   float crest14=smoothstep(.015,.12,beachSite.y);
-   diffuseColor.rgb*=mix(vec3(1.06,1.034,.985),vec3(.56,.548,.528),wet14)*(1.+drift14*.052+.063*crest14);
+   float wet14=smoothstep(-3.27,-.34,coast14+.54*drift14+.44*swash14(beachSite.x,beachTime));
+   float crest14=smoothstep(.015,.22,beachSite.y);
+   diffuseColor.rgb*=mix(vec3(1.06,1.034,.985),vec3(.54,.536,.521),wet14)*(1.+drift14*.052+.063*crest14);
    `)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
     roughnessFactor=mix(roughnessFactor,.33,wet14);
@@ -144,6 +176,15 @@ export function buildBeach(scene,uniform,signal){
    .replace('#include <opaque_fragment>',`
     outgoingLight+=beachNight*diffuseColor.rgb*vec3(.256,.119,.048);
     outgoingLight+=wet14*vec3(.048,.085,.103)*(1.-.76*beachNight);
+    if(coast14>0.){
+     float light15=sin(beachSite.x*3.+beachTime)+sin(beachSite.z*3.+sin(beachSite.x+beachTime*.3))
+       +cos(beachSite.x*4.-beachSite.z*2.-beachTime);
+     float fleck15=pow(max(0.,1.-abs(light15)*.6),5.);
+     vec3 water15=mix(vec3(.50,.63,.423),vec3(.066,.266,.249),smoothstep(.0,8.,coast14));
+     water15=mix(water15,vec3(.004,.092,.127),smoothstep(7.,23.,coast14));
+     outgoingLight=mix(outgoingLight,water15*(1.-.72*beachNight),smoothstep(.0,8.,coast14));
+     outgoingLight+=vec3(.078,.106,.082)*fleck15*smoothstep(.15,3.,coast14)*(1.-.92*beachNight)*(1.-smoothstep(8.,19.,coast14));
+    }
     #include <opaque_fragment>`)
  };
  material.customProgramCacheKey=()=>'shore-sand-14';

@@ -1,4 +1,6 @@
-import {omitFlatBeach,buildBeach,waterPrint,swash} from './coast-tide.js';
+import {sunlight,sky15} from './sky15.js';
+export {sun518} from './sky15.js';
+import {omitFlatBeach,buildBeach,waterPrint,swash,sandBottom} from './coast-tide.js';
 import {lightStation} from './ocean-layout.js';
 import {guardScene} from './site-plan.js';
 import {coastalNeon} from './coast-neon.js';
@@ -105,20 +107,6 @@ function entrance(scene){
   type.staticMesh(face,true).name='Boardwalk • relief sign'
  }
 }
-// An absolute 30-minute cycle keeps late joins and reloads in phase.
-// The horizon crossing marks the end of each 20-minute day / 10-minute
-// night. Ease on both sides of each crossing, including the clock wrap.
-export function sun518(seconds,out={}){
- const t=(seconds%1800+1800)%1800;
- const crossing=t<600?t:t<1500?1200-t:t-1800;
- const ease=x=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)};
- out.night=1-ease(.5+crossing/120);
- out.twilight=1-ease(Math.abs(crossing)/195);
- out.height=t<1200?Math.sin(t*Math.PI/1200):0;
- out.east=Math.cos(Math.PI*(t<1200?t/1200:1+(t-1200)/600));
- return out
-}
-
 // Keep the authored vertex IDs until all replacements and boat extractions
 // are complete. Upload only referenced vertices and indices, with compact
 // linear colours. The old park and the old pier no longer occupy GPU RAM.
@@ -304,82 +292,46 @@ export async function coast(scene,renderer,signal){
  signal.addEventListener('abort',()=>{
   delete scene.userData.dirt5182
  },{once:true});
- const phase={},daylight=new T.Color();
- const tones=[0xffe1b9,0xffa768,0x92b8ff, 0xfff9fa,0xffdfd7,0x9ab7fb, 0xffdfbf,0xffaf8d,0x796995, 0xffdfc3,0xff9b74,0x253455].map(c=>new T.Color(c));
+ const daylight=new T.Color(),sun=sunlight(uniform,renderer,light,fill,daylight,signal);
  const update=(_,indoor=false)=>{
-  const t=(roomTime518())%86400;
+  const t=roomTime518()%86400;
   uniform.time.value=t;sweep(t);
-  sun518(t,phase);
-  const {night,twilight,height,east}=phase;
-  uniform.night518.value=night;
-  uniform.twilight518.value=twilight;
-  uniform.sunDir518.value.set(.49*east,.056+.55*height,.865).normalize();
-  const tone=(a,i,inside=false)=>a.copy(tones[i]).lerp(tones[i+1],inside?0:twilight).lerp(tones[i+2],inside?0:night);
-  tone(daylight,9,indoor);tone(light.color,0,indoor);tone(fill.color,3,indoor);tone(fill.groundColor,6,indoor);
-  light.intensity=indoor?2.22:2.22-1.21*night;
-  fill.intensity=indoor?1.6:1.6-.47*night
+  sun.update(t,indoor)
  };
+ update.setSky15=sun.mode;
  update(0);
  const vert=`varying vec3 wp;void main(){wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
  const sky=new T.Mesh(new T.SphereGeometry(240,32,16),new T.ShaderMaterial({
- uniforms:uniform,side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:`
- uniform bool lightMode;uniform float night518,twilight518,time;
- uniform vec3 sunDir518;
- varying vec3 wp;
- float rng(vec2 a){return fract(sin(dot(a,vec2(15.91,81.16)))*15171.);}
- float clouds(vec2 p){
-  vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);
-  return mix(mix(rng(i),rng(i+vec2(1,0)),q.x),mix(rng(i+vec2(0,1)),rng(i+1.),q.x),q.y);
- }
- void main(){
- vec3 d=normalize(wp-cameraPosition);float h=max(0.,d.y);
- vec3 col=mix(vec3(1.,.85,.69),vec3(.99,.66,.60),smoothstep(0.,.13,h));
- col=mix(col,vec3(.47,.62,.86),smoothstep(.1,.34,h));
- col=mix(col,vec3(.11,.28,.56),smoothstep(.32,.75,h));
- vec3 blue=mix(vec3(.99,.86,.76),vec3(.36,.73,.97),smoothstep(.0,.238,h));
- blue=mix(blue,vec3(.08,.32,.62),smoothstep(.18,.88,h));
- col=mix(blue,col,twilight518);
- vec2 q=d.xz/max(.06,d.y)*.88;
- float band=clouds(q)*.58+clouds(q*2.6)*.27;
- if(lightMode)band+=.085;
- else band+=clouds(q*6.)*.12+clouds(14.*q)*.05;
- float e=smoothstep(.025,.14,h)*smoothstep(.48,.82,band);
- col=mix(col,mix(vec3(1.,.85,.70),vec3(1.,.74,.77),smoothstep(.15,.4,h)),e*.83);
- float r=distance(d,sunDir518);
- col+=vec3(.46,.24,.085)*exp(-4.8*r)+vec3(.65,.51,.3)*exp(-16.*r);
- col=mix(col,vec3(1.,1.,.9),1.-smoothstep(.038,.041,r));
- if(night518>0.){
-  vec3 dusk=mix(vec3(.145,.204,.333),vec3(.064,.083,.212),smoothstep(.0,.32,h));
-  dusk=mix(dusk,vec3(.015,.023,.093),smoothstep(.21,.87,h));
-  vec2 grid=133.*d.xz/(1.+h);
-  float seed=rng(floor(grid)),dotR=length(fract(grid)-.5);
-  float stars=smoothstep(.941,1.,seed)*(1.-smoothstep(.014,.129,dotR))*(.72+.28*sin(time*.81+seed*717.));
-  dusk+=vec3(.85,.94,1.)*stars*smoothstep(.033,.165,h);
-  float moon=distance(d,normalize(vec3(.31,.261,.913)));
-  dusk+=vec3(.245,.369,.592)*(.48*exp(-6.*moon)+.58*exp(-23.*moon));
-  dusk=mix(dusk,vec3(.92,.943,1.),1.-smoothstep(.032,.035,moon));
-  dusk=mix(dusk,vec3(.235,.254,.403),e*.54);
-  col=mix(col,dusk,night518);
- }
- gl_FragColor=vec4(col,1.);}`}));
+ uniforms:uniform,side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:sky15}));
  sky.renderOrder=100;scene.add(sky);
  // A fine grid where swimmers are, with longer intervals out to the skyline.
  const waterGrid=new T.PlaneGeometry(620,290,192,116),grid=waterGrid.attributes.position;
  for(let i=0;i<grid.count;i++){
   const u=grid.getX(i)/310,v=(145-grid.getY(i))/290;
-  grid.setXY(i,116*u+194*u**9,145-(100*v+190*v**9));
+  grid.setXY(i,116*u+194*u**9,145-(66*v+71*v*v+153*v**9));
  }
  const swell14={...uniform,waterNormal14:{value:waterPrint(signal)}};
  const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
  uniforms:swell14,vertexShader:`
  varying vec3 wp;uniform float time;
  ${waveVertex518}
+ ${swash}
  void main(){
   wp=(modelMatrix*vec4(position,1.)).xyz;
   wp.y+=waveHeight518(wp.xz,time);
+  #ifndef OPEN_WATER12
+  // Short, low breakers on the ankle-deep shelf. Leave the simulated
+  // offshore chop, surf break and the jet-ski course untouched.
+  float d=wp.z-60.09;
+  if(d<5.2){
+   float front=surging15(d,wp.x,time);
+   wp.y+=smoothstep(-.91,.75,d)*(1.-smoothstep(.91,5.2,d))*.084*front;
+   wp.y*=smoothstep(-1.5,.3,d);
+  }
+  #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
  }`,fragmentShader:`
- varying vec3 wp;uniform float time,night518,twilight518;uniform bool lightMode;uniform vec3 sunDir518;
+ varying vec3 wp;uniform float time,night518,twilight518,dawn15;uniform bool lightMode;uniform vec3 sunDir518,moonDir15;
  uniform sampler2D waterNormal14;
  ${swash}
  float hash(vec2 p){return fract(sin(dot(p,vec2(13.3,87.9)))*12584.21);}
@@ -403,12 +355,12 @@ export async function coast(scene,renderer,signal){
  #else
  float shore=q.y-60.09;
  #endif
- float wash=shore+swash14(q.x,t)+.20*(n+w-.65);
+ float wash=shore+swash14(q.x,t)+.22*(n+w-.73);
  if(wash<0.)discard;
  vec3 eye=normalize(cameraPosition-wp);
  float gaze=clamp(eye.y,0.,1.);
  float clarity=smoothstep(.025,.54,gaze);
- float depth=smoothstep(0.,23.,shore);
+ float depth=smoothstep(1.,26.,shore);
  // Tilt the reflection with both swells and smaller crossing wavelets.
  float a=cos(q.y*1.12+q.x*.26+1.83*t),b=cos(q.y*.76-q.x*.48+1.48*t);
  float fine=1.-smoothstep(15.,66.,dist);
@@ -428,18 +380,37 @@ export async function coast(scene,renderer,signal){
  vec3 color=mix(vec3(.276,.892,.794),vec3(.006,.672,.706),shelf14);
  color=mix(color,mix(vec3(.015,.38,.607),vec3(.023,.205,.411),basin14),depth);
  color+=vec3(.046,.088,.10)*(.34*a+.3*b+.75*(n+w-1.));
- vec3 sky=mix(vec3(1.,.74,.55),vec3(.38,.67,.87),smoothstep(-.09,.28,r.y));
- color=mix(color,sky,.10+fresnel*.35);
- color+=ridge*vec3(.25,.46,.48)*fine;
- vec3 sun=sunDir518;
- float gold=clamp(dot(r,sun),0.,1.);
- float shine=pow(gold,300.)*.66+pow(gold,1600.);
- color+=vec3(1.,.72,.38)*(shine+.23*pow(gold,24.));
- float haze=smoothstep(38.,139.,dist);
- color=mix(color,mix(vec3(1.,.87,.76),vec3(1.,.72,.53),twilight518),haze);
+ // Smooth low-angle scattering and long, broken paths across the
+ // wave facets. Measure azimuth independently of camera elevation.
+ float dusk=twilight518-dawn15;
+ vec3 rimSky=mix(mix(vec3(.846,.899,.922),vec3(1.,.522,.308),dusk),vec3(.995,.744,.573),dawn15);
+ vec3 upper=mix(mix(vec3(.313,.712,.957),vec3(.638,.189,.408),dusk),vec3(.747,.512,.743),dawn15);
+ vec3 sky=mix(rimSky,upper,smoothstep(.005,.386,r.y));
+ color*=mix(vec3(1.),vec3(.897,.588,.699),twilight518);
+ color=mix(color,sky,.093+fresnel*.295+.236*twilight518);
+ color+=ridge*vec3(.287,.514,.493)*fine;
+ float haze=smoothstep(57.,171.,dist);
+ color=mix(color,rimSky,haze*.772);
+ vec2 look=-eye.xz/max(.001,length(eye.xz));
+ vec2 axis=normalize(sunDir518.xz);
+ float ahead=max(0.,dot(look,axis));
+ float path=abs(look.x*axis.y-look.y*axis.x);
+ float front=pow(ahead,3.);
+ float near=1.-smoothstep(.04,.32,sunDir518.y);
+ float glimmer=clamp(dot(r,sunDir518),0.,1.);
+ float glow=pow(glimmer,250.)*.68+pow(glimmer,1490.);
+ float lane=path+abs(slope.x*.34+(.5-f)*.197)-.034;
+ float trace=front*exp(-max(0.,lane)*12.)*(1.-smoothstep(.104,.651,gaze));
+ float gold=pow(max(0.,1.-abs(slope.y*1.42+.50*gaze-.44*sunDir518.y+.14*(n-w)) *3.2),4.);
+ float shine=glow+trace*(.28+near*1.83)*(.091+.178*n+.941*gold);
+ vec3 sheen=mix(vec3(1.,.827,.528),vec3(1.,.605,.138),near);
+ float solar=smoothstep(-.08,.031,sunDir518.y);
+ color+=solar*sheen*(shine+.182*pow(glimmer,23.)+.223*dusk*front*fresnel);
  if(night518>0.){
-  float moon=max(0.,dot(r,normalize(vec3(.31,.261,.913))));
-  vec3 blue=color*vec3(.19,.26,.42)+vec3(.47,.63,1.)*(.21*pow(moon,24.)+.8*pow(moon,420.));
+  float moon=max(0.,dot(r,moonDir15));
+  float moonLine=max(0.,dot(look,normalize(moonDir15.xz)));
+  float silver=pow(moonLine,91.)*pow(1.-gaze,3.)*(.027+1.31*gold+.31*ridge);
+  vec3 blue=color*vec3(.128,.226,.411)+(1.-solar)*vec3(.47,.71,1.)*(.245*pow(moon,21.)+.86*pow(moon,390.)+silver);
   float rim=abs(length(q-vec2(0.,${centerZ}.))-${hubRadius}.);
   float halfWidth=q.x<0.&&abs(q.y-93.1)<2.5?${pierPlan.laserEdge}:${pierPlan.edge};
   float edge=abs(abs(q.x)-halfWidth)+max(0.,abs(q.y-81.)-15.);
@@ -449,23 +420,28 @@ export async function coast(scene,renderer,signal){
   float shineBand=(1.-smoothstep(.6,3.1,beam))*(1.-smoothstep(4.,28.,length(shoal)));
   blue+=vec3(.38,.21,.067)*shineBand*(.42+.61*f);
   blue+=vec3(.68,.32,.12)*max(0.,n+f-.74)/(1.+lightpool*.84);
-  color=mix(color,mix(blue,vec3(.145,.204,.333),haze),night518);
+  color=mix(color,mix(blue,vec3(.15,.238,.374),haze*.685),night518);
  }
  // Longer sight lines lose contrast. Keep the background opaque at the outer grid.
- float opacity=mix(.31,.695,depth)+.32*night518+.42*(1.-clarity)+.5*shine+.16*ridge;
+ float opacity=mix(.206,.681,depth)+.315*night518+.37*(1.-clarity)+.44*min(1.,shine)*solar+.155*ridge;
  opacity=mix(min(opacity,1.),1.,max(smoothstep(23.,60.,dist),smoothstep(92.,130.,q.y)));
- float roller=smoothstep(.265,.57,wp.y+.105*(n+w-1.));
- color=mix(color,vec3(.93,1.,.99),roller*(.55+.42*n));
- opacity=max(opacity,.92*roller);
- if(shore<5.){
-  float lace=.42*n+.28*w+.21*f+.09*(currents.b+.5);
-  float edge=1.-smoothstep(.071,.265+.27*lace,wash);
-  float tide=shore*2.65+2.21*t+.49*sin(q.x*.93)+.34*sin(q.x*1.95)+1.26*w;
-  float crest=pow(.5+.5*cos(tide),7.);
-  float bubbles=smoothstep(.38,.72,lace)*(.7+.3*ripples.r);
-  float foam=edge*(.78+.29*bubbles)+(.32+1.17*bubbles)*crest*(1.-smoothstep(.1,4.99,shore));
-  vec3 spray=mix(vec3(.946,1.,.996),vec3(.40,.62,.753),night518);
-  color=mix(color,spray,min(1.,foam)); opacity=max(opacity,min(.94,.92*foam));
+ float roller=smoothstep(.298,.647,wp.y+.112*(n+w-1.));
+ vec3 spray=mix(mix(vec3(.925,1.,.998),vec3(1.,.792,.667),twilight518),vec3(.404,.62,.756),night518);
+ color=mix(color,spray,roller*(.55+.42*n));
+ opacity=max(opacity,.87*roller);
+ if(shore<10.){
+  float lace=.31*n+.23*w+.22*f+.24*(currents.b+.5);
+  float edge=1.-smoothstep(.01,.29+.44*lace,wash);
+  float wave=surging15(shore+.26*(w+n-.88),q.x,t);
+  float belt=1.-smoothstep(1.,9.9,shore);
+  float froth=smoothstep(.28,.682,lace);
+  float surge=smoothstep(.25,.9,wave)*belt;
+  float foam=(edge*(.21+.66*froth)+surge*(.159+.755*froth))*smoothstep(.0,.178,wash);
+  float glass=smoothstep(-.015,1.62,wash);
+  color=mix(color,vec3(.46,.845,.813)*(.95-.51*night518),.18*wave*belt);
+  color=mix(color,spray,min(.88,foam));
+  // Fade water into wet sediment rather than laying down an opaque rim.
+  opacity=mix(.081,opacity,glass)*smoothstep(.0,.71,wash)+.44*foam;
  }
  #ifdef OPEN_WATER12
  opacity=1.;
@@ -473,11 +449,11 @@ export async function coast(scene,renderer,signal){
  gl_FragColor=vec4(color,opacity);}`}));
  ocean.material.forceSinglePass=true;
  ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,203);ocean.renderOrder=-1;scene.add(ocean);
- // The seabed is piecewise planar. Put rows exactly at both slope breaks
- // and leave the original per-pixel sand, ripple and caustic detail intact.
- const bottom=new T.PlaneGeometry(320,140,1,3);bottom.rotateX(-Math.PI/2);
+ // The textured shelf meets this deep seabed at the lower slope break
+ // with matching elevation. Keep the original caustics below the surface.
+ const bottom=new T.PlaneGeometry(320,140,1,1);bottom.rotateX(-Math.PI/2);
  const attr=bottom.attributes.position;
- for(let i=0;i<attr.count;i++){const z=[59.96,60.09,60.09+9/.39,198][i>>1];attr.setZ(i,z);attr.setY(i,seabed(z))}
+ for(let i=0;i<attr.count;i++){const z=[60.09+9/.39,198][i>>1];attr.setZ(i,z);attr.setY(i,sandBottom(z))}
  const reef=new T.Group();scene.add(reef);
  const bed=new T.Mesh(bottom,new T.ShaderMaterial({uniforms:uniform,vertexShader:vert,fragmentShader:`
  varying vec3 wp;uniform float time;
