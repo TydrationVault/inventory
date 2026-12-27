@@ -1,3 +1,5 @@
+import {fleetModels,sailingModel} from './coast-boats.js';
+import {weather} from './coast-finish.js';
 import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 // Kai’s repaired sailboat and Mack’s recovery dive share the same landmark.
 // Route stages and payouts are checkpointed by surf_step, not by these props.
@@ -27,33 +29,22 @@ const swimStops=['scuba',...salvage,'stow'],launch=sites.moor;
 function node(parent,name,x=0,y=0,z=0){
  const g=new T.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g
 }
-// Isolate one intact, independently indexed vessel from the authored coast.
-// This keeps the original hull, rudder, paint, mast and rigging at sea.
+// Remove only the four independent sailboat ranges before compactCoast.
+// The recovery launch, both beacons and the rest of the harbour stay put.
 export function moveFleet(xyz,colors,normals,idx,scene){
+ if(xyz.length!==330882*3)return idx;
  const move=(a,b,x,z)=>{for(let n=a*3;n<b*3;n+=3){xyz[n]+=x;xyz[n+2]+=z}};
- if(xyz.length!==330882*3)return;
- move(318233,319056,7,28);    // west entrance marker
- move(319056,319879,-18,56);     // eastern shoal beacon
- move(319879,321374,34,28);      // east reach, beyond the beacon course
- move(321374,322869,16,45);     // west sail clear of the jet ski circuit
- move(322869,326426,-1,39);     // deep harbour mooring for the large yacht
- move(326426,330882,-3,54); // red launch, aligned to the dive ladder
- const a=311033,b=312725,pos=xyz.slice(3*a,3*b),ids=[];
- for(let j=0;j<pos.length;j+=3){pos[j]-=43.9;pos[j+2]-=30.2}
+ move(318233,319056,7,28);
+ move(319056,319879,-18,56);
+ move(326426,330882,-3,54);
+ let cursor=0;
  for(let i=0;i<idx.length;i+=3){
-  if(idx[i]<a||idx[i]>=b)continue;
-  ids.push(idx[i]-a,idx[i+1]-a,idx[i+2]-a);
-  idx[i]=idx[i+1]=idx[i+2]=a
+  const a=idx[i];
+  if(a>=311033&&a<312725||a>=319879&&a<326426)continue;
+  idx[cursor++]=a;idx[cursor++]=idx[i+1];idx[cursor++]=idx[i+2];
  }
- if(!ids.length)return;
- const g=new T.BufferGeometry();
- g.setAttribute('position',new T.BufferAttribute(pos,3));
- g.setAttribute('color',new T.BufferAttribute(colors.slice(3*a,3*b),3));
- g.setAttribute('normal',new T.BufferAttribute(normals.slice(3*a,3*b),3,true));g.setIndex(ids);
- const hull=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
- hull.name='Kai’s dinghy';hull.castShadow=hull.receiveShadow=true;
- hull.position.set(75,0,61.86);scene.add(hull);
- fleet.set(scene,hull)
+ fleet.set(scene,fleetModels(scene));
+ return idx.subarray(0,cursor)
 }
 function braces(parent){
  const b=batch();for(const z of [-1.61,-.1,1.64]){
@@ -64,59 +55,19 @@ function braces(parent){
   }
  }
  for(const d of [-1,1])b.box(d*.59,.137,0,.14,.13,3.9,wood);
- b.mesh(node(parent,'Cradle',75,0,61.86))
+ weather(b.mesh(node(parent,'Cradle',75,0,61.86)),'wood')
 }
-function skiff(actor,source){
+function skiff(actor){
  const deck=node(actor.pivot,'Beacon Run');
  // Boat points along +Z in actor space. Keep the helm behind the mast.
  const craft=node(deck,'Sailboat',0,-.76,.945);craft.rotation.y=PI;
- const swing=node(craft,'Mainsail',.17,0,-.96);swing.rotation.y=.68;
- if(source){
-  const hull=new T.Mesh(source.geometry.clone(),source.material.clone());craft.add(hull);
-  // The wrapped mainsail on the dry model is replaced by the unfurled cloth.
-  const ids=hull.geometry.index.array;
-  for(let i=0;i<ids.length;i+=3)if(ids[i]>=312446-311033&&ids[i]<312509-311033)ids[i+1]=ids[i+2]=ids[i];
-  // While under way raise and sheet out the original boom. The offset
-  // matches its slight rake on the beach and keeps it clear of the helm.
-  const att=hull.geometry.attributes,a=.78,c=cos(a),s=sin(a);
-  for(let j=312375-311033;j<312446-311033;j++){
-   const p=att.position.array,n=att.normal.array,i=3*j,x=p[i]-.17,z=p[i+2]+.96;
-   p[i]=.17+c*x+s*z;p[i+1]+=.65;p[i+2]=-.96+c*z-s*x;
-   const nx=n[i],nz=n[i+2];
-   n[i]=clamp(c*nx+s*nz,-127,127);n[i+2]=clamp(c*nz-s*nx,-127,127)
-  }
- }
- let trim=batch();
- const seam=(u,v)=>[.055*sin(u*PI)*(1-v),2.765+v*4.24,.089+u*(1-v)*2.27];
- const colors=[ink,0x30c7cb,ink,cream,0xf4aa34,red,0x15506a,cream],bands=[0,.043,.124,.161,.62,.67,.75,.83,1];
- for(let i=0;i<8;i++)for(let j=0;j<6;j++){
-  const a=bands[i],b=bands[i+1],u=j/6,v=(j+1)/6;
-  trim.panel(seam(u,a),seam(v,a),seam(v,b),seam(u,b),colors[i])
- }
- // Distinctive hand-sewn patch and dark stitching on the convex leech.
- for(const h of [-1,1]){
-  const x=h>0?.053:.012;
-  trim.box(x,3.47,.969,.024,.705,.866,gold);
-  for(const d of [-1,1])for(let i=-2;i<=2;i++){
-   trim.box(x+h*.018,3.47+i*.137,.969+.381*d,.013,.079,.021,wood);
-   trim.box(x+h*.018,3.47+.287*d,.969+.153*i,.013,.023,.094,wood)
-  }
- }
- trim.mesh(swing);trim=batch();
- // Brass tiller and marine upholstery.
- trim.box(0,1.54,.981,.77,.104,.46,0x194b64);
- trim.box(0,1.41,.981,.536,.23,.29,wood);
- trim.tube(0,1.208,.5,0,1.789,.5,.047,.039,steel,10);
- trim.tube(-.37,1.79,.5,.37,1.79,.5,.029,.029,wood);
- for(const k of [-1,1])trim.tube(.22*k,1.79,.5,.37*k,1.79,.5,.042,.042,ink);
- trim.tri([.17,7.23,-.96],[.17,7.65,-.96],[.65,7.52,.01],gold);
- trim.mesh(craft);
+ sailingModel(craft);
  const b=batch(),wake=node(deck,'Stern wake');
  for(let k=0;k<2;k++)for(let j=0;j<28;j++){
   const s=k?1:-1,x=s*(.58+j*.031+.034*cos(j*4.55)),z=.56-.13*j,y=.027+.009*sin(j);
   b.tri([x-.06,y,z],[x+.07,y,z+.125],[x+.037*s,y+.051,z-.181],j%4?cream:0x8cdadd)
  }
- b.mesh(wake,true);
+ weather(b.mesh(wake,true),'paint');
  return {deck,animate(t){
   const f=clamp(actor.speed/5,0,1);deck.rotation.z=.021*sin(2.3*t)+f*.023*cos(t);deck.rotation.x=-.025*f+.01*sin(t*2.8);
   deck.position.y=.035*sin(t*2.43);wake.visible=f>.05;wake.scale.z=.84+.26*f+.074*sin(t*9)
@@ -154,7 +105,7 @@ function diveBoat(parent){
  b.tube(1.11,.38,.36,1.11,2.42,.36,.024,.019,steel);
  b.box(.701,2.148,.36,.801,.53,.021,red);
  b.panel([.297,2.412,.338],[.386,2.412,.338],[1.108,1.88,.338],[1.009,1.88,.338],cream);
- b.mesh(rig);return rig
+ weather(b.mesh(rig),'metal');return rig
 }
 function beacon(parent){
  const f=node(parent,'The Narrows',tower.x,0,tower.z),b=batch();
@@ -432,7 +383,7 @@ export function expedition(env,sea,direct){
  function remove(a){const vessel=boats.get(a);if(vessel){dispose(vessel.deck);boats.delete(a)}}
  function peer(a,stage,t){
   if(stage!=='sail')return remove(a);
-  if(!boats.has(a))boats.set(a,skiff(a,dry));
+  if(!boats.has(a))boats.set(a,skiff(a));
   boats.get(a).animate(t)
  }
  function unmount(){

@@ -49,7 +49,7 @@ export function coastProfile(body){
 }
 
 const surfaceCode=`
-uniform sampler2D clothPalette, clothFields;
+uniform sampler2D clothPalette;
 uniform vec4 clothTile;
 uniform vec3 base, accent;
 uniform float complexion;
@@ -68,7 +68,7 @@ const tintCode=`
  weave=fract(weave*vec2(1.44,1.81)+vec2(.51,.135));
  vec2 atTile=clothTile.xy+clothTile.zw*weave;
  vec3 fibres=texture2D(clothPalette,atTile).rgb;
- vec3 finish=texture2D(clothFields,atTile).rgb;
+ vec3 finish=texture2D(roughnessMap,atTile).rgb;
  #ifdef WEAVE
    float hem=tailorRest.y+.011*sin(tailorRest.x*21.+tailorRest.z*6.);
    float crease=sin(hem*104.+46.*tailorRest.z)*sin(39.*hem-11.*tailorRest.x);
@@ -96,7 +96,8 @@ export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
  const eye=slot==='glasses'||slot==='face/eyes';
  const tile=skin?'skin':metal?'metal':eye?'glass':slot==='shoes'?'rubber':'fabric';
  const material=new MeshStandardMaterial({
-  map:texture,side,roughness:skin?.84:metal?.44:eye?.3:slot==='hair'?.62:.89,
+  map:texture,bumpMap:atlas.material.bumpMap,roughnessMap:atlas.material.roughnessMap,
+  bumpScale:skin?.0008:.0018,side,roughness:skin?.84:metal?.44:eye?.3:slot==='hair'?.62:.89,
   metalness:metal?.54:slot==='glasses'?.18:0
  });
  material.name='Coastal wardrobe • '+slot;
@@ -105,7 +106,7 @@ export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
  // Only the private dye texture is installed as material.map. The
  // shared finishes are uniforms, outside outfit/preview disposal paths.
  material.uniforms=Object.assign(uniforms,{
-  clothPalette:{value:atlas.material.map},clothFields:{value:atlas.material.roughnessMap},
+  clothPalette:{value:atlas.material.map},
   clothTile:{value:new Float32Array(atlas.tiles.get(tile))},complexion:{value:skin?1:0}
  });
  material.onBeforeCompile=program=>{
@@ -123,6 +124,14 @@ export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
    .replace('void main() {',ornament+surfaceCode+'\nvoid main() {')
    .replace('#include <map_fragment>',tintCode)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness+(finish.g-.7)*.356,.22,1.);')
+   // The packing is R = microrelief, G = textile roughness. Differentiate
+   // the sampled height in the same coordinates used for the woven dye.
+   .replace('#include <normal_fragment_maps>',`
+    #ifdef USE_BUMPMAP
+     vec2 gradient=vec2(dFdx(finish.r),dFdy(finish.r))*bumpScale;
+     normal=perturbNormalArb(-vViewPosition,normal,gradient,faceDirection);
+    #endif
+   `)
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*(.68+.69*finish.b);')
    .replace('#include <opaque_fragment>',edgeCode+'\n#include <opaque_fragment>');
  };

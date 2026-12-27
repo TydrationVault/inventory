@@ -1,3 +1,4 @@
+import {vehicleBody} from './coast-vehicles.js';
 import {rideWater} from './seas.js';
 import {createRide,driveRide,packRide,readRide,rentalSpeed} from './ride518.js';
 import {waveHeight,roomTime518} from './waves518.js';
@@ -14,14 +15,9 @@ const boardShore173={x:65,z:59.04},boardWater173={x:65,z:61.2};
 const mack={x:-50,z:48.3},atv={x:-110.65,z:9.2},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:41,z:14};
 const pickups={atv,ski,surfboard:boardShore173},launches={atv,ski:dock,surfboard:boardWater173};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
-const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
- teal=0x097b8b,aqua=0x57e5ea,gold=0xffc335,brass=0xf59223,steel=0x849ca6;
+const ink=0x102b40,red=0xe93438,white=0xfff8df,gold=0xffc335;
 function node(parent,name,x=0,y=0,z=0){
  const g=new T.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g
-}
-function oval(b,x,y,z,w,h,d,col,n=10){
- const point=(i,j)=>{const u=i*tau/n,v=j*PI/6;return [x+w*cos(u)*sin(v),y+h*cos(v),z+d*sin(u)*sin(v)]};
- for(let i=0;i<n;i++)for(let j=0;j<6;j++)b.panel(point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),col)
 }
 function cross(b,x,y,z,r,col){
  b.box(x,y,z,r*1.7,r*.57,.014,col);b.box(x,y,z,r*.57,r*1.7,.015,col)
@@ -158,40 +154,8 @@ function survivor(parent,mode,signal){
 export function leisureCraft(parent,signal,paint,boat=true){
  return vehicle(parent,boat,signal,paint)
 }
-// All four treads use one material and one draw. Their four local pivots
-// still steer, roll and compress independently; only the uniforms move.
-function runningGear(base){
- const b=batch();
- for(const g of [-1,1])for(const end of [-1,1]){
-  const x=g*.445,z=end*.635;
-  const tube=(a,y,c,d,Y,f,...rest)=>b.tube(x+a,y+.305,c+z,x+d,Y+.305,f+z,...rest);
-  tube(-.14,0,0,.14,0,0,.285,.285,rubber,18);
-  for(let i=0;i<15;i++){
-   const t=tau*i/15;
-   tube(-.125,.271*sin(t),.271*cos(t),.125,.271*sin(t+.19),.271*cos(t+.19),.039,.039,ink,4)
-  }
-  tube(.134*g,0,0,.158*g,0,0,.179,.172,steel,12);
-  tube(.154*g,0,0,.166*g,0,0,.12,.12,ink,10);
-  tube(.164*g,0,0,.185*g,0,0,.071,.064,brass)
- }
- const mesh=b.mesh(base),axles={value:new Float32Array(4)},angles={value:new Float32Array([1,0,1,0])};
- mesh.name='Independent suspension';
- mesh.material.onBeforeCompile=shader=>{
-  shader.uniforms.hubs518=axles;shader.uniforms.axle518=angles;
-  shader.vertexShader='uniform vec4 hubs518,axle518;\n'+shader.vertexShader
-   .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-     vec3 hub=vec3(.445*sign(position.x),.305,.635*sign(position.z));
-     int hubIndex=(hub.x>0.?2:0)+(hub.z>0.?1:0);
-     vec2 lock=hub.z>0.?axle518.zw:vec2(1.,0.);
-     mat3 suspension=mat3(lock.x,0.,-lock.y,0.,1.,0.,lock.y,0.,lock.x)
-      *mat3(1.,0.,0.,0.,axle518.x,axle518.y,0.,-axle518.y,axle518.x);
-     objectNormal=suspension*objectNormal;`)
-   .replace('#include <begin_vertex>',`#include <begin_vertex>
-     transformed=hub+suspension*(transformed-hub);
-     transformed.y+=hubs518[hubIndex];`)
- };
- // A single instanced-looking dust trail. The GPU recycles the particles
- // without changing the geometry or allocating a texture during a landing.
+// The original dust shader still samples the four contact patches.
+function tireDust(base){
  const geometry=new T.BufferGeometry(),indices=[];
  for(let i=0;i<40;i++)indices.push(-1,-.6,i,1,-.6,i,0,1.14,i);
  geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(indices),3));
@@ -216,10 +180,6 @@ function runningGear(base){
  }));
  dust.visible=false;dust.name='Roost';base.add(dust);
  return (t,s)=>{
-  const roll=s?.roll||0,lock=-.51*(s?.steer||0);
-  angles.value[0]=cos(roll);angles.value[1]=sin(roll);
-  angles.value[2]=cos(lock);angles.value[3]=sin(lock);
-  if(s?.wheels)axles.value.set(s.wheels);
   dust.visible=!!s&&!s.air&&(Math.abs(s.speed)>1.4||s.compression>.01);
   if(dust.visible){
    const p=plume.value;
@@ -229,96 +189,8 @@ function runningGear(base){
  }
 }
 function vehicle(parent,boat,signal,paint){
- const red=paint||0xe93438;
- const base=node(parent,paint?(boat?'Leisure jet ski':'Beach ATV'):boat?'Patrol jet ski':'Medic ATV'),b=batch(),y=boat?.63:.68;
- const offset=boat?-.055:0;
- const bars=node(base,'Steering',0,1.05+offset,.522),handles=batch();
- const tyres=boat?null:runningGear(base);
- // Tapered nose, moulded two-person saddle, footwells and bumpers.
- const rails=boat?[[-1.42,.371,.28],[-1.18,.387,.331],[-.76,.19,.312],[-.43,.181,.307],[.14,.184,.301],[.355,.198,.29],[.515,.394,.503],[.94,.344,.615],[1.306,.087,.514],[1.344,.014,.5]]:
-  [[-1.021,.308,.58],[-.766,.485,.666],[-.282,.254,.645],[.401,.265,.615],[.554,.497,.798],[.885,.465,.758],[1.005,.324,.554]];
- for(let i=1;i<rails.length;i++){
-  const curve=(idx,g,j)=>{
-   const [z,w,h]=rails[idx];
-   return [w*g*[.6,1,1.023,.93][j],[boat?-.143:.325,h-.117,h-.064,h][j],z]
-  };
-  for(const g of [-1,1]){
-   for(let j=0;j<3;j++)b.panel(curve(i-1,g,j),curve(i,g,j),curve(i,g,j+1),curve(i-1,g,j+1),[ink,white,red][j]);
-   if(i===1||i===rails.length-1){
-    const n=i===1?0:i;
-    b.panel(curve(n,g,0),curve(n,-g,0),curve(n,-g,3),curve(n,g,3),ink)
-   }
-  }
-  b.panel(curve(i-1,-1,3),curve(i-1,1,3),curve(i,1,3),curve(i,-1,3),red)
- }
- for(const g of [-1,1]){
-  b.box(g*.304,boat?.173:.264,boat?-.257:.075,.255,.056,boat?1.337:.68,rubber);
-  if(boat)b.box(g*.404,.17,-.257,.063,.069,1.341,red);
-  if(!boat)for(const end of [-1,1]){
-   b.box(g*.413,.658,end*.646,.423,.076,.627,red);
-   b.box(g*.413,.67,end*.964,.428,.05,.023,white)
-  }
-  handles.tube(0,0,0,g*.31,0,0,.024,.024,steel);
-  handles.tube(g*.227,0,0,g*.391,0,0,.039,.04,rubber);
-  b.tube(g*.171,y+.011,.876,g*.171,y+.012,.965,.069,.073,white,12)
- }
- b.tube(0,.439,.53,0,1.055+offset,.522,boat?.153:.078,.048,ink,10);
- handles.box(0,.013,0,.171,.073,.112,red);handles.mesh(bars);
- b.box(0,y-.193,boat?-.403:-.076,.3,.357,boat?1.346:.8,red);
- b.box(0,y-.032,boat?-.438:-.036,.363,.114,boat?1.378:.63,ink);
- oval(b,0,y+.016,0,.178,.066,.33,rubber,12);
- if(boat){
-  // Flared chines taper from the broad rear swim platform to the bow.
-  // Rounded bump strip wraps around the bow above a deep V-shaped hull.
-  const chines=[[-1.49,.407,.185],[-1.38,.493,.204],[-1,.536,.21],[-.44,.545,.219],[.18,.55,.26],[.67,.528,.333],[.9,.468,.39],[1.12,.354,.446],[1.34,.175,.463],[1.41,0,.47]];
-  for(const g of [-1,1]){
-   const section=([z,w,h])=>[[0,-.216+Math.max(0,z-.75)*.66,z],[w*g*.91,h-.131,z],[w*g,h-.048,z],[w*g,h,z],[w*g*.79,h+.056,z]];
-   for(let i=1;i<chines.length;i++){
-    const a=section(chines[i-1]),c=section(chines[i]);
-    for(let k=0;k<4;k++)b.panel(a[k],a[k+1],c[k+1],c[k],[ink,white,ink,red][k]);
-    b.tube(...a[3],...c[3],.017,.017,rubber,7);
-    if(i===1)b.panel(a[0],a[3],[0,a[3][1],a[3][2]],[0,.04,a[3][2]],ink)
-   }
-   b.panel([0,.779,.921],[g*.258,.743,.922],[g*.185,.937,.741],[0,.996,.694],0x1d4d61);
-   b.tube(g*.185,.937,.741,0,.996,.694,.014,.014,steel);
-   b.tube(g*.176,.809,.873,g*.331,.815,.75,.02,.031,ink);
-   oval(b,g*.327,.827,.75,.092,.047,.054,red);
-   oval(b,g*.327,.827,.729,.076,.038,.043,0x75abbd);
-   b.panel([g*.432,.385,.51],[g*.426,.366,.603],[g*.339,.485,1.127],[g*.377,.487,.882],gold);
-   b.tube(g*.386,.258,-.811,g*.416,.305,-.379,.028,.028,rubber);
-   b.tube(g*.348,.373,-1.23,g*.24,.567,-.994,.024,.024,ink)
-  }
-  b.tube(0,.167,-1.381,0,.16,-1.53,.112,.101,rubber,14);
-  b.tube(0,.167,-1.528,0,.167,-1.539,.079,.079,steel,14);
-  oval(b,0,.654,-.752,.202,.087,.391,ink,18);
-  b.tube(0,.233,.806,0,.755,.784,.344,.224,red);
-  b.tube(0,.724,.774,0,.906,.661,.214,.162,ink);
-  b.tube(0,.875,.672,0,.921,.655,.15,.131,aqua);
-  b.box(0,.379,-1.293,.55,.07,.12,steel);
-  b.box(0,.138,-1.387,.203,.101,.045,red)
- }else{
-  for(const g of [-1,1]){
-   b.tube(.323*g,.687,.621,.38*g,.51,.994,.041,.041,ink);
-   b.tube(.32*g,.686,.76,.32*g,.686,.982,.09,.085,rubber,12);
-   b.tube(.32*g,.686,.98,.32*g,.686,.997,.075,.074,white,12);
-   b.tube(g*.376,.767,-.968,g*.376,.82,-.51,.021,.021,steel);
-   b.tube(g*.395,.368,-.238,g*.402,.367,.378,.037,.037,steel)
-  }
-  b.tube(-.376,.767,-.968,.376,.767,-.968,.021,.021,steel);
-  b.box(0,.765,-.733,.706,.17,.45,ink);
-  b.tube(-.41,.42,.988,.41,.42,.988,.055,.055,steel);
-  b.box(0,.566,1.005,.355,.181,.022,red);if(!paint)cross(b,0,.567,1.025,.092,white);
-  for(const x of [-.281,.281])b.box(x,.579,-1.027,.167,.081,.035,red)
- }
- b.mesh(base);
- let cargo;
- if(!paint){
- cargo=node(base,'Rescue kit',0,.863,-.737);const caseB=batch();
- caseB.box(0,.073,0,.56,.348,.353,scarlet);
- caseB.box(0,.166,0,.576,.028,.37,white);
- cross(caseB,0,.054,-.181,.106,white);
- caseB.box(0,.292,0,.204,.055,.056,ink);caseB.mesh(cargo);cargo.visible=false
- }
+ const base=node(parent,paint?(boat?'Leisure jet ski':'Beach ATV'):boat?'Patrol jet ski':'Medic ATV');
+ const shell=vehicleBody(base,boat,signal,paint),dust=boat?null:tireDust(base);
  let rear,wake,spray;
  if(boat){
   if(!paint){rear=survivor(base,'ski',signal);rear.position.set(0,.761,-.556);rear.visible=false}
@@ -348,9 +220,9 @@ function vehicle(parent,boat,signal,paint){
   }));
   spray.frustumCulled=false;wake.add(spray)
  }
- return {base,boat,animate(t,speed,passenger,motion){
-  bars.rotation.y=-.43*(motion?.steer||0);
-  if(tyres)tyres(t,motion);
+ return {base,boat,release:shell.release,animate(t,speed,passenger,motion){
+  shell.animate(t,speed,passenger,motion);
+  if(dust)dust(t,motion);
   if(boat){
    const f=Math.min(1,speed/12.9);
    if(!motion){
@@ -384,7 +256,7 @@ function vehicle(parent,boat,signal,paint){
     pts.needsUpdate=droplet.needsUpdate=true
    }
    if(rear){if(passenger)rear.userData.tick(t);rear.visible=!!passenger}
-  }else if(cargo)cargo.visible=passenger
+  }
  }}
 }
 function tracker(parent){
@@ -404,7 +276,7 @@ export function patrol515(env){
  let state=null;
  const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,'float',env.signal);
  lost.position.set(swimmer.x,0,swimmer.z);
- const garage=vehicle(root,false),mooring=vehicle(root,true),riders=new Map();
+ const garage=vehicle(root,false,env.signal),mooring=vehicle(root,true,env.signal),riders=new Map();
  garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=2.64;
  mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=PI/2;
  const rentalDeck173=rentalBoard173(root,true);
@@ -545,7 +417,7 @@ export function patrol515(env){
   if(a.model?.group)delete a.model.group.userData.ride518;
   a.pivot.rotation.set(0,a.pivot.rotation.y,0);
   if(a.spot)a.spot.rotation.set(-PI/2,0,0);
-  dispose(ride.base);riders.delete(a)
+  ride.release?.();dispose(ride.base);riders.delete(a)
  }
  function peer(a,s,t,dt=.016){
   carry(a,s==='rescueCarry'||a===player&&stage==='saved',t);
@@ -614,7 +486,7 @@ export function patrol515(env){
   get boostLabel(){return !rental?'':rental.held?'Boosting':'Boost'},
   get speed(){return rentalSpeed(mount,true)},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
-  dispose(){for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);dispose(root)}
+  dispose(){for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);garage.release();mooring.release();dispose(root)}
  };
  return api
 }

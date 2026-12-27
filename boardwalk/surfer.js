@@ -1,3 +1,4 @@
+import {sailRepair} from './coast-boats.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch,sign} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
@@ -222,24 +223,8 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   if(stopped||signal?.aborted){dispose(p.group);return}
   model=p;kai.add(p.group);refresh?.()
  }).catch(e=>{if(!signal?.aborted)console.warn('Surfer',e.message)});
- // A pair of stitched gold panels on the shore side of the dinghy's sail.
- const mend=group(stageRoot,'Sail patch',75,2.92,61.86),patch=batch();
- const sail=batch();
- const seam=(u,v)=>[0,2.185+v*4.76,.04-.815+u*(1-v)*2.23];
- const bands=[0,.043,.124,.161,.62,.67,.75,.83,1];
- for(let j=1;j<bands.length;j++){
-  const a=bands[j-1],c=bands[j];
-  sail.panel(seam(0,a),seam(1,a),seam(1,c),seam(0,c),
-   [0,0x11455b,0x30c7cb,0x11455b,0xfff4cf,0xeba534,0xdb4e35,0x15506a,0xfdf0c8][j])
- }
- const cloth=group(stageRoot,'Kai’s mainsail',75,0,61.86);
- sail.mesh(cloth,true);
- patch.box(0,0,0,.032,.69,.85,0xffb649);
- for(const side of [-1,1])for(let i=-2;i<=2;i++){
-  patch.box(0,.135*i,.37*side,.05,.078,.025,0x492f32);
-  patch.box(0,.29*side,.154*i,.05,.023,.096,0x492f32)
- }
- patch.mesh(mend,true);mend.visible=false;
+ // The stitched patch and its sail share a curved surface.
+ const cloth=sailRepair(stageRoot);
  let navigation=true;const target=waypoint(stageRoot),landing=ring(stageRoot,1.36);
  const jewel=medallion(stageRoot),halo=ring(stageRoot,.79);
  const buoys=lights.map((p,i)=>rescueBeacon(stageRoot,p,i,m));
@@ -294,7 +279,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   }else if(props.wake)props.wake.visible=false
  }
  function tick(time,dt,stage,progress=-1,touring=false,swimming=false,checkpoint='',sailing=false){
-  mend.visible=!sailing&&(checkpoint==='mended'||checkpoint==='sailed');cloth.visible=mend.visible;
+  cloth.visible=!sailing&&(checkpoint==='mended'||checkpoint==='sailed');
   // The tour camera visits Kai while the avatar stays at the entrance.
   // Keep distance-scaled labels and remote mission numbers out of his shot.
   name.visible=!touring;

@@ -3,7 +3,7 @@ import {pierPlan} from './layout.js?v=0728212e06';
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
 import {flights,risers,lift517,entranceWidth} from './land.js?v=2612271115';
 import {loungeShifts} from './beach.js?v=7f56554600';
-import {buildDock} from './dock.js?v=7f56554600';
+
 
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
@@ -161,7 +161,6 @@ export function upgradeCoast(p,color,norm,idx){
  for(const [a,b] of [[311688,332352],[332460,335640],[351174,353724],[353904,354408],[355068,355104],[360450,364338],[400746,444972]]){
   idx.copyWithin(cursor,a,b);cursor+=b-a;
  }
- cursor=buildDock(p,color,norm,idx,cursor);
  // Replace only the rear block. Keep the road, crosswalk, and pavement.
  // Whole faces rather than a Y clip, so no floating windows or old posts.
  let end=0;

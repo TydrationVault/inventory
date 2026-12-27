@@ -64,21 +64,22 @@ export function lightPier(scene,p,idx,uniform){
   const [x,z]=replace(base,base+575);
   sleeve(x,z,2,5.09);lantern(x,5.5,z,1.09)
  }
- replace(229975,230751);
+ // The pier kit takes over the entire legacy approach, including the
+ // original railwork, planks and marker poles. Leave the gateway intact.
+ remove.fill(1,229007,243711);
  for(const side of [-1,1]){
   const {x,z}=pierGate,y=5.09+lift517(z),X=side*(x+.72);
   b.tube(side*(x+.14),y,z,X,y,z,.06,.048,blue);
   b.tube(side*(x+.166),y-.35,z,X,y,z,.042,.029,bronze);
   lantern(X,y+.401,z,1.12)
  }
- for(const end of [233343,235935,238527,241119,243711])replace(end-784,end);
+ // Physical lanterns on these spans are now instanced with the timber.
+ // Reuse the halo shader for the light on the panes at twilight.
  for(const z of approachLamps){
   const y=lift517(z);
-  for(const x of [-pierPlan.lamp,pierPlan.lamp]){
-   sleeve(x,z,y+2,y+5.07);lantern(x,y+5.476,z,1.105)
-  }
+  for(const x of [-pierPlan.lamp,pierPlan.lamp])headings.push([x,y+5.476,z])
  }
- for(const [x,y,z] of lampPositions)lantern(x,y,z,.98);
+ headings.push(...lampPositions);
  const post=b.staticMesh(scene);post.name='Boardwalk • lantern frames';post.castShadow=false;
  // Billboards for the glass glow reuse the existing pane draw. A red
  // marker on six coincident vertices identifies each halo to the shader.

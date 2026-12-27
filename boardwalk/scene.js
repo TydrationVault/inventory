@@ -1,4 +1,6 @@
 import {pierPlan,wheelStand} from './layout.js?v=0728212e06';
+import {buildLighthouse} from './coast-lighthouse.js';
+import {buildPier} from './coast-pier.js';
 import {mobile} from './coast-performance.js';
 import {buildTiki} from './coast-tiki.js';
 import {buildSchool} from './coast-school.js';
@@ -148,8 +150,8 @@ export async function coast(scene,renderer,signal){
  const normals=new Int8Array(bytes,8+n*6,n*3);
  const oldCoast=upgradeCoast(xyz,c,normals,new Uint32Array(bytes,8+n*12,m));
  const uniform={time:{value:0},lightMode:{value:false},night518:{value:0},twilight518:{value:0},sunDir518:{value:new T.Vector3()}};
- const {triangles,showStreet}=avenue(scene,lightPier(scene,xyz,oldCoast,uniform));
- moveFleet(xyz,c,normals,triangles,scene);
+ let {triangles,showStreet}=avenue(scene,lightPier(scene,xyz,oldCoast,uniform));
+ triangles=moveFleet(xyz,c,normals,triangles,scene);
  // The sea is transparent. Carry the timber piles down through the sloping sand.
  const seabed=z=>-Math.min(9,Math.max(0,(z-60.09)*.39))-.035;
  for(let i=0;i<xyz.length;i+=3){
@@ -277,6 +279,7 @@ export async function coast(scene,renderer,signal){
  entrance(scene);
  const shore=coastalKit(scene,signal);
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
+ const sweep=buildLighthouse(shore);buildPier(shore);
  const trail=buildTrack(shore);
  trail.name='Sandbar • dirt circuit';
  // Both the world and the preview share this scenery. The race controller
@@ -289,7 +292,7 @@ export async function coast(scene,renderer,signal){
  const tones=[0xffe1b9,0xffa768,0x92b8ff, 0xfff9fa,0xffdfd7,0x9ab7fb, 0xffdfbf,0xffaf8d,0x796995, 0xffdfc3,0xff9b74,0x253455].map(c=>new T.Color(c));
  const update=(_,indoor=false)=>{
   const t=(roomTime518())%86400;
-  uniform.time.value=t;
+  uniform.time.value=t;sweep(t);
   sun518(t,phase);
   const {night,twilight,height,east}=phase;
   uniform.night518.value=night;
@@ -416,6 +419,10 @@ export async function coast(scene,renderer,signal){
   float halfWidth=q.x<0.&&abs(q.y-93.1)<2.5?${pierPlan.laserEdge}:${pierPlan.edge};
   float edge=abs(abs(q.x)-halfWidth)+max(0.,abs(q.y-81.)-15.);
   float lightpool=min(min(rim,edge),max(0.,length(q-vec2(-52.,118.))-3.6));
+  vec2 shoal=q-vec2(-52.,118.);
+  float beam=abs(dot(shoal,vec2(cos(time*.5235987756),-sin(time*.5235987756))));
+  float shineBand=(1.-smoothstep(.6,3.1,beam))*(1.-smoothstep(4.,28.,length(shoal)));
+  blue+=vec3(.38,.21,.067)*shineBand*(.42+.61*f);
   blue+=vec3(.68,.32,.12)*max(0.,n+f-.74)/(1.+lightpool*.84);
   color=mix(color,mix(blue,vec3(.145,.204,.333),haze),night518);
  }

@@ -33,6 +33,7 @@ export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.1
 export default [
  ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
  ...dockSolids,...fairSolids,...sandSolids,
+ ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.696-.22,s*5.696+.22,z-.83,z+.83,2,2.95])) ,
  ...pierPiles.map(([x,z])=>[x-.18,x+.18,z-.18,z+.18,0,1.96]),
  // Match the stage rim with narrow world-space strips. The deck
  // itself is never a landing zone.
