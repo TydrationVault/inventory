@@ -225,7 +225,7 @@ const cache=new Map();
 export function icon(key){
  if(key==='mastery-cape')return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="t" x2="0" y2="1"><stop stop-color="#132a54"/><stop offset=".48" stop-color="#0d9289"/><stop offset="1" stop-color="#092443"/></linearGradient></defs><path fill="url(#t)" stroke="#ffcb58" stroke-width="3" d="M24 9 Q48 20 72 9 L87 78 69 86 48 82 26 86 9 78Z"/><path stroke="#41eed8" stroke-width="3" fill="none" d="M14 66q16 15 34 0 18 15 34 0M15 72q16 15 33 0 17 15 33 0"/><circle cx="48" cy="42" r="16" fill="#072b49" stroke="#ffcb58" stroke-width="2"/><path fill="#ffe07e" d="M48 19l5 17 17 6-17 5-5 17-5-17-17-5 17-6Z"/><circle cx="48" cy="42" r="5" fill="#28ddce"/></svg>');
  if(["lagoon-bubble","sunset-bubble","orchid-bubble","striped-rod","boardwalk-champion","sand-master"].includes(key))return "art/fair/"+key+".svg";
- if(["carnival-sunglasses","balloon-pin","striped-jacket","ringmaster-hat","sand-crown"].includes(key))return "art/fair/"+key+".webp";
+ if(["cove-club-cap","cove-club-jersey","cove-club-shorts","cove-club-skaters","stormline-beanie","stormline-hoodie","stormline-track-pants","stormline-high-tops","carnival-sunglasses","balloon-pin","striped-jacket","ringmaster-hat","sand-crown"].includes(key))return "art/fair/"+key+".webp";
  if(!keys.includes(key))return '';
  if(!cache.has(key)){
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" stroke-linejoin="round" stroke-linecap="round">'+(draw[key]?draw[key]():fish(key))+'</svg>';

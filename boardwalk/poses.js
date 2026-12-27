@@ -1,6 +1,6 @@
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
-import {at,turn} from './wardrobe.js?v=18cdd21ccb';
+import {at,turn} from './wardrobe.js?v=7dc16866cf';
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],both=[['Right',-1],['Left',1]];
 const sin=Math.sin,cos=Math.cos;
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
@@ -140,7 +140,46 @@ export function actions(v,r,group){
   if(group.userData.beachPose){
    k=1;
    const {role,age:t}=group.userData.beachPose;
-   if(role==='lounger'){
+   if(role==='dismount'){
+    const {amount:u,side:landing,sea}=group.userData.beachPose;
+    const saddle=1-u,lift=sin(Math.PI*u),foot=sea?.29:.36,grip=sea?1.025:1.064;
+    for(let i=0;i<v.body.n;i++)W[16*i+13]-=saddle*(sea?.128:.096);
+    body(.24*saddle,-.17*landing*lift,.13*landing*lift,-.07*saddle);
+    // Plant the inside foot first. The trailing leg clears the saddle
+    // while the outside hand still has a grip on the handlebar.
+    for(const [side,g] of both){
+     const lead=g===landing,land=smooth(lead?u/.76:(u-.19)/.81);
+     const swing=lead?0:sin(Math.PI*land),release=smooth((u-(lead?0:.2))/.8);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',
+      [g*(.27-.14*land),foot*(1-land)+.1*land+.43*swing,.133*(1-land)-.28*swing],[g*.41,.28*swing,1]);
+     direct(side+'Foot',side+'ToeBase',[g*.05,-.44,.88]);
+     arm(side,[g*(.307-.067*release),grip-.18*release,.46*(1-release)],
+      [g*.034,-.2-.8*release,1-release],1.25*(1-release))
+    }
+   }else if(role==='recline'){
+    // Sit with heels planted and knees bent, then ease back onto the
+    // towel. On departure the same motion plays in reverse.
+    const u=group.userData.beachPose.amount,sit=smooth(u/.51),back=smooth((u-.41)/.59);
+    const rest=smooth((u-.72)/.28),lean=.32*sin(sit*Math.PI)-1.575*back;
+    const pelvis=pos('Hips'),drop=(pelvis[1]-.17)*sit;
+    for(let i=0;i<v.body.n;i++){
+     W[16*i+13]-=drop;
+     W[16*i+14]-=.22*sit-.136*back
+    }
+    rot('Hips',X,lean);
+    body(.09*sin(sit*Math.PI)+.009*sin(t*1.4),0,0,.14*back);
+    rot('Neck',Y,.23*sin(.68*t)*rest);
+    k=smooth(u/.19);
+    for(const [side,g] of both){
+     const slide=.23*sit+back*(g===1?.53:.59);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[g*.148,.113+.032*back,slide],[g*.18,sit,1-back]);
+     direct(side+'Foot',side+'ToeBase',[g*.14,-.45+1.42*back,.88-.28*back]);
+     const armX=g<0?-.277:.277-.204*rest;
+     const armY=.91-.815*sit+(g<0?.056:.235)*rest;
+     const armZ=.24*sin(sit*Math.PI)-.36*sit+(g<0?.36:.18)*rest;
+     arm(side,[armX,armY,armZ],[-rest*(g>0?1:0),-.7*(1-sit),.78-.77*rest*(g>0?1:0)],.09)
+    }
+   }else if(role==='lounger'){
     body(.064+.009*sin(t*1.4),0,0,.132);
     rot('Neck',Y,.23*sin(.68*t));
     for(const [side,g] of both){

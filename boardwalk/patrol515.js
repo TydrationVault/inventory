@@ -235,12 +235,12 @@ function survivor(parent,mode,signal){
 
 // Civilian craft share the moulded hull and wake with the rental. They
 // never create a passenger, a rescue kit or a patrol interaction.
-export function leisureCraft(parent,signal,paint){
- return vehicle(parent,true,signal,paint)
+export function leisureCraft(parent,signal,paint,boat=true){
+ return vehicle(parent,boat,signal,paint)
 }
 function vehicle(parent,boat,signal,paint){
  const red=paint||0xe93438;
- const base=node(parent,boat?'Patrol jet ski':'Medic ATV'),b=batch(),wheels=[],y=boat?.63:.68;
+ const base=node(parent,paint?(boat?'Leisure jet ski':'Beach ATV'):boat?'Patrol jet ski':'Medic ATV'),b=batch(),wheels=[],y=boat?.63:.68;
  const offset=boat?-.055:0;
  // Tapered nose, moulded two-person saddle, footwells and bumpers.
  const rails=boat?[[-1.42,.371,.28],[-1.18,.387,.331],[-.76,.19,.312],[-.43,.181,.307],[.14,.184,.301],[.355,.198,.29],[.515,.394,.503],[.94,.344,.615],[1.306,.087,.514],[1.344,.014,.5]]:
@@ -325,7 +325,7 @@ function vehicle(parent,boat,signal,paint){
   b.tube(-.376,.767,-.968,.376,.767,-.968,.021,.021,steel);
   b.box(0,.765,-.733,.706,.17,.45,ink);
   b.tube(-.41,.42,.988,.41,.42,.988,.055,.055,steel);
-  b.box(0,.566,1.005,.355,.181,.022,red);cross(b,0,.567,1.025,.092,white);
+  b.box(0,.566,1.005,.355,.181,.022,red);if(!paint)cross(b,0,.567,1.025,.092,white);
   for(const x of [-.281,.281])b.box(x,.579,-1.027,.167,.081,.035,red)
  }
  b.mesh(base);
@@ -397,7 +397,7 @@ function vehicle(parent,boat,signal,paint){
     pts.needsUpdate=droplet.needsUpdate=true
    }
    if(rear){if(passenger)rear.userData.tick(t);rear.visible=!!passenger}
-  }else cargo.visible=passenger
+  }else if(cargo)cargo.visible=passenger
  }}
 }
 function tracker(parent){

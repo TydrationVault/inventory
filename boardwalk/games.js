@@ -8,33 +8,33 @@ const names={rings:'Ring Toss',cans:'Can Knockdown',hoops:'Hoop Shot'};
 const tiers={rings:[1,4,8],cans:[3,6,10],hoops:[2,6,8]};
 const rules={rings:'Two misses end the run. Land all 9 for +15.',cans:'Aim low. Knock down 10 cans for three stars.',hoops:'Lead the moving basket. Each shot is worth 2.'};
 const prizes={cans:'5 / 10 / 15',hoops:'7 / 15 / 22',rings:'10 / 20 / 30'};
-// A complete sweep takes 20 s. The server repeats this calculation using
+// The rim sweeps every 20, 17 or 14 s, depending on range. The server repeats this calculation using
 // the recorded release time, including a 180 ms wind-up and 600 ms flight.
 const travelMs=780;
-export const hoopX=ms=>Math.round(570*Math.sin(ms*Math.PI/10000))/1000;
+export const hoopX=(ms,line=0)=>Math.round(570*Math.sin(ms*Math.PI/(10000-1500*line)))/1000;
 // Match bw_score's integer hit planes. Convert back to metres only for drawing.
 const rimX=rims.map(v=>Math.round(v*1e6));
 const canXY=stack.map(row=>row.map(v=>Math.round(v*1e6)));
-export function judge(id,n,{x,y,p,ms},standing,offset){
+export function judge(id,n,{x,y,p,ms},standing,offset,line=0){
  const a=Math.round(x*1e4)*100-Math.round(offset*1000)*1000;
  const Y=Math.round(y*1e4)*100,P=Math.round(p*1e4)-5000;
  if(id==='hoops'){
-  const b=-P*165;
-  const centre=Number.isInteger(ms)?Math.round(hoopX(ms+travelMs)*1e6):rimX[n];
-  return {x,y:1.65,z:b/1e6,u:centre/1e6+offset,points:(a-centre)**2+b*b<=142000**2?2:0}
+  const b=-P*(165+55*line);
+  const centre=Number.isInteger(ms)?Math.round(hoopX(ms+travelMs,line)*1e6):rimX[n];
+  return {x,y:1.65,z:b/1e6,u:centre/1e6+offset,points:(a-centre)**2+b*b<=142000**2?(line?3:2):0}
  }
  if(id==='rings'){
-  const b=Y-P*132;
+  const b=Y-P*(132+33*line);
   const i=clamp(Math.round(a/540000),-1,1),j=clamp(Math.round(b/550000),-1,1);
   const points=(a-540000*i)**2+(b-550000*j)**2<=106000**2?(i||j?1:3):0;
   return {x,y:ringHeight,z:b/1e6,u:i*.54+offset,v:j*.55,points}
  }
- const b=Y+P*160,fall=[];
+ const b=Y+P*(160+40*line),fall=[];
  let up=0,hits=0;
  for(let i=0;i<standing.length;i++)if(standing[i])up|=1<<i;
  if(!up)up=63;
  canXY.forEach(([cx,cy],i)=>{
-  if((up&(1<<i))&&(a-cx)**2+(b-cy)**2<=300000**2)hits|=1<<i
+  if((up&(1<<i))&&(a-cx)**2+(b-cy)**2<=(300000-35000*line)**2)hits|=1<<i
  });
  // Each upper can depends on both supports. Carry the collapse through
  // the entire pyramid, then count and animate only previously upright cans.
@@ -197,6 +197,10 @@ h2{font-size:30px;margin:6px 0 13px}
 .twin #pay svg{width:clamp(9px,2.9cqw,13px);height:clamp(9px,2.9cqw,13px)}
 /* Phone browser bars, camera cutouts and larger text can cost space. */
 .twin.tight #tip,.twin.tight #note{display:none}
+#readout #note.wallet{display:flex;align-items:center;gap:5px;color:#ffde8a;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+#note.wallet:before{content:'';background:linear-gradient(130deg,#fff3be,#ffb139);clip-path:polygon(0 0,100% 0,100% 33%,85% 50%,100% 67%,100% 100%,0 100%,0 67%,15% 50%,0 33%);width:1.23em;height:.77em;transform:rotate(-9deg)}
+header>div:first-child{min-width:0}
+@container (max-width:370px){#readout #note.wallet{font-size:10px;gap:3px}#readout header h1{font-size:14px}}
 .twin.tight #readout{gap:3px}
 .twin.tight #skill{padding-block:4px}
 .twin.tight #readout header{padding-block:2px}
@@ -242,12 +246,20 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  const main=$('main');
  const rings=id==='rings',hoops=id==='hoops',cans=id==='cans',shotsPerRound=rings?9:5;
  // Only the server can select the earlier rule for an in-progress round.
- let missLimit=2;
+ let missLimit=2,line=0,gold=0;
+ const capeGoal=()=>hoops?'5 threes':cans?(9+3*line)+' cans':(6+line)+' rings';
+ const rangeTip=()=>!line?rules[id]:(line===1?'Long range':'Deep range')+' · '+(hoops?'Sink all five 3-pointers.':cans?'Drop '+capeGoal()+'. Aim between cans.':'Land '+capeGoal()+' before two misses.');
+ function balance(n,detail=''){
+  const note=$('#note');
+  note.classList.toggle('wallet',Number.isSafeInteger(n));
+  note.title=detail;
+  note.textContent=Number.isSafeInteger(n)?n.toLocaleString('en-US')+' tickets':detail
+ }
  const outOfRings=()=>shots.length>=shotsPerRound||(rings&&shots.length-landed>=missLimit);
  let landed=0,replayDeadline=0,classic=false,roundOrigin=0;
  const skill=$('#skill'),caption=$('#caption'),pip=$('#pip');
  const elapsed=()=>Math.max(0,Math.floor(performance.now()-roundOrigin));
- function moveRim(ms){if(net&&!classic)net.g.position.x=hoopX(ms)+offset}
+ function moveRim(ms){if(net&&!classic)net.g.position.x=hoopX(ms,line)+offset}
  // Follow the actual input in local screen coordinates. A touch needs more
  // clearance than a mouse. Keyboard and pad players see it above their aim.
  function meter(power){
@@ -267,7 +279,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    if(caption.textContent!==txt)caption.textContent=txt
   }else{
    const p=hoops?shotFor(id,position,pitch,power).p:power;
-   const ok=Math.abs(p-.5)<=(hoops?.085:cans?.12:.08);
+   const ok=Math.abs(p-.5)<=gold;
    bar.style.left=p*100+'%';skill.classList.toggle('ok',ok);
    const txt=twin?(ok?'Tap now!':'Tap when the line reaches gold'):ok?'Release!':'Release in gold';
    if(caption.textContent!==txt)caption.textContent=txt
@@ -435,8 +447,12 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   started=Promise.resolve().then(()=>onStart?.(message=>{if(turn===epoch&&!dead)hint(message)})).catch(()=>false);
   const options=await started;if(turn!==epoch)return;
   classic=options?.arcade===145;
+  line=!classic&&[1,2].includes(options?.range168)?options.range168:0;
+  court.setRange?.(line);
+  gold=hoops?.085/(1+line/3):cans?.12*(1-line*.115)/(1+line*.25):.08/(1+line*.25);
+  $('#track').style.setProperty('--span',100*gold+'%');
   missLimit=options?.missLimit===1?1:2;
-  $('h1').textContent=names[id];
+  $('h1').textContent=line?capeGoal()+' · '+(line===1?'I':'II'):names[id];
   roundOrigin=performance.now()-Math.max(0,Number(options?.elapsed)||0);
   if(hoops&&!classic&&options?.restored&&options.shots?.length){
    const latest=options.shots[options.shots.length-1].ms;
@@ -445,7 +461,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   $('#pay span').textContent=classic?'10 / 17 / 24':prizes[id];
   $('#pay').hidden=!onFinish||!options||String(options.note||'').startsWith('Practice');
   offset=Number.isFinite(options?.offset)?clamp(options.offset,-.12,.12):0;
-  $('#note').textContent=options?.note||(onFinish?'':'Practice round');
+  balance(options?.balance,options?.note||(onFinish?'':'Practice round'));
   if(court.plate)court.plate.position.x=offset;
   stage.bottles.position.x=offset;resetCans();loading=false;
   // Rebuild the released throws, including a ring or ball in flight at refresh.
@@ -453,7 +469,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(options?.restored&&Array.isArray(options.shots)){
    for(const shot of options.shots){
     if(!standing.some(Boolean))resetCans();
-    const h=judge(id,shots.length,shot,standing,offset);
+    const h=judge(id,shots.length,shot,standing,offset,line);
     shots.push({...shot});score+=h.points;
     if(cans)for(const i of h.fall){
      standing[i]=false;cans3d[i].m.visible=false;cans3d[i].shade.visible=false
@@ -468,11 +484,11 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
     $('#round').textContent=shots.length+' / '+shotsPerRound;$('footer').hidden=true;finish();return
    }
   }
-  const firstTip=classic&&hoops?'Aim at the basket and release in gold.':classic&&cans?'Knock down 14 cans for three stars.':rules[id];
+  const firstTip=classic&&hoops?'Aim at the basket and release in gold.':classic&&cans?'Knock down 14 cans for three stars.':rangeTip();
   hint(options?.restored?'Round restored · Throw '+(shots.length+1)+' of '+shotsPerRound:firstTip);ready();
  }
  function ready(){
-  if(rings&&shots.length>landed)$('h1').textContent='Last chance';
+  if(rings&&shots.length>landed)$('h1').textContent=line?capeGoal()+' · Last':'Last chance';
   flight=null;charge=null;button.disabled=false;button.classList.remove('held');projectile.visible=true;
   $('#score').textContent=score;$('#round').textContent=(shots.length+1)+' / '+shotsPerRound;
   if(!standing.some(Boolean))resetCans();
@@ -484,7 +500,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  async function finish(){
   resetHands();resultDir=false;resultReady=false;over.classList.toggle('pad',mode==='pad');
   const turn=epoch;ended=true;over.hidden=false;aim.hidden=true;projectile.visible=false;tip.hidden=true;
-  const targets=cans&&classic?[4,9,14]:tiers[id];
+  const targets=cans&&classic?[4,9,14]:hoops&&line?[3,9,12]:tiers[id];
   function show(total,stars,confirmed=false,hitCount=landed){
    if(stars===3&&confirmed&&!light&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     const shower=document.createElement('div');shower.className='confetti';shower.setAttribute('aria-hidden','true');
@@ -520,6 +536,12 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(turn!==epoch||dead)return;
   if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true,outcome.landed);
   else $('#result').textContent=localStars+' of 3 stars · Local score';
+  if(Number.isSafeInteger(outcome?.balance))balance(outcome.balance);
+  if(line&&Number.isInteger(outcome?.score)){
+   roundTag.textContent=outcome.mastery?.wins===2?'Cape ready · Claim at Prize Counter':
+    outcome.mastery?.wins===1?'Long range cleared · Deep range next':
+    'Retry for your cape · '+capeGoal()
+  }
   receipt.textContent=typeof outcome==='string'&&outcome?outcome:outcome?.message||'Practice round';
   receipt.classList.toggle('credited',receipt.textContent.startsWith('✓ +'));
   if(rings&&outcome?.cooldown>0){
@@ -564,10 +586,10 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    if(!mouse||!point(event||mouse))return null;
    p=.5
   }else main.classList.remove('tracking');
-  return ringShot(position,pitch,p,now*.001,mode==='touch' ? .9 : 1)
+  return ringShot(position,pitch,p,now*.001,(mode==='touch' ? .9 : 1)*(1+.20*line))
  }
  function ringImpact(shot){
-  const h=judge(id,shots.length,shot,standing,offset);
+  const h=judge(id,shots.length,shot,standing,offset,line);
   h.wall=h.z<-.89;h.z=clamp(h.z,-.89,1.13);return h
  }
  function power(){
@@ -582,7 +604,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(!shot){cancel();hint(mode==='touch'?'Swipe up. A tap keeps your ring.':'Release near the bottles to toss.');return}
   if(hoops&&!classic)shot.ms=elapsed();
   shown=null;skill.hidden=true;charge=null;main.classList.remove('tracking');button.classList.remove('held');button.disabled=true;button.textContent='In flight';aim.hidden=true;
-  const h=rings?(ringGoal=ringImpact(shot)):judge(id,shots.length,shot,standing,offset);shots.push(shot);onShot?.(shots);
+  const h=rings?(ringGoal=ringImpact(shot)):judge(id,shots.length,shot,standing,offset,line);shots.push(shot);onShot?.(shots);
   bar.style.left=(rings?shot.p:timing)*100+'%';
   // Each shot begins in the live rig's hand. The launch point is sampled at
   // the release keyframe, so no screen-space approximation drives the throw.
@@ -593,7 +615,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(charge){
    skill.hidden=true;charge=null;main.classList.remove('tracking');bar.style.left='0%';button.classList.remove('held');
    if(rings)position=pitch=0;
-   tip.hidden=false;help();hint(rules[id])
+   tip.hidden=false;help();hint(rangeTip())
   }
  }
  function mark(f){
@@ -613,7 +635,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
    hint((h.points===3?'Gold! +3':'Landed! +1')+' · '+hits+' more hit'+(hits===1?'':'s')+(goal>hits?' and '+goal+' points':'')+' for 3 stars',true);
    play('point');return
   }
-  hint(h.points?(h.points===3&&rings?'Gold bottle! +3':hoops?'Swish! +2':cans?'Down! +'+h.points:'On the bottle! +1'):miss,h.points>0);
+  hint(h.points?(h.points===3&&rings?'Gold bottle! +3':hoops?'Swish! +'+h.points:cans?'Down! +'+h.points:'On the bottle! +1'):miss,h.points>0);
   play(h.points?'point':'miss')
  }
  // Only cans in the authoritative collapse list can fall. Integrate
