@@ -1,5 +1,5 @@
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {clamp} from './land.js?v=18cdd21ccb';
+import {clamp} from './land.js?v=cd32d37c5b';
 export const amount=v=>Math.pow(2,(v-50)/32);
 export function radial(x,y,d){
   const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
@@ -62,11 +62,19 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  on(dive,'pointerdown',ev=>{ev.preventDefault();dive.setPointerCapture(ev.pointerId);diveTap=down=true});
  for(const t of ['pointerup','pointercancel','lostpointercapture'])on(dive,t,()=>down=false);
  signal.addEventListener('abort',()=>dive.remove());
- function swim(wet){
+ let boostTap=false,boostMode=false;
+ const icon=button.querySelector('path'),jumpIcon=icon.getAttribute('d');
+ function swim(wet,boostLabel=''){
+  const riding=!!boostLabel&&!wet;
+  if(riding!==boostMode){
+   boostMode=riding;boostTap=false;
+   icon.setAttribute('d',riding?'M5 5l7 7-7 7M13 5l7 7-7 7':jumpIcon);
+   padJog=false
+  }
   water=wet;dive.style.display=wet&&!paused?'flex':'none';
   if(!wet){down=up=diveTap=false}
-  const pad=BWPad.current(),label=wet?'Rise':'Jump';
-  const jumpHint=touch?BWPad.hint('jump','Space',pad):'';
+  const pad=BWPad.current(),label=wet?'Rise':boostLabel||'Jump';
+  const jumpHint=touch&&!boostMode?BWPad.hint('jump','Space',pad):'';
   const jumpText=label+(jumpHint?' · '+jumpHint:'');
   if(caption.textContent!==jumpText){caption.textContent=jumpText;button.setAttribute('aria-label',jumpText)}
   const bind=wet&&BWPad.hint('crouch','C',pad),txt=bind?'Dive · '+bind:'↓ Dive';
@@ -77,7 +85,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  const unpress=()=>{jumpID=null;button.style.transform='';button.style.backgroundColor='#071e39a8'};
  on(button,'pointerdown',e=>{
   if(paused||e.button!==0)return;
-  e.preventDefault();jump=true;jumpID=e.pointerId;button.style.transform='scale(.92)';button.style.backgroundColor='#195279e0';
+  e.preventDefault();if(boostMode)boostTap=true;else jump=true;jumpID=e.pointerId;button.style.transform='scale(.92)';button.style.backgroundColor='#195279e0';
   button.setPointerCapture?.(e.pointerId)
  });
  for(const k of ['pointerup','pointercancel','lostpointercapture'])on(button,k,e=>{
@@ -85,7 +93,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(k!=='pointerup')jump=false;
   unpress()
  });
- on(button,'click',e=>{if(!paused&&e.detail===0)jump=true});
+ on(button,'click',e=>{if(!paused&&e.detail===0){if(boostMode)boostTap=true;else jump=true}});
  // Mouse look starts only after a drag, so clicking a pet, door or display
  // never captures the cursor. Touch look keeps its own absolute coordinates.
  let pending=null;
@@ -121,7 +129,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  });
  on(window,'mouseup',e=>{if(e.button===0&&drag&&!drag.touch)endLook()});
  on(window,'gamepaddisconnected',e=>{if(e.gamepad?.index===padIndex)releasePad()});
- const reset=()=>{lastTap=-Infinity;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
+ const reset=()=>{boostTap=false;lastTap=-Infinity;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
  window.addEventListener('wheel',e=>{
@@ -150,7 +158,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    if(water){if(!e.repeat)diveTap=true;pressed.add(e.code);return}if(!e.repeat){cancelRun();crouch=!crouch;padJog=false}
    return
   }
-  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){pressed.add(e.code);return}
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){if(!e.repeat&&!pressed.has(e.code))boostTap=true;pressed.add(e.code);return}
   if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();endLook();onMenu();return}
   if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
   if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){pressed.add(e.code);e.preventDefault()}
@@ -248,7 +256,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
     else if(!b){
      if(south&&!padHeld)jump=true;
      if(!water&&low&&!crouchHeld){cancelRun();crouch=!crouch;padJog=false}
-     if(j&&!jogHeld){padJog=!padJog;crouch=false}
+     if(j&&!jogHeld){boostTap=true;if(!boostMode)padJog=!padJog;crouch=false}
      // Releasing the triggers arms zoom again after a pause or remap.
      if(!closer&&!farther)zoomReady=true;
      else if(zoomReady&&closer!==farther&&!drag&&!thumb&&jumpID===null&&
@@ -284,5 +292,5 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }
- return {swim,poll,cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
+ return {swim,poll,takeBoost(){const active=boostTap;boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

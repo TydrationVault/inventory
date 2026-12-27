@@ -133,6 +133,28 @@ for(const [l,r,a,b] of flights){
   cameraBoxes.push([l,r,Math.min(z,Z),Math.max(z,Z),.01,2-(2*i+1)/risers])
  }
 }
+// Use the actual rows of pier piles and the two pairs of course flags.
+// The first two rows follow the tapered entrance (see architecture.js).
+const quadPosts=[],quadCamera=[...cameraBoxes];
+export const quadRamps=[-1,1].flatMap(side=>[false,true].map(deck=>({
+ side,deck,x:side*11.9,lip:side*8.5,z:deck?16.5:8.6,width:2.5,height:1.8
+})));
+function quadPost(x,z,r,h){
+ quadPosts.push([x,z,r]);
+ quadCamera.push([x-r,x+r,z-r,z+r,0,h])
+}
+for(let i=0;i<=8;i++){
+ const z=1.02+4*i,scale=i<2?entranceWidth(z)/5:1;
+ for(const side of [-1,1]){
+  const leg=side*(i<2?4.5:3.5)*scale;
+  quadPost(leg,z,.18,2+lift517(z));
+  quadPost(side*(i<2?1.5:1.17)*scale,z,.18,2+lift517(z));
+  // Short diagonal knee braces hang below the side girders.
+  const knee=leg-side*.66*scale;
+  quadCamera.push([Math.min(knee,leg)-.1,Math.max(knee,leg)+.1,z-.1,z+.1,.88+lift517(z),1.7+lift517(z)])
+ }
+}
+for(const x of [-5.22,5.22])for(const side of [-1,1])quadPost(x,23.02+side*1.55,.144,1.81);
 export function fraction(a,b,pad=.13,under=false){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
  const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;
@@ -153,7 +175,7 @@ export function fraction(a,b,pad=.13,under=false){
    }
   }
  }
- for(const box of cameraBoxes){
+ for(const box of under==='quad'?quadCamera:cameraBoxes){
   if(under&&box===crossing516)continue;
   if(box[0]>x1||box[1]<x0||box[2]>z1||box[3]<z0)continue;
   let lo=0,hi=best;
@@ -169,9 +191,32 @@ export function fraction(a,b,pad=.13,under=false){
 }
 const axes=[['x',0],['z',2],['y',4]];
 
-// Position packets can arrive just outside the physical lane due to rounding.
+// On the sand, resolve the bike against individual pilings, never the
+// guardrails or lamps on the pedestrian deck above. At the inland end,
+// keep the sculpture stands, beach furniture and Tiki ramp solid.
+const quadShore=boxes.filter(([l,r,a,b,y])=>b>=1.8&&a<=10.9&&l<38&&r> -40&&y<1.81);
+quadShore.push([15.45,23.55,.46,6.54],[18.7,20.3,6.54,8.9]);
+const quadSteps=flights.filter(([l,r,a,b])=>b>0);
+export function quadClear(x,z,rounding=0){
+ if(!Number.isFinite(x+z)||z<2.84-rounding||z>33.16+rounding||x< -38-rounding||x>36+rounding)return false;
+ if(Math.abs(x)<6.5){
+  for(const [px,pz,r] of quadPosts){
+   if(Math.abs(pz-z)>1.13)continue;
+   if((px-x)**2+(pz-z)**2<(.94+r-rounding)**2)return false
+  }
+ }
+ if(z<11.9){
+  // A broadside quad fits between the bottom stair and the second row.
+  for(const step of quadSteps)if(intersects(x,z,step,.60-rounding))return false;
+  if(Math.abs(x)>10)for(const box of quadShore)if(intersects(x,z,box,.94-rounding))return false
+ }
+ return true
+}
+// Rounded network samples use the same lower layer as the driver.
 export function quadFloor(x,z){
- if(Math.abs(x)<5.21&&z>=22.12&&z<=23.9)return [0,'sand'];
+ if(z>=33.09&&z<=34.12&&x>=-38.03&&x<=36.03&&Math.abs(x-moor.x)>2.1)return [0,'sand'];
+ if(!quadClear(x,z,.025))return null;
+ if(Math.abs(x)<6.5)return [0,'sand'];
  const g=support(x,z);
  return g&&g[1]==='sand'?g:null
 }

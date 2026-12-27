@@ -2,10 +2,10 @@ import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=18cdd21ccb';
+import {batch,sign,signInk} from './tackle.js?v=18cdd21ccb';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentals} from './beach.js?v=7f56554600';
-import * as street from './land.js?v=18cdd21ccb';
+import * as street from './land.js?v=cd32d37c5b';
 import {directions,bearing148} from './directions.js?v=0728212e06';
 const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -39,28 +39,37 @@ const obstacle516=[
  [12.84,15.16,28.47,30.95],[32.96,33.38,26.54,26.66],
  [36.8,37.2,12.05,12.45],[38.28,40.99,12.05,12.95]
 ];
-function bikeLane(x,z){
+const beachLine=33.09; // same waterline as freeSea
+function bikeLane(x,z,renting=false){
+ if(!renting&&z>31.89)return false;
+ if(renting)for(const r of street.quadRamps){
+  if(x*r.side>Math.abs(r.lip)-.32&&x*r.side<Math.abs(r.x)&&Math.abs(z-r.z)<r.width/2+.08)return false
+ }
  if(z>moor.start-.92&&Math.abs(x-moor.x)<2.14)return false;
- if(x< -38||x>36||z<10.7||z>31.89)return false;
- if(Math.abs(x)<5.15)return z>22.16&&z<23.86;
+ if(!street.quadClear(x,z))return false;
  for(const [a,b,c,d] of obstacle516)if(x>a-.94&&x<b+.94&&z>c-.94&&z<d+.94)return false;
  return true
 }
-function channelLane(x,z){
+function channelLane(x,z,renting=false){
  if(z<moor.bow+1.5&&Math.abs(x-moor.x)<3.42)return false;
  // The round platform ends at z=76, with the beach at z=33.
  // Keep clear of hulls, dock supports and casting points.
- return x>=-35.4&&x<=35.4&&z>=33.49&&z<=82.79&&
+ return x>=-35.4&&x<=35.4&&z>=(renting?beachLine-.07:33.49)&&z<=82.79&&
   (z>59.9||Math.abs(x)>5.47)&&x*x+(z-60)**2>18.14**2&&(x-32)**2+(z-61)**2>3.93**2
 }
-function travel516(p,dx,dz,water){
+function travel516(p,dx,dz,water,renting=false){
  const valid=water?channelLane:bikeLane;
  const count=Math.ceil(Math.hypot(dx,dz)/.07);
  if(!Number.isFinite(count)||count>120)return;
  for(let i=0;i<count;i++){
   const x=p.x+dx/count,z=p.z+dz/count;
-  if(valid(x,p.z))p.x=x;
-  if(valid(p.x,z))p.z=z
+  if(valid(x,p.z,renting))p.x=x;
+  if(valid(p.x,z,renting)){
+   const crossing=renting&&(water?z<beachLine:z>=beachLine);
+   if(crossing&&water&&street.valid(p.x,z)?.[1]!=='sand')continue;
+   p.z=z;
+   if(crossing)return true
+  }
  }
 }
 // Aim at the farthest unobstructed turning point in the direction of travel.
@@ -80,7 +89,15 @@ function pilot516(){
    return true
   };
   let dest;
-  for(const q of order){
+  // If the rider picked another bay, finish that crossing instead of
+  // pointing diagonally through a piling toward the checkered course.
+  if(!water&&Math.abs(m.x)<5.85){
+   const z=3.02+4*street.clamp(Math.round((m.z-3.02)/4),0,7);
+   const exit={x:Math.sign(order[0].x)*6.8,z};
+   if(clear(m,exit))dest=exit;
+   else if(Math.abs(z-m.z)>.12&&clear(m,{x:m.x,z}))dest={x:m.x,z}
+  }
+  if(!dest)for(const q of order){
    if(!clear(m,q))continue;
    if(q!==order[0]&&distance(m,q)<.23)continue;
    dest=q;break
@@ -99,7 +116,7 @@ function pilot516(){
   }
   dest=dest||order[0];
   let hint=water?stage==='swimmer'?'Round the pier and look for a waving swimmer':'Follow the buoys back to the beach':
-   Math.abs(dest.x)<8?'Ride between the flags under the pier':stage==='kit'?'Collect the kit from Kai':'Deliver the kit at the tower steps';
+   Math.abs(dest.x)<8?(Math.abs(dest.z-23.02)<.5?'Ride between the flags under the pier':'Ride through the gap between the posts'):stage==='kit'?'Collect the kit from Kai':'Deliver the kit at the tower steps';
   dest={x:dest.x,z:dest.z,hint};last={x:m.x,z:m.z,stage,dest};
   return dest
  }
@@ -410,7 +427,139 @@ function tracker(parent){
  b.mesh(g,true);return g
 }
 
+// Each launch face uses the same endpoints as the wheel contact solver.
+// Keep the lettering flush to the treads, clear of both opposing flight paths.
+function buildRamps12(root){
+ const g=node(root,'ATV • Stunt ramps'),frame=batch(),arrows=batch();
+ const deck=document.createElement('canvas');deck.width=1024;deck.height=768;
+ const c=deck.getContext('2d'),verts=[],uv=[],lampPos=[],lampPhase=[],lampColor=[];
+ const steelBlue=0x334c5e,rim=0xbdd5d4,dark=0x101e2d;
+ const colors=[['#ffb638','#fc6725',0xffae26,0xe9561f],['#5ef7ed','#039dbe',0x46eadd,0x00778b]];
+ let grain=37;
+ function rand(){grain=grain*16807%2147483647;return grain/2147483647}
+ // A single atlas for the enamel deck, rubber tread and caution markings.
+ for(let n=0;n<2;n++){
+  const [bright,deep]=colors[n];c.save();c.translate(512*n,0);
+  c.beginPath();c.rect(0,0,512,768);c.clip();
+  const paint=c.createLinearGradient(0,0,0,768);
+  paint.addColorStop(0,'#224157');paint.addColorStop(.54,'#0d2231');paint.addColorStop(1,'#1c3446');
+  c.fillStyle=paint;c.fillRect(0,0,512,768);
+  for(const s of [-1,1]){
+   // Scored tire tracks, coloured lane boundary and launch chequers.
+   c.save();c.translate(256,0);c.scale(s,1);
+   c.fillStyle='#162c3b';c.fillRect(63,0,71,768);
+   c.fillStyle='#304556';
+   for(let j=-1;j<93;j++){
+    c.beginPath();c.moveTo(65,j*9);c.lineTo(100,j*9+4);c.lineTo(132,j*9);
+    c.lineWidth=2;c.strokeStyle='#0a1925';c.stroke();
+    c.translate(0,2);c.strokeStyle='#304a59';c.stroke();c.translate(0,-2)
+   }
+   c.fillStyle=bright;c.fillRect(215,0,7,768);
+   c.fillStyle=deep;c.fillRect(228,0,28,768);
+   c.fillStyle='#0a1c2b';
+   for(let y=0;y<768;y+=49){
+    c.beginPath();c.moveTo(228,y-8);c.lineTo(256,y+11);c.lineTo(256,y+33);c.lineTo(228,y+14);c.fill()
+   }
+   c.restore()
+  }
+  for(let j=0;j<2;j++)for(let i=0;i<18;i++){
+   c.fillStyle=(i+j)%2?'#091b2b':'#fff9e3';c.fillRect(40+i*24,11+j*22,24,22)
+  }
+  for(let y=75;y<760;y+=75){
+   c.fillStyle='#ffffff18';c.fillRect(41,y,430,1);c.fillStyle='#000c16';c.fillRect(41,y+1,430,2);
+   for(const x of [52,460]){c.beginPath();c.arc(x,y-6,3.3,0,tau);c.fillStyle='#879297';c.fill()}
+  }
+  // Wide climbing chevrons and a shadowed, high-contrast route name.
+  const polygon=(y,h,w,k,col)=>{
+   c.fillStyle=col;c.beginPath();c.moveTo(256,y);
+   for(const [u,v] of [[w,k],[w,k+h],[0,h],[-w,k+h],[-w,k]])c.lineTo(256+u,y+v);
+   c.closePath();c.fill()
+  };
+  for(const y of [283,392,501]){
+   polygon(y+10,61,177,83,'#091624');polygon(y+6,54,176,83,deep);
+   polygon(y,47,176,83,bright);polygon(y,6,176,83,'#fffde7')
+  }
+  c.save();c.translate(0,-411);c.fillStyle='#071a2c';c.fillRect(39,487,434,178);
+  c.fillStyle=bright;c.fillRect(39,487,434,5);c.fillRect(39,660,434,5);
+  c.textAlign='center';c.font='900 44px Arial,sans-serif';
+  c.fillText(n?'LAND ON':'CROSS THE',256,550,380);
+  c.fillStyle='#fffde9';c.font='900 116px Arial,sans-serif';c.fillText(n?'DECK':'PIER',256,647,381);c.restore();
+  for(const x of [57,402]){c.fillStyle=bright;c.fillRect(x,694,53,8);c.fillRect(x,710,53,8)}
+  polygon(683,16,93,40,bright);
+  for(let i=0;i<4100;i++){
+   c.fillStyle=i%2?'#040e1e30':'#fff1c819';c.fillRect(rand()*512,rand()*768,1+rand()*2,1+rand()*5)
+  }
+  c.restore()
+ }
+ for(const q of street.quadRamps){
+  const {x,z,side,width,height,lip}=q,w=width/2,len=Math.abs(x-lip);
+  const n=q.deck?1:0,[,,trim,accent]=colors[n];
+  // Local coordinates are distance up the slope, lateral offset, height.
+  const P=(t,u,y=height*t)=>[x+(lip-x)*t,y,z-side*u];
+  const beam=(a,b,d,col)=>frame.tube(...a,...b,d,d,col,6);
+  const corners=[[0,-w],[0,w],[1,w],[1,-w]];
+  for(const i of [0,1,2,0,2,3]){
+   const [t,u]=corners[i];verts.push(...P(t,u,height*t+.016));
+   uv.push((n+.003+.994*(u/w+1)*.5)/2,.002+.996*t)
+  }
+  // Outer steel channels, diagonal braces, gussets and running lights.
+  for(const s of [-1,1]){
+   const u=w*s,rail=(t,dy)=>P(t,u,height*t+dy);
+   frame.panel(rail(0,.016),rail(1,.016),rail(1,-.17),rail(0,-.17),dark);
+   beam(rail(.018,.017),rail(1,.017),.034,trim);
+   beam(rail(.085,-.15),rail(1,-.15),.033,steelBlue);
+   beam(P(.083,u,.075),P(1,u,.075),.066,dark);
+   for(const t of [.33,.66,1]){
+    const foot=P(t,u,.088),joint=rail(t,-.086);
+    beam(foot,joint,.055,steelBlue);
+    frame.box(...foot,.22,.15,.21,dark);
+    frame.box(...joint,.171,.197,.122,accent);
+    beam(rail(t,-.071),P(t,u+s*.079,height*t-.071),.036,rim);
+    beam(P(Math.max(.088,t-.32),u,.1),rail(t,-.147),.041,trim)
+   }
+   for(let i=0;i<9;i++){
+    const a=i/9+.015,b=(i+1)/9-.017;
+    const strip=[P(a,u-s*.024,a*height+.046),P(b,u-s*.024,b*height+.046),
+      P(b,u-s*.096,b*height+.046),P(a,u-s*.096,a*height+.046)];
+    for(const j of [0,1,2,0,2,3]){
+     lampPos.push(...strip[j]);lampPhase.push(i/9);lampColor.push(...(n?[.12,.86,.96]:[1,.4,.04]))
+    }
+   }
+   // Reflective approach arrows in the sand keep the line clear even
+   // when looking over the handlebars. No upright obstacles at takeoff.
+   for(const t of [-.17,-.35]){
+    const v=(a,b)=>P(t+a/len,b*s,.019);
+    arrows.panel(v(0,0),v(-.23,.57),v(-.33,.57),v(-.1,0),trim)
+   }
+  }
+  for(const t of [.33,.66,1]){
+   beam(P(t,-w,.088),P(t,w,.088),.058,steelBlue);
+   beam(P(t,-w,t*height-.063),P(t,w,t*height-.063),.066,rim)
+  }
+  for(const s of [-1,1])beam(P(1,-s*w,.097),P(1,s*w,height-.137),.048,accent);
+  frame.panel(P(0,-w,-.043),P(0,w,-.043),P(1,w,height-.049),P(1,-w,height-.049),dark)
+ }
+ const geometry=points=>{
+  const shape=new T.BufferGeometry();
+  shape.setAttribute('position',new T.BufferAttribute(new Float32Array(points),3));return shape
+ };
+ frame.mesh(g);arrows.mesh(g,true);
+ const top=geometry(verts);top.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ g.add(new T.Mesh(top,signInk(deck,{side:T.DoubleSide})));
+ const edge=geometry(lampPos),clock={value:0};
+ edge.setAttribute('phase',new T.BufferAttribute(new Float32Array(lampPhase),1));
+ edge.setAttribute('tint',new T.BufferAttribute(new Float32Array(lampColor),3));
+ g.add(new T.Mesh(edge,new T.ShaderMaterial({
+  uniforms:{clock},side:T.DoubleSide,
+  vertexShader:`attribute float phase;attribute vec3 tint;uniform float clock;varying vec3 ink;
+   void main(){float p=fract(clock-phase);ink=mix(.56*tint,vec3(1.,1.,.88),1.-smoothstep(0.,.39,p));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:'varying vec3 ink;void main(){gl_FragColor=vec4(ink,1.);}'
+ })));
+ return {update(t,active){g.visible=active;if(active)clock.value=t*1.55}}
+}
+
 export function patrol515(env){
+ let jumps12;
  const {scene,player,m,inside,face,cam,changed,audio}=env,root=node(scene,'Beach patrol');
  rentalStand(root);
  const guide=pilot516(),float=markers516(root);
@@ -429,15 +578,21 @@ export function patrol515(env){
  }
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski by the water'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
- let stage='idle',mount=null,rental=null;
+ let stage='idle',mount=null,rental=null,stunt=null,deckReturn=null,coast=null;
  // The existing mission vehicle remains free. Bookings never advance its stage.
+ // A successful deck landing briefly makes that exact spot a return
+ // point. Boarding still goes through the existing booking verification.
+ function deckRetry(){
+  return !!deckReturn&&!inside()&&!mount&&!player.air?.flying&&performance.now()<deckReturn.until&&
+   distance(m,deckReturn)<=2&&m.y>3&&street.valid(m.x,m.z)?.[1]==='wood'
+ }
  function pickup(kind){
-  return !inside()&&!mount&&!player.air?.flying&&(kind==='ski'?distance(m,ski)<2.18&&m.z>30.94:kind==='atv'&&distance(m,atv)<2.38)
+  return !inside()&&!mount&&!player.air?.flying&&(kind==='ski'?distance(m,ski)<2.18&&m.z>30.94:kind==='atv'&&(distance(m,atv)<2.38||deckRetry()))
  }
  function board(kind,remaining,finish){
   if(!(remaining>0&&remaining<=300000)||!pickup(kind)||rejoin())return false;
-  rental={finish,end:performance.now()+remaining,clock:Date.now()+remaining};
-  mount=kind;
+  rental={finish,burst:0,ready:0,end:performance.now()+remaining,clock:Date.now()+remaining};
+  deckReturn=null;mount=kind;
   const start=mount==='ski'?dock:atv;
   previousX=m.x=start.x;previousZ=m.z=start.z;m.y=0;
   steerTo(mount==='ski'?channel[1]:road[2]);
@@ -447,11 +602,21 @@ export function patrol515(env){
  function timeLeft(){
   return rental?Math.max(0,Math.min(rental.end-performance.now(),rental.clock-Date.now())):0
  }
- function dismount(expired=false){
+ function boost(){
+  const now=performance.now();
+  if(!rental||stunt||coast||now<rental.ready||timeLeft()<=0)return;
+  rental.burst=now+1600;rental.ready=now+4000;
+  audio.cue?.('accent')
+ }
+ function dismount(expired=false,crossed=false,deck=false){
   if(!rental)return;
-  const {finish}=rental,water=mount==='ski';
+  // Even a timer expiring over a rail must finish on a safe surface.
+  if(stunt){stunt.exit=true;stunt.expired||=expired;return}
+  if(coast){coast.expired||=expired;return}
+  const {finish}=rental,water=crossed?mount==='atv':mount==='ski';
   mount=null;rental=null;velocity=0;
-  finish(water,expired);changed()
+  if(crossed&&!water)audio.cue?.('land');
+  finish(water,expired,crossed,deck);changed()
  }
 
  const atMack=(r=2.57)=>distance(m,mack)<r||(Math.abs(m.x+35)<.49&&m.z>=17.59&&m.z<21.21);
@@ -518,8 +683,69 @@ export function patrol515(env){
   else if(mount&&next==='dock')steerTo(goal().aim);
   else if(mount&&next==='drive')steerTo(goal().aim)
  }
+ // Commit to a ramp only from the low end, directed toward the ocean
+ // pier. Approach speed sets the run-up. The flight always clears both
+ // rails, even when a boost wears off before the landing.
+ function enterRamp(p,dx,dz){
+  for(const r of street.quadRamps){
+   const run=(p.x-r.x)*r.side;
+   if(dx*r.side>=0||run<0||run>Math.abs(dx)||Math.abs(dz)>Math.abs(dx)*1.45)continue;
+   const z=p.z+dz*run/Math.abs(dx);
+   if(Math.abs(z-r.z)>r.width*.42)continue;
+   p.x=r.x;p.z=z;
+   const speed=api.speed;
+   stunt={r,y:0,tilt:0,age:0,u:0,startZ:z,span:Math.abs(r.x-r.lip),
+    roll:2*Math.abs(r.x-r.lip)/(speed+(r.deck?8.5:12)),flight:r.deck?1.23:1.96};
+   changed();return true
+  }
+ }
+ function stepStunt(dt,ax,az){
+  const s=stunt;if(!s)return;
+  const {r}=s;
+  s.age+=dt;
+  if(s.age<s.roll){
+   const t=s.age/s.roll;
+   const u=t*(1-.24*(1-t));
+   m.x=r.x+(r.lip-r.x)*u;m.z=s.startZ+(r.z-s.startZ)*u;
+   s.y=r.height*u;
+   s.tilt=-Math.atan2(r.height,s.span)*Math.min(1,u*4);
+   return
+  }
+  const u=s.u=Math.min(1,(s.age-s.roll)/s.flight);
+  const landing=r.deck?0:-r.side*14.1;
+  const endY=r.deck?2+street.lift517(r.z):0,arc=r.deck?2.95:6.3;
+  // Side control has a bounded footprint so steering never sends a
+  // landing into a light pole, telescope or the beach-bar steps.
+  m.x=r.lip+(landing-r.lip)*u;
+  m.z=street.clamp(m.z+az*dt*2.1,r.z-1.13,r.z+1.13);
+  s.y=r.height+(endY-r.height)*u+4*arc*u*(1-u);
+  const slope=Math.atan2(endY-r.height+4*arc*(1-2*u),Math.abs(landing-r.lip));
+  const launch=Math.atan2(r.height,s.span);
+  s.tilt=-(launch+(slope-launch)*Math.min(1,u*6))*Math.min(1,(1-u)*7);
+  if(u!==1)return;
+  stunt=null;m.y=endY;audio.cue?.('land');
+  if(r.deck&&!s.expired&&timeLeft()>0)deckReturn={x:m.x,z:m.z,until:performance.now()+Math.min(20000,timeLeft())};
+  if(r.deck||s.exit||timeLeft()<=0)dismount(!!s.expired||timeLeft()<=0,false,r.deck);
+  else changed()
+ }
+ function stepCoast(dt){
+  if(!coast)return;
+  const u=Math.min(1,(coast.age+=dt)/.22);
+  const z=coast.z+(coast.end-coast.z)*(1-(1-u)**1.4);
+  // Stay in the same clear corridor as the crossing. Never skid from
+  // open sand into chairs, a piling or the charter ramp.
+  const clear=mount==='atv'||street.valid(m.x,z)?.[1]==='sand';
+  if(clear)m.z=z;
+  if(!clear||u===1){
+   const expired=!!coast.expired||timeLeft()<=0;
+   coast=null;dismount(expired,true)
+  }
+ }
  function advance(p,dx,dz){
-  if(mount)travel516(p,dx,dz,mount==='ski')
+  if(stunt||coast||rental&&mount==='atv'&&enterRamp(p,dx,dz))return;
+  if(mount&&travel516(p,dx,dz,mount==='ski',!!rental)){
+   coast={age:0,z:p.z,end:beachLine+(mount==='ski'?-.95:1)}
+  }
  }
  function remove(a){
   const ride=riders.get(a);if(!ride)return;
@@ -542,6 +768,9 @@ export function patrol515(env){
  }
  function tick(t,dt){
   if(rental&&timeLeft()<=0)dismount(true);
+  const showRamps=!!rental&&mount==='atv'&&!inside();
+  if(showRamps&&!jumps12)jumps12=buildRamps12(root);
+  if(jumps12)jumps12.update(t,showRamps);
   root.visible=!inside();float(t,bike()||stage==='atv',jet()||stage==='ski'||mount==='ski');
   velocity=mount&&dt>0?Math.min(api.speed,Math.hypot(m.x-previousX,m.z-previousZ)/dt):0;
   previousX=m.x;previousZ=m.z;
@@ -567,7 +796,13 @@ export function patrol515(env){
  const api={near,goal,set,tick,pickup,board,dismount,timeLeft,get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},advance,atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
   get vehicle(){return mount},get velocity(){return velocity},
-  get speed(){return rental?(mount==='atv'?5.27:6.65):mount==='atv'?3.54:3.89},
+  deckRetry,boost,stepCoast,get coasting(){return !!coast},stepStunt,get stunt(){return stunt},
+  get boostLabel(){
+   if(!rental)return '';
+   const now=performance.now();
+   return now<rental.burst?'Boosting':now<rental.ready?'Boost '+Math.ceil((rental.ready-now)/1000)+'s':'Boost'
+  },
+  get speed(){return rental?(mount==='atv'?5.27:6.65)*(performance.now()<rental.burst?1.6:1):mount==='atv'?3.54:3.89},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
   dispose(){for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);dispose(root)}
  };
