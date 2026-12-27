@@ -8,7 +8,6 @@ import * as T from './three.js?v=18a1fb25';
 import {batch,sign} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentalBoard173} from './surfer.js?v=2612271115';
-import {rentals} from './beach.js?v=7f56554600';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const boardShore173={x:65,z:59.04},boardWater173={x:65,z:61.2};
@@ -107,42 +106,6 @@ function boardingSpot(parent){
  const spot=b.mesh(parent,true);spot.name='Marina · yellow pickup dots';
  return spot
 }
-function rentalStand(parent){
- // Canopy, cedar counter, painted fins, spare helmets and two life rings.
- const kiosk=node(parent,'Beach Rentals',rentals.x,0,rentals.z),b=batch();
- const pine=0xaa6744,wood=0xdb9860;
- b.box(0,.11,0,3.96,.22,1.57,pine);
- for(let i=0;i<24;i++)b.box((i-11.5)*.161,.52,0,.154,.88,1.38,i%2?teal:0x188d93);
- b.box(0,.97,0,4,.114,1.58,wood);
- b.box(0,2.89,0,4.07,.68,.135,ink);
- const back=node(kiosk,'Waterfront');
- back.rotation.y=PI;
- for(const face of [kiosk,back]){
-  sign(face,4.02,.624,0,2.89,-.07,'BEACH RENTALS');
-  sign(face,2.36,.38,0,.557,-.71,'ATV    •    JET SKI');
-  const ring=batch();buoy(ring,-1.56,.55,-.713,.263);ring.mesh(face)
- }
- for(const g of [-1,1]){
-  for(const x of [-1.85,1.85]){
-   b.tube(x,.96,.62*g,x,2.58,.62*g,.073,.063,pine);
-   for(let j=0;j<3;j++)b.tube(x,1.97+j*.068,.62*g,x,2.03+j*.068,.62*g,.074,.074,white)
-  }
-  for(let i=0;i<14;i++){
-   const x=(i-7)*.317,X=x+.318,c=i%2?0xf07446:white;
-   b.panel([x,2.534,0],[X,2.534,0],[X,2.373,g*1.135],[x,2.373,g*1.135],c);
-   b.panel([x,2.38,g*1.135],[X,2.38,g*1.135],[X,2.246,g*1.135],[x,2.246,g*1.135],c)
-  }
-  const x=g*1.25;
-  oval(b,x,1.257,.07,.24,.27,.241,g>0?gold:red);
-  oval(b,x,1.241,.212,.221,.12,.16,ink);
-  b.tube(x-.176,1.28,.309,x+.063,1.28,.373,.013,.008,aqua)
- }
- b.box(0,1.07,0,.69,.13,.51,ink);
- b.box(0,1.32,.03,.54,.378,.063,teal);
- for(const g of [-1,1])b.box(0,1.32,g*.035+.03,.47,.31,.015,0x68d5cc);
- b.mesh(kiosk).castShadow=true
-}
-
 function guard(parent,signal){
  const figure=node(parent,'Mack · Lifeguard',mack.x,1.804,mack.z+5.17);
  let model,clock=0;
@@ -436,7 +399,6 @@ function tracker(parent){
 
 export function patrol515(env){
  const {scene,player,m,inside,face,cam,changed,audio}=env,root=node(scene,'Beach patrol');
- rentalStand(root);
  const boarding=boardingSpot(root);
  const guide=pilot516(),float=markers516(root);
  let state=null;

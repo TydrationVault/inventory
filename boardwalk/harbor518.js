@@ -196,20 +196,10 @@ export function buildHarbor({face,box,post}){
     else if(c[0]===d[0])face(C,A,B,D);
     else face(C,A,B,D,E)
    }};
-   metalType(type,name,0,2.948,1.388,name==='MARINA'?2.45:3.76,.422,.01,.14,true);
+   metalType(type,name,0,2.948,1.388,3.76,.422,.01,.14,true);
    // Each counter carries its own livery, visible from the beach and sea.
    const badge=(c,...pts)=>face(c,...pts.map(([u,h])=>tx([u,h,.991])));
-   if(name==='ATV RENTALS'){
-    for(let j=0;j<3;j++)for(let i=0;i<18;i++){
-     const u=(i-9)*.213,h=.226+j*.213;
-     badge((i+j)%2?cream:ink,[u,h],[u+.213,h],[u+.213,h+.213],[u,h+.213])
-    }
-   }else if(name==='MARINA'){
-    for(let i=-3;i<=3;i++){
-     const u=i*.526;
-     badge(i%2?cream:red,[u-.223,.858],[u,.346],[u+.223,.858])
-    }
-   }else{
+   {
     for(let j=0;j<2;j++)for(let i=0;i<36;i++){
      const u=i*.107-1.926,v=u+.107,h=.392+j*.217;
      const wave=x=>h+.095*Math.sin(x*6);
@@ -224,7 +214,5 @@ export function buildHarbor({face,box,post}){
    box(X,1.572,z,.647,.093,.5,brass)
   }
  }
- hut(center+1,41,'MARINA',0x246da0);
- hut(-63,33,'ATV RENTALS',0xe77f27);
  hut(65,42,'SURF SCHOOL',0x0b928c)
 }
