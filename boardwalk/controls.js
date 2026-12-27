@@ -8,40 +8,30 @@ export function radial(x,y,d){
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
- stick.style.cssText='position:absolute;left:clamp(16px,7%,66px);bottom:calc(40px + env(safe-area-inset-bottom));width:146px;height:146px;box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
+ stick.style.cssText='position:absolute;left:max(clamp(16px,7%,66px),env(safe-area-inset-left));--floor:calc(clamp(12px,25vh - 88px,40px) + env(safe-area-inset-bottom));bottom:var(--floor);--size:clamp(96px,54vh - 64px - var(--floor),146px);width:var(--size);height:var(--size);box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
  const dot=document.createElement('div');
- dot.style.cssText='width:42px;height:42px;border-radius:50%;margin:49px;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
- // These indicators share the existing stick's non-interactive layer. They never
- // capture a second finger needed for looking around, jumping or interacting.
- const ring=document.createElement('div'),hint=document.createElement('span');
+ dot.style.cssText='width:42px;height:42px;border-radius:50%;position:absolute;left:50%;top:50%;margin:-22px;box-sizing:content-box;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
+ // Reserve the upper half of a short phone for station prompts.
+ // A real button keeps sprint touches separate from fishing and world taps.
+ const sprint=document.createElement('button');
+ sprint.type='button';sprint.dataset.bwSprint='';sprint.textContent='Hold here to sprint';
+ sprint.style.cssText='position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);box-sizing:border-box;width:142px;height:44px;min-width:0;min-height:0;margin:0;padding:0 5px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 13px/1 Arial,sans-serif;letter-spacing:0;border-radius:24px;border:1.5px solid #ffdd8f;box-shadow:0 3px 8px #07203352;background:#08243de6;color:#ffe39b;pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent';
  stick.dataset.bwStick='idle';
- ring.style.cssText='position:absolute;inset:-3px;border-radius:50%;mask:radial-gradient(closest-side,transparent 90%,black 93%);-webkit-mask:radial-gradient(closest-side,transparent 90%,black 93%)';
- hint.setAttribute('role','status');
- hint.style.cssText='position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px/15px Arial,sans-serif;letter-spacing:0;padding:4px 8px;border-radius:14px;box-shadow:0 2px 8px #08294438;background:#061e35e8;color:#ffe39b';
  dot.innerHTML='<svg aria-hidden="true" width="26" height="26" style="margin:8px;display:none" viewBox="0 0 24 24" fill="none" stroke="#083c49" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg>';
- hint.hidden=ring.hidden=true;stick.append(ring,dot,hint);root.append(stick);
- let running=false,forwardAt=null,progress=-1,pinch=null;
- function indicate(mode){
+ stick.append(dot,sprint);root.append(stick);
+ let pinch=null,water=false,down=false,up=false,diveTap=false;
+ function indicate(active){
+  const mode=active?'running':'idle';
   if(mode===stick.dataset.bwStick)return;
   stick.dataset.bwStick=mode;
-  const auto=mode==='running',ready=mode==='ready';
-  hint.hidden=ring.hidden=mode==='idle';
-  hint.textContent=auto?'Auto-run · tap to stop':ready?'Lift to auto-run':mode==='holding'?'Hold up for 1s':'';
-  hint.style.color=auto||ready?'#93ffe6':'#ffe39b';
-  dot.firstChild.style.display=auto?'block':'none';
-  dot.style.backgroundColor=auto?'#9bf8df':'#fffc';
-  if(auto||ready)ring.style.background='#7aefda';
-  progress=-1
- }
- function releaseStick(){
-  thumb=null;dx=dy=0;dot.style.transform=''
+  sprint.style.backgroundColor=active?'#ffda81':'#08243de6';
+  sprint.style.color=active?'#07243b':'#ffe39b';
+  dot.firstChild.style.display=active?'block':'none';
+  dot.style.backgroundColor=active?'#9bf8df':'#fffc'
  }
  function cancelRun(){
-  running=false;forwardAt=null;
-  releaseStick();indicate('idle')
+  thumb=null;dx=dy=0;dot.style.transform='';indicate(false)
  }
- let lastTap=-Infinity,water=false,down=false,up=false,diveTap=false,riseTap=false;
- function holdForward(){if(thumb&&Math.hypot(dx,dy)>.21)thumb.dragged=true}
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  let crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
  let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
@@ -70,6 +60,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    boostMode=riding;boostTap=false;
    icon.setAttribute('d',riding?'M5 5l7 7-7 7M13 5l7 7-7 7':jumpIcon);
    padJog=false
+  }
+  if(water!==wet||sprint.hidden!==(wet||riding)){
+   sprint.hidden=wet||riding;
+   if(sprint.hidden&&thumb?.button)cancelRun();
+   indicate(!sprint.hidden&&dy<-.85)
   }
   water=wet;dive.style.display=wet&&!paused?'flex':'none';
   if(!wet){down=up=diveTap=false}
@@ -129,7 +124,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  });
  on(window,'mouseup',e=>{if(e.button===0&&drag&&!drag.touch)endLook()});
  on(window,'gamepaddisconnected',e=>{if(e.gamepad?.index===padIndex)releasePad()});
- const reset=()=>{boostTap=false;lastTap=-Infinity;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
+ const reset=()=>{boostTap=false;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
  window.addEventListener('wheel',e=>{
@@ -182,10 +177,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    return
   }
   if(thumb?.id===e.pointerId){
-   const x=e.clientX-thumb.x,y=e.clientY-thumb.y,n=Math.max(51,Math.hypot(x,y));dx=x/n;dy=y/n;
-   dot.style.transform='translate('+dx*51+'px,'+dy*51+'px)';
-   // A full ring arms auto-run. The thumb still has manual control until lift.
-   holdForward()
+   const x=e.clientX-thumb.x,y=e.clientY-thumb.y;
+   // Touching anywhere on the pill runs straight ahead. Sliding back onto
+   // the stick restores analog control without lifting or arming a toggle.
+   const above=!sprint.hidden&&y<=-thumb.radius&&Math.abs(x)<=71;
+   const n=Math.max(thumb.travel,Math.hypot(x,y));
+   dx=above?0:x/n;dy=above?-1:y/n;
+   dot.style.transform='translate('+dx*thumb.travel+'px,'+dy*thumb.travel+'px)';
+   indicate(!sprint.hidden&&dy<-.85)
   }else if(drag?.id===e.pointerId){
    // Staggered lifts at the end of a pinch must not turn the avatar.
    if(drag.afterPinch){
@@ -207,6 +206,15 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    rx+=(e.clientX-drag.x)*f;ry+=(e.clientY-drag.y)*f;drag.x=e.clientX;drag.y=e.clientY;
   }
  }
+ function beginMove(e,pos,button){
+  const radius=Math.min(pos.width,pos.height)/2;
+  thumb={id:e.pointerId,x:pos.left+pos.width/2,y:pos.top+pos.height/2,radius,travel:radius-22,button};
+  e.currentTarget.setPointerCapture(e.pointerId);shift(e)
+ }
+ on(sprint,'pointerdown',e=>{
+  if(paused||thumb||e.button!==0||sprint.hidden)return;
+  e.preventDefault();beginMove(e,stick.getBoundingClientRect(),true)
+ });
  on(canvas,'pointerdown',e=>{
   if(paused||e.button!==0)return;
   const t=e.pointerType!=='mouse';
@@ -218,31 +226,28 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   // Pick the role once, by the initial contact point. A view swipe
   // through the stick (including its bounding-box corners) stays a swipe.
   const stickHit=t&&pos.width>0&&radius<=Math.min(pos.width,pos.height)/2;
-  if(stickHit&&!thumb){
-   m.stop=running;if(running)cancelRun();m.start=performance.now();m.x=cx;m.y=cy
-   thumb=m
-  }else if(!drag)drag=m;
+  if(stickHit&&!thumb)return beginMove(e,pos,false);
+  if(!drag)drag=m;
   else if(e.pointerType==='touch'&&drag.touch&&!pinch){
    pinch=m;pinch.length=span(drag,m)
   }else return;
   canvas.setPointerCapture(e.pointerId);shift(e)
  });
+ on(sprint,'pointermove',shift);
  on(canvas,'pointermove',shift);
- for(const k of ['lostpointercapture','pointerup','pointercancel'])on(canvas,k,e=>{
-  const left=e.pointerId===thumb?.id,right=e.pointerId===drag?.id;
-  if(left){
-   if(k==='pointerup')shift(e);
-   const now=performance.now(),tap=k==='pointerup'&&!thumb.dragged&&!thumb.stop&&now-thumb.start<270&&!paused&&!document.hidden;
-   const twice=tap&&now-lastTap<335;cancelRun();lastTap=tap&&!twice?now:-Infinity;
-   if(twice){running=true;indicate('running')}
-  }
+ for(const k of ['lostpointercapture','pointerup','pointercancel']){
+  on(sprint,k,e=>{if(e.pointerId===thumb?.id)cancelRun()});
+  on(canvas,k,e=>{
+  const right=e.pointerId===drag?.id;
+  if(e.pointerId===thumb?.id)cancelRun();
   if(pinch&&(right||e.pointerId===pinch.id)){
    if(right)drag=pinch;
    pinch=null;drag.afterPinch=true;return
   }
   // Acquiring pointer lock implicitly releases pointer capture.
   if(right&&!(k==='lostpointercapture'&&!drag.touch&&(pending===drag||locked())))endLook()
- });
+  });
+ }
  function poll(dt){
   const pad=BWPad.current(),index=pad?(pad.index??0):null;
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
@@ -268,8 +273,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    }
    menu=b;padHeld=south;jogHeld=j;crouchHeld=low
   }
-  if(paused||document.hidden){if(thumb||running)cancelRun();jump=false;return [0,0,0,0,0,0]}
-  if(forwardAt!==null)holdForward();
+  if(paused||document.hidden){if(thumb)cancelRun();jump=false;return [0,0,0,0,0,0]}
   let [x,y]=radial(dx,dy,.08);
   const key=k=>+pressed.has(k);
   let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
@@ -284,12 +288,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    mx+=j;my+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
   const look=clamp(rx,-1,1);
-  if((mx||my)&&(running||forwardAt!==null)){cancelRun();x=y=0}
-  // Movement is rotated by the new camera yaw in world.js, so a swipe
-  // changes both the view and the running direction in the same frame.
-  if(running){x=0;y=-1}else{x+=mx;y+=my}
-  if(jump||running)crouch=false;
-  const jog=!crouch&&(running||thumb&&dy<-.85||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
+  if((mx||my)&&thumb&&dy<-.85){cancelRun();x=y=0}
+  const sprinting=!!thumb&&dy<-.85;
+  x+=mx;y+=my;
+  if(jump||sprinting)crouch=false;
+  const jog=!crouch&&(sprinting||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }

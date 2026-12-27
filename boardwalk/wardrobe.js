@@ -226,6 +226,39 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     return A.area = o;
   }
   // the triangles that are left when these areas are hidden. "hair-top" without its own range: everything above the hat line
+  const cropPanels=new WeakMap(),cropBodies=new WeakMap();
+  function fitMidriff(v,B){
+   const top=v.cfg.parts.find(p=>p.slot==='top'&&/^top\/croptop(?:-fem)?$/.test(p.k));
+   if(!top||v.cfg.hide.includes('top')||!B.area)return;
+   // The old crop mesh included a second abdomen and a separate navel
+   // under the fabric shader. Keep only the fabric, expose the actual
+   // torso and give it an overlap under both hems. Leave shared GLBs alone.
+   const A=top.A;
+   if(!cropPanels.has(A)){
+    const idx=[];
+    for(let j=0;j<A.idx.length;j+=3){
+     const a=A.idx[j],b=A.idx[j+1],c=A.idx[j+2];
+     if(Math.min(A.pos[3*a+1],A.pos[3*b+1],A.pos[3*c+1])>1.18)idx.push(a,b,c)
+    }
+    cropPanels.set(A,{...A,idx:new Uint16Array(idx),area:null,map:null,g:null})
+   }
+   if(!cropBodies.has(B)){
+    const area=B.area.map((name,j)=>{
+     if(name!=='torso'&&name!=='hips')return name;
+     const h=B.pos[B.idx[3*j]*3+1];
+     return h>1.003&&h<1.201?'midriff':name
+    });
+    const pos=B.pos.slice();
+    for(let j=0;j<pos.length;j+=3){
+     const y=pos[j+1];
+     if(y<.925||y>1.105||Math.abs(pos[j])>.21)continue;
+     const w=Math.min(1,(1.105-y)/.075);
+     pos[j]*=1-.22*w;pos[j+2]*=1-.235*w
+    }
+    cropBodies.set(B,{...B,pos,area,map:null,g:null})
+   }
+   top.A=cropPanels.get(A);v.body=cropBodies.get(B)
+  }
   function margin(A, a, H) {
     const n = a.length, id = new Int32Array(A.pos.length / 3), M = new Map(), keep = new Uint8Array(n); for (let i = 0; i < id.length; i++) { const k = Math.round(A.pos[i * 3] * 5e3) + "," + Math.round(A.pos[i * 3 + 1] * 5e3) + "," + Math.round(A.pos[i * 3 + 2] * 5e3); let v = M.get(k); if (v == null) M.set(k, v = M.size); id[i] = v; }
     let hot = new Uint8Array(M.size); for (let i = 0; i < n; i++) if (!H.has(a[i])) for (let k = 0; k < 3; k++) hot[id[A.idx[i * 3 + k]]] = 1;
@@ -1834,7 +1867,7 @@ const tailoring7=(()=>{
       style516(v,av);
       v.cfg.shortSleeve=on.some(p=>p.slot==='top'&&/^top\/(?:tee|jersey|polo|vneck)(?:-fem)?$/.test(p.k));
       v.cfg.hide = [...new Set(on.flatMap(x => x.e.hides || []))].sort(); v.cfg.cover = [...new Set(on.filter(x => !v.cfg.hide.includes(x.slot)).flatMap(x => x.e.covers || []))].sort(); v.cfg.left = c.wrist !== "right";
-      anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);outfitSurface10(v);portrait5165(v);
+      fitMidriff(v,B);anatomy5165.fit(v.cfg);for(const item of v.cfg.parts)tailoring7(item);outfitSurface10(v);portrait5165(v);
       v.dirty = true; return true; };
     const a = await Promise.all(core.map(load1)); if (!put(a)) return false; if (v.shown) v.shown(); if (rest.length) { const b = await Promise.all(rest.map(load1)); if (!put(a.concat(b))) return false; } return true;
   }

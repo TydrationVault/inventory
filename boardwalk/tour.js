@@ -25,7 +25,7 @@ const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the l
 export const tourStops=[
  stop('gate','Welcome Center','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Use the left stick to move and the right to look. Press {interact} at a station. Press {menu} for controls.':
-  touch?'Push gently to walk, fully up to run. Double-tap the stick to auto-run. Swipe to steer. Tap to stop.':
+  touch?'Drag the left stick to walk. Hold its top edge or the button above it to sprint. Swipe right of the stick to steer. Lift to stop.':
   'Move with WASD, hold Shift to jog and drag to look around. Walk up to any station and press E. Press Esc for controls.',gate),
  stop('market','Round pier · Left side','Pier Supply',
   'Find Pip at the first tent on the left. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Map for other shops.',
@@ -34,7 +34,7 @@ export const tourStops=[
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
   shot(sandX,1.42,sandZ+1.4,0,14.2,5.2,11.6),'50 tickets per entry'),
  stop('tiki','Beach · Tiki Bar','Order a drink from Coco',
-  'Find Coco beside the beach stairs. Buy a cup and press Drink within 3 minutes. Boost your speed, swimming or jump for 30 seconds.',
+  'Find Coco beside the beach stairs. Buy a cup and press Drink within 3 minutes. Boost your speed, swimming or jump for 2 minutes.',
   shot(19.5,2.1,4.8,0,11.1,1.65,8.8),'From 5 tickets'),
  stop('trainer','Pet Trainer','Meet your dog',
   'Find the trainer between Bait & Tackle and The Vault. Finish the adoption lesson and preview the five breeds. Use My dogs to dismiss or retrieve your dog for free.',
@@ -139,7 +139,7 @@ function pan(from,to,t){
 const firstTrip=[
  stop('gate','First steps  /  1 of 2','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Move with the left stick. Look around with the right stick. Press {jog} to jog and {interact} to talk or play.':
-  touch?'Move with the stick on the left. Push all the way to run. Swipe on the right to look around. Tap the action that appears near a person or game.':
+  touch?'Drag the left stick to walk. Hold its top edge or the button above it to sprint. Lift to stop. Swipe on the right to look around. Tap the action that appears near a person or game.':
   'Move with WASD. Hold Shift to jog and drag to look around. Press E near a person or game to interact.',gate),
  stop('surfer','First steps  /  2 of 2','Meet Kai on the beach',
   (pad,touch)=>'Follow the gold arrow to the surfboards. '+(pad?'Press {interact}':touch?'Tap Talk to Kai':'Press E')+' to start the errand. Earn tickets on the pier, spend 10 on sail twine and bring it back for 15. Check Map for your next stop.',

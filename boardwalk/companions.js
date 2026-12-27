@@ -11,7 +11,7 @@ export function lesson({scene,m,signal,audio,refresh}){
  // The handler faces local +X and the mat center sits 27 cm off-axis.
  const [tx,tz]=petArc.at(-.27,-1.02);
  booth.position.set(tx,2,tz);booth.rotation.y=petArc.yaw-Math.PI/2;scene.add(booth);booth.add(shep.group);
- shep.collar('','#1c9185');shep.group.position.set(.60,0,-.92);shep.group.rotation.y=-.578;
+ shep.collar('','#1c9185');shep.group.position.set(.60,0,-.92);shep.group.rotation.y=Math.atan2(-shep.group.position.x,-shep.group.position.z);
  const b=batch(),wood=0x996338,sun=0xffba47;
  for(const i of [-1,1]){
   b.box(-.83,1.39,i*1.5-.27,.11,2.78,.11,wood);
@@ -57,7 +57,7 @@ export function lesson({scene,m,signal,audio,refresh}){
  person({body:'fem',skin:'#c7865e',hair:'ponytail',hat:'cap',hatColor:'#0d5863',hairColor:'#54332a',top:'tee',topColor:'#0e8278',bottom:'jeans',bottomColor:'#293349',shoes:'sneakers'},signal).then(p=>{
   if(stopped||signal.aborted){dispose(p.group);return}
   trainer=p;const bag=batch();bag.box(.18,.95,.105,.175,.16,.125,0x573d2f);bag.box(.18,.995,.174,.18,.045,.018,sun);
-  bag.mesh(p.group);p.group.rotation.y=2.564;booth.add(p.group);refresh()
+  bag.mesh(p.group);p.group.rotation.y=shep.group.rotation.y+Math.PI;booth.add(p.group);refresh()
  }).catch(e=>{if(!signal.aborted)console.warn('Trainer',e.message)});
  return {
   tick(time,dt,quiet,demo){
@@ -71,13 +71,13 @@ export function lesson({scene,m,signal,audio,refresh}){
     const sit=demo.action==='sit',reward=demo.action==='reward';
     trainer.act('train',reward?5+phase:sit?Math.min(2.2,phase):.12);
     trainer.update(dt,0,0);
-    shep.update(dt,reward?(phase>1?'eat':'sit'):sit?(phase>.45?'sit':'idle'):'happy');
+    shep.update(dt,reward?(phase>1?'eat':'sit'):sit?(phase>.45?'sit':'idle'):'happy',0,undefined,reward?.24:.48);
     treat.visible=reward&&phase<1.65;
     if(treat.visible)treat.position.copy(trainer.grip(hand));
     return
    }
    trainer.act('train',clock);trainer.update(dt,0,0);
-   shep.update(dt,clock<.72?'idle':clock<2.95?'sit':clock<4.23?'spin':clock<5.9?'happy':clock<7.45?'eat':clock<9.2?'sit':'idle');
+   shep.update(dt,clock<.72?'idle':clock<2.95?'sit':clock<4.23?'spin':clock<5.9?'happy':clock<7.45?'eat':clock<9.2?'sit':'idle',0,undefined,clock>=5&&clock<8.7?.23:.48);
    treat.visible=clock>=4.92&&clock<6.35;
    if(treat.visible)treat.position.copy(trainer.grip(hand))
   },
@@ -385,14 +385,31 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
    }
    q.y=(floor(q.x,q.z)||[o.y])[0];g.visible=true;
    }
-   const a=r-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*11));
    const pose=sleeping?'lie':self?cmd:t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
+   // Resolve the handler from the live owner on both clients. The spin is a
+   // child rotation, never a heading to feed back into the follow steering.
+   const age=t-p.cueAt,range=dist(q,o),handler=self?player:others.get(id);
+   const command=!sleeping&&!p.rest&&pose&&range>.08&&range<2.55;
+   let gaze=0;
+   if(command){
+    if(!gait||((pose==='paw'||pose==='eat')&&range<1.45))r=Math.atan2(o.x-q.x,o.z-q.z);
+    if(!gait){
+     const eye=o.y+(handler?.model?.height||1.8)*(pose==='paw'?.65:.87);
+     const muzzle=q.y+p.rig.height*(pose==='lie'?.49:.75);
+     gaze=Math.max(0,Math.min(.57,Math.atan2(eye-muzzle,Math.max(.26,range-.27))*.68))
+    }
+   }
+   g.rotation.y+=yaw(r-g.rotation.y)*(1-Math.exp(-dt*(command?16:11)));
    // Keep the existing wire gait codes while matching the stride to follow speed.
    const gaitName=gait===2?'run':speed>1.68?'trot':gait===1?'walk':null;
    const dining=pose==='eat';
    if(dining)meal(p,o,(self?player:others.get(id))?.model,t);
    const sharing153=!sleeping&&!gaitName&&(!pose||pose==="sit"||pose==="wag")&&snack153(p,t);
-   p.rig.update(dt,gaitName||(sharing153?'eat': dining&&t-p.cueAt<1.25?'idle':pose==='wag'?'happy':pose||'idle'),speed,t-p.cueAt);
+   // Settle facing the handler before turning once. Follow the bowl down
+   // when eating and leave the resting pose on a bed completely alone.
+   const waiting=dining&&age<1.25||pose==='spin'&&age<.32;
+   const animation=gaitName||(sharing153?'eat':waiting?'idle':pose==='wag'?'happy':pose||'idle');
+   p.rig.update(dt,animation,speed,age,gaze);
    if(self&&t-last>=.21&&!town.room?.preview&&(!p.rest?.onBed||sleeping)){
     const turns=pose==='paw'?10:pose==='spin'?12:pose==='lie'&&!sleeping?14:0;
     const l=town.local(q),d=[l.x,l.y,l.z,yaw(g.rotation.y)+turns*tau,gait].map(x=>Math.round(x*100)/100);

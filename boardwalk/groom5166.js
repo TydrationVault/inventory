@@ -570,7 +570,7 @@ export const groom5166=(()=>{
  function pigment(cfg,A,g){
   const c=cfg.c,kind=c.brows,f=A.f||0,random=seed(72917);
   const hex=[1,3,5].map(i=>parseInt(c.hairColor.slice(i,i+2),16));
-  const hair=hex.map((a,j)=>min(224,.74*a+[21,14,12][j]*(1-a/255)));
+  const hair=hex.map((a,j)=>min(224,(f?.54:.74)*a+[21,14,12][j]*(1-a/255)));
   const css=(rgb,v)=>"rgb("+rgb.map(x=>Math.round(clamp(x*v,0,255))).join(",")+")";
   g.save();g.lineCap='round';
   const density=kind==='thick'?1.37:kind==='thin'?.58:1;
@@ -578,7 +578,7 @@ export const groom5166=(()=>{
    const curve=(t,h)=>{
     const x=11.35+47.3*t,arch=kind==='straight'?1.72:kind==='arched'?8:4.6+1.95*f;
     const angle=kind==='angry'?-6.92:kind==='raised'?7:0;
-    const y=125.27+1.79*f+arch*sin(PI*t*.88)-5.2*t**4+angle*(1-t)+.55*s;
+    const y=125.27-1.24*f+arch*sin(PI*t*.88)-5.2*t**4+angle*(1-t)+.55*s;
     const width=(7.71-1.75*f)*density*(1-t**2.6)*(.64+.36*smooth(t*7));
     return [s*x,y+width*h]
    };

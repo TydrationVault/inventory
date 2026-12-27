@@ -88,6 +88,12 @@ export function actions(v,r,group){
   function arm(s,target,hand,curl=0){
    const g=s==='Right'?-1:1,n=s+'Hand';
    reach(s+'Arm',s+'ForeArm',n,target,[.62*g,-1,-.55]);
+   if(kind==='train'){
+    // The elbow solver changes the forearm angle for each build, cue and
+    // paw height. Follow the solved arm, with at most ~16° of wrist flex.
+    const fore=unit(sub(pos(n),pos(s+'ForeArm')));
+    hand=plus(mul(fore,.78),mul(unit(hand),.22))
+   }
    direct(n,n+'Middle4',hand);
    // Keep the thumb up on a closed hand and the palm outward in a wave.
    if(cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
@@ -352,8 +358,10 @@ export function actions(v,r,group){
    const drop=down*(.505+.134*short);
    crouch(drop,.035*down);
    body((1.04+.225*short)*down,.105*down,.055*down,.23*down);
-   const offer=[-.17,.95-down*.46,.19+down*.37];
-   const meet=plus(pad,[-.012,-.066,-.068]);
+   const offer=[-.22,1.025-down*.56,.21+down*.36];
+   // The palm rests about 6 cm beyond the wrist. Leave room for the
+   // downward pitch of the forearm while the trainer is crouched.
+   const meet=plus(pad,[-.012,.004,-.058]);
    const wrist=plus(offer,mul(sub(meet,offer),touch));
    arm('Right',wrist,[.13,.14,1],.16);
    // Rotate the palm toward the pad rather than leaving a vertical fist.
@@ -371,8 +379,13 @@ export function actions(v,r,group){
    const a=(t-2.75)*4.4;
    crouch(.31*dip,.02*dip);
    body(.09+dip*.63,.055*spin,0,.22+.13*dip);
-   arm('Right',[-.23+.18*spin*cos(a)+.14*dip,1.04+.32*cue-.37*dip+.05*pet*sin(t*8),.24+.20*spin+.16*sin(a)*spin+.44*dip],[0,-.46,dip+.35],.27);
-   arm('Left',[.22,.96+.16*dip,.17+.21*dip],[.1,-.95,.4],.45)
+   // Give the cue out in front of the chest. Keep the other hand near
+   // the thigh as the body lowers to place the bowl.
+   arm('Right',[-.225+.135*spin*cos(a)+.115*dip,
+    1.04+.16*cue-.32*dip+.035*pet*sin(t*8),
+    .24+.185*cue+(.135+.106*sin(a))*spin+.355*dip],
+    [0,-.38+.39*cue,.83],.27);
+   arm('Left',[.24+.054*dip,.99-.345*dip,.125+.225*dip],[.1,-.95,.4],.39)
   }else if(shot){
    // The aiming stance, wind-up, release and recovery share the same palm
    // transform as the projectile. Plant both feet, then drive the throw

@@ -104,11 +104,87 @@ function shadow(){
  const m=new T.Mesh(new T.PlaneGeometry(1.05,.65),mat);m.rotation.x=-Math.PI/2;
  m.position.set(0,.019,0);return m
 }
+// Small touch previews share the active WebGL context and model cache.
+// Draw into a bounded corner immediately before the world clears it. Only
+// the 2D copy survives the frame, so no extra context or full-size buffer.
+function fittingFrames517(renderer,signal){
+ let pending,loading=Promise.resolve();
+ const source=renderer.domElement,copy={copy:rect=>rect.clone()};
+ function flush(){
+  const job=pending;pending=null;
+  if(!job||signal.aborted||!job.canvas.isConnected)return;
+  const {scene,camera,canvas,done}=job;
+  let ok=false;
+  try{
+   const ctx=canvas.getContext('2d');
+   if(!ctx||renderer.getContext().isContextLost())throw Error('Preview unavailable');
+   const w=canvas.clientWidth,h=canvas.clientHeight;
+   if(!w||!h)return;
+   const density=Math.min(1.5,devicePixelRatio||1,source.width/w,source.height/h,Math.sqrt(210000/(w*h)));
+   const x=Math.max(1,Math.floor(w*density)),y=Math.max(1,Math.floor(h*density));
+   if(canvas.width!==x)canvas.width=x;
+   if(canvas.height!==y)canvas.height=y;
+   const ratio=renderer.getPixelRatio(),viewport=renderer.getViewport(copy);
+   const rect=renderer.getScissor(copy),scissor=renderer.getScissorTest();
+   try{
+    renderer.setViewport(0,0,x/ratio,y/ratio);
+    renderer.setScissor(0,0,x/ratio,y/ratio);renderer.setScissorTest(true);
+    renderer.render(scene,camera);
+    ctx.drawImage(source,0,source.height-y,x,y,0,0,x,y);ok=true
+   }finally{
+    renderer.setScissorTest(scissor);renderer.setScissor(rect);renderer.setViewport(viewport)
+   }
+  }catch{ /* A failed preview must never reach the world error handler. */ }
+  done(ok)
+ }
+ return {
+  flush,dispose,
+  // Use the world's signal for shared file reads. Closing a fitting room
+  // must not abort the same model being loaded by another player.
+  person(avatar,valid){
+   const task=loading.then(()=>!signal.aborted&&valid()?person(avatar,signal):null);
+   loading=task.then(()=>{},()=>{});return task
+  },
+  queue(canvas,scene,camera,done){pending={canvas,scene,camera,done}},
+  cancel(canvas){if(pending?.canvas===canvas)pending=null}
+ }
+}
+
+// WebKit can temporarily evict a canvas. Three.js already restores the
+// context and its upload caches. Allow that to finish before offering retry.
+function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
+ let pending=false,timer=0;
+ const note=document.createElement('div');
+ note.setAttribute('role','status');note.textContent='Restoring graphics…';
+ note.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#0d2035;color:white';
+ function clear(){
+  clearTimeout(timer);pending=false;note.remove()
+ }
+ function arm(){
+  clearTimeout(timer);
+  if(pending&&!document.hidden)timer=setTimeout(()=>{
+   clear();fail(Error('Graphics context lost. Please retry.'))
+  },timeout)
+ }
+ canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();if(pending)return;
+  pending=true;canvas.parentNode?.append(note);arm()
+ },{signal});
+ canvas.addEventListener('webglcontextrestored',()=>{
+  if(!pending)return;
+  clear();
+  try{resume()}catch(error){fail(error)}
+ },{signal});
+ document.addEventListener('visibilitychange',arm,{signal});
+ signal.addEventListener('abort',clear,{once:true});
+ return ()=>pending
+}
+
 export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
- let refreshQuality,applyMeter;
+ let refreshQuality,applyMeter,fitting517,recovering517;
  function configure(patch){
   const wasLight=prefs.light,wasMeter=prefs.showFps;
   for(const k of Object.keys(defaults)){
@@ -727,16 +803,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
  }
  const touchPrompt=window.matchMedia?.('(pointer:coarse)');
- const hud153=container.closest('#bw')?.querySelector('.bw-use');
- let last153=-1;
  function bubbles(){
-  // Project the top of the local avatar through the current camera. Even
-  // while looking straight down, keep the lower half free for the thumbs.
-  if(hud153&&touchPrompt?.matches&&!hud153.hidden&&hud153.querySelector('[data-station]:not([hidden]):not([data-station=""])')){
-   B.copy(player.pivot.position);B.y+=(player.model?.height||1.83)+.24;B.project(cam);
-   const h=B.z<1&&B.z>-1&&player.pivot.visible?Math.round(Math.min(.46*height,height*.5*(1-B.y)-9)):Math.round(.34*height);
-   if(h!==last153){last153=h;hud153.classList.toggle('tight153',h<(container.closest('#bw')?.querySelector('.q517-hud:not([hidden])')?232:218));hud153.style.setProperty('--above-head',h+'px')}
-  }
   if(player.speech&&!player.tag){
    const p=player.pivot.position;
    B.copy(p);B.y+=(player.model?.height||1.8)+.22;B.project(cam);
@@ -784,6 +851,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  let latestPickup12=0,velocityZoom12=0;
  function tick(now){
   if(dead)return;
+  if(recovering517?.()){prev=now;frame=requestAnimationFrame(tick);return}
   try{
    const sceneDelta=prev?Math.max(0,(now-prev)/1000):0,dt=Math.min(sceneDelta,.09);prev=now;time+=dt;
    vaultStation.begin();
@@ -1002,7 +1070,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    course?.tick(time,cam,p,!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
    stall(dt,time,p);fair?.update?.(dt,time,m);water(time);water.depth517(cam,time,!!surf.patrol.stunt?.free);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    ambient?.(time,dt,cam,p,others,quiet?null:town?.aim148,quiet,self517);
-   if(!arcade){vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
+   if(!arcade){fitting517?.flush();vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
@@ -1011,8 +1079,12 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  try{
   container.append(root);report(.03);signal.throwIfAborted();
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
+  if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
+   fitting517=fittingFrames517(renderer,signal);
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);
-  canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
+  if(fitting517&&(/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<650))
+   recovering517=watchGraphics517(canvas,signal,fail,()=>size());
+  else canvas.addEventListener('webglcontextlost',()=>fail(Error('Graphics context lost. Please retry.')),{signal});
   const size=resizeDisplay=()=>{
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
    // Match the display up to native 4K on desktop. Keep a smaller backing
@@ -1061,7 +1133,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   questSpot:id=>dead?-1:course.set(id),
+   fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;

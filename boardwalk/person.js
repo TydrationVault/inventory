@@ -240,12 +240,48 @@ vec3 move516(vec3 p) {
   return transpose(mat4(bones[i],bones[i+1],bones[i+2],vec4(0.,0.,0.,1.)));
  }
  #endif
+ #ifdef SKIRT
+ mat4 mixLeg(mat4 a, mat4 b,float t){return a*(1.-t)+b*t;}
+ #endif
  void main(){
  mat4 m=mat4(1.);
  #ifdef FLEX
  m=skin(ids.x)*weights.x+skin(ids.y)*weights.y+skin(ids.z)*weights.z+skin(ids.w)*weights.w;
  #endif
  vec3 local=move516(position),n=normal;
+ #ifdef SKIRT
+ // Form a continuous shell around both legs. A weighted average of
+ // opposite strides puts the cloth inside the leading thigh. Select
+ // the outer leg in the panel's radial direction, easing over the seam.
+ float loose=1.-smoothstep(.815,.956,local.y);
+ float shin=1.-smoothstep(.34,.59,local.y);
+ mat4 leftLeg=mixLeg(skin(float(LTHIGH)),skin(float(LSHIN)),shin);
+ mat4 rightLeg=mixLeg(skin(float(RTHIGH)),skin(float(RSHIN)),shin);
+ vec3 mid=vec3(.102,local.y,.01);
+ vec3 delta=(leftLeg*vec4(mid,1.)-rightLeg*vec4(-mid.x,mid.yz,1.)).xyz;
+ mat4 hips=skin(float(PELVIS));
+ vec3 outward=normalize(mat3(hips)*vec3(local.x,0.,local.z*1.45));
+ float side=smoothstep(-.145,.145,dot(delta,outward));
+ mat4 panel=mixLeg(rightLeg,leftLeg,side);
+ // Keep a long skirt hanging over a bent knee. Rotate the cloth
+ // less than the shin while following the leg centre, so it can't
+ // fold back on itself when the foot swings up behind the knee.
+ float hang=(1.-smoothstep(.36,.55,local.y));
+ vec4 axis=vec4(mix(-.102,.102,side),local.y,.01,1.);
+ mat4 fabric=mixLeg(panel,hips,.31*hang);
+ fabric[3].xyz+=(panel*axis-fabric*axis).xyz;
+ panel=fabric;
+ float swing=clamp((length(delta)-.202)*3.4,0.,1.);
+ local.z*=1.+loose*(.065+.08*swing-.03*hang);
+ local.y-=loose*(1.-hang)*swing*.009;
+ local.x*=1.+loose*(.024+.065*swing);
+ m=mixLeg(m,panel,loose);
+ // Keep the trailing part of the hem lower through the recovery
+ // phase and give it enough sweep to clear the rising heel.
+ vec3 down=normalize(-hips[1].xyz);
+ vec3 diff=(m*vec4(axis.xyz,1.)-hips*vec4(axis.xyz,1.)).xyz;
+ m[3].xyz+=down*max(0.,-dot(diff,down))*hang*.065;
+ #endif
  #ifdef HANDS
  float signHand=sign(position.x);
  float grip=signHand<0.?fingers.x:fingers.y;
@@ -348,7 +384,19 @@ export async function person(avatar,signal){
  group.position.y=.001-sole*scale;
  function part(x,hide){
   const {A,e,t,slot}=x;
-  const indices=visibleIndices(A,e,hide);if(!indices.length)return;
+  let indices=visibleIndices(A,e,hide);if(!indices.length)return;
+  if(slot==='body'&&hem?.k.startsWith('bottom/longskirt')){
+   // Everything above mid-calf is enclosed by the full-length cut.
+   // Keep the ankles, footwear and lower legs visible below the hem.
+   const exposed=[];
+   for(let i=0;i<indices.length;i+=3){
+    const a=indices[i],b=indices[i+1],c=indices[i+2];
+    const y=A.pos[a*3+1],z=A.pos[b*3+1],w=A.pos[c*3+1];
+    if(Math.min(y,z,w)>.26&&Math.max(y,z,w)<.866&&Math.abs(A.pos[a*3])<.226)continue;
+    exposed.push(a,b,c)
+   }
+   indices=new Uint16Array(exposed)
+  }
   const g=new T.BufferGeometry();
   const attribute=(name,data,n)=>g.setAttribute(name,new T.BufferAttribute(data,n));
   if(A.grasp)attribute('grasp',A.grasp,4);attribute('position',A.pos,3);attribute('normal',A.nrm,3);attribute('uv',A.uv,2);if(A.motion516)attribute('motion516',A.motion516,4);
@@ -361,6 +409,14 @@ export async function person(avatar,signal){
     time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
     map:{value:tex},bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}
   }});
+  if(slot==='bottom'&&A.skin&&/^(?:mini|long)?skirt(?:-|$)/.test(x.k.split('/')[1])){
+   const names=Array.from(A.joints,j=>A.names[j].split(':').pop());
+   const bones={PELVIS:'Hips',LTHIGH:'LeftUpLeg',RTHIGH:'RightUpLeg',LSHIN:'LeftLeg',RSHIN:'RightLeg'};
+   for(const key in bones)bones[key]=names.indexOf(bones[key]);
+   if(Object.values(bones).every(n=>n>=0&&n<28)){
+    Object.assign(mat.defines,bones,{SKIRT:1});mat.side=T.DoubleSide
+   }
+  }
   mat.defaultAttributeValues.motion516=[0,0,0,0];
   if(slot==='body'){
    mat.uniforms.fingers={value:v.fingers};
@@ -368,6 +424,21 @@ export async function person(avatar,signal){
   }
   const mesh=new T.Mesh(g,mat); mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;
   mesh.userData.design516=x.design516;group.add(mesh);pieces.push({mesh,x})
+ }
+ // An opaque matching lining under the moving hem joins the two
+ // thigh openings without drawing bare hip geometry through the waist.
+ const hem=cfg.parts.find(x=>x.slot==='bottom'&&/^bottom\/(?:mini|long)?skirt(?:-|$)/.test(x.k));
+ if(hem&&!hem.k.startsWith('bottom/longskirt')&&v.body.area){
+  const b=v.body,inside=[];
+  for(let i=0;i<b.area.length;i++){
+   if(b.area[i]!=='hips')continue;
+   const a=b.idx[i*3],c=b.idx[i*3+1],d=b.idx[i*3+2];
+   if(Math.max(b.pos[a*3+1],b.pos[c*3+1],b.pos[d*3+1])<.95)inside.push(a,c,d)
+  }
+  if(inside.length){
+   const color=(hem.design516?[.23,.23,.28]:hem.t[0]).map(v=>v*.74);
+   part({A:{...b,area:null,idx:new Uint16Array(inside)},e:{twoSided:true},t:[color,color],slot:'lining'},[])
+  }
  }
  part({A:v.body,e:cfg.eb,t:[cfg.skin,cfg.skin],slot:'body'},cfg.cover);
  for(const x of cfg.parts)if(!cfg.hide.includes(x.slot))part(x,cfg.hide);

@@ -9,13 +9,44 @@ import {person} from './person.js?v=519c85d9ec';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
 const accents=[0x2477ff,0xff486a],cut=(x,a,b)=>Math.min(b,Math.max(a,x)),round=x=>Math.round(x*100)/100;
 const group=(p,x=0,y=0,z=0)=>{let a=new T.Group();p.add(a);a.position.set(x,y,z);return a};
-function free(o){o?.removeFromParent();o?.traverse(n=>{n.geometry?.dispose();n.material?.map?.dispose();n.material?.dispose()})}
+// The outdoor scene stays resident. Keep only the crowd detail phones can show.
+const compactHall=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+function free(o){
+ o?.removeFromParent();
+ const maps=new Set();
+ o?.traverse(n=>{
+  n.geometry?.dispose();
+  const m=n.material;
+  if(!m)return;
+  // Avatar textures are shader uniforms. The club floor shares its map
+  // with the trim, and all sections share one spectator atlas.
+  for(const map of [m.map,m.uniforms?.map?.value,m.uniforms?.finishes?.value]){
+   if(!map||maps.has(map))continue;
+   maps.add(map);map.dispose();
+   if(map.isCanvasTexture)map.image.width=map.image.height=0
+  }
+  m.dispose()
+ })
+}
+// WebKit may refuse an auxiliary 2D surface while WebGL is still healthy.
+// Leave the room and its controls running, even if a decal cannot be drawn.
+function inkContext517(canvas){
+ try{const g=canvas.getContext('2d');if(g)return g}catch{}
+ canvas.width=canvas.height=0;
+ return null
+}
+function flatMap517(...rgba){
+ const map=new T.DataTexture(new Uint8Array(rgba),1,1);
+ map.needsUpdate=true;return map
+}
 function board(p,x,y,z,w,h,title,sub='',yaw=0,color='#ffca67',size=1024,raised=false){
+ if(compactHall)size=Math.min(size,640);
  const c=document.createElement('canvas');c.width=size;c.height=Math.round(size*h/w);
- const g=c.getContext('2d'),W=c.width,H=c.height;
- const plate=new T.Mesh(new T.PlaneGeometry(w,h),signInk(c));
+ const g=inkContext517(c),W=c.width,H=c.height;
+ const plate=new T.Mesh(new T.PlaneGeometry(w,h),g?signInk(c):new T.MeshBasicMaterial({color:midnight}));
  plate.position.set(x,y,z);plate.rotation.y=yaw;p.add(plate);
  function draw(t,l){
+  if(!g)return;
   const grad=g.createLinearGradient(0,0,W,H);
   grad.addColorStop(0,'#08131e');grad.addColorStop(.48,'#1e364e');grad.addColorStop(1,'#03111d');
   g.fillStyle=grad;g.fillRect(0,0,W,H);
@@ -428,11 +459,15 @@ function grandstand(room,steel,led,fans,rnd,fit){
 function finishes(){
  const {models:villaAssets,tiles:clubSamples}=interiorArt();
  const canvas=document.createElement('canvas');canvas.width=canvas.height=384;
- const g=canvas.getContext('2d');g.fillStyle='#c1a480';g.fillRect(0,0,384,384);
- const map=new T.CanvasTexture(canvas),sheet=new Image();
+ const g=inkContext517(canvas);
+ const map=g?new T.CanvasTexture(canvas):flatMap517(193,164,128,255);
  map.wrapS=map.wrapT=1000; // Three.js RepeatWrapping
  map.anisotropy=4;
- sheet.onload=()=>{g.drawImage(sheet,0,0);map.needsUpdate=true};sheet.src=clubSamples;
+ if(g){
+  g.fillStyle='#c1a480';g.fillRect(0,0,384,384);
+  const sheet=new Image();
+  sheet.onload=()=>{if(canvas.width){g.drawImage(sheet,0,0);map.needsUpdate=true}};sheet.src=clubSamples
+ }
  const catalog=villaAssets.map(src=>{
   const d=new DataView(Uint8Array.from(atob(src),c=>c.charCodeAt(0)).buffer);
   let i=0;
@@ -571,9 +606,12 @@ function crest(g,x,y,r,ink){
  g.restore()
 }
 function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=false){
- const c=document.createElement('canvas');[c.width,c.height]=dims;
- const g=c.getContext('2d');bake(g,...dims);
- const ink=signInk(c,{transparent,depthWrite:!transparent});
+ const c=document.createElement('canvas'),density=compactHall&&Math.max(...dims)>512?.5:1;
+ c.width=Math.ceil(dims[0]*density);c.height=Math.ceil(dims[1]*density);
+ const g=inkContext517(c);
+ if(g){g.scale(density,density);bake(g,...dims)}
+ const ink=g?signInk(c,{transparent,depthWrite:!transparent}):
+  new T.MeshBasicMaterial({color:midnight,visible:!transparent});
  const segments=flat&&w>12?12:1;
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h,segments,segments),ink);
  mesh.position.set(...at);mesh.rotation.y=yaw;if(flat)mesh.rotateX(-pi/2);
@@ -1055,7 +1093,8 @@ const seatsFragment=`
 // mipmapped into the skin when the camera is at the opposite stand.
 function expressions(){
  const c=document.createElement('canvas');c.width=512;c.height=512;
- const g=c.getContext('2d');
+ const g=inkContext517(c);
+ if(!g)return flatMap517(0,0,0,0);
  function oval(x,y,w,h,color){
   g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill()
  }
@@ -1093,9 +1132,13 @@ function seatSections(parent){
   uniforms:{map:{value:expressions()},elapsed:{value:0},excitement:{value:0}}});
  material.map=material.uniforms.map.value;
  const batches=new Map(),sections=[];
+ let sector;
  function seat(x,y,z,yaw,rnd){
   // Keep independently culled sections narrow along each aisle.
   const cs=Math.cos(yaw),sn=Math.sin(yaw),X=x*cs-z*sn,Z=z*cs+x*sn;
+  // Convert each stand to typed buffers before starting the next. Holding
+  // all 499 crowd members as expandable JS arrays creates a large entry spike.
+  if(compactHall&&sector!==yaw){build();sector=yaw}
   const id=yaw+'/'+Math.floor(X/8);
   let b=batches.get(id);
   if(!b){b={yaw,p:[],index:[],distant:[],color:[],arm:[],life:[],uv:[]};batches.set(id,b)}
@@ -1115,10 +1158,17 @@ function seatSections(parent){
   // A profile station gives centre, two radii, optional fabric colour.
   // Vertical profiles travel up, horizontal ones travel toward the knees.
   function form(color,rows,n=7,axis=0,limb=0,head=false,portrait=false,fixed=false){
+   if(compactHall){
+    // Build the far silhouette directly, including both articulated arms,
+    // rather than allocating close vertices and hiding them with drawRange.
+    if((head&&n<8&&!portrait)||n<6||rows.length<3)return;
+    n=portrait?6:4;
+    if(rows.length>3)rows=[rows[0],rows[Math.floor(rows.length*.5)],rows[rows.length-1]]
+   }
    const base=b.p.length/3;
    // Preserve the shape of the torso, limbs and head at the far rail.
    // Individual eyelashes, noses, thumbs and sleeve seams are subpixel here.
-   if((!head||n>=8||portrait)&&n>=6&&rows.length>=3){
+   if(!compactHall&&(!head||n>=8||portrait)&&n>=6&&rows.length>=3){
     const m=portrait?6:4;
     let prev=0;
     for(let j=1;j<rows.length;j++){
@@ -1205,7 +1255,8 @@ function seatSections(parent){
    geom.setAttribute('tint',new T.BufferAttribute(new Uint8Array(b.color),3,true));
    geom.setIndex(b.index);geom.computeVertexNormals();geom.computeBoundingSphere();geom.boundingSphere.radius+=.8;
    const close=b.index.length,far=b.distant.length;
-   geom.setIndex(b.index.concat(b.distant));geom.setDrawRange(0,close);
+   if(far)geom.setIndex(b.index.concat(b.distant));
+   geom.setDrawRange(0,close);
    const middle=geom.boundingSphere.center.clone().applyAxisAngle(new V(0,1,0),b.yaw);
    sections.push({geom,close,far,middle});
    const mesh=new T.Mesh(geom,material);mesh.name='Arena spectators';mesh.rotation.y=b.yaw;parent.add(mesh)
@@ -1216,6 +1267,7 @@ function seatSections(parent){
   material.uniforms.elapsed.value=t;material.uniforms.excitement.value=cheer;
   if(!camera)return;
   for(const {geom,close,far,middle} of sections){
+   if(!far)continue;
    if(camera.position.distanceToSquared(middle)<202)geom.setDrawRange(0,close);
    else geom.setDrawRange(close,far)
   }
@@ -1320,7 +1372,9 @@ function spectator(hall,api,camera){
  // elemental renderers as the duel, with the local camera facing the art.
  function sprite12(){
   const canvas=document.createElement('canvas');canvas.width=270;canvas.height=240;
-  const ctx=canvas.getContext('2d'),map=new T.CanvasTexture(canvas);
+  const ctx=inkContext517(canvas);
+  if(!ctx)return false; // Cache the failed slot until the next match.
+  const map=new T.CanvasTexture(canvas);
   map.generateMipmaps=false;map.minFilter=map.magFilter;map.colorSpace=T.SRGBColorSpace;
   const node=new T.Mesh(new T.PlaneGeometry(1,1).translate(0,.1875,0),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false}));
   node.renderOrder=5;node.name='Ringside spell';mount.add(node);
@@ -1336,6 +1390,7 @@ function spectator(hall,api,camera){
     continue
    }
    slot??=effects[j]=sprite12();
+   if(!slot)continue;
    const {ctx,node,map}=slot;
    const phase=f.phase||'flight',hit=phase==='hit',i=f.i===1?1:0;
    const side=d.fighters[i],target=d.fighters[1-i];
@@ -1633,12 +1688,14 @@ export function arenaFacade(env){
   localPos(0,0,spawnZ,pi);hall.masks.visible=true;
   env.audio?.arena516?.('hall');scores()
  }
- function fight(){if(!inside)return;hide();stage.clear();retire(podium?.id);podium=null;openId="";fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=true}
+ function fight(){if(!inside)return;fightLens=0;hide();stage.clear();retire(podium?.id);podium=null;openId="";fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=true}
  function leave(force=false){
   if(!inside||(!force&&fighting))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
   release();stands?.close();stands=null;env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
-  api.leave();layer?.remove();stage?.clear();free(hall.room);models.clear();local=hall=null;calls++
+  api.leave();layer?.remove();stage?.clear();free(hall.room);models.clear();
+  // The stage closure owns the mount and its entire parent scene.
+  stage=local=hall=null;calls++
  }
  function place(where,watch){
   if(!inside)return;
@@ -1746,6 +1803,7 @@ export function arenaFacade(env){
  function hallMenu(){
   card('Arena menu');
   btn(menu,'Players',showPlayers12,'wide');
+  btn(menu,'Voice settings',()=>{hide();api.voiceSettings()},'wide');
   btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
   btn(menu,'Meet the trainer',trainer,'wide');
   lane(['Watch',choice,'Cheer',()=>{hide();emote517('cheer')},
@@ -1848,7 +1906,7 @@ export function arenaFacade(env){
   prompt=btn(layer,'',()=>near()(),'gold hContext');prompt.hidden=true;
   orbitTools=node(layer,'div','hOrbit');orbitTools.hidden=true;
   btn(orbitTools,'−',()=>zoomBy(.202)).setAttribute('aria-label','Zoom out');
-  btn(orbitTools,'Centre',centreSeat);
+  btn(orbitTools,'Centre',()=>{if(watching())centreSeat();else zoomTarget=standardRadius()});
   btn(orbitTools,'+',()=>zoomBy(-.202)).setAttribute('aria-label','Zoom in');
   if(window.quests517){
    // 5.17. Stories ask for a wave or a clap in here. Same smiley and wheel as outside.
@@ -1863,7 +1921,7 @@ export function arenaFacade(env){
   layer.onpointerdown=e=>{
    if(!menu.hidden&&e.target===layer){hide();return}
    if(e.target!==layer||e.button!==0)return;
-   if(e.pointerType==='touch'&&watching()){
+   if(e.pointerType==='touch'){
     if(fingers.size>=2)return;
     fingers.set(e.pointerId,[e.clientX,e.clientY]);layer.setPointerCapture(e.pointerId);
     if(fingers.size===2){
@@ -1911,7 +1969,9 @@ export function arenaFacade(env){
  function standardRadius(){return env.root.clientWidth<.9*env.root.clientHeight?4.35:3.95}
  const watching=()=>pose==='sit'||pose==='rail';
  let watchingZoom=1,zoomGoal=1,panX=0,panZ=0,orbitTools,prompt,closeHint='',pinch=null,frameWidth=0;
- const fingers=new Map();
+ const fingers=new Map(), touchHall=matchMedia('(pointer: coarse), (max-width: 760px)');
+ let fightLens=0;
+ function zoomFight(step){if(fighting)fightLens=cut(fightLens+step,0,4)}
  function centreSeat(){
   angle=pose==='sit'?0:Math.sign(local.pivot.position.x)*1.17;
   tilt=pose==='sit'?.193:.364;watchingZoom=zoomGoal=1;turn=look=panX=panZ=frameWidth=0;
@@ -1948,7 +2008,8 @@ export function arenaFacade(env){
    const label=(key?key+'   ·   ':'')+context;
    if(prompt.textContent!==label)prompt.textContent=label
   }
-  if(orbitTools.hidden===watching())orbitTools.hidden=!watching();
+  const showZoom=watching()||touchHall.matches;
+  if(orbitTools.hidden===showZoom)orbitTools.hidden=!showZoom;
   return f
  }
  function shortcut(e){
@@ -2142,7 +2203,8 @@ export function arenaFacade(env){
  const solids=cameraSolids(),direction=new V();
  function view(v,asp,lens,out,t){
   if(!v.actors[1])return lens;
-  const vf=ringside(v,asp,out,t);
+  // Both the character canvas and the ring must use exactly this projection.
+  const vf=ringside(v,asp,out,t)+(fighting&&!v.finish5166?fightLens*pi/36:0);
   fov=vf*180/pi;eye=out.slice();focus=t.slice();return vf
  }
  function orbitDistance(length,dt){
@@ -2285,10 +2347,18 @@ export function arenaFacade(env){
  }catch{}
  function voiceRange(id){
   const p=peers.get(id);
-  if(!inside||fighting||!local||!p||p.busy||p.duel||p.off||p.until<=performance.now()||!others.has(id))return Infinity;
-  return local.pivot.position.distanceTo(new V(p.x,p.y,p.z))
+  if(!inside||!local||!p||p.off||p.until<=performance.now()||!others.has(id))return Infinity;
+  // Active bouts are heard at the ring, never at an absent fighter's lobby position.
+  // Keep private practice sessions and unverified bouts out of proximity.
+  if((p.busy||p.duel)&&(!p.busy||!p.duel||p.duel.end))return Infinity;
+  const here=local.pivot.position;
+  if(!fighting&&!p.busy)return here.distanceTo(new V(p.x,p.y,p.z));
+  if(fighting&&p.busy)return 0;
+  // Measure from the nearest ring edge so the front row is in range.
+  const a=fighting?p:here;
+  return Math.hypot(Math.max(0,Math.abs(a.x)-ringX),a.y-deck,Math.max(0,Math.abs(a.z)-ringZ))
  }
- window.openArena516=start;window.hall516={place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
+ window.openArena516=start;window.hall516={zoomFight,place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
  return {tick,dispose,voiceRange,hasVisitor:id=>peers.has(id)}
 }
 

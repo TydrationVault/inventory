@@ -187,7 +187,7 @@ function pup(id){
  }
  const wagSeed=Math.random()*8;
  let sit=0,lie=0,paw=0,eat=0,joy=0,gait=0,run=0,phase=0,step=0;
- function update(dt,action,speed,t,age,tag){
+ function update(dt,action,speed,t,age,tag,look){
   const gain=1-exp(-dt*10);
   sit=mix(sit,+(action==='sit'||action==='paw'),gain);
   lie=mix(lie,+(action==='lie'),gain);
@@ -211,11 +211,11 @@ function pup(id){
   torso.rotation.x=atan2(hy-sy,sz-hz);
   torso.scale.z=hypot(hy-sy,sz-hz)/.44;
   // Neck hinges at the shoulders, with independent jaw, eye and ear motion.
-  const tilt=.53+eat*(french?1.01:1.79)+lie*.28+run*.26+.035*beat-joy*.22;
+  const tilt=.53+eat*(french?1.01:1.79)+lie*.28+run*.26+.035*beat-joy*.22-look*.32;
   neck.position.set(0,sy,sz);neck.scale.x=width;neck.rotation.x=tilt;
   head.position.set(0,sy+.276*cos(tilt),sz+.276*sin(tilt));
-  head.rotation.set(.036*breath-.16*sit+eat*(.51+.08*sin(t*11))-.22*joy,
-    .144*sin(t*1.38+wagSeed)*(1-eat)*(1-gait),.08*cos(t*.85+wagSeed)+joy*.13*sin(t*9));
+  head.rotation.set(.036*breath-.16*sit+eat*(.51+.08*sin(t*11))-.22*joy-look*(1-.24*sit-.35*joy),
+    .144*sin(t*1.38+wagSeed)*(1-eat)*(1-gait)*(1-1.6*look),.08*cos(t*.85+wagSeed)+joy*.13*sin(t*9));
   eyes.scale.y=1-.985*max(0,1-Math.abs((t+wagSeed)%4.32-.17)/.088);
   jaw.rotation.x=.1+.06*sin(10*t)+.12*joy+.12*run-.21*eat;
   for(let i=0;i<2;i++){
@@ -409,16 +409,20 @@ export function petArt(breed,opts={}){
  const id=Object.hasOwn(BREEDS,breed)?breed:'shepherd',size=BREEDS[id][0];
  const group=segment(),pivot=segment(group),rig=segment(pivot),{tag,collar,attach}=makeTag();
  const model=pup(id),height=model.height;
- let active=model,dead=false,age=0,action='idle',t=0;
+ let active=model,dead=false,age=0,action='idle',t=0,look=0;
  rig.scale.setScalar(size);rig.add(shadow(),tag);pivot.add(active.mesh);
  collar(opts.name,opts.color);
- function update(dt,next='idle',speed=0,cueAge){
+ function update(dt,next='idle',speed=0,cueAge,attention=0){
   if(dead)return;
   dt=max(0,min(dt,.25));t+=dt;
   if(next!==action){action=next;age=0}
   age=next==="paw"&&Number.isFinite(cueAge)?cueAge:age+dt;
   pivot.rotation.y=action==='spin'?TAU*ease(age/1.25):0;
-  active.update(dt,action,speed,t,age,tag);
+  // The same bounded head lift drives the immediate and streamed breeds.
+  // Let the nose follow the spin and return to the cue as the feet settle.
+  const target=action==='eat'?0:action==='spin'&&age<1.12?attention*.14:attention;
+  look=mix(look,target,1-exp(-dt*11));
+  active.update(dt,action,speed,t,age,tag,look);
  }
  function dispose(){if(!dead){dead=true;release(group)}}
  update(0);
@@ -529,7 +533,7 @@ async function loadPacked(id,height){
  const collarDepth={shepherd:.96,golden:1.09,labrador:.87,frenchie:.93,rottweiler:.93}[id];
  const neck=A.names.findIndex(n=>/neck/i.test(n)),head=A.names.findIndex(n=>/head/i.test(n)&&!/end/i.test(n));
  let started=false,phase=0,prev=null,frontLeg=A.front??-1,pawLift=0,tailSwing=0;
- function update(dt,action,speed,t,age,tag){
+ function update(dt,action,speed,t,age,tag,look){
   const spinning=action==='spin'&&age<1.25;
   const substitute=action==='run'||action==='trot'?clips.trot||clips.walk:
     action==='paw'||action==='lie'?clips.sit:clips.idle;
@@ -578,6 +582,15 @@ async function loadPacked(id,height){
    for(let f=r;f<r+4;f++)R[f]/=norm;
    trs(local,0,P,j,R,r,S,j);
    if(p<0)W.set(local,16*i);else mul(W,16*i,W,16*p,local,0);
+   if((i===neck||i===head)&&look>.001){
+    // Rotate the two pivots in model space before evaluating descendants.
+    // This preserves joint lengths, animated paws, jaw and fitted collar.
+    const angle=-look*(i===neck?.32:.68),s=sin(angle),c=cos(angle);
+    for(let col=0;col<3;col++){
+     const j=16*i+4*col,y=W[j+1],z=W[j+2];
+     W[j+1]=y*c-z*s;W[j+2]=y*s+z*c
+    }
+   }
    if(i===A.tail&&tailSwing>.002){
     const a=.58*tailSwing*sin(t*18);
     for(let c=0;c<3;c++){

@@ -61,7 +61,7 @@ export const portrait5165=(()=>{
   function lipLine(x){
    const u=clamp(x/w,-1,1),q=abs(u),k=1-u*u,b=sqrt(k);
    const cupid=1.1*G((q-.27)/.19)-.55*G(q/.18);
-   const line=32.3+lift*u*u+tilt*u-.51*cos(7*u)*k+.07*G(q/.11)-.7*q*q;
+   const line=32.3+(lift+(f&&c.mouth==='smile'?2.2:0))*u*u+tilt*u-.51*cos(7*u)*k+.07*G(q/.11)-.7*q*q;
    const lo=line-.55*open*k,hi=line+.45*open*k;
    const top=hi+(5.67+.88*f)*k*pout+.67*b+cupid*k;
    const bottom=lo-(8.33+1.02*f)*k*pout-.67*b;
@@ -98,6 +98,10 @@ export const portrait5165=(()=>{
    for(let i=0,k=0;i<pos.length;i+=3,k+=2){
     let x=pos[i]*1000,y=pos[i+1]*1000,z=pos[i+2]*1000;
     const near=smooth((z+18)/63),t=clamp(x/A.w,-1,1);
+    if(A.f){
+     const cheekPad=near*G((abs(x)-45)/23)*G((y-72)/21);
+     x+=1.4*cheekPad*x/45;z+=2.1*cheekPad
+    }
     x+=near*x/60*(jaw*G((y-23)/31)+cheek*G((y-69)/33));
     z+=near*bridge*G(x/15)*G((y-82)/32);
     y+=near*G((y-32)/18)*(A.lift*t*t+A.tilt*t)*smooth((A.w+12-abs(x))/12);
@@ -107,6 +111,13 @@ export const portrait5165=(()=>{
    // Duplicate UVs on the rear hemisphere so no face pigment can
    // appear underneath the hair or on the back of a shaved head.
    const back=new Map(),I=idx.slice(),U=Array.from(uv),P=Array.from(pos),N=Array.from(B.nrm);
+   if(A.f){
+    const n=anatomy5165.normals(pos,idx);
+    for(let k=0;k<N.length;k+=3){
+     const mask=smooth((pos[k+2]-.025)/.04)*G((abs(pos[k])-.04)/.034)*G((pos[k+1]-.087)/.041);
+     for(let a=k;a<k+3;a++)N[a]+=mask*(.55*n[a]+(a===k+2?.45:0)-N[a])
+    }
+   }
    for(let i=0;i<idx.length;i+=3){
     const a=3*idx[i],b=3*idx[i+1],d=3*idx[i+2];
     if(pos[a+2]+pos[b+2]+pos[d+2]<.056){
@@ -174,19 +185,19 @@ export const portrait5165=(()=>{
   wash(0,35,40,24,light,.15);
   wash(0,53,18,7,shade,.14);
   wash(0,63,24,14,warm,.31);
-  wash(0,94,10,34,light,.31);
+  wash(0,94,10,34,light,f?.17:.31);
   wash(-1,67,6,4.2,light,.45);
   for(const s of [-1,1]){
    wash(65*s,143,24,40,shade,.12);
    wash(50*s,81,32,24,warm,.31+.07*f,s*.2);
    wash(53*s,92,22,11,light,.16,s*.13);
-   wash(59*s,51,17,35,shade,.155,-s*.33);
-   wash(36*s,110,37,26,shade,.185);
-   wash(27*s,106,20,14,shade,.149,s*.18);
-   wash(38*s,107,25,17,mix(shade,[.14,.10,.23],.32),.16);
-   wash(31*s,97,22,8,shade,.11,s*-.26);
-   wash(44*s,124,32,17,shade,.20);
-   wash(23*s,114,15,12,shade,.2);
+   wash(59*s,51,17,35,shade,f?.05:.155,-s*.33);
+   wash(36*s,110,37,26,shade,f?.041:.185);
+   wash(27*s,106,20,14,shade,f?.033:.149,s*.18);
+   wash(38*s,107,25,17,mix(shade,[.14,.10,.23],.32),f?.02:.16);
+   wash(31*s,97,22,8,f?light:shade,f?.17:.11,s*-.26);
+   wash(44*s,124,32,17,shade,f?.061:.20);
+   wash(23*s,114,15,12,shade,f?.042:.2);
    wash(19*s,101,10,11,warm,.2);
    wash(14*s,88,7,18,shade,.156,-s*.13);
    wash(18*s,64,5.3,10,shade,.28,s*.2);
@@ -308,14 +319,14 @@ export const portrait5165=(()=>{
  function eyes(cfg,A,shut){
   const f=A.f,depth=(x,y)=>88.5-(abs(x)-34)*.297-.008*(abs(x)-34)**2+f*.6,kind=cfg.c.eyes,long=kind==='lashes';
   const eye=surface(),lid=surface(),{g,swatch}=atlas();
-  const lash=swatch(mix(hex(cfg.c.hairColor),[.075,.035,.029],.57));
+  const lash=swatch(mix(hex(cfg.c.hairColor),[.075,.035,.029],f?.83:.57));
   const crease=swatch(mix(cfg.skin,[.16,.054,.047],.62));
   const skin=swatch(mix(cfg.skin,[.25,.092,.071],.25));
   const tear=swatch(mix(cfg.skin,[.62,.25,.214],.61));
   const low=swatch(mix(cfg.skin,[.51,.18,.15],.28));
   const lift=kind==='almond'?2.18:kind==='happy'?1.68:.96;
-  const height=(kind==='wide'?1.29:kind==='round'?1.19:kind==='almond'?.8:kind==='sleepy'?.46:kind==='hooded'?.71:kind==='cool'?.63:kind==='angry'?.77:.93)+f*.051;
-  const center=34.7,rx=(kind==='round'?14.56:15.58)+.74*f;
+  const height=(kind==='wide'?1.29:kind==='round'?(f?1.06:1.19):kind==='almond'?.8:kind==='sleepy'?.46:kind==='hooded'?.71:kind==='cool'?.63:kind==='angry'?.77:.93)+f*.051;
+  const center=34.7,rx=(kind==='round'?(f?15.24:14.56):15.58)+.74*f;
   for(const s of [-1,1]){
    const closed=shut||kind==='happy'||kind==='wink'&&s===1;
    function eyeLine(t){
@@ -329,7 +340,7 @@ export const portrait5165=(()=>{
    function cornea(x,y,h){return depth(x,y)+.56+h*(3.3-.033*(y-106.8)**2)}
    if(!closed)eye.patch(24,8,(t,v)=>{
     const {x,bot,top,h}=eyeLine(t),y=lerp(bot,top,v);
-    return [x,y,cornea(x,y,h),.5+(x-s*(center-.68))/34,.5-(y-107.25)/17]
+    return [x,y,cornea(x,y,h),.5+(x-s*(center-.68))/34,.5-(y-107.25)/(f?18.5:17)]
    },s<0);
    if(!closed)lid.patch(7,3,(t,v)=>{
     const {x,bot,top,h}=eyeLine(.003+.099*t),y=lerp(bot,top,v);

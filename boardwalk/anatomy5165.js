@@ -67,7 +67,9 @@ export const anatomy5165=(()=>{
   const pair={};
   for(const sex of ['masc','fem']){
    const b=skeleton();b.url='hm08-5167-'+sex;
-   pair[sex]=piece(b,false);b.cranium=piece({skin:false},true);b.cranium.R=read(Uint16Array,127*97)
+   pair[sex]=piece(b,false);
+   if(sex==='fem')smoothTorso(b);
+   b.cranium=piece({skin:false},true);b.cranium.R=read(Uint16Array,127*97)
   }
   if(o!==bytes.byteLength)throw Error("Human mesh length");
   models=pair
@@ -80,6 +82,39 @@ export const anatomy5165=(()=>{
    await basePromise
   }
   return models[c?.body==='fem'?'fem':'masc']
+ }
+ // Smooth the exposed midriff once in bind space. Use the same spine
+ // weights across each horizontal section to avoid ripples when twisting.
+ function smoothTorso(b){
+  const p=b.pos,idx=b.idx,blend=new Float32Array(p.length/3);
+  for(let i=0;i<blend.length;i++){
+   const k=i*3,x=p[k],y=p[k+1],z=p[k+2];
+   const f=blend[i]=ease((y-1.005)/.062)*ease((1.288-y)/.069)*ease((.188-abs(x))/.04);
+   if(!f)continue;
+   const navel=z>0?bell(x,.006)*bell(y-1.122,.008):0;
+   b.uv[2*i]=b.uv[2*i]*(1-f)+f*(.965-.18*navel);
+   if(f>.98){
+    const lo=y<1.0868?0:1,t=lo?ease((y-1.0868)/.122):ease((y-.9759)/.1109);
+    b.jidx.set([lo,lo+1,0,0],i*4);
+    b.wts.set([1-t,t,0,0],i*4)
+   }
+  }
+  // Relax radial bumps without moving the belt or the hem vertically.
+  const sums=new Float32Array(p.length);
+  for(let pass=0;pass<3;pass++){
+   sums.fill(0);
+   for(let i=0;i<idx.length;i++){
+    const j=idx[i];if(!blend[j])continue;
+    const a=j*3,r=idx[i%3===2?i-2:i+1]*3;
+    sums[a]+=p[r];sums[a+1]++;sums[a+2]+=p[r+2]
+   }
+   for(let i=0;i<p.length;i+=3){
+    if(!sums[i+1])continue;
+    for(const k of [i,i+2])p[k]+=.34*blend[i/3]*(sums[k]/sums[i+1]-p[k])
+   }
+  }
+  const n=normals(p,idx);
+  for(let k=0;k<n.length;k++)b.nrm[k]+=(n[k]-b.nrm[k])*blend[Math.floor(k/3)]
  }
  function skull(c){return models[c.body==='fem'?'fem':'masc'].cranium}
  function normals(p,i){
@@ -113,9 +148,9 @@ export const anatomy5165=(()=>{
   cfg.b={Spine2:pair(chest,depth),Spine1:pair(ribs,depth*.6+ribs*.4),Spine:pair(waist,.69*waist+.31*depth),
     Hips:pair(hips,hips*.81+.19),UpLeg:pair(thigh),Leg:pair(calf),Shoulder:pair(upper),Arm:pair(upper,upper*1.02),
     ForeArm:pair(fore),Hand:pair(.7+.3*fore),Neck:pair(.58+.42*chest)};
-  cfg.sex={...cfg.sex,sh:1+(socket-1)*1.48-.31*fem,hp:1+(hips-1)*.72+.058*fem,
-   Shoulder:pair(1-.16*fem),Arm:pair(1-.162*fem),ForeArm:pair(1-.15*fem),Hand:pair(1-.117*fem),Neck:pair(1-.193*fem)};
-  cfg.sex.Spine=pair(1-.17*fem,1-.143*fem);
+  cfg.sex={...cfg.sex,sh:1+(socket-1)*1.48-.268*fem,hp:1+(hips-1)*.72+.058*fem,
+   Shoulder:pair(1-.16*fem),Arm:pair(1-.125*fem),ForeArm:pair(1-.121*fem),Hand:pair(1-.117*fem),Neck:pair(1-.193*fem)};
+  cfg.sex.Spine=pair(1-.125*fem,1-.116*fem);
   cfg.sex.Hips=pair(1+.018*fem,1+.025*fem);
   if(cfg.shortSleeve||cfg.cover.includes('arms'))cfg.cover.push('upperArm');
   cfg.eb={skin:true,tint:'skin'};

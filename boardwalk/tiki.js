@@ -47,7 +47,7 @@ function cup(b,key,x=0,y=0,z=0,s=1){
 // Three real menu faces. The ocean side has a wide frieze over the
 // opening. Suspended chalkboards face the two approaches along the sand.
 function barSigns(root){
- const menu=[['Lime Fizz',5,'#ceff84'],['Mango Splash',10,'#ffcf61'],['Sunset Swirl',15,'#ff9085']];
+ const menu=[['Lime Fizz',10,'#ceff84'],['Mango Splash',20,'#ffcf61'],['Sunset Swirl',30,'#ff9085']];
  function paint(front){
   const c=document.createElement('canvas');c.width=front?1664:1152;c.height=front?448:608;
   const g=c.getContext('2d'),w=c.width,h=c.height,mid=w/2;
@@ -276,7 +276,7 @@ export function tiki({scene,player,m,me,others,views,audio}){
     seen.delete(id);
     const cup=d.cups.find(c=>c.id===id),hop=d.jumps?.find(c=>c.id===id);
     const until=stamp+Math.max(0,Math.min(180000,(cup?.until_ms||0)-d.now_ms));
-    const jump=stamp+Math.max(0,Math.min(30000,(hop?.until_ms||0)-d.now_ms));
+    const jump=stamp+Math.max(0,Math.min(120000,(hop?.until_ms||0)-d.now_ms));
     const key=until>stamp&&Object.hasOwn(colors,cup?.drink)?cup.drink:null;
     if(props.get(id)?.key!==key)clearPeer(id);
     if(!key&&jump<=stamp)peers.delete(id);else peers.set(id,{key,until,jump})
