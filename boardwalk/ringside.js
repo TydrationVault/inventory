@@ -1,6 +1,4 @@
-// Use the local character as the camera pivot even when fighting from the
-// other side. The forward vector rotates around that pivot on a crossover.
-// The two renderers receive the same eye, target and lens.
+// Local player first, for both halves of a duel.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const smooth=x=>(x=clamp(x,0,1),x*x*(3-2*x));
 const mix=(a,b,f)=>a+(b-a)*f;
@@ -12,40 +10,28 @@ export function ringside(v,asp,out,t,now=performance.now()){
  const salute=end?smooth((age-.45)/1.02):0;
  const settle=end?.panel?smooth((now-end.panel)/660):0;
  const motion=end?.still||v.calm5166;
- const state=v.footCam??={pivot:a.x,dir:Math.sign(span)||1,turn:0,reach:0,jump:0,now};
- const dt=clamp((now-state.now)/1000,0,.21),instant=state.reach===0;
- state.now=now;
- const ease=r=>instant?1:1-Math.exp(-dt*r);
- const distance=Math.abs(span)/sz;
+ // A single elevated chase camera. Both combatants project onto the
+ // same vertical line. Keep the lens and offset invariant through attacks,
+ // jumps, corner pressure and changes of range. Flip only at a crossover.
+ const state=v.footCam??={dir:Math.sign(span)||1};
  if(Math.abs(span)>.045)state.dir=Math.sign(span);
- const dir=state.dir;
- const jump=clamp(Math.max(a.y,b.y*.76)/sz,0,.6);
- state.jump=mix(state.jump,jump,ease(jump>state.jump?21:6));
- // At grappling distance, swing out a little so neither body masks the
- // other. From far away, look down the lane over the fighter's shoulder.
- const fov=mix(mix(52,42,wide),mix(44,34,wide),salute)*Math.PI/180;
+ const fov=mix(mix(58,53,wide),mix(44,34,wide),salute)*Math.PI/180;
  const th=Math.tan(fov*.5),fh=th*asp;
- const want=Math.max(.89+.35*state.jump,.40/asp)/th;
- state.reach=mix(state.reach,want,ease(9));
- const baseTurn=dir*(1.35+.056*(1-wide)-(.51+.18*wide)/(1+.95*distance));
- const crossing=Math.sign(state.turn)!==dir;
- const rate=motion?6:crossing?10:8;
- const turn=instant?baseTurn:state.turn+clamp((baseTurn-state.turn)*ease(rate),-dt*6.7,dt*6.7);
- state.turn=turn;
- state.pivot=clamp(mix(state.pivot,a.x,ease(17)),a.x-.13*sz,a.x+.13*sz);
- let theta=turn,r=state.reach*sz,p=state.pivot;
- // An angular bisector is stable at either end of the lane. Bound the
- // framing correction while the two actors swap their order in depth.
- const flank=Math.atan2((b.x-p)*Math.cos(turn),r+(b.x-p)*Math.sin(turn));
- let lead=clamp(flank*.49,-Math.atan(.445*fh),Math.atan(.445*fh));
- let height=.753+.29*state.jump,above=mix(.29,.6,wide)+.55/(1+distance*distance);
+ const reach=Math.max(1.835,.407/fh);
+ state.turn=state.dir*Math.PI/2;
+ let theta=state.turn,r=reach*sz,p=a.x,lead=0;
+ let height=1.16,above=reach*mix(.375,.408,wide);
+ if(!end){
+  out[0]=a.x-state.dir*r;out[1]=(height+above)*sz;out[2]=0;
+  t[0]=a.x;t[1]=height*sz;t[2]=0;return fov
+ }
  if(end){
   const winner=v.actors[end.win],side=end.side;
   const arc=motion?.5:smooth((age-.66)/2.96);
   theta=mix(theta,-side*mix(.68,.06,arc),salute);
   p=mix(p,winner.x,salute);
-  r=mix(r,sz*(Math.max(mix(.87,.764,wide),.413/asp)+.17*settle)/th,salute);
-  height=mix(height,.635-.12*settle*(1-wide),salute);
+  r=mix(r,sz*(Math.max(mix(.888,.861,wide),.413/asp)+mix(.152,.073,wide)*settle)/th,salute);
+  height=mix(height,mix(.798,.635-.12*(1-wide),settle),salute);
   above=mix(above,.10+.29*settle,salute);
   lead=mix(lead,-Math.atan(.425*fh)*settle*wide,salute)
  }

@@ -1,0 +1,19 @@
+TYdration Vault 5.16.7
+Human base mesh attribution
+
+shore-human5167.bin includes geometry adapted from the MakeHuman project.
+The original hm08 base mesh, adult shape targets and rig weights were
+released under Creative Commons CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+MakeHuman contributors include Manuel Bastioni, Data Collection AB,
+Joel Palmius and Jonas Hauquier.
+https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
+  3dobjs/base.obj
+  rigs/default_weights.mhw
+  targets/macrodetails/caucasian-{male,female}-young.target
+  targets/macrodetails/universal-{male,female}-young-maxmuscle-averageweight.target
+
+Adaptations include the game bind pose, joint weights, clothing clearances,
+wrist and hand alignment, head-local coordinates, baked shading and packing.
+The CC0 dedication of these sources does not cover the game's other assets.

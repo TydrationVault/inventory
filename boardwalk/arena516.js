@@ -1,11 +1,11 @@
-import {ringside,saluteRig} from './ringside.js?v=18cdd21ccb';
+import {ringside,saluteRig} from './ringside.js?v=519c85d9ec';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {amount,radial} from './controls.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
 import {batch,signInk} from './tackle.js?v=18cdd21ccb';
-import {person} from './person.js?v=18cdd21ccb';
+import {person} from './person.js?v=519c85d9ec';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
 const accents=[0x2477ff,0xff486a],cut=(x,a,b)=>Math.min(b,Math.max(a,x)),round=x=>Math.round(x*100)/100;
 const group=(p,x=0,y=0,z=0)=>{let a=new T.Group();p.add(a);a.position.set(x,y,z);return a};
@@ -159,7 +159,7 @@ function facade(scene){
 // the rails and the face of the grandstand. Distances in arena metres.
 const halfX=33,halfZ=31.8,stepX=15.25,stepZ=5.8,nSteps=18,stepRun=nSteps*.37,stepHalf=1.38,
  upperX=stepX+stepRun,upperY=4.41,walkway=3.20,
- seatX=5.15,seatZ=14.85,counterX=7,counterZ=21.25,spawnZ=21.12,
+ seatX=5.15,seatZ=14.85,counterX=7,counterZ=21.25,spawnZ=16.78,
  rowZ=19.2,entry=22.06,cornerCut=7,edgeX=upperX+walkway,north=-rowZ-walkway,south=27.55,
  ringX=9.5,ringZ=9.1,tableX=stepX+3.2,seatFront=5.72-rowZ,duelZ=12.55;
 const stairs=z=>Math.abs(Math.abs(z)-stepZ)<=stepHalf-.29;
@@ -190,6 +190,9 @@ function elevation(x,z,height){
 function cameraSolids(){
  const solids=[],box=(x,y,z,w,h,d)=>solids.push([x-w/2-.12,x+w/2+.12,y-.12,y+h+.12,z-d/2-.12,z+d/2+.12]);
  box(0,0,0,ringX*2+.08,.96,ringZ*2+.08);
+ // The lobby doors and lintel are nearer than the outer shell.
+ box(0,0,28.12,7.28,4.42,.72);
+ box(0,3.24,21.94,6.86,1.18,.32);
  box(0,0,halfZ-1,2*halfX,16,1);
  box(0,0,-rowZ-3,2*halfX,upperY,6);
  box(0,upperY,-rowZ-walkway-3,2*halfX,4,6);
@@ -1237,6 +1240,28 @@ function spectator(hall,api){
   const model=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}));
   model.frustumCulled=false;model.matrixAutoUpdate=false;mount.add(model);return model
  }
+ // Identical curved guard, viewport-independent. This scene uses one mesh
+ // per guarding fighter, tucked under the same scale as the combat bodies.
+ function shieldNode67(){
+  const f=E.guardShape67(),geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(f.pos,3));
+  geo.setAttribute('uv',new T.BufferAttribute(f.uv,2));
+  geo.setIndex(new T.BufferAttribute(f.ix,1));
+  const mesh=new T.Mesh(geo,new T.ShaderMaterial({
+   transparent:true,depthWrite:false,premultipliedAlpha:true,side:T.DoubleSide,
+   uniforms:{state:{value:new V(0,0,1)}},
+   vertexShader:'varying vec2 panel; void main(){panel=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:f.frag
+  }));
+  mesh.material.forceSinglePass=true;mount.add(mesh);return mesh
+ }
+ function defend67(a,M){
+  if(!a.guard||a.name==='ko'){if(a.shield67)a.shield67.visible=false;return}
+  const o=a.shield67??=shieldNode67();
+  const [x,y,z,h]=E.guardAnchor67(a,M);
+  o.visible=true;o.rotation.y=a.yaw;o.scale.setScalar(h);o.position.set(x,y,z);
+  o.material.uniforms.state.value.set(a.t*2.8,0,.75+.25*a.gw)
+ }
  function follow(w,a,M){
   const [p,d,z]=E.place(a,w,M),W=w.W,gy=W.lo+(W.hi-W.lo)*w.grip,k=w.len*a.size/(W.hi-W.lo);
   const [h,j]=E.handleCenter(w,gy),dir=new V(...d),up=new V(...z),x=new V().crossVectors(dir,up);
@@ -1255,7 +1280,7 @@ function spectator(hall,api){
    Promise.all(d.fighters.map(o=>H.load(o.hero))).then(data=>{
     if(token!==generation)return;
     actors=data.map((A,i)=>{
-     const a=E.makeActor(A);
+     const a=E.makeActor(A);a.plant=true;
      if(d.podium)Object.assign(a,{x:0,y:0,yaw:0,size:1.378});
      H.play(a,'idle',{loop:true});H.step(a,.01);E.skinCPU(a);api.weapon(a,d.fighters[i].hero);
      const mesh=body(A,a),halo=new T.Mesh(new T.CircleGeometry(.46,32),new T.MeshBasicMaterial({color:accents[i],transparent:true,opacity:.39}));
@@ -1277,6 +1302,7 @@ function spectator(hall,api){
    mesh.matrix.fromArray(M);mesh.matrixWorldNeedsUpdate=true;
    mesh.material.color.setRGB(...(a.A.tier516||[1,1,1])).multiplyScalar(1+cut(o.flash,0,.55));
    for(const w of a.attach||[])follow(w,a,M);
+   defend67(a,M);
    halo.position.set(a.x,.026,0);halo.scale.setScalar(o.casting||o.name==='ultimate'?1.4+.25*Math.sin(performance.now()*.03):.83)
   });
   for(let i=0;i<Math.max(effects.length,d.fx.length);i++){
@@ -1338,7 +1364,11 @@ export function arenaFacade(env){
  }
  function ground(){
   if(!inside)return;
-  fighting=false;eye=null;pose='walk';doc.classList.remove('acombat516');hide();localPos(0,0,spawnZ,pi);hall.masks.visible=true;
+  fighting=false;eye=null;pose='walk';doc.classList.remove('acombat516');hide();
+  // Clear any lingering spectator zoom and held movement before the
+  // first hall frame. Place the camera on the arena side of the exit.
+  zoom=zoomTarget=boom=turn=look=0;
+  localPos(0,0,spawnZ,pi);hall.masks.visible=true;
   env.audio?.arena516?.('hall');scores()
  }
  function fight(){if(!inside)return;hide();stage.clear();retire(podium?.id);podium=null;openId="";fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=false}

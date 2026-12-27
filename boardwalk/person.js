@@ -1,7 +1,7 @@
 import {mastery} from './mastery.js?v=d4719300';
 import {actions} from './poses.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=18cdd21ccb';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=519c85d9ec';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -9,102 +9,124 @@ const tau=2*Math.PI;
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 const ease=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
 const mix=(a,b,t)=>a+(b-a)*t;
+  // Keep the foot in its own frame when the pelvis rolls or the knee
+  // bends. Both preview and world rigs use the original joint lengths.
+  function plant67(v,r,s,g,x,y,z,pitch,yaw){
+    const W=v.W,H=s+'UpLeg',K=s+'Leg',F=s+'Foot';
+    const h=at(W,r.i[H]),j=at(W,r.i[K]),f=at(W,r.i[F]);
+    const l1=Math.hypot(h[0]-j[0],h[1]-j[1],h[2]-j[2]);
+    const l2=Math.hypot(j[0]-f[0],j[1]-f[1],j[2]-f[2]);
+    const dx=x-h[0],dy=y-h[1],dz=z-h[2],length=Math.hypot(dx,dy,dz)||1;
+    const a=dx/length,b=dy/length,c=dz/length;
+    // Project a slightly outward knee pole onto the normal plane.
+    const pole=.109*g,proj=pole*a+c;
+    const u=pole-proj*a,w=-proj*b,q=1-proj*c;
+    const limit=l1+l2-.008;
+    const reach=length>limit?limit+.008*(1-Math.exp((limit-length)/.008)):length;
+    const along=(l1*l1-l2*l2+reach*reach)/(2*reach);
+    const bend=Math.sqrt(Math.max(0,l1*l1-along*along))/(Math.hypot(u,w,q)||1);
+    const px=u*bend,py=w*bend,pz=q*bend,rem=reach-along;
+    aim(W,r,H,K,[a*along+px,b*along+py,c*along+pz]);
+    aim(W,r,K,F,[a*rem-px,b*rem-py,c*rem-pz]);
+    const sx=Math.sin(pitch),cx=Math.cos(pitch),sy=Math.sin(yaw),cy=Math.cos(yaw);
+    for(const i of r.kids[r.i[F]]){
+      const o=16*i;
+      W[o]=cy;W[o+1]=0;W[o+2]=-sy;
+      W[o+4]=sy*sx;W[o+5]=cx;W[o+6]=cy*sx;
+      W[o+8]=sy*cx;W[o+9]=-sx;W[o+10]=cy*cx;
+      if(i!==r.i[F]){
+        const p=v.body.parent[i]*16,t=v.body.T,l=3*i;
+        for(let n=0;n<3;n++)W[o+12+n]=W[p+12+n]+t[l]*W[p+n]+t[l+1]*W[p+4+n]+t[l+2]*W[p+8+n]
+      }
+    }
+  }
+// Precompute the rolling support envelope for each shoe. A tall heel
+// or raised toe must keep its own floor contact through the entire roll.
+const soles67=new WeakMap();
+function profile67(A){
+ if(!A)return null;
+ if(soles67.has(A))return soles67.get(A);
+ const points=[];
+ let floor=0;
+ for(let i=0;i<A.pos.length;i+=3){
+   if(A.pos[i]<0||A.motion516?.[i*4/3])continue;
+   points.push([A.pos[i+1]-.1109,A.pos[i+2]]);
+   floor=Math.min(floor,A.pos[i+1])
+ }
+ const stride=.04,profile=[];
+ for(let i=-10;i<=30;i++){
+   const a=i*stride,c=Math.cos(a),s=Math.sin(a);
+   let min=1;
+   for(const [y,z] of points)min=Math.min(min,c*y-s*z);
+   profile.push(floor-min)
+ }
+ soles67.set(A,profile);
+ return profile
+}
 function stride(v,phase,k,run,span,pace){
  if(k<.0001)return;
  const W=v.W,r=rig(v.body),a=phase*tau;
  const rotate=(bone,axis,angle)=>{
   const j=r.i[bone];if(j>=0)turn(W,r.kids[j],at(W,j),axis,angle*k)
  };
- // Lead with the pelvis, pass body weight over the planted foot, then
- // counter-rotate through the ribs and shoulders. Keep the head steady.
- const drive=.35+.65*pace,armBeat=a-.13+run*.38;
- const lead=Math.cos(a+.04),transfer=Math.sin(a+.08+run*.38);
- const roll=(.052-.016*run)*transfer;
- const twist=(.106+.039*run)*lead*drive, chest=(.129+.094*run)*Math.cos(armBeat-.07)*drive;
- const lean=(.065+.134*run+.022*Math.cos(2*a-.36))*drive;
+ const drive=.24+.76*pace;
+ // Move from heel plant, through load acceptance, to push-off. Ribs
+ // counter-rotate over the supporting hip, while the gaze stays level.
+ const stepPhase=a+.09+.31*run;
+ const transfer=Math.sin(stepPhase),lead=Math.cos(a+.08);
+ const roll=(.046-.018*run)*transfer*drive;
+ const twist=(.087+.054*run)*lead*drive;
+ const chest=(.109+.083*run)*Math.cos(a-.073+.27*run)*drive;
+ const lean=(.083+.154*run+.023*Math.cos(2*a-.42))*drive;
  rotate('Hips',Y,-twist);rotate('Hips',Z,roll);
- rotate('Spine',Y,twist+.4*chest);rotate('Spine',Z,-roll-.046*transfer);
- rotate('Spine',X,.68*lean);
- rotate('Spine1',X,.32*lean);rotate('Spine2',Y,.6*chest);
- rotate('Neck',Y,-.92*chest);rotate('Neck',Z,.036*transfer);
- rotate('Neck',X,-.84*lean);
- const low=.04+.098*run;
- const drop=.015+(.047+.013*run+(.032+.018*run)*Math.cos(2*(a-tau*low)))*drive;
- const sway=(.045-.025*run)*transfer*(.6+.4*pace);
+ rotate('Spine',Y,twist+.50*chest);rotate('Spine',Z,-roll-.035*transfer*drive);
+ rotate('Spine',X,.68*lean);rotate('Spine1',X,.32*lean);
+ rotate('Spine2',Y,.50*chest);
+ rotate('Neck',Y,-.94*chest);rotate('Neck',Z,.035*transfer*drive);
+ rotate('Neck',X,-.85*lean);
+ const compression=Math.cos(2*(a-tau*(.027+.101*run)));
+ const drop=.011+(.051+.018*run+(.026+.027*run)*compression)*drive;
+ const sway=(.036-.021*run)*transfer*(.48+.52*pace);
  for(let i=0;i<v.body.n;i++){
   W[i*16+12]+=sway*k;
   W[i*16+13]-=drop*k;
  }
- for(const [s,sign] of [['Left',1],['Right',-1]]){
-  const p=(phase+(sign===1?0:.5))%1;
-  const hip=s+'UpLeg',knee=s+'Leg',ankle=s+'Foot',toe=s+'ToeBase';
-  const h=at(W,r.i[hip]),j=at(W,r.i[knee]),f=at(W,r.i[ankle]);
-  const l1=Math.hypot(h[0]-j[0],h[1]-j[1],h[2]-j[2]);
-  const l2=Math.hypot(j[0]-f[0],j[1]-f[1],j[2]-f[2]);
-  // Walk uses double support. The jog leaves the ground before the
-  // opposite foot strikes, with a higher heel recovery and knee drive.
-  const stance=.535-.235*run-.036*run*ease((span-2.75)/.46),rock=.30-.19*run;
+ for(const [s,g] of [['Left',1],['Right',-1]]){
+  const p=(phase+(g===1?0:.5))%1;
+  const stance=.55-.26*run-.025*run*ease((span-2.72)/.46);
+  const rock=.365-.266*run;
   const flight=Math.max(0,(p-stance)/(1-stance));
-  const rise=ease((p-rock)/(stance-rock))*(1-ease((p-.59+.1*run)/(.21+.07*run)));
-  const heel=1-ease(p/.09)+ease((p-.87)/.13);
-  const toeOff=(.85+.15*run)*rise*drive, pitch=toeOff-(.22-.06*run)*heel*drive;
+  const rise=ease((p-rock)/(stance-rock))*(1-ease((p-.60+.119*run)/(.182+.101*run)));
+  const heel=1-ease(p/.093)+ease((p-.887)/.113);
+  const toeOff=(.797+.151*run)*rise*drive;
+  const pitch=(toeOff-(.242-.141*run)*heel*drive)*k;
   const recovery=Math.sin(Math.PI*flight);
-  const lateLift=ease((p-.775+.045*run)/.135)*(1-ease((p-.915+.035*run)/(.085+.035*run)));
-  // Ground velocity cancels during support. Roll the foot around the
-  // metatarsals rather than letting the shoe sink at push-off.
-  const reachZ=(.396-.111*run)*drive+span*(ease(flight)-p);
-  const lift=.18*Math.sin(toeOff)-.103*(1-Math.cos(toeOff))+.014*heel*drive+
-             (.062+.228*run)*recovery*recovery*drive+.10*run*Math.sin(tau*flight)*recovery+
-             (.045+.032*run)*lateLift*drive;
-  const push=.18*(1-Math.cos(toeOff))+.103*Math.sin(toeOff);
-  // Solve the knee on the sagittal plane of the moving hip and foot.
-  // The foot lands near the body's centerline, then tracks straight back.
-  const x=mix(f[0],sign*(.082-.023*run+.021*recovery),k)-h[0];
-  const z=mix(f[2],reachZ+push,k)-h[2];
-  const d=h[1]-mix(f[1],.107+lift,k);
-  // Soften terminal extension to avoid snapping through a straight knee.
-  const len=Math.hypot(d,z,x),limit=l1+l2-.018;
-  const reach=len<=limit?len:limit+.018*(1-Math.exp((limit-len)/.018));
-  const angle=Math.atan2(z,d);
-  const bend=(u,w)=>Math.acos(Math.max(-1,Math.min(1,(u*u+reach*reach-w*w)/(2*u*reach))));
-  const upper=angle+bend(l1,l2),lower=angle-bend(l2,l1);
-  const side=Math.atan2(x,d);
-  const axis=t=>[Math.sin(side)*Math.cos(t),-Math.cos(side)*Math.cos(t),Math.sin(t)];
-  // Fade out the knee bend too, so the final frame matches the idle rig.
-  const uLeg=axis(upper),lLeg=axis(lower);
-  if(k<.33){
-   const t=ease(k/.33);
-   for(let i=0;i<3;i++){
-    uLeg[i]=mix((j[i]-h[i])/l1,uLeg[i],t);
-    lLeg[i]=mix((f[i]-j[i])/l2,lLeg[i],t)
-   }
-  }
-  aim(W,r,hip,knee,uLeg);
-  aim(W,r,knee,ankle,lLeg);
-  const tilt=.529+pitch*k;
-  aim(W,r,ankle,toe,[.058*sign,-Math.sin(tilt),Math.cos(tilt)]);
-  rotate(toe,X,-.85*toeOff);
-
-  // The opposite arm leads each step. Arc the elbows away from the
-  // ribs and bring each wrist back inward on the forward swing.
-  const swing=sign*Math.cos(armBeat+.07);
-  const forward=.5-.5*swing;
-  const u=(.107+.288*run+(.383+.31*run)*swing)*drive;
-  // The clavicle glides slightly forward on reach. Flex the wrist late
-  // and retain daylight between a broad chest and the inside of the elbow.
-  const girth=v.cfg.c.build==='broad'?.07:v.cfg.c.build==='curvy'?.065:v.cfg.c.build==='slim'?-.019:.015;
-  rotate(s+'Shoulder',Y,.077*sign*swing*drive);
-  rotate(s+'Hand',Y,.135*sign*forward*drive);
-  const flex=.25+(.23+1.07*run-(.15-.145*run)*sign*Math.cos(armBeat-.29))*drive;
-  const arm=(from,to,side,theta)=>{
+  const lateLift=ease((p-.76+.057*run)/.12)*(1-ease((p-.904+.026*run)/(.096+.026*run)));
+  const swingHeight=(.059+.215*run)*recovery*recovery+.073*run*Math.sin(tau*flight)*recovery+
+             (.028+.022*run)*lateLift;
+  const profile=v.sole67,ix=10+pitch*25,lo=Math.floor(ix);
+  const heelY=profile?mix(profile[lo],profile[lo+1],ix-lo):.1109+.17*Math.sin(Math.max(0,pitch));
+  const push=(pitch<0?-.074:.182)*(1-Math.cos(pitch))+.111*Math.sin(pitch);
+  const strike=mix(.213*span,.276+.028*drive,run);
+  const footZ=strike+span*(ease(flight)-p);
+  const footX=g*(.073-.015*run+.019*recovery);
+  const rest=v.support67[g===1?0:1];
+  plant67(v,r,s,g,mix(rest[0],footX,k),heelY+swingHeight*drive*k,mix(rest[1],footZ,k)+push,pitch,mix(rest[2],g*(.049-.044*run),k));
+  const swing=g*Math.cos(stepPhase-.136),front=.5-.5*swing;
+  const theta=(.121+.298*run+(.323+.391*run)*swing)*drive;
+  const flex=.244+(.184+1.031*run-(.116-.072*run)*g*Math.cos(stepPhase-.49))*drive;
+  const girth=v.cfg.c.build==='broad'?.075:v.cfg.c.build==='curvy'?.082:v.cfg.c.build==='slim'?-.022:.012;
+  rotate(s+'Shoulder',Y,.081*g*swing*drive);
+  rotate(s+'Shoulder',Z,g*(-.067+(.101+.065*run)*front)*drive);
+  const arm=(from,to,side,angle)=>{
    const b=at(W,r.i[s+from]),c=at(W,r.i[s+to]);
    const dx=c[0]-b[0],dy=c[1]-b[1],dz=c[2]-b[2],n=Math.hypot(dx,dy,dz)||1;
-   aim(W,r,s+from,s+to,[mix(dx/n,sign*side,k),mix(dy/n,-Math.cos(theta),k),mix(dz/n,-Math.sin(theta),k)])
+   aim(W,r,s+from,s+to,[mix(dx/n,g*side,k),mix(dy/n,-Math.cos(angle),k),mix(dz/n,-Math.sin(angle),k)])
   };
-  rotate(s+'Shoulder',Z,sign*(.10+.045*run)*forward*drive);
-  arm('Arm','ForeArm',.226+girth+.089*run+.045*swing,u);
-  arm('ForeArm','Hand',.06+girth-(.181+.185*run)*forward,u-flex);
-  arm('Hand','HandMiddle4',.042-.22*forward,u-flex+.07+.108*sign*Math.sin(armBeat-.22));
+  arm('Arm','ForeArm',.218+girth+.081*run+.05*swing,theta);
+  arm('ForeArm','Hand',.046+girth-(.162+.23*run)*front,theta-flex);
+  arm('Hand','HandMiddle4',.021-.244*front,theta-flex+.099+.085*g*Math.sin(stepPhase-.29));
+  rotate(s+'Hand',Y,g*(-.101+.172*front)*drive)
  }
 }
 // Preserve a planted landing and give the leading leg a knee lift. This
@@ -174,6 +196,34 @@ vec3 move516(vec3 p) {
  #ifdef HANDS
  attribute vec4 grasp;
  uniform vec4 fingers;
+ // Repose the fingers in bind space, before the arm and wrist transform.
+ // Close the fan at each knuckle and fold distal joints before proximal
+ // ones. The thumb opposes the fingers around a different axis.
+ void hinge67(inout vec2 p,inout vec2 n,vec2 joint,float angle){
+   float c=cos(angle),s=sin(angle);
+   mat2 R=mat2(c,s,-s,c);
+   p=joint+R*(p-joint);n=R*n;
+ }
+ uniform vec2 freeHand67;
+ void relax67(inout vec3 p,inout vec3 n,float side){
+   float f=grasp.w,l=grasp.z,h=grasp.y,k=freeHand67.y,amount=freeHand67.x;
+   if(grasp.x<4.5){
+     float curl=-side*k*amount;
+     float close=grasp.x<1.5?-.022:grasp.x<2.5?-.009:grasp.x<3.5?.002:.007;
+     p.z+=close*f*(.58+.47*k)*amount;
+     hinge67(p.xy,n.xy,vec2(.271*side,h-.686*l),.55*curl*smoothstep(.57,.79,f));
+     hinge67(p.xy,n.xy,vec2(.281*side,h-.381*l),1.29*curl*smoothstep(.25,.52,f));
+     hinge67(p.xy,n.xy,vec2(.289*side,h-.023*l),.89*curl*smoothstep(-.04,.22,f));
+   }else{
+     float m=amount*smoothstep(.089,.115,p.z)*(1.-smoothstep(.266,.292,abs(p.x)));
+     hinge67(p.yz,n.yz,vec2(.889,.124),(.35*k+.085)*m*smoothstep(.46,.80,f));
+     hinge67(p.yz,n.yz,vec2(.915,.099),(.56*k+.139)*m);
+     p.x+=side*(.012+.003*k)*f*m;
+     p.y-=(.014+.011*k)*f*m;
+     p.z-=(.003+.006*k)*f*m;
+   }
+ }
+
  void curl(inout vec3 point,inout vec3 normal0,float pivot,float radians0){
    float c=cos(radians0),s=sin(radians0);
    mat2 bend=mat2(c,s,-s,c);
@@ -201,7 +251,9 @@ vec3 move516(vec3 p) {
  float grip=signHand<0.?fingers.x:fingers.y;
  if(grasp.x>.5){
   float f=grasp.w,len=grasp.z;
-  if(grasp.x<4.5){
+  if(freeHand67.x>0.&&grip<=.001){
+   relax67(local,n,signHand);
+  }else if(grasp.x<4.5){
    float press=grip*(1.-(grasp.x<1.5&&signHand<0.?fingers.z:0.));
    float bend=-signHand*press;
    if(f>.75)curl(local,n,grasp.y-len*.75,.76*bend);
@@ -245,18 +297,7 @@ vec3 enamel516(vec3 lit,vec3 raw,vec2 uv,vec3 n){
  varying vec3 N;
  varying vec3 bind66; varying vec3 toEye;
  uniform sampler2D map;
-vec3 tailor66(vec3 base66,vec3 pt,vec3 N66){
-float ax=abs(pt.x);
-float v=pt.y;
-float edge=smoothstep(.85,.992,1.-abs(N66.z));
-float grain=sin(1437.*v+pt.x*96.)*sin(1385.*(pt.x+pt.z));
-float f=smoothstep(.975,1.052,v)*(1.-smoothstep(1.24,1.435,v));
-float folds=sin(91.*v+ax*39.+.8*sin(ax*39.))*sin(35.*v-ax*27.);
-float seam=smoothstep(.135,.18,ax)*(1.-smoothstep(.182,.217,ax));
-float press=sin(1.4+51.*ax+pt.z*9.);
-float shade=1.-seam*.14*smoothstep(1.09,1.24,v)*(1.-smoothstep(1.345,1.43,v))+.045*f*folds+.024*press+.019*grain;
-return base66*shade+vec3(.028,.024,.021)*edge;
-}
+vec3 tailor66(vec3 base66,vec3 pt,vec3 N66){ float v=pt.y; float a=abs(pt.x); float z=pt.z; float fold=smoothstep(.953,1.073,v)*(1.-smoothstep(1.16,1.383,v)); float bend=smoothstep(.91,1.1,v)*(1.-smoothstep(1.215,1.30,v))*smoothstep(.172,.219,a); float armpit=smoothstep(.122,.176,a)*(1.-smoothstep(.175,.208,a))*smoothstep(1.158,1.286,v)*(1.-smoothstep(1.295,1.404,v)); float lower=smoothstep(.70,.782,v)*(1.-smoothstep(.882,.966,v)); float u=(a-.098)*12.+pt.x*.61; float fabric=v+.016*sin(3.2*u+8.*z)-.016*u; float small=sin(119.*fabric+.83*sin(53.*v)+5.*z)*sin(36.*v-2.*u+5.2*z); float darts=sin(96.*fabric-2.5*u+14.*z)*sin(39.*v+2.7*u-z*11.); float edge=1.-abs(N66.z); float thread=sin(1634.*v+239.*pt.x)*sin(1698.*(pt.x+.725*z)-107.*v); vec3 p3=fract(pt*vec3(65.17,51.38,85.47)); p3+=dot(p3,p3.yzx+28.19); float nap=fract((p3.x+p3.y)*p3.z)-.5; float shade=1.+(.049*fold+.068*bend+.043*lower)*small+.024*darts-.172*armpit+.044*nap+.019*thread; float sheen=smoothstep(.45,.994,edge)*.038; return base66*shade+vec3(1.,.96,.91)*(sheen+.009*nap); } 
  uniform vec3 base,accent;
  void main(){
  vec2 coord=vec2(tex.x>1.5?tex.x-2.:tex.x,tex.y); vec4 c=texture2D(map,coord);
@@ -269,7 +310,7 @@ return base66*shade+vec3(.028,.024,.021)*edge;
  vec3 light=sky+vec3(.595,.529,.446)*d*(.81+.19*d);
  float f=1.-clamp(abs(dot(eye,n)),0.,1.);
  vec3 rim=f*f*f*(.29+.71*up)*mix(vec3(.43,.55,.72),vec3(.88,.7,.43),.5+.5*n.x);
- vec3 b=tex.x>1.5?lining516:c.rgb*tint;
+ vec3 b=tex.x>1.5?lining516*mix(vec3(1.),c.rgb,.68):c.rgb*tint;
  #ifdef WEAVE
  b=tailor66(b,bind66,n);
  #endif
@@ -291,14 +332,15 @@ export async function person(avatar,signal){
  const v={name:'idle',life:0,t:0,fingers:new Float32Array(4)},group=new T.Group(),pieces=[];
  await dress(v,avatar||{},9,signal);signal?.throwIfAborted();const cfg=v.cfg,r=rig(v.body);
  if(!cfg.parts.find(x=>x.slot==='top')||!cfg.parts.find(x=>x.slot==='bottom'))throw Error('Outfit unavailable');
- if(avatar?.guard517){
-  cfg.hide.push('top');
-  cfg.cover=cfg.parts.filter(x=>!cfg.hide.includes(x.slot)).flatMap(x=>x.e.covers||[]);
- }
  const scale=1.83*cfg.h/(r.hi-r.lo);group.scale.setScalar(scale);
  // Align the sole or wheel tread to the floor. Moving ornaments
  // do not count as part of the contact surface.
  const shoe=cfg.parts.find(p=>p.slot==='shoes')?.A;
+ v.sole67=profile67(shoe);
+ v.leading67=group.id%2===0?1:-1;
+ v.restPhase67=(group.id*2.39996323)%tau;
+ v.task67=0;
+ v.support67=[1,-1].map(g=>[g*(.112+.006*g*v.leading67),-g*v.leading67*.035+.011,g*.127+.018*v.leading67]);
  let sole=shoe?0:r.lo;
  if(shoe)for(let i=1,j=0;i<shoe.pos.length;i+=3,j+=4){
   if(!shoe.motion516?.[j])sole=Math.min(sole,shoe.pos[i])
@@ -320,7 +362,10 @@ export async function person(avatar,signal){
     map:{value:tex},bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}
   }});
   mat.defaultAttributeValues.motion516=[0,0,0,0];
-  if(slot==='body')mat.uniforms.fingers={value:v.fingers};
+  if(slot==='body'){
+   mat.uniforms.fingers={value:v.fingers};
+   mat.uniforms.freeHand67={value:v.freeHand67=new Float32Array(2)};
+  }
   const mesh=new T.Mesh(g,mat); mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;
   mesh.userData.design516=x.design516;group.add(mesh);pieces.push({mesh,x})
  }
@@ -348,7 +393,7 @@ export async function person(avatar,signal){
  }
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
  function update(dt,distance,speed=dt>0?distance/dt:0,air,low=0){
-  v.life+=dt;v.t=v.life;v.locomotion=blend;pose(v);
+  v.life+=dt;v.t=v.life;
   const mounted515=['atv','ski','rescue'].includes(surfStage);
   if(mounted515){distance=blend=0;air=null}
   const water=surfStage==='paddle'||surfStage==='swim';
@@ -363,26 +408,37 @@ export async function person(avatar,signal){
   prone=water;
   const moving=distance>.0001;
   if(moving){
-   run=mix(run,ease((speed-2.75)/1.35),1-Math.exp(-dt*13));
-   pace=mix(pace,ease(speed/1.95),blend===0?1:1-Math.exp(-dt*12))
+   const now=Math.max(speed,Math.min(5.4,distance/Math.max(dt,.001))*.86);
+   const rate=blend===0?1:1-Math.exp(-dt*15);
+   run=mix(run,ease((now-1.83)/1.56),rate);
+   pace=mix(pace,ease(now/1.94),rate);
+   v.speed67=mix(v.speed67||0,now,rate)
   }
-  // Lengthen the stride at top jog speed so the faster pace still
-  // tracks each foot's support phase instead of spinning the legs.
-  const span=1.84*(.35+.65*pace)+(.91+.46*ease((speed-4.1)/1.21))*run;
+  const span=.52+1.25*pace+run*(.57+.87*ease(((v.speed67||0)-2.68)/2.52));
   const oldHalf=Math.floor(phase*2);
   phase=(phase+distance/(span*scale))%1;
   const contact=Math.floor(phase*2)!==oldHalf;
-  blend=Math.max(0,Math.min(1,blend+dt*(moving?7:-5.5)));
+  blend=Math.max(0,Math.min(1,blend+dt*(moving?6.5:-4.65)));
   const weight=ease(blend);
-  if(!blend){run=0;phase=.25}
+  if(!blend){run=0;phase=v.leading67>0?.25:.75}
   if(air?.flying&&!wasFlying)lead=phase<.5?1:-1;
   wasFlying=!!air?.flying;
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
+  const stage=surfStage&&surfStage!=='idle',task=!!(stage||signal516||low||wasFlying||group.userData.cup149||group.userData.beachPose||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
+  v.task67=mix(v.task67,task?1:0,1-Math.exp(-dt*(task?18:8)));
+  if(task&&v.task67>.9999)v.task67=1;
+  if(!task&&v.task67<.0001)v.task67=0;
+  v.locomotion=blend;pose(v);
   stride(v,phase,weight*(1-lift),run,span,pace);
   jumpPose(v,air,lift,lead);
   gestures.apply(dt,moving||wasFlying,low,surfStage,surfTime,speed);
 
-  if(!surfStage&&!signal516){for(let j=0;j<2;j++)v.fingers[j]=Math.max(v.fingers[j],(.033+.06*weight+.405*run*weight)*(1-.05*Math.cos(phase*tau+j*Math.PI)))}
+  // Preserve authored grips and gestures. On land the surf manager
+  // supplies "idle", including during walking and running.
+  if(v.freeHand67){
+   v.freeHand67[0]=task?0:1-v.task67;
+   v.freeHand67[1]=.045+.138*weight+.679*run*weight
+  }
   if(avatar?.guard517){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)
   }
