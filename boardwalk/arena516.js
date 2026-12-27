@@ -1,3 +1,4 @@
+import {uniformMaterial,footfall} from './coast-heroes.js';
 import {ringside,saluteRig} from './ringside.js?v=6e00a677e9';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
@@ -28,7 +29,7 @@ function free(o){
   for(const map of [m.map,m.uniforms?.map?.value,m.uniforms?.finishes?.value]){
    if(!map||maps.has(map))continue;
    maps.add(map);map.dispose();
-   if(map.isCanvasTexture)map.image.width=map.image.height=0
+   if(map.isCanvasTexture&&!map.userData?.heroSource)map.image.width=map.image.height=0
   }
   m.dispose()
  })
@@ -1307,11 +1308,12 @@ function spectator(hall,api,camera){
   for(const c of [...mount.children])free(c)
  }
  function body(A,dynamic){
-  const geo=new T.BufferGeometry(),map=new T.Texture(A.img);
-  map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
+  const geo=new T.BufferGeometry();
   geo.setAttribute('uv',new T.BufferAttribute(A.uv,2));geo.setIndex(new T.BufferAttribute(A.idx,1));
   geo.setAttribute('position',new T.BufferAttribute(dynamic?.outP||A.pos,3));
-  const model=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}));
+  if(dynamic?.outN||A.nrm)geo.setAttribute('normal',new T.BufferAttribute(dynamic?.outN||A.nrm,3));else geo.computeVertexNormals();
+  const model=new T.Mesh(geo,uniformMaterial(A));
+  model.castShadow=!!dynamic;model.receiveShadow=true;
   model.frustumCulled=false;model.matrixAutoUpdate=false;mount.add(model);return model
  }
  // Identical curved guard, viewport-independent. This scene uses one mesh
@@ -1455,8 +1457,8 @@ function spectator(hall,api,camera){
      const a=E.makeActor(A),{x,y,z=0,yaw,size}=d.fighters[i];Object.assign(a,{plant:true,x,y,z:z??0,yaw,size});
      if(d.podium)Object.assign(a,{x:0,y:0,yaw:0,size:1.378});
      H.play(a,'idle',{loop:true});H.step(a,.01);E.skinCPU(a);api.weapon(a,d.fighters[i].hero);
-     const mesh=body(A,a),halo=new T.Mesh(new T.CircleGeometry(.46,32),new T.MeshBasicMaterial({color:accents[i],transparent:true,opacity:.39}));
-     halo.rotation.x=-pi/2;mount.add(halo);
+     const mesh=body(A,a),halo=new T.Mesh(new T.CircleGeometry(.46,32),footfall());
+     halo.material.color.setHex(accents[i]);halo.receiveShadow=true;halo.rotation.x=-pi/2;mount.add(halo);
      return {mesh,a,halo,M:new Float32Array(16)}
     })
    }).catch(()=>{if(token===generation){fail=performance.now()+3500;clear()}})
@@ -1485,7 +1487,7 @@ function spectator(hall,api,camera){
    pose12(a,o,age,dt);
    a.low12=!!o.low12;a.guard=!!o.guard&&age<.52;
    H.step(a,dt);E.skinCPU(a);E.modelM(a,M);
-   mesh.geometry.attributes.position.needsUpdate=true;
+   mesh.geometry.attributes.position.needsUpdate=true;mesh.geometry.attributes.normal.needsUpdate=true;
    mesh.matrix.fromArray(M);mesh.matrixWorldNeedsUpdate=true;
    mesh.material.color.setRGB(...(a.A.tier516||[1,1,1])).multiplyScalar(1+cut(o.flash,0,.55));
    for(const w of a.attach||[])follow(w,a,M,age<.38&&a.attach[0]===w?o.throw12:null);
