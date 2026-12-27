@@ -1,0 +1,335 @@
+// All dimensions are in arena metres. The stage and hall crowd still own
+// their own poses and LODs. No spot in the rig creates a real light.
+import * as T from './three.js?v=18a1fb25';
+import {coastalKit} from './coast-kit.js';
+import {coastInk,weather} from './coast-finish.js';
+import {avatarFinish} from './coast-atlas.js';
+
+const sides=[-1,1],pi=Math.PI,tau=2*pi;
+const bronze='metal:#bc7848',brass='metal:#fdca76',steel='metal:#5c8097',
+ iron='metal:#344e68',navy='paint:#132b44',dark='paint:#081927',blue='paint:#195a8d',
+ garnet='paint:#ad334d',gold='glow:#ffc869',lit='glow:#ffefc3',cloth='fabric:#19537a',
+ ruby='fabric:#aa2448',stone='stone:#344655',slate='stone:#526b7e',black='rubber:#172133';
+
+// Arena rooms can be closed and re-opened without destroying the pier.
+// The atlas owns its material and surfaces for the lifetime of the world.
+let shared;
+function build(parent,name){
+ shared=avatarFinish().material;
+ return coastalKit(parent).build(name)
+}
+export function venueShared(m){
+ return m===shared||m.userData?.coastShared||m.map&&m.map===shared?.map
+}
+export function disposeVenueMaterial(m){if(m!==shared)m.dispose()}
+export function finishBatch(b,parent,kind){
+ const mesh=b.staticMesh(parent);
+ weather(mesh,kind);
+ if(kind==='glow')mesh.material.emissiveIntensity=.81;
+ return mesh
+}
+const tint=new Map();
+function lacquer(n,kind){
+ if(typeof n==='string')return n;
+ const value=typeof n==='number'?n:n.getHex();
+ const k=kind+value;
+ if(!tint.has(k))tint.set(k,kind+':#'+value.toString(16).padStart(6,'0'));
+ return tint.get(k)
+}
+// The routed marquee letters, fins and trim are generated at their
+// existing coordinates, but now belong to one instanced PBR building.
+function skin(b,kind){
+ return {
+  box:(x,y,z,w,h,d,c)=>b.box(x,y,z,w,h,d,lacquer(c,kind)),
+  tube:(x,y,z,X,Y,Z,r,R,c,n)=>b.tube(x,y,z,X,Y,Z,r,R,lacquer(c,kind),n),
+  panel:(a,c,d,e,m)=>b.quad(a,c,d,e,lacquer(m,kind))
+ }
+}
+function arch(b,x,y,z,w,h,t,light=gold,depth=.18){
+ const n=24;
+ const p=(j,a,d)=>[x+(w+a)*Math.cos(j*pi/n),y+(h+a)*Math.sin(j*pi/n),z+d];
+ for(let j=0;j<n;j++){
+  const k=j+1,m=j%2?iron:steel;
+  b.quad(p(j,0,0),p(k,0,0),p(k,t,0),p(j,t,0),m);
+  b.quad(p(j,0,-depth),p(k,0,-depth),p(k,0,0),p(j,0,0),brass);
+  b.quad(p(j,t,-depth),p(k,t,-depth),p(k,t,0),p(j,t,0),bronze);
+  for(const a of [.022,t-.026])b.quad(p(j,a,.006),p(k,a,.006),p(k,a+.016,.006),p(j,a+.016,.006),a<.03?light:brass);
+  if(j%2===1)b.quad(p(j-.041,.036,.009),p(j+.041,.036,.009),p(j+.041,t-.043,.009),p(j-.041,t-.043,.009),bronze)
+ }
+ b.quad(p(11.81,-.044,.021),p(12.19,-.044,.021),p(12.36,t+.031,.021),p(11.64,t+.031,.021),brass)
+}
+function beacon(b){
+ b.box(0,5.146,-.222,.438,10.28,.606,stone);
+ for(const y of [.243,3.948,8.619,9.854])b.box(0,y,-.166,.521,.163,.754,brass);
+ b.box(0,7.006,.079,.247,5.32,.078,iron);
+ b.box(0,6.292,.122,.092,3.873,.041,gold);
+ for(let j=-1;j<=1;j++)b.box(.123*j,9.233,.113,.059,.967,.051,lit);
+ b.box(0,10.214,-.18,.365,.767,.423,navy);
+ b.tube(0,10.525,-.18,0,10.702,-.18,.224,.158,bronze,8);
+ b.tube(0,10.702,-.18,0,11.306,-.18,.15,.133,lit,8);
+ for(const s of sides)b.box(s*.133,10.995,-.102,.044,.677,.044,brass);
+ b.tube(0,11.306,-.18,0,11.406,-.18,.214,.171,brass,8);
+ b.tube(0,11.407,-.18,0,11.838,-.18,.171,.025,bronze,8)
+}
+function bearing(b){
+ b.tube(0,0,0,0,.18,0,.415,.396,iron,12);
+ for(const s of sides)b.box(.31*s,.34,0,.078,.47,.17,steel)
+}
+function medallion(b){
+ // Embossed trident and stepped fan, echoing the boxing club canvas.
+ for(const s of sides)for(let i=0;i<6;i++){
+  const h=1.933-i*.303,x=s*(1.199+i*.27);
+  b.box(x,10.043+h*.5,-.266,.257,h,1.376,iron);
+  b.box(x,10.011+h*.5,.436,.121,h,.061,gold);
+  b.box(x,10.028+h,.044,.27,.071,.889,brass)
+ }
+ b.tube(0,10.707,-.746,0,10.707,.522,1.369,1.369,iron,36);
+ b.tube(0,10.707,.516,0,10.707,.622,1.236,1.236,navy,36);
+ b.torus(0,10.707,.599,1.252,.049,brass,0,0,0,36);
+ b.torus(0,10.707,.63,1.117,.023,gold,0,0,0,36);
+ const tooth=(x,y,w,h)=>b.tri([x,y+h,.681],[x-w,y,.681],[x+w,y,.681],lit);
+ tooth(0,11.219,.186,.446);
+ b.box(0,10.658,.667,.147,1.264,.088,brass);
+ for(const s of sides){
+  tooth(.537*s,10.818,.179,.413);
+  b.tube(.535*s,10.846,.661,.472*s,10.514,.661,.061,.071,brass,8);
+  b.tube(.472*s,10.514,.661,0,10.366,.661,.071,.081,brass,8);
+  for(let j=0;j<2;j++)b.box(s*.428,10.037+j*.151,.671,.51,.048,.046,gold,0,0,s*.469)
+ }
+}
+export function arenaFront(parent){
+ const b=build(parent,'Arena • Shore Street marquee');
+ return {shell:skin(b,'paint'),lights:skin(b,'glow'),finish(){
+  b.caster(false);
+  for(const s of sides){
+   b.repeat('Marquee beacons',8.455*s,0,.639,0,beacon);
+   b.repeat('Searchlight bases',s*3.51,10.22,-.34,0,bearing);
+   b.repeat('Searchlight bases',s*6.77,9.68,-.34,0,bearing);
+   arch(b,5.469*s,2.91,.727,1.931,.892,.133,gold,.35);
+   for(const x of [3.043,7.94]){
+    for(const h of [.921,3.783])b.box(s*x,h,.525,.681,.084,.396,brass);
+    b.box(s*x,.375,.632,.624,.497,.274,slate)
+   }
+   for(let j=0;j<4;j++){
+    const x=5.47*s;
+    b.box(x,1.06+j*.197,.397,3.905,.052,.089,j===0?brass:steel)
+   }
+   for(let i=0;i<3;i++){
+    const x=s*(6.72-i*.339);
+    b.box(x,8.547+.14*i,.452,.231,.132,.461,brass)
+   }
+   b.box(s*2.55,1.366,.43,.108,2.716,.139,bronze);
+   b.box(s*2.55,1.385,.505,.036,2.656,.019,lit);
+   for(let j=0;j<3;j++)b.box(s*(2.697+j*.115),1.768,.547,.061,3.48,.192,j===0?brass:iron)
+  }
+  arch(b,0,2.757,.769,2.532,1.107,.18,lit,.378);
+  for(let i=0;i<6;i++)b.box(0,8.442+.112*i,.438,11.357-.851*i,.052,.449,i%2?iron:brass);
+  for(let i=-8;i<=8;i++)b.box(i*.519,4.717,.317,.391,.172,.211,i%2?brass:iron);
+  medallion(b);
+  return b.finish()
+ }}
+}
+
+function seat(b){
+ b.box(0,.255,-.061,.279,.451,.215,iron);
+ b.box(0,.453,0,.774,.088,.634,cloth);
+ b.box(0,.797,-.311,.776,.639,.093,navy,-.09);
+ b.box(0,.81,-.264,.705,.556,.056,cloth,-.09);
+ b.box(0,1.109,-.349,.755,.032,.084,bronze);
+ for(const s of sides)b.box(s*.369,.632,.015,.068,.068,.478,steel)
+}
+function baluster(b){
+ b.box(0,.416,0,.071,1.09,.071,steel);
+ b.box(0,.891,0,.112,.067,.112,brass)
+}
+function stageLamp(b){
+ // Open backs are hard against the upper beams. The amber lens
+ // sits inside the tapered reflector, tilted inward towards the ring.
+ const p=(j,r,y)=>[r*Math.cos(j*pi/3),y+.25*r*Math.sin(j*pi/3),.102-y*.25+r*Math.sin(j*pi/3)];
+ for(let j=0;j<6;j++){
+  b.quad(p(j,.123,.368),p(j+1,.123,.368),p(j+1,.202,-.062),p(j,.202,-.062),j%2?iron:dark);
+  b.tri(p(j,.202,-.062),p(j+1,.202,-.062),p(0,0,-.093),lit)
+ }
+}
+function gantry(b){
+ for(const y of [13.4,14.7])b.box(0,y,0,65.4,.16,.24,iron);
+ for(let j=0;j<62;j++)b.box(j-30.5,14.05,0,.072,1.642,.069,steel,0,0,j%2?.656:-.656);
+ for(const x of [-21,-9,9,21])b.box(x,14.983,0,.109,1.203,.095,steel)
+}
+function hoop(b){
+ // One radial section of the triangular lighting ring. The three
+ // longitudinal chords and diagonal webs meet at the same nodes.
+ const step=tau/48;
+ const p=(r,h)=>[-r*Math.sin(step),h,r*Math.cos(step)];
+ for(const [h,r] of [[13.87,8.08],[13.87,8.66],[14.59,8.39]])
+  b.tube(0,h,r,...p(r,h),.054,.054,steel,6);
+ for(const r of [8.08,8.66])b.tube(0,13.87,r,...p(8.39,14.59),.028,.028,steel,5);
+ b.tube(0,13.86,8.081,0,13.86,8.661,.038,.038,brass,5)
+}
+function portal(b){
+ // The ring-facing arch is above the lintel. Keep arches and pedestals
+ // outside the existing 6 m entrance, clear of both counter approaches.
+ for(const s of sides){
+  b.box(s*3.391,1.706,-.054,.215,3.415,.273,stone);
+  b.box(s*3.391,.269,-.053,.276,.538,.313,slate);
+  for(const y of [.523,2.877,3.209])b.box(s*3.391,y,-.053,.275,.078,.304,brass);
+  b.box(s*3.392,1.682,.092,.046,2.268,.033,gold)
+ }
+ arch(b,0,3.222,.134,3.295,.899,.139,lit,.228)
+}
+function scoreFrame(b){
+ b.box(0,0,-.189,8.387,1.958,.316,dark);
+ for(const s of sides){
+  b.box(0,s*.929,-.124,8.483,.088,.254,brass);
+  b.box(0,s*.862,-.117,8.18,.046,.296,gold);
+  b.box(s*4.343,0,-.168,.42,1.715,.387,steel);
+  for(let j=-2;j<=2;j++)b.box(s*4.357,j*.277,.038,.221,.138,.037,j===0?brass:lit);
+  b.tube(s*3.443,.948,-.172,s*3.443,8.188,-.172,.051,.051,steel,6);
+  b.box(s*3.443,1.127,-.177,.173,.371,.188,bronze)
+ }
+}
+function scores(room,small){
+ const c=document.createElement('canvas');
+ c.width=small?512:768;c.height=small?104:156;
+ const g=c.getContext('2d');
+ if(!g)return ()=>{};
+ const geo=new T.PlaneGeometry(8.1,1.653),ink=coastInk(c,{bumpScale:0,emissiveIntensity:.61});
+ for(const s of sides){
+  const m=new T.Mesh(geo,ink);m.position.set(0,7.28,s>0?20.6:-18.172);
+  m.rotation.y=s>0?pi:0;m.name='Live fight board';room.add(m)
+ }
+ g.scale(c.width/768,c.height/156);
+ const names=['BLUE CORNER','RED CORNER'],lastNames=['',''],health=[-1,-1];
+ let lastEnd=-1,next=0;
+ function draw(t,event,api){
+  if(t<next&&!event?.end)return;
+  next=t+.111;
+  const pair=event?.fighters,live=!!(pair?.[0]&&pair?.[1]),end=event?.end||0;
+  let changed=end!==lastEnd;
+  for(let i=0;i<2;i++){
+   const f=pair?.[i];
+   const hp=live&&Number.isFinite(f.hp)?Math.max(0,Math.min(100,Math.ceil(f.hp))):-1;
+   let label=names[i];
+   if(live&&typeof f.hero==='string')label=String(api?.name?.(f.hero)||label).split(',')[0];
+   if(hp!==health[i]||label!==lastNames[i])changed=true;
+   lastNames[i]=label;health[i]=hp
+  }
+  if(!changed)return;
+  lastEnd=end;
+  g.fillStyle='#081328';g.fillRect(0,0,768,156);
+  g.textAlign='center';g.textBaseline='middle';
+  for(let i=0;i<2;i++){
+   const x=i===0?165:603,bright=i?'#ff705e':'#69e1ff';
+   g.fillStyle=i?'#631633':'#0a406d';g.fillRect(x-164,2,328,152);
+   g.fillStyle=bright;g.fillRect(x-164,2,328,6);
+   g.fillStyle='#fff2d4';g.font='900 34px Arial';g.fillText(lastNames[i],x,39,301);
+   g.fillStyle=bright;g.font='900 46px Arial';
+   const hp=health[i];
+   const line=end?(end===3?'DRAW':end===i+1?'WINNER':'FINAL'):hp>=0?hp+'%':'READY';
+   g.fillText(line,x,92,298);
+   g.fillStyle='#141b31';g.fillRect(x-145,128,290,13);g.fillStyle=bright;
+   const width=hp<0?290:2.9*hp;
+   g.fillRect(i?x+145-width:x-145,128,width,13)
+  }
+  g.fillStyle='#ffcd72';g.font='900 49px Georgia';g.fillText('VS',384,77,87);
+  ink.map.needsUpdate=true
+ }
+ draw(-1,null);return draw
+}
+// Bake folds into the installed banner geometry. No per-frame deformation.
+export function drape(mesh){
+ const g=mesh.geometry,p=g.attributes.position,uv=g.attributes.uv;
+ for(let i=0;i<p.count;i++){
+  const u=uv.getX(i),v=uv.getY(i);
+  p.setZ(i,Math.sin(u*6*pi)*.053*(1+.41*(1-v)));
+  p.setY(i,p.getY(i)-.078*Math.sin(u*pi)*(1-v))
+ }
+ g.computeVertexNormals();
+ mesh.material.side=T.DoubleSide
+}
+export function arenaDeck(room,small){
+ const b=build(room,'Arena • club galleries');
+ b.caster(false);
+ for(const z of [-27,-22,-15,-8,0,8,15,22,27])b.repeat('Roof girders',0,0,z,0,gantry);
+ for(let j=0;j<48;j++){
+  const a=j*pi/24;
+  b.repeat('Spotlight truss',0,0,0,pi/2-a,hoop);
+  b.repeat('Suspended spots',8.41*Math.cos(a),13.49,8.41*Math.sin(a),-pi/2-a,stageLamp,1.104)
+ }
+ const gate=build(room,'Arena • mezzanine entrance');
+ gate.caster(false);portal(gate);
+ const door=gate.finish();door.rotation.y=pi;door.position.z=21.97;
+ for(const s of sides){
+  b.repeat('Scoreboard surrounds',0,7.28,s>0?20.6:-18.172,s>0?pi:0,scoreFrame);
+  for(let j=-5;j<=5;j++)for(let k=-1;k<=1;k++){
+   b.repeat('Suspended spots',j*5.86+k*.49,13.06,s*29.35,s>0?pi:0,stageLamp);
+   b.repeat('Suspended spots',s*30.68,13.05,j*5.48+k*.49,-s*pi/2,stageLamp)
+  }
+ }
+ const fightBoard=scores(room,small);
+ return {
+  chair(x,y,z,yaw){b.repeat('Folding arena seats',x,y,z,yaw,seat)},
+  post(x,y,z){b.repeat('Brass rail posts',x,y,z,0,baluster)},
+  finish(){b.finish();return fightBoard}
+ }
+}
+
+// Permanent signs of the same size share one sampler and one draw. Bake
+// their world transforms once. The live standings and scoreboard remain
+// outside this path so score changes never upload the static lettering.
+export function joinSignage(room,name,columns){
+ const panels=room.children.filter(m=>m.name===name);
+ if(panels.length<2)return;
+ const {width:w,height:h}=panels[0].material.map.image;
+ const rows=Math.ceil(panels.length/columns),c=document.createElement('canvas');
+ c.width=w*columns;c.height=h*rows;
+ const g=c.getContext('2d');
+ if(!g)return;
+ const positions=[],uv=[],index=[],v=new T.Vector3();
+ for(const [i,panel] of panels.entries()){
+  const col=i%columns,row=Math.floor(i/columns),start=positions.length/3;
+  const {geometry,material}=panel,{position:xyz,uv:st}=geometry.attributes;
+  const image=material.map.image;
+  g.drawImage(image,col*w,row*h);
+  panel.updateMatrix();
+  for(let j=0;j<xyz.count;j++){
+   v.fromBufferAttribute(xyz,j).applyMatrix4(panel.matrix);
+   positions.push(v.x,v.y,v.z);
+   uv.push((col+st.getX(j))/columns,(rows-row-1+st.getY(j))/rows)
+  }
+  for(const k of geometry.index.array)index.push(start+k);
+  panel.removeFromParent();geometry.dispose();material.map.dispose();material.dispose();
+  image.width=image.height=0
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(positions),3));
+ geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ geometry.setIndex(index);geometry.computeVertexNormals();
+ const ink=coastInk(c,{emissiveIntensity:name==='Section signs'?.55:.29,side:T.DoubleSide,bumpScale:.004});
+ const mesh=new T.Mesh(geometry,ink);mesh.name=name;room.add(mesh)
+}
+
+// Four padded corners remain under the same visibility mask and ring
+// scale as the ropes. Keep the axes and original 202 mm cushion radius.
+export function turnbuckles(masks){
+ const b=build(masks,'Boxing corners');
+ b.caster(false);
+ for(const x of sides)for(const z of sides){
+  const red=x===z;
+  b.repeat(red?'Red corner pads':'Blue corner pads',x*6.86,0,z*6.12,0,k=>{
+   const fabric=red?ruby:cloth;
+   k.tube(0,.96,0,0,2.79,0,.121,.118,iron,10);
+   for(let j=0;j<3;j++){
+    const y=1.5+j*.449;
+    k.tube(0,y-.209,0,0,y-.16,0,.151,.202,fabric,14);
+    k.tube(0,y-.16,0,0,y+.159,0,.202,.202,fabric,14);
+    k.tube(0,y+.159,0,0,y+.207,0,.202,.151,fabric,14);
+    for(const d of sides)k.tube(0,y+d*.149,0,0,y+d*.161,0,.204,.204,'fabric:#ffe8b5',14);
+    for(const d of sides)k.box(0,y,d*.201,.034,.227,.008,red?garnet:blue)
+   }
+   k.tube(0,2.597,0,0,2.732,0,.145,.115,steel,12);
+   k.tube(0,2.736,0,0,2.778,0,.114,.101,brass,12)
+  })
+ }
+ b.finish()
+}

@@ -4,7 +4,10 @@ import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {amount,radial} from './controls.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=2612271115';
+import {arenaFront,arenaDeck,turnbuckles,joinSignage,finishBatch,venueShared,disposeVenueMaterial,drape} from './coast-arena.js';
+import {coastInk} from './coast-finish.js';
+import {MeshStandardMaterial} from './coast-pbr.js';
+import {batch} from './tackle.js?v=2612271115';
 import {person} from './person.js?v=519c85d9ec';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
 const accents=[0x2477ff,0xff486a],cut=(x,a,b)=>Math.min(b,Math.max(a,x)),round=x=>Math.round(x*100)/100;
@@ -15,9 +18,11 @@ function free(o){
  o?.removeFromParent();
  const maps=new Set();
  o?.traverse(n=>{
+  if(n.isInstancedMesh)n.dispose();
   n.geometry?.dispose();
   const m=n.material;
   if(!m)return;
+  if(venueShared(m)){disposeVenueMaterial(m);return}
   // Avatar textures are shader uniforms. The club floor shares its map
   // with the trim, and all sections share one spectator atlas.
   for(const map of [m.map,m.uniforms?.map?.value,m.uniforms?.finishes?.value]){
@@ -43,7 +48,7 @@ function board(p,x,y,z,w,h,title,sub='',yaw=0,color='#ffca67',size=1024,raised=f
  if(compactHall)size=Math.min(size,640);
  const c=document.createElement('canvas');c.width=size;c.height=Math.round(size*h/w);
  const g=inkContext517(c),W=c.width,H=c.height;
- const plate=new T.Mesh(new T.PlaneGeometry(w,h),g?signInk(c):new T.MeshBasicMaterial({color:midnight}));
+ const plate=new T.Mesh(new T.PlaneGeometry(w,h),g?coastInk(c,{emissiveIntensity:.54,bumpScale:.002}):new MeshStandardMaterial({color:midnight}));
  plate.position.set(x,y,z);plate.rotation.y=yaw;p.add(plate);
  function draw(t,l){
   if(!g)return;
@@ -88,13 +93,10 @@ function fightNight(f){
  const heads=[];
  for(let side of [-1,1])for(let i=0;i<2;i++){
   const root=group(f,side*(i?3.51:6.77),i?10.22:9.68,-.34);
-  const fixed=batch(),housing=batch(),lamp=batch(),pivot=group(root,0,.44),tint=i?0xbdeaff:0xffe4a1;
-  fixed.tube(0,0,0,0,.18,0,.415,.396,0x0e2033,16);
-  for(let s of [-1,1])fixed.box(.31*s,.34,0,.078,.47,.17,0x4d5d74);
-  fixed.mesh(root);
+  const housing=batch(),lamp=batch(),pivot=group(root,0,.44),tint=i?0xbdeaff:0xffe4a1;
   housing.tube(0,-.22,0,0,.275,0,.221,.286,0x192939,16);
   housing.tube(0,.275,0,0,.35,0,.285,.285,0x997242,16);
-  housing.mesh(pivot);lamp.tube(0,.349,0,0,.36,0,.233,.233,tint,16);lamp.mesh(pivot,true);
+  finishBatch(housing,pivot,'metal');lamp.tube(0,.349,0,0,.36,0,.233,.233,tint,16);finishBatch(lamp,pivot,'glow');
   const pts=[],seg=18;
   const p=(j,y)=>[(.236+.081*y)*Math.sin(j*tau/seg),.36+y,(.236+.081*y)*Math.cos(j*tau/seg)];
   for(let j=0;j<seg;j++)pts.push(...p(j,0),...p(j+1,0),...p(j+1,28),...p(j,0),...p(j+1,28),...p(j,28));
@@ -119,7 +121,7 @@ function fightNight(f){
 }
 
 function facade(scene){
- const f=group(scene,22,0,-27.48),b=batch(),e=batch();
+ const f=group(scene,22,0,-27.48),{shell:b,lights:e,finish}=arenaFront(f);
  b.box(0,4.64,-8.95,17.1,9.28,17.9,0x102438);
  b.box(0,6.56,.36,14.23,3.5,.5,0x091525);
  for(let i=-35;i<=35;i++){
@@ -179,12 +181,12 @@ function facade(scene){
   e.tube(i*.375,4.08,1.286,i*.375,3.995,1.286,.069,.052,0xffecc4,8)
  }
  board(f,0,6.54,.645,13.4,3.09,'THE ARENA','F I G H T   N I G H T     /     S H O R E   S T R E E T',0,'#ffca67',1536,true);
- board(f,0,3.42,.39,5.19,.78,'ENTER','',0,'#f0d196',512,true);
- metalType(e,'ENTER',0,3.42,.392,2.76,.395,.083,.75);
+ board(f,0,3.216,.39,4.118,.621,'ENTER','',0,'#f0d196',512,true);
+ metalType(e,'ENTER',0,3.216,.392,2.56,.371,.083,.75);
  metalType(e,'THE ARENA',0,6.84,.647,8.51,1.3,.245,.106);
  metalType(e,'FIGHT NIGHT / SHORE STREET',0,5.74,.647,7.97,.374,.083,.43);
  fightNight(f);
- b.mesh(f);e.mesh(f,true);return f
+ finish();return f
 }
 // The same octagon describes the walkable gallery, the entry corridors,
 // the rails and the face of the grandstand. Distances in arena metres.
@@ -253,7 +255,7 @@ function cameraSolids(){
 // A continuous mezzanine bridges the entrance. The accessible promenade
 // follows each bevel, with four flights to the floor. Seating blocks are
 // split by illuminated step aisles which continue through numbered portals.
-function grandstand(room,steel,led,fans,rnd,fit){
+function grandstand(room,steel,led,fans,rnd,fit,details){
  const V=upperX,N=rowZ,S=entry,C=cornerCut,corner=Math.SQRT2-1;
  const endpoints=d=>[[V-C+d*corner,-N-d],[V+d,-N+C-d*corner],[V+d,S-C+d*corner],
   [V-C+d*corner,S+d],[-V+C-d*corner,S+d],[-V-d,S-C+d*corner],[-V-d,-N+C-d*corner],[-V+C-d*corner,-N-d]];
@@ -296,7 +298,7 @@ function grandstand(room,steel,led,fans,rnd,fit){
    }
    for(let k=0;k<4;k++)led.box(0,4.14,22.39+k*1.67,6.7,.029,.046,0xffebc0);
    // Face the sign toward arrivals at the doors and people looking back.
-   board(room,0,3.65,21.82,4.1,.74,'EXIT   /   SHORE STREET','',pi,'#ffecbd',640);
+   board(room,0,3.65,21.673,4.1,.74,'EXIT   /   SHORE STREET','',pi,'#ffecbd',640);
    steel.box(0,3.71,21.94,6.86,.87,.19,0x15273c);
   }else{
    strip(0,0,upperY,midnight);
@@ -326,7 +328,7 @@ function grandstand(room,steel,led,fans,rnd,fit){
    strip(-.008,upperY-.34,upperY,0x30465b,start,end);
    for(const [dh,c,r] of [[-.28,0x54708a,.046],[-.061,accent,.026],[.36,0x6e899b,.02],[.95,0xdebb82,.04]])rail(-.057,start,end,upperY+dh,r,c,led);
    const n=Math.ceil((end-start)/1.6);
-   for(let k=0;k<=n;k++)steel.tube(...P(-.048,start+(end-start)*k/n,upperY-.15),...P(-.048,start+(end-start)*k/n,upperY+.95),.036,.036,metal,5)
+   for(let k=0;k<=n;k++)details.post(...P(-.048,start+(end-start)*k/n,upperY))
   }
   const rows=i===3?3:4,run=i===3?1.168:1.394,rise=.59,far=walkway+run*rows,top=upperY+rows*rise;
   for(let j=0;j<rows;j++){
@@ -343,10 +345,7 @@ function grandstand(room,steel,led,fans,rnd,fit){
      const k=(start+end)*.5+(l-(n-1)*.5)*1.097;
      const [x,y,z]=P(d+run*.58,k,h+rise+.016);
      if(rnd()<.9)fans.seat(x,y,z,yaw,rnd);
-     else{
-      strip(d+run*.76,h+rise+.15,h+rise+1,0x173146,k-.39,k+.39);
-      across(d+run*.34,d+run*.76,h+rise+.48,h+rise+.48,0x314f71,k-.39,k+.39)
-     }
+     else details.chair(x,y,z,yaw)
     }
     if(!Number.isFinite(stair))break;
     for(let k=0;k<3;k++){
@@ -379,7 +378,7 @@ function grandstand(room,steel,led,fans,rnd,fit){
    }
    rail(back-.03,t-.95,t+.95,top+2.24,.073,accent,led);
    const [x,y,z]=P(back-.11,t,top+2.569);
-   board(room,x,y,z,1.97,.52,'SEC  '+(101+i*3+aisle.indexOf(t)),'',yaw,'#f3d294',256)
+   board(room,x,y,z,1.97,.52,'SEC  '+(101+i*3+aisle.indexOf(t)),'',yaw,'#f3d294',256).plate.name='Section signs'
   }
  }
  // Lower north seats stop short of each side aisle. Central access is
@@ -521,7 +520,7 @@ function bowl(){
  const room=new T.Scene();room.background=new T.Color(0x0e1326);
  const light=new T.HemisphereLight(0xd6ecff,0x847e95,1.58),key=new T.DirectionalLight(0xffe5c1,1.39);
  key.position.set(-4,12,6);room.add(light,key);
- const steel=batch(),led=batch(),masks=group(room);
+ const steel=batch(),led=batch(),masks=group(room),details=arenaDeck(room,compactHall);
  const ring=group(room,0,.96,0),floor=batch(),frame=group(room);
  // The ring, ropes, corner pads and canvas are one assembly. Preserve the
  // human height of the hardware when stretching the two horizontal axes.
@@ -545,10 +544,6 @@ function bowl(){
   }
 
  }
- for(let z of [-27,-22,-15,-8,0,8,15,22,27]){
-  steel.box(0,13.4,z,2*halfX-.6,.16,.25,metal);steel.box(0,14.7,z,2*halfX-.6,.16,.24,metal);
-  for(let i=2-halfX;i<halfX-2;i+=2)steel.tube(i,13.4,z,i+1,14.7,z,.058,.058,rim,5),steel.tube(i+1,14.7,z,i+2,13.4,z,.058,.058,rim,5)
- }
  steel.box(0,15.6,0,2*halfX,.22,2*halfZ,0x0f1323);
  // A single stretched canvas meets the apron. Build only the vertical
  // perimeter below it, so the underside never pokes through at an angle.
@@ -567,8 +562,8 @@ function bowl(){
   apron.box(edge*7.318,y,0,.046,.036,13.071,tint)
  }
 
- apron.mesh(frame,true);corners(frame,masks);
- floor.mesh(ring);
+ finishBatch(apron,frame,'glow');corners(frame,masks);
+ finishBatch(floor,ring,'fabric');
  
  for(let k of [-1,1]){
   if(k>0)board(room,0,11.33,k*(halfZ-1.64),14.8,2.84,'THE ARENA','T Y D R A T I O N     /     S H O R E   S T R E E T',k>0?pi:0);
@@ -580,12 +575,15 @@ function bowl(){
  board(room,0,3.79,28.45,5.17,.58,'SHORE STREET','',pi);
  const fans=seatSections(room);
  let seed=51860;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- grandstand(room,steel,led,fans,rnd,fit);
+ grandstand(room,steel,led,fans,rnd,fit,details);
+ joinSignage(room,'Boxing pennants',3);
+ joinSignage(room,'Section signs',4);
+ joinSignage(frame,'Apron lettering',1);
  const lamps=lighting(room,steel,led,fit.halos);
  for(const kind of ['oak','leather','brass','stone'])houseFinish(fit[kind].mesh(room),fit.map,kind);
- steel.mesh(room);led.mesh(room,true);
+ finishBatch(steel,room,'metal');finishBatch(led,room,'glow');
  fans.build();
- return {room,rank,masks,anim(t,on,cheer,camera){
+ return {room,rank,masks,score:details.finish(),anim(t,on,cheer,camera){
   light.intensity=on?.93:1.38;key.intensity=on?1.85:1.43;
   lamps(cheer,on);markAisle(camera?.aspect||1.6);
   fans.animate(t,cheer,camera)
@@ -610,9 +608,9 @@ function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=f
  c.width=Math.ceil(dims[0]*density);c.height=Math.ceil(dims[1]*density);
  const g=inkContext517(c);
  if(g){g.scale(density,density);bake(g,...dims)}
- const ink=g?signInk(c,{transparent,depthWrite:!transparent}):
-  new T.MeshBasicMaterial({color:midnight,visible:!transparent});
- const segments=flat&&w>12?12:1;
+ const ink=g?coastInk(c,{transparent,depthWrite:!transparent,bumpScale:flat?.016:.003,emissiveIntensity:flat?.12:.26}):
+  new MeshStandardMaterial({color:midnight,visible:!transparent});
+ const segments=flat&&w>12||h>w*1.35?12:1;
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h,segments,segments),ink);
  mesh.position.set(...at);mesh.rotation.y=yaw;if(flat)mesh.rotateX(-pi/2);
  parent.add(mesh);return mesh
@@ -707,7 +705,7 @@ function furnishing(room,steel,led,fit){
   houseFinish(wood.mesh(roomBack),fit.map,'oak');
   houseFinish(stone.mesh(roomBack),fit.map,'stone');
   houseFinish(burnished.mesh(roomBack),fit.map,'brass');
-  steel.mesh(roomBack);led.mesh(roomBack,true);
+  finishBatch(steel,roomBack,'metal');finishBatch(led,roomBack,'glow');
   }
   // Hang the pennants on the inner truss. The entire hem clears the
   // highest portal and the raked corner wall, including at grazing angles.
@@ -735,7 +733,8 @@ function furnishing(room,steel,led,fit){
     g.font='bold 25px Arial';g.fillText('B O X I N G',128,409);g.restore()
    },[512,774]);
    steel.tube(x-w*.5,barY-h-.129,z,x+w*.5,barY-h-.129,z,.026,.026,0xd4a560,6);
-   cloth.name='Boxing pennant '+(red?'red':'blue')+' '+(i-1);
+   drape(cloth);
+   cloth.name='Boxing pennants';
    for(const a of [-1,1]){
     steel.box(x+a*w*.353,barY-.068,z,.139,.269,.094,0xdaaf64);
     steel.tube(x+a*1.36,barY-.112,z,x+a*1.36,barY-.246,z,.036,.036,0xf3cd83)
@@ -775,6 +774,13 @@ function groundPaint(room,ring,map){
     vec3 col=vec3(.103,.154,.206)*(.81+.22*hash(floor(u))+.16*grain-.44*max(lines.x,lines.y));
     vec3 surf=texture2D(finishes,p*vec2(.264,.243)).rgb;
     col*=.72+.43*surf.r;
+    // Alternating slate cuts. Fade the tiny flecks into the tile colour
+    // near the horizon so the floor stays steady while orbiting the ring.
+    vec2 slab=floor(u);
+    float speck=smoothstep(.81,.99,grain)*(1.-smoothstep(.008,.072,max(g.x,g.y)));
+    vec3 flake=mix(vec3(.085,.156,.209),vec3(.212,.169,.107),hash(slab));
+    col+=flake*speck+.048*pow(surf.r,3.)*vec3(.78,.93,1.);
+    col*=.93+.11*hash(slab+51.);
     // Brass-inlaid oak border separates the polished stone promenade
     // from the ring. The long grain tracks the direction of travel.
     vec2 frame=q-vec2(11.89,11.52);
@@ -784,6 +790,9 @@ function groundPaint(room,ring,map){
     float oak=texture2D(finishes,axis*vec2(.74,.32)).g;
     col=mix(col,vec3(.36,.206,.114)*(.56+.68*oak),band);
     col+=vec3(.68,.48,.17)*(1.-smoothstep(.007,.012+aa,abs(gap-.14)))*min(1.,.045/aa);
+    // Metallic diamonds in the guard strip around the competition floor.
+    float inset=abs(fract(.85*axis.y)-.5)*.68+gap;
+    col+=vec3(.49,.37,.17)*(1.-smoothstep(.064,.069+aa,inset))*band;
     vec2 pool=q-vec2(8.3,8.2);
     col+=vec3(.14,.21,.265)*exp(-dot(pool,pool)*.05);
     col+=vec3(.091,.126,.15)*exp(-.11*pow(abs(length(p)-9.),2.));
@@ -792,6 +801,8 @@ function groundPaint(room,ring,map){
      if(q.x<3.56){
       col=vec3(.073,.127,.18)*(.61+.23*grain+.34*surf.b+.11*sin(p.y*1.7));
       col+=vec3(.055,.089,.12)*exp(-.34*pow(abs(q.x-2.28),2.));
+      float braid=abs(fract(.71*p.y)-.5)*.82+abs(q.x-3.);
+      col+=vec3(.136,.109,.048)*(1.-smoothstep(.02,.024+aa,abs(braid-.22)));
      }
      col+=vec3(.41,.28,.091)*(1.-smoothstep(.0,.036,aisle));
      col+=vec3(.79,.63,.29)*(1.-smoothstep(.001,.012,abs(q.x-3.36)));
@@ -880,6 +891,12 @@ function groundPaint(room,ring,map){
   // Canvas weave, hem, slight print wear. All baked once, mip-filtered at distance.
   for(let i=-h/2;i<h/2;i+=3){g.fillStyle='#141e2912';g.fillRect(-w/2,i,w,1)}
   for(let i=-w/2;i<w/2;i+=3){g.fillStyle='#ffffff0a';g.fillRect(i,-h/2,1,h)}
+  // Reinforced sewn hem and a double line of contrast stitching.
+  g.setLineDash([7,6]);g.lineWidth=2;
+  for(const offset of [37,46]){
+   g.strokeStyle=offset===37?'#f4e4c997':'#0c243caa';
+   g.strokeRect(offset-w/2,offset-h/2,w-2*offset,h-2*offset)
+  }
   let seed=615;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   for(let i=0;i<5400;i++){g.fillStyle=i%3?'#ffffff0d':'#14213221';g.fillRect(w*(rand()-.5),h*(rand()-.5),1+8*rand(),.5+2.5*rand())}
@@ -905,16 +922,10 @@ function lighting(room,steel,led,accents){
  for(const args of accents)lamp(...args);
  const circle=(i,y,r)=>[Math.cos(i*pi/24)*r,y,Math.sin(i*pi/24)*r];
  for(let i=0;i<48;i++){
-  // Tensioned circular truss suspended from the roof girders.
-  for(const [h,r] of [[13.87,8.08],[13.87,8.66],[14.59,8.39]]){
-   steel.tube(...circle(i,h,r),...circle(i+1,h,r),.054,.054,0x657686,6)
-  }
-  for(const r of [8.08,8.66])steel.tube(...circle(i,13.87,r),...circle(i+1,14.59,8.39),.028,.028,metal,5);
+  // The curved truss and all the lamp housings are instanced in arenaDeck.
   if(i%6===0)steel.tube(...circle(i,13.87,8.38),...circle(i,15.6,8.38),.048,.048,rim,5);
   const [x,,z]=circle(i,13.69,8.41);
   const c=i%12<6?0xffe6b8:0xbbe8ff;
-  steel.tube(x,13.87,z,x*.98,13.44,z*.98,.154,.235,midnight,10);
-  led.tube(x*.98,13.44,z*.98,x*.976,13.397,z*.976,.194,.194,c,10);
   lamp(x*.973,13.33,z*.973,1.5,c)
  }
  for(const s of [-1,1]){
@@ -922,8 +933,6 @@ function lighting(room,steel,led,accents){
    for(const [x,z,h,col] of [[i*5.86,s*(halfZ-2.45),13.06,s>0?0xff9153:0x75dbff],[s*(halfX-2.32),i*5.48,13.05,s>0?0x64dcfa:0xffb761]]){
     for(let k=-1;k<=1;k++){
      const ax=x+(Math.abs(x)>halfX-2.6?0:k*.49),az=z+(Math.abs(x)>halfX-2.6?k*.49:0);
-     steel.tube(ax,h+.34,az,ax,h-.05,az,.14,.19,midnight);
-     led.tube(ax,h+.025,az,ax,h-.064,az,.168,.168,col);
      lamp(ax*.996,h-.13,az*.996,k?1.4:3.2,col)
     }
    }
@@ -991,24 +1000,10 @@ function lighting(room,steel,led,accents){
  }
 }
 function corners(room,masks){
+ turnbuckles(masks);
+ const weak=batch();
  for(let s of [-1,1]){
-  for(let k of [-1,1]){
-   const cushion=batch();
-   const x=s*6.86,z=k*6.12,c=s===k?0xb32d49:0x177899;
-   cushion.tube(x,.96,z,x,2.79,z,.121,.118,rim,12);
-   for(let j=0;j<3;j++){
-    const y=1.5+j*.449;
-    cushion.tube(x,y-.209,z,x,y-.16,z,.151,.202,c,16);
-    cushion.tube(x,y-.16,z,x,y+.159,z,.202,.202,c,16);
-    cushion.tube(x,y+.159,z,x,y+.207,z,.202,.151,c,16);
-    for(let d of [-1,1])cushion.tube(x,y+d*.149,z,x,y+d*.161,z,.204,.204,0xffe8b5,16)
-   }
-   cushion.tube(x,2.597,z,x,2.732,z,.145,.115,metal,12);
-   cushion.tube(x,2.736,z,x,2.778,z,.114,.101,0xffeba7,12);
-   houseFinish(cushion.mesh(masks),null,'metal').userData.corner=[s,k]
-  }
   for(let axis of [0,1]){
-   const weak=batch();
    for(let j=0;j<4;j++){
     const height=1.375+j*.346;
     const p=t=>axis?[s*6.86,height-.097*(1-t*t),6.12*t]:[6.86*t,height-.097*(1-t*t),s*6.12];
@@ -1019,8 +1014,6 @@ function corners(room,masks){
      if(j<3){const a=p(k);weak.tube(...a,a[0],a[1]+.346,a[2],.017,.017,0xcdb487,6)}
     }
    }
-   const ropes=weak.mesh(masks);
-   ropes.userData.normal=axis?new V(s,0,0):new V(0,0,s);
    const at=axis?[s*7.34,.446,0]:[0,.446,s*6.543],angle=axis?s*pi/2:s===1?0:pi;
    painted(room,at,axis?12.99:14.64,.51,angle,(g,w,h)=>{
     g.fillStyle='#111927';g.fillRect(0,0,w,h);
@@ -1030,9 +1023,10 @@ function corners(room,masks){
      crest(g,w/2+a*636,42,37,'#e9c58c');
      g.fillStyle='#bc975d';g.fillRect(w/2+a*781-80,38,160,4)
     }
-   },[2048,80])
+   },[2048,80]).name='Apron lettering'
   }
  }
+ finishBatch(weak,masks,'rope')
 }
 
 // Seated spectators use indexed, smooth contours in seat-local millimetres.
@@ -2309,6 +2303,7 @@ export function arenaFacade(env){
   }
   if(ceremony&&!hall.salute)hall.salute=saluteRig(hall.room);
   hall.salute?.(ceremony,scale,deck);
+  hall.score(time,event,api);
   hall.anim(time,happening,Math.min(1,mood),camera);
   hall.masks.visible=true;
   // All four ropes and all four posts stay connected at every angle.

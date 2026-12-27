@@ -169,7 +169,7 @@ function beachStand(kit){
   for(let i=-11;i<=11;i++)b.box(i*.188,.579,s*1.526,.178,.875,.059,i%3?mint:sea);
   b.box(0,.213,s*1.573,4.369,.154,.067,cedar);
   b.box(0,.972,s*1.57,4.369,.093,.068,blue);
-  b.sign('ATV   •   JET SKI',0,.624,s*1.589,2.108,.413,'#164764','#fff1cc',s>0?0:pi);
+  b.sign('SURF • KAYAK • JET SKI',0,.624,s*1.589,3.476,.435,'#164764','#fff1cc',s>0?0:pi);
   for(let i=-5;i<=5;i++)b.box(2.355*s,.611,i*.206,.065,.718,.186,i%2?mint:sea);
   // Tall rack crate, spare paddle shafts and a rolled beach parasol.
   const x=2.054*s,z=-.344*s;
