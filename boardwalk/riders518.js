@@ -11,13 +11,13 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=x=>Math.max(-1,Math.min(1,x));
 export function pilotLap(kind){
  const {gates}=courses[kind],jet=kind==='ski',n=gates.length;
- const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:jet?Math.PI/2:Math.atan2(-7,8),speed:5});
+ const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:jet?Math.atan2(gates[1][0]-gates[0][0],gates[0][1]-gates[1][1]):Math.atan2(-7,8),speed:5});
  let target=1,lap=0;
  const frames=[];
  for(let i=0;i<180/STEP;i++){
   const [x,z]=gates[target],next=gates[(target+1)%n];
   const range=Math.hypot(x-s.x,z-s.z);
-  if(range<(jet?4.3:3.3)){
+  if(range<(jet?4.75:3.3)){
    if(!target&&++lap===2)break;
    target=(target+1)%n;
   }

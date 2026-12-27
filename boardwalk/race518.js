@@ -1,3 +1,4 @@
+import {roomTime518} from './waves518.js';
 import {terrain} from './terrain518.js';
 import {jetCourse} from './coast-channel.js';
 import {courses,beside} from './courses518.js';
@@ -55,6 +56,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   const optical=!!cam.userData.telescope518;
   tracks.atv.visible=optical||viewer.x<4&&viewer.z<115;
   tracks.ski.visible=optical||viewer.x<10&&viewer.z>4;
+  if(tracks.ski.visible)tracks.ski.userData.wave(roomTime518()%86400);
   if(ride!==kind){
    kind=ride;last=next=entry=0;lap=1;best=0;confirmed=started=false;finish=null;left=3;why='';sync();retry=now+3500
   }

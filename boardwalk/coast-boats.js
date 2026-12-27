@@ -1,3 +1,4 @@
+import {sloops} from './ocean-layout.js';
 // Sail craft use the original local axes. The bow points to -Z and the
 // helm sits aft of the mast. Moving a hull never changes a mission anchor.
 import * as T from './three.js?v=18a1fb25';
@@ -7,7 +8,7 @@ import {waveVertex518,roomTime518} from './waves518.js';
 
 const pi=Math.PI,sides=[-1,1],{sin,cos}=Math;
 const white='paint:#fff6d9',navy='paint:#173f5c',blue='paint:#197bb0',teal='paint:#159d9f',
- coral='paint:#ed5944',red='paint:#aa3432',gold='metal:#f6bf53',steel='metal:#bdcacf',
+ coral='paint:#ed5944',gold='metal:#f6bf53',steel='metal:#bdcacf',
  tar='rubber:#243a46',hemp='rope:#edcd92',dark='rope:#304b57',oak='wood:#ae6036',
  teak='wood:#e3a969',pine='wood:#ffd293',canvas='fabric:#fff3d2',amber='fabric:#ffb934',
  ink='fabric:#174a64',aqua='fabric:#2fbdc4',poppy='fabric:#ef493c',lamp='glow:#fff6b2';
@@ -103,8 +104,8 @@ const stations=[[-2.1,.038],[-1.94,.207],[-1.6,.449],[-1.19,.62],[-.74,.744],[-.
  [.12,.824],[.54,.82],[.95,.783],[1.34,.724],[1.681,.636],[1.986,.524],[2.109,.424]];
 const rise=z=>.09*Math.max(0,(Math.abs(z)-.43)/1.68)**2;
 const sole=z=>z<-.739?1.337:1.032;
-function body(b,yacht,paint){
- const tone=[navy,navy,paint,paint,white,yacht?gold:coral,white,tar,oak,teak,white];
+function body(b,paint){
+ const tone=[navy,navy,paint,paint,white,coral,white,tar,oak,teak,white];
  for(const s of sides){
   const ring=([z,w])=>{
    const p=(v,h)=>[s*v*w,h,z],r=rise(z);
@@ -149,7 +150,7 @@ function body(b,yacht,paint){
     q.tube(0,0,0,0,.05,0,.038,.024,gold,6);
     q.tube(0,.284,0,0,.32,0,.023,.02,steel,5);
    });
-   if(last&&(i!==7||yacht)){
+   if(last&&i!==7){
     for(const d of [.147,.299])rope(b,[last[0],last[1]+d,last[2]],[x,h+d,z],d>.2?.012:.006,d>.2?steel:hemp);
    }
    if(i===1||i===11)rope(b,[x,h+.299,z],[0,h+.315,i===1?-2.057:2.089],.014,steel);
@@ -187,7 +188,7 @@ function helm(b){
  for(const s of sides)b.tube(.295*s,1.79,.5,.369*s,1.79,.5,.037,.03,tar);
 }
 
-function rig(b,step,yacht){
+function rig(b,step){
  const z=-.758;
  b.tube(0,1.338,z,0,7.679,z,.048,.033,oak,9);
  for(const h of [1.38,1.545,step,4.619,6.992,7.541])b.tube(0,h,z,0,h+.073,z,.057,.054,steel);
@@ -203,8 +204,8 @@ function rig(b,step,yacht){
  rope(b,[.039,7.487,z+.032],[.064,1.468,z+.08],.009,hemp);
  b.tube(0,7.55,z,0,7.663,z,.043,.045,lamp);
  // A tapered wind pennant, with the seam sewn around the mast.
- b.quad([0,7.315,z],[0,7.632,z],[.19,7.599,z+.224],[.198,7.367,z+.224],yacht?poppy:amber);
- b.tri([.19,7.599,z+.224],[.198,7.367,z+.224],[.344,7.531,z+.69],yacht?poppy:amber);
+ b.quad([0,7.315,z],[0,7.632,z],[.19,7.599,z+.224],[.198,7.367,z+.224],amber);
+ b.tri([.19,7.599,z+.224],[.198,7.367,z+.224],[.344,7.531,z+.69],amber);
 }
 
 // Cloth is cut on a triangular grid. Its belly deepens across the centre
@@ -253,35 +254,14 @@ function canvasPanel(b,base,length,peak,jib,patch){
  }
 }
 
-function cabin(b){
- // A low doghouse, companionway hatch, coaming and tinted side ports.
- b.box(0,1.4,-.271,1.013,.696,1.002,white);
- b.box(0,1.753,-.255,1.063,.079,1.016,teak);
- b.box(0,1.816,-.164,.463,.042,.643,navy);
- b.box(0,1.842,-.164,.412,.023,.578,'glass:#67b8c9');
- for(const s of sides){
-  const x=.514*s;
-  for(const z of [-.589,-.273,.043]){
-   b.box(x,1.596,z,.024,.158,.264,navy);
-   b.box(x+s*.014,1.607,z,.013,.118,.214,'glass:#5587a1');
-  }
-  const edge=s*.352;
-  for(const z of [-.569,.149])rope(b,[edge,1.78,z],[edge,1.851,z],.019,steel);
-  rope(b,[edge,1.851,-.569],[edge,1.851,.149],.014,oak);
- }
- b.box(0,1.411,.241,.507,.571,.041,oak);
- b.box(0,1.514,.268,.401,.27,.026,'glass:#3d5e72');
-}
-
 function boat(parent,name,x,y,z,yaw,kind){
- const yacht=kind==='yacht',dry=kind==='dry',moving=kind==='moving';
- const step=moving?2.71:yacht?2.279:2.127;
+ const dry=kind==='dry',moving=kind==='moving';
+ const step=moving?2.71:2.127;
  const b=coastalKit(parent).build(name,x,y,z);
- body(b,yacht,yacht?red:kind==='east'?teal:blue);
- rig(b,step,yacht);
- if(yacht)cabin(b);
+ body(b,kind==='east'?teal:blue);
+ rig(b,step);
  helm(b);
- const swing=moving?.769:yacht?.427:.082;
+ const swing=moving?.769:.082;
  const foot=-.758,boom=[sin(swing)*2.367,step,foot+cos(swing)*2.367];
  rope(b,[0,step,foot],boom,.032,oak,8);
  rope(b,[0,7.348,foot],boom,.008,dark);
@@ -306,23 +286,20 @@ function boat(parent,name,x,y,z,yaw,kind){
   canvasPanel(turn(-.048),1.857,-1.079,6.798,true,false);
  }
  const ship=launch(b,moving);
- ship.rotation.y=yaw;
- if(yacht)ship.scale.set(2.41,1.835,2.47);
+ ship.rotation.set(0,yaw,0,'YXZ');
  if(!dry)ripples(ship,stations.map(([z,w])=>[z,w*.856]),moving?.76:.92);
  return ship;
 }
 
 export function fleetModels(scene){
- boat(scene,'Eastern sloop',78,-.9,86,3.66319,'east');
- boat(scene,'Western sloop',-28,-.9,101,2.44169,'west');
- boat(scene,'Harbour yacht',-53,-.9,98.89,-2.814,'yacht');
+ const floaters=sloops.map(([name,x,z,yaw,kind])=>boat(scene,name,x,-.9,z,yaw,kind));
  // Kai's red motor launch still has its original transom and tank rack.
  const redBoat=new T.Group();redBoat.name='Recovery launch • waterline';
  redBoat.position.set(54,0,113);redBoat.rotation.y=-.515;scene.add(redBoat);
  ripples(redBoat,[[-6.87,1.88],[-5.65,2.145],[-3,2.22],[1.02,2.24],[3,2.102],[4.4,1.81],[5.75,1.48],[7.19,.697],[8.03,.059]]);
  const dry=new T.Group();dry.name='Kai’s dinghy';dry.position.set(75,0,61.86);scene.add(dry);
  boat(dry,'Kai’s boat • on the cradle',.101,0,-.211,-.089,'dry');
- return dry;
+ return {dry,floaters,redBoat};
 }
 
 export function sailRepair(parent){

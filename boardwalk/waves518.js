@@ -1,3 +1,4 @@
+import {support} from './jet-course-layout.js';
 // Coordinates are in metres, +Z offshore. The break and the open-water chop
 // use the same phases on both sides of the WebGL boundary. Reuse the ocean
 // grid: no per-ride water, textures or vertex buffers.
@@ -19,7 +20,7 @@ export function surfSet(x,z,t){
 export function waveHeight(x,z,t){
  const chop=.056*Math.sin(z*1.12+x*.26+1.83*t)+.033*Math.sin(z*.76-x*.48+1.48*t)
            +.018*Math.cos(z*1.58+x*.51+2.3*t);
- return .022+chop*smooth(60.1,62.7,z)*(1-smooth(132,175,z))+surfSet(x,z,t)
+ return support(x,z,t,.022+chop*smooth(60.1,62.7,z)*(1-smooth(132,175,z))+surfSet(x,z,t))
 }
 export const waveVertex518=`
  float waveHeight518(vec2 p,float t){

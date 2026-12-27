@@ -1,3 +1,4 @@
+import {repairPoint} from './fishing-route5166.js?v=18cdd21ccb';
 // Active interactions hold no reward state. The caller rechecks its stage
 // and proximity after success and only then sends the original transaction.
 import * as T from './three.js?v=18a1fb25';
@@ -14,7 +15,7 @@ const jobs={
  give:'handoff',deliver:'handoff',dig:'dig',tour_cast:'fish',open_case:'toolbox',repair_engine:'wrench',
  story_start:'map',story_finish:'handoff'
 };
-const targets={patch_sail:[75,60],light1:[40,85],light2:[41,95],light3:[38,105],lift_case:[42,121],lift_reel:[48,126],lift_recorder:[54,131],stow_gear:[55.7,104.6],take:[45,15],take_lights:[45,15],open_case:[-56.48,69.15],repair_engine:[-56.48,69.15],take_ski:[-54,64],give:[42.1,13],deliver:[42.1,13],grab_kit:[42.1,13]};
+const targets={patch_sail:[75,60],light1:[47.5,85],light2:[41,95],light3:[38,105],lift_case:[42,121],lift_reel:[48,126],lift_recorder:[54,131],stow_gear:[55.7,104.6],take:[51,15],take_lights:[51,15],open_case:[repairPoint.x,repairPoint.z],repair_engine:[repairPoint.x,repairPoint.z],take_ski:[-54,64],give:[48.1,13],deliver:[48.1,13],grab_kit:[48.1,13]};
 const cap=x=>Math.min(1,Math.max(0,x));
 export function work({action,ms,title,root,m,scene,course,player,audio,dive,signal,settled,valid,point}){
  const kind=jobs[action]||'inspect',aim=point||targets[action];

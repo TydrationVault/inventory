@@ -1,3 +1,4 @@
+import {lightStation} from './ocean-layout.js';
 import {batch} from './tackle.js?v=2612271115';
 // Retire the five double-headed street lights and the original gateway.
 // The lighthouse still has its own optical bloom. All overhead lighting
@@ -7,7 +8,7 @@ export function lightPier(scene,p,idx,uniform){
  const remove=new Uint8Array(p.length/3);
  remove.fill(1,159612,166317);
  remove.fill(1,255207,258372);
- headings.push([-52,13.05,118]);
+ headings.push([lightStation.x,13.05,lightStation.z]);
  for(const p of headings)pane.panel(p,p,p,p,0xff0000);
  const glass=pane.staticMesh(scene,true);glass.name='Lighthouse • beacon glass';glass.userData.headings=headings;
  const mat=glass.material;

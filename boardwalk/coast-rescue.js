@@ -380,7 +380,7 @@ function rescueGear(b){
 
 export function buildRescue(kit){
  beachStand(kit);
- const tower=kit.build('Lifeguard Shack',-50,0,54.8);
+ const tower=kit.build('Lifeguard Shack',-38,0,54.8);
  platform(tower);
  lookout(tower);
  roofAndFlag(tower);

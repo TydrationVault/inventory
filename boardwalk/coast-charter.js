@@ -1,13 +1,13 @@
 import {ripples} from './coast-boats.js';
 import {coastalKit} from './coast-kit.js';
-import {moor,hullWidth,repairPoint,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
+import {moor,hullWidth,repairPoint,cabin,bridgeEnd} from './fishing-route5166.js?v=18cdd21ccb';
 const tau=Math.PI*2;
 // Charter fishing launch. Ring stations follow the same taper and
 // waterline used by walking and swimming. Static fittings share the shore atlas.
 export function charterBoat(scene){
  const {stern,bow,x,height:H}=moor;
  const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene);
- const b=kit.build('Fishing launch · Starling',x);
+ const b=kit.build('Fishing launch · Starling',x,0,moor.z);
  const sea='paint:#15868d',ink='paint:#15384e',cream='paint:#fff3ce',brass='metal:#de9e45',
   steel='metal:#bdccd0',signal='paint:#f16939';
  const pole=(a,c,r,tint,n=8)=>b.tube(...a,...c,r,r,tint,n);
@@ -19,11 +19,10 @@ export function charterBoat(scene){
   }
  }
  b.caster(false);
- // The hull clears the end of the timber finger. Only the removable
- // boarding plate bridges the opening. The tour approach stays at x=−55.
- const start=moor.pierEnd-.285,length=stern+.205-start;
- b.box(-.26,H+.007,start+length*.5,1.603,.042,length,steel);
- for(let i=0;i<9;i++)b.box(-.26,H+.036,start+(i+.5)*length/9,1.564,.016,length/9-.021,teak);
+ // A short boarding plate is the only part extending back over the stub.
+ const start=bridgeEnd-.022,length=stern+.205-start;
+ b.box(-.26,H+.055,start+length*.5,1.603,.022,length,steel);
+ for(let i=0;i<9;i++)b.box(-.26,H+.074,start+(i+.5)*length/9,1.564,.016,length/9-.021,teak);
  for(const side of [-1.095,.551]){
   pole([side,H,stern-.04],[side,1.52,stern-.04],.073,ink);
   pole([side,1.45,stern-.04],[side,1.54,stern-.04],.088,brass)
@@ -67,7 +66,7 @@ export function charterBoat(scene){
  for(const s of [-1,1]){
   // Cleats, mooring ropes, paired cylindrical fenders and stern bench boxes.
   const u=1.416*s;
-  if(s<0)b.box(u-.064,H+.174,69.15,.647,.348,1.16,cream);
+  if(s<0)b.box(u-.064,H+.174,-1.75,.647,.348,1.16,cream);
   for(const z of [stern+1.45,stern+2.92]){
    const h=1.963*s;
    pole([h,.942,z],[h,1.09,z],.04,steel);
@@ -94,7 +93,7 @@ export function charterBoat(scene){
  for(const s of [-1,1])pole([.134*s,H+.165,bow],[.134*s,H+.211,bow+.135],.039,steel);
  pole([-.134,H+.211,bow+.135],[.134,H+.211,bow+.135],.069,ink);
  wheelHouse(b);tackle(b);
- const boat=b.finish();
+ const boat=b.finish();boat.rotation.set(0,moor.yaw,0,'YXZ');
  ripples(boat,sections.map(z=>[z,hullWidth(z)*.916]));
  return {boat,repairPoint,...repairKit(kit,boat)}
 }
@@ -103,7 +102,7 @@ const teak='wood:#ca8041',sea='paint:#15868d',ink='paint:#143c54',cream='paint:#
  brass='metal:#e6ac4e',steel='metal:#d6dee2',glass='glass:#6aa9b7',line='rope:#e4c58d',
  scarlet='paint:#ed4738',lit='glow:#ffd277',sides=[-1,1];
 function wheelHouse(b){
- const [left,right,a,c]=wheelhouse,L=left-moor.x,R=right-moor.x;
+ const [L,R,a,c]=cabin;
  const x=(L+R)/2,z=(a+c)/2,w=R-L,d=c-a;
  // Port-side pilot station. The after face stays open to the helm and
  // captain's instruments, with a raked wraparound windscreen facing sea.
@@ -164,12 +163,12 @@ function wheelHouse(b){
 }
 function tackle(b){
  for(const s of sides){
-  b.repeat('Deck coils',s*1.353,.895,72.241,s*.471,p=>{
+  b.repeat('Deck coils',s*1.353,.895,1.341,s*.471,p=>{
    for(let i=0;i<5;i++)p.torus(0,0,0,.106+i*.048,.025,line,Math.PI/2,0,0,16);
    p.tube(-.023,.031,.121,.41,.06,-.139,.026,.026,line,5);
    p.tube(.41,.06,-.139,.445,.056,-.26,.026,.026,line,5)
   });
-  for(const z of [70.376,71.453]){
+  for(const z of [-.524,.553]){
    b.repeat('Gunwale rod holders',s*1.836,1.018,z,s<0?Math.PI:0,p=>{
     p.box(0,0,0,.21,.061,.193,ink);
     p.tube(0,0,0,.145,.317,0,.061,.061,steel,7);
@@ -198,8 +197,8 @@ function repairKit(kit,boat){
  b.box(-.138,.292,.303,.213,.082,.078,steel);
  b.tube(0,.265,-.317,0,.265,.177,.017,.017,steel,6);
  b.tube(0,.265,.089,0,.265,.274,.052,.048,scarlet,6);
- const toolbox=b.finish();toolbox.position.x-=moor.x;boat.add(toolbox);
- const t=kit.build('StarlingLid',x,y+.362,z-.513);t.caster(false);
+ const toolbox=b.finish();toolbox.position.set(moor.z-z,y,x-moor.x);boat.add(toolbox);
+ const t=kit.build('StarlingLid',x-.513,y+.362,z);t.caster(false);
  t.box(0,.047,.513,.755,.116,1.045,scarlet);
  for(const s of sides){
   t.box(s*.321,.109,.513,.041,.026,.99,lit);

@@ -1,3 +1,4 @@
+import {oceanHulls,lightBase} from './ocean-layout.js';
 import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {swimLadders} from './courses518.js';
@@ -12,13 +13,8 @@ export function onSea(x,z){
  // Include the arc from deck to sea and one packet of rounding at the waterline.
  return Number.isFinite(x+z)&&x>=-124.01&&x<=90.01&&z>=shore-.16&&z<=far+.01
 }
-// Waterline capsules along the four hulls, moored floats and marker.
-const hulls=[...charterHulls,
- [56.8,107.8,51.1,118.1,2.69],[-54.3,94.75,-51.67,102.68,2.46],
- [-29.18,99.98,-31.16,102.54,1.62],[75.02,72.21,76.75,75.4,1.42],
- [73,114,73,114,2.22],[-33,78,-33,78,1.32],[55.73,105.56,57.93,106.73,1.04],[75,60,75,63.96,1.31],
- [-52,118,-52,118,3.8],[22,106,22,106,1.05]
-];
+// Waterline capsules shared with the fleet's placement plan.
+const hulls=[...charterHulls,...oceanHulls];
 const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
  const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
  return (x-a-t*u)**2+(z-b-t*v)**2<(r+pad)**2
@@ -51,7 +47,7 @@ function lowDock(x,z){
  return x>=-63.57&&x<=-49.93&&z<=78.16&&
   (x<=-60.43||fingers.some(([at,end])=>Math.abs(z-at)<=1.16&&x<=end+.07))
 }
-function clearWater(x,z){
+export function clearWater(x,z){
  if(!onSea(x,z)||z<shore+.2||x< -60&&z>84||x>60.6&&x<71.35&&z<75.5||
   x> -73.3&&x< -63.2&&z<63.3||!hullFree(x,z,.1))return false;
  // Keep the whole swimmer clear of the actual deck edge, including
@@ -213,7 +209,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    const surface=depth<.42&&!lowDock(m.x,m.z);
    if(!surface||!lowDock(m.x+dx,m.z))m.x=clamp(m.x+dx,-123.9,89.9);
    if(!surface||!lowDock(m.x,m.z+dz))m.z=Math.min(far,m.z+dz);
-   if((m.x+52)**2+(m.z-118)**2<16)slide(m,-52,118,3.8,dx,dz);
+   if(depth>=1.7&&(m.x-lightBase[0])**2+(m.z-lightBase[1])**2<16)slide(m,lightBase[0],lightBase[1],lightBase[4],dx,dz);
    if(Math.abs(m.z-64.81)<.52)for(const side of [-1,1])slide(m,pierPlan.pile*side,64.81,.49,dx,dz);
    if(m.z>=65.9&&m.z<96.1)for(const [x,z] of arcadePiles)if(Math.abs(m.z-z)<.51)slide(m,x,z,.49,dx,dz);
    if(m.z>98.9&&Math.abs(distance(m.x,m.z)-pileR)<.65)

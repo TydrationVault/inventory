@@ -1,7 +1,9 @@
-import {actionProgress,narrows,recoveryHull,navigationMarkers,platform,cradle,recoveryGear,diveFloor} from './coast-dive.js';
+import {actionProgress,narrows,recoveryHull,navigationMarkers,platform,cradle,recoveryGear,diveFloor,diveGarden} from './coast-dive.js';
 import {fleetModels,sailingModel} from './coast-boats.js';
 import {weather} from './coast-finish.js';
-import {moor} from './fishing-route5166.js?v=18cdd21ccb';
+import {flags,oceanHulls} from './ocean-layout.js';
+import {floatPose} from './sea-motion.js';
+import {roomTime518} from './waves518.js';
 // Kai’s repaired sailboat and Mack’s recovery dive share the same landmark.
 // Route stages and payouts are checkpointed by surf_step, not by these props.
 import * as T from './three.js?v=18a1fb25';
@@ -11,6 +13,10 @@ import {bearing148} from './directions.js?v=2612271115';
 
 const {cos,sin,PI}=Math, tau=2*PI, gold=0xffbd39, cream=0xfff7da,ink=0x092b45,
  air=0x56dadd,red=0xd33e37,wood=0x9e633c,steel=0x8097a2;
+// Only afloat obstacles in Kai's east sailing area. The dinghy on
+// the beach vanishes while sailing and must never repel the launch.
+const sailingObstacles=oceanHulls.filter(([x,z])=>x>30&&z>70)
+ .map(([a,b,c,d,r])=>[a,b,c,d,r+3.06]);
 const fleet=new WeakMap(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const point=(x,z,desc,depth=0)=>({x,z,desc,depth});
 const tower={x:73,z:114},slip=point(74.7,58.8,'Beside the patched sailboat');
@@ -20,10 +26,10 @@ const sites={
  offshore:point(61,121,'Second pennant · Seaward side'),
  cargo:point(43,116,'Last pennant · Lost gear'),
  moor:point(73,65,'Bring the boat to the landing'),
- logbook:point(42.18,13.86,'Kai · Surfboard rack'),
+ logbook:point(48.18,13.86,'Kai · Surfboard rack'),
  scuba:boat,case:point(42,121,'Orange case',7.05),
  reel:point(48,126,'Yellow reel',8.12),recorder:point(54,131,'Red recorder',8.12),stow:boat,
- debrief:point(-50,48.3,'Mack · Lifeguard tower')
+ debrief:point(-38,48.3,'Mack · Lifeguard tower')
 };
 const sailing=['port','offshore','cargo','moor'],salvage=['case','reel','recorder'];
 const swimStops=['scuba',...salvage,'stow'],launch=sites.moor;
@@ -40,7 +46,7 @@ export function moveFleet(xyz,colors,normals,idx,scene){
   if(a>=311033&&a<312725||a>=318233&&a<330882)continue;
   idx[cursor++]=a;idx[cursor++]=idx[i+1];idx[cursor++]=idx[i+2];
  }
- fleet.set(scene,{dry:fleetModels(scene),boat:recoveryHull(scene),markers:navigationMarkers(scene)});
+ fleet.set(scene,{...fleetModels(scene),boat:recoveryHull(scene),house:recoveryHull(scene,true),markers:navigationMarkers(scene)});
  return idx.subarray(0,cursor)
 }
 function skiff(actor){
@@ -139,7 +145,7 @@ function boarding(env,rig,done){
  const {player,m,audio,cam}=env;
  const pivot=player.pivot,origin=pivot.position.clone(),yaw=rig.rotation.y;
  const at=(x,y,z)=>new T.Vector3(x*cos(yaw)+z*sin(yaw),y,z*cos(yaw)-x*sin(yaw)).add(rig.position).setY(y);
- const floor=.329+rig.position.y;
+
  const land=at(-1.15,0,-2.55),towardCase=-1.45;
  let last=-1;
  const model=player.model;
@@ -160,7 +166,7 @@ function boarding(env,rig,done){
    // control here keeps the follow camera clear of the red hull.
    const h=.94*model.group.scale.y,angle=yaw+PI*turn+.425*step-(yaw+.425+towardCase)*strike;
    const tip=1.87*ease(5.83,6.64)-.47*strike;
-   const center=floor+h+u*(2.08-4.905*u);
+   const floor=.329+rig.position.y,center=floor+h+u*(2.08-4.905*u);
    const y=t<5.89?-1.35+(1.35+floor)*climb:Math.max(-.36,center)*(1-strike)-h*cos(tip);
    const z=-.987+1.08*ease(1.13,1.85)-.39*run;
    const path=clamp(u,0,.85)+(u>.85?.15*ease(6.74,7.08):0);
@@ -223,7 +229,20 @@ export function expedition(env,sea,direct){
  const cargo=salvage.map(k=>recoveryGear(root,k,sites[k])),flag=pennant(root),arrow=pointer(root);
  const gear=Object.fromEntries(salvage.map((k,i)=>[k,cargo[i].g]));
  const hooks=scene.userData.recovery518={sites,stand,transom,beacon,boat:ships?.boat,gear,flag};
- let wreck;
+ // Convert rig offsets once. The stern platform, whitewater and wheelhouse
+ // will rock as one rigid unit without jittering the navigation targets.
+ const moored=ships?.redBoat;
+ const offset=part=>part.position.clone().sub(moored.position)
+  .applyAxisAngle(new T.Vector3(0,1,0),-moored.rotation.y);
+ const hullOffset=moored&&offset(ships.boat),rackOffset=moored&&offset(transom);
+ if(moored){
+  for(const part of [moored,transom,ships.boat])part.rotation.reorder('YXZ')
+ }
+ const attach=(part,p)=>{
+  part.position.copy(p).applyQuaternion(moored.quaternion).add(moored.position);
+  part.quaternion.copy(moored.quaternion)
+ };
+ let wreck,garden;
  let active='',riding=false,equipment=null,episode=null,awaiting=false;
  const needsShip=()=>sailing.includes(active),rejoin=()=>needsShip()&&!riding;
  const suit=()=>salvage.includes(active)||active==='stow'||awaiting;
@@ -293,7 +312,7 @@ export function expedition(env,sea,direct){
   for(let n=0;n<segments;n++){
    p.x=clamp(p.x+dx/segments,36.5,84);
    p.z=clamp(p.z+dz/segments,63.1,140);
-   for(const [x,z,X,Z,r] of [[moor.x,moor.stern,moor.x,moor.bow-.97,4.58],[73,114,73,114,5.18],[56.8,106,51.1,118.1,5.78],[75.02,72.21,76.75,75.4,4.38],[-52,118,-52,118,6.5]]){
+   for(const [x,z,X,Z,r] of sailingObstacles){
     const u=clamp(((p.x-x)*(X-x)+(p.z-z)*(Z-z))/((X-x)**2+(Z-z)**2||1),0,1);
     const a=p.x-x-(X-x)*u,b=p.z-z-(Z-z)*u,d=Math.hypot(a,b);
     if(d<r&&d>.0001){p.x+=a*(r/d-1);p.z+=b*(r/d-1)}
@@ -313,6 +332,18 @@ export function expedition(env,sea,direct){
  function tick(t){
   root.visible=!inside();
   peer(player,riding?'sail':'',t);
+  const clock=roomTime518()%86400;
+  if(moored){
+   for(const s of ships.floaters)floatPose(s,clock,s.position.x,s.position.z,-.9,.71);
+   floatPose(ships.house,clock,ships.house.position.x,ships.house.position.z,0,.414);
+   floatPose(moored,clock,54,113,0,.32);
+   attach(ships.boat,hullOffset);attach(transom,rackOffset);
+   ships.markers(clock)
+  }
+  floatPose(beacon,clock,tower.x,tower.z,0,.161);
+  const nearGarden=sea.depth>.32&&Math.abs(m.x-flags[0][0])<23&&Math.abs(m.z-flags[0][1])<23;
+  if(!garden&&nearGarden)garden=diveGarden(root);
+  if(garden)garden.visible=nearGarden;
   if((suit()||episode)&&sea.swim()&&player.model){
    if(equipment?.a!==player.model){unmount();equipment=scuba(player.model)}
    const age=player.model.group.userData.divePrep;
@@ -334,7 +365,11 @@ export function expedition(env,sea,direct){
   }
   const p=target(),nav=env.navigation!==false&&!env.touring?.();
   flag.visible=!!(riding&&nav);
-  if(flag.visible){flag.position.set(p.x,.018,p.z);flag.rotation.y=Math.atan2(cam.position.x-p.x,cam.position.z-p.z)}
+  if(flag.visible){
+   flag.position.set(p.x,.018,p.z);
+   flag.rotation.set(0,Math.atan2(cam.position.x-p.x,cam.position.z-p.z),0,'YXZ');
+   floatPose(flag,clock,p.x,p.z,.018,.84)
+  }
   arrow.visible=!!(p&&nav&&!riding&&!episode);
   if(!arrow.visible)return;
   const deep=p.depth>0&&sea.depth>.3;

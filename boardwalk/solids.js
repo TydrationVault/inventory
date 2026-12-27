@@ -66,8 +66,8 @@ export default [
  // Slim timber posts, open-deck footings and the pier strings.
  ...stringSolids,
  // The raised observation deck is accessed via the central stairs.
- [-52.2,-47.8,54.8,59.2,0,7.6],
- ...[-50.78,-49.22].map(x=>[x-.045,x+.045,49.4,54.8,0,3.64]),
+ [-40.2,-35.8,54.8,59.2,0,7.6],
+ ...[-38.78,-37.22].map(x=>[x-.045,x+.045,49.4,54.8,0,3.64]),
  // Timber service bay, tool wall, tyres, rental counter and parked ATVs.
  ...bay(-1.80,.80,1.02,1.8,0,1.045),
  ...[-4.16,4.16].flatMap(x=>[-1.95,1.95].flatMap(z=>bay(x-.175,x+.175,z-.175,z+.175,0,3.13))),

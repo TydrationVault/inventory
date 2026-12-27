@@ -331,8 +331,8 @@ function apron(b){
   }
  }
  for(const [x,z] of parked)b.repeat('Workshop • striped parking mats',x,0,z,0,bay);
- for(const s of sides)for(let j=0;j<7;j++){
-  const x=4.61+.645*j;
+ for(const s of sides)for(let j=0;j<4;j++){
+  const x=4.44+.59*j;
   b.box(x,.041,s*1.048,.477,.017,.112,j%2?cream:gold);
   b.box(x,.034,s*1.048,.587,.014,.148,iron)
  }
@@ -343,11 +343,11 @@ function apron(b){
   for(const s of sides)for(const [w,a,r,h,m] of [[.38,.17,.095,.016,ink],[.315,.126,.081,.022,gold]])
    k.quad(p(.12+a,0,h),p(.12-a,0,h),p(-.14-r,s*w,h),p(-.14+r,s*w,h),m)
  }
- for(const [x,z,yaw] of [[.89,2.785,0],[1.49,2.785,0],[5.04,2.53,.72],[5.524,2.03,.72],[6.44,0,0],[6.98,0,0]])
+ for(const [x,z,yaw] of [[.89,2.785,0],[1.49,2.785,0],[4.73,2.55,.63],[5.24,2.07,.93],[6,0,1.571],[6,-.6,1.571]])
   b.repeat('Workshop • pickup directions',x,.044,z,yaw,paint);
  for(let j=0;j<4;j++){
-  const x=8.42+j*.393;
-  for(const s of sides)b.box(x,.044,s*.663,.278,.017,.093,cream)
+  const z=-1.34-j*.393;
+  for(const s of sides)b.box(6+s*.663,.044,z,.278,.017,.093,cream)
  }
 }
 

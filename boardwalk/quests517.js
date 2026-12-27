@@ -17,12 +17,12 @@ const [dotX,dotZ]=[2.7,73];
 // key: the arrow's stop. mark: the badge above the person. shop: titles of the
 // windows that belong to this person.
 export const folk={
- kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[43,3.72,14.25],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
+ kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[49,3.72,14.25],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
  pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x,6.32,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
  marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[3.10,5.72,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,4.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
- coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[25,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
- mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-50,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
+ coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
+ mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-38,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
  rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x,6.32,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
@@ -50,7 +50,7 @@ export const stops={
  beacon:[73,110,5,'Striped beacon','In the water between Kai’s beach and the round pier.','sea'],
  pierBack:[0,centerZ+hubRadius+4,6,'Behind the round pier','Open water past The Vault.','sea'],
  westMark:[-31,89,4.5,'Open water off Mack’s beach','Straight out from the jet ski pickup.','sea'],
- mooredBoat:[-55,70.9,3,'Moored fishing boat','Follow the marina ramp to the second slip.'],
+ mooredBoat:[-55,72.2,3,'Moored fishing boat','Follow the marina ramp and board from the third dock.'],
  sailboat:[74.7,58.8,3.5,'Kai’s sailboat','On the sand near the water, past the surfboards.'],
  gearEast:[42,121,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
  gearMid:[48,126,4,'Sunken gear 2','On the seabed past the red boat.','sea'],

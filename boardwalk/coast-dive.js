@@ -1,7 +1,9 @@
 // Recovery launch, fixed navigation lights and the submerged expedition.
 // All visible geometry is in the original waterline / deck frames.
 import {coastalKit} from './coast-kit.js';
-import {launch} from './coast-boats.js';
+import {flags,houseboat} from './ocean-layout.js';
+import {floatInstances} from './sea-motion.js';
+import {launch,ripples} from './coast-boats.js';
 const pi=Math.PI,tau=2*pi,sides=[-1,1],{sin,cos}=Math;
 const ink='paint:#132f46',blue='paint:#095c75',teal='paint:#18a29c',red='paint:#df3435',
  scarlet='paint:#fd5c36',rust='paint:#983b2e',white='paint:#fff6d6',grey='paint:#bbc9c5',
@@ -119,9 +121,48 @@ function bridge(b){
  b.ball(0,6.357,-1.226,.072,.065,.072,lens,8);
  streamer(b,-.009,6.304,-1.225,1.011,.439)
 }
-export function recoveryHull(parent){
- const b=part(parent,'Deep recovery • diving tender',54,0,113);
- // The original hull had its centre 35 cm to port of the wake datum.
+// Keep the stern and tank rack at the recovery mission marker. A low
+// open console with a raked windshield replaces the second wheelhouse.
+function rescueConsole(b){
+ b.caster(true);
+ b.box(0,1.777,.788,1.581,.962,1.107,white);
+ b.box(0,2.227,.721,1.69,.166,1.228,red);
+ b.caster(false);
+ b.box(0,2.654,1.206,1.594,.779,.049,glass,.27);
+ b.box(0,3.026,1.103,1.66,.041,.076,steel);
+ for(const s of sides){
+  line(b,[s*.808,2.302,1.305],[s*.808,3.031,1.104],.031,steel);
+  line(b,[s*.808,3.031,1.104],[s*.808,2.306,.307],.024,steel);
+  line(b,[s*.849,1.671,.122],[s*.849,2.331,.123],.048,steel);
+  line(b,[s*.849,2.33,.123],[s*.85,2.33,.974],.032,steel);
+  b.box(s*.799,2.351,.955,.098,.07,.128,s<0?red:teal);
+  b.repeat('Spare scuba tanks',s*1.11,1.708,-1.81,pi,tank);
+  b.repeat('Spare scuba tanks',s*1.421,1.708,-1.812,pi,tank);
+  b.box(s*1.276,1.371,-1.815,.72,.097,.353,steel);
+  b.box(s*1.276,1.862,-1.961,.751,.097,.05,ink);
+  b.box(s*1.276,1.625,2.3,.786,.612,1.061,scarlet);
+  b.box(s*1.276,1.952,2.3,.819,.121,1.105,white);
+  b.box(s*1.276,1.901,1.731,.179,.194,.034,steel)
+ }
+ b.box(.389,2.428,.49,.51,.319,.087,ink);
+ b.box(.389,2.425,.443,.41,.245,.021,glass);
+ b.torus(-.39,2.229,-.098,.249,.033,iron,0,0,0,18);
+ line(b,[-.39,2.229,-.129],[-.39,2.229,.301],.062,brass);
+ for(let i=0;i<3;i++){
+  const a=tau*i/3;
+  line(b,[-.39,2.229,-.098],[-.39+.242*cos(a),2.229+.242*sin(a),-.098],.014,steel)
+ }
+ b.box(0,1.611,-.866,1.486,.598,.633,ink);
+ b.box(0,1.973,-.866,1.54,.158,.676,'fabric:#f6deab');
+ b.box(0,2.131,-1.177,1.54,.426,.155,'fabric:#f6deab',-.12);
+ line(b,[-1.321,1.308,-2.328],[-1.321,3.837,-2.328],.039,steel);
+ streamer(b,-1.33,3.801,-2.328,1.048,.612);
+ b.ball(-1.321,3.854,-2.328,.084,.07,.084,lens,9)
+}
+export function recoveryHull(parent,western=false){
+ const b=western?part(parent,'West point • houseboat',houseboat.x,0,houseboat.z):
+  part(parent,'Deep recovery • diving tender',54,0,113);
+ const paint=western?blue:red;
  const stations=[[-6.57,2.045],[-5.38,2.156],[-3.09,2.221],[.24,2.231],[2.94,2.113],[4.81,1.966],[5.92,1.555],[7.31,.683],[8.03,.071]];
  const rise=z=>.193*Math.max(0,z/8)**2;
  const rows=(s,[z,w])=>{
@@ -132,10 +173,10 @@ export function recoveryHull(parent){
  b.caster(true);
  for(const s of sides)for(let i=1;i<stations.length;i++){
   const a=rows(s,stations[i-1]),d=rows(s,stations[i]);
-  [ink,ink,rust,white,red,white,red,tar,white,teak,pine].forEach((m,k)=>b.quad(a[k],d[k],d[k+1],a[k+1],m));
+  [ink,ink,rust,white,paint,white,paint,tar,white,teak,pine].forEach((m,k)=>b.quad(a[k],d[k],d[k+1],a[k+1],m));
   if(i===1||i===stations.length-1){
    const side=i===1?a:d;
-   for(let k=0;k<10;k++)b.tri(side[k],side[k+1],[0,.386,side[k][2]],k<3?ink:red)
+   for(let k=0;k<11;k++)b.tri(side[k],side[k+1],[0,.386,side[k][2]],k<3?ink:paint)
   }
  }
  b.caster(false);
@@ -163,9 +204,17 @@ export function recoveryHull(parent){
  b.box(0,1.569,4.407,1.279,.075,1.384,steel);
  b.box(0,1.617,4.407,1.101,.044,1.201,glass);
  for(let i=0;i<3;i++)b.box(0,.751+i*.221,-6.784+i*.102,.726,.097,.252,teak);
- bridge(b);
+ if(western)bridge(b);
+ else rescueConsole(b);
  const ship=launch(b);
- ship.rotation.y=-.515;ship.position.x-=.35*cos(.515);ship.position.z-=.35*sin(.515);
+ if(western){
+  ship.rotation.set(0,houseboat.yaw,0,'YXZ');
+  ripples(ship,stations.map(([z,w])=>[z,w*.85]));
+ }else{
+  // The recovery hull is 35 cm to port of the wake datum.
+  ship.rotation.set(0,-.515,0,'YXZ');
+  ship.position.x-=.35*cos(.515);ship.position.z-=.35*sin(.515)
+ }
  return ship
 }
 
@@ -205,6 +254,23 @@ export function platform(parent){
  const g=launch(b);g.rotation.y=-.515;return g
 }
 function marker(b){
+ // The marker and its compact diving pontoon share one instance.
+ // Separated slats ride two air drums. Leave the central well clear.
+ for(const side of sides){
+  const x=side*1.08;
+  b.tube(x,-.022,-.98,x,-.022,.98,.19,.19,ink,10);
+  for(const z of [-.81,.75])b.tube(x,-.022,z,x,-.022,z+.06,.194,.194,yellow,10);
+  for(let j=-5;j<=5;j++)b.box(x,.187,.175*j,.523,.071,.161,j%2?teak:pine);
+  for(const z of [-.89,.89]){
+   b.box(x,.11,z,.515,.077,.106,oak);
+   line(b,[x,.223,z],[x,.329,z],.034,steel);
+   line(b,[x-.101,.318,z],[x+.101,.318,z],.03,steel)
+  }
+  line(b,[side*1.24,.08,-.91],[side*1.24,.08,.91],.038,salt);
+  b.tube(0,.04,.83*side,0,.12,.83*side,.043,.043,brass,6);
+  b.box(0,.097,.89*side,1.95,.081,.099,iron)
+ }
+ ladder(b,0,-.98,-1.21,.149,.54,6);
  const tube=(y,h,r,R,m)=>b.tube(0,y,0,0,h,0,r,R,m,14);
  tube(-.369,.104,.431,.808,ink);
  tube(.104,.186,.831,.814,tar);
@@ -227,8 +293,9 @@ function marker(b){
 }
 export function navigationMarkers(parent){
  const b=part(parent,'Dive flags • port and starboard',0,0,0);
- for(const [x,z,yaw] of [[-33,78,-.616],[22,106,1.014]])b.repeat('Dive buoys',x,0,z,yaw,marker);
- return launch(b)
+ for(const [x,z,yaw] of flags)b.repeat('Dive buoys',x,0,z,yaw,marker);
+ const mesh=launch(b).getObjectByName('Dive buoys');
+ return floatInstances(mesh,flags,.74)
 }
 export function narrows(parent,tower){
  const b=part(parent,'The Narrows',tower.x,0,tower.z);
@@ -334,6 +401,32 @@ function crust(b){
   const x=.182*cos(j*1.971),z=.164*sin(j*1.971);
   b.tube(x,.066,z,x+.027,.186,z,.058,.041,'stone:#c7c4a5',5)
  }
+}
+// A short recreational dive under the western pontoon. Keep the centre
+// open for descent and place the stone groynes away from rescue waypoints.
+export function diveGarden(parent){
+ const [x,z]=flags[0];
+ const b=part(parent,'Reef • West garden',x,-9.02,z);
+ b.caster(false);
+ for(let i=0;i<16;i++){
+  const a=i*.389,r=4.86+1.61*sin(5*a);
+  const X=r*cos(a),Z=r*sin(a);
+  b.repeat('Coral heads',X,0,Z,a,crust,[1.85,1.43,1.58]);
+  b.repeat('Sponge fans',X-.47*cos(a),.055,Z-.47*sin(a),a,reef,1.23+.28*sin(i))
+ }
+ for(const side of sides){
+  // Broken ship ribs and a timber heel protrude from the reef.
+  for(let j=0;j<6;j++){
+   const Z=1.01*j-2.5,h=1.11+.416*cos(j*2.13);
+   const X=side*(2.36-.063*Z*Z);
+   const knee=[X,.41,Z],top=[X+.38*side,h,Z+.058];
+   line(b,[X-.624*side,-.159,Z],knee,.114,blackwood);
+   line(b,knee,top,.103,oak);
+   b.repeat('Sea whips',X+.45*side,.01,Z,j,reef,1.032);
+   if(j<5)line(b,[X,.413,Z],[side*(2.36-.063*(Z+1.01)**2),.416,Z+1.01],.078,blackwood)
+  }
+ }
+ return launch(b)
 }
 export function diveFloor(parent){
  // Pulled apart along the north side of the salvage lane. The debris

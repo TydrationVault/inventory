@@ -1,3 +1,4 @@
+import {repairPoint} from './fishing-route5166.js?v=18cdd21ccb';
 import {atCounter,till} from './garage-layout.js';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {tiki} from './tiki.js?v=2612271115';
@@ -17,7 +18,7 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
-export const points={arena:[22,-26.2],kaiGuide:[42.1,13],mackGuide:[-50,48.3],rentals:[rentals.x,54.2],quad:[-73,49],skiLaunch:[-54,61],surfLaunch:[65,59.04],surfer:[42.18,13.86],marina:[-65.2,59.4],surfSchool:[45,12.85],atvShop:[-83.40,54.08],tiki:[25,14.97],market:supplyArc.at(0,1.45),
+export const points={arena:[22,-26.2],kaiGuide:[48.1,13],mackGuide:[-38,48.3],rentals:[rentals.x,54.2],quad:[-73,49],skiLaunch:[-54,61],surfLaunch:[65,59.04],surfer:[48.18,13.86],marina:[-65.2,59.4],surfSchool:[51,12.85],atvShop:[-79.5,54.03],tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:[vaultCenter.x,vaultCenter.z-2.88],
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:sandApproach,bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
@@ -106,12 +107,12 @@ export function neighborhood(env){
    if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
    return null
   }
-  if(m.y>.6&&m.x< -55.14&&Math.hypot(m.x+56.48,m.z-69.15)<1.52)return station('charter518','Service engine');
+  if(m.y>.6&&m.x< -55.14&&m.z>72.32&&Math.hypot(m.x-repairPoint.x,m.z-repairPoint.z)<1.52)return station('charter518','Service engine');
   const friend517=town.people517?.near();if(friend517)return friend517;
   const amenity=town.amenities?.near();if(amenity)return amenity;
-  if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-25)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
+  if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-22)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
   if(m.z< -23&&Math.abs(m.x-22)<4.1)return station('arena','Enter The Arena');
-  if(Math.abs(m.x-45)<2.6&&m.z>=12.2&&m.z<13.95)return station('rentals','Surf School',{counter:'surfSchool'});
+  if(Math.abs(m.x-51)<2.6&&m.z>=12.2&&m.z<13.95)return station('rentals','Surf School',{counter:'surfSchool'});
   if(atCounter(m))return station('rentals','ATV Rentals',{counter:'atvShop'});
   if(m.x> -66.12&&m.x< -63.8&&Math.abs(m.z-59.4)<1.36&&m.y>.6)return station('rentals','Marina',{counter:'marina'});
   if(Math.abs(m.x-rentals.x)<2.65&&m.z>rentals.z-3.65&&m.z<rentals.z-1.52)return station('rentals','Beach Rentals',{counter:'rentals'});
@@ -262,17 +263,17 @@ export function neighborhood(env){
    const tier=keys.indexOf(a.key);
    if(hit({x:sx[tier]+signOffsets[tier],z:-27.545,y:0},105,2.18)||hit(block.entrance(tier),86,1.2))stationHit=a
   }
-  else if(a?.id==='charter518'&&hit({x:-56.48,z:69.15},94,1.44))stationHit=a;
+  else if(a?.id==='charter518'&&hit(repairPoint,94,1.44))stationHit=a;
   else if(a?.id==='amenity'){
    const q=a.fixture;
    if(hit(q,q.kind==='scope'?64:92,q.kind==='bench'?.6:q.kind==='scope'?1.5:1.08))stationHit=a
   }
   else if(a?.id==='rentals'){
-   const spot=({'Surf School':[45,11],'Marina':[-66.12,59.4,.86],'ATV Rentals':till})[a.label];
+   const spot=({'Surf School':[51,11],'Marina':[-66.12,59.4,.86],'ATV Rentals':till})[a.label];
    if(hit(spot?{x:spot[0],z:spot[1],y:spot[2]||0}:{...rentals,y:0},112,1.35))stationHit=a
   }
   else if(a?.id==='arena'&&hit({x:22,y:0,z:-27.5},160,1.82))stationHit=a;
-  else if(a?.id==='tiki'&&hit({x:25,y:0,z:12.37},130,2.15))stationHit=a;
+  else if(a?.id==='tiki'&&hit({x:22,y:0,z:12.37},130,2.15))stationHit=a;
   else if(a?.id==='market'&&hit({x:supplyArc.x,y:2,z:supplyArc.z},122,1.35))stationHit=a;
   else if(a?.id==='person517'&&hit(a,96,1.1))stationHit=a;
   else if(a?.id==='trainer'&&hit({x:petArc.x,y:2,z:petArc.z},115,1))stationHit=a;

@@ -1,15 +1,25 @@
 // East beach hangout. Shared by the scenery, movement, treasure mask and
 // camera. The main path starts at the foot of the 36 m stairway.
-export const tikiSpot={x:25,z:11},schoolSpot={x:45,z:11};
+export const tikiSpot={x:22,z:11},schoolSpot={x:51,z:11};
+// Clear straight entry from the promenade. The two links around the
+// surf rack end on its landward side, keeping the guest and kit lane free.
 export const paths=[
  [34.74,37.26,3.3,22.82],
- [23.84,34.74,16.4,18.6],[37.26,47.21,16.4,18.6],
- [40.42,42.57,12.06,16.4],[42.57,47.11,12.06,13.94],
- [30.69,34.74,9.42,10.91],[37.26,41.1,9.42,10.91]
+ [20.81,34.74,16.4,18.6],[37.26,57.14,16.4,18.6],
+ [46.42,48.57,12.06,16.4],[48.57,53.11,12.06,13.94],
+ [27.69,34.74,9.42,10.91],[37.26,47.1,9.42,10.91],
+ [57.14,59.57,16.4,30.48],[59.57,78.12,28.21,30.48],
+ [70.18,72.41,30.48,40.26],[62.6,70.18,38.08,40.26],[72.41,82.8,38.08,40.26],
+ [63.21,68.60,20.21,23.53],[64.95,67.12,23.53,28.21],
+ [56.67,60.06,30.48,34.46],[78.12,82.3,26.85,32.21]
 ];
-export const cabins=[[32.36,7.94],[39.62,7.94]];
-export const umbrellas=[[31.91,12.22],[38.75,12.12],[32.31,20.45],[38.85,20.52],[17.76,12.41],[50.62,13.06]];
-export const seats=[];
+export const porchLink=paths[4];
+export const cabins=[[32.36,7.38],[39.62,7.38],[61.83,18.36],[70.24,21.63],[76.5,35.63],[83.91,29.42]];
+// Every parasol and cabana owns a pair of chairs. The extra pair at the
+// shoreline belongs to the existing shade in the packed scenery.
+export const umbrellas=[[31.91,13.41],[39.33,13.41],[32.31,20.65],[38.85,20.68],[15.24,12.41],[55.74,12.82],
+ [62.37,25.63],[70.1,25.67],[74.26,25.33],[61.54,33.36],[66.36,35.17],[80.86,35.22],[75.42,42.97],[80.07,43.19]];
+export const seats=[[51.21,48.41],[52.83,48.41]];
 export const hubBoxes=[],hubRoofs=[];
 const {x:t,z:d}=tikiSpot,{x:u,z:v}=schoolSpot;
 hubBoxes.push(
@@ -42,10 +52,11 @@ for(const [x,z] of seats){
   [x-.359,x+.359,z-.93,z-.326,0,1.032,'wood'])
 }
 export function onHubWalk(x,z){
- if(x<23.84||x>47.21||z<3.3||z>22.82)return false;
+ if(x<20.81||x>82.8||z<3.3||z>40.26)return false;
  for(let i=0;i<paths.length;i++){
   const p=paths[i];
   if(x>=p[0]&&x<=p[1]&&z>=p[2]&&z<=p[3])return true
  }
  return false
 }
+export const beachToys=[[-34,-32,25.6,27.4],[27.3,29.3,20.5,22.3],[37.3,39.3,27.5,29.3],[-9.54,-9.20,26.01,26.35]];

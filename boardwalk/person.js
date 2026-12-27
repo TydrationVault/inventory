@@ -430,7 +430,7 @@ export async function person(avatar,signal){
  const floorY=group.position.y;
  let landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- let surfStage='',surfTime=0,prone=false,standing173=false;
+ let surfStage='',surfTime=0,prone=false,standing173=false,duneOffset=0;
  // The actor's pivot stays at the waterline. Roll only the rig into the
  // prone pose so its heading, follow camera and board share one origin.
  function surf(stage,time){
@@ -454,7 +454,18 @@ export async function person(avatar,signal){
   }else if(standing173){
    standing173=false;group.rotation.set(0,0,0);group.position.set(0,floorY,0);group.userData.boardBank173=0
   }
-  if(water){
+  const tide=group.userData.tide14;
+  const immersion=tide?.active&&(surfStage==='swim'||surfStage==='wade')?tide.weight:0;
+  if(immersion>0){
+   // Pivot at the hips from the first wading steps to the horizontal
+   // crawl. The feet sink and scull when the swimmer stops to tread.
+   const hip=.94*scale,drive=tide.drive;
+   group.rotation.x=immersion*(.38+1.19*drive+(group.userData.dive517||0));
+   const afloat=tide.bed+tide.wave-.245*(1-drive)+.036+.02*Math.sin(surfTime*2.6);
+   group.position.y=mix(floorY+hip,afloat,immersion)-hip*Math.cos(group.rotation.x);
+   group.position.z=-hip*Math.sin(group.rotation.x);
+   distance*=1-immersion;blend*=1-immersion;air=null
+  }else if(water){
    distance=blend=0;air=null;
    group.rotation.x=Math.PI/2+(group.userData.dive517||0);
    group.position.y=(surfStage==='paddle'?.092+.157*scale:.01)+.016*Math.sin(surfTime*2.6);
@@ -462,7 +473,9 @@ export async function person(avatar,signal){
   }else if(prone&&surfStage!=='surfboard'){
    group.rotation.x=0;group.position.y=floorY;group.position.z=0
   }
-  prone=water;
+  prone=water||immersion>0;
+  if(!prone&&!mounted515&&(duneOffset||tide?.ground))group.position.y=floorY+(tide?.ground||0);
+  duneOffset=tide?.ground||0;
   const moving=distance>.0001;
   if(moving){
    const now=Math.max(speed,Math.min(5.4,distance/Math.max(dt,.001))*.86);
@@ -528,7 +541,7 @@ export async function person(avatar,signal){
     mesh.matrixWorldNeedsUpdate=true
    }
   }
-  contactShadow(water,mounted515,air);
+  contactShadow(water||immersion>.1,mounted515,air);
   return contact;
  }
  update(0,0);

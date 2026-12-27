@@ -1,3 +1,5 @@
+import {floatPose} from './sea-motion.js';
+import {roomTime518} from './waves518.js';
 import {signCanvas,signTexture} from './sign-resolution.js';
 import {coastInk,weather} from './coast-finish.js';
 import {charterBoat} from './coast-charter.js';
@@ -463,7 +465,10 @@ export function fishingTour(scene){
   ink.map.needsUpdate=true;return active
  }
  return {...boat,set,get id(){return active},tick(t,cam,p,show){
+  const ship=boat.boat,mooring=spots[9];
+  floatPose(ship,roomTime518()%86400,mooring.x,mooring.z,0,.139);
   group.visible=active>=0&&show;
+  if(active===9)group.position.y=mooring.height+.036+ship.position.y;
   if(!group.visible)return;
   const d=Math.hypot(p.x-group.position.x,p.z-group.position.z);
   flag.visible=d>2.13&&d<52;

@@ -1,7 +1,7 @@
 // +Z opens to the beach. +X follows the pit apron to the rental start.
 // Keep models, collision strips and the point of service in the same frame.
-export const garage={x:-83.5,z:51.6,yaw:.24};
-export const parked=[[-3.12,4.68],[2.89,4.68],[4.88,4.68]];
+export const garage={x:-79,z:51.35,yaw:0};
+export const parked=[[-3.12,4.68],[2.32,4.68],[4.25,4.68]];
 const {x,z,yaw}=garage,c=Math.cos(yaw),s=Math.sin(yaw);
 export function localBay(u,v){return [x+u*c+v*s,z+v*c-u*s]}
 export const till=localBay(-.5,1.71);

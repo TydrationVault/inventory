@@ -56,7 +56,8 @@ export function actions(v,r,group){
   const chore=group.userData.work517,pull=group.userData.pull517;
   const prep=group.userData.divePrep;
   const climbing=group.userData.climbProgress;
-  const surfing=climbing||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const tide=group.userData.tide14;
+  const surfing=climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -379,20 +380,24 @@ export function actions(v,r,group){
    }
    // After the rig pitches forward, +Y leads and +Z points into the sea.
    // Recover with a high elbow, then reach out and pull down past the hip.
-   const swim=surfStage==='swim',drive=Math.min(1,Math.max(0,speed*.65));
-   const cycle=surfTime*(swim?4.7+.65*drive:4.45);
-   body(swim?-.34:-.265,(swim?.36:.12)*Math.sin(cycle)*drive,0,-.87);
+   const swim=surfStage==='swim'||!!tide?.weight;
+   const floating=swim&&tide?.active;
+   const drive=floating?tide.drive:Math.min(1,Math.max(0,speed*.65));
+   const scull=floating?1-drive:0;
+   if(floating)k=tide.weight;
+   const cycle=surfTime*(floating?5.28:swim?4.7+.65*drive:4.45);
+   body(swim?-.34+.24*scull:-.265,(swim?.36:.12)*Math.sin(cycle)*drive,0,-.87+.68*scull);
    for(const [side,g] of both){
     const a=cycle+(g>0?Math.PI:0),stroke=sin(a),lead=cos(a);
     const base=side+'Arm',hand=side+'Hand';
     const x=g*((swim?.32:.40)+.13*Math.abs(stroke)+.06*(1-drive));
-    const y=1.29+drive*.63*lead;
-    const z=.19+drive*((swim?.415:.34)*stroke-.157);
+    const y=1.29+drive*.63*lead+scull*(-.12+.08*lead);
+    const z=.19+drive*((swim?.415:.34)*stroke-.157)+.24*scull*stroke;
     reach(base,side+'ForeArm',hand,[x,y,z],[g,-.36,-.84]);
     direct(hand,hand+'Middle4',[.12*g,.85*lead*drive,.98-.44*stroke]);
     const kick=g*sin(cycle*2);
-    rot(side+'UpLeg',X,swim?.23*kick*drive-.085:.075+.052*kick);
-    rot(side+'Leg',X,swim?.18+.18*g*sin(cycle*2-.82)*drive:.09);
+    rot(side+'UpLeg',X,swim?.23*kick*drive-.085+scull*(.20*g*sin(cycle)-.23):.075+.052*kick);
+    rot(side+'Leg',X,swim?.18+.18*g*sin(cycle*2-.82)*drive+scull*(.30-.24*g*sin(cycle-.62)):.09);
     rot(side+'Foot',X,.86)
    }
    return

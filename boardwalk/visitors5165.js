@@ -270,8 +270,8 @@ export function excursion(route,booth,i,kind,slot){
  let steps,from=route.length;
  if(haunts[kind])steps=[route.walk(route.length),local(booth,offset*.8,3.58),[0,spot[1]],spot];
  else{
-  from=route.route.find(p=>p.z===-4.85).d;const x=spot[0]>0?8.1:-8;
-  steps=[route.walk(from),[x+offset*.7,-3.3],[x+offset*.7,3.4],[spot[0]>0?13+offset*.4:-7+offset*.3,spot[0]>0?9.4:5.4+offset*.3],...(kind==="drink"?[[15,15.55],[20.3,15.3]]:[]),spot]
+  from=route.route.find(p=>p.z===-4.85).d;const x=spot[0]>0?36:-8;
+  steps=[route.walk(from),[x+offset*.7,-3.3],[x+offset*.7,3.4],...(spot[0]>0?[[13+offset*.4,4.1]]:[]),[spot[0]>0?13+offset*.4:-7+offset*.3,spot[0]>0?9.4:5.4+offset*.3],...(kind==="drink"?[[13.1,15.55],[20.3,15.3]]:[]),spot]
  }
  const t=trail(steps);
  // Back from an outing they wait clear of the throw line, where the walk home starts.

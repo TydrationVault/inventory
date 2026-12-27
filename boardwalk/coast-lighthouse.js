@@ -1,3 +1,4 @@
+import {lightStation} from './ocean-layout.js';
 // West shoal. The footprint, water exclusion, lamp focus and peak match
 // the lighthouse that shipped with the deeper beach.
 const iron='metal:#132c3a',steel='metal:#43647a',bronze='metal:#ebac50',gold='metal:#ffce69';
@@ -124,9 +125,9 @@ function gallery(b){
  b.ball(0,15.315,0,.089,.095,.089,gold)
 }
 export function buildLighthouse(kit){
- const b=kit.build('West Lighthouse',-52,0,118);
+ const b=kit.build('West Lighthouse',lightStation.x,0,lightStation.z);
  landing(b);tower(b);gallery(b);b.finish();
- const bulb=kit.build('Rotating Fresnel lens',-52,13.05,118);
+ const bulb=kit.build('Rotating Fresnel lens',lightStation.x,13.05,lightStation.z);
  bulb.caster(false);
  bulb.tube(0,-.825,0,0,.729,0,.51,.51,amber,20);
  for(let j=0;j<12;j++){

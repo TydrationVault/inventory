@@ -1,3 +1,4 @@
+import {flyGround} from './fly-ground.js';
 import {treasureSand} from './land.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
 import {icon} from './catch-art.js?v=173';
@@ -138,36 +139,64 @@ function buildRig(scene,tier,local){
   },dispose(){group.removeFromParent();group.children.forEach(o=>{o.geometry.dispose();o.material.dispose()})}}
 }
 
-export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,available,report,owner173}){
+export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,available,report,owner173,send518,landAvatar14}){
  let hunt=null,flight=null,mouseX=0,mouseY=0,seq=0,looking=false;
  const peers=new Map(),rigs=new Map(),held=new Set();
  const hud=node('div','','shore173'),status=node('span'),stop=node('button','Stop'),dig=node('button','Dig');
- hud.hidden=true;hud.append(status,dig,stop);root.append(hud);
+ const spawn=node('button','Spawn Avatar Here','spawn14');
+ spawn.type='button';spawn.onclick=request14;spawn.setAttribute('aria-keyshortcuts','Enter');
+ let pending=null;
+ hud.hidden=true;hud.append(status,dig,spawn,stop);root.append(hud);
  stop.type=dig.type='button';stop.onclick=()=>end();dig.onclick=()=>digNow();
  const sand=treasureSand;
- const ok=()=>!signal.aborted&&!document.hidden&&available();
+ const ok=(flying=!!flight)=>!signal.aborted&&!document.hidden&&available(flying);
+ const flyHelp=()=>matchMedia('(pointer: coarse)').matches?'Fly · Drag to look · Use the stick to move':'Fly · WASD · Space / C · Shift boost · Scroll zoom · Enter to spawn';
+ function release14(message){
+  clearTimeout(pending?.timeout);pending=null;spawn.disabled=false;
+  if(message)status.textContent=message
+ }
+ function request14(){
+  if(!flight||pending||!ok())return;
+  const target=flyGround(flight.at,player.model?.clearance||2.1);
+  if(!target)return release14('No safe spot below. Move over clear ground or water.');
+  const request=++seq;
+  pending={request,target,timeout:setTimeout(()=>release14('Room unavailable. Try again.'),7000)};
+  spawn.disabled=true;status.textContent='Checking landing…';
+  if(!send518({t:'spawn14',request,...target}))release14('Reconnect to the room to spawn.')
+ }
+ function ack14(reply){
+  if(!flight||!pending||reply.request!==pending.request)return;
+  if(!ok())return end();
+  if(reply.ok!==true)return release14('Room declined the landing. Check owner access or try again.');
+  const to=flyGround(flight.at,player.model?.clearance||2.1);
+  if(!to||Object.keys(to).some(k=>to[k]!==pending.target[k]))return release14('Landing blocked. Move to an open spot.');
+  const heading=flight.yaw;
+  end();landAvatar14(to,heading)
+ }
  function end(message){
   if(!flight&&!hunt)return;
-  if(flight){cam.zoom=flight.zoom;cam.updateProjectionMatrix()}
+  if(flight){release14();cam.zoom=flight.zoom;cam.updateProjectionMatrix()}
   hunt=flight=null;looking=false;held.clear();seq++;hud.hidden=true;delete root.dataset.shore173;input.resetRide();
   if(message)report(message)
  }
  function show(mode){
-  input.resetRide();root.dataset.shore173=mode;hud.hidden=false;dig.hidden=mode!=='hunt';dig.disabled=true;stop.textContent=mode==='hunt'?'Stow':'Return';mouseX=mouseY=0;
+  input.resetRide();root.dataset.shore173=mode;hud.hidden=false;spawn.hidden=mode!=='flight';dig.hidden=mode!=='hunt';dig.disabled=true;stop.textContent=mode==='hunt'?'Stow':'Return';mouseX=mouseY=0;
  }
  async function fly(){
   if(flight){end();return}
   const guard=++seq;if(!await owner173()||signal.aborted||guard!==seq)return;
-  end();if(!ok())return report('Stand outside on foot to fly.');
+  end();if(!ok(true))return report('Finish your activity and return outdoors to fly.');
   const d=cam.getWorldDirection(new T.Vector3());
   flight={at:cam.position.clone(),yaw:Math.atan2(d.x,-d.z),pitch:Math.asin(-d.y),zoom:cam.zoom};
-  show('flight');status.textContent='Fly · WASD · Space / C · Shift boost · Scroll zoom'
+  show('flight');status.textContent=flyHelp()
  }
  function camera(){
   if(!flight)return false;
   const f=flight;cam.position.copy(f.at);cam.rotation.set(-f.pitch,-f.yaw,0,'YXZ');cam.updateMatrixWorld();return true
  }
  function flyStep(dt,x,z,dx,dy,jog,jump){
+  if(pending)return;
+  if(x||z||jump||held.size){const hint=flyHelp();if(status.textContent!==hint)status.textContent=hint}
   const f=flight;f.yaw+=dx;f.pitch=clip(f.pitch+dy,-1.51,1.51);
   const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=Math.cos(f.pitch),speed=dt*(jog?31:7);
   const vert=Number(held.has('Space')||!!jump)-Number(held.has('KeyC'));
@@ -175,6 +204,11 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   f.at.y=clip(f.at.y+speed*(vert+z*Math.sin(f.pitch)),.33,75)
  }
  function key(e){
+  if(flight&&e.type==='keydown'&&(e.code==='Enter'||e.code==='NumpadEnter')&&
+    !e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing&&!e.defaultPrevented&&
+    !e.target.closest?.('input,textarea,select,[contenteditable],button,a[href]')){
+   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)request14();return
+  }
   if((flight||hunt)&&['Space','KeyC'].includes(e.code)){
    if(e.type==='keydown'){held.add(e.code);if(!e.repeat&&hunt&&e.code==='Space')digNow()}else held.delete(e.code);
    e.preventDefault();e.stopImmediatePropagation()
@@ -264,7 +298,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   for(const [id,s] of peers)if(s.until<performance.now())peers.delete(id)
  }
  signal.addEventListener('abort',()=>{end();hud.remove();for(const r of rigs.values())r.dispose();rigs.clear();peers.clear()},{once:true});
- return {start,fly,end,display,step,camera,pose,visual,resetVisual,receive,
+ return {start,fly,end,ack14,display,step,camera,pose,visual,resetVisual,receive,
   get looking(){return looking},get flying(){return !!flight},get scanning(){return !!hunt},
   get packet(){return hunt?.session?{tier:hunt.tier,u:hunt.u,v:hunt.v}:null},
   zoom(n){if(!flight)return false;cam.zoom=clip(cam.zoom*Math.exp(-n),.66,5);cam.updateProjectionMatrix();return true}

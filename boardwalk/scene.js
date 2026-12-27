@@ -1,3 +1,5 @@
+import {omitFlatBeach,buildBeach,waterPrint,swash} from './coast-tide.js';
+import {lightStation} from './ocean-layout.js';
 import {guardScene} from './site-plan.js';
 import {coastalNeon} from './coast-neon.js';
 import {buildRest} from './coast-rest.js';
@@ -167,7 +169,8 @@ export async function coast(scene,renderer,signal){
   const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
   if(z>62&&Math.abs(x)<17&&(y===0||Math.abs(y+.23)<.001))xyz[i+1]=seabed(z)-.15;
  }
- const geo=compactCoast(xyz,c,normals,triangles);
+ buildBeach(scene,uniform,signal);
+ const geo=compactCoast(xyz,c,normals,omitFlatBeach(triangles));
  const mat=new T.MeshLambertMaterial({vertexColors:true});
  mat.onBeforeCompile=s=>{
   s.uniforms.night518=uniform.night518;
@@ -236,7 +239,7 @@ export async function coast(scene,renderer,signal){
     }
     outgoingLight+=night518*diffuseColor.rgb*vec3(1.3,.62,.19)*(.12+.94/(1.+.26*d));
    }
-   if(loc.y>12.16&&loc.y<13.82&&abs(p.x+52.)<1.1&&abs(z-118.)<1.1&&diffuseColor.r>.64)
+   if(loc.y>12.16&&loc.y<13.82&&abs(p.x-${lightStation.x.toFixed(1)})<1.1&&abs(z-${lightStation.z.toFixed(1)})<1.1&&diffuseColor.r>.64)
      outgoingLight+=night518*vec3(1.5,.91,.34);
    if(loc.y>.855&&loc.y<.932&&p.x< -49.9&&p.x> -63.55&&z>59.9&&z<78.2){
     float d=max(0.,abs(p.x+62.)-1.4);
@@ -366,8 +369,9 @@ export async function coast(scene,renderer,signal){
   const u=grid.getX(i)/310,v=(145-grid.getY(i))/290;
   grid.setXY(i,116*u+194*u**9,145-(100*v+190*v**9));
  }
+ const swell14={...uniform,waterNormal14:{value:waterPrint(signal)}};
  const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
- uniforms:uniform,vertexShader:`
+ uniforms:swell14,vertexShader:`
  varying vec3 wp;uniform float time;
  ${waveVertex518}
  void main(){
@@ -376,6 +380,8 @@ export async function coast(scene,renderer,signal){
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
  }`,fragmentShader:`
  varying vec3 wp;uniform float time,night518,twilight518;uniform bool lightMode;uniform vec3 sunDir518;
+ uniform sampler2D waterNormal14;
+ ${swash}
  float hash(vec2 p){return fract(sin(dot(p,vec2(13.3,87.9)))*12584.21);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){
@@ -397,7 +403,7 @@ export async function coast(scene,renderer,signal){
  #else
  float shore=q.y-60.09;
  #endif
- float wash=shore+.30+.22*sin(t*1.17+.27*q.x+sin(.4*q.x))+.15*(n+w-.65);
+ float wash=shore+swash14(q.x,t)+.20*(n+w-.65);
  if(wash<0.)discard;
  vec3 eye=normalize(cameraPosition-wp);
  float gaze=clamp(eye.y,0.,1.);
@@ -406,15 +412,21 @@ export async function coast(scene,renderer,signal){
  // Tilt the reflection with both swells and smaller crossing wavelets.
  float a=cos(q.y*1.12+q.x*.26+1.83*t),b=cos(q.y*.76-q.x*.48+1.48*t);
  float fine=1.-smoothstep(15.,66.,dist);
- float f=lightMode?n:noise(q*vec2(3.4,13.5)+vec2(-.86,1.43)*t+1.56*w);
+ vec3 currents=texture2D(waterNormal14,q*vec2(.171,.14)+vec2(.047,.116)*t+w*.034).rgb-.5;
+ vec3 ripples=texture2D(waterNormal14,vec2(.268*q.x+.11*q.y,.291*q.y-.113*q.x)+vec2(.099,-.163)*t+n*.044).rgb-.5;
+ float f=.5+mix(currents.b,ripples.b,.61);
  vec2 slope=vec2(.015*a-.016*b,.063*a+.025*b)
-    +vec2(w-.5,n-.5)*.22+fine*vec2(f-.5,f+n-1.)*.14;
+    +vec2(w-.5,n-.5)*.179+(1.-smoothstep(21.,105.,dist))*
+    (currents.xy*.34+fine*ripples.xy*.26);
  vec3 surfaceNormal=normalize(cross(dFdx(wp),dFdy(wp)));
  slope-=surfaceNormal.xz*sign(surfaceNormal.y)*smoothstep(.09,.20,abs(wp.y));
  vec3 r=reflect(-eye,normalize(vec3(-slope.x,1.,-slope.y)));
  float fresnel=pow(1.-gaze,3.);
  float ridge=pow(clamp(w*.45+n*.36+f*.19,0.,1.),4.);
- vec3 color=mix(vec3(.035,.755,.716),vec3(.02,.292,.475),depth);
+ float shelf14=smoothstep(0.,9.,shore+.84*a+.55*b);
+ float basin14=smoothstep(8.,70.,shore+3.*a+2.*b);
+ vec3 color=mix(vec3(.276,.892,.794),vec3(.006,.672,.706),shelf14);
+ color=mix(color,mix(vec3(.015,.38,.607),vec3(.023,.205,.411),basin14),depth);
  color+=vec3(.046,.088,.10)*(.34*a+.3*b+.75*(n+w-1.));
  vec3 sky=mix(vec3(1.,.74,.55),vec3(.38,.67,.87),smoothstep(-.09,.28,r.y));
  color=mix(color,sky,.10+fresnel*.35);
@@ -431,8 +443,8 @@ export async function coast(scene,renderer,signal){
   float rim=abs(length(q-vec2(0.,${centerZ}.))-${hubRadius}.);
   float halfWidth=q.x<0.&&abs(q.y-93.1)<2.5?${pierPlan.laserEdge}:${pierPlan.edge};
   float edge=abs(abs(q.x)-halfWidth)+max(0.,abs(q.y-81.)-15.);
-  float lightpool=min(min(rim,edge),max(0.,length(q-vec2(-52.,118.))-3.6));
-  vec2 shoal=q-vec2(-52.,118.);
+  float lightpool=min(min(rim,edge),max(0.,length(q-vec2(${lightStation.x.toFixed(1)},${lightStation.z.toFixed(1)}))-3.6));
+  vec2 shoal=q-vec2(${lightStation.x.toFixed(1)},${lightStation.z.toFixed(1)});
   float beam=abs(dot(shoal,vec2(cos(time*.5235987756),-sin(time*.5235987756))));
   float shineBand=(1.-smoothstep(.6,3.1,beam))*(1.-smoothstep(4.,28.,length(shoal)));
   blue+=vec3(.38,.21,.067)*shineBand*(.42+.61*f);
@@ -440,17 +452,20 @@ export async function coast(scene,renderer,signal){
   color=mix(color,mix(blue,vec3(.145,.204,.333),haze),night518);
  }
  // Longer sight lines lose contrast. Keep the background opaque at the outer grid.
- float opacity=mix(.24,.61,depth)+.32*night518+.42*(1.-clarity)+.5*shine+.16*ridge;
+ float opacity=mix(.31,.695,depth)+.32*night518+.42*(1.-clarity)+.5*shine+.16*ridge;
  opacity=mix(min(opacity,1.),1.,max(smoothstep(23.,60.,dist),smoothstep(92.,130.,q.y)));
  float roller=smoothstep(.265,.57,wp.y+.105*(n+w-1.));
  color=mix(color,vec3(.93,1.,.99),roller*(.55+.42*n));
  opacity=max(opacity,.92*roller);
  if(shore<5.){
-  float lace=.48*n+.32*w+.2*f;
-  float edge=1.-smoothstep(.03,.155+.18*lace,wash);
-  float swell=shore*2.+1.8*t+.49*sin(q.x*.93)+.34*sin(q.x*1.95)+.8*w;
-  float foam=edge+.93*smoothstep(.39,.76,lace)*pow(.5+.5*cos(swell),9.)*(1.-smoothstep(.1,4.5,shore));
-  color=mix(color,vec3(.958,1.,.995),min(1.,foam)); opacity=max(opacity,min(.91,.89*foam));
+  float lace=.42*n+.28*w+.21*f+.09*(currents.b+.5);
+  float edge=1.-smoothstep(.071,.265+.27*lace,wash);
+  float tide=shore*2.65+2.21*t+.49*sin(q.x*.93)+.34*sin(q.x*1.95)+1.26*w;
+  float crest=pow(.5+.5*cos(tide),7.);
+  float bubbles=smoothstep(.38,.72,lace)*(.7+.3*ripples.r);
+  float foam=edge*(.78+.29*bubbles)+(.32+1.17*bubbles)*crest*(1.-smoothstep(.1,4.99,shore));
+  vec3 spray=mix(vec3(.946,1.,.996),vec3(.40,.62,.753),night518);
+  color=mix(color,spray,min(1.,foam)); opacity=max(opacity,min(.94,.92*foam));
  }
  #ifdef OPEN_WATER12
  opacity=1.;
@@ -574,7 +589,7 @@ export async function coast(scene,renderer,signal){
    // mesh follows the camera. No new tiles are allocated while travelling.
    if(!outerSea12){
     const material=ocean.material.clone();
-    material.uniforms=uniform;material.defines={OPEN_WATER12:1};
+    material.uniforms=swell14;material.defines={OPEN_WATER12:1};
     material.forceSinglePass=true;
     outerSea12=new T.Mesh(new T.PlaneGeometry(740,740),material);
     outerSea12.name='Open ocean';outerSea12.rotation.x=-Math.PI/2;

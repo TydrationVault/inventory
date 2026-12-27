@@ -1,3 +1,4 @@
+import {shoreMotion} from './shore-motion14.js';
 import {stands as promenadeCounters} from './amenity-layout.js';
 import {signRenderer} from './sign-resolution.js';
 import {bridgeUV} from './terrain518.js';
@@ -208,7 +209,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
+ const scene=new T.Scene(),shoreline=shoreMotion(scene,signal),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
  let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,course,dead=false,time=0,prev=0,paused=false,delay=0;
  let town,surf,race,facade516,vaultStation,room=null,adaptive=1,lag=0,easy=0;
  const surface=(...p)=>(room||street).surface(...p);
@@ -243,7 +244,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='rescue';
  const inMap518=p=>p.x>=-124.01&&p.x<=90.01&&p.z>=-27.35&&p.z<=146.01;
- let sentReset=0;
+ let sentReset=0,spawning14=false;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
    // The server echoes a signed height. Only pose hints travel on this
@@ -262,6 +263,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     packet.reset518=1;
     sentReset=patrol.resetNumber
    }
+   if(spawning14)packet.reset518=1;
    onMove(packet)
   }};
  function changeRoom(next,at){
@@ -277,6 +279,19 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function present(a){return town?.present(a.id)??true}
  let progress=0;
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
+ // End owner flight only after the room authorizes this exact destination.
+ // Dismount publishes its own signed swimming or underpass pose immediately.
+ function landAvatar14({x,z,y,layer},heading){
+  const facing=Math.atan2(Math.sin(heading),Math.cos(heading));
+  surf.sea.clear();input.cancelRun?.();input.stand();cancelAction();
+  Object.assign(m,{x,z,y,yaw:facing,crouching:false,moving:false});
+  player.air=jumpState(y);player.position.set(x,y,z);player.lastX=x;player.lastZ=z;
+  player.face=yaw=facing;pitch=.158;
+  drive=player.speed=delay=desired=radius=boom=eye518=lookUntil518=velocityZoom12=0;
+  spawning14=true;
+  try{if(layer==='land')broadcast();else surf.sea.dismount(layer==='water')}
+  finally{spawning14=false}
+ }
  function relocate(at){
   if(!room)at=street.recoverShore150(at);
   if(dead||!support(at?.x,at?.z))return false;
@@ -659,6 +674,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const data=a.model.group.userData;
    data.climbProgress=self?surf?.sea.progress||0:a.climbStart!=null?clamp((time-a.climbStart)/.93,.01,.90):0;
    data.missionPose=self?window.bwActionPose:null;
+   shoreline.pose(a,dt,pose,landed,arc,(room&&!outside)||(self&&job?.dive),floor,dist);
    if(Number.isFinite(data.missionPose?.angle))a.pivot.rotation.y=data.missionPose.angle;
    if(pose!=='swim'||a.air.flying){
     a.swimSample=null;data.dive517=0;
@@ -691,7 +707,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
   }
   a.spot.visible=!wet&&(!!room||floor[0]===0||floor[0]===2||charterDeck(p.x,p.z));
-  a.spot.rotation.x=-Math.PI/2;a.spot.position.set(0,.019-a.air.lift,0);
+  a.spot.rotation.x=-Math.PI/2;a.spot.position.set(0,.019-a.air.lift+(a.tide14?.ground||0),0);
   a.spot.scale.setScalar(1-.18*Math.min(1,a.air.lift));
   if(self){
    m.y=p.y;
@@ -885,7 +901,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(surf.wet)surf.advance(m,ax*distance,az*distance);
     else if(!surf.sea.tryWater(ax*distance,az*distance,dt))advance(m,ax*distance,az*distance,player.air.y,player.model.clearance)
    }else drive=0;
-   race.tick(dt,!!(paused||room||current||tour||arcade),watch518.target?.position);
+   race.tick(dt,!!(paused||room||current||tour||arcade),tools173.flying?cam.position:watch518.target?.position);
    const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    tools173.resetVisual();itemStage517.frame();
    crowd.length=0;position(player,dt,true,walking);
@@ -899,7 +915,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const moved=walking&&displaced;
    if(moved&&!surf.patrol.riding&&!surf.sea.climbing)m.yaw=Math.atan2(m.x-oldX,oldZ-m.z);
    const landed=body(player,dt,true);for(const a of crowd)if(a!==player){body(a,dt,false);surf.peer(a,a.sea||'idle',time)}
-   surf.tick(time,dt);
+   shoreline.step(dt);surf.tick(time,dt);
    delay-=dt;
    if(changedPose||tookOff||landed||displaced&&!walking||moved!==m.moving||((moved||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
     m.moving=moved;delay=.10;broadcast()
@@ -929,6 +945,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     D.y=eye518
    }
    D.y+=surf.sea.wading?1.1:surf.sea.depth>.3?.16:surf.voyage.riding?2.1:surf.patrol.riding?1.32:surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
+   if(player.tide14?.active&&!surf.patrol.riding&&!surf.voyage.riding)D.y=player.tide14.eye;
    if(!radius)radius=baseRadius();
    // Preserve explicit pinch zoom, add camera distance while accelerating.
    const extra12=surf.patrol.riding?clamp(drive/13,0,1):0;
@@ -1111,8 +1128,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   wheel516=mountWheel516(scene,{signal});
   fair=fairground(scene,prefs);
   player=actor(me,true);
-  tools173=shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,
-   available:()=>!dead&&!paused&&!current&&!tour&&!room&&(!job||job.action==="dig")&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle')&&!town?.entering&&!window.hall516?.inside});
+  tools173=shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,send518,landAvatar14,
+   available:flying=>!dead&&!watch518?.active&&!town?.amenities?.observing&&!paused&&!current&&!tour&&!room&&(!job||job.action==="dig")&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle'||flying&&surf?.sea.wet&&!surf.sea.diving&&!surf.sea.climbing&&surf.sea.depth<.05)&&!town?.entering&&!window.hall516?.inside});
   itemStage517=mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier:()=>!dead&&!room&&!window.hall516?.inside});
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.

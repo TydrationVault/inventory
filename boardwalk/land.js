@@ -1,3 +1,4 @@
+import {houseboat,lightStation} from './ocean-layout.js';
 import {terrain,bridgeClear,bridgeUV} from './terrain518.js';
 import {flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
@@ -5,7 +6,7 @@ import {ramps518,swimLadders,courses,beside} from "./courses518.js";
 import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
-import {tikiSpot,onHubWalk} from './hub-layout.js';
+import {tikiSpot,onHubWalk,beachToys} from './hub-layout.js';
 const barX=tikiSpot.x,barZ=tikiSpot.z;
 const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
 const barRamp=[barX-.8,barX+.8,barZ+3.04,barZ+5.4];
@@ -23,7 +24,7 @@ export const ladderLane=(x,z)=>swimLadders.some(([a,b,u,v])=>Math.hypot(x-u,z-v)
 export function surface(x,z,level=0){
  if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>centerZ+walkRadius)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
- if(Math.abs(x+50)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
+ if(Math.abs(x+38)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
  if(x>=-72.75&&x<=-63.75&&z>=55.25&&z<=62.75||x>=-64.3&&x<=-61.5&&z>=60.28&&z<=61.72)return [.86,'wood'];
  if(fishingDeck(x,z))return [2,"wood"];
  if(marinaDeck(x,z)||charterDeck(x,z))return [deckLevel(z),'wood'];
@@ -170,11 +171,20 @@ const crossing516=[
  [-pierPlan.stem,pierPlan.stem,rampEnd,59,2.78,3.14],
  ...Array.from({length:7},(_,i)=>[-pierPlan.stem,pierPlan.stem,59+i,60+i,rampHeight(60+i)-.39,rampHeight(59+i)-.01])];
 const overhead=new Set(crossing516.filter(box=>box[2]>=underpassStart));
-const cameraBoxes=[...boxes,...roofs,wheelhouse,[moor.x-1.98,moor.x+1.98,moor.stern,moor.bow,-.45,moor.height],
+// Short boxes follow the keel; a single rotated bounding rectangle
+// obscures too much of the water for the third-person camera.
+const boatCamera=(x,z,yaw,h)=>[-4.84,-2.41,0,2.41,4.84,6.45].map(t=>{
+ const X=x+t*Math.sin(yaw),Z=z+t*Math.cos(yaw),r=t>5?1.16:1.87;
+ return [X-r,X+r,Z-r,Z+r,-.91,t===0?h:1.58]
+});
+const cameraBoxes=[...boxes,
+ ...boatCamera(houseboat.x,houseboat.z,houseboat.yaw,3.901),
+ ...boatCamera(54,113,-.515,2.39),
+ ...roofs,wheelhouse,[moor.x+moor.stern,moor.x+moor.bow,moor.z-1.98,moor.z+1.98,-.45,moor.height],
  [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
  [-pierPlan.edge,pierPlan.edge,66,96,1.56,1.99],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,1.56,1.99],
  [-pierPlan.stem,pierPlan.stem,96,100,1.56,1.99],[4,33,86,90,1.56,1.99],[28,33,77,99,1.56,1.99],
- [-63.5,-60.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-62,z===73?-57.4:-50,z-1.1,z+1.1,.44,.85]),[-55.6,-48.4,114.4,121.6,-12,16]];
+ [-63.5,-60.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-62,z===73?-57.4:-50,z-1.1,z+1.1,.44,.85]),[lightStation.x-3.6,lightStation.x+3.6,lightStation.z-3.6,lightStation.z+3.6,-12,16]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;
@@ -230,7 +240,7 @@ const axes=[['x',0],['z',2],['y',4]];
 // Use the lower layer here, even where the deck is directly overhead.
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
 const stairs=flights;
-const platform=[[-50.83,-49.17,49.4,54.8],barDeck,barRamp,[-63.5,-60.5,54,61]];
+const platform=[[-38.83,-37.17,49.4,54.8],barDeck,barRamp,[-63.5,-60.5,54,61]];
 function sandClear(x,z,r){
  for(const list of [stairs,platform,shoreBoxes])for(const b of list)if(intersects(x,z,b,r))return false;
  return true
@@ -240,9 +250,8 @@ export function quadClear(x,z,rounding=0){
   (z>=underpassStart+.78-rounding||Math.abs(x)>entranceWidth(z)+.84-rounding)&&sandClear(x,z,.86-rounding)
 }
 export function quadFloor(x,z){return quadClear(x,z,.04)?[0,'sand']:null}
-const beachToys=[[-34,-32,25.6,27.4],[27.3,29.3,20.5,22.3],[37.3,39.3,27.5,29.3],[-9.54,-9.20,26.01,26.35]];
 export function treasureSand(x,z){
- if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-89&&x<=-70&&z>=47&&z<=58)return false;
+ if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-85&&x<=-70&&z>=47&&z<=58)return false;
  if(Math.abs(x)<entranceWidth(z)+.5&&z<underpassStart+.15)return false;
  if(x< -59&&(beside(courses.atv.gates,x,z,5.8,true)||beside(courses.atv.entry,x,z,5.8)))return false;
  if(!sandClear(x,z,.47)||beachToys.some(b=>intersects(x,z,b,.47)))return false;

@@ -1,3 +1,5 @@
+import {floatPose,floatInstances} from './sea-motion.js';
+import {coastalKit} from './coast-kit.js';
 import {terrain} from './terrain518.js';
 import {tracks,tireDust} from './coast-trails.js';
 import {vehicleBody} from './coast-vehicles.js';
@@ -14,7 +16,7 @@ import {rentalBoard173} from './surfer.js?v=2612271115';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const boardShore173={x:65,z:59.04},boardWater173={x:65,z:61.2};
-const mack={x:-50,z:48.3},atv={x:-73,z:49},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:41,z:14};
+const mack={x:-38,z:48.3},atv={x:-73,z:49},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:47,z:14};
 const pickups={atv,ski,surfboard:boardShore173},launches={atv,ski:dock,surfboard:boardWater173};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,red=0xe93438,white=0xfff8df,gold=0xffc335;
@@ -30,8 +32,8 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-62,48],[-54,47],[-48,46],[-48,31],[-37,31],[-37,42],[-28,50],[-26,55],[5,55],[18,46],[35,30],[41,30],[41,21],kai];
-const channel=[dock,[-43,64],[-27,74],[-23,118],[-15,132],[0,136],swimmer];
+const road=[atv,[-62,48],[-54,47],[-48,46],[-48,31],[-37,31],[-37,42],[-30,48],[-17,49],[-10,55],[5,55],[18,46],[35,30],[43,30],[43,21],[47,19],kai];
+const channel=[dock,[-43,64],[-27,74],[-23,118],[-15,131],[0,130],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
 const channelLane=(x,z)=>rideWater(x,z,'ski');
@@ -79,15 +81,19 @@ export function pilot516(){
  }
 }
 function markers516(parent){
- const b=batch(),g=node(parent,'Rescue channel');
- for(const {x,z} of points(channel).slice(1,-1)){
-  b.tube(x,-.15,z,x,.18,z,.352,.313,red,14);
-  b.tube(x,.18,z,x,.305,z,.313,.233,white,14);
-  b.tube(x,.305,z,x,.45,z,.233,.148,red,14);
-  b.tube(x,.41,z,x,.956,z,.044,.032,ink);
-  b.tube(x,.866,z,x,.978,z,.089,.087,gold)
- }
- b.mesh(g);return (t,active)=>{g.visible=active;g.position.y=.039*sin(2*t)}
+ const b=coastalKit(parent).build('Rescue channel');
+ const anchors=channel.slice(1,-1);
+ const body=u=>{
+  const tube=(y,Y,r,R,m)=>u.tube(0,y,0,0,Y,0,r,R,m,12);
+  tube(-.15,.18,.352,.313,'paint:#d33e37');
+  tube(.18,.305,.313,.233,'paint:#fff8e7');
+  tube(.305,.45,.233,.148,'paint:#d33e37');
+  tube(.41,.956,.044,.032,'metal:#21364a');
+  tube(.866,.978,.089,.087,'glow:#ffca4a')
+ };
+ for(const [x,z] of anchors)b.repeat('Rescue markers',x,0,z,0,body);
+ const g=b.finish(),pose=floatInstances(g.getObjectByName('Rescue markers'),anchors);
+ return (t,active)=>{g.visible=active;if(active)pose(roomTime518()%86400)}
 }
 
 // The boarding point is on the dry finger. The hull floats in the slip
@@ -434,7 +440,7 @@ state=mount?createRide(mount,m):null;
   if(mooring.base.visible)mooring.animate(t,0,false);
   lost.visible=stage==='swimmer';
   if(lost.visible){
-   lost.position.y=.055+.073*sin(3*t);
+   floatPose(lost,roomTime518()%86400,swimmer.x,swimmer.z,.055,.8);
    lost.rotation.y=Math.atan2(m.x-swimmer.x,m.z-swimmer.z);
    lost.userData.tick(t)
   }

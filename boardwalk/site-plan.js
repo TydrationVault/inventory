@@ -1,10 +1,11 @@
+import {houseboat,sloops} from './ocean-layout.js';
 // One placement pass for the whole outdoor world. Heights use the same
 // coordinate system as movement, including the two separate pier levels.
 import solids,{roofs} from './solids.js?v=0728212e06';
 import {stringAnchors} from './dock.js?v=7f56554600';
 import {keepOpen,stringSolids,poleBox,clearWalks} from './light-layout.js';
 import {garage} from './garage-layout.js';
-import {paths} from './hub-layout.js';
+import {paths,porchLink} from './hub-layout.js';
 import {placementGrid,overlaps,footprint} from './placement.js';
 const rim=stringAnchors.map(([x,h,z])=>poleBox([x,z,2,h]));
 const poles=[...stringSolids,...rim];
@@ -12,7 +13,7 @@ const poleAt=b=>poles.some(p=>Math.abs(p[0]-b[0])<.002&&Math.abs(p[2]-b[2])<.002
 const fixed=solids.filter(b=>!poleAt(b));
 const lanes=[...clearWalks,// Reserve the clear run as far as the surf porch. The porch landing
  // itself belongs to the school and the flush timber treads to the path.
- ...paths.filter(b=>b[0]!==42.57).map(b=>[b[0],b[1]-.046,b[2],b[3],.117,2.1]),
+ ...paths.filter(b=>b!==porchLink).map(b=>[b[0],b[1]-.046,b[2],b[3],.117,2.1]),
  [-64,64,-10.12,-9.45,0,2.35],[-1.33,1.33,98,114,2,5],
  [-3.36,3.36,52.4,57.68,0,1.91],[-62.86,-61.16,56,76.65,.859,3.25]];
 const lights=placementGrid();
@@ -80,11 +81,14 @@ export function measuredParts(group,yaw=0){
 // at its intended world rotation first, even for booths that are reparented.
 export function guardScene(scene,signal){
  const plan=sitePlan(),key=Symbol.for('boardwalk.placement');
+ const waterYaw=new Map(sloops.map(([name,x,z,yaw])=>[name,yaw]));
+ waterYaw.set('West point • houseboat',houseboat.yaw);
+ waterYaw.set('Deep recovery • diving tender',-.515);
  scene[key]=Object.assign(plan,{install(group){
   const {name,position:{x,z}}=group;
-  const yaw=/^(Ring Toss|Hoop Shot|Can Knockdown|Laser Challenger)/.test(name)?Math.PI/2:
+  const yaw=/^(Fishing launch · Starling|StarlingToolbox|StarlingLid|Ring Toss|Hoop Shot|Can Knockdown|Laser Challenger)/.test(name)?Math.PI/2:
    /^(Prize Shop|Pier Supply|Pet Trainer|Bait & Tackle)/.test(name)?-Math.PI/2:
-   name==='ATV Rentals'?garage.yaw:name.startsWith('Vault •')?Math.PI:0;
+   name==='ATV Rentals'?garage.yaw:name.startsWith('Vault •')?Math.PI:waterYaw.get(name)||0;
   // Multi-site infrastructure uses independent fixture bounds generated
   // with the collision plan, never an AABB of an entire beach or deck.
   if(/^(Pier •|Promenade • (three|[-0-9])|Marina •|Swimming •|Beach walk •|Sandbar •|.* • G40)/.test(name))return;
