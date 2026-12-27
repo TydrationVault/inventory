@@ -1,7 +1,7 @@
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
 // Tour cameras never relocate the player or issue an account request.
-import {kiosks,vaultCenter,wheelStand} from './layout.js?v=0728212e06';
+import {kiosks,vaultCenter,wheelStand,itemWheelStand,laserStand} from './layout.js?v=0728212e06';
 import {counter,castingAngles,centerZ,castingRadius} from './dock.js?v=7f56554600';
 import {podiums,rentals} from './beach.js?v=7f56554600';
 
@@ -51,6 +51,12 @@ export const tourStops=[
  stop('hoops','Carnival · Medium','Hoop Shot',
   (pad,touch)=>touch&&!pad?'Use the left stick to aim ahead of the hoop. Tap on the right in gold. Make four of five shots for three stars.':'Lead the moving basket. Release in gold and sink four of five shots for three stars. Each game pays up to 30 extra tickets on your first three-star round of the day.',
   kiosk('hoops'),'7 / 15 / 22 tickets'),
+ stop('laser','Laser Challenger','Jump low beams and dodge the columns',
+  'After 3, 2, 1, jump red bars and step out of flashing lanes. Each clear pays 3 tickets, plus 5 every fifth wave. The beams rise and speed up.',
+  shot(laserStand.x,3.2,laserStand.z,laserStand.yaw,5.2,.46,5),'Up to 240 tickets'),
+ stop('itemwheel517','Item Wheel','Nine wheel exclusives',
+  'On the Vault side of the Prize Counter. Spin for free every three hours. The orange slice wins the Solar Jackpot Crown. Every spin is random and repeats are possible.',
+  shot(itemWheelStand.x,4.04,itemWheelStand.z,itemWheelStand.yaw,6.4,.46,6.2),'2% grand prize'),
  stop('wheel516','Prize Wheel','A free spin every three hours',
   'Head to the carnival on the round dock. The wheel stands to the right of Ring Toss. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
   shot(wheelStand.x,4.04,wheelStand.z,wheelStand.yaw,6.4,.46,6.2),'Free spin'),

@@ -1,7 +1,8 @@
 import {etch} from './signcraft.js?v=2612271115';
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
 import * as T from './three.js?v=18a1fb25';
-import {kiosks} from './layout.js?v=0728212e06';
+import {kiosks,laserStand} from './layout.js?v=0728212e06';
+import {laserStand517} from './laser517.js?v=laser517';
 import {batch,shop,signInk,sign as plaque} from './tackle.js?v=2612271115';
 import {lampPositions,centerZ} from './dock.js?v=7f56554600';
 import {metalType} from './metal-type.js?v=7f56554600';
@@ -334,9 +335,10 @@ export function fairground(scene,prefs={}){
  const lamps=[];
  const stands=new Map();
  for(const k of kiosks)stands.set(k.id,build(scene,k,lamps));
+ const laser=laserStand517(scene,laserStand,batch,signInk);stands.set('laser',laser);
  festoons(scene,lamps);
  const updateLights=bulbs(scene,lamps),updateRoof=stands.get('rings')?.userData.updateRoof;
  // The welcome tour can be at the games while the player is still at spawn.
  // Let the camera frustum determine visibility.
- return {stand:id=>stands.get(id),update(dt,t){updateLights(t,prefs.light);updateRoof?.(t,prefs.light)},dispose(){/* Released by the scene. */}}
+ return {stand:id=>stands.get(id),update(dt,t){laser.userData.laser.idle(t);updateLights(t,prefs.light);updateRoof?.(t,prefs.light)},dispose(){/* Released by the scene. */}}
 }

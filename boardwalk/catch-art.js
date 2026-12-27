@@ -220,9 +220,12 @@ draw['cans-skill-cape']=()=>cloak152('#b92536','#ffbf42',[[96,83],[76,119],[116,
 draw['rings-skill-cape']=()=>cloak152('#ab2281','#ff92db',path('M88 66H104V86L111 96V137H81V96L88 86Z','#11c6b8',pearl,3)+stripe('M72 85C31 95 65 108 114 94Q155 80 119 80M70 109C29 123 72 130 124 119Q154 112 125 106',gold,7,1));
 draw['fishing-skill-cape']=()=>cloak152('#005777','#52ffec',path('M68 105Q98 57 149 88Q137 117 100 116L87 125L82 115L68 110L49 123V89Z','#3ff7df',pearl,3)+dot(125,92,6,ink)+stripe('M54 137Q76 121 103 135Q129 146 147 117',pearl,4,1));
 
+import {itemWheelRewards517} from './wheelrewards517.js?v=517wheel1';
+const wheelArt517=new Map(itemWheelRewards517.map(({key,icon})=>[key,icon]));
 export const keys=Object.freeze([...Object.keys(species),...Object.keys(draw)]);
 const cache=new Map();
 export function icon(key){
+ if(wheelArt517.has(key))return wheelArt517.get(key);
  if(key==='mastery-cape')return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="t" x2="0" y2="1"><stop stop-color="#132a54"/><stop offset=".48" stop-color="#0d9289"/><stop offset="1" stop-color="#092443"/></linearGradient></defs><path fill="url(#t)" stroke="#ffcb58" stroke-width="3" d="M24 9 Q48 20 72 9 L87 78 69 86 48 82 26 86 9 78Z"/><path stroke="#41eed8" stroke-width="3" fill="none" d="M14 66q16 15 34 0 18 15 34 0M15 72q16 15 33 0 17 15 33 0"/><circle cx="48" cy="42" r="16" fill="#072b49" stroke="#ffcb58" stroke-width="2"/><path fill="#ffe07e" d="M48 19l5 17 17 6-17 5-5 17-5-17-17-5 17-6Z"/><circle cx="48" cy="42" r="5" fill="#28ddce"/></svg>');
  if(typeof key==='string'&&key.startsWith('story-'))return "art/fair/boardwalk-champion.svg"; // titles from the stories (5.17)
  if(["lagoon-bubble","sunset-bubble","orchid-bubble","striped-rod","boardwalk-champion","sand-master"].includes(key))return "art/fair/"+key+".svg";

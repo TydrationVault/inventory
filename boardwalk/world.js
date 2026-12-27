@@ -3,6 +3,8 @@ import {loadInteriors} from './interiors5164.js?v=0728212e06';
 import {parcels} from './parcels5164.js?v=2612271115';
 import {arenaFacade,speakerBadge} from './arena516.js?v=2612271115';
 import {mountWheel516} from './wheel516.js?v=2612271115';
+import {mountItemWheel517} from './itemwheel517.js?v=517wheel1';
+export {openItemWheel517} from './itemwheel517.js?v=517wheel1';
 import {vaultStage} from './vault-stage.js?v=2612271115';
 import {rentalSpeed} from './patrol515.js?v=2612271115';
 import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=2612271115';
@@ -15,7 +17,7 @@ import {tourPanel} from './tour.js?v=a2b5714a53';
 export {shoreAction} from './beach.js?v=7f56554600';
 export const loadSand=()=>import('./contest.js?v=0728212e06');
 export {activity} from './activity.js?v=2612271115';
-import {kiosks,nearestGame,wheelStand} from './layout.js?v=0728212e06';
+import {kiosks,nearestGame,wheelStand,itemWheelStand} from './layout.js?v=0728212e06';
 export {loadGame} from './fair.js?v=2612271115';
 import {fairground} from './fair.js?v=2612271115';
 import {separate,fishingAccess,castYaw} from './spacing.js?v=18cdd21ccb';
@@ -520,7 +522,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function stop(){drive=0;if(m.moving){m.moving=false;broadcast()}}
  function pauseInput(b=true){paused=!!b;input.pause(paused);if(paused)stop()}
- let restore517=null,wheel516,job=null,spin=null,spinQueue=[];
+ let restore517=null,wheel516,job=null,spin=null,spinQueue=[],itemStage517;
  function job517(action,ms,title){
   if(dead||job)return Promise.resolve(false);
   const dive=action==='equip_scuba'?surf.voyage.startDive():null;
@@ -611,6 +613,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   info.work517=a===player?job?.action:null;
   info.pull517=null;
   if(a===player&&job?.dive){job.dive.pose(job.age);return}
+  const restoreItem=itemStage517?.pose(a,info);
+  if(restoreItem){
+   const prior=restore517;
+   restore517=()=>{restoreItem();prior?.()};return
+  }
   if(!spin||spin.a!==a||room)return;
   const age=(performance.now()-spin.start)/1000;
   if(age>=7.75)return;
@@ -618,7 +625,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const mix=to*(1-back),b=a.position;
   // Offsets only affect the rendered pose. The room coordinates remain authoritative.
   const old=b.clone(),angle=a.pivot.rotation.y;
-  restore517=()=>{b.copy(old);a.pivot.rotation.y=angle};
+  const prior=restore517;
+  restore517=()=>{b.copy(old);a.pivot.rotation.y=angle;prior?.()};
   const [x,z]=wheelStand.at(.88+.91*side,.64+.56*side);
   a.pivot.position.x+=(x-b.x)*mix;
   a.pivot.position.z+=(z-b.z)*mix;
@@ -915,6 +923,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     else if(!surf.sea.tryWater(ax*distance,az*distance,dt))advance(m,ax*distance,az*distance,player.air.y,player.model.clearance)
    }else drive=0;
    const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
+   itemStage517.frame();
    crowd.length=0;position(player,dt,true,walking);
    for(const a of others.values())position(a,dt,false);
    // Surface swimmers share the same water level. Keep their collision
@@ -1044,6 +1053,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     restore517=()=>{pivot.position.copy(old);pivot.quaternion.copy(rotation);restoreOther?.()};
     job.dive.frame(job.age);pivot.visible=true;cam.updateMatrixWorld();
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
+   }else if(!tour&&!room&&!current&&itemStage517.camera()){
+    player.pivot.visible=true;
+    for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(show517&&!tour&&!room&&!current){
     const narrow=cam.aspect<.85;
     const [wx,wz]=wheelStand.at(1.05,narrow?8.12:5.87);cam.position.set(wx,4.02,wz);cam.lookAt(wheelStand.x,3.97,wheelStand.z);cam.updateMatrixWorld();player.pivot.visible=true;
@@ -1116,6 +1128,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   wheel516=mountWheel516(scene);
   fair=fairground(scene,prefs);beach=sandBeach(scene);
   player=actor(me,true);
+  itemStage517=mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier:()=>!dead&&!room&&!window.hall516?.inside});
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.
   const task=(promise,weight)=>promise.then(result=>{signal.throwIfAborted();report(weight);return result});
@@ -1177,6 +1190,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');
     return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0})
    },
+   itemSpin517(id,slot,age,name){
+    if(id!=null){
+     const peer=others.get(String(id));
+     if(!peer||!present(peer)||peer.touring||!(Math.hypot(peer.target.x-itemWheelStand.x,peer.target.z-itemWheelStand.z)<5))return
+    }
+    return itemStage517.play(id,slot,age,name)
+   },itemWheelPacket517:itemStage517.packet,nearItemWheel517:itemStage517.near,
    spin517,nearWheel11,wheelPacket11,job517, wheelAngle516:a=>{if(!dead&&!spin)wheel516.rotation.z=-a},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},

@@ -12,7 +12,7 @@ const prizes=kiosks.find(k=>k.id==='prizes');
 const beside=(k,u,v)=>[k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c];
 // Dot keeps to the Vault side of the Prize Counter. Her spot is outside the
 // counter's own talk zone, so a visit to the counter works as before.
-const [dotX,dotZ]=beside(prizes,-2.93,.62);
+const [dotX,dotZ]=beside(prizes,-1.95,5.2);
 // key: the arrow's stop. mark: the badge above the person. shop: titles of the
 // windows that belong to this person.
 export const folk={
@@ -36,7 +36,7 @@ const newcomers={
 // sea: out in the water, the arrow leads to the beach first. deck: only counts
 // up on the pier, never from the sand below it.
 export const stops={
- dotGuide:[...beside(prizes,-2.55,2.05),2.6,'Dot · Arcade host','On the round dock, between the Prize Counter and The Vault.'],
+ dotGuide:[...beside(prizes,-2.1,6.15),2.6,'Dot · Arcade host','On the round dock, in front of the gap between the Prize Counter and Item Wheel.'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the free Studio.'],
  beachEast:[30,31,4,'Water’s edge','The end of the sand on Kai’s side.'],
  beachWest:[-33,30,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
@@ -198,7 +198,7 @@ function crew(env,onReady){
 const CALLS={
  fish_cast:'fish_cast',fish_reel:'fish_landed',fish_recover:'fish_landed',fish_kit:'fish_kit kit_taken',bait_daily:'bait_free',
  fish_sell_pearls:'fish_sold gear_level',order_pearl_claim:'goal_claimed gear_level',fish_upgrade:'gear_level gear_bought bait_bought',
- game_finish:'round_done',bw_wheel516:'wheel',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
+ game_finish:'round_done',bw_laser_finish517:'round_done',bw_wheel516:'wheel',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
  trainer_lesson:'dog_lesson',dog_train:'trick',dog_practice:'trick trick_practice',dog_feed:'dog_fed',dog_name:'dog_named collar',
  collar_ticket_buy:'collar dog_named',hm_ticket_buy:'dog_adopted home_owned',treat_give153:'treat_given',treat_buy153:'treat_bought treats_bought',
  food_daily:'dog_food food_taken',food_buy:'dog_food food_taken',home_show:'shown unshown',home_armor515:'statue',home_prefs:'home_style',home_use:'home_moved home_owned',

@@ -1,6 +1,7 @@
 // Ring Toss ends on the second miss or ninth throw. Other games last five throws. Account tickets are
 // settled separately by onFinish, never by the local animation or score.
 import {makeStage,stack} from './fair-stage.js?v=0728212e06';
+import {playLaser517} from './laser517.js?v=laser517';
 import {shotFor,ringShot,ringContact,dropRing,arc} from './throws.js?v=dda5d428';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rims=[0,-.51,.44,-.37,.57],ringHeight=.684;
@@ -248,6 +249,7 @@ header>div:first-child{min-width:0}
 @container (max-width:345px){#lines button{font-size:12px;padding-inline:1px}#lines button span{font-size:10.5px}}
 `;
 export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,light=false,lines=null}){
+ if(id==='laser')return playLaser517(arguments[0]);
  if(!Object.hasOwn(names,id))throw new Error('Unknown midway game');
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  container.append(host);

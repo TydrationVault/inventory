@@ -36,9 +36,10 @@ function wheelFace516(c){
  return c
 }
 
-export function mountWheel516(scene){
- const root=new T.Group();root.name='Free Prize Wheel';scene.add(root);
- root.position.set(wheelStand.x,2,wheelStand.z);root.rotation.y=wheelStand.yaw;
+export function mountWheel516(scene,options={}){
+ const stand=options.stand||wheelStand;
+ const root=new T.Group();root.name=options.title||'Free Prize Wheel';scene.add(root);
+ root.position.set(stand.x,2,stand.z);root.rotation.y=stand.yaw;
  const b=batch(),rim=0xffbb40,oak=0x823529,ink=0x082d46;
  // A riveted navy and brass wheel cabinet with a hand-built plinth.
  const blue=0x12415a,gilt=0xdca446,walnut=0x75412c;
@@ -60,7 +61,7 @@ export function mountWheel516(scene){
  b.box(0,4.06,-.45,3.65,.047,1.56,gilt);
  for(let n=0;n<16;n++){
   let x=(n-7.5)*.218;
-  b.box(x,4.213,-.48,.215,.057,1.57,n%2?0x9e3029:0xffe8be)
+  b.box(x,4.213,-.48,.215,.057,1.57,n%2?(options.canvas?0x175b76:0x9e3029):0xffe8be)
  }
  for(const x of [-.74,.74]){
   b.box(x,1.72,-.18,.15,3.44,.16,oak);
@@ -72,14 +73,15 @@ export function mountWheel516(scene){
  b.tri([-.16,3.28,.24],[.16,3.28,.24],[0,2.83,.24],rim);
  b.tri([-.109,3.24,.25],[.109,3.24,.25],[0,2.914,.25],0xe23932);
  b.mesh(root);
- const face=new T.Mesh(new T.PlaneGeometry(2.644,2.644),signInk(wheelFace516(document.createElement('canvas')),{alphaTest:.4}));
+ const face=new T.Mesh(new T.PlaneGeometry(2.644,2.644),signInk(options.canvas||wheelFace516(document.createElement('canvas')),{alphaTest:.4}));
  face.position.set(0,1.78,.084);root.add(face);
  const hardware=batch();
  hardware.tube(0,0,.01,0,0,.108,.202,.165,gilt,32);
  hardware.tube(0,0,.108,0,0,.14,.157,.145,blue,32);
  hardware.tube(0,0,.14,0,0,.184,.069,.05,0xffdf90,18);
- for(let k=0;k<12;k++){
-  const a=k*Math.PI/6,x=1.218*Math.sin(a),y=1.218*Math.cos(a);
+ const pegs=options.pegs||Array.from({length:12},(_,k)=>k*Math.PI/6);
+ for(const a of pegs){
+  const x=1.218*Math.sin(a),y=1.218*Math.cos(a);
   hardware.tube(x,y,.005,x,y,.13,.022,.029,gilt,10);
   hardware.tube(x,y,.13,x,y,.148,.03,.028,0xffe59d,10)
  }
@@ -89,5 +91,6 @@ export function mountWheel516(scene){
  g.font='900 111px Georgia';g.fillStyle='#ffdf8c';g.fillText('PRIZE WHEEL',512,125);
  g.font='bold 68px Arial';g.fillStyle='#affff4';g.fillText('FREE EVERY 3 HOURS',512,218);
  const top=new T.Mesh(new T.PlaneGeometry(3.04,.762),signInk(c));top.position.set(0,3.65,.152);root.add(top);
+ if(options.canvas)face.userData.marquee517=top;
  return face
 }

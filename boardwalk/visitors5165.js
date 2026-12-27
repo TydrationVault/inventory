@@ -249,7 +249,7 @@ function steering(g,base,yaw,dt,locals,cam,door,crowd){
 const west=kiosks[1],south=kiosks[0],north=kiosks[2];
 export const haunts={
  stage:{at:[[-2.7,66.4],[2.8,66.3],[-1.4,65.2],[1.5,65.1]],face:[[0,73.2]],stay:[16,25],say:'stage'},
- gull:{at:[[-12.35,62.72],[-12.35,56.9]],face:[[-16,63.3],[-16,56.3]],stay:[13,18],say:'gull'},
+ gull:{at:[[-9.1,61.1],[-9.1,56.8]],face:[[-16,63.3],[-16,56.3]],stay:[13,18],say:'gull'},
  shop:{at:[market149.at(-2.55,2.9),market149.at(2.35,3.5)],face:[[market149.x,market149.z]],stay:[12,20],say:'shop'},
  sit:{at:[[9.6,55.2],[10.3,56.5]],face:[[0,60]],stay:[16,26],say:'sit'},
  talk:{at:[[4.6,62.7],[5.55,63.4]],face:[[5.55,63.4],[4.6,62.7]],stay:[14,22],say:'talk'},

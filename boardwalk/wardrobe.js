@@ -401,6 +401,10 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
 // The pier collection. Print the design on the rest mesh before skinning,
 // so the seams move with the elbows, knees and feet. Both renderers share this.
 const piers515=new Map([["Cove Club Cap","hat","cap","0e777a 6af2d4 fff1ca 103854","palm",75],["Cove Club Jersey","top","jersey","0e777a 6af2d4 fff1ca 103854","palm",76],["Cove Club Shorts","bottom","shorts","0e777a 6af2d4 fff1ca 103854","palm",77],["Cove Club Skaters","shoes","skate","0e777a 6af2d4 fff1ca 103854","palm",78],["Stormline Beanie","hat","beanie","482883 f774bf 73e6ff 141e40","bolt",79],["Stormline Hoodie","top","hoodie","482883 f774bf 73e6ff 141e40","bolt",80],["Stormline Track Pants","bottom","track","482883 f774bf 73e6ff 141e40","bolt",81],["Stormline High Tops","shoes","hightops","482883 f774bf 73e6ff 141e40","bolt",82],["Pinchy Crab Cap","hat","cap","dc4727 ffc445 fff8da 482438","crab",0],["Crab Shack Baseball Jersey","top","jersey","dc4727 ffc445 fff8da 482438","crab",1],["Dockhand Drawstrings","bottom","shorts","dc4727 ffc445 fff8da 482438","crab",2],["Hot Butter Skaters","shoes","skate","dc4727 ffc445 fff8da 482438","crab",3],["Butter Me Up Bucket","hat","bucket","dc4727 ffc445 fff8da 482438","crab",4],["Jellyfish Bucket Hat","hat","bucket","7424b2 54eaff ff88fa 2c175b","jelly",5],["Jelly Jam Windbreaker","top","zipup","7424b2 54eaff ff88fa 2c175b","jelly",6],["Ultraviolet Track Pants","bottom","track","7424b2 54eaff ff88fa 2c175b","jelly",7],["Moon Jelly Runners","shoes","runners","7424b2 54eaff ff88fa 2c175b","jelly",8],["Deep Disco Visor","glasses","visor","7424b2 54eaff ff88fa 2c175b","jelly",9],["Extra Cheese Chef Hat","hat","chef","e94b39 ffb831 fff2cd 65292a","pizza",10],["Slice Club Hoodie","top","hoodie","e94b39 ffb831 fff2cd 65292a","pizza",11],["Pizza Party Shorts","bottom","bball","e94b39 ffb831 fff2cd 65292a","pizza",12],["Pepperoni High Tops","shoes","hightops","e94b39 ffb831 fff2cd 65292a","pizza",13],["Order Up Overcoat","top","flannel","e94b39 ffb831 fff2cd 65292a","pizza",14],["Rubber Duck Crown","hat","cap","ffc531 ff7423 fffbd4 205f91","duck",15],["Duck Patrol Raincoat","top","puffer","ffc531 ff7423 fffbd4 205f91","duck",16],["Puddle Jumpers","bottom","cargo","ffc531 ff7423 fffbd4 205f91","duck",17],["Quack Pack Boots","shoes","boots","ffc531 ff7423 fffbd4 205f91","duck",18],["Floatie Fleece","top","sweater","ffc531 ff7423 fffbd4 205f91","duck",19],["Midnight Bat Beanie","hat","beanie","342f66 ff60a1 ad99ff 170f2a","bat",20],["After Hours Biker","top","leather","342f66 ff60a1 ad99ff 170f2a","bat",21],["Night Shift Jeans","bottom","ripped","342f66 ff60a1 ad99ff 170f2a","bat",22],["Batwing Platforms","shoes","platform","342f66 ff60a1 ad99ff 170f2a","bat",23],["Moonlight Cat Eyes","glasses","catseye","342f66 ff60a1 ad99ff 170f2a","bat",24],["Shark Bite Snapback","hat","snapback","1679aa 53f5da f8f6d5 11304e","shark",25],["Great White Lifeguard Tee","top","tee","1679aa 53f5da f8f6d5 11304e","shark",26],["Riptide Board Shorts","bottom","shorts","1679aa 53f5da f8f6d5 11304e","shark",27],["Shark Tooth Clogs","shoes","clogs","1679aa 53f5da f8f6d5 11304e","shark",28],["Sea Patrol Fleece","top","hoodie","1679aa 53f5da f8f6d5 11304e","shark",29],["Coconut Cabana","hat","fedora","137b75 ffd767 ff93b1 123c50","palm",30],["Palm Royale Resort Shirt","top","polo","137b75 ffd767 ff93b1 123c50","palm",31],["Cabana Stripe Chinos","bottom","chinos","137b75 ffd767 ff93b1 123c50","palm",32],["Lagoon Loafers","shoes","loafers","137b75 ffd767 ff93b1 123c50","palm",33],["Pina Colada Fedora","hat","fedora","137b75 ffd767 ff93b1 123c50","palm",34],["Storm Chaser Headset","hat","headset","25375f f7dd20 68e4ff 13152b","bolt",35],["Thunder Run Racing Jacket","top","jacket","25375f f7dd20 68e4ff 13152b","bolt",36],["Voltage Joggers","bottom","joggers","25375f f7dd20 68e4ff 13152b","bolt",37],["Flashpoint Trainers","shoes","lightup","25375f f7dd20 68e4ff 13152b","bolt",38],["Speed Trap Shades","glasses","sport","25375f f7dd20 68e4ff 13152b","bolt",39],["Orbiting Saturn Halo","hat","halo","5624a0 49e8de fdba65 14124a","planet",40],["Cosmic Flight Bomber","top","puffer","5624a0 49e8de fdba65 14124a","planet",41],["Starfield Cargos","bottom","cargo","5624a0 49e8de fdba65 14124a","planet",42],["Zero Gravity Boots","shoes","combat","5624a0 49e8de fdba65 14124a","planet",43],["Astronaut Bucket","hat","bucket","5624a0 49e8de fdba65 14124a","planet",44],["Maraschino Beret","hat","beret","fa5085 80f5dd fff6ef 842f69","cherry",45],["Cherry Bomb Varsity","top","jacket","fa5085 80f5dd fff6ef 842f69","cherry",46],["Soda Pop Skirt","bottom","skirt","fa5085 80f5dd fff6ef 842f69","cherry",47],["Bubblegum Platforms","shoes","platform","fa5085 80f5dd fff6ef 842f69","cherry",48],["Sugar Heart Shades","glasses","heart","fa5085 80f5dd fff6ef 842f69","cherry",49],["Sunset Sheriff Stetson","hat","cowboy","ad4433 fbb741 fff0b8 532741","sun",50],["Desert Sun Denim","top","denim","ad4433 fbb741 fff0b8 532741","sun",51],["Painted Canyon Jeans","bottom","jeans","ad4433 fbb741 fff0b8 532741","sun",52],["High Noon Spurs","shoes","cowboy","ad4433 fbb741 fff0b8 532741","sun",53],["Gilded Outlaw Vest","top","vneck","ad4433 fbb741 fff0b8 532741","sun",54],["Fly Agaric Bonnet","hat","beanie","168760 ff704d fdf1a0 123935","mushroom",55],["Forest Sprite Sweater","top","sweater","168760 ff704d fdf1a0 123935","mushroom",56],["Wild Fern Baggy Jeans","bottom","baggy","168760 ff704d fdf1a0 123935","mushroom",57],["Toadstool Stompers","shoes","combat","168760 ff704d fdf1a0 123935","mushroom",58],["Tiny Frog Friend","hat","backcap","168760 ff704d fdf1a0 123935","mushroom",59],["Ghost Captain Tricorn","hat","fedora","21385a f5b638 edebe3 0e1026","skull",60],["Blackwater Officer Coat","top","suit","21385a f5b638 edebe3 0e1026","skull",61],["Ghost Ship Pinstripes","bottom","chinos","21385a f5b638 edebe3 0e1026","skull",62],["Davy Jones Dress Boots","shoes","chelsea","21385a f5b638 edebe3 0e1026","skull",63],["Gold Doubloon Monocle","glasses","monocle","21385a f5b638 edebe3 0e1026","skull",64],["Glacier Horns","hat","viking","1874ae 49f6fc e1faff 203967","ice",65],["Iceberg Expedition Coat","top","puffer","1874ae 49f6fc e1faff 203967","ice",66],["Snowdrift Pants","bottom","sweats","1874ae 49f6fc e1faff 203967","ice",67],["Permafrost High Tops","shoes","hightops","1874ae 49f6fc e1faff 203967","ice",68],["Frost Festival Crown","hat","crown","1874ae 49f6fc e1faff 203967","ice",69],["Sunwing Diadem","hat","crown","be2637 ff8a23 fff188 3c173f","bird",70],["Emberwing Jacket","top","leather","be2637 ff8a23 fff188 3c173f","bird",71],["Cinder Trail Pants","bottom","track","be2637 ff8a23 fff188 3c173f","bird",72],["Solar Flare Sneakers","shoes","sneakers","be2637 ff8a23 fff188 3c173f","bird",73],["Firebird Flight Suit","top","zipup","be2637 ff8a23 fff188 3c173f","bird",74]].map(([name,slot,key,palette,theme,id])=>[name,{name,slot,key,palette,theme,id}]));
+// Only the Item Wheel awards these Boardwalk outfits.
+for(const [name,slot,key,palette,theme,id] of [["Neon Loop Cap","hat","snapback","192754 2ff7e3 ff3e97 090d2d","loop",101],["Laserline Jacket","top","zipup","17255e 2ff7e3 ff3e97 070e2d","laser",102],["Laserline Joggers","bottom","joggers","182357 2ff7e3 ff3e97 080d28","laser",103],["Glowstep High Tops","shoes","hightops","273371 2ff7e3 ff3e97 121331","laser",104],["Prism Visor","glasses","visor","e51e76 7afaff f8c059 381d79","prism",105],["Moon Jelly Hoodie","top","hoodie","5849ab 9bfaff ffc4fb 201550","lunar",106],["Starfall Skirt","bottom","skirt","443998 86f8ff ffde83 211652","stars",107],["Comet Headset","hat","headset","1a1749 56fff0 ffc76e 6029ae","comet",108],["Solar Jackpot Crown","hat","crown","ff9620 ffdd52 65fdfb 59205a","solar",109]]){
+ piers515.set(name,{name,slot,key,palette,theme,id})
+}
 const pierMeshes515=new WeakMap();
 function thread515(a,d){
  let cache=pierMeshes515.get(a);
@@ -470,7 +474,98 @@ function thread515(a,d){
  };
  const flavor=d.id%5,vary=Math.floor(d.id/5)%5;
  plate(0,0,256,256,gradient(0,3));
- if(top){
+ if(d.id>=101&&d.id<=109){
+  // Wheel prints follow the rest mesh. Hardware samples the same enamel strip.
+  const orbit=(x,y,r,k,w)=>{
+   g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.lineWidth=w;g.strokeStyle=C[k];g.stroke()
+  };
+  const comet=(x,y,s)=>{
+   g.save();g.translate(x,y);g.scale(s,s);line(2,7,-31,18,13,-14);line(1,3,-17,18,16,-7);
+   line(6,2,-29,9,9,-19);rays(8,-10,18,2,5,.32);rays(8,-10,9,6,5,.32);g.restore()
+  };
+  switch(d.theme){
+   case 'loop':
+    plate(0,0,256,256,gradient(0,3,140));plate(0,130,256,8,2);plate(0,135,256,3,1);
+    for(const sign of [-1,1]){
+     line(1,2,128+sign*47,132,128+sign*26,86);line(2,3,128+sign*55,132,128+sign*31,86)
+    }
+    orbit(128,116,15,1,3);orbit(128,116,10,2,2);
+    rays(128,116,8,6);rays(139,105,5,6);break;
+   case 'laser':
+    if(top){
+     for(const x of [0,188]){
+      plate(x,0,68,241,3);
+      for(let j=0;j<3;j++)line([2,1,6][j],[8,4,2][j],x,115+j*11,x+68,77+j*11);
+      for(let j=0;j<6;j++)plate(x+4+j*11,154,6,3,1)
+     }
+     for(const [y,w,k] of [[66,9,3],[72,4,1],[84,8,2],[91,2,6]]){
+      line(k,w,63,y,128,y+37,193,y)
+     }
+     for(const side of [-1,1]){
+      line(1,3,128+side*58,127,128+side*29,157,128+side*29,207);
+      line(2,5,128+side*52,149,128+side*42,159);
+      for(let i=0;i<3;i++)plate(128+side*51,96+i*5,3,2,6)
+     }
+     plate(0,196,256,18,3);plate(0,198,256,4,1);plate(0,208,256,3,2);
+     plate(124,8,8,205,3);plate(127,6,2,206,1);plate(125,54,6,11,6)
+    }else if(legs){
+     plate(0,0,256,24,3);plate(0,16,256,4,2);plate(0,22,256,3,1);
+     for(const side of [-1,1]){
+      const x=128+side*77;
+      line(1,8,x,27,x,79,x-side*21,110,x-side*21,229);
+      line(2,5,x-13*side,27,x-13*side,68,x-34*side,100,x-34*side,229);
+      for(let i=0;i<3;i++)line(6,3,x-54*side,54+i*7,x-34*side,40+i*7);
+      line(3,15,x+12*side,126,x-18*side,143)
+     }
+     for(const y of [171,183,195])plate(0,y,256,5,y===183?2:1)
+    }else{
+     for(let j=0;j<3;j++)line(j===1?6:1,5,0,60+j*13,120,87+j*13,208,56+j*13);
+     line(2,16,7,102,94,158,207,123,251,146);line(1,4,7,113,94,169,207,134,251,157);
+     plate(0,184,256,9,2);plate(0,193,256,15,1);plate(0,208,256,8,6);
+     for(let i=0;i<14;i++)plate(i*20,212,7,30,3);
+     dot(87,129,30,3);orbit(87,129,24,1,4);rays(87,129,18,2)
+    }break;
+   case 'prism':{
+    const tint=g.createLinearGradient(0,0,240,45);
+    for(const [t,k] of [[0,3],[.25,0],[.43,2],[.52,6],[.75,1],[1,3]])tint.addColorStop(t,C[k]);
+    plate(0,0,256,240,tint);plate(0,82,256,9,3);plate(0,91,256,2,1);
+    plate(0,122,256,6,3);plate(0,122,256,2,2);
+    for(const x of [42,55,174])line(6,x===42?5:2,x,118,x+32,96);
+    rays(161,104,10,6);break
+   }
+   case 'lunar':
+    for(const x of [0,192]){
+     plate(x,0,64,240,gradient(3,0,160));
+     for(let j=0;j<5;j++)line(j%2?1:2,4,x,138+13*j,x+32,147+13*j,x+64,138+13*j)
+    }
+    for(let i=0;i<28;i++)rays(68+i*41%121,32+(i*61%146),i%3+1,6);
+    dot(128,105,53,3);orbit(128,105,50,1,2);dot(133,95,34,2);dot(144,89,34,3);
+    for(let i=-2;i<=2;i++)line(i%2?2:1,3,124+9*i,106,118+9*i,118,124+9*i,125,120+9*i,137-Math.abs(i)*3);
+    dot(124,101,26,1,18);dot(119,93,12,6,3);dot(114,104,3,3,4);dot(133,104,3,3,4);
+    for(const y of [28,188,196])plate(0,y,256,4,y===188?1:2);
+    rays(157,82,9,2);break;
+   case 'stars':
+    plate(0,0,256,232,gradient(0,3,125));
+    for(let j=0;j<3;j++){
+     const v=[];
+     for(let i=0;i<=32;i++)v.push(i*8,68+5*Math.cos(i*Math.PI/6)+j*7);
+     line(j%2?1:2,j%2?2:3,...v)
+    }
+    for(let i=0;i<28;i++)rays((i*47)%256,24+((i*29)%73),1.5+i%4,6);
+    for(let i=0;i<6;i++)comet(20+i*44,61-(i%2)*11,.53);
+    plate(0,0,256,18,3);plate(0,14,256,4,1);
+    plate(0,99,256,5,1);plate(0,106,256,4,2);break;
+   case 'comet':
+    plate(0,0,256,240,gradient(0,3,177));
+    for(const y of [91,98,159,167,206])plate(0,y,256,5,y%2?1:2);
+    for(const x of [54,202])comet(x,128,.84);
+    break;
+   case 'solar':
+    plate(0,0,256,240,gradient(1,0,132));
+    plate(0,117,256,20,3);plate(0,119,256,4,1);plate(0,131,256,4,2);
+    for(let i=-4;i<=4;i++)rays(128+i*20,127,6,1,4);break
+  }
+ }else if(top){
   // Sleeve braid, waist ribbing and embroidered chest/back crests.
   for(const x of [0,192]){plate(x,39,64,162,d.id%2?3:0);for(let i=0;i<3;i++)plate(x,60+i*10,64,4,i===1?2:1)}
   if(vary===0){for(let j=0;j<13;j++)plate(68+j*10,12,1.4,198,2)}
@@ -571,6 +666,39 @@ function crown515(d,P,N,I,U){
   spike(1,i*112,233,16,7,i*179,294,-5)
  };
  switch(d.id){
+  case 101:
+   // Raised enamel badge above the cap brim.
+   ball(3,0,207,119,24,24,8);ball(1,0,207,124,22,22,8);
+   ball(3,0,207,129,17,17,6);point(0,207,135,9,2);break;
+  case 108:
+   both(i=>{
+    ball(3,i*153,109,-2,14,34,33);ball(2,i*163,109,-2,10,28,27);
+    ball(0,i*170,109,-2,8,23,22);point(i*177,109,-2,11,1);
+    for(let j=0;j<3;j++)spike(j===1?2:1,i*142,120-j*12,-22,8,i*(165+j*3),166-j*18,-84+j*7,1)
+   });break;
+  case 109:{
+   // Sunburst with a faceted core and halo.
+   for(let i=0;i<16;i++){
+    const a=i*PI/8,x=sin(a),z=cos(a),r=i%2?123:133,h=i%2?258:298;
+    ball(1,137*x,181,142*z,10,9,10);
+    if(i%2)point(r*x,223,r*z,12,2);
+    else{
+     spike(0,123*x,204,126*z,20,145*x,h,149*z,3);
+     ball(1,145*x,h,149*z,8);point(145*x,h+6,149*z,6,2)
+    }
+   }
+   for(let i=0;i<24;i++){
+    const a=i*PI/12,b=(i+1)*PI/12;
+    spike(1,58*sin(a),235+58*cos(a),153,4,58*sin(b),235+58*cos(b),153,4);
+    if(i%2===0)spike(i%4?1:0,30*sin(a),235+30*cos(a),159,10,75*sin(a),235+75*cos(a),159,1);
+   }
+   ball(0,0,235,160,38,38,13,16);ball(3,0,235,167,32,32,14,16);
+   point(0,230,178,22,2);ball(6,-6,242,194,6,9,4);
+   both(i=>{for(let j=0;j<4;j++){
+    spike(j%2?1:0,i*(86+j*6),204+j*8,88-j*22,13,i*(177+j*10),312-j*19,55-j*23,2)
+   }});
+   break
+  }
   case 0:
    both(i=>{spike(0,38*i,229,76,12,45*i,273,76,8);eye(45*i,275,82,18);
     spike(0,83*i,186,-15,20,148*i,215,-19,13);ball(0,157*i,231,-18,28,24,16);
@@ -1862,6 +1990,10 @@ const tailoring7=(()=>{
        if(!d||x.slot!==d.slot)continue;
        x.A=thread515(x.A,d);x.t=[W1,W1];x.shine=x.slot==='glasses'?.44:.08;
        x.e={...x.e,twoSided:x.slot==='hat'||x.e.twoSided};x.pierId=d.id;
+       if(d.id>=101&&d.id<=109){
+        x.code516=d.id;x.fx516=d.id===109?2.7:d.id===105||d.id===108?1.25:.65;
+        x.e={...x.e,fx516:x.fx516}
+       }
       }
       for(const piece of on)lowShoe516(piece);
       style516(v,av);

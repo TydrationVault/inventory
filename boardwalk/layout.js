@@ -16,36 +16,37 @@ function service(sign,r){
 export const market149=service(-1,13.73),trainer149=service(1,13.35);
 export const vaultCenter=Object.freeze({x:0,z:73.2});
 // Looking at Ring Toss from the plaza, local right runs towards the bridge.
-export const wheelStand=Object.freeze((()=>{
- const angle=-.909,r=13.43,x=-r*Math.cos(angle),z=plazaZ+r*Math.sin(angle);
+function attraction(id,name,label,angle,r,width,depth){
+ const x=-r*Math.cos(angle),z=plazaZ+r*Math.sin(angle);
  const yaw=Math.atan2(-x,plazaZ-z),s=Math.sin(yaw),c=Math.cos(yaw);
- return {x,z,yaw,s,c,width:3.68,depth:1.64,at:(u,v)=>[x+c*u+s*v,z-s*u+c*v]}
-})());
+ return Object.freeze({id,name,label,x,z,yaw,s,c,width,depth,at:(u,v)=>[x+c*u+s*v,z-s*u+c*v]})
+}
+export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-1.175,12.66,1.98,2.62);
+export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',-.866,13.43,3.68,1.64);
+export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',1.084,13.43,3.68,1.64);
 export const kiosks = [
- ['rings','Ring Toss',-.481,0xb2453e,0xef7154],
- ['cans','Can Knockdown',-.014,0x106762,0x27b6a4],
- ['hoops','Hoop Shot',.451,0x2c5388,0x4b91ce],
- ['prizes','Prize Counter',.914,0x753953,0xce6075]
+ ['rings','Ring Toss',-.49,0xb2453e,0xef7154],
+ ['cans','Can Knockdown',-.091,0x106762,0x27b6a4],
+ ['hoops','Hoop Shot',.314,0x2c5388,0x4b91ce],
+ ['prizes','Prize Counter',.720,0x753953,0xce6075]
 ].map(([id,name,angle,paint,trim])=>{
  const x=-12.77*Math.cos(angle),z=plazaZ+12.77*Math.sin(angle);
  const yaw=Math.atan2(-x,plazaZ-z);
  return {id,name,x,z,paint,trim,yaw,s:Math.sin(yaw),c:Math.cos(yaw)}
 });
+const attractions=[laserStand,wheelStand,...kiosks,itemWheelStand];
 export function nearestGame(pos){
- if(!pos||Math.abs(pos.y-2)>=1.35)return null;
- const {x,z,c,s}=wheelStand,dx=pos.x-x,dz=pos.z-z,f=s*dx+c*dz;
- if(f>.03&&f<3.05&&Math.abs(c*dx-s*dz)<1.82)return {id:'wheel516',name:'Prize Wheel',label:'Free Prize Wheel'};
- if(!pos || !Number.isFinite(pos.x+pos.z) || pos.z<48) return null;
+ if(!pos||Math.abs(pos.y-2)>=1.35||!Number.isFinite(pos.x+pos.z)||pos.z<47)return null;
  let best=null,cost=Infinity;
- for(const k of kiosks){
+ for(const k of attractions){
   const dx=pos.x-k.x,dz=pos.z-k.z,f=k.s*dx+k.c*dz;
   const d=dx*dx+dz*dz;
-  if(f>0 && f<3.05 && Math.abs(k.c*dx-k.s*dz)<2.48 && d<cost){best=k;cost=d}
+  if(f>0 && f<3.05 && Math.abs(k.c*dx-k.s*dz)<(k===laserStand?1.24:k.width?1.82:2.48) && d<cost){best=k;cost=d}
  }
  return best;
 }
 // Narrow slices keep corners of rotated booths navigable.
-export const fairSolids=[...kiosks,wheelStand,
+export const fairSolids=[...attractions,
   {...market149,width:3.56,depth:1.62},
   {...trainer149,width:3.28,depth:2}
  ].flatMap(({x,z,c,s,width=4.5,depth=2.50})=>{

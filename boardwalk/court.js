@@ -3,7 +3,9 @@
 import * as T from './three.js?v=18a1fb25';
 
 import {scaleAt} from './fair-stage.js?v=0728212e06';
+import {laserCourt517} from './laser517.js?v=laser517';
 export function enterCourt(id,stand,player,cam,leave){
+ if(id==='laser')return laserCourt517(stand,player,cam,leave);
  const scale=scaleAt[id];
  if(!stand||!Number.isFinite(scale)||!player?.model)throw Error('The station is not ready.');
  const root=new T.Group(),stance=new T.Group(),target=new T.Vector3();
