@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 import {coastalKit} from './coast-kit.js';
 import {buildHome,stoops} from './coast-homes.js';
@@ -24,7 +25,7 @@ function finish(b,parent){
  const m=b.mesh(parent);m.castShadow=m.receiveShadow=true;return m
 }
 function canvas(w,h,paint){
- const c=document.createElement('canvas');c.width=w;c.height=h;
+ const c=signCanvas(w,h);
  const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';
  paint(g,w,h);return coastInk(c)
 }

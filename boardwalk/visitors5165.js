@@ -476,7 +476,7 @@ function rider(scene,signal,contact,id,side,sea){
   const state=sample(roomTime518());
   const y=state.y-state.compression;
   actor.position.set(state.x,y,state.z);
-  const animateNow=visible(g,cam,dt,1.62,85);
+  const animateNow=visible(g,cam,dt,1.62,cam.userData.telescope518?250:85);
   vehicle.visible=actor.visible;
   if(!actor.visible)return;
   vehicle.position.copy(actor.position);

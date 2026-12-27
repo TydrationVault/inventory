@@ -1,3 +1,4 @@
+import {signCanvas,signTexture} from './sign-resolution.js';
 import {coastInk,weather} from './coast-finish.js';
 import {charterBoat} from './coast-charter.js';
 import {tourStops} from './fishing-route5166.js?v=18cdd21ccb';
@@ -76,15 +77,9 @@ export function batch(){
  }
  return {box,tube,panel,tri,mesh,staticMesh:(parent,flat)=>mesh(parent,flat,true)}
 }
-// Keep mipmaps for stability when moving down the pier. Anisotropy
-// preserves fine lettering on boards approached at an oblique angle.
 export function signInk(canvas,settings={}){
  const ink=coastInk(canvas,{emissiveIntensity:.52,roughness:.84,...settings});
- ink.map.anisotropy=8;
- ink.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
-   'diffuseColor *= texture2D(map, vMapUv, -0.48);');
- };
+ signTexture(ink.map);
  return ink
 }
 export function sign(parent,w,h,x,y,z,label){
@@ -103,7 +98,7 @@ export function sign(parent,w,h,x,y,z,label){
 // One etched brass plate design. All six bays share its texture and a
 // single draw call, with the point of the crest facing open water.
 function fishingPlates(scene){
- const tile=document.createElement('canvas');tile.width=tile.height=256;
+ const tile=signCanvas(256,256);
  const g=tile.getContext('2d'),ink='#0a2533';
  const ramp=(a,b,...stops)=>{
   const grad=g.createLinearGradient(0,a,0,b);
@@ -133,34 +128,36 @@ function fishingPlates(scene){
  path('M166 107 Q155 120 169 141 M202 108 L187 117',null,ink,3);
  g.beginPath();g.arc(180,108,4.4,0,tau);g.fillStyle=ink;g.fill();
  path('M80 173 Q95 162 109 173 T138 173 T167 173 L176 171 M104 188 Q114 181 126 188 T151 188',null,'#76ede3',5);
- // Nine atlas cells keep the shop badge separate from the bay numbers.
- const atlas=document.createElement('canvas');atlas.width=atlas.height=768;
- const pen=atlas.getContext('2d');
- for(let n=0;n<9;n++){
-  pen.save();pen.translate(256*(n%3),256*Math.floor(n/3));
-  pen.drawImage(tile,0,0);
-  if(n){
-   pen.beginPath();pen.arc(128,175,39,0,tau);
-   pen.fillStyle=ink;pen.fill();pen.lineWidth=4;pen.strokeStyle='#dcad5a';pen.stroke();
-   pen.font='900 63px system-ui,sans-serif';pen.fillStyle='#fff1be';pen.textAlign='center';
-   pen.fillText(String(n),128,197)
-  }
-  pen.restore()
- }
+ // All six signs use the same full 1024x256 crest. Atlas only the
+ // brass seat numbers beneath it, without copying the fish nine times.
+ const atlas=signCanvas(1024,512,false,2),pen=atlas.getContext('2d');
+ pen.drawImage(tile,0,0);tile.width=tile.height=0;
  const pos=[],uv=[],idx=[];
- const cell=(n,a,b)=>uv.push((n%3+a)/3,(2-Math.floor(n/3)+b)/3);
+ const cell=(a,b)=>uv.push(a,.5+b*.5);
  for(const [index,{x,z,yaw}] of activeBays.map(i=>spots[i]).entries()){
-  const u=Math.sin(yaw),v=-Math.cos(yaw),i=pos.length/3;
-  for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
-   const w=(a-.5)*1.33,h=(b-.5)*1.33;
-   pos.push(x-v*w+u*h,2.027,z+u*w+v*h);cell(index+1,a,b)
+  const u=Math.sin(yaw),v=-Math.cos(yaw);
+  const col=index%4,row=index>>2;
+  pen.save();pen.translate((col+.5)*256,256+(row+.5)*128);
+  pen.scale(256/98,128/98);
+  pen.beginPath();pen.arc(0,0,39,0,tau);
+  pen.fillStyle=ink;pen.fill();pen.lineWidth=4;pen.strokeStyle='#dcad5a';pen.stroke();
+  pen.font='900 63px system-ui,sans-serif';pen.fillStyle='#fff1be';pen.textAlign='center';
+  pen.fillText(String(index+1),0,22);pen.restore();
+  for(const stamp of [false,true]){
+   const i=pos.length/3,r=stamp?1.33*98/256:1.33;
+   for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
+    const w=(a-.5)*r,h=(b-.5)*r-(stamp?1.33*47/256:0);
+    pos.push(x-v*w+u*h,stamp?2.034:2.027,z+u*w+v*h);
+    if(stamp)uv.push((col+a)/4,(1-row+b)/4);
+    else cell(a,b)
+   }
+   idx.push(i,i+1,i+2,i,i+2,i+3)
   }
-  idx.push(i,i+1,i+2,i,i+2,i+3)
  }
  // Repeat the insignia on the front of the bait counter.
  const i=pos.length/3;
  for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
-  pos.push(shop.x-.044,2.54+(b-.5)*.77,shop.z+(a-.5)*.77);cell(0,a,b)
+  pos.push(shop.x-.044,2.54+(b-.5)*.77,shop.z+(a-.5)*.77);cell(a,b)
  }
  idx.push(i,i+1,i+2,i,i+2,i+3);
  const geo=new T.BufferGeometry();
@@ -448,7 +445,7 @@ export function fishingTour(scene){
   b.tri([.651*c,.014,.651*s],[.789*c-.089*s,.014,.789*s+.089*c],[.789*c+.089*s,.014,.789*s-.089*c],0xfff5b6)
  }
  b.mesh(mark,true);
- const canvas=document.createElement('canvas');canvas.width=512;canvas.height=172;
+ const canvas=signCanvas(512,172);
  const g=canvas.getContext('2d'),ink=signInk(canvas,{transparent:true,depthWrite:false,toneMapped:false});
  const flag=new T.Mesh(new T.PlaneGeometry(2.07,.695),ink);group.add(flag);
  let active=-1;

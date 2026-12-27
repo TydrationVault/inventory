@@ -1,3 +1,4 @@
+import {signCanvas,signSize} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
 import {coastalKit} from './coast-kit.js';
 import {coastInk} from './coast-finish.js';
@@ -25,7 +26,7 @@ export function lettering(g,text,x,y,width,px,family='Arial',min=.74){
  g.fillText(value,x,y,width)
 }
 function print(parent,name,x,y,z,w,h,W,H){
- const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const canvas=signCanvas(W,H,W>1024);
  const panel=new T.Mesh(new T.PlaneGeometry(w,h),coastInk(canvas,{emissiveIntensity:.43}));
  panel.name=name;panel.position.set(x,y,z);parent.add(panel);
  return panel
@@ -75,7 +76,7 @@ function stanchion(p){
  }
 }
 function placard(panel,top,bottom){
- const canvas=panel.material.map.image,g=canvas.getContext('2d'),{width:w,height:h}=canvas;
+ const canvas=panel.material.map.image,g=canvas.getContext('2d'),{width:w,height:h}=signSize(canvas);
  const bg=g.createLinearGradient(0,0,0,h);
  bg.addColorStop(0,'#105366');bg.addColorStop(1,'#082035');g.fillStyle=bg;g.fillRect(0,0,w,h);
  g.strokeStyle='#ffbf67';g.lineWidth=4;g.strokeRect(14,14,w-28,h-28);

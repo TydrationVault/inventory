@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {letter} from './label-art.js';
 // Movable props share the booth's own coordinate frame, lighting and camera.
 // Projection and picking are mutual inverses, including rotated stands on the pier.
@@ -267,7 +268,7 @@ function scoreBoard(scene,id){
   frame.rod([x,y,.056],[x,y,.069],.014,ivory,6)
  }
  panel.add(frame.mesh('paint'));
- const map=texture(384,96,()=>{}),c=map.image.getContext('2d');
+ const map=new T.CanvasTexture(signCanvas(384,96)),c=map.image.getContext('2d');
  const display=printed(new T.PlaneGeometry(1.02,.267),map,{emissiveIntensity:.86});
  display.position.z=.064;panel.add(display);let last;
  return value=>{

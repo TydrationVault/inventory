@@ -55,7 +55,8 @@ export function actions(v,r,group){
   if(!job)clearMission(group);
   const chore=group.userData.work517,pull=group.userData.pull517;
   const prep=group.userData.divePrep;
-  const surfing=job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const climbing=group.userData.climbProgress;
+  const surfing=climbing||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -130,6 +131,19 @@ export function actions(v,r,group){
     direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
    }
    k=weight
+  }
+  if(climbing){
+   // Grab high, draw one knee in as the arms pull, plant and stand.
+   const t=climbing,pull=smooth((t-.13)/.54),step=sin(Math.PI*t);
+   k=smooth(t/.11)*smooth((1-t)/.22);
+   body(.16+.27*step,-.055*step,.058*step,-.12);
+   for(const [s,g] of both){
+    const lift=step*(g>0?.22:.48);
+    arm(s,[g*.266,1.87-.96*pull-g*.054,.435+.11*step],[0,.5-pull,1],1.26);
+    reach(s+'UpLeg',s+'Leg',s+'Foot',[g*.157,.123+lift,.16*step],[g*.15,0,1]);
+    direct(s+'Foot',s+'ToeBase',[g*.08,-.55,.78])
+   }
+   return
   }
   if(job){
    const p=job.progress||0;

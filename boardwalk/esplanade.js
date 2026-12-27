@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 // All measurements in metres. Gaps between the six sections of ironwork
 // line up with the dashed crossings, the curb ramps and the visitor routes.
@@ -196,62 +197,18 @@ function backdrop(b){
  }
 }
 function signage(parent,b){
- // Double-sided visitor maps sit flush against the actual shelter glass.
- // The land-facing panels read from the road, the others from the stairs.
- const canvas=document.createElement('canvas');canvas.width=960;canvas.height=512;
- const g=canvas.getContext('2d');
- const plank=(t,x,y,w=890)=>{g.fillStyle='#fff2d5';g.font='bold 51px Georgia';g.textAlign='center';g.fillText(t,x,y,w)};
- g.fillStyle='#0d3447';g.fillRect(0,0,960,512);g.fillStyle='#166076';g.fillRect(16,100,928,396);
- plank('SHORE STREET    /    PIER WALK',480,68);
- g.fillStyle='#f4c486';g.fillRect(20,188,920,187);g.fillRect(375,375,222,78);
- g.fillStyle='#0f263b';g.fillRect(20,205,920,65);g.fillRect(20,301,920,61);g.fillRect(396,301,180,130);
- for(const [label,x,y] of [['STUDIO',125,251],['ARENA',305,251],['VILLA',495,251],['SHOPS',660,251],['COTTAGE',838,251],['KAI',133,348],['PIER',472,349],['MACK',786,348],['GAMES',481,415]])plank(label,x,y,153);
- g.fillStyle='#f6be35';g.beginPath();g.arc(629,284,13,0,tau);g.fill();
- // A limited-run travel poster faces the map from the other bay.
- const ad=document.createElement('canvas');ad.width=768;ad.height=410;
- const a=ad.getContext('2d');
- const horizon=a.createLinearGradient(0,0,0,335);
- horizon.addColorStop(0,'#bf5247');horizon.addColorStop(.72,'#ffc568');horizon.addColorStop(1,'#ffefd0');
- a.fillStyle=horizon;a.fillRect(0,0,768,410);
- a.fillStyle='#fff3c6';a.beginPath();a.arc(173,211,107,0,tau);a.fill();
- for(let j=0;j<5;j++){
-  a.fillStyle=['#399b9e','#198694','#166d7f','#0b536a','#0d354c'][j];
-  a.beginPath();a.moveTo(0,410);
-  for(let i=0;i<=768;i+=4)a.lineTo(i,231+33*j+9*Math.sin(i*.016+j*4.2));
-  a.lineTo(768,410);a.fill()
+ const x=-54,y=3.35,z=-16.69,w=3.23;
+ const c=signCanvas(960,150),pen=c.getContext('2d');
+ pen.fillStyle='#0b3046';pen.fillRect(0,0,960,150);
+ bezel(pen,960,150,6,7);pen.font='bold 111px Georgia';
+ letter(pen,'BANDSTAND',480,75,839,91,'#fff4d9',4);
+ b.box(x,y,z,w+.09,w*.156+.09,.118,0xb98645);
+ for(const k of [-1,1]){
+  b.box(x+k*w*.397,y,z+.215,.066,.064,.43,ink);
+  b.box(x+k*w*.397,y+.135,z+.43,.065,.313,.064,ink)
  }
- a.fillStyle='#132c46';a.beginPath();a.moveTo(33,238);a.lineTo(301,238);a.lineTo(259,261);a.lineTo(68,256);a.fill();
- a.fillRect(164,64,7,178);a.beginPath();a.moveTo(159,74);a.lineTo(49,224);a.lineTo(159,224);a.fill();
- a.fillStyle='#ffffdd';a.beginPath();a.moveTo(180,93);a.lineTo(271,224);a.lineTo(180,224);a.fill();
- a.font='bold 64px Georgia';a.fillText('TYDRATION',309,132,423);a.font='bold 84px Georgia';a.fillText('PIER',306,214);
- a.font='bold 37px Arial';a.fillText('SAIL   /   SWIM   /   DIVE',310,303,418);
- bezel(a,768,410,6,9,'albedo',false);
- bezel(g,960,512,5,9,'albedo',false);
- const map=signInk(canvas),poster=signInk(ad);
- for(const s of [-1,1]){
-  const x=-12+s*1.36;
-  b.box(x,2.14,-14.7,2.37,1.29,.161,ink);
-  const obj=new T.Mesh(new T.PlaneGeometry(2.29,1.22),map);
-  obj.position.set(x,2.14,-14.7+s*.087);obj.rotation.y=s<0?Math.PI:0;parent.add(obj);
-  const other=new T.Mesh(obj.geometry,poster);
-  other.position.set(x,2.14,-14.7-s*.087);other.rotation.y=s<0?0:Math.PI;parent.add(other)
- }
- for(const [x,y,z,w,t,d] of [[-12,3.47,-16.394,4.28,'SHORE STREET',-1],[-38,2.74,-15.19,3.34,'THE SCOOP',-1],[12,3.01,-15.68,3.1,'MORNING TIDE',-1],[-54,3.35,-16.69,3.23,'BANDSTAND',-1]]){
-  const c=document.createElement('canvas');c.width=960;c.height=150;
-  const a=c.getContext('2d');a.fillStyle=x===-38?'#994a3d':x===12?'#235f55':'#0b3046';a.fillRect(0,0,960,150);
-  bezel(a,960,150,6,7);
-  a.font='bold 111px Georgia';
-  letter(a,t,480,75,839,91,'#fff4d9',4);
-  b.box(x,y,z,w+.09,w*.156+.09,.118,0xb98645);
-  for(const k of [-1,1]){
-   // Anchor every sign into the eave, including the two tapered roofs.
-   const rise=x===12?.69:x===-38?.49:.43;
-   b.box(x+k*w*.397,y,z+rise*.5,.066,.064,rise,ink);
-   b.box(x+k*w*.397,y+.135,z+rise,.065,.313,.064,ink)
-  }
-  const sign=new T.Mesh(new T.PlaneGeometry(w,w*.156),signInk(c));
-  sign.position.set(x,y,z+d*.064);sign.rotation.y=Math.PI;parent.add(sign)
- }
+ const sign=new T.Mesh(new T.PlaneGeometry(w,w*.156),signInk(c));
+ sign.position.set(x,y,z-.064);sign.rotation.y=Math.PI;parent.add(sign)
 }
 export function avenue(scene,idx){
  const parent=new T.Group();parent.name='Shore Street';scene.add(parent);

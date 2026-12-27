@@ -4,8 +4,8 @@ export function letter(g,text,x,y,w,h,color,shadow=0){
  g.save();g.textBaseline='alphabetic';g.textAlign='left';
  const m=g.measureText(text),L=m.actualBoundingBoxLeft||0,R=m.actualBoundingBoxRight||m.width;
  const A=m.actualBoundingBoxAscent||h*.8,D=m.actualBoundingBoxDescent||0;
- const s=Math.min(1,(h-shadow)/Math.max(1,A+D));
- g.translate(x,y-shadow*.5);g.scale(Math.min(s,w/Math.max(1,L+R)),s);
+ const s=Math.min(1,(h-shadow)/Math.max(1,A+D),w/Math.max(1,L+R));
+ g.translate(x,y-shadow*.5);g.scale(s,s);
  const u=(L-R)*.5,v=(A-D)*.5;
  if(shadow){g.fillStyle='#071729';g.fillText(text,u,v+shadow/s)}
  g.fillStyle=color;g.fillText(text,u,v);g.restore()

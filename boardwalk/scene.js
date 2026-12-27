@@ -1,4 +1,6 @@
+import {guardScene} from './site-plan.js';
 import {coastalNeon} from './coast-neon.js';
+import {buildRest} from './coast-rest.js';
 import {buildAmenities} from './coast-amenities.js';
 import {buildPromenade} from './coast-promenade.js';
 import {attachLaser} from './coast-laser.js';
@@ -144,6 +146,7 @@ function compactCoast(xyz,c,normals,indices){
 }
 
 export async function coast(scene,renderer,signal){
+ guardScene(scene,signal);
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
  if(!resp.ok)throw Error('Scenery unavailable');
  const bytes=await new Response(resp.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -286,7 +289,7 @@ export async function coast(scene,renderer,signal){
  const neon=coastalNeon(scene,uniform,signal);
  const shore=coastalKit(scene,signal);
  buildPromenade(shore);
- buildAmenities(shore);
+ buildAmenities(shore);buildRest(shore);
  scene[Symbol.for('boardwalk.shoreKit')]=shore; signal?.addEventListener('abort',()=>delete scene[Symbol.for('boardwalk.shoreKit')],{once:true});
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
@@ -582,7 +585,7 @@ export async function coast(scene,renderer,signal){
   }else sky.position.copy(camera.position);
   if(outerSea12)outerSea12.visible=flying;
   const sub=camera.position.y<-.04&&camera.position.z>60;
-  veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=sub?.063:.0088;
+  veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=sub?.063:camera.userData.telescope518?.0042:.0088;
 
   veil.position.copy(camera.position);
   for(const tile of fronds)tile.visible=tile.geometry.boundingSphere.center.distanceToSquared(camera.position)<1849;

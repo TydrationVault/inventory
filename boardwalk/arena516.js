@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {uniformMaterial,footfall} from './coast-heroes.js';
 import {ringside,saluteRig} from './ringside.js?v=6e00a677e9';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
@@ -46,9 +47,10 @@ function flatMap517(...rgba){
  map.needsUpdate=true;return map
 }
 function board(p,x,y,z,w,h,title,sub='',yaw=0,color='#ffca67',size=1024,raised=false){
- if(compactHall)size=Math.min(size,640);
- const c=document.createElement('canvas');c.width=size;c.height=Math.round(size*h/w);
- const g=inkContext517(c),W=c.width,H=c.height;
+ const W=size,H=Math.round(size*h/w);
+ const c=size===384?document.createElement('canvas'):signCanvas(W,H,size>1024);
+ if(size===384){c.width=W;c.height=H}
+ const g=inkContext517(c);
  const plate=new T.Mesh(new T.PlaneGeometry(w,h),g?coastInk(c,{emissiveIntensity:.54,bumpScale:.002}):new MeshStandardMaterial({color:midnight}));
  plate.position.set(x,y,z);plate.rotation.y=yaw;p.add(plate);
  function draw(t,l){
@@ -605,8 +607,10 @@ function crest(g,x,y,r,ink){
  g.restore()
 }
 function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=false){
- const c=document.createElement('canvas'),density=compactHall&&Math.max(...dims)>512?.5:1;
- c.width=Math.ceil(dims[0]*density);c.height=Math.ceil(dims[1]*density);
+ const lettering=!flat&&(dims[1]===128||dims[1]===774||dims[1]===80);
+ const density=!lettering&&compactHall&&Math.max(...dims)>512?.5:1;
+ const c=lettering?signCanvas(...dims,dims[0]>1024):document.createElement('canvas');
+ if(!lettering){c.width=Math.ceil(dims[0]*density);c.height=Math.ceil(dims[1]*density)}
  const g=inkContext517(c);
  if(g){g.scale(density,density);bake(g,...dims)}
  const ink=g?coastInk(c,{transparent,depthWrite:!transparent,bumpScale:flat?.016:.003,emissiveIntensity:flat?.12:.26}):

@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 // Local +Z is the ramp to the beach walk.
 import {tikiSpot} from './hub-layout.js';
 // Each static batch draws once. Coco uses separate head, bill and wing pivots.
@@ -51,8 +52,8 @@ function cup(b,key,x=0,y=0,z=0,s=1){
 function barSigns(root){
  const menu=[['Lime Fizz',10,'#ceff84'],['Mango Splash',20,'#ffcf61'],['Sunset Swirl',30,'#ff9085']];
  function paint(front){
-  const c=document.createElement('canvas');c.width=front?1664:1152;c.height=front?448:608;
-  const g=c.getContext('2d'),w=c.width,h=c.height,mid=w/2;
+  const w=front?1664:1152,h=front?448:608,c=signCanvas(w,h,true);
+  const g=c.getContext('2d'),mid=w/2;
   const bg=g.createLinearGradient(0,0,w,h);
   bg.addColorStop(0,'#11312e');bg.addColorStop(.51,'#064847');bg.addColorStop(1,'#0b2432');
   g.fillStyle=bg;g.fillRect(0,0,w,h);
@@ -64,9 +65,13 @@ function barSigns(root){
   const band=(x,y,W,H,k)=>{g.fillStyle=k;g.fillRect(x,y,W,H)};
   band(16,front?211:189,w-32,5,'#f5b665');
   g.textAlign='center';g.textBaseline='middle';
-  function text(v,x,y,font,fill,max){
-   g.font=font;g.fillStyle='#071c23';g.fillText(v,x,y+5,max);
-   g.fillStyle=fill;g.fillText(v,x,y,max)
+  const ratio=w/h*(front?1.31/6.13:1.746/3.31);
+  function text(v,x,y,font,fill,max,shadow='#071c23',drop=5){
+   g.save();g.font=font;
+   const fit=Math.min(1,max/Math.max(1,ratio*g.measureText(v).width));
+   g.translate(x,y);g.scale(ratio*fit,fit);
+   g.fillStyle=shadow;g.fillText(v,0,drop/fit);
+   g.fillStyle=fill;g.fillText(v,0,0);g.restore()
   }
   for(let a=0;a<2;a++){
    g.save();g.translate(mid+(a?-1:1)*(front?462:392),front?117:96);
@@ -82,9 +87,7 @@ function barSigns(root){
    band(-37,17,74,47,'#ff6a37');band(-58,-34,116,12,'#fff2c6');
    g.restore()
   }
-  g.font='bold '+(front?183:154)+'px Georgia,serif';
-  g.fillStyle='#a24d21';g.fillText('TIKI BAR',mid,front?126:111,front?760:620);
-  g.fillStyle='#ffe39a';g.fillText('TIKI BAR',mid,front?116:102,front?760:620);
+  text('TIKI BAR',mid,front?116:102,'bold '+(front?183:154)+'px Georgia,serif','#ffe39a',front?760:620,'#a24d21',front?10:9);
   menu.forEach(([drink,price,tint],i)=>{
    if(front){
     const x=mid+(i-1)*525;

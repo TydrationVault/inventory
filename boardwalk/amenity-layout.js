@@ -1,3 +1,4 @@
+import {streetSeats} from './coast-rest.js';
 import {roundSeat} from './dock.js?v=7f56554600';
 // Promenade furniture, prompts, collision and camera all use these anchors.
 // Keep z=-3.7 continuous along the whole 214 m promenade, even at its tips.
@@ -12,15 +13,32 @@ export const seats=[
 ].map(([x,z])=>spot('bench',x,z,'Sit by the sea'));
 export const bins=[
  [-105.9,-5.65],[-71.64,-7.18],[-48.4,-7.26],[-31.46,-7.22],[-21,-7.26],
- [6.55,-7.25],[20.59,-7.21],[29.7,-7.25],[48.8,-7.25],[65,-7.25],[80.2,-5.82]
+ [6.55,-7.25],[21.169,-7.21],[29.7,-7.25],[48.42,-7.25],[65,-7.25],[80.2,-5.82]
 ].map(([x,z])=>spot('bin',x,z,'Litter bin'));
 export const cycles=[-85,-42,13,58.28].map(x=>spot('rack',x,-6.92,'Bike rack'));
-export const viewers=[-97,-42,-27.25,11,28,48,68].map(x=>spot('scope',x,-1.73,'Look through binoculars'));
-const pierScopes=[-1,1].map(s=>spot('scope',s*2.69,54+s*4,'Look through binoculars',3.15,s*Math.PI/2));
-const fixtures=[...stands,...bins,...cycles,...seats,...viewers,...pierScopes];
+export const viewers=[-97,-42,-27.25,11,28,48,68].map(x=>spot('scope',x,-1.73,'Look through telescope'));
+export const pierScopes=[-1,1].map(s=>spot('scope',s*2.69,54+s*4,'Look through telescope',3.15,s*Math.PI/2));
+const fixtures=[...streetSeats,...stands,...bins,...cycles,...seats,...viewers,...pierScopes];
 const box=(p,w,d,h,base=0)=>[p.x-w,p.x+w,p.z-d,p.z+d,y+base,y+h];
+const [cafe,gift]=stands;
+const part=(p,x,z,w,d,h,base=0)=>box({x:p.x+x,z:p.z+z},w,d,h,base);
+export const parlorSolids=[
+ part(cafe,0,-.1,1.57,.877,1.1),part(cafe,0,.725,1.21,.322,1.58),
+ ...[-1,1].flatMap(s=>[part(cafe,s*1.53,.208,.381,.532,1.11),
+   part(cafe,s*1.668,.565,.083,.084,2.703),part(cafe,s*1.49,-.792,.09,.09,2.802)]),
+ part(cafe,-1.561,1.131,.33,.646,1.099),
+ ...[[-2.28,.355],[-2.28,1.33],[1.381,1.473]].map(([x,z])=>part(cafe,x,z,.259,.259,.837)),
+ part(cafe,-3.669,0,.272,.272,2.956)
+];
+export const pavilionSolids=[
+ part(gift,0,-.627,1.571,.225,2.32),part(gift,0,.672,1.561,.394,1.809),
+ ...[-1,1].flatMap(s=>[part(gift,s*2.08,.084,.524,.844,1.21),
+  ...[-1,1].map(t=>part(gift,s*1.743,t*.901,.135,.135,2.811))]),
+ // Prevent entering the narrow space between displays along a shelf end.
+ part(gift,0,0,1.73,.44,1.02)
+];
 export const amenitySolids=[
- ...stands.map(p=>box(p,1.786,1.076,2.79)),
+ ...parlorSolids,...pavilionSolids,
  ...seats.map(p=>box(p,1.023,.319,.967)),
  ...bins.map(p=>box(p,.311,.311,.969)),
  ...cycles.map(p=>box(p,1.4,.941,1.169)),
@@ -28,11 +46,14 @@ export const amenitySolids=[
  ...arbors.flatMap(x=>[-2.75,2.75].flatMap(d=>[-7.59,-5.61].map(z=>box({x:x+d,z},.119,.119,2.93))))
 ];
 export const amenityRoofs=[
- ...stands.map(p=>box(p,2.011,1.357,3.42,2.45)),
+ part(cafe,0,.108,2.201,1.389,3.449,2.349),part(cafe,0,.066,.452,.451,4.953,3.17),
+ part(cafe,-3.669,0,1.205,1.205,2.986,2.444),
+ part(gift,0,.055,2.211,1.476,3.67,2.469),
  ...arbors.map(x=>box({x,z:-6.6},3.02,1.272,3.064,2.59))
 ];
 export function benchAt(p){
  if(p.z>=100)return roundSeat(p);
+ if(p.z< -9.4&&Math.abs(p.y)<.14)return streetSeats.find(q=>Math.abs(p.x-q.x)<.928&&p.z-q.z>.46&&p.z-q.z<1.49);
  if(p.z> -4||p.z< -7||Math.abs(p.y-y)>.14)return;
  return seats.find(q=>Math.abs(p.x-q.x)<.928&&p.z-q.z>.46&&p.z-q.z<1.49)
 }

@@ -1,3 +1,4 @@
+import {signCanvas,signTexture} from './sign-resolution.js';
 import {letter} from './label-art.js';
 // All dimensions are in arena metres. The stage and hall crowd still own
 // their own poses and LODs. No spot in the rig creates a real light.
@@ -190,8 +191,7 @@ function scoreFrame(b){
  }
 }
 function scores(room,small){
- const c=document.createElement('canvas');
- c.width=small?512:768;c.height=small?104:156;
+ const c=signCanvas(768,156);
  const g=c.getContext('2d');
  if(!g)return ()=>{};
  const geo=new T.PlaneGeometry(8.1,1.653),ink=coastInk(c,{bumpScale:0,emissiveIntensity:.61});
@@ -199,7 +199,6 @@ function scores(room,small){
   const m=new T.Mesh(geo,ink);m.position.set(0,7.28,s>0?20.6:-18.172);
   m.rotation.y=s>0?pi:0;m.name='Live fight board';room.add(m)
  }
- g.scale(c.width/768,c.height/156);
  const names=['BLUE CORNER','RED CORNER'],lastNames=['',''],health=[-1,-1];
  let lastEnd=-1,next=0;
  function draw(t,event,api){
@@ -307,6 +306,7 @@ export function joinSignage(room,name,columns){
  geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
  geometry.setIndex(index);geometry.computeVertexNormals();
  const ink=coastInk(c,{emissiveIntensity:name==='Section signs'?.55:.29,side:T.DoubleSide,bumpScale:.004});
+ signTexture(ink.map);
  const mesh=new T.Mesh(geometry,ink);mesh.name=name;room.add(mesh)
 }
 

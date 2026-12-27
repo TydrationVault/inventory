@@ -1,3 +1,4 @@
+import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
 import {flights,promenadeY,rampHeight} from './promenade-layout.js';
@@ -26,7 +27,7 @@ export default [
  ...amenitySolids,
  ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
  ...dockSolids,...fairSolids,...sandSolids,
- ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.696-.22,s*5.696+.22,z-.83,z+.83,2,2.95])) ,
+ ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.28-.22,s*5.28+.22,z-.83,z+.83,2,2.95])) ,
  ...pierPiles.map(([x,z])=>[x-.18,x+.18,z-.18,z+.18,0,1.96]),
  // Match the stage rim with narrow world-space strips. The deck
  // itself is never a landing zone. Extend its back to the rail to close
@@ -51,26 +52,18 @@ export default [
   [x-6,x+6,-17.64,-17.56,0,1,'street'],
   ...[-6,-4,-2,0,2,4,6].map(t=>[x+t-.051,x+t+.051,-17.65,-17.55,0,1.1,'street'])
  ]),
- // Bandstand, kiosks, shelter and café. The extended roofs are independent of the bases.
+ // Bandstand, three open street rest stops and the directory posts.
  [-56.6,-51.4,-16.55,-11.35,0,4.2],
  [-54.92,-53.08,-11.48,-10.16,0,1.08,'wood'],
- [-39.95,-36.05,-14.98,-11.1,0,3.95],
- [-14.78,-9.22,-15.97,-13.43,0,3.38],
- [10,14,-15.22,-11,0,4.1],
- [11.15,12.85,-11.18,-10.76,0,1.28],
- [9.39,10.3,-13.76,-12.24,0,0.9,'wood'],
- [13.7,14.61,-13.76,-12.24,0,0.9,'wood'],
- [9.275,9.445,-15.725,-15.555,0,3.8],
- [9.275,9.445,-10.445,-10.275,0,3.8],
- [14.555,14.725,-15.725,-15.555,0,3.8],
- [14.555,14.725,-10.445,-10.275,0,3.8],
+ ...restBases,
+ ...[-22,7,34.95].map(x=>[x-.143,x+.143,-17.343,-17.057,0,3.64]),
  ...[-32,16.5,32.5].flatMap(streetBench),
  // Only the edges of the three shallow stairways are solid.
  ...flights.flatMap(([l,r,a,b])=>[l+.085,r-.085].map(x=>[x-.074,x+.074,a-.064,b+.064,0,1.38])),
  // Telescopes, beach prop and gate
  [2.39,2.99,57.74,58.26,3.15,4.82],
  [-2.99,-2.39,49.74,50.26,3.15,4.82],
- // Slim timber posts, roof sockets and the pier strings.
+ // Slim timber posts, open-deck footings and the pier strings.
  ...stringSolids,
  // The raised observation deck is accessed via the central stairs.
  [-52.2,-47.8,54.8,59.2,0,7.6],
@@ -130,11 +123,9 @@ export const roofs=[
  [-gx-.315,gx+.315,gz-.325,gz+.325,sill-.084,sill+2.465],
  [-board/2,board/2,gz-.342,gz+.342,mid-unit*1.87,sill],
  ...[-1,1].map(s=>[s*gx-.74,s*gx+.74,gz-.12,gz+.12,sill-1.35,sill]),
- // Bandstand, street canopies, ice cream, shelter, café
+ // Bandstand and street canopies
  [-56.91,-51.09,-16.86,-11.04,4.2,8.3],
- [-40.63,-35.37,-15.1,-10.42,3.42,7.05],
- [-15,-9,-16.4,-13,3.38,5.38],
- [9.18,14.82,-15.82,-10.18,3.44,5.86],
+ ...restShades,
  ...hubRoofs,
  [rentals.x-2.95,rentals.x+2.95,rentals.z-2.22,rentals.z+2,2.59,4.35],
  ...bay(-4.75,4.75,-2.44,2.44,2.78,5.03),

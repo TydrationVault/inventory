@@ -4,7 +4,7 @@ export const centerZ=109, radius=10, walkRadius=radius-.70, pileR=radius-.52;
 export const railR=radius-.19, steps=50, turn=2*Math.PI/steps;
 // Globe garlands attach to slim wooden uprights along the outside rail.
 // The centre stays open above the compass and the two ladder exits.
-const hooks=[4,8,14.5,16.25,22.5];
+const hooks=[4,8,14.5,16.25,21];
 const anchors=[...hooks,...hooks.slice().reverse().map(i=>steps-i)];
 export const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Six positions on the outside of the fishing T. Keep the two retired

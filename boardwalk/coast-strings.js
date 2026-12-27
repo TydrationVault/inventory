@@ -8,7 +8,7 @@ const globes='Porcelain G40 sockets and glass';
 
 function post(b){
  // The cap is the fixing point for all wires. One unit high so the same
- // mesh fits on the pier, tapered boardwalk and low rooftop brackets.
+ // mesh fits on the pier, tapered boardwalk and carnival railings.
  b.box(0,.501,0,.142,1.002,.142,oak);
  b.box(0,.059,0,.173,.118,.173,iron);
  for(const y of [.116,.951,.979])b.box(0,y,0,.181,.012,.181,copper);

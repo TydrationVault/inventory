@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {roomTile,finishRoom,planeFinish} from './villa-materials.js?v=0728212e06';
 import {roomDetails,roomSurface,roomFinish,roomInk,collectible,freeRoom} from './coast-rooms.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
@@ -752,7 +753,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     for(const q of [-1,1])rod(x,1.299+q*.11,.697,x,1.299+q*.11,.756,.027,brass);
     cyl(x,1.299,.76,.021,.292,gilt)
    }
-   const g=canvas(544,88);g.fillStyle='#112c46';g.fillRect(0,0,544,88);
+   const g=signCanvas(544,88).getContext('2d');g.fillStyle='#112c46';g.fillRect(0,0,544,88);
    g.textAlign='center';g.fillStyle='#ffe198';g.font='bold 58px Georgia';g.fillText('WARDROBE',272,66);
    picture(g,0,2.266,.661,w-.13,.151);
    for(const j of [-1,1]){
@@ -885,7 +886,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     hardware.setAttribute('color',new T.BufferAttribute(new Float32Array(metal),3));
     finish.map=map;finish.needsUpdate=true
    };art.src='vault-wave.webp';
-   const g=canvas(512,128);g.fillStyle='#122b43';g.fillRect(0,0,512,128);g.strokeStyle='#d6a253';g.lineWidth=4;g.strokeRect(4,4,504,120);
+   const g=signCanvas(512,128).getContext('2d');g.fillStyle='#122b43';g.fillRect(0,0,512,128);g.strokeStyle='#d6a253';g.lineWidth=4;g.strokeRect(4,4,504,120);
    g.fillStyle='#ffde89';g.font='bold 71px Georgia';g.textAlign='center';g.fillText('V A U L T',256,89);
    picture(g,0,2.207,.121,1.348,.337);
    box(0,2.744,.221,1.298,.098,.236,brass);box(0,2.689,.228,1.143,.034,.168,0xffefbd)
@@ -905,7 +906,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   rod(x+.479,1.137,z+.195,x+.479,1.137,z+.321,.07,brass);box(x+.36,1.137,z+.321,.298,.054,.063,gilt);
   box(x,.024,z+.189,1.515,.047,.381,oak);shade(x,z+.335,1.682,.487,.292);
   // An eye-level brass sign faces the inside of every home.
-  const g=canvas(512,182);
+  const g=signCanvas(512,182).getContext('2d');
   g.fillStyle='#072a3a';g.fillRect(0,0,512,182);
   g.strokeStyle='#ffce73';g.lineWidth=8;g.strokeRect(6,6,500,170);
   g.textAlign='center';g.fillStyle='#fff6df';g.font='900 91px Arial';g.fillText('EXIT',256,94);
@@ -949,7 +950,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     box(a,1.61,0,.129,3.22,.262,oak);block(a,0,.129,.258,3.22)
    }
    box(4.45,3.15,0,2.36,.17,.27,oak);
-   const g=canvas(640,170);
+   const g=signCanvas(640,170).getContext('2d');
    g.fillStyle='#10364a';g.fillRect(0,0,640,170);
    g.strokeStyle='#f5c771';g.lineWidth=9;g.strokeRect(8,8,624,154);
    g.fillStyle='#ffe5a4';g.textAlign='center';g.font='900 91px Georgia,serif';

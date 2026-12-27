@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 // This is a renderer only. The server decides whose opening is public and
 // which item was won. There is no award or wallet operation in this module.
 import * as T from './three.js?v=18a1fb25';
@@ -15,11 +16,16 @@ const group=(parent,x=0,y=0,z=0)=>{
  const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g
 };
 function sheet(parent,w,h,x,y,z,width,height,live=false){
- const c=document.createElement('canvas');c.width=width;c.height=height;
+ const paper=!live&&width!==height;
+ const c=paper?signCanvas(width,height,width>1024):document.createElement('canvas');
+ if(!paper){c.width=width;c.height=height}
  const mat=coastInk(c,{transparent:true,depthWrite:false,toneMapped:false,emissiveIntensity:live?.72:.58});
  if(live){mat.map.generateMipmaps=false;mat.map.minFilter=mat.map.magFilter;mat.map.anisotropy=1}
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h),mat);parent.add(mesh);mesh.position.set(x,y,z);
- return {c,g:c.getContext('2d'),mesh,mat,commit(){mat.map.needsUpdate=true}}
+ const g=c.getContext('2d');
+ // Account for the wide public marquee and the narrower private one.
+ g.boardProportion=paper?(width/height)/(w/h):1;
+ return {c,g,mesh,mat,commit(){mat.map.needsUpdate=true}}
 }
 function badge(g,x,y,w,h,cut,color,rim,border=5){
  g.beginPath();
@@ -27,7 +33,9 @@ function badge(g,x,y,w,h,cut,color,rim,border=5){
  g.closePath();g.fillStyle=color;g.fill();g.strokeStyle=rim;g.lineWidth=border;g.stroke()
 }
 function text(g,s,x,y,h,w,tint){
- g.font='900 '+h+'px Arial,sans-serif';g.fillStyle=tint;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y,w)
+ g.save();g.font='900 '+h+'px Arial,sans-serif';g.fillStyle=tint;g.textAlign='center';g.textBaseline='middle';
+ const ratio=g.boardProportion||1,fit=Math.min(1,w/Math.max(1,ratio*g.measureText(s).width));
+ g.translate(x,y);g.scale(ratio*fit,fit);g.fillText(s,0,0);g.restore()
 }
 function marquee(layer,who,own){
  const {g}=layer;

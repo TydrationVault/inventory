@@ -6,7 +6,7 @@ import {rampHeight as deck,rampEnd,underpassStart} from './promenade-layout.js';
 import {entranceWidth} from './land.js?v=2612271115';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {centerZ,radius,railR,pileR,steps,turn,polar,seatR,seatArc,curvedSeats,planterPositions} from './dock.js?v=7f56554600';
-import {buildHarbor,fishingPier,swimLadder,course,decking,pile,rail,span,baluster,
+import {buildHarbor,fishingPier,buildLadders,course,decking,pile,rail,span,baluster,
  oak,cedar,pine,navy,blue,iron,gold,cream,amber,dark} from './harbor518.js';
 
 const sides=[-1,1],pi=Math.PI;
@@ -204,7 +204,7 @@ function arcade(kit){
    b.box(s*2.817,2.019,z-.261,.104,.01,.076,gold)
   }
   // Seating faces the lane from the intervals between neighboring booths.
-  for(const z of [73,s>0?80.2:81])b.repeat('Arcade benches',s*5.696,2,z,-s*pi/2,bench)
+  for(const z of [73,s>0?80.2:81])b.repeat('Arcade benches',s*5.28,2,z,-s*pi/2,bench)
  }
  fishingPier(b);
  b.finish()
@@ -258,7 +258,6 @@ function roundDeck(b){
  }
  for(const q of curvedSeats)b.repeat('Laminated oak seats',q.x,q.y,q.z,-q.arc,curvedBench);
  for(const [x,y,z] of planterPositions)b.repeat('Flower barrels',x,y,z,Math.atan2(x,z-centerZ),planter);
- for(const s of sides)swimLadder(b,s*radius,centerZ,2,s)
 }
 
 // Marquetry at the original quest origin. The inner surface is cut into
@@ -326,5 +325,5 @@ export function buildPier(kit){
  const plaza=kit.build('Pier • compass landing');
  roundDeck(plaza);compass(plaza);
  plaza.finish();
- buildHarbor(kit);hangLights(kit)
+ buildHarbor(kit);buildLadders(kit);hangLights(kit)
 }

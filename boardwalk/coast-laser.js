@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {letter} from './label-art.js';
 // The emitter deck lives in the original 3.10 × 7 m collision envelope.
 // Only the visual equipment moves. Laser Challenger owns time and hit tests.
@@ -29,7 +30,7 @@ function screen(parent,name,g,w,h,y,z,power){
  return ink
 }
 function marquee(arch){
- const g=canvas(768,240),bg=g.createLinearGradient(0,0,0,240);
+ const g=signCanvas(768,240).getContext('2d'),bg=g.createLinearGradient(0,0,0,240);
  bg.addColorStop(0,'#340f68');bg.addColorStop(.6,'#120f39');bg.addColorStop(1,'#101932');
  g.fillStyle=bg;g.fillRect(0,0,768,240);
  g.lineWidth=2;g.strokeStyle='#c5d1fc1a';for(let i=-11;i<=11;i++){
@@ -53,7 +54,7 @@ function marquee(arch){
  screen(arch,'Laser Challenger • entry',g,2.56,.80,3.01,-.047,.83)
 }
 function scorePanel(root){
- const c=canvas(640,152),ink=screen(root,'Laser Challenger • live scores',c,2.54,.606,2.947,-6.735,.98);
+ const c=signCanvas(640,152).getContext('2d'),ink=screen(root,'Laser Challenger • live scores',c,2.54,.606,2.947,-6.735,.98);
  let last=-1,number=-1;
  return (score,wave)=>{
   if(last===score&&number===wave)return;

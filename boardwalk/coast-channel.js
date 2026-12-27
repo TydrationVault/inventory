@@ -1,42 +1,16 @@
 import {coastalKit} from './coast-kit.js';
 import {courses} from './courses518.js';
 
-const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-
-// Round the approach corners in the same signed-off corridor used by the
-// return timer and HUD. Each *pair* is sampled on a common perpendicular,
-// so markers never cross the skier's line through a bend.
+// The rental departs the sheltered slip broadside. From its turn into
+// open water there are six paired stations on two straight lines. The
+// orange course gates alone mark the race, well beyond the last pair.
 export function channelPairs(points=courses.ski.entry){
- const path=[points[0]];
- for(let i=1;i<points.length-1;i++){
-  const a=points[i-1],c=points[i],d=points[i+1];
-  const u=mix(c,a,Math.min(.47,5/distance(c,a)));
-  const v=mix(c,d,Math.min(.47,5/distance(c,d)));
-  for(let j=0;j<=14;j++){
-   const f=j/14;
-   path.push(mix(mix(u,c,f),mix(c,v,f),f))
-  }
- }
- path.push(points[points.length-1]);
- const arc=[0];
- for(let i=1;i<path.length;i++)arc.push(arc[i-1]+distance(path[i-1],path[i]));
- function at(t){
-  if(t<=0)return path[0];
-  const i=arc.findIndex(s=>s>=t);
-  return i<0?path[path.length-1]:mix(path[i-1],path[i],(t-arc[i-1])/(arc[i]-arc[i-1]))
- }
- const pairs=[];
- // The first buoys flank the ski in its slip. The final pair exits into
- // the two orange gate markers without hiding the chequered starting line.
- const last=arc[arc.length-1]-4.9,n=Math.ceil(last/4.64);
- for(let i=0;i<=n;i++){
-  const t=i*last/n,[x,z]=at(t),a=at(t-1.78),d=at(t+1.78);
-  const w=1.357+1.193*Math.max(0,Math.min(1,(t-4)/11,(last-t)/10));
-  const k=w/distance(a,d),dx=(d[0]-a[0])*k,dz=(d[1]-a[1])*k;
-  pairs.push({red:[x+dz,z-dx],green:[x-dz,z+dx]})
- }
- return pairs
+ const [x,z]=points[2],[X,Z]=points[4],dx=X-x,dz=Z-z;
+ const k=2.82/Math.hypot(dx,dz);
+ return Array.from({length:6},(_,i)=>{
+  const u=x+dx*i/5,v=z+dz*i/5;
+  return {red:[u+dz*k,v-dx*k],green:[u-dz*k,v+dx*k]}
+ })
 }
 const ink='paint:#112f46',cream='paint:#fff9dd',metal='metal:#426370';
 function mark(b,x,z,color){

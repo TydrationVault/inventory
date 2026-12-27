@@ -63,7 +63,7 @@ export function coastalKit(scene,signal){
   const group=new T.Group();group.position.set(x,y,z);group.name=name;
   const xyz=[],norm=[],rgb=[],tex=[],indices=[],fine=[];
   const structure=[],boxes=[],copies=new Map();
-  let out=indices,casts=null;
+  let out=indices,casts=null,hasPrint=false;
   function repeat(key,u,v,w,yaw,make,scale=1){
    if(template)throw Error('Nested instance '+key);
    if(!copies.has(key)){
@@ -175,7 +175,8 @@ export function coastalKit(scene,signal){
    out=indices
   }
   function sign(text,x,y,z,w,h,bg,ink,ry=0){
-   const s={uv:atlas.sign(text,bg,ink),r:65535,g:65535,b:65535,kind:'sign'};
+   hasPrint=true;
+   const s={uv:atlas.sign(text,bg,ink,w/h),r:65535,g:65535,b:65535,kind:'sign'};
    const p=(dx,dy)=>[x+dx*w*cos(ry)/2,y+dy*h/2,z-dx*w*sin(ry)/2];
    face(p(-1,-1),p(1,-1),p(1,1),p(-1,1),s)
   }
@@ -190,7 +191,7 @@ export function coastalKit(scene,signal){
    geo.computeBoundingSphere();
    if(template)return geo;
    if(geo.index.count){
-    const mesh=new T.Mesh(geo,atlas.material);
+    const mesh=new T.Mesh(geo,hasPrint?atlas.printed:atlas.material);
     mesh.name=name+' • joinery';mesh.receiveShadow=true;
     // Only the structural index prefix is submitted for the sun bake.
     // The colour pass can still batch structural parts with small details.
@@ -212,6 +213,7 @@ export function coastalKit(scene,signal){
     instance(group,name+' • boards and detailing',shape,trim,boxes,true)
    }
    for(const [key,{geo:shape,items}] of copies)instance(group,key,shape,atlas.material,items);
+   scene[Symbol.for('boardwalk.placement')]?.install(group);
    scene.add(group);return group
   }
   function panel(a,b,c,d,m){
@@ -223,7 +225,7 @@ export function coastalKit(scene,signal){
    tri:(a,b,c,m)=>panel(a,b,c,null,m),quad:panel}
  }
  function tick(cam,night,lightMode,shadowPass){
-  trim.emissiveIntensity=atlas.material.emissiveIntensity=.19+1.32*night;
+  trim.emissiveIntensity=atlas.printed.emissiveIntensity=atlas.material.emissiveIntensity=.19+1.32*night;
   for(const {geo,center,radius,major,full} of batches){
    const far=!shadowPass&&center.distanceToSquared(cam)>(radius+(lightMode?16:28))**2;
    geo.setDrawRange(0,far?major:full)

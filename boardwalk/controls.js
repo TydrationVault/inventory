@@ -65,7 +65,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   thumb=null;dx=dy=0;dot.style.transform='';holdStart=null;indicate()
  }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
- let crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
+ let ledge=false,crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
  let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
  function releasePad(){
   if(padRun)disarm();
@@ -76,7 +76,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  button.dataset.jump173='';button.style.cssText='position:absolute;right:clamp(20px,8vw,72px);bottom:calc(53px + env(safe-area-inset-bottom));width:78px;height:78px;min-width:0;min-height:0;box-sizing:border-box;padding:0;margin:0;border-radius:50%;border:1.5px solid #fff6cbec;box-shadow:inset 0 0 0 5px #ffffff1a,0 3px 10px #06193536;background:#071e39a8;color:white;font:700 13px/16px Arial,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;flex-direction:column;align-items:center;justify-content:center;gap:2px';
  button.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffe29b" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.5 10 12 3.5 18.5 10M12 4v12M5 20h14"/></svg><span>Jump</span>';
  root.append(button);
- const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=touch&&!paused&&!missionRide?'flex':'none'};show();
+ const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=(touch||ledge)&&!paused&&!missionRide?'flex':'none'};show();
  const on=(obj,k,fn)=>obj.addEventListener(k,fn,{signal});
  const dive=button.cloneNode(false);
  delete dive.dataset.bwJump;dive.dataset.dive517='';dive.setAttribute('aria-label','Dive');
@@ -87,7 +87,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  signal.addEventListener('abort',()=>dive.remove());
  let boostTap=false,boostMode=false,boostPad=false;
  const icon=button.querySelector('path'),jumpIcon=icon.getAttribute('d');
- function swim(wet,boostLabel='',mounted=false){
+ function swim(wet,boostLabel='',mounted=false,climb=false){
+  if(ledge!==climb){
+   ledge=climb;show();
+   caption.style.whiteSpace=climb?'pre-line':'';
+   button.style.borderColor=climb?'#ffdc77':'';
+   button.style.background=climb?'#0d4856f2':'#071e39a8';
+   button.style.fontSize=climb?'12px':'13px'
+  }
   // Mack's free rides have no boost. They still need analogue throttle
   // and must never latch walking auto-sprint after three seconds.
   const riding=(mounted||!!boostLabel)&&!wet;
@@ -106,7 +113,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(!wet){down=up=diveTap=false}
   const pad=BWPad.current(),label=wet?'Rise':boostLabel||'Jump';
   const jumpHint=touch&&!boostMode?BWPad.hint('jump','Space',pad):'';
-  const jumpText=label+(jumpHint?' · '+jumpHint:'');
+  const key=climb&&BWPad.hint('jump','Space',pad);
+  const jumpText=climb?(!key?'Tap Jump':key.length<=5?'Press '+key:key)+'\nto climb':label+(jumpHint?' · '+jumpHint:'');
   if(caption.textContent!==jumpText){caption.textContent=jumpText;button.setAttribute('aria-label',jumpText)}
   const bind=wet&&BWPad.hint('crouch','C',pad),txt=bind?'Dive · '+bind:'↓ Dive';
   if(wet&&dive.textContent!==txt)dive.textContent=txt;

@@ -1,3 +1,4 @@
+import {printSettings} from './sign-resolution.js';
 // Apply atlas finishes to existing articulated meshes without rebaking
 // transforms, splitting draw calls or changing their vertex/skin ordering.
 import * as T from './three.js?v=18a1fb25';
@@ -6,7 +7,7 @@ import {avatarFinish} from './coast-atlas.js';
 
 export function coastInk(canvas,options={}){
  const map=canvas.isTexture?canvas:new T.CanvasTexture(canvas);
- map.anisotropy=4;map.colorSpace=T.SRGBColorSpace;
+ map.anisotropy=4;printSettings(map);map.colorSpace=T.SRGBColorSpace;
  const {material,tiles}=avatarFinish();
  const [u,v,w,h]=tiles.get('paint');
  // Share the physical texture source with the station atlas. An independent

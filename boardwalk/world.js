@@ -1,3 +1,5 @@
+import {stands as promenadeCounters} from './amenity-layout.js';
+import {signRenderer} from './sign-resolution.js';
 import {bridgeUV} from './terrain518.js';
 import {work} from './mission-work.js';
 import {amenities} from './promenade-use.js';
@@ -246,7 +248,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const packet=snapshot();
    // The server echoes a signed height. Only pose hints travel on this
    // channel. Ground height, inventory, progress and rewards are independent.
-   const code=surf?.sea?.wet&&!surf.sea.diving?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,surfboard:-3.15,rescue:-3.75}[surf?.pose];
+   // Reserved pose bands carry the actual interpolated height through
+   // a mantle or a ballistic transition, including jumps onto dry sand.
+   const code=surf?.sea?.climbing?-2-.1*clamp(m.y,-1,6):
+    surf?.sea?.diving?-1.65-.03*clamp(m.y,0,6):surf?.sea?.wet?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,surfboard:-3.15,rescue:-3.75}[surf?.pose];
    if(code){packet.y=code;packet.crouching=false}
    const patrol=surf?.patrol;
    if(patrol?.riding){
@@ -405,7 +410,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.touring=open&&p.y===tourHeight;
    rec.medic515=open&&p.y===-1.5;
    rec.deep517=open&&p.y< -4.09&&seaFloor(p.x,p.z)?Math.min(8.35,(-p.y-4.1)*10):0;
-   rec.sea=open?(p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':(p.y===-3.25||p.y===-3.15?skiFloor:seaFloor)(p.x,p.z)?(p.y===-2.75?'sail':p.y===-3.25?'ski':p.y===-3.15?'surfboard':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
+   const climb=open&&p.y>=-2.6&&p.y<=-1.90;
+   rec.climbStart=climb?(rec.climbStart??time):null;
+   rec.edgeY=climb?(-p.y-2)*10:open&&p.y>=-1.83&&p.y<=-1.65?(-p.y-1.65)/.03:null;
+   rec.sea=open?(rec.edgeY!=null||p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':(p.y===-3.25||p.y===-3.15?skiFloor:seaFloor)(p.x,p.z)?(p.y===-2.75?'sail':p.y===-3.25?'ski':p.y===-3.15?'surfboard':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
    rec.ride518=open&&isRide12(rec.sea)&&Array.isArray(p.ride518)?p.ride518:null;
   }
   if(!isRide12(rec.sea)&&validJump(p.jump)){
@@ -606,7 +614,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const p=a.position,t=a.target;
   const outside=!self&&room?.preview;
   const pose=(self?surf?.pose:a.sea)||'idle',wet=waterPose(pose);
-  const floor=self&&surf?.sea.wet&&!surf.sea.diving?[surf.sea.level,'sand']:
+  const arc=self&&surf?.sea.diving,edgeY=!self&&a.edgeY!=null;
+  if(edgeY)a.air.flying=a.air.onProp=false;
+  const floor=edgeY?[approach(p.y,a.edgeY,a.travel>0?dt/(a.travel+dt):1),'wood']:
+   arc?[0,wet?'water':'sand']:self&&surf?.sea.wet?[surf.sea.level,'sand']:
    pose==='wade'?[-clamp((p.z-60.09)*.39,0,.92),'sand']:
    pose==='swim'?[-(a.deep517||0),'water']:pose==='atv'?[0,'sand']:
    wet?[0,'water']:outside?street.support(p.x,p.z,a.deckY518??p.y):support(p.x,p.z,a.deckY518??p.y)||surface(p.x,p.z,p.y)||[p.y,'sand'];
@@ -618,7 +629,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   a.air.onProp=!!floor[2];
   const overhead=floor[2]?floor[0]-(outside?street.surface:surface)(p.x,p.z)[0]:0;
-  const space=a.air.flying&&!wet?(outside?street.headroom:headroom)(p.x,p.z,p.y)-overhead:Infinity;
+  const space=a.air.flying&&!wet&&!arc?(outside?street.headroom:headroom)(p.x,p.z,p.y)-overhead:Infinity;
   const available=Math.max(0,space-(a.model?.clearance||2.22));
   const landed=integrateJump(a.air,dt,floor[0],floor[0]+available);
   if(landed&&a.air.glide){a.air.land=0;a.air.glide=false}
@@ -646,6 +657,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // per second so the dive looks the same on a phone and at 144 Hz.
   if(a.model?.group){
    const data=a.model.group.userData;
+   data.climbProgress=self?surf?.sea.progress||0:a.climbStart!=null?clamp((time-a.climbStart)/.93,.01,.90):0;
    data.missionPose=self?window.bwActionPose:null;
    if(Number.isFinite(data.missionPose?.angle))a.pivot.rotation.y=data.missionPose.angle;
    if(pose!=='swim'||a.air.flying){
@@ -809,7 +821,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
    let [x,z,dx,dy,jog,jump]=input.poll(dt);
    if(job&&(jump||Math.hypot(x,z)>.3))job.cancel();
-   if(town.amenities.look(x,z,dx,dy,jump))dx=dy=0;
+   if(town.amenities.look(x,z,dx,dy,jump,dt)){x=z=dx=dy=jog=jump=drive=0}
    tools173.step(dt,x,z,dx,dy,jog,jump);
    if(tools173.flying||tools173.scanning){
     input.stand();jog=jump=0;
@@ -852,7 +864,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const beforeDepth=surf.sea.depth;
    const sprint12=input.takeBoost();
    surf.patrol.boost(!paused&&sprint12);
-   const vertical=input.swim(surf.sea.swim()&&!player.air.flying,surf.patrol.boostLabel,surf.patrol.riding);
+   const canClimb=!paused&&surf.sea.canClimb;
+   if(canClimb&&jump){cancelAction();surf.sea.pullUp()}
+   const vertical=input.swim(surf.sea.swim()&&!player.air.flying,surf.patrol.boostLabel,surf.patrol.riding,canClimb&&!surf.sea.climbing);
    surf.sea.vertical(paused?0:dt,jump&&surf.sea.swim()?1:vertical,pitch,paused?0:-z);
    if(surf.patrol.riding){
     surf.patrol.drive(dt,paused?0:x,paused?0:-z);
@@ -887,7 +901,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const landed=body(player,dt,true);for(const a of crowd)if(a!==player){body(a,dt,false);surf.peer(a,a.sea||'idle',time)}
    surf.tick(time,dt);
    delay-=dt;
-   if(changedPose||tookOff||landed||displaced&&!walking||moved!==m.moving||((moved||surf.patrol.riding||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
+   if(changedPose||tookOff||landed||displaced&&!walking||moved!==m.moving||((moved||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
     m.moving=moved;delay=.10;broadcast()
    }
    const p=player.pivot.position;
@@ -919,7 +933,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // Preserve explicit pinch zoom, add camera distance while accelerating.
    const extra12=surf.patrol.riding?clamp(drive/13,0,1):0;
    velocityZoom12=approach(velocityZoom12,extra12,1-Math.exp(-dt*6));
-   if(!paused)radius=approach(radius,desired||baseRadius()+(surf.voyage.riding?4.32:surf.patrol.riding?1.55+velocityZoom12*1.9:0),1-Math.exp(-dt*14));
+   // Frame the full parlor and gift headers on portrait displays. Blend
+   // gently at the edges of each counter and leave manual zoom in charge.
+   let shopView=0;
+   if(cam.aspect<.69&&!desired&&!room&&c>.48&&p.z< -1&&p.z> -6){
+    for(const q of promenadeCounters)shopView=Math.max(shopView,
+     clamp((.69-cam.aspect)*7,0,1)*clamp((c-.48)*2.6,0,1)*clamp(3.28-Math.abs(q.x-p.x),0,1)*clamp(3.92+q.z-p.z,0,1))
+   }
+   if(!paused)radius=approach(radius,desired||baseRadius()+1.095*shopView+(surf.voyage.riding?4.32:surf.patrol.riding?1.55+velocityZoom12*1.9:0),1-Math.exp(-dt*14));
    // At full pinch zoom leave room for the phone cutout, prompts and tall hats.
    if(touchPrompt?.matches&&!room&&!surf.wet)D.y+=.14*clamp((2.25-radius)/.6,0,1);
    // Keep the desired distance while a wall shortens the actual boom.
@@ -1053,6 +1074,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  try{
   container.append(root);report(.03);signal.throwIfAborted();
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
+  signRenderer(renderer);
   if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
    fitting517=fittingFrames517(renderer,signal);
   const canvas=renderer.domElement;canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none';root.append(canvas);

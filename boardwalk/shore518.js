@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {letter} from './label-art.js';
 import {weather} from './coast-finish.js';
 // Quiet, local scenery. Guests don't have accounts or compete for room slots.
@@ -100,22 +101,60 @@ function flock(scene){
   }
  })
 }
+// Direction boards share one monochrome stencil across the colour and
+// emissive passes. The wood, enamel and pinstripe colours remain uniforms.
+// A 3-blade directory takes 768 KiB instead of 3 MiB, including on WebGL2
+// context restore. Keep the final strokes at 1024 by 256 on every blade.
+function stencil(canvas,colors){
+ const {width:w,height:h}=canvas;
+ const rgba=canvas.getContext('2d').getImageData(0,0,w,h).data;
+ const pixels=new Uint8Array(w*h);
+ for(let y=0;y<h;y++){
+  let i=(h-1-y)*w,j=y*w*4;
+  for(let x=0;x<w;x++,j+=4)pixels[i++]=rgba[j]
+ }
+ canvas.width=canvas.height=0;
+ // RedFormat (1028) is absent from the reduced Three export list.
+ const map=new T.DataTexture(pixels,w,h,1028);
+ const ink=signInk(map);map.colorSpace='';map.needsUpdate=true;
+ ink.onBeforeCompile=shader=>{
+  for(const [i,key] of ['bladeTop','bladeBase','bladeTrim'].entries())
+   shader.uniforms[key]={value:colors.map(c=>new T.Color(c[i]))};
+  shader.fragmentShader='uniform vec3 bladeTop[3],bladeBase[3],bladeTrim[3];\n'+shader.fragmentShader
+   .replace('#include <map_fragment>',`
+    float yBlade=(1.-vMapUv.y)*3.;
+    int rowBlade=int(clamp(floor(yBlade),0.,2.));
+    vec3 bgBlade=mix(bladeTop[rowBlade],bladeBase[rowBlade],fract(yBlade));
+    vec2 localBlade=abs(vec2(vMapUv.x,fract(yBlade))-.5);
+    float trimBlade=smoothstep(.375,.442,max(localBlade.x,localBlade.y));
+    vec3 fgBlade=mix(vec3(1.,.905,.687),bladeTrim[rowBlade],trimBlade);
+    vec3 faceBlade=mix(bgBlade,fgBlade,texture2D(map,vMapUv).r);
+    diffuseColor.rgb*=faceBlade;
+   `)
+   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=faceBlade;')
+ };
+ ink.customProgramCacheKey=()=>'directory-stencil-1';
+ return ink
+}
 // Timber fingerboards hang on a pair of bronze rails. The two faces
 // have opposite points because the same silhouette is seen from behind.
 function directory(scene,x,y,z,side,rows,gateway=false){
  const unit=gateway?pierGate.unit:.362, w=gateway?pierGate.board:2.58, d=gateway?.068:.167;
+ if(!gateway)scene[Symbol.for('boardwalk.placement')]?.mount('Directory '+x,[
+  [x-w/2-.06,x+w/2+.06,z-.2,z+.2,y-1.83*unit,y+1.83*unit],
+  [x-.143,x+.143,z-.143,z+.143,0,y+.78]
+ ]);
  const group=new T.Group();group.position.set(x,y,z);group.rotation.y=side===1?0:Math.PI;
  // Pitch the entrance blades toward approaching players and keep the
  // ends inside the two handrails when viewed from either landing.
  if(gateway)group.rotateX(.088);
  group.name='Wayfinding • '+rows.map(r=>r[0]).join(' / ');scene.add(group);
- const c=document.createElement('canvas');c.width=1440;c.height=660;
+ const c=signCanvas(1440,660,false,3);
  const g=c.getContext('2d');const step=220;
  const frame=batch(),p=[],uv=[];
  const palette=[['#134060','#071f35','#ffd782'],['#08776d','#0d4546','#bcffe3'],['#b85730','#7a2e21','#ffe3a7']];
- for(const [i,[text,dir,style]] of rows.entries()){
+ for(const [i,[text,dir]] of rows.entries()){
   const y=(1-i)*unit*1.16,l=-w*.5,r=w*.5;
-  const [a,b,tint]=palette[style];
   const pts=[[l+(dir<0?.218:.05),.5],[r-(dir>0?.218:.05),.5],[r,0],[r-(dir>0?.218:.05),-.5],[l+(dir<0?.218:.05),-.5],[l,0]];
   for(let k=0;k<pts.length;k++){
    const a=pts[k],b=pts[(k+1)%pts.length];
@@ -125,19 +164,20 @@ function directory(scene,x,y,z,side,rows,gateway=false){
    for(const v of [[0,0],b,a]){p.push(...face(v,.001));uv.push(.5+v[0]/w,1-(i+.5-v[1])/3)}
   }
   g.save();g.translate(0,step*i);
-  const grad=g.createLinearGradient(0,0,0,step);grad.addColorStop(0,a);grad.addColorStop(1,b);
-  g.fillStyle=grad;g.fillRect(0,0,1440,step);
+  g.fillStyle='#000';g.fillRect(0,0,1440,step);
   for(let j=0;j<2;j++){
-   g.strokeStyle=j?'#fff3d4':tint;g.lineWidth=j?3:13;g.beginPath();
+   g.strokeStyle='white';g.lineWidth=j?3:13;g.beginPath();
    for(const [x,Y] of pts)g.lineTo(720+(j?.963:.986)*x*1440/w,110-Y*(j?175:204));
    g.closePath();g.stroke()
   }
   const x=dir<0?180:1260;
   g.save();g.translate(x,110);g.rotate(dir*Math.PI/2);
-  g.strokeStyle=tint;g.lineWidth=24;g.lineJoin='round';g.lineCap='round';
+  g.strokeStyle='white';g.lineWidth=24;g.lineJoin='round';g.lineCap='round';
   g.beginPath();g.moveTo(0,57);g.lineTo(0,-55);g.moveTo(-53,-3);g.lineTo(0,-56);g.lineTo(53,-3);g.stroke();g.restore();
   g.textAlign='center';g.textBaseline='middle';g.font='bold 137px Georgia,serif';
-  letter(g,text,dir<0?798:642,110,949,125,'#fff4d8',6);
+  const factor=(1440/step)/(w/unit);
+  g.translate(dir<0?798:642,0);g.scale(factor,1);
+  letter(g,text,0,110,949/factor,125,'#fff4d8',6);
   g.restore();
   for(const j of [-1,1])frame.tube(j*(w/2-.24),y+.126,d-.006,j*(w/2-.24),y+.126,d+.017,.024,.021,0xffce74,7)
  }
@@ -150,7 +190,7 @@ function directory(scene,x,y,z,side,rows,gateway=false){
  geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));
  geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
  geometry.computeVertexNormals();
- group.add(new T.Mesh(geometry,signInk(c)));
+ group.add(new T.Mesh(geometry,stencil(c,rows.map(([, ,style])=>palette[style]))));
  weather(frame.mesh(group)).castShadow=false
 }
 function wayfinding(scene){
@@ -163,6 +203,16 @@ function wayfinding(scene){
    frame.tube(x,y,z-d,x,y,z+d,.048,.048,0xcd8742)
   }
   for(const y of [mid-unit*1.74,mid+unit*1.64,sill-.2])frame.tube(x,y,z,x,y+.122,z,.079,.079,0xd99e51)
+ }
+ // The directional blades formerly hung from retired street lamps.
+ // Support each double-sided stack on one brass-capped timber upright.
+ for(const x of [-22,7,34.95]){
+  const d=-17.2;
+  frame.box(x,1.81,d,.114,3.56,.114,0x864828);
+  frame.box(x,.104,d,.286,.208,.286,0x8c8171);
+  frame.box(x,3.58,d,.189,.108,.189,0xc8883f);
+  for(const y of [.2,.54,2.11,3.49])frame.box(x,y,d,.158,.07,.158,0x173746);
+  for(const t of [-1,0,1])frame.tube(x,2.86+t*.42,d-.118,x,2.86+t*.42,d+.118,.059,.059,0xbb884b)
  }
  frame.mesh(scene);
  directory(scene,0,mid,z-.166,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sand  ·  Marina',1,2]],true);

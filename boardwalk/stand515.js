@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {collectible,roomInk,freeRoom} from './coast-rooms.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
@@ -12,7 +13,7 @@ export function armorStand(parent,x,z,angle){
  const gold=0xe6a841,navy=0x132840;
  let stamp=0,visible,showing,dead=false;
  function label(view,h,color,subtitle){
-  const canvas=document.createElement('canvas');canvas.width=768;canvas.height=156;
+  const canvas=signCanvas(768,156);
   const ctx=canvas.getContext('2d');ctx.fillStyle='#081c31';ctx.fillRect(0,0,768,156);
   ctx.strokeStyle=color;ctx.lineWidth=7;ctx.strokeRect(6,6,756,144);
   ctx.fillStyle='#fff4d5';ctx.font='bold 59px Georgia';ctx.textAlign='center';ctx.fillText(h?.name||'Hero display',384,70,719);

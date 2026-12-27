@@ -1,3 +1,4 @@
+import {signCanvas,signTexture} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 // A single surface atlas shared by all five assets. Standard's height,
 // roughness and metalness samplers read R, G and B respectively, so those
@@ -124,31 +125,74 @@ function createAtlas(){
   emissive:0xffebca,emissiveIntensity:.28,emissiveMap
  });
  material.name='Boardwalk • coastal finishes';
- function sign(text,bg,ink){
-  const key=[text,bg,ink].join('|');
+ // The large fronts and small returns use the same joinery draw.
+ // Keep the heavy-letter coverage in a single R8 sheet, one byte per
+ // sample. No per-board material passes or enlarged wood/normal maps.
+ // UVs in the lower half are reserved for this lettering.
+ const printed=material.clone();
+ printed.name='Boardwalk • engraved shop signs';
+ let type;
+ const columns=4,rows=10,width=1024,height=256;
+ function sign(text,bg,ink,aspect){
+  const ratio=Math.round(aspect*8)/8;
+  const key=[text,bg,ink,ratio].join('|');
   if(signs.has(key))return signs.get(key);
-  // Twenty nameplates share the lower half. Keep the strips aligned
-  // to whole texels even on the half-resolution emissive canvas.
-  const i=signs.size,w=size/2,h=2*Math.floor(size/40),x=i%2*w,y=size/2+Math.floor(i/2)*h;
-  if(i>=20)throw Error('Insufficient space in lettering atlas');
-  const random=rng(594+i);
+  if(!type){
+   // Three's RedFormat constant. The game's reduced module exports
+   // DataTexture but omits the format constants.
+   const RedFormat=1028;
+   const pixels=new Uint8Array(columns*rows*width*height);
+   type=signTexture(new T.DataTexture(pixels,columns*width,rows*height,RedFormat));
+   type.name='Engraving • 1024 × 256 per face';
+   printed.onBeforeCompile=shader=>{
+    shader.uniforms.engraving={value:type};
+    shader.fragmentShader='uniform sampler2D engraving;\n'+shader.fragmentShader
+     .replace('#include <map_fragment>',`
+      #include <map_fragment>
+      float glyph=0.;
+      if(vMapUv.y<.5){
+       glyph=texture2D(engraving,vec2(vMapUv.x,1.-vMapUv.y*2.)).r;
+       diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(emissiveMap,vMapUv).rgb,glyph);
+      }`)
+     .replace('#include <emissivemap_fragment>',`
+      #include <emissivemap_fragment>
+      if(vMapUv.y<.5)totalEmissiveRadiance*=glyph*.7;`)
+   };
+   printed.customProgramCacheKey=()=>'coastal-engraving-1'
+  }
+  const i=signs.size,col=i%columns,row=Math.floor(i/columns);
+  if(row>=rows)throw Error('Lettering atlas capacity');
+  const w=size/columns,h=size/(rows*2),x=col*w,y=size*.5+row*h;
+  const W=ratio*height,H=height,random=rng(594+i);
   for(const [ctx,scale] of [[color,1],[fields,1],[lit,.5]]){
-   const base=ctx===color,relief=ctx===fields;
-   ctx.save();ctx.scale(scale*w/512,scale*h/64);ctx.translate(x*512/w,y*64/h);
-   ctx.beginPath();ctx.rect(0,0,512,64);ctx.clip();
-   ctx.fillStyle=base?bg:relief?'rgb(103,142,34)':'black';ctx.fillRect(0,0,512,64);
-   if(base||relief)for(let j=0;j<92;j++){
-    ctx.fillStyle=base?(random()>.5?'#ffffff13':'#0000001c'):'rgb(88,172,17)';
-    ctx.fillRect(random()*512,random()*64,random()*46,.72)
+   ctx.save();ctx.setTransform(scale*w/W,0,0,scale*h/H,x*scale,y*scale);
+   ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+   ctx.fillStyle=ctx===color?bg:ctx===lit?ink:'rgb(103,142,34)';ctx.fillRect(0,0,W,H);
+   if(ctx!==lit){
+    for(let j=0;j<92;j++){
+     ctx.fillStyle=ctx===color?(random()>.5?'#ffffff13':'#0000001c'):'rgb(88,172,17)';
+     ctx.fillRect(random()*W,random()*H,random()*.166*W,2.44)
+    }
+    bezel(ctx,W,H,18,14,ctx===color?'albedo':'structure')
    }
-   bezel(ctx,512,64,4.8,3.75,base?'albedo':relief?'structure':'glow');
-   ctx.font='900 48px "Trebuchet MS", sans-serif';
-   letter(ctx,text,256,32,442,37,base?ink:relief?'rgb(186,109,53)':'#ffeabb',1.6);
    ctx.restore()
   }
-  const uv=tile(x,y,w,h,2);
-  signs.set(key,uv);map.needsUpdate=packed.needsUpdate=emissiveMap.needsUpdate=true;
+  // Rasterize glyphs once at their final angular proportions. Copy
+  // only alpha, using separate foreground and background pigments.
+  const canvas=signCanvas(W,H),ctx=canvas.getContext('2d');
+  ctx.font='900 189px "Trebuchet MS", sans-serif';
+  letter(ctx,text,W/2,H/2,W-221,142,'white');
+  const bytes=ctx.getImageData(0,0,width,height).data;
+  for(let j=0;j<height;j++){
+   let at=((row*height+j)*columns+col)*width;
+   for(let k=0;k<width;k++)type.image.data[at++]=bytes[4*(j*width+k)+3]
+  }
+  canvas.width=canvas.height=0;
+  const uv=tile(x,y,w,h,1.11);
+  signs.set(key,uv);type.needsUpdate=map.needsUpdate=packed.needsUpdate=emissiveMap.needsUpdate=true;
   return uv
  }
- return {material,tiles,sign,dispose(){packed.dispose();emissiveMap.dispose();map.dispose();material.dispose()}}
+ return {material,printed,tiles,sign,dispose(){
+  type?.dispose();printed.dispose();packed.dispose();emissiveMap.dispose();map.dispose();material.dispose()
+ }}
 }

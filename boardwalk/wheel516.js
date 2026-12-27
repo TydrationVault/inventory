@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 import {wheelStand} from './layout.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
@@ -48,7 +49,7 @@ export function mountWheel516(scene,options={}){
  // drawn borders so contact matches the existing half-step sound cues.
  const pegs=options.pegs||Array.from({length:12},(_,k)=>(k+.5)*Math.PI/6);
  dressWheel(root,face,pegs,!!options.canvas,options.signal);
- const c=document.createElement('canvas');c.width=1024;c.height=256;
+ const c=signCanvas(1024,256);
  const g=c.getContext('2d'),ink=g.createLinearGradient(0,0,0,256);
  ink.addColorStop(0,'#0b2c49');ink.addColorStop(.44,'#135579');ink.addColorStop(1,'#072640');
  g.fillStyle=ink;g.fillRect(0,0,1024,256);g.textAlign='center';

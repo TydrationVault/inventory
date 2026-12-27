@@ -1,3 +1,4 @@
+import {signCanvas,signSize} from './sign-resolution.js';
 import {exhibit,lettering} from './coast-sand.js';
 import {liveRows,portrait,drawFace,votes} from './sand-scores.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
@@ -11,7 +12,7 @@ export function sandBeach(scene){
  const ink=panel.material,canvas=ink.map.image,fixtures=panel.parent;
  let drawn='',faces,leaders=[],headshots=[];
  function display(){
-  const g=canvas.getContext('2d'),{width:W,height:H}=canvas;
+  const g=canvas.getContext('2d'),{width:W,height:H}=signSize(canvas);
   const background=g.createLinearGradient(0,0,0,H);
   background.addColorStop(0,'#0b4658');background.addColorStop(1,'#04182f');
   g.fillStyle=background;g.fillRect(0,0,W,H);
@@ -61,15 +62,16 @@ export function sandBeach(scene){
  // Create only one camera-facing plate per visible public entry. Use text
  // rasterization rather than markup, and never label the sample sculpture.
  function byline(obj,name){
-  const c=document.createElement('canvas');c.height=96;
-  const g=c.getContext('2d');g.font='bold 56px Arial,sans-serif';
-  c.width=Math.min(800,Math.max(168,Math.ceil(g.measureText(name).width)+72));
+  const metric=canvas.getContext('2d');metric.save();metric.font='bold 56px Arial,sans-serif';
+  const w=Math.min(800,Math.max(168,Math.ceil(metric.measureText(name).width)+72));
+  metric.restore();
+  const c=signCanvas(w,96),g=c.getContext('2d');
   g.font='bold 56px Arial,sans-serif';
-  g.beginPath();g.roundRect(6,6,c.width-12,84,33);
+  g.beginPath();g.roundRect(6,6,w-12,84,33);
   g.fillStyle='#08283c';g.fill();g.lineWidth=4;g.strokeStyle='#ffda8b';g.stroke();
   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff6de';
-  lettering(g,name,c.width*.5,51,c.width-62,56);
-  const plate=new T.Mesh(new T.PlaneGeometry(c.width/320,.30),coastInk(c,{alphaTest:.4,emissiveIntensity:.52}));
+  lettering(g,name,w*.5,51,w-62,56);
+  const plate=new T.Mesh(new T.PlaneGeometry(w/320,.30),coastInk(c,{alphaTest:.4,emissiveIntensity:.52}));
   const body=obj.children[0];body.geometry.computeBoundingBox();
   plate.name='Sand by '+name;
   plate.position.copy(obj.position);

@@ -52,7 +52,9 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  function tick(dt,hidden,viewer=m){
   if(!cruise())entered=false;
   const ride=patrol.rented&&(patrol.vehicle==='atv'||entered)?patrol.vehicle:null,now=performance.now();
-  tracks.atv.visible=viewer.x<4&&viewer.z<115;tracks.ski.visible=viewer.x<10&&viewer.z>4;
+  const optical=!!cam.userData.telescope518;
+  tracks.atv.visible=optical||viewer.x<4&&viewer.z<115;
+  tracks.ski.visible=optical||viewer.x<10&&viewer.z>4;
   if(ride!==kind){
    kind=ride;last=next=entry=0;lap=1;best=0;confirmed=started=false;finish=null;left=3;why='';sync();retry=now+3500
   }

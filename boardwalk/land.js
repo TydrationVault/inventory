@@ -1,7 +1,7 @@
 import {terrain,bridgeClear,bridgeUV} from './terrain518.js';
 import {flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
-import {ramps518,ladders518,courses,beside} from "./courses518.js";
+import {ramps518,swimLadders,courses,beside} from "./courses518.js";
 import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
@@ -18,7 +18,7 @@ export const lift517=z=>rampHeight(z)-2;
 export {entranceWidth,pierGate};
 export const walkEdge=z=>entranceWidth(z)-.51;
 const arcadeFloor=(x,z)=>z>=66.39&&z<=95.61&&Math.abs(x)<=pierPlan.edge-.39;
-export const ladderLane=(x,z)=>ladders518.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<1.58);
+export const ladderLane=(x,z)=>swimLadders.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<1.58);
 
 export function surface(x,z,level=0){
  if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>centerZ+walkRadius)return null;

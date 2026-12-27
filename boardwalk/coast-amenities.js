@@ -245,53 +245,150 @@ function souvenirs(b){
   b.tri([x,1.795,.722],[x,1.72,.722],[x+.132,1.76,.722],yellow)
  }
 }
-function kiosk(kit,p){
- const b=kit.build('Promenade • '+p.label,p.x,p.y,p.z),snack=p.kind==='snacks';
- const wall=snack?'paint:#e15161':sea,shade=snack?'fabric:#ed536b':'fabric:#158fa8',base=snack?'paint:#892940':navy;
- b.box(0,.503,0,3.447,1.003,1.828,base);
- b.box(0,1.718,-.844,3.401,1.441,.122,wall);
- for(const s of both){
-  for(const d of both)post(b,1.671*s,.848*d,2.784,cream);
-  b.box(s*1.699,1.765,-.42,.119,1.477,.824,wall);
-  b.box(s*1.698,1.003,.388,.179,.11,1.213,birch)
- }
- b.box(0,1.023,.714,3.542,.119,.672,birch);
- b.box(0,1.021,1.051,3.567,.078,.035,brass);
- b.box(0,1.019,-.526,3.218,.063,.599,teak);
+function fascia(b,p,y,z,w,paint,bg){
  b.caster(false);
- for(let i=-8;i<=8;i++){
-  const x=i*.184;
-  b.box(x,.526,.924,.173,.775,.025,i%2?wall:base);
-  b.box(x,.51,-.926,.174,.766,.026,i%2?base:wall)
+ b.box(0,y,z,w+.18,w/4+.16,.116,teak);
+ b.box(0,y,z+.036,w+.113,w/4+.102,.096,brass);
+ b.box(0,y,z+.078,w+.049,w/4+.048,.06,paint);
+ b.sign(p.label.toUpperCase(),0,y,z+.11,w,w/4,bg,'#fff5d9');
+ for(const s of both)for(const t of both)b.ball((w/2+.055)*s,y+t*(w/8+.046),z+.086,.018,.018,.014,steel,7)
+}
+function stool(b){
+ b.caster(false);
+ b.tube(0,0,0,0,.057,0,.205,.194,dark,16);
+ b.tube(0,.057,0,0,.692,0,.061,.044,steel,10);
+ b.torus(0,.24,0,.158,.019,brass,pi/2,0,0,14);
+ for(const s of both)b.tube(0,.24,0,.16*s,.24,0,.013,.013,steel);
+ b.tube(0,.655,0,0,.716,0,.225,.253,brass,16);
+ b.ball(0,.732,0,.259,.085,.259,'fabric:#da3459',14)
+}
+function parlor(b,p){
+ const jam='paint:#a42b4e',berry='paint:#ec5366',linen='fabric:#fff6d2',stripe='fabric:#e55368';
+ // Racetrack-shaped diner cabinet with a metal footrail and an L return.
+ for(const [h,t,r,m] of [[.082,.163,.772,jam],[.535,.757,.75,berry],[.212,.05,.768,cream],[.857,.061,.766,cream],[.97,.125,.795,brass],[1.035,.105,.827,cream]]){
+  b.box(0,h,.207,2.156,t,2*r,m);
+  for(const s of both)b.tube(1.078*s,h-t/2,.207,1.078*s,h+t/2,.207,r,r,m,22)
  }
  for(const s of both){
-  b.box(0,.136,.948*s,3.316,.112,.068,cream);
-  b.box(0,.877,.954*s,3.311,.048,.062,brass);
-  for(let j=0;j<5;j++)b.box(s*1.773,1.323+j*.209,-.399,.054,.142,.679,cream,0,0,.206*s)
+  b.box(s*1.49,1.782,-.792,.15,1.48,.143,jam);
+  b.tube(s*1.665,1.06,.565,s*1.665,2.687,.565,.056,.058,brass,12);
+  b.tube(s*1.665,1.842,.565,s*1.525,1.842,.906,.032,.032,brass);
+  b.torus(s*1.525,1.856,.908,.065,.019,brass,pi/2,0,0,12)
  }
+ b.box(0,.495,-.745,3.012,.99,.432,jam);
+ b.box(0,1.004,-.537,3.21,.075,.785,cream);
+ b.box(-1.561,.532,1.112,.488,1.015,1.143,jam);
+ b.box(-1.561,1.023,1.131,.648,.123,1.281,cream);
+ b.box(-1.561,.928,1.131,.628,.067,1.249,brass);
+ for(const [x,z] of [[-2.28,.355],[-2.28,1.33],[1.381,1.473]])b.repeat('Soda fountain stools',x,0,z,0,stool);
+ b.caster(false);
+ for(let j=-5;j<=5;j++)b.box(j*.176,.519,.962,.109,.457,.016,j%2?jam:pink);
+ // Curved scalloped sunshade and rolled, illuminated eaves.
  b.caster(true);
- // A rigid timber hip roof behind a pleated, scallop-edged canvas shade.
- const edge=2.826,peak=3.291,d=1.127,w=1.996;
- for(const s of both){
-  b.box(0,edge-.087,s*1.081,3.965,.189,.13,base);
-  b.quad([-w,edge,s*d],[w,edge,s*d],[1.184,peak,0],[-1.184,peak,0],wall);
-  b.tri([s*w,edge,-d],[s*w,edge,d],[s*1.184,peak,0],base);
-  b.box(s*1.896,edge-.093,0,.146,.191,2.113,cream);
-  for(const t of both)b.tube(s*w,edge,t*d,s*1.184,peak,0,.042,.045,brass)
+ for(let i=0;i<36;i++){
+  const a=i*pi/18,c=a+pi/18,u=(a+c)/2,m=i%2?linen:stripe;
+  const at=(v,r,h)=>[2.18*r*sin(v),h,.071+1.34*r*cos(v)];
+  b.quad(at(a,1,2.601),at(c,1,2.601),at(c,.695,3.036),at(a,.695,3.036),m);
+  b.tri(at(a,.695,3.036),at(c,.695,3.036),[0,3.201,.071],jam);
+  b.caster(false);
+  b.quad(at(a,1,2.468),at(c,1,2.468),at(c,1,2.601),at(a,1,2.601),m);
+  b.tri(at(a,1,2.47),at(u,1,2.367),at(c,1,2.47),m);
+  b.tube(...at(a,1,2.602),...at(c,1,2.602),.024,.024,cream);
+  if(i%2)b.ball(...at(a,.965,2.438),.041,.041,.041,light,7);
+  b.caster(true)
  }
  b.caster(false);
- b.tube(-1.218,peak,0,1.218,peak,0,.053,.053,brass,10);
- for(let j=0;j<15;j++){
-  const x=-1.855+j*.265,m=j%2?'fabric:#fff5cc':shade;
-  b.box(x,2.711,.861,.264,.048,.966,m,.318);
-  b.box(x,2.503,1.319,.264,.121,.029,m);
-  b.ball(x,2.451,1.319,.133,.065,.019,m,8);
-  if(!(j%2))b.ball(x,2.53,1.347,.031,.031,.021,light,7)
+ // A waffle cone with intersecting diagonal ridges crowns the canopy.
+ b.tube(0,3.171,.066,0,3.987,.066,.094,.377,oak,22);
+ for(let i=0;i<12;i++)for(const s of both){
+  const pt=t=>[(.095+.284*t)*sin(i*pi/6+s*t*1.58),3.171+.814*t,.066+(.095+.284*t)*cos(i*pi/6+s*t*1.58)];
+  for(let j=0;j<5;j++)b.tube(...pt(j/5),...pt((j+1)/5),.014,.015,birch,5)
  }
- b.box(0,2.951,1.134,2.931,.544,.128,base);
- b.sign(p.label.toUpperCase(),0,2.951,1.202,2.849,.486,snack?'#862743':'#12435d','#fff2cf');
- for(let j=-5;j<=5;j++)b.ball(j*.288,2.635,.476,.046,.051,.046,light,8);
- if(snack)treats(b);else souvenirs(b);
+ b.ball(0,4.109,.066,.43,.367,.43,pink,16);
+ b.ball(-.083,4.384,.08,.321,.277,.309,cream,14);
+ b.ball(-.128,4.676,.095,.109,.101,.105,cherry,10);
+ b.tube(-.12,4.73,.1,-.039,4.931,.06,.017,.01,sea);
+ // Chalk specials board sits within the curved counter return.
+ b.box(.069,.54,.995,1.321,.538,.05,birch);
+ b.box(.069,.54,1.027,1.25,.476,.032,dark);
+ b.sign('CONES  •  POPCORN',.069,.54,1.047,1.211,.303,'#14343b','#ffeecc');
+ treats(b);
+ fascia(b,p,2.915,1.37,2.551,jam,'#9f2248');
+ // Separate shade over the stool bay, offset to the street side.
+ b.tube(-3.669,0,0,-3.669,2.956,0,.05,.043,oak);
+ b.tube(-3.669,0,0,-3.669,.115,0,.272,.213,steel,14);
+ for(let i=0;i<14;i++){
+  const v=a=>[-3.669+1.184*sin(a),2.469,1.184*cos(a)];
+  b.tri(v(i*pi/7),v((i+1)*pi/7),[-3.669,2.956,0],i%2?linen:'fabric:#16a9a0');
+  b.tube(-3.669,2.835,0,...v(i*pi/7),.019,.014,birch,5)
+ }
+}
+function basket(b){
+ b.caster(false);
+ b.tube(0,0,0,0,.211,0,.136,.222,oak,12);
+ for(let j=1;j<=4;j++)b.torus(0,.055*j,0,.139+.021*j,.015,rope,pi/2,0,0,12);
+ for(let j=0;j<6;j++){
+  const a=j*pi/3,x=.11*sin(a),z=.11*cos(a);
+  for(let k=-2;k<=2;k++)b.tube(x,.215,z,x+.094*sin(a+.31*k),.31-.009*k*k,z+.094*cos(a+.31*k),.009,.031,j%2?cream:pink,5)
+ }
+}
+function pavilion(b,p){
+ const verdigris='metal:#267b7e';
+ // Four turned columns carry an airy, open-gable timber trellis.
+ for(const s of both){
+  for(const t of both){
+   const x=s*1.743,z=t*.901;
+   post(b,x,z,2.778,oak);
+   b.tube(x,2.117,z,x-s*.561,2.684,z,.077,.069,teak,7);
+   for(let j=0;j<4;j++)b.torus(x,.309+.045*j,z,.111,.025,rope,pi/2,0,0,10);
+   b.tube(x,2.419,z,x,2.529,z,.148,.129,verdigris,8)
+  }
+  b.box(0,2.714,s*.901,4.247,.187,.174,teak);
+  b.box(s*1.734,2.821,0,.148,.148,2.484,oak);
+  b.box(1.484*s,1.27,-.782,.081,2.537,.121,teak);
+  b.box(.793*s,1.032,.719,1.524,.114,.571,birch,0,.062*s);
+  for(const x of [.257,1.349]){
+   b.box(x*s,.501,.721,.09,1.002,.414,teak);
+   b.box(x*s,.157,.721,.13,.082,.51,verdigris)
+  }
+  const x=s*2.075;
+  b.box(x,.833,.084,.627,.09,1.536,oak,0,s*.279);
+  for(const z of [-.414,.582]){
+   b.box(x+(z-.084)*s*.277,.418,z,.382,.806,.139,teak,0,s*.279);
+   b.repeat('Woven shell baskets',x+(z-.084)*s*.277,.88,z,0,basket)
+  }
+ }
+ b.box(0,3.427,0,4.384,.191,.172,sea);
+ for(let i=-5;i<=5;i++){
+  const x=.422*i;
+  for(const s of both)b.box(x,3.13,s*.652,.095,.117,1.498,oak,s*.449);
+  b.box(x,2.799,0,.104,.094,2.842,birch)
+ }
+ b.caster(false);
+ for(const s of both){
+  for(let i=1;i<=3;i++)b.box(0,3.506-i*.169,s*.342*i,4.355,.054,.125,sea,s*.449);
+  for(let j=0;j<10;j++){
+   const pos=f=>[s*1.75,1.313-.183*sin(f*pi),-.914+f*1.834];
+   b.tube(...pos(j/10),...pos((j+1)/10),.031,.031,rope,6)
+  }
+  // Wind chimes, shell drops and gull-wing brackets.
+  const x=s*1.414;
+  b.tube(x,2.802,1.029,x,2.392,1.029,.013,.013,rope);
+  b.tube(x,2.379,1.029,x,2.416,1.029,.17,.152,brass,12);
+  for(let j=-2;j<=2;j++){
+   const end=1.84+.047*(j+2),u=x+j*.064;
+   b.tube(u,2.402,1.029,u,2.29,1.029,.009,.009,rope,5);
+   b.tube(u,2.291,1.029,u,end,1.029,.02,.021,j%2?brass:steel,7);
+   b.ball(u,end-.054,1.029,.032,.039,.029,j%2?sea:cream,6)
+  }
+  b.tube(s*.906,2.821,.977,s*.906,3.133,1.44,.039,.039,brass)
+ }
+ souvenirs(b);
+ fascia(b,p,3.076,1.402,2.438,verdigris,'#115067')
+}
+function kiosk(kit,p){
+ const b=kit.build('Promenade • '+p.label,p.x,p.y,p.z);
+ if(p.kind==='snacks')parlor(b,p);else pavilion(b,p);
  b.finish()
 }
 export function buildAmenities(kit){

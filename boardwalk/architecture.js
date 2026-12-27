@@ -1,3 +1,4 @@
+import {packedBounds,protectMove} from './site-plan.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Keep the original IDs through the boat and pavement extraction passes.
@@ -8,6 +9,7 @@ import {loungeShifts} from './beach.js?v=7f56554600';
 export function upgradeCoast(p,color,norm,idx){
  if(p.length!==330882*3||idx.length!==444972)throw Error('Boardwalk scenery and geometry versions differ');
  function move(a,b,tx,tz,sx=1,sz=1){
+  protectMove(packedBounds(p,a,b,tx,tz,sx,sz),a);
   for(let i=a*3;i<b*3;i+=3){p[i]=p[i]*sx+tx;p[i+2]=p[i+2]*sz+tz}
  }
  // Raise the roof, glazing and hinged awnings together. The counter and
@@ -35,9 +37,6 @@ export function upgradeCoast(p,color,norm,idx){
  // Move the bandstand off the new lower landing and leave a promenade behind.
  move(166317,172243,-54*.22,-13.91+11.95*.78,.78,.78);
  raise(166317,172243,1.2,2.94,.8);
- raise(172243,176816,1.16,1.87,1.55); // ice cream
- raise(176816,180480,1.04,2.00,1.38); // shelter
- raise(180480,185681,1.32,2.08,1.36); // café
  // Extend the real beach plane to the wash line.
  for(let i=11894;i<11996;i++)if(p[3*i+2]===34)p[3*i+2]=60.1;
  // Keep the two viewing points on the flat section, between the lamps.
@@ -69,6 +68,7 @@ export function upgradeCoast(p,color,norm,idx){
  let end=0;
  for(let i=0;i<cursor;i+=3){
   const a=idx[i],b=idx[i+1],c=idx[i+2];
+  if(a>=172243&&a<185681)continue; // Retired scoop, visitor bays and octagonal café.
   if(a>=305754&&a<311033)continue; // Replaced beach bar.
   if(a>=295868&&a<300520)continue; // Original lookout, stairs and pennant.
   // Omit the two low steps at the viewers. Their eyepieces are at

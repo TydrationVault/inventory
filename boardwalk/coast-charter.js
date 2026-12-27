@@ -21,8 +21,9 @@ export function charterBoat(scene){
  b.caster(false);
  // The hull clears the end of the timber finger. Only the removable
  // boarding plate bridges the opening. The tour approach stays at x=−55.
- b.box(-.26,H+.007,68.099,1.603,.042,.791,steel);
- for(let i=0;i<6;i++)b.box(-.26,H+.036,67.789+i*.124,1.564,.016,.098,teak);
+ const start=moor.pierEnd-.285,length=stern+.205-start;
+ b.box(-.26,H+.007,start+length*.5,1.603,.042,length,steel);
+ for(let i=0;i<9;i++)b.box(-.26,H+.036,start+(i+.5)*length/9,1.564,.016,length/9-.021,teak);
  for(const side of [-1.095,.551]){
   pole([side,H,stern-.04],[side,1.52,stern-.04],.073,ink);
   pole([side,1.45,stern-.04],[side,1.54,stern-.04],.088,brass)

@@ -1,11 +1,11 @@
 // The launch shares the second marina finger. The first and last fingers
 // stay open for rental pickup and the swim ladder respectively.
-export const moor=Object.freeze({x:-55,start:54,pierEnd:68,stern:68.284,bow:74.728,height:.86});
+export const moor=Object.freeze({x:-55,start:54,pierEnd:67.61,stern:68.284,bow:74.728,height:.86});
 export const tourStops=[
  {x:-16.4,z:58.3,yaw:Math.PI,name:'Shoreline',quest:true,height:0},
  {x:moor.x,z:70.9,yaw:Math.PI,name:'Moored boat',quest:true,height:moor.height}
 ];
-export const fingers=[[61,-50],[67,-50],[73,-57.4],[77,-50]];
+export const fingers=[[61,-50],[67,-50],[73,-58.52],[77,-50]];
 export const hullWidth=z=>{
  const q=Math.max(0,(z-moor.bow+2.913)/2.913);
  // Round shouldered foredeck, flared sides and a softly pinched transom.
@@ -28,7 +28,10 @@ export function charterDeck(x,z){
 export function marinaDeck(x,z){
  if(x< -63.15||x> -50.35||z<54||z>77.75)return false;
  if(x<=-60.85)return true;
- for(const [Z,end] of fingers)if(Math.abs(z-Z)<=.75&&x<=end-.35)return true;
+ for(const [Z,end] of fingers){
+  const far=Z===67?moor.pierEnd-.35:Z+.75;
+  if(z>=Z-.75&&z<=far&&x<=end-.35)return true
+ }
  return false
 }
 export function fishingDeck(x,z){

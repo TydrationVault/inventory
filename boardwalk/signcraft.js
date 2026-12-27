@@ -1,3 +1,4 @@
+import {signCanvas} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 // Carved kiosk plaques share an edge and mounting hardware. Each business
 // has its own mark and paint finish. Ink is generated once at construction.
@@ -57,8 +58,7 @@ export function etch(g,k,x,y,size,color=gold){
 export function shopMark(label,w,h){
  const [,k,bright,dark,trim]=shops.find(s=>s[0].test(label))||[null,'star','#71402b','#401d18','#ffdc89'];
  const main=!/mission|ATV|fishing|tour/i.test(label),t=label.replace(/‹ | ›/g,'').replace(' · Missions','  ·  Missions');
- const c=document.createElement('canvas');c.width=w>=2?1024:768;c.height=Math.round(c.width*h/w);
- const g=c.getContext('2d'),W=c.width,H=c.height;
+ const W=1024,H=Math.round(W*h/w),c=signCanvas(W,H),g=c.getContext('2d');
  const back=g.createLinearGradient(0,0,0,H);
  back.addColorStop(0,bright);back.addColorStop(1,dark);g.fillStyle=back;g.fillRect(0,0,W,H);
  // Quarter-cut corners, inlaid edge, and two brass screw heads.

@@ -1,12 +1,12 @@
 import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
-import {ladders518} from './courses518.js';
-import {charterHulls,charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
+import {swimLadders} from './courses518.js';
+import {charterHulls,charterDeck,marinaDeck,fingers} from './fishing-route5166.js?v=18cdd21ccb';
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
 import * as land from './land.js?v=2612271115';
-import {centerZ,radius,walkRadius,pileR} from './dock.js?v=7f56554600';
+import {centerZ,radius,pileR} from './dock.js?v=7f56554600';
 import boxes from './solids.js?v=0728212e06';
-const shore=60.09,edge=pierPlan.stem+.59,rim=radius+.62,far=146;
+const shore=60.09,edge=pierPlan.stem+.59,far=146;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
  // Include the arc from deck to sea and one packet of rounding at the waterline.
@@ -39,10 +39,26 @@ const piles=Array.from({length:25},(_,i)=>{
  const angle=2*Math.PI*i/25;
  return [pileR*Math.sin(angle),centerZ-pileR*Math.cos(angle)]
 });
-const obstacles=boxes.filter(b=>b[3]>=59&&b[5]>3.07);
-function blocked(x,z){
- if(Math.abs(Math.abs(x)-pierPlan.lamp)<.62&&Math.abs(z-62)<.69)return true;
- return obstacles.some(b=>x>b[0]-.3&&x<b[1]+.3&&z>b[2]-.3&&z<b[3]+.3)
+const obstacles=boxes.filter(b=>b[3]>=-1.7&&b[5]>.99);
+const reaches=[[1,0],[-1,0],[0,1],[0,-1],...[1,-1].flatMap(u=>[1,-1].map(v=>[u*Math.SQRT1_2,v*Math.SQRT1_2]))];
+function blocked(x,z,floor){
+ return obstacles.some(b=>x>b[0]-.27&&x<b[1]+.27&&z>b[2]-.27&&z<b[3]+.27&&
+  b[5]>floor+.01&&!(b[5]===1.93&&b[4]===.86&&floor===.86))
+}
+// The low finger docks have only 44 cm under the deck. A head at
+// the surface meets the fascia. Divers can pass beneath it.
+function lowDock(x,z){
+ return x>=-63.57&&x<=-49.93&&z<=78.16&&
+  (x<=-60.43||fingers.some(([at,end])=>Math.abs(z-at)<=1.16&&x<=end+.07))
+}
+function clearWater(x,z){
+ if(!onSea(x,z)||z<shore+.2||x< -60&&z>84||x>60.6&&x<71.35&&z<75.5||
+  x> -73.3&&x< -63.2&&z<63.3||!hullFree(x,z,.1))return false;
+ // Keep the whole swimmer clear of the actual deck edge, including
+ // the .35–.70 m rim outside the centre of a walking capsule.
+ const pad=z>98.9&&Math.abs(x)<11?.96:.73;
+ for(const [u,v] of reaches)if(land.surface(x+u*pad,z+v*pad)?.[1]==='wood')return false;
+ return true
 }
 // Push out along a contact normal, retaining lateral travel. At a head-on
 // collision ease sideways so holding "towards shore" clears the back of the dock.
@@ -68,7 +84,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(direction>0)goal=Math.max(0,depth-3.5*dt);
    else if(goal>.3&&Math.abs(pitch)>.21)goal+=forward*Math.sin(pitch)*dt*2.9
   }
-  goal=clamp(goal,0,bed()-.65);
+  goal=clamp(goal,lowDock(m.x,m.z)?.44:0,bed()-.65);
   depth=Math.min(bed()-.65,depth+clamp(goal-depth,-dt*3.5,dt*2.95))
  }
  function passage(x,z){
@@ -83,7 +99,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(check(m.x,m.z+dz))m.z+=dz;
   if(Math.abs(m.x)>land.entranceWidth(m.z)&&land.valid(m.x,m.z)?.[1]==='sand'){clear();changed()}
  }
- const clear=()=>{climb=null;wet=false;landward=false;depth=goal=0;arc=null};
+ const clear=()=>{climb=null;wet=false;landward=false;depth=goal=held=0;arc=null};
  function enter(){
   wet=true;
   // Force a network sample even when movement was already active.
@@ -96,7 +112,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(m.z<shore&&m.y<.65&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
    landward=true;enter();lower(dx,dz);return true
   }
-  if(m.y<.55&&Math.abs(m.x)>pierPlan.stem+.38&&m.z<=60.16&&z>=shore&&dz>0){
+  if((m.y<.55||air.flying&&land.surface(m.x,m.z)?.[1]==='sand')&&Math.abs(m.x)>pierPlan.stem+.38&&m.z<=60.16&&z>=shore&&dz>0){
    // Sand meets the sea on each side of the pier. Kai's launch prompts
    // retain priority whenever a mission board or landing is active.
    if(!land.valid(m.x,Math.min(m.z,shore)))return false;
@@ -105,27 +121,88 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?123.9:89.9);m.z=z;
    enter();return true
   }
-  // Only transfer an actual outward jump with feet above the handrail.
-  if(!air.flying||air.y<3.075+land.lift517(m.z)||m.z<60.3||land.surface(x,z)||!land.valid(m.x,m.z,air.y))return false;
-  const d=distance(m.x,m.z),round=d<=walkRadius+.001&&m.z>=99.49;
-  const nx=round?m.x/d:Math.sign(m.x),nz=round?(m.z-centerZ)/d:0;
-  const speed=Math.hypot(dx,dz);
-  if(!speed||nx*dx+nz*dz<.18*speed||(!round&&Math.abs(m.x)<pierPlan.stem-.66))return false;
-  // Keep enough outward momentum to clear the fascia even if input stops.
-  const time=(air.v+Math.sqrt(air.v*air.v+2*13.4*air.y))/13.4;
-  const reach=clamp(speed/Math.max(.001,dt)*time,1.89,4.9);
-  const X=m.x+reach*(.78*nx+.22*dx/speed),Z=m.z+reach*(.78*nz+.22*dz/speed);
-  if(Math.abs(X)<edge&&Z<=centerZ||distance(X,Z)<rim||Z<shore+.1)return false;
-  for(let j=0;j<=32;j++)if(blocked(m.x+(X-m.x)*j/32,m.z+(Z-m.z)*j/32))return false;
-  arc={x:m.x,z:m.z,X,Z,time,age:0};
-  fly(dt);enter();return true
+  // At a real edge, continue the existing jump over the fascia. Only
+  // unguarded fingers, casting bays and gaps at ladders permit a walk-off.
+  const floor=land.surface(m.x,m.z);
+  if(!floor||m.z< -1.8||m.z<54&&m.z>-.6&&Math.abs(m.x)>5.3)return false;
+  const board=floor[1]==='wood',beach=!board&&m.z<0&&dz<0;
+  if(!board&&!beach)return false;
+  const nx=land.surface(x,z),marina=m.z>55&&m.x< -63.5&&m.x> -73.1&&m.z<63;
+  if(nx&&(nx[1]===floor[1]||nx[1]==='street')&&(!marina||land.valid(x,z,air.y)))return false;
+  const speed=Math.hypot(dx,dz);if(!speed)return false;
+  const ux=dx/speed,uz=dz/speed;
+  const open=m.z>60&&marinaDeck(m.x,m.z)||m.x>32.2&&dx>0&&m.z>=77.4&&m.z<=98.6||
+   swimLadders.some(([a,b,c,d])=>(m.x-a)**2+(m.z-b)**2<.85**2&&(a-c)*ux+(b-d)*uz>.3);
+  if(!open&&(!air.flying||air.y<floor[0]+1.045))return false;
+  // No new vertical impulse. The same ballistic motion from world.js
+  // determines when a walk-off or a running jump reaches the lower level.
+  const y=air.flying?air.y:floor[0],v=air.flying?air.v:0;
+  const time=(v+Math.sqrt(v*v+26.8*Math.max(0,y-(beach?land.promenadeY:0))))/13.4;
+  if(time<=.08)return false;
+  const max=Math.min(4.9,time*8),reach=Math.min(max,Math.max(open?1.08:1.82,speed*time/Math.max(.001,dt)));
+  let target=null;
+  // Sweep the whole capsule across narrow corners. Stop at the first
+  // obstruction even if a farther sample would be clear on its other side.
+  for(let k=1;k<=Math.ceil(max/.13);k++){
+   const d=Math.min(max,k*.13),X=m.x+ux*d,Z=m.z+uz*d;
+   if(blocked(X,Z,floor[0])||charterDeck(X,Z))break;
+   if(d<.8)continue;
+   const at=land.surface(X,Z);
+   if(at){
+    if(onSea(X,Z)&&d>.95)break;
+    if(d<1.12||!(beach?Z< -1.58&&at[1]==='wood':at[1]==='sand')||!land.valid(X,Z))continue
+   }else if(!clearWater(X,Z))continue;
+   target={x:m.x,z:m.z,X,Z,time,age:0,dry:!!at};
+   if(d>=reach)break
+  }
+  if(!target)return false;
+  if(!air.flying)Object.assign(air,{flying:true,v:0,y,age:0,land:0});
+  arc=target;fly(dt);enter();return true
  }
  function fly(dt){
   if(!arc)return;
   arc.age+=dt;
   const u=Math.min(1,arc.age/arc.time);
   m.x=arc.x+u*(arc.X-arc.x);m.z=arc.z+u*(arc.Z-arc.z);
-  if(u===1)arc=null
+  if(u===1){
+   const dry=arc.dry;arc=null;
+   if(dry){clear();changed()}
+  }
+ }
+ // Prefer real ladder landings. Else reach for the nearest exposed
+ // stretch of deck. Do not pull up through a roof, booth or moored boat.
+ function ledge(){
+  if(!wet||arc||climb||landward||depth>.52||player.air.flying)return;
+  const {x,z}=m;
+  for(const [a,b,X,Z] of swimLadders){
+   if((x-a)**2+(z-b)**2>1.55**2+.000001||(x-a)*(X-a)+(z-b)*(Z-b)>.52)continue;
+   const floor=land.valid(X,Z);
+   if(floor)return {X,Z,h:floor[0],rail:false}
+  }
+  if(z<61.51&&!lowDock(x,z)&&land.valid(x,59.67)?.[1]==='sand')return {X:x,Z:59.67,h:0,rail:false};
+  if(z>121||x< -75||x>35||x< -13&&(x> -48||z>80)||land.surface(x,z)?.[1]==='wood')return;
+  let found,best=2.85;
+  for(const [u,v] of reaches){
+   for(let d=.32;d<2.02&&d<best;d+=.28){
+    const a=x+u*d,b=z+v*d,edge=land.surface(a,b);
+    if(!edge||edge[1]!=='wood'||edge[0]<.75)continue;
+    const X=a+u*.68,Z=b+v*.68,floor=land.valid(X,Z);
+    if(floor&&floor[1]==='wood'&&floor[0]>=.75&&!charterDeck(X,Z)&&!charterDeck(a,b)&&
+     !blocked(a,b,floor[0])&&!blocked(X,Z,floor[0])&&!blocked((X+a)*.5,(Z+b)*.5,floor[0])&&d+.68<best){
+     best=d+.68;
+     found={X,Z,h:floor[0],rail:!marinaDeck(X,Z)&&!(x>32.6&&X>31.1&&Z>=77.4&&Z<=98.6)}
+    }
+    break
+   }
+  }
+  return found
+ }
+ function pullUp(){
+  const target=ledge();if(!target)return false;
+  const {X,Z,h}=target;
+  climb={...target,x:m.x,z:m.z,y:-depth-(swim()?0:bed()),age:0,duration:Math.max(.62,.68+h*.098,.31*Math.hypot(X-m.x,Z-m.z))};
+  m.yaw=Math.atan2(X-m.x,m.z-Z);
+  depth=goal=held=0;changed();return true
  }
  function move(dx,dz){
   if(arc||climb)return;if(landward)return lower(dx,dz);
@@ -133,15 +210,9 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(n>100||!Number.isFinite(n))return;
   dx/=n;dz/=n;
   for(let j=0;j<n;j++){
-   const sign=Math.sign(m.x)||1;
-   m.x=clamp(m.x+dx,-123.9,89.9);m.z=Math.min(far,m.z+dz);
-   // Swim into a ladder to climb. No button, raycast or player occupancies.
-   if(depth<.52)for(const [x,z,X,Z] of ladders518){
-    if((m.x-x)**2+(m.z-z)**2<1.38**2&&dx*(X-x)+dz*(Z-z)>.00001){
-     climb={x:m.x,z:m.z,X,Z,h:land.valid(X,Z)[0],age:0};m.yaw=Math.atan2(X-x,z-Z);
-     depth=goal=0;return
-    }
-   }
+   const surface=depth<.42&&!lowDock(m.x,m.z);
+   if(!surface||!lowDock(m.x+dx,m.z))m.x=clamp(m.x+dx,-123.9,89.9);
+   if(!surface||!lowDock(m.x,m.z+dz))m.z=Math.min(far,m.z+dz);
    if((m.x+52)**2+(m.z-118)**2<16)slide(m,-52,118,3.8,dx,dz);
    if(Math.abs(m.z-64.81)<.52)for(const side of [-1,1])slide(m,pierPlan.pile*side,64.81,.49,dx,dz);
    if(m.z>=65.9&&m.z<96.1)for(const [x,z] of arcadePiles)if(Math.abs(m.z-z)<.51)slide(m,x,z,.49,dx,dz);
@@ -168,7 +239,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(m.z<shore){
     m.z=shore;
     if(dz<0&&!player.air.flying&&Math.abs(m.x)<=pierPlan.stem+.45&&passage(m.x,shore-.1)){landward=true;m.z=shore-.1;changed();return}
-    if(dz<0&&!player.air.flying&&land.valid(m.x,shore-.1)){
+    if(dz<0&&!player.air.flying&&land.valid(m.x,shore-.1)?.[1]==='sand'){
      m.z=shore-.1;clear();audio.cue?.('land');changed();return
     }
    }
@@ -182,9 +253,13 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  }
  function ascend(dt){
   if(!climb)return;
-  const c=climb,t=Math.min(1,(c.age+=dt)/.79),u=t*t*(3-2*t);
-  m.x=c.x+(c.X-c.x)*u;m.z=c.z+(c.Z-c.z)*u;m.y=c.h*Math.min(1,t*1.4);
+  const c=climb,t=Math.min(1,(c.age+=dt)/c.duration);
+  const ease=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+  // Lift along the ladder before stepping inward, then settle on the deck.
+  const u=ease((t-.34)/.66),rise=c.h===0?.11:c.rail?1.1:.19;
+  m.x=c.x+(c.X-c.x)*u;m.z=c.z+(c.Z-c.z)*u;
+  m.y=c.y+(c.h+rise-c.y)*ease(t/.57)-rise*ease((t-.7)/.3);
   if(t===1){clear();player.air.y=m.y;audio.cue?.('land');changed()}
  }
- return {ascend,get climbing(){return !!climb},dismount,vertical,swim,get depth(){return depth},get lower(){return landward},get wading(){return wet&&!arc&&!swim()},get level(){return climb?m.y:landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get diving(){return !!arc}}
+ return {ascend,pullUp,get canClimb(){return !!ledge()},get progress(){return climb?climb.age/climb.duration:0},get climbing(){return !!climb},dismount,vertical,swim,get depth(){return depth},get lower(){return landward},get wading(){return wet&&(!arc||arc.dry)&&!swim()},get level(){return climb?m.y:landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get diving(){return !!arc}}
 }

@@ -1,3 +1,5 @@
+import {swimLadders} from './courses518.js';
+import {rampHeight} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 // Timber details shared by the main pier, marina and six casting bays.
 // Every position is in metres. The walking shapes in fishing-route5166
@@ -67,7 +69,20 @@ export function span(b,x,y,z,X,Y,Z){
  }
 }
 export function rail(b,x,z,X,Z,y=2,Y=y){
- const n=Math.ceil(Math.hypot(X-x,Z-z)/2.75);
+ const d=Math.hypot(X-x,Z-z);
+ // Cut the same 1.76 m opening around each swim-up point. Interpolate
+ // both cut ends on an incline so balusters still meet the planks.
+ if(d>1.76&&Math.max(z,Z)>60)for(const [u,v] of swimLadders){
+  const f=((u-x)*(X-x)+(v-z)*(Z-z))/(d*d);
+  if(f*d<=.88||(1-f)*d<=.88)continue;
+  const xAt=t=>x+(X-x)*t,zAt=t=>z+(Z-z)*t,yAt=t=>y+(Y-y)*t;
+  if(Math.hypot(xAt(f)-u,zAt(f)-v)>.15)continue;
+  const a=f-.88/d,c=f+.88/d;
+  rail(b,x,z,xAt(a),zAt(a),y,yAt(a));
+  rail(b,xAt(c),zAt(c),X,Z,yAt(c),Y);
+  return
+ }
+ const n=Math.ceil(d/2.75);
  b.caster(false);
  for(let i=0;i<=n;i++){
   const u=i/n;
@@ -86,20 +101,51 @@ export function cleat(b){
  b.torus(0,.095,0,.087,.022,rope,halfPi,0,0,8)
 }
 
-// The XZ reference is the lip of each exit, local +Z is the sea.
-export function swimLadder(b,x,z,top,s=0){
- const piece=(u,y,v,w,h,d,c)=>s?b.box(x+s*v,y,z+u,d,h,w,c):b.box(x+u,y,z+v,w,h,d,c);
+// Assemble each ladder in the local frame of its deck lip. +Z points
+// out to sea, and the grips, reflective collars and footplates stay
+// above the crest. The rungs continue below the trough of the waves.
+function ladder(b,h){
+ const graded=h>2;
+ const steel='metal:#dceef2',orange='paint:#ff5830',grip='rubber:#1d4658';
  b.caster(false);
- for(const side of [-1,1]){
-  const u=.51*side;
-  piece(u,(top-.34)/2,.166,.101,top+1.82,.105,cream);
-  piece(u,top+.705,-.153,.122,.125,.74,gold);
-  piece(u,top+.344,-.47,.111,.72,.116,cream);
-  for(const y of [top-.13,top+.42])piece(u,y,.166,.12,.147,.126,'paint:#ed543b');
-  piece(u,top+.776,-.143,.084,.026,.263,amber)
+ for(const x of [-.49,.49]){
+  // Stainless tubing with a rolled return and amber handgrip.
+  const tube=(a,z,A,Z,r,m)=>b.tube(x,a,z,x,A,Z,r,r,m,6);
+  tube(-h-1.05,.20,.54,.20,.051,steel);
+  tube(.524,.20,.702,.122,.053,steel);
+  tube(.688,.133,.79,-.035,.053,steel);
+  tube(.78,-.015,.78,-.299,.064,amber);
+  tube(.79,-.28,.688,-.448,.053,steel);
+  tube(.702,-.437,.524,-.515,.053,steel);
+  tube(.54,-.515,-.109,-.515,.051,steel);
+  for(const y of [-.085,.32]){
+   tube(y-.084,.2,y+.084,.2,.059,orange);
+   tube(y+.084,.2,y+.13,.2,.058,cream)
+  }
+  // High sockets accommodate the 16% grade on the shore-side pier.
+  b.tube(x,-.107,-.515,x,graded?.113:.048,-.515,.131,.097,iron,8);
+  tube(graded?.114:.049,-.515,graded?.147:.082,-.515,.081,gold);
+  b.box(x,-.264,.103,.074,.093,.249,iron)
  }
- for(let y=top-.16;y> -1.09;y-=.32)piece(0,y,.166,1.032,.084,.19,gold);
- for(let k=-2;k<=2;k++)piece(k*.14,top+.015,-.598,.078,.025,.27,cream)
+ for(let y=-.16;y>=-h-1.01;y-=.32){
+  b.box(0,y,.2,.986,.069,.185,gold);
+  b.box(0,y+.041,.2,.756,.014,.133,grip);
+  b.box(0,y,.296,.427,.033,.011,amber)
+ }
+ // Flat landings have inlaid grip strips. On the inclined landing
+ // mark the top step itself to keep both handed versions instanced.
+ if(graded)b.box(0,-.114,.203,.49,.012,.084,cream);
+ else for(let i=-2;i<=2;i++)b.box(.143*i,.012,-.525,.084,.022,.384,i%2?gold:cream)
+}
+
+export function buildLadders(kit){
+ const b=kit.build('Swimming • exit ladders');
+ for(const [x,z,X,Z] of swimLadders){
+  const h=x<-40?moor.height:rampHeight(z);
+  const type=x<-40?'marina':h>2?'shore':'pier';
+  b.repeat('Ladder • '+type,x,h,z,Math.atan2(x-X,z-Z),k=>ladder(k,h))
+ }
+ b.finish()
 }
 
 export function buildHarbor(kit){
@@ -120,8 +166,9 @@ export function buildHarbor(kit){
    length-.009,.078,w/n-.009,boards[(j+z)%boards.length],0,halfPi);
   pile(b,X-.25,z,H);pile(b,center-.4,z,H);
   for(const s of [-1,1]){
-   b.box(X-.11,H+.022,z+s*.8,.126,.044,.33,gold);
-   b.box(X-.11,H+.052,z+s*.8,.098,.02,.256,amber)
+   const tip=Math.min(end-.223,z+s*.8);
+   b.box(X-.11,H+.022,tip,.126,.044,.33,gold);
+   b.box(X-.11,H+.052,tip,.098,.02,.256,amber)
   }
   b.repeat('Slip cleats',X-.941,H,z-.953,0,cleat)
  }
@@ -132,7 +179,6 @@ export function buildHarbor(kit){
   const x=center+s*1.5;
   rail(b,x,54,x,60,0,H)
  }
- swimLadder(b,center,78.1,H);
  b.finish()
 }
 
@@ -140,7 +186,7 @@ export function fishingPier(b){
  decking(b,pierPlan.edge,28,86,90);
  decking(b,28,33,77,99);
  rail(b,pierPlan.railEdge,86.1,28.12,86.1);
- rail(b,pierPlan.railEdge,89.9,23.12,89.9);rail(b,24.88,89.9,28.12,89.9);
+ rail(b,pierPlan.railEdge,89.9,28.12,89.9);
  for(const z of [77.12,98.88]){
   rail(b,28.12,z,28.12,z<86?86.10:89.90);
   rail(b,28.12,z,32.87,z)
@@ -152,6 +198,4 @@ export function fishingPier(b){
   b.repeat('Casting bay cleats',32.91,2.233,z-.909,halfPi,cleat)
  }
  for(const z of [77.43,83,88,93,98.57])for(const x of [28.42,32.58])pile(b,x,z);
-
- swimLadder(b,24,90,2)
 }
