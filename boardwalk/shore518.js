@@ -1,10 +1,10 @@
 // Quiet, local scenery. Guests don't have accounts or compete for room slots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=18cdd21ccb';
+import {batch,signInk} from './tackle.js?v=2612271115';
 
 
-import {between} from './traffic5165.js?v=18cdd21ccb';
-import {pierGate} from './land.js?v=18cdd21ccb';
+import {between} from './traffic5165.js?v=2612271115';
+import {pierGate} from './land.js?v=2612271115';
 const tau=2*Math.PI;
 const people=[
  ['lounger',21.2,18,0,{body:'fem',height:1.01,skin:'#b07650',hair:'bob',hairColor:'#381e17',top:'tank',topColor:'#10b5ba',bottomColor:'#fff9e1',glasses:'shades'}],

@@ -1,6 +1,6 @@
 import {liveRows,portrait,drawFace,votes} from './sand-scores.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign,signInk} from './tackle.js?v=18cdd21ccb';
+import {batch,sign,signInk} from './tackle.js?v=2612271115';
 import {podiums,welcome as welcomePoint} from './beach.js?v=7f56554600';
 import {sandExample,sculpture} from './sand-model.js?v=18f5be870a';
 

@@ -1,5 +1,5 @@
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=18cdd21ccb';
+import {batch,sign} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 
 const {PI,sin,cos}=Math,TAU=PI*2;

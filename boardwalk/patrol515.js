@@ -2,11 +2,11 @@ import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign,signInk} from './tackle.js?v=18cdd21ccb';
+import {batch,sign,signInk} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentals} from './beach.js?v=7f56554600';
-import * as street from './land.js?v=cd32d37c5b';
-import {directions,bearing148} from './directions.js?v=0728212e06';
+import * as street from './land.js?v=2612271115';
+import {directions,bearing148} from './directions.js?v=2612271115';
 const boostFactor=2;
 export function rentalSpeed(kind,boosted){
  return (kind==='atv'?5.27:6.65)*(boosted?boostFactor:1)

@@ -1,5 +1,5 @@
 import {tourStops,moor,hullWidth,deckLevel} from './fishing-route5166.js?v=18cdd21ccb';
-import {shopMark} from './signcraft.js?v=7f56554600';
+import {shopMark} from './signcraft.js?v=2612271115';
 // All eight casting bays face the water along the outer rail.
 import * as T from './three.js?v=18a1fb25';
 import {person} from './person.js?v=18cdd21ccb';

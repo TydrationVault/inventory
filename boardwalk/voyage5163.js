@@ -2,9 +2,9 @@ import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 // Kai’s repaired sailboat and Mack’s recovery dive share the same landmark.
 // Route stages and payouts are checkpointed by surf_step, not by these props.
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=18cdd21ccb';
+import {batch} from './tackle.js?v=2612271115';
 import {dispose} from './person.js?v=c4d75a3f08';
-import {bearing148} from './directions.js?v=c4d75a3f08';
+import {bearing148} from './directions.js?v=2612271115';
 
 const {cos,sin,PI}=Math, tau=2*PI, gold=0xffbd39, cream=0xfff7da,ink=0x092b45,
  air=0x56dadd,red=0xd33e37,wood=0x9e633c,steel=0x8097a2;

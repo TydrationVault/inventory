@@ -1,7 +1,7 @@
 // Traffic yields to walkers. Each scene owns its own car positions, so
 // roadside clearances never affect rooms, minigames or remote world state.
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=18cdd21ccb';
+import {batch} from './tackle.js?v=2612271115';
 const tau=Math.PI*2,black=0x11171f,trim=0x202c38,steel=0xadbdc4,tyre=0x19212a,glass=0x21394f;
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const smooth=n=>(n=clamp(n),n*n*(3-2*n));

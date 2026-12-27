@@ -59,6 +59,21 @@ for(const box of boxes){
   }
  }
 }
+// 5.17. A figure that joins later gets the same solid footprint. The arrow
+// drops the few links that would lead through it. Returns the way to undo it.
+export const added517=[];
+export function addSolid517(box){
+ const spots=[];
+ for(let x=Math.floor((box[0]-.32)/4);x<=Math.floor((box[1]+.32)/4);x++){
+  for(let z=Math.floor((box[2]-.32)/4);z<=Math.floor((box[3]+.32)/4);z++){
+   const key=x+64*z;
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(box);spots.push(cells.get(key))
+  }
+ }
+ cameraBoxes.push(box);added517.push(box);
+ return ()=>{for(const list of [...spots,cameraBoxes,added517]){const i=list.indexOf(box);if(i>=0)list.splice(i,1)}}
+}
 function intersects(x,z,box,r){
  const dx=Math.max(box[0]-x,0,x-box[1]),dz=Math.max(box[2]-z,0,z-box[3]);
  return dx*dx+dz*dz<r*r

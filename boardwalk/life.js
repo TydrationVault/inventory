@@ -1,5 +1,5 @@
-import {seaside} from './shore518.js?v=18cdd21ccb';
-import {visitors} from './visitors5165.js?v=18cdd21ccb';
+import {seaside} from './shore518.js?v=2612271115';
+import {visitors} from './visitors5165.js?v=2612271115';
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
@@ -66,8 +66,8 @@ export async function life(scene,signal,audio){
    mesh.receiveShadow=mesh.castShadow=true;mesh.name='Beach accessories';scene.add(mesh)
   }
  }catch(e){signal.throwIfAborted();console.warn('Beach furniture unavailable',e.message)}
- return function update(time,dt,cam,me,others,aim,quiet=false){
+ return function update(time,dt,cam,me,others,aim,quiet=false,self=null){
   shore(time,dt,cam,me,aim,quiet);
-  drive(time,dt,cam,me,others,quiet)
+  drive(time,dt,cam,me,others,quiet,self)
  }
 }

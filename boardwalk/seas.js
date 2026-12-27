@@ -1,6 +1,6 @@
 import {charterHulls,charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
-import * as land from './land.js?v=18cdd21ccb';
+import * as land from './land.js?v=2612271115';
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
 import boxes from './solids.js?v=0728212e06';
 const shore=33.09,edge=4.59,rim=radius+.62,far=83;

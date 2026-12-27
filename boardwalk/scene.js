@@ -1,10 +1,10 @@
-import {avenue} from './esplanade.js?v=18cdd21ccb';
+import {avenue} from './esplanade.js?v=2612271115';
 import {metalType} from './metal-type.js?v=7f56554600';
-import {moveFleet} from './voyage5163.js?v=18cdd21ccb';
-import {lightPier} from './lanterns.js?v=18cdd21ccb';
-import {lift517,pierGate} from './land.js?v=18cdd21ccb';
-import {batch} from './tackle.js?v=18cdd21ccb';
-import {upgradeCoast} from './architecture.js?v=7f56554600';
+import {moveFleet} from './voyage5163.js?v=2612271115';
+import {lightPier} from './lanterns.js?v=2612271115';
+import {lift517,pierGate} from './land.js?v=2612271115';
+import {batch} from './tackle.js?v=2612271115';
+import {upgradeCoast} from './architecture.js?v=2612271115';
 import {centerZ} from './dock.js?v=7f56554600';
 import * as T from './three.js?v=18a1fb25';
 // A fluted iron pair sits directly over the tapered handrails. The enamel

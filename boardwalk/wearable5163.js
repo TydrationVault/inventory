@@ -4,7 +4,7 @@ import * as T from './three.js?v=18a1fb25';
 import {dress,wearableSlot516} from './wardrobe.js?v=18cdd21ccb';
 
 import {mastery} from './mastery.js?v=c4d75a3f08';
-import {batch} from './tackle.js?v=18cdd21ccb';
+import {batch} from './tackle.js?v=2612271115';
 
 // Bag placements persist the prize key, Vault placements persist the item name.
 // Normalize both forms at the presentation boundary. Never rewrite inventory.

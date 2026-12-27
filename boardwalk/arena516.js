@@ -2,9 +2,9 @@ import {ringside,saluteRig} from './ringside.js?v=6e00a677e9';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {amount,radial} from './controls.js?v=cd32d37c5b';
+import {amount,radial} from './controls.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=18cdd21ccb';
+import {batch,signInk} from './tackle.js?v=2612271115';
 import {person} from './person.js?v=519c85d9ec';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
 const accents=[0x2477ff,0xff486a],cut=(x,a,b)=>Math.min(b,Math.max(a,x)),round=x=>Math.round(x*100)/100;
@@ -1748,13 +1748,13 @@ export function arenaFacade(env){
   btn(menu,'Players',showPlayers12,'wide');
   btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
   btn(menu,'Meet the trainer',trainer,'wide');
-  lane(['Watch',choice,'Cheer',()=>{hide();actedAt=performance.now()+2600},
+  lane(['Watch',choice,'Cheer',()=>{hide();emote517('cheer')},
    'Standings',()=>stats(),'Fruit bar',()=>{hide();api.bar()}]);
   btn(menu,'Exit Arena',()=>leave(),'wide')
  }
  function choice(){
   card('Ringside','Watch from the front row or take the stairs beside the ring. You can come and go during a match.');
-  lane(['Take a seat',()=>place('sit'),'Upper deck',()=>place('rail'),'Ground floor',()=>place('walk'),'Cheer',()=>{hide();actedAt=performance.now()+2600}]);
+  lane(['Take a seat',()=>place('sit'),'Upper deck',()=>place('rail'),'Ground floor',()=>place('walk'),'Cheer',()=>{hide();emote517('cheer')}]);
   const games=live();
   if(!games.length)btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
   for(const d of games)btn(menu,labels(d),()=>place('sit',d.id),'wide gold');
@@ -1797,7 +1797,7 @@ export function arenaFacade(env){
    change(fightTab,!shop);change(shopTab,shop);
    play.hidden=shop;manage.hidden=!shop;menu.scrollTop=0
   }
-  choose(false);
+  choose(false);window.quests517?.hall(nav);
   if(d.list.length){
    const label=node(play,'label','hPick');
    const art=node(label,'img');art.alt='';
@@ -1850,6 +1850,11 @@ export function arenaFacade(env){
   btn(orbitTools,'−',()=>zoomBy(.202)).setAttribute('aria-label','Zoom out');
   btn(orbitTools,'Centre',centreSeat);
   btn(orbitTools,'+',()=>zoomBy(-.202)).setAttribute('aria-label','Zoom in');
+  if(window.quests517){
+   // 5.17. Stories ask for a wave or a clap in here. Same smiley and wheel as outside.
+   const face=btn(layer,'',emotes517,'hEmote');face.setAttribute('aria-label','Emotes');face.title='Emotes';
+   face.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 9v1m8-1v1M7.5 14Q12 20 16.5 14"/></svg>'
+  }
   const pad=node(layer,'div','hstick');joy=node(pad,'i');summary=node(layer,'div','hscore');msg=node(layer,'div','hmsg');msg.setAttribute('role','status');
   menu=node(layer,'section','hcard');menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Arena');menu.hidden=true;
   pad.onpointerdown=e=>{if(stick!=null)return;pad.setPointerCapture(e.pointerId);stick=e.pointerId;pad.onpointermove(e)};
@@ -1961,6 +1966,7 @@ export function arenaFacade(env){
    e.preventDefault();e.stopImmediatePropagation();
    if(e.code==='KeyR')centreSeat();else zoomBy(['Equal','NumpadAdd'].includes(e.code)?-.12:.12);return
   }
+  if(e.code==='KeyB'&&window.quests517){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)emotes517();return}
   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE'].includes(e.code)){
    e.preventDefault();e.stopImmediatePropagation();if(e.code==='KeyE'){if(!e.repeat)near()()}else keys.add(e.code)
   }
@@ -1977,6 +1983,18 @@ export function arenaFacade(env){
  });
  listen('pointerlockerror',()=>{if(drag)drag.pending=false});
  listen('visibilitychange',()=>{if(inside){release();padIndex=null}});
+ // An emote plays for a moment and everybody in the hall sees it. Older pages
+ // read an unknown pose as standing.
+ const poses517=new Set(['wave','dance','laugh','clap','cheer','point','thumbs']);
+ let acted517='cheer';
+ function emotes517(){if(inside&&!fighting&&menu.hidden&&!mounted()){release();BWSocial.wheel()}}
+ function emote517(k){
+  if(!inside||fighting)return false;
+  if(!k){actedAt=0;return true}
+  if(k==='sit')place('sit');
+  else if(poses517.has(k)){acted517=k;actedAt=performance.now()+2600}
+  return true
+ }
  function stickPad(dt){
   const pad=BWPad.current();
   if(!pad){padIndex=null;return [0,0]}
@@ -1988,7 +2006,8 @@ export function arenaFacade(env){
    const el=document.activeElement;
    if(((menu.hidden?layer:menu).contains(el)||el?.closest('#req9'))&&el.matches('button')&&el.offsetWidth)el.click();
    else if(menu.hidden)near()()
-  }else if([12,13,14,15].some(hit)){
+  }else if(window.quests517&&menu.hidden&&!mounted()&&hit(BWPad.button('emote')))emotes517();
+  else if([12,13,14,15].some(hit)){
    const btns=[...document.querySelectorAll('#req9 button'),...(menu.hidden?layer:menu).querySelectorAll('button,select')].filter(x=>x.offsetWidth&&!x.disabled);
    const idx=btns.indexOf(document.activeElement),dir=hit(12)||hit(14)?-1:1;
    if(document.activeElement?.tagName==='SELECT'&&(hit(14)||hit(15))){
@@ -2084,7 +2103,7 @@ export function arenaFacade(env){
  function packet(){
   if(stopped&&!inside){stopped=false;return {off:true}}
   if(!inside)return;
-  const now=performance.now(),p=local.pivot.position,d={x:round(p.x),y:round(p.y),z:round(p.z),r:round(local.pivot.rotation.y),pose:performance.now()<actedAt?'cheer':pose};
+  const now=performance.now(),p=local.pivot.position,d={x:round(p.x),y:round(p.y),z:round(p.z),r:round(local.pivot.rotation.y),pose:performance.now()<actedAt?acted517:pose};
   if(fighting){
    d.duel=api.sample();d.busy=true;
    const run=api.run;
@@ -2099,7 +2118,7 @@ export function arenaFacade(env){
   if(![d.x,d.y,d.z,d.r].every(Number.isFinite)||Math.abs(d.x)>edgeX+.05||d.z<north-.05||d.z>south+.05||Math.abs(d.r)>40||d.y<0||d.y>upperY+.05)return;
   if(!fighting&&!podium&&!openId&&d.champ&&others.has(id)&&typeof d.champ.id==="string"&&/^(duel|training)\d{1,18}$/.test(d.champ.id)&&!completed.has(d.champ.id)&&api.valid(d.champ.hero))
     finish66(d.champ.id,d.champ.hero,false);
-  peers.set(id,{x:d.x,y:d.y,z:d.z,yaw:d.r,pose:d.pose==='sit'?'sit':d.pose==='cheer'?'cheer':null,busy:!!d.busy,until:performance.now()+4300,duel:verify(d.duel,api)})
+  peers.set(id,{x:d.x,y:d.y,z:d.z,yaw:d.r,pose:d.pose==='sit'?'sit':poses517.has(d.pose)?d.pose:null,busy:!!d.busy,until:performance.now()+4300,duel:verify(d.duel,api)})
  }
  function live(){
   const all=new Map();
@@ -2244,7 +2263,7 @@ export function arenaFacade(env){
    o.pivot.visible=!(self&&(fighting||pose!=='walk'||boom<.82)||peer?.busy||fighting&&p.z>4);
    o.shade.visible=!!o.model&&(p.y===0||p.y===upperY);
    if(o.label)o.label.plate.quaternion.copy(camera.quaternion).premultiply(o.pivot.quaternion.clone().invert());
-   const anim=npc?(Math.cos(time+Math.sign(p.x))>.94?'wave':null):self?(now<actedAt?'cheer':pose==='sit'?'sit':null):peer.pose;
+   const anim=npc?(Math.cos(time+Math.sign(p.x))>.94?'wave':null):self?(now<actedAt?acted517:pose==='sit'?'sit':null):peer.pose;
    if(o.model){
     o.model.act(anim,time);
     const footfall=o.model.update(dt,dist);
@@ -2269,7 +2288,7 @@ export function arenaFacade(env){
   if(!inside||fighting||!local||!p||p.busy||p.duel||p.off||p.until<=performance.now()||!others.has(id))return Infinity;
   return local.pivot.position.distanceTo(new V(p.x,p.y,p.z))
  }
- window.openArena516=start;window.hall516={place12,get inside(){return inside},start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
+ window.openArena516=start;window.hall516={place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
  return {tick,dispose,voiceRange,hasVisitor:id=>peers.has(id)}
 }
 

@@ -1,16 +1,16 @@
 import {roomTile,finishRoom,planeFinish} from './villa-materials.js?v=0728212e06';
 import {furniture} from './interiors5164.js?v=0728212e06';
-import {wearable,isWearable,capeDisplay} from './wearable5163.js?v=a2b5714a53';
-import {decor515} from './decor515.js?v=18cdd21ccb';
-import {armorStand} from './stand515.js?v=18cdd21ccb';
+import {wearable,isWearable,capeDisplay} from './wearable5163.js?v=2612271115';
+import {decor515} from './decor515.js?v=2612271115';
+import {armorStand} from './stand515.js?v=2612271115';
 import {playerAsset} from './player-asset.js?v=0728212e06';
-import {shelves} from './shelf.js?v=18cdd21ccb';
+import {shelves} from './shelf.js?v=2612271115';
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
 import * as T from './three.js?v=18a1fb25';
-import {miniature} from './miniatures.js?v=a2b5714a53';
-import {icon} from './catch-art.js?v=d4719300';
-import {batch as part} from './tackle.js?v=18cdd21ccb';
+import {miniature} from './miniatures.js?v=2612271115';
+import {icon} from './catch-art.js?v=2612271115';
+import {batch as part} from './tackle.js?v=2612271115';
 
 const pi=Math.PI, tau=pi*2, clamp=(a,b,c)=>Math.max(b,Math.min(c,a));
 const ivory=0xfff5de, ink=0x14334a, ocean=0x096778, wood=0x975434, oak=0xcf945d,

@@ -9,6 +9,8 @@ const shops=[
  [/sand sc/i,'castle','#a7572c','#673622','#ffda8c'],
  [/rental|ATV/i,'wheel','#244661','#101f38','#ffa556'],
  [/welcome|tour/i,'compass','#176754','#10384a','#ffe0a5'],
+ [/^Dot/,'cans','#a13a72','#3d1b4c','#ffd766'],
+ [/^Juniper/,'home','#3f7a4c','#1d3f35','#ffe3a3'],
  [/ring toss/i,'ring','#bc4231','#681828','#ffda76'],
  [/can knock/i,'cans','#007667','#10373b','#9affe0'],
  [/hoop shot/i,'ball','#255aa0','#171f44','#ffb764'],
@@ -38,6 +40,8 @@ export function etch(g,k,x,y,size,color=gold){
  }else if(k==='castle'){
   g.fillRect(-.85,-.45,1.70,1.07);for(let i=-1;i<=1;i++)g.fillRect(i*.68-.18,-.75,.36,.45);
   g.fillStyle=ink;ellipse(0,.33,.207,.35);g.fillRect(-.21,.33,.42,.34)
+ }else if(k==='home'){
+  path([[-.95,-.06],[0,-.9],[.95,-.06]]);g.fillRect(-.66,-.06,1.32,.86);g.fillStyle=ink;g.fillRect(-.2,.2,.4,.6)
  }else if(k==='cans'){
   for(const [x,y] of [[-.69,.72],[.09,.72],[-.30,-.10]])g.fillRect(x,y-.72,.60,.72)
  }else{

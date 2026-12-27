@@ -1,11 +1,11 @@
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
-import {tiki} from './tiki.js?v=18cdd21ccb';
-import {supply} from './supply.js?v=18cdd21ccb';
-import {directions,bearing148} from './directions.js?v=0728212e06';
+import {tiki} from './tiki.js?v=2612271115';
+import {supply} from './supply.js?v=2612271115';
+import {directions,bearing148} from './directions.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=18cdd21ccb';
-import {homeRoom} from './home-room.js?v=18cdd21ccb';
-import {companions,lesson,collars,breeds} from './companions.js?v=18cdd21ccb';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=2612271115';
+import {homeRoom} from './home-room.js?v=2612271115';
+import {companions,lesson,collars,breeds} from './companions.js?v=2612271115';
 import {kiosks,vaultCenter,wheelStand} from './layout.js?v=0728212e06';
 
 import {rentals,welcome,podiums} from './beach.js?v=7f56554600';
@@ -36,6 +36,8 @@ export function neighborhood(env){
   present(id){return id===me||(!room?.preview||env.others.has(id))&&!env.others.get(id)?.touring},
   local:p=>shift(p,-1),world:p=>shift(p,1)
  };
+ // 5.17. The story module adds its figures and badges here once it is loaded.
+ town.env517={scene,cam,m,signal,refresh};
  const dogs=town.dogs=companions(env,town);
  function shift(p,k){
   if(!offset||room?.preview)return p;
@@ -103,11 +105,12 @@ export function neighborhood(env){
    if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
    return null
   }
+  const friend517=town.people517?.near();if(friend517)return friend517;
   if(m.z>5.96&&m.z<9.2&&Math.abs(m.x-19.5)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
   if(m.z< -23&&Math.abs(m.x-22)<4.1)return station('arena','Enter The Arena');
   if(Math.abs(m.x-rentals.x)<2.65&&Math.abs(m.z-rentals.z)<2.86)return station('rentals','Beach Rentals');
   if(supplyArc.near(m,2.16,2.93))return station('market','Pier Supply');
-  if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer','Pet Trainer');
+  if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer',town.people517?'Pet Trainer · Rosie':'Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
    for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6||Math.abs(m.x-sx[i]-signOffsets[i])<1.7)return station('house',i===1?'Free Studio':i===2?'Cottage':'Beach House',{key:keys[i]})
   }
@@ -153,7 +156,7 @@ export function neighborhood(env){
   }
   pip.tick(t,dt,approach,spoke);
   if(!approach)hello=false;
-  room?.tick(t,cam.position);coach.tick(t,dt,b,town.demo);dogs.tick(t,dt);
+  room?.tick(t,cam.position);coach.tick(t,dt,b,town.demo);dogs.tick(t,dt);if(!room)town.people517?.tick(t,dt);
   if(town.demo&&!room){
    // Keep the pair above the bottom lesson card even on small phones.
    // Hide only local render groups while the camera is in the audience.
@@ -257,6 +260,7 @@ export function neighborhood(env){
   else if(a?.id==='arena'&&hit({x:22,y:0,z:-27.5},160,1.82))stationHit=a;
   else if(a?.id==='tiki'&&hit({x:19.5,y:0,z:4.87},130,2.15))stationHit=a;
   else if(a?.id==='market'&&hit({x:supplyArc.x,y:2,z:supplyArc.z},122,1.35))stationHit=a;
+  else if(a?.id==='person517'&&hit(a,96,1.1))stationHit=a;
   else if(a?.id==='trainer'&&hit({x:petArc.x,y:2,z:petArc.z},115,1))stationHit=a;
   // A mouse down/up without a drag may drink. Never steal a pet, home,
   // trainer, player or menu interaction, and keep touch look independent.
