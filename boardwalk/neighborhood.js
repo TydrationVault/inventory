@@ -1,11 +1,11 @@
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
-import {tiki} from './tiki.js?v=0728212e06';
-import {supply} from './supply.js?v=0728212e06';
+import {tiki} from './tiki.js?v=18cdd21ccb';
+import {supply} from './supply.js?v=18cdd21ccb';
 import {directions,bearing148} from './directions.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
-import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=0728212e06';
-import {homeRoom} from './home-room.js?v=0728212e06';
-import {companions,lesson,collars,breeds} from './companions.js?v=0728212e06';
+import {housesView,signOffsets,walkIn,penthouseDeck} from './houses-view.js?v=18cdd21ccb';
+import {homeRoom} from './home-room.js?v=18cdd21ccb';
+import {companions,lesson,collars,breeds} from './companions.js?v=18cdd21ccb';
 import {kiosks,vaultCenter,wheelStand} from './layout.js?v=0728212e06';
 
 import {rentals,welcome,podiums} from './beach.js?v=7f56554600';
@@ -114,12 +114,16 @@ export function neighborhood(env){
   return null
  }
  // Path uses the real openings, including the stairs and the street rail.
- function route(key){
+ function route(key,stop66){
   if(room&&key!=='vault'&&key!=='door')return null;
   const a=room?(key==='vault'?room.vault:room.exit):null;
-  if(!a&&!points[key])return null;
-  const [tx,tz]=a?[a.x,a.z]:points[key];
-  const {x,z,hint}=room?{x:tx,z:tz,hint:""}:direct(m,key,tx,tz);
+  const target=stop66&&key.startsWith("fishTour66-")?[stop66.x,stop66.z]:points[key];
+  if(!a&&!target)return null;
+  const [tx,tz]=a?[a.x,a.z]:target;
+  // Visitors must approach the boat from land. Never point across open
+  // water from the pier or encourage a swim under the deck.
+  const gangway=key==="fishTour66-9"&&(m.z<30||m.z<37.56&&Math.abs(m.x-tx)>.83||Math.abs(m.x-tx)>1.65);
+  const {x,z,hint}=room?{x:tx,z:tz,hint:""}:gangway?direct(m,key+"-ramp",tx,30.4):direct(m,key,tx,tz);
   const vec=new T.Vector3(x,(a?a.y:street.surface(x,z)?.[0]||0)+1.4,z);
   const v=vec.clone().applyMatrix4(cam.matrixWorldInverse);vec.project(cam);
   return {x:vec.x,y:vec.y,aim:{x,z},angle:bearing148(cam,m,{x,z}),front:v.z<0,meters:Math.round(Math.hypot(tx-m.x,tz-m.z)),hint}

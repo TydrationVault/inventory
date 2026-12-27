@@ -1,6 +1,6 @@
 // Coil, swept plates, membrane fins and hinged-looking jaws are modeled
 // directly around a spine. Coordinates are shared by owner and visitors.
-import {batch} from './tackle.js?v=0728212e06';
+import {batch} from './tackle.js?v=18cdd21ccb';
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,tau=2*pi;
 function oval(b,x,y,z,u,v,w,color,tilt=0,n=16){
  function p(i,j){

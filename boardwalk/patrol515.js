@@ -1,10 +1,11 @@
+import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
 // are attached to the same local pivot as the rider, on every client.
 import * as T from './three.js?v=18a1fb25';
-import {batch,sign} from './tackle.js?v=0728212e06';
-import {person,dispose} from './person.js?v=0728212e06';
+import {batch,sign} from './tackle.js?v=18cdd21ccb';
+import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentals} from './beach.js?v=7f56554600';
-import * as street from './land.js?v=0728212e06';
+import * as street from './land.js?v=18cdd21ccb';
 import {directions,bearing148} from './directions.js?v=0728212e06';
 const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -39,12 +40,14 @@ const obstacle516=[
  [36.8,37.2,12.05,12.45],[38.28,40.99,12.05,12.95]
 ];
 function bikeLane(x,z){
+ if(z>moor.start-.92&&Math.abs(x-moor.x)<2.14)return false;
  if(x< -38||x>36||z<10.7||z>31.89)return false;
  if(Math.abs(x)<5.15)return z>22.16&&z<23.86;
  for(const [a,b,c,d] of obstacle516)if(x>a-.94&&x<b+.94&&z>c-.94&&z<d+.94)return false;
  return true
 }
 function channelLane(x,z){
+ if(z<moor.bow+1.5&&Math.abs(x-moor.x)<3.42)return false;
  // The round platform ends at z=76, with the beach at z=33.
  // Keep clear of hulls, dock supports and casting points.
  return x>=-35.4&&x<=35.4&&z>=33.49&&z<=82.79&&

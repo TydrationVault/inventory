@@ -1,38 +1,40 @@
+import {charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 import {loadInteriors} from './interiors5164.js?v=0728212e06';
-import {parcels} from './parcels5164.js?v=0728212e06';
-import {arenaFacade} from './arena516.js?v=0728212e06';
-import {mountWheel516} from './wheel516.js?v=0728212e06';
-import {vaultStage} from './vault-stage.js?v=0728212e06';
-import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=0728212e06';
+import {parcels} from './parcels5164.js?v=18cdd21ccb';
+import {arenaFacade,speakerBadge} from './arena516.js?v=18cdd21ccb';
+import {mountWheel516} from './wheel516.js?v=18cdd21ccb';
+import {vaultStage} from './vault-stage.js?v=18cdd21ccb';
+import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=18cdd21ccb';
 import {enterCourt} from './court.js?v=0728212e06';
-export {previewDog} from './pet-preview.js?v=0728212e06';
+export {previewDog} from './pet-preview.js?v=18cdd21ccb';
 export {dogPortrait} from './player-asset.js?v=0728212e06';
-export {reelChallenge} from './reeling.js?v=0728212e06';
-import {sandBeach} from './sand-beach.js?v=0728212e06';
+export {reelChallenge,fishingTap} from './reeling.js?v=18cdd21ccb';
+import {sandBeach} from './sand-beach.js?v=18cdd21ccb';
 import {tourPanel} from './tour.js?v=0728212e06';
 export {shoreAction} from './beach.js?v=7f56554600';
 export const loadSand=()=>import('./contest.js?v=0728212e06');
 export {activity} from './activity.js?v=430d7eecf9';
 import {kiosks,nearestGame,wheelStand} from './layout.js?v=0728212e06';
-export {loadGame} from './fair.js?v=0728212e06';
-import {fairground} from './fair.js?v=0728212e06';
-import {separate,fishingAccess,castYaw} from './spacing.js?v=18a1fb25';
+export {loadGame} from './fair.js?v=18cdd21ccb';
+import {fairground} from './fair.js?v=18cdd21ccb';
+import {separate,fishingAccess,castYaw} from './spacing.js?v=18cdd21ccb';
 // TYdration Vault • Boardwalk 5.12. Only public appearance and motion belong here.
-import {pier,rod,spots,shop} from './tackle.js?v=0728212e06';
+import {pier,rod,spots,shop,fishingTour} from './tackle.js?v=18cdd21ccb';
 import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech} from './social.js?v=95408f1d';
 import {icon} from './catch-art.js?v=d4719300';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
-import {life} from './life.js?v=0728212e06';
+import {life} from './life.js?v=18cdd21ccb';
+import {streetTraffic} from './traffic5165.js?v=18cdd21ccb';
 import boxes516 from './solids.js?v=0728212e06';
-import * as street from './land.js?v=0728212e06';
-import {valid,slots,clamp,surface} from './land.js?v=0728212e06';
-import {neighborhood,tourHeight} from './neighborhood.js?v=0728212e06';
-import {clearWardrobe} from './wardrobe.js?v=0728212e06';
-import {person,dispose} from './person.js?v=0728212e06';
-import {coast} from './scene.js?v=0728212e06';
-import {controls} from './controls.js?v=0728212e06';
-import {soundscape} from './audio.js?v=0728212e06';
+import * as street from './land.js?v=18cdd21ccb';
+import {valid,slots,clamp,surface} from './land.js?v=18cdd21ccb';
+import {neighborhood,tourHeight} from './neighborhood.js?v=18cdd21ccb';
+import {clearWardrobe} from './wardrobe.js?v=18cdd21ccb';
+import {person,dispose} from './person.js?v=18cdd21ccb';
+import {coast} from './scene.js?v=18cdd21ccb';
+import {controls} from './controls.js?v=18cdd21ccb';
+import {soundscape} from './audio.js?v=18cdd21ccb';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
@@ -107,7 +109,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
- let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,dead=false,time=0,prev=0,paused=false,delay=0;
+ let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,course,dead=false,time=0,prev=0,paused=false,delay=0;
  let town,surf,facade516,vaultStation,room=null,adaptive=1,lag=0,easy=0;
  const surface=(...p)=>(room||street).surface(...p);
  const valid=(...p)=>(room||street).valid(...p);
@@ -118,7 +120,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  const meId=idOf(me),m=prepare(me);m.moving=false;
  m.jump=validJump(me.jump)?me.jump:0;
  m.y=support(m.x,m.z)[0];
- let castPitch=null,restorePitch=null;
  let drive=0,yaw=m.yaw,pitch=.158,boom=0,radius=0,desired=0,width=1,height=1;
  const baseRadius=()=>cam.aspect<.9?4.35:3.95;
  function zoom(amount){desired=clamp((desired||baseRadius())*Math.exp(amount),1.65,9)}
@@ -150,7 +151,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // Resolve the spawn before mutating world state. No interior coordinate
   // goes to the legacy outdoor movement channel.
   if(next&&surf?.wet||!(next||street).valid(at.x,at.z))return false;
-  room=next;input.cancelRun?.();pitch=.16;restorePitch=null;desired=radius=0;
+  room=next;input.cancelRun?.();pitch=.16;desired=radius=0;
   if(!relocate(at))return false;
   for(const a of others.values()){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';clearSpeech(a)}
   if(!room)broadcast();
@@ -189,11 +190,18 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function nameplate(a){
   const badge=a.wear?.title,champion=badge==='Boardwalk Champion'||badge==='Sand Master';
-  if(a.id===meId&&!champion){a.tag?.remove();a.tag=null;return}
+  if(a.id===meId&&!champion&&!a.talking){a.tag?.remove();a.tag=null;return}
   const tag=a.tag??=label();
   tag.firstElementChild.hidden=!champion;
   tag.firstElementChild.textContent=champion?badge:'';
-  tag.lastElementChild.textContent=a.username;
+  const solo=a.id===meId&&!champion;
+  if(a.talking){
+   const badge=tag.querySelector('.talking5166')||speakerBadge(true);
+   badge.style.marginInlineEnd=solo?'0':'5px';
+   tag.insertBefore(badge,tag.lastElementChild)
+  }else tag.querySelector('.talking5166')?.remove();
+  tag.style.padding=solo?'2px':'4px 9px 5px';tag.style.borderRadius=solo?'50%':'10px';
+  tag.lastElementChild.textContent=solo?'':a.username;
   tag.style.borderColor=champion?'#ffc954':'#d8faff66';a.mid=0
  }
  function attach(rec,p){
@@ -313,26 +321,21 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   return !!(!dead&&a&&present(a)&&speak(root,a,text))
  }
  const isFishing=kind=>has(fishing,kind);
- function nearby(){return room||surf?.wet||player?.air?.flying?{spot:-1}:fishingAccess(m,meId,others,spots,shop,isFishing)}
+ function nearby(){return room||surf?.wet||player?.air?.flying?{spot:-1}:fishingAccess(m,meId,others,spots,shop,isFishing,course?.id)}
  function act(id,kind,elapsed=0){
   const a=actorFor(id);
   if(!a||dead||kind!=null&&(typeof kind!=='string'||!has(emotes,kind)&&!has(fishing,kind)))return false;
   if(kind&&a===player&&(a.air.flying||surf?.wet))return false;
   if(a===player&&kind==='equip'&&nearby().spot<0)return false;
-  if(a===player&&!isFishing(kind)&&castPitch!=null){
-   if(Math.abs(pitch-.58)<.002)restorePitch=castPitch;
-   castPitch=null
-  }
   if(a===player&&kind)input?.cancelRun?.();
   a.kind=kind||null;a.elapsed=Number.isFinite(elapsed)?clamp(elapsed,0,3600):0;
   if(has(fishing,kind)){
+   // Face the rod toward the bay, leaving the player's camera alone
+   // through equip, cast, wait, hook, reel and the next cast.
    a.target.yaw=castYaw(a.target,spots);
    if(a!==player)a.target.moving=false;
    if(a===player){
     if(a.elapsed<.15)audio.cue?.(kind);
-    if(kind==='cast'||kind==='equip'||kind==='wait'){
-     castPitch??=pitch;restorePitch=null;yaw=a.target.yaw;pitch=.58;
-    }
    }
   }
   return true
@@ -516,7 +519,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     a.line(a.kind,a.elapsed,a.model,a.striped?-rank:rank)
    }
   }
-  a.spot.visible=!wet&&(!!room||floor[0]===0||floor[0]===2);
+  a.spot.visible=!wet&&(!!room||floor[0]===0||floor[0]===2||charterDeck(p.x,p.z));
   a.spot.position.y=.019-a.air.lift;
   a.spot.scale.setScalar(1-.18*Math.min(1,a.air.lift));
   if(self){
@@ -534,8 +537,12 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const sx=1/cam.projectionMatrix.elements[0],sy=1/cam.projectionMatrix.elements[5];
   const padX=1.9*Math.hypot(1,sx),padY=1.9*Math.hypot(1,sy);
   for(const a of crowd){
+   // Include the badge in label measurement and bubble collision handling.
+   const talking=!a.view&&!window.hall516?.inside&&!!window.vSpeaking66?.(a===player?'local':a.id);
+   if(talking!==!!a.talking){a.talking=talking;nameplate(a)}
    a.anchor=null;const tag=a.tag,p=a.pivot.position;
    if(!tag)continue;
+   if(window.hall516?.inside){tag.style.display='none';continue}
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
@@ -633,13 +640,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const plaza516=!room&&Math.abs(m.x-22)<12&&m.z< -11;
    const lookUp=!room&&(plaza516||!surf.wet&&pitch<-.14||Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22);
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?-1.21:-.14,.96+.44*rail);
-   // Leave the low angle on the bobber while fishing, then gently return to
-   // eye level. A manual camera adjustment always takes precedence.
-   if(dy)restorePitch=null;
-   if(restorePitch!=null){
-    pitch=approach(pitch,restorePitch,1-Math.exp(-dt*14));
-    if(Math.abs(pitch-restorePitch)<.001)restorePitch=null
-   }
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
    const oldX=m.x,oldZ=m.z;
    const tookOff=!surf.wet&&surf.pose==='idle'&&!paused&&jump&&!player.air.land&&headroom(m.x,m.z)+surface(m.x,m.z)[0]>m.y+player.model.clearance+.08&&beginJump(player.air,town?.bar?.active()==='sunset');
@@ -680,6 +680,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     separate(walkers,room?.preview?street.valid:valid)
    }else if(room?.preview)separate(crowd.slice(1),street.valid);
    else separate(crowd,valid);
+   const traffic=!room&&!surf.wet&&streetTraffic.get(scene);
+   if(traffic)traffic.slide(player.position,valid,oldX,oldZ);
    m.x=player.position.x;m.z=player.position.z;
    const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    const moved=walking&&displaced;
@@ -708,7 +710,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // At full pinch zoom leave room for the phone cutout, prompts and tall hats.
    if(touchPrompt?.matches&&!room&&!surf.wet)D.y+=.14*clamp((2.25-radius)/.6,0,1);
    // Keep the desired distance while a wall shortens the actual boom.
-   const tilt=surf.sea.depth>.42?pitch:Math.max(pitch,-Math.asin((surf.wet?.42:1)/radius));
+   let tilt=surf.sea.depth>.42?pitch:Math.max(pitch,-Math.asin((surf.wet?.42:1)/radius));
+   if(traffic)tilt+=traffic.tilt(D,-s,c,radius,tilt,dt);
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
    if(surf.voyage.riding){B.x-=c*1.45;B.z-=s*1.45}
    // Prefer the shoulder away from the Bait & Tackle sign. A nearby
@@ -801,6 +804,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
+   course?.tick(time,cam,p,!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
    stall(dt,time,p);fair?.update?.(dt,time,m);water(time);water.depth517(cam,time);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    ambient?.(time,dt,cam,p,others,quiet?null:town?.aim148,quiet);
    if(!arcade){vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
@@ -846,6 +850,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    task(life(scene,signal,audio).catch(e=>{signal.throwIfAborted();console.warn('Boardwalk scenery',e.message);return null}),.08),task(pier(scene,signal),.05),task(player.load,all.length ? .26 : .46),
    loadInteriors(signal),...all.map(a=>task(a.load.catch(()=>null),.20/all.length))]);
   signal.throwIfAborted();water.setLight(prefs.light);
+  course=fishingTour(scene);
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,
     renderer,refresh(){renderer.shadowMap.needsUpdate=true},valid,surface});
   surf=surfRoute({scene,cam,signal,touring:()=>!!tour,root,m,player,audio,prefs,others,
@@ -861,6 +866,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separate(crowd,valid);m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
+   questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;

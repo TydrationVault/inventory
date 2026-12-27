@@ -1,12 +1,12 @@
 // Local visitors follow complete trips. They share player rigs and the
 // walking surface, but never acquire a player ID or call a game action.
 import * as T from './three.js?v=18a1fb25';
-import {person,dispose} from './person.js?v=0728212e06';
-import {valid,surface} from './land.js?v=0728212e06';
+import {person,dispose} from './person.js?v=18cdd21ccb';
+import {valid,surface} from './land.js?v=18cdd21ccb';
 import {kiosks} from './layout.js?v=0728212e06';
-import {leisureCraft} from './patrol515.js?v=0728212e06';
-import {transport,between} from './traffic5165.js?v=0728212e06';
-import {batch} from './tackle.js?v=0728212e06';
+import {leisureCraft} from './patrol515.js?v=18cdd21ccb';
+import {transport,between} from './traffic5165.js?v=18cdd21ccb';
+import {batch} from './tackle.js?v=18cdd21ccb';
 
 const PI=Math.PI,tau=2*PI;
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),smooth=n=>(n=clamp(n),n*n*(3-2*n));
@@ -40,11 +40,11 @@ function character(scene,signal,id,contact){
  }).catch(err=>{if(!signal.aborted)console.warn('Visitor unavailable',err.message)});
  return actor
 }
-function visible(g,cam,me,dt,radius=.47,d=53){
+function visible(g,cam,me,dt,radius=.47,d=120){
  const p=g.root.position,v=g.sample.copy(p);v.y+=.95;v.applyMatrix4(cam.matrixWorldInverse);
  const depth=-v.z,margin=radius+1.1,proj=cam.projectionMatrix.elements;
  g.root.visible=!!g.model&&depth>-.35&&depth<d&&Math.abs(v.x)<depth/proj[0]+margin&&Math.abs(v.y)<depth/proj[5]+margin&&
-  !between(cam,me,p,radius,radius,1.97);
+  (!!g.route||!between(cam,me,p,radius,radius,1.97));
  if(!g.root.visible){g.fresh=true;return false}
  g.age+=dt;
  return g.fresh||g.age>=(depth>31?.096:depth>15?.049:.023)
@@ -53,7 +53,7 @@ function animate(g,t,walk,motion,stage=''){
  const p=g.root.position,model=g.model,dt=g.fresh?.03:Math.min(.143,g.age);
  const dist=walk&&!g.fresh?Math.min(2.2*dt,g.last.distanceTo(p)/g.s):0;
  model.surf(stage,t);model.act(motion?.kind||null,motion?.t||0);
- model.update(dt,dist,dist/dt);
+ model.update(dt,dist,dt>0?dist/dt:0,undefined,g.duck||0);
  g.last.copy(p);g.age=0;g.fresh=false
 }
 const lines=[
@@ -157,9 +157,9 @@ export function itinerary(stop,booth,i){
  const shore=stop>0?5.43:stop<-10?-19.36:-3.66;
  const centre=stop>0?1.14:stop<-10?-.96:.07;
  const x=centre+offset*.698;
- const steps=[[entry,-17.84],[entry,-17.12],[entry+offset*.55,-15.66],[entry+offset*.55,-9.72],
+ const steps=[[entry,-18.72],[entry,-17.12],[entry+offset*.55,-15.66],[entry+offset*.55,-9.72],
  [shore+offset*.55,-9.72],[shore+offset*.55,-9.4],[shore+offset*.55,-6],[shore+offset*.55,-4.85],[x,-3.56],[x,1],[x,8],[x,31.95],[x,39],[x,44.04],[x-.69,48],
-  local(booth,offset*.8,5.21),local(booth,offset,i===0?1.254:i===3?2.32:2.05)];
+  local(booth,offset*.8,5.21),local(booth,[-1.14,1.14,-1.67,1.67][i],i<2?1.4:2.42)];
  const route=[];
  let length=0;
  for(const [x,z] of steps){
@@ -175,25 +175,44 @@ export function itinerary(stop,booth,i){
  }
  return {walk,length}
 }
-function steering(g,base,yaw,dt,locals,walk){
- const [x,z]=base,root=g.root,p=root.position;
+// Yield through movement. Followers do not enter any gameplay collision set,
+// and an approaching player never changes a pedestrian's render visibility.
+function steering(g,base,yaw,dt,locals,cam,door){
+ const [x,z]=base,root=g.root,p=root.position,level=surface(x,z)?.[0]||0;
  const u=Math.sin(yaw),v=Math.cos(yaw);
  let s=0;
  for(const other of locals){
-  if(!other||Math.abs(other.y-(surface(x,z)?.[0]||0))>2.35)continue;
+  if(!other||Math.abs(other.y-level)>2.35)continue;
   const along=(other.x-x)*u+(other.z-z)*v,cross=(other.x-x)*v-(other.z-z)*u;
-  if(Math.abs(along)>2.06||Math.abs(cross)>1.06)continue;
-  const amt=-(cross>0?1:-1)*(1.15-Math.abs(cross))*smooth((2.06-Math.abs(along))/1.57);
+  if(Math.abs(along)>2.22||Math.abs(cross)>1.09)continue;
+  const side=Math.abs(cross)<.23?g.passSide||1:cross>0?-1:1;
+  const amt=side*(1.17-Math.abs(cross))*smooth((2.22-Math.abs(along))/1.47);
   if(Math.abs(amt)>Math.abs(s))s=amt
  }
- if(walk&&Math.abs(s)>.013&&!valid(x+s*v,z-s*u))s=0;
- g.avoid=(g.avoid||0)+(s-(g.avoid||0))*(1-Math.exp(-8*dt));
+ const self=locals[0];
+ if(self&&!s&&Math.abs(level-self.y)<1.62&&between(cam,self,{x,z,y:level},.56,.56,1.93)){
+  const c=cam.position,dx=self.x-c.x,dz=self.z-c.z;
+  const side=(x-self.x)*dz-(z-self.z)*dx;
+  s=Math.abs(side)<.1?g.passSide||1:Math.sign(side*(v*dz+u*dx))||1
+ }
+ if(door)s=0;
+ if(s&&!valid(x+s*v,z-s*u))s=0;
+ if(s)g.passSide=Math.sign(s);else if(Math.abs(g.avoid||0)<.01)g.passSide=0;
+ g.avoid=(g.avoid||0)+(s-(g.avoid||0))*(1-Math.exp(-6*dt));
  let X=x+g.avoid*v,Z=z-g.avoid*u;
  if(g.avoid&&!valid(X,Z)){X=x;Z=z;g.avoid=0}
+ if(g.placed){
+  const d=Math.hypot(X-p.x,Z-p.z),fraction=d>0?Math.min(1,dt*2.38/d):1;
+  const nextX=p.x+(X-p.x)*fraction,nextZ=p.z+(Z-p.z)*fraction;
+  if(valid(nextX,nextZ)){X=nextX;Z=nextZ}
+ }
+ const dx=X-p.x,dz=Z-p.z,moved=g.placed&&Math.hypot(dx,dz)>.15*dt;
+ if(moved)yaw=Math.atan2(dx,dz);
  p.set(...stage(X,Z));
- if(g.fresh)root.rotation.y=yaw;
- else root.rotation.y+=around(yaw,root.rotation.y)*(1-Math.exp(-dt*7.4));
- return !locals.some(q=>q&&Math.abs(q.y-p.y)<1.6&&Math.hypot(q.x-X,q.z-Z)<.72)
+ if(!g.placed)root.rotation.y=yaw;
+ else root.rotation.y+=around(yaw,root.rotation.y)*(1-Math.exp(-dt*8.8));
+ g.placed=true;
+ return moved
 }
 function party(scene,signal,contact,speech,stop,booth,members,state='arrive',age=0){
  const size=members.length,group=new T.Group(),ball=projectile(group,booth.id),start=new T.Vector3();
@@ -201,27 +220,58 @@ function party(scene,signal,contact,speech,stop,booth,members,state='arrive',age
  const people=members.map((id,i)=>{
   const g=character(group,signal,id,contact);g.route=itinerary(stop,booth,i);return g
  });
- const pace=1.58,playLength=size===4?39:size===3?72:110,journey=Math.max(...people.map((g,i)=>g.route.length/pace+i*.76))+.37;
- function change(next){state=next;age=0;group.userData.state=state}
- function serve(){change(state==='arrive'?'out':'board')}
+ // Two rounds, with a teammate taking the second turn. Use the same shot
+ // counts as the games. The clock advances independently of camera culling.
+ const pace=1.58,cycle=4.7,shots=booth.id==='rings'?9:5;
+ const roundLength=cycle*shots,breakTime=2.1,playLength=2*roundLength+breakTime;
+ const journey=Math.max(...people.map((g,i)=>g.route.length/pace+i*.76))+.37;
+ let hold=0,clearing=0,watching=0;
+ function change(next){
+  state=next;age=0;group.userData.state=state;
+  if(next==='play'){watching=0;for(const g of people)g.released=-1}
+ }
+ function serve(){if(state==='arrive'||state==='wait')change(state==='arrive'?'out':'board')}
  group.userData.state=state;
  function tick(t,dt,cam,locals,quiet){
-  age+=dt;
+  // The whole group steps to the wings before someone reaches the throw
+  // line. A short hold prevents circling players from starting a new shot.
+  const occupied=locals.some((p,i)=>{
+   if(!p||Math.abs(p.y-2)>1.38)return false;
+   const dx=p.x-booth.x,dz=p.z-booth.z,side=dx*booth.c-dz*booth.s,front=dx*booth.s+dz*booth.c;
+   return Math.abs(side)<2.54&&front>-.32&&front<((i===0&&quiet)?5.15:3.55)
+  });
+  hold=occupied?2.5:Math.max(0,hold-dt);
+  clearing=clamp(clearing+(hold?1:-1)*dt/1.53);
+  const yielding=hold>0||clearing>0;
+  if(state==='play'&&yielding){
+   watching+=dt;
+   // Once a ball is airborne finish the arc. Rewind an interrupted
+   // wind-up to its starting pose so the next shot begins in the hand.
+   const time=age>=roundLength+breakTime?age-roundLength-breakTime:age;
+   const stage=time%cycle;
+   if(time<roundLength){
+    if(stage<.94)age-=Math.max(0,stage-.0001);
+    else if(stage<1.86)age+=dt
+   }
+  }
+  else age+=dt;
   if(state==='out'&&age>=journey)change('play');
-  if(state==='play'&&age>=playLength)change('back');
+  if(state==='play'&&(age>=playLength||watching>8.8))change('back');
   if(state==='back'&&age>=journey)change('wait');
   if(state==='board'&&age>=size*.76+.41)change('arrive');
-  const walking=state==='out'||state==='back'||state==='board',home=state==='back'||state==='wait'||state==='board';
-  const near=quiet||locals.some(p=>p&&Math.abs(p.y-2)<1.36&&Math.hypot(p.x-booth.x,p.z-booth.z)<4.63);
+  const home=state==='back'||state==='wait'||state==='board';
+  const second=age>=roundLength+breakTime,roundTime=second?age-roundLength-breakTime:age;
+  const playing=state==='play'&&!yielding&&roundTime<roundLength;
+  const phase=roundTime%cycle,turn=Math.floor(roundTime/cycle)+(second?shots:0),shooter=second?1:0;
+  group.userData.round=playing?(second?2:1):0;
   ball.visible=false;
-  const cycle=4.7,phase=age%cycle,turn=Math.floor(age/cycle);
   const [targetX,targetZ]=local(booth,booth.id==='rings'?(turn%3-1)*.64:0,booth.id==='rings'?-.92:-1.55);
   const targetY=booth.id==='hoops'?3.81:booth.id==='rings'?3.26:3.61;
   for(const [i,g] of people.entries()){
-   const queue=1.18+i*.995,off=i*.76,arrival=age-off;
+   const queue=1.72+i*.995,off=i*.76,arrival=age-off;
    const root=g.root,len=g.route.length;
    if(state==='arrive'||state==='out'&&arrival<0||state==='board'&&age>queue/pace){
-    root.visible=false;g.fresh=true;continue
+    root.visible=false;g.fresh=true;g.placed=false;continue
    }
    // Keep the queue on the sidewalk. Everyone passes through the same
    // open sliding door in sequence rather than appearing at the destination.
@@ -229,39 +279,44 @@ function party(scene,signal,contact,speech,stop,booth,members,state='arrive',age
     state==='back'?Math.max(queue,len-pace*Math.max(0,age-(size-1-i)*.77)):
     state==='wait'?queue:state==='board'?clamp(queue-pace*age,0,queue):len;
    const base=g.route.walk(progress),look=g.route.walk(progress+(home?-.77:.75));
+   // Pull out of the booth in two small groups. Blend the last metres of
+   // the walk with those same positions so departing friends never snap
+   // back to the counter if it is still in use.
+   const side=i===0||i===2?-1:1;
+   const blend=smooth(clearing)*smooth(1-(len-progress)/5.4);
+   if(blend>0){
+    const wing=local(booth,side*(i<2?2.78:2.59),i<2?4.15:5.22);
+    base[0]+=(wing[0]-base[0])*blend;base[1]+=(wing[1]-base[1])*blend
+   }
    const stopped=state==='play'||!home&&progress>=len;
-   let yaw=stopped?booth.yaw+PI+(i?Math.sign(i===2?-1:1)*.37:0):Math.atan2(look[0]-base[0],look[1]-base[1]);
-   // An active visitor gives up the whole counter as a real player approaches.
-   // This also clears shoulder views and the complete projectile path.
-   if(near&&Math.hypot(base[0]-booth.x,base[1]-booth.z)<4.46){
-    root.visible=false;g.fresh=true;continue
-   }
-   if(!steering(g,base,yaw,dt,locals,walking)||quiet&&locals[0]&&Math.hypot(base[0]-locals[0].x,base[1]-locals[0].z)<7){
-    root.visible=false;g.fresh=true;continue
-   }
+   const yaw=stopped?Math.atan2(targetX-base[0],targetZ-base[1]):Math.atan2(look[0]-base[0],look[1]-base[1]);
+   const moving=steering(g,base,yaw,dt,locals,cam,progress<1.67);
+   g.duck=smooth(1-progress/1.27);
    const update=visible(g,cam,locals[0],dt);
    if(!root.visible)continue;
    let act=null;
-   const pitcher=!i&&state==='play';
+   const pitcher=i===shooter&&playing&&!moving;
+   const carry=i===shooter&&state==='play'&&g.released===turn&&phase<.94&&!pitcher;
+   const flight=i===shooter&&state==='play'&&g.released===turn&&phase>=.94&&phase<1.86;
    if(pitcher&&phase<1.61){
     act={kind:{id:booth.id,phase:phase<.36?'aim':phase<.94?'wind':'follow',
      progress:clamp(phase<.94?(phase-.36)/.58:(phase-.94)/.67),x:Math.sin(turn),y:.15}}
-   }else if(state==='play'&&phase>1.77&&phase<3.65){
-    act={kind:turn%3===1?'laugh':!i?'cheer':'clap',t:phase-1.77}
+   }else if(playing&&phase>1.77&&phase<3.65){
+    act={kind:turn%3===1?'laugh':pitcher?'cheer':'clap',t:phase-1.77}
    }else if(state==='wait'&&!i&&age%7<1.83)act={kind:'wave',t:age%7};
-   if(update)animate(g,t,walking&&!stopped,act);
-   if(pitcher&&phase<1.86&&!near){
-    if(phase<.947||g.released!==turn){
+   if(update)animate(g,t,moving,act);
+   if((pitcher&&phase<1.86)||carry||flight){
+    if(phase<.94||g.released!==turn){
      g.model.grip(start);g.released=turn
     }
     const u=clamp((phase-.94)/.795),drop=clamp((phase-1.735)/.125);
     ball.position.set(start.x+(targetX-start.x)*u,start.y+(targetY-start.y)*u+u*(1-u)*(booth.id==='hoops'?3.05:2.14)-drop*.25,start.z+(targetZ-start.z)*u);
     ball.rotation.y=age*6.81;ball.visible=true
    }
-   if(state==='play'&&i===0){
-    const opening=g.id===0?[2,15,7]:g.id===2?[13,14,7]:[16,7,17];
+   if(playing&&i===shooter){
+    const opening=booth.id==='rings'?[2,15,7]:booth.id==='hoops'?[13,14,7]:[16,7,17];
     if(phase<1.08)speech.say(g,opening[turn%3]);
-    else if(phase>1.75&&phase<3.56)speech.say(g,g.id===5?3:g.id===2?20:8)
+    else if(phase>1.75&&phase<3.56)speech.say(g,booth.id==='cans'?3:booth.id==='hoops'?20:8)
    }else if(state==='out'&&!i&&age>1&&g.root.position.z<51){
     speech.say(g,g.root.position.z<(g.id===2?9:-6)?(g.id===0?0:g.id===2?1:5):g.root.position.z<14?(g.id===0?4:19):g.root.position.z<31?11:g.id===0?6:18)
    }else if(state==='back'&&!i)speech.say(g,g.root.position.z>24?12:9);

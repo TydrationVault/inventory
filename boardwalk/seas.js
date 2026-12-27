@@ -1,5 +1,6 @@
+import {charterHulls,charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
-import * as land from './land.js?v=0728212e06';
+import * as land from './land.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
 import boxes from './solids.js?v=0728212e06';
 const shore=33.09,edge=4.59,rim=radius+.62,far=83;
@@ -10,7 +11,7 @@ export function onSea(x,z){
    true
 }
 // Waterline capsules along the four hulls, moored floats and marker.
-const hulls=[
+const hulls=[...charterHulls,
  [59.8,53.8,54.1,64.1,2.69],[-53.3,55.75,-50.67,63.68,2.46],
  [-43.18,54.98,-45.16,57.54,1.62],[46.02,72.21,47.75,75.4,1.42],
  [32,61,32,61,2.22],[-50,44,-50,44,1.32],[58.73,51.56,60.93,52.73,1.04],[-60,34.5,-60,34.5,.87]
@@ -74,6 +75,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  function tryWater(dx,dz,dt){
   if(wet||inside()||!canEnter())return false;
   const x=m.x+dx,z=m.z+dz,air=player.air;
+  if(charterDeck(m.x,m.z)||charterDeck(x,z))return false;
   if(m.z<shore&&m.y<.65&&Math.abs(x)<5.51&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
    landward=true;enter();lower(dx,dz);return true
   }

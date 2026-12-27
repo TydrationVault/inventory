@@ -7,7 +7,40 @@ export function sweep516(earned,bonus){
  const rarity=[225,450,675,900,1125].includes(bonus)?bonus:0;
  return 1200/(1+(125+(level-1)*150+rarity)/10000)
 }
-export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
+// Only genuine taps on the playfield qualify. Pointer capture on the
+// camera canvas still receives the entire drag or pinch gesture.
+export function fishingTap(host,active,begin,end){
+ const root=host.closest('#bw')||host,abort=new AbortController();
+ const opts={capture:true,signal:abort.signal};
+ let tap=null;
+ const cancel=()=>{tap=null};
+ function free(e){
+  if(document.hidden||document.pointerLockElement||!root.isConnected||!active())return false;
+  if(!root.contains(e.target)||e.target.closest?.('button,input,textarea,select,a,[role=button],[role=dialog],[contenteditable=true],.bw-top,.bw-tools,.bw-left,.bw-win,.bw-card,.bw-low,.bw-bag,.mic5164'))return false;
+  if(e.pointerType!=='mouse'){
+   const stick=root.querySelector('[data-bw-stick]')?.getBoundingClientRect();
+   if(stick?.width&&Math.hypot(e.clientX-stick.left-stick.width/2,e.clientY-stick.top-stick.height/2)<=stick.width/2)return false
+  }
+  return true
+ }
+ function moved(e){
+  return tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>tap.threshold
+ }
+ window.addEventListener('pointerdown',e=>{
+  cancel();
+  if(e.button!==0||e.isPrimary===false||!free(e))return;
+  tap={id:e.pointerId,x:e.clientX,y:e.clientY,threshold:e.pointerType==='mouse'?5:10,at:performance.now(),state:begin()}
+ },opts);
+ window.addEventListener('pointermove',e=>{if(tap?.id===e.pointerId&&moved(e))cancel()},opts);
+ window.addEventListener('pointerup',e=>{
+  if(tap?.id!==e.pointerId)return;
+  const value=tap,ok=!moved(e)&&performance.now()-tap.at<=300&&free(e);cancel();
+  if(ok){e.preventDefault();end(value.state)}
+ },opts);
+ for(const event of ['pointercancel','lostpointercapture','blur','wheel','visibilitychange'])window.addEventListener(event,cancel,opts);
+ return {cancel,pending:()=>!!tap&&performance.now()-tap.at<=300,destroy(){cancel();abort.abort()}}
+}
+export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0,keyboard='E',active=()=>true}){
  let sweep=sweep516(earned,bonus),waiting=typeof bonus?.then==='function';
  const panel=document.createElement('div');
  panel.className='bw-reeling';
@@ -16,12 +49,12 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
     <div class="br-header"><strong>Reel in · 0 of 3</strong><span class="br-time"></span></div>
     <div class="br-steps" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="br-status" role="status">Pull once in gold</div>
-    <div class="br-rule">One pass per pull. Miss it and the fish escapes.</div>
+    <div class="br-rule">Tap or click anywhere in the scene while the line is gold.</div>
     <div class="br-rail" aria-hidden="true"><div class="br-target"></div><div class="br-line"></div></div>
     <button type="button" class="br-button"><span>Pull</span> <small hidden></small></button>`;
  const key=panel.querySelector('.br-button small');
  function showKey(){
-  key.textContent=window.BWPad?.hint('interact','E')||'';
+  key.textContent=window.BWPad?.hint('interact',typeof keyboard==='function'?keyboard():keyboard)||'';
   key.hidden=!key.textContent
  }
  showKey();
@@ -56,6 +89,7 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
  function destroy(){
   if(done)return;
   done=true;
+  water.destroy();
   window.removeEventListener('bwinputchange',showKey);
   cancelAnimationFrame(frame);clearTimeout(deadline);panel.remove()
  }
@@ -76,7 +110,11 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
    else waiting=false
   }
   const x=Math.max(0,elapsed)/sweep;
-  if(x>end)return resolveFight(false,'passed');
+  if(x>end){
+   // Score the line as painted at contact, never a later animation frame.
+   if(ready&&water.pending()){frame=requestAnimationFrame(update);return}
+   return resolveFight(false,'passed')
+  }
   marker.style.left=(landed===1?1-x:x)*100+'%';
   if(!ready&&x>=begin){
    ready=true;
@@ -91,6 +129,7 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
  }
  function press(){
   if(done)return;
+  water.cancel();
   if(performance.now()-started>=duration||document.hidden)return resolveFight(false,'timeout');
   if(!ready)return resolveFight(false,'miss');
   steps[landed++].className='br-ok';
@@ -104,6 +143,9 @@ export function reelChallenge({host,use,onPull,finish,earned=1,bonus=0}){
  button.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)use()}};
  button.onclick=e=>{if(!e.detail&&!e.pointerType)use()};
  button.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ const water=fishingTap(host,active,()=>ready,wasReady=>{
+  if(wasReady)use();else resolveFight(false,'miss')
+ });
  const deadline=setTimeout(()=>resolveFight(false,'timeout'),duration);
  zone();update();
  return {press,destroy}

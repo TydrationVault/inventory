@@ -1,7 +1,7 @@
 // Table displays use exactly one assembled clothing item in its rest pose.
 // No avatar, skeleton, other outfit pieces or player state are attached.
 import * as T from './three.js?v=18a1fb25';
-import {dress,wearableSlot516} from './wardrobe.js?v=0728212e06';
+import {dress,wearableSlot516} from './wardrobe.js?v=18cdd21ccb';
 
 export function isWearable(title){return !!wearableSlot516(title)}
 

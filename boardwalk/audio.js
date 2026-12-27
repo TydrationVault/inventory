@@ -25,7 +25,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip','bob516','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),...Array.from({length:4},(_,i)=>'visitor5165-'+i)])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),...Array.from({length:4},(_,i)=>'visitor5165-'+i)])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
  const gulp=load('slurp150').catch(()=>{});
@@ -249,9 +249,26 @@ export function soundscape(signal,settings,ctx,places=null){
   play('peg516',feet,0,Math.min(.095,tick.duration),.001,.041,(serial516++%2?1.7:1.53),.51)
  }
 
+ const anglerClips={cast:['cast',1],bite:['hook',.64],reel:['crank',.97],catch:['land',.71]};
+ let reelIndex=0,lastPull=-5;
  function cue(kind){
   if(dead||settings.muted||document.hidden||ac.state!=='running')return;
   if(!['cast','bite','reel','catch','miss','land','accent'].includes(kind))return;
+  if(kind==='bite'||kind==='cast'){reelIndex=0;lastPull=-5}
+  const sound=anglerClips[kind];
+  if(sound){
+   const id='fish-'+sound[0]+'5166',clip=clips[id];
+   if(clip){
+    // A ratchet sits a little higher with every successful pull. Only
+    // local actions trigger cues, all through the same effects slider.
+    if(kind==='reel'){
+      if(ac.currentTime-lastPull<.085)return;
+      lastPull=ac.currentTime
+    }
+    const speed=kind==='reel'?.91+Math.min(3,reelIndex++)*.105:kind==='bite'?1:.98+Math.random()*.04;
+    return play(id,feet,0,clip.duration,.001,.019,speed,sound[1])
+   }
+  }
   if(kind==='bite'){
    if(!clips.bob516)return fairCue('point');
    return play('bob516',feet,0,clips.bob516.duration,.002,.03,.975+Math.random()*.05,1.24)

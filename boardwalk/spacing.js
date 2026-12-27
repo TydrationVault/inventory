@@ -41,9 +41,9 @@ export function separate(list,valid){
 
 // One mark per player. On an exact tie the same ID wins in each client.
 // The room still decides which poses get relayed; the database owns the cast.
-export function fishingAccess(me,id,others,spots,shop,isFishing){
+export function fishingAccess(me,id,others,spots,shop,isFishing,active=-1){
  const counter=me.x<shop.x+.12&&near(me,shop)<=2.8;
- const spot=spots.findIndex(p=>near(p,me)<=1.08);
+ const spot=spots.findIndex((p,i)=>(!p.quest||i===active)&&near(p,me)<=1.08);
  if(spot<0)return {shop:counter,spot:-1,occupied:false};
  const p=spots[spot],d=near(p,me);
  for(const a of others.values()){

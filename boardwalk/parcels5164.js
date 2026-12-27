@@ -1,4 +1,4 @@
-import {batch} from './tackle.js?v=0728212e06';
+import {batch} from './tackle.js?v=18cdd21ccb';
 // One batch for nearby parcels. Only an authenticated listing creates a marker.
 export function parcels(scene,signal){
  let mesh;

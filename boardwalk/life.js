@@ -1,10 +1,10 @@
-import {seaside} from './shore518.js?v=0728212e06';
-import {visitors} from './visitors5165.js?v=0728212e06';
+import {seaside} from './shore518.js?v=18cdd21ccb';
+import {visitors} from './visitors5165.js?v=18cdd21ccb';
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
 import {chairShift} from './beach.js?v=7f56554600';
-import {person,dispose} from './person.js?v=0728212e06';
+import {person,dispose} from './person.js?v=18cdd21ccb';
 
 function contact(width,depth,alpha){
  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,

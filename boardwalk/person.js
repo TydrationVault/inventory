@@ -1,7 +1,7 @@
 import {mastery} from './mastery.js?v=d4719300';
-import {actions} from './poses.js?v=0728212e06';
+import {actions} from './poses.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=0728212e06';
+import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=18cdd21ccb';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -169,7 +169,7 @@ vec3 move516(vec3 p) {
 
  varying vec2 tex;
  varying vec3 N;
- varying vec3 toEye;
+ varying vec3 bind66; varying vec3 toEye;
  uniform float bias;
  #ifdef HANDS
  attribute vec4 grasp;
@@ -214,7 +214,7 @@ vec3 move516(vec3 p) {
   }
  }
  #endif
- N=mat3(modelMatrix*m)*n;
+ bind66=position;N=mat3(modelMatrix*m)*n;
  toEye=cameraPosition-(modelMatrix*m*vec4(local,1.)).xyz;
  tex=uv;
  gl_Position=projectionMatrix*modelViewMatrix*m*vec4(local,1.);
@@ -243,8 +243,20 @@ vec3 enamel516(vec3 lit,vec3 raw,vec2 uv,vec3 n){
 
  varying vec2 tex;
  varying vec3 N;
- varying vec3 toEye;
+ varying vec3 bind66; varying vec3 toEye;
  uniform sampler2D map;
+vec3 tailor66(vec3 base66,vec3 pt,vec3 N66){
+float ax=abs(pt.x);
+float v=pt.y;
+float edge=smoothstep(.85,.992,1.-abs(N66.z));
+float grain=sin(1437.*v+pt.x*96.)*sin(1385.*(pt.x+pt.z));
+float f=smoothstep(.975,1.052,v)*(1.-smoothstep(1.24,1.435,v));
+float folds=sin(91.*v+ax*39.+.8*sin(ax*39.))*sin(35.*v-ax*27.);
+float seam=smoothstep(.135,.18,ax)*(1.-smoothstep(.182,.217,ax));
+float press=sin(1.4+51.*ax+pt.z*9.);
+float shade=1.-seam*.14*smoothstep(1.09,1.24,v)*(1.-smoothstep(1.345,1.43,v))+.045*f*folds+.024*press+.019*grain;
+return base66*shade+vec3(.028,.024,.021)*edge;
+}
  uniform vec3 base,accent;
  void main(){
  vec2 coord=vec2(tex.x>1.5?tex.x-2.:tex.x,tex.y); vec4 c=texture2D(map,coord);
@@ -253,12 +265,21 @@ vec3 enamel516(vec3 lit,vec3 raw,vec2 uv,vec3 n){
  vec3 key=normalize(vec3(-.64,.92,.68));
  float d=max(dot(n,key)*.74+.26,0.);
  float up=.5+.5*n.y;
- vec3 sky=mix(vec3(.53,.52,.58),vec3(.66,.73,.84),up);
- vec3 light=sky+vec3(.55,.47,.38)*d*(.81+.19*d);
+ vec3 sky=mix(vec3(.445,.427,.464),vec3(.62,.67,.735),up);
+ vec3 light=sky+vec3(.595,.529,.446)*d*(.81+.19*d);
  float f=1.-clamp(abs(dot(eye,n)),0.,1.);
  vec3 rim=f*f*f*(.29+.71*up)*mix(vec3(.43,.55,.72),vec3(.88,.7,.43),.5+.5*n.x);
  vec3 b=tex.x>1.5?lining516:c.rgb*tint;
- vec3 lit=b*light+(.097+.39*b)*rim;
+ #ifdef WEAVE
+ b=tailor66(b,bind66,n);
+ #endif
+ vec3 lit=b*light+(.079+.33*b)*rim;
+ float gloss=pow(max(dot(n,normalize(eye+key)),0.),24.);
+ #ifdef WEAVE
+ lit+=.021*gloss;
+ #else
+ lit+=.04*gloss;
+ #endif
  vec3 high=max(lit-.83,0.);lit-=high*high/(high+.23);
  gl_FragColor=vec4(enamel516(lit,b,coord,n),1.);
  }`;
@@ -293,7 +314,7 @@ export async function person(avatar,signal){
   g.setIndex(new T.BufferAttribute(indices,1));
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
   tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
-  const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,defines:slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{},side:e.twoSided?T.DoubleSide:T.FrontSide,uniforms:{
+  const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,defines:{...(slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{}),...(['top','bottom','hat','shoes'].includes(slot)?{WEAVE:1}:{})},side:e.twoSided?T.DoubleSide:T.FrontSide,uniforms:{
     lining516:{value:new T.Vector3(...cfg.c.shirtColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255))},
     time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
     map:{value:tex},bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}

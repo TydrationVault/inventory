@@ -1,6 +1,6 @@
 import {wheelStand} from './layout.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=0728212e06';
+import {batch,signInk} from './tackle.js?v=18cdd21ccb';
 function wheelFace516(c){
  c.width=c.height=768;
  const g=c.getContext('2d'),tau=2*Math.PI,step=tau/12;

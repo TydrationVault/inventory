@@ -1,10 +1,11 @@
+import {tourStops,moor,hullWidth,deckLevel} from './fishing-route5166.js?v=18cdd21ccb';
 import {shopMark} from './signcraft.js?v=7f56554600';
 // All eight casting bays face the water along the outer rail.
 import * as T from './three.js?v=18a1fb25';
-import {person} from './person.js?v=0728212e06';
+import {person} from './person.js?v=18cdd21ccb';
 import {counter,castingAngles,castingRadius} from './dock.js?v=7f56554600';
 export const spots=[
- ...castingAngles.map(a=>({x:castingRadius*Math.cos(a),z:counter.z+castingRadius*Math.sin(a),yaw:Math.PI/2+a}))
+ ...castingAngles.map(a=>({x:castingRadius*Math.cos(a),z:counter.z+castingRadius*Math.sin(a),yaw:Math.PI/2+a})),...tourStops
 ];
 export const shop=counter;
 const tau=2*Math.PI,navy=0x112f45,teal=0x167470,amber=0xffba40,white=0xfff6db,red=0xfa432e;
@@ -127,7 +128,7 @@ function fishingPlates(scene){
  }
  const pos=[],uv=[],idx=[];
  const cell=(n,a,b)=>uv.push((n%3+a)/3,(2-Math.floor(n/3)+b)/3);
- for(const [index,{x,z,yaw}] of spots.entries()){
+ for(const [index,{x,z,yaw}] of spots.slice(0,castingAngles.length).entries()){
   const u=Math.sin(yaw),v=-Math.cos(yaw),i=pos.length/3;
   for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
    const w=(a-.5)*1.33,h=(b-.5)*1.33;
@@ -398,7 +399,9 @@ function build(pivot){
   // Each timed pull draws the float closer without lifting the fish out of the
   // water until the final pull. Its position is retained at the hand-off to reel.
   const reach=7.4-1.48*haul;
-  end.set(-.36,-1.935+.033*Math.sin(t*4)-.5*sink+.49*beat,reach);
+  // One sea level for the elevated pier, open sand and the charter deck.
+  const seaY=-pivot.position.y;
+  end.set(-.36,seaY+.065+.033*Math.sin(t*4)-.5*sink+.49*beat,reach);
   if(cast){
    tmp.copy(tip);tmp.y-=.46;
    end.lerp(tmp,1-flying);end.y+=1.35*Math.sin(flying*Math.PI)
@@ -418,7 +421,7 @@ function build(pivot){
   fish.rotation.set(.28*Math.sin(t*19),t*6,.35*Math.cos(t*17));
   const ripple=kind==='wait'?t/.44:bite?(stroke<1?stroke:t/.55):reeling?(t-.35)/.35:-1;
   spray.visible=ripple>=0&&ripple<1;
-  if(spray.visible){spray.position.set(-.36,-1.953,reach);spray.scale.set(.16+ripple,Math.sin(Math.PI*ripple),.16+ripple)}
+  if(spray.visible){spray.position.set(-.36,seaY+.047,reach);spray.scale.set(.16+ripple,Math.sin(Math.PI*ripple),.16+ripple)}
  }
 }
 const phases=new Set(['equip','cast','wait','bite','reel','catch','miss','unequip']);
@@ -435,4 +438,143 @@ export function rod(pivot){
  };
  update.pull=n=>{if(n===1||n===2){count=n;at=age}};
  return update
+}
+
+// Hand-built open fishing launch. Ring stations follow the same taper and
+// waterline used by walking and swimming. All static fittings share one mesh.
+function charterBoat(scene){
+ const {start,stern,bow,x,height:H}=moor,b=batch(),boat=new T.Group();
+ boat.name='Fishing launch · Starling';boat.position.x=x;scene.add(boat);
+ const sea=0x0f616a,ink=0x0d2539,cream=0xfff3ce,brass=0xde9e45,steel=0xb4cbd0,cedar=0x76452c,signal=0xe96936;
+ const pole=(a,c,r,tint,n=8)=>b.tube(...a,...c,r,r,tint,n);
+ function rope(a,c,sag,r=.023){
+  let last=a;
+  for(let i=1;i<=7;i++){
+   const t=i/7,next=a.map((v,k)=>v+(c[k]-v)*t-(k===1?sag*4*t*(1-t):0));
+   pole(last,next,r,0xe5c994,5);last=next
+  }
+ }
+ // Planks sit on a sloped backing between two weathered stringers.
+ for(let i=0;i<30;i++){
+  const z=start+i*(stern-start)/30,q=z+(stern-start)/30;
+  for(const [n,a,c] of [[0,z,q-.009],[1,q-.009,q]]){
+   b.panel([-1.135,deckLevel(a)+.007,a],[-1.135,deckLevel(c)+.007,c],[1.135,deckLevel(c)+.007,c],[1.135,deckLevel(a)+.007,a],n?cedar:[0xcd9561,0xcc8c52,0xdca770,0xbf864f][i%4])
+  }
+ }
+ for(const s of [-1,1]){
+  const side=s*1.126;
+  b.panel([side,-.02,start],[side,.866,stern],[side,.633,stern],[side,-.228,start],cedar);
+  for(let j=0;j<=4;j++){
+   const z=start+.39+(stern-start-.43)*j/4,y=deckLevel(z);
+   pole([side,-.96,z],[side,y+.86,z],.083,cedar);
+   pole([side,y+.72,z],[side,y+.86,z],.092,brass);
+   pole([side,y+.86,z],[side,y+.9,z],.093,ink);
+   if(j<4){
+    const Z=z+(stern-start-.43)/4;
+    for(const lift of [.38,.72])rope([side,y+lift,z],[side,deckLevel(Z)+lift,Z],.098,.025)
+   }
+  }
+ }
+ // Marine stripe, rub rail, flared topside, chine and keel.
+ const sections=[stern,38.08,39.48,40.48,40.91,41.34,41.71,42.04,42.34,42.61,bow];
+ for(const s of [-1,1]){
+  const ring=z=>{
+   const w=s*hullWidth(z),rise=Math.max(0,z-40.48)*.076;
+   return [[0,-.62,z],[w*.74,-.37,z],[w*.91,.028,z],[w*.918,.12,z],[w*.978,.47,z],[w*.99,.594,z],
+    [w,.72,z],[w*1.02,H+.055+rise,z],[w*1.02,H+.143+rise,z],[w*.93,H+.143+rise,z],[w*.93,H,z]]
+  };
+  for(let i=1;i<sections.length;i++){
+   const z=sections[i-1],Z=sections[i],a=ring(z),c=ring(Z);
+   [ink,ink,signal,sea,cream,sea,cream,ink,brass,cream].forEach((color,k)=>b.panel(a[k],c[k],c[k+1],a[k+1],color));
+   // Thin stanchions and handrail leave the bow open for the cast.
+   for(const lift of [.35,.664]){
+    const point=(p)=>[p[0]*.982,p[1]+lift,p[2]];
+    const p=point(a[8]),q=point(c[8]);
+    pole(p,q,lift>.4?.032:.018,steel);
+    if(lift>.4&&(i<5||i%2===0))pole(a[8],p,.035,steel)
+   }
+  }
+  for(const z of [stern,bow]){
+   const pts=ring(z);
+   for(let k=0;k<7;k++)b.panel([0,pts[k][1],z],pts[k],pts[k+1],[0,pts[k+1][1],z],k===2?signal:k===4?cream:sea)
+  }
+ }
+ // Cambers cut to the hull stations, with narrow dark caulk seams.
+ for(let i=0;i<28;i++){
+  const z=stern+(bow-stern)*i/28,q=z+(bow-stern)/28;
+  for(const [a,c,tint] of [[z,q-.011,[0xd59a64,0xe1ad73,0xdaa36b][i%3]],[q-.011,q,0x714222]]){
+   const u=hullWidth(a)*.956,v=hullWidth(c)*.956;
+   b.panel([-u,H,a],[-v,H,c],[v,H,c],[u,H,a],tint)
+  }
+ }
+ for(const s of [-1,1]){
+  // Cleats, mooring ropes, paired cylindrical fenders and stern bench boxes.
+  const u=1.33*s;
+  b.box(u,H+.24,38.2,.52,.48,1.01,cream);
+  b.box(u,H+.466,38.2,.552,.076,1.043,ink);
+  b.box(u,H+.54,38.2,.54,.081,1.017,s>0?sea:signal);
+  for(const z of [37.93,38.47])b.box(u-.276*s,H+.385,z,.027,.117,.085,steel);
+  for(const z of [38.85,40.32]){
+   const h=1.78*s;
+   pole([h,.942,z],[h,1.09,z],.04,steel);
+   pole([h,1.09,z-.16],[h,1.09,z+.16],.038,steel);
+   rope([h,1.09,z],[1.881*s,.725,z],.036,.015);
+   pole([1.881*s,.102,z],[1.881*s,.725,z],.107,cream);
+   for(const y of [.131,.627])pole([1.881*s,y,z],[1.881*s,y+.062,z],.11,ink)
+  }
+  rope([1.78*s,1.09,38.85],[1.126*s,1.52,stern-.04],.25,.033);
+  // A ring buoy fixed to each aft quarter.
+  const point=a=>[1.793*s,1.133+.345*Math.sin(a),38+.345*Math.cos(a)];
+  for(let j=0;j<32;j++)pole(point(tau*j/32),point(tau*(j+1)/32),.068,j%8<2?cream:signal)
+ }
+ // Centered bow roller and outboard fairleads.
+ for(const s of [-1,1])pole([.134*s,H+.165,bow],[.134*s,H+.211,bow+.135],.039,steel);
+ pole([-.134,H+.211,bow+.135],[.134,H+.211,bow+.135],.069,ink);
+ const shell=b.mesh(boat);shell.name='Teak gangway and double-chine launch';shell.receiveShadow=shell.castShadow=true
+}
+
+// One reusable tour pennant and a flush deck inlay. No extra numbered bays
+// in the standard pier atlas and no icon or casting action on inactive sand.
+export function fishingTour(scene){
+ charterBoat(scene);
+ const group=new T.Group();group.name='Fishing tour · active stop';scene.add(group);group.visible=false;
+ const b=batch(),mark=new T.Group();group.add(mark);
+ for(let i=0;i<64;i++){
+  const point=(angle,r)=>[r*Math.cos(angle),.003,r*Math.sin(angle)],a=i*tau/64,c=(i+1)*tau/64;
+  for(const [r,w,tint] of [[.73,.11,0x173752],[.75,.051,0xffcd6c],[.854,.015,0xfff1a4]]){
+   b.panel(point(a,r),point(c,r),point(c,r+w),point(a,r+w),tint)
+  }
+ }
+ for(let i=0;i<4;i++){
+  const a=i*tau/4,c=Math.cos(a),s=Math.sin(a);
+  b.tri([.651*c,.014,.651*s],[.789*c-.089*s,.014,.789*s+.089*c],[.789*c+.089*s,.014,.789*s-.089*c],0xfff5b6)
+ }
+ b.mesh(mark,true);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=172;
+ const g=canvas.getContext('2d'),ink=signInk(canvas,{transparent:true,depthWrite:false,toneMapped:false});
+ const flag=new T.Mesh(new T.PlaneGeometry(2.07,.695),ink);group.add(flag);
+ let active=-1;
+ function set(id){
+  const n=[1,6,8,9].indexOf(id);if(n<0)id=-1;
+  if(id===active)return active;
+  active=id;group.visible=id>=0;if(id<0)return active;
+  const p=spots[id];
+  group.position.set(p.x,(p.height??2)+.036,p.z);
+  g.clearRect(0,0,512,172);
+  g.fillStyle='#ffce6e';g.beginPath();g.moveTo(229,130);g.lineTo(256,167);g.lineTo(283,130);g.fill();
+  g.beginPath();g.roundRect(5,5,502,133,28);g.fillStyle='#102941';g.fill();g.lineWidth=6;g.strokeStyle='#ffce6e';g.stroke();
+  g.textAlign='center';g.fillStyle='#ffdd90';g.font='bold 27px system-ui';g.fillText('FISHING TOUR   ·   '+(n+1)+' / 4',256,46);
+  g.fillStyle='#fff9e7';g.font='bold 56px Georgia,serif';g.fillText(p.name||'Bay '+(id+1),256,108,464);
+  ink.map.needsUpdate=true;return active
+ }
+ return {set,get id(){return active},tick(t,cam,p,show){
+  group.visible=active>=0&&show;
+  if(!group.visible)return;
+  const d=Math.hypot(p.x-group.position.x,p.z-group.position.z);
+  flag.visible=d>2.13&&d<52;
+  if(flag.visible){
+   const size=Math.min(2.5,Math.max(.76,d/10));
+   flag.quaternion.copy(cam.quaternion);flag.position.y=1.95+.092*Math.sin(2.5*t)+size*.59;flag.scale.setScalar(size)
+  }
+ }}
 }

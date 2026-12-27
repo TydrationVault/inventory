@@ -1,4 +1,4 @@
-import {batch} from './tackle.js?v=0728212e06';
+import {batch} from './tackle.js?v=18cdd21ccb';
 
 // Tabletop specimens. Sections run from the tip of the snout to the tail
 // stock, with independent heights above and below the lateral line.

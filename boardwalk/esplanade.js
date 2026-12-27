@@ -1,7 +1,7 @@
 // All measurements in metres. Gaps between the six sections of ironwork
 // line up with the dashed crossings, the curb ramps and the visitor routes.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=0728212e06';
+import {batch,signInk} from './tackle.js?v=18cdd21ccb';
 import {streetBeds} from './solids.js?v=0728212e06';
 const ink=0x123247, blue=0x206073,brass=0xcb8842, ivory=0xffedd1, white=0xfff8ea;
 const walks=[-49,-25,0,23,50.9],tau=2*Math.PI;

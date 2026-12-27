@@ -2,7 +2,7 @@ import {etch} from './signcraft.js?v=7f56554600';
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
 import * as T from './three.js?v=18a1fb25';
 import {kiosks} from './layout.js?v=0728212e06';
-import {batch,shop,signInk,sign as plaque} from './tackle.js?v=0728212e06';
+import {batch,shop,signInk,sign as plaque} from './tackle.js?v=18cdd21ccb';
 import {lampPositions,centerZ} from './dock.js?v=7f56554600';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {bulbs,dressCounter} from './fair-stage.js?v=0728212e06';

@@ -1,3 +1,4 @@
+import {charterDeck,deckLevel,mooringLimits,moor} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75]];
@@ -19,6 +20,8 @@ export function surface(x,z){
  if(!Number.isFinite(x+z)||Math.abs(x)>65.5||z>centerZ+walkRadius)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
  if(Math.abs(x+35)<.482&&z>=17.59&&z<=21.21)return [2*(z-17.59)/4.5,'wood'];
+ if(charterDeck(x,z))return [deckLevel(z),'wood'];
+ if(mooringLimits(x,z))return null;
  if(z<=-9.4)return [0,'street'];
  if(z>=-6&&z<=-1.4)return [2,'wood'];
  for(const [l,r,a,b] of flights){
@@ -123,7 +126,7 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
 const crossing516=[-4,4,-1,44.5,.05,1.98];
-const cameraBoxes=[...boxes,...roofs,[-66,66,-6,-1,.05,1.98],crossing516];
+const cameraBoxes=[...boxes,...roofs,[moor.x-1.76,moor.x+1.76,moor.stern,moor.bow,-.45,moor.height],[-66,66,-6,-1,.05,1.98],crossing516];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;

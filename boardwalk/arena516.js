@@ -1,10 +1,11 @@
+import {ringside,saluteRig} from './ringside.js?v=18cdd21ccb';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {amount,radial} from './controls.js?v=0728212e06';
+import {amount,radial} from './controls.js?v=18cdd21ccb';
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=0728212e06';
-import {person} from './person.js?v=0728212e06';
+import {batch,signInk} from './tackle.js?v=18cdd21ccb';
+import {person} from './person.js?v=18cdd21ccb';
 const pi=Math.PI,tau=pi*2,V=T.Vector3,midnight=0x11182f,rim=0x384461,metal=0x798398,ice=0x63f6ff,gold=0xffc055;
 const accents=[0x2477ff,0xff486a],cut=(x,a,b)=>Math.min(b,Math.max(a,x)),round=x=>Math.round(x*100)/100;
 const group=(p,x=0,y=0,z=0)=>{let a=new T.Group();p.add(a);a.position.set(x,y,z);return a};
@@ -1247,7 +1248,7 @@ function spectator(hall,api){
  }
  function draw(d,dt){
   if(!d){if(match)clear();return}
-  const id=d.id+'-'+d.fighters.map(o=>o.hero).join('|');
+  const id=d.id+(d.podium?'-podium-':'-')+d.fighters.map(o=>o.hero).join('|');
   if(match!==id){
    if(performance.now()<fail)return;
    clear();match=id;const token=generation;
@@ -1255,6 +1256,7 @@ function spectator(hall,api){
     if(token!==generation)return;
     actors=data.map((A,i)=>{
      const a=E.makeActor(A);
+     if(d.podium)Object.assign(a,{x:0,y:0,yaw:0,size:1.378});
      H.play(a,'idle',{loop:true});H.step(a,.01);E.skinCPU(a);api.weapon(a,d.fighters[i].hero);
      const mesh=body(A,a),halo=new T.Mesh(new T.CircleGeometry(.46,32),new T.MeshBasicMaterial({color:accents[i],transparent:true,opacity:.39}));
      halo.rotation.x=-pi/2;mount.add(halo);
@@ -1266,8 +1268,9 @@ function spectator(hall,api){
   dt=Math.min(last,.12);last=0;
   actors.forEach(({mesh,a,halo,M},i)=>{
    const o=d.fighters[i],newMove=o.name!==a.name;
+   if(d.podium){halo.material.color.setHex(gold);halo.material.opacity=.52}
    if(newMove)H.play(a,o.name,{loop:/^(walk|idle|rest|block)$/.test(o.name),blend:.06});
-   if(newMove||Math.abs(a.t-o.t)>.18)a.t=Math.max(0,o.t);
+   if(!d.podium&&(newMove||Math.abs(a.t-o.t)>.18))a.t=Math.max(0,o.t);
    for(const k of ['x','y','yaw','size'])a[k]+=(o[k]-a[k])*(1-Math.exp(-dt*23));
    a.guard=!!o.guard;H.step(a,dt);E.skinCPU(a);E.modelM(a,M);
    mesh.geometry.attributes.position.needsUpdate=true;
@@ -1311,19 +1314,34 @@ export function arenaFacade(env){
  function hide(){refreshDuel=null;help=false;calls++;menu.hidden=true;menu.replaceChildren();release();msg.textContent=''}
  function card(title,detail){
   hide();menu.hidden=false;const header=node(menu,'header'),block=node(header,'div');
-  node(block,'small',null,'THE ARENA');node(block,'h2',null,title);btn(header,'Close',hide);
+  node(block,'small',null,'THE ARENA');node(block,'h2',null,title);menu.setAttribute('aria-label','Arena · '+title);btn(header,'Close',hide);
   prompt.hidden=true;if(detail)node(menu,'p',null,detail);menu.scrollTop=0;header.lastChild.focus({preventScroll:true});return calls
  }
  function lane(t){const p=node(menu,'div','hgrid');for(let i=0;i<t.length;i+=2)btn(p,t[i],t[i+1]);return p}
  function localPos(x,y,z,yaw){
   const root=local.pivot;root.position.set(x,y,z);root.rotation.y=yaw;angle=yaw-pi;tilt=.158;boom=0;padIndex=null;release()
  }
+ // Result screens can stay open for minutes. Ended packets must not
+ // keep rewinding the fighters or take priority over a live match.
+ let podium=null,openId='',localRound=0;
+ const completed=new Set();
+ function retire(id){
+  if(!id)return;
+  completed.add(id);
+  if(completed.size>96)completed.delete(completed.values().next().value)
+ }
+ function finish66(id,hero,relay=true){
+  retire(id);openId='';
+  if(!hero||!api.valid(hero)){podium=null;return}
+  podium={id:id||'solo'+(++localRound),podium:true,relay:!!id&&relay,
+   fighters:[{hero,x:0,y:0,yaw:0,size:1.378,t:0,name:'idle',flash:0,guard:false}],fx:[]}
+ }
  function ground(){
   if(!inside)return;
   fighting=false;eye=null;pose='walk';doc.classList.remove('acombat516');hide();localPos(0,0,spawnZ,pi);hall.masks.visible=true;
   env.audio?.arena516?.('hall');scores()
  }
- function fight(){if(!inside)return;hide();stage.clear();fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=false}
+ function fight(){if(!inside)return;hide();stage.clear();retire(podium?.id);podium=null;openId="";fighting=true;env.audio?.arena516?.('fight');doc.classList.add('acombat516');eye=null;hall.masks.visible=false}
  function leave(force=false){
   if(!inside||(!force&&fighting))return;
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
@@ -1333,10 +1351,33 @@ export function arenaFacade(env){
  function place(where,watch){
   if(!inside)return;
   hide();pose=where;viewId=watch||'';
-  const ids=[...others.keys(),api.user].sort(),i=Math.max(0,ids.indexOf(api.user));seat=i;
-  if(where==='sit')localPos((i<5?-1:1)*(seatX+i%5*1.01),.62,seatZ,pi);
-  else if(where==='rail')localPos((i%2?1:-1)*(upperX+.65),upperY,Math.floor(i/2)%14*1.1-9,i%2?-pi/2:pi/2);
-  else {pose="walk";localPos(0,0,seatZ,pi)}
+  // Spectator seats 5166. The old alternation placed consecutive
+  // visitors 45 metres apart on opposite sides of the upper gallery.
+  // The two staggered rows share one viewing section between stairways.
+  // Both the rendered avatar and voice use the actual reserved position.
+  if(where==='sit'||where==='rail'){
+   const ids=[...others.keys(),api.user].sort(),i=Math.max(0,ids.indexOf(api.user))%10;
+   const now=performance.now(),rail=where==='rail';
+   const occupied=[...peers].filter(([id,p])=>others.has(id)&&!p.off&&!p.busy&&p.until>now).map(([,p])=>p);
+   const points=Array.from({length:10},(_,n)=>{
+    const col=n%5,row=Math.floor(n/5),x=seatX+col*1.01;
+    return rail?[-upperX-.66-row*1.32,upperY,(col-2)*1.15+row*.38,pi/2]:[row?x:-x,.62,seatZ,pi]
+   });
+   const open=n=>!occupied.some(p=>Math.abs(p.y-points[n][1])<.8&&Math.hypot(p.x-points[n][0],p.z-points[n][2])<.95);
+   const order=Array.from({length:10},(_,j)=>(i+j)%10);
+   // When there are only a few spectators, fill seats on their side
+   // before starting the second bank of ringside chairs.
+   if(!rail){
+    const seated=occupied.find(p=>p.pose==='sit');
+    if(seated)order.sort((a,b)=>Number(points[a][0]*seated.x<0)-Number(points[b][0]*seated.x<0))
+   }
+   seat=order.find(open)??i;
+   localPos(...points[seat])
+  }else{
+   // Land between the two banks, clear of the challenge pad. The
+   // Watch action remains available to move to another seat.
+   pose="walk";localPos((seat%5-2)*1.05,0,seatZ+1.7+Math.floor(seat/5)*1.1,pi)
+  }
   if(watching()){
    centreSeat();
    hint(BWPad.mode()==='pad'?'Right stick to orbit  ·  Left stick to pan':BWPad.hint('interact','E')&&!matchMedia('(pointer:coarse)').matches?'Drag to orbit  ·  WASD to pan  ·  Scroll to zoom':'Swipe to orbit  ·  Stick to pan  ·  Pinch to zoom')
@@ -1441,7 +1482,7 @@ export function arenaFacade(env){
   try{d=await api.load()}catch{if(n===calls){menu.lastChild.textContent='Couldn’t load your heroes.';btn(menu,'Retry',trainer)}return}
   if(n!==calls||!inside||fighting)return;
   menu.lastChild.remove();
-  const nav=node(menu,'div','hTabs'),fightTab=btn(nav,'Fight',()=>choose(false)),shopTab=btn(nav,'Heroes & shop',()=>choose(true));
+  const nav=node(menu,'div','hTabs'),fightTab=btn(nav,'Fight',()=>choose(false)),shopTab=btn(nav,'Fighters',()=>choose(true));
   const play=node(menu,'div','hBattle'),manage=node(menu,'div','hManage');
   const change=(who,value)=>who.setAttribute('aria-pressed',String(value));
   function choose(shop){
@@ -1450,9 +1491,11 @@ export function arenaFacade(env){
   }
   choose(false);
   if(d.list.length){
-   const label=node(play,'label','hFighter','Your fighter');
-   const sel=node(play,'select');sel.id=label.htmlFor='hallFighter';sel.setAttribute('aria-label','Select fighter');
-   for(const h of d.list){const o=node(sel,'option',null,h.name+' · '+h.rarity+' · Lv '+h.level);o.value=h.id;o.selected=h.id===d.sel}
+   const label=node(play,'label','hPick');
+   const art=node(label,'img');art.alt='';
+   const text=node(label,'div'),name=node(text,'b'), title=node(text,'span'),tier=node(text,'small');
+   const sel=node(label,'select');sel.id=label.htmlFor='hallFighter';sel.setAttribute('aria-label','Select fighter');
+   for(const h of d.list){const o=node(sel,'option',null,h.name+' · '+h.rarity+' · Lv '+h.level);o.value=h.id;o.selected=String(h.id)===String(d.sel)}
    const detail=node(play,'p','hReady','Checking trainer…');
    const run=async(mode,target)=>{
     if(n!==calls||fighting)return;
@@ -1460,27 +1503,33 @@ export function arenaFacade(env){
    };
    const train=btn(play,d.done?'Fight AI  ·  Earn XP':'Start your first lesson',()=>run(d.done?'ai':'lesson'),'wide gold');
    const rest=btn(play,'Use skips',()=>run('rest'),'wide gold');rest.hidden=true;
-   btn(play,'Practice',()=>run('practice'),'wide');
-   sel.onchange=async()=>{const id=sel.value;rest.hidden=true;train.hidden=false;
+   const options=node(play,'div','hgrid');btn(options,'Practice',()=>run('practice'));
+   detail.setAttribute('role','status');
+   sel.onchange=async()=>{const id=sel.value,h=d.list[sel.selectedIndex];if(!h)return;
+    update();const parts=h.name.split(', ');
+    name.textContent=parts.shift();title.textContent=parts.join(', ');tier.textContent=h.rarity.toUpperCase()+' · LEVEL '+h.level;
+    art.hidden=!h.portrait;
+    if(h.portrait){art.onerror=()=>{art.onerror=()=>{art.hidden=true};art.src=h.fallback};art.src=h.portrait}
+    rest.hidden=true;train.hidden=false;
     detail.textContent='Checking trainer…';
     try{
      const st=await api.status(id);if(n!==calls||id!==sel.value)return;
      detail.textContent=st?(st.ready?st.ready+' AI fight'+(st.ready===1?'':'s')+' ready':'Resting · '+st.wait+'    /    '+st.skips+' skips available'):'Practice is free.';
      if(st&&!st.ready&&d.done){train.hidden=true;rest.hidden=false;rest.textContent='End rest for '+st.cost+' skips';rest.disabled=st.skips<st.cost}
     }catch{if(n===calls&&id===sel.value)detail.textContent='Check your rest timer after training.'}
-   };sel.onchange();
-   btn(play,'1v1 · Challenge a player',()=>duels(sel.value),'wide');
+   };
+   btn(options,'1v1 challenge',()=>duels(sel.value));
    node(manage,'small',null,'SELECTED FIGHTER');
    const upgrade=btn(manage,'Level & skills',()=>run('stats'),'wide gold');
-   const update=()=>upgrade.textContent='Level & skills · '+d.list[sel.selectedIndex].name;
-   sel.addEventListener('change',update);update()
+   const update=()=>upgrade.textContent=d.list[sel.selectedIndex].name.split(',')[0]+' · Level & skills';
+   sel.onchange()
   }else{
    node(play,'p',null,'Claim your first hero to begin training.');
    btn(play,'Claim starter hero',async()=>{try{await api.starter();await trainer()}catch(e){play.querySelector('p').textContent=e.message}},'wide gold')
   }
   node(manage,'small',null,'COLLECTION');
   btn(manage,'My heroes',()=>api.shop('mine'),'wide');
-  node(manage,'small',null,'SHOP');
+  node(manage,'small',null,'ARENA SUPPLIES');
   for(const [label,tab] of [['Hero Shop','shop'],['XP & boosts','boost'],['Training skips','skips']])btn(manage,label,()=>api.shop(tab),'wide')
  }
  function build(){
@@ -1592,7 +1641,13 @@ export function arenaFacade(env){
   if(!inside||fighting||e.ctrlKey||e.metaKey||e.altKey||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open'))return;
   if(doc.classList.contains('ashop516')){if(e.key==='Escape'){e.stopImmediatePropagation();api.back()}return}
   if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)menu.hidden?leave():hide();return}
-  if(!menu.hidden)return;
+  if(!menu.hidden){
+   if(e.key==='Tab'&&!document.getElementById('req9')){
+    const taps=[...menu.querySelectorAll('button,select,input')].filter(el=>el.offsetWidth&&!el.disabled), i=taps.indexOf(document.activeElement);
+    if(taps.length&&(i<0||i===(e.shiftKey?0:taps.length-1))){e.preventDefault();taps[e.shiftKey?taps.length-1:0].focus()}
+   }
+   return
+  }
   if(watching()&&['Equal','Minus','NumpadAdd','NumpadSubtract','KeyR'].includes(e.code)){
    e.preventDefault();e.stopImmediatePropagation();
    if(e.code==='KeyR')centreSeat();else zoomBy(['Equal','NumpadAdd'].includes(e.code)?-.12:.12);return
@@ -1666,6 +1721,23 @@ export function arenaFacade(env){
   }
   near()
  }
+ const voicePoint=new V();
+ function talkBadge(id,o){
+  // Use the actual spectator camera, even when the view is panned.
+  if(o.pivot.visible&&o.model&&!fighting&&window.vSpeaking66?.(id)){
+   voicePoint.copy(o.pivot.position);
+   voicePoint.y+=o.label?2.35:(o.model.height||1.8)+.22;
+   voicePoint.project(camera);
+   const {x,y,z}=voicePoint;
+   if(z>=-1&&z<=1&&Math.abs(x)<.95&&y<.91&&y>-.97){
+    if(!o.talk){o.talk=speakerBadge();layer.prepend(o.talk)}
+    o.talk.style.display='inline-flex';
+    o.talk.style.left=(50+50*x)+'%';o.talk.style.top=(50-50*y)+'%';
+    return
+   }
+  }
+  if(o.talk)o.talk.style.display='none'
+ }
  function add(id,rec){
   const pivot=group(hall.room),o={pivot,last:new V(),serial:rec.serial};models.set(id,o);
   const shade=new T.Mesh(new T.PlaneGeometry(1.26,.96),new T.ShaderMaterial({
@@ -1702,37 +1774,41 @@ export function arenaFacade(env){
   if(!inside)return;
   const now=performance.now(),p=local.pivot.position,d={x:round(p.x),y:round(p.y),z:round(p.z),r:round(local.pivot.rotation.y),pose:performance.now()<actedAt?'cheer':pose};
   if(fighting){d.duel=api.sample();d.busy=true}
+  else if(podium?.relay)d.champ={id:podium.id,hero:podium.fighters[0].hero}
   const next=JSON.stringify(d);if(lastMode===next&&now-prev<1300)return;
   lastMode=next;prev=now;return d
  }
  function receive(id,d){
   if(!d||d.off){if(peers.has(id))peers.get(id).off=true;return}
   if(![d.x,d.y,d.z,d.r].every(Number.isFinite)||Math.abs(d.x)>edgeX+.05||d.z<north-.05||d.z>south+.05||Math.abs(d.r)>40||d.y<0||d.y>upperY+.05)return;
+  if(!fighting&&!podium&&!openId&&d.champ&&others.has(id)&&typeof d.champ.id==="string"&&/^(duel|training)\d{1,18}$/.test(d.champ.id)&&!completed.has(d.champ.id)&&api.valid(d.champ.hero))
+    finish66(d.champ.id,d.champ.hero,false);
   peers.set(id,{x:d.x,y:d.y,z:d.z,yaw:d.r,pose:d.pose==='sit'?'sit':d.pose==='cheer'?'cheer':null,busy:!!d.busy,until:performance.now()+4300,duel:verify(d.duel,api)})
  }
  function live(){
   const all=new Map();
   for(const [id,a] of [...peers].sort((a,b)=>a[0].localeCompare(b[0]))){
-   const d=a.duel;if(d&&others.has(id)&&!all.has(d.id))all.set(d.id,d)
+   const d=a.duel;
+   if(!d||!others.has(id)||completed.has(d.id))continue;
+   if(!all.has(d.id)||d.end)all.set(d.id,d)
   }
-  return [...all.values()]
+  const bouts=[...all.values()],ongoing=bouts.filter(d=>!d.end);
+  const ended=bouts.filter(d=>d.end).sort((a,b)=>Number(b.id===openId)-Number(a.id===openId));
+  for(const d of ended)retire(d.id);
+  if(ongoing.length){
+   podium=null;openId=(ongoing.find(d=>d.id===viewId)||ongoing[0]).id
+  }else if(ended.length){
+   const d=ended[0];
+   finish66(d.id,d.fighters[d.end-1]?.hero,false)
+  }else openId='';
+  return ongoing
  }
  function labels(d){return (d.end===3?"DRAW  ·  ":"")+d.fighters.map((f,i)=>api.name(f.hero)+(d.end?(d.end===i+1?'  ★':''):'  '+Math.ceil(cut(f.hp,0,100))+'%')).join('    vs    ')}
  const solids=cameraSolids(),direction=new V();
  function view(v,asp,lens,out,t){
-  const [a,b]=v.actors;if(!a||!b)return;
-  const w=Math.abs(a.x-b.x),mid=(a.x+b.x)/2;
-  // Maintain the original axis for dodge timing. Track from behind the near shoulder.
-  const yaw=(asp<.81?.34:.49),pitch=.145,th=Math.tan(lens/2),size=Math.max(a.size,b.size);
-  // Allow for the entire cast, including the start and break frames.
-  const cast=v.el?.length||v.actors.some(o=>o.cast||o.name==='ultimate');
-  const want=(cast?1.21:1.085)*Math.max((w*.5*Math.cos(yaw)+.67*size)/(asp*th*.92)+w*.5*Math.sin(yaw),(2.55*size)/(2*th));
-  const now=performance.now(),c=v.liveCam516??={x:mid,r:want,t:now};
-  const blend=1-Math.exp(-Math.min(.1,(now-c.t)/1000)*8);c.t=now;
-  c.x=mid+cut((c.x-mid)*(1-blend),-.18*size,.18*size);c.r=Math.max(want,c.r+(want-c.r)*blend);
-  t[0]=c.x;t[1]=size*.86+Math.min(.8,c.r*th*.14);t[2]=0;
-  out[0]=c.x-c.r*Math.sin(yaw)*Math.cos(pitch);out[1]=t[1]+Math.sin(pitch)*c.r;out[2]=Math.cos(yaw)*Math.cos(pitch)*c.r;
-  fov=lens*180/pi;eye=out.slice();focus=t.slice()
+  if(!v.actors[1])return lens;
+  const vf=ringside(v,asp,out,t);
+  fov=vf*180/pi;eye=out.slice();focus=t.slice();return vf
  }
  function orbitDistance(length,dt){
   let limit=length,soft=length;
@@ -1817,7 +1893,7 @@ export function arenaFacade(env){
   if(!fighting&&!mounted()&&api.run===null&&menu.hidden)layer.style.pointerEvents='auto';
   const event=watched||run&&{id:run.id,fighters:run.act,end:run.over,fx:run.v?.el},happening=!!(fighting||watched);
   const key=event?.end?'finish':event?.fighters?.some(a=>a?.name==='ultimate'||a?.name==='ko')?'power':event?.fx?.length?'element':event?.fighters?.some(a=>a?.name==='hit')?'hit':now<actedAt?'cheer':happening?'fight':'';
-  const label=watched?labels(watched):'';if(summary.textContent!==label)summary.textContent=label;
+  const label=watched?labels(watched):!fighting&&podium?'Champion  ·  '+api.name(podium.fighters[0].hero).split(',')[0]:'';if(summary.textContent!==label)summary.textContent=label;
   if(key!==lastBeat){
    lastBeat=key;
    if(key){mood=key==='finish'?1.5:key==='power'?1:key==='element'?.72:key==='cheer'?.93:.5;
@@ -1829,6 +1905,8 @@ export function arenaFacade(env){
   if(clip)clip.muted=!!prefs.muted||!prefs.master||prefs.effects===0||document.hidden;
   mood=Math.max(0,mood-dt*.5);
   pointCamera(fighting,dt,watched);
+  if(run?.v?.finish5166&&!hall.salute)hall.salute=saluteRig(hall.room);
+  hall.salute?.(run?.v,scale,deck);
   hall.anim(time,happening,Math.min(1,mood),camera);
   hall.masks.visible=true;
   // Hide only the near-side obstructions. Keep the rear ropes and end
@@ -1837,17 +1915,17 @@ export function arenaFacade(env){
    const {normal,corner}=part.userData,p=camera.position;
    part.visible=!(happening||watching())||(normal?normal.dot(p)<2.5:corner[0]*p.x<2.5||corner[1]*p.z<2.5)
   }
-  stage.draw(watched,dt);
+  stage.draw(fighting?null:watched||podium,dt);
   for(const [id,o] of peers){
    const a=others.get(id);if(!a||o.busy)continue;
    let rig=models.get(id);
-   if(rig&&rig.serial!==a.serial){free(rig.pivot);models.delete(id);rig=null}
+   if(rig&&rig.serial!==a.serial){rig.talk?.remove();free(rig.pivot);models.delete(id);rig=null}
    if(!rig){rig=add(id,a);rig.pivot.position.set(o.x,o.y,o.z)}
    rig.pivot.position.lerp(origin.set(o.x,o.y,o.z),Math.min(1,dt*13));rig.pivot.rotation.y=o.yaw
   }
   for(const [id,o] of models){
    const self=id==='local',npc=id.startsWith('npc'),peer=peers.get(id);
-   if(!self&&!npc&&!peer){free(o.pivot);models.delete(id);continue}
+   if(!self&&!npc&&(!peer||!others.has(id))){o.talk?.remove();free(o.pivot);models.delete(id);continue}
    const p=o.pivot.position,dist=Math.min(.3,p.distanceTo(o.last));o.last.copy(p);
    o.pivot.visible=!(self&&(fighting||pose!=='walk'||boom<.82)||peer?.busy||fighting&&p.z>4);
    o.shade.visible=!!o.model&&(p.y===0||p.y===upperY);
@@ -1860,7 +1938,9 @@ export function arenaFacade(env){
      env.audio?.step?.('street',Math.min(4.36,dist/Math.max(.001,dt)))
    }
   }
-  env.renderer.render(hall.room,camera);return true
+  env.renderer.render(hall.room,camera);
+  for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
+  return true
  }
  function dispose(){ended=true;leave(true);active.abort();free(building);if(window.openArena516===start){delete window.openArena516;delete window.hall516}}
  try{
@@ -1875,6 +1955,16 @@ export function arenaFacade(env){
   if(!inside||fighting||!local||!p||p.busy||p.duel||p.off||p.until<=performance.now()||!others.has(id))return Infinity;
   return local.pivot.position.distanceTo(new V(p.x,p.y,p.z))
  }
- window.openArena516=start;window.hall516={get inside(){return inside},start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange};
+ window.openArena516=start;window.hall516={get inside(){return inside},start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
  return {tick,dispose,voiceRange,hasVisitor:id=>peers.has(id)}
+}
+
+// Voice level comes only from the local analyser of a live audio stream.
+// This visual overlay never intercepts touches or creates a network event.
+export function speakerBadge(inline=false){
+ const badge=document.createElement('span');
+ badge.className='talking5166';badge.setAttribute('role','img');badge.setAttribute('aria-label','Speaking');
+ badge.style.cssText='pointer-events:none;display:inline-flex;justify-content:center;align-items:center;color:#05273c;background:#74ffe0;border:1px solid #d1fff7;box-shadow:0 1px 4px #011e37a8;border-radius:50%;box-sizing:border-box;'+(inline?'width:21px;height:21px;vertical-align:middle;':'position:absolute;transform:translate(-50%,-100%);width:25px;height:25px;');
+ badge.innerHTML='<svg aria-hidden="true" width="84%" height="84%" viewBox="0 0 24 24" fill="currentColor"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8.5q3.8 3.5 0 7M18 5.5q6.6 6.5 0 13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.1"/></svg>';
+ return badge
 }

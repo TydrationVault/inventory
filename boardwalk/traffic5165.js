@@ -1,8 +1,7 @@
-// Traffic is scenery. Its only inputs are the viewer, the real player
-// positions and the visit clock. Nothing here participates in collisions,
-// scores, voice chat, matchmaking or the region's multiplayer capacity.
+// Traffic yields to walkers. Each scene owns its own car positions, so
+// roadside clearances never affect rooms, minigames or remote world state.
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=0728212e06';
+import {batch} from './tackle.js?v=18cdd21ccb';
 const tau=Math.PI*2,black=0x11171f,trim=0x202c38,steel=0xadbdc4,tyre=0x19212a,glass=0x21394f;
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const smooth=n=>(n=clamp(n),n*n*(3-2*n));
@@ -146,14 +145,13 @@ function automobile(scene,type,color,contact){
   gate.box(-.54,.311,-1,.89,.056,.025,trim);
   door=gate.mesh(group)
  }
- return {group,r,step(distance,stop,open){
+ return {group,r,length:f,width:van?1.06:.98,top,step(distance,stop,open){
   for(const axle of wheels)axle.rotation.z=(axle.rotation.z-distance/r)%tau;
   brake.visible=stop;
   if(door){door.position.z=-.061*smooth(open*4);door.position.x=-.955*smooth((open-.15)/.85)}
  }}
 }
-// Real players always have right of way. Discard any prop that would
-// sit between the local player and their camera, even on a stopped road.
+// Camera line-of-sight test for pedestrians and seaside props only.
 export function between(cam,me,p,rx,rz,h){
  if(!me||!cam)return false;
  const q=cam.position;
@@ -168,6 +166,54 @@ export function between(cam,me,p,rx,rz,h){
   if(hi<lo)return false
  }
  return true
+}
+// World reads this before publishing movement and placing the camera.
+export const streetTraffic=new WeakMap();
+function streetClearance(cars){
+ const radius=.43;
+ let lift=0;
+ return {
+  // Slide the local capsule against the closest point on a moving,
+  // oriented car. Keep the player's progress parallel to the door.
+  slide(q,valid,oldX,oldZ){
+   if(q.z< -26.5||q.z> -16.6)return;
+   for(const {group,model,off} of cars){
+    const p=group.position,dx=q.x-p.x,dz=q.z-p.z;
+    if(off||Math.abs(dx)>3.3||Math.abs(dz)>2.2)continue;
+    const c=Math.cos(group.rotation.y),s=Math.sin(group.rotation.y);
+    const x=dx*c-dz*s,z=dx*s+dz*c,L=model.length,W=model.width;
+    const u=x-clamp(x,-L,L),v=z-clamp(z,-W,W),d=Math.hypot(u,v);
+    if(d>=radius)continue;
+    let a,b;
+    if(d>.00001){a=u*(radius/d-1);b=v*(radius/d-1)}
+    else if(L-Math.abs(x)<W-Math.abs(z)){a=(x<0?-1:1)*(L+radius)-x;b=0}
+    else{a=0;b=(z<0?-1:1)*(W+radius)-z}
+    const tx=q.x+c*a+s*b,tz=q.z-s*a+c*b;
+    if(valid(tx,tz)){q.x=tx;q.z=tz}
+    else if(valid(oldX,oldZ)){q.x=oldX;q.z=oldZ}
+   }
+  },
+  // Raise just the camera boom when looking through a roof. Do not hide
+  // the car or modify the player's chosen pitch and zoom.
+  tilt(eye,dx,dz,range,pitch,dt){
+   let want=0;
+   if(eye.z>=-27.5&&eye.z<-12)for(const {group,model,off} of cars){
+    if(off)continue;
+    const p=group.position,x=p.x-eye.x,z=p.z-eye.z;
+    if(Math.abs(x)>range+4||Math.abs(z)>range+3)continue;
+    const along=x*dx+z*dz;
+    const reach=model.length*Math.abs(dx)+model.width*Math.abs(dz);
+    if(along+reach<0||along-reach>range+1)continue;
+    const side=Math.abs(x*dz-z*dx)-model.length*Math.abs(dz)-model.width*Math.abs(dx);
+    const fade=smooth(1-side/1.45)*smooth(range+1-along+reach);
+    const distance=Math.max(.42,along-reach,Math.hypot(Math.max(0,Math.abs(x)-model.length),Math.max(0,Math.abs(z)-model.width)));
+    const clear=clamp(Math.atan2(model.top+.13-eye.y,distance),0,1.09);
+    want=Math.max(want,(clear-pitch)*fade)
+   }
+   lift+=(want-lift)*(1-Math.exp(-dt*(want>lift?17:7)));
+   return Math.min(lift,Math.max(0,1.09-pitch))
+  }
+ }
 }
 export function transport(scene,contact,parties){
  const end=118;
@@ -184,7 +230,8 @@ export function transport(scene,contact,parties){
    group.position.set(x,-.02,lane);group.rotation.y=dir>0?0:Math.PI;
    return {model,group,dir,lane,cruise,party,stopped:0,armed:!party||party.ready,off:false,speed:i===6?0:cruise}
  });
- return (dt,me,others,cam)=>{
+ streetTraffic.set(scene,streetClearance(cars));
+ return (dt,me,others)=>{
   for(const car of cars){
    const {model,group,dir,lane,party,cruise}=car;
    const p=group.position;
@@ -196,7 +243,8 @@ export function transport(scene,contact,parties){
    const pedestrian=q=>{
     if(!q||q.z> -17.18||q.z< -26.82||Math.abs(q.z-p.z)>2.16)return;
     const d=(q.x-p.x)*dir;
-    if(d>0)gap=Math.min(gap,d-3.8)
+    if(d>0)gap=Math.min(gap,d-3.8);
+    else if(d>=-model.length-.44&&Math.abs(q.z-p.z)<model.width+.56)gap=0
    };
    pedestrian(me);if(others)for(const actor of others.values())pedestrian(actor.pivot?.position);
    for(const next of cars)if(next!==car&&!next.off&&next.dir===dir){
@@ -227,8 +275,9 @@ export function transport(scene,contact,parties){
     }
    }
    model.step(step,goal<car.speed-.3||car.speed<.25,open);
-   group.visible=!between(cam,me,p,2.68,1.19,1.97);
-   if(p.x*dir>end){car.off=true;group.visible=false}
+   // The wrap point is more than 50 metres past the playable street.
+   car.off=p.x*dir>end;
+   group.visible=!car.off
   }
  }
 }

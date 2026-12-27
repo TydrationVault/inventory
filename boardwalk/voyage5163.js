@@ -1,8 +1,9 @@
+import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 // Kai’s repaired sailboat and Mack’s recovery dive share the same landmark.
 // Route stages and payouts are checkpointed by surf_step, not by these props.
 import * as T from './three.js?v=18a1fb25';
-import {batch} from './tackle.js?v=0728212e06';
-import {dispose} from './person.js?v=0728212e06';
+import {batch} from './tackle.js?v=18cdd21ccb';
+import {dispose} from './person.js?v=18cdd21ccb';
 import {bearing148} from './directions.js?v=0728212e06';
 
 const {cos,sin,PI}=Math, tau=2*PI, gold=0xffbd39, cream=0xfff7da,ink=0x092b45,
@@ -312,7 +313,7 @@ export function expedition(env,sea,direct){
   for(let n=0;n<segments;n++){
    p.x=clamp(p.x+dx/segments,19.2,61.7);
    p.z=clamp(p.z+dz/segments,36.1,79.85);
-   for(const [x,z,X,Z,r] of [[32,61,32,61,5.18],[59.8,52,54.1,64.1,5.78],[46.02,72.21,47.75,75.4,4.38]]){
+   for(const [x,z,X,Z,r] of [[moor.x,moor.stern,moor.x,moor.bow-.97,4.58],[32,61,32,61,5.18],[59.8,52,54.1,64.1,5.78],[46.02,72.21,47.75,75.4,4.38]]){
     const u=clamp(((p.x-x)*(X-x)+(p.z-z)*(Z-z))/((X-x)**2+(Z-z)**2||1),0,1);
     const a=p.x-x-(X-x)*u,b=p.z-z-(Z-z)*u,d=Math.hypot(a,b);
     if(d<r&&d>.0001){p.x+=a*(r/d-1);p.z+=b*(r/d-1)}

@@ -1,5 +1,5 @@
-import {anatomy5165} from './anatomy5165.js?v=0728212e06';
-import {portrait5165} from './portrait5165.js?v=0728212e06';
+import {anatomy5165} from './anatomy5165.js?v=18cdd21ccb';
+import {portrait5165} from './portrait5165.js?v=18cdd21ccb';
 import {hairChoices} from './hair.js?v=18a1fb25';
 // TYdration Vault 5.8.3 avatar reader and dressing logic, isolated from the battle renderer.
 // Reuses parts.json, rig, shape, covers, wardrobe seats, masks and tints.
@@ -191,7 +191,19 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     let f = FILES.get(url); if (f) { if (f.job && f.job.pri < pri) f.job.pri = pri; f.used = performance.now(); return f.p; }
     f = { used: performance.now() }; f.p = new Promise((ok, bad) => { f.job = { pri, run: async () => { f.job = null; try {
       const t = performance.now(), r = await fetch(BASE + url + VER,{signal}); if (!r.ok) throw new Error("avatar part " + url + " " + r.status); const b = await r.arrayBuffer(); STAT.files++; STAT.bytes += b.byteLength;
-      const A = f.A = await (skin ? S.parse(b) : S.parseStatic(b)); A.skin = skin; A.url = url; if (skin) {headFix(A);tailor516(A,url)} A.mask = maskOf(A); STAT.ms += performance.now() - t; ok(A); } catch (e) { if(FILES.get(url)===f)FILES.delete(url); bad(e); } } }; WAIT.push(f.job); }); f.p.catch(() => {});
+      const A = f.A = await (skin ? S.parse(b) : S.parseStatic(b)); A.skin = skin; A.url = url; if (skin) {headFix(A);tailor516(A,url)}
+      else if(url==='neck/silverchain.glb'){
+       // Fit the upper loop to the clavicles once, before caching the mesh.
+       const p=A.pos,n=A.nrm;
+       for(let j=0;j<p.length;j+=3){
+        const y=Math.max(0,p[j+1]),width=.884-1.5*y;
+        n[j]/=width;
+        if(y>0)n[j+1]=(n[j+1]+1.5*p[j]*n[j])/.82;
+        p[j]*=width;
+        p[j+1]-=.18*y;
+       }
+      }
+      A.mask = maskOf(A); STAT.ms += performance.now() - t; ok(A); } catch (e) { if(FILES.get(url)===f)FILES.delete(url); bad(e); } } }; WAIT.push(f.job); }); f.p.catch(() => {});
     FILES.set(url, f); pump(); return f.p;
   }
   export function clearWardrobe(){FILES.clear();listP=null;LIST=null}
@@ -242,7 +254,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
   /* ---------- the movements. A body file may bring its own clips (idle, wave, happy, sad, cheer); these are used when it doesn't ---------- */
   const DUR = { wave: 2.6, happy: 2.4, sad: 3.2, cheer: 2.8 };
   const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
-  const REST = { u: [.199, -1, -.128], f: [.018, -1, .273], h: [-.04, -1, .109] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
+  const REST = { u: [.193, -1, -.135], f: [.023, -1, .254], h: [-.105, -1, .062] };                               // left arm hanging: upper arm, forearm, hand (the right one is its mirror picture)
   function moves(name, t) {                                                                         // -> how much, both arms, spine, head, how high
     const k = DUR[name] ? sm(t / .35) * sm((DUR[name] - t) / .45) : 0, o = { k, L: REST, R: REST, sp: [0, 0, 0], hd: [0, 0, 0], y: 0 }; if (!k) return o; const s = Math.sin;
     if (name === "wave") { const q = s(t * 9.5) * .34; o.R = { u: [.60, -.50, .42], f: [.14 + q, 1, .22], h: [.10 + q * 1.5, 1, .15] }; o.hd = [0, 0, -.07]; o.sp = [0, 0, .035]; }
@@ -255,12 +267,12 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
     const A = v.body, r = rig(A), W = v.W, C = v.cfg, name = v.name, t = v.t, clip = A.clips[name] || (DUR[name] ? null : A.clips.idle), own = !!A.clips[name], T = v.T, R = v.R; T.set(A.T); R.set(A.R); v.S.set(A.S);
     if (clip) { const c = clip, tt = own && DUR[name] ? Math.min(t, c.dur) : v.life % c.dur; for (const q of c.ch) S.sample(q, tt, q.path === 0 ? T : q.path === 1 ? R : v.S, q.node * (q.path === 1 ? 4 : 3)); }
     const b = C.b, gap = [C.sex.sh || 1, C.sex.hp || 1], wide = (n, k) => { const i = r.i[n]; if (i >= 0 && k && k !== 1) { T[i * 3] *= k; } }; wide("LeftShoulder", gap[0]); wide("RightShoulder", gap[0]); wide("LeftUpLeg", gap[1]); wide("RightUpLeg", gap[1]); if (gap[0]) for (const n of ["LeftArm", "RightArm"]) { const i = r.i[n]; if (i >= 0) T[i * 3 + 1] *= gap[0]; }
-    T[r.i.Head*3+1] -= .020; T[r.i.Head*3+2] += .005;
+    T[r.i.Head*3+1] -= .024; T[r.i.Head*3+2] += .005;
     for (const i of A.order) { const p = A.parent[i]; if (p < 0) S.trs(W, i * 16, T, i * 3, R, i * 4, v.S, i * 3); else { S.trs(v.m, 0, T, i * 3, R, i * 4, v.S, i * 3); S.mul(W, i * 16, W, p * 16, v.m, 0); } }
     for (let i = 0; i < A.n; i++) { S.mul(v.m, 0, r.pre, 0, W, i * 16); W.set(v.m, i * 16); }                       // into the space of the mesh: Y up, looking along +Z
     if (!clip) { const m = moves(name, t), br = Math.sin(v.life * 1.75), sw = v.film ? Math.sin(v.life * 1.75 + 1) * .5 : Math.sin(v.life * .62), sp = r.i, bend = (n, a) => { const i = sp[n]; if (i < 0) return; const q = at(W, i); turn(W, r.kids[i], q, [1, 0, 0], a[0]); turn(W, r.kids[i], q, [0, 1, 0], a[1]); turn(W, r.kids[i], q, [0, 0, 1], a[2]); }, k = m.k;
       bend("Spine", [m.sp[0] * k * .5, sw * .012, m.sp[2] * k * .5 + sw * .010]); bend("Spine2", [m.sp[0] * k * .5 - br * .010, sw * .014, m.sp[2] * k * .5]); bend("Neck", [m.hd[0] * k * .4, m.hd[1] * k * .4, 0]); bend("Head", [m.hd[0] * k * .6 + br * .006, m.hd[1] * k * .6 - sw * .05 + (v.film ? 0 : Math.sin(v.life * .27) * .04), m.hd[2] * k + sw * .012]);
-      for (const [s, g, a] of [["Left", 1, m.L], ["Right", -1, m.R]]) { const d = n => { const x = mix(REST[n], a[n], k); return [x[0] * g, x[1], x[2]]; }, u = d("u"); u[0] += g * (br * .006 + (C.c.build==="broad"?.079:C.c.build==="curvy"?.072:C.c.build==="athletic"?.038:C.c.build==="slim"?-.023:0)) + sw * .008; aim(W, r, s + "Arm", s + "ForeArm", u); aim(W, r, s + "ForeArm", s + "Hand", d("f")); aim(W, r, s + "Hand", s + "HandMiddle4", d("h")); }
+      for (const [s, g, a] of [["Left", 1, m.L], ["Right", -1, m.R]]) { const d = n => { const x = mix(REST[n], a[n], k); return [x[0] * g, x[1], x[2]]; }, u = d("u"); u[0] += g * (br * .006 + (C.c.build==="broad"?.102:C.c.build==="curvy"?.095:C.c.build==="athletic"?.051:C.c.build==="slim"?-.023:0)) + sw * .008; aim(W, r, s + "Arm", s + "ForeArm", u); aim(W, r, s + "ForeArm", s + "Hand", d("f")); aim(W, r, s + "Hand", s + "HandMiddle4", d("h")); }
       if (k && m.y) for (let i = 0; i < A.n; i++) W[i * 16 + 13] += m.y * k * (r.hi - r.lo) / 1.75; }
     const shift = Math.sin(v.life*.96)*.008*(1-(v.locomotion||0));
     if(shift){
@@ -276,7 +288,7 @@ const S = {parse,parseStatic,mul,trs,sample}, BASE = new URL('../avatar3d/',impo
       if(i>=0)turn(W,r.kids[i],at(W,i),[0,1,0],side==="Left"?.089:-.089)
     }
     // breathing (the chest gets a little deeper) and the body shape: only the skin around a bone, never the bones after it
-    const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.48); x = C.f[0] * e * .896; y = C.f[1] * e * .926; z = C.f[2] * e * .925; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
+    const br2 = clip ? 0 : (Math.sin(v.life * 1.75) + 1) * .5; for (let i = 0; i < A.n; i++) { const g = r.g || (r.g = A.names.map(GRP)), bn = (r.bn || (r.bn = A.names.map(BONE)))[i], q = b[bn] || b[g[i]] || ONE, s = C.sex[bn] || ONE; let x = q[0] * s[0], z = q[1] * s[1], y = 1; const n = A.names[i] || ""; if (/Spine[12]$/.test(n)) z *= 1 + .022 * br2; if (/Head$/.test(n) && !/Top/.test(n)) { const e = Math.pow(C.h / .96, -.48); x = C.f[0] * e * .882; y = C.f[1] * e * .919; z = C.f[2] * e * .925; } v.K[i * 3] = x; v.K[i * 3 + 1] = y; v.K[i * 3 + 2] = z; v.KB[i * 3] = C.own ? x / q[0] : x; v.KB[i * 3 + 1] = y; v.KB[i * 3 + 2] = C.own ? z / q[1] : z; }
   }
   const ONE = [1, 1];
 
@@ -1202,7 +1214,7 @@ function sew516(a,d){
       const hand=r.f((B.names[i].includes('Left')?'Left':'Right')+'Hand');
       if(hand>=0){
        for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86;
-       const snug=x.slot==='watch'?.822:.733;
+       const snug=x.slot==='watch'?.821:.766;
        for(let t=0;t<12;t++)out[t]*=snug
       }
     }
