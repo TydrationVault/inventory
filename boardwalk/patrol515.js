@@ -57,11 +57,14 @@ function channelLane(x,z,renting=false){
  return x>=-35.4&&x<=35.4&&z>=(renting?beachLine-.07:33.49)&&z<=82.79&&
   (z>59.9||Math.abs(x)>5.47)&&x*x+(z-60)**2>18.14**2&&(x-32)**2+(z-61)**2>3.93**2
 }
-function travel516(p,dx,dz,water,renting=false){
+function travel516(p,dx,dz,water,renting=false,launch=null){
  const valid=water?channelLane:bikeLane;
  const count=Math.ceil(Math.hypot(dx,dz)/.07);
  if(!Number.isFinite(count)||count>120)return;
  for(let i=0;i<count;i++){
+  // Test the ramp and the perimeter at the same fine step as the
+  // obstacles. A fast frame can't skip a ramp or launch through a wall.
+  if(launch&&launch(p,dx/count,dz/count))return;
   const x=p.x+dx/count,z=p.z+dz/count;
   if(valid(x,p.z,renting))p.x=x;
   if(valid(p.x,z,renting)){
@@ -578,7 +581,7 @@ export function patrol515(env){
  }
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski by the water'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
- let stage='idle',mount=null,rental=null,stunt=null,deckReturn=null,coast=null;
+ let stage='idle',mount=null,rental=null,stunt=null,deckReturn=null,coast=null,resetNumber=0;
  // The existing mission vehicle remains free. Bookings never advance its stage.
  // A successful deck landing briefly makes that exact spot a return
  // point. Boarding still goes through the existing booking verification.
@@ -589,33 +592,50 @@ export function patrol515(env){
  function pickup(kind){
   return !inside()&&!mount&&!player.air?.flying&&(kind==='ski'?distance(m,ski)<2.18&&m.z>30.94:kind==='atv'&&(distance(m,atv)<2.38||deckRetry()))
  }
- function board(kind,remaining,finish){
-  if(!(remaining>0&&remaining<=300000)||!pickup(kind)||rejoin())return false;
-  rental={finish,burst:0,ready:0,end:performance.now()+remaining,clock:Date.now()+remaining};
-  deckReturn=null;mount=kind;
-  const start=mount==='ski'?dock:atv;
-  previousX=m.x=start.x;previousZ=m.z=start.z;m.y=0;
-  steerTo(mount==='ski'?channel[1]:road[2]);
-  audio.cue?.('land');if(mount==='ski')audio.splash?.();
-  changed();return true
+ function board(kind,remaining,finish,reboard=false){
+  // The host calls reboard only after verifying a still-active booking.
+  if(!['atv','ski'].includes(kind)||!(remaining>0&&remaining<=300000)||rejoin()||
+   inside()||mount||player.air?.flying||(!reboard&&!pickup(kind)))return false;
+  rental={finish,held:false,end:performance.now()+remaining,clock:Date.now()+remaining};
+  mount=kind;
+  return respawn()
  }
  function timeLeft(){
   return rental?Math.max(0,Math.min(rental.end-performance.now(),rental.clock-Date.now())):0
  }
- function boost(){
-  const now=performance.now();
-  if(!rental||stunt||coast||now<rental.ready||timeLeft()<=0)return;
-  rental.burst=now+1600;rental.ready=now+4000;
-  audio.cue?.('accent')
+ function boost(held){
+  if(!rental)return;
+  const active=!!held&&!coast&&timeLeft()>0;
+  if(active&&!rental.held)audio.cue?.('accent');
+  rental.held=active
+ }
+ // Reuse the original booking and its deadlines. Dropping out of a stunt
+ // puts the rider beside the vehicle, so they don't stand inside its mesh.
+ function returnToStart(mounted){
+  const boat=mount==='ski';
+  const start=mounted?(boat?dock:atv):boat?ski:{x:atv.x+1.6,z:atv.z};
+  stunt=coast=deckReturn=null;
+  velocity=0;rental.held=false;
+  previousX=m.x=start.x;previousZ=m.z=start.z;m.y=0;m.moving=false;
+  resetNumber++;
+  steerTo(mounted?(boat?channel[1]:road[2]):boat?dock:atv)
+ }
+ function respawn(){
+  if(!rental||!mount||inside())return false;
+  if(timeLeft()<=0){dismount(true);return false}
+  returnToStart(true);
+  audio.cue?.('land');if(mount==='ski')audio.splash?.();
+  changed();return true
  }
  function dismount(expired=false,crossed=false,deck=false){
   if(!rental)return;
-  // Even a timer expiring over a rail must finish on a safe surface.
-  if(stunt){stunt.exit=true;stunt.expired||=expired;return}
-  if(coast){coast.expired||=expired;return}
-  const {finish}=rental,water=crossed?mount==='atv':mount==='ski';
+  const {finish}=rental;
+  const safe=mount==='ski'?channelLane:bikeLane;
+  const recover=!crossed&&!deck&&(stunt||coast||!Number.isFinite(m.x+m.z)||!safe(m.x,m.z,true));
+  const water=!recover&&(crossed?mount==='atv':mount==='ski');
+  if(recover)returnToStart(false);
   mount=null;rental=null;velocity=0;
-  if(crossed&&!water)audio.cue?.('land');
+  if((crossed&&!water)||recover)audio.cue?.('land');
   finish(water,expired,crossed,deck);changed()
  }
 
@@ -683,9 +703,54 @@ export function patrol515(env){
   else if(mount&&next==='dock')steerTo(goal().aim);
   else if(mount&&next==='drive')steerTo(goal().aim)
  }
- // Commit to a ramp only from the low end, directed toward the ocean
- // pier. Approach speed sets the run-up. The flight always clears both
- // rails, even when a boost wears off before the landing.
+ // Only a powered launch changes layers. Normal rentals still use the
+ // two signed ramp destinations and roll off at the waterline.
+ function freeArc(dx,dz,height){
+  return {free:true,heading:Math.atan2(dx,dz),speed:api.speed,height,flight:6}
+ }
+ function launch(p,dx,dz){
+  const boat=mount==='ski';
+  if(!boat&&enterRamp(p,dx,dz))return true;
+  if(!rental.held)return false;
+  const x=p.x+dx,z=p.z+dz;
+  // Leave from an open boundary, not the piles, stair foot or mooring.
+  const edge=boat?Math.abs(x)>35.4||z>82.79||z<beachLine:
+   x< -38||x>36||Math.abs(x)>5.48&&(z<2.84||z>=beachLine);
+  if(!edge)return false;
+  stunt={age:0,y:0,tilt:0,u:0,roll:0,...freeArc(dx,dz,0)};
+  changed();return true
+ }
+ // Free flight has no map clamp. Launch momentum survives releasing the
+ // sprint key. At the end of the arc, ride freely until a valid return
+ // to the course, a manual reset, or the original booking expires.
+ function stepFree(s,dt,ax,az){
+  if(!s.started){
+   s.started=true;
+   dt=Math.min(dt,s.age-s.roll);
+   if(s.r){m.x=s.r.lip;m.z=s.r.z}
+  }
+  const u=s.u=Math.min(1,(s.age-s.roll)/s.flight);
+  const stick=Math.min(1,Math.hypot(ax,az));
+  if(stick>.015){
+   const turn=Math.atan2(ax,az)-s.heading,rate=dt*(u<1?1.25:5.6);
+   s.heading+=street.clamp(Math.atan2(sin(turn),cos(turn)),-rate,rate)
+  }
+  if(u===1){
+   const target=api.speed*stick;
+   s.speed+=(target-s.speed)*(1-Math.exp(-dt*6));
+   if(s.speed<.005)s.speed=0
+  }
+  m.x+=sin(s.heading)*s.speed*dt;
+  m.z+=cos(s.heading)*s.speed*dt;
+  s.y=s.height*(1-u)+276*u*(1-u);
+  s.tilt=-Math.atan2((276*(1-2*u)-s.height)/s.flight,s.speed)*Math.min(1,(1-u)*12);
+  if(u<1)return;
+  const boat=mount==='ski';
+  if(!s.landed){s.landed=true;audio.cue?.('land')}
+  if((boat?m.z>=beachLine&&channelLane(m.x,m.z,true):m.z<beachLine&&bikeLane(m.x,m.z,true))){
+   stunt=null;m.y=0;changed()
+  }
+ }
  function enterRamp(p,dx,dz){
   for(const r of street.quadRamps){
    const run=(p.x-r.x)*r.side;
@@ -696,12 +761,16 @@ export function patrol515(env){
    const speed=api.speed;
    stunt={r,y:0,tilt:0,age:0,u:0,startZ:z,span:Math.abs(r.x-r.lip),
     roll:2*Math.abs(r.x-r.lip)/(speed+(r.deck?8.5:12)),flight:r.deck?1.23:1.96};
+   if(rental.held)Object.assign(stunt,freeArc(-r.side,0,r.height));
    changed();return true
   }
  }
- function stepStunt(dt,ax,az){
+ function stepStunt(dt,ax=0,az=0){
   const s=stunt;if(!s)return;
   const {r}=s;
+  if(timeLeft()<=0){dismount(true);return}
+  if(!Number.isFinite(dt+ax+az)||dt<=0)return;
+  if(!s.free&&s.age<s.roll&&rental.held)Object.assign(s,freeArc(-r.side,0,r.height));
   s.age+=dt;
   if(s.age<s.roll){
    const t=s.age/s.roll;
@@ -711,6 +780,7 @@ export function patrol515(env){
    s.tilt=-Math.atan2(r.height,s.span)*Math.min(1,u*4);
    return
   }
+  if(s.free)return stepFree(s,dt,ax,az);
   const u=s.u=Math.min(1,(s.age-s.roll)/s.flight);
   const landing=r.deck?0:-r.side*14.1;
   const endY=r.deck?2+street.lift517(r.z):0,arc=r.deck?2.95:6.3;
@@ -724,8 +794,8 @@ export function patrol515(env){
   s.tilt=-(launch+(slope-launch)*Math.min(1,u*6))*Math.min(1,(1-u)*7);
   if(u!==1)return;
   stunt=null;m.y=endY;audio.cue?.('land');
-  if(r.deck&&!s.expired&&timeLeft()>0)deckReturn={x:m.x,z:m.z,until:performance.now()+Math.min(20000,timeLeft())};
-  if(r.deck||s.exit||timeLeft()<=0)dismount(!!s.expired||timeLeft()<=0,false,r.deck);
+  if(r.deck&&timeLeft()>0)deckReturn={x:m.x,z:m.z,until:performance.now()+Math.min(20000,timeLeft())};
+  if(r.deck||timeLeft()<=0)dismount(timeLeft()<=0,false,r.deck);
   else changed()
  }
  function stepCoast(dt){
@@ -737,13 +807,14 @@ export function patrol515(env){
   const clear=mount==='atv'||street.valid(m.x,z)?.[1]==='sand';
   if(clear)m.z=z;
   if(!clear||u===1){
-   const expired=!!coast.expired||timeLeft()<=0;
+   const expired=timeLeft()<=0;
    coast=null;dismount(expired,true)
   }
  }
  function advance(p,dx,dz){
-  if(stunt||coast||rental&&mount==='atv'&&enterRamp(p,dx,dz))return;
-  if(mount&&travel516(p,dx,dz,mount==='ski',!!rental)){
+  if(stunt||coast||!mount)return;
+  if(rental&&timeLeft()<=0){dismount(true);return}
+  if(travel516(p,dx,dz,mount==='ski',!!rental,rental?launch:null)){
    coast={age:0,z:p.z,end:beachLine+(mount==='ski'?-.95:1)}
   }
  }
@@ -764,7 +835,7 @@ export function patrol515(env){
   const bank=Math.max(-.22,Math.min(.22,Math.atan2(sin(turn),cos(turn))*.092/Math.max(.005,dt)));
   base.userData.bank=(base.userData.bank||0)*.76+.24*bank;
   base.userData.roll=((base.userData.roll||0)+speed*Math.min(dt,.08)/.313)%tau;
-  ride.animate(t,speed,s==='rescue'||(a===player?stage==='drive':!!a.medic515));
+  ride.animate(t,boat&&a.tilt12?0:speed,s==='rescue'||(a===player?stage==='drive':!!a.medic515));
  }
  function tick(t,dt){
   if(rental&&timeLeft()<=0)dismount(true);
@@ -797,12 +868,10 @@ export function patrol515(env){
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
   get vehicle(){return mount},get velocity(){return velocity},
   deckRetry,boost,stepCoast,get coasting(){return !!coast},stepStunt,get stunt(){return stunt},
-  get boostLabel(){
-   if(!rental)return '';
-   const now=performance.now();
-   return now<rental.burst?'Boosting':now<rental.ready?'Boost '+Math.ceil((rental.ready-now)/1000)+'s':'Boost'
-  },
-  get speed(){return rental?(mount==='atv'?5.27:6.65)*(performance.now()<rental.burst?1.6:1):mount==='atv'?3.54:3.89},
+  respawn,get resetNumber(){return resetNumber},
+  get boosting(){return !!rental?.held},
+  get boostLabel(){return !rental?'':rental.held?'Boosting':'Boost'},
+  get speed(){return rental?(mount==='atv'?5.27:6.65)*(rental.held?10:1):mount==='atv'?3.54:3.89},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
   dispose(){for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);dispose(root)}
  };

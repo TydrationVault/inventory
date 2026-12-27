@@ -257,7 +257,14 @@ export async function coast(scene,renderer,signal){
   tint+=vec3(.58,.53,.32)*pow(max(0.,dot(eye,normalize(vec3(-.45,.76,.46)))),16.);
   gl_FragColor=vec4(mix(tint,vec3(.062,.428,.548),smoothstep(3.,26.,dist)),1.);return;
  }
+ #ifdef OPEN_WATER12
+ // Preserve the shallow shore, seabed, and the detailed water already on
+ // the map. Outside the chart, continue the same swells to the horizon.
+ if(abs(q.x)<310.&&q.y>=31.&&q.y<321.)discard;
+ float shore=40.;
+ #else
  float shore=q.y-33.09;
+ #endif
  float wash=shore+.30+.22*sin(t*1.17+.27*q.x+sin(.4*q.x))+.15*(n+w-.65);
  if(wash<0.)discard;
  vec3 eye=normalize(cameraPosition-wp);
@@ -294,6 +301,9 @@ export async function coast(scene,renderer,signal){
   float foam=edge+.93*smoothstep(.39,.76,lace)*pow(.5+.5*cos(swell),9.)*(1.-smoothstep(.1,4.5,shore));
   color=mix(color,vec3(.958,1.,.995),min(1.,foam)); opacity=max(opacity,min(.91,.89*foam));
  }
+ #ifdef OPEN_WATER12
+ opacity=1.;
+ #endif
  gl_FragColor=vec4(color,opacity);}`}));
  ocean.material.forceSinglePass=true;
  ocean.rotation.x=-Math.PI/2;ocean.position.set(0,.022,176);ocean.renderOrder=-1;scene.add(ocean);
@@ -402,7 +412,23 @@ export async function coast(scene,renderer,signal){
     gl_FragColor=vec4(col,1.);
    }`}));reef.add(veil);
  const daylight=scene.fog.color.clone();
- update.depth517=(camera,t)=>{
+ let outerSea12;
+ update.depth517=(camera,t,flying=false)=>{
+  if(flying){
+   // World-space wave coordinates keep the ocean still as the horizon
+   // mesh follows the camera. No new tiles are allocated while travelling.
+   if(!outerSea12){
+    const material=ocean.material.clone();
+    material.uniforms=uniform;material.defines={OPEN_WATER12:1};
+    material.forceSinglePass=true;
+    outerSea12=new T.Mesh(new T.PlaneGeometry(740,740),material);
+    outerSea12.name='Open ocean';outerSea12.rotation.x=-Math.PI/2;
+    outerSea12.renderOrder=-2;scene.add(outerSea12)
+   }
+   sky.position.copy(camera.position);
+   outerSea12.position.set(camera.position.x,-.09,camera.position.z)
+  }else sky.position.set(0,0,0);
+  if(outerSea12)outerSea12.visible=flying;
   const sub=camera.position.y<-.04&&camera.position.z>33;
   veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=sub?.063:.0088;
 

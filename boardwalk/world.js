@@ -32,8 +32,8 @@ import {valid,slots,clamp,surface} from './land.js?v=cd32d37c5b';
 import {neighborhood,tourHeight} from './neighborhood.js?v=18cdd21ccb';
 import {clearWardrobe} from './wardrobe.js?v=c4d75a3f08';
 import {person,dispose} from './person.js?v=c4d75a3f08';
-import {coast} from './scene.js?v=18cdd21ccb';
-import {controls} from './controls.js?v=cd32d37c5b';
+import {coast} from './scene.js?v=76576dfc1f';
+import {controls} from './controls.js?v=76576dfc1f';
 import {soundscape} from './audio.js?v=c4d75a3f08';
 export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
@@ -151,18 +151,41 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  let rodTier=1;const peerRods=new Map();
  const snapshot=()=>({...m,inside:!!room});
+ // The wire and checkpoints stay on the room map. Only local physics
+ // and camera use the unlimited coordinates of a boosted flight.
+ const inMap12=p=>Number.isFinite(p.x+p.z)&&Math.abs(p.x)<=65.5&&p.z>=-27.33&&p.z<=83;
+ const isRide12=pose=>pose==='atv'||pose==='ski';
+ const flightCode12=y=>y===-1.75||y===-1.76||y===-1.77;
+ let outside12=false,reset12=0;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
    // The server echoes a signed height. Only pose hints travel on this
    // channel. Ground height, inventory, progress and rewards are independent.
    const code=surf?.sea?.wet&&!surf.sea.diving?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,rescue:-3.75}[surf?.pose];
    if(code){packet.y=code;packet.crouching=false}
-   const stunt=surf?.patrol?.stunt;
-   if(stunt&&surf.pose==='atv'){
-    // The room already relays signed pose codes and an integer 0..9999.
-    // Reuse the jump field only on this ride. Never mutate m.jump.
-    packet.y=-1.75;
-    packet.jump=100*Math.round(clamp(stunt.y,0,9)*11)+49+Math.round(clamp(stunt.tilt,-1.1,1.1)*44)
+   const patrol=surf?.patrol,stunt=patrol?.stunt;
+   if(patrol?.rented&&!inMap12(packet)){
+    // One existing away marker, with safe beach coordinates for reconnect.
+    if(outside12)return;
+    outside12=true;
+    const ski=patrol.vehicle==='ski';
+    onMove({x:ski?-31:-29.2,z:ski?32.04:15.7,y:tourHeight,
+      moving:false,yaw:packet.yaw,jump:m.jump,reset12:true});
+    return
+   }
+   packet.reset12=outside12||reset12!==(patrol?.resetNumber||0);
+   reset12=patrol?.resetNumber||0;outside12=false;
+   if(stunt&&isRide12(surf.pose)){
+    // Short ATV jumps retain their original precision. For high launches
+    // send altitude in half-metres and pitch in 0.05 radian increments.
+    // The existing integer field stays within 0..9999. Never change m.jump.
+    if(stunt.free||surf.pose==='ski'){
+     packet.y=surf.pose==='ski'?-1.77:-1.76;
+     packet.jump=50*Math.round(clamp(stunt.y,0,99.5)*2)+24+Math.round(clamp(stunt.tilt,-1.2,1.2)*20)
+    }else{
+     packet.y=-1.75;
+     packet.jump=100*Math.round(clamp(stunt.y,0,9)*11)+49+Math.round(clamp(stunt.tilt,-1.1,1.1)*44)
+    }
    }
    onMove(packet)
   }};
@@ -301,18 +324,39 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    rec.load.catch(e=>{if(!rec.removed&&!dead)console.warn('Boardwalk appearance',e.message)});
   }
   if(Number.isFinite(p.seq)){if(p.seq<=rec.seq)return;rec.seq=p.seq}
+  let resetRide=false;
   if(Number.isFinite(p.x)&&Number.isFinite(p.z)){
    const open=!room||room.preview;
-   const flying=open&&p.y===-1.75&&validJump(p.jump)&&Math.abs(p.x)<=16&&p.z>=6&&p.z<=19;
+   if(open&&p.y===tourHeight&&isRide12(rec.sea)){
+    // A water-edge takeoff may leave the map within a single room tick.
+    // Continue the departure locally for half a second, then hide it.
+    if(rec.depart12)return;
+    const angle=Number.isFinite(p.yaw)?p.yaw:rec.face;
+    const y=Math.max(0,rec.position.y),tilt=rec.stunt12?.tilt||-.45;
+    rec.stunt12={free:true,y,tilt,toY:clamp(y-34*Math.sin(tilt),0,99),toTilt:tilt*.74};
+    rec.target.x=rec.position.x+34*Math.sin(angle);rec.target.z=rec.position.z-34*Math.cos(angle);
+    rec.target.yaw=angle;rec.travel=.5;rec.depart12=time+.5;rec.counter=null;
+    return
+   }
+   if(open&&flightCode12(p.y)&&(!inMap12(p)||!validJump(p.jump)))return;
+   const flying=open&&flightCode12(p.y),free=flying&&p.y!==-1.75;
+   // Teleports to a rental pickup must not sweep through the beach.
+   const pickup=p.z===15.7&&(p.x===-30.8||p.x===-29.2)||p.x===-31&&(p.z===33.54||p.z===32.04);
+   resetRide=!!(rec.depart12||rec.touring||pickup&&isRide12(rec.sea)&&!flying);
+   if(resetRide){rec.stunt12=null;rec.depart12=0;rec.counter=null;rec.speed=0}
+
    rec.touring=open&&p.y===tourHeight;
    rec.medic515=open&&p.y===-1.5;
    rec.deep517=open&&p.y< -4.09&&seaFloor(p.x,p.z)?Math.min(8.35,(-p.y-4.1)*10):0;
    rec.sea=open?(p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':(p.y===-3.25?skiFloor:seaFloor)(p.x,p.z)?(p.y===-2.75?'sail':p.y===-3.25?'ski':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
    if(flying){
-    const y=Math.floor(p.jump/100)/11,tilt=clamp((p.jump%100-49)/44,-1.1,1.1);
-    const step=rec.stunt12??={y:rec.received<0?y:0,tilt:0};
-    step.toY=y;step.toTilt=tilt;step.end=null;
-    rec.sea='atv';rec.counter=null
+    const y=free?Math.floor(p.jump/50)/2:Math.floor(p.jump/100)/11;
+    const tilt=free?clamp((p.jump%50-24)/20,-1.2,1.2):clamp((p.jump%100-49)/44,-1.1,1.1);
+    const step=rec.stunt12??={y:rec.received<0||resetRide?y:0,tilt:0};
+    step.toY=y;step.toTilt=tilt;step.end=null;step.free=free;
+    rec.sea=p.y===-1.77?'ski':'atv';rec.counter=null
+   }else if(rec.stunt12?.free){
+    rec.stunt12=null
    }else if(rec.stunt12){
     // Stay on the bike until the interpolated wheels reach the destination.
     const deck=rec.sea==='idle'&&street.support(p.x,p.z);
@@ -322,7 +366,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     }else rec.stunt12=null
    }
   }
-  if(p.y!==-1.75&&validJump(p.jump)){
+  if(!flightCode12(p.y)&&validJump(p.jump)){
    // First sample is only a baseline. Repeated packets cannot restart a jump.
    if(rec.counter!==null&&rec.counter!==p.jump)beginJump(rec.air,town?.bar?.jump(rec.id));
    rec.counter=p.jump
@@ -336,11 +380,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // approach for each packet made arms surge and stop at the room tick rate.
    const elapsed=time-rec.received;
    const distance=Math.hypot(rec.pivot.position.x-p.x,rec.pivot.position.z-p.z);
-   const jump=distance>(rec.stunt12?9:2.4);
+   const fast=isRide12(rec.sea)&&(!rec.stunt12||rec.stunt12.free);
+   const jump=resetRide||distance>(fast?36:rec.stunt12?9:2.4);
    rec.travel=jump?0:rec.received<0?.15:clamp(elapsed,.03,.29);
    // A stop or dismount can follow the final flight sample immediately.
    // Give the remaining segment time even when those packets arrive together.
-   if(rec.stunt12&&!jump){
+   if(fast&&!jump){
+    const span=Math.hypot(distance,rec.stunt12?rec.stunt12.toY-rec.stunt12.y:0);
+    rec.travel=Math.max(rec.travel,Math.min(.29,span/116))
+   }else if(rec.stunt12&&!jump){
     const span=Math.hypot(distance,rec.stunt12.toY-rec.stunt12.y);
     rec.travel=Math.max(rec.travel,Math.min(.29,span/18))
    }
@@ -501,6 +549,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const p=a.position,t=a.target;
   // A tourer is on the indoor floor. Public peers are still on the street,
   // below the balcony. Keep their collision and interpolation on that map.
+  if(a.depart12&&time>=a.depart12){
+   a.depart12=0;a.touring=true;a.sea='idle';a.stunt12=null
+  }
   const footing=a.stunt12||a.sea==='wade'?()=>true:a.sea==='atv'?street.quadFloor:a.sea==='ski'?skiFloor:waterPose(a.sea)?seaFloor:!self&&room?.preview?street.support:support;
   if(!self){
    if(!present(a)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';if(a.speech)clearSpeech(a);return}
@@ -541,7 +592,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(landed&&a.air.glide){a.air.land=0;a.air.glide=false}
   // Both bike and rider share this parent. Rotate around the local axle
   // after steering so a sideways approach tips the front wheels up.
-  const flight=pose==='atv'&&(self?surf.patrol.stunt:a.stunt12);
+  const flight=isRide12(pose)&&(self?surf.patrol.stunt:a.stunt12);
   if(flight)a.air.y=flight.y;
   if(flight||a.tilt12){
    a.tilt12=!!flight;
@@ -549,7 +600,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   p.y=a.air.y;a.lastX=p.x;a.lastZ=p.z;
   a.face+=delta(a.face,t.yaw)*(1-Math.exp(-dt*15));a.pivot.rotation.y=Math.PI-a.face;
-  const step=self&&town?.entering?town.entrySpeed*dt:dist>.75?0:dist;
+  const step=self&&town?.entering?town.entrySpeed*dt:dist>(isRide12(pose)?11:.75)?0:dist;
   const speed=dt>0?Math.min(step/dt,JOG_SPEED*1.2):0;
   a.speed=approach(a.speed,speed,1-Math.exp(-dt*(self?22:12)));
   if(!self&&a.kind&&(a.air.flying||t.moving&&step>.001))a.kind=null;
@@ -602,7 +653,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   a.spot.visible=!wet&&(!!room||floor[0]===0||floor[0]===2||charterDeck(p.x,p.z));
   if(flight){
-   const floorY=Math.abs(p.x)<street.entranceWidth(p.z)?2+street.lift517(p.z):0;
+   const floorY=inMap12(p)?street.surface(p.x,p.z)?.[0]||0:0;
+   if(flight.free&&!inMap12(p))a.spot.visible=false;
    const drop=Math.min(0,floorY-p.y)+.019;
    a.spot.rotation.x=-Math.PI/2-flight.tilt;
    a.spot.position.set(0,drop*Math.cos(flight.tilt),-drop*Math.sin(flight.tilt))
@@ -720,6 +772,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const center=shoulder*(Number.isFinite(nearest)?.5*nearest/(nearest+distance):.24);
   D.x+=c*center;D.z+=s*center
  }
+ let latestPickup12=0,velocityZoom12=0;
  function tick(now){
   if(dead)return;
   try{
@@ -728,6 +781,12 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // Sample the dive clock before positioning the actor. On landing
    // the normal swim controller takes over on this same frame.
    if(job?.dive)job.frame();
+   if(latestPickup12!==surf.patrol.resetNumber){
+    latestPickup12=surf.patrol.resetNumber;
+    input.resetRide();velocityZoom12=drive=boom=radius=desired=0;
+    yaw=player.face=m.yaw;pitch=.255;player.air=jumpState(0);
+    player.lastX=m.x;player.lastZ=m.z;player.speed=0
+   }
    const [x,z,dx,dy,jog,jump]=input.poll(dt);
    if(player.air.flying||player.kind||town?.entering||current||tour||surf.pose!=='idle')input.stand();
    const changedPose=!!m.crouching!==input.crouching;
@@ -741,7 +800,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // The original x=23 cut-off crossed the Arena doors. Keep a raised
    // gaze through a turn or a sidestep until the player lowers it.
    const plaza516=!room&&Math.abs(m.x-22)<12&&m.z< -11;
-   const lookUp=!room&&(plaza516||!surf.wet&&pitch<-.14||Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22);
+   const lookUp=!surf.patrol.stunt?.free&&!room&&(plaza516||!surf.wet&&pitch<-.14||Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22);
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?-1.21:-.14,.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
    const oldX=m.x,oldZ=m.z;
@@ -758,7 +817,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(!air.flying||!ready)air.glide=false;
    const boost=air.glide?GLIDE*Math.min(dt,Math.max(0,GLIDE_TIME-air.age))/GLIDE_TIME:0;
    const beforeDepth=surf.sea.depth;
-   if(input.takeBoost()&&!paused&&surf.patrol.rented)surf.patrol.boost();
+   const sprint12=input.takeBoost();
+   surf.patrol.boost(!paused&&sprint12);
    const vertical=input.swim(surf.sea.swim()&&!player.air.flying,surf.patrol.boostLabel);
    surf.sea.vertical(paused?0:dt,jump&&surf.sea.swim()?1:vertical,pitch,paused?0:-z);
    if(surf.patrol.coasting)surf.patrol.stepCoast(dt);
@@ -812,7 +872,12 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }else{
    D.copy(p);D.y+=surf.sea.wading?1.1:surf.sea.depth>.3?.16:surf.voyage.riding?2.1:surf.patrol.riding?1.32:surf.wet?.68:1.23-.5*player.air.lift-.34*player.low;
    if(!radius)radius=baseRadius();
-   if(!paused)radius=approach(radius,desired||baseRadius()+(surf.voyage.riding?4.32:surf.patrol.riding?1.55:0),1-Math.exp(-dt*14));
+   // Widen the view gradually at speed. Leave pinch zoom in control and
+   // bring the horizon into view as the rider pitches up and falls.
+   const flight12=surf.patrol.stunt?.free;
+   const extra12=flight12?1:surf.patrol.boosting?clamp(drive/30,0,1):0;
+   velocityZoom12=approach(velocityZoom12,extra12,1-Math.exp(-dt*6));
+   if(!paused)radius=approach(radius,desired||baseRadius()+(surf.voyage.riding?4.32:surf.patrol.riding?1.55+velocityZoom12*1.9:0),1-Math.exp(-dt*14));
    // At full pinch zoom leave room for the phone cutout, prompts and tall hats.
    if(touchPrompt?.matches&&!room&&!surf.wet)D.y+=.14*clamp((2.25-radius)/.6,0,1);
    // Keep the desired distance while a wall shortens the actual boom.
@@ -820,7 +885,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(traffic)tilt+=traffic.tilt(D,-s,c,radius,tilt,dt);
    if(surf.patrol.stunt){
     const lift=Math.sin(Math.PI*surf.patrol.stunt.u);
-    tilt=approach(tilt,Math.max(tilt,.44),lift)
+    tilt=approach(tilt,Math.max(tilt,flight12 ? .52 : .44),lift);
+    if(flight12)tilt=Math.max(.065,tilt)
    }
    B.set(-s*Math.cos(tilt),Math.sin(tilt),c*Math.cos(tilt)).multiplyScalar(radius).add(D);
    if(surf.voyage.riding){B.x-=c*1.45;B.z-=s*1.45}
@@ -870,7 +936,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const distance=boom;
    // A little optical zoom keeps the first notch visible even if the
    // boom is blocked by a kiosk at a previously saved spawn position.
-   const optical=clamp(Math.pow(baseRadius()/radius,.26),.855,1.095);
+   const optical=clamp(Math.pow(baseRadius()/radius,.26),.855,1.095)*(1-.09*velocityZoom12);
    if(Math.abs(cam.zoom-optical)>.0001){cam.zoom=optical;cam.updateProjectionMatrix()}
    cam.position.copy(D).lerp(B,distance/radius);
    const lean=rail*clamp((pitch-.67)/.46,0,1);
@@ -925,7 +991,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    course?.tick(time,cam,p,!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
-   stall(dt,time,p);fair?.update?.(dt,time,m);water(time);water.depth517(cam,time);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
+   stall(dt,time,p);fair?.update?.(dt,time,m);water(time);water.depth517(cam,time,!!surf.patrol.stunt?.free);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    ambient?.(time,dt,cam,p,others,quiet?null:town?.aim148,quiet);
    if(!arcade){vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    if(restore517){restore517();restore517=null}
@@ -1002,6 +1068,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     return player.pivot.position.distanceTo(peer.pivot.position)
    },
    canShowTip:()=>!dead&&!paused&&!current&&!tour&&!arcade&&!player.kind&&!player.air.flying&&!player.air.land&&!m.moving&&!m.crouching&&!room&&!town?.entering&&!surf.wet&&surf.pose==='idle',
+   resendRide12(){outside12=false;broadcast()},
    forgetCup150:id=>town?.bar.forget(id),
    refreshCups150(ids){
     if(dead||!Array.isArray(ids))return;

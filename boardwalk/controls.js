@@ -46,7 +46,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  let crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
  let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
  function releasePad(){
-  padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;padJog=fullForward=zoomReady=false
+  boostPad=false;padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;padJog=fullForward=zoomReady=false
  }
  const button=document.createElement('button');
  button.type='button';button.setAttribute('aria-label','Jump');button.dataset.bwJump='true';
@@ -62,7 +62,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  on(dive,'pointerdown',ev=>{ev.preventDefault();dive.setPointerCapture(ev.pointerId);diveTap=down=true});
  for(const t of ['pointerup','pointercancel','lostpointercapture'])on(dive,t,()=>down=false);
  signal.addEventListener('abort',()=>dive.remove());
- let boostTap=false,boostMode=false;
+ let boostTap=false,boostMode=false,boostPad=false;
  const icon=button.querySelector('path'),jumpIcon=icon.getAttribute('d');
  function swim(wet,boostLabel=''){
   const riding=!!boostLabel&&!wet;
@@ -256,6 +256,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
     else if(!b){
      if(south&&!padHeld)jump=true;
      if(!water&&low&&!crouchHeld){cancelRun();crouch=!crouch;padJog=false}
+     boostPad=j;
      if(j&&!jogHeld){boostTap=true;if(!boostMode)padJog=!padJog;crouch=false}
      // Releasing the triggers arms zoom again after a pause or remap.
      if(!closer&&!farther)zoomReady=true;
@@ -292,5 +293,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }
- return {swim,poll,takeBoost(){const active=boostTap;boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
+ return {swim,poll,resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
+  boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }
