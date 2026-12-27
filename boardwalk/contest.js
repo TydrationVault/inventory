@@ -1,5 +1,5 @@
 import {liveRows,portrait,drawFace,votes} from './sand-scores.js?v=0728212e06';
-import {preview,names} from './preview.js?v=18f5be870a';
+import {preview,names} from './preview.js?v=3985dc5a66';
 import {sandExample} from './sand-model.js?v=18f5be870a';
 import {setBeach} from './sand-themes.js?v=18a1fb25';
 import {openStudio} from './sand-studio.js?v=430d7eecf9';
@@ -50,12 +50,22 @@ nav button{padding:7px 3px;font-size:clamp(12px,3.4vw,15px)}
 .rank[data-rank="1"] strong,.rank[data-rank="1"] i{color:#ffdf9d}
 #scoreEmpty{text-align:center;padding:16px 0}
 @media(max-width:400px){.rank{font-size:13px;padding:7px 5px;grid-template-columns:2em 37px minmax(0,1fr) auto .6em}#leaders{padding:8px 4px}#leaders div:first-child{padding:0 6px}}
+#scene .spin{position:absolute;top:50%;transform:translateY(-50%);font:24px/1 system-ui;border-radius:50%;background:#052337d9;color:#ffe195;border:1px solid #ffdb8488;padding:0;width:44px;height:44px}
+#scene .spin:hover{background:#0b354b;border-color:#ffdf99}
+#ccw{left:7px}#cw{right:7px}
+#faceBar{display:flex;gap:8px}
+#faceBar button{flex:1}
+#saveFront{background:linear-gradient(#ffe8a1,#ffbe45);color:#35210d;border-color:#ffcf70}
+#saveFront:disabled{opacity:1;background:#153b4c;color:#b9ddd9;border-color:#88adc15c}
+@media(max-width:410px){#turn{max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-height:610px){#scene{min-height:105px}#turn{padding:3px 8px;bottom:4px}#count,#builder{top:4px;padding:3px 8px}#message:empty{display:none}}
 </style>
 <main>
 <header><div><h1>Sand Sculptures</h1><small id="timer">Checking the tide…</small></div><button id="refresh" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></svg></button><button id="close" aria-label="Close">×</button></header>
 <nav><button id="gallery">Gallery</button><button id="live" aria-label="Live standings">Live</button><button id="winners">Winners</button><button id="rulesTab">Rules</button></nav>
 <section>
-<div id="scene"><div id="art"></div><span id="count"></span><bdi id="builder" hidden></bdi><span id="turn">Drag to turn</span></div>
+<div id="scene"><div id="art"></div><span id="count"></span><bdi id="builder" hidden></bdi><button class="spin" id="ccw" aria-label="Rotate sculpture left" title="Rotate left (Q)">↶</button><button class="spin" id="cw" aria-label="Rotate sculpture right" title="Rotate right (E)">↷</button><span id="turn">Drag to turn</span></div>
+<div id="faceBar" hidden><button id="flip">Flip 180°</button><button id="saveFront" disabled>Save front</button></div>
 <div class="browse"><button id="prev" aria-label="Previous">‹</button><div aria-live="polite"><h2 id="name"></h2><p id="meta"></p></div><button id="next" aria-label="Next">›</button></div>
 </section>
 <div id="leaders" hidden>
@@ -67,7 +77,7 @@ nav button{padding:7px 3px;font-size:clamp(12px,3.4vw,15px)}
 <h2>A new contest every 48 hours</h2>
 <b>Build</b>Try the practice steps, then start with fresh sand. Choose Mound and tap the sand to raise it. Pick a tower or decoration and tap where you want it. Use Undo to try again.
 <b>Choose a beach</b>The arrows change the scenery and title. Your sculpture stays as you made it. Gallery pieces are for viewing only.
-<b>Enter</b>Confirming locks your sculpture for this round. One valid entry earns <strong>50 tickets</strong> at the end of the contest, on top of any prize.
+<b>Enter</b>Your design locks when you enter. To change which side faces the boardwalk, open My entry, drag the sculpture or choose Flip 180°, then Save front. Your votes stay with you. One valid entry earns <strong>50 tickets</strong> at the end of the contest, on top of any prize.
 <b>Vote</b>Pick your favorite sculpture. You can change your vote until the end. You can’t vote for your own entry. Each sculpture shows its builder. Open Live to see the current votes and select a builder to view their sculpture. The results become final when voting closes.
 <b>Prizes</b>First place wins <strong>250 tickets</strong>, the permanent Sand Master title, the featured spot on the beach and the Golden Sand Crown until the next winner. Find the crown and title in your Bag.
 <p>Second place earns <strong>150 tickets</strong>. Third place earns <strong>75 tickets</strong>.</p>
@@ -85,6 +95,38 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
  const list=()=>!data?.on?[]:page===0?data.entries:data.previous.length?data.previous:data.winner?[data.winner]:[];
  const current=()=>list()[index];
  function clear(){view?.();view=null;shown=null}
+ const step=Math.PI/8,wrap=n=>((n%16)+16)%16;
+ const own=()=>page===0&&current()?.mine===true&&data?.on&&!expired;
+ const front=()=>wrap(Math.round((view?.angle()||0)/step));
+ const saved=()=>current()?.facing??0;
+ function controls(){
+  const mine=own(),changed=front()!==saved();
+  el('faceBar').hidden=!mine;
+  el('saveFront').disabled=!mine||!view||loading||!changed;
+  el('flip').disabled=el('ccw').disabled=el('cw').disabled=!view||loading;
+  el('art').style.pointerEvents=loading?'none':'';
+ }
+ function turn(n){
+  if(!view||loading||page>=2)return;
+  view.face(wrap(front()+n)*step);controls();say('')
+ }
+ async function saveFront(){
+  if(!view||!own()||loading||front()===saved())return;
+  const entry=current(),heading=front(),round=data.round;
+  stamp++;loading=true;confirm=false;say('Saving…');draw();
+  try{
+   const res=await rpc('sand_face51612',{p_round:round,p_entry:entry.id,p_facing:heading});
+   if(dead)return;
+   if(!res?.ok||res.facing!==heading)throw Error('Check the contest and try again.');
+   entry.facing=res.facing;
+   publish?.(data);cue?.('point');say('Front saved for everyone.');
+  }catch(e){
+   if(!dead)say(e.message||'Couldn’t save. Try again.')
+  }finally{
+   loading=false;
+   if(!dead){draw();clock()}
+  }
+ }
  let rankKey='',seen;
  function showRanks(){
   const rows=liveRows(data),box=el('rows');
@@ -137,10 +179,11 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   el('leaders').hidden=!board;
   el('refresh').disabled=loading;
   el('prev').disabled=el('next').disabled=loading||entries.length<2;
-  el('build').disabled=!enabled||data.submitted;
-  el('build').textContent=data?.submitted?'Entered':'Build';
+  const mineAt=data?.entries?.findIndex(e=>e.mine)??-1;
+  el('build').disabled=!enabled||(data.submitted&&(mineAt<0||(gallery&&index===mineAt)));
+  el('build').textContent=mineAt>=0?'My entry':data?.submitted?'Entered':'Build';
   const mine=gallery?item?.mine:!!username&&item?.username===username,chosen=gallery&&item&&data.vote===item.id;
-  el('vote').hidden=!gallery||!item;
+  el('vote').hidden=!gallery||!item||mine;
   el('vote').disabled=!enabled||mine||chosen;
   el('vote').textContent=mine?'Your entry':chosen?'Your vote':data?.vote?'Change vote':'Vote';
   el('report').hidden=rules||board||!item||mine;
@@ -158,13 +201,19 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
    const row=data.standings?.find(r=>r.id===item.id);
    if(row)el('meta').textContent=(row.rank?'#'+row.rank+' · ':'')+votes(row.votes)+(mine?' · Your entry':chosen?' · Your vote':'')
   }
-  const key=item?.id||'sample';
+  const key=(item?.id||'sample')+'@'+saved();
   if(key!==shown){
    setBeach(el('scene'),item?.name??0);
    const design=item?.design||sandExample;
-   try{if(view)view.show(design);else view=preview(el('art'),design,light);shown=key}
+   try{
+    if(view)view.show(design);else view=preview(el('art'),design,light);
+    view.face(saved()*step);
+    view.onTurn=()=>{controls();if(own()&&!loading)say('')};
+    shown=key
+   }
    catch{clear();say('Preview unavailable. Reopen the gallery to retry.')}
   }
+  controls()
  }
  function clock(){
   if(dead||editing||!data)return;
@@ -205,7 +254,7 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   if(loading||page>=2||list().length<2)return;
   index=(index+n+list().length)%list().length;confirm=false;say('');draw()
  }
- function select(n){page=n;index=0;confirm=false;say('');draw()}
+ function select(n){if(loading)return;page=n;index=0;confirm=false;say('');draw()}
  async function act(report){
   const item=current();
   if(dead||!item||loading||expired||!data.on||page===2||(!page&&item.mine))return;
@@ -241,7 +290,13 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   }catch{editing=false;panel.hidden=false;draw();say('Couldn’t open the studio. Try again.')}
  }
  tabs.forEach((t,i)=>el(t).onclick=()=>select(i));
- el('build').onclick=build;el('prev').onclick=()=>browse(-1);el('next').onclick=()=>browse(1);
+ el('ccw').onclick=()=>turn(-1);el('cw').onclick=()=>turn(1);
+ el('flip').onclick=()=>turn(8);el('saveFront').onclick=saveFront;
+ el('build').onclick=()=>{
+  if(!data?.submitted)return build();
+  const at=data.entries.findIndex(e=>e.mine);
+  if(at>=0&&!loading){index=at;page=0;confirm=false;say('');draw();el('flip').focus()}
+ };el('prev').onclick=()=>browse(-1);el('next').onclick=()=>browse(1);
  el('close').onclick=close;el('refresh').onclick=()=>refresh();
  el('vote').onclick=()=>act(false);el('report').onclick=()=>act(true);
  function focus(step,pad=false){
@@ -256,6 +311,7 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   e.stopImmediatePropagation();
   if(e.key==='Escape'){e.preventDefault();if(!e.repeat)back()}
   if(e.key==='Tab'){e.preventDefault();focus(e.shiftKey?-1:1)}
+  if(page<2&&(e.code==='KeyQ'||e.code==='KeyE')){e.preventDefault();turn(e.code==='KeyQ'?-1:1)}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();browse(e.key==='ArrowRight'?1:-1)}
  },{capture:true,signal:ac.signal});
  let held=null;
@@ -264,7 +320,7 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   frame=requestAnimationFrame(pad);
   if(editing){held=null;return}
   const g=window.BWPad?.current(),padMode=window.BWPad?.mode()==='pad';
-  const msg=padMode?'D-pad to move · Right stick to turn':'Drag to turn';
+  const msg=own()?(padMode?'Right stick to turn · Save front':'Drag to turn · Front faces the boardwalk'):padMode?'D-pad to move · Right stick to turn':'Drag to turn';
   if(el('turn').textContent!==msg)el('turn').textContent=msg;
   if(!g||document.hidden){held=null;return}
   const keys=g.buttons.map(b=>b?.pressed),press=k=>keys[k]&&held&&!held[k];
@@ -276,7 +332,7 @@ export function contest({host,player,username,close,light,cue,publish,rpc}){
   else if(press(13)||press(15))focus(1,true);
   if(dead||editing)return;
   if(page>=2)el(page===3?'rows':'rules').scrollTop+=Math.abs(g.axes[3])>.2?g.axes[3]*9:0;
-  else if(Math.abs(g.axes[2])>.2)view?.turn(g.axes[2]*.05);
+  else if(!loading&&Math.abs(g.axes[2])>.2)view?.turn(g.axes[2]*.05);
   held=keys
  }
  const ticker=setInterval(clock,1000),poll=setInterval(()=>refresh(undefined,'',true),12000);refresh();el('gallery').focus();pad();

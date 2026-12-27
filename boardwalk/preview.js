@@ -22,7 +22,7 @@ export function preview(container,design,light=false){
   const distance=Math.max(3.45,Math.max(2.92/camera.aspect,h*.89+1.54)/(2*Math.tan(16*Math.PI/180)));
   camera.position.set(0,distance*.39+.57*h,distance);camera.lookAt(0,h*.37,0);camera.updateProjectionMatrix();draw()
  }
- function turn(n){obj.rotation.y+=n;draw()}
+ function turn(n){obj.rotation.y+=n;draw();cleanup.onTurn?.(obj.rotation.y)}
  c.onpointerdown=e=>{down=e.clientX;c.setPointerCapture?.(e.pointerId)};
  c.onpointermove=e=>{if(down!=null){turn((e.clientX-down)*.018);down=e.clientX}};
  c.onlostpointercapture=c.onpointercancel=c.onpointerup=()=>{down=null};
@@ -31,6 +31,8 @@ export function preview(container,design,light=false){
   if(dead)return;dead=true;observer.disconnect();c.remove();obj.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});r.dispose();r.forceContextLoss()
  }
  cleanup.turn=turn;
+ cleanup.face=angle=>{obj.rotation.y=angle;draw()};
+ cleanup.angle=()=>obj.rotation.y;
  cleanup.show=design=>{
   while(obj.children.length){const o=obj.children[0];o.geometry?.dispose();o.material?.dispose();o.removeFromParent()}
   const next=sculpture(design);obj.add(...next.children.slice());h=1;obj.traverse(o=>{if(o.geometry){o.geometry.computeBoundingBox();h=Math.max(h,o.geometry.boundingBox.max.y)}});

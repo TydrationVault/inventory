@@ -148,7 +148,13 @@ export function sandBeach(scene){
    const key=entry?.id||(!i?'sample':i>slots?null:'');
    const score=places.get(entry?.id);
    const username=(score?.rank?'#'+score.rank+'  ':'')+String(entry?.username||'').trim().slice(0,36)+(score?.rank?'  ·  '+votes(score.votes):'');
-   if(last[i]?.key===key&&last[i].username===username)continue;
+   // The boardwalk is on the -Z side. Match the gallery's front when
+   // viewed from the steps and rotate the mesh without rebuilding the sand.
+   const front=Math.PI+(entry?.facing??0)*Math.PI/8;
+   if(last[i]?.key===key&&last[i].username===username){
+    if(key&&last[i].obj)last[i].obj.rotation.y=front;
+    continue
+   }
    if(last[i]?.plate)remove(last[i].plate);
    if(last[i]?.obj)remove(last[i].obj);
    last[i]={key,username};
@@ -162,7 +168,7 @@ export function sandBeach(scene){
    // An example, never a vote target, on an otherwise empty feature platform.
    const design=entry?.design||sandExample;
    const obj=sculpture(design),[x,z]=podiums[i];
-   obj.position.set(x,i?.25:.5,z);obj.rotation.y=i?(x<podiums[0][0]?.13:-.13):0;
+   obj.position.set(x,i?.25:.5,z);obj.rotation.y=front;
    obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj);
    if(i&&username)last[i].plate=byline(obj,username)
   }
