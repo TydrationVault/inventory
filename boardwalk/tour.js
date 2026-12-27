@@ -25,8 +25,8 @@ const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the l
 export const tourStops=[
  stop('gate','Welcome Center','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Use the left stick to move and the right to look. Press {interact} at a station. Press {menu} for controls.':
-  touch?'Drag the left stick to walk. Hold its top edge or the button above it to sprint. Swipe right of the stick to steer. Lift to stop.':
-  'Move with WASD, hold Shift to jog and drag to look around. Walk up to any station and press E. Press Esc for controls.',gate),
+  touch?'Drag the left stick to walk. Hold the top for 3 seconds to auto sprint. Swipe on the right to steer. Tap the stick to stop.':
+  'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact or Esc for controls.',gate),
  stop('market','Round pier · Left side','Pier Supply',
   'Find Pip at the first tent on the left. Shop for home décor and pet supplies with tickets. Use Pearls for bait refills. Choose Map for other shops.',
   serviceCamera(supplyArc)),
@@ -139,8 +139,8 @@ function pan(from,to,t){
 const firstTrip=[
  stop('gate','First steps  /  1 of 2','Welcome to the Boardwalk',
   (pad,touch)=>pad?'Move with the left stick. Look around with the right stick. Press {jog} to jog and {interact} to talk or play.':
-  touch?'Drag the left stick to walk. Hold its top edge or the button above it to sprint. Lift to stop. Swipe on the right to look around. Tap the action that appears near a person or game.':
-  'Move with WASD. Hold Shift to jog and drag to look around. Press E near a person or game to interact.',gate),
+  touch?'Drag the stick to walk. Hold the top for 3 seconds to auto sprint. Tap the stick to stop. Swipe on the right to steer. Tap the action that appears near a person or game.':
+  'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact.',gate),
  stop('surfer','First steps  /  2 of 2','Meet Kai on the beach',
   (pad,touch)=>'Follow the gold arrow to the surfboards. '+(pad?'Press {interact}':touch?'Tap Talk to Kai':'Press E')+' to start the errand. Earn tickets on the pier, spend 10 on sail twine and bring it back for 15. Check Map for your next stop.',
   shot(37.39,1.09,12.4,-2.43,4.48,.89,4.03))

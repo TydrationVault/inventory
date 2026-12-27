@@ -11,26 +11,48 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  stick.style.cssText='position:absolute;left:max(clamp(16px,7%,66px),env(safe-area-inset-left));--floor:calc(clamp(12px,25vh - 88px,40px) + env(safe-area-inset-bottom));bottom:var(--floor);--size:clamp(96px,54vh - 64px - var(--floor),146px);width:var(--size);height:var(--size);box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
  const dot=document.createElement('div');
  dot.style.cssText='width:42px;height:42px;border-radius:50%;position:absolute;left:50%;top:50%;margin:-22px;box-sizing:content-box;background:#fffc;border:1px solid white;box-shadow:0 3px 9px #09264544';
- // Reserve the upper half of a short phone for station prompts.
- // A real button keeps sprint touches separate from fishing and world taps.
+ // The hint lives inside the joystick and shares its forward gesture.
  const sprint=document.createElement('button');
- sprint.type='button';sprint.dataset.bwSprint='';sprint.textContent='Hold here to sprint';
- sprint.style.cssText='position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);box-sizing:border-box;width:142px;height:44px;min-width:0;min-height:0;margin:0;padding:0 5px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 13px/1 Arial,sans-serif;letter-spacing:0;border-radius:24px;border:1.5px solid #ffdd8f;box-shadow:0 3px 8px #07203352;background:#08243de6;color:#ffe39b;pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent';
+ sprint.type='button';sprint.dataset.bwSprint='';sprint.textContent='Hold to auto sprint';
+ sprint.style.cssText='position:absolute;left:12%;top:7%;width:76%;height:29%;min-width:0;min-height:0;margin:0;padding:0;box-sizing:border-box;border:0;box-shadow:none;background:transparent;appearance:none;-webkit-appearance:none;color:white;text-shadow:0 1px 2px #071629,0 0 4px #071629;text-align:center;white-space:nowrap;font:600 clamp(9px,calc(var(--size)*.081),11px)/1.12 Arial,sans-serif;letter-spacing:0;pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent';
  stick.dataset.bwStick='idle';
  dot.innerHTML='<svg aria-hidden="true" width="26" height="26" style="margin:8px;display:none" viewBox="0 0 24 24" fill="none" stroke="#083c49" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg>';
  stick.append(dot,sprint);root.append(stick);
  let pinch=null,water=false,down=false,up=false,diveTap=false;
- function indicate(active){
-  const mode=active?'running':'idle';
+ // Only real input starts a hold. Check the clock on release as well as
+ // on animation frames, so a slow frame cannot miss the three-second mark.
+ const holdMs=3000;
+ let holdStart=null,autoRun=false;
+ function indicate(){
+  const mode=autoRun?'auto':thumb&&dy<-.85&&!sprint.hidden?'running':'idle';
   if(mode===stick.dataset.bwStick)return;
   stick.dataset.bwStick=mode;
-  sprint.style.backgroundColor=active?'#ffda81':'#08243de6';
-  sprint.style.color=active?'#07243b':'#ffe39b';
-  dot.firstChild.style.display=active?'block':'none';
-  dot.style.backgroundColor=active?'#9bf8df':'#fffc'
+  sprint.textContent=autoRun?'Tap to stop':'Hold to auto sprint';
+  sprint.style.opacity=mode==='running'?'0':'1';
+  if(autoRun)dot.style.transform='';
+  dot.firstChild.style.display=mode!=='idle'?'block':'none';
+  dot.style.backgroundColor=mode!=='idle'?'#9bf8df':'#fffc'
  }
+ function disarm(){holdStart=null;autoRun=false;indicate()}
  function cancelRun(){
-  thumb=null;dx=dy=0;dot.style.transform='';indicate(false)
+  thumb=null;dx=dy=0;dot.style.transform='';disarm()
+ }
+ function trackHold(){
+  if(autoRun||paused||document.hidden||boostMode||water||crouch)return;
+  const forward=thumb?dy<-.85:pressed.has('KeyW')&&(pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
+  if(forward&&!pressed.has('KeyA')&&!pressed.has('KeyS')&&!pressed.has('KeyD'))holdStart??=performance.now();
+  else holdStart=null
+ }
+ function checkHold(){
+  if(holdStart===null||performance.now()-holdStart<holdMs)return;
+  holdStart=null;
+  if(!paused&&!document.hidden&&!water&&!boostMode&&!crouch){autoRun=true;indicate()}
+ }
+ function endMove(e){
+  if(e.pointerId!==thumb?.id)return;
+  if(e.type!=='pointerup'){cancelRun();return}
+  checkHold();
+  thumb=null;dx=dy=0;dot.style.transform='';holdStart=null;indicate()
  }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  let crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
@@ -64,7 +86,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(water!==wet||sprint.hidden!==(wet||riding)){
    sprint.hidden=wet||riding;
    if(sprint.hidden&&thumb?.button)cancelRun();
-   indicate(!sprint.hidden&&dy<-.85)
+   else disarm()
   }
   water=wet;dive.style.display=wet&&!paused?'flex':'none';
   if(!wet){down=up=diveTap=false}
@@ -139,7 +161,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   onZoom(clamp(delta*units,-180,180)*.00145)
  },{signal,passive:false,capture:true});
  on(window,'blur',reset);on(window,'pagehide',reset);on(document,'visibilitychange',reset);
- on(document,'focusin',e=>{if(e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]')){cancelRun();endLook()}});
+ on(document,'focusin',e=>{if(e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]'))reset()});
  signal.addEventListener('abort',()=>{paused=true;reset();stick.remove();button.remove()},{once:true});
  on(window,'keydown',e=>{
   if(paused||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;
@@ -153,12 +175,26 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    if(water){if(!e.repeat)diveTap=true;pressed.add(e.code);return}if(!e.repeat){cancelRun();crouch=!crouch;padJog=false}
    return
   }
-  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){if(!e.repeat&&!pressed.has(e.code))boostTap=true;pressed.add(e.code);return}
   if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();endLook();onMenu();return}
-  if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code))cancelRun();
-  if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){pressed.add(e.code);e.preventDefault()}
+  const shiftKey=e.code==='ShiftLeft'||e.code==='ShiftRight';
+  if(shiftKey||['KeyW','KeyS','KeyA','KeyD'].includes(e.code)){
+   if(!shiftKey)e.preventDefault();
+   if(e.repeat||pressed.has(e.code))return;
+   if(autoRun&&(shiftKey||e.code==='KeyW')){
+    cancelRun();pressed.delete('KeyW');return
+   }
+   if(thumb||autoRun)cancelRun();
+   if(shiftKey)boostTap=true;
+   pressed.add(e.code);trackHold();return
+  }
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){pressed.add(e.code);e.preventDefault()}
  });
- on(window,'keyup',e=>pressed.delete(e.code));
+ on(window,'keyup',e=>{
+  if(!pressed.has(e.code))return;
+  checkHold();
+  pressed.delete(e.code);
+  if(!thumb&&!autoRun&&['KeyW','ShiftLeft','ShiftRight','KeyA','KeyS','KeyD'].includes(e.code))trackHold()
+ });
  // Only two fingers on the scenery can zoom. The stick and Jump are
  // independent. On iOS, keep native page magnification off the game canvas.
  for(const type of ['gesturestart','gesturechange']){
@@ -178,13 +214,15 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   }
   if(thumb?.id===e.pointerId){
    const x=e.clientX-thumb.x,y=e.clientY-thumb.y;
-   // Touching anywhere on the pill runs straight ahead. Sliding back onto
-   // the stick restores analog control without lifting or arming a toggle.
-   const above=!sprint.hidden&&y<=-thumb.radius&&Math.abs(x)<=71;
+   const above=!sprint.hidden&&(thumb.button
+    ?y<=-thumb.radius*.26&&Math.abs(x)<=thumb.radius*.79
+    :y<=-thumb.radius*.48&&Math.abs(x)<=thumb.radius*.34);
    const n=Math.max(thumb.travel,Math.hypot(x,y));
    dx=above?0:x/n;dy=above?-1:y/n;
-   dot.style.transform='translate('+dx*thumb.travel+'px,'+dy*thumb.travel+'px)';
-   indicate(!sprint.hidden&&dy<-.85)
+   if(dy<-.85&&!sprint.hidden){crouch=false;trackHold()}
+   else disarm();
+   dot.style.transform=autoRun?'':'translate('+dx*thumb.travel+'px,'+dy*thumb.travel+'px)';
+   indicate()
   }else if(drag?.id===e.pointerId){
    // Staggered lifts at the end of a pinch must not turn the avatar.
    if(drag.afterPinch){
@@ -207,6 +245,9 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   }
  }
  function beginMove(e,pos,button){
+  // A tap to stop must never start a new sprint from the same contact.
+  if(autoRun){cancelRun();return}
+  holdStart=null;
   const radius=Math.min(pos.width,pos.height)/2;
   thumb={id:e.pointerId,x:pos.left+pos.width/2,y:pos.top+pos.height/2,radius,travel:radius-22,button};
   e.currentTarget.setPointerCapture(e.pointerId);shift(e)
@@ -236,10 +277,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  on(sprint,'pointermove',shift);
  on(canvas,'pointermove',shift);
  for(const k of ['lostpointercapture','pointerup','pointercancel']){
-  on(sprint,k,e=>{if(e.pointerId===thumb?.id)cancelRun()});
+  on(sprint,k,endMove);
   on(canvas,k,e=>{
   const right=e.pointerId===drag?.id;
-  if(e.pointerId===thumb?.id)cancelRun();
+  endMove(e);
   if(pinch&&(right||e.pointerId===pinch.id)){
    if(right)drag=pinch;
    pinch=null;drag.afterPinch=true;return
@@ -273,7 +314,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    }
    menu=b;padHeld=south;jogHeld=j;crouchHeld=low
   }
-  if(paused||document.hidden){if(thumb)cancelRun();jump=false;return [0,0,0,0,0,0]}
+  if(paused||document.hidden){if(thumb||autoRun||holdStart!==null)cancelRun();jump=false;return [0,0,0,0,0,0]}
   let [x,y]=radial(dx,dy,.08);
   const key=k=>+pressed.has(k);
   let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
@@ -285,12 +326,14 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    // A full forward push also jogs. A small release margin avoids flicker.
    if(!j&&!k&&!jogHeld)padJog=false;
    fullForward=k<0&&a[1]<=(fullForward?-.83:-.92);
+   if(j||k||jogHeld)disarm();
    mx+=j;my+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
   const look=clamp(rx,-1,1);
   if((mx||my)&&thumb&&dy<-.85){cancelRun();x=y=0}
-  const sprinting=!!thumb&&dy<-.85;
-  x+=mx;y+=my;
+  checkHold();
+  const sprinting=autoRun||!!thumb&&dy<-.85;
+  if(autoRun){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||sprinting)crouch=false;
   const jog=!crouch&&(sprinting||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
