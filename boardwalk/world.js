@@ -4,6 +4,7 @@ import {parcels} from './parcels5164.js?v=18cdd21ccb';
 import {arenaFacade,speakerBadge} from './arena516.js?v=cd32d37c5b';
 import {mountWheel516} from './wheel516.js?v=18cdd21ccb';
 import {vaultStage} from './vault-stage.js?v=18cdd21ccb';
+import {rentalSpeed} from './patrol515.js?v=9b46246861';
 import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=c4d75a3f08';
 import {enterCourt} from './court.js?v=c4d75a3f08';
 export {previewDog} from './pet-preview.js?v=18cdd21ccb';
@@ -180,6 +181,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     // send altitude in half-metres and pitch in 0.05 radian increments.
     // The existing integer field stays within 0..9999. Never change m.jump.
     if(stunt.free||surf.pose==='ski'){
+     // The takeoff frame may have zero ground travel. Keep the rider
+     // moving through the arc so it doesn't also send a stop on launch.
+     if(stunt.free&&!stunt.landed)packet.moving=true;
      packet.y=surf.pose==='ski'?-1.77:-1.76;
      packet.jump=50*Math.round(clamp(stunt.y,0,99.5)*2)+24+Math.round(clamp(stunt.tilt,-1.2,1.2)*20)
     }else{
@@ -333,8 +337,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(rec.depart12)return;
     const angle=Number.isFinite(p.yaw)?p.yaw:rec.face;
     const y=Math.max(0,rec.position.y),tilt=rec.stunt12?.tilt||-.45;
-    rec.stunt12={free:true,y,tilt,toY:clamp(y-34*Math.sin(tilt),0,99),toTilt:tilt*.74};
-    rec.target.x=rec.position.x+34*Math.sin(angle);rec.target.z=rec.position.z-34*Math.cos(angle);
+    const drift=rentalSpeed(rec.sea,true)*.5;
+    rec.stunt12={free:true,y,tilt,toY:clamp(y-drift*Math.sin(tilt),0,99),toTilt:tilt*.74};
+    rec.target.x=rec.position.x+drift*Math.sin(angle);rec.target.z=rec.position.z-drift*Math.cos(angle);
     rec.target.yaw=angle;rec.travel=.5;rec.depart12=time+.5;rec.counter=null;
     return
    }

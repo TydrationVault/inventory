@@ -7,6 +7,10 @@ import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentals} from './beach.js?v=7f56554600';
 import * as street from './land.js?v=cd32d37c5b';
 import {directions,bearing148} from './directions.js?v=0728212e06';
+const boostFactor=2;
+export function rentalSpeed(kind,boosted){
+ return (kind==='atv'?5.27:6.65)*(boosted?boostFactor:1)
+}
 const mack={x:-35,z:16.3},atv={x:-30.8,z:15.7},ski={x:-31,z:32.04},swimmer={x:18,z:81},dock={x:-31,z:33.54},kai={x:35,z:12};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,rubber=0x172334,red=0xe93438,white=0xfff8df,scarlet=0xb91730,
@@ -706,7 +710,7 @@ export function patrol515(env){
  // Only a powered launch changes layers. Normal rentals still use the
  // two signed ramp destinations and roll off at the waterline.
  function freeArc(dx,dz,height){
-  return {free:true,heading:Math.atan2(dx,dz),speed:api.speed,height,flight:6}
+  return {free:true,heading:Math.atan2(dx,dz),speed:api.speed,height,flight:6,arc:27.6*boostFactor}
  }
  function launch(p,dx,dz){
   const boat=mount==='ski';
@@ -742,8 +746,8 @@ export function patrol515(env){
   }
   m.x+=sin(s.heading)*s.speed*dt;
   m.z+=cos(s.heading)*s.speed*dt;
-  s.y=s.height*(1-u)+276*u*(1-u);
-  s.tilt=-Math.atan2((276*(1-2*u)-s.height)/s.flight,s.speed)*Math.min(1,(1-u)*12);
+  s.y=s.height*(1-u)+s.arc*u*(1-u);
+  s.tilt=-Math.atan2((s.arc*(1-2*u)-s.height)/s.flight,s.speed)*Math.min(1,(1-u)*12);
   if(u<1)return;
   const boat=mount==='ski';
   if(!s.landed){s.landed=true;audio.cue?.('land')}
@@ -871,7 +875,7 @@ export function patrol515(env){
   respawn,get resetNumber(){return resetNumber},
   get boosting(){return !!rental?.held},
   get boostLabel(){return !rental?'':rental.held?'Boosting':'Boost'},
-  get speed(){return rental?(mount==='atv'?5.27:6.65)*(rental.held?10:1):mount==='atv'?3.54:3.89},
+  get speed(){return rental?rentalSpeed(mount,rental.held):mount==='atv'?3.54:3.89},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
   dispose(){for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);dispose(root)}
  };
