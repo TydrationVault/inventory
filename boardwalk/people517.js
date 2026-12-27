@@ -73,7 +73,7 @@ function know(name,p,d){
  if(Array.isArray(s.prizes)&&known.prize===undefined)known.prize=s.prizes.some(i=>i.have)?true:Number(s.tickets)>=300?false:undefined;
  if(Array.isArray(s.dogs))known.dog=s.dogs.length>0||s.adoption_step>=3;
  if(name==='bw_wheel516')known.wheel=d.remaining>0;
- if(name==='game_start'&&p?.p_game)known[p.p_game]=true;
+ if(name==='game_start'&&p?.p_game)known[p.p_game.split(':')[0]]=true;
  if(name==='fish_sell_pearls'){known.sold=true;known.sell=true}
  if(name==='bw_purchase')known.prize=true;
  if(name==='surf_state'||name==='surf_step')for(const k of ['kai','mack']){const g=d[k];if(g&&g.ok)known[k]=g.stepNo>0}

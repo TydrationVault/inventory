@@ -45,6 +45,8 @@ export function judge(id,n,{x,y,p,ms},standing,offset,line=0){
  for(let i=0;i<canXY.length;i++)if(hits&(1<<i))fall.push(i);
  return {x,y:b/1e6,z:.171,fall,points:fall.length}
 }
+// 5.17.1: the player picks the line before a round. What each challenge asks for, as the server judges it.
+const goals={cans:['Drop 12 cans','Drop 15 cans'],hoops:['Sink 5 threes','Sink 5 threes'],rings:['Land 7 rings','Land 8 rings']};
 const css=`
 :host{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none;pointer-events:auto;font:600 16px/1.3 Arial,sans-serif;color:#fff;display:block;overflow:hidden;outline:none}
 *{box-sizing:border-box}
@@ -113,6 +115,15 @@ article{position:relative;width:min(100%,350px);max-height:100%;overflow:auto;pa
 h2{font-size:30px;margin:6px 0 13px}
 #receipt{display:block;padding:10px 0 14px;color:#bce9ed;font-size:16px}
 #again,#back{display:block;width:100%;margin-top:8px}
+#lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 0}
+#lines button{min-height:58px;padding:6px 3px;display:grid;gap:3px;align-content:center;justify-items:center;border-radius:12px;background:#0a2c46;color:#dcecf5;border:2px solid #4d7690;box-shadow:none;font:800 13px/1.15 Arial,sans-serif;text-align:center;text-wrap:balance}
+#lines button span{font-weight:600;font-size:11px;line-height:1.2;color:#a9c9da}
+#lines button[aria-checked=true]{background:#165a63;border-color:#ffd05c;color:#fff}
+#lines button[aria-checked=true] span{color:#d9fbf0}
+#lines button:disabled{opacity:.62;filter:none;cursor:default}
+#lineNote{min-height:2.5em;margin:8px 0 4px;color:#cfe3ee;font-weight:600;font-size:13px;line-height:1.25;text-wrap:balance}
+.intro :is(#stars,#result,#receipt){display:none}
+.intro h2{margin-bottom:12px}
 #back{color:#fff;background:transparent;box-shadow:none}
 #over.pad button:focus{outline:3px solid #82fff0;outline-offset:3px}
 /* Keep the throwing wrist visible to the left of the instruction strip. */
@@ -226,8 +237,17 @@ header>div:first-child{min-width:0}
  .twin #readout aside div{font-size:18px}
  .twin #readout aside div+div{padding-left:6px}
 }
+/* 5.17.1: the result card with the three lines stays below the score, also on the smallest phones. */
+@container (max-height:640px){
+ article{padding:13px 16px 12px;margin-top:62px;max-height:calc(100% - 62px)}
+ #stars{margin:5px auto 2px}#stars svg{width:30px;height:30px}
+ h2{font-size:25px;margin:3px 0 6px}.intro h2{margin-bottom:8px}
+ #result{font-size:15px}#receipt{padding:5px 0 8px;font-size:15px}
+ #lineNote{min-height:0;margin:6px 0 2px}#again,#back{margin-top:6px}
+}
+@container (max-width:345px){#lines button{font-size:12px;padding-inline:1px}#lines button span{font-size:10.5px}}
 `;
-export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,light=false}){
+export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,light=false,lines=null}){
  if(!Object.hasOwn(names,id))throw new Error('Unknown midway game');
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  container.append(host);
@@ -253,14 +273,14 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  </div>
  <span id="aimLabel">Left thumb · Aim</span><span id="fireLabel">${id==='rings'?'Right · Swipe up':'Right · Tap'}</span>
 </div></footer>
- <div id="over" hidden><article><small>Round complete</small><div id="stars" role="img">${'<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 23 12 34 14 26 22 28 33 18 27 8 33 10 22 2 14 13 12Z"/></svg>'.repeat(3)}</div><h2></h2><p id="result"></p><span id="receipt" role="status"></span><button id="again">Play again</button><button id="back">Back to the pier</button></article></div></main>`;
+ <div id="over" hidden><article><small>Round complete</small><div id="stars" role="img">${'<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 23 12 34 14 26 22 28 33 18 27 8 33 10 22 2 14 13 12Z"/></svg>'.repeat(3)}</div><h2></h2><p id="result"></p><span id="receipt" role="status"></span><div id="lines" role="radiogroup" aria-label="Where you throw from" hidden></div><p id="lineNote" role="status" hidden></p><button id="again">Play again</button><button id="back">Back to the pier</button></article></div></main>`;
  const $=s=>root.querySelector(s),view=$('#stage'),aim=$('#aim'),tip=$('#tip'),bar=$('#needle'),button=$('#throw'),over=$('#over');
  const main=$('main');
  const rings=id==='rings',hoops=id==='hoops',cans=id==='cans',shotsPerRound=rings?9:5;
  // Only the server can select the earlier rule for an in-progress round.
  let missLimit=2,line=0,gold=0;
  const capeGoal=()=>hoops?'5 threes':cans?(9+3*line)+' cans':(6+line)+' rings';
- const rangeTip=()=>!line?rules[id]:(line===1?'Long range':'Deep range')+' · '+(hoops?'Sink all five 3-pointers.':cans?'Drop '+capeGoal()+'. Aim between cans.':'Land '+capeGoal()+' before two misses.');
+ const rangeTip=()=>!line?rules[id]:'Challenge '+line+' · '+(hoops?'Sink all five 3-pointers.':cans?'Drop '+capeGoal()+'. Aim between cans.':'Land '+capeGoal()+' before two misses.');
  function balance(n,detail=''){
   const note=$('#note');
   note.classList.toggle('wallet',Number.isSafeInteger(n));
@@ -395,6 +415,49 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  const currentMode=()=>window.BWPad?.mode()|| (matchMedia('(pointer:coarse)').matches?'touch':'keyboard');
  let pitch=0,position=0,mode=currentMode()==='keyboard'?'desktop':currentMode(),started;
  let resultDir=false,resultReady=false;
+ // 5.17.1: Near or a challenge, chosen by the player before every round. The host remembers the choice; the server checks it.
+ const lineBox=$('#lines'),lineNote=$('#lineNote');
+ const lineWord=(k,g)=>k==='near'?'Near':'Challenge '+k;
+ function paintLines(){
+  if(!lines)return;
+  const g=lines.get(),open=k=>k==='near'||g.rounds>=3&&g.wins>=k-1;
+  if(!lineBox.childElementCount)for(const k of ['near','1','2']){
+   const b=document.createElement('button');b.type='button';b.dataset.line=k;b.setAttribute('role','radio');
+   b.append(lineWord(k),document.createElement('span'));
+   on(b,'click',()=>{lines.set(k);paintLines();play('tick')});lineBox.append(b)
+  }
+  for(const b of lineBox.children){
+   const k=b.dataset.line,ok=open(k),sel=g.pick===k;
+   b.disabled=!ok;b.tabIndex=sel?0:-1;b.setAttribute('aria-checked',String(sel));
+   const t=k==='near'?'Usual line':!ok?'Locked':g.wins>=k?'✓ Passed':goals[id][k-1];
+   if(b.lastChild.textContent!==t)b.lastChild.textContent=t
+  }
+  lineBox.hidden=lineNote.hidden=false;
+  const k=g.pick,far=k==='1'?'You throw from farther back. ':'You throw from the farthest line. ';
+  lineNote.textContent=g.rounds<3?'Play 3 rounds here to open the challenges · '+g.rounds+' of 3':
+   k==='near'?(g.wins>1?'Both challenges passed. ':'')+'Easier throws, normal tickets.':
+   far+(g.wins>=k?'Passed already: play it again for fun. ':'')+'Normal tickets.'
+ }
+ function moveLine(step){
+  const all=[...lineBox.children].filter(b=>!b.disabled),i=all.indexOf(root.activeElement);
+  const b=all[(i<0?all.findIndex(b=>b.getAttribute('aria-checked')==='true'):i+step+all.length)%all.length];
+  if(b){b.click();b.focus()}
+ }
+ // Up and down go from the lines to the buttons and back. Left and right change the line.
+ function moveResult(dx,dy){
+  const row=[!lineBox.hidden&&lineBox,!$('#again').disabled&&$('#again'),$('#back')].filter(Boolean),a=root.activeElement;
+  if(dx&&!dy&&lineBox.contains(a)&&!lineBox.hidden){moveLine(dx);return}
+  let i=row.findIndex(e=>e===a||e.contains(a));
+  i=i<0?0:(i+(dy||dx)+row.length)%row.length;
+  (row[i]===lineBox?lineBox.querySelector('[aria-checked=true]'):row[i]).focus()
+ }
+ function intro(){
+  ended=true;loading=true;resultDir=resultReady=false;over.classList.toggle('pad',mode==='pad');
+  projectile.visible=false;aim.hidden=true;tip.hidden=true;$('footer').hidden=true;skill.hidden=true;
+  over.classList.add('intro');over.hidden=false;
+  roundTag.textContent='Pick your line';$('h2').textContent=names[id];again.textContent='Start';again.disabled=false;
+  $('#round').textContent='1 / '+shotsPerRound;paintLines();again.focus({preventScroll:true})
+ }
  const keys=new Set();
  const play=k=>{try{cue?.(k)}catch{}};
  const on=(el,name,f,capture=false)=>el.addEventListener(name,f,{signal:ac.signal,capture});
@@ -458,7 +521,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const turn=++epoch;keys.clear();ended=false;projectile.visible=false;stage.ballShadow.visible=false;score=0;shots=[];flight=null;charge=null;pitch=rings?0:hoops?1.65:.66;position=0;
   loading=true;offset=0;mouse=ringGoal=null;resetCans();for(const m of rings3d)m.visible=false;
   if(net){net.g.position.x=0;net.pivot.scale.setScalar(1);net.pivot.rotation.set(0,0,0)}
-  over.querySelector('.confetti')?.remove();
+  over.querySelector('.confetti')?.remove();over.classList.remove('intro');
   over.hidden=true;$('footer').hidden=false;tip.hidden=false;view.focus({preventScroll:true});hint('Setting up…');help();
   $('#score').textContent='0';$('#round').textContent='1 / '+shotsPerRound;
   $('#note').textContent='';button.disabled=true;aim.hidden=true;bar.style.left='0%';
@@ -555,11 +618,14 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(Number.isInteger(outcome?.score)&&Number.isInteger(outcome?.stars))show(outcome.score,clamp(outcome.stars,0,3),true,outcome.landed);
   else $('#result').textContent=localStars+' of 3 stars · Local score';
   if(Number.isSafeInteger(outcome?.balance))balance(outcome.balance);
+  if(lines&&outcome?.mastery)lines.won(outcome.mastery);
   if(line&&Number.isInteger(outcome?.score)){
    roundTag.textContent=outcome.mastery?.wins===2?'Cape ready · Claim at Prize Counter':
-    outcome.mastery?.wins===1?'Long range cleared · Deep range next':
-    'Retry for your cape · '+capeGoal()
+    outcome.mastery?.wins===1?'Challenge 1 passed · Challenge 2 is open':
+    lines&&lines.get().wins>=line?'Challenge '+line+' · Passed before':
+    'Not yet · '+goals[id][line-1]
   }
+  paintLines();
   receipt.textContent=typeof outcome==='string'&&outcome?outcome:outcome?.message||'Practice round';
   receipt.classList.toggle('credited',receipt.textContent.startsWith('✓ +'));
   if(rings&&outcome?.cooldown>0){
@@ -848,14 +914,16 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const axis=i=>{const v=g?.axes[i]||0;return Math.abs(v)>.18?v:0};
   // Wait for the last aim to be released before navigating round results.
   if(ended){
-   const dir=pressed(12)||pressed(13)||pressed(14)||pressed(15)||Math.abs(axis(1))>.6||Math.abs(axis(0))>.6;
+   const ax=axis(0),ay=axis(1),dx=pressed(15)||ax>.6?1:pressed(14)||ax<-.6?-1:0,dy=pressed(13)||ay>.6?1:pressed(12)||ay<-.6?-1:0;
+   const dir=!!(dx||dy);
    if(!dir&&!a&&!b)resultReady=true;
-   if(resultReady&&dir&&!resultDir&&!$('#again').disabled){
+   if(resultReady&&dir&&!resultDir&&(lines||!$('#again').disabled)){
     over.classList.add('pad');
-    (root.activeElement===$('#back')?$('#again'):$('#back')).focus()
+    if(lines)moveResult(dx,dy);else (root.activeElement===$('#back')?$('#again'):$('#back')).focus()
    }
    if(resultReady&&a&&!padHeld){
     if(root.activeElement===$('#back'))return leave();
+    if(lineBox.contains(root.activeElement)&&!$('#again').disabled){$('#again').focus();resultDir=dir;padHeld=a;backHeld=b;return}
     if(!$('#again').disabled)start()
    }
    resultDir=dir;padHeld=a;backHeld=b;return
@@ -968,6 +1036,10 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  on(window,'keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||!keyboard.includes(e.code))return;
   if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();return leave()}
+  if(ended&&lines&&!over.hidden&&/^(Arrow|Key[WASD]$)/.test(e.code)){
+   const k=e.code;e.preventDefault();e.stopImmediatePropagation();
+   if(!e.repeat)moveResult(/Right|KeyD/.test(k)?1:/Left|KeyA/.test(k)?-1:0,/Down|KeyS/.test(k)?1:/Up|KeyW/.test(k)?-1:0);return
+  }
   if(ended||root.activeElement?.matches('button:not(#throw)'))return;
   e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   keys.add(e.code);if(!charge&&!flight){mode='keys';help()}if(e.code==='Space'||e.code==='Enter')down('key')
@@ -980,5 +1052,6 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   e.preventDefault();const buttons=[...root.querySelectorAll('button')].filter(el=>el.offsetWidth&&!el.disabled&&(!ended||over.contains(el)));
   const i=buttons.indexOf(root.activeElement);buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length]?.focus()
  }});
- start();frame=requestAnimationFrame(loop);return cleanup
+ if(lines&&!lines.resume)intro();else start();
+ frame=requestAnimationFrame(loop);return cleanup
 }

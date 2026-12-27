@@ -1862,8 +1862,11 @@ export function arenaFacade(env){
    const text=node(label,'div'),name=node(text,'b'), title=node(text,'span'),tier=node(text,'small');
    const sel=node(label,'select');sel.id=label.htmlFor='hallFighter';sel.setAttribute('aria-label','Select fighter');
    for(const h of d.list){const o=node(sel,'option',null,h.name+' · '+h.rarity+' · Lv '+h.level);o.value=h.id;o.selected=String(h.id)===String(d.sel)}
-   node(play,'p','hReady','All fighters use equal stats. Level and rarity don’t affect combat.');
+   node(play,'p','hReady','All fighters are equally strong. Levels bring rewards at 5, 10, 15 and 20.');
    const detail=node(play,'p','hReady','Checking trainer…');
+   // 5.17.1: how far the free vault is, and what counts for it
+   const goal=node(play,'p','hReady');goal.id='hallVault5171';goal.hidden=true;
+   Promise.resolve(api.vault5171?.()).then(t=>{if(t&&n===calls){goal.textContent=t;goal.hidden=false}}).catch(()=>{});
    const run=async(mode,target)=>{
     if(n!==calls||fighting)return;
     await api.enter(mode,sel.value,target);if(mode==='rest'&&n===calls)trainer()
@@ -1887,8 +1890,8 @@ export function arenaFacade(env){
    };
    btn(options,'1v1 challenge',()=>duels(sel.value));
    node(manage,'small',null,'SELECTED FIGHTER');
-   const upgrade=btn(manage,'Level & skills',()=>run('stats'),'wide gold');
-   const update=()=>upgrade.textContent=d.list[sel.selectedIndex].name.split(',')[0]+' · Level & skills';
+   const upgrade=btn(manage,'Level & rewards',()=>run('stats'),'wide gold');
+   const update=()=>upgrade.textContent=d.list[sel.selectedIndex].name.split(',')[0]+' · Level & rewards';
    sel.onchange()
   }else{
    node(play,'p',null,'Claim your first hero to begin training.');
