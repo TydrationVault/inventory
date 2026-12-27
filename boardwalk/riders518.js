@@ -6,12 +6,12 @@ import {waveHeight} from './waves518.js';
 // course, sampled on the room clock, shared by both visitors. No contact
 // with local avatars or frame-rate-dependent resimulation after reconnect.
 const laps={};
-const fields=['x','z','yaw','speed','steer','lean','pitch','bank','y','compression','slip'];
+const fields=['x','z','yaw','speed','steer','lean','pitch','bank','y','compression','slip','air','dirt'];
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=x=>Math.max(-1,Math.min(1,x));
 export function pilotLap(kind){
  const {gates}=courses[kind],jet=kind==='ski',n=gates.length;
- const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:Math.PI/2,speed:5});
+ const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:jet?Math.PI/2:Math.atan2(-7,8),speed:5});
  let target=1,lap=0;
  const frames=[];
  for(let i=0;i<180/STEP;i++){
@@ -42,7 +42,7 @@ export function paceRider(kind,offset){
   for(let j=0;j<4;j++)state.wheels[j]=a[j+fields.length]*(1-f)+b[j+fields.length]*f;
   state.roll=seconds*18%(Math.PI*2);
   if(kind==='ski')state.y=waveHeight(state.x,state.z,seconds%86400)+.04;
-  state.air=kind==='atv'&&state.y>.12;
+  state.air=state.air>.5;state.dirt=state.dirt>.5;
   return state
  }
 }

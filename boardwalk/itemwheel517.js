@@ -199,7 +199,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
  function camera(){
   if(!onPier()||!spin?.local||spin.quiet)return false;
   if(spin.view)spin.view.cameraAt=performance.now();
-  const range=2.40/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72;
+  const range=2.40*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72;
   const [wx,wz]=stand.at(.52,range),[tx,tz]=stand.at(.16,0);
   cam.position.set(wx,4.10,wz);cam.lookAt(tx,4.05,tz);cam.updateMatrixWorld();
   return true

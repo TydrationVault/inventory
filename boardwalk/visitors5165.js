@@ -250,10 +250,10 @@ function steering(g,base,yaw,dt,locals,cam,door,crowd){
 // fishing bays and doors. 'taken' keeps two groups from choosing the same one.
 const west=kiosks[1],south=kiosks[0],north=kiosks[2];
 export const haunts={
- stage:{at:[[-.69,121.35],[.69,121.35],[-.7,119.96],[.7,119.96]],face:[[0,128.2]],stay:[16,25],say:'stage'},
- gull:{at:[[-3.1,101.1],[-3.1,102.8]],face:[[-16,113.3],[-16,106.3]],stay:[13,18],say:'gull'},
+ stage:{at:[[-1.11,111.92],[1.11,111.92],[-1.35,110.72],[1.35,110.72]],face:[[0,116.26]],stay:[16,25],say:'stage'},
+ gull:{at:[[-2.86,102.32],[-3.77,103.81]],face:[[-10,109],[-10,103.3]],stay:[13,18],say:'gull'},
  shop:{at:[market149.at(-1.47,1.97),market149.at(.63,2.27)],face:[[market149.x,market149.z]],stay:[12,20],say:'shop'},
- sit:{at:[[1.6,105.2],[2.3,106.5]],face:[[0,115]],stay:[16,26],say:'sit'},
+ sit:{at:[[3.6,104.17],[4.51,105.42]],face:[[0,109]],stay:[16,26],say:'sit'},
  talk:{at:[[2,90.69],[2.85,91.13]],face:[[2.85,91.13],[2,90.69]],stay:[14,22],say:'talk'},
  rings:{at:[local(south,1.9,3.96),local(south,2.5,3.15)],face:[[south.x,south.z]],stay:[14,20],say:'watch'},
  cans:{at:[local(west,-1.63,3.94),local(west,1.47,3.78)],face:[[west.x,west.z]],stay:[14,20],say:'watch'},

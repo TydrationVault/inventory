@@ -13,11 +13,11 @@ export const westStrings=[
  [front(-99.86),curb(-99.86)],[front(-88),curb(-88)],
  [front(-76),bracket(-73.25,-5.48)],[front(-62.8),curb(-62.8)],
  [front(-48.6),curb(-52.4)],[front(-36.83),bracket(-35.76)],
- [front(-25.4),curb(-28.55)],[front(-15),curb(-15.85)],
- [front(-5.142),curb(-5.34)]
+ [front(-25.4),curb(-28.55)],[front(-12.55),curb(-21.85)],
+ [front(-5.142),curb(-10.35)]
 ];
 export const eastStrings=[
- [front(5.32),curb(5.38)],[front(15.32),bracket(16.24)],
+ [front(5.32),curb(10.92)],[front(15.32),bracket(16.24)],
  [front(26.1),curb(26.91)],[front(41.48),curb(40.1)],
  [front(55.83),bracket(55.75,-5.48)],[front(65.14),curb(65.14)],
  [front(77.94),curb(77.94)],[front(89.68),curb(89.68)]

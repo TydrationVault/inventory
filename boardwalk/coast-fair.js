@@ -97,14 +97,15 @@ function marquee(b,k,p,points,y){
   for(let i=-1;i<=1;i++)button(b,x,y+i*.185,-.027,.046,brass,7);
   b.box(0,y+s*.343,-.143,length+.282,.053,.209,brass);
   if(k.id==='rings')continue;
-  b.box(s*2.17,y-.297,-1.31,.073,.355,1.99,p.ink);
-  sign(s*2.213,y-.297,-1.31,1.94,.332,s*pi/2);
+  // Fit the end plates outside the folded awning and rear siding.
+  b.box(s*2.252,y-.297,-1.31,.084,.355,1.99,p.ink);
+  sign(s*2.301,y-.297,-1.31,1.94,.332,s*pi/2);
   // The route in from the shore and the return from the Vault both
   // have a readable projecting end sign, bolted into the corner posts.
-  for(const z of [-2.155,-.465])b.box(s*2.096,y-.46,z,.157,.527,.127,p.base)
+  for(const z of [-2.155,-.465])b.box(s*2.145,y-.46,z,.181,.527,.127,p.base)
  }
- b.box(0,y-.36,-2.409,3.196,.536,.118,p.ink);
- sign(0,y-.36,-2.484,3.127,.493,pi);
+ b.box(0,y-.36,-2.537,3.196,.536,.118,p.ink);
+ sign(0,y-.36,-2.605,3.127,.493,pi);
  const n=k.id==='cans'?16:14;
  const point=i=>{
   const t=i/n;return [(t-.5)*(length+.168),y+.394+.11*(1-4*t*(1-t)),-.081]

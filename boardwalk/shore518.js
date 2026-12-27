@@ -105,6 +105,9 @@ function flock(scene){
 function directory(scene,x,y,z,side,rows,gateway=false){
  const unit=gateway?pierGate.unit:.362, w=gateway?pierGate.board:2.58, d=gateway?.068:.167;
  const group=new T.Group();group.position.set(x,y,z);group.rotation.y=side===1?0:Math.PI;
+ // Pitch the entrance blades toward approaching players and keep the
+ // ends inside the two handrails when viewed from either landing.
+ if(gateway)group.rotateX(.088);
  group.name='Wayfinding • '+rows.map(r=>r[0]).join(' / ');scene.add(group);
  const c=document.createElement('canvas');c.width=1440;c.height=660;
  const g=c.getContext('2d');const step=220;
@@ -155,11 +158,15 @@ function wayfinding(scene){
  const {z,mid,unit,hanger,sill}=pierGate;
  for(const x of [-hanger,hanger]){
   frame.tube(x,mid-unit*1.74,z,x,sill,z,.043,.043,0x4b3429);
+  for(const h of [-1,0,1]){
+   const y=mid+unit*h*1.16,d=.13+.088*(y-mid);
+   frame.tube(x,y,z-d,x,y,z+d,.048,.048,0xcd8742)
+  }
   for(const y of [mid-unit*1.74,mid+unit*1.64,sill-.2])frame.tube(x,y,z,x,y+.122,z,.079,.079,0xd99e51)
  }
  frame.mesh(scene);
- directory(scene,0,mid,z-.076,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sand  ·  Marina',1,2]],true);
- directory(scene,0,mid,z+.076,1,[['Beach House',0,0],['Studio  ·  Arena',1,2],['Cottage',-1,1]],true);
+ directory(scene,0,mid,z-.166,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sand  ·  Marina',1,2]],true);
+ directory(scene,0,mid,z+.166,1,[['Beach House',0,0],['Studio  ·  Arena',1,2],['Cottage',-1,1]],true);
  // Give each street junction its nearest destinations instead of
  // repeating a full directory every few steps.
  for(const x of [-22,7,34.95]){

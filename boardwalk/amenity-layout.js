@@ -1,3 +1,4 @@
+import {roundSeat} from './dock.js?v=7f56554600';
 // Promenade furniture, prompts, collision and camera all use these anchors.
 // Keep z=-3.7 continuous along the whole 214 m promenade, even at its tips.
 import {promenadeY as y} from './promenade-layout.js';
@@ -14,7 +15,7 @@ export const bins=[
  [6.55,-7.25],[20.59,-7.21],[29.7,-7.25],[48.8,-7.25],[65,-7.25],[80.2,-5.82]
 ].map(([x,z])=>spot('bin',x,z,'Litter bin'));
 export const cycles=[-85,-42,13,58.28].map(x=>spot('rack',x,-6.92,'Bike rack'));
-export const viewers=[-97,-42,-20,11,28,48,68].map(x=>spot('scope',x,-1.73,'Look through binoculars'));
+export const viewers=[-97,-42,-27.25,11,28,48,68].map(x=>spot('scope',x,-1.73,'Look through binoculars'));
 const pierScopes=[-1,1].map(s=>spot('scope',s*2.69,54+s*4,'Look through binoculars',3.15,s*Math.PI/2));
 const fixtures=[...stands,...bins,...cycles,...seats,...viewers,...pierScopes];
 const box=(p,w,d,h,base=0)=>[p.x-w,p.x+w,p.z-d,p.z+d,y+base,y+h];
@@ -31,10 +32,12 @@ export const amenityRoofs=[
  ...arbors.map(x=>box({x,z:-6.6},3.02,1.272,3.064,2.59))
 ];
 export function benchAt(p){
+ if(p.z>=100)return roundSeat(p);
  if(p.z> -4||p.z< -7||Math.abs(p.y-y)>.14)return;
  return seats.find(q=>Math.abs(p.x-q.x)<.928&&p.z-q.z>.46&&p.z-q.z<1.49)
 }
 export function nextAmenity(p){
+ if(p.z>=100)return roundSeat(p);
  if(p.z>-.96&&(p.z<48||p.z>60))return;
  let best,score=Infinity;
  for(const q of fixtures){

@@ -1,3 +1,4 @@
+import {centerZ,seatR} from './dock.js?v=7f56554600';
 // The ordinary Interact button, keyboard binding, controller, pause system
 // and navigation panel own these prompts. No extra HUD buttons or currencies.
 import * as T from './three.js?v=18a1fb25';
@@ -121,7 +122,14 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready}){
   if(a.kind==='sit'&&!a.air.flying){
    const q=benchAt(a.position);
    if(q){
-    data.bench=q;a.pivot.rotation.y=0
+    if(q.arc!=null){
+     const p=a.position,az=Math.atan2(p.x,centerZ-p.z);
+     // A circular bench has a different normal at each seat. Solve in
+     // the avatar's own local frame with the hips at the slat radius.
+     a.pivot.rotation.y=-az;
+     const bench=data.hubSeat??={};data.bench=bench;
+     bench.x=p.x;bench.z=p.z+Math.hypot(p.x,centerZ-p.z)-seatR
+    }else{data.bench=q;a.pivot.rotation.y=0}
    }else data.bench=null
   }else if(data.bench)data.bench=null;
   if(a!==player)return;

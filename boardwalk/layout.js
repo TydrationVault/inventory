@@ -16,14 +16,14 @@ export const pierPlan=Object.freeze({
 });
 const {front,rail,railEdge:e,railLaser:l}=pierPlan;
 // Continuous outer rail, broken only for the neck and fishing pier.
-// Return to the 50-sided circle on its second facet at each shoulder.
+// At its third facet the smaller circular deck meets the same neck.
 export const arcadeRails=[
  [-rail,66.1,-e,66.1],[rail,66.1,e,66.1],
  [-e,66.1,-e,90.7],[-e,90.7,-l,90.7],[-l,90.7,-l,95.5],
  [-l,95.5,-e,95.5],[-e,95.5,-e,95.9],
  [e,66.1,e,86.1],[e,89.9,e,95.9],
  ...[-1,1].flatMap(s=>[[s*e,95.9,s*rail,95.9],[s*rail,95.9,s*rail,99.50],
-  [s*rail,99.50,s*3.932,99.69]])
+  [s*rail,99.50,s*3.611,99.879]])
 ];
 export const arcadePiles=[
  ...[66.45,73.5,80.5,87.5,95.5].flatMap(z=>[-5.7,5.7].map(x=>[x,z])),
@@ -33,13 +33,13 @@ export const arcadePiles=[
 export const approachLamps=[11.02,19.02,27.02,38.02,46.02,54.02,62.02];
 const west=Math.PI/2,east=-west;
 export const market149=service(front,77,east),trainer149=service(front,93,east);
-export const vaultCenter=Object.freeze({x:0,z:128.2});
+export const vaultCenter=Object.freeze({x:0,z:116.26});
 function attraction(id,name,label,x,z,yaw,width,depth){
  return Object.freeze({id,name,label,width,depth,...service(x,z,yaw)})
 }
 export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-front,93,west,3.10,7);
-export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',-13.6,117.6,Math.atan2(13.6,-2.6),3.68,1.64);
-export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',13.6,117.6,Math.atan2(-13.6,-2.6),3.68,1.64);
+export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',-5.47,114.47,Math.PI*.75,3.68,1.64);
+export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',5.47,114.47,-Math.PI*.75,3.68,1.64);
 export const kiosks=[
  ['rings','Ring Toss',69,0xb2453e,0xef7154],
  ['cans','Can Knockdown',77,0x106762,0x27b6a4],
@@ -61,14 +61,15 @@ export function nearestGame(pos){
 export const fairSolids=[...attractions,
   {...market149,width:3.56,depth:pierPlan.depth},
   {...trainer149,width:3.28,depth:pierPlan.depth}
- ].flatMap(({x,z,c,s,width=4.5,depth=2.50})=>{
+ ].flatMap(({id,x,z,c,s,width=4.5,depth=2.50})=>{
+ const height=id===wheelStand.id||id===itemWheelStand.id?6.64:5.7;
  const out=[],n=Math.abs(s*c)<.01?1:depth>5?16:8;
  for(let i=0;i<n;i++){
   const u=width*((i+.5)/n-.5);
   for(let j=0;j<n;j++){
    const v=-depth*(j+.5)/n,dx=c*u+s*v,dz=c*v-s*u;
    const l=(width*Math.abs(c)+depth*Math.abs(s))/(2*n),h=(width*Math.abs(s)+depth*Math.abs(c))/(2*n);
-   out.push([x+dx-l,x+dx+l,z+dz-h,z+dz+h,2,5.7])
+   out.push([x+dx-l,x+dx+l,z+dz-h,z+dz+h,2,height])
   }
  }
  return out

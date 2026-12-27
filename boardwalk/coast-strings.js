@@ -1,7 +1,7 @@
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {westStrings,eastStrings,pierStrings,gameStrings} from './light-layout.js';
-import {lampPositions} from './dock.js?v=7f56554600';
+import {stringAnchors} from './dock.js?v=7f56554600';
 import {pierGate} from './land.js?v=2612271115';
 const iron='metal:#27383d',copper='metal:#d9964b',oak='wood:#d59a66';
 const globes='Porcelain G40 sockets and glass';
@@ -96,7 +96,7 @@ export function hangLights(kit){
  const plaza=kit.build('Carnival • G40');plaza.caster(false);
  frame(plaza,gameStrings.flat());
  rails(plaza,[pierStrings[pierStrings.length-1],...gameStrings]);
- const rim=lampPositions.map(([x,y,z])=>[x,z,2,y]);
+ const rim=stringAnchors.map(([x,y,z])=>[x,z,2,y]);
  frame(plaza,rim);
  // Each run follows its own railing from the neck to the rear of
  // the circle. Leave the central sky and the Vault marquee unobstructed.

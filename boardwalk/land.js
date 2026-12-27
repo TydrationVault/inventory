@@ -1,3 +1,4 @@
+import {terrain,bridgeClear,bridgeUV} from './terrain518.js';
 import {flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 import {ramps518,ladders518,courses,beside} from "./courses518.js";
@@ -19,7 +20,7 @@ export const walkEdge=z=>entranceWidth(z)-.51;
 const arcadeFloor=(x,z)=>z>=66.39&&z<=95.61&&Math.abs(x)<=pierPlan.edge-.39;
 export const ladderLane=(x,z)=>ladders518.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<1.58);
 
-export function surface(x,z){
+export function surface(x,z,level=0){
  if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>centerZ+walkRadius)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
  if(Math.abs(x+50)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
@@ -42,11 +43,20 @@ export function surface(x,z){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
   if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
   if(onHubWalk(x,z))return [.027,'wood'];
+  if(x< -64&&z<48){
+   const h=terrain(x,z,level);
+   if(!bridgeClear(x,z,h,.27))return null;
+   return [h,h>.01?'dirt':'sand']
+  }
   return [0,'sand']
  }
  return null
 }
-export function headroom(x,z){
+export function headroom(x,z,feet=0){
+ if(x< -64&&feet<2.72){
+  const [u,v]=bridgeUV(x,z);
+  if(Math.abs(u)<6.5&&Math.abs(v)<4.75)return 3.44
+ }
  const g=surface(x,z);if(!g)return 0;
  let h=Infinity;
  for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
@@ -87,7 +97,13 @@ function intersects(x,z,box,r){
 // Ground navigation and pets call valid with no height. Only a jumping
 // player or one already standing on the prop can move across a raised top.
 export function valid(x,z,feet=-Infinity,height=1.7){
- const floor=surface(x,z);if(!floor)return null;
+ const floor=surface(x,z,feet);if(!floor)return null;
+ if(x< -64&&z>0&&z<48){
+  if(!bridgeClear(x,z,feet,.27))return null;
+  const h=terrain(x,z,feet);
+  if(Number.isFinite(feet)&&h>feet+.28)return null;
+  if(h>floor[0]){floor[0]=h;floor[1]='wood'}
+ }
  const y=Math.max(floor[0],feet);
  for(const box of cells.get(cell(x,z))||empty){
   if(floor[0]>=box[5]||y+height<=box[4]||!intersects(x,z,box,radiusBody))continue;
@@ -101,8 +117,9 @@ export function valid(x,z,feet=-Infinity,height=1.7){
 }
 // Sample the top under feet independently of the horizontal movement test.
 // This also keeps remote players visible when their feet are above an object.
-export function support(x,z){
- const floor=surface(x,z);if(!floor)return null;
+export function support(x,z,feet=0){
+ const floor=surface(x,z,feet);if(!floor)return null;
+ if(x< -64&&feet>2.72)floor[0]=terrain(x,z,feet);
  for(const box of cells.get(cell(x,z))||empty){
   if(floor[0]>=box[5]||floor[0]+1.7<=box[4]||!intersects(x,z,box,radiusBody))continue;
   if(!box[6])return null;
@@ -116,6 +133,13 @@ export function support(x,z){
 export function recoverShore150(p){
  if(!p||!Number.isFinite(p.x+p.z))return p;
  if(valid(p.x,p.z))return p;
+ // A saved position on the old 16 m apron may now lie beyond the
+ // waterline, further than the general search radius. Keep its bearing
+ // from the old compass and bring it onto the open central floor.
+ if(Math.hypot(p.x,p.z-115)<=16.03){
+  const x=p.x*.285,z=centerZ+(p.z-115)*.271;
+  if(valid(x,z))return {...p,x,z,y:2}
+ }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
  if(p.z>=-30&&p.z<=147&&p.x>=-125&&p.x<=90){
@@ -162,6 +186,15 @@ export function fraction(a,b,pad=.13,under=false){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
  const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;
  let best=1;
+ if(x0< -64&&z0<49&&z1>0){
+  for(let i=1;i<=42;i++){
+   const f=i/42,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,y=a.y+(b.y-a.y)*f;
+   const [u,v]=bridgeUV(x,z);
+   if(y<terrain(x,z,y)+pad||Math.abs(u)<6.2&&Math.abs(v)<4.5&&y>3.39&&y<4.13){
+    best=(i-1)/42;break
+   }
+  }
+ }
  // First intersection with the circular wooden platform including its fascia.
  if(z1>=centerZ-radius&&Math.min(a.y,b.y)<=2+pad){
   const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;
@@ -209,7 +242,7 @@ export function quadClear(x,z,rounding=0){
 export function quadFloor(x,z){return quadClear(x,z,.04)?[0,'sand']:null}
 const beachToys=[[-34,-32,25.6,27.4],[27.3,29.3,20.5,22.3],[37.3,39.3,27.5,29.3],[-9.54,-9.20,26.01,26.35]];
 export function treasureSand(x,z){
- if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x< -100&&x> -112&&z>2&&z<11.5)return false;
+ if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-89&&x<=-70&&z>=47&&z<=58)return false;
  if(Math.abs(x)<entranceWidth(z)+.5&&z<underpassStart+.15)return false;
  if(x< -59&&(beside(courses.atv.gates,x,z,5.8,true)||beside(courses.atv.entry,x,z,5.8)))return false;
  if(!sandClear(x,z,.47)||beachToys.some(b=>intersects(x,z,b,.47)))return false;

@@ -135,6 +135,11 @@ function canopy(b){
   for(const x of [-1.345,1.345])b.tube(x,h+.17,z,x,y(x,z)-.064,z,.026,.026,iron);
   b.box(0,h,z,3.279,s>0?.469:.565,.108,blue);
   b.sign('BEACH RENTALS',0,h,z+s*.073,3.191,s>0?.419:.518,'#124663','#fff6db',s>0?0:pi);
+  // Attach the list of rentals beneath the nameboard, above the
+  // counter so the player and both hanging lanterns stay clear.
+  const row=s>0?2.347:2.372;
+  b.box(0,row,z,3.279,.445,.108,blue);
+  b.sign('SURF • KAYAK • JET SKI',0,row,z+s*.073,3.19,.39,'#164764','#fff1cc',s>0?0:pi);
   const x=s*2.047;
   for(const Z of [-1.686,1.627]){
    b.tube(x,2.826,Z,x,y(x,Z)-.071,Z,.018,.018,iron,5);
@@ -169,7 +174,7 @@ function beachStand(kit){
   for(let i=-11;i<=11;i++)b.box(i*.188,.579,s*1.526,.178,.875,.059,i%3?mint:sea);
   b.box(0,.213,s*1.573,4.369,.154,.067,cedar);
   b.box(0,.972,s*1.57,4.369,.093,.068,blue);
-  b.sign('SURF • KAYAK • JET SKI',0,.624,s*1.589,3.476,.435,'#164764','#fff1cc',s>0?0:pi);
+
   for(let i=-5;i<=5;i++)b.box(2.355*s,.611,i*.206,.065,.718,.186,i%2?mint:sea);
   // Tall rack crate, spare paddle shafts and a rolled beach parasol.
   const x=2.054*s,z=-.344*s;

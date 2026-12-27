@@ -95,7 +95,7 @@ export const tourStops=[
   shot(-50,3.61,55.21,pi-.35,9.65,.56,8.9),'200 tickets'),
  stop('atv','Mack · Quest 2','The missing kit',
   'Pick up the ATV by the dirt track. Follow the arrow under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back under the pier to Mack.',
-  shot(-110.65,.98,9.2,.91,5.6,1.36,5.25),'250 tickets'),
+  shot(-77,.98,49,.64,10.4,2.41,9.55),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
   'Follow the yellow dots along the marina ramp to the first slip. Follow the arrow around the circle. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
   shot(-54,.71,64,pi-.75,5.58,1.67,6.25),'300 tickets'),

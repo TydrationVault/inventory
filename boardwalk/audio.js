@@ -1,3 +1,4 @@
+import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
 // Shore wash builds from the sand to the outer rail. Small additional lift
@@ -6,8 +7,8 @@ export function oceanLevel(z,playing=false,x=0){
  const u=Math.max(0,Math.min(1,(z+5)/80));
  const original=.095+.475*u*u*(3-2*u)+(playing?.055:0);
  // Keep beach volume unchanged. Ease into the quieter mix by the pier arch.
- const path=Math.min((6-Math.abs(x))/2,(z+1.4)/4.4,(114-z)/3);
- const deck=(19-Math.hypot(x,z-115))/3;
+ const path=Math.min((6-Math.abs(x))/2,(z+1.4)/4.4,(centerZ-z)/3);
+ const deck=(radius+3-Math.hypot(x,z-centerZ))/3;
  const pier=Math.max(0,Math.min(1,Math.max(deck,path)));
  return original*(1-.75*pier*pier*(3-2*pier))
 }

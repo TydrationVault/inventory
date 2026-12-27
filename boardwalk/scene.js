@@ -22,7 +22,7 @@ import {lightPier} from './lanterns.js?v=2612271115';
 import {lift517,pierGate} from './land.js?v=2612271115';
 import {batch} from './tackle.js?v=2612271115';
 import {upgradeCoast} from './architecture.js?v=2612271115';
-import {centerZ} from './dock.js?v=7f56554600';
+import {centerZ,radius as hubRadius,pileR} from './dock.js?v=7f56554600';
 import * as T from './three.js?v=18a1fb25';
 // A fluted iron pair sits directly over the tapered handrails. The enamel
 // arch is built at its actual span so the raised letters keep their proportions.
@@ -227,7 +227,7 @@ export async function coast(scene,renderer,signal){
     if(z<1.)d=pow(abs(z+1.9),2.)+5.;
     if(z>99.){
      vec2 q=p-vec2(0.,${centerZ}.);
-     float rim=length(q)-14.2;
+     float rim=length(q)-${(hubRadius-1.8).toFixed(2)};
      vec2 wheel=vec2(x,z)-vec2(${Math.abs(wheelStand.x).toFixed(2)},${wheelStand.z.toFixed(2)});
      d=min(rim*rim+1.,min(dot(q,q)+3.,dot(wheel,wheel)));
     }
@@ -425,7 +425,7 @@ export async function coast(scene,renderer,signal){
  if(night518>0.){
   float moon=max(0.,dot(r,normalize(vec3(.31,.261,.913))));
   vec3 blue=color*vec3(.19,.26,.42)+vec3(.47,.63,1.)*(.21*pow(moon,24.)+.8*pow(moon,420.));
-  float rim=abs(length(q-vec2(0.,${centerZ}.))-16.);
+  float rim=abs(length(q-vec2(0.,${centerZ}.))-${hubRadius}.);
   float halfWidth=q.x<0.&&abs(q.y-93.1)<2.5?${pierPlan.laserEdge}:${pierPlan.edge};
   float edge=abs(abs(q.x)-halfWidth)+max(0.,abs(q.y-81.)-15.);
   float lightpool=min(min(rim,edge),max(0.,length(q-vec2(-52.,118.))-3.6));
@@ -741,9 +741,9 @@ function reefSchool(parent,seaLevel){
    body.position.set(x,y,z);
    // Slip to either side of the piles as a school passes below the pier.
    const q=Math.hypot(x,z-centerZ);
-   if(Math.abs(q-15.48)<1.7){
+   if(Math.abs(q-pileR)<1.7){
     const theta=Math.round(Math.atan2(x,centerZ-z)*25/tau)*tau/25;
-    const dx=x-15.48*Math.sin(theta),dz=z-centerZ+15.48*Math.cos(theta);
+    const dx=x-pileR*Math.sin(theta),dz=z-centerZ+pileR*Math.cos(theta);
     const away=Math.max(0,1-Math.hypot(dx,dz)/1.65);
     // Fixed side for the entire pass prevents flicker at the centreline.
     const side=(oz>z-dz?1:-1)*Math.sin(away*1.57);

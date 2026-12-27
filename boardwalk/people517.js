@@ -33,7 +33,7 @@ const hints=[
  ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-3.4,77,17]],
  ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-3.4,85,17]],
  ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-3.4,69,17]],
- ['wheel','Your free Prize Wheel spin is waiting!',[-13.6,117.6,14]],
+ ['wheel','Your free Prize Wheel spin is waiting!',[-5.47,114.47,12]],
  ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[3.4,83,14]],
  ['sell','You can sell your fish at the bait counter.',[3.4,83,14]],
  ['prize','Got tickets? Look at the Prize Shop!',[3.4,69,14]],

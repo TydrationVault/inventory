@@ -1,8 +1,11 @@
 import {pierPlan} from './layout.js?v=0728212e06';
 // The new timber deck shares these origins with collision and the six active bays.
-export const centerZ=115, radius=16, walkRadius=15.30;
+export const centerZ=109, radius=10, walkRadius=radius-.70, pileR=radius-.52;
 export const railR=radius-.19, steps=50, turn=2*Math.PI/steps;
-const lamps=[4,8,16.5,18,22,28,32,33.5,42,46];
+// Globe garlands attach to slim wooden uprights along the outside rail.
+// The centre stays open above the compass and the two ladder exits.
+const hooks=[4,8,14.5,16.25,22.5];
+const anchors=[...hooks,...hooks.slice().reverse().map(i=>steps-i)];
 export const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Six positions on the outside of the fishing T. Keep the two retired
 // IDs as aliases so saved quests and in-flight receipts remain valid.
@@ -11,8 +14,36 @@ export const bayNumbers=[1,2,3,3,4,4,5,6],activeBays=[0,1,3,4,6,7];
 export const bayPoints=bayNumbers.map((number,id)=>({
  x:31.8,z:[79,82,85,91,94,97][number-1],yaw:Math.PI/2,number,retired:!activeBays.includes(id)
 }));
-export const lampPositions=lamps.map(i=>polar(railR,i*turn,7.644));
+export const stringAnchors=anchors.map(i=>polar(railR,i*turn,7.89));
+// Centres, end angles and radii shared by the curved timber benches,
+// close collision slices, the planters and their seated emote targets.
+const rad=Math.PI/180;
+export const seatR=radius-1.017,seatArc=8.13*rad;
+export const curvedSeats=[-63.55,-39.15,39.15,63.55].map(d=>{
+ const arc=d*rad,[x,y,z]=polar(seatR,arc,2);
+ return {kind:'bench',label:'Sit by the compass',x,y,z,arc}
+});
+export const planterPositions=[-105.6,-75.8,-51.35,-27.45,27.45,51.35,75.8,105.6]
+ .map(d=>polar(seatR,d*rad,2));
+export function roundSeat(p){
+ if(Math.abs(p.y-2)>.14||p.z<100||p.z>108.5)return;
+ const r=Math.hypot(p.x,p.z-centerZ);
+ if(r>seatR-.49||r<seatR-1.49)return;
+ const a=Math.atan2(p.x,centerZ-p.z);
+ return curvedSeats.find(q=>Math.abs(a-q.arc)<seatArc-.015)
+}
+function curvedBounds(q){
+ const n=7;
+ return Array.from({length:n},(_,i)=>{
+  const a=q.arc+seatArc*((2*i+1)/n-1),u=seatArc/n;
+  const v=[-1,1].flatMap(s=>[-1,1].map(t=>polar(seatR+.317*s,a+u*t,2)));
+  const x=v.map(p=>p[0]),z=v.map(p=>p[2]);
+  return [Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),2,3.068]
+ })
+}
 export const dockSolids=[
  [counter.x-.07,counter.x+pierPlan.depth,counter.z-1.4,counter.z+1.4,2,5.04],
- ...lamps.map(i=>{const [x,,z]=polar(railR,i*turn,0);return [x-.12,x+.12,z-.12,z+.12,2,7.78]})
+ ...stringAnchors.map(([x,h,z])=>[x-.105,x+.105,z-.105,z+.105,2,h+.12]),
+ ...curvedSeats.flatMap(curvedBounds),
+ ...planterPositions.map(([x,,z])=>[x-.406,x+.406,z-.406,z+.406,2,3.134])
 ];

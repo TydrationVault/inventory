@@ -1,3 +1,6 @@
+import {terrain,bridgeClear,tables} from './terrain518.js';
+import {courses,beside} from './courses518.js';
+const dirt=(x,z)=>x< -63&&z>=4&&z<=52&&(beside(courses.atv.gates,x,z,4.34,true)||beside(courses.atv.entry,x,z,2.73));
 import {waveHeight,surfSet} from './waves518.js';
 
 // Deterministic model shared by human and visitor riders. +yaw turns right
@@ -29,6 +32,7 @@ function rampHeight(x,z,ramps){
 function clear(s,x,z,canGo,ramps){
  if(!canGo(x,z,s.kind))return false;
  // Treat a high lip as a wall from behind or from the side.
+ if(s.kind==='atv'&&ramps===tables)return bridgeClear(x,z,s.y)&&terrain(x,z,s.y)<=s.y+.28;
  return s.kind!=='atv'||rampHeight(x,z,ramps)<=s.y+.28
 }
 function contact(s,canGo,ramps){
@@ -76,23 +80,24 @@ function powered(s,gas,boost,jet){
  const S=sin(s.yaw),C=cos(s.yaw);
  // Preserve lateral momentum in the new local frame. Tires bite again
  // as the handlebars straighten; a hull sheds lateral speed more slowly.
- const grip=jet?2.23:13.4-8.35*min(1,abs(s.rate)*pace/9);
+ const grip=jet?2.23:(s.dirt?12.1:15.2)-(s.dirt?7.48:6.23)*min(1,abs(s.rate)*pace/9);
  const drift=(s.vx*C+s.vz*S)*Math.exp(-grip*STEP);
  s.vx=S*v+C*drift;s.vz=-C*v+S*drift;
  const turnLoad=signed(s.rate*v/(jet?9:10));
  s.lean=close(s.lean,turnLoad,7.4)
 }
 function quad(s,ramps){
- const S=sin(s.yaw),C=cos(s.yaw),ground=rampHeight(s.x,s.z,ramps);
- let tilt=0;
- for(const q of ramps){
-  const run=(s.x-q.x)*q.side;
-  if(abs(s.z-q.z)>q.width*.5||run<0||run-s.vx*STEP*q.side>q.length)continue;
-  if(run<=q.length){tilt=-atan2(S*q.side*q.height,q.length);break}
-  if(s.air||s.vx*q.side<=0)continue;
-  s.air=true;s.airTime=0;s.y=q.height;
-  s.vy=s.vx*q.side*q.height/q.length;
-  s.takeoffs++;break
+ const road=ramps===tables,S=sin(s.yaw),C=cos(s.yaw);
+ const height=(x,z)=>road?terrain(x,z,s.y):rampHeight(x,z,ramps);
+ const ground=height(s.x,s.z);
+ const slope=(height(s.x+.38*S,s.z-.38*C)-height(s.x-.38*S,s.z+.38*C))/.76;
+ const roll=(height(s.x+.38*C,s.z+.38*S)-height(s.x-.38*C,s.z-.38*S))/.76;
+ let tilt=-atan2(slope,1);
+ if(!s.air)for(const q of ramps){
+  const d=road?s.z-q.lip:(s.x-q.lip)*q.side,along=road?s.vz:s.vx*q.side;
+  if(d<0||d>=along*STEP||along<1.7||(road?abs(s.x-q.x):abs(s.z-q.z))>q.width*.5)continue;
+  s.air=true;s.airTime=0;s.y=ground;
+  s.vy=along*q.height/q.length*(road?1.37:1);s.takeoffs++;break
  }
  s.ramp=ground>.001;
  if(s.air){
@@ -101,20 +106,20 @@ function quad(s,ramps){
   tilt=-atan2(s.vy,abs(s.speed)+2.35)*.6*Math.sign(s.speed);
   if(s.y<=ground){
    s.air=false;s.landings++;
-   s.spring=min(3.18,-s.vy*.46);s.y=ground;s.vy=0
+   s.spring=min(3.18,-s.vy*.69);s.y=ground;s.vy=0
   }
  }else s.y=ground;
  s.spring+=(-198*s.compression-16*s.spring)*STEP;
  s.compression=clamp(s.compression+s.spring*STEP,-.027,.135);
  s.pitch=close(s.pitch,tilt-(s.air?0:.086*s.load)+.035*s.contact,17);
- s.bank=close(s.bank,-.133*s.lean,8);
+ s.bank=close(s.bank,-.133*s.lean-(s.air?0:atan2(roll,1)),12);
  s.roll=(s.roll+s.speed*STEP/.305)%(2*PI);
  // Each hub follows its own patch of dirt, including diagonal approaches
  // with a single wheel on the ramp. Axle springs move relative to the body.
  for(let i=0;i<4;i++){
   const dx=i<2?-.445:.445,dz=i%2?.635:-.635;
   const x=s.x-dx*C+dz*S,z=s.z-dx*S-dz*C;
-  const h=rampHeight(x,z,ramps);
+  const h=height(x,z);
   const rut=.012*sin(1.26*x+.8*z)+.009*sin(3.12*z-x*1.93);
   const gap=h+rut-s.y+dz*sin(s.pitch)-dx*sin(s.bank)+s.compression;
   const axle=s.air?-.079:clamp(gap,-.143,.154);
@@ -196,6 +201,7 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  s.steer=close(s.steer,signed(steer),s.kind==='surfboard'?7.2:11.55);
  s.throttle=gas=signed(gas);s.contact*=.957;
  const jet=s.kind==='ski',board=s.kind==='surfboard';
+ if(s.kind==='atv')s.dirt=ramps===tables&&dirt(s.x,s.z);
  if(board)surf(s,gas,boost,time);else powered(s,gas,boost,jet);
  const speed=hypot(s.vx,s.vz);
  if(speed>cap){s.vx*=cap/speed;s.vz*=cap/speed}
@@ -231,9 +237,9 @@ export function readRide(s,packet,dt){
   s[k]+=(target-s[k])*w
  }
  s.mode=packet[8]>0?2:packet[7]>480?1:0;
- s.air=s.kind==='atv'&&s.y>.23;s.roll=(s.roll+s.speed*dt/.305)%(2*PI);
+ s.air=s.kind==='atv'&&s.y>terrain(s.x,s.z,s.y)+.15;s.roll=(s.roll+s.speed*dt/.305)%(2*PI);
  if(s.kind==='atv'){
-  s.slip=-s.lean*abs(s.speed)*.11;
+  s.dirt=dirt(s.x,s.z);s.slip=-s.lean*abs(s.speed)*.11;
   for(let i=0;i<4;i++){
    const dx=i<2?-.445:.445,dz=i%2?.635:-.635;
    s.wheels[i]=s.air?-.065:clamp(dz*sin(s.pitch)-dx*sin(s.bank)+s.compression,-.143,.154)

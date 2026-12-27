@@ -110,8 +110,8 @@ function roof(b){
 function signage(b,s){
  // Both approaches can read the school name. The weathered backboards
  // have uneven ends, recessed timber battens and brass carriage bolts.
- for(let j=0;j<3;j++)b.box(.029*(j-1),2.711+.229*j,1.272*s,3.955-.041*(j%2),.224,.127,[teak,pine,teak][j]);
- b.sign('SURF SCHOOL',0,2.94,1.344*s,2.947,.524,'#0c5060','#fff6cc',s===1?0:pi);
+ for(let j=0;j<3;j++)b.box(.029*(j-1),2.776+.229*j,1.272*s,3.955-.041*(j%2),.224,.127,[teak,pine,teak][j]);
+ b.sign('SURF SCHOOL',0,3.005,1.344*s,2.947,.524,'#0c5060','#fff6cc',s===1?0:pi);
  for(const k of sides){
   const x=1.72*k;
   b.box(1.428*k,2.744,.978*s,.106,.102,.598,cedar);
@@ -219,7 +219,10 @@ function porch(b){
  for(const [h,m] of [[.322,sun],[.39,ivory],[.458,coral]])b.box(0,h,.745,1.621,.059,.023,m);
  b.box(0,.931,.614,1.803,.115,.637,pine);
  b.box(0,.917,.945,1.803,.054,.028,teak);
- b.sign('LESSONS   •   RENTALS',0,.677,.755,1.443,.254,'#123d55','#ffedaf');
+ // Hang the service strip above the header. The tall board rack
+ // in front of the school would mask a decal on the low till.
+ b.box(0,3.465,1.276,2.218,.395,.134,teak);
+ b.sign('LESSONS   •   RENTALS',0,3.465,1.354,2.15,.344,'#123d55','#ffedaf');
  // Stacked towels, wax tins and mineral sunscreen at the hatch.
  for(const s of sides)b.box(0,1.095+s*.389,-.522,3.257,.066,.52,pine);
  for(let i=0;i<5;i++){

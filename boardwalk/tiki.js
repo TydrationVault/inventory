@@ -102,10 +102,12 @@ function barSigns(root){
  }
  const frontInk=paint(true),sideInk=paint(false);
  for(const dir of [0,-1,1]){
-  const front=dir===0,w=front?6.13:4.07,h=front?1.31:2.15;
+  const front=dir===0,w=front?6.13:3.31,h=front?1.31:1.746;
   const stand=new T.Group(),carve=batch();
   stand.name='Tiki menu • '+(front?'ocean':dir<0?'pier':'beach');
-  stand.position.set(dir*4.59,front?4.14:3.18,front?3.91:0);
+  // Keep side menus aligned with the open walkway between the
+  // lounge parasols and the cabanas, supported by the eave.
+  stand.position.set(dir*4.59,front?4.14:3.94,front?3.91:(dir>0?-.96:-1.36));
   stand.rotation.y=dir*pi/2;root.add(stand);
   const face=new T.Mesh(new T.PlaneGeometry(w,h),front?frontInk:sideInk);
   face.position.z=.065;stand.add(face);

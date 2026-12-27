@@ -1,3 +1,5 @@
+import {terrain} from './terrain518.js';
+import {tracks,tireDust} from './coast-trails.js';
 import {vehicleBody} from './coast-vehicles.js';
 import {rideWater} from './seas.js';
 import {createRide,driveRide,packRide,readRide,rentalSpeed} from './ride518.js';
@@ -12,7 +14,7 @@ import {rentalBoard173} from './surfer.js?v=2612271115';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const boardShore173={x:65,z:59.04},boardWater173={x:65,z:61.2};
-const mack={x:-50,z:48.3},atv={x:-110.65,z:9.2},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:41,z:14};
+const mack={x:-50,z:48.3},atv={x:-73,z:49},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:41,z:14};
 const pickups={atv,ski,surfboard:boardShore173},launches={atv,ski:dock,surfboard:boardWater173};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,red=0xe93438,white=0xfff8df,gold=0xffc335;
@@ -28,7 +30,7 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-108,14],[-94,14],[-67,10],[-48,10],[-48,31],[-37,31],[-37,42],[-28,50],[-26,55],[5,55],[18,46],[35,30],[41,30],[41,21],kai];
+const road=[atv,[-62,48],[-54,47],[-48,46],[-48,31],[-37,31],[-37,42],[-28,50],[-26,55],[5,55],[18,46],[35,30],[41,30],[41,21],kai];
 const channel=[dock,[-43,64],[-27,74],[-23,118],[-15,132],[0,136],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
@@ -154,40 +156,6 @@ function survivor(parent,mode,signal){
 export function leisureCraft(parent,signal,paint,boat=true){
  return vehicle(parent,boat,signal,paint)
 }
-// The original dust shader still samples the four contact patches.
-function tireDust(base){
- const geometry=new T.BufferGeometry(),indices=[];
- for(let i=0;i<40;i++)indices.push(-1,-.6,i,1,-.6,i,0,1.14,i);
- geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(indices),3));
- const plume={value:new Float32Array(4)};
- const dust=new T.Mesh(geometry,new T.ShaderMaterial({
-  uniforms:{plume},transparent:true,depthWrite:false,
-  vertexShader:`uniform vec4 plume;varying vec3 mist;
-   void main(){
-    float i=position.z,g=mod(i,2.)*2.-1.;
-    float age=fract(plume.x*1.88+i*.618);
-    vec3 origin=vec3(g*(.443+age*(.34+.18*sin(i)))-plume.w*age,
-      .064+age*(.4+.28*cos(i*2.)),(mod(i,4.)>1.?.635:-.635)-plume.z*age);
-    vec4 p=modelViewMatrix*vec4(origin,1.);
-    p.xy+=position.xy*(.15+.59*age);
-    gl_Position=projectionMatrix*p;
-    mist=vec3(position.xy,plume.y*(1.-age));
-   }`,
-  fragmentShader:`varying vec3 mist;
-   void main(){
-    gl_FragColor=vec4(.9,.735,.512,(1.-smoothstep(.04,.48,length(mist.xy)))*mist.z);
-   }`
- }));
- dust.visible=false;dust.name='Roost';base.add(dust);
- return (t,s)=>{
-  dust.visible=!!s&&!s.air&&(Math.abs(s.speed)>1.4||s.compression>.01);
-  if(dust.visible){
-   const p=plume.value;
-   p[0]=t;p[1]=Math.min(.71,.023*Math.abs(s.speed)+.24*Math.abs(s.slip)+5*s.compression);
-   p[2]=s.speed*.25;p[3]=-s.slip*.37
-  }
- }
-}
 function vehicle(parent,boat,signal,paint){
  const base=node(parent,paint?(boat?'Leisure jet ski':'Beach ATV'):boat?'Patrol jet ski':'Medic ATV');
  const shell=vehicleBody(base,boat,signal,paint),dust=boat?null:tireDust(base);
@@ -271,13 +239,13 @@ function tracker(parent){
 
 export function patrol515(env){
  const {scene,player,m,inside,face,cam,changed,audio}=env,root=node(scene,'Beach patrol');
- const boarding=boardingSpot(root);
+ const boarding=boardingSpot(root),trails=tracks(scene,root);
  const guide=pilot516(),float=markers516(root);
  let state=null;
  const direct=directions(street),updateGuard=guard(root,env.signal),mark=tracker(root),lost=survivor(root,'float',env.signal);
  lost.position.set(swimmer.x,0,swimmer.z);
  const garage=vehicle(root,false,env.signal),mooring=vehicle(root,true,env.signal),riders=new Map();
- garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=2.64;
+ garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=Math.PI+.34;
  mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=PI/2;
  const rentalDeck173=rentalBoard173(root,true);
  rentalDeck173.position.set(boardShore173.x,1.14,boardShore173.z+.72);
@@ -318,14 +286,15 @@ export function patrol515(env){
  // booking. Rebuild the dynamics so throttle, tumble and slip start at zero.
  function place(point,yaw){
   m.x=point.x;m.z=point.z;m.y=point===ski?.86:0;m.yaw=yaw;m.moving=false;
-  state=mount?createRide(mount,m):null;
+state=mount?createRide(mount,m):null;
+  if(mount==='atv'){state.y=point.y??terrain(m.x,m.z);m.y=state.y}
   resetNumber++;face(yaw)
  }
  function respawn(gate){
   if(!rental||!mount||inside())return false;
   if(timeLeft()<=0){dismount(true);return false}
   const start=gate&&Number.isFinite(gate.x+gate.z+gate.yaw)?gate:null;
-  place(start||launches[mount],start?start.yaw:mount==='atv'?2.64:mount==='ski'?PI/2:PI);
+  place(start||launches[mount],start?start.yaw:mount==='atv'?-.34:mount==='ski'?PI/2:PI);
   rental.held=false;
   audio.cue?.('land');if(mount!=='atv')audio.splash?.();
   changed();return true
@@ -433,6 +402,7 @@ export function patrol515(env){
   if(!motion)return;
   if(a!==player&&!a.state518){
    dt=street.clamp(t-(ride.previous??(t-dt)),.001,.09);ride.previous=t;
+   motion.x=a.position.x;motion.z=a.position.z;
    if(!readRide(motion,a.ride518,a.snap518?1:dt)){
     motion.speed=a.speed||0;
     motion.roll+=motion.speed*dt/.305;
@@ -446,7 +416,7 @@ export function patrol515(env){
   if(a.spot&&!boat){
    // Undo the chassis transform for the tyre shadow on the ground.
    a.spot.rotation.set(-PI/2-motion.pitch,0,-motion.bank,'ZXY');
-   const h=.022-a.pivot.position.y;
+   const h=.022+terrain(a.position.x,a.position.z,motion.y)-a.pivot.position.y;
    a.spot.position.set(h*sin(motion.bank),h*cos(motion.bank)*cos(motion.pitch),-h*sin(motion.pitch));
    a.spot.scale.setScalar(1-.16*Math.min(1,Math.max(0,motion.y)));
    a.spot.visible=!motion.ramp
@@ -454,6 +424,7 @@ export function patrol515(env){
   ride.animate(t,Math.abs(motion.speed),s==='rescue'||(a===player?stage==='drive':!!a.medic515),motion)
  }
  function tick(t,dt){
+  trails.frame(t);
   if(rental&&timeLeft()<=0)dismount(true);
   root.visible=!inside();float(t,jet()||stage==='ski');
   if(!root.visible){remove(player);return}
@@ -478,7 +449,7 @@ export function patrol515(env){
  }
  const api={near,goal,set,tick,pickup,board,dismount,timeLeft,get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
-  get vehicle(){return mount},get velocity(){return state?Math.hypot(state.vx,state.vz):0},
+  get level518(){return state?.y||0},get vehicle(){return mount},get velocity(){return state?Math.hypot(state.vx,state.vz):0},
   boost,drive,get state(){return state},packet:()=>packRide(state),
   get stunt(){return mount==='atv'&&(state?.ramp||state?.air)?{y:state.y,tilt:state.pitch,u:Math.min(1,state.airTime)}:null},
   respawn,get resetNumber(){return resetNumber},
@@ -486,7 +457,7 @@ export function patrol515(env){
   get boostLabel(){return !rental?'':rental.held?'Boosting':'Boost'},
   get speed(){return rentalSpeed(mount,true)},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
-  dispose(){for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);garage.release();mooring.release();dispose(root)}
+  dispose(){trails.dispose();for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);garage.release();mooring.release();dispose(root)}
  };
  return api
 }

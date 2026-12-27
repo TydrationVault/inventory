@@ -1,7 +1,7 @@
 import * as T from './three.js?v=18a1fb25';
 import {coastalKit} from './coast-kit.js';
 import {coastInk} from './coast-finish.js';
-import {podiums,sandSign,welcome} from './beach.js?v=7f56554600';
+import {podiums,sandSign,welcome,welcomeRise} from './beach.js?v=7f56554600';
 import {promenadeY} from './promenade-layout.js';
 
 const navy='paint:#113e56',aqua='paint:#308f94',cedar='wood:#ae6039',oak='wood:#dc975b',
@@ -30,11 +30,11 @@ function print(parent,name,x,y,z,w,h,W,H){
  panel.name=name;panel.position.set(x,y,z);parent.add(panel);
  return panel
 }
-function bevel(b,y,z,w,h,t,d){
- // A continuous mitred ring. The print is 2 mm proud of the metal lip
+function bevel(b,y,z,w,h,t,d,cx=0){
+ // A continuous mitred ring. The print sits just proud of the metal lip
  // on both faces. No trim crosses its edge, even at oblique angles.
- b.caster(true);b.box(0,y,z,w-.004,h-.004,d*1.46,cedar);b.caster(false);
- const corners=(r,v)=>[[-w/2+r,y-h/2+r,v],[w/2-r,y-h/2+r,v],[w/2-r,y+h/2-r,v],[-w/2+r,y+h/2-r,v]];
+ b.caster(true);b.box(cx,y,z,w-.004,h-.004,d*1.46,cedar);b.caster(false);
+ const corners=(r,v)=>[[cx-w/2+r,y-h/2+r,v],[cx+w/2-r,y-h/2+r,v],[cx+w/2-r,y+h/2-r,v],[cx-w/2+r,y+h/2-r,v]];
  for(const side of sides){
   const ring=(a,v,c,V,m)=>{
    const A=corners(a*t,z+side*d*v),C=corners(c*t,z+side*d*V);
@@ -50,7 +50,7 @@ function bevel(b,y,z,w,h,t,d){
   ring(.858,1,1,.995,gold);
   ring(1,.995,1.09,.734,navy);
   for(const s of sides)for(const r of sides){
-   const x=s*(w/2-t*.5),Y=y+r*(h/2-t*.5);
+   const x=cx+s*(w/2-t*.5),Y=y+r*(h/2-t*.5);
    b.tube(x,Y,z+side*d*.84,x,Y,z+side*d,t*.215,t*.153,brass,6)
   }
  }
@@ -103,28 +103,28 @@ export function exhibit(scene){
  }
  for(const x of [-2,2])b.repeat('Stone-footed cedar posts',x,0,0,0,stanchion);
  bevel(b,Y,0,5.48,1.59,.138,.107);
- const panelZ=.109;
+ const panelZ=.119;
  for(let i=0;i<13;i++){
   const x=-1.86+i*.31;
   b.tri([x-.147,2.877,0],[x+.147,2.877,0],[x,2.643,0],['fabric:#ff644d',cream,aqua][i%3])
  }
- const ground=podiums[0][1]-Z+1.716;
- bevel(b,.29,ground,2.27,.408,.046,.073);
+ const middle=podiums[0][0]-X,ground=podiums[0][1]-Z+1.716;
+ bevel(b,.29,ground,2.27,.408,.046,.073,middle);
  const fixtures=b.finish();
  const panel=print(fixtures,'Sand Sculptures · Live standings',0,Y,panelZ,5.208,1.318,1536,390);
- const champion=print(fixtures,'Champion',0,.29,ground+.075,2.182,.32,960,141);
+ const champion=print(fixtures,'Champion',middle,.29,ground+.075,2.182,.32,960,141);
  const h=kit.build('Welcome Center',welcome.x,promenadeY,welcome.z);h.caster(false);
  for(const s of sides){
   const x=s*.682;
-  h.box(x,.508,0,.09,1.016,.108,cedar);
+  h.box(x,.508+welcomeRise/2,0,.09,1.016+welcomeRise,.108,cedar);
   h.box(x,.076,0,.164,.153,.155,bronze);
   h.box(x,.171,0,.148,.041,.149,gold);
-  h.box(x,2.019,0,.136,.087,.136,oak);
-  h.box(x,2.066,0,.151,.026,.145,gold)
+  h.box(x,2.019+welcomeRise,0,.136,.087,.136,oak);
+  h.box(x,2.066+welcomeRise,0,.151,.026,.145,gold)
  }
- bevel(h,1.414,0,1.795,1.128,.068,.076);
+ bevel(h,1.414+welcomeRise,0,1.795,1.128,.068,.076);
  const greeting=h.finish();
- const a=print(greeting,'Welcome Center',0,1.414,-.078,1.662,.997,896,534);
+ const a=print(greeting,'Welcome Center',0,1.414+welcomeRise,-.084,1.662,.997,896,534);
  placard(a,'Welcome Center','Map · Tour');
  function turn(mesh,side,z){
   mesh.position.z=side*z;mesh.rotation.y=side<0?Math.PI:0

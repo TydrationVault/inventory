@@ -1,11 +1,13 @@
 // This is a renderer only. The server decides whose opening is public and
 // which item was won. There is no award or wallet operation in this module.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=2612271115';
+import {coastalKit} from './coast-kit.js';
+import {coastInk} from './coast-finish.js';
+import {axis,vaultMachine} from './coast-vault.js';
+import {roomTime518} from './waves518.js';
 
 import {vaultCenter as coords} from './layout.js?v=0728212e06';
-const tau=Math.PI*2,baseY=2,navy=0x10254a,blue=0x164a79,deep=0x071d3b,
- brass=0xc68836,gold=0xffcb62,light=0xfff2bb,cyan=0x65f6ff,teal=0x16b4bf;
+const tau=Math.PI*2,baseY=2;
 const colors={common:'#ADBBD0',uncommon:'#26DD8C',rare:'#248BFF',epic:'#CD86FF',legendary:'#FFB844',mythic:'#FFD45C'};
 const sat=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>(x=sat(x),x*x*(3-2*x));
@@ -14,7 +16,7 @@ const group=(parent,x=0,y=0,z=0)=>{
 };
 function sheet(parent,w,h,x,y,z,width,height,live=false){
  const c=document.createElement('canvas');c.width=width;c.height=height;
- const mat=signInk(c,{transparent:true,depthWrite:false,toneMapped:false});
+ const mat=coastInk(c,{transparent:true,depthWrite:false,toneMapped:false,emissiveIntensity:live?.72:.58});
  if(live){mat.map.generateMipmaps=false;mat.map.minFilter=mat.map.magFilter;mat.map.anisotropy=1}
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h),mat);parent.add(mesh);mesh.position.set(x,y,z);
  return {c,g:c.getContext('2d'),mesh,mat,commit(){mat.map.needsUpdate=true}}
@@ -74,60 +76,10 @@ function paintPrize(card,item,tier,art,premium=false,wardrobe=false){
  badge(g,16,613,736,127,23,'#0b1933',rim,7);
  text(g,item,384,682,70,670,'#fff');card.commit()
 }
-// Batched machined rings with edge lighting and two rows of brass fittings.
-const yaw=Math.atan2(0,-10.45);
-function theatre(parent){
- const stage=group(parent);stage.rotation.y=yaw;
- const b=batch(),lights=batch();
- const point=(i,r,h)=>{
-  const a=(i/60-.5)*Math.PI;
-  return [4.11*r*Math.sin(a),h,(-1.54+3.61*Math.cos(a))*r]
- };
- const layers=[[0,1],[.09,1],[.18,.98],[.43,.98],[.48,1],[.56,1]];
- for(let i=0;i<60;i++){
-  for(let j=1;j<layers.length;j++){
-   const [h,r]=layers[j-1],[H,R]=layers[j];
-   b.panel(point(i,r,h),point(i+1,r,h),point(i+1,R,H),point(i,R,H),[deep,brass,i%3?blue:navy,gold,navy][j-1])
-  }
-  const a=point(i,1,.56),c=point(i+1,1,.56);
-  b.tri(a,c,[0,.56,-1.54],i%3===1?0x153261:0x112b4c);
-  const [x,y,z]=point(i+.5,.995,.30);
-  lights.tube(x,y,z,x*1.016,y,z+.034,.058,.056,i%3?light:cyan,8);
-  const [xx,yy,zz]=point(i+.5,.965,.56);
-  lights.tube(xx,yy,zz,xx,yy+.023,zz,.031,.031,gold,6)
- }
- b.box(0,.26,-1.53,8.22,.52,.13,deep);
- // Faceted brass pilasters and illuminated fan motifs.
- for(const s of [-1,1]){
-  const x=3.56*s;
-  b.box(x,2.62,-1.38,.49,4.55,.56,navy);
-  for(const dx of [-.185,.185])b.box(x+dx,2.62,-1.072,.066,4.55,.075,brass);
-  for(const h of [.74,4.48]){
-   b.box(x,h,-1.38,.69,.33,.76,blue);
-   b.box(x,h+.164,-1.38,.72,.077,.78,gold);
-   b.box(x,h-.164,-1.38,.72,.077,.78,gold)
-  }
-  for(let i=0;i<14;i++){
-   const y=1.08+.231*i;
-   b.tube(x,y,-1.12,x,y,-1.02,.103,.097,brass);
-   lights.tube(x,y,-1.03,x,y,-.98,.065,.057,i%2?cyan:light)
-  }
-  for(let i=0;i<3;i++){
-   const X=s*(2.49+.277*i),h=2.42+.52*i;
-   b.box(X,h*.5+.54,-1.61,.24,h,.19,i%2?teal:blue);
-   b.box(X,h+.505,-1.61,.25,.10,.21,gold);
-   b.box(X,h*.5+.54,-1.50,.027,h,.03,brass)
-  }
- }
- b.box(0,4.98,-1.35,7.84,1.28,.42,deep);
- b.box(0,5.66,-1.35,7.69,.13,.47,gold);
- b.box(0,4.31,-1.35,7.58,.099,.44,gold);
- for(let i=-9;i<=9;i++){
-  const x=i*.40;
-  for(const y of [4.32,5.66])lights.tube(x,y,-1.125,x,y,-1.058,.047,.056,light,8)
- }
- b.mesh(stage);lights.mesh(stage,true);
- const title=sheet(stage,8.43,1.73,0,5.00,-1.047,1800,369);
+const yaw=Math.PI;
+function entranceTitle(stage){
+ const title=sheet(stage,5.287,1.007,0,5.859,.29,1536,315);
+ title.g.scale(1536/1800,315/369);
  const g=title.g;
  const paint=(stops,a=30,b=320)=>{
   const fill=g.createLinearGradient(0,a,0,b);
@@ -152,59 +104,9 @@ function theatre(parent){
  for(let i=14;i>0;i-=2)text(g,'THE VAULT',900,185+i,220,1204,'#9c4f17');
  text(g,'THE VAULT',900,185,220,1204,gleam);
  title.commit();
- const reverse=new T.Mesh(title.mesh.geometry,title.mesh.material);reverse.rotation.y=Math.PI;reverse.position.set(0,5,-1.609);stage.add(reverse)
+ const reverse=new T.Mesh(title.mesh.geometry,title.mesh.material);reverse.rotation.y=Math.PI;reverse.position.set(0,5.859,-1.145);stage.add(reverse)
 }
 
-function base(parent,personal){
- const b=batch(),lamps=batch(),r=personal?1.33:1.82;
- const ring=(y,h,k,s,c)=>b.tube(0,y,0,0,y+h,0,k*r,s*r,c,48);
- ring(0,.12,1,.98,deep);ring(.12,.08,.98,.97,brass);
- ring(.20,.28,.945,.945,personal?teal:blue);ring(.48,.055,.95,.976,gold);
- ring(.535,.095,.976,.97,deep);ring(.63,.05,.97,.95,gold);
- ring(.68,.037,.95,.912,navy);ring(.717,.012,.82,.82,teal);
- ring(.729,.021,.794,.75,deep);
- for(let i=0;i<36;i++){
-  const s=Math.sin(tau*i/36),c=Math.cos(tau*i/36);
-  const dot=(where,y,rad,builder,tint)=>builder.tube(r*s*where,y,r*c*where,r*s*(where+.025),y,r*c*(where+.025),rad,rad,tint,8);
-  dot(.94,.34,.098,b,brass);dot(.959,.34,.066,lamps,i%2?light:cyan);
-  lamps.tube(s*r*.889,.719,c*r*.889,s*r*.889,.735,c*r*.889,.036,.035,personal?cyan:light,6)
- }
- b.mesh(parent);lamps.mesh(parent,true)
-}
-// Fully modelled standby vault. This also keeps the station usable if a
-// texture has failed or a phone evicted the website's animation context.
-function safe(parent){
- const body=group(parent,0,.76),door=group(body,.91,1.01,.65),wheel=group(door,-.9,0,.18);
- const b=batch(),d=batch(),spokes=batch();
- b.box(0,1,0,2.15,2.12,1.25,navy);
- for(const s of [-1,1]){
-  b.box(s*.981,1,.057,.185,2.08,1.33,blue);
-  b.box(0,1+s*.99,.08,2.13,.139,1.29,blue);
-  for(const k of [-1,1]){
-   b.box(k*.883,1+s*.91,.05,.394,.276,1.37,brass);
-   b.box(k*.88,1+s*.91,.733,.34,.213,.045,gold);
-   b.tube(k*.883,1+s*.91,.75,k*.883,1+s*.91,.79,.057,.05,navy)
-  }
-  b.box(.932,1+s*.56,.755,.20,.28,.16,brass);
-  b.tube(.884,1+s*.56-.174,.818,.884,1+s*.56+.174,.818,.09,.09,gold)
- }
- b.box(0,1,.629,1.82,1.80,.03,deep);
- b.box(0,1,.65,1.55,1.55,.04,teal);
- d.box(-.91,0,.04,1.74,1.69,.14,brass);
- d.box(-.91,0,.13,1.62,1.57,.091,navy);
- for(const [z,r,c] of [[.19,.663,blue],[.22,.618,cyan],[.25,.57,deep]]){
-  d.tube(-.91,0,z,-.91,0,z+.03,r,r,c,36)
- }
- for(let i=0;i<8;i++){
-  const s=Math.sin(i*tau/8),c=Math.cos(i*tau/8),u=Math.sin((i+1)*tau/8),v=Math.cos((i+1)*tau/8);
-  spokes.tube(0,0,.183,.558*s,.558*c,.183,.042,.061,gold);
-  spokes.tube(.465*s,.465*c,.183,.465*u,.465*v,.183,.047,.047,light)
- }
- spokes.tube(0,0,.092,0,0,.278,.225,.207,brass,16);
- spokes.tube(0,0,.28,0,0,.304,.155,.144,cyan,16);
- b.mesh(body);d.mesh(door);spokes.mesh(wheel);
- return {body,door,wheel}
-}
 // Deterministic ribbons travel on ballistic paths, then drift and flutter.
 function fireworks(parent,n){
  const geo=new T.BufferGeometry(),pts=new T.BufferAttribute(new Float32Array(n*18),3),colors=new T.BufferAttribute(new Float32Array(n*18),3);
@@ -239,32 +141,31 @@ function fireworks(parent,n){
 
 export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  const root=group(scene);root.name='Vault Station';
+ const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene,signal);
  const api=globalThis.TyVaultFullscreen;
  const clock=api?.clock;
  const reveal=clock?.seconds(4.51)??3.95652;
  let focused=false,host='',warming=null,now=0,over=false,blend=0,side=0,menu=false,offset=false;
  const reducing=matchMedia('(prefers-reduced-motion: reduce)');
  const slot=personal=>{
-  const anchor=group(root,personal?coords.x-3.20:coords.x,personal?2.60:baseY,personal?coords.z-.45:coords.z);
+  const anchor=group(root,personal?coords.x-2.76:coords.x,personal?2.60:baseY,personal?coords.z-1.17:coords.z);
   anchor.name=personal?'Private opening':'Featured opening';
-  const billboard=group(anchor);
-  if(!personal)theatre(anchor);
-  base(anchor,personal);
-  const model=safe(billboard);
-  const label=sheet(billboard,personal?3.2:3.02,personal?.72:.68,0,3.88,0,1024,230);
+  const billboard=group(anchor,0,0,-.928);
+  const model=vaultMachine(kit,anchor,personal);
+  if(!personal)entranceTitle(model.stage);
+  const label=sheet(model.stage,personal?4.014:4.002,personal?.884:.705,0,5.081,.337,1024,230);
   marquee(label,'',personal);
   const card=sheet(billboard,3.21,3.21,0,2.30,.07,768,768);
   card.mesh.visible=false;card.mesh.renderOrder=3;
   const film=sheet(billboard,3.73,4.008,0,.75+3.73*207/670,0,prefs.light?469:670,prefs.light?504:720,true);
   film.mesh.visible=false;film.mesh.renderOrder=1;label.mesh.renderOrder=4;
   const pop=fireworks(anchor,prefs.light?100:180);
-  if(personal){anchor.scale.setScalar(.844);anchor.visible=false}
+  if(personal){anchor.scale.setScalar(.606);anchor.visible=false}
   return {anchor,billboard,model,label,card,film,pop}
  };
  const main=slot(false);
- const standby={tier:'common',look:'normal',last:-Infinity};
  let own=null;
- const near=()=>!over&&allowed()&&Math.hypot(m.x-coords.x,m.z-coords.z)<4.9&&
+ const near=()=>!over&&allowed()&&m.y>1.5&&Math.abs(m.x-coords.x)<2.92&&Math.hypot(m.x-coords.x,m.z-coords.z)<4.72&&
   (m.x-coords.x)*Math.sin(yaw)+(m.z-coords.z)*Math.cos(yaw)>-.98;
  function warm(){
   if(over||!api?.stationPlayer)return Promise.resolve(false);
@@ -290,7 +191,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const event=row.event={id:String(e.id),tier,wardrobe:!!e.wardrobe,item:String(e.item||'Vault prize').slice(0,110),
    start:performance.now()/1000-(Number.isFinite(e.age)?e.age:0),
    rare:tier==='legendary'||tier==='mythic',look:e.premium?'premium':'normal',last:-Infinity};
-  row.anchor.visible=true;if(row===main)standby.last=-Infinity;
+  row.anchor.visible=true;
   if(!e.private&&e.name)setHost(e.name);
   prepare(row,event);
   paintPrize(row.card,event.item,tier,null,event.look==='premium',event.wardrobe);
@@ -339,20 +240,20 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const u=sat((t-4.51)/.62);
   billboard.rotation.y=Math.atan2(cam.position.x-anchor.position.x,cam.position.z-anchor.position.z);
   label.mesh.visible=t<0||t>.51;
-  label.mesh.position.y=u>0?4.02:3.70;
+  model.halo.rotation.z=reducing.matches?0:(roomTime518()%12)*tau/12;
   // Give the web animation's vertical drop the entire sky as its canvas.
   // Move the safe as a whole until the exact impact frame, so the distant
   // edge of a 2D drawing surface cannot cut through it halfway down.
   const q=sat(t/.58);
-  const ready=!event&&row===main&&api?.stationPlayer?.();
-  if(ready&&ready!==standby.player){standby.player=ready;standby.last=-Infinity}
-  const video=ready?project(row,standby,2.65):t>=0&&u<.72&&project(row,event,Math.max(.579,t));
+  // Keep the articulated steel door on display, including after the
+  // website player has warmed. Only a real opening owns the projection.
+  const video=t>=0&&u<.72&&project(row,event,Math.max(.579,t));
   film.mesh.position.y=.75+3.73*207/670+(event?7.4*(1-.14*q-.86*q*q):0);
   film.mesh.visible=video;
   film.mat.opacity=1-sat((u-.12)/.60);
   model.body.visible=!video&&u<.15&&(!event||age>=0);
   if(model.body.visible){
-   model.body.position.y=.76+(t<0?0:7.4*(1-.14*q-.86*q*q));
+   model.body.position.y=axis+(t<0?0:7.4*(1-.14*q-.86*q*q));
    model.wheel.rotation.z=t<0?0:-2*tau*smooth((t-.91)/2.26);
    model.door.rotation.y=1.86*smooth((t-3.4)/.99)
   }
@@ -418,13 +319,13 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   // Both the local avatar and bystanders stay in the foreground. In
   // portrait mode leave a clean margin for the player controls.
   const lift=main.event&&now-main.event.start>=0&&now-main.event.start<.58?1-sat((now-main.event.start)/.58):0;
-  const span=pair?9.32:8.52;
+  const span=pair?8.66:7.68;
   const focal=Math.tan(cam.fov*Math.PI/360)/cam.zoom;
   const range=Math.max(4.57/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
-  target.set(pair?coords.x-1.14:coords.x,4.21+(pair?.18:0)+(reducing.matches?0:lift*1.27),pair?coords.z-.3:coords.z);
+  target.set(pair?coords.x-.57:coords.x,4.868+(pair?.18:0)+(reducing.matches?0:lift*1.27),pair?coords.z-.3:coords.z);
   if(pair)normal.set(-.105,0,-.994);
   else{
-   const a=yaw+.225;
+   const a=yaw+.1;
    normal.set(Math.sin(a),0,Math.cos(a))
   }
   point.copy(target).addScaledVector(normal,range);point.y+=1.30+(v?.55:0);

@@ -1,3 +1,4 @@
+import {terrain} from './terrain518.js';
 import {jetCourse} from './coast-channel.js';
 import {courses,beside} from './courses518.js';
 import {batch} from './tackle.js?v=2612271115';
@@ -7,7 +8,7 @@ export function gatePose(kind,i){
  const {gates}=courses[kind],[x,z]=gates[i],[u,v]=gates[(i+1)%gates.length];
  const yaw=Math.atan2(u-x,z-v);
  // Leave the lip clear when restarting at the end of a ramp.
- return {x:x+(kind==='atv'&&i===1?.7:0),z,yaw}
+ return {x,z,yaw,y:kind==='atv'?terrain(x,z,i===2?4:0):0}
 }
 export function countdown(kind,x,z,air,left,dt){
  const c=courses[kind];
@@ -23,13 +24,24 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  hud.className='race518';warning.className='return518';warning.innerHTML='<span>Return to track</span><strong></strong>';
  warning.setAttribute('role','status');warning.hidden=hud.hidden=true;root.append(warning);
  let kind=null,last=0,next=0,lap=1,best=0,started=false,since=0,finish=null,left=3,why='',showTill=0,entry=0,confirmed=false,retry=0;
+ let entered=false;
+ const cruise=()=>patrol.rented&&patrol.vehicle==='ski';
+ const offered=()=>cruise()&&!entered&&Math.hypot(m.x-courses.ski.gates[0][0],m.z-courses.ski.gates[0][1])<10;
+ function join(){
+  if(!offered())return false;
+  entered=true;finish=null;return true
+ }
+ function leave(){
+  if(!entered)return;
+  entered=false;kind=null;sync();arrow.visible=false;warning.hidden=hud.hidden=true
+ }
  const sync=()=>send({t:'race518',kind});
  function packet(p){
   if(!kind||kind!==p.kind)return;
   confirmed=true;why=p.why||'';
   if(why){retry=performance.now()+3500;return}
   if(p.done){
-   finish=p;showTill=performance.now()+5500;last=next=0;lap=1;started=false
+   if(kind==='ski')leave();finish=p;showTill=performance.now()+5500;last=next=0;lap=1;started=false
   }else{
    next=p.next;lap=p.lap;started=p.started;
    if(started){last=(next+courses[kind].gates.length-1)%courses[kind].gates.length;finish=null}
@@ -38,12 +50,20 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   best=p.best||0
  }
  function tick(dt,hidden,viewer=m){
-  const ride=patrol.rented&&courses[patrol.vehicle]?patrol.vehicle:null,now=performance.now();
+  if(!cruise())entered=false;
+  const ride=patrol.rented&&(patrol.vehicle==='atv'||entered)?patrol.vehicle:null,now=performance.now();
   tracks.atv.visible=viewer.x<4&&viewer.z<115;tracks.ski.visible=viewer.x<10&&viewer.z>4;
   if(ride!==kind){
    kind=ride;last=next=entry=0;lap=1;best=0;confirmed=started=false;finish=null;left=3;why='';sync();retry=now+3500
   }
-  if(!kind){hud.hidden=warning.hidden=true;arrow.visible=false;return}
+  if(!kind){
+   warning.hidden=true;arrow.visible=false;
+   if(!cruise()){hud.hidden=true;finish=null;return}
+   const result=finish?.kind==='ski'&&now<showTill;
+   hud.hidden=!!hidden||!result;
+   if(result)hud.textContent='Finish '+timeText(finish.elapsed)+(finish.award?'  +75 tickets':'')+'   Best '+timeText(best||finish.elapsed);
+   return
+  }
   if((!confirmed||why)&&now>=retry){sync();retry=now+8000}
   const c=courses[kind];
   // A manual reset uses the original pickup, including mid-race.
@@ -69,12 +89,13 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
     const [x,z]=c.gates[i],d=Math.hypot(m.x-x,m.z-z);
     if(d<dist){idx=i;dist=d}
    }
-   if(idx>=4&&idx<11){
+   if(idx>=3&&idx<c.gates.length-1){
     target=c.gates[idx+1];guide='Follow the dirt track'
    }
   }
   arrow.visible=!hidden;
-  arrow.position.set(target[0],2.1+.17*Math.sin(now*.004),target[1]);
+  const level=kind==='atv'?terrain(target[0],target[1],next===2?4:0):0;
+  arrow.position.set(target[0],level+2.1+.17*Math.sin(now*.004),target[1]);
   arrow.rotation.y=Math.atan2(cam.position.x-target[0],cam.position.z-target[1]);
   const a=Math.atan2(target[0]-m.x,m.z-target[1])-m.yaw;
   const dir=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/Math.PI)%8+8)%8];
@@ -84,7 +105,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   if(hud.textContent!==msg)hud.textContent=msg
  }
  signal.addEventListener('abort',()=>{hud.remove();warning.remove()},{once:true});
- return {packet,tick,sync,dispose(){
+ return {packet,tick,sync,join,leave,get offered(){return offered()},get competing(){return entered},dispose(){
   hud.remove();warning.remove();
   // Coast owns the instanced gate buffers and shared physical materials.
   tracks.ski.removeFromParent();arrow.removeFromParent();arrow.geometry.dispose();

@@ -1,13 +1,29 @@
 // Build the horizontal promenade in short stretches so the camera can
-// cull the ends independently. No separate textures, signs or lights.
+// cull the ends independently.
+import * as T from './three.js?v=18a1fb25';
+import {coastInk} from './coast-finish.js';
+import {sandSign} from './beach.js?v=7f56554600';
 import {flights,risers,promenadeY as y,curbZ,promenadeBack,rails} from './promenade-layout.js';
 import {cedar,pine,navy,gold,amber,dark,baluster,rail} from './harbor518.js';
 const sides=[-1,1],tau=2*Math.PI;
 const stains=['wood:#d59a64','wood:#dea367','wood:#dc995a','wood:#e7a968','wood:#d59459','wood:#d89760'];
 const stone=['stone:#ead8ba','stone:#decdb6','stone:#e7d5b9'];
 
-// A serviceable timber subframe sits below individually spaced, staggered
-// boards. The rear edge draws in towards each end of the beach.
+// A frameless safety panel replaces the solid middle slats next to
+// the exhibition. The same promenade edge still bounds movement.
+const west=sandSign[0]-3.05,east=sandSign[0]+3.05;
+function overlook(group){
+ const glass=document.createElement('canvas');glass.width=256;glass.height=48;
+ const g=glass.getContext('2d');
+ g.fillStyle='#9deaf1';g.fillRect(0,0,256,48);
+ g.fillStyle='#ffffff';g.transform(1,0,-.64,1,0,0);
+ for(const x of [36,133,227]){g.fillRect(x,0,11,48);g.fillRect(x+14,0,4,48)}
+ const mat=coastInk(glass,{side:T.DoubleSide,transparent:true,depthWrite:false,opacity:.088,roughness:.36,emissiveIntensity:.08});
+ mat.forceSinglePass=true;
+ const pane=new T.Mesh(new T.PlaneGeometry(east-west-.088,.899),mat);
+ pane.name='Showcase • clear safety panel';
+ pane.position.set(sandSign[0],y+.514,-1.102);group.add(pane)
+}
 function run(kit,left,right,seed){
  const b=kit.build('Promenade • '+left+' m');
  const near=promenadeBack(left),far=promenadeBack(right);
@@ -38,13 +54,22 @@ function run(kit,left,right,seed){
  b.box(mid,y-.031,-1.043,w,.068,.101,pine);
  b.box(mid,y-.037,back+.037,Math.hypot(w,far-near),.081,.137,pine,0,slope);
  for(const [l,r] of rails){
-  const a=Math.max(left,l+.082),c=Math.min(right,r-.082);
-  if(c<=a)continue;
-  rail(b,a,-1.102,c,-1.102,y);
-  const n=Math.ceil((c-a)/2.75);
-  for(let i=0;i<=n;i++)if(!(i%2)){
-   const x=a+(c-a)*i/n;
-   b.box(x,y+1.032,-1.102,.138,.027,.144,amber)
+  const lo=Math.max(left,l+.082),hi=Math.min(right,r-.082);
+  if(hi<=lo)continue;
+  for(const [a,c] of [[lo,Math.min(west,hi)],[Math.max(east,lo),hi]]){
+   if(c<=a)continue;
+   rail(b,a,-1.102,c,-1.102,y);
+   const n=Math.ceil((c-a)/2.75);
+   for(let i=0;i<=n;i++)if(!(i%2)){
+    const x=a+(c-a)*i/n;
+    b.box(x,y+1.032,-1.102,.138,.027,.144,amber)
+   }
+  }
+  if(lo<west&&hi>east){
+   const x=sandSign[0];
+   b.box(x,y+.975,-1.102,east-west,.044,.092,gold);
+   b.box(x,y+.075,-1.102,east-west,.107,.103,navy);
+   for(const dx of [-2.4,-1.8,-.62,.62,1.8,2.4])b.box(x+dx,y+.163,-1.102,.092,.186,.104,gold)
   }
  }
  // Open the curb to every sidewalk crossing. Only the narrower, tapered
@@ -65,7 +90,8 @@ function run(kit,left,right,seed){
   const x=left===-124?left+.095:right-.095;
   rail(b,x,promenadeBack(x)+.123,x,-1.10,y)
  }
- b.finish()
+ const group=b.finish();
+ if(left<west&&right>east)overlook(group)
 }
 
 function tuft(b){

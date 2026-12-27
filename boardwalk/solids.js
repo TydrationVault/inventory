@@ -1,26 +1,18 @@
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
 import {flights,promenadeY,rampHeight} from './promenade-layout.js';
-import {sandSolids,sandSign,pierPiles,rentals,welcome,loungeShifts,shifted} from "./beach.js?v=7f56554600";
+import {sandSolids,sandSign,pierPiles,rentals,welcome,welcomeRise,loungeShifts,shifted} from "./beach.js?v=7f56554600";
 import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
-// Short strips follow the garage's 8 degree yaw. Keep the service
-// aisle and the space between parked machines open to pedestrians.
-function bay(l,r,t,b,lo,hi){
- const s=Math.sin(-.14),c=Math.cos(-.14),n=Math.ceil((r-l)/.6);
- return Array.from({length:n},(_,i)=>{
-  const a=l+(r-l)*i/n,h=l+(r-l)*(i+1)/n;
-  return [-106+a*c+b*s,-106+h*c+t*s,5.35+t*c-a*s,5.35+b*c-h*s,lo,hi]
- })
-}
+import {bay,parked} from './garage-layout.js';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 // One dimension for the taper, guardrails, gateway, and walk boundary.
 // The iron posts are centred on the handrail where it crosses the arch.
 export const entranceWidth=z=>5-(5-pierPlan.stem)*Math.max(0,Math.min(1,(z-1)/6));
 const gateZ=2.77,gateBase=rampHeight(gateZ),drop=2+1.15*(gateZ-1)/7-gateBase;
-export const pierGate={z:gateZ,x:entranceWidth(gateZ)-.1,sill:7.76-drop,board:4.38,unit:.577,mid:6.49-drop,hanger:1.39};
+export const pierGate={z:gateZ,x:entranceWidth(gateZ)-.1,sill:7.76-drop,board:4.16,unit:.544,mid:6.49-drop,hanger:1.39};
 const {x:gx,z:gz,sill,unit,mid,board}=pierGate;
 const streetBench=x=>[
  [x-.9,x+.9,-17.235,-16.75,0,.45,'wood'],
@@ -30,21 +22,23 @@ const streetBench=x=>[
 const [marqueeX,marqueeZ]=sandSign;
 export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
 export default [
+ ...[[-123,23.6],[-65,23.6],[-118.7,8.12],[-69.3,8.12],[-118.7,43.88],[-69.3,43.88],[-79,38.5],[-79,45.5]].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
  ...amenitySolids,
  ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
  ...dockSolids,...fairSolids,...sandSolids,
  ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.696-.22,s*5.696+.22,z-.83,z+.83,2,2.95])) ,
  ...pierPiles.map(([x,z])=>[x-.18,x+.18,z-.18,z+.18,0,1.96]),
  // Match the stage rim with narrow world-space strips. The deck
- // itself is never a landing zone.
+ // itself is never a landing zone. Extend its back to the rail to close
+ // the 32 cm sliver that would trap a player on a legacy save.
  ...(()=>{
   const yaw=Math.PI,c=Math.cos(yaw),s=Math.sin(yaw);
   const bounds=new Map();
   for(let i=0;i<=500;i++){
    const angle=(i/500-.5)*Math.PI;
-   for(const [x,z] of [[4.11*Math.sin(angle),-1.54+3.61*Math.cos(angle)],[(i/500-.5)*8.22,-1.72]]){
+   for(const [x,z] of [[3.68*Math.sin(angle),-1.54+3.61*Math.cos(angle)],[(i/500-.5)*7.36,-2.08]]){
     const X=c*x+s*z,Z=vaultCenter.z+c*z-s*x,k=Math.floor(X*10);
-    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,2,7.7];
+    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,2,8.5];
     r[2]=Math.min(r[2],Z);r[3]=Math.max(r[3],Z);
     bounds.set(k,r)
    }
@@ -86,15 +80,15 @@ export default [
  ...[-4.16,4.16].flatMap(x=>[-1.95,1.95].flatMap(z=>bay(x-.175,x+.175,z-.175,z+.175,0,3.13))),
  ...bay(-4.01,.71,-2.14,-1.91,0,3.1),...bay(-3.85,-.13,-1.91,-1.12,0,1.03),
  ...bay(-3.93,-2.54,.32,1,0,.91),...bay(1.17,3.83,-1.96,-1.15,0,1.63),
- ...bay(2.81,3.81,.10,.72,0,1.14),
- ...[[.8413,3.82],[3.3587,3.768]].flatMap(([x,z])=>bay(x-.625,x+.625,z-1.035,z+1.035,0,1.115)),
+ ...bay(.34,1.32,.10,.72,0,1.14),
+ ...parked.flatMap(([x,z])=>bay(x-.625,x+.625,z-1.035,z+1.035,0,1.115)),
  // Shore-side fascia and railings leave an open link to the ramp.
  [-73,-63.5,55,63,-.45,.85],[-73,-72.86,55,63,.86,1.93],
  ...[55,62.88].map(z=>[-73,-63.5,z,z+.12,.86,1.93]),
  [-63.62,-63.5,55,60,.86,1.93],[-63.62,-63.5,62,63,.86,1.93],
  [-71.48,-67.76,56.23,61.07,.86,5.16],[-67.76,-66.12,58.04,60.76,.86,4.24],
  ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,gateBase-.05,sill]),
- [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,promenadeY,promenadeY+2.08],
+ [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,promenadeY,promenadeY+2.08+welcomeRise],
  // Posts line up with the edge of the sculpture sign.
  ...[-2,2].map(t=>[marqueeX+t-.11,marqueeX+t+.11,marqueeZ-.11,marqueeZ+.11,0,4.64]),
  [rentals.x-2.5,rentals.x+2.5,rentals.z-1.65,rentals.z+1.65,0,3.3],
@@ -134,7 +128,7 @@ export const roofs=[
  // Lintel, suspended directions and curved corner knees. The full floor
  // and the two former post locations stay open for players and pets.
  [-gx-.315,gx+.315,gz-.325,gz+.325,sill-.084,sill+2.465],
- [-board/2,board/2,gz-.156,gz+.156,mid-unit*1.87,sill],
+ [-board/2,board/2,gz-.342,gz+.342,mid-unit*1.87,sill],
  ...[-1,1].map(s=>[s*gx-.74,s*gx+.74,gz-.12,gz+.12,sill-1.35,sill]),
  // Bandstand, street canopies, ice cream, shelter, café
  [-56.91,-51.09,-16.86,-11.04,4.2,8.3],

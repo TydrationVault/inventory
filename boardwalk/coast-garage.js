@@ -1,12 +1,13 @@
 // Open service bay beside the start line. Distances below are in local
-// metres. +Z is the apron and the whole workshop faces the track.
+// metres. +Z faces the beach. The open east bay faces the pickup.
+import {garage as location,parked} from './garage-layout.js';
 const pi=Math.PI,tau=2*pi,sides=[-1,1];
 const pine='wood:#ebaf66',oak='wood:#cb834d',cedar='wood:#975437',bark='wood:#743d2f';
 const ink='paint:#18344a',teal='paint:#19717e',sea='paint:#329397',cream='paint:#fff5cf';
 const orange='paint:#ff722a',gold='paint:#ffbc40',red='paint:#cd3931';
 const black='metal:#202e3b',iron='metal:#47566a',steel='metal:#bdcdd5',brass='metal:#f3b455';
 const rubber='rubber:#1c2834',tread='rubber:#34424f',lamp='glow:#ffe6ac';
-const fleet=[[.841282946,3.819979451],[3.358685871,3.768186463]];
+
 
 function beam(b,x,y,X,Y,z,w,d,m){
  b.box((x+X)/2,(y+Y)/2,z,Math.hypot(X-x,Y-y),w,d,m,0,0,Math.atan2(Y-y,X-x))
@@ -156,14 +157,14 @@ function workshop(b){
   b.box(x,y+.041,-1.151,.45,.031,.027,steel)
  }
  // Rolling service chest in the open bay.
- b.box(3.311,.576,.396,.931,.796,.537,red);
- b.box(3.311,1,.396,.977,.082,.587,black);
+ b.box(.83,.576,.396,.931,.796,.537,red);
+ b.box(.83,1,.396,.977,.082,.587,black);
  for(let j=0;j<4;j++){
-  b.box(3.311,.292+.182*j,.674,.875,.159,.034,orange);
-  b.box(3.311,.321+.182*j,.703,.716,.032,.025,steel)
+  b.box(.83,.292+.182*j,.674,.875,.159,.034,orange);
+  b.box(.83,.321+.182*j,.703,.716,.032,.025,steel)
  }
  for(const s of sides)for(const d of sides)
-  b.tube(3.311+s*.349,.121,.391+d*.209,3.311+s*.349,.121,.391+d*.146,.095,.095,rubber);
+  b.tube(.83+s*.349,.121,.391+d*.209,.83+s*.349,.121,.391+d*.146,.095,.095,rubber);
  for(const x of [-3.594,-2.884])b.repeat('Workshop drums',x,0,.654,0,drum)
 }
 
@@ -188,10 +189,10 @@ function counter(b){
  for(const y of [.122,.887])b.box(-.5,y,1.757,2.527,.089,.066,oak);
  b.box(-.5,.989,1.41,2.6,.111,.78,pine);
  b.box(-.5,.962,1.784,2.541,.041,.027,brass);
- // The chevrons point towards the live pickup, left of the two display ATVs.
+ // Point out of the open east bay into the striped pit lane.
  for(let i=0;i<3;i++)for(const s of sides){
   const x=-.84+.275*i;
-  beam(b,x,.512,x+.199,.512+s*.206,1.782,.085,.022,i===1?cream:gold)
+  beam(b,x,.512,x-.199,.512+s*.206,1.782,.085,.022,i===1?cream:gold)
  }
  // Card reader, stacked waivers and an off-road helmet with a sun peak.
  b.box(.371,1.087,1.388,.251,.08,.281,black);
@@ -287,7 +288,7 @@ function body(b){
 }
 function display(b){
  // Shared rim and tread geometry for both forecourt machines and spares.
- for(const [x,z] of fleet){
+ for(const [x,z] of parked){
   b.repeat('Parked rental ATVs',x,0,z,0,body);
   for(const s of sides){
    b.repeat('Front and rear carriers',x,.826,z+s*.731,0,carrier);
@@ -317,10 +318,43 @@ function display(b){
  }
 }
 
+// The live rental faces the entry spur. Keep a clear walking aisle
+// between the two forecourt machines, then guide riders out to the right.
+function apron(b){
+ function bay(k){
+  k.box(0,.007,0,1.73,.022,2.615,iron);
+  for(const s of sides){
+   k.box(s*.813,.019,0,.072,.012,2.553,cream);
+   k.box(s*.447,.019,0,.405,.011,2.59,rubber);
+   for(let j=0;j<10;j++)k.box(s*.447,.026,j*.225-1.018,.383,.007,.046,tread,0,.207*s);
+   for(let j=-4;j<=4;j++)k.box(j*.174,.022,s*1.202,.17,.013,.165,j%2?cream:orange)
+  }
+ }
+ for(const [x,z] of parked)b.repeat('Workshop • striped parking mats',x,0,z,0,bay);
+ for(const s of sides)for(let j=0;j<7;j++){
+  const x=4.61+.645*j;
+  b.box(x,.041,s*1.048,.477,.017,.112,j%2?cream:gold);
+  b.box(x,.034,s*1.048,.587,.014,.148,iron)
+ }
+ // Chevron paint lies flush with the sand. Stay outside the space
+ // between the service counter and the two front pillars.
+ function paint(k){
+  const p=(x,z,h)=>[x,h,z];
+  for(const s of sides)for(const [w,a,r,h,m] of [[.38,.17,.095,.016,ink],[.315,.126,.081,.022,gold]])
+   k.quad(p(.12+a,0,h),p(.12-a,0,h),p(-.14-r,s*w,h),p(-.14+r,s*w,h),m)
+ }
+ for(const [x,z,yaw] of [[.89,2.785,0],[1.49,2.785,0],[5.04,2.53,.72],[5.524,2.03,.72],[6.44,0,0],[6.98,0,0]])
+  b.repeat('Workshop • pickup directions',x,.044,z,yaw,paint);
+ for(let j=0;j<4;j++){
+  const x=8.42+j*.393;
+  for(const s of sides)b.box(x,.044,s*.663,.278,.017,.093,cream)
+ }
+}
+
 export function buildGarage(kit){
- const b=kit.build('ATV Rentals',-106,0,5.35);
- floor(b);b.caster(true);structure(b);nameplate(b);workshop(b);counter(b);display(b);
+ const b=kit.build('ATV Rentals',location.x,0,location.z);
+ floor(b);b.caster(true);structure(b);nameplate(b);workshop(b);counter(b);display(b);apron(b);
  const garage=b.finish();
- garage.rotation.y=-.14;
+ garage.rotation.y=location.yaw;
  return garage
 }

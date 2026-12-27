@@ -5,7 +5,7 @@ import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {sign,signInk} from './tackle.js?v=2612271115';
 import * as land from './land.js?v=2612271115';
-import {bayPoints} from './dock.js?v=7f56554600';
+import {bayPoints,centerZ,radius as hubRadius} from './dock.js?v=7f56554600';
 import {market149,trainer149,kiosks} from './layout.js?v=0728212e06';
 
 const PI=Math.PI,ORDER=['kai','pip','marlow','dot','coco','mack','juniper','rosie','rook'];
@@ -42,13 +42,13 @@ export const stops={
  beachEast:[30,58,4,'Water’s edge','The end of the sand on Kai’s side.'],
  beachWest:[-46,58.6,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
  beachFarWest:[-111,58.8,5,'Far end of the beach','Follow the sand past Mack’s tower to the very end.'],
- compassRose:[0,115,4,'The big compass','In the floor in the middle of the round pier.','deck'],
+ compassRose:[0,centerZ,4,'The big compass','In the floor in the middle of the round pier.','deck'],
  pierMiddle:[0,38,3.5,'Middle of the pier','Walk through the arch and along the planks.','deck'],
  jumpSpot:[2.25,97.5,2.2,'Jump spot','At the pier rail on the Tiki Bar side.','deck'],
  buoy1:[47.5,85,4.5,'Buoy 1','In the water off Kai’s beach.','sea'],
  redBoat:[51.8,105.1,5,'The red boat','Swim out from Kai’s beach.','sea'],
  beacon:[73,110,5,'Striped beacon','In the water between Kai’s beach and the round pier.','sea'],
- pierBack:[0,135,6,'Behind the round pier','Open water past The Vault.','sea'],
+ pierBack:[0,centerZ+hubRadius+4,6,'Behind the round pier','Open water past The Vault.','sea'],
  westMark:[-31,89,4.5,'Open water off Mack’s beach','Straight out from the jet ski pickup.','sea'],
  mooredBoat:[-55,70.9,3,'Moored fishing boat','Follow the marina ramp to the second slip.'],
  sailboat:[74.7,58.8,3.5,'Kai’s sailboat','On the sand near the water, past the surfboards.'],

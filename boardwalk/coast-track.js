@@ -1,8 +1,10 @@
+import {terrain,bridgeXZ,bridgeUV} from './terrain518.js';
+import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
 import {courses,ramps518,beside} from './courses518.js';
 
 const {gates,entry}=courses.atv;
-const tau=Math.PI*2, line=3.75, shoulder=4.32;
+const tau=Math.PI*2, line=3.5, shoulder=4.32;
 const oak='wood:#af7042', pine='wood:#dc9c59', timber='wood:#784734';
 const iron='metal:#364453', zinc='metal:#c7cecb', brass='metal:#f4b353';
 const ink='paint:#173750', ivory='paint:#fff4ce', orange='paint:#ff6728', honey='paint:#ffba39';
@@ -52,7 +54,7 @@ function dirtMaterial(kit){
    const a=wash[k],b=clods[k],c=chips[k],dust=random()-.5;
    const edge=Math.abs(u)+a*.23+b*.13+c*.08+dust*.21;
    const sand=smooth(saturate((edge-2.62)/1.59));
-   const wear=smooth(saturate((edge-3.38)/.88));
+
    let rut=0,ridge=0,tread=0;
    for(let j=0;j<3;j++){
     const lane=u-tracks[j]+b*.016+c*.008;
@@ -68,7 +70,7 @@ function dirtMaterial(kit){
    }
    const grit=11*a+9*b+8*c+26*dust+ridge*12-rut*26-tread*21;
    rgb[i]=179+grit+55*sand;rgb[i+1]=112+grit*.87+86*sand;rgb[i+2]=68+grit*.67+68*sand;
-   rgb[i+3]=255*(1-wear);
+   rgb[i+3]=255;
    rg[i]=133+15*a+19*b+17*c+28*dust-45*rut-51*tread+32*ridge;
    rg[i+1]=235+9*b+14*dust-56*rut-18*tread;rg[i+3]=255
   }
@@ -90,138 +92,140 @@ function dirtMaterial(kit){
  for(const {ctx,pixels,tex} of [color,relief]){
   ctx.putImageData(pixels,0,0);tex.needsUpdate=true
  }
- return new kit.Standard({
+ const material=new kit.Standard({
   map:color.tex,bumpMap:relief.tex,bumpScale:.027,roughnessMap:relief.tex,roughness:1,
-  metalness:0,vertexColors:true,transparent:true,depthWrite:true,alphaTest:.01
+  metalness:0,vertexColors:true,transparent:true,depthWrite:true,alphaTest:.01,side:T.DoubleSide
  })
+ // Bake one scalar per vertex, then tint the dirt in its existing
+ // physical shader. No point lights, screen-space decals or moving shadows.
+ const dusk={value:0};
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.trackNight=dusk;
+  shader.vertexShader='attribute float pool; varying float lampWash;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lampWash=pool;');
+  shader.fragmentShader='uniform float trackNight; varying float lampWash;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   outgoingLight+=diffuseColor.rgb*trackNight*lampWash*vec3(1.81,1.06,.54);
+   #include <opaque_fragment>`)
+ };
+ material.userData.trackNight=dusk;material.forceSinglePass=true;
+ return material
+}
+const both=[-1,1],bronze='metal:#a76638',lit='glow:#fff1bf',soil='stone:#9c6342',tire='rubber:#383634';
+const diagonal=Math.SQRT1_2;
+const lamps=[
+ [-123,23.6,-118,23.6],[-65,23.6,-70,23.6],
+ ...[-118.7,-69.3].flatMap(x=>[8.12,43.88].map(z=>[x,z,x<-94?-115:-73,z<26?11.8:40.2])),
+ ...both.map(k=>[...bridgeXZ(5.5*k,-4.05*k),...bridgeXZ(6.5*k,0)])
+];
+const floor=(x,z,high=false)=>terrain(x,z,high?4:0);
+function pool(x,y,z){
+ let value=0;
+ for(const [a,c,u,v] of lamps){
+  const d=(x-u)**2+(z-v)**2;
+  if(d>109)continue;
+  const depth=Math.max(0,floor(a,c,true)-y-1.8);
+  value+=Math.exp(-.066*d-2.6*depth)
+ }
+ return Math.min(value,1)
 }
 
-// Use the same gate normals as the original race flags. Interpolate the
-// two shoulders between gates so the texture follows every turn.
-function station(i){
- const [x,z]=gates[i],[px,pz]=gates[(i+gates.length-1)%gates.length];
- const [nx,nz]=gates[(i+1)%gates.length],len=Math.hypot(nx-px,nz-pz);
- return {x,z,dx:(nx-px)/len,dz:(nz-pz)/len}
-}
-const stations=gates.map((_,i)=>station(i));
-function sample(t){
- const i=Math.floor(t),u=t-i,n=stations.length;
- const a=stations[(i+n-1)%n],b=stations[i%n],c=stations[(i+1)%n],d=stations[(i+2)%n];
- const blend=k=>b[k]+.5*u*((c[k]-a[k])+u*(2*a[k]-5*b[k]+4*c[k]-d[k]+u*(3*(b[k]-c[k])+d[k]-a[k])));
- const dx=blend('dx'),dz=blend('dz'),len=Math.hypot(dx,dz);
- return {x:blend('x'),z:blend('z'),dx:dx/len,dz:dz/len}
-}
-function road(kit){
- const positions=[],uv=[],colors=[],indices=[];
- const [x,z]=entry[0],[X,Z]=entry[1],len=Math.hypot(X-x,Z-z);
- const dx=(X-x)/len,dz=(Z-z)/len;
- const vertex=(x,y,z,u,v,opacity=1,shade=1)=>{
-  positions.push(x,y,z);uv.push(u,v);colors.push(shade,shade,shade,opacity)
- };
- const rows=[],steps=gates.length*16;
- let distance=0;
- for(let i=0;i<=steps;i++){
-  const s=sample(i/16);
-  if(i)distance+=Math.hypot(s.x-rows[i-1].x,s.z-rows[i-1].z);
-  rows.push({...s,distance})
+// Cubic transitions join the exact surveyed jump axes, the diagonal
+// underpass and the banked approach. Store both visits to the same X/Z.
+function ribbon(){
+ const data=[];
+ function row(x,z,dx,dz,high=false,width=4.36,skip=false){
+  const n=Math.hypot(dx,dz);
+  data.push({x,z,dx:dx/n,dz:dz/n,high,width,skip})
  }
+ function bend([x,z],[dx,dz],steps){
+  const a=data.at(-1),r=Math.hypot(x-a.x,z-a.z)*.399;
+  const A=[a.x,a.z],B=[a.x+r*a.dx,a.z+r*a.dz],C=[x-r*dx,z-r*dz],D=[x,z];
+  for(let i=1;i<=steps;i++){
+   const u=i/steps,t=1-u;
+   const pos=k=>t*t*t*A[k]+3*u*t*t*B[k]+3*u*u*t*C[k]+u*u*u*D[k];
+   // Blend shoulder normals between gates. This keeps the inner verge
+   // broad and smooth through the tighter banked corners.
+   row(pos(0),pos(1),a.dx*t+u*dx,a.dz*t+u*dz,false,a.width*t+4.36*u)
+  }
+ }
+ function bridge(u,skip=false){
+  row(...bridgeXZ(u,0),-diagonal,-diagonal,true,4.2,skip)
+ }
+ function table(r){
+  const sections=[[17,19,12],[19,r.lip,15],[r.lip,26.1,6],[26.1,32,15],[32,35,7]];
+  for(const [z,Z,n] of sections)for(let j=1;j<=n;j++)row(r.x,z+(Z-z)*j/n,0,1)
+ }
+ const nw=[-diagonal,-diagonal],ne=[diagonal,-diagonal];
+ row(...gates[0],-1,0);
+ bend(bridgeXZ(16.7,0),nw,16);
+ Object.assign(data.at(-1),{high:true,width:4.2});
+ for(let j=1;j<=29;j++)bridge(16.7-10.7*j/29);
+ bridge(-6,true);
+ for(let j=1;j<=29;j++)bridge(-6-10.7*j/29);
+ bend(gates[4],[-1,0],17);
+ bend(gates[5],[0,1],32);
+ table(ramps518[0]);
+ bend(gates[8],[1,0],32);
+ bend(gates[9],ne,26);
+ for(let j=1;j<=32;j++)row(-103+j*18/32,35-j*18/32,...ne);
+ bend(gates[12],[1,0],26);
+ bend(gates[13],[0,1],32);
+ table(ramps518[1]);
+ bend(gates[0],[-1,0],32);
+ return data
+}
+function offset(row,u){
+ const x=Math.max(-123.88,Math.min(-64.12,row.x-row.dz*u));
+ const z=Math.max(4.01,Math.min(45.786,row.z+row.dx*u));
+ return [x,floor(x,z,row.high),z]
+}
+function road(kit,rows){
+ const positions=[],uv=[],colors=[],indices=[],shine=[];
+ function vertex(x,y,z,u,v,opacity=1,shade=1){
+  positions.push(x,y,z);uv.push(u,v);colors.push(shade,shade,shade,opacity);
+  shine.push(pool(x,y,z))
+ }
+ let distance=0;
+ for(let i=0;i<rows.length;i++){
+  const p=rows[i],prev=rows[i-1];
+  if(prev)distance+=Math.hypot(p.x-prev.x,p.z-prev.z);
+  p.distance=distance
+ }
+ const bands=[-1.43,-1.31,-1.21,-1.12,-1.06,-1,-.93,-.866,-.774,-.68,-.51,-.34,0,.34,.51,.68,.774,.866,.93,1,1.06,1.12,1.21,1.31,1.43],n=bands.length;
  for(const [i,s] of rows.entries()){
   const start=positions.length/3;
-  for(const u of [-1,-.75,0,.75,1]){
-   const f=s.distance/distance;
-   const shade=.96+.067*Math.sin(tau*f*3+u)+.045*Math.cos(tau*f*11+u*2);
-   vertex(s.x-s.dz*u*shoulder,.022,s.z+s.dx*u*shoulder,(u+1)/2,8*f,1,shade)
+  for(const u of bands){
+   const k=Math.abs(u),f=s.distance/distance;
+   // The loose, banked shoulder extends to the foot of the raised berm,
+   // never over the separate passing lane or the timber bridge sides.
+   const expand=smooth(saturate((Math.abs(s.x+94)-12)/3))*smooth(saturate((Math.abs(s.z-26)-7.44)/2.18));
+   const ext=k<=1?k:1+(k-1)*expand;
+   const [x,y,z]=offset(s,s.width*Math.sign(u)*ext);
+   const fade=s.high?1:saturate((1-ext)*11+Math.min(.99,32*y)+Math.max(0,ext-1)*11*saturate(32*y));
+   const shade=.943+.063*Math.sin(tau*f*3+u)+.045*Math.cos(tau*f*11+u*2);
+   vertex(x,y+.019,z,(Math.min(1,Math.max(-1,u))+1)/2,10*f,fade,shade)
   }
-  if(i)for(let j=start;j<start+4;j++)indices.push(j-5,j-4,j,j-4,j+1,j)
+  if(i&&!s.skip)for(let j=start;j<start+n-1;j++)indices.push(j-n,j-n+1,j,j-n+1,j+1,j)
  }
- // Blend the spur over the road's shoulder and fade the crossing ruts
- // before the centre line. The rental end is a feathered semicircle.
- const spur=positions.length/3;
- for(const t of [0,len*.345,len])for(const u of [-1,1])
-  vertex(x+t*dx-u*dz*line,.03,z+t*dz+u*dx*line,(1+u)/2,t/16,t===len?0:1);
- for(const i of [spur,spur+2])indices.push(i,i+1,i+2,i+1,i+3,i+2);
- const hub=positions.length/3;
- vertex(x,.03,z,.5,0);
- for(const r of [.71,1])for(let i=0;i<=20;i++){
-  const a=i*Math.PI/20,s=Math.sin(a)*r,c=Math.cos(a)*r,k=positions.length/3;
-  vertex(x-line*(dx*s+dz*c),.03,z+line*(dx*c-dz*s),(1+c)/2,-s*line/16,r===1?0:1);
-  if(i&&r<1)indices.push(hub,k,k-1);
-  if(i&&r===1)indices.push(k-22,k-21,k,k-22,k,k-1)
+ // Keep the access road on the garage side, feathering its crown into
+ // the outside of the last turn. Never lay texture over the garage slab.
+ const start=positions.length/3;
+ for(let i=0;i<=27;i++)for(let j=-6;j<=6;j++){
+  const z=49-i*.279,k=j/6;
+  const x=entry[0][0]+(2.15+.68*i/27)*k-.72*smooth(saturate((i-16)/11));
+  vertex(x,floor(x,z)+.056,z,(k+1)/2,(49-z)/16,saturate(4*(1-Math.abs(k)))*saturate(i/4)*saturate((27-i)/11))
+ }
+ for(let i=0;i<27;i++)for(let j=0;j<12;j++){
+  const u=start+13*i+j;indices.push(u,u+1,u+13,u+1,u+14,u+13)
  }
  const geometry=new T.BufferGeometry();
- geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(positions),3));
- geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
- geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(colors),4));
+ for(const [key,values,n] of [['position',positions,3],['color',colors,4],['uv',uv,2],['pool',shine,1]])
+  geometry.setAttribute(key,new T.BufferAttribute(new Float32Array(values),n));
  geometry.setIndex(indices);geometry.computeVertexNormals();
- const mesh=new T.Mesh(geometry,dirtMaterial(kit));
- mesh.name='Rutted sand • ATV circuit and access';mesh.castShadow=false;mesh.receiveShadow=true;
+ const mesh=new T.Mesh(geometry,dirtMaterial(kit)),atlas=avatarFinish().material;
+ mesh.onBeforeRender=()=>{mesh.material.userData.trackNight.value=saturate((atlas.emissiveIntensity-.19)/1.32)};
+ mesh.name='Rutted sand • figure-eight circuit';mesh.castShadow=false;mesh.receiveShadow=true;
  return mesh
 }
-
-// Deck coordinates follow the ramp equation in ride518, including the
-// reversed heading of the return jump. Recess the frame below that plane.
-function jump(b,{x,z,side,length,height,width,lip}){
- const half=width/2,angle=side*Math.atan2(height,length),slope=Math.hypot(length,height);
- const deck=(u,v,rise=.04)=>[x+side*u,rise+u*height/length,z+v];
- const tread=(u,v,dy,l,h,w,m)=>b.box(...deck(u,v,dy),l,h,w,m,0,0,angle);
- const face=lip-side*.09;
- b.caster(true);
- b.box(face,.61,z,.14,1.15,width-.12,timber);
- for(const v of [-half+.14,0,half-.14]){
-  tread(length/2,v,-.145,slope-.11,.19,.21,timber);
-  b.box(face,.55,z+v,.18,1.1,.19,timber)
- }
- const count=17;
- for(let i=0;i<count;i++){
-  const u=length*(i+.5)/count;
-  tread(u,0,-.016,slope/count-.012,.104,width,[pine,oak,pine,'wood:#c3894c'][i%4])
- }
- b.caster(false);
- for(let i=0;i<6;i++)b.box(lip-side*.022,.124+i*.187,z,.042,.176,width-.2,i%2?oak:pine);
- // The two fasteners on each plank are one instance. The return jump
- // turns that same pair around so the heads follow the reversed slope.
- const nails=part=>{
-  const p=(u,v)=>[u,u*height/length,v];
-  for(const v of [.22-half,half-.22])
-   part.quad(p(-.024,v-.024),p(-.024,v+.024),p(.024,v+.024),p(.024,v-.024),iron)
- };
- for(let i=0;i<count;i++)
-  b.repeat('ATV tread studs',...deck(length*(i+.5)/count,0),side<0?Math.PI:0,nails);
- for(const s of [-1,1]){
-  const v=(half-.12)*s;
-  for(const u of [1.13,2.46,3.8]){
-   const y=u*height/length-.108;
-   b.box(x+side*u,y/2,z+v,.16,y,.18,oak);
-   b.box(x+side*u,.067,z+v,.2,.134,.22,iron)
-  }
-  // Adjacent braces share one through bolt at their common pivot.
-  const brace=(a,h,c,H)=>{
-   const q=(c-a)*side;
-   b.box(x+side*(a+c)/2,(h+H)/2,z+v+s*.046,Math.hypot(q,H-h),.119,.11,pine,0,0,Math.atan2(H-h,q))
-  };
-  brace(1.13,.09,2.46,.55);brace(2.46,.55,3.8,.09);
-  for(const [u,y] of [[1.13,.09],[2.46,.55],[3.8,.09]])
-   b.repeat('ATV brace bolt',x+side*u,y,z+v+s*.102,s<0?Math.PI:0,braceBolt);
-  tread(length/2,s*(half-.072),.024,slope,.054,.146,orange);
-  for(let i=0;i<7;i++)tread((i+.5)*length/7,s*(half-.072),.055,.226,.009,.145,ivory);
-  // Two high-contrast painted arrows, inset along the grain of the planks.
-  for(const u of [1.9,3.05]){
-   const arrow=(span,tip,back,rise,m)=>{
-    const p=(a,d)=>deck(a,d*s,rise);
-    b.quad(p(u-back,0),p(u+tip,0),p(u+tip-.81,span),p(u-back-.81,span),m)
-   };
-   arrow(1.34,.47,.076,.047,ink);arrow(1.22,.36,-.038,.053,honey)
-  }
- }
- tread(length-.069,0,.047,.135,.031,width,iron);
- b.box(lip,.965,z,.032,.165,width-.08,orange);
- for(const v of [-1.56,-.52,.52,1.56])b.box(lip+side*.02,.965,z+v,.02,.165,.42,ivory)
-}
-
-function braceBolt(b){
- b.tube(0,0,0,0,0,.024,.043,.04,zinc,6)
-}
-
 function upright(b){
  b.box(0,.081,0,.497,.189,.495,'stone:#dccaa1');
  b.box(0,.194,0,.42,.063,.429,oak);
@@ -245,14 +249,16 @@ function arch(b){
  const [x,z]=gates[0];
  for(const s of [-1,1]){
   b.repeat('ATV gantry post',x,0,z+s*line,s<0?Math.PI:0,upright);
-  b.repeat('ATV grass tuft',x-s*.19,0,z+s*(line+.37),s*.6,verge,.79)
+
  }
  b.box(x,3.57,z,.18,.703,line*2,timber);
  for(const y of [3.196,3.94])b.box(x,y,z,.258,.091,line*2+.48,orange);
  for(let i=0;i<20;i++)for(let j=0;j<2;j++){
   const v=z-line+line*(i+.5)/10,mat=(i+j)%2?ink:ivory;
   b.box(x,3.4+.32*j,v,.206,.32,line/10,mat);
-  b.box(x+j*.32,.054,v,.32,.02,line/10,mat)
+  const mark=(u,V)=>[u,floor(u,V)+.054,V];
+  const l=x+j*.32-.16,r=l+.32;
+  b.quad(mark(l,v-.175),mark(l,v+.175),mark(r,v+.175),mark(r,v-.175),mat)
  }
  for(const s of [-1,1]){
   b.box(x+s*.139,3.57,z,.065,.815,3.67,ink);
@@ -315,48 +321,200 @@ function stake(b){
  b.tube(0,.564,0,0,.637,0,.106,.104,orange,7)
 }
 
-function markers(b){
- const random=randomStream(291);
- const [x0,z0]=entry[0],[x1,z1]=entry[1],len=Math.hypot(x1-x0,z1-z0);
- const u=(x1-x0)/len,v=(z1-z0)/len;
- const mark=(t,d)=>[x0+t*u-v*d,.044,z0+t*v+u*d];
- for(const t of [1.7,2.55])for(const s of [-1,1])
-  b.quad(mark(t,0),mark(t+.26,0),mark(t-.14,.64*s),mark(t-.4,.64*s),ivory);
- for(const [i,g] of stations.entries()){
-  for(const s of [-1,1])if(i||s>0)b.repeat('ATV gate flag',g.x-s*g.dz*line,0,g.z+s*g.dx*line,Math.atan2(-s*g.dz,s*g.dx),flag);
-  const next=stations[(i+1)%stations.length];
-  const length=Math.hypot(next.x-g.x,next.z-g.z);
-  const count=Math.ceil(length/4.85);
-  for(let j=1;j<count;j++){
-   const {x,z,dx,dz}=sample(i+j/count);
-   for(const s of [-1,1]){
-    const X=x-s*dz*3.88,Z=z+s*dx*3.88;
-    if((X>-111&&X< -101&&Z<11.5)||beside(entry,X,Z,line+.32))continue;
-    const top=.56+.23*random();
-    b.repeat('ATV boundary stake',X,0,Z,random()*tau,stake,[1,top/.68,1]);
-    if(random()<.72){
-     const offset=s*(.37+random()*.75);
-     b.repeat('ATV grass tuft',X-dz*offset,0,Z+dx*offset,random()*tau,verge,.83+random()*.31)
+function beam(b,A,B,h,w,tint){
+ const [x,y,z]=A,[X,Y,Z]=B,dx=X-x,dy=Y-y,dz=Z-z;
+ b.box((X+x)/2,(Y+y)/2,(Z+z)/2,Math.hypot(dx,dy,dz),h,w,tint,0,-Math.atan2(dz,dx),Math.atan2(dy,Math.hypot(dx,dz)))
+}
+const at=(u,v,y)=>{
+ const [x,z]=bridgeXZ(u,v);
+ return [x,y??floor(x,z,true),z]
+};
+const cap=(u,v,h)=>{const p=at(u,v);p[1]+=h;return p};
+function bridge(b){
+ // Heavy sills and transverse joists carry the 8.4 m roadway. The
+ // swept lane below has 3.20 m headroom even under the centre girder.
+ b.caster(true);
+ beam(b,at(-6,0,3.759),at(6,0,3.759),.184,8.36,timber);
+ for(const v of [-3.833,-1.871,0,1.871,3.833])beam(b,at(-6,v,3.487),at(6,v,3.487),.36,.311,timber);
+ for(const side of both){
+  const u=side*5.5;
+  beam(b,at(u,-4.24,3.127),at(u,4.24,3.127),.367,.482,oak);
+  for(const end of both){
+   const v=end*3.85;
+   const [x,,z]=at(u,v);
+   b.box(x,1.48,z,.423,2.97,.424,timber,0,-Math.PI/4);
+   b.caster(false);
+   b.box(x,.239,z,.563,.484,.567,'stone:#d6b085',0,-Math.PI/4);
+   for(const y of [.479,2.423,2.741])b.box(x,y,z,.475,.122,.473,iron,0,-Math.PI/4);
+   beam(b,at(u,v,1.691),at(u,v-end*1.102,2.977),.202,.214,oak);
+   beam(b,at(u,v,1.705),at(u-side*1.568,v,3.395),.157,.187,oak);
+   b.caster(true)
+  }
+ }
+ b.caster(false);
+ for(let j=0;j<36;j++){
+  const u=-6+(j+.5)/3;
+  beam(b,at(u,-4.2,3.893),at(u,4.2,3.893),.073,.326,[oak,pine,'wood:#bc7e43','wood:#df9d63'][j%4])
+ }
+ for(const s of both){
+  const v=4.05*s;
+  // The elevated approaches retain the sculpted dirt with timber
+  // cribbing. Every top rail samples the same bank as a wheel.
+  for(const side of both){
+   const term=side*6;
+   if(s===1)b.quad(at(term,-4.195,-.028),at(term,4.195,-.028),at(term,4.195,3.882),at(term,-4.195,3.882),soil);
+   for(let j=0;j<17;j++){
+    const u=side*(6+10.7*j/17),U=side*(6+10.7*(j+1)/17);
+    const p=at(u,s*4.19),q=at(U,s*4.19);
+    b.quad(at(u,s*4.19,-.023),at(U,s*4.19,-.023),q,p,soil);
+    for(const h of [.93,.682,.446,.194]){
+     if(p[1]*h<.078)continue;
+     beam(b,at(u,s*4.223,h*p[1]),at(U,s*4.223,h*q[1]),.124,.115,(h>.8||h<.2)?timber:oak)
+    }
+    if(j%3===0&&p[1]>.265){
+     const [x,,z]=at(u,s*4.254);
+     b.box(x,p[1]*.5,z,.209,p[1],.19,timber,0,-Math.PI/4);
+     b.box(x,p[1]-.169,z,.225,.091,.216,iron,0,-Math.PI/4)
     }
    }
   }
-  // Worn ivory guide marks on sand, never on top of either jump.
-  const marks=Math.ceil(length/3);
-  for(let j=0;j<marks;j++){
-   const {x,z,dx,dz}=sample(i+(j+.5)/marks);
-   if(ramps518.some(r=>Math.abs(x-(r.x+r.lip)*.5)<r.length*.5+.58&&Math.abs(z-r.z)<r.width*.5))continue;
-   const p=(u,v)=>[x+dx*u-dz*v,.034,z+dz*u+dx*v];
-   b.quad(p(-.5,-.058),p(-.49,.06),p(.48,.054),p(.5,-.056),'paint:#ffe5b3')
+  for(let i=0;i<=16;i++){
+   const u=-15.08+i*1.885;
+   const [x,y,z]=at(u,v);
+   b.box(x,y+.444,z,.163,.981,.18,timber,0,-Math.PI/4);
+   b.box(x,y+.917,z,.196,.129,.194,brass,0,-Math.PI/4);
+   if(!(i%2))b.box(x,y+.99,z,.133,.034,.132,lit,0,-Math.PI/4);
+   if(!i)continue;
+   for(let j=0;j<3;j++){
+    const a=u-(j+1)*1.885/3,c=u-j*1.885/3;
+    for(const h of [.17,.503,.879])beam(b,cap(a,v,h),cap(c,v,h),h<.2?.199:.119,.154,h>.8?pine:h<.2?orange:oak)
+   }
+  }
+  // A short checked banner runs down each side. No overhead arch in
+  // the lower tunnel that could catch an airborne rider's head.
+  for(const end of both){
+   const a=end*5.26,k=end*1.382;
+   for(let i=0;i<13;i++)for(let j=0;j<2;j++){
+    const u=a+(k-a)*i/13,U=u+(k-a)/13;
+    const p=(w,t)=>at(w,s*4.248,3.725+.328*t-.22*Math.sin(Math.PI*(w-a)/(k-a)));
+    b.quad(p(u,j),p(U,j),p(U,j+1),p(u,j+1),(i+j)%2?'fabric:#fff5d5':'fabric:#222c3a')
+   }
+  }
+  for(const u of [-5.2,0,5.2]){
+   const point=(d,h)=>at(u+d,v*.907,h);
+   beam(b,point(-.48,3.314),point(.48,3.314),.051,.113,lit)
   }
  }
 }
-
+function flood(p){
+ p.box(0,2.635,0,.206,5.324,.207,oak);
+ p.box(0,.296,0,.27,.633,.27,iron);
+ for(const y of [.62,4.508,5.184])p.box(0,y,0,.23,.116,.227,brass);
+ p.box(0,5.301,0,1.83,.165,.209,timber);
+ for(const s of both){
+  p.box(.386*s,4.858,0,.132,1.108,.112,timber,0,0,-s*.786);
+  const x=.486*s;
+  p.box(x,5.552,.121,.765,.477,.216,iron,.481);
+  p.box(x,5.484,.256,.695,.378,.119,zinc,.481);
+  p.box(x,5.459,.312,.626,.313,.098,lit,.481);
+  for(const d of [-.104,.104])p.box(x+d,5.427,.37,.02,.325,.021,iron,.481);
+  p.box(x,5.718,.325,.825,.044,.344,ink,.481)
+ }
+}
+function markJump(b,r){
+ // Chevron paint beds into the moulded earthen lip, never a second ramp.
+ const {x,z,lip}=r,tint='paint:#fff0b6';
+ for(const t of [z+.89,z+2.13,lip-.981]){
+  for(const side of both)for(let i=0;i<6;i++){
+   const p=(k,d)=>{
+    const a=x+side*.301*k,c=t+d-.121*k;
+    return [a,floor(a,c)+.055,c]
+   };
+   b.quad(p(i,0),p(i,.251),p(i+1,.251),p(i+1,0),tint)
+  }
+ }
+ for(const s of both)for(const v of [z,lip,lip+2.5,32]){
+  const X=x+s*3.897;
+  b.repeat('Tabletop stake',X,floor(X,v),v,0,stake)
+ }
+ for(let j=-10;j<=10;j++){
+  const X=x+j*.274;
+  b.box(X,floor(X,lip)+.029,lip,.265,.02,.114,j%2?orange:tint)
+ }
+}
+function markers(b,rows){
+ const random=randomStream(291);
+ for(const r of ramps518)markJump(b,r);
+ for(const [x,z,u,v] of lamps)b.repeat('Twin floodlights',x,floor(x,z,true),z,Math.atan2(u-x,v-z),flood);
+ for(let i=1;i<gates.length;i++){
+  const [x,z]=gates[i],[a,c]=gates[i-1],[X,Z]=gates[(i+1)%gates.length];
+  const length=Math.hypot(X-a,Z-c);
+  for(const k of both){
+   const dx=-k*(Z-c)/length,dz=k*(X-a)/length;
+   const A=x+dx*3.809,C=z+dz*3.809;
+   b.repeat('ATV gate flag',A,floor(A,C,i<4),C,Math.atan2(dx,dz),flag)
+  }
+ }
+ let edge=2.712,centre=1.63;
+ for(const q of rows){
+  const d=q.distance;
+  if(d>=edge){
+   edge=d+3.855;
+   for(const s of both){
+    const [x,y,z]=offset(q,s*3.958);
+    const [u,v]=bridgeUV(x,z);
+    if(Math.abs(v)<4.42&&Math.abs(u)<16.66||Math.abs(v)<6.65&&Math.abs(u)<5.95||
+      Math.abs(Math.abs(x+94)-24)<4.415&&z>18.5&&z<33||beside(entry,x,z,line+.372))continue;
+    const top=.57+.193*random();
+    b.repeat('ATV boundary stake',x,y,z,random()*tau,stake,[1,top/.68,1]);
+    const [X,Y,Z]=offset(q,s*(4.782+random()*.789));
+    if(Y<.116&&Z<45.32)b.repeat('ATV grass tuft',X,Y,Z,random()*tau,verge,.71+.31*random())
+   }
+  }
+  if(d>=centre){
+   centre=d+2.842;
+   if(Math.abs(Math.abs(q.x+94)-24)<1.4&&q.z>15.7&&q.z<33.05||q.skip)continue;
+   const p=(u,v)=>{
+    const x=q.x+q.dx*u-q.dz*v,z=q.z+q.dz*u+q.dx*v;
+    return [x,floor(x,z,q.high)+.052,z]
+   };
+   b.quad(p(-.49,-.061),p(-.49,.058),p(.49,.059),p(.49,-.06),'paint:#ffe5b3')
+  }
+ }
+ for(const z of [46.46,45.35])for(const s of both){
+  const p=(x,v)=>[-73+x*s,floor(-73+x*s,z+v)+.104,z+v];
+  b.quad(p(0,0),p(.66,.446),p(.66,.124),p(0,-.322),ivory)
+ }
+}
 export function buildTrack(kit){
- const b=kit.build('Sandbar • ATV circuit',0,0,0);
- arch(b);markers(b);
- for(const ramp of ramps518)jump(b,ramp);
- const group=b.finish(),dirt=road(kit);
- group.add(dirt);
+ const b=kit.build('Sandbar • figure-eight circuit'),rows=ribbon();
+ b.caster(false);arch(b);bridge(b);markers(b,rows);
+ const group=b.finish(),dirt=road(kit,rows);group.add(dirt);
+ // The bridge planking already shares the coastal atlas. Bake the same
+ // two pools on its instanced surface without a second projected plane.
+ const trim=group.children.find(m=>m.geometry?.attributes.coastTile);
+ if(trim){
+  const base=trim.material,material=base.clone(),night={value:0};
+  trim.material=material;material.userData.coastShared=true;
+  material.onBeforeCompile=shader=>{
+   base.onBeforeCompile(shader);
+   shader.uniforms.atvNight=night;
+   shader.vertexShader='varying vec3 trackWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntrackWorld=(instanceMatrix*vec4(position,1.)).xyz;');
+   shader.fragmentShader='uniform float atvNight;varying vec3 trackWorld;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    if(atvNight>.001 && trackWorld.y>3.84 && trackWorld.y<4.08){
+     vec2 p=trackWorld.xz-vec2(-94.,26.);
+     float u=abs(p.x+p.y)*.707107,v=(p.x-p.y)*.707107;
+     float d=(u-5.5)*(u-5.5)+v*v;
+     outgoingLight+=diffuseColor.rgb*atvNight*vec3(1.48,.835,.389)*max(0.,1.-d*.032);
+    }
+    #include <opaque_fragment>`)
+  };
+  trim.onBeforeRender=()=>{
+   material.emissiveIntensity=base.emissiveIntensity;
+   night.value=saturate((base.emissiveIntensity-.19)/1.32)
+  };
+  kit.signal?.addEventListener('abort',()=>material.dispose(),{once:true})
+ }
  kit.signal?.addEventListener('abort',()=>{
   dirt.geometry.dispose();dirt.material.map.dispose();
   dirt.material.bumpMap.dispose();dirt.material.dispose()

@@ -25,7 +25,10 @@ function glowInk(uniform){
     vec3 gold=vec3(1.,.58,.135),aqua=vec3(.025,.9,1.),rose=vec3(1.,.057,.5);
     vec3 hue=gold;
     float strength=bulb.w,mode=bulb.x;
-    if(mode>.5&&mode<1.5){
+    if(mode<-.5){
+     hue=mode<-1.5?rose:aqua;
+     strength*=.82+.18*cos(phase-clock*1.04719755);
+    }else if(mode>.5&&mode<1.5){
      // A broad, slowly travelling sweep around the stage.
      vec3 wave=.5+.5*cos(vec3(0.,-2.094395,-4.18879)+phase-clock*1.04719755);
      wave*=wave;wave/=dot(wave,vec3(1.));
@@ -90,32 +93,36 @@ function bank(parent,name,material,objects){
 }
 
 function vault(b){
- // Theatre faces negative Z. Attach in its local coordinates so its
- // moving opening, private screen, particles and text stay unobstructed.
- const point=(j,y)=>[4.13*Math.sin(j),y,-1.54+3.63*Math.cos(j)];
- for(let i=0;i<60;i++){
-  const a=(i/60-.5)*pi,c=a+pi/60,phase=3.7*(a+c)*.5;
-  for(const y of [.108,.477])b.strip(point(a,y),point(c,y),[0,.227,0],1,phase+y,1.17);
-  b.dot(...point((a+c)/2,.309),.51,1,phase,1.2);
-  const m=(a+c)/2;
-  b.strip(point(a,.039),point(c,.039),[1.72*Math.sin(m),0,1.72*Math.cos(m)],1,phase,.49)
+ // Three concentric banks around the real door. The phase advances on
+ // the shared world clock and the rotating brass ring carries its own bulbs.
+ for(const [j,r] of [1.813,1.976,2.119].entries()){
+  const point=a=>[Math.sin(a)*r,2.514+Math.cos(a)*r,.318-.072*j];
+  for(let i=0;i<34;i++){
+   const a=(i/34-.5)*3.927;
+   b.line(point(a),point(a+3.927/34),.437,-j,a*3.3,1.193)
+  }
  }
- for(let i=0;i<48;i++){
-  const p=j=>[1.752*Math.sin(tau*j/48),.694,1.752*Math.cos(tau*j/48)];
-  b.strip(p(i),p(i+1),[0,.178,0],1,2*tau*i/48,1.21)
+ for(let i=0;i<36;i++){
+  const a=tau*i/36;
+  b.dot(1.702*Math.sin(a),2.514+1.702*Math.cos(a),.421,.439,1,a*2,1.16)
  }
- for(const s of both){
-  const x=s*3.56;
-  for(let i=0;i<14;i++)b.dot(x,1.08+i*.231,-.963,.564,1,s*(i*.308+2),1.27);
-  for(const dx of [-.186,.186])b.line([x+dx,.966,-1.014],[x+dx,4.26,-1.014],.161,1,s*(dx+3),.76);
-  const a=4.139*s;
-  b.line([a,4.763,-1.019],[a,5.237,-1.019],.257,0,0,.92);
-  for(const t of both)b.line([a,5+t*.237,-1.019],[3.738*s,5+t*.659,-1.019],.257,0,0,.92)
+ for(let j=0;j<4;j++){
+  const r=1-j*.064,y=.143+j*.18;
+  const point=a=>[r*3.693*Math.sin(a),y,-1.54+r*3.626*Math.cos(a)];
+  for(let i=0;i<48;i++){
+   const a=(i/48-.5)*pi,c=a+pi/48;
+   b.strip(point(a),point(c),[0,.18,0],j===0?1:-j%3,a*3,.81);
+   if(j===0)b.strip(point(a),point(c),[1.4*Math.sin(a),-.19,1.4*Math.cos(a)],1,a*3,.37)
+  }
  }
- for(const y of [4.29,5.721]){
-  b.line([-3.777,y,-1.016],[3.777,y,-1.016],.198,0,0,.85);
-  for(let k=-9;k<=9;k++)b.dot(k*.4,y,-1.013,.439,1,k*.4+(y<5?pi:0),.97)
+ for(const side of both){
+  for(let j=0;j<4;j++){
+   const x=side*(2.128+.319*j),z=.137-.292*j;
+   b.line([x,.898,z],[x,4.08-.562*j,z],.336,j%2?-2:-1,side*j)
+  }
+  for(let j=0;j<6;j++)b.dot(side*3.021,5.492+j*.15,.345,.359,0,j,1.24)
  }
+ for(const h of [5.395,6.336])b.line([-3.07,h,.244],[3.07,h,.244],.196,0,0,.91);
  b.finish()
 }
 
@@ -131,8 +138,11 @@ function wheel(face,item,mat,objects){
   const at=j=>[1.315*Math.sin(tau*j/64),1.315*Math.cos(tau*j/64),.016];
   rotor.line(at(i),at(i+1),.124,mode,i*tau/32,.93)
  }
- for(const s of both)for(let i=0;i<8;i++)frame.dot(s*1.661,.911+i*.291,.053,.347,mode,(i+(s<0?1:0))*pi);
- for(const y of [3.244,4.06])frame.line([-1.58,y,.162],[1.58,y,.162],.149,mode,y>4?pi:0,.82);
+ const header=face.parent.getObjectByName('Marquee • opal lenses');
+ if(header){
+  const e=header.instanceMatrix.array;
+  for(let i=0;i<header.count;i++)frame.dot(e[i*16+12],e[i*16+13],e[i*16+14]+.049,.313,mode,i*pi/4,1.05)
+ }
  rotor.finish();frame.finish()
 }
 
@@ -192,7 +202,7 @@ export function coastalNeon(scene,uniform,signal){
    arena(mount('Arena • Shore Street marquee'));hall=true
   }
   if(!stage){
-   const theatre=scene.getObjectByName('Featured opening')?.children.find(o=>o.isGroup&&Math.abs(o.rotation.y-pi)<.005);
+   const theatre=scene.getObjectByName('The Vault • bank');
    if(theatre){
     vault(bank(theatre,'Vault • tide lights',mat,objects));stage=true
    }

@@ -5,7 +5,7 @@ import {pierPlan,arcadeRails,arcadePiles} from './layout.js?v=0728212e06';
 import {rampHeight as deck,rampEnd,underpassStart} from './promenade-layout.js';
 import {entranceWidth} from './land.js?v=2612271115';
 import {pierPiles} from './beach.js?v=7f56554600';
-import {centerZ,radius,railR,steps,turn,polar} from './dock.js?v=7f56554600';
+import {centerZ,radius,railR,pileR,steps,turn,polar,seatR,seatArc,curvedSeats,planterPositions} from './dock.js?v=7f56554600';
 import {buildHarbor,fishingPier,swimLadder,course,decking,pile,rail,span,baluster,
  oak,cedar,pine,navy,blue,iron,gold,cream,amber,dark} from './harbor518.js';
 
@@ -31,6 +31,77 @@ function bench(b){
   const y=.641+.133*j;
   b.box(0,y,-.098-(y-.6)*.121,1.623,.117,.054,j===2?pine:oak,-.121);
   for(const s of sides)b.box(.663*s,y,-.067-(y-.6)*.121,.031,.031,.012,gold)
+ }
+}
+
+// Each slat is cut on the same radius as the seat. The inner edge uses
+// shorter cuts so there are no open seams when viewed from the water.
+function curvedBench(b){
+ const p=(a,r,h)=>[r*Math.sin(a),h,seatR-r*Math.cos(a)];
+ function slat(r,h,d,t,m){
+  const n=7,span=seatArc/n;
+  for(let j=0;j<n;j++){
+   const a=(2*j+1-n)*span;
+   b.box(...p(a,r*Math.cos(span),h),2*(r+d*.5)*Math.sin(span),t,d,m,0,-a)
+  }
+ }
+ for(const j of [-1,0,1]){
+  const a=j*seatArc*.857;
+  for(const s of sides){
+   b.box(...p(a,seatR+.187*s,.201),.077,.394,.089,navy,0,-a);
+   b.box(...p(a,seatR+.187*s,.039),.138,.071,.137,iron,0,-a)
+  }
+  b.box(...p(a,seatR,.393),.106,.082,.553,navy,0,-a);
+  b.box(...p(a,seatR+.287,.699),.063,.643,.066,navy,0,-a);
+  if(j){
+   b.box(...p(a,seatR-.226,.574),.059,.241,.063,blue,0,-a);
+   b.box(...p(a,seatR,.703),.132,.07,.542,pine,0,-a);
+   b.box(...p(a,seatR,.662),.103,.035,.515,gold,0,-a)
+  }
+  for(let i=0;i<3;i++){
+   const r=seatR+.171+i*.022,h=.614+i*.148;
+   b.tube(...p(a,r,h),...p(a,r-.016,h),.017,.017,gold,6)
+  }
+ }
+ for(let j=-2;j<=2;j++)slat(seatR+.096*j,.449,.089,.062,j%2?pine:oak);
+ slat(seatR-.229,.362,.067,.113,cedar);
+ for(let i=0;i<3;i++)slat(seatR+.209+i*.022,.614+i*.148,.067,.128,i%2?oak:pine);
+ slat(seatR+.254,1.004,.117,.049,blue);
+ slat(seatR+.186,.997,.02,.019,gold)
+}
+function planter(b){
+ const soil='stone:#694335',deep='leaf:#198e67',fern='leaf:#4cb863',lime='leaf:#b5d455';
+ // Tapered cedar tub with three enamel hoops and a rolled lip.
+ b.tube(0,.028,0,0,.521,0,.302,.391,navy,12);
+ for(let i=0;i<12;i++){
+  const a=i*pi/6,rad=.348;
+  b.box(rad*Math.sin(a),.281,rad*Math.cos(a),.155,.473,.057,i%2?pine:oak,0,a)
+ }
+ for(const [y,r] of [[.06,.385],[.394,.393],[.511,.418]])
+  b.tube(0,y-.033,0,0,y+.024,0,r,r,y>.45?blue:navy,12);
+ b.tube(0,.471,0,0,.492,0,.404,.404,gold,12);
+ b.tube(0,.533,0,0,.54,0,.373,.373,soil,12);
+ // Broad creased leaves with a different silhouette on each whorl.
+ for(let i=0;i<18;i++){
+  const a=i*2.4,u=Math.cos(a),v=Math.sin(a),j=i%3;
+  const reach=[.507,.364,.268][j],h=[.262,.421,.532][j];
+  const point=(r,dy,d=0)=>[r*u-d*v,.54+dy,r*v+d*u];
+  const bottom=point(.037,0),ridge=point(.71*reach,h),tip=point(reach,.674*h);
+  for(const s of sides){
+   const edge=point(.607*reach,.805*h,s*(.076+j*.012));
+   b.tri(bottom,ridge,edge,s<0?deep:fern);
+   b.tri(ridge,tip,edge,s<0?fern:lime)
+  }
+ }
+ for(let i=0;i<5;i++){
+  const a=i*2.4,x=.26*Math.cos(a),z=.266*Math.sin(a),h=.946+.074*(i%3);
+  b.tube(0,.52,0,x,h,z,.013,.009,deep,4);
+  const petals=i%2?'leaf:#ff7252':'leaf:#f2a533';
+  for(let j=0;j<5;j++){
+   const leaf=k=>[x+.099*Math.cos(k),h+.044,z+.099*Math.sin(k)];
+   b.tri([x,h,z],leaf(j*1.256),leaf(j*1.256+.93),petals)
+  }
+  b.ball(x,h+.035,z,.03,.033,.028,cream,5)
  }
 }
 
@@ -156,9 +227,9 @@ function roundDeck(b){
  b.tube(0,1.50,centerZ,0,1.921,centerZ,radius,radius,dark,steps);
  b.box(0,1.725,97.696,2*pierPlan.stem,.397,3.392,dark);
  b.caster(false);
- const n=96;
+ const length=centerZ+radius-96,n=Math.round(length/.366);
  for(let i=0;i<n;i++){
-  const z=96+35*i/n+.004,Z=96+35*(i+1)/n-.004;
+  const z=96+length*i/n+.004,Z=96+length*(i+1)/n-.004;
   const w=edge(z),W=edge(Z),cut=Math.max(0,Math.min(w,W)-1.257-i%3*.18);
   if(cut>.01)course(b,-cut,cut,z-.004,Z+.004,2,2,i);
   for(const s of sides){
@@ -171,26 +242,23 @@ function roundDeck(b){
  for(let i=0;i<steps;i++){
   const a=i*turn,t=a+turn;
   if(i%2===0){
-   const [x,,z]=polar(15.48,a,0);pile(b,x,z)
+   const [x,,z]=polar(pileR,a,0);pile(b,x,z)
   }
-  if(i<2||i>=steps-2)continue;
-  for(const [r,R,m] of [[14.94,15.05,navy],[15.05,15.115,gold]]){
+  if(i<3||i>=steps-3)continue;
+  for(const [r,R,m] of [[radius-1.06,radius-.95,navy],[radius-.95,radius-.885,gold]]){
    b.quad(polar(r,a,2.009),polar(r,t,2.009),polar(R,t,2.009),polar(R,a,2.009),m)
   }
   const [x,,z]=polar(railR,a,0),[X,,Z]=polar(railR,t,0);
   const u=(x+X)/2,v=(z+Z)/2;
-  b.box(u,1.807,v,2.06,.162,.493,navy,0,-(a+t)/2);
+  b.box(u,1.807,v,2*radius*Math.sin(turn/2)+.042,.162,.493,navy,0,-(a+t)/2);
   if(i===12||i===37)continue;
   baluster(b,x,2,z,-a);span(b,x,2,z,X,2,Z);
-  if(i===11||i===36||i===47)baluster(b,X,2,Z,-t);
+  if(i===11||i===36||i===46)baluster(b,X,2,Z,-t);
   if(i%2===0)b.box(u,2.988,v,.192,.07,.18,amber,0,-(a+t)/2)
  }
- for(const i of [5.5,10.5,20.5,29.5,39.5,44.5]){
-  const [x,y,z]=polar(15.501,turn*i,2);
-  b.repeat('Roundhouse benches',x,y,z,-turn*i,bench)
- }
- swimLadder(b,-16,115,2,-1);
- swimLadder(b,16,115,2,1)
+ for(const q of curvedSeats)b.repeat('Laminated oak seats',q.x,q.y,q.z,-q.arc,curvedBench);
+ for(const [x,y,z] of planterPositions)b.repeat('Flower barrels',x,y,z,Math.atan2(x,z-centerZ),planter);
+ for(const s of sides)swimLadder(b,s*radius,centerZ,2,s)
 }
 
 // Marquetry at the original quest origin. The inner surface is cut into
@@ -211,7 +279,7 @@ function compass(b){
   const a=i*pi/32,len=i%4?.069:.138;
   b.quad(dot(3.437-len/2,a-.005,2.021),dot(3.437-len/2,a+.005,2.021),
    dot(3.437+len/2,a+.005,2.021),dot(3.437+len/2,a-.005,2.021),i%4?gold:amber);
-  if(i%2===0)b.tri(dot(3.248,a-.024,2.021),dot(i%4?3.091:3.003,a,2.021),
+  if(i%2===0&&i%16)b.tri(dot(3.248,a-.024,2.021),dot(i%4?3.091:3.003,a,2.021),
    dot(3.248,a+.024,2.021),i%4?cream:goldLeaf)
  }
  for(let i=0;i<16;i++){
@@ -227,6 +295,24 @@ function compass(b){
    b.tri(root,tip,point,i%2?pine:'wood:#f6cd8b');
    b.tri(root,point,quarter,i%2?pine:'wood:#f6cd8b');
    b.tri(root,quarter,edge,i%2?pine:'wood:#f6cd8b')
+  }
+ }
+ // Cardinal letters are individual brass inlays in the enamel ring.
+ // The joints leave the dial legible even when the texture atlas downsizes.
+ const letters=[
+  [[-1,-1],[-1,1],[1,-1],[1,1]],
+  [[1,1],[-1,1],[-1,-1],[1,-1],null,[-1,0],[.62,0]],
+  [[1,1],[-.65,1],[-1,.65],[-1,.26],[-.55,0],[.55,0],[1,-.26],[1,-.65],[.65,-1],[-1,-1]],
+  [[-1.29,1],[-.83,-1],[0,.33],[.83,-1],[1.29,1]]
+ ];
+ for(let i=0;i<4;i++){
+  const a=i*pi/2,line=letters[i];
+  const vertex=([u,v],x,z)=>[3.118*Math.sin(a)-.097*u+x,2.025,centerZ-3.118*Math.cos(a)+.119*v+z];
+  for(let k=1;k<line.length;k++){
+   const p=line[k-1],q=line[k];if(!p||!q)continue;
+   const side=Math.atan2(.119*(q[1]-p[1]),-.097*(q[0]-p[0]));
+   const x=.024*Math.sin(side),z=-.024*Math.cos(side);
+   b.quad(vertex(p,x,z),vertex(q,x,z),vertex(q,-x,-z),vertex(p,-x,-z),cream)
   }
  }
  b.tube(0,2.014,centerZ,0,2.027,centerZ,.308,.299,gold,24);

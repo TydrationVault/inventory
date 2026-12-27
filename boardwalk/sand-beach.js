@@ -79,6 +79,23 @@ export function sandBeach(scene){
  // Viewed end-on, several names can occupy the same patch of screen.
  // Compare the five possible labels in camera space, nearest first.
  const labels=[],view=new T.Vector3();
+ // Keep the whole bevel free of floating names. Project the four
+ // corners rather than relying on a fixed screen rectangle. The same
+ // bounds are used by the player name and speech layout in world.js.
+ const corners=[[-1,-1],[1,-1],[1,1],[-1,1]],screen={},reserve={};
+ function signBounds(cam,w,h,box=screen){
+  const p=fixtures.position;
+  if(p.distanceToSquared(cam.position)>38*38)return;
+  let l=1,r=-1,t=1,b=-1;
+  for(const [i,j] of corners){
+   view.set(p.x+i*2.75,p.y+panel.position.y+j*.81,p.z+(cam.position.z<p.z?-.12:.12)).project(cam);
+   if(view.z>1||view.z< -1)return;
+   l=Math.min(l,view.x);r=Math.max(r,view.x);t=Math.min(t,-view.y);b=Math.max(b,-view.y)
+  }
+  if(l>=1||r<=-1||t>=1||b<=-1)return;
+  box.l=(1+l)*w*.5;box.r=(1+r)*w*.5;box.t=(1+t)*h*.5;box.b=(1+b)*h*.5;
+  return box
+ }
  let lightMode=false;
  function face(cam){
   const distance2=fixtures.position.distanceToSquared(cam.position);
@@ -89,6 +106,7 @@ export function sandBeach(scene){
   label.visible=!lightMode||distance2<32*32;
   welcome.visible=!lightMode||welcome.position.distanceToSquared(cam.position)<50*50;
   const projection=cam.projectionMatrix.elements;
+  const reserved=signBounds(cam,2,2,reserve);
   labels.length=0;
   for(const item of last){
    // Empty stands have only a tiny shell or turtle. Keep real entries visible farther out.
@@ -103,10 +121,19 @@ export function sandBeach(scene){
    const width=n.geometry.parameters.width+.08;
    item.depth=-view.z;
    n.scale.setScalar(Math.min(1.2,Math.max(.68,d*.154),1.84*item.depth/(projection[0]*width)));
+   // A narrow post must never erase the middle of a byline. Only
+   // suppress labels actually behind the posts, never the public entry.
+   if(cam.position.z<fixtures.position.z){
+    const t=(fixtures.position.z-cam.position.z)/(n.position.z-cam.position.z);
+    const x=cam.position.x+t*(n.position.x-cam.position.x)-fixtures.position.x;
+    if(Math.abs(Math.abs(x)-2)<.1+t*width*n.scale.x*.5)continue
+   }
    item.x=view.x/item.depth;item.y=view.y/item.depth;
    item.w=width*n.scale.x/(2*item.depth);
    item.h=.18*n.scale.y/item.depth;
    if((Math.abs(item.x)+item.w)*projection[0]>1||(Math.abs(item.y)+item.h)*projection[5]>1)continue;
+   if(reserved&&(item.x-item.w)*projection[0]+1<reserved.r&&(item.x+item.w)*projection[0]+1>reserved.l&&
+     1-(item.y+item.h)*projection[5]<reserved.b&&1-(item.y-item.h)*projection[5]>reserved.t)continue;
    let i=labels.length;
    while(i&&labels[i-1].depth>item.depth){labels[i]=labels[i-1];i--}
    labels[i]=item
@@ -161,5 +188,5 @@ export function sandBeach(scene){
   }
  }
  function remove(o){o.traverse(v=>{v.geometry?.dispose();v.material?.map?.dispose();v.material?.dispose()});o.removeFromParent()}
- update(null);return {update,face}
+ update(null);return {update,face,signBounds}
 }

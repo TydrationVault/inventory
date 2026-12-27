@@ -74,16 +74,19 @@ export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor
   const p=who.position,pose=who.sea;
   const vehicle=pose==='ski'||pose==='atv'||pose==='rescue'||pose==='sail'||pose==='surfboard';
   const swim=pose==='swim'||pose==='paddle';
-  const snap=!reach||Math.hypot(p.x-priorX,p.z-priorZ)>5;
+  // The pose code travels separately from the wheels' actual height.
+  // At the figure-eight crossing both levels have the same horizontal
+  // coordinates, so a gate reset can also be a purely vertical snap.
+  const feet=pose==='atv'?who.pivot.position.y:p.y;
+  const level=feet+(swim?.36:pose==='sail'?2:vehicle?1.24:1.12-.3*(who.low||0));
+  const snap=!reach||Math.hypot(p.x-priorX,p.z-priorZ)>5||Math.abs(level-height)>2.8;
   priorX=p.x;priorZ=p.z;
-  // Target the interpolated rig, filtering ground travel and wheel bounce.
-  const level=p.y+(swim?.36:pose==='sail'?2:vehicle?1.24:1.12-.3*(who.low||0));
   if(snap){yaw=who.face;height=level;offset=0}
   yaw+=Math.atan2(Math.sin(who.face-yaw),Math.cos(who.face-yaw))*(1-Math.exp(-8*dt));
   height+=(level-height)*(1-Math.exp(-(vehicle?6:13)*dt));
   focus.set(p.x,height,p.z);
   const radius=(cam.aspect<.9?4.65:4.12)+(vehicle?1.3+clamp(who.speed/9,0,1.45):0);
-  const lower=p.y<.72&&p.z>3&&p.z<60.2;
+  const lower=feet<.72&&p.z>3&&p.z<60.2;
   const below=swim&&p.y<-.55;
   const clearance=(shift,target)=>{
    const s=yaw+shift;

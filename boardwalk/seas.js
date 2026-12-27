@@ -4,7 +4,7 @@ import {ladders518} from './courses518.js';
 import {charterHulls,charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
 import * as land from './land.js?v=2612271115';
-import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
+import {centerZ,radius,walkRadius,pileR} from './dock.js?v=7f56554600';
 import boxes from './solids.js?v=0728212e06';
 const shore=60.09,edge=pierPlan.stem+.59,rim=radius+.62,far=146;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
@@ -25,7 +25,7 @@ const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
 });
 export function rideWater(x,z,kind){
  if(kind==='surfboard')return x>=61&&x<=71&&z>=60.35&&z<75;
- if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>145||distance(x,z)<17.55)return false;
+ if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>145||distance(x,z)<radius+1.55)return false;
  if(z<100&&Math.abs(x)<(z<64.5||z>97.5?pierPlan.stem+1.49:pierPlan.edge+1.49)||
   z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
  if(x> -74.1&&x< -62&&z<64.1)return false;
@@ -37,7 +37,7 @@ const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 // The round pier uses every second post on its 50-segment perimeter.
 const piles=Array.from({length:25},(_,i)=>{
  const angle=2*Math.PI*i/25;
- return [15.48*Math.sin(angle),centerZ-15.48*Math.cos(angle)]
+ return [pileR*Math.sin(angle),centerZ-pileR*Math.cos(angle)]
 });
 const obstacles=boxes.filter(b=>b[3]>=59&&b[5]>3.07);
 function blocked(x,z){
@@ -145,7 +145,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if((m.x+52)**2+(m.z-118)**2<16)slide(m,-52,118,3.8,dx,dz);
    if(Math.abs(m.z-64.81)<.52)for(const side of [-1,1])slide(m,pierPlan.pile*side,64.81,.49,dx,dz);
    if(m.z>=65.9&&m.z<96.1)for(const [x,z] of arcadePiles)if(Math.abs(m.z-z)<.51)slide(m,x,z,.49,dx,dz);
-   if(m.z>98.9&&Math.abs(distance(m.x,m.z)-15.48)<.65)
+   if(m.z>98.9&&Math.abs(distance(m.x,m.z)-pileR)<.65)
     for(const [px,pz] of piles)slide(m,px,pz,.51,dx,dz);
    if(depth<1.7)
    for(const [a,b,c,d,r] of hulls){
