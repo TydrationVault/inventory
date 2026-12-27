@@ -1,0 +1,129 @@
+// Walks use the same XZ anchors and clearance test as the player. Outbound
+// and return visits have separate look targets, dwell times and activities.
+import {courts,courtBenches} from './shore-layout.js';
+import {seats} from './amenity-layout.js';
+const pi=Math.PI,turn=2*pi,sign=Math.sign;
+const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>(n=clamp(n),n*n*(3-2*n));
+export const dayTrips=[
+ ['snack',-1.7,pi,[-58,-4.24],[-34,-4.36],[-33.87,-4.93]],
+ ['snack',pi,1.38,[-33.3,-4.85],[-32.34,-3.58],[-8.1,-3.58]],
+ ['view',-pi/2,1.27,[-22.38,-4.63],[-5.2,-4.63],[-2,-4.3],[10.1,-4.15]],
+ ['gift',-1.19,pi,[2.47,-3.25],[15.9,-3.5],[17.24,-4.89]],
+ ['gift',pi,.15,[18.68,-4.82],[20.6,-4.19],[42.1,-4.16]],
+ ['view',.22,-1.76,[29.49,-3.27],[48.56,-3.27],[56.1,-4.15]],
+ ['view',.44,-.1,[-84.6,-3.54],[-58.45,-3.54]],
+ ['view',pi/2,0,[52.13,-5.61],[56.13,-4.63],[72.4,-4.63]],
+ ['view',.18,-pi/2,[-1.61,5],[-1.61,42.7]],
+ ['view',pi/2,pi/2,[1.65,23],[1.65,47.38],[1.34,61.45]],
+ ['watch',-pi/2,-pi/2,[-1.12,67.55],[-.66,68.2],[-.66,81.63],[-1.14,83.36]],
+ ['shop',pi/2,pi/2,[1.13,70.67],[.62,71.46],[.62,89.78],[1.13,91.51]],
+ ['stage',-pi/2,.35,[.56,99.1],[1.15,102.22],[-2.5,107.44]],
+ ['view',.23,2.86,[6.38,87.41],[11.08,87.41]],
+ ['drink',pi,-.4,[21.28,15.82],[22.55,17],[32,18.29],[36.52,17.83]],
+ ['surf',-.12,pi,[35.7,19.19],[38.3,18.32],[46.25,15.01],[47.82,13.23],[49.47,13.36]],
+ ['surf',pi,.85,[53.85,17.52],[59.65,21.59],[69.01,22.47]],
+ ['view',.42,-.67,[13.73,25.28],[26.1,25.46],[37.4,24.47]],
+ ['view',-1.33,.23,[27.64,56.9],[49,55.3],[61.27,57.57]],
+ ['view',-1.7,.24,[39.63,51.21],[48.48,53.06],[71.16,53.2]],
+ ['dock',-pi/2,1.78,[-62.89,59.65],[-62.28,60.86],[-62.28,67.26],[-56.7,67.26]],
+ ['dock',1.63,1.12,[-60.33,76.81],[-53.54,76.81]],
+ ['dock',.14,-1.34,[-59.91,55.67],[-54.56,51.82],[-45.89,52.93]],
+ ['view',-1.27,pi,[-35.18,51.65],[-31.9,51.41],[-20.15,51.65]],
+ ['sand',pi,.13,[-37.82,6.12],[-31,6.12],[-19.75,6.31]],
+ ['volley',-1.45,-1.15,[-41.05,10.1],[-41.05,26.33]],
+ ['view',1.19,-.94,[-47.15,-3.42],[-27.14,-3.42]],
+ ['snack',pi,-.44,[-32.32,-4.15],[-19.38,-4.15],[-12.57,-4.33]],
+ ['talk',.68,-1.19,[-14.61,-3.38],[-2.94,-3.38],[8.64,-3.66]],
+ ['gift',pi,.43,[17.92,-4.38],[22.61,-3.33],[34.99,-3.33]],
+ ['watch',-.8,-pi/2,[1.08,65.5],[.28,67.01],[.32,76.41]],
+ ['surf',-.48,pi,[28.72,20.52],[43.74,19.81],[53.12,18.41]],
+ ['dock',.17,-pi/2,[-54.92,54.25],[-59.22,54.41],[-62.19,52.41]],
+ ['view',.32,-.7,[-16.67,51.74],[-9.72,55.45]]
+];
+export const benches=[...seats.filter(p=>[9,-46,27,-18.3,51.79,-65].includes(p.x)).map(p=>[p.x,p.z,0]),...courtBenches];
+const step=1/60;
+function itinerary([topic,lookA,lookB,...line],id){
+ let length=0;
+ for(let i=0;i<line.length;i++){
+  const [x,z]=line[i];
+  if(i)length+=Math.hypot(x-line[i-1][0],z-line[i-1][1]);
+  line[i]=[x,z,length]
+ }
+ const pace=1.18+.11*(id%4),leg=length/pace,rest=topic==='gift'||topic==='snack'?7:3+id%3;
+ const interval=leg+rest;
+ function walk(d,pose){
+  let n=1;
+  while(n<line.length-1&&line[n][2]<d)n++;
+  const [a,b,c]=line[n-1],[x,z,e]=line[n],u=clamp((d-c)/(e-c));
+  pose.x=a+(x-a)*u;pose.z=b+(z-b)*u;
+  pose.yaw=Math.atan2(x-a,z-b)
+ }
+ const ahead={},yaw=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
+ return {topic,length,interval,pace,at(time,state){
+  const sec=(time+id*5.219)%(2*interval),back=sec>interval,age=sec%interval;
+  const d=pace*Math.min(leg,age),p=back?length-d:d;
+  walk(p,state);walk(p+(back?-.38:.38),ahead);
+  const arriving=age-leg,depart=back?lookB:lookA,look=back?lookA:lookB;
+  const moveYaw=yaw(state.yaw,ahead.yaw,.5)+(back?pi:0);
+  state.yaw=yaw(yaw(depart,moveYaw,ease(age/.45)),look,ease((arriving+.19)/.55));
+  state.browse=arriving>.45&&age<interval-.48;
+  state.walk=ease(age/.25)*ease(-arriving/.25);
+  state.phase=(back?length+d:d)*turn/1.54;
+  return state
+ }}
+}
+export const itineraries=dayTrips.map(itinerary);
+
+// Two doubles teams trade a forearm pass and an overhead kill. The ball
+// follows a ballistic arc to each timed contact. Attackers get a 0.60 m
+// vertical jump, time their approach and absorb the landing.
+const taps=[
+ [-5.18,1.11,1.25,1.29],[-1.67,2.63,-1.51,.96],[5.15,1.11,-.84,1.37],[1.67,2.63,1.66,1.06],
+ [-4.47,1.11,-.25,1.41],[-1.67,2.63,-.69,.99],[4.27,1.11,.34,1.32],[1.67,2.63,.64,1.02]
+];
+export const rallyLength=taps.reduce((len,p)=>len+p[3],0);
+export function rally(t,index,out={}){
+ let sec=(t+index*2.14)%rallyLength,n=0;
+ while(n<taps.length-1&&sec>=taps[n][3])sec-=taps[n++][3];
+ const [x,y,z,flight]=taps[n],[X,Y,Z]=taps[(n+1)%8],u=sec/flight;
+ out.x=x+(X-x)*u;out.z=z+(Z-z)*u;
+ out.y=y+(Y-y)*u+4.905*sec*(flight-sec);
+ out.n=n;out.sec=sec;out.flight=flight;
+ return out
+}
+export function rallyPlayer(ball,id,out={}){
+ const {n,sec}=ball,spike=!!(id%2);
+ const remaining=(id-n+8)%4;
+ const j=(n+remaining)%8,prev=(j+4)%8;
+ let approach=-sec;
+ for(let p=n;p<n+remaining;p++)approach+=taps[p%8][3];
+ // Complete the follow-through before shuffling to the next mark.
+ const t=approach;
+ const u=ease((2.34-t)/1.87),end=taps[j],last=taps[prev];
+ const x=last[0]+(end[0]-last[0])*u,z=last[2]+(end[2]-last[2])*u;
+ const side=sign(x),ready=ease((.65-Math.abs(t))/.48);
+ const jump=spike?Math.max(0,.6-4.905*t*t):0;
+ const crouch=spike?.14*ease((.17-Math.abs(Math.abs(t)-.42))/.12):.21*ready;
+ out.x=x+side*(spike?.175+.78*(1-ready):.59);
+ out.z=z+(spike?-side*.214:0);
+ out.yaw=-side*pi*.5;
+ out.jump=jump;out.crouch=crouch;out.spike=spike;out.ready=ready;out.tap=t;
+ out.walk=Math.max(Math.sin(pi*u),spike&&t>0?Math.sin(pi*ready):0)*.67;
+ out.phase=t*7.3;
+ return out
+}
+
+// The simulation is sampled on a 60 Hz grid. Interpolate the two poses at
+// display rate so faster monitors get smooth motion and slow frames never
+// need a long catch-up. No off-screen pathfinding or collision scans.
+export function motionAt(route,t,out,a,b){
+ const frame=Math.floor(t*60),u=t*60-frame;
+ if(a.frame!==frame){route.at(frame*step,a);a.frame=frame}
+ if(b.frame!==frame+1){route.at((frame+1)*step,b);b.frame=frame+1}
+ out.x=a.x+u*(b.x-a.x);out.z=a.z+u*(b.z-a.z);
+ out.yaw=a.yaw+u*Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw));
+ out.phase=a.phase+u*(b.phase-a.phase);
+ out.walk=a.walk+u*(b.walk-a.walk);out.browse=a.browse;
+ return out
+}
+export {courts};

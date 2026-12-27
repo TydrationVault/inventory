@@ -56,7 +56,7 @@ function beachGuests(scene,signal,person,dispose,contact){
    g.root.visible=d<36&&v.z<.8&&!between(cam,me,g.root.position,.54,.67,1.96)&&
     (!me||Math.hypot(g.x-me.x,g.z-me.z)>(quiet?7:.85))&&
     Math.abs(v.x)<2.6-v.z/cam.projectionMatrix.elements[0]&&Math.abs(v.y)<3-v.z/cam.projectionMatrix.elements[5];
-   if(!g.root.visible||g.elapsed<(d>23?.16:d>11?.072:.027))continue;
+   if(!g.root.visible||g.elapsed<1/60-.0001)continue;
    g.pose.age=t+g.phase+(g.z<0?3:0);
    g.a.update(Math.min(g.elapsed,.19),0,0);g.elapsed=0
   }
@@ -103,8 +103,8 @@ function flock(scene){
 }
 // Direction boards share one monochrome stencil across the colour and
 // emissive passes. The wood, enamel and pinstripe colours remain uniforms.
-// A 3-blade directory takes 768 KiB instead of 3 MiB, including on WebGL2
-// context restore. Keep the final strokes at 1024 by 256 on every blade.
+// A 3-blade R8 directory takes 1 MiB including the mip chain. Keep
+// the final strokes at 1024 by 256 on every blade.
 function stencil(canvas,colors){
  const {width:w,height:h}=canvas;
  const rgba=canvas.getContext('2d').getImageData(0,0,w,h).data;

@@ -1,3 +1,4 @@
+import {signTexture} from './sign-resolution.js';
 import {actionProgress,rescueFloat} from './coast-dive.js';
 import {weather,coastInk} from './coast-finish.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
@@ -129,8 +130,9 @@ function rescueBeacon(parent,p,i,m){
  lens.position.y=1.185;
  const glow=new T.Mesh(new T.SphereGeometry(.159,12,8),new MeshStandardMaterial({color:sun,emissive:sun,emissiveIntensity:.4,transparent:true,opacity:.3,depthWrite:false}));
  glow.position.y=1.185;obj.add(glow);
- const c=document.createElement('canvas');c.width=c.height=128;
- const ink2=new T.CanvasTexture(c);ink2.colorSpace=T.SRGBColorSpace;
+ const c=document.createElement('canvas');c.width=c.height=256;
+ c.getContext('2d').scale(2,2);
+ const ink2=signTexture(new T.CanvasTexture(c));ink2.colorSpace=T.SRGBColorSpace;
  const badge=new T.Mesh(new T.PlaneGeometry(1,1),coastInk(ink2,{transparent:true,depthWrite:false,side:T.DoubleSide}));
  badge.position.y=1.91;badge.scale.set(.92,.92,1);obj.add(badge);
  const circle=ring(parent,1.98);

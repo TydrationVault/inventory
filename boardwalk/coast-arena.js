@@ -1,4 +1,4 @@
-import {signCanvas,signTexture} from './sign-resolution.js';
+import {signCanvas,signTexture,printLayer} from './sign-resolution.js';
 import {letter} from './label-art.js';
 // All dimensions are in arena metres. The stage and hall crowd still own
 // their own poses and LODs. No spot in the rig creates a real light.
@@ -290,12 +290,19 @@ export function joinSignage(room,name,columns){
   const col=i%columns,row=Math.floor(i/columns),start=positions.length/3;
   const {geometry,material}=panel,{position:xyz,uv:st}=geometry.attributes;
   const image=material.map.image;
-  g.drawImage(image,col*w,row*h);
+  // Extrude a gutter within each tile, without growing the arena atlas
+  // beyond a 4096 px texture. Keep neighbouring rows out of distant mips.
+  const border=8,x=col*w,y=row*h,W=w-2*border,H=h-2*border;
+  g.drawImage(image,x+border,y+border,W,H);
+  g.drawImage(image,0,0,w,1,x+border,y,W,border);
+  g.drawImage(image,0,h-1,w,1,x+border,y+h-border,W,border);
+  g.drawImage(c,x+border,y,1,h,x,y,border,h);
+  g.drawImage(c,x+w-border-1,y,1,h,x+w-border,y,border,h);
   panel.updateMatrix();
   for(let j=0;j<xyz.count;j++){
    v.fromBufferAttribute(xyz,j).applyMatrix4(panel.matrix);
    positions.push(v.x,v.y,v.z);
-   uv.push((col+st.getX(j))/columns,(rows-row-1+st.getY(j))/rows)
+   uv.push((x+border+W*st.getX(j))/c.width,1-(y+border+H*(1-st.getY(j)))/c.height)
   }
   for(const k of geometry.index.array)index.push(start+k);
   panel.removeFromParent();geometry.dispose();material.map.dispose();material.dispose();
@@ -306,7 +313,7 @@ export function joinSignage(room,name,columns){
  geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
  geometry.setIndex(index);geometry.computeVertexNormals();
  const ink=coastInk(c,{emissiveIntensity:name==='Section signs'?.55:.29,side:T.DoubleSide,bumpScale:.004});
- signTexture(ink.map);
+ signTexture(ink.map);printLayer(ink);
  const mesh=new T.Mesh(geometry,ink);mesh.name=name;room.add(mesh)
 }
 

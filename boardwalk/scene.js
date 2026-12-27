@@ -1,3 +1,4 @@
+import {atmosphere,hazeDensity,oceanGrid,solarBounds} from './horizon16.js';
 import {sunlight,sky15} from './sky15.js';
 export {sun518} from './sky15.js';
 import {omitFlatBeach,buildBeach,waterPrint,swash,sandBottom} from './coast-tide.js';
@@ -268,14 +269,14 @@ export async function coast(scene,renderer,signal){
   const land=new T.Mesh(tile,mat);land.castShadow=land.receiveShadow=true;scene.add(land);
  }
  const light=new T.DirectionalLight(0xffca98,2.22);
- light.position.set(-119,130,202);light.target.position.set(-5,0,48);
+ light.position.set(-119,130,202);light.target.position.set(-13,0,53);
  light.castShadow=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
- Object.assign(light.shadow.camera,{left:-156,right:156,top:111,bottom:-111,near:12,far:430});
- light.shadow.camera.updateProjectionMatrix(); const shadowSize=mobile()?1024:2048;light.shadow.mapSize.set(shadowSize,shadowSize);light.shadow.bias=-.00032;light.shadow.normalBias=.087;
+ solarBounds(light.shadow);
+ const shadowSize=mobile()?1024:2048;light.shadow.mapSize.set(shadowSize,shadowSize);light.shadow.bias=-.00032;light.shadow.normalBias=.087;
  const fill=new T.HemisphereLight(0xfff3ff,0xffccbd,1.60);
  scene.add(light,light.target,fill);
- scene.fog=new T.FogExp2(0xffd7bf,.0088);
+ scene.fog=new T.FogExp2(atmosphere,hazeDensity(false));
  entrance(scene);
  const neon=coastalNeon(scene,uniform,signal);
  const shore=coastalKit(scene,signal);
@@ -305,11 +306,7 @@ export async function coast(scene,renderer,signal){
  uniforms:uniform,side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:sky15}));
  sky.renderOrder=100;scene.add(sky);
  // A fine grid where swimmers are, with longer intervals out to the skyline.
- const waterGrid=new T.PlaneGeometry(620,290,192,116),grid=waterGrid.attributes.position;
- for(let i=0;i<grid.count;i++){
-  const u=grid.getX(i)/310,v=(145-grid.getY(i))/290;
-  grid.setXY(i,116*u+194*u**9,145-(66*v+71*v*v+153*v**9));
- }
+ const waterGrid=oceanGrid(T);
  const swell14={...uniform,waterNormal14:{value:waterPrint(signal)}};
  const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
  uniforms:swell14,vertexShader:`
@@ -350,10 +347,14 @@ export async function coast(scene,renderer,signal){
  #ifdef OPEN_WATER12
  // Preserve the shallow shore, seabed, and the detailed water already on
  // the map. Outside the chart, continue the same swells to the horizon.
- if(abs(q.x)<310.&&q.y>=58.&&q.y<348.)discard;
- float shore=40.;
+ // Let open water continue under the opaque ends of the main grid
+ // so the small height difference between surfaces never exposes sky.
+ if(q.y>=58.&&abs(q.x)<193.)discard;
+ float shore=95.;
  #else
- float shore=q.y-60.09;
+ // Fade breakers out at the two ends of the sand mesh. The water
+ // continues past these ends, but there is no beach to break against.
+ float shore=mix(q.y-60.09,95.,smoothstep(194.,220.,abs(q.x)));
  #endif
  float wash=shore+swash14(q.x,t)+.22*(n+w-.73);
  if(wash<0.)discard;
@@ -383,14 +384,14 @@ export async function coast(scene,renderer,signal){
  // Smooth low-angle scattering and long, broken paths across the
  // wave facets. Measure azimuth independently of camera elevation.
  float dusk=twilight518-dawn15;
- vec3 rimSky=mix(mix(vec3(.846,.899,.922),vec3(1.,.522,.308),dusk),vec3(.995,.744,.573),dawn15);
+ vec3 rimSky=mix(mix(vec3(.624,.878,.969),vec3(1.,.522,.308),dusk),vec3(.995,.744,.573),dawn15);
  vec3 upper=mix(mix(vec3(.313,.712,.957),vec3(.638,.189,.408),dusk),vec3(.747,.512,.743),dawn15);
  vec3 sky=mix(rimSky,upper,smoothstep(.005,.386,r.y));
  color*=mix(vec3(1.),vec3(.897,.588,.699),twilight518);
  color=mix(color,sky,.093+fresnel*.295+.236*twilight518);
  color+=ridge*vec3(.287,.514,.493)*fine;
- float haze=smoothstep(57.,171.,dist);
- color=mix(color,rimSky,haze*.772);
+ float haze=smoothstep(250.,730.,dist);
+ color=mix(color,rimSky,haze*.56);
  vec2 look=-eye.xz/max(.001,length(eye.xz));
  vec2 axis=normalize(sunDir518.xz);
  float ahead=max(0.,dot(look,axis));
@@ -567,16 +568,17 @@ export async function coast(scene,renderer,signal){
     const material=ocean.material.clone();
     material.uniforms=swell14;material.defines={OPEN_WATER12:1};
     material.forceSinglePass=true;
-    outerSea12=new T.Mesh(new T.PlaneGeometry(740,740),material);
+    outerSea12=new T.Mesh(new T.PlaneGeometry(3000,3000),material);
     outerSea12.name='Open ocean';outerSea12.rotation.x=-Math.PI/2;
     outerSea12.renderOrder=-2;scene.add(outerSea12)
    }
-   sky.position.copy(camera.position);
    outerSea12.position.set(camera.position.x,-.09,camera.position.z)
-  }else sky.position.copy(camera.position);
+  }
+  sky.position.copy(camera.position);
+  sky.scale.setScalar(camera.far*.95/240);
   if(outerSea12)outerSea12.visible=flying;
   const sub=camera.position.y<-.04&&camera.position.z>60;
-  veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=sub?.063:camera.userData.telescope518?.0042:.0088;
+  veil.visible=sub;scene.fog.color.copy(sub?haze:daylight);scene.fog.density=hazeDensity(sub,camera.userData.telescope518);
 
   veil.position.copy(camera.position);
   for(const tile of fronds)tile.visible=tile.geometry.boundingSphere.center.distanceToSquared(camera.position)<1849;

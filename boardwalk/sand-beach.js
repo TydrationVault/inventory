@@ -8,7 +8,7 @@ import {sandExample,sculpture} from './sand-model.js?v=18f5be870a';
 
 export function sandBeach(scene){
  const art=new T.Group();scene.add(art);
- const {panel,greeting:welcome,champion:label,orient,caption}=exhibit(scene);
+ const {panel,orient,caption}=exhibit(scene);
  const ink=panel.material,canvas=ink.map.image,fixtures=panel.parent;
  let drawn='',faces,leaders=[],headshots=[];
  function display(){
@@ -104,9 +104,8 @@ export function sandBeach(scene){
   if(waiting&&distance2<24*24)loadFaces();
   // The opaque timber sign only needs its camera-facing print drawn.
   orient(cam);
-  // Skip small lettering and detail that is unreadable at phone resolution.
-  label.visible=!lightMode||distance2<32*32;
-  welcome.visible=!lightMode||welcome.position.distanceToSquared(cam.position)<50*50;
+  // Leave the fixed plaques to camera frustum culling. A hard range cut
+  // deleted them in light mode even when zoomed in with a viewfinder.
   const projection=cam.projectionMatrix.elements;
   const reserved=signBounds(cam,2,2,reserve);
   labels.length=0;

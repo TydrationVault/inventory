@@ -1,6 +1,12 @@
 // What the visitors say, and what they know about this player. Words only: no network, no AI service, nothing leaves this page.
 // The page passes on results it already has (BWPeople.rpc) and events (BWPeople.note). visitors5165.js decides who reacts.
 export const lines={
+ snack:['Two scoops, please!','Save me a waffle cone.','Mango or strawberry?','I smell popcorn!'],
+ gift:['How much for the little boat?','This one’s going on my shelf.','Look at these shells!','I’ll take the blue one.'],
+ surf:['That set looks good!','Ready for another wave?','Watch for the next swell.','I’ll meet you at Surf School.'],
+ volley:['What a save!','Who’s up next?','Right down the line!','Nice spike!'],
+ playBall:['Mine!','Over here!','Set me up!','Go long!','Got it!','Here it comes!','Your turn!'],
+ dock:['There go the jet skis!','Think they’re biting today?','I’m going out on the next boat.','Look off the bow!'],
  wave:['Hey there!','Hi! Nice to see you!','Oh, hi!','Hello, friend!','Hey! Great day for the pier!'],
  hello:['Love your outfit!','Have fun today!','Busy day on the pier!','Cool style!','You look ready to win something!'],
  aside:['Oops, sorry!','Go ahead!','After you!'],
@@ -30,16 +36,16 @@ export const lines={
 };
 // Only things this page KNOWS the player has not done yet. near = where the line makes sense ([x,z,within metres]).
 const hints=[
- ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-3.4,77,17]],
- ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-3.4,85,17]],
- ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-3.4,69,17]],
- ['wheel','Your free Prize Wheel spin is waiting!',[-5.47,114.47,12]],
- ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[3.4,83,14]],
- ['sell','You can sell your fish at the bait counter.',[3.4,83,14]],
- ['prize','Got tickets? Look at the Prize Shop!',[3.4,69,14]],
- ['dog','You can meet a dog at the pet trainer!',[3.4,93,14]],
- ['kai','Kai has a job for you. He’s by the surfboards.',[0,-2,45]],
- ['mack','Mack could use a hand at the lifeguard tower.',[0,-2,45]]
+ ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-1.8,77,17]],
+ ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-1.8,85,17]],
+ ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-1.8,69,17]],
+ ['wheel','Your free Prize Wheel spin is waiting!',[-4.27,113.27,12]],
+ ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[1.95,83,14]],
+ ['sell','You can sell your fish at the bait counter.',[1.95,83,14]],
+ ['prize','Got tickets? Look at the Prize Shop!',[1.8,69,14]],
+ ['dog','You can meet a dog at the pet trainer!',[1.95,93,14]],
+ ['kai','Kai has a job for you. He’s by the surfboards.',[48.1,13,30]],
+ ['mack','Mack could use a hand at the lifeguard tower.',[-38,48.3,30]]
 ];
 const REST=330,store=new Map();                       // seconds before the same words may be heard again
 let known={},queue=[],lastHint=-999,told=new Set();

@@ -58,8 +58,9 @@ export function directions(land){
   return list
  }
  function above(m,id,x,z){
-  if(id===key&&check&&dist(m,check)<.45&&dist(m,check.result)>.42)return check.result;
-  if(key!==id||!origin||dist(m,origin)>4||!path.length||dist(m,origin)>.65&&!clear(m,path[0])){
+  const same=key===id&&check?.tx===x&&check?.tz===z&&check?.solids===(land.added517?.length||0);
+  if(same&&dist(m,check)<.45&&dist(m,check.result)>.42)return check.result;
+  if(!same||!origin||dist(m,origin)>4||!path.length||dist(m,origin)>.65&&!clear(m,path[0])){
    key=id;origin={...m};path=solve(m,{x,z})
   }
   while(path.length>1&&(dist(m,path[0])<.4||clear(m,path[1])))path.shift();
@@ -69,13 +70,17 @@ export function directions(land){
    if(m.z< -18&&p.z> -18||m.z> -17&&p.z< -18)hint="Cross at the open railing";
    else if(m.z< -8&&p.z>=-6)hint="Cross the curb onto the promenade";
    else if(m.z>=-6&&p.z< -8)hint="Cross the promenade to the street";
-   else if(p.x>55&&p.z>33&&m.z>6)hint=p.z>19?"Follow the sand past the dinghy":"Go around the surfboard rack";
+   else if(p.x>55&&p.z>33&&m.z>6)hint="Follow the sand toward the surf launch";
+   else if(p.x>=44&&p.x<55&&p.z>9&&p.z<19)hint="Follow the path by Surf School";
    else if(p.x< -13&&p.x> -26&&p.z>=0&&p.z<=11)hint=id==="sand"?"Follow the sand to the sculpture sign":"Walk around the sand sculptures";
-   else if(p.x>21&&p.x<34&&p.z>26&&p.z<34)hint=id==="tiki"?"Find the ramp facing the ocean":"Go around the Tiki Bar";
+   else if(p.x>=20&&p.x<34&&p.z>11&&p.z<21)hint=id==="tiki"?"Find the ramp facing the ocean":"Follow the path by the Tiki Bar";
+   else if(p.x< -49&&p.z>=54)hint=p.z>70?"Follow the dock to the boat":"Use the marina dock";
+   else if(p.x>4&&p.z>76&&p.z<100)hint="Follow the fishing pier beside Bait & Tackle";
+   else if(p.z>3&&p.z<60&&Math.abs(p.x)>5)hint=p.z>m.z?"Follow the beach toward the water":"Follow the beach toward the promenade";
    else if(m.z>0&&p.z<m.z&&z>6&&z<20&&Math.abs(m.x)<12)hint="Follow the pier back to the entrance";
-   else if(p.z>35)hint="Walk toward the round dock";
+   else if(p.z>35&&Math.abs(p.x)<5)hint=p.z>m.z?"Walk toward the compass plaza":"Walk back toward the Boardwalk arch";
    else if([-55,-8.65,36].includes(p.x))hint=p.z<0&&m.z>0?"Climb the beach stairs":"Use the beach stairs";
-   else if(z>35&&m.z<8)hint="Head for the Boardwalk arch";
+   else if(z>35&&m.z<8&&Math.abs(x)<5)hint="Head for the Boardwalk arch";
    else hint=p.z<m.z?"Head toward Shore Street":"Follow the boardwalk"
   }
   if(id==="quad"){hint="Follow the pit lane to the marked ATV"}else if(id==="atvShop"){hint="Find ATV Rentals beside the start arch"}else if(id==="skiLaunch"){
@@ -88,20 +93,31 @@ export function directions(land){
   else if(id==="laser")hint="Past Hoop Shot on the games side";
   else if(id==="itemwheel517")hint="On the right side of the compass";
   else if(id==="wheel516")hint="On the left side of the compass";
-  else if(id==="market")hint="Find Pip beside the Prize Shop";
+  else if(id==="market")hint="Find Pip at Pier Supply";
   else if(id==="prizes")hint="Beside Pier Supply on the shop side";
   else if(id==="cans")hint="Look for the stack of cans at the arcade";
-  check={x:m.x,z:m.z,result:{...p,hint}};return check.result
+  check={x:m.x,z:m.z,tx:x,tz:z,solids:land.added517?.length||0,result:{...p,hint}};return check.result
  }
 
  // The deck and beach share an X/Z footprint. Connect only sand to sand
  // through the open bays between paired pilings.
  let gate;
  return function(m,id,x,z,allowUnder=true){
+  // The back-of-pier story hands off at the east jump rail. A direct
+  // bearing from there points through the Vault on the upper deck. Go
+  // over the side first, then keep the swim clear of the round pilings.
+  if(id==='pierBack'&&m.z>92&&m.z<118){
+   const flank=m.x< -3?-1:1;
+   if(Math.abs(m.x)<11.8&&m.z<100)return {x:12.4*flank,z:97.5,hint:'Jump off the side of the pier'};
+   return {x:12.4*flank,z:118.4,hint:'Swim around the outside of the round pier'}
+  }
   const side=Math.sign(x)||Math.sign(m.x)||1;
   const low=m.y<.65&&m.z>=2.84&&m.z<60.1;
   const below=low&&Math.abs(m.x)<5.52&&land.surface(m.x,m.z)?.[1]!=='sand';
-  const cross=allowUnder&&low&&m.x*side<0&&z>=0&&z<=60.1&&Math.abs(x)>4.38&&land.surface(m.x,m.z)?.[1]==='sand';
+  // The Tiki and Surf School boards are inset in the sand. Both are
+  // beach level. Crossing their edges must not switch the route back to
+  // the street stairs on alternating frames.
+  const cross=allowUnder&&low&&m.x*side<0&&z>=0&&z<=60.1&&Math.abs(x)>4.38&&Math.abs(m.x)>land.entranceWidth(m.z);
   if(!below&&!cross){gate=null;return above(m,id,x,z)}
   const target={x,z};
   if(!gate||gate.id!==id||gate.side!==side||Math.abs(m.x)<5.5&&Math.abs(m.z-gate.z)>1.8){

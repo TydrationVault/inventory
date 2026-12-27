@@ -146,19 +146,35 @@ function createAtlas(){
    type.name='Engraving • 1024 × 256 per face';
    printed.onBeforeCompile=shader=>{
     shader.uniforms.engraving={value:type};
+    // Only ink needs a depth bias. Polygon offset on the whole merged
+    // building would push its walls through trim and windows as well.
+    shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
+     #include <project_vertex>
+     if(uv.y<.5)gl_Position.z-=1.2e-7*gl_Position.w;
+    `);
     shader.fragmentShader='uniform sampler2D engraving;\n'+shader.fragmentShader
      .replace('#include <map_fragment>',`
       #include <map_fragment>
       float glyph=0.;
       if(vMapUv.y<.5){
-       glyph=texture2D(engraving,vec2(vMapUv.x,1.-vMapUv.y*2.)).r;
-       diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(emissiveMap,vMapUv).rgb,glyph);
+       // Bound the footprint to this sign's cell even at a grazing
+       // angle. Fetch the uniform ink tint from its own printed centre.
+       vec2 stamp=vec2(vMapUv.x,1.-vMapUv.y*2.);
+       vec2 cell=stamp*vec2(4.,10.);
+       vec2 limit=vec2(.05,.02);
+       vec2 gradU=clamp(dFdx(stamp),-limit,limit);
+       vec2 gradV=clamp(dFdy(stamp),-limit,limit);
+       vec2 margin=.5-abs(fract(cell)-.5);
+       glyph=textureGrad(engraving,stamp,gradU,gradV).r*smoothstep(0.,.048,min(margin.x,margin.y));
+       vec2 tintUV=(floor(cell)+.5)/vec2(4.,10.);
+       vec3 inkTint=textureLod(emissiveMap,vec2(tintUV.x,(1.-tintUV.y)*.5),0.).rgb;
+       diffuseColor.rgb=mix(diffuseColor.rgb,inkTint,glyph);
       }`)
      .replace('#include <emissivemap_fragment>',`
       #include <emissivemap_fragment>
       if(vMapUv.y<.5)totalEmissiveRadiance*=glyph*.7;`)
    };
-   printed.customProgramCacheKey=()=>'coastal-engraving-1'
+   printed.customProgramCacheKey=()=>'coastal-engraving-2'
   }
   const i=signs.size,col=i%columns,row=Math.floor(i/columns);
   if(row>=rows)throw Error('Lettering atlas capacity');

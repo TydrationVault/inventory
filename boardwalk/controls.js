@@ -79,7 +79,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=(touch||ledge)&&!paused&&!missionRide?'flex':'none'};show();
  const on=(obj,k,fn)=>obj.addEventListener(k,fn,{signal});
  const dive=button.cloneNode(false);
- delete dive.dataset.bwJump;dive.dataset.dive517='';dive.setAttribute('aria-label','Dive');
+ delete dive.dataset.bwJump;delete dive.dataset.jump173;dive.dataset.dive517='';dive.setAttribute('aria-label','Dive');
  dive.style.bottom='calc(144px + env(safe-area-inset-bottom))';dive.style.display='none';root.append(dive);
  const caption=button.querySelector('span');
  on(dive,'pointerdown',ev=>{ev.preventDefault();dive.setPointerCapture(ev.pointerId);diveTap=down=true});
@@ -109,6 +109,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    if(sprint.hidden&&thumb?.button)cancelRun();
    else disarm()
   }
+  if(water!==wet)root.toggleAttribute('data-swimming16',wet);
   water=wet;dive.style.display=wet&&!paused?'flex':'none';
   if(!wet){down=up=diveTap=false}
   const pad=BWPad.current(),label=wet?'Rise':boostLabel||'Jump';

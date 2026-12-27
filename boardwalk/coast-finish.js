@@ -1,4 +1,4 @@
-import {printSettings} from './sign-resolution.js';
+import {printSettings,printLayer} from './sign-resolution.js';
 // Apply atlas finishes to existing articulated meshes without rebaking
 // transforms, splitting draw calls or changing their vertex/skin ordering.
 import * as T from './three.js?v=18a1fb25';
@@ -18,7 +18,7 @@ export function coastInk(canvas,options={}){
   roughnessMap:finish,roughness:.95,emissiveMap:map,emissive:0xffedd7,
   emissiveIntensity:.47,...options});
  ink.addEventListener('dispose',()=>finish.dispose());
- return ink
+ return printLayer(ink)
 }
 export function weather(root,kind='wood'){
  const {material,tiles}=avatarFinish();
@@ -48,6 +48,11 @@ export function weather(root,kind='wood'){
   mat.vertexColors=!!color;
   if(old.color)mat.color.copy(old.color);
   mat.transparent=old.transparent;mat.opacity=old.opacity;mat.depthWrite=old.depthWrite;
+  if(old.polygonOffset){
+   mat.polygonOffset=true;
+   mat.polygonOffsetFactor=old.polygonOffsetFactor;
+   mat.polygonOffsetUnits=old.polygonOffsetUnits
+  }
   mat.emissiveIntensity=finish==='glow'?1.23:.22;
   mat.userData.coastShared=true;
   mesh.material=mat;old.dispose()

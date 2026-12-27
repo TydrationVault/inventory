@@ -132,7 +132,9 @@ export function exhibit(scene){
  }
  return {panel,greeting,champion,caption:text=>placard(champion,text),orient(cam){
   turn(panel,cam.position.z<Z?-1:1,panelZ);
-  // The counter is served from the promenade only. Its rear faces the exhibition.
-  a.rotation.y=Math.PI
+  // Use the same ink on both faces, with legible orientation on the sand.
+  turn(a,cam.position.z<welcome.z?-1:1,.084);
+  turn(champion,cam.position.z<Z+ground?-1:1,.081);
+  champion.position.z+=ground
  }}
 }

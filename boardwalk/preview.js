@@ -3,7 +3,7 @@ import * as T from './three.js?v=18a1fb25';
 import {sculpture} from './sand-model.js?v=18f5be870a';
 // Re-render on drag and resize only. The same inspection view is used by moderators.
 export function preview(container,design,light=false){
- const r=new T.WebGLRenderer({antialias:!light,alpha:true,powerPreference:'low-power'});
+ const r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,32),obj=sculpture(design);
  const key=new T.DirectionalLight(0xffedca,2.28);key.position.set(4,7,3);
  const rim=new T.DirectionalLight(0xffb258,.66);rim.position.set(-6,3,-5);

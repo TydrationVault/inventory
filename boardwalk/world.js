@@ -4,6 +4,7 @@ import {signRenderer} from './sign-resolution.js';
 import {bridgeUV} from './terrain518.js';
 import {work} from './mission-work.js';
 import {amenities} from './promenade-use.js';
+import {sightRange} from './horizon16.js';
 import {mobile,pixelRatio} from './coast-performance.js';
 import {watchPlayers} from './spectator518.js';
 import {shoreTools} from './shoretools173.js?v=173';
@@ -209,9 +210,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  configure(settings);
  const root=document.createElement('div');root.style.cssText='position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;background:#92d7f2';
- const scene=new T.Scene(),shoreline=shoreMotion(scene,signal),cam=new T.PerspectiveCamera(56,1,.045,370),others=new Map();
+ const scene=new T.Scene(),shoreline=shoreMotion(scene,signal),cam=new T.PerspectiveCamera(56,1,.045,sightRange(mobile())),others=new Map();
  let current=null,tour=null,beach=null,arcade=false,fair,renderer,frame,resize,audio,input,player,water,ambient,stall,course,dead=false,time=0,prev=0,paused=false,delay=0;
  let town,surf,race,facade516,vaultStation,room=null,adaptive=1,lag=0,easy=0;
+ let mobileDisplay=false;
  const surface=(...p)=>(room||street).surface(...p);
  const valid=(...p)=>(room||street).valid(...p);
  const headroom=(...p)=>(room||street).headroom(...p);
@@ -901,7 +903,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(surf.wet)surf.advance(m,ax*distance,az*distance);
     else if(!surf.sea.tryWater(ax*distance,az*distance,dt))advance(m,ax*distance,az*distance,player.air.y,player.model.clearance)
    }else drive=0;
-   race.tick(dt,!!(paused||room||current||tour||arcade),tools173.flying?cam.position:watch518.target?.position);
+   race.tick(dt,!!(paused||room||current||tour||arcade));
    const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    tools173.resetVisual();itemStage517.frame();
    crowd.length=0;position(player,dt,true,walking);
@@ -1069,7 +1071,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }else{projectViews(dt);tags();bubbles()}
    }
    // Hysteresis avoids repeated allocation on phones during short stalls.
-   if(!prefs.light&&width<850&&!document.hidden&&sceneDelta>0&&sceneDelta<.25){
+   if(!prefs.light&&(width<850||mobileDisplay)&&!document.hidden&&sceneDelta>0&&sceneDelta<.25){
     lag=sceneDelta>.037?lag+sceneDelta:Math.max(0,lag-2*sceneDelta);
     easy=sceneDelta<.023?easy+sceneDelta:0;
     if((lag>3&&adaptive>.62)||(easy>18&&adaptive<1)){
@@ -1080,7 +1082,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);town.amenities.hold();
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    course?.tick(time,cam,p,!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
-   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time);const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
+   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying);race.prepareView();const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!arcade){fitting517?.flush();vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    if(restore517){restore517();restore517=null}
@@ -1090,6 +1092,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  try{
   container.append(root);report(.03);signal.throwIfAborted();
+  // Native MSAA covers cables, railings and rooflines in the default
+  // framebuffer without a second full-resolution colour/depth target.
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   signRenderer(renderer);
   if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
@@ -1102,7 +1106,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
    // Match the display up to native 4K on desktop. Keep a smaller backing
    // buffer on phones and let Light mode explicitly trade detail for speed.
-   const compact=mobile()||w<760;
+   mobileDisplay=mobile();
+   cam.far=sightRange(mobileDisplay);
+   const compact=mobileDisplay||w<760;
    // Reserve space for the second WebGL context before the invitation,
    // including while the phone keyboard changes the visual viewport.
    hallBuffer517=!!window.hall516?.inside;

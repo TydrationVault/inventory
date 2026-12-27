@@ -85,7 +85,7 @@ article{width:min(395px,100%);padding:22px;display:grid;gap:13px;border-radius:2
 }
 `;
 function table(canvas,light){
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!light,powerPreference:'low-power'});
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,80);
  const key=new T.DirectionalLight(0xffe8bf,2.55),fill=new T.DirectionalLight(0xbbe8ff,.64);
  key.position.set(-6,5,3);fill.position.set(3,3,-5);

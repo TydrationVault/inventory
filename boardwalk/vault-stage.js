@@ -241,7 +241,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
    film.commit();event.last=t;return true
   }catch{event.player=null;return false}
  }
- function render(row){
+ function render(row,projectFilm){
   if(!row.anchor.visible)return;
   const {event,anchor,billboard,model,card,film,label}=row;
   const age=event?now-event.start:-1,t=age<0?-1:clock?.media(age)??age;
@@ -255,7 +255,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const q=sat(t/.58);
   // Keep the articulated steel door on display, including after the
   // website player has warmed. Only a real opening owns the projection.
-  const video=t>=0&&u<.72&&project(row,event,Math.max(.579,t));
+  const video=projectFilm&&t>=0&&u<.72&&project(row,event,Math.max(.579,t));
   film.mesh.position.y=.75+3.73*207/670+(event?7.4*(1-.14*q-.86*q*q):0);
   film.mesh.visible=video;
   film.mat.opacity=1-sat((u-.12)/.60);
@@ -350,9 +350,12 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   return blend>.30
  }
  function frame(){
-  root.visible=outdoors()&&Math.hypot(cam.position.x-coords.x,cam.position.z-coords.z)<66;
+  root.visible=outdoors();
   if(!root.visible)return;
-  render(main);if(own?.event)render(own)
+  // Distance can suspend the moving film. Keep the physical sign and
+  // silhouette visible from the arch, including through a viewfinder.
+  const film=!!cam.userData?.telescope518||Math.hypot(cam.position.x-coords.x,cam.position.z-coords.z)<66;
+  render(main,film);if(own?.event)render(own,film)
  }
  signal.addEventListener('abort',()=>{over=true;main.event=null;if(own)own.event=null},{once:true});
  return {coords,near,warm,focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review';if(focused)warm()},setHost,play,clear,begin,camera,frame,dance,party}

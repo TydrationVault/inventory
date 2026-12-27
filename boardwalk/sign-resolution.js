@@ -1,12 +1,13 @@
-// Printed surfaces only. Keep photographic, room, avatar and film textures
-// on their own budgets. Logical layout coordinates match the physical board.
-// The canvas transform rasterizes the original strokes at full resolution.
+// Only printed surfaces use maximum anisotropy. The small Three build omits
+// named filter constants, so read Three's own trilinear and linear defaults.
 import * as T from './three.js?v=18a1fb25';
-const LinearFilter=new T.Texture().magFilter;
+const {minFilter:trilinear,magFilter:linear}=new T.Texture();
 const print=Symbol.for('boardwalk.sign');
-let maxAnisotropy=1;
+let maxAnisotropy=1,coverage=false;
 export function signRenderer(renderer){
- maxAnisotropy=Math.max(1,renderer.capabilities.getMaxAnisotropy())
+ maxAnisotropy=Math.max(1,renderer.capabilities.getMaxAnisotropy());
+ const gl=renderer.getContext?.();
+ coverage=!!gl?.getContextAttributes()?.antialias;
 }
 export function signCanvas(w,h,large=false,rows=1){
  const c=document.createElement('canvas');
@@ -18,13 +19,25 @@ export function signCanvas(w,h,large=false,rows=1){
 }
 export function signSize(c){return c[print]||c}
 export function signTexture(t){
- t.minFilter=t.magFilter=LinearFilter;
+ t.minFilter=trilinear;t.magFilter=linear;
  t.anisotropy=maxAnisotropy;
- t.generateMipmaps=false;
+ t.generateMipmaps=true;
  t.userData.boardwalkSign=true;
  return t
 }
+// Give flush posters and decals a small depth preference over the backing.
+// Keep normal depth tests so a hand, roof or passing player still occludes
+// the ink. Multisample coverage only applies to hard cutout edges.
+export function printLayer(mat){
+ if(mat.map?.userData.boardwalkSign){
+  mat.polygonOffset=true;
+  mat.polygonOffsetFactor=-.22;
+  mat.polygonOffsetUnits=-1;
+  if(coverage&&mat.alphaTest>0&&!mat.transparent)mat.alphaToCoverage=true
+ }
+ return mat
+}
 export function printSettings(t){
- if(t.image?.[print])signTexture(t);
+ if(t.userData.boardwalkSign||t.image?.[print])signTexture(t);
  return t
 }

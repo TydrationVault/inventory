@@ -2,7 +2,7 @@ import {roomTime518} from './waves518.js';
 import {terrain} from './terrain518.js';
 import {jetCourse} from './coast-channel.js';
 import {courses,beside} from './courses518.js';
-import {batch} from './tackle.js?v=2612271115';
+import {batch,boxVisible} from './tackle.js?v=2612271115';
 
 export const timeText=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+Math.floor(ms%1000/100);
 export function gatePose(kind,i){
@@ -50,13 +50,16 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   }
   best=p.best||0
  }
- function tick(dt,hidden,viewer=m){
+ // The entrance arch, opposite shore and fly camera can all look over
+ // both courses. Cull by the current view, never by the rider's district.
+ function prepareView(){
+  tracks.atv.visible=boxVisible(cam,-97,4,30,33,7,34);
+  tracks.ski.visible=boxVisible(cam,-74,3,105,57,7,46);
+  if(tracks.ski.visible)tracks.ski.userData.wave(roomTime518()%86400)
+ }
+ function tick(dt,hidden){
   if(!cruise())entered=false;
   const ride=patrol.rented&&(patrol.vehicle==='atv'||entered)?patrol.vehicle:null,now=performance.now();
-  const optical=!!cam.userData.telescope518;
-  tracks.atv.visible=optical||viewer.x<4&&viewer.z<115;
-  tracks.ski.visible=optical||viewer.x<10&&viewer.z>4;
-  if(tracks.ski.visible)tracks.ski.userData.wave(roomTime518()%86400);
   if(ride!==kind){
    kind=ride;last=next=entry=0;lap=1;best=0;confirmed=started=false;finish=null;left=3;why='';sync();retry=now+3500
   }
@@ -109,7 +112,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   if(hud.textContent!==msg)hud.textContent=msg
  }
  signal.addEventListener('abort',()=>{hud.remove();warning.remove()},{once:true});
- return {packet,tick,sync,join,leave,get offered(){return offered()},get competing(){return entered},dispose(){
+ return {packet,tick,prepareView,sync,join,leave,get offered(){return offered()},get competing(){return entered},dispose(){
   hud.remove();warning.remove();
   // Coast owns the instanced gate buffers and shared physical materials.
   tracks.ski.removeFromParent();arrow.removeFromParent();arrow.geometry.dispose();

@@ -177,7 +177,10 @@ export function coastalKit(scene,signal){
   function sign(text,x,y,z,w,h,bg,ink,ry=0){
    hasPrint=true;
    const s={uv:atlas.sign(text,bg,ink,w/h),r:65535,g:65535,b:65535,kind:'sign'};
-   const p=(dx,dy)=>[x+dx*w*cos(ry)/2,y+dy*h/2,z-dx*w*sin(ry)/2];
+   // Keep lettering in the distance draw range, even after tiny hardware.
+   // A four millimetre reveal separates the enamel from the board face.
+   out=indices;
+   const p=(dx,dy)=>[x+.004*sin(ry)+dx*w*cos(ry)/2,y+dy*h/2,z+.004*cos(ry)-dx*w*sin(ry)/2];
    face(p(-1,-1),p(1,-1),p(1,1),p(-1,1),s)
   }
 

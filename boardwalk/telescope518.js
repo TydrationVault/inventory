@@ -104,6 +104,23 @@ export function telescope({root,cam,player,input,signal,available}){
   for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(button,name,()=>held=0);
   listen(button,'click',e=>{if(!e.detail)zoom(sign*.204)})
  }
+ // After a mobile pinch the browser may delay or suppress the synthetic
+ // click. Honor a deliberate release inside Exit on the same frame.
+ let exitId=null;
+ listen(exit,'pointerdown',e=>{
+  if(e.pointerType!=='touch'||e.button||!scope||!e.isPrimary)return;
+  exitId=e.pointerId;exit.setPointerCapture(exitId)
+ });
+ listen(exit,'pointerup',e=>{
+  if(e.pointerId!==exitId)return;
+  exitId=null;
+  const r=exit.getBoundingClientRect();
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)leave()
+ });
+ for(const event of ['pointercancel','lostpointercapture'])listen(exit,event,e=>{
+  if(e.pointerId===exitId)exitId=null
+ });
+ exit.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{signal,passive:false});
  listen(exit,'click',leave);
  listen(window,'bwinputchange',hint);
  listen(window,'blur',restore);

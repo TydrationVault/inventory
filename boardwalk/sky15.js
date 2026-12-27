@@ -1,6 +1,7 @@
 // A half-hour is an exact divisor of the room epoch. The visual override
 // never changes the clock used by game physics, rentals or missions.
 import * as T from './three.js?v=18a1fb25';
+import {atmosphere} from './horizon16.js';
 const {min,max,cos,sin,PI}=Math;
 const ease=u=>(u=min(1,max(0,u)),u*u*(3-2*u));
 const presets={day:555,sunset:1158,night:1470,sunrise:1741};
@@ -60,7 +61,7 @@ export function sunlight(uniform,renderer,light,fill,fog,signal){
  const tones=[0xffedd4,0xff9851,0xffb37f,0x9dbdff,
               0xfffafa,0xffc4ba,0xffd6d7,0xa4befe,
               0xffe6c5,0xffac87,0xffc69d,0x887799,
-              0xf3dfc7,0xff9268,0xffbc8f,0x293c62].map(c=>new T.Color(c));
+              atmosphere,0x9dc3ea,0xa3d4f6,0x293c62].map(c=>new T.Color(c));
  const sun=uniform.sunDir518.value,moon=new T.Vector3();
  uniform.moonDir15={value:moon};uniform.dawn15={value:0};
  uniform.weather15={value:cloudAtlas(signal)};
@@ -115,7 +116,7 @@ void main(){
  float rd=distance(d,sunDir518);
  float nearSun=exp(-2.17*rd);
  // Directly facing the sun the warm band is broader and more luminous.
- vec3 clear=mix(vec3(.965,.899,.792),vec3(.393,.797,1.),smoothstep(.0,.17,h));
+ vec3 clear=mix(vec3(.624,.878,.969),vec3(.393,.797,1.),smoothstep(.0,.17,h));
  clear=mix(clear,vec3(.154,.560,.926),smoothstep(.096,.35,h));
  clear=mix(clear,vec3(.061,.282,.66),smoothstep(.25,.83,h));
  vec3 ember=mix(vec3(.996,.53,.292),vec3(1.,.74,.332),nearSun);

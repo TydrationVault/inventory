@@ -1,6 +1,6 @@
 import {floatPose} from './sea-motion.js';
 import {roomTime518} from './waves518.js';
-import {signCanvas,signTexture} from './sign-resolution.js';
+import {signCanvas,signTexture,printLayer} from './sign-resolution.js';
 import {coastInk,weather} from './coast-finish.js';
 import {charterBoat} from './coast-charter.js';
 import {tourStops} from './fishing-route5166.js?v=18cdd21ccb';
@@ -81,7 +81,7 @@ export function batch(){
 }
 export function signInk(canvas,settings={}){
  const ink=coastInk(canvas,{emissiveIntensity:.52,roughness:.84,...settings});
- signTexture(ink.map);
+ signTexture(ink.map);printLayer(ink);
  return ink
 }
 export function sign(parent,w,h,x,y,z,label){

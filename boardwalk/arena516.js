@@ -1,4 +1,4 @@
-import {signCanvas} from './sign-resolution.js';
+import {signCanvas,signTexture,printLayer} from './sign-resolution.js';
 import {uniformMaterial,footfall} from './coast-heroes.js';
 import {ringside,saluteRig} from './ringside.js?v=6e00a677e9';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
@@ -52,6 +52,9 @@ function board(p,x,y,z,w,h,title,sub='',yaw=0,color='#ffca67',size=1024,raised=f
  if(size===384){c.width=W;c.height=H}
  const g=inkContext517(c);
  const plate=new T.Mesh(new T.PlaneGeometry(w,h),g?coastInk(c,{emissiveIntensity:.54,bumpScale:.002}):new MeshStandardMaterial({color:midnight}));
+ // The raised facade letters already stand proud of the timber.
+ // Keep the face bias constant when looking up from under the lintel.
+ if(raised)plate.material.polygonOffsetFactor=0;
  plate.position.set(x,y,z);plate.rotation.y=yaw;p.add(plate);
  function draw(t,l){
   if(!g)return;
@@ -615,6 +618,9 @@ function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=f
  if(g){g.scale(density,density);bake(g,...dims)}
  const ink=g?coastInk(c,{transparent,depthWrite:!transparent,bumpScale:flat?.016:.003,emissiveIntensity:flat?.12:.26}):
   new MeshStandardMaterial({color:midnight,visible:!transparent});
+ // Floor wayfinding and apron decals need the same coverage as vertical
+ // signs but keep their native, aspect-correct arena canvas dimensions.
+ if(g&&flat){signTexture(ink.map);printLayer(ink)}
  const segments=flat&&w>12||h>w*1.35?12:1;
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h,segments,segments),ink);
  mesh.position.set(...at);mesh.rotation.y=yaw;if(flat)mesh.rotateX(-pi/2);

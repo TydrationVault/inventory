@@ -8,6 +8,7 @@ import * as land from './land.js?v=2612271115';
 import {bayPoints,centerZ,radius as hubRadius} from './dock.js?v=7f56554600';
 import {market149,trainer149,kiosks} from './layout.js?v=0728212e06';
 
+import {introductions,recommendation,trail16} from './story-path16.js';
 const PI=Math.PI,ORDER=['kai','pip','marlow','dot','coco','mack','juniper','rosie','rook'];
 const prizes=kiosks.find(k=>k.id==='prizes');
 const beside=(k,u,v)=>[k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c];
@@ -90,9 +91,10 @@ function badgeInk(kind){
  g.strokeStyle=brass;g.lineWidth=4;g.beginPath();g.arc(0,0,lock?46:53,0,PI*2);g.stroke();
  return signInk(c,{transparent:true,depthWrite:false,emissiveIntensity:.7})
 }
-function crew(env,onReady){
+function crew(env,onReady,town){
  const {scene,cam,m,signal,refresh}=env;
  const root=new T.Group();root.name='Stories';scene.add(root);
+ const followPath=trail16(root,env,town);
  const ink={},plane=new T.PlaneGeometry(.62,.62),marks={},figures=[],probe=new T.Vector3();
  let stopped=false,states={},quiet=false,clock=0;
  for(const id of ORDER){
@@ -124,7 +126,7 @@ function crew(env,onReady){
   return depth>-.4&&depth<far&&Math.abs(probe.x)<depth/P[0]+margin&&Math.abs(probe.y)<depth/P[5]+margin
  }
  function tick(t,dt){
-  clock+=dt;
+  clock+=dt;followPath(t,quiet);
   for(const f of figures){
    const {x,y,z,home}=f.d,d=Math.hypot(m.x-x,m.z-z);
    // Never close a footprint around somebody who already stands on it.
@@ -138,7 +140,7 @@ function crew(env,onReady){
    const turn=wrap((close?Math.atan2(m.x-x,m.z-z):home)-f.body.rotation.y);
    f.body.rotation.y+=turn*(1-Math.exp(-dt*5));
    f.age+=dt;
-   if(f.age>(d>24?.066:d>10?.033:0)){
+   if(f.age>=1/60-.0001){
     f.model.act(f.wave>0?'wave':null,1.94-f.wave);
     f.wave=Math.max(0,f.wave-f.age);f.model.update(f.age,0,0);f.age=0
    }
@@ -403,6 +405,9 @@ export function quests517(kit,first){
   rodless=false;const t=tracked();
   if(t&&(!S.target||S.target==='bait'))lead517(aim(t))
  }
+ // Follow the same unlocked cards as the Harbor Book. Never start a second
+ // story system, overwrite a selected errand, or force a paid activity.
+ const opening=()=>recommendation(by,st?.done);
  const past517=()=>list(st?.done).length>0&&(kit.errand?.()?.state||'offer')==='offer';
  function nextUp(){
   // The story the player follows keeps the line. A finished one waits as a mark.
@@ -410,8 +415,8 @@ export function quests517(kit,first){
   if(t?.state==='ready')return {q:t,title:'Go back to '+nameOf(t.person),sub:'“'+t.title+'” is done. Collect your reward.',key:folk[t.person].key};
   if(!t&&errand?.on&&errand.state!=='offer')return {errand:true,title:errand.state==='purchased'?'Bring the twine to Kai':'Help Kai with sail twine',sub:'First errand · Kai pays 15 tickets',key:errand.key};
   if(t){const s=current(t);return {q:t,title:s?.text||t.title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key:aim(t)}}
-  const open=ORDER.flatMap(ofPerson).filter(q=>q.state==='open'),n=open.find(q=>!q.optional)||open[0];
-  if(n)return {q:n,title:nameOf(n.person)+' has a story for you',sub:'“'+n.title+'” · '+pay(n.reward),key:folk[n.person].key};
+  const open=ORDER.flatMap(ofPerson).filter(q=>q.state==='open'),n=opening()||open.find(q=>!q.optional)||open[0];
+  if(n)return {q:n,title:n.id==='kai-01'?'Follow the gold trail to Kai':nameOf(n.person)+' has a story for you',sub:'“'+n.title+'” · '+pay(n.reward),key:folk[n.person].key};
   const wait=quests.filter(q=>q.state==='wait'&&q.opens_at).sort((a,b)=>opensAt(a)-opensAt(b))[0];
   if(wait)return {q:wait,title:'“'+wait.title+'” opens soon',sub:'With '+nameOf(wait.person),clock:wait};
   return {title:'Every page is full',sub:st.book?.all_done||'All nine people know your name.'}
@@ -603,6 +608,8 @@ export function quests517(kit,first){
   const all=sorted(id),errand=id==='kai'&&here&&kit.errand?.();
   // A reward to collect comes first, then the errand, then the stories.
   for(const q of all)if(q.state==='ready')parts.push(story(q,here));
+  const firstHere=all.find(q=>introductions.includes(q.id)&&q.state!=='ready');
+  if(firstHere)parts.push(story(firstHere,here));
   if(errand){
    const n=box('q517-story q517-errand');n.dataset.state=errand.state==='offer'?'open':'active';
    n.append(box('q517-head',box('q517-name',el('small','','First errand'),el('b','','A spool for the sail'))),
@@ -610,7 +617,7 @@ export function quests517(kit,first){
     btn(errand.state==='purchased'?'Give Kai the twine':errand.state==='offer'?'Start the errand':'Continue the errand',errand.open,'primary'));
    parts.push(n)
   }
-  for(const q of all)if(q.state!=='ready')parts.push(story(q,here));
+  for(const q of all)if(q!==firstHere&&q.state!=='ready')parts.push(story(q,here));
   if(!all.length)parts.push(text((p.done||0)>=(p.total||15)?'You finished every story with '+nameOf(id)+'.':'Nothing new right now. Check the Harbor Book for the next step.'));
   parts.push(week(id),finished(id));
   return parts.filter(Boolean)
@@ -814,7 +821,11 @@ export function quests517(kit,first){
   kit.balance(r);
   moving=true;await pull();moving=false;
   if(!S.target){const t=tracked(),e=kit.errand?.();if(t)lead517(aim(t));else if(e?.on&&e.state!=='offer')kit.aim(e.key)}
+  // If the answer to a claim was lost, the refreshed book still owns the handoff.
+  const go=opening(),handoff=introductions.includes(q.id)&&list(st.done).includes(q.id)&&!tracked();
+  if(handoff&&go&&!S.target&&!S.surf?.active&&!S.navOff)lead517(aim(go));
   const met=list(r.unlocked).map(x=>x.id).filter(id=>folk[id]);
+  if(handoff&&go&&!met.includes(go.person))met.unshift(go.person);
   const paid=r.paid?'+ '+pay(r.paid):'Already in your bag';
   if(S.panel!==w&&S.panel){receipt(paid,true);return}
   const party=box('q517-yay',el('small','','Story complete'),el('b','',q.title),el('strong','',paid));
@@ -822,6 +833,8 @@ export function quests517(kit,first){
   if(r.paid?.treats_as_tickets)party.append(el('p','','Your treat bag is full, so '+(r.paid.treats_as_tickets===1?'1 treat was':r.paid.treats_as_tickets+' treats were')+' paid in tickets.'));
   if(r.all_done)party.append(el('p','',typeof r.all_done==='string'?r.all_done:'Every page of the Harbor Book is full.'));
   const cards=[party];
+  if(q.id==='juniper-01')cards.push(btn('Explore the Boardwalk',close,'primary'),btn('Choose a story',()=>book()));
+  if(q.id==='kai-01')party.append(el('small','','The Lagoon Bubble costs 50 tickets. A surfboard rental is 15 and an ATV is 25.'));
   for(const id of met){
    const c=box('q517-meet',face(id),box('q517-info',el('b','',nameOf(id)+' wants to meet you'),el('small','',folk[id].learn)),btn('Show me',()=>track(folk[id].key),'primary'));
    cards.push(c)
@@ -841,13 +854,13 @@ export function quests517(kit,first){
  };
  const seenCards=new Set();
  function teach(q){
-  if(!q)return;
+  if(!q||introductions.includes(q.id))return;
   const say=(key,title,info,tip,kicker=nameOf(q.person)+' · Story')=>{
    if(seenCards.has(key))return;seenCards.add(key);
    window.bwRead149?.({key,version:1,valid:()=>alive()&&A.world()&&!S.panel,title,text:info,detail:tip,kicker,label:'Got it'})
   };
   const mode=window.BWPad?.mode?.();
-  say('story.book','Your story line','The line at the top shows your next step and counts along. Tap it to open the Harbor Book.',
+  say('story.book','Your story line','The line at the top shows your next step. '+(mode==='touch'?'Tap it to open the Harbor Book.':'Open the Harbor Book for details.'),
    mode==='touch'?'Find it in Map too. The small button folds the line away.':mode==='pad'?'Find it in Map or in the Quick menu too.':'Press J for the Harbor Book.');
   const s=current(q),l=s&&lessonsFor[s.event];
   if(l)say(...l)
@@ -905,7 +918,8 @@ export function quests517(kit,first){
   if(!alive())return;
   drill();
   const busyNow=!st||!loose()||!!A.flag('fishing')||!!S.request||!!S.petGuide||!!town.entering;
-  const hide=busyNow||root.classList.contains('vl-on');
+  const explore=!tracked()&&list(st?.done).includes('juniper-01')&&!kit.errand?.()?.on;
+  const hide=busyNow||explore||root.classList.contains('vl-on');
   if(tray.hidden!==hide){tray.hidden=hide;root.classList.toggle('q517-on',!hide);if(!hide){place();watch()}}
   if(world)world.quiet=!!root.querySelector('.bw512-tour,.bw513-live');
   if(hide)return;
@@ -1127,7 +1141,7 @@ export function quests517(kit,first){
   return {...(out||d),meters:Math.round(Math.hypot(p[0]-m.x,p[1]-m.z)),hint:near?(gate==='jumpSpot'?'Jump over the rail and swim':'Swim straight out'):d.hint||'Head for the water first'}
  }
  if(town.env517)town.route=route;
- const world=town.env517?crew(town.env517):null;
+ const world=town.env517?crew(town.env517,null,town):null;
  town.people517=world;
  window.addEventListener('bwinputchange',()=>{
   if(!panel)return;
@@ -1165,24 +1179,33 @@ export function quests517(kit,first){
   },
   // On entry the followed story wins over the first errand and old arrows.
   // Somebody who has finished stories is past an errand that never started.
-  leads(k){const t=tracked();return k===undefined?!!t||past517():!!t&&aim(t)===k},
+  leads(k){const t=tracked();return k===undefined?!!t||!!opening()||past517():!!t&&aim(t)===k},
   entry(){
    const t=tracked();if(S.surf?.active)return;
-   if(!t){if(past517()&&S.target==='kaiGuide')lead517(null);return}
+   if(!t){
+    const q=opening(),e=kit.errand?.();
+    if(e?.on&&e.state!=='offer')return;
+    if(q&&!S.navOff&&(!S.target||S.target==='kaiGuide'||S.target===led))lead517(aim(q));
+    else if(!q&&past517()&&S.target==='kaiGuide')lead517(null);
+    return
+   }
    if(!S.target||['kaiGuide','market','cans','wheel516'].includes(S.target))lead517(aim(t))
   },
+  get opening(){return !!opening()||introductions.includes(tracked()?.id)},
+  get firstSteps(){return opening()?.id==='kai-01'&&!tracked()},
   stops:()=>Object.keys(stops),
-  arrived:(k,m)=>k.startsWith('bay')&&stops[k]?bayPoints[A.world()?.nearby?.()?.spot]?.number===bayPoints[Number(k.slice(3))-1]?.number:!!stops[k]&&m<=Math.min(3,stops[k][2]),
+  arrived:(k,m)=>k==='dotGuide'||k==='juniperGuide'?town.near?.()?.person===personAt(k):k.startsWith('bay')&&stops[k]?bayPoints[A.world()?.nearby?.()?.spot]?.number===bayPoints[Number(k.slice(3))-1]?.number:!!stops[k]&&m<=Math.min(3,stops[k][2]),
   // Most new stops have nothing to press. Null keeps the normal words.
   here(k){
    if(!stops[k]||k.startsWith('bay')||town.near())return null;
+   if(k==='dotGuide'||k==='juniperGuide')return 'Walk closer to '+nameOf(personAt(k));
    return k.startsWith('gear')?'Right below you':'This is the spot'
   },
   // Home doors clear the arrow. Outside again it goes on with the story.
-  outside(){const t=tracked();if(t&&t.state!=='open'&&!S.target&&!town.room)lead517(aim(t))},
+  outside(){const t=tracked()||opening();if(t&&!S.target&&!town.room&&!S.navOff)lead517(aim(t))},
   // Walking off keeps the arrow while the step has not counted yet.
   keeps(k){
-   const t=tracked(),s=t&&current(t);if(!t)return false;
+   const t=tracked(),s=t&&current(t);if(!t)return !!opening()&&aim(opening())===k;
    if(t.state==='active'&&s&&tour(s))return tour(s).includes(k)&&!beenAt(t,s).includes(k);
    if(k!==aim(t))return false;
    return t.state==='ready'||!!s&&!best(s).have

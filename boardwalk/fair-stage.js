@@ -1,4 +1,4 @@
-import {signCanvas} from './sign-resolution.js';
+import {signCanvas,signTexture} from './sign-resolution.js';
 import {letter} from './label-art.js';
 // Movable props share the booth's own coordinate frame, lighting and camera.
 // Projection and picking are mutual inverses, including rotated stands on the pier.
@@ -135,7 +135,7 @@ function labels(centers,y,h,r,soda){
    }
    c.translate(0,256)
   }
- });map.anisotropy=4;
+ });signTexture(map);
  return printed(g,map,{roughness:.69})
 }
 function can(idle){
@@ -180,7 +180,7 @@ function goal(){
    c.restore()
   }
  });
- const pane=printed(new T.PlaneGeometry(1.85,1.12),enamel,{opacity:.9,transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.35});
+ const pane=printed(new T.PlaneGeometry(1.85,1.12),signTexture(enamel),{opacity:.9,transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.35});
  pane.position.set(0,1.98,-.404);g.add(pane);
  for(const x of [-.925,.925])b.box(x,1.98,-.46,.06,1.17,.12,blue);
  for(const y of [1.425,2.535])b.box(0,y,-.46,1.91,.06,.12,blue);
