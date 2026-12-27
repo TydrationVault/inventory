@@ -1,7 +1,6 @@
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Reuse its stair buffers. No second download, separate meshes or extra draws.
 import {flights,risers,lift517,entranceWidth} from './land.js?v=2612271115';
-import {towerShift} from './beach.js?v=7f56554600';
 import {buildDock} from './dock.js?v=7f56554600';
 
 export function upgradeCoast(p,color,norm,idx){
@@ -76,15 +75,13 @@ export function upgradeCoast(p,color,norm,idx){
  move(262668,264151,.37,23);
  move(264151,265634,-.37,13);
  for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]);
- // Whole lifeguard tower, including stair and roof flag, in coast.bin.
- move(295868,300520,...towerShift);
+ // The coastal kit builds the replacement tower at towerShift.
  // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
  move(300520,303126,-19,0);
  move(312725,314089,19,21);
  move(315125,316161,50,1); // beach ball clear of the sand passage
  // Move floor, ramp, roof, shell, stock and stools as one unit.
- move(305754,311033,12.5,15.5);
- raise(306992,310427,1.72,2.41,1.41); // beach bar
+ // The deck and six stools now share the Tiki roof batch.
  for(const [a,b] of [[300520,301884],[303126,304490],[312725,314089]])raise(a,b,.25,1.4,1);
  // Anchor sidewalk seats against fenced stretches between the crossings.
  move(185681,186561,-5,-.6);
@@ -193,6 +190,8 @@ export function upgradeCoast(p,color,norm,idx){
  let end=0;
  for(let i=0;i<cursor;i+=3){
   const a=idx[i],b=idx[i+1],c=idx[i+2];
+  if(a>=305754&&a<311033)continue; // Replaced beach bar.
+  if(a>=295868&&a<300520)continue; // Original lookout, stairs and pennant.
   // Omit the two low steps at the viewers. Their eyepieces are at
   // standing height and the promenade stays clear across six metres.
   if(a>=263969&&a<264151||a>=265452&&a<265634)continue;

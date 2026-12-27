@@ -78,7 +78,7 @@ export function lightPier(scene,p,idx,uniform){
   }
  }
  for(const [x,y,z] of lampPositions)lantern(x,y,z,.98);
- const post=b.staticMesh(scene);post.name='Boardwalk • lantern frames';post.castShadow=true;
+ const post=b.staticMesh(scene);post.name='Boardwalk • lantern frames';post.castShadow=false;
  // Billboards for the glass glow reuse the existing pane draw. A red
  // marker on six coincident vertices identifies each halo to the shader.
  headings.push([-52,13.05,118]);

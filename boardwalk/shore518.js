@@ -145,7 +145,7 @@ function directory(scene,x,y,z,side,rows,gateway=false){
  geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));
  geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
  group.add(new T.Mesh(geometry,signInk(c)));
- frame.mesh(group).castShadow=true
+ frame.mesh(group).castShadow=false
 }
 function wayfinding(scene){
  const frame=batch();

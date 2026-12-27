@@ -1,4 +1,4 @@
-import {courses,beside,ramps518} from './courses518.js';
+import {courses,beside} from './courses518.js';
 import {batch} from './tackle.js?v=2612271115';
 
 export const timeText=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+Math.floor(ms%1000/100);
@@ -13,70 +13,34 @@ export function countdown(kind,x,z,air,left,dt){
  if(!c||beside(c.gates,x,z,c.margin,true)||beside(c.entry,x,z,c.margin))return 3;
  return air?left:Math.max(0,left-dt)
 }
-function track(scene,kind){
- const c=courses[kind],jet=kind==='ski',line=jet?5:3.75,b=batch();
+function jetCourse(scene){
+ const c=courses.ski,line=5,b=batch();
  const navy=0x102d46,white=0xfff5d5,orange=0xfe6c27,cyan=0x1cb2c2;
  const post=(x,z,r,y,h,color)=>b.tube(x,y,z,x,h,z,r,r*.83,color,6);
- const stripe=(x,z,dx,dz,w,h,tint)=>{
-  const len=Math.hypot(dx,dz),u=dz*w/len,v=-dx*w/len;
-  b.panel([x-u,h,z-v],[x+u,h,z+v],[x+dx+u,h,z+dz+v],[x+dx-u,h,z+dz-v],tint)
- };
  function marker(x,z,primary){
-  if(jet){
-   post(x,z,.37,-.25,.41,primary);post(x,z,.26,.4,.53,white);post(x,z,.22,.52,.76,primary)
-  }else{
-   post(x,z,.067,0,1.84,white);
-   b.tri([x,1.81,z],[x,1.32,z],[x+.20,1.72,z+.71],primary)
+  post(x,z,.37,-.25,.41,primary);post(x,z,.26,.4,.53,white);post(x,z,.22,.52,.76,primary)
+ }
+ for(let i=0;i<c.entry.length-1;i++){
+  const [x,z]=c.entry[i],[X,Z]=c.entry[i+1],dx=X-x,dz=Z-z;
+  const count=Math.ceil(Math.hypot(dx,dz)/6);
+  for(let j=0;j<count;j++){
+   const u=x+dx*(j+.5)/count,v=z+dz*(j+.5)/count;
+   if(!(u< -49&&v<66))marker(u,v,cyan)
   }
  }
- const ribbon=(points,closed)=>{
-  for(let i=0;i<points.length-Number(!closed);i++){
-   const [x,z]=points[i],[X,Z]=points[(i+1)%points.length],dx=X-x,dz=Z-z,len=Math.hypot(dx,dz);
-   const a=dx/len,d=dz/len;
-   if(!jet){
-    const edge=t=>[x+line*Math.cos(t),.018,z+line*Math.sin(t)];
-    for(let j=0;j<16;j++)b.tri([x,.018,z],edge(j*Math.PI/8),edge((j+1)*Math.PI/8),0xae7440);
-    stripe(x,z,dx,dz,line,.018,0xae7440);
-    for(const side of [-1,1])stripe(x+side*d*2.85,z-side*a*2.85,dx,dz,.09,.024,0x8e572e)
-   }
-   const count=Math.ceil(len/(jet?6:3));
-   for(let j=0;j<count;j++){
-    const X=x+dx*(j+.5)/count,Z=z+dz*(j+.5)/count;
-    if(jet&&!closed&&!(X< -49&&Z<66))marker(X,Z,cyan);
-    else if(!jet)stripe(X-a*.55,Z-d*.55,a*1.1,d*1.1,.062,.032,white)
-   }
-   if(closed){
-    const [p,q]=points[(i+points.length-1)%points.length],l=Math.hypot(X-p,Z-q);
-    for(const side of [-1,1])marker(x+side*(Z-q)*line/l,z-side*(X-p)*line/l,orange)
-   }
-  }
- };
- ribbon(c.gates,true);ribbon(c.entry,false);
- const [x,z]=c.gates[0],height=jet?3.7:3.4;
+ for(let i=0;i<c.gates.length;i++){
+  const n=c.gates.length,[x,z]=c.gates[i],[X,Z]=c.gates[(i+1)%n];
+  const [p,q]=c.gates[(i+n-1)%n],l=Math.hypot(X-p,Z-q);
+  for(const side of [-1,1])marker(x+side*(Z-q)*line/l,z-side*(X-p)*line/l,orange)
+ }
+ const [x,z]=c.gates[0],height=3.7;
  for(const side of [-1,1])post(x,z+line*side,.09,-.35,height+.63,navy);
- for(let i=0;i<20;i++)for(let j=0;j<2;j++){
-  const col=(i+j)%2?navy:white;
-  b.box(x,height+.32*j,z-line+line*(i+.5)/10,.07,.32,line/10,col);
-  if(!jet)b.box(x+j*.32,.054,z-line+line*(i+.5)/10,.32,.02,line/10,col)
- }
- if(!jet)for(const {x,z,side,width,length,height,lip} of ramps518){
-  const D=width/2;
-  for(const d of [-D,D])b.tri([x,0,z+d],[lip,height,z+d],[lip,0,z+d],navy);
-  b.box(lip,height*.5,z,.05,height,width,orange);
-  for(let i=0;i<14;i++){
-   const p=t=>[x+side*length*t/14,.04+height*t/14];
-   b.panel([...p(i),z-D],[...p(i+1),z-D],[...p(i+1),z+D],[...p(i),z+D],i%2?0xcc9055:0xdeab6c)
-  }
-  for(let j=0;j<2;j++)for(const d of [-1,1]){
-   const p=(u,w)=>[x+side*u,.073+height*u/length,z+d*w];
-   const t=1.9+j*1.15;
-   b.panel(p(t,0),p(t+.45,0),p(t-.35,1.26),p(t-.8,1.26),navy)
-  }
- }
- const mesh=b.mesh(scene);mesh.name=jet?'Marina • offshore circuit':'Sandbar • dirt circuit';return mesh
+ for(let i=0;i<20;i++)for(let j=0;j<2;j++)
+  b.box(x,height+.32*j,z-line+line*(i+.5)/10,.07,.32,line/10,(i+j)%2?navy:white);
+ const mesh=b.mesh(scene);mesh.name='Marina • offshore circuit';return mesh
 }
 export function race518({scene,cam,root,signal,m,patrol,send}){
- const tracks={atv:track(scene,'atv'),ski:track(scene,'ski')};
+ const tracks={atv:scene.userData.dirt5182,ski:jetCourse(scene)};
  const pointer=batch();
  for(const dx of [-1,1])pointer.panel([0,0,0],[dx*.92,.69,0],[dx*.92,1.15,0],[0,.49,0],0xffd354);
  const arrow=pointer.mesh(scene,true);arrow.visible=false;
@@ -147,7 +111,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  signal.addEventListener('abort',()=>{hud.remove();warning.remove()},{once:true});
  return {packet,tick,sync,dispose(){
   hud.remove();warning.remove();
-  for(const mesh of [tracks.atv,tracks.ski,arrow]){
+  for(const mesh of [tracks.ski,arrow]){
    mesh.removeFromParent();mesh.geometry.dispose();
    for(const m of [mesh.material].flat())m?.dispose()
   }

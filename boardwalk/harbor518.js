@@ -2,7 +2,6 @@
 // extended docks add no texture allocations or additional materials.
 import {fingers,moor} from './fishing-route5166.js?v=18cdd21ccb';
 import {pierPiles} from './beach.js?v=7f56554600';
-import {metalType} from './metal-type.js?v=7f56554600';
 
 const oak=0xc08b58,cedar=0x7e4831,ink=0x153954,sea=0x247195,
  brass=0xefb05a,rope=0xf5d8a6,cream=0xfff2d7,red=0xd2473c;
@@ -170,61 +169,4 @@ export function buildHarbor({face,box,post}){
   box(x+Math.sin(a+tau/24)*1.8,12.69,z+Math.cos(a+tau/24)*1.8,.988,.065,.059,ink,-a-tau/24)
  }
  drum(13.79,13.95,1.38,1.38,ink);drum(13.95,14.89,1.41,.12,red);drum(14.89,15.41,.109,.05,brass);
-
- // Flapped sun canopies and raised letters on both approaches to the huts.
- function hut(x,z,name,paint){
-  box(x,.47,z,3.96,.94,1.97,paint);
-  box(x,.14,z,4,.1,2,ink);
-  box(x,.97,z,4,.108,2,oak);
-  for(const u of [-1.88,1.88])for(const v of [-.884,.884])box(x+u,1.91,z+v,.124,1.83,.122,cedar);
-  box(x,2.78,z,4.26,.14,.06,cedar);
-  for(const s of [-1,1]){
-   for(let i=0;i<12;i++){
-    const X=x-2.33+i*.389,C=i%2?cream:paint;
-    const a=[X,2.88,z],b=[X,2.51,z+s*1.34],c=[X+.39,2.51,z+s*1.34],d=[X+.39,2.88,z];
-    face(C,a,b,c,d);face(C,d,c,b,a);
-    box(X+.1945,2.435,z+s*1.34,.389,.15,.043,C)
-   }
-   box(x,2.946,z+s*1.33,4.18,.77,.10,ink);
-   for(const y of [2.594,3.298])box(x,y,z+s*1.386,4.17,.048,.031,brass);
-   // Trim only, no hidden side walls for the relief type.
-   const tx=([u,h,d])=>[x+s*u,h,z+s*d];
-   const type={panel(a,b,c,d,C){
-    if(a[2]!==b[2])return;
-    const [A,B,D,E]=[a,b,c,d].map(tx);
-    if(a[0]===b[0])face(C,B,D,E);
-    else if(c[0]===d[0])face(C,A,B,D);
-    else face(C,A,B,D,E)
-   }};
-   metalType(type,name,0,2.948,1.388,name==='MARINA'?2.45:3.76,.422,.01,.14,true);
-   // Each counter carries its own livery, visible from the beach and sea.
-   const badge=(c,...pts)=>face(c,...pts.map(([u,h])=>tx([u,h,.991])));
-   if(name==='ATV RENTALS'){
-    for(let j=0;j<3;j++)for(let i=0;i<18;i++){
-     const u=(i-9)*.213,h=.226+j*.213;
-     badge((i+j)%2?cream:ink,[u,h],[u+.213,h],[u+.213,h+.213],[u,h+.213])
-    }
-   }else if(name==='MARINA'){
-    for(let i=-3;i<=3;i++){
-     const u=i*.526;
-     badge(i%2?cream:red,[u-.223,.858],[u,.346],[u+.223,.858])
-    }
-   }else{
-    for(let j=0;j<2;j++)for(let i=0;i<36;i++){
-     const u=i*.107-1.926,v=u+.107,h=.392+j*.217;
-     const wave=x=>h+.095*Math.sin(x*6);
-     badge(j?cream:ink,[u,wave(u)],[v,wave(v)],[v,wave(v)+.108],[u,wave(u)+.108])
-    }
-   }
-  }
-  for(let i=-1;i<=1;i++){
-   const X=x+.971*i;
-   box(X,1.277,z,.623,.54,.48,ink);
-   box(X,1.309,z,.632,.427,.489,paint);
-   box(X,1.572,z,.647,.093,.5,brass)
-  }
- }
- hut(center+1,41,'MARINA',0x246da0);
- hut(-63,33,'ATV RENTALS',0xe77f27);
- hut(65,42,'SURF SCHOOL',0x0b928c)
 }

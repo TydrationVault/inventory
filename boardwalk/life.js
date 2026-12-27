@@ -56,7 +56,17 @@ async function scenery(signal){
   geo.setAttribute('position',new T.BufferAttribute(pos,3));
   geo.setAttribute('normal',new T.BufferAttribute(normal,3,true));
   geo.setAttribute('color',new T.BufferAttribute(rgb,3));
-  geo.setIndex(new T.BufferAttribute(triangles,1));
+  // Replace only the static Surf School rack. Kai's moving board
+  // and the other three beach sectors stay on their own transforms.
+  let count=triangles.length;
+  if(i===3){
+   count=0;
+   for(let k=0;k<triangles.length;k+=3){
+    if(points[triangles[k]*3+2]/q<17)continue;
+    triangles[count++]=triangles[k];triangles[count++]=triangles[k+1];triangles[count++]=triangles[k+2]
+   }
+  }
+  geo.setIndex(new T.BufferAttribute(triangles.subarray(0,count),1));
   models.push(geo)
  }
  return models
@@ -70,7 +80,7 @@ export async function life(scene,signal,audio){
   const paint=new T.MeshLambertMaterial({vertexColors:true});
   for(const model of models){
    const mesh=new T.Mesh(model,paint);
-   mesh.receiveShadow=mesh.castShadow=true;mesh.name='Beach accessories';scene.add(mesh)
+   mesh.receiveShadow=true;mesh.castShadow=false;mesh.name='Beach accessories';scene.add(mesh)
   }
  }catch(e){signal.throwIfAborted();console.warn('Beach furniture unavailable',e.message)}
  return function update(time,dt,cam,me,others,aim,quiet=false,self=null){

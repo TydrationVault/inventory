@@ -1,3 +1,4 @@
+import {mobile,pixelRatio} from './coast-performance.js';
 import {watchPlayers} from './spectator518.js';
 import {shoreTools} from './shoretools173.js?v=173';
 import {charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
@@ -125,7 +126,7 @@ function fittingFrames517(renderer,signal){
    if(!ctx||renderer.getContext().isContextLost())throw Error('Preview unavailable');
    const w=canvas.clientWidth,h=canvas.clientHeight;
    if(!w||!h)return;
-   const density=Math.min(1.5,devicePixelRatio||1,source.width/w,source.height/h,Math.sqrt(210000/(w*h)));
+   const density=Math.min(1.5,pixelRatio(),source.width/w,source.height/h,Math.sqrt(210000/(w*h)));
    const x=Math.max(1,Math.floor(w*density)),y=Math.max(1,Math.floor(h*density));
    if(canvas.width!==x)canvas.width=x;
    if(canvas.height!==y)canvas.height=y;
@@ -1069,15 +1070,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);
    // Match the display up to native 4K on desktop. Keep a smaller backing
    // buffer on phones and let Light mode explicitly trade detail for speed.
-   const compact=matchMedia('(pointer: coarse)').matches||w<760;
+   const compact=mobile()||w<760;
    // Reserve space for the second WebGL context before the invitation,
    // including while the phone keyboard changes the visual viewport.
    hallBuffer517=!!window.hall516?.inside;
    const duel=hallBuffer517&&!!fitting517;
    const budget=duel?850000:prefs.light?1100000:compact?2350000:8294400;
-   const dpr=Math.min(devicePixelRatio||1,prefs.light?1.15:duel?1.5:compact?2.5:2,
+   const dpr=Math.min(pixelRatio(),prefs.light?1.15:duel?1.5:2,
      Math.sqrt(budget/(w*h)),renderer.capabilities.maxTextureSize/Math.max(w,h));
-   const ratio=prefs.light?dpr:Math.max(.7,dpr*adaptive);
+   const ratio=prefs.light?dpr:Math.min(dpr,Math.max(.7,dpr*adaptive));
    if(restored===true||width!==w||height!==h||renderer.getPixelRatio()!==ratio)
     renderer.setDrawingBufferSize(w,h,ratio);
    width=w;height=h;

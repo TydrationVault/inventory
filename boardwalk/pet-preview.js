@@ -1,3 +1,4 @@
+import {pixelRatio} from './coast-performance.js';
 import * as T from './three.js?v=18a1fb25';
 import {petArt} from './pet-art.js?v=18cdd21ccb';
 
@@ -25,7 +26,7 @@ export function previewDog(host,breed,{color,name,onReady,onError,onSpin}){
   if(dead)return;
   const w=host.clientWidth,h=host.clientHeight;
   if(!w||!h)return;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
+  renderer.setPixelRatio(Math.min(pixelRatio(),1.8));
   renderer.setSize(w,h,false);
   const ratio=w/h,unit=dog.height;
   // Include ears and tail at every angle, even with the portrait canvas.

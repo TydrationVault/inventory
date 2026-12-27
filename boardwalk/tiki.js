@@ -1,7 +1,8 @@
 // The existing beach bar mesh is centered on (27.5, 27.5). Local +Z is the ramp.
 // Each static batch draws once. Coco uses separate head, bill and wing pivots.
 import * as T from './three.js?v=18a1fb25';
-import {batch,signInk} from './tackle.js?v=2612271115';
+import {weather,coastInk as signInk} from './coast-finish.js';
+import {batch} from './tackle.js?v=2612271115';
 
 const deep=0x092b43,ink=0x112033,teal=0x007f75,leaf=0x13b984,lime=0x98d83b,cream=0xfff3cb,
       amber=0xffba36,coral=0xf35142,red=0xaf3931,plum=0xa6205a,pink=0xff6681,white=0xfffffe,pi=Math.PI;
@@ -100,10 +101,10 @@ function barSigns(root){
  }
  const frontInk=paint(true),sideInk=paint(false);
  for(const dir of [0,-1,1]){
-  const front=dir===0,w=front?6.13:4.07,h=front?1.65:2.15;
+  const front=dir===0,w=front?6.13:4.07,h=front?1.31:2.15;
   const stand=new T.Group(),carve=batch();
   stand.name='Tiki menu • '+(front?'ocean':dir<0?'pier':'beach');
-  stand.position.set(dir*4.59,front?3.637:3.18,front?3.665:0);
+  stand.position.set(dir*4.59,front?4.14:3.18,front?3.91:0);
   stand.rotation.y=dir*pi/2;root.add(stand);
   const face=new T.Mesh(new T.PlaneGeometry(w,h),front?frontInk:sideInk);
   face.position.z=.065;stand.add(face);
@@ -125,65 +126,15 @@ function barSigns(root){
     flower(carve,s*(w*.5+.17),.16,.152,.113)
    }
   }
-  carve.mesh(stand).castShadow=true
+  carve.mesh(stand).castShadow=false
  }
 }
 function barArt(root){
- const b=batch(),lit=batch();
- // Timber counter with enamel trim and an engraved wave motif.
- for(let i=-13;i<=13;i++)b.box(i*.224,1.037,2.436,.215,.807,.042,i%2?0x0e7d73:0x0a706e);
- for(const y of [.658,1.44])b.box(0,y,2.47,6.108,.064,.074,amber);
- b.box(0,1.525,2.43,6.16,.104,.121,0xda8833);
- b.box(0,.472,2.5,6.09,.084,.047,deep);
- for(let i=-8;i<8;i++){
-  const y=1.04,z=2.463,x=i*.376;
-  for(const h of [-.055,.055])for(const k of [0,1])
-   b.tube(x+.188*k,y+h+(k?.09:-.09),z,x+.188*(k+1),y+h+(k?-.09:.09),z,.022,.022,h>0?amber:0x60dec4,5)
- }
+ const b=batch();
  for(let i=0;i<3;i++)cup(b,Object.keys(colors)[i],1.16+.4*i,1.73,2.07,1.31);
- // A timber perch keeps Coco grounded when seen around the side.
- b.tube(0,.45,1.19,0,1.028,1.19,.121,.103,0x9b5c31,10);
- b.tube(0,.45,1.19,0,.505,1.19,.322,.269,deep,12);
- b.tube(0,1.018,1.19,0,1.101,1.19,.366,.37,0xce8546,12);
- b.tube(0,1.076,1.19,0,1.117,1.19,.373,.373,amber,12);
- for(const side of [-1,1]){
-  oval(b,side*.149,1.146,1.283,.115,.045,.159,amber);
-  b.tube(side*.149,1.144,1.193,side*.149,1.316,1.193,.055,.061,0xff9823)
- }
- // Fruit pyramids in two wood crates.
- for(const x of [-2.32,-1.49]){
-  b.box(x,1.63,2.02,.768,.174,.57,0xb96a2d);
-  for(let j=0;j<3;j++)for(let i=0;i<3-j;i++)
-   oval(b,x+(i-1+j*.5)*.235,1.75+j*.184,2.12-j*.06,.136,.13,.129,x< -2?amber:lime,7,4)
- }
- for(const side of [-1,1]){
-  // Tapered carved posts and bands of rope, lit from the eaves.
-  const x=side*3.85;
-  b.tube(x,.44,2.85,x,4.52,2.85,.174,.136,0x975129);
-  for(const y of [.58,1.14,1.91,2.44,2.56,3.49,3.61,4.25])b.tube(x,y,2.85,x,y+.072,2.85,.202,.202,y<2?amber:0xd99a54);
-  for(const h of [1.35,1.69,2.15,2.88,3.22]){
-   b.tri([x-.185,h,3.046],[x+.185,h,3.046],[x,h+.238,3.046],teal);
-   b.tri([x-.113,h+.062,3.049],[x+.113,h+.062,3.049],[x,h+.182,3.049],amber)
-  }
-  for(const [i,c] of [[0,0xffa53f],[1,0xff6a50],[2,0x4feab8]]){
-   const X=side*(2.56+.425*i),y=3.265+.157*i;
-   b.tube(X,4.48,2.87,X,y,2.87,.017,.017,deep);
-   oval(lit,X,y,2.87,.167,.212,.167,c,8,6);
-   for(const dy of [-.21,.199])b.tube(X,y+dy-.015,2.87,X,y+dy+.015,2.87,.086,.086,deep);
-   for(const dy of [-.085,.085])b.tube(X,y+dy-.01,2.87,X,y+dy+.01,2.87,.16,.16,cream)
-  }
-  for(let i=0;i<22;i++){
-   const x=(i-10.5)*.406,y=4.44-.039*((i+10)%3),z=side*3.45;
-   b.tri([x-.23,4.62,z],[x+.23,4.62,z],[x+.02,y-.175,z+side*.1],i%2?0xf2ba57:0xe5a552)
-  }
-  if(side>0)for(let i=-7;i<=7;i++){
-   const y=j=>3.244-.236*Math.abs(Math.sin(j*.71));
-   if(i<7)b.tube(i*.546,y(i),2.815,(i+1)*.546,y(i+1),2.815,.012,.012,deep,5);
-   oval(lit,i*.546,y(i)-.052,2.815,.053,.07,.053,0xffe298,6,4)
-  }
- }
  barSigns(root);
- b.mesh(root).castShadow=true;lit.mesh(root,true)
+ b.mesh(root);
+ weather(root,'wood')
 }
 function bartender(root){
  const body=new T.Group(),head=new T.Group();root.add(body);body.add(head);
@@ -217,6 +168,7 @@ function bartender(root){
   for(let i=0;i<3;i++)oval(wing,k*(.095+.109*i),-.256+i*.04,-.029,.088,.172,.125,i===2?0x24689f:0x235380);
   const arm=wing.mesh(body);arm.position.set(k*.335,1.922,.04);wings.push(arm)
  }
+ weather(body,'fabric');
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let talking=0,near=false;
  return {speak(){talking=2.9},animate(t,dt,m){
@@ -296,7 +248,7 @@ export function tiki({scene,player,m,me,others,views,audio}){
    if(prop&&prop.rig!==rig){clearPeer(id);prop=null}
    if(!rig||!actor.model.grip||!state.key)continue;
    if(!prop){
-    const b=batch();cup(b,state.key);const item=b.mesh(scene);
+    const b=batch();cup(b,state.key);const item=weather(b.mesh(scene),'glass');
     item.name="Friend · "+state.key;item.visible=false;
     props.set(id,prop={rig,key:state.key,glass:item})
    }
@@ -311,7 +263,7 @@ export function tiki({scene,player,m,me,others,views,audio}){
  }
  function release(node){
   if(!node)return;
-  node.removeFromParent();node.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()})
+  node.removeFromParent();node.traverse(o=>{o.geometry?.dispose();if(!o.material?.userData.coastShared)o.material?.map?.dispose();o.material?.dispose()})
  }
  function drop(){
   release(glass);glass=null;held=null;sipPose=false;
@@ -325,7 +277,7 @@ export function tiki({scene,player,m,me,others,views,audio}){
   if(key===held&&glass&&until>Date.now())return;
   drop();
   if(!Object.hasOwn(colors,key)||until<=Date.now())return;
-  const b=batch();cup(b,key);glass=b.mesh(scene);glass.visible=false;glass.name='Coco '+key;held=key
+  const b=batch();cup(b,key);glass=weather(b.mesh(scene),'glass');glass.visible=false;glass.name='Coco '+key;held=key
  }
  function tick(t,dt,busy){
   peersTick();

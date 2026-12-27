@@ -292,7 +292,7 @@ function build(scene,k,lamps){
   b.tri([s*1.89,4.133,-1.315],[s*1.89,3.916,-1.315],[s*1.52,4.022,-1.315],ivory);
   ball(lit,s*1.89,4.24,-1.32,.038,pale,7)
  }
- if(k.id==='prizes'){const merch=batch();prizes(merch);merch.mesh(display).castShadow=true}
+ if(k.id==='prizes'){const merch=batch();prizes(merch);merch.mesh(display).castShadow=false}
  else dressCounter(display,k.id);
  bake(canopy);
  if(roofLights.length)group.userData.updateRoof=bulbs(canopy,roofLights);

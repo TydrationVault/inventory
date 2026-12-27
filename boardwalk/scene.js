@@ -1,3 +1,10 @@
+import {mobile} from './coast-performance.js';
+import {buildTiki} from './coast-tiki.js';
+import {buildSchool} from './coast-school.js';
+import {coastalKit} from './coast-kit.js';
+import {buildServices} from './coast-services.js';
+import {buildRescue} from './coast-rescue.js';
+import {buildTrack} from './coast-track.js';
 import {waveVertex518,roomTime518} from './waves518.js';
 import {avenue} from './esplanade.js?v=2612271115';
 import {metalType} from './metal-type.js?v=7f56554600';
@@ -261,11 +268,21 @@ export async function coast(scene,renderer,signal){
  light.castShadow=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  Object.assign(light.shadow.camera,{left:-156,right:156,top:111,bottom:-111,near:12,far:430});
- light.shadow.camera.updateProjectionMatrix(); light.shadow.mapSize.set(2048,2048);light.shadow.bias=-.00032;light.shadow.normalBias=.087;
+ light.shadow.camera.updateProjectionMatrix(); const shadowSize=mobile()?1024:2048;light.shadow.mapSize.set(shadowSize,shadowSize);light.shadow.bias=-.00032;light.shadow.normalBias=.087;
  const fill=new T.HemisphereLight(0xfff3ff,0xffccbd,1.60);
  scene.add(light,light.target,fill);
  scene.fog=new T.FogExp2(0xffd7bf,.0088);
  entrance(scene);
+ const shore=coastalKit(scene,signal);
+ buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
+ const trail=buildTrack(shore);
+ trail.name='Sandbar • dirt circuit';
+ // Both the world and the preview share this scenery. The race controller
+ // only changes visibility. The coast owns the meshes and shared materials.
+ scene.userData.dirt5182=trail;
+ signal.addEventListener('abort',()=>{
+  delete scene.userData.dirt5182
+ },{once:true});
  const phase={},daylight=new T.Color();
  const tones=[0xffe1b9,0xffa768,0x92b8ff, 0xfff9fa,0xffdfd7,0x9ab7fb, 0xffdfbf,0xffaf8d,0x796995, 0xffdfc3,0xff9b74,0x253455].map(c=>new T.Color(c));
  const update=(_,indoor=false)=>{
@@ -527,6 +544,7 @@ export async function coast(scene,renderer,signal){
  let outerSea12;
  update.depth517=(camera,t,flying=false)=>{
   showStreet(camera,renderer.shadowMap.needsUpdate);
+  shore.tick(camera.position,uniform.night518.value,uniform.lightMode.value,renderer.shadowMap.needsUpdate);
   if(flying){
    // World-space wave coordinates keep the ocean still as the horizon
    // mesh follows the camera. No new tiles are allocated while travelling.
@@ -552,7 +570,8 @@ export async function coast(scene,renderer,signal){
  update.setLight=on=>{
   if(on===uniform.lightMode.value)return;
   uniform.lightMode.value=on;
-  const res=on?1024:2048;
+  const res=mobile()?1024:2048;
+  if(light.shadow.mapSize.x===res)return;
   light.shadow.map?.dispose();light.shadow.map=null;
   light.shadow.mapSize.set(res,res);
   renderer.shadowMap.needsUpdate=true

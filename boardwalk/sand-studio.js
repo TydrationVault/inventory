@@ -1,3 +1,4 @@
+import {pixelRatio} from './coast-performance.js';
 // A local sand table. No server calls until the player confirms their entry.
 import {setBeach} from './sand-themes.js?v=18a1fb25';
 import * as T from './three.js?v=18a1fb25';
@@ -301,7 +302,7 @@ function table(canvas,light){
  }
  function resize(){
   width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);
-  const dpr=Math.min(light?1.25:2,window.devicePixelRatio||1,Math.sqrt(1550000/(width*height)));
+  const dpr=Math.min(light?1.25:2,pixelRatio(),Math.sqrt(1550000/(width*height)));
   renderer.setDrawingBufferSize(width,height,dpr);
   cam.aspect=width/height;cam.updateProjectionMatrix();fit()
  }

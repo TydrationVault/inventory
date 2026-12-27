@@ -1,3 +1,4 @@
+import {pixelRatio} from './coast-performance.js';
 import * as T from './three.js?v=18a1fb25';
 import {sculpture} from './sand-model.js?v=18f5be870a';
 // Re-render on drag and resize only. The same inspection view is used by moderators.
@@ -17,7 +18,7 @@ export function preview(container,design,light=false){
  function size(){
   const w=container.clientWidth,y=container.clientHeight;
   if(!w||!y||dead)return;
-  r.setPixelRatio(Math.min(devicePixelRatio,light?1:1.75));
+  r.setPixelRatio(Math.min(pixelRatio(),light?1:1.75));
   r.setSize(w,y,false);camera.aspect=w/y;
   const distance=Math.max(3.45,Math.max(2.92/camera.aspect,h*.89+1.54)/(2*Math.tan(16*Math.PI/180)));
   camera.position.set(0,distance*.39+.57*h,distance);camera.lookAt(0,h*.37,0);camera.updateProjectionMatrix();draw()

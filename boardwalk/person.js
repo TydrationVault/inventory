@@ -1,3 +1,4 @@
+import {coastProfile,coastOutfit,castOutfit,groundContact} from './coast-avatars.js';
 import {mastery} from './mastery.js?v=c4d75a3f08';
 import {actions} from './poses.js?v=c4d75a3f08';
 import * as T from './three.js?v=18a1fb25';
@@ -189,9 +190,6 @@ vec3 move516(vec3 p) {
  return v+a;
 }
 
- varying vec2 tex;
- varying vec3 N;
- varying vec3 bind66; varying vec3 toEye;
  uniform float bias;
  #ifdef HANDS
  attribute vec4 grasp;
@@ -243,7 +241,7 @@ vec3 move516(vec3 p) {
  #ifdef SKIRT
  mat4 mixLeg(mat4 a, mat4 b,float t){return a*(1.-t)+b*t;}
  #endif
- void main(){
+ void coastalPose(out vec3 posed,out vec3 bent){
  mat4 m=mat4(1.);
  #ifdef FLEX
  m=skin(ids.x)*weights.x+skin(ids.y)*weights.y+skin(ids.z)*weights.z+skin(ids.w)*weights.w;
@@ -302,13 +300,8 @@ vec3 move516(vec3 p) {
   }
  }
  #endif
- bind66=position;N=mat3(modelMatrix*m)*n;
- toEye=cameraPosition-(modelMatrix*m*vec4(local,1.)).xyz;
- tex=uv;
- gl_Position=projectionMatrix*modelViewMatrix*m*vec4(local,1.);
- // Convert the clothing layer (metres) to the camera's depth range.
- // A fixed clip-space offset pulled shirts over the arms in profile.
- gl_Position.z+=projectionMatrix[3][2]*bias/gl_Position.w;
+ posed=(m*vec4(local,1.)).xyz;
+ bent=mat3(m)*n;
  }`;
 const fs=`
 uniform vec3 lining516;
@@ -329,39 +322,17 @@ vec3 enamel516(vec3 lit,vec3 raw,vec2 uv,vec3 n){
  return lit+halo*strength*(detail*(.7+level*.23))+(pearl+halo*(.24+.12*pulse))*edge*(.5+.19*level);
 }
 
- varying vec2 tex;
- varying vec3 N;
- varying vec3 bind66; varying vec3 toEye;
- uniform sampler2D map;
-vec3 tailor66(vec3 base66,vec3 pt,vec3 N66){ float v=pt.y; float a=abs(pt.x); float z=pt.z; float fold=smoothstep(.953,1.073,v)*(1.-smoothstep(1.16,1.383,v)); float bend=smoothstep(.91,1.1,v)*(1.-smoothstep(1.215,1.30,v))*smoothstep(.172,.219,a); float armpit=smoothstep(.122,.176,a)*(1.-smoothstep(.175,.208,a))*smoothstep(1.158,1.286,v)*(1.-smoothstep(1.295,1.404,v)); float lower=smoothstep(.70,.782,v)*(1.-smoothstep(.882,.966,v)); float u=(a-.098)*12.+pt.x*.61; float fabric=v+.016*sin(3.2*u+8.*z)-.016*u; float small=sin(119.*fabric+.83*sin(53.*v)+5.*z)*sin(36.*v-2.*u+5.2*z); float darts=sin(96.*fabric-2.5*u+14.*z)*sin(39.*v+2.7*u-z*11.); float edge=1.-abs(N66.z); float thread=sin(1634.*v+239.*pt.x)*sin(1698.*(pt.x+.725*z)-107.*v); vec3 p3=fract(pt*vec3(65.17,51.38,85.47)); p3+=dot(p3,p3.yzx+28.19); float nap=fract((p3.x+p3.y)*p3.z)-.5; float shade=1.+(.049*fold+.068*bend+.043*lower)*small+.024*darts-.172*armpit+.044*nap+.019*thread; float sheen=smoothstep(.45,.994,edge)*.038; return base66*shade+vec3(1.,.96,.91)*(sheen+.009*nap); } 
- uniform vec3 base,accent;
- void main(){
- vec2 coord=vec2(tex.x>1.5?tex.x-2.:tex.x,tex.y); vec4 c=texture2D(map,coord);
- vec3 tint=c.a>.74?base:(c.a>.37?accent:vec3(1.));
- vec3 n=normalize(N),eye=normalize(toEye);
- vec3 key=normalize(vec3(-.64,.92,.68));
- float d=max(dot(n,key)*.74+.26,0.);
- float up=.5+.5*n.y;
- vec3 sky=mix(vec3(.445,.427,.464),vec3(.62,.67,.735),up);
- vec3 light=sky+vec3(.595,.529,.446)*d*(.81+.19*d);
- float f=1.-clamp(abs(dot(eye,n)),0.,1.);
- vec3 rim=f*f*f*(.29+.71*up)*mix(vec3(.43,.55,.72),vec3(.88,.7,.43),.5+.5*n.x);
- vec3 b=tex.x>1.5?lining516*mix(vec3(1.),c.rgb,.68):c.rgb*tint;
- #ifdef WEAVE
- b=tailor66(b,bind66,n);
- #endif
- vec3 lit=b*light+(.079+.33*b)*rim;
- float gloss=pow(max(dot(n,normalize(eye+key)),0.),24.);
- #ifdef WEAVE
- lit+=.021*gloss;
- #else
- lit+=.04*gloss;
- #endif
- vec3 high=max(lit-.83,0.);lit-=high*high/(high+.23);
- gl_FragColor=vec4(enamel516(lit,b,coord,n),1.);
- }`;
+`;
 export function dispose(root){
- root.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m){m.uniforms?.map?.value.dispose();m.map?.dispose();m.dispose()}o.shadow?.dispose()});
+ root.traverse(o=>{
+  o.geometry?.dispose();
+  const m=o.material;
+  if(m){
+   if(!m.userData?.coastShared){m.uniforms?.map?.value?.dispose();m.map?.dispose()}
+   m.dispose()
+  }
+  o.shadow?.dispose()
+ });
  root.removeFromParent();
 }
 export async function person(avatar,signal){
@@ -399,16 +370,17 @@ export async function person(avatar,signal){
   }
   const g=new T.BufferGeometry();
   const attribute=(name,data,n)=>g.setAttribute(name,new T.BufferAttribute(data,n));
-  if(A.grasp)attribute('grasp',A.grasp,4);attribute('position',A.pos,3);attribute('normal',A.nrm,3);attribute('uv',A.uv,2);if(A.motion516)attribute('motion516',A.motion516,4);
+  const shape=slot==='body'?coastProfile(A):A;
+  if(A.grasp)attribute('grasp',A.grasp,4);attribute('position',shape.pos,3);attribute('normal',shape.nrm,3);attribute('uv',A.uv,2);if(A.motion516)attribute('motion516',A.motion516,4);
   if(A.skin){attribute('ids',A.jidx,4);attribute('weights',A.wts,4)}
   g.setIndex(new T.BufferAttribute(indices,1));
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
   tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
-  const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,defines:{...(slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{}),...(['top','bottom','hat','shoes'].includes(slot)?{WEAVE:1}:{})},side:e.twoSided?T.DoubleSide:T.FrontSide,uniforms:{
+  const mat=coastOutfit(slot,tex,{...(slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{}),...(['top','bottom','hat','shoes'].includes(slot)?{WEAVE:1}:{})},e.twoSided?T.DoubleSide:T.FrontSide,{
     lining516:{value:new T.Vector3(...cfg.c.shirtColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255))},
     time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
-    map:{value:tex},bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}
-  }});
+    bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}
+  },vs,fs);
   if(slot==='bottom'&&A.skin&&/^(?:mini|long)?skirt(?:-|$)/.test(x.k.split('/')[1])){
    const names=Array.from(A.joints,j=>A.names[j].split(':').pop());
    const bones={PELVIS:'Hips',LTHIGH:'LeftUpLeg',RTHIGH:'RightUpLeg',LSHIN:'LeftLeg',RSHIN:'RightLeg'};
@@ -417,12 +389,13 @@ export async function person(avatar,signal){
     Object.assign(mat.defines,bones,{SKIRT:1});mat.side=T.DoubleSide
    }
   }
-  mat.defaultAttributeValues.motion516=[0,0,0,0];
   if(slot==='body'){
    mat.uniforms.fingers={value:v.fingers};
    mat.uniforms.freeHand67={value:v.freeHand67=new Float32Array(2)};
   }
   const mesh=new T.Mesh(g,mat); mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;
+  castOutfit(mesh,vs);
+  mesh.name=slot;
   mesh.userData.design516=x.design516;group.add(mesh);pieces.push({mesh,x})
  }
  // An opaque matching lining under the moving hem joins the two
@@ -453,6 +426,7 @@ export async function person(avatar,signal){
  }
  const anchor={mantle10:true,slot:'back',e:{bone:'Spine2'}};
  const gestures=actions(v,r,group);
+ const contactShadow=groundContact(group,v,r);
  const floorY=group.position.y;
  let landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -554,6 +528,7 @@ export async function person(avatar,signal){
     mesh.matrixWorldNeedsUpdate=true
    }
   }
+  contactShadow(water,mounted515,air);
   return contact;
  }
  update(0,0);
