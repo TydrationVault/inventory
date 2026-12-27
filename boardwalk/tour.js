@@ -20,7 +20,7 @@ function serviceCamera(arc){
 const trainer=serviceCamera(petArc);
 const angler=shot(counter.x+.28,3.14,counter.z,-pi/2,6.1,1.35,5.3);
 const stage=shot(vaultCenter.x,4.45,vaultCenter.z,pi,11.1,2.4,9.4);
-const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim with the left stick. Hold {A}, then release in gold.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
+const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the left stick or D-pad. Tap {A} once to toss.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
  pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
  stop('gate','Welcome Center','Welcome to the Boardwalk',

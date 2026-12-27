@@ -1,6 +1,6 @@
 import {roomTile,finishRoom,planeFinish} from './villa-materials.js?v=0728212e06';
 import {furniture} from './interiors5164.js?v=0728212e06';
-import {wearable,isWearable} from './wearable5163.js?v=18cdd21ccb';
+import {wearable,isWearable,capeDisplay} from './wearable5163.js?v=a2b5714a53';
 import {decor515} from './decor515.js?v=18cdd21ccb';
 import {armorStand} from './stand515.js?v=18cdd21ccb';
 import {playerAsset} from './player-asset.js?v=0728212e06';
@@ -8,7 +8,7 @@ import {shelves} from './shelf.js?v=18cdd21ccb';
 // Private rooms use the live coast as their view. Only the furniture, walls
 // and art belong to this group. No second renderer or copy of the world.
 import * as T from './three.js?v=18a1fb25';
-import {miniature} from './miniatures.js?v=18cdd21ccb';
+import {miniature} from './miniatures.js?v=a2b5714a53';
 import {icon} from './catch-art.js?v=d4719300';
 import {batch as part} from './tackle.js?v=18cdd21ccb';
 
@@ -134,11 +134,11 @@ function releaseFigure(p){
  p.figure=p.pose=null
 }
 
-// Items with only catalog artwork get two enamel faces and a machined
-// perimeter. Use planar UVs at the source aspect on both sides. Never wrap
-// a drawing over a sphere. The rim has its own texel outside the art.
-function solidFromArt(g,img,tint,width){
- const w=g.canvas.width,n=160;
+// A few legacy collectibles only ship with art. Build a closed, rounded
+// shell from its silhouette, preserving internal cutouts and colour detail.
+// Front and back meet at the same contour vertices. No flat image quads.
+function sculptFromArt(g,img,tint,width){
+ const w=g.canvas.width,n=64;
  g.clearRect(0,0,w,w);
  if(img){
   const scale=(w-64)/Math.max(img.width,img.height);
@@ -151,49 +151,73 @@ function solidFromArt(g,img,tint,width){
   }
   g.restore()
  }
- const small=canvas(n);
- small.drawImage(g.canvas,0,0,n,n);
- const pixels=small.getImageData(0,0,n,n).data,mask=(x,y)=>pixels[4*(y*n+x)+3];
+ const small=canvas(n);small.drawImage(g.canvas,0,0,n,n);
+ const pixels=small.getImageData(0,0,n,n).data,dist=new Float32Array(n*n);
+ const alpha=i=>pixels[4*i+3];
  let l=n,t=n,r=0,b=0;
- for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++)if(mask(x,y)>90){
-   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+ for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){
+  const i=y*n+x;
+  if(alpha(i)<96)continue;
+  l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+  dist[i]=Math.min(dist[i-1]+1,dist[i-n]+1,dist[i-n-1]+Math.SQRT2,dist[i-n+1]+Math.SQRT2)
  }
- if(r<l||b<t)return img?solidFromArt(g,null,tint,width):new T.BufferGeometry();
- const unit=width*.94/Math.max(1,r-l+1,b-t+1),depth=width*.083;
- const geom=new T.BufferGeometry(),pos=[],uv=[],col=[],idx=[];
- const point=(x,y,z,color)=>{
-  pos.push((x-(l+r)/2)*unit,((t+b)/2-y)*unit,z);
-  if(color){uv.push(.024,.976);col.push(color.r,color.g,color.b)}
-  else {uv.push((x+.5)/n,1-(y+.5)/n);col.push(1,1,1)}
- };
- // Constant samples keep the brass band independent of dark silhouettes.
- g.fillStyle='white';g.fillRect(0,0,29,29);
- const brass=new T.Color(0xffce79),edge=new T.Color(0x8f5226),inlay=new T.Color(tint);
- function quad(a,b,c,d){
-  const j=pos.length/3;for(const p of [a,b,c,d])point(...p);
-  idx.push(j,j+1,j+2,j,j+2,j+3)
+ if(r<l||b<t)return img?sculptFromArt(g,null,tint,width):new T.BufferGeometry();
+ let peak=1;
+ for(let y=b;y>=t;y--)for(let x=r;x>=l;x--){
+  const i=y*n+x;
+  dist[i]=Math.min(dist[i],dist[i+1]+1,dist[i+n]+1,dist[i+n-1]+Math.SQRT2,dist[i+n+1]+Math.SQRT2);
+  peak=Math.max(peak,dist[i])
  }
- for(const d of [depth,-depth])quad([l-1,b+1,d],[r+1,b+1,d],[r+1,t-1,d],[l-1,t-1,d]);
- // March the alpha contour at subpixel precision, retaining inner holes.
+ // Relax the distance field near medial ridges and round it like a lathe.
+ // Thin features (strings, branches) stay slender next to broader bodies.
+ const span=Math.max(r-l+1,b-t+1),unit=width*.94/span;
+ const radius=Math.min(span*.4,Math.max(span*.16,peak)),z=new Float32Array(n*n);
+ for(let i=0;i<z.length;i++)if(dist[i]){
+  const d=Math.min(radius,dist[i]-.5);
+  z[i]=Math.sqrt(d*(2*radius-d))
+ }
+ for(let k=0;k<4;k++)for(let i=0;i<z.length;i++)if(dist[i]>1)
+  z[i]=.5*z[i]+.125*(z[i-1]+z[i+1]+z[i-n]+z[i+n]);
+ const pos=[],uv=[],idx=[],front=new Int32Array(n*n).fill(-1),edges=new Map();
+ function vertex(x,y,h,u=x,v=y){
+  pos.push((x-(l+r)/2)*unit,((t+b)/2-y)*unit,h*unit);
+  uv.push((u+.5)/n,1-(v+.5)/n);
+  return pos.length/3-1
+ }
+ for(let i=0;i<z.length;i++)if(z[i]){
+  const x=i%n,y=Math.floor(i/n);
+  front[i]=vertex(x,y,z[i]);vertex(x,y,-z[i])
+ }
+ function edge(i,j){
+  const key=i*(n*n)+j;
+  if(!edges.has(key)){
+   const x=i%n,y=Math.floor(i/n),f=(alpha(i)-95.5)/(alpha(i)-alpha(j));
+   edges.set(key,vertex(x+(j%n-x)*f,y+(Math.floor(j/n)-y)*f,0,x,y))
+  }
+  return edges.get(key)
+ }
+ function triangle(a,b,c){
+  if(!z[a]&&!z[b]&&!z[c])return;
+  if(!z[a])return triangle(b,c,a);
+  const i=front[a],j=front[b],k=front[c];
+  if(j>=0&&k>=0)idx.push(i,j,k,k+1,j+1,i+1);
+  else if(j<0&&k<0){
+   const ab=edge(a,b),ac=edge(a,c);
+   idx.push(i,ab,ac,ac,ab,i+1)
+  }else if(k>=0)triangle(c,a,b);
+  else{
+   const bc=edge(b,c),ac=edge(a,c);
+   idx.push(i,j,bc,i,bc,ac,bc,j+1,i+1,ac,bc,i+1)
+  }
+ }
  for(let y=t-1;y<=b;y++)for(let x=l-1;x<=r;x++){
-  const q=[mask(x,y),mask(x+1,y),mask(x+1,y+1),mask(x,y+1)];
-  if(q.every(v=>v>90)||q.every(v=>v<=90))continue;
-  const sides=[],xs=[0,1,1,0],ys=[0,0,1,1];
-  for(let i=0;i<4;i++){
-   const j=(i+1)%4;
-   if((q[i]>90)===(q[j]>90))continue;
-   const f=(90.5-q[i])/(q[j]-q[i]);
-   sides.push([x+xs[i]*(1-f)+xs[j]*f,y+ys[i]*(1-f)+ys[j]*f])
-  }
-  for(let i=0;i<sides.length;i+=2){
-   const a=sides[i],b=sides[i+1];
-   const band=(p,d)=>[p[0],p[1],depth*d];
-   for(const [z,k,c] of [[-1,-.76,brass],[-.76,-.53,edge],[-.53,.53,inlay],[.53,.76,edge],[.76,1,brass]])
-    quad([...band(a,z),c],[...band(b,z),c],[...band(b,k),c],[...band(a,k),c])
-  }
+  const i=y*n+x;
+  triangle(i,i+n,i+1);triangle(i+1,i+n,i+n+1)
  }
- for(const [name,data,size] of [['position',pos,3],['uv',uv,2],['color',col,3]])geom.setAttribute(name,new T.BufferAttribute(new Float32Array(data),size));
- geom.setIndex(idx);geom.computeVertexNormals();return geom
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
+ geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ geo.setIndex(idx);geo.computeVertexNormals();return geo
 }
 
 // The staircase occupies its own strip in plan view. The landing and balcony
@@ -344,7 +368,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   slots.push(slot);
   if(!table){paintings.push({g,tex:picture(g,x,y,z,w,h),id,accent,mount515:{position:pt(x,y,z+.065),w,h,angle:th}});return}
   const tex=new T.CanvasTexture(g.canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-  const material=new T.MeshLambertMaterial({map:tex,alphaTest:.35,vertexColors:true,side:T.DoubleSide});
+  const material=new T.MeshLambertMaterial({map:tex,side:T.DoubleSide});
   const mesh=new T.Mesh(new T.BufferGeometry(),material);
   mesh.name='Tabletop '+id;mesh.visible=false;mesh.position.set(...pt(x,y,z));mesh.rotation.y=th;group.add(mesh);
   const record={g,tex,id,mesh,width:w,base:mesh.position.y,angle:th};
@@ -419,8 +443,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   if(record.mesh){
    const m=record.mesh;
    let geo;
-   try{geo=item?solidFromArt(g,img,tint,record.width):new T.BufferGeometry()}
-   catch{g.canvas.width=g.canvas.width;geo=solidFromArt(g,null,tint,record.width)}
+   try{geo=item?sculptFromArt(g,img,tint,record.width):new T.BufferGeometry()}
+   catch{g.canvas.width=g.canvas.width;geo=sculptFromArt(g,null,tint,record.width)}
    m.geometry.dispose();m.geometry=geo;m.visible=!!item;tex.needsUpdate=true;return
   }
   g.save();g.scale(g.canvas.width/W,g.canvas.width/W);
@@ -483,31 +507,37 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
     p.figure=figure;continue
    }
    if(p.mesh&&it){
-    const title=it.title||it.name||'',figure=new T.Group(),skeleton=new T.Group();
-    // Keep an enamel copy visible while the detailed piece streams.
-    // Invalidate both network completions when a slot changes or a guest exits.
-    if(isWearable(title)){
-     const request=p.request=new AbortController();
-     wearable(skeleton,title,request.signal).then(ok=>{
-      if(!ok)return;
-      if(gone||request.signal.aborted||request!==p.request){
-       releaseFigure({figure:skeleton});return
-      }
-      if(p.pending){p.pending.onload=p.pending.onerror=null;p.pending=null}
-      printArt(p,null);p.figure=figure;figure.name='Wardrobe piece '+p.id;
-      figure.add(skeleton);group.add(figure);
-      figure.position.copy(p.mesh.position);figure.scale.setScalar(p.width*1.16);
-      figure.position.y=p.base-p.width*.42;figure.rotation.y=p.angle;
-     });
-    }
-    const pose=isWearable(title)?null:/^(?:golden )?t[- ]?rex$/i.test(title)?dinosaur(skeleton,/gold/i.test(title)):miniature(skeleton,title);
-    if(pose){
+    const title=it.title||it.name||'';
+    const install=(skeleton,kind,pose)=>{
      printArt(p,null);
-     p.figure=figure;figure.name='Sculpture '+p.id;
+     const figure=p.figure=new T.Group();
+     figure.name=kind+' '+p.id;
      figure.add(skeleton);group.add(figure);
      figure.position.copy(p.mesh.position);figure.scale.setScalar(p.width*1.16);
      p.pose=pose;figure.position.y=p.base-p.width*.42;figure.rotation.y=p.angle;
-     pose(0);continue
+     pose?.(0)
+    };
+    const skeleton=new T.Group(),wear=isWearable(title);
+    if(wear){
+     const request=p.request=new AbortController();
+     wearable(skeleton,title,request.signal).then(ok=>{
+      if(gone||request.signal.aborted||request!==p.request){
+       releaseFigure({figure:skeleton});return
+      }
+      if(!ok){
+       // The original Angler Hat has no GLB in some asset packs.
+       const fallback=miniature(skeleton,title);
+       if(!fallback)return;
+       if(p.pending){p.pending.onload=p.pending.onerror=null;p.pending=null}
+       install(skeleton,'Sculpture',fallback);return
+      }
+      if(p.pending){p.pending.onload=p.pending.onerror=null;p.pending=null}
+      install(skeleton,'Wardrobe piece')
+     });
+    }else{
+     const pose=capeDisplay(skeleton,title)||(/^(?:golden )?t[- ]?rex$/i.test(title)
+      ?dinosaur(skeleton,/gold/i.test(title)):miniature(skeleton,title));
+     if(pose){install(skeleton,'Sculpture',pose);continue}
     }
    }
    printArt(p,it);

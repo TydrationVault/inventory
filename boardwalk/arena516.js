@@ -1,4 +1,4 @@
-import {ringside,saluteRig} from './ringside.js?v=519c85d9ec';
+import {ringside,saluteRig} from './ringside.js?v=a2b5714a53';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
@@ -1220,9 +1220,9 @@ function seatSections(parent){
 const scale=1.93, deck=.96;
 function verify(d,api){
  if(!d||typeof d.id!=='string'||!/^(duel|training)\d{1,18}$/.test(d.id)||!Array.isArray(d.fighters)||d.fighters.length!==2)return null;
- for(const o of d.fighters)if(!api.valid(o?.hero)||!/^[\w -]{0,35}$/.test(o.name)||![o.x,o.y,o.yaw,o.size,o.hp,o.t,o.flash].every(Number.isFinite)||Math.abs(o.x)>4.4||Math.abs(o.y)>3||o.size<.2||o.size>2.6||Math.abs(o.t)>1000)return null;
+ for(const o of d.fighters)if(!api.valid(o?.hero)||!/^[\w -]{0,35}$/.test(o.name)||![o.x,o.y,o.z??0,o.yaw,o.size,o.hp,o.t,o.flash].every(Number.isFinite)||Math.abs(o.x)>4.4||Math.abs(o.y)>3||Math.abs(o.z??0)>4.25||o.size<.2||o.size>2.6||Math.abs(o.t)>1000)return null;
  return {id:d.id,end:d.end===1||d.end===2||d.end===3?d.end:0,live:!!d.live,fighters:d.fighters,
- fx:Array.isArray(d.fx)?d.fx.slice(0,4).filter(f=>[f?.x,f?.y,f?.w].every(x=>Number.isFinite(x)&&Math.abs(x)<7)):[]}
+ fx:Array.isArray(d.fx)?d.fx.slice(0,4).filter(f=>[f?.x,f?.y,f?.z??0,f?.w].every(x=>Number.isFinite(x)&&Math.abs(x)<7)):[]}
 }
 function spectator(hall,api){
  const H=api.H,E=H._e,mount=group(hall.room,0,deck,0);
@@ -1280,7 +1280,7 @@ function spectator(hall,api){
    Promise.all(d.fighters.map(o=>H.load(o.hero))).then(data=>{
     if(token!==generation)return;
     actors=data.map((A,i)=>{
-     const a=E.makeActor(A);a.plant=true;
+     const a=E.makeActor(A),{x,y,z=0,yaw,size}=d.fighters[i];Object.assign(a,{plant:true,x,y,z:z??0,yaw,size});
      if(d.podium)Object.assign(a,{x:0,y:0,yaw:0,size:1.378});
      H.play(a,'idle',{loop:true});H.step(a,.01);E.skinCPU(a);api.weapon(a,d.fighters[i].hero);
      const mesh=body(A,a),halo=new T.Mesh(new T.CircleGeometry(.46,32),new T.MeshBasicMaterial({color:accents[i],transparent:true,opacity:.39}));
@@ -1296,21 +1296,23 @@ function spectator(hall,api){
    if(d.podium){halo.material.color.setHex(gold);halo.material.opacity=.52}
    if(newMove)H.play(a,o.name,{loop:/^(walk|idle|rest|block)$/.test(o.name),blend:.06});
    if(!d.podium&&(newMove||Math.abs(a.t-o.t)>.18))a.t=Math.max(0,o.t);
-   for(const k of ['x','y','yaw','size'])a[k]+=(o[k]-a[k])*(1-Math.exp(-dt*23));
+   const alpha=1-Math.exp(-dt*23),turn=o.yaw-a.yaw;
+   for(const k of ['x','y','z','size'])a[k]+=((o[k]??0)-a[k])*alpha;
+   a.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*alpha;
    a.guard=!!o.guard;H.step(a,dt);E.skinCPU(a);E.modelM(a,M);
    mesh.geometry.attributes.position.needsUpdate=true;
    mesh.matrix.fromArray(M);mesh.matrixWorldNeedsUpdate=true;
    mesh.material.color.setRGB(...(a.A.tier516||[1,1,1])).multiplyScalar(1+cut(o.flash,0,.55));
    for(const w of a.attach||[])follow(w,a,M);
    defend67(a,M);
-   halo.position.set(a.x,.026,0);halo.scale.setScalar(o.casting||o.name==='ultimate'?1.4+.25*Math.sin(performance.now()*.03):.83)
+   halo.position.set(a.x,.026,a.z);halo.scale.setScalar(o.casting||o.name==='ultimate'?1.4+.25*Math.sin(performance.now()*.03):.83)
   });
   for(let i=0;i<Math.max(effects.length,d.fx.length);i++){
    const f=d.fx[i];let fx=effects[i];
    if(!fx){fx=effects[i]=new T.Mesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({transparent:true,opacity:.85}));mount.add(fx)}
    fx.visible=!!f;if(!f)continue;
    fx.material.color.set(({water:ice,fire:0xff7540,earth:0x93ef8c,thunder:gold,ice:0xa0dcff})[f.el]||0xb994ff);
-   fx.position.set(f.x,f.y,.04);fx.scale.setScalar(cut(f.w*.37,.046,.45))
+   fx.position.set(f.x,f.y,f.z??.04);fx.scale.setScalar(cut(f.w*.37,.046,.45))
   }
  }
  return {draw,clear}
@@ -1893,7 +1895,7 @@ export function arenaFacade(env){
    // The framing can expand during a bout but never retract on an attack.
    // Player pan and zoom are independent of that baseline.
    if(!match)frameWidth=0;
-   else for(const a of match.fighters)frameWidth=Math.max(frameWidth,(Math.abs(a.x)+.61*a.size)*scale);
+   else for(const a of match.fighters)frameWidth=Math.max(frameWidth,(Math.hypot(a.x,a.z||0)+.61*a.size)*scale);
    const half=Math.max(Math.tan((portrait?60:46)*pi/360)*base,frameWidth/aspect);
    camera.near=.08;camera.fov=cut(360/pi*Math.atan(half*watchingZoom/d),35,131);
   }else{

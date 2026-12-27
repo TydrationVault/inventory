@@ -5,37 +5,43 @@ const mix=(a,b,f)=>a+(b-a)*f;
 export function ringside(v,asp,out,t,now=performance.now()){
  const [a,b]=v.actors;
  if(!a||!b)return 40*Math.PI/180;
- const sz=Math.max(a.size,b.size,.1),span=b.x-a.x,wide=smooth((asp-.6)/1.05);
+ const sz=Math.max(a.size,b.size,.1),wide=smooth((asp-.6)/1.05);
  const end=v.finish5166,age=end?(now-end.start)/1000:0;
  const salute=end?smooth((age-.45)/1.02):0;
  const settle=end?.panel?smooth((now-end.panel)/660):0;
  const motion=end?.still||v.calm5166;
- // A single elevated chase camera. Both combatants project onto the
- // same vertical line. Keep the lens and offset invariant through attacks,
- // jumps, corner pressure and changes of range. Flip only at a crossover.
- const state=v.footCam??={dir:Math.sign(span)||1};
- if(Math.abs(span)>.045)state.dir=Math.sign(span);
+ // Follow the local hero on both axes. Unwrap angles at the seam so a
+ // circle strafe remains continuous. At contact keep the last good heading.
+ const dx=v.aim11?.x??(b.x-a.x),dz=v.aim11?.z??((b.z||0)-(a.z||0));
+ const delta=(x,y)=>Math.atan2(Math.sin(x-y),Math.cos(x-y));
+ const heading=Math.atan2(dx,-dz);
+ const state=v.footCam??={turn:heading,time:now};
+ const dt=clamp((now-state.time)*.001,0,.09);
+ state.time=now;
+ if(!end&&Math.hypot(dx,dz)>.04){
+  const diff=delta(heading,state.turn);
+  state.turn+=clamp(diff*(1-Math.exp(-dt*24)),-dt*9.6,dt*9.6)
+ }
  const fov=mix(mix(58,53,wide),mix(44,34,wide),salute)*Math.PI/180;
  const th=Math.tan(fov*.5),fh=th*asp;
  const reach=Math.max(1.835,.407/fh);
- state.turn=state.dir*Math.PI/2;
- let theta=state.turn,r=reach*sz,p=a.x,lead=0;
+ let theta=state.turn,r=reach*sz,p=a.x,q=a.z||0,lead=0;
  let height=1.16,above=reach*mix(.375,.408,wide);
- if(!end){
-  out[0]=a.x-state.dir*r;out[1]=(height+above)*sz;out[2]=0;
-  t[0]=a.x;t[1]=height*sz;t[2]=0;return fov
- }
  if(end){
   const winner=v.actors[end.win],side=end.side;
   const arc=motion?.5:smooth((age-.66)/2.96);
-  theta=mix(theta,-side*mix(.68,.06,arc),salute);
-  p=mix(p,winner.x,salute);
+  if(state.final11!==end){
+   state.final11=end;
+   state.arc11=theta+delta(-side*.68,theta);
+  }
+  theta=mix(theta,state.arc11+side*.62*arc,salute);
+  p=mix(p,winner.x,salute);q=mix(q,winner.z||0,salute);
   r=mix(r,sz*(Math.max(mix(.888,.861,wide),.413/asp)+mix(.152,.073,wide)*settle)/th,salute);
   height=mix(height,mix(.798,.635-.12*(1-wide),settle),salute);
   above=mix(above,.10+.29*settle,salute);
   lead=mix(lead,-Math.atan(.425*fh)*settle*wide,salute)
  }
- out[0]=p-r*Math.sin(theta);out[1]=(height+above)*sz;out[2]=r*Math.cos(theta);
+ out[0]=p-r*Math.sin(theta);out[1]=(height+above)*sz;out[2]=q+r*Math.cos(theta);
  t[0]=out[0]+r*Math.sin(theta+lead);t[1]=height*sz;t[2]=out[2]-r*Math.cos(theta+lead);
  return fov
 }
@@ -73,7 +79,7 @@ export function saluteRig(room){
   const f=v?.finish5166,a=f&&v.actors[f.win],t=f?(performance.now()-f.start)*.001-.87:0;
   rig.visible=!!a&&!f.still&&t>0&&t<3.3&&!f.panel;
   if(!rig.visible)return;
-  rig.position.set(a.x*scale,deck+.03,0);rig.scale.setScalar(a.size*scale);
+  rig.position.set(a.x*scale,deck+.03,(a.z||0)*scale);rig.scale.setScalar(a.size*scale);
   const k=smooth(t*3)*smooth((3.3-t)*2);
   pool.material.opacity=.27*k;pool.scale.setScalar(.9+.13*Math.sin(t*3));
   for(const m of rays)m.material.opacity=.065*k;

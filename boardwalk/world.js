@@ -1,7 +1,7 @@
 import {charterDeck} from './fishing-route5166.js?v=18cdd21ccb';
 import {loadInteriors} from './interiors5164.js?v=0728212e06';
 import {parcels} from './parcels5164.js?v=18cdd21ccb';
-import {arenaFacade,speakerBadge} from './arena516.js?v=18cdd21ccb';
+import {arenaFacade,speakerBadge} from './arena516.js?v=a2b5714a53';
 import {mountWheel516} from './wheel516.js?v=18cdd21ccb';
 import {vaultStage} from './vault-stage.js?v=18cdd21ccb';
 import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=c4d75a3f08';
@@ -10,7 +10,7 @@ export {previewDog} from './pet-preview.js?v=18cdd21ccb';
 export {dogPortrait} from './player-asset.js?v=0728212e06';
 export {reelChallenge,fishingTap} from './reeling.js?v=18cdd21ccb';
 import {sandBeach} from './sand-beach.js?v=18cdd21ccb';
-import {tourPanel} from './tour.js?v=0728212e06';
+import {tourPanel} from './tour.js?v=a2b5714a53';
 export {shoreAction} from './beach.js?v=7f56554600';
 export const loadSand=()=>import('./contest.js?v=0728212e06');
 export {activity} from './activity.js?v=430d7eecf9';
@@ -394,11 +394,26 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }}
   })
  }
- function spin517(id,slot){
-  if(dead||!Number.isInteger(slot)||slot<0||slot>11)return;
-  const a=id?others.get(String(id)):player;
+ function nearWheel11(){
+  return !dead&&!room&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<29
+ }
+ function wheelPacket11(){
+  if(!spin||spin.a!==player||dead||room)return null;
+  const age=Math.round(performance.now()-spin.start);
+  return age>=0&&age<=7700?{slot:spin.slot,age}:null
+ }
+ function spin517(id,slot,age=0){
+  if(dead||!Number.isInteger(slot)||slot<0||slot>11||!Number.isInteger(age)||age<0||age>7700)return;
+  const local=id==null,a=local?player:others.get(String(id)),now=performance.now();
   if(!a||spin?.a===a||spinQueue.some(v=>v.a===a))return;
-  const event={a,slot,start:performance.now(),last:0};
+  if(!local){
+   // Require the room's latest position at the wheel. A repeated snapshot
+   // lets us recover if the actor or its movement arrived out of order.
+   if(room||!present(a)||a.touring||now<a.nextWheel11||
+      !(Math.hypot(a.target.x-wheelStand.x,a.target.z-wheelStand.z)<5))return;
+   a.nextWheel11=now+20000
+  }
+  const event={a,slot,start:now-age,last:0};
   return new Promise(resolve=>{event.done=resolve;if(spin)spinQueue.push(event);else spin=event})
  }
  function perform517(){
@@ -541,9 +556,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   }
   return landed
  }
- const labels=[];
+ // Full opacity from the Boardwalk arch to the far dock, including
+ // the camera boom. Private rooms and balcony projections keep their limits.
+ const labels=[],tagOrder11=[];
  function tags(){
-  const w=width,h=height;labels.length=0;
+  const w=width,h=height;labels.length=0;tagOrder11.length=0;
   // A single conservative bound for each remote rig including equipped pieces.
   const sx=1/cam.projectionMatrix.elements[0],sy=1/cam.projectionMatrix.elements[5];
   const padX=1.9*Math.hypot(1,sx),padY=1.9*Math.hypot(1,sy);
@@ -558,14 +575,24 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
    B.copy(p);B.y+=a.sea==='ski'||a.sea==='rescue'||a.sea==='sail'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
-   const d=cam.position.distanceTo(B),blocked=d>=36||(!a.view||room)&&fraction(cam.position,B,0)<.995;
+   const d=cam.position.distanceTo(B),publicPeer=a!==player&&!room&&!a.view;
+   const opacity=publicPeer?clamp((108-d)/18,0,1):clamp((36-d)/9,0,1);
+   const blocked=!opacity||(!a.view||room)&&fraction(cam.position,B,0)<.995;
    B.project(cam);
    if(blocked||!a.model||B.z>1||B.z< -1||Math.abs(B.x)>1||Math.abs(B.y)>1){tag.style.display='none';continue}
-   tag.style.display='block';tag.style.opacity=String(clamp((36-d)/9,0,1));
-   if(!a.mid){a.mid=tag.offsetWidth/2;a.labelHeight=tag.offsetHeight}
+   a.labelDistance11=d;a.labelX11=w*.5*(1+B.x);a.labelY11=h*.5*(1-B.y);
+   tag.style.display='block';tag.style.opacity=String(opacity);
+   tagOrder11.push(a)
+  }
+  // Reserve space for nearby names and speakers before the distant dock.
+  // Use a separate ordering so label overlap never changes simulation order.
+  tagOrder11.sort((a,b)=>Number(!!b.talking)-Number(!!a.talking)||a.labelDistance11-b.labelDistance11);
+  for(const a of tagOrder11){
+   const tag=a.tag,d=a.labelDistance11;
+   if(!a.mid||a.screenWidth11!==w){a.screenWidth11=w;a.mid=tag.offsetWidth/2;a.labelHeight=tag.offsetHeight}
    const mid=a.mid;
-   const x=clamp(w*.5*(1+B.x),mid+5,w-mid-5),l=x-mid,r=x+mid;
-   let b=h*.5*(1-B.y),t=b-a.labelHeight;
+   const x=clamp(a.labelX11,mid+5,w-mid-5),l=x-mid,r=x+mid;
+   let b=a.labelY11,t=b-a.labelHeight;
    for(let j=0;j<labels.length;j++){
     const hit=labels.find(q=>l<q.r+4&&r>q.l-4&&b>q.t-4&&t<q.b+4);
     if(!hit)break;
@@ -924,7 +951,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');
     return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0})
    },
-   spin517,job517, wheelAngle516:a=>{if(!dead&&!spin)wheel516.rotation.z=-a},
+   spin517,nearWheel11,wheelPacket11,job517, wheelAngle516:a=>{if(!dead&&!spin)wheel516.rotation.z=-a},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,

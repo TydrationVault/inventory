@@ -117,6 +117,93 @@ function gem(root,key){
  }
  b.mesh(root);return t=>root.rotation.z=.1*Math.sin(t*1.24)
 }
+// The Fair sends slug keys for cosmetics. These miniatures also accept
+// the legacy title, so a host and their guests see the same object.
+function souvenir(root,key){
+ const b=batch(),aqua=0x36e7d4,coral=0xff5654,mint=0x167b72,blue=0x255baf;
+ const disk=(x,y,z,r,d,c)=>b.tube(x,y,z-d/2,x,y,z+d/2,r,r,c,32);
+ const band=(y,r,h,c,R=r)=>b.tube(0,y-h/2,0,0,y+h/2,0,r,R,c,36);
+ if(/^(?:glass|lagoon|orchid|sunset) bubble$/.test(key)){
+  const dye=key==='sunset bubble'?0xff9d67:key==='orchid bubble'?0xc798f2:key==='glass bubble'?0x5bebaf:aqua;
+  oval(b,0,.39,0,.42,.30,.25,dye,28);
+  b.tube(-.172,.221,0,-.32,.023,0,.124,.009,dye,15);
+  for(const s of sides)for(const x of [-.17,0,.17])
+   oval(b,x,.39,s*(x?.226:.249),.044,.044,.022,navy,14);
+  for(let i=0;i<3;i++)oval(b,-.191+i*.038,.61+i*.011,.122,.022,.016,.013,white,8)
+ }else if(/^(?:striped rod|fishing rod|rod|tackle rod [1-9])$/.test(key)){
+  const p=t=>[-.287+t*.59,.039+.89*t-.186*t*t,0],stripe=key==='striped rod';
+  for(let i=0;i<20;i++)b.tube(...p(i/20),...p((i+1)/20),.021-.016*i/20,.021-.016*(i+1)/20,i<4?navy:stripe&&i%2?white:coral,10);
+  for(const i of [0,.13,.21,.46,.71,.91])b.tube(...p(i),...p(i+.028),.026-.015*i,.026-.015*i,gold,10);
+  disk(-.127,.145,0,.069,.079,gold);disk(-.127,.145,0,.045,.098,navy);
+  b.tube(-.127,.145,.047,-.062,.14,.078,.009,.009,gold);disk(-.062,.14,.083,.013,.045,coral);
+  b.tube(...p(1),.303,.237,0,.0024,.0024,steel);
+  oval(b,.303,.27,0,.031,.047,.031,coral);oval(b,.303,.301,0,.021,.02,.021,white);
+  b.tube(.303,.237,0,.303,.168,0,.005,.004,steel);
+  for(let i=0;i<8;i++){
+   const q=j=>[.279+.024*Math.cos(j*Math.PI/8),.168-.025*Math.sin(j*Math.PI/8),0];
+   b.tube(...q(i),...q(i+1),.004,.004,steel)
+  }
+ }else if(/^(angler hat|captain's hat|top hat|straw sun hat|cowboy hat|party hat|graduation cap)$/.test(key)){
+  const angler=key==='angler hat',dress=key==='top hat'||key==='graduation cap',dye=angler?mint:dress?navy:key==='party hat'?coral:gold;
+  band(.226,.435,.041,dye);band(.236,.435,.012,white);
+  band(.413,.297,.354,dye,key==='party hat'?.01:dress?.3:.247);
+  band(.299,.302,.094,angler?aqua:coral,.292);
+  if(angler){
+   disk(0,.332,.299,.105,.032,gold);disk(0,.332,.317,.083,.02,navy);
+   b.tube(0,.282,.332,0,.39,.332,.009,.009,gold);
+   for(const s of sides)b.tube(0,.282,.332,s*.048,.33,.332,.009,.009,gold);
+   for(let i=0;i<3;i++)oval(b,.164+i*.046,.307+i*.01,.247-i*.028,.026,.044,.019,[coral,gold,aqua][i])
+  }
+  if(key==='graduation cap')b.box(0,.605,0,.62,.03,.62,navy)
+ }else if(/^(?:sand master|boardwalk champion|gold medal|gold coin|pile of gold coins|gold record)$/.test(key)){
+  if(key==='pile of gold coins'){
+   for(const x of [-.19,.04,.19])for(let j=0;j<(x<0?6:x<.1?11:4);j++){
+    const z=x<0?.13:x<.1?-.156:.193;
+    b.tube(x,.07+j*.049,z,x,.112+j*.049,z,.182,.182,j%2?0xf29628:gold,24)
+   }
+  }else{
+   const c=key==='sand master'?0xe55a2a:key==='boardwalk champion'?blue:0xf69f28;
+   disk(0,.37,0,.34,.082,gold);disk(0,.37,0,.291,.094,c);
+   for(const s of sides){
+    const edge=(i,z)=>{const a=i*turn/10,r=i%2?.117:.235;return [r*Math.sin(a),.37+r*Math.cos(a),s*z]};
+    for(let i=0;i<10;i++)b.tri(edge(i,.05),edge(i+1,.05),[0,.37,s*.111],i%2?white:gold)
+   }
+  }
+ }else if(/^(?:basketball|beach ball|baseball|tennis ball|football|soccer ball|bouncy ball|golden egg|glowing dinosaur egg|disco ball|crystal ball|black pearl|full moon|the sun|ringed planet|planet tydra|the black hole)$/.test(key)){
+  const egg=key.endsWith('egg'),planet=key.includes('planet')||key==='the black hole',foot=key==='football';
+  const r=planet?.234:foot?.25:.335;
+  const color=({'basketball':0xf47923,'tennis ball':0xd3ed48,'football':0xb86a35,'bouncy ball':coral,'black pearl':navy,
+   'disco ball':steel,'ringed planet':0xd98652,'planet tydra':blue,'the black hole':0x100d23,'the sun':gold,'golden egg':gold,
+   'crystal ball':0x8edafa,'glowing dinosaur egg':aqua})[key]||white;
+  const pt=(i,j,u=1)=>{
+   const lat=j*Math.PI/16,lon=i*turn/32,w=r*Math.sin(lat)*u*(egg?1-.275*Math.cos(lat):1);
+   return [w*Math.cos(lon)*(foot?1.6:1),.382+Math.cos(lat)*r*(egg?1.11:1)*u,w*Math.sin(lon)]
+  };
+  for(let i=0;i<32;i++)for(let j=0;j<16;j++){
+   let c=color;
+   if(key==='beach ball')c=[coral,gold,aqua,white,blue,gold,coral,white][i>>2];
+   if(key==='soccer ball'&&((j<2||j>13)||((j+2)%6<3&&(i+4*Math.floor(j/8))%8<4)))c=navy;
+   if(key==='disco ball')c=[white,aqua,steel,blue][(i+7*j+i*j)%4];
+   if(key==='ringed planet'&&[2,3,7,9,12].includes(j))c=j===7?white:gold;
+   if(key==='planet tydra'&&Math.sin(i*.56+j)+Math.cos(i*.95-j*.547)>.69)c=0x3aba79;
+   b.panel(pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1),c);
+   if(key==='basketball'&&(i%8===0))b.tube(...pt(i,j,1.004),...pt(i,j+1,1.004),.008,.008,navy,6)
+  }
+  if(key==='basketball')hoops(b,0,.382,0,r,.008,navy,false,40);
+  if(key==='tennis ball'||key==='baseball'){
+   for(let i=0;i<40;i++){
+    const seam=k=>pt(.8*k,8+3*Math.sin(k*turn/20),1.004);
+    b.tube(...seam(i),...seam(i+1),.011,.011,key==='baseball'?coral:white,6)
+   }
+  }
+  if(planet){
+   for(const j of [0,1,2])hoops(b,0,.382,0,.319+.041*j,.017,j===1?white:gold,false,44);
+   root.rotation.z=-.38;root.position.x=-.127
+  }
+ }else return null;
+ b.mesh(root).name=key;return ()=>{}
+}
+
 export function miniature(root,title){
  const special=decor515(root,title);
  if(special)return special;
@@ -129,7 +216,7 @@ export function miniature(root,title){
  if(/^(sports car|monster off road truck|race car|motorhome|fire truck|limousine|hot rod|pickup truck|ambulance|golden taxi|semi truck|beach buggy|surf van)$/.test(key))return vehicle(root,key);
  if(/crown|tiara/.test(key))return crown(root,key);
  if(/^(diamond|ruby|emerald|sapphire|amethyst|topaz|opal)$/.test(key))return gem(root,key);
- return null
+ return souvenir(root,key)
 }
 
 function aircraft(root,key){

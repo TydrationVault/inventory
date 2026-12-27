@@ -432,6 +432,12 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   }
   if(!charge)skill.hidden=true;
   resetHands();
+  if(rings&&mode==='pad'&&!charge){
+   const key=window.BWPad?.prompt(0)||'A';
+   $('#help').textContent='Aim at a bottle with the left stick or D-pad. Tap '+key+' once.';
+   button.textContent='Tap '+key+' to toss';
+   main.classList.remove('tracking');return
+  }
   if(flick){
    $('#help').textContent=charge?'Release when the drifting dot is over a bottle top.':'Move the dot over a bottle top. Click to toss as it sways.';
    button.textContent=charge?'Release to toss':'Drag to a bottle';
@@ -593,6 +599,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  function sampleRing(event,timing){
   const now=performance.now();
   let p=timing;
+  if(mode==='pad')return shotFor('rings',position,pitch,.5);
   if(mode==='touch')p=.5;
   else if(mode==='desktop'){
    if(!mouse||!point(event||mouse))return null;
@@ -610,7 +617,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
  }
  function release(source,event){
   if(!charge||charge.source!==source||dead)return;
-  const timing=power();
+  const timing=rings&&source==='pad'?.5:power();
   const same=!event||event.clientX===charge.clientX&&event.clientY===charge.clientY;
   const shot=source==='twin'?charge.sample:rings?(same&&charge.sample||sampleRing(event,timing)):shotFor(id,position,pitch,timing);
   if(!shot){cancel();hint(mode==='touch'?'Swipe up. A tap keeps your ring.':'Release near the bottles to toss.');return}
@@ -808,12 +815,34 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   if(outOfRings()){stage.ballShadow.visible=false;finish()}else ready()
  }
  const keyboard=['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter','Escape'];
+ // Controller Ring Toss uses a stable sight. Apply one radial dead zone,
+ // ease into the first few millimetres and cap diagonal travel. No inertia.
+ let ringPadReady=false,ringOwner=null;
+ function padAim(g,pressed,dt){
+  const x=clamp(+g.axes?.[0]||0,-1,1),y=clamp(+g.axes?.[1]||0,-1,1);
+  const d=Math.hypot(x,y),t=clamp((d-.22)/.78,0,1);
+  const speed=t*(.24+.76*t);
+  const dx=Number(pressed(15))-Number(pressed(14)),dy=Number(pressed(13))-Number(pressed(12));
+  const step=Math.min(dt,.04);
+  if(dx||dy){
+   const k=.48*step/Math.hypot(dx,dy);
+   target(position+dx*k,pitch+dy*k)
+  }else if(speed>0){
+   const k=step*.87*speed/d;
+   target(position+x*k,pitch+y*k)
+  }
+ }
  function input(dt){
   const g=window.BWPad?.current();
   if(mode==='pad'&&currentMode()!=='pad'&&!charge&&!flight&&!ended){
    mode=currentMode()==='touch'?'touch':'desktop';help()
   }
   const pressed=i=>g?.buttons[i]?.pressed||false,a=pressed(0),b=pressed(1);
+  if(rings){
+   if(g!==null&&g!==undefined&&ringOwner!==g.index){ringOwner=g.index;ringPadReady=false}
+   if(!g||document.hidden){ringOwner=null;ringPadReady=false}
+   else if(!a&&!b)ringPadReady=true
+  }
   if(!a&&!b)padArmed=true;
   if(padArmed&&b&&!backHeld){leave();return}
   const axis=i=>{const v=g?.axes[i]||0;return Math.abs(v)>.18?v:0};
@@ -838,9 +867,29 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   const k=(c,n)=>keys.has(c)||keys.has(n)?1:0;
   const dx=axis(0)+Number(pressed(15))-Number(pressed(14))+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft');
   const dy=axis(1)+Number(pressed(13))-Number(pressed(12))+k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
-  if(currentMode()==='pad'&&g&&mode!=='pad'&&!keys.size&&!left&&!right&&!charge?.direct){mode='pad';if(!flight&&!ended)help()}
+  if(currentMode()==='pad'&&g&&mode!=='pad'&&!keys.size&&!left&&!right&&!charge?.direct){if(rings)mouse=null;mode='pad';if(!flight&&!ended)help()}
+  if(rings&&mode==='pad'&&g&&!keys.size){
+   if(!loading&&!flight&&!ended&&!left&&!right&&!charge&&!document.hidden){
+    if(!a||padHeld)padAim(g,pressed,dt);
+    if(ringPadReady&&a&&!padHeld&&!b){
+     // A single rising edge samples the visible reticle and reuses normal
+     // throw physics, round limits, server judging and ticket settlement.
+     ringPadReady=false;
+     charge={source:'pad',t:performance.now()};
+     release('pad')
+    }
+   }
+   padHeld=a;backHeld=b;return
+  }
+  if(rings){
+   if(mode==='keys'&&!loading&&!flight&&!ended&&!left&&!right){
+    const kx=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'),ky=k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
+    if(kx||ky)target(position+kx*dt*1.11,pitch+ky*dt*1.11)
+   }
+   padHeld=a;backHeld=b;return
+  }
   if(!loading&&!flight&&!ended&&!left&&!right&&!charge?.direct&&(dx||dy))target(position+dx*dt*1.11,pitch+(rings?1:-1)*dy*dt*1.11);
-  if(padArmed&&a&&!padHeld&&!left&&!right)down('pad')
+  if(!rings&&padArmed&&a&&!padHeld&&!left&&!right)down('pad')
   if(!a&&padHeld){if(g)release('pad');else if(charge?.source==='pad')cancel()}
   padHeld=a;backHeld=b
  }
@@ -907,6 +956,7 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
     else if(el===view)point(e)
    }else if(!charge&&e.pointerType==='mouse'&&el===view){
     if(rings){
+     if(mode==='pad'&&currentMode()==='pad')return;
      mouse=e;if(mode!=='desktop'){mode='desktop';help()}
     }else point(e)
    }
@@ -923,8 +973,8 @@ export function playGame({id,container,close,cue,onStart,onFinish,onShot,court,l
   keys.add(e.code);if(!charge&&!flight){mode='keys';help()}if(e.code==='Space'||e.code==='Enter')down('key')
  },true);
  on(window,'keyup',e=>{keys.delete(e.code);if(e.code==='Space'||e.code==='Enter')release('key')},true);
- on(window,'blur',()=>{resetHands();keys.clear();padArmed=resultReady=false;cancel()});
- on(document,'visibilitychange',()=>{resetHands();keys.clear();padArmed=resultReady=false;cancel();prev=0});
+ on(window,'blur',()=>{resetHands();keys.clear();padArmed=resultReady=ringPadReady=false;cancel()});
+ on(document,'visibilitychange',()=>{resetHands();keys.clear();padArmed=resultReady=ringPadReady=false;cancel();prev=0});
  on($('#close'),'click',leave);on($('#back'),'click',leave);on($('#again'),'click',start);
  on(host,'keydown',e=>{if(e.key==='Tab'){
   e.preventDefault();const buttons=[...root.querySelectorAll('button')].filter(el=>el.offsetWidth&&!el.disabled&&(!ended||over.contains(el)));
