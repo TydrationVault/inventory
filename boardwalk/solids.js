@@ -14,8 +14,8 @@ import {bay,parked} from './garage-layout.js';
 // The iron posts are centred on the handrail where it crosses the arch.
 export const entranceWidth=z=>5-(5-pierPlan.stem)*Math.max(0,Math.min(1,(z-1)/6));
 const gateZ=2.77,gateBase=rampHeight(gateZ),drop=2+1.15*(gateZ-1)/7-gateBase;
-export const pierGate={z:gateZ,x:entranceWidth(gateZ)-.1,sill:7.76-drop,board:4.16,unit:.544,mid:6.49-drop,hanger:1.39};
-const {x:gx,z:gz,sill,unit,mid,board}=pierGate;
+export const pierGate={z:gateZ,x:entranceWidth(gateZ)-.1,sill:7.76-drop};
+const {x:gx,z:gz,sill}=pierGate;
 const streetBench=x=>[
  [x-.9,x+.9,-17.235,-16.75,0,.45,'wood'],
  [x-.9,x+.9,-17.29,-17.18,0,.91,'wood'],
@@ -113,10 +113,9 @@ export default [
 // Overhangs stop the camera and constrain jumps while leaving the floor clear.
 export const roofs=[
  ...amenityRoofs,
- // Lintel, suspended directions and curved corner knees. The full floor
- // and the two former post locations stay open for players and pets.
+ // Lintel and corner knees only. Keep the space below the arch open.
  [-gx-.315,gx+.315,gz-.325,gz+.325,sill-.084,sill+2.465],
- [-board/2,board/2,gz-.342,gz+.342,mid-unit*1.87,sill],
+ ...wayposts.map(x=>[x-1.24,x+1.24,-17.306,-17.094,2.238,3.482]),
  ...[-1,1].map(s=>[s*gx-.74,s*gx+.74,gz-.12,gz+.12,sill-1.35,sill]),
  // Bandstand and street canopies
  [-56.91,-51.09,-16.86,-11.04,4.2,8.3],

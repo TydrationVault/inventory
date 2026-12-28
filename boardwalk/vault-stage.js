@@ -220,6 +220,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   if(event&&event.angle===undefined)event.angle=(resting-Math.max(0,age)*tau/52)%tau;
   const start=reducing.matches?0:event?.angle??resting;
   model.wheel.rotation.z=start-2*tau*turns;
+  model.dial.rotation.z=tau*turns-start*.5;
   model.retract(unlock);
   model.door.rotation.y=1.86*smooth((t-3.4)/.99);
   card.mesh.visible=u>0;

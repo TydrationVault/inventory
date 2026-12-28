@@ -1,3 +1,4 @@
+import {aboveStreet21} from './street-surf21.js';
 import {trainer149 as petArc} from './layout.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
@@ -10,7 +11,7 @@ export function lesson({scene,m,signal,audio,refresh}){
  const booth=new T.Group(),shep=petArt('shepherd',{signal}),hand=new T.Vector3();
  // The handler faces local +X and the mat center sits 27 cm off-axis.
  const [tx,tz]=petArc.at(-.27,-1.02);
- booth.position.set(tx,2,tz);booth.rotation.y=petArc.yaw-Math.PI/2;scene.add(booth);booth.add(shep.group);
+ booth.position.set(tx,2.052,tz);booth.rotation.y=petArc.yaw-Math.PI/2;scene.add(booth);booth.add(shep.group);
  shep.collar('','#1c9185');shep.group.position.set(.60,0,-.92);shep.group.rotation.y=Math.atan2(-shep.group.position.x,-shep.group.position.z);
  // The kennel shell and its mat belong to the shared scenery batch.
  const sun=0xffba47;
@@ -316,7 +317,7 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
      actor.atSea19||actor.ride518||actor.touring;
     if(poolAway||away||!footing(o.x,o.z,o.y)||p.away&&actor.air?.flying){
      if(self){cmd='';prior='';last=-1}
-     g.visible=false;p.away=true;p.aim=null;p.a=null;p.end=0;p.trail.length=0;
+     g.visible=false;p.boarded=p.release=p.kerb=null;p.away=true;p.aim=null;p.a=null;p.end=0;p.trail.length=0;
      continue
     }
     if(p.away){p.away=false;p.aim=null}
@@ -324,7 +325,23 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
    const face=self?m.yaw:others.get(id).face;
    const s=Math.sin(face),c=Math.cos(face);
    let goal=p.aim,speed=0,r,sleeping=false;
-   if(p.rest){
+   const deck=self&&!town.room&&player.car21?.dog;
+   if(p.kerb&&(town.room||cmd||dist(p.kerb,o)>.52))p.kerb=null;
+   if(deck){
+    cmd='';p.rest=null;p.kerb=null;p.release=null;
+    if(!p.boarded){
+     // Start where the dog was actually standing. Blend into the moving
+     // roof, then lock to its transform instead of chasing a moving goal.
+     const from=g.visible&&dist(q,o)<4.5?q:o;
+     p.boarded={x:from.x,y:from.y,z:from.z,age:0}
+    }
+    const b=p.boarded,u=deck.exit?1:Math.min(1,(b.age+=dt)/.41);
+    const f=u*u*(3-2*u);
+    q.x=b.x+(deck.x-b.x)*f;q.z=b.z+(deck.z-b.z)*f;
+    q.y=b.y+(deck.y-b.y)*u+4*u*(1-u)*1.22;
+    g.visible=true;r=deck.r;
+    if(deck.exit&&deck.y<.001)p.kerb={...o}
+   }else if(p.rest){
     ({speed,r}=bedStep(p,town.room.bed,dt));sleeping=p.rest.progress===1
    }else if(p.bedded){
     const b=town.room.bed;
@@ -348,6 +365,7 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
       if(footing(target.x,target.z,o.y)&&path(o,target))goal=target
      }
     }
+    if(p.kerb)goal={x:q.x,z:q.z,r:g.rotation.y};
     if(!footing(goal.x,goal.z,o.y))goal={x:o.x+.69*c-.55*s,z:o.z+.69*s+.55*c,r:Math.PI-face};
     if(!footing(goal.x,goal.z,o.y))goal={x:o.x,z:o.z,r:Math.PI-face}
    }
@@ -362,7 +380,19 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
     if(footing(x,z,q.y)){q.x=x;q.z=z;speed=step/Math.max(dt,.001)}
     else if((!town.room||outside)&&d>1.65){q.x=goal.x;q.z=goal.z}
    }
-   q.y=(floor(q.x,q.z,snap?o.y:q.y)||[o.y])[0];g.visible=true;
+   const ground=(floor(q.x,q.z,snap?o.y:q.y)||[o.y])[0];
+   if(p.boarded){
+    if(q.y>ground+.05&&!town.room&&!snap)p.release={y:q.y,age:0};
+    p.boarded=null
+   }
+   if(!self&&!town.room&&goal?.y>0&&aboveStreet21(goal)){
+    q.y=snap?goal.y:q.y+(goal.y-q.y)*(1-Math.exp(-dt*15))
+   }else if(p.release&&!snap&&!town.room){
+    const u=Math.min(1,(p.release.age+=dt)/.44);
+    q.y=ground+(p.release.y-ground)*(1-u)+1.75*u*(1-u);
+    if(u>=1)p.release=null
+   }else{q.y=ground;p.release=null}
+   g.visible=true;
    }
    const pose=sleeping?'lie':self?cmd:t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
    // Resolve the handler from the live owner on both clients. The spin is a
@@ -383,7 +413,7 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
    const gaitName=gait===2?'run':speed>1.68?'trot':gait===1?'walk':null;
    const dining=pose==='eat';
    if(dining)meal(p,o,(self?player:others.get(id))?.model,t);
-   const sharing153=!sleeping&&!gaitName&&(!pose||pose==="sit"||pose==="wag")&&snack153(p,t);
+   const sharing153=!deck&&!sleeping&&!gaitName&&(!pose||pose==="sit"||pose==="wag")&&snack153(p,t);
    // Settle facing the handler before turning once. Follow the bowl down
    // when eating and leave the resting pose on a bed completely alone.
    const waiting=dining&&age<1.25||pose==='spin'&&age<.32;
@@ -408,6 +438,6 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.g.visible=false;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
+ return {friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
  dispose(){for(const id of pets.keys())remove(id)}}
 }

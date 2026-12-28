@@ -1,4 +1,4 @@
-import {addBeachDeck,house20} from './beach-house20.js';
+import {addBeachDeck,house20,basin20} from './beach-house20.js';
 import {signCanvas} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 import {coastalKit} from './coast-kit.js';
@@ -250,11 +250,11 @@ export function housesView(scene,{signal,refresh}={}){
  }
  // The exterior uses the very same deck. Translate, never flatten or
  // scale, a guest's actual airborne position relative to the ground floor.
- const deck=new T.Group(),dy=penthouseDeck,dz=-43.59;
- deck.position.set(0,dy,dz-root.position.z);groups[3].add(deck);
- const publicDeck20=addBeachDeck(deck,{ox:0,oy:dy,oz:dz,facade:true});
+ const deck=new T.Group(),dy=penthouseDeck,dz=-43.59,dx=-(basin20.left+basin20.right)/2;
+ deck.position.set(dx,dy,dz-root.position.z);groups[3].add(deck);
+ const publicDeck20=addBeachDeck(deck,{ox:dx,oy:dy,oz:dz,facade:true});
  function railPoint(p){
-  return {x:p.x,y:dy+p.y-house20.y,z:dz+p.z-house20.z}
+  return {x:dx+p.x-house20.x,y:dy+p.y-house20.y,z:dz+p.z-house20.z}
  }
  function release(){
   if(dead)return;dead=true;

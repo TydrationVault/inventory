@@ -9,7 +9,6 @@ import {batch,signInk} from './tackle.js?v=2612271115';
 
 import {between} from './traffic5165.js?v=2612271115';
 import {wayposts} from './solids.js';
-import {pierGate} from './land.js?v=2612271115';
 const tau=2*Math.PI;
 const people=[
  ['lounger',46.2,25,0,{body:'fem',height:1.01,skin:'#b07650',hair:'bob',hairColor:'#381e17',top:'tank',topColor:'#10b5ba',bottomColor:'#fff9e1',glasses:'shades'}],
@@ -139,96 +138,55 @@ function stencil(canvas,colors){
  ink.customProgramCacheKey=()=>'directory-stencil-1';
  return ink
 }
-// Timber fingerboards hang on a pair of bronze rails. The two faces
-// have opposite points because the same silhouette is seen from behind.
-function directory(scene,x,y,z,side,rows,gateway=false){
- const unit=gateway?pierGate.unit:.362, w=gateway?pierGate.board:2.58, d=gateway?.068:.167;
- if(!gateway)scene[Symbol.for('boardwalk.placement')]?.mount('Directory '+x,[
-  [x-w/2-.06,x+w/2+.06,z-.2,z+.2,y-1.83*unit,y+1.83*unit],
-  [x-.143,x+.143,z-.143,z+.143,0,y+.78]
- ]);
- const group=new T.Group();group.position.set(x,y,z);group.rotation.y=side===1?0:Math.PI;
- // Pitch the entrance blades toward approaching players and keep the
- // ends inside the two handrails when viewed from either landing.
- if(gateway)group.rotateX(.088);
- group.name='Wayfinding • '+rows.map(r=>r[0]).join(' / ');scene.add(group);
- const c=signCanvas(1440,660,false,3);
- const g=c.getContext('2d');const step=220;
- const frame=batch(),p=[],uv=[];
+// Each junction has one frame, one solid and one blade stack. The far
+// face reads from the other curb, so derive arrows from world X on both.
+export function streetDirections(x,side){
+ const town=x<0?[['Cottage',-43,1],['Beach House',0,0],['The Arena',22,2]]:
+  [['Beach House',0,0],['The Arena',22,2],['Studio',43,1]];
+ const sea=x<0?[['Pier & Vault',0,0],['Rentals & Mack',-38,1],['Marina & ATV',-60,2]]:
+  [['East Beach',52,1],['Surf School',25,2],['Pier & Vault',0,0]];
+ return (side>0?town:sea).map(([label,at,tint])=>[label,Math.sign(at-x)*side,tint])
+}
+function directoryFace(group,x,side){
+ const rows=streetDirections(x,side);
+ const c=signCanvas(1440,660,false,3),g=c.getContext('2d'),step=220;
  const palette=[['#134060','#071f35','#ffd782'],['#08776d','#0d4546','#bcffe3'],['#b85730','#7a2e21','#ffe3a7']];
  for(const [i,[text,dir]] of rows.entries()){
-  const y=(1-i)*unit*1.16,l=-w*.5,r=w*.5;
-  const pts=[[l+(dir<0?.218:.05),.5],[r-(dir>0?.218:.05),.5],[r,0],[r-(dir>0?.218:.05),-.5],[l+(dir<0?.218:.05),-.5],[l,0]];
-  for(let k=0;k<pts.length;k++){
-   const a=pts[k],b=pts[(k+1)%pts.length];
-   const face=(v,t)=>[v[0],y+unit*v[1],d+t];
-   frame.panel(face(a,-.106),face(b,-.106),face(b,0),face(a,0),k===0?0xd49950:0x784126);
-   frame.tri(face(a,-.105),face(b,-.105),[0,y,d-.105],0x623b26);
-   for(const v of [[0,0],b,a]){p.push(...face(v,.001));uv.push(.5+v[0]/w,1-(i+.5-v[1])/3)}
-  }
   g.save();g.translate(0,step*i);
   g.fillStyle='#000';g.fillRect(0,0,1440,step);
-  for(let j=0;j<2;j++){
-   g.strokeStyle='white';g.lineWidth=j?3:13;g.beginPath();
-   for(const [x,Y] of pts)g.lineTo(720+(j?.963:.986)*x*1440/w,110-Y*(j?175:204));
-   g.closePath();g.stroke()
-  }
-  const x=dir<0?180:1260;
-  g.save();g.translate(x,110);g.rotate(dir*Math.PI/2);
-  g.strokeStyle='white';g.lineWidth=24;g.lineJoin='round';g.lineCap='round';
-  g.beginPath();g.moveTo(0,57);g.lineTo(0,-55);g.moveTo(-53,-3);g.lineTo(0,-56);g.lineTo(53,-3);g.stroke();g.restore();
-  g.textAlign='center';g.textBaseline='middle';g.font='bold 137px Georgia,serif';
-  const factor=(1440/step)/(w/unit);
-  g.translate(dir<0?798:642,0);g.scale(factor,1);
-  letter(g,text,0,110,949/factor,125,'#fff4d8',6);
-  g.restore();
-  for(const j of [-1,1])frame.tube(j*(w/2-.24),y+.126,d-.006,j*(w/2-.24),y+.126,d+.017,.024,.021,0xffce74,7)
+  g.strokeStyle='white';g.lineWidth=6;g.strokeRect(13,12,1414,196);
+  g.save();g.translate(dir<0?141:1299,110);g.scale(dir,1);
+  g.lineWidth=23;g.lineJoin='round';g.lineCap='round';
+  g.beginPath();g.moveTo(-59,0);g.lineTo(54,0);g.moveTo(6,-49);g.lineTo(55,0);g.lineTo(6,49);g.stroke();g.restore();
+  g.font='bold 137px Georgia,serif';
+  letter(g,text,720-dir*89,110,1068,124,'#fff4d8',5);
+  g.restore()
  }
- const brace=gateway?pierGate.hanger:.86;
- for(const a of [-brace,brace]){
-  frame.box(a,.029,d-.128,gateway?.093:.069,unit*3.83,.06,0x70402a);
-  if(!gateway)frame.box(a*.5,0,d-.115,.96,.12,.098,0x204455)
- }
- const geometry=new T.BufferGeometry();
- geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));
- geometry.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
- geometry.computeVertexNormals();
- group.add(new T.Mesh(geometry,stencil(c,rows.map(([, ,style])=>palette[style]))));
- weather(frame.mesh(group)).castShadow=false
+ const mesh=new T.Mesh(new T.PlaneGeometry(2.36,1.082),stencil(c,rows.map(([, ,style])=>palette[style])));
+ mesh.name=side>0?'Town destinations':'Seaside destinations';
+ mesh.position.set(0,2.86,side*.106);
+ mesh.rotation.y=side>0?0:Math.PI;
+ group.add(mesh)
 }
-function wayfinding(scene){
- const frame=batch();
- const {z,mid,unit,hanger,sill}=pierGate;
- for(const x of [-hanger,hanger]){
-  frame.tube(x,mid-unit*1.74,z,x,sill,z,.043,.043,0x4b3429);
-  for(const h of [-1,0,1]){
-   const y=mid+unit*h*1.16,d=.13+.088*(y-mid);
-   frame.tube(x,y,z-d,x,y,z+d,.048,.048,0xcd8742)
-  }
-  for(const y of [mid-unit*1.74,mid+unit*1.64,sill-.2])frame.tube(x,y,z,x,y+.122,z,.079,.079,0xd99e51)
- }
- // The directional blades formerly hung from retired street lamps.
- // Support each double-sided stack on one brass-capped timber upright.
+export function wayfinding(scene){
  for(const x of wayposts){
-  const d=-17.2;
-  frame.box(x,1.81,d,.114,3.56,.114,0x864828);
-  frame.box(x,.104,d,.286,.208,.286,0x8c8171);
-  frame.box(x,3.58,d,.189,.108,.189,0xc8883f);
-  for(const y of [.2,.54,2.11,3.49])frame.box(x,y,d,.158,.07,.158,0x173746);
-  for(const t of [-1,0,1])frame.tube(x,2.86+t*.42,d-.118,x,2.86+t*.42,d+.118,.059,.059,0xbb884b)
- }
- frame.mesh(scene);
- directory(scene,0,mid,z-.166,-1,[['Pier Games & Vault',0,0],['Tiki Bar  ·  Kai',-1,1],['Sand  ·  Marina',1,2]],true);
- directory(scene,0,mid,z+.166,1,[['Beach House',0,0],['Studio  ·  Arena',1,2],['Cottage',-1,1]],true);
- // Give each street junction its nearest destinations instead of
- // repeating a full directory every few steps.
- for(const x of wayposts){
-  const town=x<0?[['Beach House',1,0],['Cottage',-1,1],['The Arena',1,2]]:
-   [['Beach House',-1,0],['Studio',1,1],['The Arena',-1,2]];
-  const sea=x<0?[['Pier Games & Vault',-1,0],['Rentals  ·  Mack',1,1],['Marina  ·  ATV',1,2]]:
-   [['Pier Games & Vault',1,0],['Tiki Bar',1,1],['Surf School',1,2]];
-  directory(scene,x,2.86,-17.2,1,town);
-  directory(scene,x,2.86,-17.2,-1,sea)
+  const z=-17.2;
+  scene[Symbol.for('boardwalk.placement')]?.mount('Directory '+x,[
+   [x-1.24,x+1.24,z-.106,z+.106,2.238,3.482],
+   [x-.143,x+.143,z-.143,z+.143,0,3.64]
+  ]);
+  const group=new T.Group(),frame=batch();
+  group.position.set(x,0,z);group.name='Wayfinding • '+(x<0?'West':'East');
+  frame.box(0,1.81,0,.114,3.56,.114,0x864828);
+  frame.box(0,.104,0,.286,.208,.286,0x8c8171);
+  frame.box(0,3.58,0,.189,.108,.189,0xc8883f);
+  for(const y of [.2,.54,2.11,3.49])frame.box(0,y,0,.158,.07,.158,0x173746);
+  frame.box(0,2.86,0,2.48,1.244,.174,0x80432b);
+  frame.box(0,2.86,0,2.416,1.142,.195,0xf1c675);
+  frame.box(0,2.86,0,2.382,1.106,.203,0x12334a);
+  for(const side of [-1,1])directoryFace(group,x,side);
+  weather(frame.mesh(group)).castShadow=false;
+  scene.add(group)
  }
 }
 

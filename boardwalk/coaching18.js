@@ -73,15 +73,19 @@ export function coach(root,s){
   if(!current)return
   const external=!root.contains(current)
   if(pointer.parentNode!==(external?document.body:root))(external?document.body:root).append(pointer)
-  const r=current.getBoundingClientRect(),box=external?{top:0,left:0,right:innerWidth}:root.getBoundingClientRect()
+  const r=current.getBoundingClientRect(),box=external?{top:0,left:0,right:innerWidth,height:innerHeight,width:innerWidth}:root.getBoundingClientRect()
   const x=r.x+r.width/2,y=r.y+r.height/2
   if(!current.contains(document.elementFromPoint(x,y))){pointer.hidden=true;return}
-  const left=r.left-box.left,right=box.right-r.right
-  const dir=left>=55?0:right>=55?180:r.top-box.top>=57?90:-90
-  const px=dir===0?left-49:dir===180?r.right-box.left+2:x-box.left-22
-  const py=dir===90?r.top-box.top-44:dir===-90?r.bottom-box.top+4:y-box.top-19
-  pointer.style.transform='translate('+Math.round(px)+'px,'+Math.round(py)+'px) rotate('+dir+'deg)'
+  // Measure the unrotated pointer. Keep space for its animated travel and
+  // aim the tip at the edge of the target, even on narrow phones.
   pointer.hidden=false
+  const w=pointer.offsetWidth,h=pointer.offsetHeight,room=w+10,reach=w/2+3
+  const left=r.left-box.left,right=box.right-r.right
+  const dir=left>=room?0:right>=room?180:r.top-box.top>=room?90:-90
+  const clamp=(n,max)=>Math.max(h/2,Math.min(n,max-h/2))
+  const px=(dir===0?left-reach:dir===180?r.right-box.left+reach:clamp(x-box.left,box.width))-w/2
+  const py=(dir===90?r.top-box.top-reach:dir===-90?r.bottom-box.top+reach:clamp(y-box.top,box.height))-h/2
+  pointer.style.transform='translate('+Math.round(px)+'px,'+Math.round(py)+'px) rotate('+dir+'deg)'
  }
  function scroll(){if(current&&!frame)frame=requestAnimationFrame(()=>{frame=0;position()})}
  function onClick(e){if(current?.dataset?.feature==='leave'&&current.contains(e.target))trade=true;if(current?.contains(e.target)){clicked=current;indicate(null)}}

@@ -73,114 +73,124 @@ function fins(b){
  for(const s of both)b.box(0,5.081+s*.351,.287,4.517,.048,.084,bronze)
 }
 function shell(b){
- b.caster(true);circle(b,0,axis,-1.603,1.326,2.001,2.081,navy,54);b.caster(false);
- for(const [z,h,r,R,m] of [[-.323,.178,2.11,2.067,bronze],[-.146,.142,2.06,2.06,gold],
-  [-.006,.086,2.029,1.974,dark],[.079,.077,1.952,1.923,steel],[.161,.05,1.882,1.891,gold],
-  [.217,.03,1.805,1.805,dark],[.248,.029,1.569,1.56,blue],[.275,.02,1.368,1.362,dark]])
-  circle(b,0,axis,z,h,r,R,m,54);
- // Three protected tubes behind the moving combination ring.
+ // Keep the existing three neon traces, stage and chaser positions. The
+ // arch is now open around the original rectangular safe, with no drum.
  for(const [j,r] of [1.813,1.976,2.119].entries()){
   for(let i=0;i<34;i++){
-   const point=k=>[sin(k)*r,axis+cos(k)*r,.264-.072*j];
-   const a=(i/34-.5)*3.927;
-   b.tube(...point(a),...point(a+3.927/34),.044,.044,[gold,aqua,pink][j],6)
+   const point=(k,z)=>[sin(k)*r,axis+cos(k)*r,z-.072*j];
+   const a=(i/34-.5)*3.927,da=3.927/34;
+   b.tube(...point(a,.127),...point(a+da,.127),.114,.114,j===1?steel:dark,7);
+   b.tube(...point(a,.264),...point(a+da,.264),.044,.044,[gold,aqua,pink][j],7)
   }
  }
- for(const side of both){
-  for(let i=0;i<3;i++){
-   const x=side*(1.749+i*.147);
-   b.box(x,1.285,.149,.114,1.238,.167,bronze);
-   b.box(x,1.285,.246,.055,1.243,.045,[gold,aqua,pink][i])
-  }
-  for(const y of [axis-.839,axis+.839]){
-   const x=side*1.492;
-   b.box(x,y,.31,.317,.531,.486,dark);
-   for(const h of [-.149,0,.149])b.tube(x,y+h-.061,.57,x,y+h+.063,.57,.134,.134,h?gold:steel,10)
-  }
+ for(const side of both)for(let i=0;i<3;i++){
+  const x=side*(1.749+i*.147);
+  b.box(x,1.285,.149,.114,1.238,.167,bronze);
+  b.box(x,1.285,.246,.055,1.243,.045,[gold,aqua,pink][i])
  }
- // Radiating fan on the chamber wall revealed by the articulated door.
- for(let j=0;j<28;j++){
-  const a=tau*j/28;
-  b.box(.961*sin(a),axis+.961*cos(a),.299,.067,.711,.012,j%2?blue:steel,0,0,-a)
+ b.box(0,.839,-.091,2.537,.23,1.88,dark);
+ b.box(0,.956,-.091,2.616,.055,1.93,gold);
+}
+const pinX=1.178,lockRing='Vault • sliding deadbolts';
+const gunmetal='metal:#424658',polished='metal:#fff8e5',enamel='metal:#252b3a';
+const nickel='metal:#bdc5d1',blueSteel='metal:#70798e',glint='metal:#e2ebff';
+// Rolled octagonal corner bevels. Build the real inner and outer returns
+// separately so the open door reveals a chamber, never a painted surface.
+function profile(b,x,y,layers){
+ const points=([w,h,c,z])=>[[-w+c,-h],[w-c,-h],[w,-h+c],[w,h-c],[w-c,h],[-w+c,h],[-w,h-c],[-w,-h+c]].map(([u,v])=>[x+u,y+v,z]);
+ let prev=points(layers[0]);
+ for(const layer of layers.slice(1)){
+  const next=points(layer);
+  for(let j=0;j<8;j++){
+   const k=(j+1)%8;
+   b.quad(prev[j],prev[k],next[k],next[j],layer[4])
+  }
+  prev=next
  }
 }
-const pinX=1.528,lockRing='Vault • sliding deadbolts';
-const gunmetal='metal:#273e59',polished='metal:#f6ebcf',enamel='paint:#1d5788';
-function lockingPin(p){
- // Built upright at the centre of its guide, with a polished plunger.
- p.tube(0,-.285,0,0,.212,0,.078,.078,rim,12);
- p.tube(0,.212,0,0,.251,0,.078,.061,steel,12);
- p.box(0,-.015,.046,.157,.219,.1,bronze);
- p.box(0,-.016,.102,.121,.189,.038,gold);
- circle(p,0,-.02,.121,.023,.041,.037,dark,6);
- p.box(0,-.02,.145,.044,.009,.005,polished)
+function housing(b){
+ const W=1.393,H=1.519;
+ profile(b,0,0,[[1.32,1.44,.211,-1.08],[W,H,.255,-.925,blueSteel],
+  [W,H,.255,.316,gunmetal],[1.37,1.492,.238,.381,nickel],[1.319,1.442,.213,.422,polished],
+  [1.17,1.342,.162,.422,steel],[1.123,1.289,.136,.391,bronze],
+  [1.076,1.238,.118,.395,gold],[1.036,1.196,.085,.327,dark],
+  [1.036,1.196,.085,-.973,enamel],[1.32,1.44,.211,-1.08,steel]]);
+ b.box(0,0,-1.056,2.371,2.843,.071,navy);
+ for(const s of both){
+  for(let j=-1;j<=1;j++)b.box(j*.657,s*1.127,-.382,.508,.045,.962,steel);
+  for(const k of both){
+   b.repeat('Vault • case rivets',s*1.203,k*1.301,.42,0,bolt);
+   b.box(s*1.036,k*.981,-.335,.057,.16,1.258,brassFinish);
+  }
+  for(const i of [-1,0,1]){
+   const y=s*.689+i*.166;
+   b.tube(pinX,y-.083,.577,pinX,y+.083,.577,.121,.121,i?nickel:gold,18)
+  }
+  b.box(pinX,s*.689,.472,.264,.492,.159,blueSteel);
+  for(const y of [s*.689-.245,s*.689+.245])
+   b.tube(pinX,y-.019,.577,pinX,y+.019,.577,.105,.105,polished,16)
+ }
 }
+const brassFinish='metal:#d9a065';
 function doorFace(b){
  const x=-pinX;
- // Thick steel door, with an actual recessed navy well. Each ring has a
- // wall and a chamfer, so the lip still catches light at grazing angles.
- for(const [z,h,r,R,m] of [[-.214,.036,1.418,1.531,steel],[-.178,.213,1.531,1.531,gunmetal],
-  [.035,.06,1.531,1.452,rim],[.095,.026,1.451,1.412,bronze],[.121,.023,1.404,1.365,navy],
-  [.144,.025,1.28,1.26,gunmetal],[.168,.02,1.053,1.025,enamel],[.188,.011,.98,.968,dark]])
-  circle(b,x,0,z,h,r,R,m,64);
- for(const [r,z,d,m] of [[1.48,.096,.024,gold],[1.29,.15,.026,rim],[1.064,.19,.047,bronze],
-    [1.023,.223,.03,polished],[.963,.205,.013,aqua],[.91,.193,.016,steel],[.47,.199,.014,enamel]])
-   b.torus(x,0,z,r,d,m,0,0,0,56);
- for(let i=0;i<24;i++){
-  const a=tau*i/24+tau/48,c=cos(a),s=sin(a);
-  b.repeat('Vault • machined bolts',x+1.374*s,1.374*c,.141,0,bolt)
- }
- for(let i=0;i<8;i++){
-  const a=tau*(i+.5)/8,s=sin(a),c=cos(a);
-  b.box(x+1.272*s,1.272*c,.195,.254,.429,.105,dark,0,0,-a);
-  for(const r of [1.075,1.436]){
-   b.box(x+r*s,r*c,.287,.241,.09,.192,steel,0,0,-a);
-   b.box(x+r*s,r*c,.389,.216,.052,.031,polished,0,0,-a)
+ profile(b,x,0,[[.98,1.16,.116,-.217],[1.066,1.234,.131,-.157,steel],
+  [1.066,1.234,.131,.051,gunmetal],[1.037,1.202,.121,.101,nickel],
+  [1.008,1.173,.109,.123,polished],[.956,1.122,.097,.123,brassFinish],
+  [.927,1.091,.087,.097,dark],[.909,1.074,.072,.057,blueSteel]]);
+ b.box(x,0,-.067,1.829,2.158,.253,gunmetal);
+ b.box(x,0,-.21,1.929,2.27,.036,enamel);
+ for(const s of both){
+  b.box(x,s*1.042,.066,1.69,.021,.02,steel);
+  b.box(x+s*.876,0,.068,.018,2.034,.02,steel);
+  b.box(-.135,s*.689,.069,.292,.178,.174,steel);
+  b.box(-.124,s*.689,.166,.234,.092,.027,polished);
+  // Cut steel tracks and independent rectangular plungers inside the door.
+  for(let i=0;i<4;i++){
+   const y=(i-1.5)*.508;
+   b.box(x+s*.782,y,-.24,.36,.148,.092,blueSteel);
+   b.repeat(lockRing,x+s*1.025,y,-.049,0,p=>{
+    p.tube(-.161,0,0,.161,0,0,.075,.075,nickel,12);
+    for(const k of both)p.tube(k*.132,0,0,k*.17,0,0,.076,.07,polished,12)
+   })
   }
-  b.repeat(lockRing,x+1.315*s,1.315*c,.286,0,lockingPin)
+  b.box(x+s*.458,0,-.242,.094,2.03,.088,nickel);
+  b.tube(x+s*.251,0,-.3,x+s*.855,0,-.3,.058,.058,brassFinish,10)
  }
- for(let i=0;i<64;i++){
-  const a=tau*i/64,h=i%4?.042:.082;
-  b.box(x+.855*sin(a),.855*cos(a),.215,.018,h,.019,i%4?steel:gold,0,0,-a)
+ for(let i=0;i<4;i++)circle(b,x,0,-.299-i*.018,.034,.44-i*.088,.427-i*.088,[steel,bronze,navy,gold][i],28);
+ // Combination bezel above the lowered handwheel, as on the regular site safe.
+ circle(b,x,.739,.053,.072,.253,.236,dark,40);
+ b.torus(x,.739,.124,.212,.024,brassFinish,0,0,0,40);
+ for(let i=0;i<32;i++){
+  const a=tau*i/32;
+  b.box(x+.177*sin(a),.739+.177*cos(a),.132,.009,i%4?.028:.052,.013,polished,0,0,-a)
  }
- // Armoured rear, exposed only after the door clears the casing.
- circle(b,x,0,-0.2158,0.0064,1.334,1.365,dark,48);
- circle(b,x,0,-0.2182,0.0069,1.135,1.189,enamel,48);
- b.torus(x,0,-0.2176,1.216,0.0092,bronze,0,0,0,48);
- b.torus(x,0,-0.2187,1.091,0.0069,rim,0,0,0,48);
- for(let i=0;i<8;i++){
-  const a=tau*(i+.5)/8,s=sin(a),c=cos(a);
-  b.tube(x+.34*s,.34*c,-0.2225,x+1.026*s,1.026*c,-0.2225,0.0108,0.0097,steel,10);
-  circle(b,x+.92*s,.92*c,-0.2327,0.0166,.093,.088,bronze,10);
-  circle(b,x+.92*s,.92*c,-0.2351,0.0069,.069,.071,polished,6)
- }
- circle(b,x,0,-0.2291,0.013,.457,.493,bronze,32);
- circle(b,x,0,-0.235,0.0096,.318,.353,gunmetal,32);
- circle(b,x,0,-0.2396,0.0086,.173,.181,gold,8);
- // Spindle and bearing fixed to the door. The wheel turns on this axle.
- circle(b,x,0,.195,.066,.405,.351,bronze,36);
- circle(b,x,0,.261,.053,.342,.319,rim,36);
- circle(b,x,0,.314,.246,.197,.177,steel,24)
+ circle(b,x,-.23,.057,.045,.262,.251,enamel,32);
+ circle(b,x,-.23,.102,.054,.211,.171,nickel,32);
+ circle(b,x,-.23,.156,.192,.132,.121,steel,24)
+}
+function dialFace(b){
+ circle(b,0,0,0,.116,.146,.134,steel,36);
+ circle(b,0,0,.116,.034,.134,.113,glint,32);
+ circle(b,0,0,.15,.007,.11,.106,blueSteel,32);
+ b.box(0,.082,.16,.019,.055,.016,polished)
 }
 function wheelFace(b){
- // Restore the original safe's eight tapered brass spokes, octagonal
- // handrail and blue hub. The wheel is raised off the lockwork.
- const k=1.422,hub='glass:#4de7ff';
- for(let i=0;i<8;i++){
-  const a=i*tau/8,s=sin(a),c=cos(a),u=sin(a+tau/8),v=cos(a+tau/8);
-  b.tube(0,0,0,k*.558*s,k*.558*c,0,k*.042,k*.061,gold,14);
-  b.tube(.465*k*s,.465*k*c,0,.465*k*u,.465*k*v,0,k*.047,k*.047,polished,12);
-  b.tube(.522*k*s,.522*k*c,0,.555*k*s,.555*k*c,0,.094,.09,bronze,12);
-  b.ball(.56*k*s,.56*k*c,0,.092,.092,.092,honey,10);
-  circle(b,.465*k*s,.465*k*c,.031,.057,.065,.061,bronze,10);
-  circle(b,.465*k*s,.465*k*c,.088,.024,.046,.038,gold,8)
+ // The original website's 637,719 three-spoke wheel in open 3D, including
+ // the hollow channel, raised satin rim, hub and solid rounded grip ends.
+ for(let j=0;j<3;j++){
+  const a=j*tau/3,dx=sin(a),dy=cos(a);
+  b.tube(.089*dx,.089*dy,-.066,.548*dx,.548*dy,.021,.044,.071,nickel,20);
+  b.tube(.159*dx,.159*dy,-.006,.521*dx,.521*dy,.086,.012,.017,polished,8);
+  b.ball(.534*dx,.534*dy,.013,.073,.072,.075,steel,10)
  }
- circle(b,0,0,-.091*k,.186*k,k*.225,k*.207,bronze,32);
- circle(b,0,0,.095*k,.025*k,.207*k,.185*k,gold,32);
- circle(b,0,0,.12*k,.024*k,.155*k,.144*k,enamel,32);
- b.torus(0,0,.121*k,k*.159,.018,hub,0,0,0,32);
- circle(b,0,0,.145*k,.056,.116,.094,polished,8);
- circle(b,0,0,.145*k+.056,.018,.069,.063,gold,8)
+ for(const [z,r,d,m] of [[-.039,.548,.063,gunmetal],[.004,.553,.068,nickel],
+  [.037,.586,.019,glint],[.056,.545,.021,polished],[.041,.49,.014,steel]])
+  b.torus(0,0,z,r,d,m,0,0,0,56);
+ circle(b,0,0,-.122,.184,.132,.149,blueSteel,32);
+ circle(b,0,0,.062,.032,.149,.131,polished,36);
+ circle(b,0,0,.094,.012,.129,.108,nickel,36);
+ circle(b,0,0,.106,.02,.056,.051,steel,6)
 }
 function deadboltDrive(door){
  const pins=door.getObjectByName(lockRing),pose=new T.Group();
@@ -189,8 +199,7 @@ function deadboltDrive(door){
   if(amount===last)return;
   last=amount;
   for(let i=0;i<8;i++){
-   const a=(i+.5)*tau/8,r=1.315-.193*amount;
-   pose.position.set(-pinX+r*sin(a),r*cos(a),.286);pose.rotation.z=-a;
+   pose.position.set(-pinX+(i<4?-1:1)*(1.025-.214*amount),((i%4)-1.5)*.508,-.049);
    pose.updateMatrix();pins.setMatrixAt(i,pose.matrix)
   }
   pins.instanceMatrix.needsUpdate=true
@@ -198,6 +207,7 @@ function deadboltDrive(door){
  move(0);pins.computeBoundingSphere();return move
 }
 function chase(b){
+ b.torus(0,0,-.048,1.702,.061,dark,0,0,0,64);
  for(let i=0;i<36;i++){
   const a=tau*i/36;
   b.repeat('Vault • chaser pearls',1.702*sin(a),1.702*cos(a),0,0,p=>{
@@ -206,12 +216,13 @@ function chase(b){
   },i%6===0?1:.68)
  }
 }
-// The wall safe and both pier machines share the complete lock assembly,
-// including the same pivot, eight moving deadbolts, spindle and capstan.
-export function vaultLock(part,body,depth=.549){
+// Both public and personal pier openings use identical articulated hardware.
+export function vaultLock(part,body,depth=.577){
+ part('Vault • original case',housing,body);
  const door=part('Vault • laminated door',doorFace,body,pinX,0,depth);
- const wheel=part('Vault • capstan',wheelFace,door,-pinX,0,.594);
- return {door,wheel,retract:deadboltDrive(door)}
+ const wheel=part('Vault • capstan',wheelFace,door,-pinX,-.23,.385);
+ const dial=part('Vault • combination dial',dialFace,door,-pinX,.739,.139);
+ return {door,wheel,dial,retract:deadboltDrive(door)}
 }
 export function vaultMachine(kit,anchor,personal){
  const stage=new T.Group();stage.rotation.y=Math.PI;anchor.add(stage);

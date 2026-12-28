@@ -21,13 +21,13 @@ const [dotX,dotZ]=[2.7,73];
 // windows that belong to this person.
 export const folk={
  kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[24.9,3.72,43.8],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
- pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x,6.32,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
- marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[3.10,5.72,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
+ pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x-.67,6.76,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
+ marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[2.64,6.43,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,4.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
  mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-38,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
- rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x,6.32,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
+ rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x-.91,7.01,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
 };
 const newcomers={
@@ -123,10 +123,14 @@ function crew(env,onReady,town){
    f.model=p;body.add(p.group);refresh?.();onReady?.(id)
   }).catch(e=>{if(!signal?.aborted)console.warn('Story figure',e.message)})
  }
- // The two keepers who had no name yet get a small plate under their awning.
- for(const [name,x,y,z,face] of [['Marlow',3.08,4.14,83,-PI/2],['Rosie',...trainer149.at(0,.18).flatMap((v,i)=>i?[v]:[v,4.45]),trainer149.yaw]]){
+ // Hang badges on the same plane as the projecting shop signs. A
+ // physical gap keeps the name clear even on a glancing approach.
+ for(const [name,x,y,z,face,w,h] of [
+  ['Marlow',2.654,4.284,83,-PI/2,1.18,.288],
+  ['Rosie',trainer149.x-.901,4.394,trainer149.z,trainer149.yaw,1.435,.334]
+ ]){
   const plate=new T.Group();plate.position.set(x,y,z);plate.rotation.y=face+PI;root.add(plate);
-  sign(plate,1.15,.30,0,0,0,name)
+  sign(plate,w,h,0,0,0,name)
  }
  function seen(x,y,z,far,margin){
   probe.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);

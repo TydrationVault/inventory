@@ -74,10 +74,13 @@ function powered(s,gas,boost,jet){
  const v=motor(s,gas,boost,jet),pace=abs(v);
  // Water-jet steering is thrust limited. An ATV's wheelbase and reduced
  // high-speed lock determine its turn circle, including in reverse.
- const thrust=.063+.937*abs(gas);
+ // A thumb sliding from forward to sideways loses throttle on a
+ // circular gate. Preserve rudder authority during the coast without
+ // supplying engine thrust, adding speed or turning a stationary hull.
+ const thrust=max(.063+.937*abs(gas),s.padCarve?.62*min(1,pace/3):0);
  const rate=jet?s.steer*thrust*1.74*v/(1.35+pace):
   v*Math.tan(.596*s.steer/(1+(pace/5.9)**1.58))/1.27;
- s.rate=close(s.rate,rate,jet?6.65:13.8);
+ s.rate=close(s.rate,rate,s.padCarve?13.4:jet?6.65:13.8);
  if(pace<.01)s.rate=0;
  s.yaw+=STEP*s.rate;
  const S=sin(s.yaw),C=cos(s.yaw);
@@ -272,7 +275,7 @@ function groundRide(s,jet){
 }
 const open=()=>true,flat=[];
 export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
- s.steer=close(s.steer,signed(steer),s.kind==='surfboard'?7.2:11.55);
+ s.steer=close(s.steer,signed(steer),s.padCarve?21:s.kind==='surfboard'?7.2:11.55);
  s.throttle=gas=signed(gas);s.contact*=.957;
  const jet=s.kind==='ski',board=s.kind==='surfboard';
  if(s.kind==='atv')s.dirt=ramps===tables&&dirt(s.x,s.z);

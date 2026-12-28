@@ -1,3 +1,4 @@
+import {floors21} from './mansion21.js';
 import {InstancedMesh} from './coast-instances.js';
 import {addBeachDeck} from './beach-house20.js';
 import {signCanvas} from './sign-resolution.js';
@@ -231,7 +232,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  const loft=tier===2,villa=tier===3,group=new T.Group(),terraceEnd=16.1;
  group.name='Seaside home '+tier;group.position.set(ox,oy,oz);scene.add(group);
  const X=villa?10.75:loft?6.3:3.95,Z=villa?12:loft?5:3.5;
- const rise=3.12,H=villa?3.86:loft?rise+3.55:3.6,stepIn=2.85,stepOut=-2.25;
+ const rise=3.12,H=villa?floors21[0].height:loft?rise+3.55:3.6,stepIn=2.85,stepOut=-2.25;
  // Ocean Modern is a stacked plan. Interior coordinates are the source
  // coordinates rotated 180° so the lanai looks out towards the live pier.
  const up=4.2,stairFoot=.55,stairHead=7.69,stairRear=-9.06,stairEdge=-5.88;
@@ -895,7 +896,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  // The two storeys overlap. Keep the cantilever, openings and stair cut
  // at their own elevations both for the camera and for visiting players.
  function oceanModern(){
-  const ceiling=3.62,front=-9.33;
+  const ceiling=floors21[1].height,front=-9.33;
   function partition(l,r,z,h,gaps=[]){
    const top=3.02;let left=l;
    function run(a,b){
@@ -1034,7 +1035,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    windowTrim(-6.86,0,3.3,2.43,.61);windowTrim(1.46,0,5.5,2.63,.53)
   });
   at(-9.24,0,0,pi/2,()=>windowTrim(6.28,0,2.53,1.52,1.61));
-  glazing(-9.25,10.75,H,[[-6.3,-2.8],[-.8,2.8],[5.3,8.8]]);
+  glazing(floors21[0].x,10.75,H,floors21[0].doors);
   // Paired paneled doors with a common brass threshold and broad exit target.
   at(-3.95,0,front+.088,0,()=>{
    block(0,.122,2.74,.247,3.12);
@@ -1137,7 +1138,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    for(const x of [-8.58,10.83])at(x,0,0,x<0?pi/2:-pi/2,()=>wall(x<0?-5.4:landing,x<0?-landing:5.4,0,ceiling));
    windowTrim(-5.27,-11.994,4.18,1.32,1.88);
    at(10.744,0,0,-pi/2,()=>windowTrim(-7.88,0,4.72,2.26,.88));
-   glazing(-8.5,10.75,ceiling,[[-5.6,-2.2],[4,7.4]]);
+   glazing(floors21[1].x,10.75,ceiling,floors21[1].doors);
    partition(-8.5,10.75,-1.92,ceiling,[[-5.14,-2.48],[3.92,6.68]]);
    at(1.125,0,0,-pi/2,()=>partition(-1.86,5.4,0,ceiling));
    at(-2,0,0,-pi/2,()=>partition(landing,-4.88,0,ceiling));

@@ -110,16 +110,16 @@ function tradingRoof(b){
   board(b,'PIER SUPPLY',s*1.774,2.433,-1.25,2.077,.356,'#0a3a54',s*pi/2)
  }
  // Four curved segments per stripe, with a weighted scalloped hem.
- const point=(i,j)=>[-1.638+i*3.276/13,2.711-.198*(j/4)**2,-.44+.417*j/4];
+ const point=(i,j)=>[-1.638+i*3.276/13,2.807-.305*(j/4)**2,-.027+.834*j/4];
  for(let i=0;i<13;i++){
   const m=i%2?sail:'fabric:#24bea6';
   for(let j=0;j<4;j++)b.quad(point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),m);
-  const hem=k=>[-1.638+(i+k/6)*3.276/13,2.453-.063*Math.sin(k*pi/6),-.023];
+  const hem=k=>[-1.638+(i+k/6)*3.276/13,2.453-.063*Math.sin(k*pi/6),.807];
   b.quad(point(i,4),point(i+1,4),hem(6),hem(0),m);
   for(let j=0;j<6;j++)b.tri(hem(0),hem(j),hem(j+1),m);
-  if(i%2===0)b.ball(hem(3)[0],2.471,-.021,.024,.024,.018,lit,6)
+  if(i%2===0)b.ball(hem(3)[0],2.471,.815,.024,.024,.018,lit,6)
  }
- board(b,'PIER SUPPLY',0,2.996,-.021,3.071,.539,'#0a3a54');
+ board(b,'PIER SUPPLY',0,3.046,.862,3.207,.529,'#0a3a54');
  for(const s of sides)b.box(1.337*s,2.94,-.227,.068,.51,.272,cedar)
 }
 function parcel(b){
@@ -257,6 +257,115 @@ function outfitter(b,pip){
  }
 }
 
+// The soffits and the frames of these two canopies deliberately extend
+// past the service face. All projecting structure is above head height.
+function brassSkirt(b,w){
+ for(const y of [.167,.853]){
+  b.box(0,y,.017,w-.054,.065,.061,bark)
+  b.box(0,y+.015,.052,w-.112,.017,.017,brass)
+ }
+ for(const s of sides){
+  const x=s*(w/2-.126)
+  b.box(x,.512,.02,.138,.793,.109,navy)
+  for(const y of [.226,.741])b.ball(x,y,.076,.04,.041,.027,brass,7)
+  b.box(x,.837,.063,.18,.117,.099,cedar,0,0,s*.46)
+ }
+}
+function supplyCanopy(b){
+ // A fluted canvas awning on curved brass battens, with broad timber
+ // struts beneath the copper hip roof and a small pilot's wheel.
+ for(let j=-3;j<=3;j++){
+  const x=j*.54
+  b.box(x,2.632,.354,.089,.139,.942,oak)
+  b.box(x,2.602,.79,.105,.133,.127,brass)
+  b.box(x,2.722,.356,.026,.029,.86,chrome)
+ }
+ for(const s of sides){
+  b.box(s*1.645,2.316,.219,.102,.91,.094,cedar,.852)
+  b.box(s*1.645,2.553,.616,.146,.122,.199,brass)
+  b.box(s*1.473,2.177,.554,.032,.66,.048,bronze)
+  b.box(s*1.223,2.966,.737,.132,.725,.125,cedar)
+ }
+ b.box(0,2.692,.779,3.562,.169,.141,navy)
+ b.box(0,2.797,.771,3.6,.048,.169,brass)
+ b.box(0,3.58,.753,.139,.795,.117,oak)
+ for(const r of [.295,.21])b.torus(0,3.766,.846,r,.023,brass,0,0,0,22)
+ b.tube(0,3.766,.782,0,3.766,.834,.258,.258,sea,22)
+ for(let j=0;j<8;j++){
+  const a=j*pi/4,x=Math.cos(a),y=Math.sin(a)
+  b.tube(0,3.766,.844,.342*x,3.766+.342*y,.844,.013,.022,brass,5)
+  b.ball(.351*x,3.766+.351*y,.844,.036,.036,.046,pine,7)
+ }
+ b.ball(0,3.766,.852,.083,.083,.05,lit,10)
+ // Small flag staffs and swallowtails behind the fascia.
+ for(const s of sides){
+  const x=s*1.061
+  b.tube(x,3.841,-1.243,x,4.395,-1.243,.022,.016,brass,7)
+  b.ball(x,4.399,-1.243,.046,.046,.046,lit,8)
+  const u=x+s*.435,y=4.206
+  b.quad([x,y-.119,-1.241],[u,y-.123,-1.206],[x+.28*s,y,-1.22],[x,y+.012,-1.241],s===1?sea:cherry)
+  b.quad([x,y,-1.244],[x+.28*s,y,-1.22],[u,y+.112,-1.206],[x,y+.119,-1.244],s===1?mint:tomato)
+ }
+}
+function modelShip(b){
+ // A tiny sloop with rigging, a painted keel and two distinct sails.
+ b.box(0,.03,0,.519,.059,.199,navy)
+ b.box(0,.106,0,.368,.113,.146,cedar)
+ b.box(0,.165,0,.475,.046,.168,tomato)
+ for(const s of sides)b.box(s*.222,.128,0,.137,.057,.141,oak,0,0,s*.65)
+ b.tube(-.017,.16,0,-.017,.599,0,.015,.01,brass,6)
+ b.tri([-.041,.212,0],[-.041,.557,0],[-.253,.212,.022],sail)
+ b.tri([.004,.211,0],[.243,.211,.025],[.004,.535,0],sky)
+ b.tri([-.017,.554,0],[.143,.585,-.022],[-.017,.614,0],cherry)
+ b.box(0,.069,.079,.118,.044,.024,brass)
+}
+function anglersArch(b){
+ // The Bait & Tackle canopy is a deep curved skiff hull with wood
+ // knees, warm plank soffits and a carved jumping billfish crest.
+ const p=(i,z,h=0)=>[1.604*Math.sin(i*pi/22),1.625+1.604*Math.cos(i*pi/22)+h,z]
+ for(let j=-7;j<7;j++){
+  b.quad(p(j,.059),p(j+1,.059),p(j+1,.684),p(j,.684),j%2?sea:'metal:#15768a')
+  b.quad(p(j,.692,-.059),p(j+1,.692,-.059),p(j+1,.059,-.059),p(j,.059,-.059),j%2?oak:cedar)
+  b.tube(...p(j,.057,.012),...p(j,.695,.012),.013,.013,brass,6)
+  for(const z of [.314,.665]){
+   b.tube(...p(j,z,-.091),...p(j+1,z,-.091),.043,.043,pine,6)
+  }
+  b.tube(...p(j,.677),...p(j+1,.677),.041,.041,copper,6)
+ }
+ for(const s of sides){
+  b.box(s*1.211,2.352,.265,.11,.887,.127,cedar,.838)
+  b.box(s*1.246,2.516,.271,.169,.118,.913,pine)
+  b.box(s*.394,2.458,.689,.033,.186,.041,brass)
+  b.box(.302*s,3.245,.639,.042,.248,.143,bronze)
+ }
+ board(b,'BAIT & TACKLE',0,2.878,.756,2.88,.522,'#083755')
+ b.ball(.024,3.473,.727,.459,.168,.105,'metal:#2da4ac',17)
+ b.ball(.05,3.414,.777,.37,.089,.077,sail,12)
+ b.tri([-.368,3.478,.731],[-.682,3.717,.721],[-.57,3.473,.731],brass)
+ b.tri([-.368,3.478,.731],[-.57,3.473,.731],[-.688,3.306,.702],copper)
+ b.tri([-.151,3.59,.723],[.096,3.61,.723],[-.248,3.825,.711],copper)
+ b.tri([.031,3.474,.842],[-.293,3.363,.856],[-.056,3.497,.85],brass)
+ b.tube(.379,3.493,.729,.874,3.607,.751,.054,.004,brass,7)
+ b.ball(.323,3.509,.804,.038,.038,.029,navy,8)
+ b.ball(.328,3.515,.831,.014,.014,.012,lit,7)
+ for(let j=-2;j<=2;j++)b.box(-.15+.066*j,3.552,.825,.025,.088,.014,brass,0,0,.34)
+}
+function anglersStock(b){
+ // Separate front rod rack, reels and leaders above an open bait crate.
+ b.repeat('Pier cargo • copper latches',-.781,1.039,-.344,0,dockCrate,1.118)
+ for(let j=0;j<3;j++){
+  const x=-.957+j*.165,y=1.323,h=2.132+.128*Math.sin(j*1.81)
+  b.repeat('Cork handled rods',x,y,-.351,0,rod,(h-y)/1.552)
+  b.tube(x+.012,y+.214,-.35,x+.012,h-.031,-.35,.004,.003,chrome,4)
+  b.ball(x,1.472,-.256,.058,.058,.02,j===1?teal:brass,9)
+  b.tube(x,1.343,-.351,x,1.512,-.351,.026,.026,pine,7)
+ }
+ b.box(-.795,1.676,-.33,.601,.051,.047,cedar)
+ for(const x of [-1.07,-.528])b.box(x,1.513,-.35,.036,.343,.054,oak)
+ b.repeat('Latched tackle boxes',-.137,1.04,-.244,.071,tackleTin,1.071)
+ b.repeat('Latched tackle boxes',-.127,1.276,-.244,-.11,tackleTin,.864)
+}
+
 function tradingPost(kit){
  const b=kit.build('Pier Supply • Pip’s trading post',market149.x,2,market149.z);
  wall(b,3.542,2.613,[sea,teal,sea]);
@@ -271,13 +380,20 @@ function tradingPost(kit){
    for(const y of [.127,1.129,2.391,2.506])b.box(s*1.656,y,z,.202,.072,.194,brass)
   }
   b.box(s*1.484,2.361,-.125,.076,.535,.075,oak,0,0,s*.802);
-  b.repeat('Pip’s cabin lanterns',s*1.495,2.09,-.276,0,lamp,1.039);
+  b.repeat('Pip’s cabin lanterns',s*1.495,2.093,.554,0,lamp,1.151);
   for(let i=-1;i<=1;i++)b.box(s*1.13,.489+i*.093,-.047,i?.491:.669,.036,.044,brass)
  }
  b.box(0,.517,-.039,1.203,.534,.059,navy);
  for(const y of [.291,.742])b.box(0,y,-.013,1.145,.027,.021,brass);
  enamel(b,'PIP',0,.517,-.005,.046);
- stock(b);tradingRoof(b); outfitter(b,true);
+ stock(b);tradingRoof(b);outfitter(b,true);
+ brassSkirt(b,3.55);supplyCanopy(b);
+ b.box(-1.028,1.813,-1.229,.891,.058,.4,oak)
+ b.repeat('Handmade model sloop',-1.028,1.842,-1.22,.089,modelShip,.864)
+ for(const s of sides){
+  b.box(s*1.385,1.08,-1.049,.067,.119,.597,pine)
+  b.repeat('Ribboned parcels',s*1.143,1.037,-.845,-s*.121,parcel,.876)
+ }
  const group=b.finish();group.rotation.y=market149.yaw;return group
 }
 
@@ -290,34 +406,52 @@ function paw(b){
  }
 }
 function kennelRoof(b){
- const run=1.847,ridge=4.12,edge=3.236,angle=Math.atan((ridge-edge)/run)
- const panel=Math.hypot(run,ridge-edge)
+ // An open, full-span boat-house truss. Only the four corner piers
+ // reach the deck. 82 cm of canopy projects over the service line.
+ const run=2.845,ridge=4.538,edge=3.237,angle=Math.atan((ridge-edge)/run)
+ const panel=Math.hypot(run,ridge-edge),z0=-2.467,z1=.806,depth=z1-z0,mid=(z1+z0)/2
  b.caster(true)
- for(const s of sides){
-  b.box(s*run/2,(ridge+edge)/2,-1.205,panel,.108,2.56,'shingle:#e96447',0,0,-s*angle)
-  b.tri([-run,edge,-1.22+s*1.16],[run,edge,-1.22+s*1.16],[0,ridge,-1.22+s*1.16],mint)
-  b.box(2.28*s,2.843,-1.25,1.306,.092,2.487,'shingle:#199191',0,0,-s*.22)
- }
+ for(const s of sides)b.box(s*run/2,(ridge+edge)/2,mid,panel,.107,depth,'shingle:#108787',0,0,-s*angle)
  b.caster(false)
- b.box(0,4.183,-1.2,.16,.11,2.557,cherry)
+ b.box(0,ridge+.059,mid,.153,.121,depth+.044,copper)
  for(const s of sides){
-  for(const z of [-2.34,-1.64,-.94,-.09]){
-   b.box(.92*s,3.572,z,panel,.12,.105,cedar,0,0,-s*angle)
-   b.box(2.28*s,2.765,z,1.30,.081,.094,oak,0,0,-s*.22)
+  const slope=-s*angle
+  for(let j=0;j<=6;j++){
+   const u=j*run/6,y=ridge-u*Math.tan(angle)
+   b.box(s*u,y+.061,mid,.026,.034,depth+.009,brass,0,0,slope)
   }
-  b.box(s*run/2,3.703,.059,panel+.048,.127,.105,sand,0,0,-s*angle)
-  b.box(2.28*s,2.855,.011,1.30,.15,.137,sand,0,0,-s*.22)
-  b.box(2.875*s,2.672,-1.19,.125,.125,2.49,sea)
-  b.box(1.782*s,3.187,-1.195,.144,.133,2.52,navy)
-  for(let j=0;j<5;j++)b.box(s*(.593+j*.194),3.499-j*.052,-.011,.065,.398-j*.065,.049,sea)
+  for(const z of [-2.35,-1.75,-1.149,-.566,-.02,.539,.755]){
+   b.box(s*run/2,(ridge+edge)/2-.118,z,panel+.05,.138,.092,z===.755?sand:oak,0,0,slope)
+  }
+  for(const z of [-2.345,-.111]){
+   b.box(s*2.738,1.582,z,.193,3.164,.197,oak)
+   b.box(s*2.738,.277,z,.241,.463,.245,sea)
+   for(const y of [.099,.53,2.691,2.762,3.076])b.box(s*2.738,y,z,.247,.054,.259,brass)
+   b.box(2.438*s,2.84,z,.903,.102,.125,cedar,0,0,-s*.792)
+  }
+  b.box(s*2.741,3.071,mid,.191,.205,depth+.036,teal)
+  b.box(s*2.741,2.976,mid,.199,.046,depth+.055,brass)
+  b.box(s*2.88,3.158,mid,.076,.145,depth+.09,sand)
+  // Fan struts and a carved gable fascia leave a view across the bay.
+  for(const u of [.67,1.48,2.19]){
+   const h=4.354-.443*u
+   b.tube(s*.112,3.332,.631,s*u,h,.631,.046,.052,pine,6)
+  }
+  b.box(s*run/2,(ridge+edge)/2,.833,panel+.057,.212,.106,sand,0,0,slope)
+  b.box(s*run/2,(ridge+edge)/2,.898,panel+.09,.043,.036,copper,0,0,slope)
+  b.box(s*2.73,2.807,.179,.089,.922,.112,oak,.879)
+  b.repeat('Training yard lanterns',s*2.437,2.638,.675,0,lamp,1.343)
+  b.box(s*2.437,2.96,.697,.103,.325,.089,navy)
+  b.box(s*1.775,3.366,.756,.092,.604,.105,cedar)
  }
- for(const [r,m,z] of [[.294,brass,.035],[.259,navy,.064]])b.tube(0,3.712,z-.04,0,3.712,z,r,r,m,24)
- b.repeat('Kennel paw seals',0,3.697,.09,0,paw,1.01)
- board(b,'PET TRAINER',0,3.16,.145,3.37,.6,'#075350')
+ b.box(0,3.217,.685,5.718,.196,.224,sea)
+ b.box(0,3.368,.686,5.309,.08,.197,pine)
+ for(const [r,m,z] of [[.436,brass,.846],[.396,navy,.872]])b.tube(0,3.876,z-.092,0,3.876,z,r,r,m,30)
+ b.repeat('Kennel paw seals',0,3.867,.901,0,paw,1.562)
+ board(b,'PET TRAINER',0,3.075,.912,4.254,.699,'#085659')
  for(const s of sides){
-  b.box(1.785*s,3.029,-1.195,.08,.096,2.43,pine)
-  b.box(s*1.491,2.802,-.087,.554,.092,.121,oak,0,0,s*.72)
-  b.repeat('Training yard lanterns',s*1.328,2.556,-.112,0,lamp,1.065)
+  b.tube(s*.47,2.71,.864,s*.47,2.549,.864,.015,.015,brass,6)
+  b.box(s*.47,2.547,.852,.086,.087,.051,navy)
  }
 }
 function yardPanel(b){
@@ -348,7 +482,7 @@ function kennelRack(b){
   b.torus(x-.038,h+.113,-2.15,.036,.009,brass,0,0,0,8);
   b.box(x+.041,h,-2.153,.056,.061,.044,brass)
  }
- for(const s of sides)b.repeat('Kennel paw seals',s*1.006,.737,-2.256,0,paw,1.211);
+
  // Collar cubbies and toy shelves on the opposite side.
  for(const y of [1.097,1.517,1.941])b.box(.924,y,-2.086,.919,.065,.435,pine);
  for(const x of [.457,1.399])b.box(x,1.513,-2.113,.056,.903,.386,cedar);
@@ -370,54 +504,69 @@ function biscuit(b){
 }
 function kennel(kit){
  const b=kit.build('Pet Trainer • Rosie’s open agility pavilion',trainer149.x,2,trainer149.z)
- wall(b,5.90,2.644,[teal,mint,mint])
  kennelRoof(b)
- b.box(0,2.887,-2.386,3.525,.58,.161,teal)
- for(let i=0;i<18;i++)b.box(0,.016,-2.317+i*.128,5.9,.032,.123,i%4?oak:pine)
- b.box(0,.042,-1.162,2.746,.02,2.301,'rubber:#127070')
+ // Completely open on three sides. A run of white pickets wraps the
+ // perimeter, with a clear view of the play court through the front.
+ for(let i=0;i<18;i++)b.box(0,.016,-2.317+i*.128,5.84,.032,.123,i%4?oak:pine)
  for(const s of sides){
-  b.box(s*1.315,.055,-1.152,.032,.005,2.197,gold)
-  b.box(0,.055,-1.151+s*1.095,2.653,.005,.032,gold)
-  for(const z of [-.126,-2.359]){
-   for(const [x,h] of [[1.718,3.17],[2.834,2.66]]){
-    b.box(s*x,h/2,z,.154,h,.149,oak)
-    b.box(s*x,.23,z,.199,.389,.194,sea)
-    for(const y of [.087,.421,h-.214,h-.124])b.box(s*x,y,z,.204,.05,.205,brass)
-    b.box(s*x,h-.272,z,.202,.138,.172,navy)
-   }
-  }
-  for(const z of [-.682,-1.806])b.repeat('Agility yard • pickets',s*2.843,.038,z,s*pi/2,yardPanel)
-  b.box(2.358*s,2.204,-2.294,.985,.85,.056,navy)
-  for(let j=-1;j<=1;j++)b.box(2.358*s+j*.278,2.204,-2.245,.251,.768,.035,glass)
-  for(const y of [1.805,2.216,2.618])b.box(2.358*s,y,-2.201,.961,.062,.066,pine)
+  for(const z of [-.682,-1.806])b.repeat('Agility yard • pickets',s*2.832,.038,z,s*pi/2,yardPanel)
+  b.box(s*2.788,.801,-1.212,.121,.074,2.287,pine)
  }
- // The central aisle stays clear for Rosie's shepherd to move and jump.
- b.repeat('Agility yard • pickets',2.296,.038,-.188,0,yardPanel)
- for(let j=0;j<3;j++)b.repeat('Amber weave cones',1.554+j*.418,.04,-.556+(j%2)*.14,0,yardCone)
+ for(let i=-2;i<=2;i++)b.repeat('Agility yard • pickets',1.105*i,.038,-2.385,0,yardPanel,.956)
+ b.box(0,.772,-2.352,5.61,.087,.119,pine)
+ b.box(0,.042,-1.162,2.621,.02,2.301,'rubber:#137d7c')
  for(const s of sides){
-  b.box(2.255+s*.519,.662,-1.285,.055,1.194,.075,navy)
-  b.box(2.255+s*.519,.091,-1.285,.137,.11,.557,brass)
+  b.box(s*1.267,.055,-1.152,.032,.005,2.197,gold)
+  b.box(0,.055,-1.151+s*1.095,2.568,.005,.032,gold)
  }
- b.torus(2.255,.98,-1.281,.497,.059,tomato,0,0,0,24)
- b.torus(2.255,.98,-1.276,.442,.027,sand,0,0,0,24)
- for(const s of sides)b.box(2.255+s*.517,.977,-1.282,.13,.151,.113,brass)
- b.ball(-2.099,.16,-1.601,.645,.163,.472,'fabric:#ee7c55',13)
- b.ball(-2.099,.233,-1.592,.534,.116,.39,sail,12)
- for(const s of sides)b.ball(-2.099+s*.535,.29,-1.599,.125,.207,.422,'fabric:#d54847',9)
- b.box(-2.146,.52,-.384,1.301,.94,.64,sea)
- for(let i=0;i<9;i++)b.box(-2.708+i*.141,.51,-.062,.135,.8,.037,i%2?mint:teal)
- b.box(-2.146,.129,-.368,1.338,.154,.672,navy)
- b.box(-2.146,1.015,-.38,1.36,.117,.718,pine)
- b.box(-2.146,.927,-.38,1.323,.052,.69,brass)
- b.repeat('Kennel paw seals',-2.146,.553,-.014,0,paw,1.328)
- for(let i=0;i<3;i++){
-  const x=-2.531+i*.388,y=1.344+i*.041
-  b.tube(x,1.07,-.37,x,y,-.37,.13,.151,[tomato,teal,navy][i],12)
-  b.tube(x,y,-.37,x,y+.055,-.37,.157,.112,sand,12)
-  b.ball(x,y+.061,-.37,.039,.033,.039,brass,7)
-  b.repeat('Dog biscuits',x,1.201,-.221,0,biscuit,.73)
+ // Slender open shelving with old brass hooks replaces the rear wall.
+ for(const x of [-1.36,.412,1.436]){
+  b.box(x,1.52,-2.257,.071,1.562,.084,cedar)
+  b.box(x,2.31,-2.257,.095,.071,.106,brass)
  }
  kennelRack(b)
+ for(let j=0;j<4;j++)b.repeat('Amber weave cones',1.513+j*.314,.04,-.338-(j%2)*.29,0,yardCone,1.236)
+ for(const s of sides){
+  b.box(1.99+s*.603,.793,-1.374,.069,1.456,.079,sea)
+  b.box(1.99+s*.603,.091,-1.374,.147,.11,.586,brass)
+  b.ball(1.99+s*.603,1.555,-1.374,.086,.086,.086,brass,8)
+ }
+ b.torus(1.99,1.064,-1.374,.577,.067,tomato,0,0,0,28)
+ b.torus(1.99,1.064,-1.316,.53,.026,sand,0,0,0,28)
+ for(let j=0;j<8;j++){
+  const a=j*pi/4
+  b.box(1.99+.569*Math.cos(a),1.064+.569*Math.sin(a),-1.372,.147,.121,.139,j%2?sand:brass,0,0,a)
+ }
+ // Bring the bolstered bed out from behind the counter.
+ const bedX=-1.98,bedZ=-.524
+ b.ball(bedX,.189,bedZ,.684,.152,.463,'fabric:#ea5c49',15)
+ b.ball(bedX,.261,bedZ,.561,.114,.408,sail,14)
+ for(const s of sides)b.ball(bedX+s*.55,.298,bedZ,.131,.198,.426,'fabric:#bc4748',9)
+ b.ball(bedX,.358,bedZ-.312,.541,.199,.168,'fabric:#e85a4b',10)
+ b.repeat('Dog biscuits',bedX,.381,bedZ+.092,.52,biscuit,1.067)
+ // A recessed treat shop at the back of the left wing keeps the
+ // demonstration, cone lane, hoop and bed readable from the promenade.
+ const X=-2.024,Z=-1.608
+ b.box(X,.52,Z,1.214,.94,.624,sea)
+ for(let i=-4;i<=4;i++)b.box(X+i*.134,.51,Z+.329,.129,.8,.036,i%2?mint:teal)
+ b.box(X,.129,Z+.029,1.259,.154,.693,navy)
+ b.box(X,1.015,Z,1.311,.117,.718,pine)
+ b.box(X,.927,Z,1.289,.052,.69,brass)
+ b.repeat('Kennel paw seals',X,.594,Z+.358,0,paw,1.254)
+ for(let i=0;i<3;i++){
+  const x=X+(i-1)*.371,y=1.394+i*.063
+  b.tube(x,1.07,Z,x,y,Z,.138,.153,[tomato,teal,navy][i],12)
+  b.tube(x,y,Z,x,y+.055,Z,.157,.112,sand,12)
+  b.ball(x,y+.061,Z,.039,.033,.039,brass,7)
+  b.repeat('Dog biscuits',x,1.243,Z+.144,0,biscuit,.79)
+ }
+ // Pennants on a slack rear line stay behind the trainer's silhouette.
+ const flag=t=>[-2.65+5.3*t,2.951-.402*Math.sin(pi*t),-2.335]
+ for(let i=0;i<13;i++){
+  b.tube(...flag(i/13),...flag((i+1)/13),.012,.012,cord,5)
+  const [u,v,w]=flag((i+.5)/13)
+  b.tri(flag((i+.106)/13),[u,v-.302,w+.029],flag((i+.894)/13),[gold,tomato,sail,teal][i%4])
+ }
  const group=b.finish();group.rotation.y=trainer149.yaw;return group
 }
 function barrelRoof(b){
@@ -437,11 +586,7 @@ function barrelRoof(b){
    b.tube(...p(j,z,-.081),...p(j+1,z,-.081),.04,.04,cedar,6)
   }
  }
- board(b,'BAIT & TACKLE',0,2.68,.177,2.64,.489,'#083755');
- // An illuminated cutout on the crown, facing the walkway.
- b.ball(.052,3.037,.049,.163,.069,.012,lit,10);
- b.tri([-.077,3.037,.056],[-.216,3.092,.056],[-.216,2.977,.056],brass);
- b.ball(.134,3.047,.06,.014,.013,.005,navy,7)
+ anglersArch(b);
 }
 function landingNet(b){
  // Diamond mesh clipped to the circular hoop. Flat woven ribbons use
@@ -490,7 +635,7 @@ function markerBuoy(b){
 function baitShed(kit){
  const b=kit.build('Bait & Tackle • Marlow’s shed',counter.x,2,counter.z);
  wall(b,2.782,2.296,[cedar,oak,cedar]);
- barrelRoof(b); outfitter(b,false);
+ barrelRoof(b);outfitter(b,false);brassSkirt(b,2.79);
  // Preserve the original badge plane at +.044 and 1.04 m counter top.
  picket(b,2.79,.887,sea,teal);
  counterTop(b,2.796,.66,1.04);
@@ -511,8 +656,8 @@ function baitShed(kit){
   b.box(s*1.345,.567,-1.241,.072,.422,1.915,navy);
   for(const y of [.371,.757])b.box(s*1.382,y,-1.241,.013,.029,1.919,brass);
   enamel(b,'FISHING',s*1.389,.561,-1.241,.036,s*pi/2);
-  b.repeat('Bait shed lanterns',s*1.095,1.966,-.114,0,lamp,.829);
-  b.box(s*1.146,2.153,-.119,.201,.051,.074,gun);
+  b.repeat('Bait shed lanterns',s*1.146,2.025,.489,0,lamp,1.122);
+  b.box(s*1.146,2.373,.489,.054,.272,.054,gun);
   b.box(s*1.247,2.192,-1.256,.101,.089,2.259,oak);
   for(let i=0;i<3;i++){
    const k=1.047-i*.158;
@@ -529,10 +674,10 @@ function baitShed(kit){
  for(const x of [.382,.902])b.repeat('Latched tackle boxes',x,.908,-2.027,0,tackleTin,.955);
  b.repeat('Landing nets',-.149,2.009,-2.197,0,landingNet,.947);
  b.repeat('Landing nets',.935,1.777,-2.197,0,landingNet,.793);
- b.repeat('Latched tackle boxes',-.358,1.04,-.229,.077,tackleTin,.856);
- // A rope coil and a bucket of vivid cork floats at either end.
- for(const s of sides){
-  const x=s*.903;
+ anglersStock(b);
+ // A rope coil and a bucket of vivid cork floats.
+ {
+  const x=.903;
   b.tube(x,1.04,-.33,x,1.307,-.33,.112,.148,navy,12);
   b.tube(x,1.292,-.33,x,1.334,-.33,.159,.159,brass,12);
   for(let j=-1;j<=1;j++){

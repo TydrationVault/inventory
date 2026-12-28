@@ -1,4 +1,5 @@
-import {signCanvas,signSize} from './sign-resolution.js';
+import {signCanvas} from './sign-resolution.js';
+import {letter} from './label-art.js';
 import * as T from './three.js?v=18a1fb25';
 import {coastalKit} from './coast-kit.js';
 import {coastInk} from './coast-finish.js';
@@ -76,17 +77,44 @@ function stanchion(p){
   p.quad(a,d,v,u,m);p.tri(u,v,[c*r,h,s*r],m)
  }
 }
-function placard(panel,top,bottom){
- const canvas=panel.material.map.image,g=canvas.getContext('2d'),{width:w,height:h}=signSize(canvas);
- const bg=g.createLinearGradient(0,0,0,h);
- bg.addColorStop(0,'#105366');bg.addColorStop(1,'#082035');g.fillStyle=bg;g.fillRect(0,0,w,h);
- g.strokeStyle='#ffbf67';g.lineWidth=4;g.strokeRect(14,14,w-28,h-28);
- g.fillStyle='#fff6dc';lettering(g,top,w/2,bottom?h*.338:h*.53,w*.894,bottom?98:76,'Georgia');
- if(bottom){
-  g.fillStyle='#ffcb79';g.fillRect(w*.161,h*.543,w*.678,4);
-  lettering(g,bottom,w/2,h*.756,w*.8,69)
+// Keep the Welcome Center interaction at its existing landmark. Both
+// approaches share a single trim and ink atlas, with no hanging signs.
+function welcomeFace(parent){
+ const canvas=signCanvas(900,1080,false,4),g=canvas.getContext('2d');
+ const pos=[],uv=[];
+ for(const side of [-1,1]){
+  const row=side>0?1:0;
+  g.save();g.translate(0,row*540);
+  const bg=g.createLinearGradient(0,0,0,540);
+  bg.addColorStop(0,'#105366');bg.addColorStop(1,'#082035');g.fillStyle=bg;g.fillRect(0,0,900,540);
+  g.strokeStyle='#ffce80';g.lineWidth=5;g.strokeRect(13,13,874,514);
+  g.font='bold 116px Georgia,serif';
+  letter(g,'Welcome Center',450,133,812,110,'#fff6dc',5);
+  g.font='bold 73px Arial,sans-serif';
+  letter(g,'Map  ·  Tour',450,270,602,74,'#ffdc95',4);
+  g.fillStyle='#167477';g.fillRect(28,352,844,160);
+  g.fillStyle='#ffdc95';g.fillRect(28,347,844,5);g.fillRect(448,380,4,102);
+  // Facing offshore, east is on the left. Facing town, west is on the left.
+  for(const dir of [-1,1]){
+   const text=side<0?(dir<0?'Tiki Bar':'Pier'):(dir<0?'Cottage':'Arena');
+   g.font='bold 73px Arial,sans-serif';
+   letter(g,text,450+dir*153,430,251,71,'#fff8e0',3);
+   g.save();g.translate(450+dir*356,430);g.scale(dir,1);
+   g.strokeStyle='#ffdc95';g.lineWidth=15;g.lineCap='round';g.lineJoin='round';
+   g.beginPath();g.moveTo(-34,0);g.lineTo(34,0);g.moveTo(4,-30);g.lineTo(34,0);g.lineTo(4,30);g.stroke();g.restore()
+  }
+  g.restore();
+  for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+   pos.push((u-.5)*side*1.662,(v-.5)*.997,side*.084);
+   uv.push(u,(1-row+v)/2)
+  }
  }
- panel.material.map.needsUpdate=true
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
+ geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));
+ geo.computeVertexNormals();
+ const panel=new T.Mesh(geo,coastInk(canvas,{emissiveIntensity:.49}));
+ panel.name='Welcome Center · Map and tour';panel.position.y=1.414+welcomeRise;parent.add(panel)
 }
 function plinth(b,r,h,featured){
  const tint=featured?navy:aqua;
@@ -156,15 +184,12 @@ export function exhibit(scene){
  }
  bevel(h,1.414+welcomeRise,0,1.795,1.128,.068,.076);
  const greeting=h.finish();
- const a=print(greeting,'Welcome Center',0,1.414+welcomeRise,-.084,1.662,.997,896,534);
- placard(a,'Welcome Center','Map · Tour');
+ welcomeFace(greeting);
  function turn(mesh,side,z){
   mesh.position.z=side*z;mesh.rotation.y=side<0?Math.PI:0
  }
  return {panel,greeting,champion,orient(cam){
   turn(panel,cam.position.z<Z?-1:1,panelZ);
-  // Use the same ink on both faces, with legible orientation on the sand.
-  turn(a,cam.position.z<welcome.z?-1:1,.084);
   turn(champion,cam.position.z<Z+ground?-1:1,dais.offset+.097);
   champion.position.z+=ground
  }}

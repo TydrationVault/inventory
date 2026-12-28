@@ -1,3 +1,4 @@
+import {glassBatch,mansionUpper,planter} from './mansion21.js';
 // Survey in metres. The same model and release points are used in the
 // visiting room and on the public facade. Never relay a private room point.
 import * as T from './three.js?v=18a1fb25';
@@ -22,44 +23,56 @@ export function poolSwimming20(p){
  return validTerrace20(p)&&abovePool(p.x,p.z-house20.z)&&p.y<=house20.y-.16
 }
 
-// One transparent draw for the water, no offscreen renderer or lights.
-// Moving caustic filaments and crossing swells share the room clock.
+// Calm, translucent pool. Keep impact rings on the horizontal surface only.
+// A single pass shades the clear end wall with four soft underwater lights.
 function water(group,facade){
- const g=new T.PlaneGeometry(R-L,F-B,42,18);
  const uniforms={clock:{value:0},impact:{value:new T.Vector3(0,0,-10)}};
  const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,
- vertexShader:`uniform float clock;uniform vec3 impact;varying vec2 p;varying float r;
+ vertexShader:`uniform float clock;uniform vec3 impact;varying vec2 p;varying float r;varying vec3 eye;
  void main(){
   p=position.xy;float d=length(p-impact.xy);float t=clock-impact.z;
   r=sin(14.*(d-t*2.6))*exp(-3.8*abs(d-t*2.6)-1.42*t);
-  float h=.011*sin(p.x*3.4+clock*1.46)+.008*cos(p.y*6.3+clock*2.1)+.083*r;
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,h,1.);
- }`,fragmentShader:`uniform float clock;varying vec2 p;varying float r;
+  float h=.005*sin(p.x*1.7+clock*.85)+.003*cos(p.y*3.9+clock*1.1)+.078*r;
+  vec4 world=modelMatrix*vec4(p,h,1.);
+  eye=cameraPosition-world.xyz;
+  gl_Position=projectionMatrix*viewMatrix*world;
+ }`,fragmentShader:`uniform float clock;varying vec2 p;varying float r;varying vec3 eye;
  void main(){
-  float a=sin(7.4*p.x+1.6*sin(p.y*4.+clock*1.13)+.76*clock);
-  float b=cos(p.y*8.7+1.38*sin(4.18*p.x-.81*clock)+1.6*clock);
-  float glint=pow(max(0.,1.-abs(a+b)*.63),11.);
-  float crest=smoothstep(1.46,1.98,a+b);
-  vec3 c=mix(vec3(.012,.36,.48),vec3(.074,.77,.78),.5+.16*(a+b));
-  c+=vec3(.58,.78,.84)*(glint*.45+crest*.48+abs(r)*.68);
-  gl_FragColor=vec4(c,.294+.15*glint+.24*abs(r)+.19*crest);
+  float m=sin(2.23*p.x+.71*p.y+.83*clock);
+  float w=sin(p.y*5.48+.57*m-.63*clock);
+  float f=pow(1.-abs(dot(normalize(eye),normalize(vec3(.022*m,1.,.043*w)))),3.);
+  vec3 c=mix(vec3(.025,.52,.559),vec3(.68,.907,.958),.075+.046*w+.74*f);
+  c+=vec3(.81,.91,.964)*abs(r);
+  gl_FragColor=vec4(c,.214+.29*f+.016*m+.37*abs(r));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`});
- const top=new T.Mesh(g,mat);
- top.name='Glass tide • shallow pool';top.renderOrder=3;
+ mat.forceSinglePass=true;
+ const top=new T.Mesh(new T.PlaneGeometry(R-L,F-B,42,18),mat);
+ top.name='Infinity • sheltered turquoise water';top.renderOrder=3;
  top.rotation.x=-Math.PI/2;top.position.set((L+R)/2,S,(B+F)/2);group.add(top);
- const pane=new T.Mesh(new T.PlaneGeometry(R-L,1.93),mat);
- pane.name='Infinity edge • transparent spillway';pane.position.set(top.position.x,-1,F);group.add(pane);
- const bridge=new T.Mesh(new T.PlaneGeometry(R-L,END-F),mat);
- bridge.rotation.x=-Math.PI/2;bridge.position.set(top.position.x,0,(END+F)/2);
- if(facade)group.add(bridge);
+ const wall=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
+ vertexShader:`varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 coord;void main(){
+  vec2 q=vec2(fract(coord.x*4.)-.5,coord.y-.685);
+  float light=exp(-109.*q.x*q.x-19.*q.y*q.y);
+  float line=smoothstep(.965,.999,coord.y);
+  vec3 tint=mix(vec3(.011,.279,.333),vec3(.098,.742,.732),coord.y);
+  gl_FragColor=vec4(tint+vec3(1.,.634,.226)*light*.72+line*.32,.302+.171*(1.-coord.y)+.26*light+.16*line);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`});
+ wall.forceSinglePass=true;
+ const base=facade?-1.417:basin20.bottom;
+ const pane=new T.Mesh(new T.PlaneGeometry(R-L,S-base),wall);
+ pane.name='Infinity • recessed clear front';pane.renderOrder=3;
+ pane.position.set(top.position.x,(S+base)/2,F);group.add(pane);
  return {tick(t){uniforms.clock.value=t},wake(x,z){uniforms.impact.value.set(x-top.position.x,top.position.z-z,uniforms.clock.value)},
- dispose(){top.removeFromParent();pane.removeFromParent();pane.geometry.dispose();bridge.removeFromParent();bridge.geometry.dispose();g.dispose();mat.dispose()}}
+ dispose(){for(const m of [top,pane]){m.removeFromParent();m.geometry.dispose();m.material.dispose()}}}
 }
 
 export function addBeachDeck(group,{ox,oy,oz,clips=[],solids=[],facade=false}){
- const kit=coastalKit(group),b=kit.build('Ocean Modern • sun terraces');
+ const panes=glassBatch(group),kit=coastalKit(group),b=kit.build('Ocean Modern • sun terraces');
  const oak='wood:#a26544',teak='wood:#ce9265',honey='wood:#dda977',light='paint:#fff0d4',
   steel='metal:#376270',silver='metal:#c6dbdc',tile='stone:#6dbdc5',foam='stone:#f2e4cd',aqua='paint:#257184',glow='glow:#ffd492';
  const box=(x,y,z,w,h,d,m)=>b.box(x,y,z,w,h,d,m);
@@ -80,25 +93,44 @@ export function addBeachDeck(group,{ox,oy,oz,clips=[],solids=[],facade=false}){
  boards(W,E,Z,B,0);
  // A clear overhang removes the opaque timber lip between the
  // pavement eye line and the full-height glazed tank front.
- if(facade){boards(W,L,F,END,0);boards(R,E,F,END,0)}
+ if(facade){
+  boards(W,L,F,END,0);boards(R,E,F,END,0);
+  // Clear structural glass floor across the street-side reveal.
+  panes.panel(L,F,R,F,S,-S);panes.floor(L,R,F,END);
+  for(let i=0;i<4;i++)box(L+(i+.5)*(R-L)/4,-.581,F+.001,.135,.058,.046,glow)
+ }
  else boards(W,E,F,END,0);
  boards(W,L,B,F,0);boards(R,E,B,F,0);boards(W,E,Z,EDGE,H);
  for(const [top,end] of [[0,END],[H,EDGE]]){
-  const n=15;
-  for(let j=0;j<=n;j++){
-   const x=W+.058+(E-W-.116)*j/n;
-   box(x,top+.488,end-.055,.059,.976,.062,steel);
-   box(x,top+.079,end-.055,.104,.157,.109,silver)
+  const run=(x,z,u,v,n)=>{
+   const dx=(u-x)/n,dz=(v-z)/n;
+   for(let i=0;i<n;i++){
+    const X=x+dx*i,A=z+dz*i;
+    panes.panel(X,A,X+dx,A+dz,top+.044,.932);
+    box(X,top+.504,A,.028,.975,.028,steel);
+    box(X,top+.093,A,.063,.153,.074,silver)
+   }
+   box((x+u)/2,top+.981,(z+v)/2,Math.abs(x-u)+.032,.039,Math.abs(z-v)+.032,steel);
+  };
+  // Level glass cap above the spillway preserves the clear street sightline.
+  const lip=end-.055;
+  if(top)run(W+.055,lip,E-.055,lip,11);
+  else{
+   run(W+.055,lip,L,lip,2);run(R,lip,E-.055,lip,2);
+   panes.panel(L,lip,R,lip,.016,.976);
+   box((L+R)/2,.982,lip,R-L,.018,.021,silver)
   }
-  for(const y of [.18,.46,.733,.982])box((W+E)/2,y+top,end-.055,E-W,y>.97?.063:.023,.068,y>.97?teak:steel);
-  box((W+E)/2,top-.116,end+.018,E-W,.052,.036,glow);
   for(const x of [W+.055,E-.055]){
-   for(let j=0;j<=(top?3:8);j++)box(x,top+.486,Z+(end-Z)*j/(top?3:8),.063,.972,.062,steel);
-   for(const y of [.18,.46,.733,.982])box(x,y+top,(Z+end)/2,.063,y>.97?.063:.023,end-Z,y>.97?teak:steel);
+   run(x,lip,x,Z,top?3:6);
    block(x,top,(Z+end)/2,.072,.998,end-Z)
   }
   block((W+E)/2,top,end-.055,E-W,1.015,.072,top===0);
   if(top)for(const [l,r] of [[W,L+.16],[R-.16,E]])block((l+r)/2,H,EDGE-.055,r-l,1.015,.072)
+ }
+ // Four corner ferns, outside the exterior door and jumping lanes.
+ for(const [x,y,z] of [[W+.62,0,END-.67],[E-.62,0,END-.67],[W+.58,H,EDGE-.61],[E-.62,H,EDGE-.62]]){
+  planter(b,x,y,z,.97);
+  block(x,y,z,.591,1.485,.591)
  }
  // Keep the entire centre clear. Only one pair of loungers on the
  // outside shoulder, and a compact cafe table at the opposite end.
@@ -155,62 +187,12 @@ export function addBeachDeck(group,{ox,oy,oz,clips=[],solids=[],facade=false}){
   }
  }
  for(let i=0;i<6;i++)box(R-.206,-.149-i*.263,12.42,.147,.044,.784,i%2?steel:foam);
- if(facade){
-  // Cut a glazed observation wall beneath the awning. The lower floor
-  // and its supporting structure sit behind the pool's clear end.
-  for(const y of [0,H]){
-   const gaps=y?[[ -5.6,-2.2],[4,7.4]]:[[-6.3,-2.8],[-.8,2.8],[5.3,8.8]];
-   const windows=(a,c)=>{
-    const n=Math.ceil((c-a)/1.43),w=(c-a)/n;
-    for(let j=0;j<n;j++){
-     const x=a+w*(j+.5);
-     box(x,y+2.045,Z-.09,w-.03,4.09,.142,'glass:#4599a9');
-     box(a+w*j,y+2.048,Z+.018,.066,4.096,.145,light);
-     box(x,y+.199,Z+.065,w,.115,.193,teak);
-     box(x,y+2.792,Z+.054,w,.067,.086,steel)
-    }
-   };
-   let edge=W;
-   for(const [a,c] of gaps){
-    windows(edge,a);edge=c;
-    const x=(a+c)/2,w=c-a;
-    // The cutouts line up with the interior doors. A lit recessed
-    // threshold gives the upper landing depth from across the street.
-    box(x,y+3.466,Z-.08,w,1.156,.182,'glass:#55758b');
-    box(x,y+2.866,Z+.032,w+.164,.138,.246,oak);
-    box(x,y+2.781,Z+.031,w-.108,.031,.16,glow);
-    box(x,y+1.373,Z-1.586,w,2.78,.128,'paint:#9b5d42');
-    box(x,y+.004,Z-.78,w,.023,1.57,honey);
-    for(const s of [-1,1]){
-     const post=x+s*w/2;
-     box(post,y+1.99,Z,.124,4,.196,teak);
-     box(post,y+1.42,Z-.75,.132,2.83,1.53,light);
-     box(post-s*.171,y+1.381,Z-.153,.237,2.722,.09,'fabric:#f9e5bd');
-     box(post-s*.17,y+1.081,Z-.097,.241,.114,.059,aqua);
-     box(post+s*.206,y+1.926,Z+.144,.156,.412,.148,glow);
-     for(const k of [-.225,.225])box(post+s*.206,y+1.926+k,Z+.144,.197,.054,.204,steel)
-    }
-   }
-   windows(edge,E);
-   for(const k of [3.63,4.11])box(.75,y+k,Z+.075,20,.139,.214,k>4?teak:light)
-  }
-  box(.75,2.69,Z-4.85,19.94,10.01,6.21,'paint:#ece5cc');
-  box(.75,8.36,Z-3.32,20.45,.26,8.75,light);
-  box(.75,8.167,Z+.915,20.12,.097,.15,glow);
-  for(const [a,c] of [[W,L],[R,E]]){
-   const x=(a+c)/2;
-   for(let i=0;i<=15;i++)box(a+.12+(c-a-.24)*i/15,-1.103,END-.44,.092,1.804,.09,i%3?oak:teak);
-   for(const v of [-.315,-1.973]){
-    box(x,v,END-.35,c-a,.112,.218,light);
-    box(x,v-.043,END-.228,c-a,.026,.054,glow)
-   }
-   for(const k of [a+.16,c-.16])box(k,-1.117,END-.239,.173,2.106,.195,'paint:#f2dfbd')
-  }
- }
+ if(facade)mansionUpper(b,panes,house20,basin20);
+ const releasePanes=panes.finish();
  const mesh=b.finish(),water20=water(group,facade);
  const physics=createDeckMovement20(ox,oy,oz);
  return Object.assign(physics,{mesh,tick:water20.tick,wake:water20.wake,dispose(){
-  water20.dispose();mesh.removeFromParent();
+  releasePanes();water20.dispose();mesh.removeFromParent();
   mesh.traverse(o=>{o.dispose?.();o.geometry?.dispose();if(o.material&&!o.material.userData?.coastShared)o.material.dispose()})
  }})
 }

@@ -42,6 +42,7 @@ import {icon} from './catch-art.js?v=2612271115';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
 import {life} from './life.js?v=2612271115';
+import {aboveStreet21} from './street-surf21.js';
 import {streetTraffic} from './traffic5165.js?v=2612271115';
 import boxes516 from './solids.js?v=0728212e06';
 import * as street from './land.js?v=2612271115';
@@ -56,18 +57,6 @@ export {slots,nearestGame};
 const WALK_SPEED=2.65,JOG_SPEED=5.3125,CROUCH_SPEED=1.25;
 // Anticipate the lamp and kiosks with a rounded clearance envelope.
 // The normal camera sweep still stops the lens at a real collision.
-// Keep the view below the three hanging signs. Ease in before the
-// camera arm touches their front face and out only after both ends clear.
-function gateCamera12(a,b){
- const {z,board,unit,mid}=street.pierGate;
- const dz=Math.max(0,Math.min(a.z,b.z)-z,z-Math.max(a.z,b.z));
- const dx=Math.max(0,Math.min(a.x,b.x),-Math.max(a.x,b.x));
- const t=clamp(1-Math.max((dz-.55)/3.4,(dx-board*.5-.5)/2.1),0,1);
- if(!t)return;
- const k=t*t*(3-2*t),ceiling=mid-unit*1.87-.36;
- a.y-=k*Math.max(0,a.y-ceiling);
- b.y-=k*Math.max(0,b.y-ceiling)
-}
 const streetProps=boxes516.filter(street.cameraSolid).filter(([l,r,t,b,y,h])=>l<44&&r>0&&t< -1&&b> -38&&h>1.1);
 function plazaReach(a,end,length){
  let reach=length-.05;
@@ -275,6 +264,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // Resolve the spawn before mutating world state. No interior coordinate
   // goes to the legacy outdoor movement channel.
   if(next&&surf?.wet||!(next||street).valid(at.x,at.z))return false;
+  streetTraffic.get(scene)?.ride.clear();
   room=next;input.cancelRun?.();pitch=.16;desired=radius=0;
   if(!relocate(at))return false;
   for(const a of others.values()){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';clearSpeech(a)}
@@ -287,6 +277,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // End owner flight only after the room authorizes this exact destination.
  // Dismount publishes its own signed swimming or underpass pose immediately.
  function landAvatar14({x,z,y,layer},heading){
+  streetTraffic.get(scene)?.ride.clear();
   const facing=Math.atan2(Math.sin(heading),Math.cos(heading));
   surf.sea.clear();input.cancelRun?.();input.stand();cancelAction();
   Object.assign(m,{x,z,y,yaw:facing,crouching:false,moving:false});
@@ -300,6 +291,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function relocate(at){
   if(!room)at=street.recoverShore150(at);
   if(dead||!support(at?.x,at?.z,at?.y))return false;
+  streetTraffic.get(scene)?.ride.clear();
   surf?.sea?.clear();input?.cancelRun?.();
   Object.assign(m,{x:at.x,z:at.z,y:support(at.x,at.z,at.y)[0],moving:false});
   if(validJump(at.jump))m.jump=at.jump;
@@ -627,6 +619,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // Riders and swimmers have no player collision. The ladder landing is
   // open to everyone even when another player is standing in its centre.
   const walkers=crowd.filter(a=>{
+   if(!room&&(aboveStreet21(a.position)||a===player&&a.car21?.exiting))return false;
    if(room?.deck20?.wet(a.position)||room?.deck20&&a.air.flying)return false;
    if(a===player?surf?.wet||room?.preview:a.sea==='wade'||a.sea==='atv'||waterPose(a.sea))return false;
    return room&&!room.preview||!street.ladderLane(a.position.x,a.position.z)
@@ -660,15 +653,20 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   let pose=arrival?'swim':pool?'idle':(self?surf?.pose:a.sea)||'idle',wet=waterPose(pose);
   const arc=self&&surf?.sea.diving,edgeY=!self&&a.edgeY!=null;
   if(edgeY)a.air.flying=a.air.onProp=false;
-  const floor=pool&&self&&pool.climbing?[pool.level(m),'wood']:pool&&self&&arrival?[pool.level(p),'water']:pool?(room.surface(p.x,p.z,self?p.y:a.deckY518)??[p.y,'wood']):edgeY?[approach(p.y,a.edgeY,a.travel>0?dt/(a.travel+dt):1),'wood']:
+  // Use the vehicle's real support plane. On other screens use the height
+  // from the movement sample, since decorative traffic runs on local clocks.
+  const riding=self&&a.car21?.onTop;
+  const passenger=!self&&!room&&p.z< -17.95&&p.z> -27.15&&
+   a.deckY518>.61&&a.deckY518<1.85&&!t.moving&&!(a.air.flying&&a.air.v>0);
+  const floor=riding? a.car21.onTop:passenger?[a.deckY518,'street',true]:pool&&self&&pool.climbing?[pool.level(m),'wood']:pool&&self&&arrival?[pool.level(p),'water']:pool?(room.surface(p.x,p.z,self?p.y:a.deckY518)??[p.y,'wood']):edgeY?[approach(p.y,a.edgeY,a.travel>0?dt/(a.travel+dt):1),'wood']:
    arc?[0,wet?'water':'sand']:self&&surf?.sea.wet?[surf.sea.level,'sand']:
    pose==='wade'?[-Math.min(.92,shoreDepth(p.z)),'sand']:
    pose==='swim'?[-(a.deep517||0),'water']:pose==='atv'?[0,'sand']:
    wet?[0,'water']:outside?street.support(p.x,p.z,a.deckY518??p.y):support(p.x,p.z,a.deckY518??p.y)||surface(p.x,p.z,p.y)||[p.y,'sand'];
-  const dist=Math.hypot(p.x-a.lastX,p.z-a.lastZ);
+  const dist=passenger?0:Math.hypot(p.x-a.lastX,p.z-a.lastZ);
   // Leaving a bench or low rail is a short fall. Stairs keep their
   // continuous ramp, and the airborne capsule never snaps to a lower top.
-  if(a.air.onProp&&!a.air.flying&&a.air.y>floor[0]+.001){
+  if(!riding&&!passenger&&a.air.onProp&&!a.air.flying&&a.air.y>floor[0]+.001){
    a.air.flying=true;a.air.v=a.air.age=a.air.land=0
   }
   a.air.onProp=!!floor[2];
@@ -755,6 +753,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   a.spot.scale.setScalar(1-.18*Math.min(1,a.air.lift));
   if(self){
    m.y=p.y;
+   if(landed&&a.car21?.carrier)input.cancelRun?.();
    if(landed&&wet)audio.splash?.();
    if(!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
    audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear);
@@ -860,6 +859,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // refresh interval forward so e.g. 90Hz does not round down to 45.
  const paintInterval=1000/(mobile()?60:240);
  let nextPaint=-Infinity;
+ let sprintOffset=0;
  let latestPickup12=0,velocityZoom12=0,eye518=0,lookUntil518=0;
  function tick(now){
   if(dead)return;
@@ -879,7 +879,15 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     yaw=player.face=m.yaw;pitch=.255;player.air=jumpState(0);
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
-   let [x,z,dx,dy,jog,jump]=input.poll(dt);
+   const wasSprinting=input.padSprint;
+   let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle);
+   // Run along the avatar's current heading even when looking sideways.
+   // Ease the camera behind them, applying right-stick turns to both.
+   if(input.padSprint){
+    if(!wasSprinting)sprintOffset=delta(yaw,m.yaw);
+    const follow=sprintOffset*(1-Math.exp(-dt*8));
+    yaw+=follow;sprintOffset-=follow
+   }else sprintOffset=0;
    if(job&&(jump||Math.hypot(x,z)>.3))job.cancel();
    if(town.amenities.look(x,z,dx,dy,jump,dt)){x=z=dx=dy=jog=jump=drive=0}
    tools173.step(dt,x,z,dx,dy,jog,jump);
@@ -908,9 +916,26 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const lookUp=!surf.patrol.riding&&!room&&(plaza516||!surf.wet&&pitch<-.14||Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22);
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?-1.21:-.14,.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
+   if(input.padSprint&&z){ax=Math.sin(yaw+sprintOffset);az=-Math.cos(yaw+sprintOffset)}
+   const streetScene=streetTraffic.get(scene);
+   const traffic=!room&&!surf.wet&&streetScene;
+   streetScene?.drive(dt,room?null:m,room?null:others,time);
+   const car21=player.car21=traffic?.ride;
+   if(!car21)streetScene?.ride.clear();
+   if(car21?.carrier||car21?.exiting){
+    const startX=m.x,startZ=m.z;
+    car21.carry(m,player.air,dt,GRAVITY,valid);
+    // Only footsteps relative to the platform should drive gait or yaw.
+    player.lastX+=m.x-startX;player.lastZ+=m.z-startZ;
+    if(car21.exiting){ax=az=jump=drive=0;input.cancelRun?.()}
+   }
    const oldX=m.x,oldZ=m.z;
    const pool=room?.deck20,swimming=!!pool?.wet(m),climbing=!!pool?.climbing,poolY=m.y;
    const tookOff=!swimming&&!climbing&&!surf.wet&&surf.pose==='idle'&&!paused&&jump&&!player.air.land&&headroom(m.x,m.z,m.y)+(surface(m.x,m.z,m.y)?.[0]??m.y)>m.y+player.model.clearance+.08&&beginJump(player.air,town?.bar?.active()==='sunset');
+   // A normal street hop needs enough clearance for the high shuttle
+   // roof. Leave jumps over props, arena seats, decks and water unchanged.
+   if(tookOff&&car21&&m.z< -17.95&&m.z> -27.15&&m.y<.1)
+    player.air.v=Math.max(player.air.v,7.54);
    if(tookOff||ax||az)cancelAction();
    // Spend the five-foot boost over one normal jump. A low ceiling,
    // a landing, water, or a solid wall consumes any blocked distance.
@@ -936,7 +961,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
      v.speed=v.vx=v.vz=v.rate=v.slip=v.throttle=0;
      surf.patrol.boost(false);
      surf.patrol.drive(dt,0,0)
-    }else surf.patrol.drive(dt,paused?0:x,paused?0:-z);
+    }else surf.patrol.drive(dt,paused?0:x,paused?0:-z,input.padCarve);
     drive=surf.patrol.velocity
    }else if(pool?.climbing)pool.ascend(m,air,paused?0:dt);
    else if(surf.sea.climbing)surf.sea.ascend(dt);
@@ -961,8 +986,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    crowd.length=0;position(player,dt,true,walking);
    for(const a of others.values())position(a,dt,false);
    separateWalkers();
-   const traffic=!room&&!surf.wet&&streetTraffic.get(scene);
-   if(traffic)traffic.slide(player.position,valid,oldX,oldZ);
+   if(traffic)traffic.slide(player.position,valid,oldX,oldZ,player.air,dt,GRAVITY);
    if(tools173.flying||watch518.active){player.position.x=oldX;player.position.z=oldZ}
    m.x=player.position.x;m.z=player.position.z;
    const displaced=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
@@ -971,7 +995,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const landed=body(player,dt,true);for(const a of crowd)if(a!==player){body(a,dt,false);surf.peer(a,a.sea||'idle',time)}
    shoreline.step(dt);surf.tick(time,dt);if(!pool)town.publicDeck20.tick(time);
    delay-=dt;
-   if(changedPose||tookOff||landed||swimming!==!!pool?.wet(m)||climbing!==!!pool?.climbing||displaced&&!walking||moved!==m.moving||((moved||pool&&poolY!==m.y||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
+   if(changedPose||tookOff||landed||swimming!==!!pool?.wet(m)||climbing!==!!pool?.climbing||displaced&&!walking||moved!==m.moving||((moved||car21?.carrier||pool&&poolY!==m.y||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
     m.moving=moved;delay=.10;broadcast()
    }
    const p=player.pivot.position;
@@ -1048,7 +1072,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(Math.abs(offset)>.001){
     B.x+=c*offset;B.z+=s*offset;D.x+=c*offset;D.z+=s*offset
    }
-   if(!room&&!surf.wet)gateCamera12(D,B);
    // Lower the boom before either end passes beneath the deck. Account
    // for the camera looking back toward the pier after a crossing.
    const shoreLayer=!room&&p.z>3&&p.z<=60.2&&
@@ -1096,7 +1119,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    if(lookUp&&pitch<tilt){
     const lift=clamp((tilt-pitch)/.42,0,1);
     cam.position.lerp(B.set(p.x,p.y+1.64,p.z),lift);
-    if(!room&&!surf.wet)gateCamera12(cam.position,cam.position);
     D.copy(cam.position).add(B.set(s*Math.cos(pitch),-Math.sin(pitch),-c*Math.cos(pitch)))
    }
    frameGuests(p,s,c,distance,dt,lean);

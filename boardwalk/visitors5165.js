@@ -532,7 +532,7 @@ export function visitors(scene,signal,contact,audio){
   const locals=[me];
   if(others)for(const a of others.values())if(a.pivot?.visible!==false&&a.pivot?.position)locals.push(a.pivot.position);
   speech.start(time,quiet,cam,self?!!self.busy:quiet);
-  drive(dt,me,others,cam);
+  drive(dt,me,others,time);
   social.tick(time,dt,cam,me,quiet,self);
   remainder+=dt;
   if(remainder>=delta-1e-8)for(const g of crowd)if(g.placed){

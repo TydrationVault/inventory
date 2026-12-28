@@ -26,7 +26,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  // The host exposes its API as a global lexical const in the classic script.
  const visit=()=>typeof BWK==='undefined'?window.BWK?.api:BWK?.api;
  function canAutoPad(){
-  if(root.dataset.shore173||water||boostMode||paused||document.hidden||crouch||thumb||window.hall516?.fighting)return false;
+  if(root.dataset.shore173||water||boostMode||paused||document.hidden||thumb||window.hall516?.fighting)return false;
   if(document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]'))return false;
   const world=visit()?.world?.();
   return !world?.surf?.wet&&!world?.town?.entering
@@ -66,10 +66,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  let ledge=false,ascending=false,crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
- let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
+ let padIndex=null,padRevision=BWPad.revision,jogHeld=false,waitForNeutral=false,padCarve=false,fullForward=false,zoomReady=true;
  function releasePad(){
   if(padRun)disarm();
-  boostPad=false;padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;padJog=fullForward=zoomReady=false
+  boostPad=false;padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;waitForNeutral=padCarve=fullForward=zoomReady=false
  }
  const button=document.createElement('button');
  button.type='button';button.setAttribute('aria-label','Jump');button.dataset.bwJump='true';
@@ -113,7 +113,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(riding!==boostMode){
    boostMode=riding;boostTap=false;
    icon.setAttribute('d',riding?'M5 5l7 7-7 7M13 5l7 7-7 7':climb?ladderIcon:jumpIcon);
-   padJog=false
   }
   if(water!==wet||sprint.hidden!==(wet||riding)){
    sprint.hidden=wet||riding;
@@ -215,7 +214,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   }
   if(e.code==='KeyC'){
    e.preventDefault();
-   if(water){if(!e.repeat)diveTap=true;pressed.add(e.code);return}if(!e.repeat){cancelRun();crouch=!crouch;padJog=false}
+   if(water){if(!e.repeat)diveTap=true;pressed.add(e.code);return}if(!e.repeat){cancelRun();crouch=!crouch}
    return
   }
   if(e.code==='Escape'&&!e.repeat){e.preventDefault();cancelRun();endLook();onMenu();return}
@@ -327,7 +326,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(right)endLook()
   });
  }
- function poll(dt){
+ function poll(dt,vehicle=null){
+  padCarve=false;
   let jogClick=false;
   const pad=BWPad.current(),index=pad?(pad.index??0):null;
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
@@ -340,7 +340,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
     if(b&&!menu){cancelRun();endLook();onMenu()}
     else if(!b){
      if(south&&!padHeld)jump=true;
-     if(!water&&low&&!crouchHeld){cancelRun();crouch=!crouch;padJog=false}
+     if(!water&&low&&!crouchHeld){cancelRun();crouch=!crouch}
      boostPad=j;
      if(j&&!jogHeld&&!low){boostTap=true;jogClick=true}
      // Releasing the triggers arms zoom again after a pause or remap.
@@ -361,25 +361,33 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(pad){
    const a=pad.axes||[],d=s.deadzone/100;
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
-   // A forward click latches sprint. Let the original push settle inside
-   // the configured deadzone before treating the next push as manual input.
-   // Keep the right stick free to steer the camera throughout.
-   const forward=k<0&&-k>Math.abs(j),centred=!j&&!k;
+   // A tap works from rest. Preserve the older push-and-click gesture,
+   // but consume the entire cancelling gesture until the stick is neutral.
+   // The right stick is always independent of the movement latch.
+   const centred=!j&&!k;
+   if(centred)waitForNeutral=false;
    if(padRun){
-    if(jogClick||!canAutoPad()||(!centred&&(padRun===2||!forward)))disarm();
-    else if(centred)padRun=2
-   }else if(jogClick){
-    if(forward&&canAutoPad()&&!mx&&!my&&!pressed.has('ShiftLeft')&&!pressed.has('ShiftRight')){
-     padJog=false;holdStart=null;padRun=1;autoRun=true;indicate();
-     visit()?.say?.('Auto-run on · Move the left stick again or press '+BWPad.prompt('jog',pad)+' to stop.',3300)
-    }else if(!boostMode&&!water&&!root.dataset.shore173){
-     padJog=!padJog;crouch=false
-    }
+    if(jogClick||vehicle||!canAutoPad()||(!centred&&(padRun===2||k>=0||Math.abs(j)>-k))){
+     disarm();waitForNeutral=!centred
+    }else if(centred)padRun=2
+   }else if(jogClick&&!vehicle&&canAutoPad()&&!mx&&!my&&!pressed.has('ShiftLeft')&&!pressed.has('ShiftRight')){
+    crouch=false;holdStart=null;padRun=centred?2:1;autoRun=true;indicate();
+    visit()?.say?.('Auto-sprint on · Steer with the right stick. Nudge the left or press '+BWPad.prompt('jog',pad)+' to stop.',2800)
    }
-   if(centred&&!jogHeld)padJog=false;
-   fullForward=k<0&&a[1]<=(fullForward?-.83:-.92);
-   if(!padRun&&(j||k||jogHeld))disarm();
-   mx+=j;my+=k;rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
+   if(!padRun&&(!centred||jogHeld))disarm();
+   fullForward=!waitForNeutral&&k<0&&a[1]<=(fullForward?-.83:-.92);
+   if(!waitForNeutral&&!padRun){
+    if(vehicle==='ski'&&!thumb&&!mx&&!my&&(!centred||BWPad.mode()==='pad')){
+     // Circular gamepad travel used to divide both throttle and steering
+     // on a diagonal, then the hull multiplied them together. Let each axis
+     // reach full travel near 45 degrees without amplifying center drift.
+     padCarve=true;
+     const steer=Math.max(0,Math.abs(a[0]||0)-d)/(.72-d);
+     mx=Math.sign(j)*Math.min(1,steer*(1.35-.35*Math.min(1,steer)));
+     my=Math.sign(k)*clamp((Math.abs(a[1]||0)-d)/(.72-d),0,1)
+    }else{mx+=j;my+=k}
+   }
+   rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
   const look=clamp(rx,-1,1);
   if((mx||my)&&thumb&&dy<-.85){cancelRun();x=y=0}
@@ -387,10 +395,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const sprinting=autoRun||!!thumb&&dy<-.85;
   if(autoRun){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||sprinting)crouch=false;
-  const jog=!crouch&&(sprinting||fullForward||padJog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
-  const n=Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
+  const jog=!crouch&&(sprinting||fullForward||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
+  const n=padCarve?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }
- return {swim,poll,resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
+ return {swim,poll,get padSprint(){return !!padRun},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

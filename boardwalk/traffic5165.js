@@ -1,5 +1,6 @@
 // Traffic yields to walkers. Each scene owns its own car positions, so
 // roadside clearances never affect rooms, minigames or remote world state.
+import {streetRide21} from './street-surf21.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 const tau=Math.PI*2,black=0x11171f,trim=0x202c38,steel=0xadbdc4,tyre=0x19212a,glass=0x21394f;
@@ -145,7 +146,7 @@ function automobile(scene,type,color,contact){
   gate.box(-.54,.311,-1,.89,.056,.025,trim);
   door=gate.mesh(group)
  }
- return {group,r,length:f,width:van?1.06:.98,top,step(distance,stop,open){
+ return {group,r,roof0,roof1,front,back,shoulder,length:f,width:van?1.06:.98,top,step(distance,stop,open){
   for(const axle of wheels)axle.rotation.z=(axle.rotation.z-distance/r)%tau;
   brake.visible=stop;
   if(door){door.position.z=-.061*smooth(open*4);door.position.x=-.955*smooth((open-.15)/.85)}
@@ -170,18 +171,22 @@ export function between(cam,me,p,rx,rz,h){
 // World reads this before publishing movement and placing the camera.
 export const streetTraffic=new WeakMap();
 function streetClearance(cars){
- const radius=.43;
+ const radius=.43,ride=streetRide21();
  let lift=0;
  return {
+  ride,
   // Slide the local capsule against the closest point on a moving,
   // oriented car. Keep the player's progress parallel to the door.
-  slide(q,valid,oldX,oldZ){
-   if(q.z< -26.5||q.z> -16.6)return;
-   for(const {group,model,off} of cars){
+  slide(q,valid,oldX,oldZ,air,dt,gravity){
+   if(ride.exiting)return;
+   if(q.z< -26.5||q.z> -16.6){ride.clear();return}
+   for(const vehicle of cars){
+    const {group,model,off}=vehicle;
     const p=group.position,dx=q.x-p.x,dz=q.z-p.z;
     if(off||Math.abs(dx)>3.3||Math.abs(dz)>2.2)continue;
     const c=Math.cos(group.rotation.y),s=Math.sin(group.rotation.y);
     const x=dx*c-dz*s,z=dx*s+dz*c,L=model.length,W=model.width;
+    if(ride.test(vehicle,x,z,air,dt,gravity))continue;
     const u=x-clamp(x,-L,L),v=z-clamp(z,-W,W),d=Math.hypot(u,v);
     if(d>=radius)continue;
     let a,b;
@@ -192,6 +197,7 @@ function streetClearance(cars){
     if(valid(tx,tz)){q.x=tx;q.z=tz}
     else if(valid(oldX,oldZ)){q.x=oldX;q.z=oldZ}
    }
+   ride.finish()
   },
   // Raise just the camera boom when looking through a roof. Do not hide
   // the car or modify the player's chosen pitch and zoom.
@@ -230,8 +236,14 @@ export function transport(scene,contact,parties){
    group.position.set(x,-.02,lane);group.rotation.y=dir>0?0:Math.PI;
    return {model,group,dir,lane,cruise,party,stopped:0,armed:!party||party.ready,off:false,speed:i===6?0:cruise}
  });
- streetTraffic.set(scene,streetClearance(cars));
- return (dt,me,others)=>{
+ const street=streetClearance(cars);
+ streetTraffic.set(scene,street);
+ let advanced;
+ // World advances the cars ahead of moving-platform collision. A standalone
+ // visitor scene may still run this routine in its own animation loop.
+ return street.drive=(dt,me,others,time)=>{
+  if(time!=null&&advanced===time)return;
+  advanced=time;
   for(const car of cars){
    const {model,group,dir,lane,party,cruise}=car;
    const p=group.position;
@@ -241,12 +253,13 @@ export function transport(scene,contact,parties){
    }
    let gap=Infinity;
    const pedestrian=q=>{
-    if(!q||q.z> -17.18||q.z< -26.82||Math.abs(q.z-p.z)>2.16)return;
+    if(!q||q.y>.32||q.z> -17.18||q.z< -26.82||Math.abs(q.z-p.z)>2.16)return;
     const d=(q.x-p.x)*dir;
     if(d>0)gap=Math.min(gap,d-3.8);
     else if(d>=-model.length-.44&&Math.abs(q.z-p.z)<model.width+.56)gap=0
    };
-   pedestrian(me);if(others)for(const actor of others.values())pedestrian(actor.pivot?.position);
+   if(street.ride.carrier!==car&&!street.ride.exiting)pedestrian(me);
+   if(others)for(const actor of others.values())pedestrian(actor.pivot?.position);
    for(const next of cars)if(next!==car&&!next.off&&next.dir===dir){
     const d=(next.group.position.x-p.x)*dir;
     if(d>0)gap=Math.min(gap,d-6.57)

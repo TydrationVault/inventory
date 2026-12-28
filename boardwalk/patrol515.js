@@ -405,11 +405,12 @@ export function patrol515(env){
   else if(mount&&next==='dock')steerTo(goal().aim);
   else if(mount&&next==='drive')steerTo(goal().aim)
  }
- function drive(dt,steer,gas){
+ function drive(dt,steer,gas,padCarve=false){
   if(!mount||!state)return;
   if(rental&&timeLeft()<=0){dismount(true);return}
   const {landings,falls,beaching,stranded}=state;
   const clear=state.shoreRide?rentalGo:mount==='atv'?bikeLane:rideWater;
+  state.padCarve=mount==='ski'&&padCarve;
   driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,clear,street.quadRamps);
   if(!beaching&&state.beaching){
    rental.held=false;

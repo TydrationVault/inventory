@@ -58,6 +58,7 @@ export function carnivalStand(scene,k,group,bulbs){
   }else{
    prizeStand(b,palette);marquee(b,k,palette,lights,3.39)
   }
+  if(k.id!=='prizes')rewardCabinets(b,k.id,palette);
   join(b,group);
   group.userData.updateLamps=bulbs(k.id==='rings'?display:group,lights)
  }
@@ -84,18 +85,76 @@ function festoonLight(b){
  b.tube(0,.008,-.048,0,.008,-.013,.056,.046,bronze,6);
  b.ball(0,.008,0,.045,.053,.043,glass,6)
 }
+// Retain the centre throwing corridor and carriage travel. These two side
+// cabinets are behind the bottle plate, can ramp or basketball return.
+function rewardCabinets(b,id,p){
+ const y=id==='hoops'?1.617:id==='cans'?1.835:1.382;
+ const z=id==='cans'?-1.702:-1.884;
+ for(const s of both){
+  const x=s*1.631;
+  for(let j=0;j<3;j++){
+   const h=y+j*.477;
+   b.box(x,h,z,.857,.063,.468,walnut);
+   b.box(x,h-.012,z+.234,.878,.088,.052,brass);
+   b.box(x,h-.011,z+.261,.79,.045,.009,p.trim);
+   if(!j)continue;
+   b.box(x,h-.061,z+.161,.685,.022,.069,glass);
+   const prize=h-.443;
+   b.repeat('Prizes • stitched bears',x+(j===1?-.179:.181),prize,z,-s*.26,bear,.68);
+   if(id==='hoops'||j===1&&id==='cans'){
+    const X=x+(j===1?.194:-.194);
+    b.repeat('Prizes • signed basketballs',X,prize+.152,z,.23*s,ball=>{
+     ball.ball(0,0,0,.15,.15,.15,coral,11);
+     ball.torus(0,0,0,.15,.008,navy,pi/2,0,0,16);
+     ball.torus(0,0,0,.15,.007,navy,0,pi/2,0,16)
+    })
+   }else b.repeat('Prizes • tied presents',x+(j===1?.19:-.19),prize,z,s*.065,parcel,.813)
+  }
+  for(const k of both){
+   b.box(x+k*.416,y+.473,z-.079,.054,1.011,.256,p.ink);
+   b.box(x+k*.416,y+.473,z+.059,.025,1.019,.036,p.trim)
+  }
+ }
+ b.box(0,.967,.037,4.432,.103,.116,walnut);
+ b.box(0,1.018,.033,4.465,.047,.126,pine);
+ b.box(0,.922,.086,4.443,.024,.033,brass);
+ for(const s of both)for(const i of [0,1,2]){
+  const x=s*(.669+.599*i);
+  b.tube(x,.814,-.053,x,.952,.081,.036,.04,bronze,7);
+  button(b,x,.975,.109,.028,brass,7)
+ }
+}
+function rafters(b,k,p,height){
+ const z=k.id==='hoops'?.429:k.id==='cans'?.533:.59;
+ const rim=height-.433;
+ // Bracketed fascia and spaced rafters under a deeper leading edge.
+ for(let i=-4;i<=4;i++){
+  const x=i*.514;
+  b.box(x,rim-.012,(z-.685)/2,.085,.128,z+.685,walnut);
+  b.box(x,rim-.035,z,.10,.099,.054,brass);
+  if(Math.abs(i)===4)b.tube(x,rim-.385,-.14,x,rim-.053,z-.012,.043,.056,oak,7)
+ }
+ b.box(0,rim+.039,z-.031,4.443,.096,.113,p.ink);
+ b.box(0,rim-.014,z+.027,4.443,.028,.019,brass);
+ // Support the raised marquee without a second label on the return.
+ for(const s of both)b.box(s*1.782,rim+.23,z-.123,.087,.572,.091,p.base)
+}
+
 function marquee(b,k,p,points,y){
+ const overhang=k.id==='rings'?.59:k.id==='cans'?.533:k.id==='hoops'?.429:0;
+ if(overhang)rafters(b,k,p,y);
+
  const length=k.id==='cans'?3.86:3.68;
  const sign=(x,Y,z,w,h,a=0)=>b.sign(k.name.toUpperCase(),x,Y,z,w,h,themes[k.id].dark,'#fff2c9',a);
  b.caster(false);
- b.box(0,y,-.183,length+.282,.698,.234,p.ink);
- b.box(0,y,-.07,length+.121,.643,.034,brass);
- sign(0,y,-.046,length+.076,.602);
+ b.box(0,y,overhang-.183,length+.282,.698,.234,p.ink);
+ b.box(0,y,overhang-.07,length+.121,.643,.034,brass);
+ sign(0,y,overhang-.046,length+.076,.602);
  for(const s of both){
   const x=s*(length/2+.128);
-  b.box(x,y,-.171,.145,.598,.252,p.base);
-  for(let i=-1;i<=1;i++)button(b,x,y+i*.185,-.027,.046,brass,7);
-  b.box(0,y+s*.343,-.143,length+.282,.053,.209,brass);
+  b.box(x,y,overhang-.171,.145,.598,.252,p.base);
+  for(let i=-1;i<=1;i++)button(b,x,y+i*.185,overhang-.027,.046,brass,7);
+  b.box(0,y+s*.343,overhang-.143,length+.282,.053,.209,brass);
   if(k.id==='rings')continue;
   // Fit the end plates outside the folded awning and rear siding.
   b.box(s*2.252,y-.297,-1.31,.084,.355,1.99,p.ink);
@@ -104,11 +163,13 @@ function marquee(b,k,p,points,y){
   // have a readable projecting end sign, bolted into the corner posts.
   for(const z of [-2.155,-.465])b.box(s*2.145,y-.46,z,.181,.527,.127,p.base)
  }
+ if(k.id!=='rings'){
  b.box(0,y-.36,-2.537,3.196,.536,.118,p.ink);
  sign(0,y-.36,-2.605,3.127,.493,pi);
+ }
  const n=k.id==='cans'?16:14;
  const point=i=>{
-  const t=i/n;return [(t-.5)*(length+.168),y+.394+.11*(1-4*t*(1-t)),-.081]
+  const t=i/n;return [(t-.5)*(length+.168),y+.394+.11*(1-4*t*(1-t)),overhang-.081]
  };
  for(let i=0;i<=n;i++){
   const [x,Y,z]=point(i);
@@ -116,7 +177,7 @@ function marquee(b,k,p,points,y){
   b.repeat('Porcelain bulb sockets',x,Y,z,0,festoonLight);
   points.push([x,Y+.008,z+.042,.158,.68*i,0xffb046])
  }
- for(const s of both)b.tube(s*(length/2+.084),y+.332,-.086,s*(length/2+.084),y+.56,-.086,.025,.021,brass,6)
+ for(const s of both)b.tube(s*(length/2+.084),y+.332,overhang-.086,s*(length/2+.084),y+.56,overhang-.086,.025,.021,brass,6)
 }
 
 // Each striped panel has a turned-under hem and a separate piped edge.
@@ -197,13 +258,13 @@ function targets(b,p){
 // The carousel is sewn in radial, not cylindrical, panels. Each seam
 // follows the slope to its corner and picks up the trim below the eaves.
 function carousel(b,p){
- const peak=[0,4.29,-1.272],rim=3.042;
+ const peak=[0,4.538,-1.272],rim=3.042;
  b.caster(true);b.box(0,2.99,-1.25,4.413,.137,2.422,p.ink);b.caster(false);
  for(const s of both)for(const side of [true,false]){
   const count=side?7:13;
   const point=i=>{
    const f=i/count-.5;
-   return side?[2.23*s,rim,-1.271+2.44*f]:[4.46*f,rim,-1.271+1.22*s]
+   return side?[2.23*s,rim,-.974+3.072*f]:[4.46*f,rim,-.974+1.536*s]
   };
   for(let i=0;i<count;i++){
    const a=point(i),c=point(i+1),m=i%2?cloth:p.stripe;
@@ -212,8 +273,8 @@ function carousel(b,p){
    if(!side&&s>0)valance(b,a[0],c[0],rim-.117,a[2]+.008,m,.128)
   }
  }
- b.tube(0,4.14,-1.272,0,4.399,-1.272,.262,.093,brass,12);
- b.ball(0,4.468,-1.272,.088,.112,.088,brass);
+ b.tube(0,4.48,-1.272,0,4.66,-1.272,.262,.093,brass,12);
+ b.ball(0,4.731,-1.272,.088,.112,.088,brass);
  for(const s of both){
   b.tube(s*1.89,3.421,-1.281,s*1.89,4.238,-1.281,.021,.016,brass);
   b.tri([s*1.89,4.172,-1.281],[s*1.89,3.811,-1.281],[s*1.295,3.997,-1.281],p.stripe);
@@ -265,10 +326,10 @@ function tinStand(b,p){
  b.box(0,1.976,-2.402,4.386,2.11,.184,p.ink);
  b.box(0,2.96,-1.279,4.464,.133,2.431,p.ink);
  b.caster(false);
- striped(b,p,[[2.978,-.051],[3.415,-.66],[3.116,-.772],[3.66,-1.531],
-  [3.176,-1.663],[3.544,-2.31],[3.088,-2.492]],11,2.928,.099);
- for(const z of [-1.09,-1.693]){
-  b.box(0,3.383,z,4.467,.04,.086,brass)
+ striped(b,p,[[2.983,.511],[3.717,-.594],[3.583,-.783],[3.303,-.804],
+  [3.914,-1.791],[3.968,-1.937],[3.157,-2.492]],11,2.928,.099);
+ for(const [y,z] of [[3.723,-.594],[3.975,-1.937]]){
+  b.box(0,y,z,4.467,.04,.086,brass)
  }
  for(let i=-3;i<=3;i++){
   const x=i*.612;
@@ -311,9 +372,9 @@ function tinStand(b,p){
  }
  // Enamel crown and rolled upper and lower lips on the tin silhouette.
  for(const [x,y] of [[-.19,3.833],[.19,3.833],[0,4.224]]){
-  b.tube(x,y-.185,-.27,x,y+.184,-.27,.156,.156,red,10);
-  for(const s of both)b.tube(x,y+s*.171-.014,-.27,x,y+s*.171+.014,-.27,.172,.172,silver,10);
-  star(b,x,y,-.11,.092,cream)
+  b.tube(x,y-.185,.379,x,y+.184,.379,.156,.156,red,10);
+  for(const s of both)b.tube(x,y+s*.171-.014,.379,x,y+s*.171+.014,.379,.172,.172,silver,10);
+  star(b,x,y,.541,.092,cream)
  }
  hardwood(b,p.ink,8,.007);
  b.box(0,1.04,-1.214,2.234,.004,1.92,p.ink);
@@ -338,11 +399,11 @@ function ballStand(b,p){
   b.box(0,y+.032,-.051,4.43,.059,.089,coral)
  }
  // Alternating pleats wrap a basketball-like rounded sports canopy.
- const shape=Array.from({length:11},(_,j)=>[3.319+.631*sin(pi*j/10),-.036-2.461*j/10]);
+ const shape=Array.from({length:11},(_,j)=>[3.319+.881*sin(pi*j/10),.417-2.914*j/10]);
  striped(b,p,shape,15,3.298,.087);
  for(let i=0;i<5;i++){
   const y=3.915+i*.063,w=1.361-.042*i;
-  b.box(0,y,-.285,w,.076,.155,coral)
+  b.box(0,y,.225,w,.076,.155,coral)
  }
  const ball=(x,y,z,r)=>{
   button(b,x,y,z-.019,r+.025,p.ink,20);button(b,x,y,z,r,coral,20);
@@ -355,7 +416,7 @@ function ballStand(b,p){
   }
  };
  ball(0,.507,-.053,.252);
- ball(0,4.148,-.126,.287);
+ ball(0,4.148,.345,.287);
  for(const s of both){
   const x=s*2.071;
   for(let i=0;i<5;i++){

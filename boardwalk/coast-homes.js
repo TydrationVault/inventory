@@ -1,3 +1,4 @@
+import {mansionEntry} from './mansion21.js';
 // The stoops are part of the scripted walk-in, entirely landward of the
 // public sidewalk. Keep the survey marks, the rig and the models together.
 export const stoops=[
@@ -305,41 +306,8 @@ function cottage(b,sign){
  for(const s of S)b.tube(-6.736+s*.321,9.73,-9.385,-6.736+s*.321,10.246,-9.385,.218,.272,oak,8);
  garden(b,8.51,stoops[2],sign)
 }
-// Ocean Modern. The survey's entry centre is x=2.3. Translate the entire
-// house by that amount to retain the existing crosswalk, door and walk-in.
 function villa(b,sign){
- const x=v=>v-2.3,z=v=>stoops[3].z+v,sea='glass:#48809a';
- const panel=(u,h,v,w,d,m)=>b.box(x(u),h,z(v),w,.062,d,m);
- function window(u,v,h,w,t,a=0){
-  b.repeat('Ocean Modern • floor-to-ceiling glazing',x(u),h,z(v),a,p=>{
-   p.box(0,0,.023,1.034,1.052,.07,iron);
-   p.box(0,0,.073,1,1,.027,glass);
-   p.quad([-.5,-.5,.088],[.5,-.5,.088],[.5,-.119,.088],[-.5,.117,.088],sea);
-   for(const i of [-1,1]){
-    p.box(i*.412,0,.089,.132,.984,.009,'fabric:#fff3d7');
-    p.box(i*.169,0,.114,.013,1,.062,iron);
-    p.box(0,i*.501,.115,1.022,.021,.066,iron)
-   }
-   p.box(0,.277,.12,.99,.017,.047,iron);
-   p.box(0,-.525,.092,1.05,.04,.2,teak)
-  },[w,t,1])
- }
- // Recessed private entrance below the clear infinity pool. The street
- // facade and the playable room share the same two deck meshes above.
- body(b,.75,.04,z(0),20,3.33,13.26,'paint:#eedcbe');
- b.box(.75,3.39,z(.6),20.17,.145,3.9,white);
- b.box(.75,3.315,z(2.48),20.14,.045,.093,lit);
- for(const s of S){
-  for(let j=0;j<3;j++){
-   const X=s*(2.71+2.45*j);
-   window(X+2.3,.077,1.734,2.21,2.446)
-  }
-  for(const X of [s*1.57,s*8.86]){
-   column(b,X,.02,z(1.68),3.278,pearl);
-   b.box(X,2.986,z(1.692),.383,.245,.37,teak)
-  }
-  for(let j=0;j<6;j++)b.box(s*(1.801+.135*j),1.876,z(.342),.059,2.975,.163,j%3?oak:teak)
- }
+ mansionEntry(b,stoops[3]);
  garden(b,10.54,stoops[3],sign)
 }
 export function buildHome(kit,tier,lot,streetZ,deck,signOffset){

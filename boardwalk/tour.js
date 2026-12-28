@@ -25,7 +25,7 @@ const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the l
  pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
  stop('gate','Welcome Center','Welcome to the Boardwalk',
-  (pad,touch)=>pad?'Use the left stick to move and the right to look. Press {interact} at a station. Press {menu} for controls.':
+  (pad,touch)=>pad?'Move with the left stick. Press {jog} to auto-sprint, steer with the right stick and nudge the left to stop. Press {interact} at a station.':
   touch?'Drag the left stick to walk. Hold the top for 3 seconds to auto sprint. Swipe on the right to steer. Tap the stick to stop.':
   'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact or Esc for controls.',gate),
  stop('market','Pier · Shop row','Pier Supply',
@@ -148,7 +148,7 @@ function pan(from,to,t){
 // Keep every location available on the full tour in Map.
 const firstTrip=[
  stop('gate','First steps  /  1 of 2','Welcome to the Boardwalk',
-  (pad,touch)=>pad?'Move with the left stick. Look around with the right stick. Press {jog} to jog and {interact} to talk or play.':
+  (pad,touch)=>pad?'Press {jog} to auto-sprint. Steer with the right stick. Press {jog} again or nudge the left stick to stop. Press {interact} to talk or play.':
   touch?'Drag the stick to walk. Hold the top for 3 seconds to auto sprint. Tap the stick to stop. Swipe on the right to steer. Tap the action that appears near a person or game.':
   'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact.',gate),
  stop('surfer','First steps  /  2 of 2','Meet Kai on the beach',
