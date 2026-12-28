@@ -385,7 +385,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
   rx+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));ry+=dt*(key('ArrowDown')-key('ArrowUp'));
   if(pad){
-   const a=pad.axes||[],d=s.deadzone/100;
+   const a=BWPad.movementAxes(pad),d=s.deadzone/100;
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
    const centred=!j&&!k,wasRunning=padRun.active;
    const running=padRun.update(j,k,jogClick,(wasRunning||jogClick)&&!vehicle&&!mx&&!my&&

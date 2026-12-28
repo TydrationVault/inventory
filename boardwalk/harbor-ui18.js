@@ -12,6 +12,7 @@ const glyphs={
  settings:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4v4h4V4zM13 10v4h4v-4zM7 16v4h4v-4z',
  controls:'M7 5h10q4 0 5 12-1 5-6-1H8q-5 6-6 1Q3 5 7 5ZM6 10h4m-2-2v4m7-1v.2m3-2v.2',
  guide:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 17l3-7 7-3-3 7z',
+ path:'M7 18h9a4 4 0 1 0 0-8H8a3 3 0 0 1 0-6h9m-3-3 3 3-3 3M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
  players:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20q0-6 7-6t7 6M17 5q6 3 0 6m1 3q4 1 4 6',
  dogs:'M5 9v1M10 5v2M15 5v2M20 9v1M12 12C7 12 1 22 12 19 23 22 17 12 12 12Z',
  activities:'M2 7l16-4v4M2 8h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4zM15 10v2m0 4v2',
@@ -39,7 +40,9 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
  const panel=el('div','tracker18'),head=el('button','step18'),range=el('b','meters18'),label=el('span','line18'),arrow=el('span','needle18'),details=el('div','more18'),sub=el('strong',''),how=el('span',''),go=el('button','','Open Harbor Book')
  arrow.append(s.arrow);head.append(arrow,range,label,icon('more'));details.append(sub,how,go)
  head.setAttribute('aria-controls','routeDetails18');details.id='routeDetails18'
- panel.append(head,details);panel.hidden=true;root.append(panel,shell);root.classList.add('tidy18')
+ const bar=el('div','route27'),path=el('button','path27','Path'),value=el('b',''),pathState=el('span','status18')
+ path.append(value);bar.append(head,path)
+ panel.append(bar,details);panel.hidden=true;root.append(panel,shell);root.classList.add('tidy18')
  const rows={},signal=s.v.ac.signal,cuing=coach(root,s)
  function expand(open){details.hidden=!open;head.setAttribute('aria-expanded',String(open))}
  expand(false)
@@ -71,6 +74,33 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
  add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
  const state=el('span','status18')
  add('guide','Guide',()=>s.compass.click()).append(state)
+ // This preference affects only the yellow ribbon. Keep tracking the same
+ // objective, distance, interactions and destination even with it hidden.
+ const key='bw_quest_path27_'+s.id
+ let hidden=false,shown
+ try{hidden=localStorage.getItem(key)==='1'}catch{}
+ const routeControl=s.town.questPath27={
+  get on(){return !hidden&&!s.navOff},
+  toggle(){
+   hidden=routeControl.on
+   if(!hidden&&s.navOff)s.coast?.toggle()
+   try{localStorage.setItem(key,hidden?'1':'0')}catch{}
+   paintPath()
+  }
+ }
+ path.onclick=routeControl.toggle
+ add('path','Quest path',routeControl.toggle).append(pathState)
+ function paintPath(){
+  const on=routeControl.on
+  if(shown===on)return
+  shown=on
+  for(const b of [path,rows.path]){
+   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label','Quest path')
+   b.title=(on?'Hide':'Show')+' the yellow quest path'
+  }
+  set(value,on?'On':'Off');set(pathState,value.textContent)
+ }
+ paintPath()
  add('dogs','My dogs',()=>s.paw.click())
  add('activities','Activities & wallet',guide)
  const people=el('small','')
@@ -116,6 +146,7 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
  window.visualViewport?.addEventListener('resize',chatSize,{signal})
  window.addEventListener('boardwalk-hall-change',chatSize,{signal})
  function sync(){
+  paintPath()
   const arena=hall(),inside=!!s.town.room,free=arena?(!arena.fighting&&!arena.menuOpen&&!s.v.win&&!s.v.menu):A.free()
   const busy=!!find('.bws-chat:not([hidden]),.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
   const count=String(s.v.lobby?.length||s.v.people?.size+1||1)
@@ -162,6 +193,7 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
    go.onclick=()=>{expand(false);own||!s.quests?s.tip.click():book()}
   }
  }
- return {sync,dispose(){resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
+ return {sync,dispose(){if(s.town.questPath27===routeControl)delete s.town.questPath27
+  resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
   document.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',keys,true);window.visualViewport?.removeEventListener('resize',chatSize)}}
 }

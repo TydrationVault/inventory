@@ -1847,6 +1847,8 @@ export function arenaFacade(env){
  function hallMenu(){
   card('Arena menu');
   if(window.quests517)lane(['Harbor Book',()=>{hide();window.quests517?.book()},'How to Play',()=>{hide();window.quests517?.howto?.()}]);
+  const route=api.questPath27;
+  if(route)btn(menu,'Quest path · '+(route.on?'On':'Off'),()=>{hide();route.toggle()},'wide');
   btn(menu,'Players',showPlayers12,'wide');
   btn(menu,'Voice settings',()=>{hide();api.voiceSettings()},'wide');
   btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
@@ -2134,6 +2136,7 @@ export function arenaFacade(env){
   const hit=i=>!changed&&lastButtons[i]&&!was[i];
   if(changed)auto.reset();
   if(hit(BWPad.button('back')))menu.hidden?leave():hide();
+  else if(menu.hidden&&!mounted()&&hit(BWPad.button('menu')))hallMenu();
   else if(hit(BWPad.button('interact'))){
    const el=document.activeElement;
    if(((menu.hidden?layer:menu).contains(el)||el?.closest('#req9'))&&el.matches('button')&&el.offsetWidth)el.click();
@@ -2149,7 +2152,7 @@ export function arenaFacade(env){
    }else btns[(idx<0?0:idx+dir+btns.length)%btns.length]?.focus()
   }
   if(!inside||!menu.hidden||mounted()){auto.reset();return [0,0]}
-  const [lx,ly,rx,ry]=pad.axes||[],d=(prefs.deadzone??16)/100,[x,y]=radial(rx,ry,d);
+  const [lx,ly,rx,ry]=BWPad.movementAxes(pad),d=(prefs.deadzone??16)/100,[x,y]=radial(rx,ry,d);
   turn+=x*dt*2.3*amount(prefs.stick??50);look+=y*dt*1.5*amount(prefs.stick??50);
   const toward=BWPad.pressed('zoomin',pad),away=BWPad.pressed('zoomout',pad);
   if(toward!==away&&!changed)zoomBy((toward?-1:1)*dt*1.3);
@@ -2533,7 +2536,7 @@ export function arenaFacade(env){
      env.audio?.step?.('street',Math.min(4.36,dist/Math.max(.001,dt)))
    }
   }
-  const objective=!fighting&&pose==='walk'&&menu.hidden&&!mounted()&&window.quests517?.indoor24?.('arena');
+  const objective=!fighting&&pose==='walk'&&menu.hidden&&!mounted()&&api.questPath27?.on!==false&&window.quests517?.indoor24?.('arena');
   if(objective){
    hall.way24??=arenaWalk24(ok,elevation,{counterX,counterZ,seatX,seatZ,rowZ,duelZ,upperY,stepZ,stepX,upperX,stepCentre,stairEnd,deck});
    hall.line24??=goldLine24(hall.room);

@@ -65,6 +65,7 @@ function setup(){
  function activity(g,i){
   let s=samples.get(i);
   if(!s||s.id!==g.id){s={id:g.id,buttons:0,stick:[0,0,0,0]};samples.set(i,s)}
+  if(s.centerAfterWheel&&Math.hypot(g.axes?.[0]||0,g.axes?.[1]||0)<=s.centerAfterWheel)s.centerAfterWheel=0;
   let mask=0;
   for(let k=0;k<Math.min(16,g.buttons?.length||0);k++)if(g.buttons[k]?.pressed)mask|=1<<k;
   let used=!!(mask&~s.buttons);s.buttons=mask;
@@ -91,6 +92,18 @@ function setup(){
   if(!selected&&chosen!=null){samples.delete(chosen);chosen=null;useLocal(local)}
   if(!first)samples.clear();
   return selected||first
+ }
+ // A held radial selection must not turn into a step when the wheel
+ // closes. Keep reading the physical axes for menus and camera movement.
+ function finishWheel(deadzone){
+  const g=current(),s=g&&samples.get(g.index??0);
+  if(!s)return;
+  const d=Math.max(.08,deadzone);
+  s.centerAfterWheel=Math.hypot(g.axes?.[0]||0,g.axes?.[1]||0)>d?d:0
+ }
+ function movementAxes(g){
+  const a=g.axes||[];
+  return samples.get(g.index??0)?.centerAfterWheel?[0,0,a[2],a[3]]:a
  }
  function mode(){return input}
  function active(){const g=current();return input==='pad'?g:null}
@@ -127,7 +140,7 @@ function setup(){
  }
  function pressed(name,g=current()){return !!g?.buttons?.[button(name)]?.pressed}
  function reset(){map={...defaults,...studio};save()}
- return Object.freeze({defaults,studio,buttons,button,set,forDefault,label,prompt,current,mode,active,hint,pressed,reset,get revision(){return revision}})
+ return Object.freeze({defaults,studio,buttons,button,set,forDefault,label,prompt,current,finishWheel,movementAxes,mode,active,hint,pressed,reset,get revision(){return revision}})
 }
 export const BWPad=setup();
 if(typeof window!=='undefined')Object.defineProperty(window,'BWPad',{value:BWPad,configurable:true});

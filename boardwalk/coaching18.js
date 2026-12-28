@@ -141,7 +141,11 @@ export function coach(root,s){
     const item=candidates.find(b=>Object.values(b.dataset).includes(id)||b.textContent.toLowerCase().includes(id.replaceAll('-',' ')))
     if(item)return item
    }
-   if(event==='dog_lesson')return match(({greet:/say hello/i,sit:/sit/i,reward:/treat|reward/i})[m.step]||pattern)
+   if(event==='dog_lesson'){
+    // Both the story summary and the lesson contain the cue's words.
+    // Only the live trainer action can actually advance this step.
+    return find('button[data-lesson27]',overlay)||match(/^Back to the dogs$/i)
+   }
    if(event==='story_step')return match(/start quest|accept quest|continue quest/i)||match(/missions/i)
    if(n.q?.id==='pip-05'&&event==='treats_bought')return match(/dog treat/i)||match(/^pets$/i)
    if(event==='said_hello')return find('input',overlay)?.value?match(/^send$/i):find('input',overlay)

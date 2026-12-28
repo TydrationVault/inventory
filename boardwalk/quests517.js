@@ -275,7 +275,10 @@ export function quests517(kit,first){
    const either=q.id==='mack-15'&&i===3;
    const where=discover?'skiLaunch':board==='atv'?'atvShop':board==='ski'||either?'marina':p.where||(typeof visit==='string'?visit:null);
    const text=discover?'Find the jet skis at the marina':menuWords(p.text);
-   return {...p,board,either,discover,text,where,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event:p.event||list(p.ways)[0]?.event,done:!!p.done||have>=need}
+   const event=p.event||ways[0]?.event;
+   const lesson=event==='dog_lesson'?(ways.find(w=>w.event===event)?.match?.step||
+      (q.id==='rosie-01'?'greet':q.id==='rosie-02'?(i===0?'sit':'reward'):null)):null;
+   return {...p,board,either,discover,text,where,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event,lesson,done:!!p.done||have>=need}
   });
   return {...q,offer:menuWords(q.offer),teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
  }
@@ -505,7 +508,7 @@ export function quests517(kit,first){
   if(t){
    const s=current(t),key=aim(t);
    const destination=({skiLaunch:'the pickup circle',marina:'the marina'})[key];
-   const title=s?.discover&&destination?'Find jet skis at '+destination:s?.text||t.title;
+   const title=t.id==='rosie-01'&&s?.event==='sit'?'Sit beside Biscuit at the Pet Trainer':s?.discover&&destination?'Find jet skis at '+destination:s?.text||t.title;
    return {q:t,title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key}
   }
   const n=opening();
@@ -596,6 +599,10 @@ export function quests517(kit,first){
   const wallet=menu('Activities & wallet → Boardwalk wallet','Press {menu} → Quick → Activities & wallet → Boardwalk wallet');
   const raw=typeof how==='string'?how:how?.[pad?'pad':touch?'touch':'kb']||how?.kb||how?.touch||'';
   const more=event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
+  if(s.lesson){
+   const verb={greet:'Say hello',sit:'Ask for Sit',reward:'Give a treat'}[s.lesson];
+   return (touch?'Tap Pet Trainer':pad?'Press '+(window.BWPad?.prompt?.('interact')||'X')+' at Pet Trainer':'Press E at Pet Trainer')+', then choose '+verb+'.'
+  }
   const move=pose26(s);if(move)return text26(move)+'.';
   let line=raw;
   if(s.discover){
@@ -1513,6 +1520,13 @@ export function quests517(kit,first){
   return Date.now()-latch.shownAt>=4500
  }
  return {hud,talk,book,howto,opened,wire,setting,guide18,hideTalk18,celebrate18,refresh:()=>soon(),
+  // A player's Sit and Biscuit's Sit cue are separate story actions.
+  biscuit27(){
+   const q=tracked(),s=q?.state==='active'?current(q):null;
+   if(!s||s.where!=='trainer')return null;
+   return q.id==='rosie-01'&&s.event==='sit'?'playerSit':s.lesson
+  },
+  lessonSaved27(){if(alive())pull().then(ok=>{if(!ok&&alive())soon(500)})},
   collar26(){
    if(list(st?.done).includes('rosie-13'))return 'unlocked';
    const q=by.get('rosie-13');
