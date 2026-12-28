@@ -10125,9 +10125,16 @@ window.BWGuest=(()=>{
  }
  async function signIn({username,password}){
    const name=valid(username,password);
-   const {error}=await sb.auth.signInWithPassword({email:userEmail(name),password});
+   const {data,error}=await sb.auth.signInWithPassword({email:userEmail(name),password});
    if(error)throw Error("Check your username and password and try again.");
-   return refresh()
+   const me=await refresh();
+   // A password sign-in emits SIGNED_IN, not the room's usual TOKEN_REFRESHED.
+   // Only update an existing connection for the exact same player.
+   const live=typeof BWK==="undefined"?null:BWK._?.S;
+   if(live?.id===me.id&&data?.session?.user?.id===me.id){
+     try{live.net?.renew?.(data.session)}catch{} // Room refresh/reconnect also reads the current session.
+   }
+   return me
  }
  async function register({username,email,password}){
    const name=valid(username,password);
@@ -10139,10 +10146,15 @@ window.BWGuest=(()=>{
    try{
      await endpoint({action:"save",username:name,email:String(email||"").trim(),password},session.access_token);
      // Reauthenticate after the password change even if Auth revoked the old session.
-     const me=await signIn({username:name,password});
-     if(me.id!==id||isGuest())throw Error("Your account was saved. Sign in again to continue.");
-     const {error}=await sb.rpc("claim_new_account_rewards");
-     if(error)setTimeout(()=>{if(ME?.id===id)gtRecover().catch(()=>{})},4000);
+     let me;
+     try{me=await signIn({username:name,password})}catch{}
+     if(me?.id!==id||isGuest())throw Error("Your account and progress were saved. Choose Sign in and use your new username and password to reconnect.");
+     // The signup grant has its own idempotent retry path. A late failure here
+     // must not send a successfully registered player back through signup.
+     try{
+       const {error}=await sb.rpc("claim_new_account_rewards");
+       if(error)throw error
+     }catch{setTimeout(()=>{if(ME?.id===id)gtRecover().catch(()=>{})},4000)}
      try{if(typeof heroLoad==="function")await heroLoad(true)}catch{}
      return me
    }finally{converting=false}
@@ -10439,20 +10451,15 @@ $("authform").addEventListener("submit", async e => {
   try {
     const email = userEmail(u);
     if (MODE === "up") {
-      const { data: taken } = await sb.from("profiles").select("id").ilike("username", u).limit(1);
-      if (taken && taken.length) throw new Error("already exists");
-      let rsv = null; try { rsv = await sb.rpc("name_reserved", { p_name: u }); } catch (e) {} if (rsv && !rsv.error && rsv.data === true) throw new Error(NAME_TAKEN);
-      const { data, error } = await sb.auth.signUp({ email, password: p, options: { data: { username: u, signup_recovery: recoveryEmail } } });
-      if (error) throw /Database error/i.test(error.message || "") ? new Error("This account couldn't be made with that name. Try another name.") : error;
-      if (!data.session) throw new Error("Your account needs confirmation before sign-in. Contact support if you can’t sign in.");
-      await refreshMe(); renderNav(); startPresence(); startInbox();
+      if(!ME)await window.BWGuest.start();
+      if(!window.BWGuest.isGuest())throw Error("You are already signed in. Sign out first to create another account.");
+      await window.BWGuest.register({username:u,email:recoveryEmail,password:p});
       $("aem").value = "";
-
-
-
-
-      toast("Welcome, " + u + "!");
-      if (typeof onbStart === "function") onbStart(true); else openAvatar(true);
+      toast("Congrats, welcome to The Boardwalk!");
+      if(!$("login").classList.contains("hidden")&&!resumeLogin5162()){
+        if(typeof BWK!=="undefined"&&BWK.on)show("home");
+        else location.replace("game.html?join=1");
+      }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password: p });
       if (error) throw error;
