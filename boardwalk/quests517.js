@@ -707,7 +707,7 @@ export function quests517(kit,first){
   const u=p.unlock_by||{};
   return 'Finish “'+(u.title||'an earlier story')+'” with '+(u.name||nameOf(u.person)||'a friend')+' to meet '+(p.name||nameOf(p.id))+'.'
  }
- function story(q,here,handoff=false){
+ function story(q,here){
   const n=box('q517-story');n.dataset.state=q.state;n.dataset.quest=q.id;
   const head=box('q517-head',box('q517-name',el('small','',({active:'In progress',ready:'Ready to collect',open:'New story',wait:'Opens later'})[q.state]||'Story'),el('b','',q.title)),el('span','q517-n',q.n+' / 15'));
   n.append(head);
@@ -736,12 +736,14 @@ export function quests517(kit,first){
    return n
   }
   if(q.state==='open'){
+   // A story starts with its person, face to face.
+   if(!here)n.append(text('Walk to '+nameOf(q.person)+' first. Then '+nameOf(q.person)+' tells you the story and you can accept it.'));
    if(here)n.append(el('p','q517-say','“'+(q.offer||'I have something for you.')+'”'));
    else if(q.teaches)n.append(text(q.teaches));
    n.append(stepsOf(q,true),rewards(q.reward));
    if(q.optional)n.append(el('small','q517-opt','Extra story. You can skip it, the next one opens anyway.'));
-   if(here)n.append(box('q517-row',guard(btn('Accept',e=>accept(q,e.currentTarget,handoff),'primary')),btn('Not now',close)));
-   else n.append(btn('Show me the way',()=>track(folk[q.person].key),'primary'));
+   if(here)n.append(box('q517-row',guard(btn('Accept',e=>accept(q,e.currentTarget),'primary')),btn('Not now',close)));
+   else n.append(btn('Show me the way',()=>{track(folk[q.person].key);if(S.panel)close()},'primary'));
    return n
   }
   n.append(stepsOf(q),rewards(q.reward));
@@ -963,7 +965,7 @@ export function quests517(kit,first){
  function opened({title,api:w}){
   if(!w||panel===w)return;
   // Report the preview on open, even if closed before the next HUD sample.
-  if(title==='Name & collar'&&w.body.querySelector('.collarPreview26'))happened('open','window','collar');
+  if(title==='Name & collar')happened('open','window','collar');
   for(const id of ORDER)if(folk[id].shop?.includes(title)){
    if(id==='kai'||id==='mack'){queueMicrotask(()=>tabs(w,id,'missions'));return}
    if(w.body.childElementCount&&!w.body.querySelector('.q517-shop'))queueMicrotask(()=>w.body.isConnected&&shopRow(w,id));
@@ -1019,22 +1021,22 @@ export function quests517(kit,first){
    throw Object.assign(Error('We’re still waiting for an answer. Nothing is lost. Check your connection, then try again.'),{why:'network'})
   }finally{busy=false;w?.el.removeAttribute('aria-busy');if(b){b.disabled=false;b.textContent=was}}
  }
- async function storyAction(q,w,start,handoff=false){
-  const atDesk=()=>alive()&&panel===w&&S.panel===w&&(q.id==='showcase'||start&&handoff||close2(q.person));
+ async function storyAction(q,w,start){
+  const atDesk=()=>alive()&&panel===w&&S.panel===w&&(q.id==='showcase'||close2(q.person));
   if(!w||!atDesk())return false;
   busy=true;w.el.style.visibility='hidden';
   try{
-   const target=handoff&&!close2(q.person)?null:folk[q.person].mark;
+   const target=folk[q.person].mark;
    const ok=await A.world().job517(start?'story_start':'story_finish',start?3050:3300,
     start?'Reading the story map':'Handing in the story',atDesk,target&&[target[0],target[2]]);
    return ok&&atDesk()
   }finally{busy=false;w.el.style.visibility=''}
  }
- async function accept(q,b,handoff=false){
+ async function accept(q,b){
   if(busy)return;
-  if(!handoff&&!close2(q.person))return tell('Move a little closer to '+nameOf(q.person)+'.');
+  if(!close2(q.person))return tell('Move a little closer to '+nameOf(q.person)+'.');
   const w=panel;let r;
-  if(!await storyAction(q,w,true,handoff))return;
+  if(!await storyAction(q,w,true))return;
   try{r=await send('quest517_accept',{p_quest:q.id,p_req:request('a',q.id)},b,w)}
   catch(e){
    if(e.why!=='network')reqs.delete('a'+q.id);
@@ -1050,7 +1052,7 @@ export function quests517(kit,first){
   const s=now&&current(now),key=now&&aim(now);
   if(idle(s)&&close2(q.person)){lead517(key);return kit.missions(q.person)}
   close();
-  lead517(key&&(handoff||q.person!==personAt(key))?key:null);
+  lead517(key&&q.person!==personAt(key)?key:null);
   teach(now||q);
   if(s&&!key)receipt('Story started · '+s.text)
  }
@@ -1079,14 +1081,13 @@ export function quests517(kit,first){
   const handoff=list(st.done).includes(q.id)&&!tracked();
   if(handoff&&go&&!S.target&&!S.surf?.active&&!S.navOff)lead517(aim(go));
   if(S.panel!==w&&S.panel){receipt(r.paid?'+ '+pay(r.paid):'Already in your bag',true);return}
-  // Only an offer returned by the server may receive a remote Accept button.
-  // Collection and all location-dependent objectives still require being there.
+  // The next card leads to its person. Accept appears once you stand there.
   const next=tracked()||go;
   const free=q.id==='juniper-01'&&!next;
   const forward=next?()=>{
    const offer=by.get(next.id);
    if(!offer||!['open','active','ready'].includes(offer.state)){book();return}
-   const w=open(nameOf(offer.person)+' · '+folk[offer.person].role,[story(offer,offer.state==='open',true)],null,null);
+   const w=open(nameOf(offer.person)+' · '+folk[offer.person].role,[story(offer,offer.state==='open'&&close2(offer.person))],null,null);
    w?.el.classList.add('hb18-next')
   }:null;
   const result=celebrate18(q.title,r.paid,forward,free?'Explore the Boardwalk':'Close',{from:q.person,line:bye,to:next&&by.get(next.id)?.state==='open'&&next.person!==q.person?next.person:null});

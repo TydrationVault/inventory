@@ -1,3 +1,4 @@
+import {onPierStairs} from './promenade-layout.js';
 import {shoreDepth} from './shore-depth20.js';
 import {jumps,rampHalf} from './jet-course-layout.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
@@ -176,6 +177,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  function passage(x,z){
   if(z<land.underpassStart||z>shore||Math.abs(x)>land.entranceWidth(z)+1.52)return false;
   if(pierPiles.some(([px,pz])=>Math.abs(x-px)<.46&&Math.abs(z-pz)<.46))return false;
+  if(onPierStairs(x,z,.3))return false;
   return true
  }
  function lower(dx,dz){

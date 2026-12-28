@@ -11,10 +11,10 @@ export function goldLine24(root,ground){
  geo.setAttribute('uv',new T.BufferAttribute(uv,2));
  geo.setIndex(index);geo.setDrawRange(0,0);
  const mat=new T.ShaderMaterial({
-  side:T.DoubleSide,uniforms:{travel:{value:0}},
+  side:T.DoubleSide,uniforms:{travel:{value:0},ink:{value:1}},
   vertexShader:`varying vec2 path;
    void main(){path=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec2 path;uniform float travel;
+  fragmentShader:`varying vec2 path;uniform float travel;uniform float ink;
    void main(){
     float edge=abs(path.x),aa=min(.23,fwidth(edge));
     float a=fract((path.y-travel+edge*.16)/1.85);
@@ -22,11 +22,17 @@ export function goldLine24(root,ground){
               *(1.-smoothstep(.04,.18,fwidth(path.y)));
     vec3 col=mix(vec3(1.,.84,.035),vec3(1.,.67,.025),smoothstep(.16,.7,edge));
     col=mix(col,vec3(.47,.26,.015),smoothstep(.74-aa,.82+aa,edge));
-    gl_FragColor=vec4(mix(col,vec3(1.,1.,.97),tip),.96*(1.-smoothstep(.96-aa,1.,edge)));
+    gl_FragColor=vec4(mix(col,vec3(1.,1.,.97),tip),.96*ink*(1.-smoothstep(.96-aa,1.,edge)));
    }`
  });
  const mesh=markerLayer(new T.Mesh(geo,mat),809);
  mesh.name='Quest • full route';mesh.visible=mesh.frustumCulled=false;root.add(mesh);
+ // 5.18.29. The line lies on the floor. Where a deck, a rail or the player
+ // is in front, a faint trace stays so the way is never lost.
+ mat.depthTest=true;mat.polygonOffset=true;mat.polygonOffsetFactor=-2;mat.polygonOffsetUnits=-6;
+ const veil=mat.clone();veil.uniforms.ink.value=.2;veil.uniforms.travel=mat.uniforms.travel;veil.depthFunc=6;
+ const trace=new T.Mesh(geo,veil);trace.name='Quest • hidden route';trace.renderOrder=808;trace.frustumCulled=false;
+ mesh.add(trace);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let stamp=-1,px,py,pz,prev='',tx,ty,tz;
  function hide(){mesh.visible=false}

@@ -2,7 +2,7 @@ import {hangLights} from './coast-strings.js';
 import {pierPlan,arcadeRails,arcadePiles} from './layout.js?v=0728212e06';
 // Replacement piers. Keep the collision and interaction coordinates in
 // land, dock and fishing-route as the source of all walking heights.
-import {rampHeight as deck,rampEnd,underpassStart} from './promenade-layout.js';
+import {rampHeight as deck,rampEnd,underpassStart,pierStairs} from './promenade-layout.js';
 import {entranceWidth} from './land.js?v=2612271115';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {centerZ,radius,railR,pileR,steps,turn,polar,seatR,seatArc,curvedSeats,planterPositions} from './dock.js?v=7f56554600';
@@ -105,6 +105,34 @@ function planter(b){
  }
 }
 
+// A closed cedar stairway from the raised deck to the sand. The treads,
+// stringers and sloping rails follow pierStairs in promenade-layout.js.
+function stairway(b,s){
+ const {z,half,from,to,risers:n}=pierStairs,top=deck(z),run=(to-from)/n,w=2*half;
+ const L=Math.hypot(to-from,top),roll=-s*Math.atan2(top,to-from),mid=s*(from+to)/2;
+ for(let i=0;i<n;i++){
+  const x=s*(from+(i+.5)*run),h=top*(1-(i+.5)/n);
+  b.caster(true);
+  b.box(x,h/2-.03,z,run+.004,h+.02,w-.17,i%3?cedar:'wood:#ba6f3a');
+  b.caster(false);
+  for(const j of [-1,1])b.box(x+j*run/4,h-.012,z,run/2-.009,.038,w-.13,['wood:#dea367','wood:#dc995a','wood:#e7a968','wood:#d59a64'][(2*i+(j+1)/2+(i>>2))%4]);
+  b.box(x+s*(run/2-.02),h-.006,z,.046,.036,w-.12,pine);
+  if(i%4===1)b.box(x+s*(run/2-.045),h+.0135,z,.03,.006,w-.5,amber)
+ }
+ for(const t of [-1,1]){
+  const Z=z+t*(half-.09);
+  b.box(mid,top/2-.04,Z,L,.2,.12,navy,0,0,roll);
+  b.box(mid,top/2+.005,Z+t*.063,L-.05,.03,.012,gold,0,0,roll);
+  for(const H of [.332,.61,.984]){
+   const cap=H>.9;
+   b.box(mid,top/2+H,Z,L+.02,cap?.095:.068,cap?.15:.074,cap?pine:oak,0,0,roll)
+  }
+  for(let i=0;i<=3;i++){const f=i/3;baluster(b,s*(from+(to-from-.08)*f),top*(1-f*(to-from-.08)/(to-from)),Z)}
+  b.box(s*(to-.08),1.03,Z,.17,.028,.17,amber);
+  b.box(s*from,top+1.03,Z,.17,.028,.17,amber)
+ }
+}
+
 function approach(kit){
  const b=kit.build('Pier • sand crossing');
  b.caster(false);
@@ -182,7 +210,9 @@ function approach(kit){
   }
   for(const z of [-1,1,3.97,5.5])baluster(b,s*(entranceWidth(z)-.1),deck(z),z);
   rail(b,x,7,x,rampEnd,deck(7),deck(rampEnd));
-  rail(b,x,rampEnd,x,59,deck(rampEnd));
+  rail(b,x,rampEnd,x,pierStairs.z-pierStairs.half+.09,deck(rampEnd));
+  rail(b,x,pierStairs.z+pierStairs.half-.09,x,59,deck(rampEnd));
+  stairway(b,s);
   rail(b,x,59,x,66,deck(59),2);
   pile(b,pierPlan.pile*s,64.81,deck(64.81));
  }

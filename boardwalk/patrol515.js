@@ -41,7 +41,7 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-62,18.6],[-59.4,24.8],[-58.1,34],[-57.7,36.7],[-54,36.5],[-43,36.5],[-29,36.8],[-23,41.6],[-10,43.8],[6,44.5],[15,42.3],kai];
+const road=[atv,[-62,18.6],[-59.4,24.8],[-58.1,34],[-57.7,36.7],[-54,36.5],[-43,36.5],[-29,36.8],[-23,37],[-10,37.6],[5.5,37.6],[12,40.9],[15,42.3],kai];
 const channel=[dock,[-43,64],[-27,74],[-23,118],[-15,131],[0,130],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
