@@ -224,7 +224,7 @@ function wayfinding(scene){
    x>20?[['Boxing Arena',-1,2],['Free Studio',1,0],['Beach House',-1,1]]:
    [['Beach House',-1,0],['Arena  ·  Studio',1,2],['Cottage',-1,1]];
   const sea=x<0?[['Marina  ·  ATV',1,2],['Mack',1,1],['Sand  ·  Pier Games',-1,0]]:
-   x>20?[['Tiki Bar',1,1],['Surf School',-1,2],['Pier Games',1,0]]:
+   x>20?[['Tiki Bar',1,1],['Surf School',1,2],['Pier Games',1,0]]:
    [['Pier & Vault',1,0],['Tiki Bar  ·  Kai',-1,1],['Rentals  ·  Mack',1,2]];
   directory(scene,x,2.86,-17.2,1,town);
   directory(scene,x,2.86,-17.2,-1,sea)

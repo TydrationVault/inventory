@@ -251,7 +251,7 @@ export function quadClear(x,z,rounding=0){
 }
 export function quadFloor(x,z){return quadClear(x,z,.04)?[0,'sand']:null}
 export function treasureSand(x,z){
- if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-76&&x<=-62&&z>=4&&z<=20)return false;
+ if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-73&&x<=-62&&z>=19&&z<=31)return false;
  if(Math.abs(x)<entranceWidth(z)+.5&&z<underpassStart+.15)return false;
  if(x< -59&&(beside(courses.atv.gates,x,z,5.8,true)||beside(courses.atv.entry,x,z,5.8)))return false;
  if(!sandClear(x,z,.47)||beachToys.some(b=>intersects(x,z,b,.47)))return false;

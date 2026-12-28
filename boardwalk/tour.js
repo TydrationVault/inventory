@@ -1,3 +1,4 @@
+import {garage} from './garage-layout.js';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
 // Tour cameras never relocate the player or issue an account request.
@@ -80,7 +81,7 @@ export const tourStops=[
   shot(mark.x,2.1,mark.z,-mark.yaw,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
   'Meet Kai by the surfboards. Carry a board to the gold ring and launch. Paddle to the red boat, grab his compass and swim back to Kai.',
-  shot(50.2,1.44,14.58,.4,6.3,1.62,6.55),'100 tickets'),
+  shot(22.98,1.44,44.7,pi-.31,8.63,1.96,7.3),'100 tickets'),
  stop('sailboat','Kai · Quest 2','Patch the sail',
   'Take a patch from Kai. Walk to the small sailboat on the sand. Choose Patch sail beside the mast and tell Kai you fixed it.',
   shot(74.7,1.65,58.8,pi-.51,9,2.4,8.6),'150 tickets'),
@@ -95,7 +96,7 @@ export const tourStops=[
   shot(-38,3.61,55.21,pi-.35,9.65,.56,8.9),'200 tickets'),
  stop('atv','Mack · Quest 2','The missing kit',
   'Pick up the ATV by the dirt track. Follow the arrow under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back under the pier to Mack.',
-  shot(-69.5,1.45,14,Math.PI*.75,10.4,2.41,9.55),'250 tickets'),
+  shot(garage.x,1.45,garage.z,garage.yaw,10.4,2.41,9.55),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
   'Follow the yellow dots along the marina ramp to the first slip. Follow the arrow around the circle. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
   shot(-54,.71,64,pi-.75,5.58,1.67,6.25),'300 tickets'),

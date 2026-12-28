@@ -1,3 +1,4 @@
+import {pitCurve} from './garage-layout.js';
 import {terrain,bridgeXZ,bridgeUV,floods as lamps} from './terrain518.js';
 import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
@@ -172,13 +173,6 @@ function offset(row,u){
  const x=Math.max(-120,Math.min(-76.17,row.x-row.dz*u));
  const z=Math.max(.42,Math.min(59.58,row.z+row.dx*u));
  return [x,floor(x,z,row.high),z]
-}
-// Cubic easement from the pickup mat through the open side of the gantry.
-function pitCurve(t,d=0){
- const [x,z]=entry[0],[X,Z]=gates[0],a=1-t;
- const u=a*a*a*x+3*a*a*t*(x-4)+t*t*(3*a+t)*X,v=z+(Z-z)*t*t*t;
- const dx=-12*a*a+6*a*t*(X-x+4),dz=3*t*t*(Z-z),r=Math.hypot(dx,dz);
- return [u-d*dz/r,v+d*dx/r]
 }
 function road(kit,rows){
  const positions=[],uv=[],colors=[],indices=[],shine=[];

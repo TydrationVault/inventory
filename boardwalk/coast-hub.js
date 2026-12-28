@@ -2,7 +2,7 @@
 // lamps. Each repeated assembly has its own shared instance buffer.
 import {sportsAndDunes} from './shore-games.js';
 import {sandRise} from './coast-tide.js';
-import {paths,stairLink,porchLink,mainWalk,cabins,umbrellas,seats} from './hub-layout.js';
+import {paths,stairLink,mainWalk,cabins,umbrellas,seats} from './hub-layout.js';
 const pi=Math.PI,tau=pi*2,sides=[-1,1];
 const pine='wood:#eeb475',blond='wood:#f6cd8b',teak='wood:#a96943',oak='wood:#cc8651';
 const brass='metal:#d49e55',iron='metal:#384958',mint='paint:#1ab7a6',marine='paint:#134861';
@@ -185,25 +185,14 @@ function fringes(b){
  }
  for(const [x,z,dx,dz] of [
   [27.1,9.283,.14,2.49],[25.592,15.741,2.361,.16],[17.1,14.3,1.427,.072],
-  [48.283,8.783,.088,2.547],[52.621,15.947,1.667,.06],[54.337,13.753,.13,2.25],
-  [34.11,11.382,.08,3.14],[37.99,9.432,.06,2.722],[32.812,20.56,3.64,.249],
+  [20.32,24.9,.13,2.63],[23.67,28.1,.16,2.8],[20.41,37.4,.22,3.67],
+  [34.11,11.382,.08,3.14],[37.99,9.432,.06,2.722],[30.7,19.23,3.64,.249],
   [51.84,46.58,2.38,.16]
  ])patch(x,z,6,dx,dz)
 }
 function beachLink(b){
  walkway(b,stairLink);
- walkway(b,porchLink);
- const wood=[pine,blond,oak,pine,oak,pine,blond];
- // Independent slats follow the sand around the cabanas. Batches are
- // provided by the atlas kit's shared instanced detailing mesh.
- for(const [i,[l,r,t,d]] of mainWalk.entries()){
-  const x=(l+r)/2,w=r-l-.008;
-  b.box(x,.004,(t+d)/2,w,.046,d-t-.007,wood[i%7]);
-  for(const z of [t+.092,d-.092]){
-   b.box(x,.028,z,w,.004,.031,teak);
-   if(i%2===0)b.box(x,.03,z,.027,.004,.028,brass)
-  }
- }
+ for(const span of mainWalk)walkway(b,span);
 }
 export function buildHub(kit){
  sportsAndDunes(kit,tuft);

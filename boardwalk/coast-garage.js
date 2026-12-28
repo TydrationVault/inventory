@@ -1,5 +1,5 @@
 // Open service bay beside the start line. Distances below are in local
-// metres. +Z faces the western stairs, with the pit on the track side.
+// metres. Local +Z opens toward the beach volleyball courts.
 import {garage as location,parked} from './garage-layout.js';
 const pi=Math.PI,tau=2*pi,sides=[-1,1];
 const pine='wood:#ebaf66',oak='wood:#cb834d',cedar='wood:#975437',bark='wood:#743d2f';

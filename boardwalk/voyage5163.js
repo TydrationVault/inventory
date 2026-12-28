@@ -1,4 +1,6 @@
+import {meetKai} from './school-layout.js';
 import {actionProgress,narrows,recoveryHull,navigationMarkers,platform,cradle,recoveryGear,diveFloor,diveGarden} from './coast-dive.js';
+import {markerLayer,faceMarker} from './guide-markers18.js';
 import {fleetModels,sailingModel} from './coast-boats.js';
 import {weather} from './coast-finish.js';
 import {flags,oceanHulls} from './ocean-layout.js';
@@ -26,7 +28,7 @@ const sites={
  offshore:point(61,121,'Second pennant · Seaward side'),
  cargo:point(43,116,'Last pennant · Lost gear'),
  moor:point(73,65,'Bring the boat to the landing'),
- logbook:point(48.18,13.86,'Kai · Surfboard rack'),
+ logbook:point(...meetKai,'Kai · Surfboard rack'),
  scuba:boat,case:point(42,121,'Orange case',7.05),
  reel:point(48,126,'Yellow reel',8.12),recorder:point(54,131,'Red recorder',8.12),stow:boat,
  debrief:point(-38,48.3,'Mack · Lifeguard tower')
@@ -212,7 +214,7 @@ function pennant(parent){
   b.panel(v(a,2.34),v(a,2.4),v(c,2.4),v(c,2.34),gold)
  }
  weather(b.mesh(n),'paint');
- return n
+ return markerLayer(n,810)
 }
 function pointer(parent){
  const g=node(parent,'Recovery bearing'),b=batch();
@@ -220,7 +222,7 @@ function pointer(parent){
   b.panel([0,0,0],[.292*f,.29,0],[.292*f,.476,0],[0,.182,0],ink);
   b.panel([0,.059,.012],[.277*f,.335,.012],[.277*f,.414,.012],[0,.14,.012],gold)
  }
- weather(b.mesh(g),'glow');return g
+ weather(b.mesh(g),'glow');return markerLayer(g)
 }
 export function expedition(env,sea,direct){
  const {scene,m,player,face,cam,changed,inside,audio}=env;
@@ -252,6 +254,7 @@ export function expedition(env,sea,direct){
  }
  function settleDive(){awaiting=false}
  function target(){return sites[rejoin()?'slip':active]}
+ function outbound(){return riding&&active==='offshore'&&m.z<83.4}
  function near(){
   const t=target();if(!t||inside())return;
   const id=rejoin()?'slip':active;
@@ -266,7 +269,7 @@ export function expedition(env,sea,direct){
  function goal(){
   const to=target();if(!to)return;
   let aim=to,hint=to.desc;
-  if(riding&&active==='offshore'&&m.z<83.4){
+  if(outbound()){
    // A saved run resumes from the beach. Guide the player past the
    // western face before steering north, so the light stays to starboard.
    aim=sites.port;hint='Keep the beacon to your right'
@@ -363,20 +366,20 @@ export function expedition(env,sea,direct){
    part.g.rotation.set(-u*.27,part.x+u*.38,0);
    part.marker.visible=u===0&&sin(5*t)>.2
   }
-  const p=target(),nav=env.navigation!==false&&!env.touring?.();
-  flag.visible=!!(riding&&nav);
+  const key=env.guideKey?.();
+  const p=outbound()?sites.port:target(),nav=env.navigation!==false&&!env.touring?.()&&(!key||key==='surfer');
+  flag.visible=!!(p&&riding&&nav);
   if(flag.visible){
    flag.position.set(p.x,.018,p.z);
    flag.rotation.set(0,Math.atan2(cam.position.x-p.x,cam.position.z-p.z),0,'YXZ');
    floatPose(flag,clock,p.x,p.z,.018,.84)
   }
-  arrow.visible=!!(p&&nav&&!riding&&!episode);
+  arrow.visible=!!(p&&nav&&!episode);
   if(!arrow.visible)return;
   const deep=p.depth>0&&sea.depth>.3;
-  const size=clamp(1+.041*(gap(p,m)-6),.85,deep?1.35:2.6);
-  arrow.position.set(p.x,deep?-p.depth+.43:p===slip?2.34:p===boat?1.93:active==='debrief'?5.85:active==='logbook'?4.02:1.35,p.z);
+  arrow.position.set(p.x,riding?2.82:deep?-p.depth+.43:p===slip?2.34:p===boat?1.93:active==='debrief'?5.85:active==='logbook'?4.02:1.35,p.z);
   arrow.position.y+=.09*sin(2.56*t);
-  arrow.rotation.y=Math.atan2(cam.position.x-p.x,cam.position.z-p.z);arrow.scale.setScalar(size)
+  faceMarker(arrow,cam,.584,26,deep?38:52)
  }
  return {near,goal,set,startDive,settleDive,get episode(){return episode},resume:launchShip,move,peer,remove,tick,get rejoin(){return rejoin()},get riding(){return riding},get inMission(){return !!sites[active]},get gear(){return suit()},dispose(){if(scene.userData.recovery518===hooks)delete scene.userData.recovery518;unmount();for(const a of boats.keys())remove(a);dispose(root)}}
 }

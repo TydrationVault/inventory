@@ -3,7 +3,7 @@ import {pierPlan} from './layout.js?v=0728212e06';
 // 5.9.1. The ranges below are vertex offsets in the shipped 5.9.0 coast.
 // Keep the original IDs through the boat and pavement extraction passes.
 import {lift517} from './land.js?v=2612271115';
-import {loungeShifts} from './beach.js?v=7f56554600';
+import {sandBall} from './beach.js?v=7f56554600';
 
 
 export function upgradeCoast(p,color,norm,idx){
@@ -44,14 +44,14 @@ export function upgradeCoast(p,color,norm,idx){
  move(264151,265634,3.63-pierPlan.stem,13);
  for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]);
  // The coastal kit builds the replacement tower on its braced stilts.
- // Relocate the umbrella and deck chairs, with their companion mesh in life.js.
- move(300520,303126,...loungeShifts[1]);
- move(303126,305754,...loungeShifts[3]);
+ // All western parasols now use the instanced beach kit. Keep the
+ // beach ball at the picnic spot with its matching collision radius.
+ move(314089,315125,sandBall[0]+36,sandBall[1]-24.5);
  move(312725,314089,19,21);
  move(315125,316161,50,1); // beach ball clear of the sand passage
  // Move floor, ramp, roof, shell, stock and stools as one unit.
  // The deck and six stools now share the Tiki roof batch.
- for(const [a,b] of [[300520,301884],[303126,304490],[312725,314089]])raise(a,b,.25,1.4,1);
+ for(const [a,b] of [[312725,314089]])raise(a,b,.25,1.4,1);
  // Anchor sidewalk seats against fenced stretches between the crossings.
  move(185681,186561,-5,-.6);
  move(186561,187441,13.5,-.6);
@@ -70,7 +70,7 @@ export function upgradeCoast(p,color,norm,idx){
   const a=idx[i],b=idx[i+1],c=idx[i+2];
   if(a>=172243&&a<185681)continue; // Retired scoop, visitor bays and octagonal café.
   if(a>=305754&&a<311033)continue; // Replaced beach bar.
-  if(a>=295868&&a<300520)continue; // Original lookout, stairs and pennant.
+  if(a>=295868&&a<305754)continue; // Retired tower and west lounger groups.
   // Omit the two low steps at the viewers. Their eyepieces are at
   // standing height and the middle of the promenade stays clear.
   if(a>=263969&&a<264151||a>=265452&&a<265634)continue;

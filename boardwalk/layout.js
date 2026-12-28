@@ -30,7 +30,7 @@ export const arcadePiles=[
  [-10.2,91.05],[-10.2,95.15],
  ...[10.7,15.8,21,26].flatMap(x=>[[x,86.4],[x,89.6]])
 ];
-export const approachLamps=[11.02,19.02,27.02,38.02,46.02,54.02,62.02];
+export const approachLamps=[11.02,19.02,27.02,37.02,43.12,48.32,62.02];
 const west=Math.PI/2,east=-west;
 export const market149=service(front,77,east),trainer149=service(front,93,east);
 export const vaultCenter=Object.freeze({x:0,z:116.26});

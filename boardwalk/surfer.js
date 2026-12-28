@@ -1,4 +1,5 @@
 import {signTexture} from './sign-resolution.js';
+import {markerLayer,markerScale,faceMarker} from './guide-markers18.js';
 import {actionProgress,rescueFloat} from './coast-dive.js';
 import {weather,coastInk} from './coast-finish.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
@@ -94,13 +95,13 @@ function waypoint(parent){
   face(0,.299,.203,.196,ink);
   for(const g of [-1,1])face(g*.014,.254,.096,.142,sun)
  }
- weather(b.mesh(obj),'glow');return obj
+ weather(b.mesh(obj),'glow');return markerLayer(obj)
 }
 function ring(parent,radius){
  const obj=group(parent,'Surf marker'),b=batch();
  const p=(i,r)=>[cos(TAU*i/40)*r,0,sin(TAU*i/40)*r];
  for(let i=0;i<40;i++)if(i%5!==4)b.panel(p(i,radius),p(i+1,radius),p(i+1,radius-.066),p(i,radius-.066),i%5===0?white:sun);
- weather(b.mesh(obj),'glow');return obj
+ weather(b.mesh(obj),'glow');return markerLayer(obj,810)
 }
 function trail(parent,carve=false){
  const obj=group(parent,'Wake'),b=batch();
@@ -122,7 +123,7 @@ function trail(parent,carve=false){
 
 // Numbered rescue beacons. A moving amber ring marks the current mooring.
 // Remove completed moorings immediately. Free swimming uses the open sea.
-function rescueBeacon(parent,p,i,m){
+function rescueBeacon(parent,p,i,cam){
  const obj=group(parent,'Rescue buoy '+(i+1),p.x,0,p.z);
  rescueFloat(obj,i);
  const tower=batch();tower.tube(0,-.155,0,0,.155,0,.16,.16,0xffffff,16);
@@ -134,6 +135,7 @@ function rescueBeacon(parent,p,i,m){
  c.getContext('2d').scale(2,2);
  const ink2=signTexture(new T.CanvasTexture(c));ink2.colorSpace=T.SRGBColorSpace;
  const badge=new T.Mesh(new T.PlaneGeometry(1,1),coastInk(ink2,{transparent:true,depthWrite:false,side:T.DoubleSide}));
+ markerLayer(badge,815);
  badge.position.y=1.91;badge.scale.set(.92,.92,1);obj.add(badge);
  const circle=ring(parent,1.98);
  circle.position.set(p.x,.032,p.z);
@@ -150,16 +152,17 @@ function rescueBeacon(parent,p,i,m){
   glow.material.color.copy(lens.material.color);
   glow.visible=status!=='off'
  }
- const tick=(time,progress)=>{
-  obj.visible=progress>=0&&progress<=i;circle.visible=progress===i;
+ const tick=(time,progress,guide)=>{
+  obj.visible=progress>=0&&progress<=i;circle.visible=guide&&progress===i;
+  badge.visible=guide;
   if(!obj.visible)return;
   const status=progress===i?'now':'off';
   if(mode!==status){label(status);mode=status}
-  const size=Math.min(2.35,Math.max(.96,.044*Math.hypot(m.x-p.x,m.z-p.z)));
+  const size=markerScale(cam,obj.position,1,status==='now'?23:16,44);
   badge.position.y=1.58+size*.52;badge.scale.set(size,size,1);
-  badge.rotation.y=Math.atan2(m.x-p.x,m.z-p.z);
   const bob=time*2.44+i*1.93;
   obj.position.y=.03+.05*sin(bob);obj.rotation.z=.048*sin(bob*.76);obj.rotation.x=.044*cos(bob*.91);
+  badge.quaternion.copy(obj.quaternion).invert().multiply(cam.quaternion);
   const turn=progress===i?actionProgress('light'+(i+1),'lamp'+(i+1)):0;
   glow.material.opacity=.55+.33*sin(time*4);
   lens.material.emissiveIntensity=status==='now'?.54+.96*turn:.022;
@@ -204,7 +207,7 @@ function spray(parent,p,time,high){
  }}
 }
 
-export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,lights=[],cam}){
+export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,lights=[],cam,guideKey}){
  const stageRoot=group(scene,'Surf quest');
  const kai=group(stageRoot,'Kai',npc.x,0,npc.z);
  const name=group(kai,'Surfer sign',0,2.28,0);
@@ -222,12 +225,12 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
  const cloth=sailRepair(stageRoot);
  let navigation=true;const target=waypoint(stageRoot),landing=ring(stageRoot,1.36);
  const jewel=medallion(stageRoot),halo=ring(stageRoot,.79);
- const buoys=lights.map((p,i)=>rescueBeacon(stageRoot,p,i,m));
+ const buoys=lights.map((p,i)=>rescueBeacon(stageRoot,p,i,cam));
  const riders=new Map();
  const armBoard=board(stageRoot);
  const hooks=scene.userData.kai518={mast:cloth,compass:jewel,rack:armBoard,buoys:buoys.map(b=>b.object)};
  const placeOnRack=()=>{
-  armBoard.position.set(rack.x,1.11,rack.z-.51);
+  armBoard.position.set(rack.x,1.11,rack.z);
   armBoard.rotation.set(-PI/2+.126,0,.025);armBoard.scale.setScalar(1)
  };
  placeOnRack();
@@ -283,7 +286,9 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   // Keep distance-scaled labels and remote mission numbers out of his shot.
   name.visible=!touring;
   const portrait=touring&&cam?.position?.distanceTo(kai.position)<14;
-  for(const update of buoys)update(time,portrait||progress>=3?-1:progress);
+  const key=guideKey?.();
+  const guide=!touring&&navigation&&(!key||key==='surfer');
+  for(const update of buoys)update(time,portrait||progress>=3?-1:progress,guide);
   peer(player,swimming?'swim':stage,time);
   if(armBoard.parent===stageRoot){
    const u=actionProgress('take','rack')||actionProgress('take_lights');
@@ -313,7 +318,7 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   const beacon=relay?lights[progress]:null;
   const water=stage==='paddle'&&!relay,shore=stage==='carry'||stage==='swim'||stage==='shore'||relay&&!beacon,grab=stage==='accepted';
   armBoard.visible=(!swimming||armBoard.parent===stageRoot)&&stage!=='shore'&&stage!=='swim'&&stage!=='return';
-  jewel.visible=halo.visible=water;
+  jewel.visible=water;halo.visible=water&&guide;
   if(water){
    jewel.position.set(compass.x,.56+.072*sin(time*3),compass.z);
    const grab=actionProgress('grab','compass');
@@ -323,14 +328,14 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
    jewel.rotation.set(-.26,look(compass.x,compass.z),.17*sin(time*2));
    halo.position.set(compass.x,.031,compass.z);halo.rotation.y=-time*.65
   }
-  landing.visible=shore;
+  landing.visible=shore&&guide;
   if(shore){landing.position.set(launch.x,.034,launch.z);landing.rotation.y=time*.54}
   const goal=stage==='mend'?{x:74.7,z:58.8}:beacon||(grab?rack:water?compass:shore?launch:npc);
-  const size=Math.min(2,1+Math.max(0,Math.hypot(goal.x-m.x,goal.z-m.z)-8)*.04);
-  target.visible=!touring&&navigation&&(!!beacon||stage!=='done');
-  target.position.set(goal.x,(beacon?2.65:grab?2.7:water?1.13:shore?.69:3.13+(name.scale.y-1)*.86)+.108*sin(time*3.2)+.22*(size-1),goal.z);
-  target.rotation.y=look(goal.x,goal.z);
-  target.scale.setScalar(size)
+  target.visible=guide&&(!!beacon||stage!=='done'&&(stage!=='idle'||key==='surfer'));
+  if(!target.visible)return;
+  const buoyHeight=beacon?1.86+markerScale(cam,{x:goal.x,y:0,z:goal.z},1,23,44):0;
+  target.position.set(goal.x,(beacon?buoyHeight:grab?2.7:water?1.13:shore?.69:3.13+(name.scale.y-1)*.86)+.108*sin(time*3.2),goal.z);
+  target.position.y+=.23*faceMarker(target,cam,.598)
  }
  return {tick,peer,remove,set navigation(v){navigation=v},dispose(){
   if(scene.userData.kai518===hooks)delete scene.userData.kai518;

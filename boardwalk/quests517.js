@@ -8,7 +8,9 @@ import * as land from './land.js?v=2612271115';
 import {bayPoints,centerZ,radius as hubRadius} from './dock.js?v=7f56554600';
 import {market149,trainer149,kiosks} from './layout.js?v=0728212e06';
 
+import {harborSpeech} from './harbor18.js';
 import {introductions,recommendation,trail16} from './story-path16.js';
+import {markerScale} from './guide-markers18.js';
 const PI=Math.PI,ORDER=['kai','pip','marlow','dot','coco','mack','juniper','rosie','rook'];
 const prizes=kiosks.find(k=>k.id==='prizes');
 const beside=(k,u,v)=>[k.x+u*k.c+v*k.s,k.z-u*k.s+v*k.c];
@@ -18,7 +20,7 @@ const [dotX,dotZ]=[2.7,73];
 // key: the arrow's stop. mark: the badge above the person. shop: titles of the
 // windows that belong to this person.
 export const folk={
- kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[49,3.72,14.25],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
+ kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[24.9,3.72,43.8],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
  pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x,6.32,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
  marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[3.10,5.72,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,4.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
@@ -89,23 +91,29 @@ function badgeInk(kind){
  const brass=g.createLinearGradient(0,-54,0,54);
  brass.addColorStop(0,'#fff8d2');brass.addColorStop(.47,'#ffd26b');brass.addColorStop(1,'#aa611d');
  g.strokeStyle=brass;g.lineWidth=4;g.beginPath();g.arc(0,0,lock?46:53,0,PI*2);g.stroke();
- return signInk(c,{transparent:true,depthWrite:false,emissiveIntensity:.7})
+ return signInk(c,{transparent:true,depthWrite:false,depthTest:false,fog:false,emissiveIntensity:.7})
 }
 function crew(env,onReady,town){
  const {scene,cam,m,signal,refresh}=env;
  const root=new T.Group();root.name='Stories';scene.add(root);
  const followPath=trail16(root,env,town);
+ const knownPeople=new Set(ORDER.map(id=>folk[id].key));
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const ink={},plane=new T.PlaneGeometry(.62,.62),marks={},figures=[],probe=new T.Vector3();
  let stopped=false,states={},quiet=false,clock=0;
  for(const id of ORDER){
   const [x,y,z]=folk[id].mark,mesh=new T.Mesh(plane,ink.new??=badgeInk('new'));
-  mesh.position.set(x,y,z);mesh.visible=false;mesh.name='Story badge • '+id;root.add(mesh);
+  mesh.position.set(x,y,z);mesh.visible=false;mesh.renderOrder=815;mesh.name='Story badge • '+id;root.add(mesh);
   marks[id]={mesh,y,kind:null}
  }
+ // Mack's sign rises and grows for the long sightline under the pier.
+ // Respect the animated sign top, including when zoomed out on a phone.
+ marks.mack.label=scene.getObjectByName('Mack sign');
  for(const [id,d] of Object.entries(newcomers)){
   const body=new T.Group(),plate=new T.Group();
   body.position.set(d.x,d.y,d.z);body.rotation.y=d.home;body.name=folk[id].name;root.add(body);
   plate.position.set(d.x,d.y+2.32,d.z);root.add(plate);
+  marks[id].label=plate;
   sign(plate,1.92,.36,0,0,0,d.label);
   const shade=new T.Mesh(new T.CircleGeometry(.36,16),new T.MeshBasicMaterial({color:0x07364b,opacity:.27,transparent:true,depthWrite:false}));
   shade.rotation.x=-PI/2;shade.position.y=.016;body.add(shade);
@@ -126,7 +134,7 @@ function crew(env,onReady,town){
   return depth>-.4&&depth<far&&Math.abs(probe.x)<depth/P[0]+margin&&Math.abs(probe.y)<depth/P[5]+margin
  }
  function tick(t,dt){
-  clock+=dt;followPath(t,quiet);
+  clock+=dt;followPath(t,quiet,knownPeople.has(town.guideKey18));
   for(const f of figures){
    const {x,y,z,home}=f.d,d=Math.hypot(m.x-x,m.z-z);
    // Never close a footprint around somebody who already stands on it.
@@ -150,15 +158,23 @@ function crew(env,onReady,town){
   }
   for(const id of ORDER){
    const b=marks[id],{mesh}=b;
-   if(!b.kind){continue}
+   const selected=town.aim148&&town.guideKey18;
+   const focus=selected===folk[id].key;
+   if(!b.kind&&!focus){mesh.visible=false;continue}
    const {x,z}=mesh.position,d=Math.hypot(m.x-x,m.z-z);
-   // At arm's length the button already says it all.
-   const show=!quiet&&!town.guideOff17&&d>4.6&&d<(b.kind==='lock'?26:70)&&seen(x,b.y,z,72,.9);
+   // Track the selected story across the bay. Keep secondary badges local
+   // so they don't compete with the objective or another mission's arrow.
+   const range=focus?350:selected?11:b.kind==='lock'?20:55;
+   const show=!quiet&&!town.guideOff17&&d>(focus?2.25:4.6)&&d<range&&
+    !(selected==='surfer'&&(id==='kai'||id==='mack'))&&seen(x,b.y,z,range+12,focus?9:1.7);
    if(mesh.visible!==show)mesh.visible=show;
    if(!show)continue;
-   const s=Math.min(2.6,1+.06*Math.max(0,d-7))*(b.kind==='lock'?.66:1);
+   mesh.material=b.kind?ink[b.kind]:ink.new;
+   mesh.renderOrder=focus?840:815;
+   const s=markerScale(cam,mesh.position,.62,focus?29:b.kind==='lock'?14:21,focus?51:38);
    mesh.scale.setScalar(s);
-   mesh.position.y=b.y+(s-1)*.55+(calm.off?0:.05*Math.sin(clock*2.6));
+   const above=b.label?b.label.position.y+.235*b.label.scale.y+.31*s+.2:0;
+   mesh.position.y=Math.max(above,b.y+Math.max(0,s-1)*.4)+(reducedMotion.matches?0:.05*Math.sin(clock*2.6));
    mesh.quaternion.copy(cam.quaternion)
   }
  }
@@ -230,13 +246,27 @@ export function quests517(kit,first){
  // What a beginner in the ring has to know on top of the short line.
  const SWING=' Hit them once first, then they swing back.',CAST=' The button shows its own name. Too close? Take a step back first.';
  const TIPS={'rook-04|0':SWING,'rook-07|0':SWING,'rook-12|0':SWING,'rook-14|1':SWING,'rook-15|1':SWING,'rook-08|0':CAST,'rook-12|2':CAST,'rook-09|0':CAST,'rook-15|2':CAST,'mack-06|0':' Run up and down until it is done.'};
+ // Keep the account's authored stories, ids and facts intact. Only adapt
+ // directions shown by this client to its menu names and rental sites.
+ function menuWords(line){
+  if(typeof line!=='string')return line;
+  return line.replace(/Use the Map button/g,'Open Menu → Map')
+   .replace(/Open the Map\b/g,'Open Menu → Map')
+   .replace(/([Oo])pen your bag\b/g,(_,c)=>c+'pen Menu → Backpack')
+   .replace(/\byour bag\b/gi,'your Backpack').replace(/the bag\b/gi,'the Backpack')
+   .replace(/Open How to play, for any question/g,'Open Harbor Book → How to Play')
+   .replace(/Open the player list/g,'Open Menu → Players')
+   .replace(/in Settings\b/g,'in Menu → Settings')
+   .replace(/in the Home menu/g,'in Menu → Home menu')
+ }
  function normal(q){
   const s={available:'open',waiting:'wait',needs:'wait'}[q.state]||q.state||'';
   const steps=list(q.steps).map((p,i)=>{
    const need=Number(p.need)||1,have=Math.min(need,Number(p.have??p.n)||0);
-   return {...p,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event:p.event||list(p.ways)[0]?.event,done:!!p.done||have>=need}
+   const atv=q.id==='mack-07'&&i===0&&p.where==='rentals';
+   return {...p,text:menuWords(p.text),where:atv?'atvShop':p.where,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event:p.event||list(p.ways)[0]?.event,done:!!p.done||have>=need}
   });
-  return {...q,state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
+  return {...q,offer:menuWords(q.offer),teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
  }
  // Some steps can be done in more than one way. Show the one that is furthest.
  function best(s){
@@ -424,10 +454,11 @@ export function quests517(kit,first){
  const count=s=>{const b=s&&best(s);return b?.need>1?' · '+num(b.have)+' / '+num(b.need):''};
  function pay(r){
   const out=[];
-  if(r.tickets)out.push(num(Number(r.tickets)+(Number(r.refund)||0))+' tickets');
+  if(r.tickets||r.refund)out.push(num((Number(r.tickets)||0)+(Number(r.refund)||0))+' Tickets');
   if(r.pearls)out.push(num(r.pearls)+' Pearls');
   if(r.treats)out.push(r.treats+(r.treats===1?' dog treat':' dog treats'));
-  if(r.bait)out.push(r.bait+' bait');
+  if(r.bait)out.push(r.bait+' Bait');
+  if(r.xp)out.push(num(r.xp)+' XP');
   if(r.item_vault)out.push('Item Vault opening');
   if(r.clothing_vault)out.push('Clothing Vault opening');
   if(r.title)out.push(typeof r.title==='string'&&r.title!=='true'?'Title “'+r.title+'”':'A title to wear');
@@ -436,16 +467,69 @@ export function quests517(kit,first){
  }
 
  /* ---------- hints for the device in use ---------- */
- const KEYS={interact:'E',jump:'Space',jog:'Shift',run:'Shift',crouch:'C',emote:'B',chat:'Enter',guide:'G',menu:'Esc',bag:'Tab',homes:'H',vault:'V',door:'L',back:'Esc',pets:'the paw button',zoomin:'Scroll',zoomout:'Scroll'};
+ const KEYS={interact:'E',jump:'Space',jog:'Shift',run:'Shift',crouch:'C',emote:'B',chat:'Enter',guide:'G',menu:'Esc',bag:'Tab',homes:'H',vault:'V',door:'L',back:'Esc',pets:'Menu → My dogs',zoomin:'Scroll',zoomout:'Scroll'};
  const FACE={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7};
+ function device18(){
+  return window.BWPad?.mode?.()||(matchMedia('(pointer:coarse)').matches?'touch':'kb')
+ }
  function hint(s){
-  const how=s?.how;if(!how)return '';
+  if(!s)return '';
   if(idle(s))return 'Talk to '+nameOf(s.npc)+', choose Missions, then Start Quest.';
-  const more=s.event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
-  if(typeof how==='string')return how+more;
-  const mode=window.BWPad?.mode?.(),pad=mode==='pad';
-  const raw=pad?how.pad:mode==='touch'?how.touch:how.kb;
-  return String(raw||how.kb||how.touch||'').replace(/\{(\w+)\}/g,(all,k)=>pad?(Object.hasOwn(FACE,k)?window.BWPad.prompt(FACE[k]):window.BWPad.prompt(k)):KEYS[k]||k)+more
+  const mode=device18(),pad=mode==='pad',touch=mode==='touch',inHall=!!window.hall516?.inside;
+  const how=s.how,way=s.ways?.[0],match=way?.match||{},event=s.event||way?.event;
+  const menu=(row,shortcut)=>pad&&shortcut?shortcut:(touch?'Tap ':'Choose ')+'Menu → '+row;
+  const bag=menu('Backpack','Press {bag}'),book=menu('Harbor Book','Press {menu} → Quick → Harbor Book');
+  const wallet=menu('Activities & wallet → Boardwalk wallet','Press {menu} → Quick → Activities & wallet → Boardwalk wallet');
+  const raw=typeof how==='string'?how:how?.[pad?'pad':touch?'touch':'kb']||how?.kb||how?.touch||'';
+  const more=event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
+  let line=raw;
+  if(event==='sit'||event==='emote'){
+   const labels={dance:'Silly dance',thumbs:'Thumbs up',wave:'Wave',sit:'Sit',clap:'Clap',cheer:'Cheer',point:'Point',laugh:'Laugh'};
+   const action=event==='sit'?'Sit':Array.isArray(match.key)?'a different emote each time':labels[match.key]||raw.match(/pick (.+?)[.!]$/i)?.[1]||'an emote';
+   const open=pad?'Press {emote}':inHall?(touch?'Tap Emotes':'Press B'):touch?'Tap Menu → Emotes':'Press B or choose Menu → Emotes';
+   line=open+', then pick '+action+'.'
+  }else if(event==='open'){
+   switch(match.window){
+    case 'bag': line=bag+(mode==='kb'?' or press Tab.':'.');break;
+    case 'myvault': line=bag+', then My Vault.';break;
+    case 'cooler': line=bag+', then Fish.';break;
+    case 'map': line=menu('Map','Press {menu} → Quick → Boardwalk map')+'. Pick a pin to follow it.';break;
+    case 'howto': line=book+', then How to Play.';break;
+    case 'book': line=book+'.';break;
+    case 'players': line=menu('Players','Press {menu} → Quick → Players')+'.';break;
+    case 'chat': line=touch?'Tap Chat at the bottom left.':pad?'Press {chat}.':'Press Enter or click Chat at the bottom left.';break;
+    case 'inbox': line=touch?'Tap Chat at the bottom left, then Inbox.':pad?'Press {menu} → Quick → Inbox.':'Press Enter, then click Inbox.';break;
+    case 'controls': line=menu('Controls','Press {menu}, then Controls')+'.';break;
+    case 'voice': line=menu('Settings → Sound','Press {menu}, then Sound')+'. Read Proximity voice.';break;
+    case 'wallet': line=wallet+'.';break;
+    case 'exchange': line=wallet+', then Exchange.';break
+   }
+  }else if(event==='setting'){
+   const camera=match.key==='camera',tab=camera?'Camera':'Sound';
+   line=menu('Settings → '+tab,'Press {menu}, then '+tab)+'. '+(camera?'Adjust '+(pad?'Controller':touch?'Touch':'Mouse')+' speed.':'Move a sound slider.')
+  }else if(event==='rental'&&match.phase==='board'&&match.kind==='atv'){
+   line=(touch?'Tap the action button':'Press '+(pad?'{interact}':'E'))+' at ATV Rentals by the track. Rent an ATV, then board it.'
+  }else if(event==='rental'&&match.phase==='end'&&!match.kind){
+   line='Visit Beach Rentals for a jet ski or ATV Rentals for an ATV. Ride, then choose End Ride.'
+  }else if(event==='worn'){
+   line=bag+', then Wear. Pick a piece and choose Wear now.'
+  }else if(event==='said_hello'&&touch){
+   line='Tap Chat at the bottom left, type hello, then tap Send.'
+  }else if(event==='traded_up'){
+   line=menu('Leave Boardwalk')+'. On the website, open My Vault and choose Trade Up.'
+  }
+  line=line.replace(/^Tap the smiley/i,'Tap Menu → Emotes')
+   .replace(/^Tap the bag/i,'Tap Menu → Backpack')
+   .replace(/^Bag, /,bag+', ')
+   .replace(/(At home )tap Home menu/,'$1tap Menu → Home menu')
+   .replace(/^Tap Guide to/,'Tap Menu → Guide to')
+   .replace(/^Tap your dog or the paw/,'Tap your dog or Menu → My dogs')
+   .replace(/^Select your dog or the paw/,'Choose your dog or Menu → My dogs')
+   .replace(/^Open Map,/,menu('Map','Press {menu} → Quick → Boardwalk map')+',')
+   .replace(/on the Map\./g,'in Menu → Map.')
+   .replace(/a booth on the round pier/g,'a game booth along the pier')
+   .replace(/Tap the speech bubble/g,'Tap Chat at the bottom left');
+  return line.replace(/\{(\w+)\}/g,(all,k)=>pad?(window.BWPad?.prompt?.(Object.hasOwn(FACE,k)?FACE[k]:k)||k):KEYS[k]||k)+more
  }
 
  /* ---------- pieces of the windows ---------- */
@@ -494,7 +578,7 @@ export function quests517(kit,first){
   const u=p.unlock_by||{};
   return 'Finish “'+(u.title||'an earlier story')+'” with '+(u.name||nameOf(u.person)||'a friend')+' to meet '+(p.name||nameOf(p.id))+'.'
  }
- function story(q,here){
+ function story(q,here,handoff=false){
   const n=box('q517-story');n.dataset.state=q.state;n.dataset.quest=q.id;
   const head=box('q517-head',box('q517-name',el('small','',({active:'In progress',ready:'Ready to collect',open:'New story',wait:'Opens later'})[q.state]||'Story'),el('b','',q.title)),el('span','q517-n',q.n+' / 15'));
   n.append(head);
@@ -527,7 +611,7 @@ export function quests517(kit,first){
    else if(q.teaches)n.append(text(q.teaches));
    n.append(stepsOf(q,true),rewards(q.reward));
    if(q.optional)n.append(el('small','q517-opt','Extra story. You can skip it, the next one opens anyway.'));
-   if(here)n.append(box('q517-row',guard(btn('Accept',e=>accept(q,e.currentTarget),'primary')),btn('Not now',close)));
+   if(here)n.append(box('q517-row',guard(btn('Accept',e=>accept(q,e.currentTarget,handoff),'primary')),btn('Not now',close)));
    else n.append(btn('Show me the way',()=>track(folk[q.person].key),'primary'));
    return n
   }
@@ -587,11 +671,9 @@ export function quests517(kit,first){
   drawPanel();
   if(panel){panel.body.scrollTop=top;[...panel.body.querySelectorAll('button')].find(b=>b.textContent===lit)?.focus({preventScroll:true})}
  }
+ const voices=harborSpeech({S,A,folk,known,sorted,current,hint,lockLine,signal:ac.signal,T});
  function hello(p,here){
-  const mine=ofPerson(p.id),state=mine.find(q=>q.state==='ready')?'ready':mine.find(q=>q.state==='active')?'active':mine.find(q=>q.state==='open')?'open':'';
-  const past=(Number(p.done)||0)>=(Number(p.total)||15);
-  const line=!p.unlocked?spoken.get(p.id+'/locked')||'Come back a little later.':
-   state==='ready'?mine.find(q=>q.state==='ready').done_text||'You did it!':(past&&spoken.get(p.id+'/all_done'))||spoken.get(p.id)||'Good to see you!';
+  const line=voices.choose(p.id);
   const n=box('q517-hello',face(p.id),box('q517-words',el('b','',nameOf(p.id)),el('small','',p.role||folk[p.id].role),here||!p.unlocked?el('p','q517-line3','“'+line+'”'):text(folk[p.id].learn)));
   if(!p.unlocked)n.classList.add('locked');
   return n
@@ -625,18 +707,7 @@ export function quests517(kit,first){
  function meter(p){
   const n=el('progress','');n.max=Number(p.total)||15;n.value=Number(p.done)||0;n.setAttribute('aria-label',(p.done||0)+' of '+(p.total||15)+' stories done');return n
  }
- const titles={kai:'Kai the surfer',mack:'Mack the lifeguard'},spoken=new Map();
- // What this person says today. The window never waits for it.
- async function listen(id,w){
-  try{
-   const {data:d}=await rawRpc('quest517_talk',{p_person:id});
-   if(!d?.ok)return;
-   if(d.hello)spoken.set(id,d.hello);
-   if(d.kind==='locked'||d.kind==='all_done')spoken.set(id+'/'+d.kind,d.say);
-   const n=w?.body.isConnected&&w.body.querySelector('.q517-line3');
-   if(n){const t='“'+(d.kind==='ready'||d.kind==='locked'||d.kind==='all_done'?d.say:d.hello||d.say)+'”';if(n.textContent!==t)n.textContent=t}
-  }catch{}
- }
+ const titles={kai:'Kai the surfer',mack:'Mack the lifeguard'};
  function talk(id,after){
   if(!st||!folk[id])return;
   const redo=()=>talk(id);
@@ -646,42 +717,87 @@ export function quests517(kit,first){
   parts.push(btn(BOOK,()=>book()));
   const w=open(titles[id]||nameOf(id)+(folk[id].shop?' · '+folk[id].role:''),parts,null,redo);
   if(w&&(id==='kai'||id==='mack'))tabs(w,id,'stories');
-  const p=known(id),all=p.unlocked&&(Number(p.done)||0)>=(Number(p.total)||15);
-  if(w&&!spoken.has(id+(!p.unlocked?'/locked':all?'/all_done':'')))listen(id,w);
+  // Count the conversation as before. The step-specific greeting stays visible.
+  if(w&&!after)rawRpc('quest517_talk',{p_person:id}).catch(()=>{});
   if(!after&&!busy&&Date.now()-last>2500)pull();
   return w
  }
- function personPage(id){
-  const w=open(nameOf(id),[...body(id,false)],book,()=>personPage(id));
-  if(w&&!known(id).unlocked&&!spoken.has(id+'/locked'))listen(id,w)
+ function personPage(id,back=book){
+  open(nameOf(id),body(id,false),back,()=>personPage(id,back))
  }
- function book(){
+ function guide18(){
+  const n=nextUp(),q=n.q,first=q?.id==='kai-01'&&!list(st?.done).includes(q.id);
+  if(first&&!n.key&&S.target===folk.kai.key)n.key=S.target;
+  return {...n,step:q?.state==='active'?current(q):null,first}
+ }
+ function direct18(n){
+  hideTalk18(null);
+  if(n.q&&['active','ready'].includes(n.q.state))follow(n.q);
+  S.coast?.visible?.(true);fold(false);
+  if(n.key)track(n.key);
+  else{close();lead517(null);hud(true)}
+ }
+ function book(tab='active'){
   if(!st)return;
-  const n=nextUp(),top=box('q517-next',el('small','','What to do next'),el('b','',n.title),n.sub?el('p','',n.sub):null,n.how?el('p','q517-how',n.how):null);
-  if(n.clock)top.append(clock(n.clock));
-  if(n.key)top.append(btn('Show me the way',()=>{if(n.q&&n.q.state!=='open')follow(n.q);track(n.key)},'primary'));
-  const rows=box('q517-people');
-  for(const id of ORDER){
-   const p=known(id),mine=ofPerson(id),b=btn('',()=>personPage(id),'q517-who');
-   b.dataset.person=id;
-   const flag=!p.unlocked?'':badge[id]==='ready'?chip('Ready','ready'):badge[id]==='new'?chip('New','new'):mine.some(q=>q.state==='active')?chip('Active'):mine.some(q=>q.state==='wait'&&q.opens_at)?chip('Later'):(p.done||0)>=(p.total||15)?chip('Done','ready'):'';
-   const info=box('q517-info',box('q517-line2',el('b','',nameOf(id)),flag||null),el('small','',p.unlocked?p.role||folk[id].role:lockLine(p)));
-   if(p.unlocked)info.append(box('q517-bar',meter(p),el('small','',(p.done||0)+' / '+(p.total||15))));
-   else b.classList.add('locked');
-   b.append(face(id),info,el('span','t14-chev','›'));rows.append(b)
+  const pages=[['active','Active'],['people','Characters'],['help','How to Play']];
+  if(!pages.some(([key])=>tab===key))tab='active';
+  const tabs=box('q517-tabs hb18-tabs'),redo=()=>book(tab);
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Harbor Book sections');
+  for(const [key,title] of pages){
+   const b=btn(title,()=>{if(key!==tab)book(key)});
+   b.dataset.page=key;b.setAttribute('aria-pressed',String(tab===key));tabs.append(b)
   }
-  const own=list(st.titles),parts=[box('q517-sub',el('b','','Your quests'),el('span','',num(st.done_total)+' of '+num(st.total||135)+' done')),top,rows];
-  const more=quests.find(q=>q.state==='ready'&&q!==n.q);
-  if(more)top.append(btn('Reward ready · '+nameOf(more.person),()=>{follow(more);track(folk[more.person].key)}));
-  if(st.book?.intro)parts.splice(1,0,text(st.book.intro));
-  if(own.length){
-   const row=box('q517-titles');
-   for(const t of own){const b=btn(t.name,()=>wearTitle(t));b.setAttribute('aria-pressed',String(!!t.on));row.append(b)}
-   parts.push(label('Your titles · Pick one to wear'),row)
+  const parts=[tabs],grid=tab==='people';
+  if(tab==='help'){
+   const mode=device18();
+   const controls=mode==='touch'?'Use the left stick to walk. Drag to look around. Tap the action button to interact.':
+    mode==='pad'?'Use the left stick to walk and the right stick to look. Follow the button hint near an activity.':
+    'Walk with WASD. Drag to look around. Press E to interact and Space to jump.';
+   for(const [icon,title,detail] of [
+    ['compass','Move and explore',controls],
+    ['flag','Follow a story','Choose Active, then Show Me the Way. Follow the gold trail. Come back to the character to collect your reward.'],
+    ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use Menu for Map, Backpack, Emotes and Controls. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
+    ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Earn Pearls through stories and use them for special rewards.'],
+    ['game','On the pier','Play carnival games, go fishing or try a prize wheel. Visit the Vault at the far end.'],
+    ['guests','Beyond the pier','Rent a ride on the beach, train at the Arena or decorate your home. The Characters tab shows who can help.']
+   ])parts.push(box('hb18-note',boxIcon(icon),box('q517-info',el('b','',title),el('p','',detail))));
+   if(kit.stations)parts.push(btn('All activities',kit.stations))
+  }else{
+   if(!grid){
+    const n=guide18(),top=box('q517-next',el('small','',n.q?.state==='active'?'Current quest':'Up next'),el('b','',n.title),n.sub?el('p','',n.sub):null,n.how?el('p','q517-how',n.how):null);
+    if(n.clock)top.append(clock(n.clock));
+    if(n.key||n.step)top.append(btn('Show Me the Way',()=>direct18(n),'primary'));
+    parts.push(top)
+   }
+   const rows=box('q517-people'+(grid?' hb18-grid':'')),locked=box('q517-people');
+   for(const id of ORDER){
+    const p=known(id),mine=ofPerson(id),b=btn('',()=>personPage(id,redo),'q517-who');
+    b.dataset.person=id;
+    const status=badge[id]==='ready'?'Ready':mine.some(q=>q.state==='active')?'Active':badge[id]==='new'?'New':(p.done||0)>=(p.total||15)?'Done':'';
+    const role=p.unlocked?p.role||folk[id].role:grid?lockLine(p).split(' to meet ')[0]+'.':lockLine(p);
+    const info=box('q517-info',grid?el('b','',nameOf(id)):box('q517-line2',el('b','',nameOf(id)),status&&p.unlocked?chip(status,status.toLowerCase()):null),el('small','',role));
+    info.append(box('q517-bar',meter(p),el('small','',(p.done||0)+'/'+(p.total||15))));
+    if(!p.unlocked)b.classList.add('locked');
+    b.append(face(id),info);if(!grid)b.append(el('span','t14-chev','›'));
+    (grid||p.unlocked?rows:locked).append(b)
+   }
+   parts.push(box('q517-sub',el('b','',grid?'Characters':'Your crew'),el('span','',num(st.done_total)+' of '+num(st.total||135)+' done')),rows);
+   if(locked.childElementCount){
+    const more=el('details','hb18-fold');
+    more.append(el('summary','','Upcoming Characters (Locked)'),locked);parts.push(more)
+   }
+   if(grid&&list(st.titles).length){
+    const row=box('q517-titles');
+    for(const t of st.titles){const b=btn(t.name,()=>wearTitle(t));b.setAttribute('aria-pressed',String(!!t.on));row.append(b)}
+    parts.push(label('Your titles · Pick one to wear'),row)
+   }
   }
-  parts.push(btn('How to play · Who teaches what',howto));
-  open(BOOK,parts,null,book);
+  const w=open(BOOK,parts,null,redo);
+  if(w){w.el.classList.add('hb18-book');w.body.querySelector('[aria-pressed=true][data-page]')?.focus({preventScroll:true})}
   if(Date.now()-last>2500)pull()
+ }
+ function boxIcon(key){
+  const icon=el('span');icon.setAttribute('aria-hidden','true');icon.append(mark(key));return icon
  }
  async function wearTitle(t){
   if(busy)return;
@@ -691,15 +807,7 @@ export function quests517(kit,first){
    kit.wear(r.wear);receipt(t.on?'Title put away':t.name+' · Everyone can see it now');redraw();soon()
   }catch(e){if(alive())tell(e.message)}
  }
- function howto(){
-  const parts=[text('Everything on the Boardwalk and who teaches it. Pick a person to see their stories, or follow the arrow.')];
-  for(const id of ORDER){
-   const c=card(folk[id].learn,nameOf(id)+' · '+folk[id].role+(known(id).unlocked?'':' · Meet later'),()=>known(id).unlocked?personPage(id):open(nameOf(id),[...body(id,false),btn('Find '+folk[id].role,()=>track(folk[id].key))],howto,null),face(id));
-   parts.push(c)
-  }
-  parts.push(btn('All stations',kit.stations));
-  open('How to play',parts,kit.guide,howto)
- }
+ function howto(){book('help')}
  // Kai and Mack keep their missions. One row switches between both.
  function tabs(w,id,at){
   if(!st||!w?.body.isConnected||w.body.querySelector('.q517-tabs'))return;
@@ -762,27 +870,27 @@ export function quests517(kit,first){
     let a;try{a=await rawRpc(name,args)}catch{continue}
     if(a.error||!a.data){if(a.status>=400&&a.status<500&&a.status!==408&&a.status!==429)break;continue}
     if(a.data.ok)return a.data;
-    throw Object.assign(Error(a.data.reason||'Please try again.'),{why:a.data.why||'server'})
+    throw Object.assign(Error(a.data.reason||'Please try again.'),{why:a.data.why||'server',paid:a.data.paid})
    }
    throw Object.assign(Error('We’re still waiting for an answer. Nothing is lost. Check your connection, then try again.'),{why:'network'})
   }finally{busy=false;w?.el.removeAttribute('aria-busy');if(b){b.disabled=false;b.textContent=was}}
  }
- async function storyAction(q,w,start){
-  const atDesk=()=>alive()&&panel===w&&S.panel===w&&(q.id==='showcase'||close2(q.person));
+ async function storyAction(q,w,start,handoff=false){
+  const atDesk=()=>alive()&&panel===w&&S.panel===w&&(q.id==='showcase'||start&&handoff||close2(q.person));
   if(!w||!atDesk())return false;
   busy=true;w.el.style.visibility='hidden';
   try{
-   const target=folk[q.person].mark;
+   const target=handoff&&!close2(q.person)?null:folk[q.person].mark;
    const ok=await A.world().job517(start?'story_start':'story_finish',start?3050:3300,
     start?'Reading the story map':'Handing in the story',atDesk,target&&[target[0],target[2]]);
    return ok&&atDesk()
   }finally{busy=false;w.el.style.visibility=''}
  }
- async function accept(q,b){
+ async function accept(q,b,handoff=false){
   if(busy)return;
-  if(!close2(q.person))return tell('Move a little closer to '+nameOf(q.person)+'.');
+  if(!handoff&&!close2(q.person))return tell('Move a little closer to '+nameOf(q.person)+'.');
   const w=panel;let r;
-  if(!await storyAction(q,w,true))return;
+  if(!await storyAction(q,w,true,handoff))return;
   try{r=await send('quest517_accept',{p_quest:q.id,p_req:request('a',q.id)},b,w)}
   catch(e){
    if(e.why!=='network')reqs.delete('a'+q.id);
@@ -794,11 +902,11 @@ export function quests517(kit,first){
   moving=true;if(r?.tracked===q.id)st.tracked=q.id;await follow(q);await pull();moving=false;
   const now=by.get(q.id);
   if(S.panel!==w)return;
-  if(now?.state==='ready')return talk(q.person);
+  if(now?.state==='ready'&&close2(q.person))return talk(q.person);
   const s=now&&current(now),key=now&&aim(now);
-  if(idle(s)){lead517(key);return kit.missions(q.person)}
+  if(idle(s)&&close2(q.person)){lead517(key);return kit.missions(q.person)}
   close();
-  lead517(key&&q.person!==personAt(key)?key:null);
+  lead517(key&&(handoff||q.person!==personAt(key))?key:null);
   teach(now||q);
   if(s&&!key)receipt('Story started · '+s.text)
  }
@@ -813,7 +921,7 @@ export function quests517(kit,first){
    if(e.why!=='network'&&e.why!=='done')reqs.delete('c'+q.id);
    await pull();if(!alive())return;
    if(e.why!=='done'&&!list(st.done).includes(q.id)){tell(e.message);return}
-   r={ok:true,replayed:true,unlocked:[]}
+   r={ok:true,replayed:true,unlocked:[],paid:e.paid}
   }
   if(!alive())return;
   for(let i=said.length;i--;)if(said[i][0]===q.id)said.splice(i,1);
@@ -824,32 +932,49 @@ export function quests517(kit,first){
   // If the answer to a claim was lost, the refreshed book still owns the handoff.
   const go=opening(),handoff=introductions.includes(q.id)&&list(st.done).includes(q.id)&&!tracked();
   if(handoff&&go&&!S.target&&!S.surf?.active&&!S.navOff)lead517(aim(go));
-  const met=list(r.unlocked).map(x=>x.id).filter(id=>folk[id]);
-  if(handoff&&go&&!met.includes(go.person))met.unshift(go.person);
-  const paid=r.paid?'+ '+pay(r.paid):'Already in your bag';
-  if(S.panel!==w&&S.panel){receipt(paid,true);return}
-  const party=box('q517-yay',el('small','','Story complete'),el('b','',q.title),el('strong','',paid));
-  if(q.done_text)party.append(el('p','','“'+q.done_text+'”'));
-  if(r.paid?.treats_as_tickets)party.append(el('p','','Your treat bag is full, so '+(r.paid.treats_as_tickets===1?'1 treat was':r.paid.treats_as_tickets+' treats were')+' paid in tickets.'));
-  if(r.all_done)party.append(el('p','',typeof r.all_done==='string'?r.all_done:'Every page of the Harbor Book is full.'));
-  const cards=[party];
-  if(q.id==='juniper-01')cards.push(btn('Explore the Boardwalk',close,'primary'),btn('Choose a story',()=>book()));
-  if(q.id==='kai-01')party.append(el('small','','The Lagoon Bubble costs 50 tickets. A surfboard rental is 15 and an ATV is 25.'));
-  for(const id of met){
-   const c=box('q517-meet',face(id),box('q517-info',el('b','',nameOf(id)+' wants to meet you'),el('small','',folk[id].learn)),btn('Show me',()=>track(folk[id].key),'primary'));
-   cards.push(c)
+  if(S.panel!==w&&S.panel){receipt(r.paid?'+ '+pay(r.paid):'Already in your bag',true);return}
+  // Only an offer returned by the server may receive a remote Accept button.
+  // Collection and all location-dependent objectives still require being there.
+  const offered=go||sorted(q.person).find(x=>x.state==='open')||quests.find(x=>x.state==='open');
+  const free=q.id==='juniper-01'&&!tracked();
+  const next=free?null:tracked()||offered;
+  const forward=next?()=>{
+   const offer=by.get(next.id);
+   if(!offer||!['open','active','ready'].includes(offer.state)){book();return}
+   const w=open(nameOf(offer.person)+' · '+folk[offer.person].role,[story(offer,offer.state==='open',true)],null,null);
+   w?.el.classList.add('hb18-next')
+  }:null;
+  const result=celebrate18(q.title,r.paid,forward,free?'Explore the Boardwalk':'Close');
+  try{A.world()?.unlock148?.(()=>alive()&&S.panel===result)}catch{}
+ }
+
+ function celebrate18(title,paid,next,finish='Close'){
+  if(!alive())return null;
+  const lines=Array.isArray(paid)?paid:typeof paid==='string'?[paid]:paid?pay(typeof paid==='number'?{tickets:paid}:paid).split(' + ').filter(Boolean):[];
+  const prizes=box('q517-pay');
+  for(const line of lines)prizes.append(chip(/^\d/.test(line)?'+'+line:line));
+  const card=box('q517-yay',el('b','',title),lines.length?prizes:text('Already in your bag'));
+  card.setAttribute('role','status');
+  if(paid?.treats_as_tickets)card.append(text(num(paid.treats_as_tickets)+' of these Tickets replaced treats that didn’t fit.'));
+  const action=btn(next?'Continue to Next Quest':finish,()=>{
+   if(!next)return close();
+   action.disabled=true;
+   try{next()}finally{action.disabled=false}
+  },'primary');
+  const w=open('Quest Complete! Congrats!',[card,action],null,null);
+  if(w){
+   w.el.classList.add('hb18-finish');
+   if(lines.length)confetti?.(w.el);
+   w.body.scrollTo?.(0,0)
   }
-  const next=talk(q.person,cards);
-  if(r.paid)confetti(next?.el);
-  try{A.world()?.unlock148?.(()=>alive()&&S.panel===next)}catch{}
-  next?.body.scrollTo?.(0,0)
+  return w
  }
 
  /* ---------- one-time help ---------- */
  const lessonsFor={
   shown:['story.display','Put an item on display','Walk up to a frame or table in your home and use it. Pick an item from your Vault, then confirm.','You keep the item. Take it down or move it at any time.'],
   dive:['story.dive','Dive below the waves','Swim out until the water is deep. Hold Crouch or Dive to go down, Jump or Rise to come up.','You can’t drown. Swim to the beach to walk out.'],
-  picked_up:['story.drop','Drop an item, pick it up','Open your Bag, pick an item and choose Drop. It stays on the ground for 5 minutes. Walk up to it and reclaim it.','Nobody else around? Taking back your own drop counts.'],
+  picked_up:['story.drop','Drop an item, pick it up','Choose Menu → Backpack, pick an item and choose Drop. It stays on the ground for 5 minutes. Walk up to it and reclaim it.','Nobody else around? Taking back your own drop counts.'],
   practice_hit:['story.practice','Practice costs nothing','Enter The Arena, talk to the trainer and choose Practice. No rest timer, no XP, nothing to lose.','Try one move at a time. The story line counts each one.']
  };
  const seenCards=new Set();
@@ -859,9 +984,9 @@ export function quests517(kit,first){
    if(seenCards.has(key))return;seenCards.add(key);
    window.bwRead149?.({key,version:1,valid:()=>alive()&&A.world()&&!S.panel,title,text:info,detail:tip,kicker,label:'Got it'})
   };
-  const mode=window.BWPad?.mode?.();
-  say('story.book','Your story line','The line at the top shows your next step. '+(mode==='touch'?'Tap it to open the Harbor Book.':'Open the Harbor Book for details.'),
-   mode==='touch'?'Find it in Map too. The small button folds the line away.':mode==='pad'?'Find it in Map or in the Quick menu too.':'Press J for the Harbor Book.');
+  const mode=device18();
+  say('story.book','Your story line','The arrow at the top shows the next step. Expand it for directions.',
+   mode==='pad'?'Use Quick → Harbor Book.':mode==='touch'?'Tap Menu → Harbor Book for details.':'Press J or choose Menu → Harbor Book for details.');
   const s=current(q),l=s&&lessonsFor[s.event];
   if(l)say(...l)
  }
@@ -918,6 +1043,7 @@ export function quests517(kit,first){
   if(!alive())return;
   drill();
   const busyNow=!st||!loose()||!!A.flag('fishing')||!!S.request||!!S.petGuide||!!town.entering;
+  voices.tick(busyNow);
   const explore=!tracked()&&list(st?.done).includes('juniper-01')&&!kit.errand?.()?.on;
   const inactive=busyNow||explore||root.classList.contains('vl-on');
   const hide=inactive||!!S.navOff;
@@ -1038,6 +1164,7 @@ export function quests517(kit,first){
   if(w){
    const t=w.el.getAttribute('aria-label')||'',c=w.el.classList;
    if(TITLES[t])out.push(TITLES[t]);
+   if(t===BOOK){out.push('book');if(w.body.querySelector('[data-page=help][aria-pressed=true]'))out.push('howto')}
    if(t==='Bait & Tackle'){const k=TACKLE[w.body.querySelector('.bf510-tabs [aria-pressed=true]')?.textContent];if(k)out.push(k)}
    if(t==='My bag'){
     const k=w.body.querySelector('.bb-tabs [aria-pressed=true]')?.textContent;
@@ -1166,9 +1293,28 @@ export function quests517(kit,first){
    else if(e.r==='miss'||e.r==='dodge'||e.way)happened('practice_hit','move','dodge')
   }
  }
- window.quests517={emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
+ const prompts={world:{key:''},hall:{key:''}};
+ const coachPrompt18=on=>hideTalk18(on?{person:'rook',label:'Talk to trainer'}:null,prompts.hall);
+ window.quests517={coachPrompt18,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
  take(first);started=true;last=Date.now();
- return {hud,talk,book,howto,opened,wire,setting,refresh:()=>soon(),
+ function hideTalk18(action,latch=prompts.world){
+  const title=action?.label||'';
+  if(!/^Talk to /i.test(title)){latch.key='';return false}
+  const id=action.person||({surfer:'kai',mack:'mack'})[action.id]||ORDER.find(k=>title.slice(8)===nameOf(k));
+  if(!id||!folk[id])return false;
+  const q=tracked(),s=q?.state==='active'?current(q):null;
+  // The hand-in, trainer or shop action can itself be the objective.
+  const shop=s?.ways?.some(w=>w.event==='open'&&/shop|trainer|gear/.test(w.match?.window));
+  if(S.surf?.active||idle(s)&&s.npc===id||q?.person===id&&
+     (q.state==='ready'||shop||['talk','fighter_owned','dog_lesson','kit_taken','drink'].includes(s?.event))){
+   latch.key='';return false
+  }
+  if(s&&(q.person===id||['emote','open','worn','picked_up'].includes(s.event)))return true;
+  const key=[id,q?.id,q?.state,s?.i].join('/');
+  if(latch.key!==key){latch.key=key;latch.shownAt=Date.now()}
+  return Date.now()-latch.shownAt>=4500
+ }
+ return {hud,talk,book,howto,opened,wire,setting,guide18,hideTalk18,celebrate18,refresh:()=>soon(),
   get badges(){return badge},
   // Stories open first at Kai and Mack unless one of their missions is under way.
   first(id,mission){
@@ -1187,6 +1333,12 @@ export function quests517(kit,first){
   leads(k){const t=tracked();return k===undefined?!!t||!!opening()||past517():!!t&&aim(t)===k},
   entry(){
    const t=tracked();if(S.surf?.active)return;
+   const first=by.get('kai-01'),errand=kit.errand?.();
+   if(first&&['open','active','ready'].includes(first.state)&&(!t||t===first)&&
+      !S.navTouched&&!S.v.world?.surf?.patrol?.rented&&!(errand?.on&&errand.state!=='offer')){
+    S.coast?.visible?.(true);fold(false);
+    lead517(aim(first)||folk.kai.key);hud(true);return
+   }
    if(!t){
     const q=opening(),e=kit.errand?.();
     if(e?.on&&e.state!=='offer')return;

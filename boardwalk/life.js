@@ -3,7 +3,7 @@ import {visitors} from './visitors5165.js?v=2612271115';
 // Boardwalk 5.9.1. These are local scenery actors. They have no accounts,
 // nameplates, input listeners, network messages or occupancy in the room.
 import * as T from './three.js?v=18a1fb25';
-import {loungeShifts} from './beach.js?v=7f56554600';
+import {picnic} from './beach.js?v=7f56554600';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 
 function contact(width,depth,alpha){
@@ -36,13 +36,11 @@ async function scenery(signal){
   offset+=12*n+6*t;
   const pos=new Float32Array(n*3),rgb=new Float32Array(n*3);
   for(let j=0;j<pos.length;j++){pos[j]=points[j]/q;rgb[j]=(colors[j]/255)**2.2}
-  // West umbrellas share translation vectors with their coast.bin
-  // companions. These positions are interleaved in the accessory pack.
-  if(i===0||i===1)for(let j=0;j<pos.length;j+=3){
-   const x=pos[j],z=pos[j+2];
-   const index=i===0?(z<15?1:z<24?2:-1):x< -38?(z<15?0:3):-1;
-   if(index<0)continue;
-   pos[j]+=loungeShifts[index][0];pos[j+2]+=loungeShifts[index][1]
+  // The west shelters now come from the same paired lounger batch as
+  // the east. Keep only the picnic towel and the first beach toy here.
+  if(i===1)for(let j=0;j<pos.length;j+=3){
+   if(pos[j]<-38)continue;
+   pos[j]+=picnic[0]+33;pos[j+2]+=picnic[1]-26.5
   }
   // Move each complete accessory with its matching solid and sitter.
   if(i===2||i===3)for(let j=0;j<pos.length;j+=3){
@@ -59,10 +57,11 @@ async function scenery(signal){
   // Replace only the static Surf School rack. Kai's moving board
   // and the other three beach sectors stay on their own transforms.
   let count=triangles.length;
-  if(i===3){
+  if(i!==2){
    count=0;
    for(let k=0;k<triangles.length;k+=3){
-    if(points[triangles[k]*3+2]/q<17)continue;
+    const at=triangles[k]*3;
+    if(i===0?points[at+2]/q<24:i===1?points[at]/q< -38:points[at+2]/q<17)continue;
     triangles[count++]=triangles[k];triangles[count++]=triangles[k+1];triangles[count++]=triangles[k+2]
    }
   }

@@ -1,4 +1,6 @@
+import {meetKai} from './school-layout.js';
 import {floatPose,floatInstances} from './sea-motion.js';
+import {markerLayer,faceMarker} from './guide-markers18.js';
 import {coastalKit} from './coast-kit.js';
 import {pickup as pit,pitYaw} from './garage-layout.js';
 import {terrain} from './terrain518.js';
@@ -17,7 +19,7 @@ import {rentalBoard173} from './surfer.js?v=2612271115';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const boardShore173={x:65,z:59.04},boardWater173={x:65,z:61.2};
-const mack={x:-38,z:48.3},atv={x:pit[0],z:pit[1]},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:47,z:14};
+const mack={x:-38,z:48.3},atv={x:pit[0],z:pit[1]},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:meetKai[0],z:meetKai[1]};
 const pickups={atv,ski,surfboard:boardShore173},launches={atv,ski:dock,surfboard:boardWater173};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,red=0xe93438,white=0xfff8df,gold=0xffc335;
@@ -33,14 +35,17 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-71,4.6],[-60,5],[-60,31],[-53,34],[-48,31],[-37,31],[-37,42],[-30,48],[-17,49],[-10,55],[5,55],[18,46],[35,30],[43,30],[43,21],[47,19],kai];
+const road=[atv,[-62,18.6],[-59.4,24.8],[-58.1,34],[-57.7,36.7],[-54,36.5],[-43,36.5],[-29,36.8],[-23,41.6],[-10,43.8],[6,44.5],[15,42.3],kai];
 const channel=[dock,[-43,64],[-27,74],[-23,118],[-15,131],[0,130],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
+// Use the open aisle by the pits and the sand behind the baselines.
+// The rider can still steer out of a court after going off the route.
+const onCourtApproach=(x,z)=>x> -57.3&&x< -26.4&&z>16.5&&z<35.6;
 const channelLane=(x,z)=>rideWater(x,z,'ski');
 export function pilot516(){
  let last;
- const via=points([...road,[-68,24],[-61,11],[-58,24],[-51,32],[-51,43],[-45,41],[-40,42],[-41,53],[-37,27],[15,35],[27,42],[52,48],[60,54]]);
+ const via=points([...road,[-39.5,41],[-41,53]]);
  const plans={kit:[via,kai],drive:[via,mack],dock:[points(channel),dock],swimmer:[points(channel),swimmer]};
  const graphs={};
  return (m,stage)=>{
@@ -49,7 +54,11 @@ export function pilot516(){
   const [waypoints,goal]=plans[stage]||plans.kit;
   const clear=(a,b)=>{
    const n=Math.ceil(distance(a,b)/.24);
-   for(let i=1;i<=n;i++)if(!valid(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;
+   const keepClear=!water&&!onCourtApproach(a.x,a.z);
+   for(let i=1;i<=n;i++){
+    const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;
+    if((keepClear&&onCourtApproach(x,z))||!valid(x,z))return false
+   }
    return true
   };
   // Cache shortest remaining distances for each mission leg. Directional
@@ -120,6 +129,10 @@ function guard(parent,signal){
   const badge=batch();cross(badge,.138,.718,.154,.064,white);badge.mesh(figure,true)
  }).catch(()=>{});
  const label=node(parent,'Mack sign',mack.x,5.12,mack.z+6.33);sign(label,2.31,.433,0,0,0,'Mack · Missions');
+ // The sign is a rotating mission label. Draw its face after the two
+ // deck railings when viewed from under the pier, never behind the rim.
+ const face=label.children[0].children[0];
+ markerLayer(face,805);
  return (m,t,dt,cam)=>{
   const angle=Math.atan2(m.x-mack.x,m.z-mack.z-6.91),d=distance(m,mack);
   const diff=(d<17?angle:1.91)-figure.rotation.y;
@@ -241,7 +254,7 @@ function tracker(parent){
   b.panel(p(0,-.212,0),p(.41,.135,0),p(.41,.34,0),p(0,-.004,0),ink);
   for(const n of [-.014,.014])b.panel(p(0,-.146,n),p(.359,.16,n),p(.359,.245,n),p(0,-.061,n),gold)
  }
- b.mesh(g,true);return g
+ b.mesh(g,true);return markerLayer(g)
 }
 
 export function patrol515(env){
@@ -446,12 +459,12 @@ state=mount?createRide(mount,m):null;
    lost.userData.tick(t)
   }
   peer(player,api.pose,t,dt);
-  mark.visible=!rental&&env.navigation!==false&&!!stageTarget[stage]&&stage!=='hero'&&!env.touring?.();
+  const key=env.guideKey?.();
+  mark.visible=!rental&&env.navigation!==false&&(!key||key==='surfer')&&!!stageTarget[stage]&&stage!=='hero'&&!env.touring?.();
   if(mark.visible){
    const point=target(),q=mount&&distance(m,point)>6?guide(m,stage):point;
    mark.position.set(q.x,(q===mack?6.02+.99*Math.min(2.3,.083*Math.max(0,distance(m,q)-5)):q===kai?3.22+.99*Math.min(1.9,.066*Math.max(0,distance(m,q)-5)):q===swimmer?1.47:1.78)+.12*sin(4*t),q===mack?mack.z+6.4:q.z);
-   mark.rotation.y=Math.atan2(cam.position.x-q.x,cam.position.z-q.z);
-   mark.scale.setScalar(Math.min(2.5,1+.028*distance(m,q)))
+   mark.position.y+=.23*faceMarker(mark,cam,.82)
   }
  }
  const api={near,goal,set,tick,pickup,board,dismount,timeLeft,get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,

@@ -1,6 +1,6 @@
 // Walks use the same XZ anchors and clearance test as the player. Outbound
 // and return visits have separate look targets, dwell times and activities.
-import {courts,courtBenches} from './shore-layout.js';
+import {courts,courtBenches,courtYaw} from './shore-layout.js';
 import {seats} from './amenity-layout.js';
 const pi=Math.PI,turn=2*pi,sign=Math.sign;
 const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>(n=clamp(n),n*n*(3-2*n));
@@ -20,9 +20,9 @@ export const dayTrips=[
  ['stage',-pi/2,.35,[.56,99.1],[1.15,102.22],[-2.5,107.44]],
  ['view',.23,2.86,[6.38,87.41],[11.08,87.41]],
  ['drink',pi,-.4,[21.28,15.82],[22.55,17],[32,18.29],[36.52,17.83]],
- ['surf',-.12,pi,[35.7,19.19],[38.3,18.32],[46.25,15.01],[47.82,13.23],[49.47,13.36]],
- ['surf',pi,.85,[53.85,17.52],[59.65,21.59],[69.01,22.47]],
- ['view',.42,-.67,[13.73,25.28],[26.1,25.46],[37.4,24.47]],
+ ['surf',-.12,pi,[29.1,17.85],[22.79,17.86],[22.79,33.01],[22.81,44.89]],
+ ['surf',.52,-.86,[18.82,43.43],[21.25,42.21],[27.17,42.2],[29.2,47.81]],
+ ['view',.42,-.67,[11.66,34.98],[28.72,34.72],[37.4,34.47]],
  ['view',-1.33,.23,[27.64,56.9],[49,55.3],[61.27,57.57]],
  ['view',-1.7,.24,[39.63,51.21],[48.48,53.06],[71.16,53.2]],
  ['dock',-pi/2,1.78,[-62.89,59.65],[-62.28,60.86],[-62.28,67.26],[-56.7,67.26]],
@@ -30,13 +30,13 @@ export const dayTrips=[
  ['dock',.14,-1.34,[-59.91,55.67],[-54.56,51.82],[-45.89,52.93]],
  ['view',-1.27,pi,[-35.18,51.65],[-31.9,51.41],[-20.15,51.65]],
  ['sand',pi,.13,[-37.82,6.12],[-31,6.12],[-19.75,6.31]],
- ['volley',-1.45,-1.15,[-41.05,10.1],[-41.05,26.33]],
+ ['volley',.92,-.61,...courts.map(([x,z])=>[x,z-10.24])],
  ['view',1.19,-.94,[-47.15,-3.42],[-27.14,-3.42]],
  ['snack',pi,-.44,[-32.32,-4.15],[-19.38,-4.15],[-12.57,-4.33]],
  ['talk',.68,-1.19,[-14.61,-3.38],[-2.94,-3.38],[8.64,-3.66]],
  ['gift',pi,.43,[17.92,-4.38],[22.61,-3.33],[34.99,-3.33]],
  ['watch',-.8,-pi/2,[1.08,65.5],[.28,67.01],[.32,76.41]],
- ['surf',-.48,pi,[28.72,20.52],[43.74,19.81],[53.12,18.41]],
+ ['surf',-.48,pi,[24.7,42.61],[31.37,43.26],[38,46.91]],
  ['dock',.17,-pi/2,[-54.92,54.25],[-59.22,54.41],[-62.19,52.41]],
  ['view',.32,-.7,[-16.67,51.74],[-9.72,55.45]]
 ];
@@ -126,4 +126,12 @@ export function motionAt(route,t,out,a,b){
  out.walk=a.walk+u*(b.walk-a.walk);out.browse=a.browse+u*(b.browse-a.browse);
  return out
 }
-export {courts};
+// Rotate each contact, athlete and shadow from local court coordinates
+// into the same frame as the instanced net. No allocation per frame.
+export function onCourt(p,x,z){
+ const u=p.x;
+ p.x=x+p.z;p.z=z-u;
+ if(p.yaw!==undefined)p.yaw+=courtYaw;
+ return p
+}
+export {courts,courtBenches};

@@ -1,10 +1,10 @@
 import {jetGates} from './jet-course-layout.js';
-import {pickup,apron} from './garage-layout.js';
+import {approach} from './garage-layout.js';
 import {circuit,tables} from './terrain518.js';
 // Gate zero is also the finish line. Coordinates in metres, +Z seaward.
 // Keep these in sync with the authoritative room course.
 export const courses = {
- atv:{laps:3,radius:4.75,margin:5.85,gates:circuit,entry:[pickup,apron,circuit[0]]},
+ atv:{laps:3,radius:4.75,margin:5.85,gates:circuit,entry:approach},
  ski:{laps:2,radius:6,margin:8,gates:jetGates,entry:[[-54,64],[-44,64],[-31,64],jetGates[0]]}
 };
 export function beside(path,x,z,width,loop=false){

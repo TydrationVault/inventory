@@ -1,3 +1,4 @@
+import {instructor,meetKai,loanBoard,rackApproach,atSchool} from './school-layout.js';
 import {expedition} from './voyage5163.js?v=2612271115';
 import {patrol515} from './patrol515.js?v=2612271115';
 import {freeSea,onSea} from './seas.js?v=2612271115';
@@ -7,7 +8,7 @@ import * as T from './three.js?v=18a1fb25';
 import {directions,bearing148} from './directions.js?v=2612271115';
 import * as street from './land.js?v=2612271115';
 import {surfer} from './surfer.js?v=2612271115';
-export const rack={x:51.635,z:14.5},npc={x:49,z:14.25},launch={x:72,z:59.65},boat={x:54,z:113},compass={x:51.8,z:105.1};
+export const rack=loanBoard,npc=instructor,launch={x:72,z:59.65},boat={x:54,z:113},compass={x:51.8,z:105.1};
 const launchZ=60.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 
@@ -101,20 +102,20 @@ export function surfRoute(env){
   if(landing()&&(atLaunch()||ashore))return choice('shore','Step ashore');
   if(stage==='mend'&&dist(m,mast)<2.45)return choice('sailboat','Patch the sail');
   if(patrol.atMack(2.6))return choice('mack','Talk to Mack');
-  if(m.x>=44&&m.x<47.6&&m.z>=12.2&&m.z<13.95)return null;
+  if(atSchool(m))return null;
   if(dist(m,npc)<2.6)return choice('surfer',stage==='return'?'Give compass':stage==='mended'?'Show the repair':'Talk to Kai');
   return null
  }
  function goal(){
   if(inside())return null;
   const trip=voyage.goal();if(trip)return trip;
-  let to={x:48.18,z:13.86},label='Kai by the surfboards';
+  let to={x:meetKai[0],z:meetKai[1]},label='Kai by the surfboards';
   if(['lights','report','rescued','patrol','saved','hero','atv','kit','drive','ski','swimmer','dock'].includes(stage)&&(!sea.wet||sea.lower)){
    const route=patrol.goal();if(route)return route
   }
   if(['lights','report','rescued','patrol','saved','hero'].includes(stage)){to=mack;label='Mack · Lifeguard station'}
   if(stage==='mend'){to=mast;label='Patch the sailboat at the waterline'}
-  if(taking()){to={x:51.4,z:m.z>14.5?15.6:13.38};label='Surfboard rack'}
+  if(taking()){to=rackApproach;label='Surfboard rack'}
   if(carrying()||riding()||landing()||afloat){to=launch;label='Beach launch'}
   if(riding()&&afloat){to=target();label=beacon()<0?'Compass by the red boat':'Rescue buoy '+(beacon()+1)+' of 3'}
   const dest=sea.wet&&!sea.lower?{x:m.x<0?-20:20,z:59,hint:"Head back to the beach"}:afloat?to:direct(m,stage+label,to.x,to.z,canWade());

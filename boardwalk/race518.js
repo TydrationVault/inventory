@@ -1,4 +1,5 @@
 import {roomTime518} from './waves518.js';
+import {markerLayer,faceMarker} from './guide-markers18.js';
 import {terrain} from './terrain518.js';
 import {jetCourse} from './coast-channel.js';
 import {courses,beside} from './courses518.js';
@@ -20,7 +21,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  const tracks={atv:scene.userData.dirt5182,ski:jetCourse(scene,signal)};
  const pointer=batch();
  for(const dx of [-1,1])pointer.panel([0,0,0],[dx*.92,.69,0],[dx*.92,1.15,0],[0,.49,0],0xffd354);
- const arrow=pointer.mesh(scene,true);arrow.visible=false;
+ const arrow=markerLayer(pointer.mesh(scene,true));arrow.name='Race • active gate';arrow.visible=false;
  const hud=document.createElement('div'),warning=document.createElement('div');
  hud.className='race518';warning.className='return518';warning.innerHTML='<span>Return to track</span><strong></strong>';
  warning.setAttribute('role','status');warning.hidden=hud.hidden=true;root.append(warning);
@@ -84,7 +85,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   if(entry<c.entry.length){
    if(beside(c.gates,m.x,m.z,c.radius,true))entry=c.entry.length;
    else for(let j=c.entry.length-1;j>=entry;j--){
-    if(Math.hypot(c.entry[j][0]-m.x,c.entry[j][1]-m.z)<6){entry=j+1;break}
+    if(Math.hypot(c.entry[j][0]-m.x,c.entry[j][1]-m.z)<(kind==='atv'?2.6:6)){entry=j+1;break}
    }
    if(entry<c.entry.length){target=c.entry[entry];guide=kind==='ski'?'Red left · green right':'Join the dirt track'}
   }
@@ -103,7 +104,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   arrow.visible=!hidden;
   const level=kind==='atv'?terrain(target[0],target[1],next===2?4:0):0;
   arrow.position.set(target[0],level+2.1+.17*Math.sin(now*.004),target[1]);
-  arrow.rotation.y=Math.atan2(cam.position.x-target[0],cam.position.z-target[1]);
+  faceMarker(arrow,cam,1.84,32,68);
   const a=Math.atan2(target[0]-m.x,m.z-target[1])-m.yaw;
   const dir=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/Math.PI)%8+8)%8];
   const to=next?'Gate '+next+'/'+(c.gates.length-1):started?'Finish line':'Start line';

@@ -16,6 +16,9 @@ export const clearWalks=[
 ];
 export const keepOpen=[
  ...amenitySolids,...amenityRoofs,...fairSolids,...clearWalks,
+ // Mack’s overhead mission sign at Z=54.63 needs both pier edges clear
+ // from the rescue path and the beach, even after automatic pole shifts.
+ [-3.4,3.4,49.3,60.7,2.8,6.6],
  ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>footprint(5.28*s,z,2,.22,.83,.95))),
  ...[...viewers,...pierScopes].map(p=>footprint(p.x,p.z,p.y,.672,.974,2)),
  footprint(welcome.x,welcome.z,0,1.516,1.595,4.3),

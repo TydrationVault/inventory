@@ -3,7 +3,8 @@
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {sandRise} from './coast-tide.js';
-import {valid} from './land.js';
+import {valid,surface} from './land.js';
+import {markerLayer,faceMarker} from './guide-markers18.js';
 export const introductions=['kai-01','mack-01','dot-01','coco-01','rook-01','juniper-01'];
 export function recommendation(by,done){
  for(const id of introductions){
@@ -15,30 +16,35 @@ export function recommendation(by,done){
 }
 export function trail16(root,env,town){
  const {m}=env,shape=new T.PlaneGeometry(.64,.64),c=document.createElement('canvas');
- c.width=c.height=64;
+ c.width=c.height=128;
  const g=c.getContext('2d');
- g.translate(32,32);
- g.strokeStyle='#ffffc3';g.shadowBlur=10;g.shadowColor='#ffbd18';g.lineWidth=5;g.lineJoin=g.lineCap='round';
- g.beginPath();g.moveTo(-17,7);g.lineTo(0,-7);g.lineTo(17,7);g.stroke();g.stroke();
+ g.scale(2,2);g.translate(32,32);
+ g.lineJoin=g.lineCap='round';
+ g.beginPath();g.moveTo(-19,8);g.lineTo(0,-8);g.lineTo(19,8);
+ g.strokeStyle='#492d13';g.shadowBlur=13;g.shadowColor='#ffbd18';g.lineWidth=10;g.stroke();
+ g.shadowBlur=0;g.strokeStyle='#ffbe23';g.lineWidth=7;g.stroke();
+ g.strokeStyle='#fff9cd';g.lineWidth=3;g.stroke();
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
  const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
- mat.forceSinglePass=true;
- const mesh=new InstancedMesh(shape,mat,14),pose=new T.Group();
+ const mesh=new InstancedMesh(shape,mat,15),pose=new T.Group();
+ markerLayer(mesh,810);
  mesh.name='Harbor Book • walking directions';
  mesh.frustumCulled=mesh.visible=mesh.castShadow=false;
  root.add(mesh);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let last=-1,px,pz,target;
- return function(t,quiet){
+ let last=-1,px,pz,tx,tz,previousKey;
+ return function(t,quiet,npc){
   const to=town.aim148;
-  if(!to||quiet||town.room||town.entering||town.surf?.wet||town.surf?.patrol?.rented||window.hall516?.inside){mesh.visible=false;return}
+  const key=town.guideKey18,afloat=town.surf?.wet&&!town.surf.sea?.lower;
+  if(!to||!Number.isFinite(to.x+to.z)||quiet||town.guideOff17||town.room||town.entering||
+   town.surf?.patrol?.rented||window.hall516?.inside){mesh.visible=false;return}
   mat.opacity=reduce.matches?.93:.84+.13*Math.cos(t*3.2);
-  if(mesh.visible&&to===target&&t-last<.06&&Math.hypot(m.x-px,m.z-pz)<.15)return;
-  px=m.x;pz=m.z;last=t;target=to;
+  if(mesh.visible&&key===previousKey&&to.x===tx&&to.z===tz&&t-last<.033&&Math.hypot(m.x-px,m.z-pz)<.095)return;
+  px=m.x;pz=m.z;last=t;tx=to.x;tz=to.z;previousKey=key;
   const dx=to.x-px,dz=to.z-pz,d=Math.hypot(dx,dz),yaw=Math.atan2(-dx,-dz);
   const across=m.y<.65&&pz>3&&pz<60&&Math.abs(px)<5.6;
   let n=0,h=m.y;
-  for(let i=0;i<14;i++){
+  for(let i=0;!afloat&&i<14;i++){
    const r=1.04+i*.89;if(r>d-.23)break;
    const u=r/d,x=px+dx*u,z=pz+dz*u;
    const sand=across&&Math.abs(x)<5.65&&z<60;
@@ -47,6 +53,18 @@ export function trail16(root,env,town){
    h=f[0];
    pose.position.set(x,h+.075+(f[1]==='sand'?sandRise(x,z):0),z);
    pose.rotation.set(-Math.PI/2,yaw,0,'YXZ');
+   pose.scale.setScalar(1+.036*r);
+   pose.updateMatrix();mesh.setMatrixAt(n++,pose.matrix)
+  }
+  // Waypoints without a character badge or a mission-specific beacon
+  // get one inverted chevron above the same route node as the HUD.
+  // Reuse the trail material and instance buffer, including over water.
+  if(d>1.8&&env.cam&&key&&!npc&&key!=='surfer'&&key!=='fishTour66'){
+   const ground=across&&Math.abs(tx)<5.65&&tz<60?0:surface(tx,tz,h)?.[0]??0;
+   pose.position.set(tx,ground+1.65,tz);
+   const size=faceMarker(pose,env.cam,.45,26,48);
+   pose.position.y+=size*.16;
+   pose.rotateZ(Math.PI);
    pose.updateMatrix();mesh.setMatrixAt(n++,pose.matrix)
   }
   mesh.count=n;mesh.visible=n>0;if(n)mesh.instanceMatrix.needsUpdate=true

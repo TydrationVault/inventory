@@ -3,7 +3,7 @@ import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {coastAtlas} from './coast-atlas.js';
 import {coastalKit} from './coast-kit.js';
-import {itineraries,benches,courts,motionAt,rally,rallyPlayer} from './crowd16.js';
+import {itineraries,benches,courts,courtBenches,onCourt,motionAt,rally,rallyPlayer} from './crowd16.js';
 import {surface,valid} from './land.js?v=2612271115';
 import {between} from './traffic5165.js?v=2612271115';
 import {roomTime518} from './waves518.js';
@@ -44,8 +44,9 @@ export function visitors16(scene,signal,speech){
  }
  itineraries.forEach(route=>actor({route,topic:route.topic}));
  benches.forEach(([x,z,yaw],i)=>{
-  const m=actor({bench:true,topic:i<benches.length-4?'sit':'volley'}).motion;
-  m.x=x+(i%2?.375:-.375);m.z=z+.057*cos(yaw);m.yaw=yaw;m.seat=1
+  const m=actor({bench:true,topic:i<benches.length-courtBenches.length?'sit':'volley'}).motion;
+  const offset=i%2?.375:-.375;
+  m.x=x+offset*cos(yaw)+.057*sin(yaw);m.z=z-offset*sin(yaw)+.057*cos(yaw);m.yaw=yaw;m.seat=1
  });
  const games=courts.map(([x,z],index)=>{
   const ball={};
@@ -96,10 +97,10 @@ export function visitors16(scene,signal,speech){
   const now=roomTime518(),range=cam.userData.telescope518?130:52,me=locals[0];
   for(const mesh of draws)mesh.count=0;
   for(const [i,game] of games.entries()){
-   const {ball,x,z}=game;rally(now,i,ball);
-   if(visible(v.set(x+ball.x,ball.y,z+ball.z),cam,range+5)){
-    submit(balls,x+ball.x,ball.y,z+ball.z,now*3.3,now*2.5,.6,1);
-    shade(x+ball.x,0,z+ball.z,.35+ball.y*.038)
+   const {ball,x,z}=game;onCourt(rally(now,i,ball),x,z);
+   if(visible(v.set(ball.x,ball.y,ball.z),cam,range+5)){
+    submit(balls,ball.x,ball.y,ball.z,now*3.3,now*2.5,.6,1);
+    shade(ball.x,0,ball.z,.35+ball.y*.038)
    }
   }
   present.length=0;
@@ -108,7 +109,7 @@ export function visitors16(scene,signal,speech){
    root.visible=false;
    if(route)motionAt(route,t,m,g.a,g.b);
    if(ball){
-    rallyPlayer(ball,g.team,m);m.x+=g.x;m.z+=g.z
+    onCourt(rallyPlayer(ball,g.team,m),g.x,g.z)
    }
    const x=m.x,z=m.z;
    if(cam.userData.activeBooth&&Math.abs(x)<6.4&&z>65&&z<98)continue;

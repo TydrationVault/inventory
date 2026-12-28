@@ -1,4 +1,5 @@
 import {floatPose} from './sea-motion.js';
+import {markerLayer,markerScale} from './guide-markers18.js';
 import {roomTime518} from './waves518.js';
 import {signCanvas,signTexture,printLayer} from './sign-resolution.js';
 import {coastInk,weather} from './coast-finish.js';
@@ -446,10 +447,10 @@ export function fishingTour(scene){
   const a=i*tau/4,c=Math.cos(a),s=Math.sin(a);
   b.tri([.651*c,.014,.651*s],[.789*c-.089*s,.014,.789*s+.089*c],[.789*c+.089*s,.014,.789*s-.089*c],0xfff5b6)
  }
- b.mesh(mark,true);
+ markerLayer(b.mesh(mark,true),810);
  const canvas=signCanvas(512,172);
  const g=canvas.getContext('2d'),ink=signInk(canvas,{transparent:true,depthWrite:false,toneMapped:false});
- const flag=new T.Mesh(new T.PlaneGeometry(2.07,.695),ink);group.add(flag);
+ const flag=markerLayer(new T.Mesh(new T.PlaneGeometry(2.07,.695),ink));group.add(flag);
  let active=-1;
  function set(id){
   const n=[1,6,8,9].indexOf(id);if(n<0)id=-1;
@@ -471,9 +472,9 @@ export function fishingTour(scene){
   if(active===9)group.position.y=mooring.height+.036+ship.position.y;
   if(!group.visible)return;
   const d=Math.hypot(p.x-group.position.x,p.z-group.position.z);
-  flag.visible=d>2.13&&d<52;
+  flag.visible=d>2.13;
   if(flag.visible){
-   const size=Math.min(2.5,Math.max(.76,d/10));
+   const size=markerScale(cam,group.position,2.07,96,157);
    flag.quaternion.copy(cam.quaternion);flag.position.y=1.95+.092*Math.sin(2.5*t)+size*.59;flag.scale.setScalar(size)
   }
  }}

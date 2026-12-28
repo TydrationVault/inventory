@@ -44,7 +44,7 @@ const hints=[
  ['sell','You can sell your fish at the bait counter.',[1.95,83,14]],
  ['prize','Got tickets? Look at the Prize Shop!',[1.8,69,14]],
  ['dog','You can meet a dog at the pet trainer!',[1.95,93,14]],
- ['kai','Kai has a job for you. He’s by the surfboards.',[48.1,13,30]],
+ ['kai','Kai has a job for you. He’s by the surfboards.',[24.9,42.55,30]],
  ['mack','Mack could use a hand at the lifeguard tower.',[-38,48.3,30]]
 ];
 const REST=330,store=new Map();                       // seconds before the same words may be heard again

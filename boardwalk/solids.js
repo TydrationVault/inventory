@@ -2,7 +2,7 @@ import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
 import {flights,promenadeY,rampHeight} from './promenade-layout.js';
-import {sandSolids,sandSign,pierPiles,rentals,welcome,welcomeRise,loungeShifts,shifted} from "./beach.js?v=7f56554600";
+import {sandSolids,sandSign,pierPiles,rentals,welcome,welcomeRise,sandBall} from "./beach.js?v=7f56554600";
 import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
@@ -89,26 +89,14 @@ export default [
  [rentals.x-4.33,rentals.x-2.88,rentals.z-1.6,rentals.z+1.6,0,2.37],
  [rentals.x+2.94,rentals.x+5.17,rentals.z-2.13,rentals.z+2.13,0,.63],
  ...hubBoxes,
- ...[[-36,24.5],[54,16],[48,31]].map(([x,z])=>[x-.3,x+.3,z-.3,z+.3,0,.4,'sand']),
+ ...[sandBall,[54,16],[48,31]].map(([x,z])=>[x-.3,x+.3,z-.3,z+.3,0,.4,'sand']),
  [10.45,12.18,20.35,21.01,0,1.74],
  // Umbrella poles
- shifted(loungeShifts[1],[-13.04,-12.62,7.94,8.06,0,3.19]),
- shifted(loungeShifts[3],[-40.04,-39.62,24.54,24.66,0,3.19]),
  [51.96,52.38,47.54,47.66,0,3.19],
- shifted(loungeShifts[2],[-13.04,-12.62,18.94,19.06,0,3.19]),
- shifted(loungeShifts[0],[-40.04,-39.62,7.54,7.66,0,3.19]),
  [46.96,47.38,23.54,23.66,0,3.19],
  [74.96,75.38,52.54,52.66,0,3.19],
  // Beach furniture and dinghy.
- shifted(loungeShifts[1],[-12.35,-11.65,8.36,9.72,0.0,0.95,'wood']),
- shifted(loungeShifts[3],[-41.16,-40.44,25.05,26.95,0.0,0.48,'wood']),
  [74.16,75.84,59.55,64.18,0,7.7],
- shifted(loungeShifts[0],[-41.16,-40.44,8.05,9.95,0.0,0.48,'wood']),
- shifted(loungeShifts[0],[-39.56,-38.84,8.05,9.95,0.0,0.85,'wood']),
- shifted(loungeShifts[1],[-11.52,-10.52,8.5,9.98,0.0,0.95,'wood']),
- shifted(loungeShifts[2],[-12.35,-11.65,19.36,20.72,0.0,0.95,'wood']),
- shifted(loungeShifts[2],[-11.52,-10.52,19.5,20.98,0.0,0.95,'wood']),
- shifted(loungeShifts[3],[-39.56,-38.84,25.05,26.95,0.0,0.85,'wood']),
  [-10.58,-9.42,26.42,27.58,0.0,0.73,'wood'],
  [45.84,46.56,24.05,25.95,0.0,0.48,'wood'],
  [47.44,48.16,24.05,25.95,0.0,0.48,'wood'],
@@ -134,11 +122,7 @@ export const roofs=[
  // Sand marquee and pennants
  [marqueeX-2.74,marqueeX+2.74,marqueeZ-.11,marqueeZ+.11,2.64,4.47],
  // Umbrella fabric
- shifted(loungeShifts[1],[-13.67,-11.67,7,9,2.61,3.19]),
- shifted(loungeShifts[3],[-40.67,-38.67,23.6,25.6,2.61,3.19]),
  [51.33,53.33,46.6,48.6,2.61,3.19],
- shifted(loungeShifts[2],[-13.67,-11.67,18,20,2.61,3.19]),
- shifted(loungeShifts[0],[-40.67,-38.67,6.6,8.6,2.61,3.19]),
  [46.33,48.33,22.6,24.6,2.61,3.19],
  [74.33,76.33,51.6,53.6,2.61,3.19],
 ];

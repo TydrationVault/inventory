@@ -1,3 +1,4 @@
+import * as harborUI18 from './harbor-ui18.js';
 import {shoreMotion} from './shore-motion14.js';
 import {stands as promenadeCounters} from './amenity-layout.js';
 import {signRenderer} from './sign-resolution.js';
@@ -883,9 +884,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const beforeDepth=surf.sea.depth;
    const sprint12=input.takeBoost();
    surf.patrol.boost(!paused&&sprint12);
-   const canClimb=!paused&&surf.sea.canClimb;
+   const canClimb=!paused&&surf.sea.climbKind;
    if(canClimb&&jump){cancelAction();surf.sea.pullUp()}
-   const vertical=input.swim(surf.sea.swim()&&!player.air.flying,surf.patrol.boostLabel,surf.patrol.riding,canClimb&&!surf.sea.climbing);
+   const vertical=input.swim(surf.sea.swim()&&!player.air.flying,surf.patrol.boostLabel,surf.patrol.riding,!surf.sea.climbing&&canClimb,surf.sea.climbing);
    surf.sea.vertical(paused?0:dt,jump&&surf.sea.swim()?1:vertical,pitch,paused?0:-z);
    if(surf.patrol.riding){
     surf.patrol.drive(dt,paused?0:x,paused?0:-z);
@@ -1082,7 +1083,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    }
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);town.amenities.hold();
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
-   course?.tick(time,cam,p,!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
+   course?.tick(time,cam,p,!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
    stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying);race.prepareView();const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!arcade){fitting517?.flush();vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
@@ -1120,7 +1121,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const ratio=prefs.light?dpr:Math.min(dpr,Math.max(.7,dpr*adaptive));
    if(restored===true||width!==w||height!==h||renderer.getPixelRatio()!==ratio)
     renderer.setDrawingBufferSize(w,h,ratio);
-   width=w;height=h;
+   width=w;height=h;cam.userData.viewportHeight18=h;
    if(player)player.mid=0;for(const a of others.values())a.mid=0;
    cam.aspect=w/h;if(!current)cam.fov=w<h?64:54;cam.updateProjectionMatrix();
   };
@@ -1152,6 +1153,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   town=neighborhood({scene,cam,signal,root,me:meId,m,others,views,player,changeRoom,street,audio,prefs,
     renderer,refresh(){renderer.shadowMap.needsUpdate=true},valid,surface});
   surf=surfRoute({scene,cam,signal,touring:()=>!!tour,root,m,player,audio,prefs,others,
+   guideKey:()=>town.aim148&&town.guideKey18,
    refresh(){renderer.shadowMap.needsUpdate=true},
    inside:()=>!!room,blocked:()=>!!(paused||current||tour||arcade||player.air.flying),
    face(heading){yaw=heading;pitch=.255;input.cancelRun?.();input.stand();drive=0;player.air=jumpState(0)},
@@ -1200,7 +1202,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(id===meId)return;
     if(Number.isInteger(n)&&n>=1&&n<=9)peerRods.set(id,n);else peerRods.delete(id)
    },
-   town,surf,vaultStation,setRodLevel:n=>{rodTier=Math.max(1,Math.min(9,Math.trunc(Number(n))||1))},
+   town,surf,vaultStation,harborUI18,setRodLevel:n=>{rodTier=Math.max(1,Math.min(9,Math.trunc(Number(n))||1))},
    tour(host,close){
     if(dead||tour||room||surf.wet)return;
     const current=tour=tourPanel(host,close,()=>{tour=null});

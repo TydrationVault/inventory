@@ -65,7 +65,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   thumb=null;dx=dy=0;dot.style.transform='';holdStart=null;indicate()
  }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
- let ledge=false,crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
+ let ledge=false,ascending=false,crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
  let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padJog=false,fullForward=false,zoomReady=true;
  function releasePad(){
   if(padRun)disarm();
@@ -76,7 +76,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  button.dataset.jump173='';button.style.cssText='position:absolute;right:clamp(20px,8vw,72px);bottom:calc(53px + env(safe-area-inset-bottom));width:78px;height:78px;min-width:0;min-height:0;box-sizing:border-box;padding:0;margin:0;border-radius:50%;border:1.5px solid #fff6cbec;box-shadow:inset 0 0 0 5px #ffffff1a,0 3px 10px #06193536;background:#071e39a8;color:white;font:700 13px/16px Arial,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;flex-direction:column;align-items:center;justify-content:center;gap:2px';
  button.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffe29b" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.5 10 12 3.5 18.5 10M12 4v12M5 20h14"/></svg><span>Jump</span>';
  root.append(button);
- const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=(touch||ledge)&&!paused&&!missionRide?'flex':'none'};show();
+ const show=()=>{stick.style.display=touch&&!paused?'block':'none';button.style.display=(touch||ledge)&&!paused&&!missionRide&&!ascending?'flex':'none'};show();
  const on=(obj,k,fn)=>obj.addEventListener(k,fn,{signal});
  const dive=button.cloneNode(false);
  delete dive.dataset.bwJump;delete dive.dataset.jump173;dive.dataset.dive517='';dive.setAttribute('aria-label','Dive');
@@ -87,13 +87,24 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  signal.addEventListener('abort',()=>dive.remove());
  let boostTap=false,boostMode=false,boostPad=false;
  const icon=button.querySelector('path'),jumpIcon=icon.getAttribute('d');
- function swim(wet,boostLabel='',mounted=false,climb=false){
-  if(ledge!==climb){
-   ledge=climb;show();
-   caption.style.whiteSpace=climb?'pre-line':'';
-   button.style.borderColor=climb?'#ffdc77':'';
+ const ladderIcon='M5 2v20M19 2v20M5 5h14M5 10h14M5 15h14M5 20h14';
+ function swim(wet,boostLabel='',mounted=false,climb=false,climbing=false){
+  if(ledge!==climb||ascending!==climbing){
+   ledge=climb;ascending=climbing;show();
+   const wide=climb&&!touch;
+   caption.style.whiteSpace=wide?'nowrap':climb?'normal':'';
+   caption.style.maxWidth=climb&&!wide?'58px':'';
+   button.style.borderColor=climb?'#ffdc77':'#fff6cbec';
    button.style.background=climb?'#0d4856f2':'#071e39a8';
-   button.style.fontSize=climb?'12px':'13px'
+   button.style.fontSize=wide?'14px':'13px';
+   button.style.lineHeight=climb?'14px':'16px';
+   button.style.borderRadius=wide?'26px':'50%';
+   button.style.width=wide?'max-content':'78px';
+   button.style.height=wide?'52px':'78px';
+   button.style.padding=wide?'0 16px':'0';
+   button.style.flexDirection=wide?'row':'column';
+   button.style.gap=wide?'8px':'2px';
+   icon.setAttribute('d',climb?ladderIcon:jumpIcon)
   }
   // Mack's free rides have no boost. They still need analogue throttle
   // and must never latch walking auto-sprint after three seconds.
@@ -101,7 +112,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(missionRide!==(riding&&!boostLabel)){missionRide=riding&&!boostLabel;show()}
   if(riding!==boostMode){
    boostMode=riding;boostTap=false;
-   icon.setAttribute('d',riding?'M5 5l7 7-7 7M13 5l7 7-7 7':jumpIcon);
+   icon.setAttribute('d',riding?'M5 5l7 7-7 7M13 5l7 7-7 7':climb?ladderIcon:jumpIcon);
    padJog=false
   }
   if(water!==wet||sprint.hidden!==(wet||riding)){
@@ -115,14 +126,20 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const pad=BWPad.current(),label=wet?'Rise':boostLabel||'Jump';
   const jumpHint=touch&&!boostMode?BWPad.hint('jump','Space',pad):'';
   const key=climb&&BWPad.hint('jump','Space',pad);
-  const jumpText=climb?(!key?'Tap Jump':key.length<=5?'Press '+key:key)+'\nto climb':label+(jumpHint?' · '+jumpHint:'');
+  const action=climb==='shore'?'Step Ashore':'Climb Ladder';
+  const jumpText=climb?(touch?action:'Press '+(key&&key!=='Space'?key:'E / Space')+' to '+action):label+(jumpHint?' · '+jumpHint:'');
   if(caption.textContent!==jumpText){caption.textContent=jumpText;button.setAttribute('aria-label',jumpText)}
   const bind=wet&&BWPad.hint('crouch','C',pad),txt=bind?'Dive · '+bind:'↓ Dive';
   if(wet&&dive.textContent!==txt)dive.textContent=txt;
   const tap=diveTap;diveTap=false;
   return !wet||paused?0:jumpID!==null||pressed.has('Space')||BWPad.pressed('jump',pad)?1:down||pressed.has('KeyC')||BWPad.pressed('crouch',pad)?-1:tap?-2:0
  }
- const unpress=()=>{jumpID=null;button.style.transform='';button.style.backgroundColor='#071e39a8'};
+ const unpress=()=>{jumpID=null;button.style.transform='';button.style.backgroundColor=ledge?'#0d4856f2':'#071e39a8'};
+ on(button,'click',e=>{
+  // Pointer controls fire on press. A focused button or assistive device
+  // can instead emit just a keyboard click, with no preceding pointerdown.
+  if(!e.detail&&ledge&&!paused&&!ascending)jump=true
+ });
  on(button,'pointerdown',e=>{
   if(paused||e.button!==0)return;
   e.preventDefault();if(boostMode)boostTap=true;else jump=true;jumpID=e.pointerId;button.style.transform='scale(.92)';button.style.backgroundColor='#195279e0';

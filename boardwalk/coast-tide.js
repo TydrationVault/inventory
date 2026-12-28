@@ -38,7 +38,7 @@ function ripple(x,z){
  let amp=ease((z-.5)/6)*ease((56-z)/6)*ease((abs(x)-6)/3);
  if(x< -73)return 0;
  amp*=ease((x+73)/5);
- if(x< -60)amp*=ease(max(z-22,x+62)/4);
+ if(x< -60)amp*=ease(max(z-31,x+62)/4);
  if(!amp)return 0;
  for(const b of mask){
   const d=max(b[0]-x,x-b[1],b[2]-z,z-b[3]);

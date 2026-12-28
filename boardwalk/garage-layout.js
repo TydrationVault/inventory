@@ -1,10 +1,20 @@
-// Local +Z opens towards the promenade stairs. The pit exits to the west.
-// Keep models, collision strips and the point of service in the same frame.
-export const garage={x:-69.5,z:14,yaw:Math.PI*.75};
-export const pickup=[-72,8],apron=[-78,8.8];
-// Point along the opening, two metres short of the arch to allow for
-// turning radius on the way to the bridge.
-export const pitYaw=Math.atan2(-10,-4);
+import {circuit} from './terrain518.js';
+// The open face looks down the sand toward the courts, across the
+// promenade-to-marina footpath. The pickup leads into the near gantry.
+export const garage={x:-69,z:26,yaw:Math.PI/2};
+export const pickup=[-66.525,20];
+// One cubic joins the bay to the +Z start tangent. The tread, arrows,
+// pickup orientation and race approach corridor use this same geometry.
+const a1=[-69.5,13],a2=[-82,4.5];
+export const pitYaw=Math.atan2(a1[0]-pickup[0],pickup[1]-a1[1]);
+export function pitCurve(t,d=0){
+ const [x,z]=pickup,[u,v]=a1,[m,n]=a2,[X,Z]=circuit[0],a=1-t;
+ const value=(p,q,r,s)=>a*a*a*p+3*a*a*t*q+3*a*t*t*r+t*t*t*s;
+ const tangent=(p,q,r,s)=>a*a*(q-p)+2*a*t*(r-q)+t*t*(s-r);
+ const dx=tangent(x,u,m,X),dz=tangent(z,v,n,Z),h=Math.hypot(dx,dz);
+ return [value(x,u,m,X)-d*dz/h,value(z,v,n,Z)+d*dx/h]
+}
+export const approach=[pickup,pitCurve(.34),pitCurve(.72),circuit[0]];
 export const parked=[[-3.12,4.68],[2.32,4.68],[4.25,4.68]];
 const {x,z,yaw}=garage,c=Math.cos(yaw),s=Math.sin(yaw);
 export function localBay(u,v){return [x+u*c+v*s,z+v*c-u*s]}
@@ -18,6 +28,7 @@ export function atCounter(m){
 export function bay(l,r,t,b,lo,hi){
  const corners=[localBay(l,t),localBay(l,b),localBay(r,b),localBay(r,t)];
  const left=Math.min(...corners.map(p=>p[0])),right=Math.max(...corners.map(p=>p[0]));
+ if(Math.abs(c)<1e-8)return [[left,right,z-r,z-l,lo,hi]];
  const n=Math.ceil((right-left)/.30);
  return Array.from({length:n},(_,i)=>{
   const a=left+(right-left)*i/n,d=left+(right-left)*(i+1)/n,depths=[];

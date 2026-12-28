@@ -1,6 +1,6 @@
 // All scenery uses the coast texture atlas. Reuse the repeated trim and
 // geometry on each beach without adding lights, shadows or frame updates.
-import {courts,courtBenches,duneCenters,dunePalms,driftwood,duneLogs} from './shore-layout.js';
+import {courts,courtYaw,courtBenches,duneCenters,dunePalms,driftwood,duneLogs} from './shore-layout.js';
 import {sandRise} from './coast-tide.js';
 
 import {hubBoxes,hubRoofs,paths,cabins,umbrellas} from './hub-layout.js';
@@ -20,8 +20,8 @@ function checkPlacements(){
  const own=new Set([...hubBoxes,...hubRoofs]);
  reserve('Existing buildings and furniture',[...solids,...roofs].filter(b=>!own.has(b)&&b[3]>0&&b[2]<60));
  reserve('Walkway',paths.map(b=>b.concat([.01,2.27])));
- for(const [i,[x,z]]of courts.entries())reserve('Court '+i,[footprint(x,z,0,8.04,4.54,2.94)]);
- for(const [i,[x,z]]of courtBenches.entries())reserve('Court bench '+i,[footprint(x,z,0,1.36,.425,1)]);
+ for(const [i,[x,z]]of courts.entries())reserve('Court '+i,[footprint(x,z,0,4.54,8.04,2.94)]);
+ for(const [i,[x,z]]of courtBenches.entries())reserve('Court bench '+i,[footprint(x,z,0,.425,1.36,1)]);
  for(const [i,[x,z,a]]of cabins.entries())reserve('Cabana '+i,[footprint(x,z,0,1.59,1.46,3.35,a)]);
  for(const [i,[x,z]]of umbrellas.entries())reserve('Parasol '+i,[footprint(x,z,0,1.51,1.51,2.92)]);
  for(const [i,[x,z,a,k]]of dunePalms.entries())reserve('Palm '+i,[footprint(x,z,0,.26*k,.26*k,4.64*k,a)]);
@@ -150,14 +150,20 @@ function sunbleachedLog(b){
  b.tube(.183,.146,.113,.508,.27,.286,.081,.034,silverwood,7);
  b.tube(1.31,.116,-.021,1.316,.116,-.021,.096,.096,bark,8)
 }
+// Keep low grasses out of doorways, gaming surfaces and planks.
+const noGrass=[...paths,...solids.filter(q=>q[4]<.59&&q[2]<60&&q[3]>0),
+ ...courts.map(([x,z])=>[x-4.12,x+4.12,z-8.12,z+8.12])];
+const onSand=(x,z)=>!noGrass.some(([l,r,t,b])=>x>l-.22&&x<r+.22&&z>t-.22&&z<b+.22);
 export function sportsAndDunes(kit,tuft){
  checkPlacements();
  const west=kit.build('Beach walk • Twin volleyball courts');
- for(const [x,z] of courts)west.repeat('Beach volleyball nets and lines',x,0,z,0,court);
+ for(const [x,z] of courts)west.repeat('Beach volleyball nets and lines',x,0,z,courtYaw,court);
  for(const [x,z,a] of courtBenches)west.repeat('Courtside timber benches',x,0,z,a,courtBench);
  west.finish();
  const b=kit.build('Beach walk • Dune islands');
- const add=(id,x,z,a,make,k)=>b.repeat(id,x,sandRise(x,z),z,a,make,k);
+ const add=(id,x,z,a,make,k)=>{
+  if(make!==tuft||onSand(x,z))b.repeat(id,x,sandRise(x,z),z,a,make,k)
+ };
  for(const [x,z,a,k] of dunePalms)add('Coconut palms',x,z,a,fanPalm,k);
  for(const [x,z,a,k] of driftwood)add('Salt-worn driftwood',x,z,a,sunbleachedLog,k);
  // Grass follows the rendered triangles. Open spaces between arcs stay
@@ -173,6 +179,15 @@ export function sportsAndDunes(kit,tuft){
    const a=tau*i/6;
    add('Sea oat arcs',x+.469*Math.cos(a),z+.469*Math.sin(a),a,tuft,.646+.142*Math.cos(i*1.8))
   }
+ }
+ // Salt-tolerant grass takes root on the lee side of the logs, along
+ // court sidelines and beyond the three stair landings. Same draw batch.
+ const beds=[...driftwood.map(([x,z,a,k])=>[x+.58*Math.sin(a),z+.58*Math.cos(a),a,k]),
+  ...courts.flatMap(([x,z])=>sides.flatMap(s=>[[x-1.14,z+s*8.73,.12,.81],[x+4.82,z+s*7.42,1.42,.7],[x-4.84,z+s*7.47,-1.14,.68]])),
+  ...[-55,-8.65,36].flatMap(x=>sides.map(s=>[x+3.87*s,2.73,.93*s,.87]))];
+ for(const [i,[x,z,yaw,size]] of beds.entries())for(let j=-3;j<=3;j++){
+  const u=j*.27*size,v=.185*Math.sin(1.91*j+i);
+  add('Sea oat arcs',x+u*Math.cos(yaw)+v*Math.sin(yaw),z-u*Math.sin(yaw)+v*Math.cos(yaw),i+.768*j,tuft,size*(.78+.206*Math.sin(i+j)))
  }
  return b.finish()
 }

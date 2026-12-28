@@ -1807,6 +1807,7 @@ export function arenaFacade(env){
  }
  function hallMenu(){
   card('Arena menu');
+  if(window.quests517)lane(['Harbor Book',()=>{hide();window.quests517?.book()},'How to Play',()=>{hide();window.quests517?.howto?.()}]);
   btn(menu,'Players',showPlayers12,'wide');
   btn(menu,'Voice settings',()=>{hide();api.voiceSettings()},'wide');
   btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
@@ -2001,13 +2002,15 @@ export function arenaFacade(env){
   const key=BWPad.hint('interact','E');
   const text=key?key+' · '+t:t;
   if(action.textContent!==text)action.textContent=text;
-  const bubble=context&&menu.hidden&&!mounted();
+  // Use the same offer timeout as the beach. E and the Menu remain available.
+  const quiet=window.quests517?.coachPrompt18?.(f===trainer);
+  const bubble=context&&menu.hidden&&!mounted()&&!quiet;
   if(closeHint!==context){
    if(context&&help){help=false;msg.textContent='';clearTimeout(fade)}
    closeHint=context
   }
   if(prompt.hidden===!!bubble)prompt.hidden=!bubble;
-  if(action.hidden!==!!bubble)action.hidden=!!bubble;
+  if(action.hidden!==!!(bubble||quiet))action.hidden=!!(bubble||quiet);
   if(bubble){
    const label=(key?key+'   ·   ':'')+context;
    if(prompt.textContent!==label)prompt.textContent=label
@@ -2356,7 +2359,14 @@ export function arenaFacade(env){
   const a=fighting?p:here;
   return Math.hypot(Math.max(0,Math.abs(a.x)-ringX),a.y-deck,Math.max(0,Math.abs(a.z)-ringZ))
  }
- window.openArena516=start;window.hall516={zoomFight,place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
+ window.openArena516=start;window.hall516={
+  coach18(){
+   if(!inside||fighting||!menu.hidden||!local||watching()||mounted())return null;
+   const p=local.pivot.position;
+   if(p.y>.4||Math.hypot(p.x+counterX,p.z-counterZ)>4.4)return null;
+   return {camera,position:[-counterX,1.91,counterZ+.73]}
+  },
+  zoomFight,place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
  return {tick,dispose,voiceRange,hasVisitor:id=>peers.has(id)}
 }
 
