@@ -72,13 +72,13 @@ export function watchPlayers({root,cam,others,signal,owner,authorize,publicActor
   if(!who)return null;
   if(!available()||peer(who.id)!==who){end('Stopped watching.');return null}
   const p=who.position,pose=who.sea;
-  const vehicle=pose==='ski'||pose==='atv'||pose==='rescue'||pose==='sail'||pose==='surfboard';
+  const vehicle=pose==='ski'||pose==='atv'||pose==='rescue'||pose==='sail'||pose==='surfboard'||pose==='kayak';
   const swim=pose==='swim'||pose==='paddle';
   // The pose code travels separately from the wheels' actual height.
   // At the figure-eight crossing both levels have the same horizontal
   // coordinates, so a gate reset can also be a purely vertical snap.
   const feet=pose==='atv'?who.pivot.position.y:p.y;
-  const level=feet+(swim?.36:pose==='sail'?2:vehicle?1.24:1.12-.3*(who.low||0));
+  const level=feet+(swim?.36:pose==='sail'?2:pose==='kayak'?.89:vehicle?1.24:1.12-.3*(who.low||0));
   const snap=!reach||Math.hypot(p.x-priorX,p.z-priorZ)>5||Math.abs(level-height)>2.8;
   priorX=p.x;priorZ=p.z;
   if(snap){yaw=who.face;height=level;offset=0}

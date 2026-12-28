@@ -14,7 +14,7 @@ const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const turn=(a,b)=>atan2(sin(b-a),cos(b-a));
 const cap=13.26,gravity=9.81;
 export function rentalSpeed(kind,boosted=false){
- return (kind==='surfboard'?4.72:kind==='atv'?5.27:6.63)*(boosted?2:1)
+ return (kind==='kayak'?2.8:kind==='surfboard'?4.72:kind==='atv'?5.27:6.63)*(boosted?2:1)
 }
 export function createRide(kind,{x,z,yaw=0,speed=0,shoreRide=false}){
  return {kind,x,z,yaw,speed,steer:0,slip:0,vx:sin(yaw)*speed,vz:-cos(yaw)*speed,
@@ -132,6 +132,19 @@ function quad(s,ramps){
   const v=s.struts[i]+=((axle-s.wheels[i])*1480-s.struts[i]*52)*STEP;
   s.wheels[i]+=v*STEP
  }
+}
+// Paddle strokes can turn a stationary kayak. Ease off the throttle and
+// the hull glides straight, with stronger resistance to sideways drift.
+function paddle(s,gas,boost){
+ const goal=gas*(gas<0?1.65:rentalSpeed('kayak',boost));
+ const braking=gas*s.speed<0;
+ const v=toward(s.speed,goal,STEP*(braking?4.1:abs(gas)>.02?(boost?2.9:2.1):.41+.39*abs(s.speed)));
+ s.rate=close(s.rate,s.steer*(1.95-.077*abs(v)),11);
+ s.yaw+=s.rate*STEP;
+ const S=sin(s.yaw),C=cos(s.yaw),slip=close(s.slip,-.17*v*s.rate,8.3);
+ s.vx=v*S+slip*C;
+ s.vz=-v*C+slip*S;
+ s.lean=close(s.lean,.21*s.steer*min(1,abs(v)/2),8)
 }
 function wipeout(s){
  s.mode=2;s.wipe=1.57;s.stance=0;s.air=false;s.vy=0;
@@ -277,9 +290,10 @@ const open=()=>true,flat=[];
 export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  s.steer=close(s.steer,signed(steer),s.padCarve?21:s.kind==='surfboard'?7.2:11.55);
  s.throttle=gas=signed(gas);s.contact*=.957;
- const jet=s.kind==='ski',board=s.kind==='surfboard';
+ const jet=s.kind==='ski',board=s.kind==='surfboard',kayak=s.kind==='kayak';
  if(s.kind==='atv')s.dirt=ramps===tables&&dirt(s.x,s.z);
- if(s.beaching)coast(s,jet);
+ if(kayak)paddle(s,gas,boost);
+ else if(s.beaching)coast(s,jet);
  else if(board)surf(s,gas,boost,time);else powered(s,gas,boost,jet);
  const speed=hypot(s.vx,s.vz);
  if(speed>cap){s.vx*=cap/speed;s.vz*=cap/speed}
@@ -287,9 +301,9 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  const S=sin(s.yaw),C=cos(s.yaw);
  s.speed=s.vx*S-s.vz*C;s.slip=s.vx*C+s.vz*S;
  if(abs(s.yaw)>PI)s.yaw=atan2(S,C);
- if(s.shoreRide&&!board&&!s.air&&(s.beaching||(jet?s.z<=shoreline:s.z>=shoreline+1.05))){
+ if(s.shoreRide&&!board&&!kayak&&!s.air&&(s.beaching||(jet?s.z<=shoreline:s.z>=shoreline+1.05))){
   groundRide(s,jet)
- }else if(jet||board)hull(s,time,board);else quad(s,ramps);
+ }else if(jet||board||kayak)hull(s,time,board||kayak);else quad(s,ramps);
  return s
 }
 export function driveRide(s,dt,steer,gas,boost,time,canGo=open,ramps=flat){

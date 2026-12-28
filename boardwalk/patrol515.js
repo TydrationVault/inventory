@@ -16,11 +16,15 @@ import * as T from './three.js?v=18a1fb25';
 import {batch,sign} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentalBoard173} from './surfer.js?v=2612271115';
+import {rentalKayak23} from './kayak23.js';
+import {surfLaunch,surfWest,kayakLaunch} from './beach.js?v=7f56554600';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
-const boardShore173={x:65,z:59.04},boardWater173={x:65,z:61.2};
+const point23=([x,z])=>({x,z});
 const mack={x:-38,z:48.3},atv={x:pit[0],z:pit[1]},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:meetKai[0],z:meetKai[1]};
-const pickups={atv,ski,surfboard:boardShore173},launches={atv,ski:dock,surfboard:boardWater173};
+const pickups={atv,ski,surfboard:point23(surfLaunch),surfWest:point23(surfWest),kayak:point23(kayakLaunch)};
+const launches={atv,ski:dock};
+for(const k of ['surfboard','surfWest','kayak'])launches[k]={x:pickups[k].x,z:61.2};
 const {PI,cos,sin}=Math,tau=PI*2,distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const ink=0x102b40,red=0xe93438,white=0xfff8df,gold=0xffc335;
 function node(parent,name,x=0,y=0,z=0){
@@ -108,11 +112,15 @@ function markers516(parent){
 
 // The boarding point is on the dry finger. The hull floats in the slip
 // alongside it. Bake the gold trail into one unlit mesh so it reads at night.
-function boardingSpot(parent){
+function boardingSpot(parent,kayak=false){
  const b=batch();
  function dot(x,z,r,y){
   b.tube(x,y,z,x,y+.013,z,r+.048,r+.048,0x473620,20);
   b.tube(x,y+.014,z,x,y+.021,z,r,r,0xffdb31,20)
+ }
+ if(kayak){
+  dot(pickups.kayak.x,pickups.kayak.z,.5,.026);
+  const spot=b.mesh(parent,true);spot.name='Beach Rentals · kayak launch';return spot
  }
  for(let i=0;i<5;i++)dot(-62,54.7+i*1.28,.17,.068+Math.min(.86,(.7+i*1.28)*.86/6));
  for(let i=0;i<6;i++)dot(-62+1.27*i,61,.19,.89);
@@ -280,9 +288,14 @@ export function patrol515(env){
  const garage=vehicle(root,false,env.signal),mooring=vehicle(root,true,env.signal),riders=new Map();
  garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=Math.PI-pitYaw;
  mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=PI/2;
- const rentalDeck173=rentalBoard173(root,true);
- rentalDeck173.position.set(boardShore173.x,1.14,boardShore173.z+.72);
- rentalDeck173.rotation.set(-PI/2+.18,0,.08);
+ const kayakDot=boardingSpot(root,true);
+ function display(k){
+  const deck=rentalBoard173(root,true);
+  deck.position.set(pickups[k].x,1.14,pickups[k].z+.72);
+  deck.rotation.set(-PI/2+.18,0,.08);
+  return deck
+ }
+ const eastDeck=display('surfboard'),westDeck=display('surfWest');
  const carried=new Map();
  function carry(a,on,t){
   let girl=carried.get(a);
@@ -293,16 +306,22 @@ export function patrol515(env){
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski · Yellow dock marker'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
  let stage='idle',mount=null,rental=null,resetNumber=0;
- function pickup(kind){
-  const point=pickups[kind];
+ // New Beach Rentals boards use the west break. Without a preferred
+ // shore, an existing booking can still collect a board at either rack.
+ function pad(kind,key){
+  if(kind!=='surfboard')return kind;
+  return key==='surfWest'||(!key&&m.x<0)?'surfWest':'surfboard'
+ }
+ function pickup(kind,key){
+  const point=pickups[pad(kind,key)];
   return !!point&&!inside()&&!mount&&!player.air?.flying&&
    (kind!=='ski'||street.valid(m.x,m.z)?.[1]==='wood')&&distance(m,point)<(kind==='atv'?2.38:kind==='ski'?2.18:1.92)
  }
- function board(kind,remaining,finish,reboard=false){
+ function board(kind,remaining,finish,reboard=false,key){
   // The host calls reboard only after verifying a still-active booking.
-  if(!['atv','ski','surfboard'].includes(kind)||!(remaining>0&&remaining<=300000)||rejoin()||
-   inside()||mount||player.air?.flying||(!reboard&&!pickup(kind)))return false;
-  rental={finish,held:false,end:performance.now()+remaining,clock:Date.now()+remaining};
+  if(!['atv','ski','surfboard','kayak'].includes(kind)||!(remaining>0&&remaining<=300000)||rejoin()||
+   inside()||mount||player.air?.flying||(!reboard&&!pickup(kind,key)))return false;
+  rental={finish,pad:pad(kind,key),held:false,end:performance.now()+remaining,clock:Date.now()+remaining};
   mount=kind;
   return respawn()
  }
@@ -320,7 +339,7 @@ export function patrol515(env){
  function place(point,yaw){
   m.x=point.x;m.z=point.z;m.y=point===ski?.86:0;m.yaw=yaw;m.moving=false;
   state=mount?createRide(mount,m):null;
-  if(state)state.shoreRide=!!rental&&mount!=='surfboard';
+  if(state)state.shoreRide=!!rental&&(mount==='atv'||mount==='ski');
   if(mount==='atv'){state.y=point.y??terrain(m.x,m.z);m.y=state.y}
   resetNumber++;face(yaw)
  }
@@ -328,16 +347,16 @@ export function patrol515(env){
   if(!rental||!mount||inside())return false;
   if(timeLeft()<=0){dismount(true);return false}
   const start=gate&&Number.isFinite(gate.x+gate.z+gate.yaw)?gate:null;
-  place(start||launches[mount],start?start.yaw:mount==='atv'?pitYaw:mount==='ski'?PI/2:PI);
+  place(start||launches[rental.pad],start?start.yaw:mount==='atv'?pitYaw:mount==='ski'?PI/2:PI);
   rental.held=false;
   audio.cue?.('land');if(mount!=='atv')audio.splash?.();
   changed();return true
  }
  function dismount(expired=false){
   if(!rental)return;
-  const {finish}=rental,kind=mount;
+  const {finish,pad}=rental,kind=mount;
   mount=null;rental=null;
-  place(pickups[kind],kind==='ski'?-PI/2:0);
+  place(pickups[pad],kind==='ski'?-PI/2:0);
   audio.cue?.('land');
   finish(false,expired,false,kind==='ski');changed()
  }
@@ -433,11 +452,11 @@ export function patrol515(env){
  function peer(a,s,t,dt=.016){
   carry(a,s==='rescueCarry'||a===player&&stage==='saved',t);
   if(!a?.pivot)return;
-  if(!['atv','ski','rescue','surfboard'].includes(s)){remove(a);return}
+  if(!['atv','ski','rescue','surfboard','kayak'].includes(s)){remove(a);return}
   const boat=s!=='atv',kind=s==='rescue'?'ski':s;
-  if(riders.has(a)&&(riders.get(a).boat!==boat||!!riders.get(a).board!==(s==='surfboard')))remove(a);
+  if(riders.has(a)&&riders.get(a).motion.kind!==kind)remove(a);
   if(!riders.has(a)){
-   const model=s==='surfboard'?rentalBoard173(a.pivot):vehicle(a.pivot,boat,env.signal);
+   const model=s==='kayak'?rentalKayak23(a.pivot):s==='surfboard'?rentalBoard173(a.pivot):vehicle(a.pivot,boat,env.signal);
    model.motion=createRide(kind,a.pivot.position);riders.set(a,model)
   }
   const ride=riders.get(a),motion=a===player?state:a.state518||ride.motion;
@@ -472,7 +491,10 @@ export function patrol515(env){
   if(!root.visible){remove(player);return}
   updateGuard(m,t,dt,cam);
   boarding.visible=mount!=='ski'&&distance(m,ski)<68;
-  garage.base.visible=mount!=='atv';mooring.base.visible=mount!=='ski';rentalDeck173.visible=mount!=='surfboard';
+  garage.base.visible=mount!=='atv';mooring.base.visible=mount!=='ski';
+  eastDeck.visible=rental?.pad!=='surfboard';
+  westDeck.visible=rental?.pad!=='surfWest'&&distance(m,pickups.surfWest)<68;
+  kayakDot.visible=mount!=='kayak'&&distance(m,pickups.kayak)<68;
   if(mooring.base.visible)mooring.animate(t,0,false);
   lost.visible=stage==='swimmer';
   if(lost.visible){
@@ -491,6 +513,7 @@ export function patrol515(env){
  }
  const api={near,goal,set,tick,pickup,board,dismount,timeLeft,get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
+  get pickup23(){return rental&&pickups[rental.pad]},
   get level518(){return state?.y||0},get vehicle(){return mount},get velocity(){return state?Math.hypot(state.vx,state.vz):0},
   boost,drive,get state(){return state},packet:()=>packRide(state),
   get stunt(){return mount==='atv'&&(state?.ramp||state?.air)?{y:state.y,tilt:state.pitch,u:Math.min(1,state.airTime)}:null},

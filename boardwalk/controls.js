@@ -5,8 +5,32 @@ export function radial(x,y,d){
   const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=d)return [0,0];
   const a=Math.min(1,(n-d)/(1-d))/n;return [x*a,y*a]
  }
+// Both exploration controllers call this once per frame on dead-zoned axes.
+// The original push may still be held during the click. Its release is part
+// of that gesture. A fresh deflection always belongs to manual movement.
+export function sprintLatch(){
+ let active=false,free=false,ux=0,uy=0,low=0;
+ function reset(){active=free=false;low=0}
+ function update(x,y,click,allow){
+  if(!allow){reset();return false}
+  if(!active){
+   if(!click||y>=0||Math.abs(x)>-y)return false;
+   low=Math.hypot(x,y);ux=x/low;uy=y/low;active=true
+  }else if(click)reset();
+  else if(!x&&!y)free=true;
+  else{
+   const along=x*ux+y*uy;
+   // Cancel on a turn, reversal or renewed push even if the controller
+   // skipped the exact centre sample. Tolerate wobble on spring return.
+   if(free||along<=0||Math.abs(x*uy-y*ux)>.14||along>low+.14)reset();
+   else low=Math.min(low,along)
+  }
+  return active
+ }
+ return {update,reset,get active(){return active}}
+}
 export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
- let paused=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
+ let paused=false,blurred=false,drag=null,thumb=null,dx=0,dy=0,rx=0,ry=0,menu=false;
  const pressed=new Set(),stick=document.createElement('div');
  stick.style.cssText='position:absolute;left:max(clamp(16px,7%,66px),env(safe-area-inset-left));--floor:calc(clamp(12px,25vh - 88px,40px) + env(safe-area-inset-bottom));bottom:var(--floor);--size:clamp(96px,54vh - 64px - var(--floor),146px);width:var(--size);height:var(--size);box-sizing:border-box;border:1.5px solid #ffffff9c;border-radius:50%;background:#07173140;box-shadow:inset 0 0 0 7px #ffffff0f;pointer-events:none;display:none';
  const dot=document.createElement('div');
@@ -22,7 +46,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  // Only real input starts a hold. Check the clock on release as well as
  // on animation frames, so a slow frame cannot miss the three-second mark.
  const holdMs=3000;
- let holdStart=null,autoRun=false,padRun=0;
+ let holdStart=null,autoRun=false;
+ const padRun=sprintLatch();
  // The host exposes its API as a global lexical const in the classic script.
  const visit=()=>typeof BWK==='undefined'?window.BWK?.api:BWK?.api;
  function canAutoPad(){
@@ -41,7 +66,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   dot.firstChild.style.display=mode!=='idle'?'block':'none';
   dot.style.backgroundColor=mode!=='idle'?'#9bf8df':'#fffc'
  }
- function disarm(){holdStart=null;autoRun=false;padRun=0;indicate()}
+ function disarm(){holdStart=null;autoRun=false;padRun.reset();indicate()}
  function cancelRun(){
   thumb=null;dx=dy=0;dot.style.transform='';disarm()
  }
@@ -66,10 +91,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  }
  let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  let ledge=false,ascending=false,crouch=false,crouchHeld=true,jump=false,padHeld=true,jumpID=null;
- let padIndex=null,padRevision=BWPad.revision,jogHeld=false,waitForNeutral=false,padCarve=false,fullForward=false,zoomReady=true;
+ let padIndex=null,padRevision=BWPad.revision,jogHeld=false,padCarve=false,analog=false,zoomReady=true;
  function releasePad(){
-  if(padRun)disarm();
-  boostPad=false;padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;waitForNeutral=padCarve=fullForward=zoomReady=false
+  if(padRun.active)disarm();
+  boostPad=false;padIndex=null;crouch=false;padHeld=menu=jogHeld=crouchHeld=true;padCarve=analog=zoomReady=false
  }
  const button=document.createElement('button');
  button.type='button';button.setAttribute('aria-label','Jump');button.dataset.bwJump='true';
@@ -202,7 +227,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(e.cancelable)e.preventDefault();
   onZoom(clamp(delta*units,-180,180)*.00145)
  },{signal,passive:false,capture:true});
- on(window,'blur',reset);on(window,'pagehide',reset);on(document,'visibilitychange',reset);
+ on(window,'blur',()=>{blurred=true;reset()});on(window,'focus',()=>{blurred=false});on(window,'pagehide',reset);on(document,'visibilitychange',reset);
  on(document,'focusin',e=>{if(e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]'))reset()});
  signal.addEventListener('abort',()=>{paused=true;reset();stick.remove();button.remove()},{once:true});
  on(window,'keydown',e=>{
@@ -327,7 +352,8 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   });
  }
  function poll(dt,vehicle=null){
-  padCarve=false;
+  padCarve=analog=false;
+  const blocked=paused||blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
   let jogClick=false;
   const pad=BWPad.current(),index=pad?(pad.index??0):null;
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
@@ -336,7 +362,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    const b=BWPad.pressed('menu',pad),south=BWPad.pressed('jump',pad),j=BWPad.pressed('jog',pad);
    const low=BWPad.pressed('crouch',pad);
    const closer=BWPad.pressed('zoomin',pad),farther=BWPad.pressed('zoomout',pad);
-   if(!paused&&!document.hidden){
+   if(!blocked){
     if(b&&!menu){cancelRun();endLook();onMenu()}
     else if(!b){
      if(south&&!padHeld)jump=true;
@@ -353,7 +379,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    }
    menu=b;padHeld=south;jogHeld=j;crouchHeld=low
   }
-  if(paused||document.hidden){if(thumb||autoRun||holdStart!==null)cancelRun();jump=false;return [0,0,0,0,0,0]}
+  if(blocked||paused){if(thumb||autoRun||holdStart!==null)cancelRun();jump=boostTap=boostPad=false;return [0,0,0,0,0,0]}
   let [x,y]=radial(dx,dy,.08);
   const key=k=>+pressed.has(k);
   let mx=key('KeyD')-key('KeyA'),my=key('KeyS')-key('KeyW');
@@ -361,22 +387,16 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(pad){
    const a=pad.axes||[],d=s.deadzone/100;
    const [j,k]=radial(a[0],a[1],d),[u,v]=radial(a[2],a[3],d);
-   // A tap works from rest. Preserve the older push-and-click gesture,
-   // but consume the entire cancelling gesture until the stick is neutral.
-   // The right stick is always independent of the movement latch.
-   const centred=!j&&!k;
-   if(centred)waitForNeutral=false;
-   if(padRun){
-    if(jogClick||vehicle||!canAutoPad()||(!centred&&(padRun===2||k>=0||Math.abs(j)>-k))){
-     disarm();waitForNeutral=!centred
-    }else if(centred)padRun=2
-   }else if(jogClick&&!vehicle&&canAutoPad()&&!mx&&!my&&!pressed.has('ShiftLeft')&&!pressed.has('ShiftRight')){
-    crouch=false;holdStart=null;padRun=centred?2:1;autoRun=true;indicate();
-    visit()?.say?.('Auto-sprint on · Steer with the right stick. Nudge the left or press '+BWPad.prompt('jog',pad)+' to stop.',2800)
+   const centred=!j&&!k,wasRunning=padRun.active;
+   const running=padRun.update(j,k,jogClick,(wasRunning||jogClick)&&!vehicle&&!mx&&!my&&
+    !pressed.has('ShiftLeft')&&!pressed.has('ShiftRight')&&canAutoPad());
+   if(running&&!wasRunning){
+    crouch=false;holdStart=null;autoRun=true;indicate();
+    visit()?.say?.('Auto-sprint on · Steer with the right stick. Move the left stick or press '+BWPad.prompt('jog',pad)+' to cancel.',2800)
    }
-   if(!padRun&&(!centred||jogHeld))disarm();
-   fullForward=!waitForNeutral&&k<0&&a[1]<=(fullForward?-.83:-.92);
-   if(!waitForNeutral&&!padRun){
+   if(!running){
+    if(wasRunning||!centred||jogHeld)disarm();
+    analog=!vehicle&&!thumb&&!mx&&!my&&!centred;
     if(vehicle==='ski'&&!thumb&&!mx&&!my&&(!centred||BWPad.mode()==='pad')){
      // Circular gamepad travel used to divide both throttle and steering
      // on a diagonal, then the hull multiplied them together. Let each axis
@@ -395,10 +415,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const sprinting=autoRun||!!thumb&&dy<-.85;
   if(autoRun){x=0;y=-1}else{x+=mx;y+=my}
   if(jump||sprinting)crouch=false;
-  const jog=!crouch&&(sprinting||fullForward||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
+  const jog=!crouch&&(sprinting||analog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   const n=padCarve?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
   rx=ry=0;return result
  }
- return {swim,poll,get padSprint(){return !!padRun},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
+ return {swim,poll,get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}
 }

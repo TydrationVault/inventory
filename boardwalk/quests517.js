@@ -267,8 +267,15 @@ export function quests517(kit,first){
   const s={available:'open',waiting:'wait',needs:'wait'}[q.state]||q.state||'';
   const steps=list(q.steps).map((p,i)=>{
    const need=Number(p.need)||1,have=Math.min(need,Number(p.have??p.n)||0);
-   const atv=q.id==='mack-07'&&i===0&&p.where==='rentals';
-   return {...p,text:menuWords(p.text),where:atv?'atvShop':p.where,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event:p.event||list(p.ways)[0]?.event,done:!!p.done||have>=need}
+   const ways=list(p.ways),visit=ways.find(w=>w.event==='visit')?.match?.place;
+   // Old cards did not expose the vehicle of a paid boarding step.
+   const rental=ways.find(w=>w.event==='rental')?.match;
+   const board=rental?.phase==='board'?rental.kind:i===0?({'mack-07':'atv','mack-10':'ski'})[q.id]:null;
+   const discover=q.id==='mack-01'&&i===3;
+   const either=q.id==='mack-15'&&i===3;
+   const where=discover?'skiLaunch':board==='atv'?'atvShop':board==='ski'||either?'marina':p.where||(typeof visit==='string'?visit:null);
+   const text=discover?'Find the jet skis at the marina':menuWords(p.text);
+   return {...p,board,either,discover,text,where,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event:p.event||list(p.ways)[0]?.event,done:!!p.done||have>=need}
   });
   return {...q,offer:menuWords(q.offer),teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
  }
@@ -284,6 +291,12 @@ export function quests517(kit,first){
  function take(d){
   st=d;skew=Date.parse(d.now)-Date.now()||0;remember(d);
   quests=list(d.quests).map(normal);by=new Map(quests.map(q=>[q.id,q]));
+  // Server stop identities supersede this device's cache, including after a
+  // reset or a visit made on another device. Older cards still use the cache.
+  for(const q of quests)if(q.state==='active')for(const s of q.steps)if(tour(s)){
+   const seen=s.ways.find(w=>w.event==='visit')?.seen;
+   (been[q.id]||={})[s.i]=Array.isArray(seen)?[...seen]:beenAt(q,s).slice(0,s.have)
+  }
   people=new Map(list(d.people).map(p=>[p.id,p]));
   const badges={};
   for(const id of ORDER){
@@ -371,7 +384,7 @@ export function quests517(kit,first){
   // back to its person at the end. A stop the player chose stays.
   if(t&&o){
    const moved=o.state==='active'&&(t.state!==o.state||current(o)?.i!==current(t)?.i);
-   const mine=[led,aim(o),folk[t.person].key];
+   const mine=[led,aim(o),folk[t.person].key,...targets(current(o))];
    // A finished step always points again, also when the next one is at the
    // same place. A step without a place takes the old arrow away.
    if(moved&&(!S.target||mine.includes(S.target)))lead517(aim(t))
@@ -396,8 +409,7 @@ export function quests517(kit,first){
  // Stories about fish start at the shop until the free rod is in the bag.
  let led=null,rodless=false;
  const lead517=k=>{led=k||null;kit.aim(led)};
- // A step with several places leads on to the next one. Kept on this device
- // for each story, because the service only sends the number.
+ // Offline fallback for cards sent by older servers.
  const SEEN='bw_been517_'+S.id;
  let been={};
  try{been=JSON.parse(localStorage.getItem(SEEN))||{}}catch{}
@@ -418,19 +430,52 @@ export function quests517(kit,first){
   const at=(been[q.id]||={})[s.i]||=[];if(!at.includes(k))at.push(k);
   try{localStorage.setItem(SEEN,JSON.stringify(been))}catch{}
   const t=tracked();
-  if(t?.id===q.id&&current(t)?.i===s.i&&(!S.target||S.target===led||S.target===k))lead517(aim(t))
+  if(t?.id===q.id&&current(t)?.i===s.i&&!S.navOff&&!S.surf?.active&&(!S.target||S.target===led||S.target===k))lead517(aim(t))
+ }
+ const pickup23={atv:'quad',ski:'skiLaunch',surfboard:'surfLaunch'};
+ const discovery23=['skiLaunch','marina'];
+ function vehicle23(){
+  const ride=A.world()?.surf?.patrol;
+  return S.coast?.rental23||(ride?.rented?ride.vehicle:null)
+ }
+ function targets(s){
+  if(s?.discover||s?.board==='ski')return discovery23;
+  if(s?.either)return ['marina','skiLaunch','atvShop','quad'];
+  if(s?.board==='atv')return ['atvShop','quad'];
+  return tour(s)||[]
+ }
+ // Only redirect the obsolete pin saved by earlier releases. It is never a
+ // visit trigger for jet skis, even when the cached step says 'rentals'.
+ function oldRentalPin(s){
+  return S.target==='rentals'&&!S.navTouched&&(s?.discover||s?.board||s?.either)
+ }
+ function nearest23(keys){
+  const me=A.world()?.snapshot?.();
+  const range=k=>{const p=town.points[k];return p&&me?Math.hypot(p[0]-me.x,p[1]-me.z):0};
+  const best=keys.filter(valid).sort((a,b)=>range(a)-range(b))[0];
+  // Keep the current bearing across the bisector to avoid aim jitter.
+  return best&&keys.includes(S.target)&&valid(S.target)&&range(S.target)<=range(best)+1?S.target:best
+ }
+ function retarget23(){
+  const q=tracked(),s=q?.state==='active'?current(q):null;
+  if(!s||S.navOff||town.room||town.entering||S.surf?.active||window.hall516?.inside)return;
+  const keys=targets(s);
+  if(!keys.length||S.target&&S.target!==led&&!keys.includes(S.target)&&!oldRentalPin(s))return;
+  const k=aim(q);if(k&&k!==S.target)lead517(k)
  }
  function aim(q){
   if(q.state!=='active')return folk[q.person].key;
   const s=current(q);if(!s)return null;
   // A mission starts at its person. Its own route takes over from there.
   if(idle(s))return folk[s.npc].key;
-  const stopsLeft=tour(s);
-  if(stopsLeft){
-   const at=beenAt(q,s),me=A.world()?.snapshot?.(),far=k=>{const p=town.points[k];return p&&me?Math.hypot(p[0]-me.x,p[1]-me.z):0};
-   const k=stopsLeft.filter(k=>!at.includes(k)&&valid(k)).sort((a,b)=>far(a)-far(b))[0];
-   if(k)return k
+  if(s.discover)return vehicle23()==='ski'?'skiLaunch':nearest23(discovery23);
+  if(s.either){
+   const kind=vehicle23();
+   return kind==='ski'||kind==='atv'?valid(pickup23[kind]):nearest23(['marina','atvShop'])
   }
+  if(s.board&&vehicle23()===s.board)return valid(pickup23[s.board]);
+  const stopsLeft=tour(s);
+  if(stopsLeft)return nearest23(stopsLeft.filter(k=>!beenAt(q,s).includes(k)))||null;
   if(/^bay\d/.test(s.where||'')&&A.flag('rod517')?.()===false&&(s.event==='fish_landed'||list(s.ways).some(w=>w.event==='fish_landed'))){rodless=true;return 'bait'}
   return valid(s.where)
  }
@@ -446,9 +491,17 @@ export function quests517(kit,first){
  function nextUp(){
   // The story the player follows keeps the line. A finished one waits as a mark.
   const t=tracked(),errand=kit.errand?.();
-  if(t?.state==='ready')return {q:t,title:'Go back to '+nameOf(t.person),sub:'“'+t.title+'” is done. Collect your reward.',key:folk[t.person].key};
+  if(t?.state==='ready'){
+   const here=close2(t.person);
+   return {q:t,here,title:here?'Collect your reward from '+nameOf(t.person):'Go back to '+nameOf(t.person),sub:'“'+t.title+'” is done. Collect your reward.',key:folk[t.person].key}
+  }
   if(!t&&errand?.on&&errand.state!=='offer')return {errand:true,title:errand.state==='purchased'?'Bring the twine to Kai':'Help Kai with sail twine',sub:'First errand · Kai pays 15 tickets',key:errand.key};
-  if(t){const s=current(t);return {q:t,title:s?.text||t.title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key:aim(t)}}
+  if(t){
+   const s=current(t),key=aim(t);
+   const destination=({skiLaunch:'the pickup circle',marina:'the marina'})[key];
+   const title=s?.discover&&destination?'Find jet skis at '+destination:s?.text||t.title;
+   return {q:t,title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key}
+  }
   const open=ORDER.flatMap(ofPerson).filter(q=>q.state==='open'),n=opening()||open.find(q=>!q.optional)||open[0];
   if(n)return {q:n,title:n.id==='kai-01'?'Follow the gold trail to Kai':nameOf(n.person)+' has a story for you',sub:'“'+n.title+'” · '+pay(n.reward),key:folk[n.person].key};
   const wait=quests.filter(q=>q.state==='wait'&&q.opens_at).sort((a,b)=>opensAt(a)-opensAt(b))[0];
@@ -487,7 +540,17 @@ export function quests517(kit,first){
   const raw=typeof how==='string'?how:how?.[pad?'pad':touch?'touch':'kb']||how?.kb||how?.touch||'';
   const more=event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
   let line=raw;
-  if(event==='sit'||event==='emote'){
+  if(s.discover){
+   line='Reach the yellow pickup circle at the first dock or visit the marina counter. No rental needed.'
+  }else if(s.either){
+   line='Visit the marina for a jet ski or ATV Rentals for an ATV. Ride, then choose End Ride.'
+  }else if(s.board&&vehicle23()===s.board){
+   line='Your rental is ready. Follow the arrow to the pickup circle and choose Ride.'
+  }else if(s.board==='ski'){
+   line='Choose Jet ski at the marina. Then follow the arrow to the yellow pickup circle.'
+  }else if(s.board==='atv'){
+   line='Rent the ATV at the track garage, then follow the arrow to the parked ATVs.'
+  }else if(event==='sit'||event==='emote'){
    const labels={dance:'Silly dance',thumbs:'Thumbs up',wave:'Wave',sit:'Sit',clap:'Clap',cheer:'Cheer',point:'Point',laugh:'Laugh'};
    const action=event==='sit'?'Sit':Array.isArray(match.key)?'a different emote each time':labels[match.key]||raw.match(/pick (.+?)[.!]$/i)?.[1]||'an emote';
    const open=pad?'Press {emote}':inHall?(touch?'Tap Emotes':'Press B'):touch?'Tap Menu → Emotes':'Press B or choose Menu → Emotes';
@@ -511,10 +574,8 @@ export function quests517(kit,first){
   }else if(event==='setting'){
    const camera=match.key==='camera',tab=camera?'Camera':'Sound';
    line=menu('Settings → '+tab,'Press {menu}, then '+tab)+'. '+(camera?'Adjust '+(pad?'Controller':touch?'Touch':'Mouse')+' speed.':'Move a sound slider.')
-  }else if(event==='rental'&&match.phase==='board'&&match.kind==='atv'){
-   line=(touch?'Tap the action button':'Press '+(pad?'{interact}':'E'))+' at ATV Rentals by the track. Rent an ATV, then board it.'
   }else if(event==='rental'&&match.phase==='end'&&!match.kind){
-   line='Visit Beach Rentals for a jet ski or ATV Rentals for an ATV. Ride, then choose End Ride.'
+   line='Visit the marina for a jet ski or ATV Rentals for an ATV. Ride, then choose End Ride.'
   }else if(event==='worn'){
    line=bag+', then Wear. Pick a piece and choose Wear now.'
   }else if(event==='said_hello'&&touch){
@@ -595,7 +656,7 @@ export function quests517(kit,first){
   }
   if(q.state==='ready'){
    n.append(rewards(q.reward));
-   if(here){
+   if(here||close2(q.person)){
     const b=guard(btn('Collect · '+pay(q.reward).split(' + ')[0],e=>claim(q,e.currentTarget),'primary')),ms=(q.claimAt||0)-Date.now();
     n.append(b);
     if(ms>0){
@@ -770,7 +831,8 @@ export function quests517(kit,first){
    if(!grid){
     const n=guide18(),top=box('q517-next',el('small','',n.q?.state==='active'?'Current quest':'Up next'),el('b','',n.title),n.sub?el('p','',n.sub):null,n.how?el('p','q517-how',n.how):null);
     if(n.clock)top.append(clock(n.clock));
-    if(n.key||n.step)top.append(btn('Show Me the Way',()=>direct18(n),'primary'));
+    if(n.here)top.append(btn('Collect with '+nameOf(n.q.person),()=>talk(n.q.person),'primary'));
+    else if(n.key||n.step)top.append(btn('Show Me the Way',()=>direct18(n),'primary'));
     parts.push(top)
    }
    const rows=box('q517-people'+(grid?' hb18-grid':'')),locked=box('q517-people');
@@ -858,10 +920,21 @@ export function quests517(kit,first){
  /* ---------- accept and collect ---------- */
  let busy=false,moving=false;
  const request=(what,id)=>{const k=what+id;if(!reqs.has(k))reqs.set(k,uuid());return reqs.get(k)};
+ // Guide pins mark walkable approaches, not the actor. Mack stands 6.4 m
+ // past the foot of his stairs. Use the same talk zones for visits, emotes
+ // and the whole hand-in animation, including time with a dialogue open.
+ function byActor(id,p){
+  const f=folk[id];
+  return !!f&&!!p&&!p.inside&&!window.hall516?.inside&&
+   (Math.hypot(p.x-f.mark[0],p.z-f.mark[2])<=2.6||!!kit.at?.(f.key))
+ }
  function close2(id){
   if(id==='rook')return !!window.hall516?.inside;
-  const at=id==='dot'||id==='juniper'?newcomers[id]:null,p=A.world()?.snapshot?.(),pt=at||{x:town.points[folk[id].key]?.[0],z:town.points[folk[id].key]?.[1]};
-  return !p||!Number.isFinite(pt.x)||!p.inside&&Math.hypot(p.x-pt.x,p.z-pt.z)<6
+  const p=A.world()?.snapshot?.(),f=folk[id];
+  if(!f||!p||p.inside||window.hall516?.inside)return false;
+  const at=newcomers[id],pin=town.points[f.key];
+  const x=at?.x??pin?.[0],z=at?.z??pin?.[1];
+  return Math.hypot(p.x-x,p.z-z)<6||byActor(id,p)
  }
  // A lost answer is not a failure. The same request goes out again after 1, 3
  // and 8 seconds. The service recognizes it and never pays or starts twice.
@@ -1090,7 +1163,7 @@ export function quests517(kit,first){
   return out
  }
  function watch(){
-  const want=localSteps().length>0;
+  const want=localSteps().length>0||quests.some(q=>q.state==='active'&&(current(q)?.board||current(q)?.either));
   if(want&&!sampler){trail={at:performance.now(),stay:new Map()};sampler=setInterval(sample,350)}
   else if(!want&&sampler){clearInterval(sampler);sampler=0;trail=null}
  }
@@ -1112,10 +1185,15 @@ export function quests517(kit,first){
    }
    // Moves, jogs and dives count again. A place, a window or an emote counts once.
    const again=l.kind==='ran'?5000:v==null&&l.need>1?1500:l.kind==='practice_hit'?450:0;
-   sent.set(key,again?Date.now()+again:true);
+   if(l.kind==='visit'){
+    // One RPC can credit several stories, but a cooldown or replay can also
+    // return zero. Never invent credit for an unconfirmed step.
+    const confirmed=o=>hits.some(h=>h.quest===o.q.id&&h.step===o.s.i);
+    sent.set(key,Date.now()+(confirmed(l)?8000:2600));
+    if(!confirmed(l))soon(250);
+    for(const o of localSteps())if(o.kind==='visit'&&confirmed(o)&&tour(o.s)?.includes(v))visited(o.q,o.s,v)
+   }else sent.set(key,again?Date.now()+again:true);
    counted(hits);
-   // One visit counts for every running story that asks for this place.
-   if(l.kind==='visit'&&v!=null)for(const o of localSteps())if(o.kind==='visit'&&tour(o.s)?.includes(v))visited(o.q,o.s,v)
   },()=>sent.set(key,Date.now()+5000));
   return true
  }
@@ -1138,7 +1216,7 @@ export function quests517(kit,first){
   if(place==='starter'&&p.inside&&town.owner&&!town.room?.preview)return true;
   if(window.hall516?.inside)return place==='arena';
   const pt=town.points[place];if(!pt)return true;
-  return !p.inside&&(Math.hypot(p.x-pt[0],p.z-pt[1])<=Math.max(4,stops[place]?.[2]||4)||!!kit.at?.(place))
+  return !p.inside&&(Math.hypot(p.x-pt[0],p.z-pt[1])<=Math.max(4,stops[place]?.[2]||4)||byActor(personAt(place),p)||!!kit.at?.(place))
  }
  // which: tells two dogs or two waves apart when a story asks for several.
  let told=0;
@@ -1186,6 +1264,32 @@ export function quests517(kit,first){
   }
   return [...new Set([...out,...kit.windows?.()||[]])]
  }
+ // One proximity rule for the visit sampler and the visible 'Here' marker.
+ function reached23(k,p,inHall){
+  if(inHall)return k==='arena';
+  const pt=town.points[k];if(!pt||!p||p.inside)return false;
+  const [,,reach=3,,,kind]=stops[k]||[];
+  if(kind==='deck'&&!(p.y>1.4))return false;
+  if(k==='skiLaunch'||k==='marina')return !!kit.at?.(k)||p.y>.5&&Math.hypot(p.x-pt[0],p.z-pt[1])<=(k==='skiLaunch'?2.2:2);
+  const away=Math.hypot(p.x-pt[0],p.z-pt[1]);
+  const actor=personAt(k);
+  return away<=reach||Math.round(away)<=Math.min(3,reach)||(actor?byActor(actor,p):!!kit.at?.(k))
+ }
+ function visits23(steps,p,inHall){
+  const sentHere=new Set();
+  for(const l of steps)if(l.kind==='visit'){
+   const m=l.match.place,places=m==null||m==='*'?Object.keys(town.points):[].concat(m);
+   const options=l.s.discover?discovery23:places;
+   for(const k of options){
+    if(tour(l.s)&&beenAt(l.q,l.s).includes(k))continue;
+    if(!(l.s.discover&&k==='skiLaunch'&&vehicle23()==='ski')&&!reached23(k,p,inHall))continue;
+    // Pre-migration Mack cards know only the original discovery event.
+    const place=places.includes(k)?k:places[0];
+    if(!sentHere.has(place)){sentHere.add(place);report(l,{place})}
+    if(l.s.discover)break
+   }
+  }
+ }
  function sample(){
   if(!alive()||document.hidden||window.__VCHK?.pending)return;
   const w=A.world(),p=w?.snapshot?.();if(!p)return;
@@ -1193,18 +1297,8 @@ export function quests517(kit,first){
   trail.at=now;
   const steps=localSteps(),has=k=>steps.some(l=>l.kind===k),inHall=!!window.hall516?.inside;
   if(has('open'))for(const k of windowsOpen())happened('open','window',k,null,k==='dogs'?root.querySelector('.dp46-heading')?.textContent:'');
-  if(has('visit')){
-   const names=new Set();
-   for(const l of steps)if(l.kind==='visit'){const m=l.match.place;(m==null||m==='*'?Object.keys(town.points):[].concat(m)).forEach(k=>names.add(k))}
-   for(const k of names){
-    const pt=town.points[k];if(!pt)continue;
-    const [,,reach=3,,,kind]=stops[k]||[],away=Math.hypot(p.x-pt[0],p.z-pt[1]);
-    // The card rounds to whole meters. Where it says Here, the visit counts.
-    const ok=k==='arena'&&inHall||!p.inside&&!inHall&&(away<=reach||Math.round(away)<=Math.min(3,reach)||!!kit.at?.(k))&&(kind!=='deck'||p.y>1.4);
-    const t=ok?(trail.stay.get(k)||0)+dt:0;trail.stay.set(k,t);
-    if(t>=1.5)happened('visit','place',k)
-   }
-  }
+  retarget23();
+  if(has('visit'))visits23(steps,p,inHall);
   if(!inHall){
    const wet=!!sea?.wet&&pose==='swim';
    if(p.jump!==trail.jump){if(trail.jump!=null)trail.jumped=now;trail.jump=p.jump}
@@ -1350,12 +1444,20 @@ export function quests517(kit,first){
     else if(!q&&past517()&&S.target==='kaiGuide')lead517(null);
     return
    }
-   if(!S.target||['kaiGuide','market','cans','wheel516'].includes(S.target))lead517(aim(t))
+   // A return to the world can follow a server-side booking/boarding
+   // acknowledgement. Don't restore a completed step's pickup pin.
+   const stale=oldRentalPin(current(t))||!S.navTouched&&t.steps.some(s=>s.done&&(s.where===S.target||targets(s).includes(S.target)||oldRentalPin(s)));
+   if(!S.target||stale||['kaiGuide','market','cans','wheel516'].includes(S.target)||targets(current(t)).includes(S.target))lead517(aim(t))
   },
   get opening(){return !!opening()||introductions.includes(tracked()?.id)},
   get firstSteps(){return opening()?.id==='kai-01'&&!tracked()},
   stops:()=>Object.keys(stops),
-  arrived:(k,m)=>k==='dotGuide'||k==='juniperGuide'?town.near?.()?.person===personAt(k):k.startsWith('bay')&&stops[k]?bayPoints[A.world()?.nearby?.()?.spot]?.number===bayPoints[Number(k.slice(3))-1]?.number:!!stops[k]&&m<=Math.min(3,stops[k][2]),
+  arrived(k,m){
+   const q=tracked(),s=q?.state==='active'?current(q):null;
+   if(q?.state==='ready'&&folk[q.person].key===k)return close2(q.person);
+   if(s?.event==='visit'&&(s.where===k||targets(s).includes(k)))return reached23(k,A.world()?.snapshot?.(),!!window.hall516?.inside);
+   return k==='dotGuide'||k==='juniperGuide'?town.near?.()?.person===personAt(k):k.startsWith('bay')&&stops[k]?bayPoints[A.world()?.nearby?.()?.spot]?.number===bayPoints[Number(k.slice(3))-1]?.number:!!stops[k]&&m<=Math.min(3,stops[k][2])
+  },
   // Most new stops have nothing to press. Null keeps the normal words.
   here(k){
    if(!stops[k]||k.startsWith('bay')||town.near())return null;

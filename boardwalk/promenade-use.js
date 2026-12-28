@@ -67,7 +67,8 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor
      guide('Decor & gifts · Pier Supply','market')]);
    case 'rack':
     return show('Bike rack',[text('Parked bikes stay here. Find your next ride on the beach.'),
-     guide('ATV Rentals','atvShop'),guide('Jet skis · Marina','marina'),guide('Surfboards · Surf School','surfSchool')]);
+     guide('ATV Rentals','atvShop'),guide('Jet skis · Marina','marina'),
+     guide('Kayaks & surfboards · Beach Rentals','rentals'),guide('Surfboards · Surf School','surfSchool')]);
    case 'bin':
     if(!wrapper)return say('Keep our shore clean. Bring snack wrappers here.');
     wrapper=false;clearSnack();return say('Wrapper binned. Thanks for keeping the beach clean!')

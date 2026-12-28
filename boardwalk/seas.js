@@ -1,4 +1,5 @@
 import {shoreDepth} from './shore-depth20.js';
+import {jumps,rampHalf} from './jet-course-layout.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
 import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
@@ -21,13 +22,22 @@ const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
  return (x-a-t*u)**2+(z-b-t*v)**2<(r+pad)**2
 });
 export function rideWater(x,z,kind){
- if(kind==='surfboard')return x>=61&&x<=71&&z>=60.35&&z<75;
+ if(kind==='surfboard')return (x>=61&&x<=71||x>=-34.5&&x<=-24.5)&&z>=60.35&&z<75;
  if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>far-1||distance(x,z)<radius+1.55)return false;
  if(z<100&&Math.abs(x)<(z<64.5||z>97.5?pierPlan.stem+1.49:pierPlan.edge+1.49)||
   z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
  if(x> -74.1&&x< -62&&z<64.1)return false;
  // The rental leaves the first slip parallel to the finger docks.
  if(x> -65&&x< -49&&z<79.6&&!(x>=-56.25&&z>=62.8&&z<=65.2))return false;
+ if(kind==='kayak'){
+  // A longer hull needs water under its bow even when facing the sand.
+  // Leave powered takeoff ramps to the jet skis.
+  if(z<61.15)return false;
+  for(const j of jumps){
+   const u=x-j.x,v=z-j.z;
+   if(Math.abs(u*j.s+v*j.c)<4.4&&Math.abs(u*j.c-v*j.s)<rampHalf+1.25)return false
+  }
+ }
  return hullFree(x,z,1.04)
 }
 // Rental wheels and hulls may cross the wet sand strip. Test both lips

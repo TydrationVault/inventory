@@ -323,9 +323,15 @@ function serviceHatch(b){
  // Cast nameboard across the hatch and matching lettering over both gables.
  b.box(2.552,3.596,.75,.14,.597,2.422,navy);
  b.sign('MARINA',2.636,3.596,.75,2.309,.512,'#0f3a51','#ffe4ac',pi/2);
+ // Match the rental panels on the beach. All three faces share one
+ // engraving and remain above the lanterns and service opening.
+ b.box(2.552,3.074,.75,.117,.398,2.35,navy);
+ b.sign('JET SKI RENTALS',2.622,3.074,.75,2.26,.35,'#125354','#fff1cc',pi/2);
  for(const s of sides){
   b.box(-1.32,3.439,s*2.502,2.962,.569,.124,navy);
   b.sign('MARINA',-1.32,3.439,s*2.577,2.776,.482,'#0f3a51','#ffe4ac',s>0?0:pi);
+  b.box(-1.32,2.934,s*2.502,2.35,.398,.117,navy);
+  b.sign('JET SKI RENTALS',-1.32,2.934,s*2.572,2.26,.35,'#125354','#fff1cc',s>0?0:pi);
   for(const d of sides){
    b.box(-1.32+d*1.184,3.439,s*2.408,.131,.416,.116,oak);
    b.box(-1.32+d*1.089,3.791,s*2.499,.072,.255,.084,bronze)

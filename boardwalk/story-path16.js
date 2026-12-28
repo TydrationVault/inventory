@@ -35,9 +35,9 @@ export function trail16(root,env,town){
  let last=-1,px,pz,tx,tz,previousKey;
  return function(t,quiet,npc){
   const to=town.aim148;
-  const key=town.guideKey18,afloat=town.surf?.wet&&!town.surf.sea?.lower;
+  const key=town.guideKey18,afloat=town.surf?.wet&&!town.surf.sea?.lower||town.surf?.patrol?.rented;
   if(!to||!Number.isFinite(to.x+to.z)||quiet||town.guideOff17||town.room||town.entering||
-   town.surf?.patrol?.rented||window.hall516?.inside){mesh.visible=false;return}
+   window.hall516?.inside){mesh.visible=false;return}
   mat.opacity=reduce.matches?.93:.84+.13*Math.cos(t*3.2);
   if(mesh.visible&&key===previousKey&&to.x===tx&&to.z===tz&&t-last<.033&&Math.hypot(m.x-px,m.z-pz)<.095)return;
   px=m.x;pz=m.z;last=t;tx=to.x;tz=to.z;previousKey=key;
@@ -60,8 +60,11 @@ export function trail16(root,env,town){
   // get one inverted chevron above the same route node as the HUD.
   // Reuse the trail material and instance buffer, including over water.
   if(d>1.8&&env.cam&&key&&!npc&&key!=='surfer'&&key!=='fishTour66'){
-   const ground=across&&Math.abs(tx)<5.65&&tz<60?0:surface(tx,tz,h)?.[0]??0;
-   pose.position.set(tx,ground+1.65,tz);
+   // Keep the next chevron in view as the player moves. Never extend it
+   // through a bend. Inside the last segment it settles on the actual stop.
+   const u=Math.min(1,9/d),x=px+dx*u,z=pz+dz*u;
+   const ground=across&&Math.abs(x)<5.65&&z<60?0:surface(x,z,m.y)?.[0]??0;
+   pose.position.set(x,ground+1.65,z);
    const size=faceMarker(pose,env.cam,.45,26,48);
    pose.position.y+=size*.16;
    pose.rotateZ(Math.PI);

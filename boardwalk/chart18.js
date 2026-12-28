@@ -4,7 +4,7 @@ const bars=['All','Pier & Games','Beach & Ocean','Town & Arena']
 const overview=[
  ['cottage','Cottage',13,12],['beach_house','Beach House',37.6,12],['arena','Arena',62.4,12],['starter','My home',87,12],
  ['atvShop','ATV Rentals',16,34],['sand','Sand contest',41,31],['tiki','Tiki Bar',70,31],
- ['marina','Marina',13,52],['rentals','Rentals',35,53],['kaiGuide','Kai · Surf School',77,50],
+ ['marina','Marina',13,52],['rentals','Beach Rentals',38,53],['kaiGuide','Kai · Surf School',77,50],
  ['rings','Ring Toss',27,69],['bait','Fishing',75,69],['wheel516','Prize Wheel',23,84],['itemwheel517','Item Wheel',77,84],['vaultlive','The Vault',50,92]
 ]
 const pier=[
@@ -17,8 +17,8 @@ const pier=[
 const beach=[
  ['atvShop','ATV Rentals',14,18],['sand','Sand contest',41,17],['tiki','Tiki Bar',68,22],
  ['quad','ATV pickup',15,35],['mackGuide','Mack',37,39],['kaiGuide','Meet Kai',85,37],
- ['marina','Marina',14,54],['rentals','Rentals',37,54],['surfSchool','Surf School',72,52],
- ['skiLaunch','Jet skis',33,70],['surfLaunch','Surf launch',82,68],['mooredBoat','Fishing boat',17,86],['sailboat','Sailboat',75,86]
+ ['marina','Marina · Jet skis',13,54],['rentals','Beach Rentals',38,54],['surfSchool','Surf School',72,52],
+ ['skiLaunch','Jet ski pickup',13,70],['surfWest','West surf',37.6,70],['kayakLaunch','Kayaks',62.4,70],['surfLaunch','East surf',87,70],['mooredBoat','Fishing boat',17,86],['sailboat','Sailboat',75,86]
 ]
 const street=[
  ['cottage','Cottage',13,22],['beach_house','Beach House',37.6,22],['arena','Arena',62.4,22],['starter','My home',87,22],

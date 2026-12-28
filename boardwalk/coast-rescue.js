@@ -25,7 +25,7 @@ function lamp(b,x,y,z){
 
 // Each hull rests on its keel on the sand. The chine and the white seam
 // between the moulded shells follow the same rocker all the way to the bow.
-function kayak(b,x,z,paint,trim){
+export function kayakHull23(b,x,z,paint,trim,seam=ivory){
  const cuts=[[-1.97,.014],[-1.78,.089],[-1.324,.268],[-.764,.4],[-.39,.441],
   [0,.45],[.586,.424],[1.17,.316],[1.698,.137],[1.963,.023]];
  const sections=cuts.map(([d,w])=>{
@@ -37,11 +37,14 @@ function kayak(b,x,z,paint,trim){
   const a=sections[i-1],c=sections[i];
   for(let k=0;k<a.length;k++){
    const n=(k+1)%a.length;
-   b.quad(a[k],c[k],c[n],a[n],k===3||k===8?ivory:k<3||k>8?trim:paint);
+   b.quad(a[k],c[k],c[n],a[n],k===3||k===8?seam:k<3||k>8?trim:paint);
   }
  }
  for(const ring of [sections[0],sections.at(-1)])
   for(let j=1;j<ring.length-1;j++)b.tri(ring[0],ring[j],ring[j+1],paint);
+}
+function kayak(b,x,z,paint,trim){
+ kayakHull23(b,x,z,paint,trim);
  // Coaming, recessed seat, and the elastic deck lacing.
  b.ball(x,.383,z+.045,.338,.063,.671,trim,10);
  b.ball(x,.41,z+.044,.289,.057,.583,'rubber:#172c40',10);
@@ -139,7 +142,7 @@ function canopy(b){
   // counter so the player and both hanging lanterns stay clear.
   const row=s>0?2.347:2.372;
   b.box(0,row,z,3.279,.445,.108,blue);
-  b.sign('SURF • KAYAK • JET SKI',0,row,z+s*.073,3.19,.39,'#164764','#fff1cc',s>0?0:pi);
+  b.sign('SURFBOARDS • KAYAKS',0,row,z+s*.073,3.19,.39,'#164764','#fff1cc',s>0?0:pi);
   const x=s*2.047;
   for(const Z of [-1.686,1.627]){
    b.tube(x,2.826,Z,x,y(x,Z)-.071,Z,.018,.018,iron,5);

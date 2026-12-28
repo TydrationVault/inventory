@@ -450,7 +450,7 @@ export async function person(avatar,signal,visitor=false){
  let phase=.25,blend=0,run=0,pace=1,lead=1,wasFlying=false;
  function update(dt,distance,speed=dt>0?distance/dt:0,air,low=0){
   v.life+=dt;v.t=v.life;
-  const mounted515=['atv','ski','rescue','surfboard'].includes(surfStage);
+  const mounted515=['atv','ski','rescue','surfboard','kayak'].includes(surfStage);
   if(mounted515){distance=blend=0;air=null}
   const water=surfStage==='paddle'||surfStage==='swim';
   if(surfStage==='surfboard'){

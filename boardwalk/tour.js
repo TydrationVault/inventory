@@ -89,7 +89,7 @@ export const tourStops=[
   'Launch the repaired sailboat by the mast. Steer through three gold pennants around the striped beacon. Mark Mack’s lost gear and sail home.',
   shot(73,2.86,110,pi-.41,11.25,2.72,10.28),'350 tickets'),
  stop('rentals','Beach Rentals','Ride the shoreline',
-  'Rent an ATV at the track garage for 25 tickets or a jet ski at the Marina or Beach Rentals for 50. Rent and return surfboards at Surf School for 15 tickets. Five minutes start when you board. Vehicles on Mack’s missions are free.',
+  'Beach Rentals offers kayaks and surfboards. Surf School also rents boards. Get jet skis at the Marina and ATVs at the track garage. Your five minutes start when you board. Mack’s mission rides are free.',
   shot(rentals.x,1.83,rentals.z,Math.PI,7.1,1.37,6.3)),
  stop('buoys','Mack · Quest 1','Light the way',
   'Meet Mack on the lifeguard tower steps past the sand sculptures. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',

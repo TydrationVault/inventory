@@ -10,6 +10,9 @@ const smooth=(lo,hi,x)=>{
  return u*u*(3-2*u)
 };
 export function surfSet(x,z,t){
+ // Copy the Surf School break beside Beach Rentals. Match the GPU
+ // displacement and the reflected normal without an extra wave pass.
+ if(x<0)x+=95.5;
  const phase=.585*(z-63)+1.99*t+.092*(x-65);
  const swell=.5+.5*Math.cos(.176*(z-63)+.495*t);
  const size=(.56+.44*swell)*smooth(60.3,63,z)*(1-smooth(73,78,z))*
@@ -42,6 +45,7 @@ export const waveVertex518=`
   float a=sin(.347*z+.139*x+1.81*t);
   float b=sin(.241*z-.273*x+1.49*t);
   chop+=smoothstep(76.,108.,z)*(.278*groupAmp*(a+.16*(a*a-.5))+.134*b);
+  if(x<0.)x+=95.5;
   float phase=.585*(z-63.)+1.99*t+.092*(x-65.);
   float swell=.5+.5*cos(.176*(z-63.)+.495*t);
   float size=(.56+.44*swell)*smoothstep(60.3,63.,z)*(1.-smoothstep(73.,78.,z))

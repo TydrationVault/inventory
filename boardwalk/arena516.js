@@ -4,7 +4,7 @@ import {ringside,saluteRig} from './ringside.js?v=6e00a677e9';
 import {interiorArt} from './interiors5164.js?v=0728212e06';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {amount,radial} from './controls.js?v=2612271115';
+import {amount,radial,sprintLatch} from './controls.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
 import {arenaFront,arenaDeck,slidingLeaves,concessions20,turnbuckles,joinSignage,finishBatch,venueShared,disposeVenueMaterial,drape} from './coast-arena.js';
 import {coastInk} from './coast-finish.js';
@@ -217,19 +217,57 @@ const halfX=33,halfZ=31.8,stepX=15.25,stepZ=5.8,nSteps=18,stepRun=nSteps*.37,ste
  seatX=5.15,seatZ=14.85,counterX=7,counterZ=21.25,spawnZ=16.78,
  rowZ=19.2,entry=22.06,cornerCut=7,edgeX=upperX+walkway,north=-rowZ-walkway,south=27.55,
  ringX=9.5,ringZ=9.1,tableX=stepX+3.2,seatFront=5.72-rowZ,duelZ=12.55;
+// Feet follow the canvas and the two approaches. Air height must never
+// select the upper gallery just because a visitor is off the ground.
+const ropeX=ringX*6.86/7.3,ropeZ=ringZ*6.12/6.5,stepCentre=7.83,
+ stairEnd=ringZ+4.5*.379,innerX=ropeX-.42,innerZ=ropeZ-.42;
+function ringFloor(x,z){
+ const a=Math.abs(x),b=Math.abs(z),step=Math.abs(a-stepCentre);
+ if(a<=innerX&&b<=innerZ)return deck;
+ if(step<=.52&&z>=innerZ&&z<=stairEnd)return deck*cut((stairEnd-z)/(stairEnd-ringZ),0,1);
+ // Clearance from the fascia, corner padding and sides of both flights.
+ if(a<ringX+.44&&b<ringZ+.44||step<1.08&&z>ringZ&&z<stairEnd-.08)return -1;
+ return null
+}
+function leapPath(p,dx,dz){
+ // Launch only towards a rope. The highest point is directly over it.
+ // The far landing is always clear of the corner pads and the end seats.
+ const axis=Math.abs(dx)>Math.abs(dz)?'x':'z',along=axis==='x';
+ const side=Math.sign(p[axis]),rope=along?ropeX:ropeZ,edge=along?ringX:ringZ;
+ const start=p[axis],across=along?p.z:p.x,into=(along?dx:dz)*side<0;
+ if(!side||Math.abs(across)>(along?innerZ:innerX)-.08)return null;
+ const gap=(Math.abs(start)-rope)*(into?1:-1);
+ if(gap<.38||gap>(into?3.82:2.66))return null;
+ const target=(into?rope-1.28:edge+1.98)*side,top=2.99;
+ const up=Math.sqrt(2*(top-p.y)/16),down=Math.sqrt(2*(top-(into?deck:0))/16);
+ return {axis,start,middle:side*rope,target,top,up,down,into}
+}
+function arcStep(p,path,t){
+ const {axis,start,middle,target,up,down,top,into}=path;
+ // Ease towards the rope and away from it. Enough vertical clearance
+ // before reaching the apron even when launching against the lip.
+ const q=cut((t-up)/(t<up?up:down),-1,1),u=Math.abs(q);
+ p[axis]=middle+((q<0?start:target)-middle)*u*(1.66-.66*u);
+ p.y=top-8*(t-up)**2;
+ if(t<up+down)return false;
+ p[axis]=target;p.y=into?deck:0;return true
+}
 const stairs=z=>Math.abs(Math.abs(z)-stepZ)<=stepHalf-.29;
 const shell=(x,z)=>Math.max(Math.abs(x)-upperX,-z-rowZ,z-entry,
  (Math.abs(x)-upperX+cornerCut+Math.max(-z-rowZ,z-entry))/Math.SQRT2);
-function ok(x,z,height){
+function ok(x,z,height,locked=false){
  const a=Math.abs(x),b=Math.abs(z);
- if(a>edgeX||z<north||z>south||a<ringX+.49&&b<ringZ+.49)return false;
+ if(a>edgeX||z<north||z>south)return false;
+ const h=ringFloor(x,z);
+ if(h!==null)return !locked&&h>=0&&Math.abs(height-h)<.26;
+ if(height>0&&height<.26&&z>=stairEnd&&z<=stairEnd+.2&&Math.abs(a-stepCentre)<1.08)height=0;
  const d=shell(x,z);
  if(height>=upperY-.0001){
   if(stairs(z)&&a>=stepX&&a<upperX+.35)return true;
   return d>=.32&&d<=walkway-.35
  }
  if(height>0)return stairs(z)&&a>=stepX-.5&&a<=upperX+.35;
- if(z<seatFront+.42&&a>1.68&&a<10.64||a>tableX-1.06&&a<tableX+2.19&&b<3.72||z<11.04&&z>ringZ&&Math.abs(a-8.24)<1.13)return false;
+ if(z<seatFront+.42&&a>1.68&&a<10.64||a>tableX-1.06&&a<tableX+2.19&&b<3.72)return false;
  if(a>seatX-.86&&a<seatX+4.9&&z>seatZ-.9&&z<seatZ+.98)return false;
  if(Math.abs(a-counterX)<2.86&&z>counterZ-(x>0?1.063:.98))return false;
  if(x>0&&Math.hypot(Math.abs(x-counterX)-1.59,z-counterZ+1.217)<.667)return false;
@@ -241,6 +279,9 @@ function ok(x,z,height){
  return true
 }
 function elevation(x,z,height){
+ const h=ringFloor(x,z);
+ if(h!==null&&h>=0)return h;
+ if(z>=stairEnd&&z<=stairEnd+.2&&Math.abs(Math.abs(x)-stepCentre)<1.08)return 0;
  return stairs(z)?upperY*cut((Math.abs(x)-stepX)/stepRun,0,1):height>0?upperY:0
 }
 function cameraSolids(){
@@ -257,7 +298,7 @@ function cameraSolids(){
  for(const s of [-1,1]){
   box(s*6.15,0,seatFront-2.81,8.32,3.73,5.68);
   box(s*(tableX+.49),0,0,2.48,1.59,6.4);
-  box(s*8.24,0,9.91,1.47,.98,1.56);
+  box(s*stepCentre,0,9.91,1.68,.98,1.56);
   box(s*counterX,0,counterZ+.58,5.05,4.23,2.54);
   box(counterX+s*1.59,0,counterZ-1.217,.643,.87,.643);
   box(s*12.75,0,entry+3,18.84,upperY-.01,6.5);
@@ -450,11 +491,11 @@ function grandstand(room,steel,led,fans,rnd,fit,details){
   }
   board(room,side*(tableX-.61),.606,0,3.66,.655,side===1?'JUDGES':'PRESS','',-side*pi/2,'#e1c587',512);
   // A four-step corner ladder leads from the floor to the canvas.
-  const stairX=side*8.24;
+  const stairX=side*stepCentre;
   for(let j=0;j<4;j++){
    const z=ringZ+1.33-.379*j,h=.24*(j+1);
-   steel.box(stairX,h/2,z,1.42,h,.384,0x26394e);
-   led.box(stairX,h-.023,z+.196,1.39,.035,.02,0xc6a463)
+   steel.box(stairX,h/2,z,1.66,h,.384,0x26394e);
+   led.box(stairX,h-.023,z+.196,1.62,.035,.02,0xc6a463)
   }
  }
  board(room,0,1.98,.11-rowZ,3.36,1.016,'STANDINGS','P L A Y E R   D U E L S',0,'#afdcea',640);
@@ -586,7 +627,7 @@ function bowl(){
   apron.box(edge*7.318,y,0,.046,.036,13.071,tint)
  }
 
- finishBatch(apron,frame,'glow');corners(frame,masks);
+ finishBatch(apron,frame,'glow');const gate=corners(frame,masks);
  finishBatch(floor,ring,'fabric');
  
  for(let k of [-1,1]){
@@ -607,7 +648,7 @@ function bowl(){
  for(const kind of ['oak','leather','brass','stone'])houseFinish(fit[kind].mesh(room),fit.map,kind);
  finishBatch(steel,room,'metal');finishBatch(led,room,'glow');
  fans.build();
- return {room,rank,masks,score:details.finish(),anim(t,on,cheer,camera){
+ return {room,rank,masks,gate,score:details.finish(),anim(t,on,cheer,camera){
   light.intensity=on?.93:1.38;key.intensity=on?1.85:1.43;
   lamps(cheer,on);markAisle(camera?.aspect||1.6);
   fans.animate(t,cheer,camera)
@@ -970,14 +1011,22 @@ function lighting(room,steel,led,accents){
 }
 function corners(room,masks){
  turnbuckles(masks);
- const weak=batch();
+ const weak=batch(),gates=batch();
  for(let s of [-1,1]){
   for(let axis of [0,1]){
    for(let j=0;j<4;j++){
     const height=1.375+j*.346;
     const p=t=>axis?[s*6.86,height-.097*(1-t*t),6.12*t]:[6.86*t,height-.097*(1-t*t),s*6.12];
     const c=[0x224c82,0xf7ecd9,0xa02c39,0xe1d9ca][j];
-    for(let k=-8;k<8;k++)weak.tube(...p(k/8),...p((k+1)/8),.038,.038,c,8);
+    for(let k=-8;k<8;k++){
+     const piece=!axis&&s===1&&(k< -6||k>=6)?gates:weak;
+     piece.tube(...p(k/8),...p((k+1)/8),.038,.038,c,8)
+    }
+    if(!axis&&s===1&&j===0)for(const d of [-1,1]){
+     const x=d*6.86*.75;
+     weak.tube(x,.96,6.12,x,2.43,6.12,.061,.061,midnight,10);
+     weak.tube(x,2.387,6.12,x,2.46,6.12,.071,.06,gold,10)
+    }
     for(const k of [-.51,0,.51]){
      weak.tube(...p(k-.014),...p(k+.014),.045,.045,0xf7eaca,8);
      if(j<3){const a=p(k);weak.tube(...a,a[0],a[1]+.346,a[2],.017,.017,0xcdb487,6)}
@@ -995,7 +1044,9 @@ function corners(room,masks){
    },[2048,80]).name='Apron lettering'
   }
  }
- finishBatch(weak,masks,'rope')
+ finishBatch(weak,masks,'rope');
+ const gate=finishBatch(gates,masks,'rope');
+ gate.name='Canvas entrance ropes';gate.visible=false;return gate
 }
 
 // Seated spectators use indexed, smooth contours in seat-local millimetres.
@@ -1429,6 +1480,15 @@ function spectator(hall,api,camera){
      halo.material.color.setHex(accents[i]);halo.receiveShadow=true;halo.rotation.x=-pi/2;mount.add(halo);
      return {mesh,a,halo,M:new Float32Array(16)}
     })
+    // The spectator renderer owns its own pair. Give the strike solver
+    // those two bodies and moving roots, with no links to the local fight.
+    if(!d.podium&&actors.length===2){
+     const act=actors.map(o=>o.a),[left,right]=act;
+     left.ringside23=right.ringside23={act,
+      get px(){return left.x},get pz(){return left.z},
+      get exs(){return right.x},get ezs(){return right.z}
+     }
+    }
    }).catch(()=>{if(token===generation){fail=performance.now()+3500;clear()}})
   }
   last+=dt;if(last<.029)return;
@@ -1447,8 +1507,13 @@ function spectator(hall,api,camera){
    const alpha=1-Math.exp(-dt*23),turn=o.yaw-a.yaw;
    for(const k of ['x','y','z','size'])a[k]+=((o[k]??0)-a[k])*alpha;
    a.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*alpha;
+  });
+  // Interpolate both roots before either attack samples its opponent.
+  actors.forEach(({mesh,a,halo,M},i)=>{
+   const o=d.fighters[i];
    if(!d.podium){
-    a.plane11={x:Math.sin(a.yaw),z:Math.cos(a.yaw)};
+    const b=actors[1-i]?.a,x=b?.x-a.x,z=b?.z-a.z,r=Math.hypot(x,z);
+    a.plane11=r>.045?{x:x/r,z:z/r}:{x:Math.sin(a.yaw),z:Math.cos(a.yaw)};
     a.baseX11=a.x;a.baseZ11=a.z;a._to=a.yaw
    }
    const age=(performance.now()-d.received12)*.001;
@@ -1600,13 +1665,19 @@ export function arenaFacade(env){
  const {scene,player,others,prefs,renderer,signal}=env,building=facade(scene),api=window.A516,doc=document.documentElement;
  const camera=new T.PerspectiveCamera(54,1,.07,125),peers=new Map(),models=new Map(),keys=new Set(),origin=new V(),goal=new V(),active=new AbortController();
  let hall,stage,local,inside=false,ended=false,fighting=false,menu,layer,msg,summary,tips,action,joy,stick,drag,angle=0,tilt=0,walk=[0,0],lastButtons=[],pose='walk',lastMode,actedAt=0,seat=0,calls=0,fade=0,lastBeat='',viewId='',mood=0,backoff=0,ranking,rankLoop,pvpLoop,eye,focus,fov,prev=0,stands,stopped=false;
+ const auto=sprintLatch(),air={v:0,age:0,lift:0,land:0,flying:false};
+ let feet=0,path=null,queued=false,locked=false,jumpButton;
+ function resetFlight(y){
+  feet=y;path=null;queued=false;
+  air.v=air.age=air.lift=air.land=0;air.flying=false
+ }
  let turn=0,look=0,boom=0,revision=-1,padIndex=null,help=false,zoom=0,zoomTarget=0;
  const node=(parent,tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent?.append(e);return e};
  const btn=(p,t,f,cls)=>{const b=node(p,'button',cls,t);b.type='button';b.onclick=async()=>{if(b.disabled)return;try{b.disabled=true;await f()}catch(e){hint(e.message||'Please try again')}finally{b.disabled=false}};return b};
  const blocked=()=>!!document.querySelector('#bw.choosing18,#bw .bws-chat:not([hidden]),#bw .bw-pan');
  const mounted=()=>blocked()||doc.classList.contains('ashop516')||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open,.t2-sheet[aria-modal=true]');
  function release(){
-  walk=[0,0];keys.clear();endLook();stick=pinch=null;fingers.clear();turn=look=0;
+  queued=false;auto.reset();walk=[0,0];keys.clear();endLook();stick=pinch=null;fingers.clear();turn=look=0;
   if(joy)joy.style.transform=''
  }
  function hint(line,controls=false){
@@ -1615,7 +1686,7 @@ export function arenaFacade(env){
  }
  function instructions(){
   const key=BWPad.hint('interact','E');
-  return key?(BWPad.mode()==='pad'?'Left stick to move  ·  Right stick to look':'WASD to move  ·  Drag to look')+'  ·  '+key+' to interact':'Move with the stick. Swipe to look around.'
+  return key?(BWPad.mode()==='pad'?'Left stick to move  ·  Right stick to look':'WASD to move  ·  Drag to look')+'  ·  '+BWPad.hint('jump','Space')+' to jump  ·  '+key+' to interact':'Move with the stick. Tap Jump near the ropes to enter.'
  }
  let refreshDuel=null;
  function hide(){refreshDuel=null;help=false;calls++;menu.hidden=true;menu.replaceChildren();release();msg.textContent=''}
@@ -1626,7 +1697,7 @@ export function arenaFacade(env){
  }
  function lane(t){const p=node(menu,'div','hgrid');for(let i=0;i<t.length;i+=2)btn(p,t[i],t[i+1]);return p}
  function localPos(x,y,z,yaw){
-  const root=local.pivot;root.position.set(x,y,z);root.rotation.y=yaw;angle=yaw-pi;tilt=.158;boom=0;padIndex=null;release()
+  resetFlight(y);const root=local.pivot;root.position.set(x,y,z);root.rotation.y=yaw;angle=yaw-pi;tilt=.158;boom=0;padIndex=null;release()
  }
  // Result screens can stay open for minutes. Ended packets must not
  // keep rewinding the fighters or take priority over a live match.
@@ -1878,6 +1949,10 @@ export function arenaFacade(env){
   layer=node(document.getElementById('bw'),'div');layer.id='hall516';
   const head=node(layer,'div','hline');people12=btn(head,'Players',showPlayers12,'hPlayers');btn(head,'Menu',hallMenu);
   const dock=node(layer,'div','hdock');action=btn(dock,'Watch',()=>near()(),'gold');
+  jumpButton=node(dock,'button','hJump','Jump');jumpButton.type='button';
+  jumpButton.style.cssText='grid-column:2;grid-row:1;min-height:56px;touch-action:none;border-color:#8edee8;color:#ecfbff';
+  jumpButton.onpointerdown=e=>{if(e.button===0){e.preventDefault();requestJump()}};
+  jumpButton.onclick=e=>{if(!e.detail)requestJump()};
   prompt=btn(layer,'',()=>near()(),'gold hContext');prompt.hidden=true;
   orbitTools=node(layer,'div','hOrbit');orbitTools.hidden=true;
   btn(orbitTools,'−',()=>zoomBy(.202)).setAttribute('aria-label','Zoom out');
@@ -1961,7 +2036,7 @@ export function arenaFacade(env){
  }
  function standBar(){
   const p=local.pivot.position;
-  pose='walk';p.y=0;p.z=counterZ-2.14;actedAt=0
+  pose='walk';resetFlight(0);p.y=0;p.z=counterZ-2.14;actedAt=0
  }
  function near(){
   const {x,y,z}=local.pivot.position;
@@ -1996,9 +2071,18 @@ export function arenaFacade(env){
    const label=(key?key+'   ·   ':'')+context;
    if(prompt.textContent!==label)prompt.textContent=label
   }
+  const touchJump=touchHall.matches&&pose==='walk'&&!fighting&&menu.hidden;
+  if(jumpButton.hidden===touchJump){
+   jumpButton.hidden=!touchJump;
+   action.style.gridColumn=touchJump?'1':'';
+   action.style.gridRow=touchJump?'1':''
+  }
   const showZoom=watching()||touchHall.matches;
   if(orbitTools.hidden===showZoom)orbitTools.hidden=!showZoom;
   return f
+ }
+ function requestJump(){
+  if(inside&&!fighting&&pose==='walk'&&!air.flying&&air.land<=0&&menu.hidden&&!mounted())queued=true
  }
  function shortcut(e){
   if(!inside||fighting||blocked()||e.ctrlKey||e.metaKey||e.altKey||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open'))return;
@@ -2014,6 +2098,9 @@ export function arenaFacade(env){
   if(watching()&&['Equal','Minus','NumpadAdd','NumpadSubtract','KeyR'].includes(e.code)){
    e.preventDefault();e.stopImmediatePropagation();
    if(e.code==='KeyR')centreSeat();else zoomBy(['Equal','NumpadAdd'].includes(e.code)?-.12:.12);return
+  }
+  if(e.code==='Space'&&!watching()&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){
+   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)requestJump();return
   }
   if(e.code==='KeyB'&&window.quests517){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)emotes517();return}
   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE'].includes(e.code)){
@@ -2039,16 +2126,18 @@ export function arenaFacade(env){
  }
  function stickPad(dt){
   const pad=BWPad.current();
-  if(!pad){padIndex=null;return [0,0]}
+  if(!pad){auto.reset();padIndex=null;return [0,0]}
   const was=lastButtons,changed=padIndex!==pad.index||revision!==BWPad.revision;
   lastButtons=pad.buttons.map(b=>b?.pressed);padIndex=pad.index;revision=BWPad.revision;
   const hit=i=>!changed&&lastButtons[i]&&!was[i];
+  if(changed)auto.reset();
   if(hit(BWPad.button('back')))menu.hidden?leave():hide();
   else if(hit(BWPad.button('interact'))){
    const el=document.activeElement;
    if(((menu.hidden?layer:menu).contains(el)||el?.closest('#req9'))&&el.matches('button')&&el.offsetWidth)el.click();
    else if(menu.hidden)near()()
-  }else if(window.quests517&&menu.hidden&&!mounted()&&hit(BWPad.button('emote')))emotes517();
+  }else if(hit(BWPad.button('jump')))requestJump();
+  else if(window.quests517&&menu.hidden&&!mounted()&&hit(BWPad.button('emote')))emotes517();
   else if([12,13,14,15].some(hit)){
    const btns=[...document.querySelectorAll('#req9 button'),...(menu.hidden?layer:menu).querySelectorAll('button,select')].filter(x=>x.offsetWidth&&!x.disabled);
    const idx=btns.indexOf(document.activeElement),dir=hit(12)||hit(14)?-1:1;
@@ -2056,16 +2145,20 @@ export function arenaFacade(env){
     const s=document.activeElement;s.selectedIndex=(s.selectedIndex+s.length+dir)%s.length;s.onchange?.()
    }else btns[(idx<0?0:idx+dir+btns.length)%btns.length]?.focus()
   }
-  if(!inside||!menu.hidden||mounted())return [0,0];
+  if(!inside||!menu.hidden||mounted()){auto.reset();return [0,0]}
   const [lx,ly,rx,ry]=pad.axes||[],d=(prefs.deadzone??16)/100,[x,y]=radial(rx,ry,d);
   turn+=x*dt*2.3*amount(prefs.stick??50);look+=y*dt*1.5*amount(prefs.stick??50);
   const toward=BWPad.pressed('zoomin',pad),away=BWPad.pressed('zoomout',pad);
   if(toward!==away&&!changed)zoomBy((toward?-1:1)*dt*1.3);
-  return radial(lx,ly,d)
+  const [px,pz]=radial(lx,ly,d);
+  const allow=pose==='walk'&&stick==null&&!keys.has('KeyW')&&!keys.has('KeyA')&&!keys.has('KeyS')&&!keys.has('KeyD');
+  return auto.update(px,pz,hit(BWPad.button('jog')),allow)?[0,-1]:[px,pz]
  }
  function move(dt){
-  if(mounted()||document.hidden){release();padIndex=null;return}
-  const [px,pz]=stickPad(dt);if(!inside||!menu.hidden||mounted())return;
+  if(mounted()||document.hidden){release();padIndex=null;if(air.flying)advance(local.pivot.position,0,0,dt);return}
+  const [px,pz]=stickPad(dt);
+  if(!inside)return;
+  if(!menu.hidden||mounted()){if(air.flying)advance(local.pivot.position,0,0,dt);return}
   const key=k=>+keys.has(k);
   turn+=dt*1.85*(key('ArrowRight')-key('ArrowLeft'));look+=dt*(key('ArrowDown')-key('ArrowUp'));
   angle-=cut(turn,-1,1);tilt=cut(tilt+cut(look,-1,1)*(prefs.invertY?-1:1),-.14,.96);
@@ -2079,18 +2172,48 @@ export function arenaFacade(env){
    panZ=cut(panZ+(v*c-u*s)*dt*3.2/cap,-2.4,2.4);
    near();return
   }
+  const c=Math.cos(angle),s=Math.sin(angle),dx=(u*c+v*s)/cap,dz=(v*c-u*s)/cap;
   if(u||v){
    if(pose==='bar')standBar();
    if(layer.contains(document.activeElement))document.activeElement.blur();
    pose='walk';actedAt=0;
-   const c=Math.cos(angle),s=Math.sin(angle),dx=(u*c+v*s)*4.36*dt/cap,dz=(v*c-u*s)*4.36*dt/cap;
-   local.pivot.rotation.y=Math.atan2(dx,dz);
-   if(ok(p.x+dx,p.z,p.y))p.x+=dx;
-   p.y=elevation(p.x,p.z,p.y);
-   if(ok(p.x,p.z+dz,p.y))p.z+=dz;
-   p.y=elevation(p.x,p.z,p.y);
+   if(!path)local.pivot.rotation.y=Math.atan2(dx,dz)
+  }
+  if(queued){
+   queued=false;actedAt=0;
+   const yaw=local.pivot.rotation.y;
+   path=locked?null:leapPath(p,Math.sin(yaw),Math.cos(yaw));
+   if(path)local.pivot.rotation.y=path.axis==='x'?Math.sign(path.target-path.start)*pi/2:path.target>path.start?0:pi;
+   air.flying=true;air.age=air.land=0;air.v=path?16*path.up:6.64
+  }
+  if(pose==='walk'){
+   // Keep each test within a fraction of a tread even after a slow frame.
+   const parts=Math.max(1,Math.ceil(dt*48));
+   for(let i=0;i<parts;i++)advance(p,dx,dz,dt/parts)
   }
   near()
+ }
+ function advance(p,dx,dz,dt){
+  air.land=Math.max(0,air.land-dt);
+  if(air.flying)air.age+=dt;
+  if(path){
+   const arrived=arcStep(p,path,air.age);
+   air.v=16*(path.up-air.age);
+   if(!arrived){
+    air.lift=Math.max(0,p.y-feet);return
+   }
+   feet=p.y;path=null
+  }else{
+   const x=p.x+dx*4.36*dt,z=p.z+dz*4.36*dt;
+   if(dx&&ok(x,p.z,feet,locked)){p.x=x;feet=elevation(p.x,p.z,feet)}
+   if(dz&&ok(p.x,z,feet,locked)){p.z=z;feet=elevation(p.x,p.z,feet)}
+   if(!air.flying){p.y=feet;return}
+   p.y+=air.v*dt-6.7*dt*dt;air.v-=13.4*dt;
+   air.lift=Math.max(0,p.y-feet);
+   if(air.lift>0)return
+  }
+  p.y=feet;air.v=air.lift=0;air.land=.17;air.flying=false;
+  env.audio?.step?.('street',4.36,true)
  }
  const voicePoint=new V();
  function talkBadge(id,o){
@@ -2202,6 +2325,7 @@ export function arenaFacade(env){
   if(stopped&&!inside){stopped=false;return {off:true}}
   if(!inside)return;
   const now=performance.now(),p=local.pivot.position,d={x:round(p.x),y:round(p.y),z:round(p.z),r:round(local.pivot.rotation.y),pose:pose==='bar'?'sit':performance.now()<actedAt?acted517:pose};
+  if(!fighting&&air.flying)d.air=[round(air.age),round(air.lift),round(air.v)];
   if(fighting){
    d.duel=api.sample();d.busy=true;
    const run=api.run;
@@ -2213,10 +2337,13 @@ export function arenaFacade(env){
  }
  function receive(id,d){
   if(!d||d.off){if(peers.has(id))peers.get(id).off=true;return}
-  if(![d.x,d.y,d.z,d.r].every(Number.isFinite)||Math.abs(d.x)>edgeX+.05||d.z<north-.05||d.z>south+.05||Math.abs(d.r)>40||d.y<0||d.y>upperY+.05)return;
+  if(![d.x,d.y,d.z,d.r].every(Number.isFinite)||Math.abs(d.x)>edgeX+.05||d.z<north-.05||d.z>south+.05||Math.abs(d.r)>40||d.y<0||d.y>upperY+1.68)return;
+  const jump=Array.isArray(d.air)&&d.air.length===3&&d.air.every(Number.isFinite)&&d.air[0]>=0&&d.air[0]<1.6&&d.air[1]>=0&&d.air[1]<=3.1&&Math.abs(d.air[2])<11?
+   {flying:true,age:d.air[0],lift:d.air[1],v:d.air[2],land:0}:null;
+  if(d.y>upperY+.05&&!jump)return;
   if(!fighting&&!podium&&!openId&&d.champ&&others.has(id)&&typeof d.champ.id==="string"&&/^(duel|training)\d{1,18}$/.test(d.champ.id)&&!completed.has(d.champ.id)&&api.valid(d.champ.hero))
     finish66(d.champ.id,d.champ.hero,false);
-  peers.set(id,{x:d.x,y:d.y,z:d.z,yaw:d.r,pose:d.pose==='sit'?'sit':poses517.has(d.pose)?d.pose:null,busy:!!d.busy,until:performance.now()+4300,duel:verify(d.duel,api)})
+  peers.set(id,{air:jump,x:d.x,y:d.y,z:d.z,yaw:d.r,pose:d.pose==='sit'?'sit':poses517.has(d.pose)?d.pose:null,busy:!!d.busy,until:performance.now()+4300,duel:verify(d.duel,api)})
  }
  function live(){
   const all=new Map();
@@ -2328,9 +2455,18 @@ export function arenaFacade(env){
   if(!inside){building.userData.tick(time);approach(dt);if(!inside)return false}
   roster12(now);refreshDuel?.(now);
   if(fighting&&!api.run)ground()
-  if(!fighting)move(dt);if(!inside)return false;
+
   const streams=fighting?[]:live(),watched=streams.find(x=>x.id===viewId)||streams[0];
   if(watched)viewId=watched.id;
+  locked=!!(fighting||watched);
+  hall.gate.visible=locked;
+  if(!fighting){
+   const p=local.pivot.position;
+   if(locked&&(path||ringFloor(p.x,p.z)!==null)){
+    actedAt=0;pose='walk';localPos(0,0,spawnZ,pi);hint('A bout is starting. Watch from ringside.')
+   }
+   move(dt);if(!inside)return false
+  }
   const run=fighting?api.run:null;
   if(!fighting&&!mounted()&&api.run===null&&menu.hidden)layer.style.pointerEvents='auto';
   const event=watched||run&&{id:run.id,fighters:run.act,end:run.over,fx:run.v?.el},happening=!!(fighting||watched);
@@ -2368,8 +2504,10 @@ export function arenaFacade(env){
    const self=id==='local',npc=id.startsWith('npc'),peer=peers.get(id);
    if(!self&&!npc&&(!peer||!others.has(id))){o.talk?.remove();free(o.pivot);models.delete(id);continue}
    const p=o.pivot.position,dist=Math.min(.3,p.distanceTo(o.last));o.last.copy(p);
-   o.pivot.visible=!(self&&(fighting||pose==='rail'||pose==='walk'&&boom<.82)||peer?.busy||fighting&&p.z>4);
-   o.shade.visible=!!o.model&&(p.y===0||p.y===upperY);
+   o.pivot.visible=!(self&&(fighting||pose==='rail'||pose==='walk'&&boom<.82)||peer?.busy||fighting&&p.z>4||
+    locked&&peer&&ringFloor(p.x,p.z)!==null);
+   const flight=self?air:peer?.air;
+   o.shade.visible=!!o.model&&!flight?.flying&&(p.y===0||p.y===upperY||Math.abs(p.y-deck)<.02);
    if(o.label)o.label.plate.quaternion.copy(camera.quaternion).premultiply(o.pivot.quaternion.clone().invert());
    const anim=npc?(Math.cos(time+Math.sign(p.x))>.94?'wave':null):self?(now<actedAt?acted517:pose==='sit'?'sit':null):peer.pose;
    if(o.model){
@@ -2386,9 +2524,9 @@ export function arenaFacade(env){
      g.position.y=o.restY;delete g.userData.bench;delete o.restY
     }
     o.model.act(seated?'sit':anim,seated?time-o.satAt:time);
-    const footfall=o.model.update(dt,seated?0:dist);
+    const footfall=o.model.update(dt,seated?0:dist,undefined,flight);
     if(seated)g.position.y-=p.y;
-    if(self&&footfall&&pose==='walk'&&!fighting&&dist>0&&!document.hidden)
+    if(self&&footfall&&!air.flying&&air.land<=0&&pose==='walk'&&!fighting&&dist>0&&!document.hidden)
      env.audio?.step?.('street',Math.min(4.36,dist/Math.max(.001,dt)))
    }
   }

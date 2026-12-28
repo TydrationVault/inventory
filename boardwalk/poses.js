@@ -50,7 +50,7 @@ export function actions(v,r,group){
   v.fingers.fill(0);
   group.userData.showCup149=false;
   const cup=(group.userData.cup149||group.userData.tasting)&&(!surfStage||surfStage==='idle')&&!low&&!kind;
-  const mounted515=['atv','ski','rescue','surfboard'].includes(surfStage);
+  const mounted515=['atv','ski','rescue','surfboard','kayak'].includes(surfStage);
   const job=!mounted515&&group.userData.missionPose;
   if(!job)clearMission(group);
   const chore=group.userData.work517,pull=group.userData.pull517;
@@ -90,7 +90,7 @@ export function actions(v,r,group){
    direct(base,joint,bend);
    direct(joint,end,sub(mul(dir,d),bend))
   }
-  function arm(s,target,hand,curl=0){
+  function arm(s,target,hand,curl=0,thumbAxis=null){
    const g=s==='Right'?-1:1,n=s+'Hand';
    reach(s+'Arm',s+'ForeArm',n,target,[.62*g,-1,-.55]);
    if(kind==='train'||v.visitor&&group.userData.beachPose&&!group.userData.beachPose.motion?.ready){
@@ -101,10 +101,10 @@ export function actions(v,r,group){
    }
    direct(n,n+'Middle4',hand);
    // Keep the thumb up on a closed hand and the palm outward in a wave.
-   if(job||group.userData.scan173||cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
+   if(thumbAxis||job||group.userData.scan173||cup||kind==='thumbs'||kind==='point'||kind==='wave'||fishing||shot||kind==='clap'){
     const i=r.i[n]*16,axis=unit(sub(pos(n+'Middle4'),pos(n)));
     const thumb=[W[i+8],W[i+9],W[i+10]];
-    const target=kind==='wave'?X:Y;
+    const target=thumbAxis||(kind==='wave'?X:Y);
     const a=cross(axis,thumb),b=cross(axis,target);
     const angle=Math.atan2(dot(axis,cross(a,b)),dot(a,b));
     rot(n,axis,angle)
@@ -162,6 +162,49 @@ export function actions(v,r,group){
     direct(ankle,s+'ToeBase',[.06*g,-.50+1.45*slide,.86-.42*slide])
    }
    k=weight
+  }
+  if(surfStage==='kayak'){
+   // Fix the pelvis to the sling seat before solving ankles and palms.
+   // A stroke draws the submerged blade aft, then lifts it clear while
+   // the other blade enters. Turning banks the boat, never the hips.
+   k=1;
+   const ride=group.userData.ride518,scale=group.scale;
+   const local=(x,y,z)=>[(x-group.position.x)/scale.x,(y-group.position.y)/scale.y,(z-group.position.z)/scale.z];
+   const hull=q=>[q[0]*scale.x+group.position.x,q[1]*scale.y+group.position.y,q[2]*scale.z+group.position.z];
+   const shift=sub(local(0,.398,-.191),pos('Hips'));
+   for(let i=0;i<v.body.n;i++){
+    W[16*i+12]+=shift[0];W[16*i+13]+=shift[1];W[16*i+14]+=shift[2]
+   }
+   const speed23=ride?.speed??speed,pace=Math.min(1,Math.abs(speed23)/3.7);
+   const phase=(ride?.cycle23||0)+dt*(2.65+pace*2.72)*(speed23<0?-1:1);
+   const raw=ride?.pull23||0,drive=raw+(smooth(4*pace)-raw)*(1-Math.exp(-dt*9));
+   if(ride){ride.pull23=drive;ride.cycle23=phase}
+   const dip=sin(phase)*drive,pull=cos(phase)*drive;
+   body(.125+.063*drive-.031*drive*cos(phase*2),-.28*pull,-.1*dip,-.032);
+   const center=[.137*dip,.793+.046*drive*cos(phase*2),.241+.034*drive];
+   const dy=-.735*dip,dz=.469*pull;
+   const axis=[Math.sqrt(1-dy*dy-dz*dz),dy,dz],grips=[];
+   for(const [s,g] of both){
+    reach(s+'UpLeg',s+'Leg',s+'Foot',local(g*.129,.356,.515),[g*.119,1,.12]);
+    direct(s+'Foot',s+'ToeBase',[.054*g,.723,.61]);
+    const goal=local(...plus(center,mul(axis,g*.309)));
+    // Overhand paddling grip. Keep both thumbs pointing inward along
+    // the same moving shaft and avoid a sideways bend at either wrist.
+    const thumb=mul(axis,-g),fore=[-.12*g,-.182-.14*g*dip,1];
+    const forward=unit(sub(fore,mul(axis,dot(fore,axis))));
+    const wrist=sub(goal,mul(forward,.077/scale.x));
+    arm(s,wrist,forward,1.59,thumb);
+    const offset=sub(goal,palm(s));
+    if(norm(offset)>.005)arm(s,plus(wrist,offset),forward,1.59,thumb);
+    grips.push(hull(palm(s)))
+   }
+   if(ride){
+    const out=ride.paddle23??=new Float32Array(6);
+    for(let j=0;j<3;j++){
+     out[j]=.5*(grips[0][j]+grips[1][j]);out[j+3]=grips[1][j]-grips[0][j]
+    }
+   }
+   return
   }
   if(climbing){
    // Grab high, draw one knee in as the arms pull, plant and stand.

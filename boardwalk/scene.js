@@ -395,10 +395,11 @@ export async function coast(scene,renderer,signal){
  float chop=-.018*sin(q.y*1.58+q.x*.51+2.3*t);
  slope+=chop*vec2(.51,1.58);
  slope=mix(slope,(swell.rg-.5)*vec2(.21,.31),.89*farField);
- if(q.x>58.&&q.x<74.&&q.y<78.){
-  float tilt=.585*(q.y-63.)+1.99*t+.092*(q.x-65.);
+ float surfX=q.x<0.?q.x+95.5:q.x;
+ if(surfX>58.&&surfX<74.&&q.y<78.){
+  float tilt=.585*(q.y-63.)+1.99*t+.092*(surfX-65.);
   float fall=(.5+.5*cos(tilt))*sin(tilt)*smoothstep(60.3,63.,q.y)*(1.-smoothstep(73.,78.,q.y));
-  slope-=vec2(.092,.585)*fall*smoothstep(58.,61.,q.x)*(1.-smoothstep(71.,74.,q.x));
+  slope-=vec2(.092,.585)*fall*smoothstep(58.,61.,surfX)*(1.-smoothstep(71.,74.,surfX));
  }
  vec3 r=reflect(-eye,normalize(vec3(-slope.x,1.,-slope.y)));
  float fresnel=pow(1.-gaze,3.);

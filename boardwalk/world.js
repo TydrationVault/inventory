@@ -236,7 +236,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  const snapshot=()=>({...m,inside:!!room});
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
- const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='rescue';
+ const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
  const inMap518=p=>p.x>=-124.01&&p.x<=90.01&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
@@ -246,7 +246,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // Reserved pose bands carry the actual interpolated height through
    // a mantle or a ballistic transition, including jumps onto dry sand.
    const code=surf?.sea?.climbing?-2-.1*clamp(m.y,-1,6):
-    surf?.sea?.diving?-1.65-.03*clamp(m.y,0,6):surf?.sea?.wet?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,surfboard:-3.15,rescue:-3.75}[surf?.pose];
+    surf?.sea?.diving?-1.65-.03*clamp(m.y,0,6):surf?.sea?.wet?(surf.sea.lower?-.61:surf.sea.wading?-.62:surf.sea.depth>.01?-4.1-surf.sea.depth/10:-3.5):surf?.stage==='saved'?-.64:{carry:-1,sail:-2.75,paddle:-3,swim:-3.5,atv:surf?.patrol?.stage==='drive'?-1.5:-1.25,ski:-3.25,surfboard:-3.15,kayak:-3.1,rescue:-3.75}[surf?.pose];
    if(code){packet.y=code;packet.crouching=false}
    const patrol=surf?.patrol;
    if(patrol?.riding){
@@ -441,7 +441,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const climb=open&&p.y>=-2.6&&p.y<=-1.90;
    rec.climbStart=climb?(rec.climbStart??time):null;
    rec.edgeY=climb?(-p.y-2)*10:open&&p.y>=-1.83&&p.y<=-1.65?(-p.y-1.65)/.03:null;
-   rec.sea=open?(rec.edgeY!=null||p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':(p.y===-3.25?skiFloor:seaFloor)(p.x,p.z)?(p.y===-2.75?'sail':p.y===-3.25?'ski':p.y===-3.15?'surfboard':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
+   rec.sea=open?(rec.edgeY!=null||p.y===-.61||p.y===-.62?'wade':p.y===-.64?'rescueCarry':rec.deep517?'swim':p.y===-1?'carry':p.y===-1.25||p.y===-1.5?'atv':(p.y===-3.25?skiFloor:seaFloor)(p.x,p.z)?(p.y===-2.75?'sail':p.y===-3.25?'ski':p.y===-3.15?'surfboard':p.y===-3.1?'kayak':p.y===-3.75?'rescue':p.y===-3?'paddle':p.y===-3.5?'swim':'idle'):'idle'):'idle';
    rec.under19=open&&p.y===-.61;
    rec.atSea19=open&&p.y<-.6&&p.y!==-.61&&p.y!==-1&&p.y!==-.64;
    rec.ride518=open&&isRide12(rec.sea)&&Array.isArray(p.ride518)?p.ride518:null;
@@ -527,6 +527,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  let restore517=null,wheel516,job=null,spin=null,spinQueue=[],itemStage517;
  function job517(action,ms,title,valid,point){
+  // The launch is a boarding waypoint. These two staged poses have
+  // no authorized story step and must never start as player actions.
+  if(action==='open_case'||action==='repair_engine')return Promise.resolve(false);
   if(dead||job||signal.aborted||document.hidden||!player?.model||valid&&!valid())return Promise.resolve(false);
   const dive=action==='equip_scuba'?surf.voyage.startDive():null;
   if(action==='equip_scuba'&&!dive)return Promise.resolve(false);
@@ -535,12 +538,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     settled:ok=>{job=null;resolve(ok)}})}
    catch(e){dive?.end(false);reject(e)}
   })
- }
- async function service518(){
-  const inReach=()=>!dead&&!paused&&!room&&town.near()?.id==='charter518'&&!player.kind;
-  if(!await job517('open_case',3050,'Opening the toolbox',inReach))return false;
-  try{return await job517('repair_engine',3750,'Servicing the launch engine',inReach)}
-  finally{if(course?.lid)course.lid.rotation.x=0}
  }
  function nearWheel11(){
   return !dead&&!room&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<29
@@ -779,7 +776,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    B.copy(p);B.y+=1.1;B.applyMatrix4(cam.matrixWorldInverse);
    if(a!==player)a.pivot.visible=B.z<1.9&&Math.abs(B.x)<padX-B.z*sx&&Math.abs(B.y)<padY-B.z*sy;
    if(!a.pivot.visible){tag.style.display='none';continue}
-   B.copy(p);B.y+=a.sea==='ski'||a.sea==='surfboard'||a.sea==='rescue'||a.sea==='sail'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
+   B.copy(p);B.y+=a.sea==='kayak'?1.48:a.sea==='ski'||a.sea==='surfboard'||a.sea==='rescue'||a.sea==='sail'?1.96:waterPose(a.sea)&&!a.air.flying?(a.sea==='paddle'?1.13:.8):(a.model?.height||1.8)*(a.kind==='sit'?1-.44*Math.min(1,a.elapsed/.73):1)+.22-.38*(a.low||0);
    const d=cam.position.distanceTo(B),publicPeer=a!==player&&!room&&!a.view;
    const opacity=publicPeer?clamp((108-d)/18,0,1):clamp((36-d)/9,0,1);
    const blocked=!opacity||(!a.view||room)&&fraction(cam.position,B,0)<.995;
@@ -859,7 +856,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // refresh interval forward so e.g. 90Hz does not round down to 45.
  const paintInterval=1000/(mobile()?60:240);
  let nextPaint=-Infinity;
- let sprintOffset=0;
  let latestPickup12=0,velocityZoom12=0,eye518=0,lookUntil518=0;
  function tick(now){
   if(dead)return;
@@ -879,15 +875,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     yaw=player.face=m.yaw;pitch=.255;player.air=jumpState(0);
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
-   const wasSprinting=input.padSprint;
    let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle);
-   // Run along the avatar's current heading even when looking sideways.
-   // Ease the camera behind them, applying right-stick turns to both.
-   if(input.padSprint){
-    if(!wasSprinting)sprintOffset=delta(yaw,m.yaw);
-    const follow=sprintOffset*(1-Math.exp(-dt*8));
-    yaw+=follow;sprintOffset-=follow
-   }else sprintOffset=0;
    if(job&&(jump||Math.hypot(x,z)>.3))job.cancel();
    if(town.amenities.look(x,z,dx,dy,jump,dt)){x=z=dx=dy=jog=jump=drive=0}
    tools173.step(dt,x,z,dx,dy,jog,jump);
@@ -916,7 +904,6 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const lookUp=!surf.patrol.riding&&!room&&(plaza516||!surf.wet&&pitch<-.14||Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22);
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?-1.21:-.14,.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
-   if(input.padSprint&&z){ax=Math.sin(yaw+sprintOffset);az=-Math.cos(yaw+sprintOffset)}
    const streetScene=streetTraffic.get(scene);
    const traffic=!room&&!surf.wet&&streetScene;
    streetScene?.drive(dt,room?null:m,room?null:others,time);
@@ -969,12 +956,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    else if(!paused&&(ax||az||boost)){
     const perk=town?.bar.active();
     const target=swimming?2.64:tools173.scanning?1.7:surf.stage==='saved'?2.18:surf.voyage?.riding?6.25:surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?3.75:2.85*(perk==='mango'?1.35:1)):m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
-    // Blend Shift changes and let the feet turn before a full reversal.
+    // Use speed straight from the gamepad on foot. Applying another easing
+    // curve or waiting for the animated hips to turn makes reversals sticky.
+    const direct=input.padMove&&!surf.wet&&!swimming&&!surf.voyage?.riding;
     const stick=Math.hypot(ax,az);
-    drive=stick?approach(drive,target,1-Math.exp(-dt*17)):0;
+    drive=stick?(direct?target:approach(drive,target,1-Math.exp(-dt*17))):0;
     if(stick){ax/=stick;az/=stick}else{ax=Math.sin(m.yaw);az=-Math.cos(m.yaw)}
     const turn=Math.cos(delta(player.face,Math.atan2(ax,-az)));
-    const distance=dt*drive*stick*(.24+.76*clamp((turn+.2)/1.2,0,1))+boost;
+    const distance=dt*drive*stick*(direct?1:.24+.76*clamp((turn+.2)/1.2,0,1))+boost;
     if(pool)pool.move(room,m,ax*distance,az*distance,air);
     else if(surf.wet)surf.advance(m,ax*distance,az*distance);
     else if(!surf.sea.tryWater(ax*distance,az*distance,dt))advance(m,ax*distance,az*distance,player.air.y,player.model.clearance)
@@ -1301,7 +1290,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     }
     return itemStage517.play(id,slot,age,name,id==null?view:null)
    },itemWheelPacket517:itemStage517.packet,nearItemWheel517:itemStage517.near,
-   spin517,nearWheel11,wheelPacket11,job517,service518, wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
+   spin517,nearWheel11,wheelPacket11,job517,wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,
