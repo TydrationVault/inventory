@@ -1055,7 +1055,7 @@ export function quests517(kit,first){
    if(!['active','ready'].includes(by.get(q.id)?.state)){tell(e.message);return}
   }
   if(!alive())return;
-  moving=true;if(r?.tracked===q.id)st.tracked=q.id;await follow(q);await pull();moving=false;
+  moving=true;if(r?.tracked===q.id)st.tracked=q.id;await follow(q);await pull();moving=false;window.BW6?.changed();
   const now=by.get(q.id);
   if(S.panel!==w){const to=now&&aim(now);if(to&&!S.navOff)lead517(to);return}
   if(now?.state==='ready'&&close2(q.person))return talk(q.person);

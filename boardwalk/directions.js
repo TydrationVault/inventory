@@ -103,19 +103,27 @@ export function directions(land){
    const scale=dist(a,b)*dist(b,c);
    return scale<.001?1:((b.x-a.x)*(c.x-b.x)+(b.z-a.z)*(c.z-b.z))/scale
   };
+  // A crossing can sit a few inches before a graph point. Shorten its
+  // straight approach and recheck the whole segment, never double back.
+  const shorten=(a,b,c)=>angle(a,b,c)<-.999999&&Math.min(dist(a,b),dist(b,c))<1&&clear(a,c);
   const append=p=>{
-   if(route.length>1&&angle(route.at(-2),route.at(-1),p)>.999999&&clear(route.at(-2),p))route.pop();
+   if(route.length>1){
+    const a=route.at(-2),b=route.at(-1);
+    if((angle(a,b,p)>.999999&&clear(a,p))||shorten(a,b,p))route.pop()
+   }
    route.push(p)
   };
   for(let i=0;i<path.length;i++){
    const a=route.at(-1),b=path[i],next=path[i+1];
    const dx=b.x-a.x,dz=b.z-a.z;
-   if(Math.min(Math.abs(dx),Math.abs(dz))>.66&&!a.under&&!b.under){
+   if(Math.min(Math.abs(dx),Math.abs(dz))>.20&&!a.under&&!b.under){
     const options=[[point(a.x,b.z)],[point(b.x,a.z)]];
     // Prefer continuing straight into the turn and avoid hairpins.
     const cost=row=>angle(route.at(-2),a,row[0])+angle(row.at(-1),b,next);
     const valid=row=>{
-     if(angle(route.at(-2),a,row[0])<-.17||angle(row.at(-1),b,next)<-.17)return false;
+     const prevTurn=route.at(-2),first=row[0],last=row.at(-1);
+     if(angle(prevTurn,a,first)<-.17&&!shorten(prevTurn,a,first))return false;
+     if(angle(last,b,next)<-.17&&!shorten(next,b,last))return false;
      let prev=a;
      for(const p of row){if(!clear(prev,p))return false;prev=p}
      return clear(prev,b)
@@ -123,10 +131,22 @@ export function directions(land){
     let bend=options.sort((u,v)=>cost(v)-cost(u)).find(valid);
     if(!bend&&Math.max(Math.abs(dx),Math.abs(dz))>4){
      const offsets=[];
-     for(const t of [.5,.25,.75]){
+     for(const t of [.5,.25,.75,.1875,.8125]){
       const x=a.x+dx*t,z=a.z+dz*t;
-      if(Math.abs(dx)>4)offsets.push([point(x,a.z),point(x,b.z)]);
-      if(Math.abs(dz)>4)offsets.push([point(a.x,z),point(b.x,z)])
+      if(Math.abs(dx)>4||Math.abs(dx)<1)offsets.push([point(x,a.z),point(x,b.z)]);
+      if(Math.abs(dz)>4||Math.abs(dz)<1)offsets.push([point(a.x,z),point(b.x,z)])
+     }
+     // A long street crossing may have obstructions at both ends.
+     // Test a short approach on each side of a clear central lane.
+     if(Math.min(Math.abs(dx),Math.abs(dz))>12){
+      // Try a fixed number of lanes in eighths of the available space.
+      const u=dx/8,v=dz/8;
+      for(const [i,j,k] of [[1,1,4],[2,1,4],[1,2,4],[0,1,6],[1,0,2]]){
+       const x=a.x+k*u,z=a.z+k*v;
+       const trim=row=>row.slice(i?0:1,j?4:3);
+       offsets.push(trim([point(a.x,a.z+i*v),point(x,a.z+i*v),point(x,b.z-j*v),point(b.x,b.z-j*v)]),
+                    trim([point(a.x+i*u,a.z),point(a.x+i*u,z),point(b.x-j*u,z),point(b.x-j*u,b.z)]))
+      }
      }
      bend=offsets.find(valid)
     }

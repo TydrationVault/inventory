@@ -114,7 +114,7 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
  }
  function say(key,title,copy,actions=[],target,animate){
   const parent=visit()?.el;if(!parent||!enabled())return;
-  if(tip?.dataset.key===key&&tip.isConnected)return;
+  if(tip?.dataset.key===key&&tip.isConnected&&tip.querySelector("b + span")?.textContent===copy)return;
   removeTip();tip=node("aside",null,"bw6-tip");tip.dataset.key=key;tip.setAttribute("aria-live","polite");
   if(target){const t=parent.querySelector(target);if(t){t.classList.add("bw6-point");t.scrollIntoView({block:"nearest"})}}
   if(animate){
