@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <title>The Boardwalk</title>
+  <rect width="40" height="40" rx="10" fill="#071d37"/>
+  <path fill="#ffce70" d="M8 18a12 12 0 0 1 24 0Z"/>
+  <path d="M5 20h30M10 21v5m20-5v5m-10-5v4" fill="none" stroke="#fff0bd" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M5 30q4-3 8 0t8 0 7 0 7 0" fill="none" stroke="#68e6e2" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
