@@ -29,6 +29,14 @@ export function rideWater(x,z,kind){
  if(x> -65&&x< -49&&z<79.6&&!(x>=-56.25&&z>=62.8&&z<=65.2))return false;
  return hullFree(x,z,1.04)
 }
+// Rental wheels and hulls may cross the wet sand strip. Test both lips
+// of the seam where the docks and pier meet land, never tunnel through
+// those faces. Mack's patrol and surf lessons keep their own boundaries.
+export function rentalGo(x,z,kind){
+ if(z<=59.82)return land.quadClear(x,z);
+ if(z<60.44)return land.quadClear(x,59.82)&&rideWater(x,60.44,kind);
+ return rideWater(x,z,kind)
+}
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 // The round pier uses every second post on its 50-segment perimeter.
 const piles=Array.from({length:25},(_,i)=>{
@@ -349,5 +357,5 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  }
  return {ascend,pullUp,get canClimb(){return !!ledge()},get climbKind(){
   const L=ledge();return !L?false:L.h===0?'shore':L.ladder?'ladder':'dock'
- },get progress(){return climb?climb.age/climb.duration:0},get climbing(){return !!climb},dismount,vertical,swim,get depth(){return depth},get lower(){return landward},get wading(){return wet&&(!arc||arc.dry)&&!swim()},get level(){return climb?m.y:landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get diving(){return !!arc}}
+ },get progress(){return climb?climb.age/climb.duration:0},get climbing(){return !!climb},dismount,vertical,swim,get depth(){return depth},passage,get lower(){return landward},get wading(){return wet&&(!arc||arc.dry)&&!swim()},get level(){return climb?m.y:landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get diving(){return !!arc}}
 }

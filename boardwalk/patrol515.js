@@ -6,7 +6,7 @@ import {pickup as pit,pitYaw} from './garage-layout.js';
 import {terrain} from './terrain518.js';
 import {tracks,tireDust} from './coast-trails.js';
 import {vehicleBody} from './coast-vehicles.js';
-import {rideWater} from './seas.js';
+import {rideWater,rentalGo} from './seas.js';
 import {createRide,driveRide,packRide,readRide,rentalSpeed} from './ride518.js';
 import {waveHeight,roomTime518} from './waves518.js';
 export {rentalSpeed};
@@ -133,12 +133,17 @@ function guard(parent,signal){
  // deck railings when viewed from under the pier, never behind the rim.
  const face=label.children[0].children[0];
  markerLayer(face,805);
+ const inks=[];
+ face.traverse(o=>{if(o.isMesh)inks.push(o.material)});
  return (m,t,dt,cam)=>{
   const angle=Math.atan2(m.x-mack.x,m.z-mack.z-6.91),d=distance(m,mack);
   const diff=(d<17?angle:1.91)-figure.rotation.y;
   figure.rotation.y+=Math.atan2(sin(diff),cos(diff))*(1-Math.exp(-dt*5));
   clock+=dt;
   if(model){model.act(d<5&&clock%6<1.56?'wave':null,clock%6);model.update(dt,0,0)}
+  // Foreground signs (especially the contest board) must occlude this
+  // distant label. Preserve priority over the pier rails on Mack's approach.
+  for(const ink of inks)ink.depthTest=cam.position.z<22;
   label.scale.setScalar(Math.min(2.9,1+.066*Math.max(0,d-5)));label.position.y=4.26+(label.scale.y-1)*.95;
   label.rotation.y=PI+Math.atan2(cam.position.x-mack.x,cam.position.z-mack.z-6.33)
  }
@@ -218,7 +223,8 @@ function vehicle(parent,boat,signal,paint){
     base.rotation.z=.025*cos(t*1.75);
     base.rotation.x=.016*sin(t*2.2)
    }
-   wake.visible=speed>.6;
+   const plume=motion?.splash>.015?motion.splash:0;
+   wake.visible=!motion?.air&&!motion?.beaching&&!motion?.ramp&&(speed>.6||plume>0);
    wake.rotation.set(-(motion?.pitch||0)*.83,0,-(motion?.bank||0)*.7);
    wake.position.set(0,motion?.air?-.056:0,.1*sin(t*19));
    if(wake.visible){
@@ -226,7 +232,14 @@ function vehicle(parent,boat,signal,paint){
     const {position:pts,droplet}=spray.geometry.attributes;
     for(let i=0;i<pts.count/3;i++){
      const m=i%2?-1:1;
-     if(i<80){
+     if(i<80&&plume>0){
+      // Replace the ordinary bow spray for the impact. Reuse the same
+      // buffer and draw. A fast fan rises, widens, then falls and fades.
+      const a=1-plume,x=m*(.45+(1.72+.58*cos(i*5.14))*a);
+      const y=.19+(1.1+.58*sin(i*8.61))*4*a*plume;
+      pts.setXYZ(i*3,x,y,.29+.66*cos(i*2.84)-a*2.27);
+      droplet.setXY(i*3,.07+.1*plume+.03*cos(i*1.7),Math.min(1,plume*1.7))
+     }else if(i<80){
       const a=(t*(1.07+f)*(.85+.15*cos(i*3.11))+i*.317)%1;
       const x=m*(.36+(.48+.23*cos(i*7))*a),y=.12+f*(.87+.45*sin(i*7))*a*(1-a)*2.4,z=a*(-1.46-.6*f)-.215-.64*sin(i*3.47);
       pts.setXYZ(i*3,x,y,z);
@@ -298,7 +311,7 @@ export function patrol515(env){
  }
  function boost(held){
   if(!rental)return;
-  const active=!!held&&timeLeft()>0;
+  const active=!!held&&!state?.beaching&&timeLeft()>0;
   if(active&&!rental.held)audio.cue?.('accent');
   rental.held=active
  }
@@ -306,7 +319,8 @@ export function patrol515(env){
  // booking. Rebuild the dynamics so throttle, tumble and slip start at zero.
  function place(point,yaw){
   m.x=point.x;m.z=point.z;m.y=point===ski?.86:0;m.yaw=yaw;m.moving=false;
-state=mount?createRide(mount,m):null;
+  state=mount?createRide(mount,m):null;
+  if(state)state.shoreRide=!!rental&&mount!=='surfboard';
   if(mount==='atv'){state.y=point.y??terrain(m.x,m.z);m.y=state.y}
   resetNumber++;face(yaw)
  }
@@ -394,11 +408,18 @@ state=mount?createRide(mount,m):null;
  function drive(dt,steer,gas){
   if(!mount||!state)return;
   if(rental&&timeLeft()<=0){dismount(true);return}
-  const {landings,falls}=state;
-  driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,mount==='atv'?bikeLane:rideWater,street.quadRamps);
+  const {landings,falls,beaching,stranded}=state;
+  const clear=state.shoreRide?rentalGo:mount==='atv'?bikeLane:rideWater;
+  driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,clear,street.quadRamps);
+  if(!beaching&&state.beaching){
+   rental.held=false;
+   if(mount==='atv')audio.splash?.()
+  }
   m.x=state.x;m.z=state.z;m.yaw=state.yaw;
   if(state.landings!==landings&&mount==='atv')audio.cue?.('land');
+  if(state.landings!==landings&&mount==='ski')audio.jetImpact?.(state.splash);
   if(state.falls!==falls)audio.splash?.();
+  if(!stranded&&state.stranded)changed();
   if(player.model?.group)player.model.group.userData.ride518=state
  }
  function remove(a){
@@ -439,7 +460,7 @@ state=mount?createRide(mount,m):null;
    const h=.022+terrain(a.position.x,a.position.z,motion.y)-a.pivot.position.y;
    a.spot.position.set(h*sin(motion.bank),h*cos(motion.bank)*cos(motion.pitch),-h*sin(motion.pitch));
    a.spot.scale.setScalar(1-.16*Math.min(1,Math.max(0,motion.y)));
-   a.spot.visible=!motion.ramp
+   a.spot.visible=!motion.ramp&&!motion.beaching
   }
   ride.animate(t,Math.abs(motion.speed),s==='rescue'||(a===player?stage==='drive':!!a.medic515),motion)
  }
@@ -473,6 +494,8 @@ state=mount?createRide(mount,m):null;
   boost,drive,get state(){return state},packet:()=>packRide(state),
   get stunt(){return mount==='atv'&&(state?.ramp||state?.air)?{y:state.y,tilt:state.pitch,u:Math.min(1,state.airTime)}:null},
   respawn,get resetNumber(){return resetNumber},
+  get beaching19(){return !!(rental&&state?.beaching)},
+  get stranded19(){return rental&&state?.stranded?mount:null},
   get boosting(){return !!rental?.held},
   get boostLabel(){return !rental?'':rental.held?'Boosting':'Boost'},
   get speed(){return rentalSpeed(mount,true)},

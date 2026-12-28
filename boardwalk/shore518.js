@@ -7,6 +7,7 @@ import {batch,signInk} from './tackle.js?v=2612271115';
 
 
 import {between} from './traffic5165.js?v=2612271115';
+import {wayposts} from './solids.js';
 import {pierGate} from './land.js?v=2612271115';
 const tau=2*Math.PI;
 const people=[
@@ -206,7 +207,7 @@ function wayfinding(scene){
  }
  // The directional blades formerly hung from retired street lamps.
  // Support each double-sided stack on one brass-capped timber upright.
- for(const x of [-22,7,34.95]){
+ for(const x of wayposts){
   const d=-17.2;
   frame.box(x,1.81,d,.114,3.56,.114,0x864828);
   frame.box(x,.104,d,.286,.208,.286,0x8c8171);
@@ -219,13 +220,11 @@ function wayfinding(scene){
  directory(scene,0,mid,z+.166,1,[['Beach House',0,0],['Studio  ·  Arena',1,2],['Cottage',-1,1]],true);
  // Give each street junction its nearest destinations instead of
  // repeating a full directory every few steps.
- for(const x of [-22,7,34.95]){
-  const town=x<0?[['Cottage',-1,0],['Beach House',1,1],['Arena',1,2]]:
-   x>20?[['Boxing Arena',-1,2],['Free Studio',1,0],['Beach House',-1,1]]:
-   [['Beach House',-1,0],['Arena  ·  Studio',1,2],['Cottage',-1,1]];
-  const sea=x<0?[['Marina  ·  ATV',1,2],['Mack',1,1],['Sand  ·  Pier Games',-1,0]]:
-   x>20?[['Tiki Bar',1,1],['Surf School',1,2],['Pier Games',1,0]]:
-   [['Pier & Vault',1,0],['Tiki Bar  ·  Kai',-1,1],['Rentals  ·  Mack',1,2]];
+ for(const x of wayposts){
+  const town=x<0?[['Beach House',1,0],['Cottage',-1,1],['The Arena',1,2]]:
+   [['Beach House',-1,0],['Studio',1,1],['The Arena',-1,2]];
+  const sea=x<0?[['Pier Games & Vault',-1,0],['Rentals  ·  Mack',1,1],['Marina  ·  ATV',1,2]]:
+   [['Pier Games & Vault',1,0],['Tiki Bar',1,1],['Surf School',1,2]];
   directory(scene,x,2.86,-17.2,1,town);
   directory(scene,x,2.86,-17.2,-1,sea)
  }

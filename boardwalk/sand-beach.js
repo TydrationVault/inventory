@@ -3,12 +3,12 @@ import {exhibit,lettering} from './coast-sand.js';
 import {liveRows,portrait,drawFace,votes} from './sand-scores.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
-import {podiums} from './beach.js?v=7f56554600';
+import {sandDisplays,marquee,dais} from './beach.js?v=7f56554600';
 import {sandExample,sculpture} from './sand-model.js?v=18f5be870a';
 
 export function sandBeach(scene){
  const art=new T.Group();scene.add(art);
- const {panel,orient,caption}=exhibit(scene);
+ const {panel,orient,champion}=exhibit(scene);
  const ink=panel.material,canvas=ink.map.image,fixtures=panel.parent;
  let drawn='',faces,leaders=[],headshots=[];
  function display(){
@@ -17,13 +17,15 @@ export function sandBeach(scene){
   background.addColorStop(0,'#0b4658');background.addColorStop(1,'#04182f');
   g.fillStyle=background;g.fillRect(0,0,W,H);
   g.strokeStyle='#f9bd60';g.lineWidth=4;g.strokeRect(19,19,W-38,H-38);
-  g.fillStyle='#ffdfa0';lettering(g,'Sand Sculptures',W/2,83,984,91,'Georgia');
+  g.save();g.shadowColor='#010819';g.shadowBlur=7;g.shadowOffsetY=5;
+  g.fillStyle='#ffe194';lettering(g,'SAND SCULPTURES',W/2,84,1062,105,'Georgia');
+  g.restore();
   for(const side of [-1,1]){
-   const x=W/2+side*584;
-   g.fillRect(x-100,77,200,4);
+   const x=W/2+side*629;
+   g.fillRect(x-75,77,150,4);
    g.save();g.translate(x,79);g.rotate(Math.PI/4);g.fillRect(-14,-14,28,28);g.restore()
   }
-  g.fillStyle='#88f1da';lettering(g,faces,W/2,155,W-90,42);
+  g.fillStyle='#88f1da';lettering(g,faces,W/2,159,W-90,41);
   leaders.forEach((row,i)=>{
    const w=Math.min(644,(W-64)/leaders.length),x=W/2+w*(i-leaders.length/2);
    const gold=i===0?'#ffde88':'#d1f2f7';
@@ -53,12 +55,43 @@ export function sandBeach(scene){
  }
  function loadFaces(){
   waiting=false;const snapshot=drawn;
-  Promise.all(leaders.map(portrait)).then(images=>{
+  Promise.all(leaders.map(row=>portrait(row))).then(images=>{
    if(drawn===snapshot){headshots=images;display()}
   })
  }
 
  const last=[];let title='';
+ // Use the account portrait (the same head and equipped cosmetics as the
+ // voting UI). The frame remains useful offline or before the first winner.
+ function championCard(row,status,img){
+  const texture=champion.material.map,c=texture.image,g=c.getContext('2d');
+  const {width:w,height:h}=signSize(c);
+  const bg=g.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#074051');bg.addColorStop(.65,'#082039');bg.addColorStop(1,'#1b4152');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  g.strokeStyle='#d69c54';g.lineWidth=5;g.strokeRect(12,12,w-24,h-24);
+  g.fillStyle='#ffd680';
+  const titleX=row?624:w/2;
+  if(row){
+   drawFace(g,161,157,124,{...row,rank:1},img);
+   g.fillRect(311,47,4,219);
+   lettering(g,'REIGNING CHAMPION',titleX,83,561,52,'Georgia')
+  }else lettering(g,status,titleX,83,844,54,'Georgia');
+  g.fillStyle='#56c7bf';g.fillRect(titleX-182,125,364,5);
+  g.fillStyle='#fff7e3';
+  lettering(g,row?.username||'Sand Sculptures',titleX,210,row?565:860,87,'Arial',.41);
+  texture.needsUpdate=true
+ }
+ function championFace(row,paused){
+  const status=paused?'CONTEST PAUSED':'BUILD & VOTE';
+  const token=JSON.stringify([status,row?.id,row?.username,row?.avatar,row?.wear]);
+  if(title===token)return;
+  title=token;championCard(row,status,null);
+  // A previous vote round's portrait must never overwrite the current one.
+  if(row?.avatar)portrait(row,256).then(img=>{
+   if(img&&title===token)championCard(row,status,img)
+  })
+ }
  // Create only one camera-facing plate per visible public entry. Use text
  // rasterization rather than markup, and never label the sample sculpture.
  function byline(obj,name){
@@ -79,7 +112,7 @@ export function sandBeach(scene){
   art.add(plate);return plate
  }
  // Viewed end-on, several names can occupy the same patch of screen.
- // Compare the five possible labels in camera space, nearest first.
+ // Compare the six possible labels in camera space, nearest first.
  const labels=[],view=new T.Vector3();
  // Keep the whole bevel free of floating names. Project the four
  // corners rather than relying on a fixed screen rectangle. The same
@@ -90,7 +123,7 @@ export function sandBeach(scene){
   if(p.distanceToSquared(cam.position)>38*38)return;
   let l=1,r=-1,t=1,b=-1;
   for(const [i,j] of corners){
-   view.set(p.x+i*2.75,p.y+panel.position.y+j*.81,p.z+(cam.position.z<p.z?-.12:.12)).project(cam);
+   view.set(p.x+i*(marquee.width/2+.01),p.y+panel.position.y+j*(marquee.height/2+.01),p.z+(cam.position.z<p.z?-.12:.12)).project(cam);
    if(view.z>1||view.z< -1)return;
    l=Math.min(l,view.x);r=Math.max(r,view.x);t=Math.min(t,-view.y);b=Math.max(b,-view.y)
   }
@@ -127,7 +160,7 @@ export function sandBeach(scene){
    if(cam.position.z<fixtures.position.z){
     const t=(fixtures.position.z-cam.position.z)/(n.position.z-cam.position.z);
     const x=cam.position.x+t*(n.position.x-cam.position.x)-fixtures.position.x;
-    if(Math.abs(Math.abs(x)-2)<.1+t*width*n.scale.x*.5)continue
+    if(Math.abs(Math.abs(x)-marquee.post)<.1+t*width*n.scale.x*.5)continue
    }
    item.x=view.x/item.depth;item.y=view.y/item.depth;
    item.w=width*n.scale.x/(2*item.depth);
@@ -154,15 +187,12 @@ export function sandBeach(scene){
   const entries=data?.on?data.entries||[]:[],winner=data?.on?data.winner:null;
   const rows=liveRows(data),places=new Map(rows.map(r=>[r.id,r]));
   standings(data,rows);
-  const wording=(data&&!data.on)?'Contest paused':winner?'Champion · ' +String(winner.username||'Featured winner').slice(0,22):'Build & vote';
-  if(wording!==title){
-   title=wording;caption(title)
-  }
-  const slots=podiums.length-1;
+  championFace(winner,data&&!data.on);
+  const slots=sandDisplays.length-1;
   const start=entries.length>slots?Math.floor(Date.now()/45000)*slots%entries.length:0;
-  for(let i=0;i<podiums.length;i++){
+  for(let i=0;i<sandDisplays.length;i++){
    const entry=i?(i<=Math.min(slots,entries.length)?entries[(start+i-1)%entries.length]:null):winner;
-   const key=entry?.id||(!i?'sample':'');
+   const key=entry?.id||(i?'':entry?JSON.stringify(entry.design):'sample');
    const score=places.get(entry?.id);
    const username=(score?.rank?'#'+score.rank+'  ':'')+String(entry?.username||'').trim().slice(0,36)+(score?.rank?'  ·  '+votes(score.votes):'');
    // Preserve the rotation chosen by the builder relative to the +Z approach.
@@ -177,14 +207,21 @@ export function sandBeach(scene){
    // Unclaimed slots carry a tiny shell or turtle, never a username or vote action.
    if(!key){
     const mini=sculpture(i%2?[[10,0,0,6,8,1,i===1?4:1]]:[[6,-2,-1,4,6,15,5],[8,3,4,2,4,2,2]]);
-    const [x,z]=podiums[i];mini.position.set(x,.25,z);mini.rotation.y=(i%2?1:-1)*.15;
+    const [x,z]=sandDisplays[i];mini.position.set(x,.25,z);mini.rotation.y=(i%2?1:-1)*.15;
     last[i].obj=mini;art.add(mini);continue
    }
    // An example, never a vote target, on an otherwise empty feature platform.
    const design=entry?.design||sandExample;
-   const obj=sculpture(design),[x,z]=podiums[i];
-   obj.position.set(x,i?.25:.5,z);obj.rotation.y=front;
-   obj.scale.setScalar(i?.71:1.02);last[i].obj=obj;art.add(obj);
+   const obj=sculpture(design),[x,z]=sandDisplays[i];
+   obj.position.set(x,i?.25:dais.top+.005,z);obj.rotation.y=front;
+   // Keep the highest flag below the ranking rows at third-person eye
+   // height. Scale uniformly so authored proportions and yaw stay intact.
+   let scale=.71;
+   if(!i){
+    const body=obj.children[0].geometry;body.computeBoundingBox();
+    scale=Math.min(1.19,1.55/Math.max(.01,body.boundingBox.max.y))
+   }
+   obj.scale.setScalar(scale);last[i].obj=obj;art.add(obj);
    if(i&&username)last[i].plate=byline(obj,username)
   }
  }

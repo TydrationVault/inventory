@@ -1,5 +1,5 @@
 import {floatInstances} from './sea-motion.js';
-import {jumps,lip,heave,courseEdges,halfLane} from './jet-course-layout.js';
+import {jumps,lip,heave,courseEdges,halfLane,rampHalf} from './jet-course-layout.js';
 import {coastalKit} from './coast-kit.js';
 import {courses} from './courses518.js';
 
@@ -50,15 +50,15 @@ function gate(p){
  p.box(0,h,0,span*2-1.03,.155,.143,ink);
  p.box(0,h-.055,0,span*2-1.04,.073,.162,yellow);
  for(let i=0;i<30;i++)for(let j=0;j<2;j++)
-  p.box((i-14.5)*.35,h+.246+.35*j,0,.35,.35,.073,(i+j)%2?ink:cream);
+  p.box((i-14.5)*.385,h+.246+.35*j,0,.385,.35,.073,(i+j)%2?ink:cream);
 }
 function jump(p){
  for(let i=0;i<15;i++){
   const a=5.3*i/15-2.65,b=a+5.3/15,r=Math.atan2(lip(b)-lip(a),b-a);
-  p.box(0,(lip(a)+lip(b))/2-.071,(a+b)/2,4.26,.14,(b-a)/Math.cos(r)+.006,i%2?'paint:#118795':'paint:#13788b',-r);
+  p.box(0,(lip(a)+lip(b))/2-.071,(a+b)/2,2*rampHalf,.14,(b-a)/Math.cos(r)+.006,i%2?'paint:#118795':'paint:#13788b',-r);
  }
  for(const d of [-1,1]){
-  const x=d*2.075;
+  const x=d*(rampHalf-.055);
   p.tube(x,-.08,-2.27,x,-.08,2.38,.255,.287,ink,10);
   for(const u of [-1.7,0,1.75]){
    p.tube(x,-.08,u,x,-.08,u+.18,.291,.291,amber);
@@ -70,11 +70,11 @@ function jump(p){
   }
   for(const a of [-.8,.39,1.58]){
    const q=(x,z)=>[x,lip(z)+.026,z];
-   p.quad(q(0,a+.75),q(1.44*d,a),q(1.44*d,a-.34),q(0,a+.41),yellow)
+   p.quad(q(0,a+.75),q(.68*rampHalf*d,a),q(.68*rampHalf*d,a-.34),q(0,a+.41),yellow)
   }
  }
- p.box(0,lip(2.65)-.37,2.6,4.18,.71,.106,ink);
- p.box(0,lip(2.65)-.08,2.67,4.23,.12,.048,amber)
+ p.box(0,lip(2.65)-.37,2.6,2*rampHalf-.08,.71,.106,ink);
+ p.box(0,lip(2.65)-.08,2.67,2*rampHalf-.03,.12,.048,amber)
 }
 export function jetCourse(scene,signal){
  const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene,signal);
@@ -103,8 +103,22 @@ export function jetCourse(scene,signal){
  const [x,z]=gates[0],[a,c]=gates.at(-1),[u,v]=gates[1],yaw=Math.atan2(u-a,v-c);
  b.repeat('Finish',x,0,z,yaw,gate);
  for(const {x,z,yaw} of jumps)b.repeat('Floating kickers',x,0,z,yaw,jump);
+ // Skim the surface just before the turns. Each double arrow follows
+ // the outgoing leg rather than pointing back toward the last gate.
+ const turns=[];
+ for(const i of [2,3,4,5,6,8,10,11,12]){
+  const [x,z]=gates[i],[u,v]=gates[(i+1)%gates.length],yaw=Math.atan2(u-x,v-z);
+  turns.push([x,z,yaw]);
+  b.repeat('Sailing line',x,0,z,yaw,p=>{
+   for(const j of [-.64,.64])for(const side of [-1,1]){
+    const q=(a,h,d)=>[side*a,h,j+d];
+    const arrow=[q(0,.68,.72),q(1.45,.30,-.1),q(1.45,.30,-.55),q(0,.68,.27)];
+    p.quad(...(side>0?arrow:arrow.reverse()),yellow)
+   }
+  })
+ }
  const group=b.finish(),bob=(name,coords,gain)=>floatInstances(group.getObjectByName(name),coords,gain);
- const animate=[bob('red channel marks',pairs.map(p=>p.red),.87),bob('green channel marks',pairs.map(p=>p.green),.87),
+ const animate=[bob('Sailing line',turns,.96),bob('red channel marks',pairs.map(p=>p.red),.87),bob('green channel marks',pairs.map(p=>p.green),.87),
   bob('Port • coral',left,.86),bob('Starboard • aqua',right,.86),bob('Finish',[[x,z,yaw]],.41)];
  // Share the coast atlas but tint only these two emissive batches.
  for(const [name,color] of [['Port • coral',0xff4b15],['Starboard • aqua',0x06ffd6]]){
@@ -112,6 +126,10 @@ export function jetCourse(scene,signal){
   m.emissive.setHex(color);m.emissiveIntensity=1.65;
   batch.material=m;signal.addEventListener('abort',()=>m.dispose(),{once:true})
  }
+ const courseSigns=group.getObjectByName('Sailing line'),lit=courseSigns.material.clone();
+ lit.emissive.setHex(0xffbb38);lit.emissiveIntensity=1.14;lit.side=2;
+ courseSigns.material=lit;courseSigns.castShadow=false;
+ signal.addEventListener('abort',()=>lit.dispose(),{once:true});
  const mat=group.getObjectByName('Floating kickers').instanceMatrix;
  group.userData.wave=t=>{
   for(const run of animate)run(t);

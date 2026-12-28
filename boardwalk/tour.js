@@ -4,9 +4,9 @@ import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212
 // Tour cameras never relocate the player or issue an account request.
 import {kiosks,vaultCenter,wheelStand,itemWheelStand,laserStand} from './layout.js?v=0728212e06';
 import {counter,bayPoints} from './dock.js?v=7f56554600';
-import {podiums,rentals} from './beach.js?v=7f56554600';
+import {showcase,rentals} from './beach.js?v=7f56554600';
 
-const pi=Math.PI,mark=bayPoints[1],[sandX,sandZ]=podiums[0];
+const pi=Math.PI,mark=bayPoints[1],[sandX,sandZ]=showcase;
 const shot=(x,y,z,yaw,range,rise,wide)=>({x,y,z,yaw,range,rise,wide});
 const kiosk=id=>{
  const k=kiosks.find(k=>k.id===id);
@@ -33,7 +33,7 @@ export const tourStops=[
   serviceCamera(supplyArc)),
  stop('sand','Sand Studio','Build a sandcastle',
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
-  shot(sandX-1.25,1.56,sandZ,.33,8.3,3.41,7.5),'50 tickets per entry'),
+  shot(sandX,1.78,sandZ,.18,9.37,3.57,7.5),'50 tickets per entry'),
  stop('tiki','Beach · Tiki Bar','Order a drink from Coco',
   'Find Coco between the pier and Surf School. Buy a cup and press Drink within 3 minutes. Boost your speed, swimming or jump for 2 minutes.',
   shot(22,2.1,11.8,0,11.1,1.65,8.8),'From 10 tickets'),

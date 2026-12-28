@@ -378,7 +378,7 @@ export function vehicleBody(parent,boat,signal,paint){
   if(move)move(motion);
   if(cargo)cargo.visible=!!passenger&&!paint;
   if(wash){
-   wash.visible=!motion?.air&&Math.abs(speed)<4.2;
+   wash.visible=!motion?.air&&!motion?.beaching&&!motion?.ramp&&Math.abs(speed)<4.2;
    if(wash.visible){
     wash.rotation.set(-.67*(motion?.pitch||0),0,-.6*(motion?.bank||0));
     wash.scale.set(1+.044*Math.sin(t*2.18),1,1+.027*Math.cos(t*2.11))

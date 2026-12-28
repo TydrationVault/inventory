@@ -19,7 +19,7 @@ export function floatInstances(mesh,anchors,amplitude=1){
  const pose=new T.Group();
  if(mesh.count!==anchors.length)throw Error('Mooring count differs from rendered floats');
  mesh.computeBoundingSphere();
- mesh.boundingSphere.radius+=.37*amplitude;
+ mesh.boundingSphere.radius+=.65*amplitude;
  return t=>{
   for(let i=0;i<anchors.length;i++){
    const [x,z,yaw=0,y=0]=anchors[i];

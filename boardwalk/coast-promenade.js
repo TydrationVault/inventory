@@ -2,7 +2,7 @@
 // cull the ends independently.
 import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
-import {sandSign} from './beach.js?v=7f56554600';
+import {sandSign,marquee} from './beach.js?v=7f56554600';
 import {flights,risers,promenadeY as y,curbZ,promenadeBack,rails} from './promenade-layout.js';
 import {cedar,pine,navy,gold,amber,dark,baluster,rail} from './harbor518.js';
 const sides=[-1,1],tau=2*Math.PI;
@@ -11,7 +11,7 @@ const stone=['stone:#ead8ba','stone:#decdb6','stone:#e7d5b9'];
 
 // A frameless safety panel replaces the solid middle slats next to
 // the exhibition. The same promenade edge still bounds movement.
-const west=sandSign[0]-3.05,east=sandSign[0]+3.05;
+const west=sandSign[0]-marquee.width/2-.28,east=sandSign[0]+marquee.width/2+.28;
 function overlook(group){
  const glass=document.createElement('canvas');glass.width=256;glass.height=48;
  const g=glass.getContext('2d');

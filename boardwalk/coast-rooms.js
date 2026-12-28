@@ -1,6 +1,7 @@
 // Room-only detail pass. All mounts are relative to the same local axes
 // as the room's collision boxes, table displays and authenticated models.
 import * as T from './three.js?v=18a1fb25';
+import {vaultLock} from './coast-vault.js';
 import {coastalKit} from './coast-kit.js';
 import {avatarFinish} from './coast-atlas.js';
 import {coastInk,weather} from './coast-finish.js';
@@ -233,20 +234,69 @@ export function roomDetails(group,tier,pt,angle,face){
  // No second renderer or independent lighting. This room owns the batches
  // it creates, never the shared atlas used by the street and the avatar.
  const kit=coastalKit(group),detail=kit.build('Interiors • crafted fittings');
- const palette=new Map(),sampled=new Set();
+ const palette=new Map(),sampled=new Set(),fittings=[];
  detail.caster(false);
  const add=(key,x,y,z,draw,s=1)=>detail.repeat(key,...pt(x,y,z),angle(),draw,s);
  let capture=false,faces,scale=1;
- const world=p=>pt(p[0]*scale,p[1]*scale,p[2]*scale);
+ const world=p=>pt(p[0]*scale[0],p[1]*scale[1],p[2]*scale[2]);
  const original=furniture(tier,(x,y,z)=>[x,y,z],(color,a,b,c)=>{
   if(capture)faces.push([a,b,c]);
  face(color,world(a),world(b),world(c))
  });
  return {
+  safe(x,y,z){
+   const housing=new T.Group();housing.name='In-wall Vault';
+   housing.position.set(...pt(x,y,z));housing.rotation.y=angle();
+   // Its face is 1.60 m wide. Keep all moving hardware between the
+   // steel lining and the front wall plane, including the hub cap.
+   housing.scale.set(.51,.51,.125);
+   group.add(housing);fittings.push(housing);
+   const lock=vaultLock((name,make,parent,x,y,z)=>{
+    const b=kit.build(name);b.caster(false);make(b);
+    const mesh=b.finish();parent.add(mesh);mesh.position.set(x,y,z);return mesh
+   },housing,0);
+   return t=>{
+    const lift=.5-.5*Math.cos(t*.72);
+    lock.wheel.rotation.z=lift*Math.PI*.75;
+    lock.retract(lift)
+   }
+  },
+  stairs(x,z){
+   for(let j=0;j<21;j++){
+    add('OD_Stair_Treads',x+(j+.5)*.28,3.8*(j+1)/21,z,b=>{
+     b.box(0,-.025,0,.28,.05,1.1,oak);
+     b.box(-.131,-.023,0,.017,.04,1.097,brass);
+     b.box(-.082,.001,0,.021,.003,.95,ink)
+    })
+   }
+  },
+  gallery(){
+   add('Gallery • five illuminated plinths',0,0,0,b=>{
+    for(const [y,h,r,R,m] of [
+     [.01,.078,.439,.437,ink],[.088,.033,.437,.405,brass],
+     [.121,.045,.405,.367,oak],[.166,.033,.366,.354,shine],
+     [.199,.62,.346,.316,ink],[.819,.076,.318,.389,oak],
+     [.895,.037,.39,.409,brass],[.932,.031,.41,.41,shine],
+     [.963,.071,.43,.426,ink],[1.034,.017,.412,.411,brass],
+     [1.051,.008,.404,.403,shine],[1.059,.012,.353,.353,aqua]
+    ])b.tube(0,y,0,0,y+h,0,r,R,m,32);
+    for(let j=0;j<18;j++){
+     const c=Math.cos(j*tau/18),s=Math.sin(j*tau/18);
+     b.tube(c*.346,.199,s*.346,c*.316,.827,s*.316,.013,.012,brass,6)
+    }
+    // Rear gooseneck reading light above the rotating collection.
+    for(const x of [-.178,.178]){
+     b.tube(x,.88,-.343,x,2.313,-.444,.018,.018,brass,8);
+     b.tube(x,2.313,-.444,x,2.388,-.016,.018,.018,brass,8)
+    }
+    b.box(0,2.394,-.016,.564,.061,.201,brass);
+    b.box(0,2.354,-.016,.504,.025,.164,shine)
+   })
+  },
   furnish(key,s=1){
    // The authenticated catalog owns this geometry. A missing or unowned
    // item never causes an alternate model to be granted or installed.
-   capture=!sampled.has(key);faces=[];scale=s;
+   capture=!sampled.has(key);faces=[];scale=Array.isArray(s)?s:[s,s,s];
    original(key);
    sampled.add(key);
    add('Detail • '+key,0,0,0,b=>upholstery(b,tier,key,faces),s);
@@ -312,7 +362,7 @@ export function roomDetails(group,tier,pt,angle,face){
   shelf(x,y,z){add('Reading nook • bound volumes',x,y,z,b=>books(b,0,0,0))},
   finish(){
    const g=detail.finish();
-   g.traverse(m=>{
+   for(const root of [g,...fittings])root.traverse(m=>{
     if(!m.isMesh)return;
     const source=m.material;
     if(!palette.has(source)){

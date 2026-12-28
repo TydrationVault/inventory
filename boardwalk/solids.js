@@ -2,7 +2,7 @@ import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
 import {flights,promenadeY,rampHeight} from './promenade-layout.js';
-import {sandSolids,sandSign,pierPiles,rentals,welcome,welcomeRise,sandBall} from "./beach.js?v=7f56554600";
+import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome,welcomeRise,sandBall} from "./beach.js?v=7f56554600";
 import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
@@ -21,6 +21,7 @@ const streetBench=x=>[
  [x-.9,x+.9,-17.29,-17.18,0,.91,'wood'],
  ...[-.75,.75].map(t=>[x+t-.034,x+t+.034,-17.20,-16.81,0,.68,'wood'])
 ];
+export const wayposts=[-22,34.95];
 const [marqueeX,marqueeZ]=sandSign;
 export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
 export default [
@@ -57,7 +58,7 @@ export default [
  [-56.6,-51.4,-16.55,-11.35,0,4.2],
  [-54.92,-53.08,-11.48,-10.16,0,1.08,'wood'],
  ...restBases,
- ...[-22,7,34.95].map(x=>[x-.143,x+.143,-17.343,-17.057,0,3.64]),
+ ...wayposts.map(x=>[x-.143,x+.143,-17.343,-17.057,0,3.64]),
  ...[-32,16.5,32.5].flatMap(streetBench),
  // Only the edges of the three shallow stairways are solid.
  ...flights.flatMap(([l,r,a,b])=>[l+.085,r-.085].map(x=>[x-.074,x+.074,a-.064,b+.064,0,1.38])),
@@ -84,7 +85,7 @@ export default [
  ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,gateBase-.05,sill]),
  [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,promenadeY,promenadeY+2.08+welcomeRise],
  // Posts line up with the edge of the sculpture sign.
- ...[-2,2].map(t=>[marqueeX+t-.11,marqueeX+t+.11,marqueeZ-.11,marqueeZ+.11,0,4.64]),
+ ...[-marquee.post,marquee.post].map(t=>[marqueeX+t-.12,marqueeX+t+.12,marqueeZ-.12,marqueeZ+.12,0,marquee.y+marquee.height/2+.184]),
  [rentals.x-2.5,rentals.x+2.5,rentals.z-1.65,rentals.z+1.65,0,3.3],
  [rentals.x-4.33,rentals.x-2.88,rentals.z-1.6,rentals.z+1.6,0,2.37],
  [rentals.x+2.94,rentals.x+5.17,rentals.z-2.13,rentals.z+2.13,0,.63],
@@ -120,7 +121,7 @@ export const roofs=[
  ...bay(-4.75,4.75,-2.44,2.44,2.78,5.03),
  [-71.97,-67.27,55.82,61.48,3.55,5.85],[-67.76,-65.66,57.7,61.10,3.27,4.5],
  // Sand marquee and pennants
- [marqueeX-2.74,marqueeX+2.74,marqueeZ-.11,marqueeZ+.11,2.64,4.47],
+ [marqueeX-marquee.width/2,marqueeX+marquee.width/2,marqueeZ-.12,marqueeZ+.12,marquee.y-marquee.height/2-.322,marquee.y+marquee.height/2],
  // Umbrella fabric
  [51.33,53.33,46.6,48.6,2.61,3.19],
  [46.33,48.33,22.6,24.6,2.61,3.19],

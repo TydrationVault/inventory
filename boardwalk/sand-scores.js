@@ -7,8 +7,8 @@ export function liveRows(data){
  return data.standings.filter(s=>gallery.has(s.id)).map(s=>({...gallery.get(s.id),...s}))
 }
 export function votes(n){return n.toLocaleString()+(n===1?' vote':' votes')}
-export async function portrait(row){
- const key=JSON.stringify([row.avatar,row.wear]);
+export async function portrait(row,size=144){
+ const key=JSON.stringify([row.avatar,row.wear,size]);
  if(photos.has(key))return photos.get(key);
  const job=(async()=>{
   const avatar=typeof avFix==='function'?avFix(row.avatar):{};
@@ -19,7 +19,7 @@ export async function portrait(row){
   }
   try{
    if(typeof AV3D!=='undefined'){
-    const url=AV3D.photoNow(avatar,144)||await AV3D.photo(avatar,144);
+    const url=AV3D.photoNow(avatar,size)||await AV3D.photo(avatar,size);
     if(url)return await load(url)
    }
   }catch{}

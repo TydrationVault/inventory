@@ -21,9 +21,9 @@ function globe(b){
  b.tube(0,-.078,0,0,-.103,0,.048,.049,copper,5);
  b.ball(0,-.179,0,.098,.098,.098,'glow:#fff2c6',8)
 }
-function strand(b,A,B){
+export function railingStrand(b,A,B){
  const [x,z,,y]=A,[X,Z,,Y]=B,r=Math.hypot(X-x,Z-z),n=Math.max(3,2*Math.round((r/1.22-1)/2)+1);
- const sag=Math.min(.347,r*.026);
+ const sag=Math.min(.534,r*.043);
  // Solve a catenary through unequal end heights. Shift the low point
  // along the span when the deck climbs or the roof heights differ.
  const a=r*r/(8*sag),mid=r*.5-a*Math.asinh((Y-y)/(2*a*Math.sinh(.5*r/a)));
@@ -41,7 +41,7 @@ function frame(b,nodes){
 }
 function rails(b,rows){
  for(let i=1;i<rows.length;i++){
-  for(const side of [0,1])strand(b,rows[i-1][side],rows[i][side])
+  for(const side of [0,1])railingStrand(b,rows[i-1][side],rows[i][side])
  }
 }
 function finish(b,kit){
@@ -87,7 +87,7 @@ export function hangLights(kit){
   const b=kit.build('Shore Street • G40 '+index);b.caster(false);
   frame(b,rows.flat());rails(b,rows);
   const edge=index?rows[0]:rows[rows.length-1];
-  strand(b,edge[0],gate[index]);
+  railingStrand(b,edge[0],gate[index]);
   finish(b,kit)
  }
  const pier=kit.build('Main pier • G40');pier.caster(false);

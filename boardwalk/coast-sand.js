@@ -2,7 +2,7 @@ import {signCanvas,signSize} from './sign-resolution.js';
 import * as T from './three.js?v=18a1fb25';
 import {coastalKit} from './coast-kit.js';
 import {coastInk} from './coast-finish.js';
-import {podiums,sandSign,welcome,welcomeRise} from './beach.js?v=7f56554600';
+import {sandDisplays,sandSign,welcome,welcomeRise,marquee,dais} from './beach.js?v=7f56554600';
 import {promenadeY} from './promenade-layout.js';
 
 const navy='paint:#113e56',aqua='paint:#308f94',cedar='wood:#ae6039',oak='wood:#dc975b',
@@ -57,12 +57,13 @@ function bevel(b,y,z,w,h,t,d,cx=0){
  }
 }
 function stanchion(p){
- p.box(0,1.593,0,.155,2.832,.154,cedar);
+ const top=marquee.y+marquee.height/2,base=marquee.y-marquee.height/2;
+ p.box(0,base/2+.077,0,.169,base,.169,cedar);
  p.box(0,.165,0,.229,.337,.219,stone);
  p.box(0,.349,0,.242,.079,.233,bronze);
- for(const y of [.417,.613,2.57,2.684])p.box(0,y,0,.192,.044,.19,gold);
- p.tube(0,4.45,0,0,4.523,0,.115,.092,bronze,8);
- p.ball(0,4.565,0,.082,.079,.082,gold,8);
+ for(const y of [.417,.613,base-.265,base-.111])p.box(0,y,0,.192,.044,.19,gold);
+ p.tube(0,top-.019,0,0,top+.051,0,.115,.092,bronze,8);
+ p.ball(0,top+.105,0,.082,.079,.082,gold,8);
  for(const s of sides){
   p.box(0,1.719,s*.073,.083,1.122,.031,aqua);
   p.box(0,1.719,s*.093,.026,.883,.01,brass)
@@ -93,27 +94,57 @@ function plinth(b,r,h,featured){
   [h-.085,h-.04,.025,.035,featured?gold:cream],[h-.04,h,.035,.04,tint],[h,h+.055,.04,.1,'sand:#ffd590']])
   b.tube(0,a,0,0,c,0,r-u,r-v,m,32)
 }
+function championBase(p){
+ // Fluted turquoise drum with two projecting gilded cornices, a sandstone
+ // footing and a sand bed carrying the winning model at its original yaw.
+ const R=dais.radius;
+ for(const [y,Y,r,q,m] of [
+  [0,.112,R,R,stone],[.112,.181,R,R-.086,bronze],[.181,.221,R-.086,R-.08,brass],
+  [.221,.283,R-.08,R-.201,navy],[.283,1.011,R-.201,R-.201,aqua],
+  [1.011,1.085,R-.201,R-.052,navy],[1.085,1.168,R-.052,R-.052,gold],
+  [1.168,dais.top,R-.052,R-.101,'sand:#ffd590']
+ ])p.tube(0,y,0,0,Y,0,r,q,m,48)
+}
 export function exhibit(scene){
  const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene);
- const [X,Z]=sandSign,Y=3.67;
+ const [X,Z]=sandSign,{y:Y,width:W,height:H,post}=marquee;
  const b=kit.build('Sand Sculptures · Podiums and leaderboard',X,0,Z);b.caster(false);
- for(let i=0;i<podiums.length;i++){
-  const [x,z]=podiums[i];
+ for(let i=0;i<sandDisplays.length;i++){
+  const [x,z]=sandDisplays[i];
   if(i)b.repeat('Sand display stands',x-X,0,z-Z,0,p=>plinth(p,1.16,.19,false));
-  else b.repeat('Champion plinth',x-X,0,z-Z,0,p=>plinth(p,1.66,.44,true))
+  else b.repeat('Champion plinth',x-X,0,z-Z,0,championBase)
  }
- for(const x of [-2,2])b.repeat('Stone-footed cedar posts',x,0,0,0,stanchion);
- bevel(b,Y,0,5.48,1.59,.138,.107);
+ for(const x of [-post,post])b.repeat('Stone-footed cedar posts',x,0,0,0,stanchion);
+ bevel(b,Y,0,W,H,.171,.107);
  const panelZ=.119;
- for(let i=0;i<13;i++){
-  const x=-1.86+i*.31;
-  b.tri([x-.147,2.877,0],[x+.147,2.877,0],[x,2.643,0],['fabric:#ff644d',cream,aqua][i%3])
+ for(let i=-9;i<=9;i++){
+  const x=i*.332,y=Y-H/2+.001;
+  b.tri([x-.157,y,0],[x+.157,y,0],[x,y-.322,0],['fabric:#ff644d',cream,aqua][(i+9)%3])
  }
- const middle=podiums[0][0]-X,ground=podiums[0][1]-Z+1.716;
- bevel(b,.29,ground,2.27,.408,.046,.073,middle);
+ // Slim warm lights along the crown only. Nothing crosses the printed face.
+ const pearl=p=>p.ball(0,0,0,.046,.046,.046,brass,7);
+ for(let i=-10;i<=10;i++)b.repeat('Sand crown lamps',i*.294,Y+H/2+.019,0,0,pearl);
+ const middle=sandDisplays[0][0]-X,ground=sandDisplays[0][1]-Z;
+ const flute=p=>{
+  p.box(0,.65,0,.085,.753,.072,navy);
+  p.box(0,.65,.042,.019,.721,.032,gold);
+  p.ball(0,.655,.065,.053,.053,.038,brass,7)
+ };
+ for(let i=0;i<40;i++){
+  const angle=Math.PI*i/20,s=Math.sin(angle),c=Math.cos(angle);
+  if(Math.abs(s)>.79)b.repeat('Plinth fluting',middle+1.807*s,0,ground+1.807*c,angle,flute)
+ }
+ for(const side of sides){
+  const z=ground+side*dais.offset;
+  bevel(b,.62,z,dais.width,1.141,.078,.085,middle);
+  for(const x of [-1.41,1.41]){
+   b.box(middle+x,.594,z-side*.411,.126,1,.767,cedar);
+   b.box(middle+x,.112,z-side*.125,.19,.224,.304,bronze)
+  }
+ }
  const fixtures=b.finish();
- const panel=print(fixtures,'Sand Sculptures · Live standings',0,Y,panelZ,5.208,1.318,1536,390);
- const champion=print(fixtures,'Champion',middle,.29,ground+.075,2.182,.32,960,141);
+ const panel=print(fixtures,'Sand Sculptures · Live standings',0,Y,panelZ,W-.336,H-.336,1536,390);
+ const champion=print(fixtures,'Champion',middle,.62,ground+dais.offset+.097,dais.width-.151,.99,960,313);
  const h=kit.build('Welcome Center',welcome.x,promenadeY,welcome.z);h.caster(false);
  for(const s of sides){
   const x=s*.682;
@@ -130,11 +161,11 @@ export function exhibit(scene){
  function turn(mesh,side,z){
   mesh.position.z=side*z;mesh.rotation.y=side<0?Math.PI:0
  }
- return {panel,greeting,champion,caption:text=>placard(champion,text),orient(cam){
+ return {panel,greeting,champion,orient(cam){
   turn(panel,cam.position.z<Z?-1:1,panelZ);
   // Use the same ink on both faces, with legible orientation on the sand.
   turn(a,cam.position.z<welcome.z?-1:1,.084);
-  turn(champion,cam.position.z<Z+ground?-1:1,.081);
+  turn(champion,cam.position.z<Z+ground?-1:1,dais.offset+.097);
   champion.position.z+=ground
  }}
 }

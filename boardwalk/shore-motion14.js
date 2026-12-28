@@ -88,7 +88,7 @@ export function shoreMotion(scene,signal){
   if(!climbing)s.lastWeight=s.weight;
   const drive=max(unit(a.speed*.54),ease(depth/.28));
   if(!climbing)s.drive=mix(s.drive,drive,continuous?1-exp(-dt*10):1);
-  const wave=waveHeight(p.x,p.z,roomTime518());
+  const wave=waveHeight(p.x,p.z,roomTime518()%86400);
   s.wave=wave*(1-ease(depth/.42))-.21*sin(Math.PI*s.entry);
   const eye=swimming?p.y+mix(.68,.16,ease((depth-.03)/.43)):
    climbing?p.y+mix(1.23,.68,s.weight):mix(p.y+1.23,.68,s.weight);

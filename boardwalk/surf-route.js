@@ -123,7 +123,7 @@ export function surfRoute(env){
  }
  function tick(t,dt){
   patrol.tick(t,dt);voyage.tick(t);
-  audio.engine516?.(inside()?null:patrol.vehicle,patrol.velocity/Math.max(1,patrol.speed));
+  audio.engine516?.(inside()?null:patrol.vehicle,patrol.velocity/Math.max(1,patrol.speed),patrol.state);
   const here=!inside(),d=dist(m,npc);
   const gap=patrol.atMack(3.75)?0:patrol.atMack(5)?4:6;
   if(!here||gap>5)hailed=false;

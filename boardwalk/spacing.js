@@ -5,21 +5,25 @@ const square=separation*separation;
 const near=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const before=(a,b)=>a.priority-b.priority||(a.id<b.id?-1:a.id>b.id?1:0);
 
-function overlap(list,limit,x,z){
+function overlap(list,limit,x,z,y){
  for(let j=0;j<limit;j++){
   const q=list[j].position,dx=x-q.x,dz=z-q.z;
-  if(dx*dx+dz*dz<square)return q
+  if((y===undefined||Math.abs(q.y-y)<1.9)&&dx*dx+dz*dz<square)return q
  }
 }
 
-export function separate(list,valid){
+export function separate(list,valid,stacked=false){
  // Give an angler first claim, then a standing player. For equal priorities
  // every peer uses the same ordering, even when their join order differs.
  list.sort(before);
  for(let i=1;i<list.length;i++){
-  const p=list[i].position,q=overlap(list,i,p.x,p.z);if(!q)continue;
+  const p=list[i].position,y=stacked?p.y:undefined,q=overlap(list,i,p.x,p.z,y);if(!q)continue;
   const place=(x,z)=>{
-   if(overlap(list,i,x,z)||!valid(x,z))return false;
+   if(overlap(list,i,x,z,y))return false;
+   if(stacked){
+    const floor=valid(x,z,y);
+    if(!floor||Math.abs(floor[0]-y)>.66)return false
+   }else if(!valid(x,z))return false;
    p.x=x;p.z=z;return true
   };
   const dx=p.x-q.x,dz=p.z-q.z,r=Math.hypot(dx,dz);

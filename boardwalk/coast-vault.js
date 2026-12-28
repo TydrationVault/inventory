@@ -206,6 +206,13 @@ function chase(b){
   },i%6===0?1:.68)
  }
 }
+// The wall safe and both pier machines share the complete lock assembly,
+// including the same pivot, eight moving deadbolts, spindle and capstan.
+export function vaultLock(part,body,depth=.549){
+ const door=part('Vault • laminated door',doorFace,body,pinX,0,depth);
+ const wheel=part('Vault • capstan',wheelFace,door,-pinX,0,.594);
+ return {door,wheel,retract:deadboltDrive(door)}
+}
 export function vaultMachine(kit,anchor,personal){
  const stage=new T.Group();stage.rotation.y=Math.PI;anchor.add(stage);
  stage.name=personal?'Private safe':'The Vault • bank';
@@ -227,8 +234,7 @@ export function vaultMachine(kit,anchor,personal){
   shell(b)
  },stage);
  const body=new T.Group();body.position.y=axis;stage.add(body);
- const door=part('Vault • laminated door',doorFace,body,pinX,0,.549);
- const wheel=part('Vault • capstan',wheelFace,door,-pinX,0,.594);
+ const lock=vaultLock(part,body);
  const halo=part('Vault • running lights',chase,stage,0,axis,.349);
- return {stage,body,door,wheel,halo,retract:deadboltDrive(door)}
+ return {stage,body,...lock,halo}
 }

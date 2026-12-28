@@ -492,7 +492,8 @@ function rider(scene,signal,contact,id,side,sea){
  vehicle.name='Course visitor · '+kind;scene.add(vehicle);
  const shade=sea?null:contact(1.58,2.55,.53);if(shade)vehicle.add(shade);
  return (t,dt,cam)=>{
-  const state=sample(roomTime518());
+  const state=sample(roomTime518(),scene.userData.heats19?.[kind],side);
+  if(!state){vehicle.visible=actor.visible=false;return}
   const y=state.y-state.compression;
   actor.position.set(state.x,y,state.z);
   const animateNow=visible(g,cam,dt,1.62,cam.userData.telescope518?250:85);

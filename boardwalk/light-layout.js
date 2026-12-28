@@ -3,7 +3,7 @@
 import {promenadeBack,promenadeY,rampHeight,flights} from './promenade-layout.js';
 import {approachLamps,pierPlan,fairSolids,vaultCenter} from './layout.js?v=0728212e06';
 import {amenitySolids,amenityRoofs,viewers,pierScopes} from './amenity-layout.js';
-import {welcome,sandSign} from './beach.js?v=7f56554600';
+import {welcome,sandSign,marquee} from './beach.js?v=7f56554600';
 import {swimLadders} from './courses518.js';
 import {placementGrid,footprint} from './placement.js';
 const reserved=placementGrid();
@@ -22,7 +22,7 @@ export const keepOpen=[
  ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>footprint(5.28*s,z,2,.22,.83,.95))),
  ...[...viewers,...pierScopes].map(p=>footprint(p.x,p.z,p.y,.672,.974,2)),
  footprint(welcome.x,welcome.z,0,1.516,1.595,4.3),
- footprint(sandSign[0],sandSign[1]-1,0,3.261,2.196,5.274),
+ footprint(sandSign[0],sandSign[1]-1,0,marquee.width/2+.68,2.196,marquee.y+marquee.height/2+.27),
  footprint(vaultCenter.x,vaultCenter.z,2,3.81,2.38,6.75),
  // Canopy valances extend past the solid back corners.
  ...[-1,1].flatMap(s=>(s<0?[69,77,85,93]:[69,77,83,93]).map(z=>
@@ -31,14 +31,14 @@ export const keepOpen=[
 reserved.place('Structures, signs and pedestrian access',keepOpen);
 export const poleBox=([x,z,h,H])=>[x-.106,x+.106,z-.106,z+.106,h,H+.136];
 const reserve=(id,point,range)=>reserved.along(id,point,q=>[poleBox(q)],range);
-const front=x=>reserve('Seaward '+x,d=>x+d>=-123.8&&x+d<=89.8&&[x+d,-1.102,promenadeY,5.283]);
+const front=(x,height=5.283)=>reserve('Seaward '+x,d=>x+d>=-123.8&&x+d<=89.8&&[x+d,-1.102,promenadeY,height]);
 const curb=x=>reserve('Curb '+x,d=>x+d>=-123.8&&x+d<=89.8&&[x+d,promenadeBack(x+d)+.177,promenadeY,5.26]);
 export const westStrings=[
  [front(-123.67),curb(-123.67)],[front(-112),curb(-112)],
  [front(-99.86),curb(-99.86)],[front(-88),curb(-88)],
  [front(-76),curb(-73.25)],[front(-62.8),curb(-62.8)],
- [front(-48.6),curb(-52.4)],[front(-36.83),curb(-35.76)],
- [front(-25.4),curb(-28.55)],[front(-12.55),curb(-21.85)],
+ [front(-48.6),curb(-52.4)],[front(-33.31,7.01),curb(-35.76)],
+ [front(-20.15,7.01),curb(-31.09)],[front(-12.55),curb(-21.85)],
  [front(-5.142),curb(-10.35)]
 ];
 export const eastStrings=[

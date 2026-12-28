@@ -58,7 +58,8 @@ export function neighborhood(env){
   skipEntry();
   const tier=keys.indexOf(key);
   if(tier<1||stopped)return false;
-  const next=homeRoom(scene,{tier,x:sx[tier],y:sy[tier],z:sz});
+  // Keep the pool deck rail on the established street survey z=-27.18.
+  const next=homeRoom(scene,{tier,x:sx[tier],y:sy[tier],z:tier===3?-27.18-13.5:sz});
   Object.assign(next,{key,preview,tier});
   const before=returnTo||{...m};
   const p=next.spawn;
@@ -206,7 +207,7 @@ export function neighborhood(env){
    const pad=Math.min(.14,depth*24/rect.height);
    if(Math.hypot(u,v)>w*.5+pad||Math.abs(o.y+depth*ray.y-p.y-y)>h*.5+pad)return;
    const hit=o.clone().addScaledVector(ray,depth);
-   if(room.fraction(o,hit,0)<1-.18/depth)return;
+   if(room.fraction(o,hit,0,round)<1-.18/depth)return;
    d=depth;result=action
   }
   test(room.exit,1.26,1.56,2.58,station('door',room.preview?'End preview':'Leave home'));
@@ -219,7 +220,7 @@ export function neighborhood(env){
    }
    test(room.closet,1.25,room.closet.width,2.42,station('wardrobe','Wardrobe'),room.closet.angle);
    test(room.vault,1.21,1.88,2.46,station('vault',town.owner?'My Vault':'View collection'));
-   if(!town.offPets)test(room.bed,.23,1.52,.59,station('bed','Pet bed'),0,true);
+   if(!town.offPets)test(room.bed,.23,1.52,.59,station('bed','Pet bed'),room.bed.angle,true);
    for(const p of room.slots){
     test(p,p.center,p.width,p.span,station('display',town.owner?'Set display':'View display',{slot:+p.id}),p.angle,p.kind!=='frame')
    }

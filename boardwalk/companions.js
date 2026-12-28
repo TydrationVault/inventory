@@ -72,6 +72,7 @@ const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>unit(n)**2*(3-2*unit(n));
 const yaw=r=>Math.atan2(Math.sin(r),Math.cos(r));
 const tau=Math.PI*2;
 export function companions({scene,signal,me,m,others,valid,surface,street,player,cam},town){
+ const dryPassage=(x,z)=>town.surf?.sea?.passage(x,z)?[0,'sand']:street.valid(x,z)?.[1]==='sand'?[0,'sand']:null;
  const pets=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  let last=-1,prior='',until=0,cmd='',seconds=0,anchor;
  function remove(id){const p=pets.get(id);if(p){p.rig.dispose();if(p.bowl)dispose(p.bowl);pets.delete(id)}}
@@ -96,7 +97,7 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
   // The room service already supports stationary pets. A settled dog at
   // this exact raised cushion lies down, including on a visitor's first frame.
   const sleeping=bed&&!town.room.preview&&d[4]===0&&dist(pos,bed)<.025&&Math.abs(pos.y-bed.y-bed.height)<.025;
-  const f=(town.room?.preview?street.valid:valid)(pos.x,pos.z);
+  const f=(town.room?.preview?street.valid:valid)(pos.x,pos.z,pos.y);
   if(!sleeping&&(!f||town.room&&!town.room.preview&&Math.abs(f[0]-pos.y)>.25))return;
   if(p.bedded&&!sleeping)p.g.visible=false;
   p.bedded=sleeping;
@@ -129,18 +130,18 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
  // walkable floor and follow the owner's recent path around tight corners.
  function path(a,b){
   const n=Math.ceil(dist(a,b)/.115);
-  let y=surface(a.x,a.z)?.[0];if(y==null)return false;
+  let y=surface(a.x,a.z,a.y)?.[0];if(y==null)return false;
   for(let i=1;i<=n;i++){
-   const f=valid(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n);
+   const f=valid(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,y);
    if(!f||Math.abs(f[0]-y)>.16)return false;
    y=f[0]
   }
-  return true
+  return b.y==null||Math.abs(b.y-y)<.23
  }
  // Compute once per command, never per frame. All edges are tested against
  // the real walking surface, including the narrow cottage stair landings.
  function toBed(start,end){
-  const queue=[{x:start.x,z:start.z,i:0,j:0}],seen=new Set([0]);
+  const queue=[{x:start.x,y:start.y,z:start.z,i:0,j:0}],seen=new Set();
   for(let n=0;n<queue.length&&n<11000;n++){
    const u=queue[n];
    if((n===0||dist(u,end)<.55)&&path(u,end)){
@@ -149,9 +150,11 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
     return route
    }
    for(const [di,dj] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[-1,-1],[1,-1]]){
-    const i=u.i+di,j=u.j+dj,k=i*256+j;
+    const i=u.i+di,j=u.j+dj,x=start.x+i*.20,z=start.z+j*.20;
+    const y=valid(x,z,u.y)?.[0];if(y==null)continue;
+    const k=(i*512+j)*256+Math.round(y*4);
     if(seen.has(k))continue;
-    const v={x:start.x+i*.20,z:start.z+j*.20,i,j,parent:u};
+    const v={x,y,z,i,j,parent:u};
     if(path(u,v)){seen.add(k);queue.push(v)}
    }
   }
@@ -174,20 +177,20 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
    const goal=s.route[0],d=dist(q,goal),step=Math.min(d,dt*2.45);
    const r=Math.atan2(goal.x-q.x,goal.z-q.z);
    q.x+=step*Math.sin(r);q.z+=step*Math.cos(r);
-   q.y=surface(q.x,q.z)[0];
+   q.y=surface(q.x,q.z,q.y)[0];
    if(d<=step+.0001)s.route.shift();
    return {speed:2.45,r}
   }
   s.onBed=true;
   const t=s.progress=Math.min(1,s.progress+dt/.47);
-  q.x=bed.x;q.z=bed.entry.z+(bed.z-bed.entry.z)*t;
+  q.x=bed.entry.x+(bed.x-bed.entry.x)*t;q.z=bed.entry.z+(bed.z-bed.entry.z)*t;
   q.y=bed.y+bed.height*t+.17*Math.sin(Math.PI*t);
   return {speed:t<1?1.65:0,r:bed.yaw}
  }
  function atHome(p,q,o,goal,face){
   const trail=p.trail;
   if(!trail.length||dist(o,trail[0])>.15){
-   trail.unshift({x:o.x,z:o.z,r:Math.PI-face});if(trail.length>42)trail.pop()
+   trail.unshift({x:o.x,y:o.y,z:o.z,r:Math.PI-face});if(trail.length>42)trail.pop()
   }
   if(!path(o,goal)||dist(o,goal)<.39){
    for(const angle of [0,.72,-.72,1.57,-1.57,2.48,-2.48,Math.PI]){
@@ -195,11 +198,12 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
     if(path(o,b)){goal=b;break}
    }
   }
+  goal.y??=surface(goal.x,goal.z,o.y)?.[0];
   if(!p.g.visible||path(q,goal))return goal;
   for(const waypoint of trail)if(dist(q,waypoint)>.086&&path(q,waypoint))return waypoint;
   // A late remote sample, respawn or reconnect can skip the whole route.
   // Reappear only on a verified clear spot on the owner's current floor.
-  if(dist(q,o)>2.75){p.g.visible=false;return goal}
+  if(dist(q,o)>2.75||Math.abs(q.y-o.y)>2.45){p.g.visible=false;return goal}
   return {x:q.x,z:q.z,r:goal.r}
  }
  // Owner gestures are applied to the avatar before its skeleton updates.
@@ -301,7 +305,21 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
    if(p.bowl)p.bowl.visible=false;
    if(!o||!town.present(id)){g.visible=false;continue}
    const outside=!self&&town.room?.preview;
-   const floor=outside?street.surface:surface,footing=outside?street.valid:valid;
+   const under=(!town.room||outside)&&(self?town.surf?.sea?.lower:others.get(id)?.under19);
+   const floor=under?dryPassage:outside?street.surface:surface,footing=under?dryPassage:outside?street.valid:valid;
+   // The pet stays equipped. Suppress the rig and its network trail together
+   // until the owner lands. A lower passage under the deck is still dry.
+   if(!town.room||outside){
+    const actor=self?player:others.get(id),surf=town.surf;
+    const away=self?surf?.patrol?.riding||surf?.wet&&!surf.sea?.lower||surf?.sea?.climbing:
+     actor.atSea19||actor.ride518||actor.touring;
+    if(away||!footing(o.x,o.z,o.y)||p.away&&actor.air?.flying){
+     if(self){cmd='';prior='';last=-1}
+     g.visible=false;p.away=true;p.aim=null;p.a=null;p.end=0;p.trail.length=0;
+     continue
+    }
+    if(p.away){p.away=false;p.aim=null}
+   }
    const face=self?m.yaw:others.get(id).face;
    const s=Math.sin(face),c=Math.cos(face);
    let goal=p.aim,speed=0,r,sleeping=false;
@@ -322,21 +340,15 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
      if(cmd==='paw'){
       const span=p.key==='french_bulldog'?.817:1.08;
       const r=goal.r,target={x:o.x-span*Math.sin(r),z:o.z-span*Math.cos(r),r};
-      if(footing(target.x,target.z)&&path(o,target))goal=target
+      if(footing(target.x,target.z,o.y)&&path(o,target))goal=target
      }
      if(cmd==='eat'&&dist(q,o)<.9){
       const r=goal.r,target={x:o.x-1.08*Math.sin(r),z:o.z-1.08*Math.cos(r),r};
-      if(footing(target.x,target.z)&&path(o,target))goal=target
+      if(footing(target.x,target.z,o.y)&&path(o,target))goal=target
      }
     }
-    if(!footing(goal.x,goal.z))goal={x:o.x+.69*c-.55*s,z:o.z+.69*s+.55*c,r:Math.PI-face};
-    if(!footing(goal.x,goal.z))goal={x:o.x,z:o.z,r:Math.PI-face}
-   }
-   // A dog waits on the dry sand when its owner heads out to sea.
-   if(!town.room||outside){
-    const pose=self?town.surf?.pose:others.get(id)?.sea;
-    if(pose==='surfboard')goal={x:65,z:58.37,r:0};
-    else if(pose==='paddle'||pose==='swim')goal={x:47.25,z:58.52,r:0}
+    if(!footing(goal.x,goal.z,o.y))goal={x:o.x+.69*c-.55*s,z:o.z+.69*s+.55*c,r:Math.PI-face};
+    if(!footing(goal.x,goal.z,o.y))goal={x:o.x,z:o.z,r:Math.PI-face}
    }
    if(town.room&&!outside)goal=atHome(p,q,o,goal,face);
    const d=dist(q,goal),snap=!g.visible||d>9;
@@ -346,10 +358,10 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
     const step=Math.min(d,dt*Math.min(10.4,d*(self?5:9)));
     r=Math.atan2(goal.x-q.x,goal.z-q.z);
     const x=q.x+step*Math.sin(r),z=q.z+step*Math.cos(r);
-    if(footing(x,z)){q.x=x;q.z=z;speed=step/Math.max(dt,.001)}
+    if(footing(x,z,q.y)){q.x=x;q.z=z;speed=step/Math.max(dt,.001)}
     else if((!town.room||outside)&&d>1.65){q.x=goal.x;q.z=goal.z}
    }
-   q.y=(floor(q.x,q.z)||[o.y])[0];g.visible=true;
+   q.y=(floor(q.x,q.z,snap?o.y:q.y)||[o.y])[0];g.visible=true;
    }
    const pose=sleeping?'lie':self?cmd:t<p.end?p.a:null,gait=speed>3.7?2:speed>.45?1:0;
    // Resolve the handler from the live owner on both clients. The spin is a

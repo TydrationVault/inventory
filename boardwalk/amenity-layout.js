@@ -16,7 +16,7 @@ export const bins=[
  [6.55,-7.25],[21.169,-7.21],[29.7,-7.25],[48.42,-7.25],[65,-7.25],[80.2,-5.82]
 ].map(([x,z])=>spot('bin',x,z,'Litter bin'));
 export const cycles=[-85,-42,13,58.28].map(x=>spot('rack',x,-6.92,'Bike rack'));
-export const viewers=[-97,-42,-27.25,11,28,48,68].map(x=>spot('scope',x,-1.73,'Look through telescope'));
+export const viewers=[-97,-42,-18.12,11,28,48,68].map(x=>spot('scope',x,-1.73,'Look through telescope'));
 export const pierScopes=[-1,1].map(s=>spot('scope',s*2.69,54+s*4,'Look through telescope',3.15,s*Math.PI/2));
 const fixtures=[...streetSeats,...stands,...bins,...cycles,...seats,...viewers,...pierScopes];
 const box=(p,w,d,h,base=0)=>[p.x-w,p.x+w,p.z-d,p.z+d,y+base,y+h];

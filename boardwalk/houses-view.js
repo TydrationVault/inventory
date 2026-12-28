@@ -12,9 +12,9 @@ import {dispose} from './person.js?v=18cdd21ccb';
 const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
       gold=0xf0b459,wood=0xb37a51,pine=0x865033;
 // Offset each sign toward the garden so it never hides the entrance.
-// Top of the Bay Villa terrace (1/512 m).
+// Ground floor of the private Ocean Modern interior.
 // Keep the exact social coordinate system used by earlier clients.
-export const penthouseDeck=5174/512;
+export const penthouseDeck=stoops[3].y;
 export const signOffsets=[0,-4.55,4.55,4.55];
 const lots=[
  [1,43,'Free Studio',0x168283],
@@ -248,7 +248,9 @@ export function housesView(scene,{signal,refresh}={}){
  // The wire carries x/z and facing only. Preserve the exact earlier survey.
  function railPoint(p){
   const depth=Math.max(0,Math.min(1,(-27.18-p.z)/3.17));
-  return {x:p.x*.96,y:penthouseDeck,z:root.position.z-.56-1.97*depth}
+  // Street observers see the terrace party on the clear roof rail,
+  // forward of the sun loungers and east of the roof stair enclosure.
+  return {x:-3.033+p.x*.512,y:8.1,z:root.position.z-1.97-1.72*depth}
  }
  function release(){
   if(dead)return;dead=true;

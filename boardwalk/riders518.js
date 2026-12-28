@@ -36,11 +36,33 @@ export function pilotLap(kind){
 export function paceRider(kind,offset){
  const frames=laps[kind]??=pilotLap(kind),n=frames.length;
  const state=createRide(kind,{x:0,z:0});
- return seconds=>{
-  const t=(seconds/(8*STEP)+offset*n)%n,i=Math.floor(t),a=frames[i],b=frames[(i+1)%n],f=t-i;
+ // The autopilot looks ahead to steer. Its first sample still lies before
+ // the arch, so align race phase to the actual centre of the start gate.
+ const [x,z]=courses[kind].gates[0];
+ let start=0,nearest=Infinity;
+ for(let i=0;i<n;i++){
+  const d=(x-frames[i][0])**2+(z-frames[i][1])**2;
+  if(d<nearest){start=i;nearest=d}
+ }
+ return (seconds,heat,side=1)=>{
+  // A solo start reuses two visitor rigs and the calibrated pilot lap.
+  // Each rider approaches race pace from rest and brakes into turns.
+  let elapsed=seconds,phase=offset,shift=0,factor=1;
+  const age=heat?Math.max(0,seconds-heat.at):Infinity;
+  if(age<=courses[kind].laps*n*STEP*8*1.18+3){
+   if(!heat.ai)return null;
+   const rate=side>0?.99:.925,launch=1.8;
+   phase=start/n;factor=Math.min(1,age/launch);
+   elapsed=rate*(age<launch?.5*age*factor:age-launch*.5);
+   shift=side*(kind==='ski'?1.7:1.18)*(1-.71*Math.min(1,age/3));
+   if(elapsed>=courses[kind].laps*n*8*STEP+.65)return null
+  }
+  const t=(elapsed/(8*STEP)+phase*n)%n,i=Math.floor(t),a=frames[i],b=frames[(i+1)%n],f=t-i;
   for(let j=0;j<fields.length;j++)state[fields[j]]=a[j]+(j===2?wrap(b[j]-a[j]):b[j]-a[j])*f;
   for(let j=0;j<4;j++)state.wheels[j]=a[j+fields.length]*(1-f)+b[j+fields.length]*f;
-  state.roll=seconds*18%(Math.PI*2);
+  state.x+=shift*Math.cos(state.yaw);state.z+=shift*Math.sin(state.yaw);
+  state.speed*=factor;
+  state.roll=elapsed*18%(Math.PI*2);
   if(kind==='ski'){
    const water=waveHeight(state.x,state.z,seconds%86400)+.04;
    state.y=state.air>.5?Math.max(state.y,water):water

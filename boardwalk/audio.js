@@ -262,9 +262,41 @@ export function soundscape(signal,settings,ctx,places=null){
   prev.g.gain.setTargetAtTime(0,ac.currentTime,.045);
   prev.src.stop(ac.currentTime+.27)
  }
- function engine516(kind,v){
+ // Two cached mono effects share the normal effects bus and teardown.
+ // The wet impact has a short hull thud and a filtered spray tail. The dry
+ // skid has a coarse sandy rasp, layered as short speed-dependent grains.
+ function hullSound(wet,strength){
+  if(dead||signal.aborted||document.hidden||settings.muted||!settings.master||!settings.effects||ac.state!=='running')return;
+  const id=wet?'skiImpact':'sandFriction';
+  const level=Math.max(0,Math.min(1,strength));
+  if(!clips[id]){
+   const rate=ac.sampleRate,n=Math.floor(rate*(wet?.61:.24));
+   const buf=ac.createBuffer(1,n,rate),data=buf.getChannelData(0);
+   let lo=0,mid=0,rumble=0,grain=0;
+   for(let i=0;i<n;i++){
+    const t=i/rate,a=i/n,r=Math.random()*2-1;
+    lo+=.061*(r-lo);mid+=.29*(r-mid);rumble+=.021*(lo-rumble);
+    grain=Math.random()<.011?1:grain*.953;
+    data[i]=wet?(.64*Math.sin(6.283*t*(104-158*t))*Math.exp(-32*t)+
+      (.7*lo+.25*mid)*(1-a)*(1-a)):(1.6*rumble+(.26+.57*grain)*(mid-lo))*(1-a*.46)
+   }
+   clips[id]=buf
+  }
+  play(id,feet,0,clips[id].duration,.004,wet?.13:.077,wet?1.09-.16*level:.77+.45*level,
+   wet?.35+.6*level:.12+.59*level)
+ }
+ function jetImpact(strength){hullSound(true,strength)}
+ function engine516(kind,v,motion){
   const key=kind==='ski'?'jet516':kind==='atv'?'atv516':null;
   if(!key||dead||signal.aborted||document.hidden||settings.muted||!settings.master||!settings.effects||ac.state!=='running'){silenceMotor();return}
+  if(motion?.beaching){
+   silenceMotor();
+   if(kind==='ski'&&v>.02&&ac.currentTime>=(motion.gritAt||0)){
+    hullSound(false,v);
+    motion.gritAt=ac.currentTime+.13-.055*v
+   }
+   return
+  }
   if(motor?.key!==key){
    silenceMotor();if(!clips[key])return;
    const src=ac.createBufferSource(),g=gain(feet,0);
@@ -275,7 +307,7 @@ export function soundscape(signal,settings,ctx,places=null){
   }
   const speed=Math.max(0,Math.min(1,v||0)),jet=kind==='ski',t=ac.currentTime;
   // A quiet bow wash builds into faster, shorter bursts at planing speed.
-  if(jet&&clips.surf&&speed>.11&&t>=(motor.foamAt||0)){
+  if(jet&&!motion?.air&&!motion?.ramp&&clips.surf&&speed>.11&&t>=(motor.foamAt||0)){
    play('surf',feet,1.5+Math.random()*8,.92-speed*.33,.038,.37,1.15+.58*speed,.28+.58*speed);
    if(t>=(motor.waveAt||0)){
     play('surf',feet,1+Math.random()*5,2.1,.31,.81,.83+.08*speed,.19+.25*speed);
@@ -414,7 +446,7 @@ export function soundscape(signal,settings,ctx,places=null){
      settings.muted||!settings.effects||!settings.master||ac.state!=='running')return;
   visitorEnd=play(key,visitors,0,clips[key].duration,.005,.09,1,volume)
  }
- return {ping173,visitor,hushVisitors,arena516,wheel516,engine516,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {ping173,visitor,hushVisitors,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

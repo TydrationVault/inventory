@@ -100,10 +100,10 @@ function entrance(scene){
    }
    // Tapered gold rules follow the line of the brand name.
    for(const h of [1.64,1.733]){
-    type.tri([k*1.71,h-.021,.02],[k*1.71,h+.021,.02],[k*(h>1.7?2.93:3.26),h,.02],0xf6c373)
+    type.tri([k*.778,h-.021,.02],[k*.778,h+.021,.02],[k*(h>1.7?2.93:3.26),h,.02],0xf6c373)
    }
   }
-  metalType(type,'TYDRATION',0,1.699,.006,3.019,.231,.054,.397,true);
+  metalType(type,'THE',0,1.699,.006,1.209,.29,.054,.369,true);
   metalType(type,'BOARDWALK',0,.811,.006,7.68,.851,.098,.123,false);
   type.staticMesh(face,true).name='Boardwalk • relief sign'
  }
