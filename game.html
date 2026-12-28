@@ -39998,7 +39998,7 @@ function boardVoice5164(v){
     render();back.focus({preventScroll:true})
   }
   function rows(p) {
-    const data = p.data, species = new Map(data.species.map(x => [x.k, x]));
+    const data = p.data, catalog = data.species || [], species = new Map(catalog.map(x => [x.k, x]));
     const records = new Map(data.book.map(x => [x.k, x]));
     const fish = data.fish.map(f => ({ ...species.get(f.k), ...f, kind:"fish" }));
     const gear = data.items.filter(x => x.qty > 0 || x.kind === "bait" && data.kit);
@@ -40012,7 +40012,7 @@ function boardVoice5164(v){
     if(api.flag("surf5142")?.kit)gear.unshift({key:"mack-kit",name:"Rescue kit",kind:"quest",qty:1,rarity:"rare"});
     if(api.flag("surf5142")?.patch)gear.unshift({key:"kai-patch",name:"Sail patch",kind:"quest",qty:1,rarity:"rare"});
     if(api.flag("surf5142")?.compass)gear.unshift({key:"kai-compass",name:"Kai’s compass",kind:"quest",qty:1,rarity:"rare"});
-    const book = data.species.map(s => ({...s, ...records.get(s.k), kind:"entry"}));
+    const book = catalog.map(s => ({...s, ...records.get(s.k), kind:"entry"}));
     // Keep each catch intact. A species stack only changes how the cooler is browsed.
     const stacks=new Map();
     for(const f of fish){
@@ -41727,7 +41727,7 @@ function wheelFace516(c){
           empty.append(picture("fish-book"),el("b","","Your cooler is empty."),el("small","","Cast from a numbered bay at the railing, then return here to sell."),button("Fishing guide",()=>navigate("Guide")));
           body.append(empty);return
         }
-        const byKey=new Map(state.species.map(f=>[f.k,f]));
+        const byKey=new Map((state.species||[]).map(f=>[f.k,f]));
         const tiers=["common","uncommon","rare","epic","legendary","mythic"];
         const control=el("div","fish147-select");
         function select(label,options,value,change){
