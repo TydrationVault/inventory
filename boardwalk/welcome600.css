@@ -79,3 +79,15 @@ dialog.bw6-soft{inset:auto max(14px,env(safe-area-inset-right)) max(16px,env(saf
  #bw .bw6-tip[data-key^=menu],#bw .bw6-tip[data-key^=avatar]{bottom:27px}
 }
 @media(prefers-reduced-motion:reduce){.bw6-point:before,#bw .bw6-hand{animation:none!important}}
+/* Keep the inventory opening above the active 3D session. */
+html.bwon #vaultmodal.open{z-index:2147483000}
+@media(max-width:760px) and (min-height:511px){
+ #bw.tidy18:has(.bw6-shop:not([hidden])) .tracker18{left:var(--pad18,8px);transform:none;max-width:calc(100% - 120px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+ #bw.tidy18 .bw6-tip:not([data-key^=settings]):not([data-key^=menu]):not([data-key^=avatar]){left:50%;margin-left:0;bottom:calc(254px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+ #bw.tidy18 .bw6-tip:has(.bw6-hand):not([data-key^=settings]):not([data-key^=menu]):not([data-key^=avatar]){left:50%;margin-left:max(-220px,-45.5vw);transform:none}
+}
+@media(max-width:369px){
+ #bw.tidy18 .tracker18 .step18{gap:4px;padding-right:6px}
+ #bw.tidy18 .tracker18 .step18 .meters18{font-size:16px}
+ #bw.tidy18 .tracker18 .step18 .line18{font-size:12px}
+}

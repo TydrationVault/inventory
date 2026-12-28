@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+if(!location.hash){
+ const q=new URLSearchParams(location.search);
+ if(!q.size)location.replace("./");
+ else if(q.size===1&&(q.has("store")||q.has("login")))location.replace("./"+location.search);
+}
+</script>
 <link href="boardwalk/welcome600.css?v=6" rel="stylesheet">
 <script src="boardwalk/shop600.js?v=6" defer></script>
 <script src="boardwalk/welcome600.js?v=6" defer></script>
@@ -11714,7 +11721,7 @@ async function loadClaimState() {
     if (!error && data && data.ok) {
       FV = { ready: data.ready, cap: data.cap, hours: data.hours, full: !!data.full, bought: data.bought, nextAt: data.next_in == null ? null : Date.now() + data.next_in * 1000 };
       CREDITS = data.credits != null ? data.credits : CREDITS; PREM = +data.premium || 0; fpTake(data);
-      FREE_MS = (data.hours || 3) * 3600e3;
+      FREE_MS = (data.hours || 6) * 3600e3;
       LAST_CLAIM = FV.ready > 0 ? null : FV.nextAt - FREE_MS;       // the older countdowns still read this
     } else FV = null;
   } catch (e) { FV = null; }
@@ -11732,7 +11739,7 @@ async function fvClaimAll(quiet) {
 }
 function fvLine(n) { return n + "/" + FV.cap + " free vaults waiting"; }
 function countdown(ms) { const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return h + "h " + String(m).padStart(2, "0") + "m " + String(s).padStart(2, "0") + "s"; }
-let FREE_MS = 3 * 3600e3;   // a free vault every 6 hours (the server has the same rule)
+let FREE_MS = 6 * 3600e3;   // a free vault every 6 hours (the server has the same rule)
 function renderDailyCard(box) {
   if (!box) return;
   if (FV && ME && sb) return renderStackCard(box);
@@ -31915,7 +31922,7 @@ for(const [id,base] of Object.entries(HERO_ALIAS516))if(Object.hasOwn(HERO_ULTS,
       const { data, error } = await sb.rpc("free_vault_status");
       if (error || !data || !data.ok || data.credits == null || quiet() || ME.id !== who || V9.run !== run || CREDITS !== was || PREM !== wasP) return;      // something else happened meanwhile: that number is newer
       if (data.credits === CREDITS && (+data.premium || 0) === PREM && FV && FV.ready === data.ready) { fpTake(data); return; }
-      CREDITS = data.credits; PREM = +data.premium || 0; fpTake(data); FREE_MS = (data.hours || 3) * 3600e3;
+      CREDITS = data.credits; PREM = +data.premium || 0; fpTake(data); FREE_MS = (data.hours || 6) * 3600e3;
       FV = { ready: data.ready, cap: data.cap, hours: data.hours, full: !!data.full, bought: data.bought, nextAt: data.next_in == null ? null : Date.now() + data.next_in * 1000 }; LAST_CLAIM = FV.ready > 0 ? null : FV.nextAt - FREE_MS;
       refreshDailyCards(); if (typeof dashPaint === "function") dashPaint();
     } catch (e) {} finally { asking = false; }

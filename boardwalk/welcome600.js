@@ -153,7 +153,13 @@ window.startWelcome6=function({game,sb,hub,me,sync,logout}){
   shopButton.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Shop';
   root.append(shopButton);t.launch=shopButton;
   track("entered");resume();
-  try{if(sessionStorage.getItem("bw6.returnShop")){sessionStorage.removeItem("bw6.returnShop");shop()}}catch{}
+  try{const dest=sessionStorage.getItem("bw6.returnShop");
+   if(dest){
+    sessionStorage.removeItem("bw6.returnShop");
+    if(dest==="tickets")shop("Tickets");
+    else if(["paid","vault","clothing","premium","premium_clothing"].includes(dest))shop("Vaults",dest==="vault"?"paid":dest);
+    else shop()
+   }}catch{}
   t.refresh=async()=>{
    if(!live())return;
    const rev=++t.rev;

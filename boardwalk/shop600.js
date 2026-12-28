@@ -13,7 +13,7 @@
   if(!Number.isSafeInteger(n))return null;
   if(k==="tickets"){
    if(pack)return packs.find(x=>x[0]===n)?.[1]??null;
-   return n>=1000&&n<=1000000&&n%10===0?n/10:null
+   return n>=1000&&n<=1000000&&n%10===0?Math.ceil(n/9):null
   }
   if(!vaults.includes(k)||n<1||n>100)return null;
   const cents=prices[k.startsWith("premium")?2:1],dp=[0];
@@ -148,7 +148,7 @@
      if(c==null){hint.textContent=tickets?"Enter 1,000 to 1,000,000 in steps of 10.":"Choose 1 to 100 whole vaults.";return}
      slider.max=Math.max(50000,n);slider.value=n;
      const suggestion=tickets?packs.find(([q,a])=>q>=n&&a<=c&&(q!==1000||available)):[5,10,15,25,50].map(q=>[q,price(k,q)]).find(([q,a])=>q>n&&a<=c);
-     hint.textContent=tickets?"$1 per 1,000 · 10 tickets per cent.":"Bundle discounts apply automatically.";
+     hint.textContent=tickets?"9 tickets per cent. The total rounds up to the next cent.":"Bundle discounts apply automatically.";
      if(suggestion){const [q,a]=suggestion;hint.append(button("Get "+num(q)+" for "+usd(a),()=>checkout(k,q,tickets),"bw6-link"))}
     }
     amount.oninput=update;update()
