@@ -1,15 +1,16 @@
-export const jetGates=[[-94,225],[-106,255],[-111,282],[-106,309],[-86,325],[-59,324],[-42,305],[-40,276],[-47,247],[-43,219],[-46,194],[-65,181],[-82,195]];
+// Head offshore from the checker, round the light station at (70,164)
+// and return on the seaward side of the moorings and the rescue swimmer.
+export const jetGates=[[-76,116],[-76,150],[-74,174],[-61,188],[-36,192],[-2,192],[32,192],[62,192],[78,185],[84,170],[80,154],[66,146],[36,146],[6,146],[-23,151],[-43,150],[-54,139],[-55,115],[-59,105],[-69,105]];
 // Each float is aligned with the straight, rather than the angle at the gate.
 // The planing hull samples the same profile used by the renderer. There is
 // room on either side to take the flat line, including during free cruise.
-export const jumps=[0,4,8].map(i=>{
+export const jumps=[0,4,6,12].map(i=>{
  const [x,z]=jetGates[i],[X,Z]=jetGates[i+1],len=Math.hypot(X-x,Z-z);
  const s=(X-x)/len,c=(Z-z)/len;
  return {x:(x+X)/2,z:(z+Z)/2,s,c,yaw:Math.atan2(s,c)}
 });
-// Six metres across allows a fast racing line to catch the lip after
-// the outer turn while retaining a passable flat lane on both sides.
-export const rampHalf=3;
+// Kicker pontoons sit inside both lines of course buoys.
+export const rampHalf=1.78;
 const reach=Math.hypot(rampHalf+.22,3.15);
 const jumpBounds=[Math.min(...jumps.map(j=>j.x))-reach,Math.max(...jumps.map(j=>j.x))+reach,
  Math.min(...jumps.map(j=>j.z))-reach,Math.max(...jumps.map(j=>j.z))+reach];
@@ -28,46 +29,40 @@ export function support(x,z,t,h){
  return h
 }
 
-// Construct a continuous sailing lane through every scored centre. Offset the
-// two curves first and walk each by distance so neither inside turn bunches up.
-export const halfLane=6.35;
-export function courseEdges(width=halfLane,spacing=32.5){
- const n=jetGates.length;
- const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- return [width,-width].map(side=>{
-  // Offset the anchors before smoothing. A naive parallel offset along
-  // every tangent doubles back on the inside of a hairpin.
-  const outer=jetGates.map(([x,z],i)=>{
-   const [a,b]=jetGates[(i+n-1)%n],[c,d]=jetGates[(i+1)%n];
-   const u=c-a,v=d-b,k=side/Math.hypot(u,v);
-   return [x+v*k,z-u*k]
-  });
-  const row=[];
-  let total=0;
-  for(let i=0;i<n;i++){
-   const a=outer[(i+n-1)%n],b=outer[i],c=outer[(i+1)%n],d=outer[(i+2)%n];
-   for(let j=0;j<24;j++){
-    const t=j/24,axis=k=>b[k]+.5*t*(c[k]-a[k]+t*(2*a[k]-5*b[k]+4*c[k]-d[k]+t*(3*(b[k]-c[k])+d[k]-a[k])));
-    const p=[axis(0),axis(1)];
-    if(row.length)total+=dist(row.at(-1),p);
-    row.push([...p,total])
-   }
+// 15 feet of clear water between the inner faces of 85 cm buoys.
+// Sample ONE spline by distance and offset along its unit normal, so the
+// pairs remain aligned through the lighthouse turn. Flare the tight bends.
+export const halfLane=2.72;
+export function courseEdges(width=halfLane,spacing=9.4){
+ const n=jetGates.length,path=[],left=[],right=[];
+ let total=0;
+ for(let i=0;i<n;i++){
+  const a=jetGates[(i+n-1)%n],b=jetGates[i],c=jetGates[(i+1)%n],d=jetGates[(i+2)%n];
+  const point=t=>[0,1].map(k=>b[k]+.5*t*(c[k]-a[k]+t*(2*a[k]-5*b[k]+4*c[k]-d[k]+t*(3*(b[k]-c[k])+d[k]-a[k]))));
+  for(let j=0;j<36;j++){
+   const [x,z]=point(j/36),prev=path.at(-1);
+   if(prev)total+=Math.hypot(x-prev.x,z-prev.z);
+   path.push({x,z,at:total})
   }
-  total+=dist(row.at(-1),row[0]);
-  row.push([row[0][0],row[0][1],total]);
-  const count=Math.max(3,Math.round(total/spacing));
-  // Equal arc length understates the straight-line gap across a bend.
-  // Relax along the curve only at construction, fixing both arch feet.
-  let at=Array.from({length:count+1},(_,k)=>total*k/count),line;
-  for(let pass=0;pass<5;pass++){
-   line=[];let j=1;
-   for(const position of at){
-    while(j+1<row.length&&row[j][2]<position)j++;
-    const a=row[j-1],b=row[j],t=(position-a[2])/(b[2]-a[2]);
-    line.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])
-   }
-   at=at.map((s,k)=>k===0||k===count?s:s+.27*(dist(line[k],line[k+1])-dist(line[k-1],line[k])))
-  }
-  return line.slice(1,-1)
- })
+ }
+ const last=path.at(-1);
+ total+=Math.hypot(path[0].x-last.x,path[0].z-last.z);
+ path.push({...path[0],at:total});
+ const count=Math.max(3,Math.round(total/Math.max(2,spacing)));
+ for(let i=1,j=1;i<count;i++){
+  const s=i*total/count;
+  while(path[j].at<s)j++;
+  const a=path[j-1],b=path[j],f=(s-a.at)/(b.at-a.at);
+  const x=a.x+f*(b.x-a.x),z=a.z+f*(b.z-a.z);
+  const length=path.length-1,near=path[(j-5+length)%length],far=path[(j+4)%length];
+  const dx=far.x-near.x,dz=far.z-near.z;
+  const bend=Math.abs((far.x-x)*(z-near.z)-(far.z-z)*(x-near.x))/
+   (Math.hypot(far.x-x,far.z-z)*Math.hypot(x-near.x,z-near.z));
+  // Protect the nearest buoy from the edge of a pontoon where the
+  // spline rounds off the run-up. Widen both shoulders equally.
+  const apron=jumps.some(p=>Math.hypot(p.x-x,p.z-z)<5)?.56:0;
+  const w=(width+Math.max(apron,Math.min(1.12,bend*4.45)))/Math.hypot(dx,dz);
+  left.push([x+dz*w,z-dx*w]);right.push([x-dz*w,z+dx*w])
+ }
+ return [left,right]
 }

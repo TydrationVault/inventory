@@ -1,11 +1,11 @@
 import {pitCurve} from './garage-layout.js';
-import {terrain,bridgeXZ,bridgeUV,floods as lamps} from './terrain518.js';
+import {terrain,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle} from './terrain518.js';
 import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
 import {courses,ramps518,beside} from './courses518.js';
 
 const {gates,entry}=courses.atv;
-const tau=Math.PI*2, line=3.5, shoulder=4.32;
+const tau=Math.PI*2, line=width62, shoulder=width62;
 const oak='wood:#af7042', pine='wood:#dc9c59', timber='wood:#784734';
 const iron='metal:#364453', zinc='metal:#c7cecb', brass='metal:#f4b353';
 const ink='paint:#173750', ivory='paint:#fff4ce', orange='paint:#ff6728', honey='paint:#ffba39';
@@ -49,12 +49,12 @@ function dirtMaterial(kit){
  for(let y=0;y<h;y++){
   const angle=y*tau/h;
   const drift=.19*Math.sin(angle)+.11*Math.sin(2*angle+.8);
-  const tracks=[-1.92+.13*Math.sin(2*angle+1.2),drift,1.97+.18*Math.sin(angle+.7)];
+  const tracks=[-2.39+.13*Math.sin(2*angle+1.2),drift,2.41+.18*Math.sin(angle+.7)];
   for(let x=0;x<w;x++){
    const k=y*w+x,i=k*4,u=((x+.5)/w-.5)*2*shoulder;
    const a=wash[k],b=clods[k],c=chips[k],dust=random()-.5;
    const edge=Math.abs(u)+a*.23+b*.13+c*.08+dust*.21;
-   const sand=smooth(saturate((edge-2.62)/1.59));
+   const sand=smooth(saturate((edge-3.66)/1.49));
 
    let rut=0,ridge=0,tread=0;
    for(let j=0;j<3;j++){
@@ -111,7 +111,6 @@ function dirtMaterial(kit){
  return material
 }
 const both=[-1,1],bronze='metal:#a76638',lit='glow:#fff1bf',soil='stone:#9c6342',tire='rubber:#383634';
-const diagonal=Math.SQRT1_2;
 const floor=(x,z,high=false)=>terrain(x,z,high?4:0);
 function pool(x,y,z){
  let value=0;
@@ -124,55 +123,15 @@ function pool(x,y,z){
  return Math.min(value,1)
 }
 
-// Cubic transitions join the exact surveyed jump axes, the diagonal
-// underpass and the banked approach. Store both visits to the same X/Z.
-function ribbon(){
- const data=[];
- function row(x,z,dx,dz,high=false,width=4.36,skip=false){
-  const n=Math.hypot(dx,dz);
-  data.push({x,z,dx:dx/n,dz:dz/n,high,width,skip})
- }
- function bend([x,z],[dx,dz],steps){
-  const a=data.at(-1),r=Math.hypot(x-a.x,z-a.z)*.399;
-  const A=[a.x,a.z],B=[a.x+r*a.dx,a.z+r*a.dz],C=[x-r*dx,z-r*dz],D=[x,z];
-  for(let i=1;i<=steps;i++){
-   const u=i/steps,t=1-u;
-   const pos=k=>t*t*t*A[k]+3*u*t*t*B[k]+3*u*u*t*C[k]+u*u*u*D[k];
-   // Blend shoulder normals between gates. This keeps the inner verge
-   // broad and smooth through the tighter banked corners.
-   row(pos(0),pos(1),a.dx*t+u*dx,a.dz*t+u*dz,false,a.width*t+4.36*u)
-  }
- }
- function bridge(u,skip=false){
-  row(...bridgeXZ(u,0),-diagonal,diagonal,true,4.2,skip)
- }
- function table(r){
-  const sections=[[-107,r.x,12],[r.x,r.lip,15],[r.lip,r.lip+2.5,6],[r.lip+2.5,-92,15],[-92,-89,7]];
-  for(const [x,X,n] of sections)for(let j=1;j<=n;j++)row(x+(X-x)*j/n,r.z,1,0)
- }
- const sw=[-diagonal,diagonal],nw=[-diagonal,-diagonal];
- row(...gates[0],0,1);
- bend(bridgeXZ(16.7,0),sw,16);
- Object.assign(data.at(-1),{high:true,width:4.2});
- for(let j=1;j<=29;j++)bridge(16.7-10.7*j/29);
- bridge(-6,true);
- for(let j=1;j<=29;j++)bridge(-6-10.7*j/29);
- bend(gates[4],[0,1],17);
- bend(gates[5],[1,0],32);
- table(ramps518[0]);
- bend(gates[8],[0,-1],32);
- bend(gates[9],nw,26);
- for(let j=1;j<=32;j++)row(-89-j*18/32,39-j*18/32,...nw);
- bend(gates[12],[0,-1],26);
- bend(gates[13],[1,0],32);
- table(ramps518[1]);
- bend(gates[0],[0,1],32);
- return data
-}
+// Use the same tangents for painted verges, banking, and ride bounds.
+function ribbon(){return route62}
 function offset(row,u){
- const x=Math.max(-120,Math.min(-76.17,row.x-row.dz*u));
+ const x=Math.max(-159.52,Math.min(-73.65,row.x-row.dz*u));
  const z=Math.max(.42,Math.min(59.58,row.z+row.dx*u));
- return [x,floor(x,z,row.high),z]
+ // Keep the lower ribbon underneath the bridge instead of stretching
+ // its verge onto the upper ramp when it passes a retaining wall.
+ const lower=!row.high&&Math.abs(row.x+98)<12&&Math.abs(row.z-30)<10;
+ return [x,lower?0:floor(x,z,row.high),z]
 }
 function road(kit,rows){
  const positions=[],uv=[],colors=[],indices=[],shine=[];
@@ -193,7 +152,7 @@ function road(kit,rows){
    const k=Math.abs(u),f=s.distance/distance;
    // The loose, banked shoulder extends to the foot of the raised berm,
    // never over the separate passing lane or the timber bridge sides.
-   const expand=smooth(saturate((Math.abs(s.z-30)-12)/3))*smooth(saturate((Math.abs(s.x+98)-7.44)/2.18));
+   const expand=smooth(saturate((Math.abs(s.z-30)-13.4)/2.4))*smooth(saturate((Math.abs(s.x+98)-8.2)/2.18))*(s.x< -140?.23:1);
    const ext=k<=1?k:1+(k-1)*expand;
    const [x,y,z]=offset(s,s.width*Math.sign(u)*ext);
    const fade=s.high?1:saturate((1-ext)*11+Math.min(.99,32*y)+Math.max(0,ext-1)*11*saturate(32*y));
@@ -250,7 +209,7 @@ function arch(b){
   b.box(v,3.4+.32*j,z,line/10,.32,.206,mat);
   const mark=(u,V)=>[u,floor(u,V)+.054,V];
   const l=z+j*.32-.16,r=l+.32;
-  b.quad(mark(v-.175,l),mark(v-.175,r),mark(v+.175,r),mark(v+.175,l),mat)
+  b.quad(mark(v-line/20,l),mark(v-line/20,r),mark(v+line/20,r),mark(v+line/20,l),mat)
  }
  for(const s of both){
   b.box(x,3.57,z+s*.139,3.67,.815,.065,ink);
@@ -334,10 +293,10 @@ function bridge(b){
   for(const end of both){
    const v=end*3.85;
    const [x,,z]=at(u,v);
-   b.box(x,1.48,z,.423,2.97,.424,timber,0,-Math.PI/4);
+   b.box(x,1.48,z,.423,2.97,.424,timber,0,bridgeAngle);
    b.caster(false);
-   b.box(x,.239,z,.563,.484,.567,'stone:#d6b085',0,-Math.PI/4);
-   for(const y of [.479,2.423,2.741])b.box(x,y,z,.475,.122,.473,iron,0,-Math.PI/4);
+   b.box(x,.239,z,.563,.484,.567,'stone:#d6b085',0,bridgeAngle);
+   for(const y of [.479,2.423,2.741])b.box(x,y,z,.475,.122,.473,iron,0,bridgeAngle);
    beam(b,at(u,v,1.691),at(u,v-end*1.102,2.977),.202,.214,oak);
    beam(b,at(u,v,1.705),at(u-side*1.568,v,3.395),.157,.187,oak);
    b.caster(true)
@@ -365,17 +324,17 @@ function bridge(b){
     }
     if(j%3===0&&p[1]>.265){
      const [x,,z]=at(u,s*4.254);
-     b.box(x,p[1]*.5,z,.209,p[1],.19,timber,0,-Math.PI/4);
-     b.box(x,p[1]-.169,z,.225,.091,.216,iron,0,-Math.PI/4)
+     b.box(x,p[1]*.5,z,.209,p[1],.19,timber,0,bridgeAngle);
+     b.box(x,p[1]-.169,z,.225,.091,.216,iron,0,bridgeAngle)
     }
    }
   }
   for(let i=0;i<=16;i++){
    const u=-15.08+i*1.885;
    const [x,y,z]=at(u,v);
-   b.box(x,y+.444,z,.163,.981,.18,timber,0,-Math.PI/4);
-   b.box(x,y+.917,z,.196,.129,.194,brass,0,-Math.PI/4);
-   if(!(i%2))b.box(x,y+.99,z,.133,.034,.132,lit,0,-Math.PI/4);
+   b.box(x,y+.444,z,.163,.981,.18,timber,0,bridgeAngle);
+   b.box(x,y+.917,z,.196,.129,.194,brass,0,bridgeAngle);
+   if(!(i%2))b.box(x,y+.99,z,.133,.034,.132,lit,0,bridgeAngle);
    if(!i)continue;
    for(let j=0;j<3;j++){
     const a=u-(j+1)*1.885/3,c=u-j*1.885/3;
@@ -425,11 +384,11 @@ function markJump(b,r){
    b.quad(p(i,0),p(i,.251),p(i+1,.251),p(i+1,0),tint)
   }
  }
- for(const s of both)for(const u of [x,lip,lip+2.5,-92]){
-  const Z=z+s*3.897;
+ for(const s of both)for(const u of [x,lip,lip+2.5,r.end]){
+  const Z=z+s*4.88;
   b.repeat('Tabletop stake',u,floor(u,Z),Z,Math.PI/2,stake)
  }
- for(let j=-10;j<=10;j++){
+ for(let j=-14;j<=14;j++){
   const Z=z+j*.274;
   b.box(lip,floor(lip,Z)+.029,Z,.114,.02,.265,j%2?orange:tint)
  }
@@ -439,12 +398,18 @@ function markers(b,rows){
  for(const r of ramps518)markJump(b,r);
  for(const [x,z,u,v] of lamps)b.repeat('Twin floodlights',x,floor(x,z,true),z,Math.atan2(u-x,v-z),flood);
  for(let i=1;i<gates.length;i++){
-  const [x,z]=gates[i],[a,c]=gates[i-1],[X,Z]=gates[(i+1)%gates.length];
-  const length=Math.hypot(X-a,Z-c);
+  const [u,v]=gates[i];
+  let best=Infinity,center;
+  for(const row of rows){
+   if(i===2&&!row.high||i===10&&row.high)continue;
+   const score=(row.x-u)**2+(row.z-v)**2;
+   if(score<best){best=score;center=row}
+  }
+  const t=i===2?3.92:undefined;
   for(const k of both){
-   const dx=-k*(Z-c)/length,dz=k*(X-a)/length;
-   const A=x+dx*3.809,C=z+dz*3.809;
-   b.repeat('ATV gate flag',A,floor(A,C,i<4),C,Math.atan2(dx,dz),flag)
+   const {dx,dz,width}=center;
+   const [x,y,z]=offset(center,k*(width-.32));
+   b.repeat('ATV gate flag',x,t??y,z,Math.atan2(-k*dz,k*dx),flag)
   }
  }
  let edge=2.712,centre=1.63;
@@ -453,19 +418,19 @@ function markers(b,rows){
   if(d>=edge){
    edge=d+3.855;
    for(const s of both){
-    const [x,y,z]=offset(q,s*3.958);
+    const [x,y,z]=offset(q,s*(q.width-.29));
     const [u,v]=bridgeUV(x,z);
     if(Math.abs(v)<4.42&&Math.abs(u)<16.66||Math.abs(v)<6.65&&Math.abs(u)<5.95||
-      Math.abs(Math.abs(z-30)-24)<4.415&&x> -105.5&&x< -91||beside(entry,x,z,line+.372))continue;
+      Math.abs(Math.abs(z-30)-24)<5.4&&x> -140&&x< -92||beside(entry,x,z,line+.372))continue;
     const top=.57+.193*random();
     b.repeat('ATV boundary stake',x,y,z,random()*tau,stake,[1,top/.68,1]);
-    const [X,Y,Z]=offset(q,s*(4.782+random()*.789));
+    const [X,Y,Z]=offset(q,s*(q.width+.37+random()*.789));
     if(Y<.116&&Z>.86&&Z<59.14&&X< -76.6)b.repeat('ATV grass tuft',X,Y,Z,random()*tau,verge,.71+.31*random())
    }
   }
   if(d>=centre){
    centre=d+2.842;
-   if(Math.abs(Math.abs(q.z-30)-24)<1.4&&q.x> -108.3&&q.x< -90.95||q.skip)continue;
+   if(Math.abs(Math.abs(q.z-30)-24)<1.4&&ramps518.some(r=>q.x>r.x-.85&&q.x<r.end+.52)||q.skip)continue;
    const p=(u,v)=>{
     const x=q.x+q.dx*u-q.dz*v,z=q.z+q.dz*u+q.dx*v;
     return [x,floor(x,z,q.high)+.052,z]
@@ -495,7 +460,7 @@ export function buildTrack(kit){
    shader.fragmentShader='uniform float atvNight;varying vec3 trackWorld;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
     if(atvNight>.001 && trackWorld.y>3.84 && trackWorld.y<4.08){
      vec2 p=trackWorld.xz-vec2(-98.,30.);
-     float u=abs(p.x-p.y)*.707107,v=(p.x+p.y)*.707107;
+     float u=abs(p.x*${C.toFixed(8)}-p.y*${S.toFixed(8)}),v=p.x*${S.toFixed(8)}+p.y*${C.toFixed(8)};
      float d=(u-5.5)*(u-5.5)+v*v;
      outgoingLight+=diffuseColor.rgb*atvNight*vec3(1.48,.835,.389)*max(0.,1.-d*.032);
     }

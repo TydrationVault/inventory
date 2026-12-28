@@ -307,11 +307,11 @@ function sandClear(x,z,r){
  }else for(const b of sandBins.get(cell(x,z))||empty)if(intersects(x,z,b,r))return false;
  return true
 }
-export function quadClear(x,z,rounding=0){
- return Number.isFinite(x+z)&&x>=-123-rounding&&x<=89+rounding&&z>=(x< -76?.95:2.85)-rounding&&z<=59.82+rounding&&
+export function quadClear(x,z,rounding=0,extended=false){
+ return Number.isFinite(x+z)&&x>=(extended?-159.3:-123)-rounding&&x<=89+rounding&&z>=(x< -76?.95:2.85)-rounding&&z<=59.82+rounding&&
   (z>=underpassStart+.78-rounding||Math.abs(x)>entranceWidth(z)+.84-rounding)&&sandClear(x,z,.86-rounding)
 }
-export function quadFloor(x,z){return quadClear(x,z,.04)?[0,'sand']:null}
+export function quadFloor(x,z,extended=false){return quadClear(x,z,.04,extended)?[0,'sand']:null}
 export function treasureSand(x,z){
  if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-73&&x<=-62&&z>=19&&z<=31)return false;
  if(Math.abs(x)<entranceWidth(z)+.5&&z<underpassStart+.15)return false;

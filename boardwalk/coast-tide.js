@@ -21,7 +21,8 @@ export function omitFlatBeach(indices){
  return indices.subarray(0,n)
 }
 
-const x0=-128,z0=-2,cols=146,rows=40,pitch=1.55;
+// Extend flat sand west by 25 whole cells without shifting the existing dunes.
+const x0=-166.75,z0=-2,cols=171,rows=40,pitch=1.55;
 const rooted=new Set([...beach.duneTrees,...beach.duneLogs]);
 const mask=[...solids,...roofs].filter(b=>!rooted.has(b)&&b[3]>=0&&b[2]<shore&&b[4]<=4.1);
 mask.push(...beach.paths,...beach.beachToys,...beach.sandClearings);
@@ -89,7 +90,7 @@ function geometry(){
   const z=j===-1?-6:j<=rows?z0+j*pitch:60+depths[j-rows-1];
   const edge=sandBottom(z)-base;
   const swell=ease(z/6)*ease((53-z)/13);
-  vertex(-220,edge,z);vertex(-148,edge+.29*swell*(.7+.3*sin(.56*z)),z);
+  vertex(-220,edge,z);vertex(-185,edge+.29*swell*(.7+.3*sin(.56*z)),z);
   for(let i=0;i<=cols;i++)vertex(x0+i*pitch,j>=0&&j<=rows?field[j*(cols+1)+i]:edge,z);
   vertex(126,edge+.49*swell*(.72+.28*sin(.43*z)),z);vertex(220,edge,z);
   if(j<0)continue;

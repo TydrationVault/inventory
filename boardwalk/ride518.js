@@ -1,8 +1,8 @@
 import {boardWater25} from './board-water25.js';
 import {support,jumps,lip,heave,rampHalf} from './jet-course-layout.js';
-import {terrain,bridgeClear,tables} from './terrain518.js';
+import {terrain,bridgeClear,tables,onTrack62} from './terrain518.js';
 import {courses,beside} from './courses518.js';
-const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65&&(beside(courses.atv.gates,x,z,4.34,true)||beside(courses.atv.entry,x,z,2.73));
+const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65&&(onTrack62(x,z)||beside(courses.atv.entry,x,z,2.73));
 import {shoreDepth} from './shore-depth20.js';
 import {waterHeight,surfFace} from './waves518.js';
 
@@ -82,14 +82,14 @@ function powered(s,gas,boost,jet){
  // supplying engine thrust, adding speed or turning a stationary hull.
  const thrust=max(.063+.937*abs(gas),s.padCarve?.62*min(1,pace/3):0);
  const rate=jet?s.steer*thrust*1.74*v/(1.35+pace):
-  v*Math.tan(.596*s.steer/(1+(pace/5.9)**1.58))/1.27;
+  v*Math.tan(.596*s.steer/(1+(pace/6.36)**1.53))/1.27;
  s.rate=close(s.rate,rate,s.padCarve?13.4:jet?6.65:13.8);
  if(pace<.01)s.rate=0;
  s.yaw+=STEP*s.rate;
  const S=sin(s.yaw),C=cos(s.yaw);
  // Preserve lateral momentum in the new local frame. Tires bite again
  // as the handlebars straighten; a hull sheds lateral speed more slowly.
- const grip=jet?2.23:(s.dirt?12.1:15.2)-(s.dirt?7.48:6.23)*min(1,abs(s.rate)*pace/9);
+ const grip=jet?2.23:(s.dirt?12.1:15.2)-(s.dirt?6.12:6.23)*min(1,abs(s.rate)*pace/9);
  const drift=(s.vx*C+s.vz*S)*Math.exp(-grip*STEP);
  s.vx=S*v+C*drift;s.vz=-C*v+S*drift;
  const turnLoad=signed(s.rate*v/(jet?9:10));
@@ -99,14 +99,21 @@ function quad(s,ramps){
  const road=ramps===tables,S=sin(s.yaw),C=cos(s.yaw);
  const height=(x,z)=>road?terrain(x,z,s.y):rampHeight(x,z,ramps);
  const ground=height(s.x,s.z);
- const slope=(height(s.x+.38*S,s.z-.38*C)-height(s.x-.38*S,s.z+.38*C))/.76;
+ // Sample the whole wheelbase so each axle meets the crest at a different
+ // time. Keep the suspension on the near layer at the bridge abutments.
+ const front=height(s.x+.635*S,s.z-.635*C),rear=height(s.x-.635*S,s.z+.635*C);
+ const slope=clamp((front-rear)/1.27,-.74,.74);
  const roll=(height(s.x+.38*C,s.z+.38*S)-height(s.x-.38*C,s.z-.38*S))/.76;
  let tilt=-atan2(slope,1);
  if(!s.air)for(const q of ramps){
   const d=(s.x-q.lip)*q.side,along=s.vx*q.side;
   if(d<0||d>=along*STEP||along<1.7||abs(s.z-q.z)>q.width*.5)continue;
   s.air=true;s.airTime=0;s.y=ground;
-  s.vy=along*q.height/q.length*(road?1.37:1);s.takeoffs++;break
+  // A takeoff uses the actual 1.43 lip derivative of the sculpted
+  // dirt. A glancing approach or feathered edge gives less vertical lift.
+  const slopeAtLip=road?1.43*clamp(ground/q.height,0,1):1;
+  s.vy=along*q.height/q.length*slopeAtLip;
+  s.takeoffs++;s.spring=0;break
  }
  s.ramp=ground>.001;
  if(s.air){
@@ -115,13 +122,17 @@ function quad(s,ramps){
   tilt=-atan2(s.vy,abs(s.speed)+2.35)*.6*Math.sign(s.speed);
   if(s.y<=ground){
    s.air=false;s.landings++;
-   s.spring=min(3.18,-s.vy*.69);s.y=ground;s.vy=0
+   // Landing energy is relative to the downslope under the tires.
+   s.spring=clamp((s.speed*slope-s.vy)*.66,0,3.65);s.y=ground;s.vy=0
   }
  }else s.y=ground;
- s.spring+=(-198*s.compression-16*s.spring)*STEP;
- s.compression=clamp(s.compression+s.spring*STEP,-.027,.135);
+ // A sprung body floats over minor rollers while unloaded wheels extend.
+ // Compression and rebound damping are distinct to keep landings weighty.
+ const load=s.air?-.023:clamp((ground-(front+rear)*.5)*.64,-.036,.077);
+ s.spring+=(191*(load-s.compression)-(s.spring>0?14:18)*s.spring)*STEP;
+ s.compression=clamp(s.compression+s.spring*STEP,-.042,.143);
  s.pitch=close(s.pitch,tilt-(s.air?0:.086*s.load)+.035*s.contact,17);
- s.bank=close(s.bank,-.133*s.lean-(s.air?0:atan2(roll,1)),12);
+ s.bank=close(s.bank,-.133*s.lean-(s.air?0:clamp(atan2(roll,1),-.46,.46)),12);
  s.roll=(s.roll+s.speed*STEP/.305)%(2*PI);
  // Each hub follows its own patch of dirt, including diagonal approaches
  // with a single wheel on the ramp. Axle springs move relative to the body.
@@ -131,9 +142,9 @@ function quad(s,ramps){
   const h=height(x,z);
   const rut=.012*sin(1.26*x+.8*z)+.009*sin(3.12*z-x*1.93);
   const gap=h+rut-s.y+dz*sin(s.pitch)-dx*sin(s.bank)+s.compression;
-  const axle=s.air?-.079:clamp(gap,-.143,.154);
+  const axle=s.air?-.108:clamp(gap,-.143,.154);
   const v=s.struts[i]+=((axle-s.wheels[i])*1480-s.struts[i]*52)*STEP;
-  s.wheels[i]+=v*STEP
+  s.wheels[i]=clamp(s.wheels[i]+v*STEP,-.145,.16)
  }
 }
 // Paddle strokes can turn a stationary kayak. Ease off the throttle and
@@ -243,11 +254,20 @@ function takeoff(s,up,t,crest){
   s.pitch=-atan2(rise,1);
   s.air=true;break
  }
- // Thrust releases the planing hull on the rising shoulder of a swell.
- // Filter the support derivative before launch, never during free fall.
- if(!closeRamp&&s.rest<=0&&s.speed>8.1&&crest>.21&&s.waterSpeed>1.04&&up<s.waterSpeed-.16){
-  s.vy=min(3.2,s.waterSpeed+.061*s.speed);
-  s.air=true
+ // Take off where a rising hull begins to outrun the wave. The
+ // incoming breaker is sampled from the exact same face as the board.
+ // A normal throttle can clear a breaking lip; on the straight, boost
+ // builds a larger impulse. Small offshore chop never steals steering.
+ if(!s.air&&!closeRamp&&s.rest<=0&&s.speed>4.7&&crest>.22&&s.waterSpeed>1.04&&up<s.waterSpeed-.16){
+  const f=surfFace(s.x,s.z,t,face61);
+  const crossing=s.vz-f.slope*s.vx;
+  if(f.height>.56&&abs(f.offset)<1.4&&crossing>1.65){
+   s.vy=clamp(.63*s.waterSpeed+.125*crossing,.9,4.35);
+   s.air=true
+  }else if(s.speed>8.1&&crest>.35&&s.waterSpeed>1.48&&abs(s.steer)<.22){
+   s.vy=min(2.5,s.waterSpeed+.035*s.speed);
+   s.air=true
+  }
  }
  if(s.air){s.airTime=0;s.takeoffs++}
 }

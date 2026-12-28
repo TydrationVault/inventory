@@ -3,15 +3,18 @@ import {jumps,lip,heave,courseEdges,halfLane,rampHalf} from './jet-course-layout
 import {coastalKit} from './coast-kit.js';
 import {courses} from './courses518.js';
 
-// Four pairs mark the departure line into open water. The next pair
-// belongs to the course edge and leads into the only overhead span.
+// Guide the rider out of the narrow slip before bending toward the
+// checker. Put each pair on the tangent of the actual entry segment.
 export function channelPairs(points=courses.ski.entry){
- const [x,z]=points[2],[X,Z]=points.at(-1),dx=X-x,dz=Z-z;
- const len=Math.hypot(dx,dz),k=3.8/len;
- return [10,42,74,106].map(d=>{
-  const u=x+dx*d/len,v=z+dz*d/len;
-  return {red:[u+dz*k,v-dx*k],green:[u-dz*k,v+dx*k]}
- })
+ const pairs=[];
+ // The final segment already has race buoys leading into the arch.
+ for(let i=1;i<points.length-2;i++){
+  const [x,z]=points[i],[X,Z]=points[i+1],dx=X-x,dz=Z-z;
+  const len=Math.hypot(dx,dz),k=halfLane/len;
+  const u=x+dx*.48,v=z+dz*.48;
+  pairs.push({red:[u+dz*k,v-dx*k],green:[u-dz*k,v+dx*k]})
+ }
+ return pairs
 }
 const ink='paint:#112f46',cream='paint:#fff9dd',metal='metal:#426370';
 function mark(b,x,z,color){
@@ -31,7 +34,7 @@ function mark(b,x,z,color){
 }
 const amber='paint:#ff782b',aqua='glow:#3effeb',yellow='glow:#ffe59d';
 function gate(p){
- const h=4.14,span=halfLane;
+ const h=4.14,span=halfLane+.32;
  for(const d of [-1,1]){
   const x=d*span;
   p.tube(x,-.39,0,x,.34,0,.55,.38,ink,10);
@@ -49,8 +52,8 @@ function gate(p){
  }
  p.box(0,h,0,span*2-1.03,.155,.143,ink);
  p.box(0,h-.055,0,span*2-1.04,.073,.162,yellow);
- for(let i=0;i<30;i++)for(let j=0;j<2;j++)
-  p.box((i-14.5)*.385,h+.246+.35*j,0,.385,.35,.073,(i+j)%2?ink:cream);
+ for(let i=0;i<14;i++)for(let j=0;j<2;j++)
+  p.box((i-6.5)*.385,h+.246+.35*j,0,.385,.35,.073,(i+j)%2?ink:cream);
 }
 function jump(p){
  for(let i=0;i<15;i++){
@@ -106,7 +109,7 @@ export function jetCourse(scene,signal){
  // Skim the surface just before the turns. Each double arrow follows
  // the outgoing leg rather than pointing back toward the last gate.
  const turns=[];
- for(const i of [2,3,4,5,6,8,10,11,12]){
+ for(const i of [1,2,3,5,7,8,9,10,11,13,14,15,16,17,18,19]){
   const [x,z]=gates[i],[u,v]=gates[(i+1)%gates.length],yaw=Math.atan2(u-x,v-z);
   turns.push([x,z,yaw]);
   b.repeat('Sailing line',x,0,z,yaw,p=>{

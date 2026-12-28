@@ -1,3 +1,4 @@
+import {onTrack62} from './terrain518.js';
 import {courses,ramps518} from './courses518.js';
 import {createRide,stepRide,STEP} from './ride518.js';
 import {waveHeight} from './waves518.js';
@@ -6,12 +7,13 @@ import {waveHeight} from './waves518.js';
 // course, sampled on the room clock, shared by both visitors. No contact
 // with local avatars or frame-rate-dependent resimulation after reconnect.
 const laps={};
+const atvLane=(x,z)=>onTrack62(x,z,-.35);
 const fields=['x','z','yaw','speed','steer','lean','pitch','bank','y','compression','slip','air','dirt'];
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=x=>Math.max(-1,Math.min(1,x));
 export function pilotLap(kind){
  const {gates}=courses[kind],jet=kind==='ski',n=gates.length;
- const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:Math.atan2(gates[1][0]-gates[0][0],gates[0][1]-gates[1][1]),speed:5});
+ const s=createRide(kind,{x:gates[0][0],z:gates[0][1],yaw:jet?Math.atan2(gates[1][0]-gates[0][0],gates[0][1]-gates[1][1]):Math.PI,speed:5});
  let target=1,lap=0;
  const frames=[];
  for(let i=0;i<180/STEP;i++){
@@ -27,7 +29,7 @@ export function pilotLap(kind){
   const bend=Math.max(Math.abs(error),Math.min(1,corner)*Math.max(0,1-range/11));
   const speed=jet?(range>10.5&&bend<.23?11.72:8.25-3.2*Math.min(1,bend)):7.3-3.8*Math.min(1,bend);
   const gas=s.speed>speed+.8?-.15:jet?(speed>10?.97:.86):.91;
-  stepRide(s,steer,gas,s.speed<speed,i*STEP,undefined,ramps518);
+  stepRide(s,steer,gas,s.speed<speed,i*STEP,jet?undefined:atvLane,ramps518);
   if(lap===1&&i%8===0)frames.push([...fields.map(k=>s[k]),...s.wheels])
  }
  if(lap!==2||!frames.length)throw Error('Visitor course is incomplete');

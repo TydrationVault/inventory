@@ -349,8 +349,18 @@ export function patrol515(env){
   mount=kind;
   return respawn()
  }
+ function remaining62(){
+  return rental?Math.min(rental.end-performance.now(),rental.clock-Date.now()):0
+ }
  function timeLeft(){
-  return rental?Math.max(0,Math.min(rental.end-performance.now(),rental.clock-Date.now())):0
+  return Math.max(0,remaining62()+ (rental?.grace||0))
+ }
+ // Extra time belongs to the active race only. Never reset either rental clock.
+ function racing62(elapsed){
+  if(!rental)return;
+  if(elapsed==null){delete rental.grace;return}
+  const extra=street.clamp(300000-elapsed-remaining62(),0,180000);
+  rental.grace=rental.grace==null?extra:Math.min(extra,rental.grace)
  }
  function boost(held){
   if(!rental)return;
@@ -551,7 +561,7 @@ export function patrol515(env){
    mark.position.y+=.23*faceMarker(mark,cam,.82)
   }
  }
- const api={near,goal,set,tick,pickup,board,dismount,timeLeft,get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,
+ const api={near,goal,set,tick,pickup,board,dismount,timeLeft,racing62,get overtime(){return !!rental?.grace&&remaining62()<=0},get rented(){return !!rental},resume,peer,remove(a){carry(a,false,0);remove(a)},atMack,
   get rejoin(){return rejoin()},get stage(){return stage},get riding(){return !!mount},
   get pickup23(){return rental&&pickups[rental.pad]},
   get level518(){return state?.y||0},get vehicle(){return mount},get velocity(){return state?Math.hypot(state.vx,state.vz):0},

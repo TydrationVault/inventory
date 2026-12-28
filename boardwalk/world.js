@@ -240,7 +240,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
- const inMap518=p=>p.x>=-124.01&&p.x<=90.01&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
+ const inMap518=p=>p.x>=(p.y===-1.25?-160.01:-124.01)&&p.x<=90.01&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false,summon26;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
@@ -657,7 +657,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // Accept remote motion across the narrow landing strip. Otherwise the
  // peer loses its mounted pose at the waterline while the rider skids.
  const skiFloor=(x,z)=>seaFloor(x,z)||z>=46&&street.quadFloor(x,z)||z>=59.75&&z<60&&x>=-123&&x<=89;
- const quadRideFloor=(x,z)=>street.quadFloor(x,z)||z>=59.75&&z<=65&&x>=-123&&x<=89;
+ const quadRideFloor=(x,z)=>street.quadFloor(x,z,true)||z>=59.75&&z<=65&&x>=-123&&x<=89;
  const D=new T.Vector3(),B=new T.Vector3();
  const crowd=[];
  function separateWalkers(){
@@ -675,7 +675,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const p=a.position,t=a.target;
   // A tourer is on the indoor floor. Public peers are still on the street,
   // below the balcony. Keep their collision and interpolation on that map.
-  const footing=room?.deck20&&!room.preview?support:a.sea==='wade'?()=>true:a.sea==='atv'?quadRideFloor:a.sea==='ski'?skiFloor:waterPose(a.sea)?seaFloor:!self&&room?.preview?street.support:support;
+  const footing=room?.deck20&&!room.preview?support:a.sea==='wade'?()=>true:a.sea==='surfboard'&&a.ride518?.[8]<0?(x,z)=>inMap518({x,z}):a.sea==='atv'?quadRideFloor:a.sea==='ski'?skiFloor:waterPose(a.sea)?seaFloor:!self&&room?.preview?street.support:support;
   if(!self){
    if(!present(a)){a.pivot.visible=false;if(a.tag)a.tag.style.display='none';if(a.speech)clearSpeech(a);return}
    if(!footing(p.x,p.z,p.y)){p.x=t.x;p.z=t.z}

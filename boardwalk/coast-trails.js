@@ -2,7 +2,7 @@
 // deposit in world space, so old tracks and dust never turn with the ATV.
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh,InstancedBufferAttribute} from './coast-instances.js';
-import {terrain} from './terrain518.js';
+import {terrain,onTrack62} from './terrain518.js';
 import {courses,beside} from './courses518.js';
 import {coastAtlas} from './coast-atlas.js';
 
@@ -123,7 +123,7 @@ export function tracks(scene,parent){
 }
 const path=courses.atv;
 function onDirt(x,z){
- return x< -66&&z<59.65&&(beside(path.gates,x,z,4.22,true)||beside(path.entry,x,z,2.73))
+ return x< -66&&z<59.65&&(onTrack62(x,z)||beside(path.entry,x,z,2.73))
 }
 
 export function tireDust(base){

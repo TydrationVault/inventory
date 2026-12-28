@@ -1,3 +1,4 @@
+import {onTrack62} from './terrain518.js';
 import {onPierStairs} from './promenade-layout.js';
 import {shoreDepth,swimDepth,waterline as shore} from './shore-depth20.js';
 import {jumps,rampHalf} from './jet-course-layout.js';
@@ -44,6 +45,10 @@ export function rideWater(x,z,kind){
 // of the seam where the docks and pier meet land, never tunnel through
 // those faces. Mack's patrol and surf lessons keep their own boundaries.
 export function rentalGo(x,z,kind){
+ // Rental traffic stays on the loop and its short pit road. Mack's rescue
+ // bike bypasses this filter and keeps access to the lifeguard route.
+ if(kind==='atv')return x<=-65.55&&z<59.6&&
+  (onTrack62(x,z,-.15)||beside(courses.atv.entry,x,z,2.29))&&land.quadClear(x,z,0,true);
  if(z<=59.82)return land.quadClear(x,z);
  if(z<60.44)return land.quadClear(x,59.82)&&rideWater(x,60.44,kind);
  return rideWater(x,z,kind)
@@ -109,21 +114,14 @@ function ladderContact(x,z,body,mx=0,mz=0){
  }
  return false
 }
-// Keep swimmers out of the moving race lane, not the whole west bay.
-// Check the course outline as well so owner flight cannot strand anyone
-// in open water enclosed by the ski circuit.
-const racing=courses.ski,track=racing.gates;
-const west=Math.min(...track.map(p=>p[0]))-racing.margin,east=Math.max(...track.map(p=>p[0]))+racing.margin;
-const near=Math.min(...track.map(p=>p[1]))-racing.margin,back=Math.max(...track.map(p=>p[1]))+racing.margin;
+// The lighthouse loop encloses accessible sea and quest landmarks.
+// Reserve solid kickers, not a polygon that seals off the middle of the bay.
 export function raceWater(x,z){
- if(x<west||x>east||z<near||z>back)return false;
- if(beside(track,x,z,racing.margin,true))return true;
- let inside=false;
- for(let i=0,j=track.length-1;i<track.length;j=i++){
-  const a=track[j],b=track[i];
-  if((a[1]>z)!==(b[1]>z)&&x<a[0]+(z-a[1])*(b[0]-a[0])/(b[1]-a[1]))inside=!inside
+ for(const j of jumps){
+  const u=x-j.x,v=z-j.z;
+  if(Math.abs(u*j.s+v*j.c)<3.3&&Math.abs(u*j.c-v*j.s)<rampHalf+.52)return true
  }
- return inside
+ return false
 }
 // Surface swimming may pass under high decks. Only the actual supports,
 // ladder rungs, low docks, hulls and reserved lanes block a plotted course.

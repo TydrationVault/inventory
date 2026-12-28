@@ -25,7 +25,7 @@ export const wayposts=[-22,34.95];
 const [marqueeX,marqueeZ]=sandSign;
 export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
 export default [
- ...[...floods.slice(0,6),...gantry].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
+ ...[...floods.slice(0,-2),...gantry].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
  ...amenitySolids,
  // The rim is 41 cm and the soil 43 cm. Flower heads bend under
  // foot. Only the actual palm trunk should obstruct a jump above it.
