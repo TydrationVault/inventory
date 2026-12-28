@@ -1,6 +1,8 @@
+import {sail25,helm25} from './sail25.js';
 import {waterPlanner24,wet24,gearDepth24} from './mission-route24.js';
 import {meetKai} from './school-layout.js';
-import {actionProgress,narrows,recoveryHull,navigationMarkers,platform,cradle,recoveryGear,diveFloor,diveGarden} from './coast-dive.js';
+import {recovery25} from './handoffs25.js';
+import {narrows,recoveryHull,navigationMarkers,platform,cradle,recoveryGear,diveFloor,diveGarden} from './coast-dive.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
 import {fleetModels,sailingModel} from './coast-boats.js';
 import {weather} from './coast-finish.js';
@@ -61,16 +63,22 @@ export function moveFleet(xyz,colors,normals,idx,scene){
 function skiff(actor){
  const deck=node(actor.pivot,'Beacon Run');
  // Boat points along +Z in actor space. Keep the helm behind the mast.
- const craft=node(deck,'Sailboat',0,-.76,.945);craft.rotation.y=PI;
- sailingModel(craft);
+ const craft=node(deck,'Sailboat',0,-.76,.981);craft.rotation.y=PI;
+ const ship=sailingModel(craft),helm=helm25(ship,actor.pivot);
+ let time,heading=actor.pivot.rotation.y;
  const b=batch(),wake=node(deck,'Stern wake');
  for(let k=0;k<2;k++)for(let j=0;j<28;j++){
   const s=k?1:-1,x=s*(.58+j*.031+.034*cos(j*4.55)),z=.56-.13*j,y=.027+.009*sin(j);
   b.tri([x-.06,y,z],[x+.07,y,z+.125],[x+.037*s,y+.051,z-.181],j%4?cream:0x8cdadd)
  }
  weather(b.mesh(wake,true),'paint');
- return {deck,animate(t){
-  const f=clamp(actor.speed/5,0,1);deck.rotation.z=.021*sin(2.3*t)+f*.023*cos(t);deck.rotation.x=-.025*f+.01*sin(t*2.8);
+ return {deck,helm,animate(t){
+  if(t===time)return;
+  const dt=time==null?0:clamp(t-time,0,.12),turn=actor.pivot.rotation.y-heading;
+  const steer=dt>0?clamp(.145*Math.atan2(sin(turn),cos(turn))/dt,-.41,.41):0;
+  ship.helm25.rotation.z+=(steer-ship.helm25.rotation.z)*(1-Math.exp(-12*dt));
+  time=t;heading=actor.pivot.rotation.y;
+  const f=clamp((actor.speed||0)/5,0,1);deck.rotation.z=.021*sin(2.3*t)+f*.023*cos(t);deck.rotation.x=-.025*f+.01*sin(t*2.8);
   deck.position.y=.035*sin(t*2.43);wake.visible=f>.05;wake.scale.z=.84+.26*f+.074*sin(t*9)
  }}
 }
@@ -303,12 +311,27 @@ export function expedition(env,sea,direct){
   }
   return {...to,hint,aim,angle:bearing148(cam,m,aim),meters:Math.round(aim.meters24??gap(m,to)),label:to.desc}
  }
+ // Align the last push with the exact route heading used on commit.
+ function departure(){
+  const t=active==='moor'?sites.moor:active==='cargo'?sites.cargo:sites.port;
+  return Math.atan2(t.x-launch.x,t.z-launch.z)
+ }
+ const rig=sail25(env,dry,departure);
+ function pose25(a,pose,time){
+  if(!a.model)return;
+  const data=a.model.group.userData;
+  if(pose==='sail'){
+   peer(a,pose,time);
+   data.sail25=boats.get(a).helm()
+  }else data.sail25=a===player?rig.pose():null
+ }
  function launchShip(){
   if(!needsShip()||riding||inside()||sea.wet||gap(m,slip)>2.32)return false;
   riding=true;m.x=launch.x;m.z=launch.z;m.y=0;
-  const t=active==='moor'?sites.moor:active==='offshore'?sites.port:target();
-  m.yaw=Math.atan2(t.x-m.x,m.z-t.z);player.face=m.yaw;face(m.yaw);
-  audio.splash?.();if(dry)dry.visible=false;
+  m.yaw=Math.atan2(sin(departure()),-cos(departure()));player.face=m.yaw;face(m.yaw);
+  if(!rig.active)audio.splash?.();
+  if(dry)dry.visible=false;
+  rig.settle();
   env.refresh?.();changed();return true
  }
  function set(stage){
@@ -371,16 +394,7 @@ export function expedition(env,sea,direct){
   const nearBottom=sea.depth>.32&&Math.abs(m.x-45)<35&&Math.abs(m.z-130)<34;
   if(!wreck&&nearBottom)wreck=hooks.wreck=diveFloor(root);
   if(wreck)wreck.visible=nearBottom;
-  const index=salvage.indexOf(active);
-  for(let j=0;j<cargo.length;j++){
-   const part=cargo[j];
-   part.g.visible=index===j;
-   if(!part.g.visible)continue;
-   const u=actionProgress(part.key,salvage[j]);
-   part.g.position.set(part.x+(m.x-part.x)*u*.72,part.y+u*(8.64-sea.depth),part.z+(m.z-part.z)*u*.72);
-   part.g.rotation.set(-u*.27,part.x+u*.38,0);
-   part.marker.visible=u===0&&sin(5*t)>.2
-  }
+  recovery25(cargo,salvage.indexOf(active),active,player.model,t,transom);
   const key=env.guideKey?.();
   const p=outbound()?sites.port:target(),nav=env.navigation!==false&&!env.touring?.()&&(!key||key==='surfer');
   flag.visible=!!(p&&riding&&nav);
@@ -389,12 +403,12 @@ export function expedition(env,sea,direct){
    flag.rotation.set(0,Math.atan2(cam.position.x-p.x,cam.position.z-p.z),0,'YXZ');
    floatPose(flag,clock,p.x,p.z,.018,.84)
   }
-  arrow.visible=!!(p&&nav&&!episode);
+  arrow.visible=!!(p&&nav&&!episode&&!rig.active);
   if(!arrow.visible)return;
   const deep=p.depth>0&&sea.depth>.3;
   arrow.position.set(p.x,riding?2.82:deep?-p.depth+.43:p===slip?2.34:p===boat?1.93:active==='debrief'?5.85:active==='logbook'?4.02:1.35,p.z);
   arrow.position.y+=.09*sin(2.56*t);
   faceMarker(arrow,cam,.584,26,deep?38:52)
  }
- return {near,goal,set,startDive,settleDive,get episode(){return episode},resume:launchShip,move,peer,remove,tick,get rejoin(){return rejoin()},get riding(){return riding},get inMission(){return !!sites[active]},get gear(){return suit()},dispose(){if(scene.userData.recovery518===hooks)delete scene.userData.recovery518;unmount();for(const a of boats.keys())remove(a);dispose(root)}}
+ return {near,goal,set,startDive,settleDive,pose25,frame25:rig.camera,settleSail25:rig.settle,get cinematic25(){return rig.active},get episode(){return episode},resume:launchShip,move,peer,remove,tick,get rejoin(){return rejoin()},get riding(){return riding},get inMission(){return !!sites[active]},get gear(){return suit()},dispose(){if(scene.userData.sail25===rig)delete scene.userData.sail25;if(scene.userData.recovery518===hooks)delete scene.userData.recovery518;unmount();for(const a of boats.keys())remove(a);dispose(root)}}
 }

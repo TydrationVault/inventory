@@ -40,6 +40,27 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
   }
   g.placed=true;g.heading=look;g.speed=g.vx=g.vz=0;return 0
  }
+ // A short pair of stagger steps, limited by the same obstacles and
+ // crowd clearances used for walking. Resume from the supported position.
+ const n=g.nudge25;
+ if(n){
+  const s=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+  const want=.49*s(n.age/.24)+.22*s((n.age-.21)/.24);
+  if(n.pushed<want){
+   collect(g,p,crowd,locals);
+   const step=Math.min(.082,want-n.pushed),x=n.dx*step,z=n.dz*step;
+   const floor=valid(p.x+x,p.z+z);
+   if(floor&&Math.abs(floor[0]-p.y)<.16&&neighbors.every(q=>{
+    const a=(q.x-x)**2+(q.z-z)**2;
+    return a>=q.gap*q.gap||a>=q.x*q.x+q.z*q.z
+   })){
+    p.set(p.x+x,floor[0],p.z+z);n.pushed+=step
+   }else n.pushed=.71
+  }
+  const turn=delta(Math.atan2(-n.dx,-n.dz),g.heading);
+  g.heading+=clamp(turn,-dt*6.7,dt*6.7);
+  g.speed=g.vx=g.vz=0;return 0
+ }
  const dx=X-p.x,dz=Z-p.z,d=Math.hypot(dx,dz);
  // Align before starting a step. Slow at a destination and face the
  // counter only after the last planted foot, even on a reversed route.

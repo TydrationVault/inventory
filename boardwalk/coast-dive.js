@@ -375,6 +375,9 @@ export function recoveryGear(parent,k,p){
   }
   b.tube(0,.622,0,0,.69,0,.249,.219,ink,18);
   b.tube(0,.665,0,0,.81,0,.112,.082,lens,16);
+  // Bail handle above the recorder lens, clear of the glass.
+  for(const side of sides)line(b,[.203*side,.644,0],[.104*side,.905,0],.023,steel);
+  line(b,[-.104,.905,0],[.104,.905,0],.028,tar);
   b.box(0,.334,.268,.191,.136,.054,iron);
   for(let j=-1;j<2;j++)b.box(j*.052,.334,.301,.026,.073,.011,j?teal:lens)
  }

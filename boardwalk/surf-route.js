@@ -33,6 +33,11 @@ export function surfRoute(env){
  const riding=()=>stage==='paddle'||beacon()>=0;
  const landing=()=>stage==='swim'||stage==='sail_home';
  const carrying=()=>stage==='carry'||stage==='rescue_carry';
+ let pendingBoard=null;
+ // Keep RPC stage names separate from the visible equipment. The compass
+ // and buoy runs both bring the same board all the way back to their NPC.
+ const holding=()=>carrying()||stage==='return'||stage==='report'||landing()&&!afloat||
+  (pendingBoard==='take'||pendingBoard==='take_lights')&&taking()||riding()&&!afloat;
  const taking=()=>stage==='accepted'||stage==='rescue';
  const target=()=>lights[beacon()]||compass;
  const canWade=()=>!afloat&&!riding()&&!landing()&&!carrying()&&!voyage.riding;
@@ -148,11 +153,19 @@ export function surfRoute(env){
    landing()&&!afloat?(ashore?'return':'shore'):beacon()>=0||stage==='sail_home'?'paddle':
    ['report','lights','rescued','atv','kit','drive','patrol','ski','swimmer','dock','saved','hero','sailed'].includes(stage)?'done':stage==='done'?'idle':stage;
   const progress=here&&!env.touring?.()&&beacon()>=0&&afloat?beacon():stage==='sail_home'&&afloat?3:-1;
-  art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet&&!sea.wading&&sea.depth<.45,api.sailFixed515?'sailed':stage,voyage.riding)
+  art.tick(t,dt,pose,progress,!!env.touring?.(),sea.wet&&!sea.wading&&sea.depth<.45,api.sailFixed515?'sailed':stage,voyage.riding,api.pose,stage,pendingBoard)
  }
- const api={set,near,goal,tick,set navigation(v){env.navigation=!!v;art.navigation=!!v},advance,sea,patrol,voyage,relaunch:pushOff,resume:pushOff,
+ const api={set,near,goal,tick,set boardPending25(v){pendingBoard=v||null},set navigation(v){env.navigation=!!v;art.navigation=!!v},advance,sea,patrol,voyage,relaunch:pushOff,resume:pushOff,
   get rejoin(){return riding()&&!afloat},get stage(){return stage},
-  get wet(){return voyage.riding||patrol.riding||afloat||sea.wet},get pose(){return inside()?'idle':voyage.riding?'sail':patrol.pose|| (sea.wet?sea.wading?'wade':'swim':afloat?riding()||stage==='sail_home'?'paddle':'swim':carrying()||this.rejoin?'carry':'idle')},
+  get wet(){return voyage.riding||patrol.riding||afloat||sea.wet},
+  get pose(){
+   if(inside())return 'idle';
+   if(voyage.riding)return 'sail';
+   if(patrol.pose)return patrol.pose;
+   if(afloat)return 'paddle';
+   if(holding()&&(!sea.wet||sea.lower))return 'carry';
+   return sea.wet?sea.wading?'wade':'swim':'idle'
+  },
   peer(a,s,t,dt){voyage.peer(a,s,t);art.peer?.(a,s,t);patrol.peer(a,s,t,dt)},remove(a){voyage.remove(a);art.remove?.(a);patrol.remove(a)},dispose(){voyage.dispose();patrol.dispose();art.dispose()}
  };
  return api

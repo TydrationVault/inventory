@@ -1,9 +1,10 @@
+import {boardWater25} from './board-water25.js';
+import {roomTime518,waterHeight} from './waves518.js';
 import {signTexture} from './sign-resolution.js';
 import {markerLayer,markerScale,faceMarker} from './guide-markers18.js';
 import {actionProgress,rescueFloat} from './coast-dive.js';
 import {weather,coastInk} from './coast-finish.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
-import {sailRepair} from './coast-boats.js';
 import * as T from './three.js?v=18a1fb25';
 import {batch,sign} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
@@ -161,7 +162,7 @@ function rescueBeacon(parent,p,i,cam){
   const size=markerScale(cam,obj.position,1,status==='now'?23:16,44);
   badge.position.y=1.58+size*.52;badge.scale.set(size,size,1);
   const bob=time*2.44+i*1.93;
-  obj.position.y=.03+.05*sin(bob);obj.rotation.z=.048*sin(bob*.76);obj.rotation.x=.044*cos(bob*.91);
+  obj.position.y=.03+waterHeight(p.x,p.z,roomTime518()%86400);circle.position.y=obj.position.y+.017;obj.rotation.z=.048*sin(bob*.76);obj.rotation.x=.044*cos(bob*.91);
   badge.quaternion.copy(obj.quaternion).invert().multiply(cam.quaternion);
   const turn=progress===i?actionProgress('light'+(i+1),'lamp'+(i+1)):0;
   glow.material.opacity=.55+.33*sin(time*4);
@@ -221,22 +222,60 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   if(stopped||signal?.aborted){dispose(p.group);return}
   model=p;kai.add(p.group);refresh?.()
  }).catch(e=>{if(!signal?.aborted)console.warn('Surfer',e.message)});
- // The stitched patch and its sail share a curved surface.
- const cloth=sailRepair(stageRoot);
+ // The cloth and its halyard move with the physical hull during launch.
+ const cloth=scene.getObjectByName('Kai’s mainsail');
  let navigation=true;const target=waypoint(stageRoot),landing=ring(stageRoot,1.36);
  const jewel=medallion(stageRoot),halo=ring(stageRoot,.79);
  const buoys=lights.map((p,i)=>rescueBeacon(stageRoot,p,i,cam));
  const riders=new Map();
  const armBoard=board(stageRoot);
- const hooks=scene.userData.kai518={mast:cloth,compass:jewel,rack:armBoard,buoys:buoys.map(b=>b.object)};
+ const cable=group(stageRoot,'Rescue switch cord'),wire=batch();
+ wire.tube(0,0,0,0,1,0,.016,.016,ink,8);weather(wire.mesh(cable),'paint');
+ const pullTab=group(stageRoot,'Rescue switch grip'),cap=batch();
+ cap.tube(0,-.063,0,0,.063,0,.036,.036,coral,10);
+ cap.tube(0,-.021,0,0,.021,0,.038,.038,sun,10);weather(cap.mesh(pullTab),'metal');
+ const up=new T.Vector3(0,1,0),from25=new T.Vector3(),to25=new T.Vector3();
+ cable.visible=pullTab.visible=false;
+ const hooks=scene.userData.kai518={mast:cloth,compass:jewel,rack:armBoard,cable,pullTab,buoys:buoys.map(b=>b.object)};
  const placeOnRack=()=>{
   armBoard.position.set(rack.x,1.11,rack.z);
   armBoard.rotation.set(-PI/2+.126,0,.025);armBoard.scale.setScalar(1)
  };
  placeOnRack();
+ const palm=new T.Vector3(),rail=new T.Vector3(),start=new T.Vector3(),end=new T.Vector3();
+ const rackPose=armBoard.quaternion.clone(),held=rackPose.clone().setFromEuler(armBoard.rotation.clone().set(-.073,0,PI/2-.165));
+ const turn=rackPose.clone(),boardWave={};
+ const ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)};
+ // A point on the actual lower rail tracks the rig's solved right palm.
+ // During pickup the board leaves the rack, then pivots about that point.
+ function hold(a,deck,progress){
+  const picking=progress!=null;
+  if(a.model?.grip)a.pivot.worldToLocal(a.model.grip(palm));
+  else palm.set(-.3,.822,.127);
+  if(picking){
+   start.copy(deck.position);rackPose.copy(deck.quaternion);
+   a.pivot.localToWorld(palm);stageRoot.worldToLocal(palm);
+   const pull=ease((progress-.10)/.255),tuck=ease((progress-.37)/.51);
+   deck.scale.x=1+(Math.min(.96,.812*(a.model?.group.scale.x||1))-1)*tuck;
+   turn.copy(a.pivot.quaternion).multiply(held);
+   deck.quaternion.slerpQuaternions(rackPose,turn,tuck);
+   rail.set(-.204*deck.scale.x,.035,.055).applyQuaternion(deck.quaternion);
+   deck.position.lerpVectors(start,end.copy(palm).sub(rail),pull)
+  }else{
+   deck.scale.x=Math.min(.96,.812*(a.model?.group.scale.x||1));
+   deck.quaternion.copy(held);
+   deck.position.copy(palm).sub(rail.set(-.204*deck.scale.x,.035,.055).applyQuaternion(held))
+  }
+ }
+ function level(a,props){
+  if(!props.surfing)return;
+  props.surfing=false;
+  a.pivot.rotation.set(0,a.pivot.rotation.y,0,'YXZ')
+ }
  function remove(a){
   const props=riders.get(a);
   if(!props)return;
+  level(a,props);
   if(props.deck===armBoard){stageRoot.add(armBoard);placeOnRack()}
   else if(props.deck)dispose(props.deck);
   if(props.wake)dispose(props.wake);
@@ -248,20 +287,21 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   if(!['carry','paddle','swim'].includes(stage)){remove(a);return}
   let props=riders.get(a);
   if(!props){props={};riders.set(a,props)}
-  const scale=a.model?.group.scale.x||1;
+  if(stage!=='paddle')level(a,props);
   if(stage!=='swim'){
    if(!props.deck){
     props.deck=a===player?armBoard:board(a.pivot);
     if(a===player)a.pivot.add(armBoard)
    }
    const deck=props.deck;
-   deck.scale.set(scale*(stage==='carry'?.865:1),scale,scale);deck.visible=true;
-   if(stage==='carry'){
-    deck.rotation.set(-.045,0,-PI/2+.145);
-    deck.position.set(-.248*scale,1.063*scale+(a.model?.group.position.y||0),.048)
-   }else{
-    deck.rotation.set(.011*sin(time*2.6),0,.034*sin(time*3.15));
-    deck.position.set(0,.064+.016*sin(time*2.6),.026)
+   deck.visible=true;
+   if(stage==='carry')hold(a,deck);
+   else{
+    const p=a.pivot.position,yaw=a.pivot.rotation.y;
+    boardWater25(p.x,p.z,yaw,roomTime518()%86400,boardWave);
+    p.y=boardWave.y;a.pivot.rotation.set(boardWave.pitch,yaw,boardWave.bank,'YXZ');
+    props.surfing=true;
+    deck.scale.setScalar(1);deck.rotation.set(0,0,0);deck.position.set(0,.064,.026)
    }
   }else if(props.deck)props.deck.visible=false;
   if(stage!=='carry'){
@@ -277,11 +317,8 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
    wake.children[0].material.opacity=Math.min(.8,(a.speed||0)*.4)*(.84+.16*sin(time*10))
   }else if(props.wake)props.wake.visible=false
  }
- function tick(time,dt,stage,progress=-1,touring=false,swimming=false,checkpoint='',sailing=false){
-  const mending=actionProgress('patch_sail','mend');
-  cloth.visible=!sailing&&(mending>0||checkpoint==='mended'||checkpoint==='sailed');
-  cloth.scale.y=mending>0?.08+.92*mending:1;
-  cloth.position.y=2.189*(1-cloth.scale.y);
+ function tick(time,dt,stage,progress=-1,touring=false,swimming=false,checkpoint='',sailing=false,riderStage=stage,actual=stage,pending=null){
+  scene.userData.sail25?.checkpoint(checkpoint,sailing);
   // The tour camera visits Kai while the avatar stays at the entrance.
   // Keep distance-scaled labels and remote mission numbers out of his shot.
   name.visible=!touring;
@@ -289,15 +326,13 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   const key=guideKey?.();
   const guide=!touring&&navigation&&(!key||key==='surfer');
   for(const update of buoys)update(time,portrait||progress>=3?-1:progress,guide);
-  peer(player,swimming?'swim':stage,time);
+  // The objective marker and the visible equipment have different
+  // lifetimes, especially on the return walk and while saving a pickup.
+  peer(player,swimming?'swim':riderStage==='swim'?'idle':riderStage,time);
   if(armBoard.parent===stageRoot){
-   const u=actionProgress('take','rack')||actionProgress('take_lights');
    placeOnRack();
-   if(u){
-    armBoard.position.lerp(player.pivot.position,u*.85);
-    armBoard.position.y=1.11+.222*sin(PI*u);
-    armBoard.rotation.set(-1.445+1.4*u,0,.025-1.449*u)
-   }
+   const action=window.bwActionPose;
+   if(action?.kind==='boardGrab')hold(player,armBoard,action.progress)
   }
   const dx=m.x-npc.x,dz=m.z-npc.z,d=Math.hypot(dx,dz);
   const look=(x,z)=>Math.atan2(m.x-x,m.z-z);
@@ -317,16 +352,48 @@ export function surfer({scene,signal,refresh,player,m,npc,rack,launch,compass,li
   const relay=touring||progress>=0&&stage==='paddle';
   const beacon=relay?lights[progress]:null;
   const water=stage==='paddle'&&!relay,shore=stage==='carry'||stage==='swim'||stage==='shore'||relay&&!beacon,grab=stage==='accepted';
-  armBoard.visible=(!swimming||armBoard.parent===stageRoot)&&stage!=='shore'&&stage!=='swim'&&stage!=='return';
-  jewel.visible=water;halo.visible=water&&guide;
-  if(water){
-   jewel.position.set(compass.x,.56+.072*sin(time*3),compass.z);
-   const grab=actionProgress('grab','compass');
-   jewel.position.x+=(m.x-compass.x)*grab*.75;
-   jewel.position.z+=(m.z-compass.z)*grab*.75;
-   jewel.position.y+=grab*.21;
+  armBoard.visible=armBoard.parent===stageRoot||riderStage==='carry'||riderStage==='paddle';
+  // Use the original world medallion from first contact to handoff, even
+  // while the completed interaction is awaiting its server acknowledgement.
+  const action=window.bwActionPose,doing=action?.key||pending;
+  const u=action?.progress??1,rig=player.model;
+  const hand=(side,out,wrist=false)=>stageRoot.worldToLocal(rig.hand25(side,out,wrist));
+  const returning=actual==='swim'||actual==='return';
+  const collecting=water&&doing==='grab',giving=returning&&doing==='give';
+  const worn=returning&&!!rig?.hand25;
+  jewel.visible=water||worn;halo.visible=water&&guide&&!collecting;
+  if(water||worn){
+   const surface=waterHeight(compass.x,compass.z,roomTime518()%86400);
+   jewel.position.set(compass.x,.54+surface,compass.z);
    jewel.rotation.set(-.26,look(compass.x,compass.z),.17*sin(time*2));
-   halo.position.set(compass.x,.031,compass.z);halo.rotation.y=-time*.65
+   const take=collecting?ease((u-.08)/.27):+worn;
+   const strap=collecting?ease((u-.63)/.28):+worn;
+   if(take&&rig?.hand25){
+    const offer=giving?ease(u/.18):0,pass=giving?ease((u-.81)/.18):0;
+    const side=strap?hand('Left',to25,true):null;
+    if(side)side.lerp(hand('Left',from25),offer);
+    if(strap===1)jewel.position.copy(side);
+    else{
+     const grip=hand('Right',from25);
+     if(strap)grip.lerp(side,strap);
+     jewel.position.lerp(grip,take)
+    }
+    if(pass&&model?.hand25)jewel.position.lerp(stageRoot.worldToLocal(model.hand25('Right',from25)),pass);
+    jewel.rotation.set(-.52-.98*strap*(1-offer),player.pivot.rotation.y,.11);
+    jewel.position.y+=.026*take
+   }
+   jewel.scale.setScalar(1-.65*take-.12*strap*(giving?0:1));
+   halo.position.set(compass.x,.031+surface,compass.z);halo.rotation.y=-time*.65
+  }
+  const switching=beacon&&doing==='light'+(progress+1)&&!!rig?.hand25;
+  cable.visible=pullTab.visible=!!switching;
+  if(switching){
+   const buoy=buoys[progress].object;
+   cable.position.copy(stageRoot.worldToLocal(buoy.localToWorld(from25.set(0,.85,0))));
+   pullTab.position.copy(hand('Left',to25));
+   to25.sub(cable.position);cable.scale.y=to25.length();
+   cable.quaternion.setFromUnitVectors(up,to25.normalize());
+   pullTab.quaternion.copy(cable.quaternion)
   }
   landing.visible=shore&&guide;
   if(shore){landing.position.set(launch.x,.034,launch.z);landing.rotation.y=time*.54}

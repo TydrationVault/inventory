@@ -397,9 +397,9 @@ function build(pivot){
   const cast=kind==='cast',reeling=kind==='reel',caught=kind==='catch',bite=kind==='bite',miss=kind==='miss';
   const swing=cast?ease((t-.25)/.19):0;
   const phase=kind==='equip'?ease(t/.45):kind==='unequip'?1-ease(t/.4):1;
-  all.scale.setScalar(Math.max(.001,phase));all.position.copy(grip).multiplyScalar(1-phase);
+  // Lift a full-length rod from beside the leg. The grasp is fixed even at the endpoints.
   const pump=Math.sin(t*10);
-  let degrees=30,bend=.09;
+  let degrees=30-88*(1-phase),bend=.09;
   if(cast){degrees+=80*ease(t/.25)-95*swing+15*ease((t-.44)/.44);bend+=.32*Math.sin(swing*Math.PI)}
   if(bite){degrees=30-18*ease(t/.15)+2*pump+19*beat;bend=.09+.28*ease(t/.135)+.22*beat}
   if(reeling){degrees=12+48*ease(t/.22)+6*pump*Math.sin(Math.PI*sat(t));bend=.37+.29*Math.sin(Math.PI*sat(t))}

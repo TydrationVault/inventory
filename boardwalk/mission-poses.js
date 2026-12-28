@@ -14,9 +14,117 @@ const items=new WeakMap();
 export function clearMission(group){
  const old=items.get(group);if(!old)return;
  items.delete(group);old.root.removeFromParent();
- for(const m of [old.line,old.float,old.clasp])if(m){m.removeFromParent();m.geometry.dispose()}
+ for(const m of [old.line,old.float])if(m){m.removeFromParent();m.geometry.dispose()}
  old.root.traverse(o=>o.geometry?.dispose());
  old.finish.dispose()
+}
+// All handles are authored at local (0,0,0). Their mesh follows the
+// solved palm, including changes in model scale, gait and orientation.
+function handKit25(state,kind,piece){
+ const hemp='rope:#ebc168',cream='paint:#fff6e0';
+ if(kind==='fishingKit'||kind==='bait'){
+  state.bucket=piece('Enamel bait pail',b=>{
+   b.tube(0,-.398,0,0,-.165,0,.109,.139,sea,20);
+   b.tube(0,-.18,0,0,-.16,0,.145,.145,cream,20);
+   b.tube(0,-.165,0,0,-.154,0,.131,.131,ink,20);
+   b.tube(0,-.398,0,0,-.38,0,.113,.115,gold,20);
+   for(let j=0;j<10;j++)b.ball(.082*cos(j*2.4),-.155+.013*cos(j),.079*sin(j*2.4),.026,.019,.033,j%3?red:hemp,7);
+   for(let j=0;j<16;j++){
+    const p=t=>[.144*cos(t),-.18+.18*sin(t),0];
+    b.tube(...p(j*Math.PI/16),...p((j+1)*Math.PI/16),.007,.007,steel,6)
+   }
+   b.tube(-.055,0,0,.055,0,0,.016,.016,ink,8)
+  });
+  if(kind==='fishingKit')state.rod=piece('Starter rod and reel',b=>{
+   b.tube(0,-.236,0,0,.174,0,.023,.021,wood,10);
+   b.tube(0,.174,0,0,1.393,0,.02,.006,dark,8);
+   for(let j=0;j<=4;j++){
+    const y=.168+j*.302;
+    b.tube(0,y,0,0,y+.024,0,.023-.003*j,.023-.003*j,gold,8);
+    b.torus(0,y,.034,.014,.004,steel,Math.PI/2)
+   }
+   b.tube(0,.219,.018,0,.219,.072,.014,.014,steel,7);
+   b.tube(-.041,.219,.073,.04,.219,.073,.049,.049,ink,12);
+   b.tube(.04,.219,.073,.057,.219,.073,.045,.045,gold,12);
+   b.tube(0,.235,.051,0,1.393,.04,.002,.002,cream,4)
+  })
+ }else if(kind==='twine'){
+  piece('Coiled sail twine',b=>{
+   for(let j=-3;j<4;j++)b.torus(0,-.125,j*.017,.122+.003*cos(j),.012,hemp);
+   for(const x of [-1,1])b.box(x*.122,-.125,0,.037,.041,.139,sea);
+   b.tube(-.085,-.215,.053,-.066,-.297,.072,.011,.009,hemp,7);
+   b.tube(-.066,-.297,.072,.024,-.33,.077,.009,.008,hemp,7)
+  })
+ }else if(kind==='tickets'||kind==='lightsReport'||kind==='repairLog'||kind==='patch'){
+  piece(kind==='tickets'?'Ticket strip':kind==='patch'?'Stitched sail patch':kind==='repairLog'?'Sail inspection log':'Beacon checklist',b=>{
+   if(kind==='tickets'){
+    for(let i=0;i<3;i++){
+     const x=.084*i;
+     b.box(x,0,0,.081,.145,.007,gold);
+     b.box(x,0,.005,.067,.116,.004,cream);
+     b.ball(x,0,.009,.024,.024,.006,sea,8);
+     for(let s of [-1,1])b.box(x,s*.045,.01,.043,.007,.003,red)
+    }
+   }else if(kind==='patch'){
+    b.box(.106,0,0,.241,.204,.012,cream);
+    b.box(.106,0,.008,.158,.136,.012,gold);
+    for(let j=-4;j<=4;j++)for(const s of [-1,1])b.box(.106+j*.016,s*.059,.016,.009,.004,.004,hemp)
+   }else{
+    b.box(-.081,0,0,.219,.268,.019,wood);b.box(-.081,0,.012,.199,.24,.01,cream);
+    b.box(-.081,.123,.023,.09,.027,.018,steel);
+    for(let j=-1;j<=1;j++){
+     b.box(-.063,j*.065,.021,.089,.009,.005,sea);
+     b.box(-.148,j*.065,.021,.019,.009,.005,sea,0,0,-.76);
+     b.box(-.131,j*.065+.009,.021,.037,.009,.005,sea,0,0,.94)
+    }
+   }
+  })
+ }else if(kind==='key'){
+  piece('Ignition key and lanyard',b=>{
+   b.box(0,0,.013,.048,.059,.071,ink);
+   b.tube(0,0,.046,0,0,.113,.011,.011,steel,7);
+   b.torus(0,-.031,-.039,.03,.007,gold);
+   for(let i=0;i<13;i++)b.torus(0,-.069-i*.01,-.039,.018,.006,red,Math.PI/2);
+   b.box(0,-.225,-.039,.046,.084,.025,sea)
+  })
+ }else if(kind==='treatPack'||kind==='mealPack'){
+  const dog=kind==='treatPack';
+  piece(dog?'Biscuit pouch':'Kibble bag',b=>{
+   // Cloth drawstring with an open lip, paw embroidery and visible food.
+   const bag=dog?sea:red;
+   b.tube(0,-.256,0,0,-.082,0,.107,.119,bag,16);
+   b.tube(0,-.095,0,0,-.072,0,.12,.121,gold,16);
+   for(const side of [-1,1])b.tube(.036*side,0,0,.105*side,-.085,0,.008,.007,hemp,8);
+   b.tube(-.045,0,0,.045,0,0,.01,.01,hemp,8);
+   b.ball(0,-.187,.115,.035,.025,.008,cream);
+   for(const u of [-1,0,1])b.ball(.031*u,-.146+(.011*!u),.111,.012,.013,.007,cream);
+   for(let i=0;i<15;i++){
+    const x=.067*cos(i*2.4),z=.071*sin(i*2.4);
+    b.ball(x,-.084+.019*sin(i),z,dog?.033:.019,.017,.02,wood,6)
+   }
+   if(dog)for(const x of [-.038,.038]){
+    b.box(x,-.041,.036,.023,.108,.014,hemp);
+    for(const t of [-1,1])b.ball(x+.011*t,.011,.036,.017,.017,.009,hemp)
+   }
+  })
+ }else if(kind==='treasure'){
+  piece('Recovered treasure',b=>{
+   b.box(0,.079,0,.225,.134,.158,wood);
+   for(let j=-2;j<=2;j++)b.box(0,.161+.037*cos(j*.61),j*.034,.227,.028,.034,wood);
+   for(let s of [-1,1])b.box(s*.077,.096,0,.019,.175,.168,gold);
+   b.box(0,.119,.082,.042,.051,.017,gold);b.box(0,.116,.094,.011,.027,.007,dark)
+  })
+ }else if(kind==='stow'){
+  piece('Recovery sling',b=>{
+   b.tube(-.065,0,0,.065,0,0,.016,.016,ink,8);
+   for(const s of [-1,1]){
+    b.tube(.065*s,0,0,.146*s,-.141,0,.011,.011,hemp,7);
+    b.box(s*.116,-.239,0,.035,.252,.224,dark)
+   }
+   b.box(0,-.253,0,.345,.218,.21,red);
+   b.tube(-.115,-.134,0,.115,-.134,0,.064,.064,gold,12)
+  })
+ }
 }
 function equipment(group,kind){
  const prev=items.get(group);
@@ -30,49 +138,7 @@ function equipment(group,kind){
   const m=new T.Mesh(b.finish(),finish);m.name=name;m.receiveShadow=true;parent.add(m);return m
  }
  const state={kind,root,finish};items.set(group,state);
- if(kind==='wrench'||kind==='hammer'){
-  piece(kind,b=>{
-   const wrench=kind==='wrench';
-   b.tube(0,0,-.083,0,0,.299,.021,.017,wrench?steel:wood,8);
-   b.tube(0,0,-.079,0,0,.061,.024,.024,wrench?sea:ink,8);
-   for(const z of [-.079,.063,.252])b.tube(0,0,z,0,0,z+.017,.025,.025,gold,8);
-   if(wrench){
-    b.box(0,0,.281,.093,.039,.046,steel);
-    for(const s of [-1,1]){
-     b.box(s*.046,0,.318,.025,.041,.076,steel,0,s*.18);
-     b.box(s*.048,0,.346,.025,.042,.023,dark)
-    }
-    b.torus(0,0,-.099,.025,.01,steel,tau/4)
-   }else{
-    b.box(0,0,.312,.077,.123,.081,dark);
-    b.tube(0,-.057,.312,0,-.103,.312,.032,.049,steel,10);
-    for(const s of [-1,1])b.box(.022*s,.082,.327,.028,.087,.055,steel,.53)
-   }
-  })
- }else if(kind==='toolbox'){
-  piece('Enamel tool chest',b=>{
-   b.box(0,.052,0,.424,.122,.237,red);
-   b.box(0,.111,0,.404,.014,.215,ink);
-   for(const x of [-.16,.16]){
-    b.box(x,.052,-.121,.032,.112,.014,dark);
-    b.box(x,.1,-.136,.039,.031,.009,gold)
-   }
-   for(let i=0;i<4;i++){
-    const z=-.069+.045*i;
-    b.tube(-.168,.13,z,.103,.13,z,.009,.009,steel,6);
-    b.tube(.037,.13,z,.161,.13,z,.016,.016,i%2?sea:gold,8)
-   }
-  });
-  state.lid=piece('Hinged lid',b=>{
-   b.box(0,.032,-.118,.427,.057,.241,red);
-   for(const d of [-1,1]){
-    b.box(.159*d,.03,-.239,.037,.047,.017,steel);
-    b.box(.097*d,.083,-.118,.023,.055,.028,ink)
-   }
-   b.box(0,.109,-.118,.215,.027,.037,ink)
-  });
-  state.lid.position.set(0,.115,.118)
- }else if(kind==='map'){
+ if(kind==='map'){
   piece('Folded route map',b=>{
    for(let j=-1;j<=1;j++){
     const y=j?.002:0;
@@ -85,15 +151,6 @@ function equipment(group,kind){
    for(const d of [-1,1])b.box(.109,.018,-.058,.05,.003,.011,red,0,d*.76);
    b.torus(.129,.015,.094,.026,.004,ink,tau/4)
   })
- }else if(kind==='pickup'||kind==='handoff'){
-  piece('Supply parcel',b=>{
-   b.box(0,.016,0,.321,.222,.249,wood);
-   for(const s of [-1,1]){
-    b.box(.104*s,.017,0,.031,.231,.257,ink);
-    for(const y of [-.075,.103])b.box(0,y,.127*s,.316,.026,.013,gold)
-   }
-   b.box(0,.039,.131,.062,.061,.016,sea)
-  })
  }else if(kind==='dig'){
   piece('Field spade',b=>{
    b.tube(0,0,-.106,0,0,.71,.023,.019,wood,9);
@@ -104,16 +161,13 @@ function equipment(group,kind){
    }
    b.tube(0,0,.58,0,0,.764,.029,.019,dark,8)
   })
- }else if(kind==='inspect'||kind==='dive'){
+ }else if(kind==='recovery'){
   piece('Dive lamp',b=>{
    b.tube(0,0,-.068,0,0,.083,.037,.044,ink,9);
    b.tube(0,0,.08,0,0,.14,.047,.075,gold,9);
    b.tube(0,0,.14,0,0,.158,.078,.078,dark,9);
    b.tube(0,0,.157,0,0,.165,.064,.064,lamp,10)
   });
-  if(kind==='dive')state.clasp=piece('Recovery clasp',b=>{
-   b.torus(0,0,0,.074,.016,gold);b.box(.064,-.009,0,.032,.081,.037,steel,.012,0,-.35)
-  },group)
  }else if(kind==='fish'){
   state.pole=piece('Rod and guides',b=>{
    b.tube(0,0,-.218,0,0,.22,.021,.023,wood,8);
@@ -138,7 +192,7 @@ function equipment(group,kind){
    b.tube(0,-.014,0,0,.021,0,.052,.052,red,10);
    b.tube(0,.058,0,0,.157,0,.009,.009,red,7)
   },group)
- }
+ }else handKit25(state,kind,piece)
  return state
 }
 
@@ -168,49 +222,58 @@ function cast(set,right,p,t,group,k,crank){
 
 // The interaction clock is authoritative. Every phase uses elapsed seconds
 // or normalized progress, so a frame drop cannot add a strike or delay exit.
+export function foldPatch25(group,palm){
+ const cloth=equipment(group,'patch').root;
+ cloth.position.set(...palm('Right'));cloth.rotation.set(.02,.16,.015)
+}
 export function performMission(group,job,solve){
  const {crouch,body,rot,arm,palm,water}=solve,kind=job.kind;
  const p=Math.min(1,Math.max(0,job.progress||0)),t=job.t||0;
  const k=ease(p/.125)*ease((1-p)/.123),sweep=sin(t*3.73),pulse=.5+.5*sin(6.2*t);
  const right=(x,y,z,curl=1.54,axis=[0,-.08,1])=>arm('Right',[x,y,z],axis,curl);
  const left=(x,y,z,curl=.55,axis=[0,-.19,1])=>arm('Left',[x,y,z],axis,curl);
- if(kind==='controls'){
+ const lift25=sin(Math.PI*p),offer=ease((p-.17)/.63);
+ // The compass, beacon tether, patient and hoisted sail already exist
+ // in the world. Only their owner moves them. Never spawn duplicate props.
+ if(['compass','beacon','returnCompass','patient','rigging','shove','helm','transfer','rescue','scuba'].includes(kind)){
   clearMission(group);
-  const tap=Math.pow(.5+.5*cos(t*8),2);
-  body(.194+.051*tap,.139*sweep,.037*sweep,.094);
-  right(-.178+.136*sweep,1.166-.132*sin(3*t),.422+.128*tap,.08);
-  left(.316,1.167+.036*sin(4*t),.396+.052*cos(4*t),1.25);
+  if(kind==='patient'){
+   body(.17+.32*offer,0,0,-.11);
+   for(const [side,g] of both)arm(side,[.26*g,.94-.25*offer,-.23+.1*offer],[0,1,0],1.14);
+  }else if(kind==='returnCompass'){
+   body(.06*lift25,-.18*offer,0,.11);
+   left(.218-.106*offer,1.046+.201*offer,.233+.28*offer,1.06,[.01,.28,1])
+  }else if(kind==='compass'||kind==='beacon'){
+   const flip=kind==='compass'?1:-1;
+   const reach=ease(p/.32)*(1-.66*ease((p-.51)/.43));
+   body(-.24+.14*reach,.187*flip*reach,.081*flip*reach,-.46);
+   arm(flip===1?'Right':'Left',[-flip*(.31+.131*reach),1.255+.245*reach,.08+.289*reach],[.18*flip,.62,.65],.37+1.22*ease(p/.39));
+   arm(flip===1?'Left':'Right',[flip*.279,1.079,.21],[0,.33,1],.59)
+  }
   return
  }
  const set=equipment(group,kind),prop=set.root;
- prop.scale.setScalar(Math.max(.0001,k));
- if(kind==='wrench'||kind==='hammer'){
-  const hit=Math.pow(.5-.5*cos(6.6*t),2),strike=kind==='hammer';
-  const a=strike?hit:pulse;
-  crouch(k*(.418+.061*a),k*(.052-.052*a));
-  body(.7+.231*a,.17-.34*a,-.073,.302);
-  left(.272,.478,.472,.23,[.142,-.72,.48]);
-  if(strike){
-   right(-.349+.154*hit,.864-.427*hit,.339+.125*hit);
-   prop.rotation.set(-1.061+hit*1.44,.088,0,'YXZ')
-  }else{
-   const spin=.94*sweep;
-   right(-.142-.293*sin(spin),.378+.026*hit,.73-.272*cos(spin));
-   prop.rotation.set(.105,spin,.042,'YXZ')
+ prop.scale.setScalar(1);
+ if(kind==='fishingKit'||kind==='bait'){
+  body(.047,.048*lift25,-.031,.13);
+  left(.372,1.01+.121*lift25,.253,1.55,[.12,-.56,1]);
+  set.bucket.position.set(...palm('Left'));set.bucket.rotation.x=-.068*sweep;
+  if(set.rod){
+   right(-.353,1.02+.126*lift25,.321,1.56,[-.04,.06,1]);
+   set.rod.position.set(...palm('Right'));set.rod.rotation.set(.48+.07*sweep,.055,.22)
   }
-  prop.position.set(...palm('Right'))
- }else if(kind==='toolbox'){
-  const opening=ease((p-.17)/.23)*(1-ease((p-.75)/.135));
-  crouch(k*.189);body(.286,.065*sweep,-.021,.327);
-  left(.163,.841,.309,.98,[-.62,.153,1]);
-  const hold=palm('Left');
-  prop.position.set(hold[0]-.113,hold[1]+.012,hold[2]);
-  set.lid.rotation.x=1.773*opening;
-  const search=ease((p-.39)/.093)*(1-ease((p-.68)/.071));
-  right(-.097+.115*search*sweep,
-   hold[1]+.212+.182*sin(1.77*opening)-.142*search,
-   hold[2]-.121-.109*cos(1.77*opening)-search*.046,.56,[0,-.719,1])
+ }else if(kind==='twine'||kind==='tickets'||kind==='repairLog'||kind==='lightsReport'||kind==='patch'||kind==='key'||kind==='treasure'||kind==='treatPack'||kind==='mealPack'||kind==='stow'){
+  const held=kind==='repairLog'||kind==='lightsReport'||kind==='stow'||kind==='twine';
+  const hand=held?'Left':'Right',sign=held?1:-1;
+  const extend=job.carry?0:kind==='tickets'?1-offer:offer;
+  body(.09+.066*extend,.12*sign*extend,0,job.carry?.01:.173);
+  arm(hand,[sign*(.299-.114*extend),1.005+.179*extend+.026*sweep,.19+.339*extend],
+   [sign*.069,kind==='treasure'?.08:-.035,1],kind==='treasure'?.23:1.26);
+  prop.position.set(...palm(hand));prop.rotation.set(.024*sweep,-sign*.18,.05*lift25);
+  if(kind==='key')prop.rotation.x=.2+.49*offer;
+  if(kind==='patch'&&!job.carry)left(.181,1.245,.387,.32,[-.61,0,1]);
  }else if(kind==='map'){
+
   body(.128,.078*sin(t*2.5),-.017,.322);
   rot('Neck',Y,.22*sin(t*2.58));
   const y=1.16+.021*sweep;
@@ -225,9 +288,9 @@ export function performMission(group,job,solve){
   right(-.126-.154*wind,1.196+.26*wind+.14*reel,.267+.119*flick,1.54,[0,.05+.56*wind,1]);
   const hold=palm('Right');
   left(hold[0]+.175,hold[1]-.091+.052*cos(a),hold[2]-.018+.052*sin(a),1.39,[-.49,0,1]);
-  cast(set,hold,p,t,group,k,a)
- }else if(kind==='inspect'||kind==='dive'){
-  const dive=kind==='dive',reach=ease((p-.22)/.27)*(1-ease((p-.63)/.22));
+  cast(set,hold,p,t,group,1,a)
+ }else if(kind==='recovery'){
+  const dive=true,reach=ease((p-.22)/.27)*(1-ease((p-.63)/.22));
   if(water){
    // The water system already pitches the pelvis and follows the waves.
    body(-.22+.31*reach,.111*sweep,.077*sweep,-.401+.165*reach);
@@ -244,10 +307,6 @@ export function performMission(group,job,solve){
    left(.32-.151*reach,.754-.372*reach,.284+.328*reach,1.13*reach)
   }
   prop.position.set(...palm('Right'));prop.rotation.set(water?-.583:.774,.416*sweep,0,'YXZ');
-  if(set.clasp){
-   set.clasp.position.set(...palm('Left'));set.clasp.position.y-=.059;
-   set.clasp.scale.setScalar(Math.max(.0001,k*ease((p-.486)/.096)))
-  }
  }else if(kind==='dig'){
   const stroke=t*4.42,drive=.5+.5*sin(stroke),toss=cos(stroke);
   crouch(k*(.232+.269*drive),k*.08*toss);body(.463+.544*drive,.362*toss,-.047,.221);
@@ -255,15 +314,5 @@ export function performMission(group,job,solve){
   left(.041+.117*toss,.718-.353*drive,.461+.081*drive,1.586,[-.46,-.358,1]);
   const a=palm('Right'),b=palm('Left');prop.position.set(...a);
   aim(prop,b[0]-a[0],b[1]-a[1],b[2]-a[2])
- }else if(kind==='pickup'||kind==='handoff'){
-  const lift=ease((p-.321)/.33),take=ease(p/.28)*(1-lift),give=ease((p-.204)/.47);
-  const pass=kind==='handoff',offer=pass?give:0,bend=pass?0:take;
-  crouch(.558*bend*k,.028*bend*k);
-  body(.105+.971*bend+.176*offer,-.096+.168*lift,0,.16+.184*bend);
-  const y=.987-.713*bend+.176*offer,z=.241+.218*bend+.204*offer;
-  for(const [side,d] of both)arm(side,[d*.216,y,z],[-d*.58,.098,1],.831);
-  const a=palm('Right'),b=palm('Left');
-  prop.position.set((a[0]+b[0])*.5,(a[1]+b[1])*.5,(a[2]+b[2])*.5);
-  prop.scale.multiplyScalar(Math.max(.0001,pass?1-ease((p-.787)/.088):ease((p-.199)/.094)))
  }
 }

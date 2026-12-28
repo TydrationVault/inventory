@@ -479,7 +479,9 @@ export async function person(avatar,signal,visitor=false){
   }else if(water){
    distance=blend=0;air=null;
    group.rotation.x=Math.PI/2+(group.userData.dive517||0);
-   group.position.y=(surfStage==='paddle'?.092+.157*scale:.01)+.016*Math.sin(surfTime*2.6);
+   // Rider and deck share one sampled ocean transform. Only the
+   // unmounted swimmer breathes independently of the water surface.
+   group.position.y=surfStage==='paddle'?.092+.157*scale:.01+.016*Math.sin(surfTime*2.6);
    group.position.y-=.94*scale*Math.cos(group.rotation.x);group.position.z=-.94*scale*Math.sin(group.rotation.x);
   }else if(prone&&surfStage!=='surfboard'){
    group.rotation.x=0;group.position.y=floorY;group.position.z=0
@@ -597,5 +599,5 @@ export async function person(avatar,signal,visitor=false){
   return {pieces,scale,floorY,sample,palm,
    bones:x=>joints(actor,x.A),rigid:x=>seat(actor,x)}
  }
- return {group,dayRig,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,surf};
+ return {group,dayRig,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,hand25:gestures.hand25,surf};
 }

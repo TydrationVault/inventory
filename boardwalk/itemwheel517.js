@@ -121,7 +121,13 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   if(event.view)Object.assign(event.view,{queued:false,start:event.start});
   spin.quiet=reduced.matches;
   const from=wrap(-face.rotation.z),land=wrap(-middle(event.slot));
-  spin.from=from;spin.distance=tau*5+wrap(land-from);spin.previous=from;
+  // As the player approaches, index the nearest metal peg to a
+  // reachable pull height. Preserve the server's landing angle and
+  // duration even when the previous prize was the narrow gold wedge.
+  const home=7*Math.PI/12;
+  const pin=edges.map(e=>wrap(from+e)).reduce((a,b)=>Math.abs(b-home)<Math.abs(a-home)?b:a);
+  spin.index=home-pin;
+  spin.from=from;spin.distance=tau*5+wrap(land-from)-spin.index;spin.previous=from;
   show(spin)
  }
  function end(){
@@ -166,7 +172,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
    return
   }
   const t=unit((now-spin.start)/duration);
-  const angle=spin.from+rotation173(t,spin.distance,spin.quiet);
+  const angle=spin.from+spin.index*(spin.quiet?1:smooth(t/.083))+rotation173(t,spin.distance,spin.quiet);
   face.userData.turn(angle,spin.quiet);
   if(spin.view)spin.view.frameAt=now;
   // Peg boundaries, including the two sides of the thin orange slice.
@@ -190,10 +196,13 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   const t=spin.t||0,age=t*duration/1000;
   const side=smooth((age-.85)/.70),back=smooth((age-4.55)/.45);
   const to=smooth(age/.42)*(1-back),old=b.clone(),yaw=a.pivot.rotation.y;
-  const [x,z]=stand.at(.88+.91*side,.64+.56*side);
+  const [x,z]=stand.at(.88+.91*side,.50+.70*side);
   b.x+=(x-b.x)*to;b.z+=(z-b.z)*to;b.y=2;
   a.pivot.rotation.y=stand.yaw-Math.PI;
-  info.pull517={age:age<.85?age*1.12/.85:age+.27,side,pull:unit((age-.50)/.35),walking:age<.42||side>0&&side<1||back>0};
+  const pull=unit((age-.50)/.35);
+  // Reduced motion releases before the first discrete jump at 625 ms.
+  const poseAge=age<.50?age*1.56:spin.quiet?1.12+(age-.50)*2.2:age<.85?.78+.34*pull:age+.27;
+  info.pull517={age:poseAge,side,pull:spin.quiet?0:pull,walking:age<.42||side>0&&side<1||back>0};
   return ()=>{b.copy(old);a.pivot.rotation.y=yaw}
  }
  function camera(){

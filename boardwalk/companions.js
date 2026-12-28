@@ -213,7 +213,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   if(visit24&&t-visit24.at>2.1)visit24=null;
   if(visit24?.actor===actor.id&&actor.speed<.28){
    const dog=visit24.p,q=dog.g.position,o=actor.position,age=t-visit24.at;
-   if(dog.g.visible&&dist(q,o)<1.55&&Math.abs(q.y-o.y)<.34){
+   if(dog.g.visible&&dist(q,o)<(visit24.feed?2.82:1.55)&&Math.abs(q.y-o.y)<.34){
     const g=actor.pivot;
     g.rotation.y+=yaw(Math.atan2(q.x-o.x,q.z-o.z)-g.rotation.y)*ease(age/.28)*(1-ease((age-1.5)/.6));
     return 5.15+age*1.95
@@ -315,7 +315,7 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   p[slot]=seconds;
   if(!p.heart){p.heart=makeHeart24();p.g.add(p.heart)}
   p.love=seconds;
-  if(actor)visit24={actor,p,at:seconds};
+  if(actor)visit24={actor,p,at:seconds,feed};
   const d=dist(p.g.position,m);
   if(d<10)audio?.happyDog24?.(Math.max(.12,Math.min(1,1.3-d*.13)),p.key==='french_bulldog');
   return true
@@ -343,11 +343,18 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
   for(const [id,o] of others)if(guests.length<9&&town.present(id)&&inReach153(p,o.position,3.35))guests.push(id);
   return {dog:p.id,guests:guests.sort()}
  }
- function treat153(id,dog){
+ function treat153(id,dog,actorId){
   const p=pets.get(id);
   if(!p?.g.visible||p.bedded||p.rest||!town.present(id)||town.room?.preview||
     (dog!=null&&dog!==p.id)||seconds-(p.snackTime??-99)<5)return false;
-  p.snackTime=seconds;affection24(id,p.id,null,true);
+  if(town.offPets)return false;
+  // The receipt identifies a specific feeder. If an older server omitted
+  // that ID, keep the happy reaction, but never guess whose hand to use.
+  const actor=actorId===me?player:others.get(actorId);
+  p.feeder25=actorId&&actorId!==id&&actor?.model?.grip&&actor.pivot?.visible!==false&&
+    town.present(actorId)&&inReach153(p,actor.position,3.35)?{id:actorId,actor,from:new T.Vector3()}:null;
+  p.snackTime=seconds;affection24(id,p.id,p.feeder25?.id,true);
+  if(!p.feeder25)return true;
   if(!p.biscuit){
    const bone=new T.Group(),b=batch();
    bone.name='Dog biscuit';bone.visible=false;
@@ -361,14 +368,26 @@ export function companions({scene,audio,signal,me,m,others,valid,surface,street,
  }
  function snack153(p,t){
   const age=t-p.snackTime,g=p.biscuit;
-  if(!g||age<0||age>=2.9)return false;
-  const drop=ease(age/1.02),crunch=ease((age-1.24)/.98);
-  // Arc across the silhouette, then settle in front of the snout.
-  const u=unit(age/1.02);
-  g.position.set((1-drop)*.54,.085+(1-u)*(p.rig.height+.15)+1.85*u*(1-u),drop*(p.key==='french_bulldog'?.42:.63));
-  g.rotation.set(drop*Math.PI/2,0,.35*Math.sin(drop*Math.PI*2));
-  g.scale.setScalar(ease(age/.17)*(1.24-.24*drop)*(1-crunch));g.visible=crunch<.99;
-  return age>.55
+  const f=p.feeder25;
+  if(!(age>=0&&age<2.9)){p.feeder25=null;return false}
+  if(!g||!f)return age>.68;
+  if(!f.released){
+   const a=f.id===me?player:others.get(f.id);
+   if(a!==f.actor||!a.model?.grip||a.pivot?.visible===false||!town.present(f.id)||
+      !inReach153(p,a.position,3.35)||age>.9&&!f.seen){
+    p.feeder25=null;return age>.68
+   }
+   a.model.grip(f.from);f.seen=true;f.released=age>=.68
+  }
+  // Stay on the solved palm during the bend. At release retain the last
+  // world-space contact, rather than pinning a moving hand to the dog.
+  const u=unit((age-.68)/.58),drop=ease(u),crunch=ease((age-1.36)/.91);
+  const start=p.g.worldToLocal(hand.copy(f.from));
+  const nose=p.key==='french_bulldog'?.42:.63;
+  g.position.set((1-drop)*start.x,(1-drop)*start.y+.085*drop+.5*u*(1-u),start.z+(nose-start.z)*drop);
+  g.rotation.set(drop*Math.PI/2,0,.22*Math.sin(drop*Math.PI*2));
+  g.scale.setScalar(ease(age/.115)*(.87+.13*drop)*(1-crunch));g.visible=crunch<.99;
+  return age>.68
  }
  function screen(){
   const p=pets.get(me);

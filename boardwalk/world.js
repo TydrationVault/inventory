@@ -41,6 +41,7 @@ import {emotes,fishing,has,transition,speak,paintSpeech,clearSpeech,layoutSpeech
 import {icon} from './catch-art.js?v=2612271115';
 export {spots,shop,icon,emotes,fishing};
 import * as T from './three.js?v=18a1fb25';
+import {playful25} from './playful25.js';
 import {life} from './life.js?v=2612271115';
 import {aboveStreet21} from './street-surf21.js';
 import {streetTraffic} from './traffic5165.js?v=2612271115';
@@ -484,7 +485,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- const self517={get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return hasCape(player?.wear)},
+ let nudge25;
+ const self517={get nudge25(){return nudge25},get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return hasCape(player?.wear)},
   get dog(){const g=town?.dogs?.mine;return !!g?.visible&&!!g.position&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<4},
   get busy(){return !!(room||current||tour||paused||arcade||town?.entering||window.hall516?.inside)},demo:request=>vaultStation?.demo(request)??false,rare:q=>vaultStation?.dance(q,false)??-1};
  function say(id,text){
@@ -524,6 +526,28 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   hostPaused=!!b;
   if(hostPaused&&watch518?.active)watch518.end();
   else freeze518(!!watch518?.active)
+ }
+ // Cosmetic pickup receipts wait until a free hand is visible. A menu,
+ // fishing or an active mission takes priority and cannot consume the cue.
+ const pickups25=[];let twine25=false;
+ function supplies25(kind){
+  if(kind==='clear'){scene.userData.transfer25=null;return}
+  if(kind==='twine'||kind==='delivered'){twine25=kind==='twine';return}
+  if(['fishingKit','bait','treasure','mealPack','treatPack'].includes(kind)&&pickups25.length<8)pickups25.push({kind,t:0,progress:0})
+ }
+ const swatch25={kind:'patch',carry:true,progress:.5,t:0};
+ const coil25={kind:'twine',carry:true,progress:.5,t:0};
+ function prop25(pose,dt,time){
+  const active=window.bwActionPose||scene.userData.transfer25,pickup25=pickups25[0];
+  if(active||job||pose!=='idle'||current||tour||room||player.kind||spin||arcade||(tools173.scanning&&pickup25?.kind!=='treasure')||town?.entering||player.air.flying||player.model?.group.userData.cup149)return active;
+  if(surf?.stage==='mend'&&!surf?.voyage?.cinematic25){swatch25.t=time;return swatch25}
+  if(pickup25){
+   if(!paused&&!hostPaused)pickup25.t+=dt;
+   pickup25.progress=Math.min(1,pickup25.t/2.5);
+   if(pickup25.progress<1)return pickup25;
+   pickups25.shift()
+  }
+  if(twine25){coil25.t=time;return coil25}
  }
  let restore517=null,wheel516,job=null,spin=null,spinQueue=[],itemStage517;
  function job517(action,ms,title,valid,point){
@@ -598,7 +622,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const old=b.clone(),angle=a.pivot.rotation.y;
   const prior=restore517;
   restore517=()=>{b.copy(old);a.pivot.rotation.y=angle;prior?.()};
-  const [x,z]=wheelStand.at(.88+.91*side,.64+.56*side);
+  const [x,z]=wheelStand.at(.88+.91*side,.50+.70*side);
   a.pivot.position.x+=(x-b.x)*mix;
   a.pivot.position.z+=(z-b.z)*mix;
   a.pivot.position.y=2;
@@ -712,9 +736,9 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(a.model?.group){
    const data=a.model.group.userData;
    data.climbProgress=self?pool?.progress||surf?.sea.progress||0:a.climbStart!=null?clamp((time-a.climbStart)/.93,.01,.90):0;
-   data.missionPose=self?window.bwActionPose:null;
+   data.missionPose=self?prop25(pose,dt,time):null;
    shoreline.pose(a,dt,pose,landed,arc,(room&&!outside)||(self&&job?.dive),floor,dist,pool);
-   if(Number.isFinite(data.missionPose?.angle))a.pivot.rotation.y=data.missionPose.angle;
+   if(pose!=='atv'&&pose!=='ski'&&pose!=='rescue'&&pose!=='sail'&&Number.isFinite(data.missionPose?.angle))a.pivot.rotation.y=data.missionPose.angle;
    if(pose!=='swim'||a.air.flying){
     a.swimSample=null;data.dive517=0;
    }else{
@@ -736,6 +760,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   a.model?.surf?.((self&&job?.dive)||wet&&a.air.flying?'idle':pose==='sail'?'ski':pose,time);
   // A tiny interpolation correction should not reset the dance rig.
   tools173.pose(a);wheelActor(a,dt);town?.amenities?.pose(a,dt);
+  surf?.voyage?.pose25?.(a,pose,time,dt);
   const contact=a.model?.update(dt,a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,a.air,a.low);
   tools173.visual(a);
   if(a.model){
@@ -972,6 +997,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    race.tick(dt,!!(paused||room||current||tour||arcade));
    const walking=Math.hypot(m.x-oldX,m.z-oldZ)>.0001;
    tools173.resetVisual();itemStage517.frame();
+   nudge25?.tick();
    crowd.length=0;position(player,dt,true,walking);
    for(const a of others.values())position(a,dt,false);
    separateWalkers();
@@ -1117,13 +1143,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const nearRig=room?.tier===3&&p.x>7.5?(player.pivot.visible?1.89:2.02):.78;
    player.pivot.visible=distance>nearRig&&lean<.7&&!(lookUp&&pitch<tilt-.24);
    const show517=perform517(time);
-   if(job?.dive){
+   if(job?.dive||surf?.voyage?.cinematic25){
     // Render the cinematic on the real avatar. Keep the saved swim
     // position intact until the landing, even if the scene is closed.
     const pivot=player.pivot,old=pivot.position.clone(),rotation=pivot.quaternion.clone();
     const restoreOther=restore517;
     restore517=()=>{pivot.position.copy(old);pivot.quaternion.copy(rotation);restoreOther?.()};
-    job.dive.frame(job.age);pivot.visible=true;cam.updateMatrixWorld();
+    if(job?.dive)job.dive.frame(job.age);else surf.voyage.frame25(cam);pivot.visible=true;cam.updateMatrixWorld();
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(tools173.camera()){
     player.pivot.visible=true;projectViews(dt);tags();bubbles()
@@ -1207,6 +1233,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   wheel516=mountWheel516(scene,{signal});
   fair=fairground(scene,prefs);
   player=actor(me,true);
+  scene.userData.find25=()=>supplies25('treasure');
   tools173=shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,send518,landAvatar14,
    available:flying=>!dead&&!watch518?.active&&!town?.amenities?.observing&&!paused&&!current&&!tour&&!room&&(!job||job.action==="dig")&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle'||flying&&surf?.sea.wet&&!surf.sea.diving&&!surf.sea.climbing&&surf.sea.depth<.05)&&!town?.entering&&!window.hall516?.inside});
   itemStage517=mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier:()=>!dead&&!room&&!window.hall516?.inside});
@@ -1231,6 +1258,12 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    changed(){if(!dead){delay=0;broadcast()}}
   });
   town.surf=surf;
+  nudge25=playful25({root,canvas,signal,player,m,meId,others,cam,town,audio,valid,
+   allowed:()=>!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
+    !watch518?.active&&!town.amenities?.observing&&!town.entering&&!window.hall516?.inside&&!window.bwActionPose&&
+    !player.air.flying&&!player.car21?.onTop&&!player.car21?.exiting&&!player.kind&&!m.crouching&&
+    !player.model?.group?.userData?.missionPose&&
+    !surf.wet&&surf.pose==='idle'&&!surf.patrol.riding&&!surf.voyage?.riding&&!surf.sea.climbing});
   town.amenities=amenities({root,scene,cam,m,player,input,signal,act,indoor:()=>room,
    ready:()=>!dead&&!paused&&(!room||room.deck20)&&!tour&&!job&&!current&&!arcade&&!player.air.flying&&
     !tools173.flying&&!tools173.scanning&&!town.entering&&!window.hall516?.inside&&
@@ -1246,7 +1279,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   play25:nudge25.pad,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;
@@ -1290,7 +1323,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     }
     return itemStage517.play(id,slot,age,name,id==null?view:null)
    },itemWheelPacket517:itemStage517.packet,nearItemWheel517:itemStage517.near,
-   spin517,nearWheel11,wheelPacket11,job517,wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
+   spin517,nearWheel11,wheelPacket11,job517,supplies25,wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,

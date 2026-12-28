@@ -1,3 +1,4 @@
+import {boardWater25} from './board-water25.js';
 import {support,jumps,lip,heave,rampHalf} from './jet-course-layout.js';
 import {terrain,bridgeClear,tables} from './terrain518.js';
 import {courses,beside} from './courses518.js';
@@ -209,20 +210,22 @@ function takeoff(s,up,t,crest){
  }
  if(s.air){s.airTime=0;s.takeoffs++}
 }
+const boardSurface25={};
 function hull(s,t,board){
  const x=s.x,z=s.z,S=sin(s.yaw),C=cos(s.yaw);
- const h=waterHeight(x,z,t);
- const n=waterHeight(x+S*.87,z-C*.87,t),b=waterHeight(x-S*.87,z+C*.87,t);
- const l=waterHeight(x-C*.44,z-S*.44,t),r=waterHeight(x+C*.44,z+S*.44,t);
+ const surface=board&&boardWater25(x,z,PI-s.yaw,t,boardSurface25);
+ const h=board?surface.y:waterHeight(x,z,t);
+ const n=!board&&waterHeight(x+S*.87,z-C*.87,t),b=!board&&waterHeight(x-S*.87,z+C*.87,t);
+ const l=!board&&waterHeight(x-C*.44,z-S*.44,t),r=!board&&waterHeight(x+C*.44,z+S*.44,t);
  const pace=abs(s.speed),plane=board?0:min(1,pace/6.3);
- const water=.6*h+.2*(n+b),rise=.041*plane;
+ const water=board?h:.6*h+.2*(n+b),rise=.041*plane;
  const crest=(board?water:support(x,z,t,water))+rise;
  s.ramp=crest>water+rise+.001;
  const up=s.sampled?clamp((water-s.previousWater)/STEP,-3.8,3.8):0;
  s.sampled=true;s.previousWater=water;
  const slope=s.ramp?atan2(support(x-S*.39,z+C*.39,t,b)-support(x+S*.39,z-C*.39,t,n),.78):atan2(b-n,1.74);
- let pitch=slope-(board?.028:.034*plane+.143*max(0,s.load)*(1-.84*plane));
- let bank=atan2(l-r,.88)+s.lean*(board?.43:.39);
+ let pitch=board?surface.pitch:slope-(.034*plane+.143*max(0,s.load)*(1-.84*plane));
+ let bank=(board?surface.bank:atan2(l-r,.88))+s.lean*(board?.43:.39);
  if(!board){
   s.rest=max(0,s.rest-STEP);
   s.splash=max(0,s.splash-STEP*1.86)
@@ -253,8 +256,8 @@ function hull(s,t,board){
   s.spring+=(-152*s.compression-15*s.spring)*STEP;
   s.compression=clamp(s.compression+s.spring*STEP,-.026,.135)
  }
- s.pitch=close(s.pitch,pitch,13.7);
- s.bank=close(s.bank,bank,9.6);
+ s.pitch=board&&!s.air?pitch:close(s.pitch,pitch,13.7);
+ s.bank=board&&!s.air?bank:close(s.bank,bank,9.6);
  if(board&&s.mode===1){
   if(s.impact>3.1)wipeout(s);
   else if(!s.hop&&!s.air&&s.rest>.68&&pace>3.16&&up<0&&h>.247){

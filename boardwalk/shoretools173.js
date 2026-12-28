@@ -241,6 +241,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
    const r=await rpc(action,data);if(hunt!==g)return;
    if(action==='begin'){g.session=r.session;g.tier=r.tier;g.next=0;g.msg=0}
    else if(action==='dig'){
+    scene.userData.find25?.();
     g.tone=0;g.msg=performance.now()+2400;status.textContent=r.found+' · '+r.value+' tickets in pouch';audio.ping173?.(g.tier,6,false)
    }else if(!r.skip){g.tone=r.tone;g.deep=r.deep;g.cooldown=r.cooldown;g.ready=r.ready;g.last=data}
   }catch(e){
@@ -282,7 +283,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
  function pose(a){
   if(!a.model?.group)return;
   const g=a===player?hunt:peers.get(a.id);
-  a.model.group.userData.scan173=g&&(a===player||g.until>performance.now()&&!a.kind&&sand(a.position.x,a.position.z))?g:null
+  a.model.group.userData.scan173=!a.model.group.userData.missionPose&&g&&(a===player||g.until>performance.now()&&!a.kind&&sand(a.position.x,a.position.z))?g:null
  }
  function visual(a){
   const g=a.model?.group?.userData.scan173;

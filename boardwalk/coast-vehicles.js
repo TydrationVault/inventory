@@ -374,7 +374,8 @@ export function vehicleBody(parent,boat,signal,paint){
  }
  active.add(release);
  return {release,animate(t,speed,passenger,motion){
-  bars.rotation.y=-.43*(motion?.steer||0);
+  bars.rotation.y=motion?.handleYaw25??(-.43*(motion?.steer||0));
+  if(motion?.handleYaw25!=null)motion.handleYaw25=null;
   if(move)move(motion);
   if(cargo)cargo.visible=!!passenger&&!paint;
   if(wash){

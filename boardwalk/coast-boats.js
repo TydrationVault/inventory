@@ -172,20 +172,24 @@ function body(b,paint){
  for(const h of [.762,1.196])b.box(0,h,2.145,.111,.053,.189,gold);
 }
 
-function helm(b){
+function helm(b,interactive){
  b.box(0,1.269,.981,.546,.476,.306,oak);
  b.box(0,1.529,.981,.77,.092,.46,navy);
  b.box(0,1.584,.981,.738,.045,.439,'fabric:#317a88');
- b.tube(0,1.038,.452,0,1.792,.452,.057,.047,steel);
- b.tube(0,1.79,.401,0,1.79,.551,.052,.059,gold);
- b.torus(0,1.79,.504,.257,.024,oak,0,0,0,20);
- b.torus(0,1.79,.504,.227,.008,gold,0,0,0,20);
+ b.tube(0,1.038,.452,0,interactive?2.022:1.792,.452,.057,.047,steel);
+ if(!interactive)wheel(b,1.79,.504)
+}
+function wheel(b,Y,Z){
+ b.tube(0,Y,Z-.103,0,Y,Z+.047,.052,.059,gold);
+ b.torus(0,Y,Z,.257,.024,oak,0,0,0,24);
+ b.torus(0,Y,Z,.227,.008,gold,0,0,0,24);
  for(let j=0;j<8;j++){
   const a=j*pi/4,x=cos(a),y=sin(a);
-  rope(b,[.044*x,1.79+.044*y,.5],[.265*x,1.79+.265*y,.5],.012,gold);
-  b.tube(.266*x,1.79+.266*y,.5,.331*x,1.79+.331*y,.5,.014,.021,oak,6);
+  rope(b,[.044*x,Y+.044*y,Z],[.265*x,Y+.265*y,Z],.012,gold);
+  b.tube(.266*x,Y+.266*y,Z,.331*x,Y+.331*y,Z,.014,.021,oak,6)
  }
- for(const s of sides)b.tube(.295*s,1.79,.5,.369*s,1.79,.5,.037,.03,tar);
+ for(const s of sides)b.tube(.273*s,Y,Z,.354*s,Y,Z,.034,.027,tar)
+
 }
 
 function rig(b,step){
@@ -256,39 +260,70 @@ function canvasPanel(b,base,length,peak,jib,patch){
 
 function boat(parent,name,x,y,z,yaw,kind){
  const dry=kind==='dry',moving=kind==='moving';
- const step=moving?2.71:2.127;
+ const kai=moving||dry,step=kai?2.71:2.127;
  const b=coastalKit(parent).build(name,x,y,z);
  body(b,kind==='east'?teal:blue);
  rig(b,step);
- helm(b);
- const swing=moving?.769:.082;
+ helm(b,kai);
+ const swing=kai?.769:.082;
  const foot=-.758,boom=[sin(swing)*2.367,step,foot+cos(swing)*2.367];
  rope(b,[0,step,foot],boom,.032,oak,8);
  rope(b,[0,7.348,foot],boom,.008,dark);
- if(dry){
-  // Before the player repairs Kai's sail, canvas is reefed over the boom.
-  for(let j=0;j<6;j++){
-   const at=t=>[sin(swing)*t,step+.049,foot+cos(swing)*t];
-   const l=.079+j*.36;
-   rope(b,at(l),at(l+.351),.068,j%2?canvas:'fabric:#faf9ee',7);
-   rope(b,at(l+.35),at(l+.369),.074,dark,7);
-  }
- }else{
-  // Two rigidly connected cloth panels in their own sail coordinate frame.
-  const turn=(s,dx=0)=>{
-   const transform=([x,y,z])=>[dx+cos(s)*x+sin(s)*z,y,foot+cos(s)*z-sin(s)*x];
+ if(kai){
+  // A return over the sheave runs down the inboard side of the mast.
+  rope(b,[.042,7.418,foot],[.158,7.418,foot+.07],.027,steel);
+  b.torus(.162,7.397,foot+.088,.066,.023,gold,0,pi/2,0,12);
+  rope(b,[.162,7.4,-.604],[.162,1.149,-.604],.018,hemp,7);
+  b.tube(.085,1.19,-.604,.245,1.19,-.604,.024,.024,gold,6);
+  for(const side of sides)b.tube(.18*side,1.274,2.121,.35*side,1.274,2.121,.041,.041,teak,8)
+ }
+ const panels=builder=>{
+  const turn=s=>{
+   const transform=([x,y,z])=>[cos(s)*x+sin(s)*z,y,foot+cos(s)*z-sin(s)*x];
    return {
-    quad:(a,c,d,e,m)=>b.quad(transform(a),transform(c),transform(d),transform(e),m),
-    tube:(x,y,z,X,Y,Z,...rest)=>b.tube(...transform([x,y,z]),...transform([X,Y,Z]),...rest)
+    quad:(a,c,d,e,m)=>builder.quad(transform(a),transform(c),transform(d),transform(e),m),
+    tube:(x,y,z,X,Y,Z,...rest)=>builder.tube(...transform([x,y,z]),...transform([X,Y,Z]),...rest)
    };
   };
-  canvasPanel(turn(swing),step+.061,2.273,7.006,false,moving);
-  canvasPanel(turn(-.048),1.857,-1.079,6.798,true,false);
- }
+  canvasPanel(turn(swing),step+.061,2.273,7.006,false,kai);
+  canvasPanel(turn(-.048),1.857,-1.079,6.798,true,false)
+ };
+ if(!dry)panels(b);
  const ship=launch(b,moving);
  ship.rotation.set(0,yaw,0,'YXZ');
- if(!dry)ripples(ship,stations.map(([z,w])=>[z,w*.856]),moving?.76:.92);
- return ship;
+ if(kai){
+  const hub=coastalKit(ship).build('Sailboat • working helm',0,2.022,.504);
+  hub.caster(false);wheel(hub,0,0);
+  ship.helm25=launch(hub,moving)
+ }
+ if(dry){
+  // Preserve each cut panel, seam and patch while the folded strips
+  // gather at the boom. Only this one non-instanced mesh is mutable.
+  const textile=coastalKit(ship).build('Kai’s mainsail');
+  textile.caster(false);panels(textile);
+  const cloth=launch(textile),pos=cloth.children[0].geometry.attributes.position;
+  const flat=pos.array.slice();
+  pos.setUsage(35048); // DYNAMIC_DRAW
+  let last=-1;
+  ship.cloth25=cloth;
+  ship.reef25=u=>{
+   if(u===last)return;last=u;
+   for(let i=0;i<flat.length;i+=3){
+    const X=flat[i],Y=flat[i+1],Z=flat[i+2];
+    const jib=Z<foot,base=jib?1.857:2.771,dy=Y-base;
+    const raise=jib?Math.max(0,(u-.14)/.86):u;
+    const pleat=(1-raise)*Math.sin(dy*9.83)*.064;
+    pos.array[i]=X+pleat;
+    pos.array[i+1]=base+dy*(.026+.974*raise);
+    pos.array[i+2]=Z-pleat*(jib?-.12:.72)
+   }
+   pos.needsUpdate=true
+  };
+  ship.reef25(0)
+ }
+ if(!dry||kai)ship.foam25=ripples(ship,stations.map(([z,w])=>[z,w*.856]),kai?.76:.92);
+ if(dry)ship.foam25.visible=false;
+ return ship
 }
 
 export function fleetModels(scene){
@@ -298,20 +333,10 @@ export function fleetModels(scene){
  redBoat.position.set(54,0,113);redBoat.rotation.y=-.515;scene.add(redBoat);
  ripples(redBoat,[[-6.87,1.88],[-5.65,2.145],[-3,2.22],[1.02,2.24],[3,2.102],[4.4,1.81],[5.75,1.48],[7.19,.697],[8.03,.059]]);
  const dry=new T.Group();dry.name='Kai’s dinghy';dry.position.set(75,0,61.86);scene.add(dry);
- boat(dry,'Kai’s boat • on the cradle',.101,0,-.211,-.089,'dry');
+ dry.ship25=boat(dry,'Kai’s boat • on the cradle',0,0,0,pi,'dry');
  return {dry,floaters,redBoat};
 }
 
-export function sailRepair(parent){
- const mast=coastalKit(parent).build('Kai’s mainsail',75.168,0,60.895);
- mast.caster(false);
- canvasPanel(mast,2.189,2.273,6.947,false,true);
- const sail=launch(mast);
- sail.rotation.y=-.007;
- sail.visible=false;
- return sail;
-}
-
 export function sailingModel(craft){
- return boat(craft,'Kai’s boat • under sail',.101,0,-.211,-.089,'moving');
+ return boat(craft,'Kai’s boat • under sail',0,0,0,0,'moving');
 }

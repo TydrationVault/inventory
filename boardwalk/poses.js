@@ -1,4 +1,4 @@
-import {performMission,clearMission} from './mission-poses.js';
+import {performMission,clearMission,foldPatch25} from './mission-poses.js';
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
 import {at,turn} from './wardrobe.js?v=c4d75a3f08';
@@ -57,7 +57,8 @@ export function actions(v,r,group){
   const prep=group.userData.divePrep;
   const climbing=group.userData.climbProgress;
   const tide=group.userData.tide14;
-  const surfing=climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const nudge25=group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
+  const surfing=group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -163,6 +164,88 @@ export function actions(v,r,group){
    }
    k=weight
   }
+  if(nudge25){
+   // Open hands, two alternating footfalls, then brush each shoulder.
+   // Do not touch movement, jump state or the equipped item transforms.
+   const age=nudge25.age;
+   if(nudge25.shove){
+    const extend=smooth(age/.135)*(1-smooth((age-.185)/.259));
+    k=extend;
+    body(.235,nudge25.side*.46,-.036,-.08);
+    for(const [side,sign] of both)arm(side,[sign*.174+nudge25.side*.57,1.28,.785],[sign*.09,.94,.36],.12,X)
+   }else{
+    const recoil=smooth(age/.121)*(1-smooth((age-.22)/.375));
+    const left=smooth((age-.555)/.155)*(1-smooth((age-.816)/.206));
+    const right=smooth((age-.999)/.15)*(1-smooth((age-1.235)/.23));
+    k=smooth(age/.085)*(1-smooth((age-1.27)/.32));
+    body(-.34*recoil+.137*(left+right),.19*(right-left),.097*recoil,.113);
+    for(const [side,sign] of both){
+     const brush=sign<0?left:right,pulse=sin(23*age)*brush;
+     const ankle=side+'Foot',a=pos(ankle);
+     const foot=sin(Math.PI*Math.min(1,Math.max(0,(age-(sign<0?0:.215))/.25)));
+     if(foot>0)reach(side+'UpLeg',side+'Leg',ankle,[a[0]+.035*sign*foot,a[1]+.112*foot,a[2]-.151*foot],[sign*.09,.07,1]);
+     arm(side,[sign*(.31+.298*recoil-.52*brush),1.053+.36*recoil+.352*brush+.067*pulse,.254+.095*recoil],[sign*.17,.4,1],.21)
+    }
+   }
+   return
+  }
+  const sail=group.userData.sail25;
+  if(sail){
+   const cloth=sail.mode==='hoist'&&job?.key==='patch_sail'&&job.progress<.212;
+   if(!cloth)clearMission(group);
+   k=1;
+   const {scale,position}=group;
+   const local=([x,y,z])=>[(x-position.x)/scale.x,(y-position.y)/scale.y,(z-position.z)/scale.z];
+   const seated=sail.mode==='helm',push=sail.mode==='push';
+   const grip=push?smooth((sail.reach-.65)/.35)*(1-smooth(sail.hop/.19)):seated?1:sail.clip;
+   if(seated){
+    const shift=sub(local(sail.seat),pos('Hips'));
+    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j];
+    body(.285,0,-.06*(sail.hands[1][1]-sail.hands[0][1]),-.061)
+   }else if(push){
+    const lean=(.36+.074*sail.effort)*grip;
+    crouch((.08+.02*sail.effort)*grip);
+    body(lean,0,.032*sail.effort,-.174*grip)
+   }else{
+    const sway=sin(sail.cycle*Math.PI*2);
+    body(.104*sail.clip,.08*sway,-.026*sway,-.32*sail.clip);
+   }
+   for(let j=0;j<2;j++){
+    const [side,g]=both[j];
+    if(seated){
+     reach(side+'UpLeg',side+'Leg',side+'Foot',local(sail.feet[j]),[g*.66,.28,1]);
+     direct(side+'Foot',side+'ToeBase',[g*.06,-.48,.86])
+    }else{
+     const hop=push?sin(Math.PI*sail.hop):sin(Math.PI*sail.reach);
+     const step=push?Math.PI*2*sail.stride:0;
+     const foot=pos(side+'Foot');
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[g*.16,
+      foot[1]+Math.max(0,sin(step)*g)*.118+hop*(.32+g*.14),
+      g*.232*cos(step)*(push?grip:.35)+hop*.21],[.17*g,0,1]);
+     direct(side+'Foot',side+'ToeBase',[.05*g,-.54,.87])
+    }
+    const goal=local(sail.hands[j]);
+    const forward=push?[0,.89,.41]:[seated?.15*g:-g*.439,seated?-.18:.015,1];
+    const direction=unit(forward);
+    const thumb=push?[-g,0,0]:seated?[.13*g,1,0]:[0,1,0];
+    const wrist=sub(goal,mul(direction,.092/scale.x));
+    const curl=push?.18:seated?1.47:1.54-.94*smooth(Math.abs(sail.hands[j][0])/.078);
+    if(grip<1){
+     const armUp=push?.25:.45;
+     arm(side,plus(mul(wrist,grip),mul([g*.318,1.067,armUp],1-grip)),forward,curl*grip,thumb)
+    }else{
+     arm(side,wrist,forward,curl,thumb);
+     const error=sub(goal,palm(side));
+     if(norm(error)>.002)arm(side,plus(wrist,error),forward,curl,thumb)
+    }
+    const pt=palm(side),out=sail.palms??=new Float32Array(6);
+    out[3*j]=pt[0]*scale.x+position.x;
+    out[3*j+1]=pt[1]*scale.y+position.y;
+    out[3*j+2]=pt[2]*scale.z+position.z
+   }
+   if(cloth)foldPatch25(group,palm);
+   return
+  }
   if(surfStage==='kayak'){
    // Fix the pelvis to the sling seat before solving ankles and palms.
    // A stroke draws the submerged blade aft, then lifts it clear while
@@ -219,10 +302,36 @@ export function actions(v,r,group){
    }
    return
   }
+  function holdRail(reachOut=0,curl=1,lower=0){
+   // Wrap the lower rail under the right arm. Let the opposite arm
+   // continue its gait or perform the handoff with the compass.
+   const out=reachOut;
+   reach('RightArm','RightForeArm','RightHand',
+    [-.313+.089*out,.982+.134*out-.075*lower,.049+.534*out+.17*lower],
+    [-1,-.105,-.16]);
+   direct('RightHand','RightHandMiddle4',[.31-.04*out,-.91+.74*out,.28+.72*out]);
+   v.fingers[0]=.86*curl*k
+  }
   if(job){
    const p=job.progress||0;
-   k=smooth(p/.125)*smooth((1-p)/.123);
+   if(job.kind==='boardGrab'||job.kind==='boardLaunch'||job.kind==='boardLand'){
+    clearMission(group);
+    const take=job.kind==='boardGrab',launch=job.kind==='boardLaunch';
+    const out=take?smooth(p/.32)*(1-smooth((p-.39)/.51)):0;
+    const bend=take?0:Math.sin(Math.PI*p);
+    k=take?smooth(p/.16):1;
+    if(bend)crouch(.108*bend);
+    body(.18*out+.16*bend,-.125*out,-.04*out,.061*out);
+    holdRail(out,take?smooth((p-.31)/.125):1,bend);
+    arm('Left',[.267-.149*bend,1-.024*out-.076*bend,.038+.22*out+.28*bend],
+      [-.15,-.36,1],launch?.48:.18);
+    return
+   }
+   // The hand opens on release. Do not scale a physical item out of existence.
+   k=job.carry||['returnCompass','compass','beacon','recovery','lightsReport','patient'].includes(job.kind)?1:
+     .28+.72*smooth(p/.125)*smooth((1-p)/.123);
    performMission(group,job,{crouch,body,rot,arm,palm,water:surfStage==='swim'||surfStage==='paddle'});
+   if(surfStage==='carry'){k=1;holdRail()}
    return
   }
   if(group.userData.scan173){
@@ -392,25 +501,33 @@ export function actions(v,r,group){
     return
    }
    if(pull){
-    const r=Math.min(1,Math.max(0,(pull.age-.32)*2.4),Math.max(0,(1.39-pull.age)*4));
-    const angle=.81*pull.pull*pull.pull-.262;
-    if(r>0){
-     body(.1*r,.12*r,0,-.2*r);
-     arm('Right',[-.31,1.01+(.77-1.19*sin(angle))*r,.08+.4*r],[0,.3,1],1.35*r)
+    // Match the real 1.218 m peg ring. The old upper peg was above
+    // arm's reach on shorter builds. Grip the next clockwise one.
+    k=smooth((pull.age-.34)/.414)*(1-smooth((pull.age-1.12)/.27));
+    if(!k)return;
+    const a=7*Math.PI/12+.81*pull.pull*pull.pull;
+    const {scale,position}=group;
+    const target=[(.88-1.218*sin(a)-position.x)/scale.x,
+     (1.78+1.218*cos(a)-position.y)/scale.y,(.50-.084-.119-position.z)/scale.z];
+    const low=smooth((1.46-target[1])/.84),high=smooth((target[1]-1.53)/.30);
+    crouch(k*.46*low,k*(Math.min(.26,Math.max(0,target[0]+.19)*.43)-.167*high));
+    body(.153+.31*low+.17*high,.092+.36*high,-.29*low+.086*high,-.091);
+    // A short visitor lifts the shoulder to meet the high pin.
+    if(high)rot('RightShoulder',Z,-1.02*high);
+    const direction=[0,.26-.68*low+.64*high,1];
+    // Solve to the centre of the palm, not the wrist. Its offset from
+    // the joint depends on the build, hand direction and grip.
+    let wrist=sub(target,[0,0,.07]);
+    if(k===1){
+     arm('Right',wrist,direction,0,Y);
+     wrist=plus(pos('RightHand'),sub(target,palm('Right')))
     }
+    arm('Right',wrist,direction,1.31,Y);
     return
    }
    if(surfStage==='rescueCarry'){
     body(.21,0,0,-.14);
     for(const [side,g] of both)arm(side,[.26*g,.94,-.23],[0,1,0],1.14);
-    return
-   }
-   if(chore){
-    const wave=sin(surfTime*7.56),sewing=chore==='patch_sail',haul=chore.includes('swimmer')||chore==='return_ski';
-    if(!mounted515&&surfStage!=='paddle')crouch(sewing?.045:.18);
-    body(sewing?.12:.37+.09*wave,.11*wave,0,.15);
-    arm('Left',[.18,sewing?1.36:haul?.84:.96,.47],[0,1,0],.98);
-    arm('Right',[-.15-.13*wave,sewing?1.34+.12*wave:1.04+.16*wave,.41+.18*cos(surfTime*7.56)],[0,.2,1],1.18);
     return
    }
    if(surfStage==='surfboard'){
@@ -444,40 +561,61 @@ export function actions(v,r,group){
     const lean=ride?.lean||0,steer=-.43*(ride?.steer||0);
     const pace=Math.min(1,Math.abs(ride?.speed||0)/10);
     const leg=group.scale.y,seat=(jet?.766:.826);
+    // Small builds sit a little closer to the tank. Shift weight forward
+    // before the outside grip sweeps away from the shoulder in a turn.
+    const fit=smooth((1.12-(v.cfg?.h||1))/.315);
+    const turn=Math.abs(steer)/.43;
     const shift=(seat-group.position.y)/leg-pos('Hips')[1];
     // Anchor hips to the saddle at every avatar height. Contact targets
     // below are in chassis space, converted to rig units before solving.
     for(let i=0;i<v.body.n;i++){
      W[16*i+13]+=shift;
-     W[16*i+12]-=lean*.051;
-     W[16*i+14]+=.014+.049*pace
+     W[16*i+12]-=lean*.019;
+     W[16*i+14]+=.025+.025*pace+.109*fit+.031*turn+.032*turn*fit*fit*(1-pace)
     }
     const duck=group.userData.under516||0;
-    const tuck=.24+.13*pace+.39*duck+(ride?.compression||0)*.62;
-    body(tuck,steer*.53,lean*(jet?.23:.44),-.07-.12*duck);
+    const poseTuck=.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn;
+    const tuck=poseTuck+duck*(.77-poseTuck);
+    // On a remote avatar, interpolation can advance between the
+    // skeleton update and the visual update. Latch this frame's yaw.
+    if(ride)ride.handleYaw25=steer;
+    body(tuck,steer*.79,lean*(jet?.16:.22),-.07-.12*duck);
     for(const [side,g] of both){
      const ankle=side+'Foot',scale=group.scale.x;
      const y=(jet?.201:.292)-group.position.y;
      reach(side+'UpLeg',side+'Leg',ankle,[.295*g/scale,y/leg+pos(ankle)[1]-shift,.062/scale],[.38*g,.05,1]);
      direct(ankle,side+'ToeBase',[.05*g,-.44,.88]);
-     const grip=[.307*g*cos(steer)/scale,((jet?.995:1.05)-group.position.y)/leg,(.522-.307*g*sin(steer))/scale];
-     const forward=[sin(steer),-.21,cos(steer)];
-     const wrist=sub(grip,mul(forward,.084/scale));
-     arm(side,wrist,forward,1.33);
+     const radius=.307-.043*fit*turn;
+     const grip=[radius*g*cos(steer)/scale,((jet?.995:1.05)-group.position.y)/leg,(.522-radius*g*sin(steer))/group.scale.z];
+     const forward=unit([sin(steer),-.39,cos(steer)]),thumb=[-g*cos(steer),0,g*sin(steer)];
+     const wrist=sub(grip,mul(forward,.09/scale));
+     arm(side,wrist,forward,1.33,thumb);
      // Correct the hand centre for different finger and palm sizes.
      const offset=sub(grip,palm(side));
-     if(norm(offset)>.006)arm(side,plus(wrist,offset),forward,1.33)
+     if(norm(offset)>.001)arm(side,plus(wrist,offset),forward,1.33,thumb)
+    }
+    // Keep the throttle hand planted. Lift only the free hand over the
+    // lever, turn the palm toward the pickup and return to the solved grip.
+    const request=group.userData.missionPose;
+    if(request?.kind==='transfer'||request?.kind==='rescue'){
+     const u=request.progress||0,kit=request.kind==='transfer';
+     const amount=smooth((u-.11)/.24)*smooth((.91-u)/.26);
+     if(amount>0){
+      const s=group.scale,p=group.position,arc=sin(Math.PI*amount);
+      const target=[((kit?.515:.613)-p.x)/s.x,((kit?1.022:.935)-p.y)/s.y,((kit?-.25:.031)-p.z)/s.z];
+      const blend=(a,b)=>plus(mul(a,1-amount),mul(b,amount));
+      const q=plus(blend(palm('Left'),target),[.089*arc,.132*arc,0]);
+      const forward=unit(blend([sin(steer),-.39,cos(steer)],kit?[.42,-.41,-.91]:[.82,-.6,.08]));
+      const thumb=unit(blend([-cos(steer),0,sin(steer)],[.18,.94,.2]));
+      const wrist=sub(q,mul(forward,.09/s.x)),curl=1.33-amount*(kit?.36:.81);
+      arm('Left',wrist,forward,curl,thumb);
+      const error=sub(q,palm('Left'));
+      if(norm(error)>.002)arm('Left',plus(wrist,error),forward,curl,thumb)
+     }
     }
     return
    }
-   if(surfStage==='carry'){
-    // Tuck the rail under the right arm. The left arm keeps its walk
-    // cycle, while the wrist wraps underneath the lower edge of the deck.
-    reach('RightArm','RightForeArm','RightHand',[-.354,.875,.08],[-1,-.048,-.07]);
-    direct('RightHand','RightHandMiddle4',[.79,-.58,.27]);
-    v.fingers[0]=.83;
-    return
-   }
+   if(surfStage==='carry'){holdRail();return}
    // After the rig pitches forward, +Y leads and +Z points into the sea.
    // Recover with a high elbow, then reach out and pull down past the hip.
    const swim=surfStage==='swim'||!!tide?.weight;
@@ -672,5 +810,5 @@ export function actions(v,r,group){
     break
   }
  }
- return {act,grip,apply}
+ return {act,grip,apply,hand25:(side,out,wrist=false)=>group.localToWorld(out.set(...(wrist?pos(side+'Hand'):palm(side))))}
 }

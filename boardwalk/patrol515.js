@@ -1,4 +1,5 @@
 import {routeAround24,wet24} from './mission-route24.js';
+import {medic25,rescue25,unload25} from './handoffs25.js';
 import {meetKai} from './school-layout.js';
 import {floatPose,floatInstances} from './sea-motion.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
@@ -243,7 +244,7 @@ function vehicle(parent,boat,signal,paint){
   }));
   spray.frustumCulled=false;wake.add(spray)
  }
- return {base,boat,release:shell.release,animate(t,speed,passenger,motion){
+ return {base,boat,rear,kit:base.getObjectByName("Rescue kit"),release:shell.release,animate(t,speed,passenger,motion){
   shell.animate(t,speed,passenger,motion);
   if(dust)dust(t,motion);
   if(boat){
@@ -323,7 +324,8 @@ export function patrol515(env){
   let girl=carried.get(a);
   if(!on){if(girl){dispose(girl);carried.delete(a)}return}
   if(!girl){girl=survivor(a.pivot,'carry',env.signal);carried.set(a,girl)}
-  girl.visible=true;girl.userData.tick(t);girl.rotation.set(-.08,0,.033*sin(t*3));girl.position.set(0,1.07+.016*sin(t*8),-.30)
+  girl.visible=true;girl.userData.tick(t);girl.rotation.set(-.08,0,.033*sin(t*3));girl.position.set(0,1.07+.016*sin(t*8),-.30);
+  if(a===player)unload25(girl,a.model?.group.userData.missionPose)
  }
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski · Yellow dock marker'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
@@ -504,7 +506,11 @@ export function patrol515(env){
    a.spot.scale.setScalar(1-.16*Math.min(1,Math.max(0,motion.y)));
    a.spot.visible=!motion.ramp&&!motion.beaching
   }
-  ride.animate(t,Math.abs(motion.speed),s==='rescue'||(a===player?stage==='drive':!!a.medic515),motion)
+  ride.animate(t,Math.abs(motion.speed),s==='rescue'||(a===player?stage==='drive':!!a.medic515),motion);
+  if(a===player&&!rental){
+   if(ride.kit)medic25(ride.kit,a.model,stage);
+   if(ride.rear)rescue25(ride,lost,a,t)
+  }
  }
  function tick(t,dt){
   trails.frame(t);
@@ -522,7 +528,8 @@ export function patrol515(env){
   if(lost.visible){
    floatPose(lost,roomTime518()%86400,swimmer.x,swimmer.z,.055,.8);
    lost.rotation.y=Math.atan2(m.x-swimmer.x,m.z-swimmer.z);
-   lost.userData.tick(t)
+   lost.userData.tick(t);
+   for(const b of lost.children)if(b.userData.start25){b.visible=true;b.position.copy(b.userData.start25)}
   }
   peer(player,api.pose,t,dt);
   const key=env.guideKey?.();

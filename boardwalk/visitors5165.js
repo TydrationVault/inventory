@@ -89,7 +89,7 @@ export function overheard(scene,audio){
  }
  // what: a kind of line, or the words themselves. A reaction may cut the pause between two lines, never a line.
  function say(g,what,urgent=false){
-  if((urgent?shut:busy)||!g.root.visible||now<(urgent?end+.3:next)||g.sample.z< -10.5||g.sample.z> -2||
+  if(shut||(urgent?shut:busy)||!g.root.visible||now<(urgent?end+.3:next)||g.sample.z< -10.5||g.sample.z> -2||
     Math.abs(g.sample.x)>-g.sample.z*horizontal||Math.abs(g.sample.y)>-g.sample.z*.35)return false;
   if(!project(g))return false;
   const text=words.lines[what]?words.line(what,now):words.fresh(what,now)?what:null;
@@ -309,6 +309,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
   for(const [i,g] of people.entries()){
    // Somebody who stops to wave or cheer simply arrives that much later.
    const busy=i===shooter&&playing,r=!busy&&g.react&&t>=g.react.start?g.react:null;
+   g.busy25=busy||state==='board'||state==='arrive';
    if(g.react&&t>=g.react.end)g.react=null;
    if(r&&state!=='play'&&state!=='wait'&&state!=='board')g.lag=Math.min(12,g.lag+dt);
    const queue=1.72+i*.995,off=i*.76,arrival=age-off-g.lag;
@@ -528,7 +529,8 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  return (time,dt,cam,me,others,quiet,self)=>{
   const locals=[me];
   if(others)for(const a of others.values())if(a.pivot?.visible!==false&&a.pivot?.position)locals.push(a.pivot.position);
-  speech.start(time,quiet,cam,self?!!self.busy:quiet);
+  self?.nudge25?.attach(walkers);
+  speech.start(time,quiet,cam,self?!!self.busy||!!self.nudge25?.reacting:quiet);
   drive(dt,me,others,time);
   social.tick(time,dt,cam,me,quiet,self);
   remainder+=dt;
@@ -551,6 +553,6 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   for(const ride of riders)ride(time,dt,cam,locals);
   extras(time,dt,cam,locals,crowd,quiet,self?.kind==='sit',alpha);
   shoreTalk?.(speech,time,me,quiet);
-  speech.draw(cam)
+  speech.draw(cam);self?.nudge25?.draw()
  }
 }
