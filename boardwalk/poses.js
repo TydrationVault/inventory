@@ -93,7 +93,7 @@ export function actions(v,r,group){
   function arm(s,target,hand,curl=0){
    const g=s==='Right'?-1:1,n=s+'Hand';
    reach(s+'Arm',s+'ForeArm',n,target,[.62*g,-1,-.55]);
-   if(kind==='train'){
+   if(kind==='train'||v.visitor&&group.userData.beachPose&&!group.userData.beachPose.motion?.ready){
     // The elbow solver changes the forearm angle for each build, cue and
     // paw height. Follow the solved arm, with at most ~16° of wrist flex.
     const fore=unit(sub(pos(n),pos(s+'ForeArm')));
@@ -224,13 +224,15 @@ export function actions(v,r,group){
      k=smooth(m.seat);restOnSeat(m,t);
     }else if(m.browse){
      k=m.browse;
-     const reach=.5+.5*sin(2.25*t);
-     body(.047+.056*reach,.15*sin(t*1.31),-.029,.11*sin(t*1.65));
-     rot('Neck',Y,.23*sin(t*1.04));
+     // Look over the display with a small weight shift. Only an actual
+     // wheel or vault action gets a reach and a follow-through.
+     body(.027+.016*sin(.89*t),.074*sin(.72*t),-.013,.053+.035*sin(1.17*t));
+     rot('Neck',Y,.164*sin(t*.83));
      if(m.pull){
       const v=m.pull;
+      k*=smooth(v/.19)*smooth((1-v)/.23);
       arm('Right',[-.234,1.19+Math.sin(v*6.28)*.37,.279+.318*sin(v*3.14159)],[.31,-.21,1],.17)
-     }else arm('Right',[-.237-.107*reach,1.012+.21*reach,.219+.225*reach],[.18,-.44+.66*reach,1],.34)
+     }
     }else if(m.ready||m.crouch||m.jump){
      if(m.crouch)crouch(m.crouch);
      if(m.jump>0)for(const [s,g] of both){
@@ -298,13 +300,12 @@ export function actions(v,r,group){
     body(.86+.29*scoop,.14*cos(2.4*t),-.046,.29);
     arm('Left',[.265,.43,.44],[.16,-.69,.7],.12);
     arm('Right',[-.204+.14*pat,.35-.212*scoop+.06*pat,.68-.24*scoop],[.2,-.61,.81],.19)
-   }else{
-    // The listener nods while the other gestures, then they trade places.
-    const speak=smooth(.5+1.2*sin(t*.78)),beat=sin(t*3.85);
-    body(.017+.035*speak,.084*sin(t*1.84),.023*sin(t),.067*beat*(1.-speak)-.043*speak);
-    rot('Neck',Y,.136*sin(t*1.23));
-    arm('Right',[-.27-.084*beat*speak,.875+(.32+.106*beat)*speak,.075+.385*speak],[.27,-.95+1.36*speak,.28+.72*speak],.2);
-    arm('Left',[.224,.85+.151*speak,.04+.23*speak],[-.19,-.92,.34+.37*speak],.16)
+   }else if(role==='talk'){
+    // Preserve the relaxed arm chain and weight shifts of the standing
+    // pose. Each listener follows the speaker with an occasional nod.
+    const listen=smooth((sin(t*.78)-.38)*2);
+    body(.014+.008*sin(t*.84),.047*sin(t*.74),.009*sin(t),.055*listen*sin(t*5.3));
+    rot('Neck',Y,.073*sin(t*.64))
    }
    return
   }

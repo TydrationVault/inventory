@@ -1,4 +1,4 @@
-import {chatterProfile,chatterClip} from './visitor-chatter20.js';
+import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
@@ -36,7 +36,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const r=await fetch(new URL(key+'.mp3',import.meta.url),{signal});if(!r.ok)throw Error(key);
   const buf=await ac.decodeAudioData(await r.arrayBuffer());if(!dead)clips[key]=buf
  };
- for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),...Array.from({length:4},(_,i)=>'visitor5165-'+i)])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
+ for(const name of ['surf','wood','sand','dunes','angler-hello','trainer','kai-hello','pip','bob516','fish-cast5166','fish-hook5166','fish-crank5166','fish-land5166','jet516','atv516','prize516',...Array.from({length:5},(_,i)=>'mack515-'+i),voiceBank])load(name).catch(e=>{if(!dead&&!signal.aborted)console.warn('Boardwalk audio unavailable',name,e.message)});
  // One short clip for the whole visit. If the first receipt beats
  // decoding, let that receipt ring only while it is still on screen.
  const gulp=load('slurp150').catch(()=>{});
@@ -441,25 +441,29 @@ export function soundscape(signal,settings,ctx,places=null){
   visitors.gain.cancelScheduledValues(ac.currentTime);
   visitors.gain.setTargetAtTime(quiet?0:1,quiet?ac.currentTime:Math.max(unmuteAt,ac.currentTime),.025);
  }
- let chatCount=0,nextChat=0;
- function chatter(id,volume=.58,guest=false){
-  if(dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
+ // At most one reaction can play. Share the low shelf on each bus,
+ // preserving the existing quest priority and visitor fade-out.
+ function tone(bus){
+  const eq=ac.createBiquadFilter?.();
+  if(!eq)return bus;
+  eq.type='lowshelf';eq.frequency.value=660;eq.connect(bus);
+  return eq
+ }
+ const reaction=voiceDirector(),guestTone=tone(visitors),hostTone=tone(feet);
+ let nextChat=0;
+ function chatter(id,volume=.58,guest=false,topic=''){
+  if(!clips[voiceBank]||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
      ac.state!=='running'||focusKey||arenaMode==='fight'||guest&&!visitorOpen||
-     ac.currentTime<Math.max(voiceFree,visitorEnd,nextChat))return;
-  const {base,shape}=chatterProfile(id,chatCount++);
-  const key='reaction-'+base+'-'+shape;
-  const clip=clips[key]??=chatterClip(ac,base,shape);
-  const end=play(key,guest?visitors:feet,0,clip.duration,.012,.044,.94+Math.random()*.12,volume);
+     ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return;
+  const cue=reaction(id,topic,ac.currentTime,guest);
+  if(!cue)return;
+  const bus=guest?guestTone:hostTone;
+  if(bus!==feet&&bus!==visitors)bus.gain.value=cue.warmth;
+  const end=play(voiceBank,bus,cue.offset,cue.length,.015,.036,cue.rate,volume);
   nextChat=end+1.6;
   if(guest)visitorEnd=end;else voiceFree=end
  }
- function visitor(n,volume){
-  const key='visitor5165-'+n;
-  if(!visitorOpen||dead||!clips[key]||signal.aborted||document.hidden||arenaMode||voiceFree>ac.currentTime||focusKey||
-     settings.muted||!settings.effects||!settings.master||ac.state!=='running')return;
-  visitorEnd=play(key,visitors,0,clips[key].duration,.005,.09,1,volume)
- }
- return {ping173,chatter,visitor,hushVisitors,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {ping173,chatter,hushVisitors,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

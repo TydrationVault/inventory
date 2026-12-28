@@ -72,8 +72,8 @@ async function scenery(signal){
 }
 
 export async function life(scene,signal,audio){
- const drive=visitors(scene,signal,contact,audio);
  const shore=seaside(scene,signal,person,dispose,contact);
+ const drive=visitors(scene,signal,contact,audio,shore.talk);
  try{
   const models=await scenery(signal);
   const paint=new T.MeshLambertMaterial({vertexColors:true});

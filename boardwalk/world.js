@@ -486,7 +486,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // What a visitor on this screen can see of the player.
  const self517={get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return hasCape(player?.wear)},
   get dog(){const g=town?.dogs?.mine;return !!g?.visible&&!!g.position&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<4},
-  get busy(){return !!(room||current||tour||paused||arcade||town?.entering||window.hall516?.inside)},rare:q=>vaultStation?.dance(q,false)??-1};
+  get busy(){return !!(room||current||tour||paused||arcade||town?.entering||window.hall516?.inside)},demo:request=>vaultStation?.demo(request)??false,rare:q=>vaultStation?.dance(q,false)??-1};
  function say(id,text){
   const a=actorFor(id);
   return !!(!dead&&a&&present(a)&&speak(root,a,text))

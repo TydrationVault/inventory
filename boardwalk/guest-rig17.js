@@ -53,6 +53,32 @@ function palette(parts){
  const tex=new T.CanvasTexture(canvas);
  tex.flipY=false;tex.anisotropy=4;tex.name='Visitor wardrobe • fitted layers';return tex
 }
+// The instanced rig has no per-finger uniforms. Bake a relaxed grip into
+// each LOD once, before skinning, so the palm still follows its wrist.
+const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
+const tuck=[0,-.016,-.006,.0015,.005];
+function relax(pos,nrm,k,grasp,j){
+ const finger=grasp[j],f=grasp[j+3],side=Math.sign(pos[k]);
+ if(finger===5){
+  const m=smooth((pos[k+2]-.089)/.026)*(1-smooth((Math.abs(pos[k])-.266)/.026))*f;
+  pos[k]+=side*.013*m;pos[k+1]-=.016*m;pos[k+2]-=.009*m;
+  return
+ }
+ const h=grasp[j+1],l=grasp[j+2];
+ pos[k+2]+=tuck[finger]*f;
+ const angle=-side*(.17+.021*finger);
+ bend(pos,nrm,k,.271*side,h-.686*l,.55*angle*smooth((f-.57)/.22));
+ bend(pos,nrm,k,.281*side,h-.381*l,1.29*angle*smooth((f-.25)/.27));
+ bend(pos,nrm,k,.289*side,h-.023*l,.89*angle*smooth((f+.04)/.26))
+}
+function bend(pos,nrm,k,cx,cy,angle){
+ if(!angle)return;
+ const s=Math.sin(angle),c=Math.cos(angle),x=pos[k]-cx,y=pos[k+1]-cy;
+ pos[k]=cx+c*x-s*y;pos[k+1]=cy+s*x+c*y;
+ const u=nrm[k],v=nrm[k+1];
+ nrm[k]=Math.round(Math.max(-127,Math.min(127,c*u-s*v)));
+ nrm[k+1]=Math.round(Math.max(-127,Math.min(127,s*u+c*v)))
+}
 function geometry(parts,unit,capacity){
  const counts=parts.reduce((n,p)=>n+p.mesh.geometry.attributes.position.count,0);
  const pos=new Float32Array(counts*3),nrm=new Int8Array(counts*3),uv=new Uint16Array(counts*2);
@@ -70,6 +96,8 @@ function geometry(parts,unit,capacity){
      pos[i*3+c]=P[j*3+c];
      nrm[i*3+c]=Math.round(Math.max(-1,Math.min(1,N[j*3+c]))*127)
     }
+    const grasp=A.grasp?.array;
+    if(grasp&&grasp[4*j]>0)relax(pos,nrm,i*3,grasp,4*j);
     const u=U[2*j]>1.5?U[2*j]-2:U[2*j];
     uv[2*i]=Math.round((x0+.5+(w-1)*Math.max(0,Math.min(1,u)))*65535/512);
     uv[2*i+1]=Math.round((y0+.5+(h-1)*Math.max(0,Math.min(1,U[2*j+1])))*65535/512);

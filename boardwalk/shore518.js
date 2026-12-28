@@ -25,7 +25,7 @@ function beachGuests(scene,signal,person,dispose,contact){
   try{
    const seat=role==='lounger'?beachBeds[i]:null;
    if(seat){x=seat.x;z=seat.z;yaw=seat.angle}
-   const a=await person({top:'tee',bottom:'shorts',shoes:'sandals',...look},signal);
+   const a=await person({top:'tee',bottom:'shorts',shoes:'sandals',...look},signal,true);
    if(signal.aborted){dispose(a.group);return}
    const root=new T.Group(),pose={age:0,role,seat};
    a.group.userData.beachPose=pose;
@@ -38,7 +38,7 @@ function beachGuests(scene,signal,person,dispose,contact){
     root.add(a.group,contact(.89,.68,.43))
    }
    root.visible=false;scene.add(root);
-   guests.push({root,a,pose,x,z,phase:i%2?Math.PI/.78:0,elapsed:1,sample:new T.Vector3()})
+   guests.push({root,a,pose,x,z,model:a,s:1,voiceKey:'shore'+i,next:0,phase:i%2?Math.PI/.78:0,elapsed:1,sample:new T.Vector3()})
   }catch(e){if(!signal.aborted)console.warn('Beach guest unavailable',e.message)}
  });
  const kit=batch(),rust=0xb53a31;
@@ -50,7 +50,7 @@ function beachGuests(scene,signal,person,dispose,contact){
   kit.tube(...pt(j),...pt(j+1),.009,.009,rust,5)
  }
  kit.mesh(scene);
- return (t,dt,cam,me,quiet)=>{
+ const tick=(t,dt,cam,me,quiet)=>{
   for(const g of guests){
    g.elapsed+=dt;
    const d=Math.hypot(g.x-cam.position.x,g.z-cam.position.z);
@@ -63,6 +63,17 @@ function beachGuests(scene,signal,person,dispose,contact){
    g.a.update(Math.min(g.elapsed,.19),0,0);g.elapsed=0
   }
  }
+ // Use the same projected caption, audio channel and cooldown as visitors
+ // on the pier. Only the talking partner takes a turn, never the listener.
+ tick.talk=(speech,t,me,quiet)=>{
+  if(quiet||!me||Math.abs(me.y)>1.8)return;
+  for(const g of guests){
+   if(g.pose.role!=='talk'||!g.root.visible||t<g.next||Math.sin(g.pose.age*.78)>-.45||
+      (g.x-me.x)**2+(g.z-me.z)**2>49)continue;
+   if(speech.say(g,'talk')){g.next=t+45;break}
+  }
+ };
+ return tick
 }
 
 function gull(scene){
@@ -192,5 +203,6 @@ export function wayfinding(scene){
 
 export function seaside(scene,signal,person,dispose,contact){
  const guests=beachGuests(scene,signal,person,dispose,contact),birds=flock(scene);wayfinding(scene);
- return (t,dt,cam,me,aim,quiet)=>{guests(t,dt,cam,me,quiet);birds(t,cam)}
+ const update=(t,dt,cam,me,aim,quiet)=>{guests(t,dt,cam,me,quiet);birds(t,cam)};
+ update.talk=guests.talk;return update
 }

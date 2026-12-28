@@ -1,3 +1,4 @@
+import {exchangeVisitors} from './visitor-vault22.js';
 import {curvedSeats} from './dock.js?v=7f56554600';
 import {pierBenches,seatPoseAt} from './seat-layout.js';
 import {stepVisitor} from './visitor-motion20.js';
@@ -27,7 +28,7 @@ function volleyball(b){
   for(let i=0;i<12;i++)b.tube(...p(i*pi/12),...p((i+1)*pi/12),.013,.013,j===1?'paint:#115d85':'paint:#ffb726',6)
  }
 }
-export function visitors16(scene,signal,speech){
+export function visitors16(scene,signal,speech,requestVault){
  const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene);
  const atlas=coastAtlas(),draws=[],all=[],model=new T.Group();
  const styles=new Map();
@@ -80,15 +81,24 @@ export function visitors16(scene,signal,speech){
   const d=-sample.z;return d>-.2&&d<reach&&Math.abs(sample.x)<d/cam.projectionMatrix.elements[0]+1.27&&Math.abs(sample.y)<d/cam.projectionMatrix.elements[5]+1.74
  };
  const walkers=all.filter(g=>!g.ball);
+ const exchange=exchangeVisitors(walkers);
  for(const g of walkers)if(g.route){
   g.position=new T.Vector3();g.previous=new T.Vector3();g.stride=0;g.task=0;g.activity=0
  }
  // Simulate walking even off camera so passing a post or spinning the
  // camera cannot change a reservation. Rendering interpolates a copy.
- function advance(t,dt,locals,traffic,quiet){
+ function advance(t,dt,locals,traffic,quiet,self,cam){
   for(const g of walkers){
    const {route,root,motion:m}=g;if(!route)continue;
    motionAt(route,t,m,g.a,g.b);
+   // If somebody is watching from our mark, use a free place beside
+   // them. Keep the chosen side for this visit when the onlooker leaves.
+   if(m.activity?.topic==='stage'){
+    const blocked=x=>locals.some(p=>p&&Math.abs(p.y-2)<1.2&&Math.hypot(p.x-x,p.z-m.z)<1.01);
+    if(g.mark==null||blocked(g.mark))g.mark=[m.x,-2.29,1.22,2.29].find(x=>!blocked(x));
+    m.x=g.mark??m.x;
+    m.yaw=Math.atan2(m.activity.stand.x-m.x,m.activity.stand.z-m.z)
+   }else if(route.circuit)g.mark=null;
    const was=g.placed;
    root.position.copy(g.position);g.previous.copy(g.position);g.before=g.heading;
    const speed=stepVisitor(g,m.x,m.z,m.yaw,dt,traffic,locals,route.pace+.36);
@@ -99,11 +109,29 @@ export function visitors16(scene,signal,speech){
    const stopped=speed<.08&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<.17;
    g.activity+=((stopped?m.browse:0)-g.activity)*(1-Math.exp(-9*dt));
    g.gait=(g.gait||0)+(Math.min(1,speed/route.pace)-(g.gait||0))*(1-Math.exp(-13*dt));
-   if(!route.key)continue;
-   const [x,z]=route.stop,stand=route.stand,spin=scene.userData[route.key];
-   const engaged=!quiet&&stopped&&g.activity>.6&&Math.hypot(x-g.position.x,z-g.position.z)<.21&&
-    !locals.some(p=>p&&Math.hypot(stand.x-p.x,stand.z-p.z)<3.35);
-   if(!engaged){
+   if(!route.circuit)continue;
+   const activity=m.activity,me=locals[0];
+   if(g.at!==activity){
+    if(g.task&&g.at?.key)scene.userData[g.at.key]?.(-1);
+    g.task=m.pull=0;g.at=activity;g.visit={};
+    g.topic=activity?.topic||'view'
+   }
+   if(!activity)continue;
+   const {stand,stop:[x,z],key}=activity;
+   const engaged=stopped&&g.activity>.6&&Math.hypot((g.mark??x)-g.position.x,z-g.position.z)<.21;
+   if(!stand){
+    if(engaged&&!g.visit.changed)g.visit.changed=exchange(g,cam,me);
+    continue
+   }
+   if(!key){
+    if(engaged&&styles.has(g.style)&&Math.cos(g.heading-m.yaw)>.92)
+     requestVault?.(g,g.visit,t,m.remaining,self,quiet,me);
+    const progress=(t-g.visit.started)/1.1;
+    m.pull=engaged&&progress>0&&progress<1?progress:0;
+    continue
+   }
+   const spin=scene.userData[key];
+   if(!engaged||quiet||locals.some(p=>p&&Math.hypot(stand.x-p.x,stand.z-p.z)<3.35)){
     if(g.task)spin?.(-1);
     g.task=0;m.pull=0;continue
    }

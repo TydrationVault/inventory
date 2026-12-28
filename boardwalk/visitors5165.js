@@ -1,3 +1,4 @@
+import {visitorKey,vaultTurns} from './visitor-vault22.js';
 import {stepVisitor} from './visitor-motion20.js';
 import {visitors16} from './guests16.js';
 import {roomTime518} from './waves518.js';
@@ -19,7 +20,7 @@ const looks=[
  ['fem','#985c3b','#2d1c19','ponytail','#f58b46','#176986','flannel','shorts','average'],
  ['masc','#b87a58','#35261c','short','#61cfe0','#21364a','tee','shorts','slim',.739],
  ['masc','#edb089','#65452c','short','#0f5e68','#e8d0aa','polo','shorts','broad'],
- ['fem','#d5966d','#3e271f','wavy','#fff4cd','#aa3d38','tank','shorts','curvy'],
+ ['fem','#d5966d','#3e271f','wavy','#fff4cd','#aa3d38','tank','shorts','athletic'],
  ['fem','#eab78a','#6f451f','bob','#df5553','#1f527c','tee','jeans','slim',.81],
  ['masc','#b37453','#241c1c','quiff','#fcac36','#183043','hoodie','shorts','athletic'],
  ['fem','#ba7857','#371d11','pixie','#468a82','#f2e1cb','tank','shorts','average'],
@@ -40,7 +41,7 @@ function character(scene,signal,id,contact,share){
  if([0,3,6,9,10].includes(id))options.glasses='shades';
  const bag={1:'Day Trip Sack',4:'Rattan Lunch Basket',7:'Day Trip Sack'}[id];
  if(bag)options.wear={back:bag};
- person(options,signal).then(avatar=>{
+ person(options,signal,true).then(avatar=>{
   if(signal.aborted){dispose(avatar.group);return}
   actor.model=avatar;
   root.add(avatar.group);
@@ -64,8 +65,6 @@ function animate(g,t,walk,motion,stage=''){
  model.update(dt,dist,dt>0?dist/dt:0,undefined,g.duck||0);
  g.last.copy(p);g.age=0;g.fresh=false
 }
-// Four of the older lines have a recorded voice.
-const voiced=['Come on, let’s go play on the pier!','Race you to the boardwalk!','One more throw. I’ve got this.','That was so close!'];
 // Spatial subtitles. A small, depth-tested plane lives above the speaker,
 // never in chat or in the DOM, with at most one line across the scene.
 export function overheard(scene,audio){
@@ -74,7 +73,7 @@ export function overheard(scene,audio){
  const m=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});
  const obj=new T.Mesh(new T.PlaneGeometry(1,1),m),anchor=new T.Vector3();
  obj.name='Overheard';obj.visible=false;scene.add(obj);
- let next=.9,end=-1,speaker=null,camera,loud=false,lastVoice=-32,now=0,busy=false,shut=false,horizontal=.58;
+ let next=.9,end=-1,speaker=null,camera,loud=false,now=0,busy=false,shut=false,horizontal=.58;
  // quiet: no small talk (fishing, swimming, menus). closed: not even a reaction (indoors, in a game, on a tour).
  function start(t,quiet,cam,closed=quiet){
   camera=cam;now=t;busy=quiet||document.hidden;shut=closed||document.hidden;horizontal=Math.min(.58,.84/cam.projectionMatrix.elements[0]);
@@ -113,10 +112,7 @@ export function overheard(scene,audio){
   a.shadowColor='transparent';
   for(const [i,s] of lines.entries())a.fillText(s,640,78+(i-(lines.length-1)*.5)*68);
   tex.needsUpdate=true;speaker=g;end=now+3.02;next=end+3.84;
-  const n=voiced.indexOf(text);
-  if(n>=0&&!busy&&now-lastVoice>17){
-   audio?.visitor?.(n,clamp((11+g.sample.z)*.145,.23,1.1));lastVoice=now
-  }else if(!busy)audio?.chatter?.(g.id,clamp((11+g.sample.z)*.072,.14,.56),true);
+  if(!busy)audio?.chatter?.(g.voiceKey||visitorKey(g),clamp((11+g.sample.z)*.125,.23,1.04),true,what);
   return true
  }
  function draw(cam){
@@ -363,20 +359,26 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    if(!arrived&&state==='out')settled=false;
    g.duck=away||state==='beach'?0:smooth(1-progress/1.27);
    g.still=!moving&&!busy&&(since>=0||state==='play'||state==='wait');
+   if(since>=0&&arrived&&!r&&away.kind==='stage'&&g.model)
+    social.requestVault(g,away,t,away.stay-since,self,quiet,locals[0]);
    if(!paint){g.age+=dt;continue}
    const update=visible(g,cam,dt);
    if(!root.visible)continue;
    let act=null,pose=null,cup=false;
    if(since>=0&&arrived&&!r){
     const u=since,left=away.stay-since;
-    if(away.kind==='stage'){if(self?.rare?.(root.position)>=0)act={kind:'cheer',t:u%2.85};else if((u+i*1.7)%6.4<1.9)act={kind:i%2?'clap':'cheer',t:(u+i*1.7)%6.4}}
+    if(away.kind==='stage'){
+     const age=t-away.started;
+     if(age>=0&&age<1.1)pose={role:'day',age:t,motion:{browse:1,pull:age/1.1}};
+     else if(age>=4.6&&age<6.6)act={kind:'clap',t:age-4.6};
+     else if(self?.rare?.(root.position)>=0)act={kind:'cheer',t:u%2.85}
+    }
     else if(away.kind==='gull'){const n=(u+i*2.1)%4.6;if(n<1.61)act={kind:{id:'cans',phase:n<.36?'aim':n<.94?'wind':'follow',progress:clamp(n<.94?(n-.36)/.58:(n-.94)/.67),x:0,y:.4}}}
 
-    else if(away.kind==='talk'){if(left>.4)pose={role:'talk',age:t+i*4.03}}
     else if(away.kind==='castle'||away.kind==='cove'){if(left>.4&&u>.2)pose={role:'builder',age:t+i*1.3}}
     else if(away.kind==='drink')cup=left>.5;
     else if(away.kind==='shop'){if((u+i*3)%8.2<1.8)act={kind:'point',t:(u+i*3)%8.2}}
-    else if((u+i*2.2)%5.4<1.9)act={kind:(Math.floor((u+i*2.2)/5.4)+i)%2?'clap':'cheer',t:(u+i*2.2)%5.4};
+    else if(away.kind!=='talk'&&(u+i*2.2)%5.4<1.9)act={kind:(Math.floor((u+i*2.2)/5.4)+i)%2?'clap':'cheer',t:(u+i*2.2)%5.4};
     if(u>1.2&&left>3)speech.say(g,away.say)
    }
    const rig=g.model.group.userData;
@@ -390,7 +392,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
      progress:clamp(phase<.94?(phase-.36)/.58:(phase-.94)/.67),x:Math.sin(turn),y:.15}}
    }else if(playing&&phase>1.77&&phase<3.65){
     act={kind:turn%3===1?'laugh':pitcher?'cheer':'clap',t:phase-1.77}
-   }else if(state==='wait'&&!i&&age%7<1.83)act={kind:'wave',t:age%7};
+   }
    if(r&&!moving){act={kind:r.kind,t:t-r.start};if(r.say&&speech.say(g,r.say,r.urgent)){r.used?.();r.say=null}}
    if(update)animate(g,t,moving,act);
    if(cup&&social.glass(g,rig.showCup149,root.rotation.y))cup=false;
@@ -446,7 +448,7 @@ function rider(scene,signal,contact,id,side,sea){
 // Who notices the player, and how. Reads only what is on this screen: a wave, a splash, a catch, a perfect round, a cape, a dog.
 const replies={
  splash:['cheer','laugh','point'],bigcatch:['cheer','clap','point'],catch:['clap','thumbs'],perfect:['cheer','clap'],
- round:['clap','thumbs'],rare:['cheer','clap','point'],cape:['point','thumbs'],dog:['wave']
+ round:['clap','thumbs'],rare:['cheer','clap','point'],cape:['thumbs'],dog:['thumbs']
 };
 const lasts={wave:2.4,cheer:2.7,clap:2.3,laugh:2.4,point:2.1,thumbs:1.9};
 function society(scene,parties,speech){
@@ -458,7 +460,7 @@ function society(scene,parties,speech){
  }
  // The nearest few who are in view, free, and not in the middle of a throw.
  function call(t,me,range,count,fn){
-  const free=crowd.filter(g=>g.root.visible&&g.placed&&!g.react&&near(me,g)<range&&Math.abs(g.root.position.y-me.y)<2.3).sort((a,b)=>near(me,a)-near(me,b));
+  const free=crowd.filter(g=>g.root.visible&&g.placed&&!g.react&&near(me,g)>1.6&&near(me,g)<range&&Math.abs(g.root.position.y-me.y)<2.3).sort((a,b)=>near(me,a)-near(me,b));
   free.slice(0,count).forEach(fn);return free.length
  }
  return {
@@ -496,26 +498,21 @@ function society(scene,parties,speech){
    // First look at a cape or a dog, then not again for a long while.
    for(const [k,on] of [['cape',self?.cape],['dog',self?.dog]])if(on&&t-(seen[k]??-999)>420&&t-started>6)
     if(call(t,me,4.6,1,g=>answer(g,t,replies[k][0],k,me)))seen[k]=t;
-   // A short hello now and then from someone you walk past.
-   if(t-(seen.hello??-40)>42&&speed>.4)for(const g of crowd){
-    if(!g.root.visible||g.react||t-(g.met??-999)<130||near(me,g)>3.1||Math.abs(g.root.position.y-me.y)>.9)continue;
-    answer(g,t,'wave','hello',me);seen.hello=t;break
-   }
    // Someone the player nearly bumps into
    if(speed>.9&&t-(seen.aside??-999)>50)for(const g of crowd)if(g.root.visible&&!g.react&&near(me,g)<.86&&Math.abs(g.root.position.y-me.y)<.6){if(speech.say(g,'aside',true))seen.aside=t;break}
    // Standing about for a moment: a useful tip about something this player has not tried.
    calm=speed<.35?calm+dt:0;
    if(calm>2.5&&t-started>35)for(const g of crowd){
-    if(!g.root.visible||!g.placed||g.react||near(me,g)>7.5||Math.abs(g.root.position.y-me.y)>.9)continue;
+    if(!g.root.visible||!g.placed||g.react||near(me,g)<1.6||near(me,g)>7.5||Math.abs(g.root.position.y-me.y)>.9)continue;
     const tip=words.hint(t,me.x,me.z);if(!tip)break;
     answer(g,t,'point',tip.text,tip,0,{used:tip.used,end:t+3.3});calm=-9;break
    }
   }
  }
 }
-export function visitors(scene,signal,contact,audio){
- const speech=overheard(scene,audio),crowd=[],social={glass:()=>false};
- const extras=visitors16(scene,signal,speech);
+export function visitors(scene,signal,contact,audio,shoreTalk){
+ const speech=overheard(scene,audio),crowd=[],social={glass:()=>false,requestVault:vaultTurns()};
+ const extras=visitors16(scene,signal,speech,social.requestVault);
  social.share=extras.share;
  taken.clear();
  const parties=[party(scene,signal,contact,speech,crowd,social,18.94,kiosks[0],[0,1]),party(scene,signal,contact,speech,crowd,social,-19.97,kiosks[2],[2,3,4],'out',25.11),party(scene,signal,contact,speech,crowd,social,-4.46,kiosks[1],[5,6,7,8],'play')];
@@ -543,7 +540,7 @@ export function visitors(scene,signal,contact,audio){
    for(const g of crowd){
     g.showing=g.placed;g.src.copy(g.root.position);g.py=g.root.rotation.y
    }
-   extras.advance(time-remainder,delta,locals,walkers,quiet);
+   extras.advance(time-remainder,delta,locals,walkers,quiet,self,cam);
    for(const party of parties)party.tick(time-remainder,delta,cam,locals,quiet,self,remainder<delta-1e-8);
    for(const g of crowd)if(g.placed){g.dest.copy(g.root.position);g.ry=g.root.rotation.y}
   }
@@ -553,6 +550,7 @@ export function visitors(scene,signal,contact,audio){
   }
   for(const ride of riders)ride(time,dt,cam,locals);
   extras(time,dt,cam,locals,crowd,quiet,self?.kind==='sit',alpha);
+  shoreTalk?.(speech,time,me,quiet);
   speech.draw(cam)
  }
 }

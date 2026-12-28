@@ -335,9 +335,20 @@ export function dispose(root){
  });
  root.removeFromParent();
 }
-export async function person(avatar,signal){
- const v={name:'idle',life:0,t:0,fingers:new Float32Array(4)},group=new T.Group(),pieces=[];
+// The beach NPCs use the player skin and clothing. Give their outfits a
+// straight cut through the waist and seat without widening both the cloth
+// and the hip sockets. Change only this instance's fit, never cached meshes.
+function visitorFit(cfg){
+ if(cfg.c.body!=='fem')return;
+ const s=cfg.sex;
+ s.hp=.955+.32*(s.hp-1.022);
+ s.sh=Math.min(.96,Math.max(.82,s.sh+.135));
+ s.Hips=[.878,.942];s.UpLeg=[.914,.936];s.Spine=[.946,.938]
+}
+export async function person(avatar,signal,visitor=false){
+ const v={name:'idle',life:0,t:0,fingers:new Float32Array(4),visitor},group=new T.Group(),pieces=[];
  await dress(v,avatar||{},9,signal);signal?.throwIfAborted();const cfg=v.cfg,r=rig(v.body);
+ if(visitor)visitorFit(cfg);
  if(!cfg.parts.find(x=>x.slot==='top')||!cfg.parts.find(x=>x.slot==='bottom'))throw Error('Outfit unavailable');
  const scale=1.83*cfg.h/(r.hi-r.lo);group.scale.setScalar(scale);
  // Align the sole or wheel tread to the floor. Moving ornaments
@@ -494,7 +505,8 @@ export async function person(avatar,signal){
   if(air?.flying&&!wasFlying)lead=phase<.5?1:-1;
   wasFlying=!!air?.flying;
   const lift=wasFlying?ease(Math.min(air.age/.145,air.lift/.38)):0;
-  const stage=surfStage&&surfStage!=='idle',task=!!(stage||signal516||low||group.userData.missionPose||wasFlying||group.userData.cup149||group.userData.scan173||group.userData.beachPose||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
+  const beach=group.userData.beachPose;
+  const stage=surfStage&&surfStage!=='idle',task=!!(stage||signal516||low||group.userData.missionPose||wasFlying||group.userData.cup149||group.userData.scan173||(beach&&beach.role!=='talk')||group.userData.rescuePose||group.userData.work517||group.userData.pull517);
   v.task67=mix(v.task67,task?1:0,1-Math.exp(-dt*(task?18:8)));
   if(task&&v.task67>.9999)v.task67=1;
   if(!task&&v.task67<.0001)v.task67=0;
@@ -506,8 +518,8 @@ export async function person(avatar,signal){
   // Preserve authored grips and gestures. On land the surf manager
   // supplies "idle", including during walking and running.
   if(v.freeHand67){
-   v.freeHand67[0]=task?0:1-v.task67;
-   v.freeHand67[1]=.045+.138*weight+.679*run*weight
+   v.freeHand67[0]=visitor&&beach?1:task?0:1-v.task67;
+   v.freeHand67[1]=visitor?.207+.057*weight:.045+.138*weight+.679*run*weight
   }
   if(avatar?.guard517){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)

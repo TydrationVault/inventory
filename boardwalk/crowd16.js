@@ -74,13 +74,44 @@ function itinerary([topic,lookA,lookB,...line],id){
  }}
 }
 export const itineraries=dayTrips.map(itinerary);
-export const hubTrips=[wheelStand,itemWheelStand].map((stand,i)=>{
- const side=i?1:-1;
- const stop=stand.at(.62,.77);
- const route=itinerary(['wheel',side*1.8,stand.yaw+pi,[side*2.24,104.82],[side*3.3,108.75],stand.at(.62,2.24),stop],34+i);
- return {...route,stop,stand,key:i?'itemWheelDemo20':'prizeWheelDemo20'}
+// A single one-way circuit links both wheels and the Vault. The three
+// starts are spaced a third of a lap apart, leaving a full turn at each
+// attraction and an unoccupied lane for the next visitor to approach.
+const hubPace=1.39;
+const prize={stop:wheelStand.at(.62,.77),stand:wheelStand,key:'prizeWheelDemo20',topic:'wheel'};
+const item={stop:itemWheelStand.at(.62,.77),stand:itemWheelStand,key:'itemWheelDemo20',topic:'wheel'};
+const vault={stop:[vaultCenter.x-1.22,vaultCenter.z-2.87],stand:vaultCenter,topic:'stage'};
+const entry={stop:[.11,97.42],topic:'view'};
+const circuit=[
+ [prize.stop,7,prize],[wheelStand.at(.62,2.24)],[[ -2.04,112.64]],
+ [vault.stop,11.5,vault],[[1.66,112.71]],[itemWheelStand.at(.62,2.24)],
+ [item.stop,7,item],[[4.02,112.72]],[[2.51,106.3]],[[1.04,101.16]],
+ [entry.stop,1.3,entry],[[-1.18,100.65]],[[-3.48,108.3]],[wheelStand.at(.62,2.24)]
+];
+let period=0;
+const legs=circuit.map(([[x,z],pause=0,activity],i)=>{
+ const [[X,Z]]=circuit[(i+1)%circuit.length],yaw=Math.atan2(X-x,Z-z);
+ const stand=activity?.stand;
+ const look=stand?Math.atan2(stand.x-x,stand.z-z):yaw;
+ const start=period,leave=start+pause;
+ period=leave+Math.hypot(X-x,Z-z)/hubPace;
+ return {x,z,X,Z,start,leave,end:period,yaw,look,activity}
 });
-hubTrips.push(itinerary(['stage',-1,0,[-1.54,105.21],[-.54,110.44],[vaultCenter.x,vaultCenter.z-1.65]],36));
+export const hubTrips=[0,1,2].map(i=>({
+ circuit:true,topic:'view',pace:hubPace,interval:period,
+ at(t,m){
+  const time=(t+period*i/3+legs[3].start-.95)%period;
+  const leg=legs.find(l=>time<l.end)||legs[0];
+  const u=clamp((time-leg.leave)/(leg.end-leg.leave));
+  m.x=leg.x+(leg.X-leg.x)*u;m.z=leg.z+(leg.Z-leg.z)*u;
+  m.activity=time<leg.leave?leg.activity:null;
+  m.remaining=leg.leave-time;
+  m.browse=m.activity?ease((time-leg.start)/.45)*ease(m.remaining/.6):0;
+  m.walk=1-m.browse;m.phase=t*hubPace*turn/1.54;
+  m.yaw=m.activity?leg.look:leg.yaw;
+  return m
+ }
+}));
 
 // Two doubles teams trade a forearm pass and an overhead kill. The ball
 // follows a ballistic arc to each timed contact. Attackers get a 0.60 m
@@ -130,6 +161,7 @@ export function motionAt(route,t,out,a,b){
  if(b.frame!==frame+1){route.at((frame+1)*step,b);b.frame=frame+1}
  out.x=a.x+u*(b.x-a.x);out.z=a.z+u*(b.z-a.z);
  out.yaw=a.yaw+u*Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw));
+ if(route.circuit){out.activity=a.activity;out.remaining=a.remaining-u*step}
  out.phase=a.phase+u*(b.phase-a.phase);
  out.walk=a.walk+u*(b.walk-a.walk);out.browse=a.browse+u*(b.browse-a.browse);
  return out
