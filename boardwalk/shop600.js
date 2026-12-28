@@ -32,37 +32,63 @@
  }
  window.BWCatalog6={packs,vaults,price};
  window.makeShop6=function({visit,api,sb,hub,track,node,button,dialog,account,toast,inventory,sync}){
-  let current=null,order=null,pending=new Set(),seen=new Set(),queued=null;
+  let current=null,order=null,queued=null;
   const state=()=>visit()?.welcome6;
-  function key(){return "bw6.receipts."+api.me()}
-  function save(){try{localStorage.setItem(key(),JSON.stringify([...pending]))}catch{}}
-  function watch(id,uid){
-   if(!id||uid!==api.me()||seen.has(id))return;
-   pending.add(id);save();seen.add(id);
+  // Only the server can confirm an order. Keep the last eight unresolved IDs
+  // per player so a reload can retry even after a long interruption.
+  const watching=new Map(),settled=new Set(),limit=8;
+  let owner=null,pending=[];
+  function saved(uid){
+   if(owner!==uid){owner=uid;pending=[]}
+   try{
+    const a=JSON.parse(localStorage.getItem("bw6.receipts."+uid)||"[]");
+    if(Array.isArray(a))pending=a.filter(id=>typeof id==="string"&&/^cs_(test|live)_\w{1,200}$/.test(id)).slice(-limit)
+   }catch{}
+   return pending
+  }
+  function remember(uid,id,keep){
+   pending=saved(uid).filter(x=>x!==id);
+   if(keep)pending=[...pending,id].slice(-limit);
+   try{localStorage.setItem("bw6.receipts."+uid,JSON.stringify(pending))}catch{}
+  }
+  function watch(id,uid,immediate=false){
+   if(!id||uid!==api.me()||settled.has(id)||(!immediate&&watching.has(id)))return;
+   // Replacing this token cancels old timers and responses already in flight.
+   const token={};
+   watching.set(id,token);
+   remember(uid,id,true);
    let attempt=0;
+   const valid=()=>watching.get(id)===token&&uid===api.me()&&visit()?.inside;
    async function poll(){
-    if(uid!==api.me()||!visit()?.inside){seen.delete(id);return}
+    if(!valid())return;
     let result;
     try{result=(await sb.rpc("shop_receipt600",{p_session:id})).data}catch{}
-    if(uid!==api.me())return;
-    if(result?.paid){
-     pending.delete(id);save();seen.delete(id);
+    if(!valid())return;
+    if(result?.paid||result?.expired){
+     watching.delete(id);remember(uid,id,false);
      if(queued?.id===id)queued=null;
+     if(!result.paid)return;
+     settled.add(id);
+     if(settled.size>32)settled.delete(settled.values().next().value);
      if(order?.id===id){order.paid=true;order.host.close()}
      await Promise.allSettled([sync(),window.BWBag.refresh(),state()?.refresh()]);
+     if(uid!==api.me()||!visit()?.inside)return;
      const label=result.kind==="tickets"?"tickets":hub.names(result.kind==="vault"?"paid":result.kind)+" Vault"+(result.qty===1?"":"s");
      toast("Added "+num(result.qty)+" "+label+"!",true);track("credited",result.kind,result.qty);
      if(current?.open)current.redraw?.();return
     }
-    if(++attempt<52&&result?.expired!==true)setTimeout(poll,attempt<10?1100:attempt<20?3200:15000);
-    else{seen.delete(id);if(result?.expired||attempt>=52){pending.delete(id);save()}}
+    if(++attempt<52)setTimeout(poll,attempt<10?1100:attempt<20?3200:15000);
+    else watching.delete(id)
    }
    poll()
   }
   function resume(){
-   pending=new Set();seen.clear();
-   try{for(const id of JSON.parse(localStorage.getItem(key())||"[]").slice(-8))if(/^cs_(test|live)_[\w]+$/.test(id))watch(id,api.me())}catch{}
+   watching.clear();
+   const uid=api.me();
+   if(!uid||!visit()?.inside)return;
+   for(const id of saved(uid))watch(id,uid)
   }
+  window.addEventListener("online",resume);
   async function checkout(k,n,pack=false){
    const cents=price(k,n,pack);
    if(cents==null||order||!visit()?.inside)return;
@@ -100,7 +126,7 @@
       if(active()){
        order.completed=true;body.replaceChildren(node("h3","Confirming your purchase…"),node("p","You can keep playing. Your balance will update when payment is confirmed."),button("Keep playing",()=>host.close()))
       }
-      if(!seen.has(id))watch(id,uid)
+      watch(id,uid,true)
      }
     });
     if(!active()){widget.destroy();return}
@@ -110,7 +136,11 @@
    }catch(error){
     if(!active())return;
     body.lastChild.textContent=error.message||"Couldn’t start checkout.";
-    body.append(button("Back to Shop",()=>{host.close();shop(k==="tickets"?"Tickets":"Vaults",k)}))
+    body.append(button("Back to Shop",()=>{
+     // The dialog cleanup clears the active checkout on its asynchronous close event.
+     host.addEventListener("close",()=>{if(uid===api.me())shop(k==="tickets"?"Tickets":"Vaults",k)},{once:true});
+     host.close()
+    }))
    }
   }
   async function shop(tab="Featured",which="paid",target=0){
