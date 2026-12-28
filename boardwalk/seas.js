@@ -1,3 +1,4 @@
+import {shoreDepth} from './shore-depth20.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
 import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
@@ -135,7 +136,7 @@ function slide(p,x,z,r,dx,dz){
 }
 export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  let climb=null, wet=false,arc=null,landward=false,depth=0,goal=0,held=0;
- const bed=()=>Math.max(0,Math.min(9,(m.z-shore)*.39));
+ const bed=()=>shoreDepth(m.z);
  const swim=()=>wet&&!landward&&!climb&&!arc&&bed()>=.92;
  function vertical(dt,direction,pitch,forward){
   if(!swim()){depth=goal=held=0;return}

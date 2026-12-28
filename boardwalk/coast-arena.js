@@ -341,3 +341,171 @@ export function turnbuckles(masks){
  }
  b.finish()
 }
+
+// The two leaves travel behind the window returns. They never cross the
+// counterweight posts. The left and right leaves use the same geometry.
+export function slidingLeaves(portal){
+ const leaves=sides.map(s=>{
+  const b=build(portal,'Arena • sliding door');
+  b.caster(false);
+  const pane='paint:#1c3651';
+  b.box(0,1.99,0,2.589,3.965,.083,pane);
+  for(const x of [-1.248,1.248]){
+   b.box(x,1.99,.05,.086,3.96,.11,bronze);
+   b.box(x,1.99,.108,.022,3.94,.01,brass)
+  }
+  for(const y of [.082,.381,3.828])b.box(0,y,.058,2.57,.087,.105,brass);
+  b.box(0,.235,.063,2.412,.221,.089,iron);
+  for(const y of [.435,2.789])b.box(0,y,.104,2.51,.023,.015,gold);
+  const x=-s*1.05;
+  b.tube(x,1.012,.204,x,1.925,.204,.041,.041,brass,12);
+  for(const y of [1.071,1.855]){
+   b.tube(x,y,.053,x,y,.193,.041,.041,bronze);
+   b.tube(x,y,.054,x,y,.107,.092,.092,brass,12)
+  }
+  return b.finish()
+ });
+ return {leaves,position(t){
+  const u=t*t*(3-2*t);
+  leaves.forEach((o,i)=>o.position.set(sides[i]*(1.296+2.562*u),0,-.262))
+ }}
+}
+
+// Counter coordinates are local to each alcove. The patrons stand on +Z.
+// Neither the lit shelves nor the suspended sign needs a shadow pass.
+const aqua='glow:#53eafa',coral='glow:#ff7667',oak20='wood:#b1683c',plum='paint:#482034',mint='paint:#247f76';
+function cup20(b){
+ b.box(0,.048,0,.259,.096,.23,dark);
+ b.box(0,.048,.117,.175,.046,.015,brass);
+ b.tube(0,.095,0,0,.279,0,.095,.034,bronze,12);
+ b.tube(0,.248,0,0,.348,0,.044,.147,brass,12);
+ b.tube(0,.345,0,0,.477,0,.147,.161,brass,12);
+ b.torus(0,.479,0,.158,.013,gold,pi/2);
+ for(const s of sides){
+  b.tube(s*.147,.448,0,s*.226,.435,0,.016,.016,brass);
+  b.tube(s*.226,.435,0,s*.212,.367,0,.016,.016,brass);
+  b.tube(s*.212,.367,0,s*.097,.315,0,.016,.016,brass)
+ }
+}
+function fighter20(b){
+ // A stylised boxer in a southpaw guard. Light rings pick out each
+ // projection aperture on the dark case behind the figure.
+ b.tube(0,.37,0,0,.693,0,.097,.161,aqua,12);
+ b.tube(0,.685,0,0,.745,0,.153,.079,aqua,12);
+ b.ball(0,.86,.018,.097,.134,.106,lit);
+ b.tube(0,.387,0,0,.449,0,.123,.123,blue);
+ for(const s of sides){
+  const x=s*.14,z=s*.098;
+  b.tube(.56*x,.38,0,x,.186,z,.076,.056,aqua);
+  b.tube(x,.19,z,x*1.45,.054,z-.083,.059,.036,lit);
+  b.ball(x*1.45,.04,z-.046,.057,.041,.089,aqua);
+  b.tube(x,.669,0,1.46*x,.521,.093,.069,.054,lit);
+  b.tube(1.46*x,.521,.093,.93*x,.743+z*.36,.177+z*.39,.051,.056,aqua);
+  b.ball(.93*x,.777+z*.36,.177+z*.39,.086,.101,.081,aqua);
+ }
+}
+function barSeat20(b){
+ b.tube(0,.012,0,0,.079,0,.314,.204,iron,20);
+ b.torus(0,.04,0,.274,.019,brass,pi/2);
+ b.tube(0,.064,0,0,.673,0,.071,.052,brass,12);
+ b.torus(0,.31,0,.223,.023,brass,pi/2);
+ b.tube(-.244,.366,-.444,.244,.366,-.444,.027,.027,brass);
+ for(const s of sides)b.tube(0,.31,0,s*.168,.366,-.444,.014,.014,bronze);
+ for(const s of sides)b.tube(0,.31,0,s*.218,.31,0,.015,.015,brass);
+ b.tube(0,.62,0,0,.716,0,.146,.323,bronze,18);
+ b.tube(0,.705,0,0,.81,0,.312,.302,'fabric:#b43853',20);
+ b.torus(0,.792,0,.304,.013,'fabric:#ffd183',pi/2);
+ b.ball(0,.803,0,.309,.051,.309,'fabric:#de5a67',18)
+}
+function drink20(b,c){
+ b.tube(0,0,0,0,.268,0,.074,.113,c,12);
+ b.torus(0,.271,0,.113,.009,lit,pi/2);
+ b.tube(.029,.193,0,.086,.411,0,.012,.012,lit);
+ b.tube(.086,.409,0,.156,.429,0,.012,.012,coral);
+ b.tube(-.09,.281,-.013,-.09,.281,.016,.063,.063,'paint:#9bd434',12);
+ b.tube(-.09,.281,.017,-.09,.281,.022,.048,.048,'paint:#fffaaa',12)
+}
+export function concessions20(room,desk,z,fruit){
+ const b=build(room,fruit?'Afterglow • juice terrace':'Trainer • champions gallery');
+ b.caster(false);
+ const c=fruit?coral:aqua,body=fruit?plum:dark;
+ // Recessed mirrored back panels stop just inside the wall.
+ b.box(0,2.076,-1.53,4.85,4.15,.388,body);
+ for(const s of sides){
+  b.box(s*1.46,1.918,-1.329,1.735,2.151,.045,fruit?mint:navy);
+  b.box(s*2.36,1.663,-1.126,.097,3.295,.152,brass);
+  b.box(s*2.358,1.66,-1.04,.033,3.238,.031,c)
+ }
+ for(const h of [1.253,2.028,2.886]){
+  b.box(0,h,-1.035,4.655,.071,.542,fruit?oak20:steel);
+  b.box(0,h-.021,-.751,4.65,.026,.034,c);
+  b.box(0,h-.067,-1.213,4.65,.042,.062,fruit?gold:aqua)
+ }
+ if(fruit){
+  // A curved, fluted front with a stone lip, inlaid toe kick and
+  // pendant canopy. Its greatest projection is 0.645 metres.
+  const face=x=>.524-.058*x*x;
+  for(let j=-12;j<=12;j++){
+   const x=j*.193,d=face(x),yaw=Math.atan(.116*x);
+   b.box(x,.555,d-.367,.224,1.11,.685,plum,0,yaw);
+   b.box(x,.558,d,.146,.928,.077,j%2?'wood:#86452c':oak20,0,yaw);
+   b.box(x,1.135,d-.324,.242,.124,.89,'stone:#f4d6b9',0,yaw);
+   for(const h of [.103,1.041,1.121])b.box(x,h,d+(h>1.09?.128:.054),.218,.032,.025,h===1.121?brass:coral,0,yaw);
+   b.box(x,3.129,d-.737,.233,.123,1.975,oak20,0,yaw);
+   b.box(x,3.046,d+.245,.219,.035,.043,coral,0,yaw)
+  }
+  for(const s of sides){
+   const x=1.59*s;
+   b.repeat('Afterglow • velvet barstools',x,0,1.217,0,barSeat20);
+   b.tube(x,2.703,.175,x,3.12,.175,.018,.018,brass);
+   b.tube(x,2.48,.175,x,2.731,.175,.247,.064,bronze,16);
+   b.ball(x,2.48,.175,.134,.116,.134,lit);
+   b.torus(x,2.477,.175,.238,.018,gold,pi/2)
+  }
+  for(let j=-4;j<=4;j++)for(let i=0;i<2;i++){
+   const x=j*.504,y=i*.775+1.291,k=(j+4+i)%4;
+   const color=['paint:#ed6051','paint:#e9a732','paint:#9ec959','paint:#cd4e94'][k],h=.34+.044*k;
+   b.tube(x,y,-1,x,y+h,-1,.122,.115,color,12);
+   b.tube(x,y+h,-1,x,y+h+.086,-1,.115,.053,color,12);
+   b.tube(x,y+h+.07,-1,x,y+h+.143,-1,.052,.052,brass,10);
+   b.tube(x,y+.11,-1,x,y+.245,-1,.124,.124,'paint:#ffedc5',12);
+   b.ball(x,y+.175,-.876,.036,.046,.013,color)
+  }
+  for(let i=0;i<4;i++){
+   const x=1.03+i*.31;
+   b.repeat(i%2?'Lime cooler':'Pink cooler',x,1.201,face(x)-.195,0,t=>drink20(t,i%2?'paint:#90bd67':'paint:#fa7d76'))
+  }
+  b.tube(-1.401,1.2,.02,-1.401,1.337,.02,.291,.479,bronze,20);
+  for(let j=0;j<8;j++)b.ball(-1.41+.32*Math.cos(j*pi/4),1.396,.02+.253*Math.sin(j*pi/4),.131,.136,.131,j%2?'paint:#ff9b33':'paint:#baca42',12);
+  b.ball(-1.463,1.552,.01,.19,.287,.19,'paint:#ffcb52',16);
+  for(let k=0;k<9;k++)b.tube(-1.463,1.778,.01,-1.463+.182*Math.cos(k),1.945+.152*Math.cos(k*2),.01+.128*Math.sin(k),.061,.002,'leaf:#4ac590');
+  arch(b,0,3.14,.405,2.28,.963,.093,coral,.18);
+  b.box(0,3.614,.245,3.279,.839,.223,plum);
+ }else{
+  // Faceted steel podium with chamfered ends, stepped fins and a pair
+  // of cyan projection plinths flanking the coach.
+  b.box(0,.543,-.027,4.149,1.085,.921,navy);
+  b.box(0,1.123,0,4.239,.137,1.056,steel);
+  for(const s of sides){
+   for(let i=0;i<3;i++){
+    const x=s*(2.063+i*.149);
+    b.box(x,1.989,-.217,.145,4.212-i*.244,1.278,iron);
+    b.box(x,1.991,.431,.039,4.171-i*.244,.032,i===1?brass:aqua);
+   }
+   b.box(1.431*s,.555,.447,.853,.967,.056,iron,0,0,-s*.173);
+   for(let i=0;i<3;i++)b.box(s*(1.163+.231*i),.541,.489,.084,.615,.03,aqua,0,0,-s*.335);
+   b.tube(s*1.4,1.187,0,s*1.4,1.272,0,.385,.326,iron,20);
+   for(const y of [1.258,1.338])b.torus(s*1.4,y,0,.323,.019,aqua,pi/2);
+   b.repeat('Trainer • light sculptures',s*1.4,1.407,0,-s*.53,fighter20,1.235);
+   b.torus(s*1.4,2.041,-.323,.657,.016,aqua);
+   for(const x of [.528,1.121,1.701])for(const h of [1.295,2.069])b.repeat('Trainer • championship cups',s*x,h,-.992,0,cup20,h>2?1.22:.955);
+  }
+  for(const y of [.071,1.038,1.136])b.box(0,y,y>1.09?.542:.457,4.14,.027,.036,y===.071?brass:aqua);
+  b.box(0,3.588,-.398,4.734,1.05,1.863,dark);
+  for(const y of [3.086,4.092])b.box(0,y,.548,4.733,.049,.039,aqua);
+  for(const s of sides)b.tube(s*1.674,3.093,.578,s*2.14,3.568,.578,.028,.028,brass);
+ }
+ const station=b.finish();
+ station.position.set(desk,0,z);station.rotation.y=pi;
+ return station
+}

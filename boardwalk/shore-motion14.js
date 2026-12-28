@@ -59,12 +59,12 @@ function spray(scene,signal){
 
 export function shoreMotion(scene,signal){
  const {burst,step}=spray(scene,signal);
- function pose(a,dt,mode,landed,arc,inside,floor,dist){
+ function pose(a,dt,mode,landed,arc,inside,floor,dist,deck=null){
   const p=a.position,data=a.model.group.userData;
   const s=a.tide14??={weight:0,lastWeight:0,drive:0,contact:false,ground:0,trail:0,entry:1,ready:false};
   data.tide14=s;
   const airborne=a.air.flying||arc,climbing=data.climbProgress;
-  const near=!inside&&!airborne&&(mode==='swim'||mode==='wade')&&p.z>=60.09;
+  const near=!airborne&&(mode==='swim'||mode==='wade')&&(!!deck||!inside&&p.z>=60.09);
   const contact=near&&!climbing;
   const continuous=s.ready&&dist<1.2;
   const entering=contact&&!s.contact&&continuous;
@@ -76,11 +76,11 @@ export function shoreMotion(scene,signal){
    s.entry=1;s.eye=NaN;s.trail=s.wave=s.bed=s.weight=s.drive=0;
    return
   }
-  const swimming=mode==='swim',depth=swimming?max(0,-p.y):0;
+  const level=deck?.waterY||0,swimming=mode==='swim',depth=swimming?max(0,level-p.y):0;
   // A wading pivot is on the sloping seabed. Compensate *before*
   // switching to the server's water-level pivot at 92 cm.
   s.bed=!swimming&&!climbing?max(0,-p.y):0;
-  const want=swimming?1:ease((s.bed-.37)/.535);
+  const want=swimming?(deck?ease((deck.oy-p.y)/.21):1):ease((s.bed-.37)/.535);
   if(impact)s.entry=0;
   if(!continuous)s.entry=1;
   s.entry=min(1,s.entry+dt/.34);
@@ -88,18 +88,19 @@ export function shoreMotion(scene,signal){
   if(!climbing)s.lastWeight=s.weight;
   const drive=max(unit(a.speed*.54),ease(depth/.28));
   if(!climbing)s.drive=mix(s.drive,drive,continuous?1-exp(-dt*10):1);
-  const wave=waveHeight(p.x,p.z,roomTime518()%86400);
+  const wave=deck?.015*sin(a.face+p.x+roomTime518()*1.64):waveHeight(p.x,p.z,roomTime518()%86400);
   s.wave=wave*(1-ease(depth/.42))-.21*sin(Math.PI*s.entry);
   const eye=swimming?p.y+mix(.68,.16,ease((depth-.03)/.43)):
    climbing?p.y+mix(1.23,.68,s.weight):mix(p.y+1.23,.68,s.weight);
   s.eye=continuous&&Number.isFinite(s.eye)?mix(s.eye,eye,1-exp(-dt*20)):eye;
   if(!contact||depth>.28||!continuous)return;
   if(entering){
-   burst(p.x,p.z,wave,impact?24:10,impact?1.85:.96);s.trail=0
+   if(deck)deck.wake(p.x-deck.ox,p.z-deck.oz);
+   burst(p.x,p.z,level+wave,impact?24:10,impact?1.85:.96);s.trail=0
   }else if((s.trail+=dist)>(swimming?1.18:.8)){
    s.trail=0;s.bank=-(s.bank||1);
    const side=s.bank*(swimming?.46:.14),front=swimming?.29:.12;
-   burst(p.x+side*cos(a.face)+front*sin(a.face),p.z+side*sin(a.face)-front*cos(a.face),wave,swimming?5:4,.52)
+   burst(p.x+side*cos(a.face)+front*sin(a.face),p.z+side*sin(a.face)-front*cos(a.face),level+wave,swimming?5:4,.52)
   }
  }
  return {pose,step}

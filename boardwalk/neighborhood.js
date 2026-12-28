@@ -1,3 +1,4 @@
+import {validTerrace20,poolSwimming20} from './beach-house20.js';
 import {meetKai,schoolDoor,atSchool,schoolSpot} from './school-layout.js';
 import {repairPoint} from './fishing-route5166.js?v=18cdd21ccb';
 import {atCounter,till,pickup,service} from './garage-layout.js';
@@ -35,12 +36,14 @@ export function neighborhood(env){
  const town={bar,facadesReady:block.ready,near,open,close,tick,dispose,route,collars,breeds,points,
   get entering(){return !!entry},get entrySpeed(){return entry?.speed||0},skipEntry,
   get room(){return room},
-  railPoint(p){return room?.tier===3?{x:p.x,y:sy[3],z:p.z}:block.railPoint(p)},
+  terrace20:p=>room?.tier===3&&!room.preview&&validTerrace20(p),validTerrace20,poolSwimming20,
+  get publicDeck20(){return block.publicDeck20},
+  railPoint(p){return room?.tier===3?p:block.railPoint(p)},
   present(id){return id===me||(!room?.preview||env.others.has(id))&&!env.others.get(id)?.touring},
   local:p=>shift(p,-1),world:p=>shift(p,1)
  };
  // 5.17. The story module adds its figures and badges here once it is loaded.
- town.env517={scene,cam,m,signal,refresh};
+ town.env517={scene,cam,m,signal,refresh,audio:env.audio};
  const dogs=town.dogs=companions(env,town);
  function shift(p,k){
   if(!offset||room?.preview)return p;
@@ -58,7 +61,7 @@ export function neighborhood(env){
   skipEntry();
   const tier=keys.indexOf(key);
   if(tier<1||stopped)return false;
-  // Keep the pool deck rail on the established street survey z=-27.18.
+  // Keep the villa origin stable for existing room-relative network packets.
   const next=homeRoom(scene,{tier,x:sx[tier],y:sy[tier],z:tier===3?-27.18-13.5:sz});
   Object.assign(next,{key,preview,tier});
   const before=returnTo||{...m};
@@ -95,6 +98,8 @@ export function neighborhood(env){
   if(entry)return null;
   if(!room&&!town.offPets&&town.petLesson&&dogs.mine?.visible)return station('companion','Select dog');
   if(room){
+   if(room.deck20?.wet(m))return null;
+   if(room.deck20){const seat=town.amenities?.near();if(seat)return seat}
    const closeTo=(a,d)=>distance(a,m)<=d&&Math.abs(m.y-a.y)<1.15;
    const porch=room.tier===2&&m.z>=sz+5&&m.x>=sx[2]-5.35&&m.x<=sx[2]+.05&&m.y<1.15;
    if(!room.preview&&room.tier===1&&room.extras147?.radio&&closeTo(room.extrasPoint,1.9)&&distance(room.extrasPoint,m)<Math.min(distance(room.closet,m),distance(room.exit,m)))return station('extras','Boombox');
@@ -210,7 +215,7 @@ export function neighborhood(env){
    if(room.fraction(o,hit,0,round)<1-.18/depth)return;
    d=depth;result=action
   }
-  test(room.exit,1.26,1.56,2.58,station('door',room.preview?'End preview':'Leave home'));
+  test(room.exit,room.tier===3?1.5:1.26,room.tier===3?2.72:1.56,room.tier===3?3:2.58,station('door',room.preview?'End preview':'Leave home'));
   if(!room.preview){
    if(room.extras147?.radio)test(room.extrasPoint,1.78,.86,.77,station('extras','Boombox'),Math.PI/2);
    if(room.armor){

@@ -253,7 +253,10 @@ function stitch(name){
  return canvas
 }
 export function mastery(group,fit){
- const tex=new T.CanvasTexture(textile("Mastery Cape"));tex.anisotropy=4;
+ const source=group.userData.capeSource20;
+ delete group.userData.capeSource20;
+ let tex=source?.map||new T.CanvasTexture(textile("Mastery Cape"));
+ if(!source)tex.anisotropy=4;
  const mat=new T.ShaderMaterial({uniforms:{
   yoke:{value:new T.Vector3(...(fit?.shoulders||[.1,.085,.058]))},
   back:{value:new T.Vector3(...(fit?.middle||[.125,.103,.08]))},
@@ -320,8 +323,18 @@ export function mastery(group,fit){
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(index);
  const cape=new T.Mesh(g,mat);cape.matrixAutoUpdate=cape.frustumCulled=false;cape.name='Mastery Cape';group.add(cape);
+ // The exterior owns the original canvas and GPU upload. A different
+ // outfit in the hall must never repaint or release that resident map.
+ if(source){cape.name='';cape.userData.borrowedCape=source.map}
  return (spine,time,walk,run,lift,crouched,water,name='Mastery Cape')=>{
-  if(spine&&cape.name!==name){cape.name=name;tex.image=textile(name);tex.needsUpdate=true;
+  if(spine&&cape.name!==name){cape.name=name;
+   if(cape.userData.borrowedCape){
+    if(source.name!==name){
+     delete cape.userData.borrowedCape;
+     tex=new T.CanvasTexture(textile(name));tex.anisotropy=4;
+     mat.uniforms.map.value=tex
+    }
+   }else{tex.image=textile(name);tex.needsUpdate=true}
    const rgb=crests515[name]?.[3],u=mat.uniforms.aura515.value;
    if(rgb)u.set(...[1,3,5].map(i=>parseInt(rgb.slice(i,i+2),16)/255));else u.set(0,0,0)
   }

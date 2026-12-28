@@ -49,6 +49,20 @@ export function mountWheel516(scene,options={}){
  // drawn borders so contact matches the existing half-step sound cues.
  const pegs=options.pegs||Array.from({length:12},(_,k)=>(k+.5)*Math.PI/6);
  dressWheel(root,face,pegs,!!options.canvas,options.signal);
+ // A visitor can animate the public spindle but has no player, slot,
+ // queue, telemetry, reward or sound trigger. Any real turn wins at once.
+ const key=options.canvas?'itemWheelDemo20':'prizeWheelDemo20';
+ const turn=face.userData.turn;
+ let parked=null;
+ face.userData.turn=(...rest)=>{parked=null;turn(...rest)};
+ scene.userData[key]=phase=>{
+  if(face.userData.spinning){parked=null;return}
+  if(phase===0)parked=-face.rotation.z;
+  if(parked===null)return;
+  if(phase>=1||phase<0){turn(parked);parked=null;return}
+  turn(parked+4*Math.PI*(1-(1-phase)**3))
+ };
+ options.signal?.addEventListener('abort',()=>{delete scene.userData[key]},{once:true});
  const c=signCanvas(1024,256);
  const g=c.getContext('2d'),ink=g.createLinearGradient(0,0,0,256);
  ink.addColorStop(0,'#0b2c49');ink.addColorStop(.44,'#135579');ink.addColorStop(1,'#072640');

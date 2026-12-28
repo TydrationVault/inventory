@@ -2,6 +2,9 @@ import { coach } from './coaching18.js'
 export { chart } from './chart18.js'
 
 const glyphs={
+ exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',
+ owner:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',
+ arena:'M3 18h18M3 8h18M5 5v16m14-16v16M5 13h14',
  menu:'M3 6h18M3 12h12M3 18h18', book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  map:'M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15',
  bag:'M5 21a2 2 0 0 1-2-2v-8a9 8 0 0 1 18 0v8a2 2 0 0 1-2 2zM9 4a3 3 0 0 1 6 0M7 19v-6h10v6M10 8h4',
@@ -27,7 +30,7 @@ function el(tag,cls,label=''){
  return x
 }
 function set(n,t){if(n.textContent!==t)n.textContent=t}
-export function mount(s,{A,guide,openMap,book}){
+export function mount(s,{A,guide,openMap,book,canManage,manage}){
  const root=s.v.el,find=sel=>root.querySelector(sel),click=sel=>find(sel)?.click()
  const toggle=el('button','toggle18','Menu'),list=el('nav','list18'),shell=el('div','shell18')
  toggle.setAttribute('aria-label','Menu');toggle.prepend(icon('menu'));list.setAttribute('aria-label','Boardwalk menu');list.id='actions18'
@@ -51,19 +54,30 @@ export function mount(s,{A,guide,openMap,book}){
   const b=rows[id]=el('button','row18',name);b.dataset.feature=id;b.prepend(icon(id))
   b.onclick=()=>{show(false);action();sync()};list.append(b);return b
  }
+ const hall=()=>window.hall516?.inside?window.hall516:null
+ const status=el('div','crew20'),online=el('button','online20'),total=el('b',''),admin=el('button','owner20')
+ online.append(icon('players'),total,el('span','','Players Online'))
+ online.setAttribute('aria-haspopup','dialog')
+ online.onclick=()=>{show(false);if(hall())hall().showPlayers12();else click('.bw-room')}
+ admin.append(icon('owner'),el('span','','Owner Controls'))
+ admin.setAttribute('aria-label','Owner Controls');admin.setAttribute('aria-haspopup','dialog')
+ admin.onclick=()=>{show(false);if(canManage?.())manage()}
+ admin.hidden=true;status.append(online,admin);root.append(status)
  add('book','Harbor Book',book)
+ add('arena','Arena activities',()=>hall()?.hallMenu())
  add('map','Map',()=>openMap())
  add('home','Home menu',guide)
  add('bag','Backpack',()=>click('.bb-launch'))
- add('emote','Emotes',()=>click('.bw-tools [aria-label="Emotes"]'))
+ add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
  const state=el('span','status18')
  add('guide','Guide',()=>s.compass.click()).append(state)
  add('dogs','My dogs',()=>s.paw.click())
  add('activities','Activities & wallet',guide)
  const people=el('small','')
- add('players','Players',()=>click('.bw-room')).append(people)
+ add('players','Players',()=>online.click()).append(people)
  add('settings','Settings',()=>click('.bw-top [data-a="menu"]'))
  add('controls','Controls',()=>{click('.bw-top [data-a="menu"]');click('#bw-tab-3')})
+ add('exit','Exit Arena',()=>hall()?.leave())
  add('leave','Leave Boardwalk',()=>click('.bw-top [data-a="leave"]'))
  function outside(e){
   if(!list.hidden&&!shell.contains(e.target))show(false)
@@ -86,7 +100,7 @@ export function mount(s,{A,guide,openMap,book}){
  function chatSize(){
   cancelAnimationFrame(reflow)
   reflow=requestAnimationFrame(()=>{
-   const stick=find('[data-bw-stick]'),deck=root.getBoundingClientRect()
+   const stick=find(hall()?'.hstick':'[data-bw-stick]'),deck=root.getBoundingClientRect()
    const height=stick&&stick.offsetHeight>0?deck.bottom-stick.getBoundingClientRect().top+13:0
    if(height>0){
     root.style.setProperty('--joy18',Math.ceil(height)+'px')
@@ -100,20 +114,30 @@ export function mount(s,{A,guide,openMap,book}){
  });resizer.observe(root);resizer.observe(head)
  const stick=find('[data-bw-stick]');if(stick)resizer.observe(stick)
  window.visualViewport?.addEventListener('resize',chatSize,{signal})
+ window.addEventListener('boardwalk-hall-change',chatSize,{signal})
  function sync(){
-  const inside=!!s.town.room,free=A.free(),busy=!!find('.bws-chat:not([hidden]),.bw512-tour,.bw513-live,.bw511-arcade')
+  const arena=hall(),inside=!!s.town.room,free=arena?(!arena.fighting&&!arena.menuOpen&&!s.v.win&&!s.v.menu):A.free()
+  const busy=!!find('.bws-chat:not([hidden]),.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
+  const count=String(s.v.lobby?.length||s.v.people?.size+1||1)
+  if(total.textContent!==count){
+   set(total,count);online.setAttribute('aria-label',count+' Players Online · This session')
+  }
+  status.hidden=!free||busy
+  const allowed=!!canManage?.()
+  if(admin.hidden===allowed)admin.hidden=!allowed
   if((!free||busy)&&!list.hidden)show(false)
-  shell.hidden=!free||busy||!!find('.bw-top')?.hidden
+  shell.hidden=!free||busy||(!arena&&!!find('.bw-top')?.hidden)
   if(!list.hidden){
    rows.book.hidden=!s.quests;rows.home.hidden=!inside
-   rows.guide.hidden=rows.map.hidden=inside;rows.activities.hidden=inside
-   rows.dogs.hidden=s.paw.hidden
+   rows.arena.hidden=rows.exit.hidden=!arena;rows.leave.hidden=!!arena
+   rows.guide.hidden=false;rows.map.hidden=false;rows.activities.hidden=!!(arena||inside)
+   rows.dogs.hidden=!!arena||s.paw.hidden
    set(state,s.navOff?'Off':'On');set(people,find('.bw-room span')?.textContent||'')
    rows.guide.setAttribute('aria-pressed',String(!s.navOff))
   }
-  const n=s.quests?.guide18?.()||{},route=!s.tip.hidden,active=find('.q517-hud:not([hidden])')
+  const n=s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
   cuing.sync(n)
-  panel.hidden=(!route&&!active)||(!s.request&&!inside&&s.navOff)||!free||busy||(!list.hidden&&root.clientWidth<780)
+  panel.hidden=(!route&&!active)||(!s.request&&s.navOff)||!free||busy||(!list.hidden&&root.clientWidth<780)
   if(panel.hidden){if(!details.hidden)expand(false);return}
   const own=!!(route&&(s.request||s.petGuide||inside||s.target&&n.key!==s.target&&!n.step?.ways?.some(w=>w.match?.place===s.target)))
   const name=route?s.hint.textContent.replace(/\s*· Here$|\s*\d+ m$/,'').trim():''
@@ -142,6 +166,6 @@ export function mount(s,{A,guide,openMap,book}){
    go.onclick=()=>{expand(false);own||!s.quests?s.tip.click():book()}
   }
  }
- return {sync,dispose(){resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();root.classList.remove('tidy18','choosing18')
+ return {sync,dispose(){resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
   document.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',keys,true);window.visualViewport?.removeEventListener('resize',chatSize)}}
 }

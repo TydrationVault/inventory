@@ -1,3 +1,4 @@
+import {beachBeds} from './seat-layout.js';
 import {signCanvas} from './sign-resolution.js';
 import {letter} from './label-art.js';
 import {weather} from './coast-finish.js';
@@ -23,15 +24,16 @@ function beachGuests(scene,signal,person,dispose,contact){
  const guests=[];
  people.forEach(async ([role,x,z,yaw,look],i)=>{
   try{
+   const seat=role==='lounger'?beachBeds[i]:null;
+   if(seat){x=seat.x;z=seat.z;yaw=seat.angle}
    const a=await person({top:'tee',bottom:'shorts',shoes:'sandals',...look},signal);
    if(signal.aborted){dispose(a.group);return}
-   const root=new T.Group(),pose={age:0,role};
+   const root=new T.Group(),pose={age:0,role,seat};
    a.group.userData.beachPose=pose;
    root.name='Beach • '+role;
    root.position.set(x,0,z);root.rotation.y=yaw;
    if(role==='lounger'){
-    const bed=new T.Group();bed.rotation.x=-Math.PI/2;
-    bed.position.set(0,.493,.84);bed.add(a.group);root.add(bed);
+    root.add(a.group);
     const shadow=contact(.7,2.18,.48);shadow.position.y=.359;root.add(shadow);
    }else{
     root.add(a.group,contact(.89,.68,.43))
@@ -55,7 +57,7 @@ function beachGuests(scene,signal,person,dispose,contact){
    const d=Math.hypot(g.x-cam.position.x,g.z-cam.position.z);
    const v=g.sample.set(g.x,.81,g.z).applyMatrix4(cam.matrixWorldInverse);
    g.root.visible=d<36&&v.z<.8&&!between(cam,me,g.root.position,.54,.67,1.96)&&
-    (!me||Math.hypot(g.x-me.x,g.z-me.z)>(quiet?7:.85))&&
+    (!me||Math.hypot(g.x-me.x,g.z-me.z)>(quiet?7:g.pose.seat?2.38:.85))&&
     Math.abs(v.x)<2.6-v.z/cam.projectionMatrix.elements[0]&&Math.abs(v.y)<3-v.z/cam.projectionMatrix.elements[5];
    if(!g.root.visible||g.elapsed<1/60-.0001)continue;
    g.pose.age=t+g.phase+(g.z<0?3:0);

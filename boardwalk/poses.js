@@ -119,6 +119,36 @@ export function actions(v,r,group){
    rot('Spine',X,lean);rot('Spine1',Y,yaw);rot('Spine2',Z,tilt);
    rot('Neck',X,nod-lean*.55);rot('Neck',Y,-yaw*.55)
   }
+  // Anchor the pelvis in the furniture frame, independently of avatar
+  // size. Inclined seats support the back and heels, upright ones the feet.
+  // Use the same joint targets on remote players and instanced visitors.
+  function restOnSeat(q,t){
+   const scale=group.scale,rest=q.recline;
+   const x=k*(q.dx||0)/scale.x,z=k*(q.dz||0)/scale.z;
+   const base=((q.seatHeight??.48)-group.position.y)/scale.y;
+   const dy=k*(base+.124-pos('Hips')[1]);
+   for(let j=0;j<v.body.n;j++){
+    W[16*j+12]+=x;W[16*j+13]+=dy;W[16*j+14]+=z
+   }
+   const breath=.011*sin(1.46*t);
+   if(rest){
+    rot('Hips',X,q.flat?-1.56:-.807);
+    body(.034+breath,0,0,q.flat?-.54:.111);
+    rot('Neck',Y,.107*sin(.65*t));
+    for(const [s,g] of both){
+     reach(s+'UpLeg',s+'Leg',s+'Foot',[x+.128*g,base+.124,z+.836+.023*g],[g*.104,1,.16]);
+     direct(s+'Foot',s+'ToeBase',[g*.104,.88,.536]);
+     arm(s,[x+g*.264,base+.158,z+(q.flat?-.246:.098)+g*.037],[0,-.21,1],.13)
+    }
+   }else{
+    body(.082+.163*sin(Math.PI*k)+breath,.042*sin(t*.58),0,.048+.025*sin(t*1.2));
+    for(const [s,g] of both){
+     reach(s+'UpLeg',s+'Leg',s+'Foot',[x+.138*g,.109+(q.footrest||0)/scale.y,z+.483+.023*g],[g*.075,.32,1]);
+     direct(s+'Foot',s+'ToeBase',[.077*g,-.48,.846]);
+     arm(s,[x+.197*g,base+.242,z+.318+.018*g],[-.29*g,-.411,1],.13)
+    }
+   }
+  }
   function crouch(drop,shift=0,slide=0){
    // Drop and slide already include the blend. Solve the planted feet
    // fully here so they stay above the floor midway through sitting.
@@ -191,21 +221,16 @@ export function actions(v,r,group){
    if(role==='day'){
     const m=group.userData.beachPose.motion;
     if(m.seat){
-     const dy=(.48-group.position.y)/group.scale.y+.124-pos('Hips')[1];
-     for(let i=0;i<v.body.n;i++)W[16*i+13]+=dy;
-     body(.092+.033*sin(t*1.18),.081*sin(t*.59),.019*sin(t*.73),.061+.033*sin(t*1.52));
-     rot('Neck',Y,.24*sin(t*.61));
-     for(const [s,g] of both){
-      reach(s+'UpLeg',s+'Leg',s+'Foot',[.138*g,.109,.461+.056*g],[g*.075,.32,1]);
-      direct(s+'Foot',s+'ToeBase',[.077*g,-.48,.9]);
-      arm(s,[.188*g,.707+.012*g*sin(t*1.2),.304+.035*g],[-.27*g,-.41,1],.14)
-     }
+     k=smooth(m.seat);restOnSeat(m,t);
     }else if(m.browse){
      k=m.browse;
      const reach=.5+.5*sin(2.25*t);
      body(.047+.056*reach,.15*sin(t*1.31),-.029,.11*sin(t*1.65));
      rot('Neck',Y,.23*sin(t*1.04));
-     arm('Right',[-.237-.107*reach,1.012+.21*reach,.219+.225*reach],[.18,-.44+.66*reach,1],.34)
+     if(m.pull){
+      const v=m.pull;
+      arm('Right',[-.234,1.19+Math.sin(v*6.28)*.37,.279+.318*sin(v*3.14159)],[.31,-.21,1],.17)
+     }else arm('Right',[-.237-.107*reach,1.012+.21*reach,.219+.225*reach],[.18,-.44+.66*reach,1],.34)
     }else if(m.ready||m.crouch||m.jump){
      if(m.crouch)crouch(m.crouch);
      if(m.jump>0)for(const [s,g] of both){
@@ -266,14 +291,7 @@ export function actions(v,r,group){
      arm(side,[armX,armY,armZ],[-rest*(g>0?1:0),-.7*(1-sit),.78-.77*rest*(g>0?1:0)],.09)
     }
    }else if(role==='lounger'){
-    body(.064+.009*sin(t*1.4),0,0,.132);
-    rot('Neck',Y,.23*sin(.68*t));
-    for(const [side,g] of both){
-     direct(side+'UpLeg',side+'Leg',[g*.065,-1,g===1?.18:.035]);
-     direct(side+'Leg',side+'Foot',[g*.054,-1,g===1?-.163:-.038]);
-     direct(side+'Foot',side+'ToeBase',[g*.28,-.73,.76]);
-     arm(side,g<0?[-.233,.875,.012]:[.073,1.015,.158+.007*sin(t*1.4)],g<0?[0,-1,.2]:[-1,-.27,0],.09)
-    }
+    restOnSeat(group.userData.beachPose.seat,t);
    }else if(role==='builder'){
     const scoop=.5+.5*sin(2.4*t),pat=.5+.5*sin(5.6*t);
     crouch(.57+.052*scoop,.018);
@@ -601,20 +619,7 @@ export function actions(v,r,group){
     break;
    case 'sit':
     if(group.userData.bench){
-     // Ease the hips onto the seat, keeping the feet below the knees.
-     // The network position remains on the pedestrian side of the bench.
-     const bench=group.userData.bench,p=group.parent.position,scale=group.scale;
-     const x=k*(bench.x+Math.max(-.546,Math.min(.546,p.x-bench.x))-p.x)/scale.x;
-     const z=k*(bench.z-p.z)/scale.z,dy=k*((.48-group.position.y)/scale.y+.124-pos('Hips')[1]);
-     for(let j=0;j<v.body.n;j++){
-      W[16*j+12]+=x;W[16*j+13]+=dy;W[16*j+14]+=z
-     }
-     body(.091+.168*sin(Math.PI*k),0,0,.053+.034*sin(t*2));
-     for(const [s,g] of both){
-      reach(s+'UpLeg',s+'Leg',s+'Foot',[x+.138*g,.109,z+.492],[g*.075,.32,1]);
-      direct(s+'Foot',s+'ToeBase',[.077*g,-.48,.846]);
-      arm(s,[x+.207*g,.711,z+.341],[-.29*g,-.411,1])
-     }
+     restOnSeat(group.userData.bench,t);
      break
     }
     crouch(.815*k,0,k*.8);

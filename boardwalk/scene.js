@@ -1,3 +1,4 @@
+import {shoreDepth,shelfLength} from './shore-depth20.js';
 import {atmosphere,hazeDensity,oceanGrid,solarBounds} from './horizon16.js';
 import {sunlight,sky15} from './sky15.js';
 export {sun518} from './sky15.js';
@@ -153,7 +154,7 @@ export async function coast(scene,renderer,signal){
  let {triangles,showStreet}=avenue(scene,lightPier(scene,xyz,oldCoast,uniform));
  triangles=moveFleet(xyz,c,normals,triangles,scene);
  // The sea is transparent. Carry the timber piles down through the sloping sand.
- const seabed=z=>-Math.min(9,Math.max(0,(z-60.09)*.39))-.035;
+ const seabed=z=>-shoreDepth(z)-.035;
  for(let i=0;i<xyz.length;i+=3){
   const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
   if(z>62&&Math.abs(x)<17&&(y===0||Math.abs(y+.23)<.001))xyz[i+1]=seabed(z)-.15;
@@ -480,7 +481,7 @@ export async function coast(scene,renderer,signal){
  // with matching elevation. Keep the original caustics below the surface.
  const bottom=new T.PlaneGeometry(320,140,1,1);bottom.rotateX(-Math.PI/2);
  const attr=bottom.attributes.position;
- for(let i=0;i<attr.count;i++){const z=[60.09+9/.39,455][i>>1];attr.setZ(i,z);attr.setY(i,sandBottom(z))}
+ for(let i=0;i<attr.count;i++){const z=[60.09+shelfLength,455][i>>1];attr.setZ(i,z);attr.setY(i,sandBottom(z))}
  const reef=new T.Group();scene.add(reef);
  const bed=new T.Mesh(bottom,new T.ShaderMaterial({uniforms:uniform,vertexShader:vert,fragmentShader:`
  varying vec3 wp;uniform float time;
@@ -759,7 +760,7 @@ function reefSchool(parent,seaLevel){
    body.visible=Math.abs(p.x-ox)<34&&Math.abs(p.z-oz)<31;
    if(!body.visible)continue;
    const u=t*speed+phase,a=radius*Math.cos(u),b=radius*.47*Math.sin(u);
-   const x=ox+a,z=oz+b,y=Math.max(-depth+.33*Math.sin(.74*t+lean),.43-Math.min(9,(z-60.09)*.39));
+   const x=ox+a,z=oz+b,y=Math.max(-depth+.33*Math.sin(.74*t+lean),.43-shoreDepth(z));
    body.position.set(x,y,z);
    // Slip to either side of the piles as a school passes below the pier.
    const q=Math.hypot(x,z-centerZ);

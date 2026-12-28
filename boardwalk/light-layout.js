@@ -26,10 +26,10 @@ export const keepOpen=[
  footprint(vaultCenter.x,vaultCenter.z,2,3.81,2.38,6.75),
  // Canopy valances extend past the solid back corners.
  ...[-1,1].flatMap(s=>(s<0?[69,77,85,93]:[69,77,83,93]).map(z=>
-  footprint(s*(z===93&&s<0?6.9:4.7),z,2,z===93&&s<0?3.79:1.65,z===83?1.972:2.502,5.213)))
+  footprint(s*(z===93&&s<0?6.9:4.7),z,2,z===93&&s<0?3.79:1.65,z===93&&s>0?3.05:z===83?1.972:2.502,z===93&&s>0?6.32:5.4)))
 ];
 reserved.place('Structures, signs and pedestrian access',keepOpen);
-export const poleBox=([x,z,h,H])=>[x-.106,x+.106,z-.106,z+.106,h,H+.136];
+export const poleBox=([x,z,h,H])=>[x-.125,x+.125,z-.125,z+.125,h,H+.136];
 const reserve=(id,point,range)=>reserved.along(id,point,q=>[poleBox(q)],range);
 const front=(x,height=5.283)=>reserve('Seaward '+x,d=>x+d>=-123.8&&x+d<=89.8&&[x+d,-1.102,promenadeY,height]);
 const curb=x=>reserve('Curb '+x,d=>x+d>=-123.8&&x+d<=89.8&&[x+d,promenadeBack(x+d)+.177,promenadeY,5.26]);

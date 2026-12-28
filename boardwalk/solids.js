@@ -27,7 +27,12 @@ export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.1
 export default [
  ...[...floods.slice(0,6),...gantry].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
  ...amenitySolids,
- ...streetBeds.map(([x,w,h])=>[x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,h?h+1.7:1.1]),
+ // The rim is 41 cm and the soil 43 cm. Flower heads bend under
+ // foot. Only the actual palm trunk should obstruct a jump above it.
+ ...streetBeds.flatMap(([x,w,h])=>[
+  [x-w/2-.041,x+w/2+.041,-17.405,-16.54,0,.427,'street'],
+  ...(h?[[x-.222,x+.222,-17.193,-16.755,.36,h+.36]]:[])
+ ]),
  ...dockSolids,...fairSolids,...sandSolids,
  ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.28-.22,s*5.28+.22,z-.83,z+.83,2,2.95])) ,
  ...pierPiles.map(([x,z])=>[x-.18,x+.18,z-.18,z+.18,0,1.96]),
@@ -61,7 +66,7 @@ export default [
  ...wayposts.map(x=>[x-.143,x+.143,-17.343,-17.057,0,3.64]),
  ...[-32,16.5,32.5].flatMap(streetBench),
  // Only the edges of the three shallow stairways are solid.
- ...flights.flatMap(([l,r,a,b])=>[l+.085,r-.085].map(x=>[x-.074,x+.074,a-.064,b+.064,0,1.38])),
+ ...flights.flatMap(([l,r,a,b])=>[l+.085,r-.085].map(x=>[x-.074,x+.074,a-.064,b+.064,0,1.38,'wood'])),
  // Telescopes, beach prop and gate
  [2.39,2.99,57.74,58.26,3.15,4.82],
  [-2.99,-2.39,49.74,50.26,3.15,4.82],

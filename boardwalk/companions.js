@@ -309,11 +309,12 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
    const floor=under?dryPassage:outside?street.surface:surface,footing=under?dryPassage:outside?street.valid:valid;
    // The pet stays equipped. Suppress the rig and its network trail together
    // until the owner lands. A lower passage under the deck is still dry.
-   if(!town.room||outside){
+   const poolAway=!!(town.room?.deck20&&!outside&&(town.room.deck20.wet(o)||self&&town.room.deck20.climbing));
+   if(!town.room||outside||poolAway||p.away&&town.room?.deck20){
     const actor=self?player:others.get(id),surf=town.surf;
     const away=self?surf?.patrol?.riding||surf?.wet&&!surf.sea?.lower||surf?.sea?.climbing:
      actor.atSea19||actor.ride518||actor.touring;
-    if(away||!footing(o.x,o.z,o.y)||p.away&&actor.air?.flying){
+    if(poolAway||away||!footing(o.x,o.z,o.y)||p.away&&actor.air?.flying){
      if(self){cmd='';prior='';last=-1}
      g.visible=false;p.away=true;p.aim=null;p.a=null;p.end=0;p.trail.length=0;
      continue

@@ -79,30 +79,9 @@ export function harborSpeech({S,A,folk,known,sorted,current,hint,lockLine,signal
   else lines=q?.state==='open'?[...banter[id],'Up for another story?']:banter[id];
   const i=((last.get(key)??-1)+1)%lines.length;last.set(key,i);return lines[i]
  }
- let near='',check=0,expires=0,frame=0,utterance=null,projected=null,view=null,inside=false;
+ let near='',check=0,expires=0,frame=0,projected=null,view=null,inside=false;
  function hush(){
   cancelAnimationFrame(frame);frame=0;word.hidden=true;
-  if(utterance){
-   const u=utterance;utterance=null;
-   if(window.speechSynthesis?.speaking&&u===playing)try{speechSynthesis.cancel()}catch{}
-  }
- }
- let playing=null;
- function read(line,id){
-  const audio=S.v.set,voices=window.speechSynthesis;
-  if(!audio||audio.muted||!voices||voices.speaking||voices.pending||!window.SpeechSynthesisUtterance)return;
-  try{
-   // Restrict narration to an installed English voice. Never send text to a speech service.
-   const voice=voices.getVoices().find(v=>v.localService&&v.lang.startsWith('en'));
-   const volume=Math.min(1,(audio.master??80)*(audio.effects??75)/10000);
-   if(!voice||volume<=0)return;
-   const u=new SpeechSynthesisUtterance(line);
-   u.voice=voice;u.lang=voice.lang;u.volume=volume;
-   u.pitch=1+(Object.keys(folk).indexOf(id)%5-2)*.08;
-   u.onstart=()=>{playing=u};
-   u.onend=u.onerror=()=>{if(playing===u)playing=null;if(utterance===u)utterance=null};
-   utterance=u;voices.speak(u)
-  }catch{}
  }
  function project(){
   const now=performance.now(),cam=view;
@@ -139,7 +118,7 @@ export function harborSpeech({S,A,folk,known,sorted,current,hint,lockLine,signal
   if(ctx.key===near||dist>4.6)return;
   hush();near=ctx.key;inside=inHall;view=coach?.camera||env.cam;projected=coach?.position||folk[id].mark;
   const line=choose(id,ctx);
-  word.textContent=line;expires=now+4650;project();read(line,id)
+  word.textContent=line;expires=now+4650;project();if(!word.hidden)env?.audio?.chatter?.(id)
  }
  signal.addEventListener('abort',()=>{hush();style.remove();word.remove()},{once:true});
  return {choose,tick}

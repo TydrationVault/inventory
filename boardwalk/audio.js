@@ -1,3 +1,4 @@
+import {chatterProfile,chatterClip} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
@@ -440,13 +441,25 @@ export function soundscape(signal,settings,ctx,places=null){
   visitors.gain.cancelScheduledValues(ac.currentTime);
   visitors.gain.setTargetAtTime(quiet?0:1,quiet?ac.currentTime:Math.max(unmuteAt,ac.currentTime),.025);
  }
+ let chatCount=0,nextChat=0;
+ function chatter(id,volume=.58,guest=false){
+  if(dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
+     ac.state!=='running'||focusKey||arenaMode==='fight'||guest&&!visitorOpen||
+     ac.currentTime<Math.max(voiceFree,visitorEnd,nextChat))return;
+  const {base,shape}=chatterProfile(id,chatCount++);
+  const key='reaction-'+base+'-'+shape;
+  const clip=clips[key]??=chatterClip(ac,base,shape);
+  const end=play(key,guest?visitors:feet,0,clip.duration,.012,.044,.94+Math.random()*.12,volume);
+  nextChat=end+1.6;
+  if(guest)visitorEnd=end;else voiceFree=end
+ }
  function visitor(n,volume){
   const key='visitor5165-'+n;
   if(!visitorOpen||dead||!clips[key]||signal.aborted||document.hidden||arenaMode||voiceFree>ac.currentTime||focusKey||
      settings.muted||!settings.effects||!settings.master||ac.state!=='running')return;
   visitorEnd=play(key,visitors,0,clips[key].duration,.005,.09,1,volume)
  }
- return {ping173,visitor,hushVisitors,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {ping173,chatter,visitor,hushVisitors,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

@@ -124,9 +124,9 @@ function crew(env,onReady,town){
   }).catch(e=>{if(!signal?.aborted)console.warn('Story figure',e.message)})
  }
  // The two keepers who had no name yet get a small plate under their awning.
- for(const [name,x,y,z,face] of [['Marlow',3.08,4.15,83,-PI/2],['Rosie',...trainer149.at(0,.2).flatMap((v,i)=>i?[v]:[v,4.58]),trainer149.yaw]]){
+ for(const [name,x,y,z,face] of [['Marlow',3.08,4.14,83,-PI/2],['Rosie',...trainer149.at(0,.18).flatMap((v,i)=>i?[v]:[v,4.45]),trainer149.yaw]]){
   const plate=new T.Group();plate.position.set(x,y,z);plate.rotation.y=face+PI;root.add(plate);
-  sign(plate,.98,.27,0,0,0,name)
+  sign(plate,1.15,.30,0,0,0,name)
  }
  function seen(x,y,z,far,margin){
   probe.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);

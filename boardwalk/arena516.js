@@ -6,7 +6,7 @@ import {metalType} from './metal-type.js?v=7f56554600';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {amount,radial} from './controls.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
-import {arenaFront,arenaDeck,turnbuckles,joinSignage,finishBatch,venueShared,disposeVenueMaterial,drape} from './coast-arena.js';
+import {arenaFront,arenaDeck,slidingLeaves,concessions20,turnbuckles,joinSignage,finishBatch,venueShared,disposeVenueMaterial,drape} from './coast-arena.js';
 import {coastInk} from './coast-finish.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
 import {batch} from './tackle.js?v=2612271115';
@@ -28,7 +28,7 @@ function free(o){
   // Avatar textures are shader uniforms. The club floor shares its map
   // with the trim, and all sections share one spectator atlas.
   for(const map of [m.map,m.uniforms?.map?.value,m.uniforms?.finishes?.value]){
-   if(!map||maps.has(map))continue;
+   if(!map||maps.has(map)||n.userData.borrowedCape===map)continue;
    maps.add(map);map.dispose();
    if(map.isCanvasTexture&&!map.userData?.heroSource)map.image.width=map.image.height=0
   }
@@ -128,7 +128,25 @@ function fightNight(f){
 
 function facade(scene){
  const f=group(scene,22,0,-27.48),{shell:b,lights:e,finish}=arenaFront(f);
- b.box(0,4.64,-8.95,17.1,9.28,17.9,0x102438);
+ const door=slidingLeaves(f);
+ f.userData.door=door;door.position(0);
+ // A real opening and recessed lobby behind the leaves, rather than
+ // animating handles against an opaque full-width reflection panel.
+ b.box(0,4.64,-11.45,17.1,9.28,12.9,0x102438);
+ b.box(0,6.68,-2.5,17.1,5.2,5,0x102438);
+ b.box(0,-.069,-2.5,5.35,.155,5.12,0x293649);
+ b.box(0,2.02,-4.922,4.94,4,.122,0x162237);
+ board(f,0,2.414,-4.85,3.66,.91,'RINGSIDE','T R A I N E R   /   F R U I T   B A R',0,'#8af1eb');
+ for(const s of [-1,1]){
+  b.box(s*5.575,2.04,-2.753,5.95,4.08,4.489,0x152a42);
+  e.box(s*2.274,.021,-2.47,.052,.02,4.805,0xf1cf85);
+  for(let j=1;j<=5;j++){
+   const z=-j*.899;
+   e.box(s*2.55,2.025,z,.042,4,.056,0xfbd987);
+   e.box(s*1.269,4.032,z,2.55,.03,.058,0xffe4a2)
+  }
+ }
+ for(let i=0;i<3;i++)for(const s of [-1,1])e.tube(0,.038,-1-i*1.28,s*.523,.038,-.66-i*1.28,.032,.032,0xe7b568);
  b.box(0,6.56,.36,14.23,3.5,.5,0x091525);
  for(let i=-35;i<=35;i++){
   b.box(i*.23,6.73,.03,.07,4.94,.1,i%3?0x17374d:0x245066);
@@ -151,11 +169,6 @@ function facade(scene){
     e.box(s*(8.26-.29*i),6.61-.2*i,.63,.063,5.74-.52*i,.05,0xddac5f)
    }
   }
-  b.box(s*1.42,1.992,.139,2.77,3.94,.236,0x313f48);
-  for(let j=0;j<2;j++){
-   b.tube(s*(.25+j*.061),1.08,.407,s*(.25+j*.061),1.94,.407,.033,.033,0xd7ab60,10);
-   for(let h of [1.08,1.94])b.tube(s*(.25+j*.061),h,.307,s*(.25+j*.061),h,.413,.035,.035,0xf0bd75,10)
-  }
   b.box(s*5.47,.41,.17,4.2,.82,.27,0x1a3143);
   e.box(s*5.47,.783,.331,4.17,.046,.046,0xb9883b);
   for(let i=-2;i<=2;i++)b.box(s*5.47+i*.963,2.48,.318,.06,3.39,.072,0x815d2e);
@@ -164,7 +177,7 @@ function facade(scene){
   metalType(e,s>0?'RINGSIDE':'TRAINING',s*5.47,2.55,.434,2.85,.428,.068,.105,true);
   metalType(e,s>0?'SPECTATORS':'HEROES / XP',s*5.47,2.13,.434,2.36,.15,.031,.52,true)
  }
- painted(f,[0,2.04,.283],15.24,4.06,0,(g,w,h)=>{
+ const reflections=(g,w,h)=>{
   const glass=g.createLinearGradient(0,0,0,h);
   ['#204369','#624f74','#ffa166','#394055','#121f32'].forEach((v,i)=>glass.addColorStop([0,.38,.45,.53,1][i],v));
   g.fillStyle=glass;g.fillRect(0,0,w,h);
@@ -178,8 +191,11 @@ function facade(scene){
    g.fillStyle=i%3?'#b1dbfa0f':'#b9d9ff1c';g.beginPath();
    const x=i*57-62;g.moveTo(x,0);g.lineTo(x+11,0);g.lineTo(x+112,h);g.lineTo(x+87,h);g.fill()
   }
- });
- b.box(0,2,.31,.062,4.16,.041,0x93703c);
+ };
+ for(const s of [-1,1]){
+  painted(f,[s*5.264,2.04,.283],4.779,4.06,0,reflections,[512,384]);
+  painted(door.leaves[+(s>0)],[0,2.114,.054],2.441,3.398,0,reflections,[384,512])
+ }
  for(const [w,h,z] of [[16.13,4.49,1.06],[10.15,4.33,1.24],[7.39,4.17,1.54]]){
   b.box(0,h,z*.5,w,.212,z,0x192b3a);e.box(0,h-.051,z,w,.051,.031,0xdeba77)
  }
@@ -215,7 +231,8 @@ function ok(x,z,height){
  if(height>0)return stairs(z)&&a>=stepX-.5&&a<=upperX+.35;
  if(z<seatFront+.42&&a>1.68&&a<10.64||a>tableX-1.06&&a<tableX+2.19&&b<3.72||z<11.04&&z>ringZ&&Math.abs(a-8.24)<1.13)return false;
  if(a>seatX-.86&&a<seatX+4.9&&z>seatZ-.9&&z<seatZ+.98)return false;
- if(Math.abs(a-counterX)<2.86&&z>counterZ-.98)return false;
+ if(Math.abs(a-counterX)<2.86&&z>counterZ-(x>0?1.063:.98))return false;
+ if(x>0&&Math.hypot(Math.abs(x-counterX)-1.59,z-counterZ+1.217)<.667)return false;
  if(a<3.0&&z>entry-1.21)return true;
  if(a<3.88&&z>entry-.56||a>3.88&&z>counterZ-.94)return false;
  if(d>-.41)return false;
@@ -241,7 +258,8 @@ function cameraSolids(){
   box(s*6.15,0,seatFront-2.81,8.32,3.73,5.68);
   box(s*(tableX+.49),0,0,2.48,1.59,6.4);
   box(s*8.24,0,9.91,1.47,.98,1.56);
-  box(s*counterX,0,counterZ+.58,4.9,4.23,2.54);
+  box(s*counterX,0,counterZ+.58,5.05,4.23,2.54);
+  box(counterX+s*1.59,0,counterZ-1.217,.643,.87,.643);
   box(s*12.75,0,entry+3,18.84,upperY-.01,6.5);
   box(s*(seatX+2.02),0,seatZ+.08,5.02,1.38,1);
   box(s*(upperX+3),0,0,6,upperY,2*halfZ);
@@ -628,12 +646,19 @@ function painted(parent,at,w,h,yaw,bake,dims=[1024,256],flat=false,transparent=f
 }
 function furnishing(room,steel,led,fit){
  for(const side of [-1,1]){
-  const desk=side*counterX,accent=side>0?0xf5957c:0x75c8cc,oak=0x704133;
+  const desk=side*counterX,oak=0x704133;
   // Box seats are individual upholstered chairs, with piping, arms and brass feet.
   for(let i=0;i<5;i++){
    const x=side*(seatX+i*1.01);
    steel.box(x,.089,seatZ,.62,.18,.6,rim);
    steel.box(x,.039,seatZ,.61,.051,.58,metal);
+   // Cushion top is .18 m above a .55 m chair. Bring the foot plates
+   // up with it so the sitter's shins clear the front upholstery.
+   fit.oak.box(x,.275,seatZ-.617,.662,.054,.311,oak);
+   for(const s of [-1,1]){
+    fit.brass.tube(x+s*.246,.197,seatZ-.306,x+s*.246,.252,seatZ-.625,.025,.025,0xd4a568);
+    fit.brass.box(x,.301,seatZ-.615+s*.118,.667,.009,.022,0xdba758)
+   }
    // Bay Villa lounge seat, reupholstered in club leather. The
    // mounting plate keeps the cushion at the same height as the sit pose.
    const hide=side>0?0x802c47:0x195773;
@@ -647,77 +672,10 @@ function furnishing(room,steel,led,fit){
    for(const h of [.586,.88])fit.brass.tube(x-.342,h,seatZ+.451,x+.342,h,seatZ+.451,.006,.006,0xc69e69,5);
    for(const j of [-1,1])fit.brass.tube(x+j*.342,.586,seatZ+.451,x+j*.342,.88,seatZ+.451,.006,.006,0xc69e69,5);
   }
-  {
-  const steel=batch(),led=batch(),station=group(room,desk,0,counterZ),
-   wood=batch(),stone=batch(),burnished=batch();
-  station.rotation.y=pi;const roomBack=group(station,-desk,0,-counterZ);
-  // A bronze underlit worktop, fluted timber and back bar.
-  steel.box(desk,3.68,counterZ+.42,4.88,1.042,.289,midnight);
-  for(const front of [1])board(roomBack,desk,3.68,counterZ+(front>0?.573:-1.765),4.77,.98,side>0?'AFTERGLOW':'TRAINER',side>0?'F R U I T   B A R':'H E R O E S   /   X P',front>0?0:pi,side>0?'#ffb39f':'#a9f4ed',768);
-  steel.box(desk,2.075,counterZ-1.54,4.78,4.18,.44,0x142839);
-  steel.box(desk,.526,counterZ,4.75,1.07,.98,0x2f1e26);
-  for(let x=-15;x<=15;x++)wood.box(desk+.147*x,.551,counterZ+.5,.11,.818,.051,[0x734833,0x583629,0x915535][(x+15)%3]);
-  for(let s of [-1,1]){
-   const x=desk+2.301*s;
-   wood.box(x,1.608,counterZ-1.22,.152,3.14,.151,oak);
-   steel.tube(x,.08,counterZ+.46,x,3.134,counterZ+.46,.062,.062,0xd8aa61,10);
-   steel.box(x,1.9,counterZ-1.115,.033,2.26,.018,accent)
-  }
-  stone.box(desk,1.098,counterZ,4.88,.129,1.086,0xcac3af);
-  stone.box(desk,1.175,counterZ,4.91,.029,1.11,0xeeead9);
-  burnished.box(desk,1.099,counterZ+.546,4.91,.023,.016,0xdab069);
-  for(let j of [-1,1]){
-   // Mediterranean Villa pendant with a shortened stem below the soffit.
-   const x=desk+1.64*j;
-   fit.halos.push([desk-1.64*j,2.41,counterZ-.092,.82,0xffcb88]);
-   fit.pendant((a,v,c)=>[x+a,v<=.25?2.43+v:2.68+(v-.25)*.242,counterZ+.092+c],
-    [[burnished,0x896538],[led,side>0?0xffca8d:0xffe2bc]]);
-   for(const y of [2.435,2.669])burnished.tube(x,y,counterZ+.092,x,y+.019,counterZ+.092,.257,.256,0xcda165,16);
-   burnished.tube(x,2.68,counterZ+.092,x,2.75,counterZ+.092,.056,.034,0xbf934d,10);
-   led.tube(x,2.413,counterZ+.092,x,2.432,counterZ+.092,.177,.177,0xffefca,12)
-  }
-  for(let y of [.149,.973,1.057])led.box(desk,y,counterZ+.544,4.771,.028,.019,y===.973?accent:0xbc9459);
-  wood.box(desk,3.095,counterZ-.378,4.88,.132,1.877,oak);
-  led.box(desk,3.073,counterZ+.564,4.88,.029,.013,0xcaad73);
-  for(let j=-2;j<=2;j++)led.tube(desk+j*.914,3.054,counterZ-.133,desk+j*.914,3.009,counterZ-.133,.092,.092,0xffe4b7);
-  painted(roomBack,[desk,.556,counterZ+.558],2.55,.584,0,(g,w,h)=>{
-   g.fillStyle='#102433';g.fillRect(0,0,w,h);
-   g.lineWidth=4;g.strokeStyle='#d8bc86';g.strokeRect(7,7,w-14,h-14);
-   g.fillStyle='#f3d9b2';g.font='bold 51px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(side>0?'FRUIT BAR':'TRAINING',w/2,h/2+3,303);
-   crest(g,57,h/2,46,'#c49865');crest(g,w-57,h/2,46,'#c49865')
-  },[512,128]);
-  for(let shelf=0;shelf<2;shelf++){
-   const y=1.399+shelf*.739,z=counterZ-1.129;
-   wood.box(desk,y-.056,z,4.54,.104,.356,oak);
-   led.box(desk,y-.029,z+.18,4.47,.014,.018,0xffdfa0);
-   for(let i=-3;i<=3;i++){
-    const x=desk+i*.565;
-    if(side>0){
-     const c=[0xd4513f,0xd3ab41,0x6a9657,0xc64672,0xf09c42][(i+shelf+4)%5],h=.351+((i+3)%3)*.047;
-     const cylinder=(low,high,a,b,shade=c)=>steel.tube(x,y+low,z,x,y+high,z,a,b,shade,10);
-     cylinder(0,.046,.091,.117);cylinder(.046,h-.08,.117,.117);
-     cylinder(h-.08,h,.117,.05);cylinder(h,h+.082,.05,.05);
-     cylinder(.127,.254,.119,.119,0xf5e7c8);cylinder(.117,.13,.119,.119,0x324043);
-     cylinder(h+.082,h+.118,.055,.055,0xecc894)
-    }else{
-     const c=[0xeab14b,0xaea6ac,0xa5643c][(i+3+shelf)%3];
-     steel.box(x,y+.046,z,.212,.092,.171,midnight);
-     steel.box(x,y+.047,z+.084,.133,.046,.015,c);
-     steel.tube(x,y+.09,z,x,y+.249,z,.087,.032,c,10);
-     steel.tube(x,y+.234,z,x,y+.33,z,.046,.128,c,12);
-     steel.tube(x,y+.33,z,x,y+.437,z,.128,.151,c,12);
-     for(let s of [-1,1]){
-      steel.tube(x+.137*s,y+.397,z,x+.199*s,y+.388,z,.016,.016,c,5);
-      steel.tube(x+.19*s,y+.388,z,x+.104*s,y+.295,z,.016,.016,c,5)
-     }
-    }
-   }
-  }
-  houseFinish(wood.mesh(roomBack),fit.map,'oak');
-  houseFinish(stone.mesh(roomBack),fit.map,'stone');
-  houseFinish(burnished.mesh(roomBack),fit.map,'brass');
-  finishBatch(steel,roomBack,'metal');finishBatch(led,roomBack,'glow');
-  }
+  const fruit=side>0,station=concessions20(room,desk,counterZ,fruit);
+  const title=fruit?'AFTERGLOW':'TRAINER';
+  board(station,0,fruit?3.593:3.582,fruit?.473:.601,fruit?3.34:3.678,.803,title,fruit?'F R U I T   B A R':'H E R O E S   /   X P',0,fruit?'#ffb39f':'#82f6ff',1024).plate.name=title;
+  for(const s of [-1,1])fit.halos.push([desk+1.47*s,fruit?2.453:1.525,counterZ-.184,.8,fruit?0xff855f:0x66e8f9]);
   // Hang the pennants on the inner truss. The entire hem clears the
   // highest portal and the raked corner wall, including at grazing angles.
   const railZ=-rowZ+.82, barY=13.03;
@@ -1645,7 +1603,8 @@ export function arenaFacade(env){
  let turn=0,look=0,boom=0,revision=-1,padIndex=null,help=false,zoom=0,zoomTarget=0;
  const node=(parent,tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;parent?.append(e);return e};
  const btn=(p,t,f,cls)=>{const b=node(p,'button',cls,t);b.type='button';b.onclick=async()=>{if(b.disabled)return;try{b.disabled=true;await f()}catch(e){hint(e.message||'Please try again')}finally{b.disabled=false}};return b};
- const mounted=()=>doc.classList.contains('ashop516')||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open,.t2-sheet[aria-modal=true]');
+ const blocked=()=>!!document.querySelector('#bw.choosing18,#bw .bws-chat:not([hidden]),#bw .bw-pan');
+ const mounted=()=>blocked()||doc.classList.contains('ashop516')||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open,.t2-sheet[aria-modal=true]');
  function release(){
   walk=[0,0];keys.clear();endLook();stick=pinch=null;fingers.clear();turn=look=0;
   if(joy)joy.style.transform=''
@@ -1699,12 +1658,13 @@ export function arenaFacade(env){
   refreshDuel=null;inside=false;stopped=true;clearInterval(pvpLoop);clearTimeout(rankLoop);clearTimeout(fade);
   release();stands?.close();stands=null;env.audio?.arena516?.('');doc.classList.remove('ah516','acombat516');
   api.leave();layer?.remove();stage?.clear();free(hall.room);models.clear();
+  window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:false}}));
   // The stage closure owns the mount and its entire parent scene.
   stage=local=hall=null;calls++
  }
  function place(where,watch){
   if(!inside)return;
-  hide();pose=where;viewId=watch||'';
+  hide();actedAt=0;pose=where;viewId=watch||'';
   // Spectator seats 5166. The old alternation placed consecutive
   // visitors 45 metres apart on opposite sides of the upper gallery.
   // The two staggered rows share one viewing section between stairways.
@@ -1725,7 +1685,13 @@ export function arenaFacade(env){
     const seated=occupied.find(p=>p.pose==='sit');
     if(seated)order.sort((a,b)=>Number(points[a][0]*seated.x<0)-Number(points[b][0]*seated.x<0))
    }
-   seat=order.find(open)??i;
+   // An approach from the aisle should take the nearest free chair.
+   const here=local.pivot.position;
+   if(!rail&&Math.abs(here.z-seatZ)<2.28&&Math.abs(here.x)>3.76)
+    order.sort((a,b)=>Math.abs(points[a][0]-here.x)-Math.abs(points[b][0]-here.x));
+   const reserved=order.find(open);
+   if(reserved==null){pose='walk';hint('Those seats are taken. Try the other section.');return}
+   seat=reserved;
    localPos(...points[seat])
   }else{
    // Land between the two banks, clear of the challenge pad. The
@@ -1979,12 +1945,23 @@ export function arenaFacade(env){
  function zoomFight(step){if(fighting)fightLens=cut(fightLens+step,0,4)}
  function centreSeat(){
   angle=pose==='sit'?0:Math.sign(local.pivot.position.x)*1.17;
-  tilt=pose==='sit'?.193:.364;watchingZoom=zoomGoal=1;turn=look=panX=panZ=frameWidth=0;
+  tilt=pose==='sit'?.248:.364;watchingZoom=zoomGoal=1;turn=look=panX=panZ=frameWidth=0;
   release()
  }
  function zoomBy(delta){
   if(watching())zoomGoal=cut(zoomGoal*Math.exp(delta),.37,1.81);
   else zoomTarget=cut((zoomTarget||standardRadius())*Math.exp(delta),1.65,9)
+ }
+ function settleBar(x){
+  if([...peers.values()].some(p=>p.until>performance.now()&&!p.off&&Math.hypot(p.x-x,p.z-counterZ+1.217)<.59)){
+   hint('This stool is taken. Try the other side.');return
+  }
+  hide();actedAt=0;pose='bar';localPos(x,.847,counterZ-1.217,0);
+  hint('Move to stand up.');near()
+ }
+ function standBar(){
+  const p=local.pivot.position;
+  pose='walk';p.y=0;p.z=counterZ-2.14;actedAt=0
  }
  function near(){
   const {x,y,z}=local.pivot.position;
@@ -1992,6 +1969,10 @@ export function arenaFacade(env){
   if(watching()){t='Ground floor';f=()=>place('walk')}
   else if(y<.4&&Math.abs(x)<3.14&&Math.abs(z-duelZ)<2.66){context='1v1 · Challenge a player';f=()=>duels()}
   else if(y<.4&&z>24.83&&Math.abs(x)<3){context='Exit Arena';f=()=>leave()}
+  else if(pose==='bar'){context='Order at fruit bar';f=()=>api.bar()}
+  else if(y<.4&&Math.hypot(Math.abs(x-counterX)-1.59,z-counterZ+1.217)<1.128){
+   context='Sit at Afterglow';f=()=>settleBar(counterX+Math.sign(x-counterX)*1.59)
+  }
   else if(y<.4&&Math.abs(Math.abs(x)-counterX)<3.15&&z>counterZ-3.22&&z<counterZ){
    if(x<0){context='Talk to trainer';f=trainer}
    else{context='Order at fruit bar';f=()=>api.bar()}
@@ -2020,7 +2001,7 @@ export function arenaFacade(env){
   return f
  }
  function shortcut(e){
-  if(!inside||fighting||e.ctrlKey||e.metaKey||e.altKey||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open'))return;
+  if(!inside||fighting||blocked()||e.ctrlKey||e.metaKey||e.altKey||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open'))return;
   if(doc.classList.contains('ashop516')){if(e.key==='Escape'){e.stopImmediatePropagation();api.back()}return}
   if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)menu.hidden?leave():hide();return}
   if(!menu.hidden){
@@ -2093,12 +2074,13 @@ export function arenaFacade(env){
   let u=key('KeyD')-key('KeyA')+tx+px,v=key('KeyS')-key('KeyW')+tz+pz;
   const cap=Math.max(1,Math.hypot(u,v)),p=local.pivot.position;
   if(watching()){
-   tilt=cut(tilt,.057,1.04);const c=Math.cos(angle),s=Math.sin(angle);
+   tilt=cut(tilt,.176,1.04);const c=Math.cos(angle),s=Math.sin(angle);
    panX=cut(panX+(u*c+v*s)*dt*3.2/cap,-4.8,4.8);
    panZ=cut(panZ+(v*c-u*s)*dt*3.2/cap,-2.4,2.4);
    near();return
   }
   if(u||v){
+   if(pose==='bar')standBar();
    if(layer.contains(document.activeElement))document.activeElement.blur();
    pose='walk';actedAt=0;
    const c=Math.cos(angle),s=Math.sin(angle),dx=(u*c+v*s)*4.36*dt/cap,dz=(v*c-u*s)*4.36*dt/cap;
@@ -2135,19 +2117,74 @@ export function arenaFacade(env){
    fragmentShader:`varying vec2 q;void main(){gl_FragColor=vec4(.008,.014,.028,.76*pow(max(0.,1.-dot(q,q)),2.));}`
   }));
   shade.position.set(0,.016,0);shade.rotation.x=-pi/2;pivot.add(shade);o.shade=shade;
-  const wear={...rec.wear},cape=/Mastery Cape|^(Manta|Eclipse|Phoenix) Cape$/.test(wear.back)?wear.back:null;
+  const wear={...(rec.wear??rec.avatar?.wear)},cape=/Mastery Cape|^(Manta|Eclipse|Phoenix|Tidefinder) Cape$/.test(wear.back)?wear.back:null;
   if(cape)delete wear.back;for(const k of ['bubble','rodskin','title'])delete wear[k];
   function attach(model){
    if(!inside||models.get(id)!==o){free(model.group);return}
-   pivot.add(model.group);o.model=model;if(cape)model.setMastery(cape);
+   pivot.add(model.group);o.model=model;
+   if(cape){
+    // Keep the resident, already uploaded embroidered map. Exterior and
+    // interior still have separate skinning, wave and animation uniforms.
+    const source=rec.model?.group?.getObjectByName(cape)?.material?.uniforms?.map?.value;
+    if(source?.image?.width)model.group.userData.capeSource20={name:cape,map:source};
+    model.setMastery(cape)
+   }
    if(id!=='local'&&!id.startsWith('npc'))o.label=board(pivot,0,2.14,0,1.47,.29,String(rec.username||'Guest').slice(0,26),'',0,'#fff7c8',384)
   }
   person({...rec.avatar,wear},signal).then(attach).catch(()=>{if(!inside||signal.aborted)return;person({},signal).then(attach).catch(()=>{if(inside)hint('Avatar unavailable. Reconnect to reload.')})});return o
  }
+ // Motor whirr and latch, routed through the existing unlocked effects mix.
+ function mechanism(open){
+  if(prefs.muted||document.hidden||!api?.sound12)return;
+  let ac,mix;try{[ac,mix]=api.sound12()}catch{return}
+  const volume=(mix?.on?mix.sfx:0)*(prefs.master??80)*(prefs.effects??55)/10000;
+  if(!(volume>0)||ac?.state!=='running')return;
+  const t=ac.currentTime;
+  for(const [start,duration,a,b,level] of [[0,.577,open?93:156,open?185:84,.115],[.526,.086,369,122,.156],[.562,.075,218,123,.106]]){
+   const osc=ac.createOscillator(),gain=ac.createGain(),begin=t+start;
+   osc.type='triangle';osc.frequency.setValueAtTime(a,begin);osc.frequency.exponentialRampToValueAtTime(b,begin+duration);
+   gain.gain.setValueAtTime(0,begin);gain.gain.linearRampToValueAtTime(level*volume,begin+duration*.24);gain.gain.exponentialRampToValueAtTime(.0001,begin+duration);
+   osc.connect(gain);gain.connect(ac.destination);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+   osc.start(begin);osc.stop(begin+duration+.013)
+  }
+ }
+ let aperture=0,opening=false,arrival=null;
+ function holdDoor(value){
+  if(typeof BWK!=='undefined'&&BWK.api?.hold)BWK.api.hold('arenaDoor20',value);
+  else env.pauseInput?.(value)
+ }
+ function approach(dt){
+  const p=env.m;
+  const open=!!arrival||(p.z<(opening?-21.85:-22.85)&&Math.abs(p.x-22)<(opening?4.8:4.05)&&p.z>-28.2);
+  if(open!==opening){opening=open;mechanism(open)}
+  const next=cut(aperture+(open?1:-1)*dt/.575,0,1);
+  if(next!==aperture)building.userData.door.position(aperture=next);
+  if(!arrival||aperture<.7)return;
+  const a=arrival;
+  a.t=Math.min(1,a.t+dt/a.duration);
+  const u=a.t*a.t*(3-2*a.t),q=player.pivot;
+  const x=a.origin.x+(22-a.origin.x)*Math.min(1,u*1.6);
+  const z=a.origin.z+(-28.685-a.origin.z)*u;
+  q.position.set(x,a.origin.y,z);q.rotation.y=pi+Math.atan2(a.origin.x-22,Math.max(.05,a.origin.z+28.685))*(1-u);
+  a.speed=a.distance*6*a.t*(1-a.t)/a.duration;
+  if(a.t===1){
+   q.position.copy(a.origin);q.rotation.y=a.yaw;arrival=null;
+   try{enterHall()}finally{holdDoor(false)}
+  }
+ }
  function start(){
+  if(inside||ended||!api||arrival)return;
+  // Reconnect and duel returns have no exterior walk-in.
+  if(env.m.z>=-22||Math.abs(env.m.x-22)>4.2)return enterHall();
+  const origin=player.pivot.position.clone(),distance=Math.hypot(origin.x-22,origin.z+28.685);
+  arrival={origin,distance,duration:cut(distance/5,.41,1.248),t:0,speed:0,yaw:player.pivot.rotation.y};
+  holdDoor(true)
+ }
+ function enterHall(){
   if(inside||ended||!api)return;
   mood=0;lastBeat='';actedAt=0;hall=bowl();inside=true;build();api.start();doc.classList.add('ah516');
   stage=spectator(hall,api,camera);
+  window.dispatchEvent(new CustomEvent('boardwalk-hall-change',{detail:{inside:true}}));
   local=add('local',player);localPos(0,0,spawnZ,pi);pose='walk';viewId='';angle=0;
   for(const sign of [-1,1]){
    const who=add('npc'+sign,{avatar:sign<0?{body:'masc',skin:'#a56846',hair:'short',build:'athletic'}:{body:'fem',hair:'wavy'}});
@@ -2164,7 +2201,7 @@ export function arenaFacade(env){
  function packet(){
   if(stopped&&!inside){stopped=false;return {off:true}}
   if(!inside)return;
-  const now=performance.now(),p=local.pivot.position,d={x:round(p.x),y:round(p.y),z:round(p.z),r:round(local.pivot.rotation.y),pose:performance.now()<actedAt?acted517:pose};
+  const now=performance.now(),p=local.pivot.position,d={x:round(p.x),y:round(p.y),z:round(p.z),r:round(local.pivot.rotation.y),pose:pose==='bar'?'sit':performance.now()<actedAt?acted517:pose};
   if(fighting){
    d.duel=api.sample();d.busy=true;
    const run=api.run;
@@ -2253,9 +2290,13 @@ export function arenaFacade(env){
    goal.set(panX,2.05,panZ);
    const dx=Math.sin(angle)*Math.cos(tilt),dy=Math.sin(tilt),dz=Math.cos(angle)*Math.cos(tilt);
    const maxX=(14.6-Math.sign(dx)*panX)/Math.max(.001,Math.abs(dx)),
-    maxY=6.18/dy,maxZ=(15.31-Math.sign(dz)*panZ)/Math.max(.001,Math.abs(dz));
-   const d=Math.min(maxX,maxY,maxZ,radius);
-   camera.position.set(panX+dx*d,2.05+dy*d,panZ+dz*d);
+    maxY=6.18/dy,maxZ=((dz>0?13.293:12.57)-Math.sign(dz)*panZ)/Math.max(.001,Math.abs(dz));
+   // Keep the optical centre in front of the chairs, below the gantry
+   // and above rope/post caps at all pan angles. A tighter zoom cannot
+   // drop the camera into the ring hardware or through another visitor.
+   const orbit=Math.min(maxX,maxY,maxZ,radius);
+   camera.position.set(panX+dx*orbit,Math.max(3.599,2.05+dy*orbit),panZ+dz*orbit);
+   const d=camera.position.distanceTo(goal);
    // Frame both fighters even across the widest bout on a portrait screen.
    // The framing can expand during a bout but never retract on an attack.
    // Player pan and zoom are independent of that baseline.
@@ -2266,7 +2307,11 @@ export function arenaFacade(env){
   }else{
    const target=zoomTarget||standardRadius();
    zoom=zoom?zoom+(target-zoom)*(1-Math.exp(-dt*14)):target;
-   goal.set(p.x,p.y+1.29,p.z);
+   // Raise the sightline progressively when facing either counter. The
+   // spring arm then clears the padded chairs and includes the marquee.
+   const service=cut((p.z-16.47)/1.87,0,1)*cut((3.54-Math.abs(Math.abs(p.x)-counterX))/1.3,0,1)*cut(-Math.cos(angle)*2,0,1);
+   goal.set(p.x,pose==='bar'?1.92:p.y+1.29+.698*service,p.z);
+   camera.fov+=5.8*service;
    direction.set(Math.sin(angle)*Math.cos(tilt),Math.sin(tilt),Math.cos(angle)*Math.cos(tilt));
    const distance=orbitDistance(zoom,dt);
    camera.position.copy(goal).addScaledVector(direction,distance)
@@ -2280,7 +2325,7 @@ export function arenaFacade(env){
    if(o.until<now||o.off){peers.delete(id);if(a?.pivot){a.pivot.visible=true;if(a.tag)a.tag.style.display=''}continue}
    if(a?.pivot){a.pivot.visible=false;if(a.tag)a.tag.style.display='none'}
   }
-  if(!inside){building.userData.tick(time);return false}
+  if(!inside){building.userData.tick(time);approach(dt);if(!inside)return false}
   roster12(now);refreshDuel?.(now);
   if(fighting&&!api.run)ground()
   if(!fighting)move(dt);if(!inside)return false;
@@ -2323,13 +2368,26 @@ export function arenaFacade(env){
    const self=id==='local',npc=id.startsWith('npc'),peer=peers.get(id);
    if(!self&&!npc&&(!peer||!others.has(id))){o.talk?.remove();free(o.pivot);models.delete(id);continue}
    const p=o.pivot.position,dist=Math.min(.3,p.distanceTo(o.last));o.last.copy(p);
-   o.pivot.visible=!(self&&(fighting||pose!=='walk'||boom<.82)||peer?.busy||fighting&&p.z>4);
+   o.pivot.visible=!(self&&(fighting||pose==='rail'||pose==='walk'&&boom<.82)||peer?.busy||fighting&&p.z>4);
    o.shade.visible=!!o.model&&(p.y===0||p.y===upperY);
    if(o.label)o.label.plate.quaternion.copy(camera.quaternion).premultiply(o.pivot.quaternion.clone().invert());
    const anim=npc?(Math.cos(time+Math.sign(p.x))>.94?'wave':null):self?(now<actedAt?acted517:pose==='sit'?'sit':null):peer.pose;
    if(o.model){
-    o.model.act(anim,time);
-    const footfall=o.model.update(dt,dist);
+    const bar=self?pose==='bar':peer?.pose==='sit'&&p.z>counterZ-1.844&&p.x>0;
+    const seated=bar||(self?pose:peer?.pose)==='sit',g=o.model.group;
+    // Packets retain the legacy cushion height. Offset only the rendered
+    // skeleton so the same chair solver can also serve ground-level seats.
+    if(seated){
+     const h=bar?.847:.737;
+     if(g.userData.bench?.seatHeight!==h)g.userData.bench={dx:0,dz:bar?-.06:.136,seatHeight:h,footrest:bar?.393:.309,recline:0};
+     if(o.restY==null){o.restY=g.position.y;o.satAt=time}
+     g.position.y=o.restY
+    }else if(o.restY!=null){
+     g.position.y=o.restY;delete g.userData.bench;delete o.restY
+    }
+    o.model.act(seated?'sit':anim,seated?time-o.satAt:time);
+    const footfall=o.model.update(dt,seated?0:dist);
+    if(seated)g.position.y-=p.y;
     if(self&&footfall&&pose==='walk'&&!fighting&&dist>0&&!document.hidden)
      env.audio?.step?.('street',Math.min(4.36,dist/Math.max(.001,dt)))
    }
@@ -2338,7 +2396,7 @@ export function arenaFacade(env){
   for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
   return true
  }
- function dispose(){ended=true;leave(true);active.abort();free(building);if(window.openArena516===start){delete window.openArena516;delete window.hall516}}
+ function dispose(){ended=true;if(arrival){arrival=null;holdDoor(false)}leave(true);active.abort();free(building);if(window.openArena516===start){delete window.openArena516;delete window.hall516}}
  try{
   const k='arenaResume516:'+api?.user, r=JSON.parse(sessionStorage.getItem(k));if(r)sessionStorage.removeItem(k);
   if(r&&Date.now()-r.time<1800000)setTimeout(async()=>{
@@ -2366,8 +2424,9 @@ export function arenaFacade(env){
    if(p.y>.4||Math.hypot(p.x+counterX,p.z-counterZ)>4.4)return null;
    return {camera,position:[-counterX,1.91,counterZ+.73]}
   },
+  hallMenu,showPlayers12,emotes517,leave:()=>leave(),hide,get menuOpen(){return !!inside&&!menu.hidden},
   zoomFight,place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
- return {tick,dispose,voiceRange,hasVisitor:id=>peers.has(id)}
+ return {tick,dispose,get entrySpeed(){return arrival?.speed||0},voiceRange,hasVisitor:id=>peers.has(id)}
 }
 
 // Voice level comes only from the local analyser of a live audio stream.

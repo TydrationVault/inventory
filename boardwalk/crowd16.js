@@ -1,6 +1,7 @@
 // Walks use the same XZ anchors and clearance test as the player. Outbound
 // and return visits have separate look targets, dwell times and activities.
 import {courts,courtBenches,courtYaw} from './shore-layout.js';
+import {wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
 import {seats} from './amenity-layout.js';
 const pi=Math.PI,turn=2*pi,sign=Math.sign;
 const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>(n=clamp(n),n*n*(3-2*n));
@@ -49,7 +50,7 @@ function itinerary([topic,lookA,lookB,...line],id){
   if(i)length+=Math.hypot(x-line[i-1][0],z-line[i-1][1]);
   line[i]=[x,z,length]
  }
- const pace=1.18+.11*(id%4),leg=length/pace,rest=topic==='gift'||topic==='snack'?7:3+id%3;
+ const pace=1.18+.11*(id%4),leg=length/pace,rest=topic==='gift'||topic==='snack'||topic==='wheel'||topic==='stage'?7:3+id%3;
  const interval=leg+rest;
  function walk(d,pose){
   let n=1;
@@ -73,6 +74,13 @@ function itinerary([topic,lookA,lookB,...line],id){
  }}
 }
 export const itineraries=dayTrips.map(itinerary);
+export const hubTrips=[wheelStand,itemWheelStand].map((stand,i)=>{
+ const side=i?1:-1;
+ const stop=stand.at(.62,.77);
+ const route=itinerary(['wheel',side*1.8,stand.yaw+pi,[side*2.24,104.82],[side*3.3,108.75],stand.at(.62,2.24),stop],34+i);
+ return {...route,stop,stand,key:i?'itemWheelDemo20':'prizeWheelDemo20'}
+});
+hubTrips.push(itinerary(['stage',-1,0,[-1.54,105.21],[-.54,110.44],[vaultCenter.x,vaultCenter.z-1.65]],36));
 
 // Two doubles teams trade a forearm pass and an overhead kill. The ball
 // follows a ballistic arc to each timed contact. Attackers get a 0.60 m

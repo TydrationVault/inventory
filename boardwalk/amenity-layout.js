@@ -1,3 +1,4 @@
+import {outdoorSeat,sidewalkSeats} from './seat-layout.js';
 import {streetSeats} from './coast-rest.js';
 import {roundSeat} from './dock.js?v=7f56554600';
 // Promenade furniture, prompts, collision and camera all use these anchors.
@@ -18,7 +19,7 @@ export const bins=[
 export const cycles=[-85,-42,13,58.28].map(x=>spot('rack',x,-6.92,'Bike rack'));
 export const viewers=[-97,-42,-18.12,11,28,48,68].map(x=>spot('scope',x,-1.73,'Look through telescope'));
 export const pierScopes=[-1,1].map(s=>spot('scope',s*2.69,54+s*4,'Look through telescope',3.15,s*Math.PI/2));
-const fixtures=[...streetSeats,...stands,...bins,...cycles,...seats,...viewers,...pierScopes];
+const fixtures=[...streetSeats,...sidewalkSeats,...stands,...bins,...cycles,...seats,...viewers,...pierScopes];
 const box=(p,w,d,h,base=0)=>[p.x-w,p.x+w,p.z-d,p.z+d,y+base,y+h];
 const [cafe,gift]=stands;
 const part=(p,x,z,w,d,h,base=0)=>box({x:p.x+x,z:p.z+z},w,d,h,base);
@@ -53,13 +54,14 @@ export const amenityRoofs=[
 ];
 export function benchAt(p){
  if(p.z>=100)return roundSeat(p);
- if(p.z< -9.4&&Math.abs(p.y)<.14)return streetSeats.find(q=>Math.abs(p.x-q.x)<.928&&p.z-q.z>.46&&p.z-q.z<1.49);
+ if(p.z< -9.4&&Math.abs(p.y)<.14)return outdoorSeat(p)||streetSeats.find(q=>Math.abs(p.x-q.x)<.928&&p.z-q.z>.46&&p.z-q.z<1.49);
+ if(p.z>0)return outdoorSeat(p);
  if(p.z> -4||p.z< -7||Math.abs(p.y-y)>.14)return;
  return seats.find(q=>Math.abs(p.x-q.x)<.928&&p.z-q.z>.46&&p.z-q.z<1.49)
 }
 export function nextAmenity(p){
  if(p.z>=100)return roundSeat(p);
- if(p.z>-.96&&(p.z<48||p.z>60))return;
+ if(p.z>-.96&&(p.z<48||p.z>60))return outdoorSeat(p);
  let best,score=Infinity;
  for(const q of fixtures){
   const x=Math.abs(p.x-q.x),z=p.z-q.z;
@@ -71,5 +73,5 @@ export function nextAmenity(p){
   const dist=x*x+z*z;
   if(ok&&dist<score){score=dist;best=q}
  }
- return best
+ return best||(p.z>0?outdoorSeat(p):undefined)
 }

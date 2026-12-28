@@ -512,7 +512,7 @@ export async function person(avatar,signal){
   if(avatar?.guard517){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)
   }
-  if(wearingMastery)(cloth??=mastery(group,cfg.fit10))(seat(v,anchor),v.life,weight,run,lift,low,water||mounted515||group.userData.divePrep!=null,wearingMastery);
+  if(wearingMastery)(cloth??=mastery(group,cfg.fit10))(seat(v,anchor),v.life,weight,run,lift,low,mounted515,wearingMastery);
   const yaw516=group.parent?.rotation?.y||0;
   turn516=Math.min(1,turn516*Math.exp(-dt*7)+Math.abs(Math.sin(yaw516-lastYaw516))*1.8);
   lastYaw516=yaw516;
@@ -527,7 +527,7 @@ export async function person(avatar,signal){
     U.glow516.value.set([x.fx516||0,t,calm516?0:weight*.62+turn516*.41,calm516?0:Math.max(landed516,aloft516,turn516,weight*.4)])
    }
    // The dive kit replaces conflicting accessories for this pose only.
-   if(group.userData.diveKit&&(x.slot==='back'||x.slot==='hat'||x.slot==='hair'||x.slot==='glasses')){
+   if(group.userData.diveKit&&((x.slot==='back'&&!/cape/i.test(x.k))||x.slot==='hat'||x.slot==='hair'||x.slot==='glasses')){
     mesh.visible=false;continue
    }
    mesh.visible=x.slot==='face/closed' ?shut:x.slot==='face/eyes'?!shut:true;

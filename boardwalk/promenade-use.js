@@ -1,5 +1,5 @@
 import {telescope} from './telescope518.js';
-import {centerZ,seatR} from './dock.js?v=7f56554600';
+import {seatPoseAt} from './seat-layout.js';
 // The ordinary Interact button, keyboard binding, controller, pause system
 // and navigation panel own these prompts. No extra HUD buttons or currencies.
 import * as T from './three.js?v=18a1fb25';
@@ -8,13 +8,13 @@ import {sampleModel} from './coast-amenities.js';
 import {coastalKit} from './coast-kit.js';
 import {avatarFinish} from './coast-atlas.js';
 
-export function amenities({root,scene,cam,m,player,input,signal,act,ready}){
+export function amenities({root,scene,cam,m,player,input,signal,act,ready,indoor=()=>null}){
  let sample=null,wrapper=false;
  const lens=telescope({root,cam,player,input,signal,
   available:q=>ready()&&!player.kind&&nextAmenity(m)===q});
  function near(){
   if(!ready())return;
-  const q=nextAmenity(m);
+  const q=indoor()?indoor().deck20?.seatAt(m):nextAmenity(m);
   if(!q)return;
   const label=lens.active?'Exit telescope':q.kind==='bench'&&player.kind==='sit'?'Stand up':
    q.kind==='bin'&&wrapper?'Toss wrapper':q.label;
@@ -80,18 +80,18 @@ export function amenities({root,scene,cam,m,player,input,signal,act,ready}){
   const model=a.model,data=model?.group?.userData;
   if(!data)return;
   if(a.kind==='sit'&&!a.air.flying){
-   const q=benchAt(a.position);
+   const q=indoor()&&(a===player||!indoor().preview)?indoor().deck20?.seatAt(a.position):benchAt(a.position);
    if(q){
-    if(q.arc!=null){
-     const p=a.position,az=Math.atan2(p.x,centerZ-p.z);
-     // A circular bench has a different normal at each seat. Solve in
-     // the avatar's own local frame with the hips at the slat radius.
-     a.pivot.rotation.y=-az;
-     const bench=data.hubSeat??={};data.bench=bench;
-     bench.x=p.x;bench.z=p.z+Math.hypot(p.x,centerZ-p.z)-seatR
-    }else{data.bench=q;a.pivot.rotation.y=0}
+    data.bench=seatPoseAt(q,a.position.x,a.position.z,data.seatAnchor??={});
+    data.bench.amount=Math.min(1,(a.elapsed||0)/.73);
+    data.bench.returnTime=.42;
+    a.pivot.rotation.y=data.bench.angle;
    }else data.bench=null
-  }else if(data.bench)data.bench=null;
+  }else if(data.bench){
+   const b=data.bench;
+   if(a.kind||a.air.flying||(b.returnTime-=dt)<=0)data.bench=null;
+   else{b.amount=Math.min(b.amount,b.returnTime/.42);a.pivot.rotation.y=b.angle}
+  }
   if(a!==player)return;
   data.tasting=0;
   if(!sample)return;

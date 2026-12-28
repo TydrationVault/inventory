@@ -129,7 +129,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const action=climb==='shore'?'Step Ashore':'Climb Ladder';
   const jumpText=climb?(touch?action:'Press '+(key&&key!=='Space'?key:'E / Space')+' to '+action):label+(jumpHint?' · '+jumpHint:'');
   if(caption.textContent!==jumpText){caption.textContent=jumpText;button.setAttribute('aria-label',jumpText)}
-  const bind=wet&&BWPad.hint('crouch','C',pad),txt=bind?'Dive · '+bind:'↓ Dive';
+  const bind=wet&&BWPad.hint('crouch','C',pad),txt=!touch?'Press '+(bind||'C')+' to Dive':bind?'Dive · '+bind:'↓ Dive';
   if(wet&&dive.textContent!==txt)dive.textContent=txt;
   const tap=diveTap;diveTap=false;
   return !wet||paused?0:jumpID!==null||pressed.has('Space')||BWPad.pressed('jump',pad)?1:down||pressed.has('KeyC')||BWPad.pressed('crouch',pad)?-1:tap?-2:0

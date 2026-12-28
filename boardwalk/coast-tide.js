@@ -1,3 +1,4 @@
+import {shoreDepth,shelfLength} from './shore-depth20.js';
 // Terrain colour and the foamy wash share the same ocean epoch as the rides.
 // Ground relief is visual. It never changes the server's ground plane, the
 // vehicle contact simulation or a mission's stored position.
@@ -25,12 +26,8 @@ const rooted=new Set([...beach.duneTrees,...beach.duneLogs]);
 const mask=[...solids,...roofs].filter(b=>!rooted.has(b)&&b[3]>=0&&b[2]<shore&&b[4]<=4.1);
 mask.push(...beach.paths,...beach.beachToys,...beach.sandClearings);
 const crests=beach.duneCenters;
-// Eased descent into the same underwater bed the swimmer stands on.
-// The first metre is rounded and meets the existing slope tangentially.
-export const sandBottom=z=>{
- const d=max(0,z-shore);
- return base-min(9,.39*d*(d>=1?1:d*(2-d)))
-};
+// One depth curve for the wet sand, swimmers and underwater props.
+export const sandBottom=z=>base-shoreDepth(z);
 function ripple(x,z){
  if(z<.5||z>56||abs(x)<6)return 0;
  // Flatten the service apron, race, huts, furniture, grass beds and
@@ -85,7 +82,7 @@ function geometry(){
    (z+.331*sin(.227*x+z*.183)+.22*sin(.517*x-.237*z))*.158)
  };
  const stride=cols+5;
- const depths=[.09,.28,.53,.79,1.09,2.75,5.4,8.,13.,18.,.09+9/.39];
+ const depths=[.09,.28,.53,.79,1.09,1.6,2.2,3.,4.,5.,6.5,8.,10.,12.,14.,16.,18.,20.,22.,.09+shelfLength];
  // The same physical sand mesh, texture and normal field continue
  // underneath the foam. No lip or overlapping strip at the waterline.
  for(let j=-1;j<=rows+depths.length;j++){
@@ -180,9 +177,9 @@ export function buildBeach(scene,uniform,signal){
      float light15=sin(beachSite.x*3.+beachTime)+sin(beachSite.z*3.+sin(beachSite.x+beachTime*.3))
        +cos(beachSite.x*4.-beachSite.z*2.-beachTime);
      float fleck15=pow(max(0.,1.-abs(light15)*.6),5.);
-     vec3 water15=mix(vec3(.50,.63,.423),vec3(.066,.266,.249),smoothstep(.0,8.,coast14));
-     water15=mix(water15,vec3(.004,.092,.127),smoothstep(7.,23.,coast14));
-     outgoingLight=mix(outgoingLight,water15*(1.-.72*beachNight),smoothstep(.0,8.,coast14));
+     vec3 water15=mix(vec3(.50,.63,.423),vec3(.066,.266,.249),smoothstep(.0,12.,coast14));
+     water15=mix(water15,vec3(.004,.092,.127),smoothstep(10.,23.,coast14));
+     outgoingLight=mix(outgoingLight,water15*(1.-.72*beachNight),smoothstep(.0,12.,coast14));
      outgoingLight+=vec3(.078,.106,.082)*fleck15*smoothstep(.15,3.,coast14)*(1.-.92*beachNight)*(1.-smoothstep(8.,19.,coast14));
     }
     #include <opaque_fragment>`)

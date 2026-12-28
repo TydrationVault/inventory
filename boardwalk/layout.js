@@ -60,7 +60,7 @@ export function nearestGame(pos){
 // Narrow slices keep corners of rotated booths navigable.
 export const fairSolids=[...attractions,
   {...market149,width:3.56,depth:pierPlan.depth},
-  {...trainer149,width:3.28,depth:pierPlan.depth}
+  {...trainer149,width:5.9,depth:pierPlan.depth}
  ].flatMap(({id,x,z,c,s,width=4.5,depth=2.50})=>{
  const height=id===wheelStand.id||id===itemWheelStand.id?6.64:5.7;
  const out=[],n=Math.abs(s*c)<.01?1:depth>5?16:8;

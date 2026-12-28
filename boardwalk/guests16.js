@@ -1,15 +1,22 @@
+import {curvedSeats} from './dock.js?v=7f56554600';
+import {pierBenches,seatPoseAt} from './seat-layout.js';
+import {stepVisitor} from './visitor-motion20.js';
 import {prepareRig} from './guest-rig17.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {coastAtlas} from './coast-atlas.js';
 import {coastalKit} from './coast-kit.js';
-import {itineraries,benches,courts,courtBenches,onCourt,motionAt,rally,rallyPlayer} from './crowd16.js';
+import {itineraries,hubTrips,benches,courts,courtBenches,onCourt,motionAt,rally,rallyPlayer} from './crowd16.js';
 import {surface,valid} from './land.js?v=2612271115';
 import {between} from './traffic5165.js?v=2612271115';
 import {roomTime518} from './waves518.js';
 const pi=Math.PI,cos=Math.cos,sin=Math.sin;
 const white='fabric:#fff7df';
-const count=itineraries.length+benches.length+4*courts.length;
+const promenade=benches.length-courtBenches.length;
+const stops=[...benches.map(([x,z,angle],i)=>({x,z,angle,y:0,seatHeight:i<promenade?.48:.465})),
+ ...pierBenches.filter((_,i)=>i%2===1).map(([x,z,angle])=>({x,z,angle,y:2,seatHeight:.525})),
+ ...curvedSeats.filter((_,i)=>i===1||i===3)];
+const count=itineraries.length+hubTrips.length+stops.length+4*courts.length;
 const choices=[0,1,2,4,5,6];
 const capacity=Math.ceil(count/choices.length);
 function volleyball(b){
@@ -42,11 +49,15 @@ export function visitors16(scene,signal,speech){
    model:{height:1.82},motion:{},a:{},b:{},side:0,...opts};
   all.push(g);return g
  }
- itineraries.forEach(route=>actor({route,topic:route.topic}));
- benches.forEach(([x,z,yaw],i)=>{
-  const m=actor({bench:true,topic:i<benches.length-courtBenches.length?'sit':'volley'}).motion;
-  const offset=i%2?.375:-.375;
-  m.x=x+offset*cos(yaw)+.057*sin(yaw);m.z=z-offset*sin(yaw)+.057*cos(yaw);m.yaw=yaw;m.seat=1
+ const moving=[...itineraries,...hubTrips];
+ moving.forEach(route=>actor({route,topic:route.topic}));
+ stops.forEach((q,i)=>{
+  const g=actor({bench:true,topic:i>=promenade&&i<benches.length?'volley':'sit'}),m=g.motion;
+  const pose=seatPoseAt(q,q.x,q.z),offset=i<benches.length?(i%2?.375:-.375):0;
+  m.x=q.x+offset*cos(pose.angle)+pose.dz*sin(pose.angle);
+  m.z=q.z-offset*sin(pose.angle)+pose.dz*cos(pose.angle);
+  Object.assign(m,{yaw:pose.angle,seat:1,seatHeight:pose.seatHeight,recline:pose.recline});
+  g.root.position.set(m.x,surface(m.x,m.z)?.[0]??q.y,m.z);g.placed=true
  });
  const games=courts.map(([x,z],index)=>{
   const ball={};
@@ -68,32 +79,41 @@ export function visitors16(scene,signal,speech){
   sample.applyMatrix4(cam.matrixWorldInverse);
   const d=-sample.z;return d>-.2&&d<reach&&Math.abs(sample.x)<d/cam.projectionMatrix.elements[0]+1.27&&Math.abs(sample.y)<d/cam.projectionMatrix.elements[5]+1.74
  };
- // Never add a visitor to the room, player collision or pickup sets.
- // A walker can step aside only on an open spot on the same deck.
- const present=[];
- function avoid(g,x,y,z,dt,locals,other){
-  const h=g.motion.yaw,c=cos(h),s=sin(h);
-  let lateral=0;
-  function yieldTo(p,r){
-   if(!p||Math.abs(p.y-y)>1.41)return;
-   const a=x-p.x,b=z-p.z,d=a*a+b*b;
-   if(d>3.35)return;
-   const side=a*c-b*s;
-   const gap=r-Math.abs(side);
-   if(gap<=0)return;
-   const k=(Math.abs(side)<.17?Math.sign(g.side)||1:Math.sign(side))*gap*Math.min(1,(3.35-d)/2.41);
-   if(Math.abs(k)>Math.abs(lateral))lateral=k
-  }
-  for(const p of locals)yieldTo(p,.85);
-  for(const a of other)if(a.placed)yieldTo(a.root.position,.73);
-  for(const a of present)yieldTo(a.root.position,.73);
-  if(!lateral&&!g.side)return;
-  g.side+=(lateral-g.side)*(1-Math.exp(-dt*9));
-  if(Math.abs(g.side)<.0005){g.side=0;return}
-  const u=x+c*g.side,w=z-s*g.side,ground=valid(u,w);
-  if(ground&&Math.abs(ground[0]-y)<.08)g.root.position.set(u,ground[0],w)
+ const walkers=all.filter(g=>!g.ball);
+ for(const g of walkers)if(g.route){
+  g.position=new T.Vector3();g.previous=new T.Vector3();g.stride=0;g.task=0;g.activity=0
  }
- function tick(t,dt,cam,locals,other,quiet,seated){
+ // Simulate walking even off camera so passing a post or spinning the
+ // camera cannot change a reservation. Rendering interpolates a copy.
+ function advance(t,dt,locals,traffic,quiet){
+  for(const g of walkers){
+   const {route,root,motion:m}=g;if(!route)continue;
+   motionAt(route,t,m,g.a,g.b);
+   const was=g.placed;
+   root.position.copy(g.position);g.previous.copy(g.position);g.before=g.heading;
+   const speed=stepVisitor(g,m.x,m.z,m.yaw,dt,traffic,locals,route.pace+.36);
+   if(!g.placed)continue;
+   g.position.copy(root.position);
+   if(!was){g.previous.copy(g.position);g.before=g.heading}
+   g.stride+=speed*dt*2*pi/1.54;
+   const stopped=speed<.08&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<.17;
+   g.activity+=((stopped?m.browse:0)-g.activity)*(1-Math.exp(-9*dt));
+   g.gait=(g.gait||0)+(Math.min(1,speed/route.pace)-(g.gait||0))*(1-Math.exp(-13*dt));
+   if(!route.key)continue;
+   const [x,z]=route.stop,stand=route.stand,spin=scene.userData[route.key];
+   const engaged=!quiet&&stopped&&g.activity>.6&&Math.hypot(x-g.position.x,z-g.position.z)<.21&&
+    !locals.some(p=>p&&Math.hypot(stand.x-p.x,stand.z-p.z)<3.35);
+   if(!engaged){
+    if(g.task)spin?.(-1);
+    g.task=0;m.pull=0;continue
+   }
+   const age=g.task;g.task+=dt;
+   m.pull=g.task<1.1?g.task/1.1:0;
+   if(age<.55&&g.task>=.55)spin?.(0);
+   else if(age>=.55&&age<4.55)spin?.((g.task-.55)/4)
+  }
+ }
+ function tick(t,dt,cam,locals,other,quiet,seated,alpha){
   const now=roomTime518(),range=cam.userData.telescope518?130:52,me=locals[0];
   for(const mesh of draws)mesh.count=0;
   for(const [i,game] of games.entries()){
@@ -103,11 +123,17 @@ export function visitors16(scene,signal,speech){
     shade(ball.x,0,ball.z,.35+ball.y*.038)
    }
   }
-  present.length=0;
+
   for(const g of all){
    const {route,root,motion:m,sample,ball}=g;
    root.visible=false;
-   if(route)motionAt(route,t,m,g.a,g.b);
+   if(route){
+    if(!g.placed)continue;
+    root.position.copy(g.previous).lerp(g.position,alpha);
+    m.x=root.position.x;m.z=root.position.z;
+    m.yaw=g.before+alpha*(g.heading-g.before);m.phase=g.stride;
+    m.walk=g.gait;m.browse=g.activity
+   }
    if(ball){
     onCourt(rallyPlayer(ball,g.team,m),g.x,g.z)
    }
@@ -117,13 +143,13 @@ export function visitors16(scene,signal,speech){
    const deck=surface(x,z);if(!deck)continue;
    root.position.set(x,deck[0],z);
    if(!visible(sample.set(x,deck[0]+.93,z),cam,range))continue;
-   if(route)avoid(g,x,deck[0],z,dt,locals,other);
+
    const p=root.position;
    if(g.bench&&seated&&me&&Math.abs(me.x-p.x)<.76&&Math.abs(me.z-p.z)<1.62)continue;
    if(between(cam,me,p,.49,.49,2.12)||locals.some(q=>q&&Math.abs(q.y-p.y)<1.75&&(q.x-p.x)**2+(q.z-p.z)**2<.38))continue;
    const wardrobe=styles.get(g.style);
    if(!wardrobe)continue;
-   root.visible=true;present.push(g);
+   root.visible=true;
    const jump=m.jump||0;
    const d=cam.position.distanceTo(p)/Math.max(1,.59*cam.projectionMatrix.elements[5]);
    const mesh=wardrobe.dress(g,t,d);
@@ -140,6 +166,7 @@ export function visitors16(scene,signal,speech){
    if(mesh.visible)mesh.instanceMatrix.needsUpdate=true
   }
  }
+ tick.walkers=walkers;tick.advance=advance;
  tick.share=(id,avatar)=>{
   if(!choices.includes(id)||signal.aborted)return;
   prepareRig(avatar,id,capacity,pool,atlas,signal,value=>styles.set(id,value))

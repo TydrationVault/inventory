@@ -7,13 +7,41 @@ const iron='metal:#27383d',copper='metal:#d9964b',oak='wood:#d59a66';
 const globes='Porcelain G40 sockets and glass';
 
 function post(b){
- // The cap is the fixing point for all wires. One unit high so the same
- // mesh fits on the pier, tapered boardwalk and carnival railings.
- b.box(0,.501,0,.142,1.002,.142,oak);
- b.box(0,.059,0,.173,.118,.173,iron);
- for(const y of [.116,.951,.979])b.box(0,y,0,.181,.012,.181,copper);
- b.box(0,.987,0,.16,.061,.16,iron);
- b.box(0,1.016,0,.187,.011,.187,copper)
+ // Normalised height is scaled per foundation. Plane the eight faces with
+ // a narrow arris so the tangents and atlas grain follow each timber.
+ const section=(r,y)=>{
+  const u=r*.74;
+  return [[u,y,r],[r,y,u],[r,y,-u],[u,y,-r],[-u,y,-r],[-r,y,-u],[-r,y,u],[-u,y,r]]
+ }
+ function bevel(a,y,r,h,m,cap=false){
+  const l=section(a,y),u=section(r,h)
+  for(let i=0;i<8;i++){
+   const j=(i+1)%8
+   b.quad(l[i],l[j],u[j],u[i],m)
+   if(cap)b.tri(u[i],u[j],[0,h,0],m)
+  }
+ }
+ bevel(.122,0,.122,.018,iron)
+ bevel(.122,.018,.103,.032,copper)
+ bevel(.103,.032,.103,.108,'wood:#9e5936')
+ bevel(.107,.108,.107,.119,iron)
+ bevel(.107,.119,.081,.129,copper)
+ bevel(.081,.129,.073,.966,oak)
+ bevel(.093,.93,.093,.953,iron)
+ bevel(.093,.953,.077,.96,copper)
+ bevel(.085,.96,.085,1.008,iron)
+ bevel(.099,1.008,.099,1.016,copper)
+ bevel(.099,1.016,.025,1.029,'metal:#875739',true)
+ for(const s of [-1,1]){
+  for(const y of [.044,.093,.94]){
+   const r=y>.9?.097:.107
+   b.tube(s*(r-.009),y,0,s*(r+.005),y,0,.019,.019,copper,6)
+  }
+  b.box(0,.972,s*.183,.101,.022,.242,'wood:#985a35')
+  b.box(0,.972,s*.291,.111,.026,.033,copper)
+  b.box(0,.905,s*.082,.046,.038,.021,iron)
+  b.tube(0,.894,s*.084,0,.964,s*.245,.014,.014,iron,5)
+ }
 }
 function globe(b){
  // One low-polygon porcelain lampholder and rounded milk-glass bulb.

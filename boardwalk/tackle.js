@@ -85,7 +85,42 @@ export function signInk(canvas,settings={}){
  signTexture(ink.map);printLayer(ink);
  return ink
 }
+function crewBadge(label,w,h){
+ const ratio=w/h,half=128*ratio,c=signCanvas(half*2,256);
+ const a=c.getContext('2d');
+ a.translate(half,128);
+ const capsule=(d,r,fill)=>{
+  const x=half-d,y=128-d;
+  a.beginPath();a.moveTo(-x+r,-y);a.lineTo(x-r,-y);
+  a.arc(x-r,0,r,-Math.PI/2,Math.PI/2);
+  a.lineTo(-x+r,y);a.arc(-x+r,0,r,Math.PI/2,1.5*Math.PI);
+  a.closePath();a.fillStyle=fill;a.fill()
+ };
+ const ink=a.createLinearGradient(0,-120,0,120);
+ ink.addColorStop(0,'#154757');ink.addColorStop(1,'#061a31');
+ capsule(3,125,'#031627');capsule(11,117,'#ffc96e');capsule(18,110,ink);
+ a.save();a.translate(-half+134,0);
+ a.fillStyle='#107c7f';a.beginPath();a.arc(0,0,84,0,Math.PI*2);a.fill();
+ a.beginPath();
+ for(let i=0;i<10;i++){
+  const angle=i*Math.PI/5,r=i%2?30:62;
+  a.lineTo(r*Math.sin(angle),-r*Math.cos(angle))
+ }
+ a.fillStyle='#ffdf79';a.closePath();a.fill();a.restore();
+ a.textAlign='center';a.textBaseline='middle';a.fillStyle='#fff8dd';
+ a.font='bold 121px system-ui, sans-serif';const width=half*2-313;
+ if(a.measureText(label).width>width)a.font='bold '+Math.floor(121*width/a.measureText(label).width)+'px system-ui, sans-serif';
+ a.fillText(label,88,-2);
+ return c
+}
 export function sign(parent,w,h,x,y,z,label){
+ if(/^(?:Marlow|Rosie|Dot|Kai|Mack|Juniper)\b/.test(label)){
+  const frame=new T.Group();frame.name='Sign • '+label;frame.position.set(x,y,z);frame.rotation.y=Math.PI;parent.add(frame);
+  const mat=signInk(crewBadge(label,w,h),{transparent:true,alphaTest:.15,depthWrite:false,toneMapped:false,emissiveIntensity:.74});
+  const badge=new T.Mesh(new T.PlaneGeometry(w,h),mat);
+  badge.renderOrder=793;badge.position.z=.014;frame.add(badge);
+  return
+ }
  const c=shopMark(label,w,h);
  const frame=new T.Group();frame.name='Sign • '+label;frame.position.set(x,y,z);frame.rotation.y=Math.PI;parent.add(frame);
  const m=new T.Mesh(new T.PlaneGeometry(w,h),signInk(c));

@@ -117,7 +117,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
  let spin=null,resetAt=0,nextAt=0;
  const queue=[],seen=new Map();
  function start(event){
-  spin=event;
+  spin=event;face.userData.spinning=true;
   if(event.view)Object.assign(event.view,{queued:false,start:event.start});
   spin.quiet=reduced.matches;
   const from=wrap(-face.rotation.z),land=wrap(-middle(event.slot));
@@ -126,7 +126,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
  }
  function end(){
   const current=spin;
-  spin=null;resetAt=performance.now()+4800;
+  spin=null;face.userData.spinning=false;resetAt=performance.now()+4800;
   current.view?.finish?.();current.done();nextAt=performance.now()+1650
  }
  signal.addEventListener('abort',()=>{

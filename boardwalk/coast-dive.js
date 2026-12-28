@@ -1,3 +1,4 @@
+import {shoreDepth} from './shore-depth20.js';
 // Recovery launch, fixed navigation lights and the submerged expedition.
 // All visible geometry is in the original waterline / deck frames.
 import {coastalKit} from './coast-kit.js';
@@ -332,7 +333,7 @@ export function narrows(parent,tower){
 }
 
 export function recoveryGear(parent,k,p){
- const y=-Math.min(9,(p.z-60.09)*.39);
+ const y=-shoreDepth(p.z);
  const b=part(parent,'Recovery • '+k,p.x,y,p.z);
  b.caster(false);
  if(k==='case'){

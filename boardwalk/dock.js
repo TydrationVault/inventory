@@ -41,9 +41,10 @@ function curvedBounds(q){
   return [Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),2,3.068]
  })
 }
+export const hubStringSolids=stringAnchors.map(([x,h,z])=>[x-.125,x+.125,z-.125,z+.125,2,h+.136]);
 export const dockSolids=[
  [counter.x-.07,counter.x+pierPlan.depth,counter.z-1.4,counter.z+1.4,2,5.04],
- ...stringAnchors.map(([x,h,z])=>[x-.105,x+.105,z-.105,z+.105,2,h+.12]),
+ ...hubStringSolids,
  ...curvedSeats.flatMap(curvedBounds),
  ...planterPositions.map(([x,,z])=>[x-.406,x+.406,z-.406,z+.406,2,3.134])
 ];

@@ -8,7 +8,7 @@ const dyeStart=368,row=400;
 const bins={
  'face/skull':[0,0,4,4],'face/eyes':[4,0,2,2],'face/closed':[6,0,2,2],
  hair:[4,2,4,2],body:[0,4,4,1],top:[4,4,2,2],bottom:[6,4,2,2],
- hat:[0,5,2,2],glasses:[2,5,2,2],shoes:[4,6,2,2]
+ hat:[0,5,2,2],glasses:[2,5,2,2],shoes:[4,6,2,2],back:[6,6,2,2]
 };
 const tops=['#27a89a','#f06354','#6e52ab','#ffb834','#167daa','#ff8957','#d73f70','#347aca','#93567c','#f5dfb1','#34675d'];
 const shorts=['#193955','#91394c','#22695e','#345783','#4c3968','#d2b277','#483f3c'];
@@ -191,7 +191,8 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete){
    const blink=(t+g.id*.723)%(3.27+.31*(g.id%5))<.106;
    for(const {x,mesh,offset,pigment} of parts){
     const at=start+offset*12;
-    if(x.A.skin)data.set(rig.bones(x),at);
+    if(x.slot==='back'&&(g.bench||g.ball))data.fill(0,at,at+12);
+    else if(x.A.skin)data.set(rig.bones(x),at);
     else{
      const M=rig.rigid(x);
      for(let a=0;a<3;a++)for(let b=0;b<4;b++)data[at+4*a+b]=M[4*b+a]

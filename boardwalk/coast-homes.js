@@ -324,74 +324,22 @@ function villa(b,sign){
    p.box(0,-.525,.092,1.05,.04,.2,teak)
   },[w,t,1])
  }
- // Recessed ground floor, floating white upper volume and sheltered carport.
- b.caster(true);
- for(const [u,h,v,w,t,d,m] of [
-  [-1,.284,-5.48,14.31,.568,11.15,sandstone],[-1,2.35,-5.5,14,3.5,11,'paint:#f3e6d4'],
-  [-2.5,4.25,-4.75,13,.3,12.5,white],[5.075,4.25,-5.5,2.15,.3,11,white],
-  [-2.5,6,-4.75,13,3.2,12.5,pearl],[-2.5,7.8,-4.75,13.3,.4,12.8,white],
-  [-2.5,4.25,-12.2,13,.3,2.4,white],[9.5,.044,-2.5,5.8,.088,7.4,base],
-  [9.5,3.35,-2.5,5.8,.3,7.4,white],[9.5,1.63,-6.05,5.8,3.26,.3,sandstone],
-  [3.95,2.004,1.102,.4,4,2.2,sandstone],[2.225,3.726,1.95,3.05,.15,.9,white],
-  [-7.1,9.332,-.7,3.3,2.684,3.3,pearl]
- ])b.box(x(u),h,z(v),w,t,d,m);
- b.caster(false);
- for(const u of [7.05,11.95])for(const v of [-5.64,.64]){
-  b.box(x(u),1.638,z(v),.226,3.1,.226,iron);
-  for(let j=-1;j<=1;j++)b.box(x(u)+j*.078,1.619,z(v)+.128,.063,2.973,.052,teak)
- }
- for(let i=0;i<16;i++)b.box(x(9.5),3.157,z(.928-i*.447),5.764,.082,.11,oak);
- for(const u of [7.9,11.1])b.box(x(u),3.134,z(-2.41),.054,.053,5.94,lit);
- b.box(x(-1.15),2.346,z(.012),4.4,3.452,.023,ink);
- for(let j=0;j<33;j++)b.box(x(-3.27+j*.13),2.326,z(.071),.077,3.424,.096,j%3===0?oak:teak);
- window(-5.5,0,2.6,3.66,2.06);window(5,0,2.35,1.06,2.56);
- window(-4.4,1.5,6.05,7.46,2.16);window(2.2,1.5,6.55,2.26,1.16);
- for(const [u,v,h,w,t] of [[-8,-2.75,2.25,2.36,1.76],[-8,-7.75,2.25,4.36,2.56],
-  [6,-1.9,2.35,1.26,1.06],[6,-10.1,2.45,.86,1.76],[-9,-2,6.55,2.86,.96],
-  [-9,-8.35,5.95,3.56,2.36],[4,-8.1,5.95,4.06,2.36]])window(u,v,h,w,t,u<0?-PI/2:PI/2);
- for(const [u,v,h] of [[-1,-11,2.38],[-2.5,-11,5.98]]){
-  for(let i=-3;i<=3;i++)window(u+i*1.828,v,h,1.74,2.76,PI)
- }
- for(const [u,w,h,v] of [[-2.5,13,4.115,1.48],[-2.5,13,7.607,1.52],[2.225,3.02,3.632,2.32],[9.5,5.744,3.181,1.16]]){
-  panel(u,h,v,w,.12,teak);panel(u,h-.036,v-.04,w,.047,lit)
- }
- for(let i=0;i<20;i++)b.box(x(1.697+i*.099),5.053,z(1.56),.059,1.24,.128,i%3?oak:teak);
- b.box(x(-7.1),10.70,z(-.7),3.48,.168,3.51,teak);window(-7.1,.951,9.328,2.598,1.944);
- // Set the slatted roof deck back from the street rail, preserving a
- // clear strip in front for the shared public balcony view.
- panel(-.8,8.038,-5.7,8.4,9.4,teak);
- for(let i=0;i<38;i++)panel(-.8,8.07,-1.128-i*.247,8.4,.232,i%4?teak:'wood:#d79966');
- for(const u of [-1.1,3.3])for(const v of [-10.2,-6.4])b.box(x(u),9.556,z(v),.164,2.956,.164,oak);
- for(let i=0;i<12;i++)b.box(x(-1.114+i*.402),11,z(-8.3),.158,.175,4,teak);
- for(const v of [-6.4,-10.2])b.box(x(1.1),10.878,z(v),4.56,.151,.191,oak);
- for(const u of [-.2,1,2.2])b.repeat('Ocean Modern • sun loungers',x(u),8.108,z(-8.2),0,p=>{
-  p.box(0,.207,0,.703,.092,1.996,oak);
-  for(const s of S)for(const d of S)p.box(s*.31,.116,d*.824,.056,.216,.063,iron);
-  p.box(0,.32,.336,.68,.151,1.318,'fabric:#48a3a5');
-  p.box(0,.589,-.605,.68,.163,.979,'fabric:#fff2cd',.641)
- });
- // Upholstered roof suite and drinks table inside the pergola's shade.
- for(const [u,w,s] of [[-3.4,2.4,1],[-.6,.9,-1]]){
-  const a=x(u),d=z(-4);
-  b.box(a,8.387,d,.872,.235,w,oak);
-  b.box(a-.38*s,8.683,d,.179,.503,w,'fabric:#167b82');
-  for(const k of S)b.box(a,8.593,d+k*(w/2-.064),.894,.329,.126,'fabric:#2e7776');
-  const n=w>1?3:1;
-  for(let k=0;k<n;k++){
-   const r=d+(k-(n-1)/2)*(w-.246)/n;
-   b.box(a+.071*s,8.563,r,.706,.166,(w-.246)/n-.018,'fabric:#fff2d5');
-   b.box(a-.228*s,8.774,r,.169,.323,(w-.246)/n-.02,'fabric:#64b8ae',0,0,-.14*s)
+ // Recessed private entrance below the clear infinity pool. The street
+ // facade and the playable room share the same two deck meshes above.
+ body(b,.75,.04,z(0),20,3.33,13.26,'paint:#eedcbe');
+ b.box(.75,3.39,z(.6),20.17,.145,3.9,white);
+ b.box(.75,3.315,z(2.48),20.14,.045,.093,lit);
+ for(const s of S){
+  for(let j=0;j<3;j++){
+   const X=s*(2.71+2.45*j);
+   window(X+2.3,.077,1.734,2.21,2.446)
   }
-  for(const j of S)for(const k of S)b.box(a+.312*j,8.193,d+.39*w*k,.061,.186,.061,iron)
+  for(const X of [s*1.57,s*8.86]){
+   column(b,X,.02,z(1.68),3.278,pearl);
+   b.box(X,2.986,z(1.692),.383,.245,.37,teak)
+  }
+  for(let j=0;j<6;j++)b.box(s*(1.801+.135*j),1.876,z(.342),.059,2.975,.163,j%3?oak:teak)
  }
- b.box(x(-2),8.421,z(-4),.861,.12,.941,teak);
- b.box(x(-2),8.23,z(-4),.471,.28,.48,iron);
- for(const v of [1.442,-10.938,-13.329]){
-  const h=v< -12?4.42:8.02;
-  for(let i=0;i<=10;i++)b.box(x(-8.923+i*1.284),h+.521,z(v),.049,1.036,.049,iron);
-  for(const y of [.124,.34,.587,.836,1.026])b.box(x(-2.503),h+y,z(v),12.894,y>1?.071:.021,.058,y>1?teak:iron)
- }
- for(const u of [-8.919,3.919])for(const y of [.164,.61,1.024])b.box(x(u),8.02+y,z(-4.75),.058,.043,12.392,y>1?teak:iron);
  garden(b,10.54,stoops[3],sign)
 }
 export function buildHome(kit,tier,lot,streetZ,deck,signOffset){

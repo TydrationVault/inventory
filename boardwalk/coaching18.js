@@ -103,6 +103,11 @@ export function coach(root,s){
   }
   const overlay=find('.bw-win,.bw-pan,.bws-chat,.hcard,#wvDialog516')
   if(overlay){
+   if(overlay.classList.contains('hcard')){
+    if(event==='fighter_owned'||m.window==='fighters')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/meet the trainer|fighters|claim starter/i.test(x.textContent))
+    if(event==='drink')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/fruit bar|drink/i.test(x.textContent))
+    if(event==='watched'||event==='sit')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/watch|take a seat/i.test(x.textContent))
+   }
    if(ui==='emote')return find('[data-emote="'+CSS.escape(key||'wave')+'"]',overlay)
    const candidates=[...overlay.querySelectorAll('button,[role=tab],input:not([type=hidden]),select')].filter(visible)
    const match=re=>candidates.find(x=>re.test(x.textContent.trim())||re.test(x.getAttribute('aria-label')||''))
@@ -135,7 +140,12 @@ export function coach(root,s){
    if(pattern)return match(pattern)
    return
   }
-  if(window.hall516?.inside)return find(ui==='emote'?'.hEmote':'.hContext')
+  if(window.hall516?.inside&&['station','drink','home','dogs','activities'].includes(ui)){
+   if(event==='sit')return find('.hContext')||find('.hdock .gold')
+   const near=find('.hContext')
+   if(near&&(!pattern||pattern.test(near.textContent)))return near
+   return find('[data-feature="arena"]')||find('.toggle18')
+  }
   if(ui==='station'&&event!=='fish_landed'&&step.where&&step.where!==s.arrived){
    const p=s.v.world.snapshot(),goal=s.town.points[step.where]
    if(goal&&!p.inside&&Math.hypot(p.x-goal[0],p.z-goal[1])>4)return

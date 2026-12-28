@@ -1,3 +1,4 @@
+import {addBeachDeck,house20} from './beach-house20.js';
 import {signCanvas} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 import {coastalKit} from './coast-kit.js';
@@ -14,7 +15,9 @@ const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
 // Offset each sign toward the garden so it never hides the entrance.
 // Ground floor of the private Ocean Modern interior.
 // Keep the exact social coordinate system used by earlier clients.
-export const penthouseDeck=stoops[3].y;
+// Raise the private deck independently of the vestibule. Its tank bottom
+// must remain above the public pavement through the transparent water.
+export const penthouseDeck=house20.y;
 export const signOffsets=[0,-4.55,4.55,4.55];
 const lots=[
  [1,43,'Free Studio',0x168283],
@@ -245,21 +248,22 @@ export function housesView(scene,{signal,refresh}={}){
   const {y,z}=stoops[tier];
   return {x:groups[tier].position.x,y,z:root.position.z+z,packed:true}
  }
- // The wire carries x/z and facing only. Preserve the exact earlier survey.
+ // The exterior uses the very same deck. Translate, never flatten or
+ // scale, a guest's actual airborne position relative to the ground floor.
+ const deck=new T.Group(),dy=penthouseDeck,dz=-43.59;
+ deck.position.set(0,dy,dz-root.position.z);groups[3].add(deck);
+ const publicDeck20=addBeachDeck(deck,{ox:0,oy:dy,oz:dz,facade:true});
  function railPoint(p){
-  const depth=Math.max(0,Math.min(1,(-27.18-p.z)/3.17));
-  // Street observers see the terrace party on the clear roof rail,
-  // forward of the sun loungers and east of the roof stair enclosure.
-  return {x:-3.033+p.x*.512,y:8.1,z:root.position.z-1.97-1.72*depth}
+  return {x:p.x,y:dy+p.y-house20.y,z:dz+p.z-house20.z}
  }
  function release(){
   if(dead)return;dead=true;
   // Atlas materials and instance buffers belong to the shared kit.
   for(const home of Object.values(homes))home.detach();
-  local?.abort();dispose(root)
+  publicDeck20.dispose();local?.abort();dispose(root)
  }
  if(local)signal?.addEventListener('abort',release,{once:true});
- return {groups,ready,entrance,railPoint,panels:tier=>homes[tier].panels,dispose:release}
+ return {groups,ready,entrance,railPoint,publicDeck20,panels:tier=>homes[tier].panels,dispose:release}
 }
 
 // Walk the actual player rig into a short vestibule on the facade. The

@@ -19,6 +19,7 @@ export const lines={
  cape:['Is that a skill cape? Wow!','That cape looks so cool!','You really earned that cape.'],
  dog:['Aww, what a cute dog!','Who’s a good dog?','Your dog is the best!'],
  watch:['Come on, you can do it!','I’m cheering for you!','Good throw!','One more! You’ve got this!'],
+ wheel:['Let’s see where it lands!','One big spin!','That wheel really moves!'],
  stage:['I love the Vault show.','What’s in there this time?','Come on, something rare!'],
  shop:['Which lamp should I get?','I need more bait.','Just looking, thanks!'],
  drink:['This is so good!','Just what I needed.','Cold drink, warm sand. Perfect.'],

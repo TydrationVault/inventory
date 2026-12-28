@@ -1,3 +1,4 @@
+import {stepVisitor} from './visitor-motion20.js';
 import {visitors16} from './guests16.js';
 import {roomTime518} from './waves518.js';
 import {paceRider} from './riders518.js';
@@ -5,7 +6,6 @@ import {paceRider} from './riders518.js';
 // walking surface, but never acquire a player ID or call a game action.
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
-import {valid,surface} from './land.js?v=2612271115';
 import {kiosks,market149} from './layout.js?v=0728212e06';
 import {leisureCraft} from './patrol515.js?v=2612271115';
 import {transport,between} from './traffic5165.js?v=2612271115';
@@ -16,12 +16,12 @@ const PI=Math.PI,tau=2*PI;
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),smooth=n=>(n=clamp(n),n*n*(3-2*n));
 const around=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const looks=[
- ['fem','#985c3b','#2d1c19','ponytail','#f58b46','#176986','tee','shorts','average'],
+ ['fem','#985c3b','#2d1c19','ponytail','#f58b46','#176986','flannel','shorts','average'],
  ['masc','#b87a58','#35261c','short','#61cfe0','#21364a','tee','shorts','slim',.739],
  ['masc','#edb089','#65452c','short','#0f5e68','#e8d0aa','polo','shorts','broad'],
  ['fem','#d5966d','#3e271f','wavy','#fff4cd','#aa3d38','tank','shorts','curvy'],
  ['fem','#eab78a','#6f451f','bob','#df5553','#1f527c','tee','jeans','slim',.81],
- ['masc','#b37453','#241c1c','quiff','#fcac36','#183043','tee','shorts','athletic'],
+ ['masc','#b37453','#241c1c','quiff','#fcac36','#183043','hoodie','shorts','athletic'],
  ['fem','#ba7857','#371d11','pixie','#468a82','#f2e1cb','tank','shorts','average'],
  ['masc','#c28158','#2c2120','short','#4f78ba','#b5935b','hoodie','shorts','slim',.76],
  ['fem','#d59261','#46231b','ponytail','#b16cc1','#2d4165','tee','jeans','average',.696],
@@ -37,7 +37,9 @@ function character(scene,signal,id,contact,share){
  const actor={root,id,s,age:0,sample:new T.Vector3(),last:new T.Vector3(),fresh:true};
  const options={body,skin,hairColor,hair,topColor,bottomColor,top,bottom,build,shoes:'sneakers',shoeColor:'#f9efd5'};
  if([1,2,7].includes(id)){options.hat=id===2?'bucket':'cap';options.hatColor=['#fed054','#294c8d','#bb4434'][[1,2,7].indexOf(id)]}
- if(id===0||id===3||id===9||id===10)options.glasses='shades';
+ if([0,3,6,9,10].includes(id))options.glasses='shades';
+ const bag={1:'Day Trip Sack',4:'Rattan Lunch Basket',7:'Day Trip Sack'}[id];
+ if(bag)options.wear={back:bag};
  person(options,signal).then(avatar=>{
   if(signal.aborted){dispose(avatar.group);return}
   actor.model=avatar;
@@ -114,7 +116,7 @@ export function overheard(scene,audio){
   const n=voiced.indexOf(text);
   if(n>=0&&!busy&&now-lastVoice>17){
    audio?.visitor?.(n,clamp((11+g.sample.z)*.145,.23,1.1));lastVoice=now
-  }
+  }else if(!busy)audio?.chatter?.(g.id,clamp((11+g.sample.z)*.072,.14,.56),true);
   return true
  }
  function draw(cam){
@@ -157,7 +159,7 @@ function projectile(parent,id){
  const mesh=b.mesh(parent);mesh.visible=false;mesh.name='Practice • '+id;return mesh
 }
 const local=(k,x,z)=>[k.x+x*k.c+z*k.s,k.z-x*k.s+z*k.c];
-const stage=(x,z)=>[x,surface(x,z)?.[0]||0,z];
+
 export function itinerary(stop,booth,i){
  const offset=i===0?0:i===1?.83:i===2?-.86:1.54;
  // Keep the same side of the steps at each landing. Friends fan out
@@ -188,81 +190,10 @@ export function trail(steps){
  }
  return {walk,length,route}
 }
-// Reserve space even for off-camera walkers. Score short, reachable steps
-// against the next half second of foot traffic. Opposite streams both keep
-// right. The last safe position is a valid fallback at narrow bottlenecks.
-function footstep(g,X,Z,dt,crowd,locals){
- const p=g.root.position,dx=X-p.x,dz=Z-p.z,d=Math.hypot(dx,dz);
- if(!g.placed||d<1e-6)return [X,Z];
- const radius=.35*g.s,step=Math.min(d,dt*2.38),speed=step/Math.max(dt,.001);
- const u=dx/d,v=dz/d,near=[];
- for(const a of crowd){
-  if(a===g||!a.placed)continue;
-  const q=a.root.position;
-  if(Math.abs(q.y-p.y)>1.2||Math.abs(q.x-p.x)>2.6||Math.abs(q.z-p.z)>2.6)continue;
-  const x=q.x-p.x,z=q.z-p.z;
-  if(x*u+z*v<-.15&&x*x+z*z>1)continue;
-  near.push({x,z,gap:radius+.35*a.s,vx:a.vx||0,vz:a.vz||0})
- }
- // Players are bodies too. Nobody walks through them.
- for(const q of locals){
-  if(!q||Math.abs(q.y-p.y)>1.2)continue;
-  const x=q.x-p.x,z=q.z-p.z;
-  if(x*x+z*z<6.7)near.push({x,z,gap:radius+.31,vx:0,vz:0})
- }
- let best=Infinity,bx=p.x,bz=p.z;
- for(const angle of [0,.39,-.39,.79,-.79,1.24,-1.24,1.59,-1.59]){
-  const c=Math.cos(angle),s=Math.sin(angle),a=u*c+v*s,b=v*c-u*s;
-  const x=p.x+a*step,z=p.z+b*step;
-  let cost=1-c+(angle<0?.018:0);
-  if(cost>=best||!valid(x,z))continue;
-  for(const q of near){
-   const rx=q.x-a*step,rz=q.z-b*step;
-   if(rx*rx+rz*rz<q.gap*q.gap&&rx*rx+rz*rz<q.x*q.x+q.z*q.z){cost=Infinity;break}
-   const ux=a*speed-q.vx,uz=b*speed-q.vz;
-   const t=clamp((q.x*ux+q.z*uz)/(.001+ux*ux+uz*uz),0,.51);
-   const clearance=Math.hypot(q.x-ux*t,q.z-uz*t);
-   cost+=Math.max(0,q.gap+.11-clearance)*3.34
-  }
-  if(cost<best){best=cost;bx=x;bz=z}
-  if(!best)break
- }
- return [bx,bz]
-}
-// Followers never enter any gameplay collision set.
-function steering(g,base,yaw,dt,locals,cam,door,crowd){
- const [x,z]=base,root=g.root,p=root.position,level=surface(x,z)?.[0]||0;
- const u=Math.sin(yaw),v=Math.cos(yaw);
- let s=0;
- for(const other of locals){
-  if(!other||Math.abs(other.y-level)>2.35)continue;
-  const along=(other.x-x)*u+(other.z-z)*v,cross=(other.x-x)*v-(other.z-z)*u;
-  if(Math.abs(along)>2.22||Math.abs(cross)>1.09)continue;
-  const side=Math.abs(cross)<.23?g.passSide||1:cross>0?-1:1;
-  const amt=side*(1.17-Math.abs(cross))*smooth((2.22-Math.abs(along))/1.47);
-  if(Math.abs(amt)>Math.abs(s))s=amt
- }
- const self=locals[0];
- if(self&&!s&&Math.abs(level-self.y)<1.62&&between(cam,self,{x,z,y:level},.56,.56,1.93)){
-  const c=cam.position,dx=self.x-c.x,dz=self.z-c.z;
-  const side=(x-self.x)*dz-(z-self.z)*dx;
-  s=Math.abs(side)<.1?g.passSide||1:Math.sign(side*(v*dz+u*dx))||1
- }
- if(door)s=0;
- if(s&&!valid(x+s*v,z-s*u))s=0;
- if(s)g.passSide=Math.sign(s);else if(Math.abs(g.avoid||0)<.01)g.passSide=0;
- g.avoid=(g.avoid||0)+(s-(g.avoid||0))*(1-Math.exp(-6*dt));
- let X=x+g.avoid*v,Z=z-g.avoid*u;
- if(g.avoid&&!valid(X,Z)){X=x;Z=z;g.avoid=0}
- [X,Z]=footstep(g,X,Z,dt,crowd,locals);
- const dx=X-p.x,dz=Z-p.z,moved=g.placed&&Math.hypot(dx,dz)>.15*dt;
- g.vx=moved&&dt?dx/dt:0;g.vz=moved&&dt?dz/dt:0;
- if(moved)yaw=Math.atan2(dx,dz);
- p.set(...stage(X,Z));
- if(!g.placed)root.rotation.y=yaw;
- else root.rotation.y+=around(yaw,root.rotation.y)*(1-Math.exp(-dt*8.8));
- g.placed=true;
- return moved
+function steering(g,base,yaw,dt,locals,crowd){
+ const speed=stepVisitor(g,base[0],base[1],yaw,dt,crowd,locals);
+ if(g.placed)g.root.rotation.y=g.heading;
+ return speed>.08
 }
 // What people do on the round dock and by the stairs besides playing. Every spot is off the shooting lanes, shop counters,
 // fishing bays and doors. 'taken' keeps two groups from choosing the same one.
@@ -271,7 +202,7 @@ export const haunts={
  stage:{at:[[-1.11,111.92],[1.11,111.92],[-1.35,110.72],[1.35,110.72]],face:[[0,116.26]],stay:[16,25],say:'stage'},
  gull:{at:[[-2.86,102.32],[-3.77,103.81]],face:[[-10,109],[-10,103.3]],stay:[13,18],say:'gull'},
  shop:{at:[market149.at(-1.47,1.97),market149.at(.63,2.27)],face:[[market149.x,market149.z]],stay:[12,20],say:'shop'},
- sit:{at:[[3.6,104.17],[4.51,105.42]],face:[[0,109]],stay:[16,26],say:'sit'},
+
  talk:{at:[[2,90.69],[2.85,91.13]],face:[[2.85,91.13],[2,90.69]],stay:[14,22],say:'talk'},
  rings:{at:[local(south,1.9,3.96),local(south,2.5,3.15)],face:[[south.x,south.z]],stay:[14,20],say:'watch'},
  cans:{at:[local(west,-1.63,3.94),local(west,1.47,3.78)],face:[[west.x,west.z]],stay:[14,20],say:'watch'},
@@ -426,18 +357,21 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    if(since>=0)yaw=Math.atan2(away.face[0]-root.position.x,away.face[1]-root.position.z);
    else if(away&&Math.hypot(look[0]-base[0],look[1]-base[1])<.05||state==='beach'&&!away)yaw=root.rotation.y;
    if(r)yaw=Math.atan2(r.x-root.position.x,r.z-root.position.z);
-   const moving=steering(g,base,yaw,dt,locals,cam,progress<1.67&&!away&&state!=='beach',crowd);
+   const moving=steering(g,base,yaw,dt,locals,social.walkers);
+   if(!g.placed){root.visible=false;continue}
+   const arrived=Math.hypot(root.position.x-base[0],root.position.z-base[1])<.26&&!moving&&Math.abs(around(yaw,g.heading))<.32;
+   if(!arrived&&state==='out')settled=false;
    g.duck=away||state==='beach'?0:smooth(1-progress/1.27);
    g.still=!moving&&!busy&&(since>=0||state==='play'||state==='wait');
    if(!paint){g.age+=dt;continue}
    const update=visible(g,cam,dt);
    if(!root.visible)continue;
    let act=null,pose=null,cup=false;
-   if(since>=0&&!moving&&!r){
+   if(since>=0&&arrived&&!r){
     const u=since,left=away.stay-since;
     if(away.kind==='stage'){if(self?.rare?.(root.position)>=0)act={kind:'cheer',t:u%2.85};else if((u+i*1.7)%6.4<1.9)act={kind:i%2?'clap':'cheer',t:(u+i*1.7)%6.4}}
     else if(away.kind==='gull'){const n=(u+i*2.1)%4.6;if(n<1.61)act={kind:{id:'cans',phase:n<.36?'aim':n<.94?'wind':'follow',progress:clamp(n<.94?(n-.36)/.58:(n-.94)/.67),x:0,y:.4}}}
-    else if(away.kind==='sit'){if(left>.6)act={kind:'sit',t:u}}
+
     else if(away.kind==='talk'){if(left>.4)pose={role:'talk',age:t+i*4.03}}
     else if(away.kind==='castle'||away.kind==='cove'){if(left>.4&&u>.2)pose={role:'builder',age:t+i*1.3}}
     else if(away.kind==='drink')cup=left>.5;
@@ -448,7 +382,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    const rig=g.model.group.userData;
    if(pose||g.posed){rig.beachPose=pose;g.posed=!!pose}
    if(cup||g.cup){rig.cup149=cup;rig.sip150=cup?smooth(1.7*Math.sin((since+i)*1.15)-.75):0;g.cup=cup}
-   const pitcher=i===shooter&&playing&&!moving;
+   const pitcher=i===shooter&&playing&&arrived;
    const carry=i===shooter&&state==='play'&&g.released===turn&&phase<.94&&!pitcher;
    const flight=i===shooter&&state==='play'&&g.released===turn&&phase>=.94&&phase<1.86;
    if(pitcher&&phase<1.61){
@@ -586,6 +520,7 @@ export function visitors(scene,signal,contact,audio){
  taken.clear();
  const parties=[party(scene,signal,contact,speech,crowd,social,18.94,kiosks[0],[0,1]),party(scene,signal,contact,speech,crowd,social,-19.97,kiosks[2],[2,3,4],'out',25.11),party(scene,signal,contact,speech,crowd,social,-4.46,kiosks[1],[5,6,7,8],'play')];
  Object.assign(social,society(scene,parties,speech));
+ const walkers=social.walkers=[...crowd,...extras.walkers];
  const drive=transport(scene,contact,parties);
  const riders=[rider(scene,signal,contact,10,1,true),rider(scene,signal,contact,9,-1,true),
   rider(scene,signal,contact,11,-1,false),rider(scene,signal,contact,12,1,false)];
@@ -608,6 +543,7 @@ export function visitors(scene,signal,contact,audio){
    for(const g of crowd){
     g.showing=g.placed;g.src.copy(g.root.position);g.py=g.root.rotation.y
    }
+   extras.advance(time-remainder,delta,locals,walkers,quiet);
    for(const party of parties)party.tick(time-remainder,delta,cam,locals,quiet,self,remainder<delta-1e-8);
    for(const g of crowd)if(g.placed){g.dest.copy(g.root.position);g.ry=g.root.rotation.y}
   }
@@ -616,7 +552,7 @@ export function visitors(scene,signal,contact,audio){
    g.root.position.copy(g.src).lerp(g.dest,alpha);g.root.rotation.y=g.py+alpha*(g.ry-g.py)
   }
   for(const ride of riders)ride(time,dt,cam,locals);
-  extras(time,dt,cam,locals,crowd,quiet,self?.kind==='sit');
+  extras(time,dt,cam,locals,crowd,quiet,self?.kind==='sit',alpha);
   speech.draw(cam)
  }
 }

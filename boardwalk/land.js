@@ -1,10 +1,11 @@
+import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {terrain,bridgeClear,bridgeUV} from './terrain518.js';
 import {flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
 import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
-import {centerZ,radius,walkRadius} from './dock.js?v=7f56554600';
+import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {tikiSpot,onHubWalk,beachToys} from './hub-layout.js';
 const barX=tikiSpot.x,barZ=tikiSpot.z;
@@ -177,7 +178,11 @@ const boatCamera=(x,z,yaw,h)=>[-4.84,-2.41,0,2.41,4.84,6.45].map(t=>{
  const X=x+t*Math.sin(yaw),Z=z+t*Math.cos(yaw),r=t>5?1.16:1.87;
  return [X-r,X+r,Z-r,Z+r,-.91,t===0?h:1.58]
 });
-const cameraBoxes=[...boxes,
+// Slim light standards still block feet and vehicles. Exclude only
+// those precise box references from spring-arm and spectator traces.
+const transparentPosts=new Set([...stringSolids,...hubStringSolids]);
+export const cameraSolid=b=>!transparentPosts.has(b);
+const cameraBoxes=[...boxes.filter(cameraSolid),
  ...boatCamera(houseboat.x,houseboat.z,houseboat.yaw,3.901),
  ...boatCamera(54,113,-.515,2.39),
  ...roofs,wheelhouse,[moor.x+moor.stern,moor.x+moor.bow,moor.z-1.98,moor.z+1.98,-.45,moor.height],

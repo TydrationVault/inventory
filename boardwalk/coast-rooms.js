@@ -1,7 +1,7 @@
 // Room-only detail pass. All mounts are relative to the same local axes
 // as the room's collision boxes, table displays and authenticated models.
 import * as T from './three.js?v=18a1fb25';
-import {vaultLock} from './coast-vault.js';
+import {websiteVault20} from './website-vault20.js';
 import {coastalKit} from './coast-kit.js';
 import {avatarFinish} from './coast-atlas.js';
 import {coastInk,weather} from './coast-finish.js';
@@ -247,26 +247,18 @@ export function roomDetails(group,tier,pt,angle,face){
   safe(x,y,z){
    const housing=new T.Group();housing.name='In-wall Vault';
    housing.position.set(...pt(x,y,z));housing.rotation.y=angle();
-   // Its face is 1.60 m wide. Keep all moving hardware between the
-   // steel lining and the front wall plane, including the hub cap.
-   housing.scale.set(.51,.51,.125);
    group.add(housing);fittings.push(housing);
-   const lock=vaultLock((name,make,parent,x,y,z)=>{
-    const b=kit.build(name);b.caster(false);make(b);
-    const mesh=b.finish();parent.add(mesh);mesh.position.set(x,y,z);return mesh
-   },housing,0);
-   return t=>{
-    const lift=.5-.5*Math.cos(t*.72);
-    lock.wheel.rotation.z=lift*Math.PI*.75;
-    lock.retract(lift)
-   }
+   return websiteVault20(housing,kit)
   },
-  stairs(x,z){
-   for(let j=0;j<21;j++){
-    add('OD_Stair_Treads',x+(j+.5)*.28,3.8*(j+1)/21,z,b=>{
-     b.box(0,-.025,0,.28,.05,1.1,oak);
-     b.box(-.131,-.023,0,.017,.04,1.097,brass);
-     b.box(-.082,.001,0,.021,.003,.95,ink)
+  stairs(x,z,run,width,height,count){
+   const d=run/count;
+   for(let j=0;j<count;j++){
+    add('OD_Stair_Treads',x+(j+.5)*d,height*(j+1)/count,z,b=>{
+     b.box(0,-.037,0,d,.074,width,oak);
+     b.box(-d*.5+.012,-.027,0,.026,.055,width-.004,brass);
+     b.box(-d*.29,.001,0,.021,.003,width-.16,ink);
+     b.box(0,-.074,0,.074,.016,width-.3,shine);
+     for(const side of [-1,1])b.box(d*.11,.001,side*(width/2-.136),d*.41,.004,.036,brass)
     })
    }
   },
@@ -365,6 +357,7 @@ export function roomDetails(group,tier,pt,angle,face){
    for(const root of [g,...fittings])root.traverse(m=>{
     if(!m.isMesh)return;
     const source=m.material;
+    if(source.userData.siteVault20)return;
     if(!palette.has(source)){
      const mat=source.clone();
      mat.onBeforeCompile=source.onBeforeCompile;
