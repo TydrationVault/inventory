@@ -1,5 +1,5 @@
 import {pierY} from './promenade-layout.js';
-import {visitorKey,vaultTurns} from './visitor-vault22.js';
+import {vaultTurns} from './visitor-vault22.js';
 import {stepVisitor} from './visitor-motion20.js';
 import {visitors16} from './guests16.js';
 import {roomTime518} from './waves518.js';
@@ -10,7 +10,9 @@ import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {kiosks,market149} from './layout.js?v=0728212e06';
 import {leisureCraft} from './patrol515.js?v=2612271115';
-import {transport,between} from './traffic5165.js?v=2612271115';
+import {overheard} from './conversation64.js';
+export {overheard};
+import {transport} from './traffic5165.js?v=2612271115';
 import {batch} from './tackle.js?v=2612271115';
 import * as words from './people517.js?v=2612271115';
 
@@ -20,11 +22,11 @@ const around=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const looks=[
  ['fem','#985c3b','#2d1c19','ponytail','#f58b46','#176986','flannel','shorts','average'],
  ['masc','#b87a58','#35261c','short','#61cfe0','#21364a','tee','shorts','slim',.739],
- ['masc','#edb089','#65452c','short','#0f5e68','#e8d0aa','polo','shorts','broad'],
+ ['masc','#edb089','#b0a698','short','#0f5e68','#e8d0aa','polo','shorts','broad'],
  ['fem','#d5966d','#3e271f','wavy','#fff4cd','#aa3d38','tank','shorts','athletic'],
  ['fem','#eab78a','#6f451f','bob','#df5553','#1f527c','tee','jeans','slim',.81],
  ['masc','#b37453','#241c1c','quiff','#fcac36','#183043','hoodie','shorts','athletic'],
- ['fem','#ba7857','#371d11','pixie','#468a82','#f2e1cb','tank','shorts','average'],
+ ['fem','#78462d','#21191b','pixie','#468a82','#f2e1cb','tank','shorts','average'],
  ['masc','#c28158','#2c2120','short','#4f78ba','#b5935b','hoodie','shorts','slim',.76],
  ['fem','#d59261','#46231b','ponytail','#b16cc1','#2d4165','tee','jeans','average',.696],
  ['masc','#935133','#251d18','short','#efca4b','#1b4474','tank','shorts','athletic'],
@@ -54,7 +56,9 @@ function character(scene,signal,id,contact,share){
 function visible(g,cam,dt,radius=.47,d=120){
  const p=g.root.position,v=g.sample.copy(p);v.y+=.95;v.applyMatrix4(cam.matrixWorldInverse);
  const depth=-v.z,margin=radius+1.1,proj=cam.projectionMatrix.elements;
- g.root.visible=!!g.model&&depth>-.35&&depth<d&&Math.abs(v.x)<depth/proj[0]+margin&&Math.abs(v.y)<depth/proj[5]+margin;
+ // Keep near rigs warm through a fast orbit, even on frames between
+ // simulation steps. The renderer still clips geometry behind the lens.
+ g.root.visible=!!g.model&&(v.lengthSq()<100||(depth>-.35&&depth<d&&Math.abs(v.x)<depth/proj[0]+margin&&Math.abs(v.y)<depth/proj[5]+margin));
  if(!g.root.visible){g.fresh=true;return false}
  g.age+=dt;
  return g.fresh||g.age>=1/60-.0001
@@ -65,77 +69,6 @@ function animate(g,t,walk,motion,stage=''){
  model.surf(stage,t);model.act(motion?.kind||null,motion?.t||0);
  model.update(dt,dist,dt>0?dist/dt:0,undefined,g.duck||0);
  g.last.copy(p);g.age=0;g.fresh=false
-}
-// Spatial subtitles. A small, depth-tested plane lives above the speaker,
-// never in chat or in the DOM, with at most one line across the scene.
-export function overheard(scene,audio){
- const c=document.createElement('canvas');c.width=1280;c.height=162;
- const a=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
- const m=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});
- const obj=new T.Mesh(new T.PlaneGeometry(1,1),m),anchor=new T.Vector3();
- obj.name='Overheard';obj.visible=false;scene.add(obj);
- let next=.9,end=-1,speaker=null,camera,loud=false,now=0,busy=false,shut=false,horizontal=.58;
- // quiet: no small talk (fishing, swimming, menus). closed: not even a reaction (indoors, in a game, on a tour).
- function start(t,quiet,cam,closed=quiet){
-  camera=cam;now=t;busy=quiet||document.hidden;shut=closed||document.hidden;horizontal=Math.min(.58,.84/cam.projectionMatrix.elements[0]);
-  audio?.hushVisitors?.(busy);
-  if(shut||busy&&!loud){speaker=null;obj.visible=false}
- }
- function project(g){
-  anchor.copy(g.root.position);anchor.y+=g.s*(g.model.height+.48);
-  anchor.applyMatrix4(camera.matrixWorldInverse);
-  const proj=camera.projectionMatrix.elements,depth=-anchor.z;
-  return depth>1.8&&depth<12&&Math.abs(anchor.x*proj[0])<.94*depth&&
-   anchor.y*proj[5]<.72*depth&&anchor.y*proj[5]>-.56*depth
- }
- // what: a kind of line, or the words themselves. A reaction may cut the pause between two lines, never a line.
- function say(g,what,urgent=false){
-  if(shut||(urgent?shut:busy)||!g.root.visible||now<(urgent?end+.3:next)||g.sample.z< -10.5||g.sample.z> -2||
-    Math.abs(g.sample.x)>-g.sample.z*horizontal||Math.abs(g.sample.y)>-g.sample.z*.35)return false;
-  if(!project(g))return false;
-  const text=words.lines[what]?words.line(what,now):words.fresh(what,now)?what:null;
-  if(!text)return false;
-  words.spoken(text,now);loud=urgent;
-  a.clearRect(0,0,c.width,c.height);
-  a.textBaseline='middle';a.textAlign='center';a.lineJoin='round';
-  let size=60;
-  a.font='700 '+size+'px system-ui,sans-serif';
-  const lines=[text];
-  if(a.measureText(text).width>1170){
-   const spaces=[...text.matchAll(/ /g)].sort((a,b)=>Math.abs(a.index-text.length/2)-Math.abs(b.index-text.length/2));
-   if(spaces.length)lines.splice(0,1,text.slice(0,spaces[0].index),text.slice(spaces[0].index+1));
-   const w=Math.max(...lines.map(s=>a.measureText(s).width));
-   if(w>1170){size=Math.floor(60*1170/w);a.font='700 '+size+'px system-ui,sans-serif'}
-  }
-  a.strokeStyle='rgba(13,33,50,.94)';a.lineWidth=9;
-  a.fillStyle='#fff7dd';a.shadowColor='rgba(0,12,20,.82)';a.shadowBlur=9;a.shadowOffsetY=5;
-  for(const [i,s] of lines.entries())a.strokeText(s,640,78+(i-(lines.length-1)*.5)*68);
-  a.shadowColor='transparent';
-  for(const [i,s] of lines.entries())a.fillText(s,640,78+(i-(lines.length-1)*.5)*68);
-  tex.needsUpdate=true;speaker=g;end=now+3.02;next=end+3.84;
-  if(!busy)audio?.chatter?.(g.voiceKey||visitorKey(g),clamp((11+g.sample.z)*.125,.23,1.04),true,what);
-  return true
- }
- function draw(cam){
-  obj.visible=!!speaker&&speaker.root.visible&&now<end&&!(loud?shut:busy);
-  if(!obj.visible)return;
-  if(!project(speaker)){obj.visible=false;return}
-  const depth=-anchor.z;
-  obj.position.copy(speaker.root.position);obj.position.y+=speaker.s*(speaker.model.height+.48);
-  obj.quaternion.copy(cam.quaternion);
-  const projection=cam.projectionMatrix.elements;
-  const target=Math.min(.88,351/Math.max(1,window.innerWidth));
-  const w=2*depth*target/projection[0];
-  // Keep short lines inside the phone's safe horizontal area when the
-  // speaker is walking toward the edge. Hide them if the speaker exits.
-  const half=depth/cam.projectionMatrix.elements[0],x=anchor.x;
-  if(Math.abs(x)>half*.96){obj.visible=false;return}
-  const edge=Math.max(0,half*.96-w*.5);
-  obj.translateX(clamp(x,-edge,edge)-x);
-  obj.scale.set(w,w*162/1280,1);
-  m.opacity=smooth((end-now)*4)*smooth((now+3.02-end)*5)
- }
- return {start,say,draw}
 }
 function projectile(parent,id){
  const b=batch(),gold=0xffce48;
@@ -531,7 +464,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   const locals=[me];
   if(others)for(const a of others.values())if(a.pivot?.visible!==false&&a.pivot?.position)locals.push(a.pivot.position);
   self?.nudge25?.attach(walkers);
-  speech.start(time,quiet,cam,self?!!self.busy||!!self.nudge25?.reacting:quiet);
+  speech.start(time,quiet,cam,self?!!self.busy||!!self.nudge25?.reacting:quiet,me);
   drive(dt,me,others,time);
   social.tick(time,dt,cam,me,quiet,self);
   remainder+=dt;
@@ -554,6 +487,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   for(const ride of riders)ride(time,dt,cam,locals);
   extras(time,dt,cam,locals,crowd,quiet,self?.kind==='sit',alpha);
   shoreTalk?.(speech,time,me,quiet);
+  for(const g of crowd)if(g.placed)speech.say(g,'pass');
   speech.draw(cam);self?.nudge25?.draw()
  }
 }

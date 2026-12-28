@@ -41,6 +41,7 @@ const newcomers={
 // sea: out in the water, the arrow leads to the beach first. deck: only counts
 // up on the pier, never from the sand below it.
 export const stops={
+ coconut64:[34.88,40.65,1.65,'Coconut palm · Coco #4','On the sand between Coco’s Tiki Bar and the water’s edge.'],
  dotGuide:[1.54,73,2.6,'Dot · Arcade host','On the walkway between Pier Supply and the Prize Shop.'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the Starter Home.'],
  beachEast:[30,58,4,'Water’s edge','The end of the sand on Kai’s side.'],
@@ -265,8 +266,8 @@ export function quests517(kit,first){
  // directions shown by this client to its menu names and rental sites.
  function menuWords(line){
   if(typeof line!=='string')return line;
-  return line.replace(/Use the Map button/g,'Open Menu → Map')
-   .replace(/Open the Map\b/g,'Open Menu → Map')
+  return line.replace(/Use the Map button/g,'Open Map')
+   .replace(/Open the Map\b/g,'Open Map')
    .replace(/([Oo])pen your bag\b/g,(_,c)=>c+'pen Menu → Backpack')
    .replace(/\byour bag\b/gi,'your Backpack').replace(/the bag\b/gi,'the Backpack')
    .replace(/Open How to play, for any question/g,'Open Harbor Book → How to Play')
@@ -291,7 +292,7 @@ export function quests517(kit,first){
       (q.id==='rosie-01'?'greet':q.id==='rosie-02'?(i===0?'sit':'reward'):null)):null;
    return {...p,board,either,discover,text,where,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event,lesson,done:!!p.done||have>=need}
   });
-  return {...q,offer:typeof q.offer==='string'?q.offer.replace('Use the Map button','Open the map in the Menu'):q.offer,teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
+  return {...q,offer:typeof q.offer==='string'?q.offer.replace('Use the Map button','Open Map'):q.offer,teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
  }
  // Some steps can be done in more than one way. Show the one that is furthest.
  function best(s){
@@ -305,6 +306,7 @@ export function quests517(kit,first){
  function take(d){
   st=d;skew=Date.parse(d.now)-Date.now()||0;remember(d);
   quests=list(d.quests).map(normal);by=new Map(quests.map(q=>[q.id,q]));
+  if(pickup64&&!wants64())pickup64=null;
   choice26=recommendation(by,d.done,d.last_story||recent26);
   town.questPerson=(tracked()||choice26)?.person||null;
   // Server stop identities supersede this device's cache, including after a
@@ -830,6 +832,9 @@ export function quests517(kit,first){
    return parts
   }
   parts.push(box('q517-bar',meter(p),el('small','',(p.done||0)+' of '+(p.total||15)+' stories')));
+  if(id==='coco'&&list(st?.done).includes('coco-04')){
+   parts.push(btn('Replay the coconut climb · Just for fun',()=>{close();track('coconut64')}))
+  }
   const all=sorted(id),spool=id==='kai'&&here&&kit.errand?.(),errand=spool&&(spool.state!=='offer'||list(st?.done).includes('juniper-01'))?spool:null;
   // A reward to collect comes first, then the errand, then the stories.
   for(const q of all)if(q.state==='ready')parts.push(story(q,here));
@@ -899,7 +904,7 @@ export function quests517(kit,first){
    for(const [icon,title,detail] of [
     ['compass','Move and explore',controls],
     ['flag','Follow a story','Choose Active, then Show Me the Way. Turn Tutorials on in Menu for gold arrows, or off for a yellow check above your quest giver. Return to collect your reward.'],
-    ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use Menu for Map, Backpack, Emotes and Controls. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
+    ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use the HUD for Map, Backpack, Emotes, Dogs and Quests. Find Controls in Menu. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
     ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Earn Pearls through stories and use them for special rewards.'],
     ['game','On the pier','Play carnival games, go fishing or try a prize wheel. Visit the Vault at the far end.'],
     ['guests','Beyond the pier','Rent a ride on the beach, train at the Arena or decorate your home. The Characters tab shows who can help.']
@@ -1367,12 +1372,66 @@ export function quests517(kit,first){
   const actor=personAt(k);
   return away<=reach||Math.round(away)<=Math.min(3,reach)||(actor?byActor(actor,p):!!kit.at?.(k))
  }
+ // The only visit that needs a physical interaction. Neither reaching the
+ // guide pin nor completing the second chop awards this step.
+ let climbing64=null,pickup64=null;
+ function wants64(){
+  const q=by.get('coco-04'),s=q?.state==='active'&&current(q);
+  return !!s&&s.ways?.some(w=>w.event==='visit'&&w.client&&w.match?.place==='coconut64')
+ }
+ function nearPalm64(){
+  if(!alive()||town.room||window.hall516?.inside)return false;
+  const p=A.world()?.snapshot?.();
+  return p&&!p.inside&&Math.abs(p.y)<.65&&Math.hypot(p.x-34.88,p.z-39.4)<=2.45
+ }
+ function coconut64(){
+  if(!nearPalm64())return;
+  const label=climbing64?climbing64.label:pickup64?(pickup64.busy?'':'Save coconut pickup'):
+    wants64()?'Climb coconut palm':list(st?.done).includes('coco-04')?'Replay coconut climb':'';
+  if(label)return {id:'coconut64',town:true,label}
+ }
+ async function savePalm64(){
+  const pending=pickup64;
+  if(!pending||pending.busy||!alive()||!wants64())return;
+  pending.busy=true;
+  try{
+   // Retrying after a lost response reuses the same request id. The
+   // normal story hand-in is still the only operation that pays tickets.
+   const result=await send('quest517_event',{p_kind:'visit',p_detail:{place:'coconut64'},p_req:pending.req});
+   if(!alive())return;
+   counted(list(result.counted));
+   if(await pull()&&!wants64()){pickup64=null;return}
+   if(result.wait_ms){
+    pending.busy=false;
+    setTimeout(()=>{if(alive()&&pending===pickup64&&wants64()){pending.req=uuid();savePalm64()}},Math.min(60000,+result.wait_ms)+160);
+    return
+   }
+  }catch{if(await pull()&&!wants64()){pickup64=null;return}}
+  pending.busy=false;
+  if(alive())tell('The coconut is safe. Choose Save coconut pickup at the palm to retry.')
+ }
+ function usePalm64(){
+  if(!coconut64())return;
+  if(climbing64)return climbing64.press();
+  if(pickup64)return savePalm64();
+  const freePlay=!wants64();
+  const valid=()=>nearPalm64()&&(freePlay?list(st?.done).includes('coco-04'):wants64());
+  climbing64=A.world()?.palm64(valid,ok=>{
+   climbing64=null;
+   if(!ok||!valid())return;
+   if(freePlay){tell('Coconut picked up! Hatchet returned.');return}
+   pickup64={req:uuid(),busy:false};
+   tell('Coconut picked up! Coco’s hatchet was returned.');
+   savePalm64()
+  })
+ }
  function visits23(steps,p,inHall){
   const sentHere=new Set();
   for(const l of steps)if(l.kind==='visit'){
    const m=l.match.place,places=m==null||m==='*'?Object.keys(town.points):[].concat(m);
    const options=l.s.discover?discovery23:places;
    for(const k of options){
+    if(k==='coconut64')continue;
     if(tour(l.s)&&beenAt(l.q,l.s).includes(k))continue;
     if(!(l.s.discover&&k==='skiLaunch'&&vehicle23()==='ski')&&!reached23(k,p,inHall))continue;
     // Pre-migration Mack cards know only the original discovery event.
@@ -1543,7 +1602,7 @@ export function quests517(kit,first){
   if(latch.key!==key){latch.key=key;latch.shownAt=Date.now()}
   return Date.now()-latch.shownAt>=4500
  }
- return {hud,talk,book,howto,opened,wire,setting,guide18,hideTalk18,celebrate18,refresh:()=>soon(),
+ return {hud,talk,book,howto,opened,wire,setting,guide18,hideTalk18,coconut64,usePalm64,celebrate18,refresh:()=>soon(),
   done:()=>[...list(st?.done)],
   // A player's Sit and Biscuit's Sit cue are separate story actions.
   biscuit27(){
@@ -1605,6 +1664,7 @@ export function quests517(kit,first){
   // Most new stops have nothing to press. Null keeps the normal words.
   here(k){
    if(!stops[k]||k.startsWith('bay')||town.near())return null;
+   if(k==='coconut64')return coconut64()?.label||'Coco’s fourth story';
    if(k==='dotGuide'||k==='juniperGuide')return 'Walk closer to '+nameOf(personAt(k));
    return k.startsWith('gear')?'Right below you':'This is the spot'
   },
@@ -1623,7 +1683,7 @@ export function quests517(kit,first){
    const want=waitingKinds();if(['friend','friend_asked','trade_done','message_sent','sand_vote','sand_entry','vault_opened','worn'].some(k=>want.has(k))&&Date.now()-last>4000)soon(600)
   },
   stop(){
-   ac.abort();clearTimeout(timer);clearTimeout(wake);clearInterval(every);clearInterval(sampler);
+   ac.abort();climbing64?.cancel();clearTimeout(timer);clearTimeout(wake);clearInterval(every);clearInterval(sampler);
    if(sb.rpc===heard)sb.rpc=before;
    sizes?.disconnect();tray.remove();action26.remove();ring?.remove();root.classList.remove('q517-on');root.style.removeProperty('--q517-y');root.style.removeProperty('--q517-h');
    root.querySelector('.map516')?.classList.remove('q517-dot');

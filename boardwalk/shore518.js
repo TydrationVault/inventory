@@ -7,7 +7,7 @@ import * as T from './three.js?v=18a1fb25';
 import {batch,signInk} from './tackle.js?v=2612271115';
 
 
-import {between} from './traffic5165.js?v=2612271115';
+
 import {wayposts} from './solids.js';
 const tau=2*Math.PI;
 const people=[
@@ -55,15 +55,14 @@ function beachGuests(scene,signal,person,dispose,contact){
    g.elapsed+=dt;
    const d=Math.hypot(g.x-cam.position.x,g.z-cam.position.z);
    const v=g.sample.set(g.x,.81,g.z).applyMatrix4(cam.matrixWorldInverse);
-   g.root.visible=d<36&&v.z<.8&&!between(cam,me,g.root.position,.54,.67,1.96)&&
-    (!me||Math.hypot(g.x-me.x,g.z-me.z)>(quiet?7:g.pose.seat?2.38:.85))&&
-    Math.abs(v.x)<2.6-v.z/cam.projectionMatrix.elements[0]&&Math.abs(v.y)<3-v.z/cam.projectionMatrix.elements[5];
+   g.root.visible=d<10||(d<42&&v.z<.8&&
+    Math.abs(v.x)<2.6-v.z/cam.projectionMatrix.elements[0]&&Math.abs(v.y)<3-v.z/cam.projectionMatrix.elements[5]);
    if(!g.root.visible||g.elapsed<1/60-.0001)continue;
    g.pose.age=t+g.phase+(g.z<0?3:0);
    g.a.update(Math.min(g.elapsed,.19),0,0);g.elapsed=0
   }
  }
- // Use the same projected caption, audio channel and cooldown as visitors
+ // Use the same audio channel and cooldown as visitors
  // on the pier. Only the talking partner takes a turn, never the listener.
  tick.talk=(speech,t,me,quiet)=>{
   if(quiet||!me||Math.abs(me.y)>1.8)return;

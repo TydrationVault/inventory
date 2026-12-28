@@ -6,6 +6,7 @@ import {stands as promenadeCounters} from './amenity-layout.js';
 import {signRenderer} from './sign-resolution.js';
 import {bridgeUV} from './terrain518.js';
 import {work} from './mission-work.js';
+import {coconutClimb} from './coconut64.js';
 import {amenities} from './promenade-use.js';
 import {sightRange} from './horizon16.js';
 import {mobile,pixelRatio} from './coast-performance.js';
@@ -574,6 +575,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(twine25){coil25.t=time;return coil25}
  }
  let restore517=null,wheel516,job=null,spin=null,spinQueue=[],itemStage517;
+ function palm64(valid,settled){
+  if(dead||signal.aborted||document.hidden||room||paused||current||tour||job||arcade||spin||
+    player.air.flying||!player.model||surf.pose!=='idle'||tools173.scanning||tools173.flying||!valid())return;
+  input.cancelRun?.();input.stand();stop();
+  return job=coconutClimb({scene,player,m,signal,audio,paused:()=>paused,
+   valid:()=>!dead&&!room&&!tour&&!current&&!arcade&&surf.pose==='idle'&&valid(),
+   settled:ok=>{job=null;settled(ok)}})
+ }
  function job517(action,ms,title,valid,point){
   // The launch is a boarding waypoint. These two staged poses have
   // no authorized story step and must never start as player actions.
@@ -760,7 +769,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(a.model?.group){
    const data=a.model.group.userData;
    data.climbProgress=self?pool?.progress||surf?.sea.progress||0:a.climbStart!=null?clamp((time-a.climbStart)/.93,.01,.90):0;
-   data.missionPose=self?prop25(pose,dt,time):null;
+   data.missionPose=self?job?.palm||prop25(pose,dt,time):null;
    shoreline.pose(a,dt,pose,landed,arc,(room&&!outside)||(self&&job?.dive),floor,dist,pool);
    if(pose!=='atv'&&pose!=='ski'&&pose!=='rescue'&&pose!=='sail'&&Number.isFinite(data.missionPose?.angle))a.pivot.rotation.y=data.missionPose.angle;
    if(pose!=='swim'||a.air.flying){
@@ -925,7 +934,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
    let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle);
-   if(job&&(jump||Math.hypot(x,z)>.3))job.cancel();
+   if(job?.palm){
+    if(jump)job.cancel();
+    input.stand();x=z=dx=dy=jog=jump=drive=0
+   }else if(job&&(jump||Math.hypot(x,z)>.3))job.cancel();
    if(town.amenities.look(x,z,dx,dy,jump,dt)){x=z=dx=dy=jog=jump=drive=0}
    tools173.step(dt,x,z,dx,dy,jog,jump);
    if(tools173.flying||tools173.scanning){
@@ -1170,13 +1182,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const nearRig=room?.tier===3&&p.x>7.5?(player.pivot.visible?1.89:2.02):.78;
    player.pivot.visible=distance>nearRig&&lean<.7&&!(lookUp&&pitch<tilt-.24);
    const show517=perform517(time);
-   if(job?.dive||surf?.voyage?.cinematic25){
+   if(job?.dive||job?.palm||surf?.voyage?.cinematic25){
     // Render the cinematic on the real avatar. Keep the saved swim
     // position intact until the landing, even if the scene is closed.
     const pivot=player.pivot,old=pivot.position.clone(),rotation=pivot.quaternion.clone();
     const restoreOther=restore517;
     restore517=()=>{pivot.position.copy(old);pivot.quaternion.copy(rotation);restoreOther?.()};
-    if(job?.dive)job.dive.frame(job.age);else surf.voyage.frame25(cam);pivot.visible=true;cam.updateMatrixWorld();
+    if(job?.palm)job.cinematic(cam);else if(job?.dive)job.dive.frame(job.age);else surf.voyage.frame25(cam);
+    pivot.visible=true;cam.updateMatrixWorld();
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(tools173.camera()){
     player.pivot.visible=true;projectViews(dt);tags();bubbles()
@@ -1350,7 +1363,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     }
     return itemStage517.play(id,slot,age,name,id==null?view:null)
    },itemWheelPacket517:itemStage517.packet,nearItemWheel517:itemStage517.near,
-   spin517,nearWheel11,wheelPacket11,job517,supplies25,wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
+   spin517,nearWheel11,wheelPacket11,job517,palm64,supplies25,wheelAngle516:a=>{if(!dead&&!spin)wheel516.userData.turn(a)},
    pullLine:count=>{if(!dead&&player?.kind==='bite'){player.line?.pull?.(count);audio.cue?.('reel')}},
    displaySand:data=>{if(!dead)beach?.update(data,prefs.light)},
    wheel516:n=>audio.wheel516?.(n),sayPet153:cmd=>audio.command153?.(cmd,player.model?.voice153),radioMuted147:()=>prefs.muted||!prefs.music||!prefs.master,radio147:b=>audio.radio147?.(b),menuMusic:id=>audio.menuMusic?.(id),endLesson148:()=>audio.endLesson148?.(),unlock148:valid=>audio.unlock148?.(valid),setArcade:on=>{arcade=!!on},fairCue:key=>audio.fairCue?.(key),catchAccent:()=>audio.cue?.('accent'),refreshWear:(wear,avatar)=>{if(dead)return false;if(avatar)me.avatar={...avatar};return attach(player,{avatar:me.avatar,wear:wear||{}})},act,say,nearby,icon,upsert,remove,viewPeer,viewLook,dropView,configure,pauseInput,destroy,snapshot,

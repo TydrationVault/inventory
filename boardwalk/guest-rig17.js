@@ -14,6 +14,8 @@ const tops=['#27a89a','#f06354','#6e52ab','#ffb834','#167daa','#ff8957','#d73f70
 const shorts=['#193955','#91394c','#22695e','#345783','#4c3968','#d2b277','#483f3c'];
 function rgb(hex){return hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255)}
 const shirts=tops.map(rgb),trunks=shorts.map(rgb);
+const complexions64=['#814a30','#e7aa79','#be784d','#f4c49d','#75422d','#cc8c5d','#e3a575','#a75f40','#703e2b','#d99b74','#ad7453','#9f5d40','#f6c49d'].map(rgb);
+const hair64=['#35201c','#a05c36','#211815','#51332a','#bf8151','#29201e','#4c2922','#f0c278','#5f3e2b','#918784','#cbc1ad'].map(rgb);
 
 // LOD is a remap of each individual garment's indices. Keep its fitted
 // player vertices, weighted joints and UVs even on the far silhouettes.
@@ -229,6 +231,10 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete){
     if(x.slot==='top')data.set(shirts[style%shirts.length],k);
     else if(x.slot==='bottom')data.set(trunks[style*3%trunks.length],k);
     else if(x.slot==='hat')data.set(shirts[(style+4)%shirts.length],k);
+    else if(x.slot==='body'||x.slot==='face/skull'||x.slot==='face/eyes'||x.slot==='face/closed')
+     data.set(complexions64[(g.id*7)%complexions64.length],k);
+    else if(x.slot==='hair')data.set(hair64[(g.id*5+3)%(g.s<.87?9:hair64.length)],k);
+    else if(x.slot==='shoes')data.set(trunks[(style+3)%trunks.length],k);
     else U.base.value.toArray(data,k);
     U.accent.value.toArray(data,k+4);data[k+3]=+blink
    }

@@ -10,7 +10,7 @@ import {coastAtlas} from './coast-atlas.js';
 import {coastalKit} from './coast-kit.js';
 import {itineraries,hubTrips,benches,courts,courtBenches,onCourt,motionAt,rally,rallyPlayer} from './crowd16.js';
 import {surface,valid} from './land.js?v=2612271115';
-import {between} from './traffic5165.js?v=2612271115';
+
 import {roomTime518} from './waves518.js';
 const pi=Math.PI,cos=Math.cos,sin=Math.sin;
 const white='fabric:#fff7df';
@@ -18,8 +18,11 @@ const promenade=benches.length-courtBenches.length;
 const stops=[...benches.map(([x,z,angle],i)=>({x,z,angle,y:0,seatHeight:i<promenade?.48:.465})),
  ...pierBenches.filter((_,i)=>i%2===1).map(([x,z,angle])=>({x,z,angle,y:pierY,seatHeight:.525})),
  ...curvedSeats.filter((_,i)=>i===1||i===3)];
-const count=itineraries.length+hubTrips.length+stops.length+4*courts.length;
-const choices=[0,1,2,4,5,6];
+// Each row is one existing walker and the heights of the companions.
+// These wide promenades leave room for pairs to step around other guests.
+const families64=[[0,.75],[5,.98,.71],[17,1.02,.76,.65],[19,.83],[24,.75,.82],[28,.98]];
+const count=itineraries.length+hubTrips.length+stops.length+4*courts.length+families64.reduce((n,f)=>n+f.length-1,0);
+const choices=[0,1,2,4,5,6,3,7,8];
 const capacity=Math.ceil(count/choices.length);
 function volleyball(b){
  b.ball(0,0,0,.128,.128,.128,white,14);
@@ -77,12 +80,21 @@ export function visitors16(scene,signal,speech,requestVault){
  function shade(x,y,z,r){
   submit(shades,x,y+.022,z,-pi/2,0,0,r,r*.8,1)
  }
+ // Share the leader's actual path rather than two independent schedules.
+ // Each companion steers through the same collision checks as other guests.
+ for(const [route,...scales] of families64){
+  const host=all[route];host.family64=route+1;
+  scales.forEach((s,i)=>{
+   const slot=actor({route:host.route,topic:host.topic,host,family64:route+1,s});
+   slot.side64=[.94,-.13,.85][i];slot.trail64=[.18,1.06,1.24][i]
+  })
+ }
  const v=new T.Vector3(),visible=(sample,cam,reach)=>{
   sample.applyMatrix4(cam.matrixWorldInverse);
-  const d=-sample.z;return d>-.2&&d<reach&&Math.abs(sample.x)<d/cam.projectionMatrix.elements[0]+1.27&&Math.abs(sample.y)<d/cam.projectionMatrix.elements[5]+1.74
+  const d=-sample.z;return sample.lengthSq()<100||d>-.2&&d<reach&&Math.abs(sample.x)<d/cam.projectionMatrix.elements[0]+1.27&&Math.abs(sample.y)<d/cam.projectionMatrix.elements[5]+1.74
  };
  const walkers=all.filter(g=>!g.ball);
- const exchange=exchangeVisitors(walkers);
+ const exchange=exchangeVisitors(walkers.filter(g=>!g.family64));
  for(const g of walkers)if(g.route){
   g.position=new T.Vector3();g.previous=new T.Vector3();g.stride=0;g.task=0;g.activity=0
  }
@@ -91,7 +103,14 @@ export function visitors16(scene,signal,speech,requestVault){
  function advance(t,dt,locals,traffic,quiet,self,cam){
   for(const g of walkers){
    const {route,root,motion:m}=g;if(!route)continue;
-   motionAt(route,t,m,g.a,g.b);
+   if(g.host){
+    const h=g.host;if(!h.placed)continue;
+    const a=h.familyYaw64??h.heading;
+    m.x=h.position.x+cos(a)*g.side64-sin(a)*g.trail64;
+    m.z=h.position.z-sin(a)*g.side64-cos(a)*g.trail64;
+    if(!valid(m.x,m.z)){m.x=h.previous.x;m.z=h.previous.z}
+    m.yaw=h.heading;m.browse=h.activity
+   }else motionAt(route,t,m,g.a,g.b);
    // If somebody is watching from our mark, use a free place beside
    // them. Keep the chosen side for this visit when the onlooker leaves.
    if(m.activity?.topic==='stage'){
@@ -106,7 +125,14 @@ export function visitors16(scene,signal,speech,requestVault){
    if(!g.placed)continue;
    g.position.copy(root.position);
    if(!was){g.previous.copy(g.position);g.before=g.heading}
-   g.stride+=speed*dt*2*pi/1.54;
+   if(g.family64&&!g.host){
+    if(g.familyYaw64==null)g.familyYaw64=g.heading;
+    if(speed>.24){
+     const delta=g.heading-g.familyYaw64;
+     g.familyYaw64+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-3.2*dt))
+    }
+   }
+   g.stride+=speed*dt*2*pi/(1.54*Math.max(.73,g.s));
    const stopped=speed<.08&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<.17;
    g.activity+=((stopped?m.browse:0)-g.activity)*(1-Math.exp(-9*dt));
    g.gait=(g.gait||0)+(Math.min(1,speed/route.pace)-(g.gait||0))*(1-Math.exp(-13*dt));
@@ -175,7 +201,8 @@ export function visitors16(scene,signal,speech,requestVault){
 
    const p=root.position;
    if(g.bench&&seated&&me&&Math.abs(me.x-p.x)<.76&&Math.abs(me.z-p.z)<1.62)continue;
-   if(between(cam,me,p,.49,.49,2.12)||locals.some(q=>q&&Math.abs(q.y-p.y)<1.75&&(q.x-p.x)**2+(q.z-p.z)**2<.38))continue;
+   // Walking groups already avoid players in stepVisitor. A camera ray
+   // through a passerby is not grounds for removing their entire body.
    const wardrobe=styles.get(g.style);
    if(!wardrobe)continue;
    root.visible=true;

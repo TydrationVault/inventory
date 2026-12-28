@@ -1,3 +1,4 @@
+import {voiceLines64} from './conversation64.js';
 import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
@@ -466,21 +467,40 @@ export function soundscape(signal,settings,ctx,places=null){
   eq.type='lowshelf';eq.frequency.value=660;eq.connect(bus);
   return eq
  }
- const reaction=voiceDirector(),guestTone=tone(visitors),hostTone=tone(feet);
+ const reaction=voiceDirector(),hostTone=tone(feet);
+ const line64=voiceLines64(),pending64=new Set();
+ const unavailable64=new Set();
+ function passerby64(voice,volume){
+  if(!visitorOpen||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
+     ac.state!=='running'||focusKey||arenaMode||ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return false;
+  const key=line64(voice);
+  if(!key)return false;
+  if(!clips[key]){
+   if(unavailable64.has(key)){line64(voice,true);return false}
+   if(!pending64.has(key)){
+    pending64.add(key);
+    load(key).catch(()=>unavailable64.add(key)).finally(()=>pending64.delete(key))
+   }
+   return false
+  }
+  visitorEnd=play(key,visitors,0,clips[key].duration,.018,.045,1,volume);
+  line64(voice,true);nextChat=visitorEnd+2;
+  return true
+ }
  let nextChat=0;
  function chatter(id,volume=.58,guest=false,topic=''){
-  if(!clips[voiceBank]||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
-     ac.state!=='running'||focusKey||arenaMode==='fight'||guest&&!visitorOpen||
+  if(guest||!clips[voiceBank]||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
+     ac.state!=='running'||focusKey||arenaMode==='fight'||
      ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return;
   const cue=reaction(id,topic,ac.currentTime,guest);
   if(!cue)return;
-  const bus=guest?guestTone:hostTone;
+  const bus=hostTone;
   if(bus!==feet&&bus!==visitors)bus.gain.value=cue.warmth;
   const end=play(voiceBank,bus,cue.offset,cue.length,.015,.036,cue.rate,volume);
   nextChat=end+1.6;
-  if(guest)visitorEnd=end;else voiceFree=end
+  voiceFree=end
  }
- return {happyDog24,ping173,chatter,hushVisitors,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {happyDog24,ping173,chatter,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

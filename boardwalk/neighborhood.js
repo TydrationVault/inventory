@@ -1,4 +1,7 @@
-import {pierY} from './promenade-layout.js';
+import {pierY,promenadeY} from './promenade-layout.js';
+import {circuit} from './terrain518.js';
+import {jetGates} from './jet-course-layout.js';
+import {lightStation} from './ocean-layout.js';
 import {validTerrace20,poolSwimming20} from './beach-house20.js';
 import {meetKai,schoolDoor,atSchool,schoolSpot} from './school-layout.js';
 import {atCounter,till,pickup,service} from './garage-layout.js';
@@ -12,7 +15,7 @@ import {homeRoom} from './home-room.js?v=2612271115';
 import {companions,lesson,collars,breeds} from './companions.js?v=2612271115';
 import {kiosks,vaultCenter,wheelStand,itemWheelStand,laserStand} from './layout.js?v=0728212e06';
 
-import {rentals,welcome,sandApproach,surfLaunch,surfWest,kayakLaunch} from './beach.js?v=7f56554600';
+import {rentals,welcome,welcomeRise,welcomeWidth,sandApproach,surfLaunch,surfWest,kayakLaunch} from './beach.js?v=7f56554600';
 import {counter} from './dock.js?v=7f56554600';
 const keys=['','starter','cottage','beach_house'];
 // Free tours stay on the public socket. A stopped sample at the original
@@ -20,7 +23,10 @@ const keys=['','starter','cottage','beach_house'];
 // late joiner. No private interior position is sent over the street channel.
 export const tourHeight=-4;
 const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
-export const points={arena:[22,-26.2],kaiGuide:meetKai,mackGuide:[-38,48.3],rentals:[rentals.x,54.2],quad:pickup,skiLaunch:[-54,61],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,marina:[-65.2,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
+export const points={
+ snacks64:[-34,-4.7],souvenirs64:[18,-4.7],telescope64:[28,-2.8],volley64:[-41.5,26],
+ atvTrack64:circuit[0],skiTrack64:jetGates[0],light64:[lightStation.x-7,lightStation.z],
+ arena:[22,-26.2],kaiGuide:meetKai,mackGuide:[-38,48.3],rentals:[rentals.x,54.2],quad:pickup,skiLaunch:[-54,61],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,marina:[-65.2,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:[vaultCenter.x,vaultCenter.z-2.88],
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:sandApproach,bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))
@@ -117,6 +123,7 @@ export function neighborhood(env){
    if(room.deck20){const seat=town.amenities?.near();if(seat)return seat}
    return roomStation(m)
   }
+  if(distance(m,welcome)<2.6&&m.z<-.93&&Math.abs(m.y-promenadeY)<.8)return station('welcome','Open map');
   const friend517=town.people517?.near();if(friend517)return friend517;
   const amenity=town.amenities?.near();if(amenity)return amenity;
   if(m.z>13.46&&m.z<16.7&&Math.abs(m.x-22)<3.64&&m.y<1.5)return station('tiki','Tiki Bar');
@@ -232,6 +239,17 @@ export function neighborhood(env){
   }
   return result
  }
+ // Both faces of the Welcome Center use the same rectangle. Intersect its
+ // plane, not a fixed radius in screen pixels. A swipe still turns the camera.
+ function welcomeHit(e,rect){
+  if(room||document.pointerLockElement||distance(m,welcome)>18||town.amenities?.observing)return false;
+  const o=cam.position,ray=new T.Vector3(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height,.5).unproject(cam).sub(o).normalize();
+  const depth=(welcome.z+Math.sign(o.z-welcome.z)*.084-o.z)/ray.z;
+  if(!(depth>.02&&depth<30))return false;
+  const touch=Math.min(.22,depth*(e.pointerType==='touch'?12:4)/rect.height);
+  const hit=o.clone().addScaledVector(ray,depth);
+  return Math.abs(hit.x-welcome.x)<welcomeWidth/2+touch&&Math.abs(hit.y-promenadeY-welcomeRise-1.414)<.564+touch&&street.fraction(o,hit,0)>=1-.22/depth
+ }
  let tap;
  document.addEventListener('pointerlockchange',()=>{tap=null},{signal});
  root.addEventListener('pointercancel',()=>{tap=null},{signal,capture:true});
@@ -253,6 +271,25 @@ export function neighborhood(env){
    const q=new T.Vector3(p.x,p.y+h,p.z).project(cam);
    return Math.abs(q.z)<1&&Math.hypot(rect.left+rect.width*(1+q.x)/2-e.clientX,rect.top+rect.height*(1-q.y)/2-e.clientY)<r
   };
+  if(welcomeHit(e,rect)){
+   // Some touch browsers retarget the compatibility click after pointerup.
+   // Suppress that one click so tapping the sign cannot also choose a pin.
+   if(e.pointerType!=='mouse'){
+    const finish=()=>{
+     window.removeEventListener('click',guard,true)
+     window.removeEventListener('pointerdown',finish,true)
+    }
+    const guard=ev=>{
+     finish()
+     if(ev.detail&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<24){
+      ev.preventDefault();ev.stopImmediatePropagation()
+     }
+    }
+    window.addEventListener('click',guard,{capture:true,signal})
+    window.addEventListener('pointerdown',finish,{capture:true,signal})
+   }
+   town.onTap?.(station('welcome','Open map'));return
+  }
   let stationHit;const a=near();
   const picked=dogs.pick24(e,rect);
   if(picked?.id==='companion')stationHit=station('companion','My dog');

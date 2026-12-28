@@ -1,8 +1,6 @@
 // A local-only sight gag. Targets come exclusively from the two walking
 // visitor pools; no social, combat, reward or network action is emitted.
 import * as T from './three.js?v=18a1fb25';
-import {visitorKey} from './visitor-vault22.js';
-const reactions=['Whoa, what the heck, man?!','Hey, watch it!','Bro, I just got here!','Easy there, champ!','There goes my balance!','Is that a new dance?'];
 const ease=u=>(u=Math.max(0,Math.min(1,u)),u*u*(3-2*u));
 const reach=1.48;
 const stamp=()=>performance.timeOrigin+performance.now();
@@ -33,15 +31,14 @@ export function playful25({root,canvas,signal,player,m,meId,others,cam,town,audi
  try{saved=JSON.parse(localStorage.getItem(store))}catch{}
  const pool=chargePool25(saved);
  const point=new T.Vector3(),ray=new T.Vector3();
- let walkers=[],press,active=null,last=-1,previous='',coolAt=0,promptAt=0;
+ let walkers=[],press,active=null,previous='',coolAt=0,promptAt=0;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const layer=document.createElement('div');
  layer.className='visitor25';
  layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6;color:white;font:700 14px/1.2 system-ui';
  layer.innerHTML='<div hidden style="position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));background:#072038e8;border-radius:18px;border:1px solid #adc6d855;padding:7px 11px;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0527422b"><span style="color:#ffdc73;letter-spacing:2px"></span><span></span></div>'+
-  '<div hidden style="position:absolute;color:#fff8dc;text-align:center;white-space:nowrap;font-size:clamp(14px,1.3vw,19px);text-shadow:0 2px 3px #092440;-webkit-text-stroke:3px #0a253f;paint-order:stroke fill;transform:translate(-50%,-100%)"></div>'+
-  '<svg hidden viewBox="0 0 120 92" width="112" height="86" style="position:absolute;overflow:visible"><path d="M22 40 5 12 37 22 40 2 60 19 79 3 79 23 112 17 93 39 118 54 88 59 99 85 69 69 54 88 47 68 16 83 27 59 2 54Z" stroke="#0d2d4b" stroke-width="4" stroke-linejoin="round" fill="#ffbd28"/><path d="M18 24 48 35 53 17 67 34 95 27 83 45 99 53 75 55 70 70 59 57 35 71 40 54 17 49 34 40Z" fill="#fff6b8"/><text x="60" y="52" fill="#0a2e47" style="font:bold italic 24px system-ui" text-anchor="middle">BOOP!</text></svg>';
- const [pill,line,burst]=layer.children;
+  '<svg hidden viewBox="0 0 120 92" width="112" height="86" style="position:absolute;overflow:visible"><path d="M22 40 5 12 37 22 40 2 60 19 79 3 79 23 112 17 93 39 118 54 88 59 99 85 69 69 54 88 47 68 16 83 27 59 2 54Z" stroke="#0d2d4b" stroke-width="4" stroke-linejoin="round" fill="#ffbd28"/><path d="M18 24 48 35 53 17 67 34 95 27 83 45 99 53 75 55 70 70 59 57 35 71 40 54 17 49 34 40Z" fill="#fff6b8"/></svg>';
+ const [pill,burst]=layer.children;
  burst.style.display='none';root.append(layer);
  const text=msg=>{if(previous!==msg){pill.lastChild.textContent=msg;previous=msg}};
  function meter(now,force=false){
@@ -61,7 +58,7 @@ export function playful25({root,canvas,signal,player,m,meId,others,cam,town,audi
    if(g.model?.group)delete g.model.group.userData.nudge25;
    delete g.nudge25;active=null
   }
-  line.hidden=true;burst.style.display='none'
+  burst.style.display='none'
  }
  function available(){
   const target=document.activeElement;
@@ -140,9 +137,6 @@ export function playful25({root,canvas,signal,player,m,meId,others,cam,town,audi
    const response=g.nudge25={age:0,dx,dz,pushed:0};
    if(g.motion)g.motion.nudge25=response;
    if(g.model.group)g.model.group.userData.nudge25=response;
-   last=(last+1+Math.floor(Math.random()*(reactions.length-1)))%reactions.length;
-   line.textContent=reactions[last];
-   audio?.chatter?.(visitorKey(g),1,true,'after');
    promptAt=now+3500;meter(now,true)
   }
   if(g.nudge25){
@@ -159,16 +153,9 @@ export function playful25({root,canvas,signal,player,m,meId,others,cam,town,audi
   const {g,time}=active,age=(clock()-time)/1000-.126;
   const p=g.root.position,h=g.s*(g.model.height||1.8);
   point.copy(p);point.y+=h+.36;point.project(cam);
-  line.hidden=!g.root.visible||Math.abs(point.x)>1.1||Math.abs(point.z)>1||point.y<-.95;
-  const pop=!line.hidden&&age<.43;
+  const pop=g.root.visible&&Math.abs(point.x)<1.1&&Math.abs(point.z)<1&&point.y>-.95&&age<.43;
   burst.style.display=pop?'block':'none';
-  if(line.hidden)return;
   const w=canvas.clientWidth,H=canvas.clientHeight;
-  const x=(point.x+1)*w*.5,y=(1-point.y)*H*.5;
-  const margin=Math.min(148,w/2);
-  line.style.left=Math.min(w-margin,Math.max(margin,x))+'px';
-  line.style.top=Math.max(96,y)+'px';
-  line.style.opacity=1-ease((age-1.64)/.36);
   if(pop){
    point.copy(p);point.y+=h*.62;point.project(cam);
    burst.style.left=(1+point.x)*.5*w+'px';burst.style.top=(1-point.y)*.5*H+'px';

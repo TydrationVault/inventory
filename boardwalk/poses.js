@@ -313,6 +313,11 @@ export function actions(v,r,group){
    v.fingers[0]=.86*curl*k
   }
   if(job){
+   if(job.kind==='coconut64'){
+    clearMission(group);k=job.weight;
+    if(k)job.solve({crouch,body,arm,reach,direct});
+    return
+   }
    const p=job.progress||0;
    if(job.kind==='boardGrab'||job.kind==='boardLaunch'||job.kind==='boardLand'){
     clearMission(group);

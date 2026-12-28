@@ -143,3 +143,26 @@ html.bwon #vaultmodal.open{z-index:2147483000}
 @media(max-width:760px) and (min-height:511px) and (max-height:610px){
  #bw.tidy18 .quick63{top:calc((var(--top18) + var(--clear18,64px) + 8px) / var(--ui63) + var(--menu26))}
 }
+/* The same geographic chart appears at the sign, on the HUD and in homes. */
+#bw.tidy18 .chart64 .filters18{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#bw.tidy18 .chart64 .filters18 button{padding:6px 1px;min-height:42px;font-size:clamp(11px,3.7cqw,14px)}
+#bw.tidy18 .chart64 .bar64{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#bw .chart64 .loc64{display:flex;align-items:center;gap:9px;font:700 13px/1.2 system-ui;color:#d4ebf9;margin-left:4px}
+#bw .chart64 .loc64:before{content:"";display:block;flex:none;width:10px;height:10px;background:#2674ff;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #237dfa66}
+#bw.tidy18 .chart64 .tour64{color:#ffe28b;background:#234668;border:1px solid #9bbfd65c;border-radius:12px;min-height:38px;padding:4px 10px;font-size:13px;font-weight:750;white-space:nowrap}
+#bw.tidy18 .chart64 .tour64:before{content:"▶";margin-right:6px;font-size:11px}
+#bw.tidy18 .chart64 .atlas18{height:clamp(374px,96cqw,465px);background:#2489a5}
+#bw.tidy18 .chart64 button.pin18{min-width:44px;min-height:33px;max-width:23%;padding:4px 3px;border-radius:10px;overflow-wrap:anywhere;line-height:1.12;text-wrap:balance;font-size:clamp(10px,3.12cqw,14px)}
+#bw.tidy18 .chart64 button.pin18:after{content:none}
+#bw.tidy18 .chart64 .me18{pointer-events:none;z-index:3;background:#2674ff;box-shadow:0 0 0 2px #054897,0 0 0 6px #52b6ff75}
+#bw.tidy18 .chart64 .edge64{border-style:dashed}
+#bw .chart64 .mapNote18{font-size:13px;line-height:1.28}
+#bw.tidy18 .chart64 .stop18{flex:none;padding:7px 10px}
+#bw .chart64 .group64{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#bw .chart64 .group64 h3{grid-column:1/-1;margin:13px 0 4px;color:#ffdf8e;font:750 16px/1.3 system-ui}
+#bw.tidy18 .chart64 .place64{display:flex;gap:5px;align-items:center;text-align:left;position:relative;justify-content:space-between;background:#194062;border:1px solid #76a8cf54;font-size:13px;font-weight:700;line-height:1.2;border-radius:11px;padding:9px 8px;min-height:46px;overflow-wrap:anywhere}
+#bw.tidy18 .chart64 .place64 small{white-space:nowrap;font-size:11px;font-weight:650;color:#9ee6e9}
+#bw.tidy18 .chart64 .place64 .q517-pin{position:absolute;right:3px;top:-6px;background:#ffda7b;color:#142b46;text-align:center;width:15px;border-radius:12px}
+#bw.tidy18 .chart64 .place64:is([aria-current=true],:hover,:focus-visible),#bw.tidy18 .chart64 .tour64:hover{background:#1d5a76;border-color:#88f2da}
+#bw .chart64 .trackNote64{margin:4px 0 0;color:#ffe28b;font-size:14px}
+@container(max-width:330px){#bw.tidy18 .chart64 .group64{grid-template-columns:1fr}}
