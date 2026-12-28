@@ -134,39 +134,42 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   unpress()
  });
  on(button,'click',e=>{if(!paused&&e.detail===0){if(boostMode)boostTap=true;else jump=true}});
- // Mouse look starts only after a drag, so clicking a pet, door or display
- // never captures the cursor. Touch look keeps its own absolute coordinates.
- let pending=null;
- const locked=()=>document.pointerLockElement===canvas;
+ // Pointer capture follows the pressed button outside the canvas. Mouse
+ // motion never enters a browser lock or interrupts clicks on the scenery.
  function endLook(){
   const d=drag;drag=pinch=null;
-  if(!d?.looking)return;
-  canvas.style.cursor=d.cursor;
-  if(locked())document.exitPointerLock()
+  if(d?.looking)canvas.style.cursor=d.cursor
  }
  function startLook(d){
-  d.looking=true;d.cursor=canvas.style.cursor;canvas.style.cursor='none';
-  if(pending||document.pointerLockElement||!canvas.requestPointerLock)return;
-  pending=d;
-  // Some browsers return a promise and some report only a document event.
-  // Keep this pair until the attempt settles, even if the game closes first.
-  function finish(){
-   if(pending!==d)return;
-   pending=null;
-   document.removeEventListener('pointerlockchange',finish);
-   document.removeEventListener('pointerlockerror',finish);
-   if(!locked())return; // Normal captured drag remains available if denied.
-   if(d!==drag||paused||signal.aborted)document.exitPointerLock();
-   else d.locked=true
-  }
-  document.addEventListener('pointerlockchange',finish);
-  document.addEventListener('pointerlockerror',finish);
-  try{canvas.requestPointerLock()?.then(finish,finish)}catch{finish()}
+  d.looking=true;d.cursor=canvas.style.cursor;canvas.style.cursor='none'
  }
- on(document,'pointerlockchange',()=>{
-  // Esc can release the OS cursor without a keydown reaching the page.
-  if(drag?.locked&&!locked())endLook()
- });
+ // Only a real fullscreen transition can request Escape once. Browser
+ // fullscreen (F11) and windowed play leave keyboard handling to the OS.
+ let fullscreen=null,ownsEscape=false;
+ function unlock(){
+  if(!ownsEscape)return;
+  ownsEscape=false;
+  try{navigator.keyboard.unlock()}catch{}
+ }
+ function fullscreenChanged(){
+  const el=document.fullscreenElement;
+  const next=el?.contains(canvas)&&matchMedia('(pointer:fine)').matches?el:null;
+  if(next===fullscreen)return;
+  unlock();fullscreen=next;
+  if(!next||!navigator.keyboard?.lock||!navigator.keyboard.unlock)return;
+  try{
+   ownsEscape=true;
+   navigator.keyboard.lock(['Escape'])?.catch(()=>{if(fullscreen===next)ownsEscape=false})
+  }catch{ownsEscape=false}
+ }
+ on(document,'fullscreenchange',fullscreenChanged);
+ signal.addEventListener('abort',unlock,{once:true});
+ window.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!ownsEscape||document.fullscreenElement!==fullscreen)return;
+  // A single press must always get out, even with an Arena panel open.
+  e.stopImmediatePropagation();unlock();endLook();
+  try{document.exitFullscreen?.()?.catch(()=>{})}catch{}
+ },{capture:true,signal});
  on(window,'mouseup',e=>{if(e.button===0&&drag&&!drag.touch)endLook()});
  on(window,'gamepaddisconnected',e=>{if(e.gamepad?.index===padIndex)releasePad()});
  const reset=()=>{boostTap=false;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
@@ -254,11 +257,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    }
    const f=drag.touch?.005*amount(s.touch):.004*amount(s.mouse);
    if(!drag.touch){
-    // Ignore the synthetic recenter events some browsers generate at lock.
     if(!(e.buttons&1))return;
-    if(locked()){
-     rx+=e.movementX*f;ry+=e.movementY*f;return
-    }
     if(!drag.looking){
      if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=5)return;
      startLook(drag)
@@ -308,8 +307,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
    if(right)drag=pinch;
    pinch=null;drag.afterPinch=true;return
   }
-  // Acquiring pointer lock implicitly releases pointer capture.
-  if(right&&!(k==='lostpointercapture'&&!drag.touch&&(pending===drag||locked())))endLook()
+  if(right)endLook()
   });
  }
  function poll(dt){

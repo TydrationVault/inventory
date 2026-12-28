@@ -21,8 +21,8 @@ const looks=[
  ['masc','#edb089','#65452c','short','#0f5e68','#e8d0aa','polo','shorts','broad'],
  ['fem','#d5966d','#3e271f','wavy','#fff4cd','#aa3d38','tank','shorts','curvy'],
  ['fem','#eab78a','#6f451f','bob','#df5553','#1f527c','tee','jeans','slim',.81],
- ['masc','#b37453','#241c1c','short','#fcac36','#183043','tee','shorts','athletic'],
- ['fem','#ba7857','#371d11','bob','#468a82','#f2e1cb','tee','shorts','average'],
+ ['masc','#b37453','#241c1c','quiff','#fcac36','#183043','tee','shorts','athletic'],
+ ['fem','#ba7857','#371d11','pixie','#468a82','#f2e1cb','tank','shorts','average'],
  ['masc','#c28158','#2c2120','short','#4f78ba','#b5935b','hoodie','shorts','slim',.76],
  ['fem','#d59261','#46231b','ponytail','#b16cc1','#2d4165','tee','jeans','average',.696],
  ['masc','#935133','#251d18','short','#efca4b','#1b4474','tank','shorts','athletic'],
@@ -30,18 +30,19 @@ const looks=[
  ['masc','#ad6144','#211919','wavy','#139491','#f1dca1','tee','shorts','average'],
  ['fem','#784325','#251a17','bob','#a257bc','#e0f1ec','tee','shorts','athletic']
 ];
-function character(scene,signal,id,contact){
+function character(scene,signal,id,contact,share){
  const [body,skin,hairColor,hair,topColor,bottomColor,top,bottom,build,s=1]=looks[id];
  const root=new T.Group();root.scale.setScalar(s);root.visible=false;
  root.name='Visitor • '+id;scene.add(root);
  const actor={root,id,s,age:0,sample:new T.Vector3(),last:new T.Vector3(),fresh:true};
  const options={body,skin,hairColor,hair,topColor,bottomColor,top,bottom,build,shoes:'sneakers',shoeColor:'#f9efd5'};
- if([1,2,5,7].includes(id)){options.hat='cap';options.hatColor=['#fed054','#294c8d','#294556','#bb4434'][[1,2,5,7].indexOf(id)]}
+ if([1,2,7].includes(id)){options.hat=id===2?'bucket':'cap';options.hatColor=['#fed054','#294c8d','#bb4434'][[1,2,7].indexOf(id)]}
  if(id===0||id===3||id===9||id===10)options.glasses='shades';
  person(options,signal).then(avatar=>{
   if(signal.aborted){dispose(avatar.group);return}
   actor.model=avatar;
   root.add(avatar.group);
+  share?.(id,avatar);
   if(contact)root.add(contact(.99,.68,.39))
  }).catch(err=>{if(!signal.aborted)console.warn('Visitor unavailable',err.message)});
  return actor
@@ -299,7 +300,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
  const size=members.length,group=new T.Group(),ball=projectile(group,booth.id),start=new T.Vector3();
  group.name='Visitors • '+booth.name;scene.add(group);
  const people=members.map((id,i)=>{
-  const g=character(group,signal,id,contact);g.route=itinerary(stop,booth,i);g.lag=0;g.from=g.route.length;g.to=0;crowd.push(g);return g
+  const g=character(group,signal,id,contact,social.share);g.route=itinerary(stop,booth,i);g.lag=0;g.from=g.route.length;g.to=0;crowd.push(g);return g
  });
  // Two rounds, with a teammate taking the second turn. Use the same shot
  // counts as the games. The clock advances independently of camera culling.
@@ -580,6 +581,7 @@ function society(scene,parties,speech){
 export function visitors(scene,signal,contact,audio){
  const speech=overheard(scene,audio),crowd=[],social={glass:()=>false};
  const extras=visitors16(scene,signal,speech);
+ social.share=extras.share;
  taken.clear();
  const parties=[party(scene,signal,contact,speech,crowd,social,18.94,kiosks[0],[0,1]),party(scene,signal,contact,speech,crowd,social,-19.97,kiosks[2],[2,3,4],'out',25.11),party(scene,signal,contact,speech,crowd,social,-4.46,kiosks[1],[5,6,7,8],'play')];
  Object.assign(social,society(scene,parties,speech));

@@ -307,7 +307,7 @@ export async function coast(scene,renderer,signal){
  sky.renderOrder=100;scene.add(sky);
  // A fine grid where swimmers are, with longer intervals out to the skyline.
  const waterGrid=oceanGrid(T);
- const swell14={...uniform,waterNormal14:{value:waterPrint(signal)}};
+ const swell14={...uniform,waterNormal14:{value:waterPrint(signal,renderer)}};
  const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
  uniforms:swell14,vertexShader:`
  varying vec3 wp;uniform float time;
@@ -315,6 +315,17 @@ export async function coast(scene,renderer,signal){
  ${swash}
  void main(){
   wp=(modelMatrix*vec4(position,1.)).xyz;
+  #ifndef OPEN_WATER12
+  // The same vertex budget follows an offshore camera. Compress only the
+  // surrounding grid, with zero displacement at the shoreline and horizon.
+  // Stretch the distant skirt beyond the last gate, keeping redirection
+  // of vertices entirely inside the regular grid (58 to 456 metres).
+  wp.z+=108.*smoothstep(218.,348.,wp.z);
+  vec2 delta=wp.xz-cameraPosition.xz;
+  vec2 reach=vec2(98.,min(103.,cameraPosition.z-62.));
+  vec2 focus=1.-smoothstep(vec2(0.),max(reach,vec2(1.)),abs(delta));
+  wp.xz-=delta*focus*vec2(.51,.78)*smoothstep(108.,163.,cameraPosition.z);
+  #endif
   wp.y+=waveHeight518(wp.xz,time);
   #ifndef OPEN_WATER12
   // Short, low breakers on the ankle-deep shelf. Leave the simulated
@@ -331,12 +342,16 @@ export async function coast(scene,renderer,signal){
  varying vec3 wp;uniform float time,night518,twilight518,dawn15;uniform bool lightMode;uniform vec3 sunDir518,moonDir15;
  uniform sampler2D waterNormal14;
  ${swash}
- float hash(vec2 p){return fract(sin(dot(p,vec2(13.3,87.9)))*12584.21);}
- float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){
  float t=time; vec2 q=wp.xz;float dist=length(wp-cameraPosition);
- float n=noise(q*vec2(1.8,6.)+vec2(t*.38,t*1.12));
- float w=lightMode ? .64*n+.18+.16*sin(q.y*3.2+t*.9) : noise(q*vec2(.65,2.)+vec2(-.1*t,.65*t)+n*.45);
+ // Distort both travelling wave fields in world metres. Sample before any
+ // shoreline discard to keep the derivatives valid on the wash boundary.
+ vec2 uv=q+.12*vec2(sin(q.y*.91+q.x*.35+t),cos(.66*q.x-.41*q.y+.73*t));
+ vec4 broad=texture2D(waterNormal14,uv*vec2(.211,.183)+vec2(.047,.116)*t);
+ vec4 fineWater=texture2D(waterNormal14,vec2(.322*uv.x+.141*uv.y,.346*uv.y-.131*uv.x)
+                       +vec2(.099,-.163)*t+.034*broad.ba);
+ vec3 currents=broad.rgb-.5,ripples=fineWater.rgb-.5;
+ float n=mix(fineWater.a,broad.b,.28),w=mix(broad.a,fineWater.b,.24);
  if(cameraPosition.y<-.035){
   if(q.y-59.95+.50*sin(t*1.04+q.x*.37)+.28*w<0.)discard;
   vec3 tint=mix(vec3(.02,.235,.357),vec3(.60,1.,.98),.29+.33*n+.34*w);
@@ -363,16 +378,27 @@ export async function coast(scene,renderer,signal){
  float clarity=smoothstep(.025,.54,gaze);
  float depth=smoothstep(1.,26.,shore);
  // Tilt the reflection with both swells and smaller crossing wavelets.
- float a=cos(q.y*1.12+q.x*.26+1.83*t),b=cos(q.y*.76-q.x*.48+1.48*t);
+ // Break up the two coherent sine trains before they converge into
+ // a chequered pattern at low grazing angles or from a high camera.
+ float farField=smoothstep(13.,105.,dist);
+ vec4 swell=texture2D(waterNormal14,vec2(q.x*.021+q.y*.006,q.y*.018-q.x*.008)+vec2(-.009,.017)*t);
+ vec2 phase=(swell.ba-.5)*(1.2+4.*farField);
+ float a=cos(q.y*1.12+q.x*.26+1.83*t+phase.x);
+ float b=cos(q.y*.76-q.x*.48+1.48*t+phase.y);
  float fine=1.-smoothstep(15.,66.,dist);
- vec3 currents=texture2D(waterNormal14,q*vec2(.171,.14)+vec2(.047,.116)*t+w*.034).rgb-.5;
- vec3 ripples=texture2D(waterNormal14,vec2(.268*q.x+.11*q.y,.291*q.y-.113*q.x)+vec2(.099,-.163)*t+n*.044).rgb-.5;
  float f=.5+mix(currents.b,ripples.b,.61);
  vec2 slope=vec2(.015*a-.016*b,.063*a+.025*b)
     +vec2(w-.5,n-.5)*.179+(1.-smoothstep(21.,105.,dist))*
     (currents.xy*.34+fine*ripples.xy*.26);
- vec3 surfaceNormal=normalize(cross(dFdx(wp),dFdy(wp)));
- slope-=surfaceNormal.xz*sign(surfaceNormal.y)*smoothstep(.09,.20,abs(wp.y));
+ // Analytic swell gradients keep reflected light smooth between triangles.
+ float chop=-.018*sin(q.y*1.58+q.x*.51+2.3*t);
+ slope+=chop*vec2(.51,1.58);
+ slope=mix(slope,(swell.rg-.5)*vec2(.21,.31),.89*farField);
+ if(q.x>58.&&q.x<74.&&q.y<78.){
+  float tilt=.585*(q.y-63.)+1.99*t+.092*(q.x-65.);
+  float fall=(.5+.5*cos(tilt))*sin(tilt)*smoothstep(60.3,63.,q.y)*(1.-smoothstep(73.,78.,q.y));
+  slope-=vec2(.092,.585)*fall*smoothstep(58.,61.,q.x)*(1.-smoothstep(71.,74.,q.x));
+ }
  vec3 r=reflect(-eye,normalize(vec3(-slope.x,1.,-slope.y)));
  float fresnel=pow(1.-gaze,3.);
  float ridge=pow(clamp(w*.45+n*.36+f*.19,0.,1.),4.);
@@ -380,7 +406,7 @@ export async function coast(scene,renderer,signal){
  float basin14=smoothstep(8.,70.,shore+3.*a+2.*b);
  vec3 color=mix(vec3(.276,.892,.794),vec3(.006,.672,.706),shelf14);
  color=mix(color,mix(vec3(.015,.38,.607),vec3(.023,.205,.411),basin14),depth);
- color+=vec3(.046,.088,.10)*(.34*a+.3*b+.75*(n+w-1.));
+ color+=vec3(.046,.088,.10)*mix(.34*a+.3*b+.75*(n+w-1.),.68*(swell.b+swell.a-1.),farField);
  // Smooth low-angle scattering and long, broken paths across the
  // wave facets. Measure azimuth independently of camera elevation.
  float dusk=twilight518-dawn15;
@@ -454,7 +480,7 @@ export async function coast(scene,renderer,signal){
  // with matching elevation. Keep the original caustics below the surface.
  const bottom=new T.PlaneGeometry(320,140,1,1);bottom.rotateX(-Math.PI/2);
  const attr=bottom.attributes.position;
- for(let i=0;i<attr.count;i++){const z=[60.09+9/.39,198][i>>1];attr.setZ(i,z);attr.setY(i,sandBottom(z))}
+ for(let i=0;i<attr.count;i++){const z=[60.09+9/.39,455][i>>1];attr.setZ(i,z);attr.setY(i,sandBottom(z))}
  const reef=new T.Group();scene.add(reef);
  const bed=new T.Mesh(bottom,new T.ShaderMaterial({uniforms:uniform,vertexShader:vert,fragmentShader:`
  varying vec3 wp;uniform float time;

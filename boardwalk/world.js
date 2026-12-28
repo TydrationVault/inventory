@@ -18,6 +18,7 @@ export {openItemWheel517} from './itemwheel517.js?v=517wheel1';
 import {vaultStage} from './vault-stage.js?v=2612271115';
 import {race518} from './race518.js';
 import {centerZ,radius as hubRadius} from './dock.js?v=7f56554600';
+import {openSeaLimit} from './ocean-layout.js';
 import {surfRoute,seaFloor,waterPose} from './surf-route.js?v=2612271115';
 import {enterCourt} from './court.js?v=c4d75a3f08';
 export {previewDog} from './pet-preview.js?v=18cdd21ccb';
@@ -245,7 +246,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='rescue';
- const inMap518=p=>p.x>=-124.01&&p.x<=90.01&&p.z>=-27.35&&p.z<=146.01;
+ const inMap518=p=>p.x>=-124.01&&p.x<=90.01&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();

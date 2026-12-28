@@ -1,3 +1,4 @@
+import {openSeaLimit} from './ocean-layout.js';
 import {flyGround} from './fly-ground.js';
 import {treasureSand} from './land.js?v=2612271115';
 import * as T from './three.js?v=18a1fb25';
@@ -200,7 +201,7 @@ export function shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,
   const f=flight;f.yaw+=dx;f.pitch=clip(f.pitch+dy,-1.51,1.51);
   const s=Math.sin(f.yaw),c=Math.cos(f.yaw),k=Math.cos(f.pitch),speed=dt*(jog?31:7);
   const vert=Number(held.has('Space')||!!jump)-Number(held.has('KeyC'));
-  f.at.x=clip(f.at.x+speed*(x*c-z*s*k),-135,110);f.at.z=clip(f.at.z+speed*(x*s+z*c*k),-80,190);
+  f.at.x=clip(f.at.x+speed*(x*c-z*s*k),-135,110);f.at.z=clip(f.at.z+speed*(x*s+z*c*k),-80,openSeaLimit+20);
   f.at.y=clip(f.at.y+speed*(vert+z*Math.sin(f.pitch)),.33,75)
  }
  function key(e){

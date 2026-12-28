@@ -188,6 +188,44 @@ export function actions(v,r,group){
   if(group.userData.beachPose){
    k=1;
    const {role,age:t}=group.userData.beachPose;
+   if(role==='day'){
+    const m=group.userData.beachPose.motion;
+    if(m.seat){
+     const dy=(.48-group.position.y)/group.scale.y+.124-pos('Hips')[1];
+     for(let i=0;i<v.body.n;i++)W[16*i+13]+=dy;
+     body(.092+.033*sin(t*1.18),.081*sin(t*.59),.019*sin(t*.73),.061+.033*sin(t*1.52));
+     rot('Neck',Y,.24*sin(t*.61));
+     for(const [s,g] of both){
+      reach(s+'UpLeg',s+'Leg',s+'Foot',[.138*g,.109,.461+.056*g],[g*.075,.32,1]);
+      direct(s+'Foot',s+'ToeBase',[.077*g,-.48,.9]);
+      arm(s,[.188*g,.707+.012*g*sin(t*1.2),.304+.035*g],[-.27*g,-.41,1],.14)
+     }
+    }else if(m.browse){
+     k=m.browse;
+     const reach=.5+.5*sin(2.25*t);
+     body(.047+.056*reach,.15*sin(t*1.31),-.029,.11*sin(t*1.65));
+     rot('Neck',Y,.23*sin(t*1.04));
+     arm('Right',[-.237-.107*reach,1.012+.21*reach,.219+.225*reach],[.18,-.44+.66*reach,1],.34)
+    }else if(m.ready||m.crouch||m.jump){
+     if(m.crouch)crouch(m.crouch);
+     if(m.jump>0)for(const [s,g] of both){
+      rot(s+'UpLeg',X,-m.jump*(.34+.13*g));
+      rot(s+'Leg',X,.76*m.jump);rot(s+'Foot',X,.39*m.jump)
+     }
+     k=m.ready;
+     const follow=Math.max(-1,Math.min(1,-m.tap*4.1));
+     body(m.spike?-.037+.214*follow:.219,m.spike?.084*follow:.009,0,m.spike?-.35:-.103);
+     if(m.spike){
+      const swing=follow*1.17;
+      rot('LeftShoulder',Z,.32);
+      arm('Left',[.218,2.06-.36*follow*follow,.155+swing],[0,1-.53*follow,swing+.31],.13);
+      arm('Right',[-.34,1.62-.37*follow,.369],[-.3,.58-follow,.94],.12)
+     }else for(const [s,g] of both){
+      arm(s,[.086*g,.989+.245*follow,.543],[-.31*g,-.32+.58*follow,1],.78)
+     }
+    }
+    return
+   }
    if(role==='dismount'){
     const {amount:u,side:landing,sea}=group.userData.beachPose;
     const saddle=1-u,lift=sin(Math.PI*u),foot=sea?.29:.36,grip=sea?1.025:1.064;

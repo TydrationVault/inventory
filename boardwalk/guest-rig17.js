@@ -1,0 +1,214 @@
+// The original pier visitors already fit the player wardrobe. Reuse those
+// outfits, including their face, hair, hands, garment masks and skin weights.
+// Only the articulated pose and garment dyes differ between instances.
+import * as T from './three.js?v=18a1fb25';
+import {MeshStandardMaterial} from './coast-pbr.js';
+import {InstancedBufferAttribute} from './coast-instances.js';
+const dyeStart=368,row=400;
+const bins={
+ 'face/skull':[0,0,4,4],'face/eyes':[4,0,2,2],'face/closed':[6,0,2,2],
+ hair:[4,2,4,2],body:[0,4,4,1],top:[4,4,2,2],bottom:[6,4,2,2],
+ hat:[0,5,2,2],glasses:[2,5,2,2],shoes:[4,6,2,2]
+};
+const tops=['#27a89a','#f06354','#6e52ab','#ffb834','#167daa','#ff8957','#d73f70','#347aca','#93567c','#f5dfb1','#34675d'];
+const shorts=['#193955','#91394c','#22695e','#345783','#4c3968','#d2b277','#483f3c'];
+function rgb(hex){return hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255)}
+const shirts=tops.map(rgb),trunks=shorts.map(rgb);
+
+// LOD is a remap of each individual garment's indices. Keep its fitted
+// player vertices, weighted joints and UVs even on the far silhouettes.
+// Use a finer spacing at the head and fingers than on the shirt and legs.
+function simplify(g,slot,stride){
+ const p=g.attributes.position.array,idx=g.index.array,remap=new Int32Array(p.length/3).fill(-1);
+ const unique=new Map(),out=[];
+ const face=slot.startsWith('face/')||slot==='glasses';
+ const cell=stride*(face?.55:slot==='hair'?.68:1);
+ for(const v of idx){
+  if(remap[v]!==-1)continue;
+  const j=v*3,unit=slot==='body'&&Math.abs(p[j])>.23&&p[j+1]<1.023?cell*.68:cell;
+  const a=Math.round(p[j]/unit),b=Math.round(p[j+1]/unit),c=Math.round(p[j+2]/unit);
+  const key=(a+512)*1048576+(b+512)*1024+c+(unit===cell?0:2147483648);
+  let first=unique.get(key);
+  if(first===undefined){first=v;unique.set(key,v)}
+  remap[v]=first
+ }
+ for(let i=0;i<idx.length;i+=3){
+  const a=remap[idx[i]],b=remap[idx[i+1]],c=remap[idx[i+2]];
+  if(a!==b&&b!==c&&a!==c)out.push(a,b,c)
+ }
+ return out
+}
+function palette(parts){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
+ let offset=0;
+ for(const [i,part] of parts.entries()){
+  const {mesh,x}=part,[a,b,w,h]=bins[x.slot];
+  part.x0=64*a+2;part.y0=64*b+2;part.w=64*w-4;part.h=64*h-4;
+  ctx.drawImage(mesh.material.map.image,part.x0,part.y0,part.w,part.h);
+  part.offset=offset;part.pigment=dyeStart+i*2;
+  offset+=x.A.skin?x.A.joints.length:1
+ }
+ if(offset*3>dyeStart||parts.length*2+dyeStart>row)throw Error('Outfit exceeds the visitor joint palette');
+ const tex=new T.CanvasTexture(canvas);
+ tex.flipY=false;tex.anisotropy=4;tex.name='Visitor wardrobe • fitted layers';return tex
+}
+function geometry(parts,unit,capacity){
+ const counts=parts.reduce((n,p)=>n+p.mesh.geometry.attributes.position.count,0);
+ const pos=new Float32Array(counts*3),nrm=new Int8Array(counts*3),uv=new Uint16Array(counts*2);
+ const ids=new Uint8Array(counts*4),weights=new Uint8Array(counts*4),dye=new Uint16Array(counts*3),indices=[];
+ let vertices=0;
+ for(const {mesh,x,offset,pigment,x0,y0,w,h} of parts){
+  if(unit>.029&&(x.slot==='face/closed'||x.slot==='face/eyes'||x.slot==='glasses'))continue;
+  const g=mesh.geometry,A=g.attributes,P=A.position.array,N=A.normal.array,U=A.uv.array;
+  const J=A.ids?.array,W=A.weights?.array,table=new Int32Array(P.length/3).fill(-1);
+  const source=unit?simplify(g,x.slot,unit):g.index.array;
+  for(const j of source){
+   if(table[j]<0){
+    const i=table[j]=vertices++;
+    for(let c=0;c<3;c++){
+     pos[i*3+c]=P[j*3+c];
+     nrm[i*3+c]=Math.round(Math.max(-1,Math.min(1,N[j*3+c]))*127)
+    }
+    const u=U[2*j]>1.5?U[2*j]-2:U[2*j];
+    uv[2*i]=Math.round((x0+.5+(w-1)*Math.max(0,Math.min(1,u)))*65535/512);
+    uv[2*i+1]=Math.round((y0+.5+(h-1)*Math.max(0,Math.min(1,U[2*j+1])))*65535/512);
+    if(W){
+     for(let k=0;k<4;k++){
+      ids[i*4+k]=offset+J[j*4+k];weights[i*4+k]=Math.round(W[j*4+k]*255)
+     }
+    }else{ids[i*4]=offset;weights[i*4]=255}
+    dye[3*i]=pigment;dye[3*i+1]=Math.round(mesh.material.uniforms.bias.value*1e4);
+    dye[3*i+2]=x.slot==='body'||x.slot==='face/skull'?1:x.slot==='face/eyes'?2:x.slot==='face/closed'?3:0
+   }
+   indices.push(table[j])
+  }
+ }
+ const geo=new T.BufferGeometry();
+ const attr=(n,buf,size,normalized=false)=>geo.setAttribute(n,new T.BufferAttribute(buf.slice(0,vertices*size),size,normalized));
+ attr('position',pos,3);attr('normal',nrm,3,true);attr('uv',uv,2,true);
+ attr('guestBones',ids,4);attr('guestWeight',weights,4,true);attr('guestDye',dye,3);
+ geo.setAttribute('guestIndex',new InstancedBufferAttribute(new Uint8Array(capacity),1));
+ geo.setIndex(indices);return geo
+}
+function summer(atlas,map,texture){
+ const mat=new MeshStandardMaterial({
+  map,side:T.DoubleSide,bumpMap:atlas.material.bumpMap,roughnessMap:atlas.material.roughnessMap,
+  bumpScale:.0013,roughness:.84
+ });
+ mat.name='Summer wardrobe • skin and woven cotton';
+ mat.customProgramCacheKey=()=> 'visitor-rig-17';
+ mat.onBeforeCompile=program=>{
+  Object.assign(program.uniforms,{
+   dayPalette:{value:texture},visitorCloth:{value:atlas.material.map},
+   visitorSkin:{value:atlas.tiles.get('skin')},visitorWeave:{value:atlas.tiles.get('fabric')}
+  });
+  const vars='varying vec3 guestBase, guestAccent, guestRest;varying float guestSkin;\n';
+  program.vertexShader=vars+`
+   uniform highp sampler2D dayPalette;
+   attribute vec4 guestBones, guestWeight;
+   attribute vec3 guestDye;
+   attribute float guestIndex;
+   vec4 entry(int i){return texelFetch(dayPalette,ivec2(i,int(guestIndex)),0);}
+   mat4 frame(float slot){
+    int j=3*int(slot);
+    return transpose(mat4(entry(j),entry(j+1),entry(j+2),vec4(0.,0.,0.,1.)));
+   }
+   `+program.vertexShader;
+  program.vertexShader=program.vertexShader
+   .replace('#include <beginnormal_vertex>',`
+    mat4 rig=frame(guestBones.x)*guestWeight.x;
+    if(guestWeight.y>0.)rig+=frame(guestBones.y)*guestWeight.y;
+    if(guestWeight.z>0.)rig+=frame(guestBones.z)*guestWeight.z;
+    if(guestWeight.w>0.)rig+=frame(guestBones.w)*guestWeight.w;
+    rig/=max(.0001,dot(guestWeight,vec4(1.)));
+    vec3 objectNormal=mat3(rig)*normal;
+    vec4 tone=entry(int(guestDye.x));
+    guestBase=tone.rgb;guestAccent=entry(int(guestDye.x)+1).rgb;
+    guestRest=position;guestSkin=float(guestDye.z==1.);
+   `)
+   .replace('#include <begin_vertex>',`
+    bool shut=tone.a>.5;
+    bool hidden=(guestDye.z==2.&&shut)||(guestDye.z==3.&&!shut);
+    vec3 transformed=(rig*vec4(hidden?vec3(0.):position,1.)).xyz;
+   `)
+   .replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z+=projectionMatrix[3][2]*guestDye.y*.0001/gl_Position.w;');
+  program.fragmentShader=vars+'uniform sampler2D visitorCloth; uniform vec4 visitorSkin,visitorWeave;\n'+program.fragmentShader;
+  program.fragmentShader=program.fragmentShader
+   .replace('#include <map_fragment>',`
+    vec4 swatch=texture2D(map,vMapUv);
+    vec3 garment=swatch.rgb*(swatch.a>.74?guestBase:swatch.a>.37?guestAccent:vec3(1.));
+    vec2 pattern=fract(vec2(guestRest.x+.67*guestRest.z,guestRest.y-.23*guestRest.z)*vec2(1.44,1.81)+vec2(.51,.135));
+    vec4 tile=mix(visitorWeave,visitorSkin,guestSkin);
+    vec2 stitch=tile.xy+tile.zw*pattern;
+    vec3 fibres=texture2D(visitorCloth,stitch).rgb;
+    vec3 relief=texture2D(roughnessMap,stitch).rgb;
+    diffuseColor.rgb=sRGBTransferEOTF(vec4(garment,1.)).rgb*mix(vec3(1.),fibres,.51)*mix(1.134,1.041,guestSkin);
+   `)
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness+(relief.g-.7)*.356,.23,1.);')
+   .replace('#include <normal_fragment_maps>',`
+    vec2 slope=vec2(dFdx(relief.r),dFdy(relief.r))*bumpScale;
+    normal=perturbNormalArb(-vViewPosition,normal,slope,faceDirection);
+   `)
+   .replace('#include <opaque_fragment>',`
+    float rim=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
+    outgoingLight+=diffuseColor.rgb*(.067+.136*rim*rim+guestSkin*vec3(.109,.052,.043)*rim);
+    #include <opaque_fragment>
+   `)
+ };
+ return mat
+}
+
+// Prepare each style in stages. No fitting or geometry allocation in the
+// animation loop. Upload one pose row per visible visitor, at most 60 Hz.
+export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete){
+ const mobile=matchMedia('(pointer:coarse)').matches;
+ const close=mobile?4:5.8,medium=mobile?13:16;
+ const rig=avatar.dayRig(),parts=rig.pieces.filter(p=>bins[p.x.slot]).map(p=>({...p}));
+ const data=new Float32Array(capacity*row*4);
+ const texture=new T.DataTexture(data,row,capacity,1023,1015);
+ const map=palette(parts),mat=summer(atlas,map,texture),levels=[];
+ signal.addEventListener('abort',()=>{texture.dispose();map.dispose();mat.dispose()},{once:true});
+ function schedule(fn){
+  if(globalThis.requestIdleCallback)requestIdleCallback(fn,{timeout:250});
+  else setTimeout(fn,12)
+ }
+ function prepare(){
+  if(signal.aborted)return;
+  const tier=levels.length;
+  const unit=[0,.025,.06][tier];
+  const obj=pool('Day visitors • wardrobe '+id+' / '+tier,geometry(parts,unit,capacity),mat,capacity);
+  obj.userData.wardrobe17=id;levels.push(obj);
+  if(tier<2)schedule(prepare);
+  else complete({dress,height:avatar.height,rig})
+ }
+ function dress(g,t,distance){
+  const slot=g.slot17,style=g.teamDye??g.id,frame=Math.floor(t*60);
+  if(frame!==g.frame17){
+   g.frame17=frame;
+   rig.sample(g,t);
+   const start=slot*row*4;
+   const blink=(t+g.id*.723)%(3.27+.31*(g.id%5))<.106;
+   for(const {x,mesh,offset,pigment} of parts){
+    const at=start+offset*12;
+    if(x.A.skin)data.set(rig.bones(x),at);
+    else{
+     const M=rig.rigid(x);
+     for(let a=0;a<3;a++)for(let b=0;b<4;b++)data[at+4*a+b]=M[4*b+a]
+    }
+    const U=mesh.material.uniforms,k=start+4*pigment;
+    if(x.slot==='top')data.set(shirts[style%shirts.length],k);
+    else if(x.slot==='bottom')data.set(trunks[style*3%trunks.length],k);
+    else if(x.slot==='hat')data.set(shirts[(style+4)%shirts.length],k);
+    else U.base.value.toArray(data,k);
+    U.accent.value.toArray(data,k+4);data[k+3]=+blink
+   }
+   texture.needsUpdate=true
+  }
+  const zoom=distance<close?0:distance<medium?1:2,mesh=levels[zoom];
+  const index=mesh.geometry.attributes.guestIndex;
+  if(index.array[mesh.count]!==slot){index.array[mesh.count]=slot;index.needsUpdate=true}
+  return mesh
+ }
+ schedule(prepare)
+}

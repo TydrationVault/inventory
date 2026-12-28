@@ -1647,9 +1647,8 @@ export function arenaFacade(env){
  const btn=(p,t,f,cls)=>{const b=node(p,'button',cls,t);b.type='button';b.onclick=async()=>{if(b.disabled)return;try{b.disabled=true;await f()}catch(e){hint(e.message||'Please try again')}finally{b.disabled=false}};return b};
  const mounted=()=>doc.classList.contains('ashop516')||api.busy()||document.querySelector('.askwrap.open,.hdwrap.open,.t2-sheet[aria-modal=true]');
  function release(){
-  walk=[0,0];keys.clear();drag=stick=pinch=null;fingers.clear();turn=look=0;
-  if(joy)joy.style.transform='';
-  if(layer&&document.pointerLockElement===layer)document.exitPointerLock()
+  walk=[0,0];keys.clear();endLook();stick=pinch=null;fingers.clear();turn=look=0;
+  if(joy)joy.style.transform=''
  }
  function hint(line,controls=false){
   if(!inside)return;help=controls;msg.textContent=line;clearTimeout(fade);
@@ -1952,20 +1951,15 @@ export function arenaFacade(env){
    const d=drag,f=d.touch?.005*amount(prefs.touch??50):.004*amount(prefs.mouse??50);
    if(!d.touch){
     if(!(e.buttons&1))return;
-    if(document.pointerLockElement===layer){turn+=e.movementX*f;look+=e.movementY*f;return}
     if(!d.started){
      if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<=5)return;
-     d.started=true;
-     if(layer.requestPointerLock&&!document.pointerLockElement)try{
-      d.pending=true;
-      layer.requestPointerLock()?.catch(()=>{d.pending=false})
-     }catch{d.pending=false}
+     d.started=true;d.cursor=layer.style.cursor;layer.style.cursor='none'
     }
    }
    turn+=(e.clientX-d.x)*f;look+=(e.clientY-d.y)*f;d.x=e.clientX;d.y=e.clientY
   };
   const lift=e=>{if(fingers.delete(e.pointerId))pinch=null};
-  layer.onlostpointercapture=e=>{lift(e);if(e.pointerId===drag?.id&&!drag.pending&&document.pointerLockElement!==layer)drag=null};
+  layer.onlostpointercapture=e=>{lift(e);if(e.pointerId===drag?.id)endLook()};
   layer.onpointerup=layer.onpointercancel=e=>{lift(e);if(e.pointerId===drag?.id)endLook()};
   layer.onwheel=e=>{
    if(!menu.hidden||mounted()||e.ctrlKey||e.metaKey)return;
@@ -1973,7 +1967,8 @@ export function arenaFacade(env){
   };
  }
  function endLook(){
-  drag=null;if(layer&&document.pointerLockElement===layer)document.exitPointerLock()
+  if(drag?.started&&layer)layer.style.cursor=drag.cursor;
+  drag=null
  }
  function standardRadius(){return env.root.clientWidth<.9*env.root.clientHeight?4.35:3.95}
  const watching=()=>pose==='sit'||pose==='rail';
@@ -2045,13 +2040,6 @@ export function arenaFacade(env){
  listen('keydown',shortcut);listen('keyup',e=>keys.delete(e.code));listen('blur',release);
  listen('bwinputchange',()=>{if(inside&&help)msg.textContent=instructions()});
  listen('mouseup',e=>{if(inside&&drag&&!drag.touch&&e.button===0)endLook()});
- listen('pointerlockchange',()=>{
-  if(!layer)return;
-  if(document.pointerLockElement===layer){
-   if(!inside||!drag||drag.touch)endLook();else{drag.pending=false;drag.locked=true}
-  }else if(drag?.locked)endLook()
- });
- listen('pointerlockerror',()=>{if(drag)drag.pending=false});
  listen('visibilitychange',()=>{if(inside){release();padIndex=null}});
  // An emote plays for a moment and everybody in the hall sees it. Older pages
  // read an unknown pose as standing.

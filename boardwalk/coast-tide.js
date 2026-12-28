@@ -196,26 +196,33 @@ export function buildBeach(scene,uniform,signal){
  },{once:true})
 }
 
-// A paired, periodic slope field. Red and green tilt the normal in different
-// directions. Blue preserves the high-frequency foam breakup at the shore.
-export function waterPrint(signal){
- const n=128,h=new Float32Array(n*n);
- let seed=204003;
+// Seamless tangent slopes in RG, crest height in B, a second current
+// in A. All channels use integer harmonics to join at the wrap boundary.
+export function waterPrint(signal,renderer){
+ const n=512,h=new Float32Array(n*n);
  const tex=repeating(n,p=>{
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-   const u=x*tau/n,v=y*tau/n;
-   const a=6*v+2*u+1.61*sin(3*u+v)+.89*cos(u-3*v),b=11*v-3*u+.82*cos(u-6*v);
-   const c=18*v+4*u+1.18*cos(4*u+3*v);
-   h[y*n+x]=.44*sin(a)+.25*sin(b)+.146*sin(c)+.067*sin(11*u+8*v)+.04*sin(7*u-24*v)
+   const i=y*n+x,u=x*tau/n,v=y*tau/n;
+   const curl=sin(3*u+v),drift=cos(u-3*v),eddy=cos(4*u+3*v);
+   const a=6*v+2*u+1.61*curl+.89*drift,b=11*v-3*u+.82*cos(u-6*v);
+   const c=18*v+4*u+1.18*eddy;
+   h[i]=.44*sin(a)+.25*sin(b)+.146*sin(c)+.067*sin(11*u+8*v)+.04*sin(7*u-24*v)
+     +.021*sin(15*u+35*v+2*drift)+.011*sin(12*u-51*v+3*curl);
+   p[4*i+3]=128+59*sin(3*v-2*u+.78*curl)+40*cos(7*v+3*u+drift)+28*sin(13*v-5*u+eddy)
   }
+  // Scale central differences by texel density to keep the same wave energy.
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
    const i=y*n+x,prev=(x+n-1)%n,next=(x+1)%n;
-   p[4*i]=127+(h[y*n+next]-h[y*n+prev])*206;
-   p[4*i+1]=127+(h[(i+n)%(n*n)]-h[(i+n*n-n)%(n*n)])*104;
-   p[4*i+2]=127+h[i]*121;
-   p[4*i+3]=((seed=imul(seed,1664525)+1013904223>>>0)>>>24)
+   p[4*i]=127.5+(h[y*n+next]-h[y*n+prev])*1.5*n;
+   p[4*i+1]=127.5+(h[(i+n)%(n*n)]-h[(i+n*n-n)%(n*n)])*.75*n;
+   p[4*i+2]=127.5+h[i]*121
   }
  });
- tex.anisotropy=1;
+ tex.name='Ocean • crossing swells';
+ tex.generateMipmaps=true;
+ // Numeric constants match Three's LinearMipmapLinearFilter / LinearFilter
+ // in this tree-shaken renderer.
+ tex.minFilter=1008;tex.magFilter=1006;
+ tex.anisotropy=Math.max(1,renderer.capabilities.getMaxAnisotropy());
  signal.addEventListener('abort',()=>tex.dispose(),{once:true});return tex
 }

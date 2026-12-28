@@ -1,13 +1,13 @@
-import {oceanHulls,lightBase} from './ocean-layout.js';
+import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
 import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
-import {swimLadders} from './courses518.js';
+import {swimLadders,courses,beside} from './courses518.js';
 import {charterHulls,charterDeck,marinaDeck,fingers} from './fishing-route5166.js?v=18cdd21ccb';
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
 import * as land from './land.js?v=2612271115';
 import {centerZ,radius,pileR} from './dock.js?v=7f56554600';
 import boxes from './solids.js?v=0728212e06';
-const shore=60.09,edge=pierPlan.stem+.59,far=146;
+const shore=60.09,edge=pierPlan.stem+.59;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
  // Include the arc from deck to sea and one packet of rounding at the waterline.
@@ -21,7 +21,7 @@ const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
 });
 export function rideWater(x,z,kind){
  if(kind==='surfboard')return x>=61&&x<=71&&z>=60.35&&z<75;
- if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>145||distance(x,z)<radius+1.55)return false;
+ if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>far-1||distance(x,z)<radius+1.55)return false;
  if(z<100&&Math.abs(x)<(z<64.5||z>97.5?pierPlan.stem+1.49:pierPlan.edge+1.49)||
   z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
  if(x> -74.1&&x< -62&&z<64.1)return false;
@@ -47,8 +47,24 @@ function lowDock(x,z){
  return x>=-63.57&&x<=-49.93&&z<=78.16&&
   (x<=-60.43||fingers.some(([at,end])=>Math.abs(z-at)<=1.16&&x<=end+.07))
 }
+// Keep swimmers out of the moving race lane, not the whole west bay.
+// Check the course outline as well so owner flight cannot strand anyone
+// in open water enclosed by the ski circuit.
+const racing=courses.ski,track=racing.gates;
+const west=Math.min(...track.map(p=>p[0]))-racing.margin,east=Math.max(...track.map(p=>p[0]))+racing.margin;
+const near=Math.min(...track.map(p=>p[1]))-racing.margin,back=Math.max(...track.map(p=>p[1]))+racing.margin;
+export function raceWater(x,z){
+ if(x<west||x>east||z<near||z>back)return false;
+ if(beside(track,x,z,racing.margin,true))return true;
+ let inside=false;
+ for(let i=0,j=track.length-1;i<track.length;j=i++){
+  const a=track[j],b=track[i];
+  if((a[1]>z)!==(b[1]>z)&&x<a[0]+(z-a[1])*(b[0]-a[0])/(b[1]-a[1]))inside=!inside
+ }
+ return inside
+}
 export function clearWater(x,z){
- if(!onSea(x,z)||z<shore+.2||x< -60&&z>84||x>60.6&&x<71.35&&z<75.5||
+ if(!onSea(x,z)||z<shore+.2||raceWater(x,z)||x>60.6&&x<71.35&&z<75.5||
   x> -73.3&&x< -63.2&&z<63.3||!hullFree(x,z,.1))return false;
  // Keep the whole swimmer clear of the actual deck edge, including
  // the .35–.70 m rim outside the centre of a walking capsule.
@@ -221,8 +237,10 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    }
    if(depth<1.4)for(const l of lights())slide(m,l.x,l.z,1.15,dx,dz);
    // Buoy-marked race water and the wave channel are reserved for rides.
-   if(m.x< -60&&m.z>84){
-    if(m.z-dz<=84)m.z=84;else m.x=-60
+   if(raceWater(m.x,m.z)){
+    if(!raceWater(m.x-dx,m.z))m.x-=dx;
+    else if(!raceWater(m.x,m.z-dz))m.z-=dz;
+    else {m.x-=dx;m.z-=dz}
    }
    if(m.x>60.6&&m.x<71.35&&m.z<75.5){
     if(m.z-dz>=75.5)m.z=75.5;

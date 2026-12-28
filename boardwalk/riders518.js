@@ -25,8 +25,8 @@ export function pilotLap(kind){
   const corner=Math.abs(wrap(Math.atan2(next[0]-x,z-next[1])-desired));
   const error=wrap(desired-s.yaw),steer=clamp(error*(jet?2.5:2.3)-s.rate*.23);
   const bend=Math.max(Math.abs(error),Math.min(1,corner)*Math.max(0,1-range/11));
-  const speed=jet?8.25-3.2*Math.min(1,bend):7.3-3.8*Math.min(1,bend);
-  const gas=s.speed>speed+.8?-.15:jet?.86:.91;
+  const speed=jet?(range>10.5&&bend<.23?11.72:8.25-3.2*Math.min(1,bend)):7.3-3.8*Math.min(1,bend);
+  const gas=s.speed>speed+.8?-.15:jet?(speed>10?.97:.86):.91;
   stepRide(s,steer,gas,s.speed<speed,i*STEP,undefined,ramps518);
   if(lap===1&&i%8===0)frames.push([...fields.map(k=>s[k]),...s.wheels])
  }
@@ -41,7 +41,10 @@ export function paceRider(kind,offset){
   for(let j=0;j<fields.length;j++)state[fields[j]]=a[j]+(j===2?wrap(b[j]-a[j]):b[j]-a[j])*f;
   for(let j=0;j<4;j++)state.wheels[j]=a[j+fields.length]*(1-f)+b[j+fields.length]*f;
   state.roll=seconds*18%(Math.PI*2);
-  if(kind==='ski')state.y=waveHeight(state.x,state.z,seconds%86400)+.04;
+  if(kind==='ski'){
+   const water=waveHeight(state.x,state.z,seconds%86400)+.04;
+   state.y=state.air>.5?Math.max(state.y,water):water
+  }
   state.air=state.air>.5;state.dirt=state.dirt>.5;
   return state
  }

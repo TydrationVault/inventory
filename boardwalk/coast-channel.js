@@ -3,14 +3,13 @@ import {jumps,lip,heave,courseEdges,halfLane} from './jet-course-layout.js';
 import {coastalKit} from './coast-kit.js';
 import {courses} from './courses518.js';
 
-// The rental departs the sheltered slip broadside. From its turn into
-// open water there are six paired stations on two straight lines. The
-// checkered arch is the only overhead span on the full offshore circuit.
+// Four pairs mark the departure line into open water. The next pair
+// belongs to the course edge and leads into the only overhead span.
 export function channelPairs(points=courses.ski.entry){
- const [x,z]=points[2],[X,Z]=points[4],dx=X-x,dz=Z-z;
- const k=2.82/Math.hypot(dx,dz);
- return Array.from({length:6},(_,i)=>{
-  const u=x+dx*i/5,v=z+dz*i/5;
+ const [x,z]=points[2],[X,Z]=points.at(-1),dx=X-x,dz=Z-z;
+ const len=Math.hypot(dx,dz),k=3.8/len;
+ return [10,42,74,106].map(d=>{
+  const u=x+dx*d/len,v=z+dz*d/len;
   return {red:[u+dz*k,v-dx*k],green:[u-dz*k,v+dx*k]}
  })
 }

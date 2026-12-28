@@ -22,6 +22,6 @@ export function flyGround(at,clearance=2.1){
   }
   return null
  }
- if(x< -123.9||x>89.9||z>146||!clearWater(x,z))return null;
+ if(x< -123.9||x>89.9||!clearWater(x,z))return null;
  return {x,z,y:0,layer:'water'}
 }

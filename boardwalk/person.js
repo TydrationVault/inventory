@@ -557,5 +557,33 @@ export async function person(avatar,signal){
    clearance=Math.max(clearance,group.position.y+scale*top+.06)
   }
  }
- return {group,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,surf};
+ // One isolated pose sampler per borrowed outfit. The garments, rig,
+ // shoe profiles and fitted body are shared; all animation state is private.
+ function dayRig(){
+  const actor={...v};
+  for(const key of ['W','K','KB','T','R','S','m','fingers'])actor[key]=v[key].slice();
+  const root=new T.Group();root.scale.copy(group.scale);root.position.copy(group.position);
+  const poses=actions(actor,r,root),request={role:'day',motion:null,age:0};
+  root.userData.beachPose=request;
+  function sample(g,t){
+   const m=g.motion,walk=m.walk||0;
+   actor.restPhase67=g.id*2.39996323;
+   actor.t=actor.life=t+g.id*.873;
+   actor.locomotion=walk;actor.task67=m.seat||m.ready||0;
+   pose(actor);
+   const pace=ease((g.route?.pace||1.36)/1.94);
+   const phase=m.phase/tau+.25;
+   stride(actor,phase-Math.floor(phase),walk,0,1.54/scale,pace);
+   request.motion=m;request.age=actor.life;
+   poses.apply(1/60,walk>0);
+  }
+  function palm(side,out){
+   const a=at(actor.W,r.i[side+'Hand']),b=at(actor.W,r.i[side+'HandMiddle4']);
+   for(let k=0;k<3;k++)out[k]=mix(a[k],b[k],.63);
+   return out
+  }
+  return {pieces,scale,floorY,sample,palm,
+   bones:x=>joints(actor,x.A),rigid:x=>seat(actor,x)}
+ }
+ return {group,dayRig,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,surf};
 }

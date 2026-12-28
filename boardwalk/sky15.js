@@ -14,9 +14,11 @@ export function sun518(seconds,out={}){
  out.night=day?0:morning?1-ease(d/.789):ease((s-.51)/.49);
  out.twilight=day?0:morning?ease(d/.32)*(1-ease((d-.48)/.52)):ease(s/.38)*(1-ease((s-.768)/.232));
  out.dawn=morning?out.twilight:0;
- // Follow the pier axis (+Z), curving a few degrees past the light
- // tower just before setting. The next dawn starts over the east beach.
- out.east=day?.67*cos(PI*.5*ease(t/1080)):morning?.67:-.103*ease((s-.13)/.41);
+ // The lighthouse sits to port beyond the outer wheel. Approach the
+ // same open strip of horizon on either side of night. Preserve the
+ // daytime arc and interpolate before the sun is close to the water.
+ const horizon=.854;
+ out.east=day?.67*cos(PI*.5*ease(t/1080)):morning?horizon+(.67-horizon)*ease((d-.38)/.62):horizon*ease(s/.57);
  out.height=day?.478+.54*sin(PI*t/1080):morning?-.147+.625*d:-.147+.625*(1-s);
  out.moonX=.38-.233*ease((t-1220)/510);
  out.moonY=.19+.219*sin(PI*ease((t-1200)/510));

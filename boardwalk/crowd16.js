@@ -66,7 +66,7 @@ function itinerary([topic,lookA,lookB,...line],id){
   const arriving=age-leg,depart=back?lookB:lookA,look=back?lookA:lookB;
   const moveYaw=yaw(state.yaw,ahead.yaw,.5)+(back?pi:0);
   state.yaw=yaw(yaw(depart,moveYaw,ease(age/.45)),look,ease((arriving+.19)/.55));
-  state.browse=arriving>.45&&age<interval-.48;
+  state.browse=ease((arriving-.16)/.45)*ease((interval-age-.12)/.52);
   state.walk=ease(age/.25)*ease(-arriving/.25);
   state.phase=(back?length+d:d)*turn/1.54;
   return state
@@ -104,7 +104,7 @@ export function rallyPlayer(ball,id,out={}){
  const side=sign(x),ready=ease((.65-Math.abs(t))/.48);
  const jump=spike?Math.max(0,.6-4.905*t*t):0;
  const crouch=spike?.14*ease((.17-Math.abs(Math.abs(t)-.42))/.12):.21*ready;
- out.x=x+side*(spike?.175+.78*(1-ready):.59);
+ out.x=x+side*(spike?.279+.676*(1-ready):.59);
  out.z=z+(spike?-side*.214:0);
  out.yaw=-side*pi*.5;
  out.jump=jump;out.crouch=crouch;out.spike=spike;out.ready=ready;out.tap=t;
@@ -123,7 +123,7 @@ export function motionAt(route,t,out,a,b){
  out.x=a.x+u*(b.x-a.x);out.z=a.z+u*(b.z-a.z);
  out.yaw=a.yaw+u*Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw));
  out.phase=a.phase+u*(b.phase-a.phase);
- out.walk=a.walk+u*(b.walk-a.walk);out.browse=a.browse;
+ out.walk=a.walk+u*(b.walk-a.walk);out.browse=a.browse+u*(b.browse-a.browse);
  return out
 }
 export {courts};

@@ -54,7 +54,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  // both courses. Cull by the current view, never by the rider's district.
  function prepareView(){
   tracks.atv.visible=boxVisible(cam,-97,4,30,33,7,34);
-  tracks.ski.visible=boxVisible(cam,-74,3,105,57,7,46);
+  tracks.ski.visible=boxVisible(cam,-74,3,203,54,7,140);
   if(tracks.ski.visible)tracks.ski.userData.wave(roomTime518()%86400)
  }
  function tick(dt,hidden){

@@ -153,7 +153,7 @@ function crew(env,onReady,town){
    if(!b.kind){continue}
    const {x,z}=mesh.position,d=Math.hypot(m.x-x,m.z-z);
    // At arm's length the button already says it all.
-   const show=!quiet&&d>4.6&&d<(b.kind==='lock'?26:70)&&seen(x,b.y,z,72,.9);
+   const show=!quiet&&!town.guideOff17&&d>4.6&&d<(b.kind==='lock'?26:70)&&seen(x,b.y,z,72,.9);
    if(mesh.visible!==show)mesh.visible=show;
    if(!show)continue;
    const s=Math.min(2.6,1+.06*Math.max(0,d-7))*(b.kind==='lock'?.66:1);
@@ -919,11 +919,15 @@ export function quests517(kit,first){
   drill();
   const busyNow=!st||!loose()||!!A.flag('fishing')||!!S.request||!!S.petGuide||!!town.entering;
   const explore=!tracked()&&list(st?.done).includes('juniper-01')&&!kit.errand?.()?.on;
-  const hide=busyNow||explore||root.classList.contains('vl-on');
+  const inactive=busyNow||explore||root.classList.contains('vl-on');
+  const hide=inactive||!!S.navOff;
   if(tray.hidden!==hide){tray.hidden=hide;root.classList.toggle('q517-on',!hide);if(!hide){place();watch()}}
   if(world)world.quiet=!!root.querySelector('.bw512-tour,.bw513-live');
-  if(hide)return;
+  if(inactive)return;
+  // Guide visibility affects presentation only. Keep active story triggers
+  // and claim receipts running while the player explores without a trail.
   rodCheck();missionCheck();speakUp();
+  if(hide)return;
   const n=nextUp(),q=n.q,s=q?.state==='active'?current(q):null;
   const kind=n.errand?'go':q?.state==='ready'?'ready':q?.state==='active'?'go':q?.state==='open'?'new':'later';
   let b=s&&best(s);
@@ -935,7 +939,8 @@ export function quests517(kit,first){
   tray.dataset.kind=kind;tray.classList.toggle('folded',folded);
   // Nothing to do right now: keep the view clear.
   if(kind==='later'){tray.hidden=true;root.classList.remove('q517-on');return}
-  dot.textContent=kind==='ready'?'?':kind==='new'?'!':'';
+  if(kind==='new')dot.innerHTML='<svg viewBox="0 0 4 10" aria-hidden="true" fill="currentColor"><rect x=".9" width="2.2" height="6" rx="1.1"/><circle cx="2" cy="8.65" r="1.25"/></svg>';
+  else dot.textContent=kind==='ready'?'?':'';
   words.textContent=folded?'':n.title;
   n2.textContent=!folded&&b?.need>1?num(b.have)+'/'+num(b.need):'';n2.hidden=!n2.textContent;
   line.setAttribute('aria-label',folded?'Show story line':'Harbor Book. '+n.title+(b?.need>1?', '+b.have+' of '+b.need:''));

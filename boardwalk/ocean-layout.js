@@ -1,7 +1,9 @@
 // World metres. +Z is offshore and +X is Kai's side from the arch.
 // Boat centres, marker instancing, water exclusions and camera boxes all
 // consume these same positions. Never put a fixed obstacle in the ski lane.
-export const lightStation={x:0,z:139,r:3.8};
+// From the compass looking offshore, +X is screen left.
+export const lightStation={x:70,z:164,r:3.8};
+export const openSeaLimit=340;
 export const sloops=[
  ['Eastern sloop',80,89,3.66319,'east'],
  ['Western sloop',-18,91,2.44169,'west']
