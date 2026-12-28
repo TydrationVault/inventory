@@ -545,7 +545,7 @@ export function quests517(kit,first){
  }
 
  /* ---------- hints for the device in use ---------- */
- const KEYS={interact:'E',jump:'Space',jog:'Shift',run:'Shift',crouch:'C',emote:'B',chat:'Enter',guide:'G',menu:'Esc',bag:'Tab',homes:'H',vault:'V',door:'L',back:'Esc',pets:'Menu → My dogs',zoomin:'Scroll',zoomout:'Scroll'};
+ const KEYS={interact:'E',jump:'Space',jog:'Shift',run:'Shift',crouch:'C',emote:'G',chat:'Enter',guide:'U',menu:'Esc',bag:'B',homes:'H',vault:'V',door:'L',back:'Esc',pets:'P',zoomin:'Scroll',zoomout:'Scroll'};
  const FACE={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7};
  function device18(){
   return window.BWPad?.mode?.()||(matchMedia('(pointer:coarse)').matches?'touch':'kb')

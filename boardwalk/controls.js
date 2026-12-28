@@ -175,8 +175,43 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   unpress()
  });
  on(button,'click',e=>{if(!paused&&e.detail===0){if(boostMode)boostTap=true;else jump=true}});
- // Pointer capture follows the pressed button outside the canvas. Mouse
- // motion never enters a browser lock or interrupts clicks on the scenery.
+ // Left drag uses capture. Free look is a separate, explicit mouse toggle.
+ // Relative motion works at the screen edges. If pointer lock is unavailable
+ // or blocked in a frame, the same toggle works while over the canvas.
+ let freeLook=false,lockedHere=false,previousCursor='';
+ const hint=document.createElement('div');
+ hint.className='camera63';hint.setAttribute('role','status');
+ hint.textContent='Free look  ·  Right-click to release';
+ function releaseLook(){
+  if(!freeLook)return;
+  freeLook=lockedHere=false;
+  canvas.style.cursor=previousCursor;hint.remove();rx=ry=0;
+  if(document.pointerLockElement===canvas)document.exitPointerLock?.()
+ }
+ on(document,'pointerlockchange',()=>{
+  if(document.pointerLockElement===canvas){
+   if(!freeLook){document.exitPointerLock?.();return}
+   lockedHere=true
+  }else if(lockedHere)releaseLook()
+ });
+ on(canvas,'contextmenu',e=>{if(!paused||freeLook)e.preventDefault()});
+ on(canvas,'mousedown',e=>{
+  if(e.button!==2||paused||blurred||document.hidden)return;
+  e.preventDefault();
+  if(freeLook){releaseLook();return}
+  endLook();freeLook=true;previousCursor=canvas.style.cursor;canvas.style.cursor='none';root.append(hint);
+  try{canvas.requestPointerLock?.()?.catch?.(()=>{})}catch{}
+ });
+ on(document,'mousemove',e=>{
+  if(!freeLook||paused||blurred||document.hidden||document.pointerLockElement!==canvas&&e.target!==canvas)return;
+  const factor=.004*amount(s.mouse);
+  rx+=(e.movementX||0)*factor;ry+=(e.movementY||0)*factor
+ });
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&freeLook){e.preventDefault();e.stopImmediatePropagation();releaseLook()}
+ },{capture:true,signal});
+ on(document,'pointerdown',e=>{if(freeLook&&e.target!==canvas)releaseLook()});
+ signal.addEventListener('abort',releaseLook,{once:true});
  function endLook(){
   const d=drag;drag=pinch=null;
   if(d?.looking)canvas.style.cursor=d.cursor
@@ -213,11 +248,11 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  },{capture:true,signal});
  on(window,'mouseup',e=>{if(e.button===0&&drag&&!drag.touch)endLook()});
  on(window,'gamepaddisconnected',e=>{if(e.gamepad?.index===padIndex)releasePad()});
- const reset=()=>{boostTap=false;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();rx=ry=0};
+ const reset=()=>{boostTap=false;down=diveTap=false;cancelRun();jump=false;releasePad();unpress();pressed.clear();endLook();releaseLook();rx=ry=0};
  // The first wheel sequence can still target the loading layer or HUD.
  // Capture by viewport bounds so zoom needs neither focus nor a prior click.
  window.addEventListener('wheel',e=>{
-  if(paused||document.hidden||e.ctrlKey||e.metaKey||!canvas.isConnected)return;
+  if(paused||document.hidden||e.ctrlKey||e.metaKey||!canvas.isConnected||e.target.closest?.('.bws-chat'))return;
   if(e.target.closest?.('input,select,textarea,[contenteditable=true],[role=dialog],[aria-modal=true]'))return;
   const r=canvas.getBoundingClientRect();
   if(!r.width||!r.height||e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)return;
@@ -322,6 +357,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
  on(canvas,'pointerdown',e=>{
   if(paused||e.button!==0)return;
   const t=e.pointerType!=='mouse';
+  if(freeLook){if(!t)return;releaseLook()}
   if(t){touch=true;show()}
   const m={id:e.pointerId,x:e.clientX,y:e.clientY,touch:t};
   const pos=t&&stick.getBoundingClientRect();

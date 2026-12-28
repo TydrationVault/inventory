@@ -132,7 +132,7 @@
     if(!active()){widget.destroy();return}
     order.widget=widget;
     const mount=node("div",null,"bw6-payment");
-    body.lastChild.replaceWith(mount);widget.mount(mount);watch(id,uid)
+    body.lastChild.replaceWith(node("small","Pay by card or use an available wallet. Apple Pay and Google Pay appear on eligible devices."),mount);widget.mount(mount);watch(id,uid)
    }catch(error){
     if(!active())return;
     body.lastChild.textContent=error.message||"Couldn’t start checkout.";

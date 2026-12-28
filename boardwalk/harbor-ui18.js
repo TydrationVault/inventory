@@ -54,7 +54,7 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
   list.hidden=!on;toggle.setAttribute('aria-expanded',String(on));root.classList.toggle('choosing18',on)
   if(on){list.scrollTop=0;sync()}
  }
- toggle.onclick=()=>show(list.hidden)
+ toggle.onclick=()=>{closeChat();show(list.hidden)}
  const add=(id,name,action)=>{
   const b=rows[id]=el('button','row18',name);b.dataset.feature=id;b.prepend(icon(id))
   b.onclick=()=>{show(false);action();sync()};list.append(b);return b
@@ -108,6 +108,44 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  add('controls','Controls',()=>{click('.bw-top [data-a="menu"]');click('#bw-tab-3')})
  add('exit','Exit Arena',()=>hall()?.leave())
  add('leave','Leave Boardwalk',()=>click('.bw-top [data-a="leave"]'))
+ // Use the existing menu actions so shortcuts share the same permissions,
+ // dialogue lifecycle and controller focus as the full menu.
+ const quick=el('nav','quick63'),bindings=new Map(),steering=new Set(),quickLife=new AbortController()
+ quick.setAttribute('aria-label','Quick access')
+ const shortcuts=[['map','Map','M'],['bag','Backpack','B'],['emote','Emotes','G'],['dogs','Dogs','P'],['book','Quests','Q']]
+ for(const [id,title,key] of shortcuts){
+  const b=el('button','shortcut63')
+  b.dataset.open=id;b.title=title+' ('+key+')'
+  b.setAttribute('aria-label',title);b.setAttribute('aria-keyshortcuts',key)
+  b.append(icon(id),el('span','',title),el('kbd','',key))
+  b.onclick=()=>{closeChat();expand(false);rows[id].click()}
+  quick.append(b);bindings.set('Key'+key,b)
+ }
+ quick.hidden=true;root.append(quick)
+ function closeChat(){
+  click('.bws-chat:not([hidden]) [aria-label="Minimize chat"]')
+ }
+ let lastSteer=-Infinity
+ window.addEventListener('keydown',e=>{
+  if(/^Key[WASD]$/.test(e.code)){steering.add(e.code);return}
+  const b=bindings.get(e.code)
+  // G already has press, hold, release and contextual emote handling.
+  if(!b||e.code==='KeyG'||quick.hidden||b.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
+  if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[role="textbox"],[role="dialog"]')||!A.free()||A.flag('fishing')||s.v.world?.tools173?.flying)return
+  if(e.code==='KeyQ'&&(steering.size||performance.now()-lastSteer<115))return
+  e.preventDefault();e.stopImmediatePropagation();b.click()
+ },{signal:quickLife.signal,capture:true})
+ window.addEventListener('keyup',e=>{if(steering.delete(e.code))lastSteer=performance.now()},{signal:quickLife.signal,capture:true})
+ window.addEventListener('blur',()=>steering.clear(),{signal:quickLife.signal})
+ let hudPercent
+ function scaleHud(){
+  const value=s.v.set.hudSize??100
+  if(hudPercent!==value){
+   hudPercent=value
+   root.style.setProperty('--hud63',String(value/100))
+  }
+ }
+ scaleHud()
  function outside(e){
   if(!list.hidden&&!shell.contains(e.target))show(false)
   if(!details.hidden&&!panel.contains(e.target))expand(false)
@@ -145,8 +183,10 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  window.visualViewport?.addEventListener('resize',chatSize,{signal})
  window.addEventListener('boardwalk-hall-change',chatSize,{signal})
  function sync(){
-  const arena=hall(),inside=!!s.town.room,free=arena?(!arena.fighting&&!arena.menuOpen&&!s.v.win&&!s.v.menu):A.free()
-  const busy=!!find('.bws-chat:not([hidden]),.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
+  scaleHud()
+  const chatting=!!find('.bws-chat:not([hidden])')
+  const arena=hall(),inside=!!s.town.room,free=arena?(!arena.fighting&&!arena.menuOpen&&!s.v.win&&!s.v.menu):A.free()||chatting
+  const busy=!!find('.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
   const count=String(s.v.lobby?.length||s.v.people?.size+1||1)
   if(total.textContent!==count){
    set(total,count);online.setAttribute('aria-label',count+' Players Online · This session')
@@ -155,7 +195,8 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
   const allowed=!!canManage?.()
   if(admin.hidden===allowed)admin.hidden=!allowed
   if((!free||busy)&&!list.hidden)show(false)
-  shell.hidden=!free||busy||(!arena&&!!find('.bw-top')?.hidden)
+  shell.hidden=!free||busy||(!arena&&!chatting&&!!find('.bw-top')?.hidden)
+  quick.hidden=shell.hidden||!list.hidden||!details.hidden||!!arena||!!s.town.room?.preview||!!s.v.world?.tools173?.flying
   if(!list.hidden){
    rows.book.hidden=!s.quests;rows.home.hidden=!inside
    rows.arena.hidden=rows.exit.hidden=!arena;rows.leave.hidden=!!arena
@@ -194,6 +235,6 @@ export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  return {sync,dispose(){if(s.town.questPath27===routeControl)delete s.town.questPath27
   if(window.BWTutorial===routeControl)delete window.BWTutorial
   s.town.tourGuide=s.town.questPerson=null
-  resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
+  quickLife.abort();quick.remove();resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
   document.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',keys,true);window.visualViewport?.removeEventListener('resize',chatSize)}}
 }

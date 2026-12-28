@@ -23,11 +23,15 @@ dialog.bw6-store{width:min(96vw,780px);height:min(92dvh,794px)}
 .bw6-dialog button.bw6-gold,.bw6-dialog button[aria-pressed=true],#bw button.bw6-shop,.bw6-tip button:first-of-type{background:linear-gradient(#fff1bb,#ffcb51);color:#311e07;border:1px solid #ffe089}
 .bw6-tabs,.bw6-kinds{display:flex;gap:6px;padding:12px 22px 0;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
 .bw6-tabs button,.bw6-kinds button{flex:1;padding:8px;font-size:14px}
-.bw6-kinds{padding:0}
-.bw6-kinds button{display:grid;justify-items:center;align-items:start}
-.bw6-kinds .wv-art{height:62px;position:relative;max-width:92px}
-.bw6-kinds .wv-art img{width:100%;height:100%;object-fit:contain}
-.bw6-kinds .wv-hanger{position:absolute;right:-4px;bottom:2px;color:#fff;background:#072844;border-radius:50%;padding:2px}
+/* Reserve artwork space while the safe loads. Its intrinsic size and badge never enter the title row. */
+.bw6-kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;--safe-height:62px}
+.bw6-kinds button{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--safe-height) auto;gap:8px;justify-items:center;align-content:start;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.bw6-kinds .wv-art{display:block;position:relative;width:min(100%,92px);height:var(--safe-height);margin:0}
+.bw6-kinds .wv-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0}
+.bw6-kinds .wv-hanger{position:absolute;right:0;bottom:0;color:#fff;background:#072844;border-radius:50%;padding:2px}
+#bw .vl44 .vl-grid .vl-tile>span:not(.wv-art),#wvDialog516 .wv-option>b{min-width:0;overflow-wrap:anywhere;white-space:normal}
+#bw .vl44 .vl-grid .vl-tile .wv-hanger{right:0;bottom:0}
+#wvDialog516 .wv-option>.wv-art{margin-bottom:5px}
 .bw6-dialog button.bw6-feature{display:grid;justify-items:start;text-align:left;gap:4px;min-height:160px;align-content:end;padding:20px;background:linear-gradient(90deg,#021327e8,#03152412),url(../home/boardwalk.webp) center 54%/cover}
 .bw6-feature b{font-size:clamp(21px,4vw,30px);color:#fff1be}
 .bw6-feature small{letter-spacing:2px;font-weight:800}
@@ -36,7 +40,8 @@ dialog.bw6-store{width:min(96vw,780px);height:min(92dvh,794px)}
 .bw6-card b,.bw6-card span,.bw6-card small{display:block;line-height:1.4;overflow-wrap:anywhere}
 .bw6-card b{font-size:17px;color:#fff}.bw6-card span{font-size:14px;font-weight:600;color:#cee6f6}
 .bw6-card small{margin-top:5px;color:#ffdc81;font-size:13px}
-.bw6-card img{width:87px;height:76px;object-fit:contain;float:right;filter:drop-shadow(0 5px 6px #0004)}
+.bw6-card:has(>img){display:grid;grid-template-columns:minmax(0,1fr) 87px;column-gap:12px;white-space:normal}
+.bw6-card img{grid-column:2;grid-row:1/4;align-self:center;width:100%;height:76px;object-fit:contain;filter:drop-shadow(0 5px 6px #0004)}
 .bw6-deficit{display:grid;gap:6px;background:#052339}
 .bw6-picker{display:grid;grid-template-columns:44px minmax(75px,1fr) 44px minmax(105px,1fr);gap:6px}
 .bw6-dialog input{background:#041f38;cursor:text;font-weight:600;min-width:0;color:white;width:100%;box-sizing:border-box}
@@ -72,11 +77,15 @@ dialog.bw6-soft{inset:auto max(14px,env(safe-area-inset-right)) max(16px,env(saf
 @media(max-width:650px){
  .bw6-dialog header{padding:11px 13px}.bw6-dialog h2{font-size:20px}.bw6-dialog .bw6-body{padding:14px;gap:11px}
  .bw6-tabs{padding:9px 10px 0;gap:4px}.bw6-tabs button{font-size:12px;padding:6px}
- .bw6-kinds button{font-size:12px;padding:5px}.bw6-kinds .wv-art{height:48px}.bw6-grid{gap:7px}
- .bw6-dialog button.bw6-card,.bw6-deficit{padding:10px}.bw6-card b{font-size:15px}.bw6-card img{display:block;float:none;height:60px;margin:0 auto}
+ .bw6-kinds{--safe-height:48px}.bw6-kinds button{font-size:12px;padding:6px}.bw6-kinds .wv-hanger{width:22px;height:22px}.bw6-kinds .wv-hanger svg{width:16px;height:16px}.bw6-grid{gap:7px}
+ .bw6-dialog button.bw6-card,.bw6-deficit{padding:10px}.bw6-card b{font-size:15px}.bw6-card:has(>img){grid-template-columns:minmax(0,1fr);grid-template-rows:60px auto auto auto;row-gap:4px}.bw6-card img{grid-column:1;grid-row:1;height:60px;margin:0 auto}
  #bw .bw6-tip{font-size:13px;bottom:calc(186px + env(safe-area-inset-bottom));padding:10px}
  #bw .bw6-shop{min-height:40px;padding:7px 10px;font-size:13px}
  #bw .bw6-tip[data-key^=menu],#bw .bw6-tip[data-key^=avatar]{bottom:27px}
+}
+@media(max-width:510px){
+ .bw6-kinds{grid-template-columns:repeat(2,minmax(0,1fr));--safe-height:44px}
+ .bw6-kinds button{grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto;align-items:center;text-align:left;justify-items:start}
 }
 @media(prefers-reduced-motion:reduce){.bw6-point:before,#bw .bw6-hand{animation:none!important}}
 /* Keep the inventory opening above the active 3D session. */
@@ -90,4 +99,47 @@ html.bwon #vaultmodal.open{z-index:2147483000}
  #bw.tidy18 .tracker18 .step18{gap:4px;padding-right:6px}
  #bw.tidy18 .tracker18 .step18 .meters18{font-size:16px}
  #bw.tidy18 .tracker18 .step18 .line18{font-size:12px}
+}
+/* Quick access and the user's display scale. Keep the world and its
+   projection untouched, and keep a finger-sized hit area on touch screens. */
+#bw.tidy18{--ui63:var(--hud63,1)}
+#bw.tidy18 :is(.crew20,.toggle18,.bw6-shop,.quick63,button.mic5164){zoom:var(--ui63)}
+#bw.tidy18 .tracker18 .step18 :is(.needle18,.meters18,.line18),
+#bw.tidy18 .bw-use > button{zoom:calc(var(--cue21,1.15) * var(--ui63))}
+#bw.tidy18 .bw6-shop{top:calc((var(--top18) + 9px) / var(--ui63) + var(--menu26))}
+#bw.tidy18 .quick63{
+ position:absolute;z-index:6;top:calc((var(--top18) + 19px) / var(--ui63) + var(--menu26) + 46px);
+ right:var(--pad18);display:flex;flex-direction:column;gap:3px;padding:4px;
+ border:1px solid #8cc8df91;border-radius:19px;background:linear-gradient(135deg,#103957f7,#061c35eb);
+ box-shadow:0 5px 20px #00132940,inset 0 1px 0 #ffffff13;pointer-events:auto;touch-action:manipulation
+}
+#bw.tidy18 .quick63[hidden],#bw:is(.clear515,.lens518,.vl-on,.choosing18,:has(.bw-win,.bw-pan,.bw-pad-keys,.bw512-tour,.bw511-arcade,.bw-note:not([hidden]),.vcHelp12,.t14-lesson)) .quick63{display:none!important}
+#bw.tidy18 button.shortcut63{
+ display:grid;grid-template-columns:auto auto;place-items:center;justify-content:center;gap:2px 6px;
+ padding:5px 4px;min-width:70px;min-height:53px;background:transparent;border:0;border-radius:13px;
+ color:#ecf7ff;cursor:pointer;font:700 12px/1.2 system-ui,sans-serif;touch-action:manipulation
+}
+#bw.tidy18 .shortcut63 svg{width:23px;height:23px;color:var(--gold18)}
+#bw.tidy18 .shortcut63 span{grid-column:1/-1;grid-row:2}
+#bw.tidy18 .shortcut63 kbd{padding:2px 4px;border:1px solid #86bac771;border-bottom-width:2px;border-radius:5px;font:800 11px/1 system-ui;color:#d2f4ff;background:#071d35}
+#bw.tidy18 button.shortcut63:is(:hover,:focus-visible,:active){background:#256284}
+#bw.tidy18 button.shortcut63:focus-visible{outline:2px solid #ffe199;outline-offset:-2px}
+@media(pointer:coarse){
+ #bw.tidy18 button.shortcut63{min-width:50px;min-height:max(49px,44px / var(--ui63));grid-template-columns:auto;gap:1px;padding:3px;font-size:10px}
+ #bw.tidy18 .shortcut63 kbd{display:none}
+ #bw.tidy18 .shortcut63 svg{width:22px;height:22px}
+}
+@media(max-width:760px) and (min-height:511px){
+ #bw.tidy18:has(.shell18) .tracker18{top:calc(var(--top18) + var(--menu26) * var(--ui63) + 8px)}
+ #bw.tidy18:has(.shell18):has(.bw6-shop:not([hidden])) .tracker18{max-width:calc(100% - 26px - 96px * var(--ui63) - env(safe-area-inset-left) - env(safe-area-inset-right))}
+ #bw.tidy18:has(.tracker18:not([hidden])) .rideHUD12{top:calc(var(--top18) + var(--menu26) * var(--ui63) + 8px + var(--clear18,64px));max-width:calc(100% - 105px)}
+}
+@media(max-height:610px){
+ #bw.tidy18 .quick63{flex-direction:row;right:50%;transform:translateX(50%);top:calc((var(--top18) + var(--clear18,64px)) / var(--ui63));gap:0;padding:2px}
+ #bw.tidy18 button.shortcut63{min-width:54px;min-height:44px;padding:3px}
+ #bw.tidy18 .shortcut63 span{display:none}
+ #bw.tidy18:has(.rideHUD12:not([hidden])) .quick63{top:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-width:760px) and (min-height:511px) and (max-height:610px){
+ #bw.tidy18 .quick63{top:calc((var(--top18) + var(--clear18,64px) + 8px) / var(--ui63) + var(--menu26))}
 }

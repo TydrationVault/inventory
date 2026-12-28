@@ -2,6 +2,8 @@ import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 import {impacts,renderImpact} from './impacts.js?v=18a1fb25';
+// Base mix gain (-1.94 dB). Apply once before each user slider, including saved settings.
+const baseTrim63=.8;
 // Shore wash builds from the sand to the outer rail. Small additional lift
 // at the three booths. No discontinuity at the old z=34 cut-off.
 export function oceanLevel(z,playing=false,x=0){
@@ -224,7 +226,7 @@ export function soundscape(signal,settings,ctx,places=null){
   set(master,settings.muted||document.hidden?0:settings.master/100);
   depthMix(depth,gear,t);
   if(arenaMode){
-   const level=arenaMode==='hall'&&!settings.muted&&t>=resumeHall?settings.music/100:0;
+   const level=arenaMode==='hall'&&!settings.muted&&t>=resumeHall?baseTrim63*settings.music/100:0;
    mix(level?hallTheme:null,1,t);
    set(arcade,level);set(feet,settings.effects*.007);
    return
@@ -232,14 +234,14 @@ export function soundscape(signal,settings,ctx,places=null){
   const booth=['rings','cans','hoops'].includes(game);
   const near=vicinity(x,z,outside,trainer);
   const active=booth?'pier-'+game:fishing?'tackle-shop':menu;
-  const level=settings.music&&!settings.muted&&!radio147?settings.music/100:0;
+  const level=settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100:0;
   focusKey=active;
   const zone=settle(near,t,active);
   const theme=mix(level?zone:null,active?1:amount,t);
   music.gain.setTargetAtTime(level*(1-theme),t,level?.54:.12);
   set(arcade,level);
   set(feet,settings.effects*.007);
-  set(surf,settings.ocean*.01*oceanLevel(z,booth,x));
+  set(surf,baseTrim63*settings.ocean*.01*oceanLevel(z,booth,x));
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
    wave=play('surf',surf,Math.random()*3,28+Math.random()*4,2.4,2.5,.96+Math.random()*.08)-2.42;
@@ -260,7 +262,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const run=landed?0:Math.max(0,Math.min(1,(speed-2.65)/2.66));
   // Fades finish before the opposite foot plants at full stride.
   play(k,feet,i+(k==='wood'?.155:.258),.33-.071*run,.007,.09,.96+.085*Math.random()+.038*run,
-    (material==='street'?.46:.85)*(landed?1.08:1))
+    baseTrim63*(material==='street'?.46:.85)*(landed?1.08:1))
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){
@@ -420,11 +422,12 @@ export function soundscape(signal,settings,ctx,places=null){
   welcomed=true;
   if(settings.muted||!settings.effects||!settings.master||ac.currentTime<nextHello)return;
   nextHello=ac.currentTime+11;
-  sayOnce('angler-hello',1.65)
+  // These two greetings peak at -0.5 / 0 dBFS before gain. Leave space for the waves and steps.
+  sayOnce('angler-hello',1.12)
  }
  function trainer(){return sayOnce('trainer',1.1)}
  function pip(){return sayOnce('pip',1.3)}
- function kai(key='kai-hello'){return key==='kai-hello'&&sayOnce(key,1.65)}
+ function kai(key='kai-hello'){return key==='kai-hello'&&sayOnce(key,1)}
  function splash(){
   if(!dead&&clips.surf&&ac.state==='running')play('surf',feet,2.5,1.34,.018,.57,1.46,1.15)
  }
