@@ -6,7 +6,7 @@
 <link rel="icon" href="boardwalk-icon.svg"><link rel="preload" href="home/boardwalk.webp" as="image">
 <script>
 const request=new URLSearchParams(location.search);
-if(location.hash||["forgot","paid","payment","code","reset","receipt","support","terms","access_token","token_hash","owner","chat","checkout","receipt","v","f","recovery"].some(k=>request.has(k)))location.replace("game.html"+location.search+location.hash);
+if(location.hash||["forgot","paid","payment","code","reset","receipt","trained","wardrobe_receipt","wardrobe_back","support","terms","access_token","token_hash","owner","chat","checkout","v","f","recovery"].some(k=>request.has(k)))location.replace("game.html"+location.search+location.hash);
 else if(request.has("store")){try{sessionStorage.setItem("bw6.returnShop",request.get("store")||"1")}catch{}location.replace("game.html?join=1")}
 else if(request.has("login"))location.replace("game.html?signin6=1");
 </script>

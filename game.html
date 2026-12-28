@@ -8770,6 +8770,11 @@ function makeArt(name, tier, animate) {
 
 let DATA = { updated: 0, players: {} };
 let RANKED = [];
+// The legacy vault browser and trade picker use a public directory. Never
+// fetch it to display a sign-in form, a reset link or the room loading screen.
+const entry600 = new URLSearchParams(location.search);
+let directoryReady600 = !["join","signin6","forgot","reset","recovery","token_hash","access_token","support","terms"].some(k=>entry600.has(k))
+  && !/(?:token_hash|access_token|type=recovery)/.test(location.hash);
 
 function dataUrls() {
   const urls = [];
@@ -8812,6 +8817,7 @@ async function loadDB() {
 // A read that started before one of your own changes (a vault opening, a sale) is done again, so it can't put an older list back.
 let LOCAL_SEQ = 0;
 async function load() {
+  if (!directoryReady600) return;
   for (let tries = 0; tries < 3; tries++) {
     const seq = LOCAL_SEQ;
     try {
@@ -8837,7 +8843,7 @@ function fillNames() {
 }
 let refreshing = false;
 async function refresh() {
-  if (document.hidden || refreshing) return;
+  if (!directoryReady600 || document.hidden || refreshing) return;
   refreshing = true;
   try {
     const before = JSON.stringify([DATA.players, DATA.recent]);
@@ -9113,6 +9119,10 @@ function route() {
 
 // 5.17.1. A page of your own (or a paid return) waits until a saved sign-in is known. Before, the sign-in form could win that race.
 const BOOT5171={known:false};
+let accountReady600;
+const accountKnown600=new Promise(resolve=>{
+  accountReady600=()=>{BOOT5171.known=true;resolve()};
+});
 function savedSession5171(){try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))}catch{return false}}
 const ownPage5171=()=>{const q=new URLSearchParams(location.search);return typeof NEEDS_ACCT!=="undefined"&&NEEDS_ACCT.some(k=>q.get(k)&&k!=="terms"&&k!=="forgot")};
 const acctWait5171=()=>!BOOT5171.known&&savedSession5171()&&ownPage5171();
@@ -10296,7 +10306,7 @@ async function loadLinkedProfiles() {
   if (!sb) return;
   const { data } = await sb.from("profiles").select("id,username,avatar,collection_key,collection_label").not("collection_key", "is", null).limit(2000);
   (data || []).forEach(p => { PROF[p.id] = p; PROF_BY_KEY[p.collection_key] = p; });
-  try { const r2 = await sb.from("profiles").select("id,username,avatar,site_key").is("collection_key", null).limit(2000); (r2.data || []).forEach(p => { if (!PROF[p.id]) PROF[p.id] = p; }); } catch (e) {}
+  // Site collections are indexed by site_key in the directory extension below.
 }
 async function refreshMe() {
   if (!sb) return;
@@ -10510,7 +10520,7 @@ async function saveRecoveryEmail(email, quiet, raw) {   // raw: gives the error 
   return true;
 }
 $("forgotbtn").onclick = () => { show("forgot"); go({ forgot: 1 }); $("fu").value = $("au").value; focusSoon("fu"); };
-$("fback").onclick = () => openLogin(true);
+$("fback").onclick = () => location.replace("game.html?signin6=1");
 $("forgotform").addEventListener("submit", async e => {
   e.preventDefault();
   const identifier = $("fu").value.trim().replace(/^@/, "").replace(/\s+/g, " ");
@@ -10579,7 +10589,7 @@ $("resetform").addEventListener("submit", async e => {
   if (error) { $("rerr").textContent = nice(error); return; }
   RECOVERY = false; $("rp1").value = "";
   history.replaceState({}, "", location.pathname + "?me=1");
-  await refreshMe(); renderNav(); toast("New password saved!"); openMine(false);
+  await refreshMe(); activateDirectory600(); renderNav(); toast("New password saved!"); openMine(false);
 });
 async function renderEmailRow(note) {
   const box = $("memail"); if (!box || !ME) return;
@@ -11221,6 +11231,13 @@ function skyPanel15(host,ok){
  host.before(panel);
  if(revision15)applySky15({revision:revision15,mode:window.bwSky15});
  syncSky15().then(done=>{if(!done&&!revision15&&ok())panel.querySelector(".phase15").textContent="Unavailable"})
+}
+function activateDirectory600(){
+  if(directoryReady600)return;
+  directoryReady600=true;
+  loadLinkedProfiles().catch(()=>{});
+  refresh().catch(()=>{});
+  startLiveData();
 }
 function startLiveData() {                               // Top 10, Recent Pulls and vaults update the moment anything changes
   if (!sb || liveDataCh) return;
@@ -12080,21 +12097,22 @@ const NEEDS_ACCT = ["login", "forgot", "terms", "me", "myvault", "avatar", "link
 
 (async () => {
   renderNav();
-  if (!sb) { BOOT5171.known = true; return; }
+  if (!sb) { accountReady600(); return; }
   sb.auth.onAuthStateChange((ev) => {
     if (ev === "SIGNED_OUT") { window.BWGuest.observe(null); ME = null; renderNav(); }
   });
   try { await resetAgain(); await authLink(false); } catch (e) {}
-  try { await Promise.all([refreshMe(), loadLinkedProfiles()]); } catch (e) {}
+  try { await refreshMe(); } catch (e) {}
   await domReady5171();
   // 5.17.1: a saved sign-in without an answer (offline for a moment) is asked again before anything says "Sign in"
   for (let n = 0; n < 25 && (!ME || ME.part5171) && savedSession5171() && ownPage5171(); n++) {
     await new Promise(r => { setTimeout(r, Math.min(3000, 400 + 300 * n)); addEventListener("online", r, { once: true }); });
     try { await refreshMe(); } catch (e) {}
   }
-  BOOT5171.known = true;
+  accountReady600();
+  if (directoryReady600) loadLinkedProfiles().catch(()=>{});
   try { await loadClaimState(); } catch (e) {}
-  renderNav(); startPresence(); startInbox(); startLiveData();
+  renderNav(); startPresence(); startInbox(); if (directoryReady600) startLiveData();
   const q = new URLSearchParams(location.search);
   obdgLoad(); if (AUTH_LINK && !AUTH_LINK.used) setTimeout(() => authLink(true).catch(() => {}), 0);
   if (RECOVERY && ME) openReset();
@@ -48693,13 +48711,23 @@ const paid5171=(()=>{
 </script>
 <script>
 addEventListener('DOMContentLoaded',()=>{
+ BWK.api.on("in",activateDirectory600);
  window.startWelcome6({game:BWK,sb,hub:vaultHub516,me:()=>ME,logout:signOut,sync:async()=>{
   await loadClaimState();refreshDailyCards();renderNav();document.dispatchEvent(new CustomEvent("bw:inventory5164",{detail:{id:ME?.id}}))
  }});
- let tries=0;const ready=()=>{if(!BOOT5171.known&&tries++<250)return setTimeout(ready,60);
- if(!BOOT5171.known){document.getElementById('welcomeBoot').innerHTML='<p>Still connecting…</p><a href="./">Back to the pier</a>';return}
- window.BW6.boot()};
- ready();
+ if(!entry600.has("join")&&!entry600.has("signin6"))return;
+ const landing=document.getElementById("welcomeBoot");
+ const slow=setTimeout(()=>{
+  if(BOOT5171.known)return;
+  landing.innerHTML='<p>Still checking your sign-in…</p><button type="button">Retry</button><a href="./">Back to the pier</a>';
+  landing.querySelector("button").onclick=()=>{if(!BOOT5171.known)location.reload()};
+ },15000);
+ // A slow response may still succeed. Never launch a second guest on a timer.
+ accountKnown600.then(()=>{
+  clearTimeout(slow);
+  landing.innerHTML='<p role="status">Getting the pier ready…</p>';
+  window.BW6.boot();
+ });
 });
 </script>
 </body></html>
