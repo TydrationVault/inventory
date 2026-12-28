@@ -204,6 +204,8 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(!land.valid(m.x,Math.min(m.z,shore)))return false;
    // Stay on sand when entering the wave lane on foot, preserving lateral motion.
    if(x>60.6&&x<71.35){if(land.valid(x,m.z))m.x=x;return true}
+   // A low dock is a wall when you come from the sand. Slide along it.
+   if(lowDock(x,z)){if(!lowDock(x,m.z)&&land.valid(x,m.z))m.x=x;return true}
    m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?123.9:89.9);m.z=z;
    enter();return true
   }

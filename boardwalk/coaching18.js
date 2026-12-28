@@ -113,7 +113,14 @@ export function coach(root,s){
   const overlay=find('.bw-win,.bw-pan,.bws-chat,.hcard,#wvDialog516')
   if(overlay){
    if(overlay.classList.contains('hcard')){
-    if(event==='fighter_owned'||m.window==='fighters')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/meet the trainer|fighters|claim starter/i.test(x.textContent))
+    if(event==='fighter_owned'||m.window==='fighters'){
+     const pick=re=>[...overlay.querySelectorAll('button:not(.q517-hall)')].find(x=>visible(x)&&re.test(x.textContent))
+     return event==='fighter_owned'?pick(/claim starter/i)||pick(/(talk to|meet) coach rook|meet the trainer/i):pick(/fighters/i)||pick(/(talk to|meet) coach rook|meet the trainer/i)
+    }
+    if(event==='fight_done'&&m.mode!=='pvp'){
+     const pick=re=>[...overlay.querySelectorAll('button:not(.q517-hall)')].find(x=>visible(x)&&re.test(x.textContent))
+     return pick(m.mode==='lesson'?/first lesson/i:/fight ai/i)||pick(/(talk to|meet) coach rook/i)
+    }
     if(event==='drink')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/fruit bar|afterglow/i.test(x.textContent)&&!x.matches('.q517-hall'))
     if(event==='watched'||event==='sit')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/watch|take a seat/i.test(x.textContent))
    }
@@ -125,15 +132,15 @@ export function coach(root,s){
     const drink=keys.find(k=>!seen.includes(k))
     if(drink)return find('.tkMenu:not([inert]) button.tkCard[data-drink="'+CSS.escape(drink)+'"],button[data-order-drink="'+CSS.escape(drink)+'"]',overlay)||
      [...overlay.querySelectorAll('button')].find(x=>visible(x)&&x.textContent.trim()==='Back to the drinks')
-    if(!m.key)return find('.tkMenu:not([inert]) button.tkCard[data-drink],button[data-order-drink]',overlay)
-    return
+    return // Never point at a purchase that may be the wrong one.
    }
-   const candidates=[...overlay.querySelectorAll('button,[role=tab],input:not([type=hidden]),select')].filter(visible)
+   const candidates=[...overlay.querySelectorAll('button:not(.q517-shop),[role=tab],input:not([type=hidden]),select')].filter(visible)
    const match=re=>candidates.find(x=>re.test(x.textContent.trim())||re.test(x.getAttribute('aria-label')||''))
    if(event==='setting'){
     const tab=match(pattern)
     if(tab?.getAttribute('aria-selected')!=='true')return tab
-    return find('[role=tabpanel]:not([hidden]) :is(input,select,button)',overlay)
+    // Only a slider. The first switch here turns nearby voice chat on.
+    return find('[role=tabpanel]:not([hidden]) input[type=range]',overlay)
    }
    const exact=key||first(m.field)||({lie:'Lie down',paw:'Shake'})[m.trick]||m.trick||m.kind||m.tag||m.slot
    if(exact){

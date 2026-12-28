@@ -178,7 +178,7 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
   let instruction=action
   if(dist&&/under|opening/i.test(next)&&/pier/i.test(next))instruction='Follow sand under pier to '+name.split(' the ')[0]
   else if(!own&&n.first&&n.q?.state==='open')instruction=dist?'Meet Kai at Surf School':'Kai · First Footprints'
-  else if(!own&&n.q?.state==='open'&&name)instruction='Meet '+name.split(' the ')[0]
+  else if(!own&&n.q?.state==='open'&&name)instruction='Meet '+(/^(.+) has a story for you$/.exec(n.title||'')?.[1]||name.split(' the ')[0])
   else if(own&&dist&&next&&!/arrow|follow|look for|walk to|head toward/i.test(next)&&next.length<30)instruction=next+' · '+name
   if(!instruction||instruction==='Meet ')instruction=action||next
   const id=[s.target,n.q?.id,n.q?.state,n.step?.i].join('|')

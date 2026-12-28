@@ -38,6 +38,6 @@ export function shoreAction(p){
  if(!p)return null;
  const {x,z}=p;
  if(Math.hypot(x-welcome.x,z-welcome.z)<2.35&&z< -1.4)return {id:'welcome',name:'Welcome Center'};
- if(Math.abs(p.y||0)<1.2&&sandDisplays.some(([u,v],i)=>Math.hypot(x-u,z-v)<(i?3.38:4.05)))return {id:'sand',name:'Sand sculptures'};
+ if(Math.abs(p.y||0)<1.2&&sandDisplays.some(([u,v],i)=>Math.hypot(x-u,z-v)<(i?3.38:4.9)))return {id:'sand',name:'Sand sculptures'};
  return null
 }

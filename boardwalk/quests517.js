@@ -50,9 +50,9 @@ export const stops={
  jumpSpot:[2.25,97.5,2.2,'Jump spot','At the pier rail on the Tiki Bar side.','deck'],
  buoy1:[47.5,85,4.5,'Buoy 1','In the water off Kai’s beach.','sea'],
  redBoat:[51.8,105.1,5,'The red boat','Swim out from Kai’s beach.','sea'],
- beacon:[73,110,5,'Striped beacon','In the water between Kai’s beach and the round pier.','sea'],
+ beacon:[73,110,5,'Striped beacon','In the water past the red boat, straight out from Kai’s sailboat.','sea'],
  pierBack:[0,centerZ+hubRadius+4,6,'Behind the round pier','Open water past The Vault.','sea'],
- westMark:[-31,89,4.5,'Open water off Mack’s beach','Straight out from the jet ski pickup.','sea'],
+ westMark:[-31,89,4.5,'Open water off Mack’s beach','Straight out from the water’s edge below Mack’s tower.','sea'],
  mooredBoat:[-55,72.2,3,'Moored fishing boat','Follow the marina ramp and board from the third dock.'],
  sailboat:[74.7,58.8,3.5,'Kai’s sailboat','On the sand near the water, past the surfboards.'],
  gearEast:[42,121,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
@@ -273,14 +273,14 @@ export function quests517(kit,first){
    const board=rental?.phase==='board'?rental.kind:i===0?({'mack-07':'atv','mack-10':'ski'})[q.id]:null;
    const discover=q.id==='mack-01'&&i===3;
    const either=q.id==='mack-15'&&i===3;
-   const where=discover?'skiLaunch':board==='atv'?'atvShop':board==='ski'||either?'marina':p.where||(typeof visit==='string'?visit:null);
+   const where=discover?'skiLaunch':board==='atv'?'atvShop':board==='ski'||either?'marina':p.where||(typeof visit==='string'&&!['kai-12','pip-13'].includes(q.id)?visit:null);
    const text=discover?'Find the jet skis at the marina':menuWords(p.text);
    const event=p.event||ways[0]?.event;
    const lesson=event==='dog_lesson'?(ways.find(w=>w.event===event)?.match?.step||
       (q.id==='rosie-01'?'greet':q.id==='rosie-02'?(i===0?'sit':'reward'):null)):null;
    return {...p,board,either,discover,text,where,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event,lesson,done:!!p.done||have>=need}
   });
-  return {...q,offer:menuWords(q.offer),teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
+  return {...q,offer:typeof q.offer==='string'?q.offer.replace('Use the Map button','Open the map in the Menu'):q.offer,teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
  }
  // Some steps can be done in more than one way. Show the one that is furthest.
  function best(s){
@@ -603,7 +603,9 @@ export function quests517(kit,first){
    const verb={greet:'Say hello',sit:'Ask for Sit',reward:'Give a treat'}[s.lesson];
    return (touch?'Tap Pet Trainer':pad?'Press '+(window.BWPad?.prompt?.('interact')||'X')+' at Pet Trainer':'Press E at Pet Trainer')+', then choose '+verb+'.'
   }
-  const move=pose26(s);if(move)return text26(move)+'.';
+  // Two ways to finish: explain both. The pose alone hides what the story teaches.
+  const move=pose26(s),both=move&&list(s.ways).some(w=>!['emote','sit'].includes(w.event));
+  if(move&&!both)return text26(move)+'.';
   let line=raw;
   if(s.discover){
    line='Reach the yellow pickup circle at the first dock or visit the marina counter. No rental needed.'
@@ -653,7 +655,10 @@ export function quests517(kit,first){
    .replace(/on the Map\./g,'in Menu → Map.')
    .replace(/a booth on the round pier/g,'a game booth along the pier')
    .replace(/Tap the speech bubble/g,'Tap Chat at the bottom left');
-  return line.replace(/\{(\w+)\}/g,(all,k)=>pad?(window.BWPad?.prompt?.(Object.hasOwn(FACE,k)?FACE[k]:k)||k):KEYS[k]||k)+more
+  line=line.replace(/\{(\w+)\}/g,(all,k)=>pad?(window.BWPad?.prompt?.(Object.hasOwn(FACE,k)?FACE[k]:k)||k):KEYS[k]||k);
+  // The direct button stays first (5.18.26). The other way follows when it is short.
+  if(both)line=text26(move)+'.'+(line&&!line.includes('Menu')?' Or: '+line:'');
+  return line+more
  }
 
  /* ---------- pieces of the windows ---------- */
@@ -811,7 +816,7 @@ export function quests517(kit,first){
    return parts
   }
   parts.push(box('q517-bar',meter(p),el('small','',(p.done||0)+' of '+(p.total||15)+' stories')));
-  const all=sorted(id),errand=id==='kai'&&here&&kit.errand?.();
+  const all=sorted(id),spool=id==='kai'&&here&&kit.errand?.(),errand=spool&&(spool.state!=='offer'||list(st?.done).includes('juniper-01'))?spool:null;
   // A reward to collect comes first, then the errand, then the stories.
   for(const q of all)if(q.state==='ready')parts.push(story(q,here));
   const firstHere=all.find(q=>introductions.includes(q.id)&&q.state!=='ready');
@@ -842,7 +847,7 @@ export function quests517(kit,first){
   const w=open(titles[id]||nameOf(id)+(folk[id].shop?' · '+folk[id].role:''),parts,null,redo);
   if(w&&(id==='kai'||id==='mack'))tabs(w,id,'stories');
   // Count the conversation as before. The step-specific greeting stays visible.
-  if(w&&!after)rawRpc('quest517_talk',{p_person:id}).catch(()=>{});
+  if(w&&!after)rawRpc('quest517_talk',{p_person:id}).then(()=>{},()=>{});
   if(!after&&!busy&&Date.now()-last>2500)pull();
   return w
  }
@@ -858,6 +863,7 @@ export function quests517(kit,first){
   hideTalk18(null);
   if(n.q&&['active','ready'].includes(n.q.state))follow(n.q);
   S.coast?.visible?.(true);fold(false);
+  if(town.questPath27&&!town.questPath27.on)town.questPath27.toggle();
   if(n.key)track(n.key);
   else{close();lead517(null);hud(true)}
  }
@@ -1039,7 +1045,7 @@ export function quests517(kit,first){
   if(!alive())return;
   moving=true;if(r?.tracked===q.id)st.tracked=q.id;await follow(q);await pull();moving=false;
   const now=by.get(q.id);
-  if(S.panel!==w)return;
+  if(S.panel!==w){const to=now&&aim(now);if(to&&!S.navOff)lead517(to);return}
   if(now?.state==='ready'&&close2(q.person))return talk(q.person);
   const s=now&&current(now),key=now&&aim(now);
   if(idle(s)&&close2(q.person)){lead517(key);return kit.missions(q.person)}
@@ -1052,7 +1058,7 @@ export function quests517(kit,first){
  async function claim(q,b){
   if(busy)return;
   if(q.id!=='showcase'&&!close2(q.person))return tell('Move a little closer to '+nameOf(q.person)+'.');
-  const w=panel;let r;
+  const w=panel,bye=q.done_text;let r;
   if(!await storyAction(q,w,false))return;
   try{r=await send('quest517_claim',{p_quest:q.id,p_req:request('c',q.id)},b,w)}
   catch(e){
@@ -1083,11 +1089,11 @@ export function quests517(kit,first){
    const w=open(nameOf(offer.person)+' · '+folk[offer.person].role,[story(offer,offer.state==='open',true)],null,null);
    w?.el.classList.add('hb18-next')
   }:null;
-  const result=celebrate18(q.title,r.paid,forward,free?'Explore the Boardwalk':'Close');
+  const result=celebrate18(q.title,r.paid,forward,free?'Explore the Boardwalk':'Close',{from:q.person,line:bye,to:next&&by.get(next.id)?.state==='open'&&next.person!==q.person?next.person:null});
   try{A.world()?.unlock148?.(()=>alive()&&S.panel===result)}catch{}
  }
 
- function celebrate18(title,paid,next,finish='Close'){
+ function celebrate18(title,paid,next,finish='Close',talk=null){
   if(!alive())return null;
   const lines=Array.isArray(paid)?paid:typeof paid==='string'?[paid]:paid?pay(typeof paid==='number'?{tickets:paid}:paid).split(' + ').filter(Boolean):[];
   const prizes=box('q517-pay');
@@ -1095,6 +1101,9 @@ export function quests517(kit,first){
   const card=box('q517-yay',el('b','',title),lines.length?prizes:text('Already in your bag'));
   card.setAttribute('role','status');
   if(paid?.treats_as_tickets)card.append(text(num(paid.treats_as_tickets)+' of these Tickets replaced treats that didn’t fit.'));
+  // The goodbye line sends the player to the next person.
+  if(talk?.line&&folk[talk.from])card.append(box('q517-hello',face(talk.from),box('q517-words',el('b','',nameOf(talk.from)),el('p','q517-line3','“'+talk.line+'”'))));
+  if(talk?.to&&folk[talk.to])card.append(text('Next: Meet '+nameOf(talk.to)));
   const action=btn(next?'Continue to Next Quest':finish,()=>{
    if(!next)return close();
    action.disabled=true;
@@ -1515,6 +1524,8 @@ export function quests517(kit,first){
    latch.key='';return false
   }
   if(s&&(q.person===id||['emote','open','worn','picked_up'].includes(s.event)))return true;
+  // Someone with a reward or a new story keeps the button. A phone has no other way.
+  if(ofPerson(id).some(x=>x.state==='ready'||!s&&x.state==='open')){latch.key='';return false}
   const key=[id,q?.id,q?.state,s?.i].join('/');
   if(latch.key!==key){latch.key=key;latch.shownAt=Date.now()}
   return Date.now()-latch.shownAt>=4500

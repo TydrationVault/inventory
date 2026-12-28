@@ -192,18 +192,21 @@ export function coastalKit(scene,signal){
    geo.setAttribute('color',new T.BufferAttribute(new Uint16Array(rgb),3,true));
    geo.setIndex(structure.concat(indices,fine));
    geo.computeBoundingSphere();
+   // The lists are only needed until the geometry owns the numbers.
+   const major=structure.length,part=major+indices.length;
+   xyz.length=norm.length=rgb.length=tex.length=indices.length=fine.length=structure.length=0;
    if(template)return geo;
    if(geo.index.count){
     const mesh=new T.Mesh(geo,hasPrint?atlas.printed:atlas.material);
     mesh.name=name+' • joinery';mesh.receiveShadow=true;
     // Only the structural index prefix is submitted for the sun bake.
     // The colour pass can still batch structural parts with small details.
-    mesh.castShadow=structure.length>0;
+    mesh.castShadow=major>0;
     let saved;
-    mesh.onBeforeShadow=()=>{saved=geo.drawRange.count;geo.setDrawRange(0,structure.length)};
+    mesh.onBeforeShadow=()=>{saved=geo.drawRange.count;geo.setDrawRange(0,major)};
     mesh.onAfterShadow=()=>geo.setDrawRange(0,saved);
     group.add(mesh);
-    batches.push({geo,center:geo.boundingSphere.center.clone().add(group.position),radius:geo.boundingSphere.radius,major:structure.length+indices.length,full:geo.index.count});
+    batches.push({geo,center:geo.boundingSphere.center.clone().add(group.position),radius:geo.boundingSphere.radius,major:part,full:geo.index.count});
    }else geo.dispose();
    if(boxes.length){
     const cube=build('Unit board',0,0,0,true);

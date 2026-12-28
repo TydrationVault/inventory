@@ -500,7 +500,8 @@ export function fishingTour(scene){
   g.fillStyle='#fff9e7';g.font='bold 56px Georgia,serif';g.fillText(p.name||'Bay '+p.number,256,108,464);
   ink.map.needsUpdate=true;return active
  }
- return {...boat,set,get id(){return active},tick(t,cam,p,show){
+ // No spread here: Chrome would keep the whole world alive through this getter.
+ return Object.assign({set,get id(){return active},tick(t,cam,p,show){
   const ship=boat.boat,mooring=spots[9];
   floatPose(ship,roomTime518()%86400,mooring.x,mooring.z,0,.139);
   group.visible=active>=0&&show;
@@ -512,5 +513,5 @@ export function fishingTour(scene){
    const size=markerScale(cam,group.position,2.07,96,157);
    flag.quaternion.copy(cam.quaternion);flag.position.y=1.95+.092*Math.sin(2.5*t)+size*.59;flag.scale.setScalar(size)
   }
- }}
+ }},boat)
 }
