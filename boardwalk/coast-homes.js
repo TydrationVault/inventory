@@ -1,3 +1,4 @@
+import {villaLeaf} from './entry-art24.js';
 import {mansionEntry} from './mansion21.js';
 // The stoops are part of the scripted walk-in, entirely landward of the
 // public sidewalk. Keep the survey marks, the rig and the models together.
@@ -214,7 +215,19 @@ function entry(b,tier){
   b.box(x,y+h+.061,lip,.234,.137,.196,white);
   lantern(b,side*(w+.44),y+1.99,z+.075)
  }
- b.box(0,y+h+.142,lip,w*2+.5,.079,.264,teak);
+ if(tier===3){
+  // Walnut reveals and a recessed downlight under the portico. Leave
+  // both pivots, head clearance and the full door sweep untouched.
+  for(const side of S){
+   b.box(side*(w+.126),y+h/2,lip+.078,.235,h,.065,oak);
+   b.box(side*(w+.148),y+h/2,lip+.117,.019,h,.012,brass);
+   b.box(side*(w+.126),y+.165,lip+.088,.266,.33,.123,sandstone);
+   b.box(side*(w+.126),y+.333,lip+.088,.266,.034,.123,brass)
+  }
+  b.box(0,y+h+.046,lip+.056,w*2+.545,.079,.157,oak);
+  b.box(0,y+h+.035,lip+.14,w*2+.46,.023,.017,brass);
+  for(const x of [-.74,.74])b.tube(x,3.192,lip+.934,x,3.228,lip+.934,.082,.088,lit,10)
+ }else b.box(0,y+h+.142,lip,w*2+.5,.079,.264,teak);
  // Treads straddle the eased rise sampled by the walk-in and its dog.
  const width=tier===3?3.12:2.58,count=tier===3?4:3;
  for(let i=0;i<count;i++){
@@ -240,8 +253,9 @@ function entry(b,tier){
 }
 function leaf(b,tier,side){
  const {h,w}=stoops[tier],x=-side*w/2;
- const paint=['','paint:#bd5e3b','paint:#176561','paint:#783d24'][tier];
  b.caster(false);
+ if(tier===3)return villaLeaf(b.box,b.tube,x,0,0,w,h,side,false);
+ const paint=['','paint:#bd5e3b','paint:#176561'][tier];
  b.box(x,h/2,0,w-.006,h,.072,paint);
  b.box(x,h*.715,.042,w*.82,h*.46,.011,brass);
  for(const j of S)for(const k of S)b.box(x+j*w*.194,h*(.716+.108*k),.053,w*.351,h*.202,.014,'glass:#5494af');

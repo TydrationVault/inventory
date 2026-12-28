@@ -246,8 +246,23 @@ const axes=[['x',0],['z',2],['y',4]];
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
 const stairs=flights;
 const platform=[[-38.83,-37.17,49.4,54.8],barDeck,barRamp,[-63.5,-60.5,54,61]];
+// The rescue pilot probes thousands of positions when a rider leaves the
+// marked route. Index the same static shore geometry once with a full ATV
+// radius. Late pedestrian-only addSolid517 footprints never enter this layer.
+const sandBins=new Map(),atvRadius=.86;
+for(const b of [...stairs,...platform,...shoreBoxes]){
+ for(let i=Math.floor((b[0]-atvRadius)/4);i<=Math.floor((b[1]+atvRadius)/4);i++){
+  for(let j=Math.floor((b[2]-atvRadius)/4);j<=Math.floor((b[3]+atvRadius)/4);j++){
+   const key=i+64*j;
+   if(!sandBins.has(key))sandBins.set(key,[]);
+   sandBins.get(key).push(b)
+  }
+ }
+}
 function sandClear(x,z,r){
- for(const list of [stairs,platform,shoreBoxes])for(const b of list)if(intersects(x,z,b,r))return false;
+ if(Math.abs(r)>atvRadius){
+  for(const list of [stairs,platform,shoreBoxes])for(const b of list)if(intersects(x,z,b,r))return false
+ }else for(const b of sandBins.get(cell(x,z))||empty)if(intersects(x,z,b,r))return false;
  return true
 }
 export function quadClear(x,z,rounding=0){

@@ -72,17 +72,17 @@ function feedingBowl(scene){
 const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>unit(n)**2*(3-2*unit(n));
 const yaw=r=>Math.atan2(Math.sin(r),Math.cos(r));
 const tau=Math.PI*2;
-export function companions({scene,signal,me,m,others,valid,surface,street,player,cam},town){
+export function companions({scene,audio,signal,me,m,others,valid,surface,street,player,cam},town){
  const dryPassage=(x,z)=>town.surf?.sea?.passage(x,z)?[0,'sand']:street.valid(x,z)?.[1]==='sand'?[0,'sand']:null;
  const pets=new Map(),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  let last=-1,prior='',until=0,cmd='',seconds=0,anchor;
- function remove(id){const p=pets.get(id);if(p){p.rig.dispose();if(p.bowl)dispose(p.bowl);pets.delete(id)}}
+ function remove(id){const p=pets.get(id);if(p){if(visit24?.p===p)visit24=null;if(p.heart){p.heart.removeFromParent();p.heart.material.dispose()}p.rig.dispose();if(p.bowl)dispose(p.bowl);pets.delete(id)}}
  function set(id,d){
   id=String(id);
   if(!Object.hasOwn(breeds,d?.k)){remove(id);return}
   let p=pets.get(id);
   if(!p||p.key!==d.k||p.id!==d.id){
-   remove(id);if(pets.size>=6)return;
+   remove(id);if(pets.size>=10)return;
    const rig=petArt(breeds[d.k],{signal});
    scene.add(rig.group);rig.group.visible=false;
    pets.set(id,p={rig,key:d.k,id:d.id,g:rig.group,trail:[]});
@@ -210,6 +210,15 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
  // Owner gestures are applied to the avatar before its skeleton updates.
  // The bowl uses that same animated palm position in the current frame.
  function gesture(actor,t){
+  if(visit24&&t-visit24.at>2.1)visit24=null;
+  if(visit24?.actor===actor.id&&actor.speed<.28){
+   const dog=visit24.p,q=dog.g.position,o=actor.position,age=t-visit24.at;
+   if(dog.g.visible&&dist(q,o)<1.55&&Math.abs(q.y-o.y)<.34){
+    const g=actor.pivot;
+    g.rotation.y+=yaw(Math.atan2(q.x-o.x,q.z-o.z)-g.rotation.y)*ease(age/.28)*(1-ease((age-1.5)/.6));
+    return 5.15+age*1.95
+   }
+  }
   const p=pets.get(actor.id);
   if(!p?.g.visible||p.rest||p.bedded)return;
   const a=actor.id===me?cmd:p.a,age=t-p.cueAt;
@@ -251,6 +260,76 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
   const q=p.g.position;
   return Math.abs(o.y-q.y)<1.05&&dist(o,q)<=r&&(!town.room||path(o,q))
  }
+ // Pick the nearest body along the tapped ray. The dog and owner are
+ // bound together so a second dog crossing the cursor can't receive it.
+ function pick24(e,rect){
+  if(!cam||town.offPets||town.room?.preview||!rect.width||!rect.height)return;
+  const o=cam.position,v=new T.Vector3((e.clientX-rect.left)*2/rect.width-1,1-(e.clientY-rect.top)*2/rect.height,.5).unproject(cam).sub(o).normalize();
+  let closest=Infinity,picked;
+  const nearby=friends153();
+  for(const [owner,p] of pets){
+   if(!p.g.visible||!town.present(owner))continue;
+   const a=p.g.position,r=p.g.rotation.y,h=p.rig.height,small=p.key==='french_bulldog';
+   const lying=!!(p.rest||p.bedded||p.a==='lie');
+   // Cover the head, torso and hindquarters. Add a small touch margin.
+   const test=(along,y,size)=>{
+    const x=a.x+Math.sin(r)*along-o.x,z=a.z+Math.cos(r)*along-o.z,dy=a.y+y-o.y;
+    const depth=x*v.x+dy*v.y+z*v.z;
+    const rad=size+(e.pointerType==='touch'?.085:.035);
+    if(depth<=0)return;
+    const disc=rad*rad-(x*x+dy*dy+z*z-depth*depth);
+    if(disc<0||depth-Math.sqrt(disc)>=closest)return;
+    closest=depth-Math.sqrt(disc);
+    picked=owner===me?{id:'companion'}:(!town.petLesson&&nearby.find(x=>x.owner===owner&&x.dog===p.id))
+   };
+   test(0,h*(lying?.25:.47),small?.21:.29);
+   test(small?.2:.38,h*(lying?.36:.75),small?.18:.235);
+   test(small?-.17:-.30,h*(lying?.19:.42),small?.15:.23)
+  }
+  return picked
+ }
+ let heartMap,heartShape;
+ function makeHeart24(){
+  if(!heartMap){
+   const c=document.createElement('canvas');c.width=c.height=128;
+   const ctx=c.getContext('2d'),fill=ctx.createLinearGradient(0,17,0,113);
+   fill.addColorStop(0,'#ff87ad');fill.addColorStop(.58,'#ff3565');fill.addColorStop(1,'#d60745');
+   ctx.beginPath();ctx.moveTo(64,111);ctx.bezierCurveTo(-46,34,42,-7,64,36);ctx.bezierCurveTo(86,-7,174,34,64,111);
+   ctx.lineJoin='round';ctx.shadowBlur=8;ctx.shadowColor='#651336';ctx.strokeStyle='#fff6e6';ctx.lineWidth=8;
+   ctx.stroke();ctx.fillStyle=fill;ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle='#ffdfeb';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.arc(39,49,14,3.42,4.85);ctx.stroke();
+   heartMap=new T.CanvasTexture(c);heartMap.colorSpace=T.SRGBColorSpace;
+   heartShape=new T.PlaneGeometry(1,1);
+  }
+  const icon=new T.Mesh(heartShape,new T.MeshBasicMaterial({map:heartMap,transparent:true,depthTest:false,depthWrite:false,fog:false}));
+  icon.name='Happy dog';icon.renderOrder=849;icon.castShadow=icon.receiveShadow=false;
+  return icon
+ }
+ let visit24;
+ function affection24(owner,dog,actor,feed=false){
+  const p=pets.get(owner);
+  if(!p?.g.visible||p.bedded||p.rest||!town.present(owner)||town.room?.preview||
+   p.id!==dog||town.offPets)return false;
+  const slot=feed?'fed24':'pet24';
+  if(seconds-(p[slot]??-10)<1.9)return false;
+  p[slot]=seconds;
+  if(!p.heart){p.heart=makeHeart24();p.g.add(p.heart)}
+  p.love=seconds;
+  if(actor)visit24={actor,p,at:seconds};
+  const d=dist(p.g.position,m);
+  if(d<10)audio?.happyDog24?.(Math.max(.12,Math.min(1,1.3-d*.13)),p.key==='french_bulldog');
+  return true
+ }
+ function heart24(p,t){
+  if(!p.heart)return;
+  const a=t-p.love,g=p.heart;
+  g.visible=a>=0&&a<1.7&&!p.bedded&&!p.rest;
+  if(!g.visible)return;
+  g.position.set(0,p.rig.height+.22+.36*a,0);
+  g.quaternion.copy(p.g.quaternion).invert().multiply(cam.quaternion);
+  g.scale.setScalar(.52*ease(a/.16)*(1+.07*Math.sin(9*a)));
+  g.material.opacity=1-ease((a-1.08)/.62)
+ }
  function friends153(){
   const found=[];
   for(const [id,p] of pets)if(id!==me&&town.present(id)&&others.has(id)&&
@@ -268,7 +347,7 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
   const p=pets.get(id);
   if(!p?.g.visible||p.bedded||p.rest||!town.present(id)||town.room?.preview||
     (dog!=null&&dog!==p.id)||seconds-(p.snackTime??-99)<5)return false;
-  p.snackTime=seconds;
+  p.snackTime=seconds;affection24(id,p.id,null,true);
   if(!p.biscuit){
    const bone=new T.Group(),b=batch();
    bone.name='Dog biscuit';bone.visible=false;
@@ -417,7 +496,8 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
    // Settle facing the handler before turning once. Follow the bowl down
    // when eating and leave the resting pose on a bed completely alone.
    const waiting=dining&&age<1.25||pose==='spin'&&age<.32;
-   const animation=gaitName||(sharing153?'eat':waiting?'idle':pose==='wag'?'happy':pose||'idle');
+   heart24(p,t);
+   const animation=gaitName||(sharing153?'eat':!pose&&t-p.love<1.55?'happy':waiting?'idle':pose==='wag'?'happy':pose||'idle');
    p.rig.update(dt,animation,speed,age,gaze);
    if(self&&t-last>=.21&&!town.room?.preview&&(!p.rest?.onBed||sleeping)){
     const turns=pose==='paw'?10:pose==='spin'?12:pose==='lie'&&!sleeping?14:0;
@@ -438,6 +518,6 @@ export function companions({scene,signal,me,m,others,valid,surface,street,player
  function finishEntry(){
   const p=pets.get(me);if(p){p.g.visible=false;p.trail.length=0}
  }
- return {friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
- dispose(){for(const id of pets.keys())remove(id)}}
+ return {affection24,pick24,friends153,guests153,treat153,set,recv,remove,action,rest,gesture,screen,get resting(){return !!pets.get(me)?.rest},tick,walkIn,finishEntry,get mine(){return pets.get(me)?.g},reset(){prior='';cmd='';last=-1;for(const p of pets.values()){p.g.visible=false;p.boarded=p.release=p.kerb=null;if(p.bowl)p.bowl.visible=false;p.aim=null;p.a=null;p.end=0;p.trail.length=0;p.bedded=false;p.rest=null}},
+ dispose(){for(const id of pets.keys())remove(id);heartShape?.dispose();heartMap?.dispose()}}
 }

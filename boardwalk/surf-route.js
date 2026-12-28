@@ -1,3 +1,4 @@
+import {wet24} from './mission-route24.js';
 import {instructor,meetKai,loanBoard,rackApproach,atSchool} from './school-layout.js';
 import {expedition} from './voyage5163.js?v=2612271115';
 import {patrol515} from './patrol515.js?v=2612271115';
@@ -110,16 +111,19 @@ export function surfRoute(env){
   if(inside())return null;
   const trip=voyage.goal();if(trip)return trip;
   let to={x:meetKai[0],z:meetKai[1]},label='Kai by the surfboards';
-  if(['lights','report','rescued','patrol','saved','hero','atv','kit','drive','ski','swimmer','dock'].includes(stage)&&(!sea.wet||sea.lower)){
-   const route=patrol.goal();if(route)return route
+  const swimming=sea.wet&&!sea.lower;
+  if(['lights','report','rescued','patrol','saved','hero','atv','kit','drive','ski','swimmer','dock'].includes(stage)){
+   const route=patrol.goal(swimming);if(route)return route
   }
   if(['lights','report','rescued','patrol','saved','hero'].includes(stage)){to=mack;label='Mack · Lifeguard station'}
   if(stage==='mend'){to=mast;label='Patch the sailboat at the waterline'}
   if(taking()){to=rackApproach;label='Surfboard rack'}
   if(carrying()||riding()||landing()||afloat){to=launch;label='Beach launch'}
   if(riding()&&afloat){to=target();label=beacon()<0?'Compass by the red boat':'Rescue buoy '+(beacon()+1)+' of 3'}
-  const dest=sea.wet&&!sea.lower?{x:m.x<0?-20:20,z:59,hint:"Head back to the beach"}:afloat?to:direct(m,stage+label,to.x,to.z,canWade());
-  return {...to,label,hint:dest.hint||label,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(dist(m,to))}
+  // Kai’s board follows a convex, marked launch channel, distinct from
+  // the swimmer mask. Approach each switch until it activates.
+  const dest=afloat?{...to,path24:[wet24(m),wet24(to)]}:direct(m,stage+label,to.x,to.z,canWade(),swimming);
+  return {...to,label,hint:dest.hint||label,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(dest.meters24??dist(m,to))}
  }
  function tick(t,dt){
   patrol.tick(t,dt);voyage.tick(t);

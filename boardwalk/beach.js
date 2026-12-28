@@ -15,7 +15,7 @@ export const showcase=[(podiums[2][0]+podiums[3][0])/2,8.85];
 export const sandDisplays=[showcase,...podiums];
 // Keep a player's avatar clear of the portrait and champion name.
 export const sandApproach=[showcase[0]+2.05,showcase[1]+3.1];
-export const sandSign=[showcase[0],.38],welcomeRise=.86;
+export const sandSign=[showcase[0],.38],welcomeRise=.86,welcomeWidth=2.84;
 export const marquee={width:7.68,height:2.198,y:4.66,post:3.255};
 export const dais={radius:2.01,top:1.235,offset:1.963,width:3.19};
 // Paired bents under the two outer girders, with an extra-wide beach

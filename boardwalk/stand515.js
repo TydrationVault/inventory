@@ -8,8 +8,8 @@ function free(group){
  group.removeFromParent();
  freeRoom(group);
 }
-export function armorStand(parent,x,z,angle){
- const stand=new T.Group();stand.name='Hero gallery';stand.position.set(x,0,z);stand.rotation.y=angle;parent.add(stand);
+export function armorStand(parent,x,z,angle,{y=0,scale:boost=1,alcove=false,standSlot=0}={}){
+ const stand=new T.Group();stand.name='Hero gallery';stand.userData.standSlot=standSlot;stand.position.set(x,y,z);stand.rotation.y=angle;parent.add(stand);
  const gold=0xe6a841,navy=0x132840;
  let stamp=0,visible,showing,dead=false;
  function label(view,h,color,subtitle){
@@ -36,6 +36,14 @@ export function armorStand(parent,x,z,angle){
   disc(.285,.29,.53,.53,color);disc(.29,.293,.49,.49,0x223e59);
   for(let j=0;j<12;j++){
    const a=j*Math.PI/6;g.tube(.53*Math.cos(a),.29,.53*Math.sin(a),.53*Math.cos(a),.31,.53*Math.sin(a),.019,.004,gold)
+  }
+  if(alcove){
+   // Cove lighting and a low gold floor inlay, batched with the plinth.
+   disc(.003,.009,.806,.806,navy);disc(.009,.013,.791,.791,gold);disc(.013,.014,.766,.766,navy);
+   for(const s of [-1,1]){
+    g.tube(s*.514,.235,-.382,s*.514,.346,-.382,.069,.054,gold,12);
+    g.tube(s*.514,.346,-.382,s*.514,.356,-.382,.049,.048,0xffefad,12)
+   }
   }
   if(!id){
    disc(.29,.404,.26,.15,gold);disc(.40,1.52,.052,.052,navy);disc(1.5,1.58,.066,.045,gold);
@@ -79,7 +87,7 @@ export function armorStand(parent,x,z,angle){
     top=Math.max(top,bounds.max.y)
    }
    // Keep the feet on the plinth while allowing headroom for tall tridents.
-   const scale=Math.min(1.84/(max.y-min.y),2.42/(top-min.y));
+   const scale=boost*Math.min(1.84/(max.y-min.y),2.42/(top-min.y));
    statue.scale.setScalar(scale);statue.position.set(-scale*(max.x+min.x)/2,.294-scale*min.y,-scale*(max.z+min.z)/2);
    view.add(statue);
    if(figure.incomplete)showing=null;

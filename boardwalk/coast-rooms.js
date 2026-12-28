@@ -214,8 +214,10 @@ function upholstery(b,tier,piece,faces){
  }else if(piece==='kitchen'){
   // Leave the original extractor, cooktop and sink intact.
   kettle(b,.756,.916,.105,.82);
-  for(const x of [-1.077,-.466,.15,2.009]){
-   b.box(x,1.516,.307,.39,.015,.035,shine)
+  // Under-cabinet strips are recessed on the underside, not on the
+  // counter's much deeper front edge.
+  for(const [x,w] of [[-.454,1.68],[1.834,.8]]){
+   b.box(x,1.474,-.083,w,.012,.036,shine)
   }
  }else if(piece==='coffee'||piece==='loungeTable'){
   // Center remains clear for its floating collectible.

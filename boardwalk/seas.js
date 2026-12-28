@@ -125,6 +125,16 @@ export function raceWater(x,z){
  }
  return inside
 }
+// Surface swimming may pass under high decks. Only the actual supports,
+// ladder rungs, low docks, hulls and reserved lanes block a plotted course.
+export function swimLane24(x,z){
+ if(x< -123.9||x>89.9||z<59.68||z>far||lowDock(x,z)||raceWater(x,z)||
+  x>60.6&&x<71.35&&z<75.5||x> -73.3&&x< -63.2&&z<63.3||
+  !hullFree(x,z,.1)||ladderContact(x,z))return false;
+ if(Math.abs(z-64.81)<.6&&Math.abs(Math.abs(x)-pierPlan.pile)<.58)return false;
+ if(z>=65.7&&z<96.3&&arcadePiles.some(([a,b])=>(a-x)**2+(b-z)**2<.34))return false;
+ return !(z>98.9&&Math.abs(distance(x,z)-pileR)<.7&&piles.some(([a,b])=>(a-x)**2+(b-z)**2<.36))
+}
 export function clearWater(x,z){
  if(!onSea(x,z)||z<shore+.2||raceWater(x,z)||x>60.6&&x<71.35&&z<75.5||
   x> -73.3&&x< -63.2&&z<63.3||!hullFree(x,z,.1)||ladderContact(x,z))return false;

@@ -1,9 +1,10 @@
-// The compass, Harbor Book and ground lights all use the same immediate
-// route node. Never draw a straight line through a building to the final NPC.
+// Ground routes follow the same turns and walkable surfaces as the compass.
+import {goldLine24} from './gold-line24.js';
+import {houseRoute24} from './house-route24.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {sandRise} from './coast-tide.js';
-import {valid,surface} from './land.js';
+import {surface} from './land.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
 export const introductions=['kai-01','mack-01','dot-01','coco-01','rook-01','juniper-01'];
 export function recommendation(by,done){
@@ -26,50 +27,43 @@ export function trail16(root,env,town){
  g.strokeStyle='#fff9cd';g.lineWidth=3;g.stroke();
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
  const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
- const mesh=new InstancedMesh(shape,mat,15),pose=new T.Group();
+ const mesh=new InstancedMesh(shape,mat,1),pose=new T.Group();
  markerLayer(mesh,810);
  mesh.name='Harbor Book • walking directions';
  mesh.frustumCulled=mesh.visible=mesh.castShadow=false;
  root.add(mesh);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let last=-1,px,pz,tx,tz,previousKey;
+ const line=goldLine24(root,(x,z,y,under,a,b,u)=>{
+  if(a.water||b.water)return y+(b.jump?Math.sin(Math.PI*u)*1.3:0);
+  if(under)return sandRise(x,z);
+  const f=surface(x,z,y);
+  return f?f[0]+(f[1]==='sand'?sandRise(x,z):0):y
+ });
+ const indoor=goldLine24(root);
  return function(t,quiet,npc){
-  const to=town.aim148;
-  const key=town.guideKey18,afloat=town.surf?.wet&&!town.surf.sea?.lower||town.surf?.patrol?.rented;
-  if(!to||!Number.isFinite(to.x+to.z)||quiet||town.guideOff17||town.room||town.entering||
-   window.hall516?.inside){mesh.visible=false;return}
+  const to=town.aim148,key=town.guideKey18,home=town.room;
+  mesh.visible=false;
+  if(quiet||town.guideOff17||town.entering||window.hall516?.inside){line.hide();indoor.hide();return}
+  if(home){
+   line.hide();
+   const goal=window.quests517?.indoor24?.('house');
+   if(goal)indoor.draw(t,m,houseRoute24(home,m,goal));else indoor.hide();
+   return
+  }
+  indoor.hide();
+  if(!to||!Number.isFinite(to.x+to.z))return line.hide();
+  const path=town.path24||to.path24;
+  line.draw(t,m,path||[m,to]);
+  if(!env.cam||!key||npc||key==='surfer'||key==='fishTour66'||path?.length===1)return;
+  const end=path?.at(-1)||to,dx=end.x-m.x,dz=end.z-m.z,d=Math.hypot(dx,dz);
+  if(d<=1.8)return;
+  const u=path?1:Math.min(1,9/d),x=m.x+dx*u,z=m.z+dz*u;
+  const ground=end.y??surface(x,z,m.y)?.[0]??0;
   mat.opacity=reduce.matches?.93:.84+.13*Math.cos(t*3.2);
-  if(mesh.visible&&key===previousKey&&to.x===tx&&to.z===tz&&t-last<.033&&Math.hypot(m.x-px,m.z-pz)<.095)return;
-  px=m.x;pz=m.z;last=t;tx=to.x;tz=to.z;previousKey=key;
-  const dx=to.x-px,dz=to.z-pz,d=Math.hypot(dx,dz),yaw=Math.atan2(-dx,-dz);
-  const across=m.y<.65&&pz>3&&pz<60&&Math.abs(px)<5.6;
-  let n=0,h=m.y;
-  for(let i=0;!afloat&&i<14;i++){
-   const r=1.04+i*.89;if(r>d-.23)break;
-   const u=r/d,x=px+dx*u,z=pz+dz*u;
-   const sand=across&&Math.abs(x)<5.65&&z<60;
-   const f=sand?[0,'sand']:valid(x,z,h);
-   if(!f||Math.abs(h-f[0])>.66)break;
-   h=f[0];
-   pose.position.set(x,h+.075+(f[1]==='sand'?sandRise(x,z):0),z);
-   pose.rotation.set(-Math.PI/2,yaw,0,'YXZ');
-   pose.scale.setScalar(1+.036*r);
-   pose.updateMatrix();mesh.setMatrixAt(n++,pose.matrix)
-  }
-  // Waypoints without a character badge or a mission-specific beacon
-  // get one inverted chevron above the same route node as the HUD.
-  // Reuse the trail material and instance buffer, including over water.
-  if(d>1.8&&env.cam&&key&&!npc&&key!=='surfer'&&key!=='fishTour66'){
-   // Keep the next chevron in view as the player moves. Never extend it
-   // through a bend. Inside the last segment it settles on the actual stop.
-   const u=Math.min(1,9/d),x=px+dx*u,z=pz+dz*u;
-   const ground=across&&Math.abs(x)<5.65&&z<60?0:surface(x,z,m.y)?.[0]??0;
-   pose.position.set(x,ground+1.65,z);
-   const size=faceMarker(pose,env.cam,.45,26,48);
-   pose.position.y+=size*.16;
-   pose.rotateZ(Math.PI);
-   pose.updateMatrix();mesh.setMatrixAt(n++,pose.matrix)
-  }
-  mesh.count=n;mesh.visible=n>0;if(n)mesh.instanceMatrix.needsUpdate=true
+  pose.position.set(x,ground+1.65,z);
+  const size=faceMarker(pose,env.cam,.45,26,48);
+  pose.position.y+=size*.16;pose.rotateZ(Math.PI);
+  pose.updateMatrix();mesh.setMatrixAt(0,pose.matrix);
+  mesh.count=1;mesh.visible=mesh.instanceMatrix.needsUpdate=true
  }
 }

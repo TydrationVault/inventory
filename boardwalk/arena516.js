@@ -1,3 +1,5 @@
+import {arenaWalk24} from './arena-walk24.js';
+import {goldLine24} from './gold-line24.js';
 import {signCanvas,signTexture,printLayer} from './sign-resolution.js';
 import {uniformMaterial,footfall} from './coast-heroes.js';
 import {ringside,saluteRig} from './ringside.js?v=6e00a677e9';
@@ -1784,8 +1786,8 @@ export function arenaFacade(env){
   const info=menu.lastChild;
   if(!d){info.textContent='Couldn’t load your fighters.';btn(menu,'Try again',()=>duels(selected),'wide gold');return}
   if(!d.done||!d.list.length){
-   info.textContent=d.list.length?'Finish the trainer lesson to unlock 1v1.':'Claim a starter hero at the trainer to unlock 1v1.';
-   btn(menu,'Meet the trainer',trainer,'wide gold');return
+   info.textContent=d.list.length?'Finish the trainer lesson to unlock 1v1.':'Claim a starter hero with Coach Rook to unlock 1v1.';
+   btn(menu,'Meet Coach Rook',trainer,'wide gold');return
   }
   info.textContent='Friendly match · No entry fee or wager';
   const label=node(menu,'label','hFighter','Your fighter');label.htmlFor='duelFighter';
@@ -1848,7 +1850,7 @@ export function arenaFacade(env){
   btn(menu,'Players',showPlayers12,'wide');
   btn(menu,'Voice settings',()=>{hide();api.voiceSettings()},'wide');
   btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
-  btn(menu,'Meet the trainer',trainer,'wide');
+  btn(menu,'Meet Coach Rook',trainer,'wide');
   lane(['Watch',choice,'Cheer',()=>{hide();emote517('cheer')},
    'Standings',()=>stats(),'Fruit bar',()=>{hide();api.bar()}]);
   btn(menu,'Exit Arena',()=>leave(),'wide')
@@ -1859,7 +1861,7 @@ export function arenaFacade(env){
   const games=live();
   if(!games.length)btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');
   for(const d of games)btn(menu,labels(d),()=>place('sit',d.id),'wide gold');
-  btn(menu,'Meet the trainer',trainer,'wide')
+  btn(menu,'Meet Coach Rook',trainer,'wide')
  }
  function stats(tab='daily'){
   card('Champions','Player duels only. Today starts at midnight Eastern. AI training earns XP.');
@@ -1886,7 +1888,7 @@ export function arenaFacade(env){
  }
  async function trainer(){
   if(!inside||fighting)return;
-  const n=card('Trainer','Loading your heroes…');
+  const n=card('Coach Rook · Trainer','Loading your heroes…');
   let d;
   try{d=await api.load()}catch{if(n===calls){menu.lastChild.textContent='Couldn’t load your heroes.';btn(menu,'Retry',trainer)}return}
   if(n!==calls||!inside||fighting)return;
@@ -2049,7 +2051,7 @@ export function arenaFacade(env){
    context='Sit at Afterglow';f=()=>settleBar(counterX+Math.sign(x-counterX)*1.59)
   }
   else if(y<.4&&Math.abs(Math.abs(x)-counterX)<3.15&&z>counterZ-3.22&&z<counterZ){
-   if(x<0){context='Talk to trainer';f=trainer}
+   if(x<0){context='Talk to Coach Rook';f=trainer}
    else{context='Order at fruit bar';f=()=>api.bar()}
   }else if(y<.4&&z<3.15-rowZ&&Math.abs(x)<2){context='View standings';f=()=>stats()}
   else if(y>upperY-.06&&!stairs(z)){context='Watch from upper deck';f=()=>place('rail')}
@@ -2530,6 +2532,13 @@ export function arenaFacade(env){
      env.audio?.step?.('street',Math.min(4.36,dist/Math.max(.001,dt)))
    }
   }
+  const objective=!fighting&&pose==='walk'&&menu.hidden&&!mounted()&&window.quests517?.indoor24?.('arena');
+  if(objective){
+   hall.way24??=arenaWalk24(ok,elevation,{counterX,counterZ,seatX,seatZ,rowZ,duelZ,upperY,stepZ,stepX,upperX,stepCentre,stairEnd,deck});
+   hall.line24??=goldLine24(hall.room);
+   const {x,z}=local.pivot.position,from={x,y:feet,z};
+   hall.line24.draw(time,from,hall.way24(from,objective,locked))
+  }else hall.line24?.hide();
   env.renderer.render(hall.room,camera);
   for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
   return true
@@ -2539,7 +2548,7 @@ export function arenaFacade(env){
   const k='arenaResume516:'+api?.user, r=JSON.parse(sessionStorage.getItem(k));if(r)sessionStorage.removeItem(k);
   if(r&&Date.now()-r.time<1800000)setTimeout(async()=>{
    if(ended||inside||!api||api.busy())return;start();
-   if(r.training){await api.roster();if(!ended&&inside&&!fighting)hint("Return to Trainer and select your hero to resume AI training.")}
+   if(r.training){await api.roster();if(!ended&&inside&&!fighting)hint("Return to Coach Rook and select your hero to resume AI training.")}
   },1400)
  }catch{}
  function voiceRange(id){

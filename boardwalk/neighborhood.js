@@ -62,7 +62,7 @@ export function neighborhood(env){
   if(tier<1||stopped)return false;
   // Keep the villa origin stable for existing room-relative network packets.
   const next=homeRoom(scene,{tier,x:sx[tier],y:sy[tier],z:tier===3?-27.18-13.5:sz});
-  Object.assign(next,{key,preview,tier});
+  Object.assign(next,{key,preview,tier,station24:roomStation});
   const before=returnTo||{...m};
   const p=next.spawn;
   // Search outward on the entry floor only. Keep spawn order stable while
@@ -93,25 +93,28 @@ export function neighborhood(env){
   block.groups[room.tier].visible=true;room.dispose();room=null;offset=null;returnTo=null;
   changeRoom(null,a);dogs.reset();refresh()
  }
+ function roomStation(m){
+   const closeTo=(a,d)=>distance(a,m)<=d&&Math.abs(m.y-a.y)<1.15;
+   const porch=room.tier===2&&m.z>=sz+5&&m.x>=sx[2]-5.35&&m.x<=sx[2]+.05&&m.y<1.15;
+   if(!room.preview&&(town.owner||room.tier===1&&room.extras147?.radio)&&closeTo(room.extrasPoint,town.owner?1.33:1.9)&&distance(room.extrasPoint,m)<Math.min(distance(room.closet,m),distance(room.exit,m)))return station('extras',town.owner?'Home shelves':'Boombox');
+   if(!room.preview)for(const p of room.armors)if(closeTo(p,1.85))return station('armor','Armor stand',{standSlot:p.standSlot});
+   if(!room.preview&&closeTo(room.closet,1.55)&&distance(room.closet,m)<distance(room.exit,m))return station('wardrobe','Wardrobe');
+   if(porch||closeTo(room.exit,1.72))return station('door',room.preview?'End preview':'Leave home');
+   if(room.preview)return null;
+   if(closeTo(room.vault,2.26))return station('vault',town.owner?'My Vault':'View collection');
+   const s=room.slots.filter(p=>closeTo(p,p.kind==='frame'?1.95:1.64)).sort((a,b)=>distance(a,m)-distance(b,m))[0];
+   if(room.extras147?.radio&&closeTo(room.extrasPoint,1.9)&&(!s||distance(room.extrasPoint,m)<distance(s,m)))return station('extras',town.owner?'Home shelves':'Boombox');
+   if(!town.offPets&&closeTo(room.bed,1.55)&&(!s||distance(room.bed,m)<distance(s,m)))return station('bed',dogs.resting?'Call dog back':'Pet bed');
+   if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
+   return null
+ }
  function near(){
   if(entry)return null;
   if(!room&&!town.offPets&&town.petLesson&&dogs.mine?.visible)return station('companion','Select dog');
   if(room){
    if(room.deck20?.wet(m))return null;
    if(room.deck20){const seat=town.amenities?.near();if(seat)return seat}
-   const closeTo=(a,d)=>distance(a,m)<=d&&Math.abs(m.y-a.y)<1.15;
-   const porch=room.tier===2&&m.z>=sz+5&&m.x>=sx[2]-5.35&&m.x<=sx[2]+.05&&m.y<1.15;
-   if(!room.preview&&room.tier===1&&room.extras147?.radio&&closeTo(room.extrasPoint,1.9)&&distance(room.extrasPoint,m)<Math.min(distance(room.closet,m),distance(room.exit,m)))return station('extras','Boombox');
-   if(!room.preview&&room.armor&&closeTo(room.armor,1.85))return station('armor','Armor stand');
-   if(!room.preview&&closeTo(room.closet,1.55)&&distance(room.closet,m)<distance(room.exit,m))return station('wardrobe','Wardrobe');
-   if(porch||closeTo(room.exit,1.72))return station('door',room.preview?'End preview':'Leave home');
-   if(room.preview)return null;
-   if(closeTo(room.vault,2.26))return station('vault',town.owner?'My Vault':'View collection');
-   const s=room.slots.filter(p=>closeTo(p,p.kind==='frame'?1.95:1.64)).sort((a,b)=>distance(a,m)-distance(b,m))[0];
-   if(room.extras147?.radio&&closeTo(room.extrasPoint,1.9)&&(!s||distance(room.extrasPoint,m)<distance(s,m)))return station('extras','Boombox');
-   if(!town.offPets&&closeTo(room.bed,1.55)&&(!s||distance(room.bed,m)<distance(s,m)))return station('bed',dogs.resting?'Call dog back':'Pet bed');
-   if(s)return station('display',town.owner?'Set display':'View display',{slot:+s.id});
-   return null
+   return roomStation(m)
   }
   const friend517=town.people517?.near();if(friend517)return friend517;
   const amenity=town.amenities?.near();if(amenity)return amenity;
@@ -135,13 +138,12 @@ export function neighborhood(env){
   const target=stop66&&key.startsWith("fishTour66-")?[stop66.x,stop66.z]:points[key];
   if(!a&&!target)return null;
   const [tx,tz]=a?[a.x,a.z]:target;
-  // Visitors must approach the boat from land. Never point across open
-  // water from the pier or encourage a swim under the deck.
-
-  const {x,z,hint}=room?{x:tx,z:tz,hint:""}:direct(m,key,tx,tz);
-  const vec=new T.Vector3(x,(a?a.y:street.surface(x,z)?.[0]||0)+1.4,z);
+  // Under the pier the swimmer controller is active but feet are on sand.
+  const sea=town.surf?.sea;
+  const {x,y,z,hint,path24,meters24}=room?{x:tx,y:a.y,z:tz,hint:""}:direct(m,key,tx,tz,true,!!sea?.wet&&!sea.lower);
+  const vec=new T.Vector3(x,(y||0)+1.4,z);
   const v=vec.clone().applyMatrix4(cam.matrixWorldInverse);vec.project(cam);
-  return {x:vec.x,y:vec.y,aim:{x,z},angle:bearing148(cam,m,{x,z}),front:v.z<0,meters:Math.round(Math.hypot(tx-m.x,tz-m.z)),hint}
+  return {x:vec.x,y:vec.y,aim:{x,z},angle:bearing148(cam,m,{x,z}),front:v.z<0,meters:Math.round(meters24??Math.hypot(tx-m.x,tz-m.z)),hint,path24}
  }
  function tick(t,dt,b){
   blocked=b;bar.tick(t,dt,b||!!entry||town.training||!!town.demo||!!town.surf&&town.surf.pose!=='idle');
@@ -168,7 +170,7 @@ export function neighborhood(env){
   }
   pip.tick(t,dt,approach,spoke);
   if(!approach)hello=false;
-  room?.tick(t,cam.position);coach.tick(t,dt,b,town.demo);dogs.tick(t,dt);if(!room)town.people517?.tick(t,dt);
+  room?.tick(t,cam.position);coach.tick(t,dt,b,town.demo);dogs.tick(t,dt);if(!room)town.people517?.tick(t,dt);else town.people517?.inside24?.(t,b);
   if(town.demo&&!room){
    // Keep the pair above the bottom lesson card even on small phones.
    // Hide only local render groups while the camera is in the audience.
@@ -215,11 +217,10 @@ export function neighborhood(env){
   }
   test(room.exit,room.tier===3?1.5:1.26,room.tier===3?2.72:1.56,room.tier===3?3:2.58,station('door',room.preview?'End preview':'Leave home'));
   if(!room.preview){
-   if(room.extras147?.radio)test(room.extrasPoint,1.78,.86,.77,station('extras','Boombox'),Math.PI/2);
-   if(room.armor){
-    const p=room.armor;
+   if(town.owner||room.extras147?.radio)test(room.extrasPoint,1.78,.86,.77,station('extras',town.owner?'Home shelves':'Boombox'),Math.PI/2);
+   for(const p of room.armors){
     const d=Math.max(Math.abs(o.x-p.x),Math.abs(o.z-p.z),.001);
-    test({...p,x:p.x+.60*(o.x-p.x)/d,z:p.z+.60*(o.z-p.z)/d},1.1,1.28,2.24,station('armor','Armor stand'),p.angle,true)
+    test({...p,x:p.x+.60*(o.x-p.x)/d,z:p.z+.60*(o.z-p.z)/d},p.height/2,1.38,p.height,station('armor','Armor stand',{standSlot:p.standSlot}),p.angle,true)
    }
    test(room.closet,1.25,room.closet.width,2.42,station('wardrobe','Wardrobe'),room.closet.angle);
    test(room.vault,1.21,1.88,2.46,station('vault',town.owner?'My Vault':'View collection'));
@@ -251,17 +252,10 @@ export function neighborhood(env){
    const q=new T.Vector3(p.x,p.y+h,p.z).project(cam);
    return Math.abs(q.z)<1&&Math.hypot(rect.left+rect.width*(1+q.x)/2-e.clientX,rect.top+rect.height*(1-q.y)/2-e.clientY)<r
   };
-  let stationHit;const a=near(),dog=dogs.mine;
-  const score153=p=>{
-   const q=new T.Vector3(p.x,p.y+.42,p.z).project(cam);
-   return Math.abs(q.z)<1?Math.hypot(rect.left+rect.width*(1+q.x)/2-e.clientX,rect.top+rect.height*(1-q.y)/2-e.clientY):Infinity
-  };
-  let best153=54;
-  if(!room?.preview&&dog?.visible&&(best153=Math.min(best153,score153(dog.position)))<54)stationHit=station('companion','My dog');
-  if(!town.petLesson)for(const p of dogs.friends153()){
-   const score=score153(p.position);
-   if(score<best153){best153=score;stationHit=station('friend153','Give treat',{owner:p.owner})}
-  }
+  let stationHit;const a=near();
+  const picked=dogs.pick24(e,rect);
+  if(picked?.id==='companion')stationHit=station('companion','My dog');
+  else if(picked)stationHit=station('friend153','Visit dog',{owner:picked.owner,dog:picked.dog});
   if(stationHit){town.onTap?.(stationHit);return}
   else if(room)stationHit=roomHit(e,rect);
   else if(a?.key){

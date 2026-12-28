@@ -1,3 +1,4 @@
+import {villaLeaf,exitPanel} from './entry-art24.js';
 import {floors21} from './mansion21.js';
 import {InstancedMesh} from './coast-instances.js';
 import {addBeachDeck} from './beach-house20.js';
@@ -598,7 +599,9 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   cyl(0,y+.037,0,r,.074,ink);cyl(0,y+.084,0,r*.92,.026,brass);
   cyl(0,y+.103,0,r*.89,.015,gilt);cyl(0,y+.12,0,r*.85,.022,ocean);
   cyl(0,y+.133,0,r*.72,.007,ink);
-  const w=r*2.15;
+  // Keep the coffee plinth inside the tabletop but give the owner's item
+  // a 1.36 m rotating envelope. Its pivot, hit test and hover use one size.
+  const w=villa&&id==='coffee'?1.36:r*2.15;
   exhibit(id,kind,0,y+.221+w/2,0,w,w,true)
  }
  // Numeric display IDs remain stable across layout changes and room visits.
@@ -1039,23 +1042,21 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   // Paired paneled doors with a common brass threshold and broad exit target.
   at(-3.95,0,front+.088,0,()=>{
    block(0,.122,2.74,.247,3.12);
+   const tube=(x,y,z,X,Y,Z,r,R,c,n)=>rod(x,y,z,X,Y,Z,r,c,R,n);
    for(const side of [-1,1]){
-    const x=.672*side;
-    box(x,1.54,.028,1.33,3.08,.1,ink);
-    for(const [y,h] of [[.689,1.125],[2.17,1.555]]){
-     box(x,y,.094,1.123,h,.046,wood);box(x,y,.123,1.018,h-.118,.042,ocean);
-     box(x,y,.156,.935,h-.212,.031,ink)
-    }
-    rod(side*.154,.833,.216,side*.154,1.45,.216,.032,brass);
-    for(const j of [.86,1.42])rod(side*.154,j,.148,side*.154,j,.216,.026,brass);
-    box(1.396*side,1.55,.074,.104,3.1,.192,oak)
+    villaLeaf(box,tube,.672*side,0,.029,1.344,3.08,side,true);
+    box(1.417*side,1.55,.074,.143,3.1,.192,oak);
+    box(1.417*side,1.55,.179,.024,3.1,.02,brass);
+    box(1.417*side,.156,.083,.185,.312,.212,ivory)
    }
-   box(0,3.12,.088,2.97,.137,.254,ivory);
+   box(0,3.12,.088,3.043,.137,.254,oak);
+   box(0,3.124,.217,2.95,.031,.018,brass);
    box(0,.018,.16,2.81,.036,.355,oak);
-   const g=signCanvas(720,180).getContext('2d');
-   g.fillStyle='#102e43';g.fillRect(0,0,720,180);g.strokeStyle='#e3b054';g.lineWidth=9;g.strokeRect(7,7,706,166);
-   g.font='bold 71px Georgia';g.textAlign='center';g.fillStyle='#fff3d1';g.fillText('EXIT TO PIER',360,112);
-   picture(g,0,2.288,.185,1.86,.465)
+   // A sign on the upper rail leaves the handles and view lites clear.
+   box(0,2.607,.145,2.223,.478,.09,wood);
+   box(0,2.607,.192,2.191,.459,.021,brass);
+   const g=signCanvas(1024,200).getContext('2d');
+   exitPanel(g);picture(g,0,2.607,.208,2.156,.421)
   });
   exit=anchor(-3.95,0,front+.401,3.12);
   spawn={...anchor(-3.95,0,-6.95),yaw:1.64};
@@ -1078,7 +1079,10 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    rod(stairFoot,1.056,z,stairHead,up+1.056,z,.05,oak);
    rod(stairFoot,.511,z,stairHead,up+.511,z,.014,brass);
    for(let i=0;i<=10;i++)cyl(stairFoot+i*run/10,.539+up*i/10,z,.03,1.046,brass);
-   block(stairFoot+.5*run,z,run,.093,up+1.125)
+   // Keep the player on the stair flight, but allow taps below the
+   // stringer. The previous floor-to-ceiling ray blocker hid the alcove.
+   solids.push([stairFoot,stairHead,z-.0465,z+.0465,0,up+1.125]);
+   for(let i=0;i<treads;i++)block(stairFoot+(i+.5)*run/treads,z,run/treads,.093,1.51,up*i/treads-.19,false)
   }
   for(const z of [zStair-.71,zStair+.71])rod(stairFoot,-.087,z,stairHead,up-.174,z,.074,ink);
   block(stairHead,zStair,.074,span,H);
@@ -1113,7 +1117,7 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   rug(5.94,1.62,5.52,3.92,'#236275');
   at(5.94,0,-.396,0,()=>{block(0,0,3.62,.95,.82);shade(0,0,3.84,1.11);furnish('sofa',[3.62/3,1,1])});
   seat(8.62,1.71,-pi/2);seat(3.23,1.71,pi/2);
-  at(5.94,0,1.62,0,()=>{shade(0,0,1.3,1.3);block(0,0,1.1,1.1,.39);furnish('coffee');tabletop('coffee',.39,.334)});
+  at(5.94,0,1.62,0,()=>{shade(0,0,1.3,1.3);block(0,0,1.1,1.1,.39);furnish('coffee');tabletop('coffee',.39,.387)});
   at(5.94,0,-3.71,0,()=>{
    shade(0,0,4.64,.92);block(0,0,4.53,.72,1.94);
    soft(0,.332,0,4.53,.66,.72,wood);box(0,1.33,0,2.57,1.353,.161,ink);
@@ -1253,33 +1257,48 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  }else{
   oceanModern();
   at(-8.92,0,.701,pi/2,()=>{
-   block(0,0,4.42,.66,2.4);furnish('kitchen',[4.42/4.62,1,1]);
+   const sx=4.42/4.62;
+   block(0,0,4.42,.714,2.4);furnish('kitchen',[sx,1,1]);
    // Cabinet joinery and hardware fitted onto the source units. Leave the
    // inset sink, extractor and cooktop unobstructed.
    for(let i=0;i<6;i++){
-    const cx=-1.39+(i+.5)*3.7/6;
-    box(cx,.455,.317,.603,.782,.018,i===3?ink:ocean);
+    const cx=(-1.39+(i+.5)*3.7/6)*sx;
+    box(cx,.455,.317,.603*sx,.782,.018,i===3?ink:ocean);
     box(cx,.782,.344,.212,.018,.029,gilt);
     if(i===3){
      box(cx,.413,.329,.479,.416,.011,0x172432);
      for(const dx of [-.142,0,.142])rod(cx+dx,.684,.323,cx+dx,.684,.352,.034,brass)
     }
-    if(i!==3&&i!==4){
-     box(cx,1.951,.309,.602,.875,.021,wood);
-     box(cx,1.574,.334,.182,.021,.029,gilt);
-     for(const sign of [-1,1]){
-      box(cx+sign*.25,1.951,.323,.026,.819,.014,oak);
-      box(cx,1.951+sign*.397,.323,.524,.026,.014,oak)
-     }
-    }
    }
+   // The signed upper units are half depth and terminate at local z=0.
+   // Fit every face to its carcass, including the two narrower doors on
+   // the right. Leave the hood opening and the refrigerator unobstructed.
+   const shaker=(cx,cy,z,w,h)=>{
+    const rim=.044;
+    box(cx,cy,z+.014,w,h,.037,wood);
+    box(cx,cy,z+.034,w-2*rim,h-2*rim,.008,0x874426);
+    for(const side of [-1,1]){
+     box(cx+side*(w-rim)/2,cy,z+.042,rim,h,.023,oak);
+     box(cx,cy+side*(h-rim)/2,z+.042,w-rim*2,rim,.023,oak);
+     rod(cx+.082*side,cy-h/2+.093,z+.031,cx+.082*side,cy-h/2+.093,z+.084,.013,brass)
+    }
+    rod(cx-.11,cy-h/2+.093,z+.084,cx+.11,cy-h/2+.093,z+.084,.012,gilt)
+   };
+   for(const [a,b,n,y,z,h] of [[-1.37,.462,3,1.875,0,.75],[1.362,2.31,2,1.875,0,.75],[-2.31,-1.37,2,2.2,.31,.4]]){
+    const cx=(a+b)*sx/2,w=(b-a)*sx;
+    for(let i=0;i<n;i++)shaker(cx+w*((i+.5)/n-.5),y,z,w/n-.009,h-.014);
+    box(cx,y+h/2+.018,z/2-.124,w+.029,.046,z+.407,wood);
+    box(cx,y+h/2+.04,z+.056,w+.026,.016,.024,brass);
+    if(z===0)box(cx,y-h/2-.01,-.128,w,.023,.311,oak)
+   }
+   box(.91*sx,1.511,.061,.81,.039,.032,brass);
    for(const sign of [-1,1]){
-    box(-1.84+.218*sign,.998,.308,.423,1.964,.022,0xb3baba);
-    box(-1.84+.067*sign,1.155,.347,.031,.446,.059,ink)
+    box((-1.84+.218*sign)*sx,.998,.308,.423*sx,1.964,.022,0xb3baba);
+    box((-1.84+.067*sign)*sx,1.155,.347,.031,.446,.059,ink)
    }
    for(const dx of [-.159,.159])for(const dz of [-.101,.125])
-    cyl(.911+dx,.912,dz,.081,.005,0x384553);
-   plant(1.992,.072,.332,.904)
+    cyl(.911*sx+dx,.912,dz,.081,.005,0x384553);
+   plant(1.992*sx,.072,.332,.904)
 
   });
   at(-5.747,0,.84,pi/2,()=>{
@@ -1296,12 +1315,28 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   });
  }
  const deck20=villa?addBeachDeck(group,{ox,oy,oz,clips,solids}):null;
- let armor,statue;
- if(tier>1){
-  const x=loft?-5.396:9.917,z=loft?-2.91:-3.493,a=loft?1.15:-1.09;
-  statue=armorStand(group,x,z,a);
-  armor={...anchor(x,0,z,2.2),angle:a};block(x,z,1.18,1.18,2.12);
+ // The original display stays attached to the player's first selection.
+ // Bedroom selections are independent. Local poses use the same origin as
+ // collision and interaction points even in another player's house.
+ const armors=[],statues=[];
+ function displayStand(x,y,z,angle,scale=1,alcove=false){
+  const standSlot=statues.length;
+  statues.push(armorStand(group,x,z,angle,{y,scale,alcove,standSlot}));
+  armors.push({...anchor(x,y,z,scale*2.42+.30),standSlot,angle});
+  block(x,z,1.36,1.36,scale*2.42+.30,y,!alcove);
+  at(x,y,z,angle,()=>shade(0,0,1.53,1.53))
  }
+ if(loft)displayStand(-5.396,0,-2.91,1.15);
+ if(villa){
+  // This corner lies below the final few treads. The rail, rather than
+  // the artwork, bounds walking here. Never block a step from below.
+  displayStand(6.83,0,-6.95,-.31,1.15,true);
+  displayStand(-6.98,up,4.18,pi-.68);
+  displayStand(9.72,up,-.43,-.84)
+ }
+ const armor=armors[0],setArmor=armor?((hero,bedrooms={})=>Promise.all(
+  statues.map((statue,i)=>statue.set(i===0?hero:bedrooms?.[i]||null))
+ )):undefined;
  const shelfZ=[0,.348,1.52,2.113][tier],shelfX=villa?8.5:X;
  const mounts=new T.Group();mounts.position.y=villa?up:0;group.add(mounts);
  const rack=shelves(mounts,shelfX,shelfZ);
@@ -1399,11 +1434,11 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  }
  function dispose(){
   if(gone)return;
-  gone=true;deck20?.dispose();statue?.dispose();rack.dispose();group.removeFromParent();
+  gone=true;deck20?.dispose();for(const statue of statues)statue.dispose();rack.dispose();group.removeFromParent();
   for(const p of paintings)releaseFigure(p);
   for(const p of paintings)if(p.pending)p.pending.onload=p.pending.onerror=null;
   freeRoom(group);
   group.clear();paintings.length=floors.length=floating.length=0
  }
- return {group,deck20,spawn,exit,vault,armor,setArmor:statue?.set,setExtras:rack.set,extrasPoint:{x:ox-shelfX+.6,y:oy+mounts.position.y,z:oz+shelfZ+1.29},slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
+ return {group,deck20,spawn,exit,vault,armor,armors,setArmor,setExtras:rack.set,extrasPoint:{x:ox-shelfX+.6,y:oy+mounts.position.y,z:oz+shelfZ+1.29},slots,bed,closet,overlook:villa?oz+terraceEnd:null,surface,valid,advance,fraction,headroom,setPaint,setFloor,setLight,setDisplays,tick,dispose}
 }

@@ -182,7 +182,7 @@ function crew(env,onReady,town){
    mesh.quaternion.copy(cam.quaternion)
   }
  }
- return {tick,
+ return {tick,inside24(t,b){followPath(t,b||quiet,true)},
   near(){
    for(const {d,id,model} of figures){
     if(!model||Math.abs(m.y-d.y)>1.2)continue;
@@ -228,7 +228,7 @@ const CALLS={
  game_finish:'round_done',bw_laser_finish517:'round_done',bw_laser_finish5172:'round_done',bw_wheel516:'wheel',bw_purchase:'prize_bought bait_bought gear_bought',bw_claim_cape515:'cape_claimed prize_bought',
  trainer_lesson:'dog_lesson',dog_train:'trick',dog_practice:'trick trick_practice',dog_feed:'dog_fed',dog_name:'dog_named collar',
  collar_ticket_buy:'collar dog_named',hm_ticket_buy:'dog_adopted home_owned',treat_give153:'treat_given',treat_buy153:'treat_bought treats_bought',
- food_daily:'dog_food food_taken',food_buy:'dog_food food_taken',home_show:'shown unshown',home_armor515:'statue',home_prefs:'home_style',home_use:'home_moved home_owned',
+ food_daily:'dog_food food_taken',food_buy:'dog_food food_taken',home_show:'shown unshown',home_armor515:'statue',home_armor524:'statue',home_prefs:'home_style',home_use:'home_moved home_owned',
  pier_buy:'decor_bought',pier_set:'decor_placed',wear_set:'worn',wear_off:'worn',bw_equip:'worn',bw_tiki_buy:'drink',bw_tiki_sip:'sip drink',
  bw_coast_action516:'rental boarded ride_ended errand',vault_open_result:'vault_opened',claim_signup_vault:'vault_opened free_claimed',free_vault_claim_all:'vault_opened free_claimed',
  sell_item:'sold_item',trade_up:'traded_up',ticket_exchange:'exchanged',bw_drop5164:'dropped',bw_pick5164:'picked_up',
@@ -1052,7 +1052,7 @@ export function quests517(kit,first){
   shown:['story.display','Put an item on display','Walk up to a frame or table in your home and use it. Pick an item from your Vault, then confirm.','You keep the item. Take it down or move it at any time.'],
   dive:['story.dive','Dive below the waves','Swim out until the water is deep. Hold Crouch or Dive to go down, Jump or Rise to come up.','You can’t drown. Swim to the beach to walk out.'],
   picked_up:['story.drop','Drop an item, pick it up','Choose Menu → Backpack, pick an item and choose Drop. It stays on the ground for 5 minutes. Walk up to it and reclaim it.','Nobody else around? Taking back your own drop counts.'],
-  practice_hit:['story.practice','Practice costs nothing','Enter The Arena, talk to the trainer and choose Practice. No rest timer, no XP, nothing to lose.','Try one move at a time. The story line counts each one.']
+  practice_hit:['story.practice','Practice costs nothing','Enter The Arena, talk to Coach Rook and choose Practice. No rest timer, no XP, nothing to lose.','Try one move at a time. The story line counts each one.']
  };
  const seenCards=new Set();
  function teach(q){
@@ -1355,22 +1355,8 @@ export function quests517(kit,first){
  for(const [k,[x,z,,title,find]] of Object.entries(stops)){town.points[k]=[x,z];lessons[k]=[title,find,'compass',find]}
  const newName=!lessons.welcome;
  if(newName)lessons.welcome=['Welcome Center','Beside the entrance arch.','compass','Beside the entrance arch.'];
- // From land, lead to the nearest beach or rail before pointing out to sea.
- const plain=town.route;
- let outward=null;
- function route(key,spot){
-  if(key==='mooredBoat')return plain('fishTour66-9',{x:stops[key][0],z:stops[key][1]});
-  const p=stops[key],m=town.env517.m;
-  if(p?.[5]!=='sea')return plain(key,spot);
-  if(town.surf?.wet){outward={key,x:m.x,z:m.z};return plain(key,spot)}
-  const gate=key==='pierBack'?'jumpSpot':p[0]<0?'beachWest':'beachEast',d=plain(gate);
-  if(!d)return d;
-  // Once at the water the arrow keeps pointing out, also a few steps back.
-  if(Math.hypot(m.x-stops[gate][0],m.z-stops[gate][1])<4.5)outward={key,x:m.x,z:m.z};
-  const near=outward?.key===key&&Math.hypot(m.x-outward.x,m.z-outward.z)<12,out=near&&plain(key);
-  return {...(out||d),meters:Math.round(Math.hypot(p[0]-m.x,p[1]-m.z)),hint:near?(gate==='jumpSpot'?'Jump over the rail and swim':'Swim straight out'):d.hint||'Head for the water first'}
- }
- if(town.env517)town.route=route;
+ // The shared router handles the entire trip, including beach entries,
+ // the pier jump, and the swim to the actual marker.
  const world=town.env517?crew(town.env517,null,town):null;
  town.people517=world;
  window.addEventListener('bwinputchange',()=>{
@@ -1392,8 +1378,36 @@ export function quests517(kit,first){
   }
  }
  const prompts={world:{key:''},hall:{key:''}};
- const coachPrompt18=on=>hideTalk18(on?{person:'rook',label:'Talk to trainer'}:null,prompts.hall);
- window.quests517={coachPrompt18,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
+ const coachPrompt18=on=>hideTalk18(on?{person:'rook',label:'Talk to Coach Rook'}:null,prompts.hall);
+ function indoor24(scene){
+  if(S.navOff)return null;
+  const q=tracked()||opening(),s=q?.state==='active'?current(q):null;
+  const w=s?.ways||[],action=s?.event,goal=S.target||(!s&&q?folk[q.person]?.key:s?.where);
+  const field=w[0]?.match||{};
+  if(scene==='arena'){
+   if(goal&&goal!=='arena')return 'door';
+   if(!goal||action==='emote'||action==='looked')return null;
+   if(action==='watched')return 'seat';
+   if(field.window==='standings')return 'standings';
+   if(field.mode==='pvp')return 'duel';
+   return 'coach'
+  }
+  const r=town.room;
+  if(!r)return null;
+  if(action==='home_enter'&&s.where&&r.key!==s.where)return 'door';
+  if(goal&&!['starter','cottage','beach_house'].includes(goal))return 'door';
+  if(!s)return null;
+  if(action==='open'&&['displays','shelves','wardrobe','petbed','vault'].includes(field.window))return field.window;
+  if(w.some(a=>a.event==='statue'))return 'statue';
+  if(action==='shown'){
+   // Coffee table uses persisted display ID 1 in all three homes.
+   const slot=field.slot==='table'?'1':field.slot;
+   return (slot!=null&&r.slots?.find(v=>v.id===String(slot)))||'display'
+  }
+  if(action==='decor_placed')return 'shelves';
+  return null
+ }
+ window.quests517={indoor24,coachPrompt18,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
  take(first);started=true;last=Date.now();
  function hideTalk18(action,latch=prompts.world){
   const title=action?.label||'';
@@ -1471,7 +1485,7 @@ export function quests517(kit,first){
    const t=tracked(),s=t&&current(t);if(!t)return !!opening()&&aim(opening())===k;
    if(t.state==='active'&&s&&tour(s))return tour(s).includes(k)&&!beenAt(t,s).includes(k);
    if(k!==aim(t))return false;
-   return t.state==='ready'||!!s&&!best(s).have
+   return t.state==='ready'||!!s&&!s.done
   },
   used(k){if(k.id==='bed')happened('open','window','petbed')},
   closed(){
@@ -1484,7 +1498,6 @@ export function quests517(kit,first){
    sizes?.disconnect();tray.remove();ring?.remove();root.classList.remove('q517-on');root.style.removeProperty('--q517-y');root.style.removeProperty('--q517-h');
    root.querySelector('.map516')?.classList.remove('q517-dot');
    town.people517=null;world?.stop();
-   if(town.route===route)town.route=plain;
    for(const k in stops){delete town.points[k];delete lessons[k]}
    if(newName)delete lessons.welcome;wide.removeEventListener('change',room);root.classList.remove('q517-wide');
    if(window.quests517?.talk===talk)delete window.quests517

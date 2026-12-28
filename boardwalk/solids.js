@@ -2,7 +2,7 @@ import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
 import {flights,promenadeY,rampHeight} from './promenade-layout.js';
-import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome,welcomeRise,sandBall} from "./beach.js?v=7f56554600";
+import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome,welcomeRise,welcomeWidth,sandBall} from "./beach.js?v=7f56554600";
 import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
 import {hubBoxes,hubRoofs} from './hub-layout.js';
@@ -88,7 +88,7 @@ export default [
  [-63.62,-63.5,55,60,.86,1.93],[-63.62,-63.5,62,63,.86,1.93],
  [-71.48,-67.76,56.23,61.07,.86,5.16],[-67.76,-66.12,58.04,60.76,.86,4.24],
  ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,gateBase-.05,sill]),
- [welcome.x-.9,welcome.x+.9,welcome.z-.08,welcome.z+.08,promenadeY,promenadeY+2.08+welcomeRise],
+ [welcome.x-welcomeWidth/2,welcome.x+welcomeWidth/2,welcome.z-.10,welcome.z+.10,promenadeY,promenadeY+2.08+welcomeRise],
  // Posts line up with the edge of the sculpture sign.
  ...[-marquee.post,marquee.post].map(t=>[marqueeX+t-.12,marqueeX+t+.12,marqueeZ-.12,marqueeZ+.12,0,marquee.y+marquee.height/2+.184]),
  [rentals.x-2.5,rentals.x+2.5,rentals.z-1.65,rentals.z+1.65,0,3.3],

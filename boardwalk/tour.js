@@ -107,7 +107,7 @@ export const tourStops=[
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
   shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),
  stop('arena','Shore Street · The Arena','Take a ringside seat',
-  'Step through the doors between the studio and the Beach House. Meet the trainer, challenge another fighter or watch from the stands.',
+  'Step through the doors between the studio and the Beach House. Meet Coach Rook, challenge another fighter or watch from the stands.',
   shot(22,4.1,-27.5,0,16.2,.64,14.6)),
  stop('villa','Shore Street · Level 3','Visit the penthouse',
   'Try the Beach House before buying. Walk past the dining table to the Upstairs sign and climb to the lounge. Return to the terrace to wave to friends below. Use Guests & privacy to invite them in.',

@@ -1,3 +1,4 @@
+import {routeAround24,wet24} from './mission-route24.js';
 import {meetKai} from './school-layout.js';
 import {floatPose,floatInstances} from './sea-motion.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
@@ -53,8 +54,14 @@ export function pilot516(){
  const plans={kit:[via,kai],drive:[via,mack],dock:[points(channel),dock],swimmer:[points(channel),swimmer]};
  const graphs={};
  return (m,stage)=>{
-  if(last?.stage===stage&&distance(last,m)<.58&&distance(m,last.dest)>.7)return last.dest;
   const water=stage==='swimmer'||stage==='dock',valid=water?channelLane:bikeLane;
+  // For the mounted ATV the pier crossing is at sand level. Each
+  // point describes the segment starting there, including the moving origin.
+  const layer=(p,q)=>!water&&q&&Math.min(p.x,q.x)<5&&Math.max(p.x,q.x)>-5?{...p,under:true}:p;
+  const origin=water?wet24(m):{x:m.x,z:m.z};
+  if(last?.stage===stage&&distance(last,m)<.58&&distance(m,last.dest)>.7){
+   last.dest.path24[0]=layer(origin,last.dest.path24[1]);return last.dest
+  }
   const [waypoints,goal]=plans[stage]||plans.kit;
   const clear=(a,b)=>{
    const n=Math.ceil(distance(a,b)/.24);
@@ -69,7 +76,7 @@ export function pilot516(){
   // hints can then rejoin after a detour without pointing through the pier.
   if(!graphs[stage]){
    const nodes=[goal,...waypoints.filter(p=>p!==goal&&valid(p.x,p.z))];
-   const remaining=nodes.map(()=>Infinity),done=new Set();remaining[0]=0;
+   const remaining=nodes.map(()=>Infinity),next=[],done=new Set();remaining[0]=0;
    for(;;){
     let j=-1;
     for(let i=0;i<nodes.length;i++)if(!done.has(i)&&remaining[i]<(j<0?Infinity:remaining[j]))j=i;
@@ -77,20 +84,35 @@ export function pilot516(){
     done.add(j);
     for(let i=0;i<nodes.length;i++){
      const d=remaining[j]+distance(nodes[i],nodes[j]);
-     if(!done.has(i)&&d<remaining[i]&&clear(nodes[i],nodes[j]))remaining[i]=d
+     if(!done.has(i)&&d<remaining[i]&&clear(nodes[i],nodes[j])){remaining[i]=d;next[i]=j}
     }
    }
-   graphs[stage]=nodes.map((p,i)=>({p,cost:remaining[i]})).filter(q=>Number.isFinite(q.cost))
+   graphs[stage]=nodes.map((p,i)=>{
+    const path=[];
+    for(let k=i;k!=null;k=next[k])path.push(water?wet24(nodes[k]):nodes[k]);
+    return {p,cost:remaining[i],path}
+   }).filter(q=>Number.isFinite(q.cost))
   }
-  let aim=goal,best=Infinity;
-  for(const {p,cost} of graphs[stage]){
+  let aim=goal,best=Infinity,path24;
+  for(const {p,cost,path} of graphs[stage]){
    const d=distance(m,p);
    if(p!==goal&&d<1.2||cost+d>=best||!clear(m,p))continue;
-   aim=p;best=cost+d
+   aim=p;best=cost+d;path24=path
+  }
+  if(!path24){
+   // An off-course rider may have no line of sight to the marked nodes.
+   // Search outward from that actual position instead of cutting across a pier.
+   const lane=water||onCourtApproach(m.x,m.z)?valid:(x,z)=>!onCourtApproach(x,z)&&valid(x,z);
+   const path=routeAround24(m,goal,lane,water?2.4:1.16);
+   path24=water?path.map(wet24):path;
+   aim=path24[0]||goal;
+   best=0;let prev=m;
+   for(const p of path24){best+=distance(prev,p);prev=p}
   }
   const hint=water?stage==='swimmer'?'Round the pier to the swimmer':'Head back to the marina':
    Math.abs(aim.x)<12?'Drive along the shore under the pier':stage==='kit'?'Collect the kit from Kai':'Deliver the kit at the tower steps';
-  const dest={...aim,hint};last={x:m.x,z:m.z,stage,dest};
+  const path=[origin,...path24];
+  const dest={...aim,hint,path24:water?path:path.map((p,i)=>layer(p,path[i+1])),meters24:best||distance(m,goal)};last={x:m.x,z:m.z,stage,dest};
   return dest
  }
 }
@@ -383,13 +405,13 @@ export function patrol515(env){
   if(atMack())return action('mack','Talk to Mack');
   return null
  }
- function goal(){
+ function goal(swimming=false){
   if(inside())return null;
   const p=target(),name=label.get(p);
   // Route to an accessible shoulder instead of the collision under Mack.
   const entry=p;
-  const dest=mount?guide(m,stage):direct(m,p===ski?'skiLaunch':'patrol'+stage+name,entry.x,entry.z);
-  return {...p,label:name,hint:dest.hint||name,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(distance(m,p))}
+  const dest=mount&&!rental?guide(m,stage):direct(m,p===ski?'skiLaunch':'patrol'+stage+name,entry.x,entry.z,true,swimming);
+  return {...p,label:name,hint:dest.hint||name,aim:dest,angle:bearing148(cam,m,dest),meters:Math.round(dest.meters24??distance(m,p))}
  }
  function steerTo(dest){
   const angle=Math.atan2(dest.x-m.x,m.z-dest.z);

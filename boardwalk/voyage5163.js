@@ -1,3 +1,4 @@
+import {waterPlanner24,wet24,gearDepth24} from './mission-route24.js';
 import {meetKai} from './school-layout.js';
 import {actionProgress,narrows,recoveryHull,navigationMarkers,platform,cradle,recoveryGear,diveFloor,diveGarden} from './coast-dive.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
@@ -20,6 +21,12 @@ const {cos,sin,PI}=Math, tau=2*PI, gold=0xffbd39, cream=0xfff7da,ink=0x092b45,
 const sailingObstacles=oceanHulls.filter(([x,z])=>x>30&&z>70)
  .map(([a,b,c,d,r])=>[a,b,c,d,r+3.06]);
 const fleet=new WeakMap(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+export function sailLane24(x,z){
+ return x>=36.5&&x<=84&&z>=63.1&&z<=140&&!sailingObstacles.some(([a,b,c,d,r])=>{
+  const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
+  return (x-a-u*t)**2+(z-b-v*t)**2<(r+.06)**2
+ })
+}
 const point=(x,z,desc,depth=0)=>({x,z,desc,depth});
 const tower={x:73,z:114},slip=point(74.7,58.8,'Beside the patched sailboat');
 const boat=point(55.7,104.6,'Surface at the yellow tanks');
@@ -29,8 +36,8 @@ const sites={
  cargo:point(43,116,'Last pennant · Lost gear'),
  moor:point(73,65,'Bring the boat to the landing'),
  logbook:point(...meetKai,'Kai · Surfboard rack'),
- scuba:boat,case:point(42,121,'Orange case',7.05),
- reel:point(48,126,'Yellow reel',8.12),recorder:point(54,131,'Red recorder',8.12),stow:boat,
+ scuba:boat,case:point(42,121,'Orange case',gearDepth24.gearEast),
+ reel:point(48,126,'Yellow reel',gearDepth24.gearMid),recorder:point(54,131,'Red recorder',gearDepth24.gearFar),stow:boat,
  debrief:point(-38,48.3,'Mack · Lifeguard tower')
 };
 const sailing=['port','offshore','cargo','moor'],salvage=['case','reel','recorder'];
@@ -266,27 +273,35 @@ export function expedition(env,sea,direct){
   }else if(!sea.swim()||gap(t,m)>2.42||Math.abs(sea.depth-t.depth)>(t.depth?1.47:.47))return;
   return {surf:true,id,label:t.desc,name:t.desc}
  }
+ const sailPath=waterPlanner24(sailLane24,1.6);
+ let outboundLeg;
  function goal(){
   const to=target();if(!to)return;
-  let aim=to,hint=to.desc;
-  if(outbound()){
-   // A saved run resumes from the beach. Guide the player past the
-   // western face before steering north, so the light stays to starboard.
-   aim=sites.port;hint='Keep the beacon to your right'
-  }else if(!riding&&(!sea.wet||sea.lower)){
-   const wets=swimStops.includes(active);
-   const dest=wets?{x:72,z:59.81}:to;
-   aim=wets&&gap(m,dest)<1.25?to:direct(m,'voyage '+active,dest.x,dest.z);
-   hint=aim.hint||(wets?'Enter the sea beyond Kai’s launch':to.desc)
-  }else if(sea.wet&&!swimStops.includes(active)){
-   aim={x:m.x<0?-24:50,z:59.01};hint='Swim back to the beach'
-  }else if(sea.wet){
-   if(to.depth){
-    const delta=to.depth-sea.depth;
-    hint=(delta>1.47?'Dive':delta< -1.47?'Rise':to.desc)+' · '+sea.depth.toFixed(1)+' / '+to.depth.toFixed(1)+' m deep'
-   }else if(sea.depth>.47)hint='Rise beside the red boat'
+  let aim,hint=to.desc;
+  if(riding){
+   // The larger hull cannot use the swimmer shortcuts. Rejoining at the
+   // landing passes the first pennant, then continues out to the objective.
+   const leg=outbound(),path24=sailPath(m,leg?sites.port:to);
+   if(leg){
+    outboundLeg??=sailPath(sites.port,sites.offshore);
+    hint='Keep the beacon to your right'
+   }
+   const path=leg?[...path24,...outboundLeg]:path24;
+   let meters24=0,prev=m;
+   for(const p of path){meters24+=gap(prev,p);prev=p}
+   aim={...(path[0]||to),path24:[wet24(m),...path],meters24}
+  }else{
+   const swimming=sea.wet&&!sea.lower;
+   aim=direct(m,'voyage '+active,to.x,to.z,true,swimming,to.depth);
+   hint=aim.hint||hint;
+   if(swimming&&swimStops.includes(active)){
+    if(to.depth){
+     const delta=to.depth-sea.depth;
+     hint=(delta>1.47?'Dive':delta< -1.47?'Rise':to.desc)+' · '+sea.depth.toFixed(1)+' / '+to.depth.toFixed(1)+' m deep'
+    }else if(sea.depth>.47)hint='Rise beside the red boat'
+   }
   }
-  return {...to,hint,aim,angle:bearing148(cam,m,aim),meters:Math.round(gap(m,to)),label:to.desc}
+  return {...to,hint,aim,angle:bearing148(cam,m,aim),meters:Math.round(aim.meters24??gap(m,to)),label:to.desc}
  }
  function launchShip(){
   if(!needsShip()||riding||inside()||sea.wet||gap(m,slip)>2.32)return false;

@@ -1,9 +1,9 @@
+import {greeting} from './entry-art24.js';
 import {signCanvas} from './sign-resolution.js';
-import {letter} from './label-art.js';
 import * as T from './three.js?v=18a1fb25';
 import {coastalKit} from './coast-kit.js';
 import {coastInk} from './coast-finish.js';
-import {sandDisplays,sandSign,welcome,welcomeRise,marquee,dais} from './beach.js?v=7f56554600';
+import {sandDisplays,sandSign,welcome,welcomeRise,welcomeWidth,marquee,dais} from './beach.js?v=7f56554600';
 import {promenadeY} from './promenade-layout.js';
 
 const navy='paint:#113e56',aqua='paint:#308f94',cedar='wood:#ae6039',oak='wood:#dc975b',
@@ -80,32 +80,13 @@ function stanchion(p){
 // Keep the Welcome Center interaction at its existing landmark. Both
 // approaches share a single trim and ink atlas, with no hanging signs.
 function welcomeFace(parent){
- const canvas=signCanvas(900,1080,false,4),g=canvas.getContext('2d');
+ const canvas=signCanvas(1440,1064,false,4),g=canvas.getContext('2d');
  const pos=[],uv=[];
  for(const side of [-1,1]){
   const row=side>0?1:0;
-  g.save();g.translate(0,row*540);
-  const bg=g.createLinearGradient(0,0,0,540);
-  bg.addColorStop(0,'#105366');bg.addColorStop(1,'#082035');g.fillStyle=bg;g.fillRect(0,0,900,540);
-  g.strokeStyle='#ffce80';g.lineWidth=5;g.strokeRect(13,13,874,514);
-  g.font='bold 116px Georgia,serif';
-  letter(g,'Welcome Center',450,133,812,110,'#fff6dc',5);
-  g.font='bold 73px Arial,sans-serif';
-  letter(g,'Map  ·  Tour',450,270,602,74,'#ffdc95',4);
-  g.fillStyle='#167477';g.fillRect(28,352,844,160);
-  g.fillStyle='#ffdc95';g.fillRect(28,347,844,5);g.fillRect(448,380,4,102);
-  // Facing offshore, east is on the left. Facing town, west is on the left.
-  for(const dir of [-1,1]){
-   const text=side<0?(dir<0?'Tiki Bar':'Pier'):(dir<0?'Cottage':'Arena');
-   g.font='bold 73px Arial,sans-serif';
-   letter(g,text,450+dir*153,430,251,71,'#fff8e0',3);
-   g.save();g.translate(450+dir*356,430);g.scale(dir,1);
-   g.strokeStyle='#ffdc95';g.lineWidth=15;g.lineCap='round';g.lineJoin='round';
-   g.beginPath();g.moveTo(-34,0);g.lineTo(34,0);g.moveTo(4,-30);g.lineTo(34,0);g.lineTo(4,30);g.stroke();g.restore()
-  }
-  g.restore();
+  g.save();g.translate(0,row*532);greeting(g,side);g.restore();
   for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
-   pos.push((u-.5)*side*1.662,(v-.5)*.997,side*.084);
+   pos.push((u-.5)*side*(welcomeWidth-.133),(v-.5)*.997,side*.084);
    uv.push(u,(1-row+v)/2)
   }
  }
@@ -175,14 +156,15 @@ export function exhibit(scene){
  const champion=print(fixtures,'Champion',middle,.62,ground+dais.offset+.097,dais.width-.151,.99,960,313);
  const h=kit.build('Welcome Center',welcome.x,promenadeY,welcome.z);h.caster(false);
  for(const s of sides){
-  const x=s*.682;
-  h.box(x,.508+welcomeRise/2,0,.09,1.016+welcomeRise,.108,cedar);
-  h.box(x,.076,0,.164,.153,.155,bronze);
-  h.box(x,.171,0,.148,.041,.149,gold);
+  const x=s*(welcomeWidth/2-.224);
+  h.box(x,.508+welcomeRise/2,0,.14,1.016+welcomeRise,.142,cedar);
+  h.box(x,.138,0,.209,.276,.192,navy);
+  for(const y of [.27,.373,.778+welcomeRise])h.box(x,y,0,.18,.043,.176,gold);
+  for(const side of sides)h.box(x,.558+welcomeRise*.5,side*.075,.048,.37+welcomeRise,.011,oak);
   h.box(x,2.019+welcomeRise,0,.136,.087,.136,oak);
   h.box(x,2.066+welcomeRise,0,.151,.026,.145,gold)
  }
- bevel(h,1.414+welcomeRise,0,1.795,1.128,.068,.076);
+ bevel(h,1.414+welcomeRise,0,welcomeWidth,1.128,.068,.076);
  const greeting=h.finish();
  welcomeFace(greeting);
  function turn(mesh,side,z){

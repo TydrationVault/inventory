@@ -1,3 +1,4 @@
+import {listing} from './entry-art24.js';
 import {addBeachDeck,house20,basin20} from './beach-house20.js';
 import {signCanvas} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
@@ -38,6 +39,30 @@ function plane(parent,mat,w,h,x,y,z){
 function board(lot,tier,name,tint){
  const parent=new T.Group();parent.position.x=signOffsets[tier];lot.add(parent);
  const b=batch(),{box,tube}=b;
+ if(tier===3){
+  // The listing remains at the original clickable height, fully in the
+  // side garden. Both piers align with the existing planting cutouts.
+  parent.name='Beach House · brass listing';
+  for(const x of [-1.62,1.62]){
+   box(x,1.55,-.307,.196,3.1,.204,pine);
+   box(x,1.63,-.2,.131,2.832,.022,wood);
+   box(x,.328,-.307,.285,.656,.279,slate);
+   for(const h of [.655,.764,1.391,2.974,3.084])box(x,h,-.307,.256,.051,.255,gold);
+   box(x,3.102,-.307,.266,.096,.261,cream);
+   tube(x,3.15,-.307,x,3.298,-.307,.18,.038,gold,4)
+  }
+  box(0,2.18,-.268,3.23,1.301,.158,pine);
+  for(const k of [-1,1]){
+   box(0,2.18+k*.618,-.194,3.23,.028,.076,gold);
+   box(k*1.574,2.18,-.193,.041,1.234,.079,gold)
+  }
+  box(0,2.912,-.294,3.651,.147,.285,ink);
+  box(0,2.97,-.292,3.754,.042,.306,gold);
+  box(0,2.85,-.236,3.042,.038,.147,cream);
+  const face=plane(parent,canvas(864,324,(g,w,h)=>listing(g,w,h,name)),3.09,1.16,0,2.18,-.145);
+  face.name='Beach House · FOR SALE';
+  weather(finish(b,parent),'wood');return
+ }
  for(const x of [-1.62,1.62]){
   box(x,1.52,-.29,.15,3.04,.15,cream);
   box(x,.26,-.29,.23,.52,.23,slate);
