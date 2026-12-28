@@ -41,7 +41,7 @@ const newcomers={
 // up on the pier, never from the sand below it.
 export const stops={
  dotGuide:[1.54,73,2.6,'Dot · Arcade host','On the walkway between Pier Supply and the Prize Shop.'],
- juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the free Studio.'],
+ juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the Starter Home.'],
  beachEast:[30,58,4,'Water’s edge','The end of the sand on Kai’s side.'],
  beachWest:[-46,58.6,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
  beachFarWest:[-111,58.8,5,'Far end of the beach','Follow the sand past Mack’s tower to the very end.'],
@@ -72,6 +72,14 @@ function badgeInk(kind){
  const c=document.createElement('canvas');c.width=c.height=128;
  const g=c.getContext('2d'),new_=kind==='new',lock=kind==='lock';
  g.translate(64,64);
+ if(kind==='check'){
+  g.lineCap=g.lineJoin='round';
+  g.beginPath();g.moveTo(-42,1);g.lineTo(-13,32);g.lineTo(44,-34);
+  g.lineWidth=30;g.strokeStyle='#082439';g.stroke();
+  g.lineWidth=19;g.strokeStyle='#ffdc39';g.stroke();
+  g.lineWidth=5;g.strokeStyle='#fff39c';g.stroke();
+  return signInk(c,{transparent:true,depthWrite:false,depthTest:false,fog:false,emissiveIntensity:.7})
+ }
  if(!lock){
   // Same coin as the compass arrow: dark rim, gold or mint face.
   g.beginPath();g.arc(0,0,58,0,2*PI);g.fillStyle='#06263c';g.fill();
@@ -163,17 +171,19 @@ function crew(env,onReady,town){
   for(const id of ORDER){
    const b=marks[id],{mesh}=b;
    const selected=town.aim148&&town.guideKey18;
-   const focus=selected===folk[id].key;
+   const check=town.guideOff17&&town.questPerson===id;
+   if(town.guideOff17?!check:town.tourGuide){mesh.visible=false;continue}
+   const focus=check||selected===folk[id].key;
    if(!b.kind&&!focus){mesh.visible=false;continue}
    const {x,z}=mesh.position,d=Math.hypot(m.x-x,m.z-z);
    // Track the selected story across the bay. Keep secondary badges local
    // so they don't compete with the objective or another mission's arrow.
    const range=focus?350:selected?11:b.kind==='lock'?20:55;
-   const show=!quiet&&!town.guideOff17&&d>(focus?2.25:4.6)&&d<range&&
+   const show=!quiet&&d>(check?-.01:focus?2.25:4.6)&&d<range&&
     !(selected==='surfer'&&(id==='kai'||id==='mack'))&&seen(x,b.y,z,range+12,focus?9:1.7);
    if(mesh.visible!==show)mesh.visible=show;
    if(!show)continue;
-   mesh.material=b.kind?ink[b.kind]:ink.new;
+   mesh.material=check?(ink.check??=badgeInk('check')):b.kind?ink[b.kind]:ink.new;
    mesh.renderOrder=focus?840:815;
    const s=markerScale(cam,mesh.position,.62,focus?29:b.kind==='lock'?14:21,focus?51:38);
    mesh.scale.setScalar(s);
@@ -295,6 +305,7 @@ export function quests517(kit,first){
   st=d;skew=Date.parse(d.now)-Date.now()||0;remember(d);
   quests=list(d.quests).map(normal);by=new Map(quests.map(q=>[q.id,q]));
   choice26=recommendation(by,d.done,d.last_story||recent26);
+  town.questPerson=(tracked()||choice26)?.person||null;
   // Server stop identities supersede this device's cache, including after a
   // reset or a visit made on another device. Older cards still use the cache.
   for(const q of quests)if(q.state==='active')for(const s of q.steps)if(tour(s)){
@@ -512,7 +523,7 @@ export function quests517(kit,first){
    return {q:t,title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key}
   }
   const n=opening();
-  if(n)return {q:n,title:n.id==='kai-01'?'Follow the gold trail to Kai':nameOf(n.person)+' has a story for you',sub:'“'+n.title+'” · '+pay(n.reward),key:folk[n.person].key};
+  if(n)return {q:n,title:n.id==='kai-01'?'Meet Kai at Surf School':nameOf(n.person)+' has a story for you',sub:'“'+n.title+'” · '+pay(n.reward),key:folk[n.person].key};
   const wait=quests.filter(q=>q.state==='wait'&&q.opens_at).sort((a,b)=>opensAt(a)-opensAt(b))[0];
   if(wait)return {q:wait,title:'“'+wait.title+'” opens soon',sub:'With '+nameOf(wait.person),clock:wait};
   return {title:'Every page is full',sub:st.book?.all_done||'All nine people know your name.'}
@@ -648,7 +659,7 @@ export function quests517(kit,first){
   line=line.replace(/^Tap the bag/i,'Tap Menu → Backpack')
    .replace(/^Bag, /,bag+', ')
    .replace(/(At home )tap Home menu/,'$1tap Menu → Home menu')
-   .replace(/^Tap Guide to/,'Tap Menu → Guide to')
+   .replace(/^Tap Guide to/,'Tap Menu → Tutorials to')
    .replace(/^Tap your dog or the paw/,'Tap your dog or Menu → My dogs')
    .replace(/^Select your dog or the paw/,'Choose your dog or Menu → My dogs')
    .replace(/^Open Map,/,menu('Map','Press {menu} → Quick → Boardwalk map')+',')
@@ -700,7 +711,7 @@ export function quests517(kit,first){
  }
  function follow(q){
   if(!st||st.tracked===q.id)return;
-  st.tracked=q.id;fold(false);hud(true);
+  st.tracked=q.id;town.questPerson=q.person;fold(false);hud(true);
   return rawRpc('quest517_track',{p_quest:q.id}).then(()=>{},()=>{})
  }
  function lockLine(p){
@@ -864,8 +875,7 @@ export function quests517(kit,first){
  function direct18(n){
   hideTalk18(null);
   if(n.q&&['active','ready'].includes(n.q.state))follow(n.q);
-  S.coast?.visible?.(true);fold(false);
-  if(town.questPath27&&!town.questPath27.on)town.questPath27.toggle();
+  fold(false);
   if(n.key)track(n.key);
   else{close();lead517(null);hud(true)}
  }
@@ -887,7 +897,7 @@ export function quests517(kit,first){
     'Walk with WASD. Drag to look around. Press E to interact and Space to jump.';
    for(const [icon,title,detail] of [
     ['compass','Move and explore',controls],
-    ['flag','Follow a story','Choose Active, then Show Me the Way. Follow the gold trail. Come back to the character to collect your reward.'],
+    ['flag','Follow a story','Choose Active, then Show Me the Way. Turn Tutorials on in Menu for gold arrows, or off for a yellow check above your quest giver. Return to collect your reward.'],
     ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use Menu for Map, Backpack, Emotes and Controls. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
     ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Earn Pearls through stories and use them for special rewards.'],
     ['game','On the pier','Play carnival games, go fishing or try a prize wheel. Visit the Vault at the far end.'],
@@ -1194,9 +1204,9 @@ export function quests517(kit,first){
   drill();
   const busyNow=!st||!loose()||!!A.flag('fishing')||!!S.request||!!S.petGuide||!!town.entering;
   voices.tick(busyNow);
-  const explore=!tracked()&&list(st?.done).includes('juniper-01')&&!kit.errand?.()?.on;
+  const explore=!tracked()&&!opening()&&list(st?.done).includes('juniper-01')&&!kit.errand?.()?.on;
   const inactive=busyNow||explore||root.classList.contains('vl-on');
-  const hide=inactive||!!S.navOff;
+  const hide=inactive||!!S.navOff||!!town.tourGuide;
   if(tray.hidden!==hide){tray.hidden=hide;root.classList.toggle('q517-on',!hide);if(!hide){place();watch()}}
   if(world)world.quiet=!!root.querySelector('.bw512-tour,.bw513-live');
   if(inactive)return;
@@ -1493,9 +1503,10 @@ export function quests517(kit,first){
  // tracked story when one round is eligible for more than one active quest.
  function round26(game){
   if(!alive()||!booths26.includes(game))return null;
-  const legacy={'dot-01':['rings',4],'dot-02':['cans',6],'dot-04':['hoops',4],'dot-05':['rings']};
+  const legacy={'dot-02':['cans',6],'dot-04':['hoops',4],'dot-05':['rings']};
   for(const q of [tracked(),...quests]){
-   if(q?.state!=='active')continue;
+   // Ticket Hustle counts cumulative earnings across games, never a score per round.
+   if(q?.state!=='active'||q.id==='dot-01')continue;
    for(const s of q.any_order?q.steps:[current(q)]){
     if(!s||s.done)continue;
     for(const w of list(s.ways)){
@@ -1532,6 +1543,7 @@ export function quests517(kit,first){
   return Date.now()-latch.shownAt>=4500
  }
  return {hud,talk,book,howto,opened,wire,setting,guide18,hideTalk18,celebrate18,refresh:()=>soon(),
+  done:()=>[...list(st?.done)],
   // A player's Sit and Biscuit's Sit cue are separate story actions.
   biscuit27(){
    const q=tracked(),s=q?.state==='active'?current(q):null;
@@ -1565,7 +1577,7 @@ export function quests517(kit,first){
    const first=by.get('kai-01'),errand=kit.errand?.();
    if(first&&['open','active','ready'].includes(first.state)&&(!t||t===first)&&
       !S.navTouched&&!S.v.world?.surf?.patrol?.rented&&!(errand?.on&&errand.state!=='offer')){
-    S.coast?.visible?.(true);fold(false);
+    fold(false);
     lead517(aim(first)||folk.kai.key);hud(true);return
    }
    if(!t){

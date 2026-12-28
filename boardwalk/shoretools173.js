@@ -38,17 +38,17 @@ async function display(where,mode,options={}){
   }
   if(shop){
    for(const t of [1,2]){
-    const price=t===1?850:2400,owned=tier>=t;
+    const price=t===1?2500:5000,owned=tier>=t;
     const el=card(wrap,'finder'+t,kitName(t)+(owned?'  ✓':''),t===1?'Sweep either beach for coins, keys and rings. Listen for faster pulses.':'Upgrade for more range and a second tone over deep finds, including gold chains and diamond rings. Still finds shallow targets.');
     if(!owned)act(el,(tier<t-1?'Scout required · ':t===1?'Buy · ':'Upgrade · ')+fmt(price)+' tickets',()=>trade('buy',{tier:t,price}),tier<t-1||h.tickets<price,true)
    }
   }
   if(bag){
    const el=card(wrap,'finder'+tier,kitName(tier),'Walk on dry sand. Sweep with the mouse, a swipe or the right stick. Drag with the mouse to look around. Hold steady at the fastest tone, then tap Dig or press Jump.');
-   act(el,'Start sweep',()=>options.start(h),h.today>=1500)
+   act(el,'Start sweep',()=>options.start(h),h.today>=500)
   }
   if((bag||shop)&&tier){
-   wrap.append(node('small','Daily finds · '+fmt(h.today)+' / 1,500 tickets · Resets at midnight Eastern'));
+   wrap.append(node('small','Daily finds · '+fmt(h.today)+' / 500 tickets · Resets at midnight Eastern'));
    const el=card(wrap,'ticket','Finds pouch · '+fmt(h.owed)+' tickets',Object.entries(h.bag).map(([k,n])=>k+' × '+n).join('  ·  ')||(bag?'Sell your finds at Pier Supply.':'On the sand, open My bag → Gear and select your detector.'));
    if(shop&&h.owed)act(el,'Sell all · '+fmt(h.owed)+' tickets',()=>trade('sell',{price:h.owed}),false,true);
    if(bag&&h.owed)wrap.append(node('small','Sell at Pier Supply → Treasure.'))

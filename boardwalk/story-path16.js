@@ -1,12 +1,13 @@
 // Ground routes follow the same turns and walkable surfaces as the compass.
-import {goldLine24} from './gold-line24.js';
+import {goldLine24,breath24} from './gold-line24.js';
 import {houseRoute24} from './house-route24.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {sandRise} from './coast-tide.js';
 import {surface} from './land.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
-export const introductions=['kai-01','mack-01','dot-01','coco-01','rook-01','juniper-01','pip-01','marlow-01','rosie-01'];
+export const introductions=['kai-01','mack-01','juniper-01','dot-01','coco-01','rook-01','pip-01','marlow-01','rosie-01'];
+const firstSteps=['kai-01','mack-01','juniper-01','juniper-02','dot-01','coco-01','rook-01'];
 const teachers=introductions.map(id=>id.split('-')[0]);
 export function recommendation(by,done=[],lastId){
  // Offers are eligibility-checked by the server. A locked or timed story is
@@ -17,6 +18,12 @@ export function recommendation(by,done=[],lastId){
  }
  const open=[...by.values()].filter(q=>q.state==='open'&&!finished.has(q.id));
  const main=open.filter(q=>!q.optional),pool=main.length?main:open;
+ // The first decorating lesson follows the home visit, even though both
+ // are Juniper's. Later recommendations rotate between different people.
+ for(const id of firstSteps){
+  const next=pool.find(q=>q.id===id);
+  if(next)return next
+ }
  const prev=lastId?.split('-')[0],start=teachers.indexOf(prev)+1;
  const rank=q=>(teachers.indexOf(q.person)-start+teachers.length)%teachers.length;
  const fresh=pool.filter(q=>q.person!==prev),choices=fresh.length?fresh:pool;
@@ -69,7 +76,7 @@ export function trail16(root,env,town){
   if(d<=1.8)return;
   const u=path?1:Math.min(1,9/d),x=m.x+dx*u,z=m.z+dz*u;
   const ground=end.y??surface(x,z,m.y)?.[0]??0;
-  mat.opacity=reduce.matches?.93:.84+.13*Math.cos(t*3.2);
+  mat.opacity=breath24(t,reduce.matches);
   pose.position.set(x,ground+1.65,z);
   const size=faceMarker(pose,env.cam,.45,26,48);
   pose.position.y+=size*.16;pose.rotateZ(Math.PI);

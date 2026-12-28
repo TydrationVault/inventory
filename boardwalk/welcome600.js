@@ -1,0 +1,263 @@
+/* Welcome tour. Only server receipts advance the pier route. Local preferences
+   remember dismissed tips, never authorize inventory or payment. */
+window.startWelcome6=function({game,sb,hub,me,sync,logout}){
+ const api=game.api,visit=()=>game._.S,guest=window.BWGuest;
+ const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
+ const button=(name,fn,cls)=>{const el=node("button",name,cls);el.type="button";if(typeof fn==="function")el.onclick=fn;return el};
+ const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
+ const remember=(k,t="1")=>{try{localStorage.setItem(k,t)}catch{}};
+ const qs=s=>document.querySelector(s);
+ const prefs=k=>"bw6."+api.me()+"."+k;
+ const enabled=()=>window.BWTutorial?.enabled()===true;
+ const active=new Set();
+ let session=crypto.randomUUID(),tip=null,tour=null,toastTimer,busy=false;
+ function track(action,product="",qty=0){
+  if(!api.me())return;
+  Promise.resolve(sb.rpc("bw_metric600",{p_visit:session,p_event:action,p_detail:product,p_qty:Number.isSafeInteger(qty)?qty:0})).catch(()=>{})
+ }
+ function toast(text,cheer=false){
+  document.querySelector(".bw6-toast")?.remove();
+  const note=node("div",text,"bw6-toast");note.setAttribute("role","status");
+  (document.querySelector("dialog[open]")||document.body).append(note);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>note.remove(),4800);
+  if(cheer){
+   window.BWBag?.confetti10?.(visit()?.el);
+   try{
+    const audio=api.audio();if(!audio||api.get("muted"))return;
+    const oscillator=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
+    oscillator.frequency.setValueAtTime(620,t);oscillator.frequency.exponentialRampToValueAtTime(1240,t+.16);
+    gain.gain.setValueAtTime(.16*api.get("effects")*api.get("master")/10000,t);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.42);
+    oscillator.connect(gain).connect(audio.destination);oscillator.start();oscillator.stop(t+.44)
+   }catch{}
+  }
+ }
+ function dialog(title,cleanup,soft=false){
+  const d=node("dialog",null,"bw6-dialog"+(soft?" bw6-soft":""));
+  const head=node("header"),body=d.body=node("div",null,"bw6-body"),x=button("×",()=>d.close(),"bw6-x");
+  d.setAttribute("aria-label",title);x.setAttribute("aria-label","Close");
+  head.append(node("h2",title),x);d.append(head,body);
+  const v=visit();
+  if(document.pointerLockElement)document.exitPointerLock?.();
+  const held="bw6-"+crypto.randomUUID();
+  const hold=on=>{if(v&&v===visit())api.hold(held,on)};
+  active.add(d);document.body.append(d);
+  if(soft){
+   d.addEventListener("focusin",()=>hold(true));
+   d.addEventListener("focusout",()=>queueMicrotask(()=>hold(d.contains(document.activeElement))));
+   d.show();document.activeElement?.blur()
+  }else{hold(true);d.showModal()}
+  d.addEventListener("close",()=>{active.delete(d);hold(false);d.remove();cleanup?.()},{once:true});
+  d.addEventListener("keydown",e=>{if(soft&&e.key==="Escape")d.close();e.stopPropagation()});
+  return d
+ }
+ function clearDialogs(){for(const d of active)d.close()}
+ function inventory(){window.bwVaultInventory144?.({})}
+ const {shop,resume}=window.makeShop6({visit,api,sb,hub,node,button,dialog,toast,account,track,inventory,sync});
+ function formError(error){return typeof error?.message==="string"&&error.message.length<180?error.message:"Couldn’t finish that request. Try again."}
+ function account(mode="auto",after){
+  if(busy)return;
+  clearDialogs();
+  if(mode==="auto")mode=guest.isGuest()?"create":"mine";
+  if(mode==="mine"){
+   const d=dialog("My Account");
+   d.body.append(node("h3",me()?.username),button("Edit Your Avatar",()=>{d.close();avatar()}),
+    button("My Vault",()=>{d.close();inventory()}),button("Sign out",async()=>{d.close();await logout();location.replace("./")}));
+   return
+  }
+  const save=mode==="save",reg=mode!=="login";
+  const d=dialog(save?"Save Your Progress & Loot!":reg?"Create Account":"Welcome back",()=>{if(!game.on&&!busy&&!after&&!document.querySelector("dialog[open]"))location.replace("./")},save);
+  d.classList.add("bw6-account");
+  const f=node("form"),err=node("p",null,"bw6-error");err.setAttribute("role","alert");
+  if(reg)d.body.append(node("p",after?"Create an account first so your purchase stays with you.":"Make a quick account to keep your items, tickets and quests. Guest progress can be lost when you leave."));
+  else if(guest.isGuest()&&me())d.body.append(node("p","Signing in switches to your saved character. Temporary loot stays with the guest."));
+  function field(label,name,type,auto){
+   const l=node("label",label),i=node("input");Object.assign(i,{name,type,autocomplete:auto,required:true});
+   if(type!=="password"){i.autocapitalize="none";i.spellcheck=false}
+   l.append(i);f.append(l);return i
+  }
+  const email=reg?field("Email","email","email","email"):null,user=field("Username","username","text","username"),pass=field("Password","password","password",reg?"new-password":"current-password");
+  const submit=button(reg?"Create Account":"Sign in",null,"bw6-gold");submit.type="submit";
+  f.append(err,submit);d.body.append(f);
+  if(me()&&guest.isGuest())d.body.append(button("Continue as Guest",()=>{d.close();track("save_later")}));
+  if(!reg){
+   const forgot=node("a","Forgot password?");forgot.href="game.html?forgot=1";d.body.append(forgot)
+  }
+  d.body.append(button(reg?"Already registered? Sign in":"Create a new account",()=>account(reg?"login":"create",after),"bw6-link"));
+  f.onsubmit=async e=>{
+   e.preventDefault();if(busy)return;busy=true;submit.disabled=true;err.textContent="";
+   d.oncancel=e=>e.preventDefault();d.querySelectorAll("button").forEach(b=>b.disabled=true);
+   try{
+    const uid=api.me();
+    if(reg){
+     if(!me())await guest.start();
+     await guest.register({username:user.value.trim(),password:pass.value,email:email.value.trim()});
+     track("registered")
+    }else await guest.signIn({username:user.value.trim(),password:pass.value});
+    pass.value="";d.close();await Promise.allSettled([sync(),tour?.refresh()]);
+    if(uid&&uid!==api.me()&&game.on){
+     if(after)sessionStorage.setItem("bw6.returnShop","1");
+     location.replace("game.html?join=1");return
+    }
+    if(!game.on)await join();
+    toast(reg?"Congrats, welcome to The Boardwalk!":"Welcome back!",true);
+    if(after)setTimeout(after,120)
+   }catch(ex){err.textContent=formError(ex)}
+   finally{busy=false;d.oncancel=null;d.querySelectorAll("button").forEach(b=>b.disabled=false)}
+  };
+  if(!save)(email||user).focus()
+ }
+ function avatar(){visit()?.welcome6?.avatar()}
+ function removeTip(){
+  tip?.remove();tip=null;
+  qs(".bw6-point")?.classList.remove("bw6-point")
+ }
+ function say(key,title,copy,actions=[],target,animate){
+  const parent=visit()?.el;if(!parent||!enabled())return;
+  if(tip?.dataset.key===key&&tip.isConnected)return;
+  removeTip();tip=node("aside",null,"bw6-tip");tip.dataset.key=key;tip.setAttribute("aria-live","polite");
+  if(target){const t=parent.querySelector(target);if(t){t.classList.add("bw6-point");t.scrollIntoView({block:"nearest"})}}
+  if(animate){
+   const hand=node("span",null,"bw6-hand "+animate);
+   hand.innerHTML='<svg viewBox="0 0 48 56" fill="#ffefd2" stroke="#643c26" stroke-width="2.6" stroke-linejoin="round"><path d="M16 27V7a4 4 0 0 1 8 0v14a4 4 0 0 1 8 0v3a4 4 0 0 1 7 2v2a4 4 0 0 1 6 3v9l-7 12H19L4 33c-3-6 3-9 7-5l5 5z"/></svg>';
+   tip.append(hand)
+  }
+  tip.append(node("b",title),node("span",copy));
+  for(const [label,cb] of actions)tip.append(button(label,()=>{removeTip();cb()}));
+  parent.append(tip)
+ }
+ const stops=[
+  ["prize","wheel516","Spin the Prize Wheel","Walk forward and follow the arrows. Win tickets and your first vault."],
+  ["vault","vaultlive","Open your free vault","Choose Normal Item, then Open saved. Watch your first prize appear."],
+  ["item","itemwheel517","Spin the Item Wheel","Win a wearable. Choose Wear to try it on."]
+ ];
+ const tabs=[
+  ["Sound","Proximity voice is on by default after the waiting period. Your mic starts on push to talk. Mute or adjust audio here. Use Players to mute, block or report someone."],
+  ["Camera","Adjust swipe, mouse and controller sensitivity."],
+  ["Display","Try lighter graphics if movement feels slow."],
+  ["Controls","Check key bindings and customize your controller."],
+  ["Quick","Open your bag, wallet and other shortcuts here."]
+ ];
+ function mount(v){
+  if(tour?.v===v)return;
+  unmount();session=crypto.randomUUID();
+  const t=tour={v,start:performance.now(),step:null,rev:0,next:0,flags:{},menu:0};
+  const live=()=>tour===t&&visit()===v&&v.inside;
+  const seen=k=>read(prefs(k))==="1";
+  const mark=k=>{remember(prefs(k));removeTip()};
+  const dismiss=k=>[["Got it",()=>mark(k)]];
+  const touch=()=>window.BWPad?.mode()==="touch"||matchMedia("(pointer:coarse)").matches;
+  const isPad=()=>window.BWPad?.mode()==="pad";
+  const root=v.el;
+  const shopButton=button("Shop",()=>shop(),"bw6-shop");
+  shopButton.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16l1 13H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg>Shop';
+  root.append(shopButton);t.launch=shopButton;
+  track("entered");resume();
+  try{if(sessionStorage.getItem("bw6.returnShop")){sessionStorage.removeItem("bw6.returnShop");shop()}}catch{}
+  t.refresh=async()=>{
+   if(!live())return;
+   const rev=++t.rev;
+   try{
+    const data=await guest.status();if(!live()||rev!==t.rev||!data)return;
+    t.flags=data;t.next=performance.now()+12000;
+    if(!data.intro||data.hustle&&!data.guest)t.next=Infinity;
+    update()
+   }catch{if(live())t.next=performance.now()+5000}
+  };
+  t.input=(moving,run,looking)=>{
+   if(!enabled()||!live()||!t.flags.intro||!api.free()||!tip)return;
+   if(tip.dataset.key==="move"&&(touch()&&!isPad()?run:moving)){mark("move");track("move");return}
+   if(tip.dataset.key==="look"&&looking){mark("look");track("look")}
+  };
+  t.saved=()=>{if(t.flags.mack){mark("avatar");t.upsell=true}};
+  t.changed=()=>{t.next=performance.now()+100};
+  t.stepMenu=()=>{
+   if(!v.menu)return false;
+   if(!t.menu)t.menu=1;
+   const i=t.menu-1,tab=tabs[i];
+   if(!tab)return false;
+   if(tip?.dataset.key!=="settings"+i)root.querySelector("#bw-tab-"+i)?.click();
+   const skip=()=>{mark("settings");t.menu=0};
+   say("settings"+i,tab[0],tab[1],[[i===4?"Done":"Next",()=>i===4?skip():t.menu++],["Dismiss",skip]],"#bw-tab-"+i);return true
+  };
+  const now=()=>performance.now();
+  function update(){
+   if(!live())return;
+   const f=t.flags,ctrl=window.BWTutorial;
+   const blocked=Array.from(active).some(d=>d.open)||document.querySelector("dialog[open]")||v.win||v.award10||root.querySelector(".bw513-live,.bw511-arcade,.bw512-tour");
+   shopButton.hidden=!!(blocked||v.menu||root.classList.contains("choosing18")||window.hall516?.fighting||root.querySelector(".bw-load:not([hidden])"));
+   if(!ctrl)return;
+   const stop=stops.find(([k])=>!f[k]);
+   const guide=f.intro&&enabled();
+   const route=guide&&stop?stop[1]:null;
+   if(t.step!==route||t.ctrl!==ctrl){ctrl.route(route);t.step=route;t.ctrl=ctrl;if(route)track("stop",route)}
+   if(!f.intro||blocked||document.hidden){removeTip();return}
+   if(!guide){removeTip();return}
+   if(v.menu){
+    if(f.kai&&!seen("settings"))t.stepMenu();else removeTip();
+    return
+   }
+   if(t.menu){mark("settings");t.menu=0}
+   if(!api.free()){removeTip();return}
+   if(f.guest&&!seen("save")&&(f.kai||now()-t.start>=180000)){
+    mark("save");track("save_shown");account("save");return
+   }
+   if(stop){
+    const [k,id,title,info]=stop;
+    return say(id,title,ctrl.at(id)?(touch()?"Tap the station button. ":"Press E to interact. ")+info:info)
+   }
+   if(!seen("controller")&&!f.kai)return say("controller","Controller support","Playing on PC? You can plug in and play with a controller anytime!",[["Start my first quest",()=>{mark("controller");t.changed()}]]);
+   if(!f.kai){
+    if(!t.started&&typeof guest.beginKai==="function"){
+     t.started=true;guest.beginKai().then(t.changed).catch(()=>{if(live())setTimeout(()=>t.started=false,6000)})
+    }
+    const mobile=touch()&&!isPad();
+    if(!seen("move"))return say("move","On your way to Kai",isPad()?"Move the left stick to walk.":mobile?"Hold the joystick forward for 3 seconds to auto-run. Lift your finger to keep running.":"Press W, A, S or D to walk.",[["Skip",()=>mark("move")]],null,mobile?"drag":"");
+    if(!seen("look"))return say("look","Look around",isPad()?"Turn with the right stick.":mobile?"Swipe on the right to turn the camera.":"Drag with the mouse to turn your camera.",[["Skip",()=>mark("look")]],null,mobile?"swipe":"");
+    removeTip();return
+   }
+   const menuOpen=root.querySelector(".toggle18")?.getAttribute("aria-expanded")==="true";
+   if(!f.mack&&!seen("settings"))return say("menu"+menuOpen,"On your way to Mack",menuOpen?"Choose Settings to adjust voice, sound and controls.":"Open Menu for a quick settings tour.",[["Dismiss",()=>mark("settings")]],menuOpen?'[data-feature="settings"]':".toggle18");
+   if(f.mack&&!seen("avatar"))return say("avatar"+menuOpen,"Make your look your own","Choose Menu → Edit Your Avatar. Pick a style and save it.",[["Later",()=>mark("avatar")]],menuOpen?'[data-feature="edit6"]':".toggle18");
+   if(t.upsell)return say("outfits","New looks and décor","Did you know you can buy Normal & Premium Vaults anytime in the Shop, on the pier, or from your inventory for new outfits and house decor?",[["Shop",()=>{t.upsell=false;shop("Vaults")}],["Got it",()=>t.upsell=false]]);
+   if(f.mack&&!f.decor&&!seen("home"))return say("home","Meet Juniper on Shore Street","Your Starter Home is free. Enter and open Displays to place your first item.",[["Preview homes",()=>{mark("home");shop("Homes")}],...dismiss("home")]);
+   if(f.decor&&!f.hustle&&f.quests?.["dot-01"]&&!seen("tickets"))return say("hustle","Ticket Hustle","Did you know you can buy Tickets anytime in the Shop—starting at $0.99?",[["Ticket Shop",()=>{mark("tickets");shop("Tickets")}],["Keep earning",()=>mark("tickets")]]);
+   removeTip()
+  }
+  t.pulse=now();t.update=update;t.timer=setInterval(()=>{
+   if(!live()||document.hidden)return;
+   if(now()-t.pulse>=60000){t.pulse=now();track("play")}
+   if(now()>t.next){t.next=Infinity;t.refresh()}
+   const done=window.BWTutorial?.done()?.length;
+   if(t.done!==done){t.done=done;t.changed()}
+   update()
+  },240);
+  t.refresh()
+ }
+ function unmount(){
+  if(!tour)return;
+  clearInterval(tour.timer);tour.launch?.remove();tour=null;removeTip();clearDialogs()
+ }
+ window.addEventListener("bw-tutorial-change",()=>{removeTip();tour?.update()});
+ api.on("in",(_,v)=>mount(v));api.on("out",unmount);
+ const errorScreen=err=>{
+  const landing=document.getElementById("welcomeBoot");
+  landing.hidden=false;landing.replaceChildren(node("h2","Couldn’t reach the pier"),node("p",formError(err)),button("Try again",()=>join()),button("Back",()=>location.replace("./")))
+ };
+ async function join(){
+  const landing=document.getElementById("welcomeBoot");
+  try{
+   if(!me())await guest.start();
+   if(!me()?.id)throw Error("Couldn’t start your player. Please try again.");
+   history.replaceState(history.state,"","game.html?join=1");
+   game.enter();if(!game.on)throw Error("Please reload to enter.");
+   landing.hidden=true
+  }catch(error){errorScreen(error)}
+ }
+ async function boot(){
+  const query=new URLSearchParams(location.search);
+  if(!query.has("join")&&!query.has("signin6"))return;
+  if(query.has("signin6")&&(!me()||guest.isGuest()))account("login");else await join()
+ }
+ window.BW6={account,shop,avatar,boot,join,track,input:(...a)=>tour?.input(...a),saved:()=>tour?.saved(),changed:()=>tour?.changed(),intro:()=>tour?.flags,inventory};
+};

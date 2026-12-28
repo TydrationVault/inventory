@@ -127,7 +127,7 @@ export function neighborhood(env){
   if(supplyArc.near(m,2.16,2.93))return station('market','Pier Supply');
   if(!town.offPets&&petArc.near(m,2.16,2.93))return station('trainer',town.people517?'Pet Trainer · Rosie':'Pet Trainer');
   if(m.z< -22.55&&!town.offHomes){
-   for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6||Math.abs(m.x-sx[i]-signOffsets[i])<1.7)return station('house',i===1?'Free Studio':i===2?'Cottage':'Beach House',{key:keys[i]})
+   for(let i=1;i<4;i++)if(Math.abs(m.x-sx[i])<4.6||Math.abs(m.x-sx[i]-signOffsets[i])<1.7)return station('house',i===1?'Starter Home':i===2?'Cottage':'Beach House',{key:keys[i]})
   }
   return null
  }

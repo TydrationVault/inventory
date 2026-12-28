@@ -1847,8 +1847,6 @@ export function arenaFacade(env){
  function hallMenu(){
   card('Arena menu');
   if(window.quests517)lane(['Harbor Book',()=>{hide();window.quests517?.book()},'How to Play',()=>{hide();window.quests517?.howto?.()}]);
-  const route=api.questPath27;
-  if(route)btn(menu,'Quest path · '+(route.on?'On':'Off'),()=>{hide();route.toggle()},'wide');
   btn(menu,'Players',showPlayers12,'wide');
   btn(menu,'Voice settings',()=>{hide();api.voiceSettings()},'wide');
   btn(menu,'1v1 · Challenge a player',()=>duels(),'wide gold');

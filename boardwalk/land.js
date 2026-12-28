@@ -11,7 +11,7 @@ import {tikiSpot,onHubWalk,beachToys} from './hub-layout.js';
 const barX=tikiSpot.x,barZ=tikiSpot.z;
 const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
 const barRamp=[barX-.8,barX+.8,barZ+3.04,barZ+5.4];
-export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75]];
+export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75],[0,-3.85],[-1.42,-3.85],[1.42,-3.85]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export {risers,flights,promenadeY,underpassStart,pierStairs};
 export const lift517=z=>rampHeight(z)-2;

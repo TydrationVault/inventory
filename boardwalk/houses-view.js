@@ -21,7 +21,7 @@ const cream=0xfff5de,pearl=0xe6edf0,slate=0x334f66,ink=0x16324b,
 export const penthouseDeck=house20.y;
 export const signOffsets=[0,-4.55,4.55,4.55];
 const lots=[
- [1,43,'Free Studio',0x168283],
+ [1,43,'Starter Home',0x168283],
  [2,-43,'Cottage',0x33608c],
  [3,0,'Beach House',0x16314b]
 ];

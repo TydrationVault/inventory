@@ -1,81 +1,100 @@
-// One continuous, reusable ribbon per active scene. Distance-based UVs
-// keep the arrows travelling toward the destination around every corner.
+// One draw call per scene. Each quad is an independent chevron. Nothing joins
+// adjacent arrows, including behind railings, at corners or in reduced motion.
 import * as T from './three.js?v=18a1fb25';
 import {markerLayer} from './guide-markers18.js';
 
+export const breath24=(seconds,still=false)=>still?1:.55+.45*Math.cos(seconds*Math.PI*2/2.6);
 export function goldLine24(root,ground){
- const cap=2048,xyz=new Float32Array(cap*6),uv=new Float32Array(cap*4),index=[];
- for(let i=0;i<cap*2-2;i+=2)index.push(i,i+1,i+2,i+2,i+1,i+3);
+ const cap=512,xyz=new Float32Array(cap*12),uv=new Float32Array(cap*8),indices=[];
+ for(let i=0;i<cap;i++){
+  const a=i*4;
+  indices.push(a,a+1,a+2,a+2,a+1,a+3);
+  uv.set([-1,-1,1,-1,-1,1,1,1],8*i)
+ }
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(xyz,3));
  geo.setAttribute('uv',new T.BufferAttribute(uv,2));
- geo.setIndex(index);geo.setDrawRange(0,0);
+ geo.setIndex(indices);geo.setDrawRange(0,0);
  const mat=new T.ShaderMaterial({
-  side:T.DoubleSide,uniforms:{travel:{value:0},ink:{value:1}},
-  vertexShader:`varying vec2 path;
-   void main(){path=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec2 path;uniform float travel;uniform float ink;
+  side:T.DoubleSide,uniforms:{ink:{value:1}},
+  vertexShader:`varying vec2 arrow;
+   void main(){arrow=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 arrow;uniform float ink;
    void main(){
-    float edge=abs(path.x),aa=min(.23,fwidth(edge));
-    float a=fract((path.y-travel+edge*.16)/1.85);
-    float tip=(1.-smoothstep(.026,.045,abs(a-.5)))*(1.-smoothstep(.55,.71,edge))
-              *(1.-smoothstep(.04,.18,fwidth(path.y)));
-    vec3 col=mix(vec3(1.,.84,.035),vec3(1.,.67,.025),smoothstep(.16,.7,edge));
-    col=mix(col,vec3(.47,.26,.015),smoothstep(.74-aa,.82+aa,edge));
-    gl_FragColor=vec4(mix(col,vec3(1.,1.,.97),tip),.96*ink*(1.-smoothstep(.96-aa,1.,edge)));
+    // Distance from the nearer arm, including its rounded cap.
+    vec2 offset=vec2(abs(arrow.x),arrow.y-.43),arm=vec2(.67,-.86);
+    float d=length(offset-arm*clamp(dot(offset,arm)/dot(arm,arm),0.,1.));
+    float aa=clamp(fwidth(d)*.6,.014,.15);
+    float core=1.-smoothstep(.102-aa,.102+aa,d);
+    float gold=1.-smoothstep(.182-aa,.182+aa,d);
+    float edge=1.-smoothstep(.219-aa,.219+aa,d);
+    float glow=.33*(1.-smoothstep(.15,.32,d));
+    float alpha=max(glow,edge)*ink;
+    if(alpha<.002)discard;
+    vec3 col=mix(vec3(1.,.78,.15),vec3(.31,.18,.02),edge);
+    col=mix(col,vec3(1.,.78,.12),gold);
+    gl_FragColor=vec4(mix(col,vec3(1.,.995,.87),core),alpha);
    }`
  });
  const mesh=markerLayer(new T.Mesh(geo,mat),809);
- mesh.name='Quest • full route';mesh.visible=mesh.frustumCulled=false;root.add(mesh);
- // 5.18.29. The line lies on the floor. Where a deck, a rail or the player
- // is in front, a faint trace stays so the way is never lost.
+ mesh.name='Quest • wayfinding arrows';mesh.visible=mesh.frustumCulled=false;root.add(mesh);
  mat.depthTest=true;mat.polygonOffset=true;mat.polygonOffsetFactor=-2;mat.polygonOffsetUnits=-6;
- const veil=mat.clone();veil.uniforms.ink.value=.2;veil.uniforms.travel=mat.uniforms.travel;veil.depthFunc=6;
- const trace=new T.Mesh(geo,veil);trace.name='Quest • hidden route';trace.renderOrder=808;trace.frustumCulled=false;
- mesh.add(trace);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let stamp=-1,px,py,pz,prev='',tx,ty,tz;
  function hide(){mesh.visible=false}
  function draw(t,m,points){
   if(!points||points.length<2)return hide();
-  mat.uniforms.travel.value=reduced.matches?0:(t*1.37)%185;
+  mat.uniforms.ink.value=breath24(t,reduced.matches);
   const last=points.at(-1);
   if(mesh.visible&&tx===last.x&&ty===last.y&&tz===last.z&&t>=stamp&&t-stamp<.04)return;
-  let length=0,signature='';
+  // Track the actual feet even between route samples. Distances measured from
+  // the destination keep the chevrons stationary as the player walks forward.
+  const start={...points[0],x:m.x,z:m.z},legs=[];
+  let length=0,signature=String(!!start.under)+String(!!start.water);
   for(let i=1;i<points.length;i++){
-   const p=points[i],q=points[i-1];
-   length+=Math.hypot(p.x-q.x,p.z-q.z);
-   signature+=p.x+','+p.y+','+p.z+','+!!p.water+','+!!p.under+'|'
+   const a=i===1?start:points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+   if(len<.001)continue;
+   signature+='|'+[b.x,b.y,b.z,b.under,b.water,b.jump];
+   legs.push({a,b,dx,dz,len,at:length});length+=len
   }
-  if(!Number.isFinite(length)||length<.15||points.length>=cap)return hide();
-  if(mesh.visible&&signature===prev&&Math.hypot(m.x-px,m.z-pz,m.y-py)<.06)return;
+  if(!Number.isFinite(length)||length<.35)return hide();
+  if(mesh.visible&&signature===prev&&Math.hypot(m.x-px,m.z-pz,m.y-py)<.045)return;
   stamp=t;px=m.x;py=m.y;pz=m.z;prev=signature;tx=last.x;ty=last.y;tz=last.z;
-  let n=0,run=0,ux=0,uz=0,under=!!points[0].under;
-  const pitch=Math.max(.36,(length+Math.hypot(px-points[0].x,pz-points[0].z))/(cap-points.length));
-  for(let i=1;i<points.length;i++){
-   const p=points[i-1],q=points[i],x=i===1?px:p.x,z=i===1?pz:p.z;
-   const dx=q.x-x,dz=q.z-z,len=Math.hypot(dx,dz);
-   if(len<.001){under=q.under??false;continue}
-   const vx=-dz/len,vz=dx/len,steps=Math.ceil(len/pitch);
-   for(let j=0;j<=steps&&n<cap;j++){
-    if(j===steps&&i<points.length-1)break;
-    const u=j/steps,r=run+u*len,X=x+dx*u,Z=z+dz*u;
-    const y=(p.y??0)*(1-u)+(q.y??0)*u;
-    const Y=.085+(ground?ground(X,Z,y,under,p,q,u):y);
-    const w=Math.min(.42,.132+.004*r);
-    const join=!j&&n,scale=join?w/Math.max(.58,1+ux*vx+uz*vz):w;
-    const wx=(join?vx+ux:vx)*scale,wz=(join?vz+uz:vz)*scale;
-    const k=n*6,l=n*4;
-    xyz[k]=X-wx;xyz[k+1]=Y;xyz[k+2]=Z-wz;xyz[k+3]=X+wx;xyz[k+4]=Y;xyz[k+5]=Z+wz;
-    uv[l]=-1;uv[l+1]=r;uv[l+2]=1;uv[l+3]=r;n++
+  let n=0,leg=0;
+  function sample(distance,height=false){
+   let i=leg;
+   while(i>0&&distance<legs[i].at)i--;
+   while(i+1<legs.length&&distance>=legs[i+1].at)i++;
+   const {a,b,dx,dz,len,at}=legs[i],u=Math.min(1,Math.max(0,(distance-at)/len));
+   const x=a.x+dx*u,z=a.z+dz*u;
+   let y=(a.y??0)*(1-u)+(b.y??0)*u;
+   if(height&&ground)y=ground(x,z,y,!!a.under,a,b,u);
+   return {x,y,z}
+  }
+  const pitch=Math.max(1.38,length/cap);
+  const back=Math.min(.62,length*.5);
+  let begin=(length-back)%pitch;
+  if(begin<.47&&begin+pitch<length)begin+=pitch;
+  for(let r=begin;r<length&&n<cap;r+=pitch){
+   while(leg+1<legs.length&&r>=legs[leg+1].at)leg++;
+   const p=sample(r,true),a=sample(r-.78),b=sample(r+.78);
+   let dx=b.x-a.x,dz=b.z-a.z;
+   // Blend the bearing around a square corner without cutting across its wall.
+   if(Math.hypot(dx,dz)<.18)({dx,dz}=legs[leg]);
+   const len=Math.hypot(dx,dz),w=Math.min(.56,.395+.006*r),reach=w*.78;
+   const x=dx/len,z=dz/len;
+   const lo=sample(r-reach,true).y,hi=sample(r+reach,true).y;
+   const lift=.083+Math.max(0,p.y-(hi+lo)/2);
+   for(let j=0;j<4;j++){
+    const along=j<2?-reach:reach,across=j%2?w:-w,k=12*n+3*j;
+    xyz[k]=p.x+along*x-across*z;xyz[k+1]=(j<2?lo:hi)+lift;xyz[k+2]=p.z+along*z+across*x
    }
-   ux=vx;uz=vz;run+=len;under=!!q.under
+   n++
   }
-  geo.setDrawRange(0,Math.max(0,n-1)*6);
-  for(const attr of [geo.attributes.position,geo.attributes.uv]){
-   attr.clearUpdateRanges();attr.addUpdateRange(0,n*2*attr.itemSize);attr.needsUpdate=true
-  }
-  mesh.visible=n>1
+  geo.setDrawRange(0,n*6);
+  const pos=geo.attributes.position;
+  pos.clearUpdateRanges();pos.addUpdateRange(0,n*12);pos.needsUpdate=true;
+  mesh.visible=n>0
  }
  return {draw,hide,mesh}
 }

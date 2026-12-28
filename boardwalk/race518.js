@@ -97,7 +97,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    if(!cruise()){hud.hidden=true;finish=null;return}
    const result=finish?.kind==='ski'&&now<showTill;
    attach();hud.hidden=!!hidden;
-   if(result)badge('finish','Finish '+timeText(finish.elapsed)+(finish.award?'  +75 tickets':'')+'   Best '+timeText(best||finish.elapsed));
+   if(result)badge('finish','Finish '+timeText(finish.elapsed)+(finish.award?'  +175 tickets':'')+'   Best '+timeText(best||finish.elapsed));
    else badge('cruise',offered()?'Free roam  ·  Race available here':'Free-roam cruise  ·  Race at the checkered gate');
    return
   }
@@ -144,8 +144,8 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   const a=Math.atan2(target[0]-m.x,m.z-target[1])-m.yaw;
   const dir=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/Math.PI)%8+8)%8];
   const to=next?'Gate '+next+'/'+(c.gates.length-1):started?'Finish line':'Start line';
-  const label=line?.go&&!started?'GO!':finish&&now<showTill?'Finish '+timeText(finish.elapsed)+(finish.award?'  +75 tickets':''):why?'Race sync pending':!confirmed?'Connecting to race…':started?'Lap '+lap+'/'+c.laps+'   '+timeText(now-since):guide||'Ride through the start';
-  const msg=title+'  ·  '+label+'   '+dir+' '+(guide?'Path':to)+'\nBest '+(best?timeText(best):'—')+(line?.go?(line.ai?'   •   2 AI riders':'   •   Multiplayer'):(kind==='ski'?'   •   75 first finish daily':'   •   3 laps'));
+  const label=line?.go&&!started?'GO!':finish&&now<showTill?'Finish '+timeText(finish.elapsed)+(finish.award?'  +175 tickets':''):why?'Race sync pending':!confirmed?'Connecting to race…':started?'Lap '+lap+'/'+c.laps+'   '+timeText(now-since):guide||'Ride through the start';
+  const msg=title+'  ·  '+label+'   '+dir+' '+(guide?'Path':to)+'\nBest '+(best?timeText(best):'—')+(line?.go?(line.ai?'   •   2 AI riders':'   •   Multiplayer'):(kind==='ski'?'   •   175 first finish daily':'   •   3 laps'));
   badge('race',msg)
  }
  signal.addEventListener('abort',()=>{hud.remove();warning.remove()},{once:true});

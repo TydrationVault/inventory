@@ -12,7 +12,9 @@ const glyphs={
  settings:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4v4h4V4zM13 10v4h4v-4zM7 16v4h4v-4z',
  controls:'M7 5h10q4 0 5 12-1 5-6-1H8q-5 6-6 1Q3 5 7 5ZM6 10h4m-2-2v4m7-1v.2m3-2v.2',
  guide:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 17l3-7 7-3-3 7z',
- path:'M7 18h9a4 4 0 1 0 0-8H8a3 3 0 0 1 0-6h9m-3-3 3 3-3 3M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
+ edit6:'M4 18l1-4L16 3l5 5-11 11-6 1zM14 5l5 5M13 21h8',
+ shop6:'M3 10l2-7h14l2 7M3 10q2 5 6 0 3 5 6 0 4 5 6 0M5 13v8h14v-8M10 21v-6h4v6',
+ account6:'M3 21v-2a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  players:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20q0-6 7-6t7 6M17 5q6 3 0 6m1 3q4 1 4 6',
  dogs:'M5 9v1M10 5v2M15 5v2M20 9v1M12 12C7 12 1 22 12 19 23 22 17 12 12 12Z',
  activities:'M2 7l16-4v4M2 8h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4zM15 10v2m0 4v2',
@@ -22,7 +24,7 @@ const glyphs={
 function icon(id){
  const v=document.createElementNS('http://www.w3.org/2000/svg','svg')
  v.setAttribute('aria-hidden','true');v.setAttribute('viewBox','0 0 24 24')
- v.innerHTML='<path d="'+glyphs[id]+'" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>'
+ v.innerHTML='<path d="'+(glyphs[id]||glyphs.menu)+'" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>'
  return v
 }
 function el(tag,cls,label=''){
@@ -31,7 +33,7 @@ function el(tag,cls,label=''){
  return x
 }
 function set(n,t){if(n.textContent!==t)n.textContent=t}
-export function mount(s,{A,guide,openMap,book,canManage,manage}){
+export function mount(s,{A,guide,openMap,book,canManage,manage,at,updateHUD}){
  const root=s.v.el,find=sel=>root.querySelector(sel),click=sel=>find(sel)?.click()
  const toggle=el('button','toggle18','Menu'),list=el('nav','list18'),shell=el('div','shell18')
  toggle.setAttribute('aria-label','Menu');toggle.prepend(icon('menu'));list.setAttribute('aria-label','Boardwalk menu');list.id='actions18'
@@ -40,8 +42,8 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
  const panel=el('div','tracker18'),head=el('button','step18'),range=el('b','meters18'),label=el('span','line18'),arrow=el('span','needle18'),details=el('div','more18'),sub=el('strong',''),how=el('span',''),go=el('button','','Open Harbor Book')
  arrow.append(s.arrow);head.append(arrow,range,label,icon('more'));details.append(sub,how,go)
  head.setAttribute('aria-controls','routeDetails18');details.id='routeDetails18'
- const bar=el('div','route27'),path=el('button','path27','Path'),value=el('b',''),pathState=el('span','status18')
- path.append(value);bar.append(head,path)
+ const bar=el('div','route27')
+ bar.append(head)
  panel.append(bar,details);panel.hidden=true;root.append(panel,shell);root.classList.add('tidy18')
  const rows={},signal=s.v.ac.signal,cuing=coach(root,s)
  function expand(open){details.hidden=!open;head.setAttribute('aria-expanded',String(open))}
@@ -73,39 +75,36 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
  add('bag','Backpack',()=>click('.bb-launch'))
  add('emote','Emotes',()=>hall()?hall().emotes517():click('.bw-tools [aria-label="Emotes"]'))
  const state=el('span','status18')
- add('guide','Guide',()=>s.compass.click()).append(state)
- // This preference affects only the yellow ribbon. Keep tracking the same
- // objective, distance, interactions and destination even with it hidden.
- const key='bw_quest_path27_'+s.id
- let hidden=false,shown
- try{hidden=localStorage.getItem(key)==='1'}catch{}
- const routeControl=s.town.questPath27={
-  get on(){return !hidden&&!s.navOff},
-  toggle(){
-   hidden=routeControl.on
-   if(!hidden&&s.navOff)s.coast?.toggle()
-   try{localStorage.setItem(key,hidden?'1':'0')}catch{}
-   paintPath()
+ // Keep temporary pier stops separate from tracked stories. Releasing one
+ // resumes the underlying objective without resetting progress or settings.
+ const stops=new Set(['wheel516','vaultlive','itemwheel517'])
+ const routeControl=s.town.questPath27=window.BWTutorial={
+  get on(){return !s.navOff},
+  enabled:()=>!s.navOff,
+  toggle:()=>s.coast.toggle(),
+  quest:()=>s.quests?.guide18()?.q||null,
+  done:()=>s.quests?.done()||[],
+  at:key=>stops.has(key)&&!!at(key),
+  route(key){
+   if(key!=null&&!stops.has(key))return false
+   const value=key||null
+   if(value!==s.town.tourGuide){
+    s.town.tourGuide=value
+    updateHUD()
+   }
+   return true
   }
  }
- path.onclick=routeControl.toggle
- add('path','Quest path',routeControl.toggle).append(pathState)
- function paintPath(){
-  const on=routeControl.on
-  if(shown===on)return
-  shown=on
-  for(const b of [path,rows.path]){
-   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label','Quest path')
-   b.title=(on?'Hide':'Show')+' the yellow quest path'
-  }
-  set(value,on?'On':'Off');set(pathState,value.textContent)
- }
- paintPath()
+ add('guide','Tutorials',routeControl.toggle).append(state)
+ rows.guide.setAttribute('aria-label','Tutorials')
  add('dogs','My dogs',()=>s.paw.click())
  add('activities','Activities & wallet',guide)
  const people=el('small','')
  add('players','Players',()=>online.click()).append(people)
  add('settings','Settings',()=>click('.bw-top [data-a="menu"]'))
+ add('edit6','Edit Your Avatar',()=>window.BW6.avatar())
+ add('shop6','Shop',()=>window.BW6.shop())
+ add('account6','My Account',()=>window.BW6.account())
  add('controls','Controls',()=>{click('.bw-top [data-a="menu"]');click('#bw-tab-3')})
  add('exit','Exit Arena',()=>hall()?.leave())
  add('leave','Leave Boardwalk',()=>click('.bw-top [data-a="leave"]'))
@@ -146,7 +145,6 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
  window.visualViewport?.addEventListener('resize',chatSize,{signal})
  window.addEventListener('boardwalk-hall-change',chatSize,{signal})
  function sync(){
-  paintPath()
   const arena=hall(),inside=!!s.town.room,free=arena?(!arena.fighting&&!arena.menuOpen&&!s.v.win&&!s.v.menu):A.free()
   const busy=!!find('.bws-chat:not([hidden]),.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan,#hall516 .hcard:not([hidden])')
   const count=String(s.v.lobby?.length||s.v.people?.size+1||1)
@@ -166,11 +164,11 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
    set(state,s.navOff?'Off':'On');set(people,find('.bw-room span')?.textContent||'')
    rows.guide.setAttribute('aria-pressed',String(!s.navOff))
   }
-  const n=s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
+  const n=s.town.tourGuide?{}:s.quests?.guide18?.()||{},route=!arena&&!s.tip.hidden,active=find('.q517-hud:not([hidden])')
   cuing.sync(n)
   panel.hidden=(!route&&!active)||(!s.request&&s.navOff)||!free||busy||(!list.hidden&&root.clientWidth<780)
   if(panel.hidden){if(!details.hidden)expand(false);return}
-  const own=!!(route&&(s.request||s.petGuide||inside||s.target&&n.key!==s.target&&!n.step?.ways?.some(w=>w.match?.place===s.target)))
+  const own=!!(route&&(s.town.tourGuide||s.request||s.petGuide||inside||s.target&&n.key!==s.target&&!n.step?.ways?.some(w=>w.match?.place===s.target)))
   const name=route?s.hint.textContent.replace(/\s*· Here$|\s*\d+ m$/,'').trim():''
   const next=route?s.next.textContent:'',dir=route&&s.tip.classList.contains('nav148-track')
   const dist=dir&&s.range.parentNode===s.hint&&!s.range.hidden?s.range.textContent:''
@@ -194,6 +192,8 @@ export function mount(s,{A,guide,openMap,book,canManage,manage}){
   }
  }
  return {sync,dispose(){if(s.town.questPath27===routeControl)delete s.town.questPath27
+  if(window.BWTutorial===routeControl)delete window.BWTutorial
+  s.town.tourGuide=s.town.questPerson=null
   resizer.disconnect();cancelAnimationFrame(reflow);cuing.dispose();panel.remove();shell.remove();status.remove();root.classList.remove('tidy18','choosing18')
   document.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',keys,true);window.visualViewport?.removeEventListener('resize',chatSize)}}
 }

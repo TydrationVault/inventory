@@ -233,6 +233,8 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
  const loft=tier===2,villa=tier===3,group=new T.Group(),terraceEnd=16.1;
  group.name='Seaside home '+tier;group.position.set(ox,oy,oz);scene.add(group);
  const X=villa?10.75:loft?6.3:3.95,Z=villa?12:loft?5:3.5;
+ const suite={end:10.44,back:-1.26,front:4.96,doorL:2.32,doorR:4.08};
+ const porchEnd=7.61,balconyEnd=7.34;
  const rise=3.12,H=villa?floors21[0].height:loft?rise+3.55:3.6,stepIn=2.85,stepOut=-2.25;
  // Ocean Modern is a stacked plan. Interior coordinates are the source
  // coordinates rotated 180° so the lanai looks out towards the live pier.
@@ -891,7 +893,18 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   box(x,H-.082,0,.162,.164,Z*2,oak);block(x,0,.162,Z*2,.164,H-.164,false)
  }
  const safeX=loft?-2.25:0;wall(-X,safeX-.96,-Z);wall(safeX+.96,X,-Z);
- for(const side of [-1,1])at(side*X,0,0,-pi/2*side,()=>wall(-Z,Z,0));
+ for(const side of [-1,1])at(side*X,0,0,-pi/2*side,()=>{
+  if(!loft||side<0)return wall(-Z,Z,0);
+  // The landing opens into a second bedroom. Both sides share this
+  // threshold so previews and visits have the same step-free doorway.
+  const {doorL:a,doorR:b}=suite;
+  wall(-Z,a,0);wall(b,Z,0);
+  box((a+b)/2,rise/2,0,b-a,rise,.16,wallColor);
+  box((a+b)/2,H-.402,0,b-a,.804,.16,wallColor);
+  block((a+b)/2,0,b-a,.16,.804,H-.804,false);
+  for(const x of [a,b])box(x,rise+1.39,0,.12,2.78,.216,oak);
+  box((a+b)/2,rise+2.756,0,b-a+.12,.1,.22,oak)
+ });
  }
  let exit,bed,vault,spawn,closet;
  // SOL_OceanModern, metres. Rotate the survey to face the pier:
@@ -1066,6 +1079,30 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   at(-5.84,0,0,-pi/2,()=>partition(bottom,-4.31,0,H,[[-7.87,-5.51]]));
   porcelain(-7.35,-8.8);at(-8.94,0,-6.12,pi/2,()=>basin(0,0,1.57));
   frame('13',-7.52,1.914,-4.233,1.94,1.229,true);
+  // A third bedroom fits beside, rather than underneath, the staircase.
+  // Keep the doorway facing the lounge and the eastern windows clear.
+  at(7.75,0,0,-pi/2,()=>partition(-9.22,-3.87,0,H));
+  partition(7.75,10.75,-3.87,H,[[8.58,10.22]]);
+  at(9.27,0,-8.067,0,()=>{
+   block(0,0,1.85,2.08,1.12);shade(0,0,2.1,2.34);
+   for(const s of [-1,1])block(1.15*s,-.75,.46,.49,1);
+   furnish('bed',[.832,.91,.903])
+  });
+  rug(9.22,-5.62,2.21,1.67,'#255870');pendant(9.21,-5.58,2.77,.39);
+  at(7.822,0,-6.17,pi/2,()=>{
+   frame('20',-.83,1.864,0,1.052,1.258,true);
+   frame('21',.83,1.864,0,1.052,1.258)
+  });
+  // A reversible gallery console occupies the same wall line as the TV.
+  // Its two faces leave the lobby and stair approach unobstructed.
+  at(1.10,0,-3.71,0,()=>{
+   block(0,0,4.53,.156,2.86);box(0,1.43,0,4.53,2.86,.156,wood);
+   box(0,2.86,0,4.59,.065,.217,brass);
+   at(0,0,.083,0,()=>credenza('33','34','35'));
+   at(0,0,-.083,pi,()=>{
+    for(let i=0;i<4;i++)frame(String(36+i),(i-1.5)*1.107,1.58,0,.76,1.025,i%2===0)
+   })
+  });
   // Wide floating staircase with a continuous collision ramp. Rails at
   // the two landings have separate bounds, leaving both approaches open.
   const run=stairHead-stairFoot,span=stairEdge-stairRear,zStair=(stairRear+stairEdge)/2,treads=24;
@@ -1147,6 +1184,18 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    at(1.125,0,0,-pi/2,()=>partition(-1.86,5.4,0,ceiling));
    at(-2,0,0,-pi/2,()=>partition(landing,-4.88,0,ceiling));
    partition(-8.5,-2,-4.88,ceiling,[[-7.75,-5.27]]);
+   // The new gallery occupies open hallway walls only. Preserve all legacy
+   // transforms and IDs 0–19 for the owner's existing collection.
+   at(0,0,-1.995,pi,()=>{
+    [-6.63,-.65,2.24,7.88,9.67].forEach((x,i)=>frame(String(22+i),-x,1.74,0,1.12,1.39,i%2===0))
+   });
+   for(const [i,x] of [-4.48,-2.83].entries())frame(String(27+i),x,1.86,-4.803,1.051,1.319,i===0);
+   at(-2.08,0,-10.106,-pi/2,()=>{
+    for(const i of [0,1])frame(String(29+i),i*1.41-.70,1.86,0,.879,1.30,i===0)
+   });
+   at(1.052,0,2.446,-pi/2,()=>{
+    for(const i of [0,1])frame(String(31+i),i*1.654-.827,2.107,0,1.058,1.335,i===0)
+   });
    // Bath tile, mirror, taps, freestanding tub and framed shower.
    for(let i=0;i<10;i++)for(let j=0;j<11;j++)box(-2.367-i*.64,.005,-5.265-j*.64,.63,.01,.63,(i+j)%2?ivory:mint);
    at(-3.632,0,-5.264,pi,()=>basin(0,0,2.26));porcelain(-3.25,-11.62);
@@ -1210,6 +1259,11 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   vault=safe(0,-Z);kitchen(-2.432,-Z+.091,2.66);
   closet=wardrobe(-1.956,Z-.089,pi);
   bedSet(2.398,-Z+.09);at(X-.614,0,1.786,-pi/2,()=>{bed=dogBed(0,0)});
+  // Slatted privacy screen at the foot of the bed, open on the vault side.
+  for(let i=0;i<11;i++)box(2.125+i*.17,1.47,-.961,.078,2.94,.115,oak);
+  for(const h of [.125,2.9])box(2.974,h,-.961,1.88,.123,.143,wood);
+  block(2.974,-.961,1.88,.143,2.985);
+  pendant(2.44,-2.32,2.74,.34);
   sofa(-X+.68,.348,pi/2,'0');coffee(-1.832,.348);
   plant(-3.323,2.762,1.04);pendant(-1.832,.348,2.599);
   at(X-.082,0,.557,-pi/2,()=>{
@@ -1229,11 +1283,12 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    // the adjacent wall, clear of the dog bed and the staircase.
    door(4.497,0)
   });
-  deck(-5.35,.05,6.85);
+  deck(-5.35,.05,porchEnd);
   for(const j of [-5.29,-.018]){
-   box(j,1.545,6.774,.135,3.09,.135,ivory);block(j,6.774,.135,.135,3.09)
+   box(j,1.545,porchEnd-.076,.135,3.09,.135,ivory);block(j,porchEnd-.076,.135,.135,3.09);
+   details.lamp(j,2.22,porchEnd-.252,.184,.296)
   }
-  box(-2.65,3.119,5.96,5.56,.114,2.012,wood);block(-2.65,5.96,5.56,2.012,.114,3.062,false);
+  box(-2.65,3.119,6.29,5.56,.114,2.76,wood);block(-2.65,6.29,5.56,2.76,.114,3.062,false);
   plant(-4.621,5.88,.934);
   spawn={...anchor(-2.25,0,2.15),yaw:0};exit=anchor(-4.497,0,Z-.245,2.37);
   vault=safe(-2.25,-Z);kitchen(-4.741,-Z+.09,2.682);
@@ -1248,7 +1303,20 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
   frame('5',-.194,1.747,-Z+.082,1.02,1.181,true);
   at(0,rise,0,0,()=>{
    closet=wardrobe(1.55,-Z+.092);
-   deck(2.85,5.9,6.56);bedSet(4.382,-Z+.092);plant(5.623,4.29);
+   deck(2.85,5.9,balconyEnd);bedSet(4.382,-Z+.092);plant(5.35,6.68);
+   const {end,back,front}=suite,mid=(end+X)/2,deep=(front+back)/2,high=H-rise;
+   parquet(X,end,back,front,0);
+   box(mid,high+.089,deep,end-X,.178,front-back,ivory);
+   block(mid,deep,end-X,front-back,.18,high,false);
+   for(const z of [back,front])wall(X,end,z,high);
+   at(end,0,0,-pi/2,()=>wall(back,front,0,high));
+   bedSet(mid,back+.09);
+   rug(mid,2.58,2.74,2.07,'#387078');pendant(mid,2.44,2.59,.48);
+   // IDs 10–14 are additional choices, never a renumbering of the loft.
+   at(mid,0,front-.088,pi,()=>credenza('10','11','12'));
+   at(end-.088,0,2.44,-pi/2,()=>{
+    frame('13',-.744,1.9,0,.94,1.15,true);frame('14',.744,1.9,0,.94,1.15)
+   });
    at(X-.082,0,-2.318,-pi/2,()=>frame('6',0,1.872,0,.938,1.347,true));
    at(X-.082,0,.364,-pi/2,()=>credenza('8','9','7'));
    for(const j of [2.892,5.795])curtains(j,4.84,2.94);
@@ -1376,10 +1444,10 @@ export function homeRoom(scene,{tier=1,x:ox=0,y:oy=0,z:oz=0,paint,displays=[]}={
    if(z< -9.25||x< -9.25)return null;
    return [oy,'wood']
   }
-  if(x>X)return null;
+  if(x>X)return loft&&x<=suite.end&&z>=suite.back&&z<=suite.front?[oy+rise,'wood']:null;
   if(z>Z){
-   if(loft&&x>=-5.35&&x<=.05&&z<=6.85)return [oy,'wood'];
-   if(loft&&x>=2.85&&x<=5.9&&z<=6.56)return [oy+rise,'wood'];
+   if(loft&&x>=-5.35&&x<=.05&&z<=porchEnd)return [oy,'wood'];
+   if(loft&&x>=2.85&&x<=5.9&&z<=balconyEnd)return [oy+rise,'wood'];
    return null
   }
   if(!loft||x<stairsL)return [oy,'wood'];

@@ -417,7 +417,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(jump||sprinting)crouch=false;
   const jog=!crouch&&(sprinting||analog||pressed.has('ShiftLeft')||pressed.has('ShiftRight'));
   const n=padCarve?1:Math.max(1,Math.hypot(x,y)),result=[x/n,y/n,look,clamp(ry,-1,1)*(s.invertY?-1:1),+jog,+jump];jump=false;
-  rx=ry=0;return result
+  if(x||y||rx||ry)window.BW6?.input(!!(x||y),autoRun,Math.abs(rx)+Math.abs(ry)>.0005);rx=ry=0;return result
  }
  return {swim,poll,get padSprint(){return padRun.active},get padMove(){return analog||padRun.active},get padCarve(){return padCarve},resetRide:reset,takeBoost(){const active=boostTap||boostPad||pressed.has('ShiftLeft')||pressed.has('ShiftRight')||boostMode&&jumpID!==null;
   boostTap=false;return active&&!paused&&!document.hidden},cancelRun,get crouching(){return crouch},stand(){crouch=false},pause(b){paused=!!b;reset();show()}}

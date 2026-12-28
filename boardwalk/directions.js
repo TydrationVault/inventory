@@ -92,7 +92,52 @@ export function directions(land){
   }
   return flow={x:to.x,z:to.z,allow,costs,via}
  }
- function walk(a,b){
+ // Use axis-aligned corners on the deck and streets. Check each leg against
+ // the same collision volumes as the player. A diagonal ramp or a narrow
+ // opening may only be passable along the original graph edge.
+ function squareRoute(start,path){
+  if(!path?.length)return path;
+  const route=[start];
+  const angle=(a,b,c)=>{
+   if(!a||!c)return 1;
+   const scale=dist(a,b)*dist(b,c);
+   return scale<.001?1:((b.x-a.x)*(c.x-b.x)+(b.z-a.z)*(c.z-b.z))/scale
+  };
+  const append=p=>{
+   if(route.length>1&&angle(route.at(-2),route.at(-1),p)>.999999&&clear(route.at(-2),p))route.pop();
+   route.push(p)
+  };
+  for(let i=0;i<path.length;i++){
+   const a=route.at(-1),b=path[i],next=path[i+1];
+   const dx=b.x-a.x,dz=b.z-a.z;
+   if(Math.min(Math.abs(dx),Math.abs(dz))>.66&&!a.under&&!b.under){
+    const options=[[point(a.x,b.z)],[point(b.x,a.z)]];
+    // Prefer continuing straight into the turn and avoid hairpins.
+    const cost=row=>angle(route.at(-2),a,row[0])+angle(row.at(-1),b,next);
+    const valid=row=>{
+     if(angle(route.at(-2),a,row[0])<-.17||angle(row.at(-1),b,next)<-.17)return false;
+     let prev=a;
+     for(const p of row){if(!clear(prev,p))return false;prev=p}
+     return clear(prev,b)
+    };
+    let bend=options.sort((u,v)=>cost(v)-cost(u)).find(valid);
+    if(!bend&&Math.max(Math.abs(dx),Math.abs(dz))>4){
+     const offsets=[];
+     for(const t of [.5,.25,.75]){
+      const x=a.x+dx*t,z=a.z+dz*t;
+      if(Math.abs(dx)>4)offsets.push([point(x,a.z),point(x,b.z)]);
+      if(Math.abs(dz)>4)offsets.push([point(a.x,z),point(b.x,z)])
+     }
+     bend=offsets.find(valid)
+    }
+    if(bend)for(const p of bend)append(p)
+   }
+   append(b)
+  }
+  return route.slice(1)
+ }
+ function walk(a,b){return squareRoute(a,walkable(a,b))}
+ function walkable(a,b){
   if(clear(a,b))return [b];
   const {via,costs}=field(b);
   let best=Infinity,index=-1;
@@ -188,7 +233,7 @@ export function directions(land){
   if(wet){m.water=true;m.y=Math.min(0,self.y||0)}
   else if(low(self.x,self.z)&&self.y<.65){m.under=true;m.y=0}
   if(changed()){rebuild();memo=null}
-  const same=memo&&memo.id===id&&memo.x===x&&memo.z===z&&memo.depth===depth&&memo.allow===allow&&memo.wet===wet;
+  const same=memo&&memo.id===id&&memo.x===x&&memo.z===z&&memo.depth===depth&&memo.allow===allow&&memo.wet===wet&&!!m.under===!!memo.origin.under;
   const next=same&&memo.path[0];
   // Keep rendering from the live position as the avatar travels down a
   // checked segment. A changed layer or a corner still forces a new sample.
@@ -196,7 +241,7 @@ export function directions(land){
   const aligned=next&&toward(m,memo.start,next);
   const moving=next&&!!m.under===!!memo.origin.under&&
     (remaining>.25||memo.path.length===1);
-  if(moving&&(dist(m,memo.origin)<.16||aligned<.03&&dist(m,memo.start)<dist(memo.start,next))){
+  if(moving&&(dist(m,memo.origin)<.09||aligned<.03&&dist(m,memo.start)<dist(memo.start,next))){
    const r=memo.result;
    r.meters24+=remaining-dist(r.path24[0],next);r.path24[0]=m;
    return r
@@ -204,9 +249,10 @@ export function directions(land){
   let path;
   // Advance at corners once the next segment is physically reachable.
   // A detour, missing turn or new obstacle discards the old route.
-  if(next&&remaining<.32&&memo.path[1]&&!wet&&!next.water&&!memo.path[1].water&&clear(m,memo.path[1])){
+  if(next&&memo.path[1]&&!wet&&!next.water&&!memo.path[1].water&&
+    (remaining<.35||aligned>.15&&toward(m,next,memo.path[1])<.42&&dist(m,memo.path[1])<dist(next,memo.path[1]))&&clear(m,memo.path[1])){
    path=memo.path.slice(1)
-  }else if(next&&dist(m,memo.start)<4.8&&remaining>.08&&aligned<.55&&
+  }else if(next&&dist(m,memo.start)<4.8&&remaining>.08&&aligned<.32&&
     (wet||next.water||clear(m,next)))path=memo.path;
   if(!path)path=plan(m,id,t,sea);
   if(!path?.length){
@@ -224,7 +270,7 @@ export function directions(land){
    path24.push(b);prev=b
   }
   const p=path[0],hint=p.jump?'Jump over the rail and swim around the pier':
-   m.water?(sea?'Follow the line through the water':'Swim back to shore'):
+   m.water?(sea?'Follow the arrows through the water':'Swim back to shore'):
    p.water?'Swim toward the marker':
    id==='mackGuide'&&p.z>49&&p.x===-38?'Climb the stairs to Mack':
    m.under?'Walk under the pier to the other beach':
