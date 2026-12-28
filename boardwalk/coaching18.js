@@ -24,7 +24,7 @@ const intents={
  vault_opened:['station',/^open/i],wheel:['station',/spin/i],sit:['station',/^sit/i],friend:['players',/friend/i],
  dive:['dive'],jump_in:['jump'],rental:['station',/rent|pick up|ride/i],said_hello:['chat']
 }
-const selectors={chat:'.chat515',jump:'[data-bw-jump]',dive:'[data-dive517]',respawn:'.rideBack12',end:'.rideEnd12',drink:'.sip150-button',station:'.bw-use button:not([hidden]),.bf510-use:not([hidden])'}
+const selectors={chat:'.chat515',jump:'[data-bw-jump]',dive:'[data-dive517]',respawn:'.rideBack12',end:'.rideEnd12',drink:'[data-station="tiki"]',station:'.bw-use button:not([hidden]),.bf510-use:not([hidden])'}
 const feature=(event,match)=>{
  if(event==='open')return windows[first(match.window)]||[]
  if(event==='ride')return [{boost:'jump',respawn:'respawn'}[match.action]]
@@ -93,26 +93,41 @@ export function coach(root,s){
  function target(n){
   const step=n.step,way=step?.ways?.[0]||step
   if(!way||s.navOff)return
-  const m=way.match||{},sit=step.event==='sit'
-  const event=sit?'emote':way.event||step.event,[ui,pattern]=feature(event,m),key=sit?'sit':first(m.key)
+  // Contextual poses have a direct prompt, including alternate solutions.
+  const pose=w=>w.event==='emote'||w.event==='sit'
+  if(pose(step)||step.ways?.some(pose))return
+  const m=way.match||{},event=way.event||step.event,[ui,pattern]=feature(event,m),key=first(m.key)
   if(event==='practice_hit'){
    const action=first(m.move)
    if(!['shield','jump','attack','element','ultimate'].includes(action))return
    return find('#pad [data-act="'+(action==='shield'?'defend':action)+'"],#khud [data-act="'+(action==='shield'?'defend':action)+'"]',document)
   }
-  if(!ui)return
-  if(event==='emote'&&step.where&&!window.hall516?.inside){
-   const p=s.v.world.snapshot(),goal=s.town.points[step.where]
-   if(goal&&!p.inside&&Math.hypot(p.x-goal[0],p.z-goal[1])>4&&step.where!==s.arrived)return
+  if(event==='collar'||event==='open'&&m.window==='collar'){
+   const panel=find('.bw-win,.bw-pan,.bws-chat,.hcard')
+   if(!panel)return find('[data-station="trainer"]')
+   if(panel.querySelector('.collarPreview26,[aria-label="Dog name"]'))return
+   return find('[data-collar26],.dogRow5164.active',panel)||
+    [...panel.querySelectorAll('.dogTabs5164 button,.pipTabs button')].find(b=>visible(b)&&/^(Manage|Pets)$/.test(b.textContent)&&b.getAttribute('aria-pressed')!=='true')
   }
+  if(!ui)return
   const overlay=find('.bw-win,.bw-pan,.bws-chat,.hcard,#wvDialog516')
   if(overlay){
    if(overlay.classList.contains('hcard')){
     if(event==='fighter_owned'||m.window==='fighters')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/meet the trainer|fighters|claim starter/i.test(x.textContent))
-    if(event==='drink')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/fruit bar|drink/i.test(x.textContent))
+    if(event==='drink')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/fruit bar|afterglow/i.test(x.textContent)&&!x.matches('.q517-hall'))
     if(event==='watched'||event==='sit')return [...overlay.querySelectorAll('button')].find(x=>visible(x)&&/watch|take a seat/i.test(x.textContent))
    }
-   if(ui==='emote')return find('[data-emote="'+CSS.escape(key||'wave')+'"]',overlay)
+   if(event==='drink'){
+    // Story rows repeat the full objective. Match only the shop's item ID
+    // or its corresponding checkout action, never descriptive text.
+    const keys=Array.isArray(m.key)?m.key:[m.key]
+    const seen=Array.isArray(way.seen)?way.seen:keys.slice(0,step.have||0)
+    const drink=keys.find(k=>!seen.includes(k))
+    if(drink)return find('.tkMenu:not([inert]) button.tkCard[data-drink="'+CSS.escape(drink)+'"],button[data-order-drink="'+CSS.escape(drink)+'"]',overlay)||
+     [...overlay.querySelectorAll('button')].find(x=>visible(x)&&x.textContent.trim()==='Back to the drinks')
+    if(!m.key)return find('.tkMenu:not([inert]) button.tkCard[data-drink],button[data-order-drink]',overlay)
+    return
+   }
    const candidates=[...overlay.querySelectorAll('button,[role=tab],input:not([type=hidden]),select')].filter(visible)
    const match=re=>candidates.find(x=>re.test(x.textContent.trim())||re.test(x.getAttribute('aria-label')||''))
    if(event==='setting'){
@@ -159,7 +174,7 @@ export function coach(root,s){
   }
   if(event==='statue')return find('[data-station="armor"]')
   if(m.window==='petbed')return find('[data-station="bed"]')
-  if(selectors[ui])return find(selectors[ui])||(ui==='drink'?find(selectors.station):null)
+  if(selectors[ui])return find(selectors[ui])
   const row=find('[data-feature="'+ui+'"]')
   if(row)return row
   if(ui==='home'&&!s.town.room||ui==='dogs'&&s.paw.hidden)return find(selectors.station)

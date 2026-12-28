@@ -291,6 +291,7 @@ export function quests517(kit,first){
  function take(d){
   st=d;skew=Date.parse(d.now)-Date.now()||0;remember(d);
   quests=list(d.quests).map(normal);by=new Map(quests.map(q=>[q.id,q]));
+  choice26=recommendation(by,d.done,d.last_story||recent26);
   // Server stop identities supersede this device's cache, including after a
   // reset or a visit made on another device. Older cards still use the cache.
   for(const q of quests)if(q.state==='active')for(const s of q.steps)if(tour(s)){
@@ -438,7 +439,10 @@ export function quests517(kit,first){
   const ride=A.world()?.surf?.patrol;
   return S.coast?.rental23||(ride?.rented?ride.vehicle:null)
  }
+ const booths26=['rings','hoops','cans','laser'];
+ const anyBooth26=s=>list(s?.ways).some(w=>w.event==='round_done'&&w.match&&!w.match.game);
  function targets(s){
+  if(anyBooth26(s))return booths26;
   if(s?.discover||s?.board==='ski')return discovery23;
   if(s?.either)return ['marina','skiLaunch','atvShop','quad'];
   if(s?.board==='atv')return ['atvShop','quad'];
@@ -468,6 +472,7 @@ export function quests517(kit,first){
   const s=current(q);if(!s)return null;
   // A mission starts at its person. Its own route takes over from there.
   if(idle(s))return folk[s.npc].key;
+  if(anyBooth26(s))return nearest23(booths26)||valid(s.where);
   if(s.discover)return vehicle23()==='ski'?'skiLaunch':nearest23(discovery23);
   if(s.either){
    const kind=vehicle23();
@@ -486,7 +491,8 @@ export function quests517(kit,first){
  }
  // Follow the same unlocked cards as the Harbor Book. Never start a second
  // story system, overwrite a selected errand, or force a paid activity.
- const opening=()=>recommendation(by,st?.done);
+ let recent26=null,choice26=null;
+ const opening=()=>choice26;
  const past517=()=>list(st?.done).length>0&&(kit.errand?.()?.state||'offer')==='offer';
  function nextUp(){
   // The story the player follows keeps the line. A finished one waits as a mark.
@@ -502,7 +508,7 @@ export function quests517(kit,first){
    const title=s?.discover&&destination?'Find jet skis at '+destination:s?.text||t.title;
    return {q:t,title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key}
   }
-  const open=ORDER.flatMap(ofPerson).filter(q=>q.state==='open'),n=opening()||open.find(q=>!q.optional)||open[0];
+  const n=opening();
   if(n)return {q:n,title:n.id==='kai-01'?'Follow the gold trail to Kai':nameOf(n.person)+' has a story for you',sub:'“'+n.title+'” · '+pay(n.reward),key:folk[n.person].key};
   const wait=quests.filter(q=>q.state==='wait'&&q.opens_at).sort((a,b)=>opensAt(a)-opensAt(b))[0];
   if(wait)return {q:wait,title:'“'+wait.title+'” opens soon',sub:'With '+nameOf(wait.person),clock:wait};
@@ -529,6 +535,57 @@ export function quests517(kit,first){
  function device18(){
   return window.BWPad?.mode?.()||(matchMedia('(pointer:coarse)').matches?'touch':'kb')
  }
+ // The exact same step, button mapping and label drive the hints, touch
+ // target and physical shortcuts. Keep the wheel and chat outside the step.
+ const poses26={wave:'Wave',dance:'Dance',laugh:'Laugh',clap:'Clap',cheer:'Cheer',point:'Point',thumbs:'Give a Thumbs Up',sit:'Sit'};
+ function pose26(s){
+  const w=s?.ways?.find(o=>o.event==='emote'||o.event==='sit')||s;
+  if(w?.event==='sit')return 'sit';
+  if(w?.event!=='emote')return null;
+  const k=w.match?.key;
+  if(!Array.isArray(k))return Object.hasOwn(poses26,k)?k:'wave';
+  const moves=[...new Set(k)].filter(key=>Object.hasOwn(poses26,key));
+  const seen=new Set(list(w.seen));
+  return moves.find(key=>!seen.has(key))
+ }
+ function pad26(){
+  const p=window.BWPad,b=p?.button?.('emote')??12;
+  // With the standard layout, Down is a shortcut and Up still opens the
+  // wheel. Never steal a custom binding from another action.
+  return b===12&&(p?.button?.('chat')??13)===13?13:b
+ }
+ function text26(k){
+  const mode=device18(),b=pad26();
+  const trigger=mode==='touch'?'Tap':mode!=='pad'?'Press '+KEYS.emote:
+   b===13?'Press Down on D-Pad':'Press '+(window.BWPad?.prompt?.('emote')||'D-pad up');
+  return trigger+' to '+poses26[k]
+ }
+ const action26=el('button','q517-emote26'),finished26=new WeakSet();
+ action26.type='button';action26.hidden=true;
+ action26.style.cssText='position:absolute;z-index:46;left:50%;top:60%;transform:translate(-50%,-50%);width:max-content;max-width:min(84%,430px);min-height:52px;padding:12px 21px;border:2px solid #fff0ac;border-radius:28px;background:linear-gradient(#fff0a1,#ffc450);box-shadow:0 3px 14px #071e3bcc,0 0 16px #ffce5866;color:#11283c;font:800 clamp(16px,2vw,19px)/1.25 system-ui;text-align:center;pointer-events:auto;touch-action:manipulation;cursor:pointer';
+ root.append(action26);
+ function available26(){
+  const q=tracked(),s=q?.state==='active'?current(q):null;
+  const k=pose26(s);
+  if(!k||!kit.play26||finished26.has(s)||!loose()||!within(s.where)||S.request||S.petGuide||town.entering||A.flag('fishing'))return;
+  if(!window.hall516?.inside&&A.world()?.surf?.wet)return;
+  if(root.classList.contains('choosing18')||root.classList.contains('vl-on')||root.querySelector('.bws-chat:not([hidden]),.bw512-tour,.bw513-live,.bw511-arcade,.bw-pan:not([hidden]),.hcard:not([hidden])'))return;
+  return k
+ }
+ function paint26(){
+  const k=available26();
+  if(action26.hidden!==!k)action26.hidden=!k;
+  if(!k)return;
+  const text=text26(k);
+  if(text!==action26.textContent)action26.textContent=text
+ }
+ function quick26(edge){
+  if(edge&&!edge(pad26()))return false;
+  const k=available26();
+  return !!k&&kit.play26(k)
+ }
+ action26.onpointerdown=e=>e.stopPropagation();
+ action26.onclick=e=>{e.stopPropagation();quick26()};
  function hint(s){
   if(!s)return '';
   if(idle(s))return 'Talk to '+nameOf(s.npc)+', choose Missions, then Start Quest.';
@@ -539,6 +596,7 @@ export function quests517(kit,first){
   const wallet=menu('Activities & wallet → Boardwalk wallet','Press {menu} → Quick → Activities & wallet → Boardwalk wallet');
   const raw=typeof how==='string'?how:how?.[pad?'pad':touch?'touch':'kb']||how?.kb||how?.touch||'';
   const more=event==='shown'?(list(s.ways).length>5?' Themes: sea, beach, food, sports, toys, animals, garden or yellow.':'')+' Already on display? Put it up once more and it counts.':s.tip||'';
+  const move=pose26(s);if(move)return text26(move)+'.';
   let line=raw;
   if(s.discover){
    line='Reach the yellow pickup circle at the first dock or visit the marina counter. No rental needed.'
@@ -550,11 +608,6 @@ export function quests517(kit,first){
    line='Choose Jet ski at the marina. Then follow the arrow to the yellow pickup circle.'
   }else if(s.board==='atv'){
    line='Rent the ATV at the track garage, then follow the arrow to the parked ATVs.'
-  }else if(event==='sit'||event==='emote'){
-   const labels={dance:'Silly dance',thumbs:'Thumbs up',wave:'Wave',sit:'Sit',clap:'Clap',cheer:'Cheer',point:'Point',laugh:'Laugh'};
-   const action=event==='sit'?'Sit':Array.isArray(match.key)?'a different emote each time':labels[match.key]||raw.match(/pick (.+?)[.!]$/i)?.[1]||'an emote';
-   const open=pad?'Press {emote}':inHall?(touch?'Tap Emotes':'Press B'):touch?'Tap Menu → Emotes':'Press B or choose Menu → Emotes';
-   line=open+', then pick '+action+'.'
   }else if(event==='open'){
    switch(match.window){
     case 'bag': line=bag+(mode==='kb'?' or press Tab.':'.');break;
@@ -583,8 +636,7 @@ export function quests517(kit,first){
   }else if(event==='traded_up'){
    line=menu('Leave Boardwalk')+'. On the website, open My Vault and choose Trade Up.'
   }
-  line=line.replace(/^Tap the smiley/i,'Tap Menu → Emotes')
-   .replace(/^Tap the bag/i,'Tap Menu → Backpack')
+  line=line.replace(/^Tap the bag/i,'Tap Menu → Backpack')
    .replace(/^Bag, /,bag+', ')
    .replace(/(At home )tap Home menu/,'$1tap Menu → Home menu')
    .replace(/^Tap Guide to/,'Tap Menu → Guide to')
@@ -897,6 +949,8 @@ export function quests517(kit,first){
  }
  function opened({title,api:w}){
   if(!w||panel===w)return;
+  // Report the preview on open, even if closed before the next HUD sample.
+  if(title==='Name & collar'&&w.body.querySelector('.collarPreview26'))happened('open','window','collar');
   for(const id of ORDER)if(folk[id].shop?.includes(title)){
    if(id==='kai'||id==='mack'){queueMicrotask(()=>tabs(w,id,'missions'));return}
    if(w.body.childElementCount&&!w.body.querySelector('.q517-shop'))queueMicrotask(()=>w.body.isConnected&&shopRow(w,id));
@@ -1004,17 +1058,18 @@ export function quests517(kit,first){
   for(let i=said.length;i--;)if(said[i][0]===q.id)said.splice(i,1);
   if([folk[q.person].key,led].includes(kit.target()))lead517(null);
   kit.balance(r);
+  if(q.id!=='showcase')recent26=q.id;
   moving=true;await pull();moving=false;
   if(!S.target){const t=tracked(),e=kit.errand?.();if(t)lead517(aim(t));else if(e?.on&&e.state!=='offer')kit.aim(e.key)}
   // If the answer to a claim was lost, the refreshed book still owns the handoff.
-  const go=opening(),handoff=introductions.includes(q.id)&&list(st.done).includes(q.id)&&!tracked();
+  const errand=kit.errand?.(),go=errand?.on&&errand.state!=='offer'?null:opening();
+  const handoff=list(st.done).includes(q.id)&&!tracked();
   if(handoff&&go&&!S.target&&!S.surf?.active&&!S.navOff)lead517(aim(go));
   if(S.panel!==w&&S.panel){receipt(r.paid?'+ '+pay(r.paid):'Already in your bag',true);return}
   // Only an offer returned by the server may receive a remote Accept button.
   // Collection and all location-dependent objectives still require being there.
-  const offered=go||sorted(q.person).find(x=>x.state==='open')||quests.find(x=>x.state==='open');
-  const free=q.id==='juniper-01'&&!tracked();
-  const next=free?null:tracked()||offered;
+  const next=tracked()||go;
+  const free=q.id==='juniper-01'&&!next;
   const forward=next?()=>{
    const offer=by.get(next.id);
    if(!offer||!['open','active','ready'].includes(offer.state)){book();return}
@@ -1056,7 +1111,7 @@ export function quests517(kit,first){
  };
  const seenCards=new Set();
  function teach(q){
-  if(!q||introductions.includes(q.id))return;
+  if(!q||introductions.slice(0,6).includes(q.id))return;
   const say=(key,title,info,tip,kicker=nameOf(q.person)+' · Story')=>{
    if(seenCards.has(key))return;seenCards.add(key);
    window.bwRead149?.({key,version:1,valid:()=>alive()&&A.world()&&!S.panel,title,text:info,detail:tip,kicker,label:'Got it'})
@@ -1118,6 +1173,7 @@ export function quests517(kit,first){
  }
  function hud(force){
   if(!alive())return;
+  paint26();
   drill();
   const busyNow=!st||!loose()||!!A.flag('fishing')||!!S.request||!!S.petGuide||!!town.entering;
   voices.tick(busyNow);
@@ -1192,6 +1248,14 @@ export function quests517(kit,first){
     sent.set(key,Date.now()+(confirmed(l)?8000:2600));
     if(!confirmed(l))soon(250);
     for(const o of localSteps())if(o.kind==='visit'&&confirmed(o)&&tour(o.s)?.includes(v))visited(o.q,o.s,v)
+   }else if(l.kind==='emote'||l.kind==='sit'){
+    // Remember confirmed moves immediately for distinct-emote objectives.
+    // A reconnect gets the same set from the server. A missed report must
+    // not permanently disable a key on the client.
+    const hit=hits.find(h=>h.quest===l.q.id&&h.step===l.s.i),w=by.get(l.q.id)?.steps[l.s.i]?.ways?.[l.i];
+    if(hit&&Array.isArray(l.match.key)&&w)w.seen=[...new Set([...list(w.seen),v])];
+    sent.set(key,hit?true:Date.now()+500);
+    if(!hit)soon(250)
    }else sent.set(key,again?Date.now()+again:true);
    counted(hits);
   },()=>sent.set(key,Date.now()+5000));
@@ -1203,11 +1267,11 @@ export function quests517(kit,first){
   let full=false;
   for(const h of hits){
    const q=by.get(h.quest),s=q?.steps.find(s=>s.i===h.step);if(!s)continue;
-   if(h.ready||h.have>=h.need){full=true;continue}
+   if(h.ready||h.have>=h.need){if(pose26(s))finished26.add(s);full=true;continue}
    const main=h.need===s.need,w=main?s:list(s.ways).find(w=>w.need===h.need);
    if(w&&h.have>(Number(w.have)||0)){w.have=h.have;if(main&&s.ways?.[0]?.event!=='ran')said.push([q.id,s.text+' · '+num(h.have)+' of '+num(h.need),false])}
   }
-  if(full)soon(120);else if(hits.length)hud()
+  if(full){paint26();soon(120)}else if(hits.length)hud()
  }
  // A wave or a seat counts at the place the story names, not anywhere else.
  function within(place){
@@ -1360,6 +1424,7 @@ export function quests517(kit,first){
  const world=town.env517?crew(town.env517,null,town):null;
  town.people517=world;
  window.addEventListener('bwinputchange',()=>{
+  paint26();
   if(!panel)return;
   for(const n of panel.body.querySelectorAll('[data-how]')){
    const q=by.get(n.closest('[data-quest]')?.dataset.quest),h=q&&hint(q.steps[n.dataset.how]);if(h)n.textContent=h
@@ -1386,7 +1451,7 @@ export function quests517(kit,first){
   const field=w[0]?.match||{};
   if(scene==='arena'){
    if(goal&&goal!=='arena')return 'door';
-   if(!goal||action==='emote'||action==='looked')return null;
+   if(!goal||pose26(s)||action==='looked')return null;
    if(action==='watched')return 'seat';
    if(field.window==='standings')return 'standings';
    if(field.mode==='pvp')return 'duel';
@@ -1407,7 +1472,28 @@ export function quests517(kit,first){
   if(action==='decor_placed')return 'shelves';
   return null
  }
- window.quests517={indoor24,coachPrompt18,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
+ // Only a live server objective may light the in-game goal. Prefer the
+ // tracked story when one round is eligible for more than one active quest.
+ function round26(game){
+  if(!alive()||!booths26.includes(game))return null;
+  const legacy={'dot-01':['rings',4],'dot-02':['cans',6],'dot-04':['hoops',4],'dot-05':['rings']};
+  for(const q of [tracked(),...quests]){
+   if(q?.state!=='active')continue;
+   for(const s of q.any_order?q.steps:[current(q)]){
+    if(!s||s.done)continue;
+    for(const w of list(s.ways)){
+     if(w.event!=='round_done')continue;
+     const [booth,min]=legacy[q.id]||[];
+     const m=w.match||{game:booth,score:{min}};
+     if(m.game&&![m.game].flat().includes(game))continue;
+     const metric=m.score?.min?'score':m.stars?.min?'stars':'round';
+     return {id:q.id,title:q.title,text:s.text,game,metric,goal:Number(m[metric]?.min)||1,distance:Number(m.distance?.min)||0}
+    }
+   }
+  }
+  return null
+ }
+ window.quests517={round26,quick26,indoor24,coachPrompt18,howto,emote:k=>wire({t:'act',k}),fought,hall,talk,book,windows:windowsOpen};
  take(first);started=true;last=Date.now();
  function hideTalk18(action,latch=prompts.world){
   const title=action?.label||'';
@@ -1427,6 +1513,11 @@ export function quests517(kit,first){
   return Date.now()-latch.shownAt>=4500
  }
  return {hud,talk,book,howto,opened,wire,setting,guide18,hideTalk18,celebrate18,refresh:()=>soon(),
+  collar26(){
+   if(list(st?.done).includes('rosie-13'))return 'unlocked';
+   const q=by.get('rosie-13');
+   return q?.state==='active'&&current(q)?.ways?.some(w=>w.event==='open'&&w.match?.window==='collar')?'preview':'locked'
+  },
   get badges(){return badge},
   // Stories open first at Kai and Mack unless one of their missions is under way.
   first(id,mission){
@@ -1463,7 +1554,7 @@ export function quests517(kit,first){
    const stale=oldRentalPin(current(t))||!S.navTouched&&t.steps.some(s=>s.done&&(s.where===S.target||targets(s).includes(S.target)||oldRentalPin(s)));
    if(!S.target||stale||['kaiGuide','market','cans','wheel516'].includes(S.target)||targets(current(t)).includes(S.target))lead517(aim(t))
   },
-  get opening(){return !!opening()||introductions.includes(tracked()?.id)},
+  get opening(){return introductions.includes(opening()?.id)||introductions.includes(tracked()?.id)},
   get firstSteps(){return opening()?.id==='kai-01'&&!tracked()},
   stops:()=>Object.keys(stops),
   arrived(k,m){
@@ -1495,7 +1586,7 @@ export function quests517(kit,first){
   stop(){
    ac.abort();clearTimeout(timer);clearTimeout(wake);clearInterval(every);clearInterval(sampler);
    if(sb.rpc===heard)sb.rpc=before;
-   sizes?.disconnect();tray.remove();ring?.remove();root.classList.remove('q517-on');root.style.removeProperty('--q517-y');root.style.removeProperty('--q517-h');
+   sizes?.disconnect();tray.remove();action26.remove();ring?.remove();root.classList.remove('q517-on');root.style.removeProperty('--q517-y');root.style.removeProperty('--q517-h');
    root.querySelector('.map516')?.classList.remove('q517-dot');
    town.people517=null;world?.stop();
    for(const k in stops){delete town.points[k];delete lessons[k]}

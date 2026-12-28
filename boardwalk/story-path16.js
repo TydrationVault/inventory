@@ -6,14 +6,24 @@ import {InstancedMesh} from './coast-instances.js';
 import {sandRise} from './coast-tide.js';
 import {surface} from './land.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
-export const introductions=['kai-01','mack-01','dot-01','coco-01','rook-01','juniper-01'];
-export function recommendation(by,done){
- for(const id of introductions){
-  if(done?.includes(id))continue;
-  const q=by.get(id);
-  return q?.state==='open'?q:null
+export const introductions=['kai-01','mack-01','dot-01','coco-01','rook-01','juniper-01','pip-01','marlow-01','rosie-01'];
+const teachers=introductions.map(id=>id.split('-')[0]);
+export function recommendation(by,done=[],lastId){
+ // Offers are eligibility-checked by the server. A locked or timed story is
+ // never a reason to stall the tour. Don't change the player's tracked quest.
+ const count=new Map(teachers.map(p=>[p,0])),finished=new Set(done||[]);
+ for(const id of finished){
+  const p=id.split('-')[0];count.set(p,(count.get(p)||0)+1)
  }
- return null
+ const open=[...by.values()].filter(q=>q.state==='open'&&!finished.has(q.id));
+ const main=open.filter(q=>!q.optional),pool=main.length?main:open;
+ const prev=lastId?.split('-')[0],start=teachers.indexOf(prev)+1;
+ const rank=q=>(teachers.indexOf(q.person)-start+teachers.length)%teachers.length;
+ const fresh=pool.filter(q=>q.person!==prev),choices=fresh.length?fresh:pool;
+ for(const id of introductions){
+  const first=choices.find(q=>q.id===id);if(first)return first
+ }
+ return choices.sort((a,b)=>(count.get(a.person)||0)-(count.get(b.person)||0)||rank(a)-rank(b)||a.n-b.n)[0]||null
 }
 export function trail16(root,env,town){
  const {m}=env,shape=new T.PlaneGeometry(.64,.64),c=document.createElement('canvas');

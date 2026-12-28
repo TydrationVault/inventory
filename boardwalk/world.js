@@ -44,6 +44,7 @@ import * as T from './three.js?v=18a1fb25';
 import {playful25} from './playful25.js';
 import {life} from './life.js?v=2612271115';
 import {aboveStreet21} from './street-surf21.js';
+import {flyGround} from './fly-ground.js';
 import {streetTraffic} from './traffic5165.js?v=2612271115';
 import boxes516 from './solids.js?v=0728212e06';
 import * as street from './land.js?v=2612271115';
@@ -239,7 +240,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
  const inMap518=p=>p.x>=-124.01&&p.x<=90.01&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
- let sentReset=0,spawning14=false;
+ let sentReset=0,spawning14=false,summon26;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
    // The server echoes a signed height. Only pose hints travel on this
@@ -259,6 +260,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     sentReset=patrol.resetNumber
    }
    if(spawning14)packet.reset518=1;
+   if(summon26)packet.summon26=summon26;
    onMove(packet)
   }};
  function changeRoom(next,at){
@@ -277,7 +279,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  function report(amount){if(!dead){progress=Math.min(1,progress+amount);onProgress(progress)}}
  // End owner flight only after the room authorizes this exact destination.
  // Dismount publishes its own signed swimming or underpass pose immediately.
- function landAvatar14({x,z,y,layer},heading){
+ function landAvatar14({x,z,y,layer,summon26:request},heading){
   streetTraffic.get(scene)?.ride.clear();
   const facing=Math.atan2(Math.sin(heading),Math.cos(heading));
   surf.sea.clear();input.cancelRun?.();input.stand();cancelAction();
@@ -285,9 +287,29 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   player.air=jumpState(y);player.position.set(x,y,z);player.lastX=x;player.lastZ=z;
   player.face=yaw=facing;pitch=.158;
   drive=player.speed=delay=desired=radius=boom=eye518=lookUntil518=velocityZoom12=0;
-  spawning14=true;
+  spawning14=true;summon26=request;
   try{if(layer==='land')broadcast();else surf.sea.dismount(layer==='water')}
-  finally{spawning14=false}
+  finally{spawning14=false;summon26=undefined}
+ }
+ // Owner menus pause movement. A guest has to be in ordinary free roam
+ // before an owner summon can interrupt it, never in an activity or a home.
+ function canSummon26(){
+  return !dead&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
+   !player.air.flying&&!player.kind&&!surf.wet&&surf.pose==='idle'&&!surf.patrol.riding&&!surf.voyage?.riding&&
+   !town.entering&&!window.hall516?.inside&&!watch518?.active&&!town?.amenities?.observing&&!window.bwActionPose
+ }
+ function arrival26({x,y,z,r,request}){
+  if(!canSummon26()||paused||hostPaused||document.hidden||![x,y,z,r].every(Number.isFinite)||!Number.isSafeInteger(request))return false;
+  // Search both shoulders, then behind/in front. Reject water, roofs,
+  // obstructed exits and other decks even when they share map coordinates.
+  for(const radius of [1.35,.92])for(const step of [2,-2,4,0,3,-3,1,-1]){
+   const a=r+step*Math.PI/4;
+   const to=flyGround({x:x+radius*Math.sin(a),z:z+radius*Math.cos(a),y:y+.36},player.model?.clearance||2.1);
+   if(!to||to.layer!=='land'||Math.abs(to.y-y)>.35)continue;
+   landAvatar14({...to,summon26:request},a+Math.PI);
+   return true
+  }
+  return false
  }
  function relocate(at){
   if(!room)at=street.recoverShore150(at);
@@ -1279,7 +1301,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=surface(m.x,m.z)[0];
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   play25:nudge25.pad,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   canSummon26,arrival26,play25:nudge25.pad,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;

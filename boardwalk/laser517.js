@@ -167,6 +167,11 @@ header{top:max(10px,env(safe-area-inset-top,0px));width:min(96%,502px);display:f
 header div:first-child{flex:1}
 header b{font:800 clamp(15px,4.6cqw,22px)/1.2 Georgia,serif;color:var(--gold)}
 #count{top:30%;z-index:1;font-size:clamp(56px,12cqh,114px);font-weight:900;text-shadow:0 3px #ab3d38,0 0 24px #201c23;line-height:1;color:var(--gold);pointer-events:none}
+#laserGoal26{display:flex;align-items:center;gap:6px;font:800 clamp(12px,3.3cqw,16px)/1.32 system-ui;color:var(--gold)}
+#laserGoal26 span{color:var(--mint);margin-left:auto}
+#laserProgress26{height:5px;border-radius:8px;background:#051325;margin:5px 0 0;overflow:hidden}
+#laserProgress26 i{display:block;width:0;height:100%;background:var(--mint)}
+#laserProgress26[aria-valuenow="1"] i{width:100%}
 #quit{min-width:44px;font-size:24px;line-height:1}
 #score{font-size:22px;line-height:1.15;color:var(--mint);display:block;text-align:center}
 @media(prefers-reduced-motion:no-preference){#score.bonus{animation:pulse .45s ease-out}@keyframes pulse{35%{color:var(--gold);transform:scale(1.45)}}}
@@ -206,7 +211,8 @@ p{margin:0}
 const arrow=(d)=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const html=`<style>${styles}</style>
 <main aria-label="Laser Challenger">
-<header><div><b>Laser Challenger</b><span id="stage">60 waves · 3 lanes</span></div>
+<header><div><b id="laserTitle">Laser Challenger</b><div id="laserGoal26" hidden>Quest · Finish one run<span>0/1</span></div>
+<div id="laserProgress26" hidden role="progressbar" aria-label="Quest · Finish one run of Laser Challenger" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><i></i></div><span id="stage">60 waves · 3 lanes</span></div>
 <div><small>Cleared</small><span id="score">0</span></div>
 <button id="quit" aria-label="Leave game">×</button></header>
 <div id="count" hidden aria-live="assertive"></div>
@@ -236,6 +242,12 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
  container.append(host);root.innerHTML=html;
  const $=sel=>root.querySelector(sel),title=$('#title'),sheet=$('#sheet'),tips=$('#tips'),tag=$('#tag'),note=$('#note'),result=$('#result'),button=$('#play'),count=$('#count');
  const score=$('#score'),stage=$('#stage'),footer=$('footer');
+ const goal=$('#laserGoal26'),progress=$('#laserProgress26');
+ function showGoal(active,verified=false){
+  $('#laserTitle').hidden=active;goal.hidden=progress.hidden=!active;
+  goal.lastElementChild.textContent=verified?'✓ 1/1':'0/1';
+  progress.setAttribute('aria-valuenow',verified?'1':'0')
+ }
  const controls={J:$('#J'),C:$('#C'),L:$('#L'),R:$('#R')};
  let sample=0;
  const held=new Map();
@@ -271,6 +283,8 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
   state=runner5172();log=[];seed=Number.isInteger(d.seed)?d.seed:0;
   wave=laserWave517(seed,1,0);sample=wave.enter;pause=null;
   practice=/practice|limit reached/i.test(d.note||'');
+  const q=window.quests517?.round26?.('laser');
+  showGoal(!!(q?.game==='laser'&&q.metric==='round'&&onFinish&&!practice));
   note.textContent=d.note||'';score.textContent='0';score.classList.remove('bonus');
   put(stage,practice?'Practice · No tickets':'60 waves · 3 lanes');
   sheet.hidden=true;footer.hidden=false;clearHeld();
@@ -292,6 +306,10 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
   let d;
   try{d=await onFinish?.(log.map(e=>({...e})),receipt)}catch(e){d=e?.message||'Connection lost. Check your bag.'}
   if(dead())return;
+  if(!goal.hidden){
+   if(Number.isInteger(d?.score))showGoal(true,true);
+   else {showGoal(false);put(tag,'Quest progress unconfirmed')}
+  }
   if(Number.isInteger(d?.score)&&d.score!==state.score){
    court.score?.(d.score,w.n);put(score,String(d.score));put(title,d.score+' waves cleared')
   }

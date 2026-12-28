@@ -71,7 +71,7 @@ export function harborSpeech({S,A,folk,known,sorted,current,hint,lockLine,signal
    const how=hint(s),emote=s.ways?.find(w=>w.event==='emote')?.match?.key;
    if(emote||s.event==='emote'){
     const move=typeof emote==='string'?emote[0].toUpperCase()+emote.slice(1):'an emote';
-    lines=[how||'Pick '+move+' in Emotes!',move==='Wave'?'Give me a wave! Try Emotes.':'Show me '+move+' in Emotes!',s.text]
+    lines=[how||s.text,move==='Wave'?'Give me a wave!':'Show me '+move+'!',s.text]
    }else if(/backpack|bag|inventory/i.test(s.text+' '+how)){
     lines=['Try Menu, then Backpack.',s.text,how||'Need your gear? Look in your Backpack.']
    }else lines=[s.text,how&&how.length<90?how:'Next up… '+s.text,'Almost there! '+s.text]

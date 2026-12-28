@@ -2104,7 +2104,7 @@ export function arenaFacade(env){
   if(e.code==='Space'&&!watching()&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){
    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)requestJump();return
   }
-  if(e.code==='KeyB'&&window.quests517){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)emotes517();return}
+  if(e.code==='KeyB'&&window.quests517){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!window.quests517.quick26?.())emotes517();return}
   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE'].includes(e.code)){
    e.preventDefault();e.stopImmediatePropagation();if(e.code==='KeyE'){if(!e.repeat)near()()}else keys.add(e.code)
   }
@@ -2139,6 +2139,7 @@ export function arenaFacade(env){
    if(((menu.hidden?layer:menu).contains(el)||el?.closest('#req9'))&&el.matches('button')&&el.offsetWidth)el.click();
    else if(menu.hidden)near()()
   }else if(hit(BWPad.button('jump')))requestJump();
+  else if(menu.hidden&&!mounted()&&window.quests517?.quick26?.(hit))return [0,0];
   else if(window.quests517&&menu.hidden&&!mounted()&&hit(BWPad.button('emote')))emotes517();
   else if([12,13,14,15].some(hit)){
    const btns=[...document.querySelectorAll('#req9 button'),...(menu.hidden?layer:menu).querySelectorAll('button,select')].filter(x=>x.offsetWidth&&!x.disabled);
