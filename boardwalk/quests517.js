@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 // 5.17 • Boardwalk Stories. Nine people, fifteen stories each.
 // The account service owns every step, payout and unlock. This module only
 // shows them, reports the few things the server cannot see and points the way.
@@ -21,17 +22,17 @@ const [dotX,dotZ]=[2.7,73];
 // windows that belong to this person.
 export const folk={
  kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[24.9,3.72,43.8],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
- pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x-.67,6.76,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
- marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[2.64,6.43,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
- dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,4.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
+ pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x-.67,pierY+4.76,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
+ marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[2.64,pierY+4.43,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
+ dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,pierY+2.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
  mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-38,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
- rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x-.91,7.01,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
+ rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x-.91,pierY+5.01,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
 };
 const newcomers={
- dot:{x:dotX,z:dotZ,y:2,home:-PI/2,talk:1.75,beside:[prizes.x,prizes.z],label:'Dot  ·  Arcade',
+ dot:{x:dotX,z:dotZ,y:pierY,home:-PI/2,talk:1.75,beside:[prizes.x,prizes.z],label:'Dot  ·  Arcade',
   look:{body:'fem',build:'average',skin:'#8d5a3b',hair:'pigtails',hairColor:'#2a1a22',mouth:'grin',top:'jersey',topColor:'#f04e6a',accent:'#ffd257',bottom:'shorts',bottomColor:'#1d3f74',shoes:'hightops',shoeColor:'#ffd257',hat:'headset',hatColor:'#19b0a8'}},
  juniper:{x:48.8,z:-26.6,y:0,home:-.42,talk:2.2,beside:[43,-27.2],label:'Juniper  ·  Homes',
   look:{body:'fem',build:'curvy',skin:'#e0a77d',hair:'bun',hairColor:'#8b3f22',mouth:'smile',top:'flannel',topColor:'#c4553c',accent:'#fff1d2',bottom:'overalls',bottomColor:'#365a7c',shoes:'boots',shoeColor:'#7a4a2c',glasses:'round',glassesColor:'#5a3a22'}}
@@ -134,8 +135,8 @@ function crew(env,onReady,town){
  // Hang badges on the same plane as the projecting shop signs. A
  // physical gap keeps the name clear even on a glancing approach.
  for(const [name,x,y,z,face,w,h] of [
-  ['Marlow',2.654,4.284,83,-PI/2,1.18,.288],
-  ['Rosie',trainer149.x-.901,4.394,trainer149.z,trainer149.yaw,1.435,.334]
+  ['Marlow',2.654,pierY+2.284,83,-PI/2,1.18,.288],
+  ['Rosie',trainer149.x-.901,pierY+2.394,trainer149.z,trainer149.yaw,1.435,.334]
  ]){
   const plate=new T.Group();plate.position.set(x,y,z);plate.rotation.y=face+PI;root.add(plate);
   sign(plate,w,h,0,0,0,name)

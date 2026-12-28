@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 // Junctions connect crossings, boardwalk steps and the beach. Segment tests use
 // the same collision volumes as walking. Paths are cached between turns.
 import {swimPath24,shore24,gearDepth24} from './mission-route24.js';
@@ -231,7 +232,7 @@ export function directions(land){
   }
   if(!sea)return walk(m,t);
   if(id==='pierBack'&&m.z>=66&&m.y>1){
-   const rail={x:2.25,z:97.5,y:2};
+   const rail={x:2.25,z:97.5,y:pierY};
    const jump={x:5.15,z:97.5,y:0,water:true,jump:true};
    const path=dist(m,rail)<1.2?[]:walk(m,rail);
    const leg=swimPath24(jump,t);

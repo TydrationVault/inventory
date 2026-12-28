@@ -105,7 +105,6 @@ export function surfRoute(env){
   }
   if(taking()&&dist(m,rack)<2.12)return choice('rack','Take surfboard');
   if((carrying()||riding())&&atLaunch())return choice('launch','Launch board');
-  if(landing()&&(atLaunch()||ashore))return choice('shore','Step ashore');
   if(stage==='mend'&&dist(m,mast)<2.45)return choice('sailboat','Patch the sail');
   if(patrol.atMack(2.6))return choice('mack','Talk to Mack');
   if(atSchool(m))return null;
@@ -146,7 +145,10 @@ export function surfRoute(env){
    const cue=api.greet?.('kai');
    if(cue){welcomed=true;lastHello=t;audio.kai?.(cue.voice,cue.greeting)}
   }
-  if(here&&ashore&&!landed&&landing()&&!blocked()){
+  // Normal returns become ashore in advance(). Also finish on reaching
+  // the launch after a refresh mid-return, without a second interaction.
+  if(here&&landing()&&!afloat&&!landed&&atLaunch())ashore=true;
+  if(here&&ashore&&!landed&&landing()&&!blocked()&&api.landed){
    landed=true;api.landed?.()
   }
   const pose=!here?'idle':voyage.inMission||stage==='voyager'||stage==='diver'?'done':api.rejoin||carrying()?'carry':taking()?'accepted':

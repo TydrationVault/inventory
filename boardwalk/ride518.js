@@ -3,7 +3,8 @@ import {support,jumps,lip,heave,rampHalf} from './jet-course-layout.js';
 import {terrain,bridgeClear,tables} from './terrain518.js';
 import {courses,beside} from './courses518.js';
 const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65&&(beside(courses.atv.gates,x,z,4.34,true)||beside(courses.atv.entry,x,z,2.73));
-import {waterHeight,surfSet} from './waves518.js';
+import {shoreDepth} from './shore-depth20.js';
+import {waterHeight,surfFace} from './waves518.js';
 
 // Deterministic model shared by human and visitor riders. +yaw turns right
 // from -Z. The lateral velocity is in the rider frame, positive to the right.
@@ -15,7 +16,8 @@ const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const turn=(a,b)=>atan2(sin(b-a),cos(b-a));
 const cap=13.26,gravity=9.81;
 export function rentalSpeed(kind,boosted=false){
- return (kind==='kayak'?2.8:kind==='surfboard'?4.72:kind==='atv'?5.27:6.63)*(boosted?2:1)
+ if(kind==='surfboard')return boosted?1.86:1.34;
+ return (kind==='kayak'?2.8:kind==='atv'?5.27:6.63)*(boosted?2:1)
 }
 export function createRide(kind,{x,z,yaw=0,speed=0,shoreRide=false}){
  return {kind,x,z,yaw,speed,steer:0,slip:0,vx:sin(yaw)*speed,vz:-cos(yaw)*speed,
@@ -151,6 +153,9 @@ function wipeout(s){
  s.mode=2;s.wipe=1.57;s.stance=0;s.air=false;s.vy=0;
  s.vx=s.vz=s.speed=s.slip=0;s.falls++
 }
+// The stroke controls heading, not a fixed offshore target. A timed stroke
+// with forward momentum on the shore-facing slope starts the pop-up.
+const face61={};
 function surf(s,gas,boost,t){
  if(s.mode===2){
   s.wipe-=STEP;
@@ -158,29 +163,65 @@ function surf(s,gas,boost,t){
   return
  }
  s.recover=max(0,s.recover-STEP);
- const front=surfSet(s.x,s.z-.47,t),back=surfSet(s.x,s.z+.47,t);
- const face=(back-front)/.94;
- if(!s.mode&&s.z>66.4&&s.recover<=0&&face>.085&&(front+back)>.17){
-  s.mode=1;s.rest=0;s.hop=false
+ const f=surfFace(s.x,s.z,t,face61);
+ if(!s.mode&&s.z>65&&s.recover<=0&&gas>.28&&-s.vz>.53&&cos(s.yaw)>.4&&
+    f.offset<-.06&&f.offset> -1.93&&f.height>.52){
+  s.mode=1;s.rest=0;s.hop=false;s.edgeTime=0
  }
  if(s.mode===1){
   s.rest+=STEP;
-  if(s.z<62.5||s.rest>5.8){s.mode=0;s.recover=1.15}
+  // Stay on the same crest through the whitewater all the way to shore.
+  // Leaving the break or outrunning the crest loses the ride.
+  s.edgeTime=(f.height<.10&&s.z>64.8||abs(f.offset)>4.2)?s.edgeTime+STEP:0;
+  if(s.edgeTime>.55&&!s.air){s.mode=0;s.recover=.85}
  }
- s.stance=close(s.stance,s.mode,6);
- const carving=s.mode===1;
- const trim=carving?clamp(s.steer*1.14,-1.14,1.14):PI+s.steer*1.03;
- // Catch the swell and pivot down the face. Carving adds a controlled
- // side component. At the beach roll back to prone and face out to sea.
- s.rate=close(s.rate,clamp(turn(s.yaw,trim)*(carving?3.45:3.72),-4.6,4.6),11);
- s.yaw+=s.rate*STEP;
- const push=carving?max(0,face)*9:0;
- const target=carving?clamp(2.62+push+.76*gas+(boost?1.87:0),1.05,7.22):
-  gas*(boost?3.25:2.14);
- const S=sin(s.yaw),C=cos(s.yaw);
- s.vx=close(s.vx,target*S,carving?4.2:3.1);
- s.vz=close(s.vz,-target*C*(carving?.81:1)-(carving?.72:0),carving?5:3.1);
- s.lean=close(s.lean,s.steer*s.stance,8)
+ s.stance=close(s.stance,s.mode,6.5);
+ if(s.mode===1){
+  if(s.air)return;
+  // W drives down the face, S climbs back to the lip. Steer across
+  // the wave, correcting for the local peel angle as the rider cuts.
+  const vx=s.steer*(3.25+1.35*f.height+(boost?.65:0));
+  const target=-1.06-gas*1.19;
+  const vz=-f.speed+f.slope*vx+clamp((target-f.offset)*3.5,-2.4,3.35);
+  s.vx=close(s.vx,vx,5.5);s.vz=close(s.vz,min(-.34,vz),7.3);
+  s.rate=close(s.rate,clamp(turn(s.yaw,atan2(s.vx,-s.vz))*6.8,-4.5,4.5),14);
+  s.lean=close(s.lean,s.steer*.73+.24*signed(s.rate),8);
+  s.yaw+=STEP*s.rate;
+  if(f.offset< -1.28)s.hop=false;
+  s.lip61=gas<-.46&&f.offset>-.57&&f.height>.72&&s.z>65;
+ }else{
+  const power=gas*(gas<0?.72:rentalSpeed('surfboard',boost));
+  const v=close(s.speed,power*(1+.16*sin(5.3*t)),abs(gas)>.03?1.66:1.26);
+  s.rate=close(s.rate,s.steer*(2.31-.27*abs(v)),9);
+  s.yaw+=s.rate*STEP;
+  const S=sin(s.yaw),C=cos(s.yaw),slide=close(s.slip,0,3.65);
+  s.vx=v*S+slide*C;s.vz=-v*C+slide*S;
+  s.lean=close(s.lean,.11*s.steer,7)
+ }
+}
+// Walk with the board on the dry beach. Separate get-off and get-on
+// depths prevent repeated mounting when standing in the wash.
+function walkBoard(s,gas,boost,canGo,ramps){
+ const releasing=s.boardStep==='launch',lifting=s.boardStep==='land';
+ if(releasing||lifting){
+  const u=clamp((s.stepAge+=STEP)/.91,0,1);
+  s.hand61=releasing?1-u:u;
+  s.stance=1-clamp((.60-s.hand61)*2,0,1);
+  s.vx=s.vz=s.speed=s.slip=s.lean=0;
+  s.y=close(s.y,-shoreDepth(s.z)*s.hand61,11);
+  s.pitch=close(s.pitch,0,11);s.bank=close(s.bank,0,11);
+  if(u===1){
+   s.boardStep=releasing?'':'carry';
+   if(releasing){s.recover=1.1;s.sampled=false}
+  }
+  return
+ }
+ const speed=(boost?4.15:2.73)*min(1,hypot(s.walkX||0,s.walkZ||0));
+ s.vx=close(s.vx,(s.walkX||0)*(boost?4.15:2.73),15);
+ s.vz=close(s.vz,(s.walkZ||0)*(boost?4.15:2.73),15);
+ if(speed>.14)s.yaw+=turn(s.yaw,atan2(s.vx,-s.vz))*(1-Math.exp(-STEP*17));
+ contact(s,canGo,ramps);s.y=-shoreDepth(s.z);s.speed=hypot(s.vx,s.vz);
+ if(s.z>62.65&&s.vz>.18){s.boardStep='launch';s.stepAge=0}
 }
 // A ski rides on three lengthwise samples, with a separate pair across
 // the chine for roll. Launch at the *physical* lip rather than when the
@@ -260,8 +301,8 @@ function hull(s,t,board){
  s.bank=board&&!s.air?bank:close(s.bank,bank,9.6);
  if(board&&s.mode===1){
   if(s.impact>3.1)wipeout(s);
-  else if(!s.hop&&!s.air&&s.rest>.68&&pace>3.16&&up<0&&h>.247){
-   s.air=true;s.hop=true;s.takeoffs++;s.airTime=0;s.vy=.65+pace*.151
+  else if(!s.hop&&!s.air&&s.rest>.68&&pace>2.32&&s.lip61&&h>.24){
+   s.air=true;s.hop=true;s.takeoffs++;s.airTime=0;s.vy=min(3.15,1.14+pace*.32);s.vz-=.6
   }
  }
 }
@@ -295,6 +336,7 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  s.throttle=gas=signed(gas);s.contact*=.957;
  const jet=s.kind==='ski',board=s.kind==='surfboard',kayak=s.kind==='kayak';
  if(s.kind==='atv')s.dirt=ramps===tables&&dirt(s.x,s.z);
+ if(board&&s.boardStep){walkBoard(s,gas,boost,canGo,ramps);return s}
  if(kayak)paddle(s,gas,boost);
  else if(s.beaching)coast(s,jet);
  else if(board)surf(s,gas,boost,time);else powered(s,gas,boost,jet);
@@ -304,6 +346,9 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  const S=sin(s.yaw),C=cos(s.yaw);
  s.speed=s.vx*S-s.vz*C;s.slip=s.vx*C+s.vz*S;
  if(abs(s.yaw)>PI)s.yaw=atan2(S,C);
+ if(board&&s.z<=60.60&&s.vz<0&&!s.air){
+  s.mode=0;s.wipe=0;s.boardStep='land';s.stepAge=0;s.hand61=0;s.stance=max(s.stance,.02)
+ }
  if(s.shoreRide&&!board&&!kayak&&!s.air&&(s.beaching||(jet?s.z<=shoreline:s.z>=shoreline+1.05))){
   groundRide(s,jet)
  }else if(jet||board||kayak)hull(s,time,board||kayak);else quad(s,ramps);
@@ -327,7 +372,7 @@ export function packRide(s){
  // The two board-only pose channels are free on motor vehicles. Preserve
  // packet length, sign bounds, legacy board wipeouts and the reset marker.
  return s&&fields.map((k,i)=>{
-  const value=s.kind!=='surfboard'&&i===8?(s.beaching?-1:s.air?1:0):
+  const value=s.kind==='surfboard'&&i===8&&s.hand61?-s.hand61:s.kind!=='surfboard'&&i===8?(s.beaching?-1:s.air?1:0):
    s.kind==='ski'&&i===7?s.splash:s[k];
   return clamp(Math.round(scales[i]*value),-1500,1500)
  })
@@ -339,7 +384,7 @@ export function readRide(s,packet,dt){
   const k=s.kind==='ski'&&i===7?'splash':fields[i],target=clamp(packet[i],-1500,1500)/scales[i];
   s[k]+=(target-s[k])*w
  }
- if(s.kind==='surfboard')s.mode=packet[8]>0?2:packet[7]>480?1:0;
+ if(s.kind==='surfboard'){s.mode=packet[8]>0?2:packet[7]>480?1:0;s.hand61=clamp(-packet[8]/900,0,1);s.wipe=max(0,s.wipe)}
  else{
   s.beaching=packet[8]<0;
   s.wipe=s.stance=0

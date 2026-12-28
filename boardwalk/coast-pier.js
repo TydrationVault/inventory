@@ -2,7 +2,7 @@ import {hangLights} from './coast-strings.js';
 import {pierPlan,arcadeRails,arcadePiles} from './layout.js?v=0728212e06';
 // Replacement piers. Keep the collision and interaction coordinates in
 // land, dock and fishing-route as the source of all walking heights.
-import {rampHeight as deck,rampEnd,underpassStart,pierStairs} from './promenade-layout.js';
+import {pierY,rampHeight as deck,rampEnd,underpassStart,pierStairs} from './promenade-layout.js';
 import {entranceWidth} from './land.js?v=2612271115';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {centerZ,radius,railR,pileR,steps,turn,polar,seatR,seatArc,curvedSeats,planterPositions} from './dock.js?v=7f56554600';
@@ -188,7 +188,7 @@ function approach(kit){
   b.box(x,2.244,z,.386,.036,.386,gold);
   b.box(x,2.792,z,.468,.161,.472,iron);
   for(const s of sides){
-   const h=z===59&&s>0?.373:.573;
+   const h=.573;
    b.box(x,2.377+h/2,z+s*.664,.196,.214,Math.hypot(h,1.272),oak,-s*Math.atan(h/1.272));
    b.box(x+s*.194,2.444,z,.044,.072,.072,gold)
   }
@@ -213,7 +213,7 @@ function approach(kit){
   rail(b,x,rampEnd,x,pierStairs.z-pierStairs.half+.09,deck(rampEnd));
   rail(b,x,pierStairs.z+pierStairs.half-.09,x,59,deck(rampEnd));
   stairway(b,s);
-  rail(b,x,59,x,66,deck(59),2);
+  rail(b,x,59,x,66,pierY);
   pile(b,pierPlan.pile*s,64.81,deck(64.81));
  }
  b.finish()
@@ -227,14 +227,14 @@ function arcade(kit){
  for(const section of arcadeRails)rail(b,...section);
  for(const [x,z] of arcadePiles)pile(b,x,z);
  for(const s of sides){
-  b.box(s*2.87,2.008,81,.078,.016,29.92,gold);
-  b.box(s*2.77,2.008,81,.064,.016,29.92,navy);
+  b.box(s*2.87,pierY+.008,81,.078,.016,29.92,gold);
+  b.box(s*2.77,pierY+.008,81,.064,.016,29.92,navy);
   for(const z of [67,71,75,79,83,87,91,95]){
-   b.box(s*2.817,2.019,z,.104,.01,.29,amber);
-   b.box(s*2.817,2.019,z-.261,.104,.01,.076,gold)
+   b.box(s*2.817,pierY+.019,z,.104,.01,.29,amber);
+   b.box(s*2.817,pierY+.019,z-.261,.104,.01,.076,gold)
   }
   // Seating faces the lane from the intervals between neighboring booths.
-  for(const z of [73,s>0?80.2:81])b.repeat('Arcade benches',s*5.28,2,z,-s*pi/2,bench)
+  for(const z of [73,s>0?80.2:81])b.repeat('Arcade benches',s*5.28,pierY,z,-s*pi/2,bench)
  }
  fishingPier(b);
  b.finish()
@@ -243,7 +243,7 @@ function arcade(kit){
 // Clip the two end boards of each row against the actual 50-sided apron.
 // The central rectangles still share the instanced plank geometry.
 function roundDeck(b){
- const ring=Array.from({length:steps/2+1},(_,i)=>polar(radius,i*turn,2));
+ const ring=Array.from({length:steps/2+1},(_,i)=>polar(radius,i*turn,pierY));
  function edge(z){
   let x=0;
   for(let i=1;i<ring.length;i++){
@@ -254,19 +254,19 @@ function roundDeck(b){
   return Math.max(z<=99.5?pierPlan.stem:0,x)
  }
  b.caster(true);
- b.tube(0,1.50,centerZ,0,1.921,centerZ,radius,radius,dark,steps);
- b.box(0,1.725,97.696,2*pierPlan.stem,.397,3.392,dark);
+ b.tube(0,pierY-.50,centerZ,0,pierY-.079,centerZ,radius,radius,dark,steps);
+ b.box(0,pierY-.275,97.696,2*pierPlan.stem,.397,3.392,dark);
  b.caster(false);
  const length=centerZ+radius-96,n=Math.round(length/.366);
  for(let i=0;i<n;i++){
   const z=96+length*i/n+.004,Z=96+length*(i+1)/n-.004;
   const w=edge(z),W=edge(Z),cut=Math.max(0,Math.min(w,W)-1.257-i%3*.18);
-  if(cut>.01)course(b,-cut,cut,z-.004,Z+.004,2,2,i);
+  if(cut>.01)course(b,-cut,cut,z-.004,Z+.004,pierY,pierY,i);
   for(const s of sides){
-   const a=[s*(cut+.005),2,z],A=[s*(cut+.005),2,Z];
-   const c=[s*w,2,z],C=[s*W,2,Z];
+   const a=[s*(cut+.005),pierY,z],A=[s*(cut+.005),pierY,Z];
+   const c=[s*w,pierY,z],C=[s*W,pierY,Z];
    b.quad(a,A,C,c,[oak,pine,'wood:#d3884c'][i%3]);
-   b.quad(c,C,[C[0],1.901,Z],[c[0],1.901,z],cedar)
+   b.quad(c,C,[C[0],pierY-.099,Z],[c[0],pierY-.099,z],cedar)
   }
  }
  for(let i=0;i<steps;i++){
@@ -276,15 +276,15 @@ function roundDeck(b){
   }
   if(i<3||i>=steps-3)continue;
   for(const [r,R,m] of [[radius-1.06,radius-.95,navy],[radius-.95,radius-.885,gold]]){
-   b.quad(polar(r,a,2.009),polar(r,t,2.009),polar(R,t,2.009),polar(R,a,2.009),m)
+   b.quad(polar(r,a,pierY+.009),polar(r,t,pierY+.009),polar(R,t,pierY+.009),polar(R,a,pierY+.009),m)
   }
   const [x,,z]=polar(railR,a,0),[X,,Z]=polar(railR,t,0);
   const u=(x+X)/2,v=(z+Z)/2;
-  b.box(u,1.807,v,2*radius*Math.sin(turn/2)+.042,.162,.493,navy,0,-(a+t)/2);
+  b.box(u,pierY-.193,v,2*radius*Math.sin(turn/2)+.042,.162,.493,navy,0,-(a+t)/2);
   if(i===12||i===37)continue;
-  baluster(b,x,2,z,-a);span(b,x,2,z,X,2,Z);
-  if(i===11||i===36||i===46)baluster(b,X,2,Z,-t);
-  if(i%2===0)b.box(u,2.988,v,.192,.07,.18,amber,0,-(a+t)/2)
+  baluster(b,x,pierY,z,-a);span(b,x,pierY,z,X,pierY,Z);
+  if(i===11||i===36||i===46)baluster(b,X,pierY,Z,-t);
+  if(i%2===0)b.box(u,pierY+.988,v,.192,.07,.18,amber,0,-(a+t)/2)
  }
  for(const q of curvedSeats)b.repeat('Laminated oak seats',q.x,q.y,q.z,-q.arc,curvedBench);
  for(const [x,y,z] of planterPositions)b.repeat('Flower barrels',x,y,z,Math.atan2(x,z-centerZ),planter);
@@ -294,25 +294,25 @@ function roundDeck(b){
 // timber sectors around the sixteen rays. Metal ticks follow the bezel.
 function compass(b){
  const teal='paint:#12928e',pale='paint:#97dfce',goldLeaf='metal:#ffda72';
- const dot=(r,a,h=2.018)=>polar(r,a,h);
- function ring(r,R,m,h=2.016,n=64){
+ const dot=(r,a,h=pierY+.018)=>polar(r,a,h);
+ function ring(r,R,m,h=pierY+.016,n=64){
   for(let i=0;i<n;i++){
    const a=2*pi*i/n,t=2*pi*(i+1)/n;
    b.quad(dot(r,a,h),dot(r,t,h),dot(R,t,h),dot(R,a,h),m)
   }
  }
- b.tube(0,2.002,centerZ,0,2.009,centerZ,3.606,3.606,dark,64);
+ b.tube(0,pierY+.002,centerZ,0,pierY+.009,centerZ,3.606,3.606,dark,64);
  ring(3.529,3.6,gold);ring(3.326,3.529,navy);ring(3.275,3.326,goldLeaf);
  ring(2.966,3.275,teal);ring(2.926,2.966,cream);
  for(let i=0;i<64;i++){
   const a=i*pi/32,len=i%4?.069:.138;
-  b.quad(dot(3.437-len/2,a-.005,2.021),dot(3.437-len/2,a+.005,2.021),
-   dot(3.437+len/2,a+.005,2.021),dot(3.437+len/2,a-.005,2.021),i%4?gold:amber);
-  if(i%2===0&&i%16)b.tri(dot(3.248,a-.024,2.021),dot(i%4?3.091:3.003,a,2.021),
-   dot(3.248,a+.024,2.021),i%4?cream:goldLeaf)
+  b.quad(dot(3.437-len/2,a-.005,pierY+.021),dot(3.437-len/2,a+.005,pierY+.021),
+   dot(3.437+len/2,a+.005,pierY+.021),dot(3.437+len/2,a-.005,pierY+.021),i%4?gold:amber);
+  if(i%2===0&&i%16)b.tri(dot(3.248,a-.024,pierY+.021),dot(i%4?3.091:3.003,a,pierY+.021),
+   dot(3.248,a+.024,pierY+.021),i%4?cream:goldLeaf)
  }
  for(let i=0;i<16;i++){
-  const a=i*pi/8,d=pi/16,h=2.014;
+  const a=i*pi/8,d=pi/16,h=pierY+.014;
   const r=i%2?1.438:i%4?2.146:2.835;
   const o=[0,h,centerZ],tip=dot(r,a,h),left=dot(.798,a-d,h),right=dot(.798,a+d,h);
   const m=i%2?blue:i%4?teal:navy;
@@ -336,7 +336,7 @@ function compass(b){
  ];
  for(let i=0;i<4;i++){
   const a=i*pi/2,line=letters[i];
-  const vertex=([u,v],x,z)=>[3.118*Math.sin(a)-.097*u+x,2.025,centerZ-3.118*Math.cos(a)+.119*v+z];
+  const vertex=([u,v],x,z)=>[3.118*Math.sin(a)-.097*u+x,pierY+.025,centerZ-3.118*Math.cos(a)+.119*v+z];
   for(let k=1;k<line.length;k++){
    const p=line[k-1],q=line[k];if(!p||!q)continue;
    const side=Math.atan2(.119*(q[1]-p[1]),-.097*(q[0]-p[0]));
@@ -344,9 +344,9 @@ function compass(b){
    b.quad(vertex(p,x,z),vertex(q,x,z),vertex(q,-x,-z),vertex(p,-x,-z),cream)
   }
  }
- b.tube(0,2.014,centerZ,0,2.027,centerZ,.308,.299,gold,24);
- b.tube(0,2.027,centerZ,0,2.031,centerZ,.216,.215,navy,24);
- b.tube(0,2.031,centerZ,0,2.036,centerZ,.117,.113,amber,12)
+ b.tube(0,pierY+.014,centerZ,0,pierY+.027,centerZ,.308,.299,gold,24);
+ b.tube(0,pierY+.027,centerZ,0,pierY+.031,centerZ,.216,.215,navy,24);
+ b.tube(0,pierY+.031,centerZ,0,pierY+.036,centerZ,.117,.113,amber,12)
 }
 
 export function buildPier(kit){

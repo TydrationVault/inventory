@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {signCanvas} from './sign-resolution.js';
 import {bezel,letter} from './label-art.js';
 import {wheelStand} from './layout.js?v=0728212e06';
@@ -42,7 +43,7 @@ function wheelFace516(c){
 export function mountWheel516(scene,options={}){
  const stand=options.stand||wheelStand;
  const root=new T.Group();root.name=options.title||'Free Prize Wheel';scene.add(root);
- root.position.set(stand.x,2,stand.z);root.rotation.y=stand.yaw;
+ root.position.set(stand.x,pierY,stand.z);root.rotation.y=stand.yaw;
  const face=new T.Mesh(new T.PlaneGeometry(2.644,2.644),coastInk(options.canvas||wheelFace516(document.createElement('canvas')),{alphaTest:.4,emissiveIntensity:.29,bumpScale:.002}));
  face.position.set(0,1.78,.084);root.add(face);
  // The server stops on wedge centres. Set the physical pegs at the

@@ -1,20 +1,21 @@
+import {pierY} from './promenade-layout.js';
 import {houseboat,sloops} from './ocean-layout.js';
 // One placement pass for the whole outdoor world. Heights use the same
-// coordinate system as movement, including the two separate pier levels.
+// coordinate system as movement, including the higher games pier.
 import solids,{roofs} from './solids.js?v=0728212e06';
 import {stringAnchors} from './dock.js?v=7f56554600';
 import {keepOpen,stringSolids,poleBox,clearWalks} from './light-layout.js';
 import {garage} from './garage-layout.js';
 import {paths,porchLink} from './hub-layout.js';
 import {placementGrid,overlaps,footprint} from './placement.js';
-const rim=stringAnchors.map(([x,h,z])=>poleBox([x,z,2,h]));
+const rim=stringAnchors.map(([x,h,z])=>poleBox([x,z,pierY,h]));
 const poles=[...stringSolids,...rim];
 const poleAt=b=>poles.some(p=>Math.abs(p[0]-b[0])<.002&&Math.abs(p[2]-b[2])<.002&&Math.abs(p[1]-b[1])<.002);
 const fixed=solids.filter(b=>!poleAt(b));
 const lanes=[...clearWalks,// Reserve the clear run as far as the surf porch. The porch landing
  // itself belongs to the school and the flush timber treads to the path.
  ...paths.filter(b=>b!==porchLink).map(b=>[b[0],b[1]-.046,b[2],b[3],.117,2.1]),
- [-64,64,-10.12,-9.45,0,2.35],[-1.33,1.33,98,114,2,5],
+ [-64,64,-10.12,-9.45,0,2.35],[-1.33,1.33,98,114,pierY,pierY+3],
  [-3.36,3.36,52.4,57.68,0,1.91],[-62.86,-61.16,56,76.65,.859,3.25]];
 const lights=placementGrid();
 lights.place('Architecture and access',[...fixed,...roofs,...keepOpen,...lanes]);

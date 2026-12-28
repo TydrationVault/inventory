@@ -4,6 +4,7 @@ import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {MeshStandardMaterial} from './coast-pbr.js';
 import {waveHeight,roomTime518} from './waves518.js';
+import {waterline,swimDepth} from './shore-depth20.js';
 import {sandRise} from './coast-tide.js';
 
 const {max,min,abs,sin,cos,exp}=Math;
@@ -64,7 +65,7 @@ export function shoreMotion(scene,signal){
   const s=a.tide14??={weight:0,lastWeight:0,drive:0,contact:false,ground:0,trail:0,entry:1,ready:false};
   data.tide14=s;
   const airborne=a.air.flying||arc,climbing=data.climbProgress;
-  const near=!airborne&&(mode==='swim'||mode==='wade')&&(!!deck||!inside&&p.z>=60.09);
+  const near=!airborne&&(mode==='swim'||mode==='wade')&&(!!deck||!inside&&p.z>=waterline);
   const contact=near&&!climbing;
   const continuous=s.ready&&dist<1.2;
   const entering=contact&&!s.contact&&continuous;
@@ -80,7 +81,7 @@ export function shoreMotion(scene,signal){
   // A wading pivot is on the sloping seabed. Compensate *before*
   // switching to the server's water-level pivot at 92 cm.
   s.bed=!swimming&&!climbing?max(0,-p.y):0;
-  const want=swimming?(deck?ease((deck.oy-p.y)/.21):1):ease((s.bed-.37)/.535);
+  const want=swimming?(deck?ease((deck.oy-p.y)/.21):1):ease((s.bed-.57)/(swimDepth-.57));
   if(impact)s.entry=0;
   if(!continuous)s.entry=1;
   s.entry=min(1,s.entry+dt/.34);
@@ -92,7 +93,10 @@ export function shoreMotion(scene,signal){
   s.wave=wave*(1-ease(depth/.42))-.21*sin(Math.PI*s.entry);
   const eye=swimming?p.y+mix(.68,.16,ease((depth-.03)/.43)):
    climbing?p.y+mix(1.23,.68,s.weight):mix(p.y+1.23,.68,s.weight);
-  s.eye=continuous&&Number.isFinite(s.eye)?mix(s.eye,eye,1-exp(-dt*20)):eye;
+  // A larger breaker should lift the camera with the swimmer, without
+  // shaking the view on every small ripple or during a dive.
+  const view=eye+(deck?0:max(0,s.wave-.08)*s.weight*.82);
+  s.eye=continuous&&Number.isFinite(s.eye)?mix(s.eye,view,1-exp(-dt*12)):view;
   if(!contact||depth>.28||!continuous)return;
   if(entering){
    if(deck)deck.wake(p.x-deck.ox,p.z-deck.oz);

@@ -54,7 +54,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   if(root.dataset.shore173||water||boostMode||paused||document.hidden||thumb||window.hall516?.fighting)return false;
   if(document.activeElement?.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]'))return false;
   const world=visit()?.world?.();
-  return !world?.surf?.wet&&!world?.town?.entering
+  return (!world?.surf?.wet||world?.surf?.sea?.wading)&&!world?.town?.entering
  }
  function indicate(){
   const mode=autoRun?'auto':thumb&&dy<-.85&&!sprint.hidden?'running':'idle';
@@ -150,7 +150,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{}){
   const pad=BWPad.current(),label=wet?'Rise':boostLabel||'Jump';
   const jumpHint=touch&&!boostMode?BWPad.hint('jump','Space',pad):'';
   const key=climb&&BWPad.hint('jump','Space',pad);
-  const action=climb==='shore'?'Step Ashore':'Climb Ladder';
+  const action=climb==='dock'?'Climb Dock':'Climb Ladder';
   const jumpText=climb?(touch?action:'Press '+(key&&key!=='Space'?key:'E / Space')+' to '+action):label+(jumpHint?' · '+jumpHint:'');
   if(caption.textContent!==jumpText){caption.textContent=jumpText;button.setAttribute('aria-label',jumpText)}
   const bind=wet&&BWPad.hint('crouch','C',pad),txt=!touch?'Press '+(bind||'C')+' to Dive':bind?'Dive · '+bind:'↓ Dive';

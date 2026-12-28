@@ -22,7 +22,7 @@ import {coastalKit} from './coast-kit.js';
 import {buildServices} from './coast-services.js';
 import {buildRescue} from './coast-rescue.js';
 import {buildTrack} from './coast-track.js';
-import {waveVertex518,roomTime518} from './waves518.js';
+import {waveVertex518,roomTime518,breakingLip61} from './waves518.js';
 import {avenue} from './esplanade.js?v=2612271115';
 import {metalType} from './metal-type.js?v=7f56554600';
 import {moveFleet} from './voyage5163.js?v=2612271115';
@@ -173,8 +173,8 @@ export async function coast(scene,renderer,signal){
     float pixel=max(fwidth(loc.x),fwidth(loc.z));
     diffuseColor.rgb *= (.99+(grain-.5)*.10*(1.-smoothstep(.008,.04,pixel)))*(1.-.27*smoothstep(56.5,61.,loc.z));
   }
-  float pierRise=abs(loc.x)<=5.01?1.15*clamp(min((loc.z-1.)/7.,(66.-loc.z)/7.),0.,1.):0.;
-  if (abs(loc.y-2.)<.012 && loc.z>=66.){
+  float pierRise=abs(loc.x)<=5.01?(.32+2.83*clamp((loc.z+1.)/16.,0.,1.)-2.):0.;
+  if (abs(loc.y-3.15)<.012 && loc.z>=66.){
     // Long staggered timber boards. Filter the seams and timber grain as
     // their projected width shrinks to avoid flicker in the distance.
     float row=floor(loc.z*3.);
@@ -309,9 +309,10 @@ export async function coast(scene,renderer,signal){
  // A fine grid where swimmers are, with longer intervals out to the skyline.
  const waterGrid=oceanGrid(T);
  const swell14={...uniform,waterNormal14:{value:waterPrint(signal,renderer)}};
+ scene.add(breakingLip61(T,swell14));
  const ocean=new T.Mesh(waterGrid,new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
  uniforms:swell14,vertexShader:`
- varying vec3 wp;uniform float time;
+ varying vec3 wp;varying vec4 surf61;uniform float time;
  ${waveVertex518}
  ${swash}
  void main(){
@@ -327,7 +328,7 @@ export async function coast(scene,renderer,signal){
   vec2 focus=1.-smoothstep(vec2(0.),max(reach,vec2(1.)),abs(delta));
   wp.xz-=delta*focus*vec2(.51,.78)*smoothstep(108.,163.,cameraPosition.z);
   #endif
-  wp.y+=waveHeight518(wp.xz,time);
+  wp.y+=swell61(wp.xz,time,surf61);
   #ifndef OPEN_WATER12
   // Short, low breakers on the ankle-deep shelf. Leave the simulated
   // offshore chop, surf break and the jet-ski course untouched.
@@ -340,7 +341,7 @@ export async function coast(scene,renderer,signal){
   #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
  }`,fragmentShader:`
- varying vec3 wp;uniform float time,night518,twilight518,dawn15;uniform bool lightMode;uniform vec3 sunDir518,moonDir15;
+ varying vec3 wp;varying vec4 surf61;uniform float time,night518,twilight518,dawn15;uniform bool lightMode;uniform vec3 sunDir518,moonDir15;
  uniform sampler2D waterNormal14;
  ${swash}
  void main(){
@@ -395,12 +396,7 @@ export async function coast(scene,renderer,signal){
  float chop=-.018*sin(q.y*1.58+q.x*.51+2.3*t);
  slope+=chop*vec2(.51,1.58);
  slope=mix(slope,(swell.rg-.5)*vec2(.21,.31),.89*farField);
- float surfX=q.x<0.?q.x+95.5:q.x;
- if(surfX>58.&&surfX<74.&&q.y<78.){
-  float tilt=.585*(q.y-63.)+1.99*t+.092*(surfX-65.);
-  float fall=(.5+.5*cos(tilt))*sin(tilt)*smoothstep(60.3,63.,q.y)*(1.-smoothstep(73.,78.,q.y));
-  slope-=vec2(.092,.585)*fall*smoothstep(58.,61.,surfX)*(1.-smoothstep(71.,74.,surfX));
- }
+ slope+=surf61.xy;
  vec3 r=reflect(-eye,normalize(vec3(-slope.x,1.,-slope.y)));
  float fresnel=pow(1.-gaze,3.);
  float ridge=pow(clamp(w*.45+n*.36+f*.19,0.,1.),4.);
@@ -455,6 +451,13 @@ export async function coast(scene,renderer,signal){
  float opacity=mix(.206,.681,depth)+.315*night518+.37*(1.-clarity)+.44*min(1.,shine)*solar+.155*ridge;
  opacity=mix(min(opacity,1.),1.,max(smoothstep(23.,60.,dist),smoothstep(92.,130.,q.y)));
  float roller=smoothstep(.298,.647,wp.y+.112*(n+w-1.));
+ // Shoaling glass stays translucent. Ragged whitewater follows the
+ // collapse round the bar instead of painting every tall swell white.
+ float creaming=smoothstep(.11,1.08,surf61.z+.32*(n+w-1.));
+ float face61=smoothstep(.04,.46,surf61.w);
+ color=mix(color,vec3(.036,.79,.73)*(1.-.69*night518),face61*.23);
+ roller=mix(roller,creaming,face61);
+ roller=max(roller,creaming*.72);
  vec3 spray=mix(mix(vec3(.925,1.,.998),vec3(1.,.792,.667),twilight518),vec3(.404,.62,.756),night518);
  color=mix(color,spray,roller*(.55+.42*n));
  opacity=max(opacity,.87*roller);

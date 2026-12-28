@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {aboveStreet21} from './street-surf21.js';
 import {trainer149 as petArc} from './layout.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
@@ -11,7 +12,7 @@ export function lesson({scene,m,signal,audio,refresh}){
  const booth=new T.Group(),shep=petArt('shepherd',{signal}),hand=new T.Vector3();
  // The handler faces local +X and the mat center sits 27 cm off-axis.
  const [tx,tz]=petArc.at(-.27,-1.02);
- booth.position.set(tx,2.052,tz);booth.rotation.y=petArc.yaw-Math.PI/2;scene.add(booth);booth.add(shep.group);
+ booth.position.set(tx,pierY+.052,tz);booth.rotation.y=petArc.yaw-Math.PI/2;scene.add(booth);booth.add(shep.group);
  shep.collar('','#1c9185');shep.group.position.set(.60,0,-.92);shep.group.rotation.y=Math.atan2(-shep.group.position.x,-shep.group.position.z);
  // The kennel shell and its mat belong to the shared scenery batch.
  const sun=0xffba47;

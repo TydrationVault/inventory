@@ -58,9 +58,21 @@ export function rentalBoard173(parent,display=false){
  if(display)return base;
  const foam=trail(base,true);
  deck.position.y=.056;
- return {base,board:true,boat:true,animate(t,speed,passenger,motion){
+ const palm61=new T.Vector3(),rail61=new T.Vector3(),held61=deck.quaternion.clone().setFromEuler(deck.rotation.clone().set(-.073,0,PI/2-.165));
+ return {base,board:true,boat:true,animate(t,speed,passenger,motion,actor){
+  const h=motion?.hand61||0;
+  if(h||base.userData.held61){
+   base.userData.held61=h;
+   const p=Math.min(1,Math.max(0,(h-.26)/.68)),lift=p*p*(3-2*p);
+   if(actor?.model?.grip)actor.pivot.worldToLocal(actor.model.grip(palm61));
+   else palm61.set(-.31,.85,.08);
+   deck.scale.x=1.1-.23*lift;
+   deck.quaternion.identity().slerp(held61,lift);
+   rail61.set(-.204*deck.scale.x,.035,.055).applyQuaternion(held61);
+   deck.position.set(-.25*Math.sin(Math.PI*lift),.056,.14*Math.sin(Math.PI*lift)).lerp(palm61.sub(rail61),lift);
+  }
   const v=Math.min(1,speed/5.8),edge=motion?.lean||0;
-  foam.visible=speed>.1;
+  foam.visible=speed>.1&&!h&&!motion?.air;
   if(foam.visible){
    foam.scale.set(1+v*.31+.04*sin(9*t),.27+1.91*Math.abs(edge),1.1+v*.55);
    foam.position.set(-.23*edge,.035,-.26+.073*cos(10*t));

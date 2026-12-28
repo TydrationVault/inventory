@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 // The three starboard shops use the same metre origins as gameplay. Local
 // +Z is always the aisle. The outside faces of all rear walls end at -2.50.
 import {market149,trainer149} from './layout.js?v=0728212e06';
@@ -367,7 +368,7 @@ function anglersStock(b){
 }
 
 function tradingPost(kit){
- const b=kit.build('Pier Supply • Pip’s trading post',market149.x,2,market149.z);
+ const b=kit.build('Pier Supply • Pip’s trading post',market149.x,pierY,market149.z);
  wall(b,3.542,2.613,[sea,teal,sea]);
  picket(b,3.55,.879,sea,teal);
  counterTop(b,3.549,2.393,1.036);
@@ -503,7 +504,7 @@ function biscuit(b){
   b.ball(x,y,0,.034,.038,.024,'paint:#ffe5aa',6)
 }
 function kennel(kit){
- const b=kit.build('Pet Trainer • Rosie’s open agility pavilion',trainer149.x,2,trainer149.z)
+ const b=kit.build('Pet Trainer • Rosie’s open agility pavilion',trainer149.x,pierY,trainer149.z)
  kennelRoof(b)
  // Completely open on three sides. A run of white pickets wraps the
  // perimeter, with a clear view of the play court through the front.
@@ -633,7 +634,7 @@ function markerBuoy(b){
  b.tube(0,.13,0,0,.149,0,.026,.024,brass,8)
 }
 function baitShed(kit){
- const b=kit.build('Bait & Tackle • Marlow’s shed',counter.x,2,counter.z);
+ const b=kit.build('Bait & Tackle • Marlow’s shed',counter.x,pierY,counter.z);
  wall(b,2.782,2.296,[cedar,oak,cedar]);
  barrelRoof(b);outfitter(b,false);brassSkirt(b,2.79);
  // Preserve the original badge plane at +.044 and 1.04 m counter top.

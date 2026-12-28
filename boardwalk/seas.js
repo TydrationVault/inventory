@@ -1,5 +1,5 @@
 import {onPierStairs} from './promenade-layout.js';
-import {shoreDepth} from './shore-depth20.js';
+import {shoreDepth,swimDepth,waterline as shore} from './shore-depth20.js';
 import {jumps,rampHalf} from './jet-course-layout.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
 import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
@@ -10,7 +10,7 @@ import {charterHulls,charterDeck,marinaDeck,fingers} from './fishing-route5166.j
 import * as land from './land.js?v=2612271115';
 import {centerZ,radius,pileR} from './dock.js?v=7f56554600';
 import boxes from './solids.js?v=0728212e06';
-const shore=60.09,edge=pierPlan.stem+.59;
+const edge=pierPlan.stem+.59;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
  // Include the arc from deck to sea and one packet of rounding at the waterline.
@@ -23,17 +23,16 @@ const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
  return (x-a-t*u)**2+(z-b-t*v)**2<(r+pad)**2
 });
 export function rideWater(x,z,kind){
- if(kind==='surfboard')return (x>=61&&x<=71||x>=-34.5&&x<=-24.5)&&z>=60.35&&z<75;
  if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>far-1||distance(x,z)<radius+1.55)return false;
  if(z<100&&Math.abs(x)<(z<64.5||z>97.5?pierPlan.stem+1.49:pierPlan.edge+1.49)||
   z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
  if(x> -74.1&&x< -62&&z<64.1)return false;
  // The rental leaves the first slip parallel to the finger docks.
  if(x> -65&&x< -49&&z<79.6&&!(x>=-56.25&&z>=62.8&&z<=65.2))return false;
- if(kind==='kayak'){
+ if(kind==='kayak'||kind==='surfboard'){
   // A longer hull needs water under its bow even when facing the sand.
   // Leave powered takeoff ramps to the jet skis.
-  if(z<61.15)return false;
+  if(kind==='kayak'&&z<61.15)return false;
   for(const j of jumps){
    const u=x-j.x,v=z-j.z;
    if(Math.abs(u*j.s+v*j.c)<4.4&&Math.abs(u*j.c-v*j.s)<rampHalf+1.25)return false
@@ -130,14 +129,14 @@ export function raceWater(x,z){
 // ladder rungs, low docks, hulls and reserved lanes block a plotted course.
 export function swimLane24(x,z){
  if(x< -123.9||x>89.9||z<59.68||z>far||lowDock(x,z)||raceWater(x,z)||
-  x>60.6&&x<71.35&&z<75.5||x> -73.3&&x< -63.2&&z<63.3||
+  x> -73.3&&x< -63.2&&z<63.3||
   !hullFree(x,z,.1)||ladderContact(x,z))return false;
  if(Math.abs(z-64.81)<.6&&Math.abs(Math.abs(x)-pierPlan.pile)<.58)return false;
  if(z>=65.7&&z<96.3&&arcadePiles.some(([a,b])=>(a-x)**2+(b-z)**2<.34))return false;
  return !(z>98.9&&Math.abs(distance(x,z)-pileR)<.7&&piles.some(([a,b])=>(a-x)**2+(b-z)**2<.36))
 }
 export function clearWater(x,z){
- if(!onSea(x,z)||z<shore+.2||raceWater(x,z)||x>60.6&&x<71.35&&z<75.5||
+ if(!onSea(x,z)||z<shore+.2||raceWater(x,z)||
   x> -73.3&&x< -63.2&&z<63.3||!hullFree(x,z,.1)||ladderContact(x,z))return false;
  // Keep the whole swimmer clear of the actual deck edge, including
  // the .35–.70 m rim outside the centre of a walking capsule.
@@ -158,7 +157,7 @@ function slide(p,x,z,r,dx,dz){
 export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  let climb=null, wet=false,arc=null,landward=false,depth=0,goal=0,held=0;
  const bed=()=>shoreDepth(m.z);
- const swim=()=>wet&&!landward&&!climb&&!arc&&bed()>=.92;
+ const swim=()=>wet&&!landward&&!climb&&!arc&&bed()>=swimDepth;
  function vertical(dt,direction,pitch,forward){
   if(!swim()){depth=goal=held=0;return}
   if(direction<0){
@@ -204,8 +203,6 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    // Sand meets the sea on each side of the pier. Kai's launch prompts
    // retain priority whenever a mission board or landing is active.
    if(!land.valid(m.x,Math.min(m.z,shore)))return false;
-   // Stay on sand when entering the wave lane on foot, preserving lateral motion.
-   if(x>60.6&&x<71.35){if(land.valid(x,m.z))m.x=x;return true}
    // A low dock is a wall when you come from the sand. Slide along it.
    if(lowDock(x,z)){if(!lowDock(x,m.z)&&land.valid(x,m.z))m.x=x;return true}
    m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?123.9:89.9);m.z=z;
@@ -276,7 +273,8 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    const floor=land.valid(X,Z);
    if(floor)return {X,Z,h:floor[0],rail:false,ladder:true,gripX:a+.59*u,gripZ:b+.59*v}
   }
-  if(z<61.51&&!lowDock(x,z)&&land.valid(x,59.67)?.[1]==='sand')return {X:x,Z:59.67,h:0,rail:false};
+  // A sandy approach is continuous. Only actual decks and ladders need a button.
+  if(z<61.51&&!lowDock(x,z)&&land.valid(x,59.67)?.[1]==='sand')return;
   if(z>121||x< -75||x>35||x< -13&&(x> -48||z>80))return;
   // A swimmer can coast slightly under a high deck while reaching for
   // the button. Keep the edge in reach, moving back into open water
@@ -339,16 +337,11 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    }
    if(depth<1.4)for(const l of lights())slide(m,l.x,l.z,1.15,dx,dz);
    if(depth<1.7)ladderContact(m.x,m.z,m,dx,dz);
-   // Buoy-marked race water and the wave channel are reserved for rides.
+   // Only the buoy-marked race lane stays reserved.
    if(raceWater(m.x,m.z)){
     if(!raceWater(m.x-dx,m.z))m.x-=dx;
     else if(!raceWater(m.x,m.z-dz))m.z-=dz;
     else {m.x-=dx;m.z-=dz}
-   }
-   if(m.x>60.6&&m.x<71.35&&m.z<75.5){
-    if(m.z-dz>=75.5)m.z=75.5;
-    else if(m.x-dx<=60.6)m.x=60.6;
-    else if(m.x-dx>=71.35)m.x=71.35
    }
    if(m.x> -73.3&&m.x< -63.2&&m.z<63.3){
     if(m.x-dx<=-73.3)m.x=-73.3;else if(m.x-dx>=-63.2)m.x=-63.2;else m.z=63.3
@@ -381,6 +374,6 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(t===1){clear();player.air.y=m.y;audio.cue?.('land');changed()}
  }
  return {ascend,pullUp,get canClimb(){return !!ledge()},get climbKind(){
-  const L=ledge();return !L?false:L.h===0?'shore':L.ladder?'ladder':'dock'
+  const L=ledge();return !L?false:L.ladder?'ladder':'dock'
  },get progress(){return climb?climb.age/climb.duration:0},get climbing(){return !!climb},dismount,vertical,swim,get depth(){return depth},passage,get lower(){return landward},get wading(){return wet&&(!arc||arc.dry)&&!swim()},get level(){return climb?m.y:landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get diving(){return !!arc}}
 }

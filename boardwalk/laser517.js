@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 // Laser Challenger. All distances are metres in the host pier's coordinate
 // system. Network receipts are derived from the input log by the account service.
 import * as T from './three.js?v=18a1fb25';
@@ -10,7 +11,7 @@ const ease=t=>(t=unit(t),t*t*(3-2*t));
 const add=(parent,name)=>{const g=new T.Group();g.name=name;parent.add(g);return g};
 export function laserStand517(scene,k){
  const root=add(scene,'Laser Challenger');
- root.position.set(k.x,2,k.z);root.rotation.y=k.yaw;
+ root.position.set(k.x,pierY,k.z);root.rotation.y=k.yaw;
  const machine=laserMachine(scene,root,k,{HALF,DEPTH,LANE,FLOOR,MARK});
  function rig(index){
   const group=add(root,'Travelling lasers'),carriage=machine.carriage(group,index);

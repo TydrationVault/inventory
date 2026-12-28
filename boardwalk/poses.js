@@ -532,6 +532,12 @@ export function actions(v,r,group){
    }
    if(surfStage==='surfboard'){
     const ride=group.userData.ride518;
+    if(ride?.hand61>.45){
+     const bend=sin(Math.PI*(ride.hand61-.45)/.55);
+     if(bend>.02){crouch(.15*bend);body(.24*bend,0,-.08*bend,-.04*bend)}
+     holdRail(bend*.62,1,bend);
+     return
+    }
     const bank=ride?.bank||0,drive=Math.min(1,Math.abs(ride?.speed??speed)/4.4);
     const upright=smooth(ride?.stance??1),paddle=1-upright;
     const pulse=sin(3.3*surfTime),drop=(.097+.075*drive+.023*pulse+.12*Math.abs(bank))*upright;

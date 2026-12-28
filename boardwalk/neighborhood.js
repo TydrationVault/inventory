@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {validTerrace20,poolSwimming20} from './beach-house20.js';
 import {meetKai,schoolDoor,atSchool,schoolSpot} from './school-layout.js';
 import {atCounter,till,pickup,service} from './garage-layout.js';
@@ -272,9 +273,9 @@ export function neighborhood(env){
   }
   else if(a?.id==='arena'&&hit({x:22,y:0,z:-27.5},160,1.82))stationHit=a;
   else if(a?.id==='tiki'&&hit({x:22,y:0,z:12.37},130,2.15))stationHit=a;
-  else if(a?.id==='market'&&hit({x:supplyArc.x,y:2,z:supplyArc.z},122,1.35))stationHit=a;
+  else if(a?.id==='market'&&hit({x:supplyArc.x,y:pierY,z:supplyArc.z},122,1.35))stationHit=a;
   else if(a?.id==='person517'&&hit(a,96,1.1))stationHit=a;
-  else if(a?.id==='trainer'&&hit({x:petArc.x,y:2,z:petArc.z},115,1))stationHit=a;
+  else if(a?.id==='trainer'&&hit({x:petArc.x,y:pierY,z:petArc.z},115,1))stationHit=a;
   // A mouse down/up without a drag may drink. Never steal a pet, home,
   // trainer, player or menu interaction, and keep touch look independent.
   if(e.pointerType==='mouse'&&e.button===0&&!document.pointerLockElement&&(!stationHit||stationHit.id==='tiki')&&town.sip150){

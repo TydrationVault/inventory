@@ -448,13 +448,24 @@ export function patrol515(env){
   else if(mount&&next==='dock')steerTo(goal().aim);
   else if(mount&&next==='drive')steerTo(goal().aim)
  }
- function drive(dt,steer,gas,padCarve=false){
+ function boardClear(x,z,kind){
+  if(z>=60.44)return rideWater(x,z,kind);
+  const ground=street.valid(x,Math.min(60.075,z),0);
+  return ground?.[1]==='sand'&&ground[0]<.29
+ }
+ function drive(dt,steer,gas,padCarve=false,walkX=0,walkZ=0){
   if(!mount||!state)return;
   if(rental&&timeLeft()<=0){dismount(true);return}
   const {landings,falls,beaching,stranded}=state;
-  const clear=state.shoreRide?rentalGo:mount==='atv'?bikeLane:rideWater;
+  state.walkX=walkX;state.walkZ=walkZ;
+  const before=state.boardStep;
+  const clear=mount==='surfboard'?boardClear:state.shoreRide?rentalGo:mount==='atv'?bikeLane:rideWater;
   state.padCarve=mount==='ski'&&padCarve;
   driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,clear,street.quadRamps);
+  if(before!==state.boardStep&&mount==='surfboard'){
+   if(state.boardStep==='launch')audio.splash?.();
+   if(state.boardStep==='carry')audio.cue?.('land')
+  }
   if(!beaching&&state.beaching){
    rental.held=false;
    if(mount==='atv')audio.splash?.()
@@ -506,7 +517,7 @@ export function patrol515(env){
    a.spot.scale.setScalar(1-.16*Math.min(1,Math.max(0,motion.y)));
    a.spot.visible=!motion.ramp&&!motion.beaching
   }
-  ride.animate(t,Math.abs(motion.speed),s==='rescue'||(a===player?stage==='drive':!!a.medic515),motion);
+  ride.animate(t,Math.abs(motion.speed),s==='rescue'||(a===player?stage==='drive':!!a.medic515),motion,a);
   if(a===player&&!rental){
    if(ride.kit)medic25(ride.kit,a.model,stage);
    if(ride.rear)rescue25(ride,lost,a,t)
@@ -522,7 +533,7 @@ export function patrol515(env){
   garage.base.visible=mount!=='atv';mooring.base.visible=mount!=='ski';
   eastDeck.visible=rental?.pad!=='surfboard';
   westDeck.visible=rental?.pad!=='surfWest'&&distance(m,pickups.surfWest)<68;
-  kayakDot.visible=mount!=='kayak'&&distance(m,pickups.kayak)<68;
+  kayakDot.visible=api.kayakReserved===true&&mount!=='kayak'&&distance(m,pickups.kayak)<68;
   if(mooring.base.visible)mooring.animate(t,0,false);
   lost.visible=stage==='swimmer';
   if(lost.visible){
@@ -550,7 +561,7 @@ export function patrol515(env){
   get beaching19(){return !!(rental&&state?.beaching)},
   get stranded19(){return rental&&state?.stranded?mount:null},
   get boosting(){return !!rental?.held},
-  get boostLabel(){return !rental?'':rental.held?'Boosting':'Boost'},
+  get boostLabel(){return !rental?'':mount==='surfboard'?(state?.hand61?'Run':state?.mode===1?'Carve':'Paddle faster'):rental.held?'Boosting':'Boost'},
   get speed(){return rentalSpeed(mount,true)},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
   dispose(){trails.dispose();for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);garage.release();mooring.release();dispose(root)}

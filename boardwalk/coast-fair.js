@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 // Positions are relative to each station. Local Z=0 is the public edge,
 // the timber back meets the rail at -2.50 and all targets rest on y=1.045.
 import * as T from './three.js?v=18a1fb25';
@@ -38,7 +39,7 @@ export function carnivalStand(scene,k,group,bulbs){
   const hue=themes[k.id];
   const palette={ink:'paint:'+hue.dark,base:'paint:'+hue.base,trim:'paint:'+hue.bright,
    stripe:'fabric:'+hue.bright,shadow:'fabric:'+hue.base};
-  const fresh=label=>kit.build(k.name+' • '+label,k.x,2,k.z);
+  const fresh=label=>kit.build(k.name+' • '+label,k.x,pierY,k.z);
   function join(b,parent){
    const parts=b.finish();parts.position.set(0,0,0);parent.add(parts)
   }

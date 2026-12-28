@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {exchangeVisitors} from './visitor-vault22.js';
 import {curvedSeats} from './dock.js?v=7f56554600';
 import {pierBenches,seatPoseAt} from './seat-layout.js';
@@ -15,7 +16,7 @@ const pi=Math.PI,cos=Math.cos,sin=Math.sin;
 const white='fabric:#fff7df';
 const promenade=benches.length-courtBenches.length;
 const stops=[...benches.map(([x,z,angle],i)=>({x,z,angle,y:0,seatHeight:i<promenade?.48:.465})),
- ...pierBenches.filter((_,i)=>i%2===1).map(([x,z,angle])=>({x,z,angle,y:2,seatHeight:.525})),
+ ...pierBenches.filter((_,i)=>i%2===1).map(([x,z,angle])=>({x,z,angle,y:pierY,seatHeight:.525})),
  ...curvedSeats.filter((_,i)=>i===1||i===3)];
 const count=itineraries.length+hubTrips.length+stops.length+4*courts.length;
 const choices=[0,1,2,4,5,6];
@@ -94,7 +95,7 @@ export function visitors16(scene,signal,speech,requestVault){
    // If somebody is watching from our mark, use a free place beside
    // them. Keep the chosen side for this visit when the onlooker leaves.
    if(m.activity?.topic==='stage'){
-    const blocked=x=>locals.some(p=>p&&Math.abs(p.y-2)<1.2&&Math.hypot(p.x-x,p.z-m.z)<1.01);
+    const blocked=x=>locals.some(p=>p&&Math.abs(p.y-pierY)<1.2&&Math.hypot(p.x-x,p.z-m.z)<1.01);
     if(g.mark==null||blocked(g.mark))g.mark=[m.x,-2.29,1.22,2.29].find(x=>!blocked(x));
     m.x=g.mark??m.x;
     m.yaw=Math.atan2(m.activity.stand.x-m.x,m.activity.stand.z-m.z)

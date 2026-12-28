@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {market149 as supplyArc} from './layout.js?v=0728212e06';
 // Pier Supply · local +Z faces the promenade, local X runs along the counter.
 // The trading post and stock are in coast-counters. Pip and his animation
@@ -27,7 +28,7 @@ function badge(b,x,y,z,r,c){
  }
 }
 export function supply(scene){
- const root=new T.Group();root.name='Pier Supply';root.position.set(supplyArc.x,2,supplyArc.z);root.rotation.y=supplyArc.yaw;scene.add(root);
+ const root=new T.Group();root.name='Pier Supply';root.position.set(supplyArc.x,pierY,supplyArc.z);root.rotation.y=supplyArc.yaw;scene.add(root);
  const pip=new T.Group();pip.name='Pip the gull';pip.position.set(0,1.036,-.486);root.add(pip);
  const feet=batch();
  for(const k of [-1,1]){

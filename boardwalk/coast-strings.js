@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {westStrings,eastStrings,pierStrings,gameStrings} from './light-layout.js';
@@ -124,7 +125,7 @@ export function hangLights(kit){
  const plaza=kit.build('Carnival • G40');plaza.caster(false);
  frame(plaza,gameStrings.flat());
  rails(plaza,[pierStrings[pierStrings.length-1],...gameStrings]);
- const rim=stringAnchors.map(([x,y,z])=>[x,z,2,y]);
+ const rim=stringAnchors.map(([x,y,z])=>[x,z,pierY,y]);
  frame(plaza,rim);
  // Each run follows its own railing from the neck to the rear of
  // the circle. Leave the central sky and the Vault marquee unobstructed.

@@ -1,12 +1,13 @@
 import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {terrain,bridgeClear,bridgeUV} from './terrain518.js';
-import {flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,pierStairs,stairTop} from './promenade-layout.js';
+import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,pierStairs,stairTop} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
 import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
+import {driftwood,duneLogs} from './shore-layout.js';
 import {tikiSpot,onHubWalk,beachToys} from './hub-layout.js';
 const barX=tikiSpot.x,barZ=tikiSpot.z;
 const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
@@ -22,12 +23,41 @@ export const walkEdge=z=>entranceWidth(z)-.51;
 const arcadeFloor=(x,z)=>z>=66.39&&z<=95.61&&Math.abs(x)<=pierPlan.edge-.39;
 export const ladderLane=(x,z)=>swimLadders.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<1.58);
 
+// Keep the original footprints for placement, digging and vehicles. For
+// pedestrians, a short smooth ramp follows each rotated, tapered trunk.
+// Sample the same support under local and networked characters.
+const logBoxes=new Set(duneLogs),logCells=new Map();
+for(const [x,z,a,k] of driftwood){
+ const record={x,z,k,c:Math.cos(a)/k,s:Math.sin(a)/k};
+ const radius=2.14*k;
+ for(let i=Math.floor((x-radius)/4);i<=Math.floor((x+radius)/4);i++){
+  for(let j=Math.floor((z-radius)/4);j<=Math.floor((z+radius)/4);j++){
+   const id=i+64*j;
+   if(!logCells.has(id))logCells.set(id,[]);
+   logCells.get(id).push(record)
+  }
+ }
+}
+const stepEase=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+function logFloor(x,z){
+ const local=logCells.get(cell(x,z));
+ if(!local)return 0;
+ let top=0;
+ for(const q of local){
+  const dx=x-q.x,dz=z-q.z,u=dx*q.c-dz*q.s,v=dx*q.s+dz*q.c;
+  const cross=stepEase((.91-Math.abs(v-.03))/.81);
+  const end=stepEase((1.90-Math.abs(u))/.86);
+  const taper=.393-.109*stepEase((Math.abs(u+.14)-.49)/.91);
+  top=Math.max(top,taper*q.k*cross*end)
+ }
+ return top
+}
 export function surface(x,z,level=0){
  if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>centerZ+walkRadius)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
  if(Math.abs(x+38)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
  if(x>=-72.75&&x<=-63.75&&z>=55.25&&z<=62.75||x>=-64.3&&x<=-61.5&&z>=60.28&&z<=61.72)return [.86,'wood'];
- if(fishingDeck(x,z))return [2,"wood"];
+ if(fishingDeck(x,z))return [pierY,"wood"];
  if(marinaDeck(x,z)||charterDeck(x,z))return [deckLevel(z),'wood'];
  if(mooringLimits(x,z))return null;
  if(z<=curbZ)return [0,'street'];
@@ -56,7 +86,7 @@ export function surface(x,z,level=0){
    if(!bridgeClear(x,z,h,.27))return null;
    return [h,h>.01?'dirt':'sand']
   }
-  return [0,'sand']
+  return [logFloor(x,z),'sand']
  }
  return null
 }
@@ -75,6 +105,7 @@ export function headroom(x,z,feet=0){
 const cells=new Map(),empty=[],radiusBody=.265;
 const cell=(x,z)=>Math.floor(x/4)+64*Math.floor(z/4);
 for(const box of boxes){
+ if(logBoxes.has(box))continue;
  for(let x=Math.floor((box[0]-.32)/4);x<=Math.floor((box[1]+.32)/4);x++){
   for(let z=Math.floor((box[2]-.32)/4);z<=Math.floor((box[3]+.32)/4);z++){
    const key=x+64*z;
@@ -146,7 +177,7 @@ export function recoverShore150(p){
  // from the old compass and bring it onto the open central floor.
  if(Math.hypot(p.x,p.z-115)<=16.03){
   const x=p.x*.285,z=centerZ+(p.z-115)*.271;
-  if(valid(x,z))return {...p,x,z,y:2}
+  if(valid(x,z))return {...p,x,z,y:pierY}
  }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
@@ -175,8 +206,7 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
 const crossing516=[
  ...Array.from({length:rampEnd+1},(_,i)=>[-entranceWidth(i-1),entranceWidth(i-1),i-1,i,
     i<underpassStart?.007:rampHeight(i-1)-.37,rampHeight(i)-.01]),
- [-pierPlan.stem,pierPlan.stem,rampEnd,59,2.78,3.14],
- ...Array.from({length:7},(_,i)=>[-pierPlan.stem,pierPlan.stem,59+i,60+i,rampHeight(60+i)-.39,rampHeight(59+i)-.01])];
+ [-pierPlan.stem,pierPlan.stem,rampEnd,66,pierY-.39,pierY-.01]];
 const overhead=new Set(crossing516.filter(box=>box[2]>=underpassStart));
 // Short boxes follow the keel; a single rotated bounding rectangle
 // obscures too much of the water for the third-person camera.
@@ -193,8 +223,8 @@ const cameraBoxes=[...boxes.filter(cameraSolid),
  ...boatCamera(54,113,-.515,2.39),
  ...roofs,wheelhouse,[moor.x+moor.stern,moor.x+moor.bow,moor.z-1.98,moor.z+1.98,-.45,moor.height],
  [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
- [-pierPlan.edge,pierPlan.edge,66,96,1.56,1.99],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,1.56,1.99],
- [-pierPlan.stem,pierPlan.stem,96,100,1.56,1.99],[4,33,86,90,1.56,1.99],[28,33,77,99,1.56,1.99],
+ [-pierPlan.edge,pierPlan.edge,66,96,pierY-.44,pierY-.01],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,pierY-.44,pierY-.01],
+ [-pierPlan.stem,pierPlan.stem,96,100,pierY-.44,pierY-.01],[4,33,86,90,pierY-.44,pierY-.01],[28,33,77,99,pierY-.44,pierY-.01],
  [-63.5,-60.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-62,z===73?-57.4:-50,z-1.1,z+1.1,.44,.85]),[lightStation.x-3.6,lightStation.x+3.6,lightStation.z-3.6,lightStation.z+3.6,-12,16]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
@@ -221,10 +251,11 @@ export function fraction(a,b,pad=.13,under=false){
   }
  }
  // First intersection with the circular wooden platform including its fascia.
- if(z1>=centerZ-radius&&Math.min(a.y,b.y)<=2+pad){
+ if(z1>=centerZ-radius&&Math.min(a.y,b.y)<=pierY+pad&&Math.max(a.y,b.y)>=pierY-.50-pad){
   const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;
-  const lo=dy<0?Math.max(0,(2+pad-a.y)/dy):0;
-  const hi=dy>0?Math.min(1,(2+pad-a.y)/dy):1;
+  const top=pierY+pad,bottom=pierY-.50-pad;
+  const lo=dy?Math.max(0,((dy<0?top:bottom)-a.y)/dy):0;
+  const hi=dy?Math.min(1,((dy<0?bottom:top)-a.y)/dy):1;
   const A=dx*dx+dz*dz,B=a.x*dx+(a.z-centerZ)*dz;
   const C=a.x*a.x+(a.z-centerZ)**2-(radius+pad)**2;
   const disc=B*B-A*C;

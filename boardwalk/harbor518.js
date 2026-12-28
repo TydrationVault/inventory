@@ -1,5 +1,5 @@
 import {swimLadders} from './courses518.js';
-import {rampHeight} from './promenade-layout.js';
+import {rampHeight,pierY} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 // Timber details shared by the main pier, marina and six casting bays.
 // Every position is in metres. The walking shapes in fishing-route5166
@@ -29,7 +29,7 @@ export function course(b,l,r,z,Z,y,Y,seed){
   x+=w;k++
  }
 }
-export function decking(b,l,r,z,Z,y=2){
+export function decking(b,l,r,z,Z,y=pierY){
  const w=r-l,x=(l+r)/2,v=(z+Z)/2;
  b.caster(true);
  b.box(x,y-.201,v,w,.25,Z-z,dark);
@@ -41,7 +41,7 @@ export function decking(b,l,r,z,Z,y=2){
 
 // Piles meet the sloping seabed. A dark steel shoe, rolled copper band and
 // oversized cap timber read at water height without obstructing a swimmer.
-export function pile(b,x,z,y=2){
+export function pile(b,x,z,y=pierY){
  const foot=-Math.min(9.4,Math.max(.44,(z-60)*.4+.3));
  b.caster(true);
  b.box(x,(y+foot-.309)/2,z,.365,y-foot-.309,.365,cedar);
@@ -68,7 +68,7 @@ export function span(b,x,y,z,X,Y,Z){
   else b.box(midX,midY+h,midZ,L+.025,H,W,high?pine:oak,0,-Math.atan2(dz,dx))
  }
 }
-export function rail(b,x,z,X,Z,y=2,Y=y){
+export function rail(b,x,z,X,Z,y=pierY,Y=y){
  const d=Math.hypot(X-x,Z-z);
  // Cut the same 1.76 m opening around each swim-up point. Interpolate
  // both cut ends on an incline so balusters still meet the planks.
@@ -105,7 +105,6 @@ export function cleat(b){
 // out to sea, and the grips, reflective collars and footplates stay
 // above the crest. The rungs continue below the trough of the waves.
 function ladder(b,h){
- const graded=h>2;
  const steel='metal:#dceef2',orange='paint:#ff5830',grip='rubber:#1d4658';
  b.caster(false);
  for(const x of [-.49,.49]){
@@ -122,9 +121,8 @@ function ladder(b,h){
    tube(y-.084,.2,y+.084,.2,.059,orange);
    tube(y+.084,.2,y+.13,.2,.058,cream)
   }
-  // High sockets accommodate the 16% grade on the shore-side pier.
-  b.tube(x,-.107,-.515,x,graded?.113:.048,-.515,.131,.097,iron,8);
-  tube(graded?.114:.049,-.515,graded?.147:.082,-.515,.081,gold);
+  b.tube(x,-.107,-.515,x,.048,-.515,.131,.097,iron,8);
+  tube(.049,-.515,.082,-.515,.081,gold);
   b.box(x,-.264,.103,.074,.093,.249,iron)
  }
  for(let y=-.16;y>=-h-1.01;y-=.32){
@@ -132,17 +130,15 @@ function ladder(b,h){
   b.box(0,y+.041,.2,.756,.014,.133,grip);
   b.box(0,y,.296,.427,.033,.011,amber)
  }
- // Flat landings have inlaid grip strips. On the inclined landing
- // mark the top step itself to keep both handed versions instanced.
- if(graded)b.box(0,-.114,.203,.49,.012,.084,cream);
- else for(let i=-2;i<=2;i++)b.box(.143*i,.012,-.525,.084,.022,.384,i%2?gold:cream)
+ // All remaining landings have inlaid grip strips.
+ for(let i=-2;i<=2;i++)b.box(.143*i,.012,-.525,.084,.022,.384,i%2?gold:cream)
 }
 
 export function buildLadders(kit){
  const b=kit.build('Swimming • exit ladders');
  for(const [x,z,X,Z] of swimLadders){
   const h=x<-40?moor.height:rampHeight(z);
-  const type=x<-40?'marina':h>2?'shore':'pier';
+  const type=x<-40?'marina':'pier';
   b.repeat('Ladder • '+type,x,h,z,Math.atan2(x-X,z-Z),k=>ladder(k,h))
  }
  b.finish()
@@ -192,10 +188,10 @@ export function fishingPier(b){
   rail(b,28.12,z,32.87,z)
  }
  for(const z of [79,82,85,91,94,97]){
-  b.box(32.91,2.098,z,.176,.196,2.68,navy);
-  b.box(32.91,2.213,z,.176,.038,2.68,oak);
-  for(const d of [-1,1])b.box(32.91,2.239,z+d*1.218,.129,.016,.166,amber);
-  b.repeat('Casting bay cleats',32.91,2.233,z-.909,halfPi,cleat)
+  b.box(32.91,pierY+.098,z,.176,.196,2.68,navy);
+  b.box(32.91,pierY+.213,z,.176,.038,2.68,oak);
+  for(const d of [-1,1])b.box(32.91,pierY+.239,z+d*1.218,.129,.016,.166,amber);
+  b.repeat('Casting bay cleats',32.91,pierY+.233,z-.909,halfPi,cleat)
  }
  for(const z of [77.43,83,88,93,98.57])for(const x of [28.42,32.58])pile(b,x,z);
 }

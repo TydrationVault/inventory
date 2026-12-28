@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {signCanvas} from './sign-resolution.js';
 import {letter} from './label-art.js';
 // The emitter deck lives in the original 3.10 × 7 m collision envelope.
@@ -346,7 +347,7 @@ export function laserMachine(scene,root,k,bounds){
    mesh.onBeforeRender=()=>{mesh.material.emissiveIntensity=base.emissiveIntensity}
   }
   for(const [key,parent,make] of [['runway',root,staticDeck],['entry arch',front,b=>portal(b,true)]]){
-   const b=kit.build('Laser Challenger • '+key,k.x,2,k.z);
+   const b=kit.build('Laser Challenger • '+key,k.x,pierY,k.z);
    make(b,bounds);
    const part=b.finish();part.traverse(neon);part.position.set(0,0,0);parent.add(part)
   }

@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {garage} from './garage-layout.js';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
@@ -10,17 +11,17 @@ const pi=Math.PI,mark=bayPoints[1],[sandX,sandZ]=showcase;
 const shot=(x,y,z,yaw,range,rise,wide)=>({x,y,z,yaw,range,rise,wide});
 const kiosk=id=>{
  const k=kiosks.find(k=>k.id===id);
- return shot(k.x-.6*k.s,3.46,k.z-.6*k.c,k.yaw,7.7,1.66,5.9)
+ return shot(k.x-.6*k.s,pierY+1.46,k.z-.6*k.c,k.yaw,7.7,1.66,5.9)
 };
 const stop=(key,place,title,text,camera,award='')=>({key,place,title,text,...camera,award});
 const gate=shot(0,5.8,2.8,pi,14.8,2.2,11);
 function serviceCamera(arc){
  const [x,z]=arc.at(0,-.7);
- return shot(x,3.67,z,arc.yaw,7.62,.99,5.4)
+ return shot(x,pierY+1.67,z,arc.yaw,7.62,.99,5.4)
 }
 const trainer=serviceCamera(petArc);
-const angler=shot(counter.x+.28,3.14,counter.z,-pi/2,6.1,1.35,5.3);
-const stage=shot(vaultCenter.x,4.45,vaultCenter.z,pi,11.1,2.4,9.4);
+const angler=shot(counter.x+.28,pierY+1.14,counter.z,-pi/2,6.1,1.35,5.3);
+const stage=shot(vaultCenter.x,pierY+2.45,vaultCenter.z,pi,11.1,2.4,9.4);
 const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the left stick or D-pad. Tap {A} once to toss.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
  pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
@@ -54,13 +55,13 @@ export const tourStops=[
   kiosk('hoops'),'7 / 15 / 22 tickets'),
  stop('laser','Laser Challenger','Jump, crouch and dodge',
   'Jump low beams, crouch under high ones and sidestep the columns. Each wave gets faster. Earn 3 tickets per wave and 5 extra every fifth wave.',
-  shot(laserStand.x-laserStand.s*3,3.12,laserStand.z-laserStand.c*3,laserStand.yaw,9.7,.45,6),'Up to 240 tickets'),
+  shot(laserStand.x-laserStand.s*3,pierY+1.12,laserStand.z-laserStand.c*3,laserStand.yaw,9.7,.45,6),'Up to 240 tickets'),
  stop('itemwheel517','Item Wheel','Nine wheel exclusives',
   'Look for the wheel on the shop side of the circle. Spin for free every three hours. The orange slice wins the Solar Jackpot Crown. Every spin is random and repeats are possible.',
-  shot(itemWheelStand.x,4.04,itemWheelStand.z,itemWheelStand.yaw,6.4,.46,6.2),'2% grand prize'),
+  shot(itemWheelStand.x,pierY+2.04,itemWheelStand.z,itemWheelStand.yaw,6.4,.46,6.2),'2% grand prize'),
  stop('wheel516','Prize Wheel','A free spin every three hours',
   'Head to the circle at the end of the pier. Look for the wheel on the games side. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
-  shot(wheelStand.x,4.04,wheelStand.z,wheelStand.yaw,6.4,.46,6.2),'Free spin'),
+  shot(wheelStand.x,pierY+2.04,wheelStand.z,wheelStand.yaw,6.4,.46,6.2),'Free spin'),
  stop('prizes','Prize Shop','Climb seven prize levels',
   'Spend tickets on prizes in order or choose individual outfits. Open Skill capes to see each challenge and what you still need to earn.',
   kiosk('prizes'),'Ticket rewards'),

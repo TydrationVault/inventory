@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {visitorKey,vaultTurns} from './visitor-vault22.js';
 import {stepVisitor} from './visitor-motion20.js';
 import {visitors16} from './guests16.js';
@@ -273,7 +274,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
   // line. A short hold prevents circling players from starting a new shot.
   const active=cam.userData.activeBooth===booth.id;
   const occupied=active||locals.some((p,i)=>{
-   if(!p||Math.abs(p.y-2)>1.38)return false;
+   if(!p||Math.abs(p.y-pierY)>1.38)return false;
    const dx=p.x-booth.x,dz=p.z-booth.z,side=dx*booth.c-dz*booth.s,front=dx*booth.s+dz*booth.c;
    return Math.abs(side)<2.54&&front>-.32&&front<((i===0&&quiet)?5.15:3.55)
   });
@@ -305,7 +306,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
   group.userData.round=playing?(second?2:1):0;
   ball.visible=false;let settled=true;
   const [targetX,targetZ]=local(booth,booth.id==='rings'?(turn%3-1)*.64:0,booth.id==='rings'?-.92:-1.55);
-  const targetY=booth.id==='hoops'?3.81:booth.id==='rings'?3.26:3.61;
+  const targetY=pierY+(booth.id==='hoops'?1.81:booth.id==='rings'?1.26:1.61);
   for(const [i,g] of people.entries()){
    // Somebody who stops to wave or cheer simply arrives that much later.
    const busy=i===shooter&&playing,r=!busy&&g.react&&t>=g.react.start?g.react:null;

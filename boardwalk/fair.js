@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 // Four timber kiosks around the outside of the pier. The open middle belongs to players.
 import * as T from './three.js?v=18a1fb25';
 import {kiosks,laserStand} from './layout.js?v=0728212e06';
@@ -9,7 +10,7 @@ export const loadGame=()=>import('./games.js?v=c4d75a3f08');
 
 function build(scene,k){
  const group=new T.Group(),display=new T.Group();
- group.name=k.name;group.position.set(k.x,2,k.z);group.rotation.y=k.yaw;
+ group.name=k.name;group.position.set(k.x,pierY,k.z);group.rotation.y=k.yaw;
  display.name='Display';group.userData.display=display;group.add(display);scene.add(group);
  if(k.id!=='prizes')dressCounter(display,k.id);
  // Live play reuses this group. The targets use exactly the same transform

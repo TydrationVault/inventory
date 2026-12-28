@@ -1,10 +1,11 @@
+import {pierY} from './promenade-layout.js';
 // Local +Z is the public side. Visuals, collision, camera and prompts share this frame.
 function service(x,z,yaw){
  const s=Math.sin(yaw),c=Math.cos(yaw);
  const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
  const near=(m,width,range)=>{
   const dx=m.x-x,dz=m.z-z,f=dx*s+dz*c;
-  return f>-.08&&f<range&&Math.abs(dx*c-dz*s)<width&&Math.abs(m.y-2)<1.2
+  return f>-.08&&f<range&&Math.abs(dx*c-dz*s)<width&&Math.abs(m.y-pierY)<1.2
  };
  return {x,z,yaw,at,near,s,c}
 }
@@ -48,7 +49,7 @@ export const kiosks=[
 ].map(([id,name,z,paint,trim])=>({id,name,paint,trim,...service(id==='prizes'?front:-front,z,id==='prizes'?east:west)}));
 const attractions=[laserStand,wheelStand,...kiosks,itemWheelStand];
 export function nearestGame(pos){
- if(!pos||Math.abs(pos.y-2)>=1.35||!Number.isFinite(pos.x+pos.z)||pos.z<65)return null;
+ if(!pos||Math.abs(pos.y-pierY)>=1.35||!Number.isFinite(pos.x+pos.z)||pos.z<65)return null;
  let best=null,cost=Infinity;
  for(const k of attractions){
   const dx=pos.x-k.x,dz=pos.z-k.z,f=k.s*dx+k.c*dz;
@@ -69,7 +70,7 @@ export const fairSolids=[...attractions,
   for(let j=0;j<n;j++){
    const v=-depth*(j+.5)/n,dx=c*u+s*v,dz=c*v-s*u;
    const l=(width*Math.abs(c)+depth*Math.abs(s))/(2*n),h=(width*Math.abs(s)+depth*Math.abs(c))/(2*n);
-   out.push([x+dx-l,x+dx+l,z+dz-h,z+dz+h,2,height])
+   out.push([x+dx-l,x+dx+l,z+dz-h,z+dz+h,pierY,pierY+height-2])
   }
  }
  return out

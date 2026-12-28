@@ -1,7 +1,7 @@
 import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
-import {flights,promenadeY,rampHeight} from './promenade-layout.js';
+import {pierY,flights,promenadeY,rampHeight} from './promenade-layout.js';
 import {sandSolids,sandSign,marquee,pierPiles,rentals,welcome,welcomeRise,welcomeWidth,sandBall} from "./beach.js?v=7f56554600";
 import {fairSolids,vaultCenter,pierPlan} from './layout.js?v=0728212e06';
 import {dockSolids} from './dock.js?v=7f56554600';
@@ -34,7 +34,7 @@ export default [
   ...(h?[[x-.222,x+.222,-17.193,-16.755,.36,h+.36]]:[])
  ]),
  ...dockSolids,...fairSolids,...sandSolids,
- ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.28-.22,s*5.28+.22,z-.83,z+.83,2,2.95])) ,
+ ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.28-.22,s*5.28+.22,z-.83,z+.83,pierY,pierY+.95])) ,
  ...pierPiles.map(([x,z])=>[x-.18,x+.18,z-.18,z+.18,0,1.96]),
  // Match the stage rim with narrow world-space strips. The deck
  // itself is never a landing zone. Extend its back to the rail to close
@@ -46,7 +46,7 @@ export default [
    const angle=(i/500-.5)*Math.PI;
    for(const [x,z] of [[3.68*Math.sin(angle),-1.54+3.61*Math.cos(angle)],[(i/500-.5)*7.36,-2.08]]){
     const X=c*x+s*z,Z=vaultCenter.z+c*z-s*x,k=Math.floor(X*10);
-    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,2,8.5];
+    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,pierY,pierY+6.5];
     r[2]=Math.min(r[2],Z);r[3]=Math.max(r[3],Z);
     bounds.set(k,r)
    }

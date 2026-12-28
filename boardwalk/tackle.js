@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {floatPose} from './sea-motion.js';
 import {markerLayer,markerScale} from './guide-markers18.js';
 import {roomTime518} from './waves518.js';
@@ -185,7 +186,7 @@ function fishingPlates(scene){
    const i=pos.length/3,r=stamp?1.33*98/256:1.33;
    for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
     const w=(a-.5)*r,h=(b-.5)*r-(stamp?1.33*47/256:0);
-    pos.push(x-v*w+u*h,stamp?2.034:2.027,z+u*w+v*h);
+    pos.push(x-v*w+u*h,pierY+(stamp?.034:.027),z+u*w+v*h);
     if(stamp)uv.push((col+a)/4,(1-row+b)/4);
     else cell(a,b)
    }
@@ -195,7 +196,7 @@ function fishingPlates(scene){
  // Repeat the insignia on the front of the bait counter.
  const i=pos.length/3;
  for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
-  pos.push(shop.x-.044,2.54+(b-.5)*.77,shop.z+(a-.5)*.77);cell(a,b)
+  pos.push(shop.x-.044,pierY+.54+(b-.5)*.77,shop.z+(a-.5)*.77);cell(a,b)
  }
  idx.push(i,i+1,i+2,i,i+2,i+3);
  const geo=new T.BufferGeometry();
@@ -206,7 +207,7 @@ function fishingPlates(scene){
  mesh.name='Casting marks';scene.add(mesh)
 }
 export async function pier(scene,signal){
- const stand=new T.Group();stand.position.set(shop.x,2,shop.z);stand.rotation.y=Math.PI/2;scene.add(stand);stand.name='Bait and tackle';
+ const stand=new T.Group();stand.position.set(shop.x,pierY,shop.z);stand.rotation.y=Math.PI/2;scene.add(stand);stand.name='Bait and tackle';
  // The bait shed lives in coast-counters. Keep the badge with the casting
  // marks and the keeper on his original 27 cm service platform.
  fishingPlates(scene);
@@ -219,7 +220,7 @@ export async function pier(scene,signal){
   // The animated outfit parts skip per-mesh culling. Cull the whole
   // keeper at once against his fixed space inside the stall.
   if(cam){
-   keeper.visible=boxVisible(cam,shop.x+1,3.22,shop.z+.45,1.1,1.36,1.1);
+   keeper.visible=boxVisible(cam,shop.x+1,pierY+1.22,shop.z+.45,1.1,1.36,1.1);
    if(!keeper.visible)return
   }
   age+=dt;if(age<.05)return;
@@ -492,7 +493,7 @@ export function fishingTour(scene){
   if(id===active)return active;
   active=id;group.visible=id>=0;if(id<0)return active;
   const p=spots[id];
-  group.position.set(p.x,(p.height??2)+.036,p.z);
+  group.position.set(p.x,(p.height??pierY)+.036,p.z);
   g.clearRect(0,0,512,172);
   g.fillStyle='#ffce6e';g.beginPath();g.moveTo(229,130);g.lineTo(256,167);g.lineTo(283,130);g.fill();
   g.beginPath();g.roundRect(5,5,502,133,28);g.fillStyle='#102941';g.fill();g.lineWidth=6;g.strokeStyle='#ffce6e';g.stroke();

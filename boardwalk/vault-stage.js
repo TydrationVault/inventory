@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {signCanvas} from './sign-resolution.js';
 // This is a renderer only. The server decides whose opening is public and
 // which item was won. There is no award or wallet operation in this module.
@@ -8,7 +9,7 @@ import {axis,vaultMachine} from './coast-vault.js';
 import {roomTime518} from './waves518.js';
 
 import {vaultCenter as coords} from './layout.js?v=0728212e06';
-const tau=Math.PI*2,baseY=2;
+const tau=Math.PI*2,baseY=pierY;
 const colors={common:'#ADBBD0',uncommon:'#26DD8C',rare:'#248BFF',epic:'#CD86FF',legendary:'#FFB844',mythic:'#FFD45C'};
 const sat=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>(x=sat(x),x*x*(3-2*x));
@@ -158,7 +159,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   ['Golden Lobster','rare'],['Black Pearl','rare'],['Pearl Dragon','legendary'],['Beach Buggy','rare']];
  const reducing=matchMedia('(prefers-reduced-motion: reduce)');
  const slot=personal=>{
-  const anchor=group(root,personal?coords.x-2.76:coords.x,personal?2.60:baseY,personal?coords.z-1.17:coords.z);
+  const anchor=group(root,personal?coords.x-2.76:coords.x,personal?baseY+.60:baseY,personal?coords.z-1.17:coords.z);
   anchor.name=personal?'Private opening':'Featured opening';
   const billboard=group(anchor,0,0,-.928);
   const model=vaultMachine(kit,anchor,personal);
@@ -381,7 +382,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const span=pair?8.66:7.68;
   const focal=Math.tan(cam.fov*Math.PI/360)/cam.zoom;
   const range=Math.max(4.57/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
-  target.set(pair?coords.x-.57:coords.x,4.868+(pair?.18:0),pair?coords.z-.3:coords.z);
+  target.set(pair?coords.x-.57:coords.x,baseY+2.868+(pair?.18:0),pair?coords.z-.3:coords.z);
   if(pair)normal.set(-.105,0,-.994);
   else{
    const a=yaw+.1;

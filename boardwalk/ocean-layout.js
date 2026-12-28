@@ -6,7 +6,7 @@ export const lightStation={x:70,z:164,r:3.8};
 export const openSeaLimit=340;
 export const sloops=[
  ['Eastern sloop',80,89,3.66319,'east'],
- ['Western sloop',-18,91,2.44169,'west']
+ ['Western sloop',-20,139,2.44169,'west']
 ];
 export const houseboat={x:-30,z:130,yaw:.73};
 export const flags=[[-43,130,-.616],[24,112,1.014]];

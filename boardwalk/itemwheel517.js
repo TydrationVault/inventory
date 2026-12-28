@@ -1,3 +1,4 @@
+import {pierY} from './promenade-layout.js';
 import {bezel,letter} from './label-art.js';
 // Item Wheel · the server selects the award. Every surface uses the same
 // angular boundaries, including the narrow orange grand-prize sector.
@@ -197,7 +198,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   const side=smooth((age-.85)/.70),back=smooth((age-4.55)/.45);
   const to=smooth(age/.42)*(1-back),old=b.clone(),yaw=a.pivot.rotation.y;
   const [x,z]=stand.at(.88+.91*side,.50+.70*side);
-  b.x+=(x-b.x)*to;b.z+=(z-b.z)*to;b.y=2;
+  b.x+=(x-b.x)*to;b.z+=(z-b.z)*to;b.y=pierY;
   a.pivot.rotation.y=stand.yaw-Math.PI;
   const pull=unit((age-.50)/.35);
   // Reduced motion releases before the first discrete jump at 625 ms.
@@ -210,7 +211,7 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   if(spin.view)spin.view.cameraAt=performance.now();
   const range=2.40*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72;
   const [wx,wz]=stand.at(.52,range),[tx,tz]=stand.at(.16,0);
-  cam.position.set(wx,4.10,wz);cam.lookAt(tx,4.05,tz);cam.updateMatrixWorld();
+  cam.position.set(wx,pierY+2.10,wz);cam.lookAt(tx,pierY+2.05,tz);cam.updateMatrixWorld();
   return true
  }
  return {play,frame,pose,camera,packet,near}
