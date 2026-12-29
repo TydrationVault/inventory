@@ -1,5 +1,5 @@
 import {pierPlan,arcadeRails} from './layout.js?v=0728212e06';
-import {pierY,pierStairs,rampHeight,rampEnd} from './promenade-layout.js';
+import {pierY,pierStairs,rampHeight,rampEnd,promenadeY,rails} from './promenade-layout.js';
 import {entranceWidth} from './solids.js?v=0728212e06';
 import {railR,steps,turn,polar} from './dock.js?v=7f56554600';
 import {swimLadders} from './courses518.js';
@@ -65,6 +65,10 @@ function index(x,z,X,Z,y,Y,h,w){
 }
 for(const [x,z,X,Z,y,Y] of [...arcadeRails,...walkway,...marinaGangway,...fishingRails].flatMap(r=>railSections(...r)).concat(round))
  index(x,z,X,Z,y,Y,1.032,.084);
+// The promenade fascia rises from the sand. Index from sand height so
+// both approaches meet the exact same timber cap as coast-promenade.
+for(const [lo,hi] of rails)
+ index(lo+.082,-1.102,hi-.082,-1.102,0,0,promenadeY+1.032,.084);
 for(const [x,z,X,Z] of wharfRailLines)
  index(marinaOrigin[0]+x,marinaOrigin[1]+z,marinaOrigin[0]+X,marinaOrigin[1]+Z,.86,.86,1.038,.079);
 for(const side of [-1,1])for(let i=1;i<charterRailStations.length;i++){
@@ -76,13 +80,37 @@ function near(x,z,feet,pad,landing){
  for(const r of cells.get(cell(x,z))||empty){
   const dx=x-r.x,dz=z-r.z,t=Math.max(0,Math.min(1,(dx*r.dx+dz*r.dz)*r.inv));
   const base=r.base+t*r.dy,h=base+r.high;
-  if(feet<base-.24||landing&&feet<h-.075)continue;
+  // On an incline the next sample can be 12 cm higher at a slow frame
+  // rate. Take the slope into account without lowering a flat guard.
+  const rise=r.dy?Math.min(.22,Math.abs(r.dy)*Math.sqrt(r.inv)*.4):0;
+  if(feet<base-.24||landing&&feet<h-.075-rise)continue;
   if((dx-t*r.dx)**2+(dz-t*r.dz)**2<=(r.w+pad)**2)top=Math.max(top,h)
  }
  return top
 }
-export const railBlocks=(x,z,feet)=>near(x,z,feet,.221,false)>feet+.073;
+// A horizontal capsule must be able to leave a beam before it loses its
+// support. A wider contact than the barrier avoids a dead band along the lip.
+export const railBlocks=(x,z,feet)=>near(x,z,feet,.184,false)>feet+.074;
 export function railSupport(x,z,feet){
- const y=near(x,z,feet,.13,true);
+ const y=near(x,z,feet,.208,true);
  return Number.isFinite(y)?[y,'wood',true]:null
+}
+
+// A player deliberately walking along a narrow cap can balance on its
+// centre past the lights. Steering across the cap releases it immediately.
+export function balanceOnRail672(p,feet,dx,dz){
+ const speed=Math.hypot(dx,dz);
+ if(!speed)return;
+ let best=.962,offset;
+ for(const r of cells.get(cell(p.x,p.z))||empty){
+  const ux=p.x-r.x,uz=p.z-r.z,t=(ux*r.dx+uz*r.dz)*r.inv;
+  if(t<0||t>1||Math.abs(feet-r.base-r.high-t*r.dy)>.035)continue;
+  const alignment=Math.abs(dx*r.dx+dz*r.dz)*Math.sqrt(r.inv)/speed;
+  if(alignment<=best)continue;
+  const x=t*r.dx-ux,z=t*r.dz-uz,d=Math.hypot(x,z);
+  if(d>r.w+.208||d<.001)continue;
+  const w=Math.min(1,speed*.47/d);
+  best=alignment;offset=[x*w,z*w]
+ }
+ return offset
 }

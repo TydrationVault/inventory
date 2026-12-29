@@ -255,6 +255,9 @@ export function actions(v,r,group){
    // Do not touch movement, jump state or the equipped item transforms.
    let age=nudge25.age;
    if(nudge25.retaliation){
+    // Land hard, stay down through the taunt, brace with both hands
+    // and recover as the visitor waves goodbye.
+    age=age<.82?age:Math.max(.82,age-1.10);
     const fall=smooth(age/.43),rise=smooth((age-1.08)/1.49),onDeck=fall*(1-rise);
     const flail=smooth(age/.08)*(1-smooth((age-.34)/.39));
     const tuck=smooth((age-.83)/.74)*(1-smooth((age-1.94)/.76));
@@ -283,10 +286,29 @@ export function actions(v,r,group){
     return
    }
    if(nudge25.punch){
+    if(nudge25.counter&&age>.67){
+     const t=age-.29;
+     const jeer=smooth((t-.38)/.28)*(1-smooth((t-2.49)/.35));
+     const laugh=smooth((t-2.04)/.15)*(1-smooth((t-2.77)/.26));
+     const wave=smooth((t-2.69)/.29)*(1-smooth((t-3.66)/.32));
+     k=Math.max(jeer,laugh,wave);
+     body(.27*jeer+(.19+.12*sin(25*t))*laugh,-.17*jeer,.05*sin(t*8),.22*jeer);
+     arm('Left',[.28,.99,.27],[.57,.29,-.36],.26);
+     arm('Right',[-.19-.32*wave+.125*wave*sin(16*t),1.07+.83*wave+.12*jeer,.62-.41*wave-.4*laugh],[-.72,-.27,.38],.45*jeer);
+     if(nudge25.water)for(let i=0;i<v.body.n;i++)W[16*i+13]-=.72;
+     return
+    }
     const wind=smooth(age/.182)*(1-smooth((age-.183)/.103));
     const strike=smooth((age-.165)/.125)*(1-smooth((age-.321)/.285));
     k=smooth(age/.078)*(1-smooth((age-.49)/.17));
     body(-.14*wind+.23*strike,.32*wind-.37*strike,-.031);
+    if(nudge25.counter){
+     const tuck=wind*(1-strike);
+     for(const [side,sign] of both){
+      const f=pos(side+'Foot');
+      reach(side+'UpLeg',side+'Leg',side+'Foot',[f[0]+.07*sign,f[1]+(sign>0?.21:.10)*tuck,f[2]+.27*sign*tuck],[sign*.2,.10,1]);
+     }
+    }
     for(let i=0;i<v.body.n;i++)W[16*i+14]+=.143*strike;
     arm('Right',[-.34+.18*strike+nudge25.side*.53*strike,1.27+.068*strike,.19-.44*wind+.74*strike],[-.03,.01,.8],.98,X);
     arm('Left',[.245,1.16+.17*wind,.29+.067*strike],[.06,.72,.51],.63);

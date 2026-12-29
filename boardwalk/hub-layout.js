@@ -38,13 +38,23 @@ export const seats=[[51.21,48.41,0],[52.83,48.41,0],
 export const hubBoxes=[...shoreSolid],hubRoofs=[];
 const point=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z+v*Math.cos(a)-u*Math.sin(a)];
 const {x:t,z:d}=tikiSpot;
+// Match the built Tiki bar piece by piece. The deck, the gaps between
+// stools and the space behind the counter are traversable from either side.
+const barPart=(x,z,w,l,h,top)=>[t+x-w/2,t+x+w/2,d+z-l/2,d+z+l/2,.45,h,top];
 hubBoxes.push(...schoolSolids,
- [t-4,t+4,d-3,d+2.5,0,3.76],
- [t-3.58,t-1.12,d+2.45,d+2.96,0,1.2],
- [t+1.12,t+3.58,d+2.45,d+2.96,0,1.2],
- ...[-3.85,3.85].map(a=>[t+a-.202,t+a+.202,d+2.65,d+3.05,0,4.52])
+ barPart(0,1.912,6.11,1.108,1.546,'wood'),
+ barPart(0,-2.604,4.56,.646,3.55),
+ barPart(0,1.19,.61,.51,2.72)
 );
-hubRoofs.push(...schoolRoof,[t-4.55,t+4.55,d-3.68,d+3.68,3.38,5.97]);
+for(const side of [-1,1]){
+ hubBoxes.push(barPart(side*2.704,.311,.704,2.101,1.545,'wood'));
+ for(const z of [-2.85,0,2.85])hubBoxes.push(barPart(side*3.85,z,.348,.348,4.38));
+ for(const [x,z] of [[2.4,2.78],[.9,2.78],[3.4,1.4]])
+  hubBoxes.push(barPart(side*x,z,.354,.354,1.203,'wood'))
+}
+// The roof beam starts above the counter. The old menu-height ceiling
+// spanned the entire building, cancelling jumps under open thatch.
+hubRoofs.push(...schoolRoof,[t-4.55,t+4.55,d-3.68,d+3.68,4.14,5.97]);
 for(const [x,z,a,k] of cabins){
  for(const s of [-1,1]){
   seats.push([...point(x,z,a,s*.714,0),a]);

@@ -14,8 +14,27 @@ export function sampleTrail671(trace,p,mode){
   trace.push({x,y:swim?.045:y,z,swim,air})
 }
 
+function leap(g,route,p,dt,q){
+ if(route.leap?.goal!==q)route.leap={goal:q,x:p.x,y:p.y,z:p.z,age:0};
+ const leg=route.leap,{lift,time}=q.vault;
+ const t=Math.min(1,(leg.age+=dt)/time);
+ const x=leg.x+(q.x-leg.x)*t,z=leg.z+(q.z-leg.z)*t;
+ const y=leg.y+(q.y-leg.y)*t+4*lift*t*(1-t);
+ const angle=Math.atan2(q.x-leg.x,q.z-leg.z);
+ const turn=Math.atan2(Math.sin(angle-g.heading),Math.cos(angle-g.heading));
+ g.heading+=Math.max(-13*dt,Math.min(13*dt,turn));
+ g.vx=(x-p.x)/dt;g.vz=(z-p.z)/dt;g.speed=Math.hypot(g.vx,g.vz);
+ route.up=(y-p.y)/dt;route.air=t<1;route.airAge=route.air?leg.age:0;
+ route.swim=!route.air&&!!q.swim;
+ route.momentum=g.speed;
+ p.set(x,y,z);
+ return g.speed
+}
+
 export function stepTrail671(g,route,p,dt){
  const q=route.goal,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
+ if(q.vault)return leap(g,route,p,dt,q);
+ route.leap=null;
  const angle=d>.025?Math.atan2(dx,dz):g.heading;
  const turn=Math.atan2(Math.sin(angle-g.heading),Math.cos(angle-g.heading));
  g.heading+=Math.max(-11*dt,Math.min(11*dt,turn));

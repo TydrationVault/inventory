@@ -131,7 +131,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    button.style.padding=wide?'0 16px':'0';
    button.style.flexDirection=wide?'row':'column';
    button.style.gap=wide?'8px':'2px';
-   icon.setAttribute('d',climb?ladderIcon:jumpIcon)
+   icon.setAttribute('d',climb&&climb!=='jump'&&climb!=='rail'?ladderIcon:jumpIcon)
   }
   // Mack's free rides have no boost. They still need analogue throttle
   // and must never latch walking auto-sprint after three seconds.
@@ -139,7 +139,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if(missionRide!==(riding&&!boostLabel)){missionRide=riding&&!boostLabel;show()}
   if(riding!==boostMode){
    boostMode=riding;boostTap=false;
-   icon.setAttribute('d',riding?'M5 5l7 7-7 7M13 5l7 7-7 7':climb?ladderIcon:jumpIcon);
+   icon.setAttribute('d',riding?'M5 5l7 7-7 7M13 5l7 7-7 7':climb&&climb!=='jump'&&climb!=='rail'?ladderIcon:jumpIcon);
   }
   if(water!==wet||sprint.hidden!==(wet||riding)){
    sprint.hidden=wet||riding;
@@ -152,7 +152,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const pad=BWPad.current(),label=wet?'Rise':boostLabel||'Jump';
   const jumpHint=touch&&!boostMode?BWPad.hint('jump','Space',pad):'';
   const key=climb&&BWPad.hint('jump','Space',pad);
-  const action=climb==='dock'?'Climb Dock':'Climb Ladder';
+  const action=climb==='rail'?'Jump to Rail':climb==='jump'?'Jump to Dock':climb==='dock'?'Climb Dock':'Climb Ladder';
   const jumpText=climb?(touch?action:'Press '+(key&&key!=='Space'?key:'E / Space')+' to '+action):label+(jumpHint?' · '+jumpHint:'');
   if(caption.textContent!==jumpText){caption.textContent=jumpText;button.setAttribute('aria-label',jumpText)}
   const bind=wet&&BWPad.hint('crouch','C',pad),txt=!touch?'Press '+(bind||'C')+' to Dive':bind?'Dive · '+bind:'↓ Dive';

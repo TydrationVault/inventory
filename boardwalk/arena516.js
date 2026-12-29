@@ -2225,7 +2225,8 @@ export function arenaFacade(env){
   turn=look=0;
   const [tx,tz]=radial(walk[0],walk[1],.08);
   let u=key('KeyD')-key('KeyA')+tx+px,v=key('KeyS')-key('KeyW')+tz+pz;
-  if(player.punchRecoil669?.place===1&&Date.now()-player.punchRecoil669.at<2810){
+  if(player.punchCatch672?.place===1&&Date.now()-player.punchCatch672.at<800||
+     player.punchRecoil669?.place===1&&Date.now()-player.punchRecoil669.at<4020){
    u=v=0;queued=false
   }
   const cap=Math.max(1,Math.hypot(u,v)),p=local.pivot.position;
@@ -2645,7 +2646,7 @@ export function arenaFacade(env){
     if(hit?.place===1){
      const age=(Date.now()-hit.at)/1000;
      const yaw=o.pivot.rotation.y;
-     if(age<2.92)g.userData.recoil669={age,retaliation:true,
+     if(age<4.02)g.userData.recoil669={age,retaliation:true,
       forward:hit.dx*Math.sin(yaw)+hit.dz*Math.cos(yaw),side:hit.dx*Math.cos(yaw)-hit.dz*Math.sin(yaw)};
      else{delete g.userData.recoil669;delete actor.punchRecoil669}
     }else delete g.userData.recoil669;

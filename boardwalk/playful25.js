@@ -1,3 +1,4 @@
+import {airClear671,railSupport} from './land.js?v=2612271115';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry} from './three.js?v=18a1fb25';
 import {escapePath670,findLaunch,flightSeconds,landing,returnPath} from './visitor-launch667.js';
@@ -14,7 +15,7 @@ const keyName=code=>code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ').rep
  .replace(/([a-z])([A-Z])/g,'$1 $2');
 export const contactTime658=.29;
 export const recoveryTime658=2.34;
-const cooldown=120000;
+const cooldown=60000,catchSeconds672=.46,recoveryMs672=4020;
 const tumbleDuration=event=>event.launch.swim?flightSeconds+.19:recoveryTime658+flightSeconds-.78;
 let binding={...defaults};
 try{
@@ -31,7 +32,7 @@ function save(){
 export function bindPunch658(panel){
  const section=document.createElement('section');section.className='vc5164';
  const title=document.createElement('h3');title.textContent='Super Punch';
- const help=document.createElement('p');help.textContent='Face a nearby adult visitor to Super Punch. A landed hit takes two minutes to recharge. Quest characters are protected.';
+ const help=document.createElement('p');help.textContent='Face a nearby adult visitor to Super Punch. A landed hit takes one minute to recharge. Quest characters are protected.';
  const row=document.createElement('div');row.className='atvBindRow655';
  const name=document.createElement('strong');name.textContent='Punch';
  const keyboard=document.createElement('button');keyboard.type='button';keyboard.className='bw-b';keyboard.setAttribute('aria-label','Punch keyboard');
@@ -251,55 +252,90 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    recheck:0,lastSeen:clock(),synced:event.synced,slot:event.slot})
  }
  const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
- function canReach(p,q,dist,wet=false,space){
-  if(wet){
-   if(dist>1.72||q.y>3.4)return false;
-   for(let i=0;i<=4;i++)if(!trailWater671(p.x+(q.x-p.x)*i/4,p.z+(q.z-p.z)*i/4))return false;
-   return true
+ // Pick a place for the visitor's feet, rather than requiring an unbroken
+ // strip of walkable floor between two torsos. A railing can support either
+ // person. Other visitors, pets and decorative foot colliders are irrelevant.
+ function catchPoint(p,q,gap,wet,space,heading){
+  if(gap>(wet?3.25:2.85)||!wet&&Math.abs(p.y-q.y)>1.24)return;
+  const floor=space?.valid||valid;
+  const platform=!wet&&!space&&railSupport(q.x,q.z,q.y);
+  const angle=gap>.03?Math.atan2(q.x-p.x,q.z-p.z):heading;
+  const d=wet?.83:.75;
+  for(const off of [0,.39,-.39,.77,-.77,1.18,-1.18,1.57,-1.57,2.36,-2.36,Math.PI]){
+   const a=angle+off,x=q.x-d*Math.sin(a),z=q.z-d*Math.cos(a);
+   const y=wet?.045:floor(x,z,q.y)?.[0];
+   if(wet?!trailWater671(x,z):!Number.isFinite(y)||Math.abs(y-q.y)>.36)continue;
+   // Check the glide through the scenery at body height, including the
+   // strike itself. A low rail or a bench is passable, a booth wall isn't.
+   const end={x,y,z},lift=platform?.64:.34;
+   let blocked=false;
+   if(space)blocked=!interiorLine671(p,end,floor)||!interiorLine671(end,q,floor);
+   else if(!wet){
+    for(let i=1;i<12;i++){
+     const t=i/12;
+     if(!airClear671(p.x+(x-p.x)*t,p.z+(z-p.z)*t,p.y+(y-p.y)*t+lift*4*t*(1-t)+.14)){
+      blocked=true;break
+     }
+    }
+   }
+   if(!blocked)return {end,heading:a,lift:wet?.19:lift}
   }
-  // Pets and passersby do not take the hit. Only actual scenery can block this reach check.
-  if(dist>1.31||Math.abs(p.y-q.y)>.43)return false;
-  for(let i=1;i<5;i++){
-   const u=i/5,foot=(space?.valid||valid)(p.x+(q.x-p.x)*u,p.z+(q.z-p.z)*u,p.y);
-   if(!foot||Math.abs(foot[0]-p.y)>.32)return false
+  // A thin prop can leave the target without a free half-step (notably the
+  // telescope by the beach stairs). Use the visitor's own supported spot.
+  if(gap<=1.06&&Math.abs(p.y-q.y)<.43)return {end:{x:p.x,y:p.y,z:p.z},heading:angle,lift:.2}
+ }
+ function paybackVoice(entry,g,p,now){
+  const age=now-entry.counterAt,hear=location(player)?.point||m;
+  const ear=Math.hypot(hear.x-p.x,hear.y-p.y,hear.z-p.z);
+  for(const [line,when] of [['counter',115],['bye',2050]]){
+   if(entry[line]||age<when)continue;
+   entry[line]=true;
+   if(ear<22&&age-when<750)audio.punchLine667?.(line,g,Math.max(.18,1-ear/23))
   }
-  return true
+ }
+ function startCatch(g,entry,p,wet,aim,now){
+  const {route,victim}=entry;
+  const attack=entry.attack={...aim,at:now,wet,from:{x:p.x,y:p.y,z:p.z}};
+  // Only the player who started this chase can be held. No packet is
+  // allowed to lock a different local player's input.
+  if(victim===player)victim.punchCatch672={at:now,place:route.place};
+  route.goal=null;route.momentum=0;route.attackFollow=false;
+  g.heading=g.before=g.py=g.ry=attack.heading;
+  if(g.root.rotation)g.root.rotation.y=attack.heading;
+  g.speed=g.vx=g.vz=0;
+  g.punchWindup=true;
+  const pose=g.nudge25={age:0,punch:true,side:0,water:wet,counter:true};
+  if(g.motion)g.motion.nudge25=pose;
+  if(g.model.group)g.model.group.userData.nudge25=pose;
  }
  function retaliation(g,entry,p,q,now,space){
   const {victim,attack}=entry,age=(now-attack.at)/1000;
-  const anim=g.nudge25;
-  if(attack.follow&&!attack.checked){
-   const heading=Math.atan2(q.x-p.x,q.z-p.z);
-   if(distance(q,p)>.02)attack.heading=heading;
-   entry.route.goal=chaseTarget(p,q,attack.wet,space);
+  const {wet,heading,from,end,lift}=attack;
+  if(!attack.hit){
+   const t=Math.min(1,age/catchSeconds672),u=t*t*(3-2*t);
+   // Freeze input at capture, glide to striking distance with one continuous
+   // arc, then deliver one confirmed hit. Never roll a second reach test.
+   moveVisitor(g,{x:from.x+(end.x-from.x)*u,y:from.y+(end.y-from.y)*u+4*lift*t*(1-t),z:from.z+(end.z-from.z)*u});
+   g.nudge25.age=t*contactTime658;
+   if(t<1)return true;
+   attack.hit=true;entry.counterAt=now;
+   const x=Math.sin(heading),z=Math.cos(heading);
+   attack.impact={x,z};
+   delete victim.punchCatch672;
+   victim.punchRecoil669={at:now,dx:x,dz:z,wet,place:space?.kind||0};
+   if(wet){wetCounter(victim);audio.splash?.()}
+   else if(space)entry.impact={at:now,point:{...q},x,z};
+   else dust?.play(now,q,1,x,z);
+   const hear=location(player)?.point||m;
+   const ear=Math.hypot(hear.x-q.x,hear.y-q.y,hear.z-q.z);
+   if(ear<22)audio.punch658?.(Math.max(.18,1-ear/24));
   }
-  if(age>.71&&(!attack.hit||age>2.54))return false;
-  anim.age=Math.min(age,.71);
-  if(attack.hit&&!attack.spoke&&age>=contactTime658+.12){
-   attack.spoke=true;
-   const ear=location(player)?.point||m;
-   const distance=Math.hypot(ear.x-p.x,ear.y-p.y,ear.z-p.z);
-   if(distance<22)audio.punchLine667?.('counter',g,Math.max(.18,1-distance/23))
-  }
-  if(attack.checked||age<contactTime658)return true;
-  attack.checked=true;entry.route.attackFollow=false;entry.route.goal=null;
-  const dx=q.x-p.x,dz=q.z-p.z,gap=Math.hypot(dx,dz);
-  const wet=entry.route.swim&&movement(victim)==='wet';
-  if(attack.wet!==wet||!wet&&(space?.air||!space&&movement(victim)!=='land')||!canReach(p,q,gap,wet,space))return true;
-  attack.hit=true;
-  const x=gap>.02?dx/gap:Math.sin(attack.heading),z=gap>.02?dz/gap:Math.cos(attack.heading);
-  attack.impact={x,z};
-  victim.punchRecoil669={at:now,dx:x,dz:z,wet,place:space?.kind||0};
-  if(wet){wetCounter(victim);audio.splash?.()}
-  else if(space)entry.impact={at:now,point:{...q},x,z};
-  else dust?.play(now,q,1,x,z);
-  const hear=location(player)?.point||m;
-  const ear=Math.hypot(hear.x-q.x,hear.y-q.y,hear.z-q.z);
-  if(ear<22)audio.punch658?.(Math.max(.18,1-ear/24));
-  return true
+  g.nudge25.age=contactTime658+(now-entry.counterAt)/1000;
+  paybackVoice(entry,g,p,now);
+  return now-entry.counterAt<recoveryMs672
  }
  function reached(p,mark,route){
-  return distance(p,mark)<(mark.air?.08:.19)&&Math.abs(p.y-mark.y)<.26&&route.swim===!!mark.swim
+  return !(mark.vault&&route.air)&&distance(p,mark)<(mark.air?.08:.19)&&Math.abs(p.y-mark.y)<.26&&route.swim===!!mark.swim
  }
  function chaseTarget(p,q,wet,space){
   const target=wet?{x:q.x,y:.045,z:q.z,swim:true}:{x:q.x,y:q.y,z:q.z};
@@ -390,19 +426,24 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   route.swim=!!(flags&1);route.air=!!(flags&2);
   if(route.air&&!wasAir)route.airAge=0;
   const hear=location(player)?.point||m,ear=Math.hypot(hear.x-x,hear.y-y,hear.z-z);
-  if(phase<3&&ear<22&&!entry.yelled){
+  if(phase===0&&ear<22&&!entry.yelled){
    entry.yelled=true;audio.punchLine667?.('chase',g,Math.max(.16,1-ear/21))
   }
   if(phase===0&&was===1)clearFall(g);
   if(phase===3&&!entry.depart){clearFall(g);entry.depart=now+6000}
   if(phase===1&&was!==1||phase===2&&!entry.counterAt){
-   const pose=g.nudge25={age:phase===2?contactTime658:0,punch:true,side:0,water:route.swim};
+   g.punchWindup=true;
+   const pose=g.nudge25={age:phase===2?contactTime658:0,punch:true,side:0,water:route.swim,counter:true};
    if(g.motion)g.motion.nudge25=pose;
    if(g.model.group)g.model.group.userData.nudge25=pose;
    entry.windAt=now-pose.age*1000
   }
   if(phase===2&&!entry.counterAt){
    entry.counterAt=now;
+   // Commit the same contact transform on the spectator's frame. Easing
+   // the last 10 Hz sample after contact makes the fist look like a miss.
+   moveVisitor(g,{x,y,z});g.heading=g.before=g.py=g.ry=heading;
+   if(g.root.rotation)g.root.rotation.y=heading;
    victim.punchRecoil669={at:now,dx,dz,wet:route.swim,place};
    const v=victimPosition(victim);
    if(v&&!route.swim){
@@ -416,12 +457,10 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   }
  }
  function watchReturn(entry,g,now){
-  if(g.nudge25?.punch)g.nudge25.age=Math.min(.71,(now-entry.windAt)/1000);
-  if(entry.counterAt&&!entry.spoke&&now-entry.counterAt>=120){
-   entry.spoke=true;
-   const p=g.root.position,hear=location(player)?.point||m,ear=Math.hypot(hear.x-p.x,hear.y-p.y,hear.z-p.z);
-   if(ear<22)audio.punchLine667?.('counter',g,Math.max(.18,1-ear/23))
-  }
+  if(g.nudge25?.punch)g.nudge25.age=entry.counterAt
+   ?contactTime658+(now-entry.counterAt)/1000
+   :Math.min(contactTime658,(now-entry.windAt)*contactTime658/(catchSeconds672*1000));
+  if(entry.counterAt)paybackVoice(entry,g,g.root.position,now);
   if(!entry.net)return;
   entry.route.network=entry.net;
  }
@@ -431,6 +470,8 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  }
  function crossEntrance(entry,g,q,space,now){
   const place=space?.kind||0,route=entry.route;
+  if(entry.attack?.hit){stopReturn(g,entry);return false}
+  delete entry.victim.punchCatch672;
   if(entry.portal?.place!==place)entry.portal={place,at:now+730};
   route.goal=null;
   if(now<entry.portal.at)return false;
@@ -452,7 +493,24 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   }
   return []
  }
+ function outdoorRetreat(entry,p,q){
+  // Ground-only routing cannot step off a railing, stool or counter.
+  // Return to an open floor with the same clearance tests as the chase.
+  const floor=valid(p.x,p.z);
+  if(!floor||Math.abs(p.y-floor[0])>.25){
+   const away=Math.atan2(p.x-q.x,p.z-q.z);
+   for(const d of [7,4,2.5])for(const off of [0,.54,-.54,1,-1,1.55,-1.55,2.16,-2.16,Math.PI]){
+    const x=p.x+d*Math.sin(away+off),z=p.z+d*Math.cos(away+off);
+    const y=valid(x,z)?.[0];
+    if(!Number.isFinite(y)||Math.abs(p.y-y)>2.1)continue;
+    const path=pursuitPath671(entry.plan,p,{x,y,z},false);
+    if(path.length&&path.length<=6){entry.route.trace=true;return path}
+   }
+  }
+  return escapePath670(p,q,valid,entry.plan)
+ }
  function stopReturn(g,entry){
+  if(entry.attack)delete entry.victim.punchCatch672;
   if(entry.attack||entry.synced)clearFall(g);
   if(entry.route.place)g.placed=false;
   delete g.punchReturn667;returning.delete(g)
@@ -460,7 +518,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  function advanceReturns(now){
   for(const [g,entry] of returning){
    const {victim,route}=entry;
-   const space=location(victim),p=g.root.position,q=victim.removed?null:victimPosition(victim);
+   const space=location(victim),p=g.position||g.dest||g.root.position,q=victim.removed?null:victimPosition(victim);
    if(canWatch()&&q){
     if(entry.synced){
      if(now-entry.lastSeen<4200){watchReturn(entry,g,now);continue}
@@ -472,19 +530,18 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
      if(!crossEntrance(entry,g,q,space,now))continue
     }else if(!space)entry.outside={x:q.x,y:q.y,z:q.z};
     shareReturn(entry,g,p,now,space);
+    let aim;
     if(!entry.depart)track(entry,victim);
     const gap=Math.hypot(p.x-q.x,p.z-q.z);
     const here=location(player)?.point||m,ear=Math.hypot(here.x-p.x,here.y-p.y,here.z-p.z);
     const mode=space?.air?'air':space?'land':movement(victim),wet=route.swim&&mode==='wet';
     if(entry.depart){
-     while(entry.path[0]&&Math.hypot(p.x-entry.path[0].x,p.z-entry.path[0].z)<.25)entry.path.shift();
+     while(entry.path[0]&&(route.trace?reached(p,entry.path[0],route):distance(p,entry.path[0])<.25))entry.path.shift();
      route.goal=entry.path[0]||null;
      if(route.goal&&now<entry.depart)continue
     }else if(entry.attack){
      if(retaliation(g,entry,p,q,now,space))continue;
-     const landed=entry.attack.hit;
      clearFall(g);entry.attack=null;
-     if(!landed){entry.nextSwing=now+420;continue}
      entry.depart=now+4800;route.trace=false;route.air=false;
      if(route.swim){
       const away=Math.atan2(p.x-q.x,p.z-q.z);
@@ -493,19 +550,13 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
       entry.path=goal?[goal]:[];route.trace=true;route.goal=goal||null;
       if(goal)continue
      }
-     entry.path=space?indoorRetreat(entry,p,q,space):escapePath670(p,q,valid,entry.plan);
+     entry.path=space?indoorRetreat(entry,p,q,space):outdoorRetreat(entry,p,q);
      if(space)route.trace=true;
      if(entry.path.length){route.goal=entry.path[0];continue}
-    }else if(!space?.blocked&&now>=(entry.nextSwing||0)&&!route.air&&(wet||!route.swim&&mode==='land')&&canReach(p,q,gap,wet,space)){
-     const heading=Math.atan2(q.x-p.x,q.z-p.z);
-     g.heading=g.before=g.py=g.ry=heading;
-     if(g.root.rotation)g.root.rotation.y=heading;
-     entry.attack={at:now,heading,checked:false,wet,follow:true};
-     g.punchWindup=true;route.attackFollow=true;
-     route.goal=chaseTarget(p,q,wet,space);
-     const pose=g.nudge25={age:0,punch:true,side:0,water:wet};
-     if(g.motion)g.motion.nudge25=pose;
-     if(g.model.group)g.model.group.userData.nudge25=pose;
+    }else if(!space?.blocked&&!route.air&&(wet||!route.swim&&mode==='land')&&
+      (aim=catchPoint(p,q,gap,wet,space,g.heading))){
+     startCatch(g,entry,p,wet,aim,now);
+     shareReturn(entry,g,p,now,space);
      continue
     }else{
      trailRoute(entry,g,p,q,mode,now,space);
@@ -607,7 +658,7 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   end();
   for(const [actor,event] of remote){delete actor.punchPose667;if(event.hit)clearFall(event.g)}
   for(const [g,entry] of returning){if(entry.attack)clearFall(g);delete g.punchReturn667}
-  returning.clear();remote.clear();button.remove();dust?.dispose();fire?.dispose()
+  delete player.punchCatch672;returning.clear();remote.clear();button.remove();dust?.dispose();fire?.dispose()
  },{once:true});
  return {attach:a=>{walkers=a},tick,draw(cam){
   const now=clock(),shown=canWatch();
@@ -622,5 +673,5 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    const n=active?.g.nudge25;
    return n?.launch&&n.age<flightSeconds?n:null
   },
-  get reacting(){return !!active?.hit}}
+  get reacting(){return !!active?.hit||returning.size>0}}
 }

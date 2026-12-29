@@ -196,7 +196,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(wet||inside()||!canEnter())return false;
   const x=m.x+dx,z=m.z+dz,air=player.air;
   if(land.railSupport(x,z,air.y)||land.railBlocks(x,z,air.y))return false;
-  if(charterDeck(m.x,m.z)||charterDeck(x,z))return false;
+  if(!air.flying&&charterDeck(m.x,m.z)&&!charterDeck(x,z))return false;
   // Jump from dry sand onto the low first finger. Check both the edge and
   // landing for clearance before the swim controller claims this step.
   if(air.flying&&air.y>=.86&&x>=-60.85&&x<=-50.35&&m.z>=59&&m.z<=60.26&&z>=shore&&z<=61.75&&
@@ -213,6 +213,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?123.9:89.9);m.z=z;
    enter();return true
   }
+  if(m.z<59.75&&z<59.75&&(m.z<0||Math.abs(m.x)<10))return false;
   // At a real edge, continue the existing jump over the fascia. Only
   // unguarded fingers, casting bays and gaps at ladders permit a walk-off.
   const onRail=land.railSupport(m.x,m.z,air.y);
@@ -231,6 +232,15 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   // No new vertical impulse. The same ballistic motion from world.js
   // determines when a walk-off or a running jump reaches the lower level.
   const y=air.flying?air.y:floor[0],v=air.flying?air.v:0;
+  if(board&&z>=shore){
+   if(!onSea(x,z)||!land.airClear671(x,z,y))return false;
+   // Keep the current jump and real horizontal velocity when an ankle
+   // leaves timber. A new stick direction can cross a narrow slip, return
+   // to the deck or change course before touching the water.
+   if(!air.flying)Object.assign(air,{flying:true,v:0,y,age:0,land:0});
+   arc={free:true,vx:dx/Math.max(.001,dt),vz:dz/Math.max(.001,dt),bed:0};
+   enter();fly(dt,ux,uz,speed/dt>3);return true
+  }
   const time=(v+Math.sqrt(v*v+26.8*Math.max(0,y-(beach?land.promenadeY:0))))/13.4;
   if(time<=.08)return false;
   const max=Math.min(4.9,time*8),reach=Math.min(max,Math.max(open?1.08:1.82,speed*time/Math.max(.001,dt)));
@@ -253,8 +263,63 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(!air.flying)Object.assign(air,{flying:true,v:0,y,age:0,land:0});
   arc=target;fly(dt);enter();return true
  }
- function fly(dt){
+ // All vertical travel uses the world's regular jump integrator. Keep a
+ // steerable horizontal arc until a *supported* landing, not simply the
+ // first frame the player's centre crosses an edge on the map.
+ function flight(dt,ax,az,jog){
+  const a=player.air,r=arc;
+  const stick=Math.min(1,Math.hypot(ax,az));
+  if(stick>.08)r.aim=null;
+  if(r.aim){
+   const dx=r.aim.X-m.x,dz=r.aim.Z-m.z,scale=Math.min(1/Math.max(.001,dt),5.65/Math.max(.001,Math.hypot(dx,dz)));
+   r.vx=dx*scale;r.vz=dz*scale
+  }else if(stick>.08){
+   const speed=jog?5.3125:r.fromSea?4.1:2.65;
+   const ease=1-Math.exp(-dt*19);
+   r.vx+=(ax*speed-r.vx)*ease;r.vz+=(az*speed-r.vz)*ease
+  }else{
+   const drag=Math.exp(-dt*2.25);
+   r.vx*=drag;r.vz*=drag
+  }
+  const x=r.vx*dt,z=r.vz*dt,n=Math.max(1,Math.ceil(Math.hypot(x,z)/.065));
+  const next=a.y+a.v*dt-6.7*dt*dt;
+  const can=(x,z)=>{
+   if(!onSea(x,z)&&!(z>=54&&land.valid(x,z,a.y)))return false;
+   if(!land.airClear671(x,z,a.y))return false;
+   // The upper planks are open underneath to swimmers only. A jumper
+   // must be above the timber and any top rail on the frame of crossing.
+   const deck=land.surface(x,z,a.y);
+   if(deck?.[1]==='wood'&&a.y<deck[0]-.025)return false;
+   if(!deck&&a.y<.68&&(!hullFree(x,z,.05)||raceWater(x,z)))return false;
+   return true
+  };
+  for(let i=0;i<n;i++){
+   if(can(m.x+x/n,m.z+z/n)){m.x+=x/n;m.z+=z/n;continue}
+   if(r.aim)break;
+   if(can(m.x+x/n,m.z))m.x+=x/n;
+   if(can(m.x,m.z+z/n))m.z+=z/n
+  }
+  if(a.v<=0){
+   const floor=land.valid(m.x,m.z,a.y);
+   if(floor&&a.y>=floor[0]-.08&&next<=floor[0]+.04){
+    clear();changed();return
+   }
+   if(next<=0||!a.flying){
+    arc=null;
+    // Do not leave a wader pinned inside the padded edge of a finger.
+    if(lowDock(m.x,m.z)){
+     outer:for(let d=.06;d<=1.3;d+=.06)for(const [u,v] of reaches){
+      const X=m.x+u*d,Z=m.z+v*d;
+      if(!lowDock(X,Z)&&swimLane24(X,Z)){m.x=X;m.z=Z;break outer}
+     }
+    }
+    ladderContact(m.x,m.z,m);changed()
+   }
+  }
+ }
+ function fly(dt,ax=0,az=0,jog=false){
   if(!arc)return;
+  if(arc.free)return flight(dt,ax,az,jog);
   arc.age+=dt;
   const u=Math.min(1,arc.age/arc.time);
   m.x=arc.x+u*(arc.X-arc.x);m.z=arc.z+u*(arc.Z-arc.z);
@@ -281,8 +346,8 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(floor)return {X,Z,h:floor[0],rail:false,ladder:true,gripX:a+.59*u,gripZ:b+.59*v}
   }
   // A sandy approach is continuous. Only actual decks and ladders need a button.
-  if(z<61.51&&!lowDock(x,z)&&land.valid(x,59.67)?.[1]==='sand'&&!(x>-61.2&&x< -49.5&&z>60))return;
-  if(z>121||x< -75||x>35||x< -13&&(x> -48||z>80))return;
+  if(z>122||x< -76||x>36||x< -16&&(x> -47||z>81))return;
+  if(x> -47&&(z<63&&Math.abs(x)>6||z<83&&x>12&&x<25||z<96&&x>12&&x<25&&Math.abs(z-88)>5))return;
   // A swimmer can coast slightly under a high deck while reaching for
   // the button. Keep the edge in reach, moving back into open water
   // before lifting. Never mantle through a floor or a cabin.
@@ -298,25 +363,60 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    }
    return
   }
-  let found,best=2.85;
+  // Sample the whole route above the cap as well as the landing. A
+  // clear gap between a lamp and a kiosk is usable even on the round pier.
+  const clear=(X,Z,h)=>{
+   const n=Math.ceil(Math.hypot(X-x,Z-z)/.095);
+   for(let i=0;i<=n;i++){
+    const u=x+(X-x)*i/n,v=z+(Z-z)*i/n;
+    if(!land.airClear671(u,v,h+1.09)||!land.airClear671(u,v,h+1.82))return false
+   }
+   return true
+  };
+  let found,best=3.4;
   for(const [u,v] of reaches){
-   for(let d=.32;d<2.02&&d<best;d+=.28){
+   for(let d=.20;d<2.54&&d<best;d+=.19){
     const a=x+u*d,b=z+v*d,edge=land.surface(a,b);
     if(!edge||edge[1]!=='wood'||edge[0]<.75)continue;
-    const X=a+u*.68,Z=b+v*.68,floor=land.valid(X,Z);
+    const X=a+u*.90,Z=b+v*.90,floor=land.valid(X,Z);
     if(floor&&floor[1]==='wood'&&floor[0]>=.75&&!charterDeck(X,Z)&&!charterDeck(a,b)&&
-     !blocked(a,b,floor[0])&&!blocked(X,Z,floor[0])&&!blocked((X+a)*.5,(Z+b)*.5,floor[0])&&d+.68<best){
-     best=d+.68;
+     !blocked(a,b,floor[0])&&!blocked(X,Z,floor[0])&&!blocked((X+a)*.5,(Z+b)*.5,floor[0])&&d+.90<best&&clear(X,Z,floor[0])){
+     best=d+.90;
      found={X,Z,h:floor[0],rail:!marinaDeck(X,Z)&&!(x>32.6&&X>31.1&&Z>=77.4&&Z<=98.6)}
     }
     break
    }
   }
-  return found
+  if(found)return found;
+  // The rear of an arcade cabinet or a kiosk may reserve the entire deck.
+  // A reachable cap is still a valid place to stand and walk along.
+  let cap;
+  for(const [u,v] of reaches){
+   for(let d=.12;d<Math.min(best,2.56);d+=.085){
+    const X=x+u*d,Z=z+v*d;
+    const rail=land.railSupport(X,Z,6);
+    if(!rail||rail[0]<.75||charterDeck(X,Z,true))continue;
+    if(land.valid(X,Z,rail[0])?.[0]!==rail[0]||!clear(X,Z,rail[0]-.68))continue;
+    cap={X,Z,h:rail[0],rail:false,cap:true};
+    best=d;
+    break
+   }
+  }
+  return cap
  }
- function pullUp(){
+ function pullUp(ax=0,az=0){
   const target=ledge();if(!target)return false;
   const {X,Z,h}=target;
+  if(!target.ladder&&target.gripX==null){
+   // Space / jump is edge-triggered. Swimming past a pier or holding
+   // Rise to surface never starts a jump. No steering means land safely
+   // inside the lip, but steering can take over at any point in flight.
+   const y=swim()?-depth:-bed(),top=h+(target.rail?1.82:1.14);
+   Object.assign(player.air,{flying:true,age:0,land:0,y,v:Math.sqrt(26.8*(top-y)),lift:0,onProp:false,glide:false});
+   arc={free:true,fromSea:true,vx:ax*4.1,vz:az*4.1,aim:target,bed:y};
+   m.yaw=Math.atan2(X-m.x,m.z-Z);
+   depth=goal=held=0;audio.splash?.();changed();return true
+  }
   const gripX=target.gripX??m.x,gripZ=target.gripZ??m.z;
   const duration=Math.max(.82+.07*h,.51*Math.hypot(gripX-m.x,gripZ-m.z),.34*Math.hypot(X-gripX,Z-gripZ));
   climb={...target,gripX,gripZ,x:m.x,z:m.z,y:-depth-(swim()?0:bed()),age:0,duration};
@@ -381,6 +481,6 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(t===1){clear();player.air.y=m.y;audio.cue?.('land');changed()}
  }
  return {ascend,pullUp,get canClimb(){return !!ledge()},get climbKind(){
-  const L=ledge();return !L?false:L.ladder?'ladder':'dock'
- },get progress(){return climb?climb.age/climb.duration:0},get climbing(){return !!climb},dismount,vertical,swim,get depth(){return depth},passage,get lower(){return landward},get wading(){return wet&&(!arc||arc.dry)&&!swim()},get level(){return climb?m.y:landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get diving(){return !!arc}}
+  const L=ledge();return !L?false:L.ladder?'ladder':L.cap?'rail':L.gripX==null?'jump':'dock'
+ },get progress(){return climb?climb.age/climb.duration:0},get climbing(){return !!climb},dismount,vertical,swim,get depth(){return depth},passage,get lower(){return landward},get wading(){return wet&&(!arc||arc.dry)&&!swim()},get level(){return climb?m.y:landward?0:swim()?-depth:-bed()},tryWater,move,fly,clear,get wet(){return wet},get flightBed(){return arc?.bed??0},get diving(){return !!arc}}
 }

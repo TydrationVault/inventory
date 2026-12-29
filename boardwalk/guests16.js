@@ -203,7 +203,7 @@ export function visitors16(scene,signal,speech,requestVault){
    const x=m.x,z=m.z;
    if(cam.userData.activeBooth&&Math.abs(x)<6.4&&z>65&&z<98)continue;
    if(Math.abs(x-cam.position.x)>range+2||Math.abs(z-cam.position.z)>range+2)continue;
-   const deck=(g.nudge25?.launch||m.swim667||g.punchReturn667?.air)?[root.position.y]:surface(x,z);
+   const deck=(g.nudge25?.launch||g.punchReturn667)?[root.position.y]:surface(x,z);
    if(!deck)continue;
    root.position.set(x,deck[0],z);
    if(!visible(sample.set(x,deck[0]+.93,z),cam,range))continue;

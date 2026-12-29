@@ -9,7 +9,7 @@ import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600'
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {driftwood,duneLogs} from './shore-layout.js';
 import {tikiSpot,onHubWalk,beachToys} from './hub-layout.js';
-import {railBlocks,railSupport} from './public-rails.js';
+import {railBlocks,railSupport,balanceOnRail672} from './public-rails.js';
 export {railBlocks,railSupport};
 const barX=tikiSpot.x,barZ=tikiSpot.z;
 const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
@@ -104,12 +104,39 @@ export function surface(x,z,level=0){
  }
  return null
 }
+// The pathfinder's recessed deck edges leave gaps around the stringers.
+// A foot over these margins has a real floor below it, even mid-jump.
+// Keep the lower sand passage separate from the platform overhead.
+function walkSurface(x,z,feet){
+ const floor=surface(x,z,feet);
+ if(floor||!Number.isFinite(feet))return floor;
+ const out=Math.abs(x),across=Math.abs(z-pierStairs.z);
+ if(z>0&&z<60.15&&out<=pierStairs.to+.2){
+  const edge=entranceWidth(z);
+  if(out<=edge&&feet>=rampHeight(z)-.18)return [rampHeight(z),'wood'];
+  if(out>=edge){
+   if(across<=pierStairs.half&&out<=pierStairs.to)
+    return [stairTop()*clamp((pierStairs.to-out)/(pierStairs.to-pierStairs.from),0,1),'wood'];
+   return [0,'sand']
+  }
+ }
+ // Low promenade staircases have a short rail at either side. The treads
+ // run all the way to the timber, including directly beneath the rail.
+ for(const [l,r,a,b] of flights)
+  if(x>l-.2&&x<r+.2&&z>a-.18*(b-a)&&z<=b)
+   return [promenadeY*clamp(1-(z-a)/(b-a),0,1),'wood'];
+ // Join the actual deck lip to the sand. The old route inset left a
+ // 75 cm unsupported band and forced a fixed jump arc across the rail.
+ if(z> -1.38&&z<=0&&x>=-123.55&&x<=89.55)
+  return z<=-1?[promenadeY,'wood']:[0,'sand'];
+ return null
+}
 export function headroom(x,z,feet=0){
  if(x< -75&&feet<2.72){
   const [u,v]=bridgeUV(x,z);
   if(Math.abs(u)<6.5&&Math.abs(v)<4.75)return 3.44
  }
- const g=surface(x,z,feet)||railSupport(x,z,feet);if(!g)return 0;
+ const g=walkSurface(x,z,feet)||railSupport(x,z,feet);if(!g)return 0;
  let h=Infinity;
  for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
  return h
@@ -117,6 +144,15 @@ export function headroom(x,z,feet=0){
 // Index padded world-space boxes once. Short swept steps use the same
 // circular capsule for the promenade, furniture, and diagonal booth corners.
 const cells=new Map(),empty=[],radiusBody=.265;
+// Low fixed furniture used to be an infinite wall even after the avatar
+// cleared it. Dynamic quest characters and full buildings stay solid.
+const top672=new Set(boxes.filter(b=>!b[6]&&b[4]>=0&&b[5]-b[4]<=1.8&&b[5]>b[4]&&
+ (b[4]<=.33||Math.abs(b[4]-pierY)<.01)));
+const topMaterial=b=>b[6]||(top672.has(b)?'wood':null);
+// Slender lights stand just inside the rail. Leave space for feet along
+// the outer cap instead of snagging a shoulder on an invisible corner.
+const slender=new Set([...stringSolids,...hubStringSolids]);
+const walkRadius672=(box,y)=>slender.has(box)&&y>box[4]+.86 ? .188 : radiusBody;
 const cell=(x,z)=>Math.floor(x/4)+64*Math.floor(z/4);
 for(const box of boxes){
  if(logBoxes.has(box))continue;
@@ -150,7 +186,7 @@ function intersects(x,z,box,r){
 // Ground navigation and pets call valid with no height. Only a jumping
 // player or one already standing on the prop can move across a raised top.
 export function valid(x,z,feet=-Infinity,height=1.7){
- const surfaceHere=surface(x,z,feet);
+ const surfaceHere=walkSurface(x,z,feet);
  const y0=Math.max(feet,surfaceHere?.[0]??-Infinity);
  if(railBlocks(x,z,y0))return null;
  const rail=railSupport(x,z,y0);
@@ -164,9 +200,10 @@ export function valid(x,z,feet=-Infinity,height=1.7){
  }
  const y=Math.max(floor[0],feet);
  for(const box of cells.get(cell(x,z))||empty){
-  if(floor[0]>=box[5]||y+height<=box[4]||!intersects(x,z,box,radiusBody))continue;
-  if(!box[6]||y+.00001<box[5])return null;
-  if(floor[0]<box[5]){floor[0]=box[5];floor[1]=box[6];floor[2]=true}
+  if(floor[0]>=box[5]||y+height<=box[4]||!intersects(x,z,box,walkRadius672(box,y)))continue;
+  const material=topMaterial(box);
+  if(!material||y+.045<box[5])return null;
+  if(floor[0]<box[5]){floor[0]=box[5];floor[1]=material;floor[2]=true}
  }
  if(y>0)for(const box of roofs){
   if(box[4]<y+height-.00001&&intersects(x,z,box,.32))return null
@@ -177,7 +214,7 @@ export function valid(x,z,feet=-Infinity,height=1.7){
 export function airClear671(x,z,y){
  if(railBlocks(x,z,y)||y<(surface(x,z,y)?.[0]??-Infinity)-.08)return false;
  for(const box of cells.get(cell(x,z))||empty)
-  if(y+.02<box[5]&&y+1.65>box[4]&&intersects(x,z,box,radiusBody))return false;
+  if(y+.02<box[5]&&y+1.65>box[4]&&intersects(x,z,box,walkRadius672(box,y)))return false;
  for(const box of roofs)
   if(y+1.65>box[4]&&y<box[5]&&intersects(x,z,box,.32))return false;
  return true
@@ -185,14 +222,14 @@ export function airClear671(x,z,y){
 // Sample the top under feet independently of the horizontal movement test.
 // This also keeps remote players visible when their feet are above an object.
 export function support(x,z,feet=0){
- const surfaceHere=surface(x,z,feet),rail=railSupport(x,z,feet);
+ const surfaceHere=walkSurface(x,z,feet),rail=railSupport(x,z,feet);
  const floor=rail&&rail[0]>(surfaceHere?.[0]??-Infinity)?rail:surfaceHere;
  if(!floor)return null;
  if(x< -75&&feet>2.72)floor[0]=terrain(x,z,feet);
  for(const box of cells.get(cell(x,z))||empty){
-  if(floor[0]>=box[5]||floor[0]+1.7<=box[4]||!intersects(x,z,box,radiusBody))continue;
-  if(!box[6])return null;
-  floor[0]=box[5];floor[1]=box[6];floor[2]=true
+  if(floor[0]>=box[5]||floor[0]+1.7<=box[4]||!intersects(x,z,box,walkRadius672(box,feet)))continue;
+  const material=topMaterial(box);if(!material)return null;
+  floor[0]=box[5];floor[1]=material;floor[2]=true
  }
  return floor
 }
@@ -225,10 +262,27 @@ export function recoverShore150(p){
 export function advance(p,dx,dz,feet=-Infinity,height=1.7){
  const count=Math.ceil(Math.hypot(dx,dz)/.06);
  if(!Number.isFinite(count)||count>150)return;
+ // Sweep along the requested direction first, sliding along a blocked
+ // axis only when necessary. Small risers are walkable, while a raised
+ // platform must be approached from above instead of snapping up its side.
+ const player=Number.isFinite(feet);
+ const standing=player&&support(p.x,p.z,feet);
+ const step=standing&&Math.abs(standing[0]-feet)<.04 ? .123 : 0;
+ const clear=(x,z)=>{
+  const floor=valid(x,z,feet+step,height);
+  return floor&&(!player||floor[0]<=feet+(step ? .17 : .076))
+ };
+ if(step&&standing[2]){
+  const bias=balanceOnRail672(p,feet,dx,dz);
+  if(bias&&clear(p.x+bias[0],p.z+bias[1])){p.x+=bias[0];p.z+=bias[1]}
+ }
  for(let i=0;i<count;i++){
   const x=p.x+dx/count,z=p.z+dz/count;
-  if(valid(x,p.z,feet,height))p.x=x;
-  if(valid(p.x,z,feet,height))p.z=z;
+  if(clear(x,z)){p.x=x;p.z=z;continue}
+  if(dx&&dz){
+   if(clear(x,p.z))p.x=x;
+   else if(clear(p.x,z))p.z=z
+  }
  }
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
