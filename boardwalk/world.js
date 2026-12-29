@@ -1155,11 +1155,12 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    // so even a friend standing at the foot of the building can be seen.
    const rail=room?.overlook!=null?
     clamp((m.z-room.overlook+1.32)/.72,0,1)*clamp((-Math.cos(yaw)-.48)/.4,0,1):0;
-   // The original x=23 cut-off crossed the Arena doors. Keep a raised
-   // gaze through a turn or a sidestep until the player lowers it.
+   // The promenade, beach path, steps and pier form one open sightline.
+   // Allow either heading, and carry a raised gaze through a sidestep.
    const plaza516=!room&&Math.abs(m.x-22)<12&&m.z< -11;
-   const outerPier674=!surf.wet&&Math.abs(m.x)<23&&m.z>91;
-   const lookUp=!surf.patrol.riding&&!room&&(outerPier674||plaza516||!surf.wet&&pitch<-.14||Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22);
+   const centralWalk=!surf.wet&&Math.abs(m.x)<23;
+   const outerPier674=centralWalk&&m.z>91;
+   const lookUp=!surf.patrol.riding&&!room&&(centralWalk||plaza516||!surf.wet&&pitch<-.14);
    const arcadeView=!room&&!surf.wet&&m.z>=65.9&&m.z<=96&&Math.abs(m.x)<8.5;
    pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?(outerPier674?-1.45:-1.21):-.14,arcadeView?1.32:.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
@@ -1361,12 +1362,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(Math.abs(offset)>.001){
     B.x+=c*offset;B.z+=s*offset;D.x+=c*offset;D.z+=s*offset
    }
-   // Lower the boom before either end passes beneath the deck. Account
-   // for the camera looking back toward the pier after a crossing.
-   const shoreLayer=!room&&p.z>3&&p.z<=60.2&&
-    (surf.patrol.vehicle==='atv'||surf.sea.lower||!surf.wet&&p.y<.6);
-   const under516=shoreLayer?clamp((street.entranceWidth(Math.min(p.z,B.z))+3.1-
-    Math.min(Math.abs(p.x),Math.sign(p.x)*B.x))/2.6,0,1):0;
+   // The beach crossing is at grade. Trace against the actual steps
+   // and arch below. Only the ATV bridge still has a low roof on land.
    if(!room&&p.x< -64&&p.z<48&&D.y<3.32){
     const [u,v]=bridgeUV(p.x,p.z);
     const fade=clamp((14-Math.max(Math.abs(u),Math.abs(v)))/7,0,1);
@@ -1376,9 +1373,6 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(swimming&&pool){
     D.y=Math.max(pool.oy+.31,D.y);B.y=Math.max(pool.oy+1.24,B.y);
     hit516=fraction(D,B)
-   }else if(under516){
-    D.y=approach(D.y,1.12,under516);B.y=approach(B.y,clamp(B.y,.72,1.64),under516);
-    hit516=street.fraction(D,B,.13,true)
    }else if(surf.sea.wet&&!surf.sea.diving){
     const low=surf.sea.lower;
     if(!surf.sea.climbing){
