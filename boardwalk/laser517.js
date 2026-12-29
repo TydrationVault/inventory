@@ -108,9 +108,9 @@ export function laserCourt517(stand,player,cam,leave,share){
    if(air||crouched||walk){player.model.act(null,0);player.model.update(dt,walk*dt,walk,air,crouched)}
  }
  let walk=0;
- function pose(state,w,t){
+ function pose(state,w,t,phaseToNext=0){
   if(done)return;
-  const {lift,x,z,low}=motion(state,t),phase=unit((t-state.jump)/JUMP);
+  const {lift,x,z,low}=motion(state,t,phaseToNext),phase=unit((t-state.jump)/JUMP);
   const v=4*.86*(1-2*phase)/.81,age=(t-state.jump)/1000,land=clamp(.96-age,0,.15);
   const lean=state.free?0:(state.lane-state.from)*Math.sin(Math.PI*unit((t-state.shift)/SLIDE));
   crouched=low;
@@ -146,9 +146,12 @@ const XMAX=1630,ZMIN=-5680,ZMAX=-480,START_Z=-800;
 export function runner661(){
  return {...runner5172(),free:true,x:0,z:START_Z,dx:0,dz:0,face:Math.PI,moved:false}
 }
-export function walkLaser661(s){
+function laserStride(s){
  const speed=s.rise===Infinity?11:18;
- const stride=s.dx&&s.dz?Math.floor(speed*71/100):speed;
+ return s.dx&&s.dz?Math.floor(speed*71/100):speed
+}
+export function walkLaser661(s){
+ const stride=laserStride(s);
  const x=clamp(s.x+s.dx*stride,-XMAX,XMAX),z=clamp(s.z+s.dz*stride,ZMIN,ZMAX);
  s.speed=Math.hypot(x-s.x,z-s.z)/(LASER_TICK);
  s.moved=!!s.speed;
@@ -196,11 +199,18 @@ export function laserAction517(s,a,t){
  }
  return true
 }
-function motion(s,t){
+function motion(s,t,phaseToNext=0){
  const phase=unit((t-s.jump)/JUMP);
  const lift=.86*4*phase*(1-phase),shift=ease((t-s.shift)/SLIDE);
  const low=Math.min(unit((t-s.duck)/140),1-unit((t-s.rise)/150));
- return {lift,x:s.free?s.x/1000:.92*(s.from+(s.lane-s.from)*shift),z:s.free?s.z/1000:MARK,low}
+ if(!s.free)return {lift,x:.92*(s.from+(s.lane-s.from)*shift),z:MARK,low};
+ // Keep receipt and collision coordinates on their fixed 20 ms grid.
+ // Render the bounded substep each display frame instead of repeating
+ // the same foot position on multiple 120 Hz frames.
+ const stride=phaseToNext?laserStride(s):0;
+ const x=s.x+(clamp(s.x+s.dx*stride,-XMAX,XMAX)-s.x)*phaseToNext;
+ const z=s.z+(clamp(s.z+s.dz*stride,ZMIN,ZMAX)-s.z)*phaseToNext;
+ return {lift,x:x/1000,z:z/1000,low}
 }
 export function laserHit5172(s,w,t){
  if(t<w.enter||t>w.end)return false;
@@ -390,7 +400,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  }
  function view(t){
   put(stage,(practice?'Practice ':'Wave ')+wave.n+' / '+LAST+' · '+((MARK-EMIT)*1000/wave.duration).toFixed(1)+' m/s');
-  court.pose(state,wave,t)
+  court.pose(state,wave,t,state.free?unit((t-sample+LASER_TICK)/LASER_TICK):0)
  }
  function showCount(s){
   if(count.textContent!==s){put(count,s);sound(s==='GO'?'point':'ring')}
@@ -444,7 +454,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
   mode='over';button.disabled=false;rank.hidden=!onBoard;
   button.focus({preventScroll:true})
  }
- function advance(t){
+ function advance(t,paint=true){
   if(mode==='counting'){
    if(t<0){showCount(String(Math.ceil(-t/1000)));court.pose(state,null,0);return}
    mode='play';showCount('GO')
@@ -460,7 +470,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
     if(wave.n===LAST){finish(wave,false,sample);return}
     sound(state.score%5?'point':'finish');wave=waveAt(wave.n+1,sample)
    }
-   view(t);return
+   if(paint)view(t);return
   }
   while(sample<=t){
    if(laserHit5172(state,wave,sample)){finish(wave,true,sample);return}
@@ -470,7 +480,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
    sound(state.score%5?'point':'finish');
    wave=laserWave517(seed,wave.n+1,wave.end,pace);sample=wave.enter
   }
-  view(t)
+  if(paint)view(t)
  }
  function action(a){
   if(dead()||mode!=='play'||pause!==null||document.hidden)return;
@@ -560,7 +570,8 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
    const now=performance.now();
    const dt=previousFrame?clamp((now-previousFrame)/1000,0,.05):1/60;
    previousFrame=now;
-   advance(Math.floor(now-go));gamepad(now,dt);
+   const t=now-go;
+   advance(t,false);gamepad(now,dt);
    if(state.free&&mode==='play'){
     const down=(a,b)=>Number(directions.has(a)||directions.has(b));
     const x=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z=down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
@@ -568,6 +579,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
     const dx=axis(x||stickX||padX),dz=axis(z||stickZ||padZ);
     if(dx!==state.dx||dz!==state.dz){state.dx=dx;state.dz=dz;event('M',sample-LASER_TICK,{x:dx,z:dz})}
    }
+   if(mode==='play')view(t)
   }
   if(!dead())frame=requestAnimationFrame(tick)
  }

@@ -6,7 +6,7 @@ import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {sign,signInk} from './tackle.js?v=2612271115';
 import * as land from './land.js?v=2612271115';
-import {bayPoints,centerZ,radius as hubRadius} from './dock.js?v=7f56554600';
+import {bayPoints,centerZ,radius as hubRadius,marlowSpot} from './dock.js?v=7f56554600';
 import {market149,trainer149,kiosks} from './layout.js?v=0728212e06';
 
 import {harborSpeech} from './harbor18.js';
@@ -23,7 +23,7 @@ const [dotX,dotZ]=[2.7,73];
 export const folk={
  kai:{name:'Kai',role:'Surfer',key:'kaiGuide',mark:[24.9,3.72,43.8],shop:['Kai the surfer','Kai · First errand'],learn:'Walking, camera, map, swimming and emotes'},
  pip:{name:'Pip',role:'Pier Supply',key:'market',mark:[market149.x-.67,pierY+4.76,market149.z],shop:['Pier Supply'],back:'Back to the shop',learn:'Bag, outfits, wallets, vaults, selling and trade ups'},
- marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[2.64,pierY+4.43,83],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
+ marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[marlowSpot.x,pierY+2.84,marlowSpot.z],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,pierY+2.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
  mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-38,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
@@ -139,10 +139,12 @@ function crew(env,onReady,town){
  // Hang badges on the same plane as the projecting shop signs. A
  // physical gap keeps the name clear even on a glancing approach.
  for(const [name,x,y,z,face,w,h] of [
-  ['Marlow',2.654,pierY+2.284,83,-PI/2,1.18,.288],
+  ['Marlow',marlowSpot.x,pierY+2.23,marlowSpot.z,-PI/2,1.24,.310],
   ['Rosie',trainer149.x-.901,pierY+2.394,trainer149.z,trainer149.yaw,1.435,.334]
  ]){
   const plate=new T.Group();plate.position.set(x,y,z);plate.rotation.y=face+PI;root.add(plate);
+  plate.name=name+' • Quest sign';
+  if(name==='Marlow')marks.marlow.label=plate;
   sign(plate,w,h,0,0,0,name)
  }
  function seen(x,y,z,far,margin){
@@ -152,6 +154,9 @@ function crew(env,onReady,town){
  }
  function tick(t,dt){
   clock+=dt;followPath(t,quiet,knownPeople.has(town.guideKey18));
+  const marlow=marks.marlow.label;
+  marlow.visible=!quiet&&seen(marlowSpot.x,marlow.position.y,marlowSpot.z,48,1.6);
+  if(marlow.visible)marlow.rotation.y=PI+Math.atan2(cam.position.x-marlowSpot.x,cam.position.z-marlowSpot.z);
   for(const f of figures){
    const {x,y,z,home}=f.d,d=Math.hypot(m.x-x,m.z-z);
    // Never close a footprint around somebody who already stands on it.

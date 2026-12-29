@@ -10,7 +10,7 @@ import {shopMark} from './signcraft.js?v=2612271115';
 // All six casting bays face the water along the outer rail.
 import * as T from './three.js?v=18a1fb25';
 import {person} from './person.js?v=18cdd21ccb';
-import {counter,bayPoints,activeBays} from './dock.js?v=7f56554600';
+import {counter,bayPoints,activeBays,marlowSpot} from './dock.js?v=7f56554600';
 export const spots=[
  ...bayPoints,...tourStops
 ];
@@ -208,24 +208,24 @@ function fishingPlates(scene){
 }
 export async function pier(scene,signal){
  const stand=new T.Group();stand.position.set(shop.x,pierY,shop.z);stand.rotation.y=Math.PI/2;scene.add(stand);stand.name='Bait and tackle';
- // The bait shed lives in coast-counters. Keep the badge with the casting
- // marks and the keeper on his original 27 cm service platform.
+ // The stall artwork and bait access still share the same counter.
  fishingPlates(scene);
  const npc=await person({body:'masc',hat:'cap',hatColor:'#e18d33',hair:'short',facial:'none',hairColor:'#463122',skin:'#ca8e67',top:'hoodie',topColor:'#136779',bottom:'jeans',shoes:'sneakers'},signal);
  signal.throwIfAborted();
- const keeper=new T.Group();keeper.position.set(-.45,.27,1);keeper.rotation.y=Math.PI;
+ const keeper=new T.Group();keeper.name='Marlow • Keeper';
+ keeper.position.set(shop.z-marlowSpot.z,0,marlowSpot.x-shop.x);keeper.rotation.y=Math.PI;
  stand.add(keeper);keeper.add(npc.group);
  let age=0;
  return (dt,time,player,cam)=>{
   // The animated outfit parts skip per-mesh culling. Cull the whole
   // keeper at once against his fixed space inside the stall.
   if(cam){
-   keeper.visible=boxVisible(cam,shop.x+1,pierY+1.22,shop.z+.45,1.1,1.36,1.1);
+   keeper.visible=boxVisible(cam,marlowSpot.x,pierY+1.04,marlowSpot.z,.72,1.12,.72);
    if(!keeper.visible)return
   }
   age+=dt;if(age<.05)return;
   const close=player&&player.x<=shop.x+.1&&Math.hypot(player.x-shop.x,player.z-shop.z)<3.8;
-  const turn=close?Math.max(-.65,Math.min(.65,Math.atan2(player.z-shop.z-.45,shop.x+1-player.x))):0;
+  const turn=close?Math.max(-.85,Math.min(.85,Math.atan2(player.z-marlowSpot.z,marlowSpot.x-player.x))):0;
   keeper.rotation.y+=(Math.PI+turn-keeper.rotation.y)*(1-Math.exp(-age*6));
   npc.update(age,0,0);age=0
  }

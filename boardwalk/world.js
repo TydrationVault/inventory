@@ -980,7 +980,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   if(!v){a.laser661=null;return}
   if(!Array.isArray(v)||v.length!==10||!v.every(Number.isInteger))return;
   const old=a.laser661;
-  a.laser661={v,since:time,p:old?.p??null};
+  a.laser661={v,since:time,previous:old&&time-old.since<=.25?old.v:null,
+   duration:old?clamp(time-old.since,.065,.15):.106,p:old?.p??null};
  }
  let nextLaserBoard=0;
  function projectLaser661(dt){
@@ -993,9 +994,14 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    const sample=a.laser661;
    if(!near||!sample||time-sample.since>.8||!a.model||!present(a))continue;
    const [x,z,lift,face,low,moving,wave,beamZ,type,lane]=sample.v;
-   const p=sample.p??=new T.Vector3(x/1000,.143+lift/1000,z/1000);
-   const weight=1-Math.exp(-dt*25);
-   p.x=approach(p.x,x/1000,weight);p.y=approach(p.y,.143+lift/1000,weight);p.z=approach(p.z,z/1000,weight);
+   const prevPose=sample.previous||sample.v;
+   const phase=clamp((time-sample.since)/sample.duration,0,1);
+   const px=approach(prevPose[0],x,phase)/1000,pz=approach(prevPose[1],z,phase)/1000;
+   const py=approach(prevPose[2],lift,phase)/1000;
+   const p=sample.p??=new T.Vector3(px,.143+py,pz);
+   p.x=approach(p.x,px,1-Math.exp(-dt*49));
+   p.y=approach(p.y,.143+py,1-Math.exp(-dt*49));
+   p.z=approach(p.z,pz,1-Math.exp(-dt*49));
    const pos=a.pivot.position,prev=pos.clone(),rot=a.pivot.rotation.y,visible=a.pivot.visible,shadow=a.spot.visible,previous=restore517;
    restore517=()=>{pos.copy(prev);a.pivot.rotation.y=rot;a.pivot.visible=visible;a.spot.visible=shadow;previous?.()};
    stand.localToWorld(pos.copy(p));a.pivot.rotation.y=stand.rotation.y+face/100;

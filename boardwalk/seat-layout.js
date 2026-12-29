@@ -4,7 +4,8 @@ import {pierY} from './promenade-layout.js';
 import {seats as beds} from './hub-layout.js';
 import {courtBenches} from './shore-layout.js';
 import {centerZ,seatR} from './dock.js?v=7f56554600';
-export const pierBenches=[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.28,z,-s*Math.PI/2]));
+import {pierPlan} from './layout.js?v=0728212e06';
+export const pierBenches=[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*pierPlan.bench,z,-s*Math.PI/2]));
 const anchor=([x,z,angle],y,label,seatHeight,half,recline=false)=>
  ({kind:'bench',x,y,z,angle,label,seatHeight,half,recline});
 export const loungers=beds.map(b=>anchor(b,0,'Recline',.418,0,true));
