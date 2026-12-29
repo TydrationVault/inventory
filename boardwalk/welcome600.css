@@ -306,3 +306,12 @@ html body #bw.tidy18:has(.shell18) button.mic5164{top:auto;left:50%;right:auto;t
 @media(max-width:619px){
  #bw.tidy18.cueRail654 .tracker18{visibility:hidden}
 }
+@media(min-width:900px) and (pointer:fine){
+ #bw.tidy18 .vl44:is([data-mode="menu"],[data-mode="review"]),
+ #bw.tidy18 :is(.t14-lesson,.t14-style){
+  align-items:center;justify-content:center;padding-inline:12px
+ }
+ #bw.tidy18 .vl44:is([data-mode="menu"],[data-mode="review"]){
+  background:radial-gradient(ellipse at center,#06132c89,transparent 77%)
+ }
+}
