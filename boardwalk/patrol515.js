@@ -366,6 +366,7 @@ export function patrol515(env){
   if(!s||s.hand61)return 'Run';
   if(s.mode===1)return s.gliding?'Gliding':'Carve';
   if(s.mode===2)return 'Recover';
+  if(s.paddleBurst>0)return 'Paddle burst';
   if(s.x< -12&&s.x> -41){
    if(s.z<129&&cos(s.yaw)<-.4)return 'Break '+Math.ceil(129-s.z)+' m';
    if(s.z>=129&&s.z<=145&&cos(s.yaw)<.4)return 'Face shore';
@@ -400,8 +401,8 @@ export function patrol515(env){
  }
  function boost(held){
   if(!rental)return;
-  const active=(mount==='ski'||mount==='kayak')&&!!held&&!state?.beaching&&timeLeft()>0;
-  if(active&&!rental.held)audio.cue?.('accent');
+  const active=(mount==='ski'||mount==='kayak'||mount==='surfboard')&&!!held&&!state?.beaching&&timeLeft()>0;
+  if(active&&!rental.held&&mount!=='surfboard')audio.cue?.('accent');
   rental.held=active
  }
  // Neither returning to a gate nor manually respawning replaces the
@@ -506,11 +507,13 @@ export function patrol515(env){
   if(!mount||!state)return;
   if(rental&&timeLeft()<=0){dismount(true);return}
   const {landings,falls,beaching,stranded}=state;
+  const burst=state.paddleBurst||0;
   state.walkX=walkX;state.walkZ=walkZ;
   const before=state.boardStep;
   const clear=mount==='surfboard'?boardClear:state.shoreRide?rentalGo:mount==='atv'?bikeLane:rideWater;
   state.padCarve=mount==='ski'&&padCarve;
   driveRide(state,dt,steer,gas,!!rental?.held,roomTime518()%86400,clear,street.quadRamps);
+  if(!burst&&state.paddleBurst>0)audio.cue?.('accent');
   if(before!==state.boardStep&&mount==='surfboard'){
    if(state.boardStep==='launch')audio.splash?.();
    if(state.boardStep==='carry')audio.cue?.('land')
@@ -610,8 +613,13 @@ export function patrol515(env){
   get beaching19(){return !!(rental&&state?.beaching)},
   get stranded19(){return rental&&state?.stranded?mount:null},
   get boosting(){return !!rental?.held||!!rental&&(mount==='atv'||mount==='surfboard')&&state?.throttle>.9&&state.speed>1},
-  get surfStatus(){return mount==='surfboard'?surfStatus652(state):''},
-  get boostLabel(){return rental&&(mount==='ski'||mount==='kayak')?(rental.held?'Boosting':'Boost'):''},
+  get surfStatus(){return mount==='surfboard'?surfStatus652(state):mount==='kayak'&&state?.kayakSurf?'Riding the swell':''},
+  get boostLabel(){
+   if(!rental)return '';
+   if(mount==='surfboard'&&state&&!state.mode&&!state.boardStep)
+    return state.paddleBurst>0?'Bursting':state.paddleCooldown>0?'Burst · '+Math.ceil(state.paddleCooldown)+'s':'Paddle Burst';
+   return mount==='ski'||mount==='kayak'?(rental.held?'Boosting':'Boost'):''
+  },
   get speed(){return rentalSpeed(mount,true)},
   get pose(){return stage==='saved'?'rescueCarry':mount==='ski'&&stage==='dock'?'rescue':mount},
   dispose(){trails.dispose();for(const g of carried.values())dispose(g);carried.clear();for(const a of riders.keys())remove(a);garage.release();mooring.release();dispose(root)}

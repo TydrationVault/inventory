@@ -419,7 +419,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   const atv=vehicle==='atv';
   syncAtvPrefs();
   if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}
-  onAtv=atv;noBoost=atv||vehicle==='surfboard';
+  onAtv=atv;noBoost=atv;
   let stickX=0,stickY=0;
   padCarve=analog=false;
   const blocked=paused||blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');

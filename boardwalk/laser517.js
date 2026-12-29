@@ -3,6 +3,7 @@ import {pierY} from './promenade-layout.js';
 // system. Network receipts are derived from the input log by the account service.
 import * as T from './three.js?v=18a1fb25';
 import {laserMachine} from './coast-laser.js';
+import {amount,radial} from './controls.js';
 // Meter dimensions. The collision slab is centred on the same mark as the feet.
 const HALF=1.38,DEPTH=7,LANE=.92,FLOOR=.143,MARK=-.80,EMIT=-6.65;
 const JUMP=810,SLIDE=210,LAST=60,STEP=8;
@@ -54,9 +55,21 @@ export function laserStand517(scene,k){
 export function laserCourt517(stand,player,cam,leave){
  if(!stand?.userData.laser||!player?.model)throw Error('The laser deck is not ready.');
  const rig=stand.userData.laser,body=add(stand,'Challenger'),focus=new T.Vector3();
- let last=0,done=false,air=null,crouched=0;
+ let last=0,done=false,air=null,crouched=0,orbit=0,tilt=0,magnify=1;
  const fov=cam.fov,zoom=cam.zoom,originalAspect=cam.aspect;
  rig.active(true);body.rotation.y=Math.PI;body.position.set(0,FLOOR,MARK);
+ function view(dx=0,dy=0,dz=0,reset=false){
+  if(done)return;
+  if(reset){orbit=tilt=0;magnify=1}
+  else{
+   const limit=cam.aspect<.9?.30:.43;
+   orbit=clamp(orbit+dx,-limit,limit);
+   tilt=clamp(tilt+dy,-.13,.15);
+   magnify=clamp(magnify*Math.exp(dz),.82,cam.aspect<.9?1.13:1.22)
+  }
+  last=0;
+  frame()
+ }
  function frame(){
   if(done)return;
   if(last!==cam.aspect){
@@ -67,9 +80,11 @@ export function laserCourt517(stand,player,cam,leave){
    const a=Math.atan((y-2.60)/(z-EMIT)),b=Math.atan((y-FLOOR)/(z+.32));
    const pitch=(a+b)*.5-.018;
    const tan=Math.max(Math.tan((b-a)/2)/.679,1.69/(Math.hypot(y-FLOOR,z+.40)*last));
-   focus.set(0,y-5*Math.sin(pitch),z-5*Math.cos(pitch));cam.position.set(0,y,z);
+   const eye=pitch+tilt,h=5*Math.cos(eye);
+   focus.set(0,y-5*Math.sin(pitch),z-5*Math.cos(pitch));
+   cam.position.set(Math.sin(orbit)*h,focus.y+5*Math.sin(eye),focus.z+Math.cos(orbit)*h);
    stand.localToWorld(focus);stand.localToWorld(cam.position);
-   cam.zoom=1;cam.fov=360/Math.PI*Math.atan(tan);
+   cam.zoom=magnify;cam.fov=360/Math.PI*Math.atan(tan);
    cam.lookAt(focus);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   }
   if(player.model.group.parent!==body)body.add(player.model.group);
@@ -99,14 +114,14 @@ export function laserCourt517(stand,player,cam,leave){
   cam.updateProjectionMatrix();leave()
  }
  cam.userData.activeBooth='laser';frame();
- return {frame,state:null,pose,dispose,cam,score:rig.score}
+ return {frame,state:null,pose,dispose,view,cam,score:rig.score}
 }
 
 // The avatar and the replay both use metre coordinates. No reaction cue
 // determines success. Test the volume swept past the shoulders and feet
 // in fixed 8 ms steps through the full overlap, even after a dropped frame.
-export function laserWave517(seed,n,start){
- const duration=2190-21*(n-1);
+export function laserWave517(seed,n,start,pace=1){
+ const base=2190-21*(n-1),duration=pace===2?Math.ceil(base*92/100):base;
  const type=(seed+n*13+Math.floor(n*n/7)+Math.floor(n/5))%7;
  const gate=n<=3?n===3:type>=3&&type<=4;
  const duck=n<=3?n===2:type>=5;
@@ -174,6 +189,10 @@ header b{font:800 clamp(15px,4.6cqw,22px)/1.2 Georgia,serif;color:var(--gold)}
 #laserProgress26 i{display:block;width:0;height:100%;background:var(--mint)}
 #laserProgress26[aria-valuenow="1"] i{width:100%}
 #quit{min-width:44px;font-size:24px;line-height:1}
+#view{min-width:44px;padding:0 6px;font-size:12px;line-height:1.1}
+#view svg{display:block;width:19px;height:19px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#look{font-size:12px;text-align:center;padding:4px 8px;background:var(--navy);border:var(--edge);border-radius:11px;justify-self:center;pointer-events:none}
+main[data-look]{cursor:grab}main[data-look="free"]{cursor:crosshair}
 #score{font-size:22px;line-height:1.15;color:var(--mint);display:block;text-align:center}
 @media(prefers-reduced-motion:no-preference){#score.bonus{animation:pulse .45s ease-out}@keyframes pulse{35%{color:var(--gold);transform:scale(1.45)}}}
 small{display:block;font-weight:800;font-size:10px;line-height:1.25;letter-spacing:.11em;text-transform:uppercase;color:#99d7ea}
@@ -215,9 +234,11 @@ const html=`<style>${styles}</style>
 <header><div><b id="laserTitle">Laser Challenger</b><div id="laserGoal26" hidden>Quest · Finish one run<span>0/1</span></div>
 <div id="laserProgress26" hidden role="progressbar" aria-label="Quest · Finish one run of Laser Challenger" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><i></i></div><span id="stage">60 waves · 3 lanes</span></div>
 <div><small>Cleared</small><span id="score">0</span></div>
+<button id="view" title="Reset camera" aria-label="Reset camera">${arrow('M3 12a9 9 0 1 1 3 7m-3-7v-6m0 6h6')}</button>
 <button id="quit" aria-label="Leave game">×</button></header>
 <div id="count" hidden aria-live="assertive"></div>
 <footer hidden>
+ <div id="look">Drag the play area to look</div>
  <div id="buttons">
   <button id="L">${arrow('M21 12H3m8-8-8 8 8 8')}Left<small>A</small></button>
   <button id="R">${arrow('M3 12h18m-8-8 8 8-8 8')}Right<small>D</small></button>
@@ -237,13 +258,15 @@ const html=`<style>${styles}</style>
  <p id="note" role="status">Each wave gets faster. Earn 3 tickets per wave and 5 extra every 5 waves. One hit ends your run.</p>
  <div id="cta"><button id="exit">Leave</button><button id="play" class="gold">Start run</button></div>
 </section></main>`;
-export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}){
+export function playLaser517({container,close,cue,onStart,onFinish,onShot,court,setting=()=>undefined}){
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),ac=new AbortController();
  host.style.cssText='position:absolute;inset:0;pointer-events:auto';
  container.append(host);root.innerHTML=html;
  const $=sel=>root.querySelector(sel),title=$('#title'),sheet=$('#sheet'),tips=$('#tips'),tag=$('#tag'),note=$('#note'),result=$('#result'),button=$('#play'),count=$('#count');
  const score=$('#score'),stage=$('#stage'),footer=$('footer');
  const goal=$('#laserGoal26'),progress=$('#laserProgress26');
+ const surface=$('main'),lookHint=$('#look');
+ surface.dataset.look='ready';
  function showGoal(active,verified=false){
   $('#laserTitle').hidden=active;goal.hidden=progress.hidden=!active;
   goal.lastElementChild.textContent=verified?'✓ 1/1':'0/1';
@@ -255,7 +278,8 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
  const listen=(target,type,fn,extra={})=>target.addEventListener(type,fn,{...extra,signal:ac.signal});
  const sound=k=>{try{cue?.(k)}catch{}};
  const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
- let state=runner5172(),mode='intro',seed=0,wave=null,log=[],go=0,frame=0,pause=null,best=0,pad=null,practice=false;
+ let state=runner5172(),mode='intro',seed=0,pace=1,wave=null,log=[],go=0,frame=0,pause=null,best=0,pad=null,practice=false;
+ let previousFrame=0,freeLook=false,drag=null;
  const dead=()=>ac.signal.aborted;
  const cleanup=()=>{if(!dead()){ac.abort();cancelAnimationFrame(frame);host.remove()}};
  const leave=()=>{if(!dead()){cleanup();close?.()}};
@@ -282,7 +306,8 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
   if(dead())return;
   if(!d){mode='intro';button.disabled=false;status('Could not start. Try again.');return}
   state=runner5172();log=[];seed=Number.isInteger(d.seed)?d.seed:0;
-  wave=laserWave517(seed,1,0);sample=wave.enter;pause=null;
+  pace=d.pace===2||!onStart?2:1;
+  wave=laserWave517(seed,1,0,pace);sample=wave.enter;pause=null;
   practice=/practice|limit reached/i.test(d.note||'');
   const q=window.quests517?.round26?.('laser');
   showGoal(!!(q?.game==='laser'&&q.metric==='round'&&onFinish&&!practice));
@@ -331,7 +356,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
    state.score++;put(score,String(state.score));score.classList.toggle('bonus',state.score%5===0);
    if(wave.n===LAST){finish(wave,false,sample);return}
    sound(state.score%5?'point':'finish');
-   wave=laserWave517(seed,wave.n+1,wave.end);sample=wave.enter
+   wave=laserWave517(seed,wave.n+1,wave.end,pace);sample=wave.enter
   }
   view(t)
  }
@@ -360,44 +385,64 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
   held.clear();
   for(const b of Object.values(controls))b.classList.remove('held')
  }
- function gamepad(now){
-  const g=window.BWPad?.current();
+ const sensitivity=key=>{const value=setting(key);return amount(Number.isFinite(value)?value:50)};
+ const pitchSign=()=>setting('invertY')?-1:1;
+ function aimView(dx,dy,dz=0){if(dx||dy||dz)court.view?.(dx,dy*pitchSign(),dz)}
+ function endLook(){
+  drag=null;freeLook=false;surface.dataset.look='ready'
+ }
+ function gamepad(now,dt){
+  const bindings=window.BWPad,g=bindings?.current();
   if(!g){
    if(pad){release('padC');release('padJ');release('padLR')}
    pad=null;return
   }
-  const button=i=>!!g.buttons?.[i]?.pressed,axis=g.axes?.[0]||0;
-  const j=window.BWPad?.pressed?.('jump',g)??button(0),b=window.BWPad?.pressed?.('back',g)??button(1);
-  const c=window.BWPad?.pressed?.('crouch',g)||button(13)||(g.axes?.[1]||0)>.72;
-  const d=axis<-.58||button(14)&&!j?-1:axis>.58||button(15)&&!j?1:0;
+  const button=i=>!!g.buttons?.[i]?.pressed;
+  const deadzone=clamp(Number.isFinite(setting('deadzone'))?setting('deadzone'):16,0,40)/100;
+  const [x,y]=radial(g.axes?.[0]||0,g.axes?.[1]||0,deadzone);
+  const horizontal=Math.abs(x)>=Math.abs(y);
+  const j=bindings.pressed?.('jump',g)??button(0),b=bindings.pressed?.('back',g)??button(1);
+  const c=bindings.pressed?.('crouch',g)||!j&&button(13)||!horizontal&&y>0;
+  const d=!j&&button(14)?-1:!j&&button(15)?1:horizontal?Math.sign(x):0;
+  const [u,v]=radial(g.axes?.[2]||0,g.axes?.[3]||0,deadzone);
+  const zoom=Number(!!bindings.pressed?.('zoomin',g))-Number(!!bindings.pressed?.('zoomout',g));
+  if(u||v||zoom)aimView(-u*dt*1.85*sensitivity('stick'),-v*dt*1.36*sensitivity('stick'),zoom*dt*.78);
   const a=['intro','over'].includes(mode)?button(0):j;
   if(pad&&g.index===pad.id){
    if(b&&!pad.b){leave();return}
    if(!a)release('padJ');
    if(!c)release('padC');
+   const playReady=mode==='play'&&!pad.play;
    if(a&&!pad.a){
     if(mode==='play')press('padJ','J');
     else if(mode==='intro'||mode==='over')start()
    }
-   if(c&&!pad.c)press('padC','C');
+   if(c&&(!pad.c||playReady))press('padC','C');
    if(pad.d!==d||!d)release('padLR');
-   if(d&&(pad.d!==d||now>=pad.next)){
-    release('padLR');press('padLR',d>0?'R':'L');pad.next=now+(d===pad.d?230:270)
+   const elapsed=Math.floor(now-go);
+   if(d&&(playReady||pad.d!==d||!held.has('padLR')||elapsed>=state.shift+SLIDE&&Math.abs(state.lane+d)<=1)){
+    release('padLR');press('padLR',d>0?'R':'L')
    }
+  }else if(pad){
+   release('padC');release('padJ');release('padLR')
   }
-  pad={id:g.index,d,a,b,c,next:pad?.next??now+270}
+  pad={id:g.index,d,a,b,c,play:mode==='play'}
  }
  function labels(){
   const input=window.BWPad,g=input?.active?.();
   const labels=g?['Stick ←','Stick →',input.prompt('crouch',g),input.prompt('jump',g)]:['A','D','C / S','Space'];
-  ['L','R','C','J'].forEach((k,i)=>put(controls[k].querySelector('small'),labels[i]))
+  ['L','R','C','J'].forEach((k,i)=>put(controls[k].querySelector('small'),labels[i]));
+  put(lookHint,g?'Right stick to look · '+input.prompt('zoomin',g)+' / '+input.prompt('zoomout',g)+' to zoom':
+   input?.mode?.()==='touch'?'Drag the play area to look':'Drag to look · Scroll to zoom')
  }
  listen(window,'bwinputchange',labels);labels();
  function tick(){
   if(dead())return;
   if(pause===null&&!document.hidden){
    const now=performance.now();
-   advance(Math.floor(now-go));gamepad(now)
+   const dt=previousFrame?clamp((now-previousFrame)/1000,0,.05):1/60;
+   previousFrame=now;
+   advance(Math.floor(now-go));gamepad(now,dt)
   }
   if(!dead())frame=requestAnimationFrame(tick)
  }
@@ -405,9 +450,9 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
   for(const k of [...held.keys()])release(k);
   if(mode==='play'&&state.rise===Infinity)action('U')
  }
- listen(window,'blur',releaseAll);
+ listen(window,'blur',()=>{endLook();releaseAll()});
  listen(document,'visibilitychange',()=>{
-  pad=null;
+  pad=null;previousFrame=0;endLook();
   if(document.hidden){if(pause===null)pause=performance.now()}
   else if(pause!==null){go+=performance.now()-pause;pause=null;releaseAll()}
  });
@@ -424,6 +469,33 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,court}
   else press(e.code,a)
  },{capture:true});
  listen(window,'keyup',e=>release(e.code),{capture:true});
+ listen(surface,'contextmenu',e=>{if(e.target===surface)e.preventDefault()});
+ listen(surface,'pointerdown',e=>{
+  if(e.target!==surface||document.hidden)return;
+  if(e.pointerType==='mouse'&&e.button===2){
+   e.preventDefault();freeLook=!freeLook;surface.dataset.look=freeLook?'free':'ready';return
+  }
+  if(e.button!==0||drag)return;
+  e.preventDefault();surface.setPointerCapture?.(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse'}
+ });
+ listen(surface,'pointermove',e=>{
+  if(drag?.id===e.pointerId){
+   const factor=(drag.touch?.0048:.0037)*sensitivity(drag.touch?'touch':'mouse');
+   aimView((drag.x-e.clientX)*factor,(drag.y-e.clientY)*factor);
+   drag.x=e.clientX;drag.y=e.clientY
+  }else if(freeLook&&e.target===surface&&e.pointerType==='mouse'){
+   const factor=.0037*sensitivity('mouse');
+   aimView(-e.movementX*factor,-e.movementY*factor)
+  }
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])
+  listen(surface,type,e=>{if(drag?.id===e.pointerId)drag=null});
+ listen(surface,'wheel',e=>{
+  if(e.target!==surface||e.ctrlKey||!e.deltaY)return;
+  e.preventDefault();aimView(0,0,-Math.sign(e.deltaY)*.082)
+ },{passive:false});
+ listen($('#view'),'click',()=>{endLook();court.view?.(0,0,0,true)});
  for(const [a,b] of Object.entries(controls)){
   listen(b,'pointerdown',e=>{
    if(e.button!==0)return;

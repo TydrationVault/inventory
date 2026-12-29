@@ -22,7 +22,7 @@ export function stroke65(s,dt,input,boost){
  const contact=Math.min(1,Math.max(0,((s.stroke65*2)%1-.055)/.76));
  return Math.sin(contact*Math.PI)*Math.PI/1.52
 }
-const westStart=160,westFade=141,westBar=152,westHeight=1.98;
+const westStart=160,westFade=141,westBar=162,westSlope=.95,westHeight=1.98;
 // Three swells
 // separated by 36 m travel through the bank, then two empty slots.
 // The sheltered school has a smaller face but shares the same clock.
@@ -40,7 +40,7 @@ function sample(x,z,t,out){
  const scale=stretch*(slot===0?.87:slot===1?1:slot===2?.94:0);
  // The submerged bar trips the lip by the pier, then toward the tower.
  // Ease the slope under the rider even after the upper sheet plunges.
- const peel=east?smooth(-3,7,76-peak):smooth(-5,10,westBar+.55*x-peak);
+ const peel=east?smooth(-3,7,76-peak):smooth(-5,10,westBar+westSlope*x-peak);
  const cut=east?73:westFade,end=east?81:westStart;
  const fade=z=>smooth(60.09,69,z)*(1-smooth(cut,end,z))*(east?1:.33+.67*smooth(68,118,z));
  const height=scale*fade(z);
@@ -50,9 +50,10 @@ function sample(x,z,t,out){
   out.slope=east?-.095:-.17+.0903*Math.cos(.21*x)+.0767*Math.cos(.59*x);
   out.height=scale*fade(peak);
  }
- const front=smooth(-span,0,d),back=east?6.3:8.1;
- const face=front*(1-.24*peel*(1-front))*(1-smooth(0,back,d));
- const trough=smooth(east?-10.3:-15.6,east?-7.1:-9,d)*(1-smooth(back,east?10.3:14.4,d));
+ const front=smooth(-span,0,d),tail=east?6.3:8.1,back=1-smooth(0,tail,d);
+ const crown=east?0:.151*front**5*back**3;
+ const face=front*(1-.24*peel*(1-front))*back+crown;
+ const trough=smooth(east?-10.3:-15.6,east?-7.1:-9,d)*(1-smooth(tail,east?10.3:14.4,d));
  return height*(face-.23*trough*smooth(61.7,67,z))
 }
 // A negative offset is shoreward of the lip. The slope is d(crestZ)/dx,
@@ -92,14 +93,14 @@ export const waveHeight=(x,z,t)=>support(x,z,t,waterHeight(x,z,t));
 export const waveVertex518=`
  float westLag61(float x){return -.17*(x+8.)+.43*sin(.21*x)+.13*sin(.59*x);}
  float westReach61(float x){return smoothstep(-45.,-37.,x)*(1.-smoothstep(-9.,1.,x));}
- float westPeel651(float x,float z){return smoothstep(-5.,10.,${westBar}.+.55*x-z);}
+ float westPeel651(float x,float z){return smoothstep(-5.,10.,${westBar}.+${westSlope}*x-z);}
  // The sheet drains into the foam after landing. Vary the release
  // across the bar so the white water trails the peel in patches.
  float drain651(float x,float z){
-  float age=${westBar}.+.55*x-z+1.8*sin(.85*x)+.82*sin(1.86*x);
+  float age=${westBar}.+${westSlope}*x-z+1.08*sin(.85*x)+.52*sin(1.86*x);
   // First plunge offshore, then a lower foamy lip along the shoulder.
   // Avoid a second wall of water popping up at the shoreline.
-  return smoothstep(8.,31.,age)*(.70+.30*smoothstep(29.,60.,age));
+  return smoothstep(8.,24.,age)*(.77+.23*smoothstep(26.,49.,age));
  }
  float impact651(float peel){return smoothstep(.48,.88,peel);}
  float cast651(float x,float z,float peel,float t){
@@ -133,9 +134,12 @@ export const waveVertex518=`
   float tail=east?6.3:8.1;
   float u=clamp(1.+d/span,0.,1.),v=clamp(d/tail,0.,1.);
   float f=u*u*(3.-2.*u),back=1.-v*v*(3.-2.*v);
-  float face=f*(1.-.24*peel*(1.-f))*back;
+  float crown=east?0.:.151*pow(f,5.)*pow(back,3.);
+  float face=f*(1.-.24*peel*(1.-f))*back+crown;
   float trough=smoothstep(east?-10.3:-15.6,east?-7.1:-9.,d)*(1.-smoothstep(tail,east?10.3:14.4,d));
-  float rise=amp*(6.*u*(1.-u)*(1.+.24*peel*(2.*f-1.))/span-6.*v*(1.-v)/tail);
+  float frontSlope=6.*u*(1.-u)/span,backSlope=6.*v*(1.-v)/tail;
+  float crownSlope=east?0.:.151*(5.*pow(f,4.)*frontSlope*pow(back,3.)-3.*pow(f,5.)*back*back*backSlope);
+  float rise=amp*(frontSlope*(1.+.24*peel*(2.*f-1.))-backSlope+crownSlope);
   float grade=east?-.095:-.17+.0903*cos(.21*x)+.0767*cos(.59*x);
   surf.xy=rise*vec2(-grade,1.);
   // Aerated water traces the plunging tip, then fans down the face.
@@ -210,12 +214,12 @@ export function breakingLip61(T,uniforms){
      // Bridge from the crest to the impact line in a continuously
      // shoreward arc. The crest carries the lip up and out before the
      // tip descends onto the foam, where the sheet loses opacity.
-     float ahead=reach*u*(1.31-.31*u);
+     float ahead=reach*u*(1.42-.42*u);
      vec2 p=vec2(x,z-ahead);
      float surfaceY=.022+waveHeight518(p,time);
      float crestY=.022+waveHeight518(vec2(x,z),time);
-     float arch=.36*sin(3.141593*u)*(1.-.38*u);
-     float fall=u*u*(.22+.78*u);
+     float arch=.53*sin(3.141593*u)*(1.-.24*u);
+     float fall=pow(u,3.8);
      float tip=(1.-contact)*u*.34;
      float curl=mix(crestY+arch,surfaceY,fall)+tip;
      float y=mix(surfaceY,max(surfaceY,curl),lift)+.016*lift;

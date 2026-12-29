@@ -16,7 +16,7 @@ const toward=(a,b,d)=>a+clamp(b-a,-d,d);
 const turn=(a,b)=>atan2(sin(b-a),cos(b-a));
 const cap=13.26,gravity=9.81;
 export function rentalSpeed(kind,boosted=false){
- if(kind==='surfboard')return 2.24;
+ if(kind==='surfboard')return 2.66;
  if(kind==='atv')return 10.54;
  return (kind==='kayak'?2.8:6.63)*(boosted?2:1)
 }
@@ -179,12 +179,29 @@ function quad(s,ramps){
   s.wheels[i]=clamp(s.wheels[i]+v*STEP,-.145,.16)
  }
 }
-// Paddle strokes can turn a stationary kayak. Ease off the throttle and
-// the hull glides straight, with stronger resistance to sideways drift.
-function paddle(s,gas,boost){
+// The longer hull tracks through the same swell while staying seated.
+// Its flat-water strokes and lateral resistance still apply off the face.
+const kayakFace660={};
+function paddle(s,gas,boost,t){
+ const f=surfFace(s.x,s.z,t,kayakFace660);
+ const heading=cos(s.yaw),depth=clamp(1+f.offset/f.span,0,1);
+ const face=f.height>.36&&f.offset>-(s.kayakSurf?.99:.87)*f.span&&f.offset<.32;
+ const same=Math.abs(f.crestZ-(s.kayakCrest??-1000))<.52;
+ const ride=face&&(s.kayakSurf&&same&&heading>-.27&&s.speed>1.38||
+  gas>.28&&heading>.49&&s.vz< -1.05&&f.offset<-.2);
+ const caught=ride&&!s.kayakSurf;
+ s.kayakSurf=ride;s.kayakCrest=f.crestZ;
  const goal=gas*(gas<0?1.65:rentalSpeed('kayak',boost));
  const braking=gas*s.speed<0;
- const v=toward(s.speed,goal,STEP*(braking?4.1:abs(gas)>.02?(boost?2.9:2.1):.41+.39*abs(s.speed)));
+ let v=toward(s.speed,goal,STEP*(braking?4.1:abs(gas)>.02?(boost?2.9:2.1):.41+.39*abs(s.speed)));
+ if(ride){
+  const slope=6*depth*(1-depth)*f.height/f.span;
+  const trim=(heading+f.slope*sin(s.yaw))/hypot(1,f.slope);
+  const pickup=caught?Math.min(.31,Math.max(0,f.speed+s.vz)*.091):0;
+  const push=(.56+7.65*slope)*trim*(.43+.57*max(0,gas));
+  const drag=.33+.047*abs(s.speed);
+  v=clamp(s.speed+pickup+STEP*(push-drag*s.speed+max(0,gas)*.98+min(0,gas)*4.8),0,6.65)
+ }
  s.rate=close(s.rate,s.steer*(1.95-.077*abs(v)),11);
  s.yaw+=s.rate*STEP;
  const S=sin(s.yaw),C=cos(s.yaw),slip=close(s.slip,-.17*v*s.rate,8.3);
@@ -199,10 +216,10 @@ function wipeout(s){
 // A stroke must already be moving the board shoreward as the face arrives.
 // Dynamics use the same signed crest distance, tangent and height as the mesh.
 const face61={};
-function leaveWave(s){
+export function leaveWave(s){
  // Preserve the world velocity and heading through the handoff. The wave
  // can pass under us during recovery without causing a second pop-up.
- s.mode=0;s.gliding=false;s.recover=.88;s.lip61=false;s.hop=false;s.lowPace=0
+ s.mode=0;s.gliding=false;s.recover=.88;s.lip61=false;s.hop=false;s.lowPace=0;s.bottomLoad=0
 }
 function surf(s,gas,t){
  if(s.mode===2){
@@ -215,7 +232,7 @@ function surf(s,gas,t){
  const pressing=gas>.15;
  if(!s.mode&&s.z>65&&s.recover<=0&&gas>.25&&-s.vz>.9&&cos(s.yaw)>.50&&
     f.offset<-.2&&f.offset>-.68*f.span&&f.height>.55){
-  s.mode=1;s.gliding=false;s.rest=0;s.hop=false;s.lowPace=0;s.waveZ=f.crestZ
+  s.mode=1;s.gliding=false;s.rest=0;s.hop=false;s.lowPace=0;s.waveZ=f.crestZ;s.bottomLoad=0
  }
  if(s.mode===1){
   s.rest+=STEP;
@@ -228,24 +245,32 @@ function surf(s,gas,t){
   // The rebound supplies no automatic steering and never rotates the board.
   const entering=f.speed+s.vz-f.slope*s.vx;
   if(s.gliding&&pressing&&!s.air&&f.height>.43&&pace>1.45&&
-     f.offset>-.93*f.span&&f.offset<-.19*f.span&&entering>1.42&&cos(s.yaw)>.21)
+     f.offset>-.96*f.span&&f.offset<-.15*f.span&&entering>1.18&&cos(s.yaw)>-.12)
    s.gliding=false;
-  const stalled=pace<(s.gliding?1.8:1.45)||s.gliding&&s.vz>1.28&&cos(s.yaw)<-.53;
+  const stalled=pace<(s.gliding?1.65:1.12)||s.gliding&&s.vz>1.28&&cos(s.yaw)<-.53;
   s.lowPace=stalled?(s.lowPace||0)+STEP:0;
-  if(!s.air&&(s.rest>.55&&s.lowPace>.29||gas<-.29))leaveWave(s)
+  if(!s.air&&(s.rest>.55&&s.lowPace>(s.gliding?.36:.51)||gas<-.29))leaveWave(s)
  }
  // Let the rider finish the push-up while the wave picks up the board.
  s.stance=toward(s.stance,s.mode,STEP*(s.mode?1.78:2.02));
- s.boosting=false;
- const pull=stroke65(s,STEP,s.mode?0:gas,false);
+ s.boosting=s.mode===0&&s.paddleBurst>0;
+ if(s.mode!==0)s.paddleBurst=0;
+ const pull=stroke65(s,STEP,s.mode?0:gas,s.boosting);
  if(s.mode===1){
-  if(s.air)return;
   const draw=clamp((gas-.15)/.85,0,1);
   const pace=hypot(s.vx,s.vz);
   const onFace=!s.gliding&&f.offset<=.59&&f.offset> -f.span&&f.height>.20;
-  const yawRate=onFace?2.87:2.24;
-  s.rate=close(s.rate,s.steer*yawRate*(.76+.24*min(1,pace/3)),12);
+  const yawRate=s.air?2.40:onFace?3.55:2.92;
+  s.rate=close(s.rate,s.steer*yawRate*(.76+.24*min(1,pace/3)),15);
   s.yaw+=STEP*s.rate;
+  if(s.air){
+   const drift=atan2(s.vx,-s.vz);
+   const edge=turn(drift,s.yaw);
+   const steer=s.steer*clamp(abs(edge)*.48,0,.75)*STEP;
+   s.vx=sin(drift+steer)*pace;s.vz=-cos(drift+steer)*pace;
+   s.lean=close(s.lean,s.steer*.33,6);
+   return
+  }
   let vx=s.vx,vz=s.vz;
   const S=sin(s.yaw),C=cos(s.yaw);
   if(onFace&&pressing){
@@ -255,31 +280,37 @@ function surf(s,gas,t){
    const slope=6*face*(1-face)*f.height/f.span;
    const alignment=(C+f.slope*S)/hypot(1,f.slope);
    const takeoff=max(0,1-s.rest/.72)*max(0,f.speed+vz)*1.4;
-   const force=draw*(alignment*(1.85+8.0*slope)+takeoff*max(0,alignment));
+   const force=draw*(alignment*(alignment<0?.72+5.5*slope:1.92+8.25*slope)+takeoff*max(0,alignment));
    vx+=STEP*S*force;
    vz-=STEP*C*force
   }
   // Standing over the board keeps it planing after it outruns the
   // crest. Releasing forward settles the board into the water again.
-  const drag=s.gliding?(pressing?.36+.030*pace:.91+.061*pace)
-   :(pressing?.16:1.12)+.041*pace;
+  const drag=s.gliding?(pressing?.25+.026*pace:.91+.061*pace)
+   :(pressing?.136:1.12)+.040*pace;
   const remain=Math.exp(-STEP*drag);
   // A carve redirects momentum. Projecting velocity onto the board's
   // nose here would brake it even when the rider has a clean rail.
   const drift=atan2(vx,-vz);
   const edge=turn(drift,s.yaw);
-  const course=drift+clamp(edge*(s.gliding?2.9:4.25),-3.15,3.15)*STEP;
+  const course=drift+clamp(edge*(s.gliding?3.35:4.85),-3.70,3.70)*STEP;
   const carry=hypot(vx,vz)*remain;
   s.vx=sin(course)*carry;
   s.vz=-cos(course)*carry;
   s.lean=close(s.lean,s.steer*.50+.23*signed(s.rate*.66),8);
-  s.lip61=false;
+  s.bottomLoad=max(0,(s.bottomLoad||0)-STEP);
+  if(pressing&&onFace&&f.offset<-.45*f.span&&pace>4.15&&s.vz<-1.5)s.bottomLoad=2.9;
+  const up=s.vz-f.slope*s.vx;
+  s.lip61=pressing&&onFace&&s.bottomLoad>0&&!s.hop&&carry>3.62&&f.height>.60&&
+    f.offset>-1.72&&f.offset<.12&&up>-.16&&cos(s.yaw)<.53;
  }else{
+  const push=s.boosting&&gas>.15;
   const power=gas*(gas<0?1.40:rentalSpeed('surfboard'));
+  const stroke=push?.92+.64*pull:pull;
   // Stroke timing is independent of speed. Water drag eases a released
   // board to a stop and damps lateral inertia after a peel.
-  const v=close(s.speed,power*pull,abs(gas)>.03?2.34:1.54);
-  s.rate=close(s.rate,s.steer*(2.48-.17*min(3,abs(v))),11);
+  const v=close(s.speed,power*stroke,push?4.25:abs(gas)>.03?2.56:1.54);
+  s.rate=close(s.rate,s.steer*(3.20-.20*min(3,abs(v))),14);
   s.yaw+=s.rate*STEP;
   const S=sin(s.yaw),C=cos(s.yaw),slide=close(s.slip,0,3.1);
   s.vx=v*S+slide*C;s.vz=-v*C+slide*S;
@@ -377,6 +408,12 @@ function hull(s,t,board){
   if(s.y<=crest&&s.vy<=0){
    if(board&&s.vy< -1.12&&abs(s.lean)>.86)wipeout(s);
    s.air=false;s.landings++;s.y=crest;
+   if(board&&s.mode===1){
+    const f=surfFace(s.x,s.z,t,face61);
+    if(f.height>.33&&f.offset<.38&&f.offset>-.98*f.span){
+     s.gliding=false;s.lowPace=0;s.waveZ=f.crestZ
+    }
+   }
    if(!board){
     const impact=clamp(up-s.vy,1.25,7);
     s.spring=.6*impact;s.splash=clamp(impact/5,.35,1);
@@ -403,8 +440,15 @@ function hull(s,t,board){
    if(hypot(s.vx,s.vz)>.68*s.impact)leaveWave(s);
    else wipeout(s)
   }
-  else if(!s.hop&&!s.air&&s.rest>.68&&pace>2.32&&s.lip61&&h>.24){
-   s.air=true;s.hop=true;s.takeoffs++;s.airTime=0;s.vy=min(3.15,1.14+pace*.32);s.vz-=.6
+  else if(!s.hop&&!s.air&&s.lip61&&h>.24){
+   const f=surfFace(x,z,t,face61);
+   const uphill=f.speed+s.vz-f.slope*s.vx;
+   const kick=clamp(uphill*.87,0,6.45)/(1+f.slope*f.slope);
+   // Convert speed into height along the crest normal. The moving lip
+   // also carries the board shoreward without changing its heading.
+   s.vz-=kick;s.vx+=kick*f.slope;
+   s.air=true;s.hop=true;s.takeoffs++;s.airTime=0;
+   s.vy=clamp(.89+uphill*.372+max(0,s.waterSpeed)*.24,2.22,3.94)
   }
  }
 }
@@ -436,13 +480,21 @@ const open=()=>true,flat=[];
 export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  if(s.kind==='surfboard'&&!s.boardStep){
   const axis=signed(steer),amount=max(0,(abs(axis)-.035)/.965);
-  s.steer=close(s.steer,Math.sign(axis)*amount*(.77+.23*amount),11)
+  s.steer=close(s.steer,Math.sign(axis)*amount*(.83+.17*amount),14)
  }else s.steer=close(s.steer,signed(steer),s.kind==='ski'?21:11.55);
  s.throttle=gas=signed(gas);s.contact*=.957;
  const jet=s.kind==='ski',board=s.kind==='surfboard',kayak=s.kind==='kayak';
  if(s.kind==='atv')s.dirt=ramps===tables&&dirt(s.x,s.z);
+ if(board){
+  s.paddleCooldown=max(0,(s.paddleCooldown||0)-STEP);
+  s.paddleBurst=max(0,(s.paddleBurst||0)-STEP);
+  if(boost&&!s.paddleBurstHeld&&!s.mode&&!s.boardStep&&gas>.15&&!s.paddleCooldown){
+   s.paddleBurst=.86;s.paddleCooldown=3.0
+  }
+  s.paddleBurstHeld=boost;
+ }
  if(board&&s.boardStep){walkBoard(s,canGo,ramps);return s}
- if(kayak)paddle(s,gas,boost);
+ if(kayak)paddle(s,gas,boost,time);
  else if(s.beaching)coast(s,jet);
  else if(board)surf(s,gas,time);else powered(s,gas,boost,jet);
  const speed=hypot(s.vx,s.vz);

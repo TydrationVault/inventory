@@ -1,4 +1,4 @@
-import {createRide,driveRide} from './ride518.js';
+import {createRide,driveRide,leaveWave} from './ride518.js';
 import {surfFace} from './waves518.js';
 import {valid} from './land.js?v=2612271115';
 import {rideWater} from './seas.js';
@@ -20,6 +20,22 @@ export function surfPilot(lane){
   const error=Math.abs(turn(heading,s.yaw));
   driveRide(s,dt,steerTo(heading),error>1.25?Math.min(speed,.68):speed,false,time,clear)
  };
+ function trim(f,dt,time){
+  // Aim at the middle of the shoulder and match the wave's normal speed.
+  // Adding full paddle effort all the way down the face outruns the swell.
+  const wiggle=.18*Math.sin(clock*1.26+lane*1.9);
+  const heading=clamp((x-s.x)*.25+wiggle,-.60,.60);
+  const shoulder=f.span*(.37+.035*Math.sin(clock*.94+lane));
+  const target=clamp(f.speed+1.34*(f.offset+shoulder)-f.slope*s.vx,2.35,6.5);
+  const pace=Math.hypot(s.vx,s.vz),cos=Math.cos(s.yaw),sin=Math.sin(s.yaw);
+  const depth=clamp(1+f.offset/f.span,0,1);
+  const slope=6*depth*(1-depth)*f.height/f.span;
+  const force=(cos+sin*f.slope)*(1.92+8.25*slope)*cos/Math.hypot(1,f.slope);
+  const drag=(.136+.04*pace)*Math.max(0,-s.vz);
+  const effort=clamp((drag+2.75*(target+s.vz))/Math.max(1,force),.013,1);
+  const gas=s.rest<.56&&f.offset<-.11*f.span?1:.15+.85*effort;
+  paddle(heading,dt,time,gas)
+ }
  return {
   state:s,
   get phase(){return phase},
@@ -31,14 +47,17 @@ export function surfPilot(lane){
     driveRide(s,dt,0,1,false,time,clear);
     return
    }
+   const f=surfFace(s.x,s.z,time,face);
    if(s.mode===1){
     phase='ride';started=true;first=false;
-    const wiggle=.22*Math.sin(clock*1.42+lane*1.9);
-    const yaw=clamp((x-s.x)*.23+wiggle,-.73,.73);
-    paddle(yaw,dt,time);
-    return
+    const lost=f.height<.36||f.offset<-.79*f.span||f.offset>.34||
+      s.rest>.65&&s.gliding;
+    if(!lost){trim(f,dt,time);return}
+    // A missed wave or spent shore break is a paddle, including the
+    // normal stand-to-prone transition. Keep the board's momentum.
+    leaveWave(s)
    }
-   if(phase==='ride'&&s.z>64){phase=s.z<86?'shore':'return';started=false}
+   if(phase==='ride'){phase=s.z<86?'shore':'return';started=false}
    if(phase==='shore'){
     paddle(headingTo(x,58.5),dt,time);
     if(s.z<60.62)phase='return';
@@ -55,7 +74,6 @@ export function surfPilot(lane){
     if(Math.abs(turn(0,s.yaw))<.24){phase='lineup';waited=0}
     return
    }
-   const f=surfFace(s.x,s.z,time,face);
    waited+=dt;
    const launch=first?lane*.46:.35;
    if(f.slot<=2&&f.offset>-10.2&&f.offset<-3.2&&waited>launch)started=true;
