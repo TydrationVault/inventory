@@ -875,6 +875,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // per second so the dive looks the same on a phone and at 144 Hz.
   if(a.model?.group){
    const data=a.model.group.userData;
+   if(!self){
+    const punch=a.punchPose667;
+    if(punch&&punch.age<.66&&!wet&&!a.air.flying){
+     data.nudge25=punch;
+     a.pivot.rotation.y=punch.facing
+    }else if(data.nudge25?.punch)delete data.nudge25
+   }
    data.climbProgress=self?pool?.progress||surf?.sea.progress||0:a.climbStart!=null?clamp((time-a.climbStart)/.93,.01,.90):0;
    data.missionPose=self?job?.palm||prop25(pose,dt,time):null;
    shoreline.pose(a,dt,pose,landed,arc,(room&&!outside)||(self&&job?.dive),floor,dist,pool);
@@ -1407,7 +1414,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    course?.tick(time,cam,p,!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
    stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying);race.prepareView();const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
-   if(!arcade){previewFrames.flush();vaultStation.frame();beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
+   if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
@@ -1483,7 +1490,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    changed(){if(!dead){delay=0;broadcast()}}
   });
   town.surf=surf;
-  nudge25=playful25({root,canvas,signal,player,m,meId,others,cam,town,audio,valid,
+  nudge25=playful25({root,scene,signal,player,m,meId,others,town,audio,valid,send:send518,
+   canWatch:()=>!dead&&!room&&!window.hall516?.inside,
    allowed:()=>!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
     !watch518?.active&&!town.amenities?.observing&&!town.entering&&!window.hall516?.inside&&!window.bwActionPose&&
     !player.air.flying&&!player.car21?.onTop&&!player.car21?.exiting&&!player.kind&&!m.crouching&&
@@ -1537,7 +1545,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const current=tour=tourPanel(host,close,()=>{tour=null});
     return ()=>current.cancel()
    },
-   laserPeer661,
+   laserPeer661,punchPeer667:nudge25.receive,
    laserLeader662:leader=>fair.stand('laser').userData.laser.leader(leader),
    court(id){
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');

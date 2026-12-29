@@ -1,5 +1,6 @@
 import {stroke65} from './waves518.js';
 import {performMission,clearMission,foldPatch25} from './mission-poses.js';
+import {flightSeconds} from './visitor-launch667.js';
 // Body-local +Z faces the water. IK targets are in the unit-height rig,
 // scaled into world space by person(). Keep the reel offset in metres.
 import {at,turn} from './wardrobe.js?v=c4d75a3f08';
@@ -252,7 +253,7 @@ export function actions(v,r,group){
   if(nudge25){
    // Open hands, two alternating footfalls, then brush each shoulder.
    // Do not touch movement, jump state or the equipped item transforms.
-   const age=nudge25.age;
+   let age=nudge25.age;
    if(nudge25.punch){
     const wind=smooth(age/.182)*(1-smooth((age-.183)/.103));
     const strike=smooth((age-.165)/.125)*(1-smooth((age-.321)/.285));
@@ -264,19 +265,37 @@ export function actions(v,r,group){
     return
    }
    if(nudge25.fall){
-    const tip=smooth(age/.55),rise=smooth((age-1.07)/1.17);
-    const down=tip*(1-rise);
-    const curl=smooth((age-.93)/.54)*(1-smooth((age-1.58)/.55));
-    const lift=.63*Math.sin(Math.PI*Math.min(age/.60,1));
-    k=1;
+    if(nudge25.launch){
+     // Hold the feet-up pose in flight and blend into the usual landing.
+     const time=age/flightSeconds;
+     age=time<1?.78*smooth(time/.88)+.055*sin(time*21)*sin(Math.PI*time):.78+age-flightSeconds;
+    }
+    // Stagger with windmilling arms, land on the back with a quick
+    // bicycle kick, then tuck the knees in to get back on both feet.
+    const fall=smooth((age-.17)/.61),rise=smooth((age-1.25)/1.04);
+    const down=fall*(1-rise);
+    const flail=smooth(age/.14)*(1-smooth((age-.58)/.24));
+    const hop=.31*sin(Math.PI*smooth((age-.27)/.51));
+    const kick=smooth((age-.77)/.12)*(1-smooth((age-1.15)/.22));
+    const tuck=smooth((age-1.21)/.29)*(1-smooth((age-1.67)/.52));
+    const bump=.064*sin(Math.PI*smooth((age-.78)/.21));
+    k=smooth(age/.08)*(1-smooth((age-2.05)/.29));
+    body(-.13*flail+.37*tuck,.14*flail*cos(age*16),.21*flail*sin(age*17),.16*kick);
     for(const [side,sign] of both){
-     arm(side,[sign*(.34+.22*down-.18*curl),1.19-.10*down,.26+.26*curl],[sign*.27,.32,1],.22);
+     const spin=age*21+(sign>0?Math.PI:0);
+     arm(side,[sign*(.31+.29*flail+.32*down-.35*tuck),1.15+flail*(.23+.54*sin(spin))-.13*down,.20+.43*flail*cos(spin)+.23*tuck],
+      [sign*.22,.43,1],.12);
      const foot=pos(side+'Foot');
-     reach(side+'UpLeg',side+'Leg',side+'Foot',[foot[0]+sign*.085*curl,foot[1]+.33*curl,foot[2]+.26*curl],[sign*.13,.10,1])
+     const step=flail*Math.max(0,sin(age*20+(sign>0?Math.PI:0)));
+     const pedal=kick*(.5+.5*sin(spin*.92));
+     reach(side+'UpLeg',side+'Leg',side+'Foot',[
+      foot[0]+sign*(.042*flail+.063*tuck),foot[1]+.19*step+.22*pedal+.22*tuck,
+      foot[2]-.22*step+.63*pedal+.37*tuck
+     ],[sign*.13,.10,1])
     }
     const hip=pos('Hips');
-    turn(W,r.kids[r.i.Hips],hip,X,-1.54*down);
-    const height=.11+lift+hip[1]*(1-down)-hip[1]-.11*(1-down);
+    turn(W,r.kids[r.i.Hips],hip,X,-1.49*down);
+    const height=hop+bump+(.136-hip[1])*down-.055*flail*(1-fall);
     for(let i=0;i<v.body.n;i++)W[16*i+13]+=height;
     return
    }
@@ -784,6 +803,12 @@ export function actions(v,r,group){
     rot(side+'UpLeg',X,swim?.23*kick*drive-.085+scull*(.20*g*sin(cycle)-.23):.075+.052*kick);
     rot(side+'Leg',X,swim?.18+.18*g*sin(cycle*2-.82)*drive+scull*(.30-.24*g*sin(cycle-.62)):.09);
     rot(side+'Foot',X,.86)
+   }
+   if(group.userData.guestSwim667){
+    const hip=pos('Hips');
+    turn(W,r.kids[r.i.Hips],hip,X,1.39);
+    const raise=.042+.017*sin(cycle)-hip[1];
+    for(let i=0;i<v.body.n;i++){W[16*i+13]+=raise;W[16*i+14]-=.93}
    }
    return
   }

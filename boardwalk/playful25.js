@@ -1,11 +1,16 @@
 import {BWPad} from './pad.js?v=430d7eecf9';
+import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry} from './three.js?v=18a1fb25';
+import {findLaunch,flightSeconds,landing,launchChance,returnPath} from './visitor-launch667.js';
 
 const key='bw.punch.controls';
 const defaults={code:'KeyF',pad:11};
 const keyAllowed=code=>/^(?:Key[A-Z]|Digit\d|Numpad(?:\d|Add|Subtract|Multiply|Decimal|Divide)|Bracket(?:Left|Right)|Backquote|Backslash|Comma|Period|Slash|Semicolon|Quote|Equal|Minus|Space)$/.test(code);
 const keyName=code=>code.replace(/^Key|^Digit/,'');
 export const contactTime658=.29;
-export const recoveryTime658=2.24;
+export const recoveryTime658=2.34;
+const cooldown=10000;
+const tumbleAt=.23;
+const tumbleDuration=event=>event.launch?.swim?flightSeconds+.19:recoveryTime658+(event.launch?flightSeconds-.78:0);
 let binding={...defaults};
 try{
  const saved=JSON.parse(localStorage.getItem(key));
@@ -21,7 +26,7 @@ function save(){
 export function bindPunch658(panel){
  const section=document.createElement('section');section.className='vc5164';
  const title=document.createElement('h3');title.textContent='Punch a visitor';
- const help=document.createElement('p');help.textContent='Face a nearby adult AI visitor. Each landed punch has a 30-second cooldown.';
+ const help=document.createElement('p');help.textContent='Face a nearby adult AI visitor. Each landed punch has a '+cooldown/1000+'-second cooldown.';
  const row=document.createElement('div');row.className='atvBindRow655';
  const name=document.createElement('strong');name.textContent='Punch';
  const keyboard=document.createElement('button');keyboard.type='button';keyboard.className='bw-b';keyboard.setAttribute('aria-label','Punch keyboard');
@@ -48,7 +53,7 @@ export function bindPunch658(panel){
 }
 
 export function playableTarget658(g,m,yaw,valid,peers,reach=1.22){
- if(!g.root.visible||!g.model||!g.placed||!g.route||g.s<.87||g.bench||g.ball||g.duck>.15||g.task>0||g.motion?.seat||g.busy25||g.nudge25)return false;
+ if(!g.root.visible||!g.model||!g.placed||!g.route||g.s<.87||g.bench||g.ball||g.duck>.15||g.task>0||g.motion?.seat||g.busy25||g.nudge25||g.punchReturn667)return false;
  const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,d2=dx*dx+dz*dz;
  if(Math.abs(p.y-m.y)>.39||d2<.25*.25||d2>reach*reach||(dx*Math.sin(yaw)+dz*Math.cos(yaw))<.71*Math.sqrt(d2))return false;
  for(let i=1;i<=7;i++){
@@ -63,10 +68,72 @@ export function playableTarget658(g,m,yaw,valid,peers,reach=1.22){
  }
  return true
 }
-export function playful25({root,signal,player,m,meId,others,town,audio,allowed,valid,clock=Date.now}){
+function punchDust(scene){
+ if(!scene)return;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const gradient=ctx.createRadialGradient(32,32,2,32,32,30);
+ gradient.addColorStop(0,'rgba(255,255,255,.97)');
+ gradient.addColorStop(.43,'rgba(255,255,255,.83)');
+ gradient.addColorStop(.75,'rgba(255,255,255,.32)');
+ gradient.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
+ const map=new CanvasTexture(canvas);
+ const geometry=new PlaneGeometry(1,1);
+ const bursts=[];
+ function createBurst(){
+  const group=new Group();
+  group.name='Visitor punch dust';group.visible=false;scene.add(group);
+  const material=new MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false});
+  const puffs=Array.from({length:9},(_,i)=>{
+   const a=i*2.39996,puff=new Mesh(geometry,material);
+   group.add(puff);
+   return {puff,x:Math.cos(a),y:Math.sin(a),speed:.32+.16*(i%4),size:.19+.045*(i%3)}
+  });
+  const burst={group,material,puffs,start:-Infinity,dx:0,dz:0};
+  bursts.push(burst);
+  return burst
+ }
+ createBurst();
+ return {
+  play(now,p,scale,x,z){
+   const b=bursts.find(b=>now-b.start>=420)??(bursts.length<5?createBurst():null);
+   if(!b)return;
+   b.start=now;b.dx=x;b.dz=z;
+   b.group.position.set(p.x-x*.16,p.y+1.27*scale,p.z-z*.16)
+  },
+  draw(now,cam,visible){
+   for(const {group,material,puffs,start,dx,dz} of bursts){
+   const age=(now-start)/420;
+   group.visible=visible&&age<1;
+   if(!group.visible)continue;
+   const travel=1-(1-age)**2;
+   material.opacity=.94*(1-age)**1.28;
+   for(const {puff,x,y,speed,size} of puffs){
+    const sideways=x*(.10+speed*travel);
+    puff.position.set(dz*sideways+dx*age*.14,y*(.10+speed*travel)*.75+age*.12,-dx*sideways+dz*age*.14);
+    puff.quaternion.copy(cam.quaternion);
+    puff.scale.setScalar(size*(.65+1.18*travel))
+   }
+   }
+  },
+  dispose(){
+   for(const {group,material} of bursts){group.removeFromParent();material.dispose()}
+   geometry.dispose();map.dispose()
+  }
+ }
+}
+export function playful25({root,scene,signal,player,m,meId,others,town,audio,allowed,valid,send,canWatch=()=>true,clock=Date.now}){
  const storage='bw.punch.cooldown:'+meId;
  let deadline=0,walkers=[],active=null,nearby=null,nextCheck=0,reply=null;
- try{deadline=Math.min(Number(localStorage.getItem(storage))||0,clock()+30000)}catch{}
+ try{
+  const saved=Number(localStorage.getItem(storage))||0;
+  deadline=Math.min(saved,clock()+cooldown);
+  if(deadline<saved)localStorage.setItem(storage,String(deadline))
+ }catch{}
+ const dust=punchDust(scene);
+ const remote=new Map(),returning=new Map();
  const button=document.createElement('button');button.type='button';button.className='punch658';button.hidden=true;root.append(button);
  function available(){
   return !signal.aborted&&!document.hidden&&allowed()&&player.model?.group&&
@@ -103,15 +170,122 @@ export function playful25({root,signal,player,m,meId,others,town,audio,allowed,v
   if(e.pointerType==='touch'&&e.isPrimary){e.preventDefault();button.blur();choose()}
  },{signal});
  button.onclick=()=>{button.blur();choose()};
- function end(){
-  if(!active)return;
-  const {g,rig}=active;active=null;
-  delete rig.nudge25;delete g.nudge25;delete g.punchWindup;
+ function clearFall(g){
+  delete g.nudge25;delete g.punchWindup;
   if(g.motion)delete g.motion.nudge25;
   if(g.model?.group)delete g.model.group.userData.nudge25
  }
+ function end(){
+  if(!active)return;
+  const {g,rig}=active;active=null;
+  delete rig.nudge25;
+  clearFall(g)
+ }
+ function hit(event,now,dx,dz,volume=1){
+  const {g}=event;
+  delete g.punchWindup;
+  const response=g.nudge25={age:0,fall:true,dx,dz,pushed:0};
+  if(event.launch){
+   response.from=g.root.position.clone();response.launch=event.launch;
+   response.lift=0;
+  }
+  if(g.motion)g.motion.nudge25=response;
+  if(g.model.group)g.model.group.userData.nudge25=response;
+  event.hit=true;
+  dust?.play(now,g.root.position,g.s,dx,dz);
+  if(volume>0){
+   audio.punch658?.(volume);
+   if(event.launch)audio.punchLine667?.('launch',g,volume);
+  }
+ }
+ function fall(event,age,volume=1){
+  event.g.nudge25.age=age;
+  if(!event.launch&&volume>0&&!event.tumbled&&age>=tumbleAt&&age<tumbleAt+.24){
+   event.tumbled=true;
+   audio.punchFall667?.(volume)
+  }
+  if(event.launch?.swim&&!event.splashed&&age>=flightSeconds){
+   event.splashed=true;
+   if(Math.hypot(event.launch.x-m.x,event.launch.z-m.z)<17)audio.splash?.()
+  }
+  return age>=tumbleDuration(event)
+ }
+ function startReturn(event,follow){
+  const {g}=event,from=g.nudge25.from;
+  const route=g.punchReturn667={goal:null,pace:2.18,swim:!!event.launch.swim};
+  returning.set(g,{follow,from,route,plan:returnPath(),path:[],recheck:0})
+ }
+ function advanceReturns(now){
+  for(const [g,entry] of returning){
+   const p=g.root.position,q=entry.follow();
+   if(canWatch()&&q){
+    const gap=Math.hypot(p.x-q.x,p.z-q.z);
+    if(gap<=1.55&&Math.abs(p.y-q.y)<.55&&!entry.route.swim){
+     const ear=Math.hypot(m.x-p.x,m.z-p.z);
+     if(ear<=15)audio.punchLine667?.('return',g,Math.max(.18,1-ear/18));
+    }else{
+     const {route}=entry;
+     while(entry.path[0]&&Math.hypot(p.x-entry.path[0].x,p.z-entry.path[0].z)<.18)entry.path.shift();
+     if(now>=entry.recheck&&(!entry.path.length||!entry.last||Math.hypot(q.x-entry.last.x,q.z-entry.last.z)>1.3)){
+      entry.recheck=now+1200;entry.last={x:q.x,z:q.z};
+      entry.path=entry.plan(p,q,route.swim);
+      if(!entry.path.length)entry.path=entry.plan(p,entry.from,route.swim);
+     }
+     route.goal=entry.path[0]||null;
+     continue
+    }
+   }
+   delete g.punchReturn667;returning.delete(g)
+  }
+ }
+ function receive(id,v){
+  const actor=others.get(String(id));
+  if(!canWatch()||!actor||actor.removed||remote.has(actor)||!Array.isArray(v)||![6,9].includes(v.length)||!v.every(Number.isFinite)||!Number.isInteger(v[0]))return;
+  const [slot,x,y,z,dx,dz]=v,g=walkers[slot];
+  if(!g?.model||!g.placed||!g.route||g.s<.87||g.nudge25||g.punchReturn667||g===active?.g)return;
+  const floor=valid(x,z,y);
+  if(!floor||Math.abs(floor[0]-y)>.20)return;
+  const span=Math.hypot(dx,dz);
+  if(span<.94||span>1.06)return;
+  const p=actor.target;
+  if(!p||Math.hypot(p.x-x,p.z-z)>3.1)return;
+  const facing=Math.atan2(dx,dz),view={punch:true,age:0,side:0,facing};
+  const launch=v.length===9?landing(v[6],v[8]):null;
+  actor.punchPose667=view;
+  remote.set(actor,{g,time:clock(),view,x,y:floor[0],z,dx:dx/span,dz:dz/span,hit:false,launch})
+ }
+ function advanceRemote(now){
+  for(const [actor,event] of remote){
+   const {g,view,time,x,y,z,dx,dz}=event,age=(now-time)/1000;
+   const volume=Math.max(0,1-Math.hypot(x-m.x,y-m.y,z-m.z)/24);
+   if(canWatch()&&!actor.removed&&age<contactTime658+tumbleDuration(event)){
+    view.age=age;
+    if(age>=contactTime658){
+     if(!event.hit&&age<.57&&!g.nudge25&&g!==active?.g){
+      const p=g.root.position;
+      p.set(x,y,z);
+      for(const q of [g.position,g.previous,g.src,g.dest,g.last])q?.copy(p);
+      g.heading=g.before=g.ry=g.py=Math.atan2(-dx,-dz);
+      hit(event,now,dx,dz,volume)
+     }
+     if(event.hit)fall(event,age-contactTime658,volume)
+    }
+    continue
+   }
+   delete actor.punchPose667;
+   if(event.hit){
+    if(canWatch()&&!actor.removed&&event.launch)startReturn(event,()=>!actor.removed&&{
+     x:actor.target.x,z:actor.target.z,y:actor.deckY518??actor.position.y
+    });
+    clearFall(g)
+   }
+   remote.delete(actor)
+  }
+ }
  function tick(){
   const now=clock();
+  advanceRemote(now);
+  advanceReturns(now);
   if(now>=nextCheck){
    nextCheck=now+100;
    nearby=active?active.g:target();
@@ -130,21 +304,27 @@ export function playful25({root,signal,player,m,meId,others,town,audio,allowed,v
   if(!active.hit&&age>=contactTime658){
    if(age>.46||!eligible(g,1.34)||now<deadline)return end();
    const p=g.root.position,dx=p.x-m.x,dz=p.z-m.z,len=Math.hypot(dx,dz);
-   delete g.punchWindup;
-   const response=g.nudge25={age:0,fall:true,dx:dx/len,dz:dz/len,pushed:0};
-   if(g.motion)g.motion.nudge25=response;
-   if(g.model.group)g.model.group.userData.nudge25=response;
-   active.hit=true;deadline=now+30000;nextCheck=0;
+   const slot=walkers.indexOf(g);
+   if(Math.random()<launchChance)active.launch=findLaunch(p,player.pivot.rotation.y);
+   const launch=active.launch;
+   if(slot>=0)send?.({t:'punch667',v:[slot,p.x,p.y,p.z,...(launch?[launch.x,launch.y,launch.z]:[])]});
+   hit(active,now,dx/len,dz/len);
+   deadline=now+cooldown;nextCheck=0;
    try{localStorage.setItem(storage,String(deadline))}catch{}
-   audio.punch658?.()
   }
-  if(active.hit){
-   g.nudge25.age=age-contactTime658;
-   if(g.nudge25.age>=recoveryTime658){reply=g;end()}
+  if(active.hit&&fall(active,age-contactTime658)){
+   if(active.launch&&canWatch())startReturn(active,()=>m);
+   else reply=g;
+   end()
   }
  }
- signal.addEventListener('abort',()=>{end();button.remove()},{once:true});
- return {attach:a=>{walkers=a},tick,draw(){},pad:choose,
+ signal.addEventListener('abort',()=>{
+  end();
+  for(const [actor,event] of remote){delete actor.punchPose667;if(event.hit)clearFall(event.g)}
+  for(const g of returning.keys())delete g.punchReturn667;
+  returning.clear();remote.clear();button.remove();dust?.dispose()
+ },{once:true});
+ return {attach:a=>{walkers=a},tick,draw(cam){dust?.draw(clock(),cam,canWatch())},pad:choose,receive,
   holds:button=>punchPad658(button)&&!!(nearby||active)&&available(),
   reply(){const g=reply;reply=null;return g},
   get reacting(){return !!active?.hit}}

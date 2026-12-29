@@ -2,6 +2,7 @@
 // individually rigged walkers. Steering uses simulation positions, never a
 // projected position, render visibility or the player's camera swing.
 import {valid,surface} from './land.js?v=2612271115';
+import {flightSeconds} from './visitor-launch667.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const fan=[0,.25,-.25,.55,-.55,.92,-.92,1.29,-1.29,1.64,-1.64];
@@ -44,9 +45,19 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  // Keep the knocked-back visitor on supported ground and clear of the crowd.
  const n=g.nudge25;
  if(n){
+  if(n.launch){
+   const u=clamp(n.age/flightSeconds,0,1);
+   const dx=n.launch.x-n.from.x,dz=n.launch.z-n.from.z;
+   const x=n.from.x+dx*u,z=n.from.z+dz*u;
+   p.set(x,n.from.y+(n.launch.y-n.from.y)*u,z);
+   n.lift=4*u*(1-u)*(10+.18*Math.hypot(dx,dz));
+   const turn=delta(Math.atan2(n.from.x-n.launch.x,n.from.z-n.launch.z),g.heading);
+   g.heading+=clamp(turn,-dt*10,dt*10);
+   g.speed=g.vx=g.vz=0;return 0
+  }
   const s=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
   const limit=n.fall?2.18:.71;
-  const want=n.fall?limit*(1-(1-clamp(n.age/.59,0,1))**2):.49*s(n.age/.24)+.22*s((n.age-.21)/.24);
+  const want=n.fall?.42*s(n.age/.29)+(limit-.42)*s((n.age-.23)/.55):.49*s(n.age/.24)+.22*s((n.age-.21)/.24);
   if(n.pushed<want){
    collect(g,p,crowd,locals);
    const step=Math.min(n.fall?.135:.082,want-n.pushed),x=n.dx*step,z=n.dz*step;
@@ -61,6 +72,23 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
   const turn=delta(Math.atan2(-n.dx,-n.dz),g.heading);
   g.heading+=clamp(turn,-dt*(n.fall?19:6.7),dt*(n.fall?19:6.7));
   g.speed=g.vx=g.vz=0;return 0
+ }
+ if(g.punchReturn667){
+  const route=g.punchReturn667,{goal,pace}=route;
+  if(!goal){g.speed=g.vx=g.vz=0;return 0}
+  if(route.swim){
+   const dx=goal.x-p.x,dz=goal.z-p.z,len=Math.hypot(dx,dz),speed=Math.min(2.67,len/dt);
+   if(len>.001){
+    p.x+=dx/len*speed*dt;p.z+=dz/len*speed*dt;
+    g.heading+=clamp(delta(Math.atan2(dx,dz),g.heading),-dt*7,dt*7)
+   }
+   const floor=surface(p.x,p.z);
+   if(p.z<60.03&&floor&&floor[0]<.31){
+    p.y=floor[0];route.swim=false
+   }else p.y=.045;
+   g.speed=speed;g.vx=g.vz=0;return speed
+  }
+  X=goal.x;Z=goal.z;limit=pace
  }
  const dx=X-p.x,dz=Z-p.z,d=Math.hypot(dx,dz);
  // Align before starting a step. Slow at a destination and face the

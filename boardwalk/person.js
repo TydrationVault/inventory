@@ -613,7 +613,11 @@ export async function person(avatar,signal,visitor=false){
    const phase=m.phase/tau+.25;
    stride(actor,phase-Math.floor(phase),walk,0,1.54/scale,pace);
    request.motion=m;request.age=actor.life;
-   if(m.celebrate>=0&&!m.nudge25){root.userData.beachPose=null;poses.act(g.celebrate658.kind,m.celebrate);poses.apply(1/60,false);root.userData.beachPose=request}
+   if(m.swim667){
+    root.userData.beachPose=null;root.userData.guestSwim667=true;
+    poses.apply(1/60,true,0,'swim',actor.life,2.67);
+    root.userData.guestSwim667=false;root.userData.beachPose=request
+   }else if(m.celebrate>=0&&!m.nudge25){root.userData.beachPose=null;poses.act(g.celebrate658.kind,m.celebrate);poses.apply(1/60,false);root.userData.beachPose=request}
    else poses.apply(1/60,walk>0);
   }
   function palm(side,out){

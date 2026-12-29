@@ -188,6 +188,8 @@ export function visitors16(scene,signal,speech,requestVault){
     m.x=root.position.x;m.z=root.position.z;
     m.yaw=g.before+alpha*(g.heading-g.before);m.phase=g.stride;
     m.walk=g.nudge25?0:g.gait;m.browse=g.nudge25?0:g.activity;
+    m.jump=g.nudge25?.lift||0;
+    m.swim667=!!g.punchReturn667?.swim;
     m.celebrate=g.celebrate658&&t<g.celebrate658.end?t-g.celebrate658.start:-1
    }
    if(ball){
@@ -196,7 +198,8 @@ export function visitors16(scene,signal,speech,requestVault){
    const x=m.x,z=m.z;
    if(cam.userData.activeBooth&&Math.abs(x)<6.4&&z>65&&z<98)continue;
    if(Math.abs(x-cam.position.x)>range+2||Math.abs(z-cam.position.z)>range+2)continue;
-   const deck=surface(x,z);if(!deck)continue;
+   const deck=(g.nudge25?.launch||m.swim667)?[root.position.y]:surface(x,z);
+   if(!deck)continue;
    root.position.set(x,deck[0],z);
    if(!visible(sample.set(x,deck[0]+.93,z),cam,range))continue;
 
@@ -212,7 +215,7 @@ export function visitors16(scene,signal,speech,requestVault){
    const mesh=wardrobe.dress(g,t,d);
    const size=g.s*(ball?1:wardrobe.rig.scale);
    submit(mesh,p.x,p.y+jump+wardrobe.rig.floorY,p.z,0,m.yaw,0,size);
-   if(!g.bench)shade(p.x,p.y,p.z,.87-jump*.23);
+   if(!g.bench&&!m.swim667&&jump<2.6)shade(p.x,p.y,p.z,.87-jump*.23);
    if(!quiet&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
     g.model.height=(ball?1.8:wardrobe.height)+jump-(m.crouch||0)-(g.bench?.29:0);
     if(!ball||m.tap>-.21&&m.tap<.5)speech.say(g,g.topic)

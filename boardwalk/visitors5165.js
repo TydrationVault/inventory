@@ -331,7 +331,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    }
    if(r&&!moving){act={kind:r.kind,t:t-r.start};if(r.say&&speech.say(g,r.say,r.urgent)){r.used?.();r.say=null}}
    if(!g.nudge25&&g.celebrate658&&t<g.celebrate658.end)act={kind:g.celebrate658.kind,t:Math.max(0,t-g.celebrate658.start)};
-   if(update)animate(g,t,moving,act);
+   if(update)animate(g,t,moving,act,g.punchReturn667?.swim?'swim':'');
    if(cup&&social.glass(g,rig.showCup149,root.rotation.y))cup=false;
    if(!active&&((pitcher&&phase<1.86)||carry||flight)){
     if(phase<.94||g.released!==turn){
@@ -521,6 +521,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   for(const g of crowd)if(g.placed&&g.showing){
    g.root.position.copy(g.src).lerp(g.dest,alpha);g.root.rotation.y=g.py+alpha*(g.ry-g.py)
   }
+  for(const g of crowd)if(g.placed&&g.nudge25?.lift)g.root.position.y+=g.nudge25.lift;
   for(const ride of riders)ride(time,dt,cam,locals);
   surfing(time,dt,cam,roomTime518()%86400);
   extras(time,dt,cam,locals,crowd,quiet,self?.kind==='sit',alpha);
