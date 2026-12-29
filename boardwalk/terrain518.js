@@ -5,7 +5,14 @@ const abs=Math.abs,cap=a=>Math.min(1,Math.max(0,a)),ease=a=>{a=cap(a);return a*a
 export const width62=5.24,bridgeAngle=35*Math.PI/180,C=Math.cos(bridgeAngle),S=Math.sin(bridgeAngle);
 export const bridgeXZ=(u,v)=>[-98+u*C-v*S,30-u*S-v*C];
 export function bridgeUV(x,z){return [(x+98)*C-(z-30)*S,-(x+98)*S-(z-30)*C]}
-export const deck=u=>3.92*ease((16.7-abs(u))/10.7);
+export const bridgeJump=Object.freeze({lip:4.05,start:6,rise:.49,shoulder:3.55,slope:1.54*.49/1.95});
+export function deck(u){
+ const a=abs(u);
+ if(a>bridgeJump.start)return 3.92*ease((16.7-a)/10.7);
+ if(a<bridgeJump.lip)return 3.92+bridgeJump.rise*ease(a/bridgeJump.lip);
+ const t=(bridgeJump.start-a)/(bridgeJump.start-bridgeJump.lip);
+ return 3.92+bridgeJump.rise*t*t*(1.46-.46*t)
+}
 export const tables=[54,6].flatMap(z=>[
  {x:-139.4,z,side:1,length:4.8,height:1.24,width:8.8,lip:-134.6,end:-126.3,deck:false},
  {x:-108.5,z,side:1,length:5.1,height:1.66,width:8.8,lip:-103.4,end:-93.15,deck:false}

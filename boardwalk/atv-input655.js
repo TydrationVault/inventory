@@ -14,7 +14,7 @@ const defaults = {
 const mouseNames = ['Left click','Middle click','Right click','Mouse Back','Mouse Forward'];
 const keyAllowed = code => /^(?:Key[A-Z]|Digit\d|Numpad(?:\d|Enter|Add|Subtract|Decimal|Multiply|Divide|Equal)|Arrow(?:Up|Down|Left|Right)|(?:Shift|Control|Alt)(?:Left|Right)|Space|Enter|Escape|Tab|Backspace|Delete|Insert|Home|End|Page(?:Up|Down)|CapsLock|Backquote|Backslash|IntlBackslash|Comma|Period|Minus|Equal|Bracket(?:Left|Right)|Semicolon|Quote|Slash)$/.test(code);
 const legalIndex = (n,max) => Number.isInteger(n)&&n>=-1&&n<=max;
-const optional = (type, action) => type!=='keyboard'&&(drive.includes(action)||type==='mouse');
+const optional = (type, action) => type==='mouse'||type==='pad'&&(action==='left'||action==='right');
 let bindings = read();
 let revision = 0;
 function read() {
@@ -64,7 +64,7 @@ function buttonValue(button) {
   const value=Number.isFinite(button?.value)?button.value:Number(!!button?.pressed);
   return value<.045?0:Math.min(1,value)
 }
-export function readAtvInput(keys, mouse, pad, stickX, stickY, touchX, touchY) {
+export function readAtvInput(keys, mouse, pad, stickX, touchX, touchY) {
   const value = action => {
     const key=bindings.keyboard[action],button=bindings.pad[action];
     const keyDown=keys.has(key)||key==='ShiftLeft'&&atvKey('ShiftRight')&&atvAction('keyboard','ShiftRight')===action&&keys.has('ShiftRight');
@@ -72,7 +72,7 @@ export function readAtvInput(keys, mouse, pad, stickX, stickY, touchX, touchY) {
   };
   const throttle=value('gas'),brake=value('brake');
   const left=value('left'),right=value('right');
-  const gas=brake>0?-brake:throttle>0?throttle:-(touchY||stickY);
+  const gas=brake>0?-brake:throttle>0?throttle:-touchY;
   return {steer:left||right?right-left:touchX||stickX,gas}
 }
 const keyName=code=>code.replace(/^(?:Key|Digit)/,'').replace('Arrow','').replace(/(Left|Right)$/, (side,offset)=>offset>0?' '+side:side);
@@ -87,7 +87,7 @@ export function atvPrompt(action){
 }
 export function atvHint655(){
   if(BWPad.mode()==='touch')return 'Stick up to accelerate · Down to brake';
-  return (atvPrompt('gas')||'Stick up')+' throttle · '+(atvPrompt('brake')||'Stick down')+' brake'
+  return (atvPrompt('gas')||'Unbound')+' throttle · '+(atvPrompt('brake')||'Unbound')+' brake'
 }
 
 export function bindAtv655(panel) {
@@ -96,7 +96,7 @@ export function bindAtv655(panel) {
   const heading=document.createElement('h3');
   heading.textContent='ATV controls';
   const help=document.createElement('p');
-  help.textContent='Pull the throttle farther to go faster. The left stick also steers, accelerates and brakes. Used inputs swap within the ATV. Controller users can highlight a binding and press left or right to change it.';
+  help.textContent='The controller stick steers left and right. By default, pull RT to accelerate and LT to brake or reverse. Used inputs swap within the ATV. Highlight a controller binding and press left or right to change it.';
   const note=document.createElement('p');
   note.setAttribute('role','status');
   root.append(heading,help);

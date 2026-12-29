@@ -1,5 +1,5 @@
 import {hangLights} from './coast-strings.js';
-import {pierPlan,arcadeRails,arcadePiles} from './layout.js?v=0728212e06';
+import {pierPlan,arcadeRails,arcadePiles,trainerDeck} from './layout.js?v=0728212e06';
 // Replacement piers. Keep the collision and interaction coordinates in
 // land, dock and fishing-route as the source of all walking heights.
 import {pierY,rampHeight as deck,rampEnd,underpassStart,pierStairs} from './promenade-layout.js';
@@ -224,17 +224,18 @@ function arcade(kit){
  const {edge,laserEdge}=pierPlan;
  decking(b,-edge,edge,66,96);
  decking(b,-laserEdge,-edge,90.6,95.6);
+ decking(b,edge,trainerDeck.edge,trainerDeck.start,trainerDeck.end);
  for(const section of arcadeRails)rail(b,...section);
  for(const [x,z] of arcadePiles)pile(b,x,z);
  for(const s of sides){
-  b.box(s*2.87,pierY+.008,81,.078,.016,29.92,gold);
-  b.box(s*2.77,pierY+.008,81,.064,.016,29.92,navy);
+  b.box(s*(pierPlan.front-.53),pierY+.008,81,.078,.016,29.92,gold);
+  b.box(s*(pierPlan.front-.63),pierY+.008,81,.064,.016,29.92,navy);
   for(const z of [67,71,75,79,83,87,91,95]){
-   b.box(s*2.817,pierY+.019,z,.104,.01,.29,amber);
-   b.box(s*2.817,pierY+.019,z-.261,.104,.01,.076,gold)
+   b.box(s*(pierPlan.front-.583),pierY+.019,z,.104,.01,.29,amber);
+   b.box(s*(pierPlan.front-.583),pierY+.019,z-.261,.104,.01,.076,gold)
   }
   // Seating faces the lane from the intervals between neighboring booths.
-  for(const z of [73,s>0?80.2:81])b.repeat('Arcade benches',s*5.28,pierY,z,-s*pi/2,bench)
+  for(const z of [73,s>0?80.2:81])b.repeat('Arcade benches',s*pierPlan.bench,pierY,z,-s*pi/2,bench)
  }
  fishingPier(b);
  b.finish()

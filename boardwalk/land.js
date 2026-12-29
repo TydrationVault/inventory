@@ -2,7 +2,7 @@ import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
 import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,pierStairs,stairTop} from './promenade-layout.js';
-import {pierPlan} from './layout.js?v=0728212e06';
+import {pierPlan,trainerDeck} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
 import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600';
@@ -20,7 +20,9 @@ export const lift517=z=>rampHeight(z)-2;
 // by the deck mesh, the guarded walking edge and the sand passage.
 export {entranceWidth,pierGate};
 export const walkEdge=z=>entranceWidth(z)-.51;
-const arcadeFloor=(x,z)=>z>=66.39&&z<=95.61&&Math.abs(x)<=pierPlan.edge-.39;
+const arcadeFloor=(x,z)=>z>=66.39&&z<=95.61&&(
+ Math.abs(x)<=pierPlan.edge-.39||
+ z>=trainerDeck.start+.39&&x>pierPlan.edge-.39&&x<=trainerDeck.edge-.39);
 export const ladderLane=(x,z)=>swimLadders.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<1.58);
 
 // Keep the original footprints for placement, digging and vehicles. For
@@ -231,6 +233,7 @@ const cameraBoxes=[...boxes.filter(cameraSolid),
  ...roofs,wheelhouse,[moor.x+moor.stern,moor.x+moor.bow,moor.z-1.98,moor.z+1.98,-.45,moor.height],
  [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
  [-pierPlan.edge,pierPlan.edge,66,96,pierY-.44,pierY-.01],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,pierY-.44,pierY-.01],
+ [pierPlan.edge,trainerDeck.edge,trainerDeck.start,trainerDeck.end,pierY-.44,pierY-.01],
  [-pierPlan.stem,pierPlan.stem,96,100,pierY-.44,pierY-.01],[4,33,86,90,pierY-.44,pierY-.01],[28,33,77,99,pierY-.44,pierY-.01],
  [-63.5,-60.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-62,z===73?-57.4:-50,z-1.1,z+1.1,.44,.85]),[lightStation.x-3.6,lightStation.x+3.6,lightStation.z-3.6,lightStation.z+3.6,-12,16]];
 for(const [l,r,a,b] of flights){

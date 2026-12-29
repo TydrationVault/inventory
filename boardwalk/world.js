@@ -291,7 +291,7 @@ function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
  return ()=>pending
 }
 
-export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},send518=()=>false,onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
+export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
@@ -982,9 +982,11 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   const old=a.laser661;
   a.laser661={v,since:time,p:old?.p??null};
  }
+ let nextLaserBoard=0;
  function projectLaser661(dt){
   const stand=fair?.stand('laser');if(!stand)return;
   const near=!room&&Math.hypot(m.x-stand.position.x,m.z-stand.position.z)<28;
+  if(near&&time>=nextLaserBoard)nextLaserBoard=time+(onLaserBoard()===false?1:35);
   let beam=null;
   for(const a of others.values()){
    a.laserVisible=false;
@@ -1105,7 +1107,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    // gaze through a turn or a sidestep until the player lowers it.
    const plaza516=!room&&Math.abs(m.x-22)<12&&m.z< -11;
    const lookUp=!surf.patrol.riding&&!room&&(plaza516||!surf.wet&&pitch<-.14||Math.abs(m.x)<23&&m.z<2&&Math.cos(yaw)>.22);
-   pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?-1.21:-.14,.96+.44*rail);
+   const arcadeView=!room&&!surf.wet&&m.z>=65.9&&m.z<=96&&Math.abs(m.x)<8.5;
+   pitch=clamp(pitch+dy,surf.sea.depth>.1?-1.1:lookUp?-1.21:-.14,arcadeView?1.32:.96+.44*rail);
    const s=Math.sin(yaw),c=Math.cos(yaw);let ax=x*c-z*s,az=x*s+z*c;
    const streetScene=streetTraffic.get(scene);
    const traffic=!room&&!surf.wet&&streetScene;
@@ -1529,6 +1532,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     return ()=>current.cancel()
    },
    laserPeer661,
+   laserLeader662:leader=>fair.stand('laser').userData.laser.leader(leader),
    court(id){
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');
     return current=enterCourt(id,fair.stand(id),player,cam,()=>{current=null;boom=0},v=>send518({t:'laser661',v}))

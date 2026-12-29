@@ -15,7 +15,7 @@ export function attachLaser(scene,kit){
 }
 const pi=Math.PI,both=[-1,1],steel='metal:#8eb6db',gold='metal:#ffaf3f',
  navy='paint:#111633',black='rubber:#0b1222',gunmetal='metal:#38477c',
- cobalt='paint:#273e85',purple='paint:#763edf',pink='paint:#eb3986',
+ cobalt='paint:#273e85',
  cyan='glow:#0bdfff',lilac='glow:#ac65ff',white='glow:#e1faff',
  red='glow:#ff0b35',amber='glow:#ffc84a';
 
@@ -29,46 +29,56 @@ function screen(parent,name,g,w,h,y,z,power){
  face.name=name;face.position.set(0,y,z);parent.add(face);
  return ink
 }
-function marquee(arch,width){
- const g=signCanvas(768,240).getContext('2d'),bg=g.createLinearGradient(0,0,0,240);
- bg.addColorStop(0,'#340f68');bg.addColorStop(.6,'#120f39');bg.addColorStop(1,'#101932');
- g.fillStyle=bg;g.fillRect(0,0,768,240);
- g.lineWidth=2;g.strokeStyle='#c5d1fc1a';for(let i=-11;i<=11;i++){
-  g.beginPath();g.moveTo(384,30);g.lineTo(384+i*67,240);g.stroke()
- }
- for(const d of both){
-  g.save();g.translate(384+d*303,19);g.scale(d,1);
-  for(const [x,y,c] of [[5,8,'#d72086'],[0,0,'#ffce5e']]){
-   g.fillStyle=c;g.beginPath();
-   for(const [a,b] of [[-10,0],[46,0],[9,41],[41,41],[-42,122],[-9,61],[-48,61]])g.lineTo(a+x,b+y);
-   g.fill()
-  }
-  g.restore()
- }
- g.textAlign='center';g.font='italic 1000 151px sans-serif';
- g.fillStyle='#c02292';letter(g,'LASER',384,87,460,103,g.fillStyle);
- const shine=g.createLinearGradient(0,23,0,138);
- shine.addColorStop(0,'white');shine.addColorStop(.56,'#79fcff');shine.addColorStop(.57,'#2ca1fc');shine.addColorStop(1,'#9cf4ff');
- g.fillStyle=shine;letter(g,'LASER',384,78,460,103,g.fillStyle);
- g.font='italic 1000 81px sans-serif';g.fillStyle='#fff4ba';letter(g,'CHALLENGER',384,185,666,59,g.fillStyle);
- screen(arch,'Laser Challenger • entry',g,width,.80,3.01,-.047,.83)
-}
 function scorePanel(root,width){
- const c=signCanvas(640,152).getContext('2d'),ink=screen(root,'Laser Challenger • live scores',c,width,.606,2.947,-6.735,.98);
- let last=-1,number=-1;
- return (score,wave)=>{
-  if(last===score&&number===wave)return;
-  last=score;number=wave;
-  c.fillStyle='#060a21';c.fillRect(0,0,640,152);
-  for(let i=0;i<2;i++){
-   const x=320*i,accent=i?'#7df4ff':'#ffcc58',text=i?'WAVE':'SCORE';
-   c.fillStyle=i?'#10214a':'#2b1644';c.fillRect(x+5,6,310,140);
-   c.fillStyle=accent;c.fillRect(x+6,8,308,6);c.fillRect(x+6,138,308,6);
-   c.textAlign='center';c.font='900 51px sans-serif';letter(c,text,x+88,76,137,73,c.fillStyle);
-   c.font='bold 118px monospace';c.fillStyle='#fff9ee';
-   letter(c,String(i?wave:score).padStart(2,'0'),x+236,76,128,94,c.fillStyle)
+ const c=signCanvas(800,282,true).getContext('2d');
+ const ink=screen(root,'Laser Challenger • leaderboard and live score',c,width,1.22,3.225,-6.702,.72);
+ let score=0,wave=0,leader=null,portrait=null,portraitURL='',revision=0;
+ function paint(){
+  c.fillStyle='#0b1727';c.fillRect(0,0,800,282);
+  c.fillStyle='#14283a';c.fillRect(9,9,782,188);
+  c.fillStyle='#b78b50';c.fillRect(10,195,780,2);
+  c.fillStyle='#f0ce98';c.textAlign='left';c.font='800 29px system-ui';
+  letter(c,'LASER LEADERBOARD',400,43,710,32,c.fillStyle);
+  if(leader){
+   c.save();c.beginPath();c.arc(84,121,50,0,2*pi);c.clip();
+   c.fillStyle='#203e53';c.fillRect(34,71,100,100);
+   if(portrait){
+    const w=portrait.naturalWidth,h=portrait.naturalHeight,side=Math.min(w,h);
+    c.drawImage(portrait,(w-side)/2,(h-side)/2,side,side,34,71,100,100)
+   }else{
+    c.textAlign='center';c.fillStyle='#efd8ac';c.font='800 54px system-ui';c.fillText('1',84,141)
+   }
+   c.restore();c.strokeStyle='#ca9e5c';c.lineWidth=3;c.beginPath();c.arc(84,121,51,0,2*pi);c.stroke();
+   c.font='800 46px system-ui';
+   letter(c,leader.name,458,111,568,44,'#fff4e3');
+   c.font='700 27px system-ui';
+   letter(c,leader.waves+(leader.waves===1?' wave cleared':' waves cleared'),458,153,560,30,'#e4c698')
+  }else{
+   c.font='700 43px system-ui';letter(c,'No scores yet',400,132,720,38,'#fff4e3')
   }
+  c.font='750 25px system-ui';
+  letter(c,'SCORE',108,241,126,26,'#d5c4aa');
+  letter(c,'WAVE',501,241,118,26,'#d5c4aa');
+  c.font='800 51px monospace';
+  letter(c,String(score).padStart(2,'0'),272,243,154,48,'#f9f4e9');
+  letter(c,String(wave).padStart(2,'0'),661,243,153,48,'#f9f4e9');
   ink.map.needsUpdate=true
+ }
+ return {
+  score(value,n){if(value!==score||n!==wave){score=value;wave=n;paint()}},
+  leader(record){
+   const url=record?.portrait||'';
+   if(record?.name===leader?.name&&record?.waves===leader?.waves&&url===portraitURL)return;
+   if(record?.name!==leader?.name||url!==portraitURL)portrait=null;
+   leader=record;portraitURL=url;const request=++revision;
+   if(url&&!portrait){
+    const image=new Image();
+    image.onload=()=>{if(request===revision){portrait=image;paint()}};
+    image.src=url
+   }
+   paint()
+  },
+  paint
  }
 }
 
@@ -134,58 +144,19 @@ function floor(root,{HALF,DEPTH,FLOOR}){
  return mirror
 }
 
-function portal(b,entry,half){
- const w=half*2;
- // Split satin-steel trusses outside the play lanes. The entry gantry
- // folds out of the overhead play view along with its cabinet marquee.
- const z=entry?-.225:-6.862,h=entry?3.45:3.36;
- b.caster(false);
+function gantry(b,half){
+ const width=half*2,z=-6.89;
+ const frame='metal:#33465a',bronze='metal:#9b7c53';
+ b.caster(true);
  for(const side of both){
-  const x=side*(half+.065);
-  for(const j of both){
-   b.tube(x,.16,z+j*.094,x,h,z+j*.094,.041,.041,steel,8);
-   b.tube(x-side*.053,.35,z+j*.09,x-side*.053,2.55,z+j*.09,.014,.014,j<0?lilac:cyan,6)
-  }
-  for(let i=0;i<8;i++){
-   const u=i%2?.084:-.084,y=.355+.273*i;
-   b.tube(x,y,z-u,x,y+.273,z+u,.024,.024,i%2?purple:gunmetal,6);
-   b.box(x,y,z,.165,.041,.241,gunmetal)
-  }
-  for(const y of [.244,.48,2.452,3.365]){
-   b.box(x,y,z,.178,.135,.263,navy);
-   b.box(x,y+.018,z,.182,.034,.269,y===.244?amber:cyan)
-  }
-  for(let j=0;j<3;j++)b.box(x,1.114+j*.121,z+.126,.118,.044,.033,pink,0,0,.36*side);
-  const arm=side*(half-.18);
-  b.tube(x,2.182,z,arm,2.583,z,.07,.07,cobalt,6);
-  b.tube(x,2.182,z+.076,arm,2.583,z+.076,.021,.021,lilac,6)
+  const x=side*(half-.038);
+  b.box(x,1.55,z,.16,3.05,.24,frame);
+  b.box(x,1.55,z+.133,.033,2.95,.022,bronze);
+  b.box(x,.19,z,.27,.25,.36,frame);
  }
- b.caster(!entry);
- b.box(0,3.01,z,w+.14,.916,.19,navy);
- b.caster(false);
- for(const d of both){
-  b.box(0,3.01+.433*d,z+.103,w-.03,.055,.075,cobalt);
-  b.box(0,3.01+.439*d,z+.146,w-.18,.024,.022,d>0?lilac:cyan);
-  b.box(d*(half-.064),3.005,z+.13,.078,.816,.082,gunmetal);
-  for(let i=0;i<7;i++)b.box(d*(half-.064),2.697+i*.107,z+.177,.05,.061,.018,i%2?cyan:lilac)
- }
- if(!entry)return;
- for(const d of both){
-  // Angular fins frame the marquee without protruding over the walkway.
-  for(let i=0;i<3;i++){
-   const x=d*(.836+.231*i),y=3.639-.093*i;
-   b.box(x,y,z,.228,.465,.14,i%2?purple:cobalt,0,0,-d*.56);
-   b.box(x,y+.028,z+.075,.146,.316,.018,i%2?lilac:cyan,0,0,-d*.56)
-  }
-  b.tube(0,3.969,z,d*.94,3.471,z,.069,.069,gunmetal,8);
-  b.tube(0,3.969,z+.072,d*.94,3.471,z+.072,.021,.021,lilac,6)
- }
- for(let i=0;i<4;i++)b.box(0,3.527+i*.094,z,1.32-i*.301,.046,.115,i%2?purple:pink);
- b.torus(0,3.78,z+.101,.202,.029,gold,0,0,0,20);
- b.torus(0,3.78,z+.101,.143,.017,cyan,0,0,0,16);
- b.tube(0,3.78,z+.067,0,3.78,z+.107,.064,.079,lilac,10)
+ b.box(0,3.225,z,width+.06,1.29,.26,frame);
+ b.box(0,3.872,z+.085,width+.08,.045,.23,bronze);
 }
-
 function rail(b){
  b.box(0,.03,0,.163,.119,.502,navy);
  b.box(0,.097,0,.144,.038,.476,gunmetal);
@@ -197,37 +168,28 @@ function rail(b){
   b.box(0,.033,.197*d,.179,.061,.038,gunmetal)
  }
 }
-function staticDeck(b,{HALF,LANE,FLOOR,MARK}){
+function staticDeck(b,{HALF,FLOOR}){
  const width=2*HALF;
  b.box(0,.06,-3.5,width+.27,.12,6.992,navy);
  b.caster(false);
  b.box(0,.13,-3.5,width+.22,.019,6.981,gunmetal);
- for(let i=-1;i<=1;i++){
-  const x=i*LANE;
-  for(const d of both){
-   b.box(x+d*.36,FLOOR+.003,MARK,.021,.004,.432,gold);
-   for(const j of both)b.box(x+d*.285,FLOOR+.004,MARK+.21*j,.176,.005,.023,amber)
-  }
- }
  for(const d of both)for(let i=0;i<13;i++){
   b.repeat('Magnetic guide',d*(HALF+.065),FLOOR,-.334-.528*i,0,rail)
  }
  b.box(0,.076,-.021,2.739,.079,.035,gold);
  for(let i=-12;i<=12;i++)b.box(i*.107,.078,-.012,.044,.073,.022,black,0,0,-.392);
- // Flush laser slit and a backlit glass wall behind the court.
+ // A quiet equipment wall with matte panels and a flush beam slot.
  b.caster(true);
- b.box(0,1.31,-6.941,width+.12,2.37,.10,navy);
+ b.box(0,1.40,-6.945,width-.10,2.61,.14,'paint:#243545');
  b.caster(false);
- for(let row=0;row<12;row++){
-  const y=.25+row*.17,fade=1-row/14;
-  b.box(0,y,-6.875,width-.26,.13,.013,row<4?gunmetal:cobalt);
-  if(row%3===0)b.box(0,y+.055,-6.854,width*(.96-.15*fade),.011,.012,row<5?lilac:cyan)
+ b.box(0,1.24,-6.859,width-.56,1.88,.032,'paint:#182838');
+ b.box(0,.32,-6.827,width-.75,.11,.061,black);
+ for(const side of both){
+  b.box(side*(HALF-.43),1.27,-6.819,.47,1.31,.044,'paint:#314454');
+  for(let row=0;row<6;row++)
+   b.box(side*(HALF-.43),.83+row*.16,-6.79,.32,.027,.018,'paint:#142332')
  }
- for(const h of [.34,1.65]){
-  b.box(0,h,-6.826,width-.16,.087,.103,black);
-  b.box(0,h,-6.771,width-.36,.027,.009,red)
- }
- portal(b,false,HALF)
+ gantry(b,HALF)
 }
 
 // One four-slot batch covers either one full-width horizontal beam or the
@@ -301,10 +263,8 @@ function beamKit(kit,{HALF,LANE}){
  return rig
 }
 export function laserMachine(scene,root,k,bounds){
- const state=scene[bay]??={},front=new T.Group();
- front.name='Laser Challenger • gateway';root.add(front);
- const reflections=floor(root,bounds),score=scorePanel(root,2*bounds.HALF-.35);
- score(0,0);marquee(front,2*bounds.HALF-.29);
+ const state=scene[bay]??={},reflections=floor(root,bounds),display=scorePanel(root,2*bounds.HALF-.24);
+ display.paint();
  const mounts=[];let build;
  function mount(){
   const kit=state.kit,finishes=new Map();
@@ -328,21 +288,20 @@ export function laserMachine(scene,root,k,bounds){
    mesh.material=finishes.get(base);
    mesh.onBeforeRender=()=>{mesh.material.emissiveIntensity=base.emissiveIntensity}
   }
-  for(const [key,parent,make] of [['runway',root,staticDeck],['entry arch',front,b=>portal(b,true,bounds.HALF)]]){
-   const b=kit.build('Laser Challenger • '+key,k.x,pierY,k.z);
-   make(b,bounds);
-   const part=b.finish();part.traverse(neon);part.position.set(0,0,0);parent.add(part)
-  }
+  const b=kit.build('Laser Challenger • runway',k.x,pierY,k.z);
+  staticDeck(b,bounds);
+  const part=b.finish();part.traverse(neon);part.position.set(0,0,0);root.add(part)
+
   build=beamKit(kit,bounds);
   for(const init of mounts)init();mounts.length=0
  }
  if(state.kit)mount();else state.mount=mount;
  return {
-  active(v){
-   front.visible=!v;score(0,0);
+  active(){
+   display.score(0,0);
    for(const p of reflections)p.y=-1
   },
-  score,
+  score:display.score,leader:display.leader,
   carriage(parent,i){
    let draw;
    if(build)draw=build(parent);else mounts.push(()=>{draw=build(parent)});

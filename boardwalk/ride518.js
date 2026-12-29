@@ -1,6 +1,6 @@
 import {boardWater25} from './board-water25.js';
 import {support,jumps,lip,heave} from './jet-course-layout.js';
-import {terrain,bridgeClear,tables,onTrack62} from './terrain518.js';
+import {terrain,bridgeClear,bridgeUV,bridgeJump,C as bridgeCos,S as bridgeSin,tables,onTrack62} from './terrain518.js';
 import {courses,beside} from './courses518.js';
 const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65&&(onTrack62(x,z)||beside(courses.atv.entry,x,z,2.73));
 import {shoreDepth} from './shore-depth20.js';
@@ -127,6 +127,9 @@ function powered(s,gas,boost,jet){
  const turnLoad=signed(s.rate*v/(jet?9:10));
  s.lean=close(s.lean,turnLoad,7.4)
 }
+function liftQuad(s,ground,vy){
+ s.air=true;s.airTime=0;s.y=ground;s.vy=vy;s.takeoffs++;s.spring=0
+}
 function quad(s,ramps){
  const road=ramps===tables,S=sin(s.yaw),C=cos(s.yaw);
  const height=(x,z)=>road?terrain(x,z,s.y):rampHeight(x,z,ramps);
@@ -137,15 +140,19 @@ function quad(s,ramps){
  const slope=clamp((front-rear)/1.27,-.74,.74);
  const roll=(height(s.x+.38*C,s.z+.38*S)-height(s.x-.38*C,s.z-.38*S))/.76;
  let tilt=-atan2(slope,1);
+ if(road&&!s.air&&ground>4.28){
+  const [u,v]=bridgeUV(s.x,s.z);
+  const along=-(s.vx*bridgeCos-s.vz*bridgeSin)*Math.sign(u),passed=bridgeJump.lip-abs(u);
+  if(passed>=0&&passed<along*STEP&&along>4.5&&abs(v)<bridgeJump.shoulder)
+   liftQuad(s,ground,along*bridgeJump.slope)
+ }
  if(!s.air)for(const q of ramps){
   const d=(s.x-q.lip)*q.side,along=s.vx*q.side;
   if(d<0||d>=along*STEP||along<1.7||abs(s.z-q.z)>q.width*.5)continue;
-  s.air=true;s.airTime=0;s.y=ground;
   // A takeoff uses the actual 1.43 lip derivative of the sculpted
   // dirt. A glancing approach or feathered edge gives less vertical lift.
   const slopeAtLip=road?1.43*clamp(ground/q.height,0,1):1;
-  s.vy=along*q.height/q.length*slopeAtLip;
-  s.takeoffs++;s.spring=0;break
+  liftQuad(s,ground,along*q.height/q.length*slopeAtLip);break
  }
  s.ramp=ground>.001;
  if(s.air){

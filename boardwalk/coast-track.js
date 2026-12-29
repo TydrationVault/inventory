@@ -1,5 +1,5 @@
 import {pitCurve} from './garage-layout.js';
-import {terrain,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle,bermEdge} from './terrain518.js';
+import {terrain,deck,bridgeJump,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle,bermEdge} from './terrain518.js';
 import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
 import {courses,ramps518,beside} from './courses518.js';
@@ -309,9 +309,18 @@ function bridge(b){
   }
  }
  b.caster(false);
- for(let j=0;j<36;j++){
-  const u=-6+(j+.5)/3;
-  beam(b,at(u,-4.2,3.893),at(u,4.2,3.893),.073,.326,[oak,pine,'wood:#bc7e43','wood:#df9d63'][j%4])
+ const rows=[-bridgeJump.start,-bridgeJump.lip,bridgeJump.lip,bridgeJump.start];
+ for(let range=1;range<rows.length;range++){
+  const start=rows[range-1],end=rows[range],length=Math.ceil((end-start)*3.4);
+  for(let j=0;j<length;j++){
+   const u=start+(end-start)*j/length,U=start+(end-start)*(j+1)/length;
+   const from=deck(u)-.008,to=deck(U)-.008;
+   b.quad(at(u,-4.21,from),at(U,-4.21,to),at(U,4.21,to),at(u,4.21,from),[oak,pine,'wood:#bc7e43','wood:#df9d63'][j%4]);
+   for(const side of both){
+    const v=4.21*side;
+    b.quad(at(u,v,3.84),at(U,v,3.84),at(U,v,to),at(u,v,from),timber)
+   }
+  }
  }
  for(const s of both){
   const v=4.05*s;

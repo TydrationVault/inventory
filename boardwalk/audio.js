@@ -143,7 +143,7 @@ export function soundscape(signal,settings,ctx,places=null){
   if(menu&&!settings.muted&&settings.music)resume()
  }
  const loops=new Map(),loading=new Set(),retryAt=new Map();
- const hallTheme='breakwater5165';
+ const hallTheme='breakwater5165',atvTheme='atv-course662';
  let arenaMode='',resumeHall=0;
  // The hall shares the unlocked Boardwalk AudioContext. The fight engine
  // owns its own music while in combat, including a 500 ms fade on return.
@@ -174,7 +174,7 @@ export function soundscape(signal,settings,ctx,places=null){
    loops.set(key,{src,bus,target:0,until:t+4});src.start()
   }
   for(const [id,l] of loops){
-   const target=id===key?volume*(key==='tiki-reggae'?.84:key===hallTheme?.5:key==='atv-course656'?.74:key==='surf-session655'?.70:1):0;
+   const target=id===key?volume*(key==='tiki-reggae'?.84:key===hallTheme?.5:key===atvTheme?.74:key==='surf-session655'?.70:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
@@ -234,7 +234,7 @@ export function soundscape(signal,settings,ctx,places=null){
   }
   const booth=['rings','cans','hoops'].includes(game);
   const near=vicinity(x,z,outside,trainer);
-  const activityTheme=activity==='atv'?'atv-course656':activity==='surfboard'?'surf-session655':null;
+  const activityTheme=activity==='atv'?atvTheme:activity==='surfboard'?'surf-session655':null;
   const active=booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
   const level=settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100:0;
   focusKey=active;

@@ -42,7 +42,7 @@ export default [
   ...(h?[[x-.222,x+.222,-17.193,-16.755,.36,h+.36]]:[])
  ]),
  ...dockSolids,...fairSolids,...sandSolids,
- ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*5.28-.22,s*5.28+.22,z-.83,z+.83,pierY,pierY+.95])) ,
+ ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>[s*pierPlan.bench-.22,s*pierPlan.bench+.22,z-.83,z+.83,pierY,pierY+.95])) ,
  ...pierPiles.map(([x,z])=>[x-.18,x+.18,z-.18,z+.18,0,1.96]),
  // Match the stage rim with narrow world-space strips. The deck
  // itself is never a landing zone. Extend its back to the rail to close

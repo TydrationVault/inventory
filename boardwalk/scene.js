@@ -12,7 +12,7 @@ import {buildPromenade} from './coast-promenade.js';
 import {attachLaser} from './coast-laser.js';
 import {attachCarnival} from './coast-fair.js';
 import {buildCounters} from './coast-counters.js';
-import {pierPlan,wheelStand} from './layout.js?v=0728212e06';
+import {pierPlan,trainerDeck,wheelStand} from './layout.js?v=0728212e06';
 import {buildLighthouse} from './coast-lighthouse.js';
 import {buildPier} from './coast-pier.js';
 import {mobile} from './coast-performance.js';
@@ -439,7 +439,7 @@ export async function coast(scene,renderer,signal){
   float silver=pow(moonLine,91.)*pow(1.-gaze,3.)*(.027+1.31*gold+.31*ridge);
   vec3 blue=color*vec3(.128,.226,.411)+(1.-solar)*vec3(.47,.71,1.)*(.245*pow(moon,21.)+.86*pow(moon,390.)+silver);
   float rim=abs(length(q-vec2(0.,${centerZ}.))-${hubRadius}.);
-  float halfWidth=q.x<0.&&abs(q.y-93.1)<2.5?${pierPlan.laserEdge}:${pierPlan.edge};
+  float halfWidth=q.x<0.&&abs(q.y-93.1)<2.5?${pierPlan.laserEdge}:q.x>0.&&q.y>${trainerDeck.start}&&q.y<${trainerDeck.end.toFixed(1)}?${trainerDeck.edge}:${pierPlan.edge};
   float edge=abs(abs(q.x)-halfWidth)+max(0.,abs(q.y-81.)-15.);
   float lightpool=min(min(rim,edge),max(0.,length(q-vec2(${lightStation.x.toFixed(1)},${lightStation.z.toFixed(1)}))-3.6));
   vec2 shoal=q-vec2(${lightStation.x.toFixed(1)},${lightStation.z.toFixed(1)});

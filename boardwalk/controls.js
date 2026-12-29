@@ -420,7 +420,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   syncAtvPrefs();
   if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}
   onAtv=atv;noBoost=atv;
-  let stickX=0,stickY=0;
+  let stickX=0;
   padCarve=analog=false;
   const blocked=paused||blurred||document.hidden||!!document.activeElement?.closest?.('input,textarea,select,[contenteditable=true]');
   let jogClick=false;
@@ -463,7 +463,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
     crouch=false;holdStart=null;autoRun=true;indicate();
     visit()?.say?.('Auto-sprint on · Steer with the right stick. Move the left stick or press '+BWPad.prompt('jog',pad)+' to cancel.',2800)
    }
-   if(atv){stickX=j;stickY=k}
+   if(atv){[stickX]=radial(a[0],0,d)}
    else if(!running){
     if(wasRunning||!centred||jogHeld)disarm();
     analog=!vehicle&&!thumb&&!mx&&!my&&!centred;
@@ -480,7 +480,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
   }
   if(atv){
-   const drive=readAtvInput(atvKeys,atvButtons,pad,stickX,stickY,x,y);
+   const drive=readAtvInput(atvKeys,atvButtons,pad,stickX,x,y);
    const values=[drive.steer,-drive.gas,clamp(rx,-1,1),clamp(ry,-1,1)*(s.invertY?-1:1),0,0];
    rx=ry=0;jump=false;
    return values

@@ -1,7 +1,7 @@
 // Lights use exactly the same deck coordinates as collision. Reserve the full
 // roof and sign envelopes before solving any railing run, in either direction.
 import {pierY,promenadeBack,promenadeY,rampHeight,flights} from './promenade-layout.js';
-import {approachLamps,pierPlan,fairSolids,vaultCenter} from './layout.js?v=0728212e06';
+import {approachLamps,pierPlan,trainerDeck,fairSolids,vaultCenter} from './layout.js?v=0728212e06';
 import {amenitySolids,amenityRoofs,viewers,pierScopes} from './amenity-layout.js';
 import {welcome,sandSign,marquee} from './beach.js?v=7f56554600';
 import {swimLadders} from './courses518.js';
@@ -19,14 +19,14 @@ export const keepOpen=[
  // Mack’s overhead mission sign at Z=54.63 needs both pier edges clear
  // from the rescue path and the beach, even after automatic pole shifts.
  [-3.4,3.4,49.3,60.7,2.8,6.6],
- ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>footprint(5.28*s,z,pierY,.22,.83,.95))),
+ ...[-1,1].flatMap(s=>[73,s>0?80.2:81].map(z=>footprint(pierPlan.bench*s,z,pierY,.22,.83,.95))),
  ...[...viewers,...pierScopes].map(p=>footprint(p.x,p.z,p.y,.672,.974,2)),
  footprint(welcome.x,welcome.z,0,1.516,1.595,4.3),
  footprint(sandSign[0],sandSign[1]-1,0,marquee.width/2+.68,2.196,marquee.y+marquee.height/2+.27),
  footprint(vaultCenter.x,vaultCenter.z,pierY,3.81,2.38,6.75),
  // Canopy valances extend past the solid back corners.
  ...[-1,1].flatMap(s=>(s<0?[69,77,85,93]:[69,77,83,93]).map(z=>
-  footprint(s*(z===93&&s<0?6.9:4.7),z,pierY,z===93&&s<0?3.79:1.65,z===93&&s>0?3.05:z===83?1.972:2.502,z===93&&s>0?6.32:5.4)))
+  footprint(s*(z===93?s<0?pierPlan.front+3.5:trainerDeck.front+1.3:pierPlan.front+1.3),z,pierY,z===93&&s<0?3.79:1.65,z===93&&s>0?3.05:z===83?1.972:2.502,z===93&&s>0?6.32:5.4)))
 ];
 reserved.place('Structures, signs and pedestrian access',keepOpen);
 export const poleBox=([x,z,h,H])=>[x-.125,x+.125,z-.125,z+.125,h,H+.136];
@@ -52,7 +52,7 @@ export const pierStrings=approachLamps.map(z=>[-1,1].map(side=>
   const h=rampHeight(z+d);
   return [side*pierPlan.lamp,z+d,h,h+4.879]
  },2.5)));
-const fair=(s,z,x=5.84)=>reserve('Carnival '+s+' '+z,d=>z+d>=66.217&&z+d<=99.156&&[s*x,z+d,pierY,pierY+5.881],3);
+const fair=(s,z,x=pierPlan.edge-.31)=>reserve('Carnival '+s+' '+z,d=>z+d>=66.217&&z+d<=99.156&&[s*x,z+d,pierY,pierY+5.881],3);
 export const gameStrings=[
  [fair(-1,66.326),fair(1,66.326)],
  [fair(-1,73),fair(1,73)],

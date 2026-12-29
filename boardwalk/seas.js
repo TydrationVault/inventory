@@ -3,7 +3,7 @@ import {onPierStairs} from './promenade-layout.js';
 import {shoreDepth,swimDepth,waterline as shore} from './shore-depth20.js';
 import {jumps} from './jet-course-layout.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
-import {pierPlan,arcadePiles} from './layout.js?v=0728212e06';
+import {pierPlan,arcadePiles,trainerDeck} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {swimLadders,courses,beside} from './courses518.js';
 import {charterHulls,charterDeck,marinaDeck,fingers} from './fishing-route5166.js?v=18cdd21ccb';
@@ -26,6 +26,7 @@ const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
 export function rideWater(x,z,kind){
  if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>far-1||distance(x,z)<radius+1.55)return false;
  if(z<100&&Math.abs(x)<(z<64.5||z>97.5?pierPlan.stem+1.49:pierPlan.edge+1.49)||
+  x>0&&x<trainerDeck.edge+1.49&&z>trainerDeck.start-1.49&&z<trainerDeck.end+1.49||
   z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
  if(x> -74.1&&x< -62&&z<64.1)return false;
  // The rental leaves the first slip parallel to the finger docks.

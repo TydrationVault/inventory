@@ -31,7 +31,7 @@ export function laserStand517(scene,k){
  shadow.rotation.x=-Math.PI/2;shadow.visible=false;root.add(shadow);
  let active=false,previous=null,cleared=null,watching=false;
  root.userData.laser={
-  shadow,score:machine.score,active(v){active=v;watching=false;shadow.visible=v;machine.active(v);current.hide();passed?.hide();previous=cleared=null},
+  shadow,score:machine.score,leader:machine.leader,active(v){active=v;watching=false;shadow.visible=v;machine.active(v);current.hide();passed?.hide();previous=cleared=null},
   idle(time){
    if(active||watching)return;
    // The display resets just inside the front rail.
@@ -74,7 +74,7 @@ export function laserCourt517(stand,player,cam,leave,share){
   else{
    const limit=cam.aspect<.9?.86:1.14;
    orbit=clamp(orbit+dx,-limit,limit);
-   tilt=clamp(tilt+dy,-.19,.44);
+   tilt=clamp(tilt+dy,-.28,.73);
    magnify=clamp(magnify*Math.exp(dz),.68,cam.aspect<.9?1.33:1.50)
   }
   last=0;
@@ -90,14 +90,14 @@ export function laserCourt517(stand,player,cam,leave,share){
    const a=Math.atan((y-2.60)/(z-EMIT)),b=Math.atan((y-FLOOR)/(z+.32));
    const pitch=(a+b)*.5-.018;
    let tan=Math.max(Math.tan((b-a)/2)/.679,2.03/(Math.hypot(y-FLOOR,z+.40)*last));
-   const eye=pitch+tilt,h=5*Math.cos(eye);
+   const eye=Math.min(1.41,pitch+tilt),h=5*Math.cos(eye);
    focus.set(0,y-5*Math.sin(pitch),z-5*Math.cos(pitch)-.95*Math.abs(Math.sin(orbit)));
    cam.position.set(Math.sin(orbit)*h,focus.y+5*Math.sin(eye),focus.z+Math.cos(orbit)*h);
    stand.localToWorld(focus);stand.localToWorld(cam.position);
    cam.lookAt(focus);cam.updateMatrixWorld();
-   for(const x of [-HALF,HALF])for(const [y,z] of [[FLOOR,-.48],[FLOOR,-6.92],[3.32,-6.92]]){
+   for(const x of [-HALF,HALF])for(const [y,z] of [[FLOOR,-.48],[FLOOR,-6.92],[3.87,-6.92]]){
     stand.localToWorld(corner.set(x,y,z)).applyMatrix4(cam.matrixWorldInverse);
-    if(corner.z<-.3)tan=Math.max(tan,Math.abs(corner.x)/(last*-.94*corner.z),Math.abs(corner.y)/(-.90*corner.z));
+    if(corner.z<-.3)tan=Math.max(tan,Math.abs(corner.x)/(last*-.94*corner.z),Math.abs(corner.y)/(-(y>3?.73:.90)*corner.z));
    }
    cam.zoom=magnify;cam.fov=360/Math.PI*Math.atan(tan);
    cam.updateProjectionMatrix()
@@ -249,6 +249,7 @@ header b{font:800 clamp(15px,4.6cqw,22px)/1.2 Georgia,serif;color:var(--gold)}
 #leaderboard h1{margin:0;flex:1}#leaderboard button{padding:0 12px}#leaderboard ol{list-style:none;margin:12px 0 0;padding:0}
 #leaderboard li{display:grid;grid-template-columns:2.1em 1fr auto;gap:8px;padding:7px 4px;border-top:1px solid #9defff2e;font-variant-numeric:tabular-nums}
 #leaderboard li[aria-current]{color:var(--mint)}#leaderboard li span{overflow-wrap:anywhere}
+#leaderboard li:first-child img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid #c89e69;vertical-align:middle;margin-right:8px}
 #look{font-size:12px;text-align:center;padding:4px 8px;background:var(--navy);border:var(--edge);border-radius:11px;justify-self:center;pointer-events:none}
 main[data-look]{cursor:grab}main[data-look="free"]{cursor:crosshair}
 #score{font-size:22px;line-height:1.15;color:var(--mint);display:block;text-align:center}
@@ -375,8 +376,12 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
    for(const row of Array.isArray(rows)?rows:[]){
     const li=document.createElement('li');
     if(row.you)li.setAttribute('aria-current','true');
-    for(const value of [row.position,row.name,row.waves+' waves']){
-     const span=document.createElement('span');span.textContent=String(value);li.append(span)
+    for(const [i,value] of [row.position,row.name,row.waves+(row.waves===1?' wave':' waves')].entries()){
+     const span=document.createElement('span');
+     if(i===1&&row.portrait){
+      const image=document.createElement('img');image.alt='';image.src=row.portrait;span.append(image)
+     }
+     span.append(String(value));li.append(span)
     }
     $('#boardRows').append(li)
    }
@@ -517,7 +522,7 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
   padZ=button(12)?-1:button(13)?1:y;
   const [u,v]=radial(g.axes?.[2]||0,g.axes?.[3]||0,deadzone);
   const zoom=Number(!!bindings.pressed?.('zoomin',g))-Number(!!bindings.pressed?.('zoomout',g));
-  if(u||v||zoom)aimView(-u*dt*1.85*sensitivity('stick'),-v*dt*1.36*sensitivity('stick'),zoom*dt*.78);
+  if(u||v||zoom)aimView(-u*dt*1.85*sensitivity('stick'),v*dt*1.36*sensitivity('stick'),zoom*dt*.78);
   const a=['intro','over'].includes(mode)?button(0):j;
   const records=!!bindings.pressed?.('bag',g);
   if(pad&&g.index===pad.id){
@@ -619,11 +624,11 @@ export function playLaser517({container,close,cue,onStart,onFinish,onShot,onBoar
  listen(surface,'pointermove',e=>{
   if(drag?.id===e.pointerId){
    const factor=(drag.touch?.0048:.0037)*sensitivity(drag.touch?'touch':'mouse');
-   aimView((drag.x-e.clientX)*factor,(drag.y-e.clientY)*factor);
+   aimView((drag.x-e.clientX)*factor,(e.clientY-drag.y)*factor);
    drag.x=e.clientX;drag.y=e.clientY
   }else if(freeLook&&e.target===surface&&e.pointerType==='mouse'){
    const factor=.0037*sensitivity('mouse');
-   aimView(-e.movementX*factor,-e.movementY*factor)
+   aimView(-e.movementX*factor,e.movementY*factor)
   }
  });
  for(const type of ['pointerup','pointercancel','lostpointercapture'])
