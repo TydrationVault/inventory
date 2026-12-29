@@ -226,6 +226,7 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete){
   if(frame!==g.frame17){
    g.frame17=frame;
    rig.sample(g,t);
+   if(g.punchReturn667)rig.crown(g.crownLocal671??=new T.Vector3());
    const start=slot*row*4;
    const blink=distance<medium&&(t+g.id*.723)%(3.27+.31*(g.id%5))<.106;
    for(const {x,mesh,offset,pigment} of parts){

@@ -6,6 +6,8 @@ import {swimPath24} from './mission-route24.js';
 export const flightSeconds=3.55;
 export const chaseSpeed670=8.20;
 export const swimSpeed670=3.6;
+export const pursuitSwim671=14.2;
+export const sprintStride671=3.28;
 const tide=.045;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const exits=[-95,-82,-75,-47,-41,-34,-29,-22,-15,-9,9,16,25,38,47,55,59,72,79,86];
@@ -30,10 +32,11 @@ export function returnPath(){
   for(const p of path){length+=gap(from,p);from=p}
   return length
  };
- return (from,to,swimming)=>{
+ return (from,to,swimming,exact=false)=>{
   const dist=gap(from,to);
-  const x=to.x+(from.x-to.x)*Math.min(1,1.19/(dist||1));
-  const z=to.z+(from.z-to.z)*Math.min(1,1.19/(dist||1));
+  const offset=exact?0:Math.min(1,1.19/(dist||1));
+  const x=to.x+(from.x-to.x)*offset;
+  const z=to.z+(from.z-to.z)*offset;
   const floor=land.valid(x,z,to.y);
   const goal=floor&&Math.abs(floor[0]-to.y)<.25?{x,y:floor[0],z}:to;
   if(!swimming)return guide.shortest(from,goal)||[];

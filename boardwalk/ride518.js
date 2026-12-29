@@ -221,6 +221,11 @@ function wipeout(s){
  s.mode=2;s.wipe=1.57;s.stance=0;s.air=false;s.vy=0;
  s.vx=s.vz=s.speed=s.slip=0;s.falls++
 }
+export function wipeByVisitor671(s){
+ if(s?.kind!=='surfboard'||s.boardStep||s.mode===2)return false;
+ wipeout(s);s.wipe=2.22;
+ return true
+}
 // A stroke must already be moving the board shoreward as the face arrives.
 // Dynamics use the same signed crest distance, tangent and height as the mesh.
 const face61={};

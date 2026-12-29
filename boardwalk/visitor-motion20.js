@@ -3,6 +3,7 @@
 // projected position, render visibility or the player's camera swing.
 import {valid,surface} from './land.js?v=2612271115';
 import {chaseSpeed670,flightSeconds,swimSpeed670} from './visitor-launch667.js';
+import {stepTrail671} from './visitor-trail671.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const fan=[0,.25,-.25,.55,-.55,.92,-.92,1.29,-1.29,1.64,-1.64];
@@ -41,10 +42,21 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
   }
   g.placed=true;g.heading=look;g.speed=g.vx=g.vz=0;return 0
  }
- if(g.punchWindup){g.speed=g.vx=g.vz=0;return 0}
+ const route=g.punchReturn667;
+ if(route?.network){
+  const q=route.network,dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;
+  const a=Math.hypot(dx,dy,dz)>7?1:1-Math.exp(-dt*16);
+  p.set(p.x+dx*a,p.y+dy*a,p.z+dz*a);
+  g.heading+=delta(q.heading,g.heading)*(1-Math.exp(-dt*17));
+  g.vx=dx*a/dt;g.vz=dz*a/dt;g.speed=q.speed;
+  route.up=dy*a/dt;route.airAge=route.air?(route.airAge||0)+dt:0;
+  return g.speed
+ }
+ const followsThrough=g.punchReturn667?.attackFollow;
+ if(g.punchWindup&&!followsThrough){g.speed=g.vx=g.vz=0;return 0}
  // Keep the knocked-back visitor on supported ground and clear of the crowd.
  const n=g.nudge25;
- if(n){
+ if(n&&!followsThrough){
   if(n.launch){
    const u=clamp(n.age/flightSeconds,0,1);
    const dx=n.launch.x-n.from.x,dz=n.launch.z-n.from.z;
@@ -77,6 +89,7 @@ export function stepVisitor(g,X,Z,look,dt,crowd,locals,limit=2.38){
  if(chase){
   const route=g.punchReturn667,{goal}=route;
   if(!goal){g.speed=g.vx=g.vz=0;return 0}
+  if(route.trace)return stepTrail671(g,route,p,dt);
   if(route.swim){
    const dx=goal.x-p.x,dz=goal.z-p.z,len=Math.hypot(dx,dz),speed=Math.min(swimSpeed670,len/dt);
    if(len>.001){

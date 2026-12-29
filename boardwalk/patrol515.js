@@ -9,7 +9,7 @@ import {terrain} from './terrain518.js';
 import {tracks,tireDust} from './coast-trails.js';
 import {vehicleBody} from './coast-vehicles.js';
 import {rideWater,rentalGo} from './seas.js';
-import {createRide,driveRide,packRide,readRide,rentalSpeed} from './ride518.js';
+import {createRide,driveRide,packRide,readRide,rentalSpeed,wipeByVisitor671} from './ride518.js';
 import {waveHeight,roomTime518,surfFace} from './waves518.js';
 export {rentalSpeed};
 // Mack's beach patrol. Geometry is batched per moving part. Vehicle seats
@@ -608,6 +608,11 @@ export function patrol515(env){
   get pickup23(){return rental&&pickups[rental.pad]},
   get level518(){return state?.y||0},get vehicle(){return mount},get velocity(){return state?Math.hypot(state.vx,state.vz):0},
   boost,drive,get state(){return state},packet:()=>packRide(state),
+  visitorWipe671(){
+   if(!wipeByVisitor671(state))return false;
+   if(rental)rental.held=false;
+   changed();return true
+  },
   get stunt(){return mount==='atv'&&(state?.ramp||state?.air)?{y:state.y,tilt:state.pitch,u:Math.min(1,state.airTime)}:null},
   respawn,get resetNumber(){return resetNumber},
   get beaching19(){return !!(rental&&state?.beaching)},

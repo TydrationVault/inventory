@@ -2,6 +2,9 @@ import {BWPad} from './pad.js?v=430d7eecf9';
 import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry} from './three.js?v=18a1fb25';
 import {escapePath670,findLaunch,flightSeconds,landing,returnPath} from './visitor-launch667.js';
 import {visitorFlame670} from './visitor-flame670.js';
+import {sampleTrail671,trailWater671} from './visitor-trail671.js';
+import {directPursuit671,pursuitPath671} from './visitor-pursuit671.js';
+import {indoorVisitor671,interiorLine671,interiorPath671} from './visitor-interior671.js';
 
 const key='bw.punch.controls';
 const defaults={code:'KeyF',pad:11};
@@ -134,12 +137,13 @@ function savedDeadline(storage,now,max){
   return until
  }catch{return 0}
 }
-export function playful25({root,scene,signal,player,m,meId,others,town,audio,allowed,valid,send,canWatch=()=>true,clock=Date.now}){
+export function playful25({root,scene,signal,player,m,meId,others,town,audio,allowed,valid,send,
+  movement=actor=>actor.air?.flying?'air':'land',wetCounter=()=>{},location=()=>null,canWatch=()=>true,clock=Date.now}){
  const storage='bw.punch.superCooldown:'+meId;
  let deadline=savedDeadline(storage,clock(),cooldown);
  let walkers=[],active=null,nearby=null,nextCheck=0;
  const dust=punchDust(scene);
- const fire=visitorFlame670(scene);
+ const fire=visitorFlame670(scene),indoor=indoorVisitor671(signal,punchDust);
  const remote=new Map(),returning=new Map();
  const button=document.createElement('button');button.type='button';button.className='punch658';button.hidden=true;root.append(button);
  const title=document.createElement('span'),bindHint=document.createElement('kbd');
@@ -221,6 +225,17 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    audio.punchLine667?.('launch',g,volume);
   }
  }
+ const victimPosition=actor=>location(actor)?.point||(actor===player?m:actor.position);
+ function track(event,actor){
+  const p=victimPosition(actor);
+  if(!p)return;
+  const space=location(actor),trail=event.trail??=[];
+  sampleTrail671(trail,p,space?.air?'air':space?'land':movement(actor));
+  if(trail.length>896){
+   trail.splice(0,128);
+   if(event.cursor!=null)event.cursor=Math.max(0,event.cursor-128)
+  }
+ }
  function fall(event,age){
   event.g.nudge25.age=age;
   if(event.launch?.swim&&!event.splashed&&age>=flightSeconds){
@@ -230,87 +245,284 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   return age>=tumbleDuration(event)
  }
  function startReturn(event,victim){
-  const {g}=event,from=g.nudge25.from;
-  const route=g.punchReturn667={goal:null,swim:!!event.launch.swim};
-  returning.set(g,{victim,from,route,plan:returnPath(),path:[],recheck:0,nextYell:0})
+  const {g}=event;
+  const route=g.punchReturn667={goal:null,swim:!!event.launch.swim,place:0};
+  returning.set(g,{victim,route,plan:returnPath(),path:[],trail:event.trail||[],cursor:0,
+   recheck:0,lastSeen:clock(),synced:event.synced,slot:event.slot})
  }
- function canReach(p,q,distance){
-  if(distance<.28||distance>1.31||Math.abs(p.y-q.y)>.43)return false;
+ const distance=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
+ function canReach(p,q,dist,wet=false,space){
+  if(wet){
+   if(dist>1.72||q.y>3.4)return false;
+   for(let i=0;i<=4;i++)if(!trailWater671(p.x+(q.x-p.x)*i/4,p.z+(q.z-p.z)*i/4))return false;
+   return true
+  }
+  // Pets and passersby do not take the hit. Only actual scenery can block this reach check.
+  if(dist>1.31||Math.abs(p.y-q.y)>.43)return false;
   for(let i=1;i<5;i++){
-   const u=i/5,foot=valid(p.x+(q.x-p.x)*u,p.z+(q.z-p.z)*u,p.y);
+   const u=i/5,foot=(space?.valid||valid)(p.x+(q.x-p.x)*u,p.z+(q.z-p.z)*u,p.y);
    if(!foot||Math.abs(foot[0]-p.y)>.32)return false
   }
   return true
  }
- function retaliation(g,entry,p,q,now){
+ function retaliation(g,entry,p,q,now,space){
   const {victim,attack}=entry,age=(now-attack.at)/1000;
   const anim=g.nudge25;
-  if(age>.71&&(!attack.hit||age>2.08))return false;
+  if(attack.follow&&!attack.checked){
+   const heading=Math.atan2(q.x-p.x,q.z-p.z);
+   if(distance(q,p)>.02)attack.heading=heading;
+   entry.route.goal=chaseTarget(p,q,attack.wet,space);
+  }
+  if(age>.71&&(!attack.hit||age>2.54))return false;
   anim.age=Math.min(age,.71);
   if(attack.hit&&!attack.spoke&&age>=contactTime658+.12){
    attack.spoke=true;
-   const distance=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z);
+   const ear=location(player)?.point||m;
+   const distance=Math.hypot(ear.x-p.x,ear.y-p.y,ear.z-p.z);
    if(distance<22)audio.punchLine667?.('counter',g,Math.max(.18,1-distance/23))
   }
   if(attack.checked||age<contactTime658)return true;
-  attack.checked=true;
+  attack.checked=true;entry.route.attackFollow=false;entry.route.goal=null;
   const dx=q.x-p.x,dz=q.z-p.z,gap=Math.hypot(dx,dz);
-  if(victim.air?.flying||!canReach(p,q,gap)||dx*Math.sin(attack.heading)+dz*Math.cos(attack.heading)<gap*.71)return true;
+  const wet=entry.route.swim&&movement(victim)==='wet';
+  if(attack.wet!==wet||!wet&&(space?.air||!space&&movement(victim)!=='land')||!canReach(p,q,gap,wet,space))return true;
   attack.hit=true;
-  victim.punchRecoil669={at:now,dx:dx/gap,dz:dz/gap};
-  dust?.play(now,q,1,dx/gap,dz/gap);
-  const ear=Math.hypot(m.x-q.x,m.y-q.y,m.z-q.z);
+  const x=gap>.02?dx/gap:Math.sin(attack.heading),z=gap>.02?dz/gap:Math.cos(attack.heading);
+  attack.impact={x,z};
+  victim.punchRecoil669={at:now,dx:x,dz:z,wet,place:space?.kind||0};
+  if(wet){wetCounter(victim);audio.splash?.()}
+  else if(space)entry.impact={at:now,point:{...q},x,z};
+  else dust?.play(now,q,1,x,z);
+  const hear=location(player)?.point||m;
+  const ear=Math.hypot(hear.x-q.x,hear.y-q.y,hear.z-q.z);
   if(ear<22)audio.punch658?.(Math.max(.18,1-ear/24));
   return true
+ }
+ function reached(p,mark,route){
+  return distance(p,mark)<(mark.air?.08:.19)&&Math.abs(p.y-mark.y)<.26&&route.swim===!!mark.swim
+ }
+ function chaseTarget(p,q,wet,space){
+  const target=wet?{x:q.x,y:.045,z:q.z,swim:true}:{x:q.x,y:q.y,z:q.z};
+  const d=distance(p,target);
+  const standOff=wet?.78:.61;
+  if(d<=standOff)return {x:p.x,y:p.y,z:p.z,swim:wet};
+  const offset=standOff/d;
+  const closer={...target,x:target.x+(p.x-target.x)*offset,z:target.z+(p.z-target.z)*offset};
+  const clear=space?interiorLine671(p,closer,space.valid):directPursuit671(p,closer,wet);
+  return clear?closer:target
+ }
+ function trailRoute(entry,g,p,q,mode,now,space){
+  const {route,trail}=entry;
+  const mark=trail.at(-1);
+  const target=mode==='air'?(entry.target||trail.findLast(b=>!b.air)||mark):chaseTarget(p,q,mode==='wet',space);
+  route.trace=true;
+  if(!target)return;
+  const clear=(a,b)=>space?!b.air&&interiorLine671(a,b,space.valid):directPursuit671(a,b,route.swim);
+  // Commit to crossing the edge before considering any shortcut below it.
+  while(entry.path[0]&&reached(p,entry.path[0],route))entry.path.shift();
+  if(route.air&&entry.path.length){route.goal=entry.path[0];return}
+  if(!route.air&&!target.air&&distance(p,target)<18&&clear(p,target)){
+   entry.path.length=0;entry.target=target;route.goal=target;return
+  }
+  if(now>=entry.recheck&&(!entry.path.length||!entry.target||distance(entry.target,target)>1.5||target.swim!==entry.target.swim||g.speed<.12)){
+   entry.recheck=now+480;
+   entry.target=target;
+   const path=!target.air&&(space?interiorPath671(p,target,space.valid):pursuitPath671(entry.plan,p,target,route.swim));
+   if(path?.length){entry.path=path;entry.tracking=false}
+   else if(!entry.path.length||g.speed<.12){
+    // Footprints preserve the crossings the avatar actually used. Rejoin the
+    // latest reachable footprint on our level when live routing has no link.
+    const from=Math.max(0,entry.cursor,trail.length-240);
+    for(let i=trail.length-1;i>=from;i--){
+     const b=trail[i];
+     if(b.air||b.swim!==route.swim||distance(p,b)>18||!clear(p,b))continue;
+     entry.cursor=i;entry.path=[b];entry.tracking=true;break
+    }
+   }
+  }
+  if(entry.tracking&&!entry.path.length){
+   while(entry.cursor<trail.length-1&&reached(p,trail[entry.cursor],route))entry.cursor++;
+   const next=trail[entry.cursor];
+   if(next)entry.path.push(next)
+  }
+  // A clear diagonal into the next leg rounds corners. Keep planned
+  // takeoffs, landings and ladder stages in their original order.
+  while(!route.air&&!entry.path[0]?.air&&entry.path[1]&&distance(p,entry.path[0])<2.5&&
+    clear(p,entry.path[1]))entry.path.shift();
+  route.goal=entry.path[0]||null
+ }
+ function shareReturn(entry,g,p,now,space,done=false){
+  if(entry.victim!==player||!Number.isInteger(entry.slot))return;
+  const phase=done?4:entry.depart?3:entry.attack?.hit?2:entry.attack?1:0;
+  if(entry.lastPhase===phase&&now<(entry.nextSend||0))return;
+  entry.nextSend=now+100;entry.lastPhase=phase;
+  const {route}=entry,impact=phase===2&&entry.attack.impact;
+  const yaw=Math.atan2(Math.sin(g.heading),Math.cos(g.heading));
+  const at=space?.pack?.(p)||p;
+  send?.({t:'chase671',v:[entry.slot,phase,at.x,at.y,at.z,yaw,g.speed||0,
+   (route.swim?1:0)+(route.air?2:0),impact?impact.x:0,impact?impact.z:0,route.place]})
+ }
+ function receiveChase(id,data){
+  const victim=others.get(String(id));
+  if(!canWatch()||!victim||victim.removed||!Array.isArray(data)||data.length!==11||!data.every(Number.isFinite))return;
+  const [slot,phase,X,Y,Z,heading,speed,flags,dx,dz,place]=data,g=walkers[slot];
+  const space=location(victim);
+  if(place!==(space?.kind||0)||place!==(location(player)?.kind||0))return;
+  const {x,y,z}=space?.unpack?.({x:X,y:Y,z:Z})||{x:X,y:Y,z:Z};
+  if(!g||g===active?.g||g.superPunch668!==true)return;
+  let entry=returning.get(g);
+  if(!entry){
+   const flying=remote.get(victim);
+   if(phase===4||flying&&flying.g!==g)return;
+   delete victim.punchPose667;remote.delete(victim);
+   clearFall(g);startReturn(flying||{g,slot,synced:true,launch:{swim:!!(flags&1)}},victim);entry=returning.get(g)
+   moveVisitor(g,{x,y,z})
+  }
+  if(entry.victim!==victim||!entry.synced)return;
+  const now=clock(),route=entry.route;
+  route.place=place;
+  if(phase===4){
+   stopReturn(g,entry);return
+  }
+  entry.lastSeen=now;
+  const was=entry.net?.phase,wasAir=route.air;
+  entry.net={phase,x,y,z,heading,speed};
+  route.swim=!!(flags&1);route.air=!!(flags&2);
+  if(route.air&&!wasAir)route.airAge=0;
+  const hear=location(player)?.point||m,ear=Math.hypot(hear.x-x,hear.y-y,hear.z-z);
+  if(phase<3&&ear<22&&!entry.yelled){
+   entry.yelled=true;audio.punchLine667?.('chase',g,Math.max(.16,1-ear/21))
+  }
+  if(phase===0&&was===1)clearFall(g);
+  if(phase===3&&!entry.depart){clearFall(g);entry.depart=now+6000}
+  if(phase===1&&was!==1||phase===2&&!entry.counterAt){
+   const pose=g.nudge25={age:phase===2?contactTime658:0,punch:true,side:0,water:route.swim};
+   if(g.motion)g.motion.nudge25=pose;
+   if(g.model.group)g.model.group.userData.nudge25=pose;
+   entry.windAt=now-pose.age*1000
+  }
+  if(phase===2&&!entry.counterAt){
+   entry.counterAt=now;
+   victim.punchRecoil669={at:now,dx,dz,wet:route.swim,place};
+   const v=victimPosition(victim);
+   if(v&&!route.swim){
+    if(place)entry.impact={at:now,point:{...v},x:dx,z:dz};
+    else dust?.play(now,v,1,dx,dz)
+   }
+   if(ear<22){
+    audio.punch658?.(Math.max(.18,1-ear/24));
+    if(route.swim)audio.splash?.()
+   }
+  }
+ }
+ function watchReturn(entry,g,now){
+  if(g.nudge25?.punch)g.nudge25.age=Math.min(.71,(now-entry.windAt)/1000);
+  if(entry.counterAt&&!entry.spoke&&now-entry.counterAt>=120){
+   entry.spoke=true;
+   const p=g.root.position,hear=location(player)?.point||m,ear=Math.hypot(hear.x-p.x,hear.y-p.y,hear.z-p.z);
+   if(ear<22)audio.punchLine667?.('counter',g,Math.max(.18,1-ear/23))
+  }
+  if(!entry.net)return;
+  entry.route.network=entry.net;
+ }
+ function moveVisitor(g,point){
+  g.root.position.set(point.x,point.y,point.z);
+  for(const sample of [g.position,g.previous,g.src,g.dest,g.last])sample?.copy(g.root.position)
+ }
+ function crossEntrance(entry,g,q,space,now){
+  const place=space?.kind||0,route=entry.route;
+  if(entry.portal?.place!==place)entry.portal={place,at:now+730};
+  route.goal=null;
+  if(now<entry.portal.at)return false;
+  const door=space?.entrance||entry.outside||q;
+  moveVisitor(g,door);
+  clearFall(g);entry.attack=null;entry.path.length=0;entry.target=null;entry.portal=null;
+  entry.trail.length=0;entry.cursor=0;entry.tracking=false;entry.recheck=0;
+  entry.lastPhase=undefined;
+  Object.assign(route,{place,swim:false,air:false,airAge:0,momentum:0,walkable:space?.valid,airClear:space?.airClear,attackFollow:false});
+  return true
+ }
+ function indoorRetreat(entry,p,q,space){
+  const away=Math.atan2(p.x-q.x,p.z-q.z);
+  for(const d of [6,4,2.5])for(const angle of [0,.65,-.65,1.32,-1.32,2.4,-2.4]){
+   const x=p.x+d*Math.sin(away+angle),z=p.z+d*Math.cos(away+angle),y=space.valid(x,z,p.y)?.[0];
+   if(!Number.isFinite(y)||Math.abs(p.y-y)>.24)continue;
+   const path=interiorPath671(p,{x,y,z},space.valid);
+   if(path.length)return path
+  }
+  return []
+ }
+ function stopReturn(g,entry){
+  if(entry.attack||entry.synced)clearFall(g);
+  if(entry.route.place)g.placed=false;
+  delete g.punchReturn667;returning.delete(g)
  }
  function advanceReturns(now){
   for(const [g,entry] of returning){
    const {victim,route}=entry;
-   const p=g.root.position,q=victim.removed?null:victim===player?m:victim.position;
+   const space=location(victim),p=g.root.position,q=victim.removed?null:victimPosition(victim);
    if(canWatch()&&q){
+    if(entry.synced){
+     if(now-entry.lastSeen<4200){watchReturn(entry,g,now);continue}
+     stopReturn(g,entry);continue
+    }
+    if(!space)entry.outside??={x:q.x,y:q.y,z:q.z};
+    if(route.place!==(space?.kind||0)){
+     if(entry.depart){stopReturn(g,entry);continue}
+     if(!crossEntrance(entry,g,q,space,now))continue
+    }else if(!space)entry.outside={x:q.x,y:q.y,z:q.z};
+    shareReturn(entry,g,p,now,space);
+    if(!entry.depart)track(entry,victim);
     const gap=Math.hypot(p.x-q.x,p.z-q.z);
-    const ear=Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z);
+    const here=location(player)?.point||m,ear=Math.hypot(here.x-p.x,here.y-p.y,here.z-p.z);
+    const mode=space?.air?'air':space?'land':movement(victim),wet=route.swim&&mode==='wet';
     if(entry.depart){
      while(entry.path[0]&&Math.hypot(p.x-entry.path[0].x,p.z-entry.path[0].z)<.25)entry.path.shift();
      route.goal=entry.path[0]||null;
      if(route.goal&&now<entry.depart)continue
     }else if(entry.attack){
-     if(retaliation(g,entry,p,q,now))continue;
-     clearFall(g);entry.attack=null;entry.depart=now+4800;
-     entry.path=escapePath670(p,q,valid,entry.plan);
+     if(retaliation(g,entry,p,q,now,space))continue;
+     const landed=entry.attack.hit;
+     clearFall(g);entry.attack=null;
+     if(!landed){entry.nextSwing=now+420;continue}
+     entry.depart=now+4800;route.trace=false;route.air=false;
+     if(route.swim){
+      const away=Math.atan2(p.x-q.x,p.z-q.z);
+      const goal=[0,.55,-.55,1.1,-1.1].map(a=>({x:p.x+15*Math.sin(away+a),z:p.z+15*Math.cos(away+a),y:.045,swim:true}))
+       .find(b=>trailWater671(b.x,b.z));
+      entry.path=goal?[goal]:[];route.trace=true;route.goal=goal||null;
+      if(goal)continue
+     }
+     entry.path=space?indoorRetreat(entry,p,q,space):escapePath670(p,q,valid,entry.plan);
+     if(space)route.trace=true;
      if(entry.path.length){route.goal=entry.path[0];continue}
-    }else if(!route.swim&&!victim.air?.flying&&canReach(p,q,gap)){
+    }else if(!space?.blocked&&now>=(entry.nextSwing||0)&&!route.air&&(wet||!route.swim&&mode==='land')&&canReach(p,q,gap,wet,space)){
      const heading=Math.atan2(q.x-p.x,q.z-p.z);
      g.heading=g.before=g.py=g.ry=heading;
      if(g.root.rotation)g.root.rotation.y=heading;
-     entry.attack={at:now,heading,checked:false};
-     g.punchWindup=true;route.goal=null;
-     const pose=g.nudge25={age:0,punch:true,side:0};
+     entry.attack={at:now,heading,checked:false,wet,follow:true};
+     g.punchWindup=true;route.attackFollow=true;
+     route.goal=chaseTarget(p,q,wet,space);
+     const pose=g.nudge25={age:0,punch:true,side:0,water:wet};
      if(g.motion)g.motion.nudge25=pose;
      if(g.model.group)g.model.group.userData.nudge25=pose;
      continue
     }else{
-     while(entry.path[0]&&Math.hypot(p.x-entry.path[0].x,p.z-entry.path[0].z)<.18)entry.path.shift();
-     if(now>=entry.recheck&&(!entry.path.length||!entry.last||Math.hypot(q.x-entry.last.x,q.z-entry.last.z)>.7)){
-      entry.recheck=now+440;entry.last={x:q.x,z:q.z};
-      entry.path=entry.plan(p,q,route.swim);
-      if(!entry.path.length)entry.path=entry.plan(p,entry.from,route.swim);
-     }
-     route.goal=entry.path[0]||null;
-     if(route.goal&&!route.swim&&ear<19&&now>=entry.nextYell){
-      entry.nextYell=now+3850;
+     trailRoute(entry,g,p,q,mode,now,space);
+     if(route.goal&&ear<22&&!entry.yelled){
+      entry.yelled=true;
       audio.punchLine667?.('chase',g,Math.max(.16,1-ear/21))
      }
      continue
     }
    }
-   if(entry.attack)clearFall(g);
-   delete g.punchReturn667;returning.delete(g)
+   shareReturn(entry,g,p,now,space,true);
+   stopReturn(g,entry)
   }
  }
- function receive(id,v){
+ function receive(id,v,synced=false){
   const actor=others.get(String(id));
-  if(!canWatch()||!actor||actor.removed||remote.has(actor)||!Array.isArray(v)||v.length!==9||!v.every(Number.isFinite)||!Number.isInteger(v[0]))return;
+  if(!canWatch()||location(player)||!actor||actor.removed||remote.has(actor)||!Array.isArray(v)||v.length!==9||!v.every(Number.isFinite)||!Number.isInteger(v[0]))return;
   const [slot,x,y,z,dx,dz]=v,g=walkers[slot];
   if(g?.superPunch668!==true||!g.model||!g.placed||!g.route||g.s<.87||g.nudge25||g.punchReturn667||g===active?.g)return;
   const floor=valid(x,z,y);
@@ -322,13 +534,14 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
   const facing=Math.atan2(dx,dz),view={punch:true,age:0,side:0,facing};
   const launch=landing(v[6],v[8]);if(!launch)return;
   actor.punchPose667=view;
-  remote.set(actor,{g,time:clock(),view,x,y:floor[0],z,dx:dx/span,dz:dz/span,hit:false,launch})
+  remote.set(actor,{g,slot,synced,time:clock(),view,x,y:floor[0],z,dx:dx/span,dz:dz/span,hit:false,launch})
  }
  function advanceRemote(now){
   for(const [actor,event] of remote){
    const {g,view,time,x,y,z,dx,dz}=event,age=(now-time)/1000;
    const volume=Math.max(0,1-Math.hypot(x-m.x,y-m.y,z-m.z)/24);
    if(canWatch()&&!actor.removed&&age<contactTime658+tumbleDuration(event)){
+    if(!event.synced)track(event,actor);
     view.age=age;
     if(age>=contactTime658){
      if(!event.hit&&age<.57&&!g.nudge25&&g!==active?.g){
@@ -378,11 +591,13 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
    const slot=walkers.indexOf(g);
    const launch=findLaunch(p,player.pivot.rotation.y);
    if(slot<0||!launch)return end();
-   active.launch=launch;
-   send?.({t:'punch667',v:[slot,p.x,p.y,p.z,launch.x,launch.y,launch.z]});
+   active.launch=launch;active.slot=slot;
+   track(active,player);
+   send?.({t:'punch667',sync:true,v:[slot,p.x,p.y,p.z,launch.x,launch.y,launch.z]});
    hit(active,now,dx/len,dz/len);
    saveCooldown(now+cooldown)
   }
+  if(active.hit)track(active,player);
   if(active.hit&&fall(active,age-contactTime658)){
    if(canWatch())startReturn(active,player);
    end()
@@ -396,8 +611,12 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
  },{once:true});
  return {attach:a=>{walkers=a},tick,draw(cam){
   const now=clock(),shown=canWatch();
-  dust?.draw(now,cam,shown);fire?.draw(now,cam,returning,shown)
- },pad:choose,receive,syncCooldown,
+  const place=location(player)?.kind||0;
+  dust?.draw(now,cam,shown&&!place);
+  fire?.draw(now,cam,returning,shown&&!place);
+  if(place===2)indoor(scene,cam,returning,2);
+  else if(!place)indoor(null,cam,returning,0)
+ },drawArena:(stage,cam)=>indoor(stage,cam,returning,1),pad:choose,receive,receiveChase,syncCooldown,
   holds:button=>punchPad658(button)&&!!(nearby||active)&&available(),
   get flight(){
    const n=active?.g.nudge25;

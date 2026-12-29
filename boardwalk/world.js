@@ -877,13 +877,16 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // per second so the dive looks the same on a phone and at 144 Hz.
   if(a.model?.group){
    const data=a.model.group.userData;
-   const recoil=a.punchRecoil669,recoilAge=recoil&&(Date.now()-recoil.at)/1000;
-   if(recoil&&recoilAge<1.92&&!wet&&!a.air.flying){
+   const recoil=a.punchRecoil669?.place===1?null:a.punchRecoil669,recoilAge=recoil&&(Date.now()-recoil.at)/1000;
+   if(recoil&&recoilAge<(recoil.wet?2.27:2.92)&&!wet&&!recoil.wet&&!a.air.flying){
     const y=a.pivot.rotation.y;
     data.recoil669={age:recoilAge,retaliation:true,
      forward:recoil.dx*Math.sin(y)+recoil.dz*Math.cos(y),
      side:recoil.dx*Math.cos(y)-recoil.dz*Math.sin(y)}
-   }else if(recoil){delete data.recoil669;delete a.punchRecoil669}
+   }else if(recoil){
+    delete data.recoil669;
+    if(recoilAge>=(recoil.wet?2.27:2.92))delete a.punchRecoil669
+   }
    if(!self){
     const punch=a.punchPose667;
     if(punch&&punch.age<.66&&!wet&&!a.air.flying){
@@ -1102,7 +1105,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
    let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle,surf.patrol.state?.boardStep);
-   if(player.punchRecoil669&&Date.now()-player.punchRecoil669.at<1500){
+   if(player.punchRecoil669&&Date.now()-player.punchRecoil669.at<(player.punchRecoil669.wet?2180:2810)){
     x=z=jog=jump=drive=0;input.cancelRun?.()
    }
    if(job?.palm){
@@ -1521,7 +1524,27 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   });
   town.surf=surf;
   nudge25=playful25({root,scene,signal,player,m,meId,others,town,audio,valid,send:send518,
-   canWatch:()=>!dead&&!room&&!window.hall516?.inside,
+   movement:a=>{
+    if(a===player){
+     if(surf.sea.swim()||waterPose(surf.pose)&&surf.patrol.state?.boardStep!=='carry'&&surf.patrol.state?.boardStep!=='land')return 'wet';
+     if(surf.sea.climbing||a.air.flying)return 'air'
+    }else if(waterPose(a.sea))return 'wet';
+    else if(a.air?.flying||a.edgeY!=null)return 'air';
+    return 'land'
+   },
+   wetCounter:a=>{
+    if(a===player&&!surf.patrol.visitorWipe671()&&surf.sea.swim())surf.sea.dismount(true)
+   },
+   location:a=>{
+    const hall=facade516?.pursuit(a===player?null:a.id);
+    if(hall)return hall;
+    if(!room)return null;
+    return {kind:2,point:a===player?m:a.position,entrance:room.spawn,valid:room.valid,
+     air:!!a.air?.flying,blocked:!!town.entering,
+     airClear:(x,z,y)=>!!room.valid(x,z,y)&&room.headroom(x,z,y)>.85,
+     pack:town.local,unpack:town.world}
+   },
+   canWatch:()=>!dead,
    allowed:()=>!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
     !watch518?.active&&!town.amenities?.observing&&!town.entering&&!window.hall516?.inside&&!window.bwActionPose&&
     !player.air.flying&&!player.car21?.onTop&&!player.car21?.exiting&&!player.kind&&!m.crouching&&
@@ -1532,7 +1555,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     !tools173.flying&&!tools173.scanning&&!town.entering&&!window.hall516?.inside&&
     surf.pose==='idle'&&!surf.wet&&!window.bwActionPose});
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
-  facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput});
+  facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
   watch518=watchPlayers({root,cam,others,signal,owner:showOwner518,authorize:owner173,freeze:freeze518,notice:notice173,
    arena:facade516,publicActor:a=>!room&&present(a)&&(!window.hall516?.inside||facade516.hasVisitor(a.id)),
@@ -1575,7 +1598,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     const current=tour=tourPanel(host,close,()=>{tour=null});
     return ()=>current.cancel()
    },
-   laserPeer661,punchPeer667:nudge25.receive,syncSuper670:nudge25.syncCooldown,
+   laserPeer661,punchPeer667:nudge25.receive,chasePeer671:nudge25.receiveChase,syncSuper670:nudge25.syncCooldown,
    laserLeader662:leader=>fair.stand('laser').userData.laser.leader(leader),
    court(id){
     if(dead||tour||current||arcade||surf.wet)throw Error('Station busy');

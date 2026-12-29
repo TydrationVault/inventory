@@ -173,6 +173,15 @@ export function valid(x,z,feet=-Infinity,height=1.7){
  }
  return floor
 }
+// The pursuit jump uses the same rail and capsule clearance as an avatar.
+export function airClear671(x,z,y){
+ if(railBlocks(x,z,y)||y<(surface(x,z,y)?.[0]??-Infinity)-.08)return false;
+ for(const box of cells.get(cell(x,z))||empty)
+  if(y+.02<box[5]&&y+1.65>box[4]&&intersects(x,z,box,radiusBody))return false;
+ for(const box of roofs)
+  if(y+1.65>box[4]&&y<box[5]&&intersects(x,z,box,.32))return false;
+ return true
+}
 // Sample the top under feet independently of the horizontal movement test.
 // This also keeps remote players visible when their feet are above an object.
 export function support(x,z,feet=0){

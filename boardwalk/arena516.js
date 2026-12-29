@@ -2225,6 +2225,9 @@ export function arenaFacade(env){
   turn=look=0;
   const [tx,tz]=radial(walk[0],walk[1],.08);
   let u=key('KeyD')-key('KeyA')+tx+px,v=key('KeyS')-key('KeyW')+tz+pz;
+  if(player.punchRecoil669?.place===1&&Date.now()-player.punchRecoil669.at<2810){
+   u=v=0;queued=false
+  }
   const cap=Math.max(1,Math.hypot(u,v)),p=local.pivot.position;
   if(watching()){
    tilt=cut(tilt,.176,1.04);const c=Math.cos(angle),s=Math.sin(angle);
@@ -2638,6 +2641,14 @@ export function arenaFacade(env){
     }else if(o.restY!=null){
      g.position.y=o.restY;delete g.userData.bench;delete o.restY
     }
+    const actor=self?player:others.get(id),hit=actor?.punchRecoil669;
+    if(hit?.place===1){
+     const age=(Date.now()-hit.at)/1000;
+     const yaw=o.pivot.rotation.y;
+     if(age<2.92)g.userData.recoil669={age,retaliation:true,
+      forward:hit.dx*Math.sin(yaw)+hit.dz*Math.cos(yaw),side:hit.dx*Math.cos(yaw)-hit.dz*Math.sin(yaw)};
+     else{delete g.userData.recoil669;delete actor.punchRecoil669}
+    }else delete g.userData.recoil669;
     o.model.act(seated?'sit':anim,seated?time-o.satAt:time);
     const footfall=o.model.update(dt,seated?0:dist,undefined,flight);
     if(seated)g.position.y-=p.y;
@@ -2653,6 +2664,7 @@ export function arenaFacade(env){
    hall.line24.draw(time,from,hall.way24(from,objective,locked))
   }else hall.line24?.hide();
   if(inside)drawCup657(now);
+  if(inside)env.drawChase?.(hall.room,camera);
   env.renderer.render(hall.room,camera);
   if(!observer)for(const [id,o] of models)if(!id.startsWith('npc'))talkBadge(id,o);
   return true
@@ -2687,7 +2699,16 @@ export function arenaFacade(env){
   },
   hallMenu,showPlayers12,emotes517,leave:()=>leave(),hide,setCup657,canSip657:()=>inside&&!fighting&&menu.hidden&&!observer&&!air.flying&&!!cup657&&!sipStart657,sip657(){if(inside&&cup657)sipStart657=performance.now()},get menuOpen(){return !!inside&&!menu.hidden},
   zoomFight,place12,get inside(){return inside},get pose(){return pose},get fighting(){return fighting},get heading(){return angle},emote517,start,packet,receive,view,trainer,duels,ground,scores,fight,voiceRange,finish66};
- return {tick,dispose,canObserve,observe,stopObserving,get entrySpeed(){return arrival?.speed||0},voiceRange,hasVisitor:id=>peers.has(id)}
+ function pursuit(id){
+  if(!inside||!local)return null;
+  const remote=id&&peers.get(id),point=id?models.get(id)?.pivot.position:local.pivot.position;
+  if(!point||id&&(!remote||remote.off))return null;
+  const valid=(x,z,y=point.y)=>ok(x,z,y,locked)?[elevation(x,z,y),'wood']:null;
+  return {kind:1,point,entrance:{x:0,y:0,z:spawnZ+.8},valid,
+   air:!!(id?remote.air:air.flying),blocked:fighting||!!observer||id&&remote.busy,
+   airClear:(x,z,y)=>ok(x,z,Math.max(0,y-1.5),locked)||ok(x,z,0,locked)};
+ }
+ return {tick,dispose,pursuit,canObserve,observe,stopObserving,get entrySpeed(){return arrival?.speed||0},voiceRange,hasVisitor:id=>peers.has(id)}
 }
 
 // Voice level comes only from the local analyser of a live audio stream.

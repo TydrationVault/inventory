@@ -1,5 +1,6 @@
 import {coastProfile,coastOutfit,castOutfit,groundContact} from './coast-avatars.js';
 import {mastery} from './mastery.js?v=c4d75a3f08';
+import {sprintStride671} from './visitor-launch667.js';
 import {actions} from './poses.js?v=c4d75a3f08';
 import * as T from './three.js?v=18a1fb25';
 import {dress,pose,joints,seat,visibleIndices,visibleBody659,rig,at,turn,aim,LAYER} from './wardrobe.js?v=c4d75a3f08';
@@ -10,6 +11,10 @@ const tau=2*Math.PI;
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
 const ease=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
 const mix=(a,b,t)=>a+(b-a)*t;
+function crown671(W,r,out){
+ const i=r.i.Head*16;
+ return out.set(W[i+12]+.17*W[i+4],W[i+13]+.17*W[i+5],W[i+14]+.17*W[i+6])
+}
   // Keep the foot in its own frame when the pelvis rolls or the knee
   // bends. Both preview and world rigs use the original joint lengths.
   function plant67(v,r,s,g,x,y,z,pitch,yaw){
@@ -521,7 +526,7 @@ export async function person(avatar,signal,visitor=false){
    pace=mix(pace,ease(now/1.94),rate);
    v.speed67=mix(v.speed67||0,now,rate)
   }
-  const span=.52+1.25*pace+run*(.57+.87*ease(((v.speed67||0)-2.68)/2.52));
+ const span=group.userData.chaseRun671?mix(1.54,sprintStride671,ease((speed-2.3)/4.6)):.52+1.25*pace+run*(.57+.87*ease(((v.speed67||0)-2.68)/2.52));
   const oldHalf=Math.floor(phase*2);
   phase=(phase+distance/(span*scale))%1;
   const contact=Math.floor(phase*2)!==oldHalf;
@@ -609,11 +614,14 @@ export async function person(avatar,signal,visitor=false){
    actor.t=actor.life=t+g.id*.873;
    actor.locomotion=walk;actor.task67=m.seat||m.ready||0;
    pose(actor);
-   const pace=ease((g.route?.pace||1.36)/1.94);
+   const run=m.run669||0;
+   const pace=ease((run?g.speed:g.route?.pace||1.36)/1.94);
    const phase=m.phase/tau+.25;
-   stride(actor,phase-Math.floor(phase),walk,m.run669||0,1.54/scale,pace);
+   const air=m.chaseAir671,lift=air?ease(air.airAge/.14):0;
+   stride(actor,phase-Math.floor(phase),walk*(1-lift),run,mix(1.54,sprintStride671,run)/scale,pace);
+   if(air)jumpPose(actor,{v:air.up},lift,g.id%2?1:-1);
    request.motion=m;request.age=actor.life;
-   if(m.swim667){
+   if(m.swim667&&!m.nudge25?.punch){
     root.userData.beachPose=null;root.userData.guestSwim667=true;
     poses.apply(1/60,true,0,'swim',actor.life,2.67);
     root.userData.guestSwim667=false;root.userData.beachPose=request
@@ -625,8 +633,8 @@ export async function person(avatar,signal,visitor=false){
    for(let k=0;k<3;k++)out[k]=mix(a[k],b[k],.63);
    return out
   }
-  return {pieces,scale,floorY,sample,palm,skin:cfg.skin,hair:cfg.c.hairColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255),
+  return {pieces,scale,floorY,sample,palm,crown:out=>crown671(actor.W,r,out),skin:cfg.skin,hair:cfg.c.hairColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255),
    bones:x=>joints(actor,x.A),rigid:x=>seat(actor,x)}
  }
- return {group,dayRig,voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,hand25:gestures.hand25,surf};
+ return {group,dayRig,crown:out=>group.localToWorld(crown671(v.W,r,out)),voice153:cfg.c.body==="fem"?"female":"male",update,setMastery,height,clearance,act:(name,t)=>{signal516=name;return gestures.act(name,t)},mount:bone=>seat(v,{slot:'back',e:{bone}}),grip:gestures.grip,hand25:gestures.hand25,surf};
 }

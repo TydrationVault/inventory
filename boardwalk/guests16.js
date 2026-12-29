@@ -3,6 +3,7 @@ import {exchangeVisitors} from './visitor-vault22.js';
 import {curvedSeats} from './dock.js?v=7f56554600';
 import {pierBenches,seatPoseAt} from './seat-layout.js';
 import {stepVisitor} from './visitor-motion20.js';
+import {sprintStride671} from './visitor-launch667.js';
 import {prepareRig} from './guest-rig17.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
@@ -132,7 +133,8 @@ export function visitors16(scene,signal,speech,requestVault){
      g.familyYaw64+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-3.2*dt))
     }
    }
-   g.stride+=speed*dt*2*pi/(1.54*Math.max(.73,g.s));
+   const run=g.punchReturn667&&!g.punchReturn667.swim?Math.max(0,Math.min(1,(speed-1.82)/2.2)):0;
+   g.stride+=speed*dt*2*pi/((1.54+(sprintStride671-1.54)*run)*Math.max(.73,g.s));
    const stopped=speed<.08&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<.17;
    g.activity+=((stopped?m.browse:0)-g.activity)*(1-Math.exp(-9*dt));
    g.gait=(g.gait||0)+(Math.min(1,speed/route.pace)-(g.gait||0))*(1-Math.exp(-13*dt));
@@ -182,14 +184,16 @@ export function visitors16(scene,signal,speech,requestVault){
   for(const g of all){
    const {route,root,motion:m,sample,ball}=g;
    root.visible=false;
+   if(g.punchReturn667?.place)continue;
    if(route){
     if(!g.placed)continue;
     root.position.copy(g.previous).lerp(g.position,alpha);
     m.x=root.position.x;m.z=root.position.z;
     m.yaw=g.before+alpha*(g.heading-g.before);m.phase=g.stride;
-    m.walk=g.nudge25?0:g.gait;m.browse=g.nudge25?0:g.activity;
+    m.walk=g.nudge25&&!g.punchReturn667?.attackFollow?0:g.gait;m.browse=g.nudge25?0:g.activity;
     m.jump=g.nudge25?.lift||0;
     m.swim667=!!g.punchReturn667?.swim;
+    m.chaseAir671=g.punchReturn667?.air?g.punchReturn667:null;
     m.run669=g.punchReturn667&&!m.swim667?Math.max(0,Math.min(1,(g.speed-1.82)/2.2)):0;
     m.celebrate=g.celebrate658&&t<g.celebrate658.end?t-g.celebrate658.start:-1
    }
@@ -199,7 +203,7 @@ export function visitors16(scene,signal,speech,requestVault){
    const x=m.x,z=m.z;
    if(cam.userData.activeBooth&&Math.abs(x)<6.4&&z>65&&z<98)continue;
    if(Math.abs(x-cam.position.x)>range+2||Math.abs(z-cam.position.z)>range+2)continue;
-   const deck=(g.nudge25?.launch||m.swim667)?[root.position.y]:surface(x,z);
+   const deck=(g.nudge25?.launch||m.swim667||g.punchReturn667?.air)?[root.position.y]:surface(x,z);
    if(!deck)continue;
    root.position.set(x,deck[0],z);
    if(!visible(sample.set(x,deck[0]+.93,z),cam,range))continue;
@@ -215,9 +219,13 @@ export function visitors16(scene,signal,speech,requestVault){
    const d=cam.position.distanceTo(p)/Math.max(1,.59*cam.projectionMatrix.elements[5]);
    const mesh=wardrobe.dress(g,t,d);
    const size=g.s*(ball?1:wardrobe.rig.scale);
+   if(g.punchReturn667&&g.crownLocal671){
+    const h=g.crownLocal671,s=sin(m.yaw),c=cos(m.yaw);
+    (g.crown671??=new T.Vector3()).set(p.x+size*(h.x*c+h.z*s),p.y+jump+wardrobe.rig.floorY+size*h.y,p.z+size*(h.z*c-h.x*s))
+   }
    submit(mesh,p.x,p.y+jump+wardrobe.rig.floorY,p.z,0,m.yaw,0,size);
    if(!g.bench&&!m.swim667&&jump<2.6)shade(p.x,p.y,p.z,.87-jump*.23);
-   if(!quiet&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
+   if(!quiet&&!g.punchReturn667&&me&&Math.abs(p.y-me.y)<1.86&&(p.x-me.x)**2+(p.z-me.z)**2<60){
     g.model.height=(ball?1.8:wardrobe.height)+jump-(m.crouch||0)-(g.bench?.29:0);
     if(!ball||m.tap>-.21&&m.tap<.5)speech.say(g,g.topic)
    }
@@ -228,8 +236,9 @@ export function visitors16(scene,signal,speech,requestVault){
   }
  }
  tick.walkers=walkers;tick.advance=advance;
- tick.share=(id,avatar)=>{
+ tick.share=(id,avatar,appearance)=>{
   if(!choices.includes(id)||signal.aborted)return;
+  for(const g of walkers)if(g.style===id)g.appearance671=appearance;
   prepareRig(avatar,id,capacity,pool,atlas,signal,value=>styles.set(id,value))
  };
  return tick

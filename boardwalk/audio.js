@@ -418,8 +418,8 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  const lastImpact=new Map();
  const punchImpact='visitor-impact668';
- const punchClips=new Map([punchImpact,'visitor-launch667','visitor-chase-f669','visitor-chase-m669',
-  'visitor-counter-f670','visitor-counter-m670']
+ const punchClips=new Map([punchImpact,'visitor-launch667','visitor-chase-f671','visitor-chase-m671',
+  'visitor-counter-f671','visitor-counter-m671']
   .map(key=>[key,load(key).catch(()=>{})]));
  function punchAudio668(key,volume,playClip){
   const audible=()=>!dead&&!signal.aborted&&volume>0&&!settings.muted&&settings.effects>0&&settings.master>0&&!document.hidden&&ac.state==='running';
@@ -436,7 +436,7 @@ export function soundscape(signal,settings,ctx,places=null){
  function punchLine667(line,g,volume){
   const feminine=g.model.voice153?g.model.voice153==='female':[0,3,4,6,8,10,12].includes(g.style??g.id);
   const voice=feminine?'f':'m';
-  const key=line==='launch'?'visitor-launch667':line==='chase'?'visitor-chase-'+voice+'669':'visitor-counter-'+voice+'670';
+  const key=line==='launch'?'visitor-launch667':'visitor-'+line+'-'+voice+'671';
   punchAudio668(key,volume,clip=>{
    const rate=line==='launch'?.75:1;
    const fade=line==='launch'?clip.duration*.77/rate:.08;

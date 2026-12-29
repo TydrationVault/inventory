@@ -255,10 +255,11 @@ export function actions(v,r,group){
    // Do not touch movement, jump state or the equipped item transforms.
    let age=nudge25.age;
    if(nudge25.retaliation){
-    const fall=smooth(age/.43),rise=smooth((age-1.04)/.79),onDeck=fall*(1-rise);
+    const fall=smooth(age/.43),rise=smooth((age-1.08)/1.49),onDeck=fall*(1-rise);
     const flail=smooth(age/.08)*(1-smooth((age-.34)/.39));
-    const tuck=smooth((age-.86)/.43)*(1-smooth((age-1.4)/.45));
-    k=smooth(age/.065)*(1-smooth((age-1.72)/.18));
+    const tuck=smooth((age-.83)/.74)*(1-smooth((age-1.94)/.76));
+    const brace=smooth((age-1.10)/.46)*(1-smooth((age-1.93)/.49));
+    k=smooth(age/.065)*(1-smooth((age-2.66)/.23));
     body(.36*tuck-.18*flail,.17*nudge25.side*flail,-.22*nudge25.side*flail,-.12);
     for(const [side,sign] of both){
      const f=pos(side+'Foot');
@@ -268,8 +269,17 @@ export function actions(v,r,group){
     }
     const hip=pos('Hips'),axis=[nudge25.forward,0,-nudge25.side];
     turn(W,r.kids[r.i.Hips],hip,axis,1.48*onDeck);
-    const offset=(.155-hip[1])*onDeck+.11*sin(Math.PI*smooth(age/.44));
+    const offset=(.155-hip[1])*onDeck+.11*sin(Math.PI*smooth(age/.44))-.14*brace;
     for(let i=0;i<v.body.n;i++)W[16*i+13]+=offset;
+    // Roll up through a seated crouch with both hands planted on the deck,
+    // then transfer weight to the feet before lifting the hands.
+    if(brace>.003){
+     k=brace;
+     for(const [side,sign] of both){
+      reach(side+'UpLeg',side+'Leg',side+'Foot',[sign*.13,.112,.29+.18*sign*nudge25.side],[sign*.16,.39,1]);
+      arm(side,[sign*.34,.12,.39],[-sign*.12,.10,1],.06)
+     }
+    }
     return
    }
    if(nudge25.punch){
@@ -280,6 +290,7 @@ export function actions(v,r,group){
     for(let i=0;i<v.body.n;i++)W[16*i+14]+=.143*strike;
     arm('Right',[-.34+.18*strike+nudge25.side*.53*strike,1.27+.068*strike,.19-.44*wind+.74*strike],[-.03,.01,.8],.98,X);
     arm('Left',[.245,1.16+.17*wind,.29+.067*strike],[.06,.72,.51],.63);
+    if(nudge25.water)for(let i=0;i<v.body.n;i++)W[16*i+13]-=.72;
     return
    }
    if(nudge25.fall){

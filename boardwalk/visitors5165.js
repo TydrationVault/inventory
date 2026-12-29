@@ -45,16 +45,18 @@ function character(scene,signal,id,contact,share){
  if([0,3,6,9,10].includes(id))options.glasses='shades';
  const bag={1:'Day Trip Sack',4:'Rattan Lunch Basket',7:'Day Trip Sack'}[id];
  if(bag)options.wear={back:bag};
+ actor.appearance671=options;
  person(options,signal,true).then(avatar=>{
   if(signal.aborted){dispose(avatar.group);return}
   actor.model=avatar;
   root.add(avatar.group);
-  share?.(id,avatar);
+  share?.(id,avatar,options);
   if(contact)root.add(contact(.99,.68,.39))
  }).catch(err=>{if(!signal.aborted)console.warn('Visitor unavailable',err.message)});
  return actor
 }
 function visible(g,cam,dt,radius=.47,d=120){
+ if(g.punchReturn667?.place){g.root.visible=false;return false}
  const p=g.root.position,v=g.sample.copy(p);v.y+=.95;v.applyMatrix4(cam.matrixWorldInverse);
  const depth=-v.z,margin=radius+1.1,proj=cam.projectionMatrix.elements;
  // Keep near rigs warm through a fast orbit, even on frames between
@@ -67,8 +69,11 @@ function visible(g,cam,dt,radius=.47,d=120){
 function animate(g,t,walk,motion,stage=''){
  const p=g.root.position,model=g.model,dt=g.fresh?.03:Math.min(.143,g.age);
  const dist=walk&&!g.fresh?Math.min((g.punchReturn667?8.65:2.2)*dt,g.last.distanceTo(p)/g.s):0;
- model.surf(stage,t);model.act(motion?.kind||null,motion?.t||0);
- model.update(dt,dist,dt>0?dist/dt:0,undefined,g.duck||0);
+ model.group.userData.chaseRun671=!!g.punchReturn667&&!g.punchReturn667.swim;
+ model.surf(g.punchWindup?'':stage,t);model.act(motion?.kind||null,motion?.t||0);
+ const route=g.punchReturn667;
+ const air=route?.air?{flying:true,age:route.airAge,lift:.75,v:route.up}:undefined;
+ model.update(dt,dist,dt>0?dist/dt:0,air,g.duck||0);
  g.last.copy(p);g.age=0;g.fresh=false
 }
 function projectile(parent,id){
