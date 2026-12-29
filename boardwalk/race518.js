@@ -106,7 +106,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  // both courses. Cull by the current view, never by the rider's district.
  function prepareView(){
   tracks.atv.visible=boxVisible(cam,-115,4,30,48,7,34);
-  tracks.ski.visible=boxVisible(cam,-6,3,136,96,9,78);
+  tracks.ski.visible=boxVisible(cam,15,3,189,82,9,127);
   if(tracks.ski.visible)tracks.ski.userData.wave(roomTime518()%86400)
  }
  function tick(dt,hidden){
@@ -135,8 +135,12 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
     const gates=courses[patrol.vehicle].gates;
     let toStart=gates[0];
     if(patrol.vehicle==='ski'){
-     if(m.x> -9&&m.z<127)toStart=m.x>0&&m.z<116?[36,123]:[-12,130];
-     else if(m.z<80&&m.x> -65)toStart=m.x< -48?[-44,64]:[-43,82]
+     const route=courses.ski.entry;
+     if(m.x< -45&&m.z<66)toStart=route[1];
+     else if(m.x< -29&&m.z<79)toStart=route[2];
+     else if(m.x< -32&&m.z<122)toStart=route[3][1]-m.z>5?route[3]:route[4];
+     else if(m.x<0&&m.z<165.5)toStart=m.x< -39?route[5]:route[6];
+     else if(m.x<15&&m.z>=165.5)toStart=route[7];
     }else if(m.x>-74&&m.z>14)toStart=courses.atv.entry[1];
     badge('cruise','Free ride  ·  '+dirTo(toStart)+'  Start line '+Math.round(startDistance())+' m')
    }

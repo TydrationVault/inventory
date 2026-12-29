@@ -16,8 +16,12 @@ export const repairPoint=Object.freeze({x:moor.x-1.75,y:1.19,z:moor.z+1.48});
 export const cabin=[.479,1.869,-2.411,-1.117];
 export const wheelhouse=Object.freeze([moor.x+cabin[2],moor.x+cabin[3],moor.z-cabin[1],moor.z-cabin[0],.86,3.13]);
 export const deckLevel=z=>moor.height*Math.min(1,Math.max(0,(z-moor.start)/(60-moor.start)));
-export function charterDeck(x,z){
+export function charterDeck(x,z,overRail=false){
  const u=moor.z-z,v=x-moor.x;
+ // Airborne capsules can reach the real gunwale. The usual walking
+ // corridor still leaves room around the cabin and fishing equipment.
+ if(overRail&&v>=moor.stern&&v<=moor.bow&&Math.abs(u)<=hullWidth(v)*.954&&
+    !(v>=cabin[2]-.21&&v<=cabin[3]+.21&&u>=cabin[0]-.21&&u<=cabin[1]+.21))return true;
  if(v<bridgeEnd-.36||v>moor.bow-.65)return false;
  if(v<moor.stern+.20)return u>=-.782&&u<=.164;
  // Leave a continuous lane to the fishing mark between the pilot cab
@@ -37,7 +41,7 @@ export function marinaDeck(x,z){
  return false
 }
 export function fishingDeck(x,z){
- return x>=4&&x<=32.60&&((z>=86.4&&z<=89.6)||(x>=28.4&&z>=77.4&&z<=98.6))
+ return x>=4&&x<=33&&((z>=86&&z<=90)||(x>=28&&z>=77&&z<=99))
 }
 export function mooringLimits(x,z){
  return z>moor.start+.1&&z<60.15&&Math.abs(x+62)>1.15&&Math.abs(x+62)<1.62

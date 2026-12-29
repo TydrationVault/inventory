@@ -831,7 +831,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    a.air.flying=true;a.air.v=a.air.age=a.air.land=0
   }
   a.air.onProp=!!floor[2];
-  const overhead=floor[2]?floor[0]-(outside?street.surface:surface)(p.x,p.z)[0]:0;
+  const overhead=floor[2]?floor[0]-((outside?street.surface:surface)(p.x,p.z,p.y)?.[0]??floor[0]):0;
   // Once the jumper has cleared the top guard, the pool is the next
   // floor. The balcony lip underfoot must never become a low ceiling.
   const space=a.air.flying&&!wet&&!arc&&!(self&&pool?.carrying)?(outside?street.headroom:headroom)(p.x,p.z,p.y)-overhead:Infinity;

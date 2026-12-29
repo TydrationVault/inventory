@@ -1,6 +1,7 @@
 import {swimLadders} from './courses518.js';
 import {rampHeight,pierY} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
+import {railSections,marinaGangway,fishingRails} from './public-rails.js';
 // Timber details shared by the main pier, marina and six casting bays.
 // Every position is in metres. The walking shapes in fishing-route5166
 // remain authoritative, including the ladder openings and boat gangway.
@@ -69,26 +70,15 @@ export function span(b,x,y,z,X,Y,Z){
  }
 }
 export function rail(b,x,z,X,Z,y=pierY,Y=y){
- const d=Math.hypot(X-x,Z-z);
- // Cut the same 1.76 m opening around each swim-up point. Interpolate
- // both cut ends on an incline so balusters still meet the planks.
- if(d>1.76&&Math.max(z,Z)>60)for(const [u,v] of swimLadders){
-  const f=((u-x)*(X-x)+(v-z)*(Z-z))/(d*d);
-  if(f*d<=.88||(1-f)*d<=.88)continue;
-  const xAt=t=>x+(X-x)*t,zAt=t=>z+(Z-z)*t,yAt=t=>y+(Y-y)*t;
-  if(Math.hypot(xAt(f)-u,zAt(f)-v)>.15)continue;
-  const a=f-.88/d,c=f+.88/d;
-  rail(b,x,z,xAt(a),zAt(a),y,yAt(a));
-  rail(b,xAt(c),zAt(c),X,Z,yAt(c),Y);
-  return
- }
- const n=Math.ceil(d/2.75);
  b.caster(false);
- for(let i=0;i<=n;i++){
-  const u=i/n;
-  baluster(b,x+(X-x)*u,y+(Y-y)*u,z+(Z-z)*u);
+ for(const [a,c,A,C,h,H] of railSections(x,z,X,Z,y,Y)){
+  const n=Math.max(1,Math.ceil(Math.hypot(A-a,C-c)/2.75));
+  for(let i=0;i<=n;i++){
+   const u=i/n;
+   baluster(b,a+(A-a)*u,h+(H-h)*u,c+(C-c)*u);
+  }
+  span(b,a,h,c,A,H,C)
  }
- span(b,x,y,z,X,Y,Z)
 }
 
 export function cleat(b){
@@ -171,22 +161,14 @@ export function buildHarbor(kit){
  b.caster(false);
  for(let i=0;i<24;i++)course(b,left,right,54+i/4,54+(i+1)/4,H*i/24,H*(i+1)/24,i);
  b.box(center,H/2-.177,57.025,3,.229,Math.hypot(6,H),dark,-Math.atan(H/6));
- for(const s of [-1,1]){
-  const x=center+s*1.5;
-  rail(b,x,54,x,60,0,H)
- }
+ for(const line of marinaGangway)rail(b,...line);
  b.finish()
 }
 
 export function fishingPier(b){
  decking(b,pierPlan.edge,28,86,90);
  decking(b,28,33,77,99);
- rail(b,pierPlan.railEdge,86.1,28.12,86.1);
- rail(b,pierPlan.railEdge,89.9,28.12,89.9);
- for(const z of [77.12,98.88]){
-  rail(b,28.12,z,28.12,z<86?86.10:89.90);
-  rail(b,28.12,z,32.87,z)
- }
+ for(const line of fishingRails)rail(b,...line);
  for(const z of [79,82,85,91,94,97]){
   b.box(32.91,pierY+.098,z,.176,.196,2.68,navy);
   b.box(32.91,pierY+.213,z,.176,.038,2.68,oak);

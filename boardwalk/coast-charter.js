@@ -1,6 +1,7 @@
 import {ripples} from './coast-boats.js';
 import {coastalKit} from './coast-kit.js';
 import {moor,hullWidth,repairPoint,cabin,bridgeEnd} from './fishing-route5166.js?v=18cdd21ccb';
+import {charterRailStations as sections} from './public-rails.js';
 const tau=Math.PI*2;
 // Charter fishing launch. Ring stations follow the same taper and
 // waterline used by walking and swimming. Static fittings share the shore atlas.
@@ -28,7 +29,6 @@ export function charterBoat(scene){
   pole([side,1.45,stern-.04],[side,1.54,stern-.04],.088,brass)
  }
  // Marine stripe, rub rail, flared topside, chine and keel.
- const sections=[stern,stern+.85,stern+2.21,bow-2.913,bow-2.51,bow-2,bow-1.57,bow-1.09,bow-.72,bow-.382,bow-.147,bow-.05,bow];
  for(const s of [-1,1]){
   const ring=z=>{
    const w=s*hullWidth(z),rise=Math.max(0,z-(bow-2.32))*.076;

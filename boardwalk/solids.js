@@ -92,9 +92,7 @@ export default [
  ...bay(.34,1.32,.10,.72,0,1.14),
  ...parked.flatMap(([x,z])=>bay(x-.625,x+.625,z-1.035,z+1.035,0,1.115)),
  // Shore-side fascia and railings leave an open link to the ramp.
- [-73,-63.5,55,63,-.45,.85],[-73,-72.86,55,63,.86,1.93],
- ...[55,62.88].map(z=>[-73,-63.5,z,z+.12,.86,1.93]),
- [-63.62,-63.5,55,60,.86,1.93],[-63.62,-63.5,62,63,.86,1.93],
+ [-73,-63.5,55,63,-.45,.85],
  [-71.48,-67.76,56.23,61.07,.86,5.16],[-67.76,-66.12,58.04,60.76,.86,4.24],
  ...[-gx,gx].map(x=>[x-.288,x+.288,gz-.288,gz+.288,gateBase-.05,sill]),
  [welcome.x-welcomeWidth/2,welcome.x+welcomeWidth/2,welcome.z-.10,welcome.z+.10,promenadeY,promenadeY+2.08+welcomeRise],

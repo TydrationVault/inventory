@@ -1,15 +1,16 @@
-// Head offshore from the checker, round the light station at (70,164)
-// and return on the seaward side of the moorings and the rescue swimmer.
-export const jetGates=[[-76,116],[-76,145],[-89,161],[-93,176],[-83,189],[-65,190],[-43,178],[-25,182],[-9,199],[8,204],[54,204],[72,199],[81,184],[82,164],[78,151],[65,144],[48,148],[31,159],[15,161],[-22,161],[-42,153],[-53,136],[-53,115],[-58,104],[-69,104]];
+// The east-side loop rounds the lighthouse and stays offshore of both
+// surf banks, with no race props in the west launch or the breaking surf.
+export const jetGates=[[24,147],[36,150],[52,147],[66,144],[79,151],[82,167],[80,185],[73,204],[66,229],[72,254],[80,275],[80,298],[66,314],[46,317],[29,306],[20,290],[18,266],[20,238],[26,215],[30,194],[31,173],[27,157]];
+export const marinaExit=[[-54,64],[-44,64],[-44,82],[-54,95],[-50,150],[-37,166],[-12,166],[13,164],jetGates[0]];
 // Each float is aligned with the straight, rather than the angle at the gate.
 // The planing hull samples the same profile used by the renderer. There is
 // room on either side to take the flat line, including during free cruise.
 // Start close to the beginning of the back straight to leave an entire
 // flight plus a runout ahead of the lighthouse. All dimensions in metres.
 export const rampHalf=1.86;
-export const jumps=[0,5,9,18].map(i=>{
+export const jumps=[2,7,11,16].map(i=>{
  const [x,z]=jetGates[i],[X,Z]=jetGates[i+1],len=Math.hypot(X-x,Z-z);
- const s=(X-x)/len,c=(Z-z)/len,big=i===9;
+ const s=(X-x)/len,c=(Z-z)/len,big=i===16;
  const offset=big?12:len*.43;
  return {x:x+s*offset,z:z+c*offset,s,c,yaw:Math.atan2(s,c),big,
   half:big?5:2.65,width:big?2.65:rampHalf}

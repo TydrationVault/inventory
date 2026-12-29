@@ -195,6 +195,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  function tryWater(dx,dz,dt){
   if(wet||inside()||!canEnter())return false;
   const x=m.x+dx,z=m.z+dz,air=player.air;
+  if(land.railSupport(x,z,air.y)||land.railBlocks(x,z,air.y))return false;
   if(charterDeck(m.x,m.z)||charterDeck(x,z))return false;
   // Jump from dry sand onto the low first finger. Check both the edge and
   // landing for clearance before the swim controller claims this step.
@@ -214,7 +215,9 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   }
   // At a real edge, continue the existing jump over the fascia. Only
   // unguarded fingers, casting bays and gaps at ladders permit a walk-off.
-  const floor=land.surface(m.x,m.z);
+  const onRail=land.railSupport(m.x,m.z,air.y);
+  if(onRail&&land.valid(x,z,air.y))return false;
+  const floor=onRail||land.surface(m.x,m.z);
   if(!floor||m.z< -1.8||m.z<54&&m.z>-.6&&Math.abs(m.x)>5.3)return false;
   const board=floor[1]==='wood',beach=!board&&m.z<0&&dz<0;
   if(!board&&!beach)return false;
@@ -222,7 +225,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(nx&&(nx[1]===floor[1]||nx[1]==='street')&&(!marina||land.valid(x,z,air.y)))return false;
   const speed=Math.hypot(dx,dz);if(!speed)return false;
   const ux=dx/speed,uz=dz/speed;
-  const open=m.z>60&&marinaDeck(m.x,m.z)||m.x>32.2&&dx>0&&m.z>=77.4&&m.z<=98.6||
+  const open=!!onRail||m.z>60&&marinaDeck(m.x,m.z)||m.x>32.2&&dx>0&&m.z>=77.4&&m.z<=98.6||
    swimLadders.some(([a,b,c,d])=>(m.x-a)**2+(m.z-b)**2<.85**2&&(a-c)*ux+(b-d)*uz>.3);
   if(!open&&(!air.flying||air.y<floor[0]+1.045))return false;
   // No new vertical impulse. The same ballistic motion from world.js

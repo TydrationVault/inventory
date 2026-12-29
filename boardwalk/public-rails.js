@@ -1,0 +1,88 @@
+import {pierPlan,arcadeRails} from './layout.js?v=0728212e06';
+import {pierY,pierStairs,rampHeight,rampEnd} from './promenade-layout.js';
+import {entranceWidth} from './solids.js?v=0728212e06';
+import {railR,steps,turn,polar} from './dock.js?v=7f56554600';
+import {swimLadders} from './courses518.js';
+import {moor,hullWidth} from './fishing-route5166.js?v=18cdd21ccb';
+
+// [x,z,x,z,base at each end]. Keep the physical cuts at the ladder
+// openings identical to the timber meshes.
+export function railSections(x,z,X,Z,y=pierY,Y=y){
+ const dx=X-x,dz=Z-z,d=Math.hypot(dx,dz);
+ if(d>1.76&&Math.max(z,Z)>60)for(const [u,v] of swimLadders){
+  const f=((u-x)*dx+(v-z)*dz)/(d*d),gap=.88/d;
+  if(f<=gap||f>=1-gap||Math.hypot(x+dx*f-u,z+dz*f-v)>.15)continue;
+  const a=f-gap,c=f+gap,dy=Y-y;
+  return [
+   ...railSections(x,z,x+dx*a,z+dz*a,y,y+dy*a),
+   ...railSections(x+dx*c,z+dz*c,X,Z,y+dy*c,Y)
+  ]
+ }
+ return [[x,z,X,Z,y,Y]]
+}
+export const marinaOrigin=[-68.3,58.65];
+export const wharfRailLines=[
+ [-4.731,-3.686,4.816,-3.686,6],
+ [-4.731,4.371,4.816,4.371,6],
+ [-4.731,-3.686,-4.731,4.371,5],
+ [4.816,3.35,4.816,4.371,1]
+];
+export const marinaGangway=[-63.5,-60.5].map(x=>[x,54,x,60,0,moor.height]);
+export const fishingRails=[
+ [pierPlan.railEdge,86.1,28.12,86.1],[pierPlan.railEdge,89.9,28.12,89.9],
+ ...[77.12,98.88].flatMap(z=>[[28.12,z,28.12,z<86?86.1:89.9],[28.12,z,32.87,z]])
+];
+export const charterRailStations=[moor.stern,moor.stern+.85,moor.stern+2.21,moor.bow-2.913,
+ moor.bow-2.51,moor.bow-2,moor.bow-1.57,moor.bow-1.09,moor.bow-.72,moor.bow-.382,moor.bow-.147,moor.bow-.05,moor.bow];
+const heightAt=v=>moor.height+.143+.664+Math.max(0,v-(moor.bow-2.32))*.076;
+const boatRail=(side,v)=>moor.z-side*hullWidth(v)*1.02*.982;
+const start=pierStairs.z-pierStairs.half+.09,end=pierStairs.z+pierStairs.half-.09;
+const walkway=[-1,1].flatMap(s=>{
+ const x=s*pierPlan.rail,{z,half,from,to}=pierStairs;
+ return [
+  ...[[-1,1],[1,7]].map(([a,b])=>[s*(entranceWidth(a)-.1),a,s*(entranceWidth(b)-.1),b,rampHeight(a),rampHeight(b)]),
+  [x,7,x,rampEnd,rampHeight(7),rampHeight(rampEnd)],
+  [x,rampEnd,x,start],[x,end,x,59],[x,59,x,66],
+  ...[-1,1].map(t=>[s*from,z+t*(half-.09),s*to,z+t*(half-.09),rampHeight(z),0])
+ ]
+});
+const round=Array.from({length:steps},(_,i)=>i<3||i>=steps-3||i===12||i===37?null:
+ [polar(railR,i*turn,0),polar(railR,(i+1)*turn,0)]).filter(Boolean)
+ .map(([[x,,z],[X,,Z]])=>[x,z,X,Z,pierY,pierY]);
+
+// Store the slender cap as a line, rather than an axis-aligned wall
+// around long diagonal or curved runs.
+const cells=new Map(),empty=[],cell=(x,z)=>Math.floor(x/4)+64*Math.floor(z/4);
+function index(x,z,X,Z,y,Y,h,w){
+ const dx=X-x,dz=Z-z,inv=1/(dx*dx+dz*dz);
+ const r={x,z,dx,dz,base:y,high:h,dy:Y-y,inv,w};
+ for(let i=Math.floor((Math.min(x,X)-.42)/4);i<=Math.floor((Math.max(x,X)+.42)/4);i++)
+  for(let j=Math.floor((Math.min(z,Z)-.42)/4);j<=Math.floor((Math.max(z,Z)+.42)/4);j++){
+   const key=i+64*j;
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(r)
+  }
+}
+for(const [x,z,X,Z,y,Y] of [...arcadeRails,...walkway,...marinaGangway,...fishingRails].flatMap(r=>railSections(...r)).concat(round))
+ index(x,z,X,Z,y,Y,1.032,.084);
+for(const [x,z,X,Z] of wharfRailLines)
+ index(marinaOrigin[0]+x,marinaOrigin[1]+z,marinaOrigin[0]+X,marinaOrigin[1]+Z,.86,.86,1.038,.079);
+for(const side of [-1,1])for(let i=1;i<charterRailStations.length;i++){
+ const a=charterRailStations[i-1],b=charterRailStations[i];
+ index(moor.x+a,boatRail(side,a),moor.x+b,boatRail(side,b),heightAt(a)-.79,heightAt(b)-.79,.822,.038)
+}
+function near(x,z,feet,pad,landing){
+ let top=-Infinity;
+ for(const r of cells.get(cell(x,z))||empty){
+  const dx=x-r.x,dz=z-r.z,t=Math.max(0,Math.min(1,(dx*r.dx+dz*r.dz)*r.inv));
+  const base=r.base+t*r.dy,h=base+r.high;
+  if(feet<base-.24||landing&&feet<h-.075)continue;
+  if((dx-t*r.dx)**2+(dz-t*r.dz)**2<=(r.w+pad)**2)top=Math.max(top,h)
+ }
+ return top
+}
+export const railBlocks=(x,z,feet)=>near(x,z,feet,.221,false)>feet+.073;
+export function railSupport(x,z,feet){
+ const y=near(x,z,feet,.13,true);
+ return Number.isFinite(y)?[y,'wood',true]:null
+}

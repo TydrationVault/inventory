@@ -1,4 +1,5 @@
 import {buildGarage} from './coast-garage.js';
+import {marinaOrigin,wharfRailLines} from './public-rails.js';
 
 // The harbormaster office is set into an L, with the wider gable towards
 // the beach and the projecting service wing looking east down the slips.
@@ -47,8 +48,9 @@ function bollard(b){
  for(const h of [.297,.689])b.tube(0,h,0,0,h+.099,0,.101,.101,rope,8)
 }
 function cable(b){
- for(const y of [.34,.735])for(let i=0;i<4;i++){
-  const h=t=>y-.117*Math.sin(pi*t/4);
+ b.box(.5,.988,0,1.025,.1,.158,pine);
+ for(let i=0;i<4;i++){
+  const h=t=>.34-.117*Math.sin(pi*t/4);
   b.tube(i/4,h(i),0,(i+1)/4,h(i+1),0,.024,.024,rope,5)
  }
 }
@@ -92,15 +94,10 @@ function wharf(b){
    if(!ends.has(k)){
     ends.add(k);b.repeat('Harbour bollards',px,floor,pz,0,bollard)
    }
-   if(i<n)b.repeat('Laid rope rails',px,floor,pz,yaw,cable,[Math.hypot(dx,dz),1,1])
+   if(i<n)b.repeat('Wharf handrails',px,floor,pz,yaw,cable,[Math.hypot(dx,dz),1,1])
   }
  }
- line(l-.031,z-.036,r+.016,z-.036,6);
- line(l-.031,Z+.021,r+.016,Z+.021,6);
- line(l-.031,z-.036,l-.031,Z+.021,5);
- // Leave the existing sloping handrail on the shared edge down to the
- // sand. The new wraparound connects on the level part beyond its end.
- line(r+.016,3.35,r+.016,Z+.021,1)
+ for(const run of wharfRailLines)line(...run)
 }
 
 // Six-pane sashes on the landward, seaward and track sides. Local +Z
@@ -349,7 +346,7 @@ function serviceHatch(b){
 
 export function buildServices(kit){
  buildGarage(kit);
- const b=kit.build('Marina',-68.3,0,58.65);
+ const b=kit.build('Marina',marinaOrigin[0],0,marinaOrigin[1]);
  wharf(b);shell(b);roof(b);serviceHatch(b);
  b.finish()
 }

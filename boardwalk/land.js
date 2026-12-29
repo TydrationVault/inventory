@@ -9,6 +9,8 @@ import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600'
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {driftwood,duneLogs} from './shore-layout.js';
 import {tikiSpot,onHubWalk,beachToys} from './hub-layout.js';
+import {railBlocks,railSupport} from './public-rails.js';
+export {railBlocks,railSupport};
 const barX=tikiSpot.x,barZ=tikiSpot.z;
 const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
 const barRamp=[barX-.8,barX+.8,barZ+3.04,barZ+5.4];
@@ -20,9 +22,10 @@ export const lift517=z=>rampHeight(z)-2;
 // by the deck mesh, the guarded walking edge and the sand passage.
 export {entranceWidth,pierGate};
 export const walkEdge=z=>entranceWidth(z)-.51;
-const arcadeFloor=(x,z)=>z>=66.39&&z<=95.61&&(
- Math.abs(x)<=pierPlan.edge-.39||
- z>=trainerDeck.start+.39&&x>pierPlan.edge-.39&&x<=trainerDeck.edge-.39);
+const arcadeFloor=(x,z)=>z>=66&&z<=96&&(
+ Math.abs(x)<=pierPlan.edge||
+ z>=90.6&&z<=95.6&&x<0&&x>=-pierPlan.laserEdge||
+ z>=trainerDeck.start&&z<=trainerDeck.end&&x>0&&x<=trainerDeck.edge);
 export const ladderLane=(x,z)=>swimLadders.some(([a,b,u,v])=>Math.hypot(x-u,z-v)<1.58);
 
 // Keep the original footprints for placement, digging and vehicles. For
@@ -55,12 +58,13 @@ function logFloor(x,z){
  return top
 }
 export function surface(x,z,level=0){
- if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>centerZ+walkRadius)return null;
+ const upper=level>=pierY-.09,ring=upper?radius:walkRadius;
+ if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>centerZ+ring)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
  if(Math.abs(x+38)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
- if(x>=-72.75&&x<=-63.75&&z>=55.25&&z<=62.75||x>=-64.3&&x<=-61.5&&z>=60.28&&z<=61.72)return [.86,'wood'];
+ if(x>=-73&&x<=-63.5&&z>=55&&z<=63||x>=-64.3&&x<=-61.5&&z>=60&&z<=62.02)return [.86,'wood'];
  if(fishingDeck(x,z))return [pierY,"wood"];
- if(marinaDeck(x,z)||charterDeck(x,z))return [deckLevel(z),'wood'];
+ if(x>=-63.5&&x<=-60.5&&z>=54&&z<=78.1||marinaDeck(x,z)||charterDeck(x,z,level>1.55))return [deckLevel(z),'wood'];
  // The first unrailed slip begins just above the tide line. Let airborne
  // feet reach the fascia without treating the 16 cm inset as open sea.
  if(z>=60.09&&z<60.25&&x>=-60.85&&x<=-50.35&&level>=moor.height-.001)return [moor.height,'wood'];
@@ -85,7 +89,8 @@ export function surface(x,z,level=0){
   if(across>pierStairs.half-.34)return null;
   return [stairTop()*clamp((pierStairs.to-out)/(pierStairs.to-pierStairs.from),0,1),'wood']
  }
- if(z>=-1.4&&((Math.abs(x)<=walkEdge(z)&&z<=centerZ)|| arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=walkRadius**2)))return [rampHeight(z),'wood'];
+ const edge=level>=rampHeight(z)-.075?entranceWidth(z):walkEdge(z);
+ if(z>=-1.4&&((Math.abs(x)<=edge&&z<=centerZ)||arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=ring**2)))return [rampHeight(z),'wood'];
  if(z>-.63&&z<60.15&&Math.abs(x)>entranceWidth(z)+.38){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
   if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
@@ -104,7 +109,7 @@ export function headroom(x,z,feet=0){
   const [u,v]=bridgeUV(x,z);
   if(Math.abs(u)<6.5&&Math.abs(v)<4.75)return 3.44
  }
- const g=surface(x,z);if(!g)return 0;
+ const g=surface(x,z,feet)||railSupport(x,z,feet);if(!g)return 0;
  let h=Infinity;
  for(const [l,r,t,b,y] of roofs)if(x>l-.32&&x<r+.32&&z>t-.32&&z<b+.32)h=Math.min(h,y-g[0]);
  return h
@@ -145,7 +150,12 @@ function intersects(x,z,box,r){
 // Ground navigation and pets call valid with no height. Only a jumping
 // player or one already standing on the prop can move across a raised top.
 export function valid(x,z,feet=-Infinity,height=1.7){
- const floor=surface(x,z,feet);if(!floor)return null;
+ const surfaceHere=surface(x,z,feet);
+ const y0=Math.max(feet,surfaceHere?.[0]??-Infinity);
+ if(railBlocks(x,z,y0))return null;
+ const rail=railSupport(x,z,y0);
+ const floor=rail&&rail[0]>(surfaceHere?.[0]??-Infinity)?rail:surfaceHere;
+ if(!floor)return null;
  if(x<bermEdge&&z>0&&z<60){
   if(!bridgeClear(x,z,feet,.27))return null;
   const h=terrain(x,z,feet);
@@ -166,7 +176,9 @@ export function valid(x,z,feet=-Infinity,height=1.7){
 // Sample the top under feet independently of the horizontal movement test.
 // This also keeps remote players visible when their feet are above an object.
 export function support(x,z,feet=0){
- const floor=surface(x,z,feet);if(!floor)return null;
+ const surfaceHere=surface(x,z,feet),rail=railSupport(x,z,feet);
+ const floor=rail&&rail[0]>(surfaceHere?.[0]??-Infinity)?rail:surfaceHere;
+ if(!floor)return null;
  if(x< -75&&feet>2.72)floor[0]=terrain(x,z,feet);
  for(const box of cells.get(cell(x,z))||empty){
   if(floor[0]>=box[5]||floor[0]+1.7<=box[4]||!intersects(x,z,box,radiusBody))continue;
@@ -180,7 +192,7 @@ export function support(x,z,feet=0){
 // emerge on the counter side rather than inside the rail behind the stall.
 export function recoverShore150(p){
  if(!p||!Number.isFinite(p.x+p.z))return p;
- if(valid(p.x,p.z))return p;
+ if(valid(p.x,p.z)||railSupport(p.x,p.z,p.y)&&valid(p.x,p.z,p.y))return p;
  // A saved position on the old 16 m apron may now lie beyond the
  // waterline, further than the general search radius. Keep its bearing
  // from the old compass and bring it onto the open central floor.

@@ -3,35 +3,7 @@ import {jumps,lip,heave,courseEdges,halfLane} from './jet-course-layout.js';
 import {coastalKit} from './coast-kit.js';
 import {courses} from './courses518.js';
 
-// Guide the rider out of the narrow slip before bending toward the
-// checker. Put each pair on the tangent of the actual entry segment.
-export function channelPairs(points=courses.ski.entry){
- const pairs=[];
- // The final segment already has race buoys leading into the arch.
- for(let i=1;i<points.length-2;i+=2){
-  const [x,z]=points[i],[X,Z]=points[i+1],dx=X-x,dz=Z-z;
-  const len=Math.hypot(dx,dz),k=3.3/len;
-  const u=x+dx*.48,v=z+dz*.48;
-  pairs.push({red:[u+dz*k,v-dx*k],green:[u-dz*k,v+dx*k]})
- }
- return pairs
-}
 const ink='paint:#112f46',cream='paint:#fff9dd',metal='metal:#426370';
-function mark(b,x,z,color){
- const m=color==='red'?'paint:#ee3330':'paint:#18d576';
- b.repeat(color+' channel marks',x,0,z,0,p=>{
-  const tube=(y,Y,r,R,c)=>p.tube(0,y,0,0,Y,0,r,R,c,8);
-  tube(-.29,.058,.161,.347,ink);
-  tube(.055,.169,.354,.354,m);
-  tube(.165,.264,.354,.297,cream);
-  tube(.262,.394,.296,.137,m);
-  tube(.391,.92,.089,.077,m);
-  tube(.721,.775,.09,.089,cream);
-  tube(.907,.96,.168,.17,metal);
-  tube(.96,1.036,.139,.138,'glow:#ffebaa');
-  tube(1.035,1.235,.17,color==='red'?.036:.17,m)
- })
-}
 const amber='paint:#ff782b',aqua='glow:#3effeb',yellow='glow:#ffe59d';
 function gate(p){
  const h=4.14,span=halfLane+.32;
@@ -86,11 +58,8 @@ function jump(p,j){
 }
 export function jetCourse(scene,signal){
  const kit=scene[Symbol.for('boardwalk.shoreKit')]||coastalKit(scene,signal);
- const b=kit.build('Marina • race channel'),gates=courses.ski.gates,pairs=channelPairs();
+ const b=kit.build('Marina • race channel'),gates=courses.ski.gates;
  b.caster(false);
- for(const {red,green} of pairs){
-  mark(b,...red,'red');mark(b,...green,'green')
- }
  const [left,right]=courseEdges();
  function boundary(p,warm){
   const color=warm?'paint:#ff4820':'paint:#00c2a1';
@@ -113,8 +82,7 @@ export function jetCourse(scene,signal){
  const ramps=[['Floating kickers',jumps.filter(j=>!j.big)],['Offshore jump',jumps.filter(j=>j.big)]];
  for(const [name,list] of ramps)for(const j of list)b.repeat(name,j.x,0,j.z,j.yaw,p=>jump(p,j));
  const group=b.finish(),bob=(name,coords,gain)=>floatInstances(group.getObjectByName(name),coords,gain);
- const animate=[bob('red channel marks',pairs.map(p=>p.red),.87),bob('green channel marks',pairs.map(p=>p.green),.87),
-  bob('Port • coral',left,.86),bob('Starboard • aqua',right,.86),bob('Finish',[[x,z,yaw]],.41)];
+ const animate=[bob('Port • coral',left,.86),bob('Starboard • aqua',right,.86),bob('Finish',[[x,z,yaw]],.41)];
  // Share the coast atlas but tint only these two emissive batches.
  for(const [name,color] of [['Port • coral',0xff4b15],['Starboard • aqua',0x06ffd6]]){
   const batch=group.getObjectByName(name),m=batch.material.clone();
