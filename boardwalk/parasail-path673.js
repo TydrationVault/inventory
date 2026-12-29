@@ -1,6 +1,6 @@
 import {waterHeight,roomTime518} from './waves518.js';
 
-// Go outside the breaking surf on departure, around the entire ski course,
+// Go outside the breaking surf on departure, around the outer harbor,
 // then thread the sheltered channel between the western sloop and the break.
 // Coordinates are metres. The supported portion of the ocean grid extends
 // past the outer racing limit in both directions.
@@ -54,7 +54,7 @@ function body(s,t,air){
  p.bank=-(air?.49:.32)*Math.tanh(.08*v*v*Math.sin(turn));
  return p
 }
-export function parasailPath673(elapsed){
+export function parasailPath673(elapsed,u=0,v=0){
  const active=elapsed>=0&&elapsed<120;
  const t=active?elapsed:0;
  const boat=body(travel(t),t,false),clock=roomTime518()%86400;
@@ -66,6 +66,17 @@ export function parasailPath673(elapsed){
  const rider=body(travel(t-2)-10.2+20.4*ease(100,116,t),t-2,true);
  rider.x+=3.9*ease(102,110,t)*(1-ease(110,116,t));
  rider.y=ease(3,24,t)*(1-ease(90,116,t))*(28+1.6*Math.sin(.15*t)+.6*Math.sin(.44*t));
+ // Swing on the paid-out towline. Pulling right moves toward camera-right
+ // at the default follow angle. Recover a little line as the rider banks.
+ const swing=ease(3,18,t)*(1-ease(94,113,t));
+ const side=9.4*u*swing,lead=1.38*u*u*swing;
+ const rightX=-Math.cos(rider.yaw),rightZ=Math.sin(rider.yaw);
+ rider.x+=rightX*side+rightZ*lead;
+ rider.z+=rightZ*side-rightX*lead;
+ rider.y+=swing*(.74*u*u-.22*Math.tanh(v*v));
+ rider.drift=side;rider.heading=rider.yaw;
+ rider.yaw-=swing*(.09*u+.19*Math.tanh(v));
+ rider.bank+=swing*(.15*u+.19*Math.tanh(v));
  if(t>=114)boat.yaw=Math.PI*(1+ease(114,120,t));
  if(t>=116)rider.yaw=Math.PI*(1+ease(116,120,t));
  const inflate=ease(0,4,t)*(1-ease(116,120,t));

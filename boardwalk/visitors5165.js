@@ -463,7 +463,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  // Quest characters are created separately by the harbor story system.
  for(const visitor of walkers)visitor.superPunch668=true;
  const drive=transport(scene,contact,parties);
- const riders=[rider(scene,signal,contact,10,1,true),rider(scene,signal,contact,9,-1,true),
+ const riders=[
   rider(scene,signal,contact,11,-1,false),rider(scene,signal,contact,12,1,false)];
  const surfing=surfVisitors(scene,i=>character(scene,signal,[10,5,3][i]),visible,animate);
  let pending=[],lastParty=-Infinity,localPraise=-Infinity;

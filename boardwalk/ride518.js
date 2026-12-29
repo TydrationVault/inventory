@@ -1,5 +1,4 @@
 import {boardWater25} from './board-water25.js';
-import {support,jumps,lip,heave} from './jet-course-layout.js';
 import {terrain,bridgeClear,bridgeUV,bridgeJump,C as bridgeCos,S as bridgeSin,tables,onTrack62} from './terrain518.js';
 import {courses,beside} from './courses518.js';
 const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65&&(onTrack62(x,z)||beside(courses.atv.entry,x,z,2.73));
@@ -355,31 +354,12 @@ function walkBoard(s,canGo,ramps){
  contact(s,canGo,ramps);s.y=-shoreDepth(s.z);s.speed=hypot(s.vx,s.vz);
  if(s.z>62.65&&s.vz>.18){s.boardStep='launch';s.stepAge=0}
 }
-// A ski rides on three lengthwise samples, with a separate pair across
-// the chine for roll. Launch at the *physical* lip rather than when the
-// forward sample falls past it. Reverse/side approaches cannot catapult.
 function takeoff(s,up,t,crest){
- let closeRamp=false;
- for(const j of jumps){
-  const x=s.x-j.x,z=s.z-j.z;
-  if(x*x+z*z>21*21)continue;
-  const along=x*j.s+z*j.c,w=abs(x*j.c-z*j.s);
-  const forward=s.vx*j.s+s.vz*j.c;
-  // Keep the approach to a ramp planted. A swell should never take
-  // priority over the lip in the final second of the run-up.
-  if(w<j.width+.8&&along<j.half+1.35&&along> -j.half-1.35-max(0,forward))closeRamp=true;
-  if(forward<1.6||w>j.width-.25||along<j.half||along-forward*STEP>=j.half)continue;
-  const rise=(lip(j.half,j)-lip(j.half-.01,j))/.01;
-  s.vy=forward*rise+(heave(j.x,j.z,t)-heave(j.x,j.z,t-STEP))/STEP;
-  s.y=lip(j.half,j)+heave(j.x,j.z,t)+.041;
-  s.pitch=-atan2(rise,1);
-  s.air=true;break
- }
  // Take off where a rising hull begins to outrun the wave. The
  // incoming breaker is sampled from the exact same face as the board.
  // A normal throttle can clear a breaking lip; on the straight, boost
  // builds a larger impulse. Small offshore chop never steals steering.
- if(!s.air&&!closeRamp&&s.rest<=0&&s.speed>4.7&&crest>.22&&s.waterSpeed>1.04&&up<s.waterSpeed-.16){
+ if(!s.air&&s.rest<=0&&s.speed>4.7&&crest>.22&&s.waterSpeed>1.04&&up<s.waterSpeed-.16){
   const f=surfFace(s.x,s.z,t,face61);
   const crossing=s.vz-f.slope*s.vx;
   if(f.height>.56&&abs(f.offset)<1.4&&crossing>1.65){
@@ -401,11 +381,11 @@ function hull(s,t,board){
  const l=!board&&waterHeight(x-C*.44,z-S*.44,t),r=!board&&waterHeight(x+C*.44,z+S*.44,t);
  const pace=abs(s.speed),plane=board?0:min(1,pace/6.3);
  const water=board?h:.6*h+.2*(n+b),rise=.041*plane;
- const crest=(board?water:support(x,z,t,water))+rise;
- s.ramp=crest>water+rise+.001;
+ const crest=water+rise;
+ s.ramp=false;
  const up=s.sampled?clamp((water-s.previousWater)/STEP,-3.8,3.8):0;
  s.sampled=true;s.previousWater=water;
- const slope=s.ramp?atan2(support(x-S*.39,z+C*.39,t,b)-support(x+S*.39,z-C*.39,t,n),.78):atan2(b-n,1.74);
+ const slope=atan2(b-n,1.74);
  let pitch=board?surface.pitch:slope-(.034*plane+.143*max(0,s.load)*(1-.84*plane));
  let bank=(board?surface.bank:atan2(l-r,.88))+s.lean*(board?.43:.39);
  if(!board){

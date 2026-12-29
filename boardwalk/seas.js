@@ -1,7 +1,6 @@
 import {inAtvPark,onTrack62} from './terrain518.js';
 import {onPierStairs} from './promenade-layout.js';
 import {shoreDepth,swimDepth,waterline as shore} from './shore-depth20.js';
-import {jumps} from './jet-course-layout.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
 import {pierPlan,arcadePiles,trainerDeck} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
@@ -31,15 +30,7 @@ export function rideWater(x,z,kind){
  if(x> -74.1&&x< -62&&z<64.1)return false;
  // The rental leaves the first slip parallel to the finger docks.
  if(x> -65&&x< -49&&z<79.6&&!(x>=-56.25&&z>=62.8&&z<=65.2))return false;
- if(kind==='kayak'||kind==='surfboard'){
-  // A longer hull needs water under its bow even when facing the sand.
-  // Leave powered takeoff ramps to the jet skis.
-  if(kind==='kayak'&&z<61.15)return false;
-  for(const j of jumps){
-   const u=x-j.x,v=z-j.z;
-   if(Math.abs(u*j.s+v*j.c)<j.half+1.75&&Math.abs(u*j.c-v*j.s)<j.width+1.25)return false
-  }
- }
+ if(kind==='kayak'&&z<61.15)return false;
  return hullFree(x,z,1.04)
 }
 // Rental wheels and hulls may cross the wet sand strip. Test both lips
@@ -116,19 +107,10 @@ function ladderContact(x,z,body,mx=0,mz=0){
  }
  return false
 }
-// The lighthouse loop encloses accessible sea and quest landmarks.
-// Reserve solid kickers, not a polygon that seals off the middle of the bay.
-export function raceWater(x,z){
- for(const j of jumps){
-  const u=x-j.x,v=z-j.z;
-  if(Math.abs(u*j.s+v*j.c)<j.half+.65&&Math.abs(u*j.c-v*j.s)<j.width+.52)return true
- }
- return false
-}
 // Surface swimming may pass under high decks. Only the actual supports,
-// ladder rungs, low docks, hulls and reserved lanes block a plotted course.
+// ladder rungs, low docks, and hulls block a plotted course.
 export function swimLane24(x,z){
- if(x< -123.9||x>89.9||z<59.68||z>far||lowDock(x,z)||raceWater(x,z)||
+ if(x< -123.9||x>89.9||z<59.68||z>far||lowDock(x,z)||
   x> -73.3&&x< -63.2&&z<63.3||
   !hullFree(x,z,.1)||ladderContact(x,z))return false;
  if(Math.abs(z-64.81)<.6&&Math.abs(Math.abs(x)-pierPlan.pile)<.58)return false;
@@ -136,7 +118,7 @@ export function swimLane24(x,z){
  return !(z>98.9&&Math.abs(distance(x,z)-pileR)<.7&&piles.some(([a,b])=>(a-x)**2+(b-z)**2<.36))
 }
 export function clearWater(x,z){
- if(!onSea(x,z)||z<shore+.2||raceWater(x,z)||
+ if(!onSea(x,z)||z<shore+.2||
   x> -73.3&&x< -63.2&&z<63.3||!hullFree(x,z,.1)||ladderContact(x,z))return false;
  // Keep the whole swimmer clear of the actual deck edge, including
  // the .35–.70 m rim outside the centre of a walking capsule.
@@ -290,7 +272,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    // must be above the timber and any top rail on the frame of crossing.
    const deck=land.surface(x,z,a.y);
    if(deck?.[1]==='wood'&&a.y<deck[0]-.025)return false;
-   if(!deck&&a.y<.68&&(!hullFree(x,z,.05)||raceWater(x,z)))return false;
+   if(!deck&&a.y<.68&&(!hullFree(x,z,.05)))return false;
    return true
   };
   for(let i=0;i<n;i++){
@@ -444,12 +426,6 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    }
    if(depth<1.4)for(const l of lights())slide(m,l.x,l.z,1.15,dx,dz);
    if(depth<1.7)ladderContact(m.x,m.z,m,dx,dz);
-   // Only the buoy-marked race lane stays reserved.
-   if(raceWater(m.x,m.z)){
-    if(!raceWater(m.x-dx,m.z))m.x-=dx;
-    else if(!raceWater(m.x,m.z-dz))m.z-=dz;
-    else {m.x-=dx;m.z-=dz}
-   }
    if(m.x> -73.3&&m.x< -63.2&&m.z<63.3){
     if(m.x-dx<=-73.3)m.x=-73.3;else if(m.x-dx>=-63.2)m.x=-63.2;else m.z=63.3
    }

@@ -2,7 +2,6 @@
 // Label anchors are percentages, with leader lines to the actual landmarks.
 import {rentals} from './beach.js?v=7f56554600'
 import {route62,tables} from './terrain518.js'
-import {courseEdges,jetGates,jumps} from './jet-course-layout.js'
 import {lightStation} from './ocean-layout.js'
 import {bayPoints} from './dock.js?v=7f56554600'
 const pages=[
@@ -11,7 +10,7 @@ const pages=[
   ['atvShop','ATV Rentals',47,19],['tiki','Tiki Bar',86,26],
   ['marina','Marina',15,44],['rentals','Beach Rentals',43,37],['surfSchool','Surf School',86,42],
   ['rings','Ring Toss',44,53],['bait','Fishing',85,58],['vaultlive','The Vault',64,72],
-  ['atvTrack64','ATV track',15,24],['skiTrack64','Jet ski race',15,67],['light64','Lighthouse',84,91]
+  ['atvTrack64','ATV track',15,24],['light64','Lighthouse',84,91]
  ]],
  ['Pier',[-33,58,71,70],[
   ['rings','Ring Toss',18,15],['prizes','Prize Shop',76,10],['dotGuide','Dot',88,24],
@@ -33,29 +32,28 @@ const pages=[
   ['juniperGuide','Juniper',85,42],['snacks64','Sundaes & Snacks',21,54],['souvenirs64','Souvenirs',56,54],
   ['welcome','Welcome Center',42,84],['telescope64','Telescope',79,79]
  ]],
- ['Tracks',[-174,-21,284,235],[
+ ['Rides',[-174,-21,284,235],[
   ['atvShop','ATV Rentals',43,12],['atvTrack64','ATV start',16,39],['quad','ATV pickup',68,16],
   ['marina','Marina',52,34],['skiLaunch','Jet ski pickup',45,49],
-  ['skiTrack64','Jet ski start',16,60],['light64','Lighthouse',83,64]
+  ['rentals','Beach Rentals',78,33],['light64','Lighthouse',83,64]
  ]]
 ]
 const directory=[
  ['Pier & games',['rings','cans','hoops','laser','prizes','market','dotGuide','trainer','wheel516','itemwheel517','vaultlive','bait','compassRose','jumpSpot','pierMiddle',...bayPoints.flatMap(({retired},i)=>retired?[]:['bay'+(i+1)])]],
  ['Beach & ocean',['rentals','marina','atvShop','surfSchool','kaiGuide','mackGuide','sand','tiki','coconut64','volley64','quad','skiLaunch','surfWest','surfLaunch','kayakLaunch','mooredBoat','sailboat','beachEast','beachWest','beachFarWest','buoy1','redBoat','beacon','pierBack','westMark','gearEast','gearMid','gearFar']],
  ['Shore Street & promenade',['welcome','starter','cottage','beach_house','arena','juniperGuide','snacks64','souvenirs64','telescope64']],
- ['Race courses',['atvTrack64','skiTrack64','light64','atvShop','marina','quad','skiLaunch']]
+ ['Rides & tours',['atvTrack64','rentals','light64','atvShop','marina','quad','skiLaunch']]
 ]
 const names={
  beachEast:'East beach',beachWest:'West beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
  trainer:'Pet Trainer · Rosie',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',marina:'Marina · Jet ski rentals',
- rentals:'Beach Rentals · Kayaks & boards',surfSchool:'Surf School · Boards',coconut64:'Coconut palm · Coco #4',
- atvTrack64:'ATV track · Start & finish',skiTrack64:'Jet ski race · Lighthouse loop'
+ rentals:'Beach Rentals · Tubing, parasailing & more',surfSchool:'Surf School · Boards',coconut64:'Coconut palm · Coco #4',
+ atvTrack64:'ATV track · Start & finish'
 }
 function el(tag,cls,t=''){
  const b=document.createElement(tag);b.className=cls;b.textContent=t;if(tag==='button')b.type='button';return b
 }
 const dirt=route62.filter((_,i)=>i%3===0).map(p=>[p.x,p.z])
-const water=[jetGates[0],...courseEdges(0,4)[0]]
 const trace=pts=>'M'+pts.map(([x,z])=>x.toFixed(1)+' '+z.toFixed(1)).join('L')+'Z'
 function atlas(box){
  const house=(x,z)=>'<use href="#house64" x="'+x+'" y="'+z+'"/>'
@@ -76,9 +74,8 @@ function atlas(box){
  [[-69,26],[-66,58],[rentals.x,rentals.z],[22,11],[22,47]].map(([x,z])=>house(x,z)).join('')+
  [[-58,40],[-15,12],[-26,39],[14,31],[35,40],[47,22],[65,45],[70,28],[80,13]].map(([x,z])=>'<use href="#palm64" x="'+x+'" y="'+z+'"/>').join('')+
  '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+trace(dirt)+'" stroke="#9a6345" stroke-width="9"/><path d="'+trace(dirt)+'" stroke="#ffd17d" stroke-width=".9" stroke-dasharray="3 3"/><path d="M-107 37L-89 23" stroke="#663f30" stroke-width="8"/><path d="M-107 37L-89 23" stroke="#e6ad64" stroke-width="6"/>'+
- '<path d="'+trace(water)+'" stroke="#093952" stroke-width="6"/><path d="'+trace(water)+'" stroke="#fff5b2" stroke-width="2" stroke-dasharray="4 4"/>'+
  '<path d="M-36 70q20 4 30 0M-39 79q20 4 30 0M-36 88q20 4 30 0" stroke="#b1ffef" stroke-width="1.3"/></g>'+
- [...jumps,...tables].map(({x,z})=>'<circle cx="'+x+'" cy="'+z+'" r="2.1" fill="#ff953d" stroke="#fff1bd" stroke-width=".85"/>').join('')+
+ tables.map(({x,z})=>'<circle cx="'+x+'" cy="'+z+'" r="2.1" fill="#ff953d" stroke="#fff1bd" stroke-width=".85"/>').join('')+
  '<g transform="translate('+lightStation.x+' '+lightStation.z+')"><ellipse rx="7" ry="3" fill="#093c5e"/><path d="M-4 0L-2-10H2L4 0Z" fill="white"/><path d="M-3-6h6v3h-6zM-4-10l4-4 4 4z" fill="#e54943"/></g></svg>'
 }
 export function chart(s,{pick,title,area,extra,tourAction}){
@@ -103,7 +100,6 @@ export function chart(s,{pick,title,area,extra,tourAction}){
  function destination(key){
   const vehicle=world.surf?.patrol?.vehicle
   if(key==='atvTrack64'&&vehicle!=='atv')return 'atvShop'
-  if(key==='skiTrack64'&&vehicle!=='ski')return 'marina'
   return key
  }
  function link(k,label,cls){
@@ -139,7 +135,7 @@ export function chart(s,{pick,title,area,extra,tourAction}){
     if(u!==x||v!==y)me.classList.add('edge64')
    }
   }
-  if(i===4)list.append(el('p','trackNote64','Orange dots mark jumps. Choose a race to find its rental counter, or its start line if you’re riding.'))
+  if(i===4)list.append(el('p','trackNote64','Orange dots mark ATV jumps. Choose Beach Rentals for Hot Dog tubing and parasailing, or pick up your jet ski at the marina.'))
   for(const [n,[title,places]] of directory.entries()){
    if(i&&n!==i-1)continue
    const group=el('section','group64')

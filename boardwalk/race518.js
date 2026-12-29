@@ -1,7 +1,6 @@
 import {roomTime518} from './waves518.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
 import {terrain,inAtvPark,onTrack62} from './terrain518.js';
-import {jetCourse} from './coast-channel.js';
 import {courses,beside} from './courses518.js';
 import {batch,boxVisible} from './tackle.js?v=2612271115';
 
@@ -19,7 +18,7 @@ export function countdown(kind,x,z,air,left,dt){
  return air?left:Math.max(0,left-dt)
 }
 export function race518({scene,cam,root,signal,m,patrol,send}){
- const tracks={atv:scene.userData.dirt5182,ski:jetCourse(scene,signal)};
+ const track=scene.userData.dirt5182;
  const pointer=batch();
  for(const dx of [-1,1])pointer.panel([0,0,0],[dx*.92,.69,0],[dx*.92,1.15,0],[0,.49,0],0xffd354);
  const arrow=markerLayer(pointer.mesh(scene,true));arrow.name='Race • active gate';arrow.visible=false;
@@ -28,7 +27,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  hud.className='race518';warning.className='return518';warning.innerHTML='<span>Return to track</span><strong></strong>';
  warning.setAttribute('role','status');warning.hidden=hud.hidden=true;root.append(warning);
  let kind=null,last=0,next=0,lap=1,best=0,started=false,since=0,finish=null,left=3,why='',showTill=0,entry=0,confirmed=false,retry=0;
- let entered=false,line=null,lockout=false,pendingAt=0,goAt=0;
+ let entered=false,line=null,pendingAt=0,goAt=0;
  const startDistance=()=>{
   const g=courses[patrol.vehicle]?.gates[0];
   return g?Math.hypot(m.x-g[0],m.z-g[1]):Infinity
@@ -42,7 +41,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  const heats=scene.userData.heats19=Object.create(null);
  const queued=()=>!!line&&!line.go&&line.at>roomTime518()*1000-2200;
  function observe(p){
-  if(!['atv','ski'].includes(p.kind)||!Number.isSafeInteger(p.at))return;
+  if(p.kind!=='atv'||!Number.isSafeInteger(p.at))return;
   if(p.kind===kind&&line?.go&&p.at!==line.at)return;
   heats[p.kind]={at:p.at/1000,ai:p.ai===true}
  }
@@ -59,7 +58,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   left=3;entry=courses[kind].entry.length;
   return patrol.respawn(gatePose(kind,last))
  }
- const cruise=()=>patrol.rented&&['ski','atv'].includes(patrol.vehicle);
+ const cruise=()=>patrol.rented&&patrol.vehicle==='atv';
  const offered=()=>cruise()&&!entered&&!patrol.beaching19&&patrol.timeLeft()>3200&&startDistance()<=courses[patrol.vehicle].radius-.18;
  function join(){
   if(!offered())return false;
@@ -75,9 +74,9 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  }
  function leave(){
   if(!entered)return;
-  entered=false;lockout=true;line=null;kind=null;started=false;pendingAt=goAt=0;patrol.racing62(null);sync();arrow.visible=false;warning.hidden=hud.hidden=true
+  entered=false;line=null;kind=null;started=false;pendingAt=goAt=0;patrol.racing62(null);sync();arrow.visible=false;warning.hidden=hud.hidden=true
  }
- const sync=()=>send({t:'race518',kind,grid19:true,course650:kind==='ski'?courses.ski.gates.length:undefined});
+ const sync=()=>send({t:'race518',kind,grid19:true});
  function packet(p){
   if(p.t==='line19')return observe(p);
   if(!kind||kind!==p.kind)return;
@@ -85,7 +84,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    line=p.line19;
    if(line?.go)observe({...line,kind})
   }
-  confirmed=true;why=p.why||(kind==='ski'&&p.course650!==courses.ski.gates.length?'course':'');
+  confirmed=true;why=p.why||'';
   if(why){
    leave();badge('cruise','Could not start or save the race. Return to the start line and try again.');
    retry=performance.now()+3500;return
@@ -102,18 +101,12 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   }
   best=p.best||0
  }
- // The entrance arch, opposite shore and fly camera can all look over
- // both courses. Cull by the current view, never by the rider's district.
  function prepareView(){
-  tracks.atv.visible=boxVisible(cam,-115,4,30,48,7,34);
-  tracks.ski.visible=boxVisible(cam,15,3,189,82,9,127);
-  if(tracks.ski.visible)tracks.ski.userData.wave(roomTime518()%86400)
+  track.visible=boxVisible(cam,-115,4,30,48,7,34);
  }
  function tick(dt,hidden){
   const now=performance.now();
-  if(!cruise()||startDistance()>10)lockout=false;
   if(entered&&(!cruise()||kind&&kind!==patrol.vehicle))leave();
-  if(!hidden&&!lockout&&patrol.vehicle==='ski'&&offered())join();
   if(entered&&!started&&now-pendingAt>10500){leave();why='timeout';retry=now+3500}
   const ride=entered?patrol.vehicle:null;
   if(ride!==kind){
@@ -128,20 +121,12 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    const result=finish?.kind===patrol.vehicle&&now<showTill;
    attach();hud.hidden=!!hidden;
    if(result)badge('finish',resultText(finish)+'  ·  Best '+timeText(best||finish.elapsed));
-   else if(why==='course'&&now<retry)badge('cruise','Refresh for the updated jet ski race. Free ride is still available.');
    else if(why&&now<retry)badge('cruise','Race unavailable · Ride back to the start to retry');
    else if(offered())badge('cruise',patrol.timeLeft()<5000?'Rental ending':'Free ride  ·  Start a two-lap race here');
    else{
     const gates=courses[patrol.vehicle].gates;
     let toStart=gates[0];
-    if(patrol.vehicle==='ski'){
-     const route=courses.ski.entry;
-     if(m.x< -45&&m.z<66)toStart=route[1];
-     else if(m.x< -29&&m.z<79)toStart=route[2];
-     else if(m.x< -32&&m.z<122)toStart=route[3][1]-m.z>5?route[3]:route[4];
-     else if(m.x<0&&m.z<165.5)toStart=m.x< -39?route[5]:route[6];
-     else if(m.x<15&&m.z>=165.5)toStart=route[7];
-    }else if(m.x>-74&&m.z>14)toStart=courses.atv.entry[1];
+    if(m.x>-74&&m.z>14)toStart=courses.atv.entry[1];
     badge('cruise','Free ride  ·  '+dirTo(toStart)+'  Start line '+Math.round(startDistance())+' m')
    }
    return
@@ -155,7 +140,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   attach();
   hud.hidden=!!hidden;warning.hidden=!!hidden||left>=3;
   if(!warning.hidden&&warning.lastChild.textContent!==String(Math.ceil(left)))warning.lastChild.textContent=String(Math.ceil(left));
-  const title=kind==='ski'?'Jet Ski Race':'ATV Race';
+  const title='ATV Race';
   if(entered&&!started&& !queued()&&!line?.go){arrow.visible=false;warning.hidden=true;badge("count","Lining up…");return}
   if(queued()){
    align();arrow.visible=false;warning.hidden=true;
@@ -169,7 +154,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    else for(let j=c.entry.length-1;j>=entry;j--){
     if(Math.hypot(c.entry[j][0]-m.x,c.entry[j][1]-m.z)<(kind==='atv'?2.6:6)){entry=j+1;break}
    }
-   if(entry<c.entry.length){target=c.entry[entry];guide=kind==='ski'?'Red left · green right':'Join the dirt track'}
+   if(entry<c.entry.length){target=c.entry[entry];guide='Join the dirt track'}
   }
   // Follow the track in the direction of travel from the dirt access road
   // to the chequered line. A direct bearing would cut across open sand.
@@ -185,9 +170,9 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   }
   const level=kind==='atv'?terrain(target[0],target[1],next===2?4:0):0;
   const distance=Math.hypot(m.x-target[0],m.z-target[1]);
-  arrow.visible=!hidden&&distance>(kind==='ski'?8:5);
+  arrow.visible=!hidden&&distance>5;
   if(arrow.visible){
-   arrow.position.set(target[0],level+(kind==='ski'?3.15:2.25)+.15*Math.sin(now*.004),target[1]);
+   arrow.position.set(target[0],level+2.25+.15*Math.sin(now*.004),target[1]);
    faceMarker(arrow,cam,1.84,26,44)
   }
   const a=Math.atan2(target[0]-m.x,m.z-target[1])-m.yaw;
@@ -200,8 +185,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  signal.addEventListener('abort',()=>{hud.remove();warning.remove()},{once:true});
  return {packet,tick,restore,get holding19(){return entered&&!started&&!line?.go},prepareView,sync,join,leave,get offered(){return offered()},get competing(){return entered},dispose(){
   hud.remove();warning.remove();
-  // Coast owns the instanced gate buffers and shared physical materials.
-  tracks.ski.removeFromParent();arrow.removeFromParent();arrow.geometry.dispose();
+  arrow.removeFromParent();arrow.geometry.dispose();
   for(const m of [arrow.material].flat())m?.dispose()
  },get kind(){return kind}}
 }

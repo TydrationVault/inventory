@@ -1,4 +1,3 @@
-import {support} from './jet-course-layout.js';
 // Metres, seconds, +Z offshore. The break, board and ripples all use
 // the room epoch, including after reconnects and in multiplayer.
 export const roomTime518=()=>.001*(Number.isFinite(globalThis.bwClock518)?globalThis.bwClock518+performance.now():Date.now());
@@ -86,7 +85,7 @@ export function waterHeight(x,z,t){
  }
  return y
 }
-export const waveHeight=(x,z,t)=>support(x,z,t,waterHeight(x,z,t));
+export const waveHeight=waterHeight;
 // Same phase, run-up and drop as sample(). The final two channels carry
 // foam density and face light. Interpolating these avoids a second wave
 // solve per pixel and handles the small geometry at the edge of the break.

@@ -360,12 +360,14 @@ export function frameSail673(cam,flight,orbit,pitch){
  const {rider:r,inflate:f}=flight, narrow=cam.aspect<.9;
  const air=narrow?0:ease((r.y-2)/19);
  const offshore=ease((r.z-246)/86);
- const angle=r.yaw+orbit+.56*air*offshore;
+ const heading=r.heading??r.yaw;
+ const angle=heading+orbit+.56*air*offshore;
  // Preserve both manual tilt limits and leave launch and landing alone.
  const tilt=pitch+.189*air*ease((pitch+.09)/.37)*ease((.92-pitch)/.64);
  const d=Math.max(7+f*10.8+air*1.8,f*(5.34/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+2.5));
  const back=d*cos(tilt),shift=narrow?-6.25*sin(r.bank)*f:0;
- cam.position.set(r.x-back*sin(angle),r.y+3.3+d*sin(tilt),r.z-back*cos(angle));
+ const trail=(r.drift||0)*(narrow?.095:.32);
+ cam.position.set(r.x-back*sin(angle)+trail*cos(heading),r.y+3.3+d*sin(tilt),r.z-back*cos(angle)-trail*sin(heading));
  cam.lookAt(r.x+shift*cos(r.yaw),r.y+1.5+f*2.25,r.z-shift*sin(r.yaw));
  cam.updateMatrixWorld()
 }

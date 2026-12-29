@@ -3,11 +3,33 @@ import {aim673,inside673} from './cannon-zone673.js';
 import {cannonArt673} from './cannon-art673.js';
 import {soaked673} from './soaked673.js';
 import {parasailArt673,frameSail673} from './parasail-art673.js';
+import {tubeArt675} from './tube-art675.js';
 import {roomTime518} from './waves518.js';
 import {parasailPath673} from './parasail-path673.js';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
-const label=(s)=>s<0?'North beach':s>0?'South beach':'Parasailing';
+const isTour=side=>side===0||side===3;
+const tubeBeach={x:44,z:56.8,y:0,yaw:Math.PI};
+const price=side=>side===3?250:500;
+const label=(s)=>s===3?'Hot Dog tubing':s<0?'North beach':s>0?'South beach':'Parasailing';
+// Advance a common, critically damped steering state. Each rider's input
+// times out independently so a lost key-up packet cannot jam the steering.
+function motion(s,age){
+ const raw=s.steering;
+ if(!raw)return {u:0,v:0,age,jumpAt:-10};
+ let {u,v,age:t,host,guest,ha,ga,jumpAt}=raw;
+ const w=s.side===3?5.2:3.1;
+ while(t<age){
+  const next=Math.min(age,ha>t?ha:Infinity,ga>t?ga:Infinity),dt=next-t;
+  const target=clamp((ha>t?host:0)+(ga>t?guest:0),-1,1);
+  const d=u-target,k=v+w*d,e=Math.exp(-w*dt);
+  u=target+(d+k*dt)*e;
+  v=(v-w*k*dt)*e;
+  t=next
+ }
+ return {u,v,age:t,host,guest,ha,ga,jumpAt:jumpAt??-10}
+}
+const ageOf=(s,now)=>clamp(120-(s.until-now)/1000,0,120);
 const css=`
 #bw:has(.ws673 .live:not([hidden])) :is(.shell18,.tracker18,.quick63,.tools65,.bw6-shop,.bw-use,.rideHUD12,.camera63,.owner20,.t14-arrow,.bw512-use,.bw-punch658,.punch658,.nav148-track,.bw-top,.bw-hint,.bw-chat,.crew20){visibility:hidden!important;pointer-events:none!important}
 .ws673,.ws673 *{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -34,6 +56,16 @@ const css=`
 .ws673 .action:disabled{filter:saturate(.4);opacity:.86}
 .ws673 .leave{position:absolute;bottom:112px;left:max(15px,env(safe-area-inset-left));background:#091f35df}
 .ws673 .hint{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);text-align:center;padding:8px 15px;background:#061b30cb;border:1px solid #a0e2f943;border-radius:18px;font-size:13px}
+.ws673 .steer675{display:flex;gap:9px;position:absolute;bottom:max(98px,calc(80px + env(safe-area-inset-bottom)));left:max(14px,env(safe-area-inset-left))}
+.ws673 .steer675 button{width:62px;height:62px;display:grid;place-items:center;padding:0;background:linear-gradient(#1a5f78ef,#062438e8);border-radius:20px}
+.ws673 .steer675 button.held{color:#072340;background:linear-gradient(#fff6be,#ffca50)}
+.ws673 .steer675 svg{width:33px;height:33px;pointer-events:none}
+.ws673 .ride675 .aim{cursor:grab}
+.ws673 .ride675 .aim:active{cursor:grabbing}
+.ws673 .ride675 .hint{top:max(90px,calc(env(safe-area-inset-top) + 76px));bottom:auto;width:max-content;max-width:78vw}
+.ws673 .ride675 .action{bottom:max(98px,calc(80px + env(safe-area-inset-bottom)));font-variant-numeric:tabular-nums}
+.ws673 .ride675 .action:disabled{color:#effaff;background:#0b3046de}
+.ws673 .ride675.touch675 .leave{bottom:auto;top:max(16px,env(safe-area-inset-top));left:auto;right:max(14px,env(safe-area-inset-right))}
 .rent673{color:#e2f6ff;line-height:1.45;display:grid;gap:16px}
 .rent673 .price{background:#102f4d;border:1px solid #45879988;color:#ffdf86;text-align:center;font-size:18px;padding:13px;border-radius:14px;font-weight:700}
 .rent673 .gold{min-height:52px}
@@ -42,27 +74,67 @@ const css=`
 @media(max-width:650px){.ws673 .cluster{top:max(72px,calc(env(safe-area-inset-top) + 42px));min-width:192px;gap:4px 12px;padding:9px 13px}.ws673 .cluster strong{font-size:14px}.ws673 time{font-size:15px}.ws673 .hint{bottom:26%;width:max-content;max-width:72vw;font-size:12px}.ws673 .open{bottom:28%;font-size:14px;padding:8px 13px}.ws673 .open span{display:block}.ws673 .leave{bottom:118px}.ws673 .action{bottom:113px}}
 @media(max-height:680px){.ws673 .hint{bottom:194px}.ws673 .cluster{top:max(10px,env(safe-area-inset-top))}}
 @media(max-height:590px){.ws673 .hint{bottom:auto;top:max(96px,calc(env(safe-area-inset-top) + 82px))}}
+@media(max-width:650px){
+ .ws673 .ride675 .cluster{top:max(12px,env(safe-area-inset-top))}
+ .ws673 .ride675.touch675 .cluster{left:max(10px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));transform:none;gap:4px 10px;min-width:0;width:min(60vw,228px)}
+ .ws673 .ride675.touch675 .leave{right:max(10px,env(safe-area-inset-right));padding:9px 12px;font-size:14px}
+ .ws673 .ride675 .hint{bottom:auto;top:max(91px,calc(env(safe-area-inset-top) + 76px));width:max-content;max-width:85vw}
+ .ws673 .ride675 .action{padding:11px 14px;min-height:62px}
+}
+@media(max-height:475px){
+ .ws673 .ride675 .hint{top:max(84px,calc(env(safe-area-inset-top) + 74px));max-width:72vw;font-size:12px;padding:5px 10px}
+ .ws673 .ride675 .steer675,.ws673 .ride675 .action{bottom:max(76px,calc(60px + env(safe-area-inset-bottom)))}
+}
 `;
 export function waterSports673(opts){
  const {scene,root,signal,m,meId,player,others,send,notice,audio,openWin,lock,ready,prefs,relocate}=opts;
- const art=cannonArt673(scene,signal),tour=parasailArt673(scene,signal),soaked=soaked673(opts);
+ const art=cannonArt673(scene,signal),tour=parasailArt673(scene,signal),tube=tubeArt675(scene,signal),soaked=soaked673(opts);
  const div=document.createElement('div'),style=document.createElement('style');style.textContent=css;
- div.className='ws673';div.innerHTML='<button class="gold open" hidden>Water cannon <span></span><kbd></kbd></button><div class="live" hidden><div class="aim"></div><div class="cluster"><strong></strong><time></time><div class="detail"></div></div><div class="dot"></div><div class="hint"></div><button class="leave">Exit</button><button class="gold action">Fire</button></div>';
+ div.className='ws673';div.innerHTML='<button class="gold open" hidden>Water cannon <span></span><kbd></kbd></button><div class="live" hidden><div class="aim"></div><div class="cluster"><strong></strong><time></time><div class="detail"></div></div><div class="dot"></div><div class="steer675" hidden></div><div class="hint"></div><button class="leave">Exit</button><button class="gold action">Fire</button></div>';
  root.append(div);document.head.append(style);
  const get=sel=>div.querySelector(sel);
  const open=get('.open'),live=get('.live'),trigger=get('.action'),leave=get('.leave'),surface=get('.aim'),hint=get('.hint'),detail=get('.detail'),dot=get('.dot');
  const states={},keys=new Set(),undo=[];
  let local=null,pending=null,pendingAt=0,mount=null,drag=null,flight,orbit=0,pitch=.28,fireAt=0,aimAt=0,lastPad=false,lastBack=false,hitUntil=0,prevUI='',syncAt=0,dirty=false;
- let invitation=null,requested=null,coastUntil=0,ambientAfter=0;
+ let invitation=null,requested=null,coastUntil=0,ambientAfter=0,tubeAfter=0;
+ let tubing=null,lastJump=false,sendAt=0,heldAt=0,sent=0,airPeak=0;
+ const pointers=new Map(),steering=get('.steer675');
+ function releaseControls(){
+  if(pointers.size){
+   pointers.clear();
+   for(const b of steering.children)b.classList.remove('held')
+  }
+  keys.clear();drag=null
+ }
+ const control=(name,dir)=>{
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Steer '+name);
+  b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"><path d="M14 6L4 16l10 10M4 16h24"/></svg>';
+  if(dir===1)b.firstElementChild.style.transform='rotate(180deg)';
+  steering.appendChild(b);
+  on(b,'pointerdown',e=>{
+   if(!isTour(local)||!ready(true)||e.button!==0)return;
+   e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,dir);b.classList.add('held')
+  });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])on(b,ev,e=>{
+   pointers.delete(e.pointerId);
+   if(!Array.from(pointers.values()).includes(dir))b.classList.remove('held')
+  })
+ };
  const seat674=.77;
  const packet=(op,side,more)=>send({t:'water673',op,side,...more});
  const on=(el,ev,fn)=>el.addEventListener(ev,fn,{signal});
+ control('left',-1);control('right',1);
  const active=()=>local!=null;
  const close=(manual=false)=>{
   if(!active())return;
   const side=local;local=null;
   if(manual)packet('leave',side);
-  if(!side){
+  if(side===3){
+   const s=states[3],slot=s?.guest?(s.id===meId?-1:1):0;
+   relocate({...tubeBeach,x:tubeBeach.x+slot*.77,yaw:0});
+   audio.tube675?.(false,0);
+   tubeAfter=roomTime518()+8
+  }else if(!side){
    const end=parasailPath673(120).rider;
    const s=states[0];
    const slot=s?.guest?(s.id===meId?-1:1):0;
@@ -72,8 +144,8 @@ export function waterSports673(opts){
   }
   // A held stick or radial selection must return to centre before walking.
   BWPad.finishWheel((prefs.deadzone||0)/100);
-  delete states[side];live.hidden=true;drag=null;keys.clear();lock(false);
-  notice(side===0?'Back on the beach':manual?'Cannon released':'Turn complete')
+  delete states[side];live.hidden=true;releaseControls();lock(false);
+  notice(isTour(side)?'Back on the beach':manual?'Cannon released':'Turn complete')
  };
  function near(){
   if(!ready()||pending!=null||active())return null;
@@ -93,24 +165,25 @@ export function waterSports673(opts){
   if(waiting&&!active())lock(false);
   if(!req)return;
   req.win?.close();
-  if(sendReply)packet(req.host?'cancel':'decline',0,{token:req.token})
+  if(sendReply)packet(req.host?'cancel':'decline',req.side,{token:req.token})
  }
  function showOffer(msg){
-  const host=msg.op==='invited';
+  const host=msg.op==='invited',side=msg.side;
+  if(!isTour(side))return;
   if(!msg.token||!msg.guest||!(msg.ms>0)||!(host?msg.id===meId:msg.guest===meId))return;
   if(invitation?.token===msg.token)return;
-  if(active()||invitation||!host&&(pending!=null||!ready()||Date.now()<coastUntil)||host&&requested!==msg.guest){
-   packet(host?'cancel':'decline',0,{token:msg.token});return
+  if(active()||invitation||!host&&(pending!=null||!ready()||side===0&&Date.now()<coastUntil)||host&&(requested!==msg.guest||pending!==side)){
+   packet(host?'cancel':'decline',side,{token:msg.token});return
   }
   const name=host?others.get(msg.guest)?.username||'your friend':String(msg.name||'A friend');
-  const req=invitation={host,token:msg.token,until:Date.now()+msg.ms};
-  pending=0;pendingAt=req.until;
+  const req=invitation={host,side,token:msg.token,until:Date.now()+msg.ms};
+  pending=side;pendingAt=req.until;
   const panel=document.createElement('div');panel.className='rent673';
   panel.innerHTML='<div class="price"></div><div class="rider674"></div><div class="timer674"></div><button class="gold" data-primary654>Join for free</button><button></button>';
-  panel.querySelector('.price').textContent=host?'Tandem · 500 tickets total':'Two minutes · Free for you';
+  panel.querySelector('.price').textContent=host?'Tandem · '+price(side)+' tickets total':'Two minutes · Free for you';
   panel.querySelector('.rider674').textContent=host?
    'Waiting for '+name+' to join. You only pay if they accept.':
-   name+' invited you to parasail. Joining takes you to the beach now. '+name+' pays for both of you.';
+   name+' invited you '+(side===3?'to ride the Hot Dog tube.':'to parasail.')+' Joining takes you to the beach now. '+name+' pays for both of you.';
   req.timer=panel.querySelector('.timer674');
   req.timer.textContent=Math.ceil(msg.ms/1000)+'s left';
   const [yes,no]=panel.querySelectorAll('button');
@@ -119,14 +192,14 @@ export function waterSports673(opts){
   const safeAt=performance.now()+500;
   yes.onclick=()=>{
    if(invitation!==req||performance.now()<safeAt||host)return;
-   if(Date.now()>=req.until||Date.now()<coastUntil)return clearOffer(true);
+   if(Date.now()>=req.until||side===0&&Date.now()<coastUntil)return clearOffer(true);
    const {token}=req;clearOffer();
-   if(!ready()||active()){packet('decline',0,{token});return}
-   pending=0;pendingAt=Date.now();
-   if(!packet('accept',0,{token})){pending=null;notice('Reconnect to join your friend.');return}
+   if(!ready()||active()){packet('decline',side,{token});return}
+   pending=side;pendingAt=Date.now();
+   if(!packet('accept',side,{token})){pending=null;notice('Reconnect to join your friend.');return}
    notice('Getting the boat ready…')
   };
-  req.win=openWin({title:'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
+  req.win=openWin({title:side===3?'Hot Dog tubing for two':'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
   if(!req.win)clearOffer(true)
  }
  function start(side,guest=null){
@@ -135,11 +208,11 @@ export function waterSports673(opts){
   pending=side;pendingAt=Date.now();
   if(guest){
    requested=guest;
-   if(!packet('invite',0,{guest})){clearOffer();notice('Reconnect to send an invitation.');return}
+   if(!packet('invite',side,{guest})){clearOffer();notice('Reconnect to send an invitation.');return}
    notice('Sending invitation…');return
   }
   if(!packet('buy',side)){pending=null;notice('Reconnect to the Boardwalk to book this ride.');return}
-  notice(side?'Checking your tickets…':'Checking boat availability…')
+  notice(isTour(side)?'Checking boat availability…':'Checking your tickets…')
  }
  function ask(){
   const side=near();
@@ -161,14 +234,20 @@ export function waterSports673(opts){
  function enter(s){
   if(active()||s.until<=Date.now())return;
   local=s.side;
-  orbit=0;pitch=.28;hitUntil=0;aimAt=0;fireAt=0;dirty=false;prevUI='';
-  live.hidden=false;trigger.hidden=dot.hidden=!local;open.hidden=true;
-  get('strong').textContent=s.guest?'Tandem flight':label(local);
+  orbit=0;pitch=local===3?.23:.28;hitUntil=0;aimAt=0;fireAt=0;airPeak=0;dirty=false;prevUI='';
+  sendAt=heldAt=sent=0;releaseControls();
+  live.hidden=false;trigger.hidden=local===0;dot.hidden=isTour(local);open.hidden=steering.hidden=true;
+  live.classList.toggle('ride675',isTour(local));
+  get('strong').textContent=s.guest?(local===3?'Hot Dog duo':'Tandem flight'):label(local);
   lock(true);document.activeElement?.blur?.();
-  if(local===0){
+  if(local===3){
+   relocate({...tubeBeach});
+   audio.tube675?.(true,ageOf(s,Date.now()));
+   detail.textContent='Boarding the tube';leave.textContent='End ride';
+  }else if(local===0){
    const a=parasailPath673(0).rider;
    relocate({x:a.x,z:a.z,y:0,yaw:Math.PI-a.yaw});
-   audio.tour674?.(true,clamp(120-(s.until-Date.now())/1000,0,120));
+   audio.tour674?.(true,ageOf(s,Date.now()));
    detail.textContent='Fitting harness';leave.textContent='End tour';
   }else{
    detail.innerHTML='<span></span>'+('<i></i>'.repeat(6));leave.textContent='Exit';
@@ -182,17 +261,26 @@ export function waterSports673(opts){
    clearOffer();notice(msg.message);return
   }
   if(op==='invited'||op==='offer'){showOffer(msg);return}
-  if(op==='solo'&&side===0&&id&&ms>0){
-   const old=states[0],seat=old?.guest===id?seat674:-seat674;
-   if(local===0&&msg.exited===meId)close();
-   else if(local===0&&id===meId){get('strong').textContent='Parasailing';notice('Your friend returned to shore. Enjoy the rest of the flight!')}
-   states[0]={side:0,id,until:Date.now()+ms,seat,soloAt:Date.now()};
+  if(![-1,0,1,3].includes(side))return;
+  if(isTour(side)&&(op==='steer'||op==='jump')){
+   const s=states[side];
+   if(s&&msg.steering&&(!id||s.id===id||s.guest===id))s.steering=msg.steering;
    return
   }
-  if(![-1,0,1].includes(side))return;
+  if(op==='solo'&&isTour(side)&&id&&ms>0){
+   const old=states[side],seat=old?.guest===id?1:-1;
+   if(local===side&&msg.exited===meId)close();
+   else if(local===side&&id===meId){
+    get('strong').textContent=label(side);prevUI='';
+    notice('Your friend returned to shore. Enjoy the rest of the ride!')
+   }
+   states[side]={side,id,until:Date.now()+ms,seat,soloAt:Date.now(),steering:msg.steering||old?.steering};
+   return
+  }
   if(op==='end'){
    if(local===side)close();
    if(!side)ambientAfter=roomTime518()+8;
+   if(side===3)tubeAfter=roomTime518()+8;
    delete states[side];return
   }
   if(op==='aim'){
@@ -200,10 +288,10 @@ export function waterSports673(opts){
    return
   }
   if(!['state','start','burst'].includes(op)||!Number.isFinite(ms)||!id)return;
-  const now=Date.now(),old=states[side],mine=id===meId||!side&&msg.guest===meId;
+  const now=Date.now(),old=states[side],mine=id===meId||isTour(side)&&msg.guest===meId;
   if(op==='burst'&&mine)coastUntil=now+20000;
-  const s=states[side]={side,id,guest:msg.guest||null,left:msg.left,until:now+ms,occupied:true,target:old&&local===side?old.target:{x,y:.85,z}};
-  if(mine&&(op==='start'||op==='state'&&(pending===side||side===0&&!active()))){
+  const s=states[side]={side,id,guest:msg.guest||null,left:msg.left,until:now+ms,occupied:true,steering:msg.steering||old?.steering,target:old&&local===side?old.target:{x,y:.85,z}};
+  if(mine&&(op==='start'||op==='state'&&(pending===side||isTour(side)&&!active()))){
    clearOffer();enter(s);
    if(op==='start'){
     if(Number.isInteger(msg.tickets))notice(msg.tickets.toLocaleString()+' tickets left');
@@ -224,7 +312,33 @@ export function waterSports673(opts){
    },140)
   }
  }
+ function jumpDelay(s,now){
+  const age=ageOf(s,now),previous=s.steering?.jumpAt??-10;
+  return Math.max(0,3-age,1.65-age+previous,(fireAt-now)/1000)
+ }
+ function jump(){
+  if(local!==3||!ready(true))return;
+  const s=states[3],now=Date.now();
+  if(jumpDelay(s,now)>0||ageOf(s,now)>115)return;
+  if(packet('jump',3))fireAt=now+320
+ }
+ function sendTurn(raw,now){
+  if(now<sendAt)return;
+  const input=Math.round(clamp(raw,-1,1)*50)/50;
+  if(input===sent&&(!input||now<heldAt))return;
+  if(!packet('steer',local,{input}))return;
+  sent=input;heldAt=now+200;sendAt=now+84;
+  // Predict the local rider only. Every authoritative snapshot replaces
+  // this prediction and includes the other rider's independently held axis.
+  const s=states[local],age=ageOf(s,now);
+  if(!s.steering)return;
+  const predicted=motion(s,age),host=s.id===meId;
+  predicted[host?'host':'guest']=input;
+  predicted[host?'ha':'ga']=age+.55;
+  s.steering=predicted
+ }
  function fire(){
+  if(local===3)return jump();
   if(!local||!ready(true)||Date.now()<fireAt)return;
   const s=states[local];if(!s||s.left<1||s.until<=Date.now())return;
   const {x,z}=s.target;
@@ -233,7 +347,7 @@ export function waterSports673(opts){
  }
  function steer(dx,dy){
   if(!active()||!ready(true))return;
-  if(!local){orbit-=dx;pitch=clamp(pitch+dy*.65,-.09,.92);return}
+  if(isTour(local)){orbit-=dx;pitch=clamp(pitch+dy*.65,-.09,.92);return}
   const s=states[local],t=s.target;
   s.target=aim673(local,t.angle+local*dx,t.range-dy*10);dirty=true
  }
@@ -247,7 +361,7 @@ export function waterSports673(opts){
  on(surface,'pointerdown',e=>{
   if(!active()||e.button!==0)return;
   e.preventDefault();surface.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};
-  if(e.pointerType==='mouse')fire()
+  if(e.pointerType==='mouse'&&!isTour(local))fire()
  });
  on(surface,'pointermove',e=>{
   if(!active()||e.pointerType!=='mouse'&&drag?.id!==e.pointerId)return;
@@ -257,7 +371,7 @@ export function waterSports673(opts){
   if(Math.abs(dx)+Math.abs(dy)<180)steer(dx*gain,dy*gain)
  });
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])on(surface,ev,()=>{drag=null});
- on(window,'blur',()=>{keys.clear();drag=null});
+ on(window,'blur',releaseControls);
  on(window,'keyup',e=>keys.delete(e.code));
  on(window,'keydown',e=>{
   if(!active()||!ready(true)||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
@@ -277,10 +391,11 @@ export function waterSports673(opts){
   if(pending!=null&&now-pendingAt>15500){clearOffer();notice('Connection interrupted. Check your booking.');packet('sync',0)}
   for(const s of Object.values(states))if(s.until<=now){
    if(s.side===local)close();else delete states[s.side];
+   if(s.side===3)tubeAfter=roomTime518()+8;
    if(!s.side)ambientAfter=roomTime518()+8
   }
   const pad=BWPad.current(),gp=BWPad.mode()==='pad',touch=BWPad.mode()==='touch'||!gp&&matchMedia('(pointer:coarse)').matches;
-  const pressed=!!pad?.buttons?.[7]?.pressed,back=!!pad&&BWPad.pressed('back',pad);
+  const pressed=!!pad?.buttons?.[7]?.pressed,padJump=!!pad&&BWPad.pressed('jump',pad),back=!!pad&&BWPad.pressed('back',pad);
   mount=near();open.hidden=!mount;
   if(mount){
    const s=states[mount],ui=(s?s.id===meId?'Resume':'In use':'10 tickets')+'|'+(gp?BWPad.prompt('interact'):touch?'':'E');
@@ -293,46 +408,87 @@ export function waterSports673(opts){
   if(active()&&ready(true)){
    const key=(a,b)=>+(keys.has('Key'+a)||keys.has('Arrow'+b));
    const axis=i=>{const v=pad?.axes?.[i]||0,d=prefs.deadzone/100;return Math.abs(v)>d?Math.sign(v)*(Math.abs(v)-d)/(1-d):0};
-   const dx=key('D','Right')-key('A','Left')+axis(2),dy=key('S','Down')-key('W','Up')+axis(3);
+   const turn=key('D','Right')-key('A','Left');
+   const dx=(isTour(local)?0:turn)+axis(2),dy=key('S','Down')-key('W','Up')+axis(3);
+   if(isTour(local)){
+    let input=turn+axis(0);
+    for(const direction of pointers.values())input+=direction;
+    sendTurn(input,now)
+   }
    if(dx||dy)steer(dx*dt*1.33,dy*dt*1.36);
-   if(dirty&&local&&now>=aimAt){
+   if(dirty&&!isTour(local)&&now>=aimAt){
     const t=states[local].target;
     if(packet('aim',local,{x:t.x,z:t.z})){aimAt=now+75;dirty=false}
    }
-   if(back&&!lastBack)close(true);else if(pressed&&!lastPad)fire()
-  }else keys.clear();
-  lastBack=back;lastPad=pressed;
+   if(back&&!lastBack)close(true);
+   else if(local===3&&padJump&&!lastJump)jump();
+   else if(!isTour(local)&&pressed&&!lastPad)fire()
+  }else releaseControls();
+  lastBack=back;lastPad=pressed;lastJump=padJump;
   if(active()){
    const s=states[local],left=Math.ceil((s.until-now)/1000),time=Math.floor(left/60)+':'+('0'+left%60).slice(-2);
-   const ui=[time,gp,touch,s.left,now<fireAt,now<hitUntil,flight?.phase].join('|');
+   const onTrip=isTour(local),onTube=local===3,phase=onTube?tubing?.phase:flight?.phase;
+   const wait=onTube?Math.ceil(jumpDelay(s,now)*10):0,returning=onTube&&ageOf(s,now)>115;
+   const ui=[time,gp,touch,s.left,now<fireAt,now<hitUntil,phase,wait,returning,!!s.guest].join('|');
    if(ui!==prevUI){
     prevUI=ui;get('time').textContent=time;
     const backKey=gp?BWPad.prompt('back'):touch?'':'Esc';
-    leave.textContent=(local?'Exit':s.guest?'Leave tour':'End tour')+(backKey?' · '+backKey:'');
-    hint.hidden=local===0&&left<113;
-    hint.textContent=local?(gp?'Right stick to aim · RT / R2 to fire':touch?'Drag to aim · Tap Fire':'Mouse or WASD to aim · Click or Space to fire'):(gp?'Right stick to look around':touch?'Drag to look around':'Move the mouse to look around');
-    if(local){
+    live.classList.toggle('touch675',touch);
+    leave.textContent=(onTrip?(s.guest?'Leave':'End')+(onTube?' ride':' tour'):'Exit')+(backKey?' · '+backKey:'');
+    steering.hidden=!onTrip||!touch;
+    hint.hidden=onTrip&&left<111;
+    hint.textContent=!onTrip?(gp?'Right stick to aim · RT / R2 to fire':touch?'Drag to aim · Tap Fire':'Mouse or WASD to aim · Click or Space to fire'):
+     gp?'Left stick to steer · Right stick to look around':touch?'Hold arrows to steer · Drag to look around':'A / D to steer · Mouse to look around';
+    if(!onTrip){
      trigger.textContent=s.left===0?'Empty':now<fireAt?'Refilling':'Fire';
      trigger.disabled=s.left===0||now<fireAt;
      detail.querySelector('span').textContent=s.left+' / 6';
      detail.querySelectorAll('i').forEach((e,i)=>e.classList.toggle('empty',i>=s.left));
      dot.classList.toggle('hit',hitUntil>now)
-    }else detail.textContent=flight?.phase||'Fitting harness'
+    }else{
+     detail.textContent=phase||(onTube?'Boarding the tube':'Fitting harness');
+     if(onTube){
+      trigger.disabled=returning||wait>0;
+      trigger.textContent=returning?'Landing':wait?'Jump '+(wait*.1).toFixed(1)+'s':'Jump'+(gp?' · '+BWPad.prompt('jump'):touch?'':' · Space')
+     }
+    }
    }
   }
-  // Idle tours follow the room epoch, without consuming a reservation.
-  // A paid state immediately swaps the NPC out of this same physical rig.
-  const ride=states[0],clock=roomTime518(),phase=clock%146;
-  const ambient=!ride&&clock>=ambientAfter&&phase<120;
-  flight=parasailPath673(ride?clamp(120-(ride.until-now)/1000,0,120):ambient?phase:-1);
-  flight.ambient=ambient;flight.duo=!!ride?.guest;
-  flight.seat=flight.duo?-seat674:ride?.soloAt?ride.seat*(1-clamp((now-ride.soloAt)/570,0,1))**2:0;
+  // Independent room-clock phases keep both attractions visible. Each
+  // paid booking takes over only its own boat and seats immediately.
+  const clock=roomTime518();
+  function excursion(side,phase,after){
+   const ride=states[side],ambient=!ride&&clock>=after&&phase<120;
+   const age=ride?ageOf(ride,now):ambient?phase:-1;
+   const frame=ride?motion(ride,age):{age,u:.59*Math.sin(.38*age),v:.2242*Math.cos(.38*age),jumpAt:-10};
+   frame.ambient=ambient;frame.duo=!!ride?.guest;frame.active=age>=0&&age<120;
+   frame.seat=frame.duo?-1:ride?.soloAt?ride.seat*(1-clamp((now-ride.soloAt)/570,0,1))**2:0;
+   return frame
+  }
+  const sail=excursion(0,clock%146,ambientAfter);
+  flight=parasailPath673(sail.age,sail.u,sail.v);
+  flight.ambient=sail.ambient;flight.duo=sail.duo;flight.seat=sail.seat*seat674;
+  const rush=excursion(3,(clock+38)%137,tubeAfter);
+  if(rush.ambient&&rush.age>=7.4&&rush.age<115)rush.jumpAt=7.4+Math.floor((rush.age-7.4)/12.8)*12.8;
+  tubing=tube.tick(dt,rush);
+  if(local===3&&tubing){
+   const air=tubing.air||0;
+   if(air>.07){
+    if(!airPeak)audio.tubeJump675?.();
+    airPeak=Math.max(airPeak,air)
+   }else if(airPeak){
+    audio.tubeSplash675?.(airPeak);airPeak=0
+   }
+  }
   tour.tick(dt,flight);art.tick(dt,states)
  }
  function pose(a){
   const data=a.model?.group?.userData;if(!data)return;
   delete data.mount673;
   for(const s of Object.values(states))if((s.id===a.id||s.guest===a.id)&&(s.side!==0||flight?.active)){
+   if(s.side===3&&tubing){
+    data.mount673={tube:true,side:3,lift:tubing.lift,bank:tubing.bank,air:tubing.air};break
+   }
    data.mount673=s.side?{side:s.side}:{side:0,lift:flight.inflate,bank:flight.rider.bank};
    break
   }
@@ -347,7 +503,10 @@ export function waterSports673(opts){
    const p=a.pivot,old=p.position.clone(),rotation=p.rotation.clone(),vis=p.visible,shadow=a.spot.visible;
    undo.push(()=>{p.position.copy(old);p.rotation.copy(rotation);p.visible=vis;a.spot.visible=shadow});
    p.visible=true;
-   if(!s.side){
+   if(s.side===3){
+    tube.place(tubing,p,id===s.guest);a.spot.visible=false;
+    if(local===3&&id===meId)tube.camera(tubing,cam,orbit,pitch)
+   }else if(!s.side){
     const r=flight.rider;
     const off=id===s.id?flight.seat:-flight.seat,span=off*Math.cos(r.bank);
     p.position.set(r.x+span*Math.cos(r.yaw),r.y+off*Math.sin(r.bank),r.z-span*Math.sin(r.yaw));
@@ -365,9 +524,9 @@ export function waterSports673(opts){
     }
    }
   }
-  art.view?.(cam,local);return active()
+  art.view?.(cam,isTour(local)?null:local);return active()
  }
  function restore(){while(undo.length)undo.pop()()}
- on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);restore();div.remove();style.remove()});
- return {update,receive,pose,place,restore,ask,active,flying:()=>local===0,reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:guest=>start(0,guest),bookTour:()=>start(0),busy:()=>pending!=null||active()}
+ on(signal,'abort',()=>{if(local===0)audio.tour674?.(false,0);if(local===3)audio.tube675?.(false,0);restore();div.remove();style.remove()});
+ return {update,receive,pose,place,restore,ask,active,flying:()=>isTour(local),reset:()=>{syncAt=0;if(invitation||requested)clearOffer()},invitable,inviteTour:(guest,side=0)=>isTour(side)&&start(side,guest),bookTour:(side=0)=>isTour(side)&&start(side),busy:()=>pending!=null||active()}
 }

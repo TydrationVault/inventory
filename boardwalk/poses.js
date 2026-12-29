@@ -376,7 +376,22 @@ export function actions(v,r,group){
    k=1;
    const sc=group.scale,o=group.position;
    const local=(x,y,z)=>[(x-o.x)/sc.x,(y-o.y)/sc.y,(z-o.z)/sc.z];
-   if(mount.launch!=null){
+   if(mount.tube||mount.tubeDrive){
+    // Keep the seat and hands attached to the inflatable while the
+    // hips and shoulders absorb a crossing. Both seats use the same rig.
+    const driver=!!mount.tubeDrive,air=smooth((mount.air||0)/1.25);
+    const lean=Math.max(-.21,Math.min(.21,(mount.bank||0)*.75));
+    const seat=local(0,driver?.53:.68,0),shift=sub(seat,pos('Hips'));
+    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j];
+    body(driver?.067:.225-.09*air,.04*lean,-lean,driver?-.025:-.11-.07*air);
+    for(const [side,g] of both){
+     const ankle=driver?local(g*.16,.13,.42):local(g*.455,.400+air*.05,.17);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,driver?[g*.22,.85,1]:[g*.34,.53,1]);
+     direct(side+'Foot',side+'ToeBase',[g*.12,driver?-.12:-.055,1]);
+     const grip=driver?local(g*.18,.84,.40):local(g*.175,.80,.445);
+     arm(side,grip,[.08*g,-.5,.87],1.33,X)
+    }
+   }else if(mount.launch!=null){
     const age=mount.launch,hold=smooth(mount.open),fly=smooth((age-6.16)/.19);
     const load=smooth((age-4.6)/1.47)*(1-fly);
     if(!fly){

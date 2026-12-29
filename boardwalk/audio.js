@@ -176,6 +176,52 @@ export function soundscape(signal,settings,ctx,places=null){
    tourAt674=Date.now()/1000-elapsed;resume()
   }else tourAt674=null
  }
+ // Both seats share one clock. Seek to it if the first play has to
+ // wait for decoding. The wake effects use the effects slider, not music.
+ const wakeSong='wake-run675',wakeFx='wake-fx675';
+ let tubeAt=null,towEngine=null,loadingBoat=null;
+ function tube675(active,elapsed=0){
+  if(!active){
+   tubeAt=null;
+   if(towEngine){
+    const t=ac.currentTime;
+    towEngine.bus.gain.setTargetAtTime(0,t,.075);
+    towEngine.src.stop(t+.36);towEngine=null
+   }
+   return
+  }
+  if(tubeAt===null&&loops.has(wakeSong)){
+   const old=loops.get(wakeSong),t=ac.currentTime;
+   loops.delete(wakeSong);old.bus.gain.setTargetAtTime(0,t,.036);old.src.stop(t+.18)
+  }
+  tubeAt=Date.now()/1000-elapsed;resume();
+  if(!clips[wakeFx]&&!loadingBoat)loadingBoat=load(wakeFx).catch(()=>{}).finally(()=>loadingBoat=null)
+ }
+ function wakeMix(t){
+  if(tubeAt===null||dead||!clips[wakeFx]||ac.state!=='running')return;
+  if(!towEngine){
+   const src=ac.createBufferSource(),bus=gain(feet,0);
+   src.buffer=clips[wakeFx];src.loop=true;src.loopStart=0;src.loopEnd=8;
+   src.connect(bus);src.start();playing.add(src);
+   src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect()};
+   towEngine={src,bus}
+  }
+  const age=Date.now()/1000-tubeAt;
+  const load=Math.max(0,Math.min(1,(age-1)/6,(118-age)/9));
+  const rev=load*(.965+.027*Math.sin(age*.91)+.015*Math.sin(age*1.65));
+  const {src,bus}=towEngine;
+  bus.gain.setTargetAtTime(.05+.082*rev,t,.17);
+  src.playbackRate.setTargetAtTime(.71+.44*rev,t,.20)
+ }
+ function tubeJump675(){
+  if(tubeAt!==null&&clips[wakeFx]&&!dead&&settings.effects&&!settings.muted)
+   play(wakeFx,feet,9.05,.9,.04,.16,1.17+Math.random()*.16,.29)
+ }
+ function tubeSplash675(height){
+  if(tubeAt===null||!clips[wakeFx]||dead||!settings.effects||settings.muted)return;
+  const impact=Math.min(1,Math.sqrt(Math.max(.01,height)/2));
+  play(wakeFx,feet,10.007,1.3+impact*.94,.02,.32,1.15-impact*.24+Math.random()*.08,.19+.34*impact)
+ }
  const fxKey674='launcher674';
  load(fxKey674).catch(()=>{});
  function listenerView674(cam){
@@ -256,10 +302,11 @@ export function soundscape(signal,settings,ctx,places=null){
    src.buffer=clips[key];src.loop=true;src.connect(bus);playing.add(src);
    src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect()};
    loops.set(key,{src,bus,target:0,until:t+4});
-   src.start(0,key===tourKey674?Math.min(Math.max(0,Date.now()/1000-tourAt674),src.buffer.duration-.01):0)
+   const at=key===tourKey674?tourAt674:key===wakeSong?tubeAt:null;
+   src.start(0,at!==null?Math.min(Math.max(0,Date.now()/1000-at),src.buffer.duration-.01):0)
   }
   for(const [id,l] of loops){
-   const target=id===key?volume*(key===tourKey674?.72:key==='tiki-reggae'?.84:key===hallTheme?.5:key===atvTheme?.74:key==='surf-session655'?.70:1):0;
+   const target=id===key?volume*(key===wakeSong?.69:key===tourKey674?.72:key==='tiki-reggae'?.84:key===hallTheme?.5:key===atvTheme?.74:key==='surf-session655'?.70:1):0;
    if(target!==l.target){
     l.target=target;
     l.bus.gain.setTargetAtTime(target,t,.54);
@@ -320,7 +367,8 @@ export function soundscape(signal,settings,ctx,places=null){
   const booth=['rings','cans','hoops'].includes(game);
   const near=vicinity(x,z,outside,trainer);
   const activityTheme=activity==='atv'?atvTheme:activity==='surfboard'?'surf-session655':null;
-  const active=tourAt674!==null?tourKey674:booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
+  wakeMix(t);
+  const active=tubeAt!==null?wakeSong:tourAt674!==null?tourKey674:booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
   const level=settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100:0;
   focusKey=active;
   const zone=settle(near,t,active);
@@ -329,7 +377,7 @@ export function soundscape(signal,settings,ctx,places=null){
   set(arcade,level);
   set(feet,settings.effects*.007);
   // On the track keep only a faint coast bed under the engine.
-  const oceanScale=tourAt674!==null?.42:activity==='atv'?.085:activity==='surfboard'?.68:1;
+  const oceanScale=tubeAt!==null?.31:tourAt674!==null?.42:activity==='atv'?.085:activity==='surfboard'?.68:1;
   set(surf,baseTrim63*settings.ocean*.01*oceanLevel(z,booth,x)*oceanScale);
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
@@ -654,7 +702,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;
