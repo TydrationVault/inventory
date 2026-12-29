@@ -446,7 +446,7 @@ export async function person(avatar,signal,visitor=false){
  const contactShadow=groundContact(group,v,r);
  const floorY=group.position.y;
  v.deckFloor651=floorY+.105;
- let landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
+ let capeFlare=0,landed516=0,aloft516=0,signal516=null,lastYaw516=0,turn516=0;
  const calm516=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  let surfStage='',surfTime=0,prone=false,standing173=false,duneOffset=0;
  let seated=0,settling=false,boardStance=0;
@@ -556,7 +556,11 @@ export async function person(avatar,signal,visitor=false){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)
   }
   group.userData.tidalDoll?.apply(v.W,r,v.body,dt);
-  if(wearingMastery)(cloth??=mastery(group,cfg.fit10))(seat(v,anchor),v.life,weight,run,lift,low,mounted515,wearingMastery);
+  // Keep a short cloth follow-through on touchdown, with no physics offset.
+  const flare=air?.tidalFlare;
+  capeFlare=flare==null||group.userData.tidalDoll?0:
+   mix(capeFlare,flare,1-Math.exp(-dt*(flare>capeFlare?29:16)));
+  if(wearingMastery)(cloth??=mastery(group,cfg.fit10))(seat(v,anchor),v.life,weight,run,lift,low,mounted515,wearingMastery,capeFlare);
   const yaw516=group.parent?.rotation?.y||0;
   turn516=Math.min(1,turn516*Math.exp(-dt*7)+Math.abs(Math.sin(yaw516-lastYaw516))*1.8);
   lastYaw516=yaw516;
@@ -581,7 +585,7 @@ export async function person(avatar,signal,visitor=false){
     if(!a){mesh.visible=false;continue}
     mesh.matrix.fromArray(a);
     // Let the hem clear the trailing boot during push-off.
-    if(x.k==='premium/cape-of-stars')mesh.matrix.multiply(capeTilt.makeRotationX((.19+.16*run)*weight+.22*lift));
+    if(x.k==='premium/cape-of-stars')mesh.matrix.multiply(capeTilt.makeRotationX((.19+.16*run)*weight+.22*lift+.48*capeFlare));
     mesh.matrixWorldNeedsUpdate=true
    }
   }

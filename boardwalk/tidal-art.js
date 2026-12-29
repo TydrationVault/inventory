@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
-import {WATER,PADS,STAGES,SWEEPS,PUNCHES,SWINGS,SWING_LENGTH,padPose,punchZ,sweepAngle,swingAngle} from './tidal-sim.js';
+import {WATER,PADS,STAGES,FINISH_TILE,SWEEPS,PUNCHES,SWINGS,SWING_LENGTH,padPose,punchZ,sweepAngle,swingAngle} from './tidal-sim.js';
 const {sin,cos,PI,hypot}=Math,half=PI/2;
 const red=0xf41636,berry=0x9a0f38,blue=0x165bf0,deep=0x163591,ink=0x082342,teal=0x12cbe1,
  white=0xfafff6,gold=0xffbe19,silver=0x9ab9cf,steel=0x45617f,lime=0xa6f728;
@@ -319,7 +319,7 @@ export function tidalArt(scene,signal){
     box(x+s*(w/2-.236),y+.012,z+u*(d/2-.237),.23,.055,.23,white)
    }
    if(kind==='finish'){
-    for(let j=-4;j<5;j++)for(let l=-2;l<=2;l++)box(x+l*.352,y+.027,z+j*.352,.35,.048,.35,(j+l)%2?white:ink)
+    for(let j=-4;j<5;j++)for(let l=-2;l<=2;l++)box(x+l*FINISH_TILE,y+.027,z+j*FINISH_TILE,FINISH_TILE-.002,.048,FINISH_TILE-.002,(j+l)%2?white:ink)
    }else{
     const yaw=-p.yaw;
     for(const s of [-1,1])chevron(x+s*.324*sin(yaw),y+.05,z+s*.324*cos(yaw),yaw,1.42)

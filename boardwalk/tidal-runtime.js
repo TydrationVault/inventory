@@ -86,7 +86,7 @@ export function tidalRush(o){
   if(message)notice(message)
  }
  function choose(){
-  set('select','<section role="dialog" aria-label="Choose Tidal Rush difficulty"><b>12 stages &nbsp; / &nbsp; 10 tickets per run</b><h2>Tidal Rush</h2><p>Jump to each gold target in order. The camera turns with the course. One splash ends your run.</p>'+
+  set('select','<section role="dialog" aria-label="Choose Tidal Rush difficulty"><b>12 stages &nbsp; / &nbsp; 10 tickets per run</b><h2>Tidal Rush</h2><p>Follow each gold target, then land on the checkered tiles. Capes are cosmetic here. One splash ends your run.</p>'+
    modes.map((mode,i)=>'<button class="tier '+(tier===i?'picked':'')+'" aria-pressed="'+(tier===i)+'" data-do="'+i+'"><span>'+mode+'</span><em>'+clock(limits[i])+'</em><span>'+prizes[i]+'</span></button>').join('')+
    '<p>Finish Extreme to unlock the blue and red Tidal Sovereign Crown &amp; Cape.</p><div class="row"><button data-do="close">Back</button><button class="hot" data-do="buy">Enter for 10 tickets</button></div></section>',true)
  }
@@ -103,7 +103,7 @@ export function tidalRush(o){
     id=crypto.randomUUID();
     expire=performance.now()+16500;
     set('pending','<section><b>Tidal Rush</b><p>Checking your entry…</p></section>',true);
-    if(!send({t:'tidal6812',op:'start',id,tier}))back('Reconnect before entering Tidal Rush.')
+    if(!send({t:'tidal6812',op:'start',id,tier,course:6813}))back('Reconnect before entering Tidal Rush.')
    }
   }else if(state==='run'&&k==='quit'){
    send({t:'tidal6812',op:'quit',id});back('Run ended. A new entry costs 10 tickets.')
@@ -131,6 +131,7 @@ export function tidalRush(o){
   const {op}=msg;
   if(op==='look'){
    const a=remote.get(msg.who)||{...msg};
+   if(msg.air&&(!a.goal?.air||msg.vy>0&&a.goal.vy<=0))a.takeoff=performance.now();
    a.goal=msg;a.until=performance.now()+1100;remote.set(msg.who,a);return
   }
   if(op==='leave'){remote.delete(msg.who);return}
@@ -154,11 +155,11 @@ export function tidalRush(o){
   }
  }
  function draw(){
-  const left=Math.ceil(limit-tick/60),i=Math.min(11,r.stage);
+  const left=Math.ceil(limit-tick/60),i=Math.min(STAGES.length,r.stage);
   if(el.dataset.frame===i+'-'+left)return;
   el.dataset.frame=i+'-'+left;
-  el.querySelector('small').textContent=modes[tier]+' · '+(i+1)+' / 12';
-  el.querySelector('span').textContent=STAGES[i].name;
+  el.querySelector('small').textContent=modes[tier]+' · '+Math.min(i+1,STAGES.length)+' / '+STAGES.length;
+  el.querySelector('span').textContent=STAGES[i]?.name||'Reach the checks';
   const timer=el.querySelector('strong');timer.textContent=clock(left);if(left<=10)timer.style.color='#ff776d'
  }
  function flush(){
@@ -190,6 +191,8 @@ export function tidalRush(o){
    pressed=false;
    heading+=angle(courseYaw(r),heading)*.11;
    if(!r.hit)face+=angle(r.yaw,face)*.23;
+   // Reopen the cloth on each rebound, even with no grounded frame between balls.
+   if(r.events.includes('bounce')||r.events.includes('spring')||r.events.includes('jump'))airAge=0;
    airAge=r.grounded?0:airAge+1/60;
    for(const event of r.events)if(event!=='finish'&&event!=='splash')sound.event(event);
    if(r.hit||r.wet||r.finished||batch.length>=27)flush();
@@ -249,7 +252,12 @@ export function tidalRush(o){
   }
   if(!j)return;
   const air=local?!j.grounded:j.goal.air;
-  return {walk:air?0:local?Math.hypot(j.vx,j.vz):j.goal.speed,air:{flying:air,v:j.vy||0,age:local?airAge:.25,lift:air?.44:0,land:0}}
+  const vy=local?j.vy:(j.goal.vy||0);
+  const age=local?airAge:Math.max(0,(performance.now()-j.takeoff)/1000)||0;
+  // Animation only. Neither equipment nor the pose reaches stepRunner.
+  const flare=air&&!j.hit&&!j.wet&&!j.goal?.hit&&!j.goal?.wet?
+   clamp(age/.12,0,1)*(.70+.30*clamp((vy+5)/9,0,1)):0;
+  return {walk:air?0:local?Math.hypot(j.vx,j.vz):j.goal.speed,air:{flying:air,v:vy,age,lift:air?.44:0,land:0,tidalFlare:flare}}
  }
  function move(a,j,yaw){
   if(!a)return;

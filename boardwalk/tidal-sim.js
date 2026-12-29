@@ -52,6 +52,14 @@ pad('sweep',97.82,38.15,4.21,7.69,7.69,{round:true});
 stage('Double Trouble');
 pad('finish',104.92,38.15,4.11,4.96,4.38);
 export const PADS=pads,STAGES=stages;
+// Five by nine tiles on the finish platform. A touch on the green lip
+// is safe, but only a grounded step onto the checks completes the run.
+export const FINISH_TILE=.352;
+export function onChecks(r){
+ const p=pads[pads.length-1];
+ return r.grounded&&r.support===p.i&&abs(r.x-p.x)<=2.5*FINISH_TILE&&
+  abs(r.z-p.z)<=4.5*FINISH_TILE&&abs(r.y-p.y)<.001
+}
 
 // yaw is the direction of travel, measured from negative Z.
 // Rotation around the renderer's Y axis has the opposite sign.
@@ -192,7 +200,7 @@ function advance(r,dt,t,x,z){
    if(p.kind==='slide')r.events.push('slide')
   }
   r.y=top;r.vy=0;
-  if(chosen===r.pad+1){
+  if(chosen===r.pad+1&&(p.kind!=='finish'||onChecks(r))){
    r.pad=chosen;
    if(p.stage){r.stage=p.stage;r.events.push('stage')}
    if(p.kind==='finish'&&r.stage===stages.length){

@@ -288,10 +288,10 @@ export function mastery(group,fit){
  const mat=new T.ShaderMaterial({uniforms:{
   yoke:{value:new T.Vector3(...(fit?.shoulders||[.1,.085,.058]))},
   back:{value:new T.Vector3(...(fit?.middle||[.125,.103,.08]))},
-  hem:{value:fit?.lower||.125},aura515:{value:new T.Vector3()},map:{value:tex},clock:{value:0},spread:{value:0},flying:{value:0},fold:{value:0}},
+  hem:{value:fit?.lower||.125},aura515:{value:new T.Vector3()},map:{value:tex},clock:{value:0},spread:{value:0},flying:{value:0},rush:{value:0},fold:{value:0}},
   side:T.DoubleSide,
   vertexShader:`
-  uniform float clock,spread,flying,fold,hem;
+  uniform float clock,spread,flying,fold,hem,rush;
   uniform vec3 yoke,back;
   float depthAt(vec3 p,float w){
    return mix(mix(p.x,p.y,smoothstep(0.,.52,w)),p.z,smoothstep(.52,1.,w));
@@ -308,6 +308,11 @@ export function mastery(group,fit){
    float width=.172+.137*smoothstep(0.,.84,d)+d*(.038*spread+.22*flying);
    float ripple=(.011+.01*flying)*f+.023*sin(a)*v;
    float x1=x*width+v*v*.023*sin(a*.64)*fall;
+   // Anchor the yoke, lift the hem and send a ripple down each side.
+   float billow=rush*fall*(1.-collar);
+   trailing+=billow*(.49+.073*sin(12.*clock-7.*v));
+   x1+=billow*x*d*.135;
+   ripple+=billow*.039*sin(7.*x+11.*clock-6.*v);
    float y=.102-d*cos(trailing)-.025*w*w;
    float surface=mix(depthAt(yoke,w),depthAt(back,w),smoothstep(0.,.074,d));
    surface=mix(surface,hem+.014-.018*w*w,smoothstep(.128,.32,d));
@@ -354,7 +359,7 @@ export function mastery(group,fit){
  // The exterior owns the original canvas and GPU upload. A different
  // outfit in the hall must never repaint or release that resident map.
  if(source){cape.name='';cape.userData.borrowedCape=source.map}
- return (spine,time,walk,run,lift,crouched,water,name='Mastery Cape')=>{
+ return (spine,time,walk,run,lift,crouched,water,name='Mastery Cape',rush=0)=>{
   if(spine&&cape.name!==name){cape.name=name;
    if(cape.userData.borrowedCape){
     if(source.name!==name){
@@ -368,6 +373,6 @@ export function mastery(group,fit){
   }
   cape.visible=!!spine&&!water;if(!cape.visible)return;
   cape.matrix.fromArray(spine);cape.matrixWorldNeedsUpdate=true;
-  const u=mat.uniforms;u.clock.value=time;u.spread.value=walk*(.5+.5*run);u.flying.value=lift;u.fold.value=crouched
+  const u=mat.uniforms;u.clock.value=time;u.spread.value=walk*(.5+.5*run);u.flying.value=lift;u.rush.value=rush;u.fold.value=crouched
  }
 }
