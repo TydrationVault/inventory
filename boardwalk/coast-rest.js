@@ -8,15 +8,15 @@ export const bikePavilion=Object.freeze({x:8.5,z:-15.9});
 export const bikeLaunch=Object.freeze([bikePavilion.x,-13.42]);
 const {x:bx,z:bz}=bikePavilion;
 const postZ=[bz-1.36,bz+1.36];
-const ends=[-1,1],uprights=[
- [-39.57,-14.65,3.13],[-36.43,-14.65,2.85],[-39.57,-11.84,2.66],[-36.43,-11.84,3.13],
- ...ends.flatMap(s=>postZ.map(z=>[bx+s*1.68,z,2.75]))
+const ends=[-1,1],shadePosts=[
+ [-39.57,-14.65,3.13],[-36.43,-14.65,2.85],[-39.57,-11.84,2.66],[-36.43,-11.84,3.13]
 ];
+const bikePosts=ends.flatMap(s=>postZ.map(z=>[bx+s*1.68,z,2.75]));
 export const restBases=[
  // Charging plinths, displayed e-bikes and ticket terminals under the pergola.
  [bx-1.27,bx+1.27,bz-1.13,bz+1.13,0,1.49,'wood'],
  ...streetSeats.map(({x,z})=>[x-1.02,x+1.02,z-.325,z+.325,0,.974]),
- ...uprights.map(([x,z,h])=>[x-.14,x+.14,z-.14,z+.14,0,h]),
+ ...[...shadePosts,...bikePosts].map(([x,z,h])=>[x-.14,x+.14,z-.14,z+.14,0,h]),
  ...ends.map(s=>[-12+s*1.88-.534,-12+s*1.88+.534,-15.25,-14.36,0,2.13])
 ];
 export const restShades=[[-39.57,-36.43,-14.65,-11.84,2.29,3.12],[bx-1.958,bx+1.958,bz-1.66,bz+1.66,2.58,3.39]];
@@ -68,21 +68,40 @@ function rack(p){
   p.tri([x-.046,.315,.245],[x+.045,.315,.245],[x+.082*Math.sin(i),.325+h,.276+.06*Math.cos(i)],i%2?'leaf:#608844':'leaf:#a4ba56')
  }
 }
-export function buildRest(kit){
- const b=kit.build('Shore Street • sail shades and surf seats',0,0,0);
- b.caster(false);
- for(const {x,z} of streetSeats)b.repeat('Ocean-facing slatted seat',x,0,z,0,bench);
- for(const s of ends)b.repeat('Longboard planter',-12+s*1.88,0,-14.8,0,rack);
+function posts(b,uprights){
  for(const [x,z,h] of uprights){
   b.caster(true);b.box(x,h/2,z,.147,h,.147,oak);
   b.caster(false);b.box(x,.14,z,.238,.28,.238,blue);
   for(const y of [.29,h-.23,h])b.box(x,y,z,.182,.052,.182,brass)
  }
+}
+export function buildRest(kit){
+ const b=kit.build('Shore Street • sail shades and surf seats',0,0,0);
+ b.caster(false);
+ for(const {x,z} of streetSeats)b.repeat('Ocean-facing slatted seat',x,0,z,0,bench);
+ for(const s of ends)b.repeat('Longboard planter',-12+s*1.88,0,-14.8,0,rack);
+ posts(b,shadePosts);
  // Tensioned shadecloth between opposite high and low corners.
  const point=(u,v)=>[-39.49+u*2.98,
   (1-v)*(2.94-.28*u)+v*(2.47+.47*u)-.25*Math.sin(Math.PI*u)*Math.sin(Math.PI*v),-14.57+v*2.65];
  b.caster(true);
  for(let i=0;i<9;i++)for(let j=0;j<5;j++)b.quad(point(i/9,j/5),point((i+1)/9,j/5),point((i+1)/9,(j+1)/5),point(i/9,(j+1)/5),i%2?'fabric:#fff2ce':'fabric:#ed704d');
+ b.caster(false);
+ for(const s of [0,1]){
+  b.tube(...point(s,0),...point(s,1),.027,.027,cream);
+  b.tube(...point(0,s),...point(1,s),.027,.027,cream)
+ }
+ const rest=b.finish();
+ buildBikePavilion(kit);
+ return rest
+}
+
+// The road sign between these sites must stay outside the measured
+// bounds of both structures. Finish each mesh at its own site.
+function buildBikePavilion(kit){
+ const b=kit.build('E-Bike Rentals • roadside pavilion',0,0,0);
+ posts(b,bikePosts);
+ b.caster(true);
  for(const z of postZ)b.box(bx,2.694,z,3.833,.189,.126,blue);
  for(const s of ends){
   b.box(bx+s*1.68,2.694,bz,.129,.19,3.172,oak);
@@ -106,10 +125,5 @@ export function buildRest(kit){
  b.box(bx,.16,bz,2.54,.32,2.22,blue);
  b.box(bx,.322,bz,2.59,.051,2.25,brass);
  for(let i=-7;i<=7;i++)b.box(bx+i*.166,.365,bz,.155,.041,2.204,i%2?wood:oak);
- b.caster(false);
- for(const s of [0,1]){
-  b.tube(...point(s,0),...point(s,1),.027,.027,cream);
-  b.tube(...point(0,s),...point(1,s),.027,.027,cream)
- }
  return b.finish()
 }
