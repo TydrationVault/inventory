@@ -1,6 +1,6 @@
 import {compassArt674} from './compass-art674.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
-import {script674,glide674,landing674,peak674,close674,switch674 as post,limit674 as clamp,smooth674 as smooth,turn674 as turn} from './glide674.js';
+import {script674,glide674,clearance684,landing674,peak674,close674,switch674 as post,limit674 as clamp,smooth674 as smooth,turn674 as turn} from './glide674.js';
 const pi=Math.PI;
 const actions=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const css=`
@@ -65,7 +65,7 @@ export function launcher674(opts){
   flights.delete(meId);r.open=0;
   live.hidden=true;keys.clear();resetStick();lock(false);
   BWPad.finishWheel(prefs.deadzone/100);
-  land({...target,yaw});audio.wind674?.(0,0);
+  land({...target,yaw});audio.wind674?.(0,0);audio.wing684?.(0,0);
   notice(target.wet?'Splashdown!':'Smooth landing!')
  }
  function receive(msg){
@@ -111,19 +111,19 @@ export function launcher674(opts){
    }
    return
   }
-  const t=r.age,air=t>=peak674,title=t<2.5?'To the compass':t<4.1?'Opening hatch':t<5.25?'Lowering platform':t<6.2?'Charging':!air?'Liftoff':r.approach?'Landing':r.pitch>.11?'Diving':r.pitch<-.05?'Flaring':'Gliding';
-  const meters=Math.max(0,Math.round(r.y));
-  const label=[title,meters,pad,touch].join();
+  const t=r.age,air=t>=peak674,landing=r.approach&&r.y-r.approach.to.y<2.25,title=t<2.5?'To the compass':t<4.1?'Opening hatch':t<5.25?'Lowering platform':t<6.2?'Charging':!air?'Liftoff':landing?'Landing':r.approach?'Flaring':r.pitch>.11?'Diving':r.pitch<-.05?'Flaring':'Gliding';
+  const meters=Math.max(0,Math.round(r.y-(r.approach?.to.y||0)));
+  const label=[title,meters,pad,touch,!!r.approach].join();
   if(lastUI===label)return;
   lastUI=label;go.hidden=true;live.hidden=false;stick.hidden=!(touch&&air&&!r.approach);
   get('strong').textContent=title;get('time').textContent=t<6.2?'':meters+' m';
-  get('.detail').textContent=t<6.2?'Automatic launch sequence':!air?'Glider opens at the top':r.approach?'Automatic landing':touch?'Stick ↑ dive · ↓ flare · ← → turn':pad?'Left stick ↑ dive · ↓ flare · ← → turn':'A / D turn · W dive · S flare'
+  get('.detail').textContent=t<6.2?'Automatic launch sequence':!air?'Glider opens at the top':landing?'Automatic landing':r.approach?'Final approach':touch?'Stick ↑ dive · ↓ flare · ← → turn':pad?'Left stick ↑ dive · ↓ flare · ← → turn':'A / D turn · W dive · S flare'
  }
  function update(dt){
   const now=Date.now();
   if(!synced&&packet('sync'))synced=true;
   if(pending&&now-pending>15000){pending=0;lock(false);synced=false;notice('Rechecking your launch.')}
-  seq=null;let wind=0,pan=0;
+  seq=null;let wind=0,pan=0,wing=0,bank=0;
   for(const r of flights.values()){
    const self=r.id===meId,t=r.age=Math.max(0,(now-r.at)*.001);
    if(!self&&t>45){flights.delete(r.id);continue}
@@ -139,7 +139,9 @@ export function launcher674(opts){
     if(r.prev<peak674)script674(r,peak674);
     const v=r.to,k=1-Math.exp(-16*dt);
     if(v){for(const name of ['x','y','z','bank'])r[name]+=(v[name]-r[name])*k;r.pitch+=((v.pitch||0)-r.pitch)*k;r.yaw+=turn(r.yaw,v.yaw)*k}
-    r.walk=0;r.open=smooth(peak674,peak674+.68,t)*smooth(0,.94,r.y)
+    const clearance=clearance684(r);
+    r.walk=0;r.open=smooth(peak674,peak674+.68,t)*smooth(0,.27,clearance);
+    r.settle=1-smooth(.03,.79,clearance)
    }
    for(const [when,cue] of [[0,'press'],[.14,'paid'],[2.8,'open'],[4.1,'down'],[5.25,'charge'],[6.2,'boom'],[6.55,'close'],[peak674,'snap']]){
     if(r.prev<when&&t>=when&&t-when<.65)audio.launch674?.(cue,when<1?post:when===peak674?r:{x:0,z:109,y:3.15},self)
@@ -148,10 +150,13 @@ export function launcher674(opts){
    if(t>=6.2){
     const distance=Math.hypot(r.x-m.x,r.z-m.z,.36*(r.y-m.y));
     const power=(self?1:Math.max(0,1-distance/41))*(t<peak674?.78:.46+Math.min(1,r.speed/13)*.29)*smooth(6.2,6.58,t);
-    if(power>wind){wind=power;pan=self?r.bank:clamp((r.x-m.x)/14,-1,1)}
+    const direction=self?r.bank:clamp((r.x-m.x)/14,-1,1);
+    if(t<peak674){
+     if(power>wind){wind=power;pan=direction}
+    }else if(power>wing){wing=power;bank=direction}
    }
   }
-  audio.wind674?.(wind,pan);hud(mine());rig.tick(dt,seq,flights.values())
+  audio.wind674?.(wind,pan);audio.wing684?.(wing,bank);hud(mine());rig.tick(dt,seq,flights.values())
  }
  // Push from the centre along a normal and preserve tangential motion.
  // The solid deck in land.js stays intact for all non-riding actors.
@@ -173,7 +178,7 @@ export function launcher674(opts){
  function pose(a){
   const r=flights.get(a.id),data=a.model?.group?.userData;
   if(data&&r){
-   if(!r.walk)data.mount673={launch:r.age,bank:r.bank,open:r.open};
+   if(!r.walk)data.mount673={launch:r.age,bank:r.bank,open:r.open,settle:r.settle};
    return r
   }
  }

@@ -1,8 +1,9 @@
 // One drivetrain for the local rider. Avatar yaw uses +X east and -Z north.
 // Display and peer models consume the same steering, crank and wheel angles.
-import {valid,surface,clamp,headroom} from './land.js';
+import {sandRise} from './coast-tide.js';
+import {valid,surface,clamp,headroom,railSupport,railBlocks,airClear671} from './land.js';
 import {rampHeight} from './promenade-layout.js';
-import {swimLane24} from './seas.js';
+import {swimLane24,onSea} from './seas.js';
 import {shoreDepth,waterline,swimDepth} from './shore-depth20.js';
 export {createCycle682,installCycleStand682} from './cycle-art682.js';
 
@@ -11,14 +12,23 @@ export function bikeNear682(m){
  return Math.abs(m.x-12)<=2&&Math.abs(m.y??0)<.48&&(
   (m.z>=-12.4&&m.z<=-9.8)||(m.z>=-17.12&&m.z<=-14.6))
 }
-export function dismount683(p){
+export function dismount683(p,rear=false){
  if(p.wet)return p;
  // Step out on the open side of the frame, even when parked by a rail.
- for(const d of [.88,-.88,.58,-.58]){
+ for(const d of rear?[-.88,.88,-.58,.58]:[.88,-.88,.58,-.58]){
   const x=p.x+d*Math.cos(p.yaw),z=p.z+d*Math.sin(p.yaw);
   const floor=valid(x,z,p.y,2.15);
   if(floor&&Math.abs(floor[0]-p.y)<.48&&valid((p.x+x)*.5,(p.z+z)*.5,p.y,2.15))
    return {...p,x,y:floor[0],z}
+ }
+ // A parked bike may rest on a low display. Step down onto adjacent
+ // sand, outside the footprint reserved for the exhibit on foot.
+ if(valid(p.x,p.z,p.y,1.83,true)?.[1]==='sandstone'){
+  for(const d of [.6,1,1.5])for(let j=0;j<8;j++){
+   const a=p.yaw+j*Math.PI/4+(rear?Math.PI:0);
+   const x=p.x+d*Math.cos(a),z=p.z+d*Math.sin(a),floor=valid(x,z,0,2.15);
+   if(floor)return {...p,x,z,y:floor[0]}
+  }
  }
  return p
 }
@@ -31,22 +41,31 @@ const gravity=17.6;
 // Actual treads on the main pier are 7/18 m long. Use their upper envelope
 // for tyres while the walking capsule uses the smoother line under it.
 function roadY(x,z,f){
+ // The rendered dunes are triangulated above the old flat navigation
+ // plane. Sample the exact grid beneath each wheel, including its diagonal.
+ if(f[1]==='sand')return Math.max(f[0],sandRise(x,z));
+ if(f[1]==='dirt')return f[0]+.019;
  if(Math.abs(x)>3.1||z<58.61||z>=66||f[1]!=='wood'||f[2])return f[0];
  return Math.max(f[0],rampHeight(z+7/18))
 }
-function footprint(x,z,y){
- const f=valid(x,z,y+.07,1.83);
+function footprint(x,z,y,air){
+ const f=valid(x,z,y+.07,1.83,true);
  if(f&&f[0]<=y+.26)return f;
- if(z<waterline||surface(x,z,y)||!swimLane24(x,z))return null;
+ if(z<waterline||surface(x,z,y))return null;
+ // Ladder and mooring margins apply to a swimmer at water level, not
+ // to a bicycle coasting off the deck above them.
+ if(air||y>.05?(!onSea(x,z)||!airClear671(x,z,y)):!swimLane24(x,z))return null;
  return [-shoreDepth(z),'wash']
 }
 function sweep(s,x,z,u,w,y){
- const f=footprint(x,z,y);
+ const f=footprint(x,z,y,s.suspension683.air);
  if(!f)return null;
  // A wheel can overhang the water; loss is assessed at the frame.
  const lead=s.speed<0?-.575:.562;
  const a=x+u*lead,b=z+w*lead,road=surface(a,b,y);
- if(road&&(!valid(a,b,Math.max(y,f[0],road[0])+.07,.71)||road[0]>Math.max(y,f[0])+.39))return null;
+ if(road&&(!valid(a,b,Math.max(y,f[0],road[0])+.07,.71,true)||road[0]>Math.max(y,f[0])+.39)){
+  if(!s.suspension683.rail||!railBlocks(a,b,y)||!airClear671(a,b,y+1.34))return null
+ }
  s.x=x;s.z=z;
  return f
 }
@@ -57,26 +76,86 @@ function launch(q,speed,grade){
 // clear, support an actual landing, and leave headroom for the rider.
 function jumpable(s,q,u,w){
  const v=s.speed;
- if(q.air||q.cool>0||s.wet||v<4.5)return;
- const d=.58+.254*v,x=s.x+d*u,z=s.z+d*w;
- const low=valid(x,z,s.y+.07,1.78);
- if(low&&low[0]<s.y+.26)return;
- const top=valid(x,z,s.y+1.38,1.83);
- if(!top||!top[2]&&(!low||top[0]-s.y<.26))return;
- const height=top[0]-s.y;
- if(height<.13||height>1.38)return;
- // Don't treat the distant incline of a ramp as a step.
- if(!top[2]){
-  const prev=surface(x-u*.35,z-w*.35,s.y);
-  if(!prev||top[0]-prev[0]<.25)return
+ if(q.air||q.cool>0||s.wet)return;
+ // On a narrow pier there isn't always a full run-up. Find the rail at
+ // the predicted wheel contact, even when starting beside it. A small
+ // hop clears the cap and speed determines the remaining range.
+ if(s.z>53&&Math.abs(s.x)<56&&Math.abs(v)>.025){
+  const side=Math.sign(v),d=.59+Math.abs(v)*.236;
+  const fence=D=>{
+   const x=s.x+u*D*side,z=s.z+w*D*side;
+   return railBlocks(x,z,s.y)&&railSupport(x,z,s.y+1.39)&&airClear671(x,z,s.y+1.39)
+  };
+  for(let sample=d;sample>.11;sample-=.4)if(fence(sample)){
+   const speed=Math.max(4.2,Math.abs(v));
+   s.speed=side*speed;
+   launch(q,speed,Math.max(6.55/speed,.641));
+   q.rail=true;return
+  }
  }
- const impulse=.428+height*.235;
- const rise=v*impulse*.245-gravity*.245*.245*.5;
- if(rise>height+.055)launch(q,v,impulse)
+ if(Math.abs(v)<.025)return;
+ // Sample the takeoff point and the tyre. The second probe handles
+ // mounting beside a plinth or turning into it after the run-up.
+ const side=Math.sign(v),speed=Math.abs(v),d=.58+.245*speed;
+ for(const r of [d,.585]){
+  const x=s.x+side*r*u,z=s.z+side*r*w;
+  const low=valid(x,z,s.y+.07,1.78,true);
+  if(low&&low[0]<s.y+.26)continue;
+  const top=valid(x,z,s.y+1.43,1.83,true);
+  if(!top||!top[2]&&(!low||top[0]-s.y<.26))continue;
+  const height=top[0]-s.y;
+  if(height<.12||height>1.43)continue;
+  // Don't treat the distant incline of a ramp as a step.
+  if(!top[2]){
+   const prev=surface(x-side*u*.35,z-side*w*.35,s.y);
+   if(!prev||top[0]-prev[0]<.25)continue
+  }
+  // Front-wheel lift at walking pace, then a longer arc with speed.
+  const lift=(height+.10)/.245+gravity*.245*.5;
+  launch(q,speed,.428+height*.235);
+  q.vy=Math.max(lift+speed*.055,q.vy);
+  q.hop=true;return
+ }
+}
+// For a hard impact, keep the bike outside the collider and redirect
+// its motion into an open tangent. A head-on pole has two valid sides;
+// prefer the rider's current steering and latch it through the rebound.
+function deflect(s,q,d,y,h){
+ const x=s.x,z=s.z,side=Math.sign(s.steer)||q.side||1;
+ for(const angle of [.28,.63,1,1.36,1.67,2.18,2.65,Math.PI]){
+  for(const sign of [side,-side]){
+   const turn=angle*sign,yaw=s.yaw+turn,u=Math.sin(yaw),w=-Math.cos(yaw);
+   const f=sweep(s,x+u*d,z+w*d,u,w,y);
+   if(!f)continue;
+   if(!q.impact){
+    s.bump684=Math.abs(s.speed);
+    s.speed*=.62;
+    q.impact=.36
+   }
+   q.side=sign;
+   s.yaw+=sign*Math.min(angle,7.5*h);
+   return f
+  }
+ }
+ return null
 }
 function suspension(s,q,f,u,w,travel,h){
  const speed=Math.abs(s.speed),x=s.x,z=s.z;
- const road=roadY(x,z,f),wash=f[1]==='wash';
+ const wash=f[1]==='wash';
+ // An open lip carries momentum too. The splash plane is the water
+ // surface, not the seabed. Let a rider pass over a slip onto the next dock.
+ if(wash&&!q.air&&s.y>.065)launch(q,speed,.271);
+ let road=wash&&q.air?0:roadY(x,z,f);
+ // Both wheel hubs need support at the rim. At low speeds the rear
+ // can still be on the display when the frame has already cleared it.
+ let nose=-Infinity,tail=-Infinity;
+ if(!wash&&(q.hop||f[2]||s.y>road+.1)){
+  const front=valid(x+.565*u,z+.565*w,s.y+.13,.71,true);
+  const back=valid(x-.578*u,z-.578*w,s.y+.13,.71,true);
+  if(front?.[2]&&front[0]<=s.y+.15)nose=front[0];
+  if(back?.[2]&&back[0]<=s.y+.15)tail=back[0];
+  road=Math.max(road,nose,tail)
+ }
  const fx=x+u*.499,fz=z+w*.499,rx=x-u*.543,rz=z-w*.543;
  const front=surface(fx,fz,s.y),back=surface(rx,rz,s.y);
  const fore=front&&!wash&&Math.abs(front[0]-f[0])<.58?roadY(fx,fz,front):road;
@@ -94,28 +173,30 @@ function suspension(s,q,f,u,w,travel,h){
    q.rise+=rise;q.grade=Math.max(q.grade,Math.min(.48,grade))
   }else q.grade=q.rise=0
  }else if(!q.air)q.grade=q.rise=0;
- if(!q.air&&rise<-.13&&s.y>road+.12)launch(q,0,0);
+ if(!q.air&&!wash&&rise<-.13&&s.y>road+.12)launch(q,0,0);
  if(q.air){
   s.y+=(q.vy-h*gravity*.5)*h;q.vy-=h*gravity;
   const ceiling=road+headroom(x,z,s.y)-1.83;
   if(!wash&&s.y>ceiling&&ceiling>=road){s.y=ceiling;q.vy=Math.min(0,q.vy)}
   const pitch=clamp(-Math.atan2(q.vy,Math.max(4,speed))*.68,-.45,.39);
   s.pitch=damping(s.pitch||0,pitch,h,10);
-  if(s.y<=road+.005&&q.vy<=0){
-   q.air=false;q.cool=.15;q.vy=0
+  const p=Math.sin(s.pitch);
+  if(s.y<=Math.max(road,nose+.499*p,tail-.543*p)+.005&&q.vy<=0){
+   q.air=q.rail=q.hop=false;q.cool=.15;q.vy=0
   }
  }
  if(!q.air){
   s.pitch=damping(s.pitch||0,slope,h,36);
   const p=Math.sin(s.pitch);
-  s.y=wash?road:Math.max(road,fore+.499*p,aft-.543*p)+.342*(1/Math.cos(slope)-1);
+  s.y=wash?road:Math.max(road,Math.max(nose,fore)+.499*p,Math.max(tail,aft)-.543*p)+.342*(1/Math.cos(slope)-1);
  }
  // The server's water boundary applies even on a missed jump into the sea.
- s.deep=wash&&-f[0]>=swimDepth;s.wet=wash&&(!q.air||s.deep);
- if(s.deep){q.air=false;s.y=f[0]}
+ s.wet=wash&&!q.air;s.deep=s.wet&&-f[0]>=swimDepth;
+ if(s.deep)s.y=0
 }
 
 export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
+ s.bump684=0;
  if(s.deep||!(dt>0))return s;
  dt=Math.min(dt,.25);steer=clamp(steer,-1,1);
  brake=clamp(Math.max(-gas,brake),0,1);gas=clamp(gas,0,1);
@@ -124,6 +205,7 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
  const q=s.suspension683??={air:!!s.air,vy:0,grade:0,rise:0,cool:0};
  const steps=Math.ceil(dt*120),h=dt/steps;
  for(let i=0;i<steps;i++){
+  q.impact=Math.max(0,(q.impact||0)-h);
   const depth=s.wet?-s.y:0,v=s.speed||0;
   const throttle=brake>.02?-brake:gas;
   const goal=throttle*(throttle<0?3:maxSpeed)/(1+depth*1.95);
@@ -144,10 +226,28 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
    const alongX=()=>Math.abs(dx)>1e-7&&sweep(s,x+dx,z,u,w,y);
    const alongZ=()=>Math.abs(dz)>1e-7&&sweep(s,x,z+dz,u,w,y);
    f=Math.abs(dx)>Math.abs(dz)?alongX()||alongZ():alongZ()||alongX();
-   if(!f)s.speed=0;
-   else s.speed*=Math.exp(-h*5*(1-Math.hypot(x-s.x,z-s.z)/Math.abs(d)))
+   const progress=Math.hypot(x-s.x,z-s.z)/Math.abs(d);
+   if(progress<.57&&!((q.rail||q.hop)&&q.vy>0)){
+    s.x=x;s.z=z;
+    f=deflect(s,q,d,y,h);
+    if(!f)s.speed=0
+   }else if(f)s.speed*=Math.exp(-h*4*(1-progress))
   }
-  f||=footprint(x,z,s.y);
+  f||=footprint(x,z,s.y,q.air);
+  // A bike restored inside a newly loaded exhibit can start with the
+  // frame already overlapping its rim. Keep vertical integration alive
+  // while the rider lifts free, including when stationary or reversing.
+  if(!f){
+   const top=valid(x,z,s.y+1.43,1.83,true);
+   if(top?.[2]&&top[0]>s.y&&top[0]-s.y<=1.43){
+    if(!q.air){
+     launch(q,1,Math.sqrt(2*gravity*(top[0]-s.y+.08)));q.hop=true
+    }
+    f=surface(x,z,s.y)
+   }
+  }
+  // When creeping into a railing the centre waits for the front wheel
+  // to rise, then resumes at its preserved approach speed.
   const distance=Math.hypot(x-s.x,z-s.z)*Math.sign(d);
   s.roll=((s.roll||0)+distance/.342)%tau;
   // Pedal assist, with a freewheel when coasting. Wheel spin is independent.
@@ -161,10 +261,15 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
 
 // Called after the other per-frame surf pose selection and before model.update.
 // The mounted base silhouette avoids introducing running strides into the IK.
-export function poseCycle682(a,state){
+export function poseCycle682(a,state,passenger=false){
  const data=a.model?.group?.userData;
  if(!data)return;
  if(!state||state.deep){if(data.cycle682)delete data.cycle682;return}
- data.cycle682=state;
+ // The rear rider reads the identical suspension and steering state. Give
+ // only their rig the passenger flag, never the driver or network snapshot.
+ if(passenger){
+  if(!data.cycle682?.passenger||Object.getPrototypeOf(data.cycle682)!==state)
+   data.cycle682=Object.assign(Object.create(state),{passenger:true})
+ }else data.cycle682=state;
  a.model.surf?.('atv',0)
 }

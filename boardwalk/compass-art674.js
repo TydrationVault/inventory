@@ -189,13 +189,13 @@ function wing(parent,side){
 
 function glider(parent){
  const frame=group(parent,'Windray • compass glider'),b=batch();
- // Match the rendered palms. The pose IK target is intentionally beyond
- // the rig's reach to keep the arms taut under the inflated wing.
+ // Both handgrips share an axis, centred on the palms in poses.js.
  for(const s of sides){
-  const y=1.834+s*.013,z=.091-s*.021,grip=[s*.447,y,z];
+  const y=1.90,z=.142,grip=[s*.447,y,z];
   rod(b,[0,2.56,.152],grip,.035,steel);
   rod(b,[0,2.74,-.365],grip,.028,ink);
-  rod(b,[s*.21,y,z],[s*.49,y,z],.033,rubber);
+  rod(b,[s*.21,y,z],[s*.49,y,z],.016,rubber,12);
+  for(const x of [.21,.248,.407])rod(b,[s*(x-.008),y,z],[s*x,y,z],.020,gold,10);
   rod(b,[s*.463,y,z],[s*.514,y,z],.044,gold);
   rod(b,[s*.117,2.62,-.73],[s*.118,2.62,.57],.025,steel)
  }

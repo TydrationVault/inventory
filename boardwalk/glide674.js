@@ -1,4 +1,4 @@
-import {valid,support,headroom,airClear671} from './land.js?v=2612271115';
+import {surface,valid,support,headroom,airClear671} from './land.js?v=2612271115';
 import {clearWater,swimLane24} from './seas.js';
 
 export const switch674={x:9.03,z:107.32,y:3.15},peak674=9.2,close674=7.85;
@@ -54,15 +54,34 @@ export function landing674(x,z){
 }
 // Check the same curved descent that the rider will fly, not just the
 // touchdown point. Aim for open ground ahead, then shorten or divert.
-const drop=f=>ease(.04,1,f);
+// Keep the incoming descent through the flare, easing vertical speed
+// to zero at the surface. Start the final approach only near the deck,
+// sand or sea. A low obstacle directly ahead may need an earlier turn.
+const drop=f=>f+f*f*(1-f);
+export function clearance684(r){
+ return r.y-Math.max(0,surface(r.x,r.z,r.y)?.[0]||0)
+}
+function needsFlare684(r,t,vx,vz){
+ if(t>=39.1)return true;
+ if(r.y>11.25)return false;
+ if(clearance684(r)<=2.25)return true;
+ // Sweep a short section ahead of the rider instead of locking steering
+ // across the entire last eleven metres of a flight.
+ const reach=r.speed*.32;
+ for(let d=.18;d<=reach;d+=.26){
+  const y=r.y-.14-r.sink*d/r.speed;
+  if(!airClear671(r.x+vx*d,r.z+vz*d,y))return true
+ }
+ return false
+}
 function approach674(r,t){
- const {x,y,z,yaw,bank}=r,reach=limit674(r.speed*1.85,12,23);
- const plan=(to,turn)=>({at:t,to,x,y,z,bank,yaw,turn,pitch:r.pitch,duration:limit674((y-to.y)*.46,2.6,4.15)});
+ const {x,y,z,yaw,bank}=r,reach=limit674(r.speed*limit674(clearance684(r)*.23,.58,1.6),2,22);
+ const plan=(to,turn)=>({at:t,to,x,y,z,bank,yaw,turn,pitch:r.pitch,duration:limit674((y-to.y)*.45,1.08,3.45)});
  for(const angle of [0,.12,-.12,.28,-.28,.52,-.52,.86,-.86,1.28,-1.28,1.74,-1.74,2.3,-2.3,pi]){
   const ax=Math.sin(yaw+angle),az=Math.cos(yaw+angle);
   trial:for(const scale of [1,.88,.72,.55,.4,.26,.12]){
    const d=reach*scale,to=ground(x+ax*d,z+az*d);
-   if(!to)continue;
+   if(!to||to.y>y-.38)continue;
    const steps=Math.ceil(Math.hypot(d,y-to.y)*10);
    for(let i=steps-1;i>0;i--){
     const f=i/steps,u=f*(2-f);
@@ -90,7 +109,9 @@ export function glide674(r,elapsed,delta,horizontal,forward){
    r.yaw=a.yaw+a.turn*ease(0,.42,f);
    r.bank=a.bank*(1-u);
    r.pitch=a.pitch*(1-ease(0,.36,f))-.17*ease(.46,.76,f)*(1-ease(.77,.97,f));
-   r.open=1-ease(.78,1,f);
+   const clearance=r.y-a.to.y;
+   r.settle=1-ease(.03,.79,clearance);
+   r.open=ease(0,.27,clearance);
    if(f>=1)return a.to;
    continue
   }
@@ -98,7 +119,7 @@ export function glide674(r,elapsed,delta,horizontal,forward){
   r.open=lift;
   // Speed stores energy for a flare. Sustained back pressure eventually
   // loses lift as the wing slows. Positive local X rotation noses down.
-  const command=limit674(forward||0,-1,1)*lift*ease(11.25,17,r.y);
+  const command=limit674(forward||0,-1,1)*lift*ease(2.25,9,r.y);
   const energy=limit674((r.speed-4.55)/6,0,1);
   const angle=command*(command>0?.48:.11+.21*energy);
   r.pitch+=(angle-r.pitch)*(1-Math.exp(-dt*4.6));
@@ -123,6 +144,6 @@ export function glide674(r,elapsed,delta,horizontal,forward){
   r.x=limit674(r.x+vx*dt*r.speed,minX,maxX);
   r.z=limit674(r.z+vz*dt*r.speed,Math.abs(r.x)>64.9?-3:-26,309);
   r.y-=r.sink*dt*(.48+.52*lift);
-  if(r.y<=11.25||t>=37)r.approach=approach674(r,t)
+  if(needsFlare684(r,t,vx,vz))r.approach=approach674(r,t)
  }
 }

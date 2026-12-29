@@ -1,3 +1,4 @@
+import {sandCaps684} from './beach.js?v=7f56554600';
 import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
@@ -59,7 +60,9 @@ function logFloor(x,z){
 }
 export function surface(x,z,level=0){
  const upper=level>=pierY-.09,ring=upper?radius:walkRadius;
- if(!Number.isFinite(x+z)||x>(z>=1?110:90)||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
+ // The beach continues to the west hairpin. Riders and people stepping
+ // off the same bike must agree on the sand and both bridge layers.
+ if(!Number.isFinite(x+z)||x>(z>=0?110:90)||x<(z>=0?-159.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
  if(Math.abs(x+69.5)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
  if(x>=-54.1&&x<=-44.6&&z>=55&&z<=63)return [.86,'wood'];
@@ -171,7 +174,7 @@ function intersects(x,z,box,r){
 }
 // Ground navigation and pets call valid with no height. Only a jumping
 // player or one already standing on the prop can move across a raised top.
-export function valid(x,z,feet=-Infinity,height=1.7){
+export function valid(x,z,feet=-Infinity,height=1.7,cycling=false){
  const surfaceHere=walkSurface(x,z,feet);
  const y0=Math.max(feet,surfaceHere?.[0]??-Infinity);
  if(railBlocks(x,z,y0))return null;
@@ -187,9 +190,10 @@ export function valid(x,z,feet=-Infinity,height=1.7){
  const y=Math.max(floor[0],feet);
  for(const box of cells.get(cell(x,z))||empty){
   if(floor[0]>=box[5]||y+height<=box[4]||!intersects(x,z,box,walkRadius672(box,y)))continue;
-  const material=topMaterial(box);
-  if(!material||y+.045<box[5])return null;
-  if(floor[0]<box[5]){floor[0]=box[5];floor[1]=material;floor[2]=true}
+  const podium=cycling&&sandCaps684.get(box);
+  const top=podium?podium.y:box[5],material=podium?'sandstone':topMaterial(box);
+  if(!material||y+.045<top)return null;
+  if(floor[0]<top){floor[0]=top;floor[1]=material;floor[2]=true}
  }
  if(y>0)for(const box of roofs){
   if(box[4]<y+height-.00001&&intersects(x,z,box,.32))return null
@@ -234,7 +238,7 @@ export function recoverShore150(p){
  }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
- if(p.z>=-30&&p.z<=147&&p.x>=-125&&p.x<=(p.z>=1?110:90)){
+ if(p.z>=-30&&p.z<=147&&p.x>=(p.z>=0?-160:-125)&&p.x<=(p.z>=0?110:90)){
   const up=p.z>60||p.y>=1.75;
   for(let i=1;i<=42;i++)for(let j=0;j<24;j++){
    const x=p.x+i*.3*Math.cos(j*Math.PI/12),z=p.z+i*.3*Math.sin(j*Math.PI/12);

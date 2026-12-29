@@ -87,16 +87,36 @@ function chassis(){
  // Low leather touring seat with contrasting welt.
  for(const [y,r,c] of [[.777,.030,navy],[.79,.031,sun],[.803,.031,seat]])
   sweep([0,y,-.275],[0,y,-.018],[[0,0],[.05,r*.81,c],[.2,r,c],[.42,r*.965,c],[.78,r*.4,c],[.94,r*.32,c],[1,0,c]],14,3.52);
+ // A raised, sprung pillion over the rear hub. The shell, brass piping,
+ // upholstery and grab handles all bake into the static chassis.
+ for(const [y,r,c] of [[.787,.054,navy],[.806,.056,sun],[.821,.055,seat]])
+  sweep([0,y,-.858],[0,y,-.35],[[0,0],[.025,.5*r,c],[.08,.95*r,c],
+   [.21,r,c],[.76,.97*r,c],[.91,.83*r,c],[.98,.5*r,c],[1,0,c]],16,2.68);
+ for(let j=0;j<6;j++){
+  const z=-.75+.063*j;
+  sweep([-.116,.853,z],[.116,.853,z],[[0,0],[.06,.01,seat],[.36,.023,0x945443],
+   [.64,.023,0x945443],[.94,.01,0x945443],[1,0,seat]],10,1.27)
+ }
  for(const d of sides){
   const rear=[d*.073,.342,-.543],stay=[d*.035,.64,-.125];
   rod(rear,stay,.018,blue);rod(rear,[d*.064,.345,.018],.023,blue);
-  rod(rear,[d*.078,.735,-.711],.011,navy);
-  rod([d*.078,.735,-.711],[d*.078,.735,-.348],.012,navy);
-  rod([d*.078,.735,-.348],stay,.009,brake);
+  const rack=[d*.079,.748,-.831],nose=[d*.079,.748,-.348];
+  rod(rear,rack,.021,blue);rod(rear,nose,.017,navy);
+  rod(rack,nose,.023,blue);rod(nose,stay,.018,blue);
+  const back=[d*.231,1.016,-.79],end=[d*.231,1.016,-.55];
+  rod(rack,back,.017,brake);
+  rod(end,[d*.132,.764,-.535],.017,brake);
+  sweep(back,end,[[0,.017],[.16,.017,brake],[.19,.023,sun],[.82,.022,navy],
+   [.85,.023,sun],[1,.017,brake]],10);
+  // The passenger has fixed pegs clear of both the chain and the pedals.
+  rod([d*.083,.342,-.543],[d*.16,.337,-.449],.021,brake);
+  sweep([d*.137,.337,-.449],[d*.29,.337,-.449],
+   [[0,0],[0,.018,brake],[.17,.021,brake],[.88,.024,ink],[.96,.024,sun],[1,0,navy]]);
+  rod([d*.103,.727,-.831],[d*.103,.771,-.838],.013,copper);
   if(d===-1)for(const y of [-.06,.06])rod([d*.082,.342+y,-.543],[d*.082,.345+1.53*y,.016],.005,ink,5)
  }
- for(let j=0;j<5;j++)rod([-.08,.735,-.70+.08*j],[.08,.735,-.70+.08*j],.011,copper);
- rod([-.045,.707,-.72],[.045,.707,-.72],.022,red);
+ for(const z of [-.83,-.556,-.362])rod([-.08,.748,z],[.08,.748,z],.019,navy);
+ rod([-.068,.731,-.845],[.068,.731,-.845],.024,red);
  // Rear hub motor, crank motor casing and chain guard.
  rod([-.067,.342,-.543],[.067,.342,-.543],.076,rim,20);
  rod([-.079,.345,.016],[.079,.345,.016],.098,navy,20);
@@ -111,12 +131,14 @@ function fork(){
   const axle=[.072*d,.342,0],brace=[.059*d,.661,-.058];
   sweep(axle,brace,[[0,.019],[.46,.026,navy],[.52,.028,sun],[.81,.017,silver],[1,.022,blue]]);
   rod(brace,[0,.692,-.061],.023,blue);
-  rod([0,1.009,-.051],[d*.207,1.063,-.073],.014,silver);
-  rod([d*.19,1.063,-.073],[d*.237,1.063,-.08],.016,brake);
-  rod([d*.219,1.063,-.047],[d*.326,1.063,-.041],.008,brake);
-  rod([d*.205,1.063,-.076],[d*.241,1.063,-.044],.008,ink);
-  rod([d*.219,1.063,-.079],[d*.348,1.063,-.086],.021,seat);
-  rod([d*.341,1.063,-.086],[d*.353,1.063,-.086],.022,sun)
+  // Raised, swept-back bars keep the far grip within reach at full lock.
+  rod([0,1.009,-.051],[d*.119,1.021,-.066],.016,silver);
+  rod([d*.119,1.021,-.066],[d*.183,1.134,-.187],.016,silver);
+  rod([d*.176,1.134,-.187],[d*.212,1.134,-.187],.02,ink);
+  rod([d*.22,1.134,-.143],[d*.308,1.134,-.131],.008,brake);
+  rod([d*.189,1.134,-.187],[d*.222,1.134,-.143],.01,ink);
+  rod([d*.207,1.134,-.187],[d*.325,1.134,-.187],.021,seat);
+  rod([d*.32,1.134,-.187],[d*.331,1.134,-.187],.022,sun)
  }
  rod([0,.857,-.08],[0,1.017,-.05],.023,navy);
  rod([-.054,1.017,-.05],[.054,1.017,-.05],.026,ink);

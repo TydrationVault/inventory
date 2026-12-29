@@ -238,6 +238,89 @@ export function soundscape(signal,settings,ctx,places=null){
   if(out.pan)out.pan.value=pan;
   out.connect(feet);return out
  }
+ // A soft stereo breeze for the deployed wing. The lift-off and snap keep
+ // their own envelopes. Join the noise across its loop, with no pulsing LFO.
+ let breeze684=null,bike684=null;
+ function airBed684(rubber){
+  const key=rubber?'treads684':'breeze684';
+  if(clips[key])return clips[key];
+  const hz=12000,n=hz*(rubber?3:9),channels=rubber?1:2;
+  const buffer=ac.createBuffer(channels,n,hz),join=hz*.14;
+  for(let c=0;c<channels;c++){
+   const samples=buffer.getChannelData(c);
+   let slow=0,mid=0,fast=0,silk=0;
+   for(let i=0;i<n+join;i++){
+    const white=Math.random()*2-1;
+    slow+=.036*(white-slow);
+    mid+=.172*(white-mid);
+    fast+=.48*(white-fast);
+    silk+=.34*(mid-silk);
+    const v=rubber?.92*(mid-slow)+.24*(fast-mid):.94*(silk-slow)+.057*(fast-mid);
+    if(i<n)samples[i]=v;
+    else{
+     const j=i-n,a=j*1.5707963/join;
+     samples[j]=samples[j]*Math.sin(a)+v*Math.cos(a)
+    }
+   }
+  }
+  return clips[key]=buffer
+ }
+ function wing684(level,pan){
+  if(dead||signal.aborted||ac.state!=='running'||!settings.effects||settings.muted||document.hidden)level=0;
+  const t=ac.currentTime;
+  if(!level){
+   if(breeze684){
+    const {src,bus}=breeze684;breeze684=null;
+    bus.gain.setTargetAtTime(0,t,.085);src.stop(t+.58)
+   }
+   return
+  }
+  if(!breeze684){
+   const out=stereo674(0),bus=gain(out,0),src=ac.createBufferSource();
+   src.buffer=airBed684(false);src.loop=true;src.connect(bus);src.start(t,Math.random()*6);playing.add(src);
+   src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect();out.disconnect()};
+   breeze684={src,bus,out}
+  }
+  const {src,bus,out}=breeze684;
+  bus.gain.setTargetAtTime(.205*level,t,.36);
+  if(out.pan)out.pan.setTargetAtTime(.38*pan,t,.30);
+  src.playbackRate.setTargetAtTime(.72+.16*level,t,.45)
+ }
+ // A quiet load-sensitive hub motor, tyre contact and a short landing
+ // thump. Reuse one node graph per ride. The effects slider controls it.
+ function cycleSound684(state){
+  const t=ac.currentTime;
+  if(!state||dead||signal.aborted||state.deep||!settings.effects||settings.muted||document.hidden||ac.state!=='running'){
+   if(bike684){
+    const {drive,tyre,wheel,motor}=bike684;bike684=null;
+    drive.gain.setTargetAtTime(0,t,.035);tyre.gain.setTargetAtTime(0,t,.04);
+    wheel.stop(t+.21);motor.stop(t+.21)
+   }
+   return
+  }
+  const pace=Math.min(1,Math.abs(state.speed||0)/13.5),air=state.suspension683?.air??state.air;
+  if(!bike684){
+   if(pace<.012)return;
+   const drive=gain(feet,0),tyre=gain(feet,0),wheel=ac.createBufferSource(),motor=ac.createOscillator();
+   wheel.buffer=airBed684(true);wheel.loop=true;wheel.connect(tyre);
+   motor.type='triangle';motor.connect(drive);
+   for(const [src,g] of [[motor,drive],[wheel,tyre]]){
+    src.onended=()=>{playing.delete(src);src.disconnect();g.disconnect()};
+    playing.add(src);src.start()
+   }
+   bike684={drive,tyre,wheel,motor,air,previous:pace}
+  }
+  const ride=bike684,load=Math.min(1,Math.max(0,(pace-ride.previous)*13));
+  if(state.bump684>.6&&t>=(ride.nextTap||0)){
+   hullSound(false,Math.min(1,.18+.06*state.bump684));ride.nextTap=t+.27
+  }else if(ride.air&&!air&&pace>.12)hullSound(false,.25+.48*pace);
+  ride.air=air;ride.previous=pace;
+  const p=Math.sqrt(pace);
+  ride.wheel.playbackRate.setTargetAtTime(.37+pace*.94,t,.06);
+  ride.tyre.gain.setTargetAtTime(air?0:p*(state.wet?.225:.147),t,.045);
+  ride.motor.frequency.setTargetAtTime(93+pace*235+16*load,t,.09);
+  ride.drive.gain.setTargetAtTime((air?.004:.014+load*.013)*p,t,.077)
+ }
  function wind674(level,pan){
   if(dead||!level&&!windSource674)return;
   if(!windSource674){
@@ -404,7 +487,7 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)ac.suspend().catch(()=>{});else resume()},{signal});
  function destroy(){
-  if(dead)return;silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
+  if(dead)return;cycleSound684(null);wing684(0,0);silenceMotor();dead=true;updatePunch676();master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015);
   setTimeout(()=>{for(const s of playing)s.stop();master.disconnect();if(!ctx)ac.close().catch(()=>{})},90)
  }
  // Short nonmusical water and line cues on the same effects bus as footsteps.
@@ -729,7 +812,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

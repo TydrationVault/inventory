@@ -26,12 +26,18 @@ export const dais={radius:2.01,top:1.235,offset:1.963,width:3.19};
 // Paired bents under the two outer girders, with an extra-wide beach
 // crossing for the rescue run near z=55. Shared by geometry and collision.
 export const pierPiles=[60,62.4,64.81].flatMap(z=>[[-pierPlan.pile,z],[pierPlan.pile,z]]);
+// Display stands carry different live sculptures. Use the model's actual
+// height for bike takeoffs without moving any pedestrian or quest obstacles.
+export const sandTops684=sandDisplays.map((_,i)=>({y:i%2?.705:.619}));
+export const sandCaps684=new WeakMap();
 export const sandSolids=sandDisplays.flatMap(([x,z],i)=>{
  const r=i?1.16:dais.radius;
  // Narrow strips approximate the round plinth, so the center aisle stays open.
  return Array.from({length:12},(_,j)=>{
   const lo=(j-6)*r/6,hi=(j-5)*r/6,d=Math.sqrt(r*r-Math.min(lo*lo,hi*hi));
-  return [x-d,x+d,z+lo,z+hi,0,i?2.3:3.42]
+  const box=[x-d,x+d,z+lo,z+hi,0,i?2.3:3.42];
+  if(i)sandCaps684.set(box,sandTops684[i]);
+  return box
  })
 });
 // Both framed faces project a little beyond the circular stone base.

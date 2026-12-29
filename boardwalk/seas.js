@@ -14,7 +14,7 @@ const edge=pierPlan.stem+.59;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
  // Include the arc from deck to sea and one packet of rounding at the waterline.
- return Number.isFinite(x+z)&&x>=-124.01&&x<=110.01&&z>=shore-.16&&z<=far+.01
+ return Number.isFinite(x+z)&&x>=-160.01&&x<=110.01&&z>=shore-.16&&z<=far+.01
 }
 // Waterline capsules shared with the fleet's placement plan.
 // The service ski sits east of the working launch. Reserve just its cradle.
@@ -110,7 +110,7 @@ function ladderContact(x,z,body,mx=0,mz=0){
 // Surface swimming may pass under high decks. Only the actual supports,
 // ladder rungs, low docks, and hulls block a plotted course.
 export function swimLane24(x,z){
- if(x< -123.9||x>109.9||z<59.68||z>far||lowDock(x,z)||
+ if(x< -159.9||x>109.9||z<59.68||z>far||lowDock(x,z)||
   x> -54.4&&x< -44.3&&z<63.3||
   !hullFree(x,z,.1)||ladderContact(x,z))return false;
  if(pierPiles.some(([u,v])=>(u-x)**2+(v-z)**2<.34))return false;
@@ -192,7 +192,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(!land.valid(m.x,Math.min(m.z,shore)))return false;
    // A low dock is a wall when you come from the sand. Slide along it.
    if(lowDock(x,z)){if(!lowDock(x,m.z)&&land.valid(x,m.z))m.x=x;return true}
-   m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?123.9:109.9);m.z=z;
+   m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?159.9:109.9);m.z=z;
    enter();return true
   }
   if(m.z<59.75&&z<59.75&&(m.z<0||Math.abs(m.x)<10))return false;
@@ -412,7 +412,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   dx/=n;dz/=n;
   for(let j=0;j<n;j++){
    const surface=depth<.42&&!lowDock(m.x,m.z);
-   if(!surface||!lowDock(m.x+dx,m.z))m.x=clamp(m.x+dx,-123.9,109.9);
+   if(!surface||!lowDock(m.x+dx,m.z))m.x=clamp(m.x+dx,-159.9,109.9);
    if(!surface||!lowDock(m.x,m.z+dz))m.z=Math.min(far,m.z+dz);
    if(depth>=1.7&&(m.x-lightBase[0])**2+(m.z-lightBase[1])**2<16)slide(m,lightBase[0],lightBase[1],lightBase[4],dx,dz);
    if(m.z<66)for(const [x,z] of pierPiles)slide(m,x,z,.49,dx,dz);

@@ -3,9 +3,14 @@ import {exhibit,lettering} from './coast-sand.js';
 import {liveRows,portrait,drawFace,votes} from './sand-scores.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
-import {sandDisplays,marquee,dais} from './beach.js?v=7f56554600';
+import {sandDisplays,marquee,dais,sandTops684} from './beach.js?v=7f56554600';
 import {sandExample,sculpture} from './sand-model.js?v=18f5be870a';
 
+function displayHeight(i,model){
+ const g=model.children[0].geometry;
+ if(!g.boundingBox)g.computeBoundingBox();
+ sandTops684[i].y=model.position.y+model.scale.y*g.boundingBox.max.y
+}
 export function sandBeach(scene){
  const art=new T.Group();scene.add(art);
  const {panel,orient,champion}=exhibit(scene);
@@ -208,7 +213,7 @@ export function sandBeach(scene){
    if(!key){
     const mini=sculpture(i%2?[[10,0,0,6,8,1,i===1?4:1]]:[[6,-2,-1,4,6,15,5],[8,3,4,2,4,2,2]]);
     const [x,z]=sandDisplays[i];mini.position.set(x,.25,z);mini.rotation.y=Math.PI/2+(i%2?1:-1)*.15;
-    last[i].obj=mini;art.add(mini);continue
+    displayHeight(i,mini);last[i].obj=mini;art.add(mini);continue
    }
    // An example, never a vote target, on an otherwise empty feature platform.
    const design=entry?.design||sandExample;
@@ -221,7 +226,7 @@ export function sandBeach(scene){
     const body=obj.children[0].geometry;body.computeBoundingBox();
     scale=Math.min(1.19,1.55/Math.max(.01,body.boundingBox.max.y))
    }
-   obj.scale.setScalar(scale);last[i].obj=obj;art.add(obj);
+   obj.scale.setScalar(scale);displayHeight(i,obj);last[i].obj=obj;art.add(obj);
    if(i&&username)last[i].plate=byline(obj,username)
   }
  }

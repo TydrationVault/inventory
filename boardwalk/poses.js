@@ -216,19 +216,37 @@ export function actions(v,r,group){
    const lean=cycle.lean||0;
    const fit=smooth((1.036-(v.cfg?.h||1))/.27);
    const local=(x,y,z)=>[(x-group.position.x)/scale.x,(y-group.position.y)/scale.y,(z-group.position.z)/scale.z];
-   const offset=sub(local(0,.827+.106*scale.y,-.153+.057*fit),pos('Hips'));
+   const rear=cycle.passenger===true;
+   const offset=sub(rear?local(0,.87+.106*scale.y,-.645):local(0,.827+.106*scale.y,-.153+.057*fit),pos('Hips'));
    for(let j=0;j<v.body.n;j++){
     W[16*j+12]+=offset[0];W[16*j+13]+=offset[1];W[16*j+14]+=offset[2]
    }
-   body(.327+.142*fit+.09*Math.abs(steer)+.087*Math.min(1,Math.abs(cycle.speed||0)/13.5),
-     steer*.61,-lean*.18,-.132);
+   if(rear){
+    // Keep the second rider clear of the rotating pedals and the driver's
+    // back. Their hands and feet stay on the fixed handles and rear pegs.
+    body(.082+.054*Math.abs(lean),steer*.13,-.22*lean,-.047);
+    for(const [side,g] of both){
+     const foot=side+'Foot';
+     const ankle=local(g*.216,.337+.108*scale.y,-.449-.072*scale.z);
+     reach(side+'UpLeg',side+'Leg',foot,ankle,[g*.276,-.06,1]);
+     direct(foot,side+'ToeBase',[g*.078,-.46,.889]);
+     const grip=local(g*.231,1.016,-.67);
+     const hand=unit([g*.078,-1,.15]),thumb=[0,0,1];
+     const wrist=sub(grip,mul(hand,.09/scale.y));
+     arm(side,wrist,hand,1.47,thumb);
+     arm(side,plus(wrist,sub(grip,palm(side))),hand,1.47,thumb)
+    }
+    return
+   }
+   body(.37+.34*fit+.09*Math.abs(steer)+.063*Math.min(1,Math.abs(cycle.speed||0)/13.5),
+     steer*.88,-lean*.18,-.132);
    for(const [side,g] of both){
     const foot=side+'Foot';
     const ankle=local(g*.16,.345+g*.144*cos(phase)+.107*scale.y,.016+g*.144*sin(phase)-.072*scale.z);
     reach(side+'UpLeg',side+'Leg',foot,ankle,[g*.182,-.08,1]);
     direct(foot,side+'ToeBase',[.037*g,-.46,.889]);
-    const grip=local(.297*g*cos(steer)-.083*sin(steer),1.063,.499-.297*g*sin(steer)-.083*cos(steer));
-    const forward=unit([sin(steer),-.39,cos(steer)]),thumb=[-g*cos(steer),0,g*sin(steer)];
+    const grip=local(.26*g*cos(steer)-.187*sin(steer),1.134,.499-.26*g*sin(steer)-.187*cos(steer));
+    const forward=unit(sub(grip,pos(side+'Arm'))),thumb=[-g*cos(steer),0,g*sin(steer)];
     const wrist=sub(grip,mul(forward,.09/scale.x));
     arm(side,wrist,forward,1.38,thumb);
     arm(side,plus(wrist,sub(grip,palm(side))),forward,1.38,thumb)
@@ -404,6 +422,13 @@ export function actions(v,r,group){
    k=1;
    const sc=group.scale,o=group.position;
    const local=(x,y,z)=>[(x-o.x)/sc.x,(y-o.y)/sc.y,(z-o.z)/sc.z];
+   // Wrist and palm are different joints. Solve a neutral wrist first,
+   // then use the measured palm offset to wrap the fingers around the bar.
+   function grasp684(side,target,axis,thumb,curl){
+    const wrist=sub(target,mul(unit(axis),.092/sc.y));
+    arm(side,wrist,axis,0,thumb);
+    arm(side,plus(wrist,sub(target,palm(side))),axis,curl,thumb)
+   }
    if(mount.tube||mount.tubeDrive){
     // Keep the seat and hands attached to the inflatable while the
     // hips and shoulders absorb a crossing. Both seats use the same rig.
@@ -420,7 +445,7 @@ export function actions(v,r,group){
      arm(side,grip,[.08*g,-.5,.87],1.33,X)
     }
    }else if(mount.launch!=null){
-    const age=mount.launch,hold=smooth(mount.open),fly=smooth((age-6.16)/.19);
+    const age=mount.launch,hold=smooth(mount.open/.70),fly=smooth((age-6.16)/.19);
     const load=smooth((age-4.6)/1.47)*(1-fly);
     if(!fly){
      crouch(.24*load);
@@ -428,12 +453,22 @@ export function actions(v,r,group){
      if(age<.32)arm('Right',local(-.18,1.11,.52),[0,-.91,.42],.26);
      if(load>.01)for(const [side,g] of both)arm(side,local(.28*g,1.04-.21*load,-.4*load),[g*.12,-.94,-.36],.7)
     }else{
-     body(.10*fly-.25*hold,mount.bank*.16,-mount.bank*.11,-.25+.37*hold);
+     const settle=mount.settle||0;
+     body(.10*fly-.19*hold+.17*settle,mount.bank*.12,-mount.bank*.065,-.19+.27*hold-.14*settle);
+     // Suspend the body from the grip instead of extending a short avatar's
+     // arms. Shoulder height varies with the outfit, build and torso angle.
+     const level=(pos('RightArm')[1]+pos('LeftArm')[1])*.5;
+     const dy=hold*(local(0,1.90,0)[1]-.386-level);
+     for(let i=0;i<v.body.n;i++)W[16*i+13]+=dy;
      for(const [side,g] of both){
-      arm(side,local(g*(.65-.22*hold),1.05+.99*hold,.13*hold-.24*(1-hold)),[g*.62*(1-hold),-.25+hold,.54],.21+1.02*hold,X);
-      const leg=.12+.15*hold+.035*sin(age*3+g);
-      reach(side+'UpLeg',side+'Leg',side+'Foot',local(g*.165,leg,-.22+.16*g*hold),[g*.18,.1,1]);
-      direct(side+'Foot',side+'ToeBase',[g*.1,-.62,.74])
+      // Seat the palm behind the rubber, between the thumb and fingers.
+      // The knuckles wrap over the grip as the elbow takes the load.
+      const goal=local(g*(.60-.28*hold),1.05+(.85-.018*sc.y)*hold,.132*hold-.24*(1-hold));
+      grasp684(side,goal,[g*(.62-.51*hold),-.25+1.17*hold,.48+.36*hold],[-g,0,0],.21+1.19*hold);
+      const leg=.12+.15*hold+.035*sin(age*3+g)+Math.max(0,dy)*sc.y;
+      const ankle=local(g*.165,leg*(1-settle)+.095*settle,(-.22+.16*g*hold)*(1-settle));
+      reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,[g*.18,.1,1]);
+      direct(side+'Foot',side+'ToeBase',[g*.1,-.62+.41*settle,.74+.23*settle])
      }
     }
    }else if(mount.side){
@@ -445,7 +480,7 @@ export function actions(v,r,group){
     for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j];
     body(-.19*w,.05*mount.bank,0,.108*w);
     for(const [side,g] of both){
-     arm(side,local(.34*g,1.58,.16),[0,.92,.3],1.28,X);
+     grasp684(side,local(.336*g,1.533,.155),[.19*g,.56,.85],Y,1.35);
      const foot=side+'Foot',target=local(g*.18,.26+.06*g*mount.bank,.5);
      reach(side+'UpLeg',side+'Leg',foot,plus(mul(pos(foot),1-w),mul(target,w)),[g*.13,.12,1]);
      direct(foot,side+'ToeBase',[.10*g,-.39-.30*w,1])
