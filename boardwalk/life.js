@@ -87,5 +87,6 @@ export async function life(scene,signal,audio){
   drive(time,dt,cam,me,others,quiet,self)
  }
  update.vaultCheer654=drive.vaultCheer654;
+ update.sprayWalkers673=drive.sprayWalkers673;
  return update
 }

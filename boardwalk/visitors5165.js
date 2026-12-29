@@ -535,6 +535,9 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   react(time,me,self);
   if(!pending.length)speech.draw(cam);
  }
+ // The position packet references the same stable slot as a Super Punch.
+ // This list only contains passersby. Quest givers live in a separate system.
+ advance.sprayWalkers673=walkers;
  advance.vaultCheer654=(position,tier)=>{
   const t=performance.now()/1000;
   if(t-localPraise<3.5||['legendary','mythic'].includes(tier))return false;

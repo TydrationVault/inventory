@@ -295,7 +295,8 @@ function watchGraphics517(canvas,signal,fail,resume,timeout=10000){
  return ()=>pending
 }
 
-export async function mountWorld({container,me,players=[],settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
+import {waterSports673} from './water-sports673.js';
+export async function mountWorld({container,me,openWater673=()=>null,players=[],settings={},onMove=()=>{},send518=()=>false,onLaserBoard=()=>{},onProgress=()=>{},onError=()=>{},onMenu=()=>{},onCancel=()=>{},showOwner518=()=>false,owner173=async()=>false,notice173=()=>{},signal:outside,audioContext}={}){
  if(!container||!idOf(me))throw Error('A container and player ID are required');
  outside?.throwIfAborted();
  const ac=new AbortController(),{signal}=ac,prefs={...defaults};
@@ -622,7 +623,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- let nudge25;
+ let nudge25,water673;
  const self517={celebration658:()=>vaultStation?.legendaryNear?.(m),get nudge25(){return nudge25},get kind(){return player?.kind},get wet(){return !!surf?.wet},get cape(){return hasCape(player?.wear)},
   get dog(){const g=town?.dogs?.mine;return !!g?.visible&&!!g.position&&Math.hypot(g.position.x-m.x,g.position.z-m.z)<4},
   get busy(){return !!(room||current||tour||paused||arcade||town?.entering||window.hall516?.inside)},demo:request=>vaultStation?.demo(request)??false,rare:q=>vaultStation?.dance(q,false)??-1};
@@ -657,7 +658,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
  }
  function stop(){drive=0;if(m.moving){m.moving=false;broadcast()}}
  function freeze518(watching){
-  paused=hostPaused||watching;input.pause(paused);if(paused)stop()
+  paused=hostPaused||watching;input.pause(paused||!!water673?.busy());if(paused)stop()
  }
  function pauseInput(b=true){
   hostPaused=!!b;
@@ -786,7 +787,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // open to everyone even when another player is standing in its centre.
   const walkers=crowd.filter(a=>{
    if(!room&&(aboveStreet21(a.position)||a===player&&a.car21?.exiting))return false;
-   if(a.air.flying||room?.deck20?.wet(a.position)||a.punchCatch672||a.punchRecoil669)return false;
+   if(a.model?.group?.userData.mount673||a.air.flying||room?.deck20?.wet(a.position)||a.punchCatch672||a.punchRecoil669)return false;
    if(a===player?surf?.wet||room?.preview:a.sea==='wade'||a.sea==='atv'||waterPose(a.sea))return false;
    return room&&!room.preview||!street.ladderLane(a.position.x,a.position.z)
   });
@@ -923,6 +924,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   // A tiny interpolation correction should not reset the dance rig.
   tools173.pose(a);wheelActor(a,dt);town?.amenities?.pose(a,dt);
   surf?.voyage?.pose25?.(a,pose,time,dt);
+  water673?.pose(a);
   const contact=a.model?.update(dt,a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,a.air,a.low);
   tools173.visual(a);
   if(a.model){
@@ -1107,9 +1109,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     yaw=player.face=m.yaw;pitch=.255;player.air=jumpState(0);
     player.lastX=m.x;player.lastZ=m.z;player.speed=0
    }
+   water673?.update(dt);
    let [x,z,dx,dy,jog,jump]=input.poll(dt,surf.patrol.vehicle,surf.patrol.state?.boardStep);
    const grab=player.punchCatch672,fall=player.punchRecoil669;
-   const held=!!(grab&&Date.now()-grab.at<800||fall&&Date.now()-fall.at<(fall.wet?2220:4020));
+   const held=!!(water673?.busy()||grab&&Date.now()-grab.at<800||fall&&Date.now()-fall.at<(fall.wet?2220:4020));
    if(held){
     x=z=jog=jump=drive=0;input.cancelRun?.();input.stand();player.air.glide=false;
     if(grab&&player.kind)cancelAction()
@@ -1424,6 +1427,8 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
     if(job?.palm)job.cinematic(cam);else if(job?.dive)job.dive.frame(job.age);else surf.voyage.frame25(cam);
     pivot.visible=true;cam.updateMatrixWorld();
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
+   }else if(water673?.place(cam,!!room||!!window.hall516?.inside)){
+    player.pivot.visible=true;tags();bubbles()
    }else if(tools173.camera()){
     player.pivot.visible=true;projectViews(dt);tags();bubbles()
    }else if(!tour&&!room&&!current&&itemStage517.camera()){
@@ -1454,9 +1459,10 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);town.amenities.hold();
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    course?.tick(time,cam,p,!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
-   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying);race.prepareView();const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
+   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying||water673?.flying());race.prepareView();const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
+   water673?.restore();
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
@@ -1554,7 +1560,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
      pack:town.local,unpack:town.world}
    },
    canWatch:()=>!dead,
-   allowed:()=>!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
+   allowed:()=>!water673?.busy()&&!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
     !watch518?.active&&!town.amenities?.observing&&!town.entering&&!window.hall516?.inside&&!window.bwActionPose&&
     !player.air.flying&&!player.car21?.onTop&&!player.car21?.exiting&&!player.kind&&!m.crouching&&
     !player.model?.group?.userData?.missionPose&&
@@ -1563,6 +1569,13 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
    ready:()=>!dead&&!paused&&(!room||room.deck20)&&!tour&&!job&&!current&&!arcade&&!player.air.flying&&
     !tools173.flying&&!tools173.scanning&&!town.entering&&!window.hall516?.inside&&
     surf.pose==='idle'&&!surf.wet&&!window.bwActionPose});
+  water673=waterSports673({scene,root,signal,m,meId,player,others,ambient,cancelAction,audio,send:send518,openWin:openWater673,notice:notice173,prefs,
+   relocate:at=>{if(relocate(at))broadcast()},
+   lock:b=>{stop();input.cancelRun?.();input.stand();input.pause(b||paused);boom=0},
+   ready:mounted=>!dead&&!paused&&!room&&!tour&&!arcade&&!current&&!watch518?.active&&!job&&!tools173.flying&&!tools173.scanning&&
+    !window.hall516?.inside&&!town.entering&&!town.amenities?.observing&&!player.air.flying&&!player.punchCatch672&&!player.punchRecoil669&&
+    !surf.wet&&!surf.patrol.riding&&!surf.voyage?.riding&&(mounted||!m.crouching&&!player.kind&&!window.bwActionPose&&!player.model?.group?.userData?.missionPose)
+  });
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});
@@ -1574,7 +1587,7 @@ export async function mountWorld({container,me,players=[],settings={},onMove=()=
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=support(m.x,m.z,m.y)?.[0]??m.y;
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;

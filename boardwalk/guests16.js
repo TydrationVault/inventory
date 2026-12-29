@@ -22,7 +22,22 @@ const stops=[...benches.map(([x,z,angle],i)=>({x,z,angle,y:0,seatHeight:i<promen
 // Each row is one existing walker and the heights of the companions.
 // These wide promenades leave room for pairs to step around other guests.
 const families64=[[0,.75],[5,.98,.71],[17,1.02,.76,.65],[19,.83],[24,.75,.82],[28,.98]];
-const count=itineraries.length+hubTrips.length+stops.length+4*courts.length+families64.reduce((n,f)=>n+f.length-1,0);
+// Keep two walkers in each open stretch of sand. Use the room clock so a
+// late arrival sees the same people in the spray area, even on a slow phone.
+// Each walker still uses normal crowd avoidance, terrain and hit reactions.
+const sandWalks673=[
+ [-13.5,22,3.9,3,19,0],[-16.2,34,2.8,6.2,-25,1.3],
+ [13.5,16.5,2.05,2.16,-12,.8],[9.15,32.5,2.3,4.4,19,2.5]
+].map(([cx,cz,a,b,period,offset])=>{
+ const w=2*pi/period;
+ return {sand673:true,pace:Math.abs(w)*Math.max(a,b),at(t,m){
+  const u=w*(t%period)+offset;
+  m.x=cx+a*cos(u);m.z=cz+b*sin(u);
+  m.yaw=Math.atan2(-w*a*sin(u),w*b*cos(u));
+  m.walk=1;m.browse=0;m.phase=u
+ }}
+});
+const count=itineraries.length+hubTrips.length+stops.length+4*courts.length+families64.reduce((n,f)=>n+f.length-1,0)+sandWalks673.length;
 const choices=[0,1,2,4,5,6,3,7,8];
 const capacity=Math.ceil(count/choices.length);
 function volleyball(b){
@@ -90,18 +105,21 @@ export function visitors16(scene,signal,speech,requestVault){
    slot.side64=[.94,-.13,.85][i];slot.trail64=[.18,1.06,1.24][i]
   })
  }
+ // Append, never insert ahead of existing visitor or companion slots.
+ for(const route of sandWalks673)actor({route,topic:'view'});
  const v=new T.Vector3(),visible=(sample,cam,reach)=>{
   sample.applyMatrix4(cam.matrixWorldInverse);
   const d=-sample.z;return sample.lengthSq()<100||d>-.2&&d<reach&&Math.abs(sample.x)<d/cam.projectionMatrix.elements[0]+1.27&&Math.abs(sample.y)<d/cam.projectionMatrix.elements[5]+1.74
  };
  const walkers=all.filter(g=>!g.ball);
- const exchange=exchangeVisitors(walkers.filter(g=>!g.family64));
+ const exchange=exchangeVisitors(walkers.filter(g=>!g.family64&&!g.route?.sand673));
  for(const g of walkers)if(g.route){
   g.position=new T.Vector3();g.previous=new T.Vector3();g.stride=0;g.task=0;g.activity=0
  }
  // Simulate walking even off camera so passing a post or spinning the
  // camera cannot change a reservation. Rendering interpolates a copy.
  function advance(t,dt,locals,traffic,quiet,self,cam){
+  const sandTime=roomTime518();
   for(const g of walkers){
    const {route,root,motion:m}=g;if(!route)continue;
    if(g.host){
@@ -111,7 +129,7 @@ export function visitors16(scene,signal,speech,requestVault){
     m.z=h.position.z-sin(a)*g.side64-cos(a)*g.trail64;
     if(!valid(m.x,m.z)){m.x=h.previous.x;m.z=h.previous.z}
     m.yaw=h.heading;m.browse=h.activity
-   }else motionAt(route,t,m,g.a,g.b);
+   }else motionAt(route,route.sand673?sandTime:t,m,g.a,g.b);
    // If somebody is watching from our mark, use a free place beside
    // them. Keep the chosen side for this visit when the onlooker leaves.
    if(m.activity?.topic==='stage'){

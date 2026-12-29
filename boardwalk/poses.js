@@ -60,7 +60,8 @@ export function actions(v,r,group){
   const climbing=group.userData.climbProgress;
   const tide=group.userData.tide14;
   const nudge25=group.userData.recoil669||group.userData.nudge25||group.userData.beachPose?.motion?.nudge25;
-  const surfing=group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
+  const mount=group.userData.mount673;
+  const surfing=mount||group.userData.sail25||nudge25||climbing||tide?.weight||job||group.userData.scan173||prep!=null||group.userData.rescuePose||group.userData.beachPose||chore||pull||surfStage==='rescueCarry'||mounted515||surfStage==='carry'||surfStage==='paddle'||surfStage==='swim';
   if(!kind&&!low&&!surfing&&!cup)return;
   if(surfing){active=false;kind=null;strength=0;shot=null}
   if(moving)active=false;
@@ -367,6 +368,27 @@ export function actions(v,r,group){
      const foot=sin(Math.PI*Math.min(1,Math.max(0,(age-(sign<0?0:.215))/.25)));
      if(foot>0)reach(side+'UpLeg',side+'Leg',ankle,[a[0]+.035*sign*foot,a[1]+.112*foot,a[2]-.151*foot],[sign*.09,.07,1]);
      arm(side,[sign*(.31+.298*recoil-.52*brush),1.053+.36*recoil+.352*brush+.067*pulse,.254+.095*recoil],[sign*.17,.4,1],.21)
+    }
+   }
+   return
+  }
+  if(mount){
+   k=1;
+   const sc=group.scale,o=group.position;
+   const local=(x,y,z)=>[(x-o.x)/sc.x,(y-o.y)/sc.y,(z-o.z)/sc.z];
+   if(mount.side){
+    crouch(.046);body(.186,0,0,-.115);
+    for(const [side,g] of both)arm(side,local(.176*g,1.207,.425),[.07*g,.12,1],1.2,Y)
+   }else{
+    const w=smooth(mount.lift);
+    const shift=mul(sub(local(0,.9,0),pos('Hips')),w);
+    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j];
+    body(-.19*w,.05*mount.bank,0,.108*w);
+    for(const [side,g] of both){
+     arm(side,local(.34*g,1.58,.16),[0,.92,.3],1.28,X);
+     const foot=side+'Foot',target=local(g*.18,.26+.06*g*mount.bank,.5);
+     reach(side+'UpLeg',side+'Leg',foot,plus(mul(pos(foot),1-w),mul(target,w)),[g*.13,.12,1]);
+     direct(foot,side+'ToeBase',[.10*g,-.39-.30*w,1])
     }
    }
    return

@@ -471,6 +471,33 @@ export function soundscape(signal,settings,ctx,places=null){
  function trainer(){return sayOnce('trainer',1.1)}
  function pip(){return sayOnce('pip',1.3)}
  function kai(key='kai-hello'){return key==='kai-hello'&&sayOnce(key,1)}
+ // Jet hiss, hose pressure and separate bright droplets. Cache one
+ // mono clip per sound and mix both through the world effects slider.
+ function water673(hit,level){
+  if(dead||!level||settings.muted||!settings.effects||document.hidden||ac.state!=='running')return;
+  const name=hit?'waterImpact673':'waterJet673',rate=ac.sampleRate,dur=hit?.79:.66;
+  if(!clips[name]){
+   const clip=ac.createBuffer(1,Math.ceil(rate*dur),rate),data=clip.getChannelData(0);
+   let lo=0,hi=0,rumble=0;
+   for(let i=0;i<data.length;i++){
+    const t=i/rate,n=Math.random()*2-1;
+    lo+=(n-lo)*(1-Math.exp(-3500/rate));hi+=(n-hi)*(1-Math.exp(-21000/rate));
+    rumble+=(n-rumble)*(1-Math.exp(-810/rate));
+    const e=hit?Math.exp(-5.3*t):Math.min(1,t*66)*Math.min(1,(dur-t)*6.7);
+    data[i]=e*((hi-lo)*(hit?.62:.29)+lo*(hit?.84:.36)+rumble*.95)*(1+.09*Math.sin(97*t));
+    if(hit)data[i]+=.34*Math.sin(6.283*t*(134-108*t))*Math.exp(-24*t)
+   }
+   for(let n=0;n<(hit?68:24);n++){
+    const start=Math.floor(Math.random()*rate*.54),f=420+Math.random()*1760;
+    for(let i=start;i<Math.min(data.length,start+rate*.045);i++){
+     const t=(i-start)/rate;
+     data[i]+=(hit?.085:.033)*Math.sin(6.283*f*t*(1+6*t))*Math.exp(-91*t)
+    }
+   }
+   clips[name]=clip
+  }
+  play(name,feet,0,dur,.004,.033,.97+Math.random()*.055,Math.min(1,level)*.85)
+ }
  function splash(){
   if(!dead&&clips.surf&&ac.state==='running')play('surf',feet,2.5,1.34,.018,.57,1.46,1.15)
  }
@@ -542,7 +569,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {happyDog24,ping173,chatter,punch658,punchLine667,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {water673,happyDog24,ping173,chatter,punch658,punchLine667,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;
