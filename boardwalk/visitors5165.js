@@ -8,7 +8,7 @@ import {paceRider} from './riders518.js';
 // walking surface, but never acquire a player ID or call a game action.
 import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
-import {kiosks,market149} from './layout.js?v=0728212e06';
+import {kiosks,market149,vaultCenter} from './layout.js?v=0728212e06';
 import {leisureCraft} from './patrol515.js?v=2612271115';
 import {surfVisitors} from './visitor-surf.js';
 import {overheard,actorVoice} from './conversation64.js';
@@ -135,7 +135,7 @@ function steering(g,base,yaw,dt,locals,crowd){
 // fishing bays and doors. 'taken' keeps two groups from choosing the same one.
 const west=kiosks[1],south=kiosks[0],north=kiosks[2];
 export const haunts={
- stage:{at:[[-1.11,111.92],[1.11,111.92],[-1.35,110.72],[1.35,110.72]],face:[[0,116.26]],stay:[16,25],say:'stage'},
+ stage:{at:[vaultCenter.at(-2.17,3.14),vaultCenter.at(2.17,3.14),vaultCenter.at(-2.95,3.49),vaultCenter.at(2.95,3.49)],face:[[vaultCenter.x,vaultCenter.z]],stay:[16,25],say:'stage'},
  gull:{at:[[-2.86,102.32],[-3.77,103.81]],face:[[-10,109],[-10,103.3]],stay:[13,18],say:'gull'},
  shop:{at:[market149.at(-1.47,1.97),market149.at(.63,2.27)],face:[[market149.x,market149.z]],stay:[12,20],say:'shop'},
 

@@ -1,3 +1,5 @@
+import {missionSea} from './ocean-layout.js';
+import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 import {pierY} from './promenade-layout.js';
 // 5.17 • Boardwalk Stories. Nine people, fifteen stories each.
 // The account service owns every step, payout and unlock. This module only
@@ -26,7 +28,7 @@ export const folk={
  marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[marlowSpot.x,pierY+2.84,marlowSpot.z],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,pierY+2.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
- mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-38,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
+ mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-69.5,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
  rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x-.91,pierY+5.01,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
@@ -45,22 +47,22 @@ export const stops={
  dotGuide:[1.54,73,2.6,'Dot · Arcade host','On the walkway between Pier Supply and the Prize Shop.'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the Starter Home.'],
  beachEast:[30,58,4,'Water’s edge','The end of the sand on Kai’s side.'],
- beachWest:[-46,58.6,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
+ beachWest:[-72.8,58.6,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
  beachFarWest:[-111,58.8,5,'Far end of the beach','Follow the sand past Mack’s tower to the very end.'],
  compassRose:[0,centerZ,4,'The big compass','In the floor in the middle of the round pier.','deck'],
- pierMiddle:[0,38,3.5,'Middle of the pier','Walk through the arch and along the planks.','deck'],
+ pierMiddle:[0,81,3.5,'Middle of the pier','Walk through the arch and along the planks.','deck'],
  jumpSpot:[2.25,97.5,2.2,'Jump spot','At the pier rail on the Tiki Bar side.','deck'],
- buoy1:[47.5,85,4.5,'Buoy 1','In the water off Kai’s beach.','sea'],
- redBoat:[51.8,105.1,5,'The red boat','Swim out from Kai’s beach.','sea'],
- beacon:[73,110,5,'Striped beacon','In the water past the red boat, straight out from Kai’s sailboat.','sea'],
- pierBack:[0,centerZ+hubRadius+4,6,'Behind the round pier','Open water past The Vault.','sea'],
- westMark:[-31,89,4.5,'Open water off Mack’s beach','Straight out from the water’s edge below Mack’s tower.','sea'],
- mooredBoat:[-55,72.2,3,'Moored fishing boat','Follow the marina ramp and board from the third dock.'],
+ buoy1:[missionSea.lights[0].x,missionSea.lights[0].z,4.5,'Buoy 1','In the water off Kai’s beach.','sea'],
+ redBoat:[missionSea.compass.x,missionSea.compass.z,5,'The red boat','Head out beyond the waves, just inside the red boat’s stern.','sea'],
+ beacon:[missionSea.buoy.x,missionSea.buoy.z-3,5,'Striped beacon','Look past the lighthouse for the striped signal buoy.','sea'],
+ pierBack:[0,bayPoints[0].z+7,5,'Beyond the fishing pier','Swim out to the open water beyond the fishing spots.','sea'],
+ westMark:[-71,89,4.5,'Open water off Mack’s beach','Straight out from the water’s edge below Mack’s tower.','sea'],
+ mooredBoat:[moor.x,moor.z,3,'Moored fishing boat','Walk up the marina ramp. Turn left at the last slip and cross the short gangway.'],
  sailboat:[74.7,58.8,3.5,'Kai’s sailboat','On the sand near the water, past the surfboards.'],
- gearEast:[42,121,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
- gearMid:[48,126,4,'Sunken gear 2','On the seabed past the red boat.','sea'],
- gearFar:[54,131,4,'Sunken gear 3','On the seabed, the farthest one.','sea'],
- ...Object.fromEntries(bayPoints.map(({x,z,number},i)=>['bay'+(i+1),[x,z,2.2,'Fishing Bay '+number,'Take the fishing pier beside Bait & Tackle.','deck']]))
+ gearEast:[...missionSea.gearEast,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
+ gearMid:[...missionSea.gearMid,4,'Sunken gear 2','On the seabed past the red boat.','sea'],
+ gearFar:[...missionSea.gearFar,4,'Sunken gear 3','On the seabed, the farthest one.','sea'],
+ ...Object.fromEntries(bayPoints.map(({x,z,number},i)=>['bay'+(i+1),[x,z,2.2,'Fishing Bay '+number,'Walk past the compass between the Vault and the wheels. Follow the fishing pier to the numbered marks.','deck']]))
 };
 
 const BOOK='Harbor Book';
@@ -119,7 +121,7 @@ function crew(env,onReady,town){
   mesh.position.set(x,y,z);mesh.visible=false;mesh.renderOrder=815;mesh.name='Story badge • '+id;root.add(mesh);
   marks[id]={mesh,y,kind:null}
  }
- // Mack's sign rises and grows for the long sightline under the pier.
+ // Mack's sign rises and grows for the long sightline from the beach.
  // Respect the animated sign top, including when zoomed out on a phone.
  marks.mack.label=scene.getObjectByName('Mack sign');
  for(const [id,d] of Object.entries(newcomers)){
@@ -275,6 +277,11 @@ export function quests517(kit,first){
  function menuWords(line){
   if(typeof line!=='string')return line;
   return line.replace(/Use the Map button/g,'Open Map')
+   .replace(/fishing pier (?:beside|next to|by) (?:the )?(?:bait shop|Bait & Tackle)/gi,'fishing pier beyond the compass')
+   .replace(/(?:behind the round pier|behind the Vault|past the round pier)/gi,'beyond the fishing pier')
+   .replace(/Beach Rentals (?:by|next to|beside) (?:Mack|the lifeguard tower)/gi,'Beach Rentals beside Surf School')
+   .replace(/(?:the )?third dock/gi,'the last marina slip')
+   .replace(/(?:under|beneath) the pier/gi,'across the central beach path')
    .replace(/Open the Map\b/g,'Open Map')
    .replace(/([Oo])pen your bag\b/g,(_,c)=>c+'pen Backpack')
    .replace(/\byour bag\b/gi,'your Backpack').replace(/the bag\b/gi,'the Backpack')
@@ -299,7 +306,7 @@ export function quests517(kit,first){
       (q.id==='rosie-01'?'greet':q.id==='rosie-02'?(i===0?'sit':'reward'):null)):null;
    return {...p,board,either,discover,text,where,i,need,have,tip:TIPS[q.id+'|'+(p.i??i)]||'',npc:q.person,event,lesson,done:!!p.done||have>=need}
   });
-  return {...q,offer:typeof q.offer==='string'?q.offer.replace('Use the Map button','Open Map'):q.offer,teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
+  return {...q,offer:menuWords(q.offer),teaches:menuWords(q.teaches),state:s,steps,reward:q.reward||{},claimAt:q.claim_in_ms>0?Date.now()+q.claim_in_ms:0}
  }
  // Some steps can be done in more than one way. Show the one that is furthest.
  function best(s){
@@ -917,7 +924,7 @@ export function quests517(kit,first){
     ['flag','Follow a story','Choose Active, then Show Me the Way. Turn Tutorials on for gold arrows, or off for a yellow check above your quest giver. Return to collect your reward.'],
     ['shelf','Find your tools',mode==='pad'?'Open Quick for the Harbor Book and Boardwalk map. Use the Bag and Emotes controls for items and gestures.':'Use the HUD for Map, Backpack, Emotes, Dogs and Quests. Find Controls in Settings. Chat is at the bottom left. In the Arena, use the smiley for Emotes.'],
     ['vault','Tickets and Pearls','Spend Tickets on rides and prizes. Earn Pearls through stories and use them for special rewards.'],
-    ['game','On the pier','Play carnival games, go fishing or try a prize wheel. Visit the Vault at the far end.'],
+    ['game','On the pier','Play carnival games, go fishing or try a prize wheel. Find the Vault on the left of the compass and the fishing pier straight ahead.'],
     ['guests','Beyond the pier','Rent a ride on the beach, train at the Arena or decorate your home. The Characters tab shows who can help.']
    ])parts.push(box('hb18-note',boxIcon(icon),box('q517-info',el('b','',title),el('p','',detail))));
    if(kit.stations)parts.push(btn('All activities',kit.stations))

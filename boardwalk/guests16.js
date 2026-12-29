@@ -133,9 +133,12 @@ export function visitors16(scene,signal,speech,requestVault){
    // If somebody is watching from our mark, use a free place beside
    // them. Keep the chosen side for this visit when the onlooker leaves.
    if(m.activity?.topic==='stage'){
-    const blocked=x=>locals.some(p=>p&&Math.abs(p.y-pierY)<1.2&&Math.hypot(p.x-x,p.z-m.z)<1.01);
-    if(g.mark==null||blocked(g.mark))g.mark=[m.x,-2.29,1.22,2.29].find(x=>!blocked(x));
-    m.x=g.mark??m.x;
+    const blocked=([x,z])=>!valid(x,z)||locals.some(p=>p&&Math.abs(p.y-pierY)<1.2&&Math.hypot(p.x-x,p.z-z)<1.01);
+    if(!g.mark||blocked(g.mark)){
+     const v=m.activity.stand;
+     g.mark=[[m.x,m.z],v.at(-2.29,3.05),v.at(1.22,2.87),v.at(2.29,3.05)].find(p=>!blocked(p))
+    }
+    if(g.mark)[m.x,m.z]=g.mark;
     m.yaw=Math.atan2(m.activity.stand.x-m.x,m.activity.stand.z-m.z)
    }else if(route.circuit)g.mark=null;
    const was=g.placed;
@@ -165,7 +168,7 @@ export function visitors16(scene,signal,speech,requestVault){
    }
    if(!activity)continue;
    const {stand,stop:[x,z],key}=activity;
-   const engaged=stopped&&g.activity>.6&&Math.hypot((g.mark??x)-g.position.x,z-g.position.z)<.21;
+   const engaged=stopped&&g.activity>.6&&Math.hypot((g.mark?.[0]??x)-g.position.x,(g.mark?.[1]??z)-g.position.z)<.21;
    if(!stand){
     if(engaged&&!g.visit.changed)g.visit.changed=exchange(g,cam,me);
     continue

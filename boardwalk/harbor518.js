@@ -5,7 +5,7 @@ import {railSections,marinaGangway,fishingRails} from './public-rails.js';
 // Timber details shared by the main pier, marina and six casting bays.
 // Every position is in metres. The walking shapes in fishing-route5166
 // remain authoritative, including the ladder openings and boat gangway.
-import {fingers,moor} from './fishing-route5166.js?v=18cdd21ccb';
+import {fingers,moor,marinaL,marinaR,bridgeEnd} from './fishing-route5166.js?v=18cdd21ccb';
 
 export const oak='wood:#db9458',cedar='wood:#a96740',dark='wood:#71432e',pine='wood:#f0b970',
  navy='paint:#17455b',blue='paint:#287992',iron='metal:#354d5e',gold='metal:#edb259',
@@ -127,8 +127,8 @@ function ladder(b,h){
 export function buildLadders(kit){
  const b=kit.build('Swimming • exit ladders');
  for(const [x,z,X,Z] of swimLadders){
-  const h=x<-40?moor.height:rampHeight(z);
-  const type=x<-40?'marina':'pier';
+  const h=x<=-30?moor.height:rampHeight(z);
+  const type=x<=-30?'marina':'pier';
   b.repeat('Ladder • '+type,x,h,z,Math.atan2(x-X,z-Z),k=>ladder(k,h))
  }
  b.finish()
@@ -136,44 +136,79 @@ export function buildLadders(kit){
 
 export function buildHarbor(kit){
  const b=kit.build('Marina • dock fingers');
- const H=moor.height,center=moor.x-7,left=center-1.5,right=center+1.5;
- decking(b,left,right,60,78.1,H);
- for(const [z,X] of fingers){
-  const end=z===67?moor.pierEnd:z+1.1;
-  // The narrow slips use short cross boards. Preserve the open launch
-  // and the gangway leading to the charter boat at moor.stern.
-  const l=z-1.1,w=X-right,length=end-l;
-  const n=Math.round(w/.347);
-  b.caster(true);
-  b.box((X+right)/2,H-.2,(end+l)/2,w,.25,length,dark);
-  b.caster(false);
-  b.box((X+right)/2,H-.339,(end+l)/2,w,.105,length+.042,navy);
-  for(let j=0;j<n;j++)b.box(right+w*(j+.5)/n,H-.039,(end+l)/2,
-   length-.009,.078,w/n-.009,boards[(j+z)%boards.length],0,halfPi);
-  pile(b,X-.25,z,H);pile(b,center-.4,z,H);
-  for(const s of [-1,1]){
-   const tip=Math.min(end-.223,z+s*.8);
-   b.box(X-.11,H+.022,tip,.126,.044,.33,gold);
-   b.box(X-.11,H+.052,tip,.098,.02,.256,amber)
+ const H=moor.height,left=marinaL,right=marinaR;
+ decking(b,left,right,60,99,H);
+ for(const [z,east,west] of fingers){
+  for(const [a,c,end] of [[west,left,-1],[right,east,1]]){
+   decking(b,a,c,z-.94,z+.94,H);
+   const X=end<0?a:c;
+   // Side-mounted mooring lights keep the swim ladder approach usable.
+   for(const d of [-1,1]){
+    const x=X-.244*end,h=z+.791*d;
+    pile(b,x,h,H);
+    b.box(x,H+.285,h,.218,.59,.218,cedar);
+    b.box(x,H+.515,h,.232,.065,.232,gold);
+    b.box(x,H+.62,h,.24,.143,.24,'glow:#fff0b3')
+   }
+   b.box((a+c)/2,.702,z-.96,c-a,.17,.06,navy);
+   b.box((a+c)/2,.77,z-.96,c-a,.03,.061,gold);
+   for(const x of [a+1.3,c-1.3])b.repeat('Slip cleats',x,H,z-.69,0,cleat);
   }
-  b.repeat('Slip cleats',X-.941,H,z-.953,0,cleat)
+  for(const x of [left+.3,right-.3])pile(b,x,z,H)
  }
- b.caster(false);
+ decking(b,right,moor.x+bridgeEnd,moor.z-.94,moor.z+.94,H);
  for(let i=0;i<24;i++)course(b,left,right,54+i/4,54+(i+1)/4,H*i/24,H*(i+1)/24,i);
- b.box(center,H/2-.177,57.025,3,.229,Math.hypot(6,H),dark,-Math.atan(H/6));
+ b.box((left+right)/2,H/2-.177,57.025,right-left,.229,Math.hypot(6,H),dark,-Math.atan(H/6));
  for(const line of marinaGangway)rail(b,...line);
  b.finish()
 }
 
-export function fishingPier(b){
- decking(b,pierPlan.edge,28,86,90);
- decking(b,28,33,77,99);
+export function fishingPier(b,railingStrand){
+ // The first plank tucks under the curved rim to prevent coplanar shimmer.
+ decking(b,-2,2,118.68,119,pierY-.006);
+ decking(b,-2,2,119,138.34);
+ decking(b,-11,11,138.34,143.34);
  for(const line of fishingRails)rail(b,...line);
- for(const z of [79,82,85,91,94,97]){
-  b.box(32.91,pierY+.098,z,.176,.196,2.68,navy);
-  b.box(32.91,pierY+.213,z,.176,.038,2.68,oak);
-  for(const d of [-1,1])b.box(32.91,pierY+.239,z+d*1.218,.129,.016,.166,amber);
-  b.repeat('Casting bay cleats',32.91,pierY+.233,z-.909,halfPi,cleat)
+ for(const x of [9,6,3,-3,-6,-9]){
+  b.box(x,pierY+.098,143.25,2.68,.196,.176,navy);
+  b.box(x,pierY+.213,143.25,2.68,.038,.176,oak);
+  for(const d of [-1,1])b.box(x+d*1.218,pierY+.239,143.25,.166,.016,.129,amber);
+  b.repeat('Casting bay cleats',x+.909,pierY+.233,143.25,0,cleat)
  }
- for(const z of [77.43,83,88,93,98.57])for(const x of [28.42,32.58])pile(b,x,z);
+ const H=pierY,pi=Math.PI;
+ const ocean='paint:#0e324a',gold2='metal:#ffbe58',coral='paint:#ef6636',white='glow:#fff6cf';
+ const Z=119.32,Y=H+3.48;
+ for(const s of [-1,1]){
+  const X=1.91*s;
+  b.box(X,H+2.09,Z,.257,4.18,.252,cedar);
+  b.box(X,H+.478,Z,.30,.956,.30,ocean);
+  for(const dh of [.064,.82,.952,3,3.97,4.18])b.box(X,H+dh,Z,.32,.058,.32,gold2);
+  b.box(X,H+4.346,Z,.205,.29,.205,white);
+  b.box(X,H+4.51,Z,.29,.06,.29,ocean);
+  b.box(X,H+4.55,Z,.21,.04,.21,gold);
+  const bulb=[X,Z,H,H+3.93];
+  let previous=bulb;
+  for(const z of [125.7,132.12,138.14]){
+   b.box(X,H+1.954,z,.147,3.908,.147,cedar);
+   b.box(X,H+3.946,z,.196,.079,.196,gold);
+   b.box(X,H+.39,z,.21,.78,.21,ocean);
+   const next=[X,z,H,H+3.884];railingStrand(b,previous,next);previous=next
+  }
+  for(const z of [122,129,135])b.box(s*1.811,H+.983,z,.052,.043,1.273,amber);
+  const t=X*.919;
+  b.torus(t,H+1.34,Z-.161,.316,.067,coral,0,0,0,32);
+  for(let k=0;k<4;k++){
+   const a=k*pi*.5+pi*.25;
+   b.box(t+.314*Math.cos(a),H+1.34+.314*Math.sin(a),Z-.16,.139,.132,.138,cream,0,0,a)
+  }
+  b.box(s*1.447,H+2.74,Z,.119,1.27,.172,cedar,0,0,-s*.78)
+ }
+ for(const [w,h,d,c] of [[4.55,1.009,.252,ocean],[4.472,.946,.283,gold2],[4.35,.839,.302,ocean]]){
+  b.box(0,Y,Z,w,h,d,c)
+ }
+ b.sign('FISHING PIER',0,Y,Z-.156,3.53,.664,'#0e324a','#fff0b4',pi);
+ for(const s of [-1,1]){
+  b.box(s*1.951,Y,Z-.17,.171,.171,.06,gold2,0,0,pi/4)
+  b.box(s*1.951,Y,Z-.21,.082,.082,.04,white,0,0,pi/4)
+ }
 }

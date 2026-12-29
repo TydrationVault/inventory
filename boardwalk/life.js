@@ -57,11 +57,12 @@ async function scenery(signal){
   // Replace only the static Surf School rack. Kai's moving board
   // and the other three beach sectors stay on their own transforms.
   let count=triangles.length;
-  if(i!==2){
+  {
    count=0;
    for(let k=0;k<triangles.length;k+=3){
     const at=triangles[k]*3;
-    if(i===0?points[at+2]/q<24:i===1?points[at]/q< -38:points[at+2]/q<17)continue;
+    if(pos[at]>33&&pos[at]<56&&pos[at+2]>=15||pos[at]< -5&&pos[at]>-17&&pos[at+2]>10&&pos[at+2]<44)continue;
+    if(i===2?false:i===0?points[at+2]/q<24:i===1?points[at]/q< -38:points[at+2]/q<17)continue;
     triangles[count++]=triangles[k];triangles[count++]=triangles[k+1];triangles[count++]=triangles[k+2]
    }
   }

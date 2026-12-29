@@ -142,7 +142,7 @@ function canopy(b){
   // counter so the player and both hanging lanterns stay clear.
   const row=s>0?2.347:2.372;
   b.box(0,row,z,3.279,.445,.108,blue);
-  b.sign('SURFBOARDS • KAYAKS',0,row,z+s*.073,3.19,.39,'#164764','#fff1cc',s>0?0:pi);
+  b.sign('BOARDS • KAYAKS • TOW RIDES',0,row,z+s*.073,3.19,.39,'#164764','#fff1cc',s>0?0:pi);
   const x=s*2.047;
   for(const Z of [-1.686,1.627]){
    b.tube(x,2.826,Z,x,y(x,Z)-.071,Z,.018,.018,iron,5);
@@ -200,10 +200,12 @@ function beachStand(kit){
  b.box(.749,1.42,-1.353,.475,.291,.022,'glass:#6ddbd7',-.15);
  for(let i=0;i<3;i++)b.box(-.824,1.178+i*.044,-1.271,.536,.043,.324,[red,ivory,gold][i],0,i*.132);
  canopy(b);
- boardRack(b);
- kayak(b,3.421,-.136,orange,red);
- kayak(b,4.699,.117,gold,sea);
- b.finish();
+ b.finish().scale.set(1.68,1.14,1.46);
+ const gear=kit.build('Beach Rentals • shore rack',rentals.x,0,rentals.z);
+ boardRack(gear);
+ kayak(gear,3.421,-.136,orange,red);
+ kayak(gear,4.699,.117,gold,sea);
+ gear.finish().scale.set(1.59,1.02,1.04);
 }
 
 // The staircase and visible rails match the sloping support in land.js.
@@ -381,9 +383,25 @@ function rescueGear(b){
  b.torus(r-.361,y-.211,z-.047,.122,.016,line,0,0,0,12);
 }
 
+// Each approach lines up exactly with its towline and beach return point.
+function towLanes(kit){
+ const el=kit.build('Pier • Tow lanes');
+ for(const [x,label,color] of [[18.9,'PARASAIL','paint:#0e8699'],[32.5,'HOT DOG','paint:#e5502d']]){
+  const X=x+1.44;
+  el.box(X,1.62,56.58,.066,3.24,.066,'metal:#f4ebd2');
+  el.box(X+.49,2.53,56.58,1.01,1.25,.035,color);
+  el.box(X+.49,2.023,56.58,1.01,.077,.042,'paint:#ffcf41');
+  el.box(X+.49,2.966,56.58,1.01,.077,.042,'paint:#fff4c9');
+  el.box(X+.49,2.493,56.56,1.11,.37,.049,'paint:#153752');
+  el.sign(label,X+.49,2.493,56.526,1.085,.304,'#153752','#ffffdf',pi);
+  for(let i=0;i<13;i++)el.box(x,.016,54.92+i*.31,1.91,.056,.301,i%2?'wood:#e5a76a':'wood:#f6bf77')
+ }
+ el.finish()
+}
 export function buildRescue(kit){
+ towLanes(kit);
  beachStand(kit);
- const tower=kit.build('Lifeguard Shack',-38,0,54.8);
+ const tower=kit.build('Lifeguard Shack',-69.5,0,54.8);
  platform(tower);
  lookout(tower);
  roofAndFlag(tower);

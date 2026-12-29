@@ -2,7 +2,7 @@
 // lamps. Each repeated assembly has its own shared instance buffer.
 import {sportsAndDunes} from './shore-games.js';
 import {sandRise} from './coast-tide.js';
-import {paths,stairLink,mainWalk,cabins,umbrellas,seats} from './hub-layout.js';
+import {paths,stairLink,mainWalk,pathLamps,pathStuds,cabins,umbrellas,seats} from './hub-layout.js';
 const pi=Math.PI,tau=pi*2,sides=[-1,1];
 const pine='wood:#eeb475',blond='wood:#f6cd8b',teak='wood:#a96943',oak='wood:#cc8651';
 const brass='metal:#d49e55',iron='metal:#384958',mint='paint:#1ab7a6',marine='paint:#134861';
@@ -187,12 +187,32 @@ function fringes(b){
   [27.1,9.283,.14,2.49],[25.592,15.741,2.361,.16],[17.1,14.3,1.427,.072],
   [20.32,24.9,.13,2.63],[23.67,28.1,.16,2.8],[20.41,37.4,.22,3.67],
   [34.11,11.382,.08,3.14],[37.99,9.432,.06,2.722],[30.7,19.23,3.64,.249],
-  [51.84,46.58,2.38,.16]
+  [60.84,49.52,1.38,.16]
  ])patch(x,z,6,dx,dz)
 }
+function basket(b){
+ const post=(y,h,r,R,m)=>b.tube(0,y,0,0,y+h,0,r,R,m,10);
+ post(-.045,.56,.083,.071,teak);
+ post(.012,.096,.103,.103,marine);
+ post(.395,.116,.083,.083,cord);
+ post(.506,.054,.093,.161,brass);
+ post(.554,.25,.121,.167,lit);
+ for(let i=0;i<8;i++){
+  const u=Math.sin(i*pi/4),v=Math.cos(i*pi/4);
+  b.tube(u*.133,.53,v*.133,u*.177,.826,v*.177,.014,.018,teak,5)
+ }
+ post(.8,.04,.191,.19,brass);
+ post(.84,.075,.211,.074,marine);
+ post(.914,.035,.045,.025,brass)
+}
 function beachLink(b){
+ for(const [x,z] of pathLamps)b.repeat("Rattan lamps",x,0,z,0,basket);
  walkway(b,stairLink);
  for(const span of mainWalk)walkway(b,span);
+ for(const [x,z] of pathStuds){
+  b.box(x,.030,z,.131,.008,.235,brass);
+  b.box(x,.036,z,.083,.006,.166,lit)
+ }
 }
 export function buildHub(kit){
  sportsAndDunes(kit,tuft);

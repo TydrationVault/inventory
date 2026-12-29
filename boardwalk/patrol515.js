@@ -19,11 +19,11 @@ import {batch,sign} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {rentalBoard173} from './surfer.js?v=2612271115';
 import {rentalKayak23} from './kayak23.js';
-import {rentals,surfLaunch,surfWest,kayakLaunch} from './beach.js?v=7f56554600';
+import {rentals,surfLaunch,surfWest,kayakLaunch,atRentalDesk,rentalsApproach} from './beach.js?v=7f56554600';
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const point23=([x,z])=>({x,z});
-const mack={x:-38,z:48.3},atv={x:pit[0],z:pit[1]},ski={x:-54,z:61},swimmer={x:18,z:135},dock={x:-54,z:64},kai={x:meetKai[0],z:meetKai[1]};
+const mack={x:-69.5,z:48.3},atv={x:pit[0],z:pit[1]},ski={x:-51,z:66},swimmer={x:38,z:135},dock={x:-51,z:64},kai={x:meetKai[0],z:meetKai[1]};
 const pickups={atv,ski,surfboard:point23(surfLaunch),surfWest:point23(surfWest),kayak:point23(kayakLaunch)};
 const launches={atv,ski:dock};
 for(const k of ['surfboard','surfWest','kayak'])launches[k]={x:pickups[k].x,z:61.2};
@@ -41,17 +41,20 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-62,18.6],[-59.4,24.8],[-58.1,34],[-57.7,36.7],[-54,36.5],[-43,36.5],[-29,36.8],[-23,37],[-10,37.6],[5.5,37.6],[12,40.9],[15,42.3],kai];
-const channel=[dock,[-43,64],[-27,74],[-23,118],[-15,131],[0,130],swimmer];
+const road=[atv,[-62,18.6],[-59.4,24.8],[-58.1,34],[-57.7,36.7],[-54,36.5],
+ [-43,36.5],[-29,36.8],[-23,37],[-18,39.3],[-16,42.8],[-12,46.1],
+ [-4,46.1],[5.5,46.1],[10,44],[15,42.3],kai];
+const channel=[dock,[-57,64],[-61,78],[-61,103],[-27,123],[-18,152],[15,154],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
-// Use the open aisle by the pits and the sand behind the baselines.
-// The rider can still steer out of a court after going off the route.
-const onCourtApproach=(x,z)=>x> -57.3&&x< -26.4&&z>16.5&&z<35.6;
+// Prefer the aisle behind the courts and the broad opening beyond the
+// sand sculptures. Keep detours possible without routing through a plinth.
+const tightApproach=(x,z)=>x> -57.3&&x< -26.4&&z>16.5&&z<35.6||
+ x> -9&&x< -4&&z>9&&z<44.94;
 const channelLane=(x,z)=>rideWater(x,z,'ski');
 export function pilot516(){
  let last;
- const via=points([...road,[-39.5,41],[-41,53]]);
+ const via=points([...road,[-61,37.2],[-62,40.3],[-65,42],[-69.5,45]]);
  const plans={kit:[via,kai],drive:[via,mack],dock:[points(channel),dock],swimmer:[points(channel),swimmer]};
  const graphs={};
  return (m,stage)=>{
@@ -66,10 +69,10 @@ export function pilot516(){
   const [waypoints,goal]=plans[stage]||plans.kit;
   const clear=(a,b)=>{
    const n=Math.ceil(distance(a,b)/.24);
-   const keepClear=!water&&!onCourtApproach(a.x,a.z);
+   const keepClear=!water&&!tightApproach(a.x,a.z);
    for(let i=1;i<=n;i++){
     const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;
-    if((keepClear&&onCourtApproach(x,z))||!valid(x,z))return false
+    if((keepClear&&tightApproach(x,z))||!valid(x,z))return false
    }
    return true
   };
@@ -103,7 +106,7 @@ export function pilot516(){
   if(!path24){
    // An off-course rider may have no line of sight to the marked nodes.
    // Search outward from that actual position instead of cutting across a pier.
-   const lane=water||onCourtApproach(m.x,m.z)?valid:(x,z)=>!onCourtApproach(x,z)&&valid(x,z);
+   const lane=water||tightApproach(m.x,m.z)?valid:(x,z)=>!tightApproach(x,z)&&valid(x,z);
    const path=routeAround24(m,goal,lane,water?2.4:1.16);
    path24=water?path.map(wet24):path;
    aim=path24[0]||goal;
@@ -111,7 +114,7 @@ export function pilot516(){
    for(const p of path24){best+=distance(prev,p);prev=p}
   }
   const hint=water?stage==='swimmer'?'Round the pier to the swimmer':'Head back to the marina':
-   Math.abs(aim.x)<12?'Drive along the shore under the pier':stage==='kit'?'Collect the kit from Kai':'Deliver the kit at the tower steps';
+   Math.abs(aim.x)<12?'Cross the central beach path':stage==='kit'?'Collect the kit from Kai':'Deliver the kit at the tower steps';
   const path=[origin,...path24];
   const dest={...aim,hint,path24:water?path:path.map((p,i)=>layer(p,path[i+1])),meters24:best||distance(m,goal)};last={x:m.x,z:m.z,stage,dest};
   return dest
@@ -122,11 +125,15 @@ function markers516(parent){
  const anchors=channel.slice(1,-1);
  const body=u=>{
   const tube=(y,Y,r,R,m)=>u.tube(0,y,0,0,Y,0,r,R,m,12);
-  tube(-.15,.18,.352,.313,'paint:#d33e37');
-  tube(.18,.305,.313,.233,'paint:#fff8e7');
-  tube(.305,.45,.233,.148,'paint:#d33e37');
-  tube(.41,.956,.044,.032,'metal:#21364a');
-  tube(.866,.978,.089,.087,'glow:#ffca4a')
+  // Keep the reflective band and amber lens visible above the chop.
+  tube(-.18,.12,.34,.405,'paint:#21364a');
+  tube(.12,.29,.405,.354,'paint:#ef4433');
+  tube(.29,.456,.354,.261,'paint:#fff8e7');
+  tube(.456,.636,.261,.166,'paint:#ef4433');
+  tube(.636,.918,.116,.096,'metal:#21364a');
+  tube(.721,.809,.12,.116,'paint:#fff8e7');
+  tube(.918,1.134,.132,.134,'glow:#ffca4a');
+  tube(1.134,1.217,.143,.057,'metal:#21364a')
  };
  for(const [x,z] of anchors)b.repeat('Rescue markers',x,0,z,0,body);
  const g=b.finish(),pose=floatInstances(g.getObjectByName('Rescue markers'),anchors);
@@ -308,7 +315,7 @@ export function patrol515(env){
  lost.position.set(swimmer.x,0,swimmer.z);
  const garage=vehicle(root,false,env.signal),mooring=vehicle(root,true,env.signal),riders=new Map();
  garage.base.position.set(atv.x,0,atv.z);garage.base.rotation.y=Math.PI-pitYaw;
- mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=PI/2;
+ mooring.base.position.set(dock.x,0,dock.z);mooring.base.rotation.y=-PI/2;
  const kayakDot=boardingSpot(root,true);
  function display(k){
   const deck=rentalBoard173(root,true);
@@ -328,11 +335,11 @@ export function patrol515(env){
  const stageTarget={lights:mack,report:mack,rescued:mack,atv,kit:kai,drive:mack,patrol:mack,ski,swimmer,dock,saved:mack,hero:mack};
  const label=new Map([[atv,'Patrol ATV'],[ski,'Jet ski · Marina launch'],[kai,'Rescue kit from Kai'],[mack,'Mack at Beach Patrol'],[swimmer,'Stranded swimmer'],[dock,'Return to the launch']]);
  let stage='idle',mount=null,rental=null,resetNumber=0;
- // New Beach Rentals boards use the west break. Without a preferred
+ // Both launch racks now serve the same lighthouse break. Without a preferred
  // shore, an existing booking can still collect a board at either rack.
  function pad(kind,key){
   if(kind!=='surfboard')return kind;
-  return key==='surfWest'||(!key&&m.x<0)?'surfWest':'surfboard'
+  return key==='surfWest'||(!key&&distance(m,pickups.surfWest)<distance(m,pickups.surfboard))?'surfWest':'surfboard'
  }
  function pickup(kind,key){
   const point=pickups[pad(kind,key)];
@@ -343,17 +350,17 @@ export function patrol515(env){
   // Counter pickup is restricted to the same two surf desks as the shop.
   // Never grant an arbitrary remote mount or bypass an existing rental.
   const atDesk=kind==='surfboard'&&!reboard&&(counter65==='surfSchool'&&atSchool(m)||
-   counter65==='rentals'&&Math.abs(m.x-rentals.x)<2.65&&m.z>rentals.z-3.65&&m.z<rentals.z-1.52);
+   counter65==='rentals'&&atRentalDesk(m));
   // The host calls reboard only after verifying a still-active booking.
   if(!['atv','ski','surfboard','kayak'].includes(kind)||!(remaining>0&&remaining<=360000)||rejoin()||
    inside()||mount||player.air?.flying||(!reboard&&!atDesk&&!pickup(kind,key)))return false;
   rental={finish,pad:pad(kind,key),held:false,end:performance.now()+remaining,clock:Date.now()+remaining};
   mount=kind;
   if(atDesk){
-   // The school has a raised porch. Stand on the sand immediately in
-   // front of it so walking out is possible with the regular sand collider.
+   // Keep counter pickups on walkable sand or the flush wooden paths.
+   // The school porch itself is raised, so pick up at the foot of its ramp.
    const onSand=boardClear(m.x,m.z,kind);
-   const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:22,z:43.5}:{x:rentals.x,z:rentals.z-2.4};
+   const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:22,z:43.5}:point23(rentalsApproach);
    place(where,m.yaw);
    state.boardStep='carry';state.hand61=state.stance=1;
    if(player.model?.group)player.model.group.userData.ride518=state;
@@ -367,7 +374,7 @@ export function patrol515(env){
   if(s.mode===1)return s.gliding?'Gliding':'Carve';
   if(s.mode===2)return 'Recover';
   if(s.paddleBurst>0)return 'Paddle burst';
-  if(s.x< -12&&s.x> -41){
+  if(s.x>45&&s.x<98){
    if(s.z<129&&cos(s.yaw)<-.4)return 'Break '+Math.ceil(129-s.z)+' m';
    if(s.z>=129&&s.z<=145&&cos(s.yaw)<.4)return 'Face shore';
    if(s.z>=125&&s.z<=145&&cos(s.yaw)>=.4){
@@ -418,7 +425,7 @@ export function patrol515(env){
   if(!rental||!mount||inside())return false;
   if(timeLeft()<=0){dismount(true);return false}
   const start=gate&&Number.isFinite(gate.x+gate.z+gate.yaw)?gate:null;
-  place(start||launches[rental.pad],start?start.yaw:mount==='atv'?pitYaw:mount==='ski'?PI/2:PI);
+  place(start||launches[rental.pad],start?start.yaw:mount==='atv'?pitYaw:mount==='ski'?-PI/2:PI);
   rental.held=false;
   audio.cue?.('land');if(mount!=='atv')audio.splash?.();
   changed();return true
@@ -501,7 +508,8 @@ export function patrol515(env){
  function boardClear(x,z,kind){
   if(z>=60.44)return rideWater(x,z,kind);
   const ground=street.valid(x,Math.min(60.075,z),0);
-  return ground?.[1]==='sand'&&ground[0]<.29
+  return !!ground&&ground[0]<.29&&(ground[1]==='sand'||
+   ground[1]==='wood'&&ground[0]<=.03&&z<59&&x>4)
  }
  function drive(dt,steer,gas,padCarve=false,walkX=0,walkZ=0,trim=0){
   if(!mount||!state)return;

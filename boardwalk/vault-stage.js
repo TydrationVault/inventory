@@ -91,7 +91,7 @@ function paintPrize(card,item,tier,art,premium=false,wardrobe=false,player=''){
  badge(g,16,613,736,127,23,'#0b1933',rim,7);
  text(g,item,384,682,70,670,'#fff');card.commit()
 }
-const yaw=Math.PI;
+const yaw=coords.yaw,orientation=yaw+Math.PI;
 function entranceTitle(stage){
  const title=sheet(stage,5.287,1.007,0,5.859,.29,1536,315);
  title.g.scale(1536/1800,315/369);
@@ -166,7 +166,10 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   ['Golden Lobster','rare'],['Black Pearl','rare'],['Pearl Dragon','legendary'],['Beach Buggy','rare']];
  const reducing=matchMedia('(prefers-reduced-motion: reduce)');
  const slot=personal=>{
-  const anchor=group(root,personal?coords.x-2.76:coords.x,personal?baseY+.60:baseY,personal?coords.z-1.17:coords.z);
+  // Offset the personal safe beyond the full swing of the public door.
+  const [x,z]=personal?coords.at(4.17,1.03):[coords.x,coords.z];
+  const anchor=group(root,x,personal?baseY+.60:baseY,z);
+  anchor.rotation.y=orientation;
   anchor.name=personal?'Private opening':'Featured opening';
   const billboard=group(anchor,0,0,-1.14);
   const model=vaultMachine(kit,anchor,personal);
@@ -188,8 +191,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  };
  const main=slot(false);
  let own=null;
- const near=()=>!over&&allowed()&&m.y>1.5&&Math.abs(m.x-coords.x)<2.92&&Math.hypot(m.x-coords.x,m.z-coords.z)<4.72&&
-  (m.x-coords.x)*Math.sin(yaw)+(m.z-coords.z)*Math.cos(yaw)>-.98;
+ const near=()=>!over&&allowed()&&coords.near(m,2.92,4.72)&&Math.hypot(m.x-coords.x,m.z-coords.z)<4.72;
  // The website owns the original artwork, shader, smoke, lighting,
  // door projection and timing. Reuse its warmed player and its clock.
  function warm(){
@@ -323,7 +325,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const {event,anchor,billboard,model,card,label}=row;
   const age=event?now-event.start:-1,t=age<0?-1:clock?.media(age)??age;
   const u=sat((t-4.51)/.62);
-  billboard.rotation.y=Math.atan2(cam.position.x-anchor.position.x,cam.position.z-anchor.position.z);
+  billboard.rotation.y=Math.atan2(cam.position.x-anchor.position.x,cam.position.z-anchor.position.z)-orientation;
   label.mesh.visible=t<0||t>.51;
   model.halo.rotation.z=reducing.matches?0:(roomTime518()%12)*tau/12;
   // Keep the complete falling safe in view above the arch. Use the
@@ -383,6 +385,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   if(reducing.matches)return -1;
   return legendaryNear(p)
  }
+ const [pairX,pairZ]=coords.at(1.08,.3);
  const target=new T.Vector3(),point=new T.Vector3(),normal=new T.Vector3(),rotation=cam.quaternion.clone(),look=cam.matrix.clone(),up=new T.Vector3(0,1,0);
  function camera(dt){
   const goal=focused&&allowed()?1:0;
@@ -404,15 +407,12 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const v=cam.aspect<.9;
   // Both the local avatar and bystanders stay in the foreground. In
   // portrait mode leave a clean margin for the player controls.
-  const span=pair?9.14:8.25;
+  const span=pair?10.94:8.25;
   const focal=Math.tan(cam.fov*Math.PI/360)/cam.zoom;
   const range=Math.max(4.91/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
-  target.set(pair?coords.x-.57:coords.x,baseY+3.05+(pair?.18:0),pair?coords.z-.3:coords.z);
-  if(pair)normal.set(-.105,0,-.994);
-  else{
-   const a=yaw+.1;
-   normal.set(Math.sin(a),0,Math.cos(a))
-  }
+  target.set(pair?pairX:coords.x,baseY+3.05+(pair?.18:0),pair?pairZ:coords.z);
+  const a=yaw+(pair?.105:.1);
+  normal.set(Math.sin(a),0,Math.cos(a));
   point.copy(target).addScaledVector(normal,range);point.y+=1.30+(v?.55:0);
   look.lookAt(point,target,up);rotation.setFromRotationMatrix(look);
   cam.position.lerp(point,blend);cam.quaternion.slerp(rotation,blend);cam.updateMatrixWorld();

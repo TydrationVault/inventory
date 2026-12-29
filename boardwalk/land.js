@@ -1,10 +1,10 @@
 import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
 import {terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
-import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,pierStairs,stairTop} from './promenade-layout.js';
+import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,beachY,cannonPad} from './promenade-layout.js';
 import {pierPlan,trainerDeck} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
-import {marinaDeck,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
+import {marinaDeck,marinaFloors,fishingDeck,charterDeck,deckLevel,mooringLimits,moor,wheelhouse} from './fishing-route5166.js?v=18cdd21ccb';
 import {centerZ,radius,walkRadius,hubStringSolids} from './dock.js?v=7f56554600';
 import boxes,{roofs,entranceWidth,pierGate} from './solids.js?v=0728212e06';
 import {driftwood,duneLogs} from './shore-layout.js';
@@ -16,7 +16,7 @@ const barDeck=[barX-4.05,barX+4.05,barZ-3.04,barZ+3.04];
 const barRamp=[barX-.8,barX+.8,barZ+3.04,barZ+5.4];
 export const slots = [[0,-2.3],[-1.42,-2.3],[1.42,-2.3],[0,-.75],[-1.42,-.75],[1.42,-.75],[-2.84,-2.3],[2.84,-2.3],[-2.84,-.75],[2.84,-.75],[0,-3.85],[-1.42,-3.85],[1.42,-3.85]];
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export {risers,flights,promenadeY,underpassStart,pierStairs};
+export {risers,flights,promenadeY,underpassStart};
 export const lift517=z=>rampHeight(z)-2;
 // The entrance fans gently into the promenade. Keep this profile shared
 // by the deck mesh, the guarded walking edge and the sand passage.
@@ -59,15 +59,12 @@ function logFloor(x,z){
 }
 export function surface(x,z,level=0){
  const upper=level>=pierY-.09,ring=upper?radius:walkRadius;
- if(!Number.isFinite(x+z)||x>90||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>centerZ+ring)return null;
+ if(!Number.isFinite(x+z)||x>(z>=1?110:90)||x< -124||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
- if(Math.abs(x+38)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
- if(x>=-73&&x<=-63.5&&z>=55&&z<=63||x>=-64.3&&x<=-61.5&&z>=60&&z<=62.02)return [.86,'wood'];
+ if(Math.abs(x+69.5)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
+ if(x>=-54.1&&x<=-44.6&&z>=55&&z<=63)return [.86,'wood'];
  if(fishingDeck(x,z))return [pierY,"wood"];
- if(x>=-63.5&&x<=-60.5&&z>=54&&z<=78.1||marinaDeck(x,z)||charterDeck(x,z,level>1.55))return [deckLevel(z),'wood'];
- // The first unrailed slip begins just above the tide line. Let airborne
- // feet reach the fascia without treating the 16 cm inset as open sea.
- if(z>=60.09&&z<60.25&&x>=-60.85&&x<=-50.35&&level>=moor.height-.001)return [moor.height,'wood'];
+ if(marinaDeck(x,z)||charterDeck(x,z,level>1.55))return [deckLevel(z),'wood'];
  if(mooringLimits(x,z)){
   // The gangway rail is still a barrier at walking height.
   if(level<deckLevel(z)+.78)return null;
@@ -83,15 +80,10 @@ export function surface(x,z,level=0){
   // Keep the camera on a continuous ramp rather than snapping at every riser.
   return [promenadeY*clamp(1-t,0,1),'wood']
  }
- // Pier stairways. The rail gap opens the deck edge, the sides stay closed.
- const out=Math.abs(x),across=Math.abs(z-pierStairs.z);
- if(across<pierStairs.half+.2&&out>walkEdge(z)&&out<=pierStairs.to){
-  if(across>pierStairs.half-.34)return null;
-  return [stairTop()*clamp((pierStairs.to-out)/(pierStairs.to-pierStairs.from),0,1),'wood']
- }
- const edge=level>=rampHeight(z)-.075?entranceWidth(z):walkEdge(z);
+ if(cannonPad(x,z))return [beachY,'wood'];
+ const edge=z<59||level>=rampHeight(z)-.075?entranceWidth(z):walkEdge(z);
  if(z>=-1.4&&((Math.abs(x)<=edge&&z<=centerZ)||arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=ring**2)))return [rampHeight(z),'wood'];
- if(z>-.63&&z<60.15&&Math.abs(x)>entranceWidth(z)+.38){
+ if(z>-.63&&z<60.15&&Math.abs(x)>entranceWidth(z)+(z<59?0:.38)){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
   if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
   if(onHubWalk(x,z))return [.027,'wood'];
@@ -110,15 +102,9 @@ export function surface(x,z,level=0){
 function walkSurface(x,z,feet){
  const floor=surface(x,z,feet);
  if(floor||!Number.isFinite(feet))return floor;
- const out=Math.abs(x),across=Math.abs(z-pierStairs.z);
- if(z>0&&z<60.15&&out<=pierStairs.to+.2){
-  const edge=entranceWidth(z);
-  if(out<=edge&&feet>=rampHeight(z)-.18)return [rampHeight(z),'wood'];
-  if(out>=edge){
-   if(across<=pierStairs.half&&out<=pierStairs.to)
-    return [stairTop()*clamp((pierStairs.to-out)/(pierStairs.to-pierStairs.from),0,1),'wood'];
-   return [0,'sand']
-  }
+ if(z>0&&z<60.15&&Math.abs(x)<6){
+  if(Math.abs(x)<=entranceWidth(z)&&feet>=rampHeight(z)-.18)return [rampHeight(z),'wood'];
+  if(Math.abs(x)>entranceWidth(z))return [0,'sand']
  }
  // Low promenade staircases have a short rail at either side. The treads
  // run all the way to the timber, including directly beneath the rail.
@@ -248,7 +234,7 @@ export function recoverShore150(p){
  }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
- if(p.z>=-30&&p.z<=147&&p.x>=-125&&p.x<=90){
+ if(p.z>=-30&&p.z<=147&&p.x>=-125&&p.x<=(p.z>=1?110:90)){
   const up=p.z>60||p.y>=1.75;
   for(let i=1;i<=42;i++)for(let j=0;j<24;j++){
    const x=p.x+i*.3*Math.cos(j*Math.PI/12),z=p.z+i*.3*Math.sin(j*Math.PI/12);
@@ -287,10 +273,7 @@ export function advance(p,dx,dz,feet=-Infinity,height=1.7){
 }
 // Clip the camera segment to solids including the underside of the raised walkway.
 // The camera skips only the overhead deck during a beach crossing.
-const crossing516=[
- ...Array.from({length:rampEnd+1},(_,i)=>[-entranceWidth(i-1),entranceWidth(i-1),i-1,i,
-    i<underpassStart?.007:rampHeight(i-1)-.37,rampHeight(i)-.01]),
- [-pierPlan.stem,pierPlan.stem,rampEnd,66,pierY-.39,pierY-.01]];
+const crossing516=Array.from({length:7},(_,j)=>[-3.1,3.1,59+j,60+j,0,rampHeight(60+j)-.01]);
 const overhead=new Set(crossing516.filter(box=>box[2]>=underpassStart));
 // Short boxes follow the keel; a single rotated bounding rectangle
 // obscures too much of the water for the third-person camera.
@@ -304,22 +287,18 @@ const transparentPosts=new Set([...stringSolids,...hubStringSolids]);
 export const cameraSolid=b=>!transparentPosts.has(b);
 const cameraBoxes=[...boxes.filter(cameraSolid),
  ...boatCamera(houseboat.x,houseboat.z,houseboat.yaw,3.901),
- ...boatCamera(54,113,-.515,2.39),
+ ...boatCamera(54,177,-.515,2.39),
  ...roofs,wheelhouse,[moor.x+moor.stern,moor.x+moor.bow,moor.z-1.98,moor.z+1.98,-.45,moor.height],
  [-124,90,-8.2,-1,.005,promenadeY-.009],...crossing516,
  [-pierPlan.edge,pierPlan.edge,66,96,pierY-.44,pierY-.01],[-pierPlan.laserEdge,-pierPlan.edge,90.6,95.6,pierY-.44,pierY-.01],
  [pierPlan.edge,trainerDeck.edge,trainerDeck.start,trainerDeck.end,pierY-.44,pierY-.01],
- [-pierPlan.stem,pierPlan.stem,96,100,pierY-.44,pierY-.01],[4,33,86,90,pierY-.44,pierY-.01],[28,33,77,99,pierY-.44,pierY-.01],
- [-63.5,-60.5,60,78,.44,.85],...[61,67,73,77].map(z=>[-62,z===73?-57.4:-50,z-1.1,z+1.1,.44,.85]),[lightStation.x-3.6,lightStation.x+3.6,lightStation.z-3.6,lightStation.z+3.6,-12,16]];
+ [-pierPlan.stem,pierPlan.stem,96,100,pierY-.44,pierY-.01],[-2,2,118.69,138.34,pierY-.44,pierY-.01],[-11,11,138.34,143.34,pierY-.44,pierY-.01],
+ ...marinaFloors.map(([l,r,t,b])=>[l,r,Math.max(60,t),b,.44,.85]),[lightStation.x-3.6,lightStation.x+3.6,lightStation.z-3.6,lightStation.z+3.6,-12,16]];
 for(const [l,r,a,b] of flights){
  for(let i=0;i<risers;i++){
   const z=a+(b-a)*i/risers,Z=z+(b-a)/risers;
   cameraBoxes.push([l,r,Math.min(z,Z),Math.max(z,Z),.01,promenadeY*(1-(i+.5)/risers)])
  }
-}
-for(const s of [-1,1])for(let i=0;i<pierStairs.risers;i++){
- const {z,half,from,to,risers:n}=pierStairs,a=s*(from+(to-from)*i/n),b=s*(from+(to-from)*(i+1)/n);
- cameraBoxes.push([Math.min(a,b),Math.max(a,b),z-half,z+half,.01,stairTop()*(1-(i+.5)/n)])
 }
 export const quadRamps=ramps518;
 export function fraction(a,b,pad=.13,under=false){
@@ -371,8 +350,8 @@ const axes=[['x',0],['z',2],['y',4]];
 // Use the lower layer here, even where the deck is directly overhead.
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
 const stairs=flights;
-const platform=[...[-1,1].map(s=>[Math.min(s*pierStairs.from,s*pierStairs.to),Math.max(s*pierStairs.from,s*pierStairs.to),pierStairs.z-pierStairs.half,pierStairs.z+pierStairs.half]),
- [-38.83,-37.17,49.4,54.8],barDeck,barRamp,[-63.5,-60.5,54,61]];
+const platform=[[-70.33,-68.67,49.4,54.8],barDeck,barRamp,[-44.6,-41,54,61],[-3.1,3.1,59,66],
+ ...[-1,1].map(side=>[side*2.4-.53,side*2.4+.53,28.47,29.53])];
 // The rescue pilot probes thousands of positions when a rider leaves the
 // marked route. Index the same static shore geometry once with a full ATV
 // radius. Late pedestrian-only addSolid517 footprints never enter this layer.
@@ -394,7 +373,7 @@ function sandClear(x,z,r){
 }
 export function quadClear(x,z,rounding=0,extended=false){
  return Number.isFinite(x+z)&&x>=(extended?-159.3:-123)-rounding&&x<=89+rounding&&z>=(x< -76?.95:2.85)-rounding&&z<=59.82+rounding&&
-  (z>=underpassStart+.78-rounding||Math.abs(x)>entranceWidth(z)+.84-rounding)&&sandClear(x,z,.86-rounding)
+  (z>2.78-rounding||Math.abs(x)>entranceWidth(z)+.84-rounding)&&sandClear(x,z,.86-rounding)
 }
 export function quadFloor(x,z,extended=false){return quadClear(x,z,.04,extended)?[0,'sand']:null}
 export function treasureSand(x,z){
@@ -402,5 +381,5 @@ export function treasureSand(x,z){
  if(Math.abs(x)<entranceWidth(z)+.5&&z<underpassStart+.15)return false;
  if(x< -59&&(beside(courses.atv.gates,x,z,5.8,true)||beside(courses.atv.entry,x,z,5.8)))return false;
  if(!sandClear(x,z,.47)||beachToys.some(b=>intersects(x,z,b,.47)))return false;
- return Math.abs(x)<entranceWidth(z)+.5||valid(x,z)?.[1]==='sand'
+ return valid(x,z)?.[1]==='sand'
 }

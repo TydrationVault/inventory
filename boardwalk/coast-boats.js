@@ -1,4 +1,4 @@
-import {sloops} from './ocean-layout.js';
+import {sloops,missionSea} from './ocean-layout.js';
 // Sail craft use the original local axes. The bow points to -Z and the
 // helm sits aft of the mast. Moving a hull never changes a mission anchor.
 import * as T from './three.js?v=18a1fb25';
@@ -330,7 +330,7 @@ export function fleetModels(scene){
  const floaters=sloops.map(([name,x,z,yaw,kind])=>boat(scene,name,x,-.9,z,yaw,kind));
  // Kai's red motor launch still has its original transom and tank rack.
  const redBoat=new T.Group();redBoat.name='Recovery launch • waterline';
- redBoat.position.set(54,0,113);redBoat.rotation.y=-.515;scene.add(redBoat);
+ redBoat.position.set(missionSea.recovery.x,0,missionSea.recovery.z);redBoat.rotation.y=-.515;scene.add(redBoat);
  ripples(redBoat,[[-6.87,1.88],[-5.65,2.145],[-3,2.22],[1.02,2.24],[3,2.102],[4.4,1.81],[5.75,1.48],[7.19,.697],[8.03,.059]]);
  const dry=new T.Group();dry.name='Kai’s dinghy';dry.position.set(75,0,61.86);scene.add(dry);
  dry.ship25=boat(dry,'Kai’s boat • on the cradle',0,0,0,pi,'dry');

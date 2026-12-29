@@ -1,11 +1,11 @@
 import {pierY} from './promenade-layout.js';
-import {pierPlan} from './layout.js?v=0728212e06';
+import {pierPlan,compassZ} from './layout.js?v=0728212e06';
 // The new timber deck shares these origins with collision and the six active bays.
-export const centerZ=109, radius=10, walkRadius=radius-.70, pileR=radius-.52;
+export const centerZ=compassZ, radius=10, walkRadius=radius-.70, pileR=radius-.52;
 export const railR=radius-.19, steps=50, turn=2*Math.PI/steps;
 // Globe garlands attach to slim wooden uprights along the outside rail.
 // The centre stays open above the compass and the two ladder exits.
-const hooks=[4,8,14.5,16.25,21];
+const hooks=[4,8,13.8,19.4,22.4];
 const anchors=[...hooks,...hooks.slice().reverse().map(i=>steps-i)];
 export const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Six positions on the outside of the fishing T. Keep the two retired
@@ -16,19 +16,20 @@ export const counter={x:pierPlan.front,z:83};
 export const marlowSpot={x:counter.x-.97,z:counter.z+1.38};
 export const bayNumbers=[1,2,3,3,4,4,5,6],activeBays=[0,1,3,4,6,7];
 export const bayPoints=bayNumbers.map((number,id)=>({
- x:31.8,z:[79,82,85,91,94,97][number-1],yaw:Math.PI/2,number,retired:!activeBays.includes(id)
+ x:[9,6,3,-3,-6,-9][number-1],z:142.14,yaw:Math.PI,number,retired:!activeBays.includes(id)
 }));
 export const stringAnchors=anchors.map(i=>polar(railR,i*turn,pierY+5.89));
 // Centres, end angles and radii shared by the curved timber benches,
 // close collision slices, the planters and their seated emote targets.
 const rad=Math.PI/180;
-export const seatR=radius-1.017,seatArc=8.13*rad;
+const planterR=radius-1.017;
+export const seatR=radius-.90,seatArc=8.13*rad;
 export const curvedSeats=[-63.55,-39.15,39.15,63.55].map(d=>{
  const arc=d*rad,[x,y,z]=polar(seatR,arc,pierY);
  return {kind:'bench',label:'Sit by the compass',x,y,z,arc}
 });
-export const planterPositions=[-105.6,-75.8,-51.35,-27.45,27.45,51.35,105.6]
- .map(d=>polar(seatR,d*rad,pierY));
+export const planterPositions=[-75.8,-51.35,-27.45,27.45,51.35]
+ .map(d=>polar(planterR,d*rad,pierY));
 export function roundSeat(p){
  if(Math.abs(p.y-pierY)>.14||p.z<100||p.z>108.5)return;
  const r=Math.hypot(p.x,p.z-centerZ);
@@ -49,6 +50,10 @@ export const hubStringSolids=stringAnchors.map(([x,h,z])=>[x-.125,x+.125,z-.125,
 export const dockSolids=[
  [counter.x-.07,counter.x+pierPlan.depth,counter.z-1.4,counter.z+1.4,pierY,pierY+3.04],
  ...hubStringSolids,
+ ...[-1,1].flatMap(s=>[119.32,125.70,132.12,138.14].map(z=>{
+  const x=s*1.91,half=z===119.32?.16:.10;
+  return [x-half,x+half,z-half,z+half,pierY,pierY+4.1]
+ })),
  ...curvedSeats.flatMap(curvedBounds),
  ...planterPositions.map(([x,,z])=>[x-.406,x+.406,z-.406,z+.406,pierY,pierY+1.134])
 ];

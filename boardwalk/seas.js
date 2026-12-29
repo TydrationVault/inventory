@@ -5,7 +5,7 @@ import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
 import {pierPlan,arcadePiles,trainerDeck} from './layout.js?v=0728212e06';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {swimLadders,courses,beside} from './courses518.js';
-import {charterHulls,charterDeck,marinaDeck,fingers} from './fishing-route5166.js?v=18cdd21ccb';
+import {charterHulls,charterDeck,marinaDeck,marinaFloors,marinaHulls} from './fishing-route5166.js?v=18cdd21ccb';
 // Stand-alone ocean movement. Mission boards still belong to Kai's marked lane.
 import * as land from './land.js?v=2612271115';
 import {centerZ,radius,pileR} from './dock.js?v=7f56554600';
@@ -14,22 +14,22 @@ const edge=pierPlan.stem+.59;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
  // Include the arc from deck to sea and one packet of rounding at the waterline.
- return Number.isFinite(x+z)&&x>=-124.01&&x<=90.01&&z>=shore-.16&&z<=far+.01
+ return Number.isFinite(x+z)&&x>=-124.01&&x<=110.01&&z>=shore-.16&&z<=far+.01
 }
 // Waterline capsules shared with the fleet's placement plan.
-const hulls=[...charterHulls,...oceanHulls];
+const hulls=[...charterHulls,...marinaHulls,...oceanHulls];
 const hullFree=(x,z,pad)=>!hulls.some(([a,b,c,d,r])=>{
  const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
  return (x-a-t*u)**2+(z-b-t*v)**2<(r+pad)**2
 });
 export function rideWater(x,z,kind){
- if(!onSea(x,z)||x< -122.9||x>89||z<60.44||z>far-1||distance(x,z)<radius+1.55)return false;
+ if(!onSea(x,z)||x< -122.9||x>109||z<60.44||z>far-1||distance(x,z)<radius+1.55)return false;
  if(z<100&&Math.abs(x)<(z<64.5||z>97.5?pierPlan.stem+1.49:pierPlan.edge+1.49)||
   x>0&&x<trainerDeck.edge+1.49&&z>trainerDeck.start-1.49&&z<trainerDeck.end+1.49||
-  z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||x>=4&&x<34.5&&z>84.6&&z<91.4||x>26.5&&x<34.5&&z>75.5&&z<100.5)return false;
- if(x> -74.1&&x< -62&&z<64.1)return false;
- // The rental leaves the first slip parallel to the finger docks.
- if(x> -65&&x< -49&&z<79.6&&!(x>=-56.25&&z>=62.8&&z<=65.2))return false;
+  z>89.1&&z<97.1&&x<0&&x>-pierPlan.laserEdge-1.49||
+  (Math.abs(x)<3.45&&z>117.3&&z<139.8)||(Math.abs(x)<12.45&&z>136.89&&z<144.79))return false;
+ if(x> -54.86&&x< -43.84&&z<63.75)return false;
+ if(marinaFloors.some(([l,r,a,b])=>x>l-.78&&x<r+.78&&z>a-.78&&z<b+.78))return false;
  if(kind==='kayak'&&z<61.15)return false;
  return hullFree(x,z,1.04)
 }
@@ -61,8 +61,7 @@ function blocked(x,z,floor){
 // The low finger docks have only 44 cm under the deck. A head at
 // the surface meets the fascia. Divers can pass beneath it.
 function lowDock(x,z){
- return x>=-63.57&&x<=-49.93&&z<=78.16&&
-  (x<=-60.43||fingers.some(([at,end])=>Math.abs(z-at)<=1.16&&x<=end+.07))
+ return z>=59.85&&marinaFloors.some(([l,r,a,b])=>x>l-.14&&x<r+.14&&z>a-.14&&z<b+.14)
 }
 // Match the rotated frame in buildLadders. A capsule around each rung
 // includes its tread, both rails and the swimmer's shoulder clearance.
@@ -110,16 +109,16 @@ function ladderContact(x,z,body,mx=0,mz=0){
 // Surface swimming may pass under high decks. Only the actual supports,
 // ladder rungs, low docks, and hulls block a plotted course.
 export function swimLane24(x,z){
- if(x< -123.9||x>89.9||z<59.68||z>far||lowDock(x,z)||
-  x> -73.3&&x< -63.2&&z<63.3||
+ if(x< -123.9||x>109.9||z<59.68||z>far||lowDock(x,z)||
+  x> -54.4&&x< -44.3&&z<63.3||
   !hullFree(x,z,.1)||ladderContact(x,z))return false;
- if(Math.abs(z-64.81)<.6&&Math.abs(Math.abs(x)-pierPlan.pile)<.58)return false;
- if(z>=65.7&&z<96.3&&arcadePiles.some(([a,b])=>(a-x)**2+(b-z)**2<.34))return false;
+ if(pierPiles.some(([u,v])=>(u-x)**2+(v-z)**2<.34))return false;
+ if(z>=65.7&&z<144&&arcadePiles.some(([a,b])=>(a-x)**2+(b-z)**2<.34))return false;
  return !(z>98.9&&Math.abs(distance(x,z)-pileR)<.7&&piles.some(([a,b])=>(a-x)**2+(b-z)**2<.36))
 }
 export function clearWater(x,z){
  if(!onSea(x,z)||z<shore+.2||
-  x> -73.3&&x< -63.2&&z<63.3||!hullFree(x,z,.1)||ladderContact(x,z))return false;
+  x> -54.4&&x< -44.3&&z<63.3||!hullFree(x,z,.1)||ladderContact(x,z))return false;
  // Keep the whole swimmer clear of the actual deck edge, including
  // the .35–.70 m rim outside the centre of a walking capsule.
  const pad=z>98.9&&Math.abs(x)<11?.96:.73;
@@ -181,7 +180,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(!air.flying&&charterDeck(m.x,m.z)&&!charterDeck(x,z))return false;
   // Jump from dry sand onto the low first finger. Check both the edge and
   // landing for clearance before the swim controller claims this step.
-  if(air.flying&&air.y>=.86&&x>=-60.85&&x<=-50.35&&m.z>=59&&m.z<=60.26&&z>=shore&&z<=61.75&&
+  if(air.flying&&air.y>=.86&&x>=-54.1&&x<=-41&&m.z>=59&&m.z<=60.26&&z>=shore&&z<=61.75&&
     land.valid(x,z,air.y)?.[1]==='wood')return false;
   if(m.z<shore&&m.y<.65&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
    landward=true;enter();lower(dx,dz);return true
@@ -192,7 +191,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(!land.valid(m.x,Math.min(m.z,shore)))return false;
    // A low dock is a wall when you come from the sand. Slide along it.
    if(lowDock(x,z)){if(!lowDock(x,m.z)&&land.valid(x,m.z))m.x=x;return true}
-   m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?123.9:89.9);m.z=z;
+   m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?123.9:109.9);m.z=z;
    enter();return true
   }
   if(m.z<59.75&&z<59.75&&(m.z<0||Math.abs(m.x)<10))return false;
@@ -204,11 +203,11 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(!floor||m.z< -1.8||m.z<54&&m.z>-.6&&Math.abs(m.x)>5.3)return false;
   const board=floor[1]==='wood',beach=!board&&m.z<0&&dz<0;
   if(!board&&!beach)return false;
-  const nx=land.surface(x,z),marina=m.z>55&&m.x< -63.5&&m.x> -73.1&&m.z<63;
+  const nx=land.surface(x,z),marina=m.z>55&&m.x< -44.6&&m.x> -54.2&&m.z<63;
   if(nx&&(nx[1]===floor[1]||nx[1]==='street')&&(!marina||land.valid(x,z,air.y)))return false;
   const speed=Math.hypot(dx,dz);if(!speed)return false;
   const ux=dx/speed,uz=dz/speed;
-  const open=!!onRail||m.z>60&&marinaDeck(m.x,m.z)||m.x>32.2&&dx>0&&m.z>=77.4&&m.z<=98.6||
+  const open=!!onRail||m.z>60&&marinaDeck(m.x,m.z)||m.z>142.6&&dz>0&&Math.abs(m.x)<10.8||
    swimLadders.some(([a,b,c,d])=>(m.x-a)**2+(m.z-b)**2<.85**2&&(a-c)*ux+(b-d)*uz>.3);
   if(!open&&(!air.flying||air.y<floor[0]+1.045))return false;
   // No new vertical impulse. The same ballistic motion from world.js
@@ -328,8 +327,8 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(floor)return {X,Z,h:floor[0],rail:false,ladder:true,gripX:a+.59*u,gripZ:b+.59*v}
   }
   // A sandy approach is continuous. Only actual decks and ladders need a button.
-  if(z>122||x< -76||x>36||x< -16&&(x> -47||z>81))return;
-  if(x> -47&&(z<63&&Math.abs(x)>6||z<83&&x>12&&x<25||z<96&&x>12&&x<25&&Math.abs(z-88)>5))return;
+  if(z>146||x< -58||x>16||x< -16&&(x> -28||z>102))return;
+  if(z<63&&Math.abs(x)>6&&x> -28)return;
   // A swimmer can coast slightly under a high deck while reaching for
   // the button. Keep the edge in reach, moving back into open water
   // before lifting. Never mantle through a floor or a cabin.
@@ -341,7 +340,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
     const floor=land.valid(X,Z);
     if(!floor||floor[1]!=='wood'||floor[0]<.75||charterDeck(X,Z)||blocked(x,z,floor[0])||blocked(X,Z,floor[0]))continue;
     if(ladderContact(x+u*d,z+v*d)||ladderContact(x+u*(d+.45),z+v*(d+.45)))continue;
-    return {X,Z,gripX,gripZ,h:floor[0],rail:!(x>31.65&&X>31.1&&Z>=77.4&&Z<=98.6)}
+    return {X,Z,gripX,gripZ,h:floor[0],rail:!(z>142&&Z>141.5&&Math.abs(X)<10.7)}
    }
    return
   }
@@ -364,7 +363,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
     if(floor&&floor[1]==='wood'&&floor[0]>=.75&&!charterDeck(X,Z)&&!charterDeck(a,b)&&
      !blocked(a,b,floor[0])&&!blocked(X,Z,floor[0])&&!blocked((X+a)*.5,(Z+b)*.5,floor[0])&&d+.90<best&&clear(X,Z,floor[0])){
      best=d+.90;
-     found={X,Z,h:floor[0],rail:!marinaDeck(X,Z)&&!(x>32.6&&X>31.1&&Z>=77.4&&Z<=98.6)}
+     found={X,Z,h:floor[0],rail:!marinaDeck(X,Z)&&!(z>142&&Z>141.5&&Math.abs(X)<10.7)}
     }
     break
    }
@@ -412,11 +411,11 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   dx/=n;dz/=n;
   for(let j=0;j<n;j++){
    const surface=depth<.42&&!lowDock(m.x,m.z);
-   if(!surface||!lowDock(m.x+dx,m.z))m.x=clamp(m.x+dx,-123.9,89.9);
+   if(!surface||!lowDock(m.x+dx,m.z))m.x=clamp(m.x+dx,-123.9,109.9);
    if(!surface||!lowDock(m.x,m.z+dz))m.z=Math.min(far,m.z+dz);
    if(depth>=1.7&&(m.x-lightBase[0])**2+(m.z-lightBase[1])**2<16)slide(m,lightBase[0],lightBase[1],lightBase[4],dx,dz);
-   if(Math.abs(m.z-64.81)<.52)for(const side of [-1,1])slide(m,pierPlan.pile*side,64.81,.49,dx,dz);
-   if(m.z>=65.9&&m.z<96.1)for(const [x,z] of arcadePiles)if(Math.abs(m.z-z)<.51)slide(m,x,z,.49,dx,dz);
+   if(m.z<66)for(const [x,z] of pierPiles)slide(m,x,z,.49,dx,dz);
+   if(m.z>=65.9&&m.z<144)for(const [x,z] of arcadePiles)if(Math.abs(m.z-z)<.51)slide(m,x,z,.49,dx,dz);
    if(m.z>98.9&&Math.abs(distance(m.x,m.z)-pileR)<.65)
     for(const [px,pz] of piles)slide(m,px,pz,.51,dx,dz);
    if(depth<1.7)
@@ -426,8 +425,8 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    }
    if(depth<1.4)for(const l of lights())slide(m,l.x,l.z,1.15,dx,dz);
    if(depth<1.7)ladderContact(m.x,m.z,m,dx,dz);
-   if(m.x> -73.3&&m.x< -63.2&&m.z<63.3){
-    if(m.x-dx<=-73.3)m.x=-73.3;else if(m.x-dx>=-63.2)m.x=-63.2;else m.z=63.3
+   if(m.x> -54.4&&m.x< -44.3&&m.z<63.3){
+    if(m.x-dx<=-54.4)m.x=-54.4;else if(m.x-dx>=-44.3)m.x=-44.3;else m.z=63.3
    }
    if(m.z<shore){
     m.z=shore;

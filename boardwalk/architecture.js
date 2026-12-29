@@ -41,7 +41,7 @@ export function upgradeCoast(p,color,norm,idx){
  // Keep the two viewing points on the flat section, between the lamps.
  move(262668,264151,pierPlan.stem-3.63,23);
  move(264151,265634,3.63-pierPlan.stem,13);
- for(let i=262668;i<265634;i++)p[3*i+1]+=lift517(p[3*i+2]);
+ for(let i=262668;i<265634;i++)p[3*i+1]+=i<264151?lift517(p[3*i+2]):-2;
  // The coastal kit builds the replacement tower on its braced stilts.
  move(312725,314089,19,21);
  // Move floor, ramp, roof, shell, stock and stools as one unit.

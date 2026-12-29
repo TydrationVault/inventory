@@ -354,7 +354,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
- const inMap518=p=>p.x>=(p.y===-1.25?-160.01:-124.01)&&p.x<=90.01&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
+ const inMap518=p=>p.x>=(p.y===-1.25?-160.01:-124.01)&&p.x<=(p.z>=1?110.01:90.01)&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false,summon26;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();

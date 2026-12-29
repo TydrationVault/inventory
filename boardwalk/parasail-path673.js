@@ -1,15 +1,15 @@
 import {waterHeight,roomTime518} from './waves518.js';
 
-// Go outside the breaking surf on departure, around the outer harbor,
-// then thread the sheltered channel between the western sloop and the break.
-// Coordinates are metres. The supported portion of the ocean grid extends
-// past the outer racing limit in both directions.
+// The inside lane leaves straight alongside the compass. Round the
+// offshore end of the casting deck before turning across the western bay.
+// The wake boat uses the other side of this route, even with a full swing.
 const controls=[
- [-45.5,54],[-45.5,67],[-45.5,80],[-46,104],[-78,128],
- [-121,165],[-120,236],[-114,304],[-74,346],[-16,348],
- [49,348],[108,340],[109,285],[102,235],[112,172],[106,127],
- [64,126],[18,128],[12,145],[6,165],[-16,165],[-52,165],
- [-59,145],[-54,116],[-45.5,94],[-45.5,80],[-45.5,67],[-45.5,54]
+ [18.9,54],[18.9,67],[18.9,80],[18.76,122.25],[19.97,152.47],
+ [12.07,171.81],[-16.88,172.93],[-25.55,137.74],[-27.8,120.9],[-41.41,112.36],
+ [-62.21,114.24],[-73.57,102.19],[-80.69,73.09],[-108.17,71.51],[-115.51,103.9],
+ [-107.37,146.84],[-85.74,170.13],[-52.53,145.44],[-76.58,108.08],[-116.84,141.45],
+ [-105.57,195.79],[-78.08,218.04],[-27.87,206.48],[-4.38,185.8],[19.3,162.88],
+ [18.88,145.34],[19.04,115.88],[18.9,80],[18.9,67],[18.9,54]
 ];
 const ease=(a,b,t)=>{
  const u=Math.min(1,Math.max(0,(t-a)/(b-a)));
@@ -30,7 +30,7 @@ for(let i=0;i<controls.length-3;i++){
  }
 }
 function point(s){
- if(s<=0||s>=length)return {x:-45.5,z:67+(s<=0?s:length-s)};
+ if(s<=0||s>=length)return {x:18.9,z:67+(s<=0?s:length-s)};
  let lo=0,hi=route.length-1;
  while(hi-lo>1){
   const i=(hi+lo)>>1;
@@ -81,7 +81,8 @@ export function parasailPath673(elapsed,u=0,v=0){
  if(t>=116)rider.yaw=Math.PI*(1+ease(116,120,t));
  const inflate=ease(0,4,t)*(1-ease(116,120,t));
  const tow=ease(0,3,t)*(1-ease(106,109,t));
- const phase=t<3?'Fitting harness':t<23?'Taking flight':t<48?'Open ocean':
-  t<74?'Skyline panorama':t<91?'Lighthouse pass':t<106?'Returning to shore':t<116?'Landing':'Back on the sand';
+ const phase=t<3?'Fitting harness':t<14?'Taking flight':t<27?'Fishing pier flyby':
+  t<39?'Marina overlook':t<50?'ATV beach':t<74?'Western sloop':
+  t<93?'Skyline panorama':t<106?'Returning to shore':t<116?'Landing':'Back on the sand';
  return {active,boat,rider,inflate,tow,phase}
 }

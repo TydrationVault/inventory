@@ -1,3 +1,4 @@
+import {missionSea} from './ocean-layout.js';
 import {wet24} from './mission-route24.js';
 import {instructor,meetKai,loanBoard,rackApproach,atSchool} from './school-layout.js';
 import {expedition} from './voyage5163.js?v=2612271115';
@@ -9,7 +10,7 @@ import * as T from './three.js?v=18a1fb25';
 import {directions,bearing148} from './directions.js?v=2612271115';
 import * as street from './land.js?v=2612271115';
 import {surfer} from './surfer.js?v=2612271115';
-export const rack=loanBoard,npc=instructor,launch={x:72,z:59.65},boat={x:54,z:113},compass={x:51.8,z:105.1};
+export const rack=loanBoard,npc=instructor,launch={x:72,z:59.65},boat=missionSea.recovery,compass=missionSea.compass;
 const launchZ=60.36,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 
@@ -17,17 +18,17 @@ const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // A flared stretch of open water between the beached dinghy and the hull.
 // There are no jumps or ground collision checks in the water.
 export function seaFloor(x,z){
- if(onSea(x,z)||x>=45.2&&x<=83.5&&z>=59.25&&z<=106.58)return [0,'water']
+ if(onSea(x,z)||x>=45.2&&x<=83.5&&z>=59.25&&z<=compass.z+1)return [0,'water']
 }
 export const waterPose=pose=>pose==='sail'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue'||pose==='swim'||pose==='paddle';
 export function surfRoute(env){
  const {m,cam,blocked,inside,face,audio,changed}=env;
- const lights=[{x:47.5,z:85},{x:41,z:95},{x:38,z:105}];
+ const lights=missionSea.lights;
  const art=surfer({...env,rack,npc,launch,boat,compass,lights});
  const direct=directions(street);
  const patrol=patrol515(env);
  let stage='idle',afloat=false,welcomed=false,lastHello=-100,landed=false,ashore=false;
- const mast={x:74.7,z:58.8},mack={x:-38,z:48.3};
+ const mast={x:74.7,z:58.8},mack={x:-69.5,z:48.3};
  let hailed=false,lastHail=-120;
  const beacon=()=>['lamp1','lamp2','lamp3'].indexOf(stage);
  const riding=()=>stage==='paddle'||beacon()>=0;
@@ -74,10 +75,10 @@ export function surfRoute(env){
   // Open the rescue channel past the old swim lane. The near edge
   // narrows towards the launch. Stay clear of the red boat and dinghy.
   const relay=beacon()>=0||stage==='sail_home';
-  const z=clip(p.z+dz,59.5,relay?107:106);
+  const z=clip(p.z+dz,59.5,relay?107:compass.z+.81);
 
-  const left=relay?Math.max(36,70-(z-60)*1.42):Math.max(51,70-(z-60)*.7);
-  const right=Math.min(73,73-(z-60)*.1);
+  const left=relay?Math.max(41,70-(z-60)*1.42):Math.max(51,70-(z-60)*.7);
+  const right=Math.min(73,73-(z-60)*.13);
   let x=clip(p.x+dx,left,right);
   let nextZ=toward&&p.z>=launchZ?Math.max(z,launchZ):z;
   for(let i=beacon();i>=0&&i<lights.length;i++){

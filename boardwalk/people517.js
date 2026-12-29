@@ -40,13 +40,13 @@ const hints=[
  ['cans','You haven’t tried Can Knockdown yet. It’s right over there!',[-1.8,77,17]],
  ['hoops','You haven’t tried Hoop Shot yet. It’s right over there!',[-1.8,85,17]],
  ['rings','You haven’t tried Ring Toss yet. It’s right over there!',[-1.8,69,17]],
- ['wheel','Your free Prize Wheel spin is waiting!',[-4.27,113.27,12]],
- ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[1.95,83,14]],
- ['sell','You can sell your fish at the bait counter.',[1.95,83,14]],
+ ['wheel','Your free Prize Wheel spin is waiting!',[-6.98,111.82,12]],
+ ['fish','You haven’t caught a fish yet. Try one of the fishing spots!',[0,140,14]],
+ ['sell','You can sell your fish at the bait counter.',[4.15,83,14]],
  ['prize','Got tickets? Look at the Prize Shop!',[1.8,69,14]],
- ['dog','You can meet a dog at the pet trainer!',[1.95,93,14]],
+ ['dog','You can meet a dog at the pet trainer!',[4.7,93,14]],
  ['kai','Kai has a job for you. He’s by the surfboards.',[24.9,42.55,30]],
- ['mack','Mack could use a hand at the lifeguard tower.',[-38,48.3,30]]
+ ['mack','Mack could use a hand at the lifeguard tower.',[-69.5,48.3,30]]
 ];
 const REST=330,store=new Map();                       // seconds before the same words may be heard again
 let known={},queue=[],lastHint=-999,told=new Set();

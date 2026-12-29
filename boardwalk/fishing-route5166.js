@@ -1,13 +1,27 @@
 // The charter's centre line now runs parallel to the marina fingers.
 // Side and longitudinal measurements describe the same local boat frame
-// as the model. A short plate connects its stern to the third finger.
-export const moor=Object.freeze({x:-55,z:72.2,yaw:Math.PI/2,start:54,pierEnd:67.61,stern:-2.616,bow:3.828,height:.86});
+// as the model. A short plate connects its stern to the last slip.
+export const moor=Object.freeze({x:-35.75,z:94.55,yaw:Math.PI/2,start:54,stern:-2.616,bow:3.828,height:.86});
 export const tourStops=[
  {x:-16.4,z:58.3,yaw:Math.PI,name:'Shoreline',quest:true,height:0},
  {x:moor.x,z:moor.z,yaw:moor.yaw,name:'Moored boat',quest:true,height:moor.height}
 ];
-export const fingers=[[61,-50],[67,-50],[73,-58.52],[77,-50]];
-export const bridgeEnd=fingers[2][1]-moor.x;
+export const marinaX=-42.8,marinaL=-44.6,marinaR=-41;
+export const fingers=Array.from({length:6},(_,j)=>[66+6.35*j,j===5?-30:-31,j===5?-55.5:-54.5]);
+export const bridgeEnd=-3.52;
+export const marinaFloors=[
+ [marinaL,marinaR,54,99],
+ ...fingers.map(([z,end,start])=>[start,end,z-.94,z+.94]),
+ [marinaR,moor.x+bridgeEnd,moor.z-.94,moor.z+.94]
+];
+// The floating display hulls use the same sizes as their water exclusions.
+// [type, x, z, yaw direction, scale] leaves two open slips for expansion.
+export const mooredFleet=[
+ ['wake',-50,69.175,-1,1.18],['sail',-49.75,75.525,-1,1.31],
+ ['wake',-50.1,81.875,1,1.12],['sail',-49.38,88.225,-1,.99],
+ ['sail',-35.9,69.175,1,1.28],['wake',-35.5,81.875,1,1.34],['sail',-35.92,88.225,-1,1.2]
+];
+export const marinaHulls=mooredFleet.map(([,x,z,,k])=>[x-1.95*k,z,x+1.95*k,z,1.12*k]);
 export const hullWidth=z=>{
  const q=Math.max(0,(z-moor.bow+2.913)/2.913);
  return 1.976*Math.sqrt(Math.max(.017,1-q*q))-.142*Math.max(0,1-(z-moor.stern)/.85)
@@ -32,19 +46,15 @@ export function charterDeck(x,z,overRail=false){
  return Math.abs(u)<hullWidth(v)-.454
 }
 export function marinaDeck(x,z){
- if(x< -63.15||x> -50.35||z<54||z>77.75)return false;
- if(x<=-60.85)return true;
- for(const [Z,end] of fingers){
-  const far=Z===67?moor.pierEnd-.35:Z+.75;
-  if(z>=Z-.75&&z<=far&&x<=end-.35)return true
- }
- return false
+ return x>=-55.5&&x<=-30&&z>=54&&z<=99&&marinaFloors.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d)
 }
 export function fishingDeck(x,z){
- return x>=4&&x<=33&&((z>=86&&z<=90)||(x>=28&&z>=77&&z<=99))
+ // The first metre overlaps the curved apron so the recessed walking
+ // radius has a continuous connection across the timber joint.
+ return z>=118&&z<=143.34&&Math.abs(x)<=(z<138.34?2:11)
 }
 export function mooringLimits(x,z){
- return z>moor.start+.1&&z<60.15&&Math.abs(x+62)>1.15&&Math.abs(x+62)<1.62
+ return z>moor.start+.1&&z<60.15&&Math.abs(x-marinaX)>1.46&&Math.abs(x-marinaX)<1.94
 }
 export const charterHulls=[
  [moor.x+moor.stern+.59,moor.z,moor.x+moor.bow-2.32,moor.z,2.304],

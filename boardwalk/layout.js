@@ -17,31 +17,39 @@ export const pierPlan=Object.freeze({
  lamp:2.65,pile:2.62,bench:7.48,rail:3,railEdge:8.23,railLaser:12.73,railTrainer:trainerDeck.edge-.12
 });
 const {front,rail,railEdge:e,railLaser:l,railTrainer:t}=pierPlan;
-// Continuous outer rail, broken only for the neck and fishing pier.
+// Continuous outer rail, broken only for the neck.
 // At its third facet the smaller circular deck meets the same neck.
 export const arcadeRails=[
  [-rail,66.1,-e,66.1],[rail,66.1,e,66.1],
  [-e,66.1,-e,90.7],[-e,90.7,-l,90.7],[-l,90.7,-l,95.5],
  [-l,95.5,-e,95.5],[-e,95.5,-e,95.9],
- [e,66.1,e,86.1],[e,trainerDeck.start,t,trainerDeck.start],[t,trainerDeck.start,t,95.9],[t,95.9,e,95.9],
+ [e,66.1,e,trainerDeck.start],[e,trainerDeck.start,t,trainerDeck.start],[t,trainerDeck.start,t,95.9],[t,95.9,e,95.9],
  ...[-1,1].flatMap(s=>[[s*e,95.9,s*rail,95.9],[s*rail,95.9,s*rail,99.50],
   [s*rail,99.50,s*3.611,99.879]])
 ];
 export const arcadePiles=[
  ...[66.45,73.5,80.5,87.5,95.5].flatMap(z=>[-1,1].map(side=>[side*(pierPlan.edge-.45),z])),
  [-12.40,91.05],[-12.40,95.15],[9.05,90.46],[9.05,95.48],
- ...[10.7,15.8,21,26].flatMap(x=>[[x,86.4],[x,89.6]])
+ ...[121.04,126.14,131.34,136.34].flatMap(z=>[[-1.6,z],[1.6,z]]),
+ ...[-10.57,-5,-1.28,1.28,5,10.57].flatMap(x=>[[x,138.76],[x,142.92]])
 ];
 export const approachLamps=[11.02,19.02,27.02,37.02,43.12,48.32,62.02];
 const west=Math.PI/2,east=-west;
 export const market149=service(front,77,east),trainer149=service(trainerDeck.front,93,east);
-export const vaultCenter=Object.freeze({x:0,z:116.26});
+// Each station faces the catapult. Use its local frame for all approach
+// points, the raised footing, the presentation camera and the private stage.
+export const compassZ=109;
+function radial(degrees,distance){
+ const yaw=degrees*Math.PI/180;
+ return [-distance*Math.sin(yaw),compassZ-distance*Math.cos(yaw),yaw]
+}
+export const vaultCenter=Object.freeze(service(...radial(-128,7.13)));
 function attraction(id,name,label,x,z,yaw,width,depth){
  return Object.freeze({id,name,label,width,depth,...service(x,z,yaw)})
 }
 export const laserStand=attraction('laser','Laser Challenger','Play Laser Challenger',-front,93,west,3.95,7);
-export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',-5.47,114.47,Math.PI*.75,3.68,1.64);
-export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',5.47,114.47,-Math.PI*.75,3.68,1.64);
+export const wheelStand=attraction('wheel516','Prize Wheel','Free Prize Wheel',...radial(112,7.53),3.68,1.64);
+export const itemWheelStand=attraction('itemwheel517','Item Wheel','Spin the Item Wheel',...radial(145,7.53),3.68,1.64);
 export const kiosks=[
  ['rings','Ring Toss',69,0xb2453e,0xef7154],
  ['cans','Can Knockdown',77,0x106762,0x27b6a4],

@@ -11,7 +11,7 @@ const anchor=([x,z,angle],y,label,seatHeight,half,recline=false)=>
 export const loungers=beds.map(b=>anchor(b,0,'Recline',.418,0,true));
 // Four flat canvas beds from life.bin and three slatted sidewalk
 // seats from coast.bin do not belong to the procedural furniture batch.
-export const beachBeds=[[46.2,25,0],[47.8,25,0],[74.2,54,0],[75.8,54,0]]
+export const beachBeds=[[74.2,54,0],[75.8,54,0]]
  .map(b=>({...anchor(b,0,'Recline',.416,0,true),flat:true}));
 export const sidewalkSeats=[-32,16.5,32.5].map(x=>anchor([x,-17,0],0,'Sit by the sea',.45,.476));
 export const seatAnchors=[...loungers,...beachBeds,...sidewalkSeats,

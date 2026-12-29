@@ -123,7 +123,7 @@ export function sandBeach(scene){
   if(p.distanceToSquared(cam.position)>38*38)return;
   let l=1,r=-1,t=1,b=-1;
   for(const [i,j] of corners){
-   view.set(p.x+i*(marquee.width/2+.01),p.y+panel.position.y+j*(marquee.height/2+.01),p.z+(cam.position.z<p.z?-.12:.12)).project(cam);
+   view.set(p.x+(cam.position.x<p.x?-.12:.12),p.y+panel.position.y+j*(marquee.height/2+.01),p.z-i*(marquee.width/2+.01)).project(cam);
    if(view.z>1||view.z< -1)return;
    l=Math.min(l,view.x);r=Math.max(r,view.x);t=Math.min(t,-view.y);b=Math.max(b,-view.y)
   }
@@ -196,7 +196,7 @@ export function sandBeach(scene){
    const score=places.get(entry?.id);
    const username=(score?.rank?'#'+score.rank+'  ':'')+String(entry?.username||'').trim().slice(0,36)+(score?.rank?'  ·  '+votes(score.votes):'');
    // Preserve the rotation chosen by the builder relative to the +Z approach.
-   const front=(entry?.facing??0)*Math.PI/8;
+   const front=Math.PI/2+(entry?.facing??0)*Math.PI/8;
    if(last[i]?.key===key&&last[i].username===username){
     if(key&&last[i].obj)last[i].obj.rotation.y=front;
     continue
@@ -207,7 +207,7 @@ export function sandBeach(scene){
    // Unclaimed slots carry a tiny shell or turtle, never a username or vote action.
    if(!key){
     const mini=sculpture(i%2?[[10,0,0,6,8,1,i===1?4:1]]:[[6,-2,-1,4,6,15,5],[8,3,4,2,4,2,2]]);
-    const [x,z]=sandDisplays[i];mini.position.set(x,.25,z);mini.rotation.y=(i%2?1:-1)*.15;
+    const [x,z]=sandDisplays[i];mini.position.set(x,.25,z);mini.rotation.y=Math.PI/2+(i%2?1:-1)*.15;
     last[i].obj=mini;art.add(mini);continue
    }
    // An example, never a vote target, on an otherwise empty feature platform.

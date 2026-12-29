@@ -13,7 +13,10 @@ import {buildPromenade} from './coast-promenade.js';
 import {attachLaser} from './coast-laser.js';
 import {attachCarnival} from './coast-fair.js';
 import {buildCounters} from './coast-counters.js';
-import {pierPlan,trainerDeck,wheelStand} from './layout.js?v=0728212e06';
+import {pierStrings,entryHooks,gameStrings} from './light-layout.js';
+import {pathLamps,pathStuds} from './hub-layout.js';
+import {marinaX,fingers} from './fishing-route5166.js?v=18cdd21ccb';
+import {pierPlan,trainerDeck,wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
 import {buildLighthouse} from './coast-lighthouse.js';
 import {buildPier} from './coast-pier.js';
 import {mobile} from './coast-performance.js';
@@ -31,7 +34,7 @@ import {lightPier} from './lanterns.js?v=2612271115';
 import {lift517,pierGate} from './land.js?v=2612271115';
 import {batch} from './tackle.js?v=2612271115';
 import {upgradeCoast} from './architecture.js?v=2612271115';
-import {centerZ,radius as hubRadius,pileR} from './dock.js?v=7f56554600';
+import {centerZ,radius as hubRadius,pileR,stringAnchors} from './dock.js?v=7f56554600';
 import * as T from './three.js?v=18a1fb25';
 // A fluted iron pair sits directly over the tapered handrails. The enamel
 // arch is built at its actual span so the raised letters keep their proportions.
@@ -138,6 +141,72 @@ function compactCoast(xyz,c,normals,indices){
  return geo
 }
 
+// Share a two-samples-per-metre, 80 KiB light map across the original packed
+// scenery, the timber kit (including instanced trim), and swivel cannons.
+// The bulbs stay emissive. No extra draw calls or shadow maps are required.
+function harborLights(scene,night,legacy,signal){
+ const grid=new Uint8Array(256*320);
+ function pool(x,z,r,power){
+  const u=2*(x+64)-.5,v=2*(z+8)-.5,h=r*2;
+  for(let j=Math.max(0,Math.ceil(v-h));j<=Math.min(319,v+h);j++){
+   for(let i=Math.max(0,Math.ceil(u-h));i<=Math.min(255,u+h);i++){
+    const d=((i-u)**2+(j-v)**2)/(h*h);
+    if(d>=1)continue;
+    const k=256*j+i;
+    grid[k]=Math.min(255,Math.round(grid[k]+255*power*(1-d)**2))
+   }
+  }
+ }
+ for(const [x,z] of [...entryHooks,...pierStrings.flat(),...gameStrings.flat()])pool(x,z,6,.60);
+ for(const [x,z] of pathLamps)pool(x,z,3.9,.86);
+ for(const [x,z] of pathStuds)pool(x,z,2.92,.33);
+ for(const [x,,z] of stringAnchors)pool(x,z,5.9,.53);
+ for(const {at} of [wheelStand,itemWheelStand,vaultCenter])pool(...at(0,1.82),4.72,.84);
+ for(const [z,e,w] of fingers){
+  for(const x of [e,w,marinaX])pool(x,z,5,.82)
+ }
+ for(const s of [-1,1]){
+  pool(2.4*s,29,3.32,.95);
+  pool(3.72*s,pierGate.z,5.2,.74);
+  for(const z of [119.32,125.70,132.12,138.14])pool(s*1.91,z,5.8,.53);
+  for(const x of [3,6,9])pool(s*x,143.25,3.91,.54);
+ }
+ pool(0,centerZ,7.2,.42);
+ // Three.js RedFormat and LinearFilter (not re-exported by the thin bundle).
+ const map=new T.DataTexture(grid,256,320,1028);
+ map.magFilter=map.minFilter=1006;map.needsUpdate=true;
+ const installed=new Set(),key=Symbol.for('boardwalk.harborLights');
+ const apply=mat=>{
+  if(installed.has(mat))return;
+  installed.add(mat);
+  const prior=mat.onBeforeCompile,program=mat.customProgramCacheKey();
+  mat.customProgramCacheKey=()=>program+'-harbor680';
+  mat.onBeforeCompile=(s,renderer)=>{
+   prior.call(mat,s,renderer);
+   s.uniforms.harborNight=night;
+   s.uniforms.harborMap={value:map};
+   s.vertexShader='varying vec3 harborPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
+    #include <project_vertex>
+    harborPoint=cameraPosition+mvPosition.xyz*mat3(viewMatrix);`);
+   s.fragmentShader='uniform sampler2D harborMap; uniform float harborNight; varying vec3 harborPoint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    if(harborNight>.001&&harborPoint.y>=-.02&&harborPoint.y<6.){
+     vec2 pierUV=(harborPoint.xz+vec2(64.,8.))/vec2(128.,160.);
+     float glow=texture2D(harborMap,pierUV).r;
+     float deckHeight=3.15*smoothstep(59.,66.,harborPoint.z)*(1.-smoothstep(13.,14.,abs(harborPoint.x)));
+     glow*=1.-smoothstep(1.36,3.6,harborPoint.y-deckHeight);
+     outgoingLight+=diffuseColor.rgb*vec3(.82,.49,.22)*glow*harborNight;
+    }
+    #include <opaque_fragment>`)
+  };
+  mat.needsUpdate=true
+ };
+ apply(legacy);
+ // All kit batches share the same three material instances.
+ scene.getObjectByName('Pier • games and fishing')?.traverse(o=>{if(o.material?.isMeshStandardMaterial)apply(o.material)});
+ scene[key]=apply;
+ signal.addEventListener('abort',()=>{delete scene[key];map.dispose();installed.clear()},{once:true})
+}
+
 export async function coast(scene,renderer,signal){
  guardScene(scene,signal);
  const resp=await fetch(new URL('coast.bin',import.meta.url),{signal});
@@ -218,26 +287,8 @@ export async function coast(scene,renderer,signal){
   // Pools of amber on the timber, without shadow-casting point lights.
   if(night518>.001){
    vec2 p=loc.xz;float x=abs(p.x),z=p.y;
-   if(loc.y>1.93&&loc.y<3.26&&z> -6.1){
-    float u=z<32.?mod(z-7.,8.)-4.:mod(z-34.,8.)-4.;
-    float dx=x-(z<66.?${pierPlan.lamp}:${pierPlan.front});
-    float d=dx*dx+u*u;
-    if(z<1.)d=pow(abs(z+1.9),2.)+5.;
-    if(z>99.){
-     vec2 q=p-vec2(0.,${centerZ}.);
-     float rim=length(q)-${(hubRadius-1.8).toFixed(2)};
-     vec2 wheel=vec2(x,z)-vec2(${Math.abs(wheelStand.x).toFixed(2)},${wheelStand.z.toFixed(2)});
-     d=min(rim*rim+1.,min(dot(q,q)+3.,dot(wheel,wheel)));
-    }
-    outgoingLight+=night518*diffuseColor.rgb*vec3(1.3,.62,.19)*(.12+.94/(1.+.26*d));
-   }
    if(loc.y>12.16&&loc.y<13.82&&abs(p.x-${lightStation.x.toFixed(1)})<1.1&&abs(z-${lightStation.z.toFixed(1)})<1.1&&diffuseColor.r>.64)
      outgoingLight+=night518*vec3(1.5,.91,.34);
-   if(loc.y>.855&&loc.y<.932&&p.x< -49.9&&p.x> -63.55&&z>59.9&&z<78.2){
-    float d=max(0.,abs(p.x+62.)-1.4);
-    outgoingLight+=night518*diffuseColor.rgb*vec3(.48,.26,.12)/(.96+.16*d);
-    if(loc.y>.90&&diffuseColor.r>.86)outgoingLight+=night518*vec3(1.,.65,.32);
-   }
    if(loc.y>2.55&&loc.y<3.35&&z>30.&&z<45.&&x>47.&&diffuseColor.r>.54)
      outgoingLight+=night518*diffuseColor.rgb*vec3(.79,.62,.39);
   }
@@ -288,6 +339,7 @@ export async function coast(scene,renderer,signal){
  scene[Symbol.for('boardwalk.shoreKit')]=shore; signal?.addEventListener('abort',()=>delete scene[Symbol.for('boardwalk.shoreKit')],{once:true});
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
+ harborLights(scene,uniform.night518,mat,signal);
  const trail=buildTrack(shore);
  trail.name='Sandbar • dirt circuit';
  // Both the world and the preview share this scenery. The race controller

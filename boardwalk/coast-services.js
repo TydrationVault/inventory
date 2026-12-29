@@ -60,7 +60,7 @@ function wharf(b){
  // daylight shows through the stringer at water level.
  b.caster(true);
  b.box(.05,.617,.35,9.5,.315,8,walnut);
- b.box(5.1,.61,2.35,.6,.33,2,walnut);
+
  for(const x of [-4.473,-1.75,1.72,4.562]){
   b.box(x,.365,.35,.338,.218,7.96,cedar);
   for(const v of [-3.399,.346,4.097]){
@@ -80,7 +80,7 @@ function wharf(b){
    b.box((left+right)/2,.813,a,right-left-.011,.094,.311,stains[(i+(left===l?0:3))%5])
   }
  }
- for(let i=0;i<6;i++)b.box(5.1,.813,1.35+(i+.5)/3,.594,.094,.324,stains[i%5]);
+
  for(const s of sides){
   b.box(.05,.591,.35+s*3.997,9.5,.151,.065,navy);
   b.box(.05,.714,.35+s*3.996,9.5,.057,.068,pine);

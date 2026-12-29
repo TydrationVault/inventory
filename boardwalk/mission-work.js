@@ -1,3 +1,4 @@
+import {missionSea} from './ocean-layout.js';
 import {instructor,loanBoard} from './school-layout.js';
 // Active interactions hold no reward state. The caller rechecks its stage
 // and proximity after success and only then sends the original transaction.
@@ -15,7 +16,7 @@ export const jobs25=Object.freeze({
  give:'returnCompass',deliver:'twine',dig:'dig',tour_cast:'fish',story_start:'map',story_finish:'tickets'
 });
 const kaiPoint=[instructor.x,instructor.z],boardPoint=[loanBoard.x,loanBoard.z];
-const targets={patch_sail:[75,60],light1:[47.5,85],light2:[41,95],light3:[38,105],lift_case:[42,121],lift_reel:[48,126],lift_recorder:[54,131],stow_gear:[55.7,104.6],take:boardPoint,take_lights:boardPoint,take_ski:[-54,64],give:kaiPoint,deliver:kaiPoint,grab_kit:kaiPoint};
+const targets={patch_sail:[75,60],...Object.fromEntries(missionSea.lights.map(({x,z},i)=>['light'+(i+1),[x,z]])),lift_case:missionSea.gearEast,lift_reel:missionSea.gearMid,lift_recorder:missionSea.gearFar,stow_gear:missionSea.tanks,take:boardPoint,take_lights:boardPoint,take_ski:[-51,64],give:kaiPoint,deliver:kaiPoint,grab_kit:kaiPoint};
 const cap=x=>Math.min(1,Math.max(0,x));
 export function work({action,ms,title,root,m,scene,course,player,audio,dive,signal,settled,valid,point}){
  const kind=jobs25[action],aim=point||targets[action];

@@ -120,8 +120,8 @@ export function exhibit(scene){
  const b=kit.build('Sand Sculptures · Podiums and leaderboard',X,0,Z);b.caster(false);
  for(let i=0;i<sandDisplays.length;i++){
   const [x,z]=sandDisplays[i];
-  if(i)b.repeat('Sand display stands',x-X,0,z-Z,0,p=>plinth(p,1.16,.19,false));
-  else b.repeat('Champion plinth',x-X,0,z-Z,0,championBase)
+  if(i)b.repeat('Sand display stands',Z-z,0,x-X,0,p=>plinth(p,1.16,.19,false));
+  else b.repeat('Champion plinth',Z-z,0,x-X,0,championBase)
  }
  for(const x of [-post,post])b.repeat('Stone-footed cedar posts',x,0,0,0,stanchion);
  bevel(b,Y,0,W,H,.171,.107);
@@ -133,7 +133,7 @@ export function exhibit(scene){
  // Slim warm lights along the crown only. Nothing crosses the printed face.
  const pearl=p=>p.ball(0,0,0,.046,.046,.046,brass,7);
  for(let i=-10;i<=10;i++)b.repeat('Sand crown lamps',i*.294,Y+H/2+.019,0,0,pearl);
- const middle=sandDisplays[0][0]-X,ground=sandDisplays[0][1]-Z;
+ const middle=Z-sandDisplays[0][1],ground=sandDisplays[0][0]-X;
  const flute=p=>{
   p.box(0,.65,0,.085,.753,.072,navy);
   p.box(0,.65,.042,.019,.721,.032,gold);
@@ -151,7 +151,7 @@ export function exhibit(scene){
    b.box(middle+x,.112,z-side*.125,.19,.224,.304,bronze)
   }
  }
- const fixtures=b.finish();
+ const fixtures=b.finish();fixtures.rotation.y=Math.PI/2;
  const panel=print(fixtures,'Sand Sculptures · Live standings',0,Y,panelZ,W-.336,H-.336,1536,390);
  const champion=print(fixtures,'Champion',middle,.62,ground+dais.offset+.097,dais.width-.151,.99,960,313);
  const h=kit.build('Welcome Center',welcome.x,promenadeY,welcome.z);h.caster(false);
@@ -171,8 +171,8 @@ export function exhibit(scene){
   mesh.position.z=side*z;mesh.rotation.y=side<0?Math.PI:0
  }
  return {panel,greeting,champion,orient(cam){
-  turn(panel,cam.position.z<Z?-1:1,panelZ);
-  turn(champion,cam.position.z<Z+ground?-1:1,dais.offset+.097);
+  turn(panel,cam.position.x<X?-1:1,panelZ);
+  turn(champion,cam.position.x<X+ground?-1:1,dais.offset+.097);
   champion.position.z+=ground
  }}
 }

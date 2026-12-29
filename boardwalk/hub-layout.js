@@ -10,13 +10,20 @@ export {schoolSpot};
 // The tread axis turns only once from the stair landing to the bar.
 // A single straight walk joins Coco’s ramp to Kai’s open school porch.
 export const stairLink=[34.74,37.26,1.2,16.4],porchLink=schoolDeck;
-export const mainWalk=[[23.24,37.26,16.4,18.72],[20.76,23.24,16.4,44.7]];
+export const mainWalk=[[1.83,44.17,16.4,18.72],[20.76,23.24,18.72,33.74],[41.43,44.17,18.72,33.74],
+ [1.83,44.17,33.74,36.18],[20.76,23.24,36.18,44.7],[41.43,44.17,36.18,42.8],[38.42,47.18,42.8,45.37]];
 export const paths=[stairLink,...mainWalk,porchLink];
+// Flush guide lights between the two rows of wicker lanterns.
+export const pathStuds=[stairLink,...mainWalk].flatMap(([l,r,t,b])=>{
+ if(b-t<=r-l)return [];
+ const n=Math.ceil((b-t)/3.68);
+ return Array.from({length:n},(_,i)=>t+(b-t)*(i+.5)/n).flatMap(z=>[[l+.18,z],[r-.18,z]])
+});
 // Groups open to the sea, with pairs of loungers facing different views.
 // Cabin style 0 = pinstriped ridge, 1 = curved canvas, 2 = hipped fabric.
 export const cabins=[
- [14.58,21.1,.315,2],[34.1,27.3,-.32,0],[51.25,15.9,-.27,1],
- [60.4,37.4,.314,2],[42.36,38.81,-.312,0],[71.8,22.8,.298,1]
+ [14.58,21.1,.315,2],[51.25,15.9,-.27,1],
+ [60.4,37.4,.314,2],[71.8,22.8,.298,1]
 ];
 // Shelters open to the water beyond the courts. Leave the entire
 // sculpture row and stairs unobstructed. Each shade owns two loungers.
@@ -25,17 +32,21 @@ export const beachPairs=[
  [-17.25,53.47,-.269],[-11.18,54.19,-.41]
 ];
 export const umbrellas=[
- [10.31,24.56,.229],[16.36,25.22,-.238],[30.02,30.51,.299],[37.88,29.81,.421],
- [48.72,19.31,-.219],[55.91,18.52,-.312],[64.2,41.1,.377],[56.65,40.39,.124],
- [39.15,42.71,-.401],[46.66,42.79,-.39],[68.67,26.31,.272],[75.92,25.47,-.462],
+ [10.31,24.56,.229],[16.36,25.22,-.238],
+ [55.91,18.52,-.312],[64.2,41.1,.377],[56.65,40.39,.124],
+ [68.67,26.31,.272],[75.92,25.47,-.462],
  [13.21,38.2,.305],[32.1,21.99,.392],...beachPairs
 ];
 // Move the obstructed pair out from behind Rentals. No pole or
 // canopy between a reclining player and the west bank. Keep both
 // launch paths and a walkable stretch of sand along the waterline.
-export const seats=[[51.21,48.41,0],[52.83,48.41,0],
+export const seats=[[61.21,53.41,0],[62.83,53.41,0],
  [-27.06,58.04,.129],[-24.94,58.04,.066]];
 export const hubBoxes=[...shoreSolid],hubRoofs=[];
+// Low basket lanterns stay outside the travel lanes, including both junctions.
+export const pathLamps=[17.56,34.96].flatMap(z=>
+ [4.72,11.08,17.77,26.27,32.18,39].flatMap(x=>[-1,1].map(d=>[x,z+d*1.49])));
+for(const [x,z] of pathLamps)hubBoxes.push([x-.103,x+.103,z-.103,z+.103,0,.92,'wood']);
 const point=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z+v*Math.cos(a)-u*Math.sin(a)];
 const {x:t,z:d}=tikiSpot;
 // Match the built Tiki bar piece by piece. The deck, the gaps between
@@ -79,8 +90,8 @@ for(const [x,z,a] of seats){
   [...footprint(u,v,0,.359,.302,1.032,a),'wood'])
 }
 export function onHubWalk(x,z){
- if(x<schoolDeck[0]||x>stairLink[1]||z<stairLink[2]||z>schoolDeck[3])return false;
+ if(x<1.83||x>47.18||z<1.2||z>52)return false;
  for(const [l,r,t,b] of paths)if(x>=l&&x<=r&&z>=t&&z<=b)return true;
  return false
 }
-export const beachToys=[...boundaryStrips,[instructor.x-.48,instructor.x+.48,instructor.z-.54,instructor.z+.54],[picnic[0]-1,picnic[0]+1,picnic[1]-.9,picnic[1]+.9],[27.3,29.3,20.5,22.3],[37.3,39.3,27.5,29.3],[-9.54,-9.20,26.01,26.35]];
+export const beachToys=[...boundaryStrips,[instructor.x-.48,instructor.x+.48,instructor.z-.54,instructor.z+.54],[picnic[0]-1,picnic[0]+1,picnic[1]-.9,picnic[1]+.9],[27.3,29.3,20.5,22.3],[37.3,39.3,27.5,29.3]];

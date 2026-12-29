@@ -2,6 +2,7 @@
 // and return visits have separate look targets, dwell times and activities.
 import {courts,courtBenches,courtYaw} from './shore-layout.js';
 import {wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
+import {marinaX,fingers} from './fishing-route5166.js?v=18cdd21ccb';
 import {seats} from './amenity-layout.js';
 const pi=Math.PI,turn=2*pi,sign=Math.sign;
 const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>(n=clamp(n),n*n*(3-2*n));
@@ -14,21 +15,21 @@ export const dayTrips=[
  ['view',.22,-1.76,[29.49,-3.27],[48.56,-3.27],[56.1,-4.15]],
  ['view',.44,-.1,[-84.6,-3.54],[-58.45,-3.54]],
  ['view',pi/2,0,[52.13,-5.61],[56.13,-4.63],[72.4,-4.63]],
- ['view',.18,-pi/2,[-1.61,5],[-1.61,42.7]],
- ['view',pi/2,pi/2,[1.65,23],[1.65,47.38],[1.34,61.45]],
+ ['view',.18,-pi/2,[-1.26,5],[-1.26,42.7]],
+ ['view',pi/2,pi/2,[1.26,23],[1.26,47.38],[1.34,61.45]],
  ['watch',-pi/2,-pi/2,[-1.12,67.55],[-.66,68.2],[-.66,81.63],[-1.14,83.36]],
  ['shop',pi/2,pi/2,[1.13,70.67],[.62,71.46],[.62,89.78],[1.13,91.51]],
- ['stage',-pi/2,.35,[.56,99.1],[1.15,102.22],[-2.5,107.44]],
- ['view',.23,2.86,[6.38,87.41],[11.08,87.41]],
+ ['stage',-pi/2,.35,[.56,99.1],[1.15,102.22],[3.5,104.25],[4.65,107.2]],
+ ['view',.23,2.86,[-.58,119.54],[-.58,137.52],[-.58,139.44],[-7.6,139.44]],
  ['drink',pi,-.4,[21.28,15.82],[22.55,17],[32,18.29],[36.52,17.83]],
  ['surf',-.12,pi,[29.1,17.85],[22.79,17.86],[22.79,33.01],[22.81,44.89]],
  ['surf',.52,-.86,[18.82,43.43],[21.25,42.21],[27.17,42.2],[29.2,47.81]],
  ['view',.42,-.67,[11.66,34.98],[28.72,34.72],[37.4,34.47]],
  ['view',-1.33,.23,[27.64,56.9],[49,55.3],[61.27,57.57]],
- ['view',-1.7,.24,[39.63,51.21],[48.48,53.06],[71.16,53.2]],
- ['dock',-pi/2,1.78,[-62.89,59.65],[-62.28,60.86],[-62.28,67.26],[-56.7,67.26]],
- ['dock',1.63,1.12,[-60.33,76.81],[-53.54,76.81]],
- ['dock',.14,-1.34,[-59.91,55.67],[-54.56,51.82],[-45.89,52.93]],
+ ['view',-1.7,.24,[39.63,51.21],[48.48,51.74],[71.16,51.67]],
+ ['dock',-pi/2,1.78,[marinaX-.51,58.31],[marinaX-.51,63],[marinaX-.51,fingers[1][0]],[-51.5,fingers[1][0]]],
+ ['dock',1.63,1.12,[marinaX+.48,77.12],[marinaX+.48,fingers[4][0]],[-33.1,fingers[4][0]]],
+ ['dock',.14,-1.34,[-58.9,51.5],[-54.56,50.24],[-45.89,50.24]],
  ['view',-1.27,pi,[-35.18,51.65],[-31.9,51.41],[-20.15,51.65]],
  ['sand',pi,.13,[-37.82,6.12],[-31,6.12],[-19.75,6.31]],
  ['volley',.92,-.61,...courts.map(([x,z])=>[x,z-10.24])],
@@ -37,7 +38,7 @@ export const dayTrips=[
  ['talk',.68,-1.19,[-14.61,-3.38],[-2.94,-3.38],[8.64,-3.66]],
  ['gift',pi,.43,[17.92,-4.38],[22.61,-3.33],[34.99,-3.33]],
  ['watch',-.8,-pi/2,[1.08,65.5],[.28,67.01],[.32,76.41]],
- ['surf',-.48,pi,[24.7,42.61],[31.37,43.26],[38,46.91]],
+ ['surf',-.48,pi,[24.7,42.61],[31.37,42.91],[38,41.81]],
  ['dock',.17,-pi/2,[-54.92,54.25],[-59.22,54.41],[-62.19,52.41]],
  ['view',.32,-.7,[-16.67,51.74],[-9.72,55.45]]
 ];
@@ -80,13 +81,16 @@ export const itineraries=dayTrips.map(itinerary);
 const hubPace=1.39;
 const prize={stop:wheelStand.at(.62,.77),stand:wheelStand,key:'prizeWheelDemo20',topic:'wheel'};
 const item={stop:itemWheelStand.at(.62,.77),stand:itemWheelStand,key:'itemWheelDemo20',topic:'wheel'};
-const vault={stop:[vaultCenter.x-1.22,vaultCenter.z-2.87],stand:vaultCenter,topic:'stage'};
+// Walk around the launch well. The four waiting marks follow the Vault's
+// tangent, with room to step back out when the front row is occupied.
+const viewing=[1.38,2.57,-1.24,-2.48].map(u=>vaultCenter.at(u,2.95));
+const vault={stop:viewing[0],viewing,stand:vaultCenter,topic:'stage'};
 const entry={stop:[.11,97.42],topic:'view'};
 const circuit=[
- [prize.stop,7,prize],[wheelStand.at(.62,2.24)],[[ -2.04,112.64]],
- [vault.stop,11.5,vault],[[1.66,112.71]],[itemWheelStand.at(.62,2.24)],
- [item.stop,7,item],[[4.02,112.72]],[[2.51,106.3]],[[1.04,101.16]],
- [entry.stop,1.3,entry],[[-1.18,100.65]],[[-3.48,108.3]],[wheelStand.at(.62,2.24)]
+ [prize.stop,7,prize],[wheelStand.at(.62,2.24)],[[ -4.36,112.8]],
+ [item.stop,7,item],[itemWheelStand.at(.62,2.24)],[[.06,114.2]],
+ [vault.stop,11.5,vault],[[3.57,111.02]],[[4.31,109]],[[3.78,105.16]],[[1.04,101.16]],
+ [entry.stop,1.3,entry],[[-1.18,100.65]],[[-4.07,105.66]],[[-4.91,109.2]],[wheelStand.at(.62,2.24)]
 ];
 let period=0;
 const legs=circuit.map(([[x,z],pause=0,activity],i)=>{
@@ -100,7 +104,7 @@ const legs=circuit.map(([[x,z],pause=0,activity],i)=>{
 export const hubTrips=[0,1,2].map(i=>({
  circuit:true,topic:'view',pace:hubPace,interval:period,
  at(t,m){
-  const time=(t+period*i/3+legs[3].start-.95)%period;
+  const time=(t+period*i/3+legs[6].start-.95)%period;
   const leg=legs.find(l=>time<l.end)||legs[0];
   const u=clamp((time-leg.leave)/(leg.end-leg.leave));
   m.x=leg.x+(leg.X-leg.x)*u;m.z=leg.z+(leg.Z-leg.z)*u;

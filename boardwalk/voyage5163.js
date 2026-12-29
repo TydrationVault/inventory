@@ -6,7 +6,7 @@ import {narrows,recoveryHull,navigationMarkers,platform,cradle,recoveryGear,dive
 import {markerLayer,faceMarker} from './guide-markers18.js';
 import {fleetModels,sailingModel} from './coast-boats.js';
 import {weather} from './coast-finish.js';
-import {flags,oceanHulls} from './ocean-layout.js';
+import {flags,oceanHulls,missionSea} from './ocean-layout.js';
 import {floatPose} from './sea-motion.js';
 import {roomTime518} from './waves518.js';
 // Kai’s repaired sailboat and Mack’s recovery dive share the same landmark.
@@ -24,23 +24,23 @@ const sailingObstacles=oceanHulls.filter(([x,z])=>x>30&&z>70)
  .map(([a,b,c,d,r])=>[a,b,c,d,r+3.06]);
 const fleet=new WeakMap(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function sailLane24(x,z){
- return x>=36.5&&x<=84&&z>=63.1&&z<=140&&!sailingObstacles.some(([a,b,c,d,r])=>{
+ return x>=40&&x<=87&&z>=63.1&&z<=205&&!sailingObstacles.some(([a,b,c,d,r])=>{
   const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
   return (x-a-u*t)**2+(z-b-v*t)**2<(r+.06)**2
  })
 }
 const point=(x,z,desc,depth=0)=>({x,z,desc,depth});
-const tower={x:73,z:114},slip=point(74.7,58.8,'Beside the patched sailboat');
-const boat=point(55.7,104.6,'Surface at the yellow tanks');
+const tower=missionSea.buoy,slip=point(74.7,58.8,'Beside the patched sailboat');
+const boat=point(...missionSea.tanks,'Surface at the yellow tanks');
 const sites={
- slip,port:point(43,92,'First pennant · Pier side'),
- offshore:point(61,121,'Second pennant · Seaward side'),
- cargo:point(43,116,'Last pennant · Lost gear'),
+ slip,port:point(47,121,'First pennant · Pier side'),
+ offshore:point(72,188,'Second pennant · Seaward side'),
+ cargo:point(44.5,184,'Last pennant · Lost gear'),
  moor:point(73,65,'Bring the boat to the landing'),
  logbook:point(...meetKai,'Kai · Surfboard rack'),
- scuba:boat,case:point(42,121,'Orange case',gearDepth24.gearEast),
- reel:point(48,126,'Yellow reel',gearDepth24.gearMid),recorder:point(54,131,'Red recorder',gearDepth24.gearFar),stow:boat,
- debrief:point(-38,48.3,'Mack · Lifeguard tower')
+ scuba:boat,case:point(...missionSea.gearEast,'Orange case',gearDepth24.gearEast),
+ reel:point(...missionSea.gearMid,'Yellow reel',gearDepth24.gearMid),recorder:point(...missionSea.gearFar,'Red recorder',gearDepth24.gearFar),stow:boat,
+ debrief:point(-69.5,48.3,'Mack · Lifeguard tower')
 };
 const sailing=['port','offshore','cargo','moor'],salvage=['case','reel','recorder'];
 const swimStops=['scuba',...salvage,'stow'],launch=sites.moor;
@@ -163,7 +163,7 @@ function boarding(env,rig,done){
  const pivot=player.pivot,origin=pivot.position.clone(),yaw=rig.rotation.y;
  const at=(x,y,z)=>new T.Vector3(x*cos(yaw)+z*sin(yaw),y,z*cos(yaw)-x*sin(yaw)).add(rig.position).setY(y);
 
- const land=at(-1.15,0,-2.55),towardCase=-1.45;
+ const land=at(-1.15,0,-2.55),towardCase=Math.atan2(sites.case.x-land.x,land.z-sites.case.z);
  let last=-1;
  const model=player.model;
  const splash=node(rig,'Dive spray',-1.11,-rig.position.y,-2.6),foam=batch();
@@ -269,7 +269,7 @@ export function expedition(env,sea,direct){
  }
  function settleDive(){awaiting=false}
  function target(){return sites[rejoin()?'slip':active]}
- function outbound(){return riding&&active==='offshore'&&m.z<83.4}
+ function outbound(){return riding&&active==='offshore'&&m.z<sites.port.z-3.35}
  function near(){
   const t=target();if(!t||inside())return;
   const id=rejoin()?'slip':active;
@@ -292,7 +292,7 @@ export function expedition(env,sea,direct){
    const leg=outbound(),path24=sailPath(m,leg?sites.port:to);
    if(leg){
     outboundLeg??=sailPath(sites.port,sites.offshore);
-    hint='Keep the beacon to your right'
+    hint='Follow the pennants out past the surf'
    }
    const path=leg?[...path24,...outboundLeg]:path24;
    let meters24=0,prev=m;
@@ -351,8 +351,8 @@ export function expedition(env,sea,direct){
   const segments=Math.ceil(Math.hypot(dx,dz)/.09);
   if(segments>128||!segments)return;
   for(let n=0;n<segments;n++){
-   p.x=clamp(p.x+dx/segments,36.5,84);
-   p.z=clamp(p.z+dz/segments,63.1,140);
+   p.x=clamp(p.x+dx/segments,40,87);
+   p.z=clamp(p.z+dz/segments,63.1,205);
    for(const [x,z,X,Z,r] of sailingObstacles){
     const u=clamp(((p.x-x)*(X-x)+(p.z-z)*(Z-z))/((X-x)**2+(Z-z)**2||1),0,1);
     const a=p.x-x-(X-x)*u,b=p.z-z-(Z-z)*u,d=Math.hypot(a,b);
@@ -377,7 +377,7 @@ export function expedition(env,sea,direct){
   if(moored){
    for(const s of ships.floaters)floatPose(s,clock,s.position.x,s.position.z,-.9,.71);
    floatPose(ships.house,clock,ships.house.position.x,ships.house.position.z,0,.414);
-   floatPose(moored,clock,54,113,0,.32);
+   floatPose(moored,clock,missionSea.recovery.x,missionSea.recovery.z,0,.32);
    attach(ships.boat,hullOffset);attach(transom,rackOffset);
    ships.markers(clock)
   }
@@ -391,7 +391,7 @@ export function expedition(env,sea,direct){
    player.model.group.userData.diveKit=age==null||age>=4.71;
    equipment.update(age)
   }else unmount();
-  const nearBottom=sea.depth>.32&&Math.abs(m.x-45)<35&&Math.abs(m.z-130)<34;
+  const nearBottom=sea.depth>.32&&Math.abs(m.x-missionSea.wreck[0])<35&&Math.abs(m.z-missionSea.wreck[1])<34;
   if(!wreck&&nearBottom)wreck=hooks.wreck=diveFloor(root);
   if(wreck)wreck.visible=nearBottom;
   recovery25(cargo,salvage.indexOf(active),active,player.model,t,transom);

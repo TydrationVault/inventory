@@ -1,15 +1,17 @@
+import {cannonY} from './cannon-zone673.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {aim673,inside673} from './cannon-zone673.js';
 import {cannonArt673} from './cannon-art673.js';
 import {soaked673,sprayPoint673} from './soaked673.js';
 import {parasailArt673,frameSail673} from './parasail-art673.js';
 import {tubeArt675} from './tube-art675.js';
-import {roomTime518} from './waves518.js';
+import {roomTime518,waterHeight} from './waves518.js';
+import {mooredFleet} from './fishing-route5166.js?v=18cdd21ccb';
 import {parasailPath673} from './parasail-path673.js';
 
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const isTour=side=>side===0||side===3;
-const tubeBeach={x:44,z:56.8,y:0,yaw:Math.PI};
+const tubeBeach={x:32.5,z:56.8,y:0,yaw:Math.PI};
 const price=side=>side===3?250:500;
 const label=(s)=>s===3?'Hot Dog tubing':s<0?'North beach':s>0?'South beach':'Parasailing';
 // Advance a common, critically damped steering state. Each rider's input
@@ -103,9 +105,30 @@ const css=`
  .ws673 .ride675 .steer675,.ws673 .ride675 .action{bottom:max(76px,calc(60px + env(safe-area-inset-bottom)))}
 }
 `;
+// Share already loaded hull buffers and finishes, never pilot avatars,
+// active towlines or wake effects. The charter remains its own walkable boat.
+function marinaCraft(scene){
+ const families={wake:scene.getObjectByName('Wakeboat'),sail:scene.getObjectByName('Parasail speedboat')};
+ const fleet=mooredFleet.map(([type,x,z,face,k])=>{
+  const hull=families[type],boat=hull.clone(false);
+  for(const part of hull.children)if(part.isMesh)boat.add(part.clone(false));
+  boat.name='Marina • moored '+type;
+  boat.position.set(x,.02,z);boat.rotation.set(0,face*Math.PI/2,0,'YXZ');
+  boat.scale.setScalar(k);scene.add(boat);
+  return boat
+ });
+ return t=>{
+  for(const o of fleet){
+   const {x,z}=o.position,a=waterHeight(x-1.8,z,t),b=waterHeight(x+1.8,z,t);
+   o.position.y=.28*(a+b)+.44*waterHeight(x,z,t);
+   o.rotation.x=Math.sin(o.rotation.y)*Math.atan2(a-b,3.6)*.6
+  }
+ }
+}
 export function waterSports673(opts){
  const {scene,root,signal,m,meId,player,others,send,notice,audio,openWin,lock,ready,prefs,relocate}=opts;
  const art=cannonArt673(scene,signal),tour=parasailArt673(scene,signal),tube=tubeArt675(scene,signal),soaked=soaked673(opts);
+ const moorings=marinaCraft(scene);
  const div=document.createElement('div'),style=document.createElement('style');style.textContent=css;
  div.className='ws673';div.innerHTML='<button class="gold open" hidden>Water cannon <span></span><kbd></kbd></button><div class="live" hidden><div class="aim"></div><div class="cluster"><strong></strong><time></time><div class="detail"></div></div><div class="dot"></div><div class="steer675" hidden></div><div class="hint"></div><button class="leave">Exit</button><button class="gold action">Fire</button></div>';
  root.append(div);document.head.append(style);
@@ -172,7 +195,7 @@ export function waterSports673(opts){
  function near(){
   if(!ready()||pending!=null||active())return null;
   const side=Math.sign(m.x);
-  return Math.abs(m.y-3.15)<.27&&Math.abs(m.x)>.15&&Math.hypot(m.x-side*2.4,m.z-29)<2.24?side:null
+  return Math.abs(m.y-cannonY)<.27&&Math.abs(m.x)>.15&&Math.hypot(m.x-side*2.4,m.z-29)<2.24?side:null
  }
  function invitable(){
   return Array.from(others.values()).filter(a=>a.id&&a.id!==meId&&!a.removed&&!a.view&&!a.ride518&&
@@ -526,6 +549,7 @@ export function waterSports673(opts){
   // Independent room-clock phases keep both attractions visible. Each
   // paid booking takes over only its own boat and seats immediately.
   const clock=roomTime518();
+  moorings(clock%86400);
   function excursion(side,phase,after){
    const ride=states[side],ambient=!ride&&clock>=after&&phase<120;
    const age=ride?ageOf(ride,now):ambient?phase:-1;
@@ -594,10 +618,10 @@ export function waterSports673(opts){
    }else{
     const {side,target:t}=s,dx=t.x-2.4*side,dz=t.z-29,d=Math.hypot(dx,dz);
     const u=d>.0001?dx/d:side,v=d>.0001?dz/d:0;
-    p.position.set(2.4*side-.93*u,3.15,29-.93*v);p.rotation.set(0,Math.atan2(dx,dz),0);
+    p.position.set(2.4*side-.93*u,cannonY,29-.93*v);p.rotation.set(0,Math.atan2(dx,dz),0);
     if(local===side){
      const offset=cam.aspect<.9?.45+.3*Math.max(0,1-(d-2.6)/5):.72;
-     cam.position.set(2.4*side-1.99*u-offset*v,5.48+Math.max(0,10-d)*.345,29-1.99*v+offset*u);
+     cam.position.set(2.4*side-1.99*u-offset*v,cannonY+2.33+Math.max(0,10-d)*.345,29-1.99*v+offset*u);
      cam.lookAt(t.x,t.y,t.z);cam.updateMatrixWorld()
     }
    }

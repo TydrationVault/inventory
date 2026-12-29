@@ -7,7 +7,7 @@ import {rentalBoard173} from './surfer.js';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const turn=(goal,yaw)=>Math.atan2(Math.sin(goal-yaw),Math.cos(goal-yaw));
 const clear=(x,z,kind)=>z>=60.44?rideWater(x,z,kind):valid(x,Math.min(60.075,z),0)?.[1]==='sand';
-const lanes=[[-34,130.5],[-26,135.7],[-18,141.0]];
+const lanes=[[55,130.5],[69,135.7],[84,141.0]];
 
 export function surfPilot(lane){
  const [x,z]=lanes[lane];
@@ -92,7 +92,7 @@ export function surfVisitors(parent,make,visible,animate){
  });
  return (time,dt,cam,waterTime)=>{
   for(const {g,craft,pilot,i} of surfers){
-   if(Math.hypot(cam.position.x+25,cam.position.z-101)>156&&!cam.userData.telescope518){
+   if(Math.hypot(cam.position.x-70,cam.position.z-101)>156&&!cam.userData.telescope518){
     g.root.visible=false;continue
    }
    pilot.tick(dt,waterTime);

@@ -2,7 +2,7 @@
 // cull the ends independently.
 import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
-import {sandSign,marquee} from './beach.js?v=7f56554600';
+import {marquee} from './beach.js?v=7f56554600';
 import {flights,risers,promenadeY as y,curbZ,promenadeBack,rails} from './promenade-layout.js';
 import {cedar,pine,navy,gold,amber,dark,baluster,rail} from './harbor518.js';
 const sides=[-1,1],tau=2*Math.PI;
@@ -11,7 +11,7 @@ const stone=['stone:#ead8ba','stone:#decdb6','stone:#e7d5b9'];
 
 // A frameless safety panel replaces the solid middle slats next to
 // the exhibition. The same promenade edge still bounds movement.
-const west=sandSign[0]-marquee.width/2-.28,east=sandSign[0]+marquee.width/2+.28;
+const overlookX=-26.7,west=overlookX-marquee.width/2-.28,east=overlookX+marquee.width/2+.28;
 function overlook(group){
  const glass=document.createElement('canvas');glass.width=256;glass.height=48;
  const g=glass.getContext('2d');
@@ -22,7 +22,7 @@ function overlook(group){
  mat.forceSinglePass=true;
  const pane=new T.Mesh(new T.PlaneGeometry(east-west-.088,.899),mat);
  pane.name='Showcase • clear safety panel';
- pane.position.set(sandSign[0],y+.514,-1.102);group.add(pane)
+ pane.position.set(overlookX,y+.514,-1.102);group.add(pane)
 }
 function run(kit,left,right,seed){
  const b=kit.build('Promenade • '+left+' m');
@@ -66,7 +66,7 @@ function run(kit,left,right,seed){
    }
   }
   if(lo<west&&hi>east){
-   const x=sandSign[0];
+   const x=overlookX;
    b.box(x,y+.975,-1.102,east-west,.044,.092,gold);
    b.box(x,y+.075,-1.102,east-west,.107,.103,navy);
    for(const dx of [-2.4,-1.8,-.62,.62,1.8,2.4])b.box(x+dx,y+.163,-1.102,.092,.186,.104,gold)

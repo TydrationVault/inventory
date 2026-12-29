@@ -1,4 +1,5 @@
 import {pierY} from './promenade-layout.js';
+import {missionSea} from './ocean-layout.js';
 import {garage} from './garage-layout.js';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
 // 5.14.7 · each stop owns its instruction and a shot of the actual attraction.
@@ -14,14 +15,14 @@ const kiosk=id=>{
  return shot(k.x-.6*k.s,pierY+1.46,k.z-.6*k.c,k.yaw,7.7,1.66,5.9)
 };
 const stop=(key,place,title,text,camera,award='')=>({key,place,title,text,...camera,award});
-const gate=shot(0,5.8,2.8,pi,14.8,2.2,11);
+const gate=shot(0,3.8,58.4,pi,14.8,2.2,11);
 function serviceCamera(arc){
  const [x,z]=arc.at(0,-.7);
  return shot(x,pierY+1.67,z,arc.yaw,7.62,.99,5.4)
 }
 const trainer=serviceCamera(petArc);
 const angler=shot(counter.x+.28,pierY+1.14,counter.z,-pi/2,6.1,1.35,5.3);
-const stage=shot(vaultCenter.x,pierY+2.45,vaultCenter.z,pi,11.1,2.4,9.4);
+const stage=shot(vaultCenter.x,pierY+2.45,vaultCenter.z,vaultCenter.yaw,10.3,2.4,9.4);
 const shotAction=(pad,touch,key)=>key==='rings'?(pad?'Aim at a bottle with the left stick or D-pad. Tap {A} once to toss.':touch?'Aim with your left thumb. Swipe up on the right when the dot meets a bottle top.':'Aim the swaying dot at a bottle top and release over it.'):
  pad?'Aim with the left stick. Hold {A} and release in gold.':touch?'Aim with your left thumb. Tap on the right when the marker hits gold.':'Aim, hold the mouse button and release in gold.';
 export const tourStops=[
@@ -34,7 +35,7 @@ export const tourStops=[
   serviceCamera(supplyArc)),
  stop('sand','Sand Studio','Build a sandcastle',
   'Choose Mound to raise the sand. Add and rotate decorations, enter your design and vote for another builder. Entries lock when you confirm. A new contest starts every 48 hours.',
-  shot(sandX,1.78,sandZ,.18,9.37,3.57,7.5),'50 tickets per entry'),
+  shot(sandX,1.78,sandZ,pi/2,9.37,3.57,7.5),'50 tickets per entry'),
  stop('tiki','Beach · Tiki Bar','Order a drink from Coco',
   'Find Coco between the pier and Surf School. Buy a cup and press Drink within 3 minutes. Boost your speed, swimming or jump for 2 minutes.',
   shot(22,2.1,11.8,0,11.1,1.65,8.8),'From 10 tickets'),
@@ -57,10 +58,10 @@ export const tourStops=[
   'Jump low beams, crouch under high ones and sidestep the columns. Each wave gets faster. Earn 3 tickets per wave and 5 extra every fifth wave.',
   shot(laserStand.x-laserStand.s*3,pierY+1.12,laserStand.z-laserStand.c*3,laserStand.yaw,9.7,.45,6),'Up to 240 tickets'),
  stop('itemwheel517','Item Wheel','Nine wheel exclusives',
-  'Look for the wheel on the shop side of the circle. Spin for free every three hours. The orange slice wins the Solar Jackpot Crown. Every spin is random and repeats are possible.',
+  'Find the Item Wheel on the right of the compass, beside the Prize Wheel. Spin for free every three hours. The orange slice wins the Solar Jackpot Crown. Every spin is random and repeats are possible.',
   shot(itemWheelStand.x,pierY+2.04,itemWheelStand.z,itemWheelStand.yaw,6.4,.46,6.2),'2% grand prize'),
  stop('wheel516','Prize Wheel','A free spin every three hours',
-  'Head to the circle at the end of the pier. Look for the wheel on the games side. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
+  'Face the fishing pier. The Prize Wheel is on your right. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
   shot(wheelStand.x,pierY+2.04,wheelStand.z,wheelStand.yaw,6.4,.46,6.2),'Free spin'),
  stop('prizes','Prize Shop','Climb seven prize levels',
   'Spend tickets on prizes in order or choose individual outfits. Open Skill capes to see each challenge and what you still need to earn.',
@@ -70,7 +71,7 @@ export const tourStops=[
   stage),
  stop('inventory','The Vault','Choose what to sell',
   'Open your collection here or from your bag. Look for the Premium badge to find items you can sell for tickets. Check the payout before confirming.',
-  {...stage,range:10.7,rise:1.48,yaw:pi+.35,wide:9.3}),
+  {...stage,range:10.7,rise:1.48,yaw:vaultCenter.yaw+.24,wide:9.3}),
  stop('bait','Bait & Tackle','Pick up your free rod',
   'Get your free rod and 30 bait in Shop. Catch 3 fish to earn the Tide Rod and Shrimp. Choose Quests, then Levels to check your next upgrade.',
   angler),
@@ -78,8 +79,8 @@ export const tourStops=[
   'Earn Pearls through 15 daily quests. The first one takes a single catch. Claim your rewards before midnight Eastern. Gear shows your equipment and early upgrades.',
   {...angler,range:6.1,rise:2.1,yaw:-1.98},'9 levels'),
  stop('cast','Fishing spots','Reel in a catch',
-  (pad,touch)=>'Stand on a numbered fishing mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. '+(touch?'Tap Hook':'Use the same button to hook')+' when the bobber dips. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
-  shot(mark.x,2.1,mark.z,-mark.yaw,5.4,4.25,4.5)),
+  (pad,touch)=>'Go past the compass and through the Fishing Pier sign. Stand on a numbered mark and '+(pad?'press {interact}':touch?'tap Cast':'press E')+'. '+(touch?'Tap Hook':'Use the same button to hook')+' when the bobber dips. Pull once in gold on each of three passes. Miss a band, pull early or run out of time and the fish escapes.',
+  shot(mark.x,pierY+.36,mark.z,mark.yaw,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
   'Meet Kai by the surfboards. Carry a board to the gold ring and launch. Paddle to the red boat, grab his compass and swim back to Kai.',
   shot(22.98,1.44,44.7,pi-.31,8.63,1.96,7.3),'100 tickets'),
@@ -88,22 +89,22 @@ export const tourStops=[
   shot(74.7,1.65,58.8,pi-.51,9,2.4,8.6),'150 tickets'),
  stop('voyage','Kai · Quest 3','Beacon Run',
   'Launch the repaired sailboat by the mast. Steer through three gold pennants around the striped beacon. Mark Mack’s lost gear and sail home.',
-  shot(73,2.86,110,pi-.41,11.25,2.72,10.28),'350 tickets'),
+  shot(missionSea.buoy.x,1.36,missionSea.buoy.z,pi-.41,9.25,2.72,10.28),'350 tickets'),
  stop('rentals','Beach Rentals','Ride the shoreline',
   'At Beach Rentals, try Hot Dog tubing or parasailing solo or with a friend. Rent a kayak, surfboard or jet ski here. Board jet skis at the first marina slip to explore the ocean. ATVs are at the track garage. Mack’s mission rides are free.',
-  shot(rentals.x,1.83,rentals.z,Math.PI,7.1,1.37,6.3)),
+  shot(rentals.x,1.91,rentals.z,Math.PI,11.1,1.37,10.2)),
  stop('buoys','Mack · Quest 1','Light the way',
-  'Meet Mack on the lifeguard tower steps past the sand sculptures. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
-  shot(-38,3.61,55.21,pi-.35,9.65,.56,8.9),'200 tickets'),
+  'Meet Mack at the tower on the far side of the marina. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
+  shot(-69.5,3.61,55.21,pi-.35,9.65,.56,8.9),'200 tickets'),
  stop('atv','Mack · Quest 2','The missing kit',
-  'Pick up the ATV by the dirt track. Follow the arrow under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back under the pier to Mack.',
+  'Pick up the ATV by the dirt track. Cross the center path. Pick up the rescue kit from Kai at the surfboards. Drive it back across the beach to Mack.',
   shot(garage.x,1.45,garage.z,garage.yaw,10.4,2.41,9.55),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
   'Walk up the marina ramp to the first slip. Take the jet ski and follow the arrow around the pier. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',
-  shot(-54,.71,64,pi-.75,5.58,1.67,6.25),'300 tickets'),
+  shot(-51,.71,64,pi-.75,5.58,1.67,6.25),'300 tickets'),
  stop('recovery','Mack · Quest 4','Deep Recovery',
   'Finish Beacon Run and Mack’s rescue jobs. Swim to the red boat, put on scuba gear, then dive for the radio case, the line reel and the recorder.',
-  shot(51.8,1.4,105.1,pi-.4,7.5,2.8,8.14),'400 tickets'),
+  shot(missionSea.recovery.x,1.4,missionSea.recovery.z,pi-.4,12,3.8,12.14),'400 tickets'),
  stop('starter','Shore Street · Level 1','Visit your free Starter Home',
   'Walk up to the FREE sign. Inside, change clothes at the wardrobe, rest your dog on its bed and open My Vault to decorate. Frame an item on a wall or display it in 3D on a table.',
   shot(43,2.55,-28,0,10.8,2.1,11.2),'Free home'),
@@ -130,7 +131,7 @@ function frame(s,camera,phase){
  // A tall phone can ask for a 16m camera boom. Keep it on the open
  // walkway, in front of the facing row of booths.
  const row=Math.abs(s.x)<=9&&s.z>=66&&s.z<98;
- const r=Math.min(row?Math.abs(s.x)+4.2:s.key==='villa'?24.8:Infinity,base*(compact?1.22:1));
+ const r=Math.min(s.z>=101&&s.z<=118?11.3:row?Math.abs(s.x)+4.2:s.key==='villa'?24.8:Infinity,base*(compact?1.22:1));
  const a=s.yaw+phase*.105,h=s.rise+.14*(r-s.range);
  const pitch=Math.atan2(h,r)+(compact?.171:.125);
  return [s.x+r*Math.sin(a),s.y+h,s.z+r*Math.cos(a),a,pitch]

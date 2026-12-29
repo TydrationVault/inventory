@@ -2,7 +2,7 @@ import {shoreDepth} from './shore-depth20.js';
 // Recovery launch, fixed navigation lights and the submerged expedition.
 // All visible geometry is in the original waterline / deck frames.
 import {coastalKit} from './coast-kit.js';
-import {flags,houseboat} from './ocean-layout.js';
+import {flags,houseboat,missionSea} from './ocean-layout.js';
 import {floatInstances} from './sea-motion.js';
 import {launch,ripples} from './coast-boats.js';
 const pi=Math.PI,tau=2*pi,sides=[-1,1],{sin,cos}=Math;
@@ -162,7 +162,7 @@ function rescueConsole(b){
 }
 export function recoveryHull(parent,western=false){
  const b=western?part(parent,'West point • houseboat',houseboat.x,0,houseboat.z):
-  part(parent,'Deep recovery • diving tender',54,0,113);
+  part(parent,'Deep recovery • diving tender',missionSea.recovery.x,0,missionSea.recovery.z);
  const paint=western?blue:red;
  const stations=[[-6.57,2.045],[-5.38,2.156],[-3.09,2.221],[.24,2.231],[2.94,2.113],[4.81,1.966],[5.92,1.555],[7.31,.683],[8.03,.071]];
  const rise=z=>.193*Math.max(0,z/8)**2;
@@ -231,7 +231,7 @@ function tank(b){
  b.box(0,-.009,-.135,.087,.025,.016,red)
 }
 export function platform(parent){
- const b=part(parent,'Dive ladder and tank rack',56.86,.289,106.12);
+ const b=part(parent,'Dive ladder and tank rack',missionSea.platform[0],.289,missionSea.platform[1]);
  b.box(0,.033,0,2.73,.464,1.31,tar);
  b.caster(false);
  for(let j=-6;j<=6;j++){
@@ -300,35 +300,27 @@ export function navigationMarkers(parent){
 }
 export function narrows(parent,tower){
  const b=part(parent,'The Narrows',tower.x,0,tower.z);
+ // A striped channel buoy marks the turn. The tall lighthouse remains
+ // the only tower on the horizon, with a separate hull and location.
  const drum=(lo,hi,r,R,m)=>b.tube(0,lo,0,0,hi,0,r,R,m,22);
- drum(-.39,.36,1.96,1.83,iron);drum(.36,.52,1.91,1.88,white);
- const r=y=>1.27-(y-.52)*.084;
- let h=.52;
- for(const [y,t] of [[1.16,red],[1.94,white],[2.84,red],[3.62,white],[4.45,red]]){
-  drum(h,y,r(h),r(y),t);h=y
+ drum(-.32,.11,.86,1.08,ink);
+ drum(.11,.27,1.08,1.08,red);
+ drum(.27,.41,1.08,.95,white);
+ drum(.41,.63,.95,.63,red);
+ drum(.63,.76,.66,.61,white);
+ drum(.76,1.19,.42,.36,red);
+ drum(1.19,1.51,.36,.32,white);
+ drum(1.51,1.78,.32,.31,red);
+ drum(1.78,1.89,.43,.43,ink);
+ drum(1.89,2.35,.29,.29,lens);
+ drum(2.35,2.45,.4,.38,ink);
+ drum(2.45,2.61,.35,.03,red);
+ for(let i=0;i<6;i++){
+  const a=tau*i/6;
+  line(b,[.68*sin(a),.65,.68*cos(a)],[.355*sin(a),1.78,.355*cos(a)],.031,steel);
+  line(b,[.34*sin(a),1.89,.34*cos(a)],[.34*sin(a),2.35,.34*cos(a)],.023,ink)
  }
- b.caster(false);
- drum(.514,.653,1.382,1.37,ink);
- drum(4.41,4.57,1.305,1.42,ink);drum(4.57,4.698,1.42,1.422,brass);
- drum(4.698,4.93,.766,.766,ink);drum(4.931,6,.61,.61,lens);
- for(let i=0;i<6;i++)drum(5.02+i*.157,5.049+i*.157,.623,.628,gold);
- drum(6,6.12,.776,.85,ink);drum(6.12,6.63,.91,.09,teal);
- drum(6.63,6.981,.073,.04,gold);b.ball(0,6.97,0,.071,.07,.071,lens,8);
- for(let i=0;i<16;i++){
-  const a=tau*i/16,n=tau*(i+1)/16;
-  const q=(d,h,w=a)=>[d*sin(w),h,d*cos(w)];
-  if(!(i%2)){
-   line(b,q(.664,4.911),q(.664,6.061),.039,ink);
-   line(b,q(.831,6.16),q(.133,6.615),.022,brass);
-   line(b,q(1.277,4.488),q(.988,3.967),.064,ink);
-   line(b,q(1.836,.131),q(1.816,.342),.049,brass)
-  }
-  line(b,q(1.343,4.689),q(1.343,5.327),.025,iron);
-  for(const y of [5.029,5.319])line(b,q(1.343,y),q(1.343,y,n),y>5.1?.03:.014,iron)
- }
- for(const s of sides)line(b,[s*.241,.525,-1.381],[s*.241,4.547,-1.159],.03,steel);
- for(let j=0;j<12;j++)b.box(0,.767+j*.324,-1.367+.018*j,.481,.042,.082,steel);
- for(const y of [1.498,3.22])for(const s of sides)b.repeat('Beacon inspection windows',s*(r(y)-.041),y,0,s*pi/2,port,1.74);
+ b.torus(0,.175,0,1.083,.04,salt,pi/2,0,0,22);
  return launch(b)
 }
 
@@ -435,7 +427,7 @@ export function diveGarden(parent){
 export function diveFloor(parent){
  // Pulled apart along the north side of the salvage lane. The debris
  // never occupies a recovery point or rises into the sailing channel.
- const b=part(parent,'Broken trawler • Dive trail',45,-9.02,130);
+ const b=part(parent,'Broken trawler • Dive trail',missionSea.wreck[0],-9.02,missionSea.wreck[1]);
  b.caster(false);
  const kelp='wood:#587268',beam='wood:#875741',yoke='wood:#815e4e';
  for(const s of sides){

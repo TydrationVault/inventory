@@ -1,6 +1,6 @@
 import * as T from './three.js?v=18a1fb25';
 import {MeshStandardMaterial} from './coast-pbr.js';
-import {pierY} from './promenade-layout.js';
+import {cannonY} from './cannon-zone673.js';
 
 const V=T.Vector3,tau=2*Math.PI,axisZ=new V(0,0,1),axisY=new V(0,1,0);
 const ink=0x102339,rubber=0x172b3b,metal=0x38516a,chrome=0xabcad7,white=0xf8ffff,
@@ -132,7 +132,7 @@ function aim(m,q){
  m.barrel.rotation.x=-pitch;
  const reach=nozzle*Math.cos(pitch)-bore*Math.sin(pitch);
  const start=m.stream.begin;
- start.set(m.base.position.x+dx*reach/r,pierY+h+bore*Math.cos(pitch)+nozzle*Math.sin(pitch),m.base.position.z+dz*reach/r);
+ start.set(m.base.position.x+dx*reach/r,cannonY+h+bore*Math.cos(pitch)+nozzle*Math.sin(pitch),m.base.position.z+dz*reach/r);
  m.stream.end.set(q.x,q.y??.85,q.z);
  m.stream.loft.value=start.y-m.stream.end.y+slope*(r-reach)
 }
@@ -141,11 +141,12 @@ export function cannonArt673(scene,signal){
  const root=new T.Group(),mounts={},effects=[];
  root.name='Beach water cannons';scene.add(root);
  const tripod=stand(),cradle=swivel(),gun=cannon();
+ for(const mesh of [tripod,cradle,gun])scene[Symbol.for('boardwalk.harborLights')]?.(mesh.material);
  for(const side of [-1,1]){
   const base=new T.Group(),turn=new T.Group(),barrel=gun.clone();
-  base.position.set(2.4*side,pierY,29);base.rotation.y=side*Math.PI/2;
+  base.position.set(2.4*side,cannonY,29);base.rotation.y=side*Math.PI/2;
   base.add(tripod.clone());root.add(base,turn);
-  turn.position.set(base.position.x,pierY+h,base.position.z);
+  turn.position.set(base.position.x,cannonY+h,base.position.z);
   turn.add(cradle.clone(),barrel);
   const rest={x:side*16,y:.85,z:29};
   const m=mounts[side]={base,turn,barrel,rest,stream:jet(root),age:Infinity};
