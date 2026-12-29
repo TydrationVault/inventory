@@ -898,6 +898,7 @@ function style516(v,av){
    x.fx516=d.premium?(d.num>=121?3:d.num>=73?2:1):d.num>=147?1.2:.65;
    x.code516=d.num+(d.premium?0:150);
    x.e={...x.e,fx516:x.fx516};
+   if(d.id==='P059')x.fx516=x.e.fx516=0;
   }
  }
 }
@@ -906,7 +907,8 @@ function sew516(a,d){
  const hat=slot==='hat'||slot==='head',legs=slot==='bottom',shoe=slot==='shoes',top=slot==='top',glass=slot==='glasses',skin=!!a?.skin;
  const pos=Array.from(a?.pos||[]),nrm=Array.from(a?.nrm||[]),idx=Array.from(a?.idx||[]),uv=[];
  const jidx=Array.from(a?.jidx||[]),wts=Array.from(a?.wts||[]);
- const img=document.createElement('canvas');img.width=img.height=top||legs||shoe?256:a?128:64;
+ const velvet=id==='P059';
+ const img=document.createElement('canvas');img.width=img.height=velvet?512:top||legs||shoe?256:a?128:64;
  const ctx=img.getContext('2d'),C=d.colors.map(x=>'#'+x).concat(['#131430','#fff7e7','#e93e47','#48ceb7','#f5be56','#4c80cc','#a37650','#d386fb','#ff99a6','#c5d7e6','#487253','#683445','#000018']);
  ctx.scale(img.width/256,img.height/256);ctx.lineCap='round';ctx.lineJoin='round';
  const color=k=>typeof k==='number'?C[k]:k;
@@ -926,6 +928,7 @@ function sew516(a,d){
  function palm(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);line(2,3,0,14,2,0,-2,-12);for(const i of [-1,1]){line(1,0,-2,-12,8*i,-19,18*i,-9,8*i,-13);line(2,0,-2,-13,8*i,-10,16*i,-3,7*i,-5)}ctx.restore()}
  function fish(k,x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);dot(k,0,0,15,7);line(k,0,-10,0,-23,-9,-22,9);dot(3,8,-1,1.7);line(4,2,2,-4,0,0,2,4);ctx.restore()}
  const signs=[-1,1],both=f=>signs.forEach(f),seq=(n,f)=>{for(let i=0;i<n;i++)f(i,i/n*TAU)};
+ if(velvet)C.splice(0,3,'#4a1737','#92506e','#dfab86');
  rect(0,0,0,256,256);
  if(a){
   // Coordinate projection follows the glTF's bind pose. Printed panels bend
@@ -1293,7 +1296,55 @@ function sew516(a,d){
    case 'P056':for(let x=54;x<189;x+=10)for(let y=31;y<194;y+=10)rect((x*37+y*21)%13<4?4:(x+y)%6?1:2,x,y,8,8);break;
    case 'P057':rect(3,84,140,88,44);rect(2,85,140,86,6);bone=2;anim(13,0,0,0,()=>{rod(1,0,1270,139,26,0,1270,154,26,16);hoop(4,0,1270,155,21,3);slab(2,0,1270,158,6,24,5)});break;
    case 'P058':wave(2,52,9,.7,6);sleeves(i=>{for(let j=0;j<4;j++)rod(j%2?1:2,171*i,1420,-55+j*33,10,i*(223+j*8),1450-j*9,-41+j*31,4)});break;
-   case 'P059':lapels();buttons(1,128,4);line(2,3,145,103,172,99);for(let i of signs)line(1,5,128+i*20,28,128+i*43,51,128+i*4,109);break;
+   case 'P059':{
+    // Plush dyed pile, with satin facing and real rolled piping.
+    const pile=ctx.createLinearGradient(0,14,39,224);
+    pile.addColorStop(0,C[0]);
+    pile.addColorStop(1,'#2e1028');
+    rect(pile,0,0,256,230);
+    for(let i=0;i<1880;i++){
+     const x=(i*107.737)%256,y=(i*49.283)%230;
+     line(i%3?'#df94be25':'#1d091e31',.34,x,y,x-.29,y+.59)
+    }
+    both(i=>{
+     line('#36152e',0,128+i*14,29,128+i*24,34,128+i*39,54,128+i*2,99,128+i*20,57,128+i*10,42);
+     line('#5b2a49',1.3,128+i*15,29,128+i*26,46,128+i*5,88);
+     line('#38112c',2.4,128+i*28,146,128+i*44,141)
+    });
+    function point(x,y){
+     let at=0,best=Infinity,z=0;
+     for(let q=0;q<a.pos.length;q+=3){
+      if(pos[q+2]<.051)continue;
+      const d=(1000*pos[q]-x)**2+(1000*pos[q+1]-y)**2;
+      if(d<best){best=d;at=q/3;z=pos[q+2]*1000}
+     }
+     return {point:[x,y,z+4.3],bind:at}
+    }
+    function cord(k,r,points){
+     for(let i=1;i<points.length;i++){
+      const a0=points[i-1],a1=points[i],at=pos.length/3;
+      rod(k,...a0.point,r,...a1.point,r,8);
+      for(let j=at;j<pos.length/3;j++){
+       const nearest=j-at<16&&(j-at)%2===1||j===at+17?a1.bind:a0.bind;
+       for(let q=0;q<4;q++){jidx[j*4+q]=a.jidx[nearest*4+q];wts[j*4+q]=a.wts[nearest*4+q]}
+      }
+     }
+    }
+    both(i=>{
+     const edge=[[46,1464],[63,1439],[86,1418],[111,1393],[87,1370],[65,1344],[43,1319],[24,1295],[11,1278]];
+     cord(1,1.9,edge.map(([x,y])=>point(x*i,y)));
+     cord(1,2.4,[[78,1131],[105,1136],[130,1140]].map(([x,y])=>point(x*i,y)))
+    });
+    for(const y of [1261,1216,1170]){
+     const {point:[x,Y,z],bind}=point(9,y),at=pos.length/3;
+     rod(1,x,Y,z-3,7,x,Y,z+2,7,18);
+     hoop(2,x,Y,z+1.5,5.8,.81,5.8,'z',18);
+     for(let j=at;j<pos.length/3;j++)for(let k=0;k<4;k++){
+      jidx[j*4+k]=a.jidx[bind*4+k];wts[j*4+k]=a.wts[bind*4+k]
+     }
+    }
+    break;
+   }
    case 'P060':for(let j of signs)for(let k=0;k<5;k++)line(k%2?2:4,3,128+j*6,62,128+j*(23+k*7),88,128+j*(36+k*6),142);break;
    case 'P090':for(let j=0;j<7;j++){const x=63+j*19,y=154+16*sin(j*2);rect(3,x,y,18,47);rect(j%2?1:2,x,y,18,7);for(let k=0;k<3;k++)rect(k%2?2:1,x+3,y+10+k*7,4,4)}star(2,161,73,17);break;
    case 'P091':bone=3;for(let j=-2;j<=2;j++)anim(14,j*44,1220,-122,()=>{ball(2,j*43,1268,-124,16,45,12);bead(4,j*43,1321,-124,12);slab(1,j*43,1303,-136,15,8,6)});dot(1,128,83,27);for(let j=0;j<3;j++)dot(3,128+9*cos(2*j),83+9*sin(2*j),4);break;
@@ -1470,7 +1521,8 @@ const outfitSurface10=(()=>{
    const above=mix(wrap,out,clamp((.11-Y)/.134));
    const tail=-clasp+.002+(special?.088:.066);
    const delta=mix(tail,above,(z+.058)/.147);
-   pos[i+2]=z+mix(delta,out,pendant)
+   const posed=z+mix(delta,out,pendant);
+   pos[i+2]=z>.038&&Y<.125?Math.max(posed,fit.front(pos[i],Y,posed-.012)+.007):posed
   }
   const fitted={...A,pos};map.set(fit,fitted);return fitted
  }
@@ -1484,6 +1536,96 @@ const outfitSurface10=(()=>{
   }
  }
 })();
+
+const ankleCuts659=new WeakMap();
+function ankleCut659(A,tall){
+ if(ankleCuts659.has(A))return ankleCuts659.get(A);
+ const rims=[0,0];
+ for(let i=0;i<A.pos.length;i+=3){
+  const [x,y,z]=A.pos.subarray(i,i+3);
+  if(z>-.093&&z<.044&&Math.abs(Math.abs(x)-.12)<.084&&!A.motion516?.[i/3*4]){
+   const part=z<-.023?0:1;
+   rims[part]=Math.max(rims[part],y)
+  }
+ }
+ const cut=Math.max(.083,Math.min(tall?.35:.143,rims[0]||rims[1],rims[1]||rims[0])-.022);
+ ankleCuts659.set(A,cut);return cut
+}
+export function visibleBody659(A,e,cover,parts){
+ const shoe=parts.find(x=>x.slot==='shoes'),pants=parts.find(x=>x.slot==='bottom');
+ if(!A.area||!shoe?.A?.skin||!cover.includes('feet'))return visibleIndices(A,e,cover);
+ const cut=ankleCut659(shoe.A,/boot|hightop|high-top|high-tops/.test(shoe.k));
+ const indices=[],hidden=new Set(cover);
+ let hem=Infinity;
+ if(pants?.A?.skin&&hidden.has('legs')){
+  for(let i=1;i<pants.A.pos.length;i+=3)hem=Math.min(hem,pants.A.pos[i])
+ }
+ for(let i=0;i<A.area.length;i++){
+  const a=A.idx[3*i],b=A.idx[3*i+1],c=A.idx[3*i+2],region=A.area[i];
+  const y=(A.pos[3*a+1]+A.pos[3*b+1]+A.pos[3*c+1])/3;
+  const z=(A.pos[3*a+2]+A.pos[3*b+2]+A.pos[3*c+2])/3;
+  const ankle=y>=cut&&y<=Math.min(.42,hem+.036)&&z<.076;
+  if(!hidden.has(region)||ankle&&(region==='feet'||region==='legs'))indices.push(a,b,c)
+ }
+ return new Uint16Array(indices)
+}
+
+const cuffs659=new WeakMap(),band659=new WeakMap();
+function wrist659(body,top,joint,hand){
+ const a=bindOf(body,joint),b=bindOf(body,hand),part=body.names[joint].includes('Left')?1:-1;
+ const dx=b[12]-a[12],dy=b[13]-a[13],dz=b[14]-a[14],length=Math.hypot(dx,dy,dz);
+ const samples=[.975,.94,.875];
+ let skin=0,at=.975,outer=Infinity;
+ for(const location of samples){
+  const radius=P=>{
+   if(!P)return 0;
+   let largest=0;
+   for(let i=0;i<P.length;i+=3){
+    if(part*P[i]<.204)continue;
+    const x=P[i]-a[12],y=P[i+1]-a[13],z=P[i+2]-a[14];
+    const t=(x*dx+y*dy+z*dz)/(length*length);
+    if(Math.abs(location-t)*length>.032)continue;
+    const value=Math.hypot(x-t*dx,y-t*dy,z-t*dz);
+    if(value<.087)largest=Math.max(largest,value)
+   }
+   return largest
+  };
+  const bare=radius(body.pos),size=Math.max(bare,radius(top?.pos));
+  if(size+.066*Math.abs(location-.975)<outer){at=location;skin=bare;outer=size}
+ }
+ return {at,radius:Math.min(.077,Math.max(.028,skin,outer)+.0035)}
+}
+function wristSeat659(v,x,i,hand,out){
+ const W=v.W,top=v.cfg.parts.find(p=>p.slot==='top'&&!v.cfg.hide.includes('top'))?.A;
+ const identity=top||v.body;
+ let fits=cuffs659.get(identity);if(!fits)cuffs659.set(identity,fits=new Map());
+ const key=v.body.url+':'+i;
+ if(!fits.has(key))fits.set(key,wrist659(v.body,top,i,hand));
+ const fit=fits.get(key);
+ let hole=band659.get(x.A);
+ if(hole==null){
+  hole=1;
+  for(let j=0;j<x.A.pos.length;j+=3){
+   const X=x.A.pos[j],Y=x.A.pos[j+1],Z=x.A.pos[j+2],r=Math.hypot(X,Z);
+   if(Math.abs(Y)<.023&&r>.024)hole=Math.min(hole,r)
+  }
+  hole=Math.min(.045,Math.max(.030,hole));band659.set(x.A,hole)
+ }
+ const a=16*i+12,b=16*hand+12;
+ let Y=[W[a]-W[b],W[a+1]-W[b+1],W[a+2]-W[b+2]];
+ const l=Math.hypot(...Y)||1;Y=Y.map(q=>q/l);
+ const dot=out[0]*Y[0]+out[1]*Y[1]+out[2]*Y[2];
+ const X=[0,1,2].map(q=>out[q]-Y[q]*dot);
+ const len=Math.hypot(...X)||1;
+ for(let q=0;q<3;q++)X[q]/=len;
+ const Z=[X[1]*Y[2]-X[2]*Y[1],X[2]*Y[0]-X[0]*Y[2],X[0]*Y[1]-X[1]*Y[0]];
+ const width=v.K[i*3]||1;
+ const fitBand=fit.radius*width/hole;
+ for(let q=0;q<3;q++){
+  out[q]=X[q]*fitBand;out[4+q]=Y[q]*Math.min(1.085,fitBand);out[8+q]=Z[q]*fitBand;
+  out[12+q]=W[a+q]*(1-fit.at)+W[b+q]*fit.at
+ }
+}
 
 const tailoring7=(()=>{
  const {sin,cos,abs,min,max,PI,sqrt,exp,hypot}=Math,TAU=PI*2;
@@ -2019,11 +2161,7 @@ const tailoring7=(()=>{
     const M = new Float32Array(16), W = v.W, K = v.K; for (let c = 0; c < 4; c++) for (let q = 0; q < 4; q++) M[c * 4 + q] = W[i * 16 + c * 4 + q] * (c < 3 ? K[i * 3 + c] : 1); const out=mm(M,L);
     if(x.slot==='watch'||x.slot==='bracelet'){
       const hand=r.f((B.names[i].includes('Left')?'Left':'Right')+'Hand');
-      if(hand>=0){
-       for(let q=0;q<3;q++)out[12+q]=W[16*i+12+q]*.14+W[16*hand+12+q]*.86;
-       const snug=x.slot==='watch'?.821:.766;
-       for(let t=0;t<12;t++)out[t]*=snug
-      }
+      if(hand>=0)wristSeat659(v,x,i,hand,out)
     }
     if((x.slot==='neck'&&!x.draped10)||(x.slot==='back'&&!x.mantle10)){
      const thick=/hoodie|jacket|coat|puffer|zipup|denim/.test(v.cfg.parts.find(p=>p.slot==='top')?.k||v.cfg.c.top);

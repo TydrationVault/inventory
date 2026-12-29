@@ -1,5 +1,5 @@
 import {pierY} from './promenade-layout.js';
-import {vaultTurns} from './visitor-vault22.js';
+import {vaultTurns,visitorKey} from './visitor-vault22.js';
 import {stepVisitor} from './visitor-motion20.js';
 import {visitors16} from './guests16.js';
 import {roomTime518} from './waves518.js';
@@ -10,7 +10,6 @@ import * as T from './three.js?v=18a1fb25';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {kiosks,market149} from './layout.js?v=0728212e06';
 import {leisureCraft} from './patrol515.js?v=2612271115';
-import {punchReplies,pullReplies,legendaryReplies,shuffledLines} from './visitor-dialogue.js';
 import {surfVisitors} from './visitor-surf.js';
 import {overheard,actorVoice} from './conversation64.js';
 export {overheard};
@@ -460,11 +459,10 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  const riders=[rider(scene,signal,contact,10,1,true),rider(scene,signal,contact,9,-1,true),
   rider(scene,signal,contact,11,-1,false),rider(scene,signal,contact,12,1,false)];
  const surfing=surfVisitors(scene,i=>character(scene,signal,[10,5,3][i]),visible,animate);
- const clapLines=shuffledLines(legendaryReplies),ordinaryLines=shuffledLines(pullReplies),taunts=shuffledLines(punchReplies);
  let pending=[],lastParty=-Infinity,localPraise=-Infinity;
- function queue(g,lines,t,delay=0){
+ function queue(g,topic,t,delay=0){
   if(!g)return;
-  pending.push({g,lines,at:t+delay,until:t+delay+3.1});
+  pending.push({g,topic,at:t+delay,until:t+delay+3.1});
   if(pending.length>3)pending=pending.slice(-3)
  }
  function nearbyAdults(me,range){
@@ -474,7 +472,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
  }
  function react(time,me,self){
   const hit=self?.nudge25?.reply();
-  if(hit)queue(hit,taunts,time);
+  if(hit)queue(hit,'aside',time);
   const age=self?.celebration658?.()??-1,beat=time-age;
   if(age>=0&&age<2.5&&Math.abs(lastParty-beat)>.60){
    lastParty=beat;
@@ -483,7 +481,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
     const start=time+i*.075;
     g.celebrate658={kind:i%2?'clap':'cheer',start,end:start+2.83}
    });
-   queue(people[0],clapLines,time,.37)
+   queue(people[0],'vault',time,.37)
   }
   while(pending.length){
    const q=pending[0];
@@ -491,7 +489,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
    const d=Math.hypot(me.x-p.x,me.z-p.z);
    if(time>q.until||d>13||Math.abs(p.y-me.y)>2){pending.shift();continue}
    if(time<q.at)return;
-   if(audio?.sayVisitor658?.(actorVoice(q.g),Math.max(.29,.84-.046*d),q.lines,true))pending.shift();
+   if(audio?.chatter?.(q.g.voiceKey||visitorKey(q.g),Math.max(.29,.84-.046*d),false,q.topic))pending.shift();
    return
   }
  }
@@ -536,7 +534,7 @@ export function visitors(scene,signal,contact,audio,shoreTalk){
   if(t-localPraise<3.5||['legendary','mythic'].includes(tier))return false;
   const actor=nearbyAdults(position,11)[0];if(!actor)return false;
   const d=Math.hypot(position.x-actor.root.position.x,position.z-actor.root.position.z);
-  if(!audio?.sayVisitor658?.(actorVoice(actor),Math.max(.31,.83-.05*d),ordinaryLines,true))return false;
+  if(!audio?.chatter?.(actor.voiceKey||visitorKey(actor),Math.max(.31,.83-.05*d),false,'vault'))return false;
   localPraise=t;return true
  };
  return advance

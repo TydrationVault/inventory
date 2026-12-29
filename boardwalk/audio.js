@@ -1,5 +1,4 @@
 import {voiceLines64} from './conversation64.js';
-import {boardwalkLines,shuffledLines} from "./visitor-dialogue.js";
 import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
 import {market149 as supplyArc,trainer149 as petArc} from './layout.js?v=0728212e06';
@@ -118,7 +117,7 @@ export function soundscape(signal,settings,ctx,places=null){
  }
  function sayOnce(key,volume){
   if(dead||!clips[key]||settings.muted||document.hidden||!settings.effects||!settings.master||
-     ac.state!=='running'||Math.max(voiceFree,voiceEnd,visitorEnd)>ac.currentTime||!!spokenVisitor||focusKey)return false;
+     ac.state!=='running'||Math.max(voiceFree,voiceEnd,visitorEnd)>ac.currentTime||focusKey)return false;
   const len=clips[key].duration;
   voiceFree=ac.currentTime+len+.24;
   play(key,feet,0,len,.008,.04,1,volume);return true
@@ -471,37 +470,8 @@ export function soundscape(signal,settings,ctx,places=null){
  // Ambient dialogue is optional. A game, cutscene or room change can
  // immediately silence a line already in progress. No delayed playback.
  let visitorOpen=false,visitorEnd=0,unmuteAt=0;
- const line658=shuffledLines(boardwalkLines);
- let spokenVisitor=null,voiceTimeout=0;
- function stopVisitor(){
-  if(!spokenVisitor)return;
-  clearTimeout(voiceTimeout);spokenVisitor=null;
-  globalThis.speechSynthesis?.cancel()
- }
- signal.addEventListener('abort',stopVisitor,{once:true});
- function sayVisitor658(voice,volume,words,priority=false){
-  const synth=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance,t=ac.currentTime;
-  if(!synth||!Utterance||dead||signal.aborted||document.hidden||settings.muted||
-   !settings.effects||!settings.master||ac.state!=='running'||arenaMode||
-   spokenVisitor||(!priority&&!visitorOpen)||focusKey||
-   t<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return false;
-  const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith('en'));
-  if(!voices.length)return false;
-  const english=voices.filter(v=>v.localService);
-  const options=english.length>=3?english:voices;
-  const utterance=new Utterance(typeof words==='function'?words():words||line658());
-  utterance.voice=options[(voice>=0?voice:0)%options.length];utterance.lang=utterance.voice.lang;
-  utterance.rate=.95+(voice%3)*.045;utterance.pitch=.91+(voice%4)*.074;
-  utterance.volume=Math.min(.85,volume*settings.effects*settings.master*.0001);
-  spokenVisitor={utterance,priority};
-  const stop=()=>{if(spokenVisitor?.utterance===utterance){clearTimeout(voiceTimeout);spokenVisitor=null;nextChat=ac.currentTime+.95}};
-  utterance.onend=utterance.onerror=stop;
-  voiceTimeout=setTimeout(()=>{if(spokenVisitor?.utterance===utterance)stopVisitor()},9500);
-  try{synth.speak(utterance);return true}catch{stop();return false}
- }
  function hushVisitors(quiet){
   quiet=quiet||voiceFree>ac.currentTime||!!focusKey||arenaMode;
-  if(spokenVisitor&&(settings.muted||!settings.effects||!settings.master||document.hidden||quiet&&!spokenVisitor.priority))stopVisitor();
   if(dead||visitorOpen===!quiet)return;
   if(quiet)unmuteAt=visitorEnd;
   visitorOpen=!quiet;
@@ -522,8 +492,6 @@ export function soundscape(signal,settings,ctx,places=null){
  function passerby64(voice,volume){
   if(!visitorOpen||dead||signal.aborted||document.hidden||settings.muted||!settings.effects||!settings.master||
      ac.state!=='running'||focusKey||arenaMode||ac.currentTime<Math.max(voiceEnd,voiceFree,visitorEnd,nextChat))return false;
-  if(sayVisitor658(voice,volume))return true;
-  if(spokenVisitor)return false;
   const key=line64(voice);
   if(!key)return false;
   if(!clips[key]){
@@ -549,9 +517,9 @@ export function soundscape(signal,settings,ctx,places=null){
   if(bus!==feet&&bus!==visitors)bus.gain.value=cue.warmth;
   const end=play(voiceBank,bus,cue.offset,cue.length,.015,.036,cue.rate,volume);
   nextChat=end+1.6;
-  voiceFree=end
+  voiceFree=end;return true
  }
- return {happyDog24,ping173,chatter,punch658,sayVisitor658,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {happyDog24,ping173,chatter,punch658,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

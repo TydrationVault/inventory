@@ -2,7 +2,7 @@ import {coastProfile,coastOutfit,castOutfit,groundContact} from './coast-avatars
 import {mastery} from './mastery.js?v=c4d75a3f08';
 import {actions} from './poses.js?v=c4d75a3f08';
 import * as T from './three.js?v=18a1fb25';
-import {dress,pose,joints,seat,visibleIndices,rig,at,turn,aim,LAYER} from './wardrobe.js?v=c4d75a3f08';
+import {dress,pose,joints,seat,visibleIndices,visibleBody659,rig,at,turn,aim,LAYER} from './wardrobe.js?v=c4d75a3f08';
 
 // One cycle is two ground contacts. Local +Z is forward, +X is left.
 // Foot travel and the upper body share a phase even through speed changes.
@@ -366,7 +366,7 @@ export async function person(avatar,signal,visitor=false){
  group.position.y=.001-sole*scale;
  function part(x,hide){
   const {A,e,t,slot}=x;
-  let indices=visibleIndices(A,e,hide);if(!indices.length)return;
+  let indices=slot==='body'?visibleBody659(A,e,hide,cfg.parts):visibleIndices(A,e,hide);if(!indices.length)return;
   if(slot==='body'&&hem?.k.startsWith('bottom/longskirt')){
    // Everything above mid-calf is enclosed by the full-length cut.
    // Keep the ankles, footwear and lower legs visible below the hem.
@@ -387,7 +387,8 @@ export async function person(avatar,signal,visitor=false){
   g.setIndex(new T.BufferAttribute(indices,1));
   const tex=A.img?new T.Texture(A.img):new T.DataTexture(new Uint8Array([238,238,238,255]),1,1);
   tex.flipY=false;tex.anisotropy=4;tex.needsUpdate=true;
-  const mat=coastOutfit(slot,tex,{...(slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{}),...(['top','bottom','hat','shoes'].includes(slot)?{WEAVE:1}:{})},e.twoSided?T.DoubleSide:T.FrontSide,{
+  const finish=x.design516==='P059'||x.k==='premium/royal-velvet-coat'?{VELVET659:1}:{};
+  const mat=coastOutfit(slot,tex,{...(slot==='body'?{FLEX:1,HANDS:1}:A.skin?{FLEX:1}:{}),...(['top','bottom','hat','shoes'].includes(slot)?{WEAVE:1}:{}),...finish},e.twoSided?T.DoubleSide:T.FrontSide,{
     lining516:{value:new T.Vector3(...cfg.c.shirtColor.slice(1).match(/../g).map(s=>parseInt(s,16)/255))},
     time516:{value:new Float32Array(4)},event516:{value:new Float32Array(4)},glow516:{value:new Float32Array(4)},
     bones:{value:new Float32Array(336)},base:{value:new T.Vector3(...t[0])},accent:{value:new T.Vector3(...t[1])},bias:{value:LAYER[slot]||0}

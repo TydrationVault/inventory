@@ -528,7 +528,7 @@ export function quests517(kit,first){
    return {q:t,title,sub:t.title+' · '+nameOf(t.person)+count(s),how:s&&hint(s),key}
   }
   const n=opening();
-  if(n)return {q:n,title:n.id==='kai-01'?'Meet Kai at Surf School':nameOf(n.person)+' has a story for you',sub:'“'+n.title+'” · '+pay(n.reward),key:folk[n.person].key};
+  if(n)return {q:n,title:n.id==='kai-01'?'Meet Kai at Surf School':nameOf(n.person)+' has a story for you',sub:'Available · Talk to '+nameOf(n.person)+' to accept “'+n.title+'”.',key:folk[n.person].key};
   const wait=quests.filter(q=>q.state==='wait'&&q.opens_at).sort((a,b)=>opensAt(a)-opensAt(b))[0];
   if(wait)return {q:wait,title:'“'+wait.title+'” opens soon',sub:'With '+nameOf(wait.person),clock:wait};
   return {title:'Every page is full',sub:st.book?.all_done||'All nine people know your name.'}
@@ -758,7 +758,10 @@ export function quests517(kit,first){
    else if(q.teaches)n.append(text(q.teaches));
    n.append(stepsOf(q,true),rewards(q.reward));
    if(q.optional)n.append(el('small','q517-opt','Extra story. You can skip it, the next one opens anyway.'));
-   if(here)n.append(box('q517-row',guard(btn('Accept',e=>accept(q,e.currentTarget),'primary')),btn('Not now',close)));
+   if(here){
+    const start=btn('Accept',e=>accept(q,e.currentTarget),'primary');
+    n.append(box('q517-row',kit.acceptButton?.(start)||guard(start),btn('Not now',close)))
+   }
    else n.append(btn('Show me the way',()=>{track(folk[q.person].key);if(S.panel)close()},'primary'));
    return n
   }
@@ -1097,7 +1100,7 @@ export function quests517(kit,first){
   // If the answer to a claim was lost, the refreshed book still owns the handoff.
   const errand=kit.errand?.(),go=errand?.on&&errand.state!=='offer'?null:opening();
   const handoff=list(st.done).includes(q.id)&&!tracked();
-  if(handoff&&go&&!S.target&&!S.surf?.active&&!S.navOff)lead517(aim(go));
+  if(handoff&&go?.state==='active'&&!S.target&&!S.surf?.active&&!S.navOff)lead517(aim(go));
   if(S.panel!==w&&S.panel){receipt(r.paid?'+ '+pay(r.paid):'Already in your bag',true);return}
   // The next card leads to its person. Accept appears once you stand there.
   const next=tracked()||go;
@@ -1637,7 +1640,7 @@ export function quests517(kit,first){
   entry(){
    const t=tracked();if(S.surf?.active)return;
    const first=by.get('kai-01'),errand=kit.errand?.();
-   if(first&&['open','active','ready'].includes(first.state)&&(!t||t===first)&&
+   if(first&&['active','ready'].includes(first.state)&&(!t||t===first)&&
       !S.navTouched&&!S.v.world?.surf?.patrol?.rented&&!(errand?.on&&errand.state!=='offer')){
     fold(false);
     lead517(aim(first)||folk.kai.key);hud(true);return
@@ -1645,8 +1648,7 @@ export function quests517(kit,first){
    if(!t){
     const q=opening(),e=kit.errand?.();
     if(e?.on&&e.state!=='offer')return;
-    if(q&&!S.navOff&&(!S.target||S.target==='kaiGuide'||S.target===led))lead517(aim(q));
-    else if(!q&&past517()&&S.target==='kaiGuide')lead517(null);
+    if(!q&&past517()&&S.target==='kaiGuide')lead517(null);
     return
    }
    // A return to the world can follow a server-side booking/boarding
@@ -1671,7 +1673,7 @@ export function quests517(kit,first){
    return k.startsWith('gear')?'Right below you':'This is the spot'
   },
   // Home doors clear the arrow. Outside again it goes on with the story.
-  outside(){const t=tracked()||opening();if(t&&!S.target&&!town.room&&!S.navOff)lead517(aim(t))},
+  outside(){const t=tracked();if(t&&!S.target&&!town.room&&!S.navOff)lead517(aim(t))},
   // Walking off keeps the arrow while the step has not counted yet.
   keeps(k){
    const t=tracked(),s=t&&current(t);if(!t)return !!opening()&&aim(opening())===k;

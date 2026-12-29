@@ -76,6 +76,11 @@ const tintCode=`
    pigment*=1.+crease*(.017+.036*waist);
  #endif
  vec3 clothTint=mix(vec3(1.),fibres,complexion>.5?.43:.54);
+ #ifdef VELVET659
+  float nap=sin(2180.*tailorRest.y+183.*tailorRest.x)*sin(3600.*tailorRest.x-611.*tailorRest.z);
+  float brush=sin(21.*tailorRest.y+15.*tailorRest.z+.8*sin(27.*tailorRest.x));
+  clothTint=vec3(.91+.046*brush+.027*nap);
+ #endif
  diffuseColor.rgb=sRGBTransferEOTF(vec4(pigment,1.)).rgb*clothTint*mix(1.134,1.041,complexion);
 `;
 const edgeCode=`
@@ -87,6 +92,10 @@ const edgeCode=`
  outgoingLight+=diffuseColor.rgb*(.067+.136*edge*edge);
  outgoingLight+=complexion*diffuseColor.rgb*vec3(.109,.052,.043)*edge;
  outgoingLight+=enamel516(vec3(0.),pigment,coord,normal)*.63;
+ #ifdef VELVET659
+  float fleece=pow(edge,1.8)*(.18+.05*brush)+.035*(1.-facing);
+  outgoingLight+=fleece*vec3(.37,.096,.225)*(max(.12,pigment.r)+.35);
+ #endif
 `;
 
 export function coastOutfit(slot,texture,defines,side,uniforms,pose,ornament){
