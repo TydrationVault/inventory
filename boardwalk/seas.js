@@ -192,6 +192,9 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    landward=true;enter();lower(dx,dz);return true
   }
   if((m.y<.55||air.flying&&land.surface(m.x,m.z)?.[1]==='sand')&&Math.abs(m.x)>pierPlan.stem+.38&&m.z<=60.16+coastRise689(m.x)&&z>=shore+coastRise689(x)&&(dz>0||x< -170)){
+   // The new course beach extends past the swim lane. Do not snap a
+   // runner beside the pool back to the old shoreline limit.
+   if(x>110)return false;
    // Sand meets the sea on each side of the pier. Kai's launch prompts
    // retain priority whenever a mission board or landing is active.
    if(!land.valid(m.x,Math.min(m.z,shore+coastRise689(m.x))))return false;

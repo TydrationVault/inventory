@@ -360,7 +360,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
- const inMap518=p=>p.x>=(p.z>=0?-260.01:-124.01)&&p.x<=(p.z>=0?110.01:90.01)&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
+ const inMap518=p=>p.x>=(p.z>=0?-260.01:-124.01)&&p.x<=(p.z>=0?(p.z<=60.15?184.01:110.01):90.01)&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false,summon26;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
@@ -1144,13 +1144,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  // Let requestAnimationFrame schedule paints. Carry the fractional
  // refresh interval forward so e.g. 90Hz does not round down to 45.
- const paintInterval=1000/(mobile()?60:240);
+ const worldInterval=1000/(mobile()?60:240);
  let nextPaint=-Infinity;
  let latestPickup12=0,velocityZoom12=0,eye518=0;
  const view651={until:0,orbit:0};
  const rest651={elapsed:0,manual:false};
  function tick(now){
   if(dead)return;
+  // Allow high-refresh phones to draw every active course frame. The
+  // fixed-step runner still advances at 120 Hz on slower displays.
+  const paintInterval=tidal?.running()?1000/120:worldInterval;
   if(now+.35<nextPaint){frame=requestAnimationFrame(tick);return}
   nextPaint=(now-nextPaint>paintInterval?now:nextPaint)+paintInterval;
   if(recovering517?.()){prev=now;frame=requestAnimationFrame(tick);return}

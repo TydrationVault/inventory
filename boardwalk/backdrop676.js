@@ -6,15 +6,15 @@ const ease=t=>{const a=Math.min(1,Math.max(0,t));return a*a*(3-2*a)};
 // The existing survey ends beyond the ATV park. Further out, the wash
 // and the sandy shelf must follow the same coves, in metres. Keep the
 // rendered extension strictly outside the playable break and launch lane.
-export const coastBend676=x=>ease((abs(x)-170)/98)*
+export const coastBend676=x=>ease((abs(x)-(x<0?170:185))/98)*
  (33+19*sin(.021*x)+8*cos(.053*x)+4*sin(.101*x));
 export const coastGLSL676=`
  float coast676(float x){
-  return smoothstep(170.,268.,abs(x))*(33.+19.*sin(.021*x)+8.*cos(.053*x)+4.*sin(.101*x));
+  return smoothstep(x<0.?170.:185.,x<0.?268.:283.,abs(x))*(33.+19.*sin(.021*x)+8.*cos(.053*x)+4.*sin(.101*x));
  }
 `;
 export function dune676(x,z){
- const w=ease((abs(x)-(x<0?261:104))/65)*ease((z-1)/17)*ease((54-z)/21);
+ const w=ease((abs(x)-(x<0?261:185))/65)*ease((z-1)/17)*ease((54-z)/21);
  return w*(.46+2.94*ease((abs(x)-147)/132))*
   (1+.53*sin(x*.115+.23*z)+.26*sin(.286*x-.128*z)+.19*cos(.337*z+.031*x))
 }
@@ -171,6 +171,7 @@ export function buildBackdrop676(scene){
     // The shoreline race passes through here. The inner and outer groves
     // use explicit placements between both ribbons.
     if(X< -168&&X> -266&&adjusted>0)continue;
+    if(X>93&&X<189)continue;
     if(k<2&&j<10)palm(b,X,base-.41,adjusted,4.7+rand()*3.6);
     else tree(b,X,base-1.29,adjusted,2.19+rand()*2.5,1.23+rand()*1.4)
    }

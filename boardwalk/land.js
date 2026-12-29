@@ -63,9 +63,9 @@ export function surface(x,z,level=0){
  const upper=level>=pierY-.09,ring=upper?radius:walkRadius;
  // The beach continues to the west hairpin. Riders and people stepping
  // off the same bike must agree on the sand and both bridge layers.
- if(!Number.isFinite(x+z)||x>(z>=0?110:90)||x<(z>=0?-259.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
+ if(!Number.isFinite(x+z)||x>(z>=0?184:90)||x<(z>=0?-259.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
- if(post689.onSteps(x,z))return [2.65*(x-post689.foot)/5.4,'wood'];
+ if(post689.onSteps(x,z))return [2.65*(post689.foot-z)/5.4,'wood'];
  if(x>=-54.1&&x<=-44.6&&z>=55&&z<=63)return [.86,'wood'];
  if(fishingDeck(x,z))return [pierY,"wood"];
  if(marinaDeck(x,z)||charterDeck(x,z,level>deckLevel(z)-.1))return [deckLevel(z),'wood'];
@@ -245,7 +245,7 @@ export function recoverShore150(p){
  }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
- if(p.z>=-30&&p.z<=147&&p.x>=(p.z>=0?-260:-125)&&p.x<=(p.z>=0?110:90)){
+ if(p.z>=-30&&p.z<=147&&p.x>=(p.z>=0?-260:-125)&&p.x<=(p.z>=0?184:90)){
   const up=p.z>60+coastRise689(p.x)||p.y>=1.75;
   for(let i=1;i<=42;i++)for(let j=0;j<24;j++){
    const x=p.x+i*.3*Math.cos(j*Math.PI/12),z=p.z+i*.3*Math.sin(j*Math.PI/12);

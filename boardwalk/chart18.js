@@ -1,3 +1,4 @@
+import {PADS as rushPads} from './tidal-sim.js';
 import {lookout689 as post689} from './rescue-layout689.js';
 import {courtStraights,courtBends} from './court-walk6810.js';
 import {resortPaths,schoolSpot} from './hub-layout.js';
@@ -11,7 +12,7 @@ import {bayPoints} from './dock.js?v=7f56554600'
 import {marinaFloors,moor} from './fishing-route5166.js'
 import {wheelStand,itemWheelStand,vaultCenter} from './layout.js'
 const pages=[
- ['All',[-264,-57,374,345],[
+ ['All',[-264,-57,451,345],[
   ['welcome','Welcome sign',21,10],['arena','Arena',87,10],
   ['atvShop','ATV Rentals',47,19],['tiki','Tiki Bar',86,26],
   ['marina','Marina',24,43],['surfSchool','Surf School',86,43],['rentals','Beach Rentals',59,35],
@@ -25,10 +26,10 @@ const pages=[
   ['laser','Laser Challenger',18,52],['trainer','Pet Trainer',78,53],
   ['wheel516','Ticket Wheel',79,66],['itemwheel517','Prize Wheel',79,80],['vaultlive','The Vault',18,66],['bay1','Fishing pier',18,92]
  ]],
- ['Beach',[-98,-9,212,121],[
+ ['Beach',[-98,-9,285,121],[
   ['atvShop','ATV Rentals',15,11],['sand','Sand contest',41,12],['tiki','Tiki Bar',64,11],
   ['quad','ATV pickup',12.5,27],['volley64','4v4 Volleyball',37.5,29],['coconut64','Coco #4 · Palm',87.5,20],
-  ['mackGuide','Mack',87.5,9],['tidal','Tidal Rush',87.5,32],['kaiGuide','Kai',62.5,43],['rentals','Beach Rentals',62.5,29],
+  ['mackGuide','Mack',87.5,9],['tidal','TYDAL RUSH',87.5,32],['kaiGuide','Kai',62.5,43],['rentals','Beach Rentals',62.5,29],
   ['marina','Marina',13,58],['surfSchool','Surf School',87,44],['surfLaunch','Surf launch',85,71],
   ['skiLaunch','Jet skis',13,74],['surfWest','Board hire',55,72],['kayakLaunch','Kayaks',54,55],
   ['mooredBoat','Fishing boat',17,90],['sailboat','Sailboat',89,56]
@@ -38,7 +39,7 @@ const pages=[
   ['juniperGuide','Juniper',85,42],['snacks64','Tide & Sundae',21,54],['souvenirs64','Souvenirs',82,62],
   ['ebike','E-Bikes',54,45],['welcome','Welcome sign',42,83],['telescope64','Telescope',79,79]
  ]],
- ['Rides',[-264,-21,374,309],[
+ ['Rides',[-264,-21,451,309],[
   ['atvShop','ATV Rentals',31,10],['atvTrack64','ATV start',16,39],['quad','ATV pickup',55,21],
   ['ebike','E-Bikes',74,7],['marina','Marina',52,34],['skiLaunch','Jet ski pickup',45,49],
   ['rentals','Beach Rentals',82,19],['light64','Lighthouse',47,88],['redBoat','Red boat',82,72]
@@ -51,7 +52,7 @@ const directory=[
  ['Rides & tours',['tidal','ebike','atvTrack64','rentals','light64','atvShop','marina','quad','skiLaunch','redBoat']]
 ]
 const names={
- tidal:'Tidal Rush',beachEast:'East beach',beachWest:'Mack’s beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
+ tidal:'TYDAL RUSH',beachEast:'East beach',beachWest:'Mack’s beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
  trainer:'Pet Trainer · Rosie',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',ebike:'E-Bike Rentals · Shore Street',marina:'Marina · Jet skis & boats',
  rentals:'Beach Rentals · Tubing, parasailing & more',surfSchool:'Surf School · Boards',surfWest:'Rental board pickup · Past Surf School',surfLaunch:'Surf launch · Kai’s lessons',coconut64:'Coconut palm · Coco #4',
  atvTrack64:'ATV track · Start & finish'
@@ -81,9 +82,9 @@ function atlas(box){
  resortPaths.concat(courtStraights).map(deck).join('')+
  courtBends.map(({x,z,k,r,half})=>'<path transform="translate('+x+' '+z+') rotate('+(k*90)+')" d="M'+r+' 0A'+r+' '+r+' 0 0 1 0 '+r+'" stroke="#cd854d" stroke-width="'+(half*2)+'" fill="none"/>').join('')+'</g>'+
  '<g fill="#ffe7ae" stroke="#c86635" stroke-width=".56">'+courts.map(([x,z])=>'<g transform="translate('+x+' '+z+')"><rect x="-6" y="-12" width="12" height="24"/><path d="M-6.5 0H6.5"  stroke="#154064" stroke-width=".94"/></g>').join('')+'</g>'+
- '<rect x="58" y="11" width="52" height="32" rx="1" fill="#20c6d8" stroke="#fffbe7" stroke-width="1.25"/>'+
- '<path d="M58 30H65V17H103V27H68V37H104" stroke="#fff3de" stroke-width="2.7" fill="none"/>'+
- [71,76,81,86].map(x=>'<circle cx="'+x+'" cy="17" r="2.12" fill="#e73847"/>').join('')+
+ '<rect x="98" y="4" width="80" height="52" rx="1" fill="#20c6d8" stroke="#fffbe7" stroke-width="1.25"/>'+
+ '<path d="M98 30.2L'+rushPads.map(p=>p.x+' '+p.z).join('L')+'" stroke="#fff3de" stroke-width="2.7" fill="none"/>'+
+ rushPads.filter(p=>p.kind==='ball').map(p=>'<circle cx="'+p.x+'" cy="'+p.z+'" r="2.12" fill="#e73847"/>').join('')+
  sandDisplays.map(([x,z],i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i?1.65:2.15)+'" stroke="#97673a" stroke-width=".42" fill="#fff2ac"/>').join('')+
  [wheelStand,itemWheelStand,vaultCenter].map(({x,z},i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i===2?2.4:1.7)+'" fill="'+['#d95843','#198495','#213e75'][i]+'" stroke="#ffe08e" stroke-width=".6"/>').join('')+
  boat(moor.x,moor.z,'#286784',moor.yaw)+boat(missionSea.recovery.x,missionSea.recovery.z,'#d43734',-.52)+boat(houseboat.x,houseboat.z,'#148882',houseboat.yaw)+
@@ -91,7 +92,7 @@ function atlas(box){
  flags.map(([x,z])=>'<path transform="translate('+x+' '+z+')" fill="#e63732" stroke="#fff3cc" stroke-width=".53" d="M0 0V-5H4L3-3.5 4-2H0Z"/>').join('')+
  '<circle cx="0" cy="109" r="4" fill="#f3d78c" stroke="#765331" stroke-width=".65"/>'+
  [[-3.7,69],[3.7,69],[-3.7,77],[3.7,77],[-3.7,85],[3.7,83],[-3.7,93],[3.7,93]].map(([x,z],i)=>'<rect x="'+(x-1.8)+'" y="'+(z-2.4)+'" width="3.6" height="4.8" rx=".65" fill="'+['#ba504b','#654983','#168e86','#9f6745'][i%4]+'" stroke="#fff4c7" stroke-width=".4"/>').join('')+
- [[-69,30],[-49.1,58.65],[post689.x+2.2,post689.z],[rentals.x,rentals.z],[22,11],[schoolSpot.x,schoolSpot.z]].map(([x,z])=>house(x,z)).join('')+
+ [[-69,30],[-49.1,58.65],[post689.x,post689.z-2.2],[rentals.x,rentals.z],[22,11],[schoolSpot.x,schoolSpot.z]].map(([x,z])=>house(x,z)).join('')+
  dunePalms.map(([x,z])=>'<use href="#palm64" x="'+x+'" y="'+z+'"/>').join('')+
  '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+trace(dirt)+'" stroke="#9a6345" stroke-width="9"/><path d="'+trace(dirt)+'" stroke="#ffd17d" stroke-width=".9" stroke-dasharray="3 3"/><path d="M-133 37L-115 23" stroke="#663f30" stroke-width="8"/><path d="M-133 37L-115 23" stroke="#e6ad64" stroke-width="6"/>'+
  '<path d="M44 81q24 4 45 0M44 98q27 4 50 0M43 116q27 4 55 0" stroke="#b1ffef" stroke-width="1.3"/></g>'+

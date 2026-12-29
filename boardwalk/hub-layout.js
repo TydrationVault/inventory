@@ -13,9 +13,9 @@ export {schoolSpot};
 export const stairLink=[34.74,37.26,1.2,16.4],porchLink=schoolDeck;
 export const mainWalk=[[9.10,44.17,16.4,18.72],[20.76,23.24,18.72,33.74],[41.43,44.17,18.72,33.74],
  [9.10,44.17,33.74,36.18],[20.76,23.24,36.18,42.8],[17.62,26.38,42.8,45.37],[41.43,44.17,36.18,44.7],
- // The former rescue spur leads to Tidal Rush. The new dogleg meets Mack’s stairs.
- [44.17,57.94,28.98,31.42],
- [44.17,48.02,16.4,18.72],[45.58,48.02,7.22,16.4],[45.58,post689.foot-.055,4.78,7.22]];
+ // Widen the last section to meet the 3.6 m TYDAL RUSH gate.
+ [44.17,91.5,28.98,31.42],[91.5,98,28.4,32],
+ [44.17,post689.x+1.22,16.4,18.72],[post689.x-1.22,post689.x+1.22,post689.foot+.09,16.4]];
 export const resortPaths=[stairLink,...mainWalk,porchLink];
 export const paths=[...resortPaths,...courtStraights,...courtMask];
 // Flush guide lights between the two rows of bamboo torches.
@@ -42,14 +42,16 @@ export const umbrellas=[
 export const seats=[];
 export const hubBoxes=[...shoreSolid],hubRoofs=[];
 // Course entry hands control to its own pool and platform simulation.
-hubBoxes.push([57.98,110,10.96,43.04,0,3.5]);
+// Leave the entrance unobstructed as far as the foot of the stairs.
+hubBoxes.push([98,178,4,28.4,0,3.5],[98,178,32,56,0,3.5],[102,178,28.4,32,0,3.5]);
 // Clear the full width of stairs, T junctions and shop approaches.
 const palmBeds687=dunePalms.map(([x,z])=>[x-.7,x+.7,z-.7,z+.21]);
 // One torch per interval, alternating edges to open up the views.
 export const pathLamps=[
  ...[17.56,34.96].flatMap((z,j)=>[11.25,19.45,27.65,35.85,44.6].map((x,i)=>[x,z+((i+j)%2?1:-1)*1.56])),
- [34.42,5.25],[37.58,12.7],[23.56,25.4],[41.11,25.4],[49,28.64],[55.7,31.76],
- [48.36,14.5],[45.24,9.1],[50.12,4.44],
+ [34.42,5.25],[37.58,12.7],[23.56,25.4],[41.11,25.4],
+ ...[49,56.5,64,71.5,79,86.5,94].map((x,i)=>[x,30.2+(i%2?-1:1)*(x<91.5?1.56:2.14)]),
+ [51,19.06],[56.75,16.06],[61.76,15.6],
  ...courtLights
 ];
 for(const [x,z] of pathLamps)hubBoxes.push([x-.085,x+.085,z-.085,z+.085,0,1.892]);
@@ -96,7 +98,9 @@ for(const [x,z,a] of seats){
 }
 export function onHubWalk(x,z){
  if(x<0)return courtWalk(x,z);
- if(x<1.83||x>57.94||z<1.2||z>52)return false;
+ if(x<1.83||x>102||z<1.2||z>52)return false;
+ if(x>=98&&z>=28.4&&z<=32)return true;
+ if(Math.abs(x-post689.x)<.735&&z>=post689.foot&&z<=post689.foot+.09)return true;
  for(const [l,r,t,b] of resortPaths)if(x>=l&&x<=r&&z>=t&&z<=b)return true;
  return false
 }

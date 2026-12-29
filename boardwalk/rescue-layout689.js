@@ -1,12 +1,12 @@
-// The stairs point down the torch-lined branch by the boardwalk.
-// One transform for the tower, landings, guard, camera and mission targets.
-const x=58,z=6,foot=x-5.4;
+// The lookout faces the ocean. Keep its center fixed at (60.2, 6).
+// Anchor the landing, stairs, guard and mission targets to its front edge.
+const x=60.2,z=8.2,foot=13.6;
 export const lookout689=Object.freeze({
- x,z,foot,yaw:Math.PI/2,
- approach:Object.freeze([foot-1.1,z]),
- figure:x+.41,sign:x-.17,
- stairs:Object.freeze([foot,x,z-.83,z+.83]),
- base:Object.freeze([x,x+4.4,z-2.2,z+2.2,0,7.6]),
- rails:[-.78,.78].map(u=>[foot,x,z+u-.045,z+u+.045,0,3.64]),
- onSteps:(px,pz)=>Math.abs(pz-z)<.735&&px>=foot&&px<=x
+ x,z,foot,yaw:Math.PI,
+ approach:Object.freeze([x,14.7]),
+ figureZ:z-.41,signZ:z+.17,
+ stairs:Object.freeze([x-.83,x+.83,z,foot]),
+ base:Object.freeze([x-2.2,x+2.2,z-4.4,z,0,7.6]),
+ rails:[-.78,.78].map(u=>[x+u-.045,x+u+.045,z,foot,0,3.64]),
+ onSteps:(px,pz)=>Math.abs(px-x)<.735&&pz<=foot&&pz>=z
 });
