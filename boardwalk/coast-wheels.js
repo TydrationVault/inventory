@@ -3,17 +3,16 @@
 import {coastalKit} from './coast-kit.js';
 
 const pi=Math.PI,tau=2*pi,sides=[-1,1],pegRadius=1.218;
-const walnut='wood:#965539',oak='wood:#c58650',cedar='wood:#b45334',ebony='wood:#673930',
- brass='metal:#ffc457',gold='metal:#ffd982',bronze='metal:#ac602e',chrome='metal:#b8e2ef',
+const brass='metal:#ffc457',gold='metal:#ffd982',bronze='metal:#ac602e',chrome='metal:#b8e2ef',
  steel='metal:#496880',coral='paint:#f64930',
  pearl='paint:#fcf2cf',lit='glow:#fff098',blue='glass:#5de0fd',black='metal:#172538';
 const carnival={
- dark:'paint:#102e48',base:'paint:#126082',bright:'paint:#ef4633',rim:brass,edge:bronze,plank:cedar,
- lining:'fabric:#a81f3b',wood:walnut
+ dark:'metal:#10233b',base:'metal:#174976',bright:'glow:#47ebff',rim:gold,edge:'metal:#365378',
+ lining:'glow:#008abb',wood:black
 };
 const moonstone={
- dark:'paint:#302549',base:'paint:#674699',bright:'paint:#24cbbd',rim:chrome,edge:steel,plank:oak,
- lining:'fabric:#6d3494',wood:ebony
+ dark:'metal:#21153e',base:'metal:#452581',bright:'glow:#c670ff',rim:chrome,edge:'metal:#6542a0',
+ lining:'glow:#6d18ba',wood:black
 };
 
 function facet(b,x,y,z,w,h,m,accent){
@@ -29,148 +28,53 @@ function star(b,x,y,z,r,outer,inner,points=5){
  for(let i=0;i<2*points;i++)b.tri(p(i),p(i+1),[x,y,z+.03],i%2?outer:inner)
 }
 
-// An extruded curved stave. Section orientation follows each tangent, so
-// the brass moulding and its wooden core turn together without open joints.
-function scroll(b,path,n,width,depth,fill,edge,line){
- const rows=[];
- for(let i=0;i<=n;i++){
-  const t=i/n,[x,y,z]=path(t);
-  const [a,d]=path(t-.0001),[A,D]=path(t+.0001);
-  const length=Math.hypot(A-a,D-d),w=width*(1-.19*t),u=(d-D)/length*w,h=(A-a)/length*w;
-  const p=(r,q)=>[x+u*r,y+h*r,z+q*depth];
-  rows.push([p(-.73,1),p(.73,1),p(1,.59),p(1,-.72),p(.73,-1),p(-.73,-1),p(-1,-.72),p(-1,.59),p(-.16,1.013),p(.16,1.013)])
- }
- const face=[fill,edge,fill,edge,fill,edge,fill,edge];
- for(let i=0;i<n;i++){
-  const a=rows[i],c=rows[i+1];
-  for(let j=0;j<8;j++){
-   const k=(j+1)%8;
-   b.quad(a[j],a[k],c[k],c[j],face[j])
-  }
-  if(line)b.quad(a[8],a[9],c[9],c[8],line)
- }
- for(const row of [rows[0],rows[n]])for(let j=1;j<7;j++)b.tri(row[0],row[j],row[j+1],edge)
-}
+// Low chamfered feet carry a paired set of light rails. Both kiosks
+// keep their original spindle, pin spacing and hand contact surface.
 function pedestal(b,p,item){
- // Two curved A-frames. Open space between the legs and under the
- // spindle keeps the water and the pier visible through the structure.
- function boot(k){
-  k.tube(0,0,0,0,.064,0,.206,.198,p.edge,10);
-  k.tube(0,.064,0,0,.099,0,.203,.202,p.rim,10);
-  k.tube(0,.099,0,0,.169,0,.197,.135,p.wood,10);
-  k.tube(0,.169,0,0,.209,0,.145,.147,p.rim,10);
-  for(let j=0;j<6;j++){
-   const a=j*pi/3,x=Math.sin(a)*.157,z=Math.cos(a)*.157;
-   k.tube(x,.078,z,x,.13,z,.025,.024,p.edge,6)
+ const neon=item?'glow:#38fbff':'glow:#ffe485';
+ b.caster(true);
+ b.box(0,.091,-.75,3.24,.18,1.28,p.dark);
+ b.box(0,.144,-.74,3.31,.055,1.32,p.rim);
+ b.box(0,.205,-.74,3.24,.078,1.28,p.base);
+ for(const side of sides){
+  const xyz=(x,y,z)=>[side*x,y,z];
+  for(const [a,c] of [[[1.34,.223],[1.60,1.1]],[[1.60,1.1],[1.60,2.35]],[[1.60,2.35],[1.28,3.45]]]){
+   for(const [z,r,mat] of [[-.53,.16,p.base],[-.39,.061,p.dark],[-.345,.029,p.bright]]){
+    b.tube(...xyz(...a,z),...xyz(...c,z),r,r,mat,8)
+   }
+  }
+  b.tube(side*1.182,.244,-1.11,0,1.78,-.725,.115,.14,p.edge,8);
+  for(const y of [1.11,2.36]){
+   b.tube(side*1.605,y,-.72,side*1.605,y,-.33,.17,.17,p.edge,8);
+   facet(b,side*1.605,y,-.298,.085,.128,p.bright,neon)
   }
  }
- b.caster(false);
- for(const s of sides){
-  const foot=s*1.046;
-  for(const k of sides){
-   const heel=-.82+.591*k;
-   b.repeat('Pedestal • anchored ferrules',foot,0,heel,0,boot);
-   const leg=t=>[s*(1.046-.974*t+.111*Math.sin(pi*t)),.174+1.65*t,-.82+.591*k*(1-t)];
-   scroll(b,leg,7,.106,.077,k>0?p.wood:p.base,p.rim,k>0?p.rim:null);
-   b.tube(s*.66,.794,-1.188,s*.66,.794,-.452,.038,.038,p.edge,7)
-  }
-  // Outer scrolls sweep up alongside the rim and roll back into
-  // a small volute. Pearl and sun badges distinguish the two sides.
-  const arm=t=>{
-   const a=t*pi*.67;
-   return [s*(1.035+.533*Math.sin(a)),.196+1.312*(1-Math.cos(a)), -.329-.329*t]
-  };
-  scroll(b,arm,14,.079,.064,p.base,p.rim,item?blue:gold);
-  const [top,H,depth]=arm(1);
-  b.torus(top,H,depth+.079,.082,.023,p.rim,0,0,0,12);
-  b.ball(top,H,depth+.089,.064,.064,.038,item?blue:lit,8);
-  const x=s*1.585,Y=.774+(item?.26:0);
-  if(s>0){
-   const tip=t=>{
-    const a=t*pi*1.62,d=.223-.176*t;
-    return [x-s*d*Math.cos(a),Y+d*Math.sin(a),-.238]
-   };
-   scroll(b,tip,10,.039,.041,p.bright,p.rim);
-   const [u,y,z]=tip(1);
-   b.ball(u,y,z,.063,.067,.053,item?blue:lit,8);
-   b.tube(s*1.116,.36,-.252,s*1.413,Y+.074,-.242,.048,.041,p.edge,7);
-  }
-  b.tube(top,H,depth,s*.886,2.178,-.321,.046,.041,p.rim,7);
-  // The central upright supports the marquee behind the axle.
-  b.tube(s*.107,1.762,-.789,s*.646,3.494,-.263,.072,.061,p.wood,8);
-  b.tube(s*.629,3.468,-.259,s*.626,3.478,.081,.069,.067,p.rim,8)
- }
- b.tube(-.813,.604,-.365,.813,.604,-.365,.057,.056,p.rim,9);
- b.tube(-.813,.604,-1.274,.813,.604,-1.274,.046,.046,p.edge,9);
- // Suspended shield above a deep arch, with the pier visible below.
- scroll(b,t=>[(t-.5)*1.807,.417-.197*Math.sin(pi*t),-.348],14,.072,.051,p.plank,p.rim,p.rim);
- b.tube(0,.257,-.429,0,.257,-.207,.188,.177,p.rim,16);
- b.tube(0,.257,-.206,0,.257,-.186,.149,.142,p.dark,16);
- if(item)facet(b,0,.258,-.181,.083,.124,blue,chrome);
- else star(b,0,.257,-.181,.114,brass,gold,8);
- b.tube(0,1.78,-1.007,0,1.78,-.271,.222,.178,p.edge,18);
- for(const z of [-.997,-.766,-.452])b.tube(0,1.78,z,0,1.78,z+.045,.236,.237,p.rim,16);
- b.tube(0,1.78,-1.029,0,1.78,-1.011,.118,.118,p.base,10);
- b.torus(0,1.78,-.338,1.23,.045,p.rim,0,0,0,48);
- for(let i=0;i<12;i++){
-  const a=tau*i/12,s=Math.sin(a),c=Math.cos(a);
-  b.tube(s*.199,1.78+c*.199,-.507,s*1.236,1.78+c*1.236,-.343,.051,.039,i%2?p.rim:p.base,6)
- }
+ b.box(0,1.85,-.692,.239,3.37,.26,p.edge);
+ b.tube(0,1.78,-.909,0,1.78,-.309,.36,.39,p.rim,24);
+ b.tube(0,1.78,-.928,0,1.78,-.91,.28,.29,p.dark,24);
+ b.torus(0,1.78,-.93,.277,.026,p.bright,0,0,0,24);
+ for(const [z,r,t,m] of [[-.195,1.415,.148,p.dark],[-.018,1.427,.089,p.base],[-.105,1.546,.029,p.rim],[-.265,1.531,.027,neon]])
+  b.torus(0,1.78,z,r,t,m,0,0,0,64)
 }
-
 function crown(b,p,item){
- // A freestanding, cut-out marquee above the pointer. The original
- // live canvas is flush with its front. The pin lights follow the crest.
- function lamp(k){
-  k.tube(0,0,-.018,0,0,.003,.043,.038,p.rim,7);
-  k.ball(0,0,.018,.03,.03,.029,item?blue:lit,7)
- }
- b.caster(false);
- function at(u,side){
-  const t=Math.abs(u),bend=item?.069*Math.cos(u*pi*2.5):.088*(1-t*t);
-  return [1.528*u,3.65+side*(.417+(side>0?.072:.009)+bend*(side>0?1:.18)),.124]
- }
- for(const s of sides){
-  for(let i=0;i<24;i++){
-   const f=i/12-1,g=(i+1)/12-1;
-   const a=at(f,s),c=at(g,s),m=(a,d,z)=>[a[0],a[1]+s*d,z];
-   b.quad(a,c,[c[0],3.65,.124],[a[0],3.65,.124],p.dark);
-   b.quad(m(a,0,-.062),m(c,0,-.062),[c[0],3.65,-.062],[a[0],3.65,-.062],p.base);
-   b.quad(a,c,m(c,.049,.141),m(a,.049,.141),p.rim);
-   b.quad(m(a,.049,.141),m(c,.049,.141),m(c,.049,-.062),m(a,.049,-.062),p.edge);
-   if(!item&&s>0)b.quad(m(a,.055,.125),m(c,.055,.125),m(c,.102,.126),m(a,.102,.126),p.bright)
+ const neon=item?'glow:#42fbff':'glow:#ffe485';
+ b.box(0,3.65,-.19,3.27,.869,.63,p.dark);
+ b.box(0,3.65,.128,3.16,.817,.036,p.rim);
+ for(const side of sides){
+  const x=side*1.59;
+  b.box(x,3.65,.135,.065,.84,.045,p.bright);
+  for(const y of [3.38,3.65,3.92]){
+   facet(b,side*1.691,y,.044,.097,.127,p.bright,neon);
+   b.box(side*1.678,y,-.161,.167,.22,.387,p.edge)
   }
-  for(let i=-9;i<=9;i++){
-   if(s<0&&i===0)continue;
-   const [x,y]=at(i/9.44,s);
-   b.repeat('Marquee • opal lenses',x,y+s*.023,.154,0,lamp)
-  }
-  const x=s*1.527;
-  b.quad(at(s,-1),at(s,1),[x,at(s,1)[1],-.062],[x,at(s,-1)[1],-.062],p.edge);
-  // Pointed, symmetric wing tips, never extending into the player.
-  for(let j=0;j<4;j++){
-   const y=3.429+j*.163;
-   b.tri([x,y-.098,.101],[x,y+.136,.101],[s*(1.69+.042*j),y+.131,.101],j%2?p.base:p.bright);
-   b.tube(x,y-.108,.109,s*(1.69+.042*j),y+.131,.109,.024,.012,p.rim,6)
-  }
-  if(item)facet(b,1.591*s,3.681,.141,.099,.232,blue,chrome);
-  else star(b,1.608*s,3.672,.14,.139,gold,brass)
+  b.tube(x,4.08,-.161,side*.33,4.238,-.161,.049,.049,p.rim,8);
+  b.tube(x,4.08,-.103,side*.33,4.238,-.103,.018,.018,p.bright,8)
  }
- const [,cap]=at(0,1);
- if(item){
-  for(let i=-2;i<=2;i++){
-   const h=.177-.031*Math.abs(i);
-   facet(b,.145*i,cap+.057-.037*Math.abs(i),.129,.072,h,blue,p.rim)
-  }
- }else{
-  b.tube(0,cap+.061,-.014,0,cap+.061,.153,.168,.168,p.rim,16);
-  b.tube(0,cap+.061,.154,0,cap+.061,.168,.145,.145,p.dark,16);
-  star(b,0,cap+.061,.169,.127,lit,gold,8)
- }
- // The leather tongue hangs from the bottom of the arch.
- b.tube(0,3.228,-.181,0,3.228,.104,.082,.073,p.edge,10)
+ b.tube(0,4.201,-.41,0,4.201,.118,.25,.25,p.dark,8);
+ b.torus(0,4.201,.113,.22,.025,p.bright,0,0,0,24);
+ if(item)facet(b,0,4.201,.121,.129,.174,neon,p.bright);
+ else star(b,0,4.201,.121,.191,neon,p.rim)
 }
-
 function prizes(b,p,item){
  // One small fluted podium on the left, opposite the player's reach.
  const x=-1.574,z=-.246;

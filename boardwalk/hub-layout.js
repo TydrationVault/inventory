@@ -1,18 +1,18 @@
 import {schoolSpot,schoolDeck,schoolSolids,schoolRoof,instructor} from './school-layout.js';
 import {footprint} from './placement.js';
-import {shoreSolid,boundaryStrips,dunePalms} from './shore-layout.js';
+import {shoreSolid,boundaryStrips,dunePalms,grassIslands688} from './shore-layout.js';
 export {sandClearings,duneCenters,duneTrees,duneLogs} from './shore-layout.js';
 // East beach hangout. Shared by the scenery, movement, treasure mask and
 // camera. The main path starts at the foot of the 36 m stairway.
 export const tikiSpot={x:22,z:11};
 export {schoolSpot};
 // The tread axis turns only once from the stair landing to the bar.
-// A single straight walk joins Coco’s ramp to Kai’s open school porch.
+// A single straight walk joins Coco’s ramp to Beach Rentals. The outer walk ends at Surf School.
 export const stairLink=[34.74,37.26,1.2,16.4],porchLink=schoolDeck;
 export const mainWalk=[[9.10,44.17,16.4,18.72],[20.76,23.24,18.72,33.74],[41.43,44.17,18.72,33.74],
- [9.10,44.17,33.74,36.18],[20.76,23.24,36.18,44.7],[41.43,44.17,36.18,42.8],[38.42,47.18,42.8,45.37]];
+ [9.10,44.17,33.74,36.18],[20.76,23.24,36.18,42.8],[17.62,26.38,42.8,45.37],[41.43,44.17,36.18,44.7]];
 export const paths=[stairLink,...mainWalk,porchLink];
-// Flush guide lights between the two rows of wicker lanterns.
+// Flush guide lights between the two rows of bamboo torches.
 export const pathStuds=[stairLink,...mainWalk].flatMap(([l,r,t,b])=>{
  if(b-t<=r-l)return [];
  const n=Math.ceil((b-t)/3.68);
@@ -35,11 +35,19 @@ export const umbrellas=[
 ];
 export const seats=[];
 export const hubBoxes=[...shoreSolid],hubRoofs=[];
-// Low basket lanterns stay outside the travel lanes, including both junctions.
+// Clear the full width of stairs, T junctions and shop approaches.
 const palmBeds687=dunePalms.map(([x,z])=>[x-.7,x+.7,z-.7,z+.21]);
-export const pathLamps=[17.56,34.96].flatMap(z=>
- [10.18,13.88,17.77,26.27,32.18,39].flatMap(x=>[-1,1].map(d=>[x,z+d*1.49])));
-for(const [x,z] of pathLamps)hubBoxes.push([x-.103,x+.103,z-.103,z+.103,0,.92,'wood']);
+export const pathLamps=[];
+for(const side of [-1,1]){
+ for(const z of [17.56,34.96]){
+  for(const x of [10.18,14.97,19.76,24.55,29.34,34.13,38.92,44.5])pathLamps.push([x,z+side*1.56]);
+ }
+ for(const z of [3.2,7.6,12])pathLamps.push([36+side*1.58,z]);
+ for(const z of [20.9,25.55,30.2,39]){
+  pathLamps.push([22+side*1.56,z],[42.8+side*1.69,z])
+ }
+}
+for(const [x,z] of pathLamps)hubBoxes.push([x-.085,x+.085,z-.085,z+.085,0,1.892]);
 const point=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z+v*Math.cos(a)-u*Math.sin(a)];
 const {x:t,z:d}=tikiSpot;
 // Match the built Tiki bar piece by piece. The deck, the gaps between
@@ -82,10 +90,10 @@ for(const [x,z,a] of seats){
   [...footprint(u,v,0,.359,.302,1.032,a),'wood'])
 }
 export function onHubWalk(x,z){
- if(x<1.83||x>47.18||z<1.2||z>52)return false;
+ if(x<1.83||x>52.8||z<1.2||z>52)return false;
  for(const [l,r,t,b] of paths)if(x>=l&&x<=r&&z>=t&&z<=b)return true;
  return false
 }
 export const beachToys=[...boundaryStrips,[instructor.x-.48,instructor.x+.48,instructor.z-.54,instructor.z+.54],
- ...palmBeds687,...towels687.map(([x,z])=>[x-.48,x+.48,z-1.06,z+1.06]),
+ ...palmBeds687,...grassIslands688.map(([x,z,k])=>[x-k,x+k,z-k*.74,z+k*.74]),...towels687.map(([x,z])=>[x-.48,x+.48,z-1.06,z+1.06]),
  [-49.92,-48.66,4.48,5.22]];

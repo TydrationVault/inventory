@@ -429,7 +429,25 @@ export function actions(v,r,group){
     arm(side,wrist,axis,0,thumb);
     arm(side,plus(wrist,sub(target,palm(side))),axis,curl,thumb)
    }
-   if(mount.tube||mount.tubeDrive){
+   // Set the leading foot on the outer sponson, bring the far leg
+   // over the tube and move both palms onto their actual handles.
+   if(mount.transfer?.phase>0){
+    const {phase:a,step,walk,rise,dir,out}=mount.transfer;
+    const gait=walk*5*Math.PI,s=dir*(out?-1:1),loaded=1-a;
+    const seat=local(0,.68,0);
+    const shift=sub(seat,pos('Hips'));
+    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=loaded*shift[j];
+    body(.225*loaded+.21*rise+.097*step,step*.094*sin(gait),-.14*s*rise,-.11*loaded);
+    for(const [side,g] of both){
+     const swing=g*sin(gait)*step,over=g!==s;
+     const ankle=local(g*(.15*a+.455*loaded)+s*(over?.23:-.03)*rise,
+      .40*loaded+.12*a+rise*(over?.43:.17)+.17*step*Math.max(0,g*cos(gait)),.17*loaded+.26*swing);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',ankle,[g*.34,.53,1]);
+     direct(side+'Foot',side+'ToeBase',[g*.12,-.26*a-.055,1]);
+     const grip=local(g*(.175+.103*a)-.28*s*rise,.80+.12*a+.092*rise,.445*loaded-.22*swing+.13*rise);
+     arm(side,grip,[.08*g,-.5-.46*a,.87*loaded],1.33*loaded,X)
+    }
+   }else if(mount.tube||mount.tubeDrive){
     // Keep the seat and hands attached to the inflatable while the
     // hips and shoulders absorb a crossing. Both seats use the same rig.
     const driver=!!mount.tubeDrive,air=smooth((mount.air||0)/1.25);
@@ -475,6 +493,23 @@ export function actions(v,r,group){
     crouch(.046);body(.186,0,0,-.115);
     for(const [side,g] of both)arm(side,local(.176*g,1.207,.425),[.07*g,.12,1],1.2,Y)
    }else{
+    if(mount.land){
+     const {hop,brace,step,stride}=mount.leg;
+     const release=mount.land;
+     if(brace)crouch(.189*brace);
+     body(.14*hop+.21*brace+.097*step,.08*step*sin(stride),0,-.11*brace);
+     for(const [side,g] of both){
+      const foot=side+'Foot',swing=g*step*sin(stride);
+      if(hop||step){
+       const ankle=local(g*(.145+.063*hop),.122+hop*(.25+.074*g)+.164*step*Math.max(0,g*cos(stride)),.22*swing+.17*g*hop);
+       reach(side+'UpLeg',side+'Leg',foot,ankle,[g*.16,.21,1]);
+       direct(foot,side+'ToeBase',[.10*g,-.39-.17*hop,1])
+      }
+      const armTip=local(g*(.336-.052*release+.36*hop),1.533-.641*release+.37*hop,.155*(1-release)+.23*hop-.22*swing-.16*brace);
+      arm(side,armTip,[.19*g,.56-1.4*release,.85-.51*release],1.35*(1-release))
+     }
+     return
+    }
     const w=smooth(mount.lift);
     const shift=mul(sub(local(0,.9,0),pos('Hips')),w);
     for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j];

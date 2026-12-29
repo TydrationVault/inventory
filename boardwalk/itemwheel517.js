@@ -1,8 +1,8 @@
 import {pierY} from './promenade-layout.js';
-import {bezel,letter} from './label-art.js';
+import {letter} from './label-art.js';
 // Item Wheel · the server selects the award. Every surface uses the same
 // angular boundaries, including the narrow orange grand-prize sector.
-import {mountWheel516} from './wheel516.js?v=2612271115';
+import {mountWheel516,board688} from './wheel516.js?v=2612271115';
 import {itemWheelStand as stand} from './layout.js?v=0728212e06';
 import {itemWheelRewards517 as prizes} from './wheelrewards517.js?v=517wheel1';
 
@@ -23,8 +23,7 @@ function rotation173(t,distance,quiet){
  return .81*tug*tug+(distance-.81)*(1-(1-p)**2.7)
 }
 const palette=[
- ['#1abcae','#035877'],['#755dec','#38267b'],['#16a5d0','#113675'],['#e04987','#7b184f'],
- ['#1abcae','#035877'],['#755dec','#38267b'],['#16a5d0','#113675'],['#e04987','#7b184f'],
+  ...Array.from({length:2},()=>[['#09dabc','#005078'],['#a255ff','#36218c'],['#21b2ff','#142270'],['#ff41b1','#7a114d']]).flat(),
  ['#ff9836','#ff5800']
 ];
 const labels=['CAP','JACKET','JOGGERS','SHOES','VISOR','HOODIE','SKIRT','HEADSET'];
@@ -86,27 +85,23 @@ function faceArt(canvas){
  return canvas
 }
 function marquee(canvas,event,landed){
- const g=canvas.getContext('2d'),special=landed&&event.slot===grand;
- const f=g.createLinearGradient(0,0,1024,0);
- f.addColorStop(0,special?'#862d0a':'#17415b');f.addColorStop(.5,special?'#c5510c':'#462865');f.addColorStop(1,special?'#862d0a':'#17415b');
- g.fillStyle=f;g.fillRect(0,0,1024,256);g.textBaseline='middle';g.textAlign='center';
- bezel(g,1024,256,7,8,'albedo',false);
+ const special=landed&&event.slot===grand,g=board688(canvas,true,landed);
  const name=event?.name||'Player',img=landed&&icons[event.slot];
  const hasIcon=img?.complete&&img.naturalWidth;
  if(hasIcon){
-  g.fillStyle='#071c35';g.beginPath();g.arc(130,128,108,0,tau);g.fill();
+  g.fillStyle='#071c35';g.beginPath();g.arc(172,128,92,0,tau);g.fill();
   g.strokeStyle='#ffdb83';g.lineWidth=5;g.stroke();
-  g.drawImage(img,35,33,190,190)
+  g.drawImage(img,88,44,168,168)
  }
- const x=hasIcon?620:512,w=hasIcon?699:919;
- g.font=landed?'bold 70px Arial':'900 108px Georgia';g.fillStyle='#ffdf8c';
- letter(g,landed?(special?'★ '+name+' WON ★':name+' won'):event?name:'ITEM WHEEL',x,82,w,89,g.fillStyle,4);
- g.font=landed?'900 82px Georgia':'bold 68px Arial';g.fillStyle=special?'#ffffeb':'#affff4';
- letter(g,landed?prizes[event.slot].name:event?'SPINNING…':'FREE EVERY 3 HOURS',x,181,w,76,g.fillStyle)
+ const x=hasIcon?637:512,w=hasIcon?615:843;
+ g.font=landed?'bold 70px Arial':'900 108px Arial';g.fillStyle='#f3dcff';
+ letter(g,landed?(special?'★ '+name+' WON ★':name+' won'):event?name:'ITEM WHEEL',x,80,w,84,g.fillStyle,4);
+ g.font=landed?'900 82px Arial':'900 66px Arial';g.fillStyle=special?'#ffffeb':'#affff4';
+ letter(g,landed?prizes[event.slot].name:event?'SPINNING…':'FREE EVERY 3 HOURS',x,177,w,63,g.fillStyle)
 }
 // A five-second spin starts with the same reach, tug and sidestep used
 // by the ticket cabinet. Use real elapsed time, including late joins.
-export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier}){
+export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier,send688}){
  const canvas=faceArt(document.createElement('canvas'));
  const face=mountWheel516(scene,{stand,canvas,signal,pegs:edges,title:'Item Wheel'});
  const top=face.userData.marquee517.material.map;
@@ -129,7 +124,8 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
   const pin=edges.map(e=>wrap(from+e)).reduce((a,b)=>Math.abs(b-home)<Math.abs(a-home)?b:a);
   spin.index=home-pin;
   spin.from=from;spin.distance=tau*5+wrap(land-from)-spin.index;spin.previous=from;
-  show(spin)
+  show(spin);
+  if(event.local)send688?.({t:'itemSpin688',slot:event.slot})
  }
  function end(){
   const current=spin;
@@ -209,9 +205,9 @@ export function mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier
  function camera(){
   if(!onPier()||!spin?.local||spin.quiet)return false;
   if(spin.view)spin.view.cameraAt=performance.now();
-  const range=2.40*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72;
+  const range=2.50*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72;
   const [wx,wz]=stand.at(.52,range),[tx,tz]=stand.at(.16,0);
-  cam.position.set(wx,pierY+2.10,wz);cam.lookAt(tx,pierY+2.05,tz);cam.updateMatrixWorld();
+  cam.position.set(wx,pierY+3.05,wz);cam.lookAt(tx,pierY+2.14,tz);cam.updateMatrixWorld();
   return true
  }
  return {play,frame,pose,camera,packet,near}

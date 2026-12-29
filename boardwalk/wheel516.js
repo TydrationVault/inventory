@@ -1,10 +1,73 @@
 import {pierY} from './promenade-layout.js';
 import {signCanvas} from './sign-resolution.js';
-import {bezel,letter} from './label-art.js';
+import {letter} from './label-art.js';
 import {wheelStand} from './layout.js?v=0728212e06';
 import * as T from './three.js?v=18a1fb25';
 import {coastInk} from './coast-finish.js';
 import {dressWheel} from './coast-wheels.js';
+// Follow the turn state of the cabinet without re-uploading a texture
+// each frame. A single annulus draws two running bands and 48 lamps.
+function halo688(root,face,item,signal){
+ const quiet=matchMedia('(prefers-reduced-motion:reduce)');
+ const ring=new T.BufferGeometry(),pos=[],uv=[],index=[];
+ for(let i=0;i<=96;i++){
+  const a=i*Math.PI/48;
+  for(const r of [1.32,1.56]){
+   pos.push(r*Math.sin(a),r*Math.cos(a),0);
+   uv.push(i/96,(r-1.32)/.24)
+  }
+  if(i<96){const k=2*i;index.push(k,k+2,k+1,k+1,k+2,k+3)}
+ }
+ ring.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));
+ ring.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));ring.setIndex(index);
+ const view=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,
+  uniforms:{time:{value:0},cold:{value:item?1:0},on:{value:0}},
+  vertexShader:'varying vec2 p; void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec2 p;
+  uniform float time,cold,on;
+  void main(){
+   float theta=p.x*6.2831853;
+   float run=pow(.5+.5*cos(4.*theta-time),4.);
+   vec3 light=mix(vec3(.12,.8,1.),vec3(.65,.16,1.),cold);
+   vec3 flash=mix(vec3(1.,.67,.17),vec3(.15,.97,1.),cold);
+   float arcs=smoothstep(.02,.13,abs(sin(theta*6.)));
+   float lamp=length(vec2((fract(48.*p.x+.5)-.5)*.81,p.y-.53));
+   float track=abs(p.y-.23);
+   float center=1.-smoothstep(.048,.084,track);
+   float bulb=1.-smoothstep(.065,.105,lamp);
+   float rim=1.-smoothstep(.02,.05,abs(p.y-.76));
+   vec3 rgb=mix(light,flash,.15+.85*run);
+   rgb=mix(rgb,vec3(1.),.66*center+bulb*(.22+.74*run));
+   float glow=.24*exp(-5.*track)+(.34+.25*on)*exp(-6.*lamp);
+   gl_FragColor=vec4(rgb,min(1.,glow+center+bulb+rim*arcs));
+  }`
+ });
+ const ringMesh=new T.Mesh(ring,view);
+ ringMesh.name='Coronal light rail';ringMesh.position.set(0,1.78,.089);
+ ringMesh.onBeforeRender=()=>{
+  const spin=!!face.userData.spinning;
+  view.uniforms.time.value=quiet.matches?0:performance.now()*.0016-face.rotation.z*2;
+  view.uniforms.on.value=spin?1:0
+ };
+ root.add(ringMesh);
+ signal?.addEventListener('abort',()=>{ring.dispose();view.dispose()},{once:true})
+}
+export function board688(canvas,item=false,landed=false){
+ const g=canvas.getContext('2d'),accent=landed?'#ffff94':item?'#65edff':'#ffce58';
+ const f=g.createLinearGradient(0,0,1024,256);
+ f.addColorStop(0,'#041227');f.addColorStop(.47,item?'#391a66':'#093561');f.addColorStop(1,'#041227');
+ g.fillStyle=f;g.fillRect(0,0,1024,256);
+ for(const sign of [-1,1]){
+  g.save();g.translate(512,128);g.scale(sign,1);
+  g.lineJoin='round';g.beginPath();g.moveTo(0,-114);g.lineTo(446,-114);g.lineTo(497,-64);g.lineTo(497,65);g.lineTo(446,114);g.lineTo(0,114);
+  g.strokeStyle=accent;g.shadowColor=item?'#00c4ff':'#ffa535';g.shadowBlur=12;g.lineWidth=7;g.stroke();
+  g.shadowBlur=0;g.fillStyle=accent;
+  for(let j=-1;j<=1;j++){g.beginPath();g.arc(464,j*29,7,0,Math.PI*2);g.fill()}
+  g.restore()
+ }
+ return g
+}
 function wheelFace516(c){
  c.width=c.height=768;
  const g=c.getContext('2d'),tau=2*Math.PI,step=tau/12;
@@ -19,12 +82,12 @@ function wheelFace516(c){
   const n=[100,25,50,25,50,25][i%6];
   g.save();g.rotate(i*step);g.translate(0,0);
   const f=g.createLinearGradient(0,-332,0,-78);
-  const [a,b]=n===100?['#fff097','#f79726']:n===50?['#fc7466','#b42542']:i%4===1?['#17bdb0','#056470']:['#1c668d','#0d3558'];
+  const [a,b]=n===100?['#ffed8f','#ff9c12']:n===50?['#ff547c','#940842']:i%4===1?['#08baf9','#053285']:['#0cbdb8','#043f64'];
   f.addColorStop(0,a);f.addColorStop(1,b);
   g.beginPath();g.moveTo(0,0);g.arc(0,0,334,-tau/4-step/2,-tau/4+step/2);g.closePath();
   g.fillStyle=f;g.fill();g.strokeStyle='#ffe2a1';g.lineWidth=4;g.stroke();
   g.fillStyle='#ffffff32';g.beginPath();g.moveTo(0,-80);g.lineTo(-37,-193);g.lineTo(37,-193);g.fill();
-  g.textAlign='center';g.textBaseline='middle';g.font='900 68px Arial';
+  g.textAlign='center';g.textBaseline='middle';g.font='900 72px Arial';
   g.fillStyle=n===100?'#8e4922':'#05273f';g.fillText(n,0,-251);
   g.fillStyle=n===100?'#092a44':'#fffcda';g.fillText(n,0,-256);
   for(let j=0;j<3;j++){if(j!==1&&n!==100)continue;disk(7,n===100?'#78461c':'#ffe092',26*(j-1),-202)}
@@ -44,7 +107,7 @@ export function mountWheel516(scene,options={}){
  const stand=options.stand||wheelStand;
  const root=new T.Group();root.name=options.title||'Free Prize Wheel';scene.add(root);
  root.position.set(stand.x,pierY,stand.z);root.rotation.y=stand.yaw;
- const face=new T.Mesh(new T.PlaneGeometry(2.644,2.644),coastInk(options.canvas||wheelFace516(document.createElement('canvas')),{alphaTest:.4,emissiveIntensity:.29,bumpScale:.002}));
+ const face=new T.Mesh(new T.PlaneGeometry(2.644,2.644),coastInk(options.canvas||wheelFace516(document.createElement('canvas')),{alphaTest:.4,emissiveIntensity:.52,bumpScale:.002}));
  face.position.set(0,1.78,.084);root.add(face);
  // The server stops on wedge centres. Set the physical pegs at the
  // drawn borders so contact matches the existing half-step sound cues.
@@ -65,13 +128,20 @@ export function mountWheel516(scene,options={}){
  };
  options.signal?.addEventListener('abort',()=>{delete scene.userData[key]},{once:true});
  const c=signCanvas(1024,256);
- const g=c.getContext('2d'),ink=g.createLinearGradient(0,0,0,256);
- ink.addColorStop(0,'#0b2c49');ink.addColorStop(.44,'#135579');ink.addColorStop(1,'#072640');
- g.fillStyle=ink;g.fillRect(0,0,1024,256);g.textAlign='center';
- g.font='900 111px Georgia';g.fillStyle='#ffdf8c';letter(g,'PRIZE WHEEL',512,82,926,89,g.fillStyle,4);
- g.font='bold 68px Arial';g.fillStyle='#affff4';letter(g,'FREE EVERY 3 HOURS',512,183,924,63,g.fillStyle);
- bezel(g,1024,256,7,8,'albedo',false);
- const top=new T.Mesh(new T.PlaneGeometry(3.04,.762),coastInk(c,{emissiveIntensity:.34,bumpScale:.001}));top.position.set(0,3.65,.152);root.add(top);
+ halo688(root,face,!!options.canvas,options.signal);
+ const top=new T.Mesh(new T.PlaneGeometry(3.04,.762),coastInk(c,{emissiveIntensity:.61,bumpScale:.001}));
+ top.position.set(0,3.65,.152);root.add(top);
  if(options.canvas)face.userData.marquee517=top;
+ else{
+  const show=(name,slot,won=false)=>{
+   const g=board688(c,false,won);
+   g.font='900 111px Arial';
+   letter(g,name||'PRIZE WHEEL',512,80,835,84,'#fff3b1',4);
+   g.font='900 66px Arial';
+   letter(g,won?'+'+[100,25,50,25,50,25][slot%6]+' TICKETS':name?'SPINNING…':'FREE EVERY 3 HOURS',512,177,827,63,won?'#fffaba':'#93f7ff');
+   top.material.map.needsUpdate=true
+  };
+  show();face.userData.announce688=show
+ }
  return face
 }

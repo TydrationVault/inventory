@@ -14,6 +14,7 @@ import {attachLaser} from './coast-laser.js';
 import {attachCarnival} from './coast-fair.js';
 import {buildCounters} from './coast-counters.js';
 import {pierStrings,entryHooks,gameStrings} from './light-layout.js';
+import {InstancedMesh as TorchInstances688} from './coast-instances.js';
 import {pathLamps,pathStuds} from './hub-layout.js';
 import {marinaX,fingers} from './fishing-route5166.js?v=18cdd21ccb';
 import {pierPlan,trainerDeck,wheelStand,itemWheelStand,vaultCenter} from './layout.js?v=0728212e06';
@@ -39,7 +40,7 @@ import * as T from './three.js?v=18a1fb25';
 // A fluted iron pair sits directly over the tapered handrails. The enamel
 // arch is built at its actual span so the raised letters keep their proportions.
 function entrance(scene){
- const {x:r,z,sill}=pierGate,deck=2+lift517(z),group=new T.Group(),frame=batch();
+ const {x:r,z,sill,span}=pierGate,deck=2+lift517(z),group=new T.Group(),frame=batch();
  group.position.z=z;group.name='Boardwalk • gateway';scene.add(group);
  const ink=0x092942,steel=0x165978,edge=0x318ba1,brass=0xeeb35d,shadow=0x9f5c27;
  for(const side of [-1,1]){
@@ -66,9 +67,9 @@ function entrance(scene){
    for(const h of [0,.154])frame.panel(pt(j,h,-.119),pt(j,h,.119),pt(j+1,h,.119),pt(j+1,h,-.119),ink)
   }
  }
- frame.box(0,sill,0,2*r+.63,.168,.65,ink);
- frame.box(0,sill+.088,0,2*r+.55,.06,.58,brass);
- const span=r+.17,curve=x=>sill+1.383+.953*(1-(x/span)**2);
+ frame.box(0,sill,0,2*span+.17,.168,.65,ink);
+ frame.box(0,sill+.088,0,2*span+.10,.06,.58,brass);
+ const curve=x=>sill+1.54+1.025*(1-(x/span)**2);
  // Closed arch with a raised stepped cap, seen from both ends.
  for(let j=0;j<36;j++){
   const a=span*(j/18-1),b=span*((j+1)/18-1);
@@ -86,7 +87,7 @@ function entrance(scene){
  for(const s of [-1,1]){
   const x=s*span;
   frame.box(x,(curve(x)+sill)/2+.066,0,.15,curve(x)-sill+.13,.54,steel);
-  frame.box(x,sill+.774,0,.034,1.314,.564,brass)
+  frame.box(x,sill+.81,0,.034,1.441,.564,brass)
  }
  const iron=frame.staticMesh(group);iron.name='Boardwalk • rail piers';iron.castShadow=true;
  for(const side of [-1,1]){
@@ -94,7 +95,7 @@ function entrance(scene){
   face.position.set(0,sill,.225*side);face.rotation.y=side===1?0:Math.PI;
   // Gold and teal compass roses at each end of the arch.
   for(const k of [-1,1]){
-   const x=k*(r-.315),y=.785;
+   const x=k*(span-.393),y=.87;
    type.tube(x,y,0,x,y,.053,.257,.257,0xd79641,24);
    type.tube(x,y,.053,x,y,.061,.219,.219,0x133a53,24);
    for(let j=0;j<8;j++){
@@ -104,12 +105,21 @@ function entrance(scene){
     type.tri(p(j+.5,.087,.073),tip,p(j,0,.108),j%2?0x8aebe3:0xffedab)
    }
    // Tapered gold rules follow the line of the brand name.
-   for(const h of [1.64,1.733]){
-    type.tri([k*.778,h-.021,.02],[k*.778,h+.021,.02],[k*(h>1.7?2.93:3.26),h,.02],0xf6c373)
+   for(const h of [1.743,1.836]){
+    type.tri([k*.778,h-.021,.02],[k*.778,h+.021,.02],[k*(h>1.8?2.60:2.92),h,.02],0xf6c373)
    }
   }
-  metalType(type,'THE',0,1.699,.006,1.209,.29,.054,.369,true);
-  metalType(type,'BOARDWALK',0,.811,.006,7.68,.851,.098,.123,false);
+  metalType(type,'THE',0,1.808,.006,1.24,.342,.054,.33,true);
+  metalType(type,'BOARDWALK',0,.867,.006,5.71,.823,.098,.087,false);
+  // Turned brass sockets and faceted glass on both faces. The dusk
+  // shader adds a faint halo without requiring an array of point lights.
+  function bulb(x,y,base){
+   type.tube(x,y,base,x,y,base+.031,.074,.061,0xd79942,10);
+   type.tube(x,y,base+.032,x,y,base+.074,.052,.04,0xffebae,9);
+   type.tube(x,y,base+.075,x,y,base+.09,.04,.022,0xfff9dd,9)
+  }
+  for(let i=-14;i<=14;i++)bulb(i*span/14.5,curve(i*span/14.5)-sill-.183,.012);
+  for(let i=-14;i<=14;i++)bulb(i*span/14.5,.057,.105);
   type.staticMesh(face,true).name='Boardwalk • relief sign'
  }
 }
@@ -144,7 +154,85 @@ function compactCoast(xyz,c,normals,indices){
 // Share a two-samples-per-metre, 80 KiB light map across the original packed
 // scenery, the timber kit (including instanced trim), and swivel cannons.
 // The bulbs stay emissive. No extra draw calls or shadow maps are required.
-function harborLights(scene,night,legacy,signal){
+// Tapered flame with a separate dancing tongue and a view-facing outer
+// glow. All 54 lamps share one draw. The foot of the flame stays fixed.
+function torchFire688(scene,u,signal){
+ const xyz=[],ids=[],parts=[];
+ const put=(x,y,z,k)=>{xyz.push(x,y,z);parts.push(k)};
+ for(let k=0;k<2;k++){
+  const start=parts.length;
+  for(let j=0;j<=6;j++){
+   const h=j/6,r=[.021,.060,.067,.046,.034,.017,.001][j]*(k?.61:1);
+   for(let i=0;i<7;i++){
+    const a=2*Math.PI*i/7;
+    put(r*Math.cos(a),h,r*Math.sin(a),k);
+    const m=start+j*7+i,n=start+j*7+(i+1)%7;
+    if(j)ids.push(m-7,m,n,n,n-7,m-7)
+   }
+  }
+ }
+ const n=parts.length;
+ for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]])put(x,y,0,2);
+ ids.push(n,n+1,n+2,n,n+2,n+3);
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(xyz),3));
+ geo.setAttribute('part',new T.BufferAttribute(new Float32Array(parts),1));
+ geo.setIndex(ids);
+ const mat=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,
+  uniforms:{clock:u.time,lit:u.torches688},vertexShader:`
+   attribute float part;
+   uniform float clock;
+   varying vec2 glow;
+   varying float height,phase;
+   void main(){
+    vec4 v=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
+    float seed=dot(instanceMatrix[3].xz,vec2(2.37,.93));
+    float t=clock*8.+seed;
+    phase=sin(t)*.45+.35*sin(2.31*t)+.20*cos(3.28*t);
+    float h=position.y;
+    if(part>1.5){
+     v.xy+=position.xy*(.66+.05*phase)+vec2(.015,.15);
+     glow=position.xy;height=-1.;
+    }else{
+     float u=h*(1.-.84*h);
+     vec3 p=vec3(position.x,.361*h*(1.+.14*phase)*(1.-.31*part),position.z);
+     p.x+=h*.041+u*.13*sin(t-4.7*h)+.043*part*h;
+     p.z+=u*.12*cos(t*1.56-3.85*h)+.05*part*h;
+     v.xyz+=mat3(modelViewMatrix)*p;
+     height=h;glow=vec2(0.);
+    }
+    gl_Position=projectionMatrix*v;
+   }`,
+  fragmentShader:`
+   uniform float lit;
+   varying vec2 glow;
+   varying float height,phase;
+   void main(){
+    if(height<0.){
+     float q=dot(glow,glow);
+     float alpha=max(0.,1.-q)*(.45+.055*phase)/(1.+18.*q);
+     gl_FragColor=vec4(1.,.42,.056,alpha*lit);
+    }else{
+     vec3 c=mix(vec3(1.,.95,.65),vec3(1.,.69,.10),smoothstep(.10,.52,height));
+     c=mix(c,vec3(1.,.20,.045),smoothstep(.45,1.,height));
+     gl_FragColor=vec4(c,lit*(.97-.80*smoothstep(.67,1.,height)));
+    }
+   }`
+ });
+ mat.forceSinglePass=true;
+ const fire=new TorchInstances688(geo,mat,pathLamps.length),pose=new T.Group();
+ fire.name='Beach walk • sunset flames';
+ for(const [i,[x,z]] of pathLamps.entries()){
+  pose.position.set(x,1.93,z);pose.updateMatrix();fire.setMatrixAt(i,pose.matrix)
+ }
+ fire.renderOrder=3;fire.visible=false;scene.add(fire);
+ signal.addEventListener('abort',()=>{
+  fire.removeFromParent();fire.dispose();mat.dispose();geo.dispose()
+ },{once:true});
+ return fire
+}
+function harborLights(scene,night,legacy,signal,torches){
  const grid=new Uint8Array(256*320);
  function pool(x,z,r,power){
   const u=2*(x+64)-.5,v=2*(z+8)-.5,h=r*2;
@@ -158,8 +246,8 @@ function harborLights(scene,night,legacy,signal){
   }
  }
  for(const [x,z] of [...entryHooks,...pierStrings.flat(),...gameStrings.flat()])pool(x,z,6,.60);
- for(const [x,z] of pathLamps)pool(x,z,3.9,.86);
- for(const [x,z] of pathStuds)pool(x,z,2.92,.33);
+ for(const [x,z] of pathLamps)pool(x,z,3.02,.87);
+ for(const [x,z] of pathStuds)pool(x,z,1.76,.15);
  for(const [x,,z] of stringAnchors)pool(x,z,5.9,.53);
  for(const {at} of [wheelStand,itemWheelStand,vaultCenter])pool(...at(0,1.82),4.72,.84);
  for(const [z,e,w] of fingers){
@@ -183,24 +271,28 @@ function harborLights(scene,night,legacy,signal){
   mat.customProgramCacheKey=()=>program+'-harbor680';
   mat.onBeforeCompile=(s,renderer)=>{
    prior.call(mat,s,renderer);
-   s.uniforms.harborNight=night;
+   s.uniforms.harborNight=night;s.uniforms.pathLight688=torches;
    s.uniforms.harborMap={value:map};
    s.vertexShader='varying vec3 harborPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
     #include <project_vertex>
     harborPoint=cameraPosition+mvPosition.xyz*mat3(viewMatrix);`);
-   s.fragmentShader='uniform sampler2D harborMap; uniform float harborNight; varying vec3 harborPoint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-    if(harborNight>.001&&harborPoint.y>=-.02&&harborPoint.y<6.){
+   s.fragmentShader='uniform sampler2D harborMap; uniform float harborNight,pathLight688; varying vec3 harborPoint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    float amber=harborNight;
+    if(harborPoint.x>7.&&harborPoint.x<48.&&harborPoint.z>1.&&harborPoint.z<43.)amber=pathLight688;
+    if(amber>.001&&harborPoint.y>=-.02&&harborPoint.y<6.){
      vec2 pierUV=(harborPoint.xz+vec2(64.,8.))/vec2(128.,160.);
      float glow=texture2D(harborMap,pierUV).r;
      float deckHeight=(.32+2.83*clamp((harborPoint.z+1.)/16.,0.,1.))*(1.-smoothstep(3.1,5.,abs(harborPoint.x))*(1.-smoothstep(65.,66.,harborPoint.z)))* (1.-smoothstep(13.,14.,abs(harborPoint.x)));
      glow*=1.-smoothstep(1.36,3.6,harborPoint.y-deckHeight);
-     outgoingLight+=diffuseColor.rgb*vec3(.82,.49,.22)*glow*harborNight;
+     outgoingLight+=diffuseColor.rgb*vec3(.82,.43,.16)*glow*amber;
     }
     #include <opaque_fragment>`)
   };
   mat.needsUpdate=true
  };
  apply(legacy);
+ const sand688=scene.getObjectByName('Warm beach and tide wash');
+ if(sand688)apply(sand688.material);
  // All kit batches share the same three material instances.
  scene.getObjectByName('Pier • games and fishing')?.traverse(o=>{if(o.material?.isMeshStandardMaterial)apply(o.material)});
  scene[key]=apply;
@@ -339,7 +431,9 @@ export async function coast(scene,renderer,signal){
  scene[Symbol.for('boardwalk.shoreKit')]=shore; signal?.addEventListener('abort',()=>delete scene[Symbol.for('boardwalk.shoreKit')],{once:true});
  buildServices(shore);buildRescue(shore);buildTiki(shore);buildSchool(shore);
  const sweep=buildLighthouse(shore);buildPier(shore);attachCarnival(scene,shore);buildCounters(shore);attachLaser(scene,shore);
- harborLights(scene,uniform.night518,mat,signal);
+ uniform.torches688={value:0};
+ const flames688=torchFire688(scene,uniform,signal);
+ harborLights(scene,uniform.night518,mat,signal,uniform.torches688);
  const trail=buildTrack(shore);
  trail.name='Sandbar • dirt circuit';
  // Both the world and the preview share this scenery. The race controller
@@ -352,7 +446,10 @@ export async function coast(scene,renderer,signal){
  const update=(_,indoor=false)=>{
   const t=roomTime518()%86400;
   uniform.time.value=t;sweep(t);
-  sun.update(t,indoor)
+  sun.update(t,indoor);
+  const firelight=Math.min(1,uniform.night518.value+Math.max(0,uniform.twilight518.value-uniform.dawn15.value));
+  uniform.torches688.value=firelight;
+  flames688.visible=firelight>.001&&!indoor
  };
  update.setSky15=sun.mode;
  update(0);

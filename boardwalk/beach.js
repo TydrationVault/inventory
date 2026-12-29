@@ -3,7 +3,7 @@ import {pierPlan} from './layout.js?v=0728212e06';
 // flight path clear of both the canopy and the rental loungers.
 export const shoreGulls=[[-19.6,45.2,.38,1],[54,16,Math.PI,-1],[48,31,-.98,-1]];
 // Landward service counter and recovery position on its wider front deck.
-export const rentals={x:42.8,z:47.85},welcome={x:7.65,z:-1.78};
+export const rentals={x:22,z:47.85},welcome={x:7.65,z:-1.78};
 export const rentalsApproach=[rentals.x,rentals.z-3.30];
 export function atRentalDesk(m){
  return Math.abs(m.x-rentals.x)<4.31&&m.z>rentals.z-5.02&&m.z<rentals.z-2.22&&Math.abs(m.y||0)<1.5
@@ -38,6 +38,13 @@ export const sandSolids=sandDisplays.flatMap(([x,z],i)=>{
   return box
  })
 });
+// Narrow bamboo supports for the two tow-station signs. Keep the
+// walk-in lanes open, including both sides of the tandem dismount.
+export const towPosts688=[22.15,29.25],towPostZ688=56.78;
+for(const x of towPosts688){
+ sandSolids.push([x-.133,x+.133,towPostZ688-.133,towPostZ688+.133,0,3.24],
+  [x-2.17,x+2.17,towPostZ688-.144,towPostZ688+.144,2.37,3.82])
+}
 // Both framed faces project a little beyond the circular stone base.
 for(const s of [-1,1]){
  const [x,z]=showcase,d=z+s*dais.offset;

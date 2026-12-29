@@ -12,7 +12,7 @@ const places=[
  ['Beach Rentals',rentals.x,4.68,rentals.z,'#c25735','M3 9a9.4 9.4 0 0 1 18 5L3 9Zm5 1q3-7 7-6 2 1 1 8m-4-1L9 21M3 21h16'],
  ['Marina',marinaOrigin[0]-1.32,5.86,marinaOrigin[1],'#1c63ac','M12 3V14H4L12 3Zm3 4 5 7h-5zM3 17h18l-4 4H7Z'],
  ['ATV Track',circuit[0][0],4.32,circuit[0][1],'#ad4930','M4 11h3v8H3v-7zM17 11h3l1 1v7h-4zM7 16h10M7 12 9 8h6l2 4M9 13h1m4 0h1M6 5h3l1 3m4 0 1-3h3'],
- ['The Pier',0,pierGate.sill+2.47,pierGate.z,'#27558b','M3 10h18v3H3zM5 10V4m7 6V4m7 6V4M5 6h14M6 13v4m6-4v4m6-4v4M3 20q2-2 5 0t5 0 5 0l2 .5'],
+ ['The Pier',0,pierGate.sill+2.72,pierGate.z,'#27558b','M3 10h18v3H3zM5 10V4m7 6V4m7 6V4M5 6h14M6 13v4m6-4v4m6-4v4M3 20q2-2 5 0t5 0 5 0l2 .5'],
  ['E-Bikes',12,3.5,-13.43,'#13705e','M9 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m13 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 16l4-7h7l-5 7H5m6 0L8 6H6m12 10L15 5h3'],
  ['Arena',22,9.45,-27.48,'#784392','M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8']
 ];

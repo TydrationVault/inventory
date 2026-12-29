@@ -14,8 +14,8 @@ export function beside(path,x,z,width,loop=false){
  return false
 }
 export const ramps518=tables;
-export const ladders518=[[-10,109,-8.35,109],[10,109,8.35,109],[-2,134.34,-.65,134.34],[-42.8,99,-42.8,97.75]];
-// Four original exits retain their network relocation records. The new ones
+export const ladders518=[[10,109,8.35,109],[-2,134.34,-.65,134.34],[-42.8,99,-42.8,97.75]];
+// Three original exits retain their network relocation records. The new ones
 // use the same swim animation, with ordinary interpolated movement packets.
 // Each tuple gives the edge and a clear, dry landing in deck coordinates.
 export const extraLadders=[

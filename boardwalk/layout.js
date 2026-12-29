@@ -47,12 +47,10 @@ function radial(degrees,distance){
  const yaw=degrees*Math.PI/180;
  return [-distance*Math.sin(yaw),compassZ-distance*Math.cos(yaw),yaw]
 }
-// Mirror the stage axis across the fishing walk. Each wheel spindle
-// projects to the very same 7.13 m tangent as the safe. The outside
-// corners span the 8.39 m apron, with the same reveal on both sides.
-const stageAngle=128,stageRange=7.13,wheelOffset=15.54;
-const wheelDatum=side=>radial(stageAngle+side*wheelOffset,stageRange/Math.cos(wheelOffset*Math.PI/180));
-export const vaultCenter=Object.freeze(service(...radial(-stageAngle,stageRange)));
+// Facing the fishing pier, the bank sits to the right. Mirror the
+// wheel centres on either side of the opposite swimming ladder.
+const wheelDatum=side=>radial(-90-30*side,7.80);
+export const vaultCenter=Object.freeze(service(...radial(90,7.13)));
 function attraction(id,name,label,x,z,yaw,width,depth){
  return Object.freeze({id,name,label,width,depth,...service(x,z,yaw)})
 }

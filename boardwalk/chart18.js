@@ -1,4 +1,5 @@
-import {dunePalms} from './shore-layout.js';
+import {paths,schoolSpot} from './hub-layout.js';
+import {dunePalms,courts} from './shore-layout.js';
 // 6.4: geometry, routes, and the visitor dot all use the same world metres.
 // Label anchors are percentages, with leader lines to the actual landmarks.
 import {rentals,sandDisplays} from './beach.js?v=7f56554600'
@@ -11,8 +12,8 @@ const pages=[
  ['All',[-176,-57,286,276],[
   ['welcome','Welcome Center',21,10],['arena','Arena',87,10],
   ['atvShop','ATV Rentals',47,19],['tiki','Tiki Bar',86,26],
-  ['marina','Marina',24,43],['rentals','Beach Rentals',86,43],['surfSchool','Surf School',59,35],
-  ['rings','Ring Toss',43,53],['bay1','Fishing pier',46,76],['vaultlive','The Vault',83,60],['redBoat','Red boat',58,88],
+  ['marina','Marina',24,43],['surfSchool','Surf School',86,43],['rentals','Beach Rentals',59,35],
+  ['rings','Ring Toss',43,53],['bay1','Fishing pier',46,76],['vaultlive','The Vault',22,60],['redBoat','Red boat',58,88],
   ['atvTrack64','ATV track',15,24],['light64','Lighthouse',84,91]
  ]],
  ['Pier',[-33,58,66,94],[
@@ -20,13 +21,13 @@ const pages=[
   ['cans','Can Knockdown',18,24],['market','Pier Supply',70,27],
   ['hoops','Hoop Shot',18,38],['bait','Bait & Tackle',84,39],
   ['laser','Laser Challenger',18,52],['trainer','Pet Trainer',78,53],
-  ['wheel516','Prize Wheel',18,66],['itemwheel517','Item Wheel',18,80],['vaultlive','The Vault',79,68],['bay1','Fishing pier',80,92]
+  ['wheel516','Prize Wheel',79,66],['itemwheel517','Item Wheel',79,80],['vaultlive','The Vault',18,66],['bay1','Fishing pier',18,92]
  ]],
  ['Beach',[-98,-9,194,121],[
   ['atvShop','ATV Rentals',15,11],['sand','Sand contest',41,12],['tiki','Tiki Bar',72,11],
-  ['quad','ATV pickup',12.5,27],['volley64','6v6 Volleyball',37.5,29],['coconut64','Coco #4 · Palm',87.5,26],
-  ['mackGuide','Mack',13,43],['kaiGuide','Kai',40,43],['surfSchool','Surf School',62.5,33],
-  ['marina','Marina',13,58],['rentals','Beach Rentals',87,42],['surfLaunch','Surf launch',85,71],
+  ['quad','ATV pickup',12.5,27],['volley64','4v4 Volleyball',37.5,29],['coconut64','Coco #4 · Palm',87.5,26],
+  ['mackGuide','Mack',13,43],['kaiGuide','Kai',62.5,43],['rentals','Beach Rentals',62.5,29],
+  ['marina','Marina',13,58],['surfSchool','Surf School',87,42],['surfLaunch','Surf launch',85,71],
   ['skiLaunch','Jet skis',13,74],['surfWest','Board hire',55,72],['kayakLaunch','Kayaks',54,55],
   ['mooredBoat','Fishing boat',17,90],['sailboat','Sailboat',89,56]
  ]],
@@ -50,7 +51,7 @@ const directory=[
 const names={
  beachEast:'East beach',beachWest:'West beach',beachFarWest:'Far west beach',bait:'Bait & Tackle · Marlow',market:'Pier Supply · Pip',
  trainer:'Pet Trainer · Rosie',tiki:'Tiki Bar · Coco',arena:'The Arena · Coach Rook',ebike:'E-Bike Rentals · Shore Street',marina:'Marina · Jet skis & boats',
- rentals:'Beach Rentals · Tubing, parasailing & more',surfSchool:'Surf School · Boards',surfWest:'Board pickup · Beach Rentals',surfLaunch:'Surf launch · Kai’s lessons',coconut64:'Coconut palm · Coco #4',
+ rentals:'Beach Rentals · Tubing, parasailing & more',surfSchool:'Surf School · Boards',surfWest:'Rental board pickup · Past Surf School',surfLaunch:'Surf launch · Kai’s lessons',coconut64:'Coconut palm · Coco #4',
  atvTrack64:'ATV track · Start & finish'
 }
 function el(tag,cls,t=''){
@@ -75,8 +76,8 @@ function atlas(box){
  [-85,-64,-43,-22,0,22,43,65,86].map(x=>house(x,-34)).join('')+
  '<g stroke="#8f5c36" stroke-width=".5" fill="url(#plank64)"><path d="M-2-4H2V59H3V66H8.35V96H3V101H-3V96H-8.35V66H-3V59H-2Z"/><circle cx="0" cy="109" r="10"/><path d="M-2 118.5H2V138.34H11V143.34H-11V138.34H-2Z"/>'+
  marinaFloors.map(deck).join('')+
- '<path d="M20-1H24V16H44.2V47H41.4V36.36H24V47H20V36.36H2V33.56H20V19H2V16H20ZM24 19V33.56H41.4V19Z" fill-rule="evenodd"/></g>'+
- '<g fill="#ffe7ae" stroke="#c86635" stroke-width=".56"><rect x="-47.5" y="14" width="12" height="24"/><path d="M-48 26H-35" stroke="#154064" stroke-width=".94"/></g>'+
+ paths.map(deck).join('')+'</g>'+
+ '<g fill="#ffe7ae" stroke="#c86635" stroke-width=".56">'+courts.map(([x,z])=>'<g transform="translate('+x+' '+z+')"><rect x="-6" y="-12" width="12" height="24"/><path d="M-6.5 0H6.5"  stroke="#154064" stroke-width=".94"/></g>').join('')+'</g>'+
  sandDisplays.map(([x,z],i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i?1.65:2.15)+'" stroke="#97673a" stroke-width=".42" fill="#fff2ac"/>').join('')+
  [wheelStand,itemWheelStand,vaultCenter].map(({x,z},i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i===2?2.4:1.7)+'" fill="'+['#d95843','#198495','#213e75'][i]+'" stroke="#ffe08e" stroke-width=".6"/>').join('')+
  boat(moor.x,moor.z,'#286784',moor.yaw)+boat(missionSea.recovery.x,missionSea.recovery.z,'#d43734',-.52)+boat(houseboat.x,houseboat.z,'#148882',houseboat.yaw)+
@@ -84,7 +85,7 @@ function atlas(box){
  flags.map(([x,z])=>'<path transform="translate('+x+' '+z+')" fill="#e63732" stroke="#fff3cc" stroke-width=".53" d="M0 0V-5H4L3-3.5 4-2H0Z"/>').join('')+
  '<circle cx="0" cy="109" r="4" fill="#f3d78c" stroke="#765331" stroke-width=".65"/>'+
  [[-3.7,69],[3.7,69],[-3.7,77],[3.7,77],[-3.7,85],[3.7,83],[-3.7,93],[3.7,93]].map(([x,z],i)=>'<rect x="'+(x-1.8)+'" y="'+(z-2.4)+'" width="3.6" height="4.8" rx=".65" fill="'+['#ba504b','#654983','#168e86','#9f6745'][i%4]+'" stroke="#fff4c7" stroke-width=".4"/>').join('')+
- [[-69,35.5],[-49.1,58.65],[-69.5,55.2],[rentals.x,rentals.z],[22,11],[22,47]].map(([x,z])=>house(x,z)).join('')+
+ [[-69,35.5],[-49.1,58.65],[-69.5,55.2],[rentals.x,rentals.z],[22,11],[schoolSpot.x,schoolSpot.z]].map(([x,z])=>house(x,z)).join('')+
  dunePalms.map(([x,z])=>'<use href="#palm64" x="'+x+'" y="'+z+'"/>').join('')+
  '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+trace(dirt)+'" stroke="#9a6345" stroke-width="9"/><path d="'+trace(dirt)+'" stroke="#ffd17d" stroke-width=".9" stroke-dasharray="3 3"/><path d="M-107 37L-89 23" stroke="#663f30" stroke-width="8"/><path d="M-107 37L-89 23" stroke="#e6ad64" stroke-width="6"/>'+
  '<path d="M44 81q24 4 45 0M44 98q27 4 50 0M43 116q27 4 55 0" stroke="#b1ffef" stroke-width="1.3"/></g>'+
@@ -148,7 +149,7 @@ export function chart(s,{pick,title,area,extra,tourAction}){
     if(u!==x||v!==y)me.classList.add('edge64')
    }
   }
-  if(i===4)list.append(el('p','trackNote64','Orange dots mark ATV jumps. Choose Beach Rentals for Hot Dog tubing and parasailing, visit the marina for jet skis and cruisers, or ride an e-bike from Shore Street.'))
+  if(i===4)list.append(el('p','trackNote64','Orange dots mark ATV jumps. Choose Beach Rentals for InnerTube and parasailing, visit the marina for jet skis and cruisers, or ride an e-bike from Shore Street.'))
   for(const [n,[title,places]] of directory.entries()){
    if(i&&n!==i-1)continue
    const group=el('section','group64')

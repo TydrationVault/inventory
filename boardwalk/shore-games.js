@@ -1,6 +1,6 @@
 // All scenery uses the coast texture atlas. Reuse the repeated trim and
 // geometry on each beach without adding lights, shadows or frame updates.
-import {courts,courtYaw,courtBenches,duneCenters,dunePalms,driftwood,duneLogs} from './shore-layout.js';
+import {courts,courtYaw,courtBenches,grassIslands688,duneCenters,dunePalms,driftwood,duneLogs} from './shore-layout.js';
 import {sandRise} from './coast-tide.js';
 
 import {hubBoxes,hubRoofs,paths,cabins,umbrellas} from './hub-layout.js';
@@ -155,11 +155,11 @@ function sunbleachedLog(b){
 }
 // Keep low grasses out of doorways, gaming surfaces and planks.
 const noGrass=[...paths,...solids.filter(q=>q[4]<.59&&q[2]<60&&q[3]>0),
- ...courts.map(([x,z])=>[x-4.12,x+4.12,z-8.12,z+8.12])];
+ ...courts.map(([x,z])=>[x-6.25,x+6.25,z-12.25,z+12.25])];
 const onSand=(x,z)=>!noGrass.some(([l,r,t,b])=>x>l-.22&&x<r+.22&&z>t-.22&&z<b+.22);
 export function sportsAndDunes(kit,tuft){
  checkPlacements();
- const west=kit.build('Beach walk • 6v6 volleyball');
+ const west=kit.build('Beach walk • 4v4 volleyball');
  for(const [x,z] of courts)west.repeat('Beach volleyball nets and lines',x,0,z,courtYaw,court,[1.5,1,1.5]);
  for(const [x,z,a] of courtBenches)west.repeat('Courtside timber benches',x,0,z,a,courtBench);
  west.finish();
@@ -169,7 +169,12 @@ export function sportsAndDunes(kit,tuft){
  };
  for(const [x,z,a,k] of dunePalms)add('Coconut palms',x,z,a,fanPalm,k);
  for(const [x,z,a,k] of driftwood)add('Salt-worn driftwood',x,z,a,sunbleachedLog,k);
- // Grass is planted only in compact collars. Keep Coco’s climb and
+ // Compact clusters of varied height grow in the lee of driftwood.
+ for(const [j,[x,z,k]] of grassIslands688.entries())for(let i=0;i<6;i++){
+  const a=2.39996*i+1.32*j,d=k*Math.sqrt(i/6);
+  add('Sea oats',x+d*Math.cos(a),z+.69*d*Math.sin(a),a,tuft,k*(1-.086*i))
+ }
+ // Grass is planted in compact collars around the palms. Keep Coco’s climb and
  // pickup clear on the seaward side of the two matching beds.
  for(const [x,z] of dunePalms){
   for(let i=0;i<5;i++){

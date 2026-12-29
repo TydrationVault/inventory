@@ -43,7 +43,39 @@ function footing(b){
 // Open sky between two swept induction rails. No lintel crosses
 // the safe's drop path. The full front edge stays behind the screen,
 // even when its far edge swings toward the rail at an oblique angle.
+// A closed, bevelled shell faces the horizon. The inset dial is on
+// the seaward face and the opening case remains free to descend.
+function seawall688(b){
+ const edge='metal:#254065',seam='glow:#18c9ff';
+ const outline=[[0,.65],[2.48,.65],[2.78,1.56],[2.78,3.79],[2.32,4.42],[1.67,4.64],[0,4.64]];
+ for(const side of both){
+  const pt=(i,z)=>[outline[i][0]*side,outline[i][1],z];
+  for(let i=0;i<outline.length-1;i++){
+   for(const z of [-1.62,-1.38])b.tri([side*.82,2.59,z],pt(i,z),pt(i+1,z),i%2?navy:dark);
+   b.quad(pt(i,-1.62),pt(i+1,-1.62),pt(i+1,-1.38),pt(i,-1.38),edge);
+   if(i>0)b.tube(...pt(i,-1.632),...pt(i+1,-1.632),.034,.034,gold,7)
+  }
+  b.tri([side*.82,2.59,-1.62],pt(6,-1.62),pt(0,-1.62),dark);
+  b.tri([side*.82,2.59,-1.38],pt(6,-1.38),pt(0,-1.38),navy);
+  for(const [y,len] of [[2.13,.52],[2.38,.72],[2.63,.89],[2.88,.72],[3.13,.52]]){
+   const x=side*(1.53+len*.5);
+   b.box(x,y,-1.648,len,.163,.056,edge);
+   b.box(x,y,-1.681,len-.06,.052,.034,seam)
+  }
+  for(const y of [1.59,3.80])b.box(side*1.874,y,-1.23,1.543,.135,.48,edge)
+ }
+ for(const [z,r,m] of [[-1.70,1.406,edge],[-1.738,1.307,gold],[-1.782,1.24,dark],[-1.82,1.074,blue],[-1.85,1.013,navy]])
+  circle(b,0,2.63,z,.086,r,r,m,48);
+ b.torus(0,2.63,-1.867,1.089,.038,seam,0,0,0,48);
+ for(let i=0;i<16;i++){
+  const a=i*tau/16;
+  circle(b,1.174*sin(a),2.63+1.174*cos(a),-1.818,.067,.036,.041,i%4?gold:seam,6)
+ }
+ circle(b,0,2.83,-1.892,.058,.358,.35,gold,32);
+ b.quad([-.163,2.65,-1.881],[.163,2.65,-1.881],[.307,2.04,-1.881],[-.307,2.04,-1.881],gold)
+}
 function gate(b,personal){
+ if(!personal)seawall688(b);
  const ion='glow:#29ceff',goldRay='glow:#ffbd32',alloy='metal:#3a586c',black='metal:#0a1c35';
  const lane=(p,q,r,R,m)=>b.tube(...p,...q,r,R,m,8);
  for(const sign of both){

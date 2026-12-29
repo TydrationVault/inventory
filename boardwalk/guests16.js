@@ -37,7 +37,7 @@ const sandWalks673=[
   m.walk=1;m.browse=0;m.phase=u
  }}
 });
-const count=itineraries.length+hubTrips.length+stops.length+12*courts.length+families64.reduce((n,f)=>n+f.length-1,0)+sandWalks673.length;
+const count=itineraries.length+hubTrips.length+stops.length+8*courts.length+families64.reduce((n,f)=>n+f.length-1,0)+sandWalks673.length;
 const choices=[0,1,2,4,5,6,3,7,8];
 const capacity=Math.ceil(count/choices.length);
 function volleyball(b){
@@ -82,7 +82,7 @@ export function visitors16(scene,signal,speech,requestVault){
  });
  const games=courts.map(([x,z],index)=>{
   const ball={};
-  for(let i=0;i<12;i++)actor({x,z,ball,team:i,topic:'playBall'},(i<6?0:1)+2*index);
+  for(let i=0;i<8;i++)actor({x,z,ball,team:i,topic:'playBall'},(i<4?0:1)+2*index);
   return {ball,x,z}
  });
  signal.addEventListener('abort',()=>{

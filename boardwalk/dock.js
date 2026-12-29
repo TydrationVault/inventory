@@ -4,9 +4,9 @@ import {pierPlan,compassZ,launchPost as post} from './layout.js?v=0728212e06';
 export const centerZ=compassZ, radius=10, walkRadius=radius-.70, pileR=radius-.52;
 export const railR=radius-.19, steps=50, turn=2*Math.PI/steps;
 // Globe garlands attach to slim wooden uprights along the outside rail.
-// The centre stays open above the compass and the two ladder exits.
-const hooks=[4,8,13.8,19.4,22.4];
-const anchors=[...hooks,...hooks.slice().reverse().map(i=>steps-i)];
+// The centre stays open above the compass and the left ladder exit.
+// Place the posts between cabinets, clear of the ladder and behind the new vault.
+const anchors=[4,6.1,11,14,18.9,22.4,27.6,30.4,33.35,41.65,43.8,46];
 export const polar=(r,a,y)=>[r*Math.sin(a),y,centerZ-r*Math.cos(a)];
 // Six positions on the outside of the fishing T. Keep the two retired
 // IDs as aliases so saved quests and in-flight receipts remain valid.
@@ -24,11 +24,11 @@ export const stringAnchors=anchors.map(i=>polar(railR,i*turn,pierY+5.89));
 const rad=Math.PI/180;
 const planterR=radius-1.017;
 export const seatR=radius-.90,seatArc=8.13*rad;
-export const curvedSeats=[-63.55,-39.15,39.15,63.55].map(d=>{
+export const curvedSeats=[-39.15,33.7].map(d=>{
  const arc=d*rad,[x,y,z]=polar(seatR,arc,pierY);
  return {kind:'bench',label:'Sit by the compass',x,y,z,arc}
 });
-export const planterPositions=[-75.8,-51.35,-27.45,27.45,51.35]
+export const planterPositions=[-51.35,-27.45,45.6]
  .map(d=>polar(planterR,d*rad,pierY));
 export function roundSeat(p){
  if(Math.abs(p.y-pierY)>.14||p.z<100||p.z>108.5)return;

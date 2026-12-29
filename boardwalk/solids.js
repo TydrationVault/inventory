@@ -11,10 +11,10 @@ import {bay,parked} from './garage-layout.js';
 // X bounds, Z bounds, bottom, top in metres. Only explicit seventh-field
 // surfaces admit a landing. Keep tall scenery, NPCs, and boundaries solid.
 // One dimension for the taper, guardrails, gateway, and walk boundary.
-// The iron posts are centred on the handrail where it crosses the arch.
+// Rail ends meet the gateway at dedicated brass ferrules.
 export const entranceWidth=beachWidth;
 const gateBase=rampHeight(gateZ);
-export const pierGate={z:gateZ,x:3,sill:gateBase+5.18};
+export const pierGate={z:gateZ,x:3,span:3.72,sill:gateBase+5.52};
 const {x:gx,z:gz,sill}=pierGate;
 const streetBench=x=>[
  [x-.9,x+.9,-17.235,-16.75,0,.45,'wood'],
@@ -113,9 +113,13 @@ export default [
 export const roofs=[
  ...amenityRoofs,
  // Lintel and corner knees only. Keep the space below the arch open.
- [-gx-.315,gx+.315,gz-.325,gz+.325,sill-.084,sill+2.465],
+ [-pierGate.span-.09,pierGate.span+.09,gz-.41,gz+.41,sill-.09,sill+2.71],
  ...wayposts.map(x=>[x-1.24,x+1.24,-17.306,-17.094,2.238,3.482]),
- ...[-1,1].map(s=>[s*gx-.74,s*gx+.74,gz-.12,gz+.12,sill-1.35,sill]),
+ ...[-1,1].flatMap(s=>[
+  [s*gx-.49,s*gx+.49,gz-.13,gz+.13,sill-1.355,sill],
+  [s*gx-1.02,s*gx+1.02,gz-.13,gz+.13,sill-.58,sill],
+  [s*gx-1.405,s*gx+1.405,gz-.13,gz+.13,sill-.26,sill]
+ ]),
  // Bandstand and street canopies
  [-56.91,-51.09,-16.86,-11.04,4.2,8.3],
  ...restShades,

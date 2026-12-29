@@ -319,6 +319,17 @@ for(const {z,half,from,to,risers:n} of stairPairs)for(const s of [-1,1])for(let 
  cameraBoxes.push([Math.min(a,b),Math.max(a,b),z-half,z+half,.01,pierY*(1-(i+.5)/n)])
 }
 export const quadRamps=ramps518;
+// Gradually lower a high chase camera before the viewing ray meets
+// the illuminated lintel. Preserve horizontal orbit and the user's pitch.
+export function gateEye688(focus,eye,radius){
+ const {z,sill}=pierGate;
+ if(focus.y<2.94||focus.y>sill-.46||Math.abs(focus.x)>4.45||
+    Math.abs(focus.z-z)>radius+3.5||eye.y<=sill-.68)return;
+ const low=Math.min(focus.z,eye.z),high=Math.max(focus.z,eye.z);
+ const gap=Math.max(0,z-high,low-z);
+ const q=Math.min(1,Math.max(0,(3.35-gap)/2.6));
+ eye.y+=(sill-.68-eye.y)*q*q*(3-2*q)
+}
 export function fraction(a,b,pad=.13,under=false){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
  const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;

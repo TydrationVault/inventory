@@ -58,16 +58,16 @@ export const tourStops=[
   'Jump low beams, crouch under high ones and sidestep the columns. Each wave gets faster. Earn 3 tickets per wave and 5 extra every fifth wave.',
   shot(laserStand.x-laserStand.s*3,pierY+1.12,laserStand.z-laserStand.c*3,laserStand.yaw,9.7,.45,6),'Up to 240 tickets'),
  stop('itemwheel517','Item Wheel','Nine wheel exclusives',
-  'Find the Item Wheel on the right of the compass, beside the Prize Wheel. Spin for free every three hours. The orange slice wins the Solar Jackpot Crown. Every spin is random and repeats are possible.',
+  'Find the Item Wheel left of the compass, past the swim ladder. Spin for free every three hours. The orange slice wins the Solar Jackpot Crown. Every spin is random and repeats are possible.',
   shot(itemWheelStand.x,pierY+2.04,itemWheelStand.z,itemWheelStand.yaw,6.4,.46,6.2),'2% grand prize'),
  stop('wheel516','Prize Wheel','A free spin every three hours',
-  'Face the fishing pier. The Prize Wheel is on your right. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
+  'Face the fishing pier. The Prize Wheel is on your left, before the swim ladder. Every spin wins 25, 50 or 100 tickets. Check the countdown for your next turn.',
   shot(wheelStand.x,pierY+2.04,wheelStand.z,wheelStand.yaw,6.4,.46,6.2),'Free spin'),
  stop('prizes','Prize Shop','Climb seven prize levels',
   'Spend tickets on prizes in order or choose individual outfits. Open Skill capes to see each challenge and what you still need to earn.',
   kiosk('prizes'),'Ticket rewards'),
  stop('vaultlive','The Vault','Put on a show',
-  'Open a vault at the gold stage. The first player gets the spotlight for up to 10 minutes. Others can open privately. Press Open Next to keep going. Legendary and Mythic drops start a dance.',
+  'Open a vault at the blue and gold stage right of the compass. The first player gets the spotlight for up to 10 minutes. Others can open privately. Press Open Next to keep going. Legendary and Mythic drops start a dance.',
   stage),
  stop('inventory','The Vault','Choose what to sell',
   'Open your collection here or from your bag. Look for the Premium badge to find items you can sell for tickets. Check the payout before confirming.',
@@ -83,7 +83,7 @@ export const tourStops=[
   shot(mark.x,pierY+.36,mark.z,mark.yaw,5.4,4.25,4.5)),
  stop('surfer','Kai · Quest 1','Find Kai’s compass',
   'Meet Kai by the surfboards. Carry a board to the gold ring and launch. Paddle to the red boat, grab his compass and swim back to Kai.',
-  shot(22.98,1.44,44.7,pi-.31,8.63,1.96,7.3),'100 tickets'),
+  shot(43.78,1.44,44.7,pi-.31,8.63,1.96,7.3),'100 tickets'),
  stop('sailboat','Kai · Quest 2','Patch the sail',
   'Take a patch from Kai. Walk to the small sailboat on the sand. Choose Patch sail beside the mast and tell Kai you fixed it.',
   shot(74.7,1.65,58.8,pi-.51,9,2.4,8.6),'150 tickets'),
@@ -91,7 +91,7 @@ export const tourStops=[
   'Launch the repaired sailboat by the mast. Steer through three gold pennants around the striped beacon. Mark Mack’s lost gear and sail home.',
   shot(missionSea.buoy.x,1.36,missionSea.buoy.z,pi-.41,9.25,2.72,10.28),'350 tickets'),
  stop('rentals','Beach Rentals','Ride the shoreline',
-  'At Beach Rentals, try Hot Dog tubing or parasailing solo or with a friend. Rent a kayak or surfboard here. Visit the marina for jet skis and four-seat cruisers. ATVs are at the track garage. Mack’s mission rides are free.',
+  'At Beach Rentals, try InnerTube or parasailing solo or with a friend. Rent a kayak or surfboard here. Visit the marina for jet skis and four-seat cruisers. ATVs are at the track garage. Mack’s mission rides are free.',
   shot(rentals.x,1.91,rentals.z,Math.PI,11.1,1.37,10.2)),
  stop('buoys','Mack · Quest 1','Light the way',
   'Meet Mack at the tower on the far side of the marina. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
@@ -155,7 +155,7 @@ const firstTrip=[
   'Move with WASD and drag to steer. Hold Shift + W for 3 seconds to auto-run. Tap W or Shift to stop. Press E to interact.',gate),
  stop('surfer','First steps  /  2 of 2','Meet Kai on the beach',
   (pad,touch)=>'Follow the gold arrow to the surfboards. '+(pad?'Press {interact}':touch?'Tap Talk to Kai':'Press E')+' to start the errand. Earn tickets on the pier, spend 10 on sail twine and bring it back for 15. Check Map for your next stop.',
-  shot(43.39,1.09,14.4,.38,4.48,.89,4.03))
+  shot(45.7,1.19,43.8,pi-.18,5.48,1.35,4.83))
 ];
 export function tourPanel(host,close,finish){
  const starting=host.dataset.trip==='first';

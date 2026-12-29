@@ -151,8 +151,8 @@ const idOf=p=>String(p?.id??'');
 const angle=v=>Number.isFinite(v)?v:Math.PI;
 export function prizeWheelArrival(slot=0){
  const order=Math.abs(Math.trunc(slot)||0)%13;
- const offset=[0,-.59,.59,-1.18,1.18][order%5];
- const [x,z]=wheelStand.at(offset,1.67+.57*Math.floor(order/5));
+ const offset=order>=10?-(order-10)*.59:[0,-.59,.59,-1.18,1.18][order%5];
+ const [x,z]=wheelStand.at(offset,1.15+.51*Math.floor(order/5));
  return {x,z,yaw:Math.atan2(wheelStand.x-x,z-wheelStand.z)};
 }
 function prepare(p){
@@ -724,6 +724,19 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    catch(e){dive?.end(false);reject(e)}
   })
  }
+ let clearAt688=0,launchGlyph688;
+ // Keep the catapult marker out of the close-up only, including on tall screens.
+ function focus688(){
+  launchGlyph688??=scene.getObjectByName('Catapult • launch hologram');
+  if(!launchGlyph688?.visible)return;
+  launchGlyph688.visible=false;
+  const prior=restore517;
+  restore517=()=>{launchGlyph688.visible=true;prior?.()}
+ }
+ signal.addEventListener('abort',()=>{
+  spin?.done();spin=null;
+  for(const event of spinQueue.splice(0))event.done()
+ },{once:true});
  function nearWheel11(){
   return !dead&&!room&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<29
  }
@@ -739,18 +752,26 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   if(!local){
    // Require the room's latest position at the wheel. A repeated snapshot
    // lets us recover if the actor or its movement arrived out of order.
-   if(room||!present(a)||a.touring||now<a.nextWheel11||
+   if(room||spinQueue.length>=9||!present(a)||a.touring||now<a.nextWheel11||
       !(Math.hypot(a.target.x-wheelStand.x,a.target.z-wheelStand.z)<5))return;
    a.nextWheel11=now+20000
   }
   const event={a,slot,start:now-age,last:0};
-  return new Promise(resolve=>{event.done=resolve;if(spin)spinQueue.push(event);else spin=event})
+  return new Promise(resolve=>{event.done=resolve;if(!spin)spin=event;else if(local)spinQueue.unshift(event);else spinQueue.push(event)})
  }
  function perform517(){
   if(wheel516)wheel516.userData.spinning=!!spin;
 
-  if(!spin)return false;
+  if(!spin){
+   if(clearAt688&&performance.now()>=clearAt688){clearAt688=0;wheel516.userData.announce688()}
+   return false
+  }
   const {a,slot,start}=spin,local=a===player;
+  if(!spin.announced688){
+   spin.announced688=true;
+   wheel516.userData.announce688(a.username||'Player',slot);
+   if(local)send518({t:'spin517',slot})
+  }
   const seconds=(performance.now()-start)*.001;
   const f=clamp((seconds-1.12)/6.5,0,1),pull=clamp((seconds-.78)/.34,0,1);
   const step=Math.PI/6,end=(84-slot)*step;
@@ -759,6 +780,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   const peg=Math.floor(angle/step+.5);
   if(peg!==spin.last&&Math.hypot(m.x-wheelStand.x,m.z-wheelStand.z)<9&&!room){audio.wheel516(0);spin.last=peg}
   if(seconds>7.75){
+   wheel516.userData.announce688(a.username||'Player',slot,true);
+   clearAt688=performance.now()+4800;
    spin.done();spin=spinQueue.shift()||null;if(spin)spin.start=performance.now();
    return false
   }
@@ -775,6 +798,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    restore517=()=>{restoreItem();prior?.()};return
   }
   if(!spin||spin.a!==a||room)return;
+  if(a!==player&&Math.hypot(a.target.x-wheelStand.x,a.target.z-wheelStand.z)>5)return;
   const age=(performance.now()-spin.start)/1000;
   if(age>=7.75)return;
   const to=clamp(age/.51,0,1),side=clamp((age-1.12)/.77,0,1),back=clamp((age-7.19)/.56,0,1);
@@ -1371,8 +1395,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(Math.abs(offset)>.001){
     B.x+=c*offset;B.z+=s*offset;D.x+=c*offset;D.z+=s*offset
    }
-   // The beach crossing is at grade. Trace against the actual steps
-   // and arch below. Only the ATV bridge still has a low roof on land.
+   if(!room&&!surf.wet)street.gateEye688(D,B,radius);
+   // The ATV overpass has a second, lower camera clearance.
    if(!room&&p.x< -64&&p.z<48&&D.y<3.32){
     const [u,v]=bridgeUV(p.x,p.z);
     const fade=clamp((14-Math.max(Math.abs(u),Math.abs(v)))/7,0,1);
@@ -1467,13 +1491,16 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }else if(tools173.camera()){
     player.pivot.visible=true;projectViews(dt);tags();bubbles()
    }else if(!tour&&!room&&!current&&itemStage517.camera()){
+    focus688();
     player.pivot.visible=true;
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(show517&&!tour&&!room&&!current){
-    const range=Math.max(5.87,2.35*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72);
-    const [wx,wz]=wheelStand.at(1.05,range);cam.position.set(wx,pierY+2.02,wz);cam.lookAt(wheelStand.x,pierY+1.97,wheelStand.z);cam.updateMatrixWorld();player.pivot.visible=true;
+    focus688();
+    const range=Math.max(5.87,2.50*cam.zoom/(Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect))+.72);
+    const [wx,wz]=wheelStand.at(.18,range);cam.position.set(wx,pierY+3.05,wz);cam.lookAt(wheelStand.x,pierY+2.14,wheelStand.z);cam.updateMatrixWorld();player.pivot.visible=true;
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!tour&&vaultStation.camera(dt)){
+    focus688();
     for(const a of crowd){if(a.tag)a.tag.style.display='none';a.anchor=null;a.pivot.visible=true}
     layoutSpeech(crowd,width,height,[])
    }else if(tour){
@@ -1554,7 +1581,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   scene.userData.find25=()=>supplies25('treasure');
   tools173=shoreTools({job517,scene,cam,root,canvas,signal,player,others,m,input,audio,surface,report:notice173,owner173,send518,landAvatar14,
    available:flying=>!dead&&!watch518?.active&&!town?.amenities?.observing&&!paused&&!current&&!tour&&!room&&(!job||job.action==="dig")&&!arcade&&!player.air.flying&&!player.kind&&(surf?.sea.lower||!surf?.wet&&surf?.pose==='idle'||flying&&surf?.sea.wet&&!surf.sea.diving&&!surf.sea.climbing&&surf.sea.depth<.05)&&!town?.entering&&!window.hall516?.inside});
-  itemStage517=mountItemWheel517({scene,signal,player,others,m,audio,cam,onPier:()=>!dead&&!room&&!window.hall516?.inside});
+  itemStage517=mountItemWheel517({scene,signal,player,others,m,audio,cam,send688:send518,onPier:()=>!dead&&!room&&!window.hall516?.inside});
   for(const p of players)upsert(p);
   // Progress reports completed stages. No timer is used to guess bytes transferred.
   const task=(promise,weight)=>promise.then(result=>{signal.throwIfAborted();report(weight);return result});

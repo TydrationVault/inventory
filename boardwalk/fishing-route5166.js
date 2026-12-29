@@ -15,13 +15,18 @@ export const marinaFloors=[
  [marinaR,moor.x+bridgeEnd,moor.z-.94,moor.z+.94]
 ];
 // The floating display hulls use the same sizes as their water exclusions.
-// [type, x, z, yaw direction, scale] leaves two open slips for expansion.
+// [type,x,z,direction,scale,accent]. Leave the rental berths at (-35.8,75.525)
+// and (-50,94.575), as well as the charter approach, unobstructed.
 export const mooredFleet=[
- ['wake',-50,69.175,-1,1.18],['sail',-49.75,75.525,-1,1.31],
- ['wake',-50.1,81.875,1,1.12],['sail',-49.38,88.225,-1,.99],
- ['sail',-35.9,69.175,1,1.28],['wake',-35.5,81.875,1,1.34],['sail',-35.92,88.225,-1,1.2]
+ ['ski',-51.77,69.175,-1,1,0xf26729],['ski',-47.84,69.175,-1,1,0x00bfbc],
+ ['sloop',-49.75,75.525,-1,1.12,0x086f95],['sport',-50,81.875,-1,1.22,0xeb513d],
+ ['sail',-49.38,88.225,-1,.99],['cabin',-35.9,69.175,1,1.17,0x115584],
+ ['wake',-35.5,81.875,1,1.24],['sloop',-35.92,88.225,1,1.04,0xe05d36]
 ];
-export const marinaHulls=mooredFleet.map(([,x,z,,k])=>[x-1.95*k,z,x+1.95*k,z,1.12*k]);
+export const marinaHulls=mooredFleet.map(([type,x,z,,k])=>{
+ const ski=type==='ski',half=(ski?1.014:2.05)*k;
+ return [x-half,z,x+half,z,(ski?.56:1.12)*k]
+});
 export const hullWidth=z=>{
  const q=Math.max(0,(z-moor.bow+2.913)/2.913);
  return 1.976*Math.sqrt(Math.max(.017,1-q*q))-.142*Math.max(0,1-(z-moor.stern)/.85)

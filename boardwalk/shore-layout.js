@@ -1,6 +1,6 @@
-// One regulation-shaped court with expanded run-up space for 6v6.
+// One regulation-shaped court with expanded run-up space for 4v4.
 import {footprint} from './placement.js';
-export const courts=[[-41.5,26]],courtYaw=Math.PI/2;
+export const courts=[[-36.5,30]],courtYaw=Math.PI/2;
 export const courtBenches=courts.flatMap(([x,z])=>[-1,1].flatMap(side=>
  [-1,1].map(end=>[x+8.1*side,z+6.12*end,-side*courtYaw])));
 export const sandClearings=courts.map(([x,z])=>[x-6.25,x+6.25,z-12.25,z+12.25]);
@@ -11,10 +11,30 @@ export const dunePalms=[
  [12,10,-.64,1.04],[32,10,2.5,1.04],
  [9.12,23,.75,1],[34.88,23,2.39,1],
  [9.12,39.4,1.13,1.134],[34.88,39.4,2.01,1.134],
- [56,48,.3,1.08],[74,48,2.84,1.08]
+ [56,48,.3,1.08],[74,48,2.84,1.08],
+ [-50.9,15.5,-1.48,1.07],[-48.4,14.2,1.13,.83],
+ [-22.4,19.25,.81,.98],[-24.25,39.4,1.57,1.08],
+ [-51.1,35.6,-.9,.89],[-31.6,48.9,-.3,.92]
 ];
 // Only the planted margins carry driftwood, away from the footpaths.
-export const driftwood=[[12,8.84,0,.76],[32,8.84,Math.PI,.76]];
+export const driftwood=[
+ [12,8.84,0,.76],[32,8.84,Math.PI,.76],
+ [-51.35,17.4,.57,.68],[-24.3,18.3,-.38,.91],
+ [-53.75,29.8,-.95,1.16],[-16.15,15.54,.83,.61],
+ [-22.2,37.2,-.67,.85],[-33.8,48,.18,.74],[-10.4,42.1,-.31,.98]
+];
+// Hand-placed beds release the center of the court, benches, quest routes,
+// rescue aisle and soft sand between the courtside groups for detecting.
+export const grassIslands688=[
+ [-52.1,15.9,.84],[-46.6,15.7,.71],[-49.7,18.65,.54],[-48.6,21.3,.82],
+ [-55.1,29.1,.72],[-52.5,31.1,.63],[-50.2,34.7,.67],[-47.9,38,.61],
+ [-56.6,11.4,.85],[-42.8,12.5,.48],[-29.5,14.4,.65],[-31.8,13.7,.52],
+ [-24.7,19.4,.84],[-21.2,18.3,.54],[-23.8,26.3,.74],[-25.2,27.2,.47],
+ [-19.9,29.6,.62],[-17.5,15.25,.87],[-13.3,14,.53],[-10.8,25.6,.6],
+ [-23.75,36.9,.77],[-22.4,39.7,.69],[-25.6,40.2,.43],[-17.4,40.1,.65],
+ [-11.83,41.8,.72],[-9.6,43,.62],[-35.2,47.6,.76],[-30.4,49.26,.63],
+ [-27.35,54.6,.67],[-7.4,51.1,.56],[-60.2,42.4,.77],[-49.7,46,.68]
+];
 export const shoreSolid=[],boundaryStrips=[];
 for(const [x,z] of courts){
  shoreSolid.push([x-6.46,x+6.46,z-.066,z+.066,.88,2.443]);

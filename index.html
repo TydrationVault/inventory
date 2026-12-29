@@ -11,25 +11,38 @@ else if(request.has("store")){try{sessionStorage.setItem("bw6.returnShop",reques
 else if(request.has("login"))location.replace("game.html?signin6=1");
 </script>
 <style>
-*{box-sizing:border-box}html{background:#031627;color:#fff9ee;font:16px/1.45 system-ui,sans-serif;color-scheme:dark}body{margin:0}main{min-height:100svh;display:flex;flex-direction:column;isolation:isolate;position:relative;overflow:hidden;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box}html{background:#031627;color:#fff9ee;font:16px/1.45 system-ui,sans-serif;color-scheme:dark}body{margin:0}main{min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;isolation:isolate;position:relative;overflow:hidden;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom))}
 .sky,main:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:49% 40%;z-index:-2}
-main:after{content:"";z-index:-1;background:linear-gradient(#051f3da8,#05203922 37%,#061b3100 45%,#07162791 65%,#041428 98%)}
+main:after{content:"";z-index:-1;background:radial-gradient(ellipse at 50% 49%,#061c36a3,transparent 58%),linear-gradient(#031a34ab,#0320390d 26%,#071b3112 47%,#09192b80 69%,#041428 99%)}
 header,footer,nav{display:flex;align-items:center;gap:12px;justify-content:space-between}header,footer{flex-wrap:wrap;font-size:14px}
 header img{width:34px}header strong{letter-spacing:2px;font-size:12px}header span{display:flex;align-items:center;gap:8px}
-h1{margin:5svh auto auto;filter:drop-shadow(0 6px 16px #00101e80)}h1 img{width:min(86vw,820px);display:block}
-section{display:grid;justify-items:center;gap:12px;padding:18svh 0 6svh;text-align:center}section p{font-weight:550;text-shadow:0 2px 3px #031527;margin:0}
+h1{margin:max(0px,calc(30svh - 64px)) auto 0;filter:drop-shadow(0 5px 12px #180d06b3)}
+h1 img{width:min(87vw,102svh,860px);display:block;clip-path:polygon(0 17%,26% 17%,26% 0,100% 0,100% 100%,0 100%)}
+.intro{font-size:clamp(18px,2.65svh,26px);line-height:1.4;font-weight:600;letter-spacing:.005em;margin:clamp(10px,2svh,22px) auto 0;text-align:center;color:#fffdf5;max-width:37em;text-wrap:balance;text-shadow:0 2px 4px #021224,0 1px 12px #021224,0 1px 28px #021224}
+section{display:grid;justify-items:center;gap:18px;padding:4svh 0 6svh;margin-top:auto;text-align:center}
+section p{font-weight:550;text-shadow:0 2px 3px #031527;margin:0;color:#f8f4e7}
 button,a{font:inherit;background:none;color:inherit;text-decoration:none;cursor:pointer;border:0;border-radius:14px;padding:9px 10px;font-weight:650}
 a:focus-visible,button:focus-visible{outline:3px solid #5ef8ff}a:hover,button:hover{text-decoration:underline}
-#play{padding:17px clamp(20px,4vw,52px);font-weight:800;font-size:clamp(19px,2.2vw,25px);border:1px solid #fff8be;color:#381e0c;background:linear-gradient(#fff1b3,#ffce4d 65%,#ffaf29);box-shadow:0 5px #a75317,0 10px 26px #061426b0;transition:transform .2s}
-#play:hover{transform:translateY(-3px);text-decoration:none}#login,dialog button{border:1px solid #b4e2ff7a;background:#09243fc9;padding:10px 19px}footer{color:#d1e8f9}dialog{width:min(92%,460px);border:1px solid #648199;border-radius:24px;padding:26px;background:#09243f;color:white}h2{margin:0 0 12px}dialog::backdrop{background:#000b}#online:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#52e7b1;margin-right:8px}
+#play{display:inline-flex;align-items:center;justify-content:center;gap:.62em;min-width:min(90vw,520px);min-height:clamp(78px,12svh,104px);padding:16px 24px;border-radius:22px;font-weight:800;line-height:1.2;letter-spacing:-.025em;font-size:clamp(23px,2.45vw,34px);border:2px solid #fff2ae;color:#351f11;background:linear-gradient(175deg,#fff5bc 0%,#ffd367 46%,#ffb52d 95%);box-shadow:inset 0 2px #ffffffe8,0 5px #ad5617,0 12px 26px #0016299e;transition:transform .18s,filter .18s}
+#play svg{width:1em;height:1em;stroke-width:2.4}
+#play:hover{transform:translateY(-3px);filter:brightness(1.07);text-decoration:none}#play:active{transform:translateY(2px)}
+#login,dialog button{border:1px solid #b4e2ff7a;background:#09243fc9;padding:10px 19px}footer{color:#d1e8f9}dialog{width:min(92%,460px);border:1px solid #648199;border-radius:24px;padding:26px;background:#09243f;color:white}h2{margin:0 0 12px}dialog::backdrop{background:#000b}#online:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#52e7b1;margin-right:8px}
 @media(prefers-reduced-motion:no-preference){.sky{animation:swell 26s ease-in-out infinite alternate}@keyframes swell{to{transform:scale(1.042)}}}
-@media(max-width:610px){h1{margin-top:10svh}footer{justify-content:center;gap:2px}nav{gap:0}header strong{letter-spacing:1px;font-size:10px}#login{padding:8px 14px}section{padding-bottom:4svh}}
+@media(max-width:810px){
+ h1 img{width:89vw}.intro{font-size:clamp(16px,4.55vw,21px);max-width:24em}
+ footer{justify-content:center;gap:2px}nav{gap:0}header strong{letter-spacing:1px;font-size:10px}#login{padding:10px 14px}
+ #play{min-width:min(89vw,480px);font-size:clamp(20px,6.05vw,29px);padding:14px 8px;gap:.42em;min-height:clamp(68px,10svh,86px);border-radius:18px}
+ section{padding-bottom:6svh}section p,footer{font-size:clamp(13px,3.6vw,16px)}footer a,footer button{min-height:44px;display:flex;align-items:center}
+}
+@media(max-height:680px){section{padding:3svh 0;gap:13px}footer{font-size:13px}.intro{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#play{transition:none}}
 </style></head>
 <body><main>
 <img class="sky" src="home/boardwalk.webp" alt="" fetchpriority="high">
 <header><span><img src="boardwalk-icon.svg" alt=""><strong>TYDRATION STUDIOS</strong></span><a id="login" href="game.html?signin6=1">Sign in</a></header>
 <h1><img src="home/boardwalk-title.webp" width="1096" style="height:auto" alt="The Boardwalk"></h1>
-<section><a id="play" href="game.html?join=1">Enter The Boardwalk</a>
+<p class="intro">Meet friends on the pier, catch a&nbsp;wave, and win prizes at the arcade.</p>
+<section><a id="play" href="game.html?join=1">Enter The Boardwalk<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
 <p>Play free. No account needed to start.</p></section>
 <footer><span id="online">Play in your browser</span>
 <nav><button id="settings">Settings</button><a href="game.html?support=1">Help</a><a href="game.html?terms=1">Terms</a></nav></footer>

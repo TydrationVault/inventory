@@ -175,23 +175,37 @@ function towel687(b,main){
  b.tube(-.39,.068,-.793,.39,.068,-.793,.073,.073,cream,10);
  for(const s of sides)b.tube(s*.274,.068,-.793,s*.321,.068,-.793,.076,.076,main,10)
 }
-function basket(b){
- const post=(y,h,r,R,m)=>b.tube(0,y,0,0,y+h,0,r,R,m,10);
- post(-.045,.56,.083,.071,teak);
- post(.012,.096,.103,.103,marine);
- post(.395,.116,.083,.083,cord);
- post(.506,.054,.093,.161,brass);
- post(.554,.25,.121,.167,lit);
- for(let i=0;i<8;i++){
-  const u=Math.sin(i*pi/4),v=Math.cos(i*pi/4);
-  b.tube(u*.133,.53,v*.133,u*.177,.826,v*.177,.014,.018,teak,5)
+// Split bamboo, dark oil cup and a basket woven over alternating canes.
+// All the torch bodies share one static instance batch.
+function torch688(b){
+ const cherry='wood:#aa5725',cane='wood:#f1bc68',honey='wood:#e59448',
+       shadow='wood:#78361e',cap='metal:#312e2b';
+ const post=(y,Y,r,R,m)=>b.tube(0,y,0,0,Y,0,r,R,m,10);
+ post(-.04,1.178,.054,.048,cane);
+ for(const y of [.28,.72,1.12]){
+  post(y-.015,y+.02,.06,.06,oak);post(y+.02,y+.03,.062,.061,blond)
  }
- post(.8,.04,.191,.19,brass);
- post(.84,.075,.211,.074,marine);
- post(.914,.035,.045,.025,brass)
+ post(1.138,1.189,.066,.066,cord);
+ post(1.39,1.786,.108,.128,shadow);
+ const at=(i,y,r)=>[r*Math.cos(tau*i/10),y,r*Math.sin(tau*i/10)];
+ for(let i=0;i<10;i++){
+  b.tube(...at(i,1.168,.049),...at(i,1.4,.109),.013,.016,i%2?cane:pine,4);
+  b.tube(...at(i,1.4,.11),...at(i,1.787,.13),.015,.017,cane,4);
+  for(let j=0;j<7;j++){
+   const y=1.402+j*.052,r=.111+j*.0032;
+   const p=(d,k)=>at(i+d,y+.024*d+k,r+(d===.5?.013:((i+j+d)%2?.028:-.002)));
+   for(const d of [0,.5])b.quad(p(d,0),p(d,.044),p(d+.5,.044),p(d+.5,0),j%3===1?cherry:honey)
+  }
+ }
+ post(1.375,1.411,.121,.121,cord);
+ post(1.766,1.799,.15,.149,cord);
+ post(1.798,1.823,.159,.159,cap);
+ post(1.823,1.884,.151,.055,iron);
+ post(1.884,1.904,.054,.054,brass);
+ post(1.904,1.942,.028,.024,cap)
 }
 function beachLink(b){
- for(const [x,z] of pathLamps)b.repeat("Rattan lamps",x,0,z,0,basket);
+ for(const [x,z] of pathLamps)b.repeat("Split bamboo • woven tiki torches",x,0,z,0,torch688);
  walkway(b,stairLink);
  for(const span of mainWalk)walkway(b,span);
  for(const [x,z] of pathStuds){

@@ -1,3 +1,6 @@
+import {Group as MarineGroup688} from './three.js?v=18a1fb25';
+import {batch as boatBatch688} from './tackle.js?v=2612271115';
+import {vehicleBody as vehicleBody688} from './coast-vehicles.js';
 import {cannonY} from './cannon-zone673.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {aim673,inside673} from './cannon-zone673.js';
@@ -13,7 +16,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const isTour=side=>side===0||side===3;
 const tubeBeach={x:32.5,z:56.8,y:0,yaw:Math.PI};
 const price=side=>side===3?250:500;
-const label=(s)=>s===3?'Hot Dog tubing':s<0?'North beach':s>0?'South beach':'Parasailing';
+const label=(s)=>s===3?'InnerTube':s<0?'North beach':s>0?'South beach':'Parasailing';
 // Advance a common, critically damped steering state. Each rider's input
 // times out independently so a lost key-up packet cannot jam the steering.
 function motion(s,age){
@@ -38,7 +41,7 @@ function motion(s,age){
     if((target+(d+k*mid)*Math.exp(-w*mid)<lip)===(u<lip))lo=mid;else hi=mid
    }
    const at=t+hi,rate=(v-w*k*hi)*Math.exp(-w*hi);
-   if(Math.abs(rate)>=.14&&at>=3&&at<=115&&at-(jumpAt??-10)>=1.65-1e-7){jumpAt=at;jumpU=lip;jumpV=rate}
+   if(Math.abs(rate)>=.14&&at>=16&&at<=127&&at-(jumpAt??-10)>=1.65-1e-7){jumpAt=at;jumpU=lip;jumpV=rate}
   }
   u=end;v=(v-w*k*dt)*e;t=next
  }
@@ -46,7 +49,7 @@ function motion(s,age){
  if(t>=ga)guest=0;
  return {u,v,age:t,host,guest,ha,ga,jumpAt:jumpAt??-10,jumpU:jumpU??0,jumpV:jumpV??0}
 }
-const ageOf=(s,now)=>clamp(120-(s.until-now)/1000,0,120);
+const ageOf=(s,now)=>clamp(150-(s.until-now)/1000,0,150);
 const css=`
 #bw:has(.ws673 .live:not([hidden])) :is(.shell18,.tracker18,.quick63,.tools65,.bw6-shop,.bw-use,.rideHUD12,.camera63,.owner20,.t14-arrow,.bw512-use,.bw-punch658,.punch658,.nav148-track,.bw-top,.bw-hint,.bw-chat,.crew20){visibility:hidden!important;pointer-events:none!important}
 .ws673,.ws673 *{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -105,30 +108,162 @@ const css=`
  .ws673 .ride675 .steer675,.ws673 .ride675 .action{bottom:max(76px,calc(60px + env(safe-area-inset-bottom)))}
 }
 `;
-// Share already loaded hull buffers and finishes, never pilot avatars,
-// active towlines or wake effects. The charter remains its own walkable boat.
-function marinaCraft(scene){
- const families={wake:scene.getObjectByName('Wakeboat'),sail:scene.getObjectByName('Parasail speedboat')};
- const fleet=mooredFleet.map(([type,x,z,face,k])=>{
-  const hull=families[type],boat=hull.clone(false);
-  for(const part of hull.children)if(part.isMesh)boat.add(part.clone(false));
-  boat.name='Marina • moored '+type;
-  boat.position.set(x,.02,z);boat.rotation.set(0,face*Math.PI/2,0,'YXZ');
-  boat.scale.setScalar(k);scene.add(boat);
+// Local +Z points to the bow. A single static batch per custom hull includes
+// its fittings and rigging. All display boats share the ocean clock.
+function displayBoat688(group,type,paint){
+ const b=boatBatch688(),sloop=type==='sloop',cabin=type==='cabin';
+ const white=0xfff9ec,pearl=0xd5e4e8,oak=0xc57c44,trim=0x683d30,navy=0x102944,
+       chrome=0xd0e5e6,glass=0x123651,foam=0x8ed6de,black=0x202530,gold=0xffb943;
+ const rod=(a,c,r,t=chrome,n=6)=>b.tube(...a,...c,r,r,t,n);
+ const line=(points,r,col)=>{for(let i=1;i<points.length;i++)rod(points[i-1],points[i],r,col,5)};
+ const cushion=(x,y,z,w,h,d,c)=>{
+  b.box(x,y,z,w,h,d,c);b.box(x,y+h*.44,z,w*.95,h*.21,d*.97,white)
+ };
+ const side=[-1,1],stations=[
+  [-2.75,.83,.56],[-2.47,1.01,.59],[-1.86,1.06,.605],[-.52,1.1,.635],
+  [.56,1.07,.66],[1.43,.96,.72],[2.14,.734,.79],[2.74,.416,.84],[3.18,.048,.88]
+ ];
+ const rings=stations.map(([z,w,h])=>{
+  if(sloop)w*=.93-.17*Math.max(0,-z/2.75);
+  const half=s=>[[0,-.43,z],[s*w*.68,-.13,z],[s*w*.90,.055,z],[s*w*(.94+z*.008),.17+.055*(z+3)/6,z],
+   [s*w*.968,.25+.11*(z+3)/6,z],[s*w*.996,h-.133,z],[s*w,h-.08,z],[s*w,h,z],
+   [s*w*.84,h,z],[s*w*.84,h-.06,z],[0,h-.06,z]];
+  return side.map(half)
+ });
+ const bands=[navy,navy,white,paint,sloop?paint:white,navy,pearl,white,trim,oak];
+ for(let i=0;i<rings.length;i++)for(let j=0;j<2;j++){
+  const a=rings[i][j],d=rings[i+1]?.[j];
+  for(let k=0;k<bands.length;k++){
+   if(d)b.panel(a[k],a[k+1],d[k+1],d[k],bands[k]);
+   if(!i||!d)b.tri(a[0],a[k],a[k+1],bands[k])
+  }
+  if(!d||i<3&&!sloop)continue;
+  const high=p=>[p[0]*.976,p[1]+(sloop?.33:.167),p[2]];
+  rod(high(a[7]),high(d[7]),.019);
+  rod(a[7],high(a[7]),.015)
+ }
+ // Swim step, boarding rungs and bow cleats.
+ b.box(0,.255,-2.904,1.39,.092,.366,white);
+ for(let i=0;i<3;i++)b.box(0,.307,-3.019+i*.111,1.26,.017,.091,oak);
+ for(const s of side){
+  b.box(s*.64,.65,-2.23,.039,.042,.22,chrome);
+  b.box(s*.36,.867,2.77,.04,.051,.155,chrome);
+  for(let i=0;i<3;i++)b.box(s*(1.093-i*.011),.433,-.35+.29*i,.023,.092,.194,glass)
+ }
+ for(const x of [-.55,-.27])rod([x,.305,-3.045],[x,.018,-3.19],.022);
+ for(const h of [.11,.207])rod([-.55,h,-3.195+h*.5],[-.27,h,-3.195+h*.5],.015);
+ // Windshield with an inclined front pane, slender polished mullions,
+ // segmented side panes and a dark rubber seal.
+ function cockpit(depth,width,base,top,cover){
+  const at=(s,k,u)=>[s*(width-.12*u),base+(top-base)*u,depth[k]-(k===2?.435:.023)*u];
+  for(const s of side){
+   for(let k=0;k<2;k++){
+    b.panel(at(s,k,0),at(s,k+1,0),at(s,k+1,1),at(s,k,1),k?glass:0x23566a);
+    rod(at(s,k,1),at(s,k+1,1),.029);
+    rod(at(s,k,0),at(s,k+1,0),.026,navy)
+   }
+   for(const k of [0,1,2])rod(at(s,k,0),at(s,k,1),.031);
+   b.panel(at(s,2,0),at(s,2,1),at(0,2,1),at(0,2,0),glass);
+   rod(at(s,2,1),at(0,2,1),.027);
+   rod(at(s,2,0),at(0,2,0),.031,navy);
+   rod(at(s,2,.79),at(0,2,.79),.009,foam);
+   if(cover)b.box(s*width,top+.045,depth[0]+.23,.044,.07,.153,s<0?0xe94238:0x25cb86);
+  }
+  rod(at(0,2,0),at(0,2,1),.024);
+  if(cover){
+   const len=depth[2]-depth[0]-.22,z=depth[0]+len*.5-.06;
+   b.box(0,top+.044,z,2*width,.104,len,white);b.box(0,top+.11,z,1.38*width,.035,len*.7,paint)
+  }
+ }
+ if(sloop){
+  b.box(0,.766,.11,1.37,.37,2.31,white);
+  cockpit([-.97,-.12,1.32],.69,.937,1.261,true);
+  b.box(0,1.388,-.512,.73,.07,.53,oak);
+  for(const s of side){
+   cushion(s*.46,.681,-1.75,.33,.168,1.1,pearl);
+   rod([0,6.88,.3],[s*.808,.76,.92],.012);
+   rod([0,6.88,.3],[s*.693,.626,-2.36],.011);
+  }
+  rod([0,1.22,.3],[0,7.295,.3],.056,white,10);
+  rod([0,2.04,.3],[0,2.08,-2.53],.045);
+  rod([0,6.99,.3],[0,.855,3.096],.015);
+  rod([0,7.28,.3],[0,7.37,.3],.063,gold);
+  b.tri([0,7.25,.3],[0,7.01,.3],[.12,7.17,-.55],paint);
+  // Broad curved panels, a horizontal reef band, contrasting luff and battens.
+  for(const jib of [false,true]){
+   const at=(t,v)=>{
+    const w=1-t,outer=jib?2.695:-2.66;
+    return [(jib?-.42:.54)*Math.sin(Math.PI*v)*w+.12*v*w, (jib?1.44:2.16)+(jib?5.04:4.74)*t+.18*v*w, .30+(jib?.13:-.12)+outer*w*v]
+   };
+   const seg=[0,.07,.114,.29,.315,.52,.54,.70,.77,.95,1];
+   for(let k=1;k<seg.length;k++)for(let v=0;v<8;v++){
+    const m=seg[k-1],n=seg[k],u=v/8,U=(v+1)/8;
+    const tint=v===0?navy:k===1||(!jib&&k===8)?paint:k===2||k===9?gold:k===4||k===6?pearl:v%2?white:0xf2f4e7;
+    b.panel(at(m,u),at(m,U),at(n,U),at(n,u),tint)
+   }
+   line([at(0,1),at(1,1)],.013,paint)
+  }
+ }else{
+  if(cabin){
+   b.box(0,.888,.055,1.712,.615,2.405,white);
+   cockpit([-1.18,-.34,1.343],.898,1.149,1.982,true);
+   b.box(0,2.16,-.327,.73,.095,.24,navy);
+   b.tube(0,2.17,-.327,0,2.307,-.327,.193,.18,white,12);
+   rod([-.476,2.09,-.767],[-.476,2.81,-1.003],.016);
+   for(const s of side)for(let i=0;i<4;i++)b.box(s*.862,.943,-.78+i*.42,.023,.139,.31,glass);
+   cushion(0,.79,-1.93,1.523,.228,.555,navy)
+  }else{
+   cockpit([-.58,.064,.856],.913,.652,1.16,false);
+   cushion(0,.666,1.488,1.261,.211,1.16,paint);
+   b.box(0,.784,1.58,.068,.023,1.04,oak);
+   for(const s of side){
+    cushion(s*.445,.718,-.56,.556,.201,.551,pearl);
+    b.box(s*.445,.878,-.862,.54,.382,.126,paint);
+    b.box(s*.445,.987,-.941,.468,.101,.03,white)
+   }
+   cushion(0,.698,-1.89,1.675,.293,.708,paint);
+   b.box(0,.898,-2.231,1.57,.287,.12,navy);
+   b.box(0,.809,.264,1.66,.17,.39,navy)
+  }
+  for(const s of side){
+   const x=(s+1)*.237+.017;
+   b.box(x,.357,-2.921,.383,.721,.406,black);
+   b.box(x,.75,-2.941,.378,.109,.328,navy);
+   b.box(x,.56,-3.129,.341,.032,.014,chrome);
+   b.box(x,.388,-3.135,.34,.078,.019,paint);
+   // Angular waterline accent just below each rub rail.
+   b.tri([s*1.096,.35,-.44],[s*1.109,.484,-.44],[s*1.08,.518,.397],paint)
+  }
+ }
+ b.staticMesh(group).castShadow=false
+}
+export function marinaCraft(scene,signal){
+ const family={wake:scene.getObjectByName('Wakeboat'),sail:scene.getObjectByName('Parasail speedboat')};
+ const fleet=mooredFleet.map(([type,x,z,face,k,paint])=>{
+  const boat=new MarineGroup688();
+  if(type==='ski'){
+   vehicleBody688(boat,true,signal,paint);
+   const wash=boat.getObjectByName('Waterline');if(wash)wash.visible=false
+  }else if(family[type]){
+   for(const part of family[type].children)if(part.isMesh)boat.add(part.clone(false))
+  }else displayBoat688(boat,type,paint);
+  boat.name='Marina • moored '+type;boat.position.set(x,.02,z);
+  boat.rotation.set(0,face*Math.PI/2,0,'YXZ');boat.scale.setScalar(k);scene.add(boat);
   return boat
  });
  return t=>{
   for(const o of fleet){
    const {x,z}=o.position,a=waterHeight(x-1.8,z,t),b=waterHeight(x+1.8,z,t);
    o.position.y=.28*(a+b)+.44*waterHeight(x,z,t);
-   o.rotation.x=Math.sin(o.rotation.y)*Math.atan2(a-b,3.6)*.6
+   o.rotation.x=Math.sin(o.rotation.y)*Math.atan2(a-b,3.6)*.60;
+   o.rotation.z=.016*Math.sin(t*1.13+x+z)
   }
  }
 }
 export function waterSports673(opts){
  const {scene,root,signal,m,meId,player,others,send,notice,audio,openWin,lock,ready,prefs,relocate}=opts;
  const art=cannonArt673(scene,signal),tour=parasailArt673(scene,signal),tube=tubeArt675(scene,signal),soaked=soaked673(opts);
- const moorings=marinaCraft(scene);
+ const moorings=marinaCraft(scene,signal);
  const div=document.createElement('div'),style=document.createElement('style');style.textContent=css;
  div.className='ws673';div.innerHTML='<button class="gold open" hidden>Water cannon <span></span><kbd></kbd></button><div class="live" hidden><div class="aim"></div><div class="cluster"><strong></strong><time></time><div class="detail"></div></div><div class="dot"></div><div class="steer675" hidden></div><div class="hint"></div><button class="leave">Exit</button><button class="gold action">Fire</button></div>';
  root.append(div);document.head.append(style);
@@ -180,10 +315,10 @@ export function waterSports673(opts){
    audio.tube675?.(false,0);
    tubeAfter=roomTime518()+8
   }else if(!side){
-   const end=parasailPath673(120).rider;
+   const end=parasailPath673(149.99).rider;
    const s=states[0];
    const slot=s?.guest?(s.id===meId?-1:1):0;
-   relocate({x:end.x+slot*seat674,z:end.z,y:0,yaw:0});
+   relocate({x:end.x+slot*seat674*Math.cos(end.yaw),z:end.z,y:0,yaw:0});
    audio.tour674?.(false,0);
    ambientAfter=roomTime518()+8;
   }
@@ -254,9 +389,9 @@ export function waterSports673(opts){
   panel.querySelector('.price').textContent=split?'Split fare · '+fee+' tickets each':host?'You pay '+fee+' tickets for both':'Gift ride · Free for you';
   panel.querySelector('.rider674').textContent=host?
    'Waiting for '+name+' to join. You only pay if they accept.':
-   name+' invited you '+(side===3?'to ride the Hot Dog tube.':'to parasail.')+
+   name+' invited you '+(side===3?'to ride the InnerTube.':'to parasail.')+
    (split?' The total is '+total+' tickets. You each pay '+fee+' tickets when you join.':' '+name+' pays all '+total+' tickets.')+
-   ' Join now for a two-minute ride.';
+   ' Join now for a 2 min 30 sec ride.';
   req.timer=panel.querySelector('.timer674');
   req.timer.textContent=Math.ceil(msg.ms/1000)+'s left';
   const [yes,ask,no]=panel.querySelectorAll('button');
@@ -279,7 +414,7 @@ export function waterSports673(opts){
    if(!packet('accept',side,{token,pay,fee})){pending=null;notice('Reconnect to join your friend.');return}
    notice('Getting the boat ready…')
   };
-  req.win=openWin({title:side===3?'Hot Dog tubing for two':'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
+  req.win=openWin({title:side===3?'InnerTube for two':'Tandem parasailing',node:panel,onClose:()=>{if(invitation===req)clearOffer(true)}});
   if(!req.win)clearOffer(true)
  }
  function start(side,guest=null,pay=null){
@@ -320,7 +455,7 @@ export function waterSports673(opts){
   sendAt=heldAt=sent=0;releaseControls();
   live.hidden=false;trigger.hidden=local===0;dot.hidden=isTour(local);open.hidden=steering.hidden=true;
   live.classList.toggle('ride675',isTour(local));
-  get('strong').textContent=s.guest?(local===3?'Hot Dog duo':'Tandem flight'):label(local);
+  get('strong').textContent=s.guest?(local===3?'InnerTube duo':'Tandem flight'):label(local);
   lock(true);document.activeElement?.blur?.();
   if(local===3){
    relocate({...tubeBeach});
@@ -406,12 +541,12 @@ export function waterSports673(opts){
  }
  function jumpDelay(s,now){
   const age=ageOf(s,now),previous=motion(s,age).jumpAt;
-  return Math.max(0,3-age,1.65-age+previous,(fireAt-now)/1000)
+  return Math.max(0,16-age,1.65-age+previous,(fireAt-now)/1000)
  }
  function jump(){
   if(local!==3||!ready(true))return;
   const s=states[3],now=Date.now();
-  if(jumpDelay(s,now)>0||ageOf(s,now)>115)return;
+  if(jumpDelay(s,now)>0||ageOf(s,now)>127)return;
   if(packet('jump',3))fireAt=now+320
  }
  function sendTurn(raw,now){
@@ -520,7 +655,7 @@ export function waterSports673(opts){
   if(active()){
    const s=states[local],left=Math.ceil((s.until-now)/1000),time=Math.floor(left/60)+':'+('0'+left%60).slice(-2);
    const onTrip=isTour(local),onTube=local===3,phase=onTube?tubing?.phase:flight?.phase;
-   const wait=onTube?Math.ceil(jumpDelay(s,now)*10):0,returning=onTube&&ageOf(s,now)>115;
+   const wait=onTube?Math.ceil(jumpDelay(s,now)*10):0,returning=onTube&&ageOf(s,now)>127;
    const ui=[time,gp,touch,onTrip?0:Math.round(s.target.range),s.left,now<fireAt,now<hitUntil,phase,wait,returning,!!s.guest].join('|');
    if(ui!==prevUI){
     prevUI=ui;get('time').textContent=time;
@@ -528,7 +663,7 @@ export function waterSports673(opts){
     live.classList.toggle('touch675',touch);
     leave.textContent=(onTrip?(s.guest?'Leave':'End')+(onTube?' ride':' tour'):'Exit')+(backKey?' · '+backKey:'');
     steering.hidden=!onTrip||!touch;
-    hint.hidden=onTrip&&left<111;
+    hint.hidden=onTrip&&left<(onTube?131:141);
     hint.textContent=!onTrip?(gp?'Right stick to aim · RT / R2 to fire':touch?'Drag to aim · Tap Fire':'Mouse or WASD to aim · Click or Space to fire'):
      gp?'Left stick to steer · Right stick to look around':touch?'Hold arrows to steer · Drag to look around':'A / D to steer · Mouse to look around';
     if(!onTrip){
@@ -541,6 +676,7 @@ export function waterSports673(opts){
      detail.textContent=phase||(onTube?'Boarding the tube':'Fitting harness');
      if(onTube){
       trigger.disabled=returning||wait>0;
+      trigger.hidden=returning||ageOf(s,now)<15;
       trigger.textContent=returning?'Landing':wait?'Jump '+(wait*.1).toFixed(1)+'s':'Jump'+(gp?' · '+BWPad.prompt('jump'):touch?'':' · Space')
      }
     }
@@ -551,24 +687,24 @@ export function waterSports673(opts){
   const clock=roomTime518();
   moorings(clock%86400);
   function excursion(side,phase,after){
-   const ride=states[side],ambient=!ride&&clock>=after&&phase<120;
+   const ride=states[side],ambient=!ride&&clock>=after&&phase<150;
    const age=ride?ageOf(ride,now):ambient?phase:-1;
    const amplitude=side===3?.86:.59;
    const frame=ride?motion(ride,age):{age,u:amplitude*Math.sin(.38*age),v:amplitude*.38*Math.cos(.38*age),jumpAt:-10};
-   frame.ambient=ambient;frame.duo=!!ride?.guest;frame.active=age>=0&&age<120;
+   frame.ambient=ambient;frame.duo=!!ride?.guest;frame.active=age>=0&&age<150;
    frame.seat=frame.duo?-1:ride?.soloAt?ride.seat*(1-clamp((now-ride.soloAt)/570,0,1))**2:0;
    return frame
   }
-  const sail=excursion(0,clock%146,ambientAfter);
+  const sail=excursion(0,clock%176,ambientAfter);
   flight=parasailPath673(sail.age,sail.u,sail.v);
-  flight.ambient=sail.ambient;flight.duo=sail.duo;flight.seat=sail.seat*seat674;
-  const rush=excursion(3,(clock+38)%137,tubeAfter);
+  flight.ambient=sail.ambient;flight.duo=sail.duo;flight.seat=sail.seat*seat674*flight.seatScale;
+  const rush=excursion(3,(clock+38)%167,tubeAfter);
   if(rush.ambient){
    rush.jumpU=.5;
    const period=Math.PI/.38,edge=Math.asin(.5/.86)/.38;
    for(const phase of [edge,period-edge]){
-    const hit=phase+Math.floor((Math.min(115,rush.age)-phase)/period)*period;
-    if(hit>=3&&hit>rush.jumpAt){
+    const hit=phase+Math.floor((Math.min(127,rush.age)-phase)/period)*period;
+    if(hit>=16&&hit>rush.jumpAt){
      rush.jumpAt=hit;rush.jumpU=.86*Math.sin(.38*hit);rush.jumpV=.86*.38*Math.cos(.38*hit)
     }
    }
@@ -590,9 +726,9 @@ export function waterSports673(opts){
   delete data.mount673;
   for(const s of Object.values(states))if((s.id===a.id||s.guest===a.id)&&(s.side!==0||flight?.active)){
    if(s.side===3&&tubing){
-    data.mount673={tube:true,side:3,lift:tubing.lift,bank:tubing.bank,air:tubing.air};break
+    data.mount673=tube.mount(tubing,a.id===s.guest);break
    }
-   data.mount673=s.side?{side:s.side}:{side:0,lift:flight.inflate,bank:flight.rider.bank};
+   data.mount673=s.side?{side:s.side}:{side:0,lift:flight.inflate,bank:flight.rider.bank,land:flight.land,leg:flight.leg};
    break
   }
  }
@@ -613,7 +749,7 @@ export function waterSports673(opts){
     const r=flight.rider;
     const off=id===s.id?flight.seat:-flight.seat,span=off*Math.cos(r.bank);
     p.position.set(r.x+span*Math.cos(r.yaw),r.y+off*Math.sin(r.bank),r.z-span*Math.sin(r.yaw));
-    p.rotation.set(0,r.yaw,r.bank,'YXZ');a.spot.visible=r.y<.16;
+    p.rotation.set(0,r.yaw,r.bank,'YXZ');a.spot.visible=false;
     if(local===0&&id===meId){
      frameSail673(cam,flight,orbit,pitch)
     }

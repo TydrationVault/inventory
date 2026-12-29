@@ -10,7 +10,7 @@ const rig=(parent,name)=>{
  const g=new T.Group();g.name=name;parent.add(g);return g
 };
 const rod=(b,a,c,r,color,n=8)=>b.tube(...a,...c,r,r,color,n);
-const eye=[0,1.78,-2.14];
+const eye=[0,1.16,-1.02];
 
 // Local +Z points down-course. The flared chine, rub rail, deck rim and
 // interior follow the same stations, with the keel sweeping up to the bow.
@@ -44,13 +44,9 @@ function towboat(parent){
    prev=e
   }
   // Side grab rails, boarding steps, line winch and wake tower.
-  for(const z of [-2.205,-1.566,-1.097]){
-   const x=.67*s;b.box(x,.607,z,.311,.035,.12,white);
-   for(const u of [-.037,0,.037])b.box(x,.628,z+u,.275,.009,.012,ink)
-  }
   const top=[s*.135,eye[1],eye[2]];
-  rod(b,[s*.77,.56,-2.31],top,.043,silver,10);
-  rod(b,[s*.807,.56,-1.31],top,.036,silver,10);
+  rod(b,[s*.72,.56,-1.27],top,.043,silver,10);
+  rod(b,[s*.77,.56,-.89],top,.036,silver,10);
   rod(b,[s*.83,.71,-1.215],[s*.83,.713,.492],.026,white);
   for(const z of [-1.2,.48])rod(b,[s*.83,.53,z],[s*.83,.71,z],.025,silver);
   rod(b,[s*.09,eye[1],eye[2]],top,.132,coral,16);
@@ -61,8 +57,11 @@ function towboat(parent){
  }
  rod(b,[-.116,eye[1],eye[2]],[.116,eye[1],eye[2]],.104,mango,16);
  for(let i=-5;i<=5;i++)rod(b,[i*.017-.003,eye[1],eye[2]],[i*.017+.003,eye[1],eye[2]],.111,white,12);
- b.box(0,.413,-2.14,1.61,.19,.73,linen);
- for(let j=-5;j<=5;j++)b.box(j*.13,.528,-2.14,.12,.042,.711,oak);
+ // A flat recovery deck clears both the winch and the propeller.
+ b.box(0,.521,-2.17,2.08,.17,1.26,linen);
+ b.box(0,.565,-2.17,2.11,.041,1.29,ink);
+ for(let j=-7;j<=7;j++)b.box(j*.132,.625,-2.17,.125,.038,1.234,oak);
+ for(const z of [-2.726,-1.61])b.box(0,.648,z,1.93,.009,.047,mango);
  b.box(0,.596,-.323,.329,.556,.58,ink);
  b.box(0,.867,-.287,.432,.121,.495,white);
  b.box(0,1.03,-.514,.453,.385,.091,teal);
@@ -325,12 +324,15 @@ export function parasailArt673(scene,signal){
   if(guest)guest.group.visible=!!(active&&s.ambient);
   if(!active)return;
   seat.position.x=s.seat??0;
-  cross.visible=mate.visible=!!s.duo;
+  const strapped=s.land<.5;
+  for(const harness of [seat,mate])harness.children[0].visible=strapped;
+  lines.cable.visible=strapped;chute.sail.visible=strapped;
+  cross.visible=!!s.duo&&strapped;mate.visible=!!s.duo;
   mate.position.x=-seat.position.x;
   if(s.ambient){
    visitor();
    if(guest){
-    guest.group.userData.mount673={side:0,lift:f,bank:p.bank||0};
+    guest.group.userData.mount673={side:0,lift:f,bank:p.bank||0,land:s.land,leg:s.leg};
     guest.update(dt,0,0)
    }
   }
@@ -359,9 +361,11 @@ export function parasailArt673(scene,signal){
 export function frameSail673(cam,flight,orbit,pitch){
  const {rider:r,inflate:f}=flight, narrow=cam.aspect<.9;
  const air=narrow?0:ease((r.y-2)/19);
- const offshore=ease((r.z-246)/86);
+ const offshore=ease((r.z-148)/51);
  const heading=r.heading??r.yaw;
- const angle=heading+orbit+.56*air*offshore;
+ // Turn the shoulder view toward the island on offshore traverses.
+ const shore=Math.atan2(-r.x,48-r.z);
+ const angle=heading+orbit+.86*air*offshore*Math.sin(shore-heading);
  // Preserve both manual tilt limits and leave launch and landing alone.
  const tilt=pitch+.189*air*ease((pitch+.09)/.37)*ease((.92-pitch)/.64);
  const d=Math.max(7+f*10.8+air*1.8,f*(5.34/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+2.5));

@@ -4,20 +4,17 @@ const {sin,cos,hypot,atan2,PI}=Math;
 const sat=v=>Math.max(0,Math.min(1,v));
 const smooth=(a,b,x)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)};
 
-// Take the outer departure lane to the reef. Reverse the lighthouse
-// pass between figure eights for views of the surf and the red launch.
-// Each turn allows for the tow line and a full swing to either side.
+// A wide outbound bend clears the slalom lights. Cross the two bays
+// offshore of the parasail course, then sweep back around the outer reef.
 const buoys=[
- [35.8,58.0],[35.8,77.6],[35.8,97.2],[37.53,138.76],[33.8,175.27],
- [14.81,212.36],[47.49,234.28],[89.59,215.2],[106.27,176.08],[97.02,147.87],
- [73.41,143.98],[37.11,150.04],[28.46,178.87],[20.83,205.95],[65.83,245.71],
- [113.45,227.03],[96.21,188.75],[48.27,214.66],[24.69,206.83],[21.39,181.75],
- [44.0,151.72],[72.96,142.16],[102.66,153.69],[102.91,191.73],[70.56,224.25],
- [32.16,201.68],[12.16,228.02],[39.56,255.49],[98.05,196.18],[104.47,173.69],
- [96.91,146.16],[66.63,145.08],[38.06,148.36],[27.12,181.78],[18.43,216.26],
- [62.41,243.46],[109.11,228.63],[100.16,195.41],[69.04,197.57],[37.15,218.57],
- [15.54,195.11],[37.72,165.75],[36.2,122.97],[35.8,97.2],[35.8,77.6],
- [35.8,58.0]
+ [32.5,61.95],[32.5,76.05],[32.5,90.15],[30.4,125.7],[66,121],
+ [94,114],[131,75],[150,113],[142,159],[116,201],[97,237],
+ [52,252],[7,230],[-52,256],[-136,241],[-174,192],[-155,95],
+ [-188,73],[-205,126],[-171,212],[-135,276],[-36,234],[31,267],[105,244],
+ [147,167],[164,93],[108,74],[71,87],[83,120],[137,121],[161,194],[94,265],
+ [53,228],[-2,251],[31,296],[107,264],
+ [131,230],[145,160],[144,100],[120,84],[89,120],[62,118],
+ [30.4,125.7],[32.5,90.15],[32.5,76.05],[32.5,61.95]
 ];
 const path=[];
 let length=0;
@@ -33,7 +30,7 @@ for(let i=0;i<buoys.length-3;i++){
 }
 // Linear endpoint tangents keep the hull, wake mesh and rider aligned.
 function sample(s){
- if(s<=0||s>=length)return {x:35.8,z:77.6+(s<=0?s:length-s)};
+ if(s<=0||s>=length)return {x:32.5,z:76.05+(s<=0?s:length-s)};
  let a=0,b=path.length-1;
  while(b-a>1){const i=(a+b)>>1;if(path[i].s<s)a=i;else b=i}
  const u=path[a],v=path[b],f=(s-u.s)/(v.s-u.s);
@@ -45,17 +42,18 @@ function hull(s){
  p.bend=sin(atan2(b.x-p.x,b.z-p.z)-atan2(p.x-a.x,p.z-a.z));
  return p
 }
-const cruise=length/110;
-const ramp=t=>{const x=sat(t/6);return 6*x**3*(1-.5*x)};
-const run=t=>cruise*(t<6?ramp(t):t<110?t-3:110-ramp(Math.max(0,116-t)));
+// The motor idles while the rider wades in and climbs onto the saddle.
+const cruise=length/125;
+const ramp=t=>{const x=sat(t/7);return 7*x**3*(1-.5*x)};
+const run=t=>cruise*(t<13?ramp(t-6):t<131?t-9.5:125-ramp(138-t));
 
 // A taut tow line reaches the crest at |u|=.5, the crossing used by the
 // room simulation. The other half of the control range is open water.
 const swing=11.84,line=16.8;
 export const slope683=.31,beam683=swing*.5-slope683*Math.sqrt(line**2-(swing*.5)**2);
 const invNormal=1/hypot(1,slope683);
-const steer=t=>smooth(0,3,t)*(1-smooth(109,114,t));
-const power=t=>smooth(0,6,t)*(1-smooth(110,116,t));
+const steer=t=>smooth(12,16,t)*(1-smooth(127,132,t));
+const power=t=>smooth(6,13,t)*(1-smooth(131,138,t));
 const behind=(control,x)=>Math.sqrt((14.1+(line-14.1)*control)**2-x*x);
 
 // Precompute the common wave terms once per mesh row. Retain the same
@@ -105,7 +103,7 @@ export function wakeAt683(x,z,out){
  return swell675(lateral,back,wake.age,wake.lift)
 }
 export function tubePath675(t,u=0,v=0,jumpAt=-99,jumpU=0,jumpV=0){
- const active=t>=0&&t<120;if(!active)t=0;
+ const active=t>=0&&t<150;if(!active)t=0;
  const waterClock=roomTime518()%86400;
  const throttle=power(t),speed=cruise*throttle;
  const travel=run(t),boat=hull(travel);
@@ -121,7 +119,7 @@ export function tubePath675(t,u=0,v=0,jumpAt=-99,jumpU=0,jumpV=0){
  rider.x+=offset*rider.c;rider.z-=offset*rider.s;
  const wave=x=>swell675(x,back,t,throttle);
  const rise=wave(offset),angle=(wave(offset+.42)-wave(offset-.42))/.84;
- const dt=t-jumpAt,jumping=jumpAt>=3&&jumpAt<=115&&dt>=0;
+ const dt=t-jumpAt,jumping=jumpAt>=16&&jumpAt<=127&&dt>=0;
  // Freeze the speed across the wake at takeoff. A slow edge approach
  // makes a hop; a full cut from outside carries both riders further.
  const throttle0=jumping?power(jumpAt):0,control0=jumping?steer(jumpAt):0;
@@ -142,14 +140,14 @@ export function tubePath675(t,u=0,v=0,jumpAt=-99,jumpU=0,jumpV=0){
  rider.yaw+=.38*Math.tanh(.12*velocity)-.028*offset;
  // With the line loose, the tube coasts beside the motor and returns
  // to its mooring. Finish on the exact same heading as the idle craft.
- const dock=smooth(113.5,119.96,t);
- rider.x+=4.25*sin(PI*dock);rider.z-=28.2*dock;
+ const dock=smooth(135.8,145,t);
+ rider.x-=4.75*sin(PI*dock);rider.z-=28.2*dock;
  if(dock>0)rider.y=water(rider)+air;
- rider.yaw+=PI*smooth(117,120,t);
- boat.yaw+=PI*smooth(116,120,t);
- const phase=t<3?'Taking up the rope':t>115?'Coasting home':jump>.07?'Hang time':rise>.48?'Riding the wake':
-  t<13?'Pier run':t<22?'Outer reef':t<32?'Lighthouse pass':t<50?'Offshore slalom':
-  t<61?'Surf break turn':t<77?'Reef slalom':t<86?'Lighthouse pass':t<106?'Skyline turn':'Beach run';
+ rider.yaw+=PI*smooth(148,150,t);
+ boat.yaw+=PI*smooth(138,143,t);
+ const phase=t<3.25?'Wade out':t<6?'Climb aboard':t>=145?'Step ashore':t>135?'Coasting home':jump>.07?'Hang time':rise>.48?'Riding the wake':
+  t<16?'Through the breakers':t<25?'East cape':t<42?'Skyline sweep':t<56?'Western cove':
+  t<79?'Outer reef':t<92?'Lighthouse slalom':t<116?'Open ocean':t<127?'Surf break turn':'Beach run';
  return {active,age:t,boat,rider,bank:rider.bank,phase,air,jump,impact,lift:throttle,impactAge:jumping?Math.max(0,dt-duration+.07):0,
   offset,back,waterClock,trail:d=>hull(travel-d)}
 }

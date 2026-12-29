@@ -1,6 +1,6 @@
 import {routeAround24,wet24} from './mission-route24.js';
 import {medic25,rescue25,unload25} from './handoffs25.js';
-import {meetKai,atSchool} from './school-layout.js';
+import {meetKai,atSchool,schoolSpot} from './school-layout.js';
 import {floatPose,floatInstances} from './sea-motion.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
 import {coastalKit} from './coast-kit.js';
@@ -42,14 +42,14 @@ function buoy(b,x,y,z,r,flat=false){
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
 const road=[atv,[-62,29.5],[-59.4,32.8],[-58.1,37],[-57.7,40],[-54,40],
- [-43,40],[-29,40],[-23,40],[-18,40.9],[-16,42.8],[-12,46.1],
- [-4,46.1],[5.5,46.1],[10,44],[15,42.3],kai];
+ [-48,44],[-37,44],[-26,44],[-18,44],[-12,46.1],
+ [-4,46.1],[5.5,46.1],[10,44],[15,42.3],[22,41.45],[36,42.55],kai];
 const channel=[dock,[-57,64],[-61,78],[-61,103],[-27,123],[-18,152],[15,154],swimmer];
 const points=route=>route.map(p=>Array.isArray(p)?{x:p[0],z:p[1]}:p);
 const bikeLane=(x,z)=>street.quadClear(x,z);
 // Prefer the aisle behind the courts and the broad opening beyond the
 // sand sculptures. Keep detours possible without routing through a plinth.
-const tightApproach=(x,z)=>x> -52&&x< -31&&z>12.5&&z<39.3||
+const tightApproach=(x,z)=>x> -45.8&&x< -27.2&&z>16.9&&z<43.1||
  x> -48&&x< -20&&z>1&&z<8;
 const channelLane=(x,z)=>rideWater(x,z,'ski');
 export function pilot516(){
@@ -360,7 +360,7 @@ export function patrol515(env){
    // Keep counter pickups on walkable sand or the flush wooden paths.
    // The school porch itself is raised, so pick up at the foot of its ramp.
    const onSand=boardClear(m.x,m.z,kind);
-   const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:22,z:43.5}:point23(rentalsApproach);
+   const where=onSand?{x:m.x,z:m.z}:counter65==='surfSchool'?{x:schoolSpot.x,z:43.5}:point23(rentalsApproach);
    place(where,m.yaw);
    state.boardStep='carry';state.hand61=state.stance=1;
    if(player.model?.group)player.model.group.userData.ride518=state;

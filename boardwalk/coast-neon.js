@@ -168,20 +168,19 @@ function arena(b){
 }
 
 function gateway(b){
- const {x,z,sill}=pierGate,deck=2+lift517(z),r=x+.17;
+ const {x,z,sill}=pierGate,deck=2+lift517(z),r=pierGate.span;
  for(const s of both){
   const at=i=>{
-   const f=i/18-1;
-   return [r*f,sill+1.456+.953*(1-f*f),s*.289]
+   const f=(i-14)/14.5;
+   return [r*f,sill+1.357+1.025*(1-f*f),s*.33]
   };
-  for(let j=0;j<36;j++){
-   b.line(at(j),at(j+1),.197,0,0,.59);
-   b.dot(...at(j+.5),.353,0,0,.89)
+  for(let j=0;j<=28;j++){
+   b.dot(...at(j),.396,0,0,.89);
+   b.dot((j-14)*r/14.5,sill+.057,s*.425,.34,0,0,.79)
   }
-  for(let i=-17;i<=17;i++)b.dot(i*r/18,sill+.054,s*.335,.325,0,0,.8);
   for(const t of both){
    b.line([x*t,deck+.794,s*.235],[x*t,sill-.794,s*.235],.177,0,0,.63);
-   b.dot((x-.315)*t,sill+.785,s*.342,.809,0,0,.77)
+   b.dot((r-.393)*t,sill+.87,s*.342,.809,0,0,.77)
   }
  }
  b.finish()

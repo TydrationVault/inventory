@@ -207,7 +207,7 @@ export function soundscape(signal,settings,ctx,places=null){
    towEngine={src,bus}
   }
   const age=Date.now()/1000-tubeAt;
-  const load=Math.max(0,Math.min(1,(age-1)/6,(118-age)/9));
+  const load=Math.max(0,Math.min(1,(age-6)/7,(138-age)/7));
   const rev=load*(.965+.027*Math.sin(age*.91)+.015*Math.sin(age*1.65));
   const {src,bus}=towEngine;
   bus.gain.setTargetAtTime(.05+.082*rev,t,.17);
@@ -386,7 +386,7 @@ export function soundscape(signal,settings,ctx,places=null){
    src.onended=()=>{playing.delete(src);src.disconnect();bus.disconnect()};
    loops.set(key,{src,bus,target:0,until:t+4});
    const at=key===tourKey674?tourAt674:key===wakeSong?tubeAt:null;
-   src.start(0,at!==null?Math.min(Math.max(0,Date.now()/1000-at),src.buffer.duration-.01):0)
+   src.start(0,at!==null?Math.max(0,Date.now()/1000-at)%src.buffer.duration:0)
   }
   for(const [id,l] of loops){
    const target=id===key?volume*(key===wakeSong?.69:key===tourKey674?.72:key==='tiki-reggae'?.84:key===hallTheme?.5:key===atvTheme?.74:key==='surf-session655'?.70:1):0;

@@ -3,7 +3,7 @@ import {pierPlan,arcadeRails,arcadePiles,trainerDeck} from './layout.js?v=072821
 // Replacement piers. Keep the collision and interaction coordinates in
 // land, dock and fishing-route as the source of all walking heights.
 import {pierY,rampHeight as deck,rampEnd,underpassStart,stairPairs} from './promenade-layout.js';
-import {entranceWidth} from './land.js?v=2612271115';
+import {entranceWidth,pierGate} from './land.js?v=2612271115';
 import {pierPiles} from './beach.js?v=7f56554600';
 import {centerZ,radius,railR,pileR,steps,turn,polar,seatR,seatArc,curvedSeats,planterPositions} from './dock.js?v=7f56554600';
 import {buildHarbor,fishingPier,buildLadders,course,decking,pile,rail,span,baluster,
@@ -216,8 +216,12 @@ function approach(kit){
    stairway(b,s,stair);
    start=stair.z+stair.half-.09;
   }
-  rail(b,x,start,x,59,pierY);
-  rail(b,x,59,x,66,pierY);
+  rail(b,x,start,x,pierGate.z-.41,pierY);
+  rail(b,x,pierGate.z+.41,x,66,pierY);
+  for(const sign of sides)for(const h of [.332,.61,.984]){
+   const reach=h<.5?.25:.195;
+   b.box(x,pierY+h,pierGate.z+sign*(.41+reach)/2,h>.9?.172:.087,.09,.41-reach,gold)
+  }
   for(const z of [61.9,64.81])pile(b,pierPlan.pile*s,z,pierY);
   // A brass inlay draws the eye to each restored water gun.
   for(const [r,h,material] of [[.58,.008,navy],[.526,.014,gold],[.493,.019,blue]])
@@ -303,9 +307,9 @@ function roundDeck(b){
   const [x,,z]=polar(railR,a,0),[X,,Z]=polar(railR,t,0);
   const u=(x+X)/2,v=(z+Z)/2;
   b.box(u,pierY-.193,v,2*radius*Math.sin(turn/2)+.042,.162,.493,navy,0,-(a+t)/2);
-  if(i===12||i===37||i>=23&&i<27)continue;
+  if(i===12||i>=23&&i<27)continue;
   baluster(b,x,pierY,z,-a);span(b,x,pierY,z,X,pierY,Z);
-  if(i===11||i===36||i===46)baluster(b,X,pierY,Z,-t);
+  if(i===11||i===46)baluster(b,X,pierY,Z,-t);
   if(i%2===0)b.box(u,pierY+.988,v,.192,.07,.18,amber,0,-(a+t)/2)
  }
  for(const q of curvedSeats)b.repeat('Laminated oak seats',q.x,q.y,q.z,-q.arc,curvedBench);

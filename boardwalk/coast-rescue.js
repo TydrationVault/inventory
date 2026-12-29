@@ -1,6 +1,7 @@
 // All dimensions in metres. Both buildings are static. Mack, the mission
 // marker and his rotating nameplate still come from patrol515.
-import {rentals} from './beach.js?v=7f56554600';
+import * as T688 from './three.js?v=18a1fb25';
+import {rentals,towPosts688,towPostZ688} from './beach.js?v=7f56554600';
 
 const sides=[-1,1],pi=Math.PI;
 const oak='wood:#d49055',pine='wood:#f2be78',cedar='wood:#a15e3c',endgrain='wood:#78432d',
@@ -383,20 +384,73 @@ function rescueGear(b){
  b.torus(r-.361,y-.211,z-.047,.122,.016,line,0,0,0,12);
 }
 
-// Each approach lines up exactly with its towline and beach return point.
-function towLanes(kit){
- const el=kit.build('Pier • Tow lanes');
- for(const [x,label,color] of [[18.9,'PARASAIL','paint:#0e8699'],[32.5,'HOT DOG','paint:#e5502d']]){
-  const X=x+1.44;
-  el.box(X,1.62,56.58,.066,3.24,.066,'metal:#f4ebd2');
-  el.box(X+.49,2.53,56.58,1.01,1.25,.035,color);
-  el.box(X+.49,2.023,56.58,1.01,.077,.042,'paint:#ffcf41');
-  el.box(X+.49,2.966,56.58,1.01,.077,.042,'paint:#fff4c9');
-  el.box(X+.49,2.493,56.56,1.11,.37,.049,'paint:#153752');
-  el.sign(label,X+.49,2.493,56.526,1.085,.304,'#153752','#ffffdf',pi);
-  for(let i=0;i<13;i++)el.box(x,.016,54.92+i*.31,1.91,.056,.301,i%2?'wood:#e5a76a':'wood:#f6bf77')
+// Two hand-painted, double-sided boards share a canvas per station.
+// Lettering is fitted to the inner pinstripe, with a sunburst above the
+// title and a double break of foam along the bottom of the board.
+function towBoard688(label,cool){
+ const c=document.createElement('canvas');c.width=1152;c.height=448;
+ const g=c.getContext('2d'),plum=cool?'#00355e':'#89213e',reef=cool?'#078894':'#f04c31';
+ g.translate(576,240);
+ g.beginPath();g.moveTo(-555,0);
+ g.bezierCurveTo(-510,-150,-226,-147,-116,-147);
+ g.bezierCurveTo(-55,-214,55,-214,116,-147);
+ g.bezierCurveTo(226,-147,510,-150,555,0);
+ g.bezierCurveTo(491,163,275,167,0,167);g.bezierCurveTo(-275,167,-491,163,-555,0);g.closePath();
+ const graded=g.createLinearGradient(0,-179,0,166);
+ graded.addColorStop(0,reef);graded.addColorStop(.84,plum);
+ g.lineJoin='round';
+ for(const [w,hue] of [[32,plum],[19,'#ffb33c'],[8,'#fff4ba']]){
+  g.strokeStyle=hue;g.lineWidth=w;g.stroke()
  }
- el.finish()
+ g.fillStyle=graded;g.fill();g.save();g.clip();
+ g.fillStyle='#ffdf6a';
+ g.beginPath();g.arc(0,-105,71,Math.PI,2*Math.PI);g.fill();
+ for(let i=-6;i<=6;i++){
+  g.save();g.translate(0,-105);g.rotate(i*Math.PI/13);
+  g.fillRect(-4,-107,8,26);g.restore()
+ }
+ for(const [y,hue] of [[99,'#ffe390'],[107,'#fff7d1'],[120,'#19d5c9'],[147,'#0360a4']]){
+  g.fillStyle=hue;g.beginPath();g.moveTo(-560,215);
+  for(let x=-560;x<=560;x+=8)g.lineTo(x,y+13*Math.sin((x+y)/69)+7*Math.sin(x/33));
+  g.lineTo(560,215);g.fill()
+ }
+ g.restore();
+ g.font='italic 1000 218px "Arial Black",Arial,sans-serif';g.textBaseline='middle';g.textAlign='center';
+ g.scale(Math.min(1,854/g.measureText(label).width),1);
+ for(const [dy,w,hue] of [[16,24,'#101d40'],[7,23,'#101d40'],[2,8,'#fff7cf']]){
+  g.strokeStyle=hue;g.lineWidth=w;g.strokeText(label,0,dy)
+ }
+ g.fillStyle='#fff8d9';g.fillText(label,0,2);
+ const map=new T688.CanvasTexture(c);map.colorSpace=T688.SRGBColorSpace;map.anisotropy=4;
+ return new T688.MeshBasicMaterial({map,toneMapped:false,alphaTest:.44})
+}
+function towLanes(kit){
+ const el=kit.build('Pier • Tow lanes'),z=towPostZ688;
+ for(const [i,x] of towPosts688.entries()){
+  el.tube(x,-.085,z,x,3.23,z,.122,.095,oak,12);
+  for(const h of [.17,1.19,2.21]){
+   el.tube(x,h-.04,z,x,h+.047,z,.128,.13,i?orange:sea,12);
+   for(const d of [-.07,.07])el.tube(x,h+d-.017,z,x,h+d+.016,z,.13,.13,ivory,12)
+  }
+  for(const d of [-1,1]){
+   el.tube(x,1.84,z,x+d*1.01,2.94,z,.061,.071,cedar,10);
+   if(d===1)for(let j=0;j<4;j++)el.torus(x,1.73+.048*j,z,.13,.024,line,pi/2,0,0,10)
+  }
+  el.box(x,3.08,z,3.68,.58,.257,i?red:blue);
+  el.box(x,3.08,z,3.17,.85,.25,i?orange:sea)
+ }
+ const group=el.finish();
+ if(!group?.add)return;
+ const geo=new T688.PlaneGeometry(4.42,4.42*448/1152);
+ for(const [i,x] of towPosts688.entries()){
+  const label=i?'InnerTube':'Parasail',mat=towBoard688(label,!i);
+  for(const side of sides){
+   const sign=new T688.Mesh(geo,mat);sign.name=label+' • shore sign';
+   sign.position.set(x,3.1,z+.143*side);sign.rotation.y=side<0?pi:0;
+   group.add(sign)
+  }
+  kit.signal?.addEventListener('abort',()=>{mat.map.dispose();mat.dispose();if(!i)geo.dispose()},{once:true})
+ }
 }
 export function buildRescue(kit){
  towLanes(kit);

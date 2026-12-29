@@ -404,11 +404,34 @@ function towCord(parent){
 }
 
 const seatGap=.485;
+// Board in the shallows with one rider on each side of the tube.
+// Poses, camera, visitors and remote players use the same elapsed time.
+function transfer(f,isGuest){
+ const out=f.age>140,dir=isGuest?1:-1;
+ const seat=seatGap*f.seat*dir;
+ const phase=out?ease((f.age-145.15)/1.32):1-ease((f.age-3.45)/1.86);
+ const walk=out?ease((f.age-146.47)/3.35):1-ease((f.age-.12)/3.33);
+ const rise=sin(phase*PI),step=sin(walk*PI);
+ const flank=dir*(1.04*(phase-walk)+Math.abs(f.seat)*.77*walk);
+ return {seat,walk,phase,flank,rise,step,dir,out}
+}
+function mount(f,isGuest){
+ const t=transfer(f,isGuest);
+ return {tube:true,side:3,lift:f.lift,bank:f.bank,air:f.air,transfer:t}
+}
 function place(f,pivot,isGuest){
- const d=seatGap*f.seat*(isGuest?1:-1),r=f.rider;
+ const q=transfer(f,isGuest),r=f.rider;
  pivot.rotation.set(r.pitch,r.yaw,r.bank,'YXZ');
- pivot.position.set(0,0,d).applyQuaternion(pivot.quaternion);
- pivot.position.x+=r.x;pivot.position.y+=r.y;pivot.position.z+=r.z
+ pivot.position.set(0,0,q.seat).applyQuaternion(pivot.quaternion);
+ pivot.position.x+=r.x;pivot.position.y+=r.y;pivot.position.z+=r.z;
+ if(!q.phase)return;
+ const edge=61.95+q.seat*(q.out?-1:1);
+ const back=q.walk;
+ pivot.position.x=32.5+q.flank;
+ pivot.position.z=edge+(56.8-edge)*back;
+ pivot.position.y=r.y*(1-q.phase)+.196*q.rise-.061*q.phase*(1-back);
+ const heading=q.out?PI:0;
+ pivot.rotation.y=heading-q.dir*(q.out?-1:1)*(.38*q.rise+.096*q.step)
 }
 // Follow the rider through a turn instead of snapping the view to the tow
 // cable. Smooth only the heading and vertical bob, preserving manual orbit.
@@ -420,18 +443,24 @@ function trackingCamera(){
   prior=f.age;
   const delta=a=>Math.atan2(sin(a),cos(a));
   const rope=Math.atan2(b.x-r.x,b.z-r.z);
-  const heading=rope+.31*Math.min(1,cam.aspect)*delta(r.yaw-rope);
+  const course=rope+.31*Math.min(1,cam.aspect)*delta(r.yaw-rope);
+  // Look over the shoulder while mounting. Follow the tube as the line
+  // slackens beside the motor rather than turning the view back out to sea.
+  const returning=ease((f.age-135)/4);
+  const heading=course+returning*delta(PI-course);
+  const board=transfer(f,false);
+  const focusZ=r.z+(56.8-r.z)*board.walk;
   const lateral=Math.min(.23,.23*cam.aspect)*(f.duo?1:.75);
   if(reset){bearing=heading;height=r.y;shoulder=lateral}
   const follow=1-Math.exp(-9*Math.max(0,dt));
   bearing+=delta(heading-bearing)*follow;
   shoulder+=(lateral-shoulder)*follow;
   height+=(r.y-height)*(1-Math.exp(-11*Math.max(0,dt)));
-  const a=bearing+orbit,angle=a+shoulder;
+  const a=bearing+orbit,angle=a+shoulder-.76*(1-ease((f.age-4)/4))-.51*ease((f.age-139)/5);
   const d=Math.max(7.85,2.2/(Math.tan(cam.fov*PI/360)*cam.aspect)+1.65)+.16*f.air;
   const back=d*cos(pitch),focus=height*.36+r.y*.64;
-  cam.position.set(r.x-back*sin(angle),Math.max(1.37,height+2.66+d*sin(pitch)),r.z-back*cos(angle));
-  cam.lookAt(r.x+sin(a)*1.74,focus+1.06,r.z+cos(a)*1.74);
+  cam.position.set(r.x-back*sin(angle),Math.max(1.37,height+2.66+d*sin(pitch)),focusZ-back*cos(angle));
+  cam.lookAt(r.x+sin(a)*1.74,focus+1.06,focusZ+cos(a)*1.74);
   cam.updateMatrixWorld()
  }
 }
@@ -468,9 +497,9 @@ export function tubeArt675(scene,signal){
   seats[1].position.z=seatGap*f.seat;
   wake(f);spray(f);line(hull,craft,f.lift);
   skipper(active,dt,{tubeDrive:true,bank:b.bank});
-  guest(active&&ambient,dt,{tube:true,bank:f.bank,air:f.air});
+  guest(active&&ambient,dt,mount(f,false));
   if(active&&ambient)place(f,visitor,false);
   return f
  }
- return {tick,place,camera:trackingCamera()}
+ return {tick,place,mount,camera:trackingCamera()}
 }

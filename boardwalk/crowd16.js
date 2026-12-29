@@ -22,8 +22,8 @@ export const dayTrips=[
  ['stage',-pi/2,.35,[.56,99.1],[1.15,102.22],[3.5,104.25],[4.65,107.2]],
  ['view',.23,2.86,[-.58,119.54],[-.58,137.52],[-.58,139.44],[-7.6,139.44]],
  ['drink',pi,-.4,[21.28,15.82],[22.55,17],[32,18.29],[36.52,17.83]],
- ['surf',-.12,pi,[29.1,17.85],[22.79,17.86],[22.79,33.01],[22.81,44.89]],
- ['surf',.52,-.86,[18.82,43.43],[21.25,42.21],[27.17,42.2],[29.2,47.81]],
+ ['surf',-.12,pi,[28.2,17.85],[42.33,17.86],[42.33,33.01],[42.33,44.89]],
+ ['surf',.52,-.86,[39.62,43.43],[42.05,42.21],[47.97,42.2],[50,47.81]],
  ['view',.42,-.67,[11.66,34.98],[28.72,34.72],[37.4,34.47]],
  ['view',-1.33,.23,[27.64,56.9],[49,55.3],[61.27,57.57]],
  ['view',-1.7,.24,[39.63,51.21],[48.48,51.74],[71.16,51.67]],
@@ -32,13 +32,13 @@ export const dayTrips=[
  ['dock',.14,-1.34,[-58.9,51.5],[-54.56,50.24],[-45.89,50.24]],
  ['view',-1.27,pi,[-35.18,51.65],[-31.9,51.41],[-20.15,51.65]],
  ['sand',pi,.13,[-46,9.5],[-34,9.5],[-21,9.5]],
- ['volley',.92,-.61,[-47.5,12],[-35.5,12]],
+ ['volley',.92,-.61,[-42.5,16],[-30.5,16]],
  ['view',1.19,-.94,[-47.15,-3.42],[-27.14,-3.42]],
  ['snack',pi,-.44,[-32.32,-4.15],[-19.38,-4.15],[-12.57,-4.33]],
  ['talk',.68,-1.19,[-14.61,-3.38],[-2.94,-3.38],[8.64,-3.66]],
  ['gift',pi,.43,[17.92,-4.38],[22.61,-3.33],[34.99,-3.33]],
  ['watch',-.8,-pi/2,[1.08,65.5],[.28,67.01],[.32,76.41]],
- ['surf',-.48,pi,[24.7,42.61],[31.37,42.91],[38,41.81]],
+ ['surf',-.48,pi,[22.28,42.61],[31.37,42.91],[38,41.81]],
  ['dock',.17,-pi/2,[-54.92,54.25],[-59.22,54.41],[-62.19,52.41]],
  ['view',.32,-.7,[-16.67,50.48],[-9.72,50.48]]
 ];
@@ -87,10 +87,10 @@ const viewing=[1.38,2.57,-1.24,-2.48].map(u=>vaultCenter.at(u,2.95));
 const vault={stop:viewing[0],viewing,stand:vaultCenter,topic:'stage'};
 const entry={stop:[.11,97.42],topic:'view'};
 const circuit=[
- [prize.stop,7,prize],[wheelStand.at(.62,2.24)],[[ -4.36,112.8]],
+ [prize.stop,7,prize],[wheelStand.at(.62,2.24)],[[5.95,109]],
  [item.stop,7,item],[itemWheelStand.at(.62,2.24)],[[.06,114.2]],
- [vault.stop,11.5,vault],[[3.57,111.02]],[[5.14,109.66]],[[5.18,107.26]],[[3.78,105.16]],[[1.04,101.16]],
- [entry.stop,1.3,entry],[[-1.18,100.65]],[[-4.07,105.66]],[[-4.91,109.2]],[wheelStand.at(.62,2.24)]
+ [[-3.93,112.3]],[vault.stop,11.5,vault],[[-4.32,106.6]],[[-3.55,104.1]],[[-1.08,101.55]],
+ [entry.stop,1.3,entry],[[1.31,100.72]],[[3.67,103.12]],[wheelStand.at(.62,2.24)]
 ];
 let period=0;
 const legs=circuit.map(([[x,z],pause=0,activity],i)=>{
@@ -104,7 +104,7 @@ const legs=circuit.map(([[x,z],pause=0,activity],i)=>{
 export const hubTrips=[0,1,2].map(i=>({
  circuit:true,topic:'view',pace:hubPace,interval:period,
  at(t,m){
-  const time=(t+period*i/3+legs[6].start-.95)%period;
+  const time=(t+period*i/3+legs[7].start-.95)%period;
   const leg=legs.find(l=>time<l.end)||legs[0];
   const u=clamp((time-leg.leave)/(leg.end-leg.leave));
   m.x=leg.x+(leg.X-leg.x)*u;m.z=leg.z+(leg.Z-leg.z)*u;
@@ -117,22 +117,22 @@ export const hubTrips=[0,1,2].map(i=>({
  }
 }));
 
-// Room-clock 6v6. Each side has three back-row passers, a middle
-// setter and two outside hitters. Rotate coverage, not the team identities.
+// Room-clock 4v4. Each side has two back-row passers, a front
+// setter and an outside hitter. Mirror their positions around the net.
 // Mirrored local X becomes world -Z when onCourt rotates the batch.
-export const roles687=['Bumper','Bumper','Bumper','Spiker','Setter','Spiker'];
+export const roles687=['Bumper','Bumper','Setter','Spiker'];
 const taps=[];
 let clock687=0;
 for(let r=0;r<12;r++){
- const side=r%2,sgn=side?1:-1,player=side*6;
- const back=(Math.floor(r/2)+side)%3,wing=(Math.floor(r/2)+side)%2;
+ const side=r%2,sgn=side?1:-1,player=side*4;
+ const back=(Math.floor(r/2)+side)%2;
  const put=(id,x,y,z,flight)=>{
   taps.push({id:player+id,x:sgn*x,y,z,flight,start:clock687});
   clock687+=flight
  };
- put(back,7.64+.47*Math.sin(r*2.1),1.10,(back-1)*3.65+.48*Math.cos(2.6*r),1.19+.035*back);
- put(4,2.65,2.065,.53*Math.sin(2.57*r),1.27+.08*Math.cos(2.5*r));
- put(wing?5:3,1.29,2.81,(wing?3.72:-3.72)+.34*Math.cos(r*1.63),.94+.07*Math.sin(r))
+ put(back,7.64+.47*Math.sin(r*2.1),1.10,(back-.5)*5.1+.64*Math.cos(2.6*r),1.19+.035*back);
+ put(2,2.65,2.065,-sgn*2.12+.48*Math.sin(2.57*r),1.27+.08*Math.cos(2.5*r));
+ put(3,1.29,2.81,sgn*2.84+.48*Math.cos(r*1.63),.94+.07*Math.sin(r))
 }
 export const rallyLength=clock687;
 export function rally(t,index,out={}){
@@ -147,7 +147,7 @@ export function rally(t,index,out={}){
  return out
 }
 export function rallyPlayer(ball,id,out={}){
- const slot=id%6,role=roles687[slot],side=id<6?-1:1;
+ const slot=id%4,role=roles687[slot],side=id<4?-1:1;
  const spike=role==='Spiker',setter=role==='Setter';
  const now=ball.time687,a=taps[ball.n],b=taps[(ball.n+1)%taps.length];
  const target=id===a.id?a:id===b.id?b:null;
@@ -156,10 +156,10 @@ export function rallyPlayer(ball,id,out={}){
  const ready=target?ease((.63-Math.abs(t))/.49):0;
  // Get underneath the ball, with the arm contact point in front of
  // the body. Athletes away from play track the ball in their own lane.
- const line=slot<3?slot-1:slot-4;
+ const line=slot<2?2*slot-1:spike?side:-side;
  const sway=.52*ball.localZ/5+.14*Math.sin(now*turn*15/rallyLength+id);
  const homeX=side*((spike?3.21:setter?3.64:8.41)+.075*ball.localX*side);
- const homeZ=line*3.65+sway;
+ const homeZ=line*2.56+sway;
  const x=target?target.x+side*(spike?.22:setter?.28:.57):homeX;
  const z=target?target.z+(spike?-side*.214:0):homeZ;
  out.x=homeX+(x-homeX)*approach;out.z=homeZ+(z-homeZ)*approach;
