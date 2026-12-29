@@ -55,7 +55,7 @@ const tightApproach=(x,z)=>x> -45.8&&x< -27.2&&z>16.9&&z<43.1||
 const channelLane=(x,z)=>rideWater(x,z,'ski');
 export function pilot516(){
  let last;
- const via=points([...road,[47,40],[48.3,35.5],[48.3,post689.z]]);
+ const via=points([...road,[47,40],[51.5,35.5],[51.5,post689.z]]);
  const plans={kit:[via,kai],drive:[via,mack],dock:[points(channel),dock],swimmer:[points(channel),swimmer]};
  const graphs={};
  return (m,stage)=>{

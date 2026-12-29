@@ -2,14 +2,14 @@ import { BWPad } from './pad.js?v=430d7eecf9';
 
 const storeKey = 'boardwalk.atvControls';
 const drive = ['gas','brake','left','right'];
-const commands = ['interact','menu','dismount','extend'];
+const commands = ['interact','menu','dismount','extend','rearSeat'];
 const actions = [...drive,...commands];
 const titles = {gas:'Throttle',brake:'Brake / reverse',left:'Steer left',right:'Steer right',
-  interact:'Interact / race',menu:'Settings',dismount:'End ride',extend:'Extend rental'};
+  interact:'Interact / race',menu:'Settings',dismount:'End ride',extend:'Extend rental',rearSeat:'Rear seat'};
 const defaults = {
-  keyboard:{gas:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',menu:'Escape',dismount:'KeyX',extend:'KeyR'},
-  mouse:{gas:3,brake:4,left:-1,right:-1,interact:-1,menu:-1,dismount:-1,extend:-1},
-  pad:{gas:7,brake:6,left:-1,right:-1,interact:2,menu:9,dismount:1,extend:3}
+  keyboard:{gas:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',interact:'KeyE',menu:'Escape',dismount:'KeyX',extend:'KeyR',rearSeat:'KeyP'},
+  mouse:{gas:3,brake:4,left:-1,right:-1,interact:-1,menu:-1,dismount:-1,extend:-1,rearSeat:-1},
+  pad:{gas:7,brake:6,left:-1,right:-1,interact:2,menu:9,dismount:1,extend:3,rearSeat:13}
 };
 const mouseNames = ['Left click','Middle click','Right click','Mouse Back','Mouse Forward'];
 const keyAllowed = code => /^(?:Key[A-Z]|Digit\d|Numpad(?:\d|Enter|Add|Subtract|Decimal|Multiply|Divide|Equal)|Arrow(?:Up|Down|Left|Right)|(?:Shift|Control|Alt)(?:Left|Right)|Space|Enter|Escape|Tab|Backspace|Delete|Insert|Home|End|Page(?:Up|Down)|CapsLock|Backquote|Backslash|IntlBackslash|Comma|Period|Minus|Equal|Bracket(?:Left|Right)|Semicolon|Quote|Slash)$/.test(code);

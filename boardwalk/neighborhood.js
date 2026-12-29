@@ -27,7 +27,7 @@ const sx=[0,43,-43,0],sy=[0,0,0,penthouseDeck],sz=-36;
 export const points={
  snacks64:[-19.4,-4.7],souvenirs64:[44,-4.7],telescope64:[28,-2.8],volley64:[-36.5,16.5],
  atvTrack64:circuit[0],light64:[lightStation.x-7,lightStation.z],
- arena:[22,-26.2],kaiGuide:meetKai,mackGuide:post689.approach,rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
+ arena:[22,-26.2],kaiGuide:meetKai,mackGuide:post689.approach,tidal:[55,30.2],rentals:rentalsApproach,quad:pickup,skiLaunch:[-51,66],surfLaunch,surfWest,kayakLaunch,surfer:meetKai,ebike:bikeLaunch,marina:[-46,59.4],surfSchool:schoolDoor,atvShop:service,tiki:[22,14.97],market:supplyArc.at(0,1.45),
  wheel516:wheelStand.at(0,1.69),laser:laserStand.at(0,1.75),itemwheel517:itemWheelStand.at(0,1.75),vaultlive:vaultCenter.at(0,2.88),
  starter:[43,-26.2],cottage:[-43,-26.2],beach_house:[0,-26.2],trainer:petArc.at(0,1.45),sand:sandApproach,bait:[counter.x-1.45,counter.z],welcome:[welcome.x,welcome.z-1.37],
  ...Object.fromEntries(kiosks.map(k=>[k.id,[k.x+1.6*k.s,k.z+1.6*k.c]]))

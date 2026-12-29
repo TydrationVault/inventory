@@ -273,6 +273,23 @@ function waterline(kit){
  kit.signal?.addEventListener('abort',()=>foam.dispose(),{once:true});
  return g
 }
+// A raised saddle over the rear rack. Grips and outboard pegs use the
+// passenger contact targets in poses.js, in the same +Z chassis frame.
+function rearSeat6812(kit){
+ const b=kit.build('Passenger saddle',0,0,0);b.caster(false);
+ b.box(0,.871,-.713,.422,.086,.454,navy);
+ b.box(0,.914,-.713,.425,.012,.452,stitch);
+ b.box(0,.927,-.713,.415,.027,.444,pad);
+ b.box(0,1.032,-.947,.436,.23,.061,pad);
+ for(const s of sides){
+  b.tube(s*.224,.809,-.84,s*.314,1.06,-.694,.025,.022,steel);
+  b.tube(s*.314,1.06,-.694,s*.314,1.06,-.495,.026,.026,grip);
+  b.tube(s*.314,1.06,-.495,s*.239,.793,-.491,.023,.023,steel);
+  b.box(s*.373,.402,-.293,.186,.042,.18,tread);
+  b.tube(s*.222,.5,-.29,s*.346,.394,-.29,.024,.024,iron)
+ }
+ return b.finish()
+}
 function kitCase(kit){
  const b=kit.build('Rescue kit',0,.863,-.737);b.caster(false);
  b.box(0,.073,0,.56,.348,.353,'paint:#ba1737');
@@ -359,13 +376,14 @@ export function vehicleBody(parent,boat,signal,paint){
   const source=boat?ski(kit):quad(kit);
   source.add(steering(kit,boat));
   if(boat)source.add(waterline(kit));
-  else source.add(kitCase(kit));
+  else source.add(kitCase(kit),rearSeat6812(kit));
   assets[name]=source
  }
  const body=assets[name].clone(true);
  if(paint)repaint(body,paint,tints);
  parent.add(body);
  const bars=body.getObjectByName('Steering'),wash=body.getObjectByName('Waterline');
+ const saddle=body.getObjectByName('Passenger saddle');
  const cargo=body.getObjectByName('Rescue kit'),move=boat?null:suspension(body);
  function release(){
   if(!active.delete(release))return;
@@ -378,6 +396,7 @@ export function vehicleBody(parent,boat,signal,paint){
   if(motion?.handleYaw25!=null)motion.handleYaw25=null;
   if(move)move(motion);
   if(cargo)cargo.visible=!!passenger&&!paint;
+  if(saddle)saddle.visible=!cargo.visible;
   if(wash){
    wash.visible=!motion?.air&&!motion?.beaching&&!motion?.ramp&&Math.abs(speed)<4.2;
    if(wash.visible){

@@ -4,7 +4,7 @@ export const courts=[[-36.5,30]],courtYaw=Math.PI/2;
 export const courtBenches=courts.flatMap(([x,z])=>[-1,1].flatMap(side=>
  [-1,1].map(end=>[x+8.1*side,z+6.12*end,-side*courtYaw])));
 export const sandClearings=courts.map(([x,z])=>[x-6.25,x+6.25,z-12.25,z+12.25]);
-export const duneCenters=[[-66,35],[-56,42],[-60,24],[-49,9],[-21,18],[59,9],[-23,31],[-42,41],[-29,41],[-15,49],[-66,11],[14.3,31],[55.8,28],[68.6,32],[76.4,16],[33.7,38.4],[43.5,9.8],[66.4,13],[36,52.5],[79,39]];
+export const duneCenters=[[-66,35],[-56,42],[-60,24],[-49,9],[-21,18],[-23,31],[-42,41],[-29,41],[-15,49],[-66,11],[14.3,31],[33.7,38.4],[43.5,9.8],[36,52.5]];
 // Matched planting beds bracket the cabanas, Tiki garden and Surf School.
 // The south-east trunk and its landward approach belong to Coco #4.
 export const dunePalms=[

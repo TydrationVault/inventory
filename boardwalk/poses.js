@@ -447,6 +447,19 @@ export function actions(v,r,group){
      const grip=local(g*(.175+.103*a)-.28*s*rise,.80+.12*a+.092*rise,.445*loaded-.22*swing+.13*rise);
      arm(side,grip,[.08*g,-.5-.46*a,.87*loaded],1.33*loaded,X)
     }
+   }else if(mount.boatStep){
+    const {seated:a,stride,step,climb}=mount.boatStep;
+    const shift=sub(local(0,.53,0),pos('Hips'));
+    for(let i=0;i<v.body.n;i++)for(let j=0;j<3;j++)W[16*i+12+j]+=shift[j]*a;
+    body(.067*a+.17*stride+.14*sin(a*Math.PI),.07*stride*sin(step),0,-.025*a);
+    for(const [side,g] of both){
+     const swing=stride*g*sin(step),rise=stride*Math.max(0,g*cos(step));
+     const foot=local(g*(.12+.04*a),.11+.02*a+rise*(climb?.31:.175),.42*a+.24*swing);
+     reach(side+'UpLeg',side+'Leg',side+'Foot',foot,[g*.22,.68,1]);
+     direct(side+'Foot',side+'ToeBase',[g*.12,-.12-.18*rise,1]);
+     const palm=local(g*(.18+.21*stride),1.01-.17*a+(climb?.21:.04)*stride,.40*a-.19*swing+.12*stride);
+     arm(side,palm,[.08*g,-.7,.19+.68*a],1.33*a,X)
+    }
    }else if(mount.tube||mount.tubeDrive){
     // Keep the seat and hands attached to the inflatable while the
     // hips and shoulders absorb a crossing. Both seats use the same rig.
@@ -466,9 +479,13 @@ export function actions(v,r,group){
     const age=mount.launch,hold=smooth(mount.open/.70),fly=smooth((age-6.16)/.19);
     const load=smooth((age-4.6)/1.47)*(1-fly);
     if(!fly){
-     crouch(.24*load);
-     body(.29*load,0,0,-.24*load);
-     if(age<.32)arm('Right',local(-.18,1.11,.52),[0,-.91,.42],.26);
+     const reach=smooth((age-.43)/.11)*(1-smooth((age-.73)/.21)),push=mount.press||0;
+     crouch(.24*load+.035*push);
+     body(.29*load+.16*reach+.038*push,-.14*reach,0,-.24*load-.09*reach);
+     if(reach>0){
+      grasp684('Right',local(-.235+.235*reach,1.01+.47*reach-.099*push,.1+.59*reach),[0,-.24,.97],X,.17);
+      arm('Left',local(.26,1.02+.08*reach,-.13*reach),[.04,-.93,-.19],.26)
+     }
      if(load>.01)for(const [side,g] of both)arm(side,local(.28*g,1.04-.21*load,-.4*load),[g*.12,-.94,-.36],.7)
     }else{
      const settle=mount.settle||0;
@@ -916,7 +933,7 @@ export function actions(v,r,group){
     return
    }
    if(mounted515){
-    const jet=surfStage!=='atv',ride=group.userData.ride518;
+    const jet=surfStage!=='atv',ride=group.userData.ride518,rear=!!ride?.rear6812;
     const lean=ride?.lean||0,steer=-.43*(ride?.steer||0);
     const pace=Math.min(1,Math.abs(ride?.speed||0)/10);
     const lift=jet?ride?.stand||0:0,weight=jet?ride?.weight||0:0;
@@ -935,7 +952,7 @@ export function actions(v,r,group){
      W[16*i+14]+=.025+.025*pace+.109*fit+.031*turn+.032*turn*fit*fit*(1-pace)+(.083*lift+.066*weight)/leg
     }
     const duck=group.userData.under516||0;
-    const poseTuck=.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn+.134*weight+.067*lift;
+    const poseTuck=rear?.082+.08*pace:.242+.101*pace+(ride?.compression||0)*.4+.126*fit+.104*turn+.134*weight+.067*lift;
     const tuck=poseTuck+duck*(.77-poseTuck);
     // On a remote avatar, interpolation can advance between the
     // skeleton update and the visual update. Latch this frame's yaw.
@@ -943,11 +960,11 @@ export function actions(v,r,group){
     body(tuck,steer*.79,lean*(jet?.16:.22),-.07-.12*duck);
     for(const [side,g] of both){
      const ankle=side+'Foot',scale=group.scale.x;
-     const y=(jet?.201:.292)-group.position.y;
-     reach(side+'UpLeg',side+'Leg',ankle,[.295*g/scale,y/leg+pos(ankle)[1]-shift,.062/scale],[.38*g,.05,1]);
+     const y=(rear?.256:jet?.201:.292)-group.position.y;
+     reach(side+'UpLeg',side+'Leg',ankle,[(rear?.373:.295)*g/scale,y/leg+pos(ankle)[1]-shift,(rear?.421:.062)/scale],[.38*g,.05,1]);
      direct(ankle,side+'ToeBase',[.05*g,-.44,.88]);
      const radius=.307-.043*fit*turn;
-     const grip=[radius*g*cos(steer)/scale,((jet?.995:1.05)-group.position.y)/leg,(.522-radius*g*sin(steer))/group.scale.z];
+     const grip=rear?[.314*g/scale,(.892-group.position.y)/leg,.116/group.scale.z]:[radius*g*cos(steer)/scale,((jet?.995:1.05)-group.position.y)/leg,(.522-radius*g*sin(steer))/group.scale.z];
      const forward=unit([sin(steer),-.39,cos(steer)]),thumb=[-g*cos(steer),0,g*sin(steer)];
      const wrist=sub(grip,mul(forward,.09/scale));
      arm(side,wrist,forward,1.33,thumb);

@@ -18,12 +18,22 @@ export function landing(x,z){
  if(z>=60.18&&!land.surface(x,z)&&swimLane24(x,z))return {x,y:tide,z,swim:true}
 }
 export function findLaunch(from,yaw){
+ // Preserve the big launch but give the walker a continuous path back to
+ // its routine. Never strand it in the ocean or on a disconnected rooftop.
+ let best,range=0;
  for(const offset of [0,.5,-.5,1,-1,1.6,-1.6,Math.PI]){
-  for(let distance=42;distance>=9;distance--){
-   const end=landing(from.x+distance*Math.sin(yaw+offset),from.z+distance*Math.cos(yaw+offset));
-   if(end)return end
+  const dx=Math.sin(yaw+offset),dz=Math.cos(yaw+offset);
+  let y=from.y;
+  for(let i=1;i<=210;i++){
+   const d=i*.2,x=from.x+d*dx,z=from.z+d*dz;
+   const ground=land.valid(x,z,y);
+   if(!ground||Math.abs(ground[0]-y)>.24||Math.abs(ground[0]-from.y)>3.95)break;
+   y=ground[0];
+   if(d>range&&d>=.4){best={x,y,z};range=d}
   }
+  if(range>=8)return best
  }
+ return best
 }
 export function returnPath(){
  const guide=directions(land);

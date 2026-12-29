@@ -1,0 +1,72 @@
+import * as T from './three.js?v=18a1fb25';
+// The velocity of the hips moves the avatar pivot. Joint velocities here
+// are relative to that moving frame, in the skin's own length units.
+export function impactDoll(hit,yaw){
+ const V=T.Vector3,rot=new T.Group(),v=new V(),d=new V(),tmp=new V(),from=new V(),to=new V();
+ const arm=rot.matrix.clone(),delta=rot.matrix.clone();
+ let rig,links=[],points,old,pose,child,hip,remaining=0,span,rest;
+ const dt=1/120;
+ function bind(W,r,b){
+  rig=b;hip=r.i.Hips;
+  pose=W.slice();rest=Array.from({length:b.n},(_,i)=>new V().fromArray(W,i*16+12));
+  points=rest.map(p=>p.clone());child=points.map(()=>-1);
+  const center=points[hip],head=points[r.i.Head];
+  span=Math.max(.001,head.distanceTo(center));
+  const {vx,vz}=hit,dir=Math.PI-yaw,c=Math.cos(dir),s=Math.sin(dir);
+  const axis=new V(c*vz+s*vx,2.1,s*vz-c*vx).normalize().multiplyScalar(5.7+Math.min(4,Math.hypot(vx,vz)*.37));
+  old=points.map((p,i)=>{
+   const whip=/Hand|ForeArm|Toe|Foot/.test(b.names[i])?2.5:.32;
+   v.crossVectors(axis,d.subVectors(p,center)).addScaledVector(tmp.set(Math.sin(i*2),Math.cos(i*4),Math.sin(i*5)),span*whip);
+   return p.clone().addScaledVector(v,-dt)
+  });
+  function link(a,b,low=1,high=1){
+   if(a<0||b<0||a==null||b==null)return;
+   const len=rest[a].distanceTo(rest[b]);
+   if(len>span*.00001)links.push([a,b,len*low,len*high])
+  }
+  for(const i of b.order){
+   const j=b.parent[i];if(j<0)continue;
+   link(j,i);if(child[j]<0||i===r.i.Spine||i===r.i.Neck)child[j]=i;
+   if(b.parent[j]>=0)link(b.parent[j],i,/Leg|ForeArm|Foot|Hand|Arm/.test(b.names[i])?.34:.76,1.18)
+  }
+  const torso=['Hips','Spine','Spine1','Spine2','LeftShoulder','RightShoulder','LeftUpLeg','RightUpLeg','Neck'].map(n=>r.i[n]);
+  torso.forEach((i,n)=>torso.slice(0,n).forEach(j=>link(i,j,.99,1.01)));
+  link(r.i.Spine1,r.i.Head,.89,1.08);
+  link(r.i.LeftLeg,r.i.RightLeg,.44,3.3);
+  link(r.i.LeftArm,r.i.RightArm,.87,1.18)
+ }
+ function solve(wet){
+  for(let i=0;i<points.length;i++){
+   const p=points[i],q=old[i];
+   v.subVectors(p,q).multiplyScalar(wet?.948:.9988);q.copy(p);
+   p.add(v);
+   // Air drag on loose limbs and buoyancy after entry.
+   if(i!==hip)p.y+=span*(wet?1.65:-.72)*dt*dt
+  }
+  for(let j=0;j<7;j++)for(const [i,k,low,high] of links){
+   const a=points[i],b=points[k],len=d.subVectors(b,a).length();
+   if(len<1e-8||len>=low&&len<=high)continue;
+   const e=(len-Math.max(low,Math.min(high,len)))/len;
+   const w=i===hip?.18:k===hip?.82:.5;
+   a.addScaledVector(d,e*w);b.addScaledVector(d,-e*(1-w))
+  }
+  d.subVectors(rest[hip],points[hip]);
+  for(let i=0;i<points.length;i++){points[i].add(d);old[i].add(d)}
+ }
+ return {wet:false,apply(W,r,b,elapsed){
+  if(!rig)bind(W,r,b);
+  if(rig!==b)return;
+  remaining+=Math.min(.09,elapsed);
+  while(remaining>=dt){solve(this.wet);remaining-=dt}
+  for(let i=0;i<b.n;i++){
+   const j=child[i]>=0?child[i]:b.parent[i];
+   if(j<0)continue;
+   from.subVectors(rest[j],rest[i]);to.subVectors(points[j],points[i]);
+   if(from.lengthSq()>1e-10&&to.lengthSq()>1e-10){
+    rot.quaternion.setFromUnitVectors(from.normalize(),to.normalize());
+    delta.makeRotationFromQuaternion(rot.quaternion);
+    arm.fromArray(pose,16*i).premultiply(delta).setPosition(points[i]).toArray(W,16*i)
+   }else points[i].toArray(W,i*16+12)
+  }
+ }}
+}

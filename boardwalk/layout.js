@@ -39,7 +39,7 @@ export const market149=service(front,77,east),trainer149=service(trainerDeck.fro
 // Each station faces the catapult. Use its local frame for all approach
 // points, the raised footing, the presentation camera and the private stage.
 export const compassZ=109;
-// The post retracts before the split brass E opens with the compass doors.
+// The fixed post stays aligned with the brass E while the compass opens.
 export const bearingRadius=3.118;
 export const launchPost=Object.freeze({x:bearingRadius,z:compassZ,y:pierY});
 export const atLaunchPost=m=>Math.abs(m.y-pierY)<.25&&Math.hypot(m.x-launchPost.x,m.z-launchPost.z)<2.25;

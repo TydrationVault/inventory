@@ -1,5 +1,5 @@
 import * as T from './three.js?v=18a1fb25';
-import {switch674} from './glide674.js';
+import {switch674,press6812} from './glide674.js';
 import {batch} from './tackle.js?v=2612271115';
 import {centerZ} from './dock.js?v=7f56554600';
 import {pierY} from './promenade-layout.js';
@@ -78,7 +78,7 @@ function callPost(parent){
  for(const y of [.40,.553,.706])for(const s of sides){
   rod(body,[.093*s,y,.146],[0,y+.066,.17],.022,white)
  }
- tube(head,1.216,1.328,.138,.138,steel);
+ tube(body,1.216,1.264,.138,.138,steel);
  tube(head,1.256,1.316,.187,.21,wine);
  tube(head,1.316,1.402,.21,.203,red);
  tube(head,1.402,1.431,.203,.163,coral);
@@ -88,13 +88,13 @@ function callPost(parent){
  const hologram=launchHologram(post);
  const mesh=body.staticMesh(post),button=head.staticMesh(post),beacon=light.staticMesh(post,true);
  mesh.receiveShadow=true;mesh.castShadow=true;
+ button.name="Catapult • red cap";
  return {face:hologram.face,update(t,clock){
   hologram.update(t,clock);
-  // Retract the pedestal before a rear approach can cross its axis.
-  const retracted=ease((t-.1)/.2)*(1-ease((t-7.62)/.23));
-  post.scale.y=1-.997*retracted;
-  post.visible=retracted<1;
-  button.position.y=-.096*ease(t/.1)*(1-ease((t-.12)/.19));
+  const press=press6812(t);
+  // Compress the cap around its foot, with only 3 cm of stem travel.
+  button.scale.y=1-.39*press;
+  button.position.y=1.256*(1-button.scale.y)-.03*press;
   beacon.material.color.setScalar(t>=0?.34:.78+.21*sin(clock*4))
  }}
 }

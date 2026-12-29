@@ -1,3 +1,4 @@
+import {tidalSound} from './tidal-sound.js';
 import {voiceLines64} from './conversation64.js';
 import {voiceBank,voiceDirector} from './visitor-chatter20.js';
 import {centerZ,radius} from './dock.js?v=7f56554600';
@@ -453,7 +454,7 @@ export function soundscape(signal,settings,ctx,places=null){
   const activityTheme=activity==='atv'?atvTheme:activity==='surfboard'?'surf-session655':null;
   wakeMix(t);
   const active=tubeAt!==null?wakeSong:tourAt674!==null?tourKey674:booth?'pier-'+game:fishing?'tackle-shop':menu||activityTheme;
-  const level=settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100:0;
+  const level=activity!=='tidal'&&settings.music&&!settings.muted&&!radio147?baseTrim63*settings.music/100:0;
   focusKey=active;
   const zone=settle(near,t,active);
   const theme=mix(level?zone:null,active?1:amount,t);
@@ -461,7 +462,7 @@ export function soundscape(signal,settings,ctx,places=null){
   set(arcade,level);
   set(feet,settings.effects*.007);
   // On the track keep only a faint coast bed under the engine.
-  const oceanScale=tubeAt!==null?.31:tourAt674!==null?.42:activity==='atv'?.085:activity==='surfboard'?.68:1;
+  const oceanScale=activity==='tidal'?.07:tubeAt!==null?.31:tourAt674!==null?.42:activity==='atv'?.085:activity==='surfboard'?.68:1;
   set(surf,baseTrim63*settings.ocean*.01*oceanLevel(z,booth,x)*oceanScale);
   if(ac.state!=='running')return;
   if(clips.surf&&t>=wave){
@@ -812,7 +813,7 @@ export function soundscape(signal,settings,ctx,places=null){
   nextChat=end+1.6;
   voiceFree=end;return true
  }
- return {cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
+ return {tidal:tidalSound(ac,master,settings,signal),cycleSound684,wing684,tube675,tubeJump675,tubeSplash675,tour674,wind674,listenerView674,launch674,water673,happyDog24,ping173,chatter,punch658,punchLine667,punchSplash676,hushVisitors,passerby64,arena516,wheel516,engine516,jetImpact,command153,slurp150,unlock148,endLesson148(){if(menu==='pet-lesson')menuMusic(null)},splash,tick,step,cue,fairCue,destroy,greet,trainer,kai,pip,mack(stage){
    if(['kit','drive','dock','lamp1','lamp2','lamp3','sail_home','rescue_carry'].includes(stage))return;
    const i=stage==='hero'||stage==='saved'?4:['ski','swimmer','patrol'].includes(stage)?3:
      ['rescued','atv','report'].includes(stage)?2:stage==='rescue'?1:0;

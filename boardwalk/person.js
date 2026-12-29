@@ -436,7 +436,7 @@ export async function person(avatar,signal,visitor=false){
  const capeTilt=group.matrix.clone();
  // The Mastery Cape is a separate procedural mesh. Toggle it on this
  // rig immediately, even if the rest of a new outfit is still loading.
- let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
+ let cloth=null,wearingMastery=['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(avatar?.wear?.back)?avatar.wear.back:false;
  function setMastery(on){
   wearingMastery=on===true?"Mastery Cape":on;
   if(!on&&cloth)cloth(null)
@@ -555,6 +555,7 @@ export async function person(avatar,signal,visitor=false){
   if(avatar?.guard517){
    group.scale.set(scale*1.095,scale*1.07,scale*1.08)
   }
+  group.userData.tidalDoll?.apply(v.W,r,v.body,dt);
   if(wearingMastery)(cloth??=mastery(group,cfg.fit10))(seat(v,anchor),v.life,weight,run,lift,low,mounted515,wearingMastery);
   const yaw516=group.parent?.rotation?.y||0;
   turn516=Math.min(1,turn516*Math.exp(-dt*7)+Math.abs(Math.sin(yaw516-lastYaw516))*1.8);

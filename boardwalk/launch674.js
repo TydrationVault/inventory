@@ -112,7 +112,7 @@ export function launcher674(opts){
    }
    return
   }
-  const t=r.age,air=t>=peak674,landing=r.approach&&r.y-r.approach.to.y<2.25,title=t<2.5?'To the compass':t<4.1?'Opening hatch':t<5.25?'Lowering platform':t<6.2?'Charging':!air?'Liftoff':landing?'Landing':r.approach?'Flaring':r.pitch>.11?'Diving':r.pitch<-.05?'Flaring':'Gliding';
+  const t=r.age,air=t>=peak674,landing=r.approach&&r.y-r.approach.to.y<2.25,title=t<.9?'Pressing the button':t<2.8?'To the compass':t<4.1?'Opening hatch':t<5.25?'Lowering platform':t<6.2?'Charging':!air?'Liftoff':landing?'Landing':r.approach?'Flaring':r.pitch>.11?'Diving':r.pitch<-.05?'Flaring':'Gliding';
   const meters=Math.max(0,Math.round(r.y-(r.approach?.to.y||0)));
   const label=[title,meters,pad,touch,!!r.approach].join();
   if(lastUI===label)return;
@@ -144,7 +144,7 @@ export function launcher674(opts){
     r.walk=0;r.open=smooth(peak674,peak674+.68,t)*smooth(0,.27,clearance);
     r.settle=1-smooth(.03,.79,clearance)
    }
-   for(const [when,cue] of [[0,'press'],[.14,'paid'],[2.8,'open'],[4.1,'down'],[5.25,'charge'],[6.2,'boom'],[6.55,'close'],[peak674,'snap']]){
+   for(const [when,cue] of [[.595,'press'],[.735,'paid'],[2.8,'open'],[4.1,'down'],[5.25,'charge'],[6.2,'boom'],[6.55,'close'],[peak674,'snap']]){
     if(r.prev<when&&t>=when&&t-when<.65)audio.launch674?.(cue,when<1?post:when===peak674?r:{x:0,z:109,y:3.15},self)
    }
    r.prev=t;
@@ -186,7 +186,7 @@ export function launcher674(opts){
  function pose(a){
   const r=flights.get(a.id),data=a.model?.group?.userData;
   if(data&&r){
-   if(!r.walk)data.mount673={launch:r.age,bank:r.bank,open:r.open,settle:r.settle};
+   if(!r.walk)data.mount673={launch:r.age,press:r.press,bank:r.bank,open:r.open,settle:r.settle};
    return r
   }
  }

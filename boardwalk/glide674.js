@@ -12,15 +12,43 @@ const blend=(a,b,t)=>a+(b-a)*t;
 export const turn674=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const face=(a,b,u)=>a+turn674(a,b)*u;
 const ease=smooth674,pi=Math.PI;
+// The same compression drives the moving cap and the performer's wrist.
+export function press6812(t){
+ if(t<.64)return ease(.54,.64,t);
+ if(t>=.95)return 0;
+ const u=(t-.64)/.31;
+ return Math.cos(1.65*pi*u)*(1-ease(0,1,u))*Math.exp(-1.9*u)
+}
 export function script674(r,t){
- const sx=r.sx,sz=r.sz,heading=Math.atan2(-sx,109-sz);
- const lever=Math.atan2(switch674.x-sx,switch674.z-sz);
- const u=limit674((t-.3)/2.2,0,1);
- // Travel at constant walking pace with brief acceleration and braking.
- const w=u<.14?u*u/.28:u>.86?.86-(1-u)**2/.28:u-.07;
- r.x=sx*(1-w/.86);r.z=blend(sz,109,w/.86);
- r.walk=Math.hypot(sx,109-sz)/1.892*Math.min(u/.14,(1-u)/.14,1);
- r.yaw=face(face(face(pi-r.syaw,lever,ease(0,.16,t)),heading,ease(.2,.61,t)),pi,ease(2.18,2.8,t));
+ // Approach radially, press the switch, then walk around the fixed post
+ // along a tangent to the centre. All observers sample the same timeline.
+ const {sx,sz}=r,dx=sx-switch674.x,dz=sz-switch674.z;
+ const a=Math.atan2(dx,dz),radius=.69,centre=109;
+ const arc=turn674(a,-pi/2),swing=Math.sign(arc)*Math.max(0,Math.abs(arc)-Math.acos(radius/switch674.x));
+ const end=a+swing,ex=switch674.x+radius*Math.sin(end),ez=switch674.z+radius*Math.cos(end);
+ const heading=Math.atan2(-ex,centre-ez),contact=a+pi;
+ const arcLen=radius*Math.abs(swing),length=Math.hypot(ex,centre-ez)+arcLen;
+ const u=limit674((t-.96)/1.84,0,1);
+ const d=length*(u<.12?u*u/.24:u>.88?.88-(1-u)**2/.24:u-.06)/.88;
+ r.press=press6812(t);
+ if(t<=.96){
+  const step=ease(0,.43,t);
+  r.x=blend(sx,switch674.x+radius*Math.sin(a),step);
+  r.z=blend(sz,switch674.z+radius*Math.cos(a),step);
+  r.walk=t<.43?Math.abs(Math.hypot(dx,dz)-radius)/.43*Math.sin(pi*t/.43)*1.57:0;
+  r.yaw=face(pi-r.syaw,contact,ease(0,.4,t))
+ }else if(d<arcLen){
+  const angle=a+swing*d/arcLen;
+  r.x=switch674.x+radius*Math.sin(angle);r.z=switch674.z+radius*Math.cos(angle);
+  r.yaw=angle+Math.sign(swing)*pi/2
+ }else{
+  const v=(d-arcLen)/(length-arcLen);
+  r.x=ex*(1-v);r.z=blend(ez,centre,v);
+  r.yaw=face(heading,pi,ease(2.24,2.8,t))
+ }
+ if(t>.96)r.walk=length/(1.84*.88)*Math.min(u/.12,(1-u)/.12,1);
+ const out=swing?a+Math.sign(swing)*pi/2:heading;
+ if(t>.82&&t<1.13)r.yaw=face(contact,t<=.96?out:r.yaw,ease(.82,1.13,t));
  r.y=3.15-2*ease(4.1,5.25,t);
  if(t>6.2)r.y=61.15-60*(1-Math.min(1,(t-6.2)/3))**2;
  r.bank=0;r.open=0;r.speed=0;r.pitch=0;r.sink=0;

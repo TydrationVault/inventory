@@ -1,6 +1,6 @@
-// The stairs point down the short wooden branch towards Surf School.
+// The stairs point down the torch-lined branch by the boardwalk.
 // One transform for the tower, landings, guard, camera and mission targets.
-const x=58,z=30.2,foot=x-5.4;
+const x=58,z=6,foot=x-5.4;
 export const lookout689=Object.freeze({
  x,z,foot,yaw:Math.PI/2,
  approach:Object.freeze([foot-1.1,z]),

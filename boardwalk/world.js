@@ -1,4 +1,6 @@
+import {tidalRush} from './tidal-runtime.js';
 import {buildSky683} from './sky683.js';
+import {quadSeats6812} from './quad-seat6812.js';
 import {mobility682 as buildMobility682} from './mobility682.js';
 import {launcher674} from './launch674.js';
 import { atvPad,atvCommand,atvPrompt,atvKey } from './atv-input655.js';
@@ -89,7 +91,7 @@ function plazaReach(a,end,length){
 const validJump=n=>Number.isInteger(n)&&n>=0&&n<10000;
 const GRAVITY=13.4,TAKEOFF=7.35;
 const GLIDE=1.524,GLIDE_TIME=2*TAKEOFF/GRAVITY;
-const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
+const cloth152=name=>['Mastery Cape','Manta Cape','Phoenix Cape','Eclipse Cape','Tidefinder Cape','Tidal Sovereign Cape','Gold Prize Cape','Fishing Mastery Cape','Ring Toss Mastery Cape','Hoop Shot Mastery Cape','Can Knockdown Mastery Cape'].includes(name)?name:false;
 function hasCape(wear){return !!cloth152(wear?.back)||wear?.back==='Cape of Stars'}
 function jumpState(y){return {y,v:0,lift:0,age:0,flying:false,land:0}}
 function beginJump(air,up=false){
@@ -628,7 +630,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- let nudge25,water673,launch674,mobility682,sky683;
+ let tidal,nudge25,water673,launch674,mobility682,sky683;
  // Send only the activity category. A shooter never receives the player's
  // dialog, inventory, score or quest progress. Local protection takes effect
  // synchronously, even when a burst and opening a dialog cross in flight.
@@ -974,8 +976,9 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   tools173.pose(a);wheelActor(a,dt);town?.amenities?.pose(a,dt);
   surf?.voyage?.pose25?.(a,pose,time,dt);
   water673?.pose(a);
-  const flight674=mobility682?.pre(a)||launch674?.pose(a);
-  const contact=a.model?.update(dt,flight674?flight674.walk*dt:a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,flight674?flight674.walk:pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,a.air,a.low);
+  const runner6812=tidal?.pre(a);
+  const flight674=runner6812||mobility682?.pre(a)||launch674?.pose(a);
+  const contact=a.model?.update(dt,flight674?flight674.walk*dt:a.model?.group?.userData.pull517?.walking?dt*1.55:dance>=0?0:step,flight674?flight674.walk:pose==='swim'?Math.max(a.speed,2.6*Math.abs(a.model?.group?.userData?.dive517||0)):a.speed,runner6812?.air||a.air,a.low);
   tools173.visual(a);
   if(a.model){
    if(has(fishing,a.kind)&&!a.line)a.line=rod(a.pivot);
@@ -991,10 +994,10 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    m.y=p.y;
    if(landed&&a.car21?.carrier)input.cancelRun?.();
    if(landed&&wet)audio.splash?.();
-   if(!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
+   if(!tidal?.running()&&!wet&&(landed||contact&&!a.air.flying&&!a.air.land))audio.step(floor[1],a.speed,landed);
    const ride=surf?.patrol;
    const activity=!room&&!tour&&(ride?.vehicle==='atv'||ride?.vehicle==='surfboard'&&!ride.state?.boardStep)?ride.vehicle:null;
-   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,activity);
+   audio.tick(p.x,p.z,current?.state?.id,isFishing(a.kind),!room&&!tour&&!wet,!town?.offPets,!room&&surf?.sea.swim()?surf.sea.depth:0,surf?.voyage.gear,tidal?.active()?'tidal':activity);
   }
   return landed
  }
@@ -1166,11 +1169,13 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }
    syncSafety676(now);water673?.update(dt);launch674?.update(dt);
    let [x,z,dx,dy,jog,jump]=input.poll(dt,mobility682?.driving()?'road682':surf.patrol.vehicle,surf.patrol.state?.boardStep);
+   tidal?.update(dt,x,z,jump);
+   if(tidal?.busy())x=z=dx=dy=jump=jog=drive=0;
    if(mobility682)yaw=mobility682.step(dt,x,z,jump,yaw);
    const grab=player.punchCatch672,fall=player.punchRecoil669;
-   const held=!!(mobility682?.busy()||launch674?.busy()||water673?.busy()||grab&&Date.now()-grab.at<800||fall&&Date.now()-fall.at<(fall.wet?2220:4020));
+   const held=!!(tidal?.busy()||mobility682?.busy()||launch674?.busy()||water673?.busy()||grab&&Date.now()-grab.at<800||fall&&Date.now()-fall.at<(fall.wet?2220:4020));
    if(held){
-    x=z=jog=jump=drive=0;if(!mobility682?.busy())input.cancelRun?.();input.stand();player.air.glide=false;
+    x=z=jog=jump=drive=0;if(!tidal?.busy()&&!mobility682?.busy())input.cancelRun?.();input.stand();player.air.glide=false;
     if(grab&&player.kind)cancelAction()
    }
    if(job?.palm){
@@ -1299,7 +1304,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    const landed=body(player,dt,true);for(const a of crowd)if(a!==player){body(a,dt,false);surf.peer(a,a.sea||'idle',time)}
    if(!room&&mobility682)for(const a of crowd)mobility682.pose(a);
    projectLaser661(dt);
-   shoreline.step(dt);surf.tick(time,dt);if(!pool)town.publicDeck20.tick(time);
+   shoreline.step(dt);surf.tick(time,dt);if(!room)mobility682?.seatFrame();if(!pool)town.publicDeck20.tick(time);
    delay-=dt;
    if(changedPose||tookOff||landed||swimming!==!!pool?.wet(m)||climbing!==!!pool?.climbing||displaced&&!walking||moved!==m.moving||((moved||car21?.carrier||pool&&poolY!==m.y||surf.patrol.riding||surf.sea.climbing||beforeDepth!==surf.sea.depth||player.air.flying)&&delay<=0)){
     m.moving=moved;delay=.10;broadcast()
@@ -1494,6 +1499,8 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     if(job?.palm)job.cinematic(cam);else if(job?.dive)job.dive.frame(job.age);else surf.voyage.frame25(cam);
     pivot.visible=true;cam.updateMatrixWorld();
     for(const a of crowd)if(a.tag)a.tag.style.display='none'
+   }else if(!room&&tidal?.place(cam,dt)){
+    for(const a of crowd)if(a.tag)a.tag.style.display='none'
    }else if(!room&&mobility682?.place(cam,yaw,pitch,radius)){
     player.pivot.visible=true;tags();bubbles()
    }else if((water673?.place(cam,!!room||!!window.hall516?.inside,radius)|launch674?.place(cam,!!room||!!window.hall516?.inside))){
@@ -1533,14 +1540,14 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    }
    town?.tick(time,dt,!!current||!!tour||paused||!!player.kind);town.amenities.hold();
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
-   course?.tick(time,cam,p,!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
-   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying||water673?.flying()||launch674?.active());race.prepareView();const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
+   course?.tick(time,cam,p,!tidal?.busy()&&!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
+   stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying||water673?.flying()||launch674?.active());race.prepareView();const quiet=!!(tidal?.busy()||room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
    if(sky683&&!sky683(cam,width,height,!room&&!current&&!tour&&!paused&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside,!!launch674?.active()))sky683=null;
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!room)launch674?.guardCrowd();
    audio.listenerView674?.(cam);
    if(!arcade){previewFrames.flush();vaultStation.frame();nudge25?.draw(cam);beach?.face(cam);if(!facade516?.tick?.(time,dt))renderer.render(scene,cam)}
-   mobility682?.restore();launch674?.restore();water673?.restore();
+   tidal?.restore();mobility682?.restore();launch674?.restore();water673?.restore();
    if(restore517){restore517();restore517=null}
    if(prefs.showFps)countFrame(now);
    frame=requestAnimationFrame(tick)
@@ -1638,7 +1645,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
      pack:town.local,unpack:town.world}
    },
    canWatch:()=>!dead,
-   allowed:()=>!mobility682?.busy()&&!launch674?.busy()&&!water673?.busy()&&!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
+   allowed:()=>!tidal?.busy()&&!mobility682?.busy()&&!launch674?.busy()&&!water673?.busy()&&!dead&&!paused&&!hostPaused&&!room&&!current&&!tour&&!arcade&&!job&&!tools173.flying&&!tools173.scanning&&
     !watch518?.active&&!town.amenities?.observing&&!town.entering&&!window.hall516?.inside&&!window.bwActionPose&&
     !player.air.flying&&!player.car21?.onTop&&!player.car21?.exiting&&!player.kind&&!m.crouching&&
     !player.model?.group?.userData?.missionPose&&
@@ -1652,7 +1659,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    lock:b=>{stop();input.cancelRun?.();input.stand();input.pause(b||paused);boom=0;
     if(!b){player.pivot.rotation.set(0,Math.PI-player.face,0,'XYZ');player.lastX=m.x;player.lastZ=m.z;player.speed=0}
    },
-   ready:mounted=>!mobility682?.busy()&&!dead&&!paused&&!room&&!tour&&!arcade&&!current&&!watch518?.active&&!job&&!tools173.flying&&!tools173.scanning&&
+   ready:mounted=>!tidal?.busy()&&!mobility682?.busy()&&!dead&&!paused&&!room&&!tour&&!arcade&&!current&&!watch518?.active&&!job&&!tools173.flying&&!tools173.scanning&&
     !window.hall516?.inside&&!town.entering&&!town.amenities?.observing&&!player.air.flying&&!player.punchCatch672&&!player.punchRecoil669&&
     !surf.wet&&!surf.patrol.riding&&!surf.voyage?.riding&&(mounted||!m.crouching&&!player.kind&&!window.bwActionPose&&!player.model?.group?.userData?.missionPose)
   };
@@ -1666,13 +1673,15 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    player.position.set(m.x,m.y,m.z);yaw=player.face=m.yaw;pitch=.28;drive=player.speed=boom=0;
    player.lastX=m.x;player.lastZ=m.z;broadcast()
   }
-  mobility682=buildMobility682({...sports674,fraction,land:landRide682,
+  const roadOptions6812={...sports674,fraction,land:landRide682,patrol:surf.patrol,support,
    outside:()=>!dead&&!room&&!paused&&!window.hall516?.inside&&!tools173?.flying&&!watch518?.active,
    swimming:()=>!!surf.sea.wet&&!surf.patrol.riding&&!surf.voyage?.riding,
    pad:()=>!!root.closest('[data-pad-nav]'),
    ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false),
    transition:()=>{input.cancelRun();input.stand();drive=0;boom=0;cancelAction()}
-  });
+  };
+  mobility682=quadSeats6812(roadOptions6812,buildMobility682(roadOptions6812));
+  tidal=tidalRush({...sports674,ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false)});
   sky683=buildSky683(root,signal,scene);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});
@@ -1685,7 +1694,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
   separateWalkers();m.x=player.position.x;m.z=player.position.z;m.y=support(m.x,m.z,m.y)?.[0]??m.y;
   onMove(snapshot());tick(performance.now());signal.throwIfAborted();report(1);signal.throwIfAborted();
   return {
-   mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
+   tidal,mobility682,launch674,water673,canSummon26,arrival26,play25:nudge25.pad,punchPad658,punchKey658,watch518,race518:race,tools173,fitting517,questSpot:id=>dead?-1:course.set(id),
    setParcels:parcels(scene,signal),
    dropPoint(){
     if(dead||current||tour||room||arcade||player.kind||player.air.flying||surf?.wet||town?.entering||window.hall516?.inside)return null;
@@ -1700,7 +1709,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     if(!present(peer)||!crowd.includes(peer)||facade516?.hasVisitor(id))return Infinity;
     return player.pivot.position.distanceTo(peer.pivot.position)
    },
-   canShowTip:()=>!dead&&!paused&&!current&&!tour&&!arcade&&!player.kind&&!player.air.flying&&!player.air.land&&!m.moving&&!m.crouching&&!room&&!town?.entering&&!surf.wet&&surf.pose==='idle',
+   canShowTip:()=>!tidal?.busy()&&!dead&&!paused&&!current&&!tour&&!arcade&&!player.kind&&!player.air.flying&&!player.air.land&&!m.moving&&!m.crouching&&!room&&!town?.entering&&!surf.wet&&surf.pose==='idle',
    resendRide12(){broadcast()},
    forgetCup150:id=>town?.bar.forget(id),
    refreshCups150(ids){

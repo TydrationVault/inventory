@@ -43,25 +43,34 @@ const breaker683={};
 function heave683(b,h,dx,dz,t){
  const vx=dx/h,vz=dz/h;
  crossWake683(b,vx,vz,h);
- const lip=surfFace(b.x,b.z,t,breaker683);
- const across=vz-lip.slope*vx;
+ const lip=surfFace(b.x,b.z,t,breaker683),across=vz-lip.slope*vx;
  let release=0;
  if(lip.height>.5&&b.previous683<0&&lip.offset>=0&&lip.offset<1&&across>4)
-  release=across*.255*Math.min(1,lip.height/1.35);
+  release=across*.24*Math.min(1,lip.height/1.35);
  b.previous683=lip.offset;
- if(b.kick683>3)release=Math.max(release,.302*b.kick683);
- // Integrate in world space. The stern must keep rising even when the
- // moving wake has already slipped out from beneath it.
- if(b.lift||release){
-  const floor=frame(b,t).y-(b.lift||0);
-  if(!b.lift){b.up683=Math.min(5.7,release);b.alt683=floor}
-  const vy=b.up683||0;
-  b.alt683=(b.alt683??floor+b.lift)+(vy-4.905*h)*h;
-  b.lift=clamp(b.alt683-floor,0,3);
-  b.up683=b.lift?vy-9.81*h:0
+ if(b.kick683>3)release=Math.max(release,.295*b.kick683);
+ const f=frame(b,t),floor=f.floor;
+ // Ballistic motion is in world metres, independent of the falling wave.
+ // Blend out the water slope as the last chine leaves the crest.
+ b.cool6812=Math.max(0,(b.cool6812||0)-h);
+ if(release&&!b.cool6812&&!b.lift){
+  b.up683=Math.min(4.65,release);
+  b.alt683=floor;b.cool6812=.55
  }
- const tilt=-Math.atan2(b.up683||0,Math.abs(b.speed)+3)*.68;
- b.trim=toward(b.trim||0,tilt,1.9*h)
+ if(b.lift||b.up683){
+  const vy=b.up683||0;
+  b.alt683=(b.alt683??floor+(b.lift||0))+(vy-4.905*h)*h;
+  b.lift=Math.max(0,b.alt683-floor);
+  b.up683=vy-9.81*h;
+  if(!b.lift){
+   // Absorb downward velocity over a short, damped settling stroke.
+   f.entry=clamp(b.up683,-5,0);f.since=0;
+   b.up683=0;b.cool6812=.28
+  }
+ }
+ const tilt=-Math.atan2(b.up683||0,abs(b.speed)+3)*.76;
+ b.trim=(b.trim||0)+(tilt-(b.trim||0))*(-Math.expm1(-h*10));
+ if(!tilt&&abs(b.trim)<.0001)b.trim=0
 }
 export function drive682(b,dt,steer,gas,brake,others=[]){
  // Fixed maximum distance per substep even on a slow mobile frame.
@@ -70,16 +79,19 @@ export function drive682(b,dt,steer,gas,brake,others=[]){
  gas=sat(+gas||0);brake=sat(+brake||0);
  const epoch=roomTime518()%86400;
  while(remain>1e-8){
-  const h=Math.min(remain,1/60);remain-=h;
+  const h=Math.min(remain,1/120);remain-=h;
   const ox=b.x,oz=b.z,old=b.speed||0;
   const target=brake?gas?0:-4.5*brake:17*gas;
   const accel=old*target<0||brake&&old>0?12.5:target===0?5.9:target<0?3.25:6.8;
-  const speed=b.speed=toward(old,target,accel*h);
-  b.steer=toward(b.steer||0,steer,4.55*h);
+  const grip=1-.88*sat((b.lift||0)/.27);
+  const speed=b.speed=toward(old,target,accel*h*grip);
+  b.steer=(b.steer||0)+(steer-(b.steer||0))*(-Math.expm1(-h*(steer?8:10)));
+  if(!steer&&abs(b.steer)<.001)b.steer=0;
   const rate=(.55+.64*sat(abs(speed)/4))*(1-.22*sat(abs(speed)/17));
-  const turn=rate*b.steer*h*(speed<-.03?1:-1);
+  const turn=rate*b.steer*h*grip*(speed<-.03?1:-1);
   const next=b.yaw+turn;
-  let dx=sin(next)*speed*h,dz=cos(next)*speed*h;
+  const mid=b.yaw+turn*.5,travel=(old+speed)*.5*h;
+  let dx=sin(mid)*travel,dz=cos(mid)*travel;
   if(fits(b.x+dx,b.z+dz,next,others,b)){
    b.yaw=next;b.x+=dx;b.z+=dz;heave683(b,h,dx,dz,epoch-remain);continue
   }
@@ -99,20 +111,38 @@ export function drive682(b,dt,steer,gas,brake,others=[]){
 // get the same local-to-world transform as the deck, including banking.
 // The driver, passengers and hull reuse one sample of the same deck.
 const frames683=new WeakMap();
+// Keep the same spring history when a network snapshot replaces a hull.
+export function carryHull6812(from,to){
+ const f=frames683.get(from);
+ if(f)frames683.set(to,f)
+}
 const sea683=(x,z,t)=>waterHeight(x,z,t)+wakeAt683(x,z);
 function frame(b,t=roomTime518()%86400){
  const c=cos(b.yaw),s=sin(b.yaw);
  let f=frames683.get(b);
  if(!f){f={attitude:new T.Group()};frames683.set(b,f)}
  if(f.x===b.x&&f.z===b.z&&f.yaw===b.yaw&&f.speed===b.speed&&f.steer===b.steer&&f.lift===b.lift&&f.trim===b.trim&&Math.abs(f.t-t)<1/300)return f;
+ const dt=t-f.t;
  f.x=b.x;f.z=b.z;f.t=t;f.yaw=b.yaw;f.speed=b.speed;f.steer=b.steer;f.lift=b.lift;f.trim=b.trim;
  const h=(u,v)=>sea683(b.x+c*u+s*v,b.z-s*u+c*v,t);
  const bow=h(0,2.35),aft=h(0,-2.35),centre=h(0,0);
  const plane=sat((b.speed||0)/12),pitch=clamp(Math.atan2(aft-bow,4.7),-.31,.31)-.065*plane;
  const roll=clamp(Math.atan2(h(1,0)-h(-1,0),2)*.6,-.19,.19)+.154*(b.steer||0)*plane;
- f.attitude.rotation.set(pitch+(b.trim||0),b.yaw,roll,'YXZ');
+ const floor=Math.max(.50*centre+.25*(bow+aft),centre-.32)+plane*.10;
+ // A low pass over the keel samples attenuates short chop without
+ // filtering the ballistic trajectory or evaluating it once per rider.
+ const k=dt>=0&&dt<.4?-Math.expm1(-dt*17):1;
+ f.floor=k===1?floor:f.floor+(floor-f.floor)*k;
+ f.pitch=k===1?pitch:f.pitch+(pitch-f.pitch)*k;
+ f.roll=k===1?roll:f.roll+(roll-f.roll)*k;
+ const contact=1-sat((b.lift||0)/.63);
+ f.attitude.rotation.set(f.pitch*contact+(b.trim||0),b.yaw,f.roll*contact,'YXZ');
  f.rot=f.attitude.quaternion;
- f.y=Math.max(.60*centre+.20*(bow+aft),centre-.29)+plane*.10+(b.lift||0);
+ if(f.entry){
+  f.since+=clamp(dt,0,.5);if(f.since>.48)f.entry=0
+ }
+ const sink=f.entry?f.entry*f.since*Math.exp(-f.since*12):0;
+ f.y=f.floor+(b.lift||0)+sink;
  return f
 }
 export function deck682(b,u,v){
