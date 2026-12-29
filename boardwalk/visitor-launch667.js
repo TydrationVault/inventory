@@ -53,12 +53,19 @@ export function returnPath(){
   return path
  }
 }
-export function escapePoint670(from,away,valid){
- for(const angle of [0,.5,-.5,1,-1,1.55,-1.55,2.1,-2.1]){
-  for(const range of [12,7,3]){
+export function escapePath670(from,victim,valid,plan){
+ const away=Math.atan2(from.x-victim.x,from.z-victim.z);
+ for(const range of [13,9,5]){
+  for(const angle of [0,.5,-.5,1,-1,1.55,-1.55,2.1,-2.1]){
    const x=from.x+range*Math.sin(away+angle),z=from.z+range*Math.cos(away+angle);
    const ground=valid(x,z,from.y);
-   if(ground&&Math.abs(ground[0]-from.y)<1)return {x,y:ground[0],z}
+   if(!ground||Math.abs(ground[0]-from.y)>1.6)continue;
+   const path=plan(from,{x,y:ground[0],z},false),first=path[0];
+   if(!first||gap(first,victim)<gap(from,victim)-.10)continue;
+   let prev=from,length=0;
+   for(const point of path){length+=gap(prev,point);prev=point}
+   if(length<range*1.55+1)return path
   }
  }
+ return []
 }

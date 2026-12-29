@@ -1,6 +1,6 @@
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {CanvasTexture,Group,Mesh,MeshBasicMaterial,PlaneGeometry} from './three.js?v=18a1fb25';
-import {escapePoint670,findLaunch,flightSeconds,landing,returnPath} from './visitor-launch667.js';
+import {escapePath670,findLaunch,flightSeconds,landing,returnPath} from './visitor-launch667.js';
 import {visitorFlame670} from './visitor-flame670.js';
 
 const key='bw.punch.controls';
@@ -276,10 +276,8 @@ export function playful25({root,scene,signal,player,m,meId,others,town,audio,all
      if(route.goal&&now<entry.depart)continue
     }else if(entry.attack){
      if(retaliation(g,entry,p,q,now))continue;
-     const away=Math.atan2(q.x-p.x,q.z-p.z)+Math.PI;
-     clearFall(g);entry.attack=null;entry.depart=now+2600;
-     const exit=escapePoint670(p,away,valid);
-     entry.path=exit?entry.plan(p,exit,false):[];
+     clearFall(g);entry.attack=null;entry.depart=now+4800;
+     entry.path=escapePath670(p,q,valid,entry.plan);
      if(entry.path.length){route.goal=entry.path[0];continue}
     }else if(!route.swim&&!victim.air?.flying&&canReach(p,q,gap)){
      const heading=Math.atan2(q.x-p.x,q.z-p.z);
