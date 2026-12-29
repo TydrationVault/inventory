@@ -10,7 +10,7 @@ import * as harborUI18 from './harbor-ui18.js';
 import {shoreMotion} from './shore-motion14.js';
 import {stands as promenadeCounters} from './amenity-layout.js';
 import {signRenderer} from './sign-resolution.js';
-import {bridgeUV} from './terrain518.js';
+import {bridgeUV,coastRise689} from './terrain518.js';
 import {work} from './mission-work.js';
 import {coconutClimb} from './coconut64.js';
 import {amenities} from './promenade-use.js';
@@ -356,7 +356,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  // Signed heights identify the animation on the existing wire. Only a
  // real pickup, gate reset or dismount should snap a remote interpolator.
  const isRide12=pose=>pose==='atv'||pose==='ski'||pose==='surfboard'||pose==='kayak'||pose==='rescue';
- const inMap518=p=>p.x>=(p.z>=0?-160.01:-124.01)&&p.x<=(p.z>=0?110.01:90.01)&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
+ const inMap518=p=>p.x>=(p.z>=0?-260.01:-124.01)&&p.x<=(p.z>=0?110.01:90.01)&&p.z>=-27.35&&p.z<=openSeaLimit+.01;
  let sentReset=0,spawning14=false,summon26;
  const broadcast=()=>{if(room){if(!room.preview)town.sendPosition?.(snapshot())}else{
    const packet=snapshot();
@@ -866,7 +866,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    a.deckY518>.61&&a.deckY518<1.85&&!t.moving&&!(a.air.flying&&a.air.v>0);
   const floor=riding? a.car21.onTop:passenger?[a.deckY518,'street',true]:pool&&self&&pool.climbing?[pool.level(m),'wood']:pool&&self&&arrival?[pool.level(p),'water']:pool?(room.surface(p.x,p.z,self?p.y:a.deckY518)??[p.y,'wood']):edgeY?[approach(p.y,a.edgeY,a.travel>0?dt/(a.travel+dt):1),'wood']:
    arc?[surf.sea.flightBed??0,wet?'water':'sand']:self&&surf?.sea.wet?[surf.sea.level,'sand']:
-   pose==='wade'?[-Math.min(swimDepth,shoreDepth(p.z)),'sand']:
+   pose==='wade'?[-Math.min(swimDepth,shoreDepth(p.z-coastRise689(p.x))),'sand']:
    pose==='swim'?[-(a.deep517||0),'water']:pose==='atv'?[0,'sand']:
    wet?[0,'water']:outside?street.support(p.x,p.z,a.deckY518??p.y):support(p.x,p.z,a.deckY518??p.y)||surface(p.x,p.z,p.y)||[p.y,'sand'];
   const dist=passenger?0:Math.hypot(p.x-a.lastX,p.z-a.lastZ);
@@ -953,7 +953,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     // Face up a little when treading at the surface. Keep the head
     // clear of the seabed as a dive flattens out.
     const tread=d<.35?-.17*(1-clamp(d/.35,0,1))*(1-clamp(a.speed/2,0,1)):0;
-    const bottom=(pool?1.71:shoreDepth(p.z))-d;
+    const bottom=(pool?1.71:shoreDepth(p.z-coastRise689(p.x)))-d;
     const limit=clamp((bottom-.40)*1.4,.19,1.22);
     const target=clamp(move+tread,-1.22,limit);
     data.dive517=approach(data.dive517||0,target,1-Math.exp(-dt*11))
@@ -1258,7 +1258,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     const stride=m.crouching?CROUCH_SPEED:(jog?JOG_SPEED:WALK_SPEED)*(perk==='lime'?1.20:1);
     const stroke=2.85*(perk==='mango'?1.35:1);
     const target=swimming?2.64:tools173.scanning?1.7:surf.stage==='saved'?2.18:surf.voyage?.riding?6.25:
-     surf.sea.wading?shoreSpeed(m.z,stride,stroke):surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?strokeSpeed65:stroke):stride;
+     surf.sea.wading?shoreSpeed(m.z-coastRise689(m.x),stride,stroke):surf.wet&&!surf.sea.lower?(surf.pose==='paddle'?strokeSpeed65:stroke):stride;
     // Use speed straight from the gamepad on foot. Applying another easing
     // curve or waiting for the animated hips to turn makes reversals sticky.
     const direct=input.padMove&&(!surf.wet||surf.sea.wading)&&!swimming&&!surf.voyage?.riding;
@@ -1410,7 +1410,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
     const low=surf.sea.lower;
     if(!surf.sea.climbing){
      if(low||Math.abs(p.x)<8&&p.z<61)B.y=Math.min(B.y,1.46);
-     else if(surf.sea.depth>.42)B.y=clamp(B.y,Math.max(-8.78,-shoreDepth(B.z)+.16),-.18);
+     else if(surf.sea.depth>.42)B.y=clamp(B.y,Math.max(-8.78,-shoreDepth(B.z-coastRise689(B.x))+.16),-.18);
      else if(Math.abs(p.x)<9||Math.hypot(p.x,p.z-centerZ)<hubRadius+5)B.y=Math.min(B.y,1.31)
     }
     hit516=low?street.fraction(D,B,.1,true):1

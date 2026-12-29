@@ -155,7 +155,7 @@ function compactCoast(xyz,c,normals,indices){
 // scenery, the timber kit (including instanced trim), and swivel cannons.
 // The bulbs stay emissive. No extra draw calls or shadow maps are required.
 // Tapered flame with a separate dancing tongue and a view-facing outer
-// glow. All 54 lamps share one draw. The foot of the flame stays fixed.
+// glow. All path lamps share one draw. The foot of the flame stays fixed.
 function torchFire688(scene,u,signal){
  const xyz=[],ids=[],parts=[];
  const put=(x,y,z,k)=>{xyz.push(x,y,z);parts.push(k)};
@@ -379,7 +379,7 @@ export async function coast(scene,renderer,signal){
   // Pools of amber on the timber, without shadow-casting point lights.
   if(night518>.001){
    vec2 p=loc.xz;float x=abs(p.x),z=p.y;
-   if(loc.y>12.16&&loc.y<13.82&&abs(p.x-${lightStation.x.toFixed(1)})<1.1&&abs(z-${lightStation.z.toFixed(1)})<1.1&&diffuseColor.r>.64)
+   if(loc.y>12.16&&loc.y<13.82&&abs(p.x-(${lightStation.x.toFixed(1)}))<1.1&&abs(z-${lightStation.z.toFixed(1)})<1.1&&diffuseColor.r>.64)
      outgoingLight+=night518*vec3(1.5,.91,.34);
    if(loc.y>2.55&&loc.y<3.35&&z>30.&&z<45.&&x>47.&&diffuseColor.r>.54)
      outgoingLight+=night518*diffuseColor.rgb*vec3(.79,.62,.39);

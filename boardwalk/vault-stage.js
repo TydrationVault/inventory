@@ -6,7 +6,6 @@ import * as T from './three.js?v=18a1fb25';
 import {coastalKit} from './coast-kit.js';
 import {coastInk} from './coast-finish.js';
 import {axis,vaultMachine} from './coast-vault.js';
-import {roomTime518} from './waves518.js';
 
 import {vaultCenter as coords,atLaunchPost} from './layout.js?v=0728212e06';
 const tau=Math.PI*2,baseY=pierY;
@@ -175,7 +174,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  const clock=api?.clock;
  const reveal=clock?.seconds(4.51)??3.95652;
  let focused=false,host='',now=0,over=false,blend=0,side=0,menu=false,offset=false;
- let showcase=null,warming=null,nextWarm=0,sequence=0,cooldown=0,idlePlayer=null;
+ let showcase=null,sequence=0,cooldown=0;
  const prizes=[['Jet Ski','rare'],['Gold Statue','epic'],['Surfboard','uncommon'],['Luxury Yacht','legendary'],
   ['Golden Lobster','rare'],['Black Pearl','rare'],['Pearl Dragon','legendary'],['Beach Buggy','rare']];
  const reducing=matchMedia('(prefers-reduced-motion: reduce)');
@@ -185,7 +184,6 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const anchor=group(root,x,personal?baseY+.60:baseY,z);
   anchor.rotation.y=orientation;
   anchor.name=personal?'Private opening':'Featured opening';
-  const billboard=group(anchor,0,0,-1.14);
   const model=vaultMachine(kit,anchor,personal);
   if(!personal){
    model.stage.scale.set(1.14,1.13,1);
@@ -194,80 +192,22 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const label=sheet(model.stage,personal?4.014:4.002,personal?.884:.705,0,5.081,.337,1024,230);
   marquee(label,'',personal);
   const res=prefs.light||matchMedia('(pointer:coarse)').matches?1024:1536;
-  const card=sheet(billboard,3.27,3.27,0,2.58,.31,res,res);
+  // Artwork stays parallel to the physical cabin opening, even
+  // when another viewer is looking in from the side.
+  const card=sheet(model.body,2.13,2.13,0,0,.458,res,res);
   card.g.setTransform(res/768,0,0,res/768,0,0);
   signTexture(card.mat.map);
   card.mesh.visible=false;card.mesh.renderOrder=3;
   label.mesh.renderOrder=4;
   const pop=fireworks(anchor,prefs.light?100:180);
   if(personal){anchor.scale.setScalar(.606);anchor.visible=false}
-  return {anchor,billboard,model,label,card,pop,screen:null}
+  return {anchor,model,label,card,pop}
  };
  const main=slot(false);
  let own=null;
  const near=()=>!over&&allowed()&&!atLaunchPost(m)&&coords.near(m,2.92,4.72)&&Math.hypot(m.x-coords.x,m.z-coords.z)<4.72;
- // The website owns the original artwork, shader, smoke, lighting,
- // door projection and timing. Reuse its warmed player and its clock.
- function warm(){
-  if(over||!api?.stationPlayer||api.active)return;
-  const p=api.stationPlayer();
-  if(p&&idlePlayer===p)return;
-  if(!warming&&performance.now()>=nextWarm){
-   nextWarm=performance.now()+7500;
-   warming=(async()=>{
-    if(!p&&!await api.preload())return;
-    const player=api.stationPlayer();
-    if(!over&&player&&await player.ready('rare')&&!over)idlePlayer=player
-   })().catch(()=>{}).finally(()=>{warming=null})
-  }
-  return warming
- }
- async function prepare(row,e){
-  if(!api?.stationPlayer)return;
-  try{
-   await warm();
-   if(over||row.event!==e)return;
-   const player=api.stationPlayer();
-   if(!player)return;
-   const [ready,look]=await Promise.all([player.ready(e.tier),player.look(e.look)]);
-   if(ready&&look&&!over&&row.event===e)e.player=player
-  }catch{}
- }
- // One transparent texture per simultaneous opening. Take the snapshot
- // synchronously, before switching the shared player to the other look.
- function makeScreen(row){
-  const c=document.createElement('canvas'),light=prefs.light||matchMedia('(pointer:coarse)').matches;
-  c.width=light?670:1005;c.height=light?720:1080;
-  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
-  map.generateMipmaps=false;map.minFilter=map.magFilter;
-  const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false});
-  const screen=new T.Mesh(new T.PlaneGeometry(4.8,4.8*720/670),mat);
-  screen.name='Original website Vault';screen.renderOrder=1;
-  row.billboard.add(screen);
-  return {c,g:c.getContext('2d'),mesh:screen,light,map,last:-1,owner:null}
- }
- function project(row,e,t,drop){
-  const player=e?.player||(!e&&idlePlayer);
-  if(!player||player!==api?.stationPlayer())return false;
-  const screen=row.screen??=makeScreen(row);
-  const {c,g,light,map,mesh}=screen;
-  mesh.position.y=.75+4.8*207/670+drop;
-  const stamp=e?Math.min(player.duration,Math.max(.579,t)):1.54;
-  const prev=screen.last;
-  if(screen.owner===(e||player)&&(stamp===prev||stamp-prev<1/(light?30:60)&&
-    !(stamp>=.58&&prev<.58)&&!(stamp>=4.51&&prev<4.51)))return true;
-  try{
-   const output=player.canvas||c;
-   if(output.width!==c.width)output.width=c.width;
-   if(output.height!==c.height)output.height=c.height;
-   player.look(e?.look||'normal');
-   player.draw(output,stamp,e?.tier||'rare');
-   if(output!==c){g.clearRect(0,0,c.width,c.height);g.drawImage(output,0,0)}
-   if(stamp<.58)g.clearRect(0,c.height*.788,c.width,c.height*.22);
-   map.needsUpdate=true;screen.last=stamp;screen.owner=e||player;
-   return true
-  }catch{if(e)e.player=null;return false}
- }
+ // Use the same media clock as the standalone player for sound and
+ // reveal cues. The pier has its own articulated, world-space model.
  function endDemo(){
   if(!main.event?.visitor)return;
   main.event=null;showcase?.stop?.();marquee(main.label,host,false)
@@ -277,9 +217,6 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  function demo(request){
   if(over||!request||!outdoors()||!allowed()||host||focused||main.event||own?.event||
     document.hidden||api?.active||performance.now()<cooldown||showcase?.busy?.())return false;
-  // The walker retries during the visit. Let the original drop load
-  // before starting its clock, even on a cold arrival at the pier.
-  if(api?.stationPlayer&&(!idlePlayer||idlePlayer!==api.stationPlayer())&&warm())return false;
   const [item,tier]=prizes[sequence%prizes.length];
   const name=String(request.name||'Visitor').slice(0,28);
   const ev={id:'demo-'+(++sequence),item,tier,age:0,name,visitor:true};
@@ -299,10 +236,12 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const event=row.event={id:String(e.id),name:String(e.name||'A player').slice(0,36),tier,visitor:!!e.visitor,wardrobe:!!e.wardrobe,item:String(e.item||'Vault prize').slice(0,110),
    start:performance.now()/1000-(Number.isFinite(e.age)?e.age:0),
    rare:tier==='legendary'||tier==='mythic',look:e.premium?'premium':'normal'};
-  if(e.visitor&&idlePlayer)event.player=idlePlayer;
+  // Preserve a visible drop for a short network delay. Catch up
+  // before the dial starts. Late spectators join the current motion.
+  const age=Number.isFinite(e.age)?e.age:0;
+  event.arrival=age>0&&age<.645?(clock?.media(age)??age):0;
   row.anchor.visible=true;
   if(!e.private&&!e.visitor&&e.name)setHost(e.name);
-  prepare(row,event);
   paintPrize(row.card,event.item,tier,null,event.look==='premium',event.wardrobe,event.name);
   const current=()=>!over&&row.event===event;
   const quality=art=>Math.max(art.crop?.[2]||art.image.naturalWidth,art.crop?.[3]||art.image.naturalHeight);
@@ -334,45 +273,34 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   if(name&&!over)endDemo();
   if(!over&&host!==name){host=name;marquee(main.label,name,false)}
  }
- function render(row,visible){
+ function render(row){
   if(!row.anchor.visible)return;
-  const {event,anchor,billboard,model,card,label}=row;
+  const {event,model,card,label}=row;
   const age=event?now-event.start:-1,t=age<0?-1:clock?.media(age)??age;
   const u=sat((t-4.51)/.62);
-  billboard.rotation.y=Math.atan2(cam.position.x-anchor.position.x,cam.position.z-anchor.position.z)-orientation;
-  // Keep the falling original and the fallback clear of all text
-  // on every frame, including the last few centimetres of the drop.
-  label.mesh.visible=t<0||t>=.58;
+  const arrival=event?.arrival||0;
+  const impact=Math.max(.58,arrival+.25);
+  const q=sat((t-arrival)/(impact-arrival));
+  const rebound=sat((t-impact)/.188);
+  const drop=event?(reducing.matches?.32:2.82)*(1-.12*q-.88*q*q):0;
+  const bounce=reducing.matches?0:.072*4*rebound*(1-rebound);
+  // Never project the safe onto a plane. The frame's only moving
+  // pieces are the carriage, the hinge, and the lock components.
+  const falling=!!event&&t<impact;
+  label.mesh.visible=!falling;
   if(model.title){
-   model.title.visible=label.mesh.visible;
+   model.title.visible=!falling;
    model.title.position.y=6.065+(reducing.matches?0:.052*Math.sin(now*1.9))
   }
-  model.halo.rotation.z=reducing.matches?0:(roomTime518()%12)*tau/12;
-  // Keep the complete falling safe in view between the rails. Use the
-  // supplied trajectory in world space until the first impact frame.
-  const q=sat(t/.58),drop=event?7.4*(1-.14*q-.86*q*q):0;
-  const original=visible&&project(row,event,t,drop);
-  if(row.screen)row.screen.mesh.visible=original;
-  model.body.visible=!original;
-  if(!original){
-   // Loading / context-loss fallback remains articulated.
-   model.body.position.y=axis+drop;
-   const turns=smooth((t-.91)/2.26);
-   model.wheel.rotation.z=-2*tau*turns;
-   model.dial.rotation.z=tau*turns;
-   model.retract(smooth((t-2.59)/.69));
-   model.door.rotation.y=1.86*smooth((t-3.4)/.99)
-  }
+  model.body.position.y=axis+drop+bounce;
+  const turns=smooth((t-.91)/2.26);
+  model.wheel.rotation.z=-2*tau*turns;
+  model.dial.rotation.z=tau*turns;
+  model.retract(smooth((t-2.59)/.69));
+  model.door.rotation.y=1.827*smooth((t-3.4)/.99);
   card.mesh.visible=u>0;
   if(u>0){
-   // With the physical fallback, fit the prize INSIDE the open
-   // case. The projected version carries both art and door on
-   // parallel, camera-facing layers and can use the full card.
-   if(!original)billboard.rotation.y=Math.PI;
-   card.mesh.position.x=original?0:-.18;
-   card.mesh.position.z=original?.31:-.154;
-   card.mesh.scale.setScalar((.1+.9*smooth(u))*(original?1:row===main?.751:.655));
-   card.mesh.position.y=2.58-(1-sat(u*1.5))*.71+(reducing.matches?0:.046*Math.sin(3*age));
+   card.mesh.scale.setScalar(.1+.9*smooth(u));
    card.mat.opacity=sat(u*5)
   }
   const shared=row===main?legendaryNear(coords):-1;
@@ -437,7 +365,7 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
   const focal=Math.tan(cam.fov*Math.PI/360)/cam.zoom;
   const range=Math.max(4.91/focal,span*.5/focal/cam.aspect/(1-(desk?.435:0)*side),7.15,Math.hypot(m.x-coords.x,m.z-coords.z)+5.15);
   target.set(pair?pairX:coords.x,baseY+3.05+(pair?.18:0),pair?pairZ:coords.z);
-  const a=yaw+(pair?.105:.1);
+  const a=yaw-(pair?.036:.068);
   normal.set(Math.sin(a),0,Math.cos(a));
   point.copy(target).addScaledVector(normal,range);point.y+=1.30+(v?.55:0);
   look.lookAt(point,target,up);rotation.setFromRotationMatrix(look);
@@ -455,10 +383,8 @@ export function vaultStage({scene,cam,m,prefs,signal,outdoors,allowed}){
  function frame(){
   root.visible=outdoors();
   if(!root.visible)return;
-  const visible=!!cam.userData?.telescope518||Math.hypot(cam.position.x-coords.x,cam.position.z-coords.z)<72;
-  if(visible)warm();
-  render(main,visible);if(own?.event)render(own,visible)
+  render(main);if(own?.event)render(own)
  }
- signal.addEventListener('abort',()=>{endDemo();over=true;showcase=idlePlayer=null;main.event=null;if(own)own.event=null},{once:true});
- return {coords,near,warm,demo,setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;if(focused)warm();menu=view==='menu'||view==='review'},setHost,play,clear,begin,camera,frame,dance,party,legendaryNear}
+ signal.addEventListener('abort',()=>{endDemo();over=true;showcase=null;main.event=null;if(own)own.event=null},{once:true});
+ return {coords,near,demo,setDemoMedia(v){showcase=v},focus(b=true,view=''){focused=!!b;menu=view==='menu'||view==='review'},setHost,play,clear,begin,camera,frame,dance,party,legendaryNear}
 }

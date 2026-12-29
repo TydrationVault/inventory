@@ -8,6 +8,12 @@ export const duneCenters=[[-66,35],[-56,42],[-60,24],[-49,9],[-21,18],[59,9],[-2
 // Matched planting beds bracket the cabanas, Tiki garden and Surf School.
 // The south-east trunk and its landward approach belong to Coco #4.
 export const dunePalms=[
+ // The grove follows the inland edge of the peninsula. Keep the two
+ // launch lanes, the crest landing and the view out to sea open.
+ [-198,32,.25,1.16],[-201,34,-1.1,.88],[-213,42,1.1,1.03],
+ [-221,43,-.1,.93],[-241,57,.7,1.3],[-243.8,55.8,1.5,.88],
+ [-250,67,.62,1.11],[-253.1,65.5,-1.25,.92],[-232,80.9,-.6,.8],
+ [-154,30,.77,1.14],[-158,28.5,2.1,.96],
  [12,10,-.64,1.04],[32,10,2.5,1.04],
  [9.12,23,.75,1],[34.88,23,2.39,1],
  [9.12,39.4,1.13,1.134],[34.88,39.4,2.01,1.134],

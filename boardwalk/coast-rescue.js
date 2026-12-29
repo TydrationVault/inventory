@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 // All dimensions in metres. Both buildings are static. Mack, the mission
 // marker and his rotating nameplate still come from patrol515.
 import * as T688 from './three.js?v=18a1fb25';
@@ -213,6 +214,7 @@ function beachStand(kit){
 // The platform's local origin is the centre of the front landing.
 function stairs(b){
  const run=5.4/16;
+ b.box(0,.007,-5.43,1.558,.055,.085,oak);
  b.caster(false);
  for(let i=0;i<16;i++){
   const h=(i+.5)*2.65/16,z=-5.4+(i+.5)*run;
@@ -455,10 +457,10 @@ function towLanes(kit){
 export function buildRescue(kit){
  towLanes(kit);
  beachStand(kit);
- const tower=kit.build('Lifeguard Shack',-69.5,0,54.8);
+ const tower=kit.build('Lifeguard Shack',post689.x,0,post689.z);
  platform(tower);
  lookout(tower);
  roofAndFlag(tower);
  rescueGear(tower);
- tower.finish();
+ tower.finish().rotation.y=post689.yaw;
 }

@@ -1,7 +1,8 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 import {sandCaps684} from './beach.js?v=7f56554600';
 import {stringSolids} from './light-layout.js';
 import {houseboat,lightStation} from './ocean-layout.js';
-import {terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
+import {coastRise689,onTrack62,terrain,bridgeClear,bridgeUV,bermEdge} from './terrain518.js';
 import {pierY,flights,risers,curbZ,sidewalkEdge,promenadeY,onPromenade,rampHeight,rampEnd,underpassStart,stairPairs,stepsAt,stepHeight} from './promenade-layout.js';
 import {pierPlan,trainerDeck} from './layout.js?v=0728212e06';
 import {ramps518,swimLadders,courses,beside} from "./courses518.js";
@@ -62,9 +63,9 @@ export function surface(x,z,level=0){
  const upper=level>=pierY-.09,ring=upper?radius:walkRadius;
  // The beach continues to the west hairpin. Riders and people stepping
  // off the same bike must agree on the sand and both bridge layers.
- if(!Number.isFinite(x+z)||x>(z>=0?110:90)||x<(z>=0?-159.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
+ if(!Number.isFinite(x+z)||x>(z>=0?110:90)||x<(z>=0?-259.9:-124)||Math.abs(x)>sidewalkEdge&&z<curbZ||z>143.34)return null;
  if(z< -27.33||z< -26.25&&Math.abs(x-22)<8.84)return null;
- if(Math.abs(x+69.5)<.735&&z>=49.4&&z<=54.8)return [2.65*(z-49.4)/5.4,'wood'];
+ if(post689.onSteps(x,z))return [2.65*(x-post689.foot)/5.4,'wood'];
  if(x>=-54.1&&x<=-44.6&&z>=55&&z<=63)return [.86,'wood'];
  if(fishingDeck(x,z))return [pierY,"wood"];
  if(marinaDeck(x,z)||charterDeck(x,z,level>deckLevel(z)-.1))return [deckLevel(z),'wood'];
@@ -91,11 +92,11 @@ export function surface(x,z,level=0){
  if(z>=underpassStart&&z<60.15&&Math.abs(x)<=edge&&Number.isFinite(level)&&level<rampHeight(z)-.56&&arguments.length>=3)
   return [0,'sand'];
  if(z>=-1.4&&((Math.abs(x)<=edge&&z<=centerZ)||arcadeFloor(x,z)||(x*x+(z-centerZ)**2<=ring**2)))return [rampHeight(z),'wood'];
- if(z>-.63&&z<60.15&&Math.abs(x)>edge){
+ if(z>-.63&&z<60.15+coastRise689(x)&&Math.abs(x)>edge){
   if(x>barDeck[0]&&x<barDeck[1]&&z>barDeck[2]&&z<barDeck[3])return [.45,'wood'];
   if(x>barRamp[0]&&x<barRamp[1]&&z>=barRamp[2]&&z<barRamp[3])return [.027+.423*(barRamp[3]-z)/2.36,'wood'];
   if(onHubWalk(x,z))return [.027,'wood'];
-  if(x<bermEdge&&z<60){
+  if(x<bermEdge&&z<60+coastRise689(x)){
    const h=terrain(x,z,level);
    if(!bridgeClear(x,z,h,.27))return null;
    return [h,h>.01?'dirt':'sand']
@@ -244,8 +245,8 @@ export function recoverShore150(p){
  }
  // A stale beach or pier save can now be over water. Search for dry ground
  // on the matching level, then use the existing welcome slots.
- if(p.z>=-30&&p.z<=147&&p.x>=(p.z>=0?-160:-125)&&p.x<=(p.z>=0?110:90)){
-  const up=p.z>60||p.y>=1.75;
+ if(p.z>=-30&&p.z<=147&&p.x>=(p.z>=0?-260:-125)&&p.x<=(p.z>=0?110:90)){
+  const up=p.z>60+coastRise689(p.x)||p.y>=1.75;
   for(let i=1;i<=42;i++)for(let j=0;j<24;j++){
    const x=p.x+i*.3*Math.cos(j*Math.PI/12),z=p.z+i*.3*Math.sin(j*Math.PI/12);
    const f=valid(x,z);
@@ -334,7 +335,7 @@ export function fraction(a,b,pad=.13,under=false){
  const x0=Math.min(a.x,b.x)-pad,x1=Math.max(a.x,b.x)+pad;
  const z0=Math.min(a.z,b.z)-pad,z1=Math.max(a.z,b.z)+pad;
  let best=1;
- if(x0<bermEdge+4&&z0<60&&z1>0){
+ if(x0<bermEdge+4&&z0<111&&z1>0){
   for(let i=1;i<=42;i++){
    const f=i/42,x=a.x+(b.x-a.x)*f,z=a.z+(b.z-a.z)*f,y=a.y+(b.y-a.y)*f;
    const [u,v]=bridgeUV(x,z);
@@ -379,7 +380,7 @@ const axes=[['x',0],['z',2],['y',4]];
 // Use the lower layer here, even where the deck is directly overhead.
 const shoreBoxes=boxes.filter(b=>b[3]>-.7&&b[2]<60.2&&b[4]<1.95);
 const stairs=flights;
-const platform=[[-70.33,-68.67,49.4,54.8],barDeck,barRamp,[-44.6,-41,54,61],
+const platform=[post689.stairs,barDeck,barRamp,[-44.6,-41,54,61],
  ...stairPairs.flatMap(({from,to,z,half})=>[[from,to,z-half,z+half],[-to,-from,z-half,z+half]])];
 // The rescue pilot probes thousands of positions when a rider leaves the
 // marked route. Index the same static shore geometry once with a full ATV
@@ -401,7 +402,7 @@ function sandClear(x,z,r){
  return true
 }
 export function quadClear(x,z,rounding=0,extended=false){
- return Number.isFinite(x+z)&&x>=(extended?-159.3:-123)-rounding&&x<=89+rounding&&z>=(x< -76?.95:2.85)-rounding&&z<=59.82+rounding&&
+ return Number.isFinite(x+z)&&x>=(extended?-259.3:-123)-rounding&&x<=89+rounding&&z>=(x< -76?.95:2.85)-rounding&&z<=59.82+(extended?coastRise689(x):0)+rounding&&
   (z>=underpassStart+.78-rounding||Math.abs(x)>entranceWidth(z)+.84-rounding)&&sandClear(x,z,.86-rounding)
 }
 export function quadFloor(x,z,extended=false){return quadClear(x,z,.04,extended)?[0,'sand']:null}
@@ -409,9 +410,9 @@ export function quadFloor(x,z,extended=false){return quadClear(x,z,.04,extended)
 // practice lines, chairs, towels and plantings all use their real bounds.
 const noSweep687=[...beachToys,...paths,...sandClearings];
 export function treasureSand(x,z){
- if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-73&&x<=-62&&z>=19&&z<=31)return false;
+ if(!Number.isFinite(x+z)||x< -124||x>90||z<0||z>60.08||x>=-73&&x<=-62&&z>=22&&z<=36)return false;
  if(Math.abs(x)<Math.max(3.6,entranceWidth(z)+.5))return false;
- if(x< -59&&(beside(courses.atv.gates,x,z,5.8,true)||beside(courses.atv.entry,x,z,5.8)))return false;
+ if(x< -59&&(onTrack62(x,z,.55)||beside(courses.atv.entry,x,z,5.8)))return false;
  if(!sandClear(x,z,.47)||noSweep687.some(b=>intersects(x,z,b,.47)))return false;
  return valid(x,z)?.[1]==='sand'
 }

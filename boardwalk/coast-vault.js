@@ -40,49 +40,16 @@ function footing(b){
  }
  b.box(0,.359,-1.644,6.94,.714,.097,navy)
 }
-// Open sky between two swept induction rails. No lintel crosses
-// the safe's drop path. The full front edge stays behind the screen,
-// even when its far edge swings toward the rail at an oblique angle.
-// A closed, bevelled shell faces the horizon. The inset dial is on
-// the seaward face and the opening case remains free to descend.
-function seawall688(b){
- const edge='metal:#254065',seam='glow:#18c9ff';
- const outline=[[0,.65],[2.48,.65],[2.78,1.56],[2.78,3.79],[2.32,4.42],[1.67,4.64],[0,4.64]];
- for(const side of both){
-  const pt=(i,z)=>[outline[i][0]*side,outline[i][1],z];
-  for(let i=0;i<outline.length-1;i++){
-   for(const z of [-1.62,-1.38])b.tri([side*.82,2.59,z],pt(i,z),pt(i+1,z),i%2?navy:dark);
-   b.quad(pt(i,-1.62),pt(i+1,-1.62),pt(i+1,-1.38),pt(i,-1.38),edge);
-   if(i>0)b.tube(...pt(i,-1.632),...pt(i+1,-1.632),.034,.034,gold,7)
-  }
-  b.tri([side*.82,2.59,-1.62],pt(6,-1.62),pt(0,-1.62),dark);
-  b.tri([side*.82,2.59,-1.38],pt(6,-1.38),pt(0,-1.38),navy);
-  for(const [y,len] of [[2.13,.52],[2.38,.72],[2.63,.89],[2.88,.72],[3.13,.52]]){
-   const x=side*(1.53+len*.5);
-   b.box(x,y,-1.648,len,.163,.056,edge);
-   b.box(x,y,-1.681,len-.06,.052,.034,seam)
-  }
-  for(const y of [1.59,3.80])b.box(side*1.874,y,-1.23,1.543,.135,.48,edge)
- }
- for(const [z,r,m] of [[-1.70,1.406,edge],[-1.738,1.307,gold],[-1.782,1.24,dark],[-1.82,1.074,blue],[-1.85,1.013,navy]])
-  circle(b,0,2.63,z,.086,r,r,m,48);
- b.torus(0,2.63,-1.867,1.089,.038,seam,0,0,0,48);
- for(let i=0;i<16;i++){
-  const a=i*tau/16;
-  circle(b,1.174*sin(a),2.63+1.174*cos(a),-1.818,.067,.036,.041,i%4?gold:seam,6)
- }
- circle(b,0,2.83,-1.892,.058,.358,.35,gold,32);
- b.quad([-.163,2.65,-1.881],[.163,2.65,-1.881],[.307,2.04,-1.881],[-.307,2.04,-1.881],gold)
-}
+// The portal remains open to the sea. Only the two angled rails and
+// the landing cradle stay fixed while the case falls between them.
 function gate(b,personal){
- if(!personal)seawall688(b);
  const ion='glow:#29ceff',goldRay='glow:#ffbd32',alloy='metal:#3a586c',black='metal:#0a1c35';
  const lane=(p,q,r,R,m)=>b.tube(...p,...q,r,R,m,8);
  for(const sign of both){
   const p=(x,y,z)=>[sign*x,y,z];
   const rail=(x,y,X,Y,z,r,R,m)=>lane(p(x,y,z),p(X,Y,z),r,R,m);
   const span=personal?2.55:2.80;
-  const foot=personal?1.62:2.65;
+  const foot=personal?1.807:2.65;
   // The first two links are splayed at the sill, the third cants
   // back up to the outer edge. Each light follows the metal fold.
   const points=[[foot,.69],[span,1.56],[span,3.89],[span-.395,4.53]];
@@ -105,9 +72,12 @@ function gate(b,personal){
   b.box(sign*foot,.782,-.857,.56,.124,.554,black);
   b.box(sign*foot,.858,-.857,.472,.033,.455,goldRay)
  }
- b.box(0,.842,-.228,2.49,.224,1.67,black);
- b.box(0,.958,-.228,2.607,.055,1.737,gold);
- b.box(0,.839,.616,2.147,.052,.038,ion)
+ // The case touches the cradle at exactly axis - 1.519. Give the
+ // private stage the same landing plane, clear of both inner posts.
+ const width=personal?2.965:3.12;
+ b.box(0,.835,-.52,width-.11,.214,1.944,black);
+ b.box(0,.961,-.52,width,.068,2.014,gold);
+ b.box(0,.838,.456,width-.38,.043,.025,ion)
 }
 const pinX=1.178,lockRing='Vault • sliding deadbolts';
 const gunmetal='metal:#424658',polished='metal:#fff8e5',enamel='metal:#252b3a';
@@ -130,12 +100,17 @@ function housing(b){
  const W=1.393,H=1.519;
  profile(b,0,0,[[1.32,1.44,.211,-1.08],[W,H,.255,-.925,blueSteel],
   [W,H,.255,.316,gunmetal],[1.37,1.492,.238,.381,nickel],[1.319,1.442,.213,.422,polished],
-  [1.17,1.342,.162,.422,steel],[1.123,1.289,.136,.391,bronze],
+  [1.244,1.366,.177,.422,steel],[1.225,1.351,.169,.422,'glow:#52ceff'],[1.17,1.342,.162,.422,steel],[1.123,1.289,.136,.391,bronze],
   [1.076,1.238,.118,.395,gold],[1.036,1.196,.085,.327,dark],
   [1.036,1.196,.085,-.973,enamel],[1.32,1.44,.211,-1.08,steel]]);
  b.box(0,0,-1.056,2.371,2.843,.071,navy);
  for(const s of both){
   for(let j=-1;j<=1;j++)b.box(j*.657,s*1.127,-.382,.508,.045,.962,steel);
+  // Brushed back panel on the movable safe, clear of the open portal.
+  b.box(0,s*1.322,-1.096,2.275,.043,.028,blueSteel);
+  b.box(s*1.117,0,-1.096,.043,2.6,.028,blueSteel);
+  for(let i=-2;i<=2;i++)b.box(0,s*.806+i*.089,-1.105,.931,.042,.022,steel);
+  for(const k of both)b.box(k*1.116,s*1.32,-1.112,.064,.064,.021,gold);
   for(const k of both){
    b.repeat('Vault • case rivets',s*1.203,k*1.301,.42,0,bolt);
    b.box(s*1.036,k*.981,-.335,.057,.16,1.258,brassFinish);
@@ -167,7 +142,7 @@ function doorFace(b){
   for(let i=0;i<4;i++){
    const y=(i-1.5)*.508;
    b.box(x+s*.782,y,-.24,.36,.148,.092,blueSteel);
-   b.repeat(lockRing,x+s*1.025,y,-.049,0,p=>{
+   b.repeat(lockRing,x+s*1.025,y,-.257,0,p=>{
     p.tube(-.161,0,0,.161,0,0,.075,.075,nickel,12);
     for(const k of both)p.tube(k*.132,0,0,k*.17,0,0,.076,.07,polished,12)
    })
@@ -203,7 +178,7 @@ function wheelFace(b){
   b.ball(.534*dx,.534*dy,.013,.073,.072,.075,steel,10)
  }
  for(const [z,r,d,m] of [[-.039,.548,.063,gunmetal],[.004,.553,.068,nickel],
-  [.037,.586,.019,glint],[.056,.545,.021,polished],[.041,.49,.014,steel]])
+  [.037,.586,.019,'glow:#3adfff'],[.056,.545,.021,polished],[.041,.49,.014,'glow:#258aff']])
   b.torus(0,0,z,r,d,m,0,0,0,56);
  circle(b,0,0,-.122,.184,.132,.149,blueSteel,32);
  circle(b,0,0,.062,.032,.149,.131,polished,36);
@@ -217,22 +192,12 @@ function deadboltDrive(door){
   if(amount===last)return;
   last=amount;
   for(let i=0;i<8;i++){
-   pose.position.set(-pinX+(i<4?-1:1)*(1.025-.214*amount),((i%4)-1.5)*.508,-.049);
+   pose.position.set(-pinX+(i<4?-1:1)*(1.025-.214*amount),((i%4)-1.5)*.508,-.257);
    pose.updateMatrix();pins.setMatrixAt(i,pose.matrix)
   }
   pins.instanceMatrix.needsUpdate=true
  };
  move(0);pins.computeBoundingSphere();return move
-}
-// A low-profile backlight behind the lock. The whole ring sits
-// aft of the rear panel, leaving the working hinges unobstructed.
-function chase(b){
- for(let i=0;i<60;i++){
-  if(i%10===0)continue;
-  const a=tau*i/60,t=a+tau*.014,r=1.83;
-  b.tube(r*sin(a),r*cos(a),0,r*sin(t),r*cos(t),0,.028,.028,
-    i%10===1?'glow:#ffc64b':'glow:#129dff',6)
- }
 }
 // Both public and personal pier openings use identical articulated hardware.
 export function vaultLock(part,body,depth=.577){
@@ -257,12 +222,14 @@ export function vaultMachine(kit,anchor,personal){
    for(const [y,h,r,R,m] of [[-.99,.155,2.12,2.14,navy],[-.835,.138,2.14,2.081,gold],
     [-.697,.49,2.074,1.894,blue],[-.207,.132,1.892,2.07,aqua],[-.075,.081,2.07,2.14,gold],
     [0,.667,2.14,1.917,navy]])b.tube(0,y,0,0,y+h,0,r,R,m,32);
-   b.tube(0,.658,0,0,.736,0,1.988,1.941,gold,32)
+   b.tube(0,.658,0,0,.736,0,2.265,2.233,gold,32)
   }else footing(b);
   gate(b,personal)
  },stage);
- const body=new T.Group();body.position.y=axis;stage.add(body);
+ // The moving leaf opens above the apron. Its furthest corner
+ // stays behind the approach point even at a right angle.
+ const body=new T.Group();body.name='Vault • drop carriage';
+ body.position.set(0,axis,-.56);body.scale.z=.837;stage.add(body);
  const lock=vaultLock(part,body);
- const halo=part('Vault • running lights',chase,stage,0,axis+.184,-1.24);
- return {stage,body,...lock,halo}
+ return {stage,body,...lock}
 }

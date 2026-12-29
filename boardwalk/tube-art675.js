@@ -2,7 +2,7 @@ import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {waterHeight} from './waves518.js';
-import {tubePath675,beam683,slope683,wakeRow683,wakeShape683,rise683,publishWake683} from './tube-path675.js';
+import {tubePath675,beam683,slope683,wakeRow683,wakeShape683,rise683,wakeTrim689,publishWake683} from './tube-path675.js';
 
 const {sin,cos,PI,abs}=Math,tau=2*PI,sides=[-1,1],V=T.Vector3;
 const navy=0x102336,rubber=0x131925,slate=0x293649,silver=0xa1c4ce,
@@ -242,9 +242,8 @@ function makeWake(root){
  }
  g.setIndex(idx);g.setAttribute('position',coord);g.setAttribute('uv',uv);g.setAttribute('rise',crest);
  const clock={value:0},lift={value:0},slip={value:new T.Vector3()};
- // Occlude the far slope with the near crest, retaining the feathered
- // shoreline of the mesh so the water still shows between foam flecks.
- const mat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:true,
+ // This is a transparent froth layer. Water depth still clips the troughs.
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
   uniforms:{clock,lift,slip},vertexShader:`
    attribute float rise;
    varying vec3 field;
@@ -259,14 +258,24 @@ function makeWake(root){
     return mix(mix(hash(q),hash(q+vec2(1.,0.)),f.x),mix(hash(q+vec2(0.,1.)),hash(q+1.),f.x),f.y);
    }
    void main(){
-    float x=abs(field.x),z=field.y,h=field.z;
-    vec2 p=field.xy*vec2(4.1,1.86)-vec2(0.,clock*19.);
-    float v=noise(p*.43)*.41+noise(p*1.44)*.38+noise(p*4.87)*.21;
-    float tip=smoothstep(.94,1.57,h+.44*(v-.4));
-    float wash=(1.-smoothstep(.39,.8+.12*z,x-.38*v))*smoothstep(2.31,3.38,z)*(1.-smoothstep(3.9,20.,z));
-    float edge=abs(x-${beam683.toFixed(6)}-${slope683.toFixed(6)}*z-.71*(v-.5));
-    float splash=(1.-smoothstep(.07,.32+.042*z,edge))*smoothstep(1.16,3.,z)*(1.-smoothstep(9.,28.,z));
-    float foam=max(tip,max(splash*.83,wash))*smoothstep(.19,.73,v+.12);
+    float x=abs(field.x),z=field.y,trim689=field.z;
+    vec2 p=field.xy-vec2(0.,clock*16.);
+    float roll=noise(p*vec2(1.07,.83));
+    float grains=noise(p*vec2(4.46,3.84)+vec2(roll*1.57,.58*clock));
+    float flecks=noise(p*vec2(19.,15.9)+grains*1.5);
+    float v=.38*roll+.36*grains+.26*flecks;
+    float lane=x-${beam683.toFixed(6)}-${slope683.toFixed(6)}*z;
+    float edge=lane+(roll-.5)*(.48+.057*z)+.4*(grains-.5);
+    float width=.23+.052*z;
+    float jet=smoothstep(1.35,3.25,z);
+    float tip=(1.-smoothstep(.16,.82,abs(edge)/width))*jet;
+    float boil=(1.-smoothstep(.12,1.,abs(edge-.24)/(width*2.1)))*jet;
+    float churn=(1.-smoothstep(.29,.82+.153*z,x-.7*roll))*smoothstep(2.1,3.1,z);
+    float wash=churn*(1.-smoothstep(4.,25.,z))*smoothstep(.22,.65,v);
+    float sprayW=boil*smoothstep(.36,.69,v)*.78;
+    float froth=(tip*.69+sprayW*.79)*smoothstep(.27,.5,v);
+    float lacing=(1.-smoothstep(.022,.13,abs(grains-.48)))*boil*flecks;
+    float foam=max(wash,max(lacing*.66,froth))*(1.-smoothstep(12.,31.,z));
     // Paired, feathered trails just outside the inflatable runners.
     float age=z-slip.y;
     float local=abs(field.x-slip.x);
@@ -276,16 +285,17 @@ function makeWake(root){
     float dust=1.-smoothstep(.11,.55+.32*max(age,0.),bands);
     float spray=max(fizz,dust*.37*run*slip.z)*smoothstep(.25,.67,v);
     foam=max(foam,spray);
-    float cut=1.-smoothstep(29.,31.,z);
-    vec3 face=mix(vec3(.009,.087,.186),vec3(.024,.68,.74),smoothstep(.04,1.11,h+.14*v));
-    vec3 rgb=mix(face,vec3(.855,.986,1.),smoothstep(.044,.85,foam));
-    float a=lift*cut*max(smoothstep(.023,.286,h)*.91,max(foam,splash*.51+wash*.21));
+    float cut=1.-smoothstep(28.,31.,z);
+    // Soft extra flecks break up the prop wash as its energy runs out.
+    float fleck=smoothstep(.56,.81,v)*max(boil,churn)*(1.-smoothstep(7.,30.,z));
+    float a=lift*cut*trim689*clamp(foam+.93*fleck,0.,.98);
+    vec3 rgb=mix(vec3(.48,.77,.87),vec3(.99,1.,1.),smoothstep(.1,.68,a+.35*v));
     if(a<.02)discard;
     gl_FragColor=vec4(rgb,a);
     #include <colorspace_fragment>
    }`});
  const mesh=new T.Mesh(g,mat);
- mesh.name='Rolling twin wakes';mesh.frustumCulled=false;root.add(mesh);
+ mesh.name='Feathered prop wash';mat.forceSinglePass=true;mesh.renderOrder=1;mesh.frustumCulled=false;root.add(mesh);
  const waterRow=new Float32Array(11);
  return f=>{
   mesh.visible=f.lift>.003;
@@ -303,11 +313,11 @@ function makeWake(root){
     const k=j*W+i,x=uv.getX(k);
     const u=(x/width+1)*5,a=Math.min(9,u|0);
     const base=mix(waterRow[a],waterRow[a+1],u-a);
-    const h=rise683(basis,3*k,row);
+    const X=p.x+p.c*x,Z=p.z-p.s*x,trim=wakeTrim689(X,Z),h=trim*rise683(basis,3*k,row);
     const ac=f.back-back,side=abs(x-f.offset);
     const stripe=sat((ac+5)*.24)*sat((.92-ac)*1.2)*sat((1.9-side)*.76);
-    coord.setXYZ(k,p.x+p.c*x,.052+base+h+.095*stripe,p.z-p.s*x);
-    crest.setX(k,h)
+    coord.setXYZ(k,X,.057+base+h+.053*stripe,Z);
+    crest.setX(k,trim)
    }
   }
   publishWake683(view);
@@ -353,7 +363,7 @@ function mist(root){
   if(!mesh.visible)return;
   const r=f.rider,b=f.boat;
   for(let i=0;i<n;i++){
-   const s=i%2?1:-1,motor=i<188,splash=i>=481;
+   const s=i%2?1:-1,motor=i<278,splash=i>=501;
    const [seed,q,jitter,scale,salt]=drops[i];
    const p=motor?b:r,t=(seed+f.age*(1.55+jitter*2.74))%1;
    let x,z,alpha,y;
@@ -362,16 +372,16 @@ function mist(root){
     x=(.62+(1+jitter)*h)*cos(salt*tau);z=(.83+1.7*h)*sin(salt*tau);
     y=r.y-f.air+.077+(.22+1.38*q)*sin(PI*h);alpha=sin(PI*h)
    }else{
-    const jet=motor?.99:.46+salt*.161;
+    const jet=motor?.72+.38*salt:.46+salt*.161;
     x=s*(jet+t*(motor?.51+1.5*q:.087+.925*q));
-    z=(motor?.27:.91)-jitter*(motor?1.94:1.58)-t*(motor?5.2:2.09);
-    y=p.y+.047+sin(PI*t)*(motor?.066+.52*salt:.024+.29*salt)*(1-.52*jitter);
+    z=(motor?-.79:.91)-jitter*1.58-t*(motor?6.8:2.09);
+    y=p.y+.047+sin(PI*t)*(motor?.23+.93*salt:.024+.29*salt)*(1-.52*jitter);
     alpha=sin(PI*t)*(motor?1:1-sat(f.air*3))
    }
    const X=p.x+cos(p.yaw)*x+sin(p.yaw)*z,Z=p.z-sin(p.yaw)*x+cos(p.yaw)*z;
    for(let j=0;j<4;j++){
     xyz.setXYZ(i*4+j,X,y,Z);
-    fade.setXY(i*4+j,alpha*f.lift*(.84-.69*scale),(.018+.15*scale**3)*(splash?1.7:motor?1.05:.73))
+    fade.setXY(i*4+j,alpha*f.lift*(motor?.98-.63*scale:.93-.58*scale),(motor?.034+.67*scale**2:(.018+.17*scale**3)*(splash?1.68:.85)))
    }
   }
   xyz.needsUpdate=fade.needsUpdate=true

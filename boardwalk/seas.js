@@ -1,4 +1,4 @@
-import {inAtvPark,onTrack62} from './terrain518.js';
+import {coastRise689,inAtvPark,onTrack62} from './terrain518.js';
 import {onPierStairs} from './promenade-layout.js';
 import {shoreDepth,swimDepth,waterline as shore} from './shore-depth20.js';
 import {oceanHulls,lightBase,openSeaLimit as far} from './ocean-layout.js';
@@ -14,7 +14,7 @@ const edge=pierPlan.stem+.59;
 const distance=(x,z)=>Math.hypot(x,z-centerZ);
 export function onSea(x,z){
  // Include the arc from deck to sea and one packet of rounding at the waterline.
- return Number.isFinite(x+z)&&x>=-160.01&&x<=110.01&&z>=shore-.16&&z<=far+.01
+ return Number.isFinite(x+z)&&x>=-260.01&&x<=110.01&&z>=shore-.16+coastRise689(x)&&z<=far+.01
 }
 // Waterline capsules shared with the fleet's placement plan.
 // The service ski sits east of the working launch. Reserve just its cradle.
@@ -40,7 +40,7 @@ export function rideWater(x,z,kind){
 export function rentalGo(x,z,kind,ride){
  // Rental traffic stays on the loop and its short pit road. Mack's rescue
  // bike bypasses this filter and keeps access to the lifeguard route.
- if(kind==='atv')return x<=-65.55&&z<59.6&&
+ if(kind==='atv')return x<=-65.55&&z<59.6+coastRise689(x)&&
   (onTrack62(x,z,-.15)||beside(courses.atv.entry,x,z,2.29)||
    (ride?.air||ride?.recoverAtv)&&inAtvPark(x,z))&&land.quadClear(x,z,0,true);
  if(z<=59.82)return land.quadClear(x,z);
@@ -110,7 +110,7 @@ function ladderContact(x,z,body,mx=0,mz=0){
 // Surface swimming may pass under high decks. Only the actual supports,
 // ladder rungs, low docks, and hulls block a plotted course.
 export function swimLane24(x,z){
- if(x< -159.9||x>109.9||z<59.68||z>far||lowDock(x,z)||
+ if(x< -259.9||x>109.9||z<59.68+coastRise689(x)||z>far||lowDock(x,z)||
   x> -54.4&&x< -44.3&&z<63.3||
   !hullFree(x,z,.1)||ladderContact(x,z))return false;
  if(pierPiles.some(([u,v])=>(u-x)**2+(v-z)**2<.34))return false;
@@ -118,7 +118,7 @@ export function swimLane24(x,z){
  return !(z>98.9&&Math.abs(distance(x,z)-pileR)<.7&&piles.some(([a,b])=>(a-x)**2+(b-z)**2<.36))
 }
 export function clearWater(x,z){
- if(!onSea(x,z)||z<shore+.2||
+ if(!onSea(x,z)||z<shore+.2+coastRise689(x)||
   x> -54.4&&x< -44.3&&z<63.3||!hullFree(x,z,.1)||ladderContact(x,z))return false;
  // Keep the whole swimmer clear of the actual deck edge, including
  // the .35–.70 m rim outside the centre of a walking capsule.
@@ -138,7 +138,7 @@ function slide(p,x,z,r,dx,dz){
 }
 export function freeSea({m,player,inside,audio,changed},canEnter,lights){
  let climb=null, wet=false,arc=null,landward=false,depth=0,goal=0,held=0;
- const bed=()=>shoreDepth(m.z);
+ const bed=()=>shoreDepth(m.z-coastRise689(m.x));
  const swim=()=>wet&&!landward&&!climb&&!arc&&bed()>=swimDepth;
  function vertical(dt,direction,pitch,forward){
   if(!swim()){depth=goal=held=0;return}
@@ -191,13 +191,13 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   if(m.z<shore&&m.y<.65&&passage(x,z)&&land.surface(m.x,m.z)?.[1]==='sand'&&land.surface(x,z)?.[1]!=='sand'){
    landward=true;enter();lower(dx,dz);return true
   }
-  if((m.y<.55||air.flying&&land.surface(m.x,m.z)?.[1]==='sand')&&Math.abs(m.x)>pierPlan.stem+.38&&m.z<=60.16&&z>=shore&&dz>0){
+  if((m.y<.55||air.flying&&land.surface(m.x,m.z)?.[1]==='sand')&&Math.abs(m.x)>pierPlan.stem+.38&&m.z<=60.16+coastRise689(m.x)&&z>=shore+coastRise689(x)&&(dz>0||x< -170)){
    // Sand meets the sea on each side of the pier. Kai's launch prompts
    // retain priority whenever a mission board or landing is active.
-   if(!land.valid(m.x,Math.min(m.z,shore)))return false;
+   if(!land.valid(m.x,Math.min(m.z,shore+coastRise689(m.x))))return false;
    // A low dock is a wall when you come from the sand. Slide along it.
    if(lowDock(x,z)){if(!lowDock(x,m.z)&&land.valid(x,m.z))m.x=x;return true}
-   m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?159.9:109.9);m.z=z;
+   m.x=Math.sign(m.x)*clamp(Math.abs(x),edge,x<0?259.9:109.9);m.z=z;
    enter();return true
   }
   if(m.z<59.75&&z<59.75&&(m.z<0||Math.abs(m.x)<10))return false;
@@ -417,7 +417,7 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
   dx/=n;dz/=n;
   for(let j=0;j<n;j++){
    const surface=depth<.42&&!lowDock(m.x,m.z);
-   if(!surface||!lowDock(m.x+dx,m.z))m.x=clamp(m.x+dx,-159.9,109.9);
+   if(!surface||!lowDock(m.x+dx,m.z))m.x=clamp(m.x+dx,-259.9,109.9);
    if(!surface||!lowDock(m.x,m.z+dz))m.z=Math.min(far,m.z+dz);
    if(depth>=1.7&&(m.x-lightBase[0])**2+(m.z-lightBase[1])**2<16)slide(m,lightBase[0],lightBase[1],lightBase[4],dx,dz);
    if(m.z<66)for(const [x,z] of pierPiles)slide(m,x,z,.49,dx,dz);
@@ -433,6 +433,13 @@ export function freeSea({m,player,inside,audio,changed},canEnter,lights){
    if(depth<1.7)ladderContact(m.x,m.z,m,dx,dz);
    if(m.x> -54.4&&m.x< -44.3&&m.z<63.3){
     if(m.x-dx<=-54.4)m.x=-54.4;else if(m.x-dx>=-44.3)m.x=-44.3;else m.z=63.3
+   }
+   if(m.x< -170&&m.z<shore+coastRise689(m.x)){
+    const edge=shore+coastRise689(m.x);
+    if(!player.air.flying&&land.valid(m.x,edge-.1)){
+     m.z=edge-.1;clear();audio.cue?.('land');changed();return
+    }
+    m.z=edge;continue
    }
    if(m.z<shore){
     m.z=shore;

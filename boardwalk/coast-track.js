@@ -1,5 +1,5 @@
 import {pitCurve} from './garage-layout.js';
-import {terrain,deck,bridgeJump,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle,bermEdge} from './terrain518.js';
+import {nearLip689,coastRise689,terrain,deck,bridgeJump,bridgeXZ,bridgeUV,floods as lamps,width62,route62,C,S,bridgeAngle,bermEdge} from './terrain518.js';
 import {avatarFinish} from './coast-atlas.js';
 import * as T from './three.js?v=18a1fb25';
 import {courses,ramps518,beside} from './courses518.js';
@@ -126,11 +126,11 @@ function pool(x,y,z){
 // Use the same tangents for painted verges, banking, and ride bounds.
 function ribbon(){return route62}
 function offset(row,u){
- const x=Math.max(-159.52,Math.min(bermEdge,row.x-row.dz*u));
- const z=Math.max(.42,Math.min(59.58,row.z+row.dx*u));
+ const x=Math.max(-259.52,Math.min(bermEdge,row.x-row.dz*u));
+ const z=Math.max(.42,Math.min(59.58+coastRise689(x),row.z+row.dx*u));
  // Keep the lower ribbon underneath the bridge instead of stretching
  // its verge onto the upper ramp when it passes a retaining wall.
- const lower=!row.high&&Math.abs(row.x+98)<12&&Math.abs(row.z-30)<10;
+ const lower=!row.high&&Math.abs(row.x+124)<12&&Math.abs(row.z-30)<10;
  return [x,lower?0:floor(x,z,row.high),z]
 }
 function road(kit,rows){
@@ -154,16 +154,16 @@ function road(kit,rows){
    // never over the separate passing lane or the timber bridge sides.
    // Keep the inside edge clear of folds at tight hairpins.
    const sign=Math.sign(u),outside=u*(s.z-30)>0;
-   const expand=outside&&!s.high?(s.x< -139?1:smooth(saturate((s.x+91)/5))):0;
+   const expand=outside&&!s.high?(s.x< -170?1:smooth(saturate((s.x+101)/5))):0;
    const nx=-s.dz*sign,nz=s.dx*sign;
-   const roomX=Math.abs(nx)<1e-6?Infinity:((nx>0?bermEdge:-159.52)-s.x)/nx;
-   const roomZ=Math.abs(nz)<1e-6?Infinity:((nz>0?59.58:.42)-s.z)/nz;
+   const roomX=Math.abs(nx)<1e-6?Infinity:((nx>0?bermEdge:-259.52)-s.x)/nx;
+   const roomZ=Math.abs(nz)<1e-6?Infinity:((nz>0?59.58+coastRise689(s.x):.42)-s.z)/nz;
    const extra=Math.max(0,Math.min(.43*expand,Math.min(roomX,roomZ)/s.width-1));
    const ext=k<=1?k:1+(k-1)*extra/.43;
    const [x,y,z]=offset(s,s.width*sign*ext);
    const fade=s.high?1:Math.max(smooth(saturate((1-ext)*7)),smooth(saturate(y*24)));
    const shade=.943+.063*Math.sin(tau*f*3+u)+.045*Math.cos(tau*f*11+u*2);
-   vertex(x,y+.019,z,(1+sign*ext/1.43)/2,13*f,fade,shade)
+   vertex(x,y+.019,z,(1+sign*ext/1.43)/2,23*f,fade,shade)
   }
   if(i&&!s.skip)for(let j=start;j<start+n-1;j++)indices.push(j-n,j-n+1,j,j-n+1,j+1,j)
  }
@@ -389,24 +389,21 @@ function flood(p){
 }
 function markJump(b,r){
  // Chevron paint beds into the moulded earthen lip, never a second ramp.
- const {x,z,lip}=r,tint='paint:#fff0b6';
- for(const t of [x+.89,x+2.13,lip-.981]){
+ const {x,z,length,dx,dz,runout}=r,tint='paint:#fff0b6',yaw=-Math.atan2(dz,dx);
+ const spot=(u,v,h=0)=>{
+  const a=x+u*dx-v*dz,c=z+u*dz+v*dx;
+  return [a,floor(a,c)+h,c]
+ };
+ for(const t of [.68,1.86,length-.871]){
   for(const side of both)for(let i=0;i<6;i++){
-   const p=(k,d)=>{
-    const a=t+d-.121*k,c=z-side*.301*k;
-    return [a,floor(a,c)+.055,c]
-   };
+   const p=(k,d)=>spot(t+d-.121*k,side*.301*k,.059);
    b.quad(p(i,0),p(i,.251),p(i+1,.251),p(i+1,0),tint)
   }
  }
- for(const s of both)for(const u of [x,lip,lip+2.5,r.end]){
-  const Z=z+s*4.88;
-  b.repeat('Tabletop stake',u,floor(u,Z),Z,Math.PI/2,stake)
+ for(const k of both)for(const u of [0,length,length+2.5,length+runout]){
+  b.repeat('Tabletop stake',...spot(u,k*4.88),yaw,stake)
  }
- for(let j=-14;j<=14;j++){
-  const Z=z+j*.274;
-  b.box(lip,floor(lip,Z)+.029,Z,.114,.02,.265,j%2?orange:tint)
- }
+ for(let j=-14;j<=14;j++)b.box(...spot(length,j*.274,.029),.114,.02,.265,j%2?orange:tint,0,yaw)
 }
 function markers(b,rows){
  const random=randomStream(291);
@@ -416,7 +413,7 @@ function markers(b,rows){
   const [u,v]=gates[i];
   let best=Infinity,center;
   for(const row of rows){
-   if(i===2&&!row.high||i===10&&row.high)continue;
+   if(i===2&&!row.high||i===16&&row.high)continue;
    const score=(row.x-u)**2+(row.z-v)**2;
    if(score<best){best=score;center=row}
   }
@@ -436,16 +433,16 @@ function markers(b,rows){
     const [x,y,z]=offset(q,s*(q.width-.29));
     const [u,v]=bridgeUV(x,z);
     if(Math.abs(v)<4.42&&Math.abs(u)<16.66||Math.abs(v)<6.65&&Math.abs(u)<5.95||
-      Math.abs(Math.abs(z-30)-24)<5.4&&x> -140&&x< -92||beside(entry,x,z,line+.372))continue;
+      ramps518.some(r=>nearLip689(r,x,z,.7))||beside(entry,x,z,line+.372))continue;
     const top=.57+.193*random();
     b.repeat('ATV boundary stake',x,y,z,random()*tau,stake,[1,top/.68,1]);
     const [X,Y,Z]=offset(q,s*(q.width+.37+random()*.789));
-    if(Y<.116&&Z>.86&&Z<59.14&&X< -76.6)b.repeat('ATV grass tuft',X,Y,Z,random()*tau,verge,.71+.31*random())
+    if(Y<.116&&Z>.86&&Z<59.14+coastRise689(X)&&X< -76.6)b.repeat('ATV grass tuft',X,Y,Z,random()*tau,verge,.71+.31*random())
    }
   }
   if(d>=centre){
    centre=d+2.842;
-   if(Math.abs(Math.abs(q.z-30)-24)<1.4&&ramps518.some(r=>q.x>r.x-.85&&q.x<r.end+.52)||q.skip)continue;
+   if(ramps518.some(r=>nearLip689(r,q.x,q.z,.73))||q.skip)continue;
    const p=(u,v)=>{
     const x=q.x+q.dx*u-q.dz*v,z=q.z+q.dz*u+q.dx*v;
     return [x,floor(x,z,q.high)+.052,z]
@@ -474,7 +471,7 @@ export function buildTrack(kit){
    shader.vertexShader='varying vec3 trackWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntrackWorld=(instanceMatrix*vec4(position,1.)).xyz;');
    shader.fragmentShader='uniform float atvNight;varying vec3 trackWorld;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
     if(atvNight>.001 && trackWorld.y>3.84 && trackWorld.y<4.08){
-     vec2 p=trackWorld.xz-vec2(-98.,30.);
+     vec2 p=trackWorld.xz-vec2(-124.,30.);
      float u=abs(p.x*${C.toFixed(8)}-p.y*${S.toFixed(8)}),v=p.x*${S.toFixed(8)}+p.y*${C.toFixed(8)};
      float d=(u-5.5)*(u-5.5)+v*v;
      outgoingLight+=diffuseColor.rgb*atvNight*vec3(1.48,.835,.389)*max(0.,1.-d*.032);

@@ -2,15 +2,15 @@
 // Boat centres, marker instancing, water exclusions and camera boxes all
 // consume these same positions. Never put a fixed obstacle in the ski lane.
 // From the compass looking offshore, +X is screen left.
-export const lightStation={x:70,z:164,r:3.8};
+export const lightStation={x:-20,z:231,r:3.8};
 export const openSeaLimit=340;
 export const sloops=[
- ['Eastern sloop',117,153,-.99,'east'],
- ['Western sloop',-86,145,1.88,'west']
+ ['Eastern sloop',97,273,-.99,'east'],
+ ['Western sloop',-115,185,1.88,'west']
 ];
 // Keep the deep-water fleet clear of the surf face and the two tow lanes.
-export const houseboat={x:-56,z:183,yaw:1.85};
-export const flags=[[-43,130,-.616],[42,194,1.014]];
+export const houseboat={x:-82,z:136,yaw:1.85};
+export const flags=[[-60,180,-.616],[36,264,1.014]];
 // One set of mission anchors for the models, water masks, stage checks,
 // recovery props, prompts, guide map and the cinematics.
 export const missionSea=Object.freeze({

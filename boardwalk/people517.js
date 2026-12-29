@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 // What the visitors say, and what they know about this player. Words only: no network, no AI service, nothing leaves this page.
 // The page passes on results it already has (BWPeople.rpc) and events (BWPeople.note). visitors5165.js decides who reacts.
 export const lines={
@@ -46,7 +47,7 @@ const hints=[
  ['prize','Got tickets? Look at the Prize Shop!',[1.8,69,14]],
  ['dog','You can meet a dog at the pet trainer!',[4.7,93,14]],
  ['kai','Kai has a job for you. He’s by the surfboards.',[45.7,42.55,30]],
- ['mack','Mack could use a hand at the lifeguard tower.',[-69.5,48.3,30]]
+ ['mack','Mack could use a hand at the lifeguard tower.',[...post689.approach,30]]
 ];
 const REST=330,store=new Map();                       // seconds before the same words may be heard again
 let known={},queue=[],lastHint=-999,told=new Set();

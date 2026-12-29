@@ -1,8 +1,8 @@
 import {crossWake683} from './impact683.js';
 import {boardWater25} from './board-water25.js';
-import {terrain,bridgeClear,bridgeUV,bridgeJump,C as bridgeCos,S as bridgeSin,tables,onTrack62} from './terrain518.js';
+import {terrain,bridgeClear,bridgeUV,bridgeJump,C as bridgeCos,S as bridgeSin,tables,onTrack62,coastRise689} from './terrain518.js';
 import {courses,beside} from './courses518.js';
-const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65&&(onTrack62(x,z)||beside(courses.atv.entry,x,z,2.73));
+const dirt=(x,z)=>x< -66&&z>.35&&z<=59.65+coastRise689(x)&&(onTrack62(x,z)||beside(courses.atv.entry,x,z,2.73));
 import {shoreDepth} from './shore-depth20.js';
 import {waterHeight,surfFace,stroke65} from './waves518.js';
 
@@ -38,7 +38,7 @@ function rampHeight(x,z,ramps){
 }
 function clear(s,x,z,canGo,ramps){
  if(!canGo(x,z,s.kind,s))return false;
- if(s.shoreRide&&z>=shoreline)return true;
+ if(s.shoreRide&&z>=shoreline+coastRise689(x))return true;
  // Treat a high lip as a wall from behind or from the side.
  if(s.kind==='atv'&&ramps===tables)return bridgeClear(x,z,s.y)&&terrain(x,z,s.y)<=s.y+.28;
  return s.kind!=='atv'||rampHeight(x,z,ramps)<=s.y+.28
@@ -148,8 +148,9 @@ function quad(s,ramps){
    liftQuad(s,ground,along*bridgeJump.slope*(1+.12*min(1,along/10.54)))
  }
  if(!s.air)for(const q of ramps){
-  const d=(s.x-q.lip)*q.side,along=s.vx*q.side;
-  if(d<0||d>=along*STEP||along<1.7||abs(s.z-q.z)>q.width*.5)continue;
+  const x=s.x-q.x,z=s.z-q.z,dx=q.dx??q.side,dz=q.dz??0;
+  const d=x*dx+z*dz-q.length,along=s.vx*dx+s.vz*dz;
+  if(d<0||d>=along*STEP||along<1.7||abs(x*dz-z*dx)>q.width*.5)continue;
   // A takeoff uses the actual 1.43 lip derivative of the sculpted
   // dirt. A glancing approach or feathered edge gives less vertical lift.
   const slopeAtLip=road?1.43*clamp(ground/q.height,0,1):1;
@@ -516,7 +517,7 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  if(board&&s.z<=60.60&&s.vz<0&&!s.air){
   s.mode=0;s.wipe=0;s.boardStep='land';s.stepAge=0;s.hand61=0;s.stance=max(s.stance,.02)
  }
- if(s.shoreRide&&!board&&!kayak&&!s.air&&(s.beaching||(jet?s.z<=shoreline:s.z>=shoreline+1.05))){
+ if(s.shoreRide&&!board&&!kayak&&!s.air&&(s.beaching||(jet?s.z<=shoreline:s.z>=shoreline+1.05+coastRise689(s.x)))){
   groundRide(s,jet)
  }else if(jet||board||kayak)hull(s,time,board||kayak);else{
   quad(s,ramps);

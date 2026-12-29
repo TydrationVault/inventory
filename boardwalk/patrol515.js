@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 import {routeAround24,wet24} from './mission-route24.js';
 import {medic25,rescue25,unload25} from './handoffs25.js';
 import {meetKai,atSchool,schoolSpot} from './school-layout.js';
@@ -23,7 +24,7 @@ import {rentals,surfLaunch,surfWest,kayakLaunch,atRentalDesk,rentalsApproach} fr
 import * as street from './land.js?v=2612271115';
 import {directions,bearing148} from './directions.js?v=2612271115';
 const point23=([x,z])=>({x,z});
-const mack={x:-69.5,z:48.3},atv={x:pit[0],z:pit[1]},ski={x:-51,z:66},swimmer={x:38,z:135},dock={x:-51,z:64},kai={x:meetKai[0],z:meetKai[1]};
+const mack={x:post689.approach[0],z:post689.z},atv={x:pit[0],z:pit[1]},ski={x:-51,z:66},swimmer={x:38,z:135},dock={x:-51,z:64},kai={x:meetKai[0],z:meetKai[1]};
 const pickups={atv,ski,surfboard:point23(surfLaunch),surfWest:point23(surfWest),kayak:point23(kayakLaunch)};
 const launches={atv,ski:dock};
 for(const k of ['surfboard','surfWest','kayak'])launches[k]={x:pickups[k].x,z:61.2};
@@ -41,7 +42,7 @@ function buoy(b,x,y,z,r,flat=false){
 }
 // The rescue path is a separate layer under the pier. Rider navigation
 // tests the same collision mask as the physics, never a second set of huts.
-const road=[atv,[-62,29.5],[-59.4,32.8],[-58.1,37],[-57.7,40],[-54,40],
+const road=[atv,[-62,24],[-62,29.5],[-59.4,32.8],[-58.1,37],[-57.7,40],[-54,40],
  [-48,44],[-37,44],[-26,44],[-18,44],[-12,46.1],
  [-4,46.1],[5.5,46.1],[10,44],[15,42.3],[22,41.45],[36,42.55],kai];
 const channel=[dock,[-57,64],[-61,78],[-61,103],[-27,123],[-18,152],[15,154],swimmer];
@@ -54,7 +55,7 @@ const tightApproach=(x,z)=>x> -45.8&&x< -27.2&&z>16.9&&z<43.1||
 const channelLane=(x,z)=>rideWater(x,z,'ski');
 export function pilot516(){
  let last;
- const via=points([...road,[-61,37.2],[-62,40.3],[-65,42],[-69.5,45]]);
+ const via=points([...road,[47,40],[48.3,35.5],[48.3,post689.z]]);
  const plans={kit:[via,kai],drive:[via,mack],dock:[points(channel),dock],swimmer:[points(channel),swimmer]};
  const graphs={};
  return (m,stage)=>{
@@ -157,14 +158,14 @@ function boardingSpot(parent,kayak=false){
  return spot
 }
 function guard(parent,signal){
- const figure=node(parent,'Mack · Lifeguard',mack.x,2.65,mack.z+6.91);
+ const figure=node(parent,'Mack · Lifeguard',post689.figure,2.65,post689.z);
  let model,clock=0;
  person({guard517:true,body:'masc',build:'athletic',hair:'wavy',skin:'#bc764d',hairColor:'#613422',mouth:'grin',top:'tank',bottom:'shorts',bottomColor:'#de2436',glasses:'shades',glassesColor:'#091935',shoes:'sandals',shoeColor:'#172535',neck:'pendant'},signal).then(v=>{
   if(signal?.aborted)return dispose(v.group);
   figure.add(v.group);model=v;
   const badge=batch();cross(badge,.138,.718,.154,.064,white);badge.mesh(figure,true)
  }).catch(()=>{});
- const label=node(parent,'Mack sign',mack.x,5.12,mack.z+6.33);sign(label,2.31,.433,0,0,0,'Mack · Missions');
+ const label=node(parent,'Mack sign',post689.sign,5.12,post689.z);sign(label,2.31,.433,0,0,0,'Mack · Missions');
  // The sign is a rotating mission label. Draw its face after the two
  // deck railings when viewed from under the pier, never behind the rim.
  const face=label.children[0].children[0];
@@ -172,8 +173,8 @@ function guard(parent,signal){
  const inks=[];
  face.traverse(o=>{if(o.isMesh)inks.push(o.material)});
  return (m,t,dt,cam)=>{
-  const angle=Math.atan2(m.x-mack.x,m.z-mack.z-6.91),d=distance(m,mack);
-  const diff=(d<17?angle:1.91)-figure.rotation.y;
+  const angle=Math.atan2(m.x-post689.figure,m.z-post689.z),d=distance(m,mack);
+  const diff=(d<17?angle:-PI/2)-figure.rotation.y;
   figure.rotation.y+=Math.atan2(sin(diff),cos(diff))*(1-Math.exp(-dt*5));
   clock+=dt;
   if(model){model.act(d<5&&clock%6<1.56?'wave':null,clock%6);model.update(dt,0,0)}
@@ -181,7 +182,7 @@ function guard(parent,signal){
   // distant label. Preserve priority over the pier rails on Mack's approach.
   for(const ink of inks)ink.depthTest=cam.position.z<22;
   label.scale.setScalar(Math.min(2.9,1+.066*Math.max(0,d-5)));label.position.y=4.26+(label.scale.y-1)*.95;
-  label.rotation.y=PI+Math.atan2(cam.position.x-mack.x,cam.position.z-mack.z-6.33)
+  label.rotation.y=PI+Math.atan2(cam.position.x-post689.sign,cam.position.z-post689.z)
  }
 }
 // Load one jointed swimmer per visible rescue. Idle rental vehicles
@@ -441,7 +442,7 @@ export function patrol515(env){
   audio.cue?.('land');
   finish(wet,expired,false,kind==='ski');changed()
  }
- const atMack=(r=2.57)=>distance(m,mack)<r||(Math.abs(m.x-mack.x)<.49&&m.z>=mack.z+1.29&&m.z<mack.z+6.57);
+ const atMack=(r=2.57)=>distance(m,mack)<r||post689.onSteps(m.x,m.z);
  const bike=()=>stage==='kit'||stage==='drive',jet=()=>stage==='swimmer'||stage==='dock';
  const rejoin=()=>!mount&&(bike()||jet());
  const target=()=>rejoin()?(bike()?atv:ski):stageTarget[stage]||mack;
@@ -608,7 +609,7 @@ export function patrol515(env){
   mark.visible=!rental&&env.navigation!==false&&(!key||key==='surfer')&&!!stageTarget[stage]&&stage!=='hero'&&!env.touring?.();
   if(mark.visible){
    const point=target(),q=mount&&distance(m,point)>6?guide(m,stage):point;
-   mark.position.set(q.x,(q===mack?6.02+.99*Math.min(2.3,.083*Math.max(0,distance(m,q)-5)):q===kai?3.22+.99*Math.min(1.9,.066*Math.max(0,distance(m,q)-5)):q===swimmer?1.47:1.78)+.12*sin(4*t),q===mack?mack.z+6.4:q.z);
+   mark.position.set(q===mack?post689.sign:q.x,(q===mack?6.02+.99*Math.min(2.3,.083*Math.max(0,distance(m,q)-5)):q===kai?3.22+.99*Math.min(1.9,.066*Math.max(0,distance(m,q)-5)):q===swimmer?1.47:1.78)+.12*sin(4*t),q.z);
    mark.position.y+=.23*faceMarker(mark,cam,.82)
   }
  }

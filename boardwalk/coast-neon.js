@@ -93,19 +93,7 @@ function bank(parent,name,material,objects){
 }
 
 function vault(b){
- // Three concentric banks around the real door. The phase advances on
- // the shared world clock and the rotating brass ring carries its own bulbs.
- for(const [j,r] of [1.813,1.976,2.119].entries()){
-  const point=a=>[Math.sin(a)*r,2.514+Math.cos(a)*r,.318-.072*j];
-  for(let i=0;i<34;i++){
-   const a=(i/34-.5)*3.927;
-   b.line(point(a),point(a+3.927/34),.437,-j,a*3.3,1.193)
-  }
- }
- for(let i=0;i<36;i++){
-  const a=tau*i/36;
-  b.dot(1.702*Math.sin(a),2.514+1.702*Math.cos(a),.421,.439,1,a*2,1.16)
- }
+ // Only the step edges and the real blue induction rails are lit.
  for(let j=0;j<4;j++){
   const r=1-j*.064,y=.143+j*.18;
   const point=a=>[r*3.693*Math.sin(a),y,-1.54+r*3.626*Math.cos(a)];
@@ -116,13 +104,11 @@ function vault(b){
   }
  }
  for(const side of both){
-  for(let j=0;j<4;j++){
-   const x=side*(2.128+.319*j),z=.137-.292*j;
-   b.line([x,.898,z],[x,4.08-.562*j,z],.336,j%2?-2:-1,side*j)
-  }
-  for(let j=0;j<6;j++)b.dot(side*3.021,5.492+j*.15,.345,.359,0,j,1.24)
+  const vertex=(x,y)=>[side*x,y,-.622];
+  const points=[vertex(2.65,.69),vertex(2.8,1.56),vertex(2.8,3.89),vertex(2.405,4.53)];
+  for(let i=1;i<points.length;i++)b.line(points[i-1],points[i],.186,-1,side*i,.86);
+  for(const p of points)b.dot(...p,.342,-1,side,.91)
  }
- for(const h of [5.395,6.336])b.line([-3.07,h,.244],[3.07,h,.244],.196,0,0,.91);
  b.finish()
 }
 

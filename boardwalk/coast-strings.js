@@ -2,7 +2,7 @@ import {pierY} from './promenade-layout.js';
 import * as T from './three.js?v=18a1fb25';
 import {InstancedMesh} from './coast-instances.js';
 import {westStrings,eastStrings,entryHooks,pierStrings,gameStrings} from './light-layout.js';
-import {stringAnchors} from './dock.js?v=7f56554600';
+import {stringAnchors,centerZ} from './dock.js?v=7f56554600';
 import {pierGate} from './land.js?v=2612271115';
 const iron='metal:#27383d',copper='metal:#d9964b',oak='wood:#d59a66';
 const globes='Porcelain G40 sockets and glass';
@@ -131,6 +131,14 @@ export function hangLights(kit){
  // the circle. Leave the central sky and the Vault marquee unobstructed.
  const last=gameStrings[gameStrings.length-1];
  const right=rim.slice(0,rim.length/2),left=rim.slice(rim.length/2).reverse();
- rails(plaza,[last,...left.map((p,i)=>[p,right[i]])]);
+ // Omit the single chord crossing the Vault, including the cable,
+ // bulbs and night glow. The other side still lights both wheels.
+ for(const [side,edge] of [left,right].entries()){
+  let prior=last[side];
+  for(const post of edge){
+   if(side||prior[1]>centerZ||post[1]<centerZ)railingStrand(plaza,prior,post);
+   prior=post
+  }
+ }
  finish(plaza,kit)
 }

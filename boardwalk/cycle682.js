@@ -1,3 +1,4 @@
+import {coastRise689} from './terrain518.js';
 // One drivetrain for the local rider. Avatar yaw uses +X east and -Z north.
 // Display and peer models consume the same steering, crank and wheel angles.
 import {sandRise} from './coast-tide.js';
@@ -53,14 +54,14 @@ function underDeck687(x,z,y,f){
 function footprint(x,z,y,air){
  const f=valid(x,z,y+.07,1.83,true);
  if(f&&f[0]<=y+.26)return f;
- if(z<waterline)return null;
+ if(z<waterline+coastRise689(x))return null;
  const deck=surface(x,z,y);
- if(underDeck687(x,z,y,deck))return [-shoreDepth(z),'wash'];
+ if(underDeck687(x,z,y,deck))return [-shoreDepth(z-coastRise689(x)),'wash'];
  if(deck)return null;
  // Ladder and mooring margins apply to a swimmer at water level, not
  // to a bicycle coasting off the deck above them.
  if(air||y>.05?(!onSea(x,z)||!airClear671(x,z,y)):!swimLane24(x,z))return null;
- return [-shoreDepth(z),'wash']
+ return [-shoreDepth(z-coastRise689(x)),'wash']
 }
 function sweep(s,x,z,u,w,y){
  const f=footprint(x,z,y,s.suspension683.air);
@@ -261,7 +262,7 @@ export function moveCycle682(s,dt,steer=0,gas=0,brake=0){
   // A roof over an airborne rider ends the climb, never the fall.
   if(!f&&q.air){
    q.vy=Math.min(0,q.vy);q.rail=q.hop=false;
-   f=surface(x,z,s.y)||(z>=waterline?[-shoreDepth(z),'wash']:null)
+   f=surface(x,z,s.y)||(z>=waterline?[-shoreDepth(z-coastRise689(x)),'wash']:null)
   }
   // When creeping into a railing the centre waits for the front wheel
   // to rise, then resumes at its preserved approach speed.

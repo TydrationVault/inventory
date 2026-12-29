@@ -102,7 +102,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
   best=p.best||0
  }
  function prepareView(){
-  track.visible=boxVisible(cam,-115,4,30,48,7,34);
+  track.visible=boxVisible(cam,-160,4,53,99,7,58);
  }
  function tick(dt,hidden){
   const now=performance.now();
@@ -126,7 +126,12 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
    else{
     const gates=courses[patrol.vehicle].gates;
     let toStart=gates[0];
-    if(m.x>-74&&m.z>14)toStart=courses.atv.entry[1];
+    if(m.x> -86&&m.z<28){
+     const lane=courses.atv.entry;
+     let nearest=0;
+     for(let j=1;j<lane.length;j++)if(Math.hypot(lane[j][0]-m.x,lane[j][1]-m.z)<Math.hypot(lane[nearest][0]-m.x,lane[nearest][1]-m.z))nearest=j;
+     toStart=lane[Math.min(nearest+1,lane.length-1)]
+    }
     badge('cruise','Free ride  ·  '+dirTo(toStart)+'  Start line '+Math.round(startDistance())+' m')
    }
    return

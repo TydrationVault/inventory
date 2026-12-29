@@ -1,4 +1,4 @@
-import {roomTime518,waterHeight} from './waves518.js';
+import {roomTime518,waterHeight,bankMin,bankMax} from './waves518.js';
 
 const {sin,cos,hypot,atan2,PI}=Math;
 const sat=v=>Math.max(0,Math.min(1,v));
@@ -7,14 +7,12 @@ const smooth=(a,b,x)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)};
 // A wide outbound bend clears the slalom lights. Cross the two bays
 // offshore of the parasail course, then sweep back around the outer reef.
 const buoys=[
- [32.5,61.95],[32.5,76.05],[32.5,90.15],[30.4,125.7],[66,121],
- [94,114],[131,75],[150,113],[142,159],[116,201],[97,237],
- [52,252],[7,230],[-52,256],[-136,241],[-174,192],[-155,95],
- [-188,73],[-205,126],[-171,212],[-135,276],[-36,234],[31,267],[105,244],
- [147,167],[164,93],[108,74],[71,87],[83,120],[137,121],[161,194],[94,265],
- [53,228],[-2,251],[31,296],[107,264],
- [131,230],[145,160],[144,100],[120,84],[89,120],[62,118],
- [30.4,125.7],[32.5,90.15],[32.5,76.05],[32.5,61.95]
+ [32.5,61.95],[32.5,76.05],[32.5,90.15],[30.5,124],[30.4,180],[31.8,212],[89,209],[112,207],
+ [139,167],[124,97],[157,72],[190,128],[154,218],[133,305],[30,305],[0,271],
+ [-68,252],[-132,278],[-182,210],[-163,113],[-189,89],[-229,151],[-203,202],
+ [-169,295],[-26,269],[90,318],[164,298],[206,210],[226,102],
+ [158,139],[119,82],[186,70],[160,182],[118,211],[66,212],[29,205],[30,177],
+ [30.5,150],[32.5,90.15],[32.5,76.05],[32.5,61.95]
 ];
 const path=[];
 let length=0;
@@ -52,7 +50,7 @@ const run=t=>cruise*(t<13?ramp(t-6):t<131?t-9.5:125-ramp(138-t));
 const swing=11.84,line=16.8;
 export const slope683=.31,beam683=swing*.5-slope683*Math.sqrt(line**2-(swing*.5)**2);
 const invNormal=1/hypot(1,slope683);
-const steer=t=>smooth(12,16,t)*(1-smooth(127,132,t));
+const steer=t=>smooth(14.1,16,t)*(1-smooth(127,132,t));
 const power=t=>smooth(6,13,t)*(1-smooth(131,138,t));
 const behind=(control,x)=>Math.sqrt((14.1+(line-14.1)*control)**2-x*x);
 
@@ -72,13 +70,19 @@ export function wakeShape683(x,back,basis,i){
  basis[i+1]=.34*Math.exp(-d*d*7.5);
  basis[i+2]=Math.exp(-x*x/(1+.042*back*back))
 }
+// Low, broken white water. Keep edge impulses independent of visible height.
+export const wakeHeight689=.133;
 export function rise683(basis,i,row){
- return row.scale*(basis[i]*row.surge+basis[i+1]+row.wash*basis[i+2])
+ return wakeHeight689*row.scale*(basis[i]*row.surge+basis[i+1]+row.wash*basis[i+2])
 }
 const scratch={},sampleShape=new Float64Array(3);
 export function swell675(x,back,t,throttle){
  wakeShape683(x,back,sampleShape,0);
  return rise683(sampleShape,0,wakeRow683(scratch,back,t,throttle))
+}
+export function wakeTrim689(x,z){
+ if(x<=bankMin-3.75||x>=bankMax+3.75||z>=163.75)return 1;
+ return smooth(1.35,3.75,Math.max(bankMin-x,x-bankMax,z-160))
 }
 let wake=null;
 export function publishWake683(view){wake=view}
@@ -92,15 +96,15 @@ export function wakeAt683(x,z,out){
  }
  const p=row.p,dx=x-p.x,dz=z-p.z;
  const back=row.back-dx*p.s-dz*p.c,lateral=dx*p.c-dz*p.s;
- const d=Math.abs(lateral)-beam683-slope683*back;
- if(back<1.95||back>31||d>2.7)return 0;
+ const d=Math.abs(lateral)-beam683-slope683*back,fade=wakeTrim689(x,z);
+ if(!fade||back<1.95||back>31||d>2.7)return 0;
  if(out){
   const side=lateral<0?-1:1;
   out.crest=d*invNormal;
   out.normalX=(side*p.c+slope683*p.s)*invNormal;
   out.normalZ=(-side*p.s+slope683*p.c)*invNormal
  }
- return swell675(lateral,back,wake.age,wake.lift)
+ return fade*swell675(lateral,back,wake.age,wake.lift)
 }
 export function tubePath675(t,u=0,v=0,jumpAt=-99,jumpU=0,jumpV=0){
  const active=t>=0&&t<150;if(!active)t=0;
@@ -145,9 +149,9 @@ export function tubePath675(t,u=0,v=0,jumpAt=-99,jumpU=0,jumpV=0){
  if(dock>0)rider.y=water(rider)+air;
  rider.yaw+=PI*smooth(148,150,t);
  boat.yaw+=PI*smooth(138,143,t);
- const phase=t<3.25?'Wade out':t<6?'Climb aboard':t>=145?'Step ashore':t>135?'Coasting home':jump>.07?'Hang time':rise>.48?'Riding the wake':
-  t<16?'Through the breakers':t<25?'East cape':t<42?'Skyline sweep':t<56?'Western cove':
-  t<79?'Outer reef':t<92?'Lighthouse slalom':t<116?'Open ocean':t<127?'Surf break turn':'Beach run';
+ const phase=t<3.25?'Wade out':t<6?'Climb aboard':t>=145?'Step ashore':t>135?'Coasting home':jump>.07?'Hang time':rise>.48*wakeHeight689?'Riding the wake':
+  t<16?'Departure channel':t<28?'East cape':t<46?'Skyline sweep':t<60?'Western cove':
+  t<79?'Outer reef':t<92?'Lighthouse pass':t<116?'Open ocean':t<127?'East reef turn':'Beach run';
  return {active,age:t,boat,rider,bank:rider.bank,phase,air,jump,impact,lift:throttle,impactAge:jumping?Math.max(0,dt-duration+.07):0,
   offset,back,waterClock,trail:d=>hull(travel-d)}
 }

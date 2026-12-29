@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 import {missionSea} from './ocean-layout.js';
 import {wet24} from './mission-route24.js';
 import {instructor,meetKai,loanBoard,rackApproach,atSchool} from './school-layout.js';
@@ -28,7 +29,7 @@ export function surfRoute(env){
  const direct=directions(street);
  const patrol=patrol515(env);
  let stage='idle',afloat=false,welcomed=false,lastHello=-100,landed=false,ashore=false;
- const mast={x:74.7,z:58.8},mack={x:-69.5,z:48.3};
+ const mast={x:74.7,z:58.8},mack={x:post689.approach[0],z:post689.z};
  let hailed=false,lastHail=-120;
  const beacon=()=>['lamp1','lamp2','lamp3'].indexOf(stage);
  const riding=()=>stage==='paddle'||beacon()>=0;

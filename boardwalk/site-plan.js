@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 import {vaultCenter} from './layout.js?v=0728212e06';
 import {pierY} from './promenade-layout.js';
 import {houseboat,sloops} from './ocean-layout.js';
@@ -90,7 +91,7 @@ export function guardScene(scene,signal){
   const {name,position:{x,z}}=group;
   const yaw=/^(Fishing launch · Starling|StarlingToolbox|StarlingLid|Ring Toss|Hoop Shot|Can Knockdown|Laser Challenger)/.test(name)?Math.PI/2:
    /^(Prize Shop|Pier Supply|Pet Trainer|Bait & Tackle)/.test(name)?-Math.PI/2:
-   name==='ATV Rentals'?garage.yaw:waterYaw.get(name)||0;
+   name==='Lifeguard Shack'?post689.yaw:name==='ATV Rentals'?garage.yaw:waterYaw.get(name)||0;
   // Multi-site infrastructure uses independent fixture bounds generated
   // with the collision plan, never an AABB of an entire beach or deck.
   if(/^(Pier •|Promenade • (three|[-0-9])|Marina •|Swimming •|Beach walk •|Sandbar •|.* • G40)/.test(name))return;

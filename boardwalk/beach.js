@@ -1,3 +1,4 @@
+import {flights} from './promenade-layout.js';
 import {pierPlan} from './layout.js?v=0728212e06';
 // Ground birds and their takeoff headings. Keep the middle bird's
 // flight path clear of both the canopy and the rental loungers.
@@ -11,10 +12,10 @@ export function atRentalDesk(m){
 // The dry interaction spots double as dismount points. The corresponding
 // hulls float offshore at z=61.2, past the wading transition.
 export const surfLaunch=[65,59.04],surfWest=[54,59.04],kayakLaunch=[44,59.04];
-// Two groups of three sculptures open onto a viewing lane by the champion.
-export const podiums=[-46,-42,-38,-30,-26,-22].map(x=>[x,4.8]);
-// Centred on the ice cream stand. Keep a seaward aisle for visitors.
-export const showcase=[-34,5.4];
+// Use the inner stair edges. Keep a clear approach at both ends.
+const left=flights[0][1],right=flights[1][0],spacing=(right-left-6.5)/6;
+export const showcase=[(left+right)/2,5.4];
+export const podiums=[-3,-2,-1,1,2,3].map(i=>[showcase[0]+i*spacing,showcase[1]]);
 export const sandDisplays=[showcase,...podiums];
 // Keep a player's avatar clear of the portrait and champion name.
 export const sandApproach=[showcase[0],showcase[1]+3.47];
@@ -40,7 +41,7 @@ export const sandSolids=sandDisplays.flatMap(([x,z],i)=>{
 });
 // Narrow bamboo supports for the two tow-station signs. Keep the
 // walk-in lanes open, including both sides of the tandem dismount.
-export const towPosts688=[22.15,29.25],towPostZ688=56.78;
+export const towPosts688=[15.2,36.2],towPostZ688=56.78;
 for(const x of towPosts688){
  sandSolids.push([x-.133,x+.133,towPostZ688-.133,towPostZ688+.133,0,3.24],
   [x-2.17,x+2.17,towPostZ688-.144,towPostZ688+.144,2.37,3.82])

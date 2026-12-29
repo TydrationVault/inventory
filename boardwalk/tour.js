@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 import {pierY} from './promenade-layout.js';
 import {missionSea} from './ocean-layout.js';
 import {garage} from './garage-layout.js';
@@ -94,10 +95,10 @@ export const tourStops=[
   'At Beach Rentals, try InnerTube or parasailing solo or with a friend. Rent a kayak or surfboard here. Visit the marina for jet skis and four-seat cruisers. ATVs are at the track garage. Mack’s mission rides are free.',
   shot(rentals.x,1.91,rentals.z,Math.PI,11.1,1.37,10.2)),
  stop('buoys','Mack · Quest 1','Light the way',
-  'Meet Mack at the tower on the far side of the marina. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
-  shot(-69.5,3.61,55.21,pi-.35,9.65,.56,8.9),'200 tickets'),
+  'Meet Mack at the red tower beside the path to Surf School. Borrow a board at Kai’s rack, launch at the gold ring and light buoys 1, 2 and 3. Paddle back and report to Mack.',
+  shot(post689.figure,3.61,post689.z,pi+post689.yaw-.35,9.65,.56,8.9),'200 tickets'),
  stop('atv','Mack · Quest 2','The missing kit',
-  'Pick up the ATV by the dirt track. Ride under the pier. Pick up the rescue kit from Kai at the surfboards. Drive it back across the beach to Mack.',
+  'Pick up the ATV by the dirt track. Ride under the pier. Pick up the rescue kit from Kai at the surfboards. Follow the path inland to Mack’s red tower.',
   shot(garage.x,1.45,garage.z,garage.yaw,10.4,2.41,9.55),'250 tickets'),
  stop('ski','Mack · Quest 3','Rescue run',
   'Walk up the marina ramp to the first slip. Take the jet ski and follow the arrow around the pier. Pick up the waving swimmer, return to the launch and carry the swimmer to Mack.',

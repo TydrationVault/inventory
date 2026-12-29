@@ -4,13 +4,13 @@ import {waterHeight,roomTime518} from './waves518.js';
 // then passes the houseboat and crosses behind the lighthouse on the way
 // back to the pier. Leave the outer bay to the wake boat at all times.
 const controls=[
- [18.9,55.2],[18.9,65.4],[18.9,75.6],[18.65,112],[20,154],
+ [18.9,55.2],[18.9,65.4],[18.9,75.6],[16.5,112],[16.5,152],
  [6,174],[-16,165],[-20,145],[-21,123],[-27,113],
  [-54,114],[-75,105],[-75,74],[-101,68],[-134,75],[-147,103],
  [-111,130],[-83,107],[-57,123],[-56,150],[-96,172],[-131,152],
  [-147,185],[-118,220],[-79,206],[-31,195],[-29,169],[-64,150],
- [-106,191],[-56,216],[-8,203],[13,174],[40,145],[68,137],[97,144],
- [102,180],[72,211],[25,224],[-14,199],[20.6,170],[19,143],
+ [-106,191],[-56,216],[-8,203],[14,226],[61,252],[99,223],
+ [114,256],[55,267],[7,226],[-14,199],[15,170],[16.5,143],
  [18.9,75.6],[18.9,65.4],[18.9,55.2]
 ];
 const ease=(a,b,t)=>{
@@ -100,8 +100,8 @@ export function parasailPath673(elapsed,u=0,v=0){
    ease(145.26,145.4,t)*(1-ease(145.4,145.79,t));
  const leg={hop:Math.sin(Math.PI*hop),brace:bounce,step:Math.sin(Math.PI*stride),stride:stride*4*Math.PI};
  const phase=t<3?'Fitting harness':t<15?'Taking flight':t<26?'Fishing pier flyby':
-  t<39?'Marina overlook':t<56?'ATV beach':t<81?'Western sloop':
-  t<100?'Houseboat pass':t<115?'Lighthouse lookout':t<124?'Skyline panorama':
+  t<29?'Marina overlook':t<43?'ATV beach':t<55?'Houseboat pass':
+  t<83?'Western sloop':t<97?'Lighthouse lookout':t<116?'Eastern sloop':t<124?'Skyline panorama':
   t<136?'Returning to shore':t<142?'Reeling in':t<144.35?'On deck':t<145.4?'Hop ashore':'Back on the sand';
  return {active,boat,rider,inflate,tow,phase,land,leg,seatScale:1-.39*settle*(1-stride)}
 }

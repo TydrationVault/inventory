@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 import {sail25,helm25} from './sail25.js';
 import {waterPlanner24,wet24,gearDepth24} from './mission-route24.js';
 import {meetKai} from './school-layout.js';
@@ -40,7 +41,7 @@ const sites={
  logbook:point(...meetKai,'Kai · Surfboard rack'),
  scuba:boat,case:point(...missionSea.gearEast,'Orange case',gearDepth24.gearEast),
  reel:point(...missionSea.gearMid,'Yellow reel',gearDepth24.gearMid),recorder:point(...missionSea.gearFar,'Red recorder',gearDepth24.gearFar),stow:boat,
- debrief:point(-69.5,48.3,'Mack · Lifeguard tower')
+ debrief:point(...post689.approach,'Mack · Lifeguard tower')
 };
 const sailing=['port','offshore','cargo','moor'],salvage=['case','reel','recorder'];
 const swimStops=['scuba',...salvage,'stow'],launch=sites.moor;

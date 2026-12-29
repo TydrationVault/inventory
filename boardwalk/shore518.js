@@ -223,8 +223,8 @@ function stencil(canvas,colors){
 export function streetDirections(x,side){
  const town=x<0?[['Cottage',-43,1],['Beach House',0,0],['The Arena',22,2]]:
   [['Beach House',0,0],['The Arena',22,2],['Studio',43,1]];
- const sea=x<0?[['Pier & Vault',0,0],['Marina',-46,1],['Mack & ATV',-69.5,2]]:
-  [['Surf School',42.8,2],['Beach Rentals',22,1],['Pier & Vault',0,0]];
+ const sea=x<0?[['Pier & Vault',0,0],['Marina',-46,1],['ATV Rentals',-69,2]]:
+  [['Surf & Mack',42.8,2],['Beach Rentals',22,1],['Pier & Vault',0,0]];
  return (side>0?town:sea).map(([label,at,tint])=>[label,Math.sign(at-x)*side,tint])
 }
 function directoryFace(group,x,side){

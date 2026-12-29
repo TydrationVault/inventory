@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 import {restBases,restShades} from './coast-rest.js';
 import {amenitySolids,amenityRoofs} from './amenity-layout.js';
 import {stringSolids} from './light-layout.js';
@@ -32,9 +33,9 @@ const rentalHull=(dx,dz)=>{
   .map(([a,b,w])=>[x-w*1.59,x+w*1.59,z+a*1.04,z+b*1.04,0,.53,'wood'])
 };
 export const streetBeds=[[-62,2.81,5.7],[-41.9,2.93,6.43],[-35.14,2.76,0],[-29.12,2.48,5.8],[-7.17,2.1,6],[9.9,2.54,0],[13.84,2.43,6.5],[29.19,2.63,5.14],[39.92,3.48,6.9],[55.43,2.34,5.47],[63.75,2.71,0]];
- // Match the stage rim with narrow world-space strips. The deck
- // itself is never a landing zone. Extend its back to the rail to close
- // the 32 cm sliver that would trap a player on a legacy save.
+ // Match the stage rim with narrow world-space strips. The base
+ // keeps its narrow rear lip so the railing closes the last gap in
+ // legacy saves. The upper volumes follow the lock and the two posts.
 export const vaultBounds=(()=>{
   const {s,c}=vaultCenter;
   const bounds=new Map();
@@ -43,12 +44,28 @@ export const vaultBounds=(()=>{
    for(const [x,z] of [[3.68*Math.sin(angle),-1.54+3.61*Math.cos(angle)],[(i/500-.5)*7.36,-2.08],[-3.68,-1.54-.54*i/500],[3.68,-1.54-.54*i/500]]){
     const width=1.14;
     const X=vaultCenter.x+c*x*width+s*z,Z=vaultCenter.z+c*z-s*x*width,k=Math.floor(X*10);
-    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,pierY,pierY+7.35];
+    const r=bounds.get(k)||[k/10,(k+1)/10,Infinity,-Infinity,pierY,pierY+.82];
     r[2]=Math.min(r[2],Z);r[3]=Math.max(r[3],Z);
     bounds.set(k,r)
    }
   }
-  return [...bounds.values()]
+  // These volumes rotate with the local stage axes. The frontmost
+  // extent is the swept door, ending before the interaction point.
+  const region=(l,r,back,front,bottom,top)=>{
+   const points=[l,r].flatMap(x=>[back,front].map(z=>vaultCenter.at(x*1.14,z)));
+   const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
+   return [Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs),
+    pierY+bottom*1.13,pierY+top*1.13]
+  };
+  return [...bounds.values(),
+   region(-1.56,1.56,-1.53,.50,.72,4.04),
+   region(-1.20,2.09,.25,1.94,1.27,3.76),
+   ...[-1,1].flatMap(d=>[
+    region(d*2.37,d*3.14,-1.15,-.53,.69,.91),
+    region(d*2.48,d*3.14,-1.03,-.53,.91,4.08),
+    region(d*2.23,d*3.14,-1.03,-.53,4.08,4.70)
+   ])
+  ]
  })();
 export default [
  ...[...floods.slice(0,-2),...gantry].map(([x,z])=>[x-.155,x+.155,z-.155,z+.155,0,4.8]),
@@ -84,8 +101,7 @@ export default [
  // Slim timber posts, open-deck footings and the pier strings.
  ...stringSolids,
  // The raised observation deck is accessed via the central stairs.
- [-71.7,-67.3,54.8,59.2,0,7.6],
- ...[-70.28,-68.72].map(x=>[x-.045,x+.045,49.4,54.8,0,3.64]),
+ post689.base,...post689.rails,
  // Timber service bay, tool wall, tyres, rental counter and parked ATVs.
  ...bay(-1.80,.80,1.02,1.8,0,1.045),
  ...[-4.16,4.16].flatMap(x=>[-1.95,1.95].flatMap(z=>bay(x-.175,x+.175,z-.175,z+.175,0,3.13))),

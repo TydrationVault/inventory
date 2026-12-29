@@ -1,3 +1,4 @@
+import {lookout689 as post689} from './rescue-layout689.js';
 import {missionSea} from './ocean-layout.js';
 import {moor} from './fishing-route5166.js?v=18cdd21ccb';
 import {pierY} from './promenade-layout.js';
@@ -28,7 +29,7 @@ export const folk={
  marlow:{name:'Marlow',role:'Bait & Tackle',key:'bait',mark:[marlowSpot.x,pierY+2.84,marlowSpot.z],shop:['Bait & Tackle'],back:'Back to the shop',learn:'Casting, hooking, bait, bays, daily goals and gear'},
  dot:{name:'Dot',role:'Arcade host',key:'dotGuide',mark:[dotX,pierY+2.98,dotZ],learn:'Booths, stars, distances, Prize Wheel, prizes and capes'},
  coco:{name:'Coco',role:'Tiki Bar',key:'tiki',mark:[22,4.02,14.85],shop:['Tiki Bar'],back:'Back to the drinks',learn:'Drinks, chat, emotes, friends, trades and sand art'},
- mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[-69.5,6.36,54.7],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
+ mack:{name:'Mack',role:'Lifeguard',key:'mackGuide',mark:[post689.sign,6.36,post689.z],shop:['Mack the lifeguard'],learn:'ATV, jet ski, ramps, buoys and beach safety'},
  juniper:{name:'Juniper',role:'Home guide',key:'juniperGuide',mark:[48.8,2.98,-26.6],learn:'Homes, displays, room style, guests and music'},
  rosie:{name:'Rosie',role:'Pet trainer',key:'trainer',mark:[trainer149.x-.91,pierY+5.01,trainer149.z],shop:['Pet Trainer'],back:'Back to the dogs',learn:'Dog care, tricks, treats, food and adoption'},
  rook:{name:'Coach Rook',role:'Arena trainer',key:'arena',mark:[22,4.55,-26.6],learn:'Fighters, moves, shield, dodge, ultimates and 1v1'}
@@ -47,16 +48,16 @@ export const stops={
  dotGuide:[1.54,73,2.6,'Dot · Arcade host','On the walkway between Pier Supply and the Prize Shop.'],
  juniperGuide:[48.05,-25.75,2.6,'Juniper · Home guide','Across Shore Street, on the sidewalk right of the Starter Home.'],
  beachEast:[30,58,4,'Water’s edge','The end of the sand on Kai’s side.'],
- beachWest:[-72.8,58.6,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
- beachFarWest:[-111,58.8,5,'Far end of the beach','Follow the sand past Mack’s tower to the very end.'],
+ beachWest:[61.6,58.6,4,'Water’s edge below Mack','The end of the sand below the lifeguard tower.'],
+ beachFarWest:[-111,58.8,5,'Far end of the beach','Follow the shore past the marina toward the end of the track.'],
  compassRose:[0,centerZ,4,'The big compass','In the floor in the middle of the round pier.','deck'],
  pierMiddle:[0,81,3.5,'Middle of the pier','Walk through the arch and along the planks.','deck'],
  jumpSpot:[2.25,97.5,2.2,'Jump spot','At the pier rail on the Tiki Bar side.','deck'],
  buoy1:[missionSea.lights[0].x,missionSea.lights[0].z,4.5,'Buoy 1','In the water off Kai’s beach.','sea'],
  redBoat:[missionSea.compass.x,missionSea.compass.z,5,'The red boat','Head out beyond the waves, just inside the red boat’s stern.','sea'],
- beacon:[missionSea.buoy.x,missionSea.buoy.z-3,5,'Striped beacon','Look past the lighthouse for the striped signal buoy.','sea'],
+ beacon:[missionSea.buoy.x,missionSea.buoy.z-3,5,'Striped beacon','Look beyond Lighthouse Break, to the left of the red recovery boat.','sea'],
  pierBack:[0,bayPoints[0].z+7,5,'Beyond the fishing pier','Swim out to the open water beyond the fishing spots.','sea'],
- westMark:[-71,89,4.5,'Open water off Mack’s beach','Straight out from the water’s edge below Mack’s tower.','sea'],
+ westMark:[61.6,84,4.5,'Open water off Mack’s beach','Straight out from the water’s edge below Mack’s tower.','sea'],
  mooredBoat:[moor.x,moor.z,3,'Moored fishing boat','Walk up the marina ramp. Turn left at the last slip and cross the short gangway.'],
  sailboat:[74.7,58.8,3.5,'Kai’s sailboat','On the sand near the water, past the surfboards.'],
  gearEast:[...missionSea.gearEast,4,'Sunken gear 1','On the seabed near the red boat.','sea'],
@@ -276,7 +277,8 @@ export function quests517(kit,first){
  // directions shown by this client to its menu names and rental sites.
  function menuWords(line){
   if(typeof line!=='string')return line;
-  return line.replace(/Use the Map button/g,'Open Map')
+  return line.replace('The first aid kit is with Kai, on the wrong side of the pier.', 'Kai has the first aid kit by Surf School.')
+   .replace(/Use the Map button/g,'Open Map')
    .replace(/fishing pier (?:beside|next to|by) (?:the )?(?:bait shop|Bait & Tackle)/gi,'fishing pier beyond the compass')
    .replace(/(?:behind the round pier|behind the Vault|past the round pier)/gi,'beyond the fishing pier')
    .replace(/Beach Rentals (?:by|next to|beside) (?:Mack|the lifeguard tower)/gi,'Beach Rentals beside Surf School')
