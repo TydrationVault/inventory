@@ -156,9 +156,10 @@ html:is(.acombat516,.ashop516) #bw.tidy18 :is(.tools65,.quick63){display:none!im
 #bw.tidy18:has(.shell18) button.chat515{left:calc(var(--left65) / var(--footScale65));bottom:calc(var(--footY65) / var(--footScale65))}
 html body #bw.tidy18:has(.shell18) button.mic5164{top:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--footY65) / var(--footScale65));min-height:45px}
 #bw.tidy18:has(.shell18) .rideHUD12:not([hidden]){
- top:auto!important;left:50%!important;right:auto!important;
- bottom:calc(var(--footY65) / var(--ui63) + 55px);transform:translateX(-50%)!important;
- width:min(348px,calc(100% - 24px));max-width:none;
+ --rideSide:calc(var(--left65) + (var(--tile65) + var(--gap65)) * var(--ui63));
+ zoom:1;top:auto!important;left:var(--rideSide)!important;right:auto!important;
+ bottom:calc(var(--footY65) + 55px * var(--footScale65));transform:none!important;
+ width:min(332px,calc(50% - var(--rideSide) - 8px));max-width:none;
  border-radius:15px;gap:4px;grid-template-columns:.98fr 1fr 1.05fr
 }
 #bw.tidy18 .rideHUD12 button{height:46px}
@@ -176,14 +177,14 @@ html body #bw.tidy18:has(.shell18) button.mic5164{top:auto;left:50%;right:auto;t
  #bw.tidy18 .quick63 button.online20[data-feature] b,#bw.tidy18 .quick63 button.shortcut63 kbd{top:1px;right:1px;font-size:9px;min-width:12px;height:13px}
 }
 @media(pointer:coarse),(max-width:620px){
- #bw.tidy18{--mobileRide65:var(--rental65,0px);--railEnd65:var(--joy18,calc(203px + env(safe-area-inset-bottom)));--footScale65:clamp(1,var(--ui63),1.18);--footY65:calc(7px + env(safe-area-inset-bottom))}
+ #bw.tidy18{--mobileRide65:calc(var(--rental65,0px) / var(--ui63));--railEnd65:var(--joy18,calc(203px + env(safe-area-inset-bottom)));--footScale65:clamp(1,var(--ui63),1.18);--footY65:calc(7px + env(safe-area-inset-bottom))}
  #bw.tidy18 .quick63 button.shortcut63 kbd{display:none}
  #bw.tidy18:has(.shell18) .rideHUD12:not([hidden]){
-  top:calc(var(--top18) / var(--ui63))!important;bottom:auto;
-  width:min(316px,calc(100% - (var(--left65) + var(--right65)) / var(--ui63)));font-size:12px
+  top:var(--top18)!important;left:50%!important;bottom:auto;transform:translateX(-50%)!important;
+  width:min(316px,calc(100% - var(--left65) - var(--right65)));font-size:12px
  }
  #bw.tidy18 .rideHUD12 button svg{display:none}
- #bw.tidy18 .rideHUD12 button,#bw.tidy18 .rideHUD12 button.exitRace19{height:max(36px,44px / var(--ui63));padding:2px}
+ #bw.tidy18 .rideHUD12 button,#bw.tidy18 .rideHUD12 button.exitRace19{height:44px;padding:2px}
  #bw.tidy18 .rideHUD12 .rideStatus12{min-width:0}
  #bw.tidy18 .rideHUD12 .rideStatus12 b{font-size:16px}
  #bw.tidy18 .rideHUD12 .rideStatus12 small{font-size:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.1}

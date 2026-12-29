@@ -32,11 +32,12 @@ export function support(x,z,t,h){
  return h
 }
 
-// 29 feet of clear water between the inner faces of 85 cm buoys.
+// Roughly 45 feet of clear water between the inner faces of the buoys.
 // Sample ONE spline by distance and offset along its unit normal, so the
 // pairs remain aligned through the lighthouse turn. Flare the tight bends.
-export const halfLane=4.9;
-export function courseEdges(width=halfLane,spacing=17.5){
+export const halfLane=7.25;
+export const jetGateRadius=8.1;
+export function courseEdges(width=halfLane,spacing=31){
  const n=jetGates.length,path=[],left=[],right=[];
  let total=0;
  for(let i=0;i<n;i++){
@@ -64,7 +65,7 @@ export function courseEdges(width=halfLane,spacing=17.5){
   // Protect the nearest buoy from the edge of a pontoon where the
   // spline rounds off the run-up. Widen both shoulders equally.
   const apron=jumps.some(p=>Math.hypot(p.x-x,p.z-z)<p.half+2.35)?.56:0;
-  const w=width?(width+Math.max(apron,Math.min(.92,bend*3.8)))/Math.hypot(dx,dz):0;
+  const w=width?Math.min(jetGateRadius-.20,width+Math.max(apron,Math.min(.65,bend*3.3)))/Math.hypot(dx,dz):0;
   left.push([x+dz*w,z-dx*w]);right.push([x-dz*w,z+dx*w])
  }
  return [left,right]

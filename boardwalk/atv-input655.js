@@ -60,7 +60,7 @@ export function atvCommand(type,value){
 export const atvKey=code=>!!atvAction('keyboard',code);
 export const atvMouse=button=>!!atvAction('mouse',button);
 export const atvPad=button=>!!atvAction('pad',button);
-function buttonValue(button) {
+export function buttonValue(button) {
   const value=Number.isFinite(button?.value)?button.value:Number(!!button?.pressed);
   return value<.045?0:Math.min(1,value)
 }

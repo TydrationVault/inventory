@@ -18,6 +18,7 @@ const cap=13.26,gravity=9.81;
 export function rentalSpeed(kind,boosted=false){
  if(kind==='surfboard')return 2.66;
  if(kind==='atv')return 10.54;
+ if(kind==='ski')return boosted?13.26:11.90;
  return (kind==='kayak'?2.8:6.63)*(boosted?2:1)
 }
 export function createRide(kind,{x,z,yaw=0,speed=0,shoreRide=false}){
@@ -36,7 +37,7 @@ function rampHeight(x,z,ramps){
  return 0
 }
 function clear(s,x,z,canGo,ramps){
- if(!canGo(x,z,s.kind))return false;
+ if(!canGo(x,z,s.kind,s))return false;
  if(s.shoreRide&&z>=shoreline)return true;
  // Treat a high lip as a wall from behind or from the side.
  if(s.kind==='atv'&&ramps===tables)return bridgeClear(x,z,s.y)&&terrain(x,z,s.y)<=s.y+.28;
@@ -95,7 +96,7 @@ function motor(s,gas,boost,jet){
  if(abs(gas)<.024)force=jet?.16+abs(v)*.21:.47+abs(v)*.34;
  else if(gas*v<-.01)force=jet?5.35:7.15*(.25+.75*abs(gas));
  else if(abs(v)>abs(goal))force=jet?1.45:2.62;
- else force=gas<0?1.83:jet?(boost?4.9:3.36):(2.74+2.58*gas);
+ else force=gas<0?1.83:jet?(boost?6.2:5.10):(2.74+2.58*gas);
  const speed=toward(v,goal,force*STEP);
  s.load=close(s.load,signed((speed-v)/(STEP*(jet?3.2:4.3))),7);
  return speed
@@ -506,6 +507,7 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  else if(board)surf(s,gas,time);else powered(s,gas,boost,jet);
  const speed=hypot(s.vx,s.vz);
  if(speed>cap){s.vx*=cap/speed;s.vz*=cap/speed}
+ const wasAir=s.air;
  contact(s,canGo,ramps);
  const S=sin(s.yaw),C=cos(s.yaw);
  s.speed=s.vx*S-s.vz*C;s.slip=s.vx*C+s.vz*S;
@@ -515,7 +517,13 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
  }
  if(s.shoreRide&&!board&&!kayak&&!s.air&&(s.beaching||(jet?s.z<=shoreline:s.z>=shoreline+1.05))){
   groundRide(s,jet)
- }else if(jet||board||kayak)hull(s,time,board||kayak);else quad(s,ramps);
+ }else if(jet||board||kayak)hull(s,time,board||kayak);else{
+  quad(s,ramps);
+  // Landing in the park's sand must leave the rider able to steer back
+  // onto the course. The pit road and park perimeter still bound rentals.
+  if(wasAir&&!s.air)s.recoverAtv=!canGo(s.x,s.z,s.kind);
+  else if(s.recoverAtv&&canGo(s.x,s.z,s.kind))s.recoverAtv=false
+ }
  return s
 }
 export function driveRide(s,dt,steer,gas,boost,time,canGo=open,ramps=flat){

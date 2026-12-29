@@ -1,4 +1,4 @@
-import {onTrack62} from './terrain518.js';
+import {inAtvPark,onTrack62} from './terrain518.js';
 import {onPierStairs} from './promenade-layout.js';
 import {shoreDepth,swimDepth,waterline as shore} from './shore-depth20.js';
 import {jumps} from './jet-course-layout.js';
@@ -45,11 +45,12 @@ export function rideWater(x,z,kind){
 // Rental wheels and hulls may cross the wet sand strip. Test both lips
 // of the seam where the docks and pier meet land, never tunnel through
 // those faces. Mack's patrol and surf lessons keep their own boundaries.
-export function rentalGo(x,z,kind){
+export function rentalGo(x,z,kind,ride){
  // Rental traffic stays on the loop and its short pit road. Mack's rescue
  // bike bypasses this filter and keeps access to the lifeguard route.
  if(kind==='atv')return x<=-65.55&&z<59.6&&
-  (onTrack62(x,z,-.15)||beside(courses.atv.entry,x,z,2.29))&&land.quadClear(x,z,0,true);
+  (onTrack62(x,z,-.15)||beside(courses.atv.entry,x,z,2.29)||
+   (ride?.air||ride?.recoverAtv)&&inAtvPark(x,z))&&land.quadClear(x,z,0,true);
  if(z<=59.82)return land.quadClear(x,z);
  if(z<60.44)return land.quadClear(x,59.82)&&rideWater(x,60.44,kind);
  return rideWater(x,z,kind)

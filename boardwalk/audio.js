@@ -306,38 +306,50 @@ export function soundscape(signal,settings,ctx,places=null){
   play(id,feet,0,clips[id].duration,.004,wet?.13:.077,wet?1.09-.16*level:.77+.45*level,
    wet?.35+.6*level:.12+.59*level)
  }
- function jetImpact(strength){hullSound(true,strength)}
+ function jetImpact(strength){hullSound(true,.48*strength)}
  function engine516(kind,v,motion){
   const key=kind==='ski'?'jet516':kind==='atv'?'atv516':null;
   if(!key||dead||signal.aborted||document.hidden||settings.muted||!settings.master||!settings.effects||ac.state!=='running'){silenceMotor();return}
   if(motion?.beaching){
    silenceMotor();
    if(kind==='ski'&&v>.02&&ac.currentTime>=(motion.gritAt||0)){
-    hullSound(false,v);
-    motion.gritAt=ac.currentTime+.13-.055*v
+    hullSound(false,.46*v);
+    motion.gritAt=ac.currentTime+.19-.06*v
    }
    return
   }
   if(motor?.key!==key){
    silenceMotor();if(!clips[key])return;
    const src=ac.createBufferSource(),g=gain(feet,0);
-   src.buffer=clips[key];src.loop=true;src.connect(g);
-   src.onended=()=>{playing.delete(src);src.disconnect();g.disconnect()};
-   motor={key,src,g};playing.add(src);
+   src.buffer=clips[key];src.loop=true;
+   const tone=kind==='ski'?ac.createBiquadFilter():null;
+   if(tone){
+    tone.type='lowpass';tone.frequency.value=440;tone.Q.value=.42;
+    src.connect(tone);tone.connect(g)
+   }else src.connect(g);
+   src.onended=()=>{playing.delete(src);src.disconnect();tone?.disconnect();g.disconnect()};
+   motor={key,src,g,tone};playing.add(src);
    src.start()
   }
   const speed=Math.max(0,Math.min(1,v||0)),jet=kind==='ski',t=ac.currentTime;
   // A quiet bow wash builds into faster, shorter bursts at planing speed.
   if(jet&&!motion?.air&&!motion?.ramp&&clips.surf&&speed>.11&&t>=(motor.foamAt||0)){
-   play('surf',feet,1.5+Math.random()*8,.92-speed*.33,.038,.37,1.15+.58*speed,.28+.58*speed);
+   play('surf',feet,1.5+Math.random()*8,.99-speed*.31,.086,.39,1.04+.30*speed,.12+.22*speed);
    if(t>=(motor.waveAt||0)){
-    play('surf',feet,1+Math.random()*5,2.1,.31,.81,.83+.08*speed,.19+.25*speed);
-    motor.waveAt=t+1.59
+    play('surf',feet,1+Math.random()*5,2.1,.31,.81,.83+.08*speed,.09+.11*speed);
+    motor.waveAt=t+1.9
    }
-   motor.foamAt=t+.67-.37*speed
+   motor.foamAt=t+.83-.34*speed
   }
-  motor.src.playbackRate.setTargetAtTime((jet?.72:.82)+speed*(jet?.48:.59),t,.105);
-  motor.g.gain.setTargetAtTime((jet?.165:.215)+speed*(jet?.19:.26),t,.085)
+  if(jet){
+   const throttle=Math.max(0,Math.min(1,Math.abs(motion?.throttle||0)));
+   motor.tone.frequency.setTargetAtTime(440+320*throttle,t,.19);
+   motor.src.playbackRate.setTargetAtTime(.69+.19*speed+.075*throttle,t,.18);
+   motor.g.gain.setTargetAtTime(.045+.039*speed+.026*throttle,t,.16);
+  }else{
+   motor.src.playbackRate.setTargetAtTime(.82+.59*speed,t,.105);
+   motor.g.gain.setTargetAtTime(.215+.26*speed,t,.085)
+  }
  }
  function ping173(tier,n,deep){
   if(dead||signal.aborted||settings.muted||document.hidden||ac.state!=='running'||!settings.effects)return;

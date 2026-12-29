@@ -8,9 +8,9 @@ import {courses} from './courses518.js';
 export function channelPairs(points=courses.ski.entry){
  const pairs=[];
  // The final segment already has race buoys leading into the arch.
- for(let i=1;i<points.length-2;i++){
+ for(let i=1;i<points.length-2;i+=2){
   const [x,z]=points[i],[X,Z]=points[i+1],dx=X-x,dz=Z-z;
-  const len=Math.hypot(dx,dz),k=halfLane/len;
+  const len=Math.hypot(dx,dz),k=3.3/len;
   const u=x+dx*.48,v=z+dz*.48;
   pairs.push({red:[u+dz*k,v-dx*k],green:[u-dz*k,v+dx*k]})
  }
@@ -112,22 +112,8 @@ export function jetCourse(scene,signal){
  b.repeat('Finish',x,0,z,yaw,gate);
  const ramps=[['Floating kickers',jumps.filter(j=>!j.big)],['Offshore jump',jumps.filter(j=>j.big)]];
  for(const [name,list] of ramps)for(const j of list)b.repeat(name,j.x,0,j.z,j.yaw,p=>jump(p,j));
- // Skim the surface just before the turns. Each double arrow follows
- // the outgoing leg rather than pointing back toward the last gate.
- const turns=[];
- for(let i=1;i<gates.length;i++){
-  const [x,z]=gates[i],[u,v]=gates[(i+1)%gates.length],yaw=Math.atan2(u-x,v-z);
-  turns.push([x,z,yaw]);
-  b.repeat('Sailing line',x,0,z,yaw,p=>{
-   for(const j of [-.64,.64])for(const side of [-1,1]){
-    const q=(a,h,d)=>[side*a,h,j+d];
-    const arrow=[q(0,.68,.72),q(1.45,.30,-.1),q(1.45,.30,-.55),q(0,.68,.27)];
-    p.quad(...(side>0?arrow:arrow.reverse()),yellow)
-   }
-  })
- }
  const group=b.finish(),bob=(name,coords,gain)=>floatInstances(group.getObjectByName(name),coords,gain);
- const animate=[bob('Sailing line',turns,.96),bob('red channel marks',pairs.map(p=>p.red),.87),bob('green channel marks',pairs.map(p=>p.green),.87),
+ const animate=[bob('red channel marks',pairs.map(p=>p.red),.87),bob('green channel marks',pairs.map(p=>p.green),.87),
   bob('Port • coral',left,.86),bob('Starboard • aqua',right,.86),bob('Finish',[[x,z,yaw]],.41)];
  // Share the coast atlas but tint only these two emissive batches.
  for(const [name,color] of [['Port • coral',0xff4b15],['Starboard • aqua',0x06ffd6]]){
@@ -135,10 +121,6 @@ export function jetCourse(scene,signal){
   m.emissive.setHex(color);m.emissiveIntensity=1.65;
   batch.material=m;signal.addEventListener('abort',()=>m.dispose(),{once:true})
  }
- const courseSigns=group.getObjectByName('Sailing line'),lit=courseSigns.material.clone();
- lit.emissive.setHex(0xffbb38);lit.emissiveIntensity=1.14;lit.side=2;
- courseSigns.material=lit;courseSigns.castShadow=false;
- signal.addEventListener('abort',()=>lit.dispose(),{once:true});
  const moving=ramps.map(([name,list])=>[group.getObjectByName(name).instanceMatrix,list]);
  group.userData.wave=t=>{
   for(const run of animate)run(t);

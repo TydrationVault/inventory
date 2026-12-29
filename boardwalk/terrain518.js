@@ -115,6 +115,7 @@ export function tabletop(x){
  return r.height*ease((r.end-x)/(r.end-r.lip))
 }
 export const bermEdge=-73.65;
+export const inAtvPark=(x,z)=>x>=-159.3&&x<=bermEdge&&z>=.95&&z<59.6;
 export function terrain(x,z,feet=0){
  if(x< -159.6||x>bermEdge||z<.42||z>59.58)return 0;
  const u=abs((x+98)*C-(z-30)*S),v=abs((x+98)*S+(z-30)*C);
@@ -139,7 +140,7 @@ export function bridgeClear(x,z,feet,r=.62){
  const u=abs((x+98)*C-(z-30)*S),v=abs((x+98)*S+(z-30)*C);
  if(u>16.7+r||v>4.32+r)return true;
  if(u<=6&&feet<2.72)return u<6-r&&Math.hypot(u-5.5,v-3.85)>.24+r;
- if(u<15.12&&abs(v-4.05)<r+.1)return false;
+ if(u<15.12&&abs(v-4.05)<r+.1)return feet>=deck(u)+1.03;
  if(u<6+r&&feet<2.72)return false;
  return true
 }

@@ -1,4 +1,4 @@
-import { atvBindingsVersion,atvKey,atvMouse,atvPad,atvCommand,readAtvInput } from './atv-input655.js';
+import { atvBindingsVersion,atvKey,atvMouse,atvPad,atvCommand,readAtvInput,buttonValue } from './atv-input655.js';
 import {BWPad} from './pad.js?v=430d7eecf9';
 import {clamp} from './land.js?v=2612271115';
 export const amount=v=>Math.pow(2,(v-50)/32);
@@ -416,7 +416,7 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   });
  }
  function poll(dt,vehicle=null,boardStep=''){
-  const atv=vehicle==='atv';
+  const atv=vehicle==='atv',ski=vehicle==='ski';
   syncAtvPrefs();
   if(onAtv!==atv){resetAtv();pressed.clear();zoomReady=false}
   onAtv=atv;noBoost=atv;
@@ -428,7 +428,10 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   if((padIndex!==null&&padIndex!==index)||padRevision!==BWPad.revision)releasePad();
   padIndex=index;padRevision=BWPad.revision;
   if(pad){
-   const live=name=>{const button=BWPad.button(name);return !(atv&&atvPad(button))&&!punchReserved(button)&&BWPad.pressed(name,pad)};
+   const live=name=>{
+    const button=BWPad.button(name);
+    return !(atv&&atvPad(button)||ski&&(button===6||button===7))&&!punchReserved(button)&&BWPad.pressed(name,pad)
+   };
    const b=!atv&&live('menu'),south=live('jump'),j=live('jog'),low=live('crouch');
    const closer=live('zoomin'),farther=live('zoomout');
    if(!blocked){
@@ -467,14 +470,13 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
    else if(!running){
     if(wasRunning||!centred||jogHeld)disarm();
     analog=!vehicle&&!thumb&&!mx&&!my&&!centred;
-    if(vehicle==='ski'&&!thumb&&!mx&&!my&&(!centred||BWPad.mode()==='pad')){
-     // Circular gamepad travel used to divide both throttle and steering
-     // on a diagonal, then the hull multiplied them together. Let each axis
-     // reach full travel near 45 degrees without amplifying center drift.
-     padCarve=true;
+    if(ski){
+     // The horizontal axis only steers. Analog triggers leave the full
+     // throttle range available even while the rider holds a tight turn.
      const steer=Math.max(0,Math.abs(a[0]||0)-d)/(.72-d);
-     mx=Math.sign(j)*Math.min(1,steer*(1.35-.35*Math.min(1,steer)));
-     my=Math.sign(k)*clamp((Math.abs(a[1]||0)-d)/(.72-d),0,1)
+     if(!thumb&&!mx)mx=Math.sign(a[0]||0)*Math.min(1,steer*(1.35-.35*Math.min(1,steer)));
+     if(!thumb&&!my)my=buttonValue(pad.buttons?.[6])||-buttonValue(pad.buttons?.[7]);
+     padCarve=!thumb&&!!(mx||my);
     }else{mx+=j;my+=k}
    }
    rx+=u*dt*2.3*amount(s.stick);ry+=v*dt*1.5*amount(s.stick);
@@ -495,7 +497,6 @@ export function controls(canvas,root,signal,s,onMenu,onZoom=()=>{},punchReserved
   // Afloat, W controls effort and A/D control the rail independently.
   // The sticks are already radial. Keep walk/carry diagonals normalized.
   const surfing=vehicle==='surfboard'&&!boardStep;
-  const ski=vehicle==='ski';
   if(ski&&thumb&&!padCarve){
    // A full diagonal thumb drag reaches both controls, just like W+A.
    const gate=1+.4142*Math.min(1,Math.min(Math.abs(x),Math.abs(y))/.7071);

@@ -1,6 +1,6 @@
 import {roomTime518} from './waves518.js';
 import {markerLayer,faceMarker} from './guide-markers18.js';
-import {terrain,onTrack62} from './terrain518.js';
+import {terrain,inAtvPark,onTrack62} from './terrain518.js';
 import {jetCourse} from './coast-channel.js';
 import {courses,beside} from './courses518.js';
 import {batch,boxVisible} from './tackle.js?v=2612271115';
@@ -14,7 +14,8 @@ export function gatePose(kind,i){
 }
 export function countdown(kind,x,z,air,left,dt){
  const c=courses[kind];
- if(!c||kind==="atv"&&onTrack62(x,z,.5)||beside(c.gates,x,z,c.margin,true)||beside(c.entry,x,z,c.margin))return 3;
+ if(!c||kind==='atv'&&(air||inAtvPark(x,z)||onTrack62(x,z,.5))||
+    beside(c.gates,x,z,c.margin,true)||beside(c.entry,x,z,c.margin))return 3;
  return air?left:Math.max(0,left-dt)
 }
 export function race518({scene,cam,root,signal,m,patrol,send}){
@@ -22,6 +23,7 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
  const pointer=batch();
  for(const dx of [-1,1])pointer.panel([0,0,0],[dx*.92,.69,0],[dx*.92,1.15,0],[0,.49,0],0xffd354);
  const arrow=markerLayer(pointer.mesh(scene,true));arrow.name='Race • active gate';arrow.visible=false;
+ arrow.material.depthTest=true;
  const hud=document.createElement('div'),warning=document.createElement('div');
  hud.className='race518';warning.className='return518';warning.innerHTML='<span>Return to track</span><strong></strong>';
  warning.setAttribute('role','status');warning.hidden=hud.hidden=true;root.append(warning);
@@ -177,10 +179,13 @@ export function race518({scene,cam,root,signal,m,patrol,send}){
     target=c.gates[idx+1];guide='Follow the dirt track'
    }
   }
-  arrow.visible=!hidden;
   const level=kind==='atv'?terrain(target[0],target[1],next===2?4:0):0;
-  arrow.position.set(target[0],level+2.1+.17*Math.sin(now*.004),target[1]);
-  faceMarker(arrow,cam,1.84,32,68);
+  const distance=Math.hypot(m.x-target[0],m.z-target[1]);
+  arrow.visible=!hidden&&distance>(kind==='ski'?8:5);
+  if(arrow.visible){
+   arrow.position.set(target[0],level+(kind==='ski'?3.15:2.25)+.15*Math.sin(now*.004),target[1]);
+   faceMarker(arrow,cam,1.84,26,44)
+  }
   const a=Math.atan2(target[0]-m.x,m.z-target[1])-m.yaw;
   const dir=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/Math.PI)%8+8)%8];
   const to=next?'Gate '+next+'/'+(c.gates.length-1):started?'Finish line':'Start line';
