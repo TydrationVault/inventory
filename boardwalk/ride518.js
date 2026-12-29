@@ -1,3 +1,4 @@
+import {crossWake683} from './impact683.js';
 import {boardWater25} from './board-water25.js';
 import {terrain,bridgeClear,bridgeUV,bridgeJump,C as bridgeCos,S as bridgeSin,tables,onTrack62} from './terrain518.js';
 import {courses,beside} from './courses518.js';
@@ -144,7 +145,7 @@ function quad(s,ramps){
   const [u,v]=bridgeUV(s.x,s.z);
   const along=-(s.vx*bridgeCos-s.vz*bridgeSin)*Math.sign(u),passed=bridgeJump.lip-abs(u);
   if(passed>=0&&passed<along*STEP&&along>4.5&&abs(v)<bridgeJump.shoulder)
-   liftQuad(s,ground,along*bridgeJump.slope)
+   liftQuad(s,ground,along*bridgeJump.slope*(1+.12*min(1,along/10.54)))
  }
  if(!s.air)for(const q of ramps){
   const d=(s.x-q.lip)*q.side,along=s.vx*q.side;
@@ -152,7 +153,7 @@ function quad(s,ramps){
   // A takeoff uses the actual 1.43 lip derivative of the sculpted
   // dirt. A glancing approach or feathered edge gives less vertical lift.
   const slopeAtLip=road?1.43*clamp(ground/q.height,0,1):1;
-  liftQuad(s,ground,along*q.height/q.length*slopeAtLip);break
+  liftQuad(s,ground,along*q.height/q.length*slopeAtLip*(1+.09*min(1,along/10.54)));break
  }
  s.ramp=ground>.001;
  if(s.air){
@@ -367,7 +368,7 @@ function takeoff(s,up,t,crest){
   const crossing=s.vz-f.slope*s.vx;
   if(f.height>.56&&abs(f.offset)<1.4&&crossing>1.65){
    const kick=rear*(1.1+.108*s.speed+1.12*s.preload);
-   s.vy=clamp((.68*s.waterSpeed+.135*crossing)*(1-.47*forward)+kick,1.25,6.4);
+   s.vy=clamp((.52*s.waterSpeed+.187*crossing)*(1-.47*forward)+kick,1.25,7.05);
    s.air=true
   }else if(s.speed>8.1&&crest>.35&&s.waterSpeed>1.48&&abs(s.steer)<.22){
    s.vy=min(4.8,(s.waterSpeed+.035*s.speed)*(1-.4*forward)+rear*1.85);
@@ -384,13 +385,15 @@ function hull(s,t,board){
  const n=!board&&waterHeight(x+S*.87,z-C*.87,t),b=!board&&waterHeight(x-S*.87,z+C*.87,t);
  const l=!board&&waterHeight(x-C*.44,z-S*.44,t),r=!board&&waterHeight(x+C*.44,z+S*.44,t);
  const pace=abs(s.speed),plane=board?0:min(1,pace/6.3);
- const water=board?h:.6*h+.2*(n+b),rise=.041*plane;
+ const wake=crossWake683(s,s.vx,s.vz,STEP);
+ const water=wake+(board?h:.6*h+.2*(n+b)),rise=.041*plane;
  const crest=water+rise;
  s.ramp=false;
  const up=s.sampled?clamp((water-s.previousWater)/STEP,-3.8,3.8):0;
  s.sampled=true;s.previousWater=water;
  const slope=atan2(b-n,1.74);
  let pitch=board?surface.pitch:slope-(.034*plane+.143*max(0,s.load)*(1-.84*plane));
+ if(wake>.05&&!s.air)pitch-=clamp(up/(pace+3)*.45,-.29,.29);
  let bank=(board?surface.bank:atan2(l-r,.88))+s.lean*(board?.43:.39);
  if(!board){
   s.weight=close(s.weight,signed(s.trim||0),8.8);
@@ -406,7 +409,7 @@ function hull(s,t,board){
    bank=s.bank*.88
   }
   if(s.y<=crest&&s.vy<=0){
-   if(board&&s.vy< -1.12&&abs(s.lean)>.86)wipeout(s);
+   if(s.kind==="surfboard"&&s.mode===1&&s.vy< -1.12&&abs(s.lean)>.86)wipeout(s);
    s.air=false;s.landings++;s.y=crest;
    if(board&&s.mode===1){
     const f=surfFace(s.x,s.z,t,face61);
@@ -424,7 +427,10 @@ function hull(s,t,board){
  }else{
   s.y=crest;s.waterSpeed=close(s.waterSpeed,up,19);
   s.vy=s.waterSpeed;
-  if(!board)takeoff(s,up,t,crest)
+  if(s.kick683&&s.mode!==2&&!s.beaching){
+   s.vy=min(6.8,s.kick683*(board?.73:.49)*(board?1:1-.24*s.weight));
+   s.air=true;s.airTime=0;s.takeoffs++;s.preload=0
+  }else if(!board&&wake<.04)takeoff(s,up,t,crest)
  }
  if(!board){
   s.stand=close(s.stand,s.air?1:0,s.air?23:10);
@@ -449,7 +455,7 @@ function hull(s,t,board){
    // also carries the board shoreward without changing its heading.
    s.vz-=kick;s.vx+=kick*f.slope;
    s.air=true;s.hop=true;s.takeoffs++;s.airTime=0;
-   s.vy=clamp(.89+uphill*.372+max(0,s.waterSpeed)*.24,2.22,3.94)
+   s.vy=clamp(.54+uphill*.315+pace*.197+max(0,s.waterSpeed)*.19,1.88,5.42)
   }
  }
 }
@@ -495,7 +501,9 @@ export function stepRide(s,steer,gas,boost,time,canGo=open,ramps=flat){
   s.paddleBurstHeld=boost;
  }
  if(board&&s.boardStep){walkBoard(s,canGo,ramps);return s}
- if(kayak)paddle(s,gas,boost,time);
+ if(s.air&&(kayak||board&&!s.mode)){
+  s.yaw+=s.steer*1.45*STEP
+ }else if(kayak)paddle(s,gas,boost,time);
  else if(s.beaching)coast(s,jet);
  else if(board)surf(s,gas,time);else powered(s,gas,boost,jet);
  const speed=hypot(s.vx,s.vz);

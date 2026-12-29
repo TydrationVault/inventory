@@ -145,6 +145,24 @@ function release(){
  for(const part of ['frame','bars','wheel','pedal','material'])cache[part].dispose();
  cache=null
 }
+// Only the renter sees this marker. It stays readable down the street
+// without allocating a new label each frame or lighting up other bikes.
+function parkingArrow(){
+ const c=document.createElement('canvas');c.width=384;c.height=192;
+ const ctx=c.getContext('2d');
+ ctx.lineWidth=8;ctx.lineJoin='round';ctx.strokeStyle='#ffe084';
+ ctx.fillStyle='#0b2742';ctx.beginPath();ctx.roundRect(5,5,374,84,39);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fff8da';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='800 53px system-ui';ctx.fillText('Your e-bike',192,46,324);
+ ctx.strokeStyle='#0b2742';ctx.fillStyle='#ffda50';ctx.beginPath();
+ ctx.moveTo(117,103);ctx.lineTo(192,137);ctx.lineTo(267,103);
+ ctx.lineTo(267,136);ctx.lineTo(192,186);ctx.lineTo(117,136);ctx.closePath();
+ ctx.fill();ctx.stroke();
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ const icon=new T.Mesh(new T.PlaneGeometry(1,.5),new T.MeshBasicMaterial({map,transparent:true,toneMapped:false,depthWrite:false,depthTest:false,fog:false}));
+ icon.renderOrder=25;
+ return icon
+}
 export function createCycle682(scene,signal){
  const holder=new T.Group(),asset=acquire();
  function mount(on,key,x=0,y=0,z=0){
@@ -156,10 +174,15 @@ export function createCycle682(scene,signal){
  const frame=mount(holder,'frame'),bars=mount(frame,'bars',0,0,.499);
  const front=mount(bars,'wheel',0,.342,0),rear=mount(frame,'wheel',0,.342,-.543);
  const crank=mount(frame,'pedal',0,.345,.016);
- let done=false;
- function update(s){
-  holder.visible=!!s&&!s.deep;
-  if(!holder.visible)return;
+ let done=false,arrow;
+ function update(s,marker=false){
+  holder.visible=!!s&&!s.deep&&!(s.kind==='bike'&&!s.riders?.length&&s.until<=Date.now());
+  if(!holder.visible){if(arrow)arrow.visible=false;return}
+  if(marker){
+   if(!arrow){arrow=parkingArrow();scene.add(arrow)}
+   arrow.position.set(s.x,s.y+1.78+Math.sin(performance.now()*.004)*.045,s.z)
+  }
+  if(arrow)arrow.visible=!!marker;
   holder.position.set(s.x,s.y??0,s.z);holder.rotation.y=Math.PI-s.yaw;
   frame.rotation.set(s.pitch||0,0,s.lean||0);
   bars.rotation.y=-.49*(s.steer||0);
@@ -168,10 +191,20 @@ export function createCycle682(scene,signal){
  }
  function dispose(){
   if(done)return;done=true;holder.removeFromParent();release();
+  if(arrow){arrow.removeFromParent();arrow.geometry.dispose();arrow.material.map.dispose();arrow.material.dispose()}
   signal?.removeEventListener('abort',dispose)
  }
  if(signal?.aborted)dispose();else signal?.addEventListener('abort',dispose,{once:true});
- return {update,dispose}
+ function face(cam){
+  if(!arrow?.visible)return;
+  // Hold the marker near 15% of the screen height as the player zooms.
+  const depth=cam.position.distanceTo(arrow.position);
+  const width=Math.min(.3,.54*cam.aspect)*depth/cam.projectionMatrix.elements[5];
+  arrow.scale.setScalar(width);
+  arrow.position.y+=width*.25;
+  arrow.quaternion.copy(cam.quaternion)
+ }
+ return {update,dispose,face}
 }
 
 export function installCycleStand682(scene,signal){

@@ -61,10 +61,23 @@ function visible(g,cam,dt,radius=.47,d=120){
  const depth=-v.z,margin=radius+1.1,proj=cam.projectionMatrix.elements;
  // Keep near rigs warm through a fast orbit, even on frames between
  // simulation steps. The renderer still clips geometry behind the lens.
- g.root.visible=!!g.model&&(v.lengthSq()<100||(depth>-.35&&depth<d&&Math.abs(v.x)<depth/proj[0]+margin&&Math.abs(v.y)<depth/proj[5]+margin));
+ const range2=v.lengthSq();
+ g.root.visible=!!g.model&&(range2<100||(depth>-.35&&depth<d&&Math.abs(v.x)<depth/proj[0]+margin&&Math.abs(v.y)<depth/proj[5]+margin));
  if(!g.root.visible){g.fresh=true;return false}
  g.age+=dt;
- return g.fresh||g.age>=1/60-.0001
+ // Only the distant skeletal pose runs less often. Motion, visibility and
+ // interactive visitors still update at their usual cadence, even in zoom.
+ const live=g.nudge25||g.punchWindup||g.punchReturn667||g.busy25||g.react||cam.userData.telescope518;
+ const zoom=Math.max(1,cam.zoom);
+ const band=live?1:range2>2025*zoom*zoom?4:range2>400*zoom*zoom?2:1;
+ // Spread the first pose refresh across frames when a group comes into view.
+ if(g.fresh||g.poseBand!==band){
+  g.poseBand=band;g.poseInterval=(1+g.id%band)/60;
+  if(g.fresh)return true
+ }
+ if(g.age<g.poseInterval-.0001)return false;
+ g.poseInterval=band/60;
+ return true
 }
 function animate(g,t,walk,motion,stage=''){
  const p=g.root.position,model=g.model,dt=g.fresh?.03:Math.min(.143,g.age);
@@ -336,7 +349,7 @@ function party(scene,signal,contact,speech,crowd,social,stop,booth,members,state
    }
    if(r&&!moving){act={kind:r.kind,t:t-r.start};if(r.say&&speech.say(g,r.say,r.urgent)){r.used?.();r.say=null}}
    if(!g.nudge25&&g.celebrate658&&t<g.celebrate658.end)act={kind:g.celebrate658.kind,t:Math.max(0,t-g.celebrate658.start)};
-   if(update)animate(g,t,moving,act,g.punchReturn667?.swim?'swim':'');
+   if(update||act||pose||cup)animate(g,t,moving,act,g.punchReturn667?.swim?'swim':'');
    if(cup&&social.glass(g,rig.showCup149,root.rotation.y))cup=false;
    if(!active&&((pitcher&&phase<1.86)||carry||flight)){
     if(phase<.94||g.released!==turn){

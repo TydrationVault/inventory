@@ -225,7 +225,7 @@ export function directions(land){
   const leg=swimPath24(shore,t);
   return leg.length&&path&&[...path,...leg]
  }
- return function(self,id,x,z,allowUnder=true,forceWet=false,depth=gearDepth24[id]||0){
+ function route(self,id,x,z,allowUnder=true,forceWet=false,depth=gearDepth24[id]||0){
   const t=point(x,z),sea=z>=60.09&&!land.surface(x,z);
   if(sea&&depth)t.depth=depth;
   const wet=forceWet||self.z>=60.09&&(!land.surface(self.x,self.z)||self.y<.15&&land.surface(self.x,self.z)?.[0]>.4);
@@ -274,4 +274,12 @@ export function directions(land){
   memo={id,x,z,depth,allow,wet,path,origin:m,start:same&&path===memo.path?memo.start:m,result};
   return result
  }
+ // Visitor chases and retreats need the shortest clear legs of the graph.
+ // Right-angle quest arrows and their cached starting point stay separate.
+ route.shortest=(from,to)=>{
+  allow=false;
+  if(changed()){rebuild();memo=null}
+  return walkable(from,to)
+ };
+ return route
 }

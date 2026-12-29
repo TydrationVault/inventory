@@ -222,9 +222,14 @@ export function prepareRig(avatar,id,capacity,pool,atlas,signal,complete){
   else complete({dress,height:avatar.height,rig})
  }
  function dress(g,t,distance){
-  const slot=g.slot17,style=g.teamDye??g.id,frame=Math.floor(t*60);
-  if(frame!==g.frame17){
-   g.frame17=frame;
+  const slot=g.slot17,style=g.teamDye??g.id;
+  // Distance already accounts for camera magnification. Reuse the last
+  // skinning palette between samples, never the position or instance slot.
+  const live=g.punchReturn667||g.punchWindup||g.nudge25||g.ball||g.task||g.motion.pull||g.motion.celebrate>=0;
+  const step=live?1:distance>45?4:distance>20?2:1;
+  const frame=Math.floor((t*60+g.id%step)/step);
+  if(frame!==g.frame17||step!==g.poseStep17){
+   g.frame17=frame;g.poseStep17=step;
    rig.sample(g,t);
    if(g.punchReturn667)rig.crown(g.crownLocal671??=new T.Vector3());
    const start=slot*row*4;

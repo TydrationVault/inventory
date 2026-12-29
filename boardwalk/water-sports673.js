@@ -19,8 +19,8 @@ const label=(s)=>s===3?'Hot Dog tubing':s<0?'North beach':s>0?'South beach':'Par
 function motion(s,age){
  const raw=s.steering;
  if(!raw)return {u:0,v:0,age,jumpAt:-10};
- let {u,v,age:t,host,guest,ha,ga,jumpAt,jumpU}=raw;
- const tube=s.side===3,w=tube?4:3.1;
+ let {u,v,age:t,host,guest,ha,ga,jumpAt,jumpU,jumpV}=raw;
+ const tube=s.side===3,w=tube?1.72:3.1;
  while(t<age){
   const target=clamp((ha>t?host:0)+(ga>t?guest:0),-1,1);
   let next=Math.min(age,ha>t?ha:Infinity,ga>t?ga:Infinity);
@@ -30,7 +30,7 @@ function motion(s,age){
   const turn=v/(w*k);
   if(tube&&turn>1e-7&&turn<next-t)next=t+turn;
   const dt=next-t,e=Math.exp(-w*dt),end=target+(d+k*dt)*e;
-  if(tube)for(const lip of u<end?[-.58,.58]:[.58,-.58]){
+  if(tube)for(const lip of u<end?[-.5,.5]:[.5,-.5]){
    if(!(u<lip&&end>=lip||u>lip&&end<=lip))continue;
    let lo=0,hi=dt;
    for(let i=0;i<18;i++){
@@ -38,13 +38,13 @@ function motion(s,age){
     if((target+(d+k*mid)*Math.exp(-w*mid)<lip)===(u<lip))lo=mid;else hi=mid
    }
    const at=t+hi,rate=(v-w*k*hi)*Math.exp(-w*hi);
-   if(Math.abs(rate)>=.21&&at>=3&&at<=115&&at-(jumpAt??-10)>=1.65-1e-7){jumpAt=at;jumpU=lip}
+   if(Math.abs(rate)>=.14&&at>=3&&at<=115&&at-(jumpAt??-10)>=1.65-1e-7){jumpAt=at;jumpU=lip;jumpV=rate}
   }
   u=end;v=(v-w*k*dt)*e;t=next
  }
  if(t>=ha)host=0;
  if(t>=ga)guest=0;
- return {u,v,age:t,host,guest,ha,ga,jumpAt:jumpAt??-10,jumpU:jumpU??0}
+ return {u,v,age:t,host,guest,ha,ga,jumpAt:jumpAt??-10,jumpU:jumpU??0,jumpV:jumpV??0}
 }
 const ageOf=(s,now)=>clamp(120-(s.until-now)/1000,0,120);
 const css=`
@@ -564,11 +564,13 @@ export function waterSports673(opts){
   flight.ambient=sail.ambient;flight.duo=sail.duo;flight.seat=sail.seat*seat674;
   const rush=excursion(3,(clock+38)%137,tubeAfter);
   if(rush.ambient){
-   rush.jumpU=.58;
-   const period=Math.PI/.38,edge=Math.asin(.58/.86)/.38;
+   rush.jumpU=.5;
+   const period=Math.PI/.38,edge=Math.asin(.5/.86)/.38;
    for(const phase of [edge,period-edge]){
     const hit=phase+Math.floor((Math.min(115,rush.age)-phase)/period)*period;
-    if(hit>=3)rush.jumpAt=Math.max(hit,rush.jumpAt)
+    if(hit>=3&&hit>rush.jumpAt){
+     rush.jumpAt=hit;rush.jumpU=.86*Math.sin(.38*hit);rush.jumpV=.86*.38*Math.cos(.38*hit)
+    }
    }
   }
   tubing=tube.tick(dt,rush);

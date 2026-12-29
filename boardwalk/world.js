@@ -1,3 +1,4 @@
+import {buildSky683} from './sky683.js';
 import {mobility682 as buildMobility682} from './mobility682.js';
 import {launcher674} from './launch674.js';
 import { atvPad,atvCommand,atvPrompt,atvKey } from './atv-input655.js';
@@ -625,7 +626,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
  }
  const actorFor=id=>id!=null&&String(id)===meId?player:others.get(String(id));
  // What a visitor on this screen can see of the player.
- let nudge25,water673,launch674,mobility682;
+ let nudge25,water673,launch674,mobility682,sky683;
  // Send only the activity category. A shooter never receives the player's
  // dialog, inventory, score or quest progress. Local protection takes effect
  // synchronously, even when a burst and opening a dialog cross in flight.
@@ -1489,6 +1490,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    if(!current&&!tour&&!paused)audio.greet?.(m,shop);
    course?.tick(time,cam,p,!town?.guideOff17&&!watching&&!room&&!current&&!tour&&!arcade&&!isFishing(player.kind));
    stall(dt,time,watching||p,cam);fair?.update?.(dt,time,m);water(time,!!room);water.depth517(cam,time,tools173.flying||water673?.flying()||launch674?.active());race.prepareView();const quiet=!!(room||current||tour||paused||arcade||player.kind||surf?.wet||surf?.pose!=='idle'||town?.entering||window.hall516?.inside);
+   if(sky683&&!sky683(cam,width,height,!room&&!current&&!tour&&!paused&&!arcade&&!watching&&!job&&!tools173.flying&&!window.hall516?.inside))sky683=null;
    ambient?.(time,dt,cam,watching||p,others,quiet?null:town?.aim148,quiet,self517);
    if(!room)launch674?.guardCrowd();
    audio.listenerView674?.(cam);
@@ -1626,6 +1628,7 @@ export async function mountWorld({container,me,openWater673=()=>null,safeWindow6
    ready:()=>!water673.busy()&&!launch674.busy()&&sports674.ready(false),
    transition:()=>{input.cancelRun();input.stand();drive=0;boom=0;cancelAction()}
   });
+  sky683=buildSky683(root,signal);
   race=race518({scene,cam,root,signal,m,patrol:surf.patrol,send:send518});
   facade516=arenaFacade({scene,cam,m,player,others,me,signal,renderer,root,audio,prefs,town,pauseInput,drawChase:nudge25.drawArena});
   vaultStation=vaultStage({scene,cam,m,prefs,signal,outdoors:()=>!room,allowed:()=>!room&&!surf.wet&&!current&&!tour&&!arcade});

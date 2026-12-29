@@ -2,7 +2,7 @@ import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
 import {person,dispose} from './person.js?v=18cdd21ccb';
 import {waterHeight} from './waves518.js';
-import {tubePath675,swell675} from './tube-path675.js';
+import {tubePath675,beam683,slope683,wakeRow683,wakeShape683,rise683,publishWake683} from './tube-path675.js';
 
 const {sin,cos,PI,abs}=Math,tau=2*PI,sides=[-1,1],V=T.Vector3;
 const navy=0x102336,rubber=0x131925,slate=0x293649,silver=0xa1c4ce,
@@ -224,13 +224,19 @@ function makeWake(root){
  const W=51,H=70,g=new T.BufferGeometry();
  const coord=new T.BufferAttribute(new Float32Array(W*H*3),3);
  const uv=new T.BufferAttribute(new Float32Array(W*H*2),2),crest=new T.BufferAttribute(new Float32Array(W*H),1);
- const idx=[],rows=[];
+ const idx=[],rows=[],view={rows},basis=new Float32Array(W*H*3);
  for(let j=0;j<H;j++){
-  const back=1.16+j*.448,width=3.18+.218*back;
-  rows.push({back,width});
+  const back=1.16+j*.448,lip=beam683+slope683*back;
+  // Keep extra spray room where riders swing beyond the wake. Give the
+  // narrow lip more vertices than the flat centre and outer shoulders.
+  const width=Math.max(lip+2.7,14.5*sat((back-4)/7)*sat((26-back)/9));
+  rows.push({back,span:width});
   for(let i=0;i<W;i++){
    const k=j*W+i;
-   uv.setXY(k,width*(i*2/(W-1)-1),back);
+   const l=Math.abs(i-25);
+   const x=l<10?(lip-.86)*l/10:l<20?lip+.172*(l-15):lip+.86+(width-lip-.86)*(l-20)/5;
+   uv.setXY(k,i<25?-x:x,back);
+   wakeShape683(x,back,basis,3*k);
    if(i&&j)idx.push(k-W-1,k-W,k,k,k-1,k-W-1)
   }
  }
@@ -258,7 +264,7 @@ function makeWake(root){
     float v=noise(p*.43)*.41+noise(p*1.44)*.38+noise(p*4.87)*.21;
     float tip=smoothstep(.94,1.57,h+.44*(v-.4));
     float wash=(1.-smoothstep(.39,.8+.12*z,x-.38*v))*smoothstep(2.31,3.38,z)*(1.-smoothstep(3.9,20.,z));
-    float edge=abs(x-.89-.211*z-.71*(v-.5));
+    float edge=abs(x-${beam683.toFixed(6)}-${slope683.toFixed(6)}*z-.71*(v-.5));
     float splash=(1.-smoothstep(.07,.32+.042*z,edge))*smoothstep(1.16,3.,z)*(1.-smoothstep(9.,28.,z));
     float foam=max(tip,max(splash*.83,wash))*smoothstep(.19,.73,v+.12);
     // Paired, feathered trails just outside the inflatable runners.
@@ -283,28 +289,31 @@ function makeWake(root){
  const waterRow=new Float32Array(11);
  return f=>{
   mesh.visible=f.lift>.003;
-  if(!mesh.visible)return;
+  if(!mesh.visible){publishWake683(null);return}
+  view.boat=f.boat;view.age=f.age;view.lift=f.lift;
   clock.value=f.age;lift.value=f.lift;slip.value.set(f.offset,f.back,1-sat(f.air*2.9));
   for(let j=0;j<H;j++){
-   const {back,width}=rows[j],p=f.trail(back);
+   const row=rows[j],{back,span:width}=row,p=row.p=f.trail(back);
+   wakeRow683(row,back,f.age,f.lift);
    for(let l=0;l<11;l++){
     const x=width*(l/5-1);
     waterRow[l]=waterHeight(p.x+p.c*x,p.z-p.s*x,f.waterClock)
    }
    for(let i=0;i<W;i++){
     const k=j*W+i,x=uv.getX(k);
-    const u=i*.2,a=Math.min(9,u|0);
+    const u=(x/width+1)*5,a=Math.min(9,u|0);
     const base=mix(waterRow[a],waterRow[a+1],u-a);
-    const h=swell675(x,back,f.age,f.lift);
+    const h=rise683(basis,3*k,row);
     const ac=f.back-back,side=abs(x-f.offset);
     const stripe=sat((ac+5)*.24)*sat((.92-ac)*1.2)*sat((1.9-side)*.76);
     coord.setXYZ(k,p.x+p.c*x,.052+base+h+.095*stripe,p.z-p.s*x);
     crest.setX(k,h)
    }
   }
+  publishWake683(view);
   coord.needsUpdate=crest.needsUpdate=true;
   if(!g.boundingSphere)g.computeBoundingSphere();
-  g.boundingSphere.center.copy(f.rider);g.boundingSphere.radius=26
+  g.boundingSphere.center.copy(f.rider);g.boundingSphere.radius=40
  }
 }
 
@@ -411,15 +420,15 @@ function trackingCamera(){
   prior=f.age;
   const delta=a=>Math.atan2(sin(a),cos(a));
   const rope=Math.atan2(b.x-r.x,b.z-r.z);
-  const heading=rope+.31*delta(r.yaw-rope);
-  const lateral=Math.min(.35,.35*cam.aspect)*(f.duo?1:.75);
+  const heading=rope+.31*Math.min(1,cam.aspect)*delta(r.yaw-rope);
+  const lateral=Math.min(.23,.23*cam.aspect)*(f.duo?1:.75);
   if(reset){bearing=heading;height=r.y;shoulder=lateral}
   const follow=1-Math.exp(-9*Math.max(0,dt));
   bearing+=delta(heading-bearing)*follow;
   shoulder+=(lateral-shoulder)*follow;
   height+=(r.y-height)*(1-Math.exp(-11*Math.max(0,dt)));
   const a=bearing+orbit,angle=a+shoulder;
-  const d=Math.max(6.85,1.95/(Math.tan(cam.fov*PI/360)*cam.aspect)+1.65)+.16*f.air;
+  const d=Math.max(7.85,2.2/(Math.tan(cam.fov*PI/360)*cam.aspect)+1.65)+.16*f.air;
   const back=d*cos(pitch),focus=height*.36+r.y*.64;
   cam.position.set(r.x-back*sin(angle),Math.max(1.37,height+2.66+d*sin(pitch)),r.z-back*cos(angle));
   cam.lookAt(r.x+sin(a)*1.74,focus+1.06,r.z+cos(a)*1.74);
@@ -429,6 +438,7 @@ function trackingCamera(){
 export function tubeArt675(scene,signal){
  const root=rig(scene,'Hot Dog • wake tour'),hull=rig(root,'Wakeboat'),craft=rig(root,'Banana towable');
  const line=towCord(root),wake=makeWake(root),spray=mist(root);
+ signal?.addEventListener('abort',()=>publishWake683(null),{once:true});
  runabout(hull);tubeBody(craft);
  const seats=[saddle(craft),saddle(craft)],pilot=rig(hull,'Pilot'),visitor=rig(root,'Guest rider');
  pilot.position.set(-.472,.396,0);
@@ -449,8 +459,8 @@ export function tubeArt675(scene,signal){
  const skipper=crew(pilot,{body:'fem',skin:'#a86539',hair:'ponytail',hairColor:'#28282a',topColor:'#fb581e',bottomColor:'#302357',shoeColor:'#fff7e2'});
  const guest=crew(visitor,{body:'masc',skin:'#d49156',hair:'wavy',hairColor:'#573121',topColor:'#11c4b7',bottomColor:'#172934',shoeColor:'#edfafe'});
  function tick(dt,state){
-  const {active,age,u,v,jumpAt,jumpU,duo,ambient,seat}=state;
-  const f=tubePath675(active?age:-1,u,v,jumpAt,jumpU),r=f.rider,b=f.boat;
+  const {active,age,u,v,jumpAt,jumpU,jumpV,duo,ambient,seat}=state;
+  const f=tubePath675(active?age:-1,u,v,jumpAt,jumpU,jumpV),r=f.rider,b=f.boat;
   f.seat=duo?-1:(seat||0);f.duo=!!duo;
   hull.position.set(b.x,b.y,b.z);hull.rotation.set(b.pitch,b.yaw,b.bank,'YXZ');
   craft.position.set(r.x,r.y,r.z);craft.rotation.set(r.pitch,r.yaw,r.bank,'YXZ');

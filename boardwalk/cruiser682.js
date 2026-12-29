@@ -2,7 +2,9 @@
 // The same metre-based hull frame drives the model, hands, seats and swimming.
 import * as T from './three.js?v=18a1fb25';
 import {batch} from './tackle.js?v=2612271115';
-import {waterHeight,roomTime518} from './waves518.js';
+import {crossWake683} from './impact683.js';
+import {wakeAt683} from './tube-path675.js';
+import {waterHeight,surfFace,roomTime518} from './waves518.js';
 import {rideWater,clearWater,swimLane24} from './seas.js';
 
 export const berths682=[
@@ -37,14 +39,39 @@ function fits(x,z,yaw,others,b){
  return true
 }
 const toward=(x,target,amount)=>x+clamp(target-x,-amount,amount);
+const breaker683={};
+function heave683(b,h,dx,dz,t){
+ const vx=dx/h,vz=dz/h;
+ crossWake683(b,vx,vz,h);
+ const lip=surfFace(b.x,b.z,t,breaker683);
+ const across=vz-lip.slope*vx;
+ let release=0;
+ if(lip.height>.5&&b.previous683<0&&lip.offset>=0&&lip.offset<1&&across>4)
+  release=across*.255*Math.min(1,lip.height/1.35);
+ b.previous683=lip.offset;
+ if(b.kick683>3)release=Math.max(release,.302*b.kick683);
+ // Integrate in world space. The stern must keep rising even when the
+ // moving wake has already slipped out from beneath it.
+ if(b.lift||release){
+  const floor=frame(b,t).y-(b.lift||0);
+  if(!b.lift){b.up683=Math.min(5.7,release);b.alt683=floor}
+  const vy=b.up683||0;
+  b.alt683=(b.alt683??floor+b.lift)+(vy-4.905*h)*h;
+  b.lift=clamp(b.alt683-floor,0,3);
+  b.up683=b.lift?vy-9.81*h:0
+ }
+ const tilt=-Math.atan2(b.up683||0,Math.abs(b.speed)+3)*.68;
+ b.trim=toward(b.trim||0,tilt,1.9*h)
+}
 export function drive682(b,dt,steer,gas,brake,others=[]){
  // Fixed maximum distance per substep even on a slow mobile frame.
  let remain=clamp(dt,0,.2);
  steer=clamp(+steer||0,-1,1);
  gas=sat(+gas||0);brake=sat(+brake||0);
- while(remain>0){
+ const epoch=roomTime518()%86400;
+ while(remain>1e-8){
   const h=Math.min(remain,1/60);remain-=h;
-  const old=b.speed||0;
+  const ox=b.x,oz=b.z,old=b.speed||0;
   const target=brake?gas?0:-4.5*brake:17*gas;
   const accel=old*target<0||brake&&old>0?12.5:target===0?5.9:target<0?3.25:6.8;
   const speed=b.speed=toward(old,target,accel*h);
@@ -54,31 +81,39 @@ export function drive682(b,dt,steer,gas,brake,others=[]){
   const next=b.yaw+turn;
   let dx=sin(next)*speed*h,dz=cos(next)*speed*h;
   if(fits(b.x+dx,b.z+dz,next,others,b)){
-   b.yaw=next;b.x+=dx;b.z+=dz;continue
+   b.yaw=next;b.x+=dx;b.z+=dz;heave683(b,h,dx,dz,epoch-remain);continue
   }
   // Glide along a quay and keep the rudder alive in a tight slip.
   if(turn&&fits(b.x,b.z,next,others,b))b.yaw=next;
   dx=sin(b.yaw)*speed*h;dz=cos(b.yaw)*speed*h;
-  if(fits(b.x+dx,b.z+dz,b.yaw,others,b)){b.x+=dx;b.z+=dz;continue}
+  if(fits(b.x+dx,b.z+dz,b.yaw,others,b)){b.x+=dx;b.z+=dz;heave683(b,h,dx,dz,epoch-remain);continue}
   const slideX=abs(dx)>.00001&&fits(b.x+dx,b.z,b.yaw,others,b);
   const slideZ=abs(dz)>.00001&&fits(b.x,b.z+dz,b.yaw,others,b);
   if(slideX&&(!slideZ||abs(dx)>=abs(dz)))b.x+=dx;
   else if(slideZ)b.z+=dz;
-  b.speed=slideX||slideZ?speed*Math.exp(-4.9*h):0
+  b.speed=slideX||slideZ?speed*Math.exp(-4.9*h):0;
+  heave683(b,h,b.x-ox,b.z-oz,epoch-remain)
  }
 }
 // Average wave samples along the keel for heave and pitch. All the riders
 // get the same local-to-world transform as the deck, including banking.
-const attitude=new T.Group();
+// The driver, passengers and hull reuse one sample of the same deck.
+const frames683=new WeakMap();
+const sea683=(x,z,t)=>waterHeight(x,z,t)+wakeAt683(x,z);
 function frame(b,t=roomTime518()%86400){
  const c=cos(b.yaw),s=sin(b.yaw);
- const h=(u,v)=>waterHeight(b.x+c*u+s*v,b.z-s*u+c*v,t);
+ let f=frames683.get(b);
+ if(!f){f={attitude:new T.Group()};frames683.set(b,f)}
+ if(f.x===b.x&&f.z===b.z&&f.yaw===b.yaw&&f.speed===b.speed&&f.steer===b.steer&&f.lift===b.lift&&f.trim===b.trim&&Math.abs(f.t-t)<1/300)return f;
+ f.x=b.x;f.z=b.z;f.t=t;f.yaw=b.yaw;f.speed=b.speed;f.steer=b.steer;f.lift=b.lift;f.trim=b.trim;
+ const h=(u,v)=>sea683(b.x+c*u+s*v,b.z-s*u+c*v,t);
  const bow=h(0,2.35),aft=h(0,-2.35),centre=h(0,0);
  const plane=sat((b.speed||0)/12),pitch=clamp(Math.atan2(aft-bow,4.7),-.31,.31)-.065*plane;
  const roll=clamp(Math.atan2(h(1,0)-h(-1,0),2)*.6,-.19,.19)+.154*(b.steer||0)*plane;
- attitude.rotation.set(pitch,b.yaw,roll,'YXZ');
- const rot=attitude.quaternion;
- return {rot,y:Math.max(.60*centre+.20*(bow+aft),centre-.29)+plane*.10}
+ f.attitude.rotation.set(pitch+(b.trim||0),b.yaw,roll,'YXZ');
+ f.rot=f.attitude.quaternion;
+ f.y=Math.max(.60*centre+.20*(bow+aft),centre-.29)+plane*.10+(b.lift||0);
+ return f
 }
 export function deck682(b,u,v){
  const f=frame(b);
@@ -363,6 +398,7 @@ function makeTrail(parent){
  mesh.name='Cruiser · prop wash';parent.add(mesh);
  const history=[];
  return (b,t)=>{
+  if(!history.length&&!(b.speed>.84))return;
   const stern=globalPoint(b,0,-2.47),s=sin(b.yaw),c=cos(b.yaw);
   const p={...stern,s,c,t};
   const d=history.length?hypot(stern.x-history[0].x,stern.z-history[0].z):0;

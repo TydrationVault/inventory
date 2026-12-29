@@ -1,8 +1,13 @@
-import {bikeStand682,bikeNear682,createCycle682,installCycleStand682,moveCycle682,poseCycle682} from './cycle682.js';
+import {bikeNear682,createCycle682,installCycleStand682,moveCycle682,poseCycle682,dismount683} from './cycle682.js';
 import {berths682,cruiser682,drive682,deck682,deckMove682,seat682,poseBoat682,board682,swimExit682} from './cruiser682.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const heading=s=>s.kind==='boat'?Math.PI-s.yaw:s.yaw;
+const smoothKeys=['x','y','z','yaw','pitch','lean','steer','lift','trim'];
+function motion(s){
+ const {x,y,z,yaw,speed,steer,lean,wet,pitch,lift,trim}=s;
+ return {x,y,z,yaw,speed,steer,lean,wet,pitch,lift,trim,air:!!s.suspension683?.air}
+}
 const by=(s,id)=>s?.riders.find(r=>r.id===id);
 const spare=s=>[1,2,3].filter(i=>!s.riders.some(r=>r.seat===i));
 const names=['Take helm','Co-pilot','Rear right','Rear left'];
@@ -16,7 +21,7 @@ export function mobility682(o){
  const aboard=id=>{for(const s of rides.values())if(by(s,id))return s};
  const own=()=>rides.get(meId),on=()=>aboard(meId),seat=()=>by(on(),meId)?.seat;
  let sync=0,wait=0,sent=0,pending='',snap=false,prev='',lastTag='',near=null;
- const busy=()=>!!(on()||pending==='start'||pending==='board'||pending==='water');
+ const busy=()=>!!(on()||pending==='start'||pending==='board'||pending==='water'||pending==='park');
  const style=document.createElement('style'),hud=document.createElement('div');
  style.textContent=`
  #bw:has(.mob682[data-active]:not([hidden])) .bw-use{visibility:hidden}
@@ -52,7 +57,7 @@ export function mobility682(o){
   const bike=kind==='bike',fee=bike?25:100;
   return choose(bike?'E-Bike Rentals':'Marina cruiser',[
     fee+' tickets · 5 minutes',
-    bike?'Ride anywhere on land. Deep water ends your ride and costs 10 extra tickets. You need 35 to start. Any unpaid penalty is collected at your next e-bike or boat rental.':
+    bike?'Ride anywhere on land. Park and remount for free during your rental. Deep water ends your ride and costs 10 extra tickets. You need 35 to start. Any unpaid penalty is collected at your next e-bike or boat rental.':
     'Take the helm and bring up to three passengers for free. Stop to walk around, swim or pick up friends. Everyone returns to the marina when the rental ends.',
     'Extend for '+fee+' tickets per 5 minutes. You decide each time.'
   ],[[bike?'Unlock for 25 tickets':'Board for 100 tickets',()=>request('start',{kind})]])
@@ -61,6 +66,8 @@ export function mobility682(o){
   if(on()||pending||!o.outside())return null;
   const s=own();
   if(!s&&bikeNear682(m)&&o.ready())return 'bike';
+  if(s?.kind==='bike'&&!s.riders.length&&s.until>Date.now()&&o.ready()&&
+     Math.hypot(m.x-s.x,m.y-s.y,m.z-s.z)<=2.8)return 'remount';
   if(!o.ready()&&!o.swimming())return null;
   for(const b of rides.values())if(b.kind==='boat'&&b.until>Date.now()&&(!s||s===b)&&board682(b,m.x,m.z)&&
      (s===b||b.riders.length< (by(b,b.owner)?4:3)&&spare(b).length))return b;
@@ -70,6 +77,7 @@ export function mobility682(o){
   const k=find();
   if(!k)return false;
   if(k==='bike')return rent(k);
+  if(k==='remount'){request('board',{owner:meId,seat:0});return true}
   if(k.owner===meId){request('board',{owner:meId,seat:0});return true}
   return choose('Join the boat',['Passenger · Free',clock(Math.ceil((k.until-Date.now())/1000))+' left on this rental. Pick your seat.'],
    spare(k).map(i=>[names[i],()=>request('board',{owner:k.owner,seat:i})]))
@@ -82,6 +90,14 @@ export function mobility682(o){
  function command(action){
   const s=on()||own();if(action==='ask')return ask();
   if(!s||pending)return;
+  if(s.kind==='bike'&&action==='end'&&on()&&s.until>Date.now()){
+   if(s.suspension683?.air)return notice('Land before parking your e-bike.');
+   if(s.wet)return notice('Ride onto dry land to park your e-bike.');
+   // Commit the actual stopping point between the normal 95 ms samples.
+   const last=motion(s);
+   if(JSON.stringify(last)!==prev)packet('move',last);
+   return request('park')
+  }
   if(action==='end'&&s!==own())return Math.abs(s.speed)<.8?swim():notice('Wait for the boat to stop.');
   if(action==='extend'&&(s!==own()||s.until-Date.now()>60000))return;
   if(action==='swim')return on()&&Math.abs(s.speed)<.8?swim():notice('Stop the boat first.');
@@ -111,7 +127,9 @@ export function mobility682(o){
   const s=on()||own(),r=by(s,meId),mine=s?.owner===meId,bike=s?.kind==='bike';
   const n=s?Math.ceil((s.until-now)/1000):0,stopped=s&&Math.abs(s.speed)<.8,moored=s&&!bike&&Math.hypot(s.x-berths682[s.berth].x,s.z-berths682[s.berth].z)<1.8;
   const walking=s?.riders.some(q=>q.seat===-1);
-  const tag=[s?.owner,r?.seat,!!near,n,stopped,moored,pending,walking,o.outside(),o.pad()].join('/');
+  const parked=bike&&!r;
+  const distance=parked?Math.round(Math.hypot(m.x-s.x,m.z-s.z)):0;
+  const tag=[s?.owner,r?.seat,!!near,n,stopped,moored,pending,walking,o.outside(),o.pad(),distance].join('/');
   if(tag===lastTag)return;lastTag=tag;
   hud.toggleAttribute('data-active',!!(near||r||pending));hud.hidden=!(near||s||pending)||!o.outside();hud.className='mob682';hud.replaceChildren();
   if(hud.hidden)return;
@@ -122,7 +140,7 @@ export function mobility682(o){
   if(!s&&near){hud.classList.add('prompt');button('ask',key+(near==='bike'?'Rent e-bike · 25 tickets':'Board as passenger'),'go');return}
   if(!s)return;
   label((bike?'E-bike':mine?'Cruiser':'Passenger')+' · '+(n>0?clock(n):'Time up · '+Math.max(0,n+30)+'s'));
-  if(near)button('ask',key+'Reboard','go');
+  if(near)button('ask',key+(parked?'Ride again':'Reboard'),'go');
   if(n>0&&r&&!bike){
    if(r.seat===-1)button('sit',key+(mine?'Take helm':'Sit down'),'go');
    else if(mine||stopped&&by(s,s.owner)?.seat!==0)button('deck',key+(stopped?'Walk deck':'Stop & walk'),'go');
@@ -131,10 +149,10 @@ export function mobility682(o){
    if(moored&&stopped)button('dock','Step ashore');
   }
   if(mine&&n<=60)button('extend','+5 min · '+(bike?25:100)+' tickets','go');
-  if(mine)button('end',bike?(n>0?key:'')+'End ride':o.pad()?'B · Return boat':'Return boat','end');
+  if(mine)button('end',bike?(!parked&&n>0?key+'Park bike':'Return bike'):o.pad()?'B · Return boat':'Return boat','end');
   if(n<=0)label(mine?'Extend to keep riding.':'Waiting for the driver to renew.','small');
   else if(r?.seat===0&&walking)label('Waiting for passengers to sit down','small');
-  else if(!r&&!near)label('Swim to the boat to reboard · '+Math.round(Math.hypot(m.x-s.x,m.z-s.z))+' m','small');
+  else if(!r&&!near)label(parked?'Parked · '+distance+' m':'Swim to the boat to reboard · '+Math.round(Math.hypot(m.x-s.x,m.z-s.z))+' m','small');
   else if(r?.seat===0&&n>286)label(o.pad()?'RT accelerate · LT brake · Left stick steer':matchMedia('(pointer:coarse)').matches?'Use the joystick to drive':'W accelerate · S brake / reverse · A D steer','small')
  }
  function remove(id){
@@ -157,31 +175,44 @@ export function mobility682(o){
    if(was)was.riders=was.riders.filter(r=>r.id!==meId);
    // Look back at the launch from outside its hull on splashdown.
    if(msg.wet&&was?.kind==='boat')o.land({...msg,yaw:Math.atan2(was.x-msg.x,msg.z-was.z)});
-   else o.land(msg);
+   else o.land(was?.kind==='bike'&&pending==='park'?dismount683(msg):msg);
    pending=''
   }
   if(msg.op==='sync')for(const id of rides.keys())if(!msg.states.some(s=>s.owner===id))remove(id);
   for(const raw of msg.states||[msg.s]){
    if(!raw)continue;
-   const b=rides.get(raw.owner),s={...raw,until:now+raw.ms};
+   const b=rides.get(raw.owner),s={pitch:0,lean:0,steer:0,lift:0,trim:0,...raw,until:now+raw.ms};
    if(b&&s.kind==='boat')for(const a of b.riders){
     if(a.id!==meId&&!by(s,a.id)&&others.get(a.id)?.target?.z>62)
      jumps.set(a.id,{p:a.seat<0?deck682(b,a.u,a.v):seat682(b,a.seat),at:now});
    }
    const a=by(b,meId),r=by(s,meId);
+   // Corrections reset the position, not the vertical impulse of a jump.
+   // A parked bike and a fresh remount both start with clean suspension.
+   if(msg.correct&&s.kind==='bike'&&r&&a&&s.air&&b.suspension683?.air)
+    s.suspension683={...b.suspension683,floor:undefined};
    if(b&&b.kind===s.kind&&!msg.correct&&s.ms>0){
     if(a?.seat===0&&r?.seat===0&&!s.riders.some(q=>q.seat<0)){
-     for(const k of ['x','y','z','yaw','speed','lean','steer','roll','crank','pitch','wet','deep'])s[k]=b[k]
+     for(const k of [...smoothKeys,'speed','roll','crank','wet','deep','suspension683','up683','alt683','lastLip683','rest683','previous683'])s[k]=b[k]
     }else if(r?.seat!==0&&a?.seat!==0&&Math.hypot(s.x-b.x,s.z-b.z)<5){
-     s.goal={x:s.x,y:s.y,z:s.z,yaw:b.yaw+Math.atan2(Math.sin(s.yaw-b.yaw),Math.cos(s.yaw-b.yaw))};
-     for(const k of ['x','y','z','yaw','roll','crank'])s[k]=b[k];
+     s.goal={};
+     for(const k of smoothKeys){s.goal[k]=s[k];s[k]=b[k]}
+     s.goal.yaw=b.yaw+Math.atan2(Math.sin(s.goal.yaw-b.yaw),Math.cos(s.goal.yaw-b.yaw));
+     s.roll=b.roll;s.crank=b.crank;
     }
     if(a?.seat===-1&&r?.seat===-1)Object.assign(r,a)
    }
    rides.set(s.owner,s);
+   if(pending==='park'&&s.owner===meId&&!r)pending='';
    if(r&&pending!=='extend'&&pending!=='end'&&pending!=='water'&&(!a||r.seat!==a.seat))pending=''
   }
   if((msg.correct&&pending==='water')||(msg.op==='state'&&pending==='seatCrew'))pending='';
+  if(was?.kind==='bike'&&on()?.kind!=='bike'){
+   poseCycle682(player,null);
+   player.model?.surf?.('idle',0);
+   player.pivot.rotation.set(0,Math.PI-player.face,0,'XYZ');
+   player.speed=0;player.lastX=m.x;player.lastZ=m.z
+  }
   if(!!was!==!!on()||role!==seat()){
    snap=!!on()&&seat()!==-1;sent=0;prev='';o.transition()
   }
@@ -193,7 +224,10 @@ export function mobility682(o){
   if(now>=sync&&o.outside())sync=now+(packet('sync')?8500:1400);
   for(const s of rides.values()){
    if(s.until+30000<=now&&sync-now>900)sync=now+500;
-   if(s.goal)for(const k of ['x','y','z','yaw'])s[k]+=(s.goal[k]-s[k])*(1-Math.exp(-dt*18));
+   if(s.goal){
+    const alpha=-Math.expm1(-dt*18);
+    for(const k of smoothKeys)s[k]+=(s.goal[k]-s[k])*alpha
+   }
    if(s.kind==='bike'){
     if(s.owner!==meId){s.roll=(s.roll||0)+dt*s.speed/.35;s.crank=(s.crank||0)+dt*Math.max(0,s.speed)}
     if(!art.has(s.owner))art.set(s.owner,createCycle682(scene,signal));
@@ -209,8 +243,7 @@ export function mobility682(o){
     else drive682(s,dt,x,-z,z,all);
     yaw+=heading(s)-was;
     s.yaw%=Math.PI*2;
-    const {x:X,y,z:Z,yaw:angle,speed,steer,lean,wet}=s;
-    move={x:X,y,z:Z,yaw:angle,speed,steer,lean,wet};
+    move=motion(s);
    }else if(r.seat===-1){
     const c=Math.cos(yaw),d=Math.sin(yaw),vx=(x*c-z*d)*2.35,vz=(x*d+z*c)*2.35;
     const {u,v}=r;deckMove682(s,r,dt,vx,vz);
@@ -230,26 +263,35 @@ export function mobility682(o){
    }
   }
   all.forEach((b,i)=>hulls[i].update(b));
-  for(const [id,b] of art)b.update(rides.get(id));
+  for(const [id,b] of art){
+   const v=rides.get(id);
+   b.update(v,id===meId&&!v.riders.length&&o.outside())
+  }
   panel(now);return yaw
  }
  function pre(a){
   const s=aboard(a.id),r=by(s,a.id);
   poseCycle682(a,s?.kind==='bike'?s:null);
-  if(!r||s.kind==='bike')return;
+  if(!r)return;
+  if(s.kind==='bike')return {walk:0};
   a.model?.surf?.('idle',0);
   return {walk:r.seat===-1?r.walk||0:0}
  }
  function pose(a){
   const b=aboard(a.id),r=by(b,a.id),j=jumps.get(a.id);if(!r&&!j)return;
-  const pos=a.position.clone(),rot=a.pivot.quaternion.clone(),face=a.face,visible=a.spot.visible;
-  restoreList.push(()=>{a.position.copy(pos);a.pivot.quaternion.copy(rot);a.face=face;a.spot.visible=visible});
+  // Preserve the Euler angles themselves. A quaternion round trip can leave
+  // a half turn in X/Z when the next walking frame only writes yaw.
+  const pos=a.position.clone(),rot=a.pivot.rotation.clone(),face=a.face,visible=a.spot.visible;
+  restoreList.push(()=>{a.position.copy(pos);a.pivot.rotation.copy(rot);a.face=face;a.spot.visible=visible});
   a.spot.visible=false;
   if(!r){
    const u=clamp((Date.now()-j.at)/590,0,1);a.position.lerp(j.p,1-u);a.position.y+=Math.sin(Math.PI*u)*.88;
    if(u>=1)jumps.delete(a.id);return
   }
-  if(b.kind==='bike'){a.position.set(b.x,b.y,b.z);a.pivot.rotation.y=Math.PI-b.yaw}
+  if(b.kind==='bike'){
+   a.position.set(b.x,b.y,b.z);
+   a.pivot.rotation.set(b.pitch||0,Math.PI-b.yaw,b.lean||0,'YXZ')
+  }
   else if(r.seat>=0)poseBoat682(a,b,r.seat);
   else{const p=deck682(b,r.u,r.v);a.position.set(p.x,p.y,p.z);a.pivot.rotation.y=Math.PI-r.yaw}
  }
@@ -257,6 +299,7 @@ export function mobility682(o){
  function place(cam,yaw,pitch,radius){
   const s=on();
   if(!s){
+   art.get(meId)?.face(cam);
    if(!o.swimming())return false;
    // Shorten the camera boom when orbiting a swimmer near either hull.
    const target=player.position.clone();target.y+=.61;
